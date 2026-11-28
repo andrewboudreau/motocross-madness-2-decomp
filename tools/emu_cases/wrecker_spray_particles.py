@@ -1,6 +1,6 @@
 """Wrecker::SprayContactParticles 0x00531740 (tools/emu_diff.py case).
 
-The linked body is the src/reconstructed/wrecker.cpp near miss. Offsets from the
+The linked body is src/reconstructed/wrecker.cpp's (exact since 2026-11-28). Offsets from the
 retail body: +0x44 wreck state (zero selects +0xbc linearStep, else the rigid body +0x40's
 velocity at +0x154), +0x11c the particle manager (+0x2c active count, +0x40 the particle
 pointer table, +0x1f98 gravity), +0x124 spray frame (wraps 0x2d -> 0x1d), +0x128 the 256-entry

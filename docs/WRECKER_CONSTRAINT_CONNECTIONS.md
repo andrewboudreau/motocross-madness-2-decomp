@@ -43,12 +43,12 @@ destination remains unchanged under exactly the three method-name mappings.
 Same-path comparisons exclude no regions or filenames. Portable retained pins
 normalize only the explicitly enumerated canonical and sample filenames.
 
-The retained test checks 87 complete strict bodies, including all 29 Wrecker
-calibration bodies in both objects, all 19 constraint providers, the Bike and
-PhysicsRigidBody producer bodies, the node setter and finder, and the actual
-native helper extractions. The two unfinished Wrecker sample functions retain
-their complete resolved fingerprints and scores of 1,200/1,312 and 1,606/1,624;
-neither is promoted or rebaselined. Existing partial pins need no updates.
+The retained test checks complete strict bodies, including every Wrecker
+calibration body (30 since `SprayContactParticles` became exact) in both
+objects, all 19 constraint providers, the Bike and PhysicsRigidBody producer
+bodies, the node setter and finder, and the actual native helper extractions.
+The unfinished `PushProbesOutOfBox` retains its complete resolved fingerprint
+and its 1,200/1,312 score; it is not promoted or rebaselined.
 
 ## Native boundary
 

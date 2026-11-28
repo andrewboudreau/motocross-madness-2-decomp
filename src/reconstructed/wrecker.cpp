@@ -465,10 +465,13 @@ static inline Vector3 WreckerAddCtorCall(const Vector3& a, const Vector3& b) {
 // from `from` to `to`. Their velocity is the wreck's (or the rigid body's)
 // velocity plus a sideways jitter, plus the remaining gravity drift of the
 // frame; frameTime * 200 particles are emitted per frame.
-// Not exact (1606 of 1624 bytes in place; docs/WRECKER.md). Frame, slot order
-// and every instruction but two match: the argument push of two out-of-line
-// constructor calls in the loop comes one load earlier here, which also
-// changes two registers.
+// Exact (1624/1624). The free-slot index is read into a local before the capacity
+// test and indexes the first store (the age); the later stores re-read it through
+// the manager after each call. Testing a local instead of the field is what puts
+// the age store's particle pointer in edx as retail, so the first constructor
+// call's `push ecx` comes before its load. A manager pointer local read by the
+// test and the age store gives the same bytes, so which one the original used
+// is open (docs/WRECKER.md).
 void Wrecker::SprayContactParticles(Vector3 from, Vector3 to, Vector3 normal, float frameTime) {
     Vector3 delta = to - from;
     Vector3 velocity;
@@ -489,8 +492,9 @@ void Wrecker::SprayContactParticles(Vector3 from, Vector3 to, Vector3 normal, fl
     // particle drift's slot as retail's does.
     Vector3 dirStep = WreckerScaleCtorCall(WreckerScaleCtorCall(reinterpret_cast<const Vector3&>(particles->gravity), frameTime), inv);
     for (int i = 0; i < count; i++) {
-        if (particles->activeCount != 1000) {
-            WRECKER_NEXT_PARTICLE()->age = 0.0f;
+        int slot = particles->activeCount;
+        if (slot != 1000) {
+            particles->particles[slot]->age = 0.0f;
             Vector3 along = WreckerScaleCtorCall(step, (float)i);
             reinterpret_cast<Vector3&>(WRECKER_NEXT_PARTICLE()->position) = WreckerAddCtorCall(along, from);
             WRECKER_NEXT_PARTICLE()->frame = sprayFrame;

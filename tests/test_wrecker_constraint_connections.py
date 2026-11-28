@@ -169,8 +169,7 @@ class WreckerConstraintConnections(unittest.TestCase):
                 if case.get('expect')=='partial':continue
                 self.assertTrue(compare(image,objects['provider'],case['candidate_symbol_contains'],int(case['target_va'],0),case['target_size'],(ROOT/PROVIDER).with_suffix('.bindings.json'))['strict_exact'],case);strict+=1
             for symbol,va,size,score,digest in (
-                ('?PushProbesOutOfBox@Wrecker@@',0x5329e0,1312,1200,'ee990cbeffbb403f2238ce88038c256717237b874c57444ad28b5ed7ff53e2cb'),
-                ('?SprayContactParticles@Wrecker@@',0x531740,1624,1606,'439fd80876fa804dde2e6522a6deaae3048455a89c2d1074ae21263310e408d6')):
+                ('?PushProbesOutOfBox@Wrecker@@',0x5329e0,1312,1200,'ee990cbeffbb403f2238ce88038c256717237b874c57444ad28b5ed7ff53e2cb'),):
                 result=compare(image,objects['caller'],symbol,va,size,merged)
                 self.assertEqual((result['candidate_size'],result['strict_match']['matching_positions']),(size,score))
                 with patch('mcm2tool.resolved_match.compare_bytes',lambda original,candidate:{'digest':hashlib.sha256(candidate).hexdigest()}):
@@ -215,7 +214,7 @@ class WreckerConstraintConnections(unittest.TestCase):
             run=subprocess.run([str(binary)],capture_output=True,text=True,timeout=30)
             self.assertEqual(run.returncode,0,run.stdout+run.stderr)
             self.assertEqual(run.stdout.strip(),'Wrecker probes: 2568 cases, 8 independently modeled access faults')
-            self.assertEqual(strict,58)
+            self.assertEqual(strict,59)
             print('%d strict checks; two complete objects and partials; %s'%(strict,run.stdout.strip()))
 
 

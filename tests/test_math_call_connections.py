@@ -36,7 +36,6 @@ PARTIAL = [
     ('src/krusty2/vehicle/Bike.cpp', 'IntegrateSteerTorque@Bike', 4236576, 2272, 2272, 2084, '3cf3ebbf965fecf2b9f005b5b4d620860be4b78c96f426345cc8b16ef5bb5036'),
     ('src/krusty2/vehicle/Bike.cpp', 'LoadBike@Bike', 4225472, 6745, 6745, 6428, '9bcbfd9d8f540b6e0d5940830d4fc4450dd15d499a5018587c34c76ff10e393e'),
     ('src/reconstructed/wrecker.cpp', '?PushProbesOutOfBox@Wrecker@@', 5450208, 1312, 1312, 1200, 'ee990cbeffbb403f2238ce88038c256717237b874c57444ad28b5ed7ff53e2cb'),
-    ('src/reconstructed/wrecker.cpp', '?SprayContactParticles@Wrecker@@', 5445440, 1624, 1624, 1606, '439fd80876fa804dde2e6522a6deaae3048455a89c2d1074ae21263310e408d6'),
     ('src/krusty2/bvh/BoundingBoxTreeQuery.cpp', '?BoxCapsuleOverlap@@', 4348160, 4314, 4321, 2450, '66cf6c8ce2a8994891e514a09c704603d69b7e4b64fe1d3734f31acd2c35fa0c'),
     ('src/krusty2/bvh/BoundingBoxTreeQuery.cpp', '?BoxTriangleQuery@@', 4352992, 2576, 2576, 1542, '4ea1694c29bb23ab0c1c2f63077c7f893fd8957a3383ff3ea318d6a043f08e73'),
     ('src/krusty2/bvh/BoundingBoxTreeQuery.cpp', '?SegmentTriangleQuery@@', 4357136, 1101, 1112, 424, '7db6301754d0b32e848240b0bf7f169bc3a81f6d1ec44a35917d1718fc5ef453'),

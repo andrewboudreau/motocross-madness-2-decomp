@@ -95,10 +95,9 @@ class CameraWreckerMathConnections(unittest.TestCase):
             self.assertGreaterEqual(counts['FollowCamera'], 38)
             self.assertGreaterEqual(counts['wrecker'], 28)
 
-            # The unit's two near misses. Preserve both partial comparisons honestly.
+            # The unit's remaining near miss. Preserve its partial comparison honestly.
             for symbol, va, size, positions in (
                 ('?PushProbesOutOfBox@Wrecker@@', 0x5329e0, 1312, 1200),
-                ('?SprayContactParticles@Wrecker@@', 0x531740, 1624, 1606),
             ):
                 proof = compare(retail, objects['wrecker'], symbol, va, size,
                                 ROOT / 'src/reconstructed/wrecker.bindings.json')

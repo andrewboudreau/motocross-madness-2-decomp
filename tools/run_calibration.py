@@ -6667,6 +6667,16 @@ CASES = [
                   'into scalars first, which orders relative._23 as retail (local-symbol count)',
     },
     {
+        'name': 'Wrecker contact particle spray 0x531740',
+        'bindings': 'src/reconstructed/wrecker.bindings.json',
+        'source': 'src/reconstructed/wrecker.cpp',
+        'symbol': '?SprayContactParticles@Wrecker@@QAEXUVector3@@00M@Z',
+        'target_va': '0x00531740',
+        'target_size': 1624,
+        'reason': 'the free-slot index is read into a local before the capacity test and indexes '
+                  'the age store, which puts the particle pointer in edx as retail',
+    },
+    {
         'name': 'Wrecker probe trail particles 0x531da0',
         'bindings': 'src/reconstructed/wrecker.bindings.json',
         'source': 'src/reconstructed/wrecker.cpp',

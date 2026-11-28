@@ -1,11 +1,10 @@
 # wrecker.cpp (Wrecker)
 
 `src/reconstructed/Wrecker.h` / `wrecker.cpp` / `wrecker.bindings.json`
-reconstruct `D:\aardvark\VC\krusty2\wrecker.cpp` in retail order: 30 functions
+reconstruct `D:\aardvark\VC\krusty2\wrecker.cpp` in retail order: 31 functions
 are strict exact under `vc6_o2_mt` (VC6 SP3 `/O2 /GR /GX /MT`), with every
-relocation resolved by the bindings. The two near misses,
-`SprayContactParticles` (`0x00531740`) and `PushProbesOutOfBox`
-(`0x005329e0`), sit in their retail positions with a status comment.
+relocation resolved by the bindings. The one near miss, `PushProbesOutOfBox`
+(`0x005329e0`), sits in its retail position with a status comment.
 
 ## Evidence
 
@@ -79,7 +78,7 @@ This connects three formerly missing names while preserving the complete
 `tests/test_camera_wrecker_math_connections.py` verifies those callers, actual
 call relocations, provider bytes and vector/matrix layouts. The two near-miss
 bodies keep their separate constructor call view (`WreckerVec3Call`); their
-1200/1312 and 1606/1624 comparisons remain partial. Other vector call views
+1200/1312 comparison remains partial (the spray is now exact). Other vector call views
 remain unresolved, and these connections do not establish a running wreck or
 camera path. Original math type names and header ownership remain provisional.
 
@@ -245,7 +244,6 @@ python -m unittest discover -s tests -p test_wrecker_model_connections.py -v
 | VA | Size | Score | Remaining difference |
 |---|---:|---|---|
 | `0x005329e0` | 1312 | 1200/1312 | compiled inside wrecker.cpp; frame 0x94 (retail's) with the scaled temporary passed straight to the out-of-line scale `0x005015b0`; the clip sums written `out = out + (extent - p)` (with `+=` the probe-array address is formed base first) and the mean through the unit's inline `operator/` give every retail instruction. Only the slot order differs (retail: `push`, the y and x extent copies, `p`, the z extent copy, `previousPush`, `sum`) |
-| `0x00531740` | 1624 | 1606/1624 | contact particle spray; frame 0xc4 and slot order match with the two normalisations written as nested expressions (`WreckerNormalizeFirst(velocity) * (speed + 2.0f)`, `WreckerNormalizeTail(WreckerCross(...))`) and the per-particle gravity drift as the nested out-of-line scale. Left: the argument push of two constructor calls in the loop comes one load earlier (before the particle-pointer load and before `along.y` is copied), which changes two registers; not sensitive to the declaration count |
 
 ### Forms tried
 
@@ -291,8 +289,22 @@ non-static `inline` clip, push and previousPush in one declaration. Worse:
 a `const Vector3& previous = probePositions[i]` alias for the previous
 reads (391).
 
-SprayContactParticles (0x00531740, 1624 bytes; 1606/1624): the contact
-particle spray. Frame, slot order and every instruction but two match
+SprayContactParticles (0x00531740, 1624 bytes) is exact (2026-11-28;
+calibration case `Wrecker contact particle spray 0x531740`). The loop reads
+the free-slot index into a local (`int slot = particles->activeCount`),
+tests it against 1000 and indexes the age store with it; the later stores
+re-read the field. With the field tested directly the age store's particle
+pointer reused the dead ecx where retail allocates edx, which moved the
+first constructor call's `push ecx` after the load and shifted the second
+call's copies (1606). A `ParticleManager* manager = particles` local read by
+the test and the age store gives the same exact bytes, so the spelling is
+provisional. Unchanged (1606): the local declared inside the `if`, a
+manager local used only for the index or declared inside the `if`, a
+particle pointer local, `!(count == 1000)`; the local through the whole
+loop via the macro: 416 (manager) or 471 (index); `activeCount = slot + 1`
+909; a manager local hoisted above the loop 63.
+
+The history before the fix: Frame, slot order and every instruction but two match
 with the normalisations written as nested expressions (their temporaries
 share slots as retail's do) and the per-particle gravity drift built
 from the nested out-of-line scale. Left: the argument push of two
@@ -344,8 +356,8 @@ Renaming changed no calibration bytes.
 
 Function names (tier 3, from behaviour): `0x00531da0` `EmitProbeTrail`
 (particles along a probe's movement) and `0x00532580` `RebuildPoseSteps`
-(the pose's linear and angular steps from the node's frame), and the
-near miss `0x00531740` `SprayContactParticles`. The list appenders
+(the pose's linear and angular steps from the node's frame), and
+`0x00531740` `SprayContactParticles`. The list appenders
 `0x005305b0`..`0x00530680` are `AddContactAnimation`, `AddRandomAnimation`,
 `AddIndexedAnimation` and `AddIgnoredObject`.
 
