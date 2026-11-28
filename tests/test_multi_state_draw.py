@@ -142,7 +142,7 @@ class MultiStateDrawTests(unittest.TestCase):
             for name,(unit,header,functions) in GROUPS.items():
                 source=(ROOT/f'src/reconstructed/{unit}.cpp').read_text()
                 if header is None:
-                    header=source[source.index('#include'):source.index('// The four vector constants')]+run_type
+                    header=source[source.index('#include'):source.index('// The smaller and the larger of two ints')]+run_type
                     header+='CameraRect* g_ControlDrawClipRect;CameraRect g_ControlDrawRect;int g_ControlDrawResult;SIZE g_AlignedTextSize,g_ControlTextSize;int g_AlignedTextX,g_AlignedTextY,g_ControlTextX,g_ControlTextY,g_TextRunIndex,g_TextRunX;unsigned int g_TextRunColor;\n'
                 helper_file=output/(name+'.cpp');helper_file.write_text(header+'\n'.join(extract(source,sig) for sig,_,_ in functions)+'\n')
                 path,helper=compile_source(helper_file,name);paths.append(path)

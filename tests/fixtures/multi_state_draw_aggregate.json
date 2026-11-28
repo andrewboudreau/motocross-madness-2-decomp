@@ -3,6 +3,6 @@
   "baseline": "52cb3235bf1da9693869baa528340ac6a1743558",
   "sections": 733,
   "relocations": 3914,
-  "sha256": "a5cb6e4ee9a073340453f3a982ceeaf3ad297c519d95018257aec62508ee101a",
+  "sha256": "61500be1b8e978093282b3a65841557fbe229c852867585ea80a462080ac5e0d",
   "scope": "Full nondebug contents; portable pin normalizes only enumerated source filenames as test_edit_box_draw.complete_object. Same-path before/after proof has no exclusions."
 }

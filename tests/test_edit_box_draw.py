@@ -186,7 +186,7 @@ class EditBoxDrawTests(unittest.TestCase):
             for name,(unit,header,functions) in GROUPS.items():
                 source=(ROOT/f'src/reconstructed/{unit}.cpp').read_text()
                 if header is None:
-                    header=source[source.index('#include'):source.index('// The four vector constants')]
+                    header=source[source.index('#include'):source.index('// The smaller and the larger of two ints')]
                     header+='\nCameraRect* g_ControlDrawClipRect;CameraRect g_ControlDrawRect;int g_ControlDrawResult;\nSIZE g_AlignedTextSize;int g_AlignedTextX,g_AlignedTextY;\n'
                 helper_file=output/(name+'.cpp');helper_file.write_text(header+'\n'+'\n\n'.join(extract(source,s) for s,_,_ in functions)+'\n')
                 path,helper=compile_source(helper_file,name);paths.append(path)

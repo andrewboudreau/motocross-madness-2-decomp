@@ -16,9 +16,37 @@ Extent: `0x00469db0..0x0047b66f`. Evidence:
 - **Vtables:** UIDialog `0x00552a9c` through UIProgressBar `0x00553c68`.
 - **`$E`:** its four kVec3 initializers sit at `0x0046e870..0x0046ea5b`.
 
+Source order: GameUi.cpp defines its functions in ascending retail VA, one
+banner per class run (UIDialog, UIControl, UIFrame, UIAnim, UIButton,
+UIEditBox, UIScrollCtl, UIScrollBar, UIListBox, UIMultiState, UIStatic,
+UIStaticText, UIListBox::SetState, UIRadioButton, the drop-down list's parts,
+UIDropDownList, UIVideoStatic, UIProgressBar, UICtlContainer's input slots and
+the two free helpers). Moving the definitions changed no function: every
+section's bytes and relocations and the `.bss` layout are unchanged, and every
+GameUi calibration case stays strict exact (`/Ob1` inlines only `inline` bodies).
+The object's `.text` order now differs from retail in compiler-generated or
+folded sections only (7 of 345 bound sections lie outside the longest
+increasing run, from 173 before; in the linked game 9 of 347):
+- `??_GUICtlContainer` (`0x0046e840`) follows `Create`, the first user of the
+  inline constructor; retail has it after ReadDialogResource.
+- `??_GUIControl` (`0x00470430`) and `??_GUIMultiState` (`0x004782e0`)
+  follow their constructors; retail places the text getters
+  (`0x004703c0..0x00470420`, `0x00478260..0x004782c0`) between constructor and
+  deleting destructor. That pattern fits getters defined in the class body
+  (emitted with the vtable), which is untested.
+- The UIDDLStatic/UIVideoStatic destructor pair is one folded body at
+  `0x0047ae60`.
+- The kVec3 definitions follow `~UICtlContainer` (`0x0046e860`) as one block.
+  Retail interleaves the initializer pairs with SendInitEvent and
+  FindSectionObject. Splitting the four definitions around those methods
+  reproduced that order in a trial build; the file keeps them together.
+Two bodies folded into `0x004755c0` (`UIListBox::GetFirstVisibleRow`,
+`UIMultiState::GetSelectedState`) and `UIStatic::ButtonDown` (folded into
+`0x00479190`) keep their neighbours. Retail does not show where they were.
+
 Exact: 326 functions compile strict-exact from GameUi.cpp. 319 are
-registered as calibration cases, including the 13 drawing, input and layout
-functions in the file's last section ("Drawing and input slots"), the twelve
+registered as calibration cases, including 13 drawing, input and layout
+functions that formed the file's last section before the reorder, the twelve
 promoted from the near-miss sample (UIControl slots 22, 23 and 41, UIScrollBar
 `0x004753c0`, UIListBox slots 21 and 56 and `ScrollBy`, UIMultiState slot 48,
 UIDDLListBox slot 66, UIFrame `0x00472bc0` and `0x00472960` and
