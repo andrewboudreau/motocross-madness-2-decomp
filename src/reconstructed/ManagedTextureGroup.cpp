@@ -4,6 +4,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "D3DConstants.h"
 #include "DebugAlloc.h"
 #include "DebugOverlay.h"
 #include "ManagedTexture.h"
@@ -896,10 +897,10 @@ int ManagedTextureGroup::DrawSelection(PCRenderTarget* target) {
                 }
                 int x = target->targetWidth - selected->textureWidth;
                 long pitch;
-                unsigned char* bits = (unsigned char*)target->LockSurface(0, &pitch, 0x821);
+                unsigned char* bits = (unsigned char*)target->LockSurface(0, &pitch, DDLOCK_WAIT | DDLOCK_WRITEONLY | DDLOCK_NOSYSLOCK);
                 if (bits) {
                     long sourcePitch;
-                    void* source = selected->LockSurface(0, &sourcePitch, 0x811);
+                    void* source = selected->LockSurface(0, &sourcePitch, DDLOCK_WAIT | DDLOCK_READONLY | DDLOCK_NOSYSLOCK);
                     if (source) {
                         int sourceSize = PixelFormatBytesPerPixel(selected->mapFormat);
                         int size = PixelFormatBytesPerPixel(target->surfacePixelFormat);
@@ -942,10 +943,10 @@ int ManagedTextureGroup::DrawSelection(PCRenderTarget* target) {
             rect.top = 20;
             rect.right = page->textureWidth;
             rect.bottom = page->textureHeight + 20;
-            surface->Blt(&rect, 0, 0, 0x400, &effects);
+            surface->Blt(&rect, 0, 0, DDBLT_COLORFILL, &effects);
             static_cast<CacheTexture*>(page)->ListTextures(&dumpTextures);
             long pitch;
-            unsigned char* bits = (unsigned char*)target->LockSurface(0, &pitch, 0x821);
+            unsigned char* bits = (unsigned char*)target->LockSurface(0, &pitch, DDLOCK_WAIT | DDLOCK_WRITEONLY | DDLOCK_NOSYSLOCK);
             if (bits) {
                 for (int j = 0; j < dumpTextures.m_count; j++) {
                     ManagedTexture* managed = dumpTextures.Get(j);
@@ -968,7 +969,7 @@ int ManagedTextureGroup::DrawSelection(PCRenderTarget* target) {
                         DDSurfaceDesc2 locked;
                         memset(&locked, 0, sizeof(locked));
                         locked.size = sizeof(locked);
-                        if (!level->Lock(0, &locked, 0x811, 0)) {
+                        if (!level->Lock(0, &locked, DDLOCK_WAIT | DDLOCK_READONLY | DDLOCK_NOSYSLOCK, 0)) {
                             int sourceSize = PixelFormatBytesPerPixel(managed->mapFormat);
                             int size = PixelFormatBytesPerPixel(target->surfacePixelFormat);
                             ConvertPixels(bits + top * pitch + left * size, locked.surface, levelSide, levelSide,

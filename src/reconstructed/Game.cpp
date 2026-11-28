@@ -37,6 +37,11 @@ extern "C" __declspec(dllimport) long __stdcall RegQueryValueExA(void* key, cons
                                                                 unsigned long* size);
 extern "C" __declspec(dllimport) long __stdcall RegCloseKey(void* key);
 
+// winreg.h and winnt.h values.
+#define HKEY_LOCAL_MACHINE ((void*)0x80000002)
+#define KEY_READ 0x20019
+#define REG_DWORD 4
+
 // KERNEL32 MEMORYSTATUS and its import (slot 8's memory page).
 struct MemoryStatus {
     unsigned long length;
@@ -157,9 +162,9 @@ int Game::CreateObjects(char*) {
     unsigned long type;
     unsigned long value;
     unsigned long size = sizeof(value);
-    if (RegOpenKeyExA((void*)0x80000002, s_UnknownEncoded56b334, 0, 0x20019, &key) == 0 &&
+    if (RegOpenKeyExA(HKEY_LOCAL_MACHINE, s_UnknownEncoded56b334, 0, KEY_READ, &key) == 0 &&
         RegQueryValueExA(key, s_UnknownEncoded56b350, 0, &type, (unsigned char*)&value, &size) == 0 &&
-        type == 4)                            // REG_DWORD
+        type == REG_DWORD)
         testKey = value;
     RegCloseKey(key);
     if (!InitializeDisplay())

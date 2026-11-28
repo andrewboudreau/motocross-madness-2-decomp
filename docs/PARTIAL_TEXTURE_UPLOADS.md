@@ -18,9 +18,9 @@ references retail `PCVideoCard.cpp`, but this standalone grouping does not claim
 to reconstruct the original translation unit. The original aggregate sample
 includes this file so the body has one maintained source. Header declaration
 order is retained. The extracted standalone VC6 SP3 `/O2 /GR /GX /MT` object
-contains one public function, **1120 bytes with 423 matching positions** against
-the complete retail extent (linked masked score 0.826). The aggregate context
-gives the same 423. Neither form is a strict match, and no extent is shortened
+contains one public function, **1120 bytes with 425 matching positions** against
+the complete retail extent (linked masked score 0.826 at 423). The unit
+source gives the same 425. Neither form is a strict match, and no extent is shortened
 to accommodate either one.
 
 The candidate matches retail instruction for instruction through the mode
@@ -120,8 +120,8 @@ python -m unittest discover -s tests -p test_partial_texture_uploads.py -v
 
 ## Forms tried
 
-Standalone VC6 SP3 vc6_o2_mt: 423 of 1129 strict positions (candidate 1120
-bytes; was 140 of 1145). Matches retail instruction for instruction up to
+Standalone VC6 SP3 vc6_o2_mt: 425 of 1129 strict positions (candidate 1120
+bytes; was 140 of 1145, 423 before 2026-11-28). Matches retail instruction for instruction up to
 0x004cac5c. What moved codegen:
 - The method returns `result`. Retail leaves it in eax at the single
   `ret 4` (`mov eax, [esp+0x10]` before the +0x5bc store). As `void`,
@@ -131,6 +131,10 @@ bytes; was 140 of 1145). Matches retail instruction for instruction up to
   and the mode index then share esi as in retail, and the exhausted loop
   jumps directly to the final store.
 - The temporary-target cleanup sits after the `if (render)` block.
+- `expected = 0;` before `rendered = 0;` (2026-11-28, 423 -> 425): retail
+  stores `[esp+0x30]` before `[esp+0x2c]` in the prologue; the other order
+  swapped those two stores. Emu case `pcvideocard_probe_partial_uploads`:
+  600 runs, 0 mismatches.
 Left: retail keeps `this` at [esp+0x14] and `image` only in memory at
 [esp+0x18], with ebx as the zero register throughout. Ours swaps the two
 slots and caches `image` in ebx. Retail also places the CreateTextureSurface

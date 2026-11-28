@@ -12,6 +12,7 @@
 #include "TrackGame.h"
 #include "PCGame.h"
 #include "ControlInterface.h"
+#include "D3DConstants.h"
 #include "JoystickDevice.h"
 #include "PCVideoCard.h"
 
@@ -115,7 +116,7 @@ PCVideoCard* ChooseDisplay(int flag, int useLast, int* blade)
     int i;
     for (i = 0; i < g_DisplayCount; i++) {
         PCVideoCard* display = g_Displays[i];
-        if (display->driverCaps & 1) {
+        if (display->driverCaps & DDCAPS_3D) {
             sprintf(key, "DriverInfo\\%s\\DisabledFullScreen", display->driverGuidText);
             int fullScreenDisabled = g_TrackGame->GetRegistryFlag(key, 0);
             sprintf(key, "DriverInfo\\%s\\DisabledHardware", g_Displays[i]->driverGuidText);
@@ -194,7 +195,7 @@ PCVideoCard* ChooseDisplay(int flag, int useLast, int* blade)
         int fullScreenDisabled = g_TrackGame->GetRegistryFlag(key, 0);
         sprintf(key, "DriverInfo\\%s\\DisabledHardware", g_Displays[i]->driverGuidText);
         int hardwareDisabled = g_TrackGame->GetRegistryFlag(key, 0);
-        if (!fullScreenDisabled && !hardwareDisabled && (g_Displays[i]->driverCaps & 1)) {
+        if (!fullScreenDisabled && !hardwareDisabled && (g_Displays[i]->driverCaps & DDCAPS_3D)) {
             SendMessage(g_DisplayList, LB_ADDSTRING, 0,
                         (LPARAM)g_Displays[i]->deviceIdentifier.description);
             SendMessage(g_DisplayList, LB_SETITEMDATA, entries, i);

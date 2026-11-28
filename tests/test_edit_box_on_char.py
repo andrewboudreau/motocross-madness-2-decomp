@@ -170,6 +170,8 @@ class EditBoxOnCharBehaviorTests(unittest.TestCase):
             self.assertEqual(routes[20*4],SYMBOL)
             ui=(ROOT/'src/reconstructed/GameUi.cpp').read_text();audio=(ROOT/'src/reconstructed/PCAudio.cpp').read_text();game=(ROOT/'src/reconstructed/gameobj.cpp').read_text()
             helpers='#include <string.h>\n#include "GameUi.h"\n#include "DialogProc.h"\n#include "PCAudio.h"\n#include "SoundInterface.h"\n#include "TrackGame.h"\n#include "DebugAlloc.h"\n#define SoundSystem() ((PCSoundInterface*)g_TrackGame->soundInterface)\n'
+            # PCAudio.cpp's own dsound.h values (it declares DirectSound itself).
+            helpers+=''.join(line+'\n' for line in audio.splitlines() if line.startswith('#define DS'))
             for sig in ['int UIControl::OnChar(','char UIEditBox::FilterCharacter(','char* UIControl::GetName(','void UIControl::RequestRedraw(']:helpers+=extract(ui,sig)+'\n'
             helpers+=extract(game,'int GameObject::OnChar(')+'\n'+extract(audio,'SoundRefillNotifier::SoundRefillNotifier(')+'\n'
             for sig in ['int Sound::SetVolume(','int Sound::PlayWithOptions(','int Sound::IsPlaying(']:helpers+=extract(audio,sig)+'\n'

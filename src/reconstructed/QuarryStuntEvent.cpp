@@ -10,6 +10,7 @@
 #include "AuralScape.h"
 #include "CarProcedural.h"
 #include "ControlInterface.h"
+#include "D3DConstants.h"
 #include "DebugAlloc.h"
 #include "DebugOverlay.h"
 #include "LightEmitter.h"
@@ -235,9 +236,9 @@ int BaseQuarryEvent::LoadEventObjects(LoadProgressFn progress) {
             videoMemory = megabytes << 20;
         PCRenderTarget* target = (PCRenderTarget*)renderContext;
         int available = videoMemory - FrameBufferBytes(target);
-        if (g_TrackGame->osVersion.platformId != 2 && !(target->targetDisplay->driverCaps & 0x400)) {
+        if (g_TrackGame->osVersion.platformId != VER_PLATFORM_WIN32_NT && !(target->targetDisplay->driverCaps & DDCAPS_GDI)) {
             available = videoMemory - 0x400000;
-            if (!(target->deviceCaps & 0x4000))
+            if (!(target->deviceCaps & D3DDEVCAPS_SEPARATETEXTUREMEMORIES))
                 available = videoMemory - 0x200000;
         }
         terrainBytes = EstimateTerrainBytes((int)terrainWidth);

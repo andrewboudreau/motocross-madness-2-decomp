@@ -2,6 +2,7 @@
 
 #include <string.h>
 
+#include "D3DConstants.h"
 #include "ManagedTexture.h"
 #include "PCGame.h"
 #include "TrackGame.h"
@@ -327,7 +328,7 @@ int CacheTexture::CopyMipLevels(CacheTextureRegion* region, int level) {
     int sourceSide = region->occupant->textureWidth;
     DDSCaps2 caps;
     memset(&caps, 0, sizeof(caps));
-    caps.caps = 0x401000;   // DDSCAPS bits; reference_diff reads them as ??0AgeManager (false positive)
+    caps.caps = DDSCAPS_TEXTURE | DDSCAPS_MIPMAP;   // reference_diff reads 0x401000 as ??0AgeManager (false positive)
     long result = 0;
     while (sourceSide > side) {
         result = source->GetAttachedSurface(&caps, &nextSource);
@@ -338,7 +339,7 @@ int CacheTexture::CopyMipLevels(CacheTextureRegion* region, int level) {
     }
     if (!result) {
         while (sourceSide > 0) {
-            result = destination->Blt(&rect, source, 0, 0x1000000, 0);
+            result = destination->Blt(&rect, source, 0, DDBLT_WAIT, 0);
             if (result)
                 break;
             ownerGroup->texelsBlitted += (rect.bottom - rect.top) * (rect.right - rect.left);

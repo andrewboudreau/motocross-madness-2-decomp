@@ -7,6 +7,7 @@
 
 #include "BackgroundImage.h"
 #include "ControlInterface.h"
+#include "D3DConstants.h"
 #include "DebugAlloc.h"
 #include "MatrixUtil.h"
 #include "PCRenderTarget.h"
@@ -199,12 +200,12 @@ int GameCursor::RenderPost3D() {
                                           (frame->usesColorKey != 0) + 0x10, backgroundRegion, 0, &redrawFrames, 0);
     } else if (currentFrame) {
         if (((PCRenderTarget*)renderContext)->renderSurface->Blt(&s_destination, ((PCTextureMap*)currentFrame)->systemSurface, &s_source,
-                (((PCTextureMap*)currentFrame)->usesColorKey ? 0x8000 : 0) + 0x1000000, 0))
+                (((PCTextureMap*)currentFrame)->usesColorKey ? DDBLT_KEYSRC : 0) + DDBLT_WAIT, 0))
             goto failed;
     } else {
         PCTextureMap* image = cursorTexture;
         if (((PCRenderTarget*)renderContext)->renderSurface->Blt(&s_destination, image->systemSurface, &s_source,
-                (image->usesColorKey ? 0x8000 : 0) + 0x1000000, 0))
+                (image->usesColorKey ? DDBLT_KEYSRC : 0) + DDBLT_WAIT, 0))
             goto failed;
     }
     return 1;

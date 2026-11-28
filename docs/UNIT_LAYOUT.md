@@ -269,7 +269,7 @@ None of them was moved; the reasons are below.
 `gap_missing` findings name owners in `samples/` too, for example the vector
 helpers of `BikeRace` in `samples/physics/helpers/VectorOps.cpp`.
 
-Five units differ only through `gap_missing`. None can move to identical by
+Four units differ only through `gap_missing`. None can move to identical by
 moving a strict body, because every gap holds a function that is not strict
 exact (2026-11-12 sweep):
 
@@ -277,12 +277,13 @@ exact (2026-11-12 sweep):
 |---|---|---|
 | `BoundingBoxTreeBuild.cpp` | `0x0042c260..0x0042c8c0` | `GatherModelTriangles`, near miss (in the unit, retail order) |
 | `D3DIMSoulTree.cpp` | `0x00440f30..0x00442e00`, `0x00442f40..0x00442f70` | `DrawCurrentLod`, not exact, and the atexit `ret` stubs of its three function-local statics (strict exact); all in the unit in retail order |
-| `DebugOverlay.cpp` | `0x00447a00..0x00447de0` | `LoadFont`, not exact, in the unit |
 | `MSZoneInterface.cpp` | `0x004aa150..0x004aa350` | the seven `SoultreePhysicsBaseObject` methods, left for the reason above |
 | `ResourceManager.cpp` | `0x004e9030..0x004e9360` | `AddArchive`, not exact, in the unit |
 
 `FileStream.cpp` left this list on 2026-11-13: `CheckHeader` (`0x00460db0`) is
-now strict exact in `src/reconstructed/FileStream.cpp`.
+now strict exact in `src/reconstructed/FileStream.cpp`. `DebugOverlay.cpp` left it
+on 2026-11-28: `LoadFont` (`0x00447a00`) is strict exact and the sweep lays
+the unit out identical.
 
 In the other 24 units with `gap_missing`, the only strict-exact owners in a
 gap are the `BikeRace` vector helpers and `Vehicle` slots 78 and 79

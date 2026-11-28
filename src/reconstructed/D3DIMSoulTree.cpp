@@ -723,8 +723,8 @@ void D3DIMSoultreeObject::DrawCurrentLod()
     ((RenderTarget*)renderContext)->currentCamera->SetWorldMatrix(&identity);
     int savedCull;
     int savedShade;
-    ((RenderTarget*)renderContext)->GetRenderState(4, &savedCull);
-    ((RenderTarget*)renderContext)->GetRenderState(9, &savedShade);
+    ((RenderTarget*)renderContext)->GetRenderState(D3DRENDERSTATE_TEXTUREPERSPECTIVE, &savedCull);
+    ((RenderTarget*)renderContext)->GetRenderState(D3DRENDERSTATE_SHADEMODE, &savedShade);
     ((RenderTarget*)renderContext)->SetRenderState(D3DRENDERSTATE_TEXTUREPERSPECTIVE, texturePerspective, 0);
     if (gouraudShading)
         ((RenderTarget*)renderContext)->SetRenderState(D3DRENDERSTATE_SHADEMODE, D3DSHADE_GOURAUD, 0);

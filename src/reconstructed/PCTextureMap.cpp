@@ -152,7 +152,7 @@ int PCTextureMap::LoadSurface(FileStream* stream, int width, int height, int min
             }
             if (levelSide >= minimumSize) {
                 memset(&caps, 0, sizeof(caps));
-                caps.caps = 0x401000;
+                caps.caps = DDSCAPS_TEXTURE | DDSCAPS_MIPMAP;
                 int surfaceSide = levelWidth;
                 DirectDrawSurface* surface = systemSurface;
                 for (; surfaceSide > levelSide; surfaceSide /= 2) {
@@ -397,11 +397,11 @@ int PCTextureMap::CreateSurface(void* bits, int width, int height, int stride, i
             shared = 0;
             desc.flags = DDSD_CAPS | DDSD_HEIGHT | DDSD_WIDTH | DDSD_PIXELFORMAT | DDSD_MIPMAPCOUNT;
             if (flags & 4) {
-                desc.caps[0] = 0x400808;
+                desc.caps[0] = DDSCAPS_MIPMAP | DDSCAPS_COMPLEX | DDSCAPS_SYSTEMMEMORY;
             } else {
                 // DDSCAPS flags; tools/reference_diff.py reads 0x401008 and 0x401808 as
                 // .text addresses; they are DDSCAPS bits, not pointers (a false positive).
-                desc.caps[0] = 0x401008;
+                desc.caps[0] = DDSCAPS_TEXTURE | DDSCAPS_MIPMAP | DDSCAPS_COMPLEX;
                 if (!(flags & 8) && !g_TrackGame->bladeRenderer &&
                     !(g_TrackGame->texturesCached) &&
                     (mapFormat == 555 || mapFormat == 565)) {
@@ -410,10 +410,10 @@ int PCTextureMap::CreateSurface(void* bits, int width, int height, int stride, i
                         systemSurface = g_SharedMipTextureSurfaces[mipCount];
                         systemSurface->AddRef();
                     } else {
-                        desc.caps[0] = 0x401808;
+                        desc.caps[0] = DDSCAPS_TEXTURE | DDSCAPS_MIPMAP | DDSCAPS_COMPLEX | DDSCAPS_SYSTEMMEMORY;
                     }
                 } else {
-                    desc.caps[0] = 0x401808;
+                    desc.caps[0] = DDSCAPS_TEXTURE | DDSCAPS_MIPMAP | DDSCAPS_COMPLEX | DDSCAPS_SYSTEMMEMORY;
                 }
             }
             if (!systemSurface) {
@@ -653,7 +653,7 @@ int PCTextureMap::Upload(Win32Rect* rect, int mode) {
         }
         DDSCaps2 caps;
         memset(&caps, 0, sizeof(caps));
-        caps.caps = 0x401000;
+        caps.caps = DDSCAPS_TEXTURE | DDSCAPS_MIPMAP;
         while (1) {
             if (area.right - area.left <= 0)
                 break;
@@ -674,7 +674,7 @@ int PCTextureMap::Upload(Win32Rect* rect, int mode) {
             area.bottom >>= 1;
             area.right >>= 1;
         }
-        if (usesColorKey && textureSurface->SetColorKey(8, &colorKeyValue))
+        if (usesColorKey && textureSurface->SetColorKey(DDCKEY_SRCBLT, &colorKeyValue))
             return 0;
         return 1;
     }
@@ -694,7 +694,7 @@ int PCTextureMap::BuildMipLevels(int filter) {
     DDSCaps2 caps;
     DDSurfaceDesc2 desc;
     memset(&caps, 0, sizeof(caps));
-    caps.caps = 0x401000;
+    caps.caps = DDSCAPS_TEXTURE | DDSCAPS_MIPMAP;
     bytesPerPixel = PixelFormatBytesPerPixel(mapFormat);
     DirectDrawSurface* parent = systemSurface;
     memset(&desc, 0, sizeof(desc));
@@ -968,7 +968,7 @@ int PCTextureMap::ApplyColorKey(unsigned int color) {
             DDSCaps2 caps;
             DirectDrawSurface* top = systemSurface;
             memset(&caps, 0, sizeof(caps));
-            caps.caps = 0x401000;
+            caps.caps = DDSCAPS_TEXTURE | DDSCAPS_MIPMAP;
             long result = top->GetAttachedSurface(&caps, &surface);
             while (!result) {
                 ColorKeyLevel(surface, color);
@@ -984,8 +984,8 @@ int PCTextureMap::ApplyColorKey(unsigned int color) {
         Upload(0, -1);
     if (mapFormat == 1555)
         return 1;
-    if (systemSurface && systemSurface->SetColorKey(8, &colorKeyValue) ||
-        textureSurface && textureSurface->SetColorKey(8, &colorKeyValue))
+    if (systemSurface && systemSurface->SetColorKey(DDCKEY_SRCBLT, &colorKeyValue) ||
+        textureSurface && textureSurface->SetColorKey(DDCKEY_SRCBLT, &colorKeyValue))
         return 0;
     usesColorKey = 1;
     SetRenderStatePair(this, 0x29, 1);
@@ -1001,7 +1001,7 @@ DirectDrawSurface* PCTextureMap::FindMipLevel(int width) {
     memset(&caps, 0, sizeof(caps));
     int size = textureWidth;
     DirectDrawSurface* surface = systemSurface;
-    caps.caps = 0x401000;
+    caps.caps = DDSCAPS_TEXTURE | DDSCAPS_MIPMAP;
     long result = 0;
     while (size != width) {
         DirectDrawSurface* next;
@@ -1027,7 +1027,7 @@ int PCTextureMap::DumpAllLevels() {
             DDSCaps2 caps;
             DirectDrawSurface* top = systemSurface;
             memset(&caps, 0, sizeof(caps));
-            caps.caps = 0x401000;
+            caps.caps = DDSCAPS_TEXTURE | DDSCAPS_MIPMAP;
             long result = top->GetAttachedSurface(&caps, &surface);
             while (!result) {
                 DumpLevel(surface, 0);

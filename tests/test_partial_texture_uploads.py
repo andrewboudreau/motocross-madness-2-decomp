@@ -95,7 +95,7 @@ class PartialTextureUploadsTests(unittest.TestCase):
                     self.assertEqual(shape(candidate(obj, SYMBOL)), eh)
                     report = compare(image, compiled, SYMBOL, 0x4cab00, 1129,
                                      ROOT / 'src/reconstructed/PCVideoCard.bindings.json')
-                    self.assertEqual(report['strict_match']['matching_positions'], 423)
+                    self.assertEqual(report['strict_match']['matching_positions'], 425)
             patch_file = output / 'calls.bin'
             patch_file.write_bytes(b''.join(patches))
             executable = output / 'partial.exe'

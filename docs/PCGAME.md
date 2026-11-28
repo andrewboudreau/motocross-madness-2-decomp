@@ -232,3 +232,9 @@ memset result cast and used.
 2026-11-28: a dead-store ruler (one to four probe stores after the memset,
 after the size store or at the loop head) never moves the size store after
 the two pushes (1167-1178).
+Diagnostic probes (not equivalent source): reading the format through a
+pointer loaded inside the loop (`g_Displays[i]->...`) keeps the size store
+right after the clear, as retail does, and so do a constant or a global
+format; `count` (held in ebx) puts it after the pushes as `target` does.
+VC6 here delays the store only when the format comes off a register-held
+value; retail reads `[ebx+0x28]` and still stores first.

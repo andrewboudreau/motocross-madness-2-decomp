@@ -11375,6 +11375,15 @@ CASES = [
         'reason': 'writes vtable 0x55166c, releases texture +0x36d8',
     },
     {
+        'name': 'DebugOverlay.cpp DebugOverlay load font',
+        'bindings': 'src/reconstructed/DebugOverlay.bindings.json',
+        'source': 'src/reconstructed/DebugOverlay.cpp',
+        'symbol': '?LoadFont@DebugOverlay@@QAEHXZ',
+        'target_va': '0x00447a00',
+        'target_size': 980,
+        'reason': 'DebugOverlayText.tga or GDI Courier atlas; __FILE__ 0x568d04 line 59; called by setup 0x447de0 and slot 25',
+    },
+    {
         'name': 'DebugOverlay.cpp DebugOverlay setup',
         'bindings': 'src/reconstructed/DebugOverlay.bindings.json',
         'source': 'src/reconstructed/DebugOverlay.cpp',

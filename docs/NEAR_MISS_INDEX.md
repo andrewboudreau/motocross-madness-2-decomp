@@ -17,7 +17,7 @@ ignored. "what differs" is the first difference the scan found, not a full
 diagnosis; the sample headers hold the forms already tried. Regenerate with
 the scan described at the end.
 
-Counts: a 2, b 96, c 68, total 166. The three class (a) functions of the
+Counts: a 2, b 95, c 68, total 165. The three class (a) functions of the
 first scan (Cube `0x0043d230`, GUIManager::SetUp `0x004853b0`,
 VisibilityClipper::SphereInFrustum `0x0052fbb0`) are exact: their slots were
 homes in dead argument slots, which VC6 hands out in the order of the
@@ -278,6 +278,14 @@ dead ints in the helper, or one pointer copy per WreckerStep expansion, do the s
 to seven dead ints in the body of Tick give the term order but move the hitCenter loop).
 Locals of an inline helper and locals of the caller body do not count alike here: when a
 count lever works only as dead locals, try the helper forms the codebase already uses.
+DebugOverlay::LoadFont `0x00447a00` (class b, 463/980 in the unit) is exact too, in
+DebugOverlay.cpp: the GetDC/ReleaseDC `failed` label sits inside the last failure arm,
+`if (CreateTextureSurface(1, 0, 0) == 0) { failed: return 0; } return 1;`. With the label
+after `return 1` VC6 tail-merged the CreateFontIndirect failure's `xor eax, eax` into
+`failed` and placed the one epilogue behind that first return; retail keeps the two
+failure blocks apart and the epilogue after the success return. When retail's shared
+epilogue follows the success return and an early failure has its own `xor`, put the
+goto target inside the final failure arm.
 
 | TU | VA | score | class | what differs |
 |---|---|---|---|---|
@@ -388,7 +396,6 @@ count lever works only as dead locals, try the helper forms the codebase already
 | render/CacheTexture | `0x005102d0` | 330/558 (masked) | b | 5 differing instructions (569 bytes; the extra spill shifts the rest); both failures as one `if (result) return 0;` after the loops place the shared `return 0` after the second loop as retail does (`jle; jmp top`); VC6 keeps `result` in a frame slot and tests it again at the loop's normal exit |
 | render/D3DIMSoulTree | `0x00440f30` | 714/7851 | b | DrawCurrentLod: all relocations bound and linked from the same body (Group5 bring-up, Vector3Call aliased to Vec3Call); every float-constant operation in retail's order (mode 2 half as two float locals, the scroll step added after lastScrollPosition is stored, mode 3 light position copied by value); 317 differing insns in the linked metric (was 342); frame (0x9b4 vs 0x9e8), `this` in ebx for esi, x87-held vector temporaries (retail pops 21 stack values, here 11) and register allocation left |
 | render/D3DIMSoulTree | `0x00443aa0` | 802/832 | c | 11 code diffs: retail lacks `fmul [eax + 0x10] ; fld [esp + N]`; retail lacks `faddp st(1)` |
-| render/DebugOverlay | `0x00447a00` | 460/999 | b | body matches; VC6 copies the epilogue into the failure and success returns (retail: one shared epilogue) |
 | render/GR_BitString | `0x004239c0` | 343/420 | c | `this` and `count` swap ebx/ebp (retail: this in ebp, count in ebx) and VC6 computes `32 - count` later; re-reading `data` for `src` fixes the allocation but adds a load (148/423, 7 differing instructions) (samples/render/BitStringShifts.cpp) |
 | render/GR_BitString | `0x00423b70` | 387/442 | c | same size and block layout; `dst` and `src` swap esi/edx (retail keeps `src` in esi) and two swap-macro ORs end in the other register (samples/render/BitStringShifts.cpp) |
 | render/Grid1 | `0x0047caa0` | 213/1728 | b | slot 3 texture stage switch; with the terrain/extra casts 63 instructions differ, mostly after the stage ladder, whose fourth compare VC6 folds (20 bytes short) |
@@ -411,7 +418,7 @@ count lever works only as dead locals, try the helper forms the codebase already
 | render/PCTextureMap | `0x004c7b40` | 257/767 | b | rect read in retail order; the row pointers swap esi/ecx in the loop nest |
 | render/ModeSurfaces | `0x004ca520` | 26/116 (candidate 124) | c | Complete native-reviewed candidate; register allocation and load scheduling differ. See DISPLAY_SURFACE_HELPERS.md. |
 | render/NonLocalTextureMemory | `0x004ca5a0` | 66/486 (candidate 490) | c | Corrected full RET extent; complete native-reviewed candidate. See NONLOCAL_TEXTURE_MEMORY.md. |
-| render/PartialTextureUploads | `0x004cab00` | 423/1129 (candidate 1120) | b | Complete native-reviewed standalone candidate; aggregate context also 423. See PARTIAL_TEXTURE_UPLOADS.md. Linked 0.826 (was 0.786): `int` return (single epilogue), created target assigned straight to `render` (esi shared with the mode index) and the cleanup after `if (render)` match retail to 0x4cac5c. Left: `this`/texture frame slots swapped, the first texture cached in ebx instead of the zero register, CreateTextureSurface success arm after the `ret`. Swapped arms 150, one FreeFile 397 |
+| render/PartialTextureUploads | `0x004cab00` | 425/1129 (candidate 1120) | b | Complete native-reviewed standalone candidate; 425 since `expected = 0` precedes `rendered = 0` (prologue store order, 2026-11-28). See PARTIAL_TEXTURE_UPLOADS.md. Linked 0.826 (was 0.786): `int` return (single epilogue), created target assigned straight to `render` (esi shared with the mode index) and the cleanup after `if (render)` match retail to 0x4cac5c. Left: `this`/texture frame slots swapped, the first texture cached in ebx instead of the zero register, CreateTextureSurface success arm after the `ret`. Swapped arms 150, one FreeFile 397 |
 | render/TextureChannelDifference | `0x004cb330` | 35/629 (candidate 620) | b | Corrected full cold-tail extent; complete native-reviewed candidate. See DISPLAY_SURFACE_HELPERS.md. |
 | render/Pixtrans | `0x004cdf10` | 110/636 (candidate 628) | b | 182/203 aligned with `top = sourceRow + x * 2`; VC6 forms the lower row as `top + sourceStride` in edx where retail biases it to the alpha byte (+3) and spills it |
 | render/Pixtrans | `0x004ce420` | 280/458 | b | frame 0x10 and the x loop match; VC6 loads `source` into ebp at entry (ebp pushed before the height guard) and forms the next source row in ebp where retail uses eax and copies it at the row head; first pixel's zero extension in ecx (retail edi) |

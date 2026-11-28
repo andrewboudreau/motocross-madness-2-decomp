@@ -74,4 +74,6 @@ python -m unittest discover -s tests -p test_texture_channel_difference_behavior
 load in the entry block, VC6 sinks the single-use locals): `if (!..) return
 0; return 1` 21, a goto to a failure return 22, an `ok` result local 22 or
 14, a budget local (first or top), split declarations, a mode pointer and
-extra parentheses 26, a w * h local 6, the sum form 16.
+extra parentheses 26, a w * h local 6, the sum form 16. Retail has one shared
+`return 1` epilogue (the windowed test jumps back to it); a `return cond ? 1 : 0`
+form gives 22 or 21 and does not share it either.

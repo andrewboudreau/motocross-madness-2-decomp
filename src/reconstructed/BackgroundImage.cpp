@@ -3,6 +3,7 @@
 #include "BackgroundImage.h"
 
 #include "Camera.h"
+#include "D3DConstants.h"
 #include "DebugAlloc.h"
 #include "PCGame.h"
 #include "RaceGateEvent.h"
@@ -116,11 +117,11 @@ GameObject* BackgroundImage::SetRenderContext(void* context) {
     GameObject::SetRenderContext(context);
     memset(&desc, 0, sizeof(desc));
     desc.size = sizeof(desc);
-    desc.flags = 0x1006;
+    desc.flags = DDSD_HEIGHT | DDSD_WIDTH | DDSD_PIXELFORMAT;
     if (Target()->renderSurface->GetSurfaceDesc(&desc) != 0)
         goto failed;
-    desc.flags = 0x1007;
-    desc.caps[0] = 0x2800;
+    desc.flags = DDSD_CAPS | DDSD_HEIGHT | DDSD_WIDTH | DDSD_PIXELFORMAT;
+    desc.caps[0] = DDSCAPS_3DDEVICE | DDSCAPS_SYSTEMMEMORY;
     if (Target()->targetDisplay->directDraw->CreateSurface(&desc, &offscreenCopy, 0) != 0)
         goto failed;
     field_0x44 = 0;
@@ -228,7 +229,7 @@ int BackgroundImage::RestoreRegions() {
                 if (CurrentRegionRect(i).right - CurrentRegionRect(i).left > 0 &&
                     CurrentRegionRect(i).bottom - CurrentRegionRect(i).top > 0 && !regionTable[i].owner)
                     Target()->renderSurface->BltFast(CurrentRegionRect(i).left, CurrentRegionRect(i).top,
-                                                         offscreenCopy, &CurrentRegionRect(i), 0x10);
+                                                         offscreenCopy, &CurrentRegionRect(i), DDBLTFAST_WAIT);
                 if (regionTable[i].framesLeft != Target()->frameModulus)
                     regionTable[i].framesLeft--;
                 if (regionTable[i].framesLeft == 0)
@@ -252,7 +253,7 @@ int BackgroundImage::ClearRegionDepth() {
                 if (regionTable[i].framesLeft &&
                     regionTable[i].frameRects[frame].right - regionTable[i].frameRects[frame].left > 0 &&
                     regionTable[i].frameRects[frame].bottom - regionTable[i].frameRects[frame].top > 0 &&
-                    Target()->device->Clear(1, &regionTable[i].frameRects[frame], 2, 0,
+                    Target()->device->Clear(1, &regionTable[i].frameRects[frame], D3DCLEAR_ZBUFFER, 0,
                                             Target()->zClearValue, 0) != 0)
                     return 0;
                 i++;

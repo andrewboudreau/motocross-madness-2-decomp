@@ -111,7 +111,7 @@ int Overlay::Render3D() {
     int saved;
 
     overlayTexture->Bind();
-    Target()->GetTextureStageState(0, 0xc, &saved);
+    Target()->GetTextureStageState(0, D3DTSS_ADDRESS, &saved);
     Target()->SetTextureStageState(0, D3DTSS_ADDRESS, D3DTADDRESS_CLAMP);
     Target()->SetRenderState(D3DRENDERSTATE_FOGENABLE, 0, 0);
     if (layOutOnRender)
@@ -290,8 +290,8 @@ int Overlay::RestoreRect(const OverlayRect* rect) {
     }
 
     long sourcePitch, pitch;
-    unsigned char* source = (unsigned char*)backingTexture->LockSurface(0, &sourcePitch, 0x811);
-    unsigned char* bits = (unsigned char*)overlayTexture->LockSurface(0, &pitch, 0x801);
+    unsigned char* source = (unsigned char*)backingTexture->LockSurface(0, &sourcePitch, DDLOCK_WAIT | DDLOCK_READONLY | DDLOCK_NOSYSLOCK);
+    unsigned char* bits = (unsigned char*)overlayTexture->LockSurface(0, &pitch, DDLOCK_WAIT | DDLOCK_NOSYSLOCK);
     if (!source || !bits)
         return 0;
 
@@ -317,8 +317,8 @@ int Overlay::RestoreRect(const OverlayRect* rect) {
 // 0x004b6880
 int Overlay::TintRows(int row, int count, unsigned short color) {
     long sourcePitch, pitch;
-    void* source = sharedTexture->LockSurface(0, &sourcePitch, 0x801);
-    void* bits = overlayTexture->LockSurface(0, &pitch, 0x801);
+    void* source = sharedTexture->LockSurface(0, &sourcePitch, DDLOCK_WAIT | DDLOCK_NOSYSLOCK);
+    void* bits = overlayTexture->LockSurface(0, &pitch, DDLOCK_WAIT | DDLOCK_NOSYSLOCK);
     if (!source || !bits)
         return 0;
 

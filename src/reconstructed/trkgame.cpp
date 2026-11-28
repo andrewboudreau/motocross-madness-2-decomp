@@ -64,17 +64,26 @@ extern "C" void* __stdcall ImmGetContext(void* window);
 extern "C" int __stdcall ImmGetOpenStatus(void* context);
 extern "C" int __stdcall ImmReleaseContext(void* window, void* context);
 
+// The SDK's values (winnt.h, winnls.h, winbase.h, winuser.h, dsound.h); this
+// unit declares its imports itself.
 enum {
-    kLocaleUserDefault = 0x400,
-    kLocaleDecimalSeparator = 0xe,
-    kWindowsNtPlatform = 2,
-    kGetScreenSaverActive = 0x10,
-    kSetScreenSaverActive = 0x11,
-    kSendSystemCommand = 0x112,
-    kScreenSaverCommand = 0xf020,
-    kCloseWindow = 0x10,
-    kSoundDeviceAlreadyAllocated = 0x8878000a
+    LOCALE_USER_DEFAULT = 0x400,
+    LOCALE_SDECIMAL = 0xe,
+    VER_PLATFORM_WIN32_NT = 2,
+    SPI_GETSCREENSAVEACTIVE = 0x10,
+    SPI_SETSCREENSAVEACTIVE = 0x11,
+    WM_SYSCOMMAND = 0x112,
+    SC_MINIMIZE = 0xf020,
+    WM_CLOSE = 0x10,
+    DSERR_ALLOCATED = 0x8878000a
 };
+#define SPIF_SENDWININICHANGE 0x0002
+#define MB_YESNOCANCEL 0x00000003L
+#define MB_RETRYCANCEL 0x00000005L
+#define MB_ICONHAND 0x00000010L
+#define MB_ICONQUESTION 0x00000020L
+#define IDCANCEL 2
+#define IDNO 7
 
 DebugSocket* g_DebugSocket;
 
@@ -114,9 +123,9 @@ TrackGame::TrackGame() {
     languageModule = LoadLibraryA("lang.dll");
     if (languageModule)
         resourceInstance = languageModule;
-    GetLocaleInfoA(kLocaleUserDefault, kLocaleDecimalSeparator, savedDecimalSeparator,
+    GetLocaleInfoA(LOCALE_USER_DEFAULT, LOCALE_SDECIMAL, savedDecimalSeparator,
                    sizeof(savedDecimalSeparator));
-    SetLocaleInfoA(kLocaleUserDefault, kLocaleDecimalSeparator, ".");
+    SetLocaleInfoA(LOCALE_USER_DEFAULT, LOCALE_SDECIMAL, ".");
     const char* key = "Software\\Microsoft\\Microsoft Games\\Motocross Madness 2 Trial";
     int count = strlen(key);
     int length = count > 0x7f ? 0x7f : count;
@@ -150,13 +159,13 @@ int TrackGame::Startup() {
     if (!mode.FindDataDirectory() &&
         LoadStringA(resourceInstance, 0x13b3, text, sizeof(text))) {
         ShowCursor(1);
-        MessageBoxA(0, text, applicationName, 0x10);
+        MessageBoxA(0, text, applicationName, MB_ICONHAND);
         return 0;
     }
     while (!mode.FindCdDirectory()) {
         if (LoadStringA(resourceInstance, 0x13b5, text, sizeof(text))) {
             ShowCursor(1);
-            if (MessageBoxA(0, text, applicationName, 0x15) == 2)
+            if (MessageBoxA(0, text, applicationName, MB_RETRYCANCEL | MB_ICONHAND) == IDCANCEL)
                 return 0;
         }
     }
@@ -164,14 +173,14 @@ int TrackGame::Startup() {
     if (status.availPhys + status.availPageFile < 0x4000000 &&
         LoadStringA(resourceInstance, 0x14bb, text, sizeof(text))) {
         ShowCursor(1);
-        int answer = MessageBoxA(0, text, applicationName, 0x23);
-        if (answer == 2 || answer == 7)
+        int answer = MessageBoxA(0, text, applicationName, MB_YESNOCANCEL | MB_ICONQUESTION);
+        if (answer == IDCANCEL || answer == IDNO)
             return 0;
     }
-    if (osVersion.platformId == kWindowsNtPlatform) {
-        SystemParametersInfoA(kGetScreenSaverActive, 0, &screenSaverWasActive, 0);
+    if (osVersion.platformId == VER_PLATFORM_WIN32_NT) {
+        SystemParametersInfoA(SPI_GETSCREENSAVEACTIVE, 0, &screenSaverWasActive, 0);
         if (screenSaverWasActive)
-            SystemParametersInfoA(kSetScreenSaverActive, 0, 0, 2);
+            SystemParametersInfoA(SPI_SETSCREENSAVEACTIVE, 0, 0, SPIF_SENDWININICHANGE);
     }
     void* library = LoadLibraryA("EBUEula.dll");
     if (!library)
@@ -244,13 +253,13 @@ int TrackGame::CreateGameObjects() {
     g_MemTagStack->Push("Audio");
     if (((PCSoundInterface*)soundInterface)->InitializeSound(22050, 1, mode.use16BitSound ? 16 : 8,
                                                               4000000, mode.eaxEnabled) ==
-        (long)kSoundDeviceAlreadyAllocated) {
+        (long)DSERR_ALLOCATED) {
         char text[256];
-        SendMessageA(windowHandle, kSendSystemCommand, kScreenSaverCommand, 0);
+        SendMessageA(windowHandle, WM_SYSCOMMAND, SC_MINIMIZE, 0);
         ShowCursor(1);
         LoadStringA(resourceInstance, 0x13d3, text, sizeof(text));
-        MessageBoxA(windowHandle, text, applicationName, 0x10);
-        PostMessageA(windowHandle, kCloseWindow, 0, 0);
+        MessageBoxA(windowHandle, text, applicationName, MB_ICONHAND);
+        PostMessageA(windowHandle, WM_CLOSE, 0, 0);
         return 1;
     }
     cdAudio = new(__FILE__, 343) CDAudio;
@@ -456,7 +465,7 @@ int TrackGame::Shutdown() {
     if (!PCGame::Shutdown())
         return 0;
     ui = 0;
-    SetLocaleInfoA(kLocaleUserDefault, kLocaleDecimalSeparator, savedDecimalSeparator);
+    SetLocaleInfoA(LOCALE_USER_DEFAULT, LOCALE_SDECIMAL, savedDecimalSeparator);
     mode.SaveProfile();
     return 1;
 }
@@ -485,8 +494,8 @@ TrackGame::~TrackGame() {
     }
     delete proCircuit;
     delete g_DebugSocket;
-    if (osVersion.platformId == kWindowsNtPlatform && screenSaverWasActive)
-        SystemParametersInfoA(kSetScreenSaverActive, 1, 0, 2);
+    if (osVersion.platformId == VER_PLATFORM_WIN32_NT && screenSaverWasActive)
+        SystemParametersInfoA(SPI_SETSCREENSAVEACTIVE, 1, 0, SPIF_SENDWININICHANGE);
 }
 
 // 0x00521cb0

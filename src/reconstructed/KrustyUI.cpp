@@ -300,7 +300,7 @@ void KrustyUI::BuildGarageScene(int value) {
             int free = memory - PixelFormatBytesPerPixel(KRUSTYUI_TARGET->surfacePixelFormat) *
                                     (KRUSTYUI_TARGET->frameModulus + 1) * KRUSTYUI_TARGET->targetHeight *
                                     KRUSTYUI_TARGET->targetWidth;
-            if (g_TrackGame->osVersion.platformId != 2 &&
+            if (g_TrackGame->osVersion.platformId != VER_PLATFORM_WIN32_NT &&
                 !(KRUSTYUI_TARGET->targetDisplay->driverCaps & 0x400))
                 free = (KRUSTYUI_TARGET->deviceCaps & 0x4000) ? memory - 0x400000 : memory - 0x200000;
             if (!g_TrackGame->display->isAGP && free < 0x500000)

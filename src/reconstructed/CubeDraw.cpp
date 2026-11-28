@@ -356,7 +356,7 @@ int DrawableCube::Render3D()
 {
     static Matrix4 s_world = IdentityMatrix();
     int fog;
-    Target()->GetRenderState(9, &fog);
+    Target()->GetRenderState(D3DRENDERSTATE_SHADEMODE, &fog);
     s_world.m[0][0] = 2.0f;
     s_world.m[1][1] = 2.0f;
     s_world.m[2][2] = 2.0f;

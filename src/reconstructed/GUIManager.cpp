@@ -11,6 +11,7 @@
 
 #include "BackgroundImage.h"
 #include "Camera.h"
+#include "D3DConstants.h"
 #include "DebugAlloc.h"
 #include "DebugOverlay.h"
 #include "JoystickDevice.h"
@@ -573,7 +574,7 @@ PCTextureMap* GUIManager::CopyScreenToTexture(int dim, CameraRect* rect) {
         surface = display->renderSurface;
     else
         surface = display->primarySurface;
-    if (!surface->Lock(0, &desc, 0x811, 0)) {
+    if (!surface->Lock(0, &desc, DDLOCK_WAIT | DDLOCK_READONLY | DDLOCK_NOSYSLOCK, 0)) {
         if (rect) {
             right = rect->right;
             left = rect->left;
@@ -889,7 +890,7 @@ void ToolTip::ShowText(const char* text, int* position, float time) {
                     previous = SelectObject(dc, (HGDIOBJ)tipGui->toolTipFont);
                     SetTextColor(dc, 0xcccccc);
                     SetBkColor(dc, 0x404040);
-                    DrawTextA(dc, text, strlen(text), &textArea, 0x8025);
+                    DrawTextA(dc, text, strlen(text), &textArea, DT_CENTER | DT_VCENTER | DT_SINGLELINE | DT_END_ELLIPSIS);
                     SelectObject(dc, previous);
                     texture->systemSurface->ReleaseDC(dc);
                 }

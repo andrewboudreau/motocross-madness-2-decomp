@@ -26,6 +26,24 @@ int g_EnumeratedSoundDeviceCount;
 // VC6 allocates the two loads to different registers than retail.
 #define SoundSystem() ((PCSoundInterface*)g_TrackGame->soundInterface)
 
+// dsound.h values; this unit declares the DirectSound interfaces itself.
+#define DSSCL_PRIORITY              0x00000002
+#define DSBCAPS_PRIMARYBUFFER       0x00000001
+#define DSBCAPS_STATIC              0x00000002
+#define DSBCAPS_LOCHARDWARE         0x00000004
+#define DSBCAPS_LOCSOFTWARE         0x00000008
+#define DSBCAPS_CTRL3D              0x00000010
+#define DSBCAPS_CTRLFREQUENCY       0x00000020
+#define DSBCAPS_CTRLPAN             0x00000040
+#define DSBCAPS_CTRLVOLUME          0x00000080
+#define DSBCAPS_CTRLPOSITIONNOTIFY  0x00000100
+#define DSBCAPS_GETCURRENTPOSITION2 0x00010000
+#define DSBCAPS_MUTE3DATMAXDISTANCE 0x00020000
+#define DSBPLAY_LOOPING             0x00000001
+#define DSBSTATUS_PLAYING           0x00000001
+#define DSBSTATUS_BUFFERLOST        0x00000002
+#define DS3D_DEFERRED               0x00000001
+
 // Copies at most 0x103 characters of `name` to `to` and terminates them.
 #define CopySoundName(to, name)                          \
     {                                                    \
@@ -276,11 +294,11 @@ failed:
 
 // 0x004bbdc0: applies the cached frequency, volume, pan and 3D settings.
 int Sound::ApplyCachedSettings() {
-    if ((controlsSet & 0x20) && !SetFrequency(currentFrequency, 1))
+    if ((controlsSet & DSBCAPS_CTRLFREQUENCY) && !SetFrequency(currentFrequency, 1))
         return 0;
-    if ((controlsSet & 0x80) && !SetVolume(currentVolume, 1))
+    if ((controlsSet & DSBCAPS_CTRLVOLUME) && !SetVolume(currentVolume, 1))
         return 0;
-    if ((controlsSet & 0x40) && !SetPan(currentPan, 1))
+    if ((controlsSet & DSBCAPS_CTRLPAN) && !SetPan(currentPan, 1))
         return 0;
     if (soundFlags & 8) {
         Set3DPosition(parameters3D.position, 1);
@@ -317,7 +335,7 @@ int Sound::LoadWave(FileStream* stream, unsigned long flags, unsigned long contr
         return 0;
     int stereo = waveHeader.channels > 1;
     bufferBytes = waveHeader.dataSize;
-    if (controlsSet & 0x80)
+    if (controlsSet & DSBCAPS_CTRLVOLUME)
         SetVolume(soundGroup->memberVolume, 0);
     if (soundFlags & 2) {
         if (streamBytes == -1)
@@ -422,11 +440,11 @@ failed:
 unsigned long Sound::GetBufferControlFlags(unsigned long flags) {
     unsigned long controls = 0;
     if (flags & 1)
-        controls = 0x80;
+        controls = DSBCAPS_CTRLVOLUME;
     if (flags & 2)
-        controls |= 0x40;
+        controls |= DSBCAPS_CTRLPAN;
     if (flags & 4)
-        controls |= 0x20;
+        controls |= DSBCAPS_CTRLFREQUENCY;
     return controls;
 }
 
@@ -452,7 +470,7 @@ int Sound::DuplicateFrom(Sound* source) {
     isDuplicate = 1;
     source->AddRef();
     CopySoundName(soundName, duplicateSource->soundName);
-    if (controlsSet & 0x80)
+    if (controlsSet & DSBCAPS_CTRLVOLUME)
         SetVolume(soundGroup->memberVolume, 0);
     return 1;
 }
@@ -486,11 +504,11 @@ int Sound::PlayWithOptions(int restart, unsigned long playFlags, int preferHardw
     if (!SoundSystem()->audioStarted || !soundGroup || !soundGroup->playEnabled ||
         soundGroup->isPaused)
         return 1;
-    int looping = playFlags & 1;
+    int looping = playFlags & DSBPLAY_LOOPING;
     lastPlayFlags = playFlags;
     hardwarePreferred = preferHardware;
     if (soundFlags & 2) {
-        lastPlayFlags = 1;
+        lastPlayFlags = DSBPLAY_LOOPING;
     } else if (!(soundFlags & 0x20)) {
         if (hardwarePreferred && SoundSystem()->allowSoundHardware &&
             (long)SoundSystem()->soundCaps.freeHw3DAllBuffers > 0)
@@ -505,7 +523,7 @@ int Sound::PlayWithOptions(int restart, unsigned long playFlags, int preferHardw
         int i = 0;
         if (dsBuffer->GetStatus(&status) < 0)
             goto failed;
-        if ((status & 1) == 1 && looping == isLooping) {
+        if ((status & DSBSTATUS_PLAYING) == DSBSTATUS_PLAYING && looping == isLooping) {
             if (!restart)
                 goto done;
             if (duplicateCount > 0) {
@@ -513,7 +531,7 @@ int Sound::PlayWithOptions(int restart, unsigned long playFlags, int preferHardw
                     if (duplicateBuffers[i]) {
                         if (duplicateBuffers[i]->GetStatus(&status) < 0)
                             goto failed;
-                        if ((status & 1) != 1) {
+                        if ((status & DSBSTATUS_PLAYING) != DSBSTATUS_PLAYING) {
                             if (duplicateBuffers[i]->Play(0, 0, playFlags) < 0)
                                 goto failed;
                             return 1;
@@ -570,7 +588,7 @@ int Sound::Stop(int rewind) {
         unsigned long status;
         if (dsBuffer->GetStatus(&status) < 0)
             goto failed;
-        if ((status & 1) == 1) {
+        if ((status & DSBSTATUS_PLAYING) == DSBSTATUS_PLAYING) {
             if (notifier)
                 delete notifier;
             notifier = 0;
@@ -611,7 +629,7 @@ int Sound::IsPlaying() {
     }
     if (dsBuffer && bufferReady) {
         unsigned long status;
-        if (dsBuffer->GetStatus(&status) >= 0 && (status & 1) == 1) {
+        if (dsBuffer->GetStatus(&status) >= 0 && (status & DSBSTATUS_PLAYING) == DSBSTATUS_PLAYING) {
             if (soundFlags & 4)
                 LeaveCriticalSection(&bufferLock);
             return 1;
@@ -719,7 +737,7 @@ int Sound::RestoreBuffer() {
     unsigned long status;
     if (dsBuffer) {
         dsBuffer->GetStatus(&status);
-        if (status == 2) {
+        if (status == DSBSTATUS_BUFFERLOST) {
             if (dsBuffer->Restore() < 0)
                 return 0;
             if ((soundFlags & 5) && dsBuffer)
@@ -947,17 +965,17 @@ int Sound::CreateBuffer(DirectSoundBuffer** buffer, unsigned long bytes, unsigne
     memset(&desc, 0, sizeof(desc));
     desc.size = sizeof(desc);
     if (soundFlags & 2)
-        desc.flags = flags | 0x10108;
+        desc.flags = flags | DSBCAPS_GETCURRENTPOSITION2 | DSBCAPS_CTRLPOSITIONNOTIFY | DSBCAPS_LOCSOFTWARE;
     else if (hardware)
-        desc.flags = flags | 0x10004;
+        desc.flags = flags | DSBCAPS_GETCURRENTPOSITION2 | DSBCAPS_LOCHARDWARE;
     else
         desc.flags = flags | 0x50000;
     if (is3D) {
-        desc.flags |= 0x20010;
+        desc.flags |= DSBCAPS_MUTE3DATMAXDISTANCE | DSBCAPS_CTRL3D;
         desc.algorithm3D = DS3DALG_NO_VIRTUALIZATION;
     }
     if (isStatic)
-        desc.flags |= 2;
+        desc.flags |= DSBCAPS_STATIC;
     desc.bufferBytes = bytes;
     desc.format = (WaveFormatEx*)&format;
     if (SoundSystem()->directSound->CreateSoundBuffer(&desc, buffer, 0) < 0)
@@ -999,7 +1017,7 @@ int Sound::QueryPropertySet() {
 int Sound::Set3DParameters(DS3DBuffer* parameters) {
     if (SoundSystem()->audioStarted && dsBuffer && dsBuffer3D && bufferReady) {
         parameters->size = sizeof(*parameters);
-        if (dsBuffer3D->SetAllParameters(parameters, 1) < 0)
+        if (dsBuffer3D->SetAllParameters(parameters, DS3D_DEFERRED) < 0)
             return 0;
     }
     return 1;
@@ -1008,7 +1026,7 @@ int Sound::Set3DParameters(DS3DBuffer* parameters) {
 // 0x004bd790
 int Sound::Set3DMode(unsigned long mode) {
     if (SoundSystem()->audioStarted && dsBuffer && dsBuffer3D && bufferReady) {
-        if (dsBuffer3D->SetMode(mode, 1) < 0)
+        if (dsBuffer3D->SetMode(mode, DS3D_DEFERRED) < 0)
             return 0;
     }
     return 1;
@@ -1022,7 +1040,7 @@ int Sound::Set3DPosition(Vector3 position, int force) {
             (force || ((parameters3D.position.x != position.x || parameters3D.position.y != position.y ||
                         parameters3D.position.z != position.z) &&
                        IsPlaying()))) {
-            if (dsBuffer3D->SetPosition(position.x, position.y, position.z, 1) < 0)
+            if (dsBuffer3D->SetPosition(position.x, position.y, position.z, DS3D_DEFERRED) < 0)
                 return 0;
         }
         parameters3D.position = position;
@@ -1036,7 +1054,7 @@ int Sound::Set3DVelocity(Vector3 velocity, int force) {
             (force || ((parameters3D.velocity.x != velocity.x || parameters3D.velocity.y != velocity.y ||
                         parameters3D.velocity.z != velocity.z) &&
                        IsPlaying()))) {
-            if (dsBuffer3D->SetVelocity(velocity.x, velocity.y, velocity.z, 1) < 0)
+            if (dsBuffer3D->SetVelocity(velocity.x, velocity.y, velocity.z, DS3D_DEFERRED) < 0)
                 return 0;
         }
         parameters3D.velocity = velocity;
@@ -1049,7 +1067,7 @@ int Sound::Set3DDistanceRange(float minDistance, float maxDistance, int force) {
         if (dsBuffer && dsBuffer3D && bufferReady &&
             (force || ((parameters3D.minDistance != minDistance || parameters3D.maxDistance != maxDistance) &&
                        IsPlaying()))) {
-            if (dsBuffer3D->SetMinDistance(minDistance, 1) < 0 || dsBuffer3D->SetMaxDistance(maxDistance, 1) < 0)
+            if (dsBuffer3D->SetMinDistance(minDistance, DS3D_DEFERRED) < 0 || dsBuffer3D->SetMaxDistance(maxDistance, DS3D_DEFERRED) < 0)
                 return 0;
         }
         parameters3D.minDistance = minDistance;
@@ -1064,7 +1082,7 @@ int Sound::Set3DConeAngles(unsigned long insideConeAngle, unsigned long outsideC
             (force || ((parameters3D.insideConeAngle != insideConeAngle ||
                         parameters3D.outsideConeAngle != outsideConeAngle) &&
                        IsPlaying()))) {
-            if (dsBuffer3D->SetConeAngles(insideConeAngle, outsideConeAngle, 1) < 0)
+            if (dsBuffer3D->SetConeAngles(insideConeAngle, outsideConeAngle, DS3D_DEFERRED) < 0)
                 return 0;
         }
         parameters3D.insideConeAngle = insideConeAngle;
@@ -1080,7 +1098,7 @@ int Sound::Set3DConeOrientation(Vector3 orientation, int force) {
                         parameters3D.coneOrientation.y != orientation.y ||
                         parameters3D.coneOrientation.z != orientation.z) &&
                        IsPlaying()))) {
-            if (dsBuffer3D->SetConeOrientation(orientation.x, orientation.y, orientation.z, 1) < 0)
+            if (dsBuffer3D->SetConeOrientation(orientation.x, orientation.y, orientation.z, DS3D_DEFERRED) < 0)
                 return 0;
         }
         parameters3D.coneOrientation = orientation;
@@ -1092,7 +1110,7 @@ int Sound::Set3DConeOutsideVolume(long volume, int force) {
     if (SoundSystem()->audioStarted) {
         if (dsBuffer && dsBuffer3D && bufferReady &&
             (force || (parameters3D.coneOutsideVolume != volume && IsPlaying()))) {
-            if (dsBuffer3D->SetConeOutsideVolume(volume, 1) < 0)
+            if (dsBuffer3D->SetConeOutsideVolume(volume, DS3D_DEFERRED) < 0)
                 return 0;
         }
         parameters3D.coneOutsideVolume = volume;
@@ -1385,7 +1403,7 @@ long PCSoundInterface::InitializeSound(int rate, int stereo, int bits, int budge
     } else if ((result = DirectSoundCreate(0, &directSound, 0)) != 0) {
         goto done;
     }
-    if ((result = directSound->SetCooperativeLevel(g_TrackGame->windowHandle, 2)) != 0)
+    if ((result = directSound->SetCooperativeLevel(g_TrackGame->windowHandle, DSSCL_PRIORITY)) != 0)
         goto done;
     primaryBuffer = CreatePrimaryBuffer();
     if (!primaryBuffer)
@@ -1509,7 +1527,7 @@ DirectSoundBuffer* PCSoundInterface::CreatePrimaryBuffer() {
 
     memset(&desc, 0, sizeof(desc));
     desc.size = sizeof(desc);
-    desc.flags = 0x91;
+    desc.flags = DSBCAPS_PRIMARYBUFFER | DSBCAPS_CTRL3D | DSBCAPS_CTRLVOLUME;
     desc.bufferBytes = 0;
     long result = directSound->CreateSoundBuffer(&desc, &buffer, 0);
     return result < 0 ? 0 : buffer;
@@ -1526,37 +1544,37 @@ int PCSoundInterface::CommitListenerSettings() {
 int PCSoundInterface::SetListenerDistanceFactor(float factor) {
     if (!audioStarted)
         return 0;
-    return listener->SetDistanceFactor(factor, 1) >= 0;
+    return listener->SetDistanceFactor(factor, DS3D_DEFERRED) >= 0;
 }
 
 int PCSoundInterface::SetListenerDopplerFactor(float factor) {
     if (!audioStarted)
         return 0;
-    return listener->SetDopplerFactor(factor, 1) >= 0;
+    return listener->SetDopplerFactor(factor, DS3D_DEFERRED) >= 0;
 }
 
 int PCSoundInterface::SetListenerOrientation(Vector3 front, Vector3 top) {
     if (!audioStarted)
         return 0;
-    return listener->SetOrientation(front.x, front.y, front.z, top.x, top.y, top.z, 1) >= 0;
+    return listener->SetOrientation(front.x, front.y, front.z, top.x, top.y, top.z, DS3D_DEFERRED) >= 0;
 }
 
 int PCSoundInterface::SetListenerPosition(Vector3 position) {
     if (!audioStarted)
         return 0;
-    return listener->SetPosition(position.x, position.y, position.z, 1) >= 0;
+    return listener->SetPosition(position.x, position.y, position.z, DS3D_DEFERRED) >= 0;
 }
 
 int PCSoundInterface::SetListenerVelocity(Vector3 velocity) {
     if (!audioStarted)
         return 0;
-    return listener->SetVelocity(velocity.x, velocity.y, velocity.z, 1) >= 0;
+    return listener->SetVelocity(velocity.x, velocity.y, velocity.z, DS3D_DEFERRED) >= 0;
 }
 
 int PCSoundInterface::SetListenerRolloffFactor(float factor) {
     if (!audioStarted)
         return 0;
-    return listener->SetRolloffFactor(factor, 1) >= 0;
+    return listener->SetRolloffFactor(factor, DS3D_DEFERRED) >= 0;
 }
 
 // 0x004bed00: sets EAX listener property 1 when EAX is available and allowed.

@@ -564,7 +564,12 @@ copy (mov edx, [ecx+0xc]) and reloads the pointer for the call (mov edx, ecx;
 mov ecx, [edx+0xc]) where VC6 reuses the tested register (inline free/member
 wrappers, a const reference, `!= 0`, and type-punned or offset reads of
 activeJoystick do not change this); retail returns `moved` with mov al, bl
-where VC6 emits xor al, al. The clamp/wrap must come from inline helpers
+where VC6 emits xor al, al. Retail has one exit block (0x004649fe) that every
+return jumps to, and 5 rets against 7 here, but a shared `done:` label does
+not give it: routing the joystick returns through `goto done` moves `moved`
+to a frame slot (frame 0x24, 344 bytes in place), and so does dropping or
+replacing the main arm's `return moved` (198). `bool moved; moved = false`
+changes nothing; unsigned char (854) and int (350) are worse. The clamp/wrap must come from inline helpers
 (they keep the sum on the FPU stack), and the key queries must be macros: with inline
 helpers VC6 runs out of inline budget and calls the Vector3 constructor.
 

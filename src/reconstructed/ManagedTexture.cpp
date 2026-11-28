@@ -1,5 +1,6 @@
 #include "ManagedTexture.h"
 
+#include "D3DConstants.h"
 #include "PCRenderTarget.h"
 #include "TrackGame.h"
 
@@ -118,7 +119,7 @@ void ManagedTexture::Bind() {
     if (page) {
         for (int i = 0; i < statePairCount; i++)
             g_TrackGame->renderTarget->SetRenderState(statePairs[i].state, statePairs[i].value, 0);
-        if (usesColorKey && page->textureSurface && page->textureSurface->SetColorKey(8, &colorKeyValue))
+        if (usesColorKey && page->textureSurface && page->textureSurface->SetColorKey(DDCKEY_SRCBLT, &colorKeyValue))
             return;
         page->SetAsTexture();
     } else if (textureSurface) {

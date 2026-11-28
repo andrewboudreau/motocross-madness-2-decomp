@@ -371,7 +371,7 @@ void TextService::DrawVertices(RenderTarget* target, void* vertices, int count) 
     texture->CreateTextureSurface(1, 0, 0);
     texture->Bind();
     int saved;
-    target->GetTextureStageState(0, 0xc, &saved);
+    target->GetTextureStageState(0, D3DTSS_ADDRESS, &saved);
     target->SetTextureStageState(0, D3DTSS_ADDRESS, D3DTADDRESS_CLAMP);
     target->SetRenderState(D3DRENDERSTATE_FOGENABLE, 0, 0);
     int format = texture->mapFormat;

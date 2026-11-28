@@ -67,7 +67,9 @@ class ProfileDisplaysBehaviorTests(unittest.TestCase):
             unit = output / 'PCGame.cpp'
             unit.write_text(standalone_source(ROOT / 'src/reconstructed/PCGame.cpp', ['PCGame::ProfileDisplays'],
                 'extern "C" const Guid IID_IDirect3DHALDevice;\n'
-                'void FillPixelFormat(int format, void* pixelFormat);\n'), encoding='latin-1')
+                'void FillPixelFormat(int format, void* pixelFormat);\n'
+                # The unit's own winbase.h value (it declares its imports itself).
+                '#define VER_PLATFORM_WIN32_NT 2\n'), encoding='latin-1')
             for source in (unit, ROOT / 'tests/fixtures/profile_displays_compare.cpp'):
                 obj = output / (Path(source).stem + '.obj')
                 result = subprocess.run([sys.executable, str(ROOT / 'tools/compile.py'), str(source),

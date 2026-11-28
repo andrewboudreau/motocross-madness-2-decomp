@@ -33,6 +33,16 @@ extern "C" __declspec(dllimport) void* __stdcall ShellExecuteA(void* window, con
                                                               const char* parameters,
                                                               const char* directory, int show);
 
+// winuser.h values (this unit declares its USER32 and SHELL32 imports itself).
+#define WM_CLOSE 0x0010
+#define WM_SYSCOMMAND 0x0112
+#define SC_MINIMIZE 0xF020
+#define SC_RESTORE 0xF120
+#define MB_RETRYCANCEL 0x00000005L
+#define MB_ICONHAND 0x00000010L
+#define IDCANCEL 2
+#define SW_SHOWNORMAL 1
+
 // The help files' directory: 0x00523d30 passes the shared empty literal
 // both as 0x00523a60's directory and to a strcmp against "".
 #define UNKNOWN_HELP_DIRECTORY ""
@@ -567,17 +577,17 @@ void TrackGameMode::SaveProfile() {
 int TrackGameMode::WaitForCd() {
     char text[0x80];
 
-    SendMessageA(g_TrackGame->windowHandle, 0x112, 0xf020, 0);
+    SendMessageA(g_TrackGame->windowHandle, WM_SYSCOMMAND, SC_MINIMIZE, 0);
     while (!FindCdDirectory()) {
         if (LoadStringA(g_TrackGame->resourceInstance, 0x13b5, text, 0x80)) {
             ShowCursor(1);
-            if (MessageBoxA(g_TrackGame->windowHandle, text, g_TrackGame->applicationName, 0x15) == 2) {
-                SendMessageA(g_TrackGame->windowHandle, 0x10, 0, 0);
+            if (MessageBoxA(g_TrackGame->windowHandle, text, g_TrackGame->applicationName, MB_RETRYCANCEL | MB_ICONHAND) == IDCANCEL) {
+                SendMessageA(g_TrackGame->windowHandle, WM_CLOSE, 0, 0);
                 return 0;
             }
         }
     }
-    SendMessageA(g_TrackGame->windowHandle, 0x112, 0xf120, 0);
+    SendMessageA(g_TrackGame->windowHandle, WM_SYSCOMMAND, SC_RESTORE, 0);
     return 1;
 }
 
@@ -700,8 +710,8 @@ int TrackGameMode::OpenHelp(const char* topic, const char* parameters) {
         else
             sprintf(name, "%s\\%s.hlp", UNKNOWN_HELP_DIRECTORY, topic);
         if (FindDataFile(name, path)) {
-            SendMessageA(g_TrackGame->windowHandle, 0x112, 0xf020, 0);
-            ShellExecuteA(g_TrackGame->windowHandle, 0, path, parameters, directory, 1);
+            SendMessageA(g_TrackGame->windowHandle, WM_SYSCOMMAND, SC_MINIMIZE, 0);
+            ShellExecuteA(g_TrackGame->windowHandle, 0, path, parameters, directory, SW_SHOWNORMAL);
             return 1;
         }
     }

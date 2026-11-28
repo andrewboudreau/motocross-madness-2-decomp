@@ -1,5 +1,5 @@
-// DebugOverlay.cpp -- see DebugOverlay.h for the evidence. The font
-// builder 0x00447a00 is a near miss (see its status comment).
+// DebugOverlay.cpp -- see DebugOverlay.h for the evidence. Every
+// function of the unit is exact (docs/DEBUGOVERLAY.md).
 
 #include <windows.h>
 #include <stdarg.h>
@@ -61,10 +61,11 @@ DebugOverlay::~DebugOverlay()
     }
 }
 
-// 0x00447a00. Not exact (463 of 980 bytes: VC6 keeps one shared
-// epilogue as retail does but places it after the first failure return
-// instead of at the end;
-// docs/DEBUGOVERLAY.md forms tried)
+// 0x00447a00. Exact once the GetDC/ReleaseDC `failed` label sits inside
+// the CreateTextureSurface failure arm, before `return 1`: VC6 then keeps
+// the CreateFontIndirect failure as its own block and lays the shared
+// epilogue out after the success return, as retail does
+// (docs/DEBUGOVERLAY.md).
 // Loads DebugOverlayText.tga, or builds the font texture with GDI: draws
 // the 256 characters in Courier row by row into the system surface and
 // records each glyph's texture rectangle.
@@ -154,10 +155,11 @@ int DebugOverlay::LoadFont()
         if (fontTexture->systemSurface->ReleaseDC(dc))
             goto failed;
     }
-    if (fontTexture->CreateTextureSurface(1, 0, 0))
-        return 1;
+    if (fontTexture->CreateTextureSurface(1, 0, 0) == 0) {
 failed:
-    return 0;
+        return 0;
+    }
+    return 1;
 }
 
 // 0x00447de0. `i` is set before `y` takes `top`, so the two cannot share

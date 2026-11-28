@@ -67,6 +67,22 @@ extern "C" __declspec(dllimport) int __stdcall DrawTextA(void* dc, const char* t
                                                          OverlayRect* rect, unsigned int format);
 extern "C" __declspec(dllimport) void* __stdcall CreatePen(int style, int width, unsigned long color);
 
+// wingdi.h and winuser.h values (this unit declares its GDI and USER32
+// imports itself).
+#define FW_NORMAL 400
+#define FW_MEDIUM 500
+#define FW_BOLD 700
+#define DEFAULT_CHARSET 1
+#define PROOF_QUALITY 2
+#define VARIABLE_PITCH 2
+#define TRANSPARENT 1
+#define PS_SOLID 0
+#define DT_CENTER 0x00000001
+#define DT_VCENTER 0x00000004
+#define DT_SINGLELINE 0x00000020
+#define DT_NOCLIP 0x00000100
+#define DT_END_ELLIPSIS 0x00008000
+
 // 0x0057513c: the radar zoom level, 1..5.
 static int s_UnknownGlobal57513c = 2;
 
@@ -515,20 +531,20 @@ StatsOverlay* StatsOverlay::LoadPanel(RenderTarget* target, TextureMapManager* m
     logFont.lfOrientation = 0;
     logFont.lfUnderline = 0;
     logFont.lfStrikeOut = 0;
-    logFont.lfCharSet = 1;
+    logFont.lfCharSet = DEFAULT_CHARSET;
     logFont.lfOutPrecision = 0;
     logFont.lfClipPrecision = 0;
-    logFont.lfQuality = 2;
-    logFont.lfPitchAndFamily = 2;
+    logFont.lfQuality = PROOF_QUALITY;
+    logFont.lfPitchAndFamily = VARIABLE_PITCH;
     logFont.lfItalic = 0;
     logFont.lfHeight = 16;
     KrustyUIGuiManager* gui = g_TrackGame->ui->gui;
     const char* face = gui ? gui->toolTipFontFace : "";
     if (*face != '\0') {
-        logFont.lfWeight = gui->toolTipBold ? 700 : 500;
+        logFont.lfWeight = gui->toolTipBold ? FW_BOLD : FW_MEDIUM;
         strcpy(logFont.lfFaceName, face);
     } else {
-        logFont.lfWeight = 400;
+        logFont.lfWeight = FW_NORMAL;
         strcpy(logFont.lfFaceName, "Small Fonts");
     }
     largeFont = CreateFontIndirectA(&logFont);
@@ -702,13 +718,13 @@ int StatsOverlay::DrawStandings()
     if (texture->systemSurface->GetDC(&dc) != 0)
         goto fail;
     SetBkColor(dc, 1);
-    SetBkMode(dc, 1);
+    SetBkMode(dc, TRANSPARENT);
     SetTextColor(dc, 0xffffff);
     font = SelectObject(dc, largeFont);
     for (i = 0; i <= row; i++) {
         if (i == 0)
             GetTextExtentPoint32A(dc, rowText[0], strlen(rowText[0]), &rowExtent);
-        DrawTextA(dc, rowText[i], strlen(rowText[i]), &rowRects[i], 0x120);
+        DrawTextA(dc, rowText[i], strlen(rowText[i]), &rowRects[i], DT_SINGLELINE | DT_NOCLIP);
         strcpy(drawnRowText[i], rowText[i]);
     }
     SelectObject(dc, font);
@@ -816,7 +832,7 @@ draw:
     if (texture->systemSurface->GetDC(&dc) != 0)
         goto fail;
     SetBkColor(dc, 1);
-    SetBkMode(dc, 1);
+    SetBkMode(dc, TRANSPARENT);
     SetTextColor(dc, 0xffffff);
     font = SelectObject(dc, largeFont);
     for (i = 0; i <= 5; i++) {
@@ -824,7 +840,7 @@ draw:
             GetTextExtentPoint32A(dc, rowText[5], strlen(rowText[5]), &rowExtent);
         if (i >= 2)
             SelectObject(dc, smallFont);
-        DrawTextA(dc, rowText[i], strlen(rowText[i]), &rowRects[i], 0x120);
+        DrawTextA(dc, rowText[i], strlen(rowText[i]), &rowRects[i], DT_SINGLELINE | DT_NOCLIP);
         strcpy(drawnRowText[i], rowText[i]);
     }
     SelectObject(dc, font);
@@ -920,13 +936,13 @@ draw:
     if (texture->systemSurface->GetDC(&dc) != 0)
         goto fail;
     SetBkColor(dc, 1);
-    SetBkMode(dc, 1);
+    SetBkMode(dc, TRANSPARENT);
     SetTextColor(dc, 0xffffff);
     font = SelectObject(dc, largeFont);
     for (i = 0; i <= 5; i++) {
         if (i >= 2)
             SelectObject(dc, smallFont);
-        DrawTextA(dc, rowText[i], strlen(rowText[i]), &rowRects[i], 0x120);
+        DrawTextA(dc, rowText[i], strlen(rowText[i]), &rowRects[i], DT_SINGLELINE | DT_NOCLIP);
         strcpy(drawnRowText[i], rowText[i]);
     }
     SelectObject(dc, font);
@@ -1015,11 +1031,11 @@ draw:
     if (texture->systemSurface->GetDC(&dc) != 0)
         goto fail;
     SetBkColor(dc, 1);
-    SetBkMode(dc, 1);
+    SetBkMode(dc, TRANSPARENT);
     SetTextColor(dc, 0xffffff);
     font = SelectObject(dc, largeFont);
     for (i = 0; i < 6; i++) {
-        DrawTextA(dc, rowText[i], strlen(rowText[i]), &rowRects[i], 0x120);
+        DrawTextA(dc, rowText[i], strlen(rowText[i]), &rowRects[i], DT_SINGLELINE | DT_NOCLIP);
         strcpy(drawnRowText[i], rowText[i]);
     }
     SelectObject(dc, font);
@@ -1060,7 +1076,7 @@ int DropTextOverlay::RenderPost3D()
         void* dc;
         if (((PCRenderTarget*)renderContext)->renderSurface->GetDC(&dc) == 0) {
             SetBkColor(dc, 1);
-            SetBkMode(dc, 1);
+            SetBkMode(dc, TRANSPARENT);
             void* font = SelectObject(dc, textFont);
             SetTextColor(dc, 0);
             TextOutA(dc, textX + 1, textY + 1, caption, strlen(caption));
@@ -1126,15 +1142,15 @@ TextQueueOverlay* TextQueueOverlay::Setup(void* target, OverlayRect rect)
     GameObject::SetRenderContext(target);
     KrustyUIGuiManager* gui = g_TrackGame->ui->gui;
     const char* face = gui ? gui->toolTipFontFace : "";
-    int weight = 700;
+    int weight = FW_BOLD;
     int italic = 1;
     if (*face == '\0') {
         face = "Arial";
     } else {
-        weight = gui->toolTipBold ? 700 : 500;
+        weight = gui->toolTipBold ? FW_BOLD : FW_MEDIUM;
         italic = gui->toolTipItalic;
     }
-    textFont = CreateFontA(17, 0, 0, 0, weight, italic, 0, 0, 1, 0, 0, 2, 2, face);
+    textFont = CreateFontA(17, 0, 0, 0, weight, italic, 0, 0, DEFAULT_CHARSET, 0, 0, PROOF_QUALITY, VARIABLE_PITCH, face);
     shadowRect = rect;
     textRect.left = shadowRect.left - 1;
     textRect.right = shadowRect.right - 1;
@@ -1165,12 +1181,12 @@ int TextQueueOverlay::RenderPost3D()
         void* dc;
         if (((PCRenderTarget*)renderContext)->renderSurface->GetDC(&dc) == 0) {
             SetBkColor(dc, 1);
-            SetBkMode(dc, 1);
+            SetBkMode(dc, TRANSPARENT);
             void* font = SelectObject(dc, textFont);
             SetTextColor(dc, 0);
-            DrawTextA(dc, queueHead->line, strlen(queueHead->line), &shadowRect, 0x124);
+            DrawTextA(dc, queueHead->line, strlen(queueHead->line), &shadowRect, DT_VCENTER | DT_SINGLELINE | DT_NOCLIP);
             SetTextColor(dc, textColor);
-            DrawTextA(dc, queueHead->line, strlen(queueHead->line), &textRect, 0x124);
+            DrawTextA(dc, queueHead->line, strlen(queueHead->line), &textRect, DT_VCENTER | DT_SINGLELINE | DT_NOCLIP);
             SelectObject(dc, font);
             if (((PCRenderTarget*)renderContext)->renderSurface->ReleaseDC(dc) != 0)
                 return 0;
@@ -1899,26 +1915,26 @@ ChatOverlay* ChatOverlay::Setup(RenderTarget* target, TextureMapManager* manager
         rightPanel->Attach(target, overlayTexture, &rect, 0, &source, 0.00001f, 0, 0, 0, 0, 1555, 0);
         AppendChild(rightPanel, -1);
     }
-    pen = CreatePen(0, 3, 0xc0c0c0);
+    pen = CreatePen(PS_SOLID, 3, 0xc0c0c0);
     logFont.lfWidth = 0;
     logFont.lfEscapement = 0;
     logFont.lfOrientation = 0;
     logFont.lfUnderline = 0;
     logFont.lfStrikeOut = 0;
-    logFont.lfCharSet = 1;
+    logFont.lfCharSet = DEFAULT_CHARSET;
     logFont.lfOutPrecision = 0;
     logFont.lfClipPrecision = 0;
-    logFont.lfQuality = 2;
-    logFont.lfPitchAndFamily = 2;
+    logFont.lfQuality = PROOF_QUALITY;
+    logFont.lfPitchAndFamily = VARIABLE_PITCH;
     logFont.lfItalic = 0;
     logFont.lfHeight = 9;
     KrustyUIGuiManager* gui = g_TrackGame->ui->gui;
     const char* face = gui ? gui->toolTipFontFace : "";
     if (*face != '\0') {
-        logFont.lfWeight = gui->toolTipBold ? 700 : 500;
+        logFont.lfWeight = gui->toolTipBold ? FW_BOLD : FW_MEDIUM;
         strcpy(logFont.lfFaceName, face);
     } else {
-        logFont.lfWeight = 400;
+        logFont.lfWeight = FW_NORMAL;
         strcpy(logFont.lfFaceName, "Lucida Console");
     }
     chatFont = CreateFontIndirectA(&logFont);
@@ -2100,7 +2116,7 @@ int ChatOverlay::RedrawChat()
     if (texture->systemSurface->GetDC(&dc) != 0)
         goto fail;
     SetBkColor(dc, 1);
-    SetBkMode(dc, 1);
+    SetBkMode(dc, TRANSPARENT);
     SetTextColor(dc, 0xffffff);
     font = SelectObject(dc, chatFont);
     strcpy(text, ">");
@@ -2120,7 +2136,7 @@ int ChatOverlay::RedrawChat()
         lineHeight = 7;
         rows = 0x1f;
     }
-    DrawTextA(dc, text, strlen(text), &rect, 0x124);
+    DrawTextA(dc, text, strlen(text), &rect, DT_VCENTER | DT_SINGLELINE | DT_NOCLIP);
     int i;
     for (i = 0; i <= chatInput->historyCount; i++) {
         int sourceLength = strlen(chatInput->GetHistory(i, &value));
@@ -2130,7 +2146,7 @@ int ChatOverlay::RedrawChat()
         rect.bottom = rect.top + lineHeight;
         text[length] = '\0';
         if (value == 0)
-            DrawTextA(dc, text, strlen(text), &rect, 0x124);
+            DrawTextA(dc, text, strlen(text), &rect, DT_VCENTER | DT_SINGLELINE | DT_NOCLIP);
     }
     SelectObject(dc, font);
     if (texture->systemSurface->ReleaseDC(dc) != 0)
@@ -2139,7 +2155,7 @@ int ChatOverlay::RedrawChat()
     if (texture->systemSurface->GetDC(&dc) != 0)
         goto fail;
     SetBkColor(dc, 1);
-    SetBkMode(dc, 1);
+    SetBkMode(dc, TRANSPARENT);
     SetTextColor(dc, 0xffffff);
     font = SelectObject(dc, chatFont);
     for (i = 0; i <= chatInput->historyCount; i++) {
@@ -2147,7 +2163,7 @@ int ChatOverlay::RedrawChat()
         rect.top = (i + 1) * lineHeight + 7;
         rect.bottom = rect.top + lineHeight;
         if (value != 0)
-            DrawTextA(dc, text, strlen(text), &rect, 0x124);
+            DrawTextA(dc, text, strlen(text), &rect, DT_VCENTER | DT_SINGLELINE | DT_NOCLIP);
     }
     SelectObject(dc, font);
     if (texture->systemSurface->ReleaseDC(dc) != 0) {
@@ -2248,7 +2264,7 @@ void ChatOverlay::DrawNameTag(void* dc, int index)
         length = strlen(text);
         OverlayRect rect = nameTagRects[index];
         rect.left += nameTags[index]->drawWidth;
-        DrawTextA(dc, text, length, &rect, 0x8124);
+        DrawTextA(dc, text, length, &rect, DT_VCENTER | DT_SINGLELINE | DT_NOCLIP | DT_END_ELLIPSIS);
         Win32Size size;
         GetTextExtentPoint32A(dc, text, length, &size);
         nameTags[index]->drawWidth += size.cx;
@@ -2283,7 +2299,7 @@ void ChatOverlay::DrawNameTag(void* dc, int index)
         length = strlen(text);
         GetTextExtentPoint32A(dc, text, length, &size);
         nameTags[index]->drawWidth = size.cx;
-        DrawTextA(dc, text, length, &nameTagRects[index], 0x8125);
+        DrawTextA(dc, text, length, &nameTagRects[index], DT_CENTER | DT_VCENTER | DT_SINGLELINE | DT_NOCLIP | DT_END_ELLIPSIS);
         nameTags[index]->sourceRect = nameTagRects[index];
         if (nameTags[index]->drawWidth + 4 < nameTags[index]->sourceWidth) {
             nameTags[index]->drawWidth += 4;
@@ -2342,7 +2358,7 @@ void ChatOverlay::RedrawNameTags(int index)
     void* dc;
     if (texture->systemSurface->GetDC(&dc) == 0) {
         SetBkColor(dc, 1);
-        SetBkMode(dc, 1);
+        SetBkMode(dc, TRANSPARENT);
         SetTextColor(dc, 0xffffff);
         if (index == -1) {
             for (int i = 0; i < racerCount; i++)

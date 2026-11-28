@@ -5,6 +5,7 @@
 
 #include "MediaControl.h"
 
+#include "D3DConstants.h"
 #include "DebugAlloc.h"
 #include "PCVideoCard.h"
 #include "PCRenderTarget.h"
@@ -166,8 +167,8 @@ MediaControl* MediaControl::Open(void* target, const char* file,
     }
     frameDesc.height = frameHeight;
     frameDesc.width = frameWidth;
-    frameDesc.flags = 0x1007;
-    frameDesc.caps[0] = 0x2800;
+    frameDesc.flags = DDSD_CAPS | DDSD_HEIGHT | DDSD_WIDTH | DDSD_PIXELFORMAT;
+    frameDesc.caps[0] = DDSCAPS_3DDEVICE | DDSCAPS_SYSTEMMEMORY;
     if (displayDirectDraw->CreateSurface(&frameDesc, &frameSurface, 0)) {
         goto failed;
     }

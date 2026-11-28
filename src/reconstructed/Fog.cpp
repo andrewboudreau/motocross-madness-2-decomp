@@ -14,6 +14,7 @@
 
 #define TARGET() ((PCRenderTarget*)renderContext)
 #define VIEWPORT(i) (TARGET()->currentCamera->viewport[i])
+#define VER_PLATFORM_WIN32_NT 2   // winbase.h (OSVERSIONINFO dwPlatformId)
 
 // 0x00462620
 Fog::Fog(int flags)
@@ -52,8 +53,8 @@ Fog* Fog::Create(void* target, unsigned int color, float visibility, float hazin
         } else if (TARGET()->triRasterCaps & D3DPRASTERCAPS_FOGRANGE) {
             fogKind = D3DPRASTERCAPS_FOGRANGE;
         }
-        // Not Windows NT (VER_PLATFORM_WIN32_NT is 2).
-        if (g_TrackGame->osVersion.platformId != 2 && !(TARGET()->targetDisplay->driverCaps & 0x400)
+        // Not Windows NT.
+        if (g_TrackGame->osVersion.platformId != VER_PLATFORM_WIN32_NT && !(TARGET()->targetDisplay->driverCaps & DDCAPS_GDI)
             && (TARGET()->triRasterCaps & D3DPRASTERCAPS_FOGTABLE)) {
             fogKind = D3DPRASTERCAPS_FOGTABLE;
         }

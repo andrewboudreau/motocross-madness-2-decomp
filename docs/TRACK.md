@@ -223,7 +223,10 @@ difference, now fixed: the path loop's second DistanceAlong took
 44 of 600 runs before the fix and 0 of 600 after it. The remaining
 differences are frame size, register choice, load scheduling and where the
 out-of-memory FreeWorkList exit sits (inside the walk loop here, after it in
-retail).
+retail). A `goto failed` to a `failed: FreeWorkList(&list, 0); return 0;`
+block after the final return compiles to the same code as the inline exit
+(102); sending the candidate failure there too changes the out-of-memory
+behaviour and scores 96.
 
 k-scan (s22): compiled behind 0..63 prepended typedefs, 0x00517340 has the
 same code at every count, so its difference is not a declaration-count

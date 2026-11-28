@@ -5,6 +5,7 @@
 #include "../../reconstructed/TrackGameGlobal.h"
 #include "../../reconstructed/TrackGame.h"
 #include "effects/ParticleManager.h"
+#include "../../reconstructed/D3DConstants.h"
 
 extern "C" void qsort(void* base, unsigned int num, unsigned int width,
                       int (*compare)(const void*, const void*));   // 0x00534426
@@ -111,18 +112,18 @@ ParticleManager* ParticleManager::Create(int parentArg, TextureMapManager* textu
 
     ParticleVertexBufferDesc desc;
     desc.size = sizeof(desc);
-    desc.caps = 0x800;
-    desc.fvf = 0x1c4;
+    desc.caps = D3DVBCAPS_SYSTEMMEMORY;
+    desc.fvf = D3DFVF_TLVERTEX;
     desc.vertexCount = 1500;
     ((ParticleRenderContext*)renderContext)->device->direct3D->CreateVertexBuffer(&desc, &vertexBuffer, 0);
-    desc.fvf = 0x1e2;
+    desc.fvf = D3DFVF_LVERTEX;
     ((ParticleRenderContext*)renderContext)->device->direct3D->CreateVertexBuffer(&desc, &indexBufferObject, 0);
-    desc.fvf = 0x1c4;
+    desc.fvf = D3DFVF_TLVERTEX;
     desc.vertexCount = 4000;
     ((ParticleRenderContext*)renderContext)->device->direct3D->CreateVertexBuffer(&desc, &quadVertexBuffer, 0);
 
     void* data;
-    quadVertexBuffer->Lock(1, &data, 0);
+    quadVertexBuffer->Lock(DDLOCK_WAIT, &data, 0);
     memset(data, 0, 4000 * 0x20);
     quadVertexBuffer->Unlock();
 

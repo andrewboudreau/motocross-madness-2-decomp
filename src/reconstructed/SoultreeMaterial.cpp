@@ -118,7 +118,7 @@ void SoultreeMaterial::ApplyRenderStates()
         }
     }
     if (clampTexture) {
-        ((RenderTarget*)renderContext)->GetTextureStageState(0, 0xc, &g_SavedTextureAddressMode);
+        ((RenderTarget*)renderContext)->GetTextureStageState(0, D3DTSS_ADDRESS, &g_SavedTextureAddressMode);
         ((RenderTarget*)renderContext)->SetTextureStageState(0, D3DTSS_ADDRESS, D3DTADDRESS_CLAMP);
     }
     switch (mappingType) {

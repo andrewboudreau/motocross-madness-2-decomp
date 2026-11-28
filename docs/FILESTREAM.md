@@ -220,3 +220,6 @@ Still 255/282. Retail stores the 0xfa seed between `mov ecx,ebp` and
 257 strict but a worse structure (pdiff 4); after strlen 255 (pdiff 3);
 `-6` or `250` literals 255; declaring `p` first or appending through `p`
 225-230.
+Also 255: `textMode += (textMode + 3) ^ c` and an uncast `0xfa`. Worse:
+the seed just before the strcat (248), and the `headerSize` store (201) or
+the `fileEncoded`/`headerSize` pair (192) moved after the seed.

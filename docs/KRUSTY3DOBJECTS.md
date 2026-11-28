@@ -172,3 +172,7 @@ inline function, VC6 folded `* 0.5f * 0.01745329f` into one 0.0087266f
 multiply, where retail keeps both (fmul 0x005507f4, fmul 0x00550480); the
 macro restores retail's two constants (candidate 2784 -> 2808 bytes of
 2796, same-mnemonic alignment 653 -> 657 of 752 instructions).
+
+Also 401 (2026-11-28): the first hide written as one `if (!cycleCues && (...))`,
+or as an empty then-arm with the hide in `else`; case 2/3's onTrack hide as an
+`else` arm around the placement, with one `return 1` after it.

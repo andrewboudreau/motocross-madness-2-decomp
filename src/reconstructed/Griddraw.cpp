@@ -1112,7 +1112,7 @@ void DrawableGridNode::SubmitUnlitRange(int detailPass, GridVertex* vertices, in
                     uv[0] = (packed >> 16) * scale;
                     uv[1] = (packed & 0xffff) * scale;
                 }
-                if (!terrain->renderer->DrawIndexedPrimitive(D3DPT_TRIANGLELIST, 0x222, vertices, vertexCount, indices, indexCount, 0))
+                if (!terrain->renderer->DrawIndexedPrimitive(D3DPT_TRIANGLELIST, D3DFVF_XYZ | D3DFVF_RESERVED1 | D3DFVF_TEX2, vertices, vertexCount, indices, indexCount, 0))
                     return;
             }
         } else {
@@ -1217,7 +1217,7 @@ void DrawableGridNode::SubmitLitRange(int detailPass, GridVertex* vertices, int 
         terrain->closeUpStateSet = 0;
     }
     terrain->ageManager->MarkUsed(&data->ageEntry);
-    if (terrain->renderer->DrawIndexedPrimitive(D3DPT_TRIANGLELIST, 0x222, vertices, vertexCount, indices, indexCount, 0)) {
+    if (terrain->renderer->DrawIndexedPrimitive(D3DPT_TRIANGLELIST, D3DFVF_XYZ | D3DFVF_RESERVED1 | D3DFVF_TEX2, vertices, vertexCount, indices, indexCount, 0)) {
         terrain->indicesDrawn += indexCount;
         terrain->verticesDrawn += vertexCount;
     }

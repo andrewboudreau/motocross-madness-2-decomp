@@ -631,7 +631,7 @@ struct D3DViewport7 {
 // partblt.tga through a texture and compares the drawn result. 1: works;
 // 0: wrong; -1: the full upload failed; -2: no image or texture; -3: no
 // 640 x 480 x 16 target; -4: no texture surface.
-// Not exact (423 of 1129 bytes, 1120 compiled: the same up to 0x004cac5c,
+// Not exact (425 of 1129 bytes, 1120 compiled: the same up to 0x004cac5c,
 // then retail's `this` and image frame slots are swapped and ebx stays the
 // zero register; docs/PARTIAL_TEXTURE_UPLOADS.md lists the forms tried).
 int PCVideoCard::ProbePartialTextureUploads(RenderTarget* target) {
@@ -646,8 +646,8 @@ int PCVideoCard::ProbePartialTextureUploads(RenderTarget* target) {
     area.top = 0;
     area.right = 256;
     area.bottom = 256;
-    rendered = 0;
     expected = 0;
+    rendered = 0;
     TgaFile* file = LoadFile("partblt.tga", 0, 0);
     RenderTarget* render = 0;
     if (target)
@@ -837,10 +837,10 @@ int TestPartialTextureUpload(PCRenderTarget* target, Win32Rect* area, PCTextureM
 float MeanTextureChannelDifference(TextureMap* first, TextureMap* second) {
     long firstPitch;
     long secondPitch;
-    unsigned short* a = (unsigned short*)first->LockSurface(0, &firstPitch, 0x811);
+    unsigned short* a = (unsigned short*)first->LockSurface(0, &firstPitch, DDLOCK_WAIT | DDLOCK_READONLY | DDLOCK_NOSYSLOCK);
     if (!a)
         return -1.0f;
-    unsigned short* b = (unsigned short*)second->LockSurface(0, &secondPitch, 0x811);
+    unsigned short* b = (unsigned short*)second->LockSurface(0, &secondPitch, DDLOCK_WAIT | DDLOCK_READONLY | DDLOCK_NOSYSLOCK);
     if (!b) {
         second->UnlockSurface(0);
         return -1.0f;

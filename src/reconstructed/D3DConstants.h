@@ -135,10 +135,16 @@ enum D3DVertexFormat {
     D3DFVF_DIFFUSE = 0x040,
     D3DFVF_SPECULAR = 0x080,
     D3DFVF_TEX1 = 0x100,
+    D3DFVF_TEX2 = 0x200,  // DX6 name (TEXn = n << 8), not in the DX5 headers
     D3DFVF_VERTEX = 0x112,                  // XYZ | NORMAL | TEX1
     D3DFVF_LVERTEX = 0x1e2,                 // XYZ | RESERVED1 | DIFFUSE | SPECULAR | TEX1
     D3DFVF_TLVERTEX = 0x1c4                 // XYZRHW | DIFFUSE | SPECULAR | TEX1
 };
+
+// D3DVERTEXBUFFERDESC dwCaps (CreateVertexBuffer).  Vertex buffers and this
+// flag are DX6/DX7 names absent from the local DX5 headers; the value is
+// the DX7 SDK's, not checked against a header here.
+enum D3DVertexBufferCaps { D3DVBCAPS_SYSTEMMEMORY = 0x800 };
 
 // D3DPRIMCAPS bits (D3DDEVICEDESC7 dpcTriCaps, read by GetCaps).
 enum D3DRasterCaps {
@@ -173,11 +179,16 @@ enum DDSurfaceCaps {
     DDSCAPS_3DDEVICE = 0x2000,
     DDSCAPS_VIDEOMEMORY = 0x4000,
     DDSCAPS_ZBUFFER = 0x20000,
+    DDSCAPS_MIPMAP = 0x400000,
     DDSCAPS_LOCALVIDMEM = 0x10000000,
     DDSCAPS_NONLOCALVIDMEM = 0x20000000
 };
 enum DDPixelFormatFlags { DDPF_ZBUFFER = 0x400 };
-enum DDLockFlags { DDLOCK_WAIT = 0x1, DDLOCK_READONLY = 0x10, DDLOCK_NOSYSLOCK = 0x800 };
+enum DDColorKeyFlags { DDCKEY_SRCBLT = 0x8 };
+enum DDLockFlags { DDLOCK_WAIT = 0x1, DDLOCK_READONLY = 0x10, DDLOCK_WRITEONLY = 0x20, DDLOCK_NOSYSLOCK = 0x800 };
+
+// DDCAPS dwCaps bits (PCVideoCard driverCaps, read by GetCaps).
+enum DDCaps { DDCAPS_3D = 0x1, DDCAPS_GDI = 0x400 };
 
 // DirectDraw cooperative level, enumeration, blit and presentation flags.
 enum DDCooperativeLevelFlags {
@@ -188,7 +199,7 @@ enum DDCooperativeLevelFlags {
     DDSCL_FPUSETUP = 0x800
 };
 enum DDEnumerationFlags { DDENUM_ATTACHEDSECONDARYDEVICES = 0x1, DDENUM_NONDISPLAYDEVICES = 0x4 };
-enum DDBlitFlags { DDBLT_COLORFILL = 0x400, DDBLT_WAIT = 0x1000000 };
+enum DDBlitFlags { DDBLT_COLORFILL = 0x400, DDBLT_KEYSRC = 0x8000, DDBLT_WAIT = 0x1000000 };
 enum DDBlitFastFlags { DDBLTFAST_WAIT = 0x10 };
 enum DDFlipFlags { DDFLIP_WAIT = 0x1, DDFLIP_DONOTWAIT = 0x20 };
 enum DDBlitStatusFlags { DDGBS_CANBLT = 0x1, DDGBS_ISBLTDONE = 0x2 };

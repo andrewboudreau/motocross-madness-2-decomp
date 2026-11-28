@@ -23,20 +23,23 @@ same body that LightManager's vtable uses.
 (line 59) and RTTI `DebugOverlay : GameObject` (vtable `0x0055166c`), whose
 overridden slots 0, 14 and 25 lie in this range. The overlay holds pages of
 0x98-byte text rows. It draws them as textured quads from a glyph table
-(+0x26d0) that `0x00447a00` builds with GDI. Exact: 12 functions,
-including the 748-byte text drawer `0x00448200` and slot 14.
+(+0x26d0) that `0x00447a00` builds with GDI. Exact: all 13 functions,
+including the 980-byte font builder `0x00447a00`, the 748-byte text drawer
+`0x00448200` and slot 14.
 
 `StoreMainWindow` (`0x00447910`) stores the window handle (the CreateWindowExA result, caller
 `0x004a0d30`) in `0x0059ada4`. It is placed here by adjacency only (tier
 3): Shadow's `$E` pairs end the previous unit, and its global follows
 Shadow's data.
 
-Near miss: the GDI glyph builder `0x00447a00` (`LoadFont`), in DebugOverlay.cpp
-in retail order with a `// Not exact` status comment. Its body matches; in the
-unit (with the includes the font builder needs) VC6 keeps one shared epilogue
-and emits retail's 980 bytes, but places that epilogue after the first failure
-return instead of at the end (463 of 980). The standalone sample copied the
-epilogue into the returns (999 bytes, 460). See
+LoadFont (`0x00447a00`) is exact: the GetDC/ReleaseDC `goto failed`
+label sits inside the CreateTextureSurface failure arm, so the source
+reads `if (CreateTextureSurface(1, 0, 0) == 0) { failed: return 0; }
+return 1;`. With the label after `return 1` (the earlier form, 463 of 980)
+VC6 merged the CreateFontIndirect failure's `xor eax, eax` with `failed`
+and laid the shared epilogue out behind that first return; retail keeps the
+two failure blocks apart and the epilogue after `mov eax, 1`. The
+`if ... else` spelling of the same arm compiles identically. See
 [LoadFont: forms tried](#loadfont-forms-tried). The set-up `0x00447de0`
 matches once `i` is initialised before `y = e`.
 
@@ -85,6 +88,10 @@ existing providers. This establishes these profiling connections, not complete
 scene rendering or a linked game.
 
 ## LoadFont: forms tried
+
+Solved 2026-11-28 by the label placement above (strict 463 -> 980/980,
+`overlay_load_font` 600 runs, 0 mismatches). The notes below are the forms
+that did not do it.
 
 Carried over from the header of the former `samples/render` near-miss
 file, which compiled LoadFont alone (999 bytes):
