@@ -11,6 +11,7 @@ from mcm2tool.pe import PEImage
 from mcm2tool.rtti import parse_rtti
 from mcm2tool.toolchain import find_child_ci, find_vc6_bin, infer_vc98_root, sha256_file
 from tools.match import compare
+from gameui_unit import BINDINGS, UNIT, write_candidate
 ROOT=Path(__file__).resolve().parents[1]
 CASES=[('UIButton',0x4734c0,354,328,256,0x552ce0,[0x4735ff,0x47360e,0x47361f]),
        ('UIMultiState',0x478e10,329,303,231,0x553210,[0x478f36,0x478f45,0x478f56])]
@@ -75,9 +76,11 @@ class ControlHitTestBehaviorTests(unittest.TestCase):
                     cwd=ROOT,capture_output=True,text=True,encoding='latin1',env={**os.environ,'PYTHONPATH':str(ROOT)})
                 self.assertEqual(result.returncode,0,result.stdout+result.stderr)
                 return obj,CoffObject(obj)
-            candidate_path,candidate=compile_source(ROOT/'samples/ui/ControlHitTest.cpp','candidate')
+            # The near misses are in the canonical unit; the candidate links them alone.
+            candidate_path,candidate=compile_source(write_candidate(output/'ControlHitTest.cpp','UIButton::ContainsPoint',
+                                                                    'UIMultiState::ContainsPoint'),'candidate')
             fixture_path,_=compile_source(ROOT/'tests/fixtures/control_hit_test_compare.cpp','fixture',True)
-            _,aggregate=compile_source(ROOT/'samples/ui/GameUiNearMisses.cpp','aggregate')
+            _,aggregate=compile_source(UNIT,'gameui')
             def fingerprint(obj,symbol):
                 s=obj.find_symbol(symbol);body,size,relocations=obj.symbol_extent(s)
                 return body,size,[(r.virtual_address-s.value,r.type,obj.symbol_by_index[r.symbol_index].name) for r in relocations]
@@ -90,7 +93,7 @@ class ControlHitTestBehaviorTests(unittest.TestCase):
                         for r in aggregate.relocations if r.section_number==table.section_number}
                 self.assertEqual(routes[28*4],symbol)
                 self.assertEqual(routes[48*4],f'?GetStateTexture@{"UIControl" if name=="UIButton" else name}@@UAEPAVTextureMap@@H@Z')
-                report=compare(image,candidate,symbol,va,size,ROOT/'samples/ui/ControlHitTest.bindings.json')
+                report=compare(image,candidate,symbol,va,size,BINDINGS)
                 self.assertFalse(report['strict_exact']);self.assertEqual(report['strict_match']['matching_positions'],score)
             self.assertEqual({s.name for s in candidate.symbols if s.storage_class==2 and s.section_number>0 and s.type==0x20},
                 {f'?ContainsPoint@{n}@@UAEHUtagPOINT@@H@Z' for n,*_ in CASES})
@@ -111,7 +114,7 @@ class ControlHitTestBehaviorTests(unittest.TestCase):
                 extract(ui,'TextureMap* UIAnim::GetCurrentTexture(')+'\n'+
                 extract(tg,'int PixelFormatBytesPerPixel(').replace('PixelFormatBytesPerPixel','ActualBytesPerPixel')+'\n')
             helper_path,helper=compile_source(helper_file,'helpers')
-            _,gameui=compile_source(ROOT/'src/reconstructed/GameUi.cpp','gameui')
+            gameui=aggregate
             _,tgobj=compile_source(ROOT/'src/reconstructed/Tgafile.cpp','tgafile')
             for original,renamed,va,size,obj,bindings in [
                 ('?GetStateTexture@UIControl@@UAEPAVTextureMap@@H@Z','?Query@ActualControl@@QAEPAVTextureMap@@H@Z',0x471fa0,36,gameui,'GameUi'),

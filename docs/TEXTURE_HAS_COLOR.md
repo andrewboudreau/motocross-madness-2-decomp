@@ -19,14 +19,15 @@ headline uses the correct full retail extent in this case.
 
 ## Functional build review
 
-`samples/ui/TextureHasColor.cpp` contains the unchanged complete readable
-candidate. Authentic VC6 SP3 `/O2 /GR /GX /MT` emits **220 bytes with 120 matching
+`src/reconstructed/GameUi.cpp` contains the unchanged complete readable
+candidate, at its retail position and marked `Not exact` (until 2026-11-28 in `samples/ui/`, included by the aggregate `samples/ui/GameUiNearMisses.cpp`; the move kept every score and resolved digest). Authentic VC6 SP3 `/O2 /GR /GX /MT` emits **220 bytes with 120 matching
 positions** against the full retail body. It remains nonexact, with register
-allocation, OR ordering and loop/return placement differences. The source stays
-in `samples/`; bounded native behavior evidence does not establish original
-source ownership or byte identity.
+allocation, OR ordering and loop/return placement differences. Its gameui.cpp
+ownership is strong inference (the contiguous run between gameui.cpp `__FILE__`
+loads); bounded native behavior evidence does not establish byte identity.
 
-`GameUiNearMisses.cpp` includes the same body at its original position. The
+When it was a sample, `GameUiNearMisses.cpp` included the same body at its
+original position. The
 saved same-path aggregate from baseline `9e92f134` and the extracted aggregate
 have identical **733 nondebug sections and 3,912 relocations**, including
 complete function bytes, data, initialization, EH and filename storage. There

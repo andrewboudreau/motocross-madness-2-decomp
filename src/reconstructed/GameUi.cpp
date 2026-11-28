@@ -66,8 +66,7 @@ int g_GrowFrameCount;
 int CompareRowText(const void* a, const void* b);
 // cdecl 0x00477800: the qsort comparison 0x00477900 sorts with.
 int CompareSortedRows(const void* a, const void* b);
-// cdecl 0x0047b490: whether `texture` has a pixel of colour `key`
-// (samples/ui/GameUiNearMisses.cpp).
+// cdecl 0x0047b490: whether `texture` has a pixel of colour `key` (below).
 int TextureHasColor(TextureMap* texture, int key);
 
 // ---------------------------------------------------------------------------
@@ -687,6 +686,162 @@ int UIButton::ButtonUp(int button, int* position) {
     return UIControl::ButtonUp(button, position);
 }
 
+// 0x004734c0 (slot 28): whether `point` is on an opaque pixel of the image.
+// See docs/CONTROL_HIT_TEST.md.
+// 0x004734c0 UIButton slot 28 (256 positions, retail 354/candidate 328)
+//   and 0x00478e10 UIMultiState slot 28 (231 positions, retail 329/candidate
+//   303; UIMultiState tests its own area in place, without UIButton's RECT
+//   copy, which gives retail's 0x84 frame and head): retail keeps the 8-bit
+//   result in edi and the 16-bit one in
+//   memory, tests Unlock's result and returns separately when Lock fails.
+//   Ternary, separate-result and goto forms keep the result in memory; an
+//   early return on Lock failure, an empty `if (Unlock)` and an inline
+//   unlock-and-return helper compile the same, and an Unlock and return in
+//   each format branch (cross-jumped) puts the result in ebp (76/323). A
+//   `result = opaque` copy before Unlock (returned once or from both arms of
+//   the Unlock test, or as `Unlock ? opaque : opaque`) is propagated away.
+//   Also 256 or worse (20-form sweep): an explicit `else opaque = 0` in the
+//   8-bit test (246), `opaque = byte != key`, `else if` and `format == 8 &&`
+//   chains, crossed with a `result` copy, an ignored Unlock result and an
+//   `Unlock(0) != 0` test. Setting `result = 1` and jumping to the unlock in
+//   the 8-bit branch (`goto unlock`; the 16-bit branch keeps `opaque = 1`
+//   and falls into `result = opaque;`) gives retail's prologue and
+//   `mov edi, 1; jmp` (266/354, 332 bytes; 240/303 at 307 bytes for
+//   0x00478e10), but VC6 still sets edi for the 16-bit hit instead of
+//   writing the memory result, drops retail's dead `test eax, eax` after
+//   Unlock and folds the Lock-failure return into `xor eax, eax`: retail
+//   never treats `opaque` as a known constant. Not kept (a goto for a
+//   partial gain).
+//   Session 14: a second `if (format != 8)` test instead of the else (256,
+//   same code), the inverted test or a switch (245) and one ternary
+//   comparison (249) do not give retail's two result homes, and neither
+//   does an inline pixel-test helper taking `opaque` by reference or by
+//   pointer (256, same code: the Lock-failure return still folds to 0).
+//   A further 28 tail forms (result copies, every if-Unlock variant, an
+//   else-if body) all compile to the same 256-position object.
+//   Session 22 (measured on 0x00478e10, 231 before): what keeps the copy in
+//   edi is a conversion between `opaque` and the returned value, which VC6
+//   does not copy-propagate. `unsigned char result = opaque;` before
+//   `if (Unlock(0)) return result; return result;` gives retail's whole
+//   body: `mov edi, 1; jmp` for the 8-bit hit, the memory store and
+//   `mov edi, [esp + 0x10]` for the 16-bit one and the dead `test eax, eax`
+//   (288/329, 7 instruction diffs), leaving an `and eax, 0xff` at the return
+//   and the Lock-failure return folded into `xor eax, eax`. `short opaque`
+//   with `int result = opaque; if (Unlock(0)) return opaque; return result;`
+//   gives the same body with `movsx eax, di` (284). No 4-byte pair blocks
+//   the propagation: unsigned, long, unsigned long, an enum, void*/char*
+//   with casts, `(short)opaque` and `bool result = opaque != 0` stay at
+//   231-235. Not kept: the type is unproven and the match is partial.
+//   An inline pixel test taking `int& opaque` that returns 1 for the 8-bit
+//   hit and sets `opaque` for the 16-bit one gives `mov edi, 1; jmp` too
+//   (241); with `if (!Unlock(0)) return result;` falling into the outer
+//   `return opaque` it keeps the memory store, the test and the separate
+//   Lock-failure return (286/331), but branches on the test and returns the
+//   memory copy when Unlock fails, which retail does not (edi). By value
+//   the helper loses the 0x84 frame (54-59). Early returns for PtInRect or
+//   Lock (72-96) and a single `return opaque` exit (241-250) are worse.
+//   Session 24 (0x00478e10): VC6 scalarises `opaque` whether it is an
+//   `int[1]`, a member of a one- or two-field local struct, written through
+//   an `int*` or bound to an `int&` (all 231, same object as the plain int,
+//   with every tail form). Only an aggregate that also holds the surface
+//   description keeps it in memory: `struct { int opaque; DDSurfaceDesc2
+//   desc; }` gives retail's unfolded `mov eax, [opaque]` for the Lock failure
+//   and a real `result` copy in edi, but puts the pair after `format` in the
+//   frame, stores 1 for the 8-bit hit too (no `mov edi, 1`), drops the dead
+//   test and orders the two failure returns the other way (200-220/329);
+//   with `format` in the aggregate as well 134. `volatile` gives 190. The
+//   `unsigned char result` form scores 288 unchanged with PtInRect as an
+//   early return, as an if/else, or with the Lock-failure return first.
+// Session 19, all 256 unless noted: a shared `goto failed` for Lock and
+// Unlock, an `int result = opaque` copy, Unlock without the if, `Unlock() == 0`
+// with two returns, `if (!Unlock) return`, `return Unlock ? opaque : opaque`,
+// a `format == 8 &&` pair, an empty then-arm; `format != 8` reversed 245, a
+// switch on format 245, a ternary condition 249, Unlock and return inside the
+// 8-bit arm 219.
+// Wave 32, not applied (both forms need a statement with no evidence behind it):
+// retail's `opaque` is a lone int whose address escapes. Two probes reproduce
+// all 354 bytes of 0x004734c0:
+//   (a) `int opaque; RECT rect; if (0) PtInRect((RECT*)&opaque, point);` (any
+//       never-executed call that is handed `&opaque`; `(void)&opaque`, an
+//       unused `int* p = &opaque` and an empty inline function taking the
+//       flag's address or a reference do not expose it), or
+//   (b) `struct { int opaque; RECT rect; } s;` (the PtInRect argument exposes
+//       the whole aggregate),
+// each with this body, the opaque flag cleared after the rect copy:
+//       rect = *(RECT*)screenArea;
+//       opaque = 0;
+//       if (PtInRect(&rect, point)) {
+//           ...
+//           if (!texture->systemSurface->Lock(0, &desc, 1, 0)) {
+//               int offset = ...;
+//               int result;
+//               if (format == 8) {
+//                   if (<8-bit pixel differs>) result = 1; else result = opaque;
+//               } else {
+//                   if (<16-bit pixel differs>) opaque = 1;
+//                   result = opaque;
+//               }
+//               if (texture->systemSurface->Unlock(0))
+//                   return result;
+//               opaque = result;
+//           }
+//       } else
+//           opaque = 0;
+//       return opaque;
+// What each part buys (struct form, strict of 354): the exposed flag alone with
+// the old body 221; the separate `result` with the 8-bit hit assigned directly
+// (or a `goto unlock` past `result = opaque`) 280: the memory store for the
+// 16-bit hit only, `mov edi, 1; jmp` for the 8-bit one and the unfolded
+// `mov eax, [opaque]` when Lock fails; the clear after the rect copy 315 (before
+// it the store is scheduled first); `if (Unlock(0)) return result; opaque =
+// result;` falling into the shared `return opaque` 331 (the dead `test eax,
+// eax`; `return result` twice, a ternary, an empty if or a plain call all fold
+// it away); `else opaque = 0;` with one final `return opaque` 354 (`return 0`
+// after the block or in an else puts the Lock-failure return ahead of the
+// zero return). Early returns on PtInRect 62-97. The else store is redundant
+// (the flag is already 0) and nothing shows what took the flag's address, so
+// the source below keeps the plain form.
+// 0x00478e10 with form (a) and `int format = ...; int opaque = 0;` reaches
+// 318/329, one difference: retail stores the flag's 0 and then the spilled
+// format ([esp + 0x1c], [esp + 0x20]); flag first in the source schedules the
+// 0 store ahead of the renderTarget load (301), a TrackGame* local and the
+// probe between the two declarations change nothing. Its frame (flag at 0,
+// the format spill at 4, the description at 8) rules out an aggregate there:
+// `struct { int opaque; DDSurfaceDesc2 desc; }` puts the spill below the pair
+// (315), with `format` as a member VC6 reloads it through eax (173-174, or
+// 250-284 with the local read before the Lock). A union, a one-member struct,
+// a constructor-initialised wrapper and `volatile` (148-151) do not expose it.
+// Not exact (256 of 354 bytes strict, 328 compiled; retail keeps the flag in
+// memory and the 8-bit result in edi, see above).
+int UIButton::ContainsPoint(POINT point, int state) {
+    int opaque = 0;
+    int format = g_TrackGame->renderTarget->surfacePixelFormat;
+    RECT rect = *(RECT*)screenArea;
+    if (PtInRect(&rect, point)) {
+        point.x -= rect.left;
+        point.y -= rect.top;
+        int x = (int)(point.x / ownerDialog->scaleX);
+        int y = (int)(point.y / ownerDialog->scaleY);
+        DDSurfaceDesc2 desc;
+        desc.size = sizeof(desc);
+        PCTextureMap* texture = (PCTextureMap*)GetStateTexture(-1);
+        if (!texture->systemSurface->Lock(0, &desc, 1, 0)) {
+            int offset = desc.pitch * y / PixelFormatBytesPerPixel(format) + x;
+            if (format == 8) {
+                if (((unsigned char*)desc.surface)[offset] != *(unsigned char*)&desc.srcBltColorKey[0])
+                    opaque = 1;
+            } else {
+                if (((unsigned short*)desc.surface)[offset] != *(unsigned short*)&desc.srcBltColorKey[0])
+                    opaque = 1;
+            }
+            if (texture->systemSurface->Unlock(0))
+                return opaque;
+        }
+        return opaque;
+    }
+    return 0;
+}
+
 // ---------------------------------------------------------------------------
 // UIEditBox
 
@@ -753,6 +908,124 @@ void UIEditBox::SyncBoundValue(int value) {
     }
 }
 
+// 0x004738a0 (slot 40): draws the image, the text scrolled to keep the caret
+// in view, and the caret. See docs/EDIT_BOX_DRAW.md.
+// 0x004738a0 UIEditBox slot 40 (76/968): retail keeps the width and the
+//   redraw count in memory. Retail reloads width into edi at the loop top
+//   (0x47396d) and consumes that copy in the scroll arms (`sub edi, ebx`),
+//   reading [esp+0x14] for the caret limit; the Blit and no-texture arms
+//   share one `redrawFrames = redraw` store. With the caret store fixed (see
+//   the caret comment in the body), one `redrawFrames = redraw` after the texture block
+//   gives aligned 215 (from 199) and 968 bytes (strict 76, from 206); kept
+//   since the linked masked score rises 0.830 -> 0.873. Swept with it
+//   (work/tpl EditBoxDraw): width/frames/redraw and dc/more/rect declaration
+//   orders, an inverted `if (!dialogBackground)` arm order and per-field
+//   caret stores; none beat aligned 215.
+// Not exact (76 of 973 bytes strict, 968 compiled; retail keeps the width and
+// the redraw count in memory and stores the caret through the member).
+int UIEditBox::Draw() {
+    int width = GetWidth();
+    int frames = -1;
+    int redraw = redrawFrames;
+    if (!controlText)
+        SetEditText("");
+    if (drawnTexture) {
+        if (ownerDialog->dialogBackground) {
+            ownerDialog->dialogBackground->DrawImage((PCTextureMap*)drawnTexture, (CameraRect*)screenArea,
+                                                           visibleArea,
+                                                           drawnTexture->usesColorKey ? 0x1008000 : 0x1000000,
+                                                           backgroundRegion, needsRedraw, &redrawFrames, 0);
+            frames = redrawFrames;
+        } else {
+            ((RenderTarget*)renderContext)->Blit(screenArea, drawnTexture, visibleArea,
+                                                            drawnTexture->usesColorKey ? 0x1008000 : 0x1000000);
+        }
+    }
+    redrawFrames = redraw;
+    void* dc;
+    int more;
+    CameraRect rect;
+    do {
+        if (textAlign & 1) {
+            int offset = width - textWidth;
+            textScrollX = offset > 0 ? 0 : offset;
+        } else if (textAlign & 2) {
+            if (GetWidth() > textWidth)
+                textScrollX = width / 2 - textWidth / 2;
+            else
+                textScrollX = width - textWidth;
+        } else if (textAlign & 4) {
+            textScrollX = width - textWidth;
+        } else {
+            int offset = width - textWidth;
+            textScrollX = offset > 0 ? 0 : offset;
+        }
+        int x = screenArea[0] + textScrollX;
+        int y;
+        if (textAlign & 8)
+            y = screenArea[1];
+        else if (textAlign & 0x10)
+            y = (screenArea[3] - screenArea[1]) / 2 - fontHeight / 2 + screenArea[1];
+        else if (textAlign & 0x20)
+            y = screenArea[3] - fontHeight;
+        else
+            y = screenArea[1];
+        rect.left = x + textLeftMargin;
+        rect.top = y + textTopMargin;
+        rect.right = screenArea[2] - textLeftMargin;
+        rect.bottom = screenArea[3] - textTopMargin;
+        if (ownerDialog->BeginControlDraw(&dc, (CameraRect*)screenArea, &more, this)) {
+            if (controlTextLength)
+                ownerDialog->DrawAlignedText(dc, &rect, controlText, controlTextLength, textColor, fontHeight, 0,
+                                                  textDrop, dropColor, 9, 1, 0);
+            if (!more && ownerDialog->guiUser->focusControl == this) {
+                int caret = rect.left + textWidth;
+                int limit = ownerDialog->screenArea.left + screenArea[0] + width - 1;
+                if (limit < caret)
+                    caret = limit;
+                rect.left = caret;
+                rect.top++;
+                rect.right = caret + 1;
+                int height = fontHeight;
+                if (!height)
+                    height = ownerDialog->dialogFontHeight;
+                rect.bottom = rect.top + height + 1;
+                // Retail stores to the member (`lea ebx, [esi + 0x214]`). The
+                // member layout is preserved; this complete candidate remains
+                // nonexact (968 source bytes versus 973 retail bytes).
+                *(CameraRect*)caretRect = rect;
+                if (backgroundBrush)
+                    FrameRect((HDC)dc, (RECT*)&rect, (HBRUSH)backgroundBrush);
+                else
+                    FrameRect((HDC)dc, (RECT*)&rect, (HBRUSH)GetStockObject(WHITE_BRUSH));
+            }
+            ownerDialog->EndControlDraw(dc);
+            if (g_TrackGame->display->freezeFrameIndex &&
+                ownerDialog->guiUser->focusControl == this) {
+                if (ownerDialog && ownerDialog->dialogBackground)
+                    ownerDialog->dialogBackground->ReleaseDc();
+                HIMC context = ImmGetContext((HWND)g_TrackGame->windowHandle);
+                if (ImmGetOpenStatus(context)) {
+                    COMPOSITIONFORM composition;
+                    composition.dwStyle = CFS_FORCE_POSITION;
+                    composition.ptCurrentPos.x = ((CameraRect*)caretRect)->left;
+                    composition.ptCurrentPos.y = ((CameraRect*)caretRect)->top;
+                    ImmSetCompositionWindow(context, &composition);
+                }
+                if (context)
+                    ImmReleaseContext((HWND)g_TrackGame->windowHandle, context);
+            }
+        }
+    } while (more);
+    if (frames >= 0)
+        redrawFrames = frames;
+    if (ownerDialog->guiUser->focusControl == this)
+        RequestRedraw();
+    else
+        needsRedraw = 1;
+    return 1;
+}
+
 // 0x00473d80
 void UIEditBox::SetClickSound(int value) {
     field_0x204 = value;
@@ -803,6 +1076,169 @@ int UIEditBox::ButtonDown(int button, int position) {
     if (ownerDialog->guiUser->focusControl != this)
         return UIControl::ButtonDown(button, position);
     return 0;
+}
+
+// 0x00474150 (slot 20): typed characters: Backspace, Enter (kind 10) and
+// inserted characters, double-byte ones in two steps; then measures the text
+// and sends kind 0x13. See docs/EDIT_BOX_ON_CHAR.md.
+// 1018 of 1044. Two places differ, both in the scratch register after a value in eax:
+// Backspace: retail loads the cursor into eax after `test eax, eax` on the lead-byte
+//   result and the text pointer into edx; this loads the cursor into edx before the test
+//   and the text into eax.
+// Enter: retail loads eventCode into eax and sets ecx for GetName before the two stores;
+//   this loads it into ecx and sets ecx after them. The edit-change event at the end,
+//   written the same way, matches.
+// Unchanged at 1018 (2026-11-13, about 600 variants): the lead/length/cursor declaration
+// order, `&controlText[cursor]`, `cursor + controlText`, lead as BOOL/bool/`!= 0`/
+// `? 1 : 0`, `if (lead != 0)`, a (BYTE) cast, a dead or text-pointer local between length
+// and cursor, declaration then assignment, the switch on an int key local, the Enter
+// event's kind/code store order and the dialog/gui store order.
+// Worse: cursor declared in each arm (1004), length in each arm (339, 1048 bytes), no
+// length local (351), no locals (339), the call as the condition (1002 or worse), a `length -=
+// cursor` statement (314), GetName before the code store (1005, 7 instructions).
+// 2026-11-14 (about 450 more variants; every one lands on 1018, 1004, 351 or 339):
+// retail's Backspace is `mov ecx, [length]; test eax, eax; mov eax, [cursor]; je`, then
+// in each arm `mov edx, [text]; sub ecx, eax; inc ecx; add edx, eax; push ecx; push edx`.
+// The cursor read is therefore an in-arm read that VC6 hoists between the test and the
+// branch, as the 1004 form does; that form then builds the count before it loads the
+// text (`sub; inc; push ecx; mov ecx, [text]; add eax, ecx; push eax`).
+// The Enter register follows the Backspace block: with the length read in the arms
+// (339), one arm or an empty block Enter's eventCode is in eax as in retail; the 1018
+// and 1004 forms give ecx.
+// Swept without a new outcome: length/cursor/text/source/count locals placed outside,
+// in the arms or absent in every combination and order (with the lead local or the call
+// as the condition), function-scope length/cursor declarations shared with the insert
+// branch (834-848, 1036 bytes), inline member accessors, a memmove wrapper, inline
+// RemoveBefore helpers (with and without the byte count, the decrements and a length
+// parameter), comma and ternary conditions and a negated test.
+// 0x00474150 UIEditBox slot 20 (1018/1044): Backspace reads the length and
+//   the cursor into locals after the lead-byte test (retail loads both before
+//   the branch and keeps them in ecx/eax across it). Retail gives the cursor
+//   eax (loaded after `test eax, eax`), VC6 here edx, and the register
+//   choice ripples into the Enter case (`eventCode` in eax). BOOL/char/
+//   unsigned locals, function-scope locals, other declaration orders (worse)
+//   and the locals before the call (worse) were tried. Also worse
+//   (2026-10-11): only one of the two locals (1004 with `length`, 351 with
+//   `cursor`), neither (339), the call as the if condition, and the two
+//   decrements in the other order (1002). Also <= 1008 (about 60 forms): a
+//   `char* text` local, `cursor + controlText`, a `count` local,
+//   `&controlText[cursor]` with `length + 1 - cursor`, length-first stores,
+//   an Enter-case reorder and all 6 declaration orders x 3 lead-test forms
+//   x 3 decrement forms.
+//   Session 14: one memmove per arm followed by a second `if (lead)` for
+//   the decrements, with only the `length` local, loads both fields before
+//   the branch as retail does (strict 1024) but gives the text pointer ebx
+//   (9 differing instructions against 8); with both locals it saves ebp
+//   (236), one shared memmove or a `step` local drops a call (75-98), and a
+//   `text` or `end` pointer local is worse (99-338).
+//   Inline helpers (the lever that fixed KrustyUI::Create) are inert here:
+//   a memmove wrapper taking (to, text, cursor, length), an inline
+//   `TextAt(text, cursor)`, a length-shrinking or two-value setter after the
+//   memmove, and a whole remove helper given the loaded locals all give
+//   1018; the helper that loads both fields itself, or takes them as direct
+//   member arguments, gives 339.
+// Not exact (1018 of 1044 bytes strict, 1044 compiled; Backspace and Enter
+// use another scratch register after a value in eax).
+int UIEditBox::OnChar(int character) {
+    DialogEvent event;
+    char c = (char)character;
+    int result = 0;
+    event.handled = 0;
+    if (!UIControl::OnChar(character) &&
+        ownerDialog->guiUser->focusControl == this) {
+        if (clickSound) {
+            clickSound->SetVolume(ownerGui->soundVolume, 0);
+            clickSound->PlayWithOptions(1, 0, 0);
+        }
+        switch (c) {
+        case 8:
+            if (controlTextLength && textLength > 0) {
+                char* previous = CharPrevA(controlText, controlText + textLength);
+                if (previous) {
+                    int lead = IsDBCSLeadByte(*previous);
+                    int length = controlTextLength;
+                    int cursor = textLength;
+                    if (lead) {
+                        memmove(previous, controlText + cursor, length - cursor + 1);
+                        controlTextLength -= 2;
+                        textLength -= 2;
+                    } else {
+                        memmove(previous, controlText + cursor, length - cursor + 1);
+                        controlTextLength--;
+                        textLength--;
+                    }
+                }
+            }
+            break;
+        case 9:
+        case 0x1b:
+            break;
+        case 0xd:
+            event.kind = kDialogEditDone;
+            event.code = eventCode;
+            event.controlName = GetName();
+            event.dialog = ownerDialog;
+            event.gui = ownerGui;
+            event.control = this;
+            ownerDialog->HandleEvent(&event);
+            if (event.handled)
+                return 1;
+            break;
+        default: {
+            int lead = !leadBytePending && IsDBCSLeadByte(c) ? 1 : 0;
+            if (!leadBytePending && !lead) {
+                c = FilterCharacter(c);
+                if (!c)
+                    break;
+            }
+            leadBytePending = 0;
+            int room;
+            if (lead) {
+                leadBytePending = 1;
+                room = controlTextLength < textCapacity - 2;
+                dropTrailByte = !room;
+            } else if (dropTrailByte) {
+                dropTrailByte = 0;
+                room = 0;
+            } else {
+                room = controlTextLength < textCapacity - 1;
+            }
+            if (room) {
+                memmove(controlText + textLength + 1, controlText + textLength, controlTextLength - textLength + 1);
+                controlText[textLength] = c;
+                textLength++;
+                controlTextLength++;
+            } else if (fullSound) {
+                fullSound->SetVolume(ownerGui->soundVolume, 0);
+                fullSound->PlayWithOptions(1, 0, 0);
+            }
+            break;
+        }
+        }
+        controlText[controlTextLength] = 0;
+        void* dc;
+        if (!((PCRenderTarget*)ownerDialog->GetRenderContext())->renderSurface->GetDC(&dc)) {
+            HGDIOBJ font = SelectObject((HDC)dc, (HGDIOBJ)(fontHandle ? fontHandle : (int)ownerDialog->dialogFont));
+            SIZE size;
+            GetTextExtentPoint32A((HDC)dc, controlText, controlTextLength, &size);
+            textExtent[1] = size.cx;
+            GetTextExtentPoint32A((HDC)dc, controlText, textLength, &size);
+            textWidth = size.cx;
+            SelectObject((HDC)dc, font);
+            ((PCRenderTarget*)ownerDialog->GetRenderContext())->renderSurface->ReleaseDC(dc);
+        }
+        RequestRedraw();
+        redrawFrames++;
+        event.kind = kDialogEditChange;
+        event.code = eventCode;
+        event.controlName = GetName();
+        event.dialog = ownerDialog;
+        event.gui = ownerGui;
+        event.control = this;
+        ownerDialog->HandleEvent(&event);
+        result = 1;
+    }
+    return result;
 }
 
 // ---------------------------------------------------------------------------
@@ -1372,6 +1808,61 @@ void UIListBox::SetPartialRows(int value) {
         visibleRowCount = 1;
 }
 
+// 0x00477e90 (slot 55): mouse selection of a row. See
+// docs/LIST_BOX_BUTTON_DOWN.md.
+// 320 matching positions, full retail and candidate both 342 bytes. The old
+//   322-position form read point.x before point.y and faulted at address1
+//   instead of retail's address5 for point=1. Point copies with no height
+//   local keep the decoded y-then-x reads; see docs/LIST_BOX_BUTTON_DOWN.md.
+// 320 of 342. Left: retail forms &rect last (`lea ecx` after both point
+// loads); VC6 here forms it first, which moves the scratch registers of the
+// pushes and of the two loads after the call.
+// Ruled out (2026-11-13): `PtInRect(&rect, *point)` with no height local is
+// retail's instruction sequence with ebx and ebp swapped (point in ebp, row
+// offset in ebx: 155, 344 bytes); 0..7 dead initialised locals, 0..63
+// prepended typedefs, `(POINT*)position` at every use, a POINT reference, the
+// base call given `(int)point`, an inline by-value/pointer/reference PtInRect
+// wrapper, a `const RECT*` local and an `inside` result local keep that swap.
+// A `height` local (also as an embedded assignment) gives point ebx but reads
+// x first (322/319). The copies in y, x order (319), `POINT hitPoint = {..}`,
+// an (x, y) inline wrapper and the copies ahead of the bottom store (117 or
+// less) are not better.
+// Not exact (320 of 342 bytes strict, 342 compiled; &rect is formed before
+// the point loads, which moves their scratch registers).
+int UIListBox::ButtonDown(int button, int position) {
+    POINT* point = (POINT*)position;
+    if (ownerDialog->guiUser->hoverControl == this && point) {
+        if (button == 0) {
+            if (selectable) {
+                int found = 0;
+                RECT rect = *(RECT*)screenArea;
+                for (int row = firstVisibleRow; row < firstVisibleRow + visibleRowCount; row++) {
+                    // No height local: retail adds the top to the call's result in eax.
+                    rect.bottom = rect.top + GetRowHeight(row);
+                    // Retail reads y before x, including when point is invalid; VC6
+                    // forwards these copies into the by-value pushes in that order.
+                    POINT hitPoint;
+                    hitPoint.x = point->x;
+                    hitPoint.y = point->y;
+                    if (PtInRect(&rect, hitPoint) && !(rowTable[row].flags & 1)) {
+                        SelectRow(row);
+                        ReportClick(&found);
+                        break;
+                    }
+                    if (!found)
+                        rect.top += GetRowHeight(row);
+                }
+                if (found)
+                    return 1;
+            }
+        } else if (button == 1 && allowWScroll) {
+            dragStartX = point->x;
+            return UIControl::ButtonDown(button, position);
+        }
+    }
+    return UIControl::ButtonDown(button, position);
+}
+
 // 0x00478190
 void UIListBox::ButtonHeld(int button, int* position) {
     if (button == 1 && position) {
@@ -1491,6 +1982,59 @@ void UIMultiState::SyncBoundValue(int value) {
         SetCurrentState(*boundValue);
 }
 
+// 0x00478570 (slot 40): draws the state's image, then its text. See
+// docs/MULTI_STATE_DRAW.md for the actual-helper validation.
+// Not exact (139 of 672 bytes strict, 682 compiled).
+int UIMultiState::Draw() {
+    int frames = -1;
+    int redraw = redrawFrames;
+    CameraRect rect;
+    if (stateTable && drawnTexture) {
+        TextureMap* texture = drawnTexture;
+        rect = *(CameraRect*)screenArea;
+        if (sourceBlit) {
+            rect.right = (int)(texture->textureWidth * ownerDialog->scaleX) + rect.left;
+            rect.bottom = (int)(texture->textureHeight * ownerDialog->scaleY) + rect.top;
+        }
+        if (ownerDialog->dialogBackground) {
+            ownerDialog->dialogBackground->DrawImage((PCTextureMap*)texture, &rect, 0,
+                                                           texture->usesColorKey ? 0x1008000 : 0x1000000,
+                                                           backgroundRegion, needsRedraw, &redrawFrames, 0);
+            frames = redrawFrames;
+        } else if (!((RenderTarget*)renderContext)->Blit(&rect, texture, 0,
+                                                                     texture->usesColorKey ? 0x1008000 : 0x1000000)) {
+            return 0;
+        }
+    }
+    if ((stateTable && stateTable[selectedState].text && stateTable[selectedState].textLength) ||
+        (sourceBlit && controlText && controlTextLength)) {
+        void* dc;
+        int more;
+        redrawFrames = redraw;
+        do {
+            if (ownerDialog->BeginControlDraw(&dc, (CameraRect*)screenArea, &more, this)) {
+                if (sourceBlit) {
+                    rect = *(CameraRect*)screenArea;
+                    rect.left += stateTable[selectedState].image->GetCurrentFrame()->frameWidth +
+                                 textLeftMargin;
+                    rect.right -= textLeftMargin;
+                    rect.top += textTopMargin;
+                    rect.bottom -= textTopMargin;
+                    ownerDialog->DrawAlignedText(dc, &rect, controlText, controlTextLength, textColor, fontHeight,
+                                                      (UITextRun*)textLines, textDrop, dropColor,
+                                                      0x11, 1, 0);
+                } else {
+                    ownerDialog->DrawControlText(dc, this, 1);
+                }
+                ownerDialog->EndControlDraw(dc);
+            }
+        } while (more);
+        if (frames >= 0)
+            redrawFrames = frames;
+    }
+    return 1;
+}
+
 // 0x004789f0
 void UIMultiState::SetStateEntry(int index, UIAnim* image, const char* text) {
     if (index < stateCount && image) {
@@ -1524,6 +2068,38 @@ void UIMultiState::SelectNextState() {
         selectedState = index;
     }
     RequestRedraw();
+}
+
+// 0x00478e10: the same test as UIButton slot 28 (0x004734c0), but on the
+// control's own area (no RECT copy: retail passes &screenArea to PtInRect).
+// Not exact (231 of 329 bytes strict, 303 compiled; the same differences as
+// UIButton::ContainsPoint, see 0x004734c0).
+int UIMultiState::ContainsPoint(POINT point, int state) {
+    int opaque = 0;
+    int format = g_TrackGame->renderTarget->surfacePixelFormat;
+    if (PtInRect((RECT*)screenArea, point)) {
+        point.x -= ((RECT*)screenArea)->left;
+        point.y -= ((RECT*)screenArea)->top;
+        int x = (int)(point.x / ownerDialog->scaleX);
+        int y = (int)(point.y / ownerDialog->scaleY);
+        DDSurfaceDesc2 desc;
+        desc.size = sizeof(desc);
+        PCTextureMap* texture = (PCTextureMap*)GetStateTexture(-1);
+        if (!texture->systemSurface->Lock(0, &desc, 1, 0)) {
+            int offset = desc.pitch * y / PixelFormatBytesPerPixel(format) + x;
+            if (format == 8) {
+                if (((unsigned char*)desc.surface)[offset] != *(unsigned char*)&desc.srcBltColorKey[0])
+                    opaque = 1;
+            } else {
+                if (((unsigned short*)desc.surface)[offset] != *(unsigned short*)&desc.srcBltColorKey[0])
+                    opaque = 1;
+            }
+            if (texture->systemSurface->Unlock(0))
+                return opaque;
+        }
+        return opaque;
+    }
+    return 0;
 }
 
 // ---------------------------------------------------------------------------
@@ -1753,8 +2329,24 @@ void UIDropDownList::SetAttachId(int id) {
 
 // 0x0047a400: names the parts after the list ("<name>_BUT", "_LB", "_SB",
 // "_LBK", "_SBK", "_TBK") and lays them out below and beside the text.
-// Status: near miss (887/962). The forms tried are listed in
-// samples/ui/GameUiNearMisses.cpp.
+// Status: near miss (887/962).
+// The open area is written before
+//   the scroll rect's bottom, both from `list.bottom - 2`. That gives
+//   retail's left, top, right store order, the late scroll-bottom stores and
+//   the scratch registers of every later sprintf/SetName block (28
+//   differing instructions, all before the first GetName). Left: retail
+//   forms the value once (`mov eax, ebx ; sub eax, 2`) and adds it into
+//   top; VC6 here forms it twice with lea, and swaps ebx/edi (zero and the
+//   list top). With `scroll.bottom -= 2` ahead of the area and `top +
+//   scroll.bottom` (any spelling, operand order, `top +=`, an inline setter,
+//   `top + (scroll.bottom -= 2)`, 400 random statement orders) ebx/edi and
+//   the `sub eax, 2` match but VC6 stores scroll.bottom before the add,
+//   sums into eax and rotates every later scratch register (329, 43
+//   instructions). `top + (scroll.bottom - 2)` then `scroll.bottom -= 2`
+//   folds the sum into one lea (725); a `bottom` local read from
+//   scroll.bottom grows the frame to 0x78 (9 instructions); the area bottom
+//   from the list with `scroll.bottom -= 2` kept first gives 702. 0..8 dead
+//   initialised locals and a 0..47 typedef prefix change neither family.
 void UIDropDownList::LayoutParts() {
     int left = screenArea[0];
     CameraRect full;
@@ -1898,6 +2490,63 @@ int UICtlContainer::OnControlRelease(ControlEvent* event, InputButtonState* entr
             if (child->OnControlRelease(event, entry))
                 return 1;
         }
+    }
+    return 0;
+}
+
+// cdecl 0x0047b490: whether `texture` has a pixel of colour `key`. See
+// docs/TEXTURE_HAS_COLOR.md.
+// 0x0047b490 colour-key test (120/220): keeping the key pixel in the red
+//   term's variable (`pixel |= green | blue`) keeps it in a register and
+//   spills the row counter into the key's argument slot as retail does;
+//   VC6 still ORs green|blue first where retail ORs red|green then blue
+//   (no term order, parenthesisation or split changes the chain). The
+//   strict 120 form tests `x < width` after the inner loop; the
+//   structurally closest form (14 instruction diffs, 54 strict: the extent
+//   shifts) keeps `found = 1; break;` in the inner loop and walks a row
+//   pointer initialised in the for (`for (rows = .., row = bits; ..)`).
+//   It still differs in the OR chain, in retail's edi save inside the row
+//   loop (VC6 here copies the row pointer before the rows test, so edi is
+//   saved in the prologue) and in the row step (retail `lea eax, [edx +
+//   edx]; add edi, eax`, VC6 here `lea edi, [edi + edx*2]`; a char* step
+//   and `&row[width]` give the same). Retail places `return 0` before
+//   `return found` after Unlock; `if (!Unlock) return 0; return found;`
+//   becomes neg/sbb/and, early returns for a failed Lock duplicate the
+//   epilogue, and goto, result variable and while row loops do not give it.
+// Not exact (120 of 220 bytes strict, 220 compiled; the OR chain, the edi
+// save and the row step differ, see above).
+int TextureHasColor(TextureMap* texture, int key) {
+    int found = 0;
+    unsigned short* bits = (unsigned short*)texture->LockSurface(0, 0, 0x11);
+    if (bits) {
+        int pixel;
+        int green;
+        if (texture->mapFormat == 0x235) {
+            pixel = (key >> 8) & 0xf800;
+            green = (key >> 5) & 0x7e0;
+        } else if (texture->mapFormat == 0x22b) {
+            pixel = (key >> 9) & 0x7c00;
+            green = (key >> 6) & 0x3e0;
+        } else {
+            goto unlock;
+        }
+        pixel |= green | ((key >> 3) & 0x1f);
+        if (pixel) {
+            for (int rows = texture->textureHeight; rows > 0; rows--) {
+                int x;
+                for (x = 0; x < texture->textureWidth; x++) {
+                    if (bits[x] == pixel)
+                        break;
+                }
+                if (x < texture->textureWidth)
+                    found = 1;
+                bits += texture->textureWidth;
+            }
+        }
+unlock:
+        if (!texture->UnlockSurface(0))
+            return 0;
+        return found;
     }
     return 0;
 }
@@ -3579,8 +4228,31 @@ int UIDialog::LoadDialogResource(const char* name) {
 // (pass 0), the images (1), the sounds (2) and the controls with their
 // "Set_Default" sections (3).
 // Status: near miss (1615/16130 strict bytes; the control flow, calls and
-// constants follow retail). samples/ui/GameUiNearMisses.cpp records the
-// register and frame differences.
+// constants follow retail).
+// 0x0046a920 UIDialog's resource parser (16 KB, in GameUi.cpp with the
+//   Set_Default FontName fix, 1615/16130; 92% of instructions equal
+//   with stack offsets and relocations ignored, 74% raw): the control flow,
+//   calls and constants follow retail. Retail keeps the current control in
+//   ebx across the section loop and the pass counter in memory; VC6 here
+//   gives ebx to the pass counter (and to the state/item counters), so the
+//   control is spilled. Retail's frame is 0x80 bytes larger: VC6 lays locals
+//   out by uses per byte, ties permuted by a quicksort over the last-use
+//   order (docs/VC6_FRAME_LAYOUT.md; `python3 tools/frame_layout.py OBJ
+//   ReadDialogResource --va 0x46a920` maps the slots). The large arrays,
+//   `parameters` and the most used key buffers have retail's offsets;
+//   `toolTip` has four references here and two in retail, `defaultFontName`
+//   two here and three in retail, the two-use key buffers leave the control
+//   loop in another last-use order, three retail scalar slots are spill
+//   homes the candidate keeps in registers, and retail has one 0x80-byte
+//   local at frame offset 0x2174 (between `toolTip` and `fxSoundOut`) that no
+//   instruction references and no source form reproduces (locals used only
+//   in dead code get no slot). The jump table makes ckm report an unresolved
+//   $L label; compare with sdiff.
+//   Session 14 probes (0x80-byte buffers): a buffer used only under a local
+//   flag that is always 0, a `const int` flag, a loop that never runs, an
+//   inline expansion whose condition is a constant 0 argument, a dead
+//   pointer to it or `sizeof` gets no slot. A condition VC6 cannot fold
+//   (`n > 3 && n < 2`) keeps both the slot and the code.
 int UIDialog::ReadDialogResource(void* stream, int offset) {
     char backgroundImage[0x80];
     backgroundImage[0] = 0;

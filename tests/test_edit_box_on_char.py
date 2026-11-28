@@ -14,9 +14,9 @@ from mcm2tool.rtti import parse_rtti
 from mcm2tool.toolchain import find_child_ci, find_vc6_bin, infer_vc98_root, sha256_file
 from tools.match import compare
 from tools.build_game import compile_source as game_compile
+from gameui_unit import BINDINGS, UNIT, write_candidate
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCE = 'samples/ui/EditBoxOnChar.cpp'
 SYMBOL = '?OnChar@UIEditBox@@UAEHH@Z'
 HELPERS = [('GameUi','?OnChar@UIControl@@',0x472320,166),
            ('GameUi','?FilterCharacter@UIEditBox@@',0x473fc0,160),
@@ -67,16 +67,15 @@ def signature(obj, query):
 
 
 def complete_object(obj):
-    # The retained portable pin normalizes only the three known __FILE__ paths.
-    # The original same-path extraction comparison required no exceptions.
+    # The portable pin normalizes only the known checkout __FILE__ paths.
     files = {}
     for symbol in obj.symbols:
         if symbol.section_number>0 and symbol.name.startswith('??_C@'):
             section = obj.section(symbol.section_number)
             data = obj.data[section.raw_ptr+symbol.value:section.raw_ptr+section.raw_size]
             path = data.rstrip(b'\0').decode('latin1').replace('\\','/')
-            for tail in ('src/reconstructed/GameUi.cpp','src/reconstructed/ContainerList.h','samples/ui/GameUiNearMisses.cpp'):
-                if path.endswith(tail) and 'samples/' in path:
+            for tail in ('src/reconstructed/GameUi.cpp','src/reconstructed/ContainerList.h','src/reconstructed/UIDialogTick.cpp'):
+                if path.endswith('/'+tail):
                     files[symbol.section_number] = ('filename',tail)
     keys = {s.index:files.get(s.index,tuple(sorted(t.name for t in obj.symbols if t.section_number==s.index and t.storage_class==2)) or ('section',s.index)) for s in obj.sections}
     def target(symbol):
@@ -148,9 +147,10 @@ class EditBoxOnCharBehaviorTests(unittest.TestCase):
                 result=subprocess.run([sys.executable,str(ROOT/'tools/compile.py'),str(source),'-o',str(obj),'--vc6-root',str(compiler),'--profile','vc6_o2_mt','--include',str(ROOT/'src/reconstructed'),'--include',str(ROOT/'src/krusty2'),*(['--extra','/Od'] if fixture else [])],cwd=ROOT,capture_output=True,text=True,encoding='latin1',env={**os.environ,'PYTHONPATH':str(ROOT)})
                 self.assertEqual(result.returncode,0,result.stdout+result.stderr)
                 return obj,CoffObject(obj)
-            candidate_path,candidate=compile_source(ROOT/SOURCE,'candidate')
+            # The near miss is in the canonical unit; the candidate links it alone.
+            candidate_path,candidate=compile_source(write_candidate(output/'EditBoxOnChar.cpp','UIEditBox::OnChar'),'candidate')
             fixture_path,_=compile_source(ROOT/'tests/fixtures/edit_box_on_char_compare.cpp','fixture',True)
-            _,aggregate=compile_source(ROOT/'samples/ui/GameUiNearMisses.cpp','aggregate')
+            _,aggregate=compile_source(UNIT,'aggregate')
             self.assertEqual(signature(candidate,SYMBOL),signature(aggregate,SYMBOL))
             baseline=json.loads((ROOT/'tests/fixtures/edit_box_on_char_aggregate.json').read_text())
             view=complete_object(aggregate)
@@ -158,7 +158,7 @@ class EditBoxOnCharBehaviorTests(unittest.TestCase):
             self.assertEqual(hashlib.sha256(json.dumps(view,separators=(',',':')).encode()).hexdigest(),baseline['sha256'])
             entry=candidate.find_symbol(SYMBOL)
             self.assertEqual((entry.function_size,entry.extent_source),(1044,'coff_function_aux'))
-            report=compare(image,candidate,SYMBOL,0x474150,1044,(ROOT/SOURCE).with_suffix('.bindings.json'))
+            report=compare(image,candidate,SYMBOL,0x474150,1044,BINDINGS)
             self.assertFalse(report['strict_exact']);self.assertEqual(report['strict_match']['matching_positions'],1018)
             self.assertEqual({s.name for s in candidate.symbols if s.storage_class==2 and s.section_number>0 and s.type==32},{SYMBOL})
             self.assertEqual({s.name for s in candidate.symbols if s.storage_class==2 and s.section_number==0},
@@ -176,7 +176,8 @@ class EditBoxOnCharBehaviorTests(unittest.TestCase):
             helper_file=output/'helpers.cpp';helper_file.write_text(helpers)
             helper_path,helper=compile_source(helper_file,'helpers')
             canonical={}
-            for name in ('GameUi','PCAudio','gameobj'):
+            canonical['GameUi']=aggregate
+            for name in ('PCAudio','gameobj'):
                 _,canonical[name]=compile_source(ROOT/f'src/reconstructed/{name}.cpp',name)
             strict=0
             for name,symbol,va,size in HELPERS:
@@ -206,9 +207,9 @@ class EditBoxOnCharBehaviorTests(unittest.TestCase):
                 'offsetof(PCRenderTarget,renderSurface)==0x48 && offsetof(Sound,dsBuffer)==0xc)?1:-1];\n')
             compile_source(layout,'layout')
             spec=json.loads((ROOT/'config/game_build.json').read_text())
-            built=game_compile(ROOT/SOURCE,output/'game-command',compiler,[ROOT/p for p in spec['includes']],spec['profile'],{**os.environ,'PYTHONPATH':str(ROOT)})
+            built=game_compile(UNIT,output/'game-command',compiler,[ROOT/p for p in spec['includes']],spec['profile'],{**os.environ,'PYTHONPATH':str(ROOT)})
             self.assertTrue(built['compiled'],built)
-            self.assertEqual(complete_object(candidate),complete_object(CoffObject(Path(built['object']))))
+            self.assertEqual(signature(candidate,SYMBOL),signature(CoffObject(Path(built['object'])),SYMBOL))
             executable=output/'edit.exe'
             result=subprocess.run([str(linker),'/nologo','/subsystem:console','/base:0x100000','/fixed','/opt:ref',f'/out:{executable}',f'/libpath:{libraries}',str(candidate_path),str(fixture_path),str(helper_path),str(fail_path),'kernel32.lib','user32.lib','gdi32.lib'],cwd=ROOT,capture_output=True,text=True,encoding='latin1')
             self.assertEqual(result.returncode,0,result.stdout+result.stderr)

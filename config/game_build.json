@@ -112,24 +112,6 @@
       "evidence": "docs/VEGETATION_COLLISION_OBJECT.md#functional-build-review"
     },
     {
-      "path": "samples/ui/MultiStateDraw.cpp",
-      "status": "reviewed-nonexact",
-      "reason": "Complete multistate image and text drawing candidate checked in 16181 finite native scenarios with sixteen actual strict source helpers and the complete native VC6 conversion routine. VC6 emits 682 bytes against 672 retail bytes, with 139 resolved matching positions; extraction preserves all 733 aggregate sections and 3912 relocations. Lower GetDc, COM and GDI boundaries remain scripted; integrated menus are unverified.",
-      "evidence": "docs/MULTI_STATE_DRAW.md#functional-build-review"
-    },
-    {
-      "path": "samples/ui/EditBoxDraw.cpp",
-      "status": "reviewed-nonexact",
-      "reason": "Complete edit-box text, image, caret and IME drawing candidate passes 14793 native scenarios with thirteen actual strict helpers and independent layout, callback, fault and held-DC checks. VC6 emits 975 bytes against 973 retail bytes, with 206 resolved matching positions; extraction preserves all 733 aggregate sections and 3912 relocations. Background GetDc and COM/GDI/IME boundaries remain scripted; integrated menu rendering is unverified.",
-      "evidence": "docs/EDIT_BOX_DRAW.md#functional-build-review"
-    },
-    {
-      "path": "samples/ui/EditBoxOnChar.cpp",
-      "status": "reviewed-nonexact",
-      "reason": "Complete 1044-byte edit-box character handler with 1018 resolved matching positions; preserves its entire original aggregate and passes 20962 native text, callback, audio-boundary and fault scenarios with actual strict UI/sound helpers. Win32, COM and CRT boundary contracts are explicit; integrated menus remain unverified.",
-      "evidence": "docs/EDIT_BOX_ON_CHAR.md#functional-build-review"
-    },
-    {
       "path": "samples/render/D3DIMScale.cpp",
       "status": "reviewed-nonexact",
       "reason": "Complete 630-byte scene scale operation with 618 resolved matching positions; actual rendering callers and cache helpers verified in 99827 native scenarios. Floating-point operand ordering remains nonexact.",
@@ -162,24 +144,6 @@
       ],
       "reason": "Complete 2138-byte retail four-motion pose blend Character::ApplyFourMotionBlendAtPhase as an ordinary method; replaces the former Group3_KrustyBike bring-up reimplementation. /QIfist gives FistpFloatToInt retail's current-rounding fistp; /Op rounds the sampled frame position to binary32 as retail's asm-induced stack slot does (without it the fractions differ in the last bits). Bit-identical to retail in 3400 emulated cases (unicorn, retail helpers, 53- and 24-bit precision control). The EBP frame retail's inline asm gives the method comes from a #pragma optimize(\"y\", off) region in the source (docs/GAME_BUILD.md#frame-pointer-units).",
       "evidence": "docs/GAME_BUILD.md#four-pose-motion-blend"
-    },
-    {
-      "path": "samples/ui/ListBoxButtonDown.cpp",
-      "status": "reviewed-nonexact",
-      "reason": "Complete list-box mouse selection passes 8707 native row, real-height-helper, Windows hit-test, callback and fault scenarios. The 342-byte candidate has 320 matching positions against 342 retail bytes; an evidenced Y-before-X point-read correction changes the former 322-position partial. Selection, base dispatch and click reporting are scripted boundaries; integrated menu navigation remains untested.",
-      "evidence": "docs/LIST_BOX_BUTTON_DOWN.md#functional-build-review"
-    },
-    {
-      "path": "samples/ui/TextureHasColor.cpp",
-      "status": "reviewed-nonexact",
-      "reason": "Complete menu texture color scan passes 131899 native pixel, real-helper, callback, fault and held-lock comparisons. Unchanged VC6 candidate emits 220 bytes with 120 matching positions against the complete 220-byte retail body. Actual lock/unlock helpers and both callers remain strict; finite scripted COM surfaces do not establish DirectDraw behavior or menu completion.",
-      "evidence": "docs/TEXTURE_HAS_COLOR.md#functional-build-review"
-    },
-    {
-      "path": "samples/ui/ControlHitTest.cpp",
-      "status": "reviewed-nonexact",
-      "reason": "Complete UIButton and UIMultiState pixel hit tests pass 2780 native pixel, real-helper, callback, floating-point, fault and held-lock comparisons. Unchanged VC6 candidates emit 328/303 bytes with 256/231 matching positions against complete 354/329-byte retail bodies. Four actual helpers and the CRT conversion remain strict; DirectDraw surfaces are scripted and menu navigation remains untested.",
-      "evidence": "docs/CONTROL_HIT_TEST.md#functional-build-review"
     },
     {
       "path": "samples/race/FollowedRacerPicker.cpp",

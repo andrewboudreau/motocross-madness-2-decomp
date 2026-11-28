@@ -17,9 +17,10 @@ from tools.match import compare
 from tools.build_game import compile_source as game_compile
 from test_edit_box_on_char import extract
 from test_edit_box_draw import complete_object, signature
+from gameui_unit import BINDINGS, UNIT, write_candidate
 
 ROOT=Path(__file__).resolve().parents[1]
-SOURCE=ROOT/'samples/ui/MultiStateDraw.cpp'
+SOURCE=UNIT
 SYMBOL='?Draw@UIMultiState@@UAEHXZ'
 DIRECT={0x4785e9:0x534a88,0x4785fd:0x534a88,0x47864f:0x404480,0x4786c2:0x46ed70,
         0x47870c:0x472f80,0x478791:0x46f550,0x4787d8:0x46f6c0,0x4787e8:0x46eeb0}
@@ -113,15 +114,21 @@ class MultiStateDrawTests(unittest.TestCase):
                 result=subprocess.run([sys.executable,str(ROOT/'tools/compile.py'),str(source),'-o',str(path),'--vc6-root',str(compiler),'--profile','vc6_o2_mt',*includes,*(['--extra','/Od'] if fixture else [])],cwd=ROOT,capture_output=True,text=True,encoding='latin1',env={**os.environ,'PYTHONPATH':str(ROOT)})
                 self.assertEqual(result.returncode,0,result.stdout+result.stderr)
                 return path,CoffObject(path)
-            candidate_path,candidate=compile_source(SOURCE,'candidate')
-            _,aggregate=compile_source(ROOT/'samples/ui/GameUiNearMisses.cpp','aggregate')
+            # The near miss is in the canonical unit; the candidate links it alone.
+            candidate_path,candidate=compile_source(write_candidate(output/'MultiStateDraw.cpp','UIMultiState::Draw'),'candidate')
+            _,aggregate=compile_source(UNIT,'aggregate')
             self.assertEqual(signature(candidate,SYMBOL),signature(aggregate,SYMBOL))
-            result=compare(image,candidate,SYMBOL,0x478570,672,SOURCE.with_suffix('.bindings.json'))
+            result=compare(image,candidate,SYMBOL,0x478570,672,BINDINGS)
             self.assertEqual((result['candidate_size'],result['strict_match']['matching_positions'],result['strict_exact']),(682,139,False))
             self.assertEqual(hashlib.sha256(signature(candidate,SYMBOL)[0]).hexdigest(),'ebdb222ce29b0364f742278e72d98b1e75bd78aa9aa85dbdfcf1a8dcfb565c9b')
-            self.assertEqual([(s.name,s.raw_size,s.characteristics) for s in candidate.sections if not s.name.startswith('.debug')],[('.drectve',40,0x100a00),('.text',688,0x60501020)])
+            # The unit's full header set adds two uuid.lib directives (82 bytes, not 40).
+            self.assertEqual([(s.name,s.raw_size,s.characteristics) for s in candidate.sections if not s.name.startswith('.debug')],[('.drectve',82,0x100a00),('.text',688,0x60501020)])
             self.assertEqual([s.name for s in candidate.symbols if s.storage_class==2 and s.section_number>0],[SYMBOL])
-            expected=set(json.loads(SOURCE.with_suffix('.bindings.json').read_text()))-{SYMBOL}|{'__fltused'}
+            expected={'?BeginControlDraw@UIDialog@@QAEHPAPAXPAUCameraRect@@PAHPAVUIControl@@@Z',
+                      '?DrawAlignedText@UIDialog@@QAEXPAXPAUCameraRect@@PBDHIHPAUUITextRun@@HIHHPAVUIControl@@@Z',
+                      '?DrawControlText@UIDialog@@QAEXPAXPAVUIControl@@H@Z','?EndControlDraw@UIDialog@@QAEXPAX@Z',
+                      '?GetCurrentFrame@UIAnim@@QAEPAVUIFrame@@XZ',
+                      '?DrawImage@BackgroundImage@@QAEHPAVPCTextureMap@@PAUCameraRect@@PAXHHHPAHH@Z','__ftol','__fltused'}
             self.assertEqual({s.name for s in candidate.symbols if s.storage_class==2 and s.section_number==0},expected)
             pin=json.loads((ROOT/'tests/fixtures/multi_state_draw_aggregate.json').read_text());view=complete_object(aggregate,True)
             self.assertEqual((len(view),sum(len(r[-1])for r in view)),(733,3914))
@@ -163,7 +170,7 @@ class MultiStateDrawTests(unittest.TestCase):
             spec=json.loads((ROOT/'config/game_build.json').read_text())
             built=game_compile(SOURCE,output/'game-command',compiler,[ROOT/p for p in spec['includes']],spec['profile'],{**os.environ,'PYTHONPATH':str(ROOT)})
             self.assertTrue(built['compiled'],built)
-            self.assertEqual(complete_object(candidate),complete_object(CoffObject(Path(built['object']))))
+            self.assertEqual(signature(candidate,SYMBOL),signature(CoffObject(Path(built['object'])),SYMBOL))
             fixture_path,_=compile_source(ROOT/'tests/fixtures/multi_state_draw_compare.cpp','fixture',True);paths.append(fixture_path)
             executable=output/'draw.exe'
             result=subprocess.run([str(linker),'/nologo','/subsystem:console','/base:0x100000','/fixed','/opt:ref',f'/out:{executable}',f'/libpath:{libraries}',*[str(p) for p in paths],'kernel32.lib','user32.lib','gdi32.lib'],cwd=ROOT,capture_output=True,text=True,encoding='latin1')

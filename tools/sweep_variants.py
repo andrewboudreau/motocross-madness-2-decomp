@@ -34,7 +34,7 @@ together. Markers nest. The first item of every choice is the base variant
 it first.
 
   python3 tools/sweep_variants.py TEMPLATE.cpp --target 0x4705d0:101 \
-      --bindings samples/ui/GameUiNearMisses.bindings.json \
+      --bindings src/reconstructed/GameUi.bindings.json \
       --exe work/game/mcm2.exe --vc6-root "$VC6_ROOT" --jobs 12
 
 --target is VA[:SIZE][=SYMBOL] (repeatable). Without a symbol the bindings

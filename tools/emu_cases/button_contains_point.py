@@ -14,7 +14,7 @@ import struct
 
 RETAIL_VA = 0x004734c0
 SYMBOL = '?ContainsPoint@UIButton@@UAEHUtagPOINT@@H@Z'
-SOURCE = 'samples/ui/ControlHitTest.cpp'
+SOURCE = 'src/reconstructed/GameUi.cpp'
 PTINRECT_IAT = 0x005502d4
 BINDINGS = {'__imp__PtInRect@12': PTINRECT_IAT}
 

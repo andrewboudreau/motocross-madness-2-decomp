@@ -16,9 +16,10 @@ from mcm2tool.toolchain import find_child_ci, find_vc6_bin, infer_vc98_root
 from tools.match import compare
 from tools.build_game import compile_source as game_compile
 from test_edit_box_on_char import extract
+from gameui_unit import BINDINGS, UNIT, write_candidate
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCE = 'samples/ui/EditBoxDraw.cpp'
+SOURCE = 'src/reconstructed/GameUi.cpp'
 SYMBOL = '?Draw@UIEditBox@@UAEHXZ'
 DIRECT = {0x4738e0:0x473da0,0x47392d:0x404480,0x473a69:0x46ed70,
           0x473abc:0x46f550,0x473b7d:0x46eeb0,0x473bb7:0x404c80,
@@ -55,7 +56,7 @@ def complete_object(obj, portable=False):
     files = {}
     if portable:
         allowed = {'src/reconstructed/GameUi.cpp','src/reconstructed/ContainerList.h',
-                   'samples/ui/GameUiNearMisses.cpp'}
+                   'src/reconstructed/UIDialogTick.cpp'}
         for symbol in obj.symbols:
             if symbol.name.startswith('??_C@') and symbol.section_number>0:
                 section=obj.section(symbol.section_number)
@@ -160,11 +161,12 @@ class EditBoxDrawTests(unittest.TestCase):
                 result=subprocess.run([sys.executable,str(ROOT/'tools/compile.py'),str(source),'-o',str(obj),'--vc6-root',str(compiler),'--profile','vc6_o2_mt',*includes,*(['--extra','/Od'] if fixture else [])],cwd=ROOT,capture_output=True,text=True,encoding='latin1',env={**os.environ,'PYTHONPATH':str(ROOT)})
                 self.assertEqual(result.returncode,0,result.stdout+result.stderr)
                 return obj,CoffObject(obj)
-            candidate_path,candidate=compile_source(ROOT/SOURCE,'candidate')
+            # The near miss is in the canonical unit; the candidate links it alone.
+            candidate_path,candidate=compile_source(write_candidate(output/'EditBoxDraw.cpp','UIEditBox::Draw'),'candidate')
             fixture_path,_=compile_source(ROOT/'tests/fixtures/edit_box_draw_compare.cpp','fixture',True)
-            _,aggregate=compile_source(ROOT/'samples/ui/GameUiNearMisses.cpp','aggregate')
+            _,aggregate=compile_source(UNIT,'aggregate')
             self.assertEqual(signature(candidate,SYMBOL),signature(aggregate,SYMBOL))
-            report=compare(image,candidate,SYMBOL,0x4738a0,973,(ROOT/SOURCE).with_suffix('.bindings.json'))
+            report=compare(image,candidate,SYMBOL,0x4738a0,973,BINDINGS)
             self.assertEqual(report['candidate_size'],968);self.assertFalse(report['strict_exact'])
             self.assertEqual(report['strict_match']['matching_positions'],76)
             self.assertEqual({s.name for s in candidate.symbols if s.storage_class==2 and s.section_number>0 and s.type==32},{SYMBOL})
@@ -214,9 +216,9 @@ class EditBoxDrawTests(unittest.TestCase):
                 'sizeof(BackgroundRegion)==64 && offsetof(PCRenderTarget,renderSurface)==0x48)?1:-1];\n')
             compile_source(layout,'layout')
             spec=json.loads((ROOT/'config/game_build.json').read_text())
-            built=game_compile(ROOT/SOURCE,output/'game-command',compiler,[ROOT/p for p in spec['includes']],spec['profile'],{**os.environ,'PYTHONPATH':str(ROOT)})
+            built=game_compile(UNIT,output/'game-command',compiler,[ROOT/p for p in spec['includes']],spec['profile'],{**os.environ,'PYTHONPATH':str(ROOT)})
             self.assertTrue(built['compiled'],built)
-            self.assertEqual(complete_object(candidate),complete_object(CoffObject(Path(built['object']))))
+            self.assertEqual(signature(candidate,SYMBOL),signature(CoffObject(Path(built['object'])),SYMBOL))
             executable=output/'draw.exe'
             result=subprocess.run([str(linker),'/nologo','/subsystem:console','/base:0x100000','/fixed','/opt:ref',f'/out:{executable}',f'/libpath:{libraries}',*[str(p) for p in paths],'kernel32.lib','user32.lib','gdi32.lib','imm32.lib'],cwd=ROOT,capture_output=True,text=True,encoding='latin1')
             self.assertEqual(result.returncode,0,result.stdout+result.stderr)

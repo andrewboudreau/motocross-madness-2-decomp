@@ -1,8 +1,8 @@
 {
-  "source": "samples/ui/GameUiNearMisses.cpp",
+  "source": "src/reconstructed/GameUi.cpp",
   "baseline": "0b113a3b",
   "sections": 733,
   "relocations": 3914,
-  "sha256": "024702a8fb621a53f6c78570282e45027a19da872be4b2f9e8ebc46638fa3f47",
-  "normalization": "Only the three known __FILE__ paths; private same-path extraction has no exceptions"
+  "sha256": "b98b65629b8281c28c4579efe57ddc3c91ac1543cc11db3e0bdbd8be7411c156",
+  "normalization": "Only the three known checkout __FILE__ paths (GameUi.cpp, ContainerList.h, UIDialogTick.cpp); repinned when the near misses moved from samples/ui/GameUiNearMisses.cpp into GameUi.cpp at the same 733 sections/3914 relocations"
 }

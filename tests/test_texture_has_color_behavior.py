@@ -11,6 +11,7 @@ from mcm2tool.pe import PEImage
 from mcm2tool.rtti import parse_rtti
 from mcm2tool.toolchain import find_child_ci, find_vc6_bin, infer_vc98_root, sha256_file
 from tools.match import compare
+from gameui_unit import BINDINGS, UNIT, write_candidate
 ROOT=Path(__file__).resolve().parents[1]
 SYMBOL='?TextureHasColor@@YAHPAVTextureMap@@H@Z'
 
@@ -47,15 +48,16 @@ class TextureHasColorBehaviorTests(unittest.TestCase):
                     cwd=ROOT,capture_output=True,text=True,encoding='latin1',env={**os.environ,'PYTHONPATH':str(ROOT)})
                 self.assertEqual(result.returncode,0,result.stdout+result.stderr)
                 return obj,CoffObject(obj)
-            candidate_path,candidate=compile_source(ROOT/'samples/ui/TextureHasColor.cpp','candidate')
+            # The near miss is in the canonical unit; the candidate links it alone.
+            candidate_path,candidate=compile_source(write_candidate(output/'TextureHasColor.cpp','TextureHasColor'),'candidate')
             fixture_path,_=compile_source(ROOT/'tests/fixtures/texture_has_color_compare.cpp','fixture',True)
-            _,aggregate=compile_source(ROOT/'samples/ui/GameUiNearMisses.cpp','aggregate')
+            _,aggregate=compile_source(UNIT,'gameui')
             def fingerprint(obj,symbol):
                 s=obj.find_symbol(symbol);body,size,relocations=obj.symbol_extent(s)
                 return body,size,[(r.virtual_address-s.value,r.type,obj.symbol_by_index[r.symbol_index].name) for r in relocations]
             self.assertEqual(candidate.symbol_extent(candidate.find_symbol(SYMBOL))[1],220)
             self.assertEqual(fingerprint(candidate,SYMBOL),fingerprint(aggregate,SYMBOL))
-            report=compare(image,candidate,SYMBOL,0x47b490,220,ROOT/'samples/ui/TextureHasColor.bindings.json')
+            report=compare(image,candidate,SYMBOL,0x47b490,220,BINDINGS)
             self.assertFalse(report['strict_exact']);self.assertEqual(report['strict_match']['matching_positions'],120)
             self.assertEqual({s.name for s in candidate.symbols if s.storage_class==2 and s.section_number>0 and s.type==0x20},{SYMBOL})
             self.assertEqual({s.name for s in candidate.symbols if s.storage_class==2 and s.section_number==0},set())
@@ -82,7 +84,7 @@ class TextureHasColorBehaviorTests(unittest.TestCase):
             routes={r.virtual_address-table.value:canonical.symbol_by_index[r.symbol_index].name for r in canonical.relocations if r.section_number==table.section_number}
             self.assertEqual(routes[13*4],'?LockSurface@PCTextureMap@@UAEPAXPAXPAJH@Z')
             self.assertEqual(routes[14*4],'?UnlockSurface@PCTextureMap@@UAEHPAX@Z')
-            _,gameui=compile_source(ROOT/'src/reconstructed/GameUi.cpp','gameui')
+            gameui=aggregate
             for symbol,va,size,call in [('??0UIFrame@@QAE@PBDPAXHH1@Z',0x472960,566,0x472ac9),('?LoadFromStream@UIFrame@@QAEHPAXH0@Z',0x472bc0,315,0x472cb9)]:
                 self.assertTrue(compare(image,gameui,symbol,va,size,ROOT/'src/reconstructed/GameUi.bindings.json')['strict_exact'])
                 calls=[(i.address,i.op_str) for i in decoder.disasm(image.bytes_at_va(va,size),va) if i.mnemonic=='call']

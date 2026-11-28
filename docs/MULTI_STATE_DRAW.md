@@ -2,9 +2,10 @@
 
 `UIMultiState::Draw` supplies the missing primary virtual slot 40 used to draw
 a menu control's selected image and text. The unchanged readable candidate is
-`samples/ui/MultiStateDraw.cpp`, included at its former position in
-`GameUiNearMisses.cpp`. It remains nonexact source; extraction does not establish
-original translation-unit ownership or promote the provisional field names.
+in `src/reconstructed/GameUi.cpp` at its retail position, marked `Not exact`
+(until 2026-11-28 in `samples/ui/`, included by the aggregate `samples/ui/GameUiNearMisses.cpp`; the move kept every score and resolved digest). It remains nonexact source; gameui.cpp ownership is strong inference (the
+contiguous run between gameui.cpp `__FILE__` loads) and the field names stay
+provisional.
 
 ## Full extent, identity and preservation
 

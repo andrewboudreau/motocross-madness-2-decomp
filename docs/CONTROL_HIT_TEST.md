@@ -37,16 +37,17 @@ Unlock, so a callback can change the release receiver.
 
 ## Functional build review
 
-`samples/ui/ControlHitTest.cpp` contains the two unchanged complete readable
-candidates. VC6 SP3 `/O2 /GR /GX /MT` emits **328 bytes with 256 matching
+`src/reconstructed/GameUi.cpp` contains the two unchanged complete readable
+candidates, at their retail positions and marked `Not exact` (until 2026-11-28 in `samples/ui/`, included by the aggregate `samples/ui/GameUiNearMisses.cpp`; the move kept every score and resolved digest). VC6 SP3 `/O2 /GR /GX /MT` emits **328 bytes with 256 matching
 positions** for UIButton and **303 bytes with 231 matching positions** for
 UIMultiState, against the full 354/329-byte retail bodies. Neither is strict.
-Register allocation and return-block placement differ. The source stays in
-`samples/`; this is bounded functional evidence, not original TU ownership or
-a claim of byte identity.
+Register allocation and return-block placement differ. Their gameui.cpp
+ownership is strong inference (both lie inside the contiguous run between
+gameui.cpp `__FILE__` loads; neither loads the name itself); this is bounded
+functional evidence, not a claim of byte identity.
 
-The aggregate `GameUiNearMisses.cpp` includes this same source rather than
-maintaining duplicate bodies. A private before/after VC6 proof against
+When the bodies were still samples, the aggregate `GameUiNearMisses.cpp`
+included the same source rather than maintaining duplicate bodies. A private before/after VC6 proof against
 `7156bd98` preserves all **350 emitted functions and 732 nondebug sections**,
 including data, initializers, EH information, complete bytes and named
 relocations. The sole excluded storage is the independently checked

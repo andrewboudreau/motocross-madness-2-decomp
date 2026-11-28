@@ -11,6 +11,7 @@ from mcm2tool.pe import PEImage
 from mcm2tool.rtti import parse_rtti
 from mcm2tool.toolchain import find_child_ci, find_vc6_bin, infer_vc98_root, sha256_file
 from tools.match import compare
+from gameui_unit import BINDINGS, UNIT, write_candidate
 ROOT=Path(__file__).resolve().parents[1]
 SYMBOL='?ButtonDown@UIListBox@@UAEHHH@Z'
 DIRECT={0x477f1b:0x4769a0,0x477f58:0x4769a0,0x477f7c:0x476a60,0x477fc2:0x4721b0,0x477fd8:0x4721b0}
@@ -59,15 +60,16 @@ class ListBoxButtonDownBehaviorTests(unittest.TestCase):
                     cwd=ROOT,capture_output=True,text=True,encoding='latin1',env={**os.environ,'PYTHONPATH':str(ROOT)})
                 self.assertEqual(result.returncode,0,result.stdout+result.stderr)
                 return obj,CoffObject(obj)
-            candidate_path,candidate=compile_source(ROOT/'samples/ui/ListBoxButtonDown.cpp','candidate')
+            # The near miss is in the canonical unit; the candidate links it alone.
+            candidate_path,candidate=compile_source(write_candidate(output/'ListBoxButtonDown.cpp','UIListBox::ButtonDown'),'candidate')
             fixture_path,_=compile_source(ROOT/'tests/fixtures/list_box_button_down_compare.cpp','fixture',True)
-            _,aggregate=compile_source(ROOT/'samples/ui/GameUiNearMisses.cpp','aggregate')
+            _,aggregate=compile_source(UNIT,'gameui')
             def fingerprint(obj,symbol):
                 s=obj.find_symbol(symbol);body,size,relocations=obj.symbol_extent(s)
                 return body,size,[(r.virtual_address-s.value,r.type,obj.symbol_by_index[r.symbol_index].name) for r in relocations]
             self.assertEqual(candidate.symbol_extent(candidate.find_symbol(SYMBOL))[1],342)
             self.assertEqual(fingerprint(candidate,SYMBOL),fingerprint(aggregate,SYMBOL))
-            report=compare(image,candidate,SYMBOL,0x477e90,342,ROOT/'samples/ui/ListBoxButtonDown.bindings.json')
+            report=compare(image,candidate,SYMBOL,0x477e90,342,BINDINGS)
             self.assertFalse(report['strict_exact']);self.assertEqual(report['strict_match']['matching_positions'],320)
             self.assertEqual({s.name for s in candidate.symbols if s.storage_class==2 and s.section_number>0 and s.type==0x20},{SYMBOL})
             self.assertEqual({s.name for s in candidate.symbols if s.storage_class==2 and s.section_number==0},
@@ -80,7 +82,7 @@ class ListBoxButtonDownBehaviorTests(unittest.TestCase):
             ui=(ROOT/'src/reconstructed/GameUi.cpp').read_text();helper_file=output/'helpers.cpp'
             helper_file.write_text('#include "GameUi.h"\nclass ActualList:public UIListBox {public:int Height(int);};\n'+
                 extract(ui,'int UIListBox::GetRowHeight(').replace('UIListBox::GetRowHeight','ActualList::Height')+'\n')
-            helper_path,helper=compile_source(helper_file,'helpers');_,canonical=compile_source(ROOT/'src/reconstructed/GameUi.cpp','gameui')
+            helper_path,helper=compile_source(helper_file,'helpers');canonical=aggregate
             for original,va,size in [('?GetRowHeight@UIListBox@@QAEHH@Z',0x4769a0,49),('?SelectRow@UIListBox@@QAEHH@Z',0x476a60,110),('?ButtonDown@UIControl@@UAEHHH@Z',0x4721b0,158),('?ReportClick@UIListBox@@UAEXPAH@Z',0x477d30,301)]:
                 self.assertEqual(canonical.symbol_extent(canonical.find_symbol(original))[1],size)
                 self.assertTrue(compare(image,canonical,original,va,size,ROOT/'src/reconstructed/GameUi.bindings.json')['strict_exact'])

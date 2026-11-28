@@ -252,17 +252,21 @@ Other header facts:
   `ShowDialog` passes its int `b` and `d` as the area and the name).
 - GameObject.h befriends UICtlContainer, UIControl and UIDialog.
 
-Near misses (`samples/ui/GameUiNearMisses.cpp`): 19 functions, listed with
-their differences at the top of the sample, among them several list-box and
-scroll slots and the resource
-parser. Most of the remaining ones differ only in register choice (slots 49
-of UIControl and UIButton, UIAnim's constructor and advance, the colour-key
-test) or in block placement (UIDialog slot 10);
-the forms tried are noted in the sample. UIControl's deleting
-destructor (`0x00470430`) is byte-exact; VC6 emits it only alongside the
-near-miss UIControl constructor, so its calibration case compiles the sample.
+Near misses: nine functions, all in `GameUi.cpp` at their retail positions,
+each with its differences and the forms tried above it (`// Not exact` or
+`// Status: near miss`): UIButton::ContainsPoint `0x004734c0` (256/354),
+UIEditBox::Draw `0x004738a0` (76/973), UIEditBox::OnChar `0x00474150`
+(1018/1044), UIListBox::ButtonDown `0x00477e90` (320/342), UIMultiState::Draw
+`0x00478570` (139/672), UIMultiState::ContainsPoint `0x00478e10` (231/329),
+UIDropDownList::LayoutParts `0x0047a400` (887/962), TextureHasColor
+`0x0047b490` (120/220) and the resource parser `0x0046a920` (1615/16130). The first six and
+TextureHasColor were the `samples/ui/` fragments that the aggregate
+`samples/ui/GameUiNearMisses.cpp` included until 2026-11-28; they moved with
+unchanged scores and resolved digests. UIControl's deleting destructor
+(`0x00470430`) is byte-exact and calibrated from GameUi.cpp with the
+UIControl constructor.
 
-The resource parser `0x0046a920` (16 KB, in the sample): it lists the
+The resource parser `0x0046a920` (16 KB): it lists the
 resource's sections between "Set_Anim", "Set_Sound" and "Set_Control"
 markers into the dialog's named entries, then reads them in four passes
 ("Set_Info", images, sounds, then "Set_Default" and the controls). 92% of
@@ -290,36 +294,32 @@ DC-selection candidate in `src/reconstructed/BackgroundImage.cpp`.
 body, three actual strict helpers, scratch state and 21,611-case bounded
 COM/alias/fault proof. Real DirectDraw rendering remains outside that fixture.
 
-The complete list-box mouse-button candidate is maintained in
-`samples/ui/ListBoxButtonDown.cpp`. Explicit Y-before-X point reads correct a
-native-confirmed fault-order discrepancy. The full extent stays 342 bytes;
+The complete list-box mouse-button candidate is maintained in GameUi.cpp.
+Explicit Y-before-X point reads correct a native-confirmed fault-order discrepancy. The full extent stays 342 bytes;
 matching positions change from 322 to 320. [List-box behavior evidence](LIST_BOX_BUTTON_DOWN.md)
 records the preserved aggregate, existing strict providers and 8,707-case
 native proof with scripted selection/base/event boundaries.
 
-The complete texture color scan is maintained in
-`samples/ui/TextureHasColor.cpp`, included by the aggregate. Its full retail
+The complete texture color scan is maintained in GameUi.cpp. Its full retail
 and unchanged candidate extents are both 220 bytes, with 120 matching
 positions. [Texture color evidence](TEXTURE_HAS_COLOR.md) records the strict
 caller/helper closure and 131,899-case native validation, including the
 packed-zero and continued-row behavior.
 
-The two complete pixel hit tests are maintained in
-`samples/ui/ControlHitTest.cpp`, included by the aggregate. Their corrected
+The two complete pixel hit tests are maintained in GameUi.cpp. Their corrected
 retail extents are 354 bytes (UIButton) and 329 bytes (UIMultiState); unchanged
 VC6 candidates emit 328/303 bytes. See [menu control hit-test evidence](CONTROL_HIT_TEST.md)
 for full-body, helper, extraction and 2,780-case native validation boundaries.
 
 [Edit-box character input](EDIT_BOX_ON_CHAR.md#functional-build-review) is
-maintained in `samples/ui/EditBoxOnChar.cpp` and included by the aggregate.
+maintained in GameUi.cpp.
 The complete 1,044-byte candidate remains nonexact, with 1,018 matching
 positions; it is individually admitted after 18 strict helper checks and
 20,962 native scenarios. Its platform contracts and runtime limits are recorded
 in the dedicated evidence page.
 
 [Edit-box drawing](EDIT_BOX_DRAW.md#functional-build-review) is maintained in
-`samples/ui/EditBoxDraw.cpp`, included by the aggregate and individually admitted
-as a nonexact source-game candidate. The complete retail extent is 973 bytes;
+GameUi.cpp as a nonexact body. The complete retail extent is 973 bytes;
 the candidate emits 968 bytes with 76 matching positions (aligned 215 of 310). Its
 27 strict helper/constructor checks, complete aggregate preservation and
 14,793 native scenarios exercise the actual six direct game helpers while

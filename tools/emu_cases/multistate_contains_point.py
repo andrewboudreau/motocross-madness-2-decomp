@@ -7,4 +7,4 @@ from tools.emu_cases.button_contains_point import BINDINGS, cases, setup  # noqa
 
 RETAIL_VA = 0x00478e10
 SYMBOL = '?ContainsPoint@UIMultiState@@UAEHUtagPOINT@@H@Z'
-SOURCE = 'samples/ui/ControlHitTest.cpp'
+SOURCE = 'src/reconstructed/GameUi.cpp'

@@ -1,10 +1,10 @@
 # UIEditBox::Draw
 
-`samples/ui/EditBoxDraw.cpp` contains the complete readable candidate for the
+`src/reconstructed/GameUi.cpp` contains the complete readable candidate for the
 edit-box drawing operation at **0x004738a0**. It draws the optional background
 image, positions text and the caret, requests redraws, and updates the IME
-composition position when the display's freeze-frame flag is set. The existing
-`GameUiNearMisses.cpp` aggregate includes this one definition.
+composition position when the display's freeze-frame flag is set. It sits at
+its retail position, marked `Not exact` (until 2026-11-28 in `samples/ui/`, included by the aggregate `samples/ui/GameUiNearMisses.cpp`; the move kept every score and resolved digest).
 
 The method remains **nonexact: 968 candidate bytes versus 973 retail bytes,
 76 matching positions after relocation resolution**. The texture block stores

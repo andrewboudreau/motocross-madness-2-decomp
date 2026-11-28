@@ -8,7 +8,7 @@ import struct
 
 RETAIL_VA = 0x0047b490
 SYMBOL = '?TextureHasColor@@YAHPAVTextureMap@@H@Z'
-SOURCE = 'samples/ui/TextureHasColor.cpp'
+SOURCE = 'src/reconstructed/GameUi.cpp'
 FPCWS = (0x027f,)   # integer only
 
 

@@ -26821,15 +26821,6 @@ CASES = [
         'reason': 'PCAudio.cpp range; calls CreateBuffer 0x4bd540 and Query3DBuffer 0x4bd6e0',
     },
     {
-        'name': 'gameui.cpp sample UIControl deleting destructor 0x470430',
-        'bindings': 'samples/ui/GameUiNearMisses.bindings.json',
-        'source': 'samples/ui/GameUiNearMisses.cpp',
-        'symbol': '??_GUIControl@@UAEPAXI@Z',
-        'target_va': '0x00470430',
-        'target_size': 30,
-        'reason': 'RTTI UIControl slot 0 (vtable entry 0x470430 calls the destructor 0x470450); emitted only beside the near-miss UIControl constructor in the sample TU',
-    },
-    {
         'name': 'ImeUiState 0x52ff00 save IME status-window setting',
         'bindings': 'src/reconstructed/ImeUiState.bindings.json',
         'source': 'src/reconstructed/ImeUiState.cpp',
