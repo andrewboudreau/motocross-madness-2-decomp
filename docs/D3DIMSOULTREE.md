@@ -287,3 +287,25 @@ Carried over from the header of the former `samples/render/D3DIMSoulTreeNearMiss
 // 0x00443aa0 have the same code at every count, so their differences are not
 // a declaration-count effect (docs/VC6_OPERAND_ORDER.md section 2).
 ```
+
+Slot 12 `0x00443aa0`, 2026-11-28 (802 of 832 with the unit's row 1; the
+status comment's old 799 was the sample's score). Left: in `_22` retail
+multiplies `world.m[1][1]` first (terms t1, t0, t3, t2) where every other
+row uses t0, t1, t3, t2, and `lea edx, [esi + 0x28c]` sits after `_41`'s
+second product (here before `_34`'s last add). No form found:
+- `_22` in all 120 full bracketings, all 24 flat term orders, three
+  partial bracketings and the factor swaps in six orders and three shapes:
+  at most 802.
+- `_21`, `_23`, `_24` bracketed differently one at a time: flat is best
+  (813, 820, 822 alone), but flat `_24` sums t1 before t0 (retail adds
+  t0 last), so it changes the 24-bit result; all flat combinations give
+  799..814 with more differing instructions.
+- Commuted operands inside retail's groupings of `_21`, `_23`, `_24`
+  (512 forms): 802 or 790.
+- Row 0's term order: any order of `_12` keeps 802; for `_11` only t0..t3
+  does (others 706..786), also with row 1 flat (799 best).
+- Declaration placement of world, center, extents, projection and view
+  (block start, function start, view first or after world): all 802.
+- `world` and/or `projection` read through `SoultreeD3DMatrix` names
+  (`_11.._44`): the projection view changes nothing (802), a named
+  `world` gives 717 (706 with row 1 flat).

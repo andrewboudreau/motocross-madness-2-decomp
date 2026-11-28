@@ -191,4 +191,8 @@ g_TrackGame->proCircuit written out at any one of the three init reads
 the init case (89: TrackGame in ecx, kind in eax); the kind read before
 the circuit (91/883). A throwaway extra store or test in the first block
 never moved the kind to ecx either.
+2026-11-28: probe stores (k = 1..6 to an extern int array) at the
+function start, after the circuit read and at the head of the init case
+leave 17 differing instructions (19 for one), so the kind load is not a
+block-distance effect; the fee-first orders give 750 or 101 again.
 ```

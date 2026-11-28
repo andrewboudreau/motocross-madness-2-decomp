@@ -179,6 +179,8 @@ difficulty stores moved first (209), `savedDifficulty = raceSettings.races`
 (204) and `raceSettings.races = difficulty = 2` (332) are worse. A
 preceding function of any size leaves the code unchanged, so the placement
 of the second `rep movsd` is decided inside this function.
+2026-11-28: bikeUnlockFlags as an unsigned char, unsigned or int
+bitfield (383/381/381), cleared with `&= ~1` (381) or as a char (383).
 
 TrackGameMode::FindDataFile (0x005238f0, 355 bytes): candidate 357 bytes.
 The old 353-byte extent cut off the final ret 8 operand; see docs/UIINFO.md.

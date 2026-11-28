@@ -1382,7 +1382,7 @@ void D3DIMSoultreeObject::DrawScreenRect(SoultreeScreenRect* rect)
     ((PCRenderTarget*)renderContext)->renderSurface->Unlock(0);
 }
 
-// 0x00443aa0. Not exact (PREPSCORE of 832 bytes: row 1 of the inline view
+// 0x00443aa0. Not exact (802 of 832 bytes: row 1 of the inline view
 // matrix is bracketed in retail's addition order, which VC6 schedules
 // differently; docs/D3DIMSOULTREE.md forms tried).
 int D3DIMSoultreeObject::PrepareGeometry()

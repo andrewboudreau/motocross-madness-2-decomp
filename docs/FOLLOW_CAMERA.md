@@ -416,6 +416,12 @@ ternary. The call ahead of the flag store is far worse (150).
 Wave 32 (337): a Vector3-derived local type with its own empty constructor
 for either or both vectors, in either declaration order; with a destructor
 as well the function gets an EH frame (412 bytes).
+2026-11-28 (all 337, the same 23 differing instructions): `&first.x`
+style member addresses for slot 46's or the first call's vectors, a
+`Vector3 v[2]` array addressed as `&v[i]` or `v + i`, the call on
+`raceView` without the BikeRace cast, a `(void*)` event argument, the flag
+set as `!flag` or `flag++`, `2.0f + y`, a comma expression after slot 46
+and an empty-then-else test.
 
 ## FollowCam.cpp extent and the second wave
 
