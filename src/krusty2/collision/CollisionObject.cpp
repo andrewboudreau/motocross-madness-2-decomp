@@ -15,6 +15,7 @@
 #include "../../reconstructed/BoundingBoxTreeFunctions.h"
 #include "bvh/BoundingBoxTreeQueryFunctions.h"
 #include "soultree/SoultreePhysicsObject.h"
+#include "../../reconstructed/D3DConstants.h"
 
 // ==============================================================================================
 // Section: CollisionObject
@@ -1174,9 +1175,9 @@ public:
 // 0x005511cc, a separate pool entry from the literal 0.1f at 0x005507d0.
 int CollisionObject::Render3D()
 {
-    ((CollisionDebugDevice*)renderContext)->SetRenderState(0x1b, 0, 0);
+    ((CollisionDebugDevice*)renderContext)->SetRenderState(D3DRENDERSTATE_ALPHABLENDENABLE, 0, 0);
     ((CollisionDebugDevice*)renderContext)->SetTextureBlend(7, 0);
-    ((CollisionDebugDevice*)renderContext)->SetTextureStageState(0, 1, 1);
+    ((CollisionDebugDevice*)renderContext)->SetTextureStageState(0, D3DTSS_COLOROP, D3DTOP_DISABLE);
     Vec3 center;
     if (shape && debugDrawMode) {
         if (debugDrawMode == 5) {

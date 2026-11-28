@@ -11,6 +11,7 @@
 #include "core/GraphicsTest.h"
 #include "core/DebugAlloc.h"
 #include "math/Math3D.h"
+#include "../../reconstructed/D3DConstants.h"
 
 // D3DLVERTEX layout (FVF 0x1e2): position, reserved, colour, specular, texture coordinates.
 struct GraphicsTestVertex {
@@ -140,7 +141,7 @@ void GraphicsTest::DrawCircle(const Vec3* center, float radius, const Vec3* axis
         vertices[i * 2 + 1].y = points[i + 1].y;
         vertices[i * 2 + 1].z = points[i + 1].z;
     }
-    RENDERER()->DrawPrimitive(2, 0x1e2, vertices, segments * 2, 0);
+    RENDERER()->DrawPrimitive(D3DPT_LINELIST, D3DFVF_LVERTEX, vertices, segments * 2, 0);
 }
 
 // 0x0047c0b0: a wire sphere: `segments` circles about the y axis, then about the z axis.
@@ -233,7 +234,7 @@ void GraphicsTest::DrawLine(const Vec3* from, const Vec3* to)
     vertices[1].x = to->x;
     vertices[1].y = to->y;
     vertices[1].z = to->z;
-    RENDERER()->DrawPrimitive(2, 0x1e2, vertices, 2, 0);
+    RENDERER()->DrawPrimitive(D3DPT_LINELIST, D3DFVF_LVERTEX, vertices, 2, 0);
 }
 
 // 0x0047c570: three axis-aligned lines of length `size` through p.
@@ -253,21 +254,21 @@ void GraphicsTest::DrawMarker(const Vec3* p, float size)
     vertices[1].x = p->x + size;
     vertices[1].y = p->y;
     vertices[1].z = p->z;
-    RENDERER()->DrawPrimitive(2, 0x1e2, vertices, 2, 0);
+    RENDERER()->DrawPrimitive(D3DPT_LINELIST, D3DFVF_LVERTEX, vertices, 2, 0);
     vertices[0].x = p->x;
     vertices[0].y = p->y - size;
     vertices[0].z = p->z;
     vertices[1].x = p->x;
     vertices[1].y = p->y + size;
     vertices[1].z = p->z;
-    RENDERER()->DrawPrimitive(2, 0x1e2, vertices, 2, 0);
+    RENDERER()->DrawPrimitive(D3DPT_LINELIST, D3DFVF_LVERTEX, vertices, 2, 0);
     vertices[0].x = p->x;
     vertices[0].y = p->y;
     vertices[0].z = p->z - size;
     vertices[1].x = p->x;
     vertices[1].y = p->y;
     vertices[1].z = p->z + size;
-    RENDERER()->DrawPrimitive(2, 0x1e2, vertices, 2, 0);
+    RENDERER()->DrawPrimitive(D3DPT_LINELIST, D3DFVF_LVERTEX, vertices, 2, 0);
 }
 
 // 0x0047c690
@@ -286,8 +287,8 @@ void GraphicsTest::SetDrawRGBA(int r, int g, int b, int a)
 void GraphicsTest::BeginAlphaBlend()
 {
     RENDERER()->SetTexture(0);
-    RENDERER()->SetTextureStageState(0, 1, 1);
-    RENDERER()->SetTextureStageState(0, 4, 2);
-    RENDERER()->SetTextureStageState(0, 5, 0);
-    RENDERER()->SetRenderState(0x1b, 1, 0);
+    RENDERER()->SetTextureStageState(0, D3DTSS_COLOROP, D3DTOP_DISABLE);
+    RENDERER()->SetTextureStageState(0, D3DTSS_ALPHAOP, D3DTOP_SELECTARG1);
+    RENDERER()->SetTextureStageState(0, D3DTSS_ALPHAARG1, D3DTA_DIFFUSE);
+    RENDERER()->SetRenderState(D3DRENDERSTATE_ALPHABLENDENABLE, 1, 0);
 }

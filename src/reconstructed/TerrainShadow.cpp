@@ -11,6 +11,7 @@
 #include "PCTextureMap.h"
 #include "PCRenderTarget.h"
 #include "Griddraw.h"
+#include "D3DConstants.h"
 
 // 0x00508ae0 (ret 4).
 TerrainShadow::TerrainShadow(int flags)
@@ -87,43 +88,43 @@ int TerrainShadow::Render3D()
     if (vertexCount) {
         shadow->texture->Bind();
         int address;
-        ((PCRenderTarget*)renderContext)->GetTextureStageState(0, 0xc, &address);
+        ((PCRenderTarget*)renderContext)->GetTextureStageState(0, D3DTSS_ADDRESS, &address);
         if (address != 3)
-            ((PCRenderTarget*)renderContext)->SetTextureStageState(0, 0xc, 3);
+            ((PCRenderTarget*)renderContext)->SetTextureStageState(0, D3DTSS_ADDRESS, D3DTADDRESS_CLAMP);
         if (shadow->surfaceFormat == 0x613) {
-            ((PCRenderTarget*)renderContext)->SetRenderState(0x21, 1, 0);
-            ((PCRenderTarget*)renderContext)->SetRenderState(0x1b, 1, 0);
+            ((PCRenderTarget*)renderContext)->SetRenderState(D3DRENDERSTATE_STIPPLEDALPHA, 1, 0);
+            ((PCRenderTarget*)renderContext)->SetRenderState(D3DRENDERSTATE_ALPHABLENDENABLE, 1, 0);
             if (((PCRenderTarget*)renderContext)->triTextureBlendCaps & 4) {
-                ((PCRenderTarget*)renderContext)->SetTextureStageState(0, 1, 4);
-                ((PCRenderTarget*)renderContext)->SetTextureStageState(0, 2, 2);
-                ((PCRenderTarget*)renderContext)->SetTextureStageState(0, 3, 0);
-                ((PCRenderTarget*)renderContext)->SetTextureStageState(0, 4, 4);
-                ((PCRenderTarget*)renderContext)->SetTextureStageState(0, 5, 2);
-                ((PCRenderTarget*)renderContext)->SetTextureStageState(0, 6, 0);
+                ((PCRenderTarget*)renderContext)->SetTextureStageState(0, D3DTSS_COLOROP, D3DTOP_MODULATE);
+                ((PCRenderTarget*)renderContext)->SetTextureStageState(0, D3DTSS_COLORARG1, D3DTA_TEXTURE);
+                ((PCRenderTarget*)renderContext)->SetTextureStageState(0, D3DTSS_COLORARG2, D3DTA_DIFFUSE);
+                ((PCRenderTarget*)renderContext)->SetTextureStageState(0, D3DTSS_ALPHAOP, D3DTOP_MODULATE);
+                ((PCRenderTarget*)renderContext)->SetTextureStageState(0, D3DTSS_ALPHAARG1, D3DTA_TEXTURE);
+                ((PCRenderTarget*)renderContext)->SetTextureStageState(0, D3DTSS_ALPHAARG2, D3DTA_DIFFUSE);
             }
         } else {
-            ((PCRenderTarget*)renderContext)->SetRenderState(0x1b, 1, 0);
-            ((PCRenderTarget*)renderContext)->SetTextureStageState(0, 1, 4);
-            ((PCRenderTarget*)renderContext)->SetTextureStageState(0, 2, 2);
-            ((PCRenderTarget*)renderContext)->SetTextureStageState(0, 3, 0);
-            ((PCRenderTarget*)renderContext)->SetTextureStageState(0, 4, 4);
-            ((PCRenderTarget*)renderContext)->SetTextureStageState(0, 5, 2);
-            ((PCRenderTarget*)renderContext)->SetTextureStageState(0, 6, 0);
+            ((PCRenderTarget*)renderContext)->SetRenderState(D3DRENDERSTATE_ALPHABLENDENABLE, 1, 0);
+            ((PCRenderTarget*)renderContext)->SetTextureStageState(0, D3DTSS_COLOROP, D3DTOP_MODULATE);
+            ((PCRenderTarget*)renderContext)->SetTextureStageState(0, D3DTSS_COLORARG1, D3DTA_TEXTURE);
+            ((PCRenderTarget*)renderContext)->SetTextureStageState(0, D3DTSS_COLORARG2, D3DTA_DIFFUSE);
+            ((PCRenderTarget*)renderContext)->SetTextureStageState(0, D3DTSS_ALPHAOP, D3DTOP_MODULATE);
+            ((PCRenderTarget*)renderContext)->SetTextureStageState(0, D3DTSS_ALPHAARG1, D3DTA_TEXTURE);
+            ((PCRenderTarget*)renderContext)->SetTextureStageState(0, D3DTSS_ALPHAARG2, D3DTA_DIFFUSE);
         }
         int blend;
-        ((PCRenderTarget*)renderContext)->GetRenderState(4, &blend);
-        ((PCRenderTarget*)renderContext)->SetRenderState(4, 1, 0);
-        ((PCRenderTarget*)renderContext)->SetRenderState(0xe, 0, 0);
+        ((PCRenderTarget*)renderContext)->GetRenderState(D3DRENDERSTATE_TEXTUREPERSPECTIVE, &blend);
+        ((PCRenderTarget*)renderContext)->SetRenderState(D3DRENDERSTATE_TEXTUREPERSPECTIVE, 1, 0);
+        ((PCRenderTarget*)renderContext)->SetRenderState(D3DRENDERSTATE_ZWRITEENABLE, 0, 0);
         ((PCRenderTarget*)renderContext)->SetAlphaTest(0);
         ((PCRenderTarget*)renderContext)->DrawIndexedPrimitive(4, 0x1e2, (int)vertices, vertexCount, (int)indexTable,
                                                            vertexCount, 0);
-        ((PCRenderTarget*)renderContext)->SetRenderState(0xe, 1, 0);
-        ((PCRenderTarget*)renderContext)->SetRenderState(0x1b, 0, 0);
+        ((PCRenderTarget*)renderContext)->SetRenderState(D3DRENDERSTATE_ZWRITEENABLE, 1, 0);
+        ((PCRenderTarget*)renderContext)->SetRenderState(D3DRENDERSTATE_ALPHABLENDENABLE, 0, 0);
         if (address != 3)
-            ((PCRenderTarget*)renderContext)->SetTextureStageState(0, 0xc, address);
-        ((PCRenderTarget*)renderContext)->SetRenderState(4, blend, 0);
+            ((PCRenderTarget*)renderContext)->SetTextureStageState(0, D3DTSS_ADDRESS, address);
+        ((PCRenderTarget*)renderContext)->SetRenderState(D3DRENDERSTATE_TEXTUREPERSPECTIVE, blend, 0);
         if (shadow->surfaceFormat == 0x613)
-            ((PCRenderTarget*)renderContext)->SetRenderState(0x21, 0, 0);
+            ((PCRenderTarget*)renderContext)->SetRenderState(D3DRENDERSTATE_STIPPLEDALPHA, 0, 0);
     }
     return 1;
 }

@@ -4,6 +4,7 @@
 #include "Game.h"
 #include "PCRenderTarget.h"
 #include "TrackGameGlobal.h"
+#include "D3DConstants.h"
 
 SurfaceMap::SurfaceMap(TextureMap* tex, const SurfaceMaterial* mat)
 {
@@ -62,6 +63,6 @@ void SurfaceMap::Select()
         texture->Bind();
         return;
     }
-    reinterpret_cast<Game*>(g_TrackGame)->renderTarget->SetTextureStageState(0, 1, 1);
-    reinterpret_cast<Game*>(g_TrackGame)->renderTarget->SetTextureStageState(0, 4, 1);
+    reinterpret_cast<Game*>(g_TrackGame)->renderTarget->SetTextureStageState(0, D3DTSS_COLOROP, D3DTOP_DISABLE);
+    reinterpret_cast<Game*>(g_TrackGame)->renderTarget->SetTextureStageState(0, D3DTSS_ALPHAOP, D3DTOP_DISABLE);
 }

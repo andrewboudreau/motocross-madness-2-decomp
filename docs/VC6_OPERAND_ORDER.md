@@ -246,6 +246,13 @@ they are source-form differences under the deterministic rules of section 1.
   20, 21, 26 and 27 typedefs, so a header edit that moves its count by +1
   (one member) or by -16 (an eight-member struct) swaps the loads. Function order that follows retail addresses is the defensible lever
   here; padding declarations are not.
+  Including D3DConstants.h in Terrain.cpp (to spell its render-state
+  arguments) swaps the loads again (3171 of 3173). Adding the
+  `D3DTSS_TEXCOORDINDEX` enumerator the calls pass restores them, but an
+  enumerator picked because it lands the count in the window is the
+  padding this section rules out, so Terrain.cpp keeps its numeric
+  Direct3D arguments (deferred 2026-11-28; the other six units that took
+  the include are neutral without it).
 - ManagedTextureGroup::DrawSelection (`0x0050ef70`) worked the same way. Before
   the shared GUI declaration consolidation, removing EventManager.h from
   TrackGame.h produced 1838 bytes, with windows `(17, 25)`, `(29, 39)` and

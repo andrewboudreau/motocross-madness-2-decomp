@@ -4,6 +4,7 @@
 #include "../../reconstructed/ControlInterface.h"
 #include "visibility/VisibilityQuadTree.h"
 #include "../../reconstructed/PCCamera.h"
+#include "../../reconstructed/D3DConstants.h"
 
 // The unit's file statics, in .CRT$XCU order (entries 340-347): an empty
 // static (0x0052d2c0), the frozen camera (0x0052d2e0) and the query timer
@@ -211,7 +212,7 @@ void VisibilityQuadTreeNode::DrawBox(RenderTarget* renderer, const float* center
     strip[13].x = x1; strip[13].y = y1; strip[13].z = z1;
     strip[14].x = x0; strip[14].y = y1; strip[14].z = z1;
     strip[15].x = x0; strip[15].y = y1; strip[15].z = z0;
-    renderer->DrawPrimitive(3, 0x1e2, (int)strip, 16, 0);
+    renderer->DrawPrimitive(D3DPT_LINESTRIP, D3DFVF_LVERTEX, (int)strip, 16, 0);
 }
 
 // 0x0052e3b0
@@ -223,8 +224,8 @@ int VisibilityQuadTree::Render3D()
     Camera* cam = view->currentCamera;
     int x = (int)((cam->eyePosition.x - worldMinX - worldMinX) * quantScale);
     int z = (int)(cam->eyePosition.z * quantScale);
-    View()->SetTextureStageState(0, 1, 1);
-    View()->SetTextureStageState(0, 4, 1);
+    View()->SetTextureStageState(0, D3DTSS_COLOROP, D3DTOP_DISABLE);
+    View()->SetTextureStageState(0, D3DTSS_ALPHAOP, D3DTOP_DISABLE);
     if (rootNode)
         ((VisibilityQuadTreeNode*)rootNode)->DebugDraw(x, z, 0, 0, 0x4000, View()->currentCamera);
     return 1;
