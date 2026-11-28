@@ -216,7 +216,7 @@ xrefs, else the name match.
 | 43 | `LightEmitter.cpp` | `0x0049e276..0x0049e4fd` (xref) | 4 | src | `reconstructed/LightEmitter.cpp` |
 | 44 | `Lzw.cpp` | `0x004a0371..0x004a03ad` (xref) | 2 | src | `reconstructed/Lzw.cpp` |
 | 45 | `MorphBastardModifier.cpp` | `0x004a3150..0x004a562c` (doc) | 30 | src | `reconstructed/MorphBastardModifier.cpp` |
-| 46 | `Motnctrl.cpp` | `0x004a5659..0x004a9a88` (xref) | 21 | src | `krusty2/motion/Motnctrl.cpp`, `samples/physics/motion/Motnctrl.cpp` |
+| 46 | `Motnctrl.cpp` | `0x004a5659..0x004a9a88` (xref) | 21 | src | `krusty2/motion/Motnctrl.cpp` |
 | 47 | `MSZoneInterface.cpp` | `0x004aa36c..0x004aa64e` (xref) | 6 | src | `reconstructed/MSZoneInterface.cpp` |
 | 48 | `NationalRace.cpp` | `0x004aa8c7..0x004aa9b1` (xref) | 2 | src | `reconstructed/NationalRace.cpp` |
 | 49 | `Net.cpp` | `0x004aae60..0x004ae174` (xref) | 38 | src | `reconstructed/Net.cpp` |

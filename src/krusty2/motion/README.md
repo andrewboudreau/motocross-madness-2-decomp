@@ -123,7 +123,7 @@ constants in other files. `Spheres.bindings.json` records this reviewed mapping.
 
 ## Motnctrl.cpp
 Promoted to `src/krusty2/motion/Motnctrl.cpp` (types in `Motnctrl.h`, the `Motion` record in `Motion.h`, `Motnctrl.bindings.json`); the near misses
-stay in `samples/physics/motion/Motnctrl.cpp`.
+LoadVue `0x4a5e40`, slot 7 `0x4a70c0` and RotatePose `0x4a7dc0` are in the unit in retail order, marked `Not exact`.
 - `__FILE__` string `D:\aardvark\VC\krusty2\Motnctrl.cpp` at `0x0056e034`. Its xrefs run from `0x4a5659` (the
   MotionManager `$E` initialiser, line 9) to `0x4a9a87` (FreeMotion, line 0x5a7). The line numbers rise with the
   address. The link-order bracket is `0x4a5447..0x4aa36c`.

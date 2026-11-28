@@ -64,8 +64,8 @@ it does not merge the separate EcoSystem quadtree view.
 The native collision regression checks the stream's size and manager offset,
 the quadtree extents, and actual caller/provider COFF identities. All affected
 required physics matches remain strict exact. The stream `Read` provider is
-the separately admitted, behavior-tested nonexact candidate in
-`samples/io/FileStream.cpp`; these caller connections do not upgrade its
+the behavior-tested nonexact body in
+`src/reconstructed/FileStream.cpp`; these caller connections do not upgrade its
 byte-match status or establish a working full game.
 
 # CollisionPoint.cpp (collision)

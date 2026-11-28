@@ -16,13 +16,14 @@ from mcm2tool.toolchain import find_child_ci, find_vc6_bin, infer_vc98_root
 from tools.match import compare
 from tools.build_game import compile_source as game_compile
 from test_edit_box_on_char import extract
+from tools.unit_source import function_definition, include_lines
 import test_eco_quadtree_connections as views
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = 'samples/physics/motion/CharacterMotionBlend.cpp'
-AGGREGATE = 'samples/physics/motion/Motnctrl.cpp'
 CANONICAL = 'src/krusty2/motion/Motnctrl.cpp'
+AGGREGATE = CANONICAL
 POSE_MARKERS = ('inline void ClampFloat(', 'inline float InterpolatedLengthSquared(',
-                'inline Vec3 InterpolatedUnitVector(', 'void InterpolatePose(')
+                'inline Vec3 InterpolatedUnitVector(')
 SYMBOL = '?ApplyMotionBlendAtPhase@Character@@QAEXHHMM@Z'
 INTERPOLATE = '?InterpolatePose@@YAXPAUCharacterPose@@00M@Z'
 FILENAMES = ('src/krusty2/vehicle/Bike.cpp', 'src/krusty2/vehicle/KrustyBike.cpp', AGGREGATE)
@@ -32,7 +33,33 @@ def pose_helper_source():
     """InterpolatePose (0x4a8470) and its inline helpers, extracted from the canonical unit for
     console harnesses: the whole unit cannot link there (its initialisers need the game allocator)."""
     text = (ROOT/CANONICAL).read_text()
-    return '#include "motion/Motnctrl.h"\n'+'\n'.join(extract(text, marker) for marker in POSE_MARKERS)+'\n'
+    return ('#include "motion/Motnctrl.h"\n'+'\n'.join(extract(text, marker) for marker in POSE_MARKERS)
+            +'\n'+function_definition(text, 'InterpolatePose')+'\n')
+
+
+PLAYBACK_PRELUDE = """extern "C" char* _strupr(char*);
+void AxisAngleMatrix(Matrix4* m, float x, float y, float z, float angle);
+int AdvanceClamped(Motion* motion, MotionPoseList** cursor, MotionPoseList** from, MotionPoseList** to,
+                   float* time, float* weight);
+void RotatePose(CharacterPose* src, CharacterPose* dst, Vec3 axis, float angle);
+void PoseRotation(CharacterPose* a, CharacterPose* b, Vec3* axis, float* angle);
+void InterpolatePose(CharacterPose* a, CharacterPose* b, CharacterPose* out, float t);
+"""
+PLAYBACK_MARKERS = ('inline void ClampFloat(', 'inline float SmoothStep(', 'inline float PoseDot(',
+                    'inline float PoseLengthSquared(', 'inline Vec3 UnitVector(', 'inline void BlendPose7(',
+                    'inline void BlendPose7B(', 'inline void ExtrapolatePose7(')
+PLAYBACK_FUNCTIONS = ('MotionManager::LoadVue', 'Character::AdvanceMotionInterpolated', 'RotatePose',
+                      'PoseRotation')
+
+
+def playback_source():
+    """The unit's near misses LoadVue (0x4a5e40), slot 7 (0x4a70c0) and its helpers RotatePose and
+    PoseRotation, with their inline helpers, extracted from the canonical unit for console harnesses
+    (tools/unit_source.py): the whole unit cannot link there."""
+    text = (ROOT/CANONICAL).read_text(encoding='latin1')
+    return '\n'.join(include_lines(ROOT/CANONICAL) + [PLAYBACK_PRELUDE]
+                     + [extract(text, marker) for marker in PLAYBACK_MARKERS]
+                     + [function_definition(text, name) for name in PLAYBACK_FUNCTIONS]) + '\n'
 
 
 def complete(obj, name):

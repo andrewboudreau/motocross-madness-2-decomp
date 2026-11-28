@@ -91,8 +91,8 @@ hash and the complete QueryGround fingerprint are unchanged. The committed
 test checks those fingerprints, all 18 actual imports, decoded retail call
 counts, stream layouts and the existing strict caller/provider cases.
 
-Read and Seek remain the already reviewed nonexact bodies in
-`samples/io/FileStream.cpp`; Tell's complete 63-byte body is strict exact.
+Read and Seek remain the already reviewed nonexact bodies, now in
+`src/reconstructed/FileStream.cpp`; Tell's complete 63-byte body is strict exact.
 The [stream differential test](FILESTREAM.md#functional-build-review) still
 passes 12,390 cases. This boundary change does not newly validate the complete
 terrain loader or claim a fully reconstructed stream hierarchy. The isolated

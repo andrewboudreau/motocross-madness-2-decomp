@@ -1,5 +1,5 @@
 // Motnctrl.h -- the types of Motnctrl.cpp (the motion cache and its file readers), shared by
-// src/krusty2/motion/Motnctrl.cpp and the near misses in samples/physics/motion/Motnctrl.cpp.
+// src/krusty2/motion/Motnctrl.cpp and the motion samples in samples/physics/motion.
 #ifndef KRUSTY2_MOTION_MOTNCTRL_H
 #define KRUSTY2_MOTION_MOTNCTRL_H
 

@@ -1,9 +1,9 @@
 {
-  "baseline": "Published a81fb378 with accepted emitter composition; unpublished at private capture. Complete before/after proof retains all sections except two explicit InterpolatePose callee names, and rider call joins. The Motnctrl.cpp aggregate pin was re-taken when InterpolatePose moved to src/krusty2/motion/Motnctrl.cpp: its section left and slot 7's three calls became external relocations, every other section unchanged. The CharacterMotionStart.cpp pin was re-taken when its method gained the frame-pointer pragma: only the method section changed. The Motnctrl.cpp pin was re-taken again when PoseRotation became strict exact: only its section changed.",
+  "baseline": "Published a81fb378 with accepted emitter composition; unpublished at private capture. Complete before/after proof retains all sections except two explicit InterpolatePose callee names, and rider call joins. The Motnctrl.cpp aggregate pin was re-taken when InterpolatePose moved to src/krusty2/motion/Motnctrl.cpp: its section left and slot 7's three calls became external relocations, every other section unchanged. The CharacterMotionStart.cpp pin was re-taken when its method gained the frame-pointer pragma: only the method section changed. The Motnctrl.cpp pin was re-taken again when PoseRotation became strict exact: only its section changed. The aggregate became the canonical unit src/krusty2/motion/Motnctrl.cpp when LoadVue, slot 7 and its helpers moved in from samples/physics/motion/Motnctrl.cpp: the pin is now the whole unit object.",
   "filenames": [
     "src/krusty2/vehicle/Bike.cpp",
     "src/krusty2/vehicle/KrustyBike.cpp",
-    "samples/physics/motion/Motnctrl.cpp"
+    "src/krusty2/motion/Motnctrl.cpp"
   ],
   "objects": {
     "src/krusty2/vehicle/Bike.cpp": {
@@ -16,10 +16,10 @@
       "relocations": 1443,
       "sha256": "a9d4e1305cdaa3ec6dac435e33fc30ad421c21124063d5a10b2d52b9e2a0d1c0"
     },
-    "samples/physics/motion/Motnctrl.cpp": {
-      "sections": 35,
-      "relocations": 218,
-      "sha256": "13b9b51c51f305fba04f8ab9caf666e876c95bb852f86aa706f7687d0941e805"
+    "src/krusty2/motion/Motnctrl.cpp": {
+      "sections": 115,
+      "relocations": 547,
+      "sha256": "e1075b63ec7ff89967afe0fa4265f8c9a841db210816d15ae98d496509d7ba94"
     },
     "samples/physics/motion/CharacterMotionStart.cpp": {
       "sections": 14,

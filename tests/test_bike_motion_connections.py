@@ -99,7 +99,8 @@ class BikeMotionConnectionsTests(unittest.TestCase):
             addresses = {symbol: va for _, symbol, va, _ in CONNECTED}
             rows = [r for r in gearbox_cases() if r[0] in CALLERS]
             for target in json.loads((ROOT / 'src/krusty2/motion/targets.json').read_text()):
-                if target.get('source') == 'Motnctrl.cpp' and target.get('bindings'):
+                if (target.get('source') == 'Motnctrl.cpp' and target.get('bindings')
+                        and target.get('expect') == 'exact'):
                     rows.append((MOTION, target['candidate_symbol_contains'], int(target['target_va'], 0),
                                  target['target_size'], 'src/krusty2/motion/' + target['bindings']))
             strict = preserved = 0

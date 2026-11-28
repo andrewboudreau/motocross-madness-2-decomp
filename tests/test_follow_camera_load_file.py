@@ -182,8 +182,7 @@ class FollowCameraLoadFileTests(unittest.TestCase):
                 'cross':'#include "math/Vec3.h"\n'+extract((ROOT/'src/reconstructed/CrossProduct.cpp').read_text(),'Vec3 CrossProductCall('),
                 'finditem':'#include <string.h>\n#include "TextureMap.h"\n#include "ResourceManager.h"\n'+extract((ROOT/'src/reconstructed/ResourceManager.cpp').read_text(),'ResourceItem* ResourceManager::FindItem('),
                 'readxor':'#include <stdio.h>\n'+extract((ROOT/'src/reconstructed/EcoSystem.cpp').read_text(),'int ReadXorDecoded(')}
-            sample=(TOOL_ROOT/'samples/io/FileStream.cpp').read_text()
-            helper_sources['stream_candidates']='#include <stdio.h>\n#include "FileStream.h"\nint ReadXorDecoded(unsigned char*,int,int,FILE*,unsigned char*);\n'+'\n'.join(extract(sample,p)for p in ['static inline FILE* FileOf(','int FileStream::Seek('])
+            helper_sources['stream_candidates']='#include <stdio.h>\n#include "FileStream.h"\nint ReadXorDecoded(unsigned char*,int,int,FILE*,unsigned char*);\n'+'\n'.join(extract(stream,p)for p in ['static inline FILE* FileOf(','int FileStream::Seek('])
             helpers={};helper_paths=[]
             for name,text in helper_sources.items():
                 path=out/(name+'.cpp');path.write_text(text+'\n');obj,o=compile_source(path,name);helpers[name]=o;helper_paths.append(obj)
@@ -210,9 +209,8 @@ class FollowCameraLoadFileTests(unittest.TestCase):
                 selected=fast if name=='fast' else helpers[name]
                 proof=compare(image,selected,symbol,va,size,bindings);self.assertTrue(proof['strict_exact'],proof);strict+=1
                 self.assertEqual(signature(selected,symbol),signature(canonical[unit],symbol))
-            _,whole_stream=compile_source(TOOL_ROOT/'samples/io/FileStream.cpp','whole_stream')
             for symbol in ('?Seek@',):
-                self.assertEqual(signature(helpers['stream_candidates'],symbol),signature(whole_stream,symbol))
+                self.assertEqual(signature(helpers['stream_candidates'],symbol),signature(canonical['FileStream'],symbol))
             # Same actual command as the game build, including current includes/profile.
             spec=json.loads((TOOL_ROOT/'config/game_build.json').read_text())
             built=game_compile(AGGREGATE,out/'game-command',compiler,[TOOL_ROOT/p for p in spec['includes']],spec['profile'],{**os.environ,'PYTHONPATH':str(TOOL_ROOT)})

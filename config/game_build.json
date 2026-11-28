@@ -188,12 +188,6 @@
       "evidence": "docs/FOLLOWED_RACER_PICKER.md#functional-build-review"
     },
     {
-      "path": "samples/physics/motion/Motnctrl.cpp",
-      "status": "reviewed-nonexact",
-      "reason": "Complete Character playback and pose helpers pass 835584 native state/pose comparisons; LoadVue passes 33280 parse/ownership/unwind scenarios. Playback uses the canonical vector-call providers and preserves retail x87 frame-rate precision. Candidate playback is 3333 bytes versus 3327 retail; three existing helper matches remain strict.",
-      "evidence": "docs/MOTION_PLAYBACK.md#functional-build-review"
-    },
-    {
       "path": "samples/physics/helpers/SoultreeMatrix.cpp",
       "status": "reviewed-nonexact",
       "reason": "Complete SetMatrixIn and SetAxesIn reviewed against retail and checked with the direction transform in 86016 native full-state/alias scenarios. VC6 emits 1134/1171 bytes against 1096/1171 retail; the 41-byte transpose helper remains strict exact. Cache dependencies are scripted in the differential test.",
@@ -228,12 +222,6 @@
       "status": "reviewed-nonexact",
       "reason": "Complete DirectX startup probe; VC6 emits 1006 bytes versus 1011 retail bytes due to register allocation and spill differences.",
       "evidence": "docs/DEVICESETUP.md#functional-build-review"
-    },
-    {
-      "path": "samples/io/FileStream.cpp",
-      "status": "reviewed-nonexact",
-      "reason": "Three complete buffered/archive stream methods reviewed against retail and checked (with the exact CheckHeader and Write) in 12390 native differential scenarios; VC6 bytes remain nonexact.",
-      "evidence": "docs/FILESTREAM.md#functional-build-review"
     },
     {
       "path": "samples/physics/shadow/TerrainShadow.cpp",

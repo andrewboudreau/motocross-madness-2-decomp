@@ -2,10 +2,12 @@
 
 ## Functional build review
 
-`samples/physics/motion/Motnctrl.cpp` is explicitly included as a complete,
-reviewed nonexact candidate in `config/game_build.json`. It supplies the
-missing `Character::AdvanceMotionInterpolated` and `MotionManager::LoadVue`.
-The existing canonical motion unit remains in `src/krusty2/motion/`.
+`Character::AdvanceMotionInterpolated` and `MotionManager::LoadVue` are
+complete, reviewed nonexact bodies in the canonical unit
+`src/krusty2/motion/Motnctrl.cpp` (moved in from their sample in retail order,
+with the slot 7 helpers `RotatePose` and `PoseRotation`). The native tests
+link them through a validation unit extracted from the canonical file
+(`playback_source` in `tests/test_character_motion_blend.py`).
 The retail source path and loader diagnostic references support Motnctrl.cpp
 ownership; the neighboring pose helpers have bracket evidence only. Semantic
 names and reconstructed types remain provisional.

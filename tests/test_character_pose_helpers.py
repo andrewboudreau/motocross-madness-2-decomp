@@ -12,7 +12,7 @@ import unittest
 from mcm2tool.coff import CoffObject
 from mcm2tool.pe import PEImage
 from mcm2tool.toolchain import find_child_ci, find_vc6_bin, infer_vc98_root
-from test_character_motion_blend import pose_helper_source
+from test_character_motion_blend import playback_source, pose_helper_source
 
 ROOT = Path(__file__).resolve().parents[1]
 HELPERS = (
@@ -58,10 +58,13 @@ class CharacterPoseHelperTests(unittest.TestCase):
         with tempfile.TemporaryDirectory(prefix='mcm2-character-poses-') as directory:
             output = Path(directory)
             objects = []
-            # InterpolatePose is in the canonical unit, which cannot link here on its own.
+            # The helpers and InterpolatePose are in the canonical unit, which cannot link here on
+            # its own.
+            playback = output / 'Motnctrl.cpp'
+            playback.write_text(playback_source())
             pose = output / 'InterpolatePose.cpp'
             pose.write_text(pose_helper_source())
-            for source in ('samples/physics/motion/Motnctrl.cpp', pose, 'src/reconstructed/VectorCalls.cpp', 'tests/fixtures/character_pose_compare.cpp'):
+            for source in (playback, pose, 'src/reconstructed/VectorCalls.cpp', 'tests/fixtures/character_pose_compare.cpp'):
                 obj = output / (Path(source).stem + '.obj')
                 result = subprocess.run([sys.executable, str(ROOT / 'tools/compile.py'), str(ROOT / source),
                     '-o', str(obj), '--vc6-root', str(compiler), '--profile', 'vc6_o2_mt',
@@ -69,7 +72,7 @@ class CharacterPoseHelperTests(unittest.TestCase):
                     text=True, encoding='latin-1', env={**os.environ, 'PYTHONPATH': str(ROOT)})
                 self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
                 objects.append(str(obj))
-                if source == pose or str(source).startswith('samples/'):
+                if source in (pose, playback):
                     candidate = CoffObject(obj)
                     for symbol, _, size in HELPERS:
                         if (source == pose) != ('InterpolatePose' in symbol):

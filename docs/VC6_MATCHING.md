@@ -162,7 +162,7 @@ source is the original shape. That is strong, not proof.
 
 ```bash
 export MSYS_NO_PATHCONV=1   # Git Bash: keep / flags
-python tools/unit_flag_matrix.py src/reconstructed/FileStream.cpp samples/io/FileStream.cpp --flags "/Oa" --flags "/Ow"
+python tools/unit_flag_matrix.py src/reconstructed/FileStream.cpp --flags "/Oa" --flags "/Ow"
 python tools/unit_flag_matrix.py --all --json work/unit-flags.json
 MCM2_EXTRA_FLAGS=/Oa python tools/rank_near_misses.py --json work/rank-oa.json --work work/rank-oa
 ```

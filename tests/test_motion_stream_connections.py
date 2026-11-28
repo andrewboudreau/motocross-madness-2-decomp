@@ -19,9 +19,7 @@ class MotionStreamConnectionTests(unittest.TestCase):
         sources = {
             'motion': 'src/krusty2/motion/Motnctrl.cpp',
             'd3d': 'src/krusty2/motion/D3DIMSoultreeMotnctrl.cpp',
-            'partial_motion': 'samples/physics/motion/Motnctrl.cpp',
             'stream': 'src/reconstructed/FileStream.cpp',
-            'partial_stream': 'samples/io/FileStream.cpp',
             'resources': 'src/reconstructed/ResourceManager.cpp',
             'parameters': 'src/reconstructed/Parameterblocks.cpp',
         }
@@ -71,12 +69,12 @@ class MotionStreamConnectionTests(unittest.TestCase):
             }
             motion_imports = imports(objects['motion']) | imports(objects['d3d'])
             self.assertTrue(stream_calls | resource_calls | parameter_calls <= motion_imports)
-            supplied = {s.name for name in ('stream', 'partial_stream', 'resources', 'parameters')
+            supplied = {s.name for name in ('stream', 'resources', 'parameters')
                         for s in objects[name].symbols
                         if s.storage_class == 2 and s.section_number > 0}
             self.assertTrue(stream_calls | resource_calls | parameter_calls <= supplied)
             seek = '?Seek@FileStream@@QAEHHHH@Z'
-            self.assertIn(seek, imports(objects['partial_motion']))
+            self.assertIn(seek, imports(objects['motion']))
             self.assertIn(seek, supplied)
             parameter_dependencies = {
                 seek,
@@ -98,7 +96,7 @@ class MotionStreamConnectionTests(unittest.TestCase):
             self.assertFalse(any('UnknownParameterStream' in s.name or
                                  'UnknownParameterArchive' in s.name
                                  for s in objects['parameters'].symbols))
-            for name in ('motion', 'd3d', 'partial_motion'):
+            for name in ('motion', 'd3d'):
                 self.assertFalse(any(alias in symbol.name
                                      for symbol in objects[name].symbols
                                      for alias in ('ArchiveFile@@', 'OwnerRegistry@@',

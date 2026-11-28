@@ -29,7 +29,8 @@ PROVIDERS = (
     ('void Character::SetMotion(', '?SetMotion@Character@@QAEXPAUMotion@@@Z', 0x4a8b40, 27),
 )
 # Full resolved candidates captured before this connection. These hashes guard
-# preservation, including four complete BikeRace.cpp near misses, not fidelity.
+# preservation, including four complete BikeRace.cpp near misses and the three Motnctrl.cpp
+# ones, not fidelity.
 PARTIAL = [['src/krusty2/vehicle/Bike.cpp',
   'ApplyCollisionEvent@Bike',
   4215184,
@@ -109,7 +110,28 @@ PARTIAL = [['src/krusty2/vehicle/Bike.cpp',
   13428,
   13428,
   13400,
-  '2da850db52316df8731a83fbd44bed12c4aed598cba48e96e19bc22ce3f63d08']]
+  '2da850db52316df8731a83fbd44bed12c4aed598cba48e96e19bc22ce3f63d08'],
+ ['src/krusty2/motion/Motnctrl.cpp',
+  '?LoadVue@MotionManager@@',
+  4873792,
+  1090,
+  1088,
+  505,
+  '760303ab51cc8edc4017162511d6972cb3417bb73089c9ba88e7cb91c78a3bf6'],
+ ['src/krusty2/motion/Motnctrl.cpp',
+  '?AdvanceMotionInterpolated@Character@@UAEHMHPBH@Z',
+  4878528,
+  3327,
+  3333,
+  307,
+  'de8abe46115f696b556bc61525cac91f76733b2a5bdc855d534b7eecef876335'],
+ ['src/krusty2/motion/Motnctrl.cpp',
+  '?RotatePose@@',
+  4881856,
+  523,
+  523,
+  476,
+  '76dc10a4e5deffaa70e9e777fdf7ffed8d6ba157993b681a32534d07f6ff81eb']]
 
 
 def function_text(source, signature):
@@ -223,7 +245,7 @@ class CharacterMotionConnectionsTests(unittest.TestCase):
                         resolved = match_object(obj, symbol, va, b'', bindings)
                     self.assertEqual(resolved['digest'], digest, key)
                     partial_count += 1
-            self.assertEqual(partial_count, 11)
+            self.assertEqual(partial_count, 14)
             compiler = Path(os.environ['VC6_ROOT'])
             linker = find_child_ci(find_vc6_bin(compiler), 'link.exe')
             libraries = find_child_ci(infer_vc98_root(compiler), 'lib')

@@ -19,7 +19,7 @@ import struct
 
 RETAIL_VA = 0x00461640
 SYMBOL = '?Read@FileStream@@QAEHPAXHH@Z'
-SOURCE = 'samples/io/FileStream.cpp'
+SOURCE = 'src/reconstructed/FileStream.cpp'
 FREAD = 0x00534f65
 PROBES = {0x00461640: 'entry'}
 

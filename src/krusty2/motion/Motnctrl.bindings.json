@@ -153,5 +153,21 @@
   "?FastInvSqrt@@YAMM@Z": "0x00460c00",
   "??H@YA?AUVec3@@ABU0@0@Z": "0x00421cb0",
   "??D@YA?AUVec3@@ABU0@M@Z": "0x005015b0",
-  "?CrossProduct@@YA?AUVec3@@ABU1@0@Z": "0x00515600"
+  "?CrossProduct@@YA?AUVec3@@ABU1@0@Z": "0x00515600",
+  "??0CharacterPose@@QAE@XZ": "0x004a8930",
+  "??G@YA?AUVec3@@ABU0@0@Z": "0x00421d00",
+  "??_C@_01FCOA@?5?$AA@": "0x0056ab10",
+  "??_C@_02NCJM@?5?$CC?$AA@": "0x0056e0a4",
+  "??_C@_05KDMN@FRAME?$AA@": "0x00568450",
+  "??_C@_09ECBO@TRANSFORM?$AA@": "0x0056e0a8",
+  "?AxisAngleMatrix@@YAXPAUMatrix4@@MMMM@Z": "0x0042de90",
+  "?ClampFloat@@YAXMMPAM@Z": "0x004a8440",
+  "?DotProduct@@YAMABUVec3@@0@Z": "0x0040ae30",
+  "?MatrixMultiply@@YAXPAUMatrix4@@U1@1@Z": "0x0042a1a0",
+  "?PoseRotation@@YAXPAUCharacterPose@@0PAUVec3@@PAM@Z": "0x004a7fd0",
+  "?RotatePose@@YAXPAUCharacterPose@@0UVec3@@M@Z": "0x004a7dc0",
+  "?Seek@FileStream@@QAEHHHH@Z": "0x00461340",
+  "__CIacos": "0x00535240",
+  "__real@4@bfff8000000000000000": "0x00550810",
+  "_atof": "0x00536340"
 }

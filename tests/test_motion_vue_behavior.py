@@ -12,6 +12,7 @@ from mcm2tool.coff import CoffObject
 from mcm2tool.pe import PEImage
 from mcm2tool.toolchain import find_child_ci, find_vc6_bin, infer_vc98_root
 from tools.eh_funcinfo import candidate, retail, shape
+from test_character_motion_blend import playback_source
 
 ROOT = Path(__file__).resolve().parents[1]
 SYMBOL = '?LoadVue@MotionManager@@QAEHPAVCharacter@@PBDPAUMotion@@@Z'
@@ -59,8 +60,10 @@ class MotionVueBehaviorTests(unittest.TestCase):
         with tempfile.TemporaryDirectory(prefix='mcm2-motion-vue-') as directory:
             output = Path(directory)
             objects = []
-            for source in ('samples/physics/motion/Motnctrl.cpp',
-                           'tests/fixtures/motion_vue_compare.cpp'):
+            # LoadVue is in the canonical unit, which cannot link here on its own.
+            playback = output / 'Motnctrl.cpp'
+            playback.write_text(playback_source())
+            for source in (playback, 'tests/fixtures/motion_vue_compare.cpp'):
                 obj = output / (Path(source).stem + '.obj')
                 result = subprocess.run([sys.executable, str(ROOT / 'tools/compile.py'),
                     str(ROOT / source), '-o', str(obj), '--vc6-root', str(compiler),
@@ -68,7 +71,7 @@ class MotionVueBehaviorTests(unittest.TestCase):
                     cwd=ROOT, capture_output=True, text=True, encoding='latin-1',
                     env={**os.environ, 'PYTHONPATH': str(ROOT)})
                 self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-                if source.startswith('samples/'):
+                if source == playback:
                     compiled = CoffObject(obj)
                     symbol = compiled.find_symbol(SYMBOL)
                     self.assertEqual(symbol.extent_source, 'coff_function_aux')

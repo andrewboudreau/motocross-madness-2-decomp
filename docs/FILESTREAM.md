@@ -1,7 +1,7 @@
 # File stream helpers
 
-Source: `src/reconstructed/FileStream.cpp` (the exact methods) and
-`samples/io/FileStream.cpp` (the near misses), each with its bindings. The
+Source: `src/reconstructed/FileStream.cpp` (every method, in retail order; the
+three near misses are marked `Not exact`) and its bindings. The
 class is `FileStream`, declared in `src/reconstructed/FileStream.h`
 and included by `TextureMap.h`.
 
@@ -85,15 +85,15 @@ Source forms that mattered:
 - **`0x00461cb0`:** returns `_fstat`'s result, not void. `TextureMap.h` and
   `SceneManager.bindings.json` now use the `int` signature.
 
-## Near misses (3), `samples/io/FileStream.cpp`
+## Near misses (3), `src/reconstructed/FileStream.cpp`
 
-The notes are in the source header.
+The notes are in the source header and above each function.
 
 | VA | Retail bytes | Candidate bytes | Masked match | Function |
 |---|---|---|---|---|
 | `0x00461340` | 702 | 702 | strict 644 | seek |
 | `0x00461640` | 663 | 663 | strict 545 | read |
-| `0x00461b90` | 282 | 282 | 90% | write the header |
+| `0x00461b90` | 282 | 282 | strict 255 | write the header |
 
 Seek and Read read the file handle through an inline accessor (`FileOf`,
 provisional) at the decoded reads of Seek and the four `fread` calls of Read:
@@ -108,15 +108,16 @@ Each miss comes down to one of:
 
 The control flow of each one is reconstructed. None is a strict byte match.
 Candidate extents above are measured from authentic VC6 SP3 COFF metadata with
-`vc6_o2_mt`; masked percentages are diagnostic only. All three are registered as
-`expect: partial` in `samples/io/targets.json`.
+`vc6_o2_mt`. They moved from `samples/io/FileStream.cpp` into the unit in retail
+order with unchanged scores (every resolved digest identical); the scores are
+pinned by the near-miss comments, this table and the stream tests.
 
 ## Functional build review
 
-The source build explicitly includes `samples/io/FileStream.cpp` as
-`reviewed-nonexact`. Its three methods complement the fifteen exact methods in
-`src/reconstructed/FileStream.cpp`; the candidate stays in `samples/`.
-`CheckHeader` and `Write` were reviewed there too and are exact now.
+The source build compiles the three reviewed nonexact methods with the
+exact ones in `src/reconstructed/FileStream.cpp` (until 2026-11-28 they were
+the `reviewed-nonexact` candidate `samples/io/FileStream.cpp`).
+`CheckHeader` and `Write` were reviewed with them and are exact now.
 It supplies the missing `Read` and `Seek` bodies used throughout texture,
 scene, terrain and audio loading, plus the header checks and writes needed by
 `Open`. This is source linkage progress, not a successful game startup.

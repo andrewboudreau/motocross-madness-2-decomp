@@ -23,7 +23,6 @@ class CollisionLinkTests(unittest.TestCase):
                            'src/reconstructed/wrecker.cpp',
                            'src/reconstructed/ObjectPicker.cpp',
                            'src/reconstructed/FileStream.cpp',
-                           'samples/io/FileStream.cpp',
                            'src/reconstructed/ResourceManager.cpp',
                            'src/reconstructed/SceneManager.cpp',
                            'src/reconstructed/BoundingBoxTreeBuild.cpp',
@@ -31,7 +30,7 @@ class CollisionLinkTests(unittest.TestCase):
                            'src/krusty2/broadphase/Quadtree.cpp',
                            'src/krusty2/visibility/VisibilityQuadTree.cpp',
                            'tests/fixtures/collision_layout.cpp'):
-                label = 'StreamCandidate' if source.startswith('samples/') else Path(source).stem
+                label = Path(source).stem
                 obj = Path(directory) / (label + '.obj')
                 result = subprocess.run(
                     [sys.executable, str(ROOT / 'tools/compile.py'),
@@ -99,7 +98,7 @@ class CollisionLinkTests(unittest.TestCase):
                 ('CollisionObject', 'BoundingBoxTreeBuild', '?ReadTriangleMesh@@YAXPAPAUBoxTreeNode@@PAPAUTreeVec3@@PAVFileStream@@@Z'),
                 ('SoulTreePhysics', 'SceneManager', '?OpenArchiveFile@SceneArchiveFinder@@QAEHPAVFileStream@@PBD1H@Z'),
                 ('SoulTreePhysics', 'ResourceManager', '?g_ResourceManager@@3PAVResourceManager@@A'),
-                ('CollisionObject', 'StreamCandidate', '?Read@FileStream@@QAEHPAXHH@Z'),
+                ('CollisionObject', 'FileStream', '?Read@FileStream@@QAEHPAXHH@Z'),
                 ('CollisionObject', 'ResourceManager', '?g_ResourceManager@@3PAVResourceManager@@A'),
                 ('wrecker', 'Quadtree', '?Remove@QuadTree@@QAEXPAVQuadTreeObject@@I@Z'),
                 ('wrecker', 'VisibilityQuadTree', '?g_collisionQuadTree@@3PAVQuadTree@@A'),

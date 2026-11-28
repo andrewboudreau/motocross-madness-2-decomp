@@ -1,6 +1,6 @@
 """MotionManager::LoadVue 0x004a5e40, the text .VUE motion loader (tools/emu_diff.py case).
 
-The linked body is samples/physics/motion/Motnctrl.cpp. The file is a scripted list of lines:
+The linked body is src/krusty2/motion/Motnctrl.cpp. The file is a scripted list of lines:
 "FRAME n" headers and TRANSFORM lines naming a node in quotes (known to the character or not)
 with twelve numbers (integers, decimals, exponents, signs and junk suffixes), plus blank lines,
 lower-case keywords, other keywords and short TRANSFORM lines. The stream (`new` 0x004a3010,
@@ -17,7 +17,7 @@ import re
 
 RETAIL_VA = 0x004a5e40
 SYMBOL = '?LoadVue@MotionManager@@QAEHPAVCharacter@@PBDPAUMotion@@@Z'
-SOURCE = 'samples/physics/motion/Motnctrl.cpp'
+SOURCE = 'src/krusty2/motion/Motnctrl.cpp'
 PROBES = {0x004a5ebe: 'open failed', 0x004a60b4: 'pose kept', 0x004a6244: 'realloc'}
 
 NODES = {b'HIP': 0, b'KNEE': 3, b'HEAD': 7, b'L_FOOT': 12}

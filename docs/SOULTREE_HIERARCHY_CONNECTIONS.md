@@ -28,7 +28,7 @@ its eleven Read sites call the supplied provider at `0x461640`. The stream
 pointer, destination buffers, item sizes and counts remain unchanged. The
 private SoultreeFileStream stand-in is removed. This does not make Read exact:
 its existing [reviewed nonexact implementation](FILESTREAM.md#functional-build-review)
-stays in `samples/io/FileStream.cpp`. The separate native stream suite checks
+is in `src/reconstructed/FileStream.cpp`, marked `Not exact`. The separate native stream suite checks
 12,390 scenarios, including nested streams, buffering, decoding and failures.
 
 Binary loading retains its 256-entry local node array, virtual node factory,
