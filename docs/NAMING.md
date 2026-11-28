@@ -5108,3 +5108,46 @@ Write-only, constructor-only or unread members (no name is supported):
 - Multi-member byte arrays (the TrackGameViewOwner, GridTerrain, TagBall
   and RaceSound spans, and RacerDeltaMessage +0x00..+0x15) would need
   declaration splits, which this pass excludes.
+
+## Names that contradicted their Direct3D, DirectDraw and DirectInput roles (2026-11-28)
+
+c229c469 spelled the raw render-state, caps and key arguments with their
+SDK names, which exposed locals, parameters and members named for some
+other state. Each row is a rename only. No mangled name, type, size, offset
+or declaration order changed: the members are non-static data members, and
+VC6 decorations do not include parameter names. The evidence is the SDK
+constant or API the value is passed to, so every row is tier 2.
+
+| Owner | Old | New | Tier | Evidence |
+|---|---|---|---|---|
+| `D3DIMSoulTree::DrawCurrentLod` (D3DIMSoulTree.cpp) | `savedCull`, `savedShade` | `savedTexturePerspective`, `savedShadeMode` | 2 | Saved with GetRenderState(D3DRENDERSTATE_TEXTUREPERSPECTIVE / D3DRENDERSTATE_SHADEMODE) and restored with SetRenderState of the same states. |
+| `DrawableCube::Render3D` (CubeDraw.cpp) | `fog` | `savedShadeMode` | 2 | GetRenderState(D3DRENDERSTATE_SHADEMODE) before the faces, SetRenderState(D3DRENDERSTATE_SHADEMODE) after them. |
+| D3DIMSoultreeShadow.cpp and TerrainShadow.cpp shadow draws | `blend` | `savedTexturePerspective` | 2 | GetRenderState(D3DRENDERSTATE_TEXTUREPERSPECTIVE) before the shadow draw, SetRenderState of the same state after it. |
+| `EcoDetailLevel` (EcoSystem.h) | `specular` | `gouraudShading` | 2 | `EcoSystem::SetRenderStates` (0x0045ade0) sets D3DRENDERSTATE_SHADEMODE to D3DSHADE_GOURAUD when it is nonzero and D3DSHADE_FLAT otherwise. No other code reads it. |
+| `EcoDetailLevel` (EcoSystem.h) | `fog` | `texturePerspective` | 2 | `EcoSystem::Render3D` (0x0045b060) passes it as the D3DRENDERSTATE_TEXTUREPERSPECTIVE value when `bladeRenderer` is set. No other code reads it. |
+| PCVideoCard/VideoCard `SetDisplayMode`, `CreateWindowedSurfaces`, `SetFullscreenDisplayMode` parameters | `windowed` | `hardware` | 2 | The flag selects DDSCAPS_VIDEOMEMORY over DDSCAPS_SYSTEMMEMORY (0x004ca790), and a flip chain over the system render surface (`CreateModeSurfaces`); it is also stored in `useFlipChain`. Callers pass `bladeRenderer == 0`. ProfileDisplays passes 0 under "DisabledSoftware" and 1 under "DisabledHardware". Windowed mode is chosen separately, by DDSCL_NORMAL. |
+| `PCVideoCard::CreateModeSurfaces` parameter | `fullScreen` | `hardware` | 2 | It receives the `hardware` flag above, and every caller is already full screen. |
+
+DeviceSetup.cpp's `FormatAssignmentName` key table now spells each case as
+a DIK_ name. The values come from the DX5 DINPUT.H shipped with VC6 SP3 and
+were parsed from the header, not typed by hand. They are held in a local
+`enum DeviceSetupKeyCode`, because the unit cannot include DINPUT.H next to
+PCInputDevice.h's `DIKeyCode`; 0x29 uses the shared `DIK_GRAVE`.
+`KeyboardDevice::ModifierHolds` reads `keyStates[DIK_GRAVE]`. The
+`event->key` tests in Dialog and TrackOverlay (0x0d, 0x1b, 0x2f, 0x0a, 8)
+stay numeric, because those values could be either virtual-key codes or
+characters.
+
+Left unchanged: PCRenderTarget's `memory` local (first a DDSCAPS memory
+flag, then reused for that flag plus DDSCAPS_ZBUFFER: vague, not
+contradictory). The Overlay/TextService `saved` locals (D3DTSS_ADDRESS) are
+also kept.
+
+### Proof
+
+The tree was built with `python tools/build_game.py` before and after the
+change. `work/tmp-audit/objcmp.py --norm` reports 251 objects compared and 0
+differing. The two linked mcm2.exe files differ only in the PE timestamp
+(file offsets 0xf0 and 0xf1). Render3D 3173/3173, FillFileList 2258/2258,
+AddCircuitRow 756/756, CreateRacers 13400/13428, ReadLight 2102/2102 and
+DrawSelection 1834/1834 hold, and audit_bindings reports 0 findings.

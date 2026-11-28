@@ -71,7 +71,7 @@ zero-initialized storage.
     repeat timers in the binding and the global frame time at +0x2f0.
   - `0x0048a240` tests a modifier state. 0x3f always holds and 0x80000000
     means none; bit 7 needs bit 2 of the global's +0x2d4 (0x80 also holds
-    while key 0x29 is down); bit 6 asks for an exact match.
+    while DIK_GRAVE (0x29) is down); bit 6 asks for an exact match.
 
   PCKeyboardDevice slot 2 (`0x004c4460`) creates the device and releases it
   on failure. Slot 6 (`0x004c45e0`) reads the keyboard:

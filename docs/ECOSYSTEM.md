@@ -63,7 +63,9 @@ That leaves 49 functions.
   definitions (0x24 bytes each) with their CollisionObjects.
 - Detail levels (`EcoDetailLevel`, 0x20 bytes, ten per table): the
   3D and fade distances, model flags, billboard range and limit, and three
-  render-state switches.
+  render-state switches (`stageLighting`, `gouraudShading` for
+  D3DRENDERSTATE_SHADEMODE and `texturePerspective` for
+  D3DRENDERSTATE_TEXTUREPERSPECTIVE).
 
 ## Exact (45 calibration cases)
 

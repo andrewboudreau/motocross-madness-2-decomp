@@ -721,10 +721,10 @@ void D3DIMSoultreeObject::DrawCurrentLod()
     identity(2, 2) = 1.0f;
     identity(3, 3) = 1.0f;
     ((RenderTarget*)renderContext)->currentCamera->SetWorldMatrix(&identity);
-    int savedCull;
-    int savedShade;
-    ((RenderTarget*)renderContext)->GetRenderState(D3DRENDERSTATE_TEXTUREPERSPECTIVE, &savedCull);
-    ((RenderTarget*)renderContext)->GetRenderState(D3DRENDERSTATE_SHADEMODE, &savedShade);
+    int savedTexturePerspective;
+    int savedShadeMode;
+    ((RenderTarget*)renderContext)->GetRenderState(D3DRENDERSTATE_TEXTUREPERSPECTIVE, &savedTexturePerspective);
+    ((RenderTarget*)renderContext)->GetRenderState(D3DRENDERSTATE_SHADEMODE, &savedShadeMode);
     ((RenderTarget*)renderContext)->SetRenderState(D3DRENDERSTATE_TEXTUREPERSPECTIVE, texturePerspective, 0);
     if (gouraudShading)
         ((RenderTarget*)renderContext)->SetRenderState(D3DRENDERSTATE_SHADEMODE, D3DSHADE_GOURAUD, 0);
@@ -1095,8 +1095,8 @@ void D3DIMSoultreeObject::DrawCurrentLod()
             material->RestoreRenderStates();
         }
     }
-    ((RenderTarget*)renderContext)->SetRenderState(D3DRENDERSTATE_TEXTUREPERSPECTIVE, savedCull, 0);
-    ((RenderTarget*)renderContext)->SetRenderState(D3DRENDERSTATE_SHADEMODE, savedShade, 0);
+    ((RenderTarget*)renderContext)->SetRenderState(D3DRENDERSTATE_TEXTUREPERSPECTIVE, savedTexturePerspective, 0);
+    ((RenderTarget*)renderContext)->SetRenderState(D3DRENDERSTATE_SHADEMODE, savedShadeMode, 0);
 }
 
 

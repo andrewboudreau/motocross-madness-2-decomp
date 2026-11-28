@@ -16,9 +16,9 @@ public:
     VideoCard();                                  // 0x0052d180
     virtual ~VideoCard();                         // 0x0052d240 (deleting wrapper 0x0052d200)
     virtual void ReleaseResources();              // 0x0052d220: frees the mode table
-    // PCGame slot 32: width, height, depth, 2, 0, windowed, 1.
+    // PCGame slot 32: width, height, depth, 2, 0, hardware, 1 (0 for the software renderer).
     virtual int SetDisplayMode(int width, int height, int bitDepth, int bufferCount, int refreshRate,
-                               int windowed, int c) = 0;
+                               int hardware, int c) = 0;
     virtual int Present() = 0;                    // presents a frame
     virtual void RetryFlip(int value) = 0;           // called with 0 and 1 around a frame
 

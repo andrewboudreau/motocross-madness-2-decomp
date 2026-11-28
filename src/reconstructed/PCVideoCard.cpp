@@ -265,14 +265,14 @@ int PCVideoCard::SetWindowedCooperativeLevel(int x, int y, int width, int height
 }
 
 // 0x004c9ec0
-int PCVideoCard::SetDisplayMode(int width, int height, int bitDepth, int bufferCount, int refreshRate, int windowed,
+int PCVideoCard::SetDisplayMode(int width, int height, int bitDepth, int bufferCount, int refreshRate, int hardware,
                                    int c) {
     if (cooperativeLevel & DDSCL_NORMAL)
-        return CreateWindowedSurfaces(width, height, windowed);
+        return CreateWindowedSurfaces(width, height, hardware);
     int mode = FindDisplayMode(width, height, bitDepth, bufferCount, refreshRate);
     if (mode == -1)
         return 0;
-    return SetFullscreenDisplayMode(mode, windowed);
+    return SetFullscreenDisplayMode(mode, hardware);
 }
 
 // 0x004c9f30: creates the full-screen flipping chain with `backBuffers`
@@ -432,17 +432,18 @@ void PCVideoCard::RetryFlip(int value) {
         RecordFrameTime();
 }
 
-// 0x004ca520: the surfaces for the current mode; full screen needs the
-// whole chain plus two 16-bit frames' worth of video memory.
+// 0x004ca520: the surfaces for the current mode: a flip chain for hardware
+// rendering, which needs the whole chain plus two 16-bit frames' worth of
+// video memory, else the system-memory render surface.
 // Not exact (26 of 116 bytes, 124 compiled: retail loads every mode field and
 // the budget before the test and forms width * height once; VC6 sinks the
 // single-use locals; docs/DISPLAY_SURFACE_HELPERS.md lists the forms tried).
-int PCVideoCard::CreateModeSurfaces(int fullScreen) {
+int PCVideoCard::CreateModeSurfaces(int hardware) {
     int width = displayModes[currentDisplayMode].width;
     int height = displayModes[currentDisplayMode].height;
     int bitDepth = displayModes[currentDisplayMode].bitDepth;
     int buffers = displayModes[currentDisplayMode].bufferCount;
-    if (fullScreen) {
+    if (hardware) {
         if (width * height * bitDepth / 8 * buffers > videoMemoryBudget - width * height * 2)
             return 0;
         if (CreateFlipChain(buffers - 1))
@@ -511,8 +512,9 @@ failed:
 }
 
 // 0x004ca790: windowed surfaces: a primary clipped to the window and a
-// `width` x `height` render surface (video memory when `windowed`).
-int PCVideoCard::CreateWindowedSurfaces(int width, int height, int windowed) {
+// `width` x `height` render surface, in video memory for `hardware`
+// rendering and in system memory for the software renderer.
+int PCVideoCard::CreateWindowedSurfaces(int width, int height, int hardware) {
     DDSurfaceDesc2 desc;
 
     ReleasePrimarySurface();
@@ -525,7 +527,7 @@ int PCVideoCard::CreateWindowedSurfaces(int width, int height, int windowed) {
         clipper = 0;
     }
     memset(&desc, 0, sizeof(desc));
-    unsigned long memory = windowed ? DDSCAPS_VIDEOMEMORY : DDSCAPS_SYSTEMMEMORY;
+    unsigned long memory = hardware ? DDSCAPS_VIDEOMEMORY : DDSCAPS_SYSTEMMEMORY;
     desc.size = sizeof(desc);
     desc.flags = DDSD_CAPS;
     desc.caps[0] = memory | DDSCAPS_PRIMARYSURFACE | DDSCAPS_3DDEVICE;               // primary, 3D device
@@ -554,7 +556,7 @@ failed:
 
 // 0x004ca900: switches to display mode `mode` (retrying without the
 // refresh rate) and creates its surfaces.
-int PCVideoCard::SetFullscreenDisplayMode(int mode, int windowed) {
+int PCVideoCard::SetFullscreenDisplayMode(int mode, int hardware) {
     DDSurfaceDesc2 desc;
 
     if (mode < 0 || mode >= displayModeCount)
@@ -572,9 +574,9 @@ int PCVideoCard::SetFullscreenDisplayMode(int mode, int windowed) {
     desc.size = sizeof(desc);
     if (directDraw->GetDisplayMode(&desc))
         return 0;
-    if (!CreateModeSurfaces(windowed))
+    if (!CreateModeSurfaces(hardware))
         return 0;
-    useFlipChain = windowed;
+    useFlipChain = hardware;
     return 1;
 }
 

@@ -276,6 +276,23 @@ void ControlSetup::GetAssignmentName(int device, int row, char* text)
     FormatAssignmentName(assignments[device][row].kind, assignments[device][row].code, text);
 }
 
+// The DirectInput key codes FormatAssignmentName names (DX5 DINPUT.H
+// values; PCInputDevice.h already has the modifier keys and DIK_GRAVE).
+enum DeviceSetupKeyCode {
+    DIK_1 = 0x02, DIK_2 = 0x03, DIK_3 = 0x04, DIK_4 = 0x05, DIK_5 = 0x06,
+    DIK_6 = 0x07, DIK_7 = 0x08, DIK_8 = 0x09, DIK_9 = 0x0a, DIK_0 = 0x0b,
+    DIK_BACK = 0x0e, DIK_Q = 0x10, DIK_W = 0x11, DIK_E = 0x12, DIK_R = 0x13,
+    DIK_T = 0x14, DIK_Y = 0x15, DIK_U = 0x16, DIK_I = 0x17, DIK_O = 0x18,
+    DIK_P = 0x19, DIK_LBRACKET = 0x1a, DIK_RBRACKET = 0x1b, DIK_RETURN = 0x1c,
+    DIK_A = 0x1e, DIK_S = 0x1f, DIK_D = 0x20, DIK_F = 0x21, DIK_G = 0x22,
+    DIK_H = 0x23, DIK_J = 0x24, DIK_K = 0x25, DIK_L = 0x26,
+    DIK_SEMICOLON = 0x27, DIK_APOSTROPHE = 0x28, DIK_BACKSLASH = 0x2b,
+    DIK_Z = 0x2c, DIK_X = 0x2d, DIK_C = 0x2e, DIK_V = 0x2f, DIK_B = 0x30,
+    DIK_M = 0x32, DIK_MULTIPLY = 0x37, DIK_SPACE = 0x39, DIK_F13 = 0x64,
+    DIK_F14 = 0x65, DIK_F15 = 0x66, DIK_NUMPADCOMMA = 0xb3, DIK_DIVIDE = 0xb5,
+    DIK_UP = 0xc8, DIK_LEFT = 0xcb, DIK_RIGHT = 0xcd, DIK_DOWN = 0xd0
+};
+
 // 0x00449380: the display name of an assignment.
 int ControlSetup::FormatAssignmentName(int kind, int code, char* text)
 {
@@ -284,78 +301,78 @@ int ControlSetup::FormatAssignmentName(int kind, int code, char* text)
     strcpy(text, "");
     if (kind == 0) {
         switch (code) {
-        case 0x02: return FormatKeyName(0x02, text);
-        case 0x03: return FormatKeyName(0x03, text);
-        case 0x04: return FormatKeyName(0x04, text);
-        case 0x05: return FormatKeyName(0x05, text);
-        case 0x06: return FormatKeyName(0x06, text);
-        case 0x07: return FormatKeyName(0x07, text);
-        case 0x08: return FormatKeyName(0x08, text);
-        case 0x09: return FormatKeyName(0x09, text);
-        case 0x0a: return FormatKeyName(0x0a, text);
-        case 0x0b: return FormatKeyName(0x0b, text);
-        case 0x0e: return FormatKeyName(0x0e, text);
-        case 0x10: return FormatKeyName(0x10, text);
-        case 0x11: return FormatKeyName(0x11, text);
-        case 0x12: return FormatKeyName(0x12, text);
-        case 0x13: return FormatKeyName(0x13, text);
-        case 0x14: return FormatKeyName(0x14, text);
-        case 0x15: return FormatKeyName(0x15, text);
-        case 0x16: return FormatKeyName(0x16, text);
-        case 0x17: return FormatKeyName(0x17, text);
-        case 0x18: return FormatKeyName(0x18, text);
-        case 0x19: return FormatKeyName(0x19, text);
-        case 0x1a: return FormatKeyName(0x1a, text);
-        case 0x1b: return FormatKeyName(0x1b, text);
-        case 0x1c: return FormatKeyName(0x1c, text);
+        case DIK_1: return FormatKeyName(DIK_1, text);
+        case DIK_2: return FormatKeyName(DIK_2, text);
+        case DIK_3: return FormatKeyName(DIK_3, text);
+        case DIK_4: return FormatKeyName(DIK_4, text);
+        case DIK_5: return FormatKeyName(DIK_5, text);
+        case DIK_6: return FormatKeyName(DIK_6, text);
+        case DIK_7: return FormatKeyName(DIK_7, text);
+        case DIK_8: return FormatKeyName(DIK_8, text);
+        case DIK_9: return FormatKeyName(DIK_9, text);
+        case DIK_0: return FormatKeyName(DIK_0, text);
+        case DIK_BACK: return FormatKeyName(DIK_BACK, text);
+        case DIK_Q: return FormatKeyName(DIK_Q, text);
+        case DIK_W: return FormatKeyName(DIK_W, text);
+        case DIK_E: return FormatKeyName(DIK_E, text);
+        case DIK_R: return FormatKeyName(DIK_R, text);
+        case DIK_T: return FormatKeyName(DIK_T, text);
+        case DIK_Y: return FormatKeyName(DIK_Y, text);
+        case DIK_U: return FormatKeyName(DIK_U, text);
+        case DIK_I: return FormatKeyName(DIK_I, text);
+        case DIK_O: return FormatKeyName(DIK_O, text);
+        case DIK_P: return FormatKeyName(DIK_P, text);
+        case DIK_LBRACKET: return FormatKeyName(DIK_LBRACKET, text);
+        case DIK_RBRACKET: return FormatKeyName(DIK_RBRACKET, text);
+        case DIK_RETURN: return FormatKeyName(DIK_RETURN, text);
         case DIK_LCONTROL:
             g_TrackGame->LoadResourceString(0x13c7, text, 0x80);
             return 1;
-        case 0x1e: return FormatKeyName(0x1e, text);
-        case 0x1f: return FormatKeyName(0x1f, text);
-        case 0x20: return FormatKeyName(0x20, text);
-        case 0x21: return FormatKeyName(0x21, text);
-        case 0x22: return FormatKeyName(0x22, text);
-        case 0x23: return FormatKeyName(0x23, text);
-        case 0x24: return FormatKeyName(0x24, text);
-        case 0x25: return FormatKeyName(0x25, text);
-        case 0x26: return FormatKeyName(0x26, text);
-        case 0x27: return FormatKeyName(0x27, text);
-        case 0x28: return FormatKeyName(0x28, text);
-        case 0x29: return FormatKeyName(0x29, text);
+        case DIK_A: return FormatKeyName(DIK_A, text);
+        case DIK_S: return FormatKeyName(DIK_S, text);
+        case DIK_D: return FormatKeyName(DIK_D, text);
+        case DIK_F: return FormatKeyName(DIK_F, text);
+        case DIK_G: return FormatKeyName(DIK_G, text);
+        case DIK_H: return FormatKeyName(DIK_H, text);
+        case DIK_J: return FormatKeyName(DIK_J, text);
+        case DIK_K: return FormatKeyName(DIK_K, text);
+        case DIK_L: return FormatKeyName(DIK_L, text);
+        case DIK_SEMICOLON: return FormatKeyName(DIK_SEMICOLON, text);
+        case DIK_APOSTROPHE: return FormatKeyName(DIK_APOSTROPHE, text);
+        case DIK_GRAVE: return FormatKeyName(DIK_GRAVE, text);
         case DIK_LSHIFT:
             g_TrackGame->LoadResourceString(0x13c5, text, 0x80);
             return 1;
-        case 0x2b: return FormatKeyName(0x2b, text);
-        case 0x2c: return FormatKeyName(0x2c, text);
-        case 0x2d: return FormatKeyName(0x2d, text);
-        case 0x2e: return FormatKeyName(0x2e, text);
-        case 0x2f: return FormatKeyName(0x2f, text);
-        case 0x30: return FormatKeyName(0x30, text);
-        case 0x32: return FormatKeyName(0x32, text);
+        case DIK_BACKSLASH: return FormatKeyName(DIK_BACKSLASH, text);
+        case DIK_Z: return FormatKeyName(DIK_Z, text);
+        case DIK_X: return FormatKeyName(DIK_X, text);
+        case DIK_C: return FormatKeyName(DIK_C, text);
+        case DIK_V: return FormatKeyName(DIK_V, text);
+        case DIK_B: return FormatKeyName(DIK_B, text);
+        case DIK_M: return FormatKeyName(DIK_M, text);
         case DIK_RSHIFT:
             g_TrackGame->LoadResourceString(0x13c6, text, 0x80);
             return 1;
-        case 0x37: return FormatKeyName(0x37, text);
+        case DIK_MULTIPLY: return FormatKeyName(DIK_MULTIPLY, text);
         case DIK_LMENU:
             g_TrackGame->LoadResourceString(0x13c3, text, 0x80);
             return 1;
-        case 0x39: return FormatKeyName(0x39, text);
-        case 0x64: return FormatKeyName(0x64, text);
-        case 0x65: return FormatKeyName(0x65, text);
-        case 0x66: return FormatKeyName(0x66, text);
+        case DIK_SPACE: return FormatKeyName(DIK_SPACE, text);
+        case DIK_F13: return FormatKeyName(DIK_F13, text);
+        case DIK_F14: return FormatKeyName(DIK_F14, text);
+        case DIK_F15: return FormatKeyName(DIK_F15, text);
         case DIK_RCONTROL:
             g_TrackGame->LoadResourceString(0x13c8, text, 0x80);
             return 1;
-        case 0xb3: return FormatKeyName(0xb3, text);
-        case 0xb5: return FormatKeyName(0xb5, text);
+        case DIK_NUMPADCOMMA: return FormatKeyName(DIK_NUMPADCOMMA, text);
+        case DIK_DIVIDE: return FormatKeyName(DIK_DIVIDE, text);
         case DIK_RMENU:
             g_TrackGame->LoadResourceString(0x13c4, text, 0x80);
             return 1;
-        case 0xc8: return FormatKeyName(0xc8, text);
-        case 0xcb: return FormatKeyName(0xcb, text);
-        case 0xcd: return FormatKeyName(0xcd, text);
-        case 0xd0: return FormatKeyName(0xd0, text);
+        case DIK_UP: return FormatKeyName(DIK_UP, text);
+        case DIK_LEFT: return FormatKeyName(DIK_LEFT, text);
+        case DIK_RIGHT: return FormatKeyName(DIK_RIGHT, text);
+        case DIK_DOWN: return FormatKeyName(DIK_DOWN, text);
         }
     } else if (kind == 1) {
         if (code < 0) {

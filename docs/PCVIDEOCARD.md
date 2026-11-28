@@ -103,10 +103,10 @@ PCVideoCard::CreateModeSurfaces (0x004ca520, 116 bytes): logic and
   the shared product but sinks every field load (6 of 116).
   Mechanism (session 14 probe): VC6 forwards a local that has a single
   use into that use, so the bitDepth and budget loads move into the
-  full-screen block, and the forwarded bitDepth load then reorders the
+  `hardware` (flip chain) block, and the forwarded bitDepth load then reorders the
   product (bitDepth * height * width), which breaks the shared
   width * height. Giving bitDepth and a `memory` local a second use in the
-  windowed call (a wrong-code probe) loads all five values at the top in
+  system-surface call (a wrong-code probe) loads all five values at the top in
   retail's registers, with retail's `lea` mode pointer for +8. So in
   retail every local was materialised. These leave the loads forwarded
   (26): dead copies of bitDepth and memory, register or const locals, an
@@ -114,7 +114,7 @@ PCVideoCard::CreateModeSurfaces (0x004ca520, 116 bytes): logic and
   inline fit/size check helpers (three forms), and the budget and need
   computed into locals at the top. /G6 scores 10 and /O1 18. An empty
   inline function given all five values, before the test or in the
-  windowed branch, is removed before the decision (26); a `pixels` and
+  system-surface branch, is removed before the decision (26); a `pixels` and
   `memory` local pair at the top gives 6.
 PCVideoCard::ProbeNonLocalTextureMemory (0x004ca5a0, 486 bytes): retail keeps
   `target` in ebp, caches 480/16 in registers for the mode search and has

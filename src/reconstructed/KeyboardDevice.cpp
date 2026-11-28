@@ -76,14 +76,14 @@ void KeyboardDevice::RepeatKeys(int list, int value) {
 }
 
 // 0x0048a240: 0x3f always holds; with bit 2 of the global's +0x2d4 clear,
-// states with bit 7 never do. 0x80 also holds while key 0x29 is down,
+// states with bit 7 never do. 0x80 also holds while DIK_GRAVE is down,
 // 0x80000000 means no modifier, and bit 6 asks for an exact match.
 int KeyboardDevice::ModifierHolds(int modifier) {
     if (!g_TrackGame->testKey && (modifier & 0x80))
         return 0;
     if (modifier == 0x3f)
         return 1;
-    if (g_TrackGame->testKey && modifier == 0x80 && keyStates[0x29].state == 1)
+    if (g_TrackGame->testKey && modifier == 0x80 && keyStates[DIK_GRAVE].state == 1)
         return 1;
     if (modifier == (int)0x80000000)
         return modifierState == 0;

@@ -185,8 +185,8 @@ struct EcoDetailLevel {
     int billboardRange;                       // billboard range
     int billboardLimit;                       // billboard limit
     int stageLighting;                        // texture-stage lighting
-    int specular;                             // specular
-    int fog;                                  // fog
+    int gouraudShading;                       // SetRenderStates (0x0045ade0): D3DSHADE_GOURAUD if set, else FLAT
+    int texturePerspective;                   // Render3D (0x0045b060): the D3DRENDERSTATE_TEXTUREPERSPECTIVE value on the blade renderer
 };
 
 class EcoSystem : public GameObject, public GroundFogableObject {

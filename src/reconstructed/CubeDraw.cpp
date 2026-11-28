@@ -355,8 +355,8 @@ void DrawableCube::MarkVisibleCells()
 int DrawableCube::Render3D()
 {
     static Matrix4 s_world = IdentityMatrix();
-    int fog;
-    Target()->GetRenderState(D3DRENDERSTATE_SHADEMODE, &fog);
+    int savedShadeMode;
+    Target()->GetRenderState(D3DRENDERSTATE_SHADEMODE, &savedShadeMode);
     s_world.m[0][0] = 2.0f;
     s_world.m[1][1] = 2.0f;
     s_world.m[2][2] = 2.0f;
@@ -420,7 +420,7 @@ int DrawableCube::Render3D()
     }
     Target()->SetRenderState(D3DRENDERSTATE_ZWRITEENABLE, 1, 0);
     Target()->SetRenderState(D3DRENDERSTATE_ZENABLE, 1, 0);
-    Target()->SetRenderState(D3DRENDERSTATE_SHADEMODE, fog, 0);
+    Target()->SetRenderState(D3DRENDERSTATE_SHADEMODE, savedShadeMode, 0);
     return 1;
 }
 

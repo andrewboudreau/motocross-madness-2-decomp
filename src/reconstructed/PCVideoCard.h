@@ -44,7 +44,7 @@ public:
     // Implicit destructor 0x004c9820 (jumps to VideoCard's; deleting wrapper 0x004c9800).
     virtual void ReleaseResources();              // 0x004c9ba0: releases everything
     virtual int SetDisplayMode(int width, int height, int bitDepth, int bufferCount, int refreshRate,
-                               int windowed, int c);      // 0x004c9ec0
+                               int hardware, int c);      // 0x004c9ec0
     virtual int Present();                        // 0x004ca270: presents a frame
     virtual void RetryFlip(int value);            // 0x004ca4a0
     // 0x004c9830: creates the DirectDraw object for `guid` (0: the primary
@@ -54,14 +54,14 @@ public:
         void* window);
     int SetFullscreenCooperativeLevel();                // 0x004c9c90: full-screen setup
     int SetWindowedCooperativeLevel(int x, int y, int width, int height); // 0x004c9d20: windowed
-    int CreateWindowedSurfaces(int width, int height, int windowed); // 0x004ca790
-    int SetFullscreenDisplayMode(int mode, int windowed); // 0x004ca900
+    int CreateWindowedSurfaces(int width, int height, int hardware); // 0x004ca790
+    int SetFullscreenDisplayMode(int mode, int hardware); // 0x004ca900
     int ProbeNonLocalTextureMemory(int* value, RenderTarget* target); // 0x004ca5a0
     void RefreshDriverCaps();                           // 0x004c9b50: re-reads the caps
     void ReleasePrimarySurface();                       // 0x004c9c10: releases the surfaces
     int CreateFlipChain(int backBuffers);               // 0x004c9f30: flipping chain
     int CreateSystemRenderSurface(int backBuffers);     // 0x004ca130
-    int CreateModeSurfaces(int windowed);               // 0x004ca520
+    int CreateModeSurfaces(int hardware);               // 0x004ca520
     int ProbePartialTextureUploads(RenderTarget* target);  // 0x004cab00: also stores +0x5bc
     int SetGDISurfaceVisible(int enable);               // 0x004cb5b0 (GUIManager.cpp 0x004868b0)
 

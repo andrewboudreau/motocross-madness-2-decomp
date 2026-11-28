@@ -1681,7 +1681,7 @@ void EcoSystem::SetRenderStates(int format) {
         ECO_VIEW->SetTextureStageState(0, D3DTSS_COLOROP, D3DTOP_MODULATE);
         ECO_VIEW->SetTextureStageState(0, D3DTSS_COLORARG1, D3DTA_TEXTURE);
         ECO_VIEW->SetTextureStageState(0, D3DTSS_COLORARG2, D3DTA_DIFFUSE);
-        if (g_UnknownGlobal59af14[detailLevel].specular)
+        if (g_UnknownGlobal59af14[detailLevel].gouraudShading)
             ECO_VIEW->SetRenderState(D3DRENDERSTATE_SHADEMODE, D3DSHADE_GOURAUD, 0);
         else
             ECO_VIEW->SetRenderState(D3DRENDERSTATE_SHADEMODE, D3DSHADE_FLAT, 0);
@@ -1851,7 +1851,7 @@ int EcoSystem::Render3D() {
     s_billboardsDrawn = 0;
     s_geometryDrawn = 0;
     if (g_TrackGame->bladeRenderer)
-        ECO_VIEW->SetRenderState(D3DRENDERSTATE_TEXTUREPERSPECTIVE, g_UnknownGlobal59af14[detailLevel].fog, 0);
+        ECO_VIEW->SetRenderState(D3DRENDERSTATE_TEXTUREPERSPECTIVE, g_UnknownGlobal59af14[detailLevel].texturePerspective, 0);
     if (geometryCount) {
         SetRenderStates(definitionTable[vegetation[0].definitionIndex]->modelTexture->mapFormat);
         for (i = 0; i < geometryCount; i++) {
