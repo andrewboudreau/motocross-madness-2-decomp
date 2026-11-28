@@ -6657,6 +6657,16 @@ CASES = [
         'reason': 'cross-registers ignore lists (line 0xb4)',
     },
     {
+        'name': 'Wrecker slot 10 tick 0x5306e0',
+        'bindings': 'src/reconstructed/wrecker.bindings.json',
+        'source': 'src/reconstructed/wrecker.cpp',
+        'symbol': '?Tick@Wrecker@@UAEHM@Z',
+        'target_va': '0x005306e0',
+        'target_size': 4178,
+        'reason': 'rider carry-over through inline helpers; the rigid inverse reads the translation '
+                  'into scalars first, which orders relative._23 as retail (local-symbol count)',
+    },
+    {
         'name': 'Wrecker probe trail particles 0x531da0',
         'bindings': 'src/reconstructed/wrecker.bindings.json',
         'source': 'src/reconstructed/wrecker.cpp',

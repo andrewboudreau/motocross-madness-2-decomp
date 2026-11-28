@@ -698,7 +698,9 @@ trying on other `[base+index]` / `add r, r` order near misses.
   leaves (probe `p2`) and the number of unused locals do not move a chain, but in a loop
   (MatrixUtil `0x004a1a50`) every extra live local (a stride copy, a counter, a matrix
   reference) reorders it, which points at the loop optimiser's renumbering of induction
-  addresses rather than at the source text.
+  addresses rather than at the source text. Wrecker slot 10's `_23` pair is the exception
+  found so far: it follows the count of local symbols created before the product, and the
+  function is exact with three translation scalars in its inline rigid inverse (below).
 - A dead initialiser creates a local's leaf: `float length = 0.0f;` that is never
   read still makes later-computed values newer than `length`. Track `0x5179f0`.
 - A vector built by a constructor with by-value parameters and then normalised gives
@@ -860,8 +862,11 @@ try on similar code. None is a rule.
     operand order inside a product, or store scheduling. A trivial standalone
     function does not respond at all.
   - A named cast pointer in an inline helper that is expanded twice adds two;
-    this matches Wrecker slot 10 (`0x005306e0`), but the copy is a dummy local,
-    so it is not applied (4174/4178).
+    this matches Wrecker slot 10 (`0x005306e0`), but the copy is a dummy local.
+    Slot 10 is exact instead with its rigid-inverse helper reading the
+    translation into three scalars first (as soultree.cpp's InvertRigid). Dead
+    ints in the caller body do not count the same: two give the term order but
+    move an earlier loop's store (4167), three or more change the frame.
   - A per-row search over all 24 term orders moved Scale from 596 to 618 bytes.
   - Of 17 term-order near misses swept with 0 to 33 dead locals, only four
     respond: Shadow slot 29, D3DIMSoulTree `0x00443aa0`, SoultreeTransform

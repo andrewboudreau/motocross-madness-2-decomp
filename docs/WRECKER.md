@@ -217,13 +217,20 @@ python -m unittest discover -s tests -p test_wrecker_model_connections.py -v
   text; inlined, VC6 copies only the member pose in the first and the output
   operand in the second), the axis rebuild `WreckerOrthonormalize` (up =
   forward x right), the old position copied through `WreckerCopy` from a
-  pointer to `lastPose` and the subtract called by value. The last term
-  pair (`relative._23` adds `a._23 * b._22` before `a._33 * b._23`) sums the
-  other way, so slot 10 is 4174/4178: VC6 orders those equal terms by the
-  count of referenced local symbols created before the product, modulo 8.
-  A copy `GameObject* stepped = object;` in `WreckerStep` (two to seven more
-  symbols) gives retail's order but exists only for the compiler, so it is not
-  applied.
+  pointer to `lastPose` and the subtract called by value. Slot 10 is exact
+  (calibration case "Wrecker slot 10 tick 0x5306e0") with the rigid inverse
+  reading the translation into scalars first (`float x = m->_41, y = m->_42,
+  z = m->_43;`, as soultree.cpp's InvertRigid); without them the last term pair
+  (`relative._23` adds `a._23 * b._22` before `a._33 * b._23`) sums the other way
+  (4174/4178). VC6 orders those equal terms by the count of local symbols created
+  before the product; the copies emit no code. Inferred from the bytes. Same
+  bytes: `z, y, x` declaration order, the copies plus a TransposeRotation-style
+  helper, two dead ints in the inverse, or a `GameObject* stepped = object;` copy
+  in `WreckerStep` (one per expansion; dead, not applied). Worse: the
+  translation as a `Vector3 t(...)` constructor (4089), three scalar results
+  instead of `t` (879), three named swap temporaries (925), one to eight dead
+  ints in the body of Tick (4163, 4167, then 3466: two give the term order but
+  move the hitCenter loop's `anyProbeHit` store), direct `->Step` calls (4156).
 - `0x00530190` is `SetupWrecker`. The krusty2 names `SetBody` (`0x0043b9e0`),
   `AddProbePoint` (`0x0043c7f0`), `FindMotion`/`SetMotion`/`AdvanceMotion`/
   `SetMotionByName` (`0x004a6b30`/`0x004a8b40`/`0x004a6bb0`/`0x004a8b10`)
@@ -303,6 +310,14 @@ nested Add(Scale()) 441; the position through a named Vector3 917; a
 `Vector3* at` 1535; the age store after `along` 943; the constructor
 written out for `along` 1533 or for the position 1572; assign after
 declare 917; a comma-expression age store and a float index local 1606.
+
+Also (2026-11-28): a dead-store ruler (one to six probe stores at the loop
+test, the age store and along each argument load) never gives retail's
+push order (835-919); dead ints inside the add helper (one or two 1606,
+then 441) or the scale helper (441, then 288: inline budget), and one to
+eight in the body or the loop (1606). `(float)` casts on the helper
+arguments: the sum's components 1606, the product's x 1590, z 1573, all
+three 435; on `frameTime * 200.0f` 1589.
 
 ## Naming
 

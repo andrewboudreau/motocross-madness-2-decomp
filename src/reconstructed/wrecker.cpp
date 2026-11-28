@@ -178,37 +178,37 @@ static inline Vector3& operator*=(Vector3& v, float s) {
     return v;
 }
 
-// Per-step update of a GameObject (slot 11, Step). Slot 10 is 4174/4178:
-// the first carry-over product sums relative._23 as a._33 * b._23 before
-// a._23 * b._22 (retail the other way). VC6 SP3 orders equal candidates
-// there by the count of referenced local symbols created before the
-// product, modulo 8: a copy `GameObject* stepped = object;` here (one more
-// symbol in each of the two expansions) gives retail's order, as do two to
-// seven dead initialised ints. Those locals exist only for the compiler,
-// so they are not applied.
+// Per-step update of a GameObject (slot 11, Step).
 static inline void WreckerStep(GameObject* object, float step) {
     object->Step(step);
 }
 
 // Slot 11 of the collision model, called on its GameObject subobject at +0xc
 // (`lea ecx,[eax+0xc]`, no null check). An inline call, like WreckerStep: its
-// two parameters are local symbols of slot 10 that WreckerStep's comment
-// counts (written as a direct call, relative._23 sums the other way).
+// two parameters are local symbols of slot 10 that WreckerInvertRigid's
+// comment counts (written as a direct call, slot 10 differs).
 static inline void WreckerStepModel(ConstraintMethodCollisionModel* model, float step) {
     model->Step(step);
 }
 
 // In-place inverse of a rigid transform (the InvertRigid helper of
-// src/krusty2/bvh/BoundingBoxTreeQuery.h on a Matrix4).
+// src/krusty2/bvh/BoundingBoxTreeQuery.h on a Matrix4), with the translation
+// read into scalars first as soultree.cpp's InvertRigid does. The scalars emit
+// nothing extra; without them the first carry-over product of slot 10 sums
+// relative._23 as a._33 * b._23 first (4174/4178). VC6 SP3 orders those equal
+// terms by the count of local symbols (modulo 8, docs/VC6_OPERAND_ORDER.md):
+// the copies supply three, as would a pointer copy in WreckerStep or two dead
+// ints here (not applied). Inferred from the bytes.
 static inline void WreckerInvertRigid(WreckerD3DMatrix* m) {
     float swap;
     swap = m->_12; m->_12 = m->_21; m->_21 = swap;
     swap = m->_13; m->_13 = m->_31; m->_31 = swap;
     swap = m->_23; m->_23 = m->_32; m->_32 = swap;
+    float x = m->_41, y = m->_42, z = m->_43;
     Vector3 t;
-    t.x = -(m->_41 * m->_11 + m->_42 * m->_21 + m->_43 * m->_31);
-    t.y = -(m->_41 * m->_12 + m->_42 * m->_22 + m->_43 * m->_32);
-    t.z = -(m->_41 * m->_13 + m->_42 * m->_23 + m->_43 * m->_33);
+    t.x = -(x * m->_11 + y * m->_21 + z * m->_31);
+    t.y = -(x * m->_12 + y * m->_22 + z * m->_32);
+    t.z = -(x * m->_13 + y * m->_23 + z * m->_33);
     m->_41 = t.x;
     m->_42 = t.y;
     m->_43 = t.z;
@@ -268,7 +268,7 @@ static inline void WreckerMatrixProduct(WreckerD3DMatrix* out, WreckerD3DMatrix 
 // through WreckerCopy from a pointer to the member pose (the dead temporary
 // at frame 0, the y/z loads through the rep movsd source); the subtract is
 // called by value (its result a temporary). Retail rebuilds up as
-// forward x right. See WreckerStep for the last term order.
+// forward x right. See WreckerInvertRigid for the last term order.
 int Wrecker::Tick(float frameTime) {
     GameObject::Tick(frameTime);
     if (wreckState == 0) {

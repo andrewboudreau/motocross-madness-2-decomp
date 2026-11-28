@@ -229,3 +229,6 @@ for the format (with and without a temporary) and for the pixel-format
 address (reference or pointer), inline clear helpers for the descriptor,
 an init helper returning the descriptor for the size store, and the
 memset result cast and used.
+2026-11-28: a dead-store ruler (one to four probe stores after the memset,
+after the size store or at the loop head) never moves the size store after
+the two pushes (1167-1178).
