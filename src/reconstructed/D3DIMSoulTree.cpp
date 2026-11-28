@@ -1367,7 +1367,7 @@ void D3DIMSoultreeObject::DrawScreenRect(SoultreeScreenRect* rect)
     DDSurfaceDesc2 desc;
     memset(&desc, 0, sizeof(desc));
     desc.size = sizeof(desc);
-    ((PCRenderTarget*)renderContext)->renderSurface->Lock(0, &desc, 1, 0);
+    ((PCRenderTarget*)renderContext)->renderSurface->Lock(0, &desc, DDLOCK_WAIT, 0);
     Camera* camera = ((RenderTarget*)renderContext)->currentCamera;
     char* bits = (char*)desc.surface + camera->viewport[1] * desc.pitch + camera->viewport[0];
     int i;

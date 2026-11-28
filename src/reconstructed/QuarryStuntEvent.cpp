@@ -1279,7 +1279,7 @@ int BaseQuarryEvent::OnNetworkMessage(int type, void* data, int from, int to, in
         return 1;
     if (g_TrackGame->uiInteractionBlocked)
         return 1;
-    if (type == 5) {
+    if (type == DPSYS_DESTROYPLAYERORGROUP) {
         DPMsgDestroyPlayerOrGroup* leave = (DPMsgDestroyPlayerOrGroup*)data;
         char name[0x80];
         char text[0x80];

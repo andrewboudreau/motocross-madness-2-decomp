@@ -379,7 +379,7 @@ int ChooseJoystick(int useLast)
     g_ControllerLabel = CreateWindowEx(0, "STATIC", note, WS_CHILD | WS_VISIBLE | WS_TABSTOP | SS_SIMPLE,
                                        0xa, 0xc0, 0x1c2, 0x18, g_ControllerWindow, 0,
                                        (HINSTANCE)g_TrackGame->instanceHandle, 0);
-    SendMessage(g_ControllerCheckBox, BM_SETCHECK, g_UseLastController ? 1 : 0, 0);
+    SendMessage(g_ControllerCheckBox, BM_SETCHECK, g_UseLastController ? BST_CHECKED : BST_UNCHECKED, 0);
     SetFocus(g_ControllerOkButton);
 
     int selected = 0;

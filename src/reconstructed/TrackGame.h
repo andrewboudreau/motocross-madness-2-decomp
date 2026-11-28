@@ -222,7 +222,7 @@ struct RacerSlot {
     int engineSize;                           // +0xec bike record +0x8c (SelectGamePicProcs.cpp 0x004f2340)
     int fourStroke;                           // +0xf0 bike record +0x90
     unsigned char hasMprSkin;  // +0xF4  with registry MPR == 123 BikeRace gives the rider "MPR.tga"; 1 (constructor)
-    unsigned char field_0xf5[0xf8 - 0xf5];
+    unsigned char pad_0xf5[0xf8 - 0xf5];      // +0xf5 no retail access; the int members pad the record to 0xf8
 };
 
 // Object embedded at TrackGame+0x578; KrustyBikeCamera slot 52 reads its

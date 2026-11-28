@@ -5007,3 +5007,104 @@ first.
   0x004641dc, 0x004647a6). PCJoystickDevice::GetPovDirection 0x004c3ba0
   returns a full int, which JoystickDevice.h declares, so the bool
   declaration is what FollowCamera.cpp saw.
+
+## Placeholder members of the race, track and sound headers (2026-11-28)
+
+A pass over the files with the most placeholder members: TrackGame.h,
+Griddraw.h, BikeRace.h, RaceSound.h/racesnd.cpp, Cube.h/Cube.cpp,
+UiInfo.cpp and CarProcedural.cpp. Each row is a rename only; no type,
+size, offset or declaration order changed. A byte array that covers
+exactly one member of the record it views keeps its bytes and takes that
+member's name ("bytes kept"), as `skyCube` and `visualCue` already do.
+"No retail access" means a search of work/naming/retail.asm found no
+operand at the offset on the record's base.
+
+| Owner | Old | New | Tier | Evidence |
+|---|---|---|---|---|
+| BikeEngineSetup (BikeRace.h) | `field_0x0c[0x24 - 0x0c]` | `suspension` | 2 | BikeRace copies the record from `TrackGameMode::garageOptions` (+0xfd8), a TrackGameGarageOptions whose +0x0c is `float suspension[6]`. It passes the copy to `KrustyBike::Load` as a KbBikeSetup, whose +0x0c..+0x20 are frontComp..rearDamp (sliders "SldFrontComp".."SldRearDamp", wave 2). |
+| RacerStateMessage (BikeRace.h) | `field_0x48[0x4c - 0x48]` | `poseBytes` | 2 | The record is network message 1 (KbBikeMessage): BikeRace copies it into a racer's `states[0]`, a KbBikeNetState. KbBikeMessage +0x48..+0x4b are poseIndex/poseState, poseParam, poseBlend and poseLeanBlend. KbNetState calls the same four bytes `poseBytes` (`ApplyStateDelta` 0x004933e0 copies KbNetDelta::poseBytes there). |
+| RacerStateMessage (BikeRace.h) | `field_0x55[0x58 - 0x55]` | `pad_0x55` | 2 | KbBikeMessage's last member is the byte loaderKind at +0x54. Its int members align the 0x58-byte message, so +0x55..+0x57 are the tail padding. |
+| RacerScoreMessage (BikeRace.h) | `field_0x02[0x04 - 0x02]` | `pad_0x02` | 2 | The same message 10 as KbBikePing, which declares `pad_0x02[2]` before the 4-aligned float score at +0x04. |
+| VcrFollowRecord (BikeRace.h) | `field_0x05[0x08 - 0x05]` | `pad_0x05` | 2 | The same record 0x87 as KbNetPacket `{header; request; pad_0x5[3]; followedRacerId}`. The int at +0x08 is 4-aligned. |
+| BikeRaceManufacturerRecord (BikeRace.h) | `field_0x00[0x40]` | `displayName` | 2 | KrustyUI+0x48 records are KrustyUIModelRecord (SelectGamePicProcs.h), whose +0x00 is `displayName[0x40]` ("Name"). The view's +0x40 `modelFile` already follows that record. |
+| RacerSlot (TrackGame.h) | `field_0xf5[0xf8 - 0xf5]` | `pad_0xf5` | 2 | The constructor 0x00521f30 stores only the byte +0xf4 (`mov byte ptr [esi + 0xf4], 1`). The only other access near the end of the record is the byte read 0x0041ae33 (`[esi + eax + 0x2250]`, TrackGame+0x578+0x1be4+0xf4). Nothing touches TrackGame +0x2251..+0x2253 or TrackGameMode +0x1cd9..+0x1cdb. The int members pad the record to 0xf8. |
+
+### Proof
+
+The tree was built with `python tools/build_game.py` before and after the
+change. `work/tmp-audit/objcmp.py --norm` reports 252 objects compared and 0
+differing. The two linked mcm2.exe files differ only in the PE timestamp
+(file offsets 0xf8 and 0xf9). Render3D 3173/3173, FillFileList 2258/2258,
+AddCircuitRow 756/756, CreateRacers 13400/13428 and ReadLight 2102/2102 hold.
+
+### Held back: RacerStateMessage `field_0x50`
+
+The bytes at +0x50..+0x53 are KbNetState's `motionFlags`: KbBikeMessage's
+motion, crash and flag bits, then lapGate. KbNetDelta's motionFlags packs
+the same bytes. Renamed alone, or with every other row except `poseBytes`,
+the build stays identical. Renamed together with `poseBytes`, BikeRace.obj
+swaps the type descriptor COMDATs of VCRDlg and DemoDlg. The linked exe
+then has `.?AVDemoDlg@@` before `.?AVVCRDlg@@`, but retail has VCRDlg
+first (0x00167b40, then 0x00167b70). The subset test was:
+
+| Renamed set | BikeRace.obj |
+|---|---|
+| each row alone; poseBytes + suspension; motionFlags + pad_0x55 | identical |
+| everything except poseBytes; everything except motionFlags | identical |
+| poseBytes + motionFlags, with or without other rows | COMDAT order swapped |
+
+`poseBytes` keeps the name because it describes its four bytes exactly. The
+placeholder carries a comment that names `motionFlags` as the evidence-backed
+candidate. This is the BikeRace COMDAT order that the "Remaining views and
+aliases rechecked" section found to be sensitive to declarations.
+
+### Left as placeholders
+
+Write-only, constructor-only or unread members (no name is supported):
+
+- TrackGameMode: `field_0x6a4` is cleared by ResetNetworkRace (0x00522692)
+  and LoadingDlg (0x0045106e) and never read. `field_0x1bdc` is cleared by
+  ResetDefaults (0x005225bc) and read and written whole by
+  LoadProfile/SaveProfile (0x00523406, 0x00523759); no other access.
+  `field_0x25e8` is a CombinedDirectoryList created by
+  CreateDirectoryLists (0x00522ddf) and deleted by the destructor
+  (0x00522635). Nothing scans or reads it.
+- TrackGameMode `field_0x6e0`, `field_0xa44`, `field_0xa58`, `field_0xa60`
+  and the matching TrackGameInterfaceOptions `field_0x34`..`field_0x44`,
+  TrackGameSoundOptions `field_0x0c`/`field_0x24` and
+  TrackGameGraphicsOptions `field_0x0c`/`field_0x14`: only the reset
+  helpers store them. They are saved with their blocks, and no OptionProcs
+  control binds them. There is no access at TrackGame +0xc58..+0xc68,
+  +0xfa4, +0xfbc, +0xfd0 or +0xfd8. The two `+ 0xfd8` operands
+  (0x0052249f, 0x005234fd) are TrackGameMode code addressing its own
+  garage block.
+- DebugSocket `field_0x08`: the constructor stores 1000 (0x004ad3b8). No
+  method 0x004ad3b0..0x004ad5b0 reads it.
+- MSZoneInterfaceBase `field_0x248`: no access in its constructor
+  (0x004676a0), in MSZoneInterface.cpp (0x004aa350..0x004aa7c0) or in
+  0x0049c2f0..0x0049cb00.
+- RaceSound: `field_0x30`, `field_0x58`..`field_0x64` and `field_0x1200`
+  are constructor stores (0x004e203d..0x004e205e) or have no access.
+  `field_0x40` (a SoundGroup*) is cleared and then only null-tested and
+  paused by slot 23 (0x004e4738..0x004e4887); nothing assigns it.
+  `field_0x48` is the fourth SoundGroup (racesnd.cpp line 216, stored at
+  0x004e25a0), and no Sound is created in it. EngineSoundChannel
+  `field_0x40` is only cleared by AssignChannels (0x004e3480).
+- GridTerrain/Terrain `field_0x94` is cleared with the per-frame counters
+  by PrepareGeometry (0x00507742) and never incremented. The reads at
+  0x005079a3 and 0x005088e2 index the quality table at 0x0068a32c
+  (table[9]+4), not the terrain. GridVertexCache `field_0x2d54` is a store
+  of 0 at 0x0047df22 with no reader. The `field_0xc9c`/`field_0xca0` float
+  arms are union arms, which are kept by policy.
+- Cube `field_0x12`, `field_0x20`, `field_0x2c` and the CubeFace arrays
+  are read from the stream or set by SetVectors (SkyCube passes 0, 0 for
+  the last two). The reconstructed cubedraw.cpp reads only `center`, `presentTextures`,
+  `sizeCodes`, `visibleCells`, `textures` and `fileFormat`.
+- CarProcedural `field_0x58`, `field_0x68`, `field_0x178`..`field_0x180`,
+  `field_0x1b8` and `field_0x1e8`: write-only, as the scalar sweep above
+  found.
+- TagBallState `field_0x38`, KbBikeMessage/RacerStateMessage +0x24: no
+  writer or reader was found.
+- Multi-member byte arrays (the TrackGameViewOwner, GridTerrain, TagBall
+  and RaceSound spans, and RacerDeltaMessage +0x00..+0x15) would need
+  declaration splits, which this pass excludes.

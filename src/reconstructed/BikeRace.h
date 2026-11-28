@@ -62,7 +62,7 @@ struct BikeEngineSetup {
     int engineSize;                           // +0x00 engine size (racer +0x738)
     int fourStroke;                           // +0x04 four-stroke flag (KrustyUI "BikeFourStroke_%02d") (racer +0x737)
     int weight;                               // +0x08 KrustyUI "Weight"
-    unsigned char field_0x0c[0x24 - 0x0c];
+    unsigned char suspension[0x24 - 0x0c];    // +0x0c the garage record's six suspension floats (KbBikeSetup frontComp..rearDamp; bytes kept)
     int presetCurve[11];                      // +0x24 KrustyUI's preset 0 curve
     int rpmLowerLimit;                        // +0x50 "RPMLowerLimit"
     int rpmUpperLimit;                        // +0x54 "RPMUpperLimit"
@@ -86,11 +86,15 @@ struct RacerStateMessage {
     int timeBehindLeader;  // +0x2C  KbBikeMessage+0x2c timeBehindLeader; replayed into racer timeBehindLeader (+0x770)
     Vector3 angularVelocity;  // +0x30  KbBikeMessage+0x30 angularVelocity; copied to racer +0x1370
     Vector3 velocity;  // +0x3C  KbBikeMessage+0x3c velocity; copied to racer +0x1358
-    unsigned char field_0x48[0x4c - 0x48];
+    unsigned char poseBytes[0x4c - 0x48];     // +0x48 KbBikeMessage pose index/state, param, blend, lean blend (KbNetState::poseBytes; bytes kept)
     int time;  // +0x4C  KbBikeMessage+0x4c time (ms); RecordFrame overwrites it with replay seconds * 1000
+    // +0x50 KbNetState::motionFlags (KbBikeMessage motion, crash and flag
+    // bits, then lapGate). Kept as a placeholder: renaming it together with
+    // poseBytes swaps BikeRace.obj's VCRDlg/DemoDlg type descriptor COMDATs
+    // away from retail's order (docs/NAMING.md).
     unsigned char field_0x50[0x54 - 0x50];
-    char racerIndex;                          // +0x54 racer index
-    unsigned char field_0x55[0x58 - 0x55];
+    char racerIndex;                         // +0x54 racer index
+    unsigned char pad_0x55[0x58 - 0x55];      // +0x55 KbBikeMessage ends with the byte at +0x54; its int members pad it to 0x58
 };
 
 // Network message 13 (KrustyBike.cpp's 0x004933e0 applies it).
@@ -103,7 +107,7 @@ struct RacerDeltaMessage {
 struct RacerScoreMessage {
     char type;                                // +0x00 SendRaw (0x004ad280) writes the type byte here
     char racerIndex;                          // +0x01 racer index
-    unsigned char field_0x02[0x04 - 0x02];
+    unsigned char pad_0x02[0x04 - 0x02];      // +0x02 KbBikePing::pad_0x02 (the float at +0x04 is 4-aligned)
     float racerScore;  // +0x4  message 10 (KbBikePing+0x04 = KrustyBike+0x768 score); copied to racer score
 };
 
@@ -177,7 +181,7 @@ struct TagBallReceivedState {
 struct VcrFollowRecord {
     int header;                               // +0x00 SendRaw (0x004ad280) writes the type byte here and the sequence at +0x02
     char request;                             // +0x04 KbNetPacket::request: 0 for message 0x87 (0x004a9d20 clears it)
-    unsigned char field_0x05[0x08 - 0x05];
+    unsigned char pad_0x05[0x08 - 0x05];      // +0x05 KbNetPacket::pad_0x5 (the int at +0x08 is 4-aligned)
     int followedRacerId;  // +0x8  FollowRacer sends followedRacer->networkPlayerId; RecordFrame matches it to racer recorderId
 };
 
@@ -215,7 +219,7 @@ public:
 // player's bike model from +0x40) and the KrustyUI+0x50 records (0x94
 // bytes) whose +0 indexes them.
 struct BikeRaceManufacturerRecord {
-    unsigned char field_0x00[0x40];
+    unsigned char displayName[0x40];          // +0x00 KrustyUIModelRecord::displayName, "Name" (SelectGamePicProcs.h; bytes kept)
     char modelFile[0xc8 - 0x40];  // +0x40  KrustyUI entry "ModelFile"/"File" (KrustyUIModelRecord::modelFile)
 };
 

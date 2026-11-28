@@ -220,7 +220,7 @@ GUIManager* GUIManager::SetUp(void* target, Palette8* palette, TextureMapManager
         strcpy(cursorImage, cursor);
     OnActivate();
     setupCallback = callback;
-    toolTipFont = CreateFontA(12, 0, 0, 0, 400, 0, 0, 0, 1, 0, 0, 2, 2, "Arial");
+    toolTipFont = CreateFontA(12, 0, 0, 0, FW_NORMAL, 0, 0, 0, DEFAULT_CHARSET, 0, 0, PROOF_QUALITY, VARIABLE_PITCH, "Arial");
     controls = g_TrackGame->controlInterface;
     if (controls->mouse) {
         mouseDevice = (GUIInputDevice*)AppendChild(
@@ -709,7 +709,7 @@ void GUIManager::SetToolTipFont(const char* font) {
     strcpy(toolTipFontFace, font);
     if (toolTipFont)
         DeleteObject((HGDIOBJ)toolTipFont);
-    toolTipFont = CreateFontA(12, 0, 0, 0, 400, 0, 0, 0, 1, 0, 0, 2, 2, font);
+    toolTipFont = CreateFontA(12, 0, 0, 0, FW_NORMAL, 0, 0, 0, DEFAULT_CHARSET, 0, 0, PROOF_QUALITY, VARIABLE_PITCH, font);
 }
 
 // A pixel of 0x00486740's 24-bit fill.

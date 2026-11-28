@@ -308,7 +308,7 @@ int ControlSetup::FormatAssignmentName(int kind, int code, char* text)
         case 0x1a: return FormatKeyName(0x1a, text);
         case 0x1b: return FormatKeyName(0x1b, text);
         case 0x1c: return FormatKeyName(0x1c, text);
-        case 0x1d:
+        case DIK_LCONTROL:
             g_TrackGame->LoadResourceString(0x13c7, text, 0x80);
             return 1;
         case 0x1e: return FormatKeyName(0x1e, text);
@@ -323,7 +323,7 @@ int ControlSetup::FormatAssignmentName(int kind, int code, char* text)
         case 0x27: return FormatKeyName(0x27, text);
         case 0x28: return FormatKeyName(0x28, text);
         case 0x29: return FormatKeyName(0x29, text);
-        case 0x2a:
+        case DIK_LSHIFT:
             g_TrackGame->LoadResourceString(0x13c5, text, 0x80);
             return 1;
         case 0x2b: return FormatKeyName(0x2b, text);
@@ -333,23 +333,23 @@ int ControlSetup::FormatAssignmentName(int kind, int code, char* text)
         case 0x2f: return FormatKeyName(0x2f, text);
         case 0x30: return FormatKeyName(0x30, text);
         case 0x32: return FormatKeyName(0x32, text);
-        case 0x36:
+        case DIK_RSHIFT:
             g_TrackGame->LoadResourceString(0x13c6, text, 0x80);
             return 1;
         case 0x37: return FormatKeyName(0x37, text);
-        case 0x38:
+        case DIK_LMENU:
             g_TrackGame->LoadResourceString(0x13c3, text, 0x80);
             return 1;
         case 0x39: return FormatKeyName(0x39, text);
         case 0x64: return FormatKeyName(0x64, text);
         case 0x65: return FormatKeyName(0x65, text);
         case 0x66: return FormatKeyName(0x66, text);
-        case 0x9d:
+        case DIK_RCONTROL:
             g_TrackGame->LoadResourceString(0x13c8, text, 0x80);
             return 1;
         case 0xb3: return FormatKeyName(0xb3, text);
         case 0xb5: return FormatKeyName(0xb5, text);
-        case 0xb8:
+        case DIK_RMENU:
             g_TrackGame->LoadResourceString(0x13c4, text, 0x80);
             return 1;
         case 0xc8: return FormatKeyName(0xc8, text);

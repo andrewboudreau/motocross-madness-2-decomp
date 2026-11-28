@@ -392,17 +392,17 @@ int VCRInterface::Start(int callback, int header, int headerSize, int mode, int 
         return 0;
     vcrFile = owner;
     recordCallback = (RecorderCallbackProc)callback;
-    writeEvent = CreateEventA(0, 0, 0, 0);
-    createFileEvent = CreateEventA(0, 0, 0, 0);
-    reopenFileEvent = CreateEventA(0, 0, 0, 0);
-    openPlaybackEvent = CreateEventA(0, 0, 0, 0);
-    readForwardEvent = CreateEventA(0, 0, 0, 0);
-    readReverseEvent = CreateEventA(0, 0, 0, 0);
-    seekEvent = CreateEventA(0, 0, 0, 0);
-    rewindEvent = CreateEventA(0, 0, 0, 0);
-    stopReadingEvent = CreateEventA(0, 0, 0, 0);
-    closeFileEvent = CreateEventA(0, 0, 0, 0);
-    stopEvent = CreateEventA(0, 0, 0, 0);
+    writeEvent = CreateEventA(0, FALSE, FALSE, 0);
+    createFileEvent = CreateEventA(0, FALSE, FALSE, 0);
+    reopenFileEvent = CreateEventA(0, FALSE, FALSE, 0);
+    openPlaybackEvent = CreateEventA(0, FALSE, FALSE, 0);
+    readForwardEvent = CreateEventA(0, FALSE, FALSE, 0);
+    readReverseEvent = CreateEventA(0, FALSE, FALSE, 0);
+    seekEvent = CreateEventA(0, FALSE, FALSE, 0);
+    rewindEvent = CreateEventA(0, FALSE, FALSE, 0);
+    stopReadingEvent = CreateEventA(0, FALSE, FALSE, 0);
+    closeFileEvent = CreateEventA(0, FALSE, FALSE, 0);
+    stopEvent = CreateEventA(0, FALSE, FALSE, 0);
     if (!writeEvent || !stopEvent || !createFileEvent || !reopenFileEvent || !openPlaybackEvent || !readForwardEvent ||
         !readReverseEvent || !seekEvent || !rewindEvent || !stopReadingEvent || !closeFileEvent)
         return 0;

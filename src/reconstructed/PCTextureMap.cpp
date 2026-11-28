@@ -310,9 +310,9 @@ int PCTextureMap::CreateSurface(void* bits, int width, int height, int stride, i
             desc.flags = (~flags & 4) << 10 | 7;
             shared = 0;
             if (flags & 4) {
-                desc.caps[0] = 0x800;
+                desc.caps[0] = DDSCAPS_SYSTEMMEMORY;
             } else {
-                desc.caps[0] = 0x1000;
+                desc.caps[0] = DDSCAPS_TEXTURE;
                 if (!(flags & 8) && !g_TrackGame->bladeRenderer &&
                     !(g_TrackGame->texturesCached) &&
                     (mapFormat == 555 || mapFormat == 565)) {
@@ -321,10 +321,10 @@ int PCTextureMap::CreateSurface(void* bits, int width, int height, int stride, i
                         systemSurface = g_SharedTextureSurfaces[mipCount];
                         systemSurface->AddRef();
                     } else {
-                        desc.caps[0] = 0x1800;
+                        desc.caps[0] = DDSCAPS_SYSTEMMEMORY | DDSCAPS_TEXTURE;
                     }
                 } else {
-                    desc.caps[0] = 0x1800;
+                    desc.caps[0] = DDSCAPS_SYSTEMMEMORY | DDSCAPS_TEXTURE;
                 }
             }
             if (!systemSurface) {
@@ -395,7 +395,7 @@ int PCTextureMap::CreateSurface(void* bits, int width, int height, int stride, i
             desc.mipMapCount = mipCount;
             memcpy(&desc.pixelFormat, pixelFormat, sizeof(pixelFormat));
             shared = 0;
-            desc.flags = 0x21007;
+            desc.flags = DDSD_CAPS | DDSD_HEIGHT | DDSD_WIDTH | DDSD_PIXELFORMAT | DDSD_MIPMAPCOUNT;
             if (flags & 4) {
                 desc.caps[0] = 0x400808;
             } else {
@@ -596,7 +596,7 @@ int PCTextureMap::CreateTextureSurface(int upload, int asRenderTarget, int local
             if (systemSurface->GetSurfaceDesc(&desc))
                 goto failed;
             desc.flags &= 0x3f087;
-            desc.caps[0] = desc.caps[0] & 0xcffff7ff | (asRenderTarget ? 0x2000 : 0) | DDSCAPS_VIDEOMEMORY;
+            desc.caps[0] = desc.caps[0] & 0xcffff7ff | (asRenderTarget ? DDSCAPS_3DDEVICE : 0) | DDSCAPS_VIDEOMEMORY;
             if (g_TrackGame->display->isAGP && localVideo)
                 desc.caps[0] |= DDSCAPS_LOCALVIDMEM;
             desc.pitch = 0;
@@ -659,7 +659,7 @@ int PCTextureMap::Upload(Win32Rect* rect, int mode) {
                 break;
             if (area.bottom - area.top <= 0)
                 break;
-            if (destination->BltFast(area.left, area.top, source, &area, 0x10))
+            if (destination->BltFast(area.left, area.top, source, &area, DDBLTFAST_WAIT))
                 return 0;
             DirectDrawSurface* nextSource;
             DirectDrawSurface* nextDestination;
@@ -811,11 +811,11 @@ int PCTextureMap::CopyRectTo(unsigned long x, unsigned long y, DirectDrawSurface
     }
     memset(&source, 0, sizeof(source));
     source.size = sizeof(source);
-    if (systemSurface->Lock(0, &source, 0x811, 0))
+    if (systemSurface->Lock(0, &source, DDLOCK_WAIT | DDLOCK_READONLY | DDLOCK_NOSYSLOCK, 0))
         goto failed;
     memset(&target, 0, sizeof(target));
     target.size = sizeof(target);
-    if (destination->Lock(0, &target, 0x811, 0))
+    if (destination->Lock(0, &target, DDLOCK_WAIT | DDLOCK_READONLY | DDLOCK_NOSYSLOCK, 0))
         goto failed;
     top = rect->top;
     bottom = rect->bottom;

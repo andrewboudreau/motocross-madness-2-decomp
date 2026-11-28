@@ -246,8 +246,8 @@ int PCVideoCard::SetWindowedCooperativeLevel(int x, int y, int width, int height
     if (directDraw->SetCooperativeLevel(windowHandle, DDSCL_NORMAL | DDSCL_FPUSETUP))
         return 0;
     cooperativeLevel = DDSCL_NORMAL | DDSCL_FPUSETUP;
-    SetWindowLongA((HWND)windowHandle, GWL_STYLE,
-                   GetWindowLongA((HWND)windowHandle, GWL_STYLE) & 0x7f39ffff | 0xc60000);
+    SetWindowLongA((HWND)windowHandle, GWL_STYLE, GetWindowLongA((HWND)windowHandle, GWL_STYLE) &
+                   ~(WS_POPUP | WS_CAPTION | WS_THICKFRAME | WS_MINIMIZEBOX) | WS_CAPTION | WS_THICKFRAME | WS_MINIMIZEBOX);
     SetRect(&rect, x, y, width, height);
     AdjustWindowRectEx(&rect, GetWindowLongA((HWND)windowHandle, GWL_STYLE), GetMenu((HWND)windowHandle) != 0,
                        GetWindowLongA((HWND)windowHandle, GWL_EXSTYLE));
@@ -486,13 +486,13 @@ int PCVideoCard::ProbeNonLocalTextureMemory(int* value, RenderTarget* target) {
     FillPixelFormat(render->surfacePixelFormat, &desc.pixelFormat);
     desc.width = 128;
     desc.height = 128;
-    desc.flags = 0x1007;                          // caps, height, width, pixel format
-    desc.caps[0] = 0x20005000;
+    desc.flags = DDSD_CAPS | DDSD_HEIGHT | DDSD_WIDTH | DDSD_PIXELFORMAT;
+    desc.caps[0] = DDSCAPS_NONLOCALVIDMEM | DDSCAPS_VIDEOMEMORY | DDSCAPS_TEXTURE;
     if (directDraw->CreateSurface(&desc, &surface, 0) == 0) {
         if (surface->GetCaps(&caps)) {
             *value = 0;
             result = 0;
-        } else if (caps.caps & 0x20000000) {
+        } else if (caps.caps & DDSCAPS_NONLOCALVIDMEM) {
             result = 1;
         } else {
             *value = 0;
@@ -892,7 +892,7 @@ int PCVideoCard::SetGDISurfaceVisible(int enable) {
             if (gdi)
                 gdi->Release();
             gdi = 0;
-            if (primarySurface->Flip(0, 1))
+            if (primarySurface->Flip(0, DDFLIP_WAIT))
                 return 0;
             if (directDraw->GetGDISurface(&gdi))
                 return 0;

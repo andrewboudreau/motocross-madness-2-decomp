@@ -95,9 +95,9 @@ int SoundRefillNotifier::StartRefillThread(Sound* sound) {
     unsigned threadId;
 
     ownerSound = sound;
-    firstHalfEvent = CreateEventA(0, 0, 0, 0);
-    secondHalfEvent = CreateEventA(0, 0, 0, 0);
-    stopEvent = CreateEventA(0, 0, 0, 0);
+    firstHalfEvent = CreateEventA(0, FALSE, FALSE, 0);
+    secondHalfEvent = CreateEventA(0, FALSE, FALSE, 0);
+    stopEvent = CreateEventA(0, FALSE, FALSE, 0);
     refillThread = (HANDLE)_beginthreadex(0, 0, RefillThreadProc, sound, 0, &threadId);
     if (!firstHalfEvent || !secondHalfEvent || !stopEvent || !refillThread)
         return 0;
@@ -1213,8 +1213,8 @@ int SoundMemoryManager::StartLoaderThread(int budget) {
     unsigned threadId;
 
     byteBudget = budget;
-    queuedEvent = CreateEventA(0, 0, 0, 0);
-    stopEvent = CreateEventA(0, 0, 0, 0);
+    queuedEvent = CreateEventA(0, FALSE, FALSE, 0);
+    stopEvent = CreateEventA(0, FALSE, FALSE, 0);
     loaderThread = (HANDLE)_beginthreadex(0, 0, LoaderThreadProc, this, 0, &threadId);
     if (!queuedEvent || !stopEvent || !loaderThread)
         return 0;

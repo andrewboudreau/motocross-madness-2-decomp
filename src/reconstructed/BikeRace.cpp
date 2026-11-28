@@ -2743,7 +2743,7 @@ void BikeRace::SaveReplay(char* path, char* description) {
                                                path != 0);
         }
         if (path != 0) {
-            CopyFileA("VCRtape.dat", path, 1);
+            CopyFileA("VCRtape.dat", path, TRUE);
         }
         replayVcr->Unlink();
         replayVcr->Release();

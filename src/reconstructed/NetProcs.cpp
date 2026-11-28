@@ -38,7 +38,7 @@ void JoinSelectedSession(DialogEvent* event) {
     int selection = static_cast<UIListBox*>(event->dialog->FindControl("LstSessions", 0))->GetSelectedRow();
     g_TrackGame->mode.selectedSession = selection;
     if (selection != -1 && event->dialog &&
-        static_cast<HostJoinDlg*>(event->dialog)->openingMenu != 0x85d &&
+        static_cast<HostJoinDlg*>(event->dialog)->openingMenu != kMenuHostJoin85d &&
         g_TrackGame->mode.sessions.entries[g_TrackGame->mode.selectedSession].instance &&
         g_TrackGame->network->JoinSession(
             (const GUID*)g_TrackGame->mode.sessions.entries[g_TrackGame->mode.selectedSession].instance,
@@ -54,7 +54,7 @@ void HostJoinDlg::HandleEvent(DialogEvent* event) {
     switch (event->kind) {
     case kDialogInit: {
         UIListBox* control = static_cast<UIListBox*>(FindControl("ButJoin", 0));
-        if (openingMenu != 0x85d) {
+        if (openingMenu != kMenuHostJoin85d) {
             control->SetEnabled(0);
             control->SetFontColor(0x808080);
         }
@@ -67,7 +67,7 @@ void HostJoinDlg::HandleEvent(DialogEvent* event) {
         UpdateBoundValues(0);
         control->SelectRow(0);
         RequestHover(control, 0, 0);
-        if (openingMenu != 0x85d)
+        if (openingMenu != kMenuHostJoin85d)
             AddTimer(0, 1000, 0);
         break;
     }
@@ -82,7 +82,7 @@ void HostJoinDlg::HandleEvent(DialogEvent* event) {
                                               this, 0, 0, 1);
         } else if (!_stricmp("ButJoin", event->controlName)) {
             UpdateBoundValues(1);
-            if (openingMenu == 0x85d)
+            if (openingMenu == kMenuHostJoin85d)
                 g_TrackGame->ui->OpenMenu(kMenuTCPAddress);
             else
                 JoinSelectedSession(event);
@@ -123,7 +123,7 @@ void HostJoinDlg::HandleEvent(DialogEvent* event) {
     }
     case 9:
         if (event->code == 0x14) {
-            if (openingMenu == 0x85d) {
+            if (openingMenu == kMenuHostJoin85d) {
                 void* address;
                 unsigned long size;
                 if (!g_TrackGame->network->CreateAddress(DPSPGUID_TCPIP, "", "", 0,

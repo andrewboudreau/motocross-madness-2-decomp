@@ -114,7 +114,7 @@ int DebugOverlay::LoadFont()
         if (fontTexture->systemSurface->GetDC((void**)&dc))
             goto failed;
         SetBkColor(dc, 1);
-        SetBkMode(dc, 1);
+        SetBkMode(dc, TRANSPARENT);
         HGDIOBJ previous = SelectObject(dc, handle);
         SetTextCharacterExtra(dc, 2);
         SetTextColor(dc, 0xffffff);

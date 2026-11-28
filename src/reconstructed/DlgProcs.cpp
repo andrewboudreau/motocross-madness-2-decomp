@@ -184,10 +184,10 @@ void MainDlg::HandleEvent(DialogEvent* event) {
         if (g_TrackGame->profileDirectory->count >= 1 && g_TrackGame->ui->profileLoaded) {
             if (event->param == 0x63) {
                 PlayerRemovedDlg* dialog = new(__FILE__, 168) PlayerRemovedDlg;
-                g_TrackGame->ui->gui->ShowDialog(dialog, 0x1fa, 0xc, 0, this, 0, 0, 1);
+                g_TrackGame->ui->gui->ShowDialog(dialog, kMenuPlayerRemoved, 0xc, 0, this, 0, 0, 1);
             }
         } else {
-            g_TrackGame->ui->OpenMenu(0xbba);
+            g_TrackGame->ui->OpenMenu(kMenuUserNameBba);
         }
         if (g_TrackGame->proCircuit) {
             delete g_TrackGame->proCircuit;
@@ -347,7 +347,7 @@ void MainDlg::HandleEvent(DialogEvent* event) {
             menuUserAnimation->Show(0, 1);
         } else if (!_stricmp("ButNewProfile", event->controlName)) {
             g_TrackGame->mode.SaveProfile();
-            g_TrackGame->ui->OpenMenu(0xbb9);
+            g_TrackGame->ui->OpenMenu(kMenuUserNameBb9);
             RequestHover(FindControl("LstProfiles", 3), 0, 0);
             FillProfileList();
             ShowCurrentProfile();
@@ -362,7 +362,7 @@ void MainDlg::HandleEvent(DialogEvent* event) {
             } else if (row != -1) {
                 g_RemoveProfileRow = row;
                 RemoveProfileDlg* dialog = new(__FILE__, 426) RemoveProfileDlg;
-                guiManager->ShowDialog(dialog, 0x12f, 4, 0, this,
+                guiManager->ShowDialog(dialog, kMenuRemoveProfile, 4, 0, this,
                                                   (int)list->GetRowText(-1), 0, 1);
             }
             RequestHover(list, 0, 0);
@@ -372,7 +372,7 @@ void MainDlg::HandleEvent(DialogEvent* event) {
             if (g_TrackGame->network->CreateAddress(DPSPGUID_IPX, "", "", 0, &address, &size) &&
                 g_TrackGame->network->InitializeConnection(address, size, 1)) {
                 DebugFree(address, __FILE__, 443);
-                g_TrackGame->ui->OpenMenu(0x85c);
+                g_TrackGame->ui->OpenMenu(kMenuHostJoin85c);
             }
         } else if (!_stricmp("ButTCP", event->controlName)) {
             g_TrackGame->ui->userNameDialogOpen = 1;
@@ -385,7 +385,7 @@ void MainDlg::HandleEvent(DialogEvent* event) {
             g_TrackGame->ui->OpenExitDialog();
         } else if (!_stricmp("ButCable", event->controlName)) {
             g_TrackGame->ui->userNameDialogOpen = 1;
-            g_TrackGame->ui->OpenMenu(0xd8);
+            g_TrackGame->ui->OpenMenu(kMenuSerialPopup);
         } else if (!_stricmp("ButModem", event->controlName)) {
             g_TrackGame->ui->userNameDialogOpen = 1;
             ConnectionInfoType connections[5];
@@ -393,7 +393,7 @@ void MainDlg::HandleEvent(DialogEvent* event) {
             for (int i = 0; i < count; i++) {
                 if (!memcmp(connections[i].provider, &DPSPGUID_MODEM, sizeof(GUID))) {
                     g_TrackGame->network->directPlay->InitializeConnection(connections[i].connection, 0);
-                    g_TrackGame->ui->OpenMenu(0xfc);
+                    g_TrackGame->ui->OpenMenu(kMenuWaitOrCall);
                     return;
                 }
             }
@@ -403,7 +403,7 @@ void MainDlg::HandleEvent(DialogEvent* event) {
             EndDialog(0);
         } else if (!_stricmp("MenuHighScore", event->controlName)) {
             TrackRecordDlg* dialog = new(__FILE__, 492) TrackRecordDlg;
-            guiManager->ShowDialog(dialog, 0x911, 2, 0, 0, 0, 0, 1);
+            guiManager->ShowDialog(dialog, kMenuTrackRecord911, 2, 0, 0, 0, 0, 1);
             EndDialog(0);
         } else if (!_stricmp("MenuCredits", event->controlName)) {
             CreditsVidDlg* dialog = new(__FILE__, 501) CreditsVidDlg;
@@ -443,12 +443,12 @@ void MainDlg::HandleEvent(DialogEvent* event) {
             event->handled = 1;
         }
         if (event->code == 0x3d)
-            g_TrackGame->ui->OpenMenu(0x85d);
+            g_TrackGame->ui->OpenMenu(kMenuHostJoin85d);
         if (event->code == 0x3c) {
             if (g_TrackGame->network->CreateAddress(DPSPGUID_TCPIP, "", "", 0, &address, &size) &&
                 g_TrackGame->network->InitializeConnection(address, size, 2)) {
                 DebugFree(address, __FILE__, 596);
-                g_TrackGame->ui->OpenMenu(0x85c);
+                g_TrackGame->ui->OpenMenu(kMenuHostJoin85c);
             }
         }
         break;
@@ -701,7 +701,7 @@ void SinglePlayerDlg::HandleEvent(DialogEvent* event) {
                sizeof(g_TrackGame->mode.racerChoiceBackup));
         g_TrackGame->mode.difficulty = g_TrackGame->mode.savedDifficulty;
         g_TrackGame->mode.SelectSeries(g_TrackGame->mode.raceSettings.eventType);
-        if (openingMenu == 0x88e) {
+        if (openingMenu == kMenu88e) {
             static_cast<UIRadioButton*>(FindControl("RaceInfoTab", 4))->SelectInGroup(0);
             OpenPage(2);
         } else {
@@ -2108,7 +2108,7 @@ void CreateProfile(DialogEvent* event) {
     g_TrackGame->mode.raceSettings.series = 0;
     sprintf(preset, "%s\\%s", "ui", "preset.ctl");
     sprintf(control, "%s\\%s\\%s", "ui\\profile", name, "control.ctl");
-    CopyFileA(preset, control, 0);
+    CopyFileA(preset, control, FALSE);
     g_TrackGame->mode.LoadControllerChoice();
     g_TrackGame->profileDirectory->Scan();
     g_TrackGame->mode.SaveProfile();
@@ -2132,7 +2132,7 @@ void UserNameDlg::HandleEvent(DialogEvent* event) {
         control = FindControl("CancelButton", 0);
         control->SetTextFromResource(g_TrackGame->resourceInstance, 0x13dc);
         int menu = g_TrackGame->ui->currentMenu;
-        if (menu == 0xbba || menu == 0xbbb)
+        if (menu == kMenuUserNameBba || menu == kMenuUserNameBbb)
             ShowGroup(0x65, 0);
         UIControl* prompt = FindControl("TxtPrompt", 12);
         prompt->wordWrap = 1;
@@ -2140,7 +2140,7 @@ void UserNameDlg::HandleEvent(DialogEvent* event) {
         UIEditBox* edit = static_cast<UIEditBox*>(FindControl("EditBox", 0));
         edit->SetCapacity(15);
         edit->SetAcceptedCharacters(kProfileNameCharacters);
-        if (g_TrackGame->ui->currentMenu == 0xbbb) {
+        if (g_TrackGame->ui->currentMenu == kMenuUserNameBbb) {
             g_TrackGame->network->GetPlayerName(g_TrackGame->network->localPlayer,
                                                                     playerName);
             edit->SetEditText(playerName);
@@ -3303,7 +3303,7 @@ void TransDlg::HandleEvent(DialogEvent* event) {
         }
         break;
     case kDialogInit:
-        nextMenu = 100;
+        nextMenu = kMenuMain;
         framesShown = 0;
         secondsShown = 0.0f;
         g_TrackGame->ResetClock();

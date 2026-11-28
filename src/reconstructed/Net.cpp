@@ -418,9 +418,9 @@ long NetworkInterface::Initialize(int mode)
     long result;
 
     connectionMode = mode;
-    receiveEvent = CreateEventA(0, 0, 0, 0);
-    quitEvent = CreateEventA(0, 0, 0, 0);
-    keepAliveEvent = CreateEventA(0, 0, 0, 0);
+    receiveEvent = CreateEventA(0, FALSE, FALSE, 0);
+    quitEvent = CreateEventA(0, FALSE, FALSE, 0);
+    keepAliveEvent = CreateEventA(0, FALSE, FALSE, 0);
     if (!receiveEvent || !quitEvent || !keepAliveEvent)
         goto outOfMemory;
     messages = new(__FILE__, 650) NetMessage[0x100];

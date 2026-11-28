@@ -950,7 +950,7 @@ int MultiPlayerDlg::OnNetworkMessage(int type, void* data, int from, int to, int
     } else if (from && type == 0x92) {
         AddChatLine(-1, (const char*)data + 4);
         return 1;
-    } else if (type == 5) {
+    } else if (type == DPSYS_DESTROYPLAYERORGROUP) {
         lobbySlots.FreeSlot(((DPMsgDestroyPlayerOrGroup*)data)->playerId);
         if (eventPage) {
             UIListBox* list = static_cast<UIListBox*>(eventPage->FindControl("OpponentsListBox", 0));
@@ -1507,7 +1507,7 @@ void MultiPlayerDlg::FollowTrackChange() {
 // 0x004f5f30
 int MPEventDlg::OnNetworkMessage(int type, void* data, int from, int to, int flags) {
     char text[0x80];
-    if (type == 0x101) {
+    if (type == DPSYS_HOST) {
         int count = g_TrackGame->mode.raceSettings.multiplayerAiRacerCount;
         selectTrackByName = 0;
         UpdateBoundValues(0);
@@ -2178,7 +2178,7 @@ void MPBikeRiderDlg::PaintPlateNumber(int number) {
 
 // 0x004f8620
 int MPBikeRiderDlg::OnNetworkMessage(int type, void* data, int from, int to, int flags) {
-    if (type == 0x101) {
+    if (type == DPSYS_HOST) {
         EnableLargestOpponent();
     } else if (from && type == 0xf) {
         ApplyLargestOpponentClass();

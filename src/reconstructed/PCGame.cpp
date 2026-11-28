@@ -578,7 +578,7 @@ int PCGame::ProfileDisplays() {
             unsigned long total;
             unsigned long free;
             memset(&caps, 0, sizeof(caps));
-            caps.caps = 0x10000000;
+            caps.caps = DDSCAPS_LOCALVIDMEM;
             g_Displays[i]->directDraw->GetAvailableVidMem(&caps, &total, &free);
             g_Displays[i]->totalVideoMemory = total;
             sprintf(name, "DriverInfo\\%s\\TotalVideoMemory", g_Displays[i]->driverGuidText);
@@ -631,8 +631,8 @@ int PCGame::ProfileDisplays() {
                                 desc.size = sizeof(desc);
                                 FillPixelFormat(target->surfacePixelFormat, &desc.pixelFormat);
                                 desc.height = desc.width = 256;
-                                desc.flags = 0x1007;
-                                desc.caps[0] = 0x10005000;
+                                desc.flags = DDSD_CAPS | DDSD_HEIGHT | DDSD_WIDTH | DDSD_PIXELFORMAT;
+                                desc.caps[0] = DDSCAPS_LOCALVIDMEM | DDSCAPS_VIDEOMEMORY | DDSCAPS_TEXTURE;
                                 if (g_Displays[i]->directDraw->CreateSurface(
                                         &desc, &surfaces[count], 0) != 0)
                                     break;
