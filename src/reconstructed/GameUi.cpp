@@ -1094,7 +1094,7 @@ UIFrame::UIFrame(void* module, int id, void* textures, int soundGroup, int skip,
         isSound = 0;
         frameSound = 0;
         frameTextures = (int)textures;
-        UnknownResourceEntry* entry =
+        ResourceItem* entry =
             ((ResourceManager*)id)->FindItem((const char*)module, 1);
         if (!LoadFromStream(entry->archive, entry->offset, palette) && soundGroup) {
             LoadEntrySound((SoundGroup*)soundGroup, (const char*)module, 1, 3, duplicates, -1);
@@ -3567,7 +3567,7 @@ char UIEditBox::FilterCharacter(char c) {
 // 0x0046a8e0
 int UIDialog::LoadDialogResource(const char* name) {
     int result = 0;
-    UnknownResourceEntry* entry = g_ResourceManager->FindItem(name, 1);
+    ResourceItem* entry = g_ResourceManager->FindItem(name, 1);
     if (entry)
         result = ReadDialogResource(entry->archive, entry->offset);
     return result;
@@ -3857,7 +3857,7 @@ int UIDialog::ReadDialogResource(void* stream, int offset) {
                         }
                         parameters.GetString("PaletteFile", "", buffer, -1);
                         if (buffer[0] && load) {
-                            UnknownResourceEntry* resource = g_ResourceManager->FindItem(buffer, 1);
+                            ResourceItem* resource = g_ResourceManager->FindItem(buffer, 1);
                             if (resource) {
                                 dialogPalette = new(__FILE__, 0x3b6) Palette8(resource->archive);
                                 ownsPalette = 1;

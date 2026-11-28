@@ -94,6 +94,3 @@ public:
     ResourceManager* archives;         // +0x12c the archives (constructor argument)
     int sliceOffset;                          // +0x130 start offset in the inner stream
 };
-
-// Unused alias of FileStream, kept: removing it changes VC6 codegen (NAMING.md).
-typedef FileStream UnknownParameterStream;

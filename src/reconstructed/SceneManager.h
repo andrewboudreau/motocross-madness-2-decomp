@@ -164,9 +164,6 @@ struct SceneFog {
     float haziness;                       // "Haziness", default 0.5
 };
 
-// Scene's local manager has the same 0x18-byte layout and lifecycle.
-typedef ResourceManager UnknownSceneResourceManager;
-
 // Name/value pair scanned by 0x004e9980.
 struct SceneKeyword {
     const char* name;
@@ -291,7 +288,7 @@ public:
 int AddResource(ResourceManager* manager, const char* name, const char* path);
 // 0x004f0390: counts the textures of the model file `path` into counts[0..3]
 // (0x004f00e0), loading them through `resources`; not reconstructed.
-int CountModelTextures(const char* path, UnknownSceneResourceManager* resources, unsigned long* counts);
+int CountModelTextures(const char* path, ResourceManager* resources, unsigned long* counts);
 int FindKeyword(int* out, const char* name, const SceneKeyword* table); // 0x004e9980
 // 0x004f00e0: counts the texture by width (256, 128, 64 or 32) in counts[0..3];
 // "PROCEDURAL" textures count as 64.

@@ -18,7 +18,6 @@ struct ControlBinding;
 // Use the complete shared collision class: size 0xb8, QuadTreeObject at +0,
 // GraphicsTest/GameObject at +0xc. The probe accesses +0x68 and +0x88.
 #include "../krusty2/collision/CollisionObject.h"
-typedef CollisionCallback UnknownPickCallback;
 
 class ObjectPicker : public GameObject {
 public:
@@ -31,7 +30,7 @@ public:
     int PickAt(int x, int y); // 0x004b0500: picks at (x, y)
     // 0x004b0210: builds the pick ray and the cursor (unless `cursor` is
     // given); deletes itself and returns 0 when there is no cursor.
-    ObjectPicker* Create(void* target, TextureMapManager* textures, UnknownPickCallback callback,
+    ObjectPicker* Create(void* target, TextureMapManager* textures, CollisionCallback callback,
                                         GameCursor* cursor);
 
     int pickedObject;                         // +0x2c the CollisionObject PickerHitCallback stores; PickAt returns it on a hit

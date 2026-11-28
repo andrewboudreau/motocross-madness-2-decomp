@@ -1871,7 +1871,7 @@ int CountTexture(SceneTextureRecord* texture, int* counts)
     int header0;
     int header1;
     int width = 0;
-    UnknownResourceEntry* entry =
+    ResourceItem* entry =
         g_ResourceManager->FindItem(texture->textureName, 0);
     if (entry) {
         entry->archive->Seek(entry->offset, 0, 0);
@@ -1909,13 +1909,13 @@ int CountTexture(SceneTextureRecord* texture, int* counts)
 // `manager` already has it.
 int AddResource(ResourceManager* manager, const char* name, const char* path)
 {
-    UnknownResourceEntry* global = g_ResourceManager->FindItem(name, 0);
+    ResourceItem* global = g_ResourceManager->FindItem(name, 0);
     if (!manager->FindItem(name, 0)) {
         if (global)
             manager->AddObject(name, 0);
         else
             manager->AddLooseFile(name, path);
-        UnknownResourceEntry* entry = manager->FindItem(name, 0);
+        ResourceItem* entry = manager->FindItem(name, 0);
         if (entry)
             delete entry->archive;
         return 1;
@@ -1936,7 +1936,7 @@ static inline void CopyPathPart(char* to, const char* from)
 // records (skipped) and the materials; without it the ".slt" text file's
 // "Material - <n>" sections name the textures. 0 only when a texture cannot
 // be measured.
-int CountModelTextures(const char* path, UnknownSceneResourceManager* resources, unsigned long* counts)
+int CountModelTextures(const char* path, ResourceManager* resources, unsigned long* counts)
 {
     int materials;
     char drive[_MAX_DRIVE];
@@ -1961,7 +1961,7 @@ int CountModelTextures(const char* path, UnknownSceneResourceManager* resources,
     strcat(file, ".slb");
     if (!AddResource(resources, name, file))
         return 1;
-    UnknownResourceEntry* entry = g_ResourceManager->FindItem(name, 0);
+    ResourceItem* entry = g_ResourceManager->FindItem(name, 0);
     if (!entry) {
         g_ResourceManager->AddLooseFile(name, file);
         entry = g_ResourceManager->FindItem(name, 0);
@@ -2068,7 +2068,7 @@ int Scene::CountObjects(int* count)
     if (!archive)
         return 0;
     int animations;
-    UnknownSceneResourceManager resources;
+    ResourceManager resources;
     char message[0x204];
     sprintf(scenePath, "%s\\%s", sceneManager->sceneDirectory, sceneManager->sceneFile);
     parameters.OpenFromArchives((FileStream*)archive, sceneManager->sceneFile,
@@ -2153,7 +2153,7 @@ int Scene::CountTextures(unsigned long* counts, float* width, int* hasCube, char
     FileStream* archive = sceneManager->OpenSceneArchive(0);
     if (!archive)
         return 0;
-    UnknownSceneResourceManager resources;
+    ResourceManager resources;
     sprintf(scenePath, "%s\\%s", sceneManager->sceneDirectory, sceneManager->sceneFile);
     parameters.OpenFromArchives((FileStream*)archive, sceneManager->sceneFile,
                                      scenePath, 1);

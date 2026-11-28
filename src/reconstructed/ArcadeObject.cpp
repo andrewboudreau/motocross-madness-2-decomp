@@ -98,7 +98,7 @@ void ArcadeObject::SetAxes(const Vector3* axisZ, const Vector3* axisY, int ortho
 }
 
 // 0x00401540
-int ArcadeObject::BuildCollision(const char* name, int value, UnknownPickCallback callback,
+int ArcadeObject::BuildCollision(const char* name, int value, CollisionCallback callback,
                                         void* context, unsigned char a, unsigned char b) {
     char tag[0x80];
     char found[0x104];

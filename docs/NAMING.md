@@ -4818,7 +4818,7 @@ and DrawSelection 1834 are unchanged. No member was added.
 | `TireNode` members `SetPosition`, `GetPositionIn`, `SetLocalMatrix`, `RotateAbout`, `Rotate`, `GetLocalBounds` (Tire.h) | `SoultreeObject::SetPositionVec3` 0x004fc630, `GetPositionIn` 0x004fc9a0, `SetLocalMatrix` 0x004fca30, `RotateAbout` 0x004fcce0, `Rotate` 0x004fceb0, `GetLocalBounds` 0x004fe0a0, called through `MovingPart::node` | 2 | MovingPart+0x44 is the shock's and tire's SoultreeObject; each member was a link alias of the soultree.cpp body with the same arguments and `ret`. |
 | `TireNode::LocalToWorldDirection` | kept | 3 | Its result-pointer spelling stays a link alias of `SoultreeObject::LocalToWorldDirection` 0x004fd5c0. The by-value call moves UpdateSuspensionProbe's frame slots and operand order (two spellings tried), so it stays a near-view with a note at its definition. |
 | `PlacementProbe` (PlacementQueries.cpp, ObjectPlacement.cpp) | `Terrain` (broadphase/Terrain.h) | 2 | ClampToPlacementSquare 0x004b0b80 calls `Terrain::QueryGround` 0x00507c10 four times on that argument, and FindObjectPlacement passes its Terrain (the `SoultreeProbe` row above). |
-| `TrackProbe` (Track.cpp) | `RaceGate` (BikeRaceNode.h) | 2 | The start/finish records LoadTrack 0x00515ed0 fills are BikeRace's `startProbe`/`finishProbe`, declared RaceGate; every TrackProbe offset is a RaceGate member. LoadTrack keeps its `void*` parameters: a RaceGate* signature (a Track.h forward declaration) reorders BikeRace.obj's COMDATs. |
+| `TrackProbe` (Track.cpp) | `RaceGate` (BikeRaceNode.h) | 2 | The start/finish records LoadTrack 0x00515ed0 fills are BikeRace's `startProbe`/`finishProbe`, declared RaceGate; every TrackProbe offset is a RaceGate member. LoadTrack's parameters became `RaceGate*` later, with D and T1-T6 ("Remaining views and aliases rechecked" below). |
 | `RaceGate::height` `int`; `BikeRace::AppendNode(..., int height)`; `RaceGateEvent` +0x54 `int` | `float` | 1 | CrossesGate 0x0047b670 does `fcomp dword ptr [esi+0x28]` (0x0047b7af); LoadTrack stores 0x43160000 (150.0f). AppendNode 0x0041d0d0 only copies the dword (`mov [eax+0x28], ecx`), so the bytes don't change. |
 | `ConstraintProbe` (ConstraintMethodCollisionModel.h) | kept | 2 | A genuine 32-byte record: AddProbePoint 0x0043c7f0 DebugReallocs `probes` (+0x104) by `(count+1) << 5` and stores node, point and hit. There is a note at its definition. |
 
@@ -4920,3 +4920,90 @@ Mangled names:
 - `?s_UnknownManager65b478@FontTexture@@2VUnknownFontTextureManager@@A` -> `?s_loadedFonts@FontTexture@@2VLoadedFontTextureManager@@A`
 
 The view slots have no definitions, so they have no symbols.
+
+## Remaining views and aliases rechecked: D, E and T1-T6 retired (2026-11-28)
+
+The views and aliases left after the passes above were tried as separate
+retirements and in combination. Each set was measured on the six
+declaration-count windows (Render3D 3173, FillFileList 2258, AddCircuitRow
+756, CreateRacers 13400/13428, ReadLight 2102, DrawSelection 1834) and, when
+the windows held, by a full VC6 build against the base build. A rebuild of
+the unchanged base differs from it only in the PE timestamp. No set holds
+every window and also leaves every object identical apart from symbol names,
+but D+T1..T6+E holds all six windows and changes only COMDAT order (RTTI
+records and thunks; every function's bytes and resolved relocations are
+unchanged). COMDAT order is accepted, as for the three views retired
+earlier (proof verdict COMDAT-ORDER), so that set landed together. C and F
+stay with their notes.
+
+| Id | Old | New | Tier | Evidence |
+|---|---|---|---|---|
+| C | `GameHiResMeterView` (Game.h), `g_HiResMeter` | `HiResMeter` | 2 | The `GameHiResMeterView` row above. |
+| D | `DialogUIAnimView` (DlgProcs.h) | `UIAnim` | 2 | The UIDialog lookup 0x0046e9a0 returns the image entry; GetCurrentTexture 0x00472f90 is UIAnim's (tests/fixtures/uianim_connection_objects.json). |
+| E | `Track::LoadTrack(FileStream*, void*, void*, int*, int*)` | `RaceGate*` start and finish | 2 | The `TrackProbe` row above. |
+| F | `TireNode::LocalToWorldDirection` (Tire.h) | `SoultreeObject::LocalToWorldDirection` 0x004fd5c0 | 2 | The `TireNode::LocalToWorldDirection` row above. |
+| T1 | `UnknownResourceEntry` (ResourceEntry.h) | `ResourceItem` | 2 | Typedef of ResourceItem. |
+| T2 | `UnknownVehiclePart` (RaceView.h) | removed (unused) | 2 | Typedef of SoultreeObject. |
+| T3 | `UnknownParameterStream` (a: SoultreeObject.h, b: FileStream.h) | removed (unused) | 2 | Typedef of FileStream. |
+| T4 | `UnknownPickCallback` (ArcadeObject.h, ObjectPicker.h) | `CollisionCallback` | 2 | ArcadeObject::BuildCollision and ObjectPicker both store the callback in `CollisionObject::onHitCallback` (+0x88), which CollisionObject.h declares as `CollisionCallback`. |
+| T5 | `UnknownSceneResourceManager` (SceneManager.h) | `ResourceManager` | 2 | Typedef of ResourceManager. |
+| T6 | `UnknownWreckerSkeleton` (Wrecker.h) | `SoultreeObject` | 2 | Typedef of SoultreeObject. |
+
+A typedef mangles as its target, so T1-T6 change no symbol. D renames
+`?GetCurrentTexture@DialogUIAnimView@@QAEHXZ` to
+`?GetCurrentTexture@UIAnim@@QAEPAVTextureMap@@XZ`, and E renames `?LoadTrack@Track@@QAEHPAVFileStream@@PAX1PAH2@Z` to
+`?LoadTrack@Track@@QAEHPAVFileStream@@PAURaceGate@@1PAH2@Z`.
+
+Windows (a dash means all six hold):
+
+| Set | Result |
+|---|---|
+| C, forward declaration in Game.h | CreateRacers 13394, DrawSelection 1029 |
+| C, Game.h includes HiResMeter.h | CreateRacers 13394, DrawSelection 1025 |
+| C, extern in HiResMeter.h | CreateRacers 13394, DrawSelection 1029 |
+| D | CreateRacers 13394 |
+| E | - |
+| F, by-value call | UpdateSuspensionProbe 0x00514550 2566 -> 2467 of 4258 |
+| T1, T2, T4, T5, T6 (each alone) | CreateRacers 13394 |
+| T3a, T3b | - |
+| T4+T5, T4+T6, T5+T6 | CreateRacers 13394 |
+| T4+T5+T6, T3a+T4+T5+T6, T3+T4+T5+T6 | - |
+| D+T1..T6, D+T1..T6+E | - |
+
+Full builds of the sets that hold, and of each single candidate (259
+objects; object names as in work/game-build):
+
+| Set | Objects that are not identical apart from names |
+|---|---|
+| D | DlgProcs, KrustyUI (COMDAT order); BikeRace (CreateRacers bytes) |
+| E | SoulTreePhysics, BikeRace, KrustyUI (COMDAT order) |
+| T1, T2 | SoulTreePhysics, DlgProcs, KrustyUI (COMDAT order); BikeRace (CreateRacers bytes) |
+| T3a | SoulTreePhysics, BikeRace (COMDAT order) |
+| T3b | DlgProcs, KrustyUI (COMDAT order) |
+| T4, T5, T6 (each alone) | BikeRace (CreateRacers bytes) |
+| T4+T5+T6 | BikeRace (COMDAT order: DemoDlg's RTTI records move ahead of VCRInterface's) |
+| T3a+T4+T5+T6 | SoulTreePhysics, BikeRace (COMDAT order) |
+| T3+T4+T5+T6 | SoulTreePhysics, BikeRace, DlgProcs, KrustyUI (COMDAT order) |
+| D+T1..T6+E | BikeRace, DlgProcs, KrustyUI (dialog RTTI records), SoulTreePhysics (SoultreePhysicsObject vtordisp thunks), VisibilityQuadTree (QuadTree RTTI) (COMDAT order); mcm2.exe differs in 1018 bytes |
+
+Every COMDAT-order row also changes the linked mcm2.exe beyond its
+timestamp. The order is not a declaration-count window. KrustyUI.cpp and
+DlgProcs.cpp keep their COMDAT order only with no extra declaration:
+prefixing 1 to 299 (KrustyUI) or 1 to 63 (DlgProcs) typedefs moves it every
+time. BikeRace.cpp keeps it at 0, 2, 6, 7, 13, 34, 37, 40 and 59 prefixed
+typedefs. One observation, not proven: T3a reorders the units where
+SoultreeObject.h's typedef is the first declaration of the name
+(SoulTreePhysics, BikeRace), but not KrustyUI, where FileStream.h declares it
+first.
+
+- C stays: DrawSelection moves with every spelling, and its headers hold no
+  other retirement to pair with.
+- F stays: the by-value call moves UpdateSuspensionProbe's frame slots.
+- D, E and T1-T6 retired together (the D+T1..T6+E row); none of them
+  holds the windows alone.
+- `FollowCameraJoystickDeviceView` (FollowCamera.h) stays as tier-2
+  evidence of a separate declaration, not a duplicate. FollowCamera's slot
+  45 (0x00463a30) tests only `al` of slot 4's result (0x00463d1b,
+  0x004641dc, 0x004647a6). PCJoystickDevice::GetPovDirection 0x004c3ba0
+  returns a full int, which JoystickDevice.h declares, so the bool
+  declaration is what FollowCamera.cpp saw.

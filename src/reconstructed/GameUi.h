@@ -67,8 +67,8 @@ public:
 
 // RTTI: UIAnim : BaseObject (vtable 0x00552ccc; 0xf8 bytes, new'd at
 // gameui.cpp line 0xc10). A control's image for one state: up to 49
-// UIFrames played in turn. DlgProcs.h's DialogUIAnimView is the same
-// object.
+// UIFrames played in turn. The image FindSectionObject returns
+// (0x0046e9a0) is one.
 class UIAnim : public BaseObject {
 public:
     UIAnim(void* textures, void* palette);    // 0x00472e30

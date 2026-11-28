@@ -223,16 +223,6 @@ public:
     virtual int OnControlPress(ControlEvent* event, InputButtonState* entry);       // 0x00455ae0
 };
 
-// The image a dialog resource names (UIDialog 0x0046e9a0 returns its entry);
-// it is a UIAnim (GameUi.h). Deferred: deleting this view alone moves
-// FillFileList 0x4f17a0 (2254) and CreateRacers 0x419970 (13394). Rechecked
-// 2026-11-28: with the OptionProcs.h and PeakHold folds all windows hold, but
-// adding it to those and the soultree-surface fold moves CreateRacers again.
-class DialogUIAnimView {
-public:
-    int GetCurrentTexture();              // 0x00472f90: the current frame's texture
-};
-
 // 0x0059adfc: the loading dialog's timer events since EventManager::LoadEvent
 // succeeded (Tick then adds the timer, AddTimer(0, 100, 0); the dialog
 // ends at 10);

@@ -103,7 +103,7 @@ static inline void ScaleVec3(Vector3* v, float scale)
     v->z *= scale;
 }
 
-int Track::LoadTrack(FileStream* stream, void* start, void* finish, int* hasStart,
+int Track::LoadTrack(FileStream* stream, RaceGate* start, RaceGate* finish, int* hasStart,
                      int* hasFinish)
 {
     int count = 0;
@@ -249,7 +249,7 @@ int Track::LoadTrack(FileStream* stream, void* start, void* finish, int* hasStar
             nodes[index]->links[slot] = (TrackNode*)target;
         } else if (chunk == 15) {
             *hasStart = 1;
-            RaceGate* probe = (RaceGate*)start;
+            RaceGate* probe = start;
             stream->Read(&probe->center.x, 4, 1);
             stream->Read(&probe->center.y, 4, 1);
             stream->Read(&probe->center.z, 4, 1);
@@ -267,7 +267,7 @@ int Track::LoadTrack(FileStream* stream, void* start, void* finish, int* hasStar
             probe->center.z = probe->center.z * scale + offsetZ;
         } else if (chunk == 16) {
             *hasFinish = 1;
-            RaceGate* probe = (RaceGate*)finish;
+            RaceGate* probe = finish;
             stream->Read(&probe->center.x, 4, 1);
             stream->Read(&probe->center.y, 4, 1);
             stream->Read(&probe->center.z, 4, 1);
@@ -298,12 +298,12 @@ int Track::LoadTrack(FileStream* stream, void* start, void* finish, int* hasStar
     startNode = nodes[0];
     DebugFree(nodes, __FILE__, 315);
     if (*hasStart) {
-        RaceGate* probe = (RaceGate*)start;
+        RaceGate* probe = start;
         probe->height = 150.0f;
         ClosestPointOnTrack(probe->center, &probe->trackPos, 0);
     }
     if (*hasFinish) {
-        RaceGate* probe = (RaceGate*)finish;
+        RaceGate* probe = finish;
         probe->height = 150.0f;
         ClosestPointOnTrack(probe->center, &probe->trackPos, 0);
     }

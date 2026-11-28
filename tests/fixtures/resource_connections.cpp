@@ -6,8 +6,8 @@
 // Both historical include paths must agree on the concrete storage used by
 // Scene's stack objects and by resources returned from FindItem.
 typedef char ManagerSize[sizeof(ResourceManager) == 0x18 ? 1 : -1];
-typedef char SceneManagerSize[sizeof(UnknownSceneResourceManager) == 0x18 ? 1 : -1];
-typedef char ItemSize[sizeof(UnknownResourceEntry) == 0x20 ? 1 : -1];
+typedef char SceneManagerSize[sizeof(ResourceManager) == 0x18 ? 1 : -1];
+typedef char ItemSize[sizeof(ResourceItem) == 0x20 ? 1 : -1];
 typedef char ManagerArchives[offsetof(ResourceManager, archives) == 0x10 ? 1 : -1];
 typedef char ManagerItems[offsetof(ResourceManager, items) == 0x14 ? 1 : -1];
 typedef char ItemObject[offsetof(ResourceItem, object) == 0x10 ? 1 : -1];
@@ -15,7 +15,7 @@ typedef char ItemArchive[offsetof(ResourceItem, archive) == 0x14 ? 1 : -1];
 typedef char ItemOffset[offsetof(ResourceItem, offset) == 0x18 ? 1 : -1];
 
 // Compile-time type identity, including lifecycle and pointer return types.
-void CheckResourceTypes(UnknownSceneResourceManager* manager)
+void CheckResourceTypes(ResourceManager* manager)
 {
     ResourceManager* same = manager;
     ResourceItem* (ResourceManager::*find)(const char*, int) =
@@ -24,6 +24,6 @@ void CheckResourceTypes(UnknownSceneResourceManager* manager)
         &ResourceManager::RemoveArchiveItems;
     int (ResourceManager::*add)(const char*, void*) =
         &ResourceManager::AddObject;
-    UnknownResourceEntry* entry = (same->*find)("", 0);
+    ResourceItem* entry = (same->*find)("", 0);
     ResourceItem* item = entry;
 }

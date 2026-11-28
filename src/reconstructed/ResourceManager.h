@@ -12,8 +12,7 @@ class FileStream;
 // RTTI: ResourceItem : BaseObject (vtable 0x00557858, COL 0x0055ec78), 0x20
 // bytes (operator new(0x20) at 0x004e91e1, 0x004e957f, 0x004e9718). One
 // named file: the archive holding it and where, or the object it was
-// loaded as. UnknownResourceEntry (ResourceEntry.h) is a legacy
-// alias of this same declaration.
+// loaded as.
 class ResourceItem : public BaseObject {
 public:
     ResourceItem();                       // 0x004e8d70

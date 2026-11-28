@@ -150,7 +150,7 @@ SoundRefillNotifier::~SoundRefillNotifier() {
 // epilogues.
 Sound* LoadEntrySound(SoundGroup* group, const char* name, int flags, int controls, int duplicates,
                       int streamBytes) {
-    UnknownResourceEntry* entry = g_ResourceManager->FindItem(name, 0);
+    ResourceItem* entry = g_ResourceManager->FindItem(name, 0);
     if (!entry)
         return 0;
     Sound* sound = new (__FILE__, 186) Sound(group, 1);
@@ -834,7 +834,7 @@ int Sound::FillBufferFromFile(DirectSoundBuffer** buffer) {
     if (!buffer)
         return 0;
     if (isPacked) {
-        UnknownResourceEntry* entry = g_ResourceManager->FindItem(soundName, 0);
+        ResourceItem* entry = g_ResourceManager->FindItem(soundName, 0);
         if (!entry)
             return 0;
         entry->archive->Seek(entry->offset, 0, 0);

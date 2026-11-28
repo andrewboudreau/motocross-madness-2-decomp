@@ -1305,7 +1305,7 @@ void KrustyBike::CreateWrecker()
     wrecker->AddIndexedAnimation((int)riderCharacter->FindMotion(s_KrustyTricks[5].name, 1));
     wrecker->AddIgnoredObject((CollisionObject*)frontWheel);
     wrecker->AddIgnoredObject((CollisionObject*)rearWheel);
-    wrecker->SetPushBox((UnknownWreckerSkeleton*)modelNode->firstChild, Vector3(0.0f, 2.0f, 0.0f), Vector3(0.5f, 1.5f, 3.0f));
+    wrecker->SetPushBox((SoultreeObject*)modelNode->firstChild, Vector3(0.0f, 2.0f, 0.0f), Vector3(0.5f, 1.5f, 3.0f));
 }
 
 // Destructor body (0x00491540, reached through the vbase-adjusted scalar deleting

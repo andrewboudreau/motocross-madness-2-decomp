@@ -710,7 +710,7 @@ int Wrecker::OnControlPress(ControlEvent* event, InputButtonState* entry) {
     return GameObject::OnControlPress(event, entry);
 }
 
-void Wrecker::SetPushBox(UnknownWreckerSkeleton* frame, Vector3 center, Vector3 halfExtents) {
+void Wrecker::SetPushBox(SoultreeObject* frame, Vector3 center, Vector3 halfExtents) {
     boxCenter = center;
     boxHalfExtents = halfExtents;
     boxFrame = frame;

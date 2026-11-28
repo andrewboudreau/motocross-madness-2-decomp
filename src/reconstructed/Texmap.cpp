@@ -52,7 +52,7 @@ TextureMap* TerrainLoadTexture(TextureMapManager* manager, const char* name, int
     int dataSize;
     if (choice)
         manager = choice->manager;
-    UnknownResourceEntry* entry = g_ResourceManager->FindItem(name, 0);
+    ResourceItem* entry = g_ResourceManager->FindItem(name, 0);
     if (entry) {
         if (entry->object) {
             if (addRef)

@@ -1853,9 +1853,8 @@ void LoadingDlg::HandleEvent(DialogEvent* event) {
         UIProgressBar* bar = new(__FILE__, 2878) UIProgressBar(0, (CameraRect*)area->bounds, this);
         AddControl(bar, 0, 0);
         bar->SetName("ProgressBar");
-        DialogUIAnimView* image = (DialogUIAnimView*)FindSectionObject("BlueBar");
-        bar->SetBarTexture(reinterpret_cast<int>(
-            reinterpret_cast<UIAnim*>(image)->GetCurrentTexture()), 0);
+        UIAnim* image = (UIAnim*)FindSectionObject("BlueBar");
+        bar->SetBarTexture(reinterpret_cast<int>(image->GetCurrentTexture()), 0);
         bar->stepCount = 20;
         bar->showPercentage = 0;
         area->Show(0, 1);

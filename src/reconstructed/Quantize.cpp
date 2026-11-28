@@ -7,7 +7,7 @@
 
 // 0x004dddd0
 ColorMapper* ColorMapper::LoadShared(const char* name) {
-    UnknownResourceEntry* entry = g_ResourceManager->FindItem(name, 0);
+    ResourceItem* entry = g_ResourceManager->FindItem(name, 0);
     ColorMapper* mapper;
 
     if (!entry)

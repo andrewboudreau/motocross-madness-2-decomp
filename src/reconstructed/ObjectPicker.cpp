@@ -88,7 +88,7 @@ int ObjectPicker::PickAt(int x, int y) {
 
 // 0x004b0210
 ObjectPicker* ObjectPicker::Create(void* target, TextureMapManager* textures,
-                                                  UnknownPickCallback callback, GameCursor* cursor) {
+                                                  CollisionCallback callback, GameCursor* cursor) {
     Vector3 segment[2];
 
     GameObject::SetRenderContext(target);

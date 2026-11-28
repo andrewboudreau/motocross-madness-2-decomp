@@ -11,7 +11,7 @@
 
 // 0x004b6b30
 Palette8* Palette8::LoadShared(const char* name) {
-    UnknownResourceEntry* entry = g_ResourceManager->FindItem(name, 0);
+    ResourceItem* entry = g_ResourceManager->FindItem(name, 0);
     Palette8* palette;
 
     if (!entry)

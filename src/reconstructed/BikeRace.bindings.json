@@ -301,7 +301,7 @@
   "?FindEntryByFileName@Scene@@QAEPAVCollisionCharacter@@PBDPAH@Z": "0x004eaec0",
   "?GetRacer@KrustyVCR@@QAEXPAHPADH11111000@Z": "0x0049c1e0",
   "?Load@VCRFile@@QAEXPAD0@Z": "0x00524b80",
-  "?LoadTrack@Track@@QAEHPAVFileStream@@PAX1PAH2@Z": "0x00515ed0",
+  "?LoadTrack@Track@@QAEHPAVFileStream@@PAURaceGate@@1PAH2@Z": "0x00515ed0",
   "?MakeRandomNames@KrustyUI@@QAEXPAPBDH@Z": "0x0049b020",
   "?OpenArchiveFile@SceneArchiveFinder@@QAEHPAVFileStream@@PBD1H@Z": "0x004e9cd0",
   "?PaintNumber@BikeNumberPainter@@QAEXPAVD3DIMSoultreeObject@@H@Z": "0x00417670",

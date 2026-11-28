@@ -20,7 +20,9 @@ class LightManager;
 struct TextureContext;
 class CollisionObject;
 class D3DIMSoultreeObject;
-typedef void (*UnknownPickCallback)(CollisionObject* self, CollisionObject* other);
+// The same declaration as CollisionObject.h's: BuildCollision stores the
+// callback in CollisionObject::onHitCallback (+0x88).
+typedef void (*CollisionCallback)(CollisionObject* self, CollisionObject* other);
 
 class ArcadeObject : public GameObject {
 public:
@@ -40,7 +42,7 @@ public:
     void SetAxes(const Vector3* axisZ, const Vector3* axisY, int orthogonalize, int keepZ);
     // 0x00401540 (ret 0x18): builds the collision object (line 154) from
     // "<name>.col" when the archive has it, under the "Collision" category.
-    int BuildCollision(const char* name, int value, UnknownPickCallback callback, void* context,
+    int BuildCollision(const char* name, int value, CollisionCallback callback, void* context,
                               unsigned char a, unsigned char b);
     // 0x004017a0 (ret 0x10): spins around `axis` at `speed` degrees per unit time.
     void StartSpin(Vector3 axis, float speed);

@@ -983,7 +983,7 @@ int EcoSystem::ReadEsb(const char* path, FileStream* stream) {
     int i;
     esbStreamInArchive = 0;
     if (!stream) {
-        UnknownResourceEntry* entry = g_ResourceManager->FindItem(path, 1);
+        ResourceItem* entry = g_ResourceManager->FindItem(path, 1);
         if (!entry) {
             stream = new(__FILE__, 0x520) FileStream(g_ResourceManager);
             if (!stream->Open(path, "rb", 0)) {
@@ -2034,7 +2034,7 @@ int PreloadEcosystem(TextureMapManager* textures, char* path, FileStream* stream
         int collisionCount;
         FileStream* esb = stream;
         if (!esb) {
-            UnknownResourceEntry* entry = g_ResourceManager->FindItem(path, 1);
+            ResourceItem* entry = g_ResourceManager->FindItem(path, 1);
             if (!entry) {
                 esb = new(__FILE__, 0xaf8) FileStream(g_ResourceManager);
                 if (!esb->Open(path, "rb", 0)) {

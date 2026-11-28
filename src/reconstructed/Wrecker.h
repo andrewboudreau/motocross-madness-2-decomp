@@ -17,7 +17,6 @@
 #include "../krusty2/collision/CollisionObject.h"
 
 class SoultreeObject;
-typedef SoultreeObject UnknownWreckerSkeleton;
 
 // Object at Wrecker+0x38: RTTI ConstraintMethodCollisionModel (new 0x10c at
 // line 0x68, constructor 0x0043b8d0 writes vtables 0x00551260 at +0 and
@@ -116,7 +115,7 @@ public:
     int AddIndexedAnimation(int value);              // appends to indexedAnimations, returns its index
     void AddIgnoredObject(CollisionObject* object); // appends to ignoreObjects
     void EndWreck();                  // 0x005327c0: back to state 0, the pose reset
-    void SetPushBox(UnknownWreckerSkeleton* frame, Vector3 center, Vector3 halfExtents); // 0x005328b0: boxFrame/boxCenter/boxHalfExtents
+    void SetPushBox(SoultreeObject* frame, Vector3 center, Vector3 halfExtents); // 0x005328b0: boxFrame/boxCenter/boxHalfExtents
     void PushProbesOutOfBox(float frameTime); // 0x005329e0: pushImpulse (near miss)
     void AddProbe(Vector3 offset, int bone); // 0x00532900: a probe point and its position/hit slots
     void SprayContactParticles(Vector3 a, Vector3 b, Vector3 normal, float frameTime);
@@ -146,7 +145,7 @@ public:
     int hadContact;                           // +0xac
     int contactThisFrame;                     // +0xb0
     int carryRiderPose;        // +0xb4 slot 10 carries the rider's root over by poseNode's motion
-    UnknownWreckerSkeleton* poseNode; // +0xb8
+    SoultreeObject* poseNode; // +0xb8
     Vector3 linearStep;        // +0xbc
     Vector3 angularStep;       // +0xc8
     int pendingAnimation;      // +0xd4
@@ -154,7 +153,7 @@ public:
     Vector3 hitCenter;         // +0xdc
     Vector3 boxCenter;         // +0xe8
     Vector3 boxHalfExtents;    // +0xf4
-    UnknownWreckerSkeleton* boxFrame; // +0x100 space of the box boxCenter/boxHalfExtents
+    SoultreeObject* boxFrame; // +0x100 space of the box boxCenter/boxHalfExtents
     Vector3* probePositions;   // +0x104 one per collision-model probe
     int* probeHits;            // +0x108 one per collision-model probe
     Vector3 pushImpulse;       // +0x10c

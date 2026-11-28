@@ -30,7 +30,6 @@
 
 class ParameterBlock;
 class FileStream;
-typedef FileStream UnknownParameterStream;
 
 #include "../broadphase/QuadTreeObject.h"   // QuadTreeObject (+0)
 #include "GameObject.h"                    // GameObject (+12)
