@@ -35,7 +35,7 @@
     "src/krusty2/vehicle/KrustyBike.cpp": {
       "sections": 271,
       "relocations": 1443,
-      "sha256": "a9d4e1305cdaa3ec6dac435e33fc30ad421c21124063d5a10b2d52b9e2a0d1c0"
+      "sha256": "c2722293f05e413155586bf87578fbe148d9a0f8f0ff3afcafc49946c00506be"
     },
     "src/krusty2/collision/CollisionObject.cpp": {
       "sections": 136,

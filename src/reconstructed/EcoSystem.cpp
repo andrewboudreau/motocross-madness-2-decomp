@@ -1329,11 +1329,15 @@ static inline int EcoTgaIsSet(TgaFile* tga, float x, float z) {
     if (row >= height)
         row = height - 1;
     int index = row * width + column;
-    if (tga->bitsPerPixel == 32)
-        return ((unsigned char*)tga->bits)[index * 4 + 1] != 0;
-    if (tga->bitsPerPixel == 24)
-        return ((unsigned char*)tga->bits)[index * 3 + 1] != 0;
-    return (((unsigned short*)tga->bits)[index] & 0x3e0) != 0;
+    if (tga->bitsPerPixel == 32) {
+        if (((unsigned char*)tga->bits)[index * 4 + 1])
+            return 1;
+    } else if (tga->bitsPerPixel == 24) {
+        if (((unsigned char*)tga->bits)[index * 3 + 1])
+            return 1;
+    } else if (((unsigned short*)tga->bits)[index] & 0x3e0)
+        return 1;
+    return 0;
 }
 
 // 0x00459ce0: the Auto method. Places the authored objects, then draws
@@ -1354,7 +1358,10 @@ static inline int EcoTgaIsSet(TgaFile* tga, float x, float z) {
 // placement draw is open. The definition TGA is therefore weighted in retail's
 // order (SampleEcoProbabilityTgaWeighted), at a small cost in linked score (VC6
 // reallocates ebx/ebp across the body): behaviour over code shape.
-// Not exact (366 of 3257 bytes in place; docs/ECOSYSTEM.md).
+// The cluster test returns 1 inside each TGA format branch, so every format
+// branches in place as retail does (`return bits[..] != 0` materialised 0/1).
+// Not exact (508 of 3257 bytes in place; scalar slots, the repeated `if (mode)`
+// test and the cluster loop rotation differ; docs/ECOSYSTEM.md).
 int EcoSystem::GenerateObjects(int checkCodes) {
     TgaFile* tgas[256];
     float definitionIndex[256];
@@ -1521,10 +1528,10 @@ int EcoSystem::GenerateObjects(int checkCodes) {
         if (j != clusterCount)
             continue;
         for (j = 0; j < clusterCount; j++) {
-            if (clusterCount == 1)
-                probe = position;
-            else
+            if (clusterCount != 1)
                 probe = Vector3(position.x + cluster[j].x, cluster[j].y, position.z + cluster[j].z);
+            else
+                probe = position;
             groundTerrain->QueryGround(reinterpret_cast<TerrainVec3*>(&probe), 0, 0, 0);
             code = g_collisionQuadTree->ComputeCode(probe.x - radius, probe.z - radius, probe.x + radius,
                                                     probe.z + radius);

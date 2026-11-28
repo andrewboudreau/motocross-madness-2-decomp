@@ -38,7 +38,7 @@ PARTIAL = [
     ('src/krusty2/vehicle/KrustyBike.cpp', 'FindPlacement@KrustyBike', 4791568, 1296, 1296, 548, '177e575d9440c2edf215c83c48a6b94d43a5e3dbb3b1280061429e44149630a4'),
     ('src/krusty2/vehicle/KrustyBike.cpp', 'SendStateDelta@KrustyBike', 4795088, 2315, 2312, 192, '1941ddbc72fdfd7b01b5ad4ea65fcace024e8e828a4019450c91e9f4d1fb6a95'),
     ('src/krusty2/vehicle/KrustyBike.cpp', 'InterpolateNetworkState@KrustyBike', 4798048, 8545, 8558, 2305, 'ffc638804e115abac59baeed51fe496e2c2167f5f006b1c337aaee4f7e249815'),
-    ('src/krusty2/vehicle/KrustyBike.cpp', 'UpdateRiderPose@KrustyBike', 4779680, 2920, 2952, 608, '1bbe35c0f4249dd69e1255c94f129b84d7d0f79ae2e94173ce021cf0a3a4b87c'),
+    ('src/krusty2/vehicle/KrustyBike.cpp', 'UpdateRiderPose@KrustyBike', 4779680, 2920, 2964, 609, 'cfe93dcb45da6ddbf6e0ef31d7a7f34c8193469384616bb789c6d1334bb84b2a'),
 ]
 
 

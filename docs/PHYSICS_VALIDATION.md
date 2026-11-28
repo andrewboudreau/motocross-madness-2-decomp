@@ -691,7 +691,7 @@ Tire unit's exact targets (promoted from `samples/physics/tire/`):
   cross-jumping it to the last call site. `0x0048e3e0` rounds with `fistp`
   and is compiled from its /QIfist sample. Slot 102 `0x0048eea0` (2920 bytes, the head-turn
   update) is a partial: calls, frame and constants match; branch cross-jumping,
-  the trick-chain switch tails and one spilled clamp differ. The loader `0x0048fc80` (5.4 KB, 31 argument
+  the trick-chain switch tails and one else block's placement differ. The loader `0x0048fc80` (5.4 KB, 31 argument
   dwords) is exact and the network update `0x00493660` (8.5 KB) is a partial.
 - TerrainShadow.cpp (`samples/physics/shadow`): slot 14 `0x0050a1a0` is exact
   (D3DIMSoultreeShadow slot 14's draw of the +0x34 vertices without the world

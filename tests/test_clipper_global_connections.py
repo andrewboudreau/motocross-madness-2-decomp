@@ -216,7 +216,9 @@ class ClipperGlobalConnectionsTests(unittest.TestCase):
             # and the rewritten BuildFaceGeometry differs: three more relocations.
             # BuildFaceGeometry's own promotion keeps all 41 of its relocations.
             # Vegetation::GetCollisionObject brings its five relocations into EcoSystem.cpp.
-            self.assertEqual(sum(row['relocations'] for row in pins['objects'].values()), 4596)
+            # GenerateObjects' in-place cluster test reloads g_collisionQuadTree once more
+            # (13 references, as retail).
+            self.assertEqual(sum(row['relocations'] for row in pins['objects'].values()), 4597)
         print('Clipper global:', strict, 'strict checks; 10 whole objects; 46 retail pointer loads; storage remains unresolved')
 
 

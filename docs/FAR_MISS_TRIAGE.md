@@ -77,7 +77,7 @@ the function were wrong, not a finding that it is.
 | 8 | `0x00463a30` | FollowCamera::ProcessCameraInput | src/reconstructed/FollowCamera.cpp:352 | 927/4058; index 903/4042 | R | low | yes, same file (0.982) | 313 | 1088/1080 insns, same call, store and branch counts; 34 masked diffs spread over the keyboard/joystick arms. |
 | 9 | `0x00413200` | KrustyBike::SimulateAIFrame | src/krusty2/vehicle/BikeAI.cpp | 2153/4112 (was 2044) | R | low | yes, same file (0.991) | 207 | 1122/1120 insns, frame 0x74 equal, 24 masked diffs: a/b/c slot offsets, operand order of the second lever cross, lean clamp kept on the x87 stack. |
 | 10 | `0x00425900` | BoxCapsuleOverlap | src/krusty2/bvh/BoundingBoxTreeQuery.cpp:264 | 2450/4321 | R | low | yes, same file (0.995) | 187 | 1301/1300 insns, 8 masked diffs: retail calls DotProduct (0x40ae30) in the seventh normalisation where the candidate expands it (26 vs 27 calls), two fxch, and a permuted frame that accounts for most of the byte gap. |
-| 11 | `0x00459ce0` | EcoSystem::GenerateObjects | src/reconstructed/EcoSystem.cpp:1315 | 366/3257 | S | low | yes, src/reconstructed/EcoSystem.cpp (0.914) | 179 | 3300 vs 3257 B, 68 vs 72 conditional jumps: the candidate materialises `word & 0x3e0` as 0/1 (`neg/sbb/neg`) and tests it later, retail tests in place and branches; plus slot order. |
+| 11 | `0x00459ce0` | EcoSystem::GenerateObjects | src/reconstructed/EcoSystem.cpp:1358 | 508/3257 (was 366; aligned 648 -> 741 of 904) | R | low, emu 0/1200 differ | yes, src/reconstructed/EcoSystem.cpp (0.914) | 179 | Fixed: the cluster test branches in place in every TGA format (72 conditional jumps as retail; `EcoTgaIsSet` returns 1 inside each branch). Left: 3266 vs 3257 B, scalar slot order and register choice, VC6 threading the `mode` arms past the `if (mode)` test retail repeats, the cluster loop entered without retail's rotation. |
 | 12 | `0x00514550` | UpdateSuspensionProbe | src/krusty2/tire/Tire.cpp:642 | 2566/4258 | R | med | yes, same file (Vehicle.cpp calls it directly) | 169 | 1215/1215 insns, frame 0xc0 equal, same calls and stores; 16 masked diffs: four call/ctor temporaries in `rolled`'s slot, the owner branch's late pointer load, lateral cross load order. |
 | 13 | `0x00414370` | KrustyBike::UpdateAIRacingLine | src/krusty2/vehicle/BikeAI.cpp | 782/4802 (was 645) | S | low | yes, same file (0.951) | 166 | Unit body (the former bring-up's) 1294/1302 insns, 53 masked hunks: retail reloads `statusNode->nextGate` at 0x4149e2 where VC6 keeps it in edi, and schedules the vector copies and setup stores in another order. Stores and calls agree. |
 | 14 | `0x0046a920` | UIDialog::ReadDialogResource | src/reconstructed/GameUi.cpp | 1615/16130 (the sample form, without the Set_Default FontName fix, was 1627); index 684/2323 (masked) | S | low | yes, same file (0.967) | 145 | True extent is 16120 B (the index row says 2323). 4415/4418 insns, same 417 calls; frame 0x9bf4 vs 0x9c74. Header: retail has an unreferenced 0x80-byte local no source form reproduces, and keeps the control in ebx. |
@@ -89,7 +89,7 @@ the function were wrong, not a finding that it is.
 | 20 | `0x0048b100` | VisualCue::Tick | src/reconstructed/Krusty3DObjects.cpp:286 | 390/2816; index 401/2820 | S | low | yes, same file (0.932) | 121 | Retail gives the two early hide returns their own epilogues and +0x30 stores (6 vs 4); the candidate shares one return and caches 0 in ebx (retail edi). 2026-11-28, all still 401: the first hide as one `!cycleCues && (...)` test, as an empty then-arm with the hide in `else`, case 2/3's onTrack hide as an `else` arm around the placement. |
 | 21 | `0x004c69c0` | PCTextureMap::CreateSurface | src/reconstructed/PCTextureMap.cpp:269 | 518/2033; index 429/894 (masked) | R | low, no emu case | yes, samples/render/TextureSurfaceCreate.cpp (0.957) | 121 | 577/579 insns, same 32 calls and 34 stores; 49 masked diffs. |
 | 22 | `0x004a70c0` | Character::AdvanceMotionInterpolated | src/krusty2/motion/Motnctrl.cpp:767 | 307/3333; index 234/3412 | S | low | yes, src/krusty2/motion/Motnctrl.cpp (0.905) | 121 | Frame 0x2d0 vs 0x2dc, 67 direct calls vs 68: retail keeps the blend loop's unused sums as operator calls; `this` in edi vs esi. |
-| 23 | `0x0048eea0` | KrustyBike::UpdateRiderPose | src/krusty2/vehicle/KrustyBike.cpp:521 | 608/2952 | S | low | yes, same file (0.971) | 117 | Frame 0x50 exact. Tail merging of the head-turn arms differs (the candidate duplicates the +0x1554/+0x1558 stores retail shares), switch compare polarity, crash clamp spill. |
+| 23 | `0x0048eea0` | KrustyBike::UpdateRiderPose | src/krusty2/vehicle/KrustyBike.cpp:530 | 609/2952 (was 608; aligned 732 -> 740 of 753) | S | low, emu 0/1200 differ | yes, same file (0.971) | 117 | Frame 0x50 exact. Tail merging of the head-turn arms differs (the candidate duplicates the +0x1554/+0x1558 stores retail shares), switch compare polarity. The crash clamp spill is fixed: Bike's min(max(t, 0.25), 0.75) idiom. |
 | 24 | `0x0042fd80` | CarProcedural::Tick | src/reconstructed/CarProcedural.cpp:331 | 604/2909 | R | med | yes, src/reconstructed/CarProcedural.cpp (0.941) | 116 | 780/782 insns, frame 0xdc equal, same 31 calls and 35 stores; 81 masked diffs: steering clamp memory local, load order in the `back` normalisation and blend, argument push scheduling. |
 | 25 | `0x004e7d60` | VCRInterface::Tick | src/reconstructed/Recorder.cpp:444 | 270/2448; index 272/2448 | R | low | yes, same file (0.960) | 109 | 799/792 insns, same 62 calls and 24 stores; 54 masked diffs, slot order. |
 | 26 | `0x004e9030` | ResourceManager::AddArchive | src/reconstructed/ResourceManager.cpp:123 | 120/804; index 100/804 | R | low, no emu case | yes, same file (0.991) | 103 | 265/266 insns, 5 diffs, all from retail homing `archive` in the `new` temporary's slot. |
@@ -265,12 +265,14 @@ would plausibly write, singled out by the bytes).
     temporary operand, or the inline budget running out by that point). The
     permuted frame, which accounts for most of the gap, may follow from it.
 
-11. **0x00459ce0 EcoSystem::GenerateObjects** (323/3300).
-    Confirmed: the candidate materialises `word & 0x3e0` as a 0/1 value and
-    tests it later; retail tests in place and branches (68 against 72
-    conditional jumps). Next: remove the boolean local and write the mask test
-    inside each `if` that uses it (strong inference that retail's source
-    repeated the test, since retail has four more branches).
+11. **0x00459ce0 EcoSystem::GenerateObjects** (508/3257, was 366).
+    Done: `EcoTgaIsSet` returns 1 from inside each TGA format branch, so VC6
+    branches in place on every format (72 conditional jumps, as retail) instead
+    of materialising `!= 0` / `& 0x3e0` as 0/1; the placement loop tests
+    `clusterCount != 1` first (retail lays out the cluster copy first). Emu
+    0/1200 differ. Next: the scalar slot grouping and VC6 threading the
+    `mode == 5/6` arms past the `if (mode)` test retail repeats (sequential ifs
+    are inert).
 
 12. **0x00514550 UpdateSuspensionProbe** (2566/4258, medium risk).
     Confirmed: 1215/1215 instructions, frame 0xc0 equal, 16 masked diffs: four

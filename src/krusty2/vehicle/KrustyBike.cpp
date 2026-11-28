@@ -504,6 +504,7 @@ static inline int KbTrickChains(int trick, int input)
 }
 
 static inline float KbMinF(float a, float b) { return a < b ? a : b; }
+static inline float KbMaxF(float a, float b) { return a > b ? a : b; }
 
 // Near miss (0x0048eea0..0x0048fa08, 2920 bytes with the 8-entry switch table at 0x0048f9e8;
 // sdiff ratio 0.955, 69 differing instruction lines): calls, the 0x50 frame, every branch,
@@ -520,13 +521,17 @@ static inline float KbMinF(float a, float b) { return a < b ? a : b; }
 // where retail has `je skip; jmp call` (an inline predicate, a blocked-predicate, per-case
 // if/return and a goto-skip switch compile identically); (3) the pending-trick else block
 // (`+0x153c = 0`) sits before the shared advance instead of after it (inverted, nested and
-// goto forms, and the advance copied into both arms, do not move it); (4) the crash path keeps
-// t on the x87 stack where retail spills it to the dead dt slot (Bike's own slot 102 spills
-// with the same text; t as a separate statement, the dt parameter itself, if/else and an
-// inline max do not).
-// Not exact (608 of 2952 bytes, 2952 against retail's 2920; calls, frame 0x50 and constants
-// match: VC6 cross-jumps the head-turn arms and the trick-chain switch tails differently, places
-// the +0x153c clear before the shared advance, and keeps the crash clamp's t on the x87 stack).
+// goto forms, and the advance copied into both arms, do not move it; so do per-case
+// StartAltTrick calls in the body, which VC6 cross-jumps case into case, and an `ok` local).
+// The crash clamp is Bike::UpdateRiderPose's min(max(t, 0.25), 0.75) through the two inline
+// helpers: retail spills t to the dead dt slot and loads it twice, once as max's result and
+// once for min's compare (the former `t > 0.25f ? KbMinF(t, 0.75f) : 0.25f` kept t on the x87
+// stack).  Tried for (1): one `head` shared by both sides merges the hold blocks into the
+// - copy (retail keeps the + copy), head/angle/target shared merges every arm (752 against
+// retail's 753 instructions, 52 differing).
+// Not exact (609 of 2952 bytes, 2964 against retail's 2920; calls, frame 0x50 and constants
+// match: VC6 cross-jumps the head-turn arms and the trick-chain switch tails differently and
+// places the +0x153c clear before the shared advance).
 void KrustyBike::UpdateRiderPose(float dt)
 {
     if (crashState || *(int*)pad_0x5B8) {
@@ -534,7 +539,8 @@ void KrustyBike::UpdateRiderPose(float dt)
             float t = -(steerState->angle / steerState->maxAngle);
             t = (t + 1.0f) * 0.25f;
             t += 0.25f;
-            poseParam = (t > 0.25f) ? KbMinF(t, 0.75f) : 0.25f;
+            t = KbMinF(KbMaxF(t, 0.25f), 0.75f);
+            poseParam = t;
         }
         D3DIMSoultreeCharacter::ApplyMotionAtPhase(bikePoseHandles[RiderPose_LeanR02], poseParam);
         return;
