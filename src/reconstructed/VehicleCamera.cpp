@@ -92,6 +92,10 @@ Vector3 VehicleCamera::TargetPoint() {
     return kVec3Zero;
 }
 
+static inline Vector3 Add(const Vector3& a, const Vector3& b) {
+    return Vector3(a.x + b.x, a.y + b.y, a.z + b.z);
+}
+
 // 0x0052bc50
 Vector3 VehicleCamera::CachedTargetPoint() {
     if (vehicleMode) {
@@ -103,10 +107,6 @@ Vector3 VehicleCamera::CachedTargetPoint() {
         targetPointCached = 1;
     }
     return cachedTargetPoint;
-}
-
-static inline Vector3 Add(const Vector3& a, const Vector3& b) {
-    return Vector3(a.x + b.x, a.y + b.y, a.z + b.z);
 }
 
 // 0x0052bcf0: places the camera beside and behind the heading, leads it by
@@ -145,24 +145,6 @@ void VehicleCamera::LookAtTargetPoint() {
     if (targetFieldOfView > 70.0f)
         targetFieldOfView = 70.0f;
     LookAt(target);
-}
-
-// 0x0052ca10: 0x0052bb60's position, led by the tracked point (slot 33)
-// scaled by dt (at most 0.2) while the camera is free to follow.
-Vector3 VehicleCamera::GetLeadTargetPoint(float dt) {
-    Vector3 result = TargetPoint();
-    if (cameraState != 7 && !g_TrackGame->paused) {
-        if (vehicleMode) {
-            if (!vehicle->crashState) {
-                float lead = 0.2f < dt ? 0.2f : dt;
-                result += GetTargetVelocity() * lead;
-            }
-        } else {
-            float lead = 0.2f < dt ? 0.2f : dt;
-            result += GetTargetVelocity() * lead;
-        }
-    }
-    return result;
 }
 
 // 0x0052bfa0: preset; distance 17 in vehicle mode, else 60.
@@ -399,6 +381,24 @@ Vector3 VehicleCamera::ComputeLookAheadPoint(unsigned char a, float dt) {
         result.y += lift;
     }
     result.y += 3.0f;
+    return result;
+}
+
+// 0x0052ca10: 0x0052bb60's position, led by the tracked point (slot 33)
+// scaled by dt (at most 0.2) while the camera is free to follow.
+Vector3 VehicleCamera::GetLeadTargetPoint(float dt) {
+    Vector3 result = TargetPoint();
+    if (cameraState != 7 && !g_TrackGame->paused) {
+        if (vehicleMode) {
+            if (!vehicle->crashState) {
+                float lead = 0.2f < dt ? 0.2f : dt;
+                result += GetTargetVelocity() * lead;
+            }
+        } else {
+            float lead = 0.2f < dt ? 0.2f : dt;
+            result += GetTargetVelocity() * lead;
+        }
+    }
     return result;
 }
 

@@ -111,6 +111,16 @@ InlineShock::~InlineShock()
 {
 }
 
+// *out = the projection of v onto `onto` (zero when `onto` is zero).  Writing through
+// an out pointer lets VC6 place the result in the dead `toPoint` slot like retail.
+static inline void ProjectInto(ShockVec3* out, const ShockVec3& v, const ShockVec3& onto)
+{
+    if (onto.x == kShockZero.x && onto.y == kShockZero.y && onto.z == kShockZero.z)
+        *out = kShockZero;
+    else
+        *out = ShockScaleCall(onto, ShockDotCall(v, onto) / ShockDotCall(onto, onto));
+}
+
 // The store to axisLength is embedded in the divisor: retail's `fld st(0); fdivr [1.0]` (the
 // only one in .text) needs it; a separate `axisLength = len;` statement gives `fld [1.0];
 // fdiv st(1)`, as do named inverse locals, `1.0f / axisLength` and parenthesised forms.
@@ -165,15 +175,6 @@ void InlineShock::Retract(float amount, const ShockCarrier* carrier)
     Shock::ClearForces();
 }
 
-// *out = the projection of v onto `onto` (zero when `onto` is zero).  Writing through
-// an out pointer lets VC6 place the result in the dead `toPoint` slot like retail.
-static inline void ProjectInto(ShockVec3* out, const ShockVec3& v, const ShockVec3& onto)
-{
-    if (onto.x == kShockZero.x && onto.y == kShockZero.y && onto.z == kShockZero.z)
-        *out = kShockZero;
-    else
-        *out = ShockScaleCall(onto, ShockDotCall(v, onto) / ShockDotCall(onto, onto));
-}
 void InlineShock::SolveContact(float dt, const ShockVec3* offset, const ShockVec3* base,
                                const ShockVec3* point, const ShockVec3* normal, float limit,
                                float* outLoad, int* outActive)
@@ -224,69 +225,6 @@ void InlineShock::Reset()
 {
     ((ShockNode*)node)->SetPosition(0.0f, 0.0f, 0.0f);
     Shock::Reset();
-}
-
-ShockVec3 ShockProject(const ShockVec3& v, const ShockVec3& onto)
-{
-    if (onto.x == kShockZero.x && onto.y == kShockZero.y && onto.z == kShockZero.z)
-        return kShockZero;
-    float scale = ShockDot(v, onto) / ShockDot(onto, onto);
-    return onto * scale;
-}
-
-RotatingShock::RotatingShock(void* name, int root, float maxAngle_, float armLength_, float stiffnessMin_,
-                             float stiffnessMax_, float dampingRatio_, float speedThreshold_,
-                             float retractScale_, int axisId_, const ShockVec3* axisOverride)
-    : Shock(name, root, stiffnessMin_, stiffnessMax_, dampingRatio_, speedThreshold_, retractScale_)
-{
-    maxAngle = maxAngle_;
-    armLengthSq = armLength_ * armLength_;
-    armLength = armLength_;
-    axisId = axisId_;
-    chord = 2.0f * (float)sin(maxAngle_ * 0.5f) * armLength_;
-    if (axisOverride) {
-        rotationAxis = *axisOverride;
-        return;
-    }
-    switch (axisId_) {
-    case 1:
-        rotationAxis = ShockVec3(-kShockAxisX.x, -kShockAxisX.y, -kShockAxisX.z);
-        break;
-    case 2:
-        rotationAxis = ShockVec3(-kShockAxisZ.x, -kShockAxisZ.y, -kShockAxisZ.z);
-        break;
-    case 3:
-        rotationAxis = kShockAxisZ;
-        break;
-    default:
-        rotationAxis = kShockAxisX;
-        break;
-    }
-}
-
-RotatingShock::~RotatingShock()
-{
-}
-
-void RotatingShock::Retract(float amount, const ShockCarrier* carrier)
-{
-    if (ratio != 0.0f) {
-        float retraction = amount * (chord / (carrier->leanCos * retractScale));
-        if (!_finite(retraction) || retraction < 0.0f)
-            return;
-        if (retraction >= length) {
-            Reset();
-            return;
-        }
-        length = length - retraction;
-        float delta = length / armLength - angle;
-        if (_finite(delta)) {
-            ((ShockNode*)node)->Rotate(rotationAxis, delta);
-            ratio = length / chord;
-            angle = delta + angle;
-        }
-    }
-    Shock::ClearForces();
 }
 
 void RotatingShock::ClampAndStep(float maxDelta, float dt)
@@ -377,4 +315,67 @@ void RotatingShock::SolveContact(float dt, const ShockVec3* axisA, const ShockVe
     }
     *outLoad = limit - ShockDotCall(*normal, stepDisplacement);
     *outActive = 1;
+}
+
+ShockVec3 ShockProject(const ShockVec3& v, const ShockVec3& onto)
+{
+    if (onto.x == kShockZero.x && onto.y == kShockZero.y && onto.z == kShockZero.z)
+        return kShockZero;
+    float scale = ShockDot(v, onto) / ShockDot(onto, onto);
+    return onto * scale;
+}
+
+RotatingShock::RotatingShock(void* name, int root, float maxAngle_, float armLength_, float stiffnessMin_,
+                             float stiffnessMax_, float dampingRatio_, float speedThreshold_,
+                             float retractScale_, int axisId_, const ShockVec3* axisOverride)
+    : Shock(name, root, stiffnessMin_, stiffnessMax_, dampingRatio_, speedThreshold_, retractScale_)
+{
+    maxAngle = maxAngle_;
+    armLengthSq = armLength_ * armLength_;
+    armLength = armLength_;
+    axisId = axisId_;
+    chord = 2.0f * (float)sin(maxAngle_ * 0.5f) * armLength_;
+    if (axisOverride) {
+        rotationAxis = *axisOverride;
+        return;
+    }
+    switch (axisId_) {
+    case 1:
+        rotationAxis = ShockVec3(-kShockAxisX.x, -kShockAxisX.y, -kShockAxisX.z);
+        break;
+    case 2:
+        rotationAxis = ShockVec3(-kShockAxisZ.x, -kShockAxisZ.y, -kShockAxisZ.z);
+        break;
+    case 3:
+        rotationAxis = kShockAxisZ;
+        break;
+    default:
+        rotationAxis = kShockAxisX;
+        break;
+    }
+}
+
+RotatingShock::~RotatingShock()
+{
+}
+
+void RotatingShock::Retract(float amount, const ShockCarrier* carrier)
+{
+    if (ratio != 0.0f) {
+        float retraction = amount * (chord / (carrier->leanCos * retractScale));
+        if (!_finite(retraction) || retraction < 0.0f)
+            return;
+        if (retraction >= length) {
+            Reset();
+            return;
+        }
+        length = length - retraction;
+        float delta = length / armLength - angle;
+        if (_finite(delta)) {
+            ((ShockNode*)node)->Rotate(rotationAxis, delta);
+            ratio = length / chord;
+            angle = delta + angle;
+        }
+    }
+    Shock::ClearForces();
 }

@@ -2,7 +2,7 @@
   "src/krusty2/tire/Tire.cpp": {
     "sections": 82,
     "relocations": 441,
-    "sha256": "2bfa3a8a3cb311f0cc81ea5f4887ec908af63f1b5c85c2def3b55d12e58f2f5f"
+    "sha256": "befb189a3a74aa2ddc452730bd6f636574595e8469feed5ca918c5daf4226c0a"
   },
   "src/krusty2/vehicle/Bike.cpp": {
     "sections": 243,

@@ -33,12 +33,6 @@ CollisionCharacter::~CollisionCharacter()
 {
 }
 
-// Slot 14 (0x00431cf0): tail call to the base implementation (0x00469360).
-int CollisionCharacter::Render3D()
-{
-    return GameObject::Render3D();
-}
-
 // Slot 10 (0x00431b30, ret 4): per-frame update.  Tier 3 semantics:
 //  * velocity = (node position - previous position) / dt, and the position is remembered;
 //  * when the collision object has a contact record (QueryCollisions), the record's vector at +0
@@ -102,4 +96,10 @@ GameObject* CollisionCharacter::Load(int context, const char* name, const char* 
     collisionObject->SetOwner(this, 0x2711);
     g_MemTagStack->Pop(prevTag);
     return GameObject::SetRenderContext((void*)context);
+}
+
+// Slot 14 (0x00431cf0): tail call to the base implementation (0x00469360).
+int CollisionCharacter::Render3D()
+{
+    return GameObject::Render3D();
 }

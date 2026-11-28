@@ -8,38 +8,11 @@
 unsigned long g_FastSqrtTable[256];       // 0x005dafe0
 unsigned char g_FastInvSqrtTable[128];    // 0x005daf5c
 
-// 0x00460b50. Returns 0 for x == 0; otherwise the result is assembled bit-wise from the
-// halved exponent and the table entry indexed by the top 8 bits of the mantissa (with the
-// exponent's parity folded into bit 23).
-float FastSqrt(float x)
-{
-    if (x == 0.0f)
-        return 0.0f;
-    unsigned long bits = *(unsigned long*)&x;
-    short exponent = (short)((bits >> 23) - 0x7f);
-    unsigned long mantissa = bits & 0x7fffff;
-    if (exponent & 1)
-        mantissa |= 0x800000;
-    exponent >>= 1;
-    *(unsigned long*)&x = g_FastSqrtTable[mantissa >> 16] | ((exponent + 0x7f) << 23);
-    return x;
-}
-
-// 0x00460c00. Table estimate then two Newton steps y = 0.5 * y * (3 - x*y*y).
-float FastInvSqrt(float x)
-{
-    unsigned long bits = *(unsigned long*)&x;
-    unsigned char e = (unsigned char)(bits >> 23);   // biased exponent byte
-    float y;
-    *(unsigned long*)&y = ((0x5f000000 - (e << 22)) & 0xff800000) |
-                          ((unsigned long)g_FastInvSqrtTable[(bits >> 17) & 0x7f] << 15);
-    y = 0.5f * y * (3.0f - x * y * y);
-    return 0.5f * y * (3.0f - x * y * y);
-}
-
-// The same unit (tier 2 by position: between FastInvSqrt and the stream code at
-// 0x00460d10, all on the same tables) also builds the tables and has an estimate-only
-// variant.  Names tier 3.
+// The same unit (tier 2 by position: inside 0x00460ad0..0x00460d06, before the stream
+// code at 0x00460d10, all on the same tables) also builds the tables and has an estimate-only variant.
+// Names tier 3. The definitions follow retail order, except that InitFastSqrtTable
+// (0x00460ae0) stays before its caller InitFastMath (0x00460ad0), which needs its
+// declaration.
 #include <math.h>
 
 float g_TrigTableScale;          // 0x005dafdc: table entries per radian
@@ -74,6 +47,23 @@ void InitFastMath()
     InitTrigTables();
 }
 
+// 0x00460b50. Returns 0 for x == 0; otherwise the result is assembled bit-wise from the
+// halved exponent and the table entry indexed by the top 8 bits of the mantissa (with the
+// exponent's parity folded into bit 23).
+float FastSqrt(float x)
+{
+    if (x == 0.0f)
+        return 0.0f;
+    unsigned long bits = *(unsigned long*)&x;
+    short exponent = (short)((bits >> 23) - 0x7f);
+    unsigned long mantissa = bits & 0x7fffff;
+    if (exponent & 1)
+        mantissa |= 0x800000;
+    exponent >>= 1;
+    *(unsigned long*)&x = g_FastSqrtTable[mantissa >> 16] | ((exponent + 0x7f) << 23);
+    return x;
+}
+
 // 0x00460bb0: fills the 128-entry reciprocal square root table from 1 / sqrt over one
 // exponent octave (mantissa top bits | 0x1f80 << 17), rounded to 8 mantissa bits.
 void InitFastInvSqrtTable()
@@ -86,6 +76,18 @@ void InitFastInvSqrtTable()
         g_FastInvSqrtTable[i] = (unsigned char)((*(unsigned long*)&r + 0x2000) >> 15);
     }
     g_FastInvSqrtTable[0x40] = 0xff;
+}
+
+// 0x00460c00. Table estimate then two Newton steps y = 0.5 * y * (3 - x*y*y).
+float FastInvSqrt(float x)
+{
+    unsigned long bits = *(unsigned long*)&x;
+    unsigned char e = (unsigned char)(bits >> 23);   // biased exponent byte
+    float y;
+    *(unsigned long*)&y = ((0x5f000000 - (e << 22)) & 0xff800000) |
+                          ((unsigned long)g_FastInvSqrtTable[(bits >> 17) & 0x7f] << 15);
+    y = 0.5f * y * (3.0f - x * y * y);
+    return 0.5f * y * (3.0f - x * y * y);
 }
 
 // 0x00460c70: the table estimate of FastInvSqrt without the Newton steps.

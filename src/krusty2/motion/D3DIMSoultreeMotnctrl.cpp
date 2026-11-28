@@ -228,38 +228,6 @@ D3DIMSoultreeCharacter::~D3DIMSoultreeCharacter()
         g_ResourceManager->SetItemObject(entry, 0);
 }
 
-// GameObject slot 4 override (0x00446640, reached through vtordisp thunk 0x004466c0): runs GameObject's
-// slot 4, then clears the four dwords at +0x1f4..+0x200 (ctor 0x004455b0 also zeroes them).
-void D3DIMSoultreeCharacter::Disable()
-{
-    GameObject::Disable();
-    d3d_field_0x1f4[0] = 0;
-    d3d_field_0x1f4[1] = 0;
-    d3d_field_0x1f4[2] = 0;
-    d3d_field_0x1f4[3] = 0;
-}
-
-// GameObject slot 5 override (0x00446620, thunk 0x004466d0): forwards to GameObject's slot 5.
-void D3DIMSoultreeCharacter::Enable()
-{
-    GameObject::Enable();
-}
-
-// Constructor 0x004455b0 (ret 8: one argument plus the hidden most-derived flag).  Builds the GameObject
-// virtual base with 1, runs Character's constructor (0x004a6780, which receives the argument) and clears
-// the D3DIM members plus Character's name table pointer.
-D3DIMSoultreeCharacter::D3DIMSoultreeCharacter(int flags) : GameObject(1), Character(flags)
-{
-    modelNode = 0;
-    sltFileName[0] = 0;
-    d3d_field_0x1f4[0] = 0;
-    d3d_field_0x1f4[1] = 0;
-    d3d_field_0x1f4[2] = 0;
-    d3d_field_0x1f4[3] = 0;
-    loadTextures = 0;
-    nodeNames = 0;
-}
-
 // The scene-node model that Character owns at +0x1a0: retail class D3DIMSoultreeObject (RTTI, vtable 0x005513ec, QuadTreeObject +0
 // and GameObject +0xc, 0x2d8 bytes).  src/krusty2/soultree/SoultreePhysicsObject.h declares it, but its slot 7
 // (0x00444560, `ret 4`) takes the object to copy from and the header declares no argument, so this TU keeps a local
@@ -292,6 +260,30 @@ public:
     int itemCount;                               // +0x294
     char pad_0x298[0x2d8 - 0x298];
 };
+
+// Helpers of slot 11 (all names tier 3).
+unsigned int ReadClock();                                // 0x004bfa80: timeBeginPeriod(1), timeGetTime, timeEndPeriod(1); result unused here
+
+// GameObject slot 5 override (0x00446620, thunk 0x004466d0): forwards to GameObject's slot 5.
+void D3DIMSoultreeCharacter::Enable()
+{
+    GameObject::Enable();
+}
+
+// Constructor 0x004455b0 (ret 8: one argument plus the hidden most-derived flag).  Builds the GameObject
+// virtual base with 1, runs Character's constructor (0x004a6780, which receives the argument) and clears
+// the D3DIM members plus Character's name table pointer.
+D3DIMSoultreeCharacter::D3DIMSoultreeCharacter(int flags) : GameObject(1), Character(flags)
+{
+    modelNode = 0;
+    sltFileName[0] = 0;
+    d3d_field_0x1f4[0] = 0;
+    d3d_field_0x1f4[1] = 0;
+    d3d_field_0x1f4[2] = 0;
+    d3d_field_0x1f4[3] = 0;
+    loadTextures = 0;
+    nodeNames = 0;
+}
 
 // slot 9 (0x00445ec0, ret 4): clones the argument character's node model, makes it a child of this object's
 // GameObject, then rebuilds the node name table (line 0x11b) and re-registers the model's nodes.
@@ -367,8 +359,6 @@ void D3DIMSoultreeCharacter::BuildModel()
     LoadVut();
 }
 
-// Helpers of slot 11 (all names tier 3).
-unsigned int ReadClock();                                // 0x004bfa80: timeBeginPeriod(1), timeGetTime, timeEndPeriod(1); result unused here
 #include "../../reconstructed/FileStream.h"
 #include "../../reconstructed/Parameterblocks.h"
 
@@ -428,4 +418,15 @@ GameObject* D3DIMSoultreeCharacter::LoadCharacter(int context, const char* path,
     delete file;
     ReadClock();
     return this;
+}
+
+// GameObject slot 4 override (0x00446640, reached through vtordisp thunk 0x004466c0): runs GameObject's
+// slot 4, then clears the four dwords at +0x1f4..+0x200 (ctor 0x004455b0 also zeroes them).
+void D3DIMSoultreeCharacter::Disable()
+{
+    GameObject::Disable();
+    d3d_field_0x1f4[0] = 0;
+    d3d_field_0x1f4[1] = 0;
+    d3d_field_0x1f4[2] = 0;
+    d3d_field_0x1f4[3] = 0;
 }

@@ -555,6 +555,12 @@ int Scene::ReadFlags(char* out, int count, const char* section, const char* key,
     return 0;
 }
 
+static inline Vector3 operator-(const Vector3& a, const Vector3& b)
+{
+    Vector3 r(a.x - b.x, a.y - b.y, a.z - b.z);
+    return r;
+}
+
 // The keywords of a light's "Type" (0x00572c28).
 static const SceneKeyword s_lightTypes[] = {
     {"Undefined", 0}, {"VertexPoint", 1}, {"ObjectPoint", 2}, {"PointNoise", 3},
@@ -573,12 +579,6 @@ static inline float Length(const Vector3& v)
     if (squared == 1.0f)
         return 1.0f;
     return 1.0f / FastInvSqrt(squared);
-}
-
-static inline Vector3 operator-(const Vector3& a, const Vector3& b)
-{
-    Vector3 r(a.x - b.x, a.y - b.y, a.z - b.z);
-    return r;
 }
 
 // v scaled to unit length (unchanged when it already is).
@@ -974,6 +974,16 @@ void Scene::ReadStadium()
     }
 }
 
+// An "ObjectShape" (0x24 bytes) or "EmitterType<n>" (0x1c bytes) keyword.
+struct SceneObjectShapeKeyword {
+    char name[0x20];
+    int value;
+};
+struct SceneEmitterTypeKeyword {
+    char name[0x18];
+    int value;
+};
+
 // SoultreeMaterial.h comes in here, after the earlier scene and light parsers:
 // declaration order affects VC6's ReadLight code.  The static-model loader and the
 // texture-accounting functions below construct and inspect materials.
@@ -997,16 +1007,6 @@ void* AddCollisionPoint(int capacity, void** points, const Vector3* position, vo
                         int* count, float friction, int surfaceOwner);
 // 0x004b5d00 (cdecl): the look and up vectors of a heading and pitch.
 int OrientationAxesFromAngles(Vector3* look, Vector3* up, float heading, float pitch, float roll);
-
-// An "ObjectShape" (0x24 bytes) or "EmitterType<n>" (0x1c bytes) keyword.
-struct SceneObjectShapeKeyword {
-    char name[0x20];
-    int value;
-};
-struct SceneEmitterTypeKeyword {
-    char name[0x18];
-    int value;
-};
 
 // The value of keyword `name` (0 when not listed).
 static inline int FindShape(const char* name, const SceneObjectShapeKeyword* table)
@@ -1729,30 +1729,6 @@ void Scene::ReadSoundSettings(const char* section, char* file, int is3D,
     params->position = Vector3(FLT_MAX, FLT_MAX, FLT_MAX);
 }
 
-// 0x004f0040
-int Scene::Render3D()
-{
-    if (visible)
-        return GameObject::Render3D();
-    return 1;
-}
-
-// 0x004f0060: control 5 toggles visible; other events go to GameObject.
-int Scene::OnControlRelease(ControlEvent* event, InputButtonState* entry)
-{
-    if (TestInputEvent(5, 0, event, 0x80)) {
-        visible = 1 - visible;
-        return 1;
-    }
-    return GameObject::OnControlRelease(event, entry) != 0;
-}
-
-// 0x004f00c0
-int Scene::OnControlPress(ControlEvent* event, InputButtonState* entry)
-{
-    return GameObject::OnControlPress(event, entry) != 0;
-}
-
 // 0x004efb20: loads the scene file into parameters and reads the
 // "SceneInfo" positions, the environment and the "Lights" section, creating
 // an emitter in `lights` for each light that emits; then the fog, resource
@@ -1859,6 +1835,30 @@ void Scene::SetDetailLevel(int level)
             }
         }
     }
+}
+
+// 0x004f0040
+int Scene::Render3D()
+{
+    if (visible)
+        return GameObject::Render3D();
+    return 1;
+}
+
+// 0x004f0060: control 5 toggles visible; other events go to GameObject.
+int Scene::OnControlRelease(ControlEvent* event, InputButtonState* entry)
+{
+    if (TestInputEvent(5, 0, event, 0x80)) {
+        visible = 1 - visible;
+        return 1;
+    }
+    return GameObject::OnControlRelease(event, entry) != 0;
+}
+
+// 0x004f00c0
+int Scene::OnControlPress(ControlEvent* event, InputButtonState* entry)
+{
+    return GameObject::OnControlPress(event, entry) != 0;
 }
 
 // 0x004f00e0

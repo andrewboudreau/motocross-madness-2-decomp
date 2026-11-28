@@ -118,6 +118,53 @@ void SoultreePhysicsBaseObject::UpdateMass(float extraWeight)
     invMass = 1.0f / bodyMass;
 }
 
+// 0x00500220 (cdecl, called by slot 3): impulse response of one contact.  Tier 3 reading
+// (decoded arithmetic, tier 1): normal = contact normal, relVel = relative contact
+// velocity, arm = contact point relative to the centre of mass.  When the contact is
+// approaching (relVel . normal < 0) the impulse j = -(1 + restitution) * approach /
+// (invMass + n . ((I^-1 (arm x n)) x arm)) is written to *impulseOut, the linear velocity
+// gains n * j * invMass (j scaled first when the scale argument is non-zero), and the
+// body-space angular velocity gains I^-1 (arm x n) * j, scaled per axis by *angScale.
+// Slot 3 passes restitution, invMass, sceneNode, &invInertia (body-space inverse
+// inertia diagonal), &angularVelocity and &velocity.
+// Matching levers (578/639, size exact): the denominator dot is SoultreeDot (retail sums
+// (x + y) + z), `scaled` is assigned member-wise (the constructor form costs 4 bytes), and
+// the axis is SoultreeCrossCtorYZ (570 with Math3D's CrossProduct).  Left: the axis cross
+// loads the other operand first in two products (four with CrossProduct) (written operand order is inert), and
+// retail gives the WorldToLocal result the lower frame slot and `scaled` the higher one.
+void ResolveContactImpulse(float restitution, float invMass, SoultreeObject* node, const Vec3* normal,
+               const Vec3* relVel, const Vec3* arm, Vec3* invInertia, const Vec3* angScale,
+               Vec3* angVel, Vec3* velocity, float* impulseOut, int scaleBits)
+{
+    // The last argument holds a float (fcomp/fmul as a single); slot 3 forwards it as
+    // its int a6, so it is reinterpreted here.
+    float scale = *(float*)&scaleBits;
+    float approach = SoultreeDot(*relVel, *normal);
+    if (approach < 0.0) {
+        Vec3 axis = SoultreeCrossCtorYZ(*arm, *normal);
+        Vec3 local = node->WorldToLocalDirection(axis);
+        Vec3 scaled;
+        scaled.x = local.x * invInertia->x;
+        scaled.y = local.y * invInertia->y;
+        scaled.z = local.z * invInertia->z;
+        Vec3 world = node->LocalToWorldDirection(scaled);
+        Vec3 c = CrossProduct(world, *arm);
+        float j = ((restitution + 1.0f) * -approach) / (SoultreeDot(c, *normal) + invMass);
+        *impulseOut = j;
+        Vec3 impulse;
+        if (scale != 0.0f)
+            impulse = *normal * (j * scale);
+        else
+            impulse = *normal * j;
+        *velocity += impulse * invMass;
+        Vec3 spin = *impulseOut * scaled;
+        spin.x *= angScale->x;
+        spin.y *= angScale->y;
+        spin.z *= angScale->z;
+        *angVel += spin;
+    }
+}
+
 // slot 1 (0x00500910): reset dynamic state.
 void SoultreePhysicsBaseObject::ResetDynamicState(float extraWeight)
 {
@@ -776,6 +823,64 @@ void SoultreePhysicsBaseObject::UpdateAttachmentEffects()
     }
 }
 
+// ---- constructor (0x00500aa0) / destructor (0x00501260) ---------------------------------
+// Defining them here also makes VC6 emit the vbase deleting destructor 0x00504290, its
+// vtordisp thunk 0x00504280 and the GameObject slot 10 vtordisp thunk 0x005042d0.
+SoultreePhysicsBaseObject::SoultreePhysicsBaseObject(int flags)
+    : GameObject(flags)
+{
+    restContactThreshold = 1;
+    asleep = 0;
+    inverseLoadMass = 1.0f;
+    loadWeight = 0.0f;
+    weightForce = g_Zero;
+    terrainScale = 1.0f;
+    terrain = 0;
+    particleManager = 0;
+    inShadow = 0;
+    shadowLight = 0;
+    attachmentResetPending = 0;
+    centerNode = 0;
+    attachments = 0;
+    attachmentCount = 0;
+    attachmentCapacity = 0;
+    stepTime = 0.025f;          // default step 1/40 s ...
+    invStepTime = 40.0f;           // ... and its reciprocal
+    frameTime = 0.0f;
+    lastStepTime = 0.025f;
+    track = 0;
+    collisionPoints = 0;
+    collisionPointCapacity = 0;
+    collisionPointCount = 0;
+    touchingPointCount = 0;
+    settledLastFrame = 0;
+    justReset = 0;
+    groundProbeMask = 0;
+    ResetDynamicState(0.0f);
+}
+
+// ==== wave 3 (fork B): constructor, destructor, collision callbacks, frame step ====
+
+// ---- collision callbacks (0x00500c00, 0x00500c30) ----------------------------------------
+// Installed into the CollisionObject at collisionObject (+0x128) by InstallCollisionCallbacks (+0x88 / +0x8c).  The
+// collision object's ownerObject is its owner (this body) and the other object's ownerType
+// its type tag (0x68 = another physics body).  The tag is recorded in lastCollisionType and
+// forwarded to slot 38 together with the other collision object (tier 1 data flow).
+static void SoultreeCollisionCallback(CollisionObject* self, CollisionObject* other)
+{
+    SoultreePhysicsBaseObject* body = (SoultreePhysicsBaseObject*)self->ownerObject;
+    int kind = other->ownerType;
+    body->lastCollisionType = kind;
+    body->ApplyCollisionEvent(0, kind, other);
+}
+
+// Second callback: the same response, except for body-to-body contacts (tag 0x68).
+static void SoultreeStaticCollisionCallback(CollisionObject* self, CollisionObject* other)
+{
+    if (other->ownerType != 0x68)
+        SoultreeCollisionCallback(self, other);
+}
+
 // ---- slot 2 (0x00500c50) --------------------------------------------------------------
 // Debug allocator (core/DebugAlloc.h, 0x004a3010: size, __FILE__, line); the retail source is
 // D:\aardvark\VC\krusty2\SoulTreePhysics.cpp, so the file argument is that literal.
@@ -914,69 +1019,11 @@ GameObject* SoultreePhysicsBaseObject::InitializePhysics(int renderContext, int 
     return this;
 }
 
-// ==== wave 3 (fork B): constructor, destructor, collision callbacks, frame step ====
-
-// ---- collision callbacks (0x00500c00, 0x00500c30) ----------------------------------------
-// Installed into the CollisionObject at collisionObject (+0x128) by InstallCollisionCallbacks (+0x88 / +0x8c).  The
-// collision object's ownerObject is its owner (this body) and the other object's ownerType
-// its type tag (0x68 = another physics body).  The tag is recorded in lastCollisionType and
-// forwarded to slot 38 together with the other collision object (tier 1 data flow).
-static void SoultreeCollisionCallback(CollisionObject* self, CollisionObject* other)
-{
-    SoultreePhysicsBaseObject* body = (SoultreePhysicsBaseObject*)self->ownerObject;
-    int kind = other->ownerType;
-    body->lastCollisionType = kind;
-    body->ApplyCollisionEvent(0, kind, other);
-}
-
-// Second callback: the same response, except for body-to-body contacts (tag 0x68).
-static void SoultreeStaticCollisionCallback(CollisionObject* self, CollisionObject* other)
-{
-    if (other->ownerType != 0x68)
-        SoultreeCollisionCallback(self, other);
-}
-
 // 0x00501230
 void SoultreePhysicsBaseObject::InstallCollisionCallbacks()
 {
     collisionObject->onHitCallback = SoultreeCollisionCallback;
     collisionObject->onHitByCallback = SoultreeStaticCollisionCallback;
-}
-
-// ---- constructor (0x00500aa0) / destructor (0x00501260) ---------------------------------
-// Defining them here also makes VC6 emit the vbase deleting destructor 0x00504290, its
-// vtordisp thunk 0x00504280 and the GameObject slot 10 vtordisp thunk 0x005042d0.
-SoultreePhysicsBaseObject::SoultreePhysicsBaseObject(int flags)
-    : GameObject(flags)
-{
-    restContactThreshold = 1;
-    asleep = 0;
-    inverseLoadMass = 1.0f;
-    loadWeight = 0.0f;
-    weightForce = g_Zero;
-    terrainScale = 1.0f;
-    terrain = 0;
-    particleManager = 0;
-    inShadow = 0;
-    shadowLight = 0;
-    attachmentResetPending = 0;
-    centerNode = 0;
-    attachments = 0;
-    attachmentCount = 0;
-    attachmentCapacity = 0;
-    stepTime = 0.025f;          // default step 1/40 s ...
-    invStepTime = 40.0f;           // ... and its reciprocal
-    frameTime = 0.0f;
-    lastStepTime = 0.025f;
-    track = 0;
-    collisionPoints = 0;
-    collisionPointCapacity = 0;
-    collisionPointCount = 0;
-    touchingPointCount = 0;
-    settledLastFrame = 0;
-    justReset = 0;
-    groundProbeMask = 0;
-    ResetDynamicState(0.0f);
 }
 
 SoultreePhysicsBaseObject::~SoultreePhysicsBaseObject()
@@ -1050,13 +1097,172 @@ void SoultreePhysicsBaseObject::UpdateRestState()
     }
 }
 
-// ---- GameObject slot 10 override (0x005036f0, via vtordisp thunk 0x005042d0) ---------------
+// ---- per-frame step loop (0x00502f60) ----------------------------------------------------
+// 0x0043aa30 (cdecl, collision/CollisionObject.cpp area): merges the penetrating contacts
+// into one response (mean position, summed normal, deepest penetration); the three outputs
+// feed slot 3.  0x0043aff0 (cdecl) resets the contact records when the refresh did not run.
+// Parameter names tier 3; the Vehicle step 0x0052a940 calls the same three helpers.
+void SoultreeMergeContacts(int count, SoultreeContact** contacts, Vec3* scale, Vec3* angVel,
+                           Vec3* vel, Vec3* center, Vec3* pos, Vec3* outArm, Vec3* outNormal,
+                           Vec3* outVel);
+void SoultreeResetContacts(int count, SoultreeContact** contacts);
+
 // 0x0043ad80 (cdecl, exact in CollisionPoint.cpp): refreshes every contact point
 // from its owner node, counts the penetrating ones into *activeCount and returns nonzero
 // when it ran (first argument zero: nothing done).  Parameter names tier 3.
 int SoultreeRefreshContacts(int enabled, int* activeCount, int count, SoultreeContact** contacts,
                             Terrain* terrain, Vec3* center, int mode, float radius);
 
+// Squared length with the components read into locals first (retail loads y, x, z; the
+// same shape as Vec3Normalize 0x005087b0).
+static inline float SquareMagnitudeYXZ(const Vec3& v)
+{
+    float y = v.y, x = v.x, z = v.z;
+    return z * z + (x * x + y * y);
+}
+
+// Length through the reciprocal square-root table: 0 and 1 are returned for squared
+// lengths of exactly 0 and 1.
+static inline float VecLengthRsq(const Vec3& v)
+{
+    float sq = SquareMagnitudeYXZ(v);
+    if (sq == 0.0f)
+        return 0.0f;
+    if (sq == 1.0f)
+        return 1.0f;
+    return 1.0f / FastInvSqrt(sq);
+}
+
+// Runs `steps` fixed sub-steps (tier 3 reading, call structure tier 1).  Each step:
+// records the previous speed, gathers the contacts (refresh 0x0043ad80, slots 8/6/7/31),
+// merges the penetrating contacts into one impulse (slot 3) with a speed clamp, integrates
+// the forces (slots 13/14, rest check), advances the node position by the Adams-Bashforth
+// estimate (3v - v_prev)/2 * dt, rotates the node about the pivot by |w| * dt, then
+// refreshes the cached world state (slots 28/34/29, orientation angles).  A leftover
+// remainder after the last step is run as one extra short step.  `refreshed` is unused.
+// While slot 39 asks for a respawn (`respawn`), the placement search (slot 11) and reset (slot 33)
+// replace the step.
+// Exact once `mergedNormal` lives at loop scope.  The respawn block's locals then share
+// slots with its sibling blocks as in retail: keepPlacement with sq, placedForward with
+// mergedArm (-76), placedUp with mergedVelocity (-52), and placedPosition is left for the
+// integration result temporary (-136); mergedNormal gets its own slot next to impulse.
+// With all three outputs in the touching block, VC6 pairs placedPosition/mergedArm,
+// placedForward/mergedVelocity, placedUp/mergedNormal and the cold respawn block needs
+// disp32 displacements (1804/1930).
+void SoultreePhysicsBaseObject::RunSteps(int steps, int respawn, int refreshed)
+{
+    Vec3 force;
+    float speed;
+
+    if (steps <= 0)
+        return;
+    do {
+        int res;
+        Vec3 worldTorque = kVec3Zero;
+        prevSpeed = linearSpeed;
+        if (prevSpeed < 0.001f || !_finite(prevSpeed)) {
+            prevSpeed = 0.0f;
+            velocity = kVec3Zero;
+            linearSpeed = 0.0f;
+        }
+        if (respawn) {
+            int keepPlacement;
+            Vec3 placedPosition, placedForward, placedUp;
+            FindPlacement(respawn, &placedPosition, &placedForward, &placedUp, &keepPlacement);
+            ResetToPlacement(&placedPosition, &placedForward, &bodyUp, &placedUp, keepPlacement, EffectiveLoadWeight());
+            stepRemainder = 0.0f;
+            break;
+        }
+        if (centerNode)
+            centerNode->GetPositionIn(0, &centerOfMass);
+        else
+            sceneNode->GetPositionIn(0, &centerOfMass);
+        speed = prevSpeed;
+        force = weightForce;
+        res = SoultreeRefreshContacts(ShouldRefreshContacts(0), &touchingPointCount, collisionPointCount,
+                                      collisionPoints, terrain, &centerOfMass, collisionShape,
+                                      collisionRadius);
+        if (res)
+            pointsTouching = touchingPointCount > 0;
+        UpdateLocalCenterOfMass();
+        ApplyDrag(&force, &speed);
+        DistributeContactForce(&force);
+        airborne = !pointsTouching;
+        if (pointsTouching) {
+            if (!res)
+                UpdateCollisionPointWorldPositions(collisionPointCount,
+                    reinterpret_cast<CollisionPoint**>(collisionPoints));
+            UpdateContactStates();
+        }
+        Vec3 mergedNormal;
+        if (pointsTouching) {
+            Vec3 scale;
+            Vec3 mergedVelocity, mergedArm;
+            float impulse;
+            scale = Vec3(1.0f, 1.0f, 1.0f);
+            SoultreeMergeContacts(collisionPointCount, collisionPoints, &scale, &worldAngularVelocity,
+                                  &velocity, &centerOfMass, &position, &mergedArm, &mergedNormal,
+                                  &mergedVelocity);
+            ApplyStaticContactImpulse(&mergedNormal, &mergedVelocity, &mergedArm, &scale, 0x67, 0, &impulse);
+            if (prevSpeed * 5.0f < linearSpeed && linearSpeed > 5.0f) {
+                velocity *= prevSpeed / linearSpeed;
+                linearSpeed = prevSpeed;
+            }
+            if (prevSpeed < 0.001f && linearSpeed < 0.1f) {
+                velocity = kVec3Zero;
+                linearSpeed = 0.0f;
+            }
+        }
+        Vec3 localTorque = kVec3Zero;
+        AccumulateContactForces(&force, &localTorque, 1.0f);
+        UpdateRestState();
+        IntegrateMotion(&force, &localTorque, &worldTorque);
+        OnPhysicsStep();
+        position += (velocity * 3.0f - prevVelocity) * 0.5f * stepTime;
+        sceneNode->SetPosition(position);
+        float mag = VecLengthRsq(angularVelocity) * stepTime;
+        if (_finite(mag) && mag >= 0.0001f) {
+            scratchVector = angularVelocity;
+            float sq = SquareMagnitudeYXZ(scratchVector);
+            if (sq == 0.0f) {
+                scratchVector = kVec3Zero;
+            } else {
+                float inv = FastInvSqrt(sq);
+                scratchVector.x *= inv;
+                scratchVector.y *= inv;
+                scratchVector.z *= inv;
+            }
+            if (mag > 2.0f) {
+                mag *= 0.95f;
+                angularVelocity *= 0.95f;
+            }
+            sceneNode->RotateAboutPoint(rotationPivot, scratchVector, mag);
+        }
+        sceneNode->GetPosition(&position);
+        if (centerNode)
+            centerNode->GetPositionIn(0, &centerOfMass);
+        else
+            centerOfMass = position;
+        worldAngularVelocity = sceneNode->LocalToWorldDirection(angularVelocity);
+        steps = ResolveSubstepCollisions(steps);
+        lastStepTime = stepTime;
+        steps--;
+        if (steps == 0 && stepRemainder > 0.0001f) {
+            float t = stepRemainder;
+            steps = 1;
+            stepRemainder = 0.0f;
+            stepTime = t;
+            invStepTime = 1.0f / t;
+        }
+        LoadBodyAxes();
+        OrientationAnglesFromVectors(bodyForward, bodyUp, &bodyYaw, &bodyPitch, &bodyRoll, &bodySinRoll,
+                                     &bodyCosRoll, &bodyCosPitch, &bodySinPitch);
+        prevVelocity = velocity;
+        SaveBodyOrientation(steps == 0);
+    } while (steps > 0);
+}
+
+// ---- GameObject slot 10 override (0x005036f0, via vtordisp thunk 0x005042d0) ---------------
 // Per-frame update: skipped while asleep (asleep); otherwise slot 9 splits dt into
 // fixed steps, slot 30 clears the contact flags, slot 39 handles a pending reset, the
 // contacts are refreshed (pointsTouching = any contact active), RunSteps runs the steps and
@@ -1332,210 +1538,4 @@ void SoultreePhysicsCharacter::EndMotion()
     savedCosRoll = bodyCosRoll;
     savedCosPitch = bodyCosPitch;
     savedSinPitch = bodySinPitch;
-}
-
-// ---- per-frame step loop (0x00502f60) ----------------------------------------------------
-// 0x0043aa30 (cdecl, collision/CollisionObject.cpp area): merges the penetrating contacts
-// into one response (mean position, summed normal, deepest penetration); the three outputs
-// feed slot 3.  0x0043aff0 (cdecl) resets the contact records when the refresh did not run.
-// Parameter names tier 3; the Vehicle step 0x0052a940 calls the same three helpers.
-void SoultreeMergeContacts(int count, SoultreeContact** contacts, Vec3* scale, Vec3* angVel,
-                           Vec3* vel, Vec3* center, Vec3* pos, Vec3* outArm, Vec3* outNormal,
-                           Vec3* outVel);
-void SoultreeResetContacts(int count, SoultreeContact** contacts);
-
-// Squared length with the components read into locals first (retail loads y, x, z; the
-// same shape as Vec3Normalize 0x005087b0).
-static inline float SquareMagnitudeYXZ(const Vec3& v)
-{
-    float y = v.y, x = v.x, z = v.z;
-    return z * z + (x * x + y * y);
-}
-
-// Length through the reciprocal square-root table: 0 and 1 are returned for squared
-// lengths of exactly 0 and 1.
-static inline float VecLengthRsq(const Vec3& v)
-{
-    float sq = SquareMagnitudeYXZ(v);
-    if (sq == 0.0f)
-        return 0.0f;
-    if (sq == 1.0f)
-        return 1.0f;
-    return 1.0f / FastInvSqrt(sq);
-}
-
-// Runs `steps` fixed sub-steps (tier 3 reading, call structure tier 1).  Each step:
-// records the previous speed, gathers the contacts (refresh 0x0043ad80, slots 8/6/7/31),
-// merges the penetrating contacts into one impulse (slot 3) with a speed clamp, integrates
-// the forces (slots 13/14, rest check), advances the node position by the Adams-Bashforth
-// estimate (3v - v_prev)/2 * dt, rotates the node about the pivot by |w| * dt, then
-// refreshes the cached world state (slots 28/34/29, orientation angles).  A leftover
-// remainder after the last step is run as one extra short step.  `refreshed` is unused.
-// While slot 39 asks for a respawn (`respawn`), the placement search (slot 11) and reset (slot 33)
-// replace the step.
-// Exact once `mergedNormal` lives at loop scope.  The respawn block's locals then share
-// slots with its sibling blocks as in retail: keepPlacement with sq, placedForward with
-// mergedArm (-76), placedUp with mergedVelocity (-52), and placedPosition is left for the
-// integration result temporary (-136); mergedNormal gets its own slot next to impulse.
-// With all three outputs in the touching block, VC6 pairs placedPosition/mergedArm,
-// placedForward/mergedVelocity, placedUp/mergedNormal and the cold respawn block needs
-// disp32 displacements (1804/1930).
-void SoultreePhysicsBaseObject::RunSteps(int steps, int respawn, int refreshed)
-{
-    Vec3 force;
-    float speed;
-
-    if (steps <= 0)
-        return;
-    do {
-        int res;
-        Vec3 worldTorque = kVec3Zero;
-        prevSpeed = linearSpeed;
-        if (prevSpeed < 0.001f || !_finite(prevSpeed)) {
-            prevSpeed = 0.0f;
-            velocity = kVec3Zero;
-            linearSpeed = 0.0f;
-        }
-        if (respawn) {
-            int keepPlacement;
-            Vec3 placedPosition, placedForward, placedUp;
-            FindPlacement(respawn, &placedPosition, &placedForward, &placedUp, &keepPlacement);
-            ResetToPlacement(&placedPosition, &placedForward, &bodyUp, &placedUp, keepPlacement, EffectiveLoadWeight());
-            stepRemainder = 0.0f;
-            break;
-        }
-        if (centerNode)
-            centerNode->GetPositionIn(0, &centerOfMass);
-        else
-            sceneNode->GetPositionIn(0, &centerOfMass);
-        speed = prevSpeed;
-        force = weightForce;
-        res = SoultreeRefreshContacts(ShouldRefreshContacts(0), &touchingPointCount, collisionPointCount,
-                                      collisionPoints, terrain, &centerOfMass, collisionShape,
-                                      collisionRadius);
-        if (res)
-            pointsTouching = touchingPointCount > 0;
-        UpdateLocalCenterOfMass();
-        ApplyDrag(&force, &speed);
-        DistributeContactForce(&force);
-        airborne = !pointsTouching;
-        if (pointsTouching) {
-            if (!res)
-                UpdateCollisionPointWorldPositions(collisionPointCount,
-                    reinterpret_cast<CollisionPoint**>(collisionPoints));
-            UpdateContactStates();
-        }
-        Vec3 mergedNormal;
-        if (pointsTouching) {
-            Vec3 scale;
-            Vec3 mergedVelocity, mergedArm;
-            float impulse;
-            scale = Vec3(1.0f, 1.0f, 1.0f);
-            SoultreeMergeContacts(collisionPointCount, collisionPoints, &scale, &worldAngularVelocity,
-                                  &velocity, &centerOfMass, &position, &mergedArm, &mergedNormal,
-                                  &mergedVelocity);
-            ApplyStaticContactImpulse(&mergedNormal, &mergedVelocity, &mergedArm, &scale, 0x67, 0, &impulse);
-            if (prevSpeed * 5.0f < linearSpeed && linearSpeed > 5.0f) {
-                velocity *= prevSpeed / linearSpeed;
-                linearSpeed = prevSpeed;
-            }
-            if (prevSpeed < 0.001f && linearSpeed < 0.1f) {
-                velocity = kVec3Zero;
-                linearSpeed = 0.0f;
-            }
-        }
-        Vec3 localTorque = kVec3Zero;
-        AccumulateContactForces(&force, &localTorque, 1.0f);
-        UpdateRestState();
-        IntegrateMotion(&force, &localTorque, &worldTorque);
-        OnPhysicsStep();
-        position += (velocity * 3.0f - prevVelocity) * 0.5f * stepTime;
-        sceneNode->SetPosition(position);
-        float mag = VecLengthRsq(angularVelocity) * stepTime;
-        if (_finite(mag) && mag >= 0.0001f) {
-            scratchVector = angularVelocity;
-            float sq = SquareMagnitudeYXZ(scratchVector);
-            if (sq == 0.0f) {
-                scratchVector = kVec3Zero;
-            } else {
-                float inv = FastInvSqrt(sq);
-                scratchVector.x *= inv;
-                scratchVector.y *= inv;
-                scratchVector.z *= inv;
-            }
-            if (mag > 2.0f) {
-                mag *= 0.95f;
-                angularVelocity *= 0.95f;
-            }
-            sceneNode->RotateAboutPoint(rotationPivot, scratchVector, mag);
-        }
-        sceneNode->GetPosition(&position);
-        if (centerNode)
-            centerNode->GetPositionIn(0, &centerOfMass);
-        else
-            centerOfMass = position;
-        worldAngularVelocity = sceneNode->LocalToWorldDirection(angularVelocity);
-        steps = ResolveSubstepCollisions(steps);
-        lastStepTime = stepTime;
-        steps--;
-        if (steps == 0 && stepRemainder > 0.0001f) {
-            float t = stepRemainder;
-            steps = 1;
-            stepRemainder = 0.0f;
-            stepTime = t;
-            invStepTime = 1.0f / t;
-        }
-        LoadBodyAxes();
-        OrientationAnglesFromVectors(bodyForward, bodyUp, &bodyYaw, &bodyPitch, &bodyRoll, &bodySinRoll,
-                                     &bodyCosRoll, &bodyCosPitch, &bodySinPitch);
-        prevVelocity = velocity;
-        SaveBodyOrientation(steps == 0);
-    } while (steps > 0);
-}
-
-// 0x00500220 (cdecl, called by slot 3): impulse response of one contact.  Tier 3 reading
-// (decoded arithmetic, tier 1): normal = contact normal, relVel = relative contact
-// velocity, arm = contact point relative to the centre of mass.  When the contact is
-// approaching (relVel . normal < 0) the impulse j = -(1 + restitution) * approach /
-// (invMass + n . ((I^-1 (arm x n)) x arm)) is written to *impulseOut, the linear velocity
-// gains n * j * invMass (j scaled first when the scale argument is non-zero), and the
-// body-space angular velocity gains I^-1 (arm x n) * j, scaled per axis by *angScale.
-// Slot 3 passes restitution, invMass, sceneNode, &invInertia (body-space inverse
-// inertia diagonal), &angularVelocity and &velocity.
-// Matching levers (578/639, size exact): the denominator dot is SoultreeDot (retail sums
-// (x + y) + z), `scaled` is assigned member-wise (the constructor form costs 4 bytes), and
-// the axis is SoultreeCrossCtorYZ (570 with Math3D's CrossProduct).  Left: the axis cross
-// loads the other operand first in two products (four with CrossProduct) (written operand order is inert), and
-// retail gives the WorldToLocal result the lower frame slot and `scaled` the higher one.
-void ResolveContactImpulse(float restitution, float invMass, SoultreeObject* node, const Vec3* normal,
-               const Vec3* relVel, const Vec3* arm, Vec3* invInertia, const Vec3* angScale,
-               Vec3* angVel, Vec3* velocity, float* impulseOut, int scaleBits)
-{
-    // The last argument holds a float (fcomp/fmul as a single); slot 3 forwards it as
-    // its int a6, so it is reinterpreted here.
-    float scale = *(float*)&scaleBits;
-    float approach = SoultreeDot(*relVel, *normal);
-    if (approach < 0.0) {
-        Vec3 axis = SoultreeCrossCtorYZ(*arm, *normal);
-        Vec3 local = node->WorldToLocalDirection(axis);
-        Vec3 scaled;
-        scaled.x = local.x * invInertia->x;
-        scaled.y = local.y * invInertia->y;
-        scaled.z = local.z * invInertia->z;
-        Vec3 world = node->LocalToWorldDirection(scaled);
-        Vec3 c = CrossProduct(world, *arm);
-        float j = ((restitution + 1.0f) * -approach) / (SoultreeDot(c, *normal) + invMass);
-        *impulseOut = j;
-        Vec3 impulse;
-        if (scale != 0.0f)
-            impulse = *normal * (j * scale);
-        else
-            impulse = *normal * j;
-        *velocity += impulse * invMass;
-        Vec3 spin = *impulseOut * scaled;
-        spin.x *= angScale->x;
-        spin.y *= angScale->y;
-        spin.z *= angScale->z;
-        *angVel += spin;
-    }
 }

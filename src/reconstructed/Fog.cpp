@@ -24,6 +24,11 @@ Fog::Fog(int flags)
     renderFog = 1;
 }
 
+// 0x00462670
+Fog::~Fog()
+{
+}
+
 // 0x00462680
 Fog* Fog::Create(void* target, unsigned int color, float visibility, float haziness,
                  float farScale, float nearScale, float minimum)
@@ -233,11 +238,6 @@ void Fog::SetDetailLevel(int level)
         visibilityOffset = visibility = fogVisibility;
     }
     SetParameters(fogColor, visibility, fogHaziness);
-}
-
-// 0x00462670
-Fog::~Fog()
-{
 }
 
 // 0x00462e10

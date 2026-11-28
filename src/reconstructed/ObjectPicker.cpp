@@ -24,19 +24,49 @@ ObjectPicker::ObjectPicker(int flags) : GameObject(flags) {
     cursorBindingY = 0;
 }
 
+// 0x004b0210
+ObjectPicker* ObjectPicker::Create(void* target, TextureMapManager* textures,
+                                                  CollisionCallback callback, GameCursor* cursor) {
+    Vector3 segment[2];
+
+    GameObject::SetRenderContext(target);
+    pickRay = new(__FILE__, 36) CollisionObject(1);
+    pickRay->Configure(target, 1, 1, 1);
+    segment[0] = Vector3(0.0f, 0.0f, 0.0f);
+    segment[1] = Vector3(0.0f, 0.0f, 0.0f);
+    pickRay->SetMeshShape(1, segment);
+    pickRay->onHitCallback = callback;
+    pickRay->ignoreVegetation = 1;
+    AppendChild(pickRay, -1);
+    if (cursor) {
+        pickCursor = cursor;
+    } else {
+        cursorBindingX = new(__FILE__, 59)
+            ControlBinding(0.0f, (float)((RenderTarget*)renderContext)->currentCamera->targetWidth,
+                                  0.0f, g_TrackGame->controlInterface->NextBindingId(), 0, 0.1f);
+        cursorBindingY = new(__FILE__, 60)
+            ControlBinding(0.0f, (float)((RenderTarget*)renderContext)->currentCamera->targetHeight,
+                                  0.0f, g_TrackGame->controlInterface->NextBindingId(), 1, 0.1f);
+        if (g_TrackGame->controlInterface->mouse) {
+            g_TrackGame->controlInterface->mouse->AttachBinding(cursorBindingX);
+            g_TrackGame->controlInterface->mouse->AttachBinding(cursorBindingY);
+        }
+        pickCursor = (GameCursor*)(new(__FILE__, 66) GameCursor(1))
+                         ->CreateBound(renderContext, cursorBindingX, cursorBindingY, "cursor.tga", textures, 0, 0, 0);
+        AppendChild(pickCursor, -1);
+    }
+    if (!pickCursor) {
+        delete this;
+        return 0;
+    }
+    return this;
+}
+
 // 0x004b04c0
 int ObjectPicker::PickAtCursor() {
     CursorPixelPosition position = pickCursor->CursorPosition();
 
     return PickAt(position.x, ((RenderTarget*)renderContext)->targetHeight - position.y - 1);
-}
-
-// 0x004b0730
-ObjectPicker::~ObjectPicker() {
-    if (cursorBindingX)
-        delete cursorBindingX;
-    if (cursorBindingY)
-        delete cursorBindingY;
 }
 
 // 0x004b0500
@@ -86,40 +116,10 @@ int ObjectPicker::PickAt(int x, int y) {
     return 0;
 }
 
-// 0x004b0210
-ObjectPicker* ObjectPicker::Create(void* target, TextureMapManager* textures,
-                                                  CollisionCallback callback, GameCursor* cursor) {
-    Vector3 segment[2];
-
-    GameObject::SetRenderContext(target);
-    pickRay = new(__FILE__, 36) CollisionObject(1);
-    pickRay->Configure(target, 1, 1, 1);
-    segment[0] = Vector3(0.0f, 0.0f, 0.0f);
-    segment[1] = Vector3(0.0f, 0.0f, 0.0f);
-    pickRay->SetMeshShape(1, segment);
-    pickRay->onHitCallback = callback;
-    pickRay->ignoreVegetation = 1;
-    AppendChild(pickRay, -1);
-    if (cursor) {
-        pickCursor = cursor;
-    } else {
-        cursorBindingX = new(__FILE__, 59)
-            ControlBinding(0.0f, (float)((RenderTarget*)renderContext)->currentCamera->targetWidth,
-                                  0.0f, g_TrackGame->controlInterface->NextBindingId(), 0, 0.1f);
-        cursorBindingY = new(__FILE__, 60)
-            ControlBinding(0.0f, (float)((RenderTarget*)renderContext)->currentCamera->targetHeight,
-                                  0.0f, g_TrackGame->controlInterface->NextBindingId(), 1, 0.1f);
-        if (g_TrackGame->controlInterface->mouse) {
-            g_TrackGame->controlInterface->mouse->AttachBinding(cursorBindingX);
-            g_TrackGame->controlInterface->mouse->AttachBinding(cursorBindingY);
-        }
-        pickCursor = (GameCursor*)(new(__FILE__, 66) GameCursor(1))
-                         ->CreateBound(renderContext, cursorBindingX, cursorBindingY, "cursor.tga", textures, 0, 0, 0);
-        AppendChild(pickCursor, -1);
-    }
-    if (!pickCursor) {
-        delete this;
-        return 0;
-    }
-    return this;
+// 0x004b0730
+ObjectPicker::~ObjectPicker() {
+    if (cursorBindingX)
+        delete cursorBindingX;
+    if (cursorBindingY)
+        delete cursorBindingY;
 }

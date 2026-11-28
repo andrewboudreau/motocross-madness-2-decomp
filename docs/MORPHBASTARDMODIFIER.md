@@ -168,6 +168,10 @@ k-scan (s22): compiled behind 0..63 prepended typedefs, 0x004a33b0,
 0x004a3c80, 0x004a4c60 have the same code at every count, so their
 differences are not a declaration-count effect (docs/VC6_OPERAND_ORDER.md
 section 2).
+Seventh pass on 0x004a33b0 (retail shares targetCount's 0x30 slot with the
+`new` temporaries): targetCount declared in the object loop, at its top or
+just before GetInt all stay 1950; all 48 orders and directions of the three
+channel-inverse swaps are 1950 or lower (next best 1946).
 Big-gap pass on 0x004a3c80 (strict 230 -> 564 of 3878, frame 0x1b4 ->
 0x1f0 of retail's 0x1fc, `channel` now in ebx like retail). First
 divergence was the frame size at offset 2 and the register holding

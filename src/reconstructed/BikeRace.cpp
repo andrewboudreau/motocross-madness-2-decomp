@@ -1345,16 +1345,6 @@ BikeRace::~BikeRace() {
     }
 }
 
-// 0x0041d260
-int BikeRace::SetPaused(int value) {
-    GameObject::SetPaused(value);
-    JoystickDevice* joystick = g_TrackGame->controlInterface->activeJoystick;
-    if (joystick != 0 && g_TrackGame->mode.joystickOn) {
-        joystick->PauseForceFeedback(value);
-    }
-    return 1;
-}
-
 // 0x0041d0d0
 int BikeRace::AppendNode(int index, RaceGatePose* source,
                          RaceGate*** tail, float scale, float height) {
@@ -1402,6 +1392,16 @@ int BikeRace::UpdateTrackSeparation() {
         startBeforeFinish = 1;
     }
     return startBeforeFinish;
+}
+
+// 0x0041d260
+int BikeRace::SetPaused(int value) {
+    GameObject::SetPaused(value);
+    JoystickDevice* joystick = g_TrackGame->controlInterface->activeJoystick;
+    if (joystick != 0 && g_TrackGame->mode.joystickOn) {
+        joystick->PauseForceFeedback(value);
+    }
+    return 1;
 }
 
 // 0x0041d2a0
@@ -2850,11 +2850,11 @@ void BikeRace::ResetStartCountdown() {
     }
 }
 
-float FastInvSqrt(float x); // 0x00460c00 (FastMath)
-
 static inline float DotProduct(const Vector3& a, const Vector3& b) {
     return a.x * b.x + a.y * b.y + a.z * b.z;
 }
+
+float FastInvSqrt(float x); // 0x00460c00 (FastMath)
 
 static inline Vector3& operator-=(Vector3& v, const Vector3& o) {
     v.x -= o.x;
@@ -2875,6 +2875,13 @@ float Vec3Dot(const Vector3* a, const Vector3* b); // 0x0040ae30: (a.y*b.y + a.x
 // 0x005015b0 (cdecl, hidden result pointer): v * s; linked to Vec3ScaleCall.
 Vector3 Vec3ScaleCall(const Vector3& v, float s);
 
+// Vector3::Vector3(float, float, float), 0x00404e60: the out-of-line copy retail
+// calls at most grid sites below (its float arguments round each component);
+// linked to Vec3Call's constructor (the same body).
+struct Vector3Call : Vector3 {
+    Vector3Call(float x_, float y_, float z_);
+};
+
 // Retail calls the out-of-line dot 0x0040ae30 and scale 0x005015b0 here: the length is
 // summed (y + x) + z, and the inverse square root is rounded to float as the scale's
 // argument. The TU-local DotProduct sums (z + y) + x, and an inline Scale multiplies by
@@ -2886,13 +2893,6 @@ static inline Vector3 Normalize(const Vector3& v) {
     }
     return Vec3ScaleCall(v, FastInvSqrt(length));
 }
-
-// Vector3::Vector3(float, float, float), 0x00404e60: the out-of-line copy retail
-// calls at most grid sites below (its float arguments round each component);
-// linked to Vec3Call's constructor (the same body).
-struct Vector3Call : Vector3 {
-    Vector3Call(float x_, float y_, float z_);
-};
 
 // The helpers at the sites where retail constructs through 0x00404e60. The
 // inline forms let VC6 keep a product in a register where retail rounds it.
@@ -3397,17 +3397,6 @@ int BikeRace::RecordFrame(int kind, void* data, int flag, int recorderId, int* k
     return 0;
 }
 
-// 0x00423040
-void BikeRace::ClearAiRacerParts(int index) {
-    KrustyBike* racer = aiRacers[index];
-    if (racer != 0) {
-        (Vector3&)racer->states[0]->position = kVec3Zero;
-        (Vector3&)racer->states[1]->position = kVec3Zero;
-        (Vector3&)racer->states[2]->position = kVec3Zero;
-        (Vector3&)racer->states[3]->position = kVec3Zero;
-    }
-}
-
 // 0x00422ec0
 void BikeRace::ClearRacerParts() {
     KrustyBike* racer = localRacer;
@@ -3423,6 +3412,17 @@ void BikeRace::ClearRacerParts() {
             (Vector3&)racer->states[2]->position = kVec3Zero;
             (Vector3&)racer->states[3]->position = kVec3Zero;
         }
+    }
+}
+
+// 0x00423040
+void BikeRace::ClearAiRacerParts(int index) {
+    KrustyBike* racer = aiRacers[index];
+    if (racer != 0) {
+        (Vector3&)racer->states[0]->position = kVec3Zero;
+        (Vector3&)racer->states[1]->position = kVec3Zero;
+        (Vector3&)racer->states[2]->position = kVec3Zero;
+        (Vector3&)racer->states[3]->position = kVec3Zero;
     }
 }
 

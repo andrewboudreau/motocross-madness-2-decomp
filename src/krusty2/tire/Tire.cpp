@@ -42,98 +42,6 @@ static void TireCollisionCallback(CollisionObject* self, CollisionObject* other)
     tire->HandleContact(1, tag, other);
 }
 
-// 0x0040ae30 (cdecl, out of line): dot product of two vectors, result in st(0).
-float TireDot(const CollisionVec3* a, const CollisionVec3* b);
-
-// Inline form of the dot product (the out-of-line dot is TireDot).
-static inline float TireDotInline(const CollisionVec3& a, const CollisionVec3& b)
-{
-    return a.z * b.z + (a.x * b.x + a.y * b.y);
-}
-
-// Normalised copy of v (returned unchanged when |v|^2 is exactly 1); retail's y-axis path
-// (inline dot, out-of-line constructor).
-static inline CollisionVec3 TireNormalizeY(const CollisionVec3& v)
-{
-    float lenSq = TireDotInline(v, v);
-    if (lenSq == 1.0f)
-        return v;
-    float invLen = FastInvSqrt(lenSq);
-    return CollisionVec3(v.x * invLen, v.y * invLen, v.z * invLen);
-}
-
-// Normalised copy of v (returned unchanged when |v|^2 is exactly 1); retail's z-axis path.
-static inline CollisionVec3 TireNormalizeZ(const CollisionVec3& v)
-{
-    float lenSq = TireDot(&v, &v);
-    if (lenSq == 1.0f)
-        return v;
-    return v * FastInvSqrt(lenSq);
-}
-
-// 0x00515880 (cdecl, 703 bytes; single caller 0x00515376 inside 0x00514550).  Tier 3 name.
-// Builds a rotation frame (row-vector convention, translation in row 3) from two axes:
-//   row 2 = yAxis, row 3 = zAxis, row 1 = yAxis x zAxis, row 4 = pos, last column 0,0,0,1.
-// Both axes are normalised (skipped when |v|^2 is exactly 1).  When `orthogonalize` is set
-// the vectors are first made perpendicular using c = y x z:
-//   keepZ != 0 : y = z x c  (z is kept)      keepZ == 0 : z = c x y  (y is kept).
-// y's components are read into scalars before the cross c = y x z: their leaves are then
-// older than z's, and every c product loads its z operand first as retail does
-// (VC6_OPERAND_ORDER.md section 1). Without the copies the two y.z products load y.z
-// first (699/703); a dead read of y.z alone before c also gives 703, so it is the age of
-// the y leaves that matters (strong inference: the Vec3 arguments seem to be generated
-// right to left, which creates y.z after z.x and z.y).
-void TireBuildFrame(CollisionMatrix4* out, const CollisionVec3* pos, const CollisionVec3* zAxis,
-                           const CollisionVec3* yAxis, int orthogonalize, int keepZ)
-{
-    CollisionVec3 z = *zAxis;
-    CollisionVec3 y = *yAxis;
-
-    if (orthogonalize) {
-        // c = y x z as a Math3D Vec3 temporary; the first product is grouped: retail tests
-        // keepZ after the second product.
-        float yx = y.x, yy = y.y, yz = y.z;
-        Vec3 c((yy * z.z) - yz * z.y, yz * z.x - yx * z.z, yx * z.y - yy * z.x);
-        CollisionVec3 perpendicular;
-        if (keepZ) {
-            perpendicular.x = c.z * z.y - c.y * z.z;
-            perpendicular.y = (c.x * z.z) - c.z * z.x;
-            perpendicular.z = c.y * z.x - c.x * z.y;
-            y = perpendicular;
-        } else {
-            perpendicular.x = c.y * y.z - c.z * y.y;
-            perpendicular.y = c.z * y.x - c.x * y.z;
-            perpendicular.z = (c.x * y.y) - c.y * y.x;
-            z = perpendicular;
-        }
-    }
-
-    y = TireNormalizeY(y);
-
-    CollisionVec3 unitZ = TireNormalizeZ(z);
-
-    CollisionVec3 xAxis;
-    xAxis.x = y.y * unitZ.z - y.z * unitZ.y;
-    xAxis.y = (unitZ.x * y.z) - y.x * unitZ.z;
-    xAxis.z = (y.x * unitZ.y) - unitZ.x * y.y;
-    out->m[0] = xAxis.x;
-    out->m[1] = xAxis.y;
-    out->m[2] = xAxis.z;
-    out->m[3] = 0.0f;
-    out->m[4] = y.x;
-    out->m[5] = y.y;
-    out->m[6] = y.z;
-    out->m[7] = 0.0f;
-    out->m[8] = unitZ.x;
-    out->m[9] = unitZ.y;
-    out->m[10] = unitZ.z;
-    out->m[11] = 0.0f;
-    out->m[12] = pos->x;
-    out->m[13] = pos->y;
-    out->m[14] = pos->z;
-    out->m[15] = 1.0f;
-}
-
 // The only layout facts known about the other object's owner (tier 3): three Vec3 members.
 struct TireContactOwner {
     char pad0[0x40];
@@ -172,50 +80,118 @@ void Tire::HandleContact(int unused, int tag, CollisionObject* other)
     hasContactObjectVelocity = 1;
 }
 
-Tire::~Tire()
+// ---------------------------------------------------------------------------------------
+// Constructor 0x00512f10.  CollisionObject(1), MovingPart, then CollisionPoint whose constructor
+// is inlined here (it is only declared in CollisionPoint.h).  Same body as the one in
+// CollisionPoint.cpp but with this translation unit's zero/unit vector globals (tier 2:
+// the stores read 0x0068a3d0 / 0x0068a3f0, not the collision globals).
+inline CollisionPoint::CollisionPoint(float force, int owner)
 {
-    if (inlineShock)
-        delete inlineShock;
-    else if (rotatingShock)
-        delete rotatingShock;
+    normalForce = force;
+    surfaceOwner = owner;
+    localPosition = kVec3Zero;
+    ownerNode = 0;
+    worldPosition = kVec3Zero;
+    surfacePosition = kVec3Zero;
+    surfaceNormal = kVec3YAxis;
+    relativePosition = kVec3Zero;
+    appliedShare = kVec3Zero;
+    frictionDirection = kVec3Zero;
+    rotationalVelocity = kVec3Zero;
+    tangentSpeed = 0;
+    spinSpeed = 0;
+    penetration = -999.0f;
+    penetrationThreshold = 0;
+    inContact = 0;
+    impactPosted = 0;
+    slidePosted = 0;
+    scrapePosted = 0;
+    contactState = 0;
+    blendWeight = 0.5f;
+    field_0xb8 = 1.0f;
+    surfaceType = 0;
+    surfaceGrip = 1.0f;
+    frictionMagnitude = 0;
+    frictionForce = kVec3Zero;
+    frictionCoefficient = 0;
+    normalLoadVector = kVec3Zero;
 }
 
-// Slot 8 (base GameObject::slot 8 stores its argument in renderContext and returns this).
-// Tier 3 semantics: sets up the collision shape as a half-circle polyline of 8 points in
-// the wheel's y/z plane, radius wheelRadius (0x274 is the tire radius: the ctor stores the
-// y extent of the wheel node there), running from angle pi/2 to 3*pi/2:
-//   angle = i/7 * pi + pi/2,  point = (0, -cos(angle)*r, sin(angle)*r)
-// Each element is 24 bytes: a zero vector followed by the point.  The shape is installed
-// with CollisionObject 0x00432ab0 (type 2), the owner pointer (ownerObject) is this tire
-// and onHitCallback/onHitByCallback get the contact callback and no second callback.
-GameObject* Tire::SetRenderContext(void* context)
+Tire::Tire(void* name, int root, float rollFriction_, float sideFriction_, int field_0x298_,
+           int steer, float slipThreshold_, float rollFrictionScale_, float sideFrictionScale_,
+           float driveStrength_, float driveTorqueScale_, float levelRiseRate_, float levelFallRate_,
+           float blendWeight_, int track)
+    : CollisionObject(1), MovingPart((const char*)name, (SoultreeObject*)root, steer), CollisionPoint(sideFriction_, track)
 {
-    struct TirePoint {
-        Vec3 origin;
-        CollisionVec3 rim;
-    };
-    TirePoint pts[8];
-
-    Configure(context, 1, 1, 1);
-    // The zero vector is assigned from a Math3D Vec3 temporary: VC6 keeps its three
-    // components in registers across the loop with retail's allocation (x edi, y edx, z ebx).
-    int i = 0;
-    Vec3 zero;
-    zero = Vec3(0.0f, 0.0f, 0.0f);
-    for (; i < 8; i++) {
-        float t = i * 0.142857149f;
-        float angle = t * TIRE_PI + 1.57079637f;
-        pts[i].origin = zero;
-        pts[i].rim.x = 0.0f;
-        pts[i].rim.y = -cos(angle) * wheelRadius;
-        pts[i].rim.z = sin(angle) * wheelRadius;
-    }
-    SetMeshShape(8, pts);
-    CollisionObject::onHitCallback = TireCollisionCallback;
-    CollisionObject::onHitByCallback = 0;
-    ownerObject = this;
-    return this;
+    Vec3 boundsCenter;
+    Vec3 halfExtent;
+    MovingPart::node->GetLocalBounds(&boundsCenter, &halfExtent);
+    wheelRadius = halfExtent.y;
+    invWheelRadius = 1.0f / halfExtent.y;
+    rollAngle = 0.0f;
+    MovingPart::node->GetPositionIn(0, (Vec3*)&wheelCenter);
+    slipVector = kVec3Zero;
+    inContact = 0;
+    bodyPosition = kVec3Zero;
+    rollDirection = kVec3Zero;
+    sideAxis = kVec3Zero;
+    driveForce = kVec3Zero;
+    driveMagnitude = 0;
+    field_0x254 = kVec3Zero;
+    tangentCos = 0;
+    rollFriction = rollFriction_;
+    sideFriction = sideFriction_;
+    restLoadWeight = blendWeight_;
+    CollisionPoint::blendWeight = blendWeight_;
+    field_0x298 = field_0x298_;
+    slipThreshold = slipThreshold_;
+    rollFrictionScale = rollFrictionScale_;
+    sideFrictionScale = sideFrictionScale_;
+    driveStrength = driveStrength_;
+    driveTorqueScale = driveTorqueScale_;
+    tangentSin = 1.0f;
+    engine = 0;
+    rotatingShock = 0;
+    inlineShock = 0;
+    driveShare = 1.0f;
+    driveShareComplement = 0;
+    reportContactOutputs = 0;
+    shockEngaged = 0;
+    rampLevel = 0;
+    levelRiseRate = levelRiseRate_;
+    levelFallRate = levelFallRate_;
+    driveDistance = 0;
+    wheelForwardAxis = kVec3ZAxis;
+    surfaceScaleB = 1.0f;
+    shockExtending = 0;
+    contactObjectVelocity = kVec3Zero;
+    hasContactObjectVelocity = 0;
+    leanCos = 1.0f;
+    normalLeverCross = kVec3Zero;
 }
+
+// Inline form of the dot product (the out-of-line dot is TireDot).
+static inline float TireDotInline(const CollisionVec3& a, const CollisionVec3& b)
+{
+    return a.z * b.z + (a.x * b.x + a.y * b.y);
+}
+
+// 0x0040ae30 (cdecl, out of line): dot product of two vectors, result in st(0).
+float TireDot(const CollisionVec3* a, const CollisionVec3* b);
+
+// Record behind CollisionPoint::surfaceOwner (offset 0xa4 -> per-surface-kind tables).
+struct TireSurfaceTables {
+    char pad[0x3a0];
+    float gripScale[16];       // 0x3a0
+    float secondScale[16];     // 0x3e0
+};
+
+// Bounds record behind CollisionObject::contactRecord: scale at +0, box pointer at +4 (min[3], max[3]),
+// and +8 a normal.
+struct TireBox {
+    float min[3];
+    float max[3];
+};
 
 // v * s with all three products computed before the result is stored: retail
 // stores the x component before the z product is spilled (0x00515b50, 0x005135f0),
@@ -230,42 +206,6 @@ static inline CollisionVec3 TireScaled(const CollisionVec3& v, float s)
     r.y = y;
     r.z = z;
     return r;
-}
-
-// CollisionPoint slot 1 override (0x00515b50, compiled with this = the CollisionPoint
-// subobject at +0xb8, hence the +0xb8 Tire offsets 0x230.. behind CollisionPoint-relative
-// disassembly displacements).  The base implementation (0x0043b240) computes the contact
-// force magnitude frictionMagnitude = -friction(normalForce) * surfaceGrip * frictionCoefficient and applies
-// it along the tangent frictionDirection.  The tire replaces the single friction coefficient by an
-// anisotropic one (tier 3 reading):
-//   cosA = |frictionDirection . rollDirection|      (tangent against the tire's rolling axis)
-//   sinA = sqrt(1 - cosA^2)
-//   force = -(mu_a*cosA + mu_b*sinA) * frictionCoefficient * surfaceGrip,  mu_a = rollFriction*rollFrictionScale,
-//                                                               mu_b = sideFriction*sideFrictionScale
-// The force vector frictionForce = frictionDirection * force and frictionMagnitude is stored as |force|.
-// The cos/sin pair is kept in tangentCos / tangentSin.
-void Tire::ComputeFrictionForce()
-{
-    if (!(CollisionPoint::tangentSpeed > 0.001f) && !(CollisionPoint::spinSpeed > 0.001f)) {
-        CollisionPoint::frictionMagnitude = 0.0f;
-        CollisionPoint::frictionForce = kVec3Zero;
-    } else {
-        float rollCos = TireDotInline(CollisionPoint::frictionDirection, rollDirection);
-        if (rollCos < 0.0f)
-            rollCos = -rollCos;
-        if (rollCos >= 1.0f)
-            rollCos = 1.0f;
-        tangentCos = rollCos;
-        float sinA = sqrt(1.0f - rollCos * rollCos);
-        tangentSin = sinA;   // the side term below reads the member back, not sinA
-        float rollTerm = (-rollFriction) * rollFrictionScale * tangentCos * CollisionPoint::frictionCoefficient;
-        CollisionPoint::frictionMagnitude = (rollTerm + (-sideFriction) * sideFrictionScale * tangentSin
-                                                        * CollisionPoint::frictionCoefficient)
-                                     * CollisionPoint::surfaceGrip;
-        CollisionPoint::frictionForce = TireScaled(CollisionPoint::frictionDirection, CollisionPoint::frictionMagnitude);
-        if (CollisionPoint::frictionMagnitude < 0.0f)
-            CollisionPoint::frictionMagnitude = -CollisionPoint::frictionMagnitude;
-    }
 }
 
 // Length from a squared length, as inlined in 0x005135f0 (1.0 is special-cased).
@@ -326,6 +266,243 @@ static inline CollisionVec3 TireScaleCopy(const CollisionVec3& v, float s)
 static inline Vec3 TireCrossCtor(const CollisionVec3& a, const CollisionVec3& b)
 {
     return Vec3((a.y * b.z) - a.z * b.y, (a.z * b.x) - a.x * b.z, (a.x * b.y) - a.y * b.x);
+}
+
+// ---------------------------------------------------------------------------------------
+// 0x00514550: Tire::UpdateSuspensionProbe (4258 bytes).  Everything here is tier 3.
+
+// Out-of-line 0x00515600 (cdecl, hidden result): a x b.
+CollisionVec3 TireCross(const CollisionVec3& a, const CollisionVec3& b);
+// d3drm.dll's D3DRMVectorRotate (import thunk 0x0053304c, stdcall: the callee pops its
+// arguments): rotates `vector` about `axis` by `theta`. The SDK types are LPD3DVECTOR;
+// CollisionVec3 has the same layout.
+extern "C" CollisionVec3* __stdcall D3DRMVectorRotate(CollisionVec3* result, const CollisionVec3* vector,
+                                                     const CollisionVec3* axis, float theta);
+// 0x0042a510 / 0x0042a580 (cdecl): transform a point / a direction by a matrix.
+void TireTransformPoint(CollisionVec3* out, CollisionVec3 v, const CollisionMatrix4* m);
+void TireTransformDirection(CollisionVec3* out, const CollisionVec3* v, const CollisionMatrix4* m);
+void TireBuildFrame(CollisionMatrix4* out, const CollisionVec3* pos, const CollisionVec3* zAxis,
+                    const CollisionVec3* yAxis, int orthogonalize, int keepZ);
+
+// Wheel/owner record reached through MovingPart::ownerRef (first member is the node).
+struct TireOwnerRef {
+    TireNode* node;
+};
+
+struct TireSurfaceRef {
+    char pad[0xa4];
+    TireSurfaceTables* tables;
+};
+
+struct TireBoundsRef {
+    float scale;
+    TireBox* box;
+    CollisionVec3 normal;
+};
+
+// The ground query's surface flags byte (CollisionPoint::surfaceType), as the
+// unsigned byte retail writes and indexes the per-surface tables with.
+static inline unsigned char* TireSurfaceByte(Tire* tire)
+{
+    return (unsigned char*)&tire->CollisionPoint::surfaceType;
+}
+
+// Scales v to unit length in place (the zero vector when it has none). The
+// components are read into locals y, x, z and summed z^2 + (x^2 + y^2): retail
+// loads them in that order and squares them from the x87 stack.
+static inline void TireNormalizeInPlace(CollisionVec3& v)
+{
+    float y = v.y, x = v.x, z = v.z;
+    float lenSq = z * z + (x * x + y * y);
+    if (lenSq == 0.0f) {
+        v = kVec3Zero;
+    } else {
+        float inv = FastInvSqrt(lenSq);
+        v.x *= inv;
+        v.y *= inv;
+        v.z *= inv;
+    }
+}
+
+// v scaled by s through the out-of-line constructor (s is read once).
+static inline CollisionVec3 TireScaledCtor(const CollisionVec3& v, float s)
+{
+    return CollisionVec3(v.x * s, v.y * s, v.z * s);
+}
+
+// Normalised copy of v: an all-zero v yields the fallback, a zero squared length the zero
+// vector. The copy is scaled in place and returned once, as retail keeps the result in it.
+static inline CollisionVec3 TireNormalizeOr(CollisionVec3 v, const CollisionVec3& fallback)
+{
+    if (v.x == 0.0f && v.y == 0.0f && v.z == 0.0f) {
+        v = fallback;
+    } else {
+        float lenSq = TireDot(&v, &v);
+        if (lenSq == 0.0f) {
+            v = kVec3Zero;
+        } else {
+            float inv = FastInvSqrt(lenSq);
+            v.x *= inv;
+            v.y *= inv;
+            v.z *= inv;
+        }
+    }
+    return v;
+}
+
+// Componentwise equality, compared in y, x, z order like retail.
+static inline int TireSameVec(const CollisionVec3& a, const CollisionVec3& b)
+{
+    return a.y == b.y && a.x == b.x && a.z == b.z;
+}
+
+// TireSameVec against the tire's surface normal; going through the tire pointer keeps the
+// member addressed directly off esi instead of through a reference register.
+static inline int TireNormalSame(Tire* tire, const CollisionVec3& n)
+{
+    return tire->CollisionPoint::surfaceNormal.y == n.y && tire->CollisionPoint::surfaceNormal.x == n.x && tire->CollisionPoint::surfaceNormal.z == n.z;
+}
+
+// Negates v in place (each component times -1, as retail multiplies).
+static inline void TireNegateInPlace(CollisionVec3& v)
+{
+    v.x = v.x * -1.0f;
+    v.y = v.y * -1.0f;
+    v.z = v.z * -1.0f;
+}
+
+// CollisionCross with the first product of the y and z components parenthesised:
+// the extra node places each fsubp between the load and the store of the previous
+// component's integer copy, as retail does in ApplyDrive's moment and in the
+// suspension probe's crosses.
+static inline CollisionVec3 TireCrossGrouped(const CollisionVec3& a, const CollisionVec3& b)
+{
+    CollisionVec3 r;
+    r.x = a.y * b.z - a.z * b.y;
+    r.y = (a.z * b.x) - a.x * b.z;
+    r.z = (a.x * b.y) - a.y * b.x;
+    return r;
+}
+
+// TireCrossGrouped with the x component's first product parenthesised too: retail loads
+// a's component first in both x products of the lateral axis (the plain form commutes them).
+static inline CollisionVec3 TireCrossGroupedXY(const CollisionVec3& a, const CollisionVec3& b)
+{
+    CollisionVec3 r;
+    r.x = (a.y * b.z) - a.z * b.y;
+    r.y = (a.z * b.x) - a.x * b.z;
+    r.z = (a.x * b.y) - a.y * b.x;
+    return r;
+}
+
+// z^2-first dot with the last product parenthesised: the extra node holds the integer
+// copy of the cross's z into the destination until after the first faddp, as retail does
+// for the probe's sign and length tests.
+static inline float TireDotGroupedLast(const CollisionVec3& a, const CollisionVec3& b)
+{
+    return a.z * b.z + (a.x * b.x + (a.y * b.y));
+}
+
+// a + b with the z sum parenthesised: the extra node stores z before the y copy, as
+// retail does for the first probe position.
+static inline CollisionVec3 TireSumGroupedZ(const CollisionVec3& a, const CollisionVec3& b)
+{
+    CollisionVec3 r;
+    r.x = a.x + b.x;
+    r.y = a.y + b.y;
+    r.z = (a.z + b.z);
+    return r;
+}
+
+// TireScaledCtor through local copies of v.y and v.z: the constructor's arguments are
+// evaluated z, y, x, and the copies make VC6 load z and y first and multiply by the held s
+// (`fld mem; fmul st(1)`), with x as `fmul mem`, as retail does for the refined probe.
+static inline CollisionVec3 TireScaledCtorCopyYZ(const CollisionVec3& v, float s)
+{
+    float y = v.y;
+    float z = v.z;
+    return CollisionVec3(v.x * s, y * s, z * s);
+}
+
+Tire::~Tire()
+{
+    if (inlineShock)
+        delete inlineShock;
+    else if (rotatingShock)
+        delete rotatingShock;
+}
+
+// Slot 8 (base GameObject::slot 8 stores its argument in renderContext and returns this).
+// Tier 3 semantics: sets up the collision shape as a half-circle polyline of 8 points in
+// the wheel's y/z plane, radius wheelRadius (0x274 is the tire radius: the ctor stores the
+// y extent of the wheel node there), running from angle pi/2 to 3*pi/2:
+//   angle = i/7 * pi + pi/2,  point = (0, -cos(angle)*r, sin(angle)*r)
+// Each element is 24 bytes: a zero vector followed by the point.  The shape is installed
+// with CollisionObject 0x00432ab0 (type 2), the owner pointer (ownerObject) is this tire
+// and onHitCallback/onHitByCallback get the contact callback and no second callback.
+GameObject* Tire::SetRenderContext(void* context)
+{
+    struct TirePoint {
+        Vec3 origin;
+        CollisionVec3 rim;
+    };
+    TirePoint pts[8];
+
+    Configure(context, 1, 1, 1);
+    // The zero vector is assigned from a Math3D Vec3 temporary: VC6 keeps its three
+    // components in registers across the loop with retail's allocation (x edi, y edx, z ebx).
+    int i = 0;
+    Vec3 zero;
+    zero = Vec3(0.0f, 0.0f, 0.0f);
+    for (; i < 8; i++) {
+        float t = i * 0.142857149f;
+        float angle = t * TIRE_PI + 1.57079637f;
+        pts[i].origin = zero;
+        pts[i].rim.x = 0.0f;
+        pts[i].rim.y = -cos(angle) * wheelRadius;
+        pts[i].rim.z = sin(angle) * wheelRadius;
+    }
+    SetMeshShape(8, pts);
+    CollisionObject::onHitCallback = TireCollisionCallback;
+    CollisionObject::onHitByCallback = 0;
+    ownerObject = this;
+    return this;
+}
+
+// CollisionPoint slot 1 override (0x00515b50, compiled with this = the CollisionPoint
+// subobject at +0xb8, hence the +0xb8 Tire offsets 0x230.. behind CollisionPoint-relative
+// disassembly displacements).  The base implementation (0x0043b240) computes the contact
+// force magnitude frictionMagnitude = -friction(normalForce) * surfaceGrip * frictionCoefficient and applies
+// it along the tangent frictionDirection.  The tire replaces the single friction coefficient by an
+// anisotropic one (tier 3 reading):
+//   cosA = |frictionDirection . rollDirection|      (tangent against the tire's rolling axis)
+//   sinA = sqrt(1 - cosA^2)
+//   force = -(mu_a*cosA + mu_b*sinA) * frictionCoefficient * surfaceGrip,  mu_a = rollFriction*rollFrictionScale,
+//                                                               mu_b = sideFriction*sideFrictionScale
+// The force vector frictionForce = frictionDirection * force and frictionMagnitude is stored as |force|.
+// The cos/sin pair is kept in tangentCos / tangentSin.
+void Tire::ComputeFrictionForce()
+{
+    if (!(CollisionPoint::tangentSpeed > 0.001f) && !(CollisionPoint::spinSpeed > 0.001f)) {
+        CollisionPoint::frictionMagnitude = 0.0f;
+        CollisionPoint::frictionForce = kVec3Zero;
+    } else {
+        float rollCos = TireDotInline(CollisionPoint::frictionDirection, rollDirection);
+        if (rollCos < 0.0f)
+            rollCos = -rollCos;
+        if (rollCos >= 1.0f)
+            rollCos = 1.0f;
+        tangentCos = rollCos;
+        float sinA = sqrt(1.0f - rollCos * rollCos);
+        tangentSin = sinA;   // the side term below reads the member back, not sinA
+        float rollTerm = (-rollFriction) * rollFrictionScale * tangentCos * CollisionPoint::frictionCoefficient;
+        CollisionPoint::frictionMagnitude = (rollTerm + (-sideFriction) * sideFrictionScale * tangentSin
+                                                        * CollisionPoint::frictionCoefficient)
+                                     * CollisionPoint::surfaceGrip;
+        CollisionPoint::frictionForce = TireScaled(CollisionPoint::frictionDirection, CollisionPoint::frictionMagnitude);
+        if (CollisionPoint::frictionMagnitude < 0.0f)
+            CollisionPoint::frictionMagnitude = -CollisionPoint::frictionMagnitude;
+    }
 }
 
 // 0x005135f0.  Semantics are tier 3.  `this` is the complete Tire; the CollisionPoint
@@ -460,172 +637,6 @@ void Tire::UpdateContactPatch(const CollisionVec3* center, CollisionVec3 angular
                 *outForward = 0;
         }
     }
-}
-
-// ---------------------------------------------------------------------------------------
-// 0x00514550: Tire::UpdateSuspensionProbe (4258 bytes).  Everything here is tier 3.
-
-// Out-of-line 0x00515600 (cdecl, hidden result): a x b.
-CollisionVec3 TireCross(const CollisionVec3& a, const CollisionVec3& b);
-// d3drm.dll's D3DRMVectorRotate (import thunk 0x0053304c, stdcall: the callee pops its
-// arguments): rotates `vector` about `axis` by `theta`. The SDK types are LPD3DVECTOR;
-// CollisionVec3 has the same layout.
-extern "C" CollisionVec3* __stdcall D3DRMVectorRotate(CollisionVec3* result, const CollisionVec3* vector,
-                                                     const CollisionVec3* axis, float theta);
-// 0x0042a510 / 0x0042a580 (cdecl): transform a point / a direction by a matrix.
-void TireTransformPoint(CollisionVec3* out, CollisionVec3 v, const CollisionMatrix4* m);
-void TireTransformDirection(CollisionVec3* out, const CollisionVec3* v, const CollisionMatrix4* m);
-void TireBuildFrame(CollisionMatrix4* out, const CollisionVec3* pos, const CollisionVec3* zAxis,
-                    const CollisionVec3* yAxis, int orthogonalize, int keepZ);
-
-// Wheel/owner record reached through MovingPart::ownerRef (first member is the node).
-struct TireOwnerRef {
-    TireNode* node;
-};
-// Record behind CollisionPoint::surfaceOwner (offset 0xa4 -> per-surface-kind tables).
-struct TireSurfaceTables {
-    char pad[0x3a0];
-    float gripScale[16];       // 0x3a0
-    float secondScale[16];     // 0x3e0
-};
-struct TireSurfaceRef {
-    char pad[0xa4];
-    TireSurfaceTables* tables;
-};
-// Bounds record behind CollisionObject::contactRecord: scale at +0, box pointer at +4 (min[3], max[3]),
-// and +8 a normal.
-struct TireBox {
-    float min[3];
-    float max[3];
-};
-struct TireBoundsRef {
-    float scale;
-    TireBox* box;
-    CollisionVec3 normal;
-};
-
-// The ground query's surface flags byte (CollisionPoint::surfaceType), as the
-// unsigned byte retail writes and indexes the per-surface tables with.
-static inline unsigned char* TireSurfaceByte(Tire* tire)
-{
-    return (unsigned char*)&tire->CollisionPoint::surfaceType;
-}
-
-// Scales v to unit length in place (the zero vector when it has none). The
-// components are read into locals y, x, z and summed z^2 + (x^2 + y^2): retail
-// loads them in that order and squares them from the x87 stack.
-static inline void TireNormalizeInPlace(CollisionVec3& v)
-{
-    float y = v.y, x = v.x, z = v.z;
-    float lenSq = z * z + (x * x + y * y);
-    if (lenSq == 0.0f) {
-        v = kVec3Zero;
-    } else {
-        float inv = FastInvSqrt(lenSq);
-        v.x *= inv;
-        v.y *= inv;
-        v.z *= inv;
-    }
-}
-
-// v scaled by s through the out-of-line constructor (s is read once).
-static inline CollisionVec3 TireScaledCtor(const CollisionVec3& v, float s)
-{
-    return CollisionVec3(v.x * s, v.y * s, v.z * s);
-}
-
-// Normalised copy of v: an all-zero v yields the fallback, a zero squared length the zero
-// vector. The copy is scaled in place and returned once, as retail keeps the result in it.
-static inline CollisionVec3 TireNormalizeOr(CollisionVec3 v, const CollisionVec3& fallback)
-{
-    if (v.x == 0.0f && v.y == 0.0f && v.z == 0.0f) {
-        v = fallback;
-    } else {
-        float lenSq = TireDot(&v, &v);
-        if (lenSq == 0.0f) {
-            v = kVec3Zero;
-        } else {
-            float inv = FastInvSqrt(lenSq);
-            v.x *= inv;
-            v.y *= inv;
-            v.z *= inv;
-        }
-    }
-    return v;
-}
-
-// Componentwise equality, compared in y, x, z order like retail.
-static inline int TireSameVec(const CollisionVec3& a, const CollisionVec3& b)
-{
-    return a.y == b.y && a.x == b.x && a.z == b.z;
-}
-
-// TireSameVec against the tire's surface normal; going through the tire pointer keeps the
-// member addressed directly off esi instead of through a reference register.
-static inline int TireNormalSame(Tire* tire, const CollisionVec3& n)
-{
-    return tire->CollisionPoint::surfaceNormal.y == n.y && tire->CollisionPoint::surfaceNormal.x == n.x && tire->CollisionPoint::surfaceNormal.z == n.z;
-}
-
-// Negates v in place (each component times -1, as retail multiplies).
-static inline void TireNegateInPlace(CollisionVec3& v)
-{
-    v.x = v.x * -1.0f;
-    v.y = v.y * -1.0f;
-    v.z = v.z * -1.0f;
-}
-
-// CollisionCross with the first product of the y and z components parenthesised:
-// the extra node places each fsubp between the load and the store of the previous
-// component's integer copy, as retail does in ApplyDrive's moment and in the
-// suspension probe's crosses.
-static inline CollisionVec3 TireCrossGrouped(const CollisionVec3& a, const CollisionVec3& b)
-{
-    CollisionVec3 r;
-    r.x = a.y * b.z - a.z * b.y;
-    r.y = (a.z * b.x) - a.x * b.z;
-    r.z = (a.x * b.y) - a.y * b.x;
-    return r;
-}
-
-// TireCrossGrouped with the x component's first product parenthesised too: retail loads
-// a's component first in both x products of the lateral axis (the plain form commutes them).
-static inline CollisionVec3 TireCrossGroupedXY(const CollisionVec3& a, const CollisionVec3& b)
-{
-    CollisionVec3 r;
-    r.x = (a.y * b.z) - a.z * b.y;
-    r.y = (a.z * b.x) - a.x * b.z;
-    r.z = (a.x * b.y) - a.y * b.x;
-    return r;
-}
-
-// z^2-first dot with the last product parenthesised: the extra node holds the integer
-// copy of the cross's z into the destination until after the first faddp, as retail does
-// for the probe's sign and length tests.
-static inline float TireDotGroupedLast(const CollisionVec3& a, const CollisionVec3& b)
-{
-    return a.z * b.z + (a.x * b.x + (a.y * b.y));
-}
-
-// a + b with the z sum parenthesised: the extra node stores z before the y copy, as
-// retail does for the first probe position.
-static inline CollisionVec3 TireSumGroupedZ(const CollisionVec3& a, const CollisionVec3& b)
-{
-    CollisionVec3 r;
-    r.x = a.x + b.x;
-    r.y = a.y + b.y;
-    r.z = (a.z + b.z);
-    return r;
-}
-
-// TireScaledCtor through local copies of v.y and v.z: the constructor's arguments are
-// evaluated z, y, x, and the copies make VC6 load z and y first and multiply by the held s
-// (`fld mem; fmul st(1)`), with x as `fmul mem`, as retail does for the refined probe.
-static inline CollisionVec3 TireScaledCtorCopyYZ(const CollisionVec3& v, float s)
-{
-    float y = v.y;
-    float z = v.z;
-    return CollisionVec3(v.x * s, y * s, z * s);
 }
 
 void Tire::UpdateSuspensionProbe(Terrain* terrain, const CollisionVec3* position, float pitch,
@@ -810,96 +821,6 @@ void Tire::UpdateSuspensionProbe(Terrain* terrain, const CollisionVec3* position
     CollisionPoint::spinSpeed = 0.0f;
 }
 
-// ---------------------------------------------------------------------------------------
-// Constructor 0x00512f10.  CollisionObject(1), MovingPart, then CollisionPoint whose constructor
-// is inlined here (it is only declared in CollisionPoint.h).  Same body as the one in
-// CollisionPoint.cpp but with this translation unit's zero/unit vector globals (tier 2:
-// the stores read 0x0068a3d0 / 0x0068a3f0, not the collision globals).
-inline CollisionPoint::CollisionPoint(float force, int owner)
-{
-    normalForce = force;
-    surfaceOwner = owner;
-    localPosition = kVec3Zero;
-    ownerNode = 0;
-    worldPosition = kVec3Zero;
-    surfacePosition = kVec3Zero;
-    surfaceNormal = kVec3YAxis;
-    relativePosition = kVec3Zero;
-    appliedShare = kVec3Zero;
-    frictionDirection = kVec3Zero;
-    rotationalVelocity = kVec3Zero;
-    tangentSpeed = 0;
-    spinSpeed = 0;
-    penetration = -999.0f;
-    penetrationThreshold = 0;
-    inContact = 0;
-    impactPosted = 0;
-    slidePosted = 0;
-    scrapePosted = 0;
-    contactState = 0;
-    blendWeight = 0.5f;
-    field_0xb8 = 1.0f;
-    surfaceType = 0;
-    surfaceGrip = 1.0f;
-    frictionMagnitude = 0;
-    frictionForce = kVec3Zero;
-    frictionCoefficient = 0;
-    normalLoadVector = kVec3Zero;
-}
-
-Tire::Tire(void* name, int root, float rollFriction_, float sideFriction_, int field_0x298_,
-           int steer, float slipThreshold_, float rollFrictionScale_, float sideFrictionScale_,
-           float driveStrength_, float driveTorqueScale_, float levelRiseRate_, float levelFallRate_,
-           float blendWeight_, int track)
-    : CollisionObject(1), MovingPart((const char*)name, (SoultreeObject*)root, steer), CollisionPoint(sideFriction_, track)
-{
-    Vec3 boundsCenter;
-    Vec3 halfExtent;
-    MovingPart::node->GetLocalBounds(&boundsCenter, &halfExtent);
-    wheelRadius = halfExtent.y;
-    invWheelRadius = 1.0f / halfExtent.y;
-    rollAngle = 0.0f;
-    MovingPart::node->GetPositionIn(0, (Vec3*)&wheelCenter);
-    slipVector = kVec3Zero;
-    inContact = 0;
-    bodyPosition = kVec3Zero;
-    rollDirection = kVec3Zero;
-    sideAxis = kVec3Zero;
-    driveForce = kVec3Zero;
-    driveMagnitude = 0;
-    field_0x254 = kVec3Zero;
-    tangentCos = 0;
-    rollFriction = rollFriction_;
-    sideFriction = sideFriction_;
-    restLoadWeight = blendWeight_;
-    CollisionPoint::blendWeight = blendWeight_;
-    field_0x298 = field_0x298_;
-    slipThreshold = slipThreshold_;
-    rollFrictionScale = rollFrictionScale_;
-    sideFrictionScale = sideFrictionScale_;
-    driveStrength = driveStrength_;
-    driveTorqueScale = driveTorqueScale_;
-    tangentSin = 1.0f;
-    engine = 0;
-    rotatingShock = 0;
-    inlineShock = 0;
-    driveShare = 1.0f;
-    driveShareComplement = 0;
-    reportContactOutputs = 0;
-    shockEngaged = 0;
-    rampLevel = 0;
-    levelRiseRate = levelRiseRate_;
-    levelFallRate = levelFallRate_;
-    driveDistance = 0;
-    wheelForwardAxis = kVec3ZAxis;
-    surfaceScaleB = 1.0f;
-    shockExtending = 0;
-    contactObjectVelocity = kVec3Zero;
-    hasContactObjectVelocity = 0;
-    leanCos = 1.0f;
-    normalLeverCross = kVec3Zero;
-}
-
 // 0x00513560
 void Tire::SetRollDistance(float distance)
 {
@@ -915,61 +836,65 @@ void Tire::ApplyRollAngle()
         MovingPart::node->RotateAbout(1.0f, 0.0f, 0.0f, rollAngle);
 }
 
-// 0x00515660
-void Tire::UpdateAttachment()
+// Length from a squared length (1.0 is special-cased), with the table square root.
+static inline float TireLength(const CollisionVec3& v)
 {
-    if (InlineShock* slider = inlineShock) {
-        float offset = -slider->length;
-        slider->node->SetPositionVec3(Vec3(offset * slider->axis.x,
-                                           offset * slider->axis.y,
-                                           offset * slider->axis.z));
-    } else if (RotatingShock* hinge = rotatingShock) {
-        float angle = hinge->length / hinge->armLength;
-        if (_finite(angle)) {
-            hinge->node->SetLocalMatrix(&hinge->matrix);
-            hinge->node->Rotate(*(const Vec3*)&hinge->rotationAxis, angle);
-        }
-    }
+    float lenSq = v.z * v.z + (v.x * v.x + v.y * v.y);
+    if (lenSq == 1.0f)
+        return 1.0f;
+    return FastSqrt(lenSq);
 }
 
-// 0x00515c90 (exact, 292 bytes): the normalised cross product a x b; the
-// fallback when it is exactly zero (this is unused). Source shapes that give
-// retail's leaf ages (docs/VC6_OPERAND_ORDER.md section 1.2): the reference
-// `av` for a.y in the first product puts the y and z products' b components
-// first; assigning n after its declaration instead of initialising it gives
-// retail's esi/ecx/edx result registers; testing n's components for zero
-// makes y and z older than the FastInvSqrt result, so their scales load the
-// scalar first and the last one consumes it. The x scale reads its component
-// through a local stored after the call (`nx`), a leaf newer than the scalar,
-// so it loads the component first (`fld c.x; fmul st(1)`) like retail; every
-// spelling of `n.x * inv`, inline float helpers by value or reference and
-// helper-based zero tests kept `fld st(0); fmul c.x` (287).
-CollisionVec3* Tire::NormalizedCross(CollisionVec3* out, const CollisionVec3* a, const CollisionVec3* b,
-                                 const CollisionVec3* fallback)
+// In-place scale through a reference.
+static inline void TireScale(CollisionVec3& v, float s)
 {
-    const CollisionVec3& av = *a;
-    CollisionVec3 c;
-    c.x = (av.y * b->z) - a->z * b->y;
-    c.y = (a->z * b->x) - a->x * b->z;
-    c.z = (a->x * b->y) - a->y * b->x;
-    CollisionVec3 n;
-    n = c;
-    if (n.x == 0.0f && n.y == 0.0f && n.z == 0.0f) {
-        n = *fallback;
-    } else {
-        float lenSq = TireDotInline(n, n);
-        if (lenSq == 0.0f) {
-            n = kVec3Zero;
-        } else {
-            float inv = FastInvSqrt(lenSq);
-            float nx = n.x;
-            n.x = nx * inv;
-            n.y *= inv;
-            n.z *= inv;
-        }
-    }
-    *out = n;
-    return out;
+    v.x *= s;
+    v.y *= s;
+    v.z *= s;
+}
+
+static inline CollisionVec3 TireTimes(float s, const CollisionVec3& v)
+{
+    CollisionVec3 r;
+    r.x = s * v.x;
+    r.y = s * v.y;
+    r.z = s * v.z;
+    return r;
+}
+
+static inline CollisionVec3 TireNegate(const CollisionVec3& v)
+{
+    CollisionVec3 r;
+    r.x = -v.x;
+    r.y = -v.y;
+    r.z = -v.z;
+    return r;
+}
+
+// Scales v by numerator / denominator for ApplyDrive.  The x product uses the
+// quotient expression and y and z multiply copies of their components by a named
+// quotient: VC6 then keeps the fresh quotient for x (`fld st(0); fmul mem`) and
+// loads y and z first (`fld mem; fmul st(1)`), as retail does.
+static inline CollisionVec3 TireRatioTimes(float numerator, float denominator,
+                                           const CollisionVec3& v)
+{
+    CollisionVec3 r;
+    r.x = numerator / denominator * v.x;
+    float ratio = numerator / denominator;
+    float y = v.y;
+    float z = v.z;
+    r.y = y * ratio;
+    r.z = z * ratio;
+    return r;
+}
+
+// In-place component sum through references: the rotating shock path of 0x00513c70
+// adds the attachment's offset to the contact's world position with it.
+static inline void TireAddIn(CollisionVec3& w, const CollisionVec3& d)
+{
+    w.x += d.x;
+    w.y += d.y;
+    w.z += d.z;
 }
 
 // 0x005143d0
@@ -1006,23 +931,6 @@ void Tire::UpdateRoll(float dt, float distanceScale, int locked, int driven, int
             rollAngle = engine->throttleFraction * 6.0f;
         ApplyRollAngle();
     }
-}
-
-// Length from a squared length (1.0 is special-cased), with the table square root.
-static inline float TireLength(const CollisionVec3& v)
-{
-    float lenSq = v.z * v.z + (v.x * v.x + v.y * v.y);
-    if (lenSq == 1.0f)
-        return 1.0f;
-    return FastSqrt(lenSq);
-}
-
-// In-place scale through a reference.
-static inline void TireScale(CollisionVec3& v, float s)
-{
-    v.x *= s;
-    v.y *= s;
-    v.z *= s;
 }
 
 // 0x00513f90: exact. Retail keeps `boost` in the dead argument slot. With a
@@ -1074,41 +982,6 @@ void Tire::UpdateDriveShare(TireVehicle* vehicle)
     }
 }
 
-static inline CollisionVec3 TireTimes(float s, const CollisionVec3& v)
-{
-    CollisionVec3 r;
-    r.x = s * v.x;
-    r.y = s * v.y;
-    r.z = s * v.z;
-    return r;
-}
-
-static inline CollisionVec3 TireNegate(const CollisionVec3& v)
-{
-    CollisionVec3 r;
-    r.x = -v.x;
-    r.y = -v.y;
-    r.z = -v.z;
-    return r;
-}
-
-// Scales v by numerator / denominator for ApplyDrive.  The x product uses the
-// quotient expression and y and z multiply copies of their components by a named
-// quotient: VC6 then keeps the fresh quotient for x (`fld st(0); fmul mem`) and
-// loads y and z first (`fld mem; fmul st(1)`), as retail does.
-static inline CollisionVec3 TireRatioTimes(float numerator, float denominator,
-                                           const CollisionVec3& v)
-{
-    CollisionVec3 r;
-    r.x = numerator / denominator * v.x;
-    float ratio = numerator / denominator;
-    float y = v.y;
-    float z = v.z;
-    r.y = y * ratio;
-    r.z = z * ratio;
-    return r;
-}
-
 // 0x00514170 (strict exact): clamping as `*speed < amount` gives retail's `fcom`,
 // and scaling the cross product component-wise through a local copy of +0x1d8
 // gives its moment. TireRatioTimes gives the scaled push's x87 operand order.
@@ -1150,15 +1023,6 @@ void Tire::ApplyDrive(float share, float stepTime, int forward, float mass, floa
     torque->x += moment.x;
     torque->y += moment.y;
     torque->z += moment.z;
-}
-
-// In-place component sum through references: the rotating shock path of 0x00513c70
-// adds the attachment's offset to the contact's world position with it.
-static inline void TireAddIn(CollisionVec3& w, const CollisionVec3& d)
-{
-    w.x += d.x;
-    w.y += d.y;
-    w.z += d.z;
 }
 
 // 0x00513c70 (797 bytes, strict exact): runs the attached shock against the
@@ -1239,4 +1103,144 @@ void Tire::UpdateShock(float dt, int pointsTouching, int crashed, const Collisio
     } else {
         CollisionPoint::inContact = 1;
     }
+}
+
+// 0x00515660
+void Tire::UpdateAttachment()
+{
+    if (InlineShock* slider = inlineShock) {
+        float offset = -slider->length;
+        slider->node->SetPositionVec3(Vec3(offset * slider->axis.x,
+                                           offset * slider->axis.y,
+                                           offset * slider->axis.z));
+    } else if (RotatingShock* hinge = rotatingShock) {
+        float angle = hinge->length / hinge->armLength;
+        if (_finite(angle)) {
+            hinge->node->SetLocalMatrix(&hinge->matrix);
+            hinge->node->Rotate(*(const Vec3*)&hinge->rotationAxis, angle);
+        }
+    }
+}
+
+// Normalised copy of v (returned unchanged when |v|^2 is exactly 1); retail's y-axis path
+// (inline dot, out-of-line constructor).
+static inline CollisionVec3 TireNormalizeY(const CollisionVec3& v)
+{
+    float lenSq = TireDotInline(v, v);
+    if (lenSq == 1.0f)
+        return v;
+    float invLen = FastInvSqrt(lenSq);
+    return CollisionVec3(v.x * invLen, v.y * invLen, v.z * invLen);
+}
+
+// Normalised copy of v (returned unchanged when |v|^2 is exactly 1); retail's z-axis path.
+static inline CollisionVec3 TireNormalizeZ(const CollisionVec3& v)
+{
+    float lenSq = TireDot(&v, &v);
+    if (lenSq == 1.0f)
+        return v;
+    return v * FastInvSqrt(lenSq);
+}
+
+// 0x00515880 (cdecl, 703 bytes; single caller 0x00515376 inside 0x00514550).  Tier 3 name.
+// Builds a rotation frame (row-vector convention, translation in row 3) from two axes:
+//   row 2 = yAxis, row 3 = zAxis, row 1 = yAxis x zAxis, row 4 = pos, last column 0,0,0,1.
+// Both axes are normalised (skipped when |v|^2 is exactly 1).  When `orthogonalize` is set
+// the vectors are first made perpendicular using c = y x z:
+//   keepZ != 0 : y = z x c  (z is kept)      keepZ == 0 : z = c x y  (y is kept).
+// y's components are read into scalars before the cross c = y x z: their leaves are then
+// older than z's, and every c product loads its z operand first as retail does
+// (VC6_OPERAND_ORDER.md section 1). Without the copies the two y.z products load y.z
+// first (699/703); a dead read of y.z alone before c also gives 703, so it is the age of
+// the y leaves that matters (strong inference: the Vec3 arguments seem to be generated
+// right to left, which creates y.z after z.x and z.y).
+void TireBuildFrame(CollisionMatrix4* out, const CollisionVec3* pos, const CollisionVec3* zAxis,
+                           const CollisionVec3* yAxis, int orthogonalize, int keepZ)
+{
+    CollisionVec3 z = *zAxis;
+    CollisionVec3 y = *yAxis;
+
+    if (orthogonalize) {
+        // c = y x z as a Math3D Vec3 temporary; the first product is grouped: retail tests
+        // keepZ after the second product.
+        float yx = y.x, yy = y.y, yz = y.z;
+        Vec3 c((yy * z.z) - yz * z.y, yz * z.x - yx * z.z, yx * z.y - yy * z.x);
+        CollisionVec3 perpendicular;
+        if (keepZ) {
+            perpendicular.x = c.z * z.y - c.y * z.z;
+            perpendicular.y = (c.x * z.z) - c.z * z.x;
+            perpendicular.z = c.y * z.x - c.x * z.y;
+            y = perpendicular;
+        } else {
+            perpendicular.x = c.y * y.z - c.z * y.y;
+            perpendicular.y = c.z * y.x - c.x * y.z;
+            perpendicular.z = (c.x * y.y) - c.y * y.x;
+            z = perpendicular;
+        }
+    }
+
+    y = TireNormalizeY(y);
+
+    CollisionVec3 unitZ = TireNormalizeZ(z);
+
+    CollisionVec3 xAxis;
+    xAxis.x = y.y * unitZ.z - y.z * unitZ.y;
+    xAxis.y = (unitZ.x * y.z) - y.x * unitZ.z;
+    xAxis.z = (y.x * unitZ.y) - unitZ.x * y.y;
+    out->m[0] = xAxis.x;
+    out->m[1] = xAxis.y;
+    out->m[2] = xAxis.z;
+    out->m[3] = 0.0f;
+    out->m[4] = y.x;
+    out->m[5] = y.y;
+    out->m[6] = y.z;
+    out->m[7] = 0.0f;
+    out->m[8] = unitZ.x;
+    out->m[9] = unitZ.y;
+    out->m[10] = unitZ.z;
+    out->m[11] = 0.0f;
+    out->m[12] = pos->x;
+    out->m[13] = pos->y;
+    out->m[14] = pos->z;
+    out->m[15] = 1.0f;
+}
+
+// 0x00515c90 (exact, 292 bytes): the normalised cross product a x b; the
+// fallback when it is exactly zero (this is unused). Source shapes that give
+// retail's leaf ages (docs/VC6_OPERAND_ORDER.md section 1.2): the reference
+// `av` for a.y in the first product puts the y and z products' b components
+// first; assigning n after its declaration instead of initialising it gives
+// retail's esi/ecx/edx result registers; testing n's components for zero
+// makes y and z older than the FastInvSqrt result, so their scales load the
+// scalar first and the last one consumes it. The x scale reads its component
+// through a local stored after the call (`nx`), a leaf newer than the scalar,
+// so it loads the component first (`fld c.x; fmul st(1)`) like retail; every
+// spelling of `n.x * inv`, inline float helpers by value or reference and
+// helper-based zero tests kept `fld st(0); fmul c.x` (287).
+CollisionVec3* Tire::NormalizedCross(CollisionVec3* out, const CollisionVec3* a, const CollisionVec3* b,
+                                 const CollisionVec3* fallback)
+{
+    const CollisionVec3& av = *a;
+    CollisionVec3 c;
+    c.x = (av.y * b->z) - a->z * b->y;
+    c.y = (a->z * b->x) - a->x * b->z;
+    c.z = (a->x * b->y) - a->y * b->x;
+    CollisionVec3 n;
+    n = c;
+    if (n.x == 0.0f && n.y == 0.0f && n.z == 0.0f) {
+        n = *fallback;
+    } else {
+        float lenSq = TireDotInline(n, n);
+        if (lenSq == 0.0f) {
+            n = kVec3Zero;
+        } else {
+            float inv = FastInvSqrt(lenSq);
+            float nx = n.x;
+            n.x = nx * inv;
+            n.y *= inv;
+            n.z *= inv;
+        }
+    }
+    *out = n;
+    return out;
 }

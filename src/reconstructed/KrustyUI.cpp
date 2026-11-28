@@ -93,7 +93,8 @@ static inline float RandomUnit() {
     return (float)(rand() * (1.0f / 32768));
 }
 
-// cdecl 0x0049bda0: the GUI's progress callback.
+// cdecl 0x0049bda0: the GUI's progress callback. Last in retail; it stays before
+// its user Create (0x004988a0), which needs its declaration.
 void GuiProgressCallback() {
     g_TrackGame->mode.SaveProfile();
 }
@@ -216,7 +217,6 @@ GameObject* KrustyUI::Create(RenderTarget* target, int showIntro) {
         gui->ShowDialog(new(__FILE__, 201) Intro1Dlg, 0, 2, 0, 0, 0, 0, 1);
     return this;
 }
-
 
 // KrustyUI.h keeps riderPosition (+0x480) as bytes; 0x00498cf0 stores the
 // garage character at +0x470, the rider at +0x46c and the rider's position
@@ -365,19 +365,6 @@ void KrustyUI::BuildGarageScene(int value) {
             done = 1;
         }
     }
-}
-
-// 0x0049b470
-KrustyUI::~KrustyUI() {
-    Shutdown();
-    if (manufacturers)
-        DebugFree(manufacturers, __FILE__, 1306);
-    if (bikes)
-        DebugFree(bikes, __FILE__, 1307);
-    if (riders)
-        DebugFree(riders, __FILE__, 1308);
-    if (entries)
-        DebugFree(entries, __FILE__, 1309);
 }
 
 // 0x004999b0
@@ -768,6 +755,19 @@ void KrustyUI::LoadBikesAndRiders() {
         }
     }
     delete stream;
+}
+
+// 0x0049b470
+KrustyUI::~KrustyUI() {
+    Shutdown();
+    if (manufacturers)
+        DebugFree(manufacturers, __FILE__, 1306);
+    if (bikes)
+        DebugFree(bikes, __FILE__, 1307);
+    if (riders)
+        DebugFree(riders, __FILE__, 1308);
+    if (entries)
+        DebugFree(entries, __FILE__, 1309);
 }
 
 // 0x0049b560

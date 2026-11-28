@@ -34,6 +34,14 @@ Functions (all in the extent)
 
 Forms tried for ApplyContactImpulse
 
+Seventh pass, none above 2515: ConCrossParen for rB x normal, axisB x rB or wB x rB
+(2511, flips the dt * damping operand order); a named cross local (2515); wB read before
+vbLin (745); GetPositionIn before the velocity reads (2417); invMassB computed after termB
+(1024); plain ConDot for termB (1614); invMassB/termB initialised before invMassA (1068),
+between invMassA and axisA (1149), swapped (325), chained (337) or in an `if (!other)`
+else arm (1297); the transform through a `const Matrix4&` local (2515); rotate plus
+added translation row (1440). k-scan 0..60 prepended typedefs: 2515 at every count.
+
 Session 14 also tried: num and termA's dots with every grouping (inert once termB is
 grouped); every parenthesisation of the six products in vA's cross (64 forms, the kept
 one is best; A=0 fewer runs (10) but 2495); every parenthesisation of termB's two

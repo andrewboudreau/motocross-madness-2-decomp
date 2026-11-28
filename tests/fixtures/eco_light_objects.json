@@ -22,7 +22,7 @@
     "src/reconstructed/KrustyUI.cpp": {
       "sections": 317,
       "relocations": 1847,
-      "sha256": "2963d8ec7bec09e6fdc48703ac6a00ba913e6eec692bdc3c425772a9c9f882d7"
+      "sha256": "9e849c20134b5e7f7cb5722fbd2a4242b6e3512c730a5a03566799511a42bf33"
     },
     "src/reconstructed/QuarryStuntEvent.cpp": {
       "sections": 145,

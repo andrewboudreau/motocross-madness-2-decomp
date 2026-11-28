@@ -187,7 +187,7 @@ class VegetationCollisionTests(unittest.TestCase):
                 if line.startswith('// Section:'):
                     break
             headers.insert(0, '#include "'+str((ROOT/'src/reconstructed/CollisionTransforms.h').resolve()).replace('\\','/')+'"')
-            signatures = ['void CollisionMatrixMultiply', 'void CollisionRelativeTransform', 'float CollisionLength',
+            signatures = ['void CollisionMatrixMultiply(', 'void CollisionRelativeTransform(', 'float CollisionLength(',
                           'static inline void CollisionMatrixMultiplyInline', 'static inline void CollisionTransformPointInline',
                           'static inline float CollisionLengthInline', 'void CollisionObject::SetTransform']
             transform_text = '\n'.join(headers)+'\n'+'\n'.join(extract(collision_text, name) for name in signatures)+'\n'

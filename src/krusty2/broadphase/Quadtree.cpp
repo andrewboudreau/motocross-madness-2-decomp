@@ -19,32 +19,38 @@ QuadTreeNode* QuadTree::CreateNode()
     return new(__FILE__, 0x7a) QuadTreeNode;
 }
 
-QuadTreeNode::QuadTreeNode()
+// Tier 3: widens this node's Y interval (yCenter = centre, yHalfExtent = half extent)
+// to include [y0, y1]; skipped when y0 >= y1.  Arithmetic: c = (hi + lo) * 0.5,
+// h = (hi - lo) * 0.5 (0x4dcb92..0x4dcbae).
+inline void QuadTreeNode::ExtendY(float y0, float y1)
 {
-    itemList = 0;
-    children = 0;
-    g_pQuadTree->liveNodeCount++;
-    yCenter = 0.0f;
-    yHalfExtent = -3.402823466e+38f;
+    if (y0 < y1) {
+        float lo = yCenter - yHalfExtent;
+        float hi = yHalfExtent + yCenter;
+        if (y0 < lo)
+            lo = y0;
+        if (y1 > hi)
+            hi = y1;
+        yCenter = (hi + lo) * 0.5f;
+        yHalfExtent = (hi - lo) * 0.5f;
+    }
 }
 
-QuadTreeNode::~QuadTreeNode()
+// Same as QuadTreeNode::ExtendY on the root node; retail reloads the root pointer for the
+// last store (0x4dce17), which is reproduced by writing the store through rootNode.
+inline void QuadTree::ExtendRootY(float y0, float y1)
 {
-    QuadTreeItemLink* link = itemList;
-    if (children) {
-        for (int i = 0; i < 4; i++) {
-            if (children[i])
-                delete children[i];
-        }
+    QuadTreeNode* node = rootNode;
+    if (y0 < y1) {
+        float lo = node->yCenter - node->yHalfExtent;
+        float hi = node->yHalfExtent + node->yCenter;
+        if (y0 < lo)
+            lo = y0;
+        if (y1 > hi)
+            hi = y1;
+        node->yCenter = (hi + lo) * 0.5f;
+        rootNode->yHalfExtent = (hi - lo) * 0.5f;
     }
-    if (!(g_pQuadTree->stateFlags & 2)) {
-        while (link) {
-            QuadTreeItemLink* next = link->next;
-            g_pQuadTree->itemPool->Free(link);
-            link = next;
-        }
-    }
-    g_pQuadTree->liveNodeCount--;
 }
 
 QuadTree::~QuadTree()
@@ -183,40 +189,6 @@ unsigned int QuadTree::ComputeCode(float x0, float z0, float x1, float z1)
     if (iz0 >= 0x8000)
         iz0 = 0x7fff;
     return (((ix0 << 12) | iz0) << 5) | flags | depth;
-}
-
-// Tier 3: widens this node's Y interval (yCenter = centre, yHalfExtent = half extent)
-// to include [y0, y1]; skipped when y0 >= y1.  Arithmetic: c = (hi + lo) * 0.5,
-// h = (hi - lo) * 0.5 (0x4dcb92..0x4dcbae).
-inline void QuadTreeNode::ExtendY(float y0, float y1)
-{
-    if (y0 < y1) {
-        float lo = yCenter - yHalfExtent;
-        float hi = yHalfExtent + yCenter;
-        if (y0 < lo)
-            lo = y0;
-        if (y1 > hi)
-            hi = y1;
-        yCenter = (hi + lo) * 0.5f;
-        yHalfExtent = (hi - lo) * 0.5f;
-    }
-}
-
-// Same as QuadTreeNode::ExtendY on the root node; retail reloads the root pointer for the
-// last store (0x4dce17), which is reproduced by writing the store through rootNode.
-inline void QuadTree::ExtendRootY(float y0, float y1)
-{
-    QuadTreeNode* node = rootNode;
-    if (y0 < y1) {
-        float lo = node->yCenter - node->yHalfExtent;
-        float hi = node->yHalfExtent + node->yCenter;
-        if (y0 < lo)
-            lo = y0;
-        if (y1 > hi)
-            hi = y1;
-        node->yCenter = (hi + lo) * 0.5f;
-        rootNode->yHalfExtent = (hi - lo) * 0.5f;
-    }
 }
 
 // Tier 3 name.  Inserts obj into every leaf cell selected by the code's flag bits
@@ -383,6 +355,34 @@ void QuadTree::Remove(QuadTreeObject* obj, unsigned int code)
     }
 }
 
+QuadTreeNode::QuadTreeNode()
+{
+    itemList = 0;
+    children = 0;
+    g_pQuadTree->liveNodeCount++;
+    yCenter = 0.0f;
+    yHalfExtent = -3.402823466e+38f;
+}
+
+QuadTreeNode::~QuadTreeNode()
+{
+    QuadTreeItemLink* link = itemList;
+    if (children) {
+        for (int i = 0; i < 4; i++) {
+            if (children[i])
+                delete children[i];
+        }
+    }
+    if (!(g_pQuadTree->stateFlags & 2)) {
+        while (link) {
+            QuadTreeItemLink* next = link->next;
+            g_pQuadTree->itemPool->Free(link);
+            link = next;
+        }
+    }
+    g_pQuadTree->liveNodeCount--;
+}
+
 // Tier 3 semantics.  Adds obj to the first free slot of this node's item-block list,
 // appending a new zeroed block (pool element 0x14) when every block is full.
 // The block is cleared with memset (VC6 inlines it as xor ecx,ecx + five stores through
@@ -449,19 +449,6 @@ int QuadTreeNode::RemoveObject(QuadTreeObject* obj)
             return 0;
     }
     return 1;
-}
-
-// 0x004ddce0: debug-realloc the node to 0x24 bytes so the four child pointers live inline
-// right behind it (tier 2), and clear them.
-QuadTreeNode* QuadTreeNode::Grow()
-{
-    QuadTreeNode* node = (QuadTreeNode*)DebugRealloc(this, 0x24, __FILE__, 0x690);
-    node->children = (QuadTreeNode**)((char*)node + 0x14);
-    node->children[0] = 0;
-    node->children[1] = 0;
-    node->children[2] = 0;
-    node->children[3] = 0;
-    return node;
 }
 
 // Tier 3 semantics.  Appends to `tail` the cell of every node overlapping the integer
@@ -673,6 +660,19 @@ void QuadTree::EndQuery()
         sortedCount = 0;
         stateFlags &= ~1;
     }
+}
+
+// 0x004ddce0: debug-realloc the node to 0x24 bytes so the four child pointers live inline
+// right behind it (tier 2), and clear them.
+QuadTreeNode* QuadTreeNode::Grow()
+{
+    QuadTreeNode* node = (QuadTreeNode*)DebugRealloc(this, 0x24, __FILE__, 0x690);
+    node->children = (QuadTreeNode**)((char*)node + 0x14);
+    node->children[0] = 0;
+    node->children[1] = 0;
+    node->children[2] = 0;
+    node->children[3] = 0;
+    return node;
 }
 
 // Tier 3 name.  Appends the not-yet-stamped objects of an item-block chain to the result

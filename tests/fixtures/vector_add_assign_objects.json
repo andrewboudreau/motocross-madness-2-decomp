@@ -4,7 +4,7 @@
     "src/krusty2/vehicle/Vehicle.cpp": {
       "sections": 153,
       "relocations": 720,
-      "sha256": "24398d506db463728fec69b66734e8ecbe26cbd711de4ce94887ddf6a7d46d45"
+      "sha256": "ae13288bc5f22ebd4eddfae4b0f4008b025a9e8665e8a6087a52e7cda3866bd8"
     },
     "src/krusty2/bvh/BoundingBoxTreeQuery.cpp": {
       "sections": 64,

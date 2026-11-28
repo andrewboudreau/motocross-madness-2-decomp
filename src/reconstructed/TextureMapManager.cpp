@@ -250,6 +250,46 @@ int TextureMapManager::OnActivate() {
     return GameObject::OnActivate();
 }
 
+// 0x005112f0
+void TextureMapManager::RegisterTexture(TextureMap* texture) {
+    allTextures.Append(texture);
+}
+
+// 0x00511300
+void TextureMapManager::UnregisterTexture(TextureMap* texture) {
+    allTextures.Remove(texture);
+}
+
+// 0x00511310
+void* TextureMapManager::GrowScratchBuffer(unsigned int bytes) {
+    if (scratchBufferSize < bytes) {
+        if (scratchBuffer) {
+            DebugFree(scratchBuffer, __FILE__, 497);
+            scratchBuffer = 0;
+        }
+        scratchBuffer = DebugMalloc(bytes, __FILE__, 500);
+        if (!scratchBuffer)
+            return 0;
+        scratchBufferSize = bytes;
+    }
+    return scratchBuffer;
+}
+
+// 0x00511370
+void* TextureMapManager::GrowSecondScratchBuffer(unsigned int bytes) {
+    if (secondScratchBufferSize < bytes) {
+        if (secondScratchBuffer) {
+            DebugFree(secondScratchBuffer, __FILE__, 512);
+            secondScratchBuffer = 0;
+        }
+        secondScratchBuffer = DebugMalloc(bytes, __FILE__, 515);
+        if (!secondScratchBuffer)
+            return 0;
+        secondScratchBufferSize = bytes;
+    }
+    return secondScratchBuffer;
+}
+
 // 0x005113d0: on AGP displays, restores every grouped texture; otherwise
 // hands out the "TextureCacheLimit" in 0x2aaaa-byte steps, each to the group
 // with the fewest steps for its texture count.
@@ -346,44 +386,4 @@ void TextureMapManager::CountTextureMemory() {
     sprintf(text, "\nTexture Memory 32x32 = %d, 64x64 = %d, 128x128 = %d, 256x256 = %d, total = %d \n", count32,
             count64, count128, count256, bytes);
     sprintf(text, "Card reports - totalTextureMemory = %d, freeTextureMemory = %d \n ", totalMemory, freeMemory);
-}
-
-// 0x005112f0
-void TextureMapManager::RegisterTexture(TextureMap* texture) {
-    allTextures.Append(texture);
-}
-
-// 0x00511300
-void TextureMapManager::UnregisterTexture(TextureMap* texture) {
-    allTextures.Remove(texture);
-}
-
-// 0x00511310
-void* TextureMapManager::GrowScratchBuffer(unsigned int bytes) {
-    if (scratchBufferSize < bytes) {
-        if (scratchBuffer) {
-            DebugFree(scratchBuffer, __FILE__, 497);
-            scratchBuffer = 0;
-        }
-        scratchBuffer = DebugMalloc(bytes, __FILE__, 500);
-        if (!scratchBuffer)
-            return 0;
-        scratchBufferSize = bytes;
-    }
-    return scratchBuffer;
-}
-
-// 0x00511370
-void* TextureMapManager::GrowSecondScratchBuffer(unsigned int bytes) {
-    if (secondScratchBufferSize < bytes) {
-        if (secondScratchBuffer) {
-            DebugFree(secondScratchBuffer, __FILE__, 512);
-            secondScratchBuffer = 0;
-        }
-        secondScratchBuffer = DebugMalloc(bytes, __FILE__, 515);
-        if (!secondScratchBuffer)
-            return 0;
-        secondScratchBufferSize = bytes;
-    }
-    return secondScratchBuffer;
 }

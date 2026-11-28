@@ -35,7 +35,6 @@ static inline UIListBox* DropDownListBox(UIControl* dropDown)
     return static_cast<UIDropDownList*>(dropDown)->listPart;
 }
 
-
 // 0x004b2000
 void OptGameSettingsDlg::HandleEvent(DialogEvent* event)
 {
@@ -329,7 +328,6 @@ void OptSoundDlg::ApplySoundSettings()
     guiManager->soundVolume = (g_EditedSoundSettings.uiSounds ? (g_EditedSoundSettings.uiVolume - 100) * 25 : -10000) - 200;
 }
 
-
 // 0x004b2e00
 void OptControlsDlg::HandleEvent(DialogEvent* event)
 {
@@ -465,159 +463,170 @@ void OptControlsDlg::SyncValues(int save)
     }
 }
 
-// 0x004b54c0
-void OptControlsDlg::ColorListRows()
+// 0x004b3500
+void OptGarageDlg::HandleEvent(DialogEvent* event)
 {
-    UIListBox* list;
-    int i;
-    if (g_TrackGame->controlSetup->currentDevice == 1) {
-        list = static_cast<UIListBox*>(FindControl("MapKeyListBox", 3));
-        for (i = 0; i < 4; i++)
-            list->SetItemBoxColor(0x5555ff, i);
-        list = static_cast<UIListBox*>(FindControl("ActionListBox", 3));
-        for (i = 0; i < 4; i++)
-            list->SetItemBoxColor(0x5555ff, i);
-    } else {
-        list = static_cast<UIListBox*>(FindControl("MapKeyListBox", 3));
-        for (i = 0; i < 4; i++)
-            list->SetItemBoxColor(0xff000000, i);
-        list = static_cast<UIListBox*>(FindControl("ActionListBox", 3));
-        for (i = 0; i < 4; i++)
-            list->SetItemBoxColor(0xff000000, i);
+    switch (event->kind) {
+    case kDialogInit: {
+        FindControl("TxtUnused", 0)->wordWrap = 1;
+        FillCurveList();
+        ShowCurve();
+        UpdateBoundValues(0);
+        GameObjectIterator controls(controlContainer, 1, "UIControl");
+        GameObject* control;
+        while ((control = controls.Next()) != 0)
+            ((UIControl*)control)->SetEnabled(0);
+        break;
     }
-}
-
-// 0x004b5570
-int GetInputText(int row, int kind, int code, char* text)
-{
-    strcpy(text, "");
-    if (row < 4 && kind != 0)
-        return 0;
-    return g_TrackGame->controlSetup->FormatAssignmentName(kind, code, text);
-}
-
-// 0x004b55d0
-int OptControlsDlg::OnControlPress(ControlEvent* event, InputButtonState* entry)
-{
-    if (!waitingForInput)
-        return GameObject::OnControlPress(event, entry);
-    return 1;
-}
-
-// 0x004b5600
-int OptControlsDlg::OnControlRelease(ControlEvent* event, InputButtonState* entry)
-{
-    int other;
-    char text[128];
-    if (!waitingForInput)
-        return GameObject::OnControlRelease(event, entry);
-    if (event->kind == 0 && event->control == 1) {
-        UIListBox* keys = static_cast<UIListBox*>(FindControl("MapKeyListBox", 3));
-        int row = keys->GetSelectedRow();
-        g_TrackGame->controlSetup->GetAssignmentName(g_TrackGame->controlSetup->currentDevice, row, text);
-        keys->SetRowText(row, text);
-        EndInputWait();
-        return 1;
-    } else {
-        UIListBox* keys = static_cast<UIListBox*>(FindControl("MapKeyListBox", 3));
-        int row = keys->GetSelectedRow();
-        if (!GetInputText(row, event->kind, event->control, text))
-            return 1;
-        if (g_TrackGame->controlSetup->FindDuplicateAssignment(row, event->kind, event->control, &other)) {
-            keys->SetRowText(other, "");
-            g_TrackGame->controlSetup->SetAssignment(g_TrackGame->controlSetup->currentDevice, other, -1, 0);
+    case kDialogCommand:
+        if (_stricmp("CurveLeft", event->controlName) == 0) {
+            UIListBox* curves = DropDownListBox(FindControl("DDLCurves", 6));
+            int rows = curves->rowCount;
+            curves->SelectRow((curves->GetSelectedRow() + rows - 1) % rows);
+            curves->ReportClick(0);
+        } else if (_stricmp("CurveRight", event->controlName) == 0) {
+            UIListBox* curves = DropDownListBox(FindControl("DDLCurves", 6));
+            int rows = curves->rowCount;
+            curves->SelectRow((curves->GetSelectedRow() + 1) % rows);
+            curves->ReportClick(0);
         }
-        keys->SetRowText(row, text);
-        g_TrackGame->controlSetup->SetAssignment(g_TrackGame->controlSetup->currentDevice, row, event->kind, event->control);
-    }
-    EndInputWait();
-    return 1;
-}
-
-// 0x004b5760
-void OptControlsDlg::MapMovedInput()
-{
-    JoystickDevice* joystick = g_TrackGame->controlInterface->activeJoystick;
-    MouseDevice* mouse = g_TrackGame->controlInterface->mouse;
-    UIListBox* keys = static_cast<UIListBox*>(FindControl("MapKeyListBox", 3));
-    int row = keys->GetSelectedRow();
-    int code;
-    int kind;
-    int other;
-    char text[128];
-    if (row >= 5)
-        return;
-    if (joystick) {
-        for (int i = 0; i < 6; i++) {
-            float delta = joystick->GetAxisValue(i) - axisValuesAtWait[i];
-            if (delta < 0.0f)
-                delta = -delta;
-            if (delta > 16384.0f) {
-                switch (i) {
-                case 0:
-                    code = -3;
-                    break;
-                case 1:
-                    code = -5;
-                    break;
-                case 2:
-                    code = -7;
-                    break;
-                case 3:
-                    code = -9;
-                    break;
-                case 4:
-                    code = -11;
-                    break;
-                case 5:
-                    code = -13;
-                    break;
-                }
-                kind = 2;
-                goto found;
+        break;
+    case kDialogListSelect:
+        if (_stricmp("DDLCurves", event->controlName) == 0) {
+            int curve = static_cast<UIListBox*>(event->control)->GetRowData(-1);
+            (&g_EditedGameSettings.garageCurveChoice.curve125cc)[BikeClassOf(g_EditedGarageSettings.engineSize)] = curve;
+            TrackGame* game = g_TrackGame;
+            for (int band = 0; band < 11; band++) {
+                if (curve < 3)
+                    g_EditedGarageSettings.eqBands[band] =
+                        game->ui->standardCurves[BikeClassOf(g_EditedGarageSettings.engineSize)][curve][band];
+                else
+                    g_EditedGarageSettings.eqBands[band] =
+                        game->mode.customGarageCurves[BikeClassOf(g_EditedGarageSettings.engineSize)][curve - 3][band];
             }
+            ShowCurve();
         }
-    }
-    if (!mouse)
-        return;
-    if (mouse->IsControlDown(-3, 0x3f, 0) || mouse->IsControlDown(-2, 0x3f, 0)) {
-        code = -3;
-        kind = 1;
-    } else if (mouse->IsControlDown(-5, 0x3f, 0) || mouse->IsControlDown(-4, 0x3f, 0)) {
-        code = -5;
-        kind = 1;
-    } else {
-        return;
-    }
-found:
-    if (row % 2)
-        row--;
-    if (g_TrackGame->controlSetup->FindDuplicateAssignment(row, kind, code, &other)) {
-        keys->SetRowText(other, "");
-        g_TrackGame->controlSetup->SetAssignment(g_TrackGame->controlSetup->currentDevice, other, -1, 0);
-        if (other < 4) {
-            g_TrackGame->controlSetup->SetAssignment(g_TrackGame->controlSetup->currentDevice, other + 1, -1, 0);
-            keys->SetRowText(other + 1, "");
+        break;
+    case 3:
+        if (_stricmp("DDLCurves", event->controlName) != 0) {
+            Sound* sound = FindSectionObject("Ratchet03");
+            sound->SetVolume(guiManager->soundVolume, 0);
+            if (sound)
+                sound->PlayWithOptions(0, 0, 0);
+            if (strlen(event->controlName) > 5 && _strnicmp(event->controlName, "SldEQ", 5) == 0)
+                EqSliderMoved(event->control);
         }
+        break;
+    case 16:
+    case 17:
+        if (_stricmp("DDLCurves", event->controlName) != 0) {
+            Sound* sound = FindSectionObject("Ratchet03");
+            if (sound)
+                sound->Stop(0);
+            if (strlen(event->controlName) > 5 && _strnicmp(event->controlName, "SldEQ", 5) == 0)
+                EqSliderMoved(event->control);
+        }
+        break;
     }
-    g_TrackGame->controlSetup->SetAssignment(g_TrackGame->controlSetup->currentDevice, row, kind, code);
-    g_TrackGame->controlSetup->GetAssignmentName(g_TrackGame->controlSetup->currentDevice, row, text);
-    keys->SetRowText(row, text);
-    if (row < 4) {
-        g_TrackGame->controlSetup->SetAssignment(g_TrackGame->controlSetup->currentDevice, row + 1, kind, code);
-        keys->SetRowText(row + 1, text);
-    }
-    EndInputWait();
 }
 
-// 0x004b5a20
-void OptControlsDlg::EndInputWait()
+// 0x004b38f0
+void OptGarageDlg::FillCurveList()
 {
-    waitingForInput = 0;
-    RemoveTimers(0);
-    EnableGroup(0x65, 1);
-    EnableGroup(0xca, 1);
-    EnableGroup(0x12f, 1);
+    char format[32];
+    char text[128];
+    char engine[128];
+    char standard[128];
+    char custom[128];
+    g_TrackGame->LoadResourceString(0x146a, format, 127);
+    sprintf(engine, format, g_BikeClassEngineSizes[BikeClassOf(g_EditedGarageSettings.engineSize)]);
+    g_TrackGame->LoadResourceString(0x146b, standard, 127);
+    g_TrackGame->LoadResourceString(0x146c, custom, 127);
+    UIListBox* curves = DropDownListBox(FindControl("DDLCurves", 6));
+    curves->RemoveAllRows();
+    for (int i = 0; i < 6; i++) {
+        if (i < 3)
+            sprintf(text, "%dcc (%s) %s #%d", g_EditedGarageSettings.engineSize, engine, standard, i + 1);
+        else
+            sprintf(text, "%dcc (%s) %s #%d", g_EditedGarageSettings.engineSize, engine, custom, i - 2);
+        curves->AddRow(text, i, 0);
+    }
+    curves->SelectRowByData((&g_EditedGameSettings.garageCurveChoice.curve125cc)[BikeClassOf(g_EditedGarageSettings.engineSize)]);
+}
+
+// 0x004b3aa0
+void OptGarageDlg::EqSliderMoved(UIControl* slider)
+{
+    int bikeClass = BikeClassOf(g_EditedGarageSettings.engineSize);
+    int band = slider->attachId;
+    int value = static_cast<UIScrollBar*>(slider)->ScaleThumbPosition(g_TrackGame->ui->maxRange[bikeClass] - g_TrackGame->ui->minRange[bikeClass]);
+    value += g_TrackGame->ui->minRange[bikeClass];
+    int level = __min(g_EditedGarageSettings.eqBands[band] + (g_TrackGame->ui->hpSum[bikeClass] - curveSum),
+                      __min(value, g_TrackGame->ui->bandMaxima[bikeClass][band]));
+    g_EditedGarageSettings.eqBands[band] = level;
+    int custom = DropDownListBox(FindControl("DDLCurves", 6))->GetRowData(-1) - 3;
+    g_TrackGame->mode.customGarageCurves[bikeClass][custom][band] = level;
+    ShowCurve();
+}
+
+// 0x004b3bc0
+void OptGarageDlg::ShowCurve()
+{
+    char name[128];
+    char text[128];
+    int bikeClass = BikeClassOf(g_EditedGarageSettings.engineSize);
+    curveSum = 0;
+    int curve = DropDownListBox(FindControl("DDLCurves", 6))->GetRowData(-1);
+    if (curve < 3) {
+        FindControl("TxtUnused", 0)->Show(0, 1);
+        FindControl("HPUnused", 0)->Show(0, 1);
+    } else {
+        FindControl("TxtUnused", 0)->Show(1, 1);
+        FindControl("HPUnused", 0)->Show(1, 1);
+    }
+    int* level;
+    int i;
+    for (i = 1, level = g_EditedGarageSettings.eqBands; i - 1 < 11; i++, level++) {
+        sprintf(name, "Txt%d", i);
+        sprintf(text, "%2.1fk", ((i - 1) * g_EditedGarageSettings.bandStep + g_EditedGarageSettings.firstBand) * 0.001f);
+        FindControl(name, 0)->SetText(text);
+        sprintf(name, "SldEQ%d", i);
+        UIScrollBar* slider = static_cast<UIScrollBar*>(FindControl(name, 8));
+        slider->reversed = 1;
+        slider->SetSnapStepCount(g_TrackGame->ui->maxRange[bikeClass] - g_TrackGame->ui->minRange[bikeClass] + 1);
+        slider->SetThumbPosition(*level - g_TrackGame->ui->minRange[bikeClass],
+                                      g_TrackGame->ui->maxRange[bikeClass] - g_TrackGame->ui->minRange[bikeClass]);
+        if (curve < 3)
+            slider->SetEnabled(0);
+        else
+            slider->SetEnabled(1);
+        curveSum += *level;
+        sprintf(name, "HP%d", i);
+        sprintf(text, "%d", *level);
+        FindControl(name, 0)->SetText(text);
+    }
+    sprintf(text, "%d", g_TrackGame->ui->hpSum[bikeClass] - curveSum);
+    FindControl("HPUnused", 0)->SetText(text);
+}
+
+// 0x004b3e70
+void OptGarageDlg::SyncValues(int save)
+{
+    if (save) {
+        g_EditedGarageSettings.suspension[0] = (unsigned int)static_cast<UIScrollBar*>(FindControl("SldFrontComp", 8))->GetScrollValue() * 0.01f;
+        g_EditedGarageSettings.suspension[1] = (unsigned int)static_cast<UIScrollBar*>(FindControl("SldFrontDecomp", 8))->GetScrollValue() * 0.01f;
+        g_EditedGarageSettings.suspension[2] = (unsigned int)static_cast<UIScrollBar*>(FindControl("SldRearComp", 8))->GetScrollValue() * 0.01f;
+        g_EditedGarageSettings.suspension[3] = (unsigned int)static_cast<UIScrollBar*>(FindControl("SldRearDecomp", 8))->GetScrollValue() * 0.01f;
+        g_EditedGarageSettings.suspension[4] = (unsigned int)static_cast<UIScrollBar*>(FindControl("SldFrontDamp", 8))->GetScrollValue() * 0.01f;
+        g_EditedGarageSettings.suspension[5] = (unsigned int)static_cast<UIScrollBar*>(FindControl("SldRearDamp", 8))->GetScrollValue() * 0.01f;
+    } else {
+        static_cast<UIScrollBar*>(FindControl("SldFrontComp", 8))->SetThumbPosition((int)(g_EditedGarageSettings.suspension[0] * 100.0f), 100);
+        static_cast<UIScrollBar*>(FindControl("SldFrontDecomp", 8))->SetThumbPosition((int)(g_EditedGarageSettings.suspension[1] * 100.0f), 100);
+        static_cast<UIScrollBar*>(FindControl("SldRearComp", 8))->SetThumbPosition((int)(g_EditedGarageSettings.suspension[2] * 100.0f), 100);
+        static_cast<UIScrollBar*>(FindControl("SldRearDecomp", 8))->SetThumbPosition((int)(g_EditedGarageSettings.suspension[3] * 100.0f), 100);
+        static_cast<UIScrollBar*>(FindControl("SldFrontDamp", 8))->SetThumbPosition((int)(g_EditedGarageSettings.suspension[4] * 100.0f), 100);
+        static_cast<UIScrollBar*>(FindControl("SldRearDamp", 8))->SetThumbPosition((int)(g_EditedGarageSettings.suspension[5] * 100.0f), 100);
+    }
 }
 
 // 0x004b40a0
@@ -1024,168 +1033,157 @@ void ConfirmRestoreDlg::HandleEvent(DialogEvent* event)
     }
 }
 
-// 0x004b3500
-void OptGarageDlg::HandleEvent(DialogEvent* event)
+// 0x004b54c0
+void OptControlsDlg::ColorListRows()
 {
-    switch (event->kind) {
-    case kDialogInit: {
-        FindControl("TxtUnused", 0)->wordWrap = 1;
-        FillCurveList();
-        ShowCurve();
-        UpdateBoundValues(0);
-        GameObjectIterator controls(controlContainer, 1, "UIControl");
-        GameObject* control;
-        while ((control = controls.Next()) != 0)
-            ((UIControl*)control)->SetEnabled(0);
-        break;
-    }
-    case kDialogCommand:
-        if (_stricmp("CurveLeft", event->controlName) == 0) {
-            UIListBox* curves = DropDownListBox(FindControl("DDLCurves", 6));
-            int rows = curves->rowCount;
-            curves->SelectRow((curves->GetSelectedRow() + rows - 1) % rows);
-            curves->ReportClick(0);
-        } else if (_stricmp("CurveRight", event->controlName) == 0) {
-            UIListBox* curves = DropDownListBox(FindControl("DDLCurves", 6));
-            int rows = curves->rowCount;
-            curves->SelectRow((curves->GetSelectedRow() + 1) % rows);
-            curves->ReportClick(0);
-        }
-        break;
-    case kDialogListSelect:
-        if (_stricmp("DDLCurves", event->controlName) == 0) {
-            int curve = static_cast<UIListBox*>(event->control)->GetRowData(-1);
-            (&g_EditedGameSettings.garageCurveChoice.curve125cc)[BikeClassOf(g_EditedGarageSettings.engineSize)] = curve;
-            TrackGame* game = g_TrackGame;
-            for (int band = 0; band < 11; band++) {
-                if (curve < 3)
-                    g_EditedGarageSettings.eqBands[band] =
-                        game->ui->standardCurves[BikeClassOf(g_EditedGarageSettings.engineSize)][curve][band];
-                else
-                    g_EditedGarageSettings.eqBands[band] =
-                        game->mode.customGarageCurves[BikeClassOf(g_EditedGarageSettings.engineSize)][curve - 3][band];
-            }
-            ShowCurve();
-        }
-        break;
-    case 3:
-        if (_stricmp("DDLCurves", event->controlName) != 0) {
-            Sound* sound = FindSectionObject("Ratchet03");
-            sound->SetVolume(guiManager->soundVolume, 0);
-            if (sound)
-                sound->PlayWithOptions(0, 0, 0);
-            if (strlen(event->controlName) > 5 && _strnicmp(event->controlName, "SldEQ", 5) == 0)
-                EqSliderMoved(event->control);
-        }
-        break;
-    case 16:
-    case 17:
-        if (_stricmp("DDLCurves", event->controlName) != 0) {
-            Sound* sound = FindSectionObject("Ratchet03");
-            if (sound)
-                sound->Stop(0);
-            if (strlen(event->controlName) > 5 && _strnicmp(event->controlName, "SldEQ", 5) == 0)
-                EqSliderMoved(event->control);
-        }
-        break;
-    }
-}
-
-// 0x004b38f0
-void OptGarageDlg::FillCurveList()
-{
-    char format[32];
-    char text[128];
-    char engine[128];
-    char standard[128];
-    char custom[128];
-    g_TrackGame->LoadResourceString(0x146a, format, 127);
-    sprintf(engine, format, g_BikeClassEngineSizes[BikeClassOf(g_EditedGarageSettings.engineSize)]);
-    g_TrackGame->LoadResourceString(0x146b, standard, 127);
-    g_TrackGame->LoadResourceString(0x146c, custom, 127);
-    UIListBox* curves = DropDownListBox(FindControl("DDLCurves", 6));
-    curves->RemoveAllRows();
-    for (int i = 0; i < 6; i++) {
-        if (i < 3)
-            sprintf(text, "%dcc (%s) %s #%d", g_EditedGarageSettings.engineSize, engine, standard, i + 1);
-        else
-            sprintf(text, "%dcc (%s) %s #%d", g_EditedGarageSettings.engineSize, engine, custom, i - 2);
-        curves->AddRow(text, i, 0);
-    }
-    curves->SelectRowByData((&g_EditedGameSettings.garageCurveChoice.curve125cc)[BikeClassOf(g_EditedGarageSettings.engineSize)]);
-}
-
-// 0x004b3aa0
-void OptGarageDlg::EqSliderMoved(UIControl* slider)
-{
-    int bikeClass = BikeClassOf(g_EditedGarageSettings.engineSize);
-    int band = slider->attachId;
-    int value = static_cast<UIScrollBar*>(slider)->ScaleThumbPosition(g_TrackGame->ui->maxRange[bikeClass] - g_TrackGame->ui->minRange[bikeClass]);
-    value += g_TrackGame->ui->minRange[bikeClass];
-    int level = __min(g_EditedGarageSettings.eqBands[band] + (g_TrackGame->ui->hpSum[bikeClass] - curveSum),
-                      __min(value, g_TrackGame->ui->bandMaxima[bikeClass][band]));
-    g_EditedGarageSettings.eqBands[band] = level;
-    int custom = DropDownListBox(FindControl("DDLCurves", 6))->GetRowData(-1) - 3;
-    g_TrackGame->mode.customGarageCurves[bikeClass][custom][band] = level;
-    ShowCurve();
-}
-
-// 0x004b3bc0
-void OptGarageDlg::ShowCurve()
-{
-    char name[128];
-    char text[128];
-    int bikeClass = BikeClassOf(g_EditedGarageSettings.engineSize);
-    curveSum = 0;
-    int curve = DropDownListBox(FindControl("DDLCurves", 6))->GetRowData(-1);
-    if (curve < 3) {
-        FindControl("TxtUnused", 0)->Show(0, 1);
-        FindControl("HPUnused", 0)->Show(0, 1);
-    } else {
-        FindControl("TxtUnused", 0)->Show(1, 1);
-        FindControl("HPUnused", 0)->Show(1, 1);
-    }
-    int* level;
+    UIListBox* list;
     int i;
-    for (i = 1, level = g_EditedGarageSettings.eqBands; i - 1 < 11; i++, level++) {
-        sprintf(name, "Txt%d", i);
-        sprintf(text, "%2.1fk", ((i - 1) * g_EditedGarageSettings.bandStep + g_EditedGarageSettings.firstBand) * 0.001f);
-        FindControl(name, 0)->SetText(text);
-        sprintf(name, "SldEQ%d", i);
-        UIScrollBar* slider = static_cast<UIScrollBar*>(FindControl(name, 8));
-        slider->reversed = 1;
-        slider->SetSnapStepCount(g_TrackGame->ui->maxRange[bikeClass] - g_TrackGame->ui->minRange[bikeClass] + 1);
-        slider->SetThumbPosition(*level - g_TrackGame->ui->minRange[bikeClass],
-                                      g_TrackGame->ui->maxRange[bikeClass] - g_TrackGame->ui->minRange[bikeClass]);
-        if (curve < 3)
-            slider->SetEnabled(0);
-        else
-            slider->SetEnabled(1);
-        curveSum += *level;
-        sprintf(name, "HP%d", i);
-        sprintf(text, "%d", *level);
-        FindControl(name, 0)->SetText(text);
+    if (g_TrackGame->controlSetup->currentDevice == 1) {
+        list = static_cast<UIListBox*>(FindControl("MapKeyListBox", 3));
+        for (i = 0; i < 4; i++)
+            list->SetItemBoxColor(0x5555ff, i);
+        list = static_cast<UIListBox*>(FindControl("ActionListBox", 3));
+        for (i = 0; i < 4; i++)
+            list->SetItemBoxColor(0x5555ff, i);
+    } else {
+        list = static_cast<UIListBox*>(FindControl("MapKeyListBox", 3));
+        for (i = 0; i < 4; i++)
+            list->SetItemBoxColor(0xff000000, i);
+        list = static_cast<UIListBox*>(FindControl("ActionListBox", 3));
+        for (i = 0; i < 4; i++)
+            list->SetItemBoxColor(0xff000000, i);
     }
-    sprintf(text, "%d", g_TrackGame->ui->hpSum[bikeClass] - curveSum);
-    FindControl("HPUnused", 0)->SetText(text);
 }
 
-// 0x004b3e70
-void OptGarageDlg::SyncValues(int save)
+// 0x004b5570
+int GetInputText(int row, int kind, int code, char* text)
 {
-    if (save) {
-        g_EditedGarageSettings.suspension[0] = (unsigned int)static_cast<UIScrollBar*>(FindControl("SldFrontComp", 8))->GetScrollValue() * 0.01f;
-        g_EditedGarageSettings.suspension[1] = (unsigned int)static_cast<UIScrollBar*>(FindControl("SldFrontDecomp", 8))->GetScrollValue() * 0.01f;
-        g_EditedGarageSettings.suspension[2] = (unsigned int)static_cast<UIScrollBar*>(FindControl("SldRearComp", 8))->GetScrollValue() * 0.01f;
-        g_EditedGarageSettings.suspension[3] = (unsigned int)static_cast<UIScrollBar*>(FindControl("SldRearDecomp", 8))->GetScrollValue() * 0.01f;
-        g_EditedGarageSettings.suspension[4] = (unsigned int)static_cast<UIScrollBar*>(FindControl("SldFrontDamp", 8))->GetScrollValue() * 0.01f;
-        g_EditedGarageSettings.suspension[5] = (unsigned int)static_cast<UIScrollBar*>(FindControl("SldRearDamp", 8))->GetScrollValue() * 0.01f;
+    strcpy(text, "");
+    if (row < 4 && kind != 0)
+        return 0;
+    return g_TrackGame->controlSetup->FormatAssignmentName(kind, code, text);
+}
+
+// 0x004b55d0
+int OptControlsDlg::OnControlPress(ControlEvent* event, InputButtonState* entry)
+{
+    if (!waitingForInput)
+        return GameObject::OnControlPress(event, entry);
+    return 1;
+}
+
+// 0x004b5600
+int OptControlsDlg::OnControlRelease(ControlEvent* event, InputButtonState* entry)
+{
+    int other;
+    char text[128];
+    if (!waitingForInput)
+        return GameObject::OnControlRelease(event, entry);
+    if (event->kind == 0 && event->control == 1) {
+        UIListBox* keys = static_cast<UIListBox*>(FindControl("MapKeyListBox", 3));
+        int row = keys->GetSelectedRow();
+        g_TrackGame->controlSetup->GetAssignmentName(g_TrackGame->controlSetup->currentDevice, row, text);
+        keys->SetRowText(row, text);
+        EndInputWait();
+        return 1;
     } else {
-        static_cast<UIScrollBar*>(FindControl("SldFrontComp", 8))->SetThumbPosition((int)(g_EditedGarageSettings.suspension[0] * 100.0f), 100);
-        static_cast<UIScrollBar*>(FindControl("SldFrontDecomp", 8))->SetThumbPosition((int)(g_EditedGarageSettings.suspension[1] * 100.0f), 100);
-        static_cast<UIScrollBar*>(FindControl("SldRearComp", 8))->SetThumbPosition((int)(g_EditedGarageSettings.suspension[2] * 100.0f), 100);
-        static_cast<UIScrollBar*>(FindControl("SldRearDecomp", 8))->SetThumbPosition((int)(g_EditedGarageSettings.suspension[3] * 100.0f), 100);
-        static_cast<UIScrollBar*>(FindControl("SldFrontDamp", 8))->SetThumbPosition((int)(g_EditedGarageSettings.suspension[4] * 100.0f), 100);
-        static_cast<UIScrollBar*>(FindControl("SldRearDamp", 8))->SetThumbPosition((int)(g_EditedGarageSettings.suspension[5] * 100.0f), 100);
+        UIListBox* keys = static_cast<UIListBox*>(FindControl("MapKeyListBox", 3));
+        int row = keys->GetSelectedRow();
+        if (!GetInputText(row, event->kind, event->control, text))
+            return 1;
+        if (g_TrackGame->controlSetup->FindDuplicateAssignment(row, event->kind, event->control, &other)) {
+            keys->SetRowText(other, "");
+            g_TrackGame->controlSetup->SetAssignment(g_TrackGame->controlSetup->currentDevice, other, -1, 0);
+        }
+        keys->SetRowText(row, text);
+        g_TrackGame->controlSetup->SetAssignment(g_TrackGame->controlSetup->currentDevice, row, event->kind, event->control);
     }
+    EndInputWait();
+    return 1;
+}
+
+// 0x004b5760
+void OptControlsDlg::MapMovedInput()
+{
+    JoystickDevice* joystick = g_TrackGame->controlInterface->activeJoystick;
+    MouseDevice* mouse = g_TrackGame->controlInterface->mouse;
+    UIListBox* keys = static_cast<UIListBox*>(FindControl("MapKeyListBox", 3));
+    int row = keys->GetSelectedRow();
+    int code;
+    int kind;
+    int other;
+    char text[128];
+    if (row >= 5)
+        return;
+    if (joystick) {
+        for (int i = 0; i < 6; i++) {
+            float delta = joystick->GetAxisValue(i) - axisValuesAtWait[i];
+            if (delta < 0.0f)
+                delta = -delta;
+            if (delta > 16384.0f) {
+                switch (i) {
+                case 0:
+                    code = -3;
+                    break;
+                case 1:
+                    code = -5;
+                    break;
+                case 2:
+                    code = -7;
+                    break;
+                case 3:
+                    code = -9;
+                    break;
+                case 4:
+                    code = -11;
+                    break;
+                case 5:
+                    code = -13;
+                    break;
+                }
+                kind = 2;
+                goto found;
+            }
+        }
+    }
+    if (!mouse)
+        return;
+    if (mouse->IsControlDown(-3, 0x3f, 0) || mouse->IsControlDown(-2, 0x3f, 0)) {
+        code = -3;
+        kind = 1;
+    } else if (mouse->IsControlDown(-5, 0x3f, 0) || mouse->IsControlDown(-4, 0x3f, 0)) {
+        code = -5;
+        kind = 1;
+    } else {
+        return;
+    }
+found:
+    if (row % 2)
+        row--;
+    if (g_TrackGame->controlSetup->FindDuplicateAssignment(row, kind, code, &other)) {
+        keys->SetRowText(other, "");
+        g_TrackGame->controlSetup->SetAssignment(g_TrackGame->controlSetup->currentDevice, other, -1, 0);
+        if (other < 4) {
+            g_TrackGame->controlSetup->SetAssignment(g_TrackGame->controlSetup->currentDevice, other + 1, -1, 0);
+            keys->SetRowText(other + 1, "");
+        }
+    }
+    g_TrackGame->controlSetup->SetAssignment(g_TrackGame->controlSetup->currentDevice, row, kind, code);
+    g_TrackGame->controlSetup->GetAssignmentName(g_TrackGame->controlSetup->currentDevice, row, text);
+    keys->SetRowText(row, text);
+    if (row < 4) {
+        g_TrackGame->controlSetup->SetAssignment(g_TrackGame->controlSetup->currentDevice, row + 1, kind, code);
+        keys->SetRowText(row + 1, text);
+    }
+    EndInputWait();
+}
+
+// 0x004b5a20
+void OptControlsDlg::EndInputWait()
+{
+    waitingForInput = 0;
+    RemoveTimers(0);
+    EnableGroup(0x65, 1);
+    EnableGroup(0xca, 1);
+    EnableGroup(0x12f, 1);
 }

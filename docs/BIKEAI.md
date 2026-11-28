@@ -158,6 +158,10 @@ after RunSteps): `p` in the vegetation loop body, its hit block, the vegetation 
 the quadtree block or before the object loop, the outPush step or one `zero` at
 function scope, and either `v` there, all leave 6063; both `v`s at function scope give
 5919, both `zero`s 5924, `tmp` at function or quadtree-block scope 6005.
+Seventh pass: `*outPoint = acc - offset` through the inline Math3D operator 5727
+(inline budget moves early code); a declared-only by-value `Vec3 BikeAIVec3Sub(const
+Vec3&, const Vec3&)` bound to 0x00421d00, with or without the block, gives identical
+bytes (6063): the outPoint temporary's slot is not a spelling effect of the call.
 Source forms that mattered: unsigned char type-id statics with an unsigned compare
 (`mov bl, 0xff`), the max/min helpers with by-value arguments (two spellings,
 see BikeAIMaxR), the squared distance and k dot product grouped z + ((x) + y)

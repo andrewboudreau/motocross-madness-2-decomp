@@ -38,52 +38,6 @@ Camera::Camera(int flags) : GameObject(flags) {
     previousEyePosition = eyePosition;
 }
 
-// Destructor core 0x0042f020: Camera vptr, close the +0x1e4 file if any, then
-// the GameObject destructor. VC6 also emits the scalar deleting wrapper
-// 0x0042e4e0 (Camera slot 0).
-Camera::~Camera() {
-    if (file)
-        fclose(file);
-}
-
-// 0x00499ad0 (an identical forwarding body in another class shares the
-// address).
-void Camera::Disable() {
-    GameObject::Disable();
-}
-
-// 0x0042e500: after the GameObject version, 0x0042e550 must succeed or the
-// camera releases itself and returns 0; otherwise slot 28 runs and, when
-// bit 0 is set, the owner is handed the camera.
-GameObject* Camera::SetRenderContext(void* context) {
-    GameObject::SetRenderContext(context);
-    if (!UpdateViewport()) {
-        Release();
-        return 0;
-    }
-    UpdateMatrices();
-    if (isEnabled)
-        Owner()->SetCamera(this);
-    return this;
-}
-
-// If +0x1cc is set, passes the rectangle at +0x1a0 (x, y, width, height) to
-// the owner's slot 12, then calls the non-virtual 0x0042e8e0.
-int Camera::RenderPre3D() {
-    if (viewportClearFrames) {
-        CameraRect rect;
-        int x = viewport[0];
-        int y = viewport[1];
-        rect.left = x;
-        rect.top = y;
-        rect.right = x + viewport[2];
-        rect.bottom = y + viewport[3];
-        Owner()->Clear(&rect, 0);
-    }
-    ReapplyDefaultLimits();
-    return 1;
-}
-
 // 0x0042e550: takes the owner's size, the current display mode's aspect
 // ratio and a full-target viewport (+0x1a0: x, y, width, height and the
 // minimum/maximum depth 0.0f/1.0f), submits the viewport through the
@@ -168,36 +122,21 @@ int Camera::Tick(float frameTime) {
     return 1;
 }
 
-// 0x0042e930: a zero value keeps the current +0x16c.
-void Camera::SetFieldOfView(float value) {
-    if (value != 0.0)
-        fieldOfView = value;
-    projectionChangeFrames = Owner()->frameModulus + 1;
-}
-
-float FastInvSqrt(float value); // 0x00460c00
-
-// v scaled to unit length (unchanged when it already is).
-static inline Vector3 Normalize(const Vector3& v) {
-    float squared = v.z * v.z + (v.x * v.x + v.y * v.y);
-    if (squared == 1.0f)
-        return v;
-    return v * FastInvSqrt(squared);
-}
-
-// 0x0042e9b0
-void Camera::SetFrame(const Vector3* position, const Vector3* forward, const Vector3* up,
-                                   const float* roll, const float* fov) {
-    if (position)
-        eyePosition = *position;
-    if (forward)
-        viewDirection = Normalize(*forward);
-    if (up)
-        upDirection = Normalize(*up);
-    if (roll)
-        this->roll = *roll;
-    if (fov)
-        SetFieldOfView(*fov);
+// If +0x1cc is set, passes the rectangle at +0x1a0 (x, y, width, height) to
+// the owner's slot 12, then calls the non-virtual 0x0042e8e0.
+int Camera::RenderPre3D() {
+    if (viewportClearFrames) {
+        CameraRect rect;
+        int x = viewport[0];
+        int y = viewport[1];
+        rect.left = x;
+        rect.top = y;
+        rect.right = x + viewport[2];
+        rect.bottom = y + viewport[3];
+        Owner()->Clear(&rect, 0);
+    }
+    ReapplyDefaultLimits();
+    return 1;
 }
 
 // 0x0042e8e0
@@ -207,6 +146,13 @@ int Camera::ReapplyDefaultLimits() {
         UpdateMatrices();
     }
     return 1;
+}
+
+// 0x0042e930: a zero value keeps the current +0x16c.
+void Camera::SetFieldOfView(float value) {
+    if (value != 0.0)
+        fieldOfView = value;
+    projectionChangeFrames = Owner()->frameModulus + 1;
 }
 
 // 0x0042e960
@@ -238,6 +184,31 @@ CameraVec3Call::CameraVec3Call(float x_, float y_, float z_)
     x = x_;
     y = y_;
     z = z_;
+}
+
+float FastInvSqrt(float value); // 0x00460c00
+
+// v scaled to unit length (unchanged when it already is).
+static inline Vector3 Normalize(const Vector3& v) {
+    float squared = v.z * v.z + (v.x * v.x + v.y * v.y);
+    if (squared == 1.0f)
+        return v;
+    return v * FastInvSqrt(squared);
+}
+
+// 0x0042e9b0
+void Camera::SetFrame(const Vector3* position, const Vector3* forward, const Vector3* up,
+                                   const float* roll, const float* fov) {
+    if (position)
+        eyePosition = *position;
+    if (forward)
+        viewDirection = Normalize(*forward);
+    if (up)
+        upDirection = Normalize(*up);
+    if (roll)
+        this->roll = *roll;
+    if (fov)
+        SetFieldOfView(*fov);
 }
 
 // v scaled to unit length through the out-of-line dot product.
@@ -359,6 +330,35 @@ int Camera::OnControlPress(ControlEvent* event, InputButtonState* entry) {
         }
     }
     return 0;
+}
+
+// Destructor core 0x0042f020: Camera vptr, close the +0x1e4 file if any, then
+// the GameObject destructor. VC6 also emits the scalar deleting wrapper
+// 0x0042e4e0 (Camera slot 0).
+Camera::~Camera() {
+    if (file)
+        fclose(file);
+}
+
+// 0x00499ad0 (an identical forwarding body in another class shares the
+// address).
+void Camera::Disable() {
+    GameObject::Disable();
+}
+
+// 0x0042e500: after the GameObject version, 0x0042e550 must succeed or the
+// camera releases itself and returns 0; otherwise slot 28 runs and, when
+// bit 0 is set, the owner is handed the camera.
+GameObject* Camera::SetRenderContext(void* context) {
+    GameObject::SetRenderContext(context);
+    if (!UpdateViewport()) {
+        Release();
+        return 0;
+    }
+    UpdateMatrices();
+    if (isEnabled)
+        Owner()->SetCamera(this);
+    return this;
 }
 
 // 0x0042f0e0. The width is converted as unsigned and the height compared

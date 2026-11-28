@@ -1514,45 +1514,6 @@ static inline Vec3 VehNormalizedV(Vec3 v)
     return Vec3(v.x * inv, v.y * inv, v.z * inv);
 }
 
-// 0x00528400: average of the wheels' contact normals (+0xe4), normalised (tier 3 reading).
-Vec3* Vehicle::GetAverageGroundNormal(Vec3* out)
-{
-    Vec3 sum = wheelList[0]->groundNormal;
-    int count = wheelCount;
-    for (int i = 1; i < count; i++)
-        sum += wheelList[i]->groundNormal;
-    Vec3 avg = VehMean(sum, count);
-    *out = VehNormalizedV(avg);
-    return out;
-}
-
-// Same average restricted to the wheels in contact (+0x260), divided by the contact count
-// wheelsInContact; with no contacts the first wheel's normal is returned unchanged.
-Vec3* Vehicle::GetContactGroundNormal(Vec3* out)
-{
-    int count = wheelsInContact;
-    if (count == 0) {
-        *out = wheelList[0]->groundNormal;
-        return out;
-    }
-    Vec3 sum;
-    int first = 1;
-    for (int i = 0; i < wheelCount; i++) {
-        VehicleWheel* wheel = wheelList[i];
-        if (wheel->inContact) {
-            if (first) {
-                sum = wheel->groundNormal;
-                first = 0;
-            } else {
-                sum += wheel->groundNormal;
-            }
-        }
-    }
-    Vec3 avg = VehMean(sum, count);
-    *out = VehNormalizedV(avg);
-    return out;
-}
-
 // Tier 3 reading: resets the vehicle state after the base reset.  The contact flags and the
 // state counters are cleared exactly as in slot 67, the lean/steer/wheel members get their
 // defaults, and the speed state at +0x480 is re-seeded with a random start value
@@ -1723,24 +1684,40 @@ int Vehicle::DetectCrash()
     return 0;
 }
 
-// 0x00526830: asks the shared stub 0x00478fe0 (always zero here) whether the vehicle crashed; when it
-// did, the control state is cleared and the horizontal heading is recorded (tier 3 reading;
-// the result goes to crashState, see Bike slot 99).
-int Vehicle::CheckCrash()
+// 0x00525a90: resets every wheel's contact state and vectors to defaults.
+void Vehicle::ResetWheelContacts()
 {
-    int crashed = DetectCrash();
-    crashState = crashed;
-    if (crashed) {
-        Vec3 heading(bodyForward.x, 0.0f, bodyForward.z);
-        motionActive = 0;
-        motionCompleted = 0;
-        motionIndex = 0;
-        crashHeading = heading;
-        crashedUpsideDown = savedUp.y < 0.0f;
-        crashYaw = savedYaw;
-        wreckPending = 1;
+    for (int i = 0; i < wheelCount; i++) {
+        VehicleWheel* wheel = wheelList[i];
+        wheel->leanCos = 1.0f;
+        wheel->slipVector = kVec3Zero;
+        wheel->driveForce = kVec3Zero;
+        wheel->driveMagnitude = 0.0f;
+        wheel->field_0x254 = kVec3Zero;
+        wheel->driveShare = 1.0f;
+        wheel->tangentSin = 1.0f;
+        wheel->driveShareComplement = 0.0f;
+        wheel->rampLevel = 0.0f;
+        wheel->driveDistance = 0.0f;
+        wheel->rollAngle = 0;
+        wheel->slipSpeed = 0;
+        wheel->inContact = 0;
+        wheel->tangentCos = 0.0f;
+        wheel->shockExtending = 0;
+        wheel->sceneNode->GetPositionIn(0, &wheel->nodePosition);
+        wheel->contactState = 0;
+        wheel->frictionDirection = kVec3Zero;
+        wheel->rotationalVelocity = kVec3Zero;
+        wheel->penetration = -999.0f;
+        wheel->tangentSpeed = 0;
+        wheel->spinSpeed = 0;
+        wheel->appliedShare = kVec3Zero;
+        wheel->pointInContact = 0;
+        wheel->frictionMagnitude = 0.0f;
+        wheel->frictionForce = kVec3Zero;
+        wheel->normalLoad = 0;
+        wheel->normalLoadVector = kVec3Zero;
     }
-    return crashed;
 }
 
 // 0x00525c60: runs virtual slot 0 (Shock::Reset) of every object in the two owned arrays.
@@ -1793,238 +1770,6 @@ int Vehicle::AddWheel(VehicleWheel* wheel, int contactThreshold, int primaryAux,
     return 0;
 }
 
-// 0x005293e0: for every flagged wheel, its shock (primary, else secondary) applies the
-// wheel load weight to the speed (0x004f9d30).
-void Vehicle::ApplyShockDamping(float* speed)
-{
-    for (int i = 0; i < wheelCount; i++) {
-        VehicleWheel* wheel = wheelList[i];
-        if (wheel->shockEngaged) {
-            VehicleShock* shock = (VehicleShock*)(wheel->primaryAux ? wheel->primaryAux : wheel->secondaryAux);
-            if (shock)
-                shock->ApplyDamping(wheel->loadWeight, suspensionMass, lastStepTime, speed);
-        }
-    }
-}
-
-// 0x005299e0: exact component-wise equality of two vectors.
-int __cdecl VehVec3Equal(const Vec3* a, const Vec3* b)
-{
-    if (a->x == b->x && a->y == b->y && a->z == b->z)
-        return 1;
-    return 0;
-}
-
-// Out-of-line call views for ApplyShockForces (see math/Math3D.h): the retail function has
-// used up its inline budget by its second helper site, so the Vec3 constructor
-// (0x00404e60), operator+= (0x00428060), DotProduct (0x0040ae30), operator*(Vec3, float)
-// (0x005015b0) and the equality 0x005299e0 are called at the sites marked below.
-struct VehVec3Call : Vec3 {
-    VehVec3Call(float x_, float y_, float z_);
-};
-
-// Complete 0x00404e60 constructor behavior for this provisional call view.
-VehVec3Call::VehVec3Call(float x_, float y_, float z_)
-{
-    x = x_;
-    y = y_;
-    z = z_;
-}
-
-// operator*(const Vec3&, float) expanded around the out-of-line constructor (the nested
-// expansion is the first one VC6 gives up).
-static inline Vec3 VehScaleCtorCall(const Vec3& v, float s)
-{
-    return VehVec3Call(s * v.x, s * v.y, s * v.z);
-}
-// The equality 0x005299e0 as retail expands it at the first site of ApplyShockForces.
-static inline int VehVec3EqualInline(const Vec3* a, const Vec3* b)
-{
-    if (a->x == b->x && a->y == b->y && a->z == b->z)
-        return 1;
-    return 0;
-}
-// Projection of v on `onto` (zero when `onto` is the zero vector): the dot products and
-// the scale are called out of line at every site.
-static inline Vec3 VehProjectTail(const Vec3& v, const Vec3& onto)
-{
-    if (VehVec3Equal(&onto, &kVec3Zero))
-        return kVec3Zero;
-    Vec3 r;
-    return *Vec3ScaleCall(&r, &onto, Vec3DotCall(&v, &onto) / Vec3DotCall(&onto, &onto));
-}
-static inline Vec3 VehProjectFirst(const Vec3& v, const Vec3& onto)
-{
-    if (VehVec3EqualInline(&onto, &kVec3Zero))
-        return kVec3Zero;
-    Vec3 r;
-    return *Vec3ScaleCall(&r, &onto, Vec3DotCall(&v, &onto) / Vec3DotCall(&onto, &onto));
-}
-
-// 0x00529450: folds each wheel's shock forces into the accumulators.  For a wheel with a
-// shock (primary first, else the rotating one) the spring force projected on the ground
-// normal, scaled by leanCos, becomes scratchVector; a pending displacement impulse
-// (impulseScale * displacement, projected on the Y axis and scaled the same way) is added to
-// *force and consumed.  Then scratchVector is added to the wheel's applied share and to
-// *force, and its moment about relativePosition (in body space, x only) to *localTorque.
-void Vehicle::ApplyShockForces(Vec3* force, Vec3* localTorque)
-{
-    for (int i = 0; i < wheelCount; i++) {
-        VehicleWheel* wheel = wheelList[i];
-        if (!wheel->shockEngaged || wheel->pointInContact)
-            continue;
-        if (wheel->primaryAux) {
-            Vec3 springForce = VehProjectFirst(((VehicleShock*)wheel->primaryAux)->spring,
-                                               wheel->groundNormal);
-            scratchVector = springForce * leanCos;
-            if (((VehicleShock*)wheel->primaryAux)->impulseScale != 0.0f) {
-                Vec3 shockImpulse = ((VehicleShock*)wheel->primaryAux)->impulseScale
-                         * ((VehicleShock*)wheel->primaryAux)->displacement;
-                Vec3 verticalImpulse = VehProjectTail(shockImpulse, kVec3YAxis);
-                scratchVector2 = VehScaleCtorCall(verticalImpulse, leanCos);
-                *force += scratchVector2;
-                ((VehicleShock*)wheel->primaryAux)->impulseScale = 0.0f;
-            }
-        } else if (wheel->secondaryAux) {
-            Vec3 springForce = VehProjectTail(((VehicleShock*)wheel->secondaryAux)->spring,
-                                              wheel->groundNormal);
-            scratchVector = VehScaleCtorCall(springForce, leanCos);
-            if (((VehicleShock*)wheel->secondaryAux)->impulseScale != 0.0f) {
-                Vec3 shockImpulse = VehScaleCtorCall(((VehicleShock*)wheel->secondaryAux)->displacement,
-                                          ((VehicleShock*)wheel->secondaryAux)->impulseScale);
-                Vec3 verticalImpulse = VehProjectTail(shockImpulse, kVec3YAxis);
-                Vec3& impulse = scratchVector2;
-                impulse = VehScaleCtorCall(verticalImpulse, leanCos);
-                *force += impulse;   // through the reference: loads impulse.x first (byte-exact)
-                ((VehicleShock*)wheel->secondaryAux)->impulseScale = 0.0f;
-            }
-        }
-        wheel->appliedShare += scratchVector;
-        *force += scratchVector;
-        scratchVector2 = CrossProductCall(wheel->relativePosition, scratchVector);
-        scratchVector = modelNode->WorldToLocalDirection(scratchVector2);
-        scratchVector.y = 0.0f;
-        scratchVector.z = 0.0f;
-        *localTorque += scratchVector;
-    }
-}
-
-// 0x00529280: asks every wheel (slot 83) and ramps its +0x29c level toward 1 when the answer is
-// non-zero, toward 0 otherwise. Returns the first non-zero answer.
-int Vehicle::UpdateWheelRampLevels()
-{
-    int first = 0;
-    for (int i = 0; i < wheelCount; i++) {
-        int answer = IsBrakeRequested(wheelList[i]);
-        if (!first)
-            first = answer;
-        float step = stepTime;
-        VehicleWheel* wheel = wheelList[i];
-        if (answer) {
-            if (wheel->rampLevel < 1.0f) {
-                float level = wheel->rampLevel + step * wheel->levelRiseRate;
-                wheel->rampLevel = level;
-                if (level >= 1.0f)
-                    level = 1.0f;
-                wheel->rampLevel = level;
-            }
-        } else if (wheel->rampLevel > 0.0f) {
-            float level = wheel->rampLevel - step * wheel->levelFallRate;
-            wheel->rampLevel = level;
-            if (level <= 0.0f)
-                level = 0.0f;
-            wheel->rampLevel = level;
-        }
-    }
-    return first;
-}
-
-// 0x00529a20: updates every wheel in contact against the body, otherwise resets its aux ramp.
-void Vehicle::UpdateWheelsInContact()
-{
-    int i = 0;
-    wheelPointInContact = 0;
-    for (; i < wheelCount; i++) {
-        VehicleWheel* wheel = wheelList[i];
-        if (wheel->inContact) {
-            ((Tire*)wheel)->UpdateContactPatch((const CollisionVec3*)&centerOfMass,
-                                               *(const CollisionVec3*)&worldAngularVelocity,
-                                               *(const CollisionVec3*)&velocity, linearSpeed,
-                                               &forwardSpeed, &movingForward);
-            wheel->UpdateShock(lastStepTime, (unsigned char)pointsTouching, crashState, linearSpeed, &velocity, &savedForward);
-            if (wheel->pointInContact)
-                wheelPointInContact = 1;
-        } else if (wheel->primaryAux) {
-            VehicleShock* shock = (VehicleShock*)wheel->primaryAux;
-            shock->prevLength = shock->clearedLength;
-        } else {
-            VehicleShock* shock = (VehicleShock*)wheel->secondaryAux;
-            if (shock)
-                shock->prevLength = shock->clearedLength;
-        }
-    }
-}
-
-// 0x00529c20: folds each in-contact wheel's contact vectors into the two accumulators.
-void Vehicle::AccumulateWheelContacts(Vec3* force, Vec3* localTorque, float torqueScale)
-{
-    if (!airborne) {
-        for (int i = 0; i < wheelCount; i++) {
-            VehicleWheel* wheel = wheelList[i];
-            if (wheel->inContact) {
-                if (wheel->contactState == 2) {
-                    localTorque->x = torqueScale * localTorque->x;
-                    localTorque->y = torqueScale * localTorque->y;
-                    localTorque->z = torqueScale * localTorque->z;
-                    wheel->contactState = 0;
-                }
-                if (wheel->aux) {
-                    *force += wheel->driveForce;
-                    scratchVector2 = ComputeDriveTorque(&wheel->relativePosition, &wheel->driveForce);
-                    scratchVector = modelNode->WorldToLocalDirection(scratchVector2);
-                    *localTorque += scratchVector;
-                }
-            }
-        }
-    }
-}
-
-// 0x00525a90: resets every wheel's contact state and vectors to defaults.
-void Vehicle::ResetWheelContacts()
-{
-    for (int i = 0; i < wheelCount; i++) {
-        VehicleWheel* wheel = wheelList[i];
-        wheel->leanCos = 1.0f;
-        wheel->slipVector = kVec3Zero;
-        wheel->driveForce = kVec3Zero;
-        wheel->driveMagnitude = 0.0f;
-        wheel->field_0x254 = kVec3Zero;
-        wheel->driveShare = 1.0f;
-        wheel->tangentSin = 1.0f;
-        wheel->driveShareComplement = 0.0f;
-        wheel->rampLevel = 0.0f;
-        wheel->driveDistance = 0.0f;
-        wheel->rollAngle = 0;
-        wheel->slipSpeed = 0;
-        wheel->inContact = 0;
-        wheel->tangentCos = 0.0f;
-        wheel->shockExtending = 0;
-        wheel->sceneNode->GetPositionIn(0, &wheel->nodePosition);
-        wheel->contactState = 0;
-        wheel->frictionDirection = kVec3Zero;
-        wheel->rotationalVelocity = kVec3Zero;
-        wheel->penetration = -999.0f;
-        wheel->tangentSpeed = 0;
-        wheel->spinSpeed = 0;
-        wheel->appliedShare = kVec3Zero;
-        wheel->pointInContact = 0;
-        wheel->frictionMagnitude = 0.0f;
-        wheel->frictionForce = kVec3Zero;
-        wheel->normalLoad = 0;
-        wheel->normalLoadVector = kVec3Zero;
-    }
-}
-
 // ---- hit callbacks installed by Vehicle's init 0x00525e20 (tier 2 contiguity) ----
 // 0x00525dd0 / 0x00525e00 are stored at CollisionObject +0x88 (onHitCallback) and +0x8c
 // (onHitByCallback) by 0x00525e20 (stores at 0x0052632b / 0x0052633b).  owner: Vehicle.cpp
@@ -2051,6 +1796,7 @@ void VehicleHit(CollisionObject* self, CollisionObject* other)
     owner->hitTag = tag;
     owner->Slot38(owner->Slot52(tag, other));
 }
+
 void VehicleHitBy(CollisionObject* self, CollisionObject* other)
 {
     VehicleHit(self, other);
@@ -2268,78 +2014,24 @@ Vehicle::~Vehicle()
     }
 }
 
-// 0x0052a830 (GameObject slot 10 via the vtordisp thunk 0x0052b690): when the current
-// motion is finished (slot 42) motionActive is cleared and motionCompleted set, then the per-frame step
-// (slot 49) runs and GameObject's own slot 10 is called directly, bypassing
-// SoultreePhysicsCharacter's version (0x00504210).
-int Vehicle::Tick(float dt)
+// 0x00526830: asks the shared stub 0x00478fe0 (always zero here) whether the vehicle crashed; when it
+// did, the control state is cleared and the horizontal heading is recorded (tier 3 reading;
+// the result goes to crashState, see Bike slot 99).
+int Vehicle::CheckCrash()
 {
-    if (CheckMotionComplete()) {
+    int crashed = DetectCrash();
+    crashState = crashed;
+    if (crashed) {
+        Vec3 heading(bodyForward.x, 0.0f, bodyForward.z);
         motionActive = 0;
-        motionCompleted = 1;
+        motionCompleted = 0;
+        motionIndex = 0;
+        crashHeading = heading;
+        crashedUpsideDown = savedUp.y < 0.0f;
+        crashYaw = savedYaw;
+        wreckPending = 1;
     }
-    SimulateFrame(dt);
-    return GameObject::Tick(dt);
-}
-
-// 0x00528eb0: wheel placement pass.  Each wheel's shock is retracted by a quarter of the last
-// step and the wheel is probed against the ground; a wheel that is not in contact is retracted
-// by three quarters and probed again, one in contact has its shock forces cleared.  The second
-// loop counts the wheels in contact (primary/secondary wheel = first/second), counts those with
-// ownerRef into ownedWheelsInContact and flags (reportContactOutputs) the first in-contact wheel without it,
-// else wheel 0.
-void Vehicle::PlaceWheels()
-{
-    int i;
-    int unflagged;
-    if (wheelCount == 0)
-        return;
-    wheelsInContact = 0;
-    unflagged = 1;
-    ownedWheelsInContact = 0;
-    for (i = 0; i < wheelCount; i++) {
-        VehicleWheel* wheel = wheelList[i];
-        if (wheel->primaryAux)
-            ((VehicleInlineShock*)wheel->primaryAux)->Retract(lastStepTime * 0.25f, wheel);
-        else if (wheel->secondaryAux)
-            ((VehicleRotatingShock*)wheel->secondaryAux)->Retract(lastStepTime * 0.25f, wheel);
-        ((Tire*)wheel)->UpdateSuspensionProbe(terrain, (const CollisionVec3*)&position, savedPitch,
-                                              savedSinRoll, savedYaw,
-                                              (const CollisionVec3*)&savedForward,
-                                              (const CollisionVec3*)&savedUp, (TireNode*)poseNode);
-        if (!wheel->inContact) {
-            if (wheel->primaryAux)
-                ((VehicleInlineShock*)wheel->primaryAux)->Retract(lastStepTime * 0.75f, wheel);
-            else if (wheel->secondaryAux)
-                ((VehicleRotatingShock*)wheel->secondaryAux)->Retract(lastStepTime * 0.75f, wheel);
-            ((Tire*)wheel)->UpdateSuspensionProbe(terrain, (const CollisionVec3*)&position, savedPitch,
-                                                  savedSinRoll, savedYaw,
-                                                  (const CollisionVec3*)&savedForward,
-                                                  (const CollisionVec3*)&savedUp, (TireNode*)poseNode);
-        } else if (wheel->primaryAux) {
-            ((VehicleShock*)wheel->primaryAux)->ClearForces();
-        } else if (wheel->secondaryAux) {
-            ((VehicleShock*)wheel->secondaryAux)->ClearForces();
-        }
-    }
-    for (i = 0; i < wheelCount; i++) {
-        VehicleWheel* wheel = wheelList[i];
-        if (wheel->inContact) {
-            if (wheel->ownerRef) {
-                ownedWheelsInContact++;
-            } else if (unflagged) {
-                wheel->reportContactOutputs = 1;
-                unflagged = 0;
-            }
-            if (wheelsInContact == 0)
-                primaryWheel = wheelList[i];
-            else if (wheelsInContact == 1)
-                secondaryWheel = wheelList[i];
-            wheelsInContact++;
-        }
-    }
-    if (unflagged)
-        wheelList[0]->reportContactOutputs = 1;
+    return crashed;
 }
 
 // 0x00527a20 (PARTIAL, 840/870 strict, full length): one store is scheduled differently,
@@ -2448,4 +2140,314 @@ void Vehicle::ApplyWheelDriveAndFriction(float* speed, Vec3* worldTorque, Vec3* 
             *worldTorque += CrossProduct(wheel->relativePosition, impulse);
         }
     }
+}
+
+// 0x00528400: average of the wheels' contact normals (+0xe4), normalised (tier 3 reading).
+Vec3* Vehicle::GetAverageGroundNormal(Vec3* out)
+{
+    Vec3 sum = wheelList[0]->groundNormal;
+    int count = wheelCount;
+    for (int i = 1; i < count; i++)
+        sum += wheelList[i]->groundNormal;
+    Vec3 avg = VehMean(sum, count);
+    *out = VehNormalizedV(avg);
+    return out;
+}
+
+// Same average restricted to the wheels in contact (+0x260), divided by the contact count
+// wheelsInContact; with no contacts the first wheel's normal is returned unchanged.
+Vec3* Vehicle::GetContactGroundNormal(Vec3* out)
+{
+    int count = wheelsInContact;
+    if (count == 0) {
+        *out = wheelList[0]->groundNormal;
+        return out;
+    }
+    Vec3 sum;
+    int first = 1;
+    for (int i = 0; i < wheelCount; i++) {
+        VehicleWheel* wheel = wheelList[i];
+        if (wheel->inContact) {
+            if (first) {
+                sum = wheel->groundNormal;
+                first = 0;
+            } else {
+                sum += wheel->groundNormal;
+            }
+        }
+    }
+    Vec3 avg = VehMean(sum, count);
+    *out = VehNormalizedV(avg);
+    return out;
+}
+
+// 0x00528eb0: wheel placement pass.  Each wheel's shock is retracted by a quarter of the last
+// step and the wheel is probed against the ground; a wheel that is not in contact is retracted
+// by three quarters and probed again, one in contact has its shock forces cleared.  The second
+// loop counts the wheels in contact (primary/secondary wheel = first/second), counts those with
+// ownerRef into ownedWheelsInContact and flags (reportContactOutputs) the first in-contact wheel without it,
+// else wheel 0.
+void Vehicle::PlaceWheels()
+{
+    int i;
+    int unflagged;
+    if (wheelCount == 0)
+        return;
+    wheelsInContact = 0;
+    unflagged = 1;
+    ownedWheelsInContact = 0;
+    for (i = 0; i < wheelCount; i++) {
+        VehicleWheel* wheel = wheelList[i];
+        if (wheel->primaryAux)
+            ((VehicleInlineShock*)wheel->primaryAux)->Retract(lastStepTime * 0.25f, wheel);
+        else if (wheel->secondaryAux)
+            ((VehicleRotatingShock*)wheel->secondaryAux)->Retract(lastStepTime * 0.25f, wheel);
+        ((Tire*)wheel)->UpdateSuspensionProbe(terrain, (const CollisionVec3*)&position, savedPitch,
+                                              savedSinRoll, savedYaw,
+                                              (const CollisionVec3*)&savedForward,
+                                              (const CollisionVec3*)&savedUp, (TireNode*)poseNode);
+        if (!wheel->inContact) {
+            if (wheel->primaryAux)
+                ((VehicleInlineShock*)wheel->primaryAux)->Retract(lastStepTime * 0.75f, wheel);
+            else if (wheel->secondaryAux)
+                ((VehicleRotatingShock*)wheel->secondaryAux)->Retract(lastStepTime * 0.75f, wheel);
+            ((Tire*)wheel)->UpdateSuspensionProbe(terrain, (const CollisionVec3*)&position, savedPitch,
+                                                  savedSinRoll, savedYaw,
+                                                  (const CollisionVec3*)&savedForward,
+                                                  (const CollisionVec3*)&savedUp, (TireNode*)poseNode);
+        } else if (wheel->primaryAux) {
+            ((VehicleShock*)wheel->primaryAux)->ClearForces();
+        } else if (wheel->secondaryAux) {
+            ((VehicleShock*)wheel->secondaryAux)->ClearForces();
+        }
+    }
+    for (i = 0; i < wheelCount; i++) {
+        VehicleWheel* wheel = wheelList[i];
+        if (wheel->inContact) {
+            if (wheel->ownerRef) {
+                ownedWheelsInContact++;
+            } else if (unflagged) {
+                wheel->reportContactOutputs = 1;
+                unflagged = 0;
+            }
+            if (wheelsInContact == 0)
+                primaryWheel = wheelList[i];
+            else if (wheelsInContact == 1)
+                secondaryWheel = wheelList[i];
+            wheelsInContact++;
+        }
+    }
+    if (unflagged)
+        wheelList[0]->reportContactOutputs = 1;
+}
+
+// 0x00529280: asks every wheel (slot 83) and ramps its +0x29c level toward 1 when the answer is
+// non-zero, toward 0 otherwise. Returns the first non-zero answer.
+int Vehicle::UpdateWheelRampLevels()
+{
+    int first = 0;
+    for (int i = 0; i < wheelCount; i++) {
+        int answer = IsBrakeRequested(wheelList[i]);
+        if (!first)
+            first = answer;
+        float step = stepTime;
+        VehicleWheel* wheel = wheelList[i];
+        if (answer) {
+            if (wheel->rampLevel < 1.0f) {
+                float level = wheel->rampLevel + step * wheel->levelRiseRate;
+                wheel->rampLevel = level;
+                if (level >= 1.0f)
+                    level = 1.0f;
+                wheel->rampLevel = level;
+            }
+        } else if (wheel->rampLevel > 0.0f) {
+            float level = wheel->rampLevel - step * wheel->levelFallRate;
+            wheel->rampLevel = level;
+            if (level <= 0.0f)
+                level = 0.0f;
+            wheel->rampLevel = level;
+        }
+    }
+    return first;
+}
+
+// 0x005293e0: for every flagged wheel, its shock (primary, else secondary) applies the
+// wheel load weight to the speed (0x004f9d30).
+void Vehicle::ApplyShockDamping(float* speed)
+{
+    for (int i = 0; i < wheelCount; i++) {
+        VehicleWheel* wheel = wheelList[i];
+        if (wheel->shockEngaged) {
+            VehicleShock* shock = (VehicleShock*)(wheel->primaryAux ? wheel->primaryAux : wheel->secondaryAux);
+            if (shock)
+                shock->ApplyDamping(wheel->loadWeight, suspensionMass, lastStepTime, speed);
+        }
+    }
+}
+
+// 0x005299e0: exact component-wise equality of two vectors. It stays before its caller
+// ApplyShockForces (0x00529450), which needs its declaration.
+int __cdecl VehVec3Equal(const Vec3* a, const Vec3* b)
+{
+    if (a->x == b->x && a->y == b->y && a->z == b->z)
+        return 1;
+    return 0;
+}
+
+// Out-of-line call views for ApplyShockForces (see math/Math3D.h): the retail function has
+// used up its inline budget by its second helper site, so the Vec3 constructor
+// (0x00404e60), operator+= (0x00428060), DotProduct (0x0040ae30), operator*(Vec3, float)
+// (0x005015b0) and the equality 0x005299e0 are called at the sites marked below.
+struct VehVec3Call : Vec3 {
+    VehVec3Call(float x_, float y_, float z_);
+};
+
+// Complete 0x00404e60 constructor behavior for this provisional call view.
+VehVec3Call::VehVec3Call(float x_, float y_, float z_)
+{
+    x = x_;
+    y = y_;
+    z = z_;
+}
+
+// operator*(const Vec3&, float) expanded around the out-of-line constructor (the nested
+// expansion is the first one VC6 gives up).
+static inline Vec3 VehScaleCtorCall(const Vec3& v, float s)
+{
+    return VehVec3Call(s * v.x, s * v.y, s * v.z);
+}
+// The equality 0x005299e0 as retail expands it at the first site of ApplyShockForces.
+static inline int VehVec3EqualInline(const Vec3* a, const Vec3* b)
+{
+    if (a->x == b->x && a->y == b->y && a->z == b->z)
+        return 1;
+    return 0;
+}
+// Projection of v on `onto` (zero when `onto` is the zero vector): the dot products and
+// the scale are called out of line at every site.
+static inline Vec3 VehProjectTail(const Vec3& v, const Vec3& onto)
+{
+    if (VehVec3Equal(&onto, &kVec3Zero))
+        return kVec3Zero;
+    Vec3 r;
+    return *Vec3ScaleCall(&r, &onto, Vec3DotCall(&v, &onto) / Vec3DotCall(&onto, &onto));
+}
+static inline Vec3 VehProjectFirst(const Vec3& v, const Vec3& onto)
+{
+    if (VehVec3EqualInline(&onto, &kVec3Zero))
+        return kVec3Zero;
+    Vec3 r;
+    return *Vec3ScaleCall(&r, &onto, Vec3DotCall(&v, &onto) / Vec3DotCall(&onto, &onto));
+}
+
+// 0x00529450: folds each wheel's shock forces into the accumulators.  For a wheel with a
+// shock (primary first, else the rotating one) the spring force projected on the ground
+// normal, scaled by leanCos, becomes scratchVector; a pending displacement impulse
+// (impulseScale * displacement, projected on the Y axis and scaled the same way) is added to
+// *force and consumed.  Then scratchVector is added to the wheel's applied share and to
+// *force, and its moment about relativePosition (in body space, x only) to *localTorque.
+void Vehicle::ApplyShockForces(Vec3* force, Vec3* localTorque)
+{
+    for (int i = 0; i < wheelCount; i++) {
+        VehicleWheel* wheel = wheelList[i];
+        if (!wheel->shockEngaged || wheel->pointInContact)
+            continue;
+        if (wheel->primaryAux) {
+            Vec3 springForce = VehProjectFirst(((VehicleShock*)wheel->primaryAux)->spring,
+                                               wheel->groundNormal);
+            scratchVector = springForce * leanCos;
+            if (((VehicleShock*)wheel->primaryAux)->impulseScale != 0.0f) {
+                Vec3 shockImpulse = ((VehicleShock*)wheel->primaryAux)->impulseScale
+                         * ((VehicleShock*)wheel->primaryAux)->displacement;
+                Vec3 verticalImpulse = VehProjectTail(shockImpulse, kVec3YAxis);
+                scratchVector2 = VehScaleCtorCall(verticalImpulse, leanCos);
+                *force += scratchVector2;
+                ((VehicleShock*)wheel->primaryAux)->impulseScale = 0.0f;
+            }
+        } else if (wheel->secondaryAux) {
+            Vec3 springForce = VehProjectTail(((VehicleShock*)wheel->secondaryAux)->spring,
+                                              wheel->groundNormal);
+            scratchVector = VehScaleCtorCall(springForce, leanCos);
+            if (((VehicleShock*)wheel->secondaryAux)->impulseScale != 0.0f) {
+                Vec3 shockImpulse = VehScaleCtorCall(((VehicleShock*)wheel->secondaryAux)->displacement,
+                                          ((VehicleShock*)wheel->secondaryAux)->impulseScale);
+                Vec3 verticalImpulse = VehProjectTail(shockImpulse, kVec3YAxis);
+                Vec3& impulse = scratchVector2;
+                impulse = VehScaleCtorCall(verticalImpulse, leanCos);
+                *force += impulse;   // through the reference: loads impulse.x first (byte-exact)
+                ((VehicleShock*)wheel->secondaryAux)->impulseScale = 0.0f;
+            }
+        }
+        wheel->appliedShare += scratchVector;
+        *force += scratchVector;
+        scratchVector2 = CrossProductCall(wheel->relativePosition, scratchVector);
+        scratchVector = modelNode->WorldToLocalDirection(scratchVector2);
+        scratchVector.y = 0.0f;
+        scratchVector.z = 0.0f;
+        *localTorque += scratchVector;
+    }
+}
+
+// 0x00529a20: updates every wheel in contact against the body, otherwise resets its aux ramp.
+void Vehicle::UpdateWheelsInContact()
+{
+    int i = 0;
+    wheelPointInContact = 0;
+    for (; i < wheelCount; i++) {
+        VehicleWheel* wheel = wheelList[i];
+        if (wheel->inContact) {
+            ((Tire*)wheel)->UpdateContactPatch((const CollisionVec3*)&centerOfMass,
+                                               *(const CollisionVec3*)&worldAngularVelocity,
+                                               *(const CollisionVec3*)&velocity, linearSpeed,
+                                               &forwardSpeed, &movingForward);
+            wheel->UpdateShock(lastStepTime, (unsigned char)pointsTouching, crashState, linearSpeed, &velocity, &savedForward);
+            if (wheel->pointInContact)
+                wheelPointInContact = 1;
+        } else if (wheel->primaryAux) {
+            VehicleShock* shock = (VehicleShock*)wheel->primaryAux;
+            shock->prevLength = shock->clearedLength;
+        } else {
+            VehicleShock* shock = (VehicleShock*)wheel->secondaryAux;
+            if (shock)
+                shock->prevLength = shock->clearedLength;
+        }
+    }
+}
+
+// 0x00529c20: folds each in-contact wheel's contact vectors into the two accumulators.
+void Vehicle::AccumulateWheelContacts(Vec3* force, Vec3* localTorque, float torqueScale)
+{
+    if (!airborne) {
+        for (int i = 0; i < wheelCount; i++) {
+            VehicleWheel* wheel = wheelList[i];
+            if (wheel->inContact) {
+                if (wheel->contactState == 2) {
+                    localTorque->x = torqueScale * localTorque->x;
+                    localTorque->y = torqueScale * localTorque->y;
+                    localTorque->z = torqueScale * localTorque->z;
+                    wheel->contactState = 0;
+                }
+                if (wheel->aux) {
+                    *force += wheel->driveForce;
+                    scratchVector2 = ComputeDriveTorque(&wheel->relativePosition, &wheel->driveForce);
+                    scratchVector = modelNode->WorldToLocalDirection(scratchVector2);
+                    *localTorque += scratchVector;
+                }
+            }
+        }
+    }
+}
+
+// 0x0052a830 (GameObject slot 10 via the vtordisp thunk 0x0052b690): when the current
+// motion is finished (slot 42) motionActive is cleared and motionCompleted set, then the per-frame step
+// (slot 49) runs and GameObject's own slot 10 is called directly, bypassing
+// SoultreePhysicsCharacter's version (0x00504210).
+int Vehicle::Tick(float dt)
+{
+    if (CheckMotionComplete()) {
+        motionActive = 0;
+        motionCompleted = 1;
+    }
+    SimulateFrame(dt);
+    return GameObject::Tick(dt);
 }
