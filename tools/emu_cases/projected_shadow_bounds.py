@@ -76,8 +76,8 @@ def setup(ctx, case):
         data[k] = (centre, ext, world)
 
     camera_vt = [ctx.stub('Camera::vslot%d' % i) for i in range(28)]
-    camera_vt.append(ctx.stub('Camera::UnknownVirtualSlot28'))
-    camera_vt.append(ctx.stub('Camera::UnknownVirtualSlot29', pop=12))
+    camera_vt.append(ctx.stub('Camera::UpdateMatrices'))
+    camera_vt.append(ctx.stub('Camera::LookAt', pop=12))
     camera = ctx.alloc(0x140)
     ctx.pack(camera, 'I', ctx.vtable(camera_vt))
     ctx.pack(camera + 0xac, '16f', *cam[0])

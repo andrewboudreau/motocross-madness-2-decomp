@@ -33,7 +33,7 @@ def setup(ctx, case):
         c.note('fov', c.read(a[4], 4).hex() if a[4] else None)
     ctx.stub_at(0x0042e9b0, 'Camera::SetLookAt', pop=20, ret=look_at)
     camera_vt = [ctx.stub('Camera::vslot%d' % i) for i in range(28)]
-    camera_vt.append(ctx.stub('Camera::UnknownVirtualSlot28'))
+    camera_vt.append(ctx.stub('Camera::UpdateMatrices'))
     camera = ctx.alloc(0x200)
     ctx.pack(camera, 'I', ctx.vtable(camera_vt))
     ctx.pack(camera + 0xac, '16f', *cam[0])

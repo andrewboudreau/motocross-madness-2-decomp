@@ -2838,7 +2838,7 @@ CASES = [
         'symbol': '?Initialize@PCGame@@UAEHXZ',
         'target_va': '0x004bfc40',
         'target_size': 5,
-        'reason': 'return Game::UnknownVirtualSlot2() becomes a jmp',
+        'reason': 'return Game::Initialize() becomes a jmp',
     },
     {
         'name': 'PCGame slot15 shutdown',
@@ -7263,7 +7263,7 @@ CASES = [
         'name': 'FontTexture.cpp implicit manager dtor 0x467150',
         'bindings': 'src/reconstructed/FontTexture.bindings.json',
         'source': 'src/reconstructed/FontTexture.cpp',
-        'symbol': '??1UnknownFontTextureManager@@QAE@XZ',
+        'symbol': '??1LoadedFontTextureManager@@QAE@XZ',
         'target_va': '0x00467150',
         'target_size': 5,
         'reason': 'tail jump to 0x4676b0',
@@ -7371,7 +7371,7 @@ CASES = [
         'name': 'FontTextureManager.cpp manager ctor 0x467690',
         'bindings': 'src/reconstructed/FontTextureManager.bindings.json',
         'source': 'src/reconstructed/FontTextureManager.cpp',
-        'symbol': '??0UnknownFontTextureManager@@QAE@XZ',
+        'symbol': '??0LoadedFontTextureManager@@QAE@XZ',
         'target_va': '0x00467690',
         'target_size': 12,
         'reason': 'called by $E2; calls 0x4676a0',
@@ -25238,7 +25238,7 @@ CASES = [
         'target_size': 467,
     },
     {
-        'name': 'SceneManager.cpp 0x4eaa60 Scene::UnknownVirtualSlot5',
+        'name': 'SceneManager.cpp 0x4eaa60 Scene::Enable',
         'bindings': 'src/reconstructed/SceneManager.bindings.json',
         'source': 'src/reconstructed/SceneManager.cpp',
         'symbol': '?Enable@Scene@@UAEXXZ',
@@ -25246,7 +25246,7 @@ CASES = [
         'target_size': 79,
     },
     {
-        'name': 'SceneManager.cpp 0x4eaab0 Scene::UnknownVirtualSlot7',
+        'name': 'SceneManager.cpp 0x4eaab0 Scene::OnEnable',
         'bindings': 'src/reconstructed/SceneManager.bindings.json',
         'source': 'src/reconstructed/SceneManager.cpp',
         'symbol': '?OnEnable@Scene@@UAEXXZ',
@@ -25414,7 +25414,7 @@ CASES = [
         'target_size': 21,
     },
     {
-        'name': 'SceneManager.cpp 0x4f0060 Scene::UnknownVirtualSlot22',
+        'name': 'SceneManager.cpp 0x4f0060 Scene::OnControlRelease',
         'bindings': 'src/reconstructed/SceneManager.bindings.json',
         'source': 'src/reconstructed/SceneManager.cpp',
         'symbol': '?OnControlRelease@Scene@@UAEHPAUControlEvent@@PAUInputButtonState@@@Z',
@@ -25422,7 +25422,7 @@ CASES = [
         'target_size': 83,
     },
     {
-        'name': 'SceneManager.cpp 0x4f00c0 Scene::UnknownVirtualSlot23',
+        'name': 'SceneManager.cpp 0x4f00c0 Scene::OnControlPress',
         'bindings': 'src/reconstructed/SceneManager.bindings.json',
         'source': 'src/reconstructed/SceneManager.cpp',
         'symbol': '?OnControlPress@Scene@@UAEHPAUControlEvent@@PAUInputButtonState@@@Z',

@@ -401,7 +401,7 @@ int Game::Shutdown() {
     shuttingDown = 1;
     if (g_HiResMeter && debugOverlay && g_HiResMeter->counterUsable)
         g_HiResMeter->Unlink();
-    FontTexture::s_UnknownManager65b478.DeleteFonts();
+    FontTexture::s_loadedFonts.DeleteFonts();
     if (rootObject) {
         rootObject->Release();
         rootObject = 0;

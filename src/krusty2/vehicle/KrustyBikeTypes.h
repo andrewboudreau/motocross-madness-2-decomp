@@ -191,7 +191,7 @@ struct KbObj128 {
 struct KbEffectParams { int angle; int reserved; };
 struct KbPad {
     virtual void RemoveBindings();
-    virtual void UnknownVirtualSlot1();
+    virtual void DeletingDestructor();  // ~JoystickDevice (0x00489900; PCJoystickDevice 0x004c28b0)
     virtual void IsButtonDown();
     virtual void GetPovAngle();
     virtual void GetPovDirection();

@@ -68,7 +68,7 @@ def setup(ctx, c):
     ctx.pack(control, 'I', ctx.vtable([0, 0, 0, ctx.stub('ControlInterface::IsDeviceButtonDown', pop=16, ret=button)]))
     if c['joystick']:
         joystick = ctx.alloc(0x10)
-        ctx.pack(joystick, 'I', ctx.vtable([0, 0, 0, 0, ctx.stub('Joystick::UnknownVirtualSlot4', pop=12, ret=stick)]))
+        ctx.pack(joystick, 'I', ctx.vtable([0, 0, 0, 0, ctx.stub('Joystick::GetPovDirection', pop=12, ret=stick)]))
         ctx.pack(control + 0xc, 'I', joystick)
     game = ctx.alloc(0x200)
     ctx.pack(game + 0x14, 'I', control)

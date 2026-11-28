@@ -1151,7 +1151,7 @@ inline CollisionVec3 DebugNormalized(const CollisionVec3& v)
 // SetRenderState(D3DRENDERSTATE_ALPHABLENDENABLE, 0, 0) and 10 SetTextureBlend(7, 0).
 class CollisionDebugDevice {
 public:
-    virtual void UnknownVirtualSlot0();
+    virtual void DeletingDestructor();  // ~RenderTarget's slot (deleting wrapper 0x004e8c80)
     virtual void BeginScene();
     virtual void EndScene();
     virtual void Blit();

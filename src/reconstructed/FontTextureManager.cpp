@@ -6,7 +6,7 @@
 #include "FontTexture.h"
 
 // 0x00467690
-UnknownFontTextureManager::UnknownFontTextureManager() {
+LoadedFontTextureManager::LoadedFontTextureManager() {
 }
 
 // 0x004676a0

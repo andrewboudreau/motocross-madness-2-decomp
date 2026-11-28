@@ -7,7 +7,7 @@
 #include "TrackOverlay.h"
 #include "ResourceEntry.h"
 
-UnknownFontTextureManager FontTexture::s_UnknownManager65b478;
+LoadedFontTextureManager FontTexture::s_loadedFonts;
 
 // 0x00467180
 FontTexture::FontTexture(unsigned int count, const char* name)
@@ -33,7 +33,7 @@ FontTexture::~FontTexture() {
     unsigned int count;
     unsigned int i;
 
-    s_UnknownManager65b478.DeleteFont(this);
+    s_loadedFonts.DeleteFont(this);
     count = cells->Count();
     for (i = 0; i < count; i++) {
         if ((*cells)[i]) {
@@ -101,7 +101,7 @@ FontTexture* FontTexture::Load(const char* name, const char* path, const char* t
     unsigned int i;
     TextureMap* texture;
 
-    node = s_UnknownManager65b478.FindFont(name);
+    node = s_loadedFonts.FindFont(name);
     if (node && node->font) {
         font = node->font;
     } else {
@@ -123,7 +123,7 @@ FontTexture* FontTexture::Load(const char* name, const char* path, const char* t
         if (texture) {
             texture->CreateTextureSurface(1, 0, 0);
             font->SetTexture(texture);
-            s_UnknownManager65b478.AddFont(font);
+            s_loadedFonts.AddFont(font);
         } else {
             delete font;
             font = 0;

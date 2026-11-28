@@ -97,7 +97,7 @@ class Terrain;
 class FollowCameraJoystickDeviceView {
 public:
     virtual void RemoveBindings();
-    virtual void UnknownVirtualSlot1();
+    virtual void DeletingDestructor();  // ~JoystickDevice (0x00489900; PCJoystickDevice 0x004c28b0)
     virtual void IsButtonDown();
     virtual void GetPovAngle();
     virtual bool GetPovDirection(int index, float* x, float* y);

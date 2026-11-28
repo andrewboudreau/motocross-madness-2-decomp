@@ -38,9 +38,13 @@ public:
 // (the object is 8 bytes; its destruction guard byte follows at
 // 0x0065b480), but has its own out-of-line constructor 0x00467690, which
 // only calls the list's. Its destructor (0x00467150, in FontTexture.cpp's
-// code) is the implicit one. Name kept: base or member cannot be told apart
-// here, and either class could be the original FontTextureManager.
-class UnknownFontTextureManager : public FontTextureManager {
+// code) is the implicit one. The object is FontTexture's cache of loaded
+// fonts: FontTexture::Load (0x004673d0) looks the name up with FindFont before
+// reading a font and AddFonts the new one (0x00467612), ~FontTexture
+// (0x00467290) unlists itself, TextService's destructor unlists its fonts and
+// Game::Shutdown (0x00468a63) calls DeleteFonts (tier 2). Base or member still
+// cannot be told apart, and either class could be the original FontTextureManager.
+class LoadedFontTextureManager : public FontTextureManager {
 public:
-    UnknownFontTextureManager();              // 0x00467690
+    LoadedFontTextureManager();                      // 0x00467690
 };

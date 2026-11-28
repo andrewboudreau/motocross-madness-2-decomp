@@ -4836,3 +4836,87 @@ Mangled names:
 - `?SetPosition@TireNode@@QAEXUCollisionVec3@@@Z` -> `?SetPositionVec3@SoultreeObject@@QAEXUVec3@@@Z`
 - `?ClampToPlacementSquare@@YAXPAVCollisionObject@@PAVPlacementProbe@@PBUCollisionVec3@@MHHH2PAU3@3@Z` -> `?ClampToPlacementSquare@@YAXPAVCollisionObject@@PAVTerrain@@PBUCollisionVec3@@MHHH2PAU3@3@Z`
 - `?AppendNode@BikeRace@@QAEHHPAURaceGatePose@@PAPAPAURaceGate@@MH@Z` -> `?AppendNode@BikeRace@@QAEHHPAURaceGatePose@@PAPAPAURaceGate@@MM@Z`
+
+## Destructor slots, the quadtree head and the font cache (2026-11-28)
+
+This pass changes the policy of Waves 4, 12, 21, 22 and 23: a view's
+destructor slot now takes the convention name `DeletingDestructor`. In every
+case the retail slot holds a scalar deleting destructor (`call` the
+destructor, `test byte ptr [esp+8], 1`, `operator delete`, `ret 4`) or an
+adjustor thunk to one, decoded from the bytes. The views declare no virtual
+bodies, so no vtable is emitted for them and the slot keeps its `void ()`
+declaration; only the identifier changes. Slot order, count and signatures
+are unchanged.
+
+A full VC6 build before and after (259 objects) differs only in symbol
+names. Every non-debug section has the same bytes and the same relocations
+(targets compared after the renames below and the `$L`/`$T`/`$SG` label
+counters). The linked mcm2.exe differs only in its PE timestamp.
+
+| Old | New | Class / slot / object_offset | Tier | Evidence |
+|---|---|---|---|---|
+| `CollisionDebugDevice::UnknownVirtualSlot0` (CollisionObject.cpp) | `DeletingDestructor` | RenderTarget slot 0, offset 0 | 2 | RenderTarget vtable 0x00557804 slot 0 = 0x004e8c80, the `~RenderTarget` wrapper; PCRenderTarget 0x00555f98 slot 0 = 0x004c4f60 (calls 0x004c5320, then the flag test and delete). |
+| `GridRenderDevice::UnknownVirtualSlot0` (Griddraw.h) | `DeletingDestructor` | RenderTarget slot 0, offset 0 | 2 | The same RenderTarget slot (the view's slots 7, 8 and 15 are RenderTarget's). |
+| `VehicleInputMap::UnknownVirtualSlot0` (Vehicle.h) | `DeletingDestructor` | ControlInterface slot 0, offset 0 | 2 | ControlInterface 0x00551270 slot 0 = 0x0043ce40; PCControlInterface 0x00555e2c slot 0 = 0x004bf220 (calls 0x004bf600, flag test, delete, `ret 4`). |
+| `VehicleValueSource::UnknownVirtualSlot1` (Vehicle.h), `KbPad::UnknownVirtualSlot1` (KrustyBikeTypes.h), `FollowCameraJoystickDeviceView::UnknownVirtualSlot1` (FollowCamera.h) | `DeletingDestructor` | JoystickDevice slot 1, offset 0 | 2 | JoystickDevice 0x005541fc slot 1 = 0x00489900; PCJoystickDevice 0x00555ef8 slot 1 = 0x004c28b0 (calls 0x004c28d0, flag test, delete). All three views are the ControlInterface's active joystick (+0x0c). |
+| `VehicleKeyTable::UnknownVirtualSlot1` (Vehicle.h) | `DeletingDestructor` | KeyboardDevice slot 1, offset 0 | 2 | KeyboardDevice 0x00554258 slot 1 = 0x00489f00 (the implicit destructor's wrapper); PCKeyboardDevice 0x00555f58 slot 1 = 0x004c43e0. |
+| `VehicleContactPoint::UnknownVirtualSlot0` (Vehicle.h) | `DeletingDestructor` | CollisionPoint slot 0; Tire object_offset 0xb8 | 2 | The view is the CollisionPoint base of Tire at +0xb8. Tire's vtable 0x005584fc (object_offset 184) slot 0 = 0x00515730, `sub ecx, 0xac; jmp 0x005133a0`, the thunk to Tire's deleting destructor in the GameObject table at +0xc. CollisionPoint's own slot 0 is 0x0043b300 (vptr store, flag test, delete). |
+| `BikeQuadTreeHead::UnknownVirtualSlot0` (Bike.cpp) | `ComputeSortKey` | QuadTreeObject slot 0, offset 0 | 2 | Not a destructor: QuadTreeObject has none. Tire's +0 vtable 0x00558578 has slot 0 = 0x004dc610 (`or ax, 0xffff; ret`), `QuadTreeObject::ComputeSortKey`, and slot 1 = 0x00434ce0 `ComputeQuadTreeCode`. Wave 28's census counted this view among the destructor slots by mistake. |
+| `UnknownFontTextureManager` (FontTextureManager.h) | `LoadedFontTextureManager` | type of the static at 0x0065b478 | 2 | The static holds the fonts loaded so far: FontTexture::Load 0x004673d0 calls FindFont on it before reading a cell file (0x004673f3) and AddFont 0x004676c0 after (0x00467612); ~FontTexture 0x00467290 and ~TextService 0x0050ad30 unlist their fonts; Game::Shutdown 0x00468a30 calls DeleteFonts (0x00468a63). Whether it is the base or a member of the list class is still open. |
+| `FontTexture::s_UnknownManager65b478` | `FontTexture::s_loadedFonts` | 0x0065b478 | 2 | The same object. Its owning class is still not established. |
+
+The class name was picked with the build in the loop. `FontTextureCache`,
+`FontCache`, `FontTextureRegistry`, `LoadedFontList`, `LoadedFontTextures`,
+`FontTextureCaches`, `FontTextureCacheManager` and `FontTextureLoadCache`
+each reorder two `.rdata$r` RTTI COMDATs in CollisionObject.obj (QuadTreeObject's
+`??_R1` moves ahead of CollisionObject's `??_R0`). CollisionObject.cpp only sees
+the class through TrackGame.h. `UnknownFontTextureManagerX`,
+`LoadedFontTextureManager` and `CachedFontTextureManager` keep the order.
+VC6 seems to emit a TU's RTTI records in the order of a hash of the type names
+it has seen, so renaming any class can move RTTI in a TU that never uses it.
+A rename proof therefore has to compare whole objects, not only the objects
+that name the class. The static's name has no such effect.
+
+Left unnamed, with the reasons:
+
+- `ConstraintMethodCollisionModel::UnknownVirtualSlot2`: slot 2 of its
+  QuadTreeObject-headed table, the shared bare `ret` 0x0044d710. No caller
+  was found.
+- `PhysicsBody::UnknownVirtualSlot31/32` (0x004cc0a0, 0x004cc0b0): they store
+  +0x180 and +0x184. Only the constructor (0x004cbd1f, 0x004cbd50) and these
+  slots write them; there is no reader in the physics code
+  (0x004cb000..0x004ce000) and no identified caller.
+- `Vehicle::UnknownVirtualSlot78/79` (0x00492220, 0x00492270): joystick
+  button 3 / 4 (kind 2) unless the POV hat is pressed, else keyboard DIK_S
+  (0x1f) / DIK_X (0x2d). No retail caller, and no binding table names those
+  keys' roles, so a name would be tier 3.
+- `KbSink::UnknownVirtualSlot2..5`: past the end of Shock's two-entry vtable;
+  nothing calls them. Removing them is a declaration edit, not a rename.
+- `BaseQuarryEvent::UnknownVirtualSlot28` (0x00464e90) and
+  `UnknownVirtualSlot34` (0x004de580): shared empty bodies, and NationalRace
+  keeps the same stubs. LoadEventObjects calls 28 between appending the
+  particle manager and AttachOverlays. No call to slot 34 was found in the
+  loader. A name would come from the call site alone (tier 3).
+- `UIDialog::UnknownVirtualSlot30` (0x00470040): it calls the callback at
+  +0xd4. Only the constructor writes +0xd4 (0). The 14 retail `call [reg+0x78]`
+  sites sit in render, physics, UIControl and quarry-loader code (the last is
+  BaseQuarryEvent's AttachOverlays), and none is on a dialog.
+- `UnknownLightEmitterTarget`: LightEmitter's +0x9c is written only by the
+  constructor (0), and 0x0049de70/0x0049de90 are called only from
+  LightEmitter::SetColor (0x0049e0ce) and SetPosition (0x0049e1c3). No
+  object of the target's layout (+0xb8 position, +0xd0 RGB colour) was found.
+
+Stale labels for slots named in earlier waves were updated: the
+run_calibration.py case names for Scene slots 5, 7, 22 and 23
+(`Enable`, `OnEnable`, `OnControlRelease`, `OnControlPress`), the PCGame
+reason string (`Game::Initialize`), and the emulator stubs for Camera slots 28
+and 29 (`UpdateMatrices`, `LookAt`) and JoystickDevice slot 4
+(`GetPovDirection`), and VC6_OPERAND_ORDER.md's TrackGame slot 1 (`Startup`).
+
+Mangled names:
+
+- `??0UnknownFontTextureManager@@QAE@XZ` -> `??0LoadedFontTextureManager@@QAE@XZ`
+- `??1UnknownFontTextureManager@@QAE@XZ` -> `??1LoadedFontTextureManager@@QAE@XZ`
+- `?s_UnknownManager65b478@FontTexture@@2VUnknownFontTextureManager@@A` -> `?s_loadedFonts@FontTexture@@2VLoadedFontTextureManager@@A`
+
+The view slots have no definitions, so they have no symbols.

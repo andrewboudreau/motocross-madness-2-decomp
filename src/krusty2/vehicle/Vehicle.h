@@ -64,7 +64,7 @@ extern void __cdecl VehContactsC(int n, VehicleContact** arr);
 // ControlInterface.
 struct VehicleValueSource {          // VehicleInputMap+0x0c: the active JoystickDevice
     virtual void RemoveBindings();
-    virtual void UnknownVirtualSlot1();
+    virtual void DeletingDestructor();  // ~JoystickDevice (0x00489900; PCJoystickDevice 0x004c28b0)
     virtual void IsButtonDown();
     virtual int  GetPovAngle(int index, float* angle);  // GetPovAngle
     virtual void GetPovDirection();
@@ -83,14 +83,14 @@ struct VehicleValueSource {          // VehicleInputMap+0x0c: the active Joystic
 };
 struct VehicleKeyTable {             // VehicleInputMap+0x34: the KeyboardDevice
     virtual void RemoveBindings();
-    virtual void UnknownVirtualSlot1();
+    virtual void DeletingDestructor();  // ~KeyboardDevice (0x00489f00; PCKeyboardDevice 0x004c43e0)
     virtual void CreateDevice();
     virtual void DetectSubtype();
     virtual void IsControlDown();
     virtual int  IsButtonDown(int key, int modifier, int entry);  // IsButtonDown
 };
 struct VehicleInputMap {             // ControlInterface
-    virtual void UnknownVirtualSlot0();
+    virtual void DeletingDestructor();  // ~ControlInterface (0x0043ce40; PCControlInterface 0x004bf220)
     virtual void CreateDevices();
     virtual int  IsControlDown(int control, int modifier);  // IsControlDown
     virtual int  IsDeviceButtonDown(int control, int kind, int modifier, int device);  // IsDeviceButtonDown
@@ -262,7 +262,7 @@ struct VehicleWheelAux {             // object at VehicleWheel+0x2a8 (provisiona
 // The wheel's collision point (VehicleWheel+0xb8, the CollisionPoint base of Tire): only its
 // virtual slot 1 (friction update) is called here, by ApplyWheelDriveAndFriction.  Provisional view.
 struct VehicleContactPoint {
-    virtual void UnknownVirtualSlot0();
+    virtual void DeletingDestructor();  // ~Tire through its CollisionPoint vtable (thunk 0x00515730)
     virtual void ComputeFrictionForce();
 };
 // Elements of Vehicle+0x53c (provisional: only touched offsets are named).

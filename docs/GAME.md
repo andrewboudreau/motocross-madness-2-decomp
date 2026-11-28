@@ -140,7 +140,7 @@ dynamic initializers at `0x00467850`..`0x0046798f`, which are also exact.
 
 ## Shared font storage
 
-Shutdown now calls `DeleteFonts` on `FontTexture::s_UnknownManager65b478`,
+Shutdown now calls `DeleteFonts` on `FontTexture::s_loadedFonts`,
 the existing list at `0x0065b478`. The previous standalone global declaration
 named the same storage but had no definition. The inherited list method still
 receives the object at offset zero and calls the retail target `0x004677c0`.

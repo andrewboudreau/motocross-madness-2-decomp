@@ -560,8 +560,8 @@ static inline float BikeDistanceAcc(const Vec3& a, const Vec3& b)
 // QuadTreeObject head of 12 bytes) and then GameObject, so the GameObject subobject sits at
 // +0xc (Tire.h base offsets).  Only used to convert the new wheel.
 struct BikeQuadTreeHead {
-    virtual void UnknownVirtualSlot0();
-    short queryStamp;           // +0x04 QuadTreeObject queryStamp
+    virtual void ComputeSortKey();  // QuadTreeObject slot 0 (Tire's +0 vtable 0x00558578 holds 0x004dc610)
+    short queryStamp;          // +0x04 QuadTreeObject queryStamp
     short sortKey;              // +0x06 QuadTreeObject sortKey
     int objectTypeId;           // +0x08 QuadTreeObject objectTypeId (a char there)
 };

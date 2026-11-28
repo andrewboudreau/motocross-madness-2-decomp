@@ -33,7 +33,7 @@ class LightManager;
 // slots (RenderTarget.h). Names tier 3.
 class GridRenderDevice {
 public:
-    virtual void UnknownVirtualSlot0() = 0;
+    virtual void DeletingDestructor() = 0;  // ~RenderTarget (deleting wrapper 0x004e8c80)
     virtual void BeginScene() = 0;
     virtual void EndScene() = 0;
     virtual void Blit() = 0;

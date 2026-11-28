@@ -157,7 +157,7 @@ leaf. Bike slot 76 (`v.x *= (s = ...)`) makes `s` newer than `v.x`; a named
 
 ### 2.1 Reproduction on TrackGame slot 1
 
-`TrackGame::UnknownVirtualSlot1` (`0x00520ab0`) adds
+`TrackGame::Startup` (`0x00520ab0`, slot 1) adds
 `status.availPhys + status.availPageFile`. Retail and the registered source
 give
 

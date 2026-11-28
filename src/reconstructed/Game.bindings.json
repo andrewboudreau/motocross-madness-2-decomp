@@ -77,7 +77,7 @@
   "?g_TrackGame@@3PAVTrackGame@@A": "0x0056e26c",
   "?g_NetTime@@3HA": "0x0065b540",
   "?g_PrepFrameTime@@3HA": "0x0065b538",
-  "?s_UnknownManager65b478@FontTexture@@2VUnknownFontTextureManager@@A": "0x0065b478",
+  "?s_loadedFonts@FontTexture@@2VLoadedFontTextureManager@@A": "0x0065b478",
   "?g_TickTime@@3HA": "0x0065b534",
   "?g_UpdateScreenTime@@3HA": "0x0065b53c",
   "_$E2": "0x00467860",

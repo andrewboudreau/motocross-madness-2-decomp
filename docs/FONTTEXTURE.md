@@ -19,7 +19,7 @@ RTTI `Palette8 : BaseObject` (vtable `0x00555aa4`), `FontTexture`
   `0x0065b480`), the FontTexture constructor, destructors, accessors and the
   loader `0x004673d0`. The CharacterCell destructor pair is emitted only in
   the TU that builds a CharacterCell (the loader). Which class owns the static
-  object is not established. Its type, `UnknownFontTextureManager`, derives
+  object is not established. Its type, `LoadedFontTextureManager`, derives
   from the list class `FontTextureManager`.
 - `FontTextureManager.cpp`: the manager list's constructors, destructor,
   append, removal, clear and search by name (`0x00467690..0x00467847`).
