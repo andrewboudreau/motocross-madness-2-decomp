@@ -86,4 +86,8 @@ int or bool; `0 !=`, `!!`, `!(== 0)`, `!= false` (`>= 1`/`== true` 1624, `& 1` 1
 1483); a corner local used in one of the three reads (with the test and another read 1478);
 an `int* corner = &corners[k]` local in four use patterns; the else arm first 1609, a
 two-step remap 1583, the remap read first 1485.
+2026-11-28 ruler: one to four dead global probe stores after `remap = 0;`,
+before `numUnique = 0;`, before the unique allocation, before the DebugFree
+block or before SetMatrixIn leave the SIB byte (1 differing instruction with
+the probe stores stripped); before the remap pass they reshape it (7+).
 ```

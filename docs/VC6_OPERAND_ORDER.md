@@ -946,6 +946,16 @@ try on similar code. None is a rule.
   functions' best forms. HullVsHull later became exact (962/962) without
   `xf`: the contact normal is copied by value into a `normal` local and all
   three rotations use the one helper; the same form scores 176 in HullVsHullSwept.
+- **Grouping parentheses that leave the x87 code unchanged can still move a
+  store elsewhere in the block.** HullVsHullSwept (`0x00436af0`, 809 to 844):
+  writing the inlined negated rotation's rows as `(a + b) + c` instead of
+  `a + b + c` gives the same rotation instructions. With `q->contactCount = 0`
+  just before the relative-frame call, it also places the store between that
+  call's pushes and the call, as retail does. Without the grouping the store is
+  hoisted above the push setup (805). A `(float)` cast or outer parentheses on
+  each row work the same way; grouping on only one or two rows does not. So
+  these nodes reach the scheduler even though they produce no code (dead
+  statements, empty blocks and dead locals do not).
 
 ## Levers from session 14
 

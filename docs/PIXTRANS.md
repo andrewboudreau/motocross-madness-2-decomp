@@ -284,6 +284,20 @@ for step or at the end of the body, swapping `from`/`to` or the latch
 statements, `count > 1` for `count >= 2` (1129), the four entry copies
 declared in the y loop (1089), the four entry indices declared together
 (224), the `key == -1` arm written first (152).
+2026-11-28 ruler (work/tmp-audit/ruler.py, dead `g_probe[i] = n;` stores,
+scored with the probe stores stripped): one to three stores at the head of
+the keyed branch, at the top of the keyed y body or after its row steps,
+and one at the top of the function, give retail's reload order (no other
+difference); four or more there, and any number inside the keyed x loop
+(after the accumulator declarations or the fourth entry copy), in the plain
+loop or just before the key test do not. Retail has no store in that
+region, so the lever is a memory definition in the keyed y body that no
+code-neutral source supplies. Also 1129: the source row step split into two
+`+= sourceStride`, both steps as `p = p + n`, `&row[n]`, `2 * sourceStride`
+or through `(unsigned char*)` casts, a `keyIndex` local (unsigned char or
+int) for the key store, and that store without its cast; stepping the
+`source`/`destination` parameters in place of the row locals is far worse
+(84 both branches, 163 keyed only).
 
 DitherConvert (0x004cf2a0, 1759 bytes; candidate 1745, 276 strict, 534 of 566
 aligned, 0.954 masked): the Floyd-Steinberg ditherer behind the dithered

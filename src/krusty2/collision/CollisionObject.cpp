@@ -1916,14 +1916,17 @@ inline CollisionVec3 CollisionScaled(const CollisionVec3& v, float s)
 }
 
 // M3x3 * -v in place; the negated components stay on the x87 stack (no constructor call).
+// The first two terms of each row are grouped as CollisionInvertRigid groups its
+// translation terms.  The grouping does not change the x87 code, but HullVsHullSwept needs it
+// to place the contactCount store as retail does (see there).
 inline void CollisionRotateRowsNegated(CollisionVec3* v, const Matrix4* m)
 {
     float x = -v->x;
     float y = -v->y;
     float z = -v->z;
-    v->x = z * m->m[0][2] + y * m->m[0][1] + x * m->m[0][0];
-    v->y = z * m->m[1][2] + y * m->m[1][1] + x * m->m[1][0];
-    v->z = z * m->m[2][2] + y * m->m[2][1] + x * m->m[2][0];
+    v->x = (z * m->m[0][2] + y * m->m[0][1]) + x * m->m[0][0];
+    v->y = (z * m->m[1][2] + y * m->m[1][1]) + x * m->m[1][0];
+    v->z = (z * m->m[2][2] + y * m->m[2][1]) + x * m->m[2][0];
 }
 
 // v * s with the three products computed before the result is filled; VC6 then spills the
@@ -1990,11 +1993,21 @@ int CollisionObject::HullVsHull(CollisionHullBody* a, CollisionHullBody* b, Coll
 // frame of b over a's two history matrices is built with 0x00432260 into b+0x148, and the
 // box test runs with b as the first shape.  On a hit the contact is averaged and moved by
 // a's matrix; the query vectors and scratch points are always rotated back.
-// Near miss (809/852, same size, frame 0x18 and registers as retail).  As in HullVsHull the
-// rotations' product orders follow whether they read the matrix through xf or directly, and
-// contactCount is cleared after the relative frame is built.  Left: the zero-vector stores
-// and the contactCount store are scheduled into the neighbouring code in another order
-// (statement placement sweeps do not move them).
+// Near miss (844/852, same size, frame 0x18 and registers as retail).  As in HullVsHull the
+// rotations' product orders follow whether they read the matrix through xf or directly.
+// contactCount is cleared before the relative-frame call.  VC6 then puts the store between
+// the call's pushes and the call, as retail does, but only with the grouped rows in
+// CollisionRotateRowsNegated.  Without the grouping the same statement is hoisted above the
+// push setup (805), and clearing it after the call gives 809.  A (float) cast or outer
+// parentheses on each row also give 844; the grouping is used because the inverse helpers
+// in this file are written that way.  The grouping only helps on both helper uses (rows on
+// one use only, 825).  Left (2 instructions): retail stores zero.z after the first rotation's
+// x-row faddp, the candidate one instruction before it.  Inert at 844: all six orders of the
+// zero member stores at four positions, chained `zero.x = zero.y = zero.z = 0.0f`, a Vec3 temporary
+// or constructor, double/int/(float) zero literals, a pointer to q->contact, the xf local
+// removed or not const, reference parameters or swapped parameter order for the helper,
+// per-row grouping/cast combinations (64 for both uses, 64 for the first use only).
+// Dead probe stores after xf, either rotation, the call or contactCount (k = 1..10) never align.
 int CollisionObject::HullVsHullSwept(CollisionHullBody* a, CollisionHullBody* b, CollisionSweepQuery* q)
 {
     for (int i = 0; i < g_CollisionScratchCount; i++)
@@ -2007,9 +2020,9 @@ int CollisionObject::HullVsHullSwept(CollisionHullBody* a, CollisionHullBody* b,
     zero.y = 0.0f;
     zero.z = 0.0f;
     q->contact = zero;
+    q->contactCount = 0;
     CollisionRelativeFrame(&b->relativeFrame, &b->worldTransform, &a->bodyTransform, &a->prevBodyTransform);
 
-    q->contactCount = 0;
     int hit;
     if (!TreeTreeQuery(reinterpret_cast<QueryTreeNode*>(b->pointTree),
         reinterpret_cast<QueryTreeNode*>(a->triangleTree), &b->worldTransform, xf, 2,

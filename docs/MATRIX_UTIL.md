@@ -117,6 +117,9 @@ shadows):
 k-scan (s22): compiled behind 0..63 prepended typedefs, 0x004a1a50 has the
 same code at every count, so its difference is not a declaration-count
 effect (docs/VC6_OPERAND_ORDER.md section 2).
+2026-11-28 ruler: one to four dead global probe stores after the stride
+default, before the loop or after `count--` never fix the product (2
+differing instructions at best with the probe stores stripped).
 ```
 
 ## ViewMatrix

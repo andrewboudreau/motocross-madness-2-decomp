@@ -114,6 +114,12 @@ the chained copy: `-pressed` 354, `<< 1`/`* 2` 348, `pressed | 0`/`+ 0`
 453, `pressed - pressed`, `^` or a comparison 373; release tests `<= 0`
 372/452, `< 1` 400/337, `0 == pressed`, `!(pressed != 0)`, `== false`
 373/453, `(pressed & 1) == 0` 371/451.
+2026-11-28, all 453 unless noted: `const int pressed` on the chained copy
+(373 with the store as its own statement, `pressed` or `0` passed), an
+`int&` alias of the member in the chain and an `(unsigned char)` cast on
+the button byte; one to three dead global probe stores after the release
+or press arm's time stores or at the loop head do not move the push
+(1-5 differing instructions with the probe stores stripped).
 
 ## Behavior and existing providers
 
