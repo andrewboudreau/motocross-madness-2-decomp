@@ -739,7 +739,7 @@ void D3DIMSoultreeObject::DrawCurrentLod()
         for (int materialIndex = 0; materialIndex < surface->materials.count; materialIndex++) {
             SoultreeMaterial* material = materialTable[surface->materials.indices[materialIndex]];
             if (useLighting)
-                ((RenderTarget*)renderContext)->SetTextureBlend(2, 0);
+                ((RenderTarget*)renderContext)->SetTextureBlend(D3DTBLEND_MODULATE, 0);
             material->ApplyRenderStates();
             switch (material->mappingType) {
             case 0:
@@ -1133,7 +1133,7 @@ void D3DIMSoultreeObject::DrawNormals(SoultreeSurface* surface)
     static float length = 0.5f;                    // 0x00568944
     ((RenderTarget*)renderContext)->SetTextureStageState(0, D3DTSS_COLOROP, D3DTOP_DISABLE);
     ((RenderTarget*)renderContext)->SetTextureStageState(0, D3DTSS_ALPHAOP, D3DTOP_DISABLE);
-    ((RenderTarget*)renderContext)->SetTextureBlend(2, 0);
+    ((RenderTarget*)renderContext)->SetTextureBlend(D3DTBLEND_MODULATE, 0);
     Vector3 from;
     SoultreeVertex line[2];
     for (int i = 0; i < surface->groupCount; i++) {
@@ -1161,7 +1161,7 @@ void D3DIMSoultreeObject::DrawNormals(SoultreeSurface* surface)
             ((RenderTarget*)renderContext)->DrawPrimitive(D3DPT_LINELIST, D3DFVF_LVERTEX, (int)line, 2, 0);
         }
     }
-    ((RenderTarget*)renderContext)->SetTextureBlend(7, 0);
+    ((RenderTarget*)renderContext)->SetTextureBlend(D3DTBLEND_COPY, 0);
 }
 
 // 0x004431f0: a six-point cross (+-size on each axis, red lines) at every
@@ -1175,7 +1175,7 @@ void D3DIMSoultreeObject::DrawVertexCrosses(SoultreeSurface* surface)
     static float size = 0.025f;                    // 0x00568948
     ((RenderTarget*)renderContext)->SetTextureStageState(0, D3DTSS_COLOROP, D3DTOP_DISABLE);
     ((RenderTarget*)renderContext)->SetTextureStageState(0, D3DTSS_ALPHAOP, D3DTOP_DISABLE);
-    ((RenderTarget*)renderContext)->SetTextureBlend(2, 0);
+    ((RenderTarget*)renderContext)->SetTextureBlend(D3DTBLEND_MODULATE, 0);
     Vector3 offsets[6];
     SoultreeVertex cross[6];
     int k;
@@ -1210,7 +1210,7 @@ void D3DIMSoultreeObject::DrawVertexCrosses(SoultreeSurface* surface)
             ((RenderTarget*)renderContext)->DrawPrimitive(D3DPT_LINELIST, D3DFVF_LVERTEX, (int)cross, 6, 0);
         }
     }
-    ((RenderTarget*)renderContext)->SetTextureBlend(7, 0);
+    ((RenderTarget*)renderContext)->SetTextureBlend(D3DTBLEND_COPY, 0);
 }
 
 // 0x004433f0
@@ -1239,7 +1239,7 @@ int D3DIMSoultreeObject::Tick(float frameTime)
 void D3DIMSoultreeObject::ComputeSubtreeBounds()
 {
     ((RenderTarget*)renderContext)->SetRenderState(D3DRENDERSTATE_ALPHABLENDENABLE, 0, 0);
-    ((RenderTarget*)renderContext)->SetTextureBlend(7, 0);
+    ((RenderTarget*)renderContext)->SetTextureBlend(D3DTBLEND_COPY, 0);
     ((RenderTarget*)renderContext)->SetTextureStageState(0, D3DTSS_COLOROP, D3DTOP_DISABLE);
     Vector3 center;
     Vector3 extents;
@@ -1262,11 +1262,11 @@ void D3DIMSoultreeObject::ComputeSubtreeBounds()
 void D3DIMSoultreeObject::DrawAxisGizmo()
 {
     ((RenderTarget*)renderContext)->SetRenderState(D3DRENDERSTATE_ALPHABLENDENABLE, 0, 0);
-    ((RenderTarget*)renderContext)->SetTextureBlend(7, 0);
+    ((RenderTarget*)renderContext)->SetTextureBlend(D3DTBLEND_COPY, 0);
     ((RenderTarget*)renderContext)->SetTextureStageState(0, D3DTSS_COLOROP, D3DTOP_DISABLE);
     ((RenderTarget*)renderContext)->SetTextureStageState(0, D3DTSS_COLOROP, D3DTOP_DISABLE);
     ((RenderTarget*)renderContext)->SetTextureStageState(0, D3DTSS_ALPHAOP, D3DTOP_DISABLE);
-    ((RenderTarget*)renderContext)->SetTextureBlend(2, 0);
+    ((RenderTarget*)renderContext)->SetTextureBlend(D3DTBLEND_MODULATE, 0);
     unsigned short indices[6] = { 0, 1, 0, 2, 0, 3 };
     Vector3 points[4];
     points[0].x = 0.0f;
@@ -1296,7 +1296,7 @@ void D3DIMSoultreeObject::DrawAxisGizmo()
     vertices[2].diffuse = 0xff;
     vertices[3].diffuse = 0xff00;
     ((RenderTarget*)renderContext)->DrawIndexedPrimitive(D3DPT_LINELIST, D3DFVF_LVERTEX, (int)vertices, 4, (int)indices, 6, 0);
-    ((RenderTarget*)renderContext)->SetTextureBlend(7, 0);
+    ((RenderTarget*)renderContext)->SetTextureBlend(D3DTBLEND_COPY, 0);
     if (nextSibling)
         ((D3DIMSoultreeObject*)nextSibling)->DrawAxisGizmo();
     if (firstChild)
@@ -1311,7 +1311,7 @@ void D3DIMSoultreeObject::DrawBoxOutline(Vector3 center, Vector3 extents, int fl
 {
     ((RenderTarget*)renderContext)->SetTextureStageState(0, D3DTSS_COLOROP, D3DTOP_DISABLE);
     ((RenderTarget*)renderContext)->SetTextureStageState(0, D3DTSS_ALPHAOP, D3DTOP_DISABLE);
-    ((RenderTarget*)renderContext)->SetTextureBlend(2, 0);
+    ((RenderTarget*)renderContext)->SetTextureBlend(D3DTBLEND_MODULATE, 0);
     unsigned short indices[24] = {
         0, 1, 1, 2, 2, 3, 3, 0, 4, 5, 5, 6, 6, 7, 7, 4, 0, 4, 1, 5, 2, 6, 3, 7,
     };
@@ -1358,7 +1358,7 @@ void D3DIMSoultreeObject::DrawBoxOutline(Vector3 center, Vector3 extents, int fl
         vertices[i].diffuse = 0;
     }
     ((RenderTarget*)renderContext)->DrawIndexedPrimitive(D3DPT_LINELIST, D3DFVF_LVERTEX, (int)vertices, 8, (int)indices, 24, 0);
-    ((RenderTarget*)renderContext)->SetTextureBlend(7, 0);
+    ((RenderTarget*)renderContext)->SetTextureBlend(D3DTBLEND_COPY, 0);
 }
 
 // 0x004439c0

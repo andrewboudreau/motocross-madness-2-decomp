@@ -34,6 +34,7 @@ PREAMBLE = '''#include "GUIManagerCore.h"
 #include "PCJoystickDevice.h"
 #include "TrackGame.h"
 #include "UIDialog.h"
+#include "DialogShowFlags.h"
 void GuiProgressCallback();
 extern char g_ResourceNames[36][16];
 '''

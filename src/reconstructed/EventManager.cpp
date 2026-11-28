@@ -34,6 +34,8 @@
 #include "PCCamera.h"
 #include "TextureMap.h"
 #include "ResourceEntry.h"
+#include "UIControlType.h"
+#include "DialogShowFlags.h"
 
 // EventManager.cpp's per-file vector set (0x0059af28, 0x0059af38,
 // 0x0059af48 and 0x0059af18), initialised by 0x0045fe40..0x0045ff7b; the
@@ -175,7 +177,7 @@ void LoadProgressCallback(int* step) {
     if (step) {
         if (g_TrackGame->ui->progressDialog) {
             UIControl* bar =
-                g_TrackGame->ui->progressDialog->FindControl("ProgressBar", 0);
+                g_TrackGame->ui->progressDialog->FindControl("ProgressBar", kControlAny);
             static_cast<UIProgressBar*>(bar)->stepCount += *step;
         }
     } else {
@@ -750,7 +752,7 @@ void EventManager::LeaveRaceForMenu(int menu) {
         g_TrackGame->ui->RecordRaceResults();
     g_TrackGame->ui->gui->ShowCursors(1);
     TransDlg* dialog = new(__FILE__, 1064) TransDlg;
-    g_TrackGame->ui->gui->ShowDialog(dialog, 0, 2, 0, 0, 0, 0, 1);
+    g_TrackGame->ui->gui->ShowDialog(dialog, 0, kShowModal, 0, 0, 0, 0, 1);
     dialog->SetNextMenu(menu);
     ((PCSoundInterface*)g_TrackGame->soundInterface)->SetPrimaryVolume(0);
 }

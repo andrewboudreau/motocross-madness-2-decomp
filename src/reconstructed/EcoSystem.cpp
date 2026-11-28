@@ -23,6 +23,7 @@
 #include "bmpfile.h"
 #include "Tgafile.h"
 #include "D3DConstants.h"
+#include "InputModifier.h"
 
 // The four vector constants that open about 73 retail files
 // (0x0059aea0, 0x0059aeb0, 0x0059aed8, 0x0059ae90; $E 0x00459830..0x00459b3b).
@@ -2037,7 +2038,7 @@ int EcoSystem::Render3D() {
 int EcoSystem::OnControlPress(ControlEvent* event, InputButtonState* entry) {
     if (GameObject::OnControlPress(event, entry))
         return 1;
-    if (TestInputEvent(4, 0, event, 0x80)) {
+    if (TestInputEvent(4, 0, event, kModifierDebug)) {
         s_drawEnabled = 1 - s_drawEnabled;
         return 1;
     }

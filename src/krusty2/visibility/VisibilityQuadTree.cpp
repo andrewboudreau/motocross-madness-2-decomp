@@ -19,6 +19,7 @@ PCCamera g_frozenCamera(1);                        // 0x0068a968
 PeakHold g_visibilityTickStat(5000);        // 0x0068ab90
 
 #include "math/Math3D.h"
+#include "../../reconstructed/InputModifier.h"
 
 // 0x00575a98 (initialized .data) holds 0x0068acd4, the address of a .bss
 // object no method reads fields from (docs/CLIPPER_GLOBAL_CONNECTIONS.md).
@@ -298,11 +299,11 @@ void VisibilityQuadTreeNode::DebugDraw(int x, int z, int nodeX, int nodeZ, int s
 // 0x0052eec0
 int VisibilityQuadTree::OnControlPress(ControlEvent* a, InputButtonState* b)
 {
-    if (TestInputEvent(0x44, 0, a, 0x80)) {
+    if (TestInputEvent(0x44, 0, a, kModifierDebug)) {
         g_visibilityDebugDraw = 1 - g_visibilityDebugDraw;
         return 1;
     }
-    if (TestInputEvent(0x57, 0, a, 0x80)) {
+    if (TestInputEvent(0x57, 0, a, kModifierDebug)) {
         g_visibilityFreeze = 1 - g_visibilityFreeze;
         if (g_visibilityFreeze)
             memcpy(&g_frozenCamera, View()->currentCamera, sizeof(g_frozenCamera));

@@ -3,6 +3,7 @@
 #include "PCMouseDevice.h"
 #include "KeyboardDevice.h"
 #include "TrackGame.h"
+#include "InputModifier.h"
 
 // 0x004c48c0
 PCMouseDevice::PCMouseDevice() {
@@ -103,19 +104,19 @@ int PCMouseDevice::IsControlDown(int control, int modifier, InputButtonState* en
                 return 1;
             break;
         case -16:
-            if (buttonStates[0].state == 1 && IsControlDown(-2, 0x3f, 0))
+            if (buttonStates[0].state == 1 && IsControlDown(-2, kModifierAny, 0))
                 return 1;
             break;
         case -17:
-            if (buttonStates[0].state == 1 && IsControlDown(-3, 0x3f, 0))
+            if (buttonStates[0].state == 1 && IsControlDown(-3, kModifierAny, 0))
                 return 1;
             break;
         case -18:
-            if (buttonStates[0].state == 1 && IsControlDown(-4, 0x3f, 0))
+            if (buttonStates[0].state == 1 && IsControlDown(-4, kModifierAny, 0))
                 return 1;
             break;
         case -19:
-            if (buttonStates[0].state == 1 && IsControlDown(-5, 0x3f, 0))
+            if (buttonStates[0].state == 1 && IsControlDown(-5, kModifierAny, 0))
                 return 1;
             break;
         }

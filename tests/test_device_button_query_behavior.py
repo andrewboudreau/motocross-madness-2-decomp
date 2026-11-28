@@ -91,7 +91,7 @@ class DeviceButtonQueryTests(unittest.TestCase):
             self.assertFalse(any(s.name.startswith(('.CRT','.text$x','.xdata')) for s in candidate.sections))
             fixture_path,_=compile_source(ROOT/'tests/fixtures/device_button_query_compare.cpp','fixture',True)
             helper_file=output/'helpers.cpp'
-            helper_source='#include "PCKeyboardDevice.h"\n#include "PCMouseDevice.h"\n#include "JoystickDevice.h"\n#include "TrackGame.h"\n'
+            helper_source='#include "PCKeyboardDevice.h"\n#include "PCMouseDevice.h"\n#include "JoystickDevice.h"\n#include "TrackGame.h"\n#include "InputModifier.h"\n'
             providers=[('PCKeyboardDevice','ActualKeyboard',0x4c4570,110),
                        ('PCMouseDevice','ActualMouse',0x4c4a90,125),('JoystickDevice','ActualJoystick',0x489980,145)]
             for owner,actual,_,_ in providers:

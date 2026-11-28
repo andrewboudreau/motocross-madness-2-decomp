@@ -2227,10 +2227,10 @@ void ProfileExistsDlg::HandleEvent(DialogEvent* event) {
 void RemoveProfileDlg::HandleEvent(DialogEvent* event) {
     char text[128];
     switch (event->kind) {
-    case 11:
-        if (event->key == 0x1b)
+    case 11: // UIControl::OnChar (0x00472320): event->key is the WM_CHAR character
+        if (event->key == '\x1b')
             HandleMenuCancel(0x12f, event);
-        else if (event->key == 0xd)
+        else if (event->key == '\r')
             HandleMenuOk(0x12f, event);
         break;
     case kDialogInit: {

@@ -15,6 +15,7 @@
 #include "SoundInterface.h"
 #include "TextureMapManager.h"
 #include "TrackGame.h"
+#include "InputModifier.h"
 
 // 0x0065b4ac: a file cleared by the constructor and closed by the
 // destructor (0x00534c3d is the CRT's fclose).
@@ -375,7 +376,7 @@ int Game::OnControlRelease(ControlEvent* event, InputButtonState* entry) {
 int Game::OnControlPress(ControlEvent* event, InputButtonState* entry) {
     if (inputSuspended)
         return 1;
-    if (testKey && debugOverlay && TestInputEvent(0x20, 0, event, 0x80)) {
+    if (testKey && debugOverlay && TestInputEvent(0x20, 0, event, kModifierDebug)) {
         if (debugOverlay->isEnabled) {
             if (debugOverlay->ShowNextPage())
                 debugOverlay->Disable();
@@ -384,9 +385,9 @@ int Game::OnControlPress(ControlEvent* event, InputButtonState* entry) {
         }
     }
     if (allowFreezeCamera) {
-        if (controlInterface->IsDeviceButtonDown(0x21, 0, 0xc, 0)) {
+        if (controlInterface->IsDeviceButtonDown(0x21, 0, kModifierCtrl, 0)) {
             paused = 1 - paused;
-        } else if (controlInterface->IsDeviceButtonDown(0x12, 0, 0x3f, 0) && paused) {
+        } else if (controlInterface->IsDeviceButtonDown(0x12, 0, kModifierAny, 0) && paused) {
             stepOneFrame = 1;
             paused = 0;
         }

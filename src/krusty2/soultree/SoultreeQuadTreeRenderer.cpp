@@ -60,6 +60,7 @@ public:
 #include "broadphase/Quadtree.h"
 
 #include "../../reconstructed/TypeRegistry.h"   // g_TypeRegistry 0x00575744
+#include "../../reconstructed/InputModifier.h"
 
 extern QuadTree* g_collisionQuadTree;                     // 0x0068aba4
 extern SoultreeObject** g_soultreeNodes;     // 0x00689ec4 node array (RegisterNode 0x4fedb0)
@@ -172,7 +173,7 @@ void SoultreeQuadTreeRenderer::RemoveNodesFromQuadtree()
 // node on (InsertNodesInQuadtree) or, when some are on, off again (RemoveNodesFromQuadtree).
 int SoultreeQuadTreeRenderer::OnControlPress(ControlEvent* event, InputButtonState* entry)
 {
-    if (g_TrackGame->testKey && TestInputEvent(0x2d, 0, event, 0x80)) {
+    if (g_TrackGame->testKey && TestInputEvent(0x2d, 0, event, kModifierDebug)) {
         if (!sceneObjectCount)
             InsertNodesInQuadtree();
         else

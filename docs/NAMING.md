@@ -5135,8 +5135,7 @@ were parsed from the header, not typed by hand. They are held in a local
 PCInputDevice.h's `DIKeyCode`; 0x29 uses the shared `DIK_GRAVE`.
 `KeyboardDevice::ModifierHolds` reads `keyStates[DIK_GRAVE]`. The
 `event->key` tests in Dialog and TrackOverlay (0x0d, 0x1b, 0x2f, 0x0a, 8)
-stay numeric, because those values could be either virtual-key codes or
-characters.
+were later shown to be WM_CHAR characters; see the next section.
 
 Left unchanged: PCRenderTarget's `memory` local (first a DDSCAPS memory
 flag, then reused for that flag plus DDSCAPS_ZBUFFER: vague, not
@@ -5151,3 +5150,74 @@ differing. The two linked mcm2.exe files differ only in the PE timestamp
 (file offsets 0xf0 and 0xf1). Render3D 3173/3173, FillFileList 2258/2258,
 AddCircuitRow 756/756, CreateRacers 13400/13428, ReadLight 2102/2102 and
 DrawSelection 1834/1834 hold, and audit_bindings reports 0 findings.
+
+## Mode, flag and type arguments of the game's own APIs (2026-11-28)
+
+The raw values these APIs take are now enums. Each enum sits in a small
+header included only by the units that spell its values, following the
+DialogEventKind.h precedent. This keeps the declarations out of GameUi.h,
+UIDialog.h, GUIManagerCore.h, KeyboardDevice.h and ControlInterface.h,
+which GameUi.cpp, BikeRace.cpp and Terrain.cpp also include.
+
+| Enum (header) | API and values | Evidence | Tier |
+| --- | --- | --- | --- |
+| `UIControlType` (UIControlType.h) | `UIDialog::FindControl` type and `UIControl::controlType`: 0 any, 1 BUTTON, 2 MULTISTATE, 3 LISTBOX, 4 RADIOBUTTON, 5 STATIC, 6 DROPDOWNLIST, 7/8 VSCROLLBAR/HSCROLLBAR, 9/10 SCROLLUP/SCROLLDOWN, 11 EDITBOX, 12 STATICTEXT | The .dtm parser (0x0046a920) builds each control from its literal "Type" keyword and passes the value to the constructor. The constructors (0x00470170, 0x004731f0 to 0x00479ea0) store it. FindControl (0x0046ebf0) treats 0 as any type. | 1 |
+| `UITextAlign` (UITextAlign.h) | `UIControl::SetTextAlign` (0x00470da0): 1 left, 2 center, 4 right, 8 top, 0x10 middle, 0x20 bottom | The parser 0x0046a920 maps the literal "TextAlign" RIGHT/CENTER and "TextAlignV" TOP/BOTTOM keywords to these bits. The text placement code (0x0046f6c0) tests them. | 1 |
+| `D3DTextureBlend` (D3DConstants.h) | `PCRenderTarget::SetTextureBlend` (0x004c5740) mode: D3DTBLEND_DECAL, _MODULATE, _DECALALPHA, _MODULATEALPHA, _COPY, _ADD | The values are those in VC98 D3DTYPES.H. The switch in 0x004c5740 maps each one to the stage states that D3D documents for that legacy mode. | 2 |
+| `DialogShowFlags` (DialogShowFlags.h) | `GUIManager::ShowDialog` (0x00485a70) flags: 1 in parent, 2 modal, 4 modal with grabbed background, 8 dim, 0x10 full screen | Decoded behaviour: AttachDialog (0x00485bd0) tests &1. Create (0x0046a300) is modal when flags&6. SetModalPause (0x00470070) and GrabBackground (0x004860a0) take &8, and CopyScreenToTexture (0x00486170) halves each pixel when it is set. ShowDialog uses &0x10 to cover the whole screen. | 2, names provisional |
+| `InputModifier` (InputModifier.h) | The `modifier` argument of TestInputEvent, IsControlDown, IsDeviceButtonDown and IsButtonDown, all of which end in `KeyboardDevice::ModifierHolds` (0x0048a240): bits 1/2 L/R Shift, 4/8 L/R Ctrl, 0x10/0x20 L/R Alt; 0x3f any, 0x40 exact, 0x80 debug (grave), 0x80000000 none | PCKeyboardDevice::RefreshModifierState (0x004c4830) sets the bits from DIK_LSHIFT through DIK_RMENU and DIK_GRAVE. The special values are ModifierHolds' own tests: 0x80 is honoured only with `testKey`. | 2, names provisional |
+
+Also spelled with SDK names (tier 2, values from VC98 D3DTYPES.H):
+TrackOverlay's `SetBlendModes(5, 6)` now reads `D3DBLEND_SRCALPHA,
+D3DBLEND_INVSRCALPHA`, and Texmap's SetBlendModes tests of states 0x13/0x14
+read `D3DRENDERSTATE_SRCBLEND`/`D3DRENDERSTATE_DESTBLEND`.
+
+The `event->key` question is settled (tier 1, decoded call chain). Event
+kind 11 carries the WM_CHAR character: Main.cpp passes WM_CHAR to
+PCGame::OnChar (0x004c0340), which reaches UIControl::OnChar (0x00472320).
+Kind 12 carries the WM_KEYDOWN virtual key (OnKeyDown 0x004723d0).
+TrackOverlay's HandleChatKey (0x0051da30) is fed by BikeRace::OnChar
+(0x0041f590) and appends the key with AppendChar. So the tests in
+RemoveProfileDlg, SelectGamePicProcs and HandleChatKey are written as
+character literals (`'\r'`, `'\n'`, `'\b'`, `'\x1b'`, `'/'`), which add no
+declarations. DialogProc.h's `key` comment records both kinds.
+
+Converted call sites: SetTextureBlend 13 (D3DIMSoulTree, PCGame,
+CollisionObject), FindControl 411 (EventManager, InGameProcs, KrustyUI,
+NetProcs, OptionProcs, SelectGamePicProcs, TrackRecord) and SetTextAlign 9.
+ShowDialog has 36 plus the ShowDialog/AttachDialog bodies. The modifier
+argument has 92 across 22 units, plus the ModifierHolds body.
+
+### Deferred
+
+- DlgProcs.cpp and ProCircuitProcs.cpp take none of the UI enums. Any one
+  of the headers flips DlgProcs' RTTI COMDAT order and moves AddCircuitRow.
+  An `edit->controlType = 12` in DlgProcs therefore stays numeric.
+- SelectGamePicProcs.cpp takes UIControlType but not UITextAlign or
+  DialogShowFlags. Either of those moves FillFileList.
+- Character and key-down kinds in DialogEventKind.h (11, 12) are left out,
+  because two extra enumerators change DlgProcs; they are described in
+  comments at the `case 11`/`case 12` sites instead.
+- BikeRace.cpp, Terrain.cpp and GameUi.cpp are not touched, and their
+  modifier, FindControl and ShowDialog values stay raw.
+  ControlInterface::QueueEvent's `modifiers = 0x3f` also stays raw.
+- DIK key-code arguments of TestInputEvent/IsDeviceButtonDown (kind 0) stay
+  numeric. Only part of the DIK set is declared (PCInputDevice.h `DIKeyCode`,
+  DeviceSetup.cpp's local enum), and extending the shared enum would change
+  every unit that includes it.
+- EAX property ids stay numeric. The retail property-set GUID
+  (0x00556d20, {4a4e6fc1-c341-11d1-b73a-444553540000}) was not checked
+  against an EAX SDK header here, so the SDK names are not applied.
+- Network message kinds and race/camera mode values were not converted in
+  this pass.
+
+### Proof
+
+The whole game was rebuilt with `python tools/build_game.py`.
+`work/tmp-audit/objcmp.py --norm` against the baseline build reports 251
+objects compared and 0 differing. win4.sh gives Render3D 3173/3173,
+FillFileList 2258/2258, AddCircuitRow 756/756, CreateRacers 13400/13428 and
+ReadLight 2102/2102. DrawSelection gives 1834/1834, and audit_bindings
+reports 0 findings. The reduced-prelude tests that compile extracted
+bodies now include the new headers (device_button_query, input_provider,
+gui_show_dialog, krusty_ui_create, leave_race_menu).

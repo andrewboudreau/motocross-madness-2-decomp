@@ -24,6 +24,7 @@
 #include "EventManager.h"
 #include "Track.h"
 #include "D3DConstants.h"
+#include "InputModifier.h"
 
 // GDI32 and USER32 imports (0x00550054..0x00550088, 0x005502e8).
 extern "C" __declspec(dllimport) void* __stdcall CreateFontA(int height, int width, int escapement,
@@ -517,7 +518,7 @@ StatsOverlay* StatsOverlay::LoadPanel(RenderTarget* target, TextureMapManager* m
     }
     overlayTexture = backingTexture->Clone();
     if (overlayTexture->mapFormat == 4444)
-        overlayTexture->SetBlendModes(5, 6);
+        overlayTexture->SetBlendModes(D3DBLEND_SRCALPHA, D3DBLEND_INVSRCALPHA);
     overlayTexture->CreateTextureSurface(1, 0, 0);
     source.top = 0;
     source.bottom = 128;
@@ -1329,7 +1330,7 @@ RadarOverlay* RadarOverlay::LoadMap(RenderTarget* target, TextureMapManager* man
     }
     overlayTexture = backingTexture->Clone();
     if (overlayTexture->mapFormat == 4444)
-        overlayTexture->SetBlendModes(5, 6);
+        overlayTexture->SetBlendModes(D3DBLEND_SRCALPHA, D3DBLEND_INVSRCALPHA);
     overlayTexture->CreateTextureSurface(1, 0, 0);
     source.left = 0;
     source.right = largeMap ? 256 : 128;
@@ -1364,11 +1365,11 @@ int RadarOverlay::TakeRacers(BikeRace* view, int chat)
 // does (docs/VC6_OPERAND_ORDER.md section 3).
 int RadarOverlay::OnControlPress(ControlEvent* event, InputButtonState* entry)
 {
-    if (TestInputEvent(0x21, 0, event, 0x80000000)) {
+    if (TestInputEvent(0x21, 0, event, kModifierNone)) {
         showFrameRate = 1 - showFrameRate;
         return 1;
     }
-    if (TestInputEvent(0x34, 0, event, 0x80000000)) {
+    if (TestInputEvent(0x34, 0, event, kModifierNone)) {
         if (++s_UnknownGlobal57513c > 5)
             s_UnknownGlobal57513c = 5;
         if (largeMap)
@@ -1377,7 +1378,7 @@ int RadarOverlay::OnControlPress(ControlEvent* event, InputButtonState* entry)
             mapScale = (mapRadius / 180.0f) / s_UnknownGlobal57513c;
         return 1;
     }
-    if (TestInputEvent(0x33, 0, event, 0x80000000)) {
+    if (TestInputEvent(0x33, 0, event, kModifierNone)) {
         if (--s_UnknownGlobal57513c < 1)
             s_UnknownGlobal57513c = 1;
         if (largeMap)
@@ -1885,7 +1886,7 @@ ChatOverlay* ChatOverlay::Setup(RenderTarget* target, TextureMapManager* manager
     }
     overlayTexture = backingTexture->Clone();
     if (overlayTexture->mapFormat == 4444)
-        overlayTexture->SetBlendModes(5, 6);
+        overlayTexture->SetBlendModes(D3DBLEND_SRCALPHA, D3DBLEND_INVSRCALPHA);
     overlayTexture->CreateTextureSurface(1, 0, 0);
     source.left = 0;
     source.right = largeLayout ? 256 : 128;
@@ -2029,7 +2030,7 @@ int ChatOverlay::HandleChatKey(int key, int* result)
     ChatMessage message;
     if (inputShown) {
         *result = 0;
-        if (key == 0xd || key == 0xa) {
+        if (key == '\r' || key == '\n') {
             int sourceLength = strlen(chatInput->GetLine());
             int length = sourceLength > 0x49 ? 0x49 : sourceLength;
             strncpy(message.text, chatInput->GetLine(), length);
@@ -2043,15 +2044,15 @@ int ChatOverlay::HandleChatKey(int key, int* result)
             typingEnabled = 0;
             return 1;
         }
-        if (key == 8) {
+        if (key == '\b') {
             chatInput->Backspace();
             return 1;
         }
-        if (key == 0x1b) {
+        if (key == '\x1b') {
             *result = 1;
             return 1;
         }
-        if (typingEnabled && !g_TrackGame->controlInterface->keyboard->ModifierHolds(0xc) && key) {
+        if (typingEnabled && !g_TrackGame->controlInterface->keyboard->ModifierHolds(kModifierCtrl) && key) {
             chatInput->AppendChar(key);
             return 1;
         }

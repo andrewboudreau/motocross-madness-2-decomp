@@ -19,6 +19,7 @@
 #include "Wrecker.h"
 #include "../krusty2/vehicle/BikeCore.h"
 #include "../krusty2/vehicle/KrustyBikeCore.h"
+#include "InputModifier.h"
 
 #define SoundSystem() ((PCSoundInterface*)g_TrackGame->soundInterface)
 
@@ -876,7 +877,7 @@ int RaceSound::OnControlPress(ControlEvent* event, InputButtonState* entry) {
     if (!event->kind) {
         switch (event->control) {
         case 0x2f:
-            if (!g_TrackGame->controlInterface->keyboard->IsButtonDown(0x2f, 12, 0))
+            if (!g_TrackGame->controlInterface->keyboard->IsButtonDown(0x2f, kModifierCtrl, 0))
                 break;
             if (!eaxEnabled) {
                 environment.environment = 9;
@@ -896,7 +897,7 @@ int RaceSound::OnControlPress(ControlEvent* event, InputButtonState* entry) {
             SoundSystem()->SetEAXListenerParameters(&environment);
             break;
         case 0x2e:
-            if (!g_TrackGame->controlInterface->keyboard->IsButtonDown(0x2e, 12, 0))
+            if (!g_TrackGame->controlInterface->keyboard->IsButtonDown(0x2e, kModifierCtrl, 0))
                 break;
             if (g_TrackGame->mode.raceSettings.eventType != 3)
                 break;
@@ -923,7 +924,7 @@ int RaceSound::OnControlPress(ControlEvent* event, InputButtonState* entry) {
                 crowdSounds->SetMemberVolume(musicVolume);
             return 1;
         case 0x1f:
-            if (!g_TrackGame->controlInterface->keyboard->IsButtonDown(0x1f, 12, 0))
+            if (!g_TrackGame->controlInterface->keyboard->IsButtonDown(0x1f, kModifierCtrl, 0))
                 break;
             g_TrackGame->mode.soundOn = !g_TrackGame->mode.soundOn;
             if (g_TrackGame->mode.soundOn) {

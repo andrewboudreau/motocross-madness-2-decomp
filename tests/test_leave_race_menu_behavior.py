@@ -31,6 +31,7 @@ PRELUDE = '''#include "GUIManager.h"
 #include "TrackGame.h"
 #include "EventManager.h"
 #include "UIDialog.h"
+#include "DialogShowFlags.h"
 #include <windows.h>
 #include <imm.h>
 '''

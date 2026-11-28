@@ -108,7 +108,7 @@ class GuiShowDialogBehaviorTests(unittest.TestCase):
             extracted = output / 'show_dialog.cpp'
             extracted.write_text(''.join(
                 f'#include "{(ROOT / "src/reconstructed" / header).as_posix()}"\n'
-                for header in ('GUIManagerCore.h', 'RenderTarget.h')) + function)
+                for header in ('GUIManagerCore.h', 'RenderTarget.h', 'DialogShowFlags.h')) + function)
             values = json.loads((ROOT / 'src/reconstructed/GUIManager.bindings.json').read_text())
             bindings = {name: int(value, 0) if isinstance(value, str) else value
                         for name, value in values.items()}

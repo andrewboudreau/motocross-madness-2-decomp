@@ -45,6 +45,7 @@
 #include "../../reconstructed/Krusty3DObjects.h"   // BonusObjectManager (the score board)
 #include "../../reconstructed/SceneManager.h"
 #include "../../reconstructed/CarProcedural.h"
+#include "../../reconstructed/InputModifier.h"
 
 // KbFloat: identity inline standing in for the original inline float getters (tier 3).
 // Passing a member straight to a float parameter makes VC6 push the raw dword; retail
@@ -1365,7 +1366,7 @@ int KrustyBike::EvaluateCrash(float dt, float noseOverLimit, int impact, float i
         crashReason = 12;
         return 1;
     }
-    if (!motionActive && inputMap && inputMap->IsControlDown(8, 0x3f)) {
+    if (!motionActive && inputMap && inputMap->IsControlDown(8, kModifierAny)) {
         if (airborne && !crashState && frontWheel->penetration < -3.5f && rearWheel->penetration < -3.5f) {
             crashDirection = 2;
             crashReason = 1;

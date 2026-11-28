@@ -11,6 +11,7 @@
 #include "KeyboardDevice.h"
 #include "SoundInterface.h"
 #include "MenuId.h"
+#include "InputModifier.h"
 
 // KERNEL32, SHELL32 and USER32 imports.
 extern "C" __declspec(dllimport) int __stdcall SetLocaleInfoA(unsigned long locale,
@@ -341,7 +342,7 @@ int TrackGame::OnControlPress(ControlEvent* event, InputButtonState* entry) {
                 return 0;
         }
         if (event->kind == 0 && event->control == 0x1d &&
-            controlInterface->keyboard->IsButtonDown(0x45, 0x3f, 0) && ui) {
+            controlInterface->keyboard->IsButtonDown(0x45, kModifierAny, 0) && ui) {
             if (network)
                 goto handled;
             goto toggle;
@@ -360,7 +361,7 @@ int TrackGame::OnControlPress(ControlEvent* event, InputButtonState* entry) {
     }
     if (!ui)
         return 0;
-    if (TestInputEvent(1, 0, event, 0x3f)) {
+    if (TestInputEvent(1, 0, event, kModifierAny)) {
         g_MemTagStack->ReportTotals("In Game");
         if (!menuIsOpen) {
             int category = g_MemTagStack->Push("UI");
@@ -369,8 +370,8 @@ int TrackGame::OnControlPress(ControlEvent* event, InputButtonState* entry) {
         }
         return 1;
     }
-    if (!network && (TestInputEvent(0x3d, 0, event, 0x80000000) ||
-                        TestInputEvent(0xc5, 0, event, 0x80000000))) {
+    if (!network && (TestInputEvent(0x3d, 0, event, kModifierNone) ||
+                        TestInputEvent(0xc5, 0, event, kModifierNone))) {
 toggle:
         if (menuIsOpen)
             SetMenuOpen(0, kMenuContinue, 1);

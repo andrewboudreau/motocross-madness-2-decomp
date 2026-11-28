@@ -9,6 +9,8 @@
 #include "TrackRecordDlg.h"
 #include "DebugAlloc.h"
 #include "MenuId.h"
+#include "UIControlType.h"
+#include "UITextAlign.h"
 
 // 0x0051ee90: an empty name and no value.
 TrackRecordEntry::TrackRecordEntry()
@@ -208,8 +210,8 @@ void TrackRecordDlg::HandleEvent(DialogEvent* event)
     case 5:
         rows = 0;
         rowCount = 0;
-        control = static_cast<UIMultiState*>(FindControl("TxtTitle", 0));
-        control->SetTextAlign(10);
+        control = static_cast<UIMultiState*>(FindControl("TxtTitle", kControlAny));
+        control->SetTextAlign(kTextAlignCenter | kTextAlignTop);
         control->SetTextFromResource(g_TrackGame->resourceInstance, 0x958);
         selectedSeries = 0;
         g_TrackGame->mode.SelectSeries(0);
@@ -217,22 +219,22 @@ void TrackRecordDlg::HandleEvent(DialogEvent* event)
         FillLists(event, selectedSeries);
         selectedSubTab = 0;
         g_TrackGame->highScores->extensionIndex = 0;
-        control = static_cast<UIMultiState*>(FindControl("TabQuarry", 4));
+        control = static_cast<UIMultiState*>(FindControl("TabQuarry", kControlRadioButton));
         control->SetStateTextFromResource(0, g_TrackGame->resourceInstance, 0x1423);
         control->SetStateTextFromResource(1, g_TrackGame->resourceInstance, 0x1423);
-        control = static_cast<UIMultiState*>(FindControl("TabTag", 4));
+        control = static_cast<UIMultiState*>(FindControl("TabTag", kControlRadioButton));
         control->SetStateTextFromResource(0, g_TrackGame->resourceInstance, 0x1426);
         control->SetStateTextFromResource(1, g_TrackGame->resourceInstance, 0x1426);
-        control = static_cast<UIMultiState*>(FindControl("TabSupercross", 4));
+        control = static_cast<UIMultiState*>(FindControl("TabSupercross", kControlRadioButton));
         control->SetStateTextFromResource(0, g_TrackGame->resourceInstance, 0x1424);
         control->SetStateTextFromResource(1, g_TrackGame->resourceInstance, 0x1424);
-        control = static_cast<UIMultiState*>(FindControl("TabNationals", 4));
+        control = static_cast<UIMultiState*>(FindControl("TabNationals", kControlRadioButton));
         control->SetStateTextFromResource(0, g_TrackGame->resourceInstance, 0x1425);
         control->SetStateTextFromResource(1, g_TrackGame->resourceInstance, 0x1425);
-        control = static_cast<UIMultiState*>(FindControl("TabBaja", 4));
+        control = static_cast<UIMultiState*>(FindControl("TabBaja", kControlRadioButton));
         control->SetStateTextFromResource(0, g_TrackGame->resourceInstance, 0x1421);
         control->SetStateTextFromResource(1, g_TrackGame->resourceInstance, 0x1421);
-        control = static_cast<UIMultiState*>(FindControl("TabEnduro", 4));
+        control = static_cast<UIMultiState*>(FindControl("TabEnduro", kControlRadioButton));
         control->SetStateTextFromResource(0, g_TrackGame->resourceInstance, 0x1422);
         control->SetStateTextFromResource(1, g_TrackGame->resourceInstance, 0x1422);
         LabelTabs(selectedSeries);
@@ -284,8 +286,8 @@ void TrackRecordDlg::HandleEvent(DialogEvent* event)
                 int length = sourceLength > 0x7f ? 0x7f : sourceLength;
                 strncpy(name, static_cast<UIListBox*>(event->control)->GetRowText(-1), length);
                 name[length] = '\0';
-                static_cast<UIListBox*>(FindControl("LstStats1", 3))->RemoveAllRows();
-                static_cast<UIListBox*>(FindControl("LstStats2", 3))->RemoveAllRows();
+                static_cast<UIListBox*>(FindControl("LstStats1", kControlListBox))->RemoveAllRows();
+                static_cast<UIListBox*>(FindControl("LstStats2", kControlListBox))->RemoveAllRows();
                 g_TrackGame->mode.CopySeriesDirectory((short)selectedSeries, 0, path);
                 ShowTrackScores(event, selectedSeries,
                                       rows[static_cast<UIListBox*>(event->control)->GetRowData(-1)]->fileName);
@@ -304,42 +306,42 @@ void TrackRecordDlg::LabelTabs(int series)
     char format[128];
     UIMultiState* tab;
     if (series != 0 && series != 4) {
-        tab = static_cast<UIMultiState*>(FindControl("TabLeft", 4));
+        tab = static_cast<UIMultiState*>(FindControl("TabLeft", kControlRadioButton));
         tab->SetStateTextFromResource(0, g_TrackGame->resourceInstance, 0x1427);
         tab->SetStateTextFromResource(1, g_TrackGame->resourceInstance, 0x1427);
-        tab = static_cast<UIMultiState*>(FindControl("TabMiddle", 4));
+        tab = static_cast<UIMultiState*>(FindControl("TabMiddle", kControlRadioButton));
         g_TrackGame->LoadResourceString(0x142f, format, 128);
         sprintf(text, format, 5);
         tab->SetStateText(0, text);
         tab->SetStateText(1, text);
-        tab = static_cast<UIMultiState*>(FindControl("TabRight", 4));
+        tab = static_cast<UIMultiState*>(FindControl("TabRight", kControlRadioButton));
         sprintf(text, format, 10);
         tab->SetStateText(0, text);
         tab->SetStateText(1, text);
     } else {
-        tab = static_cast<UIMultiState*>(FindControl("TabLeft", 4));
+        tab = static_cast<UIMultiState*>(FindControl("TabLeft", kControlRadioButton));
         int id = (series == 4) + 0x142a;
         tab->SetStateTextFromResource(0, g_TrackGame->resourceInstance, id);
         tab->SetStateTextFromResource(1, g_TrackGame->resourceInstance, id);
-        tab = static_cast<UIMultiState*>(FindControl("TabMiddle", 4));
+        tab = static_cast<UIMultiState*>(FindControl("TabMiddle", kControlRadioButton));
         g_TrackGame->LoadResourceString(0x1430, format, 128);
         sprintf(text, format, 5);
         tab->SetStateText(0, text);
         tab->SetStateText(1, text);
-        tab = static_cast<UIMultiState*>(FindControl("TabRight", 4));
+        tab = static_cast<UIMultiState*>(FindControl("TabRight", kControlRadioButton));
         sprintf(text, format, 10);
         tab->SetStateText(0, text);
         tab->SetStateText(1, text);
     }
     switch (selectedSubTab) {
     case 1:
-        static_cast<UIRadioButton*>(FindControl("TabMiddle", 4))->SelectInGroup(0);
+        static_cast<UIRadioButton*>(FindControl("TabMiddle", kControlRadioButton))->SelectInGroup(0);
         break;
     case 2:
-        static_cast<UIRadioButton*>(FindControl("TabRight", 4))->SelectInGroup(0);
+        static_cast<UIRadioButton*>(FindControl("TabRight", kControlRadioButton))->SelectInGroup(0);
         break;
     default:
-        static_cast<UIRadioButton*>(FindControl("TabLeft", 4))->SelectInGroup(0);
+        static_cast<UIRadioButton*>(FindControl("TabLeft", kControlRadioButton))->SelectInGroup(0);
         break;
     }
 }
@@ -348,22 +350,22 @@ void TrackRecordDlg::ShowTab(DialogEvent* event, int series)
 {
     switch (series) {
     case 0:
-        static_cast<UIRadioButton*>(FindControl("TabQuarry", 4))->SelectInGroup(0);
+        static_cast<UIRadioButton*>(FindControl("TabQuarry", kControlRadioButton))->SelectInGroup(0);
         break;
     case 1:
-        static_cast<UIRadioButton*>(FindControl("TabBaja", 4))->SelectInGroup(0);
+        static_cast<UIRadioButton*>(FindControl("TabBaja", kControlRadioButton))->SelectInGroup(0);
         break;
     case 4:
-        static_cast<UIRadioButton*>(FindControl("TabTag", 4))->SelectInGroup(0);
+        static_cast<UIRadioButton*>(FindControl("TabTag", kControlRadioButton))->SelectInGroup(0);
         break;
     case 5:
-        static_cast<UIRadioButton*>(FindControl("TabEnduro", 4))->SelectInGroup(0);
+        static_cast<UIRadioButton*>(FindControl("TabEnduro", kControlRadioButton))->SelectInGroup(0);
         break;
     case 2:
-        static_cast<UIRadioButton*>(FindControl("TabNationals", 4))->SelectInGroup(0);
+        static_cast<UIRadioButton*>(FindControl("TabNationals", kControlRadioButton))->SelectInGroup(0);
         break;
     case 3:
-        static_cast<UIRadioButton*>(FindControl("TabSupercross", 4))->SelectInGroup(0);
+        static_cast<UIRadioButton*>(FindControl("TabSupercross", kControlRadioButton))->SelectInGroup(0);
         break;
     }
 }
@@ -470,16 +472,16 @@ void TrackRecordDlg::FillLists(DialogEvent* event, int series)
     char text[128];
     g_TrackGame->mode.SelectSeries(selectedSeries);
     LabelTabs(selectedSeries);
-    UIListBox* control = static_cast<UIListBox*>(FindControl("TxtTrack", 12));
+    UIListBox* control = static_cast<UIListBox*>(FindControl("TxtTrack", kControlStaticText));
     g_TrackGame->LoadResourceString(0xbc6, text, 128);
     control->SetText(text);
-    control = static_cast<UIListBox*>(FindControl("LstStats1", 3));
+    control = static_cast<UIListBox*>(FindControl("LstStats1", kControlListBox));
     control->RemoveAllRows();
     control->SetSelectable(0);
-    control = static_cast<UIListBox*>(FindControl("LstStats2", 3));
+    control = static_cast<UIListBox*>(FindControl("LstStats2", kControlListBox));
     control->RemoveAllRows();
     control->SetSelectable(0);
-    control = static_cast<UIListBox*>(FindControl("LstTrack", 3));
+    control = static_cast<UIListBox*>(FindControl("LstTrack", kControlListBox));
     control->RemoveAllRows();
     ListHighScoreTracks(control, g_TrackGame->mode.highScoreDirectoryList, series);
     control->ReportClick(0);
@@ -490,11 +492,11 @@ void TrackRecordDlg::AddStatsRow(DialogEvent* event, const char* name, float val
 {
     UIListBox* list;
     if (name) {
-        list = static_cast<UIListBox*>(event->dialog->FindControl("LstStats1", 0));
+        list = static_cast<UIListBox*>(event->dialog->FindControl("LstStats1", kControlAny));
         list->AddRow(name, (int)value, 0);
     }
     if (text) {
-        list = static_cast<UIListBox*>(event->dialog->FindControl("LstStats2", 0));
+        list = static_cast<UIListBox*>(event->dialog->FindControl("LstStats2", kControlAny));
         list->AddRow(text, 0, 0);
     }
 }
@@ -502,20 +504,20 @@ void TrackRecordDlg::AddStatsRow(DialogEvent* event, const char* name, float val
 void TrackRecordDlg::ShowTrackScores(DialogEvent* event, int times, const char* name)
 {
     char text[128];
-    UIListBox* control = static_cast<UIListBox*>(FindControl("TxtStats1", 12));
+    UIListBox* control = static_cast<UIListBox*>(FindControl("TxtStats1", kControlStaticText));
     g_TrackGame->LoadResourceString(0xbc4, text, 128);
     control->SetText(text);
-    control = static_cast<UIListBox*>(FindControl("TxtStats2", 12));
+    control = static_cast<UIListBox*>(FindControl("TxtStats2", kControlStaticText));
     if (!times)
         g_TrackGame->LoadResourceString(0x938, text, 128);
     else
         g_TrackGame->LoadResourceString(0xbc5, text, 128);
     control->SetText(text);
     g_TrackGame->highScores->ReadListedRecord(times, name);
-    control = static_cast<UIListBox*>(event->dialog->FindControl("LstStats1", 0));
+    control = static_cast<UIListBox*>(event->dialog->FindControl("LstStats1", kControlAny));
     control->RemoveAllRows();
     control->SetSelectable(0);
-    control = static_cast<UIListBox*>(event->dialog->FindControl("LstStats2", 0));
+    control = static_cast<UIListBox*>(event->dialog->FindControl("LstStats2", kControlAny));
     control->RemoveAllRows();
     control->SetSelectable(0);
     for (int i = 0; i < 10; i++) {

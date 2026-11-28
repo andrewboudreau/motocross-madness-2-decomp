@@ -7,6 +7,7 @@
 #include "Wrecker.h"
 #include "../krusty2/vehicle/KrustyBikeCore.h"
 #include "../krusty2/tire/Tire.h"
+#include "InputModifier.h"
 
 // The four Math3D vector constants (.CRT$XCU 159-162, initialisers
 // 0x004986b0..0x004987eb, after the last method): 0x0067c3c8, 0x0067c3d8,
@@ -135,7 +136,7 @@ void KrustyBikeCamera::ClampPositionAboveGround(Vector3* point) {
 
 // 0x00498080
 unsigned char KrustyBikeCamera::IsLookBackHeld() {
-    return g_TrackGame->controlInterface->IsControlDown(0x0B, 0x3F);
+    return g_TrackGame->controlInterface->IsControlDown(0x0B, kModifierAny);
 }
 
 // 0x004980a0: input 0x0a (unless +0x38c) clears +0x391/+0x392 when absent;
@@ -143,7 +144,7 @@ unsigned char KrustyBikeCamera::IsLookBackHeld() {
 // +0x735 in vehicle mode.
 unsigned char KrustyBikeCamera::IsTargetViewHeld() {
     bool pressed;
-    if (!targetCaster && g_TrackGame->controlInterface->IsControlDown(0x0A, 0x3F)) {
+    if (!targetCaster && g_TrackGame->controlInterface->IsControlDown(0x0A, kModifierAny)) {
         pressed = true;
     } else {
         pressed = false;

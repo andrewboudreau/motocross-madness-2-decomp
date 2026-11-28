@@ -271,19 +271,19 @@ long PCRenderTarget::GetRenderState(int state, int* value) {
     return device->GetRenderState(state, value);
 }
 
-// 0x004c5740: texture stage 0 colour and alpha operations for a blend mode
-// (SetTextureStageState). Mode 2 takes the alpha from the texture only when
+// 0x004c5740: texture stage 0 colour and alpha operations for a legacy
+// D3DTBLEND_ mode (SetTextureStageState). D3DTBLEND_MODULATE takes the alpha from the texture only when
 // `textureAlpha` is set.
 void PCRenderTarget::SetTextureBlend(int mode, int textureAlpha) {
     switch (mode) {
-    case 1:
-    case 7:
+    case D3DTBLEND_DECAL:
+    case D3DTBLEND_COPY:
         device->SetTextureStageState(0, D3DTSS_COLOROP, D3DTOP_SELECTARG1);
         device->SetTextureStageState(0, D3DTSS_COLORARG1, D3DTA_TEXTURE);
         device->SetTextureStageState(0, D3DTSS_ALPHAOP, D3DTOP_SELECTARG1);
         device->SetTextureStageState(0, D3DTSS_ALPHAARG1, D3DTA_TEXTURE);
         break;
-    case 2:
+    case D3DTBLEND_MODULATE:
         device->SetTextureStageState(0, D3DTSS_COLOROP, D3DTOP_MODULATE);
         device->SetTextureStageState(0, D3DTSS_COLORARG1, D3DTA_TEXTURE);
         device->SetTextureStageState(0, D3DTSS_COLORARG2, D3DTA_DIFFUSE);
@@ -295,7 +295,7 @@ void PCRenderTarget::SetTextureBlend(int mode, int textureAlpha) {
             device->SetTextureStageState(0, D3DTSS_ALPHAARG1, D3DTA_DIFFUSE);
         }
         break;
-    case 4:
+    case D3DTBLEND_MODULATEALPHA:
         device->SetTextureStageState(0, D3DTSS_COLOROP, D3DTOP_MODULATE);
         device->SetTextureStageState(0, D3DTSS_COLORARG1, D3DTA_TEXTURE);
         device->SetTextureStageState(0, D3DTSS_COLORARG2, D3DTA_DIFFUSE);
@@ -303,14 +303,14 @@ void PCRenderTarget::SetTextureBlend(int mode, int textureAlpha) {
         device->SetTextureStageState(0, D3DTSS_ALPHAARG1, D3DTA_TEXTURE);
         device->SetTextureStageState(0, D3DTSS_ALPHAARG2, D3DTA_DIFFUSE);
         break;
-    case 8:
+    case D3DTBLEND_ADD:
         device->SetTextureStageState(0, D3DTSS_COLOROP, D3DTOP_ADD);
         device->SetTextureStageState(0, D3DTSS_COLORARG1, D3DTA_TEXTURE);
         device->SetTextureStageState(0, D3DTSS_COLORARG2, D3DTA_DIFFUSE);
         device->SetTextureStageState(0, D3DTSS_ALPHAOP, D3DTOP_SELECTARG1);
         device->SetTextureStageState(0, D3DTSS_ALPHAARG1, D3DTA_DIFFUSE);
         break;
-    case 3:
+    case D3DTBLEND_DECALALPHA:
         device->SetTextureStageState(0, D3DTSS_COLOROP, D3DTOP_BLENDTEXTUREALPHA);
         device->SetTextureStageState(0, D3DTSS_COLORARG1, D3DTA_TEXTURE);
         device->SetTextureStageState(0, D3DTSS_COLORARG2, D3DTA_DIFFUSE);

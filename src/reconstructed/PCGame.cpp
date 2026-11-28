@@ -9,6 +9,7 @@
 #include "DebugAlloc.h"
 #include "ControlInterface.h"
 #include "TrackGame.h"
+#include "InputModifier.h"
 
 // USER32, KERNEL32, OLE32 and WINMM imports.
 extern "C" __declspec(dllimport) long __stdcall CoInitialize(void* reserved);
@@ -306,7 +307,7 @@ int PCGame::OnControlRelease(ControlEvent* event, InputButtonState* entry) {
 int PCGame::OnControlPress(ControlEvent* event, InputButtonState* entry) {
     if (Game::OnControlPress(event, entry))
         return 1;
-    if (testKey && TestInputEvent(0x41, 0, event, 3)) {
+    if (testKey && TestInputEvent(0x41, 0, event, kModifierShift)) {
         PCTarget()->fillMode = PCTarget()->fillMode == D3DFILL_SOLID ? D3DFILL_WIREFRAME : D3DFILL_SOLID;
         return 1;
     }
@@ -428,7 +429,7 @@ int PCGame::SetRenderStates() {
     renderTarget->SetRenderState(D3DRENDERSTATE_ZENABLE, useZBuffer, 1);
     renderTarget->SetRenderState(D3DRENDERSTATE_ZWRITEENABLE, useZBuffer, 1);
     renderTarget->SetRenderState(D3DRENDERSTATE_ALPHABLENDENABLE, 0, 1);
-    renderTarget->SetTextureBlend(7, 0);
+    renderTarget->SetTextureBlend(D3DTBLEND_COPY, 0);
     if (bladeRenderer) {
         renderTarget->SetRenderState(D3DRENDERSTATE_SHADEMODE, D3DSHADE_FLAT, 1);
         renderTarget->SetRenderState(D3DRENDERSTATE_TEXTUREPERSPECTIVE, 0, 1);

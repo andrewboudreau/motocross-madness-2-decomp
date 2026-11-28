@@ -79,7 +79,7 @@ class InputProviderConnectionsTests(unittest.TestCase):
                     end += 1
                 bodies.append(text[start:end])
             extracted = output / 'input_provider.cpp'
-            extracted.write_text('#include "TrackGame.h"\n#include "KeyboardDevice.h"\n' + '\n'.join(bodies))
+            extracted.write_text('#include "TrackGame.h"\n#include "KeyboardDevice.h"\n#include "InputModifier.h"\n' + '\n'.join(bodies))
             native = output / 'input_provider.obj'
             result = subprocess.run([sys.executable, str(ROOT / 'tools/compile.py'), str(extracted),
                 '-o', str(native), '--vc6-root', str(compiler), '--include', str(ROOT / 'src/reconstructed'),

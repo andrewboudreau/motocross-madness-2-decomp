@@ -18,6 +18,7 @@
 #include "bvh/BoundingBoxTreeQueryFunctions.h"
 #include "soultree/SoultreePhysicsObject.h"
 #include "../../reconstructed/D3DConstants.h"
+#include "../../reconstructed/InputModifier.h"
 
 // ==============================================================================================
 // Section: CollisionObject
@@ -701,7 +702,7 @@ inline CollisionVec3 DebugNormalized(const CollisionVec3& v)
 // Device behind GameObject::renderContext as slot 14 drives it; tier 3 stand-in, only the
 // slots used here.  The slot order and arguments match RenderTarget (src/reconstructed/
 // RenderTarget.h): 7 SetTextureStageState(0, D3DTSS_COLOROP, D3DTOP_DISABLE), 8
-// SetRenderState(D3DRENDERSTATE_ALPHABLENDENABLE, 0, 0) and 10 SetTextureBlend(7, 0).
+// SetRenderState(D3DRENDERSTATE_ALPHABLENDENABLE, 0, 0) and 10 SetTextureBlend(D3DTBLEND_COPY, 0).
 class CollisionDebugDevice {
 public:
     virtual void DeletingDestructor();  // ~RenderTarget's slot (deleting wrapper 0x004e8c80)
@@ -757,7 +758,7 @@ void CollisionObject::DrawSegmentTreeLevel(CollisionTreeNode* node, int depth, c
 int CollisionObject::Render3D()
 {
     ((CollisionDebugDevice*)renderContext)->SetRenderState(D3DRENDERSTATE_ALPHABLENDENABLE, 0, 0);
-    ((CollisionDebugDevice*)renderContext)->SetTextureBlend(7, 0);
+    ((CollisionDebugDevice*)renderContext)->SetTextureBlend(D3DTBLEND_COPY, 0);
     ((CollisionDebugDevice*)renderContext)->SetTextureStageState(0, D3DTSS_COLOROP, D3DTOP_DISABLE);
     Vec3 center;
     if (shape && debugDrawMode) {
@@ -1185,14 +1186,14 @@ void CollisionObject::SyncTransformFromNode()
 // 0x00434970: debug-key handling for the collision-tree overlay, then the GameObject base.
 int CollisionObject::OnControlPress(ControlEvent* a, InputButtonState* b)
 {
-    if (TestInputEvent(10, 0, a, 0x80)) {
+    if (TestInputEvent(10, 0, a, kModifierDebug)) {
         debugTreeDepth--;
         if (debugTreeDepth < 0)
             debugTreeDepth = 0;
     }
-    if (TestInputEvent(11, 0, a, 0x80))
+    if (TestInputEvent(11, 0, a, kModifierDebug))
         debugTreeDepth++;
-    if (TestInputEvent(0x2e, 0, a, 0x80)) {
+    if (TestInputEvent(0x2e, 0, a, kModifierDebug)) {
         debugDrawMode++;
         if (debugDrawMode > 7)
             debugDrawMode = 0;

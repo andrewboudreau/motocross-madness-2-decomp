@@ -21,6 +21,7 @@
 #include "DebugAlloc.h"
 #include "TextureMap.h"
 #include "ResourceEntry.h"
+#include "InputModifier.h"
 
 // Per-TU vector constants: Krusty3DObjects.cpp's four dynamic initializers
 // (.CRT$XCU 0x00566260..0x0056626c, code 0x0048d640..0x0048d77b) build
@@ -225,12 +226,12 @@ int VisualCue::OnControlPress(ControlEvent* event, InputButtonState* entry) {
     for (int i = 0; i < cueRacerCount; i++)
         if (cueRacers[i]->isEnabled)
             active++;
-    if (TestInputEvent(0x14, 0, event, 0x80000000) && !cueView->chatOpen &&
+    if (TestInputEvent(0x14, 0, event, kModifierNone) && !cueView->chatOpen &&
         cueView->isRacing && active > 1) {
         cycleCues = 1 - cycleCues;
         return 1;
     }
-    if (TestInputEvent(0xd2, 0, event, 0x80000000)) {
+    if (TestInputEvent(0xd2, 0, event, kModifierNone)) {
         if (++currentRacer >= active)
             currentRacer = 0;
         if (currentRacer == skippedRacer) {
@@ -239,7 +240,7 @@ int VisualCue::OnControlPress(ControlEvent* event, InputButtonState* entry) {
         }
         return 1;
     }
-    if (TestInputEvent(0xd3, 0, event, 0x80000000)) {
+    if (TestInputEvent(0xd3, 0, event, kModifierNone)) {
         if (--currentRacer < 0)
             currentRacer = active - 1;
         if (currentRacer == skippedRacer) {

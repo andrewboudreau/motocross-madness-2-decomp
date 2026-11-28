@@ -6,12 +6,16 @@
 #include "OptionProcs.h"
 
 #include "DialogEventKind.h"
+#include "UIControlType.h"
+#include "UITextAlign.h"
+#include "DialogShowFlags.h"
 #include "PCAudio.h"
 #include "MouseDevice.h"
 #include "PCJoystickDevice.h"
 #include "TrackGame.h"
 #include "MatrixUtil.h"
 #include "DebugAlloc.h"
+#include "InputModifier.h"
 
 // The four vector constants that open many retail files (see
 // LightEmitter.cpp): 0x00688788, 0x006887c8, 0x006887f8 and 0x00688778,
@@ -40,23 +44,23 @@ void OptGameSettingsDlg::HandleEvent(DialogEvent* event)
 {
     switch (event->kind) {
     case kDialogInit: {
-        FindControl("RiderPositionCheckBox", 0)->BindValue(&g_EditedGameSettings.showRiderPositions);
-        FindControl("RaceStatsCheckBox", 0)->BindValue(&g_EditedGameSettings.showRaceStatistics);
-        FindControl("GuagesCheckBox", 0)->BindValue(&g_EditedGameSettings.instrumentOverlayOn);
-        FindControl("ChkUIAnims", 0)->BindValue(&g_EditedGameSettings.uiAnimations);
-        FindControl("OverviewCheckBox", 0)->BindValue(&g_EditedGameSettings.showNameTags);
-        FindControl("RiderNamesCheckBox", 0)->BindValue(&g_EditedGameSettings.showRiderNames);
-        FindControl("ChkPodiums", 0)->BindValue(&g_EditedGameSettings.showPodiums);
-        FindControl("ChkIntroMovie", 0)->BindValue(&g_EditedGameSettings.introMovieOn);
-        FindControl("ChkPlayerIndicator", 0)->BindValue(&g_EditedGameSettings.playerIndicator);
-        FindControl("ChkToolTips", 0)->BindValue(&g_EditedGameSettings.toolTips);
-        FindControl("ChkWreckResetOnTrack", 0)->BindValue(&g_EditedGameSettings.wreckResetOnTrack);
-        UIMultiState* chat = static_cast<UIMultiState*>(FindControl("MultChatMode", 2));
+        FindControl("RiderPositionCheckBox", kControlAny)->BindValue(&g_EditedGameSettings.showRiderPositions);
+        FindControl("RaceStatsCheckBox", kControlAny)->BindValue(&g_EditedGameSettings.showRaceStatistics);
+        FindControl("GuagesCheckBox", kControlAny)->BindValue(&g_EditedGameSettings.instrumentOverlayOn);
+        FindControl("ChkUIAnims", kControlAny)->BindValue(&g_EditedGameSettings.uiAnimations);
+        FindControl("OverviewCheckBox", kControlAny)->BindValue(&g_EditedGameSettings.showNameTags);
+        FindControl("RiderNamesCheckBox", kControlAny)->BindValue(&g_EditedGameSettings.showRiderNames);
+        FindControl("ChkPodiums", kControlAny)->BindValue(&g_EditedGameSettings.showPodiums);
+        FindControl("ChkIntroMovie", kControlAny)->BindValue(&g_EditedGameSettings.introMovieOn);
+        FindControl("ChkPlayerIndicator", kControlAny)->BindValue(&g_EditedGameSettings.playerIndicator);
+        FindControl("ChkToolTips", kControlAny)->BindValue(&g_EditedGameSettings.toolTips);
+        FindControl("ChkWreckResetOnTrack", kControlAny)->BindValue(&g_EditedGameSettings.wreckResetOnTrack);
+        UIMultiState* chat = static_cast<UIMultiState*>(FindControl("MultChatMode", kControlMultiState));
         chat->SetStateCount(3);
         chat->SetStateTextFromResource(0, g_TrackGame->resourceInstance, 0x140b);
         chat->SetStateTextFromResource(1, g_TrackGame->resourceInstance, 0x140a);
         chat->SetStateTextFromResource(2, g_TrackGame->resourceInstance, 0x140c);
-        UIControl* pid = FindControl("TxtPID", 12);
+        UIControl* pid = FindControl("TxtPID", kControlStaticText);
         unsigned long size;
         char value[128];
         char label[128];
@@ -84,7 +88,7 @@ void OptGameSettingsDlg::HandleEvent(DialogEvent* event)
 void OptGameSettingsDlg::SyncValues(int save)
 {
     if (save) {
-        switch (static_cast<UIMultiState*>(FindControl("MultChatMode", 2))->GetSelectedState()) {
+        switch (static_cast<UIMultiState*>(FindControl("MultChatMode", kControlMultiState))->GetSelectedState()) {
         case 1:
             g_EditedGameSettings.chatInputLine = 1;
             break;
@@ -96,13 +100,13 @@ void OptGameSettingsDlg::SyncValues(int save)
             break;
         }
         if (!g_TrackGame->shuttingDown) {
-            if (static_cast<UIMultiState*>(FindControl("ChkToolTips", 2))->GetSelectedState())
+            if (static_cast<UIMultiState*>(FindControl("ChkToolTips", kControlMultiState))->GetSelectedState())
                 guiManager->GetUser(0)->userToolTip->enabled = 1;
             else
                 guiManager->GetUser(0)->userToolTip->enabled = 0;
         }
     } else {
-        UIMultiState* chat = static_cast<UIMultiState*>(FindControl("MultChatMode", 2));
+        UIMultiState* chat = static_cast<UIMultiState*>(FindControl("MultChatMode", kControlMultiState));
         switch (g_EditedGameSettings.chatInputLine) {
         case 1:
             chat->SetCurrentState(1);
@@ -123,13 +127,13 @@ void OptGraphicsDlg::HandleEvent(DialogEvent* event)
     char text[128];
     switch (event->kind) {
     case kDialogInit: {
-        FindControl("ShadowsCheckBox", 0)->BindValue(&g_EditedGraphicsSettings.shadows);
-        FindControl("ParticlesCheckBox", 0)->BindValue(&g_EditedGraphicsSettings.particles);
-        FindControl("SkyCheckBox", 0)->BindValue(&g_EditedGraphicsSettings.skyCube);
-        FindControl("TerrainQualitySliderBar", 0)->BindValue(&g_EditedGraphicsSettings.detailLevel);
-        UIDropDownList* dropDown = static_cast<UIDropDownList*>(FindControl("DisplayResolutionDropDown", 0));
+        FindControl("ShadowsCheckBox", kControlAny)->BindValue(&g_EditedGraphicsSettings.shadows);
+        FindControl("ParticlesCheckBox", kControlAny)->BindValue(&g_EditedGraphicsSettings.particles);
+        FindControl("SkyCheckBox", kControlAny)->BindValue(&g_EditedGraphicsSettings.skyCube);
+        FindControl("TerrainQualitySliderBar", kControlAny)->BindValue(&g_EditedGraphicsSettings.detailLevel);
+        UIDropDownList* dropDown = static_cast<UIDropDownList*>(FindControl("DisplayResolutionDropDown", kControlAny));
         dropDown->SetFontColor(0xffffff);
-        dropDown->SetTextAlign(0x12);
+        dropDown->SetTextAlign(kTextAlignCenter | kTextAlignMiddle);
         UIListBox* list = dropDown->listPart;
         int i = 0;
         if (g_TrackGame->fullScreen) {
@@ -187,9 +191,9 @@ void OptGraphicsDlg::HandleEvent(DialogEvent* event)
 void OptGraphicsDlg::SyncValues(int save)
 {
     if (save)
-        g_EditedGraphicsSettings.displayMode = DropDownListBox(FindControl("DisplayResolutionDropDown", 6))->GetRowData(-1);
+        g_EditedGraphicsSettings.displayMode = DropDownListBox(FindControl("DisplayResolutionDropDown", kControlDropDownList))->GetRowData(-1);
     else
-        DropDownListBox(FindControl("DisplayResolutionDropDown", 6))->SelectRowByData(g_EditedGraphicsSettings.displayMode);
+        DropDownListBox(FindControl("DisplayResolutionDropDown", kControlDropDownList))->SelectRowByData(g_EditedGraphicsSettings.displayMode);
 }
 
 // 0x004b26c0
@@ -199,30 +203,30 @@ void OptAdvancedGraphicsDlg::HandleEvent(DialogEvent* event)
     char key[1024];
     switch (event->kind) {
     case kDialogClose: {
-        int showPicker = static_cast<UIMultiState*>(FindControl("ChkShowPick3D", 2))->GetSelectedState();
+        int showPicker = static_cast<UIMultiState*>(FindControl("ChkShowPick3D", kControlMultiState))->GetSelectedState();
         g_TrackGame->SetRegistryFlag("UseLastVideoCard", showPicker == 0);
         int method;
-        if (static_cast<UIRadioButton*>(FindControl("RadTerrSingle", 4))->GetSelectedState())
+        if (static_cast<UIRadioButton*>(FindControl("RadTerrSingle", kControlRadioButton))->GetSelectedState())
             method = 2;
         else
-            method = static_cast<UIRadioButton*>(FindControl("RadTerrDual", 4))->GetSelectedState() != 0;
+            method = static_cast<UIRadioButton*>(FindControl("RadTerrDual", kControlRadioButton))->GetSelectedState() != 0;
         sprintf(key, "DriverInfo\\%s\\TerrainDetailTextureMethod", g_TrackGame->display->driverGuidText);
         g_TrackGame->SetRegistryInt(key, method);
         g_EditedGraphicsSettings.detailLevel = (settings[4] + settings[3] + settings[2] + settings[1]) / 4;
         break;
     }
     case kDialogInit: {
-        FindControl("ChkForceVideoMem", 0)->BindValue(&settings[0]);
-        FindControl("SldEcosystem", 0)->BindValue(&settings[1]);
-        FindControl("SldObjects", 0)->BindValue(&settings[2]);
-        FindControl("SldTerrain", 0)->BindValue(&settings[3]);
-        FindControl("SldVisibility", 0)->BindValue(&settings[4]);
+        FindControl("ChkForceVideoMem", kControlAny)->BindValue(&settings[0]);
+        FindControl("SldEcosystem", kControlAny)->BindValue(&settings[1]);
+        FindControl("SldObjects", kControlAny)->BindValue(&settings[2]);
+        FindControl("SldTerrain", kControlAny)->BindValue(&settings[3]);
+        FindControl("SldVisibility", kControlAny)->BindValue(&settings[4]);
         if (g_TrackGame->bladeRenderer)
-            FindControl("Txt3DCard", 12)->SetTextFromResource(g_TrackGame->resourceInstance, 0x1463);
+            FindControl("Txt3DCard", kControlStaticText)->SetTextFromResource(g_TrackGame->resourceInstance, 0x1463);
         else
-            FindControl("Txt3DCard", 12)->SetText(g_TrackGame->display->deviceIdentifier.description);
+            FindControl("Txt3DCard", kControlStaticText)->SetText(g_TrackGame->display->deviceIdentifier.description);
         int useLast = g_TrackGame->GetRegistryFlag("UseLastVideoCard", 1);
-        static_cast<UIMultiState*>(FindControl("ChkShowPick3D", 2))->SetCurrentState(useLast == 0);
+        static_cast<UIMultiState*>(FindControl("ChkShowPick3D", kControlMultiState))->SetCurrentState(useLast == 0);
         sprintf(key, "DriverInfo\\%s\\TerrainDetailTextureMethod", g_TrackGame->display->driverGuidText);
         int method = g_TrackGame->GetRegistryInt(key, -1);
         sprintf(key, "DriverInfo\\%s\\CanRenderDualTextureInSinglePass", g_TrackGame->display->driverGuidText);
@@ -234,16 +238,16 @@ void OptAdvancedGraphicsDlg::HandleEvent(DialogEvent* event)
                 method = 1;
         }
         if (method == 0)
-            static_cast<UIRadioButton*>(FindControl("RadTerrNone", 4))->SelectInGroup(method);
+            static_cast<UIRadioButton*>(FindControl("RadTerrNone", kControlRadioButton))->SelectInGroup(method);
         else if (method == 1)
-            static_cast<UIRadioButton*>(FindControl("RadTerrDual", 4))->SelectInGroup(0);
+            static_cast<UIRadioButton*>(FindControl("RadTerrDual", kControlRadioButton))->SelectInGroup(0);
         else if (method == 2)
-            static_cast<UIRadioButton*>(FindControl("RadTerrSingle", 4))->SelectInGroup(0);
+            static_cast<UIRadioButton*>(FindControl("RadTerrSingle", kControlRadioButton))->SelectInGroup(0);
         if (!dual)
-            FindControl("RadTerrSingle", 4)->SetEnabled(dual);
-        static_cast<UIMultiState*>(FindControl("ChkFilterInput", 2))->SetCurrentState(
+            FindControl("RadTerrSingle", kControlRadioButton)->SetEnabled(dual);
+        static_cast<UIMultiState*>(FindControl("ChkFilterInput", kControlMultiState))->SetCurrentState(
             g_TrackGame->GetRegistryFlag("JoystickFilter", 0));
-        static_cast<UIMultiState*>(FindControl("ChkShowPickController", 2))->SetCurrentState(
+        static_cast<UIMultiState*>(FindControl("ChkShowPickController", kControlMultiState))->SetCurrentState(
             g_TrackGame->GetRegistryFlag("UseLastController", 0) == 0);
         UpdateBoundValues(0);
         break;
@@ -272,15 +276,15 @@ void OptSoundDlg::HandleEvent(DialogEvent* event)
 {
     switch (event->kind) {
     case kDialogInit:
-        FindControl("InGameSoundEffectsCheck", 0)->BindValue(&g_EditedSoundSettings.soundOn);
-        FindControl("SoundHardwareCheckBox", 0)->BindValue(&g_EditedSoundSettings.soundHardware);
-        FindControl("UserInterfaceSoundsCheckBox", 0)->BindValue(&g_EditedSoundSettings.uiSounds);
-        FindControl("ChkEAX", 0)->BindValue(&g_EditedSoundSettings.eaxEnabled);
-        FindControl("ChkWaypointChime", 0)->BindValue(&g_EditedSoundSettings.positionSounds);
-        FindControl("UserInterfaceVolumeSlider", 0)->BindValue(&g_EditedSoundSettings.uiVolume);
-        FindControl("InGameVolumeSlider", 0)->BindValue(&g_EditedSoundSettings.soundVolume);
-        FindControl("Rad16Bit", 4)->SetEnabled(0);
-        static_cast<UIRadioButton*>(FindControl("Rad8Bit", 4))->SelectInGroup(0);
+        FindControl("InGameSoundEffectsCheck", kControlAny)->BindValue(&g_EditedSoundSettings.soundOn);
+        FindControl("SoundHardwareCheckBox", kControlAny)->BindValue(&g_EditedSoundSettings.soundHardware);
+        FindControl("UserInterfaceSoundsCheckBox", kControlAny)->BindValue(&g_EditedSoundSettings.uiSounds);
+        FindControl("ChkEAX", kControlAny)->BindValue(&g_EditedSoundSettings.eaxEnabled);
+        FindControl("ChkWaypointChime", kControlAny)->BindValue(&g_EditedSoundSettings.positionSounds);
+        FindControl("UserInterfaceVolumeSlider", kControlAny)->BindValue(&g_EditedSoundSettings.uiVolume);
+        FindControl("InGameVolumeSlider", kControlAny)->BindValue(&g_EditedSoundSettings.soundVolume);
+        FindControl("Rad16Bit", kControlRadioButton)->SetEnabled(0);
+        static_cast<UIRadioButton*>(FindControl("Rad8Bit", kControlRadioButton))->SelectInGroup(0);
         UpdateBoundValues(0);
         break;
     case 3: {
@@ -308,11 +312,11 @@ void OptSoundDlg::HandleEvent(DialogEvent* event)
 void OptSoundDlg::SyncValues(int save)
 {
     if (save) {
-        g_EditedSoundSettings.use16BitSound = static_cast<UIRadioButton*>(FindControl("Rad16Bit", 4))->GetGroupSelection() - 1;
+        g_EditedSoundSettings.use16BitSound = static_cast<UIRadioButton*>(FindControl("Rad16Bit", kControlRadioButton))->GetGroupSelection() - 1;
     } else if (g_EditedSoundSettings.use16BitSound) {
-        static_cast<UIRadioButton*>(FindControl("Rad16Bit", 4))->SelectInGroup(0);
+        static_cast<UIRadioButton*>(FindControl("Rad16Bit", kControlRadioButton))->SelectInGroup(0);
     } else {
-        static_cast<UIRadioButton*>(FindControl("Rad8Bit", 4))->SelectInGroup(0);
+        static_cast<UIRadioButton*>(FindControl("Rad8Bit", kControlRadioButton))->SelectInGroup(0);
     }
 }
 
@@ -339,36 +343,36 @@ void OptControlsDlg::HandleEvent(DialogEvent* event)
         waitingForInput = 0;
         inputWaitPending = 0;
         joystickIsKind3 = 0;
-        FindControl("ForceFeedCheck", 0)->BindValue(&g_EditedControlSettings.joystickOn);
-        FindControl("SteeringSlider", 0)->BindValue(&g_EditedControlSettings.responseSliders[0]);
-        FindControl("CrossupSlider", 0)->BindValue(&g_EditedControlSettings.responseSliders[1]);
-        FindControl("PitchSlider", 0)->BindValue(&g_EditedControlSettings.responseSliders[2]);
-        FindControl("PressThrottleSlider", 0)->BindValue(&g_EditedControlSettings.responseSliders[3]);
-        FindControl("PressBrakesSlider", 0)->BindValue(&g_EditedControlSettings.responseSliders[4]);
-        FindControl("ReleaseThrottleSlider", 0)->BindValue(&g_EditedControlSettings.responseSliders[5]);
-        FindControl("ReleaseBrakesSlider", 0)->BindValue(&g_EditedControlSettings.responseSliders[6]);
-        FindControl("FeedbackSlider", 0)->BindValue(&g_EditedControlSettings.feedback);
-        FindControl("ChkGasGyro", 0)->BindValue(&g_EditedControlSettings.gasGyro);
-        FindControl("ChkBrakeGyro", 0)->BindValue(&g_EditedControlSettings.brakeGyro);
-        UIListBox* actions = static_cast<UIListBox*>(FindControl("ActionListBox", 0));
+        FindControl("ForceFeedCheck", kControlAny)->BindValue(&g_EditedControlSettings.joystickOn);
+        FindControl("SteeringSlider", kControlAny)->BindValue(&g_EditedControlSettings.responseSliders[0]);
+        FindControl("CrossupSlider", kControlAny)->BindValue(&g_EditedControlSettings.responseSliders[1]);
+        FindControl("PitchSlider", kControlAny)->BindValue(&g_EditedControlSettings.responseSliders[2]);
+        FindControl("PressThrottleSlider", kControlAny)->BindValue(&g_EditedControlSettings.responseSliders[3]);
+        FindControl("PressBrakesSlider", kControlAny)->BindValue(&g_EditedControlSettings.responseSliders[4]);
+        FindControl("ReleaseThrottleSlider", kControlAny)->BindValue(&g_EditedControlSettings.responseSliders[5]);
+        FindControl("ReleaseBrakesSlider", kControlAny)->BindValue(&g_EditedControlSettings.responseSliders[6]);
+        FindControl("FeedbackSlider", kControlAny)->BindValue(&g_EditedControlSettings.feedback);
+        FindControl("ChkGasGyro", kControlAny)->BindValue(&g_EditedControlSettings.gasGyro);
+        FindControl("ChkBrakeGyro", kControlAny)->BindValue(&g_EditedControlSettings.brakeGyro);
+        UIListBox* actions = static_cast<UIListBox*>(FindControl("ActionListBox", kControlAny));
         for (i = 0; i < 14; i++) {
             g_TrackGame->LoadResourceString(0x192 + i, text, 128);
             actions->AddRow(text, i, 0);
         }
-        UIListBox* devices = DropDownListBox(FindControl("InputDeviceDDL", 6));
+        UIListBox* devices = DropDownListBox(FindControl("InputDeviceDDL", kControlDropDownList));
         devices->RemoveAllRows();
         for (i = 0; i < 8; i++) {
             g_TrackGame->LoadResourceString(0x1cc + i, text, 128);
             devices->AddRow(text, i, 0);
         }
         ListMappedKeys();
-        UIListBox* keys = static_cast<UIListBox*>(FindControl("MapKeyListBox", 0));
+        UIListBox* keys = static_cast<UIListBox*>(FindControl("MapKeyListBox", kControlAny));
         for (i = 0; i < 14; i++) {
             g_TrackGame->controlSetup->GetAssignmentName(g_TrackGame->controlSetup->currentDevice, i, text);
             keys->AddRow(text, i, 0);
         }
         ColorListRows();
-        UIControl* analog = FindControl("ChkAnalogAxes", 0);
+        UIControl* analog = FindControl("ChkAnalogAxes", kControlAny);
         analog->BindValue(&g_EditedControlSettings.analogAxes);
         if (g_TrackGame->controlInterface->activeJoystick)
             g_TrackGame->controlInterface->activeJoystick->IsDeviceSubtype(4);
@@ -382,8 +386,8 @@ void OptControlsDlg::HandleEvent(DialogEvent* event)
         UpdateBoundValues(0);
         break;
     }
-    case 11:
-    case 12:
+    case 11: // UIControl::OnChar (0x00472320): event->key is the WM_CHAR character
+    case 12: // UIControl::OnKeyDown (0x004723d0): event->key is the WM_KEYDOWN virtual key
         event->param = 0;
         break;
     case 3:
@@ -407,11 +411,11 @@ void OptControlsDlg::HandleEvent(DialogEvent* event)
             break;
         if (_stricmp("InputDeviceDDL", event->controlName) == 0) {
             g_TrackGame->controlSetup->currentDevice =
-                DropDownListBox(FindControl("InputDeviceDDL", 6))->GetRowData(-1);
+                DropDownListBox(FindControl("InputDeviceDDL", kControlDropDownList))->GetRowData(-1);
             ListMappedKeys();
         } else if (_stricmp("MapKeyListBox", event->controlName) == 0 || _stricmp("ActionListBox", event->controlName) == 0) {
             int row = static_cast<UIListBox*>(event->control)->GetSelectedRow();
-            UIListBox* keys = static_cast<UIListBox*>(FindControl("MapKeyListBox", 3));
+            UIListBox* keys = static_cast<UIListBox*>(FindControl("MapKeyListBox", kControlListBox));
             g_TrackGame->LoadResourceString(0x1c2, text, 128);
             keys->SetRowText(row, text);
             EnableGroup(0x65, 0);
@@ -442,7 +446,7 @@ void OptControlsDlg::HandleEvent(DialogEvent* event)
 void OptControlsDlg::ListMappedKeys()
 {
     char text[128];
-    UIListBox* keys = static_cast<UIListBox*>(FindControl("MapKeyListBox", 3));
+    UIListBox* keys = static_cast<UIListBox*>(FindControl("MapKeyListBox", kControlListBox));
     keys->RemoveAllRows();
     for (int i = 0; i < 14; i++) {
         g_TrackGame->controlSetup->GetAssignmentName(g_TrackGame->controlSetup->currentDevice, i, text);
@@ -456,9 +460,9 @@ void OptControlsDlg::SyncValues(int save)
     if (save) {
         if (g_TrackGame->controlSetup)
             g_TrackGame->controlSetup->currentDevice =
-                DropDownListBox(FindControl("InputDeviceDDL", 6))->GetRowData(-1);
+                DropDownListBox(FindControl("InputDeviceDDL", kControlDropDownList))->GetRowData(-1);
     } else if (g_TrackGame->controlSetup) {
-        DropDownListBox(FindControl("InputDeviceDDL", 6))->SelectRowByData(g_TrackGame->controlSetup->currentDevice);
+        DropDownListBox(FindControl("InputDeviceDDL", kControlDropDownList))->SelectRowByData(g_TrackGame->controlSetup->currentDevice);
         ListMappedKeys();
     }
 }
@@ -468,7 +472,7 @@ void OptGarageDlg::HandleEvent(DialogEvent* event)
 {
     switch (event->kind) {
     case kDialogInit: {
-        FindControl("TxtUnused", 0)->wordWrap = 1;
+        FindControl("TxtUnused", kControlAny)->wordWrap = 1;
         FillCurveList();
         ShowCurve();
         UpdateBoundValues(0);
@@ -480,12 +484,12 @@ void OptGarageDlg::HandleEvent(DialogEvent* event)
     }
     case kDialogCommand:
         if (_stricmp("CurveLeft", event->controlName) == 0) {
-            UIListBox* curves = DropDownListBox(FindControl("DDLCurves", 6));
+            UIListBox* curves = DropDownListBox(FindControl("DDLCurves", kControlDropDownList));
             int rows = curves->rowCount;
             curves->SelectRow((curves->GetSelectedRow() + rows - 1) % rows);
             curves->ReportClick(0);
         } else if (_stricmp("CurveRight", event->controlName) == 0) {
-            UIListBox* curves = DropDownListBox(FindControl("DDLCurves", 6));
+            UIListBox* curves = DropDownListBox(FindControl("DDLCurves", kControlDropDownList));
             int rows = curves->rowCount;
             curves->SelectRow((curves->GetSelectedRow() + 1) % rows);
             curves->ReportClick(0);
@@ -542,7 +546,7 @@ void OptGarageDlg::FillCurveList()
     sprintf(engine, format, g_BikeClassEngineSizes[BikeClassOf(g_EditedGarageSettings.engineSize)]);
     g_TrackGame->LoadResourceString(0x146b, standard, 127);
     g_TrackGame->LoadResourceString(0x146c, custom, 127);
-    UIListBox* curves = DropDownListBox(FindControl("DDLCurves", 6));
+    UIListBox* curves = DropDownListBox(FindControl("DDLCurves", kControlDropDownList));
     curves->RemoveAllRows();
     for (int i = 0; i < 6; i++) {
         if (i < 3)
@@ -564,7 +568,7 @@ void OptGarageDlg::EqSliderMoved(UIControl* slider)
     int level = __min(g_EditedGarageSettings.eqBands[band] + (g_TrackGame->ui->hpSum[bikeClass] - curveSum),
                       __min(value, g_TrackGame->ui->bandMaxima[bikeClass][band]));
     g_EditedGarageSettings.eqBands[band] = level;
-    int custom = DropDownListBox(FindControl("DDLCurves", 6))->GetRowData(-1) - 3;
+    int custom = DropDownListBox(FindControl("DDLCurves", kControlDropDownList))->GetRowData(-1) - 3;
     g_TrackGame->mode.customGarageCurves[bikeClass][custom][band] = level;
     ShowCurve();
 }
@@ -576,22 +580,22 @@ void OptGarageDlg::ShowCurve()
     char text[128];
     int bikeClass = BikeClassOf(g_EditedGarageSettings.engineSize);
     curveSum = 0;
-    int curve = DropDownListBox(FindControl("DDLCurves", 6))->GetRowData(-1);
+    int curve = DropDownListBox(FindControl("DDLCurves", kControlDropDownList))->GetRowData(-1);
     if (curve < 3) {
-        FindControl("TxtUnused", 0)->Show(0, 1);
-        FindControl("HPUnused", 0)->Show(0, 1);
+        FindControl("TxtUnused", kControlAny)->Show(0, 1);
+        FindControl("HPUnused", kControlAny)->Show(0, 1);
     } else {
-        FindControl("TxtUnused", 0)->Show(1, 1);
-        FindControl("HPUnused", 0)->Show(1, 1);
+        FindControl("TxtUnused", kControlAny)->Show(1, 1);
+        FindControl("HPUnused", kControlAny)->Show(1, 1);
     }
     int* level;
     int i;
     for (i = 1, level = g_EditedGarageSettings.eqBands; i - 1 < 11; i++, level++) {
         sprintf(name, "Txt%d", i);
         sprintf(text, "%2.1fk", ((i - 1) * g_EditedGarageSettings.bandStep + g_EditedGarageSettings.firstBand) * 0.001f);
-        FindControl(name, 0)->SetText(text);
+        FindControl(name, kControlAny)->SetText(text);
         sprintf(name, "SldEQ%d", i);
-        UIScrollBar* slider = static_cast<UIScrollBar*>(FindControl(name, 8));
+        UIScrollBar* slider = static_cast<UIScrollBar*>(FindControl(name, kControlHScrollBar));
         slider->reversed = 1;
         slider->SetSnapStepCount(g_TrackGame->ui->maxRange[bikeClass] - g_TrackGame->ui->minRange[bikeClass] + 1);
         slider->SetThumbPosition(*level - g_TrackGame->ui->minRange[bikeClass],
@@ -603,29 +607,29 @@ void OptGarageDlg::ShowCurve()
         curveSum += *level;
         sprintf(name, "HP%d", i);
         sprintf(text, "%d", *level);
-        FindControl(name, 0)->SetText(text);
+        FindControl(name, kControlAny)->SetText(text);
     }
     sprintf(text, "%d", g_TrackGame->ui->hpSum[bikeClass] - curveSum);
-    FindControl("HPUnused", 0)->SetText(text);
+    FindControl("HPUnused", kControlAny)->SetText(text);
 }
 
 // 0x004b3e70
 void OptGarageDlg::SyncValues(int save)
 {
     if (save) {
-        g_EditedGarageSettings.suspension[0] = (unsigned int)static_cast<UIScrollBar*>(FindControl("SldFrontComp", 8))->GetScrollValue() * 0.01f;
-        g_EditedGarageSettings.suspension[1] = (unsigned int)static_cast<UIScrollBar*>(FindControl("SldFrontDecomp", 8))->GetScrollValue() * 0.01f;
-        g_EditedGarageSettings.suspension[2] = (unsigned int)static_cast<UIScrollBar*>(FindControl("SldRearComp", 8))->GetScrollValue() * 0.01f;
-        g_EditedGarageSettings.suspension[3] = (unsigned int)static_cast<UIScrollBar*>(FindControl("SldRearDecomp", 8))->GetScrollValue() * 0.01f;
-        g_EditedGarageSettings.suspension[4] = (unsigned int)static_cast<UIScrollBar*>(FindControl("SldFrontDamp", 8))->GetScrollValue() * 0.01f;
-        g_EditedGarageSettings.suspension[5] = (unsigned int)static_cast<UIScrollBar*>(FindControl("SldRearDamp", 8))->GetScrollValue() * 0.01f;
+        g_EditedGarageSettings.suspension[0] = (unsigned int)static_cast<UIScrollBar*>(FindControl("SldFrontComp", kControlHScrollBar))->GetScrollValue() * 0.01f;
+        g_EditedGarageSettings.suspension[1] = (unsigned int)static_cast<UIScrollBar*>(FindControl("SldFrontDecomp", kControlHScrollBar))->GetScrollValue() * 0.01f;
+        g_EditedGarageSettings.suspension[2] = (unsigned int)static_cast<UIScrollBar*>(FindControl("SldRearComp", kControlHScrollBar))->GetScrollValue() * 0.01f;
+        g_EditedGarageSettings.suspension[3] = (unsigned int)static_cast<UIScrollBar*>(FindControl("SldRearDecomp", kControlHScrollBar))->GetScrollValue() * 0.01f;
+        g_EditedGarageSettings.suspension[4] = (unsigned int)static_cast<UIScrollBar*>(FindControl("SldFrontDamp", kControlHScrollBar))->GetScrollValue() * 0.01f;
+        g_EditedGarageSettings.suspension[5] = (unsigned int)static_cast<UIScrollBar*>(FindControl("SldRearDamp", kControlHScrollBar))->GetScrollValue() * 0.01f;
     } else {
-        static_cast<UIScrollBar*>(FindControl("SldFrontComp", 8))->SetThumbPosition((int)(g_EditedGarageSettings.suspension[0] * 100.0f), 100);
-        static_cast<UIScrollBar*>(FindControl("SldFrontDecomp", 8))->SetThumbPosition((int)(g_EditedGarageSettings.suspension[1] * 100.0f), 100);
-        static_cast<UIScrollBar*>(FindControl("SldRearComp", 8))->SetThumbPosition((int)(g_EditedGarageSettings.suspension[2] * 100.0f), 100);
-        static_cast<UIScrollBar*>(FindControl("SldRearDecomp", 8))->SetThumbPosition((int)(g_EditedGarageSettings.suspension[3] * 100.0f), 100);
-        static_cast<UIScrollBar*>(FindControl("SldFrontDamp", 8))->SetThumbPosition((int)(g_EditedGarageSettings.suspension[4] * 100.0f), 100);
-        static_cast<UIScrollBar*>(FindControl("SldRearDamp", 8))->SetThumbPosition((int)(g_EditedGarageSettings.suspension[5] * 100.0f), 100);
+        static_cast<UIScrollBar*>(FindControl("SldFrontComp", kControlHScrollBar))->SetThumbPosition((int)(g_EditedGarageSettings.suspension[0] * 100.0f), 100);
+        static_cast<UIScrollBar*>(FindControl("SldFrontDecomp", kControlHScrollBar))->SetThumbPosition((int)(g_EditedGarageSettings.suspension[1] * 100.0f), 100);
+        static_cast<UIScrollBar*>(FindControl("SldRearComp", kControlHScrollBar))->SetThumbPosition((int)(g_EditedGarageSettings.suspension[2] * 100.0f), 100);
+        static_cast<UIScrollBar*>(FindControl("SldRearDecomp", kControlHScrollBar))->SetThumbPosition((int)(g_EditedGarageSettings.suspension[3] * 100.0f), 100);
+        static_cast<UIScrollBar*>(FindControl("SldFrontDamp", kControlHScrollBar))->SetThumbPosition((int)(g_EditedGarageSettings.suspension[4] * 100.0f), 100);
+        static_cast<UIScrollBar*>(FindControl("SldRearDamp", kControlHScrollBar))->SetThumbPosition((int)(g_EditedGarageSettings.suspension[5] * 100.0f), 100);
     }
 }
 
@@ -633,16 +637,16 @@ void OptGarageDlg::SyncValues(int save)
 void OptMessagesDlg::HandleEvent(DialogEvent* event)
 {
     if (event->kind == kDialogInit) {
-        static_cast<UIEditBox*>(FindControl("Message1", 11))->BindTextBuffer(g_EditedMessages[1], 128);
-        static_cast<UIEditBox*>(FindControl("Message2", 11))->BindTextBuffer(g_EditedMessages[2], 128);
-        static_cast<UIEditBox*>(FindControl("Message3", 11))->BindTextBuffer(g_EditedMessages[3], 128);
-        static_cast<UIEditBox*>(FindControl("Message4", 11))->BindTextBuffer(g_EditedMessages[4], 128);
-        static_cast<UIEditBox*>(FindControl("Message5", 11))->BindTextBuffer(g_EditedMessages[5], 128);
-        static_cast<UIEditBox*>(FindControl("Message6", 11))->BindTextBuffer(g_EditedMessages[6], 128);
-        static_cast<UIEditBox*>(FindControl("Message7", 11))->BindTextBuffer(g_EditedMessages[7], 128);
-        static_cast<UIEditBox*>(FindControl("Message8", 11))->BindTextBuffer(g_EditedMessages[8], 128);
-        static_cast<UIEditBox*>(FindControl("Message9", 11))->BindTextBuffer(g_EditedMessages[9], 128);
-        static_cast<UIEditBox*>(FindControl("Message0", 11))->BindTextBuffer(g_EditedMessages[0], 128);
+        static_cast<UIEditBox*>(FindControl("Message1", kControlEditBox))->BindTextBuffer(g_EditedMessages[1], 128);
+        static_cast<UIEditBox*>(FindControl("Message2", kControlEditBox))->BindTextBuffer(g_EditedMessages[2], 128);
+        static_cast<UIEditBox*>(FindControl("Message3", kControlEditBox))->BindTextBuffer(g_EditedMessages[3], 128);
+        static_cast<UIEditBox*>(FindControl("Message4", kControlEditBox))->BindTextBuffer(g_EditedMessages[4], 128);
+        static_cast<UIEditBox*>(FindControl("Message5", kControlEditBox))->BindTextBuffer(g_EditedMessages[5], 128);
+        static_cast<UIEditBox*>(FindControl("Message6", kControlEditBox))->BindTextBuffer(g_EditedMessages[6], 128);
+        static_cast<UIEditBox*>(FindControl("Message7", kControlEditBox))->BindTextBuffer(g_EditedMessages[7], 128);
+        static_cast<UIEditBox*>(FindControl("Message8", kControlEditBox))->BindTextBuffer(g_EditedMessages[8], 128);
+        static_cast<UIEditBox*>(FindControl("Message9", kControlEditBox))->BindTextBuffer(g_EditedMessages[9], 128);
+        static_cast<UIEditBox*>(FindControl("Message0", kControlEditBox))->BindTextBuffer(g_EditedMessages[0], 128);
         UpdateBoundValues(0);
         GameObjectIterator controls(controlContainer, 1, "UIControl");
         GameObject* control;
@@ -700,42 +704,42 @@ void OptionsDlg::HandleEvent(DialogEvent* event)
         controlsPage = 0;
         messagesPage = 0;
         garagePage = 0;
-        UIMultiState* tab = static_cast<UIMultiState*>(FindControl("GameSettings", 4));
+        UIMultiState* tab = static_cast<UIMultiState*>(FindControl("GameSettings", kControlRadioButton));
         tab->SetStateTextFromResource(0, g_TrackGame->resourceInstance, 0x13dd);
         tab->SetStateTextFromResource(1, g_TrackGame->resourceInstance, 0x13dd);
-        tab->SetTextAlign(0x22);
-        tab = static_cast<UIMultiState*>(FindControl("Graphics", 4));
+        tab->SetTextAlign(kTextAlignCenter | kTextAlignBottom);
+        tab = static_cast<UIMultiState*>(FindControl("Graphics", kControlRadioButton));
         tab->SetStateTextFromResource(0, g_TrackGame->resourceInstance, 0x13de);
         tab->SetStateTextFromResource(1, g_TrackGame->resourceInstance, 0x13de);
-        tab->SetTextAlign(0x22);
-        tab = static_cast<UIMultiState*>(FindControl("Sound", 4));
+        tab->SetTextAlign(kTextAlignCenter | kTextAlignBottom);
+        tab = static_cast<UIMultiState*>(FindControl("Sound", kControlRadioButton));
         tab->SetStateTextFromResource(0, g_TrackGame->resourceInstance, 0x13df);
         tab->SetStateTextFromResource(1, g_TrackGame->resourceInstance, 0x13df);
-        tab->SetTextAlign(0x22);
-        tab = static_cast<UIMultiState*>(FindControl("Controls", 4));
+        tab->SetTextAlign(kTextAlignCenter | kTextAlignBottom);
+        tab = static_cast<UIMultiState*>(FindControl("Controls", kControlRadioButton));
         tab->SetStateTextFromResource(0, g_TrackGame->resourceInstance, 0x13e0);
         tab->SetStateTextFromResource(1, g_TrackGame->resourceInstance, 0x13e0);
-        tab->SetTextAlign(0x22);
-        tab = static_cast<UIMultiState*>(FindControl("Messages", 4));
+        tab->SetTextAlign(kTextAlignCenter | kTextAlignBottom);
+        tab = static_cast<UIMultiState*>(FindControl("Messages", kControlRadioButton));
         tab->SetStateTextFromResource(0, g_TrackGame->resourceInstance, 0x13e1);
         tab->SetStateTextFromResource(1, g_TrackGame->resourceInstance, 0x13e1);
-        tab->SetTextAlign(0x22);
-        tab = static_cast<UIMultiState*>(FindControl("Garage", 4));
+        tab->SetTextAlign(kTextAlignCenter | kTextAlignBottom);
+        tab = static_cast<UIMultiState*>(FindControl("Garage", kControlRadioButton));
         tab->SetStateTextFromResource(0, g_TrackGame->resourceInstance, 0x13e2);
         tab->SetStateTextFromResource(1, g_TrackGame->resourceInstance, 0x13e2);
-        tab->SetTextAlign(0x22);
+        tab->SetTextAlign(kTextAlignCenter | kTextAlignBottom);
         if (event->param == 1) {
             OpenPage(3);
-            static_cast<UIRadioButton*>(FindControl("Controls", 4))->SelectInGroup(0);
+            static_cast<UIRadioButton*>(FindControl("Controls", kControlRadioButton))->SelectInGroup(0);
         } else if (event->param == 2) {
             OpenPage(5);
-            static_cast<UIRadioButton*>(FindControl("Garage", 4))->SelectInGroup(0);
+            static_cast<UIRadioButton*>(FindControl("Garage", kControlRadioButton))->SelectInGroup(0);
         } else {
             OpenPage(0);
-            static_cast<UIRadioButton*>(FindControl("GameSettings", 4))->SelectInGroup(0);
+            static_cast<UIRadioButton*>(FindControl("GameSettings", kControlRadioButton))->SelectInGroup(0);
         }
         if (g_TrackGame->InProCircuitCareer())
-            FindControl("Restore", 0)->Show(0, 1);
+            FindControl("Restore", kControlAny)->Show(0, 1);
         break;
     }
     case kDialogCommand:
@@ -780,14 +784,14 @@ void OptionsDlg::HandleEvent(DialogEvent* event)
             OpenPage(5);
         } else if (_stricmp("Restore", event->controlName) == 0) {
             GlobalSettingsDlg* dialog = new(__FILE__, 979) GlobalSettingsDlg;
-            event->gui->ShowDialog(dialog, 0, 0xc, 0, this, 0, 0, 1);
+            event->gui->ShowDialog(dialog, 0, kShowModalGrab | kShowDim, 0, this, 0, 0, 1);
         } else if (_stricmp("Help", event->controlName) == 0) {
             g_TrackGame->mode.OpenHelp("MCM2HELP", 0);
         } else if (_stricmp("Advanced", event->controlName) == 0) {
             if (graphicsPage)
                 graphicsPage->UpdateBoundValues(1);
             OptAdvancedGraphicsDlg* dialog = new(__FILE__, 987) OptAdvancedGraphicsDlg;
-            event->gui->ShowDialog(dialog, 0, 0xc, 0, this, 0, 0, 1);
+            event->gui->ShowDialog(dialog, 0, kShowModalGrab | kShowDim, 0, this, 0, 0, 1);
         }
         break;
     case 9:
@@ -880,37 +884,37 @@ void OptionsDlg::OpenPage(int page)
     case 0:
         if (!gameSettingsPage) {
             gameSettingsPage = new(__FILE__, 1066) OptGameSettingsDlg;
-            g_TrackGame->ui->gui->ShowDialog(gameSettingsPage, 0, 1, &area, this, 0, 0, 1);
+            g_TrackGame->ui->gui->ShowDialog(gameSettingsPage, 0, kShowInParent, &area, this, 0, 0, 1);
         }
         break;
     case 1:
         if (!graphicsPage) {
             graphicsPage = new(__FILE__, 1072) OptGraphicsDlg;
-            g_TrackGame->ui->gui->ShowDialog(graphicsPage, 0, 1, &area, this, 0, 0, 1);
+            g_TrackGame->ui->gui->ShowDialog(graphicsPage, 0, kShowInParent, &area, this, 0, 0, 1);
         }
         break;
     case 2:
         if (!soundPage) {
             soundPage = new(__FILE__, 1078) OptSoundDlg;
-            g_TrackGame->ui->gui->ShowDialog(soundPage, 0, 1, &area, this, 0, 0, 1);
+            g_TrackGame->ui->gui->ShowDialog(soundPage, 0, kShowInParent, &area, this, 0, 0, 1);
         }
         break;
     case 3:
         if (!controlsPage) {
             controlsPage = new(__FILE__, 1084) OptControlsDlg;
-            g_TrackGame->ui->gui->ShowDialog(controlsPage, 0, 1, &area, this, 0, 0, 1);
+            g_TrackGame->ui->gui->ShowDialog(controlsPage, 0, kShowInParent, &area, this, 0, 0, 1);
         }
         break;
     case 4:
         if (!messagesPage) {
             messagesPage = new(__FILE__, 1090) OptMessagesDlg;
-            g_TrackGame->ui->gui->ShowDialog(messagesPage, 0, 1, &area, this, 0, 0, 1);
+            g_TrackGame->ui->gui->ShowDialog(messagesPage, 0, kShowInParent, &area, this, 0, 0, 1);
         }
         break;
     case 5:
         if (!garagePage) {
             garagePage = new(__FILE__, 1096) OptGarageDlg;
-            g_TrackGame->ui->gui->ShowDialog(garagePage, 0, 1, &area, this, 0, 0, 1);
+            g_TrackGame->ui->gui->ShowDialog(garagePage, 0, kShowInParent, &area, this, 0, 0, 1);
         }
         break;
     }
@@ -927,7 +931,7 @@ void GlobalSettingsDlg::HandleEvent(DialogEvent* event)
             char name[128];
             char profile[260];
             char preset[260];
-            int choice = static_cast<UIRadioButton*>(FindControl("ButFactory", 4))->GetGroupSelection();
+            int choice = static_cast<UIRadioButton*>(FindControl("ButFactory", kControlRadioButton))->GetGroupSelection();
             strcpy(name, g_TrackGame->mode.profileName);
             if (choice == 1) {
                 g_TrackGame->mode.ResetDefaults();
@@ -938,7 +942,7 @@ void GlobalSettingsDlg::HandleEvent(DialogEvent* event)
                 g_TrackGame->mode.SaveProfile();
                 g_TrackGame->controlSetup->ApplyDevice(profile, -1);
             } else if (choice == 2) {
-                UIListBox* profiles = static_cast<UIListBox*>(FindControl("LstProfiles", 3));
+                UIListBox* profiles = static_cast<UIListBox*>(FindControl("LstProfiles", kControlListBox));
                 UIListBoxRow* entry = &profiles->rowTable[profiles->GetSelectedRow()];
                 strcpy(g_TrackGame->mode.profileName, entry->text);
                 g_TrackGame->mode.LoadProfile();
@@ -951,18 +955,18 @@ void GlobalSettingsDlg::HandleEvent(DialogEvent* event)
         break;
     case kDialogInit:
         ListOtherProfiles();
-        FindControl("LstProfiles", 3)->Show(0, 1);
+        FindControl("LstProfiles", kControlListBox)->Show(0, 1);
         break;
     case kDialogCommand:
         if (_stricmp("ButFactory", event->controlName) == 0) {
-            FindControl("LstProfiles", 3)->Show(0, 1);
+            FindControl("LstProfiles", kControlListBox)->Show(0, 1);
         } else if (_stricmp("ButCopyUser", event->controlName) == 0) {
-            FindControl("LstProfiles", 3)->Show(1, 1);
+            FindControl("LstProfiles", kControlListBox)->Show(1, 1);
         } else if (_stricmp("ButCancel", event->controlName) == 0) {
             EndDialog(0);
         } else if (_stricmp("ButLoad", event->controlName) == 0) {
             ConfirmRestoreDlg* dialog = new(__FILE__, 1123) ConfirmRestoreDlg;
-            guiManager->ShowDialog(dialog, 0, 0xc, 0,
+            guiManager->ShowDialog(dialog, 0, kShowModalGrab | kShowDim, 0,
                                               this, 0, 0, 1);
         }
         break;
@@ -974,7 +978,7 @@ void GlobalSettingsDlg::ListOtherProfiles()
 {
     char name[260];
     int count = 0;
-    UIListBox* profiles = static_cast<UIListBox*>(FindControl("LstProfiles", 0));
+    UIListBox* profiles = static_cast<UIListBox*>(FindControl("LstProfiles", kControlAny));
     profiles->RemoveAllRows();
     g_TrackGame->profileDirectory->SetDirectory("ui\\profile");
     g_TrackGame->profileDirectory->SetPattern("*", 0);
@@ -997,7 +1001,7 @@ void GlobalSettingsDlg::ListOtherProfiles()
     if (count) {
         profiles->SelectRowByText(g_TrackGame->mode.profileName);
     } else {
-        UIControl* copy = FindControl("ButCopyUser", 4);
+        UIControl* copy = FindControl("ButCopyUser", kControlRadioButton);
         copy->SetEnabled(0);
         copy->SetFontColor(0x757575);
     }
@@ -1008,15 +1012,15 @@ void ConfirmRestoreDlg::HandleEvent(DialogEvent* event)
 {
     switch (event->kind) {
     case kDialogInit: {
-        UIControl* control = FindControl("ButLeft", 0);
+        UIControl* control = FindControl("ButLeft", kControlAny);
         control->SetTextFromResource(g_TrackGame->resourceInstance, 0x13e9);
-        control = FindControl("ButRight", 0);
+        control = FindControl("ButRight", kControlAny);
         control->SetTextFromResource(g_TrackGame->resourceInstance, 0x13dc);
-        control = FindControl("ButMiddle", 1);
+        control = FindControl("ButMiddle", kControlButton);
         control->Show(0, 1);
-        control = FindControl("TitleText", 12);
+        control = FindControl("TitleText", kControlStaticText);
         control->SetTextFromResource(g_TrackGame->resourceInstance, 0x14c9);
-        UIControl* prompt = FindControl("TxtPrompt", 12);
+        UIControl* prompt = FindControl("TxtPrompt", kControlStaticText);
         prompt->wordWrap = 1;
         prompt->SetTextFromResource(g_TrackGame->resourceInstance, 0x14ca);
         break;
@@ -1039,17 +1043,17 @@ void OptControlsDlg::ColorListRows()
     UIListBox* list;
     int i;
     if (g_TrackGame->controlSetup->currentDevice == 1) {
-        list = static_cast<UIListBox*>(FindControl("MapKeyListBox", 3));
+        list = static_cast<UIListBox*>(FindControl("MapKeyListBox", kControlListBox));
         for (i = 0; i < 4; i++)
             list->SetItemBoxColor(0x5555ff, i);
-        list = static_cast<UIListBox*>(FindControl("ActionListBox", 3));
+        list = static_cast<UIListBox*>(FindControl("ActionListBox", kControlListBox));
         for (i = 0; i < 4; i++)
             list->SetItemBoxColor(0x5555ff, i);
     } else {
-        list = static_cast<UIListBox*>(FindControl("MapKeyListBox", 3));
+        list = static_cast<UIListBox*>(FindControl("MapKeyListBox", kControlListBox));
         for (i = 0; i < 4; i++)
             list->SetItemBoxColor(0xff000000, i);
-        list = static_cast<UIListBox*>(FindControl("ActionListBox", 3));
+        list = static_cast<UIListBox*>(FindControl("ActionListBox", kControlListBox));
         for (i = 0; i < 4; i++)
             list->SetItemBoxColor(0xff000000, i);
     }
@@ -1080,14 +1084,14 @@ int OptControlsDlg::OnControlRelease(ControlEvent* event, InputButtonState* entr
     if (!waitingForInput)
         return GameObject::OnControlRelease(event, entry);
     if (event->kind == 0 && event->control == 1) {
-        UIListBox* keys = static_cast<UIListBox*>(FindControl("MapKeyListBox", 3));
+        UIListBox* keys = static_cast<UIListBox*>(FindControl("MapKeyListBox", kControlListBox));
         int row = keys->GetSelectedRow();
         g_TrackGame->controlSetup->GetAssignmentName(g_TrackGame->controlSetup->currentDevice, row, text);
         keys->SetRowText(row, text);
         EndInputWait();
         return 1;
     } else {
-        UIListBox* keys = static_cast<UIListBox*>(FindControl("MapKeyListBox", 3));
+        UIListBox* keys = static_cast<UIListBox*>(FindControl("MapKeyListBox", kControlListBox));
         int row = keys->GetSelectedRow();
         if (!GetInputText(row, event->kind, event->control, text))
             return 1;
@@ -1107,7 +1111,7 @@ void OptControlsDlg::MapMovedInput()
 {
     JoystickDevice* joystick = g_TrackGame->controlInterface->activeJoystick;
     MouseDevice* mouse = g_TrackGame->controlInterface->mouse;
-    UIListBox* keys = static_cast<UIListBox*>(FindControl("MapKeyListBox", 3));
+    UIListBox* keys = static_cast<UIListBox*>(FindControl("MapKeyListBox", kControlListBox));
     int row = keys->GetSelectedRow();
     int code;
     int kind;
@@ -1148,10 +1152,10 @@ void OptControlsDlg::MapMovedInput()
     }
     if (!mouse)
         return;
-    if (mouse->IsControlDown(-3, 0x3f, 0) || mouse->IsControlDown(-2, 0x3f, 0)) {
+    if (mouse->IsControlDown(-3, kModifierAny, 0) || mouse->IsControlDown(-2, kModifierAny, 0)) {
         code = -3;
         kind = 1;
-    } else if (mouse->IsControlDown(-5, 0x3f, 0) || mouse->IsControlDown(-4, 0x3f, 0)) {
+    } else if (mouse->IsControlDown(-5, kModifierAny, 0) || mouse->IsControlDown(-4, kModifierAny, 0)) {
         code = -5;
         kind = 1;
     } else {

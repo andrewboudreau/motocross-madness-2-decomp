@@ -1,6 +1,7 @@
 #include "KeyboardDevice.h"
 
 #include "TrackGame.h"
+#include "InputModifier.h"
 
 // 0x00489e30
 KeyboardDevice::KeyboardDevice() : PCInputDevice(0) {
@@ -49,7 +50,7 @@ void KeyboardDevice::RepeatKeys(int list, int value) {
         ControlBinding* binding = axisBindings[list].Get(i);
         binding->secondKeyTimer += g_TrackGame->frameTime;
         binding->firstKeyTimer += g_TrackGame->frameTime;
-        if (IsButtonDown(binding->firstKey, 0x3f, 0)) {
+        if (IsButtonDown(binding->firstKey, kModifierAny, 0)) {
             if (binding->firstKeyTimer - g_TrackGame->frameTime > binding->repeatInterval) {
                 binding->Recenter();
                 binding->firstKeyTimer = 0;
@@ -59,7 +60,7 @@ void KeyboardDevice::RepeatKeys(int list, int value) {
                 binding->firstKeyTimer -= binding->repeatInterval;
             }
         }
-        if (IsButtonDown(binding->secondKey, 0x3f, 0)) {
+        if (IsButtonDown(binding->secondKey, kModifierAny, 0)) {
             if (binding->secondKeyTimer - g_TrackGame->frameTime > binding->repeatInterval) {
                 binding->Recenter();
                 binding->secondKeyTimer = 0;
@@ -69,8 +70,8 @@ void KeyboardDevice::RepeatKeys(int list, int value) {
                 binding->secondKeyTimer -= binding->repeatInterval;
             }
         }
-        if (!IsButtonDown(binding->firstKey, 0x3f, 0) &&
-            !IsButtonDown(binding->secondKey, 0x3f, 0))
+        if (!IsButtonDown(binding->firstKey, kModifierAny, 0) &&
+            !IsButtonDown(binding->secondKey, kModifierAny, 0))
             binding->Recenter();
     }
 }
@@ -79,15 +80,15 @@ void KeyboardDevice::RepeatKeys(int list, int value) {
 // states with bit 7 never do. 0x80 also holds while DIK_GRAVE is down,
 // 0x80000000 means no modifier, and bit 6 asks for an exact match.
 int KeyboardDevice::ModifierHolds(int modifier) {
-    if (!g_TrackGame->testKey && (modifier & 0x80))
+    if (!g_TrackGame->testKey && (modifier & kModifierDebug))
         return 0;
-    if (modifier == 0x3f)
+    if (modifier == kModifierAny)
         return 1;
-    if (g_TrackGame->testKey && modifier == 0x80 && keyStates[DIK_GRAVE].state == 1)
+    if (g_TrackGame->testKey && modifier == kModifierDebug && keyStates[DIK_GRAVE].state == 1)
         return 1;
-    if (modifier == (int)0x80000000)
+    if (modifier == kModifierNone)
         return modifierState == 0;
-    if (modifier & 0x40)
-        return (modifierState | 0x40) == modifier;
+    if (modifier & kModifierExact)
+        return (modifierState | kModifierExact) == modifier;
     return (modifierState & modifier) != 0;
 }

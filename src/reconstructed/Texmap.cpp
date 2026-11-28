@@ -4,6 +4,7 @@
 #include "ManagedTexture.h"
 #include "MatrixUtil.h"
 #include "Palette8.h"
+#include "D3DConstants.h"
 #include "Pixtrans.h"
 #include "Tgafile.h"
 #include "ResourceEntry.h"
@@ -166,9 +167,9 @@ TextureMap::~TextureMap() {
 int TextureMap::SetBlendModes(int srcBlend, int destBlend) {
     if (IsFormat4444Or8888(mapFormat)) {
         for (int i = 0; i < statePairCount; i++) {
-            if (statePairs[i].state == 0x13)
+            if (statePairs[i].state == D3DRENDERSTATE_SRCBLEND)
                 statePairs[i].value = srcBlend;
-            else if (statePairs[i].state == 0x14)
+            else if (statePairs[i].state == D3DRENDERSTATE_DESTBLEND)
                 statePairs[i].value = destBlend;
         }
         return 1;

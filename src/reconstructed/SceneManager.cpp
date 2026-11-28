@@ -12,6 +12,7 @@
 #include "SceneManager.h"
 #include "../krusty2/motion/CollisionCharacter.h"
 #include "CarProcedural.h"
+#include "InputModifier.h"
 
 float FastInvSqrt(float x); // 0x00460c00
 
@@ -1848,7 +1849,7 @@ int Scene::Render3D()
 // 0x004f0060: control 5 toggles visible; other events go to GameObject.
 int Scene::OnControlRelease(ControlEvent* event, InputButtonState* entry)
 {
-    if (TestInputEvent(5, 0, event, 0x80)) {
+    if (TestInputEvent(5, 0, event, kModifierDebug)) {
         visible = 1 - visible;
         return 1;
     }

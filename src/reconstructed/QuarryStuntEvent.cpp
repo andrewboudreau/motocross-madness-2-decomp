@@ -43,6 +43,7 @@
 #include "../krusty2/visibility/VisibilityQuadTree.h"
 #include "DirectPlayMessages.h"   // DPMsgDestroyPlayerOrGroup
 #include "KrustyBikeCameraFollow.h"
+#include "InputModifier.h"
 
 // Reconstruction of D:\aardvark\VC\krusty2\QuarryStuntEvent.cpp (literal
 // __FILE__ at 0x00572154): BaseQuarryEvent, 0x004de2a0..0x004e1fa7, between
@@ -910,7 +911,7 @@ void BaseQuarryEvent::ShowOnOffMessage(int id, int on) {
 int BaseQuarryEvent::OnControlPress(ControlEvent* event, InputButtonState* entry) {
     if (GameObject::OnControlPress(event, entry))
         return 1;
-    if (TestInputEvent(0x31, 0, event, 0xc)) {
+    if (TestInputEvent(0x31, 0, event, kModifierCtrl)) {
         if (g_TrackGame->mode.showRiderNames && g_TrackGame->mode.showRiderPositions) {
             g_TrackGame->mode.showRiderPositions = 0;
             ShowOnOffMessage(0x1412, 1);
@@ -929,11 +930,11 @@ int BaseQuarryEvent::OnControlPress(ControlEvent* event, InputButtonState* entry
         chatOverlay->RedrawNameTags(-1);
         return 1;
     }
-    if (TestInputEvent(0x31, 0, event, 0x80000000) && statsOverlay) {
+    if (TestInputEvent(0x31, 0, event, kModifierNone) && statsOverlay) {
         chatOverlay->CycleNameTagShade();
         return 1;
     }
-    if (TestInputEvent(0x3e, 0, event, 0x80000000)) {
+    if (TestInputEvent(0x3e, 0, event, kModifierNone)) {
         if (g_TrackGame->mode.visualCuesOn) {
             DisableByClassName("RunwayLights");
             DisableByClassName("VisualCue");
@@ -945,12 +946,12 @@ int BaseQuarryEvent::OnControlPress(ControlEvent* event, InputButtonState* entry
         ShowOnOffMessage(0x13b6, g_TrackGame->mode.visualCuesOn);
         return 1;
     }
-    if (TestInputEvent(0x3f, 0, event, 0x80000000)) {
+    if (TestInputEvent(0x3f, 0, event, kModifierNone)) {
         g_TrackGame->mode.showRaceStatistics = 1 - g_TrackGame->mode.showRaceStatistics;
         ShowOnOffMessage(0x1415, g_TrackGame->mode.showRaceStatistics);
         return 1;
     }
-    if (TestInputEvent(0x40, 0, event, 0x80000000)) {
+    if (TestInputEvent(0x40, 0, event, kModifierNone)) {
         if (g_TrackGame->mode.showNameTags)
             DisableByClassName("RadarOverlay");
         else
@@ -959,7 +960,7 @@ int BaseQuarryEvent::OnControlPress(ControlEvent* event, InputButtonState* entry
         ShowOnOffMessage(0x1441, g_TrackGame->mode.showNameTags);
         return 1;
     }
-    if (TestInputEvent(0x41, 0, event, 0x80000000)) {
+    if (TestInputEvent(0x41, 0, event, kModifierNone)) {
         if (g_TrackGame->mode.instrumentOverlayOn)
             DisableByClassName("InstrumentOverlay");
         else
@@ -968,7 +969,7 @@ int BaseQuarryEvent::OnControlPress(ControlEvent* event, InputButtonState* entry
         ShowOnOffMessage(0x1416, g_TrackGame->mode.instrumentOverlayOn);
         return 1;
     }
-    if (TestInputEvent(0x42, 0, event, 0x80000000)) {
+    if (TestInputEvent(0x42, 0, event, kModifierNone)) {
         if (g_TrackGame->mode.skyCubeOn)
             DisableByClassName("SkyCube");
         else
@@ -978,7 +979,7 @@ int BaseQuarryEvent::OnControlPress(ControlEvent* event, InputButtonState* entry
         ((RenderTarget*)renderContext)->clearTarget = !(skyCube && g_TrackGame->mode.skyCubeOn);
         return 1;
     }
-    if (TestInputEvent(0x43, 0, event, 0x80000000)) {
+    if (TestInputEvent(0x43, 0, event, kModifierNone)) {
         if (g_TrackGame->mode.particlesOn) {
             DisableByClassName("ParticleManager");
             DisableByClassName("DirtParticleEmitter");
@@ -996,7 +997,7 @@ int BaseQuarryEvent::OnControlPress(ControlEvent* event, InputButtonState* entry
         ShowOnOffMessage(0x140f, g_TrackGame->mode.particlesOn);
         return 1;
     }
-    if (TestInputEvent(0x44, 0, event, 0x80000000)) {
+    if (TestInputEvent(0x44, 0, event, kModifierNone)) {
         if (g_TrackGame->mode.shadowsOn) {
             DisableByClassName("ProjectedShadow");
             DisableByClassName("TerrainShadow");
@@ -1010,7 +1011,7 @@ int BaseQuarryEvent::OnControlPress(ControlEvent* event, InputButtonState* entry
         ShowOnOffMessage(0x1410, g_TrackGame->mode.shadowsOn);
         return 1;
     }
-    if (TestInputEvent(0x57, 0, event, 0x80000000)) {
+    if (TestInputEvent(0x57, 0, event, kModifierNone)) {
         int level = g_TrackGame->mode.detailLevel - 1;
         if (level < 0)
             level = 0;
@@ -1036,7 +1037,7 @@ int BaseQuarryEvent::OnControlPress(ControlEvent* event, InputButtonState* entry
         }
         return 1;
     }
-    if (TestInputEvent(0x58, 0, event, 0x80000000)) {
+    if (TestInputEvent(0x58, 0, event, kModifierNone)) {
         int level = g_TrackGame->mode.detailLevel + 1;
         if (level >= 9)
             level = 9;
@@ -1065,7 +1066,7 @@ int BaseQuarryEvent::OnControlPress(ControlEvent* event, InputButtonState* entry
     if (g_TrackGame->testKey && g_TrackGame->debugOverlay) {
         if (s_DebugPage < 0)
             s_DebugPage = g_TrackGame->debugOverlay->NewPage();
-        if (TestInputEvent(0x1c, 0, event, 0x80)) {
+        if (TestInputEvent(0x1c, 0, event, kModifierDebug)) {
             g_TrackGame->debugOverlay->SetRowHighlight(s_DebugPage, s_DebugRow + 1, 0);
             s_DebugRow++;
             if (s_DebugRow > 10)
@@ -1085,8 +1086,8 @@ int BaseQuarryEvent::PrepareGeometry() {
             s_DebugPage = g_TrackGame->debugOverlay->NewPage();
         if (g_TrackGame->debugOverlay->shownPage == s_DebugPage) {
             char atmosphere[0x40];
-            int down = g_TrackGame->controlInterface->IsDeviceButtonDown(0xd0, 0, 0x80, 0);
-            int up = g_TrackGame->controlInterface->IsDeviceButtonDown(0xc8, 0, 0x80, 0);
+            int down = g_TrackGame->controlInterface->IsDeviceButtonDown(0xd0, 0, kModifierDebug, 0);
+            int up = g_TrackGame->controlInterface->IsDeviceButtonDown(0xc8, 0, kModifierDebug, 0);
             if (up || down) {
                 unsigned int sun = sunLight->PackedColor();
                 unsigned int ambient = ambientLight->PackedColor();

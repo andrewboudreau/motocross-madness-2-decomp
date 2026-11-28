@@ -6,6 +6,7 @@
 #include "vehicle/Vehicle.h"
 #include "collision/CollisionObject.h"
 #include "soultree/SoultreePhysicsCallees.h"
+#include "InputModifier.h"
 
 // The cross product goes through a named local. Without it (the slot 35 shape) VC6 loads
 // bodyForward.z / .y before bodyUp.x in the y and z terms; any extra live symbol in the
@@ -55,16 +56,16 @@ int Vehicle::ShouldBurstSteamEffect()
 
 int Vehicle::UnknownVirtualSlot78()
 {
-    if (inputMap->IsDeviceButtonDown(3, 2, 0x3f, 0) && !IsPovHatPressed(1))
+    if (inputMap->IsDeviceButtonDown(3, 2, kModifierAny, 0) && !IsPovHatPressed(1))
         return 1;
-    return inputMap->IsDeviceButtonDown(0x1f, 0, 0x3f, 0) != 0;
+    return inputMap->IsDeviceButtonDown(0x1f, 0, kModifierAny, 0) != 0;
 }
 
 int Vehicle::UnknownVirtualSlot79()
 {
-    if (inputMap->IsDeviceButtonDown(4, 2, 0x3f, 0) && !IsPovHatPressed(1))
+    if (inputMap->IsDeviceButtonDown(4, 2, kModifierAny, 0) && !IsPovHatPressed(1))
         return 1;
-    return inputMap->IsDeviceButtonDown(0x2d, 0, 0x3f, 0) != 0;
+    return inputMap->IsDeviceButtonDown(0x2d, 0, kModifierAny, 0) != 0;
 }
 
 void Vehicle::ApplyLeanCorrection(const Vec3*, const Vec3*) {}

@@ -106,6 +106,23 @@ enum D3DTextureMagFilter { D3DTFG_POINT = 1, D3DTFG_LINEAR = 2 };
 enum D3DTextureMinFilter { D3DTFN_POINT = 1, D3DTFN_LINEAR = 2 };
 enum D3DTextureMipFilter { D3DTFP_NONE = 1, D3DTFP_POINT = 2, D3DTFP_LINEAR = 3 };
 
+// D3DTEXTUREBLEND (VC98 D3DTYPES.H), the legacy D3DRENDERSTATE_TEXTUREMAPBLEND
+// modes: the `mode` of RenderTarget::SetTextureBlend. PCRenderTarget's body
+// (0x004c5740) handles exactly these values and sets texture stage 0 as each
+// legacy mode blends: DECAL and COPY select the texture; MODULATE multiplies
+// it by the diffuse colour, with the texture's or the diffuse alpha;
+// DECALALPHA blends by the texture alpha; MODULATEALPHA multiplies colour and
+// alpha; ADD adds the colours. Tier 2 (values and behaviour; the call is the
+// game's own wrapper, not an SDK method).
+enum D3DTextureBlend {
+    D3DTBLEND_DECAL = 1,
+    D3DTBLEND_MODULATE = 2,
+    D3DTBLEND_DECALALPHA = 3,
+    D3DTBLEND_MODULATEALPHA = 4,
+    D3DTBLEND_COPY = 7,
+    D3DTBLEND_ADD = 8
+};
+
 // D3DTRANSFORMSTATETYPE (SetTransform, device method 11).
 enum D3DTransformState {
     D3DTRANSFORMSTATE_WORLD = 1,

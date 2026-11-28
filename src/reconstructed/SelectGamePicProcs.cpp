@@ -14,6 +14,7 @@
 #include "../krusty2/motion/D3DIMSoultreeCharacter.h"
 
 #include "DialogEventKind.h"
+#include "UIControlType.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -162,12 +163,12 @@ int FillFileList(DirectoryList* directories, const char* directory, const char* 
     int index = 0;
     if (!dialog)
         dialog = g_TrackGame->ui->gui->FindInputDialog();
-    UIListBox* pictures = static_cast<UIListBox*>(dialog->FindControl(picture, 0));
+    UIListBox* pictures = static_cast<UIListBox*>(dialog->FindControl(picture, kControlAny));
     pictures->SetPartialRows(1);
     if (!append)
         pictures->RemoveAllRows();
     if (strcmp(listName, "")) {
-        list = static_cast<UIDropDownList*>(dialog->FindControl(listName, 0))->listPart;
+        list = static_cast<UIDropDownList*>(dialog->FindControl(listName, kControlAny))->listPart;
         if (!append)
             list->RemoveAllRows();
     }
@@ -499,7 +500,7 @@ void MultiPlayerDlg::SendSettings() {
     if (g_TrackGame->mode.maxOpponents < g_TrackGame->mode.raceSettings.multiplayerAiRacerCount)
         g_TrackGame->mode.raceSettings.multiplayerAiRacerCount = g_TrackGame->mode.maxOpponents;
     if (eventPage) {
-        UIListBox* list = static_cast<UIListBox*>(eventPage->FindControl("OpponentsListBox", 0));
+        UIListBox* list = static_cast<UIListBox*>(eventPage->FindControl("OpponentsListBox", kControlAny));
         if (list && list->rowCount - 1 != g_TrackGame->mode.maxOpponents) {
             int selection = list->GetSelectedRow();
             list->RemoveAllRows();
@@ -554,7 +555,7 @@ void MultiPlayerDlg::SendSettings() {
 
 // 0x004f2ec0
 int MultiPlayerDlg::CreateLobbyPlayer() {
-    UIControl* button = FindControl("ButRdyUser", 1);
+    UIControl* button = FindControl("ButRdyUser", kControlButton);
     button->SetFontColor(0x808080);
     return g_TrackGame->network->CreateLocalPlayer(g_TrackGame->mode.profileName) != 0;
 }
@@ -689,36 +690,36 @@ void MultiPlayerDlg::EnableReadyControls() {
         EnableGroup(0x3e8, 0);
     }
     if (g_LobbyLocalReady) {
-        FindControl("Options", 1)->SetEnabled(0);
-        FindControl("Joystick", 1)->SetEnabled(0);
-        FindControl("Help", 1)->SetEnabled(0);
+        FindControl("Options", kControlButton)->SetEnabled(0);
+        FindControl("Joystick", kControlButton)->SetEnabled(0);
+        FindControl("Help", kControlButton)->SetEnabled(0);
         if (bikeRiderPage) {
-            bikeRiderPage->FindControl("ButWrench", 0)->SetEnabled(0);
-            bikeRiderPage->FindControl("DDLBikes", 0)->SetEnabled(0);
-            bikeRiderPage->FindControl("BikeLeft", 0)->Show(0, 1);
-            bikeRiderPage->FindControl("BikeRight", 0)->Show(0, 1);
-            bikeRiderPage->FindControl("DDLEngineSize", 0)->SetEnabled(0);
-            static_cast<UIDropDownList*>(bikeRiderPage->FindControl("DDLEngineSize", 0))->GetButtonPart()->Show(0, 1);
+            bikeRiderPage->FindControl("ButWrench", kControlAny)->SetEnabled(0);
+            bikeRiderPage->FindControl("DDLBikes", kControlAny)->SetEnabled(0);
+            bikeRiderPage->FindControl("BikeLeft", kControlAny)->Show(0, 1);
+            bikeRiderPage->FindControl("BikeRight", kControlAny)->Show(0, 1);
+            bikeRiderPage->FindControl("DDLEngineSize", kControlAny)->SetEnabled(0);
+            static_cast<UIDropDownList*>(bikeRiderPage->FindControl("DDLEngineSize", kControlAny))->GetButtonPart()->Show(0, 1);
             if (g_TrackGame->network->isHost) {
-                bikeRiderPage->FindControl("LargestOpponentDropDown", 0)->SetEnabled(0);
-                static_cast<UIDropDownList*>(bikeRiderPage->FindControl("LargestOpponentDropDown", 0))->GetButtonPart()
+                bikeRiderPage->FindControl("LargestOpponentDropDown", kControlAny)->SetEnabled(0);
+                static_cast<UIDropDownList*>(bikeRiderPage->FindControl("LargestOpponentDropDown", kControlAny))->GetButtonPart()
                     ->Show(0, 1);
             }
         }
     } else {
-        FindControl("Options", 1)->SetEnabled(1);
-        FindControl("Joystick", 1)->SetEnabled(1);
-        FindControl("Help", 1)->SetEnabled(1);
+        FindControl("Options", kControlButton)->SetEnabled(1);
+        FindControl("Joystick", kControlButton)->SetEnabled(1);
+        FindControl("Help", kControlButton)->SetEnabled(1);
         if (bikeRiderPage) {
-            bikeRiderPage->FindControl("ButWrench", 0)->SetEnabled(1);
-            bikeRiderPage->FindControl("DDLBikes", 0)->SetEnabled(1);
-            bikeRiderPage->FindControl("BikeLeft", 0)->Show(1, 1);
-            bikeRiderPage->FindControl("BikeRight", 0)->Show(1, 1);
-            bikeRiderPage->FindControl("DDLEngineSize", 0)->SetEnabled(1);
-            static_cast<UIDropDownList*>(bikeRiderPage->FindControl("DDLEngineSize", 0))->GetButtonPart()->Show(1, 1);
+            bikeRiderPage->FindControl("ButWrench", kControlAny)->SetEnabled(1);
+            bikeRiderPage->FindControl("DDLBikes", kControlAny)->SetEnabled(1);
+            bikeRiderPage->FindControl("BikeLeft", kControlAny)->Show(1, 1);
+            bikeRiderPage->FindControl("BikeRight", kControlAny)->Show(1, 1);
+            bikeRiderPage->FindControl("DDLEngineSize", kControlAny)->SetEnabled(1);
+            static_cast<UIDropDownList*>(bikeRiderPage->FindControl("DDLEngineSize", kControlAny))->GetButtonPart()->Show(1, 1);
             if (g_TrackGame->network->isHost) {
-                bikeRiderPage->FindControl("LargestOpponentDropDown", 0)->SetEnabled(1);
-                static_cast<UIDropDownList*>(bikeRiderPage->FindControl("LargestOpponentDropDown", 0))->GetButtonPart()
+                bikeRiderPage->FindControl("LargestOpponentDropDown", kControlAny)->SetEnabled(1);
+                static_cast<UIDropDownList*>(bikeRiderPage->FindControl("LargestOpponentDropDown", kControlAny))->GetButtonPart()
                     ->Show(1, 1);
             }
         }
@@ -731,19 +732,19 @@ void MultiPlayerDlg::ResetReadyButtons() {
     char name[0x80];
     if (g_TrackGame->network->isHost) {
         ShowGroup(0x514, 1);
-        FindControl("Start", 0)->SetEnabled(1);
+        FindControl("Start", kControlAny)->SetEnabled(1);
     } else {
         ShowGroup(0x514, 0);
     }
     EnableReadyControls();
     g_TrackGame->LoadResourceString(0x610, text, 0x80);
-    UIControl* button = FindControl("ButRdyUser", 1);
+    UIControl* button = FindControl("ButRdyUser", kControlButton);
     button->SetText(text);
     if (g_TrackGame->network->isHost)
         g_TrackGame->LoadResourceString(0x925, text, 0x80);
     for (int i = 0; i < 7; i++) {
         sprintf(name, "ButRdyPlayer%d", i + 2);
-        button = FindControl(name, 1);
+        button = FindControl(name, kControlButton);
         button->SetText(text);
     }
 }
@@ -758,7 +759,7 @@ void MultiPlayerDlg::AddChatLine(int player, const char* text) {
     char line[0x60];
     char name[0x80];
     char system[0x80];
-    UIListBox* list = static_cast<UIListBox*>(FindControl("ListChat", 3));
+    UIListBox* list = static_cast<UIListBox*>(FindControl("ListChat", kControlListBox));
     if (!list)
         return;
     if (player != -1 && !g_TrackGame->network->GetPlayerName(player, name))
@@ -792,7 +793,7 @@ void MultiPlayerDlg::AddChatLine(int player, const char* text) {
 // 0x004f38a0
 void MultiPlayerDlg::SendChatLine() {
     ChatMessage message;
-    UIEditBox* edit = static_cast<UIEditBox*>(FindControl("EditChat", 0xb));
+    UIEditBox* edit = static_cast<UIEditBox*>(FindControl("EditChat", kControlEditBox));
     int length = strlen("");
     int count = length > 0x49 ? 0x49 : length;
     strncpy(message.text, "", count);
@@ -818,7 +819,7 @@ void MultiPlayerDlg::SendSystemChatLine(const char* text) {
     g_TrackGame->network->Send(
         0x92, &message, 0x4e, g_TrackGame->network->localPlayer, 0);
     AddChatLine(-1, message.text);
-    guiUser->RequestFocus(FindControl("EditChat", 0xb), 0, 0);
+    guiUser->RequestFocus(FindControl("EditChat", kControlEditBox), 0, 0);
 }
 
 // 0x004f3a10
@@ -846,7 +847,7 @@ int MultiPlayerDlg::OnNetworkMessage(int type, void* data, int from, int to, int
                 continue;
             char name[0x80];
             sprintf(name, "ButRdyPlayer%d", i + 2);
-            UIControl* button = FindControl(name, 1);
+            UIControl* button = FindControl(name, kControlButton);
             if (button) {
                 if (state->ready) {
                     button->SetFontColor(0xffffff);
@@ -882,7 +883,7 @@ int MultiPlayerDlg::OnNetworkMessage(int type, void* data, int from, int to, int
                 g_TrackGame->mode.racers[i + 1].lowestMessageDelay = delay;
             lobbySlots.SetSlot(from, state->requestedRacers);
             if (g_TrackGame->network->isHost && eventPage) {
-                UIListBox* list = static_cast<UIListBox*>(eventPage->FindControl("OpponentsListBox", 0));
+                UIListBox* list = static_cast<UIListBox*>(eventPage->FindControl("OpponentsListBox", kControlAny));
                 if (list && list->rowCount - 1 != g_TrackGame->mode.maxOpponents) {
                     int selection = list->GetSelectedRow();
                     list->RemoveAllRows();
@@ -953,7 +954,7 @@ int MultiPlayerDlg::OnNetworkMessage(int type, void* data, int from, int to, int
     } else if (type == DPSYS_DESTROYPLAYERORGROUP) {
         lobbySlots.FreeSlot(((DPMsgDestroyPlayerOrGroup*)data)->playerId);
         if (eventPage) {
-            UIListBox* list = static_cast<UIListBox*>(eventPage->FindControl("OpponentsListBox", 0));
+            UIListBox* list = static_cast<UIListBox*>(eventPage->FindControl("OpponentsListBox", kControlAny));
             if (g_TrackGame->network->isHost && list &&
                 list->rowCount - 1 != g_TrackGame->mode.maxOpponents) {
                 int selection = list->GetSelectedRow();
@@ -985,7 +986,7 @@ int MultiPlayerDlg::OnNetworkMessage(int type, void* data, int from, int to, int
         }
         lobbySlots.FreeSlot(kick->playerId);
         if (eventPage) {
-            UIListBox* list = static_cast<UIListBox*>(eventPage->FindControl("OpponentsListBox", 0));
+            UIListBox* list = static_cast<UIListBox*>(eventPage->FindControl("OpponentsListBox", kControlAny));
             if (g_TrackGame->network->isHost && list &&
                 list->rowCount - 1 != g_TrackGame->mode.maxOpponents) {
                 int selection = list->GetSelectedRow();
@@ -1022,19 +1023,19 @@ void MultiPlayerDlg::HandleEvent(DialogEvent* event) {
         raceInfoPage = 0;
         optionsPage = 0;
         sceneName[0] = 0;
-        UIMultiState* tab = static_cast<UIMultiState*>(FindControl("EventTab", 4));
+        UIMultiState* tab = static_cast<UIMultiState*>(FindControl("EventTab", kControlRadioButton));
         tab->SetStateTextFromResource(0, g_TrackGame->resourceInstance, 0x13e3);
         tab->SetStateTextFromResource(1, g_TrackGame->resourceInstance, 0x13e3);
         tab->SetTextAlign(0x22);
-        tab = static_cast<UIMultiState*>(FindControl("BikeRiderTab", 4));
+        tab = static_cast<UIMultiState*>(FindControl("BikeRiderTab", kControlRadioButton));
         tab->SetStateTextFromResource(0, g_TrackGame->resourceInstance, 0x13e4);
         tab->SetStateTextFromResource(1, g_TrackGame->resourceInstance, 0x13e4);
         tab->SetTextAlign(0x22);
-        tab = static_cast<UIMultiState*>(FindControl("RaceInfoTab", 4));
+        tab = static_cast<UIMultiState*>(FindControl("RaceInfoTab", kControlRadioButton));
         tab->SetStateTextFromResource(0, g_TrackGame->resourceInstance, 0x13e5);
         tab->SetStateTextFromResource(1, g_TrackGame->resourceInstance, 0x13e5);
         tab->SetTextAlign(0x22);
-        tab = static_cast<UIMultiState*>(FindControl("OptionsTab", 4));
+        tab = static_cast<UIMultiState*>(FindControl("OptionsTab", kControlRadioButton));
         tab->SetStateTextFromResource(0, g_TrackGame->resourceInstance, 0x1468);
         tab->SetStateTextFromResource(1, g_TrackGame->resourceInstance, 0x1468);
         tab->SetTextAlign(0x22);
@@ -1082,40 +1083,40 @@ void MultiPlayerDlg::HandleEvent(DialogEvent* event) {
         } else {
             g_UnknownGlobal689e04 = 2;
         }
-        UIListBox* chat = static_cast<UIListBox*>(FindControl("ListChat", 0));
+        UIListBox* chat = static_cast<UIListBox*>(FindControl("ListChat", kControlAny));
         chat->SetSelectable(0);
         chat->SetTextAlign(0x11);
-        UIEditBox* edit = (UIEditBox*)FindControl("EditChat", 0);
+        UIEditBox* edit = (UIEditBox*)FindControl("EditChat", kControlAny);
         edit->SetCapacity(0x3c);
         edit->SetTextAlign(0x11);
         edit->SetBackgroundColor(0xffffff);
         if (g_TrackGame->ui->currentMenu == 0x866 && !g_TrackGame->network->lobbyConnected)
             CreateLobbyPlayer();
         g_LobbyLocalReady = 0;
-        UIControl* user = FindControl("UserName", 0xc);
+        UIControl* user = FindControl("UserName", kControlStaticText);
         g_TrackGame->network->GetPlayerName(g_TrackGame->network->localPlayer, name);
         user->SetText(name);
         user->SetTextDrop(0);
         user->SetTextAlign(0x12);
-        UIControl* ready = FindControl("ButRdyUser", 0);
+        UIControl* ready = FindControl("ButRdyUser", kControlAny);
         ready->SetFontColor(0x808080);
         ready->SetTextAlign(0x12);
         for (i = 0; i < 7; i++) {
             sprintf(text, "ButRdyPlayer%d", i + 2);
-            UIControl* button = FindControl(text, 0);
+            UIControl* button = FindControl(text, kControlAny);
             button->SetFontColor(0x808080);
             button->SetTextAlign(0x12);
         }
         for (i = 0; i < 7; i++) {
             sprintf(text, "NamePlayer%d", i + 2);
-            UIControl* label = FindControl(text, 0);
+            UIControl* label = FindControl(text, kControlAny);
             label->SetTextDrop(0);
             label->SetTextAlign(0x12);
             g_LobbyRemoteReady[i] = 0;
             g_LobbyRemoteReadyAnnounced[i] = 0;
         }
         ResetReadyButtons();
-        chat = static_cast<UIListBox*>(FindControl("ListChat", 0));
+        chat = static_cast<UIListBox*>(FindControl("ListChat", kControlAny));
         chat->SetSelectable(0);
         EnableGroup(0x258, 0);
         EnableReadyControls();
@@ -1133,10 +1134,10 @@ void MultiPlayerDlg::HandleEvent(DialogEvent* event) {
             g_TrackGame->mode.lobbyPresetFlags = 0;
         }
         if (openingMenu == 0x88e || openingMenu == 0x868) {
-            static_cast<UIRadioButton*>(FindControl("RaceInfoTab", 4))->SelectInGroup(0);
+            static_cast<UIRadioButton*>(FindControl("RaceInfoTab", kControlRadioButton))->SelectInGroup(0);
             ShowPage(2);
         } else {
-            static_cast<UIRadioButton*>(FindControl("EventTab", 4))->SelectInGroup(0);
+            static_cast<UIRadioButton*>(FindControl("EventTab", kControlRadioButton))->SelectInGroup(0);
             ShowPage(0);
         }
         textColors[0] = 0xfeb97a;
@@ -1150,7 +1151,7 @@ void MultiPlayerDlg::HandleEvent(DialogEvent* event) {
             AddChatLine(-1, line);
         }
         AddTimer(0, 0x3e8, 0);
-        guiUser->RequestFocus(FindControl("EditChat", 0xb), 0, 0);
+        guiUser->RequestFocus(FindControl("EditChat", kControlEditBox), 0, 0);
         break;
     }
     case kDialogCommand:
@@ -1196,7 +1197,7 @@ void MultiPlayerDlg::HandleEvent(DialogEvent* event) {
             }
             if (g_LobbyReadyBlockReason == 2 || g_LobbyReadyBlockReason == 3)
                 ReportReadyCleared(g_LobbyReadyBlockReason);
-            UIControl* button = FindControl("ButRdyUser", 0);
+            UIControl* button = FindControl("ButRdyUser", kControlAny);
             if (g_LobbyLocalReady) {
                 char format[0x80];
                 char line[0x80];
@@ -1226,7 +1227,7 @@ void MultiPlayerDlg::HandleEvent(DialogEvent* event) {
                                    "Stunt Event: Donner Pass, or\n"
                                    "Nationals Race: A Voodoo Basin\n");
                     dialog->SetTextsOrResources("Trial Version", 0, prompt, 0, 0, 0, 0, 0x13e9, 0, 0);
-                    dialog->FindControl("TxtPrompt", 0)->wordWrap = 1;
+                    dialog->FindControl("TxtPrompt", kControlAny)->wordWrap = 1;
                     return;
                 }
                 memcpy(&g_TrackGame->mode.multiplayerSettings, &g_TrackGame->mode.raceSettings,
@@ -1239,7 +1240,7 @@ void MultiPlayerDlg::HandleEvent(DialogEvent* event) {
             }
         } else if (!_stricmp("ButChatSend", event->controlName)) {
             SendChatLine();
-            guiUser->RequestFocus(FindControl("EditChat", 0xb), 0, 0);
+            guiUser->RequestFocus(FindControl("EditChat", kControlEditBox), 0, 0);
         } else if (!_stricmp("ButRdyPlayer2", event->controlName)) {
             RemoveLobbyPlayer(0);
         } else if (!_stricmp("ButRdyPlayer3", event->controlName)) {
@@ -1264,19 +1265,19 @@ void MultiPlayerDlg::HandleEvent(DialogEvent* event) {
             g_TrackGame->mode.OpenHelp("MCM2HELP", 0);
         }
         if (_stricmp("Back", event->controlName) && _stricmp("Start", event->controlName))
-            guiUser->RequestFocus(FindControl("EditChat", 0xb), 0, 0);
+            guiUser->RequestFocus(FindControl("EditChat", kControlEditBox), 0, 0);
         break;
     case kDialogEditDone:
         _stricmp("EditChat", event->controlName);
         break;
-    case 11:
-        if (event->key == 0x2f) {
+    case 11: // UIControl::OnChar (0x00472320): event->key is the WM_CHAR character
+        if (event->key == '/') {
             UIControl* focus = guiUser->focusControl;
-            if (focus != FindControl("EditChat", 0))
-                guiUser->RequestFocus(FindControl("EditChat", 0xb), 0, 0);
+            if (focus != FindControl("EditChat", kControlAny))
+                guiUser->RequestFocus(FindControl("EditChat", kControlEditBox), 0, 0);
         }
-        if (event->key == 0xd) {
-            FindControl("ButChatSend", 0)->PlayControlSound(2, 0);
+        if (event->key == '\r') {
+            FindControl("ButChatSend", kControlAny)->PlayControlSound(2, 0);
             SendChatLine();
         }
         break;
@@ -1297,12 +1298,12 @@ void MultiPlayerDlg::HandleEvent(DialogEvent* event) {
         }
         for (i = 0; i < 7; i++) {
             sprintf(text, "NamePlayer%d", i + 2);
-            UIControl* label = FindControl(text, 0);
+            UIControl* label = FindControl(text, kControlAny);
             label->SetText(g_LobbyRemotePlayers[i].name);
         }
         for (i = 0; i < 7; i++) {
             sprintf(text, "ButRdyPlayer%d", i + 2);
-            UIControl* button = FindControl(text, 0);
+            UIControl* button = FindControl(text, kControlAny);
             if (!g_LobbyRemotePlayers[i].name[0])
                 button->SetFontColor(0x808080);
         }
@@ -1311,7 +1312,7 @@ void MultiPlayerDlg::HandleEvent(DialogEvent* event) {
         ResetReadyButtons();
         if (g_TrackGame->network->isHost) {
             int allReady = 1;
-            UIControl* start = FindControl("Start", 0);
+            UIControl* start = FindControl("Start", kControlAny);
             for (i = 0; i < g_LobbyRemotePlayerCount; i++) {
                 if (!g_LobbyRemoteReady[i])
                     allReady = 0;
@@ -1348,7 +1349,7 @@ void MultiPlayerDlg::HandleEvent(DialogEvent* event) {
                 bikeRiderPage->ApplyChosenBike();
             }
         } else if (event->code == 0x66) {
-            static_cast<UIRadioButton*>(FindControl("EventTab", 4))->SelectInGroup(0);
+            static_cast<UIRadioButton*>(FindControl("EventTab", kControlRadioButton))->SelectInGroup(0);
             ShowPage(0);
         }
         break;
@@ -1400,7 +1401,7 @@ void MultiPlayerDlg::ReportReadyCleared(int reason) {
         sprintf(value, text, g_TrackGame->mode.profileName);
         SendSystemChatLine(value);
     }
-    FindControl("ButRdyUser", 1)->SetFontColor(0x808080);
+    FindControl("ButRdyUser", kControlButton)->SetFontColor(0x808080);
 }
 
 // 0x004f5a00
@@ -1514,7 +1515,7 @@ int MPEventDlg::OnNetworkMessage(int type, void* data, int from, int to, int fla
         ApplyEventType();
         selectTrackByName = 1;
         UpdateBoundValues(0);
-        UIListBox* list = static_cast<UIListBox*>(FindControl("OpponentsListBox", 3));
+        UIListBox* list = static_cast<UIListBox*>(FindControl("OpponentsListBox", kControlListBox));
         if (g_TrackGame->mode.raceSettings.eventType != 4 && list->rowCount - 1 != g_TrackGame->mode.maxOpponents) {
             list->RemoveAllRows();
             for (int i = 0; i <= g_TrackGame->mode.maxOpponents; i++) {
@@ -1537,46 +1538,46 @@ int MPEventDlg::OnNetworkMessage(int type, void* data, int from, int to, int fla
 void MPEventDlg::ShowHostSettings() {
     char text[0x80];
     MultiPlayerDlg* parent = static_cast<MultiPlayerDlg*>(parentDialog);
-    UIListBox* list = static_cast<UIDropDownList*>(FindControl("DDLTextBox", 6))->listPart;
+    UIListBox* list = static_cast<UIDropDownList*>(FindControl("DDLTextBox", kControlDropDownList))->listPart;
     list->RemoveAllRows();
     list->AddRow(parent->sceneName, 0, 0);
     list->SelectRow(0);
-    list = static_cast<UIDropDownList*>(FindControl("EventTypeDropDown", 6))->listPart;
+    list = static_cast<UIDropDownList*>(FindControl("EventTypeDropDown", kControlDropDownList))->listPart;
     list->SelectRowByData(g_TrackGame->mode.raceSettings.eventType);
-    list = static_cast<UIDropDownList*>(FindControl("RaceModeDropDown", 6))->listPart;
+    list = static_cast<UIDropDownList*>(FindControl("RaceModeDropDown", kControlDropDownList))->listPart;
     list->SelectRowByData(g_TrackGame->mode.raceSettings.raceMode);
     if (g_TrackGame->mode.raceSettings.eventType == 4) {
-        FindControl("OpponentsControlBox", 5)->Show(0, 1);
-        UIMultiState* check = static_cast<UIMultiState*>(FindControl("ChkTagBall", 2));
+        FindControl("OpponentsControlBox", kControlStatic)->Show(0, 1);
+        UIMultiState* check = static_cast<UIMultiState*>(FindControl("ChkTagBall", kControlMultiState));
         check->Show(1, 1);
         check->SetCurrentState(g_TrackGame->mode.raceSettings.tagBall);
-        check = static_cast<UIMultiState*>(FindControl("ChkStuntMode", 2));
+        check = static_cast<UIMultiState*>(FindControl("ChkStuntMode", kControlMultiState));
         check->Show(1, 1);
         check->SetCurrentState(g_TrackGame->mode.raceSettings.stuntMode);
     } else {
-        FindControl("OpponentsControlBox", 5)->Show(1, 1);
-        UIListBox* opponents = static_cast<UIListBox*>(FindControl("OpponentsListBox", 3));
+        FindControl("OpponentsControlBox", kControlStatic)->Show(1, 1);
+        UIListBox* opponents = static_cast<UIListBox*>(FindControl("OpponentsListBox", kControlListBox));
         if (opponents) {
             opponents->RemoveAllRows();
             FormatDecimal(g_TrackGame->mode.raceSettings.multiplayerAiRacerCount, text);
             opponents->AddRow(text, g_TrackGame->mode.raceSettings.multiplayerAiRacerCount, 0);
         }
-        FindControl("ChkTagBall", 2)->Show(0, 1);
-        FindControl("ChkStuntMode", 2)->Show(0, 1);
+        FindControl("ChkTagBall", kControlMultiState)->Show(0, 1);
+        FindControl("ChkStuntMode", kControlMultiState)->Show(0, 1);
     }
     if (g_TrackGame->mode.raceSettings.raceMode != 2)
         g_TrackGame->mode.championshipInProgress = 0;
     if (g_TrackGame->mode.raceSettings.eventType != 0 && g_TrackGame->mode.raceSettings.eventType != 4) {
-        UIControl* label = FindControl("LapsLabel", 0xc);
+        UIControl* label = FindControl("LapsLabel", kControlStaticText);
         label->SetTextFromResource(g_TrackGame->resourceInstance, 0x929);
-        UIListBox* laps = static_cast<UIListBox*>(FindControl("LapsListBox", 3));
+        UIListBox* laps = static_cast<UIListBox*>(FindControl("LapsListBox", kControlListBox));
         laps->RemoveAllRows();
         FormatDecimal(g_TrackGame->mode.raceSettings.lapCount, text);
         laps->AddRow(text, g_TrackGame->mode.raceSettings.lapCount, 0);
     } else {
-        UIControl* label = FindControl("LapsLabel", 0xc);
+        UIControl* label = FindControl("LapsLabel", kControlStaticText);
         label->SetTextFromResource(g_TrackGame->resourceInstance, 0x92f);
-        UIListBox* laps = static_cast<UIListBox*>(FindControl("LapsListBox", 3));
+        UIListBox* laps = static_cast<UIListBox*>(FindControl("LapsListBox", kControlListBox));
         laps->RemoveAllRows();
         FormatMinutesSeconds(text, g_TrackGame->mode.raceSettings.timeLimitMinutes * 60.0f);
         laps->AddRow(text, (int)g_TrackGame->mode.raceSettings.timeLimitMinutes, 0);
@@ -1593,7 +1594,7 @@ void MPEventDlg::HandleEvent(DialogEvent* event) {
     case kDialogInit: {
         selectTrackByName = 0;
         RaceSettings* settings = &g_TrackGame->mode.raceSettings;
-        UIListBox* list = static_cast<UIDropDownList*>(FindControl("EventTypeDropDown", 6))->listPart;
+        UIListBox* list = static_cast<UIDropDownList*>(FindControl("EventTypeDropDown", kControlDropDownList))->listPart;
         g_TrackGame->LoadResourceString(0x13ed, text, 0x80);
         list->AddRow(text, 1, 0);
         g_TrackGame->LoadResourceString(0x13ee, text, 0x80);
@@ -1606,7 +1607,7 @@ void MPEventDlg::HandleEvent(DialogEvent* event) {
         list->AddRow(text, 3, 0);
         g_TrackGame->LoadResourceString(0x13f1, text, 0x80);
         list->SelectRowByData(settings->eventType);
-        list = static_cast<UIDropDownList*>(FindControl("RaceModeDropDown", 6))->listPart;
+        list = static_cast<UIDropDownList*>(FindControl("RaceModeDropDown", kControlDropDownList))->listPart;
         g_TrackGame->LoadResourceString(0x13f3, text, 0x80);
         list->AddRow(text, 0, 0);
         g_TrackGame->LoadResourceString(0x13f4, text, 0x80);
@@ -1614,13 +1615,13 @@ void MPEventDlg::HandleEvent(DialogEvent* event) {
         g_TrackGame->LoadResourceString(0x13f5, text, 0x80);
         list->AddRow(text, 2, 1);
         list->SelectRow(settings->raceMode);
-        FindControl("ChkTagBall", 0)->BindValue(&settings->tagBall);
-        FindControl("ChkStuntMode", 0)->BindValue(&settings->stuntMode);
+        FindControl("ChkTagBall", kControlAny)->BindValue(&settings->tagBall);
+        FindControl("ChkStuntMode", kControlAny)->BindValue(&settings->stuntMode);
         int count = g_TrackGame->mode.raceSettings.multiplayerAiRacerCount;
         UpdateBoundValues(0);
         ApplyEventType();
         EnableChangeableControls();
-        UIListBox* opponents = static_cast<UIListBox*>(FindControl("OpponentsListBox", 3));
+        UIListBox* opponents = static_cast<UIListBox*>(FindControl("OpponentsListBox", kControlListBox));
         if (g_TrackGame->network->isHost && settings->eventType != 4 &&
             opponents->rowCount - 1 != g_TrackGame->mode.maxOpponents) {
             opponents->RemoveAllRows();
@@ -1639,22 +1640,22 @@ void MPEventDlg::HandleEvent(DialogEvent* event) {
     }
     case kDialogCommand:
         if (!_stricmp("TrackLeft", event->controlName)) {
-            UIListBox* list = static_cast<UIDropDownList*>(FindControl("DDLTextBox", 6))->listPart;
+            UIListBox* list = static_cast<UIDropDownList*>(FindControl("DDLTextBox", kControlDropDownList))->listPart;
             int rows = list->rowCount;
             list->SelectRow((list->GetSelectedRow() + rows - 1) % rows);
             list->ReportClick(0);
         } else if (!_stricmp("TrackRight", event->controlName)) {
-            UIListBox* list = static_cast<UIDropDownList*>(FindControl("DDLTextBox", 6))->listPart;
+            UIListBox* list = static_cast<UIDropDownList*>(FindControl("DDLTextBox", kControlDropDownList))->listPart;
             int rows = list->rowCount;
             list->SelectRow((list->GetSelectedRow() + 1) % rows);
             list->ReportClick(0);
         } else if (!_stricmp("RacesLeftArrow", event->controlName) || !_stricmp("RacesRightArrow", event->controlName)) {
-            g_TrackGame->mode.raceSettings.races = static_cast<UIListBox*>(FindControl("RacesListBox", 3))->GetRowData(-1);
+            g_TrackGame->mode.raceSettings.races = static_cast<UIListBox*>(FindControl("RacesListBox", kControlListBox))->GetRowData(-1);
         }
         break;
     case kDialogListSelect:
         if (!_stricmp("RaceModeDropDown", event->controlName)) {
-            UIListBox* list = static_cast<UIDropDownList*>(FindControl("RaceModeDropDown", 6))->listPart;
+            UIListBox* list = static_cast<UIDropDownList*>(FindControl("RaceModeDropDown", kControlDropDownList))->listPart;
             g_TrackGame->mode.raceSettings.raceMode = list->GetRowData(-1);
             EnableChangeableControls();
             if (static_cast<UIListBox*>(event->control)->GetRowData(-1) != 2) {
@@ -1685,7 +1686,7 @@ void MPEventDlg::HandleEvent(DialogEvent* event) {
         break;
     case kDialogClose:
         if (g_TrackGame->mode.raceSettings.eventType != 4) {
-            UIListBox* opponents = static_cast<UIListBox*>(FindControl("OpponentsListBox", 3));
+            UIListBox* opponents = static_cast<UIListBox*>(FindControl("OpponentsListBox", kControlListBox));
             g_TrackGame->mode.raceSettings.multiplayerAiRacerCount = opponents->GetRowData(-1);
         } else
             g_TrackGame->mode.raceSettings.multiplayerAiRacerCount = 0;
@@ -1702,24 +1703,24 @@ void MPEventDlg::EnableChangeableControls() {
         ((UIControl*)control)->SetEnabled(enable);
     if (enable) {
         ShowGroup(0x141, 1);
-        static_cast<UIDropDownList*>(FindControl("EventTypeDropDown", 6))->GetButtonPart()->Show(1, 1);
-        static_cast<UIDropDownList*>(FindControl("RaceModeDropDown", 6))->GetButtonPart()->Show(1, 1);
+        static_cast<UIDropDownList*>(FindControl("EventTypeDropDown", kControlDropDownList))->GetButtonPart()->Show(1, 1);
+        static_cast<UIDropDownList*>(FindControl("RaceModeDropDown", kControlDropDownList))->GetButtonPart()->Show(1, 1);
     } else {
         ShowGroup(0x141, 0);
-        static_cast<UIDropDownList*>(FindControl("EventTypeDropDown", 6))->GetButtonPart()->Show(0, 1);
-        static_cast<UIDropDownList*>(FindControl("RaceModeDropDown", 6))->GetButtonPart()->Show(0, 1);
+        static_cast<UIDropDownList*>(FindControl("EventTypeDropDown", kControlDropDownList))->GetButtonPart()->Show(0, 1);
+        static_cast<UIDropDownList*>(FindControl("RaceModeDropDown", kControlDropDownList))->GetButtonPart()->Show(0, 1);
         if (g_TrackGame->network->isHost && !(g_TrackGame->mode.lobbyPresetFlags & 2)) {
-            FindControl("DDLTextBox", 6)->SetEnabled(1);
-            FindControl("TrackLeft", 0)->SetEnabled(1);
-            FindControl("TrackLeft", 0)->Show(1, 1);
-            FindControl("TrackRight", 0)->SetEnabled(1);
-            FindControl("TrackRight", 0)->Show(1, 1);
+            FindControl("DDLTextBox", kControlDropDownList)->SetEnabled(1);
+            FindControl("TrackLeft", kControlAny)->SetEnabled(1);
+            FindControl("TrackLeft", kControlAny)->Show(1, 1);
+            FindControl("TrackRight", kControlAny)->SetEnabled(1);
+            FindControl("TrackRight", kControlAny)->Show(1, 1);
         }
     }
-    UIListBox* list = static_cast<UIDropDownList*>(FindControl("RaceModeDropDown", 6))->listPart;
+    UIListBox* list = static_cast<UIDropDownList*>(FindControl("RaceModeDropDown", kControlDropDownList))->listPart;
     int mode = list->GetRowData(-1);
-    UIControl* lapsBox = FindControl("LapsControlBox", 5);
-    UIControl* racesBox = FindControl("RacesControlBox", 5);
+    UIControl* lapsBox = FindControl("LapsControlBox", kControlStatic);
+    UIControl* racesBox = FindControl("RacesControlBox", kControlStatic);
     switch (mode) {
     case 0:
         lapsBox->Show(0, 1);
@@ -1734,13 +1735,13 @@ void MPEventDlg::EnableChangeableControls() {
         racesBox->Show(1, 1);
         break;
     }
-    UIControl* racesLeft = FindControl("RacesLeftArrow", 9);
-    UIControl* racesRight = FindControl("RacesRightArrow", 0xa);
-    UIControl* opponentsLeft = FindControl("OpponentsLeftArrow", 0);
-    UIControl* opponentsRight = FindControl("OpponentsRightArrow", 0);
-    UIControl* racesLabel = FindControl("RacesLabel", 0xc);
-    UIListBox* races = static_cast<UIListBox*>(FindControl("RacesListBox", 3));
-    UIControl* opponents = FindControl("OpponentsListBox", 3);
+    UIControl* racesLeft = FindControl("RacesLeftArrow", kControlScrollUp);
+    UIControl* racesRight = FindControl("RacesRightArrow", kControlScrollDown);
+    UIControl* opponentsLeft = FindControl("OpponentsLeftArrow", kControlAny);
+    UIControl* opponentsRight = FindControl("OpponentsRightArrow", kControlAny);
+    UIControl* racesLabel = FindControl("RacesLabel", kControlStaticText);
+    UIListBox* races = static_cast<UIListBox*>(FindControl("RacesListBox", kControlListBox));
+    UIControl* opponents = FindControl("OpponentsListBox", kControlListBox);
     int selection;
     if (g_TrackGame->network->isHost && races->rowCount)
         selection = races->GetRowData(-1);
@@ -1781,23 +1782,23 @@ void MPEventDlg::ApplyEventType() {
     char text[0x100];
     if (g_TrackGame->network->isHost)
         g_LobbyReadyBlockReason = 0;
-    UIListBox* list = static_cast<UIDropDownList*>(FindControl("EventTypeDropDown", 6))->listPart;
+    UIListBox* list = static_cast<UIDropDownList*>(FindControl("EventTypeDropDown", kControlDropDownList))->listPart;
     int type = list->GetRowData(-1);
     int& eventType = g_TrackGame->mode.raceSettings.eventType;
     eventType = type;
-    FindControl("OpponentsListBox", 3);
-    UIListBox* laps = static_cast<UIListBox*>(FindControl("LapsListBox", 3));
-    FindControl("RacesListBox", 3);
-    UIControl* label = FindControl("LapsLabel", 0xc);
+    FindControl("OpponentsListBox", kControlListBox);
+    UIListBox* laps = static_cast<UIListBox*>(FindControl("LapsListBox", kControlListBox));
+    FindControl("RacesListBox", kControlListBox);
+    UIControl* label = FindControl("LapsLabel", kControlStaticText);
     label->SetTextFromResource(g_TrackGame->resourceInstance, 0x929);
     if (type != 4) {
-        FindControl("OpponentsControlBox", 5)->Show(1, 1);
-        FindControl("ChkTagBall", 2)->Show(0, 1);
-        FindControl("ChkStuntMode", 2)->Show(0, 1);
+        FindControl("OpponentsControlBox", kControlStatic)->Show(1, 1);
+        FindControl("ChkTagBall", kControlMultiState)->Show(0, 1);
+        FindControl("ChkStuntMode", kControlMultiState)->Show(0, 1);
     } else {
-        FindControl("OpponentsControlBox", 5)->Show(0, 1);
-        FindControl("ChkTagBall", 2)->Show(1, 1);
-        FindControl("ChkStuntMode", 2)->Show(1, 1);
+        FindControl("OpponentsControlBox", kControlStatic)->Show(0, 1);
+        FindControl("ChkTagBall", kControlMultiState)->Show(1, 1);
+        FindControl("ChkStuntMode", kControlMultiState)->Show(1, 1);
     }
     if (type != 0 && type != 4) {
         laps->RemoveAllRows();
@@ -1834,11 +1835,11 @@ void MPEventDlg::ApplyEventType() {
             g_TrackGame->mode.SelectSeries(type);
             FillTrackList(0, "PictureBox", "DDLTextBox", 0, this, 0);
         }
-        list = static_cast<UIDropDownList*>(FindControl("DDLTextBox", 6))->listPart;
+        list = static_cast<UIDropDownList*>(FindControl("DDLTextBox", kControlDropDownList))->listPart;
         list->SelectRowByText(g_TrackGame->mode.trackNames[type]);
     } else {
         MultiPlayerDlg* parent = static_cast<MultiPlayerDlg*>(parentDialog);
-        list = static_cast<UIDropDownList*>(FindControl("DDLTextBox", 6))->listPart;
+        list = static_cast<UIDropDownList*>(FindControl("DDLTextBox", kControlDropDownList))->listPart;
         list->RemoveAllRows();
         list->AddRow(parent->sceneName, 0, 0);
         list->SelectRow(0);
@@ -1853,13 +1854,13 @@ void MPEventDlg::SyncValues(int apply) {
         return;
     if (apply) {
         if (settings->eventType != 0 && settings->eventType != 4)
-            settings->lapCount = static_cast<UIListBox*>(FindControl("LapsListBox", 3))->GetRowData(-1);
+            settings->lapCount = static_cast<UIListBox*>(FindControl("LapsListBox", kControlListBox))->GetRowData(-1);
         else
-            settings->timeLimitMinutes = (float)static_cast<UIListBox*>(FindControl("LapsListBox", 3))->GetRowData(-1);
+            settings->timeLimitMinutes = (float)static_cast<UIListBox*>(FindControl("LapsListBox", kControlListBox))->GetRowData(-1);
         if (!g_TrackGame->mode.championshipInProgress)
-            settings->races = static_cast<UIListBox*>(FindControl("RacesListBox", 3))->GetRowData(-1);
+            settings->races = static_cast<UIListBox*>(FindControl("RacesListBox", kControlListBox))->GetRowData(-1);
         strcpy(settings->trackName, "");
-        UIListBox* list = static_cast<UIDropDownList*>(FindControl("DDLTextBox", 6))->listPart;
+        UIListBox* list = static_cast<UIDropDownList*>(FindControl("DDLTextBox", kControlDropDownList))->listPart;
         int index = list->GetRowData(-1);
         {
             char* name = g_TrackGame->ui->entries[index].fileName;
@@ -1874,28 +1875,28 @@ void MPEventDlg::SyncValues(int apply) {
         settings->trackFileSize = g_TrackGame->ui->entries[index].trackFileSize;
         strcpy(g_TrackGame->mode.trackNames[g_TrackGame->mode.raceSettings.eventType], list->GetRowText(-1));
         g_TrackGame->mode.trackIndices[g_TrackGame->mode.raceSettings.eventType] = g_TrackGame->mode.raceSettings.trackNumber;
-        list = static_cast<UIDropDownList*>(FindControl("EventTypeDropDown", 6))->listPart;
+        list = static_cast<UIDropDownList*>(FindControl("EventTypeDropDown", kControlDropDownList))->listPart;
         settings->eventType = list->GetRowData(-1);
-        list = static_cast<UIDropDownList*>(FindControl("RaceModeDropDown", 6))->listPart;
+        list = static_cast<UIDropDownList*>(FindControl("RaceModeDropDown", kControlDropDownList))->listPart;
         settings->raceMode = list->GetRowData(-1);
-        UIListBox* opponents = static_cast<UIListBox*>(FindControl("OpponentsListBox", 3));
+        UIListBox* opponents = static_cast<UIListBox*>(FindControl("OpponentsListBox", kControlListBox));
         if (settings->eventType != 4)
             g_TrackGame->mode.raceSettings.multiplayerAiRacerCount = opponents->GetRowData(-1);
         else
             g_TrackGame->mode.raceSettings.multiplayerAiRacerCount = 0;
     } else {
-        static_cast<UIListBox*>(FindControl("RacesListBox", 3))->SelectRowByData(settings->races);
-        UIListBox* laps = static_cast<UIListBox*>(FindControl("LapsListBox", 3));
+        static_cast<UIListBox*>(FindControl("RacesListBox", kControlListBox))->SelectRowByData(settings->races);
+        UIListBox* laps = static_cast<UIListBox*>(FindControl("LapsListBox", kControlListBox));
         if (settings->eventType != 0 && settings->eventType != 4)
             laps->SelectRowByData(settings->lapCount);
         else
             laps->SelectRowByData((int)settings->timeLimitMinutes);
-        UIListBox* list = static_cast<UIDropDownList*>(FindControl("EventTypeDropDown", 6))->listPart;
+        UIListBox* list = static_cast<UIDropDownList*>(FindControl("EventTypeDropDown", kControlDropDownList))->listPart;
         list->SelectRowByData(g_TrackGame->mode.raceSettings.eventType);
-        list = static_cast<UIDropDownList*>(FindControl("RaceModeDropDown", 6))->listPart;
+        list = static_cast<UIDropDownList*>(FindControl("RaceModeDropDown", kControlDropDownList))->listPart;
         list->SelectRowByData(g_TrackGame->mode.raceSettings.raceMode);
         if (g_TrackGame->network->lobbyConnected && selectTrackByName) {
-            list = static_cast<UIDropDownList*>(FindControl("DDLTextBox", 6))->listPart;
+            list = static_cast<UIDropDownList*>(FindControl("DDLTextBox", kControlDropDownList))->listPart;
             for (int i = 0; i < list->rowCount; i++) {
                 int row = list->GetRowData(i);
                 if (!_stricmp(g_TrackGame->ui->entries[row].fileName, settings->trackName)) {
@@ -1910,7 +1911,7 @@ void MPEventDlg::SyncValues(int apply) {
 // 0x004f75d0
 void MPEventDlg::ShowTrackPicture() {
     char path[0x104];
-    UIListBox* picture = static_cast<UIListBox*>(FindControl("PictureBox", 3));
+    UIListBox* picture = static_cast<UIListBox*>(FindControl("PictureBox", kControlListBox));
     picture->RemoveAllRows();
     g_TrackGame->mode.FindFileDirectory(g_TrackGame->mode.currentSeriesDirectory, g_TrackGame->mode.raceSettings.trackName,
                                                       "env", path);
@@ -1965,7 +1966,7 @@ void MPBikeRiderDlg::HandleEvent(DialogEvent* event) {
         riderChanged = 1;
         bikeChanged = 1;
         FillBikeRiderLists();
-        UIListBox* list = static_cast<UIDropDownList*>(FindControl("DDLEngineSize", 6))->listPart;
+        UIListBox* list = static_cast<UIDropDownList*>(FindControl("DDLEngineSize", kControlDropDownList))->listPart;
         list->RemoveAllRows();
         list->AddRow("125cc 2-stroke", 0, 0);
         list->AddRow("250cc 2-stroke", BikeClassOf(g_BikeClassEngineSizes[1]), 0);
@@ -1975,7 +1976,7 @@ void MPBikeRiderDlg::HandleEvent(DialogEvent* event) {
         list->SelectRowByData(
             BikeClassOf(((TrackGameGarageOptions*)g_TrackGame->mode.garageOptions)->engineSize));
         g_TrackGame->LoadResourceString(0x146a, format, 0x80);
-        list = static_cast<UIDropDownList*>(FindControl("LargestOpponentDropDown", 6))->listPart;
+        list = static_cast<UIDropDownList*>(FindControl("LargestOpponentDropDown", kControlDropDownList))->listPart;
         list->RemoveAllRows();
         sprintf(text, format, g_BikeClassEngineSizes[0]);
         list->AddRow(text, 0, 0);
@@ -1988,7 +1989,7 @@ void MPBikeRiderDlg::HandleEvent(DialogEvent* event) {
         sprintf(text, format, g_BikeClassEngineSizes[4]);
         list->AddRow(text, 4, 0);
         list->SelectRow(g_TrackGame->mode.raceSettings.maxBikeClass);
-        UIEditBox* edit = static_cast<UIEditBox*>(FindControl("EditPlateNumber", 0xb));
+        UIEditBox* edit = static_cast<UIEditBox*>(FindControl("EditPlateNumber", kControlEditBox));
         edit->SetAcceptedCharacters("0123456789");
         g_TrackGame->ui->ShowScene(this);
         Vector3* eye = &viewEye;
@@ -2016,11 +2017,11 @@ void MPBikeRiderDlg::HandleEvent(DialogEvent* event) {
         if (dialogBackground)
             previewRegion = dialogBackground->AllocRegion(1);
         if ((g_TrackGame->mode.lobbyPresetFlags & 4) || g_LobbyLocalReady) {
-            FindControl("ButWrench", 0)->SetEnabled(0);
-            FindControl("DDLBikes", 6)->SetEnabled(0);
-            FindControl("BikeLeft", 0)->Show(0, 1);
-            FindControl("BikeRight", 0)->Show(0, 1);
-            FindControl("DDLEngineSize", 6)->SetEnabled(0);
+            FindControl("ButWrench", kControlAny)->SetEnabled(0);
+            FindControl("DDLBikes", kControlDropDownList)->SetEnabled(0);
+            FindControl("BikeLeft", kControlAny)->Show(0, 1);
+            FindControl("BikeRight", kControlAny)->Show(0, 1);
+            FindControl("DDLEngineSize", kControlDropDownList)->SetEnabled(0);
         }
         EnableLargestOpponent();
         break;
@@ -2041,22 +2042,22 @@ void MPBikeRiderDlg::HandleEvent(DialogEvent* event) {
         break;
     case kDialogCommand:
         if (!_stricmp("BikeLeft", event->controlName)) {
-            UIListBox* list = static_cast<UIDropDownList*>(FindControl("DDLBikes", 6))->listPart;
+            UIListBox* list = static_cast<UIDropDownList*>(FindControl("DDLBikes", kControlDropDownList))->listPart;
             int rows = list->rowCount;
             list->SelectRow((list->GetSelectedRow() + rows - 1) % rows);
             list->ReportClick(0);
         } else if (!_stricmp("BikeRight", event->controlName)) {
-            UIListBox* list = static_cast<UIDropDownList*>(FindControl("DDLBikes", 6))->listPart;
+            UIListBox* list = static_cast<UIDropDownList*>(FindControl("DDLBikes", kControlDropDownList))->listPart;
             int rows = list->rowCount;
             list->SelectRow((list->GetSelectedRow() + 1) % rows);
             list->ReportClick(0);
         } else if (!_stricmp("RiderLeft", event->controlName)) {
-            UIListBox* list = static_cast<UIDropDownList*>(FindControl("DDLRiders", 6))->listPart;
+            UIListBox* list = static_cast<UIDropDownList*>(FindControl("DDLRiders", kControlDropDownList))->listPart;
             int rows = list->rowCount;
             list->SelectRow((list->GetSelectedRow() + rows - 1) % rows);
             list->ReportClick(0);
         } else if (!_stricmp("RiderRight", event->controlName)) {
-            UIListBox* list = static_cast<UIDropDownList*>(FindControl("DDLRiders", 6))->listPart;
+            UIListBox* list = static_cast<UIDropDownList*>(FindControl("DDLRiders", kControlDropDownList))->listPart;
             int rows = list->rowCount;
             list->SelectRow((list->GetSelectedRow() + 1) % rows);
             list->ReportClick(0);
@@ -2110,7 +2111,7 @@ void MPBikeRiderDlg::FillBikeRiderLists() {
     int rider = 0;
     char text[0x80];
     MPBikeRiderDlg* self = this;
-    UIListBox* list = static_cast<UIDropDownList*>(FindControl("DDLBikes", 6))->listPart;
+    UIListBox* list = static_cast<UIDropDownList*>(FindControl("DDLBikes", kControlDropDownList))->listPart;
     list->RemoveAllRows();
     for (int i = 0; i < g_TrackGame->ui->bikeCount; i++) {
         KrustyUIBikeRecord* entry = &g_TrackGame->ui->bikes[i];
@@ -2154,7 +2155,7 @@ void MPBikeRiderDlg::FillBikeRiderLists() {
     else
         list->SelectRow(0);
     list->Sort(1);
-    list = static_cast<UIDropDownList*>(self->FindControl("DDLRiders", 6))->listPart;
+    list = static_cast<UIDropDownList*>(self->FindControl("DDLRiders", kControlDropDownList))->listPart;
     list->RemoveAllRows();
     for (int j = 0; j < g_TrackGame->ui->riderCount; j++) {
         KrustyUIModelRecord* entry = &g_TrackGame->ui->riders[j];
@@ -2190,7 +2191,7 @@ int MPBikeRiderDlg::OnNetworkMessage(int type, void* data, int from, int to, int
 // 0x004f8650
 void MPBikeRiderDlg::ApplyLargestOpponentClass() {
     if (!g_TrackGame->network->isHost) {
-        UIListBox* list = static_cast<UIDropDownList*>(FindControl("LargestOpponentDropDown", 6))->listPart;
+        UIListBox* list = static_cast<UIDropDownList*>(FindControl("LargestOpponentDropDown", kControlDropDownList))->listPart;
         list->SelectRowByData(g_TrackGame->mode.raceSettings.maxBikeClass);
         if (BikeClassOf(((TrackGameGarageOptions*)g_TrackGame->mode.garageOptions)->engineSize) >
                 g_TrackGame->mode.raceSettings.maxBikeClass &&
@@ -2202,11 +2203,11 @@ void MPBikeRiderDlg::ApplyLargestOpponentClass() {
 // 0x004f8700
 void MPBikeRiderDlg::EnableLargestOpponent() {
     if (g_TrackGame->network->isHost) {
-        FindControl("LargestOpponentDropDown", 0)->SetEnabled(1);
-        static_cast<UIDropDownList*>(FindControl("LargestOpponentDropDown", 6))->GetButtonPart()->Show(1, 1);
+        FindControl("LargestOpponentDropDown", kControlAny)->SetEnabled(1);
+        static_cast<UIDropDownList*>(FindControl("LargestOpponentDropDown", kControlDropDownList))->GetButtonPart()->Show(1, 1);
     } else {
-        FindControl("LargestOpponentDropDown", 0)->SetEnabled(0);
-        static_cast<UIDropDownList*>(FindControl("LargestOpponentDropDown", 6))->GetButtonPart()->Show(0, 1);
+        FindControl("LargestOpponentDropDown", kControlAny)->SetEnabled(0);
+        static_cast<UIDropDownList*>(FindControl("LargestOpponentDropDown", kControlDropDownList))->GetButtonPart()->Show(0, 1);
     }
 }
 
@@ -2259,7 +2260,7 @@ int MPBikeRiderDlg::Tick(float frameTime) {
     g_TrackGame->ui->riderPreview->AdvanceMotionInterpolated(frameTime, 0, 0);
     g_TrackGame->ui->garageCharacter->AdvanceMotionInterpolated(frameTime, 0, 0);
     if (idleMotionPlaying && rand() % 200 == 1) {
-        UIListBox* bikes = static_cast<UIDropDownList*>(FindControl("DDLBikes", 6))->listPart;
+        UIListBox* bikes = static_cast<UIDropDownList*>(FindControl("DDLBikes", kControlDropDownList))->listPart;
         bikes->GetRowData(-1);
         switch (rand() % 3) {
         case 0:
@@ -2275,7 +2276,7 @@ int MPBikeRiderDlg::Tick(float frameTime) {
         idleMotionPlaying = 0;
     }
     if (!idleMotionPlaying && g_TrackGame->ui->riderPreview->motionStopped) {
-        UIListBox* bikes = static_cast<UIDropDownList*>(FindControl("DDLBikes", 6))->listPart;
+        UIListBox* bikes = static_cast<UIDropDownList*>(FindControl("DDLBikes", kControlDropDownList))->listPart;
         KrustyUI* ui = g_TrackGame->ui;
         KrustyUIModelRecord* model =
             &ui->manufacturers[ui->bikes[bikes->GetRowData(-1)].manufacturer];
@@ -2291,7 +2292,7 @@ int MPBikeRiderDlg::Tick(float frameTime) {
 // 0x004f8d20
 void MPBikeRiderDlg::ApplyChosenBike() {
     char text[12];
-    UIListBox* bikes = static_cast<UIDropDownList*>(FindControl("DDLBikes", 6))->listPart;
+    UIListBox* bikes = static_cast<UIDropDownList*>(FindControl("DDLBikes", kControlDropDownList))->listPart;
     KrustyUI* ui = g_TrackGame->ui;
     KrustyUIBikeRecord* bike = &ui->bikes[bikes->GetRowData(-1)];
     KrustyUIModelRecord* model = &ui->manufacturers[bike->manufacturer];
@@ -2304,27 +2305,27 @@ void MPBikeRiderDlg::ApplyChosenBike() {
     model->uiModel->Enable();
     bikeChanged = 1;
     if (bike->engineSizeSelectable) {
-        UIControl* engine = FindControl("DDLEngineSize", 0);
+        UIControl* engine = FindControl("DDLEngineSize", kControlAny);
         if (!engine->shown) {
             engine->Show(1, 1);
-            FindControl("TxtEngineSize", 0)->Show(1, 1);
+            FindControl("TxtEngineSize", kControlAny)->Show(1, 1);
             if (dialogBackground)
                 dialogBackground->MarkAllDirty();
             if (g_LobbyLocalReady)
                 engine->SetEnabled(0);
         }
     } else {
-        UIControl* engine = FindControl("DDLEngineSize", 0);
+        UIControl* engine = FindControl("DDLEngineSize", kControlAny);
         if (engine->shown) {
             engine->Show(0, 1);
-            FindControl("TxtEngineSize", 0)->Show(0, 1);
+            FindControl("TxtEngineSize", kControlAny)->Show(0, 1);
             if (dialogBackground)
                 dialogBackground->MarkAllDirty();
         }
     }
     g_TrackGame->mode.racerChoice.bikeIndex = bikes->GetRowData(-1);
     if (bike->engineSizeSelectable) {
-        UIListBox* sizes = static_cast<UIDropDownList*>(FindControl("DDLEngineSize", 6))->listPart;
+        UIListBox* sizes = static_cast<UIDropDownList*>(FindControl("DDLEngineSize", kControlDropDownList))->listPart;
         int size = sizes->GetRowData(-1);
         UNKNOWN_GARAGE_SETTINGS->engineSize = g_BikeClassEngineSizes[size];
         UNKNOWN_GARAGE_SETTINGS->fourStroke = size == 2 || size == 4 ? 1 : 0;
@@ -2340,7 +2341,7 @@ void MPBikeRiderDlg::ApplyChosenBike() {
         int bikeClass = BikeClassOf(UNKNOWN_GARAGE_SETTINGS->engineSize);
         UNKNOWN_APPLY_BIKE_CLASS(bikeClass, i);
     }
-    UIEditBox* plate = static_cast<UIEditBox*>(FindControl("EditPlateNumber", 0xb));
+    UIEditBox* plate = static_cast<UIEditBox*>(FindControl("EditPlateNumber", kControlEditBox));
     if (g_TrackGame->mode.lobbyRank > 0 && g_TrackGame->mode.lobbyRank < 101) {
         g_TrackGame->mode.plateNumber = g_TrackGame->mode.lobbyRank;
         sprintf(text, "%d", g_TrackGame->mode.plateNumber);
@@ -2360,7 +2361,7 @@ void MPBikeRiderDlg::SyncValues(int apply) {
         strncpy(g_TrackGame->mode.racerChoice.bikeModel, "", count);
         g_TrackGame->mode.racerChoice.bikeModel[count] = 0;
     }
-    UIListBox* list = static_cast<UIDropDownList*>(FindControl("DDLBikes", 6))->listPart;
+    UIListBox* list = static_cast<UIDropDownList*>(FindControl("DDLBikes", kControlDropDownList))->listPart;
     int bike = list->GetRowData(-1);
     {
         KrustyUIBikeRecord* bikes = g_TrackGame->ui->bikes;
@@ -2383,7 +2384,7 @@ void MPBikeRiderDlg::SyncValues(int apply) {
         strncpy(g_TrackGame->mode.racerChoice.riderName, "", count);
         g_TrackGame->mode.racerChoice.riderName[count] = 0;
     }
-    list = static_cast<UIDropDownList*>(FindControl("DDLRiders", 6))->listPart;
+    list = static_cast<UIDropDownList*>(FindControl("DDLRiders", kControlDropDownList))->listPart;
     int rider = list->GetRowData(-1);
     {
         char* name = g_TrackGame->ui->riders[rider].modelFile;
@@ -2403,13 +2404,13 @@ void MPOptionsDlg::HandleEvent(DialogEvent* event) {
             event->control->SyncBoundValue(1);
         break;
     case kDialogInit: {
-        FindControl("FastFinishesCheckBox", 0)->BindValue(&g_TrackGame->mode.raceSettings.shortTimeLimit);
-        FindControl("ChkTreeCollision", 0)->BindValue(&g_TrackGame->mode.raceSettings.treeCollision);
-        FindControl("ChkRiderCollision", 0)->BindValue(&g_TrackGame->mode.raceSettings.riderCollision);
-        FindControl("RadLODEasy", 0)->BindValue(&g_TrackGame->mode.difficulty);
-        FindControl("ChkRecordRace", 0)->Show(0, 1);
-        static_cast<UIEditBox*>(FindControl("EditMaxAIBikes", 0xb))->SetAcceptedCharacters("0123456789");
-        UIEditBox* edit = static_cast<UIEditBox*>(FindControl("EditMaxAIBikes", 0xb));
+        FindControl("FastFinishesCheckBox", kControlAny)->BindValue(&g_TrackGame->mode.raceSettings.shortTimeLimit);
+        FindControl("ChkTreeCollision", kControlAny)->BindValue(&g_TrackGame->mode.raceSettings.treeCollision);
+        FindControl("ChkRiderCollision", kControlAny)->BindValue(&g_TrackGame->mode.raceSettings.riderCollision);
+        FindControl("RadLODEasy", kControlAny)->BindValue(&g_TrackGame->mode.difficulty);
+        FindControl("ChkRecordRace", kControlAny)->Show(0, 1);
+        static_cast<UIEditBox*>(FindControl("EditMaxAIBikes", kControlEditBox))->SetAcceptedCharacters("0123456789");
+        UIEditBox* edit = static_cast<UIEditBox*>(FindControl("EditMaxAIBikes", kControlEditBox));
         edit->SetEditText(_itoa(g_TrackGame->mode.maxAIBikes, text, 10));
         UpdateBoundValues(0);
         EnableHostOptions();
@@ -2417,7 +2418,7 @@ void MPOptionsDlg::HandleEvent(DialogEvent* event) {
     }
     case kDialogClose:
     {
-        UIEditBox* edit = static_cast<UIEditBox*>(FindControl("EditMaxAIBikes", 0xb));
+        UIEditBox* edit = static_cast<UIEditBox*>(FindControl("EditMaxAIBikes", kControlEditBox));
         g_TrackGame->mode.maxAIBikes = atoi(edit->GetEditText(text, 0x80));
     }
         break;
@@ -2447,9 +2448,9 @@ void MPOptionsDlg::EnableHostOptions() {
     EnableGroup(0x3f3, g_TrackGame->network->isHost &&
                                      !g_TrackGame->mode.lobbyPresetFlags);
     if (g_TrackGame->mode.raceSettings.eventType == 4)
-        FindControl("ChkRecordRace", 0)->SetEnabled(0);
+        FindControl("ChkRecordRace", kControlAny)->SetEnabled(0);
     else
-        FindControl("ChkRecordRace", 0)->SetEnabled(1);
+        FindControl("ChkRecordRace", kControlAny)->SetEnabled(1);
 }
 
 // Retail's MPBikeRiderDlg vtable
@@ -2483,7 +2484,7 @@ void MPBikeRiderDlg::MarkPendingRelease()
 int MPBikeRiderDlg::RenderPre3D()
 {
     if (bikeChanged) {
-        UIListBox* list = static_cast<UIDropDownList*>(FindControl("DDLBikes", 6))->listPart;
+        UIListBox* list = static_cast<UIDropDownList*>(FindControl("DDLBikes", kControlDropDownList))->listPart;
         KrustyUI* ui = g_TrackGame->ui;
         int bike = list->GetRowData(-1);
         KrustyUIBikeRecord* entry = &ui->bikes[bike];
@@ -2492,7 +2493,7 @@ int MPBikeRiderDlg::RenderPre3D()
         bikeChanged = 0;
     }
     if (riderChanged) {
-        UIListBox* list = static_cast<UIDropDownList*>(FindControl("DDLRiders", 6))->listPart;
+        UIListBox* list = static_cast<UIDropDownList*>(FindControl("DDLRiders", kControlDropDownList))->listPart;
         KrustyUI* ui = g_TrackGame->ui;
         KrustyUIModelRecord* rider = &ui->riders[list->GetRowData(-1)];
         reinterpret_cast<D3DIMSoultreeObject*>(ui->riderPreview->modelNode)

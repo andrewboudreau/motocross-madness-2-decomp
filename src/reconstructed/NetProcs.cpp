@@ -1,6 +1,9 @@
 #include "NetProcs.h"
 
 #include "DialogEventKind.h"
+#include "UIControlType.h"
+#include "UITextAlign.h"
+#include "DialogShowFlags.h"
 
 #include <stdio.h>
 #include <string.h>
@@ -35,7 +38,7 @@ static const char kSessionNameCharacters[] =
 
 // 0x004ae460
 void JoinSelectedSession(DialogEvent* event) {
-    int selection = static_cast<UIListBox*>(event->dialog->FindControl("LstSessions", 0))->GetSelectedRow();
+    int selection = static_cast<UIListBox*>(event->dialog->FindControl("LstSessions", kControlAny))->GetSelectedRow();
     g_TrackGame->mode.selectedSession = selection;
     if (selection != -1 && event->dialog &&
         static_cast<HostJoinDlg*>(event->dialog)->openingMenu != kMenuHostJoin85d &&
@@ -53,12 +56,12 @@ void JoinSelectedSession(DialogEvent* event) {
 void HostJoinDlg::HandleEvent(DialogEvent* event) {
     switch (event->kind) {
     case kDialogInit: {
-        UIListBox* control = static_cast<UIListBox*>(FindControl("ButJoin", 0));
+        UIListBox* control = static_cast<UIListBox*>(FindControl("ButJoin", kControlAny));
         if (openingMenu != kMenuHostJoin85d) {
             control->SetEnabled(0);
             control->SetFontColor(0x808080);
         }
-        control = static_cast<UIListBox*>(FindControl("LstSessions", 0));
+        control = static_cast<UIListBox*>(FindControl("LstSessions", kControlAny));
         control->SetRowTextColor(0xfeb97a, -1);
         control->SetSelectColor(0xffffff);
         control->SetSelectBoxColor(0xfeb97a);
@@ -78,7 +81,7 @@ void HostJoinDlg::HandleEvent(DialogEvent* event) {
     case kDialogCommand:
         if (!_stricmp("ButHost", event->controlName)) {
             SessionDlg* dialog = new(__FILE__, 110) SessionDlg;
-            guiManager->ShowDialog(dialog, 300, 4, 0,
+            guiManager->ShowDialog(dialog, 300, kShowModalGrab, 0,
                                               this, 0, 0, 1);
         } else if (!_stricmp("ButJoin", event->controlName)) {
             UpdateBoundValues(1);
@@ -94,7 +97,7 @@ void HostJoinDlg::HandleEvent(DialogEvent* event) {
         }
         break;
     case kDialogTimer: {
-        UIListBox* list = static_cast<UIListBox*>(FindControl("LstSessions", 0));
+        UIListBox* list = static_cast<UIListBox*>(FindControl("LstSessions", kControlAny));
         int selection = list->GetRowData(-1);
         list->RemoveAllRows();
         g_SessionListCount = 0;
@@ -111,11 +114,11 @@ void HostJoinDlg::HandleEvent(DialogEvent* event) {
         }
         list->SelectRowByData(selection);
         if (!g_SessionListCount) {
-            UIControl* join = FindControl("ButJoin", 0);
+            UIControl* join = FindControl("ButJoin", kControlAny);
             join->SetEnabled(0);
             join->SetFontColor(0x808080);
         } else {
-            UIControl* join = FindControl("ButJoin", 0);
+            UIControl* join = FindControl("ButJoin", kControlAny);
             join->SetEnabled(1);
             join->SetFontColor(0xffffff);
         }
@@ -186,7 +189,7 @@ void SerialPopupDlg::HandleEvent(DialogEvent* event) {
         }
         break;
     case kDialogInit: {
-        UIMultiState* control = static_cast<UIMultiState*>(FindControl("ButPort", 2));
+        UIMultiState* control = static_cast<UIMultiState*>(FindControl("ButPort", kControlMultiState));
         control->SetStateCount(4);
         control->SetStateTextFromResource(0, g_TrackGame->resourceInstance, 0x147b);
         control->SetStateTextFromResource(1, g_TrackGame->resourceInstance, 0x147c);
@@ -195,7 +198,7 @@ void SerialPopupDlg::HandleEvent(DialogEvent* event) {
         g_SerialSettings.port = 0;
         control->BindValue(&g_SerialSettings.port);
 
-        control = static_cast<UIMultiState*>(FindControl("ButBaud", 2));
+        control = static_cast<UIMultiState*>(FindControl("ButBaud", kControlMultiState));
         control->SetStateCount(10);
         for (int i = 0; i < 10; i++) {
             sprintf(text, "%d", g_SerialBaudRates[i]);
@@ -204,7 +207,7 @@ void SerialPopupDlg::HandleEvent(DialogEvent* event) {
         g_SerialSettings.baudRate = 6;
         control->BindValue(&g_SerialSettings.baudRate);
 
-        control = static_cast<UIMultiState*>(FindControl("ButStop", 2));
+        control = static_cast<UIMultiState*>(FindControl("ButStop", kControlMultiState));
         control->SetStateCount(3);
         control->SetStateTextFromResource(0, g_TrackGame->resourceInstance, 0x1478);
         control->SetStateTextFromResource(1, g_TrackGame->resourceInstance, 0x1479);
@@ -212,7 +215,7 @@ void SerialPopupDlg::HandleEvent(DialogEvent* event) {
         g_SerialSettings.stopBits = 0;
         control->BindValue(&g_SerialSettings.stopBits);
 
-        control = static_cast<UIMultiState*>(FindControl("ButParity", 2));
+        control = static_cast<UIMultiState*>(FindControl("ButParity", kControlMultiState));
         control->SetStateCount(4);
         control->SetStateTextFromResource(0, g_TrackGame->resourceInstance, 0x146f);
         control->SetStateTextFromResource(1, g_TrackGame->resourceInstance, 0x1470);
@@ -221,7 +224,7 @@ void SerialPopupDlg::HandleEvent(DialogEvent* event) {
         g_SerialSettings.parity = 0;
         control->BindValue(&g_SerialSettings.parity);
 
-        control = static_cast<UIMultiState*>(FindControl("ButFlow", 2));
+        control = static_cast<UIMultiState*>(FindControl("ButFlow", kControlMultiState));
         control->SetStateCount(5);
         control->SetStateTextFromResource(0, g_TrackGame->resourceInstance, 0x1474);
         control->SetStateTextFromResource(1, g_TrackGame->resourceInstance, 0x1473);
@@ -255,16 +258,16 @@ void TCPAddressDlg::HandleEvent(DialogEvent* event) {
             HandleMenuOk(0xd9, event);
         break;
     case kDialogInit: {
-        UIControl* control = FindControl("TitleText", 0);
+        UIControl* control = FindControl("TitleText", kControlAny);
         control->SetTextFromResource(g_TrackGame->resourceInstance, 0x898);
-        control = FindControl("OkButton", 0);
+        control = FindControl("OkButton", kControlAny);
         control->SetTextFromResource(g_TrackGame->resourceInstance, 0x13e9);
-        control = FindControl("CancelButton", 0);
+        control = FindControl("CancelButton", kControlAny);
         control->SetTextFromResource(g_TrackGame->resourceInstance, 0x13dc);
-        control = FindControl("TxtPrompt", 12);
+        control = FindControl("TxtPrompt", kControlStaticText);
         control->wordWrap = 1;
         control->SetTextFromResource(g_TrackGame->resourceInstance, 0x899);
-        control = FindControl("EditBox", 0);
+        control = FindControl("EditBox", kControlAny);
         guiUser->RequestFocus(control, 0, 0);
         break;
     }
@@ -302,12 +305,12 @@ void SessionDlg::HandleEvent(DialogEvent* event) {
             HandleMenuOk(300, event);
         break;
     case kDialogInit: {
-        FindControl("TitleText", 12)->SetTextFromResource(g_TrackGame->resourceInstance, 0x911);
-        UIEditBox* control = static_cast<UIEditBox*>(FindControl("OKButton", 0));
+        FindControl("TitleText", kControlStaticText)->SetTextFromResource(g_TrackGame->resourceInstance, 0x911);
+        UIEditBox* control = static_cast<UIEditBox*>(FindControl("OKButton", kControlAny));
         control->SetTextFromResource(g_TrackGame->resourceInstance, 0x13e9);
-        control = static_cast<UIEditBox*>(FindControl("CancelButton", 0));
+        control = static_cast<UIEditBox*>(FindControl("CancelButton", kControlAny));
         control->SetTextFromResource(g_TrackGame->resourceInstance, 0x13dc);
-        control = static_cast<UIEditBox*>(FindControl("EditBox", 0));
+        control = static_cast<UIEditBox*>(FindControl("EditBox", kControlAny));
         control->SetCapacity(11);
         control->SetEditText(g_TrackGame->mode.playerName);
         control->SetAcceptedCharacters(kSessionNameCharacters);
@@ -329,7 +332,7 @@ void WaitOrCallDlg::HandleEvent(DialogEvent* event) {
             return;
         } else if (!_stricmp("ButLeft", event->controlName)) {
             SessionDlg* dialog = new(__FILE__, 448) SessionDlg;
-            guiManager->ShowDialog(dialog, 300, 4, 0,
+            guiManager->ShowDialog(dialog, 300, kShowModalGrab, 0,
                                               this, 0, 0, 1);
             return;
         } else if (!_stricmp("ButMiddle", event->controlName)) {
@@ -352,12 +355,12 @@ void WaitOrCallDlg::HandleEvent(DialogEvent* event) {
         }
         break;
     case kDialogInit: {
-        FindControl("TitleText", 12)->SetTextFromResource(g_TrackGame->resourceInstance, 0x952);
-        UIControl* control = FindControl("ButRight", 0);
+        FindControl("TitleText", kControlStaticText)->SetTextFromResource(g_TrackGame->resourceInstance, 0x952);
+        UIControl* control = FindControl("ButRight", kControlAny);
         control->SetTextFromResource(g_TrackGame->resourceInstance, 0x13dc);
-        control = FindControl("ButLeft", 0);
+        control = FindControl("ButLeft", kControlAny);
         control->SetTextFromResource(g_TrackGame->resourceInstance, 0x950);
-        control = FindControl("ButMiddle", 0);
+        control = FindControl("ButMiddle", kControlAny);
         control->SetTextFromResource(g_TrackGame->resourceInstance, 0x951);
         return;
     }
@@ -389,18 +392,18 @@ void ConnectErrorDlg::HandleEvent(DialogEvent* event) {
             HandleMenuOk(0x1f9, event);
         break;
     case kDialogInit: {
-        UIControl* control = FindControl("TitleText", 0);
-        control->SetTextAlign(10);
+        UIControl* control = FindControl("TitleText", kControlAny);
+        control->SetTextAlign(kTextAlignCenter | kTextAlignTop);
         control->SetTextFromResource(g_TrackGame->resourceInstance, 0x13c2);
-        control = FindControl("ButLeft", 1);
+        control = FindControl("ButLeft", kControlButton);
         control->Show(0, 1);
         control->keyBind = 0;
-        control = FindControl("ButRight", 0);
+        control = FindControl("ButRight", kControlAny);
         control->Show(0, 1);
-        control = FindControl("ButMiddle", 0);
+        control = FindControl("ButMiddle", kControlAny);
         control->SetTextFromResource(g_TrackGame->resourceInstance, 0x13e9);
         control->keyBind = 0x1c;
-        control = FindControl("TxtPrompt", 12);
+        control = FindControl("TxtPrompt", kControlStaticText);
         control->wordWrap = 1;
         control->SetTextFromResource(g_TrackGame->resourceInstance, 0x13c9);
         break;
@@ -419,15 +422,15 @@ void PlayerRemovedDlg::HandleEvent(DialogEvent* event) {
         }
         break;
     case kDialogInit: {
-        UIControl* control = FindControl("ButLeft", 1);
+        UIControl* control = FindControl("ButLeft", kControlButton);
         control->Show(0, 1);
         control->keyBind = 0;
-        control = FindControl("ButMiddle", 1);
+        control = FindControl("ButMiddle", kControlButton);
         control->Show(0, 1);
-        control = FindControl("ButRight", 1);
+        control = FindControl("ButRight", kControlButton);
         control->SetTextFromResource(g_TrackGame->resourceInstance, 0x13e9);
         control->keyBind = 0x1c;
-        control = FindControl("TitleText", 12);
+        control = FindControl("TitleText", kControlStaticText);
         control->SetTextFromResource(g_TrackGame->resourceInstance, 0x13d1);
         break;
     }

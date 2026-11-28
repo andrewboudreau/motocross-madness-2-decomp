@@ -8,6 +8,8 @@
 
 #include "GUIManager.h"
 #include "GameUi.h"
+#include "UIControlType.h"
+#include "DialogShowFlags.h"
 
 #include "BackgroundImage.h"
 #include "Camera.h"
@@ -353,21 +355,21 @@ UIDialog* GUIManager::ShowDialog(UIDialog* dialog, int menu, int flags, CameraRe
     CameraRect screen;
     CameraRect* rect;
 
-    if (!(flags & 4) && !(flags & 2)) {
+    if (!(flags & kShowModalGrab) && !(flags & kShowModal)) {
         if (!FindInputDialog() || !FindInputDialog()->isModal)
             ReleaseBackgroundGrab();
     } else {
         rect = 0;
-        if (flags & 0x10) {
+        if (flags & kShowFullScreen) {
             screen.left = screen.top = 0;
             screen.right = ((RenderTarget*)renderContext)->targetWidth;
             screen.bottom = ((RenderTarget*)renderContext)->targetHeight;
             rect = &screen;
         }
         if (parent)
-            parent->SetModalPause(1, flags & 8, rect);
-        else if ((flags & 4) && (flags & 0x10))
-            GrabBackground(flags & 8);
+            parent->SetModalPause(1, flags & kShowDim, rect);
+        else if ((flags & kShowModalGrab) && (flags & kShowFullScreen))
+            GrabBackground(flags & kShowDim);
     }
     if (wait)
         RecreateCursors(waitCursorImage, paletteChanged == 0);
@@ -388,7 +390,7 @@ void GUIManager::AttachDialog(UIDialog* dialog, int initParam, int wait) {
     int visible = dialog->isEnabled;
 
     dialog->SetShown(0);
-    if (dialog->parentDialog && (dialog->showFlags & 1))
+    if (dialog->parentDialog && (dialog->showFlags & kShowInParent))
         dialog->parentDialog->controlContainer->AppendSibling(dialog, -1);
     else
         dialogContainer->AppendChild(dialog, -1);
@@ -1182,7 +1184,7 @@ int GUIUser::MoveFocus(UIControl* control, UIControl** previous) {
         hoverControl = control;
         focusControl = control;
         if (g_TrackGame->display->freezeFrameIndex) {
-            if (control->controlType == 11) {
+            if (control->controlType == kControlEditBox) {
                 UIEditBox* edit = (UIEditBox*)control;
                 if (edit->acceptedCharacters && !strcmp((char*)edit->acceptedCharacters, "0123456789"))
                     EnableImeInput(0);

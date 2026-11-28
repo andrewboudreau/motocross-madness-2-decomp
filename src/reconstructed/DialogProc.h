@@ -22,7 +22,7 @@ struct DialogEvent {
                                               // picks a page from it, MainDlg tests 0x63).  Kinds 11/12: the
                                               // control sends 1; a handler that clears it (OptControlsDlg)
                                               // skips the control's default key handling.
-    int key;                                  // +0x1c a kind 11 message's key (dlgprocs.cpp RemoveProfileDlg)
+    int key;                                  // +0x1c kind 11: the WM_CHAR character (UIControl::OnChar 0x00472320); kind 12: the WM_KEYDOWN virtual-key code (OnKeyDown 0x004723d0)
     int handled;                              // +0x20 set to 1 once handled
 };
 

@@ -3,6 +3,8 @@
 #include "InGameProcs.h"
 
 #include "DialogEventKind.h"
+#include "UIControlType.h"
+#include "DialogShowFlags.h"
 
 #include <float.h>
 #include <stdio.h>
@@ -40,7 +42,7 @@ void ExitDlg::HandleEvent(DialogEvent* event) {
             BikeRace* view = g_TrackGame->eventManager->FindRaceView();
             if (view && g_TrackGame->mode.raceSettings.raceMode == 4 && view->ghostLap > 0) {
                 ChoiceDlg* dialog = new(__FILE__, 66) ChoiceDlg;
-                guiManager->ShowDialog(dialog, 0, 4, 0,
+                guiManager->ShowDialog(dialog, 0, kShowModalGrab, 0,
                                                   this, 0, 0, 1);
                 dialog->SetTextsOrResources(0, 0x1440, 0, 0, 0, 0x143e, 0, 0, 0, 0x143d);
             } else {
@@ -69,17 +71,17 @@ void ExitDlg::HandleEvent(DialogEvent* event) {
         }
         break;
     case kDialogInit: {
-        UIControl* control = FindControl("TitleText", 12);
+        UIControl* control = FindControl("TitleText", kControlStaticText);
         control->SetTextFromResource(g_TrackGame->resourceInstance, 0x13d9);
-        control = FindControl("ButMiddle", 1);
+        control = FindControl("ButMiddle", kControlButton);
         control->SetTextFromResource(g_TrackGame->resourceInstance, 0x13da);
         BikeRace* view = g_TrackGame->eventManager->FindRaceView();
         if (g_TrackGame->network || view->localRacer->hasFinished ||
             g_TrackGame->mode.raceSettings.raceMode == 4)
             control->Show(0, 1);
-        control = FindControl("ButLeft", 1);
+        control = FindControl("ButLeft", kControlButton);
         control->SetTextFromResource(g_TrackGame->resourceInstance, 0x13db);
-        control = FindControl("ButRight", 1);
+        control = FindControl("ButRight", kControlButton);
         control->SetTextFromResource(g_TrackGame->resourceInstance, 0x13dc);
         guiManager->ShowCursors(1);
         break;
@@ -109,15 +111,15 @@ void ContinueDlg::HandleEvent(DialogEvent* event) {
         }
         break;
     case kDialogInit: {
-        UIControl* control = FindControl("TitleText", 0);
+        UIControl* control = FindControl("TitleText", kControlAny);
         control->SetTextFromResource(g_TrackGame->resourceInstance, 0x8ff);
-        control = FindControl("ButMiddle", 1);
+        control = FindControl("ButMiddle", kControlButton);
         control->SetTextFromResource(g_TrackGame->resourceInstance, 0x916);
         control->keyBind = 0x1c;
-        control = FindControl("ButLeft", 1);
+        control = FindControl("ButLeft", kControlButton);
         control->Show(0, 1);
         control->keyBind = 0;
-        FindControl("ButRight", 0)->Show(0, 1);
+        FindControl("ButRight", kControlAny)->Show(0, 1);
         break;
     }
     }
@@ -140,22 +142,22 @@ void VCRDlg::HandleEvent(DialogEvent* event) {
     switch (event->kind) {
     case kDialogInit:
         leftForMenu = 0;
-        static_cast<UIScrollBar*>(FindControl("SliderTime", 8))->SetScrollRange(1000);
-        FindControl("ButSave", 0)->Show(0, 1);
+        static_cast<UIScrollBar*>(FindControl("SliderTime", kControlHScrollBar))->SetScrollRange(1000);
+        FindControl("ButSave", kControlAny)->Show(0, 1);
         if (!g_TrackGame->GetRegistryFlag("AllowVCRControls", 0)) {
-            FindControl("TogFF", 0)->Show(0, 1);
-            FindControl("TogFFF", 0)->Show(0, 1);
-            FindControl("TogReverse", 0)->Show(0, 1);
-            FindControl("ButBeginning", 0)->Show(0, 1);
-            FindControl("ButEnd", 0)->Show(0, 1);
-            FindControl("ButFrame", 0)->Show(0, 1);
-            FindControl("TogFF", 0)->SetEnabled(0);
-            FindControl("TogFFF", 0)->SetEnabled(0);
-            FindControl("TogReverse", 0)->SetEnabled(0);
-            FindControl("ButBeginning", 0)->SetEnabled(0);
-            FindControl("ButEnd", 0)->SetEnabled(0);
-            FindControl("SliderTime", 8)->SetEnabled(0);
-            FindControl("ButFrame", 0)->SetEnabled(0);
+            FindControl("TogFF", kControlAny)->Show(0, 1);
+            FindControl("TogFFF", kControlAny)->Show(0, 1);
+            FindControl("TogReverse", kControlAny)->Show(0, 1);
+            FindControl("ButBeginning", kControlAny)->Show(0, 1);
+            FindControl("ButEnd", kControlAny)->Show(0, 1);
+            FindControl("ButFrame", kControlAny)->Show(0, 1);
+            FindControl("TogFF", kControlAny)->SetEnabled(0);
+            FindControl("TogFFF", kControlAny)->SetEnabled(0);
+            FindControl("TogReverse", kControlAny)->SetEnabled(0);
+            FindControl("ButBeginning", kControlAny)->SetEnabled(0);
+            FindControl("ButEnd", kControlAny)->SetEnabled(0);
+            FindControl("SliderTime", kControlHScrollBar)->SetEnabled(0);
+            FindControl("ButFrame", kControlAny)->SetEnabled(0);
         }
         break;
     case kDialogCommand:
@@ -286,12 +288,12 @@ int VCRDlg::OnControlPress(ControlEvent* event, InputButtonState* entry) {
 int VCRDlg::Tick(float frameTime) {
     char text[32];
     guiManager->ShowCursors(1);
-    UIScrollBar* slider = static_cast<UIScrollBar*>(FindControl("SliderTime", 8));
+    UIScrollBar* slider = static_cast<UIScrollBar*>(FindControl("SliderTime", kControlHScrollBar));
     BikeRace* view = g_TrackGame->eventManager->FindRaceView();
-    UIControl* control = FindControl("TxtTime", 12);
+    UIControl* control = FindControl("TxtTime", kControlStaticText);
     FormatTime(text, view->replayTime);
     control->SetText(text);
-    control = FindControl("TxtTimeEnd", 12);
+    control = FindControl("TxtTimeEnd", kControlStaticText);
     FormatTime(text, view->replayVcr->header.lengthSeconds);
     control->SetText(text);
     if (view->replaySeekTarget == -1.0f)
@@ -304,11 +306,11 @@ int VCRDlg::Tick(float frameTime) {
 // 0x004894c0
 void VCRDlg::ShowReplayMode() {
     BikeRace* view = g_TrackGame->eventManager->FindRaceView();
-    UIMultiState* play = static_cast<UIMultiState*>(FindControl("TogPlay", 2));
-    UIMultiState* pause = static_cast<UIMultiState*>(FindControl("TogPause", 2));
-    UIMultiState* reverse = static_cast<UIMultiState*>(FindControl("TogReverse", 2));
-    UIMultiState* fastForward = static_cast<UIMultiState*>(FindControl("TogFF", 2));
-    UIMultiState* fasterForward = static_cast<UIMultiState*>(FindControl("TogFFF", 2));
+    UIMultiState* play = static_cast<UIMultiState*>(FindControl("TogPlay", kControlMultiState));
+    UIMultiState* pause = static_cast<UIMultiState*>(FindControl("TogPause", kControlMultiState));
+    UIMultiState* reverse = static_cast<UIMultiState*>(FindControl("TogReverse", kControlMultiState));
+    UIMultiState* fastForward = static_cast<UIMultiState*>(FindControl("TogFF", kControlMultiState));
+    UIMultiState* fasterForward = static_cast<UIMultiState*>(FindControl("TogFFF", kControlMultiState));
     if (view->replayPaused) {
         play->SetCurrentState(0);
         pause->SetCurrentState(1);

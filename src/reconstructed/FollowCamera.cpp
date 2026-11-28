@@ -6,6 +6,7 @@
 #include "KeyboardDevice.h"
 #include "TextureMap.h"
 #include "ResourceEntry.h"
+#include "InputModifier.h"
 
 #include <stdio.h>
 #include <string.h>
@@ -321,7 +322,7 @@ void FollowCamera::SteerToKeepTargetOnScreen(float dt) {
 static inline FollowCameraJoystickDeviceView* FollowCameraJoystick(ControlInterface* controls) {
     return (FollowCameraJoystickDeviceView*)controls->activeJoystick;
 }
-#define FOLLOWCAMERA_KEY(control) (FOLLOWCAMERA_CONTROLS()->IsDeviceButtonDown((control), 0, 0x3f, 0))
+#define FOLLOWCAMERA_KEY(control) (FOLLOWCAMERA_CONTROLS()->IsDeviceButtonDown((control), 0, kModifierAny, 0))
 
 // Slot 45's reverse keys subtract the step instead (fsubr).
 inline void FollowCameraTurnBack(float& angle, float step) {
@@ -381,9 +382,9 @@ bool FollowCamera::ProcessCameraInput(bool active, float dt) {
                 if (x != 0.0f || y != 0.0f)
                     return moved;
             }
-            if (FOLLOWCAMERA_CONTROLS()->IsDeviceButtonDown(2, 2, 0xc, 0))
+            if (FOLLOWCAMERA_CONTROLS()->IsDeviceButtonDown(2, 2, kModifierCtrl, 0))
                 cachedTarget += speed * viewDirection;
-            if (FOLLOWCAMERA_CONTROLS()->IsDeviceButtonDown(3, 2, 0xc, 0) && targetDistance > 0.0)
+            if (FOLLOWCAMERA_CONTROLS()->IsDeviceButtonDown(3, 2, kModifierCtrl, 0) && targetDistance > 0.0)
                 cachedTarget -= speed * viewDirection;
         }
     } else if (cameraState != 3 && cameraState != 6 && cameraState != 7) {
@@ -429,11 +430,11 @@ bool FollowCamera::ProcessCameraInput(bool active, float dt) {
                 if (x != 0.0f || y != 0.0f)
                     return moved;
             }
-            if (FOLLOWCAMERA_CONTROLS()->IsDeviceButtonDown(2, 2, 0xc, 0)) {
+            if (FOLLOWCAMERA_CONTROLS()->IsDeviceButtonDown(2, 2, kModifierCtrl, 0)) {
                 eyePosition -= speed * viewDirection;
                 moved = true;
             }
-            if (FOLLOWCAMERA_CONTROLS()->IsDeviceButtonDown(3, 2, 0xc, 0) && targetDistance > 6.5f) {
+            if (FOLLOWCAMERA_CONTROLS()->IsDeviceButtonDown(3, 2, kModifierCtrl, 0) && targetDistance > 6.5f) {
                 eyePosition += speed * viewDirection;
                 moved = true;
             }
@@ -496,13 +497,13 @@ bool FollowCamera::ProcessCameraInput(bool active, float dt) {
             if (x != 0.0f || y != 0.0f)
                 return moved;
         }
-        if (FOLLOWCAMERA_CONTROLS()->IsDeviceButtonDown(2, 2, 0xc, 0)) {
+        if (FOLLOWCAMERA_CONTROLS()->IsDeviceButtonDown(2, 2, kModifierCtrl, 0)) {
             followDistance += turn;
             if (followDistance < 7.0f)
                 followDistance = 7.0f;
             moved = true;
         }
-        if (FOLLOWCAMERA_CONTROLS()->IsDeviceButtonDown(3, 2, 0xc, 0)) {
+        if (FOLLOWCAMERA_CONTROLS()->IsDeviceButtonDown(3, 2, kModifierCtrl, 0)) {
             followDistance -= turn;
             if (followDistance < 7.0f)
                 followDistance = 7.0f;
@@ -779,7 +780,7 @@ void FollowCamera::RestoreCameraState() {}
 // 0x00464ea0 and 0x00464ec0: slot 5 of the interface behind the 0x0056e26c
 // object, with codes 0x38 and 0x2a.
 unsigned char FollowCamera::IsLookBackHeld() {
-    return g_TrackGame->controlInterface->keyboard->IsButtonDown(0x38, 0x3F, 0);
+    return g_TrackGame->controlInterface->keyboard->IsButtonDown(0x38, kModifierAny, 0);
 }
 
 // 0x00464ee0 and 0x00464f70: feed a vector into the +0x27c..+0x284 and
@@ -792,7 +793,7 @@ void FollowCamera::EaseTargetToward(const Vector3& value) {
 }
 
 unsigned char FollowCamera::IsTargetViewHeld() {
-    return g_TrackGame->controlInterface->keyboard->IsButtonDown(0x2A, 0x3F, 0);
+    return g_TrackGame->controlInterface->keyboard->IsButtonDown(0x2A, kModifierAny, 0);
 }
 
 // 0x00465000: when enabled and not forced, a point the +0x288..+0x290 values
@@ -1209,12 +1210,12 @@ int FollowCamera::Tick(float dt) {
             }
         }
         if (g_TrackGame->paused || (cameraState != 5 && cameraState != 7)) {
-            if (g_TrackGame->controlInterface->IsDeviceButtonDown(0xc7, 0, 0x80000000, 0)) {
+            if (g_TrackGame->controlInterface->IsDeviceButtonDown(0xc7, 0, kModifierNone, 0)) {
                 targetFieldOfView -= 3.0f;
                 if (targetFieldOfView < minFieldOfView)
                     targetFieldOfView = minFieldOfView;
             }
-            if (g_TrackGame->controlInterface->IsDeviceButtonDown(0xcf, 0, 0x80000000, 0)) {
+            if (g_TrackGame->controlInterface->IsDeviceButtonDown(0xcf, 0, kModifierNone, 0)) {
                 targetFieldOfView += 3.0f;
                 if (targetFieldOfView > maxFieldOfView)
                     targetFieldOfView = maxFieldOfView;
@@ -1239,12 +1240,12 @@ int FollowCamera::OnControlPress(ControlEvent* event, InputButtonState* entry) {
     if (Camera::OnControlPress(event, entry) || event->kind)
         return 0;
     if (g_TrackGame->allowFreezeCamera) {
-        if (TestInputEvent(0x21, 0, event, 0xc) && cameraState != 6) {
+        if (TestInputEvent(0x21, 0, event, kModifierCtrl) && cameraState != 6) {
             SetOverrideActive(g_TrackGame->paused);
             return 1;
         }
         if (overrideActive) {
-            if (!TestInputEvent(0x10, 0, event, 0xc))
+            if (!TestInputEvent(0x10, 0, event, kModifierCtrl))
                 return 0;
             isMovingTarget = 1 - isMovingTarget;
             if (!isMovingTarget)
