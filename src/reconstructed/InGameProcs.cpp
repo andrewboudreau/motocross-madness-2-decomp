@@ -40,8 +40,8 @@ void ExitDlg::HandleEvent(DialogEvent* event) {
             BikeRace* view = g_TrackGame->eventManager->FindRaceView();
             if (view && g_TrackGame->mode.raceSettings.raceMode == 4 && view->ghostLap > 0) {
                 ChoiceDlg* dialog = new(__FILE__, 66) ChoiceDlg;
-                guiManager->ShowDialog((UIDialog*)dialog, 0, 4, 0,
-                                                  (UIDialog*)this, 0, 0, 1);
+                guiManager->ShowDialog(dialog, 0, 4, 0,
+                                                  this, 0, 0, 1);
                 dialog->SetTextsOrResources(0, 0x1440, 0, 0, 0, 0x143e, 0, 0, 0, 0x143d);
             } else {
                 if (g_TrackGame->network) {

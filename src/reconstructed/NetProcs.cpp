@@ -78,8 +78,8 @@ void HostJoinDlg::HandleEvent(DialogEvent* event) {
     case kDialogCommand:
         if (!_stricmp("ButHost", event->controlName)) {
             SessionDlg* dialog = new(__FILE__, 110) SessionDlg;
-            guiManager->ShowDialog((UIDialog*)dialog, 300, 4, 0,
-                                              (UIDialog*)this, 0, 0, 1);
+            guiManager->ShowDialog(dialog, 300, 4, 0,
+                                              this, 0, 0, 1);
         } else if (!_stricmp("ButJoin", event->controlName)) {
             UpdateBoundValues(1);
             if (openingMenu == 0x85d)
@@ -99,7 +99,7 @@ void HostJoinDlg::HandleEvent(DialogEvent* event) {
         list->RemoveAllRows();
         g_SessionListCount = 0;
         if (g_TrackGame->network->EnumSessions(
-                (SessionInfoType*)g_TrackGame->mode.sessions.entries, &g_SessionListCount, 0x91) < 0) {
+                g_TrackGame->mode.sessions.entries, &g_SessionListCount, 0x91) < 0) {
             EndNetworkGame();
             event->dialog->EndDialog(0xd);
             event->handled = 1;
@@ -143,7 +143,7 @@ void HostJoinDlg::HandleEvent(DialogEvent* event) {
             guiManager->RecreateCursors(guiManager->waitCursorImage, 1);
             g_SessionListCount = 0;
             long result = g_TrackGame->network->EnumSessions(
-                (SessionInfoType*)g_TrackGame->mode.sessions.entries, &g_SessionListCount, 0x81);
+                g_TrackGame->mode.sessions.entries, &g_SessionListCount, 0x81);
             if (g_SessionListCount > 0 && result >= 0 &&
                 g_TrackGame->network->JoinSession(
                     (const GUID*)g_TrackGame->mode.sessions.entries[0].instance, 0)) {
@@ -329,14 +329,14 @@ void WaitOrCallDlg::HandleEvent(DialogEvent* event) {
             return;
         } else if (!_stricmp("ButLeft", event->controlName)) {
             SessionDlg* dialog = new(__FILE__, 448) SessionDlg;
-            guiManager->ShowDialog((UIDialog*)dialog, 300, 4, 0,
-                                              (UIDialog*)this, 0, 0, 1);
+            guiManager->ShowDialog(dialog, 300, 4, 0,
+                                              this, 0, 0, 1);
             return;
         } else if (!_stricmp("ButMiddle", event->controlName)) {
             SendMessageA((HWND)g_TrackGame->windowHandle, WM_SYSCOMMAND, SC_MINIMIZE, 0);
             g_SessionListCount = 0;
             g_TrackGame->network->EnumSessions(
-                (SessionInfoType*)g_TrackGame->mode.sessions.entries, &g_SessionListCount, 1);
+                g_TrackGame->mode.sessions.entries, &g_SessionListCount, 1);
             SendMessageA((HWND)g_TrackGame->windowHandle, WM_SYSCOMMAND, SC_RESTORE, 0);
             if (g_SessionListCount >= 1 &&
                 g_TrackGame->network->JoinSession(

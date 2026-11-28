@@ -63,7 +63,7 @@ static inline Vector3 operator-(const Vector3& a, const Vector3& b) {
 
 // 0x00417b00
 void PickerHitCallback(CollisionObject* self, CollisionObject* other) {
-    BikeRace* race = (BikeRace*)g_TrackGame->eventManager->FindRaceView();
+    BikeRace* race = g_TrackGame->eventManager->FindRaceView();
     if (race != 0 && race->objectPicker != 0) {
         race->objectPicker->pickedObject = (int)other;
     }
@@ -455,7 +455,7 @@ BikeRace* BikeRace::Create(void* owner, ParticleManager* particles, LightManager
         BonusObjectManager* bonus = new(__FILE__, 0x28e) BonusObjectManager(1);
         scoreBoard = bonus->SetupCounter(renderContext, lights, textures,
                                                this, raceCamera);
-        if (!AppendChild((GameObject*)scoreBoard, -1))
+        if (!AppendChild(scoreBoard, -1))
             return 0;
     }
     g_TrackGame->ui->StepProgressBar();
@@ -564,6 +564,8 @@ BikeRace* BikeRace::Create(void* owner, ParticleManager* particles, LightManager
     g_MemTagStack->Push("Audio");
     RaceSound* sound = new(__FILE__, 0x347) RaceSound(1);
     raceSound = sound->Create(renderContext, this, raceCamera, 6);
+    // This upcast stays: VC6 schedules CreateRacers differently when an odd
+    // number of the casts above it are dropped.
     AppendChild((GameObject*)raceSound, -1);
     g_MemTagStack->Push("BikeRace");
     if (g_TrackGame->mode.joystickOn) {
@@ -1053,8 +1055,8 @@ int BikeRace::CreateRacers(void* owner, LightManager* lights, TextureContext* te
         }
     }
 
-    ((FollowCamera*)raceCamera)->AppendTableEntry(position, 140.0f, 5.0f, 5.0f, 2.5f, 2.3f);
-    ((FollowCamera*)raceCamera)->AppendTableEntry(position, 140.0f, 5.0f, 5.0f, 2.5f, 2.3f);
+    raceCamera->AppendTableEntry(position, 140.0f, 5.0f, 5.0f, 2.5f, 2.3f);
+    raceCamera->AppendTableEntry(position, 140.0f, 5.0f, 5.0f, 2.5f, 2.3f);
 
     int fromEvent = 0;
     if ((g_TrackGame->playingReplay && replayVcr->header.racerCount > 1) || g_TrackGame->playerCount == 1) {
@@ -1729,16 +1731,16 @@ int BikeRace::Tick(float frameTime) {
                         chatOpen = false;
                     }
                 }
-                if (flagGirl != 0 && ((RaceStatusNode*)localRacer->statusNode)->progressPos.node != 0) {
+                if (flagGirl != 0 && localRacer->statusNode->progressPos.node != 0) {
                     int laps = g_TrackGame->mode.raceSettings.lapCount;
                     int lap = (unsigned short)localRacer->lapCount;
                     int last = lap == laps - 1;
                     int previous = lap == laps - 2;
                     if (previous || last) {
-                        float toFinish = raceTrack->DistanceAlong(((RaceStatusNode*)localRacer->statusNode)->progressPos,
+                        float toFinish = raceTrack->DistanceAlong(localRacer->statusNode->progressPos,
                                                                             finishProbe.trackPos);
                         float fromFinish = raceTrack->DistanceAlong(finishProbe.trackPos,
-                                                                              ((RaceStatusNode*)localRacer->statusNode)->progressPos);
+                                                                              localRacer->statusNode->progressPos);
                         if (flagGirlState && localRacer->hasFinished && fromFinish > 100.0f) {
                             ReplaceMeshId(flagGirl, 1, 2);
                             flagGirl->SetMotionByName("Stand");
@@ -1793,7 +1795,7 @@ int BikeRace::Tick(float frameTime) {
             } else if (targetKind == 0) {
                 strncpy(name, raceScene->staticModels->casters[targetIndex].fileName, 0x14);
                 name[0x14] = 0;
-                model = (D3DIMSoultreeObject*)raceScene->staticModels->casters[targetIndex].model;
+                model = raceScene->staticModels->casters[targetIndex].model;
             } else {
                 strncpy(name, raceScene->animationTable->entries[targetIndex].fileName, 0x14);
                 name[0x14] = 0;
@@ -2392,7 +2394,7 @@ int BikeRace::OnControlPress(ControlEvent* event, InputButtonState* entry) {
                         objectPicker = picker;
                         picker->Create(
                             g_TrackGame->renderTarget, 0, PickerHitCallback,
-                            (GameCursor*)g_TrackGame->ui->gui->GetUser(0)->userCursor);
+                            g_TrackGame->ui->gui->GetUser(0)->userCursor);
                         if (AppendChild(objectPicker, -1)) {
                             g_TrackGame->ui->ShowCursors();
                         }
@@ -2610,7 +2612,7 @@ void BikeRace::HandlePlayerLeft(int player) {
         if (id != self && id == player && racerSlots[i] != 0) {
             racerSlots[i]->RemoveFromRace();
             TrackGameViewOwner* owner = g_TrackGame->tagEvent;
-            if (owner != 0 && owner->followedRacer == (KrustyBike*)racerSlots[i]) {
+            if (owner != 0 && owner->followedRacer == racerSlots[i]) {
                 if (g_TrackGame->mode.raceSettings.tagBall) {
                     owner->followedRacer = 0;
                 } else if (g_TrackGame->network->isHost) {
@@ -2683,7 +2685,7 @@ void BikeRace::RestartRace(int mode, char* path, char* description) {
                     replayVcr = 0;
                 }
                 g_TrackGame->ui->gui->ShowCursors(1);
-                g_TrackGame->ui->gui->ShowDialog((UIDialog*)new (__FILE__, 0x1073) VCRDlg(1, "VCR.dtm"), 0, 1, 0, 0, 0, 0, 1);
+                g_TrackGame->ui->gui->ShowDialog(new (__FILE__, 0x1073) VCRDlg(1, "VCR.dtm"), 0, 1, 0, 0, 0, 0, 1);
             } else {
                 g_TrackGame->playingReplay = 0;
                 if (!replayVcr->OpenRecording(RecorderCallback, 0, "VCRtape.dat",
@@ -3385,7 +3387,7 @@ int BikeRace::RecordFrame(int kind, void* data, int flag, int recorderId, int* k
                 for (KrustyBike* racer = NextBike(&iterator); racer != 0;
                      racer = NextBike(&iterator)) {
                     if (racer->netId == follow->followedRacerId) {
-                        g_TrackGame->tagEvent->followedRacer = (KrustyBike*)racer;
+                        g_TrackGame->tagEvent->followedRacer = racer;
                         break;
                     }
                 }
@@ -3427,7 +3429,7 @@ void BikeRace::ClearRacerParts() {
 // 0x004230e0
 int RecorderCallback(int kind, void* data, int flag, int recorderId, int* keep, int time,
                      int* milliseconds) {
-    BikeRace* race = (BikeRace*)g_TrackGame->eventManager->FindRaceView();
+    BikeRace* race = g_TrackGame->eventManager->FindRaceView();
     *milliseconds = (int)(race->replayTime * 1000.0f);
     return race->RecordFrame(kind, data, flag, recorderId, keep, time);
 }

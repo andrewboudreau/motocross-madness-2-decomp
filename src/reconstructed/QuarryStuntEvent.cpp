@@ -386,7 +386,7 @@ int BaseQuarryEvent::LoadEventObjects(LoadProgressFn progress) {
     presets[7] = 7;
     raceCamera = (new(__FILE__, 585) KrustyBikeCamera(1))
                      ->SetupFlyby(renderContext, 0.55f, 0.3f, 27.0f, 7.0f, 1.048f, 2, 8, presets);
-    if (!AppendChild((GameObject*)raceCamera, -1)) {
+    if (!AppendChild(raceCamera, -1)) {
         sprintf(text, "KrustyBikeCamera not created.\n");
         return 0;
     }
@@ -449,7 +449,7 @@ int BaseQuarryEvent::LoadEventObjects(LoadProgressFn progress) {
         eventFog = (new(__FILE__, 720) Fog(1))
                          ->Create(renderContext, eventScene->fog->color, eventScene->fog->visibility,
                                   eventScene->fog->haziness, 768.0f, 256.0f, 128.0f);
-        if (!AppendChild((GameObject*)eventFog, -1))
+        if (!AppendChild(eventFog, -1))
             sprintf(text, "Fog not created.\n");
         if (eventFog)
             eventFog->SetDetailLevel(g_TrackGame->mode.videoSettings[4]);
@@ -481,7 +481,7 @@ int BaseQuarryEvent::LoadEventObjects(LoadProgressFn progress) {
                                              (TerrainSurfaceDesc*)&terrainTextures,
                                              g_TrackGame->mode.videoSettings[3], 0,
                                              eventScene->environment->detailTexture, 0);
-    if (!AppendChild((GameObject*)eventTerrain, -1)) {
+    if (!AppendChild(eventTerrain, -1)) {
         sprintf(text, "Terrain not created.\n");
         return 0;
     }
@@ -522,7 +522,7 @@ int BaseQuarryEvent::LoadEventObjects(LoadProgressFn progress) {
     if (!PrepareEvent3DObjects())
         return 0;
     g_MemTagStack->Push("BikeRace");
-    raceView = (BikeRace*)new(__FILE__, 898) BikeRace(0);
+    raceView = new(__FILE__, 898) BikeRace(0);
     g_MemTagStack->Push("Particles");
     if (particleManager)
         particleManager = particleManager
@@ -533,7 +533,7 @@ int BaseQuarryEvent::LoadEventObjects(LoadProgressFn progress) {
         return 0;
     g_TrackGame->mode.networkGame = eventScene->crowdPresent;
     g_MemTagStack->Push("BikeRace");
-    raceView = (BikeRace*)((BikeRace*)raceView)
+    raceView = raceView
                      ->Create(renderContext, particleManager, lightManager, &modelTextures,
                               eventTerrain, raceCamera, eventScene,
                               (RaceGateEvent*)this, (ProjectedShadow*)projectedShadow);
@@ -557,19 +557,19 @@ int BaseQuarryEvent::LoadEventObjects(LoadProgressFn progress) {
                 caster->physicsObject->collisionObject->SnapPlacement();
                 caster->physicsObject->collisionObject->SetUseBroadphase(1);
                 caster->physicsObject->collisionObject->SetOwner(caster->physicsObject, 0x68);
-            } else if (caster->collisionObject && ((D3DIMSoultreeObject*)caster->model)->CountNodes() == 1) {
-                ((CollisionObject*)caster->collisionObject)->SnapPlacement();
-                ((CollisionObject*)caster->collisionObject)->SetUseBroadphase(1);
+            } else if (caster->collisionObject && caster->model->CountNodes() == 1) {
+                caster->collisionObject->SnapPlacement();
+                caster->collisionObject->SetUseBroadphase(1);
             }
         }
     }
-    if (((BikeRace*)raceView)->thirtySecondMan && ((BikeRace*)raceView)->thirtySecondMan->collisionObject) {
-        ((BikeRace*)raceView)->thirtySecondMan->collisionObject->Release();
-        ((BikeRace*)raceView)->thirtySecondMan->collisionObject = 0;
+    if (raceView->thirtySecondMan && raceView->thirtySecondMan->collisionObject) {
+        raceView->thirtySecondMan->collisionObject->Release();
+        raceView->thirtySecondMan->collisionObject = 0;
     }
-    if (((BikeRace*)raceView)->startGate && ((BikeRace*)raceView)->startGate->collisionObject) {
-        ((BikeRace*)raceView)->startGate->collisionObject->Release();
-        ((BikeRace*)raceView)->startGate->collisionObject = 0;
+    if (raceView->startGate && raceView->startGate->collisionObject) {
+        raceView->startGate->collisionObject->Release();
+        raceView->startGate->collisionObject = 0;
     }
     if (eventScene->animationTable) {
         for (int i = 0; i < eventScene->animationTable->entryCount; i++) {
@@ -579,10 +579,10 @@ int BaseQuarryEvent::LoadEventObjects(LoadProgressFn progress) {
                     character->collisionObject->SnapPlacement();
                     character->collisionObject->SetUseBroadphase(1);
                     character->collisionObject->SetIgnoreListMode(0);
-                    if (i != ((BikeRace*)raceView)->thirtySecondManEntry && i != ((BikeRace*)raceView)->startGateEntry) {
+                    if (i != raceView->thirtySecondManEntry && i != raceView->startGateEntry) {
                         int iterator = 0;
-                        for (KrustyBike* racer = ((BikeRace*)raceView)->NextBike(&iterator);
-                             racer; racer = ((BikeRace*)raceView)->NextBike(&iterator)) {
+                        for (KrustyBike* racer = raceView->NextBike(&iterator);
+                             racer; racer = raceView->NextBike(&iterator)) {
                             if (!racer->isRemote) {
                                 character->collisionObject->AddIgnoredOwner(racer->bikeCollision);
                                 character->collisionObject->AddIgnoredOwner(racer->bikeAndRiderCollision);
@@ -615,8 +615,8 @@ int BaseQuarryEvent::LoadEventObjects(LoadProgressFn progress) {
                 car->bodyCollider->SetOwner(car, 0x69);
                 car->bodyCollider->SetIgnoreListMode(0);
                 int iterator = 0;
-                for (KrustyBike* racer = ((BikeRace*)raceView)->NextBike(&iterator); racer;
-                     racer = ((BikeRace*)raceView)->NextBike(&iterator)) {
+                for (KrustyBike* racer = raceView->NextBike(&iterator); racer;
+                     racer = raceView->NextBike(&iterator)) {
                     if (!racer->isRemote) {
                         car->bodyCollider->AddIgnoredOwner(racer->bikeCollision);
                         car->bodyCollider->AddIgnoredOwner(racer->bikeAndRiderCollision);
@@ -636,10 +636,10 @@ int BaseQuarryEvent::LoadEventObjects(LoadProgressFn progress) {
     eventScene->AttachCasterShadows((ProjectedShadow*)projectedShadow, g_TrackGame->mode.shadowsOn);
     g_MemTagStack->Pop(0);
     if (ecoSystem)
-        AppendChild((GameObject*)ecoSystem, -1);
+        AppendChild(ecoSystem, -1);
     AppendChild(raceView, -1);
     OnRaceViewAttached((int)raceView);
-    AppendChild((GameObject*)particleManager, -1);
+    AppendChild(particleManager, -1);
     UnknownVirtualSlot28();
     AttachOverlays();
 
@@ -650,10 +650,10 @@ int BaseQuarryEvent::LoadEventObjects(LoadProgressFn progress) {
     else
         sprintf(path, "%s\\%s", "Res", "truckpodium.slt");
     g_TrackGame->eventManager->podiumObject =
-        (ArcadeObject*)(new(__FILE__, 1093) ArcadeObject(0))
+        (new(__FILE__, 1093) ArcadeObject(0))
             ->Create(renderContext, lightManager, &modelTextures, path,
                                     g_TrackGame->eventManager->podiumPosition, 0, 0, 2.0f, 0.5f, 0.5f, 0);
-    if (!raceView->AppendChild((GameObject*)g_TrackGame->eventManager->podiumObject, -1))
+    if (!raceView->AppendChild(g_TrackGame->eventManager->podiumObject, -1))
         return 0;
     if (auralScape) {
         auralScape->groundSubject = eventTerrain;
@@ -663,9 +663,9 @@ int BaseQuarryEvent::LoadEventObjects(LoadProgressFn progress) {
     g_MemTagStack->Push("Shadow");
     if (projectedShadow) {
         AppendChild((GameObject*)projectedShadow, -1);
-        ((ProjectedShadow*)projectedShadow)->AddCaster((D3DIMSoultreeObject*)((BikeRace*)raceView)->localRacer->modelNode);
+        ((ProjectedShadow*)projectedShadow)->AddCaster((D3DIMSoultreeObject*)raceView->localRacer->modelNode);
         ((ProjectedShadow*)projectedShadow)
-            ->AddCaster((D3DIMSoultreeObject*)((BikeRace*)raceView)->localRacer->riderCharacter->modelNode);
+            ->AddCaster((D3DIMSoultreeObject*)raceView->localRacer->riderCharacter->modelNode);
         ((ProjectedShadow*)projectedShadow)->SetLight((const ShadowVec3*)&shadowLight->position,
                                                 (const ShadowVec3*)&shadowLight->look, 3);
         ((ProjectedShadow*)projectedShadow)->SetShadowStrength(0x80);
@@ -683,14 +683,14 @@ int BaseQuarryEvent::LoadEventObjects(LoadProgressFn progress) {
     if (!CreateEventCollision())
         return 0;
     g_MemTagStack->Push("3DObjects");
-    CreateRacer3DObjects((int)((BikeRace*)raceView)->localRacer);
+    CreateRacer3DObjects((int)raceView->localRacer);
     g_MemTagStack->Push("BikeRace");
     raceCamera->SetSubject(eventTerrain);
-    raceCamera->StartFollowing(((BikeRace*)raceView)->localRacer);
+    raceCamera->StartFollowing(raceView->localRacer);
     if (statsOverlay)
-        statsOverlay->SetStatsSource((BikeRace*)raceView);
+        statsOverlay->SetStatsSource(raceView);
     if (chatOverlay)
-        chatOverlay->CollectRacers((BikeRace*)raceView);
+        chatOverlay->CollectRacers(raceView);
     if (radarOverlay)
         radarOverlay->TakeRacers(raceView, (int)chatOverlay);
     if (visualCue)
@@ -718,7 +718,7 @@ int BaseQuarryEvent::LoadEventObjects(LoadProgressFn progress) {
     }
     g_MemTagStack->Pop(0);
     eventScene->SetDetailLevel(g_TrackGame->mode.videoSettings[2]);
-    ((BikeRace*)raceView)->SetDetailLevel(g_TrackGame->mode.videoSettings[2]);
+    raceView->SetDetailLevel(g_TrackGame->mode.videoSettings[2]);
     if (progress)
         progress(0);
     SoultreeQuadTreeRenderer* last = new(__FILE__, 1251) SoultreeQuadTreeRenderer(1);
@@ -796,7 +796,7 @@ int BaseQuarryEvent::Create3DObjects(const TextureContext* textures) {
     visualCue = (new(__FILE__, 1369) VisualCue(g_TrackGame->mode.visualCuesOn))
                      ->LoadVisualCue(renderContext, lightManager, textures, eventTerrain,
                                      Vector3(0.0f, 0.0f, 0.0f), raceView, 45,
-                                     (Camera*)raceCamera, 3.0f, 0.1f, 0.85f);
+                                     raceCamera, 3.0f, 0.1f, 0.85f);
     if (!AppendChild(visualCue, -1)) {
         sprintf(message, "Visual Cue not loaded.\n");
         return 0;

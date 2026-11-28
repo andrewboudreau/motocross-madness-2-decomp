@@ -104,3 +104,13 @@ $env:VC6_ROOT = (Resolve-Path work/vc6sp3-disc).Path
 $env:MCM2_EXE = (Resolve-Path work/game/mcm2.exe).Path
 python -m unittest discover -s tests -p test_follow_camera_tick_behavior.py -v
 ```
+
+## Forms tried (2026-11-28)
+
+Still 3659/3672: the differences are push order and `lea` scheduling (the
+second D3DRMVectorRotate builds its argument with `lea ecx` before
+`push eax` in retail; the FastSqrt `push ecx` moves in state 5). Rewrites
+of `targetDistance = FastSqrt(dz*dz + dx*dx + dy)` with `(float)` casts on
+the argument, the products or the partial sum, a named `distance` local
+and `(float)followYaw` all stay at 3659; assigning the sum before the call
+drops to 1022.

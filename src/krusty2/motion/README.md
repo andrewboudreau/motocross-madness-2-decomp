@@ -52,7 +52,7 @@ unknown. Eight formerly missing constructor/destructor/reader symbols now
 resolve to the existing implementation. Getter return values remain unused
 where the former view declared them void.
 
-`UnknownParameterStream` is now an alias of the shared `FileStream`.
+The former `UnknownParameterStream` alias is gone; callers use the shared `FileStream`.
 Its recursive ResetTextMode is inline in `FileStream.h`, preserving
 SelectSection's complete 573-byte strict match and naturally emitting the
 exact 30-byte accessor in the Parameterblocks object. Attach and the stream

@@ -135,8 +135,8 @@ GameObject* D3DIMSoultreeObject::LoadModel(void* owner, const char* path, const 
                 RegisterNode();
                 return this;
             }
-            ((FileStream*)item->archive)->Seek(item->offset, 0, 0);
-            LoadHierarchy((FileStream*)item->archive);
+            item->archive->Seek(item->offset, 0, 0);
+            LoadHierarchy(item->archive);
         } else {
             fnameLength = strlen(fname);
             length = fnameLength > 0x103 ? 0x103 : fnameLength;
@@ -194,7 +194,7 @@ void D3DIMSoultreeObject::LoadHierarchy(FileStream* stream)
             materialTable[i]->Attach((RenderTarget*)renderContext, &textureOptions,
                                                   textureManager, textureFormat);
             AppendChild(materialTable[i], -1);
-            materialTable[i]->ReadSaved((FileStream*)stream);
+            materialTable[i]->ReadSaved(stream);
         }
     } else {
         materialTable = 0;

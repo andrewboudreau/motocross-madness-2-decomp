@@ -189,8 +189,7 @@ int KrustyBike::ResolveSubstepCollisions(int steps)
     lastCollisionType = 0;
     if (isGhost) return steps;
     if (g_TrackGame->mode.raceSettings.eventType == 4) {
-        TrackGameViewOwner* raceMode = reinterpret_cast<EventManager*>(
-            g_TrackGame->eventManager)->FindRaceMode();
+        TrackGameViewOwner* raceMode = g_TrackGame->eventManager->FindRaceMode();
         if (this != raceMode->followedRacer && this == race->localRacer) {
             Vehicle* followed = raceMode->followedRacer;
             if (followed) {
@@ -1106,11 +1105,11 @@ GameObject* KrustyBike::Load(void* context, const char* engineName, const char* 
     bikeAndRiderCollision = new(__FILE__, 0x77e) CollisionObject(1);
     bikeAndRiderCollision->Configure(context, 1, 1, 1);
     bikeAndRiderCollision->LoadShape(modelNode->firstChild, "BikeAndRider.col");
-    GameObject::AppendChild((GraphicsTest*)bikeAndRiderCollision, -1);
+    GameObject::AppendChild(bikeAndRiderCollision, -1);
     bikeCollision = new(__FILE__, 0x784) CollisionObject(1);
     bikeCollision->Configure(context, 1, 1, 1);
     bikeCollision->LoadShape(modelNode->firstChild, "Bike.col");
-    GameObject::AppendChild((GraphicsTest*)bikeCollision, -1);
+    GameObject::AppendChild(bikeCollision, -1);
     bikeCollision->Disable();
     bikeAndRiderCollision->ownerType = 100;
     bikeCollision->ownerType = 100;
@@ -1121,9 +1120,9 @@ GameObject* KrustyBike::Load(void* context, const char* engineName, const char* 
     wrecker->AddIgnoredObject(bikeAndRiderCollision);
     wrecker->AddIgnoredObject(bikeCollision);
     ((CollisionHullShape*)collisionObject->shape)->sceneNode = (int)modelNode->firstChild;
-    ((CollisionObject*)frontWheel)->SetUseBroadphase(1);
-    ((CollisionObject*)rearWheel)->SetUseBroadphase(1);
-    ((CollisionObject*)wrecker->collisionModel)->SetUseBroadphase(1);
+    frontWheel->SetUseBroadphase(1);
+    rearWheel->SetUseBroadphase(1);
+    wrecker->collisionModel->SetUseBroadphase(1);
     if (isRemote) {
         if (g_TrackGame->mode.raceSettings.riderCollision) {
             bikeCollision->onHitCallback = 0;
@@ -1202,7 +1201,7 @@ GameObject* KrustyBike::Load(void* context, const char* engineName, const char* 
         probeSegment = new(__FILE__, 0x82f) CollisionObject(1);
         probeSegment->Configure(renderContext, 1, 1, 0);
         probeSegment->ignoreVegetation = 1;
-        GameObject::AppendChild((GraphicsTest*)probeSegment, -1);
+        GameObject::AppendChild(probeSegment, -1);
         memset(&points[0], 0, sizeof(Vec3));
         memset(&points[1], 0, sizeof(Vec3));
         points[0].y = 4.0f;
@@ -1239,14 +1238,14 @@ GameObject* KrustyBike::Load(void* context, const char* engineName, const char* 
     lookAheadRearVelocity = Vec3(0.0f, 0.0f, 0.0f);
     lookAheadFrontTravel = 0;
     lookAheadRearTravel = 0;
-    ((CollisionObject*)frontWheel)->SetIgnoreListMode(1);
-    ((CollisionObject*)frontWheel)->AddIgnoredOwner(bikeCollision);
-    ((CollisionObject*)frontWheel)->AddIgnoredOwner(bikeAndRiderCollision);
-    ((CollisionObject*)frontWheel)->AddIgnoredOwner(rearWheel);
-    ((CollisionObject*)rearWheel)->SetIgnoreListMode(1);
-    ((CollisionObject*)rearWheel)->AddIgnoredOwner(bikeCollision);
-    ((CollisionObject*)rearWheel)->AddIgnoredOwner(bikeAndRiderCollision);
-    ((CollisionObject*)rearWheel)->AddIgnoredOwner(frontWheel);
+    frontWheel->SetIgnoreListMode(1);
+    frontWheel->AddIgnoredOwner(bikeCollision);
+    frontWheel->AddIgnoredOwner(bikeAndRiderCollision);
+    frontWheel->AddIgnoredOwner(rearWheel);
+    rearWheel->SetIgnoreListMode(1);
+    rearWheel->AddIgnoredOwner(bikeCollision);
+    rearWheel->AddIgnoredOwner(bikeAndRiderCollision);
+    rearWheel->AddIgnoredOwner(frontWheel);
     bikeCollision->SetIgnoreListMode(1);
     bikeCollision->AddIgnoredOwner(frontWheel);
     bikeCollision->AddIgnoredOwner(rearWheel);
@@ -1303,9 +1302,9 @@ void KrustyBike::CreateWrecker()
     wrecker->AddIndexedAnimation((int)riderCharacter->FindMotion(s_KrustyTricks[3].name, 1));
     wrecker->AddIndexedAnimation((int)riderCharacter->FindMotion(s_KrustyTricks[4].name, 1));
     wrecker->AddIndexedAnimation((int)riderCharacter->FindMotion(s_KrustyTricks[5].name, 1));
-    wrecker->AddIgnoredObject((CollisionObject*)frontWheel);
-    wrecker->AddIgnoredObject((CollisionObject*)rearWheel);
-    wrecker->SetPushBox((SoultreeObject*)modelNode->firstChild, Vector3(0.0f, 2.0f, 0.0f), Vector3(0.5f, 1.5f, 3.0f));
+    wrecker->AddIgnoredObject(frontWheel);
+    wrecker->AddIgnoredObject(rearWheel);
+    wrecker->SetPushBox(modelNode->firstChild, Vector3(0.0f, 2.0f, 0.0f), Vector3(0.5f, 1.5f, 3.0f));
 }
 
 // Destructor body (0x00491540, reached through the vbase-adjusted scalar deleting
@@ -2675,7 +2674,7 @@ void KrustyBike::InterpolateNetworkState(float dt, int copyRaceProgress)
 float KrustyBike::GetSpawnProtectionDuration()
 {
     TrackGameViewOwner* tagEvent = g_TrackGame->tagEvent;
-    if (tagEvent && (void*)tagEvent->followedRacer == this)
+    if (tagEvent && tagEvent->followedRacer == this)
         return 0.0f;
     return 3.0f;
 }
@@ -2935,7 +2934,7 @@ float KrustyBike::AwardTrickScore()
     if (race->localRacer == this && race->raceSound)
         race->raceSound->PlayScoreSounds(this, score);
     if (!g_TrackGame->mode.raceSettings.eventType ||
-        (g_TrackGame->mode.raceSettings.eventType == 4 && g_TrackGame->mode.raceSettings.stuntMode && (void*)g_TrackGame->tagEvent->followedRacer == this)) {
+        (g_TrackGame->mode.raceSettings.eventType == 4 && g_TrackGame->mode.raceSettings.stuntMode && g_TrackGame->tagEvent->followedRacer == this)) {
         if (race->localRacer == this) {
             if (race->scoreBoard)
                 race->scoreBoard->ShowValue(trickPoints, trickMultiplier);
@@ -3248,7 +3247,7 @@ void KrustyBike::ApplySpawnCollisionIgnores(int protect)
             for (int i = 0; i < track->animationTable->entryCount; i++) {
                 SceneAnimation* animation = track->animationTable->entries + i;
                 if (!animation->keyFramed)
-                    animation->proceduralObject->bodyCollider->RemoveIgnoredOwner((void*)collisionObject);
+                    animation->proceduralObject->bodyCollider->RemoveIgnoredOwner(collisionObject);
             }
         }
     } else {
@@ -3270,59 +3269,61 @@ void KrustyBike::ApplySpawnCollisionIgnores(int protect)
 }
 
 // 0x00496F90: both bikes' collision objects ignore each other (AddIgnoredOwner = 0x00439410).
+// The wheels are Tires; the CollisionObject* casts let this body also compile where Tire is
+// only forward-declared (the extracted unit in tests/test_followed_racer_collisions.py).
 void KrustyBike::IgnoreCollisionsWith(KrustyBike* other)
 {
     if (bikeCollision) {
         other->bikeCollision->AddIgnoredOwner(bikeCollision);
         other->bikeCollision->AddIgnoredOwner(bikeAndRiderCollision);
-        other->bikeCollision->AddIgnoredOwner((void*)frontWheel);
-        other->bikeCollision->AddIgnoredOwner((void*)rearWheel);
-        other->bikeCollision->AddIgnoredOwner((void*)wrecker->collisionModel);
+        other->bikeCollision->AddIgnoredOwner(frontWheel);
+        other->bikeCollision->AddIgnoredOwner(rearWheel);
+        other->bikeCollision->AddIgnoredOwner(wrecker->collisionModel);
         other->bikeAndRiderCollision->AddIgnoredOwner(bikeCollision);
         other->bikeAndRiderCollision->AddIgnoredOwner(bikeAndRiderCollision);
-        other->bikeAndRiderCollision->AddIgnoredOwner((void*)frontWheel);
-        other->bikeAndRiderCollision->AddIgnoredOwner((void*)rearWheel);
-        other->bikeAndRiderCollision->AddIgnoredOwner((void*)wrecker->collisionModel);
+        other->bikeAndRiderCollision->AddIgnoredOwner(frontWheel);
+        other->bikeAndRiderCollision->AddIgnoredOwner(rearWheel);
+        other->bikeAndRiderCollision->AddIgnoredOwner(wrecker->collisionModel);
         ((CollisionObject*)other->frontWheel)->AddIgnoredOwner(bikeCollision);
         ((CollisionObject*)other->frontWheel)->AddIgnoredOwner(bikeAndRiderCollision);
-        ((CollisionObject*)other->frontWheel)->AddIgnoredOwner((void*)frontWheel);
-        ((CollisionObject*)other->frontWheel)->AddIgnoredOwner((void*)rearWheel);
-        ((CollisionObject*)other->frontWheel)->AddIgnoredOwner((void*)wrecker->collisionModel);
+        ((CollisionObject*)other->frontWheel)->AddIgnoredOwner(frontWheel);
+        ((CollisionObject*)other->frontWheel)->AddIgnoredOwner(rearWheel);
+        ((CollisionObject*)other->frontWheel)->AddIgnoredOwner(wrecker->collisionModel);
         ((CollisionObject*)other->rearWheel)->AddIgnoredOwner(bikeCollision);
         ((CollisionObject*)other->rearWheel)->AddIgnoredOwner(bikeAndRiderCollision);
-        ((CollisionObject*)other->rearWheel)->AddIgnoredOwner((void*)frontWheel);
-        ((CollisionObject*)other->rearWheel)->AddIgnoredOwner((void*)rearWheel);
-        ((CollisionObject*)other->rearWheel)->AddIgnoredOwner((void*)wrecker->collisionModel);
-        ((CollisionObject*)other->wrecker->collisionModel)->AddIgnoredOwner(bikeCollision);
-        ((CollisionObject*)other->wrecker->collisionModel)->AddIgnoredOwner(bikeAndRiderCollision);
-        ((CollisionObject*)other->wrecker->collisionModel)->AddIgnoredOwner((void*)frontWheel);
-        ((CollisionObject*)other->wrecker->collisionModel)->AddIgnoredOwner((void*)rearWheel);
-        ((CollisionObject*)other->wrecker->collisionModel)->AddIgnoredOwner((void*)wrecker->collisionModel);
+        ((CollisionObject*)other->rearWheel)->AddIgnoredOwner(frontWheel);
+        ((CollisionObject*)other->rearWheel)->AddIgnoredOwner(rearWheel);
+        ((CollisionObject*)other->rearWheel)->AddIgnoredOwner(wrecker->collisionModel);
+        other->wrecker->collisionModel->AddIgnoredOwner(bikeCollision);
+        other->wrecker->collisionModel->AddIgnoredOwner(bikeAndRiderCollision);
+        other->wrecker->collisionModel->AddIgnoredOwner(frontWheel);
+        other->wrecker->collisionModel->AddIgnoredOwner(rearWheel);
+        other->wrecker->collisionModel->AddIgnoredOwner(wrecker->collisionModel);
         bikeCollision->AddIgnoredOwner(other->bikeCollision);
         bikeCollision->AddIgnoredOwner(other->bikeAndRiderCollision);
-        bikeCollision->AddIgnoredOwner((void*)other->frontWheel);
-        bikeCollision->AddIgnoredOwner((void*)other->rearWheel);
-        bikeCollision->AddIgnoredOwner((void*)other->wrecker->collisionModel);
+        bikeCollision->AddIgnoredOwner(other->frontWheel);
+        bikeCollision->AddIgnoredOwner(other->rearWheel);
+        bikeCollision->AddIgnoredOwner(other->wrecker->collisionModel);
         bikeAndRiderCollision->AddIgnoredOwner(other->bikeCollision);
         bikeAndRiderCollision->AddIgnoredOwner(other->bikeAndRiderCollision);
-        bikeAndRiderCollision->AddIgnoredOwner((void*)other->frontWheel);
-        bikeAndRiderCollision->AddIgnoredOwner((void*)other->rearWheel);
-        bikeAndRiderCollision->AddIgnoredOwner((void*)other->wrecker->collisionModel);
+        bikeAndRiderCollision->AddIgnoredOwner(other->frontWheel);
+        bikeAndRiderCollision->AddIgnoredOwner(other->rearWheel);
+        bikeAndRiderCollision->AddIgnoredOwner(other->wrecker->collisionModel);
         ((CollisionObject*)frontWheel)->AddIgnoredOwner(other->bikeCollision);
         ((CollisionObject*)frontWheel)->AddIgnoredOwner(other->bikeAndRiderCollision);
-        ((CollisionObject*)frontWheel)->AddIgnoredOwner((void*)other->frontWheel);
-        ((CollisionObject*)frontWheel)->AddIgnoredOwner((void*)other->rearWheel);
-        ((CollisionObject*)frontWheel)->AddIgnoredOwner((void*)other->wrecker->collisionModel);
+        ((CollisionObject*)frontWheel)->AddIgnoredOwner(other->frontWheel);
+        ((CollisionObject*)frontWheel)->AddIgnoredOwner(other->rearWheel);
+        ((CollisionObject*)frontWheel)->AddIgnoredOwner(other->wrecker->collisionModel);
         ((CollisionObject*)rearWheel)->AddIgnoredOwner(other->bikeCollision);
         ((CollisionObject*)rearWheel)->AddIgnoredOwner(other->bikeAndRiderCollision);
-        ((CollisionObject*)rearWheel)->AddIgnoredOwner((void*)other->frontWheel);
-        ((CollisionObject*)rearWheel)->AddIgnoredOwner((void*)other->rearWheel);
-        ((CollisionObject*)rearWheel)->AddIgnoredOwner((void*)other->wrecker->collisionModel);
-        ((CollisionObject*)wrecker->collisionModel)->AddIgnoredOwner(other->bikeCollision);
-        ((CollisionObject*)wrecker->collisionModel)->AddIgnoredOwner(other->bikeAndRiderCollision);
-        ((CollisionObject*)wrecker->collisionModel)->AddIgnoredOwner((void*)other->frontWheel);
-        ((CollisionObject*)wrecker->collisionModel)->AddIgnoredOwner((void*)other->rearWheel);
-        ((CollisionObject*)wrecker->collisionModel)->AddIgnoredOwner((void*)other->wrecker->collisionModel);
+        ((CollisionObject*)rearWheel)->AddIgnoredOwner(other->frontWheel);
+        ((CollisionObject*)rearWheel)->AddIgnoredOwner(other->rearWheel);
+        ((CollisionObject*)rearWheel)->AddIgnoredOwner(other->wrecker->collisionModel);
+        wrecker->collisionModel->AddIgnoredOwner(other->bikeCollision);
+        wrecker->collisionModel->AddIgnoredOwner(other->bikeAndRiderCollision);
+        wrecker->collisionModel->AddIgnoredOwner(other->frontWheel);
+        wrecker->collisionModel->AddIgnoredOwner(other->rearWheel);
+        wrecker->collisionModel->AddIgnoredOwner(other->wrecker->collisionModel);
     }
 }
 
@@ -3334,40 +3335,40 @@ void KrustyBike::RestoreCollisionsWith(KrustyBike* other)
         if (other == current || this == current)
             return;
     }
-    other->collisionObject->RemoveIgnoredOwner((void*)collisionObject);
-    other->collisionObject->RemoveIgnoredOwner((void*)frontWheel);
-    other->collisionObject->RemoveIgnoredOwner((void*)rearWheel);
-    other->collisionObject->RemoveIgnoredOwner((void*)wrecker->collisionModel);
-    ((CollisionObject*)other->frontWheel)->RemoveIgnoredOwner((void*)collisionObject);
-    ((CollisionObject*)other->frontWheel)->RemoveIgnoredOwner((void*)frontWheel);
-    ((CollisionObject*)other->frontWheel)->RemoveIgnoredOwner((void*)rearWheel);
-    ((CollisionObject*)other->frontWheel)->RemoveIgnoredOwner((void*)wrecker->collisionModel);
-    ((CollisionObject*)other->rearWheel)->RemoveIgnoredOwner((void*)collisionObject);
-    ((CollisionObject*)other->rearWheel)->RemoveIgnoredOwner((void*)frontWheel);
-    ((CollisionObject*)other->rearWheel)->RemoveIgnoredOwner((void*)rearWheel);
-    ((CollisionObject*)other->rearWheel)->RemoveIgnoredOwner((void*)wrecker->collisionModel);
-    ((CollisionObject*)other->wrecker->collisionModel)->RemoveIgnoredOwner((void*)collisionObject);
-    ((CollisionObject*)other->wrecker->collisionModel)->RemoveIgnoredOwner((void*)frontWheel);
-    ((CollisionObject*)other->wrecker->collisionModel)->RemoveIgnoredOwner((void*)rearWheel);
-    ((CollisionObject*)other->wrecker->collisionModel)->RemoveIgnoredOwner((void*)wrecker->collisionModel);
+    other->collisionObject->RemoveIgnoredOwner(collisionObject);
+    other->collisionObject->RemoveIgnoredOwner(frontWheel);
+    other->collisionObject->RemoveIgnoredOwner(rearWheel);
+    other->collisionObject->RemoveIgnoredOwner(wrecker->collisionModel);
+    other->frontWheel->RemoveIgnoredOwner(collisionObject);
+    other->frontWheel->RemoveIgnoredOwner(frontWheel);
+    other->frontWheel->RemoveIgnoredOwner(rearWheel);
+    other->frontWheel->RemoveIgnoredOwner(wrecker->collisionModel);
+    other->rearWheel->RemoveIgnoredOwner(collisionObject);
+    other->rearWheel->RemoveIgnoredOwner(frontWheel);
+    other->rearWheel->RemoveIgnoredOwner(rearWheel);
+    other->rearWheel->RemoveIgnoredOwner(wrecker->collisionModel);
+    other->wrecker->collisionModel->RemoveIgnoredOwner(collisionObject);
+    other->wrecker->collisionModel->RemoveIgnoredOwner(frontWheel);
+    other->wrecker->collisionModel->RemoveIgnoredOwner(rearWheel);
+    other->wrecker->collisionModel->RemoveIgnoredOwner(wrecker->collisionModel);
     if (other->IsSpawnProtected())
         return;
-    collisionObject->RemoveIgnoredOwner((void*)other->collisionObject);
-    collisionObject->RemoveIgnoredOwner((void*)other->frontWheel);
-    collisionObject->RemoveIgnoredOwner((void*)other->rearWheel);
-    collisionObject->RemoveIgnoredOwner((void*)other->wrecker->collisionModel);
-    ((CollisionObject*)frontWheel)->RemoveIgnoredOwner((void*)other->collisionObject);
-    ((CollisionObject*)frontWheel)->RemoveIgnoredOwner((void*)other->frontWheel);
-    ((CollisionObject*)frontWheel)->RemoveIgnoredOwner((void*)other->rearWheel);
-    ((CollisionObject*)frontWheel)->RemoveIgnoredOwner((void*)other->wrecker->collisionModel);
-    ((CollisionObject*)rearWheel)->RemoveIgnoredOwner((void*)other->collisionObject);
-    ((CollisionObject*)rearWheel)->RemoveIgnoredOwner((void*)other->frontWheel);
-    ((CollisionObject*)rearWheel)->RemoveIgnoredOwner((void*)other->rearWheel);
-    ((CollisionObject*)rearWheel)->RemoveIgnoredOwner((void*)other->wrecker->collisionModel);
-    ((CollisionObject*)wrecker->collisionModel)->RemoveIgnoredOwner((void*)other->collisionObject);
-    ((CollisionObject*)wrecker->collisionModel)->RemoveIgnoredOwner((void*)other->frontWheel);
-    ((CollisionObject*)wrecker->collisionModel)->RemoveIgnoredOwner((void*)other->rearWheel);
-    ((CollisionObject*)wrecker->collisionModel)->RemoveIgnoredOwner((void*)other->wrecker->collisionModel);
+    collisionObject->RemoveIgnoredOwner(other->collisionObject);
+    collisionObject->RemoveIgnoredOwner(other->frontWheel);
+    collisionObject->RemoveIgnoredOwner(other->rearWheel);
+    collisionObject->RemoveIgnoredOwner(other->wrecker->collisionModel);
+    frontWheel->RemoveIgnoredOwner(other->collisionObject);
+    frontWheel->RemoveIgnoredOwner(other->frontWheel);
+    frontWheel->RemoveIgnoredOwner(other->rearWheel);
+    frontWheel->RemoveIgnoredOwner(other->wrecker->collisionModel);
+    rearWheel->RemoveIgnoredOwner(other->collisionObject);
+    rearWheel->RemoveIgnoredOwner(other->frontWheel);
+    rearWheel->RemoveIgnoredOwner(other->rearWheel);
+    rearWheel->RemoveIgnoredOwner(other->wrecker->collisionModel);
+    wrecker->collisionModel->RemoveIgnoredOwner(other->collisionObject);
+    wrecker->collisionModel->RemoveIgnoredOwner(other->frontWheel);
+    wrecker->collisionModel->RemoveIgnoredOwner(other->rearWheel);
+    wrecker->collisionModel->RemoveIgnoredOwner(other->wrecker->collisionModel);
 }
 
 // Slot 50: switch spawn protection (and the ghost modifier) on or off.  The base slot only
@@ -3453,8 +3454,7 @@ int KrustyBike::Tick(float dt)
             SendStateDelta(dt, 0);
     }
     if (g_TrackGame->mode.raceSettings.eventType == 4) {
-        TrackGameViewOwner* raceMode = reinterpret_cast<EventManager*>(
-            g_TrackGame->eventManager)->FindRaceMode();
+        TrackGameViewOwner* raceMode = g_TrackGame->eventManager->FindRaceMode();
         if (raceMode->ball && raceMode->followedRacer == this && crashState) {
             if (g_TrackGame->network->isHost)
                 raceMode->SetFollowedRacer(0, this, 1);

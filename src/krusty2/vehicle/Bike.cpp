@@ -703,8 +703,8 @@ GameObject* Bike::LoadBike(int context, const char* engineName, const char* mode
                                                                 steered[i] ? steerState : 0, 45.0f, 1.0f,
                                                                 sideFrictionScale[i], 255.0f, driveTorqueScale[i], levelRiseRate, levelFallRate, 0.5f, trackObject);
         BikeTireObject* tire = (BikeTireObject*)wheel;
-        tire->SetRenderContext((void*)GameObject::renderContext);
-        GameObject::AppendChild((GameObject*)tire, -1);
+        tire->SetRenderContext(GameObject::renderContext);
+        GameObject::AppendChild(tire, -1);
         if (rotating[i]) {
             // two calls (VC6 merges their common tail): retail pushes the aux argument in each arm
             if (driven[i])
@@ -930,7 +930,7 @@ int Bike::ClassifyGroundContact(float slideAngle)
 int Bike::UpdateCrashState(float dt, int impact, float impulse)
 {
     float noseOverLimit = 0.766f;
-    if (((Terrain*)terrain)->field_0xbe8 != 1)
+    if (terrain->field_0xbe8 != 1)
         noseOverLimit = 0.342f;
     crashState = EvaluateCrash(dt, noseOverLimit, impact, impulse);
     if (crashState) {
@@ -1390,8 +1390,8 @@ void Bike::CreateWrecker()
 {
     wrecker = new(__FILE__, 2023) Wrecker(1);
     if (wrecker->SetupWrecker(GameObject::renderContext, riderCharacter, "rider.col")) {
-        GameObject::AppendChild((GameObject*)wrecker, -1);
-        wrecker->collisionModel->terrain = (Terrain*)terrain;
+        GameObject::AppendChild(wrecker, -1);
+        wrecker->collisionModel->terrain = terrain;
         wrecker->collisionModel->ownerType = 0x65;
         BikeAttachBone(this, "Pelvis", 0.0f, 0.0f, -0.35f);
         BikeAttachBone(this, "UprTorso", 0.0f, 0.0f, 0.0f);

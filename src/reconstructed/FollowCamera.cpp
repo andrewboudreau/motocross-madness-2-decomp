@@ -267,7 +267,7 @@ void FollowCamera::SteerToKeepPointsOnScreen(float dt, bool blend, bool pitch) {
     Vector3 second;
     for (int i = 0; i < pointCount; i++) {
         unsigned int code;
-        if (!reinterpret_cast<VisibilityClipper*>(g_visibilityClipper)->ProjectPoint(
+        if (!g_visibilityClipper->ProjectPoint(
                 this,
                 reinterpret_cast<const VisibilityMatrix*>(screenMatrix),
                 reinterpret_cast<const VisibilityBoxVec*>(&points[i].position),

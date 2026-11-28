@@ -5,7 +5,7 @@
 // reviewed-nonexact.  The game build links it with /QIfist (config/game_build.json
 // candidate_sources) in place of the former src/bringup/Group4_ScoreBoard.cpp copy.
 // KrustyBike.cpp reaches the object at
-// BikeRace+0xbc as KbScoreBoard (KrustyBikeTypes.h); it is the race's
+// BikeRace+0xbc (BikeRace::scoreBoard, BikeRaceCore.h); it is the race's
 // BonusObjectManager (Krusty3DObjects.h declares the same address as
 // BonusObjectManager::ShowValue). The body is written from the decoded
 // retail function against BonusObjectManager's layout; not a byte match

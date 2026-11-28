@@ -403,7 +403,7 @@ int NameOverlay::Render3D()
         Camera* camera = Target()->currentCamera;
         Vector3 screen;
         unsigned int outCode;
-        if (reinterpret_cast<VisibilityClipper*>(g_visibilityClipper)->ProjectPoint(
+        if (g_visibilityClipper->ProjectPoint(
                 camera,
                 reinterpret_cast<const VisibilityMatrix*>(camera->screenMatrix),
                 reinterpret_cast<const VisibilityBoxVec*>(&head),
@@ -657,7 +657,7 @@ int StatsOverlay::DrawStandings()
     }
     iterator = 0;
     KrustyBike* racer;
-    while ((racer = reinterpret_cast<KrustyBike*>(view->NextBike(&iterator))) != 0) {
+    while ((racer = view->NextBike(&iterator)) != 0) {
         if (racer->isEnabled) {
             scores[count].value = racer->score;
             scores[count].racer = racer;
@@ -755,7 +755,7 @@ int StatsOverlay::DrawViewModePanel()
     int finished = 0;
     iterator = 0;
     KrustyBike* racer;
-    while ((racer = reinterpret_cast<KrustyBike*>(statsSource->NextBike(&iterator))) != 0) {
+    while ((racer = statsSource->NextBike(&iterator)) != 0) {
         if (racer->outOfRace)
             finished++;
     }
@@ -785,14 +785,14 @@ int StatsOverlay::DrawViewModePanel()
     } else {
         g_TrackGame->LoadResourceString(0x837, label, 0x80);
         if (g_TrackGame->mode.raceSettings.raceMode == 4 && instrumentSource->krustyBike->isGhost)
-            FormatLapTime(time, ((KrustyBike*)statsSource->localRacer)->fastestLap);
+            FormatLapTime(time, statsSource->localRacer->fastestLap);
         else
             FormatLapTime(time, instrumentSource->krustyBike->lastLapTime);
         sprintf(rowText[2], "%s %s", label, time);
     }
     g_TrackGame->LoadResourceString(0x838, label, 0x80);
     if (g_TrackGame->mode.raceSettings.raceMode == 4)
-        FormatLapTime(time, ((KrustyBike*)statsSource->localRacer)->fastestLap);
+        FormatLapTime(time, statsSource->localRacer->fastestLap);
     else
         FormatLapTime(time, instrumentSource->krustyBike->fastestLap);
     sprintf(rowText[3], "%s %s", label, time);
@@ -867,7 +867,7 @@ int StatsOverlay::DrawRacePanel()
     int finished = 0;
     iterator = 0;
     KrustyBike* racer;
-    while ((racer = reinterpret_cast<KrustyBike*>(statsSource->NextBike(&iterator))) != 0) {
+    while ((racer = statsSource->NextBike(&iterator)) != 0) {
         if (racer->outOfRace)
             finished++;
     }
@@ -964,7 +964,7 @@ int StatsOverlay::DrawTagStandings()
         BikeRace* view = g_TrackGame->tagEvent->raceView;
         iterator = 0;
         KrustyBike* racer;
-        while ((racer = reinterpret_cast<KrustyBike*>(view->NextBike(&iterator))) != 0) {
+        while ((racer = view->NextBike(&iterator)) != 0) {
             scores[count].value = racer->score;
             scores[count].racer = racer;
             count++;

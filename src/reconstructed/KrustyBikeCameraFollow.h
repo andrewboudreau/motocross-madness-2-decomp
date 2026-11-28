@@ -11,7 +11,7 @@
 #include "../krusty2/vehicle/KrustyBikeCore.h"
 
 inline void KrustyBikeCamera::StartFollowing(KrustyBike* racer) {
-    if (bike != 0 && !((BikeRace*)racer->race)->forceHighLod) {
+    if (bike != 0 && !racer->race->forceHighLod) {
         ((D3DIMSoultreeObject*)bike->modelNode)->SetLowestLod(1);
         ((D3DIMSoultreeObject*)bike->riderCharacter->modelNode)->SetLowestLod(1);
         if (((D3DIMSoultreeObject*)bike->modelNode)->currentLod == 0) {
@@ -31,7 +31,7 @@ inline void KrustyBikeCamera::StartFollowing(KrustyBike* racer) {
     bike = racer;
     isSettled = 0;
     krustyBike = racer;
-    if (!((BikeRace*)racer->race)->forceHighLod) {
+    if (!racer->race->forceHighLod) {
         ((D3DIMSoultreeObject*)racer->modelNode)->SetLowestLod(0);
         ((D3DIMSoultreeObject*)bike->riderCharacter->modelNode)->SetLowestLod(0);
     }

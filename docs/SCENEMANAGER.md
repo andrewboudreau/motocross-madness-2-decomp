@@ -303,3 +303,17 @@ replace are in Git history. Tier 3 unless the entry says otherwise.
 - `0x004eaec0` `FindEntryByFileName`
 - `0x0043a330` `AddCollisionPoint` (the view in this file; the name
   krusty2's CollisionPoint.cpp gives the same address)
+
+## ReadAnimations 0x004edfe0: forms tried (2026-11-28)
+
+Still 5289/5335. A /Z7 frame-layout report shows that, besides the low
+scalar slots, retail swaps two buffers: retail orders the frame attach,
+list[0x84], sltPath[0x104], vuePath, while the candidate gives attach,
+sltPath, list, vuePath. The documented density rule ranks sltPath (528)
+above list (520), so either a reference to `list` is missing from the
+candidate or the rule's tie handling is incomplete here. Forms that left
+the score at 5289: `list` declared inside the random-set loop's block,
+`sltPath` inside the animation loop body, both, `list` declared first,
+`sizeof(list) - 4` in the GetString call, `strtok(&list[0], ...)`, and a
+separate `char* token;` declaration. Array-size sweeps (diagnostic only)
+give 5263-5285 and fix neither the swap nor the low slots.

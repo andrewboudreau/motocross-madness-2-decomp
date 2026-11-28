@@ -140,7 +140,7 @@ MorphBastardModifier* MorphBastardModifier::LoadParameterFile(void* renderContex
         new (__FILE__, 73) FileStream(g_ResourceManager);
     stream->Open(path, "r", 0);
     ParameterBlock* block = new (__FILE__, 77) ParameterBlock;
-    block->Attach((FileStream*)stream, 0, 1);
+    block->Attach(stream, 0, 1);
     sprintf(section, "MorphBastard Information");
     block->SelectSection(section);
     block->GetInt("NumberOfMorphBastards", 0, &objectCount);

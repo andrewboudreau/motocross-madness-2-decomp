@@ -20,15 +20,13 @@ void TrackGameViewOwner::PickFollowedRacer()
     int iterator = 0;
     int tries = 0;
     KrustyBike* last = 0;
-    KrustyBike* racer = reinterpret_cast<KrustyBike*>(
-            raceView->NextBike(&iterator));
+    KrustyBike* racer = raceView->NextBike(&iterator);
     while (racer) {
         if (racer->outOfRace == 0) {
             last = racer;
             racing++;
         }
-        racer = reinterpret_cast<KrustyBike*>(
-            raceView->NextBike(&iterator));
+        racer = raceView->NextBike(&iterator);
     }
     if (racing == 0) {
         followedRacer = raceView->localRacer;
@@ -52,5 +50,5 @@ void TrackGameViewOwner::PickFollowedRacer()
     follow.followedRacerId = followedRacer->netId;
     g_TrackGame->network->Send(0x87, &follow, sizeof(follow), g_TrackGame->network->localPlayer, 0);
     if (raceView->replayVcr && g_TrackGame->mode.saveReplay && !g_TrackGame->playingReplay)
-        ((VCRInterface*)raceView->replayVcr)->QueueRecord(0x87, followedRacer->netId, &follow, 1);
+        raceView->replayVcr->QueueRecord(0x87, followedRacer->netId, &follow, 1);
 }

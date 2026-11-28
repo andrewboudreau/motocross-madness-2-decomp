@@ -482,3 +482,15 @@ replace are in Git history. Tier 3 unless the entry says otherwise.
 - `0x0045ade0` `SetRenderStates`
 - `0x0045b060` slot 14 (the draw; `UnknownVirtualSlot14`)
 - `0x0045c040` `PreloadEcosystem` (the texture preload, cdecl)
+
+## BuildCollisionObjects 0x00457ed0 and TestDistance 0x00456890: forms tried (2026-11-28)
+
+BuildCollisionObjects stays 1105/1153. Retail loads the cylinder height
+(`mov edx,[edi+0x20]`) right after the fild of `j` and stores it after the
+x/z stores. An inline ring helper taking the height as a float parameter
+gets the early load (1123) but through fld/fstp rather than an integer
+register, and it flips the EcoSum loop order; pointer or reference
+parameters give 840, computing the angle inside the helper 841. Without
+the sum loop 830, a hand-written sum 846, a pointer loop with an inline
+sum 1105. TestDistance stays 356/369: retail schedules `fmul [eax+0x5a8]`
+after the camera-chain loads and the z spill; no new form moved it.

@@ -2670,7 +2670,7 @@ void CollisionObject::SetTransform(const Matrix4* m)
     switch (shapeType) {
     case 0: {
         CollisionHullBody* hull = (CollisionHullBody*)shape;
-        CollisionVec3* boundCenter = (CollisionVec3*)&this->boundCenter;   // +0x40, the bounding-sphere centre
+        CollisionVec3* boundCenter = &this->boundCenter;   // +0x40, the bounding-sphere centre
         Matrix4* prev = &hull->prevBodyTransform;
         Matrix4* body = &hull->bodyTransform;
         *prev = *body;
@@ -2698,7 +2698,7 @@ void CollisionObject::SetTransform(const Matrix4* m)
             CollisionRelativeTransform(&e->motionTransform, &e->bodyTransform, &e->prevBodyTransform);
         }
         UpdateModelBounds();
-        CollisionVec3* boundCenter = (CollisionVec3*)&this->boundCenter;
+        CollisionVec3* boundCenter = &this->boundCenter;
         *boundCenter = model->center;
         Vec3 half = *(Vec3*)&model->halfExtents;
         MoveBox((Vec3*)boundCenter, &half, &model->motionTransform);
@@ -2710,7 +2710,7 @@ void CollisionObject::SetTransform(const Matrix4* m)
     case 2: {
         CollisionMeshBody* mesh = (CollisionMeshBody*)shape;
         mesh->bodyTransform = *m;
-        CollisionVec3* boundCenter = (CollisionVec3*)&this->boundCenter;
+        CollisionVec3* boundCenter = &this->boundCenter;
         *boundCenter = mesh->boxTree->center;
         CollisionVec3 half = mesh->boxTree->halfExtents;
         boundRadius = CollisionLength(&half);
@@ -2722,7 +2722,7 @@ void CollisionObject::SetTransform(const Matrix4* m)
         break;
     case 4: {
         CollisionSphereShape* sphere = (CollisionSphereShape*)shape;
-        CollisionVec3* boundCenter = (CollisionVec3*)&this->boundCenter;
+        CollisionVec3* boundCenter = &this->boundCenter;
         *boundCenter = sphere->center;
         boundRadius = sphere->radius;
         Vec3TransformPoint(reinterpret_cast<Vec3*>(boundCenter), reinterpret_cast<const Vec3&>(*boundCenter),

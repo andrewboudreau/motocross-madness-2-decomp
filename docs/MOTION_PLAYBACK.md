@@ -103,3 +103,12 @@ The motion unit removes two missing names and introduces none. Its admission
 and the later vector-provider integration preserve all prior strict matches;
 both near-miss comparisons report zero drops. [Current game-build evidence](GAME_BUILD.md)
 records the complete composition and remaining linker failures.
+
+## RotatePose 0x004a7dc0: forms tried (2026-11-28)
+
+Still 476/523. Retail puts all three return temporaries (two Vec3Normalize,
+one cross product) at frame 0x64; the candidate shares the Vec3Normalize
+temporaries with `axisX` at frame 0 and schedules the fld of `position.x`
+earlier. A pointer API `Vec3* Vec3Normalize(Vec3*, const Vec3*)` (bound to
+0x005087b0 for the trial) gives 448 with one named out local, 111 with two,
+476 with two bare blocks, 448 with the local at the top; it was not kept.

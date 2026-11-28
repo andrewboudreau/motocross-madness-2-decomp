@@ -1093,7 +1093,7 @@ int SoultreePhysicsBaseObject::Tick(float dt)
 SoultreePhysicsObject::SoultreePhysicsObject(int flags)
     : GameObject(1), SoultreePhysicsBaseObject(flags), D3DIMSoultreeObject(flags)
 {
-    sceneNode = (SoultreeObject*)(D3DIMSoultreeObject*)this;
+    sceneNode = this;
 }
 
 SoultreePhysicsObject::~SoultreePhysicsObject()

@@ -145,7 +145,7 @@ void PCStartupDlg::HandleEvent(DialogEvent* event)
     case kDialogCommand:
         if (_stricmp("ButNew", event->controlName) == 0) {
             PCNewDlg* dialog = new(__FILE__, 135) PCNewDlg;
-            guiManager->ShowDialog((UIDialog*)dialog, 0, 4, 0, (UIDialog*)this, 0, 0, 1);
+            guiManager->ShowDialog(dialog, 0, 4, 0, this, 0, 0, 1);
             dialog->SetAnswerTargets(newCareerName, &chosenDifficulty, &chosenBikeClass, &chosenOpponentsRow);
         } else if (_stricmp("ButContinue", event->controlName) == 0) {
             int row = static_cast<UIListBox*>(FindControl("LstRank", 3))->GetRowData(-1);
@@ -153,18 +153,18 @@ void PCStartupDlg::HandleEvent(DialogEvent* event)
             strcpy(g_TrackGame->careerFile, careerFiles[row]);
             if (g_TrackGame->proCircuit->LoadSaved(g_TrackGame->careerFile)) {
                 PCCentralDlg* dialog = new(__FILE__, 146) PCCentralDlg;
-                guiManager->ShowDialog((UIDialog*)dialog, 0, 2, 0, 0, 0, 0, 1);
+                guiManager->ShowDialog(dialog, 0, 2, 0, 0, 0, 0, 1);
             }
             EndDialog(0);
         } else if (_stricmp("ButDelete", event->controlName) == 0) {
             deleteFinishedChoice = 0;
             deleteRunningChoice = new(__FILE__, 152) ChoiceDlg;
-            guiManager->ShowDialog((UIDialog*)deleteRunningChoice, 0, 4, 0, (UIDialog*)this, 0, 0, 1);
+            guiManager->ShowDialog(deleteRunningChoice, 0, 4, 0, this, 0, 0, 1);
             deleteRunningChoice->SetTextsOrResources(0, 0x143c, 0, 0, 0, 0x143e, 0, 0, 0, 0x143d);
         } else if (_stricmp("ButDoneDelete", event->controlName) == 0) {
             deleteRunningChoice = 0;
             deleteFinishedChoice = new(__FILE__, 162) ChoiceDlg;
-            guiManager->ShowDialog((UIDialog*)deleteFinishedChoice, 0, 4, 0, (UIDialog*)this, 0, 0, 1);
+            guiManager->ShowDialog(deleteFinishedChoice, 0, 4, 0, this, 0, 0, 1);
             deleteFinishedChoice->SetTextsOrResources(0, 0x143c, 0, 0, 0, 0x143e, 0, 0, 0, 0x143d);
         } else if (_stricmp("Back", event->controlName) == 0) {
             g_TrackGame->ui->OpenMenu(kMenuMain);
@@ -198,7 +198,7 @@ void PCStartupDlg::HandleEvent(DialogEvent* event)
             g_TrackGame->proCircuit->Save(g_TrackGame->careerFile);
             EndDialog(0);
             PCNewEventDlg* dialog = new(__FILE__, 214) PCNewEventDlg;
-            guiManager->ShowDialog((UIDialog*)dialog, 0, 2, 0, 0, 0, 0, 1);
+            guiManager->ShowDialog(dialog, 0, 2, 0, 0, 0, 0, 1);
         } else if (event->code == 0x65) {
             if (deleteRunningChoice)
                 DeleteFileA(careerFiles[static_cast<UIListBox*>(FindControl("LstRank", 3))->GetRowData(-1)]);
@@ -437,7 +437,7 @@ void PCCentralDlg::HandleEvent(DialogEvent* event)
         if (_stricmp("Back", event->controlName) == 0) {
             g_TrackGame->proCircuit->Save(g_TrackGame->careerFile);
             PCStartupDlg* dialog = new(__FILE__, 488) PCStartupDlg;
-            guiManager->ShowDialog((UIDialog*)dialog, 0, 2, 0, 0, 0, 0, 1);
+            guiManager->ShowDialog(dialog, 0, 2, 0, 0, 0, 0, 1);
             event->dialog->EndDialog(0);
             event->handled = 1;
         } else if (_stricmp("Start", event->controlName) == 0 || _stricmp("Practice", event->controlName) == 0) {
@@ -485,10 +485,10 @@ void PCCentralDlg::HandleEvent(DialogEvent* event)
             OpenPage(2);
         } else if (_stricmp("Options", event->controlName) == 0) {
             OptionsDlg* dialog = new(__FILE__, 554) OptionsDlg;
-            guiManager->ShowDialog((UIDialog*)dialog, 0, 2, 0, (UIDialog*)this, 0, 0, 1);
+            guiManager->ShowDialog(dialog, 0, 2, 0, this, 0, 0, 1);
         } else if (_stricmp("Controls", event->controlName) == 0) {
             OptionsDlg* dialog = new(__FILE__, 557) OptionsDlg;
-            guiManager->ShowDialog((UIDialog*)dialog, 0, 2, 0, (UIDialog*)this, 1, 0, 1);
+            guiManager->ShowDialog(dialog, 0, 2, 0, this, 1, 0, 1);
         } else if (_stricmp("Help", event->controlName) == 0) {
             g_TrackGame->mode.OpenHelp("MCM2HELP", 0);
         }
@@ -520,19 +520,19 @@ void PCCentralDlg::OpenPage(int page)
     case 0:
         if (!nextPage) {
             nextPage = new(__FILE__, 584) PCCentralNextDlg;
-            guiManager->ShowDialog((UIDialog*)nextPage, 0, 1, &area, (UIDialog*)this, 0, 0, 1);
+            guiManager->ShowDialog(nextPage, 0, 1, &area, this, 0, 0, 1);
         }
         break;
     case 1:
         if (!bikeRiderPage) {
             bikeRiderPage = new(__FILE__, 590) PCCentralBikeRiderDlg;
-            guiManager->ShowDialog((UIDialog*)bikeRiderPage, 0, 1, &area, (UIDialog*)this, 0, 0, 1);
+            guiManager->ShowDialog(bikeRiderPage, 0, 1, &area, this, 0, 0, 1);
         }
         break;
     case 2:
         if (!standingsPage) {
             standingsPage = new(__FILE__, 596) PCCentralStandingsDlg;
-            guiManager->ShowDialog((UIDialog*)standingsPage, 0, 1, &area, (UIDialog*)this, 0, 0, 1);
+            guiManager->ShowDialog(standingsPage, 0, 1, &area, this, 0, 0, 1);
         }
         break;
     }
@@ -626,7 +626,7 @@ void PCCentralBikeRiderDlg::HandleEvent(DialogEvent* event)
             previewDragged = !static_cast<UIMultiState*>(FindControl("ChkAutoRotate", 2))->GetSelectedState();
         } else if (!_stricmp("ButWrench", event->controlName)) {
             OptionsDlg* dialog = new(__FILE__, 719) OptionsDlg;
-            guiManager->ShowDialog((UIDialog*)dialog, 0, 2, 0, parentDialog, 2, 0, 1);
+            guiManager->ShowDialog(dialog, 0, 2, 0, parentDialog, 2, 0, 1);
         }
         break;
     case kDialogEditDone:
@@ -1110,21 +1110,21 @@ void PCLastRaceDlg::HandleEvent(DialogEvent* event)
             int bonus = circuit->raceIndex == circuit->schedules[circuit->series].bonusTrack;
             if (bonus && circuit->racers[0].totalStats.rank == 1) {
                 PCBonusTrackDlg* dialog = new(__FILE__, 1368) PCBonusTrackDlg;
-                guiManager->ShowDialog((UIDialog*)dialog, 0, 2, 0, 0, 0, 0, 1);
+                guiManager->ShowDialog(dialog, 0, 2, 0, 0, 0, 0, 1);
             } else if (circuit->racers[0].money <
                        circuit->entryFees[g_TrackGame->proCircuit->series]) {
                 if (!(circuit->careerFlags & 1)) {
                     PCBailoutDlg* dialog = new(__FILE__, 1374) PCBailoutDlg;
-                    guiManager->ShowDialog((UIDialog*)dialog, 0, 2, 0, 0, 0, 0, 1);
+                    guiManager->ShowDialog(dialog, 0, 2, 0, 0, 0, 0, 1);
                     circuit->careerFlags |= 1;
                 } else if (!(circuit->careerFlags & 2)) {
                     PCBunnyDlg* dialog = new(__FILE__, 1378) PCBunnyDlg;
-                    guiManager->ShowDialog((UIDialog*)dialog, 0, 2, 0, 0, 0, 0, 1);
+                    guiManager->ShowDialog(dialog, 0, 2, 0, 0, 0, 0, 1);
                     circuit->careerFlags |= 2;
                 } else {
                     circuit->careerFlags |= 4;
                     PCFailedDlg* dialog = new(__FILE__, 1383) PCFailedDlg;
-                    guiManager->ShowDialog((UIDialog*)dialog, 0, 2, 0, 0, 0, 0, 1);
+                    guiManager->ShowDialog(dialog, 0, 2, 0, 0, 0, 0, 1);
                 }
             } else {
                 OpenCareerDialog();
@@ -1245,12 +1245,12 @@ void PCBailoutDlg::HandleEvent(DialogEvent* event)
             circuit->racers[0].debts += cashShortfall;
             g_TrackGame->proCircuit->Save(g_TrackGame->careerFile);
             PCCentralDlg* dialog = new(__FILE__, 1551) PCCentralDlg;
-            guiManager->ShowDialog((UIDialog*)dialog, 0, 2, 0, 0, 0, 0, 1);
+            guiManager->ShowDialog(dialog, 0, 2, 0, 0, 0, 0, 1);
             EndDialog(0);
         } else if (_stricmp("ButDecline", event->controlName) == 0) {
             circuit->careerFlags |= 4;
             PCFailedDlg* dialog = new(__FILE__, 1556) PCFailedDlg;
-            guiManager->ShowDialog((UIDialog*)dialog, 0, 2, 0, 0, 0, 0, 1);
+            guiManager->ShowDialog(dialog, 0, 2, 0, 0, 0, 0, 1);
             EndDialog(0);
         }
         break;
@@ -1279,7 +1279,7 @@ void PCFailedDlg::HandleEvent(DialogEvent* event)
     }
     case kDialogCommand: {
         PCFinishedDlg* dialog = new(__FILE__, 1593) PCFinishedDlg;
-        guiManager->ShowDialog((UIDialog*)dialog, 0, 2, 0, 0, 0, 0, 1);
+        guiManager->ShowDialog(dialog, 0, 2, 0, 0, 0, 0, 1);
         EndDialog(0);
         break;
     }
@@ -1332,7 +1332,7 @@ void PCFinishedDlg::HandleEvent(DialogEvent* event)
     case kDialogCommand:
         if (_stricmp("Back", event->controlName) == 0) {
             PCStartupDlg* dialog = new(__FILE__, 1659) PCStartupDlg;
-            guiManager->ShowDialog((UIDialog*)dialog, 0, 2, 0, 0, 0, 0, 1);
+            guiManager->ShowDialog(dialog, 0, 2, 0, 0, 0, 0, 1);
             EndDialog(0);
         }
         break;
@@ -1392,12 +1392,12 @@ void PCBunnyDlg::HandleEvent(DialogEvent* event)
             circuit->racers[0].debts = 0;
             g_TrackGame->proCircuit->Save(g_TrackGame->careerFile);
             PCCentralDlg* dialog = new(__FILE__, 1744) PCCentralDlg;
-            guiManager->ShowDialog((UIDialog*)dialog, 0, 2, 0, 0, 0, 0, 1);
+            guiManager->ShowDialog(dialog, 0, 2, 0, 0, 0, 0, 1);
             EndDialog(0);
         } else if (_stricmp("ButDecline", event->controlName) == 0) {
             circuit->careerFlags |= 4;
             PCFailedDlg* dialog = new(__FILE__, 1749) PCFailedDlg;
-            guiManager->ShowDialog((UIDialog*)dialog, 0, 2, 0, 0, 0, 0, 1);
+            guiManager->ShowDialog(dialog, 0, 2, 0, 0, 0, 0, 1);
             EndDialog(0);
         }
         break;
@@ -1416,7 +1416,7 @@ void PCBonusTrackDlg::HandleEvent(DialogEvent* event)
     case kDialogInit: {
         ProCircuit* current = g_TrackGame->proCircuit;
         // TrackGame+0x18fc: an int per series (the bonus track was offered).
-        ((int*)g_TrackGame->mode.bonusTrackUnlocked)[current->series] = 1;
+        g_TrackGame->mode.bonusTrackUnlocked[current->series] = 1;
         int title;
         int description;
         switch (current->series) {
@@ -1513,7 +1513,7 @@ void PCNewEventDlg::HandleEvent(DialogEvent* event)
     }
     case kDialogCommand: {
         PCCentralDlg* dialog = new(__FILE__, 1896) PCCentralDlg;
-        guiManager->ShowDialog((UIDialog*)dialog, 0, 2, 0, 0, 0, 0, 1);
+        guiManager->ShowDialog(dialog, 0, 2, 0, 0, 0, 0, 1);
         EndDialog(0);
         break;
     }
@@ -1548,7 +1548,7 @@ void PCCompleteDlg::HandleEvent(DialogEvent* event)
     }
     case kDialogCommand: {
         PCFinishedDlg* dialog = new(__FILE__, 1941) PCFinishedDlg;
-        guiManager->ShowDialog((UIDialog*)dialog, 0, 2, 0, 0, 0, 0, 1);
+        guiManager->ShowDialog(dialog, 0, 2, 0, 0, 0, 0, 1);
         EndDialog(0);
         break;
     }

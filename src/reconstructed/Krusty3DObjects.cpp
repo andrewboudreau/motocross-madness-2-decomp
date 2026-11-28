@@ -439,7 +439,7 @@ NumberObjectManager* NumberObjectManager::SetupDigits(void* context, const Textu
         sprintf(name, "%s\\%s", "Res", names[i]);
         digitModels[i] = (new (__FILE__, 0x240) ArcadeObject(1))
                             ->Create(context, 0, textures, name, position, pixels,
-                                                    (Camera*)camera, size, 0.5f, 0.1f, 0);
+                                                    camera, size, 0.5f, 0.1f, 0);
         if (!AppendChild(digitModels[i], -1)) {
             Release();
             return 0;
@@ -458,7 +458,7 @@ int NumberObjectManager::Tick(float frameTime) {
             digitModels[i]->isVisible = 0;
     if (((RenderTarget*)renderContext)->currentCamera == digitCamera) {
         int counting = countdownRacer->startCountdown > 0.0f && countdownRacer->thirtySecondMan == 0;
-        if (!(((KrustyBike*)countdownRacer->localRacer)->offTrackTime > 1.0f) && !counting)
+        if (!(countdownRacer->localRacer->offTrackTime > 1.0f) && !counting)
             return 1;
         drawEnabled = 1;
         Vector3 up;
@@ -477,7 +477,7 @@ int NumberObjectManager::Tick(float frameTime) {
             position += forward * 6.0f;
             digitModels[index]->SetPosition(&position);
         } else {
-            index = 5 - (int)((KrustyBike*)countdownRacer->localRacer)->offTrackTime;
+            index = 5 - (int)countdownRacer->localRacer->offTrackTime;
             if (index >= 5 || index < 0 || !digitModels[index])
                 return 1;
             digitModels[index]->isVisible = 1;

@@ -181,7 +181,7 @@ RaceSound* RaceSound::Create(void* owner, BikeRace* view,
     enginePresent[1] = 0;
     enginePresent[2] = 0;
     iterator = 0;
-    while ((racer = reinterpret_cast<KrustyBike*>(raceView->NextBike(&iterator))) != 0) {
+    while ((racer = raceView->NextBike(&iterator)) != 0) {
         if (racer->engineSize < 250) {
             enginePresent[0] = 1;
             if (racer == raceView->localRacer)
@@ -290,7 +290,7 @@ RaceSound* RaceSound::Create(void* owner, BikeRace* view,
             break;
         }
         stream->Open(file, "r", 0);
-        parameters.Attach((FileStream*)stream, 0, 1);
+        parameters.Attach(stream, 0, 1);
         parameters.SelectSection(section);
 
         parameters.ReadInt("TotalIdle", &idleCount[k]);
@@ -490,7 +490,7 @@ void RaceSound::AssignChannels() {
 
     iterator = 0;
     count = 0;
-    while ((racer = reinterpret_cast<KrustyBike*>(raceView->NextBike(&iterator))) != 0) {
+    while ((racer = raceView->NextBike(&iterator)) != 0) {
         engineChannels[count].channelRacer = racer;
         if (racer->engineSize < 250)
             engineChannels[count].engine = 0;
@@ -568,7 +568,7 @@ int RaceSound::Tick(float frameTime) {
         ohClock += frameTime;
         applauseClock += frameTime;
         stuntApplauseClock += frameTime;
-        listenerRacer = (KrustyBike*)listenerCamera->krustyBike;
+        listenerRacer = listenerCamera->krustyBike;
         if (listenerRacer != lastListenerRacer) {
             lastListenerRacer = listenerRacer;
             lastListenerLap = listenerRacer->lapCount;

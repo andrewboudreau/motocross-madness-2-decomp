@@ -99,10 +99,10 @@ int KrustyBikeCamera::Tick(float frameTime) {
         Vector3 second;
         if (!s_networkStartViewActive) {
             s_networkStartViewActive = true;
-            ((BikeRace*)raceView)->WriteRelativePositions(&second, &first, g_TrackGame->bajaEnduroEvent, 0);
+            raceView->WriteRelativePositions(&second, &first, g_TrackGame->bajaEnduroEvent, 0);
             FollowCamera::BuildOrientationBasis(&first, &kVec3YAxis);
         }
-        ((BikeRace*)raceView)->WriteRelativePositions(&first, &second, g_TrackGame->bajaEnduroEvent, 0);
+        raceView->WriteRelativePositions(&first, &second, g_TrackGame->bajaEnduroEvent, 0);
         first.y = raceView->localRacer->position.y + 2.0f;
         FollowCamera::PlayRecordedFrame(frameTime, &first);
         return 1;

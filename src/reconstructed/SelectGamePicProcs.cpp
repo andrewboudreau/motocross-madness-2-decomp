@@ -161,7 +161,7 @@ int FillFileList(DirectoryList* directories, const char* directory, const char* 
     UIListBox* list = 0;
     int index = 0;
     if (!dialog)
-        dialog = (UIDialog*)g_TrackGame->ui->gui->FindInputDialog();
+        dialog = g_TrackGame->ui->gui->FindInputDialog();
     UIListBox* pictures = static_cast<UIListBox*>(dialog->FindControl(picture, 0));
     pictures->SetPartialRows(1);
     if (!append)
@@ -645,7 +645,7 @@ int LobbySlotTable::GrantRacers(int count, int limit) {
 void FillTrackList(int largePictures, const char* picture, const char* listName, int* value, UIDialog* dialog, int append) {
     char name[0x80];
     if (!dialog)
-        dialog = (UIDialog*)g_TrackGame->ui->gui->FindInputDialog();
+        dialog = g_TrackGame->ui->gui->FindInputDialog();
     name[0] = 0;
     switch (g_TrackGame->mode.raceSettings.eventType) {
     case 3:
@@ -1221,7 +1221,7 @@ void MultiPlayerDlg::HandleEvent(DialogEvent* event) {
                     eventPage->UpdateBoundValues(1);
                 if (g_TrackGame->mode.raceSettings.series == -1) {
                     ChoiceDlg* dialog = new(__FILE__, 0x6a4) ChoiceDlg;
-                    guiManager->ShowDialog((UIDialog*)dialog, 0, 4, 0, (UIDialog*)this, 0, 0, 1);
+                    guiManager->ShowDialog(dialog, 0, 4, 0, this, 0, 0, 1);
                     strcpy(prompt, "You must choose one of the following trial version tracks:\n"
                                    "Stunt Event: Donner Pass, or\n"
                                    "Nationals Race: A Voodoo Basin\n");
@@ -1256,10 +1256,10 @@ void MultiPlayerDlg::HandleEvent(DialogEvent* event) {
             RemoveLobbyPlayer(6);
         } else if (!_stricmp("Options", event->controlName)) {
             OptionsDlg* dialog = new(__FILE__, 0x6d5) OptionsDlg;
-            guiManager->ShowDialog((UIDialog*)dialog, 0, 2, 0, (UIDialog*)this, 0, 0, 1);
+            guiManager->ShowDialog(dialog, 0, 2, 0, this, 0, 0, 1);
         } else if (!_stricmp("Joystick", event->controlName)) {
             OptionsDlg* dialog = new(__FILE__, 0x6d8) OptionsDlg;
-            guiManager->ShowDialog((UIDialog*)dialog, 0, 2, 0, (UIDialog*)this, 1, 0, 1);
+            guiManager->ShowDialog(dialog, 0, 2, 0, this, 1, 0, 1);
         } else if (!_stricmp("Help", event->controlName)) {
             g_TrackGame->mode.OpenHelp("MCM2HELP", 0);
         }
@@ -1426,28 +1426,28 @@ void MultiPlayerDlg::ShowPage(int page) {
     case 0:
         if (!eventPage) {
             eventPage = new(__FILE__, 0x7a4) MPEventDlg;
-            g_TrackGame->ui->gui->ShowDialog(eventPage, 0, 1, &area, (UIDialog*)this,
+            g_TrackGame->ui->gui->ShowDialog(eventPage, 0, 1, &area, this,
                                                                          0, 0, 1);
         }
         break;
     case 1:
         if (!bikeRiderPage) {
             bikeRiderPage = new(__FILE__, 0x7aa) MPBikeRiderDlg;
-            g_TrackGame->ui->gui->ShowDialog(bikeRiderPage, 0, 1, &area, (UIDialog*)this,
+            g_TrackGame->ui->gui->ShowDialog(bikeRiderPage, 0, 1, &area, this,
                                                                          0, 0, 1);
         }
         break;
     case 2:
         if (!raceInfoPage) {
             raceInfoPage = new(__FILE__, 0x7b0) MPRaceInfoDlg;
-            g_TrackGame->ui->gui->ShowDialog(raceInfoPage, 0, 1, &area, (UIDialog*)this,
+            g_TrackGame->ui->gui->ShowDialog(raceInfoPage, 0, 1, &area, this,
                                                                          0, 0, 1);
         }
         break;
     case 3:
         if (!optionsPage) {
             optionsPage = new(__FILE__, 0x7b6) MPOptionsDlg;
-            g_TrackGame->ui->gui->ShowDialog(optionsPage, 0, 1, &area, (UIDialog*)this,
+            g_TrackGame->ui->gui->ShowDialog(optionsPage, 0, 1, &area, this,
                                                                          0, 0, 1);
         }
         break;
@@ -2062,7 +2062,7 @@ void MPBikeRiderDlg::HandleEvent(DialogEvent* event) {
             list->ReportClick(0);
         } else if (!_stricmp("ButWrench", event->controlName)) {
             OptionsDlg* dialog = new(__FILE__, 0xb19) OptionsDlg;
-            guiManager->ShowDialog((UIDialog*)dialog, 0, 2, 0, (UIDialog*)parentDialog, 2, 0, 1);
+            guiManager->ShowDialog(dialog, 0, 2, 0, parentDialog, 2, 0, 1);
         }
         break;
     case kDialogEditDone:

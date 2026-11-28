@@ -101,7 +101,7 @@ Their complete callers retain strict matches and the primary scene pointers.
   of the single-pass branch with the detail pass.
 - `QueryGround` 0x507c10 contains inline fistp instructions not reproduced by the
   tested C++ casts. The original source mechanism is unproven.
-- The helper types (`TerrainVec3`, `TerrainMatrix`, `TerrainShutdownObject`,
+- The helper types (`TerrainVec3`, `TerrainMatrix`,
   `TerrainComObject`, `TerrainOwned` and others) are provisional stand-ins with tier 3 names.
   `TerrainVec3` stays separate from the shared Vec3 because including `Math3D.h` would add
   static initializers that Terrain.cpp does not have.

@@ -41,7 +41,7 @@ SteamParticleEmitter::~SteamParticleEmitter() {}
 
 int SteamParticleEmitter::Create(void* context, ParticleManager* m)
 {
-    GameObject::SetRenderContext((void*)context);
+    GameObject::SetRenderContext(context);
     if (m) {
         manager = m;
         return (int)this;

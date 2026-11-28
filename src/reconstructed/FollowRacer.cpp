@@ -101,15 +101,15 @@ void TrackGameViewOwner::SetFollowedRacer(KrustyBike* racer, KrustyBike* previou
 void TrackGameViewOwner::AnnounceFollowedRacer(KrustyBike* racer, KrustyBike* previous)
 {
     int iterator = 0;
-    for (KrustyBike* other = reinterpret_cast<KrustyBike*>(raceView->NextBike(&iterator)); other;
-         other = reinterpret_cast<KrustyBike*>(raceView->NextBike(&iterator))) {
+    for (KrustyBike* other = raceView->NextBike(&iterator); other;
+         other = raceView->NextBike(&iterator)) {
         if (other == racer)
             continue;
         if (racer)
-            reinterpret_cast<KrustyBike*>(racer)->IgnoreCollisionsWith(reinterpret_cast<KrustyBike*>(other));
+            racer->IgnoreCollisionsWith(other);
         if (previous && previous != other)
-            reinterpret_cast<KrustyBike*>(other)->IgnoreCollisionsWith(reinterpret_cast<KrustyBike*>(previous));
+            other->IgnoreCollisionsWith(previous);
         if (racer)
-            reinterpret_cast<KrustyBike*>(other)->IgnoreCollisionsWith(reinterpret_cast<KrustyBike*>(racer));
+            other->IgnoreCollisionsWith(racer);
     }
 }

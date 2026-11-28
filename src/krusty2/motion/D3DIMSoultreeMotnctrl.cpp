@@ -419,7 +419,7 @@ GameObject* D3DIMSoultreeCharacter::LoadCharacter(int context, const char* path,
     strncpy(sltPath, path, copyLength);
     sltPath[copyLength] = 0;
     sltFile = new(__FILE__, 0xa5) ParameterBlock();
-    sltFile->Attach((FileStream*)file, 0, 1);
+    sltFile->Attach(file, 0, 1);
     sltFile->SelectSection("General info");
     sltFile->ReadString("SLTFile", sltFileName, -1);
     LoadFromSlt();

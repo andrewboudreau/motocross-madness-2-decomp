@@ -82,7 +82,7 @@ DrawableCube* DrawableCube::Load(void* value, FileStream* stream,
         if (stream->Read(&offset, 4, 1) != 1)
             goto fail;
         int position = stream->Tell();
-        mode = ((FileStream*)stream)->GetTextMode();
+        mode = stream->GetTextMode();
         if (stream->Seek(offset + start, 0, 1))
             goto fail;
         if (loadPalette)
@@ -90,13 +90,13 @@ DrawableCube* DrawableCube::Load(void* value, FileStream* stream,
         loadPalette = new (__FILE__, 0x5f) ColorMapper(stream);
         if (stream->Seek(position, 0, 1))
             goto fail;
-        ((FileStream*)stream)->SetTextMode(mode);
+        stream->SetTextMode(mode);
     }
     for (i = 0; i < cubeCount; i++) {
         if (stream->Read(&offset, 4, 1) != 1)
             goto fail;
         int position = stream->Tell();
-        mode = ((FileStream*)stream)->GetTextMode();
+        mode = stream->GetTextMode();
         if (stream->Seek(offset + start, 0, 1))
             goto fail;
         if (cubeObject)
@@ -106,7 +106,7 @@ DrawableCube* DrawableCube::Load(void* value, FileStream* stream,
             goto fail;
         if (stream->Seek(position, 0, 1))
             goto fail;
-        ((FileStream*)stream)->SetTextMode(mode);
+        stream->SetTextMode(mode);
     }
     BuildFaceGeometry();
     LoadTexturesAndCoords(cubeObject, context);
@@ -231,7 +231,7 @@ int DrawableCube::BuildFaceGeometry()
 int DrawableCube::LoadTexturesAndCoords(Cube* cube, TextureContext* context)
 {
     cubeObject = cube;
-    cube->LoadMissingTextures((ColorMapper*)loadPalette, context);
+    cube->LoadMissingTextures(loadPalette, context);
     if (HasMipLevels(cubeObject->fileFormat)) {
         for (int face = 0; face < 6; face++) {
             int index = 0;
@@ -322,7 +322,7 @@ void DrawableCube::MarkVisibleCells()
     Vector3 offset(center.x - eye.x, center.y - eye.y, center.z - eye.z);
     for (int face = 0; face < 6; face++) {
         cubeObject->faces[face].visibleCells = 0;
-        if (!reinterpret_cast<VisibilityClipper*>(g_visibilityClipper)->TestDot(
+        if (!g_visibilityClipper->TestDot(
                 ((RenderTarget*)renderContext)->currentCamera,
                 reinterpret_cast<const VisibilityBoxVec*>(&forward),
                 reinterpret_cast<const VisibilityBoxVec*>(&s_faceNormals[face])))
@@ -332,13 +332,13 @@ void DrawableCube::MarkVisibleCells()
             const Vector3& point = s_facePoints[face][k];
             s_viewPoints[k] = Vector3(offset.x + point.x, offset.y + point.y, offset.z + point.z);
         }
-        reinterpret_cast<VisibilityClipper*>(g_visibilityClipper)->TransformVectors(
+        g_visibilityClipper->TransformVectors(
             reinterpret_cast<const VisibilityBoxVec*>(s_viewPoints),
             reinterpret_cast<VisibilityBoxVec*>(s_viewPoints),
             reinterpret_cast<const VisibilityMatrix*>(&((RenderTarget*)renderContext)->currentCamera->viewMatrix), 25);
         for (int i = 0; i < 16; i++) {
             int corner = i + i / 4;
-            if (reinterpret_cast<VisibilityClipper*>(g_visibilityClipper)->CullQuad(
+            if (g_visibilityClipper->CullQuad(
                     ((RenderTarget*)renderContext)->currentCamera,
                     reinterpret_cast<const VisibilityBoxVec*>(s_viewPoints), corner,
                     corner + 1, corner + 6, corner + 5))

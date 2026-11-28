@@ -225,7 +225,7 @@ GUIManager* GUIManager::SetUp(void* target, Palette8* palette, TextureMapManager
     if (controls->mouse) {
         mouseDevice = (GUIInputDevice*)AppendChild(
             (new(__FILE__, 162) GUIInputDevice)
-                ->Bind(renderContext, (InputDevice*)controls->mouse, 0, 0, 0, 0),
+                ->Bind(renderContext, controls->mouse, 0, 0, 0, 0),
             -1);
         mouseDevice->InsertBefore(dialogContainer, -1);
         mouseDevice->Rebind();
@@ -242,7 +242,7 @@ GUIManager* GUIManager::SetUp(void* target, Palette8* palette, TextureMapManager
         for (i = 0; i < controls->joystickCount; i++) {
             joystickDevices[i] = (GUIInputDevice*)AppendChild(
                 (new(__FILE__, 177) GUIInputDevice)
-                    ->Bind(renderContext, (InputDevice*)controls->joysticks[i], -2.0f, 2.0f, -2.0f,
+                    ->Bind(renderContext, controls->joysticks[i], -2.0f, 2.0f, -2.0f,
                            2.0f),
                 -1);
             joystickDevices[i]->InsertBefore(dialogContainer, -1);
@@ -1418,9 +1418,9 @@ int GUIUser::UsesEventDevice(ControlEvent* event) {
     if (event->kind == 0)
         return UsesDevice((InputDevice*)g_TrackGame->controlInterface->keyboard);
     if (event->kind == 1)
-        return UsesDevice((InputDevice*)g_TrackGame->controlInterface->mouse);
+        return UsesDevice(g_TrackGame->controlInterface->mouse);
     if (event->kind == 2 || event->kind == 3)
-        return UsesDevice((InputDevice*)g_TrackGame->controlInterface->joysticks[event->device]);
+        return UsesDevice(g_TrackGame->controlInterface->joysticks[event->device]);
     return 0;
 }
 
@@ -1444,9 +1444,9 @@ GUIInputDevice* GUIUser::FindEventDevice(ControlEvent* event) {
     if (event->kind == 0)
         return FindDevice((InputDevice*)g_TrackGame->controlInterface->keyboard);
     if (event->kind == 1)
-        return FindDevice((InputDevice*)g_TrackGame->controlInterface->mouse);
+        return FindDevice(g_TrackGame->controlInterface->mouse);
     if (event->kind == 2 || event->kind == 3)
-        return FindDevice((InputDevice*)g_TrackGame->controlInterface->joysticks[event->device]);
+        return FindDevice(g_TrackGame->controlInterface->joysticks[event->device]);
     return 0;
 }
 

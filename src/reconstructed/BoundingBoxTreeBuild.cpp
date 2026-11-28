@@ -863,7 +863,7 @@ void BuildModelPointTree(BoxTreeNode* root, TreeMatrix4* m, TreeModelSource* mod
             }
         }
     } else {
-        reinterpret_cast<SoultreeObject*>(frame)->GetMatrixIn(0, reinterpret_cast<Matrix4*>(&frameInverse));
+        frame->GetMatrixIn(0, reinterpret_cast<Matrix4*>(&frameInverse));
         InvertRigid(&frameInverse);
         for (i = 0; i < model->lods[model->currentLod].meshCount; i++) {
             mesh = &model->lods[model->currentLod].meshes[i];

@@ -42,6 +42,6 @@ SphereManager* g_pSphereManager = new(__FILE__, 4) SphereManager(1);
 // RTTI slot 8 points to the shared body at 0x00462e30.
 GameObject* SphereManager::SetRenderContext(void* context)
 {
-    GameObject::SetRenderContext((void*)context);
+    GameObject::SetRenderContext(context);
     return this;
 }

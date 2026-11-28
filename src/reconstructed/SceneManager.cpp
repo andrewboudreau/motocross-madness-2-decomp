@@ -203,7 +203,7 @@ void SceneArchiveFinder::ReadSceneName(char* out, char* name, int index,
         FileStream* archive = OpenSceneArchive(scene);
         if (archive) {
             archive->GetFileTimes(a, b);
-            block.OpenFromArchives((FileStream*)archive, scene, path, 0);
+            block.OpenFromArchives(archive, scene, path, 0);
             block.SelectSection("SceneInfo");
             block.GetInt("NumberOfWaypointRaces", 0, &waypointRaceCount);
             if (index) {
@@ -251,7 +251,7 @@ void SceneArchiveFinder::ReadCurrentSceneName(char* name, char* scene, int value
     if (sceneDirectory[0]) {
         sprintf(path, "%s\\%s", sceneDirectory, scene);
         ParameterBlock block;
-        block.OpenFromArchives((FileStream*)OpenSceneArchive(0), scene, path, 1);
+        block.OpenFromArchives(OpenSceneArchive(0), scene, path, 1);
         block.SelectSection("SceneInfo");
         block.GetInt("NumberOfWaypointRaces", 0, &waypointRaceCount);
         if (value) {
@@ -1134,7 +1134,7 @@ int Scene::ReadStaticModels(LightManager* lights, ParticleManager* particleManag
                                                                minPoints, groundProbeMask, 1),
                                   -1);
             staticModels->casters[i].physicsObject = object;
-            staticModels->casters[i].model = (D3DIMSoultreeObject*)object;
+            staticModels->casters[i].model = object;
             staticModels->casters[i].physics = 1;
             if (points > 0) {
                 for (int p = 0; p < points; p++) {
@@ -1216,25 +1216,25 @@ int Scene::ReadStaticModels(LightManager* lights, ParticleManager* particleManag
             count = length < 0x14 ? length : 0x14;
             strncpy(staticModels->casters[i].fileName, sltPath, count);
             staticModels->casters[i].fileName[count] = 0;
-            ((D3DIMSoultreeObject*)staticModels->casters[i].model)->SetPositionVec3(position);
-            ((D3DIMSoultreeObject*)staticModels->casters[i].model)->SetAxesPtr(reinterpret_cast<const Vec3*>(&look), reinterpret_cast<const Vec3*>(&up), 1, 0);
+            staticModels->casters[i].model->SetPositionVec3(position);
+            staticModels->casters[i].model->SetAxesPtr(reinterpret_cast<const Vec3*>(&look), reinterpret_cast<const Vec3*>(&up), 1, 0);
             parameters.GetInt("Collision", 1, &collision);
             staticModels->casters[i].collisionObject = 0;
             if (collision && !stadium
-                && ((D3DIMSoultreeObject*)staticModels->casters[i].model)->CountNodes() == 1) {
+                && staticModels->casters[i].model->CountNodes() == 1) {
                 g_MemTagStack->Push("Collision");
                 staticModels->casters[i].collisionObject = new(__FILE__, 1974) CollisionObject(1);
                 staticModels->casters[i].collisionObject->Configure(renderContext, 1, 0, 1);
                 staticModels->casters[i].collisionObject->ownerObject =
-                    (D3DIMSoultreeObject*)staticModels->casters[i].model;
+                    staticModels->casters[i].model;
                 if (!colPath[0])
                     staticModels->casters[i].collisionObject->SetHullShape(
-                        (D3DIMSoultreeObject*)staticModels->casters[i].model, 0, 0, 0, 0);
+                        staticModels->casters[i].model, 0, 0, 0, 0);
                 else
                     staticModels->casters[i].collisionObject->LoadShape(
-                        (D3DIMSoultreeObject*)staticModels->casters[i].model, colPath);
+                        staticModels->casters[i].model, colPath);
                 staticModels->casters[i].collisionObject->SnapPlacement();
-                ((D3DIMSoultreeObject*)staticModels->casters[i].model)
+                staticModels->casters[i].model
                     ->AppendChild(staticModels->casters[i].collisionObject, -1);
                 g_MemTagStack->Push("Scene");
             }
@@ -1242,7 +1242,7 @@ int Scene::ReadStaticModels(LightManager* lights, ParticleManager* particleManag
         }
         parameters.GetInt("UseLighting", 1, &useLighting);
         staticModels->casters[i].useLighting = useLighting;
-        ((D3DIMSoultreeObject*)staticModels->casters[i].model)
+        staticModels->casters[i].model
             ->SetUseLighting(staticModels->casters[i].useLighting);
         if (auralScape) {
             parameters.GetString("SoundResourceFile", "", sound, 0x103);
@@ -1253,7 +1253,7 @@ int Scene::ReadStaticModels(LightManager* lights, ParticleManager* particleManag
                     (new(__FILE__, 2015)
                          SoultreeSoundEmitter((AuralScape*)auralScape, soundGroup, 1, isEnabled))
                         ->CreateFollowing(renderContext, sound, "",
-                                                (SoultreeObject*)staticModels->casters[i].model,
+                                                staticModels->casters[i].model,
                                                 params, flags, oneShotDistance, randomTriggerPercent, 0,
                                                 force2D);
                 AppendChild(emitter, -1);
@@ -1768,7 +1768,7 @@ int Scene::Load(void* owner, LightManager* lights, ParticleManager* particleMana
     if (!archive)
         return 0;
     sprintf(scenePath, "%s\\%s", sceneManager->sceneDirectory, sceneManager->sceneFile);
-    parameters.OpenFromArchives((FileStream*)archive, sceneManager->sceneFile,
+    parameters.OpenFromArchives(archive, sceneManager->sceneFile,
                                      scenePath, 1);
     parameters.SelectSection("SceneInfo");
     if (logFile)
@@ -1853,9 +1853,9 @@ void Scene::SetDetailLevel(int level)
     if (staticModels) {
         for (int i = 0; i < staticModels->casterCount; i++) {
             if (staticModels->casters[i].model) {
-                reinterpret_cast<D3DIMSoultreeObject*>(staticModels->casters[i].model)->ApplyLodSettings(level);
+                staticModels->casters[i].model->ApplyLodSettings(level);
                 if (!staticModels->casters[i].useLighting)
-                    reinterpret_cast<D3DIMSoultreeObject*>(staticModels->casters[i].model)->SetUseLighting(0);
+                    staticModels->casters[i].model->SetUseLighting(0);
             }
         }
     }
@@ -2038,7 +2038,7 @@ int CountModelTextures(const char* path, ResourceManager* resources, unsigned lo
     FileStream* stream = new(__FILE__, 3622) FileStream(g_ResourceManager);
     stream->Open(name, "rb", 0);
     ParameterBlock block;
-    block.Attach((FileStream*)stream, 0, 1);
+    block.Attach(stream, 0, 1);
     block.SelectSection("Materials");
     block.GetInt("NumberOfMaterials", 0, &materials);
     SoultreeMaterial material(0);
@@ -2071,7 +2071,7 @@ int Scene::CountObjects(int* count)
     ResourceManager resources;
     char message[0x204];
     sprintf(scenePath, "%s\\%s", sceneManager->sceneDirectory, sceneManager->sceneFile);
-    parameters.OpenFromArchives((FileStream*)archive, sceneManager->sceneFile,
+    parameters.OpenFromArchives(archive, sceneManager->sceneFile,
                                      scenePath, 1);
     *count = 1;
     int found = parameters.SelectSection("StaticModels");
@@ -2120,7 +2120,7 @@ int Scene::ResolveSltPath(char* path)
     }
     stream->Open(name, "rb", 0);
     ParameterBlock block;
-    block.Attach((FileStream*)stream, 0, 1);
+    block.Attach(stream, 0, 1);
     block.SelectSection("General info");
     if (!block.ReadString("SLTFile", sltFile, -1)) {
         delete stream;
@@ -2155,7 +2155,7 @@ int Scene::CountTextures(unsigned long* counts, float* width, int* hasCube, char
         return 0;
     ResourceManager resources;
     sprintf(scenePath, "%s\\%s", sceneManager->sceneDirectory, sceneManager->sceneFile);
-    parameters.OpenFromArchives((FileStream*)archive, sceneManager->sceneFile,
+    parameters.OpenFromArchives(archive, sceneManager->sceneFile,
                                      scenePath, 1);
     OpenResourceFiles();
     int i = 0;

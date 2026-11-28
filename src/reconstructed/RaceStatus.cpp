@@ -346,7 +346,7 @@ int RankByScore(int keepRacing) {
         BikeRace* view = g_TrackGame->quarryEvent->raceView;
         KrustyBike* racer;
         iterator = 0;
-        for (racer = reinterpret_cast<KrustyBike*>(view->NextBike(&iterator)); racer; racer = reinterpret_cast<KrustyBike*>(view->NextBike(&iterator))) {
+        for (racer = view->NextBike(&iterator); racer; racer = view->NextBike(&iterator)) {
             if (racer->isEnabled) {
                 scores[count].value = racer->score;
                 scores[count].racer = racer;
@@ -454,10 +454,10 @@ int UpdateLapRace(RaceStatusNode** list, Track* track, float frameTime, RaceGate
         }
     next:
         if (status->progressPos.node && status->progressPos.segment && status->progressPos.segment->next) {
-            if (!track->PointAt(status->progressPos, (Vec3*)&status->racer->respawnPosition))
+            if (!track->PointAt(status->progressPos, &status->racer->respawnPosition))
                 racer->respawnPosition = racer->position;
             if (!track->SegmentDirection(status->progressPos.segment,
-                                              (Vec3*)&status->racer->respawnHeading))
+                                              &status->racer->respawnHeading))
                 racer->respawnHeading = racer->bodyForward;
             (Vector3&)status->racer->respawnPosition -= (Vector3&)status->racer->respawnHeading * 3.5f;
         }
@@ -506,7 +506,7 @@ int UpdateGateRace(RaceStatusNode** list, RaceGate* firstGate, float frameTime, 
                 return 0;
             if (g_TrackGame->bajaEnduroEvent && gate != racer->lapGate) {
                 racer->nextLapGate = (racer->lapGate + 1) % g_TrackGame->bajaEnduroEvent->gateCount;
-                if (racer == (KrustyBike*)((KrustyBikeCamera*)racer->race->raceCamera)->krustyBike)
+                if (racer == racer->race->raceCamera->krustyBike)
                     g_TrackGame->bajaEnduroEvent->SelectLapGates(racer->lapGate, racer->nextLapGate,
                                                                               racer);
             }

@@ -20,7 +20,7 @@
 // ebp and spills height; VC6 here spills width), 841 bytes against 842.
 ProjectedShadow* ProjectedShadow::Init(PCRenderTarget* target, TextureMapManager* textures)
 {
-    GameObject::SetRenderContext((void*)target);
+    GameObject::SetRenderContext(target);
     renderTarget = target;
 
     char name[0x100];
@@ -73,7 +73,7 @@ ProjectedShadow* ProjectedShadow::Init(PCRenderTarget* target, TextureMapManager
             Camera* owner = Host()->currentCamera;
 
             camera = new(__FILE__, 0xcd) ShadowCamera(1);
-            if (camera && camera->SetRenderContext((void*)Host())) {
+            if (camera && camera->SetRenderContext(Host())) {
                 Host()->renderSurface = savedSurface;
                 Host()->targetWidth = savedWidth;
                 Host()->targetHeight = savedHeight;

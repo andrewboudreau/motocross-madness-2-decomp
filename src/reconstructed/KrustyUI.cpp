@@ -490,46 +490,46 @@ void KrustyUI::OpenMenu(int menu) {
     switch (menu) {
     case kMenuMain:
         dialog = new(__FILE__, 674) MainDlg;
-        gui->ShowDialog((UIDialog*)dialog, menu, 2, 0, 0, 0, 0, 1);
+        gui->ShowDialog(dialog, menu, 2, 0, 0, 0, 0, 1);
         g_TrackGame->ResetClock();
         break;
     case kMenuSinglePlayer:
         dialog = new(__FILE__, 681) SinglePlayerDlg;
-        gui->ShowDialog((UIDialog*)dialog, menu, 2, 0, 0, 0, 0, 1);
+        gui->ShowDialog(dialog, menu, 2, 0, 0, 0, 0, 1);
         break;
     case kMenuOptions:
         dialog = new(__FILE__, 685) OptionsDlg;
-        gui->ShowDialog((UIDialog*)dialog, menu, 2, 0, 0, 0, 0, 1);
+        gui->ShowDialog(dialog, menu, 2, 0, 0, 0, 0, 1);
         break;
     case kMenuLoading:
         if (g_TrackGame->mode.displayModeIndex != g_TrackGame->display->currentDisplayMode)
             g_TrackGame->SwitchDisplayMode(g_TrackGame->mode.displayModeIndex);
         dialog = new(__FILE__, 695) LoadingDlg(1);
-        gui->ShowDialog((UIDialog*)dialog, menu, 2, 0, 0, 0, 0, 1);
+        gui->ShowDialog(dialog, menu, 2, 0, 0, 0, 0, 1);
         break;
     case kMenuHostJoin85c:
     case kMenuHostJoin85d:
         dialog = new(__FILE__, 727) HostJoinDlg;
-        gui->ShowDialog((UIDialog*)dialog, menu, 4, 0, (UIDialog*)gui->FindInputDialog(), 0, 0, 1);
+        gui->ShowDialog(dialog, menu, 4, 0, gui->FindInputDialog(), 0, 0, 1);
         break;
     case kMenuMultiPlayer866:
     case kMenuMultiPlayer867:
     case kMenuMultiPlayer868:
         dialog = new(__FILE__, 733) MultiPlayerDlg;
-        gui->ShowDialog((UIDialog*)dialog, menu, 2, 0, 0, 0, 0, 1);
+        gui->ShowDialog(dialog, menu, 2, 0, 0, 0, 0, 1);
         break;
     case kMenuSerialPopup:
         dialog = new(__FILE__, 737) SerialPopupDlg;
-        gui->ShowDialog((UIDialog*)dialog, kMenuSerialPopup, 4, 0, (UIDialog*)gui->FindInputDialog(), 0, 0, 1);
+        gui->ShowDialog(dialog, kMenuSerialPopup, 4, 0, gui->FindInputDialog(), 0, 0, 1);
         break;
     case kMenuTCPAddress:
         dialog = new(__FILE__, 741) TCPAddressDlg;
-        gui->ShowDialog((UIDialog*)dialog, menu, 4, 0, (UIDialog*)gui->FindInputDialog(), 0, 0, 1);
+        gui->ShowDialog(dialog, menu, 4, 0, gui->FindInputDialog(), 0, 0, 1);
         break;
     case kMenuPCCentral:
         if (g_TrackGame->proCircuit) {
             dialog = new(__FILE__, 747) PCCentralDlg;
-            gui->ShowDialog((UIDialog*)dialog, 0, 2, 0, 0, 0, 0, 1);
+            gui->ShowDialog(dialog, 0, 2, 0, 0, 0, 0, 1);
         }
         break;
     case kMenu88e: {
@@ -542,54 +542,54 @@ void KrustyUI::OpenMenu(int menu) {
             }
             if (g_TrackGame->mode.raceSettings.raceMode == 1) {
                 dialog = new(__FILE__, 760) PCLastRaceDlg;
-                gui->ShowDialog((UIDialog*)dialog, kMenu88e, 2, 0, 0, 0, 0, 1);
+                gui->ShowDialog(dialog, kMenu88e, 2, 0, 0, 0, 0, 1);
             } else {
                 dialog = new(__FILE__, 763) PCCentralDlg;
-                gui->ShowDialog((UIDialog*)dialog, 0, 2, 0, 0, 0, 0, 1);
+                gui->ShowDialog(dialog, 0, 2, 0, 0, 0, 0, 1);
             }
         } else if (g_TrackGame->playerCount == 1) {
             dialog = new(__FILE__, 767) SinglePlayerDlg;
-            gui->ShowDialog((UIDialog*)dialog, kMenu88e, 2, 0, 0, 0, 0, 1);
+            gui->ShowDialog(dialog, kMenu88e, 2, 0, 0, 0, 0, 1);
         } else {
             dialog = new(__FILE__, 769) MultiPlayerDlg;
-            gui->ShowDialog((UIDialog*)dialog, kMenu88e, 2, 0, 0, 0, 0, 1);
+            gui->ShowDialog(dialog, kMenu88e, 2, 0, 0, 0, 0, 1);
         }
         break;
     }
     case kMenuWaitOrCall:
         dialog = new(__FILE__, 774) WaitOrCallDlg;
-        gui->ShowDialog((UIDialog*)dialog, menu, 4, 0, (UIDialog*)gui->FindInputDialog(), 0, 0, 1);
+        gui->ShowDialog(dialog, menu, 4, 0, gui->FindInputDialog(), 0, 0, 1);
         break;
     case kMenuTrackRecord910:
     case kMenuTrackRecord911:
         dialog = new(__FILE__, 788) TrackRecordDlg;
-        gui->ShowDialog((UIDialog*)dialog, menu, 2, 0, 0, 0, 0, 1);
+        gui->ShowDialog(dialog, menu, 2, 0, 0, 0, 0, 1);
         break;
     case kMenuUserNameBb9:
     case kMenuUserNameBba:
     case kMenuUserNameBbb:
         dialog = new(__FILE__, 798) UserNameDlg;
-        gui->ShowDialog((UIDialog*)dialog, menu, 0xc, 0, (UIDialog*)gui->FindInputDialog(), 0, 0, 1);
+        gui->ShowDialog(dialog, menu, 0xc, 0, gui->FindInputDialog(), 0, 0, 1);
         break;
     case kMenuRemoveProfile:
         dialog = new(__FILE__, 802) RemoveProfileDlg;
-        gui->ShowDialog((UIDialog*)dialog, menu, 4, 0, (UIDialog*)gui->FindInputDialog(), 0, 0, 1);
+        gui->ShowDialog(dialog, menu, 4, 0, gui->FindInputDialog(), 0, 0, 1);
         break;
     case kMenuConnectError:
         dialog = new(__FILE__, 806) ConnectErrorDlg;
-        gui->ShowDialog((UIDialog*)dialog, kMenuConnectError, 4, 0, (UIDialog*)gui->FindInputDialog(), 0, 0, 1);
+        gui->ShowDialog(dialog, kMenuConnectError, 4, 0, gui->FindInputDialog(), 0, 0, 1);
         break;
     case kMenuPlayerRemoved:
         dialog = new(__FILE__, 810) PlayerRemovedDlg;
-        gui->ShowDialog((UIDialog*)dialog, kMenuPlayerRemoved, 4, 0, (UIDialog*)gui->FindInputDialog(), 0, 0, 1);
+        gui->ShowDialog(dialog, kMenuPlayerRemoved, 4, 0, gui->FindInputDialog(), 0, 0, 1);
         break;
     case kMenuExit:
         dialog = new(__FILE__, 817) ExitDlg;
-        gui->ShowDialog((UIDialog*)dialog, kMenuExit, 0x1c, 0, 0, 0, 0, 1);
+        gui->ShowDialog(dialog, kMenuExit, 0x1c, 0, 0, 0, 0, 1);
         break;
     case kMenuContinue:
         dialog = new(__FILE__, 822) ContinueDlg;
-        gui->ShowDialog((UIDialog*)dialog, menu, 0x1c, 0, 0, 0, 0, 1);
+        gui->ShowDialog(dialog, menu, 0x1c, 0, 0, 0, 0, 1);
         break;
     }
 }
@@ -598,7 +598,7 @@ void KrustyUI::OpenMenu(int menu) {
 void KrustyUI::OpenExitDialog() {
     DisableByClassName("MediaControl");
     gui->ShowCursors(0);
-    gui->ShowDialog((UIDialog*)new(__FILE__, 836) Exit1Dlg, 0, 2, 0, 0, 0, 0, 1);
+    gui->ShowDialog(new(__FILE__, 836) Exit1Dlg, 0, 2, 0, 0, 0, 0, 1);
 }
 
 // 0x0049a540: reads presets.pb's garage tables, or sets the defaults.
@@ -607,7 +607,7 @@ void KrustyUI::LoadGarageTables() {
     ParameterBlock block;
     FileStream* stream = new(__FILE__, 851) FileStream(g_ResourceManager);
     if (stream->Open("presets.pb", "r", 0)) {
-        block.Attach((FileStream*)stream, 0, 1);
+        block.Attach(stream, 0, 1);
         for (int i = 0; i < 5; i++) {
             sprintf(key, "Category_%d", i + 1);
             block.SelectSection(key);
@@ -673,7 +673,7 @@ void KrustyUI::LoadBikesAndRiders() {
     bikeCount = 0;
     manufacturerCount = 0;
     if (stream->Open("bikes.pb", "r", 0)) {
-        block.Attach((FileStream*)stream, 0, 1);
+        block.Attach(stream, 0, 1);
         block.SelectSection("Information");
         int count;
         block.GetInt("NumberOfManufacturers", 0, &count);
@@ -738,7 +738,7 @@ void KrustyUI::LoadBikesAndRiders() {
         }
     }
     if (stream->Open("riders.pb", "r", 0)) {
-        block.Attach((FileStream*)stream, 0, 1);
+        block.Attach(stream, 0, 1);
         block.SelectSection("Information");
         int count;
         block.GetInt("NumberOfRiders", 0, &count);

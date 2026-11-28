@@ -212,3 +212,11 @@ for complete caller-byte preservation and the remaining nonexact loader scope.
 ```bash
 PYTHONPATH=. python tools/run_calibration.py --compiler vc6 --vc6-root "$VC6_ROOT"
 ```
+
+## WriteHeader 0x00461b90: forms tried (2026-11-28)
+
+Still 255/282. Retail stores the 0xfa seed between `mov ecx,ebp` and
+`and ecx,3` inside the inlined strcat. The seed before `p`/strlen gives
+257 strict but a worse structure (pdiff 4); after strlen 255 (pdiff 3);
+`-6` or `250` literals 255; declaring `p` first or appending through `p`
+225-230.

@@ -1528,7 +1528,7 @@ int KrustyBike::SimulateAIFrame(float dt)
         predictedLandingNormal.z = 0.0f;
         steer = Vec3(0.0f, 0.0f, 0.0f);
         if (airborne) {
-            PredictLanding(position, velocity, &predictedLandingTime, 0, &predictedLandingNormal, (Terrain*)terrain);
+            PredictLanding(position, velocity, &predictedLandingTime, 0, &predictedLandingNormal, terrain);
             float pitch = BikeAIDot(predictedLandingNormal, bodyForward) - 0.087f;
             if (predictedLandingTime > 0.0f)
                 steer.y = pitch * 3.5f / predictedLandingTime;
@@ -2024,7 +2024,7 @@ int KrustyBike::UpdateAIRacingLine(float dt)
     }
     if (aiTricksEnabled && !(trickDelay > trickTimer)) {
         if (!motionActive && airborne) {
-            PredictLanding(position, velocity, &predictedLandingTime, 0, 0, (Terrain*)terrain);
+            PredictLanding(position, velocity, &predictedLandingTime, 0, 0, terrain);
             if (BikeAIRandUnit() * 100.0f <= aiStuntChance) {
                 for (divisor = 5.0f; divisor >= 1.0f; divisor -= 1.0f) {
                     if (PickTrick(&aiTrickId, predictedLandingTime / divisor - 0.5f, 0))
