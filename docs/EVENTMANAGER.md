@@ -142,8 +142,8 @@ Near miss:
   and clears the podium area with `0x0045fce0` / `0x0045fdc0`. A nonzero
   result makes `0x0045e600` block UI interaction for slot 10. It sits in
   EventManager.cpp in retail order with a `// Not exact` status comment
-  (4167 of 4247 bytes; the 0x460 frame, extent, control flow, calls and
-  EH states match; mainly retail's spilled z square still differs, see
+  (4198 of 4247 bytes; the 0x460 frame, extent, control flow, calls and
+  EH states match; only retail's spilled z square still differs, see
   BIKERACE.md and [CreatePodiumScene: forms tried](#createpodiumscene-forms-tried)).
   The game build linked an older copy (4139 bytes) from
   `src/bringup/Group1_PodiumScene.cpp`, now removed. Retail's buffers are a 0x80-byte name, a 0x104-byte path, a
@@ -197,7 +197,7 @@ The view's +0x38 and +0x3c are racers (`KrustyBike`, in
 Carried over from the header of the former `samples/game` near-miss file:
 
 EventManager::CreatePodiumScene (0x0045d480, 4247 bytes): the podium
-scene; 4167 of 4247 bytes (bindings: EventManagerNearMisses.bindings.json,
+scene; 4198 of 4247 bytes (bindings: EventManagerNearMisses.bindings.json,
 with the EH handler 0x0054ab22 the prologue pushes). Control flow, calls,
 strings, `new` lines, EH states and the frame size (0x460) follow retail.
 Shapes found: the last-race test assigned to `ok` (retail materialises the
@@ -221,9 +221,23 @@ temporary [esp+0x1c] (`fstp [t]; fstp st(0); faddp; fadd [t]`, as BikeRace
 0x00417ed0 does) where VC6 here keeps it on the stack (`faddp st(3); fxch;
 fadd st(1); fxch` and two pops; the 11 sum, bracket, order and
 declaration forms of 2026-10-19 do not spill), so the scalar homes at
-+0x1c/+0x20 swap; the place counter store (retail stores 1 after the count
-test), the z component order of `podiumPosition + offsets[place - 1]` and
-the loop's two increments (the place store and increment are unchanged by
-++place, place = place + 1, the counter declared ahead of the loop, a while
-loop or the increment at the end of the body; reversed test operands 4165,
-place++ < count from 0 3666, place <= count 3256).
++0x1c/+0x20 swap (the only diffs left). PodiumLength forms re-tried
+2026-11-28 against the current body (zz assigned in the sum, `+=`, x/y/z
+locals, a `sum` local, zz first, a lone `xx`/`yy`, `yy + zz` grouped,
+`(xx + yy) + zz`, a double sum, operator[] reads, a length local at the
+call site, the length taken before the rotate, `length * rotated`): none
+spills, best 4198. The place loop is a 0-based `slot` loop (`slot + 1` for
+the finish place and motion names) with `Vector3 position` declared at the
+top of the body: that puts the counter store after the count test, the
+loop-end increments and the `podiumPosition + offsets[slot]` load order
+where retail has them (4167 -> 4198). With `position` declared at its
+assignment the sum's loads run in the other order (4252 bytes); the old
+`place - 1 < count` loop leaves the counter store ahead of the test
+(an extra `if (count > 0)` guard fixes that alone, 4187, but is a no-op);
+`offsets[slot] + podiumPosition`, a reference/pointer to the offset, a
+copied offset (934), `+=` (3044/3088), the counter declared ahead,
+`int place = slot + 1` in the body (2378) and the position declared at
+function scope (3044) are no better. Earlier place-loop forms: ++place,
+place = place + 1, a while loop or the increment at the end of the body
+change nothing; reversed test operands 4165, place++ < count from 0 3666,
+place <= count 3256.

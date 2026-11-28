@@ -454,10 +454,9 @@ static inline int PodiumIsLastRace(ProCircuit* circuit) {
     return circuit->raceIndex == last;
 }
 
-// 0x0045d480. Not exact (4167 of 4247 bytes: retail spills the z square
+// 0x0045d480. Not exact (4198 of 4247 bytes: retail spills the z square
 // to a temporary where VC6 keeps it on the x87 stack, so the scalar homes
-// at +0x1c/+0x20 swap; the place counter store and increments differ;
-// docs/EVENTMANAGER.md forms tried)
+// at +0x1c/+0x20 swap; docs/EVENTMANAGER.md forms tried)
 // Builds the podium scene: the podium, a Winner.mcf character for each of
 // the first three places, the crowd loop and the camera.
 int EventManager::CreatePodiumScene() {
@@ -567,11 +566,12 @@ int EventManager::CreatePodiumScene() {
     FileStream* stream = new(__FILE__, 0x2f5) FileStream(g_ResourceManager);
     podiumCharacterCount = resultCount < 3 ? resultCount : 3;
     float chance = rand() * (1.0f / 32768);
-    for (int place = 1; place - 1 < podiumCharacterCount; place++) {
+    for (int slot = 0; slot < podiumCharacterCount; slot++) {
+        Vector3 position;
         KrustyBike* racer = 0;
         iterator = 0;
         racer = owner->raceView->NextBike(&iterator);
-        while (racer && racer->finishPosition != place)
+        while (racer && racer->finishPosition != slot + 1)
             racer = owner->raceView->NextBike(&iterator);
         if (g_TrackGame->InProCircuitCareer()) {
             ProCircuit* circuit = g_TrackGame->proCircuit;
@@ -588,7 +588,7 @@ int EventManager::CreatePodiumScene() {
             delete stream;
             return 0;
         }
-        D3DIMSoultreeCharacter*& character = podiumCharacters[place - 1];
+        D3DIMSoultreeCharacter*& character = podiumCharacters[slot];
         character = new(__FILE__, 0x31d) D3DIMSoultreeCharacter(isEnabled);
         character->LoadCharacter((int)renderContext, path, owner->lightManager,
                                        &context, 1, 1);
@@ -599,17 +599,17 @@ int EventManager::CreatePodiumScene() {
             int mode = g_TrackGame->mode.GetSelectedSeries();
             if (mode == 3 || mode == 2 || mode == 4) {
                 if (chance < 0.5f && podiumCharacterCount != 1)
-                    sprintf(name, "Podium3_%02d", place);
+                    sprintf(name, "Podium3_%02d", slot + 1);
                 else
-                    sprintf(name, "Podium5_%02d", place);
+                    sprintf(name, "Podium5_%02d", slot + 1);
             } else {
-                sprintf(name, "Podium4_%02d", place);
+                sprintf(name, "Podium4_%02d", slot + 1);
             }
-            podiumMotions[place - 1] = character->FindMotion(name, 1);
-            Vector3 position = podiumPosition + offsets[place - 1];
+            podiumMotions[slot] = character->FindMotion(name, 1);
+            position = podiumPosition + offsets[slot];
             PODIUM_MODEL(character)->SetPosition(*(Vec3*)&position);
-            PODIUM_MODEL(character)->SetAxesPtr((Vec3*)&facings[place - 1], (Vec3*)&kVec3YAxis, 1, 1);
-            character->SetMotion(podiumMotions[place - 1]);
+            PODIUM_MODEL(character)->SetAxesPtr((Vec3*)&facings[slot], (Vec3*)&kVec3YAxis, 1, 1);
+            character->SetMotion(podiumMotions[slot]);
             character->motionTime = 0.0f;
             if (racer) {
                 SoultreeMaterial** texture = ((D3DIMSoultreeObject*)racer->riderCharacter->modelNode)->materialTable;

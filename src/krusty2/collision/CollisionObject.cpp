@@ -1693,7 +1693,11 @@ static inline Vec3& QueryContact(CollisionSweepQuery* q)
 // against the hull with the box-box test 0x00436720; the contact is the mean of the hits.
 // Session 19 (712 of 716 kept, push scheduling of `add eax,4` only): a tree local before
 // the call, `(const Vec3*)` casts and an int overlap local give 712; the tree local at the
-// top of the function 144.
+// top of the function 144.  2026-11-28, also 712: all 256 cast spellings of the
+// SweptBoxOverlap arguments, hit/rel declaration orders, rel copy-initialised or assigned
+// and then inverted in place; worse: the element count read at the top 82, hit declared
+// late 204.  The four collision near misses (0x00437c20, 0x00438280, 0x004376f0,
+// 0x00432260) are each one scheduled instruction and do not share a cause.
 int CollisionObject::ModelVsHull(CollisionModelBody* a, CollisionHullBody* b, CollisionSweepQuery* q)
 {
     if (a->swept)

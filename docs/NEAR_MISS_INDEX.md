@@ -195,7 +195,8 @@ src/krusty2/vehicle/Vehicle.cpp: the solver call is written once per `crashState
 the sibling ApplyStaticContactImpulse. A `c ? &a : &b` argument is evaluated whole ahead of the
 pushes; retail tests first and picks the address with `lea/jne/lea` in place. A
 `ProCircuit* circuit` local inside the pro-circuit block takes CreatePodiumScene `0x0045d480`
-to 4167/4247.
+to 4167/4247, and a 0-based `slot` place loop with `position` declared at the top of the body
+to 4198/4247.
 Compiler flags (s21, `MCM2_EXTRA_FLAGS` of `tools/rank_near_misses.py`): EcoSystem `0x00456890` and `0x00457ed0`,
 Griddraw `0x0047e600`, CacheTexture `0x005102d0`, ResourceManager `0x004e9030`,
 TextService `0x0050ba00` and the FollowCamera constructor `0x00462ee0` are unchanged
@@ -299,7 +300,7 @@ count lever works only as dead locals, try the helper forms the codebase already
 | game/BikeRace | `0x0041f1d0` | 313/881 | c | NextCameraTarget, in the unit: retail keeps 0 in edx from the first instruction (`cmp [edi + 0x3430], edx`, `xor edx, edx` after calls) and has three 0x0041eb20 call copies; the objects scan's found path calls and returns (second copy) and the racer-slot helper re-reads the player count (887 bytes, linked 0.829) |
 | game/BikeRace | `0x004210f0` | 466/2981 | b | WriteRelativePositions, in the unit: retail's call sequence through the out-of-line Vector3 constructor (0x00404e60), dot (0x0040ae30), scale (0x005015b0) and operator+/- (0x00421cb0/0x00421d00); register choice and scheduling differ (2960 bytes, linked 0.981) |
 | game/DeviceSetup | `0x00448560` | 148/1006 | b | 35 code diffs: retail adds `push edi`; `push edi ; xor ebp, ebp` vs `xor edi, edi`; frame 0x11c vs 0x118 |
-| game/EventManager | `0x0045d480` | 4167/4247 | b | frame size 0x460 and extent match; the squared lengths square each component as retail with `xx`/`yy` locals, but retail spills the z square to [esp+0x1c] (so the +0x1c/+0x20 homes swap); the Winner branch registers run one step behind retail |
+| game/EventManager | `0x0045d480` | 4198/4247 | b | frame size 0x460 and extent match; the squared lengths square each component as retail with `xx`/`yy` locals, but retail spills the z square to [esp+0x1c] (so the +0x1c/+0x20 homes swap); that swap is the only diff left |
 | game/PCGame | `0x004c0d10` | 1776/1790 | c | retail stores the surface description's size right after the memset, VC6 after pushing the 0x005119c0 arguments ; helpers, a derived-struct constructor, pointer/format locals and sizeof spellings do not move it (retail stores it after the pushes in the matched 0x004c5950) |
 | game/QuarryStuntEvent | `0x004de590` | 2044/7951 | b | the loader, in src/reconstructed/QuarryStuntEvent.cpp: 2206/2208 insns, linked 0.986, frame 0x650 equal; slots below 0x1c, register choices in the budget tree and fog/sky block, the collision loop head and the racer loop's esi/edi left (docs/QUARRYSTUNTEVENT.md) |
 | game/QuarryStuntEvent | `0x004e14a0` | 166/1760 | b | 9 code diffs: `mov edx, [A] ; test edx, edx` vs `mov ecx, [A] ; test ecx, ecx`; `mov eax, [ecx + 0x26c0] ; lea edx, [eax~` vs `mov eax, [eax + 0x38] ; mov ecx, [eax +~`; slots differ |
