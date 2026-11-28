@@ -16,13 +16,24 @@ from mcm2tool.rtti import parse_rtti
 from mcm2tool.toolchain import find_child_ci, find_vc6_bin, infer_vc98_root
 from tools.build_game import compile_source as game_compile
 from tools.match import compare
+from tools.unit_source import function_definition
 
 ROOT = Path(__file__).resolve().parents[1]
-CANDIDATE = 'samples/ecosystem/VegetationCollisionObject.cpp'
+CANDIDATE = 'candidate'
 ECO = 'src/reconstructed/EcoSystem.cpp'
 COLLISION = 'src/krusty2/collision/CollisionObject.cpp'
 QUERY = 'src/krusty2/bvh/BoundingBoxTreeQuery.cpp'
 SYMBOL = '?GetCollisionObject@Vegetation@@QAEPAVCollisionObject@@H@Z'
+
+
+def candidate_source():
+    """The near miss as EcoSystem.cpp defines it, with the class header and the
+    shape-view macros it uses, taken from the canonical unit (never copied)."""
+    text = (ROOT/ECO).read_text(encoding='latin-1')
+    macros = [line for line in text.splitlines()
+              if line.startswith(('#define ECO_SPHERE', '#define ECO_CAPSULE', '#define ECO_HULL'))]
+    header = '#include "%s"' % (ROOT/'src/reconstructed/EcoSystem.h').resolve().as_posix()
+    return '\n'.join([header] + macros + [function_definition(text, 'Vegetation::GetCollisionObject')]) + '\n'
 
 
 def extract(text, signature):
@@ -44,6 +55,15 @@ def function(obj, query):
         identity = ('local', target.value-symbol.value) if target.section_number == symbol.section_number else ('named', target.name, target.value)
         targets.append((rel.virtual_address-symbol.value, rel.type, identity))
     return raw, targets
+
+
+def named(obj, query):
+    """Bytes and relocations by target name: the placement of the defined targets
+    differs between the extracted candidate and the whole unit."""
+    symbol = obj.find_symbol(query)
+    raw, _, relocs = obj.symbol_extent(symbol)
+    return raw, [(rel.virtual_address-symbol.value, rel.type, obj.symbol_by_index[rel.symbol_index].name)
+                 for rel in relocs]
 
 OLD={}
 def view(o, normalize_paths=()):
@@ -138,11 +158,14 @@ class VegetationCollisionTests(unittest.TestCase):
                 self.assertEqual(result.returncode, 0, result.stdout+result.stderr)
                 return path, CoffObject(path)
             objects, paths = {}, {}
+            # The near miss is in the canonical unit; the candidate links it alone.
+            candidate = out/'VegetationCollisionObject.cpp'
+            candidate.write_text(candidate_source(), encoding='latin-1')
             sources = [CANDIDATE, ECO, COLLISION, QUERY,
                        'src/reconstructed/CollisionTransforms.cpp', 'src/reconstructed/VectorCalls.cpp',
                        'src/reconstructed/FastMath.cpp']
             for index, source in enumerate(sources):
-                paths[source], objects[source] = compile_source(ROOT/source, 'unit%d'%index,
+                paths[source], objects[source] = compile_source(candidate if source == CANDIDATE else ROOT/source, 'unit%d'%index,
                                                                source not in (CANDIDATE, ECO))
                 if source in pins['objects']:
                     rows, exceptions = view(objects[source], [ROOT])
@@ -158,18 +181,19 @@ class VegetationCollisionTests(unittest.TestCase):
             self.assertNotIn('?GetObject@CollisionVegetation@@QAEPAVCollisionObject@@H@Z',
                              {s.name for s in objects[COLLISION].symbols if s.section_number == 0})
             proof = compare(image, objects[CANDIDATE], SYMBOL, 0x4570a0, 386,
-                            ROOT/Path(CANDIDATE).with_suffix('.bindings.json'))
+                            ROOT/Path(ECO).with_suffix('.bindings.json'))
             self.assertEqual((proof['candidate_size'], proof['strict_match']['matching_positions']), (384, 103))
             self.assertFalse(proof['strict_exact'])
             proof = compare(image, objects[COLLISION], 'SetTransform@CollisionObject', 0x435830, 1676,
                             ROOT/Path(COLLISION).with_suffix('.bindings.json'))
             self.assertEqual((proof['candidate_size'], proof['strict_match']['matching_positions']), (1684, 890))
             spec = json.loads((ROOT/'config/game_build.json').read_text())
-            built = game_compile(ROOT/CANDIDATE, out/'game-command', compiler,
+            self.assertEqual(named(objects[CANDIDATE], SYMBOL), named(objects[ECO], SYMBOL))
+            built = game_compile(ROOT/ECO, out/'game-command', compiler,
                                  [ROOT/p for p in spec['includes']], spec['profile'],
                                  {**os.environ, 'PYTHONPATH': str(ROOT)})
             self.assertTrue(built['compiled'], built)
-            self.assertEqual(view(objects[CANDIDATE]), view(CoffObject(Path(built['object']))))
+            self.assertEqual(named(objects[CANDIDATE], SYMBOL), named(CoffObject(Path(built['object'])), SYMBOL))
             eco_text = (ROOT/ECO).read_text()
             parameters = out/'parameters.cpp'
             parameters.write_text('#include "'+str((ROOT/'src/reconstructed/EcoSystem.h').resolve()).replace('\\','/')+'"\n'

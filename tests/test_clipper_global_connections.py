@@ -205,8 +205,9 @@ class ClipperGlobalConnectionsTests(unittest.TestCase):
             # keeps one recursive call that the sample's cross-jump had merged.
             # VisibilityQuadTree.cpp then took the pointer's definition from the
             # Group1_Globals bring-up: one .data section and its relocation (89 -> 90,
-            # 395 -> 396).
-            self.assertEqual(sum(row['sections'] for row in pins['objects'].values()), 941)
+            # 395 -> 396). EcoSystem.cpp gained Vegetation::GetCollisionObject
+            # 0x004570a0 from its sample: one code section (207 -> 208).
+            self.assertEqual(sum(row['sections'] for row in pins['objects'].values()), 942)
             # The corrected camera loader adds its explicit first-cross call relocation.
             # QueryGround's emulation-found normal/height repairs drop one Terrain relocation.
             # The D3DIMSoultreeShadow slot 30 frame pragma takes ebp, so the shadow-point
@@ -214,7 +215,8 @@ class ClipperGlobalConnectionsTests(unittest.TestCase):
             # LoadTexturesAndCoords' promotion moves its COMDAT from the sample to CubeDraw.cpp
             # and the rewritten BuildFaceGeometry differs: three more relocations.
             # BuildFaceGeometry's own promotion keeps all 41 of its relocations.
-            self.assertEqual(sum(row['relocations'] for row in pins['objects'].values()), 4591)
+            # Vegetation::GetCollisionObject brings its five relocations into EcoSystem.cpp.
+            self.assertEqual(sum(row['relocations'] for row in pins['objects'].values()), 4596)
         print('Clipper global:', strict, 'strict checks; 10 whole objects; 46 retail pointer loads; storage remains unresolved')
 
 

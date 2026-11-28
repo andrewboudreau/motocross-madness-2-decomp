@@ -125,7 +125,7 @@ def report(data):
             'The latter is not by itself proof of a runtime bug or active-category state across unknown callees.','',
             '## Models','',
             'PilotModels.h reconstructs Terrain normal cleanup. '
-            'The Terrain model excludes vptr/EH machinery; the EcoSystem algorithm is in samples/ecosystem/. '
+            'The Terrain model excludes vptr/EH machinery; the EcoSystem algorithm is in src/reconstructed/EcoSystem.cpp. '
             'Native tests do not execute the game.','', '## Timer helper','']
     for api in data['timer']['import_calls']:
         lines.append(f"- `{api['site_va']}` calls `{api['module']}!{api['name']}` through local IAT `{api['iat_va']}`.")

@@ -106,12 +106,6 @@
   ],
   "candidate_sources": [
     {
-      "path": "samples/ecosystem/VegetationCollisionObject.cpp",
-      "status": "reviewed-nonexact",
-      "reason": "Complete 386-byte retail placement method; source emits 384 bytes with 103 resolved matching positions. Checked in 39,936 finite native cases including 3,048 access faults with actual math/parameter helpers. Hull closure includes the independently reviewed SetTransform addition-order correction (1,684 bytes, 902 to 890 matching positions), exact original failing control and symbolic x87 association proof. Prepared storage and masked finite FP only; full gameplay lifetime and exception resumption unverified.",
-      "evidence": "docs/VEGETATION_COLLISION_OBJECT.md#functional-build-review"
-    },
-    {
       "path": "samples/render/D3DIMScale.cpp",
       "status": "reviewed-nonexact",
       "reason": "Complete 630-byte scene scale operation with 618 resolved matching positions; actual rendering callers and cache helpers verified in 99827 native scenarios. Floating-point operand ordering remains nonexact.",

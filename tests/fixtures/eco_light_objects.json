@@ -5,9 +5,9 @@
   },
   "objects": {
     "src/reconstructed/EcoSystem.cpp": {
-      "sections": 207,
-      "relocations": 1143,
-      "sha256": "aef1614d98979709470236b5121cebce2e26f6f5f8f7065cc5dab7ccc40615b7"
+      "sections": 208,
+      "relocations": 1148,
+      "sha256": "ac3f8472941a056b1fe9238166acb0c7dbb8b4d4a8e5112f52362b0386c6a63f"
     },
     "src/reconstructed/LightEmitter.cpp": {
       "sections": 57,
@@ -38,11 +38,6 @@
       "sections": 23,
       "relocations": 75,
       "sha256": "3d3614bdad7f7c924450165a51a79093713d327eeef9396063851e4bfdccb3d4"
-    },
-    "samples/ecosystem/VegetationCollisionObject.cpp": {
-      "sections": 2,
-      "relocations": 5,
-      "sha256": "65d2ab2191b9b48a52c63b02ddf49b2248ce72ad52d79ece30e02a34309174b6"
     }
   },
   "strict_cases": [

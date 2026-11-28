@@ -5,8 +5,8 @@ Source: `D:\aardvark\VC\krusty2\EcoSystem.cpp` (literal `0x0056a130`; 35
 `0x0054a880..0x0054aa32`). Canonical reconstruction:
 `src/reconstructed/EcoSystem.h` / `EcoSystem.cpp` /
 `EcoSystem.bindings.json`. The near misses sit in the unit in retail order,
-each with a `// Not exact` status comment; `0x004570a0` stays in
-`samples/ecosystem/VegetationCollisionObject.cpp`. Names are provisional unless a
+each with a `// Not exact` status comment (`0x004570a0`
+`Vegetation::GetCollisionObject` included). Names are provisional unless a
 literal names them (the .est keys: `NumberOfLOD`, `MeanHeight`, ... ).
 
 ## Extent
