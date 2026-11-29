@@ -255,6 +255,17 @@ CLEAN_CASES = {
     # 24-bit only: at 53-bit retail rounds driveSlideAngle and its result through memory (the
     # asm-containing ebp-frame body), which no-asm source cannot express (1 ulp, see the case).
     'bike_compute_slide_angle': (300, {'FPCWS': (0x007f,)}),
+    # Uncovered near-miss sweep 2 (rider pose, contact force, file seek, edit box, list box,
+    # pointer device, MP results, overlay restore): clean at both control words.
+    'bike_update_rider_pose': 200,
+    'bike_select_rider_pose': 300,
+    'bike_distribute_contact_force': 200,
+    'filestream_seek': 300,
+    'editbox_on_char': 300,
+    'listbox_button_down': 300,
+    'gui_user_set_pointer_device': 100,
+    'mp_race_info_handle_event': 150,
+    'overlay_restore_rect': 100,
 }
 
 # Pre-fix source shapes the differential cases caught: (case, [(text, pre-fix text)], runs[,
