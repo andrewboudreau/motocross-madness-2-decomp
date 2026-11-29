@@ -10,7 +10,7 @@ confirmed against the verified demo executable.
 | Canonical source | Function | Retail VA | Bytes |
 |---|---|---:|---:|
 | `src/reconstructed/OrientationAngles.cpp` | `OrientationAnglesFromVectors` | `0x004b5a60` | 657 |
-| `src/reconstructed/AxisSettle.cpp` | `UnknownAxisSettle_4cb6e0` | `0x004cb6e0` | 1058 |
+| `src/reconstructed/AxisSettle.cpp` | `AddAccelerationWithoutReversal` | `0x004cb6e0` | 1058 |
 | `src/reconstructed/CrossProduct.cpp` | `CrossProductCall` | `0x00515600` | 91 |
 | `src/reconstructed/Math3D.cpp` | `MatrixZero` | `0x004a13e0` | 41 |
 | `src/reconstructed/Math3D.cpp` | `IntegrateAdamsBashforth2` | `0x004a1d10` | 71 |

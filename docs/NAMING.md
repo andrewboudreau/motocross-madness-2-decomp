@@ -3482,7 +3482,7 @@ The 573 remaining `Unknown*` uses (86 names), grouped by work/naming/w28/remain.
 | 87 | 30 | `UnknownVirtualSlotN`, `UnknownMethodN` (ZoneScore slots 5 and 7-14), `UnknownRacerVirtualSlot26/78/79` | 34 uses are destructor slots: slot 0 of the views and slot 1 of InputDevice. The rest have no retail caller and no override, or point at shared stubs. No slot was the same retail slot as a named method. | For the destructors, one mechanical pass with a convention name such as `DeletingDestructor`, if the policy is changed (about 34 uses). For the rest, only new retail evidence. |
 | 46 | 7 | Typedef aliases of named classes (`UnknownResourceEntry` = ResourceItem, `UnknownSceneResourceManager` = ResourceManager, `UnknownParameterStream` = FileStream, `UnknownPickCallback` = CollisionCallback, `UnknownWreckerSkeleton` = SoultreeObject, `UnknownWreckerCharacter` = D3DIMSoultreeCharacter, `UnknownVehiclePart` = SoultreeObject) | The target is already known. A role name would only add a second name for the same class. | Spell the target at the uses and drop the typedef. That is a declaration edit, not a rename. |
 | 33 | 5 | Retired or comment-only names (`UnknownQuarry`, `UnknownBikeRaceOverlay19c`, `UnknownBikeRaceNewRacer`, `UnknownProCircuitSkinned`) and the retail string literal `"Unknown"` (23 uses, not a placeholder) | Some old names are asserted absent by tests, or are stale bindings keys. `UnknownProCircuitSkinned` is an unused declaration. | Clean up the comments and stale keys. Deleting `UnknownProCircuitSkinned` needs its fixture pin moved. |
-| 20 | 4 | Class or role not established (`UnknownLightEmitterTarget`, `UnknownTrackGameViewEntryTarget`, `UnknownAxisSettle_4cb6e0`, `UnknownEventPlayerMessage`) | No constructor, vtable, binding or offset join fixes the class. A name would be a guess. | New retail evidence. |
+| 20 | 4 | Class or role not established (`UnknownLightEmitterTarget`, `UnknownTrackGameViewEntryTarget`, ~~`UnknownAxisSettle_4cb6e0`~~ (now `AddAccelerationWithoutReversal`, a name for its arithmetic; see "Encoded strings, radar statics and the axis helper"), `UnknownEventPlayerMessage`) | No constructor, vtable, binding or offset join fixes the class. A name would be a guess. | New retail evidence. |
 | 11 | 2 | ~~`UnknownEcoQuadTreeObject`, `UnknownSoultreeQuadTreeObject`~~ | Polymorphic bases whose `??_R0` type descriptors are emitted in .data. | Resolved by merging, not renaming: both are now the real `QuadTreeObject` (QuadTreeObject.h), and EcoSystem.cpp emits retail's `.?AVQuadTreeObject@@` descriptor. |
 | 2 | 1 | `UnknownEventGraphicsTest` | The RTTI name `GraphicsTest` collides with the real class that EventManager.cpp includes. | Delete the local view and use GraphicsTest.h (a declaration edit). |
 
@@ -5555,3 +5555,51 @@ before `#define TARGET()`, inside the prelude its test already copies. The
 SceneManager.cpp object pin in soultree_attachment_emitters_objects.json
 was repinned: the three added lines move only its line records, and
 objcmp, which skips debug sections, reports it identical.
+
+## Encoded strings, radar statics and the axis helper (2026-11-29)
+
+A readability pass over Game, GUIManager, TrackOverlay, Krusty3DObjects,
+SceneManager, ParticleEmitter, KrustyBike, Bike, VisibilityQuadTree,
+soultree, SoulTreePhysics, the two shadow units, Motnctrl, Particles and
+Terrain. Most of the remaining `field_0x` members of these units are
+written but never read, or only streamed, so they keep their placeholders.
+
+| Owner | Old | New | Tier | Evidence |
+| --- | --- | --- | --- | --- |
+| Game.cpp (.data 0x0056b334) | `s_UnknownEncoded56b334` | `s_rainbowStudiosKey` | 1 | Decodes (XOR 0x5b) to "SOFTWARE\Rainbow Studios\\". CreateObjects opens it under HKEY_LOCAL_MACHINE. |
+| Game.cpp (.data 0x0056b350) | `s_UnknownEncoded56b350` | `s_testKeyValueName` | 1 | Decodes to "TestKey". CreateObjects reads it as a REG_DWORD into `testKey`. |
+| TrackOverlay.cpp (.data 0x0057513c) | `s_UnknownGlobal57513c` | `s_radarZoom` | 2 | RadarOverlay::OnControlPress steps it with '.' and ',' and clamps it to 1..5. LoadMap and the zoom keys divide the map scale by it. |
+| TrackOverlay.cpp (.data 0x00575140) | `s_UnknownGlobal575140` | `s_wasAirborne` | 2 | InstrumentOverlay::Render3D stores `krustyBike->airborne` into it every frame (0x00518bc7) and tests it first (0x00518b44) to latch the take-off speed. |
+| math/Math3D.h, AxisSettle.cpp (0x004cb6e0) | `UnknownAxisSettle_4cb6e0(a, b, c, dt, mask)` | `AddAccelerationWithoutReversal(velocity, accel, added, dt, mask)` | 3 | Both callers are ApplyWorldTorque (KrustyBike 0x00495d51, SoulTreePhysics 0x0050229f). They pass `&angularVelocity`, the angular acceleration and the torque's local acceleration, so the first two parameter names are tier 2. The function name describes the decoded arithmetic: `added` never starts an axis at rest and never reverses a moving one. What the torque models (friction, say) is not established. |
+
+Kept placeholders:
+
+- The .bss statics `s_UnknownGlobal68a448`, `s_UnknownGlobal68a440`,
+  `s_UnknownGlobal68a444` and `s_UnknownVector68a400`..`68a430`
+  (TrackOverlay.cpp), `s_UnknownFile65b4ac` (Game.cpp) and the SceneManager
+  vector statics were renamed and then reverted. VC6 lays out .bss statics
+  by name, not by declaration order. The rename moved their section
+  offsets, so the objects were no longer identical. The 0x0068a448 role
+  (the held, decaying speedometer value) is now in the comment.
+- `s_UnknownFile65b4ac` is touched only by the constructor and destructor
+  (0x00467a05, 0x00468a16).
+
+Constants: GUIManager.cpp (which includes windows.h) names the IME
+composition font's `lfQuality`, `lfPitchAndFamily`, `lfCharSet`,
+`lfOutPrecision`, `lfClipPrecision` and weights, and the two CreateFontA
+precision arguments. TrackOverlay.cpp gains local `OUT_DEFAULT_PRECIS` and
+`CLIP_DEFAULT_PRECIS` defines (both 0, as in wingdi.h) for its three LOGFONT
+setups and its CreateFontA call.
+
+Comments: "moved from samples/..." narration and session tags were
+dropped from the status lines. Status values, evidence and the forms tried
+are unchanged.
+
+### Proof
+
+`work/tmp-audit/objcmp_map.py --norm` (objcmp with an old-to-new symbol
+name map) compares every rebuilt object with the pre-change build and
+reports all 227 identical. The linked mcm2.exe differs from the pre-change
+link only in the PE TimeDateStamp. win4.sh gives 3173/3173, 2258/2258,
+756/756, 13400/13428 and 2102/2102, DrawSelection is 1834/1834, and
+audit_bindings reports 14,457 bindings and 0 findings.

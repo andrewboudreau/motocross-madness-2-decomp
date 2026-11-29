@@ -719,7 +719,7 @@ int Terrain::CastSegment(const TerrainVec3* from, const TerrainVec3* to, Terrain
 }
 
 // 0x00507610 (GameObject slot 12): Terrain::PrepareGeometry, after the out-of-line ClipRayToPlane
-// copies.  Not exact (masked 450/587; moved in from samples/physics/broadphase).
+// copies.  Not exact (masked 450/587).
 // Flow (tier 1, decoded direct behaviour): skip while the 0x00574718 toggle is 0; push
 // the "Terrain" memory tag; trim the texture and mesh AgeManagers (1 MiB / 0.5 MiB
 // stale limits); select the visibility camera; clear the per-frame counters; publish the

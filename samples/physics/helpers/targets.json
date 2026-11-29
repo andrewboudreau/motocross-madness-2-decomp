@@ -195,7 +195,7 @@
   {
     "class": "(free)",
     "source": "../../../src/reconstructed/AxisSettle.cpp",
-    "candidate_symbol_contains": "?UnknownAxisSettle_4cb6e0@@",
+    "candidate_symbol_contains": "?AddAccelerationWithoutReversal@@",
     "target_va": "0x004cb6e0",
     "target_size": 1058,
     "expect": "exact",

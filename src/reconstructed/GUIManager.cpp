@@ -223,7 +223,8 @@ GUIManager* GUIManager::SetUp(void* target, Palette8* palette, TextureMapManager
         strcpy(cursorImage, cursor);
     OnActivate();
     setupCallback = callback;
-    toolTipFont = CreateFontA(12, 0, 0, 0, FW_NORMAL, 0, 0, 0, DEFAULT_CHARSET, 0, 0, PROOF_QUALITY, VARIABLE_PITCH, "Arial");
+    toolTipFont = CreateFontA(12, 0, 0, 0, FW_NORMAL, 0, 0, 0, DEFAULT_CHARSET, OUT_DEFAULT_PRECIS,
+                              CLIP_DEFAULT_PRECIS, PROOF_QUALITY, VARIABLE_PITCH, "Arial");
     controls = g_TrackGame->controlInterface;
     if (controls->mouse) {
         mouseDevice = (GUIInputDevice*)AppendChild(
@@ -712,7 +713,8 @@ void GUIManager::SetToolTipFont(const char* font) {
     strcpy(toolTipFontFace, font);
     if (toolTipFont)
         DeleteObject((HGDIOBJ)toolTipFont);
-    toolTipFont = CreateFontA(12, 0, 0, 0, FW_NORMAL, 0, 0, 0, DEFAULT_CHARSET, 0, 0, PROOF_QUALITY, VARIABLE_PITCH, font);
+    toolTipFont = CreateFontA(12, 0, 0, 0, FW_NORMAL, 0, 0, 0, DEFAULT_CHARSET, OUT_DEFAULT_PRECIS,
+                              CLIP_DEFAULT_PRECIS, PROOF_QUALITY, VARIABLE_PITCH, font);
 }
 
 // A pixel of 0x00486740's 24-bit fill.
@@ -1216,29 +1218,29 @@ void GUIUser::EnableImeInput(int enable) {
         composition.ptCurrentPos.y = area.top;
         ImmSetCompositionWindow((HIMC)g_TrackGame->inputContext, &composition);
         font.lfWidth = 0;
-        font.lfQuality = 2;
-        font.lfPitchAndFamily = 2;
+        font.lfQuality = PROOF_QUALITY;
+        font.lfPitchAndFamily = VARIABLE_PITCH;
         control = focusControl;
         font.lfEscapement = 0;
         font.lfOrientation = 0;
         font.lfUnderline = 0;
         font.lfStrikeOut = 0;
-        font.lfCharSet = 1;
-        font.lfOutPrecision = 0;
-        font.lfClipPrecision = 0;
+        font.lfCharSet = DEFAULT_CHARSET;
+        font.lfOutPrecision = OUT_DEFAULT_PRECIS;
+        font.lfClipPrecision = CLIP_DEFAULT_PRECIS;
         font.lfItalic = 0;
         if (control->fontFace[0]) {
             face = control->fontFace;
             font.lfHeight = control->fontHeight;
-            font.lfWeight = control->bold ? 700 : 500;
+            font.lfWeight = control->bold ? FW_BOLD : FW_MEDIUM;
         } else if (control->ownerDialog->dialogFontFace[0]) {
             face = control->ownerDialog->dialogFontFace;
             font.lfHeight = control->ownerDialog->dialogFontHeight;
-            font.lfWeight = control->ownerDialog->dialogFontBold ? 700 : 500;
+            font.lfWeight = control->ownerDialog->dialogFontBold ? FW_BOLD : FW_MEDIUM;
         } else {
             face = control->ownerGui->dialogFontName;
             font.lfHeight = control->ownerGui->dialogFontSize;
-            font.lfWeight = control->ownerGui->toolTipBold ? 700 : 500;
+            font.lfWeight = control->ownerGui->toolTipBold ? FW_BOLD : FW_MEDIUM;
             font.lfItalic = (BYTE)control->ownerGui->toolTipItalic;
         }
         strcpy(font.lfFaceName, face);

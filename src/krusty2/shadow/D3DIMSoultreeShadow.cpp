@@ -178,7 +178,7 @@ static inline void D3DIMCameraMatrixProduct(D3DIMShadowMatrix4* out, const D3DIM
 
 // 0x00446c30 (slot 29): with inShadowView set, the same test against the render target's camera
 // decides inCameraView (the flag slot 14 draws with); returns inCameraView.
-// Not exact (strict 739/771; moved in from samples/physics/shadow).
+// Not exact (strict 739/771).
 // Slot 29 (0x00446c30, 771 B, 739/771) is slot 27's visibility test (slot 27 0x004468f0 is exact
 // in src/krusty2/shadow/D3DIMSoultreeShadow.cpp) with the render target's camera: the caster's
 // matrix (0x004fca80 with a null frame) times the camera matrix at camera+0xec, written out as 16
@@ -246,7 +246,7 @@ int g_d3dimShadowOutcodes[3000];
 // triangles that lie in front of the shadow's depth into the shadow texture (update frames
 // only) and turns the others, when inCameraView is set, into textured vertices of the receiver
 // (vertexCount of at most 3000).
-// Not exact (strict 147/1524, 1512 compiled; moved in from samples/physics/shadow).
+// Not exact (strict 147/1524, 1512 compiled).
 // Slot 30 (0x00446f40, 1524 B) builds the receiver's shadow vertices from the caster's current
 // LOD meshes (TerrainShadow slot 30 0x00509aa0 is its terrain twin).  Retail rounds the
 // clipped points with the inline-asm helper of math/FloatToIntFistp.h (float temp at ebp-8 /

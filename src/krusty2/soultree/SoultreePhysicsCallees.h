@@ -13,7 +13,7 @@
 
 // cdecl helpers outside this class.
 extern "C++" {
-// 0x004cb6e0 is UnknownAxisSettle_4cb6e0 (../common/Math3D.h).
+// 0x004cb6e0 is AddAccelerationWithoutReversal (../common/Math3D.h).
 }
 
 

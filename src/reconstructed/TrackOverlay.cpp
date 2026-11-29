@@ -77,6 +77,8 @@ extern "C" __declspec(dllimport) void* __stdcall CreatePen(int style, int width,
 #define FW_MEDIUM 500
 #define FW_BOLD 700
 #define DEFAULT_CHARSET 1
+#define OUT_DEFAULT_PRECIS 0
+#define CLIP_DEFAULT_PRECIS 0
 #define PROOF_QUALITY 2
 #define VARIABLE_PITCH 2
 #define TRANSPARENT 1
@@ -87,11 +89,15 @@ extern "C" __declspec(dllimport) void* __stdcall CreatePen(int style, int width,
 #define DT_NOCLIP 0x00000100
 #define DT_END_ELLIPSIS 0x00008000
 
-// 0x0057513c: the radar zoom level, 1..5.
-static int s_UnknownGlobal57513c = 2;
+// 0x0057513c: the radar zoom level, 1..5 (RadarOverlay::OnControlPress
+// clamps it; the map scale divides by it).
+static int s_radarZoom = 2;
 
-// 0x00575140, 0x0068a448: the previous state flag and the decaying value.
-static int s_UnknownGlobal575140 = 1;
+// 0x00575140: the bike's airborne flag from the previous frame. 0x0068a448:
+// the speedometer value held while airborne, which decays by 0.5 a frame from
+// the take-off speed. The .bss placeholders keep their names: VC6 places .bss
+// statics by name, and renaming them moves their offsets (docs/NAMING.md).
+static int s_wasAirborne = 1;
 static float s_UnknownGlobal68a448;
 
 // 0x0068a440: never set; when set, StatsOverlay shows the end timer.
@@ -181,14 +187,14 @@ int InstrumentOverlay::Render3D()
         }
         KrustyBike* state = instrumentSource->krustyBike;
         if (state->airborne) {
-            s_UnknownGlobal68a448 = (!s_UnknownGlobal575140 ? state->linearSpeed * 0.68182f : s_UnknownGlobal68a448) - 0.5f;
+            s_UnknownGlobal68a448 = (!s_wasAirborne ? state->linearSpeed * 0.68182f : s_UnknownGlobal68a448) - 0.5f;
             if (s_UnknownGlobal68a448 < 0.0f)
                 s_UnknownGlobal68a448 = 0.0f;
             dial.value = s_UnknownGlobal68a448;
         } else {
             dial.value = state->linearSpeed * 0.68182f;
         }
-        s_UnknownGlobal575140 = instrumentSource->krustyBike->airborne;
+        s_wasAirborne = instrumentSource->krustyBike->airborne;
         PlaceNeedleTip(&dial, dialNeedle);
         if (!Target()->DrawPrimitive(D3DPT_LINESTRIP, D3DFVF_TLVERTEX, (int)dialNeedle, 2, 0))
             return 0;
@@ -535,8 +541,8 @@ StatsOverlay* StatsOverlay::LoadPanel(RenderTarget* target, TextureMapManager* m
     logFont.lfUnderline = 0;
     logFont.lfStrikeOut = 0;
     logFont.lfCharSet = DEFAULT_CHARSET;
-    logFont.lfOutPrecision = 0;
-    logFont.lfClipPrecision = 0;
+    logFont.lfOutPrecision = OUT_DEFAULT_PRECIS;
+    logFont.lfClipPrecision = CLIP_DEFAULT_PRECIS;
     logFont.lfQuality = PROOF_QUALITY;
     logFont.lfPitchAndFamily = VARIABLE_PITCH;
     logFont.lfItalic = 0;
@@ -1075,7 +1081,7 @@ DropTextOverlay::~DropTextOverlay()
 // +0x40, textY +0x44); copies the text (+0x48); creates the 28-high font (the localized
 // tooltip face with its bold and italic flags, else bold italic "Arial").  `textures` is not
 // read.  Returns this, or 0 after slot 2 (Release) when the font fails.
-// Exact (361/361); moved from samples/track/DropTextOverlaySetup.cpp.
+// Exact (361/361).
 //
 // Checked against the retail disassembly: the call, every field offset, both scale constants
 // (1/640 at 0x005550c4, 1/480 at 0x00555a94) and the product order (target size * scale * x),
@@ -1113,8 +1119,8 @@ DropTextOverlay* DropTextOverlay::Setup(void* value, TextureMapManager* textures
     logFont.lfUnderline = 0;
     logFont.lfStrikeOut = 0;
     logFont.lfCharSet = DEFAULT_CHARSET;
-    logFont.lfOutPrecision = 0;
-    logFont.lfClipPrecision = 0;
+    logFont.lfOutPrecision = OUT_DEFAULT_PRECIS;
+    logFont.lfClipPrecision = CLIP_DEFAULT_PRECIS;
     logFont.lfQuality = PROOF_QUALITY;
     logFont.lfPitchAndFamily = VARIABLE_PITCH;
     logFont.lfItalic = 1;
@@ -1138,8 +1144,7 @@ DropTextOverlay* DropTextOverlay::Setup(void* value, TextureMapManager* textures
 
 // 0x0051b070 (slot 10, ret 4): runs the base update with the game's frame time (TrackGame
 // +0x2f0, not the argument), then while shown drops the text by elapsedTime / dropSeconds
-// screen heights and hides it once it passes the bottom.  Strict exact (123/123); moved from
-// samples/track/DropTextOverlayTick.cpp.
+// screen heights and hides it once it passes the bottom.  Exact (123/123).
 //
 // Retail rounds the drop with its inline-asm fistp helper applied to (value - 0.5)
 // (0x0051b0c3; math/FloatToIntFistp.h, docs/INLINE_ASM_FLOATTOINT.md): floor(value) except
@@ -1246,7 +1251,8 @@ TextQueueOverlay* TextQueueOverlay::Setup(void* target, OverlayRect rect)
         weight = gui->toolTipBold ? FW_BOLD : FW_MEDIUM;
         italic = gui->toolTipItalic;
     }
-    textFont = CreateFontA(17, 0, 0, 0, weight, italic, 0, 0, DEFAULT_CHARSET, 0, 0, PROOF_QUALITY, VARIABLE_PITCH, face);
+    textFont = CreateFontA(17, 0, 0, 0, weight, italic, 0, 0, DEFAULT_CHARSET, OUT_DEFAULT_PRECIS,
+                           CLIP_DEFAULT_PRECIS, PROOF_QUALITY, VARIABLE_PITCH, face);
     shadowRect = rect;
     textRect.left = shadowRect.left - 1;
     textRect.right = shadowRect.right - 1;
@@ -1395,7 +1401,7 @@ RadarOverlay* RadarOverlay::LoadMap(RenderTarget* target, TextureMapManager* man
         mapRect.bottom = screen.top + 256;
         strcpy(name, "radar256.tga");
         mapRadius = 118.0f;
-        mapScale = mapRadius / 180.0f / s_UnknownGlobal57513c;
+        mapScale = mapRadius / 180.0f / s_radarZoom;
         mapCenterX = mapRect.left + 126;
         mapCenterY = mapRect.top + 129;
         frameRateRect.left = mapRect.left + 200;
@@ -1409,7 +1415,7 @@ RadarOverlay* RadarOverlay::LoadMap(RenderTarget* target, TextureMapManager* man
         mapRect.bottom = screen.top + 128;
         strcpy(name, "radar128.tga");
         mapRadius = 55.0f;
-        mapScale = mapRadius / 180.0f / s_UnknownGlobal57513c;
+        mapScale = mapRadius / 180.0f / s_radarZoom;
         mapCenterX = mapRect.left + 61;
         mapCenterY = mapRect.top + 65;
         frameRateRect.left = mapRect.left + 86;
@@ -1465,21 +1471,21 @@ int RadarOverlay::OnControlPress(ControlEvent* event, InputButtonState* entry)
         return 1;
     }
     if (TestInputEvent(DIK_PERIOD, 0, event, kModifierNone)) {
-        if (++s_UnknownGlobal57513c > 5)
-            s_UnknownGlobal57513c = 5;
+        if (++s_radarZoom > 5)
+            s_radarZoom = 5;
         if (largeMap)
-            mapScale = (mapRadius / 180.0f) / s_UnknownGlobal57513c;
+            mapScale = (mapRadius / 180.0f) / s_radarZoom;
         else
-            mapScale = (mapRadius / 180.0f) / s_UnknownGlobal57513c;
+            mapScale = (mapRadius / 180.0f) / s_radarZoom;
         return 1;
     }
     if (TestInputEvent(DIK_COMMA, 0, event, kModifierNone)) {
-        if (--s_UnknownGlobal57513c < 1)
-            s_UnknownGlobal57513c = 1;
+        if (--s_radarZoom < 1)
+            s_radarZoom = 1;
         if (largeMap)
-            mapScale = (mapRadius / 180.0f) / s_UnknownGlobal57513c;
+            mapScale = (mapRadius / 180.0f) / s_radarZoom;
         else
-            mapScale = (mapRadius / 180.0f) / s_UnknownGlobal57513c;
+            mapScale = (mapRadius / 180.0f) / s_radarZoom;
         return 1;
     }
     return 0;
@@ -2020,8 +2026,8 @@ ChatOverlay* ChatOverlay::Setup(RenderTarget* target, TextureMapManager* manager
     logFont.lfUnderline = 0;
     logFont.lfStrikeOut = 0;
     logFont.lfCharSet = DEFAULT_CHARSET;
-    logFont.lfOutPrecision = 0;
-    logFont.lfClipPrecision = 0;
+    logFont.lfOutPrecision = OUT_DEFAULT_PRECIS;
+    logFont.lfClipPrecision = CLIP_DEFAULT_PRECIS;
     logFont.lfQuality = PROOF_QUALITY;
     logFont.lfPitchAndFamily = VARIABLE_PITCH;
     logFont.lfItalic = 0;

@@ -135,8 +135,7 @@ static inline Vec3 ContactCrossParen(const Vec3& a, const Vec3& b)
 // The two torque blocks are written at function scope with distinct names; with
 // sibling { } scopes VC6 shares their slots and the frame shrinks to 0x54 (retail 0x60).
 // closingXY is written (y*y') + x*x' so the y product is loaded first, as retail does.
-// Not exact (strict 940/1062; moved in from samples/physics/contact).  The denominator dot
-// is SoultreeDot above (the sample's ContactDot had the same z-first body).  Remaining: the torque cross products load r before n where retail
+// Not exact (strict 940/1062).  The denominator dot is SoultreeDot above.  Remaining: the torque cross products load r before n where retail
 // loads n first, and most temporaries sit in other frame slots.  The product order
 // follows leaf age, so neither operand order nor parentheses in the cross move it (all
 // 2^6 operand orders measured in the member-store and constructor forms, also written
@@ -837,7 +836,7 @@ void SoultreePhysicsBaseObject::ApplyWorldTorque(const Vec3* worldTorque, Vec3* 
         localAccel.y = localTorque.y * invInertia.y;
         localAccel.z = localTorque.z * invInertia.z;
     }
-    UnknownAxisSettle_4cb6e0(&angularVelocity.x, &angularAccel->x, &localAccel.x, stepTime, 0);
+    AddAccelerationWithoutReversal(&angularVelocity.x, &angularAccel->x, &localAccel.x, stepTime, 0);
 }
 
 // slot 16 (0x005022b0)

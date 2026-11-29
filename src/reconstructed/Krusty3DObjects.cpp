@@ -737,8 +737,7 @@ int BonusObjectManager::Tick(float frameTime) {
 // `multiplier` is at least 1.05 the "x" and decimal point with its two digits (tenths).  Then
 // starts the key animation and points the frame from the camera eye at the local racer's
 // model node, flagging a re-size when that distance changed by more than 1.
-// Exact (864/864).  Moved from samples/race/BonusObjectManagerShowValue.cpp.  KrustyBike.cpp
-// reaches the object at BikeRace+0xbc (BikeRace::scoreBoard).
+// Exact (864/864).  KrustyBike.cpp reaches the object at BikeRace+0xbc (BikeRace::scoreBoard).
 //
 // Retail rounds with its inline-asm fistp helper at 0x0048d221 and 0x0048d33a
 // (math/FloatToIntFistp.h, docs/INLINE_ASM_FLOATTOINT.md), which also gives ShowValue its ebp

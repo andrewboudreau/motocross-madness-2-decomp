@@ -11,13 +11,13 @@
 // Math3D.h vector set (.CRT$XCU 188-191, 0x004a8940..0x004a8a7b, globals 0x00685120..0x00685158)
 // mid-file and FreeMotion (line 0x5a7) last.  Functions are in retail order and strict exact
 // with all relocations resolved (Motnctrl.bindings.json) unless marked `Not exact`: the text
-// .VUE loader 0x004a5e40, slot 7 0x004a70c0 and its helper RotatePose 0x004a7dc0 (moved in from
-// their sample).  Slot 7's other helper PoseRotation 0x004a7fd0, the out-of-line ClampFloat
+// .VUE loader 0x004a5e40, slot 7 0x004a70c0 and its helper RotatePose 0x004a7dc0.  Slot 7's
+// other helper PoseRotation 0x004a7fd0, the out-of-line ClampFloat
 // 0x004a8440 and the CharacterPose constructor 0x004a8930 (the implicit inline constructor, which
 // VC6 emits out of line where pose temporaries lose the inline budget; 15 retail calls, all in
 // this unit) are exact.
-// The three phase samplers 0x004a8bf0 (exact), 0x004a8c50 and 0x004a9050 (not exact) moved in
-// from samples/physics/motion in retail order; they round with the inline-asm fistp helper.
+// The three phase samplers 0x004a8bf0 (exact), 0x004a8c50 and 0x004a9050 (not exact) round with
+// the inline-asm fistp helper.
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>

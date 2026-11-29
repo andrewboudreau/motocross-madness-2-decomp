@@ -143,9 +143,7 @@ static float s_kbTimeTo60;          // 0x0067c3b0
 static float s_kbLastTimeTo60;      // 0x0067c3b4
 
 // 0x0048d780 (291 B, ret 0xc): the AI trick pick that BikeAI's racing line 0x00414370 calls.
-// Exact (291/291).  Moved back from samples/physics/bikeai/KrustyBikeTrickPick.cpp (the
-// sample's private copy of the clip-length table is s_kbTrickLength above, the same retail
-// 0x0056cc60).
+// Exact (291/291).
 //
 // Picks a trick that fits in `t` seconds.  The first row of s_kbAiTrickRows whose time is
 // below t is used; `group` 0 draws from all its tricks, 1 from the first group, 2 from the
@@ -567,9 +565,7 @@ void KrustyBike::LookBackAtNearestRival()
 
 // ---- slot 89: rider pose selection (0x0048e3e0, overrides Bike 0x00406ae0) ----
 // Not exact (strict 2729/2744; 2707 bytes plus the 4- and 5-entry jump tables to 0x0048ee98,
-// ret 4, and the extent matches).  Moved back from
-// samples/physics/krustybike/KrustyBikeSelectRiderPose.cpp once the conversion no longer
-// needed /QIfist; the bytes are those of the sample.
+// ret 4, and the extent matches).
 //
 // Decoded from retail (tier 2 shape; names tier 3).  Bike's version with four differences:
 //  - pad_0x5B8 set (Vehicle.cpp clears it; slot 102 tests it with crashState): fixed steer
@@ -1759,13 +1755,13 @@ int KrustyBike::EvaluateCrash(float dt, float noseOverLimit, int impact, float i
 // Same bytes (151/230): level/row int locals, a flat
 // (&b[0][0])[row * 3 + level - 1] index, swapped products, an else arm. A TrackGame*
 // local for both arms drops to 22.
-// Measured (s14): the else arm gets retail's registers (g in eax, index in edx) when the
+// Measured: the else arm gets retail's registers (g in eax, index in edx) when the
 // true arm binds `TrackGame&` (100/229), uses `i += eventType != 3 ? 3 : 0`, or comes second
 // (`if (!aiKind)`, wrong layout); the true arm then still loads +0x60c after the cmp into
 // the eventType register, where retail loads it into the g register before the xor/cmp.
 // Index spellings (level-first sums, pointer rows, inline accessors, top-level locals)
 // all compile to the base bytes.
-// Measured (s14f): a true-arm `TrackGame*` local gives the else arm retail's registers but
+// Measured: a true-arm `TrackGame*` local gives the else arm retail's registers but
 // holds the game in eax with `setne dl` (100/230). Type/level int locals in either
 // order, flat sums, `== 3 ? 0 : 1`, `!(== 3)`, `3 !=`, `else` arms and a scale local
 // give the base bytes or fewer; a `>` compare, a shared speedGain or limit local and a
@@ -1872,7 +1868,7 @@ int PointInPlacementSquare(const CollisionVec3* point, float x, float z, float s
 // cross-jumped into the shared case 0/4 call; case 0 jumps to a call homed in case 4 in
 // retail (here case 4 jumps into case 0's).  `d != 0` first, a Vec3 ternary, `*outForward * inv`
 // and an inv local do not help (494-523).
-// Measured (s14g): a return per arm of the 2/3 normalise gives retail's arm layout (the zero
+// Measured: a return per arm of the 2/3 normalise gives retail's arm layout (the zero
 // arm falls into the call, the invsqrt arm jumps back to it), but the call's register
 // choice then differs from case 4's tail, so it is not cross-jumped (1392 B; 271 aligned
 // instructions against 275, 341 strict against 523).
@@ -2167,7 +2163,7 @@ static inline void KbSub(Vec3* out, const Vec3& a, const Vec3& b)
 // keeps the first copy (record branch, inline) as the home and drops the end block
 // (2295 B, 78 differing instructions); `goto deltas` + inline calls move the block inline
 // after the record branch and the network copy to the end (2337-2348 B).
-// Measured (s14): with the network copy passing 0, a record copy passing a constant (`1`)
+// Measured: with the network copy passing 0, a record copy passing a constant (`1`)
 // leaves one differing instruction (`push 1; jmp end+1` for retail's `jmp end`, 2317 B);
 // with `record` the record copy and the end block are identical and VC6 keeps the record
 // copy as home, early returns included (2295 B). Equal-value spellings (`record + 0`, casts,
@@ -3223,7 +3219,7 @@ void KrustyBike::ApplyWorldTorque(const Vec3* worldTorque, Vec3* angularAccel)
         localAccel.y = localTorque.y * shapeInvInertia.y;
         localAccel.z = localTorque.z * shapeInvInertia.z;
     }
-    UnknownAxisSettle_4cb6e0(&angularVelocity.x, &angularAccel->x, &localAccel.x, stepTime, 0);
+    AddAccelerationWithoutReversal(&angularVelocity.x, &angularAccel->x, &localAccel.x, stepTime, 0);
 }
 
 // Slot 16: localTorque scaled per axis by invInertia, or by shapeInvInertia while crashed.

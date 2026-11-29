@@ -176,7 +176,7 @@
   "?TestMeshBounds@CollisionObject@@QAEHPAV1@@Z": "0x004392c0",
   "?Title@DebugOverlay@@QAAXHPBDZZ": "0x00447fa0",
   "?TranslateIn@SoultreeObject@@QAEXPAV1@UVec3@@@Z": "0x004fc690",
-  "?UnknownAxisSettle_4cb6e0@@YAXPAM0PBMME@Z": "0x004cb6e0",
+  "?AddAccelerationWithoutReversal@@YAXPAM0PBMME@Z": "0x004cb6e0",
   "?SelectLapGates@TrackGameViewOwner@@QAEXHHPAX@Z": "0x00404df0",
   "?SetLod@D3DIMSoultreeObject@@QAEXH@Z": "0x00444d00",
   "?SetLowestLod@D3DIMSoultreeObject@@QAEXH@Z": "0x00444d40",

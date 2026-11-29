@@ -15,7 +15,7 @@
 //
 // Every function below is strict exact except the two near misses, which carry a
 // "Not exact" line: SetMatrixIn 0x004fb8c0 (with the transpose COMDAT 0x004fefb0) and Scale
-// 0x004fd340.  They and SetAxesIn 0x004fc050 (exact) moved in from samples/physics/helpers.
+// 0x004fd340.
 #include <math.h>
 #include <string.h>
 #include "math/Math3D.h"

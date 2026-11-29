@@ -24,10 +24,11 @@
 static FILE* s_UnknownFile65b4ac;
 
 // 0x0056b334 and 0x0056b350: stored XOR 0x5b and decoded by the constructor
-// ("SOFTWARE\\Rainbow Studios\\" and "TestKey").
-static char s_UnknownEncoded56b334[] =
+// ("SOFTWARE\\Rainbow Studios\\" and "TestKey"): CreateObjects opens the
+// first under HKEY_LOCAL_MACHINE and reads the second as a REG_DWORD.
+static char s_rainbowStudiosKey[] =
     "\x08\x14\x1d\x0f\x0c\x1a\x09\x1e\x07\x09\x3a\x32\x35\x39\x34\x2c\x7b\x08\x2f\x2e\x3f\x32\x34\x28\x07";
-static char s_UnknownEncoded56b350[] = "\x0f\x3e\x28\x2f\x10\x3e\x22";
+static char s_testKeyValueName[] = "\x0f\x3e\x28\x2f\x10\x3e\x22";
 
 // ADVAPI32 imports (called through the import table).
 extern "C" __declspec(dllimport) long __stdcall RegOpenKeyExA(void* key, const char* subKey,
@@ -122,8 +123,8 @@ Game::Game() {
     field_0x2e8 = 0;
     field_0x2ec = 0.05f;
     frameTime = 0;
-    DecodeString(s_UnknownEncoded56b334);
-    DecodeString(s_UnknownEncoded56b350);
+    DecodeString(s_rainbowStudiosKey);
+    DecodeString(s_testKeyValueName);
 }
 
 // 0x00467ae0 (identical code for slots 5 and 6)
@@ -165,8 +166,8 @@ int Game::CreateObjects(char*) {
     unsigned long type;
     unsigned long value;
     unsigned long size = sizeof(value);
-    if (RegOpenKeyExA(HKEY_LOCAL_MACHINE, s_UnknownEncoded56b334, 0, KEY_READ, &key) == 0 &&
-        RegQueryValueExA(key, s_UnknownEncoded56b350, 0, &type, (unsigned char*)&value, &size) == 0 &&
+    if (RegOpenKeyExA(HKEY_LOCAL_MACHINE, s_rainbowStudiosKey, 0, KEY_READ, &key) == 0 &&
+        RegQueryValueExA(key, s_testKeyValueName, 0, &type, (unsigned char*)&value, &size) == 0 &&
         type == REG_DWORD)
         testKey = value;
     RegCloseKey(key);
@@ -345,12 +346,12 @@ int Game::PresentFrame() {
     return 1;
 }
 
-// 0x004685d0 (slot 10): Game::Tick, strict exact (683/683); moved from
-// samples/game/GameTick.cpp.  Its two RDTSC reads are inline assembly in the original
-// (docs/GAME_TICK.md, docs/INLINE_ASM.md): VC6 has no RDTSC intrinsic, the function has
-// the ebp frame that an __asm block forces, and the stamps pass through [ebp-0xc]/[ebp-8]
-// stack words.  Simulation time comes from ReadClock, including unsigned wraparound and
-// the 0.2-second clamp; the time-stamp counter feeds only the profiling meter.
+// 0x004685d0 (slot 10): Game::Tick.  Exact (683/683).  Its two RDTSC reads are inline
+// assembly in the original (docs/GAME_TICK.md, docs/INLINE_ASM.md): VC6 has no RDTSC
+// intrinsic, the function has the ebp frame that an __asm block forces, and the stamps pass
+// through [ebp-0xc]/[ebp-8] stack words.  Simulation time comes from ReadClock, including
+// unsigned wraparound and the 0.2-second clamp; the time-stamp counter feeds only the
+// profiling meter.
 //
 // Retail registers the profiling timer through what is a function-local static
 // with a dynamic initialiser in VC6's expansion: guard byte 0x0065b488 (bit 0

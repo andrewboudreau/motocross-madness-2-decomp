@@ -516,8 +516,8 @@ int VisibilityClipper::CullQuad(const Camera* camera, const VisibilityBoxVec* po
 }
 
 // ---- 0x0052f570 VisibilityClipper::TestBox ----
-// Not exact (strict 1000/1358, aligned 388/464; 1353 bytes compiled); moved from
-// samples/physics/visibility/VisibilityTestBox.cpp with the same code bytes.  Retail rounds the screen rectangle with its inline-asm fistp helper
+// Not exact (strict 1000/1358, aligned 388/464; 1353 bytes compiled).  Retail rounds the
+// screen rectangle with its inline-asm fistp helper
 // (current rounding mode, round-to-nearest-even; 0x0052f92a .. 0x0052fa17;
 // math/FloatToIntFistp.h, docs/INLINE_ASM_FLOATTOINT.md), which also gives the body its ebp
 // frame.  A box corner near or behind the eye plane (small or negative w) projects outside

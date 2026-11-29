@@ -9,8 +9,7 @@
 // src/krusty2/broadphase/Terrain.cpp); the .CRT$XCU 244-247 vector set 0x004dc4d0..0x004dc60b
 // closes the file.  Every function is strict exact (src/krusty2/shadow/targets.json) except
 // Init, ComputeBounds, RenderShadow, Present and TintCasterVertices, which carry a "Not exact"
-// line; they moved in from samples/physics/shadow/ProjectedShadowNearMisses.cpp in retail order
-// (RenderShadow and TintCasterVertices round with the inline-asm fistp helper).
+// line (RenderShadow and TintCasterVertices round with the inline-asm fistp helper).
 #include "../../reconstructed/TrackGameGlobal.h"
 #include "shadow/ProjectedShadow.h"
 #include "../../reconstructed/ShadowCamera.h"

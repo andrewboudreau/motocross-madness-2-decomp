@@ -1,16 +1,21 @@
-// 0x004cb6e0 (1058 bytes, __cdecl): per-axis settle of two accumulators against a third.  The
-// function sits alone between PeakHold.cpp (0x4cb668..) and PhysicsBody (0x4cbc50..) with the
-// Math3D.h vector set .CRT$XCU 220-223 (0x4cbb10.., globals 0x689970..) behind it, suggesting a separate
-// unit (strong inference, Pe..Ph; no __FILE__ string, no RTTI).  Called from KrustyBike 0x495d51 and
-// SoulTreePhysics 0x50229f.  Declared in math/Math3D.h; the roles of a, b and c are tier 3.
+// 0x004cb6e0 (1058 bytes, __cdecl): adds an acceleration to a body's acceleration without
+// letting it start an axis at rest or reverse a moving one.  The function sits alone between
+// PeakHold.cpp (0x4cb668..) and PhysicsBody (0x4cbc50..) with the Math3D.h vector set
+// .CRT$XCU 220-223 (0x4cbb10.., globals 0x689970..) behind it, suggesting a separate unit
+// (strong inference, Pe..Ph; no __FILE__ string, no RTTI).  Called from KrustyBike 0x495d51
+// and SoulTreePhysics 0x50229f, both ApplyWorldTorque, as (&angularVelocity, angularAccel,
+// the torque's local acceleration, stepTime, 0); velocity and accel are named from those
+// callers.  The function name describes the arithmetic (tier 3); what kind of torque it
+// models (friction, say) is not established.
 //
-// For each axis k (bit 1 << k of 'mask'), nothing happens when c[k] is zero.  Otherwise:
-//  * axis free (bit clear) and a[k] == 0: a nonzero b[k] of the opposite sign to c[k] either absorbs
-//    c[k] (|b| > |c|) or is zeroed;
-//  * axis locked or a[k] != 0: with t = a[k] + dt*b[k] and d = dt*c[k], b[k] += c[k] unless t and d
-//    have opposite signs with |t| <= |d| and t != 0, in which case a[k] and b[k] are zeroed.
-// Retail writes the sum as b + c on the x axis and c + b on y and z, so the three axes are spelled
-// out rather than generated from one helper.
+// For each axis k (bit 1 << k of 'mask'), nothing happens when added[k] is zero.  Otherwise:
+//  * axis free (bit clear) and at rest (velocity[k] == 0): a nonzero accel[k] of the opposite
+//    sign to added[k] either absorbs it (|accel| > |added|) or is zeroed;
+//  * axis masked or moving: with t = velocity[k] + dt*accel[k] and d = dt*added[k],
+//    accel[k] += added[k] unless t and d have opposite signs with |t| <= |d| and t != 0, in
+//    which case the step would reverse the axis and velocity[k] and accel[k] are zeroed.
+// Retail writes the sum as accel + added on the x axis and added + accel on y and z, so the
+// three axes are spelled out rather than generated from one helper.
 #include "math/Math3D.h"
 
 // Sign as -1 / +1 (zero counts as positive) and the magnitude by conditional negation: retail
@@ -25,62 +30,63 @@ inline float Magnitude(float x)
     return x < 0.0f ? -x : x;
 }
 
-void UnknownAxisSettle_4cb6e0(float* a, float* b, const float* c, float dt, unsigned char mask)
+void AddAccelerationWithoutReversal(float* velocity, float* accel, const float* added, float dt,
+                                    unsigned char mask)
 {
-    if (c[0] != 0.0f) {
-        if (!(mask & 1) && a[0] == 0.0f) {
-            if (b[0] != 0.0f && SignOf(b[0]) != SignOf(c[0])) {
-                if (Magnitude(b[0]) > Magnitude(c[0]))
-                    b[0] = b[0] + c[0];
+    if (added[0] != 0.0f) {
+        if (!(mask & 1) && velocity[0] == 0.0f) {
+            if (accel[0] != 0.0f && SignOf(accel[0]) != SignOf(added[0])) {
+                if (Magnitude(accel[0]) > Magnitude(added[0]))
+                    accel[0] = accel[0] + added[0];
                 else
-                    b[0] = 0.0f;
+                    accel[0] = 0.0f;
             }
         } else {
-            float t = dt * b[0] + a[0];
-            float d = dt * c[0];
+            float t = dt * accel[0] + velocity[0];
+            float d = dt * added[0];
             if (SignOf(t) == SignOf(d) || Magnitude(t) > Magnitude(d) || t == 0.0f) {
-                b[0] = b[0] + c[0];
+                accel[0] = accel[0] + added[0];
             } else {
-                a[0] = 0.0f;
-                b[0] = 0.0f;
+                velocity[0] = 0.0f;
+                accel[0] = 0.0f;
             }
         }
     }
-    if (c[1] != 0.0f) {
-        if (!(mask & 2) && a[1] == 0.0f) {
-            if (b[1] != 0.0f && SignOf(b[1]) != SignOf(c[1])) {
-                if (Magnitude(b[1]) > Magnitude(c[1]))
-                    b[1] = c[1] + b[1];
+    if (added[1] != 0.0f) {
+        if (!(mask & 2) && velocity[1] == 0.0f) {
+            if (accel[1] != 0.0f && SignOf(accel[1]) != SignOf(added[1])) {
+                if (Magnitude(accel[1]) > Magnitude(added[1]))
+                    accel[1] = added[1] + accel[1];
                 else
-                    b[1] = 0.0f;
+                    accel[1] = 0.0f;
             }
         } else {
-            float t = dt * b[1] + a[1];
-            float d = dt * c[1];
+            float t = dt * accel[1] + velocity[1];
+            float d = dt * added[1];
             if (SignOf(t) == SignOf(d) || Magnitude(t) > Magnitude(d) || t == 0.0f) {
-                b[1] = c[1] + b[1];
+                accel[1] = added[1] + accel[1];
             } else {
-                a[1] = 0.0f;
-                b[1] = 0.0f;
+                velocity[1] = 0.0f;
+                accel[1] = 0.0f;
             }
         }
     }
-    if (c[2] != 0.0f) {
-        if (!(mask & 4) && a[2] == 0.0f) {
-            if (b[2] != 0.0f && SignOf(b[2]) != SignOf(c[2])) {
-                if (Magnitude(b[2]) > Magnitude(c[2]))
-                    b[2] = c[2] + b[2];
+    if (added[2] != 0.0f) {
+        if (!(mask & 4) && velocity[2] == 0.0f) {
+            if (accel[2] != 0.0f && SignOf(accel[2]) != SignOf(added[2])) {
+                if (Magnitude(accel[2]) > Magnitude(added[2]))
+                    accel[2] = added[2] + accel[2];
                 else
-                    b[2] = 0.0f;
+                    accel[2] = 0.0f;
             }
         } else {
-            float t = dt * b[2] + a[2];
-            float d = dt * c[2];
+            float t = dt * accel[2] + velocity[2];
+            float d = dt * added[2];
             if (SignOf(t) == SignOf(d) || Magnitude(t) > Magnitude(d) || t == 0.0f) {
-                b[2] = c[2] + b[2];
+                accel[2] = added[2] + accel[2];
             } else {
-                a[2] = 0.0f;
-                b[2] = 0.0f;
+                velocity[2] = 0.0f;
+                accel[2] = 0.0f;
             }
         }
     }

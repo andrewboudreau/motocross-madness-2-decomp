@@ -76,7 +76,7 @@ class PhysicsMathProviderTests(unittest.TestCase):
 
             calls = {
                 '?OrientationAnglesFromVectors@@YAHUVec3@@0PAM111111@Z',
-                '?UnknownAxisSettle_4cb6e0@@YAXPAM0PBMME@Z',
+                '?AddAccelerationWithoutReversal@@YAXPAM0PBMME@Z',
                 '?CrossProductCall@@YA?AUVec3@@ABU1@0@Z',
                 '?Vec3Normalize@@YA?AUVec3@@ABU1@@Z',
             }

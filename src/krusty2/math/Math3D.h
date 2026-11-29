@@ -182,21 +182,22 @@ int OrientationAnglesFromVectors(Vec3 a, Vec3 b, float* yaw, float* pitch, float
                                  float* sinRoll, float* cosRoll, float* cosPitch,
                                  float* sinPitch);
 
-// 0x004cb6e0, 1058 bytes, __cdecl: per-axis settle/clamp of two accumulators.
-// Arguments: (float* a, float* b, const float* c, float dt, unsigned char mask), each
-// pointer being 3 floats. For each axis k (bit 1<<k of mask), when c[k] != 0:
-//   * mask bit clear and a[k] == 0: if b[k] != 0 and sign(b[k]) != sign(c[k]),
-//     then b[k] += c[k] if |b[k]| > |c[k]|, else b[k] = 0. Nothing happens when the
-//     signs are equal or b[k] == 0.
-//   * otherwise, with t = a[k] + dt*b[k] and d = dt*c[k]: b[k] += c[k] when
-//     sign(t) == sign(d), when |t| > |d|, or when t == 0. Otherwise a[k] = b[k] = 0.
-// This reads like a static-friction or stop-at-zero integrator guard. Tier 2
-// arithmetic (the three axes are spelled out; y and z use bits 2 and 4). The
-// name and parameter roles are tier 3. Body in
-// src/reconstructed/AxisSettle.cpp (inferred separate unit between
-// PeakHold.cpp and PhysicsBody, with the vector set .CRT$XCU 220-223 behind it).
-void UnknownAxisSettle_4cb6e0(float* a, float* b, const float* c, float dt,
-                              unsigned char mask);
+// 0x004cb6e0, 1058 bytes, __cdecl: adds an acceleration to a body's acceleration without
+// letting it start an axis at rest or reverse a moving one. Each pointer is 3 floats. For
+// each axis k (bit 1<<k of mask), when added[k] != 0:
+//   * mask bit clear and velocity[k] == 0: if accel[k] != 0 and its sign differs from
+//     added[k]'s, accel[k] += added[k] when |accel[k]| > |added[k]|, else accel[k] = 0.
+//     Nothing happens when the signs are equal or accel[k] == 0.
+//   * otherwise, with t = velocity[k] + dt*accel[k] and d = dt*added[k]:
+//     accel[k] += added[k] when sign(t) == sign(d), when |t| > |d|, or when t == 0.
+//     Otherwise velocity[k] = accel[k] = 0.
+// Tier 2 arithmetic (the three axes are spelled out; y and z use bits 2 and 4). The
+// name is tier 3 and describes the arithmetic; both callers (ApplyWorldTorque) pass the
+// angular velocity, the angular acceleration and the torque's local acceleration. Body in
+// src/reconstructed/AxisSettle.cpp (inferred separate unit between PeakHold.cpp and
+// PhysicsBody, with the vector set .CRT$XCU 220-223 behind it).
+void AddAccelerationWithoutReversal(float* velocity, float* accel, const float* added,
+                                    float dt, unsigned char mask);
 
 // ---------------------------------------------------------------------------
 // Out-of-line call views. At some call sites VC6 calls the non-inlined COMDAT copy

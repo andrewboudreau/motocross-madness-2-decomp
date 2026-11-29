@@ -14,7 +14,7 @@
     "src/krusty2/vehicle/KrustyBike.cpp": {
       "sections": 289,
       "relocations": 1587,
-      "sha256": "02a4c443cc4981c723b60c4f8ffec7da2ab790f2153b52a94392c41df0d56ec9"
+      "sha256": "37020c422e160eef42c218edb171ec5e10b1068f349b3726879691d4f3a34e0b"
     },
     "src/krusty2/motion/Motnctrl.cpp": {
       "sections": 118,
