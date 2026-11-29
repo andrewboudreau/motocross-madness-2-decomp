@@ -166,14 +166,8 @@
     {
       "path": "samples/game/GameTick.cpp",
       "status": "reviewed-nonexact",
-      "reason": "Complete Tick and profiler calibration checked in 39376 native differential scenarios; QPC replaces the four retail RDTSC boundaries consistently. Gameplay retains ReadClock. VC6 emits 720/204 bytes versus 683/196 retail bytes.",
-      "evidence": "docs/GAME_TICK.md#functional-build-review"
-    },
-    {
-      "path": "samples/game/ProfilingCounter.cpp",
-      "status": "reviewed-nonexact",
-      "reason": "Explicit QPC profiling backend for both Tick stamps and calibration, independently checked in 4096 native bracketed calls. This is a functional platform adaptation, not a retail-byte reconstruction.",
-      "evidence": "docs/GAME_TICK.md#functional-build-review"
+      "reason": "Tick and profiler calibration are strict-exact (683/683, 196/196) with the four retail RDTSC instructions as inline assembly; 39376 native differential scenarios match retail. Kept in samples until the bodies move into their Game.cpp/GUIManager.cpp units.",
+      "evidence": "docs/GAME_TICK.md#inline-assembly-and-validation"
     },
     {
       "path": "samples/game/DeviceSetupNearMisses.cpp",

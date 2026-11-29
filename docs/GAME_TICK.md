@@ -1,9 +1,10 @@
 # Game tick and profiling calibration
 
-`samples/game/GameTick.cpp` supplies complete functional candidates for
-`Game::Tick` (0x004685d0, 683 retail bytes) and
-`HiResMeter::SetRenderContext` (0x00488440, 196 retail bytes). Authentic VC6 SP3
-with `vc6_o2_mt` emits 720 and 204 bytes respectively. Neither is a strict match.
+`samples/game/GameTick.cpp` supplies `Game::Tick` (0x004685d0, 683 retail
+bytes) and `HiResMeter::SetRenderContext` (0x00488440, 196 retail bytes). Both
+are strict exact under authentic VC6 SP3 `vc6_o2_mt`, with the retail RDTSC
+reads as inline assembly. They stay in the sample until the bodies move into
+their Game.cpp and GUIManager.cpp units.
 
 ## Evidence and behavior
 
@@ -32,32 +33,28 @@ stepping. Calibration sets the base render context before testing QPF success,
 waits for a signed accumulated QPC interval of at least one frequency unit, and
 stores the scale from the two profiling-counter readings.
 
-## Functional build review
+## Inline assembly and validation
 
-All four retail RDTSC instructions occur in these two bodies. Ordinary VC6 C++
-cannot emit RDTSC; inline assembly and copied instructions are not admissible
-production reconstructions. `samples/game/ProfilingCounter.cpp` therefore uses
-QueryPerformanceCounter for **both** profiling stamps and their calibration.
-It is a deliberate platform adaptation, not a recovered byte-identical counter
-implementation. Profiling overhead and measured values can differ. The retail
-calibration algorithm, including its roughly one-second wait, is retained;
-simulation timing still uses the original `ReadClock` provider.
-
-Independent source review compared every branch and dependency in the complete
-retail bodies with the actual VC6 output. The x87 elapsed/seconds intermediates
-remain in registers until the original float-store boundaries. This review
-supports functional admission only, not a new strict-byte claim or completed
-startup/racing validation.
+All four retail RDTSC instructions occur in these two bodies. VC6 has no RDTSC
+intrinsic, so the original source read the counter with inline assembly
+([INLINE_ASM.md](INLINE_ASM.md)). The candidate does the same with four
+`__asm { rdtsc }` blocks that store eax/edx into a 64-bit local. In Tick they
+sit in two inline helpers, `StopHiResTimer` and `StartHiResTimer` (provisional
+names). VC6 evaluates their arguments before the body, which reproduces
+retail's early loads of the meter pointer and timer index. Both bodies are
+strict exact: Tick 683/683, SetRenderContext 196/196.
 
 `tests/test_game_tick_behavior.py` compiles the standalone candidate and a native
-fixture including that same source. The fixture scripts only dependency calls,
-QPC/QPF, and four RDTSC boundaries. A private mapped reference executes both
-complete retail bodies; vectored breakpoint handling supplies deterministic
-counter words without replacing their surrounding arithmetic. No reference
-instructions or dependency substitutes enter the production game.
-The test also compares the entire emitted Tick body and relocation destinations
-between standalone compilation and fixture inclusion, so exposing its private
-cache to the fixture cannot silently change the code being tested.
+fixture including that same source. It checks that each compiled body has two
+RDTSC instructions, at retail's offsets in the standalone candidate. The
+fixture scripts only dependency calls, QPC/QPF, and the eight RDTSC sites, four
+in retail and four in the candidate. A vectored breakpoint handler supplies
+the same deterministic counter words to both, without replacing their
+surrounding arithmetic. No reference instructions or dependency substitutes
+enter the production game. The test also compares the entire emitted Tick body
+and relocation destinations between standalone compilation and fixture
+inclusion, so exposing its private cache to the fixture cannot silently change
+the code being tested.
 
 39,376 scenarios compare full Game and two HiResMeter byte states, timer-cache
 state, phase durations, counter reads, results and ordered calls. A second-stamp
@@ -71,8 +68,10 @@ steps, carry/overshoot, zero/negative frequency and zero/negative calibration
 delta. These finite scenarios do not prove all possible inputs or a functioning
 game. Failed-QPC-status scenarios still supply written counter values; they test
 ignored status, not behavior with uninitialized API output.
-`tests/test_profiling_counter.py` independently compiles the actual backend
-and checks 4,096 calls bracketed by real native QPC readings.
+
+The emu case `game_tick` agrees with retail on 400 runs at control words
+0x027f and 0x007f. Unicorn's RDTSC returns host time, so the case leaves the
+counter-derived words out of the comparison.
 
 Reproduce on Windows with private inputs:
 
@@ -81,7 +80,8 @@ $env:PYTHONPATH='.'
 $env:VC6_ROOT=(Resolve-Path work/vc6sp3-disc).Path
 $env:MCM2_EXE=(Resolve-Path work/game/mcm2.exe).Path
 python -m unittest discover -s tests -p test_game_tick_behavior.py -v
-python -m unittest discover -s tests -p test_profiling_counter.py -v
-python tools/vc6_gate.py --vc6-root work/vc6sp3-disc
+python tools/match_one.py samples/game/GameTick.cpp 0x4685d0 683 Tick@Game -q
+python tools/match_one.py samples/game/GameTick.cpp 0x488440 196 SetRenderContext@HiResMeter -q
+python tools/emu_diff.py game_tick --compile -n 400 --fpcw 0x27f
 python tools/build_game.py -j6
 ```

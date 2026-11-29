@@ -308,29 +308,49 @@ void GR_BitString::Invert() {
 
 // 0x00423ef0: reads the next `count` (0..32) bits of the sequential reader,
 // eagerly loading the next word when the current one runs out.
-// Not exact (1 of 125 bytes, 150 compiled): retail's ebp frame, bswap and
-// store-then-reload return look like an inline-assembly body (inference);
-// docs/BITSTRING_READ.md.
+// The body is inline assembly in the original (docs/INLINE_ASM.md): retail
+// saves ebx/esi/edi in an ebp frame, byte-swaps the next word with bswap,
+// tests the leftover bit count with `cmp eax, 0` (VC6 tests a register with
+// `test`) and stores the result to a local that the compiled `return`
+// reloads. The member never reads `this`.
 unsigned int GR_BitString::ReadBits(int count)
 {
-    unsigned int result = g_LowBitMaskTable[count];
-    unsigned int word = g_BitReaderWord;
-    int used = g_BitReaderBitsUsed + count;
-    if (used < 32) {
-        g_BitReaderBitsUsed = used;
-        result &= word >> (32 - used);
-    } else {
-        unsigned int* next = g_BitReaderCursor;
-        used -= 32;
-        g_BitReaderBitsUsed = used;
-        next++;
-        unsigned int raw = *next;
-        result &= word << used;
-        raw = (raw >> 24) | ((raw >> 8) & 0xff00) | ((raw << 8) & 0xff0000) | (raw << 24);
-        g_BitReaderCursor = next;
-        g_BitReaderWord = raw;
-        if (used != 0)
-            result |= raw >> (32 - used);
+    unsigned int result;
+    __asm {
+        mov esi, g_LowBitMaskTable
+        mov edx, count
+        mov eax, g_BitReaderBitsUsed
+        mov ebx, g_BitReaderWord
+        mov esi, [esi+edx*4]            ; mask of the low `count` bits
+        add eax, edx
+        cmp eax, 32
+        jge nextWord
+        mov g_BitReaderBitsUsed, eax    ; the bits fit in the current word
+        mov ecx, 32
+        sub ecx, eax
+        shr ebx, cl
+        and esi, ebx
+        jmp done
+    nextWord:
+        mov edi, g_BitReaderCursor
+        sub eax, 32
+        mov g_BitReaderBitsUsed, eax
+        add edi, 4
+        mov ecx, eax
+        mov edx, [edi]
+        shl ebx, cl
+        and esi, ebx
+        bswap edx                       ; the next word, big-endian in memory
+        mov g_BitReaderCursor, edi
+        mov g_BitReaderWord, edx
+        cmp eax, 0
+        je done
+        mov ecx, 32
+        sub ecx, eax
+        shr edx, cl
+        or esi, edx
+    done:
+        mov result, esi
     }
     return result;
 }

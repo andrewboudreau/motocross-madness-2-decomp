@@ -1,24 +1,15 @@
 # Global bit reader and source LZW integration
 
-`GR_BitString::ReadBits(int)` is reconstructed as ordinary C++, last in
-[GR_BitString.cpp](../src/reconstructed/GR_BitString.cpp) as in retail.
+`GR_BitString::ReadBits(int)` is last in
+[GR_BitString.cpp](../src/reconstructed/GR_BitString.cpp), as in retail.
 The complete retail body is **125 bytes**, `0x00423ef0..0x00423f6c`, including
-`RET 4`; the following three NOP bytes precede the next function. VC6 SP3
-emits **150 bytes**, with **1 relocation-resolved matching position**. This
-is not exact. Its retail frame, BSWAP and local-return sequence suggest
-original inline assembly, but that attribution is inference. The reconstruction
-uses neither assembly nor copied code, and production never maps retail code.
-
-The 2026-11-11 linked-game audit found no behavioural difference. It dropped
-the candidate's `& 31` shift masks and accumulates into one `result` local
-like retail's `esi`. The masks were never reached: every shift count is 0..31,
-except a zero-count read at used 0, whose mask is 0 anyway. VC6 emits plain
-`shr`/`shl reg, cl`, so x86 semantics apply as in retail. The 205,632-case
-native comparison below still passes. Positional strict matching fell from
-8/157 to 1/150, but the instruction stream is closer to retail. The linked
-masked score rose from 0.218 to 0.505, with 50 built instructions
-against retail's 45. The remaining gap is retail's ebp frame and single
-exit, a `bswap` C cannot express, and its `cmp eax, 0`.
+`RET 4`; the following three NOP bytes precede the next function. Its ebp
+frame, `bswap`, `cmp eax, 0` and store-then-reload of the result mark it as
+inline assembly. The body is now one `__asm` block ending in
+`mov result, esi`, followed by a compiled `return result;`. VC6 SP3 emits all
+125 bytes: **strict exact**. The evidence is in [INLINE_ASM.md](INLINE_ASM.md).
+Production never maps retail code. The 205,632-case native comparison below
+passes, and the emu case `bitstring_read` agrees on 400 runs.
 
 ## Identity and complete behavior
 

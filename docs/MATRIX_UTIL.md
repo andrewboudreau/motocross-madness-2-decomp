@@ -28,7 +28,7 @@ SDK where noted.
 | `MatrixMult` | `0x004a1860` | 123 | strict exact | Both matrices by value; `result(i, j) += a(k, j) * b(i, k)` |
 | `MatrixInverse` | `0x004a18e0` | 362 | strict exact | Upper 3x3 by cofactors, `inverse * (...)`; `ZeroMatrix` when the determinant is zero |
 | `ProjectPoints` (strided perspective transform) | `0x004a1a50` | 175 | not exact (171/175) | In the unit with a status comment; one `fld`/`fmul` operand pair in the last row |
-| (hand-scheduled x87) | `0x004a1b00` | 196 | inline assembly | ebp frame, `fxch` pairing, negative-index loop; not reconstructed |
+| `TransformPoints` | `0x004a1b00` | 196 | strict exact | Inline assembly in retail and here ([INLINE_ASM.md](INLINE_ASM.md)): ebp frame, `fxch` pairing, `cmp edx, 0` negative-index loop |
 | `kVec3` set `_$E1`..`_$E11` | `0x004a1bd0..0x004a1d0b` | | strict exact | 8 initializers, globals `0x685030..0x685068` |
 
 Codegen evidence for the types (`Matrix4`, `Vector3`):

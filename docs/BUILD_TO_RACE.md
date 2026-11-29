@@ -60,7 +60,7 @@ Score is the masked linked score from `linked_accuracy.py`. "Emu" means a
 | `CreateModeSurfaces` | 0x4ca520 | near miss 0.774 (116 B) | Emu case `pcvideocard_create_mode_surfaces` agrees in 800 of 800 runs, including negative and overflowing budgets. Retail quits here when video memory reads negative. |
 | `ProbePartialTextureUploads`, `ProbeNonLocalTextureMemory` | 0x4cab00, 0x4ca5a0 | near miss 0.826 | Emu cases `pcvideocard_probe_partial_uploads` and `pcvideocard_probe_nonlocal` (replay mode, fake COM objects) agree in 600 of 600 runs each. Runs in the hardware test on a fresh profile. |
 | `Game` constructor, init, slot 2, render | 0x467990, 0x467b70, 0x467af0, 0x467eb0 | exact | |
-| `Game::Tick` | 0x4685d0 | near miss 0.749 | `QueryPerformanceCounter` in place of inline `rdtsc`. Emu: 60 runs, 0 mismatches. |
+| `Game::Tick` | 0x4685d0 | strict exact | Inline-asm `rdtsc` as in retail ([INLINE_ASM.md](INLINE_ASM.md)). Emu: 400 runs, 0 mismatches. |
 | `ResourceManager::AddArchive`, `FileStream::Read` | 0x4e9030, 0x461640 | near miss (0.931) | Emu cases `resource_add_archive` and `filestream_read` agree with retail (800 runs each). Every asset goes through these. |
 | `KrustyUI::Create`, `UIDialog::Tick` | 0x4988a0, 0x46ef00 | exact | |
 | `ReadDialogResource` | 0x46a920 | bring-up 0.967 (16,120 B) | Every menu screen. Emu: 0 mismatches. |
@@ -81,7 +81,7 @@ Score is the masked linked score from `linked_accuracy.py`. "Emu" means a
 | Bike AI | 0x40eca0, 0x414370, 0x517340 | bring-up 0.957, 0.951, 0.842 | 34,965 B unit. |
 | `SceneTick` | 0x4eab00 | bring-up 0.941 | |
 | Visibility walk, `TestBox` | 0x481de0, 0x52f570 | near miss 0.733, bring-up 0.796 | Decide what is drawn. `TestBox`: emu case `visibility_testbox` (item 9; D3DIMSoultreeShadow now calls it directly). |
-| `LightVertices`, `TransformPoints` | 0x49e4a0, 0x4a1b00 | bring-up 0.754, 0.336 | Low scores come mostly from inline-asm retail bodies. Emu cases agree with retail on every reached branch (item 9). |
+| `LightVertices` | 0x49e4a0 | bring-up 0.754 | Its low score comes mostly from the inline-asm rounding helper. Emu cases agree with retail on every reached branch (item 9). `TransformPoints` 0x4a1b00 is now strict exact. |
 | `DrawCurrentLod` | 0x440f30 | bring-up 0.901 (7,851 B) | Reads a local retail leaves uninitialised; source sets it to 0. |
 | Particles, projected shadow | 0x4bac60, 0x4db8c0, 0x4dbd30, 0x4dc2b0 | bring-up 0.712; near miss 0.738-0.837 | |
 | Texture creation and copies | 0x4c69c0, 0x4c7b40, 0x486170, 0x50c960, 0x50dad0 | near miss 0.867-0.957 | Emu cases for creation and copies (item 7). The two repacks (0x50c960, 0x50dad0) pass the instruction review (bring-up review); they have no emu case. |
@@ -153,10 +153,6 @@ check one function at a time on random and edge inputs, not integrated play.
   bytes when compiled alone. The `KrustyBike` vtordisp thunk (0x497c30)
   matches its 8 bytes; retail's 67-byte extent runs on into the padding and
   the deleting destructor after it.
-- `HiResMeter::SetRenderContext` (0x488440) differs on purpose. Retail reads
-  RDTSC, which VC6 C++ cannot emit, so the build calibrates against
-  QueryPerformanceCounter for both stamps (`GAME_TICK.md`). It only scales
-  the profiling display.
 
 ## Blockers and risks, ranked
 
@@ -194,8 +190,8 @@ check one function at a time on random and edge inputs, not integrated play.
    violations, the last at 20:01 on 11-05, before the good run.
 8. **No headless entry** (C). The only unattended route is `MCM2_AUTORACE`
    through the shim on a real desktop.
-9. **Timing** (S): `Game::Tick` uses a different clock source; frame pacing
-   may differ from retail even when everything else is right.
+9. **Timing** (S): closed. `Game::Tick` and the profiler calibration are
+   strict exact, RDTSC included.
 10. **No `.rsrc`** (C): no icon or version info. Cosmetic.
 
 ## Worklist

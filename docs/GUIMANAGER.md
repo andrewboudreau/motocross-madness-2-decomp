@@ -55,9 +55,9 @@ retail order in GUIManager.cpp: the screen grab `0x00486170`
 ([GUI_SCREEN_TEXTURE.md](GUI_SCREEN_TEXTURE.md)) and `0x00488120`
 ([GUI_POINTER_HELPERS.md](GUI_POINTER_HELPERS.md)). The tool-tip placement `0x00486b10` is exact: its pointer branch is a
 `POINT` copy followed by `position.y += 16`. HiResMeter slot 8
-`0x00488440` uses `rdtsc` in retail. A complete [functional candidate](GAME_TICK.md)
-retains its calibration algorithm with QPC replacing the profiling counter;
-it is explicitly nonexact and remains in `samples/`.
+`0x00488440` uses `rdtsc` in retail. Its [candidate](GAME_TICK.md) reads the
+counter with inline assembly and is strict exact; it remains in `samples/`
+until it moves into this unit.
 
 ## Shared caller connections
 

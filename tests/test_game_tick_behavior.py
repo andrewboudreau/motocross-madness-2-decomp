@@ -68,6 +68,7 @@ class GameTickBehaviorTests(unittest.TestCase):
             patch_file = output / 'calls.bin'
             patch_file.write_bytes(b''.join(patches))
             tick_bodies = []
+            candidate_counters = []
             for name, source in [('candidate', 'samples/game/GameTick.cpp'),
                                  ('fixture', 'tests/fixtures/game_tick_compare.cpp')]:
                 obj = output / (name + '.obj')
@@ -79,10 +80,24 @@ class GameTickBehaviorTests(unittest.TestCase):
                     env={**os.environ, 'PYTHONPATH': str(ROOT)})
                 self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
                 compiled = CoffObject(obj)
-                for symbol in SYMBOLS:
+                for symbol, retail_start in zip(SYMBOLS, RANGES):
                     entry = compiled.find_symbol(symbol)
                     self.assertEqual(entry.extent_source, 'coff_function_aux')
                     self.assertGreater(compiled.symbol_extent(entry)[1], 190)
+                    # The candidate's own inline-assembly RDTSC sites are
+                    # scripted the same way as retail's. Standalone, they sit
+                    # at retail's offsets; the fixture's direct QPC/QPF calls
+                    # are a byte shorter than the import calls, moving them.
+                    code = compiled.sections[entry.section_number - 1]
+                    at = code.raw_ptr + entry.value
+                    offsets = [i.address for i in decoder.disasm(
+                        compiled.data[at:at + entry.function_size], 0) if i.mnemonic == 'rdtsc']
+                    self.assertEqual(len(offsets), 2)
+                    if name == 'candidate':
+                        self.assertEqual(offsets, sorted(c - retail_start for c in counters
+                                                         if retail_start <= c < retail_start + 0x300))
+                    else:
+                        candidate_counters.append(offsets)
                 # Inclusion exists only to expose the private timer cache to
                 # scenario reset. Prove it did not change Tick's emitted code.
                 tick = compiled.find_symbol(SYMBOLS[0])
@@ -117,7 +132,10 @@ class GameTickBehaviorTests(unittest.TestCase):
                 match = re.search(re.escape(symbol) + r'\s+([0-9a-fA-F]{8})\s', mapping)
                 self.assertIsNotNone(match, mapping)
                 addresses.append(match.group(1))
-            result = subprocess.run([str(executable), str(reference), str(patch_file), *addresses],
+            sites = [f'{int(address, 16) + offset:08x}'
+                     for address, offsets in zip(addresses, candidate_counters) for offset in offsets]
+            self.assertEqual(len(sites), 4)
+            result = subprocess.run([str(executable), str(reference), str(patch_file), *addresses, *sites],
                                     capture_output=True, text=True, timeout=60)
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
             self.assertIn('39376 scenarios match full state and ordered calls', result.stdout)

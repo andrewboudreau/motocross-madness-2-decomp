@@ -102,13 +102,13 @@ class BitStringReadTests(unittest.TestCase):
                 self.assertEqual(result.returncode,0,result.stdout+result.stderr)
                 paths[source]=obj;objects[source]=CoffObject(obj)
             candidate=objects[SOURCE];entry=candidate.find_symbol(SYMBOL)
-            self.assertEqual((entry.function_size,entry.extent_source),(150,'coff_function_aux'))
+            self.assertEqual((entry.function_size,entry.extent_source),(125,'coff_function_aux'))
             body,size,relocs=candidate.symbol_extent(entry)
-            self.assertEqual(size,150)
+            self.assertEqual(size,125)
             self.assertEqual({candidate.symbol_by_index[r.symbol_index].name for r in relocs},GLOBALS)
             report=compare(retail,candidate,SYMBOL,0x423ef0,125,ROOT/'src/reconstructed/GR_BitString.bindings.json')
-            self.assertFalse(report['strict_exact'])
-            self.assertEqual(report['strict_match']['matching_positions'],1)
+            self.assertTrue(report['strict_exact'],report)
+            self.assertEqual(report['strict_match']['matching_positions'],125)
             self.assertFalse(any(s.name.startswith('.CRT') for s in candidate.sections))
             strict=0
             for source in (CANONICAL,'src/reconstructed/Lzw.cpp','src/reconstructed/MemTag.cpp'):
@@ -117,7 +117,7 @@ class BitStringReadTests(unittest.TestCase):
                     report=compare(retail,objects[source],case['symbol'],int(case['target_va'],16),
                                    case['target_size'],ROOT/case['bindings'])
                     self.assertTrue(report['strict_exact'],report);strict+=1
-            self.assertEqual(strict,42)
+            self.assertEqual(strict,43)
             canonical=objects[CANONICAL]
             pin=json.loads((ROOT/'tests/fixtures/bitstring_read_canonical.json').read_text())
             rows=complete_object(canonical)

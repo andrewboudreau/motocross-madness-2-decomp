@@ -218,10 +218,9 @@ The shared [texture loader](TEXTURE_LOADER_CONNECTIONS.md) and material
 declarations connect eight more existing providers. Garage lighting uses four
 actual LightEmitter/LightManager providers, and verified [meter pointer
 storage](HIRESMETER_STORAGE.md) supplies the existing global instance's address.
-The complete [game tick and calibration](GAME_TICK.md#functional-build-review)
-are reviewed nonexact candidates with a consistent QPC profiling backend.
-Their 39,376 native differential scenarios retain gameplay's ReadClock timing;
-4,096 separate native calls exercise the actual QPC backend. These slices
+The complete [game tick and calibration](GAME_TICK.md#inline-assembly-and-validation)
+are strict exact, with retail's RDTSC reads as inline assembly. Their 39,376
+native differential scenarios script each RDTSC site. These slices
 remove fifteen missing symbols without introducing new unresolved names.
 
 Bike and KrustyBike now use the existing [Wrecker providers](BIKE_WRECKER_CONNECTIONS.md),
@@ -1011,8 +1010,6 @@ masked scores from `linked_accuracy.py`, before and after.
 |---|---|---|---|---|---|
 | 0x00481de0 | `DrawableGridNode::WalkVisibilityQuadrants` | Griddraw | 0.725 | 0.733 | 499/500 |
 | 0x004a9e80 | `TrackGameViewOwner::SetFollowedRacer` | FollowRacer | 0.735 | 0.987 | 78/78 |
-| 0x00423ef0 | `GR_BitString::ReadBits` | BitStringRead | 0.218 | 0.505 | 50/45 |
-| 0x004a1b00 | `TransformPoints` | Group0_Math | 0.275 | 0.336 | 67/76 |
 | 0x004d0d40 | `Convert555To8Fast` | Group0_Pixtrans | 0.369 | 0.418 | 51/83 |
 | 0x0043dc60 | `DrawableCube::BuildFaceGeometry` | CubeDrawNearMisses | 0.622 | 0.622 | 240/252 |
 | 0x004f3720 | `MultiPlayerDlg::AddChatLine` | SelectGamePicProcs | 0.804 | 1.000 | 114/114 |
@@ -1027,14 +1024,10 @@ masked scores from `linked_accuracy.py`, before and after.
 - **SetFollowedRacer.** The race view at +0x34 is reread at every use, as retail
   does, and the best run is compared through locals. Only the known
   `fstp` scheduling difference is left. The body is in src/reconstructed/FollowRacer.cpp; the forms tried are listed in samples/race/FollowRacerNearMisses.cpp.
-- **ReadBits, TransformPoints, Convert555To8Fast.** No behaviour difference
-  was found. The source now has retail's shape where C++ can express it:
-  - ReadBits uses one result accumulator and no unreachable shift masks;
-  - TransformPoints uses end-biased pointers and negated offsets;
-  - Convert555To8Fast reads two pixels per dword.
-
-  Retail's `bswap`, its ebp frames and its packed stores look hand-written
-  (inference), so these scores are capped.
+- **Convert555To8Fast.** No behaviour difference was found. The source reads
+  two pixels per dword, as retail does. ReadBits and TransformPoints, audited
+  here at 0.505 and 0.336, are now strict exact as inline assembly
+  ([INLINE_ASM.md](INLINE_ASM.md)).
 - **BuildFaceGeometry.** Every switch case, call, string and format was
   checked; they agree with retail. It has since become strict exact and moved
   into CubeDraw.cpp.
@@ -1406,7 +1399,7 @@ nothing about the callees.
 | 0x0052a940 | `Vehicle::SimulateFrame` (slot 49) | `vehicle_simulate_frame` | 100 | 0 |
 | 0x00413200 | `KrustyBike::SimulateAIFrame` (AI physics step) | `kb_ai_step` | 300 | 0 after the fix below (20 of 100 at 53-bit before) |
 | 0x00493660 | `KrustyBike::InterpolateNetworkState` (remote state interpolation) | `kb_net_interpolate` | 200 | 0 |
-| 0x004685d0 | `Game::Tick` (samples/game/GameTick.cpp, read-only) | `game_tick` | 200 | 0 |
+| 0x004685d0 | `Game::Tick` (samples/game/GameTick.cpp, strict exact) | `game_tick` | 400 | 0 |
 | 0x0040eca0 | `SimulateLookAhead` (AI two-wheel look-ahead) | `kb_look_ahead` | 200 | 0, exact at both control words after the fixes below (139 of 200 at 24-bit before) |
 | 0x004a3c80 | `MorphBastardModifier::ControllerAngles` | `morph_controller_angles` | 500 | 0 after the two fixes below (1 and 8 of 40 at 53/24-bit before) |
 | 0x004a4c60 | `MorphBastardModifier::ModifyMesh` (slot 27) | `morph_modify_mesh` | 200 | 0 |
@@ -1515,10 +1508,9 @@ Three bodies were reviewed without a replay case:
 
   This reading is not an emulation result.
 
-`Game::Tick` agrees except for a difference that is there by design. The
-candidate reads the profiling counter through `QueryPerformanceCounter`
-where retail executes RDTSC, so the case leaves that call out of the log and
-the counter-derived timer words out of the write comparison.
+`Game::Tick` is strict exact, with retail's RDTSC as inline assembly. Unicorn's
+RDTSC returns host time, so the case leaves the counter-derived timer words out
+of the write comparison.
 
 Perturbation controls all differ:
 - a `SimulateFrame` constant 0.85 to 0.86 (22 of 120);
@@ -1842,15 +1834,9 @@ The body rose from 0.945 to 0.958 masked. `PRE_FIX_SHAPES` keeps the flat shape 
 it differs in 10.
 
 Reviewed by disassembly only:
-- `HiResMeter::SetRenderContext` 0x00488440. Retail reads the CPU's RDTSC around a one-second
-  QPC busy wait, where the linked body uses `ReadProfilingCounter`. That is a documented
-  substitution and Unicorn's RDTSC is host time, so a case could only compare the substitution.
-  The rest agrees with retail:
-  - the base `SetRenderContext` is called first;
-  - it returns 0 when `QueryPerformanceFrequency` fails;
-  - the 64-bit accumulated-ticks loop compares signed and is skipped for a frequency <= 0;
-  - `1000 / delta` is stored at +0x30;
-  - it returns `this`.
+- `HiResMeter::SetRenderContext` 0x00488440 is strict exact, with its two RDTSC reads as
+  inline assembly. Unicorn's RDTSC is host time, so it has no emu case;
+  `tests/test_game_tick_behavior.py` scripts the counter natively.
 - `GetDXVersion` 0x00448560 was skipped: `test_device_setup_behavior.py` already runs it against
   retail.
 
@@ -2339,7 +2325,6 @@ the body was run with `tools/emu_diff.py` under control words 0x027f and
 
 | VA | Function | Method | Behaviour difference | Linked score |
 |---|---|---|---|---|
-| 0x004685d0 | `Game::Tick` | static | only the documented QPC counter in place of RDTSC | 0.749 |
 | 0x0041f1d0 | `BikeRace::NextCameraTarget` | static, all paths | none | 0.829 |
 | 0x004650e0 | `FollowCamera::LoadCameraFile` | static (see FOLLOW_CAMERA_LOAD_FILE.md) | none | 0.842 |
 | 0x00459ce0 | `EcoSystem::GenerateObjects` | static | none | 0.918 |
@@ -2410,8 +2395,7 @@ retail and in the build. No step of it differs.
 What was ruled out:
 
 - **Linked bodies.** Every body above scores 1.000 masked in the current
-  build. `Game::Tick` scores 0.749 and differs only by its QPC clock. The
-  same holds for the 2026-10-30 tree (7d8fe635), rebuilt and scored with
+  build. `Game::Tick` is strict exact. The same holds for the 2026-10-30 tree (7d8fe635), rebuilt and scored with
   today's tools. Its `UIDialog::Tick` scored 0.865 and differed only in
   block layout.
 - **Vtables.** The vtable audit is `ok` for `LoadingDlg` and `UIDialog` in

@@ -1,10 +1,9 @@
 """Game::Tick 0x004685d0, vtable slot 10 (tools/emu_diff.py case, call-record/replay mode).
 
-The linked body is samples/game/GameTick.cpp, a reviewed functional candidate (not a byte
-match): it reads the profiling counter through ReadProfilingCounter (QPC) where retail
-executes RDTSC. That difference is by design, so the case leaves the counter call out of the
-call log (``unlogged``) and the profiling entry's counter-derived words (start stamp, totals,
-peak) out of the write comparison. Everything else is compared: the frame clock and its
+The linked body is samples/game/GameTick.cpp, strict-exact, with retail's two RDTSC
+instructions as inline assembly. The emulator's RDTSC reads host time, so the two sides see
+different stamps: the profiling entry's counter-derived words (start stamp, totals, peak)
+stay out of the write comparison. Everything else is compared: the frame clock and its
 0.2 s clamp, frameTime, the peak overwrite with the frame duration, the input/network/
 root-object/render/present/release/advance call sequence with the delta's float bits, the
 net/tick/prep/screen times and the single-step pause.
@@ -19,11 +18,7 @@ SOURCE = 'samples/game/GameTick.cpp'
 HIRES_METER = 0x0056c470
 GUARD = 0x0065b488
 TIMER = 0x0065b4b0
-# ReadProfilingCounter has no retail body: it is bound to a spare fake code address and
-# replayed there (callee-popped 0) without being logged.
-PROFILING_COUNTER = 0x2200ff00
-BINDINGS = {'_gameTickTimerRegistered': GUARD, '_gameTickTimer': TIMER,
-            '?ReadProfilingCounter@@YA_JXZ': PROFILING_COUNTER}
+BINDINGS = {'_gameTickTimerRegistered': GUARD, '_gameTickTimer': TIMER}
 PROBES = {0x0046873e: 'ReadClock frame', 0x00468735: 'ResetClock', 0x0046879e: 'clamp 0.2',
           0x004687af: 'DispatchInput', 0x004687d0: 'network Update', 0x00468864: 'step one frame'}
 ENTRY = 0x48
@@ -36,8 +31,7 @@ def _clock(ctx, rec):
     return near if rec.rng.random() < 0.8 else rec.rng.randrange(1 << 32)
 
 
-REPLAY = dict(unlogged=(PROFILING_COUNTER,), pops={PROFILING_COUNTER: 0}, passthrough=('_strncat',),
-              returns={'?ReadClock@@YAIXZ': _clock})
+REPLAY = dict(passthrough=('_strncat',), returns={'?ReadClock@@YAIXZ': _clock})
 
 
 def cases(rng, n):

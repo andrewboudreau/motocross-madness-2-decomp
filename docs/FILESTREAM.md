@@ -9,11 +9,14 @@ and included by `TextureMap.h`.
 
 - The code runs from `0x00460d10` to `0x00461d57`.
   - Before it: the FastMath helpers.
-  - After it: the shadow fill code at `0x00461d60` and `0x00461e60`, which
-    is inline assembly. `0x00461d60` (to `0x00461e58`, `ret 0xc`) has an
+  - After it: the shadow fill code at `0x00461d60` and `0x00461e60`.
+    `0x00461d60` is inline assembly; `0x00461e60` is compiled C (esp
+    frame, `test` zero checks, switch jump tables). `0x00461d60` (to `0x00461e58`, `ret 0xc`) has an
     ebp frame and two floor-division blocks that reload their operands
     from homed stack slots into fixed esi/edi and clear edx with
-    `xor edx, edx` (not `cdq`) before `idiv`.
+    `xor edx, edx` (not `cdq`) before `idiv`. The bring-up reproduces
+    those blocks as an inline-asm `FloorDivMod`; see
+    [INLINE_ASM.md](INLINE_ASM.md).
 - There is no `__FILE__` literal and no RTTI. The file name and every
   member name are ours (tier 3).
 - Callers include Track, SceneManager, Motnctrl, CarProcedural,

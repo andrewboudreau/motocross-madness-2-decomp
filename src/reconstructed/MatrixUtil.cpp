@@ -259,19 +259,16 @@ void ProjectPoints(void* target, const void* source, const Matrix4* matrix, int 
 // declares it; its callers pass a fresh count * 12 byte buffer first and the
 // vertex array second). A zero `sourceStride` means `targetStride`; strides
 // are in bytes.
-// Not exact (4 of 196 bytes, 171 compiled). Retail is hand-scheduled x87 code, inline assembly in
-// the original: an ebp frame, both pointers biased to the end and indexed by
-// a negated offset that counts up to zero (`cmp edx, 0`), and all three sums
-// kept live at once with fxch pairing, where VC6 finishes one sum at a time
-// whatever the statement order (also tried: retail's product order, nine
-// named products, the translation added in the store). Moved in from the
-// Group0_Math.cpp bring-up. As in retail, the loop is a do-while that stops
-// when the source offset reaches the end (zero strides on both sides
-// transform one point); each sum adds the x, y and z products and then the
-// translation (compound adds: VC6 reassociates the single expression
-// `x*a + y*b + z*c + t` into `(y*b + z*c) + x*a + t`); and all three results
-// are computed before the first store, so an in-place transform reads the old
-// point. Checked differentially (tools/emu_cases/transform_points.py).
+// The loop is inline assembly in the original (docs/INLINE_ASM.md): both
+// pointers are biased to the end of their arrays and indexed by a negated
+// offset that counts up to zero (`cmp edx, 0`), and the three sums stay live
+// at once with fxch pairing, a schedule VC6 does not emit from C. The two
+// early tests and the matrix copy are compiled C (the copy reuses the
+// matrix argument's slot). As in retail, the loop is a do-while that stops
+// when the source offset reaches zero (zero strides on both sides transform
+// one point); each sum is ((x*m0 + y*m1) + z*m2) + t, and all three results
+// are computed before the first store, so an in-place transform reads the
+// old point. Checked differentially (tools/emu_cases/transform_points.py).
 void TransformPoints(void* target, const void* source, const Matrix4* matrix, int count,
                      int targetStride, int sourceStride)
 {
@@ -279,31 +276,64 @@ void TransformPoints(void* target, const void* source, const Matrix4* matrix, in
         return;
     if (sourceStride == 0)
         sourceStride = targetStride;
-    int fromOffset = count * sourceStride;
-    int toOffset = count * targetStride;
-    const unsigned char* fromEnd = (const unsigned char*)source + fromOffset;
-    unsigned char* toEnd = (unsigned char*)target + toOffset;
-    fromOffset = -fromOffset;
-    toOffset = -toOffset;
-    do {
-        const float* p = (const float*)(fromEnd + fromOffset);
-        float* out = (float*)(toEnd + toOffset);
-        float x = p[0] * matrix->m[0][0];
-        x += p[1] * matrix->m[1][0];
-        x += p[2] * matrix->m[2][0];
-        float y = p[0] * matrix->m[0][1];
-        y += p[1] * matrix->m[1][1];
-        y += p[2] * matrix->m[2][1];
-        float z = p[0] * matrix->m[0][2];
-        z += p[1] * matrix->m[1][2];
-        z += p[2] * matrix->m[2][2];
-        x += matrix->m[3][0];
-        y += matrix->m[3][1];
-        z += matrix->m[3][2];
-        out[0] = x;
-        out[1] = y;
-        out[2] = z;
-        toOffset += targetStride;
-        fromOffset += sourceStride;
-    } while (fromOffset != 0);
+    const Matrix4* m = matrix;
+    __asm {
+        mov edx, count
+        mov ecx, count
+        mov esi, source
+        mov ebx, target
+        mov edi, m
+        imul edx, sourceStride          ; source bytes; esi = its end
+        imul ecx, targetStride          ; target bytes; ebx = its end
+        add esi, edx
+        add ebx, ecx
+        neg edx                         ; offsets count up to zero
+        neg ecx
+    nextPoint:
+        fld dword ptr [esi+edx]         ; x * m[0][0]
+        fmul dword ptr [edi]
+        fld dword ptr [esi+edx+4]       ; y * m[1][0]
+        fmul dword ptr [edi+0x10]
+        fld dword ptr [esi+edx+8]       ; z * m[2][0]
+        fmul dword ptr [edi+0x20]
+        fxch st(1)
+        faddp st(2), st
+        fld dword ptr [esi+edx]         ; x * m[0][1]
+        fmul dword ptr [edi+4]
+        fxch st(1)
+        faddp st(2), st
+        fld dword ptr [esi+edx+4]       ; y * m[1][1]
+        fmul dword ptr [edi+0x14]
+        fld dword ptr [esi+edx+8]       ; z * m[2][1]
+        fmul dword ptr [edi+0x24]
+        fxch st(1)
+        faddp st(2), st
+        fld dword ptr [esi+edx]         ; x * m[0][2]
+        fmul dword ptr [edi+8]
+        fxch st(1)
+        faddp st(2), st
+        fld dword ptr [esi+edx+4]       ; y * m[1][2]
+        fmul dword ptr [edi+0x18]
+        fld dword ptr [esi+edx+8]       ; z * m[2][2]
+        fmul dword ptr [edi+0x28]
+        fxch st(1)
+        faddp st(2), st
+        fxch st(3)
+        fadd dword ptr [edi+0x30]       ; + m[3][0]
+        fxch st(1)
+        faddp st(3), st
+        fxch st(1)
+        fadd dword ptr [edi+0x34]       ; + m[3][1]
+        fxch st(2)
+        fadd dword ptr [edi+0x38]       ; + m[3][2]
+        fxch st(1)
+        fstp dword ptr [ebx+ecx]
+        fxch st(1)
+        fstp dword ptr [ebx+ecx+4]
+        fstp dword ptr [ebx+ecx+8]
+        add ecx, targetStride
+        add edx, sourceStride
+        cmp edx, 0
+        jne nextPoint
+    }
 }

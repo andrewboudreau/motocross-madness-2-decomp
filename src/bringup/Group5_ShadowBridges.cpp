@@ -10,7 +10,10 @@
 #include "shadow/ProjectedShadow.h"
 
 // 0x00461d60 (thiscall, ret 0xc): one edge of the triangle, stepped one row
-// at a time with an integer error term (0x1c bytes).
+// at a time with an integer error term (0x1c bytes). Near miss: masked 21/251,
+// aligned 83/102 (was 3/243, 9/102 with a C FloorDivMod). Both inlined
+// FloorDivMod blocks align; the compiled set-up keeps `this` in ecx where
+// retail copies it to eax first, which shifts the registers of the products.
 struct Group5ShadowEdge {
     int x;              // +0x00
     int xStep;          // +0x04 floor(dx / dy)
@@ -24,19 +27,41 @@ struct Group5ShadowEdge {
     void Step();
 };
 
-// Floor division with a non-negative remainder (`denominator` > 0).
-static void FloorDivMod(int numerator, int denominator, int* floor, int* mod)
+// Floor division with a non-negative remainder (`divisor` > 0). Inline
+// assembly in the original (docs/INLINE_ASM.md).
+static inline void FloorDivMod(int dividend, int divisor, int* quotient, int* remainder)
 {
-    if (numerator >= 0) {
-        *floor = numerator / denominator;
-        *mod = numerator % denominator;
-    } else {
-        *floor = -(-numerator / denominator);
-        *mod = -numerator % denominator;
-        if (*mod) {
-            (*floor)--;
-            *mod = denominator - *mod;
-        }
+    __asm {
+        mov esi, dividend
+        mov edi, divisor
+        cmp esi, 0
+        jl negative
+        mov eax, esi
+        xor edx, edx
+        idiv edi
+        mov ecx, quotient
+        mov [ecx], eax
+        mov eax, remainder
+        mov [eax], edx
+        jmp done
+    negative:
+        mov eax, esi
+        xor edx, edx
+        neg eax
+        idiv edi
+        mov ecx, quotient
+        neg eax
+        mov [ecx], eax
+        mov ebx, remainder
+        cmp edx, 0
+        je exact
+        dec dword ptr [ecx]             ; round the quotient down
+        sub edi, edx                    ; and make the remainder positive
+        mov [ebx], edi
+        jmp done
+    exact:
+        mov [ebx], edx
+    done:
     }
 }
 
@@ -46,10 +71,10 @@ void Group5ShadowEdge::SetUp(const int* points, int start, int end)
     count = points[end * 2 + 1] - y;
     if (!count)
         return;
-    int startX = points[start * 2];
     int startY = points[start * 2 + 1];
-    int dx = points[end * 2] - startX;
     int dy = points[end * 2 + 1] - startY;
+    int startX = points[start * 2];
+    int dx = points[end * 2] - startX;
     FloorDivMod((y - startY) * dx + (startX + 1) * dy - 1, dy, &x, &errorTerm);
     FloorDivMod(dx, dy, &xStep, &errorAdjUp);
     errorAdjDown = dy;

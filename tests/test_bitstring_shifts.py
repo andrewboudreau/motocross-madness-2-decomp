@@ -136,7 +136,7 @@ class BitStringShiftsTests(unittest.TestCase):
                 self.assertEqual({r[2] for r in records[0][1]},{MASK})
             strict=0
             cases=[c for c in CASES if c['source']==CANONICAL]
-            self.assertEqual(len(cases),9)
+            self.assertEqual(len(cases),10)
             for case in cases:
                 for source in (CANONICAL,):
                     proof=compare(retail,objects[source],case['symbol'],int(case['target_va'],16),

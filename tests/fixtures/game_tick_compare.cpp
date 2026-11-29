@@ -1,5 +1,6 @@
 // Private differential fixture. Only external dependencies and the four RDTSC
-// instructions are scripted; the complete retail bodies execute unchanged.
+// instructions on each side are scripted; the complete retail bodies and the
+// complete candidate bodies execute unchanged.
 // Include the production candidate to reset its private cached timer between
 // independent scenarios. No test switches or test storage enter production.
 #include <windows.h>
@@ -117,7 +118,7 @@ public:
 };
 GameObject* GameObject::SetRenderContext(void* value) { return ((Probe*)this)->Context(value); }
 
-__int64 ReadProfilingCounter() {
+static __int64 ScriptStamp() {
     int n = observed.profileReads++;
     // The profiling peak is overwritten by gameplay duration later in Tick.
     // Capture it before that overwrite so the first update cannot disappear.
@@ -150,12 +151,16 @@ template <class T> DWORD Address(T method) {
     typedef char OneWord[sizeof(T) == sizeof(DWORD) ? 1 : -1];
     union { T method; DWORD address; } p; p.method = method; return p.address;
 }
+// Retail RDTSC sites, then the candidate's (located by the test in the
+// compiled bodies and passed on the command line).
+static DWORD counterSites[8] = {0x4686a0, 0x468712, 0x488477, 0x4884c6};
 static LONG WINAPI CounterException(EXCEPTION_POINTERS* info) {
     DWORD address = (DWORD)info->ExceptionRecord->ExceptionAddress;
-    if (info->ExceptionRecord->ExceptionCode != EXCEPTION_BREAKPOINT ||
-        (address != 0x4686a0 && address != 0x468712 &&
-         address != 0x488477 && address != 0x4884c6)) return EXCEPTION_CONTINUE_SEARCH;
-    unsigned __int64 value = ReadProfilingCounter();
+    int site = 0;
+    while (site < 8 && counterSites[site] != address) ++site;
+    if (info->ExceptionRecord->ExceptionCode != EXCEPTION_BREAKPOINT || site == 8)
+        return EXCEPTION_CONTINUE_SEARCH;
+    unsigned __int64 value = ScriptStamp();
     info->ContextRecord->Eax = (DWORD)value;
     info->ContextRecord->Edx = (DWORD)(value >> 32);
     info->ContextRecord->Eip = address + 2;
@@ -212,10 +217,13 @@ static int MapReference(const char* path, const char* patches) {
     fclose(file); if (count != 14) return 0;
     *(DWORD*)0x5501b0 = (DWORD)&ScriptFrequency;
     *(DWORD*)0x5501b4 = (DWORD)&ScriptCounter;
-    const DWORD counters[] = {0x4686a0, 0x468712, 0x488477, 0x4884c6};
-    for (int i = 0; i < 4; ++i) {
-        if (*(WORD*)counters[i] != 0x310f) { printf("counter bytes %x %x\n", counters[i], *(WORD*)counters[i]); return 0; }
-        *(WORD*)counters[i] = 0x90cc;
+    for (int i = 0; i < 8; ++i) {
+        DWORD protection;
+        if (i >= 4 && !VirtualProtect((void*)counterSites[i], 2, PAGE_EXECUTE_READWRITE, &protection))
+            return 0;
+        if (*(WORD*)counterSites[i] != 0x310f) { printf("counter bytes %x %x\n", counterSites[i], *(WORD*)counterSites[i]); return 0; }
+        *(WORD*)counterSites[i] = 0x90cc;
+        FlushInstructionCache(GetCurrentProcess(), (void*)counterSites[i], 2);
     }
     typedef void* (WINAPI *AddHandler)(ULONG, LONG (WINAPI*)(EXCEPTION_POINTERS*));
     AddHandler add = (AddHandler)GetProcAddress(GetModuleHandleA("kernel32.dll"),
@@ -293,8 +301,10 @@ static void Compare() {
     }
 }
 int main(int argc, char** argv) {
-    if (argc != 5 || !MapReference(argv[1], argv[2])) return 3;
+    if (argc != 9) return 3;
     sourceTick = strtoul(argv[3], 0, 16); sourceCalibration = strtoul(argv[4], 0, 16);
+    for (int i = 0; i < 4; ++i) counterSites[4 + i] = strtoul(argv[5 + i], 0, 16);
+    if (!MapReference(argv[1], argv[2])) return 3;
     const int counts[] = {0, 1, 7, 49, 50};
     const unsigned int deltas[] = {0, 1, 199, 200, 201, 1000, 0x80000000u, 0xffffffffu};
     for (int c = 0; c < 5; ++c) for (int found = 0; found < 3; ++found)

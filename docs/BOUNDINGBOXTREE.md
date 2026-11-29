@@ -40,11 +40,10 @@ its deleting wrapper, slots 0-3, and the whole-word shifts `0x004238c0`
 (`ShiftTowardFront`) and `0x00423940` (`ShiftTowardBack`; provisional names). In `0x004238c0` the fill-only branch counts a separate
 `remaining = words` down (counting `words` itself swaps esi and edi). GR_BitString.h drops the inline `~GR_PixelString`. With it,
 VC6 gives `~GR_BitString` an EH frame that retail lacks. The two sub-word
-helpers and the complete 125-byte reader at `0x00423ef0` sit in the same file
-in retail order and are not exact; see [the shifts](BITSTRING_SHIFTS.md) and
-[reader and source LZW validation](BITSTRING_READ.md). Its instruction shape
-suggests original inline assembly; that source attribution is inference,
-not confirmed original source.
+helpers are not exact; see [the shifts](BITSTRING_SHIFTS.md). The complete
+125-byte reader at `0x00423ef0` sits last in the same file and is strict exact
+as inline assembly; see [reader and source LZW validation](BITSTRING_READ.md)
+and [INLINE_ASM.md](INLINE_ASM.md).
 
 ## GatherModelTriangles `0x0042c260`: forms tried
 

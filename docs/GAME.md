@@ -54,7 +54,7 @@ candidates.
 | 7, 19–29, 31, 32, 34 | | `_purecall` |
 | 2 | `0x00467af0` | Exact. Creates the PCControlInterface (`new` at line 187) and calls its slot 1 |
 | 8 | `0x00467eb0` | Exact. Renders a frame, timing each phase, and fills the debug overlay's profile and memory pages |
-| 10 | `0x004685d0` | Complete [functional candidate](GAME_TICK.md) with QPC profiling; nonexact, gameplay still uses ReadClock |
+| 10 | `0x004685d0` | Strict exact [candidate](GAME_TICK.md) in samples, with the RDTSC profiling reads as inline assembly |
 
 The two `rdtsc` instructions are at `0x004686a0` and `0x00468712`; they
 update the HiResMeter profiling entry. The gameplay frame delta separately

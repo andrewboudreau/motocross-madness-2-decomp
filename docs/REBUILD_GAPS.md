@@ -65,7 +65,7 @@ registration. The last five ranges (129 bytes) were:
 
 | Range | Content | Registration |
 |---|---|---|
-| `0x00423ef0..0x00423f6d` | `GR_BitString::ReadBits`, called from the LZW decoder at `0x004a041a`, `0x004a043b`, `0x004a0461`, `0x004a05a3` ([BITSTRING_READ](BITSTRING_READ.md)) | in `src/reconstructed/GR_BitString.cpp`, not exact |
+| `0x00423ef0..0x00423f6d` | `GR_BitString::ReadBits`, called from the LZW decoder at `0x004a041a`, `0x004a043b`, `0x004a0461`, `0x004a05a3` ([BITSTRING_READ](BITSTRING_READ.md)) | in `src/reconstructed/GR_BitString.cpp`, strict exact (inline assembly) |
 | `0x00442f40`, `0x00442f50`, `0x00442f60` | a bare `ret` each: the atexit destructors of `DrawCurrentLod`'s function-local statics `viewPosition`, `viewDirection` and `eye`, whose type has an empty destructor. `DrawCurrentLod` pushes them to `atexit` (`0x00535430`) at `0x00441f2b`, `0x00441f0a` and `0x00441642` under guard `0x0057ef24` bits 4, 2 and 1 | calibration `_$E4`, `_$E3`, `_$E2` of `src/reconstructed/D3DIMSoulTree.cpp`, strict exact. The unit's object pushes the same symbols under the same guard bits |
 | `0x004bb620` | a bare `ret`: the atexit destructor of `ParticleManager::Render3D`'s `static Matrix4 s_particleWorld` (`0x006898f8`, guard `0x00689154` bit 1), pushed at `0x004bacbb` | calibration `_$E2` of `samples/physics/effects/ParticleRender.cpp` (the linked `Render3D`, inline asm), strict exact; bindings in `ParticleRender.bindings.json` |
 
@@ -344,35 +344,39 @@ and 46 with 1. The full per-vtable list
 
 ## Inline-asm functions
 
-31 functions (40,324 bytes) whose retail body VC6 SP3 does not emit from
+30 functions (38,688 bytes) whose retail body VC6 SP3 does not emit from
 plain C++ under `vc6_o2_mt`: a bare `fistp` (VC6 casts call `__ftol`;
 `/QIfist` would remove those calls, but where checked, e.g. GridNode slot 1 in
 [GRIDDRAW](GRIDDRAW.md), the same body still calls `__ftol`), `rdtsc` (no VC6
 intrinsic) or a `mov eax, fs:[4]` stack-top read. "to padding" extents can
 span more than one function. Instruction presence is confirmed by a
-linear decode of the extent; that it needs `__asm` is strong inference. Four
-rows have no such instruction and rest on documented shapes only (tier 3).
-None is strict exact. 21 are unregistered; 10 are registered near misses.
+linear decode of the extent; that it needs `__asm` is strong inference. Three
+rows instead carry `bswap`, `cmp reg, 0` or `xor edx, edx` before `idiv`
+([INLINE_ASM.md](INLINE_ASM.md#markers)). The shadow fill `0x00461e60` was
+listed here from docs alone; it has an esp frame, `test` zero checks and
+three switch jump tables, so it is compiled C and is no longer listed.
+Four are strict exact with `__asm` and calibration entries
+([INLINE_ASM.md](INLINE_ASM.md)); 17 are unregistered; 9 are registered near
+misses.
 
 | Function | Bytes (extent) | Instructions | Evidence | Registration | Nearest `__FILE__` |
 |---|---:|---|---|---|---|
 | `0x00406ae0` | 2359 (registered) | fistp x3 | scan | registered near miss | Bike.cpp |
 | `0x0040c000` | 1015 (registered) | fistp x1 | scan | registered near miss | Bike.cpp |
-| `0x00423ef0` | 125 (to padding) | - | docs only (`docs/BOUNDINGBOXTREE.md`) | registered near miss | BlockAllocator.cpp |
+| `0x00423ef0` | 125 (to padding) | bswap x1, cmp reg,0 x1 | scan + docs (`docs/BITSTRING_READ.md`) | strict exact (calibration) | BlockAllocator.cpp |
 | `0x00446f40` | 1524 (registered) | fistp x6 | scan + docs (`docs/NEAR_MISS_INDEX.md`) | registered near miss | D3DIMSoultreeShadow.cpp |
 | `0x0045ff80` | 1290 (to padding) | mov fs:[4] x1 | scan | unregistered | EventManager.cpp |
-| `0x00461d60` | 251 (to padding) | - | docs only (`docs/FILESTREAM.md`) | unregistered | FollowCam.cpp |
-| `0x00461e60` | 1636 (to padding) | - | docs only (`docs/UNATTRIBUTED.md`) | unregistered | FollowCam.cpp |
-| `0x004685d0` | 683 (to padding) | rdtsc x2 | scan | unregistered | Game.cpp |
+| `0x00461d60` | 251 (to padding) | cmp reg,0 x4, xor edx before idiv x2 | scan + docs (`docs/FILESTREAM.md`) | unregistered; bring-up near miss, masked 21/251 | FollowCam.cpp |
+| `0x004685d0` | 683 (to padding) | rdtsc x2 | scan | strict exact (calibration, samples/game/GameTick.cpp) | Game.cpp |
 | `0x00483d40` | 4140 (registered) | fistp x4 | scan + docs (`docs/GRIDDRAW.md`) | registered near miss | GUIManager.cpp |
-| `0x00488440` | 196 (to padding) | rdtsc x2 | scan + docs (`docs/GUIMANAGER.md`) | unregistered | InGameProcs.cpp |
+| `0x00488440` | 196 (to padding) | rdtsc x2 | scan + docs (`docs/GUIMANAGER.md`) | strict exact (calibration, samples/game/GameTick.cpp) | InGameProcs.cpp |
 | `0x0048d1e0` | 864 (to padding) | fistp x2 | scan | unregistered | Krusty3DObjects.cpp |
 | `0x0048d780` | 291 (to padding) | fistp x1 | scan + docs (`docs/PHYSICS_VALIDATION.md`) | unregistered | Krusty3DObjects.cpp |
 | `0x0048e3e0` | 2744 (to padding) | fistp x3 | scan + docs (`docs/PHYSICS_VALIDATION.md`) | unregistered | KrustyBike.cpp |
 | `0x0049e4a0` | 513 (to padding) | fistp x3 | scan | unregistered | LightEmitter.cpp |
 | `0x0049e6b0` | 2764 (to padding) | fistp x9 | scan | unregistered | LightEmitter.cpp |
 | `0x0049f1c0` | 4043 (to padding) | fistp x18 | scan | unregistered | LightEmitter.cpp |
-| `0x004a1b00` | 196 (to padding) | - | docs only (`docs/MATRIX_UTIL.md`) | unregistered | MorphBastardModifier.cpp |
+| `0x004a1b00` | 196 (to padding) | cmp reg,0 x1 | scan + docs (`docs/MATRIX_UTIL.md`) | strict exact (calibration) | MorphBastardModifier.cpp |
 | `0x004a8bf0` | 81 (to padding) | fistp x1 | scan | unregistered | Motnctrl.cpp |
 | `0x004a8c50` | 1011 (to padding) | fistp x2 | scan | unregistered | Motnctrl.cpp |
 | `0x004a9050` | 2138 (registered) | fistp x4 | scan + docs (`docs/UNATTRIBUTED.md`) | registered near miss | Motnctrl.cpp |
@@ -391,8 +395,10 @@ None is strict exact. 21 are unregistered; 10 are registered near misses.
 `0x0049f1c0` (4,043 bytes to padding) covers two documented functions,
 `0x0049f1c0` and `0x0049f8d0` ([LIGHTEMITTER](LIGHTEMITTER.md)), and
 `0x0045ff80` is `RecordExceptionInfo` ([EXCEPTIONHANDLER](EXCEPTIONHANDLER.md)).
-Under the current rule (no inline assembly) these 40,324 bytes cannot be
-rebuilt; allowing `__asm` for exactly these bodies is a project decision.
+AGENTS.md now admits `__asm` where retail's bytes show the original had it.
+The `fistp` rows go through the shared helper in
+[INLINE_ASM_FLOATTOINT.md](INLINE_ASM_FLOATTOINT.md); the other sites are in
+[INLINE_ASM.md](INLINE_ASM.md).
 
 ### Rounding in the source build
 
