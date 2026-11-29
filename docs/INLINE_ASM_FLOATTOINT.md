@@ -432,9 +432,9 @@ known.
 
 ## Third round: LightVertices
 
-`LightManager::LightVertices` 0x0049e4a0 (`samples/render/LightManagerLighting.cpp`)
-was the last of the 25. Its three colour channels now call the helper the way
-the three workers in that file do. All 25 functions now use `FloatToIntFistp`.
+`LightManager::LightVertices` 0x0049e4a0 (then `samples/render/LightManagerLighting.cpp`,
+now `src/reconstructed/LightEmitter.cpp`) was the last of the 25. Its three colour
+channels now call the helper the way the three workers in that file do. All 25 functions now use `FloatToIntFistp`.
 
 ```cpp
 FloatToIntFistp(((float)manager->vertexRed[i] * (1.0f / 256.0f)) *
@@ -480,8 +480,9 @@ retail bytes x score over its 2834 rows, and exact means score 1.000):
   are byte-identical without `/QIfist`.
 - The `win4.sh` gate is unchanged.
 
-**Open:** `samples/render/LightColorByte.cpp` (`LightingColorByte`, the workers'
-truncating colour cast) was split out only so that it could stay without
+**Open:** `LightingColorByte` (the workers' truncating colour cast, once
+`samples/render/LightColorByte.cpp`, now an out-of-line helper in
+`src/reconstructed/LightEmitter.cpp`) was split out only so that it could stay without
 `/QIfist`. Retail inlines that cast. Moving it back inline would change the
 workers' bytes. Tried 2026-11-29 as a `static inline` body
 (`return (int)(channel * 255.0f);`); the casts written in place give the same

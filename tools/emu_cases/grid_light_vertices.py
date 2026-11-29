@@ -1,8 +1,8 @@
 """LightManager::LightVertices 0x0049e4a0 and its three workers (tools/emu_diff.py case).
 
-Linked from samples/render/LightManagerLighting.cpp. The workers LightAny 0x0049e6b0, LightOne
+Linked from src/reconstructed/LightEmitter.cpp. The workers LightAny 0x0049e6b0, LightOne
 0x0049f1c0 and LightAmbientPlusOne 0x0049f8d0 are kept from the object (PREFER_OBJECT), so
-the candidate run is the whole unit and the retail run is retail's four bodies. The LightManager
+the candidate run is the whole lighting block and the retail run is retail's four bodies. The LightManager
 (ECX) holds the light count (+0x2c), light pointers (+0x30), the three per-vertex term
 arrays (+0xf8/+0xfc/+0x100) and their capacity (+0x110); a light is type (+0x2c), colour
 (+0x54), position (+0x64) and direction (+0x70). Scenes: identity, rigid and non-rigid
@@ -14,7 +14,7 @@ The regrow path's DebugFree and DebugMalloc (0x004a2e60/0x004a2e20) are stubbed 
 retail entries, noting size, __FILE__ text and line; one run in ten fails the allocation,
 which clears the capacity and returns.
 
-LightingColorByte (samples/render/LightColorByte.cpp, a separate unit) is retail's
+LightingColorByte (an out-of-line helper in the same unit) is retail's
 inlined `fld; fmul 255.0f; call __ftol`; here it is a stub that computes the same
 truncation at the run's precision and is not logged, since retail has no call there.
 """
@@ -23,7 +23,7 @@ import struct
 
 RETAIL_VA = 0x0049e4a0
 SYMBOL = '?LightVertices@LightManager@@QAEXPAXH00H0@Z'
-SOURCE = 'samples/render/LightManagerLighting.cpp'
+SOURCE = 'src/reconstructed/LightEmitter.cpp'
 PREFER_OBJECT = {
     '?LightAny@LightManager@@AAEXPBUMatrix4@@HPAX1H@Z',
     '?LightOne@LightManager@@AAEXPBUMatrix4@@HPAX1H@Z',

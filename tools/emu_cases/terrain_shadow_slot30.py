@@ -15,7 +15,7 @@ import struct
 
 RETAIL_VA = 0x00509aa0
 SYMBOL = '?BuildShadowVertices@TerrainShadow@@UAEXXZ'
-SOURCE = 'samples/physics/shadow/TerrainShadow.cpp'
+SOURCE = 'src/reconstructed/TerrainShadow.cpp'
 PROBES = {0x00509fd0: 'fill triangle', 0x0050a14e: 'MarkUsed', 0x0050a134: 'vertex array full'}
 
 G_CLIP_RECTANGLE = 0x0056852c

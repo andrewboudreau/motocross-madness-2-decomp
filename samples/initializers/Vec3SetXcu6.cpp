@@ -7,6 +7,10 @@
 // The four pairs are the standard copy-initialised dynamic initializers
 // (docs/INITIALIZERS.md); the self-contained MatrixUtil.h Vector3 gives the
 // same bodies as Math3D.h's Vec3, and needs no include path.
+// Stays a sample: ownership is by position only. The set lies between
+// BackgroundImage.cpp's tail (0x00404df0, itself placed by position) and
+// BaseObject.cpp (0x00405120), and either unit could close or open with it.
+// No reader, literal or .CRT$XCU neighbour decides (docs/UNATTRIBUTED.md).
 #include "../../src/reconstructed/MatrixUtil.h"
 
 static const Vector3 kVec3Zero = Vector3(0.0f, 0.0f, 0.0f);   // 0x00577828, $E 0x00404e80

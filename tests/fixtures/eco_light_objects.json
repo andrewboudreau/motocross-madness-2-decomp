@@ -10,9 +10,9 @@
       "sha256": "7819a888f650fa6dea070eeba32f6724974b75707e350d44abfc9279cfd4ffff"
     },
     "src/reconstructed/LightEmitter.cpp": {
-      "sections": 57,
-      "relocations": 172,
-      "sha256": "3c8d959db1ecb271745c6cedacb2b1b0c618155f8d97d01b1398867b77e93c84"
+      "sections": 66,
+      "relocations": 353,
+      "sha256": "d808db20785fa775d442f692c380f124560984e65e4ec5777624c128eb8b4cdf"
     },
     "src/reconstructed/SceneManager.cpp": {
       "sections": 338,

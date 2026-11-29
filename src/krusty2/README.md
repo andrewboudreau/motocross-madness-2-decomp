@@ -48,7 +48,7 @@ Headers have no retail names beyond a few `.h` strings, so their names are ours
 | `effects/` | NormalDistribution, NullManager, ParticleManager: 18 strict cases |
 | `motion/` | SphereManager: 14 strict cases; `Motnctrl.cpp`: 40; `SteeringControl.cpp`: 21; `D3DIMSoultreeMotnctrl.cpp`: 26; `CollisionCharacter.cpp`: 11; shared motion layouts |
 | `constraint/` | `ConstraintMethodCollisionModel.cpp`: 19 strict cases; its near miss ApplyContactImpulse sits in the unit in retail order |
-| `shadow/` | D3DIMSoultreeShadow: 18 strict cases and its slot 29/30 near misses; `ProjectedShadow.cpp`: 21 strict cases and its near misses, including the two inline-asm functions, in retail order; TerrainShadow's exact functions in `src/reconstructed/TerrainShadow.cpp`, its near misses in samples |
+| `shadow/` | D3DIMSoultreeShadow: 18 strict cases and its slot 29/30 near misses; `ProjectedShadow.cpp`: 21 strict cases and its near misses, including the two inline-asm functions, in retail order; TerrainShadow's functions in `src/reconstructed/TerrainShadow.cpp` (slots 27, 28 and 30 run from `shadow/targets.json`) |
 | `visibility/` | VisibilityQuadTree: 39 strict cases; partial traversal in samples |
 
 Every `exact` target under `src/krusty2` is strict exact (930 of 964 targets; the rest are

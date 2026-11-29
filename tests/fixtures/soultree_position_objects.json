@@ -2,9 +2,9 @@
   "baseline": "e5ec20dc; same-path full old/current objects preserve all nondebug bytes and destinations with no symbol substitutions. Only the existing cache-helper declaration is added to the rendering header. Filename roots normalize for checkout portability; named sections retain their complete identity independent of RTTI COMDAT ordering. The BikeRaceNearMisses.cpp sample pin was dropped when its bodies moved into BikeRace.cpp.",
   "objects": {
     "src/reconstructed/LightEmitter.cpp": {
-      "sections": 57,
-      "relocations": 172,
-      "sha256": "99d5b66b6f11851fe151b1a88ad5b3984d20453385ad67aefa289ac844c1f21e"
+      "sections": 66,
+      "relocations": 353,
+      "sha256": "7eebccd3a2de039ab848dfdd2dd0663c2094a8d49dcf3c8edc68dabab09b6762"
     },
     "src/krusty2/motion/D3DIMSoultreeMotnctrl.cpp": {
       "sections": 62,

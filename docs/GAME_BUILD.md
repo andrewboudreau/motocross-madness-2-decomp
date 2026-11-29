@@ -33,7 +33,8 @@ The default profile is `vc6_o2_mt`. A reviewed candidate may explicitly request
 `/QIfist` and `/Op` through `extra_flags`. No unit does now. The motion-start,
 blend and four-pose candidates, the ProjectedShadow near-miss file
 ([below](#projectedshadow-near-miss-bodies)), the fistp samples further down and
-`samples/render/LightManagerLighting.cpp` (for LightVertices, the last) used to. Bring-up units under `src/bringup/` may take `/QIfist` (and
+`samples/render/LightManagerLighting.cpp` (for LightVertices, the last; now in
+`src/reconstructed/LightEmitter.cpp`) used to. Bring-up units under `src/bringup/` may take `/QIfist` (and
 no other flag) through a `bringup_flags` entry with a reason; none does now,
 because the former fistp bring-up bodies are `/QIfist` candidate samples (see
 [Bring-up fistp units](#bring-up-fistp-units)). Retail's fistp sites and
@@ -826,7 +827,7 @@ clearly more faithful, the game now links the sample's text:
     `Group3_TerrainPrepareGeometry.cpp`
     (now in `src/krusty2/broadphase/Terrain.cpp`),
     `Group4_GridLighting.cpp` and `Group4_GridLightColor.cpp`
-    (`samples/render/LightManagerLighting.cpp`, `LightColorByte.cpp`),
+    (`samples/render/LightManagerLighting.cpp`, `LightColorByte.cpp`, now in LightEmitter.cpp),
     `Group4_DropTextOverlayTick.cpp` (`samples/track/DropTextOverlayTick.cpp`, now in TrackOverlay.cpp),
     `Group4_SceneTick.cpp` (`samples/game/SceneTick.cpp`, now in SceneManager.cpp),
     `Group4_ScoreBoard.cpp` (`samples/race/BonusObjectManagerShowValue.cpp`, now in Krusty3DObjects.cpp)
@@ -958,11 +959,11 @@ body was unregistered:
   | 0x004b9dc0 | `VehicleImpactSink::SetPosition(Vec3)` | `SparkParticleEmitter::SetPosition` | body in `Group3_VehicleStubs.cpp` |
   | 0x005087b0 | `Vec3Normalize(CollisionVec3*, const CollisionVec3*)` | `Vec3Normalize(const Vec3&)` (Math3D.cpp) | body in `Group0_Math.cpp` |
   | 0x004fd660 | `SoultreeObject::LocalToWorldPoint(const Vector3&)` | `SoultreeObject::LocalToWorldPoint(const Vec3&)` (soultree.cpp) | `Group4_SoultreeBridge.cpp`, `Group4_SoultreeReal.cpp` |
-  | 0x004a1410 | `ShadowMatrixIdentity()` (ProjectedShadow.h), `TerrainMatrixIdentityInto(ShadowMatrix*)` (TerrainShadow sample) | `IdentityMatrix()` (MatrixUtil.cpp, 71/71) | forwarders in `Group5_ShadowBridges.cpp`, `Group6_TerrainShadow.cpp` |
-  | 0x004a1860 | `TerrainMatrixMultiplyInto(ShadowMatrix*, ShadowMatrix, ShadowMatrix)` (TerrainShadow sample) | `MatrixMult(Matrix4, Matrix4)` (MatrixUtil.cpp, 123/123) | forwarder in `Group6_TerrainShadow.cpp` |
-  | 0x00421cb0 / 0x00421d00 | `TerrainShadowSum` / `TerrainShadowDifference` (TerrainShadow sample) | `Vec3AddCall` / `Vec3SubtractCall` (VectorCalls.cpp, 69/69 each) | forwarders in `Group6_TerrainShadow.cpp` |
-  | 0x00404e60 | `TerrainShadowVecCall::TerrainShadowVecCall(float, float, float)` (TerrainShadow sample) | `Vec3Call::Vec3Call` (BoundingBoxTreeQuery.cpp, 25/25) | body in `Group6_TerrainShadow.cpp` |
-  | 0x00506e90 | `TerrainShadowCaster::CastSegment` (TerrainShadow sample) | `Terrain::CastSegment` (Terrain.cpp, 1654/1654) | forwarder in `Group6_TerrainShadow.cpp` |
+  | 0x004a1410 | `ShadowMatrixIdentity()` (ProjectedShadow.h), `TerrainMatrixIdentityInto(ShadowMatrix*)` (TerrainShadow.cpp) | `IdentityMatrix()` (MatrixUtil.cpp, 71/71) | forwarders in `Group5_ShadowBridges.cpp`, `Group6_TerrainShadow.cpp` |
+  | 0x004a1860 | `TerrainMatrixMultiplyInto(ShadowMatrix*, ShadowMatrix, ShadowMatrix)` (TerrainShadow.cpp) | `MatrixMult(Matrix4, Matrix4)` (MatrixUtil.cpp, 123/123) | forwarder in `Group6_TerrainShadow.cpp` |
+  | 0x00421cb0 / 0x00421d00 | `TerrainShadowSum` / `TerrainShadowDifference` (TerrainShadow.cpp) | `Vec3AddCall` / `Vec3SubtractCall` (VectorCalls.cpp, 69/69 each) | forwarders in `Group6_TerrainShadow.cpp` |
+  | 0x00404e60 | `TerrainShadowVecCall::TerrainShadowVecCall(float, float, float)` (TerrainShadow.cpp) | `Vec3Call::Vec3Call` (BoundingBoxTreeQuery.cpp, 25/25) | body in `Group6_TerrainShadow.cpp` |
+  | 0x00506e90 | `TerrainShadowCaster::CastSegment` (TerrainShadow.cpp) | `Terrain::CastSegment` (Terrain.cpp, 1654/1654) | forwarder in `Group6_TerrainShadow.cpp` |
   | 0x0040ae30, 0x00515600, 0x0042a510, 0x0042a580 | `TireDot`, `TireCross`, `TireTransformPoint`, `TireTransformDirection` (Tire.cpp) | `Vec3DotCall`, `CrossProductCall`, `Vec3TransformPoint`, `TransformPointPtr` | forwarders in `Group2_VehicleWheel.cpp` |
   | 0x004fd5c0 | `TireNode::LocalToWorldDirection` (Tire.h; result-pointer spelling) | `SoultreeObject::LocalToWorldDirection` (soultree.cpp) | forwarder in `Group2_VehicleWheel.cpp` (Tire.cpp calls the node's other members on SoultreeObject directly) |
   | 0x00512f10, 0x005143d0, 0x00513c70, 0x00513f90, 0x00514170 | `VehicleWheel` constructor, `UpdateRoll`, `UpdateShock`, `UpdateDriveShare`, `ApplyDrive` (Vehicle.h) | the `Tire` members (Tire.cpp) | forwarders in `Group2_VehicleWheel.cpp` |
@@ -1216,8 +1217,8 @@ were moved out, not converted:
 
 - The `LightManager` workers' light colours (`(int)(colour * 255)`, retail
   `__ftol` at 0x0049e7b1 and the other worker sites) live in
-  `samples/render/LightColorByte.cpp` (`LightingColorByte`), which is compiled
-  without the flag; the workers are in `samples/render/LightManagerLighting.cpp`.
+  `LightingColorByte`, an out-of-line helper next to the workers in
+  `src/reconstructed/LightEmitter.cpp` (both came from samples).
   They were already called out of line before the split.
 - `Character::ApplyFourMotionBlendAtPhase` left the KrustyBike bring-up (it is now a
   near miss in `src/krusty2/motion/Motnctrl.cpp`, described under [Four-pose motion blend](#four-pose-motion-blend)).
@@ -1233,7 +1234,7 @@ or when only its low bits are kept. `FistpFloatToIntChecked` casts to
 | VA | Function | File | Helper and range | Before | Now linked |
 |---|---|---|---|---|---|
 | 0x0048d1e0 | `BonusObjectManager::ShowValue` | `src/reconstructed/Krusty3DObjects.cpp` (was a sample) | plain; small scores | 0.485 | 0.681 |
-| 0x0049e4a0 | `LightManager::LightVertices` | `samples/render/LightManagerLighting.cpp` | plain; colour bytes times facing values | 0.458 | 0.745 |
+| 0x0049e4a0 | `LightManager::LightVertices` | `src/reconstructed/LightEmitter.cpp` (was a sample) | plain; colour bytes times facing values | 0.458 | 0.745 |
 | 0x0049e6b0 | `LightAny` worker | same | same | 0.209 | 0.774 |
 | 0x0049f1c0 | `LightOne` worker | same | same | 0.168 | 0.705 |
 | 0x0049f8d0 | `LightAmbientPlusOne` worker | same | same | 0.206 | 0.714 |
@@ -1953,7 +1954,8 @@ needed a fix. The emu counts below are at 0x007f with seed 11.
 
 ### Grid lighting workers
 
-The three workers in `samples/render/LightManagerLighting.cpp` (then
+The three workers in `src/reconstructed/LightEmitter.cpp` (then
+`samples/render/LightManagerLighting.cpp`, before that
 `src/bringup/Group4_GridLighting.cpp`) were rewritten from the
 retail disassembly on 2026-11-11 (masked linked scores 0.236, 0.240 and
 0.213 before; the table gives the scores after). They are unbound, so they
@@ -2012,7 +2014,7 @@ covers all four ([Frame-pointer units](#frame-pointer-units)).
 Superseded on 2026-11-28 for every function in the table that contains the
 fistp helper: the asm block of `FloatToIntFistp` gives the frame by itself,
 so their pragmas are removed ([INLINE_ASM_FLOATTOINT.md](INLINE_ASM_FLOATTOINT.md)).
-LightVertices 0x0049e4a0 in `LightManagerLighting.cpp`, the last region, went
+LightVertices 0x0049e4a0 in `LightManagerLighting.cpp` (now LightEmitter.cpp), the last region, went
 on 2026-11-29. The rule and table below record the pragma stage.
 
 Retail's inline-asm fistp helper gives every function that contains it an EBP
@@ -2059,7 +2061,7 @@ configured flags.
 |---|---|---|---|---|---|
 | `ParticleRender.cpp` (sample, now Particles.cpp) | Render3D 0x004bac60 | pragma (was `/Oy-`, same bytes) | 0.675 -> 0.712 | 0.413 -> 0.446 | 0 / 2000 |
 | `TerrainPrepareGeometry.cpp` (sample, now Terrain.cpp) | PrepareGeometry 0x00507610 | pragma (was `/Oy-`) | 0.929 -> 0.979 | 0.777 -> 0.925 | 56 / 2000, all out of `int` (below) |
-| `LightManagerLighting.cpp` (sample) | LightVertices 0x0049e4a0, LightAny 0x0049e6b0, LightOne 0x0049f1c0, LightAmbientPlusOne 0x0049f8d0 (one region) | pragma (was `/Oy-`) | 0.745 -> 0.752 -> 0.754, 0.774 -> 0.823, 0.705 -> 0.719, 0.714 -> 0.718 | 0.497 -> 0.639 -> 0.677, 0.345 -> 0.590, 0.302 -> 0.367, 0.293 -> 0.353 | 0 / 600 (third sweep) |
+| `LightManagerLighting.cpp` (sample, now LightEmitter.cpp) | LightVertices 0x0049e4a0, LightAny 0x0049e6b0, LightOne 0x0049f1c0, LightAmbientPlusOne 0x0049f8d0 (one region) | pragma (was `/Oy-`) | 0.745 -> 0.752 -> 0.754, 0.774 -> 0.823, 0.705 -> 0.719, 0.714 -> 0.718 | 0.497 -> 0.639 -> 0.677, 0.345 -> 0.590, 0.302 -> 0.367, 0.293 -> 0.353 | 0 / 600 (third sweep) |
 | `DropTextOverlayTick.cpp` (sample, now TrackOverlay.cpp) | DropTextOverlay::Tick 0x0051b070 | pragma (was `/Oy-`) | 0.607 -> 0.674 | 0.517 -> 0.587 | 0 / 2000 |
 | `BonusObjectManagerShowValue.cpp` (sample, now Krusty3DObjects.cpp) | ShowValue 0x0048d1e0, with `ShowBonusModel` (no retail body) | pragma (was `/Oy-`); then the show helper inline by reference and Normalize's length order | 0.681 -> 0.715 -> 0.867 | 0.334 -> 0.455 -> 0.608 | 0 / 4000 |
 | `VisibilityTestBox.cpp` (sample, now VisibilityQuadTree.cpp) | TestBox 0x0052f570 | pragma (was `/Oy-`); then the outcode in the corner loop and per-use corner/viewport reads | 0.689 -> 0.697 -> 0.796 | 0.342 -> 0.443 -> 0.669 | 0 / 2000 |
@@ -2070,7 +2072,7 @@ configured flags.
 | `KrustyBikeSelectRiderPose.cpp` (sample, now KrustyBike.cpp) | SelectRiderPose 0x0048e3e0 | pragma; then clamp polarity, folded product, per-arm stores | 0.682 -> 0.729 -> 0.789 | 0.652 -> 0.686 -> 0.744 | 0 / 600 (third sweep) |
 | `CharacterMotionStart.cpp` (sample, now Motnctrl.cpp) | ApplyMotionAtPhase | pragma | 0.633 -> 0.667 | 0.200 -> 0.381 | 0 / 2000 |
 | `CharacterMotionBlend.cpp` (sample, now Motnctrl.cpp) | ApplyMotionBlendAtPhase | pragma | 0.793 -> 0.879 | 0.348 -> 0.618 | 0 / 2000 |
-| `TerrainShadow.cpp` (sample) | slot 30 0x00509aa0 | pragma; then per-use reloads instead of cached locals | 0.718 -> 0.736 -> 0.875 | 0.442 -> 0.450 -> 0.702 | 0 / 2000 |
+| `TerrainShadow.cpp` (sample, now src/reconstructed/TerrainShadow.cpp) | slot 30 0x00509aa0 | pragma; then per-use reloads instead of cached locals | 0.718 -> 0.736 -> 0.875 | 0.442 -> 0.450 -> 0.702 | 0 / 2000 |
 | `D3DIMSoultreeShadowNearMisses.cpp` (sample, now D3DIMSoultreeShadow.cpp) | slot 30 0x00446f40 | pragma | 0.862 -> 0.891 | 0.598 -> 0.665 | 0 / 2000 |
 | `ProjectedShadowNearMisses.cpp` (sample, now ProjectedShadow.cpp) | TintCasterVertices 0x004dc2b0 | pragma | 0.759 -> 0.774 | 0.330 -> 0.346 | 0 / 2000 |
 | `GridNode.cpp` (was `GridNodeNearMisses.cpp`) | GridNode::IntersectSegment 0x00483d40 (no `/QIfist`: retail keeps four truncating `__ftol` casts) | pragma; then the leaf cell as an index and out->y stored before out->z | 0.832 -> 0.903 -> 0.916 | 0.449 -> 0.493 -> 0.520 | 0 / 3000 (three round-to-nearest control words; at -n 2000 one input faults in both bodies, as before) |

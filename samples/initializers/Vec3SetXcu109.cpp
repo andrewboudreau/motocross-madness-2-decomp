@@ -2,6 +2,8 @@
 // 0x0065b3f8..0x0065b434). It either opens the Fog unit or closes the
 // file-stream helpers (docs/UNATTRIBUTED.md); nothing in .text reads these
 // copies. See Vec3SetXcu6.cpp.
+// Stays a sample: position only. Neither the Fog unit nor the stream
+// helpers (FileStream.cpp, itself named for its contents) is proven to own it.
 #include "../../src/reconstructed/MatrixUtil.h"
 
 static const Vector3 kVec3Zero = Vector3(0.0f, 0.0f, 0.0f);   // 0x0065b408, $E 0x004624e0

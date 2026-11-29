@@ -422,8 +422,8 @@ that `tools/build_game.py` links. This was checked on 2026-11-10 against
 | `0x0048d1e0` | 2 | `src/reconstructed/Krusty3DObjects.cpp` (`ShowValue`, strict exact) | `FloatToIntFistp` |
 | `0x0048d780` | 1 | `src/krusty2/vehicle/KrustyBike.cpp` (`PickTrick`, strict exact) | `FloatToIntFistp` |
 | `0x0048e3e0` | 3 | `src/krusty2/vehicle/KrustyBike.cpp` (`SelectRiderPose`, near miss) | `FloatToIntFistp` (out-of-range steer values store 0x80000000, as retail) |
-| `0x0049e4a0` | 3 | `samples/render/LightManagerLighting.cpp` (candidate sample; `LightVertices` strict exact) | `FloatToIntFistp` |
-| `0x0049e6b0`, `0x0049f1c0`, `0x0049f8d0` | 9, 9, 9 | `samples/render/LightManagerLighting.cpp` | `FloatToIntFistp`; the light colours stay truncating casts, as retail's `__ftol`, in `samples/render/LightColorByte.cpp`; the facing value is stored as binary32 first, as retail's asm spill does (see [GAME_BUILD.md](GAME_BUILD.md#grid-lighting-workers)) |
+| `0x0049e4a0` | 3 | `src/reconstructed/LightEmitter.cpp` (`LightVertices` strict exact) | `FloatToIntFistp` |
+| `0x0049e6b0`, `0x0049f1c0`, `0x0049f8d0` | 9, 9, 9 | `src/reconstructed/LightEmitter.cpp` | `FloatToIntFistp`; the light colours stay truncating casts, as retail's `__ftol`, in its `LightingColorByte` helper; the facing value is stored as binary32 first, as retail's asm spill does (see [GAME_BUILD.md](GAME_BUILD.md#grid-lighting-workers)) |
 | `0x004a8bf0`, `0x004a8c50` | 1, 2 | `src/krusty2/motion/Motnctrl.cpp` (`0x004a8bf0` strict exact; `ApplyMotionBlendAtPhase` near miss, was `CharacterMotionBlend.cpp`) | `FloatToIntFistp` |
 | `0x004a9050` | 4 | `src/krusty2/motion/Motnctrl.cpp` | `FloatToIntFistp` |
 | `0x004bac60` | 2 | `src/krusty2/effects/Particles.cpp` (near miss, moved from its sample) | `FloatToIntFistp` |
@@ -431,7 +431,7 @@ that `tools/build_game.py` links. This was checked on 2026-11-10 against
 | `0x004eab00` | 1 | `src/reconstructed/SceneManager.cpp` (`Scene::Tick`, strict exact) | `FloatToIntFistp` |
 | `0x00507610` | 1 | `src/krusty2/broadphase/Terrain.cpp` (near miss, moved from its sample) | `FloatToIntFistp` |
 | `0x00507c10` | 2 | `src/krusty2/broadphase/Terrain.cpp` (`QueryGround`; the `QueryGround` views forward to it) | `FloatToIntFistp`; the whole body matches retail in 6000 emulated cases ([GAME_BUILD](GAME_BUILD.md#collision-and-terrain-bodies-checked-by-emulation)) |
-| `0x00509aa0` | 6 | `samples/physics/shadow/TerrainShadow.cpp` | `FloatToIntFistp` |
+| `0x00509aa0` | 6 | `src/reconstructed/TerrainShadow.cpp` | `FloatToIntFistp` |
 | `0x00518f30` | 1 | `src/reconstructed/TrackOverlay.cpp` (`NameOverlay::Tick`, strict exact) | `FloatToIntFistp` |
 | `0x0051af00` | 2 | `src/reconstructed/TrackOverlay.cpp` (`DropTextOverlay::Setup`, strict exact) | `FloatToIntFistp` |
 | `0x0051b070` | 1 | `src/reconstructed/TrackOverlay.cpp` (`DropTextOverlay::Tick`, strict exact) | `FloatToIntFistp` |

@@ -105,24 +105,6 @@
       "status": "reviewed-nonexact",
       "reason": "Complete host racer selection passes 4270 native selection, iterator, packet, callback, floating-point and fault scenarios with the real strict iterator and VC6 conversion. An evidenced cached-view correction changes the old 346-byte/69-position partial to 342 bytes/67 positions against 340 retail bytes. Only five packet bytes are initialized by retail; the test preserves that boundary. Random values, network send and replay queue are scripted; live networking, replay files and racing remain untested.",
       "evidence": "docs/FOLLOWED_RACER_PICKER.md#functional-build-review"
-    },
-    {
-      "path": "samples/physics/shadow/TerrainShadow.cpp",
-      "status": "reviewed-nonexact",
-      "reason": "Near-miss bodies admitted so the source build can link and run; defines TerrainShadow slots 27, 28 and 30, which the vtable emitted by src/reconstructed/TerrainShadow.cpp (the exact constructor, Attach, slot 29 and Render3D) references. Slot 30 rounds with the reconstructed inline-asm fistp helper (src/krusty2/math/FloatToIntFistp.h; docs/INLINE_ASM_FLOATTOINT.md), so the unit needs no /QIfist: its object is byte-identical with and without the flag. Checked against the retail disassembly; slot 30 also differentially (tools/emu_cases/terrain_shadow_slot30.py: 0 of 3000 runs differ). Differential review against retail (tools/emu_diff.py, re-run 2026-11-16): terrain_shadow_slot30 0x509aa0 0 of 400 runs differ; terrain_shadow_slot28 0x5097d0 0 of 200 runs differ; terrain_shadow_slot27 0x508bc0 0 of 200 runs differ. Bytes nonexact.",
-      "evidence": "docs/GAME_BUILD.md#shadow-slot-30-rounding"
-    },
-    {
-      "path": "samples/render/LightColorByte.cpp",
-      "status": "reviewed-nonexact",
-      "reason": "LightingColorByte, one light-colour channel times 255 truncated to int, has no retail body: retail's lighting workers (0x0049e6b0, 0x0049f1c0, 0x0049f8d0) inline it as `fld; fmul 255.0f; call __ftol` next to their inline-asm fistp roundings. samples/render/LightManagerLighting.cpp was compiled with /QIfist for those roundings, which would also have made this cast round, so the helper became its own file and keeps retail's truncation; every rounding there now calls the inline-asm fistp helper and the flag is gone, but the helper has not moved back yet (tools/emu_cases/grid_light_vertices.py stubs it with the same truncation).",
-      "evidence": "docs/GAME_BUILD.md#grid-lighting-workers"
-    },
-    {
-      "path": "samples/render/LightManagerLighting.cpp",
-      "status": "reviewed-nonexact",
-      "reason": "LightManager::LightVertices 0x0049e4a0 and its private workers LightAny 0x0049e6b0, LightOne 0x0049f1c0 and LightAmbientPlusOne 0x0049f8d0 replace the Group4_GridLighting bring-up copies; src/reconstructed/LightEmitter.cpp, whose colour casts truncate through __ftol as retail's do, does not define them. All four round with retail's inline-asm fistp helper (src/krusty2/math/FloatToIntFistp.h, docs/INLINE_ASM_FLOATTOINT.md), which also gives them their EBP frames, so the unit needs neither /QIfist nor a frame pragma; LightVertices is strict exact (513/513). The truncating light-colour casts live in samples/render/LightColorByte.cpp, compiled without the flag. The facing values are stored as binary32 first, as retail spills them around its asm blocks. Differential review against retail (tools/emu_diff.py grid_light_vertices): see docs/INLINE_ASM_FLOATTOINT.md. Bytes nonexact.",
-      "evidence": "docs/GAME_BUILD.md#grid-lighting-workers"
     }
   ],
   "bringup_flags": [],

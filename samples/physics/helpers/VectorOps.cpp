@@ -1,6 +1,11 @@
 // VectorOps.cpp -- out-of-line instances of the Vec3 operators declared inline in
 // ../common/Math3D.h. Retail emitted them as separate COMDAT functions (tier 2:
 // decoded bodies equal the inline formulas; callers use a hidden result pointer).
+// Stays a sample: these are pick-any COMDAT copies of header inlines. Any
+// unit that calls the operator out of line can emit them, so their position
+// is no ownership anchor. The canonical call views are
+// src/reconstructed/VectorCalls.cpp, VectorAddAssign.cpp, VectorScaleLeft.cpp
+// and CollisionVectorConstructor.cpp.
 #include "math/Math3D.h"
 
 // Suppress expansion so the inline members/operators get out-of-line bodies.

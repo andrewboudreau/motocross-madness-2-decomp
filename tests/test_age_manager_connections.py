@@ -19,9 +19,9 @@ ROOT = Path(__file__).resolve().parents[1]
 SOURCES = (
     'src/krusty2/broadphase/Terrain.cpp', 'src/reconstructed/TerrainSupport.cpp',
     'src/reconstructed/Griddraw.cpp', 'src/reconstructed/Grid1.cpp',
-    'samples/physics/shadow/TerrainShadow.cpp',
+    'src/reconstructed/TerrainShadow.cpp',
     'src/reconstructed/AgeManager.cpp',
-    'src/reconstructed/EcoSystem.cpp', 'src/reconstructed/TerrainShadow.cpp',
+    'src/reconstructed/EcoSystem.cpp',
 )
 REGISTER = '?Register@AgeManager@@QAEXPAUAgeEntry@@P6AHPAXH@Z1HH@Z'
 UNREGISTER = '?Unregister@AgeManager@@QAEXPAUAgeEntry@@@Z'

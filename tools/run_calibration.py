@@ -7658,6 +7658,15 @@ CASES = [
         'reason': 'counter increment',
     },
     {
+        'name': 'LightEmitter.cpp manager light vertices 0x49e4a0',
+        'bindings': 'src/reconstructed/LightEmitter.bindings.json',
+        'source': 'src/reconstructed/LightEmitter.cpp',
+        'symbol': '?LightVertices@LightManager@@QAEXPAXH00H0@Z',
+        'target_va': '0x0049e4a0',
+        'target_size': 513,
+        'reason': 'xref, term-array free and malloc lines 0x13c/0x143; worker dispatch',
+    },
+    {
         'name': 'LightEmitter.cpp vector negation 0x49f180',
         'bindings': 'src/reconstructed/LightEmitter.bindings.json',
         'source': 'src/reconstructed/LightEmitter.cpp',
@@ -27616,6 +27625,14 @@ CASES += [
         'symbol': '?Attach@TerrainShadow@@QAEPAV1@HPAVTerrain@@PAVProjectedShadow@@@Z',
         'target_va': '0x00508b80', 'target_size': 58,
         'reason': 'RTTI TerrainShadow (vtable 0x005582d4); owner TU unknown (bracket only). Attach(host,caster,shadow), same nested-if shape as D3DIM Attach',
+    },
+    {
+        'name': 'TerrainShadow slot 28 light matrix',
+        'source': 'src/reconstructed/TerrainShadow.cpp',
+        'bindings': 'src/reconstructed/TerrainShadow.bindings.json',
+        'symbol': '?UpdateTexelSize@TerrainShadow@@UAEHXZ',
+        'target_va': '0x005097d0', 'target_size': 486,
+        'reason': 'RTTI TerrainShadow (vtable 0x005582d4); owner TU unknown (bracket only). slot 28: texel size and light matrix (look-at times perspective or orthographic projection); also a physics row (src/krusty2/shadow/targets.json)',
     },
     {
         'name': 'TerrainShadow slot 29 cell keys',

@@ -84,11 +84,11 @@ public:
     // 0x0049e4a0 lights `count` vertices: it grows the per-vertex
     // red/green/blue arrays, picks a worker by light count and type, then
     // scales the optional colour array by the results (the terrain calls it
-    // through Terrain+0xc40 with no colours). Not exact: it and its
-    // three workers 0x0049e6b0, 0x0049f1c0 and 0x0049f8d0 (ebp frames) round
-    // with an inlined `fld [tmp]; mov eax, [p]; fistp [eax]` helper that VC6
-    // only emits for inline assembly. The bodies are the /QIfist candidate
-    // samples/render/LightManagerLighting.cpp.
+    // through Terrain+0xc40 with no colours). It and its three workers
+    // 0x0049e6b0, 0x0049f1c0 and 0x0049f8d0 (ebp frames) round with retail's
+    // inline-asm `fld [tmp]; mov eax, [p]; fistp [eax]` helper
+    // (math/FloatToIntFistp.h). The bodies are in LightEmitter.cpp;
+    // LightVertices is strict exact, the workers are not.
     void LightVertices(void* matrix, int count, void* vertices, void* buffer,
                        int stride, void* colors);
 private:
