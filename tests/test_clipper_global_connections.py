@@ -230,7 +230,9 @@ class ClipperGlobalConnectionsTests(unittest.TestCase):
             # (+25 in VisibilityQuadTree.cpp) moved in from their samples (4588 -> 4626).
             # D3DIMSoultreeShadow slots 29/30 (47 out of the sample; 132 -> 179 in the unit)
             # and Terrain::PrepareGeometry (526 -> 575) moved in (4626 -> 4675).
-            self.assertEqual(sum(row['relocations'] for row in pins['objects'].values()), 4675)
+            # QueryGround's retail call shapes (a second GetCellCorners call, one fewer
+            # expanded constructor in the flat branches) leave Terrain.cpp 574 (4674).
+            self.assertEqual(sum(row['relocations'] for row in pins['objects'].values()), 4674)
         print('Clipper global:', strict, 'strict checks; 8 whole objects; 46 retail pointer loads; storage remains unresolved')
 
 

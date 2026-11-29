@@ -87,26 +87,44 @@ the 20 was read in the disassembly.
   and only EAX and ESP at the fault differ, by 4 each, which is the
   candidate's 0x24-byte frame against retail's 0x20. A frame-layout artefact
   of an input-induced fault, not a behaviour difference.
-- **0x00507c10 Terrain::QueryGround** (physics; 1029 instructions built
-  against 970): terrain_query_ground agrees. Retail's last smooth-normal
-  branch (triangle 0, 3, 2) calls the out-of-line operator/ 0x0043c890 three
-  times, operator+ 0x00421cb0 twice and Vec3Normalize 0x005087b0, where the
-  four earlier normalisations expand Dot 0x0040ae30, FastInvSqrt and the
-  scale 0x005015b0 inline: inline-budget exhaustion at the last direct site
-  (docs/VC6_INLINE_BUDGET.md). The build expands that site too. Replacing
-  TerrainNormalize's `Vec3DotCall` with an inline dot is worse (3161 bytes,
-  aligned 791 against 814/970), so it was not kept; an explicit out-of-line
-  call would only be a compiler-only form. Terrain.bindings.json now binds
-  the four helpers the unit leaves unresolved, each read in retail:
-  `??D@YA?AUTerrainVec3@@ABU0@M@Z` 0x005015b0 (cdecl `(out, &v, s)`, s * each
-  component; QueryGround calls it at 0x00508281, 0x0050841d and 0x00508626),
-  `??K` 0x0043c890 (1/s, then the scale; 0x0050872b, 0x00508746,
-  0x0050875e), `??H` 0x00421cb0 (component sum; 0x0050876b, 0x00508778) and
-  TerrainNormalize 0x005087b0 (its one call, 0x00508782); other units bind
-  their Vec3 forms to the same addresses. `match_one` now links the unit:
-  strict 319/3085 (retail extent 2963), aligned 822/970, 207 instruction
-  diffs. audit_bindings: 0 findings (0x005087b0 is now listed with three
-  distinct linked bodies; the two Vec3 ones already differed).
+- **0x00507c10 Terrain::QueryGround** (physics; 1011 instructions built
+  against 970): terrain_query_ground agrees (800/800 at 0x27f and 0x7f).
+  Terrain.bindings.json binds the helpers the unit leaves unresolved, each
+  read in retail: `??D@YA?AUTerrainVec3@@ABU0@M@Z` 0x005015b0 (cdecl
+  `(out, &v, s)`, s * each component), `??K` 0x0043c890 (1/s, then the
+  scale), `??H` 0x00421cb0 (component sum) and TerrainNormalize 0x005087b0;
+  other units bind their Vec3 forms to the same addresses. Five source
+  shapes, each singled out by retail's bytes, took match_one from strict
+  319/3085 (aligned 822/970, 207 instruction diffs; linked 0.902 masked,
+  0.429 strict) to strict 1634/3063 (aligned 909/970, 102 diffs; linked
+  0.957 masked, 0.853 strict):
+  one GetCellCorners call per arm (`if (normal) Get(.., n, ..); else
+  Get(.., 0, ..);` gives retail's in-place `je; lea edx; push edx; jmp;
+  push 0`, and frees ebx for pos and the dead `pos` slot for ix);
+  each height scaled just before its vertex is built (retail's interleaved
+  heights/v[] stores at 0x00507cfd..0x00507dc8); one function-scope `face`
+  (all four TriangleNormal outputs are ebp-0x18 in retail, which is what
+  lets the (0, 1, 2) flip's positive copy jump into the (1, 3, 2) one);
+  `*normal = face = -face;` for the flip (retail stores face.x and face.y
+  back at 0x005086e3 before the copy); and TerrainNormalize's named
+  `float inv = FastInvSqrt(lenSq);` (retail spills it to lenSq's slot
+  ebp+0x10 before each out-of-line operator*). TerrainDotInline's grouping
+  `(a.x * b.x + a.y * b.y) + a.z * b.z` is 0x0040ae30's own body (compiled out
+  of line it is that function's 29 bytes; +5 positions here).
+  Ruled out (strict scores at the step they were tried): `normal ? n : 0`
+  as the argument (457), an `if (dot < 0) face = -face; *normal = face;` flip (1046: VC6 then cross-jumps the copies the
+  other way), the ternary flip (815), block-scope faces with the stored
+  flip (819), and an inline dot in TerrainNormalize in place of
+  Vec3DotCall (retail calls 0x0040ae30 in every expansion; 832). A
+  TerrainLengthSq wrapper changes nothing.
+  Left: VC6 cross-jumps different tails (retail sends the (1, 3, 2) and
+  (0, 1, 3) op* tails to the (0, 1, 2) copy-out at 0x0050808c and the
+  (0, 1, 3) flip to the (0, 3, 2) constructor call at 0x005086db; the build
+  keeps both flip copies and merges the op* tails with each other), the
+  x/y/z copy registers rotate (retail edx, eax, ecx where the build uses
+  eax, ecx, edx), and the last smooth blend expands its first divide where
+  retail calls operator/ three times (inline budget, docs/VC6_INLINE_BUDGET.md).
+  audit_bindings: 0 findings.
 - **LightManager workers** (LightAny 0x0049e6b0, LightOne 0x0049f1c0,
   LightAmbientPlusOne 0x0049f8d0, src/reconstructed/LightEmitter.cpp): retail inlines `fld; fmul 255.0; call __ftol` where
   the build calls LightingColorByte. grid_light_vertices agrees. Making the

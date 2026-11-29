@@ -82,8 +82,10 @@ PARTIAL = (
     # the body bytes and the other 64 relocation records are identical.
     # Splitting GridTerrain's +0x30/+0x44 pads (Griddraw.h) renumbers the EH
     # label again; the full game build's Terrain.obj is identical apart from
-    # $L numbering.
-    ('?Load@Terrain@@', 2117, '67bb5ff20871cb10f25a0e8233ea89d220d82c62afed7375c5f8cd4a3b933b93'),
+    # $L numbering. QueryGround's two-call corner fetch and shared face vector
+    # renumber it again (two labels earlier); the body bytes and the other 64
+    # relocation records are identical.
+    ('?Load@Terrain@@', 2117, 'a033d1b5426bf45bf4619363130ba9ba5c47acc237833383de3f8f3eb22f2427'),
     # Intentional cell-conversion repair, verified at the actual first-cell
     # boundary in test_terrain_cell_conversion; full interpolation remains partial.
     # The sampler, dot and triangle provider names are now canonical, with
@@ -96,7 +98,11 @@ PARTIAL = (
     # Re-pinned for the inline-asm FloatToIntFistp helper, which replaces the
     # out-of-line FloatToInt repair with retail's two inline dword FISTPs:
     # 3544 -> 3085 bytes.
-    ('QueryGround', 3085, '3446c4b581c5d7fb6acca65da2beb213abf617bc62747212d9d0fbe0b3f72835'),
+    # Re-pinned for retail's call shapes: one GetCellCorners call per arm, the
+    # corner heights scaled as each vertex is built, one function-scope face
+    # normal stored back when flipped, the named inverse length and the
+    # grouped dot: 3085 -> 3063 bytes (strict 319 -> 1634 of 2963).
+    ('QueryGround', 3063, '9240d39c2f09718dbf7857d936554c934d3fe4a8a009bbcd766b5e9ca349e413'),
 )
 
 

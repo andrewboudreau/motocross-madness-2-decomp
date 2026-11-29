@@ -73,7 +73,7 @@ class TerrainCellConversionTests(unittest.TestCase):
             # conversion function or __ftol call remains.
             for obj in (production, candidate):
                 self.assertFalse(any('FloatToInt' in s.name or s.name == '__ftol' for s in obj.symbols))
-            for symbol, size in (('?QueryGround@Terrain@@', 3085),):
+            for symbol, size in (('?QueryGround@Terrain@@', 3063),):
                 records = []
                 for obj in (production, candidate):
                     entry = obj.find_symbol(symbol)

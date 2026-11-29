@@ -430,7 +430,7 @@ that `tools/build_game.py` links. This was checked on 2026-11-10 against
 | `0x004db8c0`, `0x004dc2b0` | 2, 2 | `src/krusty2/shadow/ProjectedShadow.cpp` | `FloatToIntFistp` |
 | `0x004eab00` | 1 | `src/reconstructed/SceneManager.cpp` (`Scene::Tick`, strict exact) | `FloatToIntFistp` |
 | `0x00507610` | 1 | `src/krusty2/broadphase/Terrain.cpp` (near miss, moved from its sample) | `FloatToIntFistp` |
-| `0x00507c10` | 2 | `src/krusty2/broadphase/Terrain.cpp` (`QueryGround`; the `QueryGround` views forward to it) | `FloatToIntFistp`; the whole body matches retail in 6000 emulated cases ([GAME_BUILD](GAME_BUILD.md#collision-and-terrain-bodies-checked-by-emulation)) |
+| `0x00507c10` | 2 | `src/krusty2/broadphase/Terrain.cpp` (`QueryGround`, near miss strict 1634/2963; the `QueryGround` views forward to it) | `FloatToIntFistp`; the whole body matches retail in 6000 emulated cases ([GAME_BUILD](GAME_BUILD.md#collision-and-terrain-bodies-checked-by-emulation)) |
 | `0x00509aa0` | 6 | `src/reconstructed/TerrainShadow.cpp` | `FloatToIntFistp` |
 | `0x00518f30` | 1 | `src/reconstructed/TrackOverlay.cpp` (`NameOverlay::Tick`, strict exact) | `FloatToIntFistp` |
 | `0x0051af00` | 2 | `src/reconstructed/TrackOverlay.cpp` (`DropTextOverlay::Setup`, strict exact) | `FloatToIntFistp` |
