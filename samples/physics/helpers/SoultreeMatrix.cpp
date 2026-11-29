@@ -167,6 +167,10 @@ void SoultreeObject::SetAxesIn(SoultreeObject* frame, const Vec3* axisZ, const V
 // first copied matrix of each block the 0x50 slot and the second the 0x10 slot; retail has
 // them the other way round. Declaration order, statement
 // order, block- or function-scope matrices and a by-value inline product did not swap them.
+// Forms that left the first transpose inline (262, calls 7 of retail's 8): the delta as a Vec3
+// constructor or operator- on `*(Vec3*)&transposed._41`, `else if (frame)`, const& casts on the
+// MatrixProduct arguments, one to eight empty blocks before the transpose. `&localMatrix` in
+// place of `local` gets the call but loses more (122: an extra ret, frame 0x8c).
 void SoultreeObject::SetMatrixIn(SoultreeObject* frame, Matrix4* m)
 {
     if (frame == this) {

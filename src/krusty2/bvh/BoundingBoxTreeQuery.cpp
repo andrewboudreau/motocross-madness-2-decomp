@@ -584,9 +584,11 @@ inline void TransformPointYZX(Vec3* out, Vec3 v, const Matrix4* m)
 }
 
 // 0x00427c10.  Segment (moved by m) against a triangle, accumulating into the sweep record.
-// Not exact (424 of 1101 bytes, 1112 compiled: retail keeps the constant 1 in ebp, so the
-// register plan and the copy of segment[1] at entry differ;
-// docs/BOUNDINGBOXTREEQUERY.md lists the forms tried).
+// Not exact (943 of 1101 bytes, same length: the entry copy of segment[1] differs; retail
+// interleaves its stores with the segment[0] copy and pushes edi later;
+// docs/BOUNDINGBOXTREEQUERY.md lists the forms tried). The one shared `return 1` after the
+// flag if/else and the `found` flag of the dedupe loop give retail's constant 1 in ebp and
+// its single loop exit test.
 int SegmentTriangleQuery(const QueryTriangle* tri, const Vec3* segment, const Matrix4* m)
 {
     Vec3 start;
@@ -612,21 +614,23 @@ int SegmentTriangleQuery(const QueryTriangle* tri, const Vec3* segment, const Ma
     g_SweepRecord->offset += push;
     g_SweepRecord->contact += hit;
     if (!g_unknown579668) {
-        int i;
-        for (i = 0; i < g_CollisionScratchCount; i++) {
-            if (Vec3Equal(&g_CollisionScratchPoints[i], &tri->normal))
+        int found = 0;
+        for (int i = 0; i < g_CollisionScratchCount; i++) {
+            if (Vec3Equal(&g_CollisionScratchPoints[i], &tri->normal)) {
+                found = 1;
                 break;
+            }
         }
-        if (i >= g_CollisionScratchCount)
+        if (!found)
             g_CollisionScratchPoints[g_CollisionScratchCount++] = tri->normal;
         g_SweepRecord->count++;
-        return 1;
+    } else {
+        g_SweepRecord->offset += push;
+        g_SweepRecord->contact = hit;
+        g_SweepRecord->count = 1;
+        g_CollisionScratchPoints[0] = tri->normal;
+        g_CollisionScratchCount = 1;
     }
-    g_SweepRecord->offset += push;
-    g_SweepRecord->contact = hit;
-    g_SweepRecord->count = 1;
-    g_CollisionScratchPoints[0] = tri->normal;
-    g_CollisionScratchCount = 1;
     return 1;
 }
 

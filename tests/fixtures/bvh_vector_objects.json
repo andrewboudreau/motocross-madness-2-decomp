@@ -3,8 +3,8 @@
   "objects": {
     "src/krusty2/bvh/BoundingBoxTreeQuery.cpp": {
       "sections": 64,
-      "relocations": 930,
-      "sha256": "03addff988791db17aa21618cd5db1ff8c24a93c46a0684b5fb79ccd9859e6c1"
+      "relocations": 929,
+      "sha256": "4b954be47a161e89d113253aa7179a136fd92965b51ca244013a277f9f9c57f8"
     }
   }
 }

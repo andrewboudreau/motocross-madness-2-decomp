@@ -10,7 +10,7 @@ evidence). The functions sit in retail order. The five near misses below moved i
 | --- | --- | --- |
 | `0x00425900` | `BoxCapsuleOverlap` | 2450 of 4314 (4321 compiled) |
 | `0x00426be0` | `BoxTriangleQuery` | 1542 of 2576 |
-| `0x00427c10` | `SegmentTriangleQuery` | 424 of 1101 (1112 compiled) |
+| `0x00427c10` | `SegmentTriangleQuery` | 943 of 1101 |
 | `0x004280e0` | `TreeTreeQueryNodes` | 450 of 2160 (2228 compiled) |
 | `0x0042a640` | `SegmentSegmentDistance` | 73 of 1471 (1458 compiled) |
 
@@ -90,7 +90,7 @@ Scores are from `tools/run_physics_samples.py` (VC6 SP3, `vc6_o2_ml`).
   numerator sums (off + xy) + z as retail does (z product computed first and kept);
   the flat form compiled to ((x + y) + z) + off (48 -> 73 strict, 432 -> 434 aligned).
 
-- SegmentTriangleQuery 0x00427c10 (1101 bytes, 1110 here): the natural operator form gives
+- SegmentTriangleQuery 0x00427c10 (1101 bytes, 1101 here): the natural operator form gives
   retail's exact sequence of inline and out-of-line helpers (five constructor calls,
   operator*(float, Vec3), three Vec3::operator+= calls).  The segment is moved into the
   triangle's frame relative to the sweep record's offset, clipped against the face plane,
@@ -103,6 +103,16 @@ Scores are from `tools/run_physics_samples.py` (VC6 SP3, `vc6_o2_ml`).
   (QueryDotZFirst) gives 374 (349 with DotProduct in both arms); the same helper in the
   set-flag arm loses (332 alone, 357 in both).  The set-flag arm's dot keeps z*z on the
   x87 stack and adds it last (QueryDotZKept): 424, and retail's (x + y) + z sum.
+  The two flag arms as one if/else followed by a single `return 1`, and the dedupe loop
+  setting a `found` flag before its `break`, give 943 at retail's length: VC6 then hoists
+  `mov ebp,1` above the flag test and duplicates the epilogue, and the threaded flag leaves
+  one exit test where `if (i >= count)` after the loop added a cmp/jcc (10 conditional
+  jumps against retail's 9). The shared return alone gives 783; the flag alone 437. An
+  `isNew` flag or a `goto` past the append give the same 943; `isNew` in the loop
+  condition 736. What remains is the entry copy of segment[1] (20 instructions): retail
+  interleaves its stores with the segment[0] copy and pushes edi at 0x4f. Explicit
+  `p0`/`p1` copies and in-place copies do not move it (943); transforming the end point
+  first gives 917, both transforms before the subtraction 159.
 
 - BoxCapsuleOverlap 0x00425900 (4314 bytes, 4321 here, 2450 strict, 1283/1300 aligned):
   the decoded structure (box axes, axes crossed with the segment direction, three corner

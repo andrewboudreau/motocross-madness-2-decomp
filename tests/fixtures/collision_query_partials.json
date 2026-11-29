@@ -105,9 +105,9 @@
       "?SegmentTriangleQuery@@",
       4357136,
       1101,
-      1112,
-      424,
-      "7db6301754d0b32e848240b0bf7f169bc3a81f6d1ec44a35917d1718fc5ef453"
+      1101,
+      943,
+      "5de3581065361701174e5a0f7e70da9b6eec360d3faae629d794943a52c98a8c"
     ],
     [
       "src/krusty2/bvh/BoundingBoxTreeQuery.cpp",

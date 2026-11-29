@@ -38,7 +38,7 @@ PARTIAL = [
     ('src/reconstructed/wrecker.cpp', '?PushProbesOutOfBox@Wrecker@@', 5450208, 1312, 1312, 1200, 'ee990cbeffbb403f2238ce88038c256717237b874c57444ad28b5ed7ff53e2cb'),
     ('src/krusty2/bvh/BoundingBoxTreeQuery.cpp', '?BoxCapsuleOverlap@@', 4348160, 4314, 4321, 2450, '66cf6c8ce2a8994891e514a09c704603d69b7e4b64fe1d3734f31acd2c35fa0c'),
     ('src/krusty2/bvh/BoundingBoxTreeQuery.cpp', '?BoxTriangleQuery@@', 4352992, 2576, 2576, 1542, '4ea1694c29bb23ab0c1c2f63077c7f893fd8957a3383ff3ea318d6a043f08e73'),
-    ('src/krusty2/bvh/BoundingBoxTreeQuery.cpp', '?SegmentTriangleQuery@@', 4357136, 1101, 1112, 424, '7db6301754d0b32e848240b0bf7f169bc3a81f6d1ec44a35917d1718fc5ef453'),
+    ('src/krusty2/bvh/BoundingBoxTreeQuery.cpp', '?SegmentTriangleQuery@@', 4357136, 1101, 1101, 943, '5de3581065361701174e5a0f7e70da9b6eec360d3faae629d794943a52c98a8c'),
     ('src/krusty2/bvh/BoundingBoxTreeQuery.cpp', '?TreeTreeQueryNodes@@', 4358368, 2160, 2228, 450, '1e26dd53e8df823a4b811c57c97481bbf3c2f78ba973203b7d34b391b672fcbc'),
     ('src/krusty2/bvh/BoundingBoxTreeQuery.cpp', '?SegmentSegmentDistance@@', 4367936, 1471, 1458, 73, 'f107e0b347373cf9b8e5ae6a8b97938d41b7a4bba291ae0adef3ffdf90302820'),
 ]
