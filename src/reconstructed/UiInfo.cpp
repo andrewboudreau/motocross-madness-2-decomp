@@ -19,6 +19,8 @@
 #include "SoundInterface.h"
 #include "TextureMap.h"
 #include "ResourceEntry.h"
+#include "RaceMode.h"
+#include "CameraState.h"
 
 // USER32 and SHELL32 imports.
 extern "C" __declspec(dllimport) long __stdcall SendMessageA(void* window, unsigned int message,
@@ -161,7 +163,7 @@ void TrackGameMode::ResetDefaults() {
     raceSettings.gateSeed = 1;
     raceSettings.races = 2;
     raceSettings.treeCollision = 1;
-    raceSettings.raceMode = 0;
+    raceSettings.raceMode = kRaceModePractice;
     raceSettings.riderCollision = 1;
     raceSettings.lapCount = 5;
     raceSettings.timeLimitMinutes = 15.0f;
@@ -171,7 +173,7 @@ void TrackGameMode::ResetDefaults() {
     raceSettings.multiplayerAiRacerCount = 0;
     raceSettings.shortTimeLimit = 0;
     raceSettings.maxBikeClass = 4;
-    savedCameraState = 0;
+    savedCameraState = kCameraChase;
     memcpy(&multiplayerSettings, &raceSettings, sizeof(multiplayerSettings));
     memcpy(&savedSettings, &raceSettings, sizeof(savedSettings));
     *(unsigned char*)&bikeUnlockFlags &= ~1;
@@ -210,7 +212,7 @@ int TrackGameMode::ResetNetworkRace() {
     field_0x6a4 = 0;
     selectedSession = 0;
     racerCount = 0;
-    if (raceSettings.raceMode != 2) {
+    if (raceSettings.raceMode != kRaceModeTournament) {
         for (i = 0; i < 8; i++)
             racers[i] = RacerSlot();
     }

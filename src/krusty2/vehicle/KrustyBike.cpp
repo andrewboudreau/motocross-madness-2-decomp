@@ -46,6 +46,9 @@
 #include "../../reconstructed/SceneManager.h"
 #include "../../reconstructed/CarProcedural.h"
 #include "../../reconstructed/InputModifier.h"
+#include "../../reconstructed/RaceMode.h"
+#include "../../reconstructed/CameraState.h"
+#include "../../reconstructed/NetMessageType.h"
 
 // KbFloat: identity inline standing in for the original inline float getters (tier 3).
 // Passing a member straight to a float parameter makes VC6 push the raw dword; retail
@@ -189,7 +192,7 @@ int KrustyBike::ResolveSubstepCollisions(int steps)
 {
     lastCollisionType = 0;
     if (isGhost) return steps;
-    if (g_TrackGame->mode.raceSettings.eventType == 4) {
+    if (g_TrackGame->mode.raceSettings.eventType == kEventTag) {
         TrackGameViewOwner* raceMode = g_TrackGame->eventManager->FindRaceMode();
         if (this != raceMode->followedRacer && this == race->localRacer) {
             Vehicle* followed = raceMode->followedRacer;
@@ -304,7 +307,7 @@ void KrustyCollisionCallbackB(CollisionObject* self, CollisionObject* other)
 
 int KrustyBike::ClassifyOutOfBounds(int grounded)
 {
-    if (grounded && g_TrackGame->mode.raceSettings.eventType != 3) {
+    if (grounded && g_TrackGame->mode.raceSettings.eventType != kEventSupercross) {
         float lo = terrainScale * 105.0f;
         if (position.x < lo)
             return 1;
@@ -1015,14 +1018,14 @@ GameObject* KrustyBike::Load(void* context, const char* engineName, const char* 
     interpSource = states[2];
     SnapshotRespawnPose();
 
-    if (g_TrackGame->mode.raceSettings.eventType != 0 && g_TrackGame->mode.raceSettings.eventType != 5 && g_TrackGame->mode.raceSettings.eventType != 1) {
+    if (g_TrackGame->mode.raceSettings.eventType != kEventStunt && g_TrackGame->mode.raceSettings.eventType != kEventEnduro && g_TrackGame->mode.raceSettings.eventType != kEventBaja) {
         lapStartTimes = (float*)DebugCalloc(100, sizeof(float), __FILE__, 0x6fa);
         if (!lapStartTimes)
             return 0;
     } else {
         lapStartTimes = 0;
     }
-    if (g_TrackGame->mode.raceSettings.eventType == 1 || g_TrackGame->mode.raceSettings.eventType == 5) {
+    if (g_TrackGame->mode.raceSettings.eventType == kEventBaja || g_TrackGame->mode.raceSettings.eventType == kEventEnduro) {
         gateTimes = (float*)DebugCalloc(600, sizeof(float), __FILE__, 0x702);
         if (!gateTimes)
             return 0;
@@ -1188,7 +1191,7 @@ GameObject* KrustyBike::Load(void* context, const char* engineName, const char* 
     if (aiKind) {
         aiTricksEnabled = 1;
         field_0x810 = 1;
-        if (g_TrackGame->mode.raceSettings.eventType == 0) {
+        if (g_TrackGame->mode.raceSettings.eventType == kEventStunt) {
             switch (g_TrackGame->mode.difficulty) {
             case 3:
             case 4:
@@ -1225,7 +1228,7 @@ GameObject* KrustyBike::Load(void* context, const char* engineName, const char* 
         roamTarget.x = 3000.0f;
         roamTarget.z = 3000.0f;
         roamTarget.y = 0;
-        if (g_TrackGame->mode.raceSettings.eventType != 5 && g_TrackGame->mode.raceSettings.eventType != 1)
+        if (g_TrackGame->mode.raceSettings.eventType != kEventEnduro && g_TrackGame->mode.raceSettings.eventType != kEventBaja)
             aiLineOffset = KbRandUnit() * 14.0f - 7.0f;
         else
             aiLineOffset = KbRandUnit() * 6.0f - 3.0f;
@@ -1237,7 +1240,7 @@ GameObject* KrustyBike::Load(void* context, const char* engineName, const char* 
 
     // Retail keeps a dead `cmp g_kbGame->eventType, 0` here: two arms that store the
     // same constant, tail-merged by VC6 (the original values were presumably tuned equal).
-    if (g_TrackGame->mode.raceSettings.eventType == 0)
+    if (g_TrackGame->mode.raceSettings.eventType == kEventStunt)
         aiCrashImpactLimit = 100.0f;
     else
         aiCrashImpactLimit = 100.0f;
@@ -1415,7 +1418,7 @@ int KrustyBike::IsSpeedGainBelowLimit(float dt)
     float a[3] = { 1.15f, 1.05f, 1.0f };
     if (aiKind) {
         float speedGain = linearSpeed - prevSpeed;
-        if (speedGain * b[g_TrackGame->mode.raceSettings.eventType != 3][g_TrackGame->mode.difficulty - 1] < dt * speedGainLimit)
+        if (speedGain * b[g_TrackGame->mode.raceSettings.eventType != kEventSupercross][g_TrackGame->mode.difficulty - 1] < dt * speedGainLimit)
             return 1;
         return 0;
     }
@@ -1530,8 +1533,8 @@ int KrustyBike::FindPlacement(int respawn, Vec3* outPosition, Vec3* outForward, 
     if (g_TrackGame->mode.GetSelectedSeries() == 5)
         hit = (unsigned char)PointInPlacementSquare((const CollisionVec3*)&position, 2.0f, 2.0f, 2.0f, terrainScale, 0, 0, 0, 0);
     switch (g_TrackGame->mode.raceSettings.eventType) {
-    case 2:
-    case 3:
+    case kEventNationals:
+    case kEventSupercross:
         if (g_TrackGame->mode.raceSettings.raceMode || onTrack || aiKind || isGhost || respawn == 2 ||
             g_TrackGame->mode.wreckResetOnTrack) {
             *outPosition = respawnPosition;
@@ -1553,12 +1556,12 @@ int KrustyBike::FindPlacement(int respawn, Vec3* outPosition, Vec3* outForward, 
             return FindObjectPlacement(collisionObject, terrain, &position, terrainScale, flag, 0x64,
                                0x65, hit, 3.0f, 8, 0, &respawnPosition, !respawnPending, outPosition, outForward, outUp, outKeepPlacement);
         }
-    case 0: {
+    case kEventStunt: {
         const Vec3* heading = respawnPending ? &respawnHeading : &bodyForward;
         return FindObjectPlacement(collisionObject, terrain, &position, terrainScale, flag, lim, lim,
                            hit, 6.0f, 8, heading, 0, !respawnPending, outPosition, outForward, outUp, outKeepPlacement);
     }
-    case 4: {
+    case kEventTag: {
         TrackGameViewOwner* tagRacer = g_TrackGame->tagEvent;
         const Vec3* target = 0;
         const Vec3* heading = 0;
@@ -1573,8 +1576,8 @@ int KrustyBike::FindPlacement(int respawn, Vec3* outPosition, Vec3* outForward, 
                            hit, radius, 8, heading, target, !respawnPending, outPosition, outForward, outUp,
                            outKeepPlacement);
     }
-    case 1:
-    case 5: {
+    case kEventBaja:
+    case kEventEnduro: {
         if (respawnPending) scratchVector = respawnPosition + respawnHeading;
         else scratchVector = ((KbTrackRec*)g_TrackGame->bajaEnduroEvent)[lapGate + 9].position;
         return FindObjectPlacement(collisionObject, terrain, &position, terrainScale, flag, lim,
@@ -1666,7 +1669,7 @@ void KrustyBike::SendFollowedRacer(Vehicle* racer, bool request)
         KbNetPacket pkt;
         pkt.followedRacerId = racer ? ((KbNetBike*)racer)->netId : 0;
         pkt.request = request;
-        g_TrackGame->network->Send((unsigned char)(request ? 0x13 : 0x87), &pkt, 12, ((KbNetBike*)this)->netId, 0);
+        g_TrackGame->network->Send((unsigned char)(request ? kNetFollowedRacerRequest : kNetFollowedRacer), &pkt, 12, ((KbNetBike*)this)->netId, 0);
         if (!request && netRecorder && g_TrackGame->mode.saveReplay && !g_TrackGame->playingReplay)
             reinterpret_cast<VCRInterface*>(netRecorder)->QueueRecord(0x87, racer ? ((KbNetBike*)racer)->netId : 0, &pkt, 1);
     }
@@ -1715,7 +1718,7 @@ void KrustyBike::SendFullState(KbBikeState* state, float dt, int record)
     message.spawnProtected = IsSpawnProtected();
     message.finished = hasFinished != 0;
     message.onTrack = onTrack;
-    if (g_TrackGame->mode.raceSettings.eventType == 2 || g_TrackGame->mode.raceSettings.eventType == 3)
+    if (g_TrackGame->mode.raceSettings.eventType == kEventNationals || g_TrackGame->mode.raceSettings.eventType == kEventSupercross)
         message.lapGate = (unsigned char)lapCount;
     else
         message.lapGate = lapGate;
@@ -1723,7 +1726,7 @@ void KrustyBike::SendFullState(KbBikeState* state, float dt, int record)
     message.elapsedMs = (short)message.time - (short)state->time;
     if (!record) {
         if (g_TrackGame->network)
-            g_TrackGame->network->Send(1, &message, sizeof(message), netId, 0);
+            g_TrackGame->network->Send(kNetRacerState, &message, sizeof(message), netId, 0);
     } else if (netRecorder) {
         reinterpret_cast<VCRInterface*>(netRecorder)->QueueRecord(1, netId, &message, sizeof(message));
     }
@@ -1744,13 +1747,13 @@ void KrustyBike::SendFullState(KbBikeState* state, float dt, int record)
     state->timer = 0;
     if (!record) {
         if (g_TrackGame->network &&
-            (!g_TrackGame->mode.raceSettings.eventType || (g_TrackGame->mode.raceSettings.eventType == 4 && g_TrackGame->mode.raceSettings.stuntMode))) {
+            (!g_TrackGame->mode.raceSettings.eventType || (g_TrackGame->mode.raceSettings.eventType == kEventTag && g_TrackGame->mode.raceSettings.stuntMode))) {
             pingTimer -= g_TrackGame->frameTime;
             if (pingTimer < 0.0f) {
                 KbBikePing ping;
                 ping.score = score;
                 ping.loaderKind = loaderKind;
-                g_TrackGame->network->Send(10, &ping, sizeof(ping), netId, 0);
+                g_TrackGame->network->Send(kNetRacerScore, &ping, sizeof(ping), netId, 0);
                 pingTimer = 2.0f;
             }
         }
@@ -1918,13 +1921,13 @@ void KrustyBike::SendStateDelta(float dt, int record)
                                     message.spawnProtected = IsSpawnProtected();
                                     message.finished = hasFinished != 0;
                                     message.onTrack = onTrack;
-                                    if (g_TrackGame->mode.raceSettings.eventType == 2 || g_TrackGame->mode.raceSettings.eventType == 3)
+                                    if (g_TrackGame->mode.raceSettings.eventType == kEventNationals || g_TrackGame->mode.raceSettings.eventType == kEventSupercross)
                                         message.lapGate = (unsigned char)lapCount;
                                     else
                                         message.lapGate = lapGate;
                                     if (!record) {
                                         if (g_TrackGame->network)
-                                            g_TrackGame->network->Send(13, &message, sizeof(message), netId, record);
+                                            g_TrackGame->network->Send(kNetRacerDelta, &message, sizeof(message), netId, record);
                                     } else if (netRecorder) {
                                         reinterpret_cast<VCRInterface*>(netRecorder)->QueueRecord(13, netId, &message, sizeof(message));
                                     }
@@ -1938,12 +1941,12 @@ void KrustyBike::SendStateDelta(float dt, int record)
                                     state->time = now;
                                     if (!record) {
                                         if (g_TrackGame->network &&
-                                            (!g_TrackGame->mode.raceSettings.eventType || (g_TrackGame->mode.raceSettings.eventType == 4 && g_TrackGame->mode.raceSettings.stuntMode))) {
+                                            (!g_TrackGame->mode.raceSettings.eventType || (g_TrackGame->mode.raceSettings.eventType == kEventTag && g_TrackGame->mode.raceSettings.stuntMode))) {
                                             pingTimer -= g_TrackGame->frameTime;
                                             if (pingTimer < 0.0f) {
                                                 ping.score = score;
                                                 ping.loaderKind = loaderKind;
-                                                g_TrackGame->network->Send(10, &ping, sizeof(ping), netId, 0);
+                                                g_TrackGame->network->Send(kNetRacerScore, &ping, sizeof(ping), netId, 0);
                                                 pingTimer = 2.0f;
                                             }
                                         }
@@ -2096,7 +2099,7 @@ void KrustyBike::InterpolateNetworkState(float dt, int copyRaceProgress)
     int newest = g_TrackGame->playingReplay ? 3 : 2;
     if (states[newest]->position.x != 0.0f && states[newest]->position.y != 0.0f &&
         states[newest]->position.z != 0.0f) {
-        if (g_TrackGame->playingReplay == 0 && g_TrackGame->mode.raceSettings.raceMode != 4) {
+        if (g_TrackGame->playingReplay == 0 && g_TrackGame->mode.raceSettings.raceMode != kRaceModeGhostRace) {
             if (lastTimeReceived != states[0]->timeReceived) {
                 lastTimeReceived = states[0]->timeReceived;
                 if (firstPacketLatch == 0) {
@@ -2126,7 +2129,7 @@ void KrustyBike::InterpolateNetworkState(float dt, int copyRaceProgress)
         } else {
             // replay: the race clock, less a fixed lag, picks the state interval
             float clock = this->race->replayTime;
-            if (g_TrackGame->mode.raceSettings.raceMode == 4) {
+            if (g_TrackGame->mode.raceSettings.raceMode == kRaceModeGhostRace) {
                 float adj;
                 stateIntervalElapsed = (clock - 0.17f) - (float)states[2]->time * 0.001f;
                 adj = this->race->replayTime - 0.17f;
@@ -2670,7 +2673,7 @@ void KrustyBike::InterpolateNetworkState(float dt, int copyRaceProgress)
     }
     if (!g_TrackGame->playingReplay) {
         collisionObject->UpdatePlacement();
-        if (g_TrackGame->mode.raceSettings.eventType == 4)
+        if (g_TrackGame->mode.raceSettings.eventType == kEventTag)
             ResolveSubstepCollisions(1);
     }
     prevVelocity = velocity;
@@ -2883,7 +2886,7 @@ int KrustyBike::ShouldUpdateShadowLight()
 
 int KrustyBike::ShouldEmitMovingEffects()
 {
-    if (!airborne && forwardSpeed >= 0.2f && race->raceCamera->cameraState != 3)
+    if (!airborne && forwardSpeed >= 0.2f && race->raceCamera->cameraState != kCameraRider)
         return 1;
     return 0;
 }
@@ -2941,7 +2944,7 @@ float KrustyBike::AwardTrickScore()
     if (race->localRacer == this && race->raceSound)
         race->raceSound->PlayScoreSounds(this, score);
     if (!g_TrackGame->mode.raceSettings.eventType ||
-        (g_TrackGame->mode.raceSettings.eventType == 4 && g_TrackGame->mode.raceSettings.stuntMode && g_TrackGame->tagEvent->followedRacer == this)) {
+        (g_TrackGame->mode.raceSettings.eventType == kEventTag && g_TrackGame->mode.raceSettings.stuntMode && g_TrackGame->tagEvent->followedRacer == this)) {
         if (race->localRacer == this) {
             if (race->scoreBoard)
                 race->scoreBoard->ShowValue(trickPoints, trickMultiplier);
@@ -3090,7 +3093,7 @@ void KrustyBike::SimulateFrame(float dt)
         modelNode->SetPosition(position);
         riderCharacter->modelNode->SetPosition(position);
     }
-    if (race->localRacer == this && g_TrackGame->mode.raceSettings.raceMode == 4) {
+    if (race->localRacer == this && g_TrackGame->mode.raceSettings.raceMode == kRaceModeGhostRace) {
         TextQueueOverlay* sink = g_TrackGame->eventManager->FindTextQueue();
         TextQueueMessage* msg = 0;
         if (sink) {
@@ -3175,7 +3178,7 @@ void KrustyBike::SimulateFrame(float dt)
     } else {
         Bike::SimulateFrame(dt);
     }
-    if (race->raceCamera->cameraState == 3 && race->raceCamera->bike == this) {
+    if (race->raceCamera->cameraState == kCameraRider && race->raceCamera->bike == this) {
         modelNode->SetPosition(lastFramePosition);
         riderCharacter->modelNode->SetPosition(lastFramePosition);
         drawnAtLastPosition = 1;
@@ -3443,7 +3446,7 @@ int KrustyBike::Tick(float dt)
         if (race->recorderTickDue)
             SendStateDelta(dt, 1);
         GameObject::Tick(dt);
-    } else if (g_TrackGame->mode.raceSettings.raceMode == 4) {
+    } else if (g_TrackGame->mode.raceSettings.raceMode == kRaceModeGhostRace) {
         if (isGhost) {
             InterpolateNetworkState(dt, 1);
             if (ReceivedPositionChanged())
@@ -3460,7 +3463,7 @@ int KrustyBike::Tick(float dt)
         if (g_TrackGame->playerCount > 1)
             SendStateDelta(dt, 0);
     }
-    if (g_TrackGame->mode.raceSettings.eventType == 4) {
+    if (g_TrackGame->mode.raceSettings.eventType == kEventTag) {
         TrackGameViewOwner* raceMode = g_TrackGame->eventManager->FindRaceMode();
         if (raceMode->ball && raceMode->followedRacer == this && crashState) {
             if (g_TrackGame->network->isHost)

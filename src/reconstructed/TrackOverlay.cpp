@@ -25,6 +25,8 @@
 #include "Track.h"
 #include "D3DConstants.h"
 #include "InputModifier.h"
+#include "RaceMode.h"
+#include "NetMessageType.h"
 
 // GDI32 and USER32 imports (0x00550054..0x00550088, 0x005502e8).
 extern "C" __declspec(dllimport) void* __stdcall CreateFontA(int height, int width, int escapement,
@@ -489,22 +491,22 @@ StatsOverlay* StatsOverlay::LoadPanel(RenderTarget* target, TextureMapManager* m
     rect.right = 128;
     rect.bottom = 128;
     switch (g_TrackGame->mode.raceSettings.eventType) {
-    case 0:
+    case kEventStunt:
         strcpy(name, "BajaScore.tga");
         break;
-    case 1:
+    case kEventBaja:
         strcpy(name, "BajaScore.tga");
         break;
-    case 2:
+    case kEventNationals:
         strcpy(name, "BajaScore.tga");
         break;
-    case 3:
+    case kEventSupercross:
         strcpy(name, "BajaScore.tga");
         break;
-    case 4:
+    case kEventTag:
         strcpy(name, "BajaScore.tga");
         break;
-    case 5:
+    case kEventEnduro:
         strcpy(name, "BajaScore.tga");
         break;
     default:
@@ -572,21 +574,21 @@ int StatsOverlay::SetStatsSource(BikeRace* source)
 int StatsOverlay::Redraw()
 {
     switch (g_TrackGame->mode.raceSettings.eventType) {
-    case 0:
+    case kEventStunt:
         if (!DrawStandings())
             goto fail;
         break;
-    case 1:
-    case 5:
+    case kEventBaja:
+    case kEventEnduro:
         if (!DrawRacePanel())
             goto fail;
         break;
-    case 2:
-    case 3:
+    case kEventNationals:
+    case kEventSupercross:
         if (!DrawViewModePanel())
             goto fail;
         break;
-    case 4:
+    case kEventTag:
         if (!DrawTagStandings())
             goto fail;
         break;
@@ -623,11 +625,11 @@ int StatsOverlay::Render3D()
         Target()->SetTextureStageState(0, D3DTSS_MINFILTER, D3DTFN_POINT);
         Overlay::Render3D();
         switch (g_TrackGame->mode.raceSettings.eventType) {
-        case 0:
+        case kEventStunt:
             DrawTimeLeft();
             break;
-        case 2:
-        case 3:
+        case kEventNationals:
+        case kEventSupercross:
             DrawLapTime();
             break;
         }
@@ -665,7 +667,7 @@ int StatsOverlay::DrawStandings()
     int i;
     int count = 0;
     BikeRace* view = g_TrackGame->quarryEvent->raceView;
-    if (g_TrackGame->mode.raceSettings.raceMode != 0 && g_TrackGame->mode.raceSettings.raceMode != 4) {
+    if (g_TrackGame->mode.raceSettings.raceMode != kRaceModePractice && g_TrackGame->mode.raceSettings.raceMode != kRaceModeGhostRace) {
         g_TrackGame->LoadResourceString(0x943, label, 0x80);
         TrackGameViewOwner* owner = g_TrackGame->quarryEvent;
         float limit = g_TrackGame->mode.raceSettings.timeLimitMinutes * 60.0f;
@@ -689,7 +691,7 @@ int StatsOverlay::DrawStandings()
         }
     }
     int first = 1;
-    if (g_TrackGame->mode.raceSettings.raceMode != 0 && g_TrackGame->mode.raceSettings.raceMode != 4)
+    if (g_TrackGame->mode.raceSettings.raceMode != kRaceModePractice && g_TrackGame->mode.raceSettings.raceMode != kRaceModeGhostRace)
         count++;
     else
         first = 0;
@@ -745,7 +747,7 @@ void StatsOverlay::DrawTimeLeft()
     OverlayRect rect;
     int count;
     TrackGame* game = g_TrackGame;
-    if (game->mode.raceSettings.raceMode != 0 && game->mode.raceSettings.raceMode != 4) {
+    if (game->mode.raceSettings.raceMode != kRaceModePractice && game->mode.raceSettings.raceMode != kRaceModeGhostRace) {
         TrackGameViewOwner* owner = game->quarryEvent;
         float limit = game->mode.raceSettings.timeLimitMinutes * 60.0f;
         FormatMinutesSeconds(text, limit - (owner->elapsedMinutes * 60.0f + owner->elapsedSeconds));
@@ -778,7 +780,7 @@ int StatsOverlay::DrawViewModePanel()
     }
     int total;
     if (g_TrackGame->playerCount == 1) {
-        if (g_TrackGame->mode.raceSettings.raceMode == 4)
+        if (g_TrackGame->mode.raceSettings.raceMode == kRaceModeGhostRace)
             total = 1;
         else
             total = g_TrackGame->mode.raceSettings.aiRacerCount + 1;
@@ -788,11 +790,11 @@ int StatsOverlay::DrawViewModePanel()
     sprintf(rowText[0], "%s %d / %d", label, instrumentSource->krustyBike->finishPosition, total - finished);
     g_TrackGame->LoadResourceString(0x836, label, 0x80);
     int lap = (unsigned short)instrumentSource->krustyBike->lapCount + 1;  // retail zero-extends it
-    if (g_TrackGame->mode.raceSettings.raceMode != 0 && g_TrackGame->mode.raceSettings.raceMode != 4) {
+    if (g_TrackGame->mode.raceSettings.raceMode != kRaceModePractice && g_TrackGame->mode.raceSettings.raceMode != kRaceModeGhostRace) {
         if (lap > g_TrackGame->mode.raceSettings.lapCount)
             lap = g_TrackGame->mode.raceSettings.lapCount;
     }
-    if (g_TrackGame->mode.raceSettings.raceMode != 0 && g_TrackGame->mode.raceSettings.raceMode != 4)
+    if (g_TrackGame->mode.raceSettings.raceMode != kRaceModePractice && g_TrackGame->mode.raceSettings.raceMode != kRaceModeGhostRace)
         sprintf(rowText[1], "%s %d / %d", label, lap, g_TrackGame->mode.raceSettings.lapCount);
     else
         sprintf(rowText[1], "%s %d", label, lap);
@@ -801,14 +803,14 @@ int StatsOverlay::DrawViewModePanel()
         sprintf(rowText[2], "%s %s %d", "End Timer", time, instrumentSource->krustyBike->hasFinished);
     } else {
         g_TrackGame->LoadResourceString(0x837, label, 0x80);
-        if (g_TrackGame->mode.raceSettings.raceMode == 4 && instrumentSource->krustyBike->isGhost)
+        if (g_TrackGame->mode.raceSettings.raceMode == kRaceModeGhostRace && instrumentSource->krustyBike->isGhost)
             FormatLapTime(time, statsSource->localRacer->fastestLap);
         else
             FormatLapTime(time, instrumentSource->krustyBike->lastLapTime);
         sprintf(rowText[2], "%s %s", label, time);
     }
     g_TrackGame->LoadResourceString(0x838, label, 0x80);
-    if (g_TrackGame->mode.raceSettings.raceMode == 4)
+    if (g_TrackGame->mode.raceSettings.raceMode == kRaceModeGhostRace)
         FormatLapTime(time, statsSource->localRacer->fastestLap);
     else
         FormatLapTime(time, instrumentSource->krustyBike->fastestLap);
@@ -891,7 +893,7 @@ int StatsOverlay::DrawRacePanel()
     g_TrackGame->LoadResourceString(0x835, label, 0x80);
     int total;
     if (g_TrackGame->playerCount == 1) {
-        if (g_TrackGame->mode.raceSettings.raceMode == 4)
+        if (g_TrackGame->mode.raceSettings.raceMode == kRaceModeGhostRace)
             total = 1;
         else
             total = g_TrackGame->mode.raceSettings.aiRacerCount + 1;
@@ -901,11 +903,11 @@ int StatsOverlay::DrawRacePanel()
     sprintf(rowText[0], "%s %d / %d", label, instrumentSource->krustyBike->finishPosition, total - finished);
     g_TrackGame->LoadResourceString(0x836, label, 0x80);
     int lap = (unsigned short)instrumentSource->krustyBike->lapCount + 1;  // retail zero-extends it
-    if (g_TrackGame->mode.raceSettings.raceMode != 0 && g_TrackGame->mode.raceSettings.raceMode != 4) {
+    if (g_TrackGame->mode.raceSettings.raceMode != kRaceModePractice && g_TrackGame->mode.raceSettings.raceMode != kRaceModeGhostRace) {
         if (lap > g_TrackGame->mode.raceSettings.lapCount)
             lap = g_TrackGame->mode.raceSettings.lapCount;
     }
-    if (g_TrackGame->mode.raceSettings.raceMode != 0 && g_TrackGame->mode.raceSettings.raceMode != 4)
+    if (g_TrackGame->mode.raceSettings.raceMode != kRaceModePractice && g_TrackGame->mode.raceSettings.raceMode != kRaceModeGhostRace)
         sprintf(rowText[1], "%s %d / %d", label, lap, g_TrackGame->mode.raceSettings.lapCount);
     else
         sprintf(rowText[1], "%s %d", label, lap);
@@ -968,7 +970,7 @@ int StatsOverlay::DrawTagStandings()
     void* font;
     int i;
     int count = 0;
-    if (g_TrackGame->mode.raceSettings.raceMode != 0) {
+    if (g_TrackGame->mode.raceSettings.raceMode != kRaceModePractice) {
         g_TrackGame->LoadResourceString(0x943, label, 0x80);
         TrackGameViewOwner* owner = g_TrackGame->tagEvent;
         float limit = g_TrackGame->mode.raceSettings.timeLimitMinutes * 60.0f;
@@ -994,7 +996,7 @@ int StatsOverlay::DrawTagStandings()
             }
         }
         int first = 1;
-        if (g_TrackGame->mode.raceSettings.raceMode == 0)
+        if (g_TrackGame->mode.raceSettings.raceMode == kRaceModePractice)
             first = 0;
         else
             count++;
@@ -1394,18 +1396,18 @@ int RadarOverlay::OnControlPress(ControlEvent* event, InputButtonState* entry)
 int RadarOverlay::DrawForViewMode()
 {
     switch (g_TrackGame->mode.raceSettings.eventType) {
-    case 0:
+    case kEventStunt:
         DrawRacers(0);
         break;
-    case 1:
-    case 5:
+    case kEventBaja:
+    case kEventEnduro:
         DrawRacers(1);
         break;
-    case 2:
-    case 3:
+    case kEventNationals:
+    case kEventSupercross:
         DrawRacers(2);
         break;
-    case 4:
+    case kEventTag:
         DrawRacers(4);
         break;
     }
@@ -1497,8 +1499,8 @@ void RadarOverlay::DrawRacers(int mode)
                     float distance = dz * dz + dx * dx;
                     radarView->chatOverlay->SetCueRacer(distance, racers[i]->riderName);
                 }
-                if (outside && (g_TrackGame->mode.raceSettings.eventType == 3 ||
-                                g_TrackGame->mode.raceSettings.eventType == 2)) {
+                if (outside && (g_TrackGame->mode.raceSettings.eventType == kEventSupercross ||
+                                g_TrackGame->mode.raceSettings.eventType == kEventNationals)) {
                     point.x = -1.0f;
                     point.y = -1.0f;
                 } else {
@@ -1521,8 +1523,8 @@ void RadarOverlay::DrawRacers(int mode)
                     radarView->chatOverlay->nameTags[i]->SetRadarAnchor(point, 0, outside);
             }
             if (outside) {
-                if (g_TrackGame->mode.raceSettings.eventType == 3 ||
-                    g_TrackGame->mode.raceSettings.eventType == 2)
+                if (g_TrackGame->mode.raceSettings.eventType == kEventSupercross ||
+                    g_TrackGame->mode.raceSettings.eventType == kEventNationals)
                     continue;
                 lineStart.color = 0x28aa28;
                 lineEnd.color = 0x28aa28;
@@ -1980,7 +1982,7 @@ int ChatOverlay::CollectRacers(BikeRace* view)
             chatView, i);
         AppendChild(nameTags[i], -1);
     }
-    if (g_TrackGame->mode.raceSettings.eventType == 0) {
+    if (g_TrackGame->mode.raceSettings.eventType == kEventStunt) {
         nameTags[racerCount] = (new(__FILE__, 2376) NameOverlay(1))->Create(
             (RenderTarget*)renderContext, overlayTexture, &nameTagRects[racerCount], 0,
             &nameTagRects[racerCount], 0,
@@ -2000,7 +2002,7 @@ int ChatOverlay::CollectRacers(BikeRace* view)
 // 0x0051d980
 void ChatOverlay::ShowCueTag(int show)
 {
-    if (g_TrackGame->mode.raceSettings.eventType == 0) {
+    if (g_TrackGame->mode.raceSettings.eventType == kEventStunt) {
         cueTagShown = show;
         NameOverlay* tag = nameTags[racerCount];
         if (tag) {
@@ -2037,7 +2039,7 @@ int ChatOverlay::HandleChatKey(int key, int* result)
             message.text[length] = '\0';
             if (strlen(message.text)) {
                 g_TrackGame->network->Send(
-                    0x85, &message, 0x4e, g_TrackGame->network->localPlayer, 0);
+                    kNetChat, &message, 0x4e, g_TrackGame->network->localPlayer, 0);
                 AddMessage(g_TrackGame->mode.profileName, (int)message.text, 0);
             }
             chatInput->ClearLine();
@@ -2215,7 +2217,7 @@ int ChatOverlay::RenderPre3D()
                 nameTags[i]->Enable();
         }
     }
-    if (g_TrackGame->mode.raceSettings.eventType == 0)
+    if (g_TrackGame->mode.raceSettings.eventType == kEventStunt)
         RedrawNameLine();
     return 1;
 }

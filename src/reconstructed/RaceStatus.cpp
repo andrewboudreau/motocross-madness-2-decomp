@@ -9,6 +9,7 @@
 #include "../krusty2/tire/Tire.h"
 #include "FollowCamera.h"
 #include "TrackGame.h"
+#include "RaceMode.h"
 
 // The four vector constants of src/krusty2/math/Math3D.h: 0x00689c10,
 // 0x00689c20, 0x00689c60 and 0x00689c00. Their initialisers
@@ -178,7 +179,7 @@ int BuildStatusList(RaceStatusNode** list, BikeRace* view) {
     status->currentPosition = (Vector3&)view->localRacer->position;
     *list = status;
     tail = &status->next;
-    if (g_TrackGame->playerCount == 1 && g_TrackGame->mode.raceSettings.raceMode != 4) {
+    if (g_TrackGame->playerCount == 1 && g_TrackGame->mode.raceSettings.raceMode != kRaceModeGhostRace) {
         for (i = 0; i < g_TrackGame->mode.raceSettings.aiRacerCount; i++) {
             if (!HasStatusNode(*list, view->aiRacers[i])) {
                 status = (RaceStatusNode*)DebugCalloc(1, sizeof(RaceStatusNode), __FILE__, 235);
@@ -341,7 +342,7 @@ int RankByScore(int keepRacing) {
     int count;
     int i;
 
-    if (g_TrackGame->mode.raceSettings.eventType == 0) {
+    if (g_TrackGame->mode.raceSettings.eventType == kEventStunt) {
         count = 0;
         BikeRace* view = g_TrackGame->quarryEvent->raceView;
         KrustyBike* racer;

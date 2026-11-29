@@ -76,7 +76,7 @@ class NextBikeConnectionsTests(unittest.TestCase):
             start = text.index('KrustyBike* BikeRace::NextBike(int* iterator) {')
             end = text.index('\n}\n', start) + 3
             extracted = output / 'iterator.cpp'
-            extracted.write_text('#include "BikeRaceCore.h"\n#include "TrackGame.h"\n' + text[start:end])
+            extracted.write_text('#include "BikeRaceCore.h"\n#include "TrackGame.h"\n#include "RaceMode.h"\n' + text[start:end])
             # Separate headers intentionally keep the partial views separate;
             # matching selected offsets does not assert complete type identity.
             layouts = []

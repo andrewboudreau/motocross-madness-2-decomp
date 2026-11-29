@@ -33,6 +33,8 @@
 #include "TrackGame.h"
 #include "DirectPlayMessages.h"   // DPMsgDestroyPlayerOrGroup
 #include "TrackOverlay.h"   // ChatMessage (0x85)
+#include "RaceMode.h"
+#include "NetMessageType.h"
 
 // A truncating copy into a `size`-byte buffer (as in DlgProcs.cpp).
 #define COPY_TEXT(dest, source, size)                              \
@@ -212,8 +214,8 @@ int FillFileList(DirectoryList* directories, const char* directory, const char* 
             series = g_TrackGame->mode.GetSelectedSeries();
             if (_strnicmp(entry, "Quarry01.env", strlen(entry)) && _strnicmp(entry, "Nat04.env", strlen(entry)))
                 series = -1;
-            if (g_TrackGame->mode.raceSettings.eventType != 1 &&
-                g_TrackGame->mode.raceSettings.eventType != 5) {
+            if (g_TrackGame->mode.raceSettings.eventType != kEventBaja &&
+                g_TrackGame->mode.raceSettings.eventType != kEventEnduro) {
                 g_TrackGame->sceneObject->ReadSceneName(text, entry, 0, "scn", &x, &y);
                 int row;
                 if (g_TrackGame->network && g_TrackGame->network->isHost)
@@ -359,7 +361,7 @@ void MultiPlayerDlg::FillRacerSlots() {
     g_TrackGame->network->SetSessionJoinable(0);
     if (g_TrackGame->ui->gui) {
         if (g_TrackGame->mode.saveReplay) {
-            if (g_TrackGame->mode.raceSettings.eventType != 4) {
+            if (g_TrackGame->mode.raceSettings.eventType != kEventTag) {
                 g_TrackGame->useReplayTape = 1;
                 g_TrackGame->playingReplay = 0;
             } else {
@@ -428,7 +430,7 @@ void MultiPlayerDlg::SendStartMessage(short start) {
             }
         }
         g_TrackGame->mode.ResetSettingsEntries();
-        if (g_TrackGame->mode.raceSettings.raceMode == 2 && g_TrackGame->eventManager->racesRun > 0) {
+        if (g_TrackGame->mode.raceSettings.raceMode == kRaceModeTournament && g_TrackGame->eventManager->racesRun > 0) {
             // By the championship points.
             for (i = 0; i < racer; i++) {
                 GridEntry entry;
@@ -485,7 +487,7 @@ void MultiPlayerDlg::SendStartMessage(short start) {
             message.fourStrokes[i] = g_TrackGame->mode.racers[i].fourStroke;
         }
     }
-    g_TrackGame->network->Send(0x83, &message, sizeof(message), g_TrackGame->network->localPlayer, 0);
+    g_TrackGame->network->Send(kNetLobbyStart, &message, sizeof(message), g_TrackGame->network->localPlayer, 0);
     if (start)
         FillRacerSlots();
 }
@@ -547,7 +549,7 @@ void MultiPlayerDlg::SendSettings() {
         memcpy(message.slots, slots->slots, sizeof(message.slots));
         message.trackName[0] = 0;
         strncat(message.trackName, game->mode.raceSettings.trackName, 0x3f);
-        g_TrackGame->network->Send(0xf, &message, sizeof(message),
+        g_TrackGame->network->Send(kNetLobbySettings, &message, sizeof(message),
                                                                    g_TrackGame->network->localPlayer, 0);
         s_UnknownStatic573c0c = 0;
     }
@@ -649,24 +651,24 @@ void FillTrackList(int largePictures, const char* picture, const char* listName,
         dialog = g_TrackGame->ui->gui->FindInputDialog();
     name[0] = 0;
     switch (g_TrackGame->mode.raceSettings.eventType) {
-    case 3:
+    case kEventSupercross:
         FillFileList(g_TrackGame->mode.trackDirectoryList, "Teraform\\SX", "*.env", "env", largePictures, picture,
                      listName, name, value, dialog, 0, 0);
         break;
-    case 1:
+    case kEventBaja:
         FillFileList(g_TrackGame->mode.trackDirectoryList, "Teraform\\Baja", "*.env", "env", largePictures, picture,
                      listName, name, value, dialog, g_TrackGame->mode.trackIndices[1], 0);
         break;
-    case 5:
+    case kEventEnduro:
         FillFileList(g_TrackGame->mode.trackDirectoryList, "Teraform\\Enduro", "*.env", "env", largePictures, picture,
                      listName, name, value, dialog, g_TrackGame->mode.trackIndices[5], 0);
         break;
-    case 0:
-    case 4:
+    case kEventStunt:
+    case kEventTag:
         FillFileList(g_TrackGame->mode.trackDirectoryList, (const char*)g_TrackGame->mode.currentSeriesDirectory,
                      "*.env", "env", largePictures, picture, listName, name, value, dialog, 0, append);
         break;
-    case 2:
+    case kEventNationals:
         FillFileList(g_TrackGame->mode.trackDirectoryList, "Teraform\\National", "*.env", "env", largePictures, picture,
                      listName, name, value, dialog, 0, 0);
         break;
@@ -802,7 +804,7 @@ void MultiPlayerDlg::SendChatLine() {
     if (strcmp(message.text, "")) {
         NetworkInterface* network = g_TrackGame->network;
         int player = network->localPlayer;
-        network->Send(0x85, &message, 0x4e, player, 0);
+        network->Send(kNetChat, &message, 0x4e, player, 0);
         edit->SetEditText("");
         AddChatLine(player, message.text);
     }
@@ -817,7 +819,7 @@ void MultiPlayerDlg::SendSystemChatLine(const char* text) {
     strncpy(message.text, text, count);
     message.text[count] = 0;
     g_TrackGame->network->Send(
-        0x92, &message, 0x4e, g_TrackGame->network->localPlayer, 0);
+        kNetSystemChat, &message, 0x4e, g_TrackGame->network->localPlayer, 0);
     AddChatLine(-1, message.text);
     guiUser->RequestFocus(FindControl("EditChat", kControlEditBox), 0, 0);
 }
@@ -829,7 +831,7 @@ void MultiPlayerDlg::RemoveLobbyPlayer(int index) {
         RemovePlayerMessage message;
         NetworkInterface* network = g_TrackGame->network;
         message.playerId = player;
-        network->Send(0x8e, &message, sizeof(message), network->localPlayer, player);
+        network->Send(kNetRemovePlayer, &message, sizeof(message), network->localPlayer, player);
         lobbySlots.FreeSlot(message.playerId);
     }
 }
@@ -840,7 +842,7 @@ void MultiPlayerDlg::RemoveLobbyPlayer(int index) {
 // parentheses VC6 loads TrackGame before the fild).
 int MultiPlayerDlg::OnNetworkMessage(int type, void* data, int from, int to, int flags) {
     int i;
-    if (from && type == 2) {
+    if (from && type == kNetPlayerState) {
         PlayerStateMessage* state = (PlayerStateMessage*)data;
         for (i = 0; i < 8; i++) {
             if (g_LobbyRemotePlayers[i].id != from)
@@ -899,7 +901,7 @@ int MultiPlayerDlg::OnNetworkMessage(int type, void* data, int from, int to, int
                 }
             }
         }
-    } else if (from && type == 0x83) {
+    } else if (from && type == kNetLobbyStart) {
         LobbyStartMessage* start = (LobbyStartMessage*)data;
         g_TrackGame->mode.raceSettings = start->raceSettings;
         g_TrackGame->mode.difficulty = start->difficulty;
@@ -920,7 +922,7 @@ int MultiPlayerDlg::OnNetworkMessage(int type, void* data, int from, int to, int
         } else {
             FollowTrackChange();
         }
-    } else if (from && type == 0xf) {
+    } else if (from && type == kNetLobbySettings) {
         LobbySettingsMessage* settings = (LobbySettingsMessage*)data;
         g_TrackGame->mode.raceSettings.timeLimitMinutes = settings->minutes;
         g_TrackGame->mode.raceSettings.eventType = settings->eventType;
@@ -945,10 +947,10 @@ int MultiPlayerDlg::OnNetworkMessage(int type, void* data, int from, int to, int
         strncat(g_TrackGame->mode.raceSettings.trackName, settings->trackName, 0x3f);
         memcpy(lobbySlots.slots, settings->slots, sizeof(lobbySlots.slots));
         FollowTrackChange();
-    } else if (from && type == 0x85) {
+    } else if (from && type == kNetChat) {
         AddChatLine(from, (const char*)data + 4);
         return 1;
-    } else if (from && type == 0x92) {
+    } else if (from && type == kNetSystemChat) {
         AddChatLine(-1, (const char*)data + 4);
         return 1;
     } else if (type == DPSYS_DESTROYPLAYERORGROUP) {
@@ -970,7 +972,7 @@ int MultiPlayerDlg::OnNetworkMessage(int type, void* data, int from, int to, int
                     list->SelectRow(selection);
             }
         }
-    } else if (from && type == 0x8e) {
+    } else if (from && type == kNetRemovePlayer) {
         RemovePlayerMessage* kick = (RemovePlayerMessage*)data;
         int player = g_TrackGame->network->localPlayer;
         if (kick->playerId == player) {
@@ -1077,9 +1079,9 @@ void MultiPlayerDlg::HandleEvent(DialogEvent* event) {
         g_TrackGame->mode.raceSettings.randomGates = 0;
         g_LobbyReadyBlockReason = g_TrackGame->network->isHost == 0;
         g_UnknownGlobal689e04 = 2;
-        if (g_TrackGame->mode.raceSettings.eventType == 4) {
+        if (g_TrackGame->mode.raceSettings.eventType == kEventTag) {
             g_UnknownGlobal689e04 = 0;
-            g_TrackGame->mode.raceSettings.raceMode = 0;
+            g_TrackGame->mode.raceSettings.raceMode = kRaceModePractice;
         } else {
             g_UnknownGlobal689e04 = 2;
         }
@@ -1336,7 +1338,7 @@ void MultiPlayerDlg::HandleEvent(DialogEvent* event) {
             g_TrackGame->mode.plateNumber = g_TrackGame->mode.lobbyRank;
         state.plateNumber = g_TrackGame->mode.plateNumber;
         state.sendTime = ReadClock();
-        g_TrackGame->network->Send(2, &state, sizeof(state),
+        g_TrackGame->network->Send(kNetPlayerState, &state, sizeof(state),
                                                                g_TrackGame->network->localPlayer, 0);
         break;
     }
@@ -1516,7 +1518,7 @@ int MPEventDlg::OnNetworkMessage(int type, void* data, int from, int to, int fla
         selectTrackByName = 1;
         UpdateBoundValues(0);
         UIListBox* list = static_cast<UIListBox*>(FindControl("OpponentsListBox", kControlListBox));
-        if (g_TrackGame->mode.raceSettings.eventType != 4 && list->rowCount - 1 != g_TrackGame->mode.maxOpponents) {
+        if (g_TrackGame->mode.raceSettings.eventType != kEventTag && list->rowCount - 1 != g_TrackGame->mode.maxOpponents) {
             list->RemoveAllRows();
             for (int i = 0; i <= g_TrackGame->mode.maxOpponents; i++) {
                 sprintf(text, "%d", i);
@@ -1527,7 +1529,7 @@ int MPEventDlg::OnNetworkMessage(int type, void* data, int from, int to, int fla
             else
                 list->SelectRow(count);
         }
-    } else if (from && type == 0xf) {
+    } else if (from && type == kNetLobbySettings) {
         ShowHostSettings();
         EnableChangeableControls();
     }
@@ -1546,7 +1548,7 @@ void MPEventDlg::ShowHostSettings() {
     list->SelectRowByData(g_TrackGame->mode.raceSettings.eventType);
     list = static_cast<UIDropDownList*>(FindControl("RaceModeDropDown", kControlDropDownList))->listPart;
     list->SelectRowByData(g_TrackGame->mode.raceSettings.raceMode);
-    if (g_TrackGame->mode.raceSettings.eventType == 4) {
+    if (g_TrackGame->mode.raceSettings.eventType == kEventTag) {
         FindControl("OpponentsControlBox", kControlStatic)->Show(0, 1);
         UIMultiState* check = static_cast<UIMultiState*>(FindControl("ChkTagBall", kControlMultiState));
         check->Show(1, 1);
@@ -1565,9 +1567,9 @@ void MPEventDlg::ShowHostSettings() {
         FindControl("ChkTagBall", kControlMultiState)->Show(0, 1);
         FindControl("ChkStuntMode", kControlMultiState)->Show(0, 1);
     }
-    if (g_TrackGame->mode.raceSettings.raceMode != 2)
+    if (g_TrackGame->mode.raceSettings.raceMode != kRaceModeTournament)
         g_TrackGame->mode.championshipInProgress = 0;
-    if (g_TrackGame->mode.raceSettings.eventType != 0 && g_TrackGame->mode.raceSettings.eventType != 4) {
+    if (g_TrackGame->mode.raceSettings.eventType != kEventStunt && g_TrackGame->mode.raceSettings.eventType != kEventTag) {
         UIControl* label = FindControl("LapsLabel", kControlStaticText);
         label->SetTextFromResource(g_TrackGame->resourceInstance, 0x929);
         UIListBox* laps = static_cast<UIListBox*>(FindControl("LapsListBox", kControlListBox));
@@ -1596,24 +1598,24 @@ void MPEventDlg::HandleEvent(DialogEvent* event) {
         RaceSettings* settings = &g_TrackGame->mode.raceSettings;
         UIListBox* list = static_cast<UIDropDownList*>(FindControl("EventTypeDropDown", kControlDropDownList))->listPart;
         g_TrackGame->LoadResourceString(0x13ed, text, 0x80);
-        list->AddRow(text, 1, 0);
+        list->AddRow(text, kEventBaja, 0);
         g_TrackGame->LoadResourceString(0x13ee, text, 0x80);
-        list->AddRow(text, 0, 0);
+        list->AddRow(text, kEventStunt, 0);
         g_TrackGame->LoadResourceString(0x13f0, text, 0x80);
-        list->AddRow(text, 5, 0);
+        list->AddRow(text, kEventEnduro, 0);
         g_TrackGame->LoadResourceString(0x13ef, text, 0x80);
-        list->AddRow(text, 2, 0);
+        list->AddRow(text, kEventNationals, 0);
         g_TrackGame->LoadResourceString(0x13f2, text, 0x80);
-        list->AddRow(text, 3, 0);
+        list->AddRow(text, kEventSupercross, 0);
         g_TrackGame->LoadResourceString(0x13f1, text, 0x80);
         list->SelectRowByData(settings->eventType);
         list = static_cast<UIDropDownList*>(FindControl("RaceModeDropDown", kControlDropDownList))->listPart;
         g_TrackGame->LoadResourceString(0x13f3, text, 0x80);
-        list->AddRow(text, 0, 0);
+        list->AddRow(text, kRaceModePractice, 0);
         g_TrackGame->LoadResourceString(0x13f4, text, 0x80);
-        list->AddRow(text, 1, 0);
+        list->AddRow(text, kRaceModeSingleEvent, 0);
         g_TrackGame->LoadResourceString(0x13f5, text, 0x80);
-        list->AddRow(text, 2, 1);
+        list->AddRow(text, kRaceModeTournament, 1);
         list->SelectRow(settings->raceMode);
         FindControl("ChkTagBall", kControlAny)->BindValue(&settings->tagBall);
         FindControl("ChkStuntMode", kControlAny)->BindValue(&settings->stuntMode);
@@ -1622,7 +1624,7 @@ void MPEventDlg::HandleEvent(DialogEvent* event) {
         ApplyEventType();
         EnableChangeableControls();
         UIListBox* opponents = static_cast<UIListBox*>(FindControl("OpponentsListBox", kControlListBox));
-        if (g_TrackGame->network->isHost && settings->eventType != 4 &&
+        if (g_TrackGame->network->isHost && settings->eventType != kEventTag &&
             opponents->rowCount - 1 != g_TrackGame->mode.maxOpponents) {
             opponents->RemoveAllRows();
             for (int i = 0; i <= g_TrackGame->mode.maxOpponents; i++) {
@@ -1685,7 +1687,7 @@ void MPEventDlg::HandleEvent(DialogEvent* event) {
         }
         break;
     case kDialogClose:
-        if (g_TrackGame->mode.raceSettings.eventType != 4) {
+        if (g_TrackGame->mode.raceSettings.eventType != kEventTag) {
             UIListBox* opponents = static_cast<UIListBox*>(FindControl("OpponentsListBox", kControlListBox));
             g_TrackGame->mode.raceSettings.multiplayerAiRacerCount = opponents->GetRowData(-1);
         } else
@@ -1722,15 +1724,15 @@ void MPEventDlg::EnableChangeableControls() {
     UIControl* lapsBox = FindControl("LapsControlBox", kControlStatic);
     UIControl* racesBox = FindControl("RacesControlBox", kControlStatic);
     switch (mode) {
-    case 0:
+    case kRaceModePractice:
         lapsBox->Show(0, 1);
         racesBox->Show(0, 1);
         break;
-    case 1:
+    case kRaceModeSingleEvent:
         lapsBox->Show(1, 1);
         racesBox->Show(0, 1);
         break;
-    case 2:
+    case kRaceModeTournament:
         lapsBox->Show(1, 1);
         racesBox->Show(1, 1);
         break;
@@ -1753,7 +1755,7 @@ void MPEventDlg::EnableChangeableControls() {
         races->AddRow(text, i - 1, 0);
     }
     races->SelectRowByData(selection);
-    if (g_TrackGame->mode.raceSettings.raceMode == 2 && g_TrackGame->mode.championshipInProgress) {
+    if (g_TrackGame->mode.raceSettings.raceMode == kRaceModeTournament && g_TrackGame->mode.championshipInProgress) {
         if (g_TrackGame->network->isHost) {
             opponentsLeft->Show(0, 1);
             opponentsRight->Show(0, 1);
@@ -1791,7 +1793,7 @@ void MPEventDlg::ApplyEventType() {
     FindControl("RacesListBox", kControlListBox);
     UIControl* label = FindControl("LapsLabel", kControlStaticText);
     label->SetTextFromResource(g_TrackGame->resourceInstance, 0x929);
-    if (type != 4) {
+    if (type != kEventTag) {
         FindControl("OpponentsControlBox", kControlStatic)->Show(1, 1);
         FindControl("ChkTagBall", kControlMultiState)->Show(0, 1);
         FindControl("ChkStuntMode", kControlMultiState)->Show(0, 1);
@@ -1800,9 +1802,9 @@ void MPEventDlg::ApplyEventType() {
         FindControl("ChkTagBall", kControlMultiState)->Show(1, 1);
         FindControl("ChkStuntMode", kControlMultiState)->Show(1, 1);
     }
-    if (type != 0 && type != 4) {
+    if (type != kEventStunt && type != kEventTag) {
         laps->RemoveAllRows();
-        for (int i = type == 2 || type == 3 ? 2 : 1; i <= 5; i++) {
+        for (int i = type == kEventNationals || type == kEventSupercross ? 2 : 1; i <= 5; i++) {
             sprintf(text, "%d", i);
             laps->AddRow(text, i, 0);
         }
@@ -1853,7 +1855,7 @@ void MPEventDlg::SyncValues(int apply) {
     if (!g_TrackGame->network || !g_TrackGame->network->isHost)
         return;
     if (apply) {
-        if (settings->eventType != 0 && settings->eventType != 4)
+        if (settings->eventType != kEventStunt && settings->eventType != kEventTag)
             settings->lapCount = static_cast<UIListBox*>(FindControl("LapsListBox", kControlListBox))->GetRowData(-1);
         else
             settings->timeLimitMinutes = (float)static_cast<UIListBox*>(FindControl("LapsListBox", kControlListBox))->GetRowData(-1);
@@ -1880,14 +1882,14 @@ void MPEventDlg::SyncValues(int apply) {
         list = static_cast<UIDropDownList*>(FindControl("RaceModeDropDown", kControlDropDownList))->listPart;
         settings->raceMode = list->GetRowData(-1);
         UIListBox* opponents = static_cast<UIListBox*>(FindControl("OpponentsListBox", kControlListBox));
-        if (settings->eventType != 4)
+        if (settings->eventType != kEventTag)
             g_TrackGame->mode.raceSettings.multiplayerAiRacerCount = opponents->GetRowData(-1);
         else
             g_TrackGame->mode.raceSettings.multiplayerAiRacerCount = 0;
     } else {
         static_cast<UIListBox*>(FindControl("RacesListBox", kControlListBox))->SelectRowByData(settings->races);
         UIListBox* laps = static_cast<UIListBox*>(FindControl("LapsListBox", kControlListBox));
-        if (settings->eventType != 0 && settings->eventType != 4)
+        if (settings->eventType != kEventStunt && settings->eventType != kEventTag)
             laps->SelectRowByData(settings->lapCount);
         else
             laps->SelectRowByData((int)settings->timeLimitMinutes);
@@ -1933,7 +1935,7 @@ void MPEventDlg::LoadTrackPicture(UIControl* picture, const char* directory, con
         return;
     }
     FileStream* stream = new(__FILE__, 0xa72) FileStream(g_ResourceManager);
-    if (g_TrackGame->mode.raceSettings.eventType == 1 || g_TrackGame->mode.raceSettings.eventType == 5)
+    if (g_TrackGame->mode.raceSettings.eventType == kEventBaja || g_TrackGame->mode.raceSettings.eventType == kEventEnduro)
         sprintf(file, "%s%02ds.tga", name, g_TrackGame->mode.raceSettings.trackNumber);
     else if (g_TrackGame->mode.GetSelectedSeries() == 1 || g_TrackGame->mode.GetSelectedSeries() == 5)
         sprintf(file, "%s01s.tga", name);
@@ -2181,7 +2183,7 @@ void MPBikeRiderDlg::PaintPlateNumber(int number) {
 int MPBikeRiderDlg::OnNetworkMessage(int type, void* data, int from, int to, int flags) {
     if (type == DPSYS_HOST) {
         EnableLargestOpponent();
-    } else if (from && type == 0xf) {
+    } else if (from && type == kNetLobbySettings) {
         ApplyLargestOpponentClass();
         EnableLargestOpponent();
     }
@@ -2427,7 +2429,7 @@ void MPOptionsDlg::HandleEvent(DialogEvent* event) {
 
 // 0x004f9570
 int MPOptionsDlg::OnNetworkMessage(int type, void* data, int from, int to, int flags) {
-    if (from && type == 0xf) {
+    if (from && type == kNetLobbySettings) {
         RefreshValues();
         EnableHostOptions();
     }
@@ -2447,7 +2449,7 @@ void MPOptionsDlg::RefreshValues() {
 void MPOptionsDlg::EnableHostOptions() {
     EnableGroup(0x3f3, g_TrackGame->network->isHost &&
                                      !g_TrackGame->mode.lobbyPresetFlags);
-    if (g_TrackGame->mode.raceSettings.eventType == 4)
+    if (g_TrackGame->mode.raceSettings.eventType == kEventTag)
         FindControl("ChkRecordRace", kControlAny)->SetEnabled(0);
     else
         FindControl("ChkRecordRace", kControlAny)->SetEnabled(1);

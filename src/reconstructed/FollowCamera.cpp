@@ -10,6 +10,7 @@
 
 #include <stdio.h>
 #include <string.h>
+#include "CameraState.h"
 
 // FollowCam.cpp's per-file vector constants: 0x0065b448, 0x0065b458,
 // 0x0065b468 and 0x0065b438, initialised by 0x00466f10..0x004670fb
@@ -88,8 +89,8 @@ FollowCamera::FollowCamera(int flags) : PCCamera(flags) {
     pointCount = 0;
     followHeight = 7.0f;
     subjectCellSize = 3.0f;
-    cameraState = 0;
-    SetCameraState(0);
+    cameraState = kCameraChase;
+    SetCameraState(kCameraChase);
     resumeEyePosition = eyePosition;
     savedCameraState = cameraState;
     resumeState = cameraState;
@@ -387,12 +388,12 @@ bool FollowCamera::ProcessCameraInput(bool active, float dt) {
             if (FOLLOWCAMERA_CONTROLS()->IsDeviceButtonDown(3, 2, kModifierCtrl, 0) && targetDistance > 0.0)
                 cachedTarget -= speed * viewDirection;
         }
-    } else if (cameraState != 3 && cameraState != 6 && cameraState != 7) {
+    } else if (cameraState != kCameraRider && cameraState != kCameraLookBack && cameraState != kCameraLookAtTarget) {
     float x;
     float y;
     float turn = dt * 30.0f;
     float speed = dt * 300.0f;
-    if (cameraState == 5) {
+    if (cameraState == kCameraBirdsEye) {
         if (FOLLOWCAMERA_KEY(0x48)) {
             eyePosition.y += speed;
             moved = true;
@@ -599,20 +600,20 @@ void FollowCamera::SetCameraState(int value) {
     ShowCameraStateName();
 
     switch (static_cast<unsigned int>(cameraState)) {
-        case 0:
+        case kCameraChase:
             ApplyState0Preset();
             break;
-        case 1:
+        case kCameraSlot:
             ApplyState1Preset();
             break;
-        case 2:
+        case kCameraSky:
             ApplyState2Preset();
             break;
-        case 3:
+        case kCameraRider:
             targetFieldOfView = state4FieldOfView;
             ApplyState3Preset();
             break;
-        case 4:
+        case kCameraUser:
             state4FieldOfView = targetFieldOfView;
             RestoreCameraPreset();
             break;
@@ -649,7 +650,7 @@ void FollowCamera::SetOverrideActive(unsigned char value) {
         if (current != 5) {
             savedCameraState = current;
             savedFieldOfView = targetFieldOfView;
-            cameraState = 5;
+            cameraState = kCameraBirdsEye;
         }
 
         isMovingTarget = 0;
@@ -675,12 +676,12 @@ Vector3 FollowCamera::GetStateFiveFollowPoint(float) {
 // 0x00464a80: the point the camera follows, by state.
 Vector3 FollowCamera::SelectFollowPoint(int a, bool flag, float dt) {
     Vector3 result;
-    if (cameraState == 5) {
+    if (cameraState == kCameraBirdsEye) {
         if (overrideActive)
             result = cachedTarget;
         else
             result = GetStateFiveFollowPoint(dt);
-    } else if (cameraState == 7) {
+    } else if (cameraState == kCameraLookAtTarget) {
         result = targetPoint;
         result.y += 3.0f;
     } else if (flag) {
@@ -700,11 +701,11 @@ Vector3 FollowCamera::SelectFollowPoint(int a, bool flag, float dt) {
 // sits +0x220 behind `base` at yaw +0x234 + +0x23c, raised by +0x2d4.
 Vector3 FollowCamera::ComputeCameraPosition(bool orbit, const Vector3& base, float dt) {
     Vector3 result;
-    if (cameraState == 5 || cameraState == 7) {
+    if (cameraState == kCameraBirdsEye || cameraState == kCameraLookAtTarget) {
         result = eyePosition;
     } else if (orbit) {
         float yaw = turnYaw + followYaw;
-        if (cameraState != 3) {
+        if (cameraState != kCameraRider) {
             Vector3 axis;
             axis.x = followHeading.z;
             axis.y = 0.0f;
@@ -727,7 +728,7 @@ Vector3 FollowCamera::ComputeCameraPosition(bool orbit, const Vector3& base, flo
         } else {
             result = GetOnboardEyePosition();
         }
-        if (!isCrashView && cameraState != 6) {
+        if (!isCrashView && cameraState != kCameraLookBack) {
             savedDistance = followDistance;
             savedPitch = followPitch;
             savedYaw = followYaw;
@@ -1052,20 +1053,20 @@ int FollowCamera::Tick(float dt) {
         LookAt(target);
         wasWide = FollowCameraAbs(followYaw) > 2.0f;
     }
-    if (cameraState != 6 && isCrashView && !IsSubjectCrashed()) {
+    if (cameraState != kCameraLookBack && isCrashView && !IsSubjectCrashed()) {
         isCrashView = 0;
         followDistance = savedDistance;
         followPitch = savedPitch;
         followYaw = savedYaw;
     }
     bool wide = FollowCameraAbs(followYaw) > 2.0f;
-    if (cameraState != 6 && !wasWide && wide)
+    if (cameraState != kCameraLookBack && !wasWide && wide)
         isBlending = 1;
     if (overrideActive)
         targetPoint = cachedTarget;
     else
         targetPoint = GetLeadTargetPoint(dt);
-    if (cameraState == 5) {
+    if (cameraState == kCameraBirdsEye) {
         float dx = eyePosition.x - targetPoint.x;
         float dy = eyePosition.y - targetPoint.y;
         float dz = eyePosition.z - targetPoint.z;
@@ -1086,7 +1087,7 @@ int FollowCamera::Tick(float dt) {
         positionEaseZ = new(__FILE__, 0x4b6) FollowCameraEase(position.z, 0.3f);
         EasePositionToward(position);
     }
-    if (cameraState == 5) {
+    if (cameraState == kCameraBirdsEye) {
         if (!overrideActive) {
             targetFieldOfView = (distanceForMinimumFov - targetDistance) / (distanceForMinimumFov - distanceForMaximumFov) *
                               (distanceFovMaximum - distanceFovMinimum) + distanceFovMinimum;
@@ -1097,7 +1098,7 @@ int FollowCamera::Tick(float dt) {
             if (moved)
                 targetFieldOfView = (targetFieldOfView - fieldOfView) * 0.75f + fieldOfView;
         }
-    } else if (cameraState == 7) {
+    } else if (cameraState == kCameraLookAtTarget) {
         float dx = eyePosition.x - target.x;
         if (dx < 0.0f) dx = -dx;
         float dz = eyePosition.z - target.z;
@@ -1107,8 +1108,8 @@ int FollowCamera::Tick(float dt) {
         if (targetFieldOfView > 70.0f) targetFieldOfView = 70.0f;
         fieldOfViewEase->Set(targetFieldOfView, FLT_MAX);
     } else if (following) {
-        if (cameraState != 3) {
-            if (cameraState == 4)
+        if (cameraState != kCameraRider) {
+            if (cameraState == kCameraUser)
                 SaveCameraPreset();
             isSettled = TrySettleOnPoint(position, wide, moved);
         }
@@ -1137,9 +1138,9 @@ int FollowCamera::Tick(float dt) {
             isBlending = moved;
         }
     }
-    if (savedCameraState == 6 || resumeState == 7) {
+    if (savedCameraState == kCameraLookBack || resumeState == kCameraLookAtTarget) {
         isSettled = 1;
-        if (resumeState == 7)
+        if (resumeState == kCameraLookAtTarget)
             resumeState = cameraState;
         else
             savedCameraState = cameraState;
@@ -1155,7 +1156,7 @@ int FollowCamera::Tick(float dt) {
     ClampPositionAboveGround(&smoothed);
     if (current) {
         float roll;
-        if (cameraState == 3 && following) {
+        if (cameraState == kCameraRider && following) {
             roll = GetRoll();
             HideSubject();
         } else {
@@ -1165,43 +1166,43 @@ int FollowCamera::Tick(float dt) {
         SetFrame(&smoothed, 0, 0, &roll, 0);
         LookAt(cachedTarget);
         if (IsTargetViewHeld()) {
-            if (cameraState != 7 && !isCrashView) {
+            if (cameraState != kCameraLookAtTarget && !isCrashView) {
                 resumeState = cameraState;
                 resumeFieldOfView = targetFieldOfView;
                 initialPitch = followPitch;
                 initialYaw = followYaw;
                 initialDistance = followDistance;
-                cameraState = 7;
+                cameraState = kCameraLookAtTarget;
                 resumeEyePosition = eyePosition;
                 LookAtTargetPoint();
                 fieldOfViewEase->Set(targetFieldOfView, FLT_MAX);
             }
-        } else if (cameraState == 7) {
+        } else if (cameraState == kCameraLookAtTarget) {
             cameraState = resumeState;
             followPitch = initialPitch;
             followYaw = initialYaw;
             followDistance = initialDistance;
             targetFieldOfView = resumeFieldOfView;
             eyePosition = resumeEyePosition;
-            resumeState = 7;
+            resumeState = kCameraLookAtTarget;
             fieldOfViewEase->Set(targetFieldOfView, FLT_MAX);
         }
-        if (cameraState != 5 && cameraState != 7) {
+        if (cameraState != kCameraBirdsEye && cameraState != kCameraLookAtTarget) {
             if (IsLookBackHeld()) {
-                if (cameraState != 6 && !isCrashView) {
+                if (cameraState != kCameraLookBack && !isCrashView) {
                     savedCameraState = cameraState;
                     initialPitch = followPitch;
                     initialYaw = followYaw;
                     initialDistance = followDistance;
-                    cameraState = 6;
+                    cameraState = kCameraLookBack;
                     savedFieldOfView = targetFieldOfView;
                     ApplyReverseViewPreset();
                     fieldOfViewEase->Set(targetFieldOfView, FLT_MAX);
                 }
-            } else if (cameraState == 6) {
+            } else if (cameraState == kCameraLookBack) {
                 cameraState = savedCameraState;
                 targetFieldOfView = savedFieldOfView;
-                savedCameraState = 6;
+                savedCameraState = kCameraLookBack;
                 followPitch = initialPitch;
                 followYaw = initialYaw;
                 followDistance = initialDistance;
@@ -1209,7 +1210,7 @@ int FollowCamera::Tick(float dt) {
 
             }
         }
-        if (g_TrackGame->paused || (cameraState != 5 && cameraState != 7)) {
+        if (g_TrackGame->paused || (cameraState != kCameraBirdsEye && cameraState != kCameraLookAtTarget)) {
             if (g_TrackGame->controlInterface->IsDeviceButtonDown(0xc7, 0, kModifierNone, 0)) {
                 targetFieldOfView -= 3.0f;
                 if (targetFieldOfView < minFieldOfView)
@@ -1240,7 +1241,7 @@ int FollowCamera::OnControlPress(ControlEvent* event, InputButtonState* entry) {
     if (Camera::OnControlPress(event, entry) || event->kind)
         return 0;
     if (g_TrackGame->allowFreezeCamera) {
-        if (TestInputEvent(0x21, 0, event, kModifierCtrl) && cameraState != 6) {
+        if (TestInputEvent(0x21, 0, event, kModifierCtrl) && cameraState != kCameraLookBack) {
             SetOverrideActive(g_TrackGame->paused);
             return 1;
         }
@@ -1254,23 +1255,23 @@ int FollowCamera::OnControlPress(ControlEvent* event, InputButtonState* entry) {
             return 1;
         }
     }
-    if (cameraState == 6 || cameraState == 7)
+    if (cameraState == kCameraLookBack || cameraState == kCameraLookAtTarget)
         return 0;
     int control = event->control;
     if (control == 0x52) {
-        if (cameraState == 5) {
+        if (cameraState == kCameraBirdsEye) {
             cameraState = savedCameraState;
             targetFieldOfView = savedFieldOfView;
         } else {
             savedCameraState = cameraState;
-            cameraState = 5;
+            cameraState = kCameraBirdsEye;
             savedFieldOfView = targetFieldOfView;
         }
         ShowCameraStateName();
         return 1;
     }
     if (control == 0x4c) {
-        if (cameraState == 5) {
+        if (cameraState == kCameraBirdsEye) {
             cameraState = savedCameraState;
             targetFieldOfView = savedFieldOfView;
             ShowCameraStateName();

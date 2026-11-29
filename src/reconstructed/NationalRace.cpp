@@ -11,6 +11,7 @@
 #include "../krusty2/vehicle/KrustyBikeCore.h"
 #include "TrackOverlay.h"
 #include "Krusty3DObjects.h"   // RunwayLights
+#include "RaceMode.h"
 
 // Reconstruction of D:\aardvark\VC\krusty2\NationalRace.cpp (literal
 // __FILE__ at 0x0056e338, used by slots 27 and 29): NationalRace,
@@ -72,7 +73,7 @@ void NationalRace::AttachOverlays() {
 // 0x004aaa70
 int NationalRace::Tick(float frameTime) {
     BaseQuarryEvent::Tick(frameTime);
-    if (g_TrackGame->mode.raceSettings.raceMode && g_TrackGame->mode.raceSettings.raceMode != 4 &&
+    if (g_TrackGame->mode.raceSettings.raceMode && g_TrackGame->mode.raceSettings.raceMode != kRaceModeGhostRace &&
         !g_TrackGame->uiInteractionBlocked && !finishTextShown) {
         if (raceView->localRacer->lapCount + 1 == g_TrackGame->mode.raceSettings.lapCount &&
             raceView->isRacing) {

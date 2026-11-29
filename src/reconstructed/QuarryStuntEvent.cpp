@@ -44,6 +44,8 @@
 #include "DirectPlayMessages.h"   // DPMsgDestroyPlayerOrGroup
 #include "KrustyBikeCameraFollow.h"
 #include "InputModifier.h"
+#include "RaceMode.h"
+#include "NetMessageType.h"
 
 // Reconstruction of D:\aardvark\VC\krusty2\QuarryStuntEvent.cpp (literal
 // __FILE__ at 0x00572154): BaseQuarryEvent, 0x004de2a0..0x004e1fa7, between
@@ -774,7 +776,7 @@ int BaseQuarryEvent::EstimateRaceBytes() {
             opponents = g_TrackGame->proCircuit->racerCount;
     } else {
         if (g_TrackGame->playerCount == 1) {
-            if (g_TrackGame->mode.raceSettings.raceMode == 4)
+            if (g_TrackGame->mode.raceSettings.raceMode == kRaceModeGhostRace)
                 opponents = 1;
             else
                 opponents = g_TrackGame->mode.raceSettings.aiRacerCount + 1;
@@ -871,7 +873,7 @@ void BaseQuarryEvent::CreateOverlays() {
         sprintf(message, "TextQueueOverlay not created.\n");
 
     if (textQueue) {
-        if (g_TrackGame->mode.raceSettings.eventType == 1 || g_TrackGame->mode.raceSettings.eventType == 5)
+        if (g_TrackGame->mode.raceSettings.eventType == kEventBaja || g_TrackGame->mode.raceSettings.eventType == kEventEnduro)
             g_TrackGame->sceneObject->ReadCurrentSceneName(
                 name, g_TrackGame->sceneObject->sceneFile, g_TrackGame->mode.raceSettings.trackNumber);
         else
@@ -1301,9 +1303,9 @@ int BaseQuarryEvent::OnNetworkMessage(int type, void* data, int from, int to, in
         TextQueueMessage message(buffer, 3.25f);
         textQueue->AppendMessage(&message);
         raceView->HandlePlayerLeft(leave->playerId);
-        if (g_TrackGame->mode.raceSettings.raceMode == 2)
+        if (g_TrackGame->mode.raceSettings.raceMode == kRaceModeTournament)
             g_TrackGame->eventManager->RemovePlayer(leave->playerId);
-    } else if (from && type == 0x89) {
+    } else if (from && type == kNetLeaveRace) {
         char text[0x80];
         char buffer[0x80];
         g_TrackGame->LoadResourceString(0xbd5, text, 0x80);
@@ -1311,7 +1313,7 @@ int BaseQuarryEvent::OnNetworkMessage(int type, void* data, int from, int to, in
         TextQueueMessage message(buffer, 3.25f);
         textQueue->AppendMessage(&message);
         raceView->HandlePlayerLeft(from);
-        if (g_TrackGame->mode.raceSettings.raceMode == 2)
+        if (g_TrackGame->mode.raceSettings.raceMode == kRaceModeTournament)
             g_TrackGame->eventManager->RemovePlayer(from);
     }
     return 0;

@@ -80,6 +80,8 @@ class BikeNetworkConnectionsTests(unittest.TestCase):
                     headers += ['VCR.h']
                 if stem == 'EventManager':
                     headers += ['TrackGame.h']
+                if stem == 'Net':
+                    headers += ['NetMessageType.h']
                 extracted = output / (stem + '.cpp')
                 extracted.write_text('#define WIN32_LEAN_AND_MEAN\n#include <string.h>\n' + ''.join(
                     '#include "%s"\n' % (ROOT / 'src/reconstructed' / header).as_posix()

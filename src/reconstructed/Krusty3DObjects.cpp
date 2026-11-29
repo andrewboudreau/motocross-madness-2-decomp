@@ -22,6 +22,7 @@
 #include "TextureMap.h"
 #include "ResourceEntry.h"
 #include "InputModifier.h"
+#include "RaceMode.h"
 
 // Per-TU vector constants: Krusty3DObjects.cpp's four dynamic initializers
 // (.CRT$XCU 0x00566260..0x0056626c, code 0x0048d640..0x0048d77b) build
@@ -300,8 +301,8 @@ int VisualCue::Tick(float frameTime) {
         }
     }
     switch (g_TrackGame->mode.raceSettings.eventType) {
-    case 2:
-    case 3: {
+    case kEventNationals:
+    case kEventSupercross: {
         if (!cueView->raceTrack)
             { isVisible = 0; return 1; }
         if (cueView->localRacer->onTrack) {
@@ -322,8 +323,8 @@ int VisualCue::Tick(float frameTime) {
         arcadeModel->Scale(scale, scale, scale);
         return 1;
     }
-    case 1:
-    case 5: {
+    case kEventBaja:
+    case kEventEnduro: {
         UNKNOWN_PLACE_CUE();
         KrustyBike* ref = g_TrackGame->bajaEnduroEvent->raceView->raceCamera->krustyBike;
         if (!ref)
@@ -334,7 +335,7 @@ int VisualCue::Tick(float frameTime) {
         scale = modelScale;
         break;
     }
-    case 0: {
+    case kEventStunt: {
         if (!cycleCues || cueRacerCount <= 1)
             { isVisible = 0; return 1; }
         isVisible = 1;
@@ -352,7 +353,7 @@ int VisualCue::Tick(float frameTime) {
         arcadeModel->Scale(scale, scale, scale);
         return 1;
     }
-    case 4: {
+    case kEventTag: {
         UNKNOWN_PLACE_CUE();
         if (g_TrackGame->mode.raceSettings.tagBall) {
             Vector3 target;

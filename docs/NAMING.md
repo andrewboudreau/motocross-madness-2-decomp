@@ -5221,3 +5221,63 @@ ReadLight 2102/2102. DrawSelection gives 1834/1834, and audit_bindings
 reports 0 findings. The reduced-prelude tests that compile extracted
 bodies now include the new headers (device_button_query, input_provider,
 gui_show_dialog, krusty_ui_create, leave_race_menu).
+
+### Race modes, event types, camera states and network messages (2026-11-28)
+
+Second pass, with the same rule: a small header per enum, included only by
+the units that spell its values, while the struct fields stay `int`. The
+strings cited below are LANG.DLL resources, as dumped from
+`work/game/MCM2_ISO_Europe/GAME/LANG.DLL`. That ISO's MCM2.EXE hash is not the
+one in `work/game/mcm2.exe`, but the ids line up with the retail
+`LoadResourceString` call sites quoted here.
+
+| Enum (header) | Field / API and values | Evidence | Tier |
+| --- | --- | --- | --- |
+| `RaceMode` (RaceMode.h) | `raceSettings.raceMode`: 0 Practice, 1 Single Event, 2 Tournament, 4 Ghost Race | The "RaceModeDropDown" rows in SPEventDlg::HandleEvent (0x0044d950) and MPEventDlg::HandleEvent (0x004f6370) pair each row value with string 0x13f3..0x13f6. Ghost Race is offered in single player only. No row carries 3. | 1 |
+| `EventType` (RaceMode.h) | `raceSettings.eventType`: 0 Stunt, 1 Baja, 2 Nationals, 3 Supercross, 4 Tag, 5 Enduro | The "EventTypeDropDown" rows pair 0x13ee "Stunt Event", 0x13ed "Baja Race", 0x13ef "Nationals Race", 0x13f2 "Supercross Race" and 0x13f0 "Enduro Race" with their values. MainDlg::HandleEvent (0x0044b200) matches the buttons to the Teraform\Quarries/Baja/National/SX/Enduro directories. 4 is Moto-Tag (0x13f1 "Moto-Tag Event"): MPEventDlg shows ChkTagBall/ChkStuntMode for it, and KrustyBikeCamera::Tick (0x00497e20) takes the tagEvent view. | 1 |
+| `CameraState` (CameraState.h) | `FollowCamera::cameraState` (+0x244) and its saved/resume copies: 0 Chase, 1 Slot, 2 Sky, 3 Rider, 4 User, 5 Bird's-Eye; 6 look back, 7 look at target | For 0..5, KrustyBikeCamera::ShowCameraStateName (0x004982c0) shows string 0x13b9 + state ("Chase Cam" .. "Bird's-Eye Cam"). SetCameraState (0x00466e50) applies presets 0..3 and RestoreCameraPreset for 4. For 6 and 7, Tick enters the state while IsLookBackHeld (control slot 55) or IsTargetViewHeld (slot 56) is down, calls ApplyReverseViewPreset or LookAtTargetPoint, and restores the previous state on release. | 1 for 0..5; 2 for 6/7, names provisional |
+| `NetMessageType` (NetMessageType.h) | Type byte of `NetworkInterface::Send` (0x004ac830) and `SendRaw` (0x004ad280), and the `type` that OnNetworkMessage receives: 0x01, 0x02, 0x0a, 0x0d, 0x0f, 0x13, 0x40, 0x4b, 0x83..0x87, 0x89, 0x8e, 0x92, 0xcc..0xcf; bit `kNetGuaranteed` 0x80 | Each value is named after its sender and receiver, which the header cites per value. For example, 0x86 is EventManager::SendRacerResults (0x0045f9a0), 0x8e is RemoveLobbyPlayer (0x004f3a10), whose receiver shows 0x13d1 "The host has removed you.", and 0xcf is NetFile::SendNextChunk (0x004ab1b0). Send passes types with bit 0x80 to SendGuaranteed (0x004acbc0), and HandleReceivedMessage (0x004afa90) answers them with 0x40. Bit 0x20 (the routing trailer cleared by StripMessageTrailer 0x004abd40) is described there but not given its own enumerator. | 2, names provisional |
+
+Converted spellings, counting code only:
+- RaceMode: 139 in 14 units.
+- EventType: 196 in 13 units. These include the SPEventDlg/MPEventDlg `AddRow` rows next to their strings.
+- CameraState: 67 in 7 units, mostly FollowCamera.cpp.
+- NetMessageType: 44 in 9 units, covering Send/SendRaw first arguments, receiver tests and the 0x80 bit tests in Net.cpp/NetThread.cpp.
+
+Messages from player 0 carry DPSYS ids and keep their DirectPlayMessages.h names.
+
+#### Deferred
+
+- BikeRace.cpp spells RaceMode, EventType and CameraState but not
+  NetMessageType. Adding NetMessageType.h as a third header moves
+  CreateRacers (0x00419970). Its OnNetworkMessage tests (`type == 1`, 13,
+  10, 0x85, 0x84) and the `Send(0x84, ...)` start stamp therefore stay
+  numeric.
+- `!raceMode`/`raceMode` truth tests (BikeAI.cpp and others) stay as
+  written. They test "not practice" without naming a value.
+- `series` (ProCircuit/ProCircuitProcs `circuit->series`, `SelectSeries`,
+  `savedSettings.series`) is a separate field. It indexes `schedules[]` and
+  `seriesDirectories[]`, and its values coincide with EventType for Baja,
+  Nationals, Supercross and Enduro. Retail never compares the two, so
+  EventType is not applied to it.
+- Surface/material kinds: the retail strings name parameters
+  ("SurfaceTraction", "SurfaceDrag", "SurfaceFriction", "GenerateDirt") and
+  model sections ("Material#%i", "LOD %i - Surface %i"). None of them names
+  a kind value, so no enum is added.
+- DIK key codes and EAX properties stay numeric, for the reasons given in
+  the first pass.
+
+#### Proof
+
+The whole game was rebuilt, and objcmp `--norm` against the pre-change build
+reports 251 compared and 0 differing. win4.sh gives Render3D 3173/3173,
+FillFileList 2258/2258, AddCircuitRow 756/756, CreateRacers 13400/13428 and
+ReadLight 2102/2102. DrawSelection gives 1834/1834, and audit_bindings reports
+14,506 bindings and 0 findings. DlgProcs, SelectGamePicProcs and
+ProCircuitProcs take RaceMode.h, and the first two also take
+NetMessageType.h; all three objects stay identical. Reduced-prelude tests
+that compile extracted bodies now include the header they spell:
+NetMessageType.h in bike_network_connections (NetworkInterface::Send), and
+RaceMode.h in followed_racer_collisions, followed_racer_picker_behavior,
+nextbike_connections, stats_standings_draw (BikeRace::NextBike),
+leave_race_menu_behavior and race_detail_connections.

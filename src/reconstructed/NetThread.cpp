@@ -10,6 +10,7 @@
 #include "Net.h"
 #include "NetThread.h"
 #include "DirectPlayMessages.h"
+#include "NetMessageType.h"
 
 #define NET_LOCK(cs) ((CRITICAL_SECTION*)&(cs))
 #define NET_DPERR_BUFFERTOOSMALL 0x8877001e
@@ -72,7 +73,7 @@ unsigned int __stdcall ReceiveThreadProc(void* arg)
                                    > net->keepAliveTimeout) {
                             int message[2];
                             message[1] = player->id;
-                            net->Send(0xcc, message, 8, net->localPlayer, 0);
+                            net->Send(kNetPlayerTimedOut, message, 8, net->localPlayer, 0);
                             net->RemovePlayer(player->id);
                         }
                     }
@@ -81,7 +82,7 @@ unsigned int __stdcall ReceiveThreadProc(void* arg)
                 EnterCriticalSection(NET_LOCK(net->keepAliveLock));
                 int message[2];
                 message[1] = net->localPlayer;
-                net->Send(0x4b, message, 8, net->localPlayer, 0);
+                net->Send(kNetKeepAlive, message, 8, net->localPlayer, 0);
                 net->ResendPending((float)(s_KeepAliveTime - s_LastKeepAliveTime) / 1000.0f);
                 s_LastKeepAliveTime = s_KeepAliveTime;
                 float interval = net->keepAliveInterval;
@@ -234,14 +235,14 @@ void HandleReceivedMessage(unsigned char* data, unsigned int size, int from, int
         if (*(int*)data == DPSYS_HOST)
             g_TrackGame->network->isHost = 1;
     } else {
-        if (type & 0x80) {
+        if (type & kNetGuaranteed) {
             short ack[2];
             ack[1] = *(short*)(data + 2);
             int sender = g_TrackGame->network->localPlayer;
             g_TrackGame->network->SendRaw(
-                0x40, ack, 4, *(short*)(data + 2), sender, from, 0, 0);
+                kNetAcknowledge, ack, 4, *(short*)(data + 2), sender, from, 0, 0);
         }
-        if (type == 0x4b) {
+        if (type == kNetKeepAlive) {
             unsigned char* message = data;
             EnterCriticalSection(NET_LOCK(g_TrackGame->network->keepAliveLock));
             NetPlayer* player = g_TrackGame->network->FindPlayer(*(int*)(message + 4));
@@ -249,14 +250,14 @@ void HandleReceivedMessage(unsigned char* data, unsigned int size, int from, int
                 player->lastKeepAliveTime = ReadClock();
             LeaveCriticalSection(NET_LOCK(g_TrackGame->network->keepAliveLock));
             return;
-        } else if (type == 0xcc) {
+        } else if (type == kNetPlayerTimedOut) {
             if (*(int*)(data + 4) == g_TrackGame->network->localPlayer)
                 g_TrackGame->network->StopKeepAlive();
-        } else if (type == 0xcd) {
+        } else if (type == kNetFileHeader) {
             NetFileHeader* header = (NetFileHeader*)data;
             NetFile* file = new(__FILE__, 484) NetFile;
             file->BeginReceive(from, header);
-        } else if (type == 0xcf) {
+        } else if (type == kNetFileChunk) {
             NetFileChunk* chunk = (NetFileChunk*)data;
             for (int i = 0; i < g_TrackGame->network->files.m_count; i++) {
                 NetFile* file = g_TrackGame->network->files.Get(i);
@@ -264,7 +265,7 @@ void HandleReceivedMessage(unsigned char* data, unsigned int size, int from, int
                     file->ReceiveChunk(from, chunk);
             }
             return;
-        } else if (type == 0xce) {
+        } else if (type == kNetFileRemove) {
             for (int i = 0; i < g_TrackGame->network->files.m_count; i++) {
                 NetFile* file = g_TrackGame->network->files.Get(i);
                 if (file->sourceId == from) {

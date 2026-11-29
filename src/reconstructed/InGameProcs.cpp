@@ -17,6 +17,9 @@
 #include "EventManager.h"
 #include "../krusty2/vehicle/KrustyBikeCore.h"
 #include "MenuId.h"
+#include "RaceMode.h"
+#include "CameraState.h"
+#include "NetMessageType.h"
 
 // The 0x14-byte message 0x89 that a network player sends when it leaves
 // (EventManager slot 24 marks the sender done).
@@ -40,7 +43,7 @@ void ExitDlg::HandleEvent(DialogEvent* event) {
             }
         } else if (!_stricmp("ButLeft", event->controlName)) {
             BikeRace* view = g_TrackGame->eventManager->FindRaceView();
-            if (view && g_TrackGame->mode.raceSettings.raceMode == 4 && view->ghostLap > 0) {
+            if (view && g_TrackGame->mode.raceSettings.raceMode == kRaceModeGhostRace && view->ghostLap > 0) {
                 ChoiceDlg* dialog = new(__FILE__, 66) ChoiceDlg;
                 guiManager->ShowDialog(dialog, 0, kShowModalGrab, 0,
                                                   this, 0, 0, 1);
@@ -58,7 +61,7 @@ void ExitDlg::HandleEvent(DialogEvent* event) {
                         strncpy(message.playerName, name, count);
                         message.playerName[count] = 0;
                         g_TrackGame->network->Send(
-                            0x89, &message, sizeof(message), player, 0);
+                            kNetLeaveRace, &message, sizeof(message), player, 0);
                     }
                 }
                 guiManager->ShowCursors(0);
@@ -77,7 +80,7 @@ void ExitDlg::HandleEvent(DialogEvent* event) {
         control->SetTextFromResource(g_TrackGame->resourceInstance, 0x13da);
         BikeRace* view = g_TrackGame->eventManager->FindRaceView();
         if (g_TrackGame->network || view->localRacer->hasFinished ||
-            g_TrackGame->mode.raceSettings.raceMode == 4)
+            g_TrackGame->mode.raceSettings.raceMode == kRaceModeGhostRace)
             control->Show(0, 1);
         control = FindControl("ButLeft", kControlButton);
         control->SetTextFromResource(g_TrackGame->resourceInstance, 0x13db);
@@ -233,7 +236,7 @@ void VCRDlg::HandleEvent(DialogEvent* event) {
             }
         } else if (!_stricmp("ButCamera", event->controlName)) {
             TrackGameViewOwner* owner = g_TrackGame->eventManager->FindRaceMode();
-            if (owner->raceCamera->cameraState == 5) {
+            if (owner->raceCamera->cameraState == kCameraBirdsEye) {
                 owner->raceCamera->cameraState = owner->raceCamera->savedCameraState;
                 owner->raceCamera->targetFieldOfView = owner->raceCamera->savedFieldOfView;
                 owner->raceCamera->ShowCameraStateName();

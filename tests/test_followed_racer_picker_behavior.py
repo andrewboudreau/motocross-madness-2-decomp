@@ -98,7 +98,7 @@ class FollowedRacerPickerBehaviorTests(unittest.TestCase):
             start = source.index('KrustyBike* BikeRace::NextBike(int* iterator) {')
             end = source.index('\n}\n', start) + 3
             helper_file = output / 'iterator.cpp'
-            helper_file.write_text('#include "BikeRaceCore.h"\n#include "TrackGame.h"\n'
+            helper_file.write_text('#include "BikeRaceCore.h"\n#include "TrackGame.h"\n#include "RaceMode.h"\n'
                 'class ActualBikeRace : public BikeRace {public:KrustyBike* NextBike(int*);};\n' +
                 source[start:end].replace('BikeRace::NextBike', 'ActualBikeRace::NextBike'))
             helper_path, helper = compile_source(helper_file, 'iterator')

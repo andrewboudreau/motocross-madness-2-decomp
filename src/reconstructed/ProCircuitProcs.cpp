@@ -19,6 +19,7 @@
 #include "OptionProcs.h"
 #include "BackgroundImage.h"
 #include "Camera.h"
+#include "RaceMode.h"
 
 // d3drm.dll's D3DRMVectorRotate (declared as in FollowCamera.h): rotates
 // `vector` about `axis` by `theta`.
@@ -454,12 +455,12 @@ void PCCentralDlg::HandleEvent(DialogEvent* event)
             g_TrackGame->eventManager->ResetEntries();
             if (_stricmp("Start", event->controlName) == 0) {
                 g_TrackGame->mode.raceSettings.eventType = circuit->series;
-                g_TrackGame->mode.raceSettings.raceMode = 1;
+                g_TrackGame->mode.raceSettings.raceMode = kRaceModeSingleEvent;
                 g_TrackGame->mode.raceSettings.lapCount = circuit->schedules[circuit->series].laps;
                 g_TrackGame->mode.raceSettings.aiRacerCount = circuit->racerCount - 1;
             } else {
                 g_TrackGame->mode.raceSettings.eventType = circuit->series;
-                g_TrackGame->mode.raceSettings.raceMode = 0;
+                g_TrackGame->mode.raceSettings.raceMode = kRaceModePractice;
                 g_TrackGame->mode.raceSettings.aiRacerCount = 0;
             }
             g_TrackGame->mode.SelectSeries(g_TrackGame->mode.raceSettings.eventType);
@@ -1447,7 +1448,7 @@ void PCBonusTrackDlg::HandleEvent(DialogEvent* event)
         if (_stricmp("ButAccept", event->controlName) == 0) {
             g_TrackGame->eventManager->ResetEntries();
             g_TrackGame->mode.raceSettings.eventType = circuit->series;
-            g_TrackGame->mode.raceSettings.raceMode = 1;
+            g_TrackGame->mode.raceSettings.raceMode = kRaceModeSingleEvent;
             g_TrackGame->mode.raceSettings.lapCount = circuit->schedules[circuit->series].laps;
             g_TrackGame->mode.raceSettings.aiRacerCount = circuit->racerCount - 1;
             g_TrackGame->mode.raceSettings.treeCollision = 1;

@@ -30,6 +30,8 @@
 #include "RaceStatus.h"
 #include "SelectGamePicProcs.h"
 #include "TextureMap.h"
+#include "RaceMode.h"
+#include "CameraState.h"
 
 // A truncating copy into a `size`-byte buffer (as DlgProcs.cpp); retail
 // evaluates `source` once for the length and again for the copy.
@@ -187,7 +189,7 @@ BikeRace::BikeRace(int flags) : GraphicsTest(flags) {
 // own and remote.
 static inline int CountRaceRacers() {
     if (g_TrackGame->playerCount == 1) {
-        if (g_TrackGame->mode.raceSettings.raceMode == 4) {
+        if (g_TrackGame->mode.raceSettings.raceMode == kRaceModeGhostRace) {
             return g_TrackGame->playerCount;
         }
         return g_TrackGame->mode.raceSettings.aiRacerCount + 1;
@@ -345,8 +347,8 @@ BikeRace* BikeRace::Create(void* owner, ParticleManager* particles, LightManager
                         thirtySecondMan->collisionObject = 0;
                     }
                 }
-                if (g_TrackGame->mode.raceSettings.raceMode != 0 &&
-                    g_TrackGame->mode.raceSettings.raceMode != 4 && thirtySecondMan) {
+                if (g_TrackGame->mode.raceSettings.raceMode != kRaceModePractice &&
+                    g_TrackGame->mode.raceSettings.raceMode != kRaceModeGhostRace && thirtySecondMan) {
                     thirtySecondMan->modelNode->SetPositionVec3(point);
                     thirtySecondMan->modelNode->SetAxesPtr((const Vec3*)&direction, (const Vec3*)&kVec3YAxis, 1, 0);
                 }
@@ -361,7 +363,7 @@ BikeRace* BikeRace::Create(void* owner, ParticleManager* particles, LightManager
                     point = position;
                 }
                 terrain->QueryGround(reinterpret_cast<TerrainVec3*>(&point), reinterpret_cast<TerrainVec3*>(&normal), 0, 0);
-                if (g_TrackGame->mode.raceSettings.eventType == 3) {
+                if (g_TrackGame->mode.raceSettings.eventType == kEventSupercross) {
                     startGate =
                         raceScene->FindEntryByFileName("StartGate.slb", &startGateEntry);
                     if (startGate) {
@@ -371,8 +373,8 @@ BikeRace* BikeRace::Create(void* owner, ParticleManager* particles, LightManager
                             startGate->collisionObject = 0;
                         }
                     }
-                    if (g_TrackGame->mode.raceSettings.raceMode != 0 &&
-                        g_TrackGame->mode.raceSettings.raceMode != 4) {
+                    if (g_TrackGame->mode.raceSettings.raceMode != kRaceModePractice &&
+                        g_TrackGame->mode.raceSettings.raceMode != kRaceModeGhostRace) {
                         if (startGate) {
                             startGate->modelNode->SetPositionVec3(point);
                             startGate->modelNode->SetAxesPtr((const Vec3*)&direction, (const Vec3*)&kVec3YAxis, 1, 0);
@@ -425,8 +427,8 @@ BikeRace* BikeRace::Create(void* owner, ParticleManager* particles, LightManager
             girlPosition.y += height;
             boxPosition.y += height;
 
-            if (g_TrackGame->mode.raceSettings.raceMode != 0 &&
-                g_TrackGame->mode.raceSettings.raceMode != 4) {
+            if (g_TrackGame->mode.raceSettings.raceMode != kRaceModePractice &&
+                g_TrackGame->mode.raceSettings.raceMode != kRaceModeGhostRace) {
                 sprintf(modelName, "%s\\%s", "Res", "FlagGirl.mcf");
                 flagGirl = new(__FILE__, 0x26f) D3DIMSoultreeCharacter(1);
                 AppendChild(flagGirl->LoadCharacter((int)renderContext, modelName, lights, textures, 1, 1),
@@ -469,8 +471,8 @@ BikeRace* BikeRace::Create(void* owner, ParticleManager* particles, LightManager
         if (!AppendChild((GameObject*)digitCounter, -1))
             return 0;
     }
-    if (g_TrackGame->mode.raceSettings.eventType != 4 &&
-        g_TrackGame->mode.raceSettings.raceMode != 4 &&
+    if (g_TrackGame->mode.raceSettings.eventType != kEventTag &&
+        g_TrackGame->mode.raceSettings.raceMode != kRaceModeGhostRace &&
         (g_TrackGame->playerCount > 1 || g_TrackGame->mode.raceSettings.aiRacerCount > 0)) {
         sprintf(name, "%s\\%s", "Res", "youind.slt");
         ArcadeObject* marker = new(__FILE__, 0x2a9) ArcadeObject(g_TrackGame->mode.playerIndicator);
@@ -481,7 +483,7 @@ BikeRace* BikeRace::Create(void* owner, ParticleManager* particles, LightManager
         ((ArcadeObject*)youIndicator)->StartSpin(axis, 75.0f);
         ((ArcadeObject*)youIndicator)->arcadeModel->Scale(0.6f, 0.6f, 0.6f);
     }
-    if (g_TrackGame->mode.raceSettings.raceMode == 4) {
+    if (g_TrackGame->mode.raceSettings.raceMode == kRaceModeGhostRace) {
         vcrFile = new(__FILE__, 0x2b6) VCRFile(1, 2);
         if (g_TrackGame->mode.ghostFile[0]) {
             vcrFile->Load(g_TrackGame->mode.ghostFile, "VCRgtemp.dat");
@@ -502,7 +504,7 @@ BikeRace* BikeRace::Create(void* owner, ParticleManager* particles, LightManager
                 AppendChild(replayVcr, -1);
             }
             savedCameraState = raceCamera->cameraState;
-            raceCamera->SetCameraState(1);
+            raceCamera->SetCameraState(kCameraSlot);
         }
     }
     g_TrackGame->ui->StepProgressBar();
@@ -520,7 +522,7 @@ BikeRace* BikeRace::Create(void* owner, ParticleManager* particles, LightManager
         terrain->QueryGround(reinterpret_cast<TerrainVec3*>(&point), 0, 0, 0);
         thirtySecondMan->modelNode->SetPositionVec3(point);
     }
-    if (g_TrackGame->playingReplay && g_TrackGame->mode.raceSettings.raceMode != 4 &&
+    if (g_TrackGame->playingReplay && g_TrackGame->mode.raceSettings.raceMode != kRaceModeGhostRace &&
         g_TrackGame->useReplayTape) {
         if (g_TrackGame->ui->playingDemo) {
             DemoDlg* dialog = new(__FILE__, 0x2fb) DemoDlg;
@@ -533,7 +535,7 @@ BikeRace* BikeRace::Create(void* owner, ParticleManager* particles, LightManager
     }
     if (replayVcr && !g_TrackGame->playingReplay) {
         g_TrackGame->ui->StepProgressBar();
-        if (g_TrackGame->mode.raceSettings.raceMode == 4) {
+        if (g_TrackGame->mode.raceSettings.raceMode == kRaceModeGhostRace) {
             COPY_TEXT(ghostFileRecorded, "VCRghost.dat", 0x104);
             replayVcr->OpenRecording(RecorderCallback, 0, ghostFileRecorded, vcrFile);
             if (ghostVcr) {
@@ -553,7 +555,7 @@ BikeRace* BikeRace::Create(void* owner, ParticleManager* particles, LightManager
         AppendChild(replayVcr, -1);
         isRecording = 1;
     }
-    if (g_TrackGame->playerCount == 1 && g_TrackGame->mode.raceSettings.raceMode != 4) {
+    if (g_TrackGame->playerCount == 1 && g_TrackGame->mode.raceSettings.raceMode != kRaceModeGhostRace) {
         int count = g_TrackGame->mode.raceSettings.aiRacerCount;
         localRacer->SetSpawnProtection(1, localRacer->GetSpawnProtectionDuration(), 0);
         for (int i = 0; i < count; i++)
@@ -596,7 +598,7 @@ BikeRace* BikeRace::Create(void* owner, ParticleManager* particles, LightManager
         }
     } else {
         painter->PaintNumber(reinterpret_cast<D3DIMSoultreeObject*>(localRacer->modelNode), g_TrackGame->mode.plateNumber);
-        if (g_TrackGame->mode.raceSettings.raceMode == 4) {
+        if (g_TrackGame->mode.raceSettings.raceMode == kRaceModeGhostRace) {
             painter->PaintNumber(reinterpret_cast<D3DIMSoultreeObject*>(aiRacers[0]->modelNode), g_TrackGame->mode.plateNumber);
         } else {
             for (int i = 0; i < g_TrackGame->mode.raceSettings.aiRacerCount; i++)
@@ -697,7 +699,7 @@ int BikeRace::CreateRacers(void* owner, LightManager* lights, TextureContext* te
             racerCount = g_TrackGame->mode.raceSettings.aiRacerCount + g_TrackGame->playerCount;
         }
     } else {
-        if (g_TrackGame->mode.raceSettings.raceMode == 4)
+        if (g_TrackGame->mode.raceSettings.raceMode == kRaceModeGhostRace)
             racerCount = 1;
         else
             racerCount = CountRaceRacers();
@@ -706,7 +708,7 @@ int BikeRace::CreateRacers(void* owner, LightManager* lights, TextureContext* te
             replayVcr->header.racerCount = racerCount;
     }
     if (g_TrackGame->playingReplay || g_TrackGame->playerCount == 1) {
-        if (g_TrackGame->mode.raceSettings.raceMode == 2) {
+        if (g_TrackGame->mode.raceSettings.raceMode == kRaceModeTournament) {
             RankByPoints(ranking);
             for (int i = 0; i < racerCount; i++) {
                 for (int j = 0; j < racerCount; j++) {
@@ -772,7 +774,7 @@ int BikeRace::CreateRacers(void* owner, LightManager* lights, TextureContext* te
                                                              0x3f);
             ((D3DIMSoultreeObject*)localRacer->riderCharacter->modelNode)->ReplaceMaterialTexture(0, ownRiderTexture, textures);
         }
-        if (g_TrackGame->mode.raceSettings.raceMode == 1) {
+        if (g_TrackGame->mode.raceSettings.raceMode == kRaceModeSingleEvent) {
             id = 1;
             aiRacers = (KrustyBike**)DebugMalloc(
                 (g_TrackGame->proCircuit->racerCount - 1) * sizeof(KrustyBike*), __FILE__,
@@ -889,7 +891,7 @@ int BikeRace::CreateRacers(void* owner, LightManager* lights, TextureContext* te
         localRacer->fourStroke = (char)((BikeEngineSetup*)g_TrackGame->mode.garageOptions)->fourStroke;
         localRacer->plateNumber = plate;
         if ((replayVcr && g_TrackGame->useReplayTape && !g_TrackGame->playingReplay) ||
-            g_TrackGame->mode.raceSettings.raceMode == 4) {
+            g_TrackGame->mode.raceSettings.raceMode == kRaceModeGhostRace) {
             replayVcr->SetRacer(0, 0, recordIndex++, g_TrackGame->mode.profileName, bikeFile,
                                                riderFile, bikeTexture, riderTexture, localRacer->engineSize,
                                                (unsigned char)localRacer->fourStroke, plate);
@@ -1060,7 +1062,7 @@ int BikeRace::CreateRacers(void* owner, LightManager* lights, TextureContext* te
 
     int fromEvent = 0;
     if ((g_TrackGame->playingReplay && replayVcr->header.racerCount > 1) || g_TrackGame->playerCount == 1) {
-        if (g_TrackGame->mode.raceSettings.raceMode == 4) {
+        if (g_TrackGame->mode.raceSettings.raceMode == kRaceModeGhostRace) {
             // The ghost.
             aiRacers = new(__FILE__, 0x674) KrustyBike*[1];
             WriteRelativePositions(&position, &direction, event, order[0]);
@@ -1124,7 +1126,7 @@ int BikeRace::CreateRacers(void* owner, LightManager* lights, TextureContext* te
                     } else {
                         engineSize = UiBike(bikes[n]).engineSize;
                         fourStroke = UiBike(bikes[n]).fourStroke;
-                        if (g_TrackGame->mode.raceSettings.eventType == 0)
+                        if (g_TrackGame->mode.raceSettings.eventType == kEventStunt)
                             RandomSkill(skill, aiSettings[5], aiSettings[6]);
                         else
                             RandomSkill(skill, aiSettings[0], aiSettings[1]);
@@ -1186,7 +1188,7 @@ int BikeRace::CreateRacers(void* owner, LightManager* lights, TextureContext* te
                                                        (unsigned char)aiRacers[n]->fourStroke, plate);
                 }
                 id++;
-                if (g_TrackGame->mode.raceSettings.raceMode == 2 &&
+                if (g_TrackGame->mode.raceSettings.raceMode == kRaceModeTournament &&
                     g_TrackGame->mode.raceSettings.races > 0 &&
                     !g_TrackGame->eventManager->racesRun) {
                     strcpy(EventAi(n).bikeTexture, bikeTexture);
@@ -1424,7 +1426,7 @@ int BikeRace::Tick(float frameTime) {
             if (g_TrackGame->mode.joystickOn) {
                 localRacer->UpdateForceFeedback();
             }
-            if (g_TrackGame->mode.raceSettings.raceMode == 4) {
+            if (g_TrackGame->mode.raceSettings.raceMode == kRaceModeGhostRace) {
                 unsigned short lap = (unsigned short)localRacer->lapCount;
                 if (ghostLap != lap && (!startBeforeFinish || lap > 0)) {
                     RestartReplay();
@@ -1670,20 +1672,20 @@ int BikeRace::Tick(float frameTime) {
                             }
                         }
                         switch (g_TrackGame->mode.raceSettings.eventType) {
-                        case 2:
+                        case kEventNationals:
                             chatOverlay = (ChatOverlay*)g_TrackGame->nationalEvent->chatOverlay;
                             break;
-                        case 3:
+                        case kEventSupercross:
                             chatOverlay = (ChatOverlay*)g_TrackGame->supercrossEvent->chatOverlay;
                             break;
-                        case 0:
+                        case kEventStunt:
                             chatOverlay = (ChatOverlay*)g_TrackGame->quarryEvent->chatOverlay;
                             break;
-                        case 1:
-                        case 5:
+                        case kEventBaja:
+                        case kEventEnduro:
                             chatOverlay = (ChatOverlay*)g_TrackGame->bajaEnduroEvent->chatOverlay;
                             break;
-                        case 4:
+                        case kEventTag:
                             chatOverlay = (ChatOverlay*)g_TrackGame->tagEvent->chatOverlay;
                             break;
                         }
@@ -1695,8 +1697,8 @@ int BikeRace::Tick(float frameTime) {
                     Track* track = raceTrack;
                     if ((track != 0 || gateList != 0 || camera == 0) && isRacing && !restartPending &&
                         localRacer != 0) {
-                        int keepRacing = g_TrackGame->mode.raceSettings.raceMode == 0 ||
-                                         g_TrackGame->mode.raceSettings.raceMode == 4;
+                        int keepRacing = g_TrackGame->mode.raceSettings.raceMode == kRaceModePractice ||
+                                         g_TrackGame->mode.raceSettings.raceMode == kRaceModeGhostRace;
                         if (!g_TrackGame->playingReplay) {
                             if (camera == 1 || camera == 5) {
                                 UpdateGateRace(&statusList, gateList, g_TrackGame->frameTime,
@@ -2056,8 +2058,8 @@ void BikeRace::NextCameraTarget(int forward, int racers, int objects) {
         return;
     }
     KrustyBikeCamera* camera = raceCamera;
-    if ((camera->overrideActive || camera->cameraState == 7) &&
-        (camera->cameraState != 7 || racers || objects)) {
+    if ((camera->overrideActive || camera->cameraState == kCameraLookAtTarget) &&
+        (camera->cameraState != kCameraLookAtTarget || racers || objects)) {
         return;
     }
     if (camera->vehicleMode != racers) {
@@ -2071,7 +2073,7 @@ void BikeRace::NextCameraTarget(int forward, int racers, int objects) {
         int others;
         if (g_TrackGame->playerCount > 1) {
             others = g_TrackGame->networkAiRacerCount;
-        } else if (g_TrackGame->mode.raceSettings.raceMode == 4) {
+        } else if (g_TrackGame->mode.raceSettings.raceMode == kRaceModeGhostRace) {
             others = 1;
         } else {
             others = g_TrackGame->mode.raceSettings.aiRacerCount;
@@ -2260,26 +2262,26 @@ int BikeRace::OnControlPress(ControlEvent* event, InputButtonState* entry) {
                 TextQueueMessage* message = new (__FILE__, 0xcdd) TextQueueMessage(text, 3.25f);
                 TextQueueOverlay* overlay;
                 switch (g_TrackGame->mode.raceSettings.eventType) {
-                case 2:
+                case kEventNationals:
                     overlay = g_TrackGame->nationalEvent->textQueue;
                     if (overlay != 0 && message != 0) {
                         overlay->ReplaceHeadMessage(message);
                     }
                     break;
-                case 0:
+                case kEventStunt:
                     overlay = g_TrackGame->quarryEvent->textQueue;
                     if (overlay != 0 && message != 0) {
                         overlay->ReplaceHeadMessage(message);
                     }
                     break;
-                case 1:
-                case 5:
+                case kEventBaja:
+                case kEventEnduro:
                     overlay = g_TrackGame->bajaEnduroEvent->textQueue;
                     if (overlay != 0 && message != 0) {
                         overlay->ReplaceHeadMessage(message);
                     }
                     break;
-                case 4:
+                case kEventTag:
                     overlay = g_TrackGame->tagEvent->textQueue;
                     if (overlay != 0 && message != 0) {
                         overlay->ReplaceHeadMessage(message);
@@ -2592,7 +2594,7 @@ KrustyBike* BikeRace::NextBike(int* iterator) {
             return 0;
         }
     } else {
-        int count = g_TrackGame->mode.raceSettings.raceMode == 4 ? 1 : g_TrackGame->mode.raceSettings.aiRacerCount;
+        int count = g_TrackGame->mode.raceSettings.raceMode == kRaceModeGhostRace ? 1 : g_TrackGame->mode.raceSettings.aiRacerCount;
         if (*iterator > count + 1) {
             *iterator = 0;
             return 0;
@@ -2637,13 +2639,13 @@ void BikeRace::RestartRace(int mode, char* path, char* description) {
     int iterator = 0;
     Vector3 position;
     Vector3 direction;
-    if (startGate != 0 && g_TrackGame->mode.raceSettings.raceMode != 0 &&
-        g_TrackGame->mode.raceSettings.raceMode != 4) {
+    if (startGate != 0 && g_TrackGame->mode.raceSettings.raceMode != kRaceModePractice &&
+        g_TrackGame->mode.raceSettings.raceMode != kRaceModeGhostRace) {
         startGate->Enable();
     }
     int positions[11];
     int order[11];
-    if (g_TrackGame->mode.raceSettings.raceMode == 2) {
+    if (g_TrackGame->mode.raceSettings.raceMode == kRaceModeTournament) {
         RankByPoints(order);
         for (int i = 0; i < racerCount; i++) {
             for (int j = 0; j < racerCount; j++) {
@@ -2834,7 +2836,7 @@ void BikeRace::ResetStartCountdown() {
         return;
     }
     int mode = g_TrackGame->mode.raceSettings.raceMode;
-    if (mode != 0 && mode != 4) {
+    if (mode != kRaceModePractice && mode != kRaceModeGhostRace) {
         if (thirtySecondMan != 0) {
             startCountdown = 8.2f;
             thirtySecondMan->Enable();
@@ -2924,8 +2926,8 @@ void BikeRace::WriteRelativePositions(Vector3* a, Vector3* b, void* reference, i
         return;
     }
     switch (g_TrackGame->mode.raceSettings.eventType) {
-    case 2:
-    case 3: {
+    case kEventNationals:
+    case kEventSupercross: {
         if (hasStartProbe) {
             a->x = startProbe.center.x;
             a->z = startProbe.center.z;
@@ -2972,7 +2974,7 @@ void BikeRace::WriteRelativePositions(Vector3* a, Vector3* b, void* reference, i
         *a = AddCall(ScaleCall(gridSlotStep, (float)count), gridFirstSlot);
         break;
     }
-    case 0:
+    case kEventStunt:
         *a = raceScene->defaultStartPosition;
         *b = Normalize(raceScene->defaultStartDirection);
         if (count <= 0) {
@@ -2985,8 +2987,8 @@ void BikeRace::WriteRelativePositions(Vector3* a, Vector3* b, void* reference, i
         gridSlotStep = ScaleCall(Vector3(b->z, 0.0f, -b->x), 20.0f);
         *a = AddCall(ScaleCall(gridSlotStep, (float)count), gridFirstSlot);
         break;
-    case 1:
-    case 5: {
+    case kEventBaja:
+    case kEventEnduro: {
         RaceGateEvent* owner = (RaceGateEvent*)reference;
         Vector3 direction = owner->gateSources[owner->gateCount - 1].direction;
         direction.y = 0.0f;
@@ -3009,7 +3011,7 @@ void BikeRace::WriteRelativePositions(Vector3* a, Vector3* b, void* reference, i
         *a = AddCall(ScaleCall(gridSlotStep, (float)count), gridFirstSlot);
         break;
     }
-    case 4:
+    case kEventTag:
         *a = raceScene->defaultStartPosition;
         *b = Normalize(raceScene->defaultStartDirection);
         if (count <= 0) {
@@ -3052,7 +3054,7 @@ int BikeRace::RecordFrame(int kind, void* data, int flag, int recorderId, int* k
             g_TrackGame->ui->demoEnded = 1;
             return 1;
         }
-        if (g_TrackGame->mode.raceSettings.raceMode == 4) {
+        if (g_TrackGame->mode.raceSettings.raceMode == kRaceModeGhostRace) {
             return 1;
         }
         replayTime = replayVcr->header.lengthSeconds;
@@ -3159,7 +3161,7 @@ int BikeRace::RecordFrame(int kind, void* data, int flag, int recorderId, int* k
         RacerStateMessage* state = (RacerStateMessage*)data;
         KrustyBike* racer = localRacer;
         if (recorderId == racer->netId && (unsigned char)racer->aiKind == state->racerIndex) {
-            if (g_TrackGame->mode.raceSettings.raceMode == 4) {
+            if (g_TrackGame->mode.raceSettings.raceMode == kRaceModeGhostRace) {
                 racer = aiRacers[0];
             }
             if (racer == 0) {
@@ -3167,7 +3169,7 @@ int BikeRace::RecordFrame(int kind, void* data, int flag, int recorderId, int* k
             }
             racer->hasFullState = 1;
             KbBikeNetState* oldest;
-            if (g_TrackGame->mode.raceSettings.raceMode == 4) {
+            if (g_TrackGame->mode.raceSettings.raceMode == kRaceModeGhostRace) {
                 oldest = racer->states[2];
             } else {
                 oldest = racer->states[3];
@@ -3211,7 +3213,7 @@ int BikeRace::RecordFrame(int kind, void* data, int flag, int recorderId, int* k
                 (unsigned char)aiRacers[i]->aiKind == state->racerIndex) {
                 aiRacers[i]->hasFullState = 1;
                 KbBikeNetState* oldest;
-                if (g_TrackGame->mode.raceSettings.raceMode == 4) {
+                if (g_TrackGame->mode.raceSettings.raceMode == kRaceModeGhostRace) {
                     oldest = aiRacers[i]->states[2];
                 } else {
                     oldest = aiRacers[i]->states[3];
@@ -3258,14 +3260,14 @@ int BikeRace::RecordFrame(int kind, void* data, int flag, int recorderId, int* k
         }
         KrustyBike* racer = localRacer;
         if (recorderId == racer->netId && (unsigned char)racer->aiKind == message->racerIndex) {
-            if (g_TrackGame->mode.raceSettings.raceMode == 4) {
+            if (g_TrackGame->mode.raceSettings.raceMode == kRaceModeGhostRace) {
                 racer = aiRacers[0];
             }
             if (racer == 0 || !racer->hasFullState) {
                 return 0;
             }
             KbBikeNetState* oldest;
-            if (g_TrackGame->mode.raceSettings.raceMode == 4) {
+            if (g_TrackGame->mode.raceSettings.raceMode == kRaceModeGhostRace) {
                 oldest = racer->states[2];
             } else {
                 oldest = racer->states[3];
@@ -3283,7 +3285,7 @@ int BikeRace::RecordFrame(int kind, void* data, int flag, int recorderId, int* k
             return 1;
         }
         int i = 0;
-        if (g_TrackGame->mode.raceSettings.raceMode == 4) {
+        if (g_TrackGame->mode.raceSettings.raceMode == kRaceModeGhostRace) {
             return 1;
         }
         for (; i < g_TrackGame->mode.raceSettings.aiRacerCount; i++) {
@@ -3575,7 +3577,7 @@ void BikeRace::SetDetailLevel(int level) {
     g_ActiveLodSettings = g_TrackGame->bladeRenderer ? g_BladeLodSettings : g_NonBladeLodSettings;
     ((D3DIMSoultreeObject*)localRacer->modelNode)->ApplyLodSettings(level);
     ((D3DIMSoultreeObject*)localRacer->riderCharacter->modelNode)->ApplyLodSettings(level);
-    if (g_TrackGame->mode.raceSettings.raceMode != 4) {
+    if (g_TrackGame->mode.raceSettings.raceMode != kRaceModeGhostRace) {
         for (int i = 0; i < g_TrackGame->mode.raceSettings.aiRacerCount; i++) {
             ((D3DIMSoultreeObject*)aiRacers[i]->modelNode)->ApplyLodSettings(level);
             ((D3DIMSoultreeObject*)aiRacers[i]->riderCharacter->modelNode)->ApplyLodSettings(level);

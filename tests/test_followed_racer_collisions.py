@@ -22,7 +22,7 @@ GROUPS={
               [('DebugRealloc','?DebugRealloc@@',0x4a2ec0,256),('DebugMemcpy','?DebugMemcpy@@',0x4a3120,35)]),
  'announce':(SOURCES[0],'#include "BikeRace.h"\n#include "TrackGame.h"\n#include "vehicle/KrustyBikeCore.h"\n',
              [('TrackGameViewOwner::AnnounceFollowedRacer','?AnnounceFollowedRacer@',0x4a9f90,113)]),
- 'iterator':('src/reconstructed/BikeRace.cpp','#include "BikeRaceCore.h"\n#include "TrackGame.h"\n',
+ 'iterator':('src/reconstructed/BikeRace.cpp','#include "BikeRaceCore.h"\n#include "TrackGame.h"\n#include "RaceMode.h"\n',
              [('BikeRace::NextBike','?NextBike@BikeRace',0x4204e0,162)])}
 
 @unittest.skipUnless(os.name=='nt' and os.environ.get('VC6_ROOT') and os.environ.get('MCM2_EXE'),'requires native VC6 and private retail')

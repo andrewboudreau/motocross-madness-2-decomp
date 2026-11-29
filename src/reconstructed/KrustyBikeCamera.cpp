@@ -8,6 +8,8 @@
 #include "../krusty2/vehicle/KrustyBikeCore.h"
 #include "../krusty2/tire/Tire.h"
 #include "InputModifier.h"
+#include "RaceMode.h"
+#include "CameraState.h"
 
 // The four Math3D vector constants (.CRT$XCU 159-162, initialisers
 // 0x004986b0..0x004987eb, after the last method): 0x0067c3c8, 0x0067c3d8,
@@ -77,20 +79,20 @@ static bool s_networkStartViewActive;
 int KrustyBikeCamera::Tick(float frameTime) {
     if (!raceView) {
         switch (g_TrackGame->mode.raceSettings.eventType) {
-            case 2:
+            case kEventNationals:
                 raceView = g_TrackGame->nationalEvent->raceView;
                 break;
-            case 3:
+            case kEventSupercross:
                 raceView = g_TrackGame->supercrossEvent->raceView;
                 break;
-            case 0:
+            case kEventStunt:
                 raceView = g_TrackGame->quarryEvent->raceView;
                 break;
-            case 1:
-            case 5:
+            case kEventBaja:
+            case kEventEnduro:
                 raceView = g_TrackGame->bajaEnduroEvent->raceView;
                 break;
-            case 4:
+            case kEventTag:
                 raceView = g_TrackGame->tagEvent->raceView;
                 break;
         }
@@ -151,7 +153,7 @@ unsigned char KrustyBikeCamera::IsTargetViewHeld() {
         targetPointCached = pressed;
         targetHeadingCached = pressed;
     }
-    if (cameraState == 7)
+    if (cameraState == kCameraLookAtTarget)
         return pressed;
     if (pressed && (!vehicleMode || (krustyBike->airborne &&
                                      krustyBike->rearWheel->penetration < -2.0f &&
@@ -163,7 +165,7 @@ unsigned char KrustyBikeCamera::IsTargetViewHeld() {
 // 0x00498130: +0x308 from the fov/zoom ratio and the bike's +0x43c.
 void KrustyBikeCamera::UpdateTurnYaw(bool flag) {
     float ratio = fieldOfView / maxFieldOfView;
-    if (cameraState != 3) {
+    if (cameraState != kCameraRider) {
         if (vehicleMode && !flag &&
             (!krustyBike->hasFinished || g_TrackGame->playerCount > 1))
             turnYaw = ratio * krustyBike->turnRate * 0.42f;
@@ -206,7 +208,7 @@ void KrustyBikeCamera::SaveCameraState() {
 // except in state 6.
 void KrustyBikeCamera::ShowCameraStateName() {
     TextQueueOverlay* target = g_TrackGame->eventManager->FindTextQueue();
-    if (target && cameraState != 6) {
+    if (target && cameraState != kCameraLookBack) {
         char text[260];
         g_TrackGame->LoadResourceString(cameraState + 0x13B9, text, 0x80);
         TextQueueMessage message(text, 1.5f);
@@ -247,12 +249,12 @@ Vector3 KrustyBikeCamera::GetStateFiveFollowPoint(float dt) {
 // view flags are set.
 Vector3 KrustyBikeCamera::SelectFollowPoint(int a, bool flag, float dt) {
     Vector3 result;
-    if (cameraState == 5) {
+    if (cameraState == kCameraBirdsEye) {
         if (overrideActive)
             result = cachedTarget;
         else
             result = GetStateFiveFollowPoint(dt);
-    } else if (cameraState == 7) {
+    } else if (cameraState == kCameraLookAtTarget) {
         result = targetPoint;
         result.y += 3.0f;
     } else if (raceView->replayPaused || raceView->replayStepFrame) {

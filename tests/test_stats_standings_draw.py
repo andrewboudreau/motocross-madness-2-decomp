@@ -41,7 +41,7 @@ INDIRECT = {0x519cbe:'dword ptr [edx + 0x44]', 0x519cd0:'dword ptr [0x550070]',
             0x519dc9:'dword ptr [ecx + 0x68]', 0x519dfa:'dword ptr [eax + 0x24]'}
 # Each extraction is checked against both complete retail and the actual full TU.
 HELPER_GROUPS = [
-    ('iteration', '#include "BikeRaceCore.h"\n#include "TrackGame.h"\n',
+    ('iteration', '#include "BikeRaceCore.h"\n#include "TrackGame.h"\n#include "RaceMode.h"\n',
      [('BikeRace', 'KrustyBike* BikeRace::NextBike(', 0x4204e0, 162)]),
     ('format', '#include <stdio.h>\n#include "Track.h"\n',
      [('Track', 'void FormatMinutesSeconds(', 0x518640, 67)]),

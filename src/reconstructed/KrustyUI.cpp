@@ -29,6 +29,7 @@
 #include "TrackRecordDlg.h"
 #include "UIControlType.h"
 #include "DialogShowFlags.h"
+#include "RaceMode.h"
 
 // The four per-file vector constants (see src/krusty2/math/Math3D.h):
 // 0x0067c418, 0x0067c428, 0x0067c458 and 0x0067c3f8, initialised by
@@ -529,7 +530,7 @@ void KrustyUI::OpenMenu(int menu) {
                 OpenCareerDialog();
                 return;
             }
-            if (g_TrackGame->mode.raceSettings.raceMode == 1) {
+            if (g_TrackGame->mode.raceSettings.raceMode == kRaceModeSingleEvent) {
                 dialog = new(__FILE__, 760) PCLastRaceDlg;
                 gui->ShowDialog(dialog, kMenu88e, kShowModal, 0, 0, 0, 0, 1);
             } else {
@@ -850,7 +851,7 @@ int KrustyUI::AddEntry(int directoryIndex, int scene, int series, const char* na
 // 0x0049bbb0
 void KrustyUI::RecordRaceResults() {
     RaceSettings* settings = &g_TrackGame->mode.raceSettings;
-    if (settings->eventType == 1 && settings->randomGates)
+    if (settings->eventType == kEventBaja && settings->randomGates)
         return;
     RecordHighScoreTable(0);
     int mode = g_TrackGame->mode.raceSettings.eventType;
@@ -875,8 +876,8 @@ void KrustyUI::RecordHighScoreTable(int table) {
         return;
     g_TrackGame->highScores->extensionIndex = table;
     switch (g_TrackGame->mode.raceSettings.eventType) {
-    case 1:
-    case 5:
+    case kEventBaja:
+    case kEventEnduro:
         sprintf(name, "%s%d", g_TrackGame->mode.raceSettings.trackName,
                 g_TrackGame->mode.raceSettings.trackNumber);
         break;

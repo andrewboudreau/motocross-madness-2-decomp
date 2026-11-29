@@ -32,6 +32,7 @@ PRELUDE = '''#include "GUIManager.h"
 #include "EventManager.h"
 #include "UIDialog.h"
 #include "DialogShowFlags.h"
+#include "RaceMode.h"
 #include <windows.h>
 #include <imm.h>
 '''

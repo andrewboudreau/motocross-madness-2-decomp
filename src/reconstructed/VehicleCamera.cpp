@@ -5,6 +5,7 @@
 #include "../krusty2/motion/CollisionCharacter.h"
 #include "TrackGame.h"
 #include "../krusty2/tire/Tire.h"
+#include "CameraState.h"
 
 // The four Math3D vector constants (.CRT$XCU 336-339, initialisers
 // 0x0052ced0..0x0052d00b): 0x0068a728, 0x0068a738, 0x0068a748 and
@@ -161,8 +162,8 @@ void VehicleCamera::SelectNextCameraState() {
     if (vehicleMode && vehicle && vehicle->crashState)
         return;
     if (!vehicleMode) {
-        cameraState = 0;
-        SetCameraState(0);
+        cameraState = kCameraChase;
+        SetCameraState(kCameraChase);
     } else {
         FollowCamera::SelectNextCameraState();
     }
@@ -317,7 +318,7 @@ static inline Tire* PickCameraWheel(Vehicle* vehicle) {
 Vector3 VehicleCamera::ComputeLookAheadPoint(unsigned char a, float dt) {
     float distance;
     float offset;
-    if (cameraState != 3) {
+    if (cameraState != kCameraRider) {
         Vector3 velocity = GetTargetVelocity();
         float along = velocity.z * followHeading.z + (velocity.x * followHeading.x + velocity.y * followHeading.y);
         distance = AngleWeight(followYaw) * AngleWeight(followPitch);
@@ -339,7 +340,7 @@ Vector3 VehicleCamera::ComputeLookAheadPoint(unsigned char a, float dt) {
     if (isCrashView)
         distance *= 0.8f;
     Vector3 direction;
-    if (cameraState == 3) {
+    if (cameraState == kCameraRider) {
         Vector3 side;
         side.x = followHeading.z;
         side.y = 0.0f;
@@ -351,7 +352,7 @@ Vector3 VehicleCamera::ComputeLookAheadPoint(unsigned char a, float dt) {
         D3DRMVectorRotate(&direction, &followHeading, (Vector3*)&kVec3YAxis, turnYaw * 0.7f);
     }
     Vector3* scaled = &direction;
-    if (cameraState != 6) {
+    if (cameraState != kCameraLookBack) {
         float scale = distance * lookAheadDistance;
         scaled->x *= scale;
         scaled->y *= scale;
@@ -388,7 +389,7 @@ Vector3 VehicleCamera::ComputeLookAheadPoint(unsigned char a, float dt) {
 // scaled by dt (at most 0.2) while the camera is free to follow.
 Vector3 VehicleCamera::GetLeadTargetPoint(float dt) {
     Vector3 result = TargetPoint();
-    if (cameraState != 7 && !g_TrackGame->paused) {
+    if (cameraState != kCameraLookAtTarget && !g_TrackGame->paused) {
         if (vehicleMode) {
             if (!vehicle->crashState) {
                 float lead = 0.2f < dt ? 0.2f : dt;
@@ -422,7 +423,7 @@ float VehicleCamera::GetCrashYaw() {
 // 0x0052cc00: +0x308 from the fov/zoom ratio and the vehicle's +0x43c.
 void VehicleCamera::UpdateTurnYaw(bool flag) {
     float ratio = fieldOfView / maxFieldOfView;
-    if (cameraState != 3) {
+    if (cameraState != kCameraRider) {
         if (!flag && vehicleMode)
             turnYaw = ratio * vehicle->turnRate * 0.3f;
         else
@@ -439,7 +440,7 @@ void VehicleCamera::UpdateTurnYaw(bool flag) {
 // final `return false` tail, where retail materialises the 0 in al
 // (`xor al, al; mov [esi+0x277], al`) and keeps a separate final tail.
 bool VehicleCamera::TrySettleOnPoint(const Vector3& point, bool enable, bool force) {
-    if (cameraState == 6)
+    if (cameraState == kCameraLookBack)
         return true;
     if (enable) {
         if (vehicleMode) {

@@ -9,6 +9,7 @@
 #include "TrackGame.h"
 #include "Net.h"
 #include "DirectPlayMessages.h"
+#include "NetMessageType.h"
 
 #define NET_LOCK(cs) ((CRITICAL_SECTION*)&(cs))
 
@@ -290,7 +291,7 @@ void NetFile::SendNextChunk()
     chunk.byteCount = count;
     memcpy(chunk.data, data + offset, count);
     chunk.index = chunksDone;
-    g_TrackGame->network->Send(0xcf, &chunk, sizeof(chunk), 0,
+    g_TrackGame->network->Send(kNetFileChunk, &chunk, sizeof(chunk), 0,
                                                              destination);
     chunksDone++;
     if (chunksDone >= chunkCount) {
@@ -944,7 +945,7 @@ int NetworkInterface::Send(int type, void* data, int size, int from, int to)
 {
     if (!from)
         from = localPlayer;
-    if (type & 0x80) {
+    if (type & kNetGuaranteed) {
         SendGuaranteed(type, data, size, from);
     } else if (connectionMode == 3 && !isHost) {
         int target = to;
@@ -1225,7 +1226,7 @@ void NetworkInterface::DispatchMessages(float elapsed)
             if (MessageAt(messages, offset).from && !FindPlayer(MessageAt(messages, offset).from) &&
                 GetPlayerName(MessageAt(messages, offset).from, name))
                 AddPlayer(MessageAt(messages, offset).from, name);
-            if (MessageAt(messages, offset).type == 0x40) {
+            if (MessageAt(messages, offset).type == kNetAcknowledge) {
                 AcknowledgeMessage(*(short*)(MessageAt(messages, offset).data + 2));
             } else {
                 g_TrackGame->OnNetworkMessage(
@@ -1325,7 +1326,7 @@ int NetworkInterface::SendRaw(int type, void* data, int size, short sequence,
     unsigned char* message = (unsigned char*)data;
     long result;
     message[0] = (unsigned char)type;
-    if (type & 0x80)
+    if (type & kNetGuaranteed)
         *(short*)(message + 2) = sequence;
     if (extra) {
         message[0] = (unsigned char)(type | 0x20);

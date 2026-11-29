@@ -9,6 +9,7 @@
 #include "TrackGame.h"
 #include "EventManager.h"
 #include "Parser.h"
+#include "RaceMode.h"
 
 unsigned int ReadClock();   // 0x004bfa80: milliseconds
 
@@ -73,7 +74,7 @@ int MSZoneInterface::ReadLobbyPreset(int* flags)
         g_TrackGame->mode.raceSettings.treeCollision = 1;
         g_TrackGame->mode.raceSettings.riderCollision = 1;
         g_TrackGame->mode.raceSettings.aiRacerCount = 0;
-        g_TrackGame->mode.raceSettings.raceMode = 1;
+        g_TrackGame->mode.raceSettings.raceMode = kRaceModeSingleEvent;
         g_TrackGame->mode.raceSettings.races = 0;
         g_TrackGame->mode.raceSettings.shortTimeLimit = 0;
         g_TrackGame->mode.raceSettings.lapCount = 5;
@@ -150,7 +151,7 @@ int MSZoneInterface::ReportRaceToZone()
             players[i].position = raceStatus.records[i].position;
             strcpy(players[i].name, g_TrackGame->eventManager->results[i].name);
             if (g_TrackGame->eventManager->results[i].finished) {
-                if (g_TrackGame->mode.raceSettings.eventType != 0 && g_TrackGame->mode.raceSettings.eventType != 4)
+                if (g_TrackGame->mode.raceSettings.eventType != kEventStunt && g_TrackGame->mode.raceSettings.eventType != kEventTag)
                     players[i].score = (int)(g_TrackGame->eventManager->results[i].fastestLap * 100.0f);
                 else
                     players[i].score = (int)g_TrackGame->eventManager->results[i].score;

@@ -36,6 +36,8 @@
 #include "ResourceEntry.h"
 #include "UIControlType.h"
 #include "DialogShowFlags.h"
+#include "RaceMode.h"
+#include "NetMessageType.h"
 
 // EventManager.cpp's per-file vector set (0x0059af28, 0x0059af38,
 // 0x0059af48 and 0x0059af18), initialised by 0x0045fe40..0x0045ff7b; the
@@ -120,7 +122,7 @@ void RacerResult::CopyFromRacer(KrustyBike* racer) {
         repairDamage = racer->repairDamage;
         injuryDamage = racer->injuryDamage;
         stuntEarnings = racer->stuntEarnings;
-        if (g_TrackGame->mode.raceSettings.eventType == 0 || g_TrackGame->mode.raceSettings.eventType == 4)
+        if (g_TrackGame->mode.raceSettings.eventType == kEventStunt || g_TrackGame->mode.raceSettings.eventType == kEventTag)
             finished = 1;
         else
             finished = racer->hasFinished;
@@ -210,14 +212,14 @@ int EventManager::LoadEvent() {
                                                       g_TrackGame->mode.raceSettings.trackName, "env", path);
     g_TrackGame->sceneObject->SetSceneDirectory(path);
     switch (g_TrackGame->mode.raceSettings.eventType) {
-    case 0:
+    case kEventStunt:
         g_TrackGame->sceneObject->SelectScene(g_TrackGame->mode.raceSettings.trackName, "scn", 0);
         g_TrackGame->quarryEvent = (TrackGameViewOwner*)(new(__FILE__, 252) BaseQuarryEvent(1))
             ->Create(g_TrackGame->renderTarget, LoadProgressCallback);
         if (!g_TrackGame->childRoot->AppendChild(g_TrackGame->quarryEvent, -1))
             return 0;
         break;
-    case 2:
+    case kEventNationals:
         g_TrackGame->sceneObject->SelectScene(g_TrackGame->mode.raceSettings.trackName, "scn", 0);
         g_TrackGame->nationalEvent = (TrackGameViewOwner*)(new(__FILE__, 270) NationalRace(1))
             ->Create(g_TrackGame->renderTarget, LoadProgressCallback);
@@ -265,7 +267,7 @@ void EventManager::CloseRace(int mode) {
     }
     if (view) {
         if (g_TrackGame->mode.saveReplay && !g_TrackGame->playingReplay &&
-            g_TrackGame->mode.raceSettings.raceMode != 4) {
+            g_TrackGame->mode.raceSettings.raceMode != kRaceModeGhostRace) {
             char description[32];
             char time[32];
             g_TrackGame->sceneObject->ReadCurrentSceneName(
@@ -287,7 +289,7 @@ void EventManager::CloseRace(int mode) {
             sprintf(description, "%s %s", date, time);
             view->SaveReplay(name, description);
         }
-        if (g_TrackGame->mode.raceSettings.raceMode == 4 && g_TrackGame->mode.saveGhost) {
+        if (g_TrackGame->mode.raceSettings.raceMode == kRaceModeGhostRace && g_TrackGame->mode.saveGhost) {
             char time[32];
             g_TrackGame->sceneObject->ReadCurrentSceneName(
                 scene, g_TrackGame->sceneObject->sceneFile, 0);
@@ -470,7 +472,7 @@ int EventManager::CreatePodiumScene() {
     BikeRace* view = FindRaceView();
     int iterator = 0;
     int ok;
-    if (g_TrackGame->mode.raceSettings.raceMode == 2)
+    if (g_TrackGame->mode.raceSettings.raceMode == kRaceModeTournament)
         ok = racesRun > g_TrackGame->mode.raceSettings.races;
     else
         ok = 1;
@@ -481,7 +483,7 @@ int EventManager::CreatePodiumScene() {
     } else {
         if (!ok || !g_TrackGame->mode.showPodiums)
             return 0;
-        if (g_TrackGame->mode.raceSettings.raceMode != 2 && !g_TrackGame->network &&
+        if (g_TrackGame->mode.raceSettings.raceMode != kRaceModeTournament && !g_TrackGame->network &&
             results[0].position > 3)
             return 0;
     }
@@ -504,7 +506,7 @@ int EventManager::CreatePodiumScene() {
         podiumPosition = scene->podiumPosition;
         direction = owner->eventScene->podiumDirection;
     } else {
-        if (g_TrackGame->mode.raceSettings.eventType == 3 && owner->raceView->startGate) {
+        if (g_TrackGame->mode.raceSettings.eventType == kEventSupercross && owner->raceView->startGate) {
             owner->raceView->startGate->modelNode->GetPosition((Vec3*)&podiumPosition);
             owner->raceView->startGate->modelNode->GetAxes((Vec3*)&direction, (Vec3*)&up);
         } else {
@@ -706,7 +708,7 @@ void EventManager::EndRace() {
     if (!g_TrackGame->uiInteractionBlocked && g_TrackGame->podiumFinished) {
         g_TrackGame->podiumFinished = 0;
         if (g_TrackGame->network &&
-            (g_TrackGame->mode.raceSettings.raceMode != 2 || racesRun > g_TrackGame->mode.raceSettings.races))
+            (g_TrackGame->mode.raceSettings.raceMode != kRaceModeTournament || racesRun > g_TrackGame->mode.raceSettings.races))
             g_TrackGame->network->SetSessionJoinable(1);
         waitingForRacers = 0;
         CloseRace(2);
@@ -748,7 +750,7 @@ void EventManager::LeaveRaceForMenu(int menu) {
     KrustyUIGuiUser* layer = g_TrackGame->ui->gui->GetUser(0);
     EnableToolTips(layer->userToolTip, g_TrackGame->mode.toolTips);
     if (!g_TrackGame->playingReplay && !g_TrackGame->ui->playingDemo &&
-        g_TrackGame->mode.raceSettings.raceMode != 0 && g_TrackGame->mode.raceSettings.raceMode != 4)
+        g_TrackGame->mode.raceSettings.raceMode != kRaceModePractice && g_TrackGame->mode.raceSettings.raceMode != kRaceModeGhostRace)
         g_TrackGame->ui->RecordRaceResults();
     g_TrackGame->ui->gui->ShowCursors(1);
     TransDlg* dialog = new(__FILE__, 1064) TransDlg;
@@ -786,17 +788,17 @@ int CompareRankings(const void* a, const void* b) {
 void EventManager::RankRacers() {
     BikeRace* view = FindRaceView();
     switch (g_TrackGame->mode.raceSettings.raceMode) { // a one-case switch: `sub eax, 2; jne`
-    case 2:
+    case kRaceModeTournament:
         racesRun++;
     }
     int count = 0;
     int iterator = 0;
     KrustyBike* racer;
     switch (g_TrackGame->mode.raceSettings.eventType) {
-    case 1:
-    case 2:
-    case 3:
-    case 5: {
+    case kEventBaja:
+    case kEventNationals:
+    case kEventSupercross:
+    case kEventEnduro: {
         if (g_TrackGame->playerCount > 1) {
             RacerTimeRank rankings[11];
             int ranked = 0;
@@ -815,14 +817,14 @@ void EventManager::RankRacers() {
         iterator = 0;
         for (racer = view->NextBike(&iterator); racer; racer = view->NextBike(&iterator)) {
             results[count].CopyFromRacer(racer);
-            if ((g_TrackGame->mode.raceSettings.raceMode == 2 || g_TrackGame->proCircuit) &&
+            if ((g_TrackGame->mode.raceSettings.raceMode == kRaceModeTournament || g_TrackGame->proCircuit) &&
                 !racer->outOfRace)
                 AddChampionshipPoints(racer, &results[count].points);
             count++;
         }
         break;
     }
-    case 0: {
+    case kEventStunt: {
         RacerScoreRank scores[11];
         int scored = 0;
         int next = 0;
@@ -839,13 +841,13 @@ void EventManager::RankRacers() {
         next = 0;
         for (racer = view->NextBike(&next); racer; racer = view->NextBike(&next)) {
             results[count].CopyFromRacer(racer);
-            if (g_TrackGame->mode.raceSettings.raceMode == 2 && !racer->outOfRace)
+            if (g_TrackGame->mode.raceSettings.raceMode == kRaceModeTournament && !racer->outOfRace)
                 AddChampionshipPoints(racer, &results[count].points);
             count++;
         }
         break;
     }
-    case 4:
+    case kEventTag:
         if (g_TrackGame->mode.raceSettings.stuntMode) {
             RacerScoreRank scores[11];
             int scored = 0;
@@ -863,7 +865,7 @@ void EventManager::RankRacers() {
             next = 0;
             for (racer = view->NextBike(&next); racer; racer = view->NextBike(&next)) {
                 results[count].CopyFromRacer(racer);
-                if (g_TrackGame->mode.raceSettings.raceMode == 2 && !racer->outOfRace)
+                if (g_TrackGame->mode.raceSettings.raceMode == kRaceModeTournament && !racer->outOfRace)
                     AddChampionshipPoints(racer, &results[count].points);
                 count++;
             }
@@ -884,7 +886,7 @@ void EventManager::RankRacers() {
             next = 0;
             for (racer = view->NextBike(&next); racer; racer = view->NextBike(&next)) {
                 results[count].CopyFromRacer(racer);
-                if (g_TrackGame->mode.raceSettings.raceMode == 2 && !racer->outOfRace)
+                if (g_TrackGame->mode.raceSettings.raceMode == kRaceModeTournament && !racer->outOfRace)
                     AddChampionshipPoints(racer, &results[count].points);
                 count++;
             }
@@ -892,7 +894,7 @@ void EventManager::RankRacers() {
         break;
     }
     resultCount = count;
-    if (g_TrackGame->mode.raceSettings.raceMode == 2) {
+    if (g_TrackGame->mode.raceSettings.raceMode == kRaceModeTournament) {
         RacerStanding standings[11];
         int next = 0;
         int standing = 0;
@@ -934,17 +936,17 @@ void EventManager::CheckRaceOver(float frameTime) {
         EndRace();
     }
     TrackGameViewOwner* owner = FindRaceMode();
-    if (g_TrackGame->mode.raceSettings.raceMode == 0 || g_TrackGame->mode.raceSettings.raceMode == 4 || !owner ||
+    if (g_TrackGame->mode.raceSettings.raceMode == kRaceModePractice || g_TrackGame->mode.raceSettings.raceMode == kRaceModeGhostRace || !owner ||
         !owner->isEnabled)
         return;
     BikeRace* view = FindRaceView();
     if (!view || !view->isRacing)
         return;
     switch (g_TrackGame->mode.raceSettings.eventType) {
-    case 1:
-    case 2:
-    case 3:
-    case 5:
+    case kEventBaja:
+    case kEventNationals:
+    case kEventSupercross:
+    case kEventEnduro:
         if (g_TrackGame->network) {
             anyRacerFinished = 0;
             allRacersFinished = 1;
@@ -979,11 +981,11 @@ void EventManager::CheckRaceOver(float frameTime) {
             return;
         }
         break;
-    case 0:
+    case kEventStunt:
         if (g_TrackGame->quarryEvent->elapsedMinutes < g_TrackGame->mode.raceSettings.timeLimitMinutes)
             return;
         break;
-    case 4:
+    case kEventTag:
         if (g_TrackGame->tagEvent->elapsedMinutes < g_TrackGame->mode.raceSettings.timeLimitMinutes)
             return;
         if (owner->followedRacer == owner->raceView->localRacer) {
@@ -1092,17 +1094,17 @@ int EventManager::OnNetworkMessage(int type, void* data, int from, int to, int f
             if (g_TrackGame->mode.racers[i].networkPlayerId == message->dpId)
                 g_TrackGame->mode.racers[i].isReady = 1;
         }
-        if (g_TrackGame->mode.raceSettings.raceMode == 2 && !FindRaceMode())
+        if (g_TrackGame->mode.raceSettings.raceMode == kRaceModeTournament && !FindRaceMode())
             RemovePlayer(message->dpId);
     } else if (from) {
-        if (type == 0x89) {
+        if (type == kNetLeaveRace) {
             for (int i = 0; i < g_TrackGame->mode.racerCount; i++) {
                 if (g_TrackGame->mode.racers[i].networkPlayerId == from)
                     g_TrackGame->mode.racers[i].isReady = 1;
             }
-            if (g_TrackGame->mode.raceSettings.raceMode == 2 && !FindRaceMode())
+            if (g_TrackGame->mode.raceSettings.raceMode == kRaceModeTournament && !FindRaceMode())
                 RemovePlayer(from);
-        } else if (type == 0x86) {
+        } else if (type == kNetRacerResults) {
             RacerResultsMessage* update = (RacerResultsMessage*)data;
             BikeRace* view = FindRaceView();
             if (!view || g_TrackGame->uiInteractionBlocked)
@@ -1133,7 +1135,7 @@ int EventManager::OnNetworkMessage(int type, void* data, int from, int to, int f
             }
             if (keepAliveStarted)
                 return 0;
-            if (g_TrackGame->mode.raceSettings.eventType == 4) {
+            if (g_TrackGame->mode.raceSettings.eventType == kEventTag) {
                 TrackGameViewOwner* owner = FindRaceMode();
                 if (owner->followedRacer == owner->raceView->localRacer) {
                     owner->followedRacer->totalTagRun += owner->followedRacer->tagRun;
@@ -1147,7 +1149,7 @@ int EventManager::OnNetworkMessage(int type, void* data, int from, int to, int f
             }
             SendRacerResults();
             EndRace();
-        } else if (type == 0xcc) {
+        } else if (type == kNetPlayerTimedOut) {
             TextQueueOverlay* target = g_TrackGame->eventManager->FindTextQueue();
             if (target) {
                 g_TrackGame->LoadResourceString(0x13d7, text, sizeof(text));
@@ -1171,7 +1173,7 @@ int EventManager::OnNetworkMessage(int type, void* data, int from, int to, int f
             BikeRace* view = g_TrackGame->eventManager->FindRaceView();
             if (view)
                 view->HandlePlayerLeft(message->player);
-        } else if (type == 0x8e) {
+        } else if (type == kNetRemovePlayer) {
             if (message->player == g_TrackGame->network->localPlayer) {
                 if (FindRaceMode()) {
                     TextQueueOverlay* target = FindTextQueue();
@@ -1211,7 +1213,7 @@ void EventManager::SendRacerResults() {
     message.totalTagRun = view->localRacer->totalTagRun;
     message.racerIndex = 0;
     g_TrackGame->network->Send(
-        0x86, &message, sizeof(message), g_TrackGame->network->localPlayer, 0);
+        kNetRacerResults, &message, sizeof(message), g_TrackGame->network->localPlayer, 0);
     for (int i = 0; i < g_TrackGame->mode.raceSettings.aiRacerCount; i++) {
         if (!view->aiRacers[i]->hasFinished) {
             view->aiRacers[i]->totalRunningTime = FLT_MAX;
@@ -1227,7 +1229,7 @@ void EventManager::SendRacerResults() {
         message.totalTagRun = view->aiRacers[i]->totalTagRun;
         message.racerIndex = view->aiRacers[i]->loaderKind;
         g_TrackGame->network->Send(
-            0x86, &message, sizeof(message), g_TrackGame->network->localPlayer, 0);
+            kNetRacerResults, &message, sizeof(message), g_TrackGame->network->localPlayer, 0);
     }
     keepAliveStarted = 1;
     g_TrackGame->network->StartKeepAlive(keepAliveTimeout, keepAliveInterval);
