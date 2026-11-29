@@ -49,6 +49,10 @@ static Vector3 kVec3XAxis = Vector3(1.0f, 0.0f, 0.0f);
 static Vector3 kVec3YAxis = Vector3(0.0f, 1.0f, 0.0f);
 static Vector3 kVec3ZAxis = Vector3(0.0f, 0.0f, 1.0f);
 
+// dsound.h's IDirectSoundBuffer::Play flag, which Sound::PlayWithOptions
+// passes on as dwFlags (PCAudio.cpp declares the DirectSound interfaces).
+#define DSBPLAY_LOOPING 0x00000001
+
 // Characters kept in recording file names.
 #define FILE_NAME_CHARACTERS "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-()$#"
 
@@ -635,7 +639,7 @@ int EventManager::CreatePodiumScene() {
         }
         sound->Load("CrowdLoop.wav", audio, 1, 0, 0, -1);
         delete audio;
-        sound->PlayWithOptions(0, 1, 0);
+        sound->PlayWithOptions(0, DSBPLAY_LOOPING, 0);
     }
     D3DRMVectorRotate(&rotated, &cameraOffset, &kVec3YAxis, angle);
     podiumCameraPosition = rotated * PodiumLength(cameraOffset) + podiumPosition;

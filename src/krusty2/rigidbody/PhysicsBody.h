@@ -67,7 +67,7 @@ public:
     // angularVelocity by PhysicsRigidBody::ResetState.
     virtual void SetInitialVelocity(const Vec3& v);
     virtual void SetInitialAngularVelocity(const Vec3& w);
-    // slot 35, 0x004cc110: active = enabled bit of GameObject::field_0x25. The
+    // slot 35, 0x004cc110: active = GameObject::isEnabled (+0x25 bit 0). The
     // argument is unused (ret 4).
     // provisional name: body only, no caller found.
     virtual void SyncActiveWithEnabled(int unused);

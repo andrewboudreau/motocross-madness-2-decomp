@@ -47,7 +47,7 @@ struct CubeFace {
     unsigned short field_0x88[16];      // 0xffff; read when the flags have bit 2
     int field_0xa8[16];                 // -1
     unsigned short visibleCells;        // bit j: cell j is on screen (cubedraw.cpp 0x0043e330)
-    unsigned short field_0xea;          // field_0xe8.. are not reset by 0x0043d110
+    unsigned short field_0xea;          // +0xe8.. are not reset by 0x0043d110
     int field_0xec;
     int field_0xf0;
     int field_0xf4;

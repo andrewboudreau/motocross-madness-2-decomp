@@ -71,6 +71,21 @@ def include_lines(path: Path) -> list[str]:
     return lines
 
 
+def define_lines(path: Path, skip=()) -> str:
+    """The unit's one-line ``#define`` lines, such as its SDK value macros.
+
+    A validation unit holding only some definitions needs the unit's macros
+    too. Names in ``skip`` are left out (for one a header already defines).
+    """
+    text = path.read_text(encoding='latin1')
+    lines = []
+    for match in re.finditer(r'^#define\s+(\w+).*$', text, re.M):
+        line = match.group(0).rstrip()
+        if match.group(1) not in skip and not line.endswith('\\'):
+            lines.append(line)
+    return ''.join(line + '\n' for line in lines)
+
+
 def standalone_source(path: Path, qualified_names, prelude: str = '') -> str:
     """A validation unit: the unit's includes, ``prelude``, then the named definitions."""
     text = path.read_text(encoding='latin1')

@@ -5310,9 +5310,8 @@ DPLOBBY.H) unless the row says otherwise. Every object is byte-identical.
 
 ### Left numeric
 
-- `PlayWithOptions(0, 1, 0)` in EventManager.cpp and SceneManager.cpp: the
-  1 is DSBPLAY_LOOPING, but the DirectSound macros live in PCAudio.cpp, and
-  moving them to a shared header was not tried in this pass.
+- `PlayWithOptions(0, 1, 0)` in EventManager.cpp and SceneManager.cpp was
+  left in this pass; the next section spells it DSBPLAY_LOOPING.
 - The GUID at 0x00556d20 keeps its symbol `DSPROPSETID_EAX_ListenerProperties`.
   EAX 1.0 calls it DSPROPSETID_EAX_ReverbProperties; the current name is the
   EAX 2.0 spelling. It is an `extern "C"` symbol, so renaming it changes
@@ -5483,3 +5482,76 @@ The whole game was built before and after with `python tools/build_game.py`.
 `work/tmp-audit/objcmp.py --norm` reports 251 compared and 0 differing.
 win4.sh gives 3173/3173, 2258/2258, 756/756, 13400/13428 and 2102/2102.
 audit_bindings reports 14,506 bindings and 0 findings.
+
+## HRESULT switches, joystick values and stale comments (2026-11-28)
+
+Fourth constant pass. It names the SDK values that were still raw in the
+input, network, sound and movie units, and fixes comments and docs that
+used retired names. As in the earlier passes, SDK values are local
+`#define`s in the unit, because these units declare the interfaces
+themselves and include no SDK header. Every object is byte-identical.
+
+| Names (where declared) | Use sites | Evidence | Tier |
+| --- | --- | --- | --- |
+| DPERR_* (Net.cpp, 64 macros plus DPERR_OUTOFMEMORY as DPERR_NOMEMORY) | The 64 `case` labels of ReportDirectPlayError (0x004ad5a0), and the uses of the former NET_DPERR_*/NET_E_* macros (BUFFERTOOSMALL, INVALIDPLAYER, NOTLOBBIED, INVALIDOBJECT, CONNECTING, PENDING, OUTOFMEMORY) | Each case prints its own name as a retail string. 57 values match VC98 DPLAY.H. The seven marked `// DX6` (CONNECTIONLOST, UNKNOWNMESSAGE, CANCELFAILED, INVALIDPRIORITY, ABORTED, CANCELLED, NOTHANDLED) are newer than that header, so their values rest on the retail switch alone. | 1 |
+| DPERR_INVALIDPARAM, DPERR_BUFFERTOOSMALL (NetThread.cpp) | ReceiveMessages' two invalid-interface returns and its Receive result test | They replace NET_E_INVALIDARG and NET_DPERR_BUFFERTOOSMALL. The value 0x80070057 is the one ReportDirectPlayError prints as DPERR_INVALIDPARAM. | 1 |
+| DIERR_*, DI_*, E_PENDING (PCControl.cpp, 33 macros) | The 35 `case` labels of ReportDirectInputError (0x004bf6a0). Where a string lists several names, such as "DIERR_OBJECTNOTFOUND\|DIERR_NOTFOUND", the label uses the first. DIERR_INPUTLOST and DIERR_NOTACQUIRED come from PCInputDevice.h. | Retail strings, and all 35 values and every listed alias match VC98 DINPUT.H and WINERROR.H (checked by script). The unit cannot see windows.h, so E_PENDING is a local macro. | 1 |
+| DIERR_INPUTLOST, DIERR_NOTACQUIRED (PCInputDevice.h, existing) | PCJoystickDevice::CheckPollResult's retry test | Same values and form as the existing macros | 1 |
+| DIJOFS_X..RZ, DIJOFS_POV(n), DIJOFS_BUTTON(n) (PCJoystickDevice.cpp) | ButtonIndexFromOffset's 32 cases, ReadBufferedState's axis (12) and POV (4) cases, the effect axes (6 stores), and `button + 0x30` triggers (2) | The device uses c_dfDIJoystick, and the offsets equal DINPUT.H's FIELD_OFFSET(DIJOYSTATE, ...) values. The SDK form needs DIJOYSTATE, so the macros give the offsets as numbers. | 1 |
+| DIDC_FORCEFEEDBACK, DIEFF_OBJECTOFFSETS, DIEFF_POLAR, DIEP_DIRECTION, DIEP_TYPESPECIFICPARAMS, DIEB_NOTRIGGER, DIEGES_PLAYING (PCJoystickDevice.cpp) | DIDEVCAPS flags test (1), effect `flags = 0x22` (4), trigger -1 (3), SetParameters (2), GetEffectStatus result (1) | Passed straight to the DIDEVCAPS and DIEFFECT fields and to the effect methods. Those method identities are inference (PCJoystickDevice.h), so these are tier 2. | 2 |
+| DIDEVTYPEJOYSTICK_GAMEPAD/RUDDER/WHEEL/HEADTRACKER (PCJoystickDevice.cpp), DIDEVTYPEMOUSE_FINGERSTICK/TOUCHPAD/TRACKBALL (PCMouseDevice.cpp) | `DEVICE_SUBTYPE(deviceType)` tests (3 joystick and 4 DetectSubtype tests; 3 mouse tests) | DEVICE_SUBTYPE is DINPUT.H's GET_DIDEVICE_SUBTYPE, applied to DIDEVICEINSTANCE.dwDevType | 1 |
+| DSBPLAY_LOOPING (EventManager.cpp, SceneManager.cpp) | `PlayWithOptions(0, DSBPLAY_LOOPING, 0)`: crowd loop (1), Scene::Enable and OnEnable (2) | PlayWithOptions passes its second argument to IDirectSoundBuffer::Play's dwFlags (PCAudio.cpp). The macro is repeated locally rather than moved to a header. | 1 |
+| STREAMTYPE_READ, STREAMSTATE_RUN/STOP, AMMSF_ADDDEFAULTRENDERER, DDSFF_PROGRESSIVERENDER, SSUPDATE_ASYNC, COMPSTAT_WAIT, VFW_E_NO_AUDIO_HARDWARE (MediaControl.cpp); DDBLT_WAIT (D3DConstants.h); E_FAIL (windows.h) | 13 sites: Initialize, AddMediaStream, the no-audio-hardware test, CreateSample, CompletionStatus, Update, the BlitFrame flags and failure return, SetState (4) and IsRunning | VC98 AMSTREAM.H, MMSTREAM.H, DDSTREAM.H and VFWMSGS.H, for the interfaces MediaControl.h declares | 1 |
+
+### Comments and docs
+
+- Comments that used retired names now use the current members: BikeCore.h
+  (`riderCharacter->modelNode`, `controlInput`), Bike.h, Bike.cpp
+  (`controlInput`, `maxFall/maxRise and smoothTime`),
+  SoultreePhysicsCharacterCore.h, PhysicsBody.h (`GameObject::isEnabled`),
+  D3DIMSoultreeCharacter.h and Cube.h.
+- Docs: BIKE_NODE_CONNECTIONS.md (the retired BikeA1A0/BikeA5C4/BikeA34
+  views, now `D3DIMSoultreeCharacter::modelNode`), GAME_BUILD.md (the
+  former G3SampleMotion helper), TRACKOVERLAY.md (`Overlay::TintRows`) and
+  FOLLOWRACER.md (EventKbScoreBoardView, retired for BonusObjectManager).
+- To find these, every backticked identifier in docs/*.md (except this file)
+  was checked against the names in src, samples, tests and tools, and
+  comment-only placeholder names were checked the same way. About 190
+  identifiers were missing from code. Read by hand, nearly all were
+  deliberate history (retired bring-up files and views next to "former",
+  "retired" or "was"), SDK or CRT names, or pieces of decorated symbols.
+  The ones above were the only stale ones.
+
+### Left numeric
+
+- Camera's `unsigned int viewport[6]` and its `((float*)viewport)[4..5]`
+  casts. VC98 has no D3DVIEWPORT7, about nine units index the array, and
+  typing it changes Camera.h's declarations, the kind of change that has
+  moved RTTI COMDAT order before. PCVideoCard.cpp keeps its own local
+  `D3DViewport7` struct.
+- NetThread's `WaitForMultipleObjects(...) != 2` and its cases 0 and 1 are
+  indices into its own event array, not SDK values.
+- `events[i].data & 0x80` (a button's down bit, with no SDK name),
+  `0xffff` beside the centred POV value, MediaControl's Restart
+  `Update(0, ...)`, and `RegOpenKeyEx(...) == 0`.
+- The ZoneReport parser's 0x80070005 is a result of the game's own API.
+- Terrain.cpp's raw SetRenderState and SetTextureStageState values were not
+  touched. Terrain, BikeRace and GameUi are left out of these passes.
+- Game timer, menu and resource-string ids have no SDK name.
+
+### Proof
+
+The whole game was rebuilt with `python tools/build_game.py`.
+`work/tmp-audit/objcmp.py --norm` against the pre-change build reports 251
+compared and 0 differing. PCControl.cpp first failed to compile on
+E_PENDING; that is why the macro is local. win4.sh gives 3173/3173,
+2258/2258, 756/756, 13400/13428 and 2102/2102, and audit_bindings reports
+14,506 bindings and 0 findings.
+
+Tests that compile single functions out of a unit need the unit's macros
+too. `tools/unit_source.py` gained `define_lines`, which the two joystick
+behaviour tests now pass as the prelude, and MediaControl.cpp's block sits
+before `#define TARGET()`, inside the prelude its test already copies. The
+SceneManager.cpp object pin in soultree_attachment_emitters_objects.json
+was repinned: the three added lines move only its line records, and
+objcmp, which skips debug sections, reports it identical.

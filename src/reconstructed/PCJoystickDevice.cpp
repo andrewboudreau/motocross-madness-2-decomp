@@ -11,6 +11,29 @@
 #define DISFFC_PAUSE    0x00000004
 #define DISFFC_CONTINUE 0x00000008
 
+// Joystick values with the definitions of VC98 DINPUT.H: data offsets in
+// DIJOYSTATE (the SDK spells them with FIELD_OFFSET), the gamepad subtype,
+// the force-feedback capability and effect flags.
+#define DIJOFS_X                    0x00
+#define DIJOFS_Y                    0x04
+#define DIJOFS_Z                    0x08
+#define DIJOFS_RX                   0x0c
+#define DIJOFS_RY                   0x10
+#define DIJOFS_RZ                   0x14
+#define DIJOFS_POV(n)               (0x20 + (n) * 4)
+#define DIJOFS_BUTTON(n)            (0x30 + (n))
+#define DIDEVTYPEJOYSTICK_GAMEPAD   4
+#define DIDEVTYPEJOYSTICK_RUDDER    5
+#define DIDEVTYPEJOYSTICK_WHEEL     6
+#define DIDEVTYPEJOYSTICK_HEADTRACKER 7
+#define DIDC_FORCEFEEDBACK          0x00000100
+#define DIEFF_OBJECTOFFSETS         0x00000002
+#define DIEFF_POLAR                 0x00000020
+#define DIEP_DIRECTION              0x00000040
+#define DIEP_TYPESPECIFICPARAMS     0x00000100
+#define DIEB_NOTRIGGER              0xFFFFFFFF
+#define DIEGES_PLAYING              0x00000001
+
 // 0x004c2770: repeats JoystickDevice's initialisation with PCJoystickDevice's
 // own fields interleaved.
 PCJoystickDevice::PCJoystickDevice(int index) : JoystickDevice(index) {
@@ -67,7 +90,7 @@ int PCJoystickDevice::OpenDevice(const DIDeviceInstance* instance) {
         goto failed;
     buttonCount = caps.buttons;
     axisCount = caps.axes;
-    if (caps.flags & 0x100)
+    if (caps.flags & DIDC_FORCEFEEDBACK)
         deviceKind = 3;
     povCount = caps.povs > 1 ? caps.povs : 1;
     device->EnumObjects(EnumAxisObjectsCallback, this, DIDFT_AXIS);
@@ -191,69 +214,69 @@ void PCJoystickDevice::UpdateAxisRepeat(int axis, int value) {
 // 0x004c2ef0: button n is at state offset 0x30 + n (as DIJOFS_BUTTON).
 int PCJoystickDevice::ButtonIndexFromOffset(int offset) {
     switch (offset) {
-    case 0x30:
+    case DIJOFS_BUTTON(0):
         return 0;
-    case 0x31:
+    case DIJOFS_BUTTON(1):
         return 1;
-    case 0x32:
+    case DIJOFS_BUTTON(2):
         return 2;
-    case 0x33:
+    case DIJOFS_BUTTON(3):
         return 3;
-    case 0x34:
+    case DIJOFS_BUTTON(4):
         return 4;
-    case 0x35:
+    case DIJOFS_BUTTON(5):
         return 5;
-    case 0x36:
+    case DIJOFS_BUTTON(6):
         return 6;
-    case 0x37:
+    case DIJOFS_BUTTON(7):
         return 7;
-    case 0x38:
+    case DIJOFS_BUTTON(8):
         return 8;
-    case 0x39:
+    case DIJOFS_BUTTON(9):
         return 9;
-    case 0x3a:
+    case DIJOFS_BUTTON(10):
         return 10;
-    case 0x3b:
+    case DIJOFS_BUTTON(11):
         return 11;
-    case 0x3c:
+    case DIJOFS_BUTTON(12):
         return 12;
-    case 0x3d:
+    case DIJOFS_BUTTON(13):
         return 13;
-    case 0x3e:
+    case DIJOFS_BUTTON(14):
         return 14;
-    case 0x3f:
+    case DIJOFS_BUTTON(15):
         return 15;
-    case 0x40:
+    case DIJOFS_BUTTON(16):
         return 16;
-    case 0x41:
+    case DIJOFS_BUTTON(17):
         return 17;
-    case 0x42:
+    case DIJOFS_BUTTON(18):
         return 18;
-    case 0x43:
+    case DIJOFS_BUTTON(19):
         return 19;
-    case 0x44:
+    case DIJOFS_BUTTON(20):
         return 20;
-    case 0x45:
+    case DIJOFS_BUTTON(21):
         return 21;
-    case 0x46:
+    case DIJOFS_BUTTON(22):
         return 22;
-    case 0x47:
+    case DIJOFS_BUTTON(23):
         return 23;
-    case 0x48:
+    case DIJOFS_BUTTON(24):
         return 24;
-    case 0x49:
+    case DIJOFS_BUTTON(25):
         return 25;
-    case 0x4a:
+    case DIJOFS_BUTTON(26):
         return 26;
-    case 0x4b:
+    case DIJOFS_BUTTON(27):
         return 27;
-    case 0x4c:
+    case DIJOFS_BUTTON(28):
         return 28;
-    case 0x4d:
+    case DIJOFS_BUTTON(29):
         return 29;
-    case 0x4e:
+    case DIJOFS_BUTTON(30):
         return 30;
-    case 0x4f:
+    case DIJOFS_BUTTON(31):
         return 31;
     }
     return -1;
@@ -303,7 +326,7 @@ int PCJoystickDevice::ReadBufferedState(int) {
         return 0;
     count = 16;
     long result = device->GetDeviceData(sizeof(DIDeviceObjectData), events, &count, 0);
-    if (result == (long)0x8007001e || result == (long)0x8007000c) {
+    if (result == DIERR_INPUTLOST || result == DIERR_NOTACQUIRED) {
         if (device->Acquire() < 0) {
             ReportDirectInputError(result, __FILE__, 317);
             return 0;
@@ -328,36 +351,36 @@ int PCJoystickDevice::ReadBufferedState(int) {
             }
             continue;
         }
-        if (DEVICE_SUBTYPE(deviceInfo.deviceType) == 4) {
+        if (DEVICE_SUBTYPE(deviceInfo.deviceType) == DIDEVTYPEJOYSTICK_GAMEPAD) {
             switch (events[i].offset) {
-            case 0:
+            case DIJOFS_X:
                 axisValues[0] = (float)events[i].data;
                 break;
-            case 4:
+            case DIJOFS_Y:
                 axisValues[1] = (float)events[i].data;
                 break;
-            case 8:
+            case DIJOFS_Z:
                 axisValues[2] = (float)events[i].data;
                 break;
-            case 12:
+            case DIJOFS_RX:
                 axisValues[3] = (float)events[i].data;
                 break;
-            case 16:
+            case DIJOFS_RY:
                 axisValues[4] = (float)events[i].data;
                 break;
-            case 20:
+            case DIJOFS_RZ:
                 axisValues[5] = (float)events[i].data;
                 break;
             }
         } else {
             switch (events[i].offset) {
-            case 0:
+            case DIJOFS_X:
                 value = ApplyAxisDeadZone(0, FilterAxisSpike(0, events[i].data));
                 axis = axisValues[0] = (float)value;
                 previousRawAxes[0] = (float)events[i].data;
                 FeedAxis(0, axis, axisMaximums[0]);
                 break;
-            case 4:
+            case DIJOFS_Y:
                 value = ApplyAxisDeadZone(1, FilterAxisSpike(1, events[i].data));
                 axis = axisValues[1] = (float)value;
                 previousRawAxes[1] = (float)events[i].data;
@@ -365,25 +388,25 @@ int PCJoystickDevice::ReadBufferedState(int) {
                     axis = axisMaximums[1] - axis;
                 FeedAxis(1, axis, axisMaximums[1]);
                 break;
-            case 8:
+            case DIJOFS_Z:
                 value = FilterAxisSpike(2, events[i].data);
                 axis = axisValues[2] = (float)value;
                 previousRawAxes[2] = (float)events[i].data;
                 FeedAxis(2, axisMaximums[2] - axis, axisMaximums[2]);
                 break;
-            case 12:
+            case DIJOFS_RX:
                 value = FilterAxisSpike(3, events[i].data);
                 axis = axisValues[3] = (float)value;
                 previousRawAxes[3] = (float)events[i].data;
                 FeedAxis(3, axis, axisMaximums[3]);
                 break;
-            case 16:
+            case DIJOFS_RY:
                 value = FilterAxisSpike(4, events[i].data);
                 axis = axisValues[4] = (float)value;
                 previousRawAxes[4] = (float)events[i].data;
                 FeedAxis(4, axis, axisMaximums[4]);
                 break;
-            case 20:
+            case DIJOFS_RZ:
                 value = FilterAxisSpike(5, events[i].data);
                 axis = axisValues[5] = (float)value;
                 previousRawAxes[5] = (float)events[i].data;
@@ -392,16 +415,16 @@ int PCJoystickDevice::ReadBufferedState(int) {
             }
         }
         switch (events[i].offset) {
-        case 0x20:
+        case DIJOFS_POV(0):
             povValues[0] = events[i].data;
             break;
-        case 0x24:
+        case DIJOFS_POV(1):
             povValues[1] = events[i].data;
             break;
-        case 0x28:
+        case DIJOFS_POV(2):
             povValues[2] = events[i].data;
             break;
-        case 0x2c:
+        case DIJOFS_POV(3):
             povValues[3] = events[i].data;
             break;
         }
@@ -421,7 +444,7 @@ int PCJoystickDevice::ReadImmediateState(int value) {
         return 0;
     if (device->GetDeviceState(sizeof(state), &state) < 0)
         return 0;
-    if (DEVICE_SUBTYPE(deviceInfo.deviceType) != 4) {
+    if (DEVICE_SUBTYPE(deviceInfo.deviceType) != DIDEVTYPEJOYSTICK_GAMEPAD) {
         float axis;
         axis = (float)state.axes[0];
         axisValues[0] = axis;
@@ -493,7 +516,7 @@ int PCJoystickDevice::Update(int value) {
         ReadBufferedState(value);
     else
         ReadImmediateState(value);
-    if (DEVICE_SUBTYPE(deviceInfo.deviceType) == 4 && axisRepeatEnabled) {
+    if (DEVICE_SUBTYPE(deviceInfo.deviceType) == DIDEVTYPEJOYSTICK_GAMEPAD && axisRepeatEnabled) {
         for (int i = 0; i < 6; i++)
             UpdateAxisRepeat(i, value);
     }
@@ -534,13 +557,13 @@ void PCJoystickDevice::SetJoystickFilter(unsigned char value) {
 // 0x004c3af0: joystick subtypes 4-7 are recorded in +0x10.
 void PCJoystickDevice::DetectSubtype() {
     int subtype = DEVICE_SUBTYPE(deviceInfo.deviceType);
-    if (subtype == 4)
+    if (subtype == DIDEVTYPEJOYSTICK_GAMEPAD)
         deviceSubtype = subtype;
-    else if (subtype == 5)
+    else if (subtype == DIDEVTYPEJOYSTICK_RUDDER)
         deviceSubtype = subtype;
-    else if (subtype == 6)
+    else if (subtype == DIDEVTYPEJOYSTICK_WHEEL)
         deviceSubtype = subtype;
-    else if (subtype == 7)
+    else if (subtype == DIDEVTYPEJOYSTICK_HEADTRACKER)
         deviceSubtype = subtype;
 }
 
@@ -594,14 +617,14 @@ int PCJoystickDevice::CreateConstantForce(int effect, long magnitude, unsigned l
         long force = magnitude;
         direction[0] = 0;
         direction[1] = 0;
-        axes[0] = 0;
-        axes[1] = 4;
+        axes[0] = DIJOFS_X;
+        axes[1] = DIJOFS_Y;
         params.size = sizeof(params);
-        params.flags = 0x22;
+        params.flags = DIEFF_OBJECTOFFSETS | DIEFF_POLAR;
         params.duration = duration;
         params.samplePeriod = 0;
         params.gain = 9000;
-        params.triggerButton = (unsigned long)-1;
+        params.triggerButton = DIEB_NOTRIGGER;
         params.triggerRepeatInterval = 0;
         params.axisCount = 2;
         params.axes = axes;
@@ -622,7 +645,7 @@ int PCJoystickDevice::SetConstantForce(int effect, long* direction, long magnitu
         DIEffect params = { sizeof(params) };
         params.typeSpecificSize = sizeof(force);
         params.typeSpecific = &force;
-        return effects[effect]->SetParameters(&params, 0x100) >= 0;
+        return effects[effect]->SetParameters(&params, DIEP_TYPESPECIFICPARAMS) >= 0;
     }
     return 0;
 }
@@ -634,11 +657,11 @@ int PCJoystickDevice::SetDirection(int effect, long* direction) {
         value[0] = direction[0];
         value[1] = direction[1];
         DIEffect params = { sizeof(params) };
-        params.flags = 0x22;
+        params.flags = DIEFF_OBJECTOFFSETS | DIEFF_POLAR;
         params.axisCount = 2;
         params.axes = 0;
         params.direction = value;
-        return effects[effect]->SetParameters(&params, 0x40) >= 0;
+        return effects[effect]->SetParameters(&params, DIEP_DIRECTION) >= 0;
     }
     return 0;
 }
@@ -660,16 +683,16 @@ int PCJoystickDevice::CreateEnvelopedForce(int effect, unsigned long duration, l
         envelope.attackLevel = attackLevel;
         envelope.fadeTime = fadeTime;
         envelope.fadeLevel = fadeLevel;
-        axes[0] = 0;
-        axes[1] = 4;
+        axes[0] = DIJOFS_X;
+        axes[1] = DIJOFS_Y;
         directions[0] = direction;
         directions[1] = 0;
         params.size = sizeof(params);
-        params.flags = 0x22;
+        params.flags = DIEFF_OBJECTOFFSETS | DIEFF_POLAR;
         params.duration = duration;
         params.samplePeriod = 10000;
         params.gain = 10000;
-        params.triggerButton = button == -1 ? -1 : button + 0x30;
+        params.triggerButton = button == -1 ? DIEB_NOTRIGGER : DIJOFS_BUTTON(button);
         params.triggerRepeatInterval = 0;
         params.axisCount = 2;
         params.axes = axes;
@@ -703,16 +726,16 @@ int PCJoystickDevice::CreateSquareWave(int effect, unsigned long duration, unsig
         envelope.attackLevel = attackLevel;
         envelope.fadeTime = fadeTime;
         envelope.fadeLevel = fadeLevel;
-        axes[0] = 0;
-        axes[1] = 4;
+        axes[0] = DIJOFS_X;
+        axes[1] = DIJOFS_Y;
         direction[0] = 0;
         direction[1] = 0;
         params.size = sizeof(params);
-        params.flags = 0x22;
+        params.flags = DIEFF_OBJECTOFFSETS | DIEFF_POLAR;
         params.duration = duration;
         params.samplePeriod = 0;
         params.gain = 10000;
-        params.triggerButton = button == -1 ? -1 : button + 0x30;
+        params.triggerButton = button == -1 ? DIEB_NOTRIGGER : DIJOFS_BUTTON(button);
         params.triggerRepeatInterval = 0;
         params.axisCount = 2;
         params.axes = axes;
@@ -745,7 +768,7 @@ int PCJoystickDevice::IsEffectPlaying(int effect) {
     if (device && effect < 5 && effects[effect] && deviceKind == 3) {
         unsigned long status;
         effects[effect]->GetEffectStatus(&status);
-        return status == 1;
+        return status == DIEGES_PLAYING;
     }
     return 0;
 }

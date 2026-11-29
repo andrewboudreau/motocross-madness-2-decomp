@@ -11,7 +11,7 @@ from mcm2tool.pe import PEImage
 from mcm2tool.rtti import parse_rtti
 from mcm2tool.toolchain import find_child_ci, find_vc6_bin, infer_vc98_root, sha256_file
 from tools.match import compare
-from tools.unit_source import standalone_source
+from tools.unit_source import define_lines, standalone_source
 
 ROOT = Path(__file__).resolve().parents[1]
 # The reader lives in src/reconstructed/PCJoystickDevice.cpp (retail
@@ -96,7 +96,7 @@ class JoystickBufferedBehaviorTests(unittest.TestCase):
                 return obj, CoffObject(obj)
 
             unit_file = output / 'joystick_buffered_unit.cpp'
-            unit_file.write_text(standalone_source(CANONICAL, ['AxisAbs', 'PCJoystickDevice::FilterAxisSpike', 'PCJoystickDevice::ReadBufferedState']), encoding='latin1')
+            unit_file.write_text(standalone_source(CANONICAL, ['AxisAbs', 'PCJoystickDevice::FilterAxisSpike', 'PCJoystickDevice::ReadBufferedState'], define_lines(CANONICAL)), encoding='latin1')
             candidate_path, candidate = compile_source(unit_file, 'candidate')
             fixture_path, _ = compile_source(ROOT / 'tests/fixtures/joystick_buffered_compare.cpp', 'fixture', True)
             self.assertEqual(candidate.find_symbol(SYMBOL).function_size, 1657)
@@ -141,6 +141,8 @@ class JoystickBufferedBehaviorTests(unittest.TestCase):
                 'class ActualPCJoystickDevice:public PCJoystickDevice {public:int ButtonIndexFromOffset(int);int ApplyAxisDeadZone(int,int);};\n'
                 'class ActualJoystickDevice:public JoystickDevice {public:void FeedAxis(int,float,float);};\n'
                 'class ActualControlInterface:public ControlInterface {public:void QueueEvent(int,int,int,int);};\n' +
+                define_lines(CANONICAL) +
+                define_lines(ROOT / 'src/reconstructed/PCControl.cpp', skip=('E_PENDING',)) +
                 extract(pc_source, 'static inline float AxisMax(') + '\n' + extract(pc_source, 'static inline float AxisMin(') + '\n' +
                 extract(pc_source, 'int PCJoystickDevice::ButtonIndexFromOffset(').replace('PCJoystickDevice::ButtonIndexFromOffset','ActualPCJoystickDevice::ButtonIndexFromOffset') + '\n' +
                 extract(pc_source, 'int PCJoystickDevice::ApplyAxisDeadZone(').replace('PCJoystickDevice::ApplyAxisDeadZone','ActualPCJoystickDevice::ApplyAxisDeadZone') + '\n' +

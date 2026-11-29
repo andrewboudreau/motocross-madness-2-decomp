@@ -1,8 +1,8 @@
 # Bike rider-node connections
 
 Bike and KrustyBike now call three existing SoultreeObject implementations
-through the rider's model pointer. The `BikeA1A0` partial view remains in place
-for its other fields and methods; explicit casts occur only at these calls.
+through the rider's model pointer. The `BikeA1A0` partial view has since been
+retired too (docs/NAMING.md); the calls now go through `D3DIMSoultreeCharacter::modelNode`.
 No wrapper, alias implementation, new provider or header change was introduced.
 
 | Retired call view | Existing provider | Evidence status |
@@ -21,8 +21,8 @@ its byte-match status or establish its original source layout.
 Bike's loader calls the D3DIMSoultreeCharacter constructor at 0x004455b0
 (direct call 0x00407c6c), then stores the returned primary pointer at Bike+0x5c4
 (0x00407c84). The existing character declaration holds its model node at
-+0x1a0, the same offset used by `BikeA5C4::c_0x1a0` and
-`BikeA34::r_0x1a0`. The character's node-building methods allocate a rendered
++0x1a0 (`D3DIMSoultreeCharacter::modelNode`), the offset the retired `BikeA5C4`
+and `BikeA34` views also read. The character's node-building methods allocate a rendered
 Soultree model and retain its primary pointer in that field.
 
 Retail D3DIMSoultreeObject RTTI has primary object offset zero and a distinct

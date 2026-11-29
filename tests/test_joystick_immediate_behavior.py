@@ -12,7 +12,7 @@ from mcm2tool.pe import PEImage
 from mcm2tool.rtti import parse_rtti
 from mcm2tool.toolchain import find_child_ci, find_vc6_bin, infer_vc98_root, sha256_file
 from tools.match import compare
-from tools.unit_source import standalone_source
+from tools.unit_source import define_lines, standalone_source
 
 ROOT = Path(__file__).resolve().parents[1]
 # The reader lives in src/reconstructed/PCJoystickDevice.cpp (retail
@@ -78,7 +78,7 @@ class JoystickImmediateBehaviorTests(unittest.TestCase):
                 return obj, CoffObject(obj)
 
             unit_file = output / 'joystick_immediate_unit.cpp'
-            unit_file.write_text(standalone_source(CANONICAL, ['PCJoystickDevice::ReadImmediateState']), encoding='latin1')
+            unit_file.write_text(standalone_source(CANONICAL, ['PCJoystickDevice::ReadImmediateState'], define_lines(CANONICAL)), encoding='latin1')
             candidate_path, candidate = compile_source(unit_file, 'candidate')
             fixture_path, _ = compile_source(ROOT / 'tests/fixtures/joystick_immediate_compare.cpp', 'fixture', True)
             self.assertEqual(candidate.find_symbol(SYMBOL).function_size, 454)

@@ -26,7 +26,7 @@
 // Field naming: offsets are relative to the start of each class, but the member
 // names carry a chr_/d3d_ prefix because SoultreePhysicsCharacter inherits from both
 // SoultreePhysicsBaseObject and this class, and identical field_0xNN names (e.g.
-// field_0x1a0, which both classes have) would make unqualified lookups ambiguous.
+// for the +0x1a0 fields both classes have) would make unqualified lookups ambiguous.
 #ifndef SOULTREE_D3DIM_SOULTREE_CHARACTER_H
 #define SOULTREE_D3DIM_SOULTREE_CHARACTER_H
 

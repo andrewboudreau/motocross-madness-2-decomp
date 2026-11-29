@@ -87,7 +87,8 @@ PYTHONPATH=. python tools/run_calibration.py --exe work/game/mcm2.exe --compiler
 
 The five cases are the `FollowRacer.cpp` and `FollowRacerNearMisses.cpp`
 entries. Shared headers touched for this unit: `RaceView.h`
-(`SendFollowedRacer`/`IgnoreCollisionsWith`, `EventKbScoreBoardView`, race
+(`SendFollowedRacer`/`IgnoreCollisionsWith`, `EventKbScoreBoardView` (since
+retired for `BonusObjectManager`), race
 view +0xbc), `TrackGame.h` (ball fields +0x10a/+0x708, the method
 declarations, view owner +0xac as an int/float union) and `BikeRace.h`
 (`TagBallStateDelta`, `VcrFollowRecord`, the ball state's

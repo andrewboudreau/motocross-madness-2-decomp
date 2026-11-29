@@ -126,7 +126,7 @@ public:
 
     int gasGyro;  // +0x5BC  0 from the constructor, LoadBike's gasGyroOption: TrackGameMode gasGyro (key 0x22, reset 0)
     int brakeGyro;  // +0x5C0  1 from the constructor, LoadBike's brakeGyroOption: TrackGameMode brakeGyro (key 0x30, reset 1)
-    D3DIMSoultreeCharacter* riderCharacter;  // +0x5c4 slot 8/89 (0x406ae0): calls ApplyMotionBlendAtPhase(poseA, poseB, poseParam, w) on it and riderCharacter->c_0x1a0 scene node; slot 97 passes it with "rider.col" to the 0x604 object
+    D3DIMSoultreeCharacter* riderCharacter;  // +0x5c4 slot 8/89 (0x406ae0): calls ApplyMotionBlendAtPhase(poseA, poseB, poseParam, w) on it and riderCharacter->modelNode scene node; slot 97 passes it with "rider.col" to the 0x604 object
     TextureContext loadTextures;  // +0x5c8 copy of LoadBike's textures (when given), which it also passes to LoadVehicle and the rider's LoadCharacter
     char riderName[16];           // +0x5e0 ctor strcpy from global 0x00577738 (empty string in the image); tier 3 name
     Tire* frontWheel;            // +0x5f0 front wheel (largest config z, see 0x4079c0 loop at 0x408705); a Tire built by the loader (0x00512f10)
@@ -146,7 +146,7 @@ public:
     int field_0x638;
     float crossupScale;                       // +0x63C  KrustyBike slot 96: CrossupSlider (TrackGame+0xfe4) pct * 0.4 + 0.8, 1.0 for AI bikes
     VehicleSmoother* steerAxis;  // +0x640 slot 41 region: steer = (smoothedValue - 0.5f) * 4.0f; slot 89 maps (0.75 - smoothedValue)*3.99 to a pose index
-    BikeA644* poseSmoother;  // +0x644 slot 1 and slot 89: object with value/rate/ratio/limits that is advanced toward field_0x504 each frame with rate limiting (see BikeA644)
+    BikeA644* poseSmoother;  // +0x644 slot 1 and slot 89: object with value/rate/ratio/limits that is advanced toward controlInput (+0x504) each frame with rate limiting (see BikeA644)
     float leanPoseMin;  // +0x648 slot 89: lean > leanPoseMin selects pose; poseLeanBlend = (lean - leanPoseMin) / (leanPoseMax - leanPoseMin)
     float leanPoseMax;  // +0x64c slot 89: upper lean bound; divisor (leanPoseMax - leanPoseMin) of the pose lean blend
     int poseIndex;  // +0x650 slot 89/61: current RiderPose (RiderPose_Wheelie, RiderPose_CrosOv1 + idx, ...); indexes the pose handles, the crossover blend stops at RiderPose_CrosOv3

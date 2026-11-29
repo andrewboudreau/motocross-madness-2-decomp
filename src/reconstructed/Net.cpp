@@ -25,14 +25,77 @@ static const NetConstVec3 kVec3XAxis = NetConstVec3(1.0f, 0.0f, 0.0f);
 static const NetConstVec3 kVec3YAxis = NetConstVec3(0.0f, 1.0f, 0.0f);
 static const NetConstVec3 kVec3ZAxis = NetConstVec3(0.0f, 0.0f, 1.0f);
 
-// HRESULTs (tier 1 literals; SDK names tier 3).
-#define NET_DPERR_BUFFERTOOSMALL 0x8877001e
-#define NET_DPERR_INVALIDPLAYER  0x88770096
-#define NET_DPERR_NOTLOBBIED     0x8877042e
-#define NET_DPERR_INVALIDOBJECT  0x88770082
-#define NET_DPERR_CONNECTING     0x8877015e
-#define NET_E_PENDING            0x8000000a
-#define NET_E_OUTOFMEMORY        0x8007000e
+// DirectPlay HRESULTs, as macros like the SDK's. Each name is the string
+// ReportDirectPlayError (0x004ad5a0) prints for that value (tier 1), and
+// the definitions follow its switch. 57 of the values are those of VC98
+// DPLAY.H; the seven marked DX6 are newer than that DirectX 5 header.
+// DPERR_OUTOFMEMORY is DPLAY.H's second name for E_OUTOFMEMORY;
+// ConnectUsingLobby reports that string with it.
+#define DPERR_UNSUPPORTED              0x80004001
+#define DPERR_PENDING                  0x8000000a
+#define DPERR_NOINTERFACE              0x80004002
+#define DPERR_GENERIC                  0x80004005
+#define DPERR_NOMEMORY                 0x8007000e
+#define DPERR_OUTOFMEMORY              DPERR_NOMEMORY
+#define DPERR_ACCESSDENIED             0x8877000a
+#define DPERR_ALREADYINITIALIZED       0x88770005
+#define DPERR_INVALIDPARAM             0x80070057
+#define DPERR_ACTIVEPLAYERS            0x88770014
+#define DPERR_BUFFERTOOSMALL           0x8877001e
+#define DPERR_CANTADDPLAYER            0x88770028
+#define DPERR_CANTCREATEGROUP          0x88770032
+#define DPERR_CANTCREATEPLAYER         0x8877003c
+#define DPERR_CANTCREATESESSION        0x88770046
+#define DPERR_CAPSNOTAVAILABLEYET      0x88770050
+#define DPERR_EXCEPTION                0x8877005a
+#define DPERR_INVALIDFLAGS             0x88770078
+#define DPERR_INVALIDOBJECT            0x88770082
+#define DPERR_INVALIDPLAYER            0x88770096
+#define DPERR_INVALIDGROUP             0x8877009b
+#define DPERR_NOCAPS                   0x887700a0
+#define DPERR_NOCONNECTION             0x887700aa
+#define DPERR_NOMESSAGES               0x887700be
+#define DPERR_NONAMESERVERFOUND        0x887700c8
+#define DPERR_NOPLAYERS                0x887700d2
+#define DPERR_NOSESSIONS               0x887700dc
+#define DPERR_SENDTOOBIG               0x887700e6
+#define DPERR_TIMEOUT                  0x887700f0
+#define DPERR_UNAVAILABLE              0x887700fa
+#define DPERR_BUSY                     0x8877010e
+#define DPERR_USERCANCEL               0x88770118
+#define DPERR_CANNOTCREATESERVER       0x88770122
+#define DPERR_PLAYERLOST               0x8877012c
+#define DPERR_SESSIONLOST              0x88770136
+#define DPERR_UNINITIALIZED            0x88770140
+#define DPERR_NONEWPLAYERS             0x8877014a
+#define DPERR_INVALIDPASSWORD          0x88770154
+#define DPERR_CONNECTING               0x8877015e
+#define DPERR_CONNECTIONLOST           0x88770168  // DX6
+#define DPERR_UNKNOWNMESSAGE           0x88770172  // DX6
+#define DPERR_CANCELFAILED             0x8877017c  // DX6
+#define DPERR_INVALIDPRIORITY          0x88770186  // DX6
+#define DPERR_ABORTED                  0x887701a4  // DX6
+#define DPERR_CANCELLED                0x8877019a  // DX6
+#define DPERR_NOTHANDLED               0x88770190  // DX6
+#define DPERR_BUFFERTOOLARGE           0x887703e8
+#define DPERR_INVALIDINTERFACE         0x88770406
+#define DPERR_APPNOTSTARTED            0x887703fc
+#define DPERR_CANTCREATEPROCESS        0x887703f2
+#define DPERR_NOSERVICEPROVIDER        0x88770410
+#define DPERR_SERVICEPROVIDERLOADED    0x88770438
+#define DPERR_NOTLOBBIED               0x8877042e
+#define DPERR_UNKNOWNAPPLICATION       0x8877041a
+#define DPERR_ALREADYREGISTERED        0x88770442
+#define DPERR_CANTLOADSSPI             0x887707da
+#define DPERR_AUTHENTICATIONFAILED     0x887707d0
+#define DPERR_NOTREGISTERED            0x8877044c
+#define DPERR_ENCRYPTIONFAILED         0x887707e4
+#define DPERR_ENCRYPTIONNOTSUPPORTED   0x88770802
+#define DPERR_CANTLOADSECURITYPACKAGE  0x887707f8
+#define DPERR_SIGNFAILED               0x887707ee
+#define DPERR_CANTLOADCAPI             0x8877080c
+#define DPERR_LOGONDENIED              0x88770820
+#define DPERR_NOTLOGGEDIN              0x88770816
 
 // API flags, as macros like the SDK's. The values are those of VC98
 // DPLAY.H, except DPSEND_NOSENDCOMPLETEMSG, which that DirectX 5 header
@@ -201,9 +264,9 @@ long NetPendingList::ResendExpired(NetworkInterface* net, float elapsed)
             result = net->directPlay->SendEx(message->from, message->to,
                                              DPSEND_ASYNC | DPSEND_NOSENDCOMPLETEMSG, message->data,
                                              message->sendSize, 0, 0, 0, 0);
-            if (result == NET_DPERR_INVALIDPLAYER)
-                return NET_DPERR_INVALIDPLAYER;
-            if (result != 0 && result != NET_E_PENDING)
+            if (result == DPERR_INVALIDPLAYER)
+                return DPERR_INVALIDPLAYER;
+            if (result != 0 && result != DPERR_PENDING)
                 ReportDirectPlayError(result, __FILE__, 269);
             message->resendTimer = 0;
         }
@@ -443,7 +506,7 @@ long NetworkInterface::Initialize(int mode)
     if (!receiveThread)
         goto outOfMemory;
     result = ConnectUsingLobby();
-    if (result < 0 && (mode == 4 || result != NET_DPERR_NOTLOBBIED))
+    if (result < 0 && (mode == 4 || result != DPERR_NOTLOBBIED))
         goto failed;
     if (!lobbyConnected) {
         result = CoCreateInstance(CLSID_DirectPlay, 0, CLSCTX_INPROC_SERVER, IID_IDirectPlay4A,
@@ -470,7 +533,7 @@ long NetworkInterface::Initialize(int mode)
     return 0;
 
 outOfMemory:
-    result = NET_E_OUTOFMEMORY;
+    result = DPERR_OUTOFMEMORY;
 failed:
     Shutdown();
     return result;
@@ -518,13 +581,13 @@ long NetworkInterface::ConnectUsingLobby()
         goto failed;
     }
     result = lobby->GetConnectionSettings(0, 0, &size);
-    if (result < 0 && result != NET_DPERR_BUFFERTOOSMALL) {
+    if (result < 0 && result != DPERR_BUFFERTOOSMALL) {
         NET_ERROR_TEXT(error, "Error: ConnectUsingLobby::GetConnectionSettings");
         goto failed;
     }
     connection = (NetConnection*)DebugMalloc(size, __FILE__, 778);
     if (!connection) {
-        result = NET_E_OUTOFMEMORY;
+        result = DPERR_OUTOFMEMORY;
         NET_ERROR_TEXT(error, "DPERR_OUTOFMEMORY");
         goto failed;
     }
@@ -731,7 +794,7 @@ int NetworkInterface::CreateAddress(GUID provider, char* address, char* port,
     } else {
         return 0;
     }
-    if (lobby->CreateCompoundAddress(elements, count, 0, &size) != NET_DPERR_BUFFERTOOSMALL)
+    if (lobby->CreateCompoundAddress(elements, count, 0, &size) != DPERR_BUFFERTOOSMALL)
         goto failed;
     buffer = DebugMalloc(size, __FILE__, 1115);
     if (!buffer)
@@ -755,7 +818,7 @@ int NetworkInterface::GetLocalAddress(char* address)
         return 0;
     unsigned long size;
     long result = directPlay->GetPlayerAddress(localPlayer, 0, &size);
-    if (result != NET_DPERR_BUFFERTOOSMALL) {
+    if (result != DPERR_BUFFERTOOSMALL) {
         ReportDirectPlayError(result, __FILE__, 1158);
         return 0;
     }
@@ -821,7 +884,7 @@ int NetworkInterface::SetSessionJoinable(int value)
         return 0;
     NetSessionDesc* desc = 0;
     long result = directPlay->GetSessionDesc(desc, &size);
-    if (result == NET_DPERR_BUFFERTOOSMALL) {
+    if (result == DPERR_BUFFERTOOSMALL) {
         desc = (NetSessionDesc*)DebugMalloc(size, __FILE__, 1254);
         if (!desc)
             return 0;
@@ -1104,7 +1167,7 @@ void NetworkInterface::ResendPending(float elapsed)
         return;
     int lostPlayer;
     for (; player; player = player->next) {
-        if (player->pending->ResendExpired(this, elapsed) == NET_DPERR_INVALIDPLAYER) {
+        if (player->pending->ResendExpired(this, elapsed) == DPERR_INVALIDPLAYER) {
             lostPlayer = player->id;
             lost = 1;
         }
@@ -1291,7 +1354,7 @@ int NetworkInterface::QueryPlayerName(int player, NetName** name)
         return 0;
     unsigned long size;
     void* data;
-    if (directPlay->GetPlayerName(player, 0, &size) != NET_DPERR_BUFFERTOOSMALL)
+    if (directPlay->GetPlayerName(player, 0, &size) != DPERR_BUFFERTOOSMALL)
         goto failed;
     data = DebugMalloc(size, __FILE__, 1999);
     if (!data)
@@ -1353,7 +1416,7 @@ int NetworkInterface::SendRaw(int type, void* data, int size, short sequence,
         result = directPlay->SendEx(from, to, DPSEND_ASYNC | DPSEND_NOSENDCOMPLETEMSG, data, size,
                                     0, 0, 0, 0);
     }
-    if (result && result != NET_E_PENDING) {
+    if (result && result != DPERR_PENDING) {
         ReportDirectPlayError(result, __FILE__, 2264);
         return 0;
     }
@@ -1446,196 +1509,196 @@ void ReportDirectPlayError(long result, const char* file, int line)
     switch (result) {
     case 0:
         return;
-    case 0x80004001:
+    case DPERR_UNSUPPORTED:
         sprintf(name, "DPERR_UNSUPPORTED");
         break;
-    case 0x8000000a:
+    case DPERR_PENDING:
         sprintf(name, "DPERR_PENDING");
         break;
-    case 0x80004002:
+    case DPERR_NOINTERFACE:
         sprintf(name, "DPERR_NOINTERFACE");
         break;
-    case 0x80004005:
+    case DPERR_GENERIC:
         sprintf(name, "DPERR_GENERIC");
         break;
-    case 0x8007000e:
+    case DPERR_NOMEMORY:
         sprintf(name, "DPERR_NOMEMORY");
         break;
-    case 0x8877000a:
+    case DPERR_ACCESSDENIED:
         sprintf(name, "DPERR_ACCESSDENIED");
         break;
-    case 0x88770005:
+    case DPERR_ALREADYINITIALIZED:
         sprintf(name, "DPERR_ALREADYINITIALIZED");
         break;
-    case 0x80070057:
+    case DPERR_INVALIDPARAM:
         sprintf(name, "DPERR_INVALIDPARAM");
         break;
-    case 0x88770014:
+    case DPERR_ACTIVEPLAYERS:
         sprintf(name, "DPERR_ACTIVEPLAYERS");
         break;
-    case 0x8877001e:
+    case DPERR_BUFFERTOOSMALL:
         sprintf(name, "DPERR_BUFFERTOOSMALL");
         break;
-    case 0x88770028:
+    case DPERR_CANTADDPLAYER:
         sprintf(name, "DPERR_CANTADDPLAYER");
         break;
-    case 0x88770032:
+    case DPERR_CANTCREATEGROUP:
         sprintf(name, "DPERR_CANTCREATEGROUP");
         break;
-    case 0x8877003c:
+    case DPERR_CANTCREATEPLAYER:
         sprintf(name, "DPERR_CANTCREATEPLAYER");
         break;
-    case 0x88770046:
+    case DPERR_CANTCREATESESSION:
         sprintf(name, "DPERR_CANTCREATESESSION");
         break;
-    case 0x88770050:
+    case DPERR_CAPSNOTAVAILABLEYET:
         sprintf(name, "DPERR_CAPSNOTAVAILABLEYET");
         break;
-    case 0x8877005a:
+    case DPERR_EXCEPTION:
         sprintf(name, "DPERR_EXCEPTION");
         break;
-    case 0x88770078:
+    case DPERR_INVALIDFLAGS:
         sprintf(name, "DPERR_INVALIDFLAGS");
         break;
-    case 0x88770082:
+    case DPERR_INVALIDOBJECT:
         sprintf(name, "DPERR_INVALIDOBJECT");
         break;
-    case 0x88770096:
+    case DPERR_INVALIDPLAYER:
         sprintf(name, "DPERR_INVALIDPLAYER");
         break;
-    case 0x8877009b:
+    case DPERR_INVALIDGROUP:
         sprintf(name, "DPERR_INVALIDGROUP");
         break;
-    case 0x887700a0:
+    case DPERR_NOCAPS:
         sprintf(name, "DPERR_NOCAPS");
         break;
-    case 0x887700aa:
+    case DPERR_NOCONNECTION:
         sprintf(name, "DPERR_NOCONNECTION");
         break;
-    case 0x887700be:
+    case DPERR_NOMESSAGES:
         sprintf(name, "DPERR_NOMESSAGES");
         break;
-    case 0x887700c8:
+    case DPERR_NONAMESERVERFOUND:
         sprintf(name, "DPERR_NONAMESERVERFOUND");
         break;
-    case 0x887700d2:
+    case DPERR_NOPLAYERS:
         sprintf(name, "DPERR_NOPLAYERS");
         break;
-    case 0x887700dc:
+    case DPERR_NOSESSIONS:
         sprintf(name, "DPERR_NOSESSIONS");
         break;
-    case 0x887700e6:
+    case DPERR_SENDTOOBIG:
         sprintf(name, "DPERR_SENDTOOBIG");
         break;
-    case 0x887700f0:
+    case DPERR_TIMEOUT:
         sprintf(name, "DPERR_TIMEOUT");
         break;
-    case 0x887700fa:
+    case DPERR_UNAVAILABLE:
         sprintf(name, "DPERR_UNAVAILABLE");
         break;
-    case 0x8877010e:
+    case DPERR_BUSY:
         sprintf(name, "DPERR_BUSY");
         break;
-    case 0x88770118:
+    case DPERR_USERCANCEL:
         sprintf(name, "DPERR_USERCANCEL");
         break;
-    case 0x88770122:
+    case DPERR_CANNOTCREATESERVER:
         sprintf(name, "DPERR_CANNOTCREATESERVER");
         break;
-    case 0x8877012c:
+    case DPERR_PLAYERLOST:
         sprintf(name, "DPERR_PLAYERLOST");
         break;
-    case 0x88770136:
+    case DPERR_SESSIONLOST:
         sprintf(name, "DPERR_SESSIONLOST");
         break;
-    case 0x88770140:
+    case DPERR_UNINITIALIZED:
         sprintf(name, "DPERR_UNINITIALIZED");
         break;
-    case 0x8877014a:
+    case DPERR_NONEWPLAYERS:
         sprintf(name, "DPERR_NONEWPLAYERS");
         break;
-    case 0x88770154:
+    case DPERR_INVALIDPASSWORD:
         sprintf(name, "DPERR_INVALIDPASSWORD");
         break;
-    case 0x8877015e:
+    case DPERR_CONNECTING:
         sprintf(name, "DPERR_CONNECTING");
         break;
-    case 0x88770168:
+    case DPERR_CONNECTIONLOST:
         sprintf(name, "DPERR_CONNECTIONLOST");
         break;
-    case 0x88770172:
+    case DPERR_UNKNOWNMESSAGE:
         sprintf(name, "DPERR_UNKNOWNMESSAGE");
         break;
-    case 0x8877017c:
+    case DPERR_CANCELFAILED:
         sprintf(name, "DPERR_CANCELFAILED");
         break;
-    case 0x88770186:
+    case DPERR_INVALIDPRIORITY:
         sprintf(name, "DPERR_INVALIDPRIORITY");
         break;
-    case 0x887701a4:
+    case DPERR_ABORTED:
         sprintf(name, "DPERR_ABORTED");
         break;
-    case 0x8877019a:
+    case DPERR_CANCELLED:
         sprintf(name, "DPERR_CANCELLED");
         break;
-    case 0x88770190:
+    case DPERR_NOTHANDLED:
         sprintf(name, "DPERR_NOTHANDLED");
         break;
-    case 0x887703e8:
+    case DPERR_BUFFERTOOLARGE:
         sprintf(name, "DPERR_BUFFERTOOLARGE");
         break;
-    case 0x88770406:
+    case DPERR_INVALIDINTERFACE:
         sprintf(name, "DPERR_INVALIDINTERFACE");
         break;
-    case 0x887703fc:
+    case DPERR_APPNOTSTARTED:
         sprintf(name, "DPERR_APPNOTSTARTED");
         break;
-    case 0x887703f2:
+    case DPERR_CANTCREATEPROCESS:
         sprintf(name, "DPERR_CANTCREATEPROCESS");
         break;
-    case 0x88770410:
+    case DPERR_NOSERVICEPROVIDER:
         sprintf(name, "DPERR_NOSERVICEPROVIDER");
         break;
-    case 0x88770438:
+    case DPERR_SERVICEPROVIDERLOADED:
         sprintf(name, "DPERR_SERVICEPROVIDERLOADED");
         break;
-    case 0x8877042e:
+    case DPERR_NOTLOBBIED:
         sprintf(name, "DPERR_NOTLOBBIED");
         break;
-    case 0x8877041a:
+    case DPERR_UNKNOWNAPPLICATION:
         sprintf(name, "DPERR_UNKNOWNAPPLICATION");
         break;
-    case 0x88770442:
+    case DPERR_ALREADYREGISTERED:
         sprintf(name, "DPERR_ALREADYREGISTERED");
         break;
-    case 0x887707da:
+    case DPERR_CANTLOADSSPI:
         sprintf(name, "DPERR_CANTLOADSSPI");
         break;
-    case 0x887707d0:
+    case DPERR_AUTHENTICATIONFAILED:
         sprintf(name, "DPERR_AUTHENTICATIONFAILED");
         break;
-    case 0x8877044c:
+    case DPERR_NOTREGISTERED:
         sprintf(name, "DPERR_NOTREGISTERED");
         break;
-    case 0x887707e4:
+    case DPERR_ENCRYPTIONFAILED:
         sprintf(name, "DPERR_ENCRYPTIONFAILED");
         break;
-    case 0x88770802:
+    case DPERR_ENCRYPTIONNOTSUPPORTED:
         sprintf(name, "DPERR_ENCRYPTIONNOTSUPPORTED");
         break;
-    case 0x887707f8:
+    case DPERR_CANTLOADSECURITYPACKAGE:
         sprintf(name, "DPERR_CANTLOADSECURITYPACKAGE");
         break;
-    case 0x887707ee:
+    case DPERR_SIGNFAILED:
         sprintf(name, "DPERR_SIGNFAILED");
         break;
-    case 0x8877080c:
+    case DPERR_CANTLOADCAPI:
         sprintf(name, "DPERR_CANTLOADCAPI");
         break;
-    case 0x88770820:
+    case DPERR_LOGONDENIED:
         sprintf(name, "DPERR_LOGONDENIED");
         break;
-    case 0x88770816:
+    case DPERR_NOTLOGGEDIN:
         sprintf(name, "DPERR_NOTLOGGEDIN");
         break;
     default:
@@ -1685,7 +1748,7 @@ long NetworkInterface::EnumConnections(ConnectionInfoType* connections, int* cou
     for (int i = 0; i < 5; i++)
         connections[i].Reset(this);
     if (!directPlay)
-        return NET_DPERR_INVALIDOBJECT;
+        return DPERR_INVALIDOBJECT;
     g_EnumConnectionCount = 0;
     long result = directPlay->EnumConnections(&g_NetApplicationGuid, EnumConnectionsCallback,
                                               connections, 0);
@@ -1750,14 +1813,14 @@ long NetworkInterface::EnumSessions(SessionInfoType* sessions, int* count,
             sessions[i].Clear();
     }
     if (!directPlay)
-        return NET_DPERR_INVALIDOBJECT;
+        return DPERR_INVALIDOBJECT;
     NetSessionDesc desc;
     memset(&desc, 0, sizeof(desc));
     desc.size = sizeof(desc);
     *(GUID*)desc.application = g_NetApplicationGuid;
     g_EnumSessionCount = 0;
     long result = directPlay->EnumSessions(&desc, 0, EnumSessionsCallback, sessions, flags);
-    while (result == NET_DPERR_CONNECTING)
+    while (result == DPERR_CONNECTING)
         result = directPlay->EnumSessions(&desc, 0, EnumSessionsCallback, sessions, flags);
     *count = g_EnumSessionCount;
     if (result < 0) {
@@ -1798,7 +1861,7 @@ long NetworkInterface::EnumPlayers(GUID* session, PlayerInfoType* entries, int* 
     for (int i = 0; i < 7; i++)
         entries[i].Clear();
     if (!directPlay)
-        return NET_DPERR_INVALIDOBJECT;
+        return DPERR_INVALIDOBJECT;
     g_EnumPlayerCount = 0;
     long result = directPlay->EnumPlayers(session, EnumPlayersCallback, entries, DPENUMPLAYERS_REMOTE);
     *count = g_EnumPlayerCount;

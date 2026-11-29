@@ -16,6 +16,9 @@
 
 float FastInvSqrt(float x); // 0x00460c00
 
+// dsound.h's IDirectSoundBuffer::Play flag, which Sound::PlayWithOptions
+// passes on as dwFlags (PCAudio.cpp declares the DirectSound interfaces).
+#define DSBPLAY_LOOPING 0x00000001
 
 
 // 0x004e9980: looks `name` up in a keyword table ended by an empty name.
@@ -371,7 +374,7 @@ void Scene::Enable()
     for (int i = 0; i < sounds.m_count; i++) {
         Sound* sound = sounds.Get(i);
         if (sound)
-            sound->PlayWithOptions(0, 1, 0);
+            sound->PlayWithOptions(0, DSBPLAY_LOOPING, 0);
     }
     GameObject::Enable();
 }
@@ -382,7 +385,7 @@ void Scene::OnEnable()
     for (int i = 0; i < sounds.m_count; i++) {
         Sound* sound = sounds.Get(i);
         if (sound)
-            sound->PlayWithOptions(0, 1, 0);
+            sound->PlayWithOptions(0, DSBPLAY_LOOPING, 0);
     }
     GameObject::OnEnable();
 }

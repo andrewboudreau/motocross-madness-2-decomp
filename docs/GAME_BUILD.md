@@ -1247,9 +1247,10 @@ Bound functions come from
 `tools/linked_accuracy.py`. The unbound workers, Render3D, PrepareGeometry
 and DropTextOverlay::Tick were scored the same way against their retail VAs.
 
-The 0x004a9050 gain is mostly from inlining the motion sampling
-(`G3SampleMotion` is now `static inline`, as retail's 677-instruction body
-implies; with the old emulation, inlined, it was 0.269). No other bound score
+The 0x004a9050 gain is mostly from writing the motion sampling inline, once
+per motion, as retail's 677-instruction body implies (the sample replaced the
+bring-up's out-of-line sampling helper; with the old emulation, inlined, it
+was 0.269). No other bound score
 changed.
 
 Left alone:

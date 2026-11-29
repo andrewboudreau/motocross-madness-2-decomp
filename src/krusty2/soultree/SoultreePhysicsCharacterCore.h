@@ -20,7 +20,7 @@
 //    GameObject 0x438..0x464.  sizeof == 0x464.  Proven by hierarchy/LayoutProbe.cpp.
 //  * Own fields: 0x42c is a node pointer (slot 8 calls 0x004fd7f0 on it); 0x430..0x433
 //    are four byte flags cleared by slot 1 (0x005040c0).  The pointer the collision area
-//    called field_0x3bc is D3DIMSoultreeCharacter::d3d_field_0x1a0.
+//    called field_0x3bc is D3DIMSoultreeCharacter::modelNode.
 #ifndef SOULTREE_PHYSICS_CHARACTER_CANONICAL_H_CORE
 #define SOULTREE_PHYSICS_CHARACTER_CANONICAL_H_CORE
 

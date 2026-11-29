@@ -620,7 +620,7 @@ static inline void BikeFloatToInt(int* out, float value)
 // Reached from slot 90 (and Vehicle's per-frame code) with the frame time.  Derives a lean
 // value from the wheel state, picks a pose pair (poseIndex/poseState) with a blend weight
 // (poseBlend/poseLeanBlend) from the animation parameter at steerAxis, then advances a
-// smoothed value (poseSmoother) toward field_0x504 and maps it through a small 5-state machine
+// smoothed value (poseSmoother) toward controlInput and maps it through a small 5-state machine
 // (steerPoseState) to poseParam.  Retail converts the pose index with an inlined fistp helper
 // (round-to-nearest after the -0.5); BikeFloatToInt gives the same index in ordinary C++
 // (a plain (int) truncated it, one index too low with poseBlend above 1 for half the steer range).
@@ -707,7 +707,7 @@ void Bike::SelectRiderPose(float t)
 
     float x;
     if (crossoverPose) {
-        // advance the smoothed value toward controlInput.x, limited by its rate m_0x4
+        // advance the smoothed value toward controlInput.x, limited by maxFall/maxRise and smoothTime
         BikeA644* smoother = poseSmoother;
         float change = controlInput.x - *(float*)&smoother->smoothedValue;
         if (change < 0.0f)

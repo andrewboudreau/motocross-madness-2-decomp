@@ -20,6 +20,17 @@ extern "C" const Guid IID_IDirectDrawMediaStream;  // 0x00558e90
 extern "C" const Guid IID_IDirectDraw;             // 0x00556080
 extern "C" const Guid IID_IDirectDrawSurface4;     // 0x005560f0
 
+// ActiveMovie streaming values from the VC98 AMSTREAM.H, MMSTREAM.H,
+// DDSTREAM.H and VFWMSGS.H, for the interfaces MediaControl.h declares.
+#define STREAMTYPE_READ          0
+#define STREAMSTATE_STOP         0
+#define STREAMSTATE_RUN          1
+#define AMMSF_ADDDEFAULTRENDERER 0x00000001
+#define DDSFF_PROGRESSIVERENDER  0x00000001
+#define SSUPDATE_ASYNC           0x00000001
+#define COMPSTAT_WAIT            0x00000002
+#define VFW_E_NO_AUDIO_HARDWARE  0x80040256
+
 #define TARGET() ((PCRenderTarget*)renderContext)
 
 // 0x004a23d0
@@ -119,14 +130,14 @@ MediaControl* MediaControl::Open(void* target, const char* file,
                          *(const GUID*)&IID_IAMMultiMediaStream, (void**)&multiMediaStream)) {
         goto failed;
     }
-    if (multiMediaStream->Initialize(0, 0, 0) < 0) {
+    if (multiMediaStream->Initialize(STREAMTYPE_READ, 0, 0) < 0) {
         goto failed;
     }
     if (multiMediaStream->AddMediaStream(displayDirectDraw, &MSPID_PrimaryVideo, 0, 0) < 0) {
         goto failed;
     }
-    result = multiMediaStream->AddMediaStream(0, &MSPID_PrimaryAudio, 1, 0);
-    if (result != 0x80040256 && result < 0) {
+    result = multiMediaStream->AddMediaStream(0, &MSPID_PrimaryAudio, AMMSF_ADDDEFAULTRENDERER, 0);
+    if (result != VFW_E_NO_AUDIO_HARDWARE && result < 0) {
         goto failed;
     }
     multiMediaStream->AddRef();
@@ -154,7 +165,7 @@ MediaControl* MediaControl::Open(void* target, const char* file,
     if (directDraw->CreateSurface((DDSurfaceDesc2*)&format, &surface, 0)) {
         goto failed;
     }
-    if (videoDrawStream->CreateSample(surface, 0, 1, &videoSample) < 0) {
+    if (videoDrawStream->CreateSample(surface, 0, DDSFF_PROGRESSIVERENDER, &videoSample) < 0) {
         goto failed;
     }
     if (surface->QueryInterface(&IID_IDirectDrawSurface4, (void**)&sampleSurface)) {
@@ -229,9 +240,9 @@ int MediaControl::Tick(float frameTime)
             if (doneCallback) {
                 doneCallback(doneOwner);
             }
-        } else if (videoSample->CompletionStatus(2, 25) == 0) {
-            BlitFrame(frameSurface, frameRect, 0, 0x1000000);
-            if (videoSample->Update(1, 0, 0, 0) < 0) {
+        } else if (videoSample->CompletionStatus(COMPSTAT_WAIT, 25) == 0) {
+            BlitFrame(frameSurface, frameRect, 0, DDBLT_WAIT);
+            if (videoSample->Update(SSUPDATE_ASYNC, 0, 0, 0) < 0) {
                 return 0;
             }
         }
@@ -259,7 +270,7 @@ int MediaControl::OnActivate()
 int MediaControl::Restart()
 {
     do {
-        if (multiMediaStream->SetState(1) < 0) {
+        if (multiMediaStream->SetState(STREAMSTATE_RUN) < 0) {
             break;
         }
         if (videoSample->Update(0, 0, 0, 0) < 0) {
@@ -273,7 +284,7 @@ int MediaControl::Restart()
 // 0x004a2940
 void MediaControl::Stop()
 {
-    if (IsRunning() && multiMediaStream->SetState(0) >= 0) {
+    if (IsRunning() && multiMediaStream->SetState(STREAMSTATE_STOP) >= 0) {
         SeekToStart();
     }
 }
@@ -285,11 +296,11 @@ int MediaControl::SetPaused(int value)
         if (!isPaused) {
             resumeAfterPause = IsRunning();
             GetPosition(&pausedTime);
-            multiMediaStream->SetState(0);
+            multiMediaStream->SetState(STREAMSTATE_STOP);
         }
     } else if (resumeAfterPause) {
         Seek(pausedTime);
-        multiMediaStream->SetState(1);
+        multiMediaStream->SetState(STREAMSTATE_RUN);
     }
     return GameObject::SetPaused(value);
 }
@@ -310,7 +321,7 @@ int MediaControl::SeekToStart()
 int MediaControl::IsRunning()
 {
     int state;
-    if (multiMediaStream->GetState(&state) >= 0 && state == 1) {
+    if (multiMediaStream->GetState(&state) >= 0 && state == STREAMSTATE_RUN) {
         return 1;
     }
     return 0;
@@ -333,7 +344,7 @@ long MediaControl::BlitFrame(DirectDrawSurface* destination, void* destinationRe
                                          void* sourceRect, int flags)
 {
     if (!sampleSurface) {
-        return 0x80004005;
+        return E_FAIL;
     }
     return destination->Blt(destinationRect, sampleSurface, sourceRect, flags, 0);
 }

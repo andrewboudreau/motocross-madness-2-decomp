@@ -100,7 +100,7 @@ Their calibration cases are under `# TrackOverlay.cpp` in
 `tools/run_calibration.py`.
 
 `0x0051e910` (redraws one name tag or all) is exact now that
-`Overlay::UnknownFunction4b6880` takes an `unsigned short` colour. Retail
+`Overlay::TintRows` (0x004b6880) takes an `unsigned short` colour. Retail
 builds the 4444 grey in 16-bit registers and pushes it without
 zero-extension.
 

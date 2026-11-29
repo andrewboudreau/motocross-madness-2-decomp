@@ -5,6 +5,11 @@
 #include "TrackGame.h"
 #include "InputModifier.h"
 
+// Mouse subtypes, with the values of VC98 DINPUT.H.
+#define DIDEVTYPEMOUSE_FINGERSTICK 3
+#define DIDEVTYPEMOUSE_TOUCHPAD    4
+#define DIDEVTYPEMOUSE_TRACKBALL   5
+
 // 0x004c48c0
 PCMouseDevice::PCMouseDevice() {
     memset(movement, 0, sizeof(movement));
@@ -42,11 +47,11 @@ failed:
 // 0x004c4a50: mouse subtypes 3-5 select modes 0-2 in +0x10.
 void PCMouseDevice::DetectSubtype() {
     int subtype = DEVICE_SUBTYPE(deviceInfo.deviceType);
-    if (subtype == 3)
+    if (subtype == DIDEVTYPEMOUSE_FINGERSTICK)
         deviceSubtype = 0;
-    else if (subtype == 4)
+    else if (subtype == DIDEVTYPEMOUSE_TOUCHPAD)
         deviceSubtype = 1;
-    else if (subtype == 5)
+    else if (subtype == DIDEVTYPEMOUSE_TRACKBALL)
         deviceSubtype = 2;
 }
 

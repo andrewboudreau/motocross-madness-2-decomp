@@ -52,7 +52,7 @@ struct BikeA644 {
     float maxFall;
 };
 
-// The scene node (d3d_field_0x1a0, poseNode, SoultreeObject::firstChild) is SoultreeObject
+// The scene node (modelNode, poseNode, SoultreeObject::firstChild) is SoultreeObject
 // (../common/SoultreeObject.h).
 
 // Bike.cpp uses its Math3D header-local kVec3Zero, initialized at 0x00407890.
