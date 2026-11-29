@@ -125,7 +125,7 @@ instructions, each with its unit's configured flags. Linked scores come from
 
 | Function | VA | match_one before | match_one after | Linked masked | Linked strict | Workarounds dropped |
 |---|---|---|---|---|---|---|
-| `Bike::SelectRiderPose` | 0x00406ae0 | 107/2396 | 664/2396, aligned 394/607 | 0.566 -> 0.706 | 0.563 -> 0.681 | `BikeFloatToInt` |
+| `Bike::SelectRiderPose` | 0x00406ae0 | 107/2396 | 664/2396, aligned 394/607; later strict 2381/2396 | 0.566 -> 0.706 | 0.563 -> 0.681 | `BikeFloatToInt` |
 | `Bike::ComputeSlideAngle` | 0x0040c000 | 152/1075 | 404/1028, aligned 253/272 (255 with the helper alone) | 0.760 -> 0.934 | 0.706 -> 0.934 | `BikeFloatToInt`, the `decay` flag |
 | `D3DIMSoultreeShadow::BuildShadowVertices` | 0x00446f40 | 122/1533 | 147/1524, aligned 375/468 | 0.891 -> 0.955 | 0.665 -> 0.678 | frame pragma, `/QIfist` |
 | `GridNode::IntersectSegment` | 0x00483d40 | masked 178/3984 (call to `GridRoundToInt`) | 165/4140, aligned 1218/1387 (was 1188) | 0.916 -> 0.938 | 0.520 -> 0.528 | frame pragma, `GridRoundToInt` |
@@ -302,7 +302,7 @@ is left. The linked columns give masked / strict, before -> after.
 |---|---|---|---|---|---|
 | `BonusObjectManager::ShowValue` | 0x0048d1e0 | masked 47, aligned 168/257 | masked 54/772, aligned 243/257; later **strict 864/864** | 0.867 -> 0.967 | 0.608 -> 0.955 |
 | `KrustyBike::PickTrick` | 0x0048d780 | - | masked 49/256, aligned 85/97; later **strict 291/291** | 0.804 -> 0.874 | 0.776 -> 0.874 |
-| `KrustyBike::SelectRiderPose` | 0x0048e3e0 | strict 166/2744, aligned 504/718 | strict 173/2744, aligned 543/718; later strict 2715/2744 | 0.789 -> 0.842 | 0.744 -> 0.827 |
+| `KrustyBike::SelectRiderPose` | 0x0048e3e0 | strict 166/2744, aligned 504/718 | strict 173/2744, aligned 543/718; later strict 2729/2744 | 0.789 -> 0.842 | 0.744 -> 0.827 |
 | LightAny | 0x0049e6b0 | masked 155, aligned 512/892 | masked 137, aligned 565/892 | unbound | unbound |
 | LightOne | 0x0049f1c0 | aligned 368/590 | aligned 397/590 | unbound | unbound |
 | LightAmbientPlusOne | 0x0049f8d0 | aligned 405/681 | aligned 517/681 | unbound | unbound |
@@ -368,18 +368,26 @@ not by the helper's definition alone.
 **Remaining per-function differences** (none of them is a different asm
 sequence; no other hand-written asm was found in these bodies):
 
-- KrustyBike::SelectRiderPose (strict 2715/2744, in `KrustyBike.cpp`; the
-  extent matches). Retail repeats identical clamp arms. Three source
-  changes stop VC6 merging them:
+- KrustyBike::SelectRiderPose (strict 2729/2744, in `KrustyBike.cpp`; the
+  extent matches) and Bike::SelectRiderPose (strict 2381/2396, in
+  `Bike.cpp`; was 827, candidate 2168 bytes, now the extent matches). Retail
+  repeats identical clamp arms. Three source changes stop VC6 merging them:
   - each clamp takes its expression straight
     (`poseParam = KbRange(EXPR, lo, hi)`), not a shared named `x`;
   - one function-scope `idx`;
   - the steer lead `0.75f - smoothedValue` is named before the pose stores,
     as retail reloads it.
 
-  Three one-instruction scheduling slips remain; the status comment lists
-  them. Emu `kb_select_rider_pose` gives 0 of 800 at 0x27f/0x7f and 0 of 800
-  at 0x67f/0xe7f, with 0 retail faults.
+  Bike also needed KrustyBike's earlier clamp forms (BikeAtLeast as
+  `x > lo ? x : lo`, the smoother step through BikeAtMost, `(t * -0.25f) +
+  1.0f`, crossover case 1 storing poseParam first). In both, `(lead * 3.99f)
+  - idx` then closes two of the three one-instruction scheduling slips: retail
+  issues `fisub [idx]` straight after the fmul. The third is the same in both:
+  retail loads the smoother pointer and 1.0f between `fld poseSmoothTime` and
+  `fcom FLT_MAX` in the smoother reset. Bike.cpp's status comment lists the
+  reset forms tried. Emu `kb_select_rider_pose` and `bike_select_rider_pose`
+  each give 0 of 800 at 0x27f/0x7f and 0 of 800 at 0x67f/0xe7f, with 0 retail
+  faults.
 - Character::ApplyMotionBlendAtPhase (masked 95/891; frame 0x184 vs retail
   0x224, a gap of 0xa0 = 2 x 0x2c + 6 x 0xc). Retail calls CharacterPose's
   out-of-line constructor 0x004a8930 (`mov eax, ecx; ret`) twice inside

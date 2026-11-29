@@ -3,8 +3,8 @@
   "objects": {
     "src/krusty2/vehicle/Bike.cpp": {
       "sections": 243,
-      "relocations": 1087,
-      "sha256": "3e62b2491f333a6a9096a3d118a357b50c37bfe6c5bc3a6b4d042d7566563d54"
+      "relocations": 1098,
+      "sha256": "283cee647d85079fadafc6764aa57e8c40b28ca9bbc36ac4ecd804218df570a7"
     },
     "src/krusty2/suspension/Shock.cpp": {
       "sections": 56,

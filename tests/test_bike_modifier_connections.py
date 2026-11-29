@@ -68,8 +68,8 @@ PARTIAL = [['src/krusty2/vehicle/KrustyBike.cpp',
   4776928,
   2744,
   2744,
-  2715,
-  'd04f1069d4d15aa63fc787bc1e4385ba8d87dbcab651890224ad05c3c1c6d1a0']]
+  2729,
+  '976cea8999f906b96a5ed26be014062a60cddf136cecd7d689236ca34e8fe46f']]
 
 def function_text(text, signature):
     start = text.index(signature)

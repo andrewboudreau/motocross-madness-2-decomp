@@ -7,13 +7,13 @@
     },
     "src/krusty2/vehicle/Bike.cpp": {
       "sections": 243,
-      "relocations": 1087,
-      "sha256": "c262cb108733a4ee82ecc63a1d61ba40a1272c46619a769e2cf7b15d9f5fe00c"
+      "relocations": 1098,
+      "sha256": "b7878efc99b32da16c2794d462fce3b751c463dfa3978be2ca193916e009a2f6"
     },
     "src/krusty2/vehicle/KrustyBike.cpp": {
       "sections": 289,
       "relocations": 1587,
-      "sha256": "0fc7571f8d8ab2bea06f7b86b83406523a84d79b9ad2da0a7acea2ec6a80f3a0"
+      "sha256": "02a4c443cc4981c723b60c4f8ffec7da2ab790f2153b52a94392c41df0d56ec9"
     },
     "src/reconstructed/VehicleDefaults.cpp": {
       "sections": 13,
@@ -1701,8 +1701,8 @@
       "symbol": "SelectRiderPose@Bike",
       "va": "0x406ae0",
       "extent": 2396,
-      "candidate": 2168,
-      "matching": 827
+      "candidate": 2396,
+      "matching": 2381
     },
     {
       "source": "src/krusty2/vehicle/Bike.cpp",

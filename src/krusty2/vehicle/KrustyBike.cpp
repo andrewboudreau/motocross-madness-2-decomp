@@ -566,7 +566,7 @@ void KrustyBike::LookBackAtNearestRival()
 }
 
 // ---- slot 89: rider pose selection (0x0048e3e0, overrides Bike 0x00406ae0) ----
-// Not exact (strict 2715/2744; 2707 bytes plus the 4- and 5-entry jump tables to 0x0048ee98,
+// Not exact (strict 2729/2744; 2707 bytes plus the 4- and 5-entry jump tables to 0x0048ee98,
 // ret 4, and the extent matches).  Moved back from
 // samples/physics/krustybike/KrustyBikeSelectRiderPose.cpp once the conversion no longer
 // needed /QIfist; the bytes are those of the sample.
@@ -608,10 +608,13 @@ void KrustyBike::LookBackAtNearestRival()
 //    them, where one shared `x = EXPR; KbRange(x, ...)` let it merge every arm (173/2744);
 //  - `idx` declared once at function scope (retail gives the three integer copies one slot,
 //    [ebp-4]), and the steer lead `0.75f - smoothedValue` named before the pose stores, which
-//    is what retail does: it reloads smoothedValue before the poseIndex/poseState store.
-// What remains (6 lines, three one-instruction slips): retail issues `fisub [idx]` before the
-// `test eax, eax` of the clamp at site 1 and before the poseState store at site 3, and loads
-// esi+0x644 and 1.0f between `fld smoothTime` and `fcom FLT_MAX` in the smoother reset.
+//    is what retail does: it reloads smoothedValue before the poseIndex/poseState store;
+//  - `(lead * 3.99f) - idx` at sites 1 and 3: retail issues `fisub [idx]` straight after the
+//    fmul; unparenthesised, VC6 puts the crossoverPose test (site 1) and the poseState store
+//    (site 3) between them (2715).  The same form lifts Bike's copy (2367 -> 2381/2396).
+// What remains (one instruction): retail loads esi+0x644 and 1.0f between `fld smoothTime`
+// and `fcom FLT_MAX` in the smoother reset; VC6 issues the fcom first.  Bike has the same
+// slip; its status comment lists the reset forms tried there.
 // Tried without effect: swapping the smoother/initialTime declarations, `!crossoverPose`, a
 // smoother-reset helper, `idx` before `x`; the lead named before `idx = poseIndex` is worse
 // (2687).  Ruled out earlier: a `const float&` conversion helper (drops the binary32
@@ -680,7 +683,7 @@ void KrustyBike::SelectRiderPose(float t)
         idx = poseIndex;
         float lead = 0.75f - steerAxis->smoothedValue;
         poseIndex = idx + RiderPose_CrosOv1;
-        poseBlend = lead * 3.99f - idx;
+        poseBlend = (lead * 3.99f) - idx;
         if (crossoverPose == 0) {
             BikeA644* smoother = poseSmoother;
             float initialTime = poseSmoothTime;
@@ -717,7 +720,7 @@ void KrustyBike::SelectRiderPose(float t)
             idx = poseIndex;
             float lead = 0.75f - steerAxis->smoothedValue;
             poseState = idx * 2 + RiderPose_Turn1D;
-            poseBlend = lead * 3.99f - idx;
+            poseBlend = (lead * 3.99f) - idx;
             poseLeanBlend = (14.0f - rearWheel->slipSpeed) * 0.0714285746f;
         }
     }

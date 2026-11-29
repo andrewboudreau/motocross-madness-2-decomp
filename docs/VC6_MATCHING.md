@@ -685,6 +685,11 @@ Scheduling:
 - An inline accessor in an argument list is loaded ahead of the other
   arguments; a member read gives the natural right-to-left interleaving
   (ChatOverlay::CollectRacers `0x0051d730`, [TRACKOVERLAY](TRACKOVERLAY.md)).
+- Retail issues `fisub [i]` straight after the `fmul` of `a * b - i`, where VC6
+  slots a following integer test or store between them: parenthesise the
+  product, `(a * b) - i` (the habit `(t * -0.25f) + 1.0f` already shows in the
+  same functions). Bike::SelectRiderPose `0x00406ae0` 2367 -> 2381/2396,
+  KrustyBike::SelectRiderPose `0x0048e3e0` 2715 -> 2729/2744.
 - A load retail places after a store, hoisted above it in the candidate by an
   inline helper with a reference parameter and no retail body: write the
   helper out at each use with member reads (BonusObjectManager::ShowValue
@@ -741,7 +746,8 @@ Control flow:
   Retail repeats identical clamp arms that VC6 cross-jumps: pass each
   expression straight to the inline helper (its parameter copy is per
   expansion), not through one shared named local (KrustyBike::SelectRiderPose
-  `0x0048e3e0`, 173 -> 2715/2744, [INLINE_ASM_FLOATTOINT](INLINE_ASM_FLOATTOINT.md)).
+  `0x0048e3e0`, 173 -> 2715/2744; Bike::SelectRiderPose `0x00406ae0`, 827 ->
+  2367/2396 with the same shape, [INLINE_ASM_FLOATTOINT](INLINE_ASM_FLOATTOINT.md)).
 - Retail loops where a sibling recursion was eliminated: write the
   recursive form with the sibling's spelling (GridNode::FindLeaf
   `0x00484d70`, [GRIDDRAW](GRIDDRAW.md)).

@@ -611,9 +611,34 @@ int Bike::ResetToPlacement(const Vec3* newPosition, const Vec3* newForward, cons
 // The clamps are small inline helpers: retail copies each memory limit into a frame temp
 // and keeps each clamped value in memory, the shape of a by-value inline argument, and it
 // rereads controlInput.x at every use rather than caching it.
+//
+// Not exact: strict 2381/2396 (2359 bytes of code, one pad byte and the 4- and 5-entry jump
+// tables at 0x00407418/0x00407428; the extent matches).  The shape is KrustyBike's override
+// (0x0048e3e0, KrustyBike.cpp), which retail compiles the same way:
+//  - every clamp takes its expression straight (`poseParam = BikeRange(EXPR, lo, hi)`):
+//    retail repeats each clamp arm (its own `fst [ebp+8]` and lower-bound test, then a jump
+//    into the shared upper test), and one shared `x = EXPR; BikeRange(x, ...)` let VC6
+//    cross-jump the arms (candidate 2168 bytes, 827/2396); steer case 1 has the state
+//    store inside each arm, as retail lays it out;
+//  - BikeAtLeast as `x > lo ? x : lo` (retail's `test ah,0x41; jne` to the shared
+//    lower-bound exit; `x <= lo ? lo : x` gave an inline exit per arm);
+//  - the smoother step through BikeAtMost (`fld time; fld t; fcomp st(1)`), the crossover
+//    case 1 storing poseParam before the state, and `(t * -0.25f) + 1.0f` (retail's
+//    `fmul -0.25; fadd 1.0`; unparenthesised VC6 folds it to `fmul 0.25; fsubr 1.0`);
+//  - one function-scope `idx` (retail's single [ebp-4]) and the steer lead named before
+//    the pose stores, where retail reloads smoothedValue;
+//  - `(lead * 3.99f) - idx`: unparenthesised, VC6 schedules the crossoverPose test (site 1)
+//    and the poseState store (site 3) between the fmul and the fisub (2367).
+// What remains (one instruction): in the smoother reset retail loads esi+0x644 and 1.0f
+// between `fld poseSmoothTime` and `fcom FLT_MAX`; VC6 issues the fcom first.  Tried
+// without effect: a reset helper `(BikeA644*, float)` and `(BikeA644*, tc, rise, fall)`,
+// the two declarations swapped, `!(initialTime == FLT_MAX)`, the int store
+// `smoothedValue = 0`; worse: the zero store before the time read (VC6 then loads after
+// the store, 2373), reading poseSmoothTime twice (reload, 252), `FLT_MAX != initialTime`
+// (303).  Emu case bike_select_rider_pose.
 static inline float BikeAtLeast(float x, float lo)
 {
-    return x <= lo ? lo : x;
+    return x > lo ? x : lo;
 }
 
 static inline float BikeAtMost(float x, float hi)
@@ -631,6 +656,7 @@ void Bike::SelectRiderPose(float t)
     if (IsRiderPoseLocked())
         return;
 
+    int idx;
     float lean;
     if (airborne || rearWheel->inContact)
         lean = -frontWheel->penetration;
@@ -638,11 +664,11 @@ void Bike::SelectRiderPose(float t)
         lean = 0.0f;
 
     if (airborne && lean > 2.0f && rearWheel->penetration < -1.0f) {
-        float posePosition = (0.75f - steerAxis->smoothedValue) * 3.99f;
-        FloatToIntFistp(posePosition - 0.5f, &poseIndex);
-        int idx = poseIndex;
+        FloatToIntFistp((0.75f - steerAxis->smoothedValue) * 3.99f - 0.5f, &poseIndex);
+        idx = poseIndex;
+        float lead = 0.75f - steerAxis->smoothedValue;
         poseIndex = idx + RiderPose_CrosOv1;
-        poseBlend = (0.75f - steerAxis->smoothedValue) * 3.99f - idx;
+        poseBlend = (lead * 3.99f) - idx;
         if (crossoverPose == 0) {
             BikeA644* smoother = poseSmoother;
             float initialTime = poseSmoothTime;
@@ -669,7 +695,7 @@ void Bike::SelectRiderPose(float t)
             poseLeanBlend = (lean - leanPoseMin) / (leanPoseMax - leanPoseMin);
         } else if (rearWheel->slipSpeed > 14.0f) {
             FloatToIntFistp((0.75f - steerAxis->smoothedValue) * 3.99f - 0.5f, &poseIndex);
-            int idx = poseIndex;
+            idx = poseIndex;
             if (idx == 2) {
                 if (rearWheel->slipSpeed > 32.0f)
                     poseBlend = (0.75f - steerAxis->smoothedValue) * 3.99f - 2.0f;
@@ -682,14 +708,14 @@ void Bike::SelectRiderPose(float t)
             poseIndex = poseState - 1;
         } else {
             FloatToIntFistp((0.75f - steerAxis->smoothedValue) * 3.99f - 0.5f, &poseIndex);
-            int idx = poseIndex;
+            idx = poseIndex;
+            float lead = 0.75f - steerAxis->smoothedValue;
             poseState = idx * 2 + RiderPose_Turn1D;
-            poseBlend = (0.75f - steerAxis->smoothedValue) * 3.99f - idx;
+            poseBlend = (lead * 3.99f) - idx;
             poseLeanBlend = (14.0f - rearWheel->slipSpeed) * 0.0714285746f;
         }
     }
 
-    float x;
     if (crossoverPose) {
         // advance the smoothed value toward controlInput.x, limited by maxFall/maxRise and smoothTime
         BikeA644* smoother = poseSmoother;
@@ -698,20 +724,21 @@ void Bike::SelectRiderPose(float t)
             change = BikeAtLeast(change, smoother->maxFall);
         else
             change = BikeAtMost(change, smoother->maxRise);
-        float step = t < smoother->smoothTime ? t : smoother->smoothTime;
+        float step = BikeAtMost(t, smoother->smoothTime);
         smoother->smoothRatio = step / smoother->smoothTime;
         *(float*)&smoother->smoothedValue = change * smoother->smoothRatio + *(float*)&smoother->smoothedValue;
         t = *(float*)&smoother->smoothedValue;
+        float x;
         switch (steerPoseState) {
         case 1:
             x = t * -0.25f;
             poseParam = x;
             if (x < 0.0f) {
+                poseParam = 0.5f - x;
                 steerPoseState = 3;
-                poseParam = 0.5f - x;
             } else if (x > 0.225f) {
-                steerPoseState = 2;
                 poseParam = 0.5f - x;
+                steerPoseState = 2;
             }
             break;
         case 2:
@@ -732,7 +759,7 @@ void Bike::SelectRiderPose(float t)
             }
             break;
         case 4:
-            x = t * -0.25f + 1.0f;
+            x = (t * -0.25f) + 1.0f;
             poseParam = x;
             if (x > 1.0f) {
                 poseParam = x - 1.0f;
@@ -744,65 +771,59 @@ void Bike::SelectRiderPose(float t)
         switch (steerPoseState) {
         case 1:
             if (controlInput.x < 0.0f) {
-                if (controlInput.x < -0.9f)
+                if (controlInput.x < -0.9f) {
                     steerPoseState = 2;
-                x = controlInput.x * -0.25f;
-                poseParam = BikeRange(x, 0.0f, 0.25f);
+                    poseParam = BikeRange(controlInput.x * -0.25f, 0.0f, 0.25f);
+                } else {
+                    poseParam = BikeRange(controlInput.x * -0.25f, 0.0f, 0.25f);
+                }
             } else {
-                if (controlInput.x > 0.9f)
+                if (controlInput.x > 0.9f) {
                     steerPoseState = 4;
-                x = controlInput.x * 0.25f + 0.5f;
-                poseParam = BikeRange(x, 0.5f, 0.75f);
+                    poseParam = BikeRange(controlInput.x * 0.25f + 0.5f, 0.5f, 0.75f);
+                } else {
+                    poseParam = BikeRange(controlInput.x * 0.25f + 0.5f, 0.5f, 0.75f);
+                }
             }
             break;
         case 2:
             if (controlInput.x > prevControlInput.x) {
                 steerPoseState = 3;
-                x = controlInput.x * 0.25f + 0.5f;
-                poseParam = BikeRange(x, 0.25f, 0.5f);
+                poseParam = BikeRange(controlInput.x * 0.25f + 0.5f, 0.25f, 0.5f);
             } else {
-                x = controlInput.x * -0.25f;
-                poseParam = BikeRange(x, 0.0f, 0.25f);
+                poseParam = BikeRange(controlInput.x * -0.25f, 0.0f, 0.25f);
             }
             break;
         case 3:
             if (controlInput.x > -0.032f) {
                 steerPoseState = 1;
                 if (controlInput.x < 0.0f) {
-                    x = controlInput.x * -0.25f;
-                    poseParam = BikeRange(x, 0.0f, 0.25f);
+                    poseParam = BikeRange(controlInput.x * -0.25f, 0.0f, 0.25f);
                 } else {
-                    x = controlInput.x * 0.25f + 0.5f;
-                    poseParam = BikeRange(x, 0.5f, 0.75f);
+                    poseParam = BikeRange(controlInput.x * 0.25f + 0.5f, 0.5f, 0.75f);
                 }
             } else {
-                x = controlInput.x * 0.25f + 0.5f;
-                poseParam = BikeRange(x, 0.25f, 0.5f);
+                poseParam = BikeRange(controlInput.x * 0.25f + 0.5f, 0.25f, 0.5f);
             }
             break;
         case 4:
             if (controlInput.x < prevControlInput.x) {
                 steerPoseState = 5;
-                x = controlInput.x * -0.25f + 1.0f;
-                poseParam = BikeRange(x, 0.75f, 1.0f);
+                poseParam = BikeRange((controlInput.x * -0.25f) + 1.0f, 0.75f, 1.0f);
             } else {
-                x = controlInput.x * 0.25f + 0.5f;
-                poseParam = BikeRange(x, 0.5f, 0.75f);
+                poseParam = BikeRange(controlInput.x * 0.25f + 0.5f, 0.5f, 0.75f);
             }
             break;
         case 5:
             if (controlInput.x < 0.032f) {
                 steerPoseState = 1;
                 if (controlInput.x < 0.0f) {
-                    x = controlInput.x * 0.25f + 0.5f;
-                    poseParam = BikeRange(x, 0.5f, 0.75f);
+                    poseParam = BikeRange(controlInput.x * 0.25f + 0.5f, 0.5f, 0.75f);
                 } else {
-                    x = controlInput.x * -0.25f;
-                    poseParam = BikeRange(x, 0.0f, 0.25f);
+                    poseParam = BikeRange(controlInput.x * -0.25f, 0.0f, 0.25f);
                 }
             } else {
-                x = controlInput.x * -0.25f + 1.0f;
-                poseParam = BikeRange(x, 0.75f, 1.0f);
+                poseParam = BikeRange((controlInput.x * -0.25f) + 1.0f, 0.75f, 1.0f);
             }
             break;
         }

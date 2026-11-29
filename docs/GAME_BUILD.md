@@ -2179,6 +2179,7 @@ Code shape (`tools/match_one.py`):
 | Checked helper, `/QIfist` (linked) | 152/2744 | 442/718 | 2552 |
 | Plain `FistpFloatToInt` | | 450/718 | 2452 |
 | `FloatToIntFistp`, clamps take their expressions straight, function-scope `idx` (2026-11-29) | 2715/2744 | | 2744 |
+| the same with `(lead * 3.99f) - idx` (2026-11-29) | 2729/2744 | 717/718 | 2744 |
 
 The plain helper keeps the low dword outside `int`, so it was not adopted.
 The rest of the gap is retail's ebp frame from the inline asm, which also

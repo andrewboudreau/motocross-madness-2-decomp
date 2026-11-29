@@ -2,8 +2,8 @@
   "objects": {
     "src/krusty2/vehicle/Bike.cpp": {
       "sections": 243,
-      "relocations": 1087,
-      "sha256": "c262cb108733a4ee82ecc63a1d61ba40a1272c46619a769e2cf7b15d9f5fe00c"
+      "relocations": 1098,
+      "sha256": "b7878efc99b32da16c2794d462fce3b751c463dfa3978be2ca193916e009a2f6"
     },
     "src/krusty2/vehicle/Vehicle.cpp": {
       "sections": 154,
