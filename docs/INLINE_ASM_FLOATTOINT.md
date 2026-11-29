@@ -302,7 +302,7 @@ is left. The linked columns give masked / strict, before -> after.
 |---|---|---|---|---|---|
 | `BonusObjectManager::ShowValue` | 0x0048d1e0 | masked 47, aligned 168/257 | masked 54/772, aligned 243/257; later **strict 864/864** | 0.867 -> 0.967 | 0.608 -> 0.955 |
 | `KrustyBike::PickTrick` | 0x0048d780 | - | masked 49/256, aligned 85/97; later **strict 291/291** | 0.804 -> 0.874 | 0.776 -> 0.874 |
-| `KrustyBike::SelectRiderPose` | 0x0048e3e0 | strict 166/2744, aligned 504/718 | strict 173/2744, aligned 543/718 | 0.789 -> 0.842 | 0.744 -> 0.827 |
+| `KrustyBike::SelectRiderPose` | 0x0048e3e0 | strict 166/2744, aligned 504/718 | strict 173/2744, aligned 543/718; later strict 2715/2744 | 0.789 -> 0.842 | 0.744 -> 0.827 |
 | LightAny | 0x0049e6b0 | masked 155, aligned 512/892 | masked 137, aligned 565/892 | unbound | unbound |
 | LightOne | 0x0049f1c0 | aligned 368/590 | aligned 397/590 | unbound | unbound |
 | LightAmbientPlusOne | 0x0049f8d0 | aligned 405/681 | aligned 517/681 | unbound | unbound |
@@ -368,9 +368,44 @@ not by the helper's definition alone.
 **Remaining per-function differences** (none of them is a different asm
 sequence; no other hand-written asm was found in these bodies):
 
-- KrustyBike::SelectRiderPose (strict 173/2744, in `KrustyBike.cpp`): retail
-  repeats identical clamp arms that VC6 tail-merges (candidate 2252 vs 2744
-  bytes).
+- KrustyBike::SelectRiderPose (strict 2715/2744, in `KrustyBike.cpp`; the
+  extent matches). Retail repeats identical clamp arms. Three source
+  changes stop VC6 merging them:
+  - each clamp takes its expression straight
+    (`poseParam = KbRange(EXPR, lo, hi)`), not a shared named `x`;
+  - one function-scope `idx`;
+  - the steer lead `0.75f - smoothedValue` is named before the pose stores,
+    as retail reloads it.
+
+  Three one-instruction scheduling slips remain; the status comment lists
+  them. Emu `kb_select_rider_pose` gives 0 of 800 at 0x27f/0x7f and 0 of 800
+  at 0x67f/0xe7f, with 0 retail faults.
+- Character::ApplyMotionBlendAtPhase (masked 95/891; frame 0x184 vs retail
+  0x224, a gap of 0xa0 = 2 x 0x2c + 6 x 0xc). Retail calls CharacterPose's
+  out-of-line constructor 0x004a8930 (`mov eax, ecx; ret`) twice inside
+  BlendFirst's expansion (0x004a8dc7, 0x004a8dd2, on ebp-0x1f8 and
+  ebp-0x224). It also gives the three unused weighted sums distinct
+  temporaries (ebp-0x100..-0x1cc in steps of 0xc), where the sample reuses
+  `wa, wb, sum`. A scratch copy with both changes did two things:
+  - two pose locals of a type with a declared, non-inline constructor;
+  - nine sum temporaries.
+
+  That copy gave retail's frame exactly (0x224, every retail slot offset
+  present), 1010 of 1011 bytes and 82 diff lines (131 before). It was not
+  kept: the sample is another agent's, and CharacterPose would need a
+  declared constructor defined in Motnctrl.cpp (0x004a8930 lies in its
+  extent). That is strong inference, not yet checked against the other
+  callers.
+- Character::ApplyFourMotionBlendAtPhase (strict 146/2138; frame 0x314 vs
+  0x4d8). The same cause applies. Retail makes seven 0x004a8930 calls
+  (three in the first BlendFirst expansion, four in the second; 57 calls
+  in all against 50). With an out-of-line constructor on all four pose
+  locals and nine distinct sum temporaries, the scratch copy overshoots by
+  exactly one pose (frame 0x504, 58 calls, 2212 bytes against 2138). The
+  first expansion's missing constructor call is still unexplained; the
+  sample's comment has the inlined-first-constructor hypothesis. The other
+  callers of 0x004a8930 are 0x004a71ef/0x004a71fb (two) and
+  0x004a77f1..0x004a7815 (four).
 - VisibilityClipper::TestBox (strict 1000/1358): in the screen-rectangle loop
   retail copies each corner value into the helper's argument through the FPU
   (`fld; fstp`) where VC6 gives an integer move. The status comment in
@@ -440,7 +475,19 @@ retail bytes x score over its 2834 rows, and exact means score 1.000):
 **Open:** `samples/render/LightColorByte.cpp` (`LightingColorByte`, the workers'
 truncating colour cast) was split out only so that it could stay without
 `/QIfist`. Retail inlines that cast. Moving it back inline would change the
-workers' bytes, and has not been tried.
+workers' bytes. Tried 2026-11-29 as a `static inline` body
+(`return (int)(channel * 255.0f);`); the casts written in place give the same
+bytes. Each cast site then matches retail's `fld; fmul 255.0; call __ftol`,
+but with no cdecl call left the loop count moves into edi (`lea edx, [edi-1]`
+where retail has `dec edx`). match_one, masked and aligned, before -> after:
+
+- LightAny: 137/2296 -> 144/2272, but aligned 565 -> 545/867;
+- LightOne: masked 55/1680 -> 47/1668, but aligned 397 -> 404/590;
+- LightAmbientPlusOne: masked 188/2167 -> 244/2143, aligned 526 -> 544/697.
+
+LightVertices stays exact. Not kept, because two workers lose on one
+measure. LightAny is also far off for another reason (frame 0x104 against
+retail's 0xe8).
 
 ## AGENTS.md rule
 

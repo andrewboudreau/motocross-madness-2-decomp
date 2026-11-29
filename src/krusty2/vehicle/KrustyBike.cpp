@@ -566,8 +566,8 @@ void KrustyBike::LookBackAtNearestRival()
 }
 
 // ---- slot 89: rider pose selection (0x0048e3e0, overrides Bike 0x00406ae0) ----
-// Not exact (strict 173/2744, aligned 543/718; 2252 bytes compiled against 2707 plus the 4-
-// and 5-entry jump tables to 0x0048ee98, ret 4).  Moved back from
+// Not exact (strict 2715/2744; 2707 bytes plus the 4- and 5-entry jump tables to 0x0048ee98,
+// ret 4, and the extent matches).  Moved back from
 // samples/physics/krustybike/KrustyBikeSelectRiderPose.cpp once the conversion no longer
 // needed /QIfist; the bytes are those of the sample.
 //
@@ -603,9 +603,18 @@ void KrustyBike::LookBackAtNearestRival()
 //  - the crossover state machine's case 1 stores poseParam before the state (as case 3 does);
 //  - the smoother step through KbAtMost (`fld time; fld t; fcomp st(1)`);
 //  - steer case 1 written with the state store inside each arm, as retail lays it out.
-// What remains: retail cross-jumps none of its identical clamp arms (VC6 merges them here),
-// and schedules the steer-axis load before the second fsub where this body loads it after
-// the integer stores.  Ruled out: a `const float&` conversion helper (drops the binary32
+//  - every clamp takes its expression straight (`poseParam = KbRange(EXPR, lo, hi)`): retail
+//    repeats each clamp arm, and the per-expansion parameter copy keeps VC6 from cross-jumping
+//    them, where one shared `x = EXPR; KbRange(x, ...)` let it merge every arm (173/2744);
+//  - `idx` declared once at function scope (retail gives the three integer copies one slot,
+//    [ebp-4]), and the steer lead `0.75f - smoothedValue` named before the pose stores, which
+//    is what retail does: it reloads smoothedValue before the poseIndex/poseState store.
+// What remains (6 lines, three one-instruction slips): retail issues `fisub [idx]` before the
+// `test eax, eax` of the clamp at site 1 and before the poseState store at site 3, and loads
+// esi+0x644 and 1.0f between `fld smoothTime` and `fcom FLT_MAX` in the smoother reset.
+// Tried without effect: swapping the smoother/initialTime declarations, `!crossoverPose`, a
+// smoother-reset helper, `idx` before `x`; the lead named before `idx = poseIndex` is worse
+// (2687).  Ruled out earlier: a `const float&` conversion helper (drops the binary32
 // store, a behaviour change at 53-bit precision); `1.0f - t * 0.25f`, `1.0f + t * -0.25f`,
 // `-(t * 0.25f) + 1.0f` (all fold); both clamp helpers flipped (same as KbAtLeast alone);
 // `smoothTime > t ? t : smoothTime`.  Emu cases kb_select_rider_pose.
@@ -629,18 +638,16 @@ void KrustyBike::SelectRiderPose(float t)
     if (IsRiderPoseLocked())
         return;
 
-    float x;
+    int idx;
     if (*(int*)pad_0x5B8) {
         poseBlend = 1.0f;
         poseState = RiderPose_Turn1U;
         poseIndex = RiderPose_Turn1D;
         poseLeanBlend = 0.0f;
         if (controlInput.x < 0.0f) {
-            x = controlInput.x * -0.25f;
-            poseParam = KbRange(x, 0.0f, 0.25f);
+            poseParam = KbRange(controlInput.x * -0.25f, 0.0f, 0.25f);
         } else {
-            x = controlInput.x * 0.25f + 0.5f;
-            poseParam = KbRange(x, 0.5f, 0.75f);
+            poseParam = KbRange(controlInput.x * 0.25f + 0.5f, 0.5f, 0.75f);
         }
         return;
     }
@@ -670,9 +677,10 @@ void KrustyBike::SelectRiderPose(float t)
 
     if (airborne && lean > 2.0f && rearWheel->penetration < -1.0f) {
         FloatToIntFistp((0.75f - steerAxis->smoothedValue) * 3.99f - 0.5f, &poseIndex);
-        int idx = poseIndex;
+        idx = poseIndex;
+        float lead = 0.75f - steerAxis->smoothedValue;
         poseIndex = idx + RiderPose_CrosOv1;
-        poseBlend = (0.75f - steerAxis->smoothedValue) * 3.99f - idx;
+        poseBlend = lead * 3.99f - idx;
         if (crossoverPose == 0) {
             BikeA644* smoother = poseSmoother;
             float initialTime = poseSmoothTime;
@@ -690,7 +698,7 @@ void KrustyBike::SelectRiderPose(float t)
         EndMotion();
         if (rearWheel->slipSpeed > 14.0f) {
             FloatToIntFistp((0.75f - steerAxis->smoothedValue) * 3.99f - 0.5f, &poseIndex);
-            int idx = poseIndex;
+            idx = poseIndex;
             if (idx == 2) {
                 if (rearWheel->slipSpeed > 32.0f)
                     poseBlend = (0.75f - steerAxis->smoothedValue) * 3.99f - 2.0f;
@@ -706,9 +714,10 @@ void KrustyBike::SelectRiderPose(float t)
             poseState = 5;
         } else {
             FloatToIntFistp((0.75f - steerAxis->smoothedValue) * 3.99f - 0.5f, &poseIndex);
-            int idx = poseIndex;
+            idx = poseIndex;
+            float lead = 0.75f - steerAxis->smoothedValue;
             poseState = idx * 2 + RiderPose_Turn1D;
-            poseBlend = (0.75f - steerAxis->smoothedValue) * 3.99f - idx;
+            poseBlend = lead * 3.99f - idx;
             poseLeanBlend = (14.0f - rearWheel->slipSpeed) * 0.0714285746f;
         }
     }
@@ -726,6 +735,7 @@ void KrustyBike::SelectRiderPose(float t)
         smoother->smoothRatio = step / smoother->smoothTime;
         *(float*)&smoother->smoothedValue = change * smoother->smoothRatio + *(float*)&smoother->smoothedValue;
         t = *(float*)&smoother->smoothedValue;
+        float x;
         switch (steerPoseState) {
         case 1:
             x = t * -0.25f;
@@ -770,71 +780,57 @@ void KrustyBike::SelectRiderPose(float t)
             if (controlInput.x < 0.0f) {
                 if (controlInput.x < -0.9f) {
                     steerPoseState = 2;
-                    x = controlInput.x * -0.25f;
-                    poseParam = KbRange(x, 0.0f, 0.25f);
+                    poseParam = KbRange(controlInput.x * -0.25f, 0.0f, 0.25f);
                 } else {
-                    x = controlInput.x * -0.25f;
-                    poseParam = KbRange(x, 0.0f, 0.25f);
+                    poseParam = KbRange(controlInput.x * -0.25f, 0.0f, 0.25f);
                 }
             } else {
                 if (controlInput.x > 0.9f) {
                     steerPoseState = 4;
-                    x = controlInput.x * 0.25f + 0.5f;
-                    poseParam = KbRange(x, 0.5f, 0.75f);
+                    poseParam = KbRange(controlInput.x * 0.25f + 0.5f, 0.5f, 0.75f);
                 } else {
-                    x = controlInput.x * 0.25f + 0.5f;
-                    poseParam = KbRange(x, 0.5f, 0.75f);
+                    poseParam = KbRange(controlInput.x * 0.25f + 0.5f, 0.5f, 0.75f);
                 }
             }
             break;
         case 2:
             if (controlInput.x > prevControlInput.x) {
                 steerPoseState = 3;
-                x = controlInput.x * 0.25f + 0.5f;
-                poseParam = KbRange(x, 0.25f, 0.5f);
+                poseParam = KbRange(controlInput.x * 0.25f + 0.5f, 0.25f, 0.5f);
             } else {
-                x = controlInput.x * -0.25f;
-                poseParam = KbRange(x, 0.0f, 0.25f);
+                poseParam = KbRange(controlInput.x * -0.25f, 0.0f, 0.25f);
             }
             break;
         case 3:
             if (controlInput.x > -0.032f) {
                 steerPoseState = 1;
                 if (controlInput.x < 0.0f) {
-                    x = controlInput.x * -0.25f;
-                    poseParam = KbRange(x, 0.0f, 0.25f);
+                    poseParam = KbRange(controlInput.x * -0.25f, 0.0f, 0.25f);
                 } else {
-                    x = controlInput.x * 0.25f + 0.5f;
-                    poseParam = KbRange(x, 0.5f, 0.75f);
+                    poseParam = KbRange(controlInput.x * 0.25f + 0.5f, 0.5f, 0.75f);
                 }
             } else {
-                x = controlInput.x * 0.25f + 0.5f;
-                poseParam = KbRange(x, 0.25f, 0.5f);
+                poseParam = KbRange(controlInput.x * 0.25f + 0.5f, 0.25f, 0.5f);
             }
             break;
         case 4:
             if (controlInput.x < prevControlInput.x) {
                 steerPoseState = 5;
-                x = (controlInput.x * -0.25f) + 1.0f;
-                poseParam = KbRange(x, 0.75f, 1.0f);
+                poseParam = KbRange((controlInput.x * -0.25f) + 1.0f, 0.75f, 1.0f);
             } else {
-                x = controlInput.x * 0.25f + 0.5f;
-                poseParam = KbRange(x, 0.5f, 0.75f);
+                poseParam = KbRange(controlInput.x * 0.25f + 0.5f, 0.5f, 0.75f);
             }
             break;
         case 5:
             if (controlInput.x < 0.032f) {
                 steerPoseState = 1;
                 if (controlInput.x < 0.0f) {
-                    x = controlInput.x * 0.25f + 0.5f;
-                    poseParam = KbRange(x, 0.5f, 0.75f);
+                    poseParam = KbRange(controlInput.x * 0.25f + 0.5f, 0.5f, 0.75f);
                 } else {
-                    x = controlInput.x * -0.25f;
-                    poseParam = KbRange(x, 0.0f, 0.25f);
+                    poseParam = KbRange(controlInput.x * -0.25f, 0.0f, 0.25f);
                 }
             } else {
-                x = (controlInput.x * -0.25f) + 1.0f;
-                poseParam = KbRange(x, 0.75f, 1.0f);
+                poseParam = KbRange((controlInput.x * -0.25f) + 1.0f, 0.75f, 1.0f);
             }
             break;
         }

@@ -738,6 +738,10 @@ Register choice:
 Control flow:
 - Retail repeats a tail that VC6 merges across branches: declare the locals
   (here the message buffers) in the branches (FileStream open `0x00460f50`).
+  Retail repeats identical clamp arms that VC6 cross-jumps: pass each
+  expression straight to the inline helper (its parameter copy is per
+  expansion), not through one shared named local (KrustyBike::SelectRiderPose
+  `0x0048e3e0`, 173 -> 2715/2744, [INLINE_ASM_FLOATTOINT](INLINE_ASM_FLOATTOINT.md)).
 - Retail loops where a sibling recursion was eliminated: write the
   recursive form with the sibling's spelling (GridNode::FindLeaf
   `0x00484d70`, [GRIDDRAW](GRIDDRAW.md)).
