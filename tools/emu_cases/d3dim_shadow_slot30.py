@@ -15,7 +15,7 @@ import struct
 
 RETAIL_VA = 0x00446f40
 SYMBOL = '?BuildShadowVertices@D3DIMSoultreeShadow@@UAEXXZ'
-SOURCE = 'samples/physics/shadow/D3DIMSoultreeShadowNearMisses.cpp'
+SOURCE = 'src/krusty2/shadow/D3DIMSoultreeShadow.cpp'
 # The candidate's file statics live at retail's addresses, so both runs share the state.
 BINDINGS = {'_s_shadowPointCapacity': 0x0059ad28, '_s_shadowPoints': 0x0059ad2c}
 PROBES = {0x004473d9: 'fill triangle', 0x0044704f: 'DebugMalloc'}

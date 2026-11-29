@@ -19,8 +19,8 @@ from test_edit_box_on_char import extract
 from tools.unit_source import function_definition, include_lines
 import test_eco_quadtree_connections as views
 ROOT = Path(__file__).resolve().parents[1]
-SOURCE = 'samples/physics/motion/CharacterMotionBlend.cpp'
 CANONICAL = 'src/krusty2/motion/Motnctrl.cpp'
+BINDINGS = 'src/krusty2/motion/Motnctrl.bindings.json'
 AGGREGATE = CANONICAL
 POSE_MARKERS = ('inline void ClampFloat(', 'inline float InterpolatedLengthSquared(',
                 'inline Vec3 InterpolatedUnitVector(')
@@ -35,6 +35,17 @@ def pose_helper_source():
     text = (ROOT/CANONICAL).read_text()
     return ('#include "motion/Motnctrl.h"\n'+'\n'.join(extract(text, marker) for marker in POSE_MARKERS)
             +'\n'+function_definition(text, 'InterpolatePose')+'\n')
+
+
+def blend_source():
+    """ApplyMotionBlendAtPhase (0x4a8c50) and its inline BlendFirst, extracted from the canonical
+    unit with the two includes they need (the shape of the retired sample
+    samples/physics/motion/CharacterMotionBlend.cpp), for the console harness."""
+    text = (ROOT/CANONICAL).read_text()
+    return ('#include "motion/Motnctrl.h"\n#include "math/FloatToIntFistp.h"\n\n'
+            'void InterpolatePose(CharacterPose*, CharacterPose*, CharacterPose*, float);\n\n'
+            + extract(text, 'static inline void BlendFirst(') + '\n\n'
+            + function_definition(text, 'Character::ApplyMotionBlendAtPhase') + '\n')
 
 
 PLAYBACK_PRELUDE = """extern "C" char* _strupr(char*);
@@ -149,7 +160,9 @@ class CharacterMotionBlendTests(unittest.TestCase):
                 with patch.object(views, 'FILENAMES', FILENAMES): rows = views.whole_object(obj, (ROOT,))
                 self.assertEqual(dict(sections=len(rows), relocations=sum(len(row[-1]) for row in rows),
                     sha256=hashlib.sha256(json.dumps(rows, separators=(',', ':')).encode()).hexdigest()), pin, source)
-            candidate = compile_file(SOURCE, 'candidate')
+            blend = output/'blend.cpp'
+            blend.write_text(blend_source())
+            candidate = compile_file(blend, 'candidate')
             helper = output/'pose.cpp'
             helper.write_text(pose_helper_source())
             compile_file(helper, 'pose')
@@ -201,7 +214,7 @@ class CharacterMotionBlendTests(unittest.TestCase):
                 ('fast', '?FastInvSqrt@@', 0x460c00, 107, 'src/reconstructed/FastMath.bindings.json'),
                 ('fast', '?InitFastInvSqrtTable@@', 0x460bb0, 74, 'src/reconstructed/FastMath.bindings.json'),
             ):
-                report = compare(pe, objects[name], symbol, va, extent, ROOT/binding if binding else ROOT/SOURCE.replace(".cpp", ".bindings.json"))
+                report = compare(pe, objects[name], symbol, va, extent, ROOT/(binding or BINDINGS))
                 self.assertTrue(report.get('strict_exact'), report)
                 strict += 1
             self.assertEqual(strict, 14)
@@ -209,11 +222,11 @@ class CharacterMotionBlendTests(unittest.TestCase):
             for symbol in ('_$E2', '_$E1', '_$E5', '_$E4', '_$E8', '_$E7', '_$E11', '_$E10'):
                 self.assertEqual(complete(candidate, symbol), complete(objects['math'], symbol))
             spec = json.loads((ROOT/'config/game_build.json').read_text())
-            built = game_compile(ROOT/SOURCE, output/'game-command', compiler, [ROOT/p for p in spec['includes']],
+            # The game build's command for the canonical unit emits the same method body.
+            built = game_compile(ROOT/CANONICAL, output/'game-command', compiler, [ROOT/p for p in spec['includes']],
                 spec['profile'], {**os.environ, 'PYTHONPATH': str(ROOT)}, ())
             self.assertTrue(built['compiled'], Path(built['log']).read_text())
-            with patch.object(views, 'FILENAMES', FILENAMES):
-                self.assertEqual(views.whole_object(candidate, (ROOT,)), views.whole_object(CoffObject(built['object']), (ROOT,)))
+            self.assertEqual(complete(candidate, SYMBOL), complete(CoffObject(built['object']), SYMBOL))
             linker = find_child_ci(find_vc6_bin(compiler), 'link.exe')
             library = find_child_ci(infer_vc98_root(compiler), 'lib')
             def execute(label, body='candidate', pose='pose'):
@@ -229,7 +242,7 @@ class CharacterMotionBlendTests(unittest.TestCase):
             # Three current-harness controls distinguish actual first-path math, helper dot association,
             # and the conversion exception backend. Each must fail a specific independent comparison.
             negative = output/'all-helper.cpp'
-            source = (ROOT/SOURCE).read_text().replace('#include "../../../src/krusty2/motion/Motnctrl.h"', '#include "motion/Motnctrl.h"')
+            source = blend_source()
             self.assertEqual(source.count('BlendFirst(&firstFrame'), 1)
             negative.write_text(source.replace('BlendFirst(&firstFrame', 'InterpolatePose(&firstFrame'))
             compile_file(negative, 'all-helper')
@@ -253,7 +266,7 @@ class CharacterMotionBlendTests(unittest.TestCase):
             control = execute('backend-control', 'old-backend')
             self.assertEqual(control.returncode, 3, control.stdout+control.stderr)
             self.assertIn('Mismatch seed0 ca1 cb3 phase5 w0', control.stdout)
-            print('14 strict helpers; four whole-object pins; '+run.stdout.strip()+'; three required negative controls fail')
+            print('14 strict helpers; three whole-object pins; '+run.stdout.strip()+'; three required negative controls fail')
 
 
 if __name__ == '__main__':

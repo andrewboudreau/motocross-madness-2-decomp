@@ -13,7 +13,7 @@ import struct
 
 RETAIL_VA = 0x004db8c0
 SYMBOL = '?RenderShadow@ProjectedShadow@@QAEXXZ'
-SOURCE = 'samples/physics/shadow/ProjectedShadowNearMisses.cpp'
+SOURCE = 'src/krusty2/shadow/ProjectedShadow.cpp'
 PROBES = {0x004dbb5c: 'x fistp', 0x004dbc7d: 'fill triangle'}
 
 PART_COUNT = 0x00445030      # D3DIMSoultreeObject::GetSurfaceCount(int), thiscall ret 4

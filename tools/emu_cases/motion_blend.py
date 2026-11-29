@@ -12,7 +12,7 @@ from tools.emu_cases.motion_start import f32, next32
 
 RETAIL_VA = 0x004a8c50
 SYMBOL = '?ApplyMotionBlendAtPhase@Character@@QAEXHHMM@Z'
-SOURCE = 'samples/physics/motion/CharacterMotionBlend.cpp'
+SOURCE = 'src/krusty2/motion/Motnctrl.cpp'
 PROBES = {0x004a8c50: 'entry'}
 
 

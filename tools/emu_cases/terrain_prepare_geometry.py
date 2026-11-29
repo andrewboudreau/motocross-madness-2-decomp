@@ -18,7 +18,7 @@ import struct
 
 RETAIL_VA = 0x00507610
 SYMBOL = '?PrepareGeometry@Terrain@@UAEHXZ'
-SOURCE = 'samples/physics/broadphase/TerrainPrepareGeometry.cpp'
+SOURCE = 'src/krusty2/broadphase/Terrain.cpp'
 
 COMPUTE_RATIOS = 0x00507bb0
 EXTREME_EVERY = 25

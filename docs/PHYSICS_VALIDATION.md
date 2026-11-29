@@ -165,7 +165,7 @@ extents is exact, a near miss or excluded:
 - `src/krusty2/shadow/ProjectedShadow.cpp` (extent `0x4da570..0x4dc610`) passes 21
   targets. New: SetLight `0x4dae50`, whose mode is the third argument (the callers push
   it first). Init, ComputeBounds and Present are near misses in
-  `samples/physics/shadow/ProjectedShadowNearMisses.cpp`; RenderShadow `0x4db8c0` and
+  `src/krusty2/shadow/ProjectedShadow.cpp`; RenderShadow `0x4db8c0` and
   TintCasterVertices `0x4dc2b0` round with retail's inline-asm `fistp` helper
   `FloatToIntFistp` ([INLINE_ASM_FLOATTOINT](INLINE_ASM_FLOATTOINT.md)) and stay partial; the runner and the game
   build compile them the same way, with no extra flag. Slot 23 is the folded stub `0x4dc4c0`, registered with Terrain.cpp.
@@ -174,7 +174,7 @@ extents is exact, a near miss or excluded:
 python tools/run_physics_samples.py --strict \
   --source src/krusty2/collision/CollisionPoint.cpp \
   --source src/krusty2/shadow/ProjectedShadow.cpp \
-  --source samples/physics/shadow/ProjectedShadowNearMisses.cpp \
+  --source src/krusty2/shadow/ProjectedShadow.cpp \
   --vc6-root "$VC6_ROOT" --exe "$MCM2_EXE"
 ```
 

@@ -18,5 +18,9 @@
   "__real@4@3ffec000000000000000": "0x55084c",
   "__real@4@4008fa00000000000000": "0x550f44",
   "__real@4@bfff8000000000000000": "0x550810",
-  "?TerrainLoadTexture@@YAPAVTextureMap@@PAVTextureMapManager@@PBDHPAVPalette8@@HHHPAUTextureContext@@HIHH@Z": "0x50a590"
+  "?TerrainLoadTexture@@YAPAVTextureMap@@PAVTextureMapManager@@PBDHPAVPalette8@@HHHPAUTextureContext@@HIHH@Z": "0x50a590",
+  "?Render3D@ParticleManager@@UAEHXZ": "0x004bac60",
+  "_$E2": "0x004bb620",
+  "_?s_particleWorld@?3??Render3D@ParticleManager@@UAEHXZ@4UMatrix4@@A": "0x006898f8",
+  "_?$S1@?3??Render3D@ParticleManager@@UAEHXZ@4EA": "0x00689154"
 }

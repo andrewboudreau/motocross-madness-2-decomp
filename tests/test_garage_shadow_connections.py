@@ -141,7 +141,7 @@ class GarageShadowConnectionsTests(unittest.TestCase):
                      for c in CASES if c['source'] in SOURCES]
             for target in json.loads((ROOT / 'src/krusty2/shadow/targets.json').read_text()):
                 source = 'src/krusty2/shadow/' + target['source']
-                if source in SOURCES:
+                if source in SOURCES and target.get('expect') != 'partial':
                     cases.append((source, target['candidate_symbol_contains'], int(target['target_va'], 0),
                                   target['target_size'], ROOT / 'src/krusty2/shadow' / target['bindings']))
             strict = 0

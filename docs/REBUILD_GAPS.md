@@ -67,7 +67,7 @@ registration. The last five ranges (129 bytes) were:
 |---|---|---|
 | `0x00423ef0..0x00423f6d` | `GR_BitString::ReadBits`, called from the LZW decoder at `0x004a041a`, `0x004a043b`, `0x004a0461`, `0x004a05a3` ([BITSTRING_READ](BITSTRING_READ.md)) | in `src/reconstructed/GR_BitString.cpp`, strict exact (inline assembly) |
 | `0x00442f40`, `0x00442f50`, `0x00442f60` | a bare `ret` each: the atexit destructors of `DrawCurrentLod`'s function-local statics `viewPosition`, `viewDirection` and `eye`, whose type has an empty destructor. `DrawCurrentLod` pushes them to `atexit` (`0x00535430`) at `0x00441f2b`, `0x00441f0a` and `0x00441642` under guard `0x0057ef24` bits 4, 2 and 1 | calibration `_$E4`, `_$E3`, `_$E2` of `src/reconstructed/D3DIMSoulTree.cpp`, strict exact. The unit's object pushes the same symbols under the same guard bits |
-| `0x004bb620` | a bare `ret`: the atexit destructor of `ParticleManager::Render3D`'s `static Matrix4 s_particleWorld` (`0x006898f8`, guard `0x00689154` bit 1), pushed at `0x004bacbb` | calibration `_$E2` of `samples/physics/effects/ParticleRender.cpp` (the linked `Render3D`, inline asm), strict exact; bindings in `ParticleRender.bindings.json` |
+| `0x004bb620` | a bare `ret`: the atexit destructor of `ParticleManager::Render3D`'s `static Matrix4 s_particleWorld` (`0x006898f8`, guard `0x00689154` bit 1), pushed at `0x004bacbb` | calibration `_$E2` of `src/krusty2/effects/Particles.cpp` (the linked `Render3D`, inline asm), strict exact; bindings in `src/krusty2/effects/Particles.bindings.json` |
 
 None of the four stubs is padding: each is the target of a `push imm32`
 before a call to `atexit`, and each starts on a 16-byte boundary after
@@ -377,7 +377,7 @@ misses.
 | `0x0049e6b0` | 2764 (to padding) | fistp x9 | scan | unregistered | LightEmitter.cpp |
 | `0x0049f1c0` | 4043 (to padding) | fistp x18 | scan | unregistered | LightEmitter.cpp |
 | `0x004a1b00` | 196 (to padding) | cmp reg,0 x1 | scan + docs (`docs/MATRIX_UTIL.md`) | strict exact (calibration) | MorphBastardModifier.cpp |
-| `0x004a8bf0` | 81 (to padding) | fistp x1 | scan | strict exact (calibration, samples/physics/motion/CharacterMotionStart.cpp) | Motnctrl.cpp |
+| `0x004a8bf0` | 81 (to padding) | fistp x1 | scan | strict exact (calibration, src/krusty2/motion/Motnctrl.cpp) | Motnctrl.cpp |
 | `0x004a8c50` | 1011 (to padding) | fistp x2 | scan | unregistered | Motnctrl.cpp |
 | `0x004a9050` | 2138 (registered) | fistp x4 | scan + docs (`docs/UNATTRIBUTED.md`) | registered near miss | Motnctrl.cpp |
 | `0x004bac60` | 2495 (to padding) | fistp x2 | scan + docs (`src/krusty2/effects/README.md`) | unregistered | Particles.cpp |
@@ -417,19 +417,19 @@ that `tools/build_game.py` links. This was checked on 2026-11-10 against
 | Retail function | `fistp` | Linked body | Rounding |
 |---|---:|---|---|
 | `0x00406ae0`, `0x0040c000` | 3, 1 | `src/krusty2/vehicle/Bike.cpp` (`SelectRiderPose`, `ComputeSlideAngle`) | `FloatToIntFistp` (`src/krusty2/math/FloatToIntFistp.h`) |
-| `0x00446f40` | 6 | `samples/physics/shadow/D3DIMSoultreeShadowNearMisses.cpp` | `FloatToIntFistp` |
+| `0x00446f40` | 6 | `src/krusty2/shadow/D3DIMSoultreeShadow.cpp` | `FloatToIntFistp` |
 | `0x00483d40` | 4 | `src/reconstructed/GridNode.cpp` (`IntersectSegment`) | `FloatToIntFistp`; its 4 other casts are retail `__ftol` calls ([GAME_BUILD](GAME_BUILD.md#collision-and-terrain-bodies-checked-by-emulation)) |
 | `0x0048d1e0` | 2 | `src/reconstructed/Krusty3DObjects.cpp` (`ShowValue`, strict exact) | `FloatToIntFistp` |
 | `0x0048d780` | 1 | `src/krusty2/vehicle/KrustyBike.cpp` (`PickTrick`, strict exact) | `FloatToIntFistp` |
 | `0x0048e3e0` | 3 | `src/krusty2/vehicle/KrustyBike.cpp` (`SelectRiderPose`, near miss) | `FloatToIntFistp` (out-of-range steer values store 0x80000000, as retail) |
 | `0x0049e4a0` | 3 | `samples/render/LightManagerLighting.cpp` (candidate sample; `LightVertices` strict exact) | `FloatToIntFistp` |
 | `0x0049e6b0`, `0x0049f1c0`, `0x0049f8d0` | 9, 9, 9 | `samples/render/LightManagerLighting.cpp` | `FloatToIntFistp`; the light colours stay truncating casts, as retail's `__ftol`, in `samples/render/LightColorByte.cpp`; the facing value is stored as binary32 first, as retail's asm spill does (see [GAME_BUILD.md](GAME_BUILD.md#grid-lighting-workers)) |
-| `0x004a8bf0`, `0x004a8c50` | 1, 2 | `samples/physics/motion/CharacterMotionStart.cpp` (strict exact), `CharacterMotionBlend.cpp` | `FloatToIntFistp` |
-| `0x004a9050` | 4 | `samples/physics/motion/CharacterMotionFourPose.cpp` | `FloatToIntFistp` |
-| `0x004bac60` | 2 | `samples/physics/effects/ParticleRender.cpp` (candidate sample) | `FloatToIntFistp` |
-| `0x004db8c0`, `0x004dc2b0` | 2, 2 | `samples/physics/shadow/ProjectedShadowNearMisses.cpp` | `FloatToIntFistp` |
+| `0x004a8bf0`, `0x004a8c50` | 1, 2 | `src/krusty2/motion/Motnctrl.cpp` (`0x004a8bf0` strict exact; `ApplyMotionBlendAtPhase` near miss, was `CharacterMotionBlend.cpp`) | `FloatToIntFistp` |
+| `0x004a9050` | 4 | `src/krusty2/motion/Motnctrl.cpp` | `FloatToIntFistp` |
+| `0x004bac60` | 2 | `src/krusty2/effects/Particles.cpp` (near miss, moved from its sample) | `FloatToIntFistp` |
+| `0x004db8c0`, `0x004dc2b0` | 2, 2 | `src/krusty2/shadow/ProjectedShadow.cpp` | `FloatToIntFistp` |
 | `0x004eab00` | 1 | `src/reconstructed/SceneManager.cpp` (`Scene::Tick`, not exact) | `FloatToIntFistp` |
-| `0x00507610` | 1 | `samples/physics/broadphase/TerrainPrepareGeometry.cpp` (candidate sample) | `FloatToIntFistp` |
+| `0x00507610` | 1 | `src/krusty2/broadphase/Terrain.cpp` (near miss, moved from its sample) | `FloatToIntFistp` |
 | `0x00507c10` | 2 | `src/krusty2/broadphase/Terrain.cpp` (`QueryGround`; the `QueryGround` views forward to it) | `FloatToIntFistp`; the whole body matches retail in 6000 emulated cases ([GAME_BUILD](GAME_BUILD.md#collision-and-terrain-bodies-checked-by-emulation)) |
 | `0x00509aa0` | 6 | `samples/physics/shadow/TerrainShadow.cpp` | `FloatToIntFistp` |
 | `0x00518f30` | 1 | `src/reconstructed/TrackOverlay.cpp` (`NameOverlay::Tick`, strict exact) | `FloatToIntFistp` |

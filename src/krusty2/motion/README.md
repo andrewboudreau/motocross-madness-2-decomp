@@ -193,14 +193,14 @@ LoadVue `0x4a5e40`, slot 7 `0x4a70c0` and RotatePose `0x4a7dc0` are in the unit 
 - **Direct integer conversion**: `0x4a8bf0`, `0x4a8c50` and `0x4a9050` contain
   direct `fistp` instructions. That proves instruction behavior, not original
   inline-assembly provenance. The complete 81-byte motion-start method is
-  strict exact in `samples/physics/motion/CharacterMotionStart.cpp`, rounding
+  strict exact in `src/krusty2/motion/Motnctrl.cpp`, rounding
   with the inline-asm helper `FloatToIntFistp`, which follows current rounding
   and preserves the old destination on unmasked invalid conversion. See [motion-start evidence](../../../docs/CHARACTER_MOTION_START.md)
   for the actual-helper native checks and finite exception-state limits.
-- **Candidates outside this unit**: `0x4a8c50`
-  (`samples/physics/motion/CharacterMotionBlend.cpp`) and `0x4a9050`
-  (`samples/physics/motion/CharacterMotionFourPose.cpp`, linked with
-  `/QIfist /Op`; see [GAME_BUILD](../../../docs/GAME_BUILD.md#four-pose-motion-blend)).
+- **Near misses in this unit**: `0x4a8c50` ApplyMotionBlendAtPhase and `0x4a9050`
+  ApplyFourMotionBlendAtPhase, both in retail order and rounding with the inline-asm
+  helper, no per-file flags (moved in from `samples/physics/motion/`; see
+  [GAME_BUILD](../../../docs/GAME_BUILD.md#four-pose-motion-blend)).
   Not reconstructed: the functions after `0x4a9aa0`.
 
 ## CollisionCharacter.cpp

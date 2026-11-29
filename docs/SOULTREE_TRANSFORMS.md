@@ -104,6 +104,6 @@ $env:PYTHONPATH = '.'
 $env:VC6_ROOT = (Resolve-Path work/vc6sp3-disc).Path
 $env:MCM2_EXE = (Resolve-Path work/game/mcm2.exe).Path
 python -m unittest discover -s tests -p test_soultree_transform_behavior.py -v
-python tools/run_physics_samples.py --compiler vc6 --vc6-root $env:VC6_ROOT --profile vc6_o2_mt --strict --source samples/physics/helpers/SoultreeMatrix.cpp --root src/krusty2/soultree
+python tools/run_physics_samples.py --compiler vc6 --vc6-root $env:VC6_ROOT --profile vc6_o2_mt --strict --source src/krusty2/soultree/soultree.cpp --root src/krusty2/soultree
 python tools/build_game.py -j6
 ```

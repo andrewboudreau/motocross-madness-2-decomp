@@ -27653,13 +27653,13 @@ CASES += [
     },
     {
         'name': 'ParticleManager::Render3D s_particleWorld atexit stub',
-        'bindings': 'samples/physics/effects/ParticleRender.bindings.json',
-        'source': 'samples/physics/effects/ParticleRender.cpp',
+        'bindings': 'src/krusty2/effects/Particles.bindings.json',
+        'source': 'src/krusty2/effects/Particles.cpp',
         'symbol': '_$E2',
         'target_va': '0x004bb620', 'target_size': 1,
         'includes': ['src/krusty2', 'src/reconstructed'],
-        'reason': 'static s_particleWorld (Matrix4 0x006898f8, guard 0x00689154 bit 1): Render3D (0x004bac60, linked from '
-                  'this candidate sample) pushes 0x004bb620 at 0x004bacbb',
+        'reason': 'static s_particleWorld (Matrix4 0x006898f8, guard 0x00689154 bit 1): Render3D (0x004bac60) pushes 0x004bb620 at '
+                  '0x004bacbb',
     },
     {
         'name': 'TrackOverlay.cpp NameOverlay::Tick 0x518f30',
@@ -27682,12 +27682,12 @@ CASES += [
     },
     {
         'name': 'Character::ApplyMotionAtPhase 0x4a8bf0',
-        'bindings': 'samples/physics/motion/CharacterMotionStart.bindings.json',
-        'source': 'samples/physics/motion/CharacterMotionStart.cpp',
+        'bindings': 'src/krusty2/motion/Motnctrl.bindings.json',
+        'source': 'src/krusty2/motion/Motnctrl.cpp',
         'symbol': '?ApplyMotionAtPhase@Character@@QAEXHM@Z',
         'target_va': '0x004a8bf0', 'target_size': 81,
         'includes': ['src/krusty2'],
-        'reason': 'Motnctrl.cpp range (owner unit not yet holding it); frame rounded with the inline-asm fistp helper '
+        'reason': 'Motnctrl.cpp, between BlendToMotion and ApplyMotionBlendAtPhase; frame rounded with the inline-asm fistp helper '
                   'at 0x004a8c1c, the position written as the helper argument',
     },
     {

@@ -22,7 +22,8 @@ Functions (all in the extent)
   0x4dab00, ClearCasters 0x4dab90, AddReceiver 0x4daba0, ResizeVertexBuffer 0x4dac50, SetShadowStrength
   0x4dace0, SetShadowGrey 0x4dae30, SetLight 0x4dae50, slots 10/12/13 (0x4dafc0, 0x4db000, 0x4dc410) and the
   eight `$E` functions 0x4dc4d0..0x4dc5d0.
-- Near misses in `samples/physics/shadow/ProjectedShadowNearMisses.cpp` (includes the canonical file):
+- Near misses in `src/krusty2/shadow/ProjectedShadow.cpp`, in retail order (moved in from
+  `samples/physics/shadow/ProjectedShadowNearMisses.cpp`):
   Init 0x4da7b0, ComputeBounds 0x4db0d0, Present 0x4dbd30 (scores in docs/NEAR_MISS_INDEX.md).
 - RenderShadow 0x4db8c0 and TintCasterVertices 0x4dc2b0 round with retail's inline-asm helper (bare
   `fistp dword ptr [eax]` in an ebp frame, 0x4dbb5c/0x4dbb8b, 0x4dc351/0x4dc36c); their candidates
@@ -56,11 +57,11 @@ Slot 14 (0x447540, 574 bytes) is exact too; it fills the file's vertex array g_d
 (0x581eb8, 3000 32-byte vertices). Slot 27 0x4468f0 (767 B) is exact: the caster-bounds box test
 (0x52f570) against the shadow camera after an inlined 4x4 product, whose helper reads b through a
 second reference in _24 so that VC6 orders the row-2 sums as retail. Near misses
-(samples/physics/shadow/D3DIMSoultreeShadowNearMisses.cpp): slot 29 0x446c30 (771 B, 721/771), the same
-test against the render target's camera; only the product's x87 term order differs. Slot 30 0x446f40 (1524 B; the
-1612 B sample keeps 55 strict bytes) builds the receiver vertices from the caster's current LOD meshes; retail rounds the clipped points
-with an inline __asm fld/fistp helper (ebp frame); the sample calls its reconstruction (math/FloatToIntFistp.h,
-docs/INLINE_ASM_FLOATTOINT.md) and stays partial. The game build links both slots from that sample
+(src/krusty2/shadow/D3DIMSoultreeShadow.cpp): slot 29 0x446c30 (771 B, 721/771), the same
+test against the render target's camera; only the product's x87 term order differs. Slot 30 0x446f40 (1524 B) builds the receiver vertices from the caster's current LOD meshes; retail rounds the clipped points
+with an inline __asm fld/fistp helper (ebp frame); the unit calls its reconstruction (math/FloatToIntFistp.h,
+docs/INLINE_ASM_FLOATTOINT.md) and stays partial. Both slots sit in the unit in retail order (moved in from
+samples/physics/shadow/D3DIMSoultreeShadowNearMisses.cpp), and the game build links them from it
 (docs/GAME_BUILD.md#shadow-slot-30-rounding). The 0x447910 setter is placed with DebugOverlay.cpp (docs/DEBUGOVERLAY.md). Ownership: slot 30 (0x446f40) pushes the file's own
 `__FILE__` 0x568cac at 0x447023/0x447043, and the other methods are contiguous members of the same class.
 

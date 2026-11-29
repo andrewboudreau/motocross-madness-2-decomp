@@ -1,7 +1,7 @@
 """D3DIMSoultreeShadow slot 29 0x00446c30, the caster's camera-view test (tools/emu_diff.py case,
 call-record/replay mode).
 
-The linked body is samples/physics/shadow/D3DIMSoultreeShadowNearMisses.cpp. The body clears
+The linked body is src/krusty2/shadow/D3DIMSoultreeShadow.cpp. The body clears
 ``inCameraView`` (+0x38) and, unless the caster (+0x2c) is hidden (+0x14c) or the shadow did not
 see it (``inShadowView`` +0x34), fetches the caster's world matrix (GetMatrixIn 0x004fca80) and
 subtree bounds (GetSubtreeBounds 0x004fe850), multiplies the matrix by the render target's camera
@@ -17,7 +17,7 @@ import random
 
 RETAIL_VA = 0x00446c30
 SYMBOL = '?NeedsShadowRender@D3DIMSoultreeShadow@@UAEHXZ'
-SOURCE = 'samples/physics/shadow/D3DIMSoultreeShadowNearMisses.cpp'
+SOURCE = 'src/krusty2/shadow/D3DIMSoultreeShadow.cpp'
 CLIPPER = 0x00575a98
 GET_MATRIX = 0x004fca80
 GET_BOUNDS = 0x004fe850

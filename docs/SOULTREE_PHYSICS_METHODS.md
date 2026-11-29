@@ -43,8 +43,8 @@ promoted slots. Slot 36 loads Math3D.h's file-static `kVec3YAxis`; retail's copy
 reads MSZoneInterface.cpp's instance (`0x00685190`, initialised by that unit's
 `0x004aa0c0`), which fits the inline-COMDAT explanation: the body sits in that
 unit's code range. The bindings map this unit's `_kVec3YAxis` to that address.
-Slot 35 calls `SoultreeObject::SetAxesIn`, which is already unresolved from
-other canonical callers and remains sample-only in SoultreeMatrix.cpp. Slot 34
+Slot 35 calls `SoultreeObject::SetAxesIn`, which soultree.cpp defines (strict
+exact; moved in from samples/physics/helpers/SoultreeMatrix.cpp). Slot 34
 calls the canonical `SoultreeObject::GetAxesIn`. The only other undefined symbol
 in the promoted object is the VC6 runtime marker `__fltused`.
 

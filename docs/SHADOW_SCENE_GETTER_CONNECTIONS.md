@@ -44,7 +44,7 @@ other camera/clipper declarations, and the existing caster flag access.
 
 The private before/after comparison covers both complete objects:
 `src/krusty2/shadow/D3DIMSoultreeShadow.cpp` and the independently written
-`samples/physics/shadow/D3DIMSoultreeShadowNearMisses.cpp`. All 54 nondebug
+`src/krusty2/shadow/D3DIMSoultreeShadow.cpp`. All 54 nondebug
 sections and 183 relocation records retain their raw bytes and destination
 section/offsets under only the two documented external name changes.
 

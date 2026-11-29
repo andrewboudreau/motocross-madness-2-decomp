@@ -55,7 +55,7 @@ def known_targets() -> list[dict]:
         out.append({'source': (ROOT / c['source']).resolve(), 'symbol': c['symbol'],
                     'va': int(c['target_va'], 16), 'size': c['target_size'],
                     'bindings': (ROOT / c['bindings']).resolve() if c.get('bindings') else None,
-                    'includes': list(c.get('includes', [])), 'expect': 'exact'})
+                    'includes': [str(ROOT / i) for i in c.get('includes', [])], 'expect': 'exact'})
     for tj in sorted(list((ROOT / 'samples').rglob('targets.json')) + list((ROOT / 'src').rglob('targets.json'))):
         try:
             entries = json.loads(tj.read_text(encoding='utf-8'))

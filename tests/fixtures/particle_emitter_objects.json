@@ -10,30 +10,15 @@
       "relocations": 720,
       "sha256": "002d39b96068510b700d629ec6c30ebdca270fa967dba2abf6d9d60b6727da9d"
     },
-    "src/reconstructed/DustParticleEmitter.cpp": {
-      "sections": 28,
-      "relocations": 65,
-      "sha256": "6a4f26317c3929d20202acef173205004624910013aab71805a26c326e2c2903"
-    },
-    "src/reconstructed/DirtChunkParticleEmitter.cpp": {
-      "sections": 22,
-      "relocations": 63,
-      "sha256": "553e3999be5b611490e710b14830bee444b8d998b3f11ded4c8404a84bf468c2"
+    "src/reconstructed/ParticleEmitter.cpp": {
+      "sections": 80,
+      "relocations": 262,
+      "sha256": "9b39fe03b5ced674a67c4afff6e146bfc95e15cee2deb8b21d42d35701b59185"
     },
     "src/reconstructed/SteamParticleEmitter.cpp": {
       "sections": 26,
       "relocations": 61,
       "sha256": "5016427fc94b809ed2e6f073308cb3034b3fc0d1927d22f02a20da3124e7789b"
-    },
-    "src/reconstructed/SparkParticleEmitter.cpp": {
-      "sections": 25,
-      "relocations": 67,
-      "sha256": "a69f5fcd84d9def232dd49377dffd541ca73a5f7038fa00b8f22b311d3d1880b"
-    },
-    "src/reconstructed/DirtSprayParticleEmitter.cpp": {
-      "sections": 23,
-      "relocations": 59,
-      "sha256": "0e3150659ab9dc756fbe9dc74fdc5ec53108312f3f1aecaa54afcf51f72066c9"
     }
   },
   "renames": {
@@ -43,7 +28,7 @@
     "??0VehicleSparkEmitter@@QAE@H@Z": "??0SparkParticleEmitter@@QAE@H@Z",
     "?SetPosition@VehicleSparkEmitter@@QAEXUVec3@@@Z": "?SetPosition@SparkParticleEmitter@@QAEXUParticleVec3@@@Z"
   },
-  "baseline": "Private dfdf9823 plus frozen round57 Eco composition; same-path complete seven-object equality under five exact names, no filename exclusions. Refresh against next published base before integration.",
+  "baseline": "Private dfdf9823 plus frozen round57 Eco composition; same-path complete seven-object equality under five exact names, no filename exclusions. Refresh against next published base before integration. The Dust, DirtChunk, DirtSpray and Spark emitter files and the vector-constant sample EmitterVec3Constants.cpp were merged into src/reconstructed/ParticleEmitter.cpp: every section is byte-identical to the five separate objects (_$E names included), so the four records became one.",
   "caller_strict": [
     {
       "source": "src/krusty2/vehicle/Bike.cpp",

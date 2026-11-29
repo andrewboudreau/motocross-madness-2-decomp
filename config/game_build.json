@@ -97,38 +97,9 @@
       "path": "src/reconstructed/UIDialogTick.cpp",
       "included_by": "src/reconstructed/GameUi.cpp",
       "reason": "UIDialog::Tick 0x0046ef00 (strict exact) belongs to GameUi.cpp; GameUi.cpp includes the body, which also stays a standalone calibration case and native-test provider (docs/GAMEUI.md)."
-    },
-    {
-      "path": "src/krusty2/shadow/ProjectedShadow.cpp",
-      "included_by": "samples/physics/shadow/ProjectedShadowNearMisses.cpp",
-      "reason": "The near-miss file includes the canonical unit (the class, its vector constants and the exact functions) and adds Init, ComputeBounds, RenderShadow, Present and TintCasterVertices; the canonical file stays a standalone calibration case (docs/GAME_BUILD.md#projectedshadow-near-miss-bodies)."
     }
   ],
   "candidate_sources": [
-    {
-      "path": "samples/render/D3DIMScale.cpp",
-      "status": "reviewed-nonexact",
-      "reason": "Complete 630-byte scene scale operation with 618 resolved matching positions; actual rendering callers and cache helpers verified in 99827 native scenarios. Floating-point operand ordering remains nonexact.",
-      "evidence": "docs/SOULTREE_SCALE.md#functional-build-review"
-    },
-    {
-      "path": "samples/physics/motion/CharacterMotionStart.cpp",
-      "status": "reviewed-nonexact",
-      "reason": "Character::ApplyMotionAtPhase 0x004a8bf0 (motion start). The frame index rounds with retail's inline-asm fistp helper (src/krusty2/math/FloatToIntFistp.h, docs/INLINE_ASM_FLOATTOINT.md), which also gives the function its EBP frame, so the unit needs neither /QIfist nor a frame pragma (the former 368-byte ordinary C++ conversion helper and its /QIfist are gone). Differential review against retail (tools/emu_diff.py motion_start, control words 0x27f, 0x7f, 0x67f, 0xe7f): see docs/INLINE_ASM_FLOATTOINT.md. Bytes now strict exact (81/81); the sample is not yet in its owner unit.",
-      "evidence": "docs/CHARACTER_MOTION_START.md#functional-build-review"
-    },
-    {
-      "path": "samples/physics/motion/CharacterMotionBlend.cpp",
-      "status": "reviewed-nonexact",
-      "reason": "Character::ApplyMotionBlendAtPhase 0x004a8c50 (two-motion blend, inline first interpolation as retail). The frame index rounds with retail's inline-asm fistp helper (src/krusty2/math/FloatToIntFistp.h, docs/INLINE_ASM_FLOATTOINT.md), which also gives the function its EBP frame, so the unit needs neither /QIfist nor a frame pragma (the former 368-byte conversion helper and its /QIfist are gone). Separate InterpolatePose repair changes exactly two dot-call relocations while preserving its full strict 1205-byte body. Differential review against retail (tools/emu_diff.py motion_blend): see docs/INLINE_ASM_FLOATTOINT.md. Bytes nonexact.",
-      "evidence": "docs/CHARACTER_MOTION_BLEND.md#functional-build-review"
-    },
-    {
-      "path": "samples/physics/motion/CharacterMotionFourPose.cpp",
-      "status": "reviewed-nonexact",
-      "reason": "Complete 2138-byte retail four-motion pose blend Character::ApplyFourMotionBlendAtPhase as an ordinary method; replaces the former Group3_KrustyBike bring-up reimplementation. The frame indices rounds with retail's inline-asm fistp helper (src/krusty2/math/FloatToIntFistp.h, docs/INLINE_ASM_FLOATTOINT.md), which also gives the function its EBP frame, so the unit needs neither /QIfist nor a frame pragma. Differential review against retail (tools/emu_diff.py four_pose): see docs/INLINE_ASM_FLOATTOINT.md. Bytes nonexact.",
-      "evidence": "docs/GAME_BUILD.md#four-pose-motion-blend"
-    },
     {
       "path": "samples/race/FollowedRacerPicker.cpp",
       "status": "reviewed-nonexact",
@@ -136,40 +107,10 @@
       "evidence": "docs/FOLLOWED_RACER_PICKER.md#functional-build-review"
     },
     {
-      "path": "samples/physics/helpers/SoultreeMatrix.cpp",
-      "status": "reviewed-nonexact",
-      "reason": "Complete SetMatrixIn and SetAxesIn reviewed against retail and checked with the direction transform in 86016 native full-state/alias scenarios. VC6 emits 1134/1171 bytes against 1096/1171 retail; the 41-byte transpose helper remains strict exact. Cache dependencies are scripted in the differential test.",
-      "evidence": "docs/SOULTREE_TRANSFORMS.md#functional-build-review"
-    },
-    {
       "path": "samples/physics/shadow/TerrainShadow.cpp",
       "status": "reviewed-nonexact",
       "reason": "Near-miss bodies admitted so the source build can link and run; defines TerrainShadow slots 27, 28 and 30, which the vtable emitted by src/reconstructed/TerrainShadow.cpp (the exact constructor, Attach, slot 29 and Render3D) references. Slot 30 rounds with the reconstructed inline-asm fistp helper (src/krusty2/math/FloatToIntFistp.h; docs/INLINE_ASM_FLOATTOINT.md), so the unit needs no /QIfist: its object is byte-identical with and without the flag. Checked against the retail disassembly; slot 30 also differentially (tools/emu_cases/terrain_shadow_slot30.py: 0 of 3000 runs differ). Differential review against retail (tools/emu_diff.py, re-run 2026-11-16): terrain_shadow_slot30 0x509aa0 0 of 400 runs differ; terrain_shadow_slot28 0x5097d0 0 of 200 runs differ; terrain_shadow_slot27 0x508bc0 0 of 200 runs differ. Bytes nonexact.",
       "evidence": "docs/GAME_BUILD.md#shadow-slot-30-rounding"
-    },
-    {
-      "path": "samples/physics/contact/ContactImpulse.cpp",
-      "status": "reviewed-nonexact",
-      "reason": "ContactSolveImpulse 0x005004a0: 1062-byte near miss (size exact, 940/1062 strict, retail's out-of-line call sequence) replacing the inline-arithmetic bring-up stand-in. Same formula and update order; not differentially tested. Differential review against retail (tools/emu_diff.py, re-run 2026-11-16): contact_solve_impulse 0x5004a0 0 of 120 runs differ. Bytes nonexact.",
-      "evidence": "docs/GAME_BUILD.md#collision-and-contact-near-miss-bodies"
-    },
-    {
-      "path": "samples/physics/shadow/ProjectedShadowNearMisses.cpp",
-      "status": "reviewed-nonexact",
-      "reason": "ProjectedShadow ComputeBounds 0x004db0d0, RenderShadow 0x004db8c0, Present 0x004dbd30 and TintCasterVertices 0x004dc2b0 replace the bring-up stand-ins; includes the canonical unit (included_sources). RenderShadow and TintCasterVertices round with the reconstructed inline-asm fistp helper (src/krusty2/math/FloatToIntFistp.h; docs/INLINE_ASM_FLOATTOINT.md), so the unit needs no /QIfist: its object is byte-identical with and without the flag. Differentially tested (tools/emu_cases/projected_shadow_render.py, projected_shadow_tint.py: 0 of 7000 runs differ); bytes nonexact. Differential review against retail (tools/emu_diff.py, re-run 2026-11-16): projected_shadow_render 0x4db8c0 0 of 400 runs differ; projected_shadow_tint 0x4dc2b0 0 of 400 runs differ; projected_shadow_bounds 0x4db0d0 0 of 120 runs differ; projected_shadow_init 0x4da7b0 0 of 200 runs differ; projected_shadow_present 0x4dbd30 0 of 200 runs differ. Bytes nonexact.",
-      "evidence": "docs/GAME_BUILD.md#projectedshadow-near-miss-bodies"
-    },
-    {
-      "path": "samples/physics/shadow/D3DIMSoultreeShadowNearMisses.cpp",
-      "status": "reviewed-nonexact",
-      "reason": "D3DIMSoultreeShadow slots 29 (0x00446c30) and 30 (0x00446f40) replace the Group5_D3DIMSoultreeShadow bring-up stand-ins. Slot 30 rounds with the reconstructed inline-asm fistp helper (src/krusty2/math/FloatToIntFistp.h; docs/INLINE_ASM_FLOATTOINT.md), so the unit needs no /QIfist (its object is byte-identical with and without the flag); the outcode array is sized to the 3000-entry vertex limit. Checked against the retail disassembly and differentially (tools/emu_cases/d3dim_shadow_slot30.py: 0 of 3000 runs differ). Differential review against retail (tools/emu_diff.py, re-run 2026-11-16): d3dim_shadow_slot30 0x446f40 0 of 400 runs differ; d3dim_shadow_slot29 0x446c30 0 of 200 runs differ. Bytes nonexact.",
-      "evidence": "docs/GAME_BUILD.md#shadow-slot-30-rounding"
-    },
-    {
-      "path": "samples/physics/broadphase/TerrainPrepareGeometry.cpp",
-      "status": "reviewed-nonexact",
-      "reason": "Terrain::PrepareGeometry 0x00507610 (GameObject slot 12) replaces the Group3_TerrainPrepareGeometry bring-up copy; src/krusty2/broadphase/Terrain.cpp does not define it. The focal length rounds with retail's inline-asm fistp helper (src/krusty2/math/FloatToIntFistp.h, docs/INLINE_ASM_FLOATTOINT.md), which also gives the function its EBP frame, so the unit needs neither /QIfist nor a frame pragma. Differential review against retail (tools/emu_diff.py terrain_prepare_geometry): see docs/INLINE_ASM_FLOATTOINT.md. Bytes nonexact.",
-      "evidence": "docs/GAME_BUILD.md#inline-fistp-rounding-samples"
     },
     {
       "path": "samples/render/LightColorByte.cpp",
@@ -182,12 +123,6 @@
       "status": "reviewed-nonexact",
       "reason": "LightManager::LightVertices 0x0049e4a0 and its private workers LightAny 0x0049e6b0, LightOne 0x0049f1c0 and LightAmbientPlusOne 0x0049f8d0 replace the Group4_GridLighting bring-up copies; src/reconstructed/LightEmitter.cpp, whose colour casts truncate through __ftol as retail's do, does not define them. All four round with retail's inline-asm fistp helper (src/krusty2/math/FloatToIntFistp.h, docs/INLINE_ASM_FLOATTOINT.md), which also gives them their EBP frames, so the unit needs neither /QIfist nor a frame pragma; LightVertices is strict exact (513/513). The truncating light-colour casts live in samples/render/LightColorByte.cpp, compiled without the flag. The facing values are stored as binary32 first, as retail spills them around its asm blocks. Differential review against retail (tools/emu_diff.py grid_light_vertices): see docs/INLINE_ASM_FLOATTOINT.md. Bytes nonexact.",
       "evidence": "docs/GAME_BUILD.md#grid-lighting-workers"
-    },
-    {
-      "path": "samples/physics/effects/ParticleRender.cpp",
-      "status": "reviewed-nonexact",
-      "reason": "ParticleManager::Render3D 0x004bac60 (slot 14) replaces the Group1_ParticleRender bring-up copy; src/krusty2/effects/Particles.cpp does not define it. The fog byte and the age fade (0x004bb271, 0x004bb2ab) rounds with retail's inline-asm fistp helper (src/krusty2/math/FloatToIntFistp.h, docs/INLINE_ASM_FLOATTOINT.md), which also gives the function its EBP frame, so the unit needs neither /QIfist nor a frame pragma. Differential review against retail (tools/emu_diff.py particle_render3d): see docs/INLINE_ASM_FLOATTOINT.md. Bytes nonexact.",
-      "evidence": "docs/GAME_BUILD.md#inline-fistp-rounding-samples"
     }
   ],
   "bringup_flags": [],

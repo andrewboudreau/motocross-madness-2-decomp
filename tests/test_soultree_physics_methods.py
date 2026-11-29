@@ -189,9 +189,12 @@ class SoultreePhysicsMethodTests(unittest.TestCase):
             node_definitions = {s.name for s in objects['node'].symbols
                                 if s.storage_class == 2 and s.section_number > 0}
             self.assertIn('?GetAxesIn@SoultreeObject@@QAEXPAV1@PAUVec3@@1@Z', node_definitions)
-            # SetAxesIn is still sample-only; this existing unresolved dependency
-            # is shared by other canonical physics and motion callers.
-            self.assertNotIn('?SetAxesIn@SoultreeObject@@QAEXPAV1@PBUVec3@@1HH@Z', node_definitions)
+            # SetAxesIn moved in from samples/physics/helpers/SoultreeMatrix.cpp; both
+            # providers are now defined, strict exact, in the node unit.
+            self.assertIn('?SetAxesIn@SoultreeObject@@QAEXPAV1@PBUVec3@@1HH@Z', node_definitions)
+            result = compare(retail, objects['node'], '?SetAxesIn@SoultreeObject@@QAEXPAV1@PBUVec3@@1HH@Z',
+                             0x4fc050, 1171, ROOT / 'src/krusty2/soultree/soultree.bindings.json')
+            self.assertTrue(result['strict_exact'], result)
 
 
 if __name__ == '__main__':

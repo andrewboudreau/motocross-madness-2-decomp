@@ -17,8 +17,6 @@ from tools.build_game import compile_source as build_compile_source
 from test_steering_axis_from_points import signature, complete_object, definition
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCE = 'samples/render/D3DIMScale.cpp'
-AGGREGATE = 'samples/physics/helpers/SoultreeBounds.cpp'
 TREE = 'src/krusty2/soultree/soultree.cpp'
 RENDER = 'src/reconstructed/D3DIMSoulTree.cpp'
 CALLERS = ('src/reconstructed/ArcadeObject.cpp', 'src/reconstructed/LightEmitter.cpp')
@@ -85,27 +83,33 @@ class SoultreeScaleTests(unittest.TestCase):
                 self.assertEqual(run.returncode,0,run.stdout+run.stderr)
                 return path,CoffObject(path)
             paths,objects = {},{}
-            for i,source in enumerate((SOURCE,AGGREGATE,TREE,RENDER,*CALLERS)):
+            for i,source in enumerate((TREE,RENDER,*CALLERS)):
                 paths[source],objects[source] = compile_source(ROOT/source,'unit%d'%i)
-            candidate,aggregate = objects[SOURCE],objects[AGGREGATE]
-            self.assertEqual(signature(candidate,SYMBOL),signature(aggregate,'?Scale@SoultreeObject'))
+            # Scale and its ScaleProduct inline moved into soultree.cpp from the samples
+            # samples/render/D3DIMScale.cpp and samples/physics/helpers/SoultreeBounds.cpp (one
+            # body). The console harness links the method alone, with the retired sample's includes.
+            text = (ROOT/TREE).read_text()
+            scale_source = output/'scale.cpp'
+            scale_source.write_text('#include <string.h>\n#include "D3DIMSoulTree.h"\n'
+                                    + definition(text,'static inline void ScaleProduct(') + '\n'
+                                    + definition(text,'void SoultreeObject::Scale(') + '\n')
+            paths['scale'],candidate = compile_source(scale_source,'scale')
+            self.assertEqual(signature(candidate,SYMBOL),signature(objects[TREE],SYMBOL))
             symbol = candidate.find_symbol(SYMBOL)
             self.assertEqual((symbol.function_size,symbol.extent_source),(630,'coff_function_aux'))
-            proof = compare(retail,candidate,SYMBOL,0x4fd340,630,(ROOT/SOURCE).with_suffix('.bindings.json'))
+            proof = compare(retail,candidate,SYMBOL,0x4fd340,630,(ROOT/TREE).with_suffix('.bindings.json'))
             self.assertFalse(proof['strict_exact']);self.assertEqual(proof['strict_match']['matching_positions'],618)
             self.assertEqual({s.name for s in candidate.symbols if s.section_number==0},
                              {'__fltused','?InvalidateWorldMatrix@SoultreeObject@@QAEXXZ'})
             self.assertEqual({s.name for s in candidate.symbols if s.storage_class==2 and s.section_number>0},{SYMBOL})
             self.assertEqual([(s.name,s.raw_size) for s in candidate.sections if not s.name.startswith('.debug')],
                              [('.drectve',40),('.text',640)])
-            rows = complete_object(aggregate)
-            self.assertEqual((len(rows),sum(len(r[3]) for r in rows)),(12,21))
-            self.assertEqual(hashlib.sha256(json.dumps(rows).encode()).hexdigest(),'b23936459e562ea3ee9c40901297f7bc39b4324e8f9765482659db7f9a7b62b1')
+            # The game build's command for the canonical unit emits the same method.
             spec = json.loads((ROOT/'config/game_build.json').read_text())
-            built = build_compile_source(ROOT/SOURCE,output/'game-command',compiler,
+            built = build_compile_source(ROOT/TREE,output/'game-command',compiler,
                 [ROOT/p for p in spec['includes']],spec['profile'],{**os.environ,'PYTHONPATH':str(ROOT)})
             self.assertTrue(built['compiled'],Path(built['log']).read_text())
-            self.assertEqual(complete_object(candidate),complete_object(CoffObject(Path(built['object']))))
+            self.assertEqual(signature(candidate,SYMBOL),signature(CoffObject(Path(built['object'])),SYMBOL))
             strict = 0
             for case in (c for c in CASES if c['source'] in CALLERS):
                 proof = compare(retail,objects[case['source']],case['symbol'],int(case['target_va'],0),
@@ -132,7 +136,7 @@ class SoultreeScaleTests(unittest.TestCase):
             executable=output/'scale.exe'
             run=subprocess.run([str(find_child_ci(find_vc6_bin(compiler),'link.exe')),'/nologo','/subsystem:console',
                 '/base:0x100000','/fixed','/out:'+str(executable),
-                '/libpath:'+str(find_child_ci(infer_vc98_root(compiler),'lib')),str(paths[SOURCE]),str(helper_path),
+                '/libpath:'+str(find_child_ci(infer_vc98_root(compiler),'lib')),str(paths['scale']),str(helper_path),
                 str(fixture),'kernel32.lib'],capture_output=True,text=True,encoding='latin1')
             self.assertEqual(run.returncode,0,run.stdout+run.stderr)
             run=subprocess.run([str(executable),str(image)],capture_output=True,text=True,timeout=90)

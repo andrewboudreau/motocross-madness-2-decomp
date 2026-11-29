@@ -11,7 +11,7 @@ import math
 
 RETAIL_VA = 0x004fb8c0
 SYMBOL = '?SetMatrixIn@SoultreeObject@@QAEXPAV1@PAUMatrix4@@@Z'
-SOURCE = 'samples/physics/helpers/SoultreeMatrix.cpp'
+SOURCE = 'src/krusty2/soultree/soultree.cpp'
 PROBES = {0x004fb8e4: 'frame == this', 0x004fb907: 'frame world', 0x004fbc7f: 'parent branch'}
 
 NODE = 0x1a4

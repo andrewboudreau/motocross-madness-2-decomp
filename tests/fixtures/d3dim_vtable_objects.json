@@ -18,9 +18,9 @@
   },
   "objects": {
     "src/krusty2/soultree/SoulTreePhysics.cpp": {
-      "sections": 163,
-      "relocations": 787,
-      "sha256": "cd092502506b23e5365f522626a0a74a3db2d1145ae12edd334b2b1b827d44d3"
+      "sections": 164,
+      "relocations": 802,
+      "sha256": "d49aca72f2655b6f93c6a0021afc4e13c611dfe50ef74b11a943084bf9627876"
     },
     "src/krusty2/vehicle/Vehicle.cpp": {
       "sections": 154,

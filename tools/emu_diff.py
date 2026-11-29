@@ -22,7 +22,7 @@ A case module (``tools/emu_cases/<name>.py`` or any path) supplies:
 
     RETAIL_VA = 0x004a9050           # retail entry
     SYMBOL = '?ApplyFourMotionBlendAtPhase@Character@@QAEXHHHHMMM@Z'
-    SOURCE = 'samples/physics/motion/CharacterMotionFourPose.cpp'   # default object lookup
+    SOURCE = 'src/krusty2/motion/Motnctrl.cpp'   # default object lookup
     BINDINGS = {'?Helper@@YAXXZ': 0x4a8470}   # optional, name -> retail VA
     PREFER_OBJECT = set()            # optional, defined symbols to keep from the object
     PROBES = {0x4a91d5: 'fistp'}     # optional retail VAs whose hit counts are reported

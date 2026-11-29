@@ -37,7 +37,7 @@ Headers have no retail names beyond a few `.h` strings, so their names are ours
 | `math/` | `FastMath.h` (FastSqrt / FastInvSqrt) |
 | `collision/` | `CollisionObject.cpp` (+ `CollisionObject.h`, `CollisionShapeTests.h`, `CollisionTypes.h`): 66 strict cases of 80; `CollisionPoint.cpp` (+ `CollisionPoint.h`, `CollisionPointCtor.h`): 18 strict cases |
 | `contact/` | `ContactImpulse.h`, `ObjectPlacement.h` (shared contact layouts); `ObjectPlacement.cpp`: 8 strict cases |
-| `soultree/` | `SoulTreePhysics.cpp` and the SoultreePhysicsBaseObject/Character/Object headers: 63 strict cases of 65; `SoultreeQuadTreeRenderer.cpp`: 9 strict cases; `soultree.cpp` (SoultreeObject): 65 strict cases |
+| `soultree/` | `SoulTreePhysics.cpp` and the SoultreePhysicsBaseObject/Character/Object headers: 63 strict cases of 66 (ContactSolveImpulse moved in as a near miss); `SoultreeQuadTreeRenderer.cpp`: 9 strict cases; `soultree.cpp` (SoultreeObject): 67 strict cases of 69 (SetAxesIn, TransposeRotation3x3, SetMatrixIn and Scale moved in from samples) |
 | `gravity/` | `SelectiveGravityModel.cpp`: 15 strict cases |
 | `rigidbody/` | `PhysicsBody.cpp` (`0x4cbc50..0x4cc05c`) and `PhysicsRigidBody.cpp` (`0x4cc060..0x4ccbcc`) with the shared `PhysicsBody.h` (unattested names, provisional; RTTI PhysicsBody/PhysicsRigidBody, one Math3D vector set each): 44 strict cases. Wrecker (`src/reconstructed/wrecker.cpp`) constructs the body at its +0x40 directly; `PhysicsBody.h` is includable by relative path and leaves `math/Math3D.h` to the two .cpp files |
 | `suspension/` | `Shock.cpp` (unattested name, provisional; RTTI Shock/InlineShock/RotatingShock, extent `0x4f9a60..0x4fb1d7`): 27 strict cases; the class declarations are in `src/reconstructed/Suspension.h`, and `InlineShock::UpdateAxis` is the included body `src/reconstructed/InlineShockAxis.cpp`. Vehicle.h's shock views and Suspension.h's ShockNode and Shock*Call names reach the bodies through `link_aliases` in `config/game_build.json` |
@@ -48,7 +48,7 @@ Headers have no retail names beyond a few `.h` strings, so their names are ours
 | `effects/` | NormalDistribution, NullManager, ParticleManager: 18 strict cases |
 | `motion/` | SphereManager: 14 strict cases; `Motnctrl.cpp`: 40; `SteeringControl.cpp`: 21; `D3DIMSoultreeMotnctrl.cpp`: 26; `CollisionCharacter.cpp`: 11; shared motion layouts |
 | `constraint/` | `ConstraintMethodCollisionModel.cpp`: 19 strict cases; its near miss ApplyContactImpulse sits in the unit in retail order |
-| `shadow/` | D3DIMSoultreeShadow: 18 strict cases; `ProjectedShadow.cpp`: 21 strict cases, its near misses and the two inline-asm functions in `samples/physics/shadow/ProjectedShadowNearMisses.cpp`; TerrainShadow's exact functions in `src/reconstructed/TerrainShadow.cpp`, its near misses in samples |
+| `shadow/` | D3DIMSoultreeShadow: 18 strict cases and its slot 29/30 near misses; `ProjectedShadow.cpp`: 21 strict cases and its near misses, including the two inline-asm functions, in retail order; TerrainShadow's exact functions in `src/reconstructed/TerrainShadow.cpp`, its near misses in samples |
 | `visibility/` | VisibilityQuadTree: 39 strict cases; partial traversal in samples |
 
 Every `exact` target under `src/krusty2` is strict exact (930 of 964 targets; the rest are

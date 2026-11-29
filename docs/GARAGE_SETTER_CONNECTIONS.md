@@ -100,7 +100,7 @@ remain part of the fingerprint. Private evidence is
 
 The garage now calls `ProjectedShadow::Init` directly (the `UnknownKrustyUIShadow`
 view is retired). That body remains an unadmitted nonexact sample
-(samples/physics/shadow/ProjectedShadowNearMisses.cpp). Its texture/camera allocation,
+(src/krusty2/shadow/ProjectedShadow.cpp). Its texture/camera allocation,
 renderer-state changes and cleanup paths require their own complete review.
 Neither these setter connections nor strict neighboring shadow methods prove
 that initialization path or complete startup, menus and racing.

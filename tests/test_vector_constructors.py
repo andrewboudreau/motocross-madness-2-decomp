@@ -226,7 +226,21 @@ PARTIAL = [('src/krusty2/vehicle/Bike.cpp',
   1471,
   1458,
   73,
-  'f107e0b347373cf9b8e5ae6a8b97938d41b7a4bba291ae0adef3ffdf90302820')]
+  'f107e0b347373cf9b8e5ae6a8b97938d41b7a4bba291ae0adef3ffdf90302820'),
+ ('src/krusty2/soultree/soultree.cpp',
+  'SetMatrixIn',
+  5224640,
+  1096,
+  1096,
+  1075,
+  '11b532382fb7effdf9149b82a67f3643d66de24ce121c1758356864be9180d1b'),
+ ('src/krusty2/soultree/soultree.cpp',
+  '?Scale@SoultreeObject',
+  5231424,
+  630,
+  630,
+  618,
+  'c432cc10132463c0865b3e1297a6872c5d3b4d6f2eaf330e86b152038449f7fc')]
 
 
 @unittest.skipUnless(os.name == 'nt' and os.environ.get('VC6_ROOT') and os.environ.get('MCM2_EXE'),
@@ -333,7 +347,7 @@ class VectorConstructorTests(unittest.TestCase):
                         resolved = match_object(obj, symbol, va, b'', bindings)
                     self.assertEqual(resolved['digest'], digest, key)
                     partial_count += 1
-            self.assertEqual((strict_count, partial_count), (363, 28))
+            self.assertEqual((strict_count, partial_count), (365, 30))
             compiler = Path(os.environ['VC6_ROOT'])
             linker = find_child_ci(find_vc6_bin(compiler), 'link.exe')
             libraries = find_child_ci(infer_vc98_root(compiler), 'lib')

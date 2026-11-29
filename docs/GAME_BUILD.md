@@ -653,15 +653,15 @@ per-function checks on random and edge inputs.
 | `BoundingBoxTreeQuery.cpp` | `tree_tree_query` | 0x4280e0 | 150 |
 | `BoundingBoxTreeQuery.cpp` | `box_overlap` | 0x424ab0 | 94 |
 | `ConstraintMethodCollisionModel.cpp` | `constraint_contact_impulse` | 0x43bdb0 | 120 |
-| `ContactImpulse.cpp` | `contact_solve_impulse` | 0x5004a0 | 120 |
+| `SoulTreePhysics.cpp` | `contact_solve_impulse` | 0x5004a0 | 120 |
 | `GraphicsTest.cpp` | `graphics_test_draw_circle` | 0x47bd10 | 120 |
-| `D3DIMSoultreeShadowNearMisses.cpp` | `d3dim_shadow_slot30` | 0x446f40 | 400 |
-| `D3DIMSoultreeShadowNearMisses.cpp` | `d3dim_shadow_slot29` | 0x446c30 | 200 |
-| `ProjectedShadowNearMisses.cpp` | `projected_shadow_render` | 0x4db8c0 | 400 |
-| `ProjectedShadowNearMisses.cpp` | `projected_shadow_tint` | 0x4dc2b0 | 400 |
-| `ProjectedShadowNearMisses.cpp` | `projected_shadow_bounds` | 0x4db0d0 | 120 |
-| `ProjectedShadowNearMisses.cpp` | `projected_shadow_init` | 0x4da7b0 | 200 |
-| `ProjectedShadowNearMisses.cpp` | `projected_shadow_present` | 0x4dbd30 | 200 |
+| `D3DIMSoultreeShadow.cpp` | `d3dim_shadow_slot30` | 0x446f40 | 400 |
+| `D3DIMSoultreeShadow.cpp` | `d3dim_shadow_slot29` | 0x446c30 | 200 |
+| `ProjectedShadow.cpp` | `projected_shadow_render` | 0x4db8c0 | 400 |
+| `ProjectedShadow.cpp` | `projected_shadow_tint` | 0x4dc2b0 | 400 |
+| `ProjectedShadow.cpp` | `projected_shadow_bounds` | 0x4db0d0 | 120 |
+| `ProjectedShadow.cpp` | `projected_shadow_init` | 0x4da7b0 | 200 |
+| `ProjectedShadow.cpp` | `projected_shadow_present` | 0x4dbd30 | 200 |
 | `TerrainShadow.cpp` | `terrain_shadow_slot30` | 0x509aa0 | 400 |
 | `TerrainShadow.cpp` | `terrain_shadow_slot28` | 0x5097d0 | 200 |
 | `TerrainShadow.cpp` | `terrain_shadow_slot27` | 0x508bc0 | 200 |
@@ -690,8 +690,8 @@ near-miss bodies from `samples/` instead:
   retail order, next to the file statics they read (the vertex array, relative frames,
   motion matrix and axis scratch) and the never-written 0x00579668 flag. The bring-up
   copy `Group0_BvhQuery.cpp` was deleted.
-- `samples/physics/contact/ContactImpulse.cpp` is a reviewed candidate
-  source. ApplyContactImpulse, once a second candidate, now sits in its retail
+- ContactSolveImpulse (0x005004a0) moved from its sample into its retail
+  position in `src/krusty2/soultree/SoulTreePhysics.cpp`. ApplyContactImpulse, once a second candidate, now sits in its retail
   position in `src/krusty2/constraint/ConstraintMethodCollisionModel.cpp`.
 - `Group0_ContactImpulse.cpp` and `Group3_ConstraintCollision.cpp` were
   deleted.
@@ -822,9 +822,9 @@ clearly more faithful, the game now links the sample's text:
   - The eight `/QIfist` bring-up files (2026-11-28) are now candidate
     samples, because no canonical unit defines their bodies and each body
     needs the flag ([Bring-up fistp units](#bring-up-fistp-units)):
-    `Group1_ParticleRender.cpp` (`samples/physics/effects/ParticleRender.cpp`),
+    `Group1_ParticleRender.cpp` (now in `src/krusty2/effects/Particles.cpp`),
     `Group3_TerrainPrepareGeometry.cpp`
-    (`samples/physics/broadphase/TerrainPrepareGeometry.cpp`),
+    (now in `src/krusty2/broadphase/Terrain.cpp`),
     `Group4_GridLighting.cpp` and `Group4_GridLightColor.cpp`
     (`samples/render/LightManagerLighting.cpp`, `LightColorByte.cpp`),
     `Group4_DropTextOverlayTick.cpp` (`samples/track/DropTextOverlayTick.cpp`, now in TrackOverlay.cpp),
@@ -910,9 +910,9 @@ The link covers every translation unit with no unresolved symbols.
 
 Not switched, and why:
 
-- `D3DIMSoultreeShadow` slot 30 (0x00446f40) is now linked from the sample;
+- `D3DIMSoultreeShadow` slot 30 (0x00446f40) is now linked from its unit;
   see [Shadow slot 30 rounding](#shadow-slot-30-rounding).
-- ProjectedShadow is now linked from the whole sample file; see
+- ProjectedShadow is now linked from its unit with the near misses; see
   [ProjectedShadow near-miss bodies](#projectedshadow-near-miss-bodies).
 - `KrustyBikeCamera::Tick` now sits in `src/reconstructed/KrustyBikeCamera.cpp`
   and passes the unit's own y axis (0x0067c3e8) to slot 46; the bring-up copy
@@ -1051,10 +1051,10 @@ link or round like retail:
   fistp dword ptr [eax]` in an ebp frame). Without `/QIfist`, a cast goes
   through `__ftol` and truncates.
 
-Now `samples/physics/shadow/ProjectedShadowNearMisses.cpp` is a
-reviewed candidate source compiled with `/QIfist`. It includes the
-canonical `src/krusty2/shadow/ProjectedShadow.cpp` (an `included_sources`
-entry), and the bring-up file was deleted. The sample also provides
+The near-miss bodies were a reviewed candidate sample that included the
+canonical unit; they now sit in retail order in
+`src/krusty2/shadow/ProjectedShadow.cpp`, which the game build compiles
+itself, and the bring-up file was deleted. The unit also provides
 `ProjectedShadow::Init` (0x004da7b0), which KrustyUI's garage and
 QuarryStuntEvent call.
 
@@ -1219,8 +1219,8 @@ were moved out, not converted:
   `samples/render/LightColorByte.cpp` (`LightingColorByte`), which is compiled
   without the flag; the workers are in `samples/render/LightManagerLighting.cpp`.
   They were already called out of line before the split.
-- `Character::ApplyFourMotionBlendAtPhase` left the KrustyBike bring-up (it is now the
-  candidate sample described under [Four-pose motion blend](#four-pose-motion-blend)).
+- `Character::ApplyFourMotionBlendAtPhase` left the KrustyBike bring-up (it is now a
+  near miss in `src/krusty2/motion/Motnctrl.cpp`, described under [Four-pose motion blend](#four-pose-motion-blend)).
   The 15 and 3 `__ftol` truncations of 0x00492ad0 and 0x00493660, which retail also
   makes, are now in `src/krusty2/vehicle/KrustyBike.cpp`, compiled without the flag.
 
@@ -1237,10 +1237,10 @@ or when only its low bits are kept. `FistpFloatToIntChecked` casts to
 | 0x0049e6b0 | `LightAny` worker | same | same | 0.209 | 0.774 |
 | 0x0049f1c0 | `LightOne` worker | same | same | 0.168 | 0.705 |
 | 0x0049f8d0 | `LightAmbientPlusOne` worker | same | same | 0.206 | 0.714 |
-| 0x004a9050 | `Character::ApplyFourMotionBlendAtPhase` | `CharacterMotionFourPose.cpp` (sample, `/QIfist /Op`) | plain; frame index | 0.103 | 0.727 |
-| 0x004bac60 | `ParticleManager::Render3D` | `samples/physics/effects/ParticleRender.cpp` | plain; only the low byte is kept | 0.608 | 0.675 |
+| 0x004a9050 | `Character::ApplyFourMotionBlendAtPhase` | `src/krusty2/motion/Motnctrl.cpp` (was a sample) | plain; frame index | 0.103 | 0.727 |
+| 0x004bac60 | `ParticleManager::Render3D` | `src/krusty2/effects/Particles.cpp` (was a sample) | plain; only the low byte is kept | 0.608 | 0.675 |
 | 0x004eab00 | `Scene::Tick` | `src/reconstructed/SceneManager.cpp` (was a sample) | plain; [-0.5, count - 0.5) | 0.637 | 0.686 |
-| 0x00507610 | `Terrain::PrepareGeometry` | `samples/physics/broadphase/TerrainPrepareGeometry.cpp` | plain; focal length in pixels | 0.781 | 0.929 |
+| 0x00507610 | `Terrain::PrepareGeometry` | `src/krusty2/broadphase/Terrain.cpp` (was a sample) | plain; focal length in pixels | 0.781 | 0.929 |
 | 0x0051b070 | `DropTextOverlay::Tick` | `src/reconstructed/TrackOverlay.cpp` (was a sample) | checked; `dropSeconds` may be near zero | 0.315 | 0.607 |
 | 0x0052f570 | `VisibilityClipper::TestBox` | `src/krusty2/visibility/VisibilityQuadTree.cpp` (was a sample) | checked; a corner near the eye plane | 0.485 | 0.689 |
 
@@ -2057,24 +2057,24 @@ configured flags.
 
 | Unit | Function (retail VA) | Decision | Masked | Strict | Emu |
 |---|---|---|---|---|---|
-| `ParticleRender.cpp` (sample) | Render3D 0x004bac60 | pragma (was `/Oy-`, same bytes) | 0.675 -> 0.712 | 0.413 -> 0.446 | 0 / 2000 |
-| `TerrainPrepareGeometry.cpp` (sample) | PrepareGeometry 0x00507610 | pragma (was `/Oy-`) | 0.929 -> 0.979 | 0.777 -> 0.925 | 56 / 2000, all out of `int` (below) |
+| `ParticleRender.cpp` (sample, now Particles.cpp) | Render3D 0x004bac60 | pragma (was `/Oy-`, same bytes) | 0.675 -> 0.712 | 0.413 -> 0.446 | 0 / 2000 |
+| `TerrainPrepareGeometry.cpp` (sample, now Terrain.cpp) | PrepareGeometry 0x00507610 | pragma (was `/Oy-`) | 0.929 -> 0.979 | 0.777 -> 0.925 | 56 / 2000, all out of `int` (below) |
 | `LightManagerLighting.cpp` (sample) | LightVertices 0x0049e4a0, LightAny 0x0049e6b0, LightOne 0x0049f1c0, LightAmbientPlusOne 0x0049f8d0 (one region) | pragma (was `/Oy-`) | 0.745 -> 0.752 -> 0.754, 0.774 -> 0.823, 0.705 -> 0.719, 0.714 -> 0.718 | 0.497 -> 0.639 -> 0.677, 0.345 -> 0.590, 0.302 -> 0.367, 0.293 -> 0.353 | 0 / 600 (third sweep) |
 | `DropTextOverlayTick.cpp` (sample, now TrackOverlay.cpp) | DropTextOverlay::Tick 0x0051b070 | pragma (was `/Oy-`) | 0.607 -> 0.674 | 0.517 -> 0.587 | 0 / 2000 |
 | `BonusObjectManagerShowValue.cpp` (sample, now Krusty3DObjects.cpp) | ShowValue 0x0048d1e0, with `ShowBonusModel` (no retail body) | pragma (was `/Oy-`); then the show helper inline by reference and Normalize's length order | 0.681 -> 0.715 -> 0.867 | 0.334 -> 0.455 -> 0.608 | 0 / 4000 |
 | `VisibilityTestBox.cpp` (sample, now VisibilityQuadTree.cpp) | TestBox 0x0052f570 | pragma (was `/Oy-`); then the outcode in the corner loop and per-use corner/viewport reads | 0.689 -> 0.697 -> 0.796 | 0.342 -> 0.443 -> 0.669 | 0 / 2000 |
 | `DropTextOverlaySetup.cpp` (sample, now TrackOverlay.cpp) | Setup 0x0051af00 | pragma (was `/Oy-`) | 0.632 -> 0.853 | 0.272 -> 0.701 | 0 / 2000 |
-| `CharacterMotionFourPose.cpp` (sample) | ApplyFourMotionBlendAtPhase | pragma (was `/Oy-`) | 0.727 -> 0.758 | 0.168 -> 0.414 | 0 / 3000 |
+| `CharacterMotionFourPose.cpp` (sample, now Motnctrl.cpp) | ApplyFourMotionBlendAtPhase | pragma (was `/Oy-`) | 0.727 -> 0.758 | 0.168 -> 0.414 | 0 / 3000 |
 | `SceneTick.cpp` (sample, now SceneManager.cpp) | Scene::Tick 0x004eab00 | pragma; then per-use entry reads and the advance written out | 0.686 -> 0.701 -> 0.941 | 0.334 -> 0.363 -> 0.725 | 0 / 2000 |
 | `KrustyBikeTrickPick.cpp` (sample, now KrustyBike.cpp) | PickTrick 0x0048d780 | pragma | 0.773 -> 0.804 | 0.599 -> 0.776 | 0 / 2000 |
 | `KrustyBikeSelectRiderPose.cpp` (sample, now KrustyBike.cpp) | SelectRiderPose 0x0048e3e0 | pragma; then clamp polarity, folded product, per-arm stores | 0.682 -> 0.729 -> 0.789 | 0.652 -> 0.686 -> 0.744 | 0 / 600 (third sweep) |
-| `CharacterMotionStart.cpp` (sample) | ApplyMotionAtPhase | pragma | 0.633 -> 0.667 | 0.200 -> 0.381 | 0 / 2000 |
-| `CharacterMotionBlend.cpp` (sample) | ApplyMotionBlendAtPhase | pragma | 0.793 -> 0.879 | 0.348 -> 0.618 | 0 / 2000 |
+| `CharacterMotionStart.cpp` (sample, now Motnctrl.cpp) | ApplyMotionAtPhase | pragma | 0.633 -> 0.667 | 0.200 -> 0.381 | 0 / 2000 |
+| `CharacterMotionBlend.cpp` (sample, now Motnctrl.cpp) | ApplyMotionBlendAtPhase | pragma | 0.793 -> 0.879 | 0.348 -> 0.618 | 0 / 2000 |
 | `TerrainShadow.cpp` (sample) | slot 30 0x00509aa0 | pragma; then per-use reloads instead of cached locals | 0.718 -> 0.736 -> 0.875 | 0.442 -> 0.450 -> 0.702 | 0 / 2000 |
-| `D3DIMSoultreeShadowNearMisses.cpp` (sample) | slot 30 0x00446f40 | pragma | 0.862 -> 0.891 | 0.598 -> 0.665 | 0 / 2000 |
-| `ProjectedShadowNearMisses.cpp` (sample) | TintCasterVertices 0x004dc2b0 | pragma | 0.759 -> 0.774 | 0.330 -> 0.346 | 0 / 2000 |
+| `D3DIMSoultreeShadowNearMisses.cpp` (sample, now D3DIMSoultreeShadow.cpp) | slot 30 0x00446f40 | pragma | 0.862 -> 0.891 | 0.598 -> 0.665 | 0 / 2000 |
+| `ProjectedShadowNearMisses.cpp` (sample, now ProjectedShadow.cpp) | TintCasterVertices 0x004dc2b0 | pragma | 0.759 -> 0.774 | 0.330 -> 0.346 | 0 / 2000 |
 | `GridNode.cpp` (was `GridNodeNearMisses.cpp`) | GridNode::IntersectSegment 0x00483d40 (no `/QIfist`: retail keeps four truncating `__ftol` casts) | pragma; then the leaf cell as an index and out->y stored before out->z | 0.832 -> 0.903 -> 0.916 | 0.449 -> 0.493 -> 0.520 | 0 / 3000 (three round-to-nearest control words; at -n 2000 one input faults in both bodies, as before) |
-| `ProjectedShadowNearMisses.cpp` (sample) | RenderShadow 0x004db8c0 (framed in retail) | none: the pragma lowers both scores | 0.738 (0.733 with it) | 0.452 (0.340 with it) | 0 / 2000 |
+| `ProjectedShadowNearMisses.cpp` (sample, now ProjectedShadow.cpp) | RenderShadow 0x004db8c0 (framed in retail) | none: the pragma lowers both scores | 0.738 (0.733 with it) | 0.452 (0.340 with it) | 0 / 2000 |
 | `TrackOverlay.cpp` (was `Group4_Overlay.cpp`) | ChatOverlay::Setup 0x0051cf80 (frameless) | no flags, no pragma; then the panel bottom as `source.top + height` | 1.000 | 0.964 -> 1.000 | n/a |
 
 The third column of masked/strict scores comes from source shapes, not flags.
@@ -2195,9 +2195,10 @@ shape there (`expect: partial`).
 
 `Character::ApplyFourMotionBlendAtPhase` (thiscall, `ret 0x1c`, 2138 bytes) is the
 blend that `KrustyBike::UpdateRiderPose` (0x0048eea0) calls on the rider and
-on the bike. It is now `samples/physics/motion/CharacterMotionFourPose.cpp`, a
-`reviewed-nonexact` candidate compiled with `/QIfist /Op`. The
-bring-up reimplementation was removed.
+on the bike. It sits in `src/krusty2/motion/Motnctrl.cpp` after
+ApplyMotionBlendAtPhase (moved from its sample; not exact), and rounds with
+the inline-asm `FloatToIntFistp` helper. The bring-up reimplementation was
+removed.
 
 What it does (decoded from the retail instructions):
 

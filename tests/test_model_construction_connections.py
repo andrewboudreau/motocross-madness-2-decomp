@@ -144,7 +144,8 @@ class ModelConstructionConnectionsTests(unittest.TestCase):
                      for c in CASES if c['source'] in SOURCES]
             for manifest in ('src/krusty2/motion/targets.json', 'src/krusty2/soultree/targets.json'):
                 for target in json.loads((ROOT / manifest).read_text()):
-                    if 'source' not in target or not target.get('bindings'): continue
+                    if 'source' not in target or not target.get('bindings') or target.get('expect') == 'partial':
+                        continue
                     source = (Path(manifest).parent / target['source']).as_posix()
                     if source in SOURCES:
                         cases.append((source, target['candidate_symbol_contains'], int(target['target_va'], 0),

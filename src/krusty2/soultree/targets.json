@@ -1388,5 +1388,55 @@
     "expect": "exact",
     "notes": "vtordisp thunk for slot 0 (deleting destructor) in the GameObject vbase vtable SoultreePhysicsCharacter+1080 (sub ecx,[ecx-4]; jmp 0x005042f0); same shape as Vehicle's 0x0052b620. 8 bytes + 8 padding. (moved from samples/physics/hierarchy/LayoutProbe.cpp)",
     "bindings": "SoulTreePhysics.bindings.json"
+  },
+  {
+    "class": "SoultreeObject",
+    "source": "soultree.cpp",
+    "candidate_symbol_contains": "SetAxesIn",
+    "target_va": "0x4fc050",
+    "target_size": 1171,
+    "expect": "exact",
+    "notes": "exact 1171/1171: one Vec3 x at block scope holds the orthogonalising cross and then row 0 (retail keeps both in one slot); with a separate normal local the three 12-byte slots sort temporaries, pos, normal (1137, same instructions). Forms tried before are in the comment above SetAxesIn",
+    "bindings": "soultree.bindings.json"
+  },
+  {
+    "class": "SoultreeObject",
+    "source": "soultree.cpp",
+    "candidate_symbol_contains": "SetMatrixIn",
+    "target_va": "0x4fb8c0",
+    "target_size": 1096,
+    "expect": "partial",
+    "notes": "same instructions and frame as retail, but the two copied matrices of each block get swapped stack slots (0x50/0x10)",
+    "bindings": "soultree.bindings.json"
+  },
+  {
+    "class": "Math",
+    "source": "soultree.cpp",
+    "candidate_symbol_contains": "TransposeRotation3x3",
+    "target_va": "0x4fefb0",
+    "target_size": 41,
+    "expect": "exact",
+    "notes": "out-of-line COMDAT copy of the inline 3x3 transpose that soultree.cpp's SetMatrixIn calls (0x004fbc6f, 0x004fbc85); emitted after the unit's vector initializers",
+    "bindings": "soultree.bindings.json"
+  },
+  {
+    "class": "SoultreeObject",
+    "source": "soultree.cpp",
+    "candidate_symbol_contains": "?Scale@SoultreeObject",
+    "target_va": "0x004fd340",
+    "target_size": 630,
+    "expect": "partial",
+    "notes": "618/630: rows _11.._13 written k = 1,3,2,4 and _14 k = 3,1,2,4; the s13 product of each of _11.._14 loads its operands in the other order (retail m3j first) and two _44 products differ; prologue, frame and rows 2-3 match. See SoultreeBounds.cpp. Session 14: parenthesising any term of _11.._14 or _44 (uniformly or per row), the s13 factor order, and no-op self-stores of m._3j or s._13 (non-source probes) leave the s13 operand order. Local-count scan (session 25, k extra initialised int locals, dead, scratch only): k = 0..31: 618 except 600 602 at 6, 7, 594 594 at 9, 10, 598 600 at 12, 13 and 610 at 15; never better, and flat from 16 on",
+    "bindings": "soultree.bindings.json"
+  },
+  {
+    "class": "ContactSolveImpulse",
+    "source": "SoulTreePhysics.cpp",
+    "candidate_symbol_contains": "ContactSolveImpulse",
+    "target_va": "0x005004a0",
+    "target_size": 1062,
+    "expect": "partial",
+    "notes": "Impulse solver, semantics fully decoded (tier 3). 1062 bytes (size exact), 940/1062 strict, frame 0x60 as retail (torque blocks at function scope); torque B's cross is the parenthesised Vec3-constructor helper ContactCrossCtor (874 with Math3D CrossProduct there; 896 with the helper at A as well, 910 at A alone; product operand order inert across 64 forms) and uB's is the fully parenthesised ContactCrossParen (931 with CrossProduct, 933 with ContactCrossCtor; 919 with ContactCrossParen at torque B too). The tail calls 0x404e60, 0x5015b0 (ContactScaleCall) and 0x428060 where retail does. Remaining: most temporaries in other frame slots, torque cross loads r before n (leaf age; operand order, parentheses and n aliases measured without effect; an operator[] cross helper and a pointer-parameter helper are inert at 874; a reference-parameter helper in the TireAddIn style, at torque A, B or both and with either parameter order or product spelling, gives 823/849/816; the existing ContactCross(*n, *rA) form gives 823 or less), one tail mov/push schedule.",
+    "bindings": "SoulTreePhysics.bindings.json"
   }
 ]

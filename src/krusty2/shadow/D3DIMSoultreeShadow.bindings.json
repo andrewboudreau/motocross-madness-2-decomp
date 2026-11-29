@@ -31,5 +31,22 @@
   "?IsShadowVisible@ShadowReceiver@@UAEHXZ": "0x00468c90",
   "?UpdateTexelSize@ShadowReceiver@@UAEHXZ": "0x004aa190",
   "?NeedsShadowRender@ShadowReceiver@@UAEHXZ": "0x00468c90",
-  "?BuildShadowVertices@ShadowReceiver@@UAEXXZ": "0x0044d710"
+  "?BuildShadowVertices@ShadowReceiver@@UAEXXZ": "0x0044d710",
+  "?ClipPolygon@ClipRectangle@@QAEHPAUClipPoint@@0H@Z": "0x00431680",
+  "?DebugFree@@YAXPAXPBDH@Z": "0x004a2e60",
+  "?DebugMalloc@@YAPAXIPBDH@Z": "0x004a2e20",
+  "?TransformVertexGroups@D3DIMSoultreeObject@@QAEXH@Z": "0x00440d40",
+  "?Set@ClipRectangle@@QAEXMMMM@Z": "0x00431350",
+  "?ShadowFillTriangle@@YAXHPAFFPAHH@Z": "0x00461e60",
+  "?TransformPoints@@YAXPAXPBXPBUMatrix4@@HHH@Z": "0x004a1b00",
+  "?ProjectPoints@@YAXPAXPBXPBUMatrix4@@HHH@Z": "0x004a1a50",
+  "?g_clipRectangle@@3PAVClipRectangle@@A": "0x0056852c",
+  "?g_d3dimShadowOutcodes@@3PAHA": "0x0057efd4",
+  "_s_shadowPointCapacity": "0x0059ad28",
+  "_s_shadowPoints": "0x0059ad2c",
+  "__FILE__:d3dimsoultreeshadow.cpp": "0x00568cac",
+  "__ftol": "0x00534a88",
+  "__real@4@00000000000000000000": "0x00550484",
+  "?NeedsShadowRender@D3DIMSoultreeShadow@@UAEHXZ": "0x00446c30",
+  "?BuildShadowVertices@D3DIMSoultreeShadow@@UAEXXZ": "0x00446f40"
 }

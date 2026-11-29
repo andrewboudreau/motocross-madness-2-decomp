@@ -1,14 +1,14 @@
 {
   "objects": {
     "src/krusty2/soultree/SoulTreePhysics.cpp": {
-      "sections": 163,
-      "relocations": 787,
-      "sha256": "cd092502506b23e5365f522626a0a74a3db2d1145ae12edd334b2b1b827d44d3"
+      "sections": 164,
+      "relocations": 802,
+      "sha256": "d49aca72f2655b6f93c6a0021afc4e13c611dfe50ef74b11a943084bf9627876"
     },
-    "src/reconstructed/DustParticleEmitter.cpp": {
-      "sections": 28,
-      "relocations": 65,
-      "sha256": "6a4f26317c3929d20202acef173205004624910013aab71805a26c326e2c2903"
+    "src/reconstructed/ParticleEmitter.cpp": {
+      "sections": 80,
+      "relocations": 262,
+      "sha256": "9b39fe03b5ced674a67c4afff6e146bfc95e15cee2deb8b21d42d35701b59185"
     },
     "src/reconstructed/SteamParticleEmitter.cpp": {
       "sections": 26,
@@ -337,19 +337,19 @@
       "extent": 731
     },
     {
-      "source": "src/reconstructed/DustParticleEmitter.cpp",
+      "source": "src/reconstructed/ParticleEmitter.cpp",
       "symbol": "??0DustParticleEmitter",
       "va": "0x004b8a00",
       "extent": 122
     },
     {
-      "source": "src/reconstructed/DustParticleEmitter.cpp",
+      "source": "src/reconstructed/ParticleEmitter.cpp",
       "symbol": "?SetPosition@DustParticleEmitter",
       "va": "0x004b8d90",
       "extent": 58
     },
     {
-      "source": "src/reconstructed/DustParticleEmitter.cpp",
+      "source": "src/reconstructed/ParticleEmitter.cpp",
       "symbol": "?SetColor@DustParticleEmitter",
       "va": "0x004b8dd0",
       "extent": 31
@@ -393,13 +393,13 @@
   ],
   "providers": [
     {
-      "source": "src/reconstructed/DustParticleEmitter.cpp",
+      "source": "src/reconstructed/ParticleEmitter.cpp",
       "symbol": "?SetPosition@DustParticleEmitter",
       "va": "0x004b8d90",
       "extent": 58
     },
     {
-      "source": "src/reconstructed/DustParticleEmitter.cpp",
+      "source": "src/reconstructed/ParticleEmitter.cpp",
       "symbol": "?SetColor@DustParticleEmitter",
       "va": "0x004b8dd0",
       "extent": 31
@@ -2211,5 +2211,5 @@
       "5f38594206244e17a3a288b8de3518fb269584f14391db18a94be10cb6626029"
     ]
   ],
-  "baseline": " The SoulTreePhysics table slots 2..8 now name the seven existing rendering providers; all section bytes and relocation destinations are preserved under only those names."
+  "baseline": " The SoulTreePhysics table slots 2..8 now name the seven existing rendering providers; all section bytes and relocation destinations are preserved under only those names. DustParticleEmitter.cpp was merged with the other three emitter files into src/reconstructed/ParticleEmitter.cpp; the Dust methods are byte-identical and the object record is refreshed."
 }

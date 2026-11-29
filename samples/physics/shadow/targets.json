@@ -28,55 +28,5 @@
     "expect": "partial",
     "notes": "slot 27 footprint (2749/3087 B, 3092 here, aligned 810/824; frame 0xd0 as retail; was 1563 at 3099 before TerrainShadowCross parenthesised the x term's second and both y products). Both light modes decoded: mode 1 casts the four frustum corner rays once, mode 2 walks each near->far ray in look*3 steps; the hit cells' +0x24/+0x26 grid coordinates and the projected hits' screen x/y are min/maxed, then the 10x5 pixel viewport test. The accumulate/finish text is repeated per mode (macros): as inline helpers VC6 exhausts the expansion budget before the first corner, and one shared test shrinks the function to 2938 bytes; the failure exit is shared after both modes as retail. hit, cell, right and up at function scope and mode 2's lensScale read once into a local give retail's frame. Left: scheduling of the mode 1 right/up copies and corner loads, push order around ProjectVertices",
     "bindings": "TerrainShadow.bindings.json"
-  },
-  {
-    "class": "ProjectedShadow",
-    "source": "ProjectedShadowNearMisses.cpp",
-    "candidate_symbol_contains": "?Init@ProjectedShadow",
-    "target_va": "0x004da7b0",
-    "target_size": 842,
-    "expect": "partial",
-    "notes": "Near miss: tail and clip rectangle (stored left, right, top, bottom) match; nesting the texture and camera success path under one shared release-and-return-0 reproduces retail's separate surface-format failure block (130 -> 153, 841 bytes against 842). Left: register choice in the sprintf/QueryFlag set-up and the saved render-target fields. Session 14 dead ends: nested format test, if/else format chains, assignment-in-condition pixels test, every save and restore order of height/surface/width, owner read before or after the saves, sprintf through &driverName[0], a cast or a named pointer, QueryFlag through a local.",
-    "bindings": "../../../src/krusty2/shadow/ProjectedShadow.bindings.json"
-  },
-  {
-    "class": "ProjectedShadow",
-    "source": "ProjectedShadowNearMisses.cpp",
-    "candidate_symbol_contains": "?ComputeBounds@",
-    "target_va": "0x004db0d0",
-    "target_size": 2020,
-    "expect": "partial",
-    "notes": "Near miss (211/2020 strict, 1975 B, 558/560 instructions aligned, frame 0xc0 exact): int return (every exit returns 1), out-pointer extent/centre transforms, by-value centre/halfExtents/eye/direction temporaries, the multiply through its hidden result pointer with the result buffer local to an inline helper (VC6 overlays it, the identity temporary and projection in retail's single 64-byte slot; a function-scope buffer cost 64 bytes of frame) and the extents passed as a constructor temporary (keeps retail's three-float copy). First divergence: stack displacements only (slot order; retail's order is in the sample header), plus the camera load before LookAt scheduled one store late. Ruled out: by-value multiply (double copy, 2055 B), &projection as result (2021 B), float/double extent parameters, float locals, a[3][3] or r[3] product arrays (556 aligned).",
-    "bindings": "../../../src/krusty2/shadow/ProjectedShadow.bindings.json"
-  },
-  {
-    "class": "ProjectedShadow",
-    "source": "ProjectedShadowNearMisses.cpp",
-    "candidate_symbol_contains": "?RenderShadow@",
-    "target_va": "0x004db8c0",
-    "target_size": 1136,
-    "expect": "partial",
-    "notes": "strict 159/1136, aligned 197/375. Retail rounds with its inline-asm fistp helper (bare fistp dword ptr [eax] at 0x4dbb5c/0x4dbb8b, ebp frame); the source uses the same helper (math/FloatToIntFistp.h, docs/INLINE_ASM_FLOATTOINT.md), which also gives the ebp frame. The 16-bit clear goes through the shared Duff's-device fill (retail's 15-entry jump table), giving the full 1136 B.",
-    "bindings": "../../../src/krusty2/shadow/ProjectedShadow.bindings.json"
-  },
-  {
-    "class": "ProjectedShadow",
-    "source": "ProjectedShadowNearMisses.cpp",
-    "candidate_symbol_contains": "?Present@",
-    "target_va": "0x004dbd30",
-    "target_size": 1400,
-    "expect": "partial",
-    "notes": "Near miss: one row loop per format and the three Duff's-device fills (the three jump tables) as retail; register assignment of the clip fields and of the format-9 constants differs.",
-    "bindings": "../../../src/krusty2/shadow/ProjectedShadow.bindings.json"
-  },
-  {
-    "class": "ProjectedShadow",
-    "source": "ProjectedShadowNearMisses.cpp",
-    "candidate_symbol_contains": "?TintCasterVertices@",
-    "target_va": "0x004dc2b0",
-    "target_size": 352,
-    "expect": "partial",
-    "notes": "strict 350/352, aligned 119/121. Retail rounds with its inline-asm fistp helper (bare fistp dword ptr [eax] at 0x4dc351/0x4dc36c, ebp frame); the source uses the same helper (math/FloatToIntFistp.h, docs/INLINE_ASM_FLOATTOINT.md). The 2 bytes left are the commutative base/index order of vertexBuffer[totalVertices + i] (fld [eax+edx] for retail [edx+eax]).",
-    "bindings": "../../../src/krusty2/shadow/ProjectedShadow.bindings.json"
   }
 ]

@@ -2,20 +2,20 @@
 
 ## Functional build review
 
-`samples/render/D3DIMScale.cpp` supplies the existing rendering call view of
+`src/krusty2/soultree/soultree.cpp` supplies the existing rendering call view of
 the complete scale operation at `0x004fd340`. VC6 SP3 `vc6_o2_mt` emits 630
 bytes, with 618 resolved matching positions. It remains reviewed nonexact:
 floating-point operand ordering differs in twelve byte positions. No flags,
 link aliases, wrappers, or reference patches compensate for that difference.
 
-The body uses the existing thirteen-store matrix product, extracted verbatim
-from `samples/physics/helpers/SoultreeBounds.cpp` into
-`SoultreeScaleProduct.h`. The original aggregate preserves all 14 nondebug
-sections and 32 relocations, including every byte, flag and destination.
-The new rendering provider has only directives and text sections, with no
-data, BSS or startup initializer. Its complete emitted body and relocations
-equal the existing base-class implementation. Original TU ownership and the
-semantic naming of shared layout fields remain inferred.
+The body uses the thirteen-store matrix product `ScaleProduct`, a file-static
+inline in soultree.cpp next to `Scale`. Both moved in from
+`samples/render/D3DIMScale.cpp` and `samples/physics/helpers/SoultreeBounds.cpp`,
+which held two copies of the same body for the same retail address. The
+test cuts the method and its inline out of the unit into a standalone object
+for the console harness; that object's body and relocations equal the unit's.
+Original TU ownership and the semantic naming of shared layout fields remain
+inferred.
 
 ## Receiver and operation
 

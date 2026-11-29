@@ -8,7 +8,7 @@ from tools.emu_cases.resolve_contact_impulse import build_node, node_case, norma
 
 RETAIL_VA = 0x005004a0
 SYMBOL = '?ContactSolveImpulse@@YAXMPBUVec3@@MPAVSoultreeObject@@000PAU1@2M100022PAM@Z'
-SOURCE = 'samples/physics/contact/ContactImpulse.cpp'
+SOURCE = 'src/krusty2/soultree/SoulTreePhysics.cpp'
 PROBES = {0x0050084a: 'body B update'}
 
 

@@ -18,6 +18,12 @@ ROOT = Path(__file__).resolve().parents[1]
 TREE = 'src/krusty2/soultree/soultree.cpp'
 DIRECTION = ('static inline void TransposeRotation(', 'static inline void InvertRigid(',
              'static inline Vec3 RotateDirection(', 'Vec3 SoultreeObject::WorldToLocalDirection(')
+# SetMatrixIn and SetAxesIn with the inline helpers they expand, in unit order; they moved into
+# soultree.cpp from samples/physics/helpers/SoultreeMatrix.cpp.
+MATRIX = ('static inline void MatrixProduct(', 'static inline void TransposeRotation(',
+          'static inline void RotateByRowsTo(',
+          'inline void TransposeRotation3x3(', 'void SoultreeObject::SetMatrixIn(',
+          'static inline Vec3 CrossOfYAndZ(', 'void SoultreeObject::SetAxesIn(')
 FUNCTIONS = (
     ('?WorldToLocalDirection@SoultreeObject@@QAE?AUVec3@@ABU2@@Z', 0x4fd710, 209),
     ('?SetMatrixIn@SoultreeObject@@QAEXPAV1@PAUMatrix4@@@Z', 0x4fb8c0, 1096),
@@ -79,8 +85,12 @@ class SoultreeTransformBehaviorTests(unittest.TestCase):
             text = (ROOT / TREE).read_text()
             direction.write_text('#include "math/Math3D.h"\n' +
                                  '\n'.join(definition(text, s) for s in DIRECTION) + '\n')
-            for source in (str(direction),
-                           'samples/physics/helpers/SoultreeMatrix.cpp',
+            matrix = output / 'SoultreeMatrix.cpp'
+            matrix.write_text('#include <string.h>\n#include "math/Math3D.h"\n'
+                              'void CollisionMatrixMultiply(Matrix4* out, const Matrix4* a, const Matrix4* b);\n'
+                              'void Vec3TransformNormalTranspose(Vec3* out, Vec3 v, const Matrix4* m);\n' +
+                              '\n'.join(definition(text, s) for s in MATRIX) + '\n')
+            for source in (str(direction), str(matrix),
                            'tests/fixtures/soultree_transform_compare.cpp'):
                 obj = output / (Path(source).stem + '.obj')
                 result = subprocess.run([sys.executable, str(ROOT / 'tools/compile.py'), str(ROOT / source),
@@ -100,7 +110,7 @@ class SoultreeTransformBehaviorTests(unittest.TestCase):
                             (ROOT / TREE).with_suffix('.bindings.json'))
             self.assertTrue(exact['strict_exact'], exact)
             transpose = compare(retail, candidates['SoultreeMatrix'], 'TransposeRotation3x3',
-                                0x4fefb0, 41, ROOT / 'samples/physics/helpers/SoultreeMatrix.bindings.json')
+                                0x4fefb0, 41, (ROOT / TREE).with_suffix('.bindings.json'))
             self.assertTrue(transpose['strict_exact'], transpose)
             executable, mapping = output / 'transform.exe', output / 'transform.map'
             result = subprocess.run([str(linker), '/nologo', '/subsystem:console', '/base:0x100000',

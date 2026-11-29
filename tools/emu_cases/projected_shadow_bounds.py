@@ -16,7 +16,7 @@ import struct
 
 RETAIL_VA = 0x004db0d0
 SYMBOL = '?ComputeBounds@ProjectedShadow@@QAEHXZ'
-SOURCE = 'samples/physics/shadow/ProjectedShadowNearMisses.cpp'
+SOURCE = 'src/krusty2/shadow/ProjectedShadow.cpp'
 PROBES = {0x004db5a7: 'mode 3', 0x004db6d1: 'mode 1', 0x004db7f5: 'mode 1 normalise'}
 
 

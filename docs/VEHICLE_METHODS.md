@@ -45,7 +45,7 @@ zero-vector name; both relevant initializer bodies are independently strict.
 
 VehicleMethods has only `__fltused`, SoultreeObject::GetAxesIn and
 SoultreeObject::SetAxesIn undefined. GetAxesIn is canonical; SetAxesIn is supplied
-by the reviewed nonexact `samples/physics/helpers/SoultreeMatrix.cpp` candidate.
+by the reviewed nonexact `src/krusty2/soultree/soultree.cpp` candidate.
 VehicleReset has only `__fltused` and its three existing direct methods
 undefined. Each object retains four ordinary header-local vector constants and
 initializer entries. No original TU ownership or linked initializer order is

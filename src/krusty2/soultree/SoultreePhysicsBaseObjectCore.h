@@ -215,7 +215,7 @@ public:
     float invStepTime;  // +0x140 slot 9: invStepTime = 1.0f / stepTime
     float frameTime;  // +0x144 slot 9: frameTime = dt + stepRemainder (time to simulate this frame including the carried remainder); clamped to one fixed step when shorter
     float dragCoefficient;  // +0x148 slot 6: drag force = velocity * -(dragCoefficient * linearSpeed) (quadratic drag); stored from slot 2's a14
-    float restitution;  // +0x14c first argument of ContactSolveImpulse (contact/ContactImpulse.cpp uses (restitution + 1)) in slot 4 and of ResolveContactImpulse in slot 3; stored from slot 2's a15
+    float restitution;  // +0x14c first argument of ContactSolveImpulse (SoulTreePhysics.cpp uses (restitution + 1)) in slot 4 and of ResolveContactImpulse in slot 3; stored from slot 2's a15
     float baseWeight;  // +0x150 slot 2's a8; slot 0: totalWeight = load + baseWeight; Vehicle derives mass from it with the same 1/32.2 factor
     float totalWeight;  // +0x154 slot 0: totalWeight = load + baseWeight; weightForce.y = -totalWeight (gravity); mass = totalWeight * 0.0310559 (1/32.2 ft/s^2)
     float bodyMass;  // +0x158 totalWeight / 32.2 in slot 0 (renamed from 'mass', which collides with a local in slot 2)

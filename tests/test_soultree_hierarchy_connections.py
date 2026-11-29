@@ -65,7 +65,7 @@ class SoultreeHierarchyConnectionsTests(unittest.TestCase):
             cases = [(c['source'], c['symbol'], int(c['target_va'], 0), c['target_size'])
                      for c in CASES if c['source'] in (MODEL, NODE)]
             for target in json.loads((ROOT / 'src/krusty2/soultree/targets.json').read_text()):
-                if target['source'] == 'soultree.cpp':
+                if target['source'] == 'soultree.cpp' and target.get('expect') != 'partial':
                     cases.append((NODE, target['candidate_symbol_contains'], int(target['target_va'], 0), target['target_size']))
             strict = 0
             for source, symbol, va, size in dict.fromkeys(cases):

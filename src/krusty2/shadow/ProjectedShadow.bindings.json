@@ -51,5 +51,12 @@
   "_kVec3ZAxis": "0x00689b38",
   "_kVec3Zero": "0x00689b48",
   "_sprintf": "0x00534aaf",
-  "?OnControlPress@ProjectedShadow@@UAEHPAUControlEvent@@PAUInputButtonState@@@Z": "0x004dc4c0"
+  "?OnControlPress@ProjectedShadow@@UAEHPAUControlEvent@@PAUInputButtonState@@@Z": "0x004dc4c0",
+  "??0ShadowCamera@@QAE@H@Z": "0x004da520",
+  "??0PCTextureMap@@QAE@PAVTextureMapManager@@H@Z": "0x004c5f00",
+  "??2@YAPAXIPBDH@Z": "0x004a3010",
+  "?Init@ProjectedShadow@@QAEPAV1@PAVPCRenderTarget@@PAVTextureMapManager@@@Z": "0x004da7b0",
+  "?SetFieldOfView@Camera@@QAEXM@Z": "0x0042e930",
+  "?SetCamera@RenderTarget@@QAEXPAVCamera@@@Z": "0x004e8cf0",
+  "?SetRenderContext@GameObject@@UAEPAV1@H@Z": "0x004692f0"
 }

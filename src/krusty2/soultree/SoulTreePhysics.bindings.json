@@ -144,5 +144,8 @@
   "?Tick@GameObject@@UAEHM@Z": "0x004693d0",
   "?Tick@SoultreePhysicsCharacter@@UAEHM@Z": "0x00504210",
   "?Disable@D3DIMSoultreeCharacter@@UAEXXZ": "0x00446640",
-  "?Enable@D3DIMSoultreeCharacter@@UAEXXZ": "0x00446620"
+  "?Enable@D3DIMSoultreeCharacter@@UAEXXZ": "0x00446620",
+  "??0ContactVec3@@QAE@MMM@Z": "0x00404e60",
+  "??YContactVec3@@QAEAAU0@ABU0@@Z": "0x00428060",
+  "?ContactScaleCall@@YA?AUContactVec3@@ABUVec3@@M@Z": "0x005015b0"
 }

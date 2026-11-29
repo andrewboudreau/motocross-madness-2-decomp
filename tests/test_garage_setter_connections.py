@@ -118,7 +118,7 @@ class GarageSetterConnectionsTests(unittest.TestCase):
             for base in ('src/krusty2', 'samples/physics'):
                 for manifest in (ROOT / base).rglob('targets.json'):
                     for target in json.loads(manifest.read_text()):
-                        if not target.get('source') or not target.get('bindings'):
+                        if not target.get('source') or not target.get('bindings') or target.get('expect') == 'partial':
                             continue
                         source = (manifest.parent / target['source']).resolve().relative_to(ROOT).as_posix()
                         if source in sources:

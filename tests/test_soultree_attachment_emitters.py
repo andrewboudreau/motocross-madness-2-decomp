@@ -69,7 +69,7 @@ class SoultreeAttachmentEmitters(unittest.TestCase):
    # Exact unchanged source extraction isolates the seven dependency-free methods.
    helper=out/'helpers.cpp';text='#include "ParticleEmitters.h"\n'
    for row in pins['providers']:
-    method=row['symbol'].split('@')[0][1:];cls=Path(row['source']).stem
+    method,cls=row['symbol'].split('@')[0][1:],row['symbol'].split('@')[1]
     text+=extract((ROOT/row['source']).read_text(),'void '+cls+'::'+method+'(')+'\n'
    helper.write_text(text);native=compile_source(str(helper))
    def body(o,name):

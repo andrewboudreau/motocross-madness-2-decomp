@@ -114,5 +114,9 @@
   "?Vec3DotCall@@YAMPBUVec3@@0@Z": "0x0040ae30",
   "?Vec3ScaleCall@@YAPAUVec3@@PAU1@PBU1@M@Z": "0x005015b0",
   "?ComputeQuadTreeCode@QuadTreeObject@@UAEIPAVQuadTree@@@Z": "0x00434ce0",
-  "?UpdateLocalBounds@SoultreeObject@@UAEXXZ": "0x00464e90"
+  "?UpdateLocalBounds@SoultreeObject@@UAEXXZ": "0x00464e90",
+  "?TransposeRotation3x3@@YAXPAUMatrix4@@@Z": "0x004fefb0",
+  "?Vec3Normalize@@YA?AUVec3@@ABU1@@Z": "0x005087b0",
+  "?Vec3TransformNormalTranspose@@YAXPAUVec3@@U1@PBUMatrix4@@@Z": "0x0042a4b0",
+  "?Scale@SoultreeObject@@QAEXMMM@Z": "0x004fd340"
 }

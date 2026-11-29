@@ -11,6 +11,9 @@ from test_edit_box_on_char import extract
 import test_eco_quadtree_connections as views
 ROOT=Path(__file__).resolve().parents[1]
 @unittest.skipUnless(os.name=='nt' and os.environ.get('VC6_ROOT') and os.environ.get('MCM2_EXE'),'authentic VC6/private retail required')
+def unit(name):
+ """The source file of an emitter class: Steam keeps its own; the other four share ParticleEmitter.cpp."""
+ return 'src/reconstructed/'+(name if name=='SteamParticleEmitter' else 'ParticleEmitter')+'.cpp'
 class ParticleEmitterConnections(unittest.TestCase):
  def test_complete_classes_callers_and_actual_setter(self):
   pe=PEImage(os.environ['MCM2_EXE'])
@@ -36,7 +39,9 @@ class ParticleEmitterConnections(unittest.TestCase):
     if source not in pins['objects']:continue
     self.assertTrue(compare(pe,compiled[source],row['candidate_symbol_contains'],int(row['target_va'],16),row['target_size'],ROOT/'samples/physics/effects'/row['bindings'])['strict_exact'],row)
     strict+=1
-   self.assertEqual(strict,33) # Four admitted classes plus unchanged DirtSpray header consumer.
+   # Four admitted classes plus unchanged DirtSpray header consumer (33), and the eight vector
+   # constants that moved in with EmitterVec3Constants.cpp (41).
+   self.assertEqual(strict,41)
    for row in pins['caller_strict']:
     self.assertTrue(compare(pe,compiled[row['source']],row['symbol'],int(row['target_va'],16),row['target_size'],ROOT/row['bindings'])['strict_exact'],row)
     strict+=1
@@ -51,7 +56,7 @@ class ParticleEmitterConnections(unittest.TestCase):
    # The existing inherited methods retain their complete independently registered extents.
    for table in pins['inherited_vtables']:
     rtti=next(x for x in pins['rtti']if x['class']==table['class']);va=int(rtti['vtable'],16)
-    obj=compiled['src/reconstructed/'+table['class']+'.cpp'];vptr=obj.find_symbol('??_7'+table['class']+'@@6B@')
+    obj=compiled[unit(table['class'])];vptr=obj.find_symbol('??_7'+table['class']+'@@6B@')
     rels={r.virtual_address-vptr.value:obj.symbol_by_index[r.symbol_index].name for r in obj.relocations if r.section_number==vptr.section_number and r.virtual_address>=vptr.value}
     self.assertEqual(len(rels),28)
     # VC6 emits a weak vector-deleting spelling referring to its scalar body.
@@ -63,7 +68,7 @@ class ParticleEmitterConnections(unittest.TestCase):
     self.assertEqual(obj.symbol_by_index[fallback].name,'??_G'+table['class']+'@@UAEPAXI@Z')
     for slot,prefix in ((0,'??_G'),(10,'?Tick@'),(27,'?Create@')):
      name=prefix+table['class']
-     target=next(x for x in targets if Path(x['source']).name==table['class']+'.cpp' and x['candidate_symbol_contains']==name)
+     target=next(x for x in targets if Path(x['source']).name==Path(unit(table['class'])).name and x['candidate_symbol_contains']==name)
      self.assertEqual(struct.unpack('<I',pe.bytes_at_va(va+slot*4,4))[0],int(target['target_va'],16))
      if slot:self.assertTrue(rels[slot*4].startswith(name+'@@'))
     for row in table['slots']:
@@ -102,12 +107,12 @@ class ParticleEmitterConnections(unittest.TestCase):
     'sizeof(SparkParticleEmitter)==0x60c && offsetof(SparkParticleEmitter,burstPending)==0x60 && '
     'offsetof(SparkParticleEmitter,launchVelocity)==0x78 && sizeof(Vec3)==sizeof(ParticleVec3))?1:-1];\n')
    compile_source(str(layout),'layout')
-   helper=out/'helper.cpp';helper.write_text('#include "ParticleEmitters.h"\n'+extract((ROOT/'src/reconstructed/SparkParticleEmitter.cpp').read_text(),'void SparkParticleEmitter::SetPosition(')+'\n')
+   helper=out/'helper.cpp';helper.write_text('#include "ParticleEmitters.h"\n'+extract((ROOT/'src/reconstructed/ParticleEmitter.cpp').read_text(),'void SparkParticleEmitter::SetPosition(')+'\n')
    obj=compile_source(str(helper),'helper');symbol='?SetPosition@SparkParticleEmitter@@QAEXUParticleVec3@@@Z'
    def body(o):
     s=o.find_symbol(symbol);raw,size,rels=o.symbol_extent(s);return raw,[(r.virtual_address-s.value,r.type,o.symbol_by_index[r.symbol_index].name)for r in rels]
-   self.assertEqual(body(obj),body(compiled['src/reconstructed/SparkParticleEmitter.cpp']))
-   self.assertTrue(compare(pe,obj,symbol,0x4b9dc0,49,ROOT/'src/reconstructed/SparkParticleEmitter.bindings.json')['strict_exact']);strict+=1
+   self.assertEqual(body(obj),body(compiled['src/reconstructed/ParticleEmitter.cpp']))
+   self.assertTrue(compare(pe,obj,symbol,0x4b9dc0,49,ROOT/'src/reconstructed/ParticleEmitter.bindings.json')['strict_exact']);strict+=1
    self.assertFalse(body(obj)[1]);self.assertFalse([s for s in obj.symbols if s.storage_class==2 and s.section_number==0])
    fixture='tests/fixtures/particle_emitter_position_compare.cpp';compile_source(fixture,'fixture')
    exe=out/'emitter.exe';link=find_child_ci(find_vc6_bin(vc),'link.exe');lib=find_child_ci(infer_vc98_root(vc),'lib')
@@ -116,6 +121,6 @@ class ParticleEmitterConnections(unittest.TestCase):
    result=subprocess.run([str(exe),os.environ['MCM2_EXE']],capture_output=True,text=True,timeout=30)
    self.assertEqual(result.returncode,0,result.stdout+result.stderr)
    self.assertEqual(result.stdout.strip(),'Emitter position: 3200 cases, 1024 modeled access faults')
-   self.assertEqual(strict,268)
-  print('268 strict comparisons; seven whole objects; seven joined calls; '+result.stdout.strip())
+   self.assertEqual(strict,276)
+  print('276 strict comparisons; four whole objects; seven joined calls; '+result.stdout.strip())
 if __name__=='__main__':unittest.main()

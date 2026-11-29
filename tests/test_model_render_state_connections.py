@@ -156,8 +156,9 @@ class ModelRenderStateConnectionsTests(unittest.TestCase):
                             {k: int(v, 0) for k, v in json.loads(binding.read_text()).items()})
                     self.assertEqual(resolved['digest'], digest, key); preserved += 1
             # PickTrick and SelectRiderPose moved into KrustyBike.cpp as near misses (23 -> 25);
-            # PickTrick is now strict exact (25 -> 24).
-            self.assertEqual(preserved, 24)
+            # PickTrick is now strict exact (25 -> 24). ContactSolveImpulse, SetMatrixIn and Scale
+            # moved in from samples as near misses (24 -> 27).
+            self.assertEqual(preserved, 27)
             for source, symbol, va, size, digest in evidence['additional_functions']:
                 self.assertEqual(objects[source].find_symbol(symbol).function_size, size)
                 bindings = {k: int(v, 0) for k, v in json.loads((ROOT / source).with_suffix('.bindings.json').read_text()).items()}

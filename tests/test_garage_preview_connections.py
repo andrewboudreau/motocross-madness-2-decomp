@@ -82,7 +82,14 @@ PARTIAL = [['src/reconstructed/BikeRace.cpp',
   523,
   523,
   476,
-  '76dc10a4e5deffaa70e9e777fdf7ffed8d6ba157993b681a32534d07f6ff81eb']]
+  '76dc10a4e5deffaa70e9e777fdf7ffed8d6ba157993b681a32534d07f6ff81eb'],
+ ['src/krusty2/motion/Motnctrl.cpp',
+  '?ApplyFourMotionBlendAtPhase@Character@@QAEXHHHHMMM@Z',
+  4886608,
+  2138,
+  1980,
+  146,
+  '4f4e486e875123d89784f4bdac1aa922fc5e9ff70f01dd7159b01a3474ade0de']]
 
 
 @unittest.skipUnless(os.name == 'nt' and os.environ.get('VC6_ROOT') and os.environ.get('MCM2_EXE'),
@@ -179,7 +186,7 @@ class GaragePreviewConnectionsTests(unittest.TestCase):
                         resolved = match_object(obj, symbol, va, b'', bindings)
                     self.assertEqual(resolved['digest'], digest, key)
                     partial_count += 1
-            self.assertEqual((strict_count, partial_count), (369, 7))
+            self.assertEqual((strict_count, partial_count), (370, 8))
             compiler = Path(os.environ['VC6_ROOT'])
             linker = find_child_ci(find_vc6_bin(compiler), 'link.exe')
             libraries = find_child_ci(infer_vc98_root(compiler), 'lib')

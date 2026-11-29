@@ -18,7 +18,6 @@ from tools.match import compare
 from test_bike_text_connections import extract
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCE = 'samples/physics/motion/CharacterMotionStart.cpp'
 CANONICAL = 'src/krusty2/motion/Motnctrl.cpp'
 SYMBOL = '?ApplyMotionAtPhase@Character@@QAEXHM@Z'
 HELPER = '?ApplyPoseList@Character@@QAEXPAUMotionPoseList@@PBH@Z'
@@ -86,6 +85,12 @@ class CharacterMotionStartTests(unittest.TestCase):
             extracted = output/'pose_walker.cpp'
             extracted.write_text('#include "motion/Motnctrl.h"\n'+extract(ROOT/CANONICAL,
                                                                          'void Character::ApplyPoseList('))
+            # The method alone, with the two includes of the retired sample
+            # (samples/physics/motion/CharacterMotionStart.cpp), so the harness links it
+            # against the real pose walker without the rest of the unit.
+            start = output/'motion_start.cpp'
+            start.write_text('#include "motion/Motnctrl.h"\n#include "math/FloatToIntFistp.h"\n'
+                             + extract(ROOT/CANONICAL, 'void Character::ApplyMotionAtPhase(') + '\n')
             paths, objects = {}, {}
             def compile(source, name, flags=()):
                 obj = output/(name+'.obj')
@@ -96,7 +101,7 @@ class CharacterMotionStartTests(unittest.TestCase):
                     capture_output=True, text=True, encoding='latin1')
                 self.assertEqual(result.returncode, 0, result.stdout+result.stderr)
                 paths[name], objects[name] = obj, CoffObject(obj)
-            compile(ROOT/SOURCE, 'candidate')
+            compile(start, 'candidate')
             compile(ROOT/CANONICAL, 'canonical')
             compile(extracted, 'helper')
             compile(ROOT/'tests/fixtures/character_motion_start_compare.cpp', 'fixture')
@@ -116,28 +121,17 @@ class CharacterMotionStartTests(unittest.TestCase):
             self.assertEqual([i.op_str for i in body if i.mnemonic == 'fistp'], ['dword ptr [eax]'])
             self.assertEqual(sum(i.mnemonic == 'call' for i in body), 1)  # the pose walker
 
-            # Independently invoke the real game builder's compilation path with
-            # its exact include inventory/profile and the one required source flag.
-            # Compare every nondebug section byte and relocation identity, not just
-            # the top-level method or a fixture source copy.
+            self.assertEqual(complete(candidate, SYMBOL), complete(objects['canonical'], SYMBOL))
+            # Independently invoke the real game builder's compilation path for the
+            # canonical unit with its exact include inventory and profile, and compare
+            # the method's bytes and relocation identities.
             spec = json.loads((ROOT/'config/game_build.json').read_text())
-            built = build_compile_source(ROOT/SOURCE, output/'game-command', compiler,
+            built = build_compile_source(ROOT/CANONICAL, output/'game-command', compiler,
                 [ROOT/p for p in spec['includes']], spec['profile'],
                 {**os.environ, 'PYTHONPATH': str(ROOT)}, ())
             self.assertTrue(built['compiled'], Path(built['log']).read_text())
             self.assertNotIn('/QIfist', built['command'])
-            second = CoffObject(Path(built['object']))
-            def sections(obj):
-                result = []
-                for section in obj.sections:
-                    if section.name.startswith('.debug'):
-                        continue
-                    data = obj.data[section.raw_ptr:section.raw_ptr+section.raw_size] if section.raw_ptr else bytes(section.raw_size)
-                    rels = [(r.virtual_address, r.type, obj.symbol_by_index[r.symbol_index].name)
-                            for r in obj.relocations if r.section_number == section.index]
-                    result.append((section.name, section.characteristics, section.raw_size, data, rels))
-                return result
-            self.assertEqual(sections(candidate), sections(second))
+            self.assertEqual(complete(candidate, SYMBOL), complete(CoffObject(Path(built['object'])), SYMBOL))
             executable = output/'compare.exe'
             mapfile = output/'compare.map'
             result = subprocess.run([str(find_child_ci(find_vc6_bin(compiler), 'link.exe')),
@@ -153,7 +147,7 @@ class CharacterMotionStartTests(unittest.TestCase):
             self.assertEqual(result.returncode, 0, result.stdout+result.stderr)
             self.assertEqual(result.stdout.strip(),
                 'Character motion start: 320999 state, callback, rounding and exception scenarios match')
-            print('Two strict real-helper objects; complete game-command object identical; '+result.stdout.strip())
+            print('Two strict real-helper objects; game-command method identical; '+result.stdout.strip())
 
 
 if __name__ == '__main__':

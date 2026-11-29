@@ -2,7 +2,7 @@
 
 Validation: the 19 cases in this directory pass strict VC6 SP3 comparison,
 including the added NullManager slot-8 override. Adjacent bindings resolve every
-relocation. The emitter samples are strict too (bindings next to each sample source).
+relocation. The emitter classes are strict too (`src/reconstructed/ParticleEmitter.bindings.json`).
 
 Retail files (all under `D:\aardvark\VC\krusty2\`):
 
@@ -13,8 +13,8 @@ Retail files (all under `D:\aardvark\VC\krusty2\`):
 | Particles.cpp | 0x0056fa00 | 0x4b8584..0x4bb8d8 | 0x004ba4f1 and 0x004ba5c8 (slot 27, line 0x48a and 0x4a8) | 7 / 0 (+ slot 14 unattempted) |
 
 19 strict cases, 0 partial in this directory. `samples/physics/effects/targets.json` adds 41 strict exact
-entries for the emitter classes (sources `src/reconstructed/*ParticleEmitter.cpp`) and the vector-constant
-initialisers (`samples/physics/effects/EmitterVec3Constants.cpp`), whose ownership is not proven.
+entries for the emitter classes (sources `src/reconstructed/ParticleEmitter.cpp`, with the vector-constant
+initialisers, and `SteamParticleEmitter.cpp`), whose ownership is not proven.
 
 ## Ownership evidence
 

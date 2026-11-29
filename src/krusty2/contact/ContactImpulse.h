@@ -1,5 +1,5 @@
 // ContactImpulse.h -- the single declaration of the contact impulse solver 0x005004a0
-// (defined in ContactImpulse.cpp; callers: SoultreePhysicsBaseObject slot 4 0x005013d0
+/// (defined in soultree/SoulTreePhysics.cpp; callers: SoultreePhysicsBaseObject slot 4 0x005013d0
 // and Vehicle slot 4).  Kept free of other area headers so soultree_base and vehicle can
 // include it without a cycle.
 #ifndef CONTACT_IMPULSE_H

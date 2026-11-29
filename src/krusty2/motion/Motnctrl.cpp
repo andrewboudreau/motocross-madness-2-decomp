@@ -14,9 +14,8 @@
 // .VUE loader 0x004a5e40, slot 7 0x004a70c0 and its helper RotatePose 0x004a7dc0 (moved in from
 // their sample).  Slot 7's other helper PoseRotation 0x004a7fd0, the out-of-line ClampFloat
 // 0x004a8440 and the CharacterPose constructor 0x004a8930 (slot 7's pose temporaries) are exact.
-// Not here: the direct-FISTP methods, each a reviewed nonexact ordinary-C++ candidate in
-// samples/physics/motion: 0x004a8bf0 CharacterMotionStart.cpp, 0x004a8c50
-// CharacterMotionBlend.cpp and 0x004a9050 CharacterMotionFourPose.cpp.
+// The three phase samplers 0x004a8bf0 (exact), 0x004a8c50 and 0x004a9050 (not exact) moved in
+// from samples/physics/motion in retail order; they round with the inline-asm fistp helper.
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
@@ -26,6 +25,7 @@
 #include "motion/D3DIMSoultreeCharacter.h"
 #include "motion/MotionPose.h"   // Math3D.h: the four per-TU Vec3 initialisers (.CRT$XCU 188-191)
 #include "motion/Motnctrl.h"
+#include "math/FloatToIntFistp.h"
 
 extern "C" char* _strupr(char*);   // 0x00535d3d
 
@@ -1121,6 +1121,182 @@ void Character::BlendToMotion(Motion* motion, float time)
         blendActive = 1;
     } else {
         SetMotion(motion);
+    }
+}
+
+// owner: bracket only
+// 0x004a8bf0: samples 'handle' (a Motion*) at 'phase' and applies that frame's pose list.
+// The frame is rounded with retail's inline-asm fistp helper (math/FloatToIntFistp.h;
+// docs/INLINE_ASM_FLOATTOINT.md), which also gives the function its ebp frame.  Strict exact
+// (81/81): the position is the helper's argument expression and `frame` is only its
+// destination, so VC6 takes `&frame` first (retail's `lea eax, [ebp + 8]` ahead of the count
+// load).  A named `frame = count - 1` rounded in place (the sibling 0x004a8c50's form, which
+// reads it again) and a `phase = ...` assignment both give 65/81.  The count-minus-one
+// conversion temporary shares frame's slot, so an unmasked invalid conversion still leaves
+// that value in place, as retail.
+void Character::ApplyMotionAtPhase(int handle, float phase)
+{
+    Motion* motion = reinterpret_cast<Motion*>(handle);
+    int frame;
+    FloatToIntFistp((motion->frameCount - 1) * phase - 0.5f, &frame);
+    currentMotion = motion;
+    currentFrame = &motion->frames[frame];
+    ApplyPoseList(currentFrame, 0);
+}
+
+// 0x004a8c50's first interpolation (a clamped normalised lerp of the axes, re-orthogonalised,
+// lerped position) expands through these out-of-line value operations, inline in the method
+// body (retail has no out-of-line copy; `inline` gives the same 22 calls in place).  0x004a9050
+// expands the same retail inline twice; its copy BlendFirst4 below differs only in the pose
+// locals and kept sums that reproduce retail's constructor calls there, so the two cannot be
+// one definition without changing one caller's bytes. Audited 2026-11-11: no behavioural difference. Left:
+// retail's two CharacterPose constructor calls (0x004a8930).
+static inline void BlendFirst(CharacterPose* a, CharacterPose* b, CharacterPose* out, float t)
+{
+    if (t < 0.0f) t = 0.0f;
+    else if (t > 1.0f) t = 1.0f;
+    float s = 1.0f - t;
+    out->nodeIndex = a->nodeIndex;
+    out->hasPose = a->hasPose;
+    Vec3 dz, sz, az, dy, sy, ay, dp, sp, ap;
+    out->axisZ = Vec3Normalize(*Vec3AddCall(&az, &a->axisZ,
+        Vec3ScaleCall(&sz, Vec3SubtractCall(&dz, &b->axisZ, &a->axisZ), t)));
+    out->axisY = Vec3Normalize(*Vec3AddCall(&ay, &a->axisY,
+        Vec3ScaleCall(&sy, Vec3SubtractCall(&dy, &b->axisY, &a->axisY), t)));
+    out->position = *Vec3AddCall(&ap, &a->position,
+        Vec3ScaleCall(&sp, Vec3SubtractCall(&dp, &b->position, &a->position), t));
+    Vec3 axisX = CrossProductCall(out->axisZ, out->axisY);
+    out->axisY = CrossProductCall(axisX, out->axisZ);
+    Vec3 wa, wb, sum;
+    Vec3AddCall(&sum, Vec3ScaleCall(&wa, &a->axisZ, s), Vec3ScaleCall(&wb, &b->axisZ, t));
+    Vec3AddCall(&sum, Vec3ScaleCall(&wa, &a->axisY, s), Vec3ScaleCall(&wb, &b->axisY, t));
+    Vec3AddCall(&sum, Vec3ScaleCall(&wa, &a->position, s), Vec3ScaleCall(&wb, &b->position, t));
+}
+
+// owner: bracket only
+// Not exact (strict 102/1011, 982 compiled; docs/CHARACTER_MOTION_BLEND.md): 0x004a8c50 blends
+// two motions sampled at 'phase'.  Both frame indices are rounded with retail's inline-asm fistp
+// helper (math/FloatToIntFistp.h; docs/INLINE_ASM_FLOATTOINT.md), which also gives the method
+// its ebp frame.
+void Character::ApplyMotionBlendAtPhase(int firstHandle, int secondHandle, float phase, float weight)
+{
+    Motion* first = reinterpret_cast<Motion*>(firstHandle);
+    Motion* second = reinterpret_cast<Motion*>(secondHandle);
+    int frameIndex = first->frameCount - 1;
+    float position = frameIndex * phase;
+    FloatToIntFistp(position - 0.5f, &frameIndex);
+    currentMotion = first;
+    currentFrame = &first->frames[frameIndex];
+    float firstWeight = position - frameIndex;
+    MotionPoseList* firstFrame = &first->frames[frameIndex];
+    MotionPoseList* firstNext = frameIndex + 1 == first->frameCount
+        ? firstFrame : &first->frames[frameIndex + 1];
+
+    position = (second->frameCount - 1) * phase;
+    // The second retail conversion reuses the first conversion's destination.
+    FloatToIntFistp(position - 0.5f, &frameIndex);
+    float secondWeight = position - frameIndex;
+    MotionPoseList* secondFrame = &second->frames[frameIndex];
+    MotionPoseList* secondNext = frameIndex + 1 == second->frameCount
+        ? secondFrame : &second->frames[frameIndex + 1];
+
+    float finalWeight = 1.0f - weight;
+    for (int i = 0; i < currentFrame->count; ++i) {
+        CharacterPose firstPose, secondPose, result;
+        BlendFirst(&firstFrame->poses[i], &firstNext->poses[i], &firstPose, firstWeight);
+        InterpolatePose(&secondFrame->poses[i], &secondNext->poses[i], &secondPose, secondWeight);
+        InterpolatePose(&firstPose, &secondPose, &result, finalWeight);
+        ApplyPose(&result, 0);
+    }
+}
+
+// The clamped first-motion interpolation that 0x004a8c50 also expands (BlendFirst above),
+// written with the explicit out-of-line vector views retail calls (0x00421d00, 0x005015b0,
+// 0x00421cb0, 0x005087b0, 0x00515600).
+static __forceinline void BlendFirst4(CharacterPose* a, CharacterPose* b, CharacterPose* out, float t)
+{
+    if (t < 0.0f) t = 0.0f;
+    else if (t > 1.0f) t = 1.0f;
+    float s = 1.0f - t;
+    out->nodeIndex = a->nodeIndex;
+    out->hasPose = a->hasPose;
+    CharacterPose linear, unused1, unused2, unused3;
+    Vec3 dz, sz, az, dy, sy, ay, dp, sp, ap;
+    out->axisZ = Vec3Normalize(*Vec3AddCall(&az, &a->axisZ,
+        Vec3ScaleCall(&sz, Vec3SubtractCall(&dz, &b->axisZ, &a->axisZ), t)));
+    out->axisY = Vec3Normalize(*Vec3AddCall(&ay, &a->axisY,
+        Vec3ScaleCall(&sy, Vec3SubtractCall(&dy, &b->axisY, &a->axisY), t)));
+    out->position = *Vec3AddCall(&ap, &a->position,
+        Vec3ScaleCall(&sp, Vec3SubtractCall(&dp, &b->position, &a->position), t));
+    Vec3 axisX = CrossProductCall(out->axisZ, out->axisY);
+    out->axisY = CrossProductCall(axisX, out->axisZ);
+    // Unused weighted sums (retail computes them; nothing reads linear afterwards).
+    Vec3 wa, wb, sum;
+    linear.axisZ = *Vec3AddCall(&sum, Vec3ScaleCall(&wa, &a->axisZ, s), Vec3ScaleCall(&wb, &b->axisZ, t));
+    linear.axisY = *Vec3AddCall(&sum, Vec3ScaleCall(&wa, &a->axisY, s), Vec3ScaleCall(&wb, &b->axisY, t));
+    linear.position = *Vec3AddCall(&sum, Vec3ScaleCall(&wa, &a->position, s), Vec3ScaleCall(&wb, &b->position, t));
+}
+
+// owner: bracket only
+// Not exact (strict 146/2138, 1980 compiled; docs/GAME_BUILD.md#four-pose-motion-blend):
+// 0x004a9050 blends four motions sampled at one phase (KrustyBike::UpdateRiderPose 0x0048eea0
+// calls it on the rider and the bike).  Each frame index rounds with the inline-asm fistp
+// helper, which also gives the method its ebp frame.  Retail expands BlendFirst4 at both call
+// sites; plain `inline` gets only the first expansion within VC6's inline budget, so it is
+// __forceinline.  Retail calls CharacterPose's constructor (0x004a8930) for the inline's pose
+// locals three times in the first expansion and four in the second (strong inference: four
+// declared poses); here every constructor inlines.
+void Character::ApplyFourMotionBlendAtPhase(int aHandle, int bHandle, int cHandle, int dHandle,
+                                  float phase, float weight, float lean)
+{
+    Motion* a = reinterpret_cast<Motion*>(aHandle);
+    Motion* b = reinterpret_cast<Motion*>(bHandle);
+    Motion* c = reinterpret_cast<Motion*>(cHandle);
+    Motion* d = reinterpret_cast<Motion*>(dHandle);
+
+    int frameIndex = a->frameCount - 1;
+    float position = frameIndex * phase;
+    FloatToIntFistp(position - 0.5f, &frameIndex);
+    currentMotion = a;
+    currentFrame = &a->frames[frameIndex];
+    float aWeight = position - frameIndex;
+    MotionPoseList* aFrame = &a->frames[frameIndex];
+    MotionPoseList* aNext = frameIndex + 1 == a->frameCount
+        ? aFrame : &a->frames[frameIndex + 1];
+
+    position = (b->frameCount - 1) * phase;
+    FloatToIntFistp(position - 0.5f, &frameIndex);
+    float bWeight = position - frameIndex;
+    MotionPoseList* bFrame = &b->frames[frameIndex];
+    MotionPoseList* bNext = frameIndex + 1 == b->frameCount
+        ? bFrame : &b->frames[frameIndex + 1];
+
+    position = (c->frameCount - 1) * phase;
+    FloatToIntFistp(position - 0.5f, &frameIndex);
+    float cWeight = position - frameIndex;
+    MotionPoseList* cFrame = &c->frames[frameIndex];
+    MotionPoseList* cNext = frameIndex + 1 == c->frameCount
+        ? cFrame : &c->frames[frameIndex + 1];
+
+    position = (d->frameCount - 1) * phase;
+    FloatToIntFistp(position - 0.5f, &frameIndex);
+    float dWeight = position - frameIndex;
+    MotionPoseList* dFrame = &d->frames[frameIndex];
+    MotionPoseList* dNext = frameIndex + 1 == d->frameCount
+        ? dFrame : &d->frames[frameIndex + 1];
+
+    float pairWeight = 1.0f - weight;
+    float leanWeight = 1.0f - lean;
+    for (int i = 0; i < currentMotion->posesPerFrame; ++i) {
+        CharacterPose aPose, bPose, cPose, dPose, abPose, cdPose, result;
+        BlendFirst4(&aFrame->poses[i], &aNext->poses[i], &aPose, aWeight);
+        BlendFirst4(&bFrame->poses[i], &bNext->poses[i], &bPose, bWeight);
+        InterpolatePose(&cFrame->poses[i], &cNext->poses[i], &cPose, cWeight);
+        InterpolatePose(&dFrame->poses[i], &dNext->poses[i], &dPose, dWeight);
+        InterpolatePose(&aPose, &bPose, &abPose, pairWeight);
+        InterpolatePose(&cPose, &dPose, &cdPose, pairWeight);
+        InterpolatePose(&abPose, &cdPose, &result, leanWeight);
+        ApplyPose(&result, 0);
     }
 }
 

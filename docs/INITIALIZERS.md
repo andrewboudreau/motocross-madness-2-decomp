@@ -80,7 +80,7 @@ Unregistered `.CRT$XCU` entries are not listed.
 | 203 | 4b00e0-4b015c | 6886f0 | none | Nulls.cpp | own static at the top of the unit |
 | 204-207 | 4b07b0-4b08eb | 6886f8 | ObjectPicker | ObjectPicker.cpp | consistent |
 | 212-215 | 4b1ec0-4b1ffb | 688778 | none | OptionProcs.cpp | consistent: `.bss` is interleaved with OptionProcs statics |
-| 216-219 | 4b9e00-4b9f3b | 689118 | none | samples EmitterVec3Constants.cpp | ownerless placeholder; left as is |
+| 216-219 | 4b9e00-4b9f3b | 689118 | none | ParticleEmitter.cpp (was samples EmitterVec3Constants.cpp) | between the emitter classes, as retail; unit name provisional |
 | 232-235 | 4d3340-4d347b | 689a78 | GearRatios | GearRatios.cpp | consistent (PROCIRCUIT.md) |
 | 236-239 | 4d49e0-4d4b1b | 689ab8 | none | ProCircuit.cpp | consistent (PROCIRCUIT.md) |
 | 240-243 | 4da3e0-4da51b | 689af8 | ProCircuitProcs | ProCircuitProcs.cpp | consistent |

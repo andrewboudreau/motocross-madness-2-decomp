@@ -29,7 +29,6 @@ SOURCES = (
     'src/reconstructed/Griddraw.cpp',
     'src/krusty2/shadow/D3DIMSoultreeShadow.cpp',
     'src/krusty2/visibility/VisibilityQuadTree.cpp',
-    'samples/physics/shadow/D3DIMSoultreeShadowNearMisses.cpp',
     'src/krusty2/broadphase/Terrain.cpp',
 )
 FILENAMES = SOURCES
@@ -211,7 +210,10 @@ class ClipperGlobalConnectionsTests(unittest.TestCase):
             # FloatToIntFistp helper: one code section (87 -> 86).
             # DropTextOverlay Setup and Tick moved into TrackOverlay.cpp (231 -> 235) and
             # VisibilityClipper::TestBox into VisibilityQuadTree.cpp (90 -> 91) (941 -> 946).
-            self.assertEqual(sum(row['sections'] for row in pins['objects'].values()), 946)
+            # D3DIMSoultreeShadow slots 29/30 moved in from their sample (7 sections out;
+            # 47 -> 51 in the unit, the sample's duplicate COMDATs disappear) and
+            # Terrain::PrepareGeometry from its sample (86 -> 87) (946 -> 944).
+            self.assertEqual(sum(row['sections'] for row in pins['objects'].values()), 944)
             # The corrected camera loader adds its explicit first-cross call relocation.
             # QueryGround's emulation-found normal/height repairs drop one Terrain relocation.
             # The D3DIMSoultreeShadow slot 30 frame pragma takes ebp, so the shadow-point
@@ -226,8 +228,10 @@ class ClipperGlobalConnectionsTests(unittest.TestCase):
             # NameOverlay::Tick's __ftol call in TrackOverlay.cpp.
             # DropTextOverlay Setup/Tick (+13 in TrackOverlay.cpp) and VisibilityClipper::TestBox
             # (+25 in VisibilityQuadTree.cpp) moved in from their samples (4588 -> 4626).
-            self.assertEqual(sum(row['relocations'] for row in pins['objects'].values()), 4626)
-        print('Clipper global:', strict, 'strict checks; 10 whole objects; 46 retail pointer loads; storage remains unresolved')
+            # D3DIMSoultreeShadow slots 29/30 (47 out of the sample; 132 -> 179 in the unit)
+            # and Terrain::PrepareGeometry (526 -> 575) moved in (4626 -> 4675).
+            self.assertEqual(sum(row['relocations'] for row in pins['objects'].values()), 4675)
+        print('Clipper global:', strict, 'strict checks; 8 whole objects; 46 retail pointer loads; storage remains unresolved')
 
 
 if __name__ == '__main__': unittest.main()

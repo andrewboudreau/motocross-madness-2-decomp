@@ -216,6 +216,33 @@
       2744,
       2729,
       "976cea8999f906b96a5ed26be014062a60cddf136cecd7d689236ca34e8fe46f"
+    ],
+    [
+      "src/krusty2/soultree/SoulTreePhysics.cpp",
+      "ContactSolveImpulse",
+      5244064,
+      1062,
+      1062,
+      940,
+      "532c541591f58e51f0ba29adc3cbed752deba952c7a14291accd61eb9837308d"
+    ],
+    [
+      "src/krusty2/soultree/soultree.cpp",
+      "SetMatrixIn",
+      5224640,
+      1096,
+      1096,
+      1075,
+      "11b532382fb7effdf9149b82a67f3643d66de24ce121c1758356864be9180d1b"
+    ],
+    [
+      "src/krusty2/soultree/soultree.cpp",
+      "?Scale@SoultreeObject",
+      5231424,
+      630,
+      630,
+      618,
+      "c432cc10132463c0865b3e1297a6872c5d3b4d6f2eaf330e86b152038449f7fc"
     ]
   ],
   "additional_functions": [

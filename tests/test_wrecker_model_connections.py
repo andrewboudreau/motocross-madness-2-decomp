@@ -22,7 +22,9 @@ PROVIDERS = {
     0x4fc690, 0x4fc740, 0x4fc890, 0x4fc9a0,
     0x4fca80, 0x4fcc70, 0x4fd660, 0x4fd710, 0x4fe850,
 }
-REMAINING = {
+# Imported providers that soultree.cpp now defines as near misses (SetMatrixIn moved in
+# from samples/physics/helpers/SoultreeMatrix.cpp; reviewed nonexact, 1075/1096).
+NONEXACT = {
     '?SetMatrixIn@SoultreeObject@@QAEXPAV1@PAUMatrix4@@@Z',
 }
 
@@ -70,11 +72,11 @@ class WreckerModelConnections(unittest.TestCase):
                        if caller.symbol_by_index[r.symbol_index].section_number == 0}
             self.assertFalse(any('@UnknownWreckerSkeleton@@' in name
                                  or '@UnknownWreckerCharacter@@' in name for name in imports))
-            self.assertTrue(REMAINING <= imports)
+            self.assertTrue(NONEXACT <= imports)
             definitions = {s.name for name in ('soultree', 'motion')
                            for s in objects[name].symbols
                            if s.section_number > 0 and s.storage_class == 2}
-            self.assertTrue(REMAINING.isdisjoint(definitions))
+            self.assertTrue(NONEXACT <= definitions)
 
             matched = set()
             for name in ('soultree', 'motion'):

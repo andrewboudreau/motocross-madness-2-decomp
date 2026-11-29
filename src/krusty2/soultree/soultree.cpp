@@ -13,11 +13,9 @@
 //    .bss and only RegisterNode/UnregisterNode write it.
 // Class identity and offsets: core/SoultreeObject.h. Method names are tier 3.
 //
-// Every function below is strict exact. SetMatrixIn 0x004fb8c0 (with the transpose COMDAT
-// 0x004fefb0) is a near miss of the same unit and SetAxesIn 0x004fc050 is exact; both are in
-// samples/physics/helpers/SoultreeMatrix.cpp.
-// Scale 0x004fd340 (inline 4x4 product) is a near miss in
-// samples/physics/helpers/SoultreeBounds.cpp.
+// Every function below is strict exact except the two near misses, which carry a
+// "Not exact" line: SetMatrixIn 0x004fb8c0 (with the transpose COMDAT 0x004fefb0) and Scale
+// 0x004fd340.  They and SetAxesIn 0x004fc050 (exact) moved in from samples/physics/helpers.
 #include <math.h>
 #include <string.h>
 #include "math/Math3D.h"
@@ -219,6 +217,69 @@ void SoultreeObject::InvalidateSiblingChain()
     }
 }
 
+// Transposes the upper 3x3 of *m in place. GetMatrixIn and SetAxesIn expand it inline;
+// SetMatrixIn calls the out-of-line COMDAT copy 0x004fefb0 (emitted at the end of the unit,
+// after the vector initializers). This body matches 0x004fefb0 exactly.
+inline void TransposeRotation3x3(Matrix4* m)
+{
+    float t;
+    t = m->_12; m->_12 = m->_21; m->_21 = t;
+    t = m->_13; m->_13 = m->_31; m->_31 = t;
+    t = m->_23; m->_23 = m->_32; m->_32 = t;
+}
+
+// 0x0042a4b0 (src/krusty2/bvh/BoundingBoxTreeQuery.cpp, cdecl): *out = v * transpose(R(*m)).
+void Vec3TransformNormalTranspose(Vec3* out, Vec3 v, const Matrix4* m);
+
+
+// 0x004fb8c0. Inverse direction of GetMatrixIn: makes this node's matrix equal *m given in
+// 'frame' space. frame == this stores *m as the local matrix (0x004fca30); otherwise *m is
+// first carried into world space in place (*m = *m * frame->worldMatrix) and then
+// re-expressed relative to this node's parent. Tier 2 data flow, tier 3 names.
+// Not exact (strict 1075/1096): same size, frame (0x90), calls and slot order as retail. Only
+// the lea/push of the first transpose's argument is scheduled two x87 instructions earlier
+// than in retail (before the delta.y store instead of before the delta.z store). Building
+// delta with the Vec3 constructor is what makes VC6 call 0x004fefb0 for both transposes and
+// swap the two matrix slots to retail's order; with three component stores it expands the
+// first transpose (262/1096). Failed forms: Vec3(...) assigned (255, frame 0x9c),
+// TranslationOf(transposed) - TranslationOf(parentWorld) (870, 11 calls), delta from *m
+// before the copy (224), parentWorld declared after transposed (107), passing &localMatrix
+// without the local pointer (122: the tail is duplicated and this stays in ebp).
+// Also 262 with three component stores: operator- on `*(Vec3*)&transposed._41`,
+// `else if (frame)`, const& casts on the MatrixProduct arguments, one to eight empty
+// blocks before the transpose.
+void SoultreeObject::SetMatrixIn(SoultreeObject* frame, Matrix4* m)
+{
+    if (frame == this) {
+        SetLocalMatrix(m);
+        return;
+    }
+    if (frame) {
+        frame->UpdateWorldMatrix();
+        Matrix4 copy = *m;
+        Matrix4 world = frame->worldMatrix;
+        MatrixProduct(m, world, copy);
+    }
+    Matrix4* local = &localMatrix;
+    if (parent) {
+        parent->UpdateWorldMatrix();
+        Matrix4 parentWorld = parent->worldMatrix;
+        Matrix4 transposed = *m;
+        Vec3 delta(transposed._41 - parentWorld._41, transposed._42 - parentWorld._42,
+                   transposed._43 - parentWorld._43);
+        TransposeRotation3x3(&transposed);
+        CollisionMatrixMultiply(local, &transposed, &parentWorld);
+        TransposeRotation3x3(local);
+        Vec3TransformNormalTranspose(&delta, delta, &parentWorld);
+        local->_41 = delta.x;
+        local->_42 = delta.y;
+        local->_43 = delta.z;
+    } else {
+        *local = *m;
+    }
+    InvalidateWorldMatrix();
+}
+
 // 0x004fbd10.
 void SoultreeObject::SetAxes(float zx, float zy, float zz, float yx, float yy, float yz,
                                  int orthogonalize, int keepZ)
@@ -279,6 +340,96 @@ void SoultreeObject::SetAxesPtr(const Vec3* axisZ, const Vec3* axisY, int orthog
     localMatrix._42 = pos.y;
     localMatrix._43 = pos.z;
     localMatrix._44 = 1.0f;
+    InvalidateWorldMatrix();
+}
+
+// (y x z) written as retail orders it: the first vector's components are the left factors.
+// Bracketed products: unbracketed, VC6 stores the y/z copies before the r.y and r.z fsubp
+// where retail stores them after (Session 14).
+static inline Vec3 CrossOfYAndZ(const Vec3& z, const Vec3& y)
+{
+    Vec3 r;
+    r.x = (z.z * y.y) - (z.y * y.z);
+    r.y = (z.x * y.z) - (z.z * y.x);
+    r.z = (z.y * y.x) - (z.x * y.y);
+    return r;
+}
+
+// 0x004fc050. Inverse of GetAxesIn: builds a rotation whose row 2 is *axisZ and row 1 is
+// *axisY (both given in 'frame' space), row 0 = cross(row1, row2), and stores it into
+// localMatrix, keeping the old local translation. See SoultreeObject.h for the data flow.
+// EXACT 1171/1171. One Vec3 `x` at the block's scope holds the orthogonalising cross product and
+// then row 0: retail keeps both in one 12-byte slot (nearest esp after z and y), all five call
+// results and the inline cross's result in the next, then pos. With a separate `normal` in the
+// orthogonalize block VC6 colours it with the later call results instead and the three slots come
+// out as temporaries, pos, normal (1137, same instructions). Also needed: the row-0 cross product
+// through a named Vec3, the frame == this product passing localMatrix as a and axes as b (retail
+// copies axes into the last argument first), localMatrix reached through a pointer held across
+// the parent branch, the delta rotated into itself (GetMatrixIn's form) and bracketed products
+// in CrossOfYAndZ. Forms that did not regroup the slots while `normal` was a second local:
+// dropping the z/y block, bracing x, normal at block scope or no named normal, constructor-form
+// CrossOfYAndZ, inline helpers for the orthogonalise step and the row stores (1129), pos/axes/end
+// stores as Vec3 copies. `x` initialised from the cross ahead of the orthogonalize test (177) and
+// z/y/x at function scope (475) are worse.
+void SoultreeObject::SetAxesIn(SoultreeObject* frame, const Vec3* axisZ, const Vec3* axisY,
+                               int orthogonalize, int keepZ)
+{
+    Vec3 pos;
+    pos.x = localMatrix._41;
+    pos.y = localMatrix._42;
+    pos.z = localMatrix._43;
+    Matrix4 axes;
+    {
+        Vec3 z = *axisZ;
+        Vec3 y = *axisY;
+        Vec3 x;
+        if (orthogonalize) {
+            x = CrossOfYAndZ(z, y);
+            if (keepZ)
+                y = CrossProductCall(z, x);
+            else
+                z = CrossProductCall(x, y);
+        }
+        y = Vec3Normalize(y);
+        z = Vec3Normalize(z);
+        x = CrossProductCall(y, z);
+        axes._11 = x.x; axes._12 = x.y; axes._13 = x.z; axes._14 = 0.0f;
+        axes._21 = y.x; axes._22 = y.y; axes._23 = y.z; axes._24 = 0.0f;
+        axes._31 = z.x; axes._32 = z.y; axes._33 = z.z; axes._34 = 0.0f;
+    }
+    axes._41 = pos.x; axes._42 = pos.y; axes._43 = pos.z; axes._44 = 1.0f;
+
+    if (frame == this) {
+        MatrixMultiply(&localMatrix, localMatrix, axes);
+        InvalidateWorldMatrix();
+        return;
+    }
+    if (frame) {
+        frame->UpdateWorldMatrix();
+        MatrixMultiply(&axes, frame->worldMatrix, axes);
+    }
+    Matrix4* local = &localMatrix;
+    if (parent) {
+        parent->UpdateWorldMatrix();
+        Matrix4 parentWorld = parent->worldMatrix;
+        Matrix4 transposed = axes;
+        Vec3 delta;
+        delta.x = transposed._41 - parentWorld._41;
+        delta.y = transposed._42 - parentWorld._42;
+        delta.z = transposed._43 - parentWorld._43;
+        TransposeRotation(transposed);
+        CollisionMatrixMultiply(local, &transposed, &parentWorld);
+        TransposeRotation(*local);
+        RotateByRowsTo(&delta, delta, parentWorld);
+        local->_41 = delta.x;
+        local->_42 = delta.y;
+        local->_43 = delta.z;
+    } else {
+        *local = axes;
+    }
+    localMatrix._41 = pos.x;
+    localMatrix._42 = pos.y;
+    localMatrix._43 = pos.z;
     InvalidateWorldMatrix();
 }
 
@@ -576,6 +727,67 @@ void SoultreeObject::RotateAboutPoint(Vec3 pivot, Vec3 axis, float angle)
     p.y = nz * localMatrix._32 + ny * localMatrix._22 + nx * localMatrix._12 + localMatrix._42;
     p.z = nz * localMatrix._33 + ny * localMatrix._23 + nx * localMatrix._13 + localMatrix._43;
     SetPosition(p);
+}
+
+// Diagonal scale product for Scale: the thirteen stores of diag(s) * m that change, written
+// in place from by-value copies (the local translation stays).
+static inline void ScaleProduct(Matrix4* out, Matrix4 m, Matrix4 s)
+{
+    out->_11 = s._11 * m._11 + s._13 * m._31 + s._12 * m._21 + s._14 * m._41;
+    out->_12 = s._11 * m._12 + s._13 * m._32 + s._12 * m._22 + s._14 * m._42;
+    out->_13 = s._11 * m._13 + s._13 * m._33 + s._12 * m._23 + s._14 * m._43;
+    out->_14 = s._13 * m._34 + s._11 * m._14 + s._12 * m._24 + s._14 * m._44;
+    out->_21 = s._21 * m._11 + s._22 * m._21 + s._23 * m._31 + s._24 * m._41;
+    out->_22 = s._21 * m._12 + s._22 * m._22 + s._23 * m._32 + s._24 * m._42;
+    out->_23 = s._21 * m._13 + s._22 * m._23 + s._23 * m._33 + s._24 * m._43;
+    out->_24 = s._21 * m._14 + s._22 * m._24 + s._23 * m._34 + s._24 * m._44;
+    out->_31 = s._31 * m._11 + s._32 * m._21 + s._33 * m._31 + s._34 * m._41;
+    out->_32 = s._31 * m._12 + s._32 * m._22 + s._33 * m._32 + s._34 * m._42;
+    out->_33 = s._31 * m._13 + s._32 * m._23 + s._33 * m._33 + s._34 * m._43;
+    out->_34 = s._31 * m._14 + s._32 * m._24 + s._33 * m._34 + s._34 * m._44;
+    out->_44 = s._41 * m._14 + s._42 * m._24 + s._43 * m._34 + s._44 * m._44;
+}
+
+// Not exact (strict 618/630; docs/SOULTREE_SCALE.md)
+// 0x004fd340 Scale (630 bytes): localMatrix = diag(x, y, z, 1) * localMatrix, written
+//   in place from a copy, leaving the local translation (+0xe8..+0xf0) untouched (retail stores
+//   13 of the 16 elements), then InvalidateWorldMatrix. Prologue, frame, the copy through an
+//   inline helper's by-value parameter and rows 2-3 match. Writing _11.._13 as k = 1,3,2,4 and
+//   _14 as k = 3,1,2,4 (found by a greedy per-row search of all 24 term orders) lifts it from
+//   596 to 618; what remains is operand order inside the s13 product of _11.._14 (retail loads
+//   m3j first, then fmul s13) and two _44 products. Factor order, parameter order, `const&`
+//   for either operand, dropping the `local` pointer and regrouping (four groupings) do not
+//   move the s13 operands. Dead-local counts change the term order mod 8 (the count in Scale
+//   and in ScaleProduct add up): seven extra locals reach 620/630 with _14 back in written
+//   order, still with the s13 operand order. Earlier forms: a full 16-element product with
+//   the translation restored, a temporary result, SetIdentity or reversed diagonal stores and
+//   accumulation (`t += ...`); with both operands by value (as MatrixMultiply 0x0042a1a0 takes
+//   them; VC6 reads the unmodified `s` in place).
+//   Rechecked 2026-10-11: the count windows repeat every 32 locals, not 8 (n and n + 32
+//   give the same code; windows at 6-7 (_44), 9-10 (row 3), 12-13 (row 2), 15 (row 1));
+//   with this form every count 0..31 stays at 618, and the written k order with 0..31
+//   locals is no better. Locals of any type count one each; uninitialised unused ones
+//   and extra statements count nothing.
+//   Session 15: the 13 products written out in Scale itself on a `Matrix4 m = localMatrix`
+//   copy (no helper parameters), in written or the k = 1,3,2,4 order: 45-52 (661 bytes)
+//   stored to the member, 580-586 through the `local` pointer; s13 stays s-first.
+//   Round 9 (2026-11-14): retail's emitted order per row is k = 2, 3, 4, 1 for row 1 (m
+//   first in the k = 3 and 4 products, s._12 loaded before the copy), 4, 3, 1, 2 for row
+//   2, 4, 2, 1, 3 for row 3 and 2, 1, 3, 4 for _44, the diagonal term last each time
+//   (folded to the parameter or to m._44). Writing row 1 literally that way is 550, with
+//   the three off-diagonal terms parenthesised 591 or 547, m._3J first in the present
+//   order 606; the diagonal stores in reverse order 618; no `local` pointer 38.
+void SoultreeObject::Scale(float x, float y, float z)
+{
+    Matrix4* local = &localMatrix;
+    Matrix4 s;
+    memset(&s, 0, sizeof(Matrix4));
+    s._11 = x;
+    s._22 = y;
+    s._33 = z;
+    s._44 = 1.0f;
+    ScaleProduct(local, *local, s);
+    InvalidateWorldMatrix();
 }
 
 // 0x004fd5c0. v * R(world): the upper 3x3 of the world matrix, no translation.
