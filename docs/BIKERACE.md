@@ -57,8 +57,8 @@ Source forms needed:
   if/else calls, not a switch or `?:`; the picker scans index
   `raceScene->field_0xb8/0xb4` directly in `for` loops (named count/base
   locals cost the register that retail uses to keep 0 in `ebx`); the
-  debug page test compares a local copy of `field_0x26c4` with
-  `field_0x0a8`, and the cursor-flag branch is written negated (picker
+  debug page test compares a local copy of `debugOverlay->shownPage`
+  (+0x26c4) with `lodDebugPage` (+0x0a8), and the cursor-flag branch is written negated (picker
   first) with the new picker in a local.
 
 Merged bodies (in `BikeRace.cpp` in retail order; each non-exact one carries

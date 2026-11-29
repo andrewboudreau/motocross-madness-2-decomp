@@ -99,14 +99,14 @@ class JoystickBufferedBehaviorTests(unittest.TestCase):
             unit_file.write_text(standalone_source(CANONICAL, ['AxisAbs', 'PCJoystickDevice::FilterAxisSpike', 'PCJoystickDevice::ReadBufferedState']), encoding='latin1')
             candidate_path, candidate = compile_source(unit_file, 'candidate')
             fixture_path, _ = compile_source(ROOT / 'tests/fixtures/joystick_buffered_compare.cpp', 'fixture', True)
-            self.assertEqual(candidate.find_symbol(SYMBOL).function_size, 1641)
+            self.assertEqual(candidate.find_symbol(SYMBOL).function_size, 1657)
             self.assertEqual({s.name for s in candidate.symbols if s.storage_class == 2 and s.section_number > 0 and s.type == 0x20}, {SYMBOL})
             self.assertEqual({s.name for s in candidate.symbols if s.storage_class == 2 and s.section_number == 0},
                 {'?FeedAxis@JoystickDevice@@QAEXHMM@Z', '?QueueEvent@ControlInterface@@QAEXHHHH@Z', '?g_TrackGame@@3PAVTrackGame@@A', '__fltused', '__ftol', '?ApplyAxisDeadZone@PCJoystickDevice@@QAEHHH@Z', '?ButtonIndexFromOffset@PCJoystickDevice@@QAEHH@Z', '?ReportDirectInputError@@YAXJPBDH@Z'})
             self.assertFalse(any(s.name.startswith(('.CRT', '.text$x', '.xdata')) for s in candidate.sections))
             report = compare(image, candidate, SYMBOL, 0x4c3100, 1665, ROOT / 'src/reconstructed/PCJoystickDevice.bindings.json')
             self.assertFalse(report['strict_exact'])
-            self.assertEqual(report['strict_match']['matching_positions'], 128)
+            self.assertEqual(report['strict_match']['matching_positions'], 754)
             _, aggregate = compile_source(CANONICAL, 'aggregate')
 
             def fingerprint(obj):

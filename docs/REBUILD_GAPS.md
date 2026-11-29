@@ -225,7 +225,7 @@ xrefs, else the name match.
 | 52 | `NormalDistribution.cpp` | `0x004affcb..0x004b005a` (xref) | 2 | src | `krusty2/effects/NormalDistribution.cpp` |
 | 53 | `Nulls.cpp` | `0x004b0109..0x004b010a` (xref) | 1 | src | `krusty2/effects/Nulls.cpp` |
 | 54 | `ObjectPicker.cpp` | `0x004b0239..0x004b041d` (xref) | 4 | src | `reconstructed/ObjectPicker.cpp` |
-| 55 | `ObjectPlacement.cpp` | `0x004b0fca..0x004b0fcb` (xref) | 1 | src | `samples/physics/contact/ObjectPlacement.cpp` |
+| 55 | `ObjectPlacement.cpp` | `0x004b0fca..0x004b0fcb` (xref) | 1 | src | `krusty2/contact/ObjectPlacement.cpp` |
 | 56 | `OptionProcs.cpp` | `0x004b4734..0x004b511a` (xref) | 9 | src | `reconstructed/OptionProcs.cpp` |
 | 57 | `overlay.cpp` | `0x004b5e20..0x004b6b20` (doc) | 1 | src | `reconstructed/Overlay.cpp` |
 | 58 | `Palette8.cpp` | `0x004b6ba4..0x004b6e53` (xref) | 4 | src | `reconstructed/Palette8.cpp` |
@@ -358,32 +358,32 @@ None is strict exact. 21 are unregistered; 10 are registered near misses.
 |---|---:|---|---|---|---|
 | `0x00406ae0` | 2359 (registered) | fistp x3 | scan | registered near miss | Bike.cpp |
 | `0x0040c000` | 1015 (registered) | fistp x1 | scan | registered near miss | Bike.cpp |
-| `0x00423ef0` | 125 (to padding) | - | docs only (`docs/BOUNDINGBOXTREE.md:41`) | registered near miss | BlockAllocator.cpp |
-| `0x00446f40` | 1524 (registered) | fistp x6 | scan + docs (`docs/NEAR_MISS_INDEX.md:195`) | registered near miss | D3DIMSoultreeShadow.cpp |
+| `0x00423ef0` | 125 (to padding) | - | docs only (`docs/BOUNDINGBOXTREE.md`) | registered near miss | BlockAllocator.cpp |
+| `0x00446f40` | 1524 (registered) | fistp x6 | scan + docs (`docs/NEAR_MISS_INDEX.md`) | registered near miss | D3DIMSoultreeShadow.cpp |
 | `0x0045ff80` | 1290 (to padding) | mov fs:[4] x1 | scan | unregistered | EventManager.cpp |
-| `0x00461d60` | 251 (to padding) | - | docs only (`docs/FILESTREAM.md:12`) | unregistered | FollowCam.cpp |
-| `0x00461e60` | 1636 (to padding) | - | docs only (`docs/UNATTRIBUTED.md:58`) | unregistered | FollowCam.cpp |
+| `0x00461d60` | 251 (to padding) | - | docs only (`docs/FILESTREAM.md`) | unregistered | FollowCam.cpp |
+| `0x00461e60` | 1636 (to padding) | - | docs only (`docs/UNATTRIBUTED.md`) | unregistered | FollowCam.cpp |
 | `0x004685d0` | 683 (to padding) | rdtsc x2 | scan | unregistered | Game.cpp |
-| `0x00483d40` | 4140 (registered) | fistp x4 | scan + docs (`docs/GRIDDRAW.md:215`) | registered near miss | GUIManager.cpp |
-| `0x00488440` | 196 (to padding) | rdtsc x2 | scan + docs (`docs/GUIMANAGER.md:38`) | unregistered | InGameProcs.cpp |
+| `0x00483d40` | 4140 (registered) | fistp x4 | scan + docs (`docs/GRIDDRAW.md`) | registered near miss | GUIManager.cpp |
+| `0x00488440` | 196 (to padding) | rdtsc x2 | scan + docs (`docs/GUIMANAGER.md`) | unregistered | InGameProcs.cpp |
 | `0x0048d1e0` | 864 (to padding) | fistp x2 | scan | unregistered | Krusty3DObjects.cpp |
-| `0x0048d780` | 291 (to padding) | fistp x1 | scan + docs (`docs/PHYSICS_VALIDATION.md:565`) | unregistered | Krusty3DObjects.cpp |
-| `0x0048e3e0` | 2744 (to padding) | fistp x3 | scan + docs (`docs/PHYSICS_VALIDATION.md:583`) | unregistered | KrustyBike.cpp |
+| `0x0048d780` | 291 (to padding) | fistp x1 | scan + docs (`docs/PHYSICS_VALIDATION.md`) | unregistered | Krusty3DObjects.cpp |
+| `0x0048e3e0` | 2744 (to padding) | fistp x3 | scan + docs (`docs/PHYSICS_VALIDATION.md`) | unregistered | KrustyBike.cpp |
 | `0x0049e4a0` | 513 (to padding) | fistp x3 | scan | unregistered | LightEmitter.cpp |
 | `0x0049e6b0` | 2764 (to padding) | fistp x9 | scan | unregistered | LightEmitter.cpp |
 | `0x0049f1c0` | 4043 (to padding) | fistp x18 | scan | unregistered | LightEmitter.cpp |
-| `0x004a1b00` | 196 (to padding) | - | docs only (`docs/MATRIX_UTIL.md:31`) | unregistered | MorphBastardModifier.cpp |
+| `0x004a1b00` | 196 (to padding) | - | docs only (`docs/MATRIX_UTIL.md`) | unregistered | MorphBastardModifier.cpp |
 | `0x004a8bf0` | 81 (to padding) | fistp x1 | scan | unregistered | Motnctrl.cpp |
 | `0x004a8c50` | 1011 (to padding) | fistp x2 | scan | unregistered | Motnctrl.cpp |
-| `0x004a9050` | 2138 (registered) | fistp x4 | scan + docs (`docs/UNATTRIBUTED.md:76`) | registered near miss | Motnctrl.cpp |
-| `0x004bac60` | 2495 (to padding) | fistp x2 | scan + docs (`src/krusty2/effects/README.md:79`) | unregistered | Particles.cpp |
+| `0x004a9050` | 2138 (registered) | fistp x4 | scan + docs (`docs/UNATTRIBUTED.md`) | registered near miss | Motnctrl.cpp |
+| `0x004bac60` | 2495 (to padding) | fistp x2 | scan + docs (`src/krusty2/effects/README.md`) | unregistered | Particles.cpp |
 | `0x004db8c0` | 1074 (registered) | fistp x2 | scan | registered near miss | ProjectedShadow.cpp |
 | `0x004dc2b0` | 352 (registered) | fistp x2 | scan | registered near miss | Quadtree.cpp |
 | `0x004eab00` | 958 (to padding) | fistp x1 | scan | unregistered | SceneManager.cpp |
 | `0x00507610` | 783 (to padding) | fistp x1 | scan | unregistered | Terrain.cpp |
-| `0x00507c10` | 2963 (registered) | fistp x2 | scan + docs (`samples/physics/shadow/targets.json:259`) | registered near miss | Terrain.cpp |
-| `0x00509aa0` | 1788 (registered) | fistp x6 | scan + docs (`docs/PHYSICS_VALIDATION.md:589`) | registered near miss | Texmap.cpp |
-| `0x00518f30` | 205 (to padding) | fistp x1 | scan + docs (`docs/TRACKOVERLAY.md:143`); behavioural body `NameOverlay::Tick` in `src/reconstructed/TrackOverlay.cpp` | unregistered | Track.cpp |
+| `0x00507c10` | 2963 (registered) | fistp x2 | scan + docs (`src/krusty2/broadphase/targets.json`) | registered near miss | Terrain.cpp |
+| `0x00509aa0` | 1788 (registered) | fistp x6 | scan + docs (`docs/PHYSICS_VALIDATION.md`) | registered near miss | Texmap.cpp |
+| `0x00518f30` | 205 (to padding) | fistp x1 | scan + docs (`docs/TRACKOVERLAY.md`); behavioural body `NameOverlay::Tick` in `src/reconstructed/TrackOverlay.cpp` | unregistered | Track.cpp |
 | `0x0051af00` | 361 (to padding) | fistp x2 | scan | unregistered | TrackOverlay.cpp |
 | `0x0051b070` | 123 (to padding) | fistp x1 | scan | unregistered | TrackOverlay.cpp |
 | `0x0052f570` | 1358 (to padding) | fistp x6 | scan | unregistered | wrecker.cpp |

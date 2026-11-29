@@ -16,7 +16,7 @@ holds it as the member `mode` at +0x578, because its RTTI shows single
 inheritance. The fields at TrackGame+0xfc4..+0x3337 now live in
 TrackGameMode, named by their offset there (the TrackGame offset minus
 0x578). For example, the old `field_0x2d78` is now
-`mode.field_0x27f8.field_0x08`. Inside the mode:
+`mode.raceSettings.series`. Inside the mode:
 - **Three settings blocks** (`RaceSettings`, 0x1ec bytes)
   at +0x27f8, +0x29e4 and +0x2bd0.
 - **A session-list wrapper** at +0xa98 holding five SessionInfoType
@@ -56,7 +56,7 @@ retail does.
 
 Not exact, in UiInfo.cpp in retail order (forms tried below):
 - the defaults reset `0x00522440` (383 matching positions, 427 bytes): retail keeps 1 in ecx and
-  hoists `&field_0x27f8`, and the second settings copy is scheduled
+  hoists `&raceSettings` (+0x27f8), and the second settings copy is scheduled
   differently;
 - the path lookup `0x005238f0` (190 matching positions, 357 candidate bytes
   versus 355 retail bytes): retail moves fopen's result

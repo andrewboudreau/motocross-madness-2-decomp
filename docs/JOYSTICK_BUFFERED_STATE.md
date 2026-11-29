@@ -31,10 +31,25 @@ The reader (with its `AxisAbs` and inline `FilterAxisSpike` helpers) sits in
 `ApplyAxisDeadZone` `0x004c3090`, in retail order. It loads
 `D:\aardvark\VC\krusty2\PCInputDeviceType.cpp` as its `__FILE__`, so that file is
 retail's `PCInputDeviceType.cpp` ([ORIGINAL_UNITS.md](ORIGINAL_UNITS.md)). It
-emits **1,641 bytes with 128 matching positions against 1,665 retail bytes**
+emits **1,657 bytes with 754 matching positions against 1,665 retail bytes**
 under authentic VC6 SP3 `vc6_o2_mt`. Comparing against the former truncated
 1,652-byte range also gave 128 positions; that old result is not a complete
 function comparison. It is not exact.
+
+FilterAxisSpike returns the spike-filtered value from inside its
+`joystickFilter` test (`return (AxisAbs(current - value) > 10000 && previous ==
+current) ? current : value;`, then `return value;`). Assigning the result back to
+`value` made VC6 keep a zero in ebp, push ebp and
+skip the tail merge, which is the 1,641-byte/128-position form and one extra
+FeedAxis call; returning it gives retail's call count and 754 positions. Forms
+that score the same: if/else returns, `!cond` returning `value` first, an early
+return with the ternary. Worse (84 strict): a result local, and
+`if (!joystickFilter) return value;` before the test. No change: the dead-zone call as a separate statement,
+`(unsigned long)` casts, reading `events[i].data` into `value` first, an `int`
+value local. What is left is the place of the `mov reg, [edi]` load in axis
+cases 0 and 1 (retail loads after the `fld`, and its unfiltered arm reloads
+`[edi]`) and the order of the frame locals. `tools/emu_diff.py
+joystick_read_buffered_state` runs 800 cases with 0 mismatches.
 
 ## Behavior and dependency closure
 

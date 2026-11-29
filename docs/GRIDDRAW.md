@@ -382,6 +382,8 @@ second delta assigned in the else-if test (1067 bytes, strict 49), the
 grid/data locals swapped or dropped, the far offset without a local, and
 the early return as `coarse != 0`, a goto past it or with `distance`
 declared first (the return still merges with the final epilogue).
+`double` deltas (2026-11-28) are worse: all four 34, the x pair 26, ax/az
+only 39 (frames 0x28/0x24/0x20 against 0x1c); the return count stays 4 vs 3.
 
 ### WalkVisibilityQuadrants `0x00481de0`
 
@@ -441,6 +443,18 @@ in the else block, oldMask declared last; `size >= 2` 101 strict by
 position only (185 aligned), oldMask declared first 174 aligned.
 Dropping `coarse = 1` (a probe, not retail's logic) does not free the
 constant register either.
+Conditional-jump count (2026-11-28): the candidate has 43 jcc against 42.
+The extra one is the `corners == 0` test of the shared count block; retail
+enters that block with no corners test: the subdivision path at `cmp esi, 8`
+(0x00482370), the all-visible path at `cmp edx, 0x10` (0x0048237c) and the
+child path not at all (`jmp 0x00482291`). Writing it as `size == 16` after the
+depth switch and `size == 8 || size == 16` after the four recursive calls
+gives 162 strict (1694 bytes) but 44 jcc (VC6 merges only part of the two
+copies); `size == 8` alone there gives 169/43 but drops a test retail makes.
+Reordering the condition: `(size == 8 && corners == 0) || size == 16` 80
+(1743 bytes), `size == 16 || (size == 8 && corners == 0)` 78,
+`size == 16 || (corners == 0 && size == 8)` 74, `!corners` 73; all keep 43 jcc.
+Not kept.
 
 ### IntersectSegment `0x00483d40`
 

@@ -6,6 +6,11 @@
 
 #include "TrackGame.h"
 
+// SendForceFeedbackCommand commands, with the values of VC98 DINPUT.H.
+#define DISFFC_RESET    0x00000001
+#define DISFFC_PAUSE    0x00000004
+#define DISFFC_CONTINUE 0x00000008
+
 // 0x004c2770: repeats JoystickDevice's initialisation with PCJoystickDevice's
 // own fields interleaved.
 PCJoystickDevice::PCJoystickDevice(int index) : JoystickDevice(index) {
@@ -277,8 +282,7 @@ static inline int AxisAbs(int value) {
 inline int PCJoystickDevice::FilterAxisSpike(int axis, unsigned long value) {
     if (joystickFilter) {
         int current = (int)axisValues[axis];
-        if (AxisAbs(current - (int)value) > 10000 && (int)previousRawAxes[axis] == current)
-            return current;
+        return (AxisAbs(current - (int)value) > 10000 && (int)previousRawAxes[axis] == current) ? current : value;
     }
     return value;
 }
@@ -287,7 +291,8 @@ inline int PCJoystickDevice::FilterAxisSpike(int axis, unsigned long value) {
 // Buttons are queued on the ControlInterface; gamepads store raw axes,
 // other joysticks filter spikes, apply the X/Y dead zone and feed the
 // bindings; POV values are kept.
-// Not exact (128 of 1665 bytes in place, 1641 compiled; docs/JOYSTICK_BUFFERED_STATE.md).
+// Not exact (754 of 1665 bytes in place, 1657 compiled; same call count since FilterAxisSpike
+// returns the filtered value; docs/JOYSTICK_BUFFERED_STATE.md).
 int PCJoystickDevice::ReadBufferedState(int) {
     DIDeviceObjectData events[16];
     long count;
@@ -797,10 +802,10 @@ void PCJoystickDevice::ReleaseEffects() {
     }
 }
 
-// 0x004c4350: command 1.
+// 0x004c4350
 int PCJoystickDevice::ResetForceFeedback() {
     if (device && deviceKind == 3)
-        return SendForceFeedbackCommand(1);
+        return SendForceFeedbackCommand(DISFFC_RESET);
     return 0;
 }
 
@@ -811,12 +816,12 @@ int PCJoystickDevice::SendForceFeedbackCommand(int command) {
     return 0;
 }
 
-// 0x004c4390: command 4 when paused, 8 when resumed.
+// 0x004c4390
 int PCJoystickDevice::PauseForceFeedback(int paused) {
     if (deviceKind == 3) {
         if (paused)
-            return SendForceFeedbackCommand(4);
-        return SendForceFeedbackCommand(8);
+            return SendForceFeedbackCommand(DISFFC_PAUSE);
+        return SendForceFeedbackCommand(DISFFC_CONTINUE);
     }
     return 1;
 }

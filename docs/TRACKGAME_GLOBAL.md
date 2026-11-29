@@ -9,35 +9,33 @@ These addresses and pointer behavior are confirmed. The original translation
 unit ownership of the pointer definition is not established.
 
 Fourteen provisional views previously declared different C++ extern names or
-types for this same address. Five still read `g_TrackGame` and explicitly
-cast its current value to their local view. The other nine callers read the
-complete `TrackGame` class (see below), whose Game and PCGame bases already
-declare every offset they use. There is one supplied pointer, with no
+types for this same address. One (`ShadowSettings`, in the ProjectedShadow
+sample) still reads `g_TrackGame` and casts its current value to a local view;
+SurfaceMap.cpp casts it to `Game`. The other callers read the complete
+`TrackGame` class (see below), whose Game and PCGame bases already declare
+every offset they use. There is one supplied pointer, with no
 additional pointer copies, reference aliases, or cached view pointers.
 This consolidates storage identity; it does not establish the complete
 TrackGame layout or promote these local types to confirmed class identities.
 
 | Former declaration | Retained provisional view |
 | --- | --- |
-| `g_Bike_0056e26c` | `BikeGlobal_0056e26c` |
+| `g_Bike_0056e26c` | none: Bike.cpp reads `g_TrackGame->frameTime` (`Game::frameTime`, +0x2f0) |
 | `g_collisionGameContext` | none: reads `Game::childRoot` (+0x34) through `TrackGame` |
 | `g_gridGameSettings` | none: Griddraw.cpp reads `Game::bladeRenderer` (+0x2d0) and `PCGame::minFilter`/`mipFilter` (+0x550/+0x554) |
-| `g_kbGame` | `KbGame` |
+| `g_kbGame` | none: KrustyBike reads `TrackGame` (the KbGame view was retired) |
 | `g_gameContext` | none: the particle code reads `Game::paused` (+0x1c4); the old `hidden` word is `Game::bladeRenderer` (+0x2d0) |
 | `g_0056e26c` | none: SoulTreePhysics.cpp reads `TrackGame::sceneObject` (+0x574) |
 | `g_soultreeStats` | none: SoultreeQuadTreeRenderer.cpp reads `Game::debugOverlay` (+0x38) and `Game::testKey` (+0x2d4 bit 2) |
 | `g_terrainGame` | none: Terrain.cpp reads `Game::display` (+0x0c), `debugOverlay` (+0x38), `bladeRenderer` (+0x2d0), `testKey` (+0x2d4 bit 2) and `PCGame::magFilter`/`minFilter`/`mipFilter` (+0x54c..+0x554), and calls `GetRegistryInt`/`SetRegistryInt` (slots 20/25) |
 | `g_profiler` | none: VisibilityQuadTree.cpp reads `Game::debugOverlay` (+0x38) |
 | `g_TrackGame` in EcoSystem | none: reads `TrackGame` (the view was removed) |
-| `g_pGame` | `SurfaceGame` |
+| `g_pGame` | none: SurfaceMap.cpp casts `g_TrackGame` to `Game` (the SurfaceGame view was retired) |
 | `g_pShadowSettings` | `ShadowSettings` |
 | `g_BikeAIGame_0056e26c` | none: reads `TrackGame` (the view was removed) |
-| `g_UnknownKrustyGame56e26c` | `CueTrackGameView` |
+| `g_UnknownKrustyGame56e26c` | none: Krusty3DObjects.cpp reads `TrackGame` (the CueTrackGameView view was retired) |
 
-The last four declarations occur only in partial sample callers. Their bodies
-remain in `samples/` and their acceptance status is unchanged. Canonical and
-sample binding files now bind `?g_TrackGame@@3PAVTrackGame@@A` to `0x0056e26c`.
-Ten unresolved names in the source game build are removed by this change.
+Canonical and sample binding files bind `?g_TrackGame@@3PAVTrackGame@@A` to `0x0056e26c`.
 
 The terrain, grid, soultree and visibility views named only offsets that
 Game, PCGame and TrackGame already declare, so no member was added. Retail

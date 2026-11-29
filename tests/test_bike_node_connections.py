@@ -31,7 +31,7 @@ PARTIAL = [
     ('src/krusty2/vehicle/Bike.cpp', 'ComputeSlideAngle@Bike', 4243456, 1015, 1069, 154, 'c219454774f219d02b41449ceb143d1e05c68b7487c52611b82aee0a712ad48b'),
     ('src/krusty2/vehicle/Bike.cpp', 'IntegrateSteerTorque@Bike', 4236576, 2272, 2272, 2084, '3cf3ebbf965fecf2b9f005b5b4d620860be4b78c96f426345cc8b16ef5bb5036'),
     ('src/krusty2/vehicle/Bike.cpp', 'LoadBike@Bike', 4225472, 6745, 6745, 6428, '9bcbfd9d8f540b6e0d5940830d4fc4450dd15d499a5018587c34c76ff10e393e'),
-    ('samples/physics/helpers/SoultreeMatrix.cpp', 'SetMatrixIn', 5224640, 1096, 1134, 262, '21bd27d95aad6a35851bd016a070df65b6d2ad9cbd4acf8205d6fba7d06e08b3'),
+    ('samples/physics/helpers/SoultreeMatrix.cpp', 'SetMatrixIn', 5224640, 1096, 1096, 1075, '11b532382fb7effdf9149b82a67f3643d66de24ce121c1758356864be9180d1b'),
     ('src/krusty2/vehicle/KrustyBike.cpp', 'IsSpeedGainBelowLimit@KrustyBike', 4790688, 229, 230, 151, '3124025ed125d088a9cf9d706154f76eb28d5e8661543863782a91d540c2e19f'),
     ('src/krusty2/vehicle/KrustyBike.cpp', 'FindPlacement@KrustyBike', 4791568, 1296, 1296, 548, '177e575d9440c2edf215c83c48a6b94d43a5e3dbb3b1280061429e44149630a4'),
     ('src/krusty2/vehicle/KrustyBike.cpp', 'SendStateDelta@KrustyBike', 4795088, 2315, 2312, 192, '1941ddbc72fdfd7b01b5ad4ea65fcace024e8e828a4019450c91e9f4d1fb6a95'),
@@ -83,7 +83,7 @@ class BikeNodeConnectionsTests(unittest.TestCase):
                                        ROOT / 'src/krusty2/soultree/soultree.bindings.json')['strict_exact'])
             matrix = objects[SOURCES[3]]
             self.assertGreater(matrix.find_symbol(MATRIX).section_number, 0)
-            self.assertEqual(matrix.find_symbol(MATRIX).function_size, 1134)
+            self.assertEqual(matrix.find_symbol(MATRIX).function_size, 1096)
             # Matrix body remains reviewed nonexact; test_soultree_transform_behavior
             # independently executes it against retail in 86,016 scenarios.
             transpose = matrix.find_symbol('TransposeRotation3x3')

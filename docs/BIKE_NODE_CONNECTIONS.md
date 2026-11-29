@@ -9,7 +9,7 @@ No wrapper, alias implementation, new provider or header change was introduced.
 | --- | --- | --- |
 | `BikeA1A0::FindByName(const char*)` | `SoultreeObject::FindByName`, 0x004fdae0 | Full 84 bytes strict exact |
 | `BikeA1A0::GetSubtreeBounds(Vec3*, Vec3*)` | `SoultreeObject::GetSubtreeBounds`, 0x004fe850 | Full 74 bytes strict exact |
-| `BikeA1A0::SetMatrixIn(int, Matrix4*)` | `SoultreeObject::SetMatrixIn`, 0x004fb8c0 | Previously admitted reviewed nonexact body; 1134 candidate bytes versus 1096 retail |
+| `BikeA1A0::SetMatrixIn(int, Matrix4*)` | `SoultreeObject::SetMatrixIn`, 0x004fb8c0 | Previously admitted reviewed nonexact body; 1096 candidate bytes versus 1096 retail (1075 matching) |
 
 The first two providers belong to the existing soultree.cpp reconstruction.
 SetMatrixIn remains in `samples/physics/helpers/SoultreeMatrix.cpp` with its

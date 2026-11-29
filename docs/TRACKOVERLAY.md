@@ -280,7 +280,7 @@ effect (docs/VC6_OPERAND_ORDER.md section 2).
 
 ### IntersectLineCircle `0x0051c4f0`
 
-RadarOverlay::IntersectLineCircle (0x0051c4f0, 560 bytes, 334/520 masked):
+RadarOverlay::IntersectLineCircle (0x0051c4f0, 560 bytes, 404/560 strict):
 the candidate is 552 bytes; `(ex * dx) + ey * dy` and the final
 `... < (by * by) + bx * bx` (best of 3328 parenthesisations of the sums and
 products) gain 13 bytes. The arithmetic and branch structure match; VC6

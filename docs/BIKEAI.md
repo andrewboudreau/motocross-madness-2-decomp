@@ -173,9 +173,15 @@ and operator*(Vec3, float) that retail calls even in this function's first lines
 ### 0x0040eca0
 
 0x0040eca0 (17585 bytes, look-ahead simulation of the two wheels): the whole
-function is reconstructed; frame 0x968 vs 0x93c (see the frame notes below).  The call sequence matches retail call for call except one
-site (0x00412e23: retail inlines operator+ with the out-of-line constructor, the
-candidate calls operator+).  This function exhausts VC6's per-function inline
+function is reconstructed; frame 0x938 vs 0x93c (see the frame notes below).  The call count is retail's (132) since
+the 0x00411dbc site is written `vF += shared - fwd * aF` (was `vF = vF + (shared - fwd * aF)`: one more
+call, frame 0x944, the same 1479 strict; emu kb_look_ahead 0/400).  The sequence differs at one
+site (0x00412e23/0x00412e79: retail inlines `sideF * frontS + front` with two out-of-line constructor
+calls, the candidate calls 0x005015b0 and operator+).  Tried there and worse or no better:
+`front + sideF * frontS` (1466), `frontS * sideF + front` (1480, same calls), `contact = front;
+contact += ...` (1405), a named product temporary (1479) and no named `contact` (1508 but 131
+calls: an earlier site changes); writing vR or fwd component-wise moves earlier sites, so the
+budget is not consumed in source order.  This function exhausts VC6's per-function inline
 budget: the first part expands every Vec3 operator, from 0x00410d00 the operators
 are expanded but their constructor is the out-of-line 0x00404e60, and in the
 epilogue whole operators are called (0x00428090, 0x00421cb0, 0x00421d00,
@@ -192,7 +198,7 @@ named copy at dir2's double cross, the loop's flat right, both dir2 rebuilds and
 inner cross loses (3485..3728).  Written-out dots at sideDotF: 3737 (inline budget).  Remaining differences: the start-up `up` vector and the
 loop-head drag vectors keep their zero components in memory in retail (the
 candidate's are constant-folded), the order of a few temporaries and stores
-(0x00411dbc vF += (commuted operands), 0x00412883), and the frame layout.
+(0x00412883), and the frame layout.
 Retail folds up.y = 1 into the start-up cross but loads up.x/up.z from the copy of
 the Vec3(0, 0, 0) temporary, and that code sits after the `side` test; moving the
 `up` set-up into an if/else arm (with `up` at function or block scope, either branch

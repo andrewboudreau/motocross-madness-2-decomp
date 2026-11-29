@@ -8,7 +8,7 @@ WorldToLocalDirection is strict exact in `src/krusty2/soultree/soultree.cpp`.
 | Method | Retail VA | Retail / VC6 bytes | Remaining difference |
 | --- | --- | ---: | --- |
 | WorldToLocalDirection | `0x004fd710` | 209 / 209 | Strict exact in `soultree.cpp` |
-| SetMatrixIn | `0x004fb8c0` | 1096 / 1134 | Transpose inlining and stack-slot assignment |
+| SetMatrixIn | `0x004fb8c0` | 1096 / 1096 | 1075/1096: one lea/push of the first transpose argument scheduled two x87 instructions early |
 | SetAxesIn | `0x004fc050` | 1171 / 1171 | Strict exact in the sample (one `x` local for both cross products) |
 | TransposeRotation3x3 | `0x004fefb0` | 41 / 41 | Strict exact helper, unchanged |
 
@@ -35,6 +35,18 @@ world matrix. Both the caller's input matrix and the node's local matrix may
 change. The collision-area matrix product now uses its existing canonical
 `CollisionMatrixMultiply` spelling and definition at `0x00436500`; no adapter
 or additional matrix implementation is supplied.
+
+SetMatrixIn builds the parent-relative translation with the Vec3 constructor
+(`Vec3 delta(transposed._41 - parentWorld._41, ...)`). With three component
+stores instead, VC6 expands the first transpose inline and gives the two
+matrices the opposite stack slots (262/1096, 1134 bytes); the constructor form
+calls `0x004fefb0` twice like retail and reaches 1075/1096 at retail size. The
+one remaining difference is the scheduling of the first transpose's
+`lea ecx,[esp+0x50]; push ecx` (two x87 instructions early). Assigning
+`Vec3(...)` (255, frame 0x9c), `TranslationOf(transposed) - TranslationOf(parentWorld)`
+(870, three extra calls) and passing `&localMatrix` without the `local` pointer (122:
+the tail is duplicated) are worse. `emu_diff.py soultree_set_matrix_in` runs 800
+cases with 0 mismatches.
 
 SetAxesIn constructs the rotation from the supplied axes, optionally rebuilds
 one axis through cross products and normalizes both. The initial cross product

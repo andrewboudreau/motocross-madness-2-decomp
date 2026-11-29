@@ -111,7 +111,7 @@ behavioral evidence, not arbitrary invalid-object guarantees or a running game.
   Claim helper holding both blocks, a three-way State helper under a
   switch), a `volatile` owner local, plain nested if/else, a bool result,
   the zero test written twice and the owner slot through a reference.
-0x00488120 SetPointerDevice (48/52 bytes, 16 vs retail's 18 instructions): retail materialises
+0x00488120 SetPointerDevice (46/52 bytes, 16 vs retail's 18 instructions): retail materialises
 the ternary (`xor edx, edx` arm, then `test edx, edx`); VC6 threads the null arm straight to the
 assign path in every spelling tried: owner-first and this-first nesting, `owner != this` early
 return, `owner != 0 && owner != this`, if/else instead of `?:`, `owner = 0; if (device) ...`, and a

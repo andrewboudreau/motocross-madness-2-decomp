@@ -95,7 +95,7 @@ class SoultreeTransformBehaviorTests(unittest.TestCase):
                 obj = candidates['SoultreeTransform' if va == 0x4fd710 else 'SoultreeMatrix']
                 entry = obj.find_symbol(symbol)
                 self.assertEqual(entry.extent_source, 'coff_function_aux')
-                self.assertEqual(entry.function_size, 1134 if va == 0x4fb8c0 else size)
+                self.assertEqual(entry.function_size, size)
             exact = compare(retail, candidates['SoultreeTransform'], FUNCTIONS[0][0], 0x4fd710, 209,
                             (ROOT / TREE).with_suffix('.bindings.json'))
             self.assertTrue(exact['strict_exact'], exact)

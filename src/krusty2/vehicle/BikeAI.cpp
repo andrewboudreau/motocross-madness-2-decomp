@@ -640,9 +640,10 @@ static inline Vec3 BikeAICrossCtor(const Vec3& a, const Vec3& b)
 // 0x0040eca0.
 // ---------------------------------------------------------------------------
 
-// 0x0040eca0. Not exact (1479 of 17585 bytes, 17385 compiled: VC6 exhausts the
-// function's inline budget at other points than retail and the frame is 0x968
-// against 0x93c, so most offsets differ; docs/BIKEAI.md forms tried).
+// 0x0040eca0. Not exact (1479 of 17585 bytes, 17353 compiled, retail's 132 calls: VC6
+// exhausts the function's inline budget at other points than retail (one end site calls
+// the operators retail expands) and the frame is 0x938 against 0x93c, so most offsets
+// differ; docs/BIKEAI.md forms tried).
 // 0x0040eca0, 17585 bytes, cdecl, 22 arguments: simulates the bike as two wheel points
 // (front = center + fwd * 3.5, back = center - fwd * 3.5) for maxTime seconds in steps of
 // dt (at most 0.05).  Per step: terrain and probe-object ground under each wheel, spring
@@ -1070,7 +1071,7 @@ int SimulateLookAhead(Vec3* steer, Vec3* frontVel, Vec3* rearVel, Vec3* outVel, 
             aR = BikeAILookDot(vR, fwd);
             mix = aR * 0.65f + aF * 0.35f;
             shared = fwd * mix;
-            vF = vF + (shared - fwd * aF);
+            vF += shared - fwd * aF;
             vR += shared - fwd * aR;
 
             // Integrate.

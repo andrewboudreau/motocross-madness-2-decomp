@@ -627,8 +627,9 @@ Strict exact with the units' existing sources (registration pending):
   polyline-tree debug draws `0x004341b0` / `0x00434340` (segment leaves), the broad-phase
   query `0x00438e70` (quadtree, vegetation and game-object-tree paths; the three hit
   blocks are one inline `ReportHit`), and `0x00432800` once the CollisionFileStream
-  constructor/destructor are bound. Slot 14 `0x00434540` is 1054/1068 (size and frame
-  exact; only the capsule end-point transforms differ in x87 operand order).
+  constructor/destructor are bound. Slot 14 `0x00434540` (1068 bytes) is exact too: the
+  capsule's end points go through two transforms (registration notes in
+  `src/krusty2/collision/targets.json`).
 - BoundingBoxTreeQuery.cpp: SegmentTreeQuery `0x00429e90`, LeafNodeQuery `0x004269e0` and
   LeafPairQuery `0x004275f0` (see `src/krusty2/bvh/README.md`).
 - VisibilityQuadTree.cpp: the unit's 18 initializer functions (see its README) and the

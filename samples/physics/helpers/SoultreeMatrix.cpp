@@ -161,16 +161,18 @@ void SoultreeObject::SetAxesIn(SoultreeObject* frame, const Vec3* axisZ, const V
 // 'frame' space. frame == this stores *m as the local matrix (0x004fca30); otherwise *m is
 // first carried into world space in place (*m = *m * frame->worldMatrix) and then
 // re-expressed relative to this node's parent. Tier 2 data flow, tier 3 names.
-// PARTIAL: same frame (0x90) as retail. Retail calls 0x004fefb0 for both transposes; VC6 here
-// expands the first (the inline budget; the same with this file as of 3778c4f2, under
-// vc6_o2_mt and vc6_o2_ml), the s15 reference diff's missing call. VC6 here also gives the
-// first copied matrix of each block the 0x50 slot and the second the 0x10 slot; retail has
-// them the other way round. Declaration order, statement
-// order, block- or function-scope matrices and a by-value inline product did not swap them.
-// Forms that left the first transpose inline (262, calls 7 of retail's 8): the delta as a Vec3
-// constructor or operator- on `*(Vec3*)&transposed._41`, `else if (frame)`, const& casts on the
-// MatrixProduct arguments, one to eight empty blocks before the transpose. `&localMatrix` in
-// place of `local` gets the call but loses more (122: an extra ret, frame 0x8c).
+// PARTIAL: 1075 of 1096 bytes, same size, frame (0x90), calls and slot order as retail. Only
+// the lea/push of the first transpose's argument is scheduled two x87 instructions earlier
+// than in retail (before the delta.y store instead of before the delta.z store). Building
+// delta with the Vec3 constructor is what makes VC6 call 0x004fefb0 for both transposes and
+// swap the two matrix slots to retail's order; with three component stores it expands the
+// first transpose (262/1096). Failed forms: Vec3(...) assigned (255, frame 0x9c),
+// TranslationOf(transposed) - TranslationOf(parentWorld) (870, 11 calls), delta from *m
+// before the copy (224), parentWorld declared after transposed (107), passing &localMatrix
+// without the local pointer (122: the tail is duplicated and this stays in ebp).
+// Also 262 with three component stores: operator- on `*(Vec3*)&transposed._41`,
+// `else if (frame)`, const& casts on the MatrixProduct arguments, one to eight empty
+// blocks before the transpose.
 void SoultreeObject::SetMatrixIn(SoultreeObject* frame, Matrix4* m)
 {
     if (frame == this) {
@@ -188,10 +190,8 @@ void SoultreeObject::SetMatrixIn(SoultreeObject* frame, Matrix4* m)
         parent->UpdateWorldMatrix();
         Matrix4 parentWorld = parent->worldMatrix;
         Matrix4 transposed = *m;
-        Vec3 delta;
-        delta.x = transposed._41 - parentWorld._41;
-        delta.y = transposed._42 - parentWorld._42;
-        delta.z = transposed._43 - parentWorld._43;
+        Vec3 delta(transposed._41 - parentWorld._41, transposed._42 - parentWorld._42,
+                   transposed._43 - parentWorld._43);
         TransposeRotation3x3(&transposed);
         CollisionMatrixMultiply(local, &transposed, &parentWorld);
         TransposeRotation3x3(local);

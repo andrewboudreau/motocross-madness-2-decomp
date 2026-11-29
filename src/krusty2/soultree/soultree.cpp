@@ -13,8 +13,9 @@
 //    .bss and only RegisterNode/UnregisterNode write it.
 // Class identity and offsets: core/SoultreeObject.h. Method names are tier 3.
 //
-// Every function below is strict exact. Near misses of the same unit (SetMatrixIn 0x004fb8c0
-// with the transpose COMDAT 0x004fefb0, SetAxesIn 0x004fc050) are in samples/physics/helpers/.
+// Every function below is strict exact. SetMatrixIn 0x004fb8c0 (with the transpose COMDAT
+// 0x004fefb0) is a near miss of the same unit and SetAxesIn 0x004fc050 is exact; both are in
+// samples/physics/helpers/SoultreeMatrix.cpp.
 // Scale 0x004fd340 (inline 4x4 product) is a near miss in
 // samples/physics/helpers/SoultreeBounds.cpp.
 #include <math.h>
