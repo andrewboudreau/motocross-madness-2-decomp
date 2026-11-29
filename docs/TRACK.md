@@ -227,6 +227,13 @@ retail). A `goto failed` to a `failed: FreeWorkList(&list, 0); return 0;`
 block after the final return compiles to the same code as the inline exit
 (102); sending the candidate failure there too changes the out-of-memory
 behaviour and scores 96.
+2026-11-29 (far14): retail's 0x20 bytes of locals are best (+0x10), the
+t/behind temporary (+0x14), list (+0x18), found (+0x1c), this (+0x20)
+and a 12-byte TrackPos at +0x24..+0x2f of which only `.t` is ever
+stored (the other fields stay in registers); `ahead` is homed in the
+dead `p.x` argument slot. The first `if (!item) return 0` returns eax
+without an `xor` in retail. A separate `TrackCandidate* c = candidates;
+while (c)` walk scores 77 (from 102).
 
 k-scan (s22): compiled behind 0..63 prepended typedefs, 0x00517340 has the
 same code at every count, so its difference is not a declaration-count

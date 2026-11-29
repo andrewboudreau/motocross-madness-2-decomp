@@ -207,3 +207,19 @@ $env:MCM2_EXE = '<repository>/work/game/mcm2.exe'
 $env:PYTHONPATH = '.;tests'
 python -m unittest test_vegetation_collision_object test_vegetation_connections test_collision_object_zero test_collision_query_connections test_vector_constructors -v
 ```
+
+## Forms tried
+
+2026-11-29 (far14): retail does not merge the two
+`g_EcoSystem->definitionTable[definitionIndex]` loads. The object lookup
+goes through `table` (`mov ecx, eax` after the byte load) into ecx. The
+definition pointer is loaded again from a reloaded `definitionIndex`
+into edi, while `g_EcoSystem` stays in eax. VC6 here merges them in
+every spelling tried, so `definition` is in edi from the first
+instruction (all 103): no `table` local, an `unsigned char` table, a
+named owner pointer, a `collisionObjects` pointer local, the definition
+read before the position conversions, and file-local inline
+`DefinitionAt` / `CollisionObjectAt` helpers for either lookup. Taking
+the definition from `definitionTable[table]` merges the other way. Every
+instruction after 0x59 then matches (aligned 100/121), but the head is
+7 bytes shorter, so strict is 10 (379 bytes). It is not kept.

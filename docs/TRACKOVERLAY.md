@@ -59,7 +59,7 @@ compiled layouts and imports against the real provider object.
 
 ## Status
 
-97 functions are exact under `vc6_o2_mt`, with every relocation bound:
+98 functions are exact under `vc6_o2_mt`, with every relocation bound:
 
 - InstrumentOverlay: `0x00518720`..`0x00518cc0`, 7 functions.
 - The overlay rectangle constructors `0x00518d50` and `0x00518d60`.
@@ -94,6 +94,9 @@ compiled layouts and imports against the real provider object.
   order, ternary spelling or width local changed that.
 - ChatOverlay's `CollectRacers` `0x0051d730` and `DrawNameTag` `0x0051e3f0`,
   which moved in from their samples (see the near misses below).
+- RadarOverlay's line/circle intersection `0x0051c4f0`: one scratch float
+  holds the normal's scale, then the discriminant, then its root (see
+  [IntersectLineCircle](#intersectlinecircle-0x0051c4f0-exact)).
 - ChatInput: `0x0051ea50`..`0x0051eb40`, 7 functions.
 
 Their calibration cases are under `# TrackOverlay.cpp` in
@@ -106,7 +109,7 @@ zero-extension.
 
 ### Near misses
 
-Four bodies are still near misses. They sit in [TrackOverlay.cpp](../src/reconstructed/TrackOverlay.cpp) (retail `TrackOverlay.cpp`) in retail
+Three bodies are still near misses. They sit in [TrackOverlay.cpp](../src/reconstructed/TrackOverlay.cpp) (retail `TrackOverlay.cpp`) in retail
 order, each with a `// Not exact` status comment; the source forms tried are
 in [Near misses: forms tried](#near-misses-forms-tried). Two former samples
 moved in with them and are exact calibration cases now:
@@ -137,17 +140,16 @@ The near misses:
   keeps the row comparison index in edx and `this` in its spill slot. VC6
   here does that only when the index is read after the loop, which adds a
   redundant compare. See [STATS_STANDINGS_DRAW.md](STATS_STANDINGS_DRAW.md).
-- `0x0051c4f0` (line/circle intersection, 560 bytes; 404 match): frame
-  slot assignment of the float temporaries differs.
-- `0x0051c720` (track outline, 1016 bytes; candidate 1002, 254 match):
+- `0x0051c720` (track outline, 1016 bytes; candidate 1014, 927 match):
   walks the track graph (`Track.h`: TrackNode, TrackSegment, TrackListItem;
   the view's +0x48 is the Track) and draws each node's segment edge clipped
   to the map circle. Code and stores match with the node read through a
   reference to the list entry, an if/else for visited nodes and a
-  `do ... while` segment walk; the frame (0x8c in retail, 0x74 here) and
-  two store/reload orders differ.
+  `do ... while` segment walk. The clip points are `float[3]` like the
+  circle, which gives retail's 0x8c frame; only the child-link loop's
+  register use differs.
 
-All four agree with retail under `tools/emu_diff.py` (`radar_draw_racers`,
+All of them agree with retail under `tools/emu_diff.py` (`radar_draw_racers`,
 `stats_draw_standings`, `radar_line_circle`, `radar_draw_track_outline`;
 400 runs each), as does `chat_overlay_collect_racers`.
 
@@ -282,18 +284,21 @@ k-scan (s22): compiled behind 0..63 prepended typedefs, 0x00519a20,
 code at every count, so their differences are not a declaration-count
 effect (docs/VC6_OPERAND_ORDER.md section 2).
 
-### IntersectLineCircle `0x0051c4f0`
+### IntersectLineCircle `0x0051c4f0` (exact)
 
-RadarOverlay::IntersectLineCircle (0x0051c4f0, 560 bytes, 404/560 strict):
-the candidate is 552 bytes; `(ex * dx) + ey * dy` and the final
-`... < (by * by) + bx * bx` (best of 3328 parenthesisations of the sums and
-products) gain 13 bytes. The arithmetic and branch structure match; VC6
-here assigns the scale, discriminant and intersection temporaries to
-other frame slots (retail shares one slot for the scale and the
-discriminant and reuses the parameter slots for the direction and x1/x2),
-and computes proj + q with fxch/fadd instead of fld/faddp st(2).
-Declaration order, operand order of the distance sums and the store order
-of the result do not change it.
+RadarOverlay::IntersectLineCircle (0x0051c4f0, 560 bytes) is strict exact
+since 2026-11-29. One scratch float `s` holds the normal's scale
+`1 / (nx * nx + ny * ny)`, then the discriminant, then `FastSqrt` of it,
+and the projection is `ey * dy + ex * dx`. Both are needed: the projection
+order alone gives 356 (558 bytes); with it, reusing the variable for the
+discriminant gives 386, and for its root as well 560/560. The full reuse
+with the old projection order gives 269 (562 bytes). Separate `scale`,
+`disc` and `halfChord` variables get separate frame slots here although
+their live ranges do not overlap; only the one variable gives retail's
+shared slot and its `fld [s] ; faddp st(2)` for `proj + root`.
+`k2 = (root + proj) * inverse`, `inverse * (...)` and `/ lengthSquared`
+do not help (386, 386, 358). Emu case
+`radar_line_circle`: 800 of 800 runs agree at fpcw 0x27f and 0x7f.
 
 ### DrawStandings `0x00519a20`
 
@@ -314,16 +319,28 @@ gives a 1002-byte body with 98 differing instructions.
 ### DrawTrackOutline `0x0051c720`
 
 RadarOverlay::DrawTrackOutline (0x0051c720, 1016 bytes; candidate
-1002): draws the track outline through a TrackListItem work list. The
+1014, 927 strict): draws the track outline through a TrackListItem work list. The
 control flow, the calls and the stores match once the node is read
 through a reference to the list entry (`TrackNode*& node`, retail keeps
 &list->node in edi), the visited/unvisited branches are an if/else
-and the segment walk is `if (segment) do ... while (segment)`. Left: the
-frame (retail 0x8c bytes, here 0x74; retail groups the clip arrays as
-both circles, both line ends, both hits, and keeps the work list and the
-node reference in frame slots below the point), the store order of the
-entering clip's hit point, and the child loop, where retail reloads the
-node from edi in the body instead of reusing the loop test's eax.
+and the segment walk is `if (segment) do ... while (segment)`.
+
+2026-11-29 (254 to 927): `rim`, `from`, `to` and `hit` are `float[3]`
+like `circle` (x, y and a third float). With 2-float arrays the frame is
+0x74; each clip array is 12 bytes in retail's 0x8c frame, and the two clip
+branches do not share slots. The entering clip (`else if (wasOutside)`)
+stores `lineStart.sx`, `lineStart.sy`, then `lineEnd.sx`, `lineEnd.sy`, in
+that order.
+
+Left: the child-link loop. Retail reloads the node through the list
+reference (`mov ecx, [edi]`) at the top of each pass and uses ecx/edx/eax,
+then ecx/edx after DebugCalloc; VC6 here reuses eax from the loop test and
+rotates one register later. Unchanged at 927: `(flags & 4) == 0`, a
+`continue` form, a block-local item pointer, `i` at function scope or
+`int i = 0; for (; ...)`, a `TrackNode* link = node->links[i]` local, and
+`(*&node)->links[i]`. Storing `item->next` before `item->node` scores 931
+but reverses retail's store order (rejected); a BikeRace-style
+`item = list; item->node->...` walk with a `next` local gives 120.
 
 ### DrawRacers `0x0051bed0`
 

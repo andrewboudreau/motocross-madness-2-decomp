@@ -120,3 +120,17 @@ python -m unittest discover -s tests -p test_gui_screen_texture_behavior.py -v
   edi, which it zeroes before the new-result test and shares with the EH
   state store; here ebx holds the texture and the null arm is
   `xor ebx, ebx` after the branch.
+  2026-11-29 (far14): retail's 0xb0 frame holds a 16-byte rectangle at
+  L+0x24 of which only `top` (L+0x28) is ever stored; the other fields
+  stay in registers. That is how VC6 treats a struct local whose fields
+  it enregisters: the whole struct keeps its frame slot. A `CameraRect
+  area` local gives retail's exact 0xb0 frame, but scores 282 strict
+  with the row pointer, 253 (aligned 252/286) without it and 297 with
+  `texture = 0` after the bytes-per-pixel read; copying `*rect` field by
+  field in five orders gives 296-300. None beats the scalar form with
+  the late `texture = 0` (300), so the scalars stay. Retail's other
+  slots: bits L+0, height +4, bytes per pixel +8, row +0xc, surface
+  +0x10, format +0x14, width / `new` temporary +0x18, this +0x1c and
+  `left * bytesPerPixel` +0x20. Still open: the ebx zero serving the
+  null tests, `area.left` spilled where retail keeps it in edi, and the
+  height in a register where retail reads it from memory.

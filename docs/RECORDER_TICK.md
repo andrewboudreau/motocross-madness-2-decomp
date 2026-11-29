@@ -103,3 +103,18 @@ $env:VC6_ROOT = (Resolve-Path work/vc6sp3-disc).Path
 $env:MCM2_EXE = (Resolve-Path work/game/mcm2.exe).Path
 python -m unittest discover -s tests -p test_recorder_tick_behavior.py -v
 ```
+
+## Forms tried
+
+2026-11-29 (276/2448 strict, 710/808 aligned): the blocks, calls, branch
+order and jump table match retail; the differences are register and slot
+assignment. Retail keeps the record count in ebp (its home shares the
+reverse block's `flag` slot), `queued` always in its frame slot, and a 0
+in eax from the `readingReverse` test (`xor eax, eax ; cmp ecx, eax`) that
+it reuses for the `queued = 0` and `recordPending = 0` stores. VC6 here
+spills the count to its own slot, keeps `queued` in ebp in the first
+case 2 record loop and tests with `test eax, eax`. Unchanged (276): `count` declared
+first, before `queued = 0`, or in a block around the forward code (to share
+the `flag` slot), `queued`/`count` declared at first use, `result` declared
+first. `queued = 0` before the `readingReverse` test gives 280 but
+stores it on the reverse path too; not kept.

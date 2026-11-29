@@ -618,6 +618,12 @@ Frame slots:
   `0x004fc050`, [SOULTREE_TRANSFORMS](SOULTREE_TRANSFORMS.md)). A named local
   that VC6 packs into a dead argument slot while retail has it in a frame slot
   is the same sign (BikeAI `0x0040e510`, [BIKEAI](BIKEAI.md)).
+- Three float scalars with disjoint lives in one retail slot: one scratch
+  float reused for the normal's scale, the discriminant and its root
+  (RadarOverlay::IntersectLineCircle `0x0051c4f0`, [TRACKOVERLAY](TRACKOVERLAY.md)).
+- A frame larger than the candidate's with 2D points: retail declared them
+  `float[3]` like a neighbouring 3-float array (RadarOverlay::DrawTrackOutline
+  `0x0051c720`, 0x74 to 0x8c, [TRACKOVERLAY](TRACKOVERLAY.md)).
 - Only displacement sizes differ: read the `/FAs` symbol table for which
   sibling-block locals share a slot, then move one block's output to the
   enclosing scope (RunSteps `0x00502f60`,

@@ -190,3 +190,20 @@ $env:MCM2_EXE=(Resolve-Path work/game/mcm2.exe).Path
 $env:PYTHONPATH='.'
 python -m unittest discover -s tests -p test_edit_box_draw.py -v
 ```
+
+## Forms tried
+
+2026-11-29 (far14): retail's 0x40 frame is exactly dc (0x10), width
+(0x14), more (0x18), frames (0x1c), the saved redraw count (0x20), rect
+(0x24..0x33) and the 28-byte COMPOSITIONFORM (0x34..0x4f). The candidate's
+0x38 frame has the same locals without width and redraw, which VC6 keeps
+in ebx and edi. In retail, edi holds a width copy that the alignment arms
+overwrite in place (`sub edi, ebx`). It is reloaded from the slot at the
+loop head (0x47396d), so `&redrawFrames` is in ebx, not ebp. A per-arm
+`redrawFrames = redraw` (DrawImage arm, Blit arm, no-texture else) is the
+shape retail's two stores suggest. It scores 206/975 strict but aligned
+199/310, because VC6 duplicates the alignment block into the DrawImage
+arm. The positional gain is coincidence, so the single store stays. A
+block-local width copy for the alignment arms (propagated away),
+`COMPOSITIONFORM` at function scope, and the caret limit's operand order
+or a `CameraRect` cast all leave 76 / 206.

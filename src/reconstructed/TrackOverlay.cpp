@@ -1611,9 +1611,10 @@ static inline Vector3 RadarCross(const Vector3& a, const Vector3& b)
     return r;
 }
 
-// 0x0051c4f0. Not exact (404 of 560 bytes: VC6 assigns the scale, discriminant and
-// intersection temporaries other frame slots and adds proj + q with fxch/fadd;
-// docs/TRACKOVERLAY.md forms tried)
+// 0x0051c4f0. One scratch float `s` holds the normal's scale, then the
+// discriminant, then its root: retail keeps all three in one frame slot and
+// adds proj + root with fld/faddp, which only the reused variable reproduces
+// (docs/TRACKOVERLAY.md).
 int RadarOverlay::IntersectLineCircle(const float* a, const float* b, const float* circle, float* reference, float* point)
 {
     float nx;
@@ -1621,11 +1622,11 @@ int RadarOverlay::IntersectLineCircle(const float* a, const float* b, const floa
     float lineOffset;
     if (LineThrough(a, b, &nx, &ny, &lineOffset))
         return -1;
-    float scale = 1.0f / (nx * nx + ny * ny);
-    float t = -(scale * lineOffset);
+    float s = 1.0f / (nx * nx + ny * ny);
+    float t = -(s * lineOffset);
     float px = t * nx;
     float py = t * ny;
-    float root = FastSqrt(scale);
+    float root = FastSqrt(s);
     float dx = root * ny;
     float dy = -(root * nx);
     float lengthSquared = dy * dy + dx * dx;
@@ -1635,20 +1636,20 @@ int RadarOverlay::IntersectLineCircle(const float* a, const float* b, const floa
     float ey = circle[1] - py;
     float cross = ey * dx - ex * dy;
     float radius = circle[2];
-    float disc = radius * radius * lengthSquared - cross * cross;
-    if (disc < -1e-14f)
+    s = radius * radius * lengthSquared - cross * cross;
+    if (s < -1e-14f)
         return -1;
-    float proj = (ex * dx) + ey * dy;
-    if (disc < 1e-14f) {
+    float proj = ey * dy + ex * dx;
+    if (s < 1e-14f) {
         float along = proj / lengthSquared;
         point[0] = along * dx + px;
         point[1] = along * dy + py;
         return 1;
     }
-    float halfChord = FastSqrt(disc);
+    s = FastSqrt(s);
     float inverse = 1.0f / lengthSquared;
-    float k1 = (proj - halfChord) * inverse;
-    float k2 = (proj + halfChord) * inverse;
+    float k1 = (proj - s) * inverse;
+    float k2 = (proj + s) * inverse;
     float x1 = k1 * dx + px;
     float y1 = k1 * dy + py;
     float x2 = k2 * dx + px;
@@ -1667,9 +1668,10 @@ int RadarOverlay::IntersectLineCircle(const float* a, const float* b, const floa
     return 2;
 }
 
-// 0x0051c720. Not exact (254 of 1016 bytes, 1002 compiled: frame 0x74 against
-// retail's 0x8c, the entering clip's hit-point store order and the child loop;
-// docs/TRACKOVERLAY.md forms tried)
+// 0x0051c720. Not exact (927 of 1016 bytes, 1014 compiled). The clip points are
+// float[3] like `circle`, which gives retail's 0x8c frame; only the child-link
+// loop differs: retail reloads the node through the list reference at the top
+// of each pass and uses one register less (docs/TRACKOVERLAY.md forms tried).
 // Draws the track outline (mode 1: the +0x18 edge of every segment, 2: the
 // +0x0c edge), clipped to the map circle, walking every node once through a
 // work list.
@@ -1697,7 +1699,7 @@ void RadarOverlay::DrawTrackOutline(int mode)
             point = *(Vector3*)&first->edgeA;
         int startX;
         int startY;
-        float rim[2];
+        float rim[3];
         int outside = WorldToMap(point, &startX, &startY, &rim[0], &rim[1]);
         lineStart.sx = (float)startX;
         lineStart.sy = (float)startY;
@@ -1712,7 +1714,7 @@ void RadarOverlay::DrawTrackOutline(int mode)
             else if (mode == 2)
                 point = *(Vector3*)&segment->edgeA;
             int wasOutside = outside;
-            float from[2];
+            float from[3];
             from[0] = (float)x;
             from[1] = (float)y;
             outside = WorldToMap(point, &x, &y, &rim[0], &rim[1]);
@@ -1721,9 +1723,9 @@ void RadarOverlay::DrawTrackOutline(int mode)
                     lineStart.sx = (float)x;
                     lineStart.sy = (float)y;
                 } else {
-                    float to[2];
+                    float to[3];
                     float circle[3];
-                    float hit[2];
+                    float hit[3];
                     to[0] = (float)x;
                     to[1] = (float)y;
                     circle[2] = mapRadius;
@@ -1737,19 +1739,19 @@ void RadarOverlay::DrawTrackOutline(int mode)
                     }
                 }
             } else if (wasOutside) {
-                float to[2];
+                float to[3];
                 float circle[3];
-                float hit[2];
+                float hit[3];
                 to[0] = (float)x;
                 to[1] = (float)y;
                 circle[2] = mapRadius;
                 circle[0] = (float)mapCenterX;
                 circle[1] = (float)mapCenterY;
                 if (IntersectLineCircle(from, to, circle, rim, hit) != -1) {
-                    lineStart.sy = hit[1];
-                    lineEnd.sy = (float)y;
-                    lineEnd.sx = (float)x;
                     lineStart.sx = hit[0];
+                    lineStart.sy = hit[1];
+                    lineEnd.sx = (float)x;
+                    lineEnd.sy = (float)y;
                     Target()->DrawPrimitive(D3DPT_LINESTRIP, D3DFVF_TLVERTEX, (int)&lineStart, 2, 0);
                     lineStart = lineEnd;
                 }

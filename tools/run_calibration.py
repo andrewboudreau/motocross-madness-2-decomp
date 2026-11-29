@@ -27365,6 +27365,15 @@ CASES = [
         'reason': 'the growing arm of the width test ends with its own SelectObject/return, and the positions block reads racers[index]->position twice',
     },
     {
+        'name': 'TrackOverlay.cpp RadarOverlay line-circle intersection 0x51c4f0',
+        'bindings': 'src/reconstructed/TrackOverlay.bindings.json',
+        'source': 'src/reconstructed/TrackOverlay.cpp',
+        'symbol': '?IntersectLineCircle@RadarOverlay@@QAEHPBM00PAM1@Z',
+        'target_va': '0x0051c4f0',
+        'target_size': 560,
+        'reason': 'one scratch float holds the normal scale, the discriminant and its root (one frame slot), and the projection is ey*dy + ex*dx',
+    },
+    {
         'name': 'GUIManager direct palette-related empty hook',
         'bindings': 'src/reconstructed/GUIManagerHooks.bindings.json',
         'source': 'src/reconstructed/GUIManagerHooks.cpp',

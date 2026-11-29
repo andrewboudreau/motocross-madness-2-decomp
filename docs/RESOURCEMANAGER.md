@@ -175,3 +175,7 @@ effect (docs/VC6_OPERAND_ORDER.md section 2).
 2026-11-28: early returns for the two failure paths (126 of 801) and one
 shared failure tail through a label (114) do not home `archive` in the
 new temporary's slot either.
+2026-11-29 (far14): rechecked. The frame is equal (0xc: count 0xc,
+magic 0x10, the `new` temporary 0x14). The single difference is
+retail's `mov [esp+0x14], ebx` after the EH state reset and the return
+from that slot; nothing new tried.

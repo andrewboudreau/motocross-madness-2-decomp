@@ -44,6 +44,16 @@ order (58), width/height directly from `rect` (58), countdown `for`/`while
 (height-- > 0)` loops (105/26), separate `from`/`to` loop pointers (14),
 `whole = width == textureWidth` (aligned 95/133 instructions but 348 bytes),
 and assigning `whole = 0` before the size (97).
+2026-11-29 (far14): the 4-byte frame difference is the rectangle
+argument's slot. Retail reads the four fields through a scratch register
+before the saves, then rereads the pointer from its argument slot
+(`[esp+0x2c]`, `[esp+0x30]`) for top and left, so it has six locals:
+bytes 0x10, sourcePitch 0x14, whole 0x18 (later the row offset), pitch
+0x1c, this 0x20 and height 0x24. Here `view` lives in edi and the dead
+argument slot homes sourcePitch. The later top and left rereads through
+the plain `rect` give 53 (the copy is propagated into edi either way);
+only the top reread through `rect` gives 106, a one-byte change of no
+substance.
 Equal extent does not make it byte-exact. Its complete function bytes and
 relocations are tested; no extent trimming, helper replacement, special
 compiler options or assembly is used. The standalone object has only two
