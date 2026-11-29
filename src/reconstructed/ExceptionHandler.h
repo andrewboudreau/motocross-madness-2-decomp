@@ -11,8 +11,8 @@
 #include <windows.h>
 
 // 0x0045ff80: the __except filter of the program's thread wrappers
-// (0x004a0c19 passes "main thread"). The reviewed nonexact candidate in
-// samples/game uses an OS backend for the original FS:[4] stack-base read.
+// (0x004a0c19 passes "main thread"). Its FS:[4] stack-top read is inline
+// assembly, as in retail.
 int __cdecl RecordExceptionInfo(PEXCEPTION_POINTERS data, const char* Message);
 
 void hprintf(HANDLE LogFile, char* Format, ...);               // 0x00460490

@@ -232,15 +232,14 @@ functional admission below. Full headers are included
 only where their complete definitions are needed, avoiding the separate render
 and physics Soultree declarations colliding in other translation units.
 
-The complete [crash reporter](EXCEPTIONHANDLER.md#functional-build-review)
-supplies one more missing startup provider as a reviewed nonexact candidate.
-Its actual standalone object passes 13,838 differential scenarios, including
-faulting code/stack reads and both SEH regions. An ordinary-C++ OS backend
-replaces the retail FS stack-base load and passes 1,536 main/worker/fiber checks.
-A separate native integration test links the reporter, backend and canonical
-helpers unchanged, writes a real report and verifies exception propagation
-and one-shot behavior. This tests the reporting path on the current host;
-it does not establish game startup.
+The complete [crash reporter](EXCEPTIONHANDLER.md#recordexceptioninfo-and-its-inline-assembly)
+supplies one more missing startup provider. It is now strict exact in its
+canonical unit, with retail's FS stack-top load as inline assembly. The
+canonical object passes 13,838 native differential scenarios against retail,
+including faulting code/stack reads and both SEH regions. A separate native
+integration test links the unit unchanged, writes a real report and verifies
+exception propagation and one-shot behavior. This tests the reporting path
+on the current host; it does not establish game startup.
 
 Six [vehicle camera/audio model connections](VEHICLE_MODEL_CONNECTIONS.md)
 now use the existing scene-node providers while preserving their base offsets

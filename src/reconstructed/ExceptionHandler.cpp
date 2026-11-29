@@ -14,6 +14,142 @@
 #define ONEM        (ONEK * ONEK)
 #define ONEG        (ONEK * ONEK * ONEK)
 
+const int NumCodeBytes = 16;    // Number of code bytes to record.
+const int MaxStackDump = 2048;  // Maximum number of DWORDS in stack dumps.
+const int StackColumns = 8;     // Number of columns in stack dump.
+
+// 0x0045ff80: the __except filter. Appends one report to errorlog.txt beside
+// the executable and returns EXCEPTION_CONTINUE_SEARCH. The one-shot guard
+// (0x0059af58) is a DWORD in retail, not the listing's bool.
+int __cdecl RecordExceptionInfo(PEXCEPTION_POINTERS data, const char* Message)
+{
+    static int BeenHere;
+    if (BeenHere)   // Going recursive: this routine itself crashed.
+        return EXCEPTION_CONTINUE_SEARCH;
+    BeenHere = 1;
+
+    char ModuleName[MAX_PATH];
+    char FileName[MAX_PATH] = "Unknown";
+    if (GetModuleFileName(0, ModuleName, sizeof(ModuleName)) <= 0)
+        ModuleName[0] = 0;
+    char* FilePart = GetFilePart(ModuleName);
+
+    // The executable's name without its extension names the program; the
+    // log replaces the executable's file name in the same directory.
+    lstrcpy(FileName, FilePart);
+    char* lastperiod = strrchr(FileName, '.');
+    if (lastperiod)
+        lastperiod[0] = 0;
+    lstrcpy(FilePart, "errorlog.txt");
+    HANDLE LogFile = CreateFile(ModuleName, GENERIC_WRITE, 0, 0, OPEN_ALWAYS,
+                                FILE_ATTRIBUTE_NORMAL | FILE_FLAG_WRITE_THROUGH, 0);
+    if (LogFile == INVALID_HANDLE_VALUE) {
+        OutputDebugString("Error creating exception report");
+        return EXCEPTION_CONTINUE_SEARCH;
+    }
+
+    // Append, separated from any previous report.
+    SetFilePointer(LogFile, 0, 0, FILE_END);
+    hprintf(LogFile, "\r\n\r\n\r\n\r\n");
+    PEXCEPTION_RECORD Exception = data->ExceptionRecord;
+    PCONTEXT Context = data->ContextRecord;
+
+    // The allocation base of the faulting address is its module handle.
+    char CrashModulePathName[MAX_PATH];
+    char* CrashModuleFileName = "Unknown";
+    MEMORY_BASIC_INFORMATION MemInfo;
+    if (VirtualQuery((void*)Context->Eip, &MemInfo, sizeof(MemInfo)) &&
+        GetModuleFileName((HINSTANCE)MemInfo.AllocationBase,
+                          CrashModulePathName, sizeof(CrashModulePathName)) > 0)
+        CrashModuleFileName = GetFilePart(CrashModulePathName);
+
+    // The Win95 error window's format.
+    hprintf(LogFile, "%s caused %s in module %s at %04x:%08x.\r\n",
+            FileName, GetExceptionDescription(Exception->ExceptionCode),
+            CrashModuleFileName, Context->SegCs, Context->Eip);
+    hprintf(LogFile, "Exception handler called in %s.\r\n", Message);
+
+    RecordSystemInformation(LogFile);
+    if (Exception->ExceptionCode == STATUS_ACCESS_VIOLATION &&
+        Exception->NumberParameters >= 2) {
+        char DebugMessage[1000];
+        const char* readwrite = "Read from";
+        if (Exception->ExceptionInformation[0])
+            readwrite = "Write to";
+        wsprintf(DebugMessage, "%s location %08x caused an access violation.\r\n",
+                 readwrite, Exception->ExceptionInformation[1]);
+        hprintf(LogFile, "%s", DebugMessage);
+    }
+
+    hprintf(LogFile, "\r\n");
+    hprintf(LogFile, "Registers:\r\n");
+    hprintf(LogFile, "EAX=%08x CS=%04x EIP=%08x EFLGS=%08x\r\n",
+            Context->Eax, Context->SegCs, Context->Eip, Context->EFlags);
+    hprintf(LogFile, "EBX=%08x SS=%04x ESP=%08x EBP=%08x\r\n",
+            Context->Ebx, Context->SegSs, Context->Esp, Context->Ebp);
+    hprintf(LogFile, "ECX=%08x DS=%04x ESI=%08x FS=%04x\r\n",
+            Context->Ecx, Context->SegDs, Context->Esi, Context->SegFs);
+    hprintf(LogFile, "EDX=%08x ES=%04x EDI=%08x GS=%04x\r\n",
+            Context->Edx, Context->SegEs, Context->Edi, Context->SegGs);
+    hprintf(LogFile, "Bytes at CS:EIP:\r\n");
+
+    // The instruction pointer may itself be bad: every byte read has its own
+    // handler, which prints "??".
+    unsigned char* code = (unsigned char*)Context->Eip;
+    for (int codebyte = 0; codebyte < NumCodeBytes; codebyte++) {
+        __try {
+            hprintf(LogFile, "%02x ", code[codebyte]);
+        } __except (EXCEPTION_EXECUTE_HANDLER) {
+            hprintf(LogFile, "?? ");
+        }
+    }
+
+    hprintf(LogFile, "\r\n"
+                     "Stack dump:\r\n");
+    __try {
+        // Esp is the bottom of the used stack; the thread information block
+        // holds its top (highest address).
+        DWORD* pStack = (DWORD*)Context->Esp;
+        DWORD* pStackTop;
+        // Retail 0x004602ef. VC6 has no FS-segment intrinsic, so this is the
+        // one inline assembly block in the unit.
+        __asm {
+            mov eax, fs:[4]
+            mov pStackTop, eax
+        }
+        if (pStackTop > pStack + MaxStackDump)
+            pStackTop = pStack + MaxStackDump;
+        int Count = 0;
+        // Buffered, so a crash does not cost one WriteFile per word.
+        char buffer[1000] = "";
+        const int safetyzone = 50;
+        char* nearend = buffer + sizeof(buffer) - safetyzone;
+        char* output = buffer;
+        while (pStack + 1 <= pStackTop) {
+            if ((Count % StackColumns) == 0)
+                output += wsprintf(output, "%08x: ", pStack);
+            char* Suffix = " ";
+            if ((++Count % StackColumns) == 0 || pStack + 2 > pStackTop)
+                Suffix = "\r\n";
+            output += wsprintf(output, "%08x%s", *pStack, Suffix);
+            pStack++;
+            if (output > nearend) {
+                hprintf(LogFile, "%s", buffer);
+                buffer[0] = 0;
+                output = buffer;
+            }
+        }
+        hprintf(LogFile, "%s", buffer);
+    } __except (EXCEPTION_EXECUTE_HANDLER) {
+        hprintf(LogFile, "Exception encountered during stack dump.\r\n");
+    }
+
+    RecordModuleList(LogFile);
+
+    CloseHandle(LogFile);
+    return EXCEPTION_CONTINUE_SEARCH;
+}
+
 // 0x00460490: printf to the log handle through wvsprintf and WriteFile, so
 // the reporter never touches the C runtime's stdio.
 void hprintf(HANDLE LogFile, char* Format, ...)

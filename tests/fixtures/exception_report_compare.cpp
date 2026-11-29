@@ -1,5 +1,8 @@
 // Private retail differential fixture. All reporting logic and both SEH
 // regions execute; only dependencies and the single FS stack-bound read vary.
+// Retail and the canonical candidate get the same instrumentation: their
+// helper calls go to the scripted helpers below and their `mov eax, fs:[4]`
+// becomes a breakpoint that loads the scenario's stack top.
 #include <windows.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -10,9 +13,8 @@ static void WINAPI DebugMessage(const char*);
 static DWORD WINAPI SeekLog(HANDLE, LONG, LONG*, DWORD);
 static DWORD WINAPI QueryMemory(const void*, MEMORY_BASIC_INFORMATION*, DWORD);
 static BOOL WINAPI CloseLog(HANDLE);
-#include "../../src/reconstructed/ExceptionHandler.h"
-#include "../../samples/game/ThreadStackBase.h"
 extern "C" void __cdecl _except_handler3();
+static const DWORD StackBaseRead = 0x4602ef - 0x45ff80;   // offset of fs:[4] in both bodies
 
 static BYTE referenceSpace[0x300000];
 
@@ -67,37 +69,55 @@ static DWORD WINAPI QueryMemory(const void* address, MEMORY_BASIC_INFORMATION* m
     return sizeof(*memory);
 }
 static BOOL WINAPI CloseLog(HANDLE log) { EventFor(6).a = (int)log; return 0; }
-void hprintf(HANDLE log, char* format, ...) {
+static void ScriptedPrintf(HANDLE log, char* format, ...) {
     Event& event = EventFor(7); event.a = (int)log;
     va_list args; va_start(args, format);
     wvsprintfA(event.text, format, args); va_end(args);
     if (strlen(event.text) >= sizeof(event.text)) ExitProcess(82);
 }
-void RecordSystemInformation(HANDLE log) { EventFor(8).a = (int)log; }
-void RecordModuleList(HANDLE log) { EventFor(9).a = (int)log; }
-const char* GetExceptionDescription(DWORD code) { EventFor(10).a = code; return "scripted exception"; }
-char* GetFilePart(char* path) {
+static void ScriptedSystemInformation(HANDLE log) { EventFor(8).a = (int)log; }
+static void ScriptedModuleList(HANDLE log) { EventFor(9).a = (int)log; }
+static const char* ScriptedExceptionDescription(DWORD code) { EventFor(10).a = code; return "scripted exception"; }
+static char* ScriptedFilePart(char* path) {
     Text(EventFor(11), path);
     char* slash = strrchr(path, '\\'); return slash ? slash + 1 : path;
 }
-DWORD* ReadCurrentThreadStackBase() { EventFor(12).a = stackTop; return (DWORD*)stackTop; }
+static DWORD ScriptedStackBase() { EventFor(12).a = stackTop; return stackTop; }
 static LONG WINAPI StackException(EXCEPTION_POINTERS* info) {
+    DWORD at = (DWORD)info->ExceptionRecord->ExceptionAddress;
     if (info->ExceptionRecord->ExceptionCode != EXCEPTION_BREAKPOINT ||
-        info->ExceptionRecord->ExceptionAddress != (void*)0x4602ef) return EXCEPTION_CONTINUE_SEARCH;
-    info->ContextRecord->Eax = (DWORD)ReadCurrentThreadStackBase();
-    info->ContextRecord->Eip = 0x4602f5;
+        (at != 0x45ff80 + StackBaseRead && at != candidateAddress + StackBaseRead))
+        return EXCEPTION_CONTINUE_SEARCH;
+    info->ContextRecord->Eax = ScriptedStackBase();
+    info->ContextRecord->Eip = at + 6;
     return EXCEPTION_CONTINUE_EXECUTION;
 }
 static DWORD Replacement(DWORD target) {
     switch (target) {
-    case 0x460490: return (DWORD)&hprintf;
-    case 0x4604e0: return (DWORD)&RecordModuleList;
-    case 0x4607a0: return (DWORD)&RecordSystemInformation;
-    case 0x4608c0: return (DWORD)&GetExceptionDescription;
-    case 0x460ab0: return (DWORD)&GetFilePart;
+    case 0x460490: return (DWORD)&ScriptedPrintf;
+    case 0x4604e0: return (DWORD)&ScriptedModuleList;
+    case 0x4607a0: return (DWORD)&ScriptedSystemInformation;
+    case 0x4608c0: return (DWORD)&ScriptedExceptionDescription;
+    case 0x460ab0: return (DWORD)&ScriptedFilePart;
     case 0x534a60: return (DWORD)&strrchr;
     }
     return 0;
+}
+// Redirects one body's 23 helper calls (retail offsets, the same in both
+// bodies) and turns its fs:[4] read into a breakpoint.
+static DWORD patchList[64][2];
+static int patchCount;
+static int PatchBody(DWORD base) {
+    for (int k = 0; k < patchCount; ++k) {
+        DWORD at = base + patchList[k][0] - 0x45ff80, replacement = Replacement(patchList[k][1]);
+        if (!replacement || *(BYTE*)at != 0xe8) return 0;
+        if (base == 0x45ff80 && at + 5 + *(DWORD*)(at + 1) != patchList[k][1]) return 0;
+        *(DWORD*)(at + 1) = replacement - at - 5;
+    }
+    BYTE* read = (BYTE*)(base + StackBaseRead);
+    if (*(WORD*)read != 0xa164 || *(DWORD*)(read + 2) != 4) return 0;
+    memset(read, 0x90, 6); *read = 0xcc;
+    return 1;
 }
 static int MapReference(const char* path, const char* patches) {
     FILE* file = fopen(path, "rb"); if (!file) return 0;
@@ -125,21 +145,16 @@ static int MapReference(const char* path, const char* patches) {
     }
     free(image);
     file = fopen(patches, "rb"); if (!file) return 0;
-    DWORD patch[2]; int count = 0;
-    while (fread(patch, sizeof(patch), 1, file) == 1) {
-        DWORD at = patch[0], target = patch[1], replacement = Replacement(target);
-        if (!replacement || *(BYTE*)at != 0xe8 || at + 5 + *(DWORD*)(at + 1) != target) return 0;
-        *(DWORD*)(at + 1) = replacement - at - 5; ++count;
-    }
-    fclose(file); if (count != 23) { printf("call count %d\n", count); return 0; }
+    while (patchCount < 64 && fread(patchList[patchCount], sizeof(patchList[0]), 1, file) == 1)
+        ++patchCount;
+    fclose(file); if (patchCount != 23) { printf("call count %d\n", patchCount); return 0; }
+    if (!PatchBody(0x45ff80)) return 0;
     if (*(DWORD*)0x45ff8b != 0x536444) return 0;
     *(DWORD*)0x45ff8b = (DWORD)&_except_handler3;
     *(DWORD*)0x5501e4 = (DWORD)&ModuleName; *(DWORD*)0x5501e8 = (DWORD)&lstrcpyA;
     *(DWORD*)0x5501ec = (DWORD)&OpenLog; *(DWORD*)0x5501f4 = (DWORD)&DebugMessage;
     *(DWORD*)0x5501f8 = (DWORD)&SeekLog; *(DWORD*)0x5501fc = (DWORD)&QueryMemory;
     *(DWORD*)0x550200 = (DWORD)&CloseLog; *(DWORD*)0x5502dc = (DWORD)&wsprintfA;
-    if (*(WORD*)0x4602ef != 0xa164 || *(DWORD*)0x4602f1 != 4) return 0;
-    memset((void*)0x4602ef, 0x90, 6); *(BYTE*)0x4602ef = 0xcc;
     typedef void* (WINAPI *AddHandler)(ULONG, LONG (WINAPI*)(EXCEPTION_POINTERS*));
     AddHandler add = (AddHandler)GetProcAddress(GetModuleHandleA("kernel32.dll"), "AddVectoredExceptionHandler");
     if (!add || !add(1, StackException)) return 0;
@@ -210,6 +225,10 @@ int main(int argc, char** argv) {
     if (argc != 5 || !MapReference(argv[1], argv[2])) return 3;
     candidateAddress = strtoul(argv[3], 0, 16);
     candidateGuard = strtoul(argv[4], 0, 16);
+    DWORD codeProtection;
+    if (!VirtualProtect((void*)candidateAddress, 1290, PAGE_EXECUTE_READWRITE, &codeProtection) ||
+        !PatchBody(candidateAddress)) return 8;
+    FlushInstructionCache(GetCurrentProcess(), (void*)candidateAddress, 1290);
     if (!PatchCandidateImports()) return 7;
     observedStorage = (Observation*)malloc(sizeof(Observation));
     expectedStorage = (Observation*)malloc(sizeof(Observation));

@@ -13,6 +13,8 @@ These shapes come from the assembler, not from VC6 SP3 /O2:
 - `cmp reg, 0`. VC6 tests a register against zero with `test reg, reg`.
 - `xor edx, edx` before a signed `idiv`. VC6 extends with `cdq`.
 - `rdtsc` and `bswap`. VC6 has no intrinsic for either.
+- An `fs:` load other than the SEH frame's `fs:[0]`. VC6 has no FS-segment
+  intrinsic.
 - Parameters homed in their stack slots and reloaded into fixed registers.
   So is a value that the compiled code then reads back from a local.
 - An ebp frame in a function that has no other reason for one. An `__asm`
@@ -30,6 +32,7 @@ instruction markers.
 | `0x00423ef0` | `GR_BitString::ReadBits` | src/reconstructed/GR_BitString.cpp | strict 125/125 | `bswap`; `cmp eax, 0`; result stored to a local that the compiled return reloads; `this` never read |
 | `0x004685d0` | `Game::Tick` | samples/game/GameTick.cpp | strict 683/683 | two `rdtsc`; their stamps go through `[ebp-0xc]`/`[ebp-8]` |
 | `0x00488440` | `HiResMeter::SetRenderContext` | samples/game/GameTick.cpp | strict 196/196 | two `rdtsc` around the QPC calibration wait |
+| `0x0045ff80` | `RecordExceptionInfo` | src/reconstructed/ExceptionHandler.cpp | strict 1290/1290 | `mov eax, fs:[4]` stored to a local (0x004602ef); VC6 has no FS intrinsic |
 | `0x00461d60` | `Group5ShadowEdge::SetUp` | src/bringup/Group5_ShadowBridges.cpp | near miss, masked 21/251, aligned 83/102 | four `cmp reg, 0`; `xor edx, edx` before `idiv`; two homed copies of one floor-division block |
 
 ### TransformPoints `0x004a1b00`
@@ -87,6 +90,35 @@ home for them.
 emulator's RDTSC is host time, so the counter-derived words stay out of the
 comparison. SetRenderContext has no emu case; the native differential covers it.
 
+### RecordExceptionInfo `0x0045ff80`
+
+**Confirmed (bytes):** inside the stack-dump `__try` the body loads
+`mov eax, dword ptr fs:[4]` (0x004602ef, `64 a1 04 00 00 00`) and stores eax
+straight to a local (`[ebp-0x754]`), which the compiled clamp then reads back.
+That is the TIB's stack top. The function has an SEH frame anyway, so the
+frame is not a marker here.
+
+**Inferred:** a two-instruction `__asm` block, `mov eax, fs:[4]` and
+`mov pStackTop, eax`. VC6's x86 WINNT.H declares `NtCurrentTeb` as an ntdll
+function and has no FS-segment intrinsic, so compiled C cannot emit the load
+(strong inference). Bruce Dawson's published ExceptionHandler.cpp, which the
+unit's literals follow, reads the stack top with this block (external
+context). Rewritten in that listing's shape, the whole body matches strictly:
+`GetModuleFileName(...) <= 0` gives the unsigned `ja`, the stack-dump
+`safetyzone` and `nearend` locals are spilled as retail spills them, and the
+row break is `++Count % StackColumns`. One retail difference from the
+listing is confirmed: the one-shot guard (0x0059af58) is a DWORD store, so it
+is an `int`, not a `bool`.
+
+**Emu:** `record_exception_info --compile -n 400` gives 0 of 400 at 0x27f,
+with every probe reached (failed open, access violation, the 2048-word clamp,
+row addresses, buffer flush). The case points FS at a block whose `+4` is the
+scenario's stack top. `tests/test_exception_report_behavior.py` runs the
+canonical object against retail in 13838 native scenarios, both faulting
+SEH regions included, with each body's `fs:[4]` turned into the same
+breakpoint. `tests/test_exception_report_io.py` runs the real load on the
+host thread and checks the dumped words.
+
 ### Group5ShadowEdge::SetUp `0x00461d60`
 
 **Confirmed (bytes):** the body has two identical floor-division blocks. Each
@@ -111,6 +143,10 @@ moved it.
 The scan covered every retail `.text` function outside the CRT
 (0x00534426..0x00548b50) for the markers above, plus `pushfd`, `lahf`,
 `jecxz`, `loop`, `xlatb`, `rcr`/`rol`, `std`/`cld` and MMX opcodes.
+A byte scan of `.text` before the CRT for `fs:`-prefixed moves and pushes
+with a nonzero offset finds only 0x004602ef. The twelve other hits decode
+as a `0x64` operand byte of the instruction before them (`[esi+0x64]`,
+`push 0x56a364`, ...).
 
 The sites above are the ones the bytes support. The rest fall into four groups:
 
@@ -141,17 +177,7 @@ Ranked for the remaining work:
 
 1. `0x00461d60` set-up: the compiled-register gap above. Small, but no form
    found so far.
-2. `0x0045ff80` RecordExceptionInfo (samples/game/RecordExceptionInfo.cpp)
-   reads the stack base with `mov eax, fs:[4]` and stores it to a local
-   (0x004602ef). VC6's x86 WINNT.H declares `NtCurrentTeb` as an ntdll
-   function and has no FS intrinsic, so this is an `__asm` block (strong
-   inference). Swapping the sample's
-   `ReadCurrentThreadStackBase()` call for `__asm { mov eax, fs:[4] / mov
-   top, eax }` moves it from masked 146/998 to 157/1002 (1280 of 1290
-   bytes). It is not adopted yet: the rest of the 1290-byte body has 51
-   instruction differences, and the change would retire the ThreadStackBase
-   backend and its tests. Large effort.
-3. The 25 FloatToIntFistp functions, through the shared helper
+2. The 25 FloatToIntFistp functions, through the shared helper
    ([INLINE_ASM_FLOATTOINT.md](INLINE_ASM_FLOATTOINT.md)). That work is
    separate from this page.
 
@@ -162,8 +188,11 @@ PYTHONPATH=. python tools/match_one.py src/reconstructed/MatrixUtil.cpp 0x4a1b00
 PYTHONPATH=. python tools/match_one.py src/reconstructed/GR_BitString.cpp 0x423ef0 125 ReadBits -q
 PYTHONPATH=. python tools/match_one.py samples/game/GameTick.cpp 0x4685d0 683 Tick@Game -q
 PYTHONPATH=. python tools/match_one.py samples/game/GameTick.cpp 0x488440 196 SetRenderContext@HiResMeter -q
+PYTHONPATH=. python tools/match_one.py src/reconstructed/ExceptionHandler.cpp 0x45ff80 1290 '?RecordExceptionInfo@@YAHPAU_EXCEPTION_POINTERS@@PBD@Z' -q
 PYTHONPATH=. python tools/emu_diff.py transform_points --compile -n 400 --fpcw 0x27f
+PYTHONPATH=. python tools/emu_diff.py record_exception_info --compile -n 400
 PYTHONPATH=. python tools/emu_diff.py game_tick --compile -n 400 --fpcw 0x27f
 PYTHONPATH=. python tools/emu_diff.py shadow_fill_triangle --compile -n 400 --fpcw 0x27f
 python -m unittest tests.test_game_tick_behavior -v
+python -m unittest discover -s tests -p 'test_exception_report*.py' -v
 ```

@@ -148,7 +148,8 @@ check one function at a time on random and edge inputs, not integrated play.
   (`test_device_setup_behavior`), `UIEditBox::Draw` and `OnChar`,
   `GUIUser::SetPointerDevice`, `UIListBox::ButtonDown`,
   `MediaControl::Open`, `UIMultiState::Draw`, `Overlay::RestoreRect`,
-  `RecordExceptionInfo`.
+  `RecordExceptionInfo` (since strict exact, with emu case
+  `record_exception_info`).
 - `CollisionObject::~CollisionObject` (0x432000) matches all 218 retail
   bytes when compiled alone. The `KrustyBike` vtordisp thunk (0x497c30)
   matches its 8 bytes; retail's 67-byte extent runs on into the padding and

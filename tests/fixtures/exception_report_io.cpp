@@ -1,4 +1,4 @@
-// Native integration only: link the three production objects unchanged.
+// Native integration only: link the production object unchanged.
 // Real access violations pass through the reporter's filter to an outer SEH
 // handler. All file, stack-bound, system-information and module APIs are real.
 #include <windows.h>

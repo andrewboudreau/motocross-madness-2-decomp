@@ -378,7 +378,7 @@ The CarProcedural..CollisionCharacter gap holds two units without RTTI or
 strictly; see [CDAUDIO_CLIPRECT](CDAUDIO_CLIPRECT.md).
 
 Three more units without RTTI or `__FILE__` match strictly:
-- the crash reporter (7 of 8; [EXCEPTIONHANDLER](EXCEPTIONHANDLER.md));
+- the crash reporter (8 of 8; [EXCEPTIONHANDLER](EXCEPTIONHANDLER.md));
 - the TrackGame+0x33fc control layout (19; [DEVICESETUP](DEVICESETUP.md)),
   with its GetDXVersion probe as a near miss;
 - WinMain with the main window and its window procedure (5; [MAIN](MAIN.md)).

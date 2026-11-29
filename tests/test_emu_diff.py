@@ -266,6 +266,8 @@ CLEAN_CASES = {
     'gui_user_set_pointer_device': 100,
     'mp_race_info_handle_event': 150,
     'overlay_restore_rect': 100,
+    # Crash filter with the FS:[4] stack top as inline assembly (FS block in the case).
+    'record_exception_info': 120,
 }
 
 # Pre-fix source shapes the differential cases caught: (case, [(text, pre-fix text)], runs[,

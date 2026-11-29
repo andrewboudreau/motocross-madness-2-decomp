@@ -184,6 +184,11 @@ unit. Most of their functions are bound outside it (`icf_elsewhere`):
 Compare the span with the unit extent before counting such a unit as
 covered.
 
+`ExceptionHandler` now covers its whole retail unit,
+`0x0045ff80..0x00460ad0`: `RecordExceptionInfo`, which opens it, moved in
+from samples once it matched with its FS:[4] load as inline assembly
+([EXCEPTIONHANDLER.md](EXCEPTIONHANDLER.md)).
+
 Three fragment files have no retail counterpart for their unbound
 functions. They are `SoultreePositionValue.cpp` (inside retail `soultree.cpp`),
 `VehicleDefaults.cpp` (in the FollowCam range) and `VehicleWheelAttachment.cpp`
@@ -233,12 +238,6 @@ made.
 Units whose retail range holds functions defined in other `src/` files.
 None of them was moved; the reasons are below.
 
-- `ExceptionHandler.cpp`: the retail unit opens with `RecordExceptionInfo`
-  (`0x0045ff80`). `Main.cpp` only calls it. Its reconstruction is
-  `samples/game/RecordExceptionInfo.cpp`, a reviewed near miss: retail reads
-  `FS:[4]` at `0x004602ef` with inline assembly, which this project does not
-  use (see [EXCEPTIONHANDLER.md](EXCEPTIONHANDLER.md)). The object starts at
-  `hprintf` and is identical from there.
 - `BikeRace.cpp`: the gap `0x004210f0..0x00421d50` holds
   `WriteRelativePositions` (`0x004210f0`, a near miss now in the unit) and
   the vector helpers at

@@ -1,4 +1,4 @@
-"""Private whole-body crash-reporter differential execution, including SEH."""
+"""Private whole-body crash-reporter differential execution (canonical unit vs retail), including SEH."""
 import hashlib
 import os
 from pathlib import Path
@@ -15,6 +15,10 @@ from mcm2tool.toolchain import find_child_ci, find_vc6_bin, infer_vc98_root
 
 ROOT = Path(__file__).resolve().parents[1]
 SYMBOL = '?RecordExceptionInfo@@YAHPAU_EXCEPTION_POINTERS@@PBD@Z'
+GUARD = '_?BeenHere@?1??RecordExceptionInfo@@YAHPAU_EXCEPTION_POINTERS@@PBD@Z@4HA'
+HELPERS = {0x460490: '?hprintf@@YAXPAXPADZZ', 0x4604e0: '?RecordModuleList@@YAXPAX@Z',
+           0x4607a0: '?RecordSystemInformation@@YAXPAX@Z', 0x4608c0: '?GetExceptionDescription@@YAPBDK@Z',
+           0x460ab0: '?GetFilePart@@YAPADPAD@Z', 0x534a60: '_strrchr'}
 
 
 @unittest.skipUnless(os.name == 'nt' and os.environ.get('VC6_ROOT') and os.environ.get('MCM2_EXE'),
@@ -33,16 +37,17 @@ class ExceptionReportTests(unittest.TestCase):
         self.assertEqual(sum(i.size for i in instructions), 1290)
         self.assertEqual((instructions[-1].address, instructions[-1].mnemonic), (0x460489, 'ret'))
         self.assertEqual(image.bytes_at_va(0x46048a, 6), b'\x90' * 6)
-        patches, seen, imports = [], set(), set()
+        patches, seen, imports, offsets = [], set(), set(), {}
         for i in instructions:
             if i.mnemonic != 'call':
                 continue
             operand = i.operands[0]
             if operand.type == capstone.x86.X86_OP_IMM:
                 target = operand.imm
-                self.assertIn(target, {0x460490, 0x4604e0, 0x4607a0, 0x4608c0, 0x460ab0, 0x534a60})
+                self.assertIn(target, HELPERS)
                 seen.add(target)
                 patches.append(struct.pack('<II', i.address, target))
+                offsets[i.address - 0x45ff80] = target
             else:
                 imports.add(i.op_str)
         self.assertEqual(seen, {0x460490, 0x4604e0, 0x4607a0, 0x4608c0, 0x460ab0, 0x534a60})
@@ -60,7 +65,7 @@ class ExceptionReportTests(unittest.TestCase):
             patch_file = output / 'calls.bin'
             patch_file.write_bytes(b''.join(patches))
             guard_offsets = []
-            for name, source in [('candidate', 'samples/game/RecordExceptionInfo.cpp'),
+            for name, source in [('candidate', 'src/reconstructed/ExceptionHandler.cpp'),
                                  ('fixture', 'tests/fixtures/exception_report_compare.cpp')]:
                 obj = output / (name + '.obj')
                 result = subprocess.run([sys.executable, str(ROOT / 'tools/compile.py'), str(ROOT / source),
@@ -72,18 +77,31 @@ class ExceptionReportTests(unittest.TestCase):
                     compiled = CoffObject(obj)
                     entry = compiled.find_symbol(SYMBOL)
                     self.assertEqual(entry.extent_source, 'coff_function_aux')
-                    self.assertGreater(entry.function_size, 1000)
+                    self.assertEqual(entry.function_size, 1290)
+                    # The fixture instruments both bodies at retail's offsets: the
+                    # candidate's calls there must name the same helpers.
+                    calls = {}
                     for relocation in compiled.relocations:
+                        if relocation.section_number != entry.section_number:
+                            continue
                         target = compiled.symbol_by_index[relocation.symbol_index]
-                        if target.name == '_exceptionReportStarted' and relocation.section_number == entry.section_number:
+                        offset = relocation.virtual_address - entry.value
+                        if target.name == GUARD:
                             self.assertEqual(relocation.type, 6)
                             self.assertEqual(target.storage_class, 3)
-                            guard_offsets.append(relocation.virtual_address - entry.value)
+                            guard_offsets.append(offset)
+                        elif relocation.type == 0x14 and 0 < offset < entry.function_size:
+                            calls[offset - 1] = target.name
                     self.assertEqual(len(guard_offsets), 2)
+                    self.assertEqual({offset: calls.get(offset) for offset in offsets},
+                                     {offset: HELPERS[target] for offset, target in offsets.items()})
+                    raw, _, _ = compiled.symbol_extent(entry)
+                    self.assertEqual(raw[0x36f:0x375], b'\x64\xa1\x04\0\0\0')
             executable, map_file = output / 'report.exe', output / 'report.map'
             result = subprocess.run([str(linker), '/nologo', '/subsystem:console', f'/include:{SYMBOL}',
                 f'/out:{executable}', f'/map:{map_file}', f'/libpath:{libraries}',
-                str(output / 'candidate.obj'), str(output / 'fixture.obj'), 'kernel32.lib', 'user32.lib'],
+                str(output / 'candidate.obj'), str(output / 'fixture.obj'), 'kernel32.lib', 'user32.lib',
+                'advapi32.lib'],
                 cwd=ROOT, capture_output=True, text=True, encoding='latin-1')
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
             match = re.search(re.escape(SYMBOL) + r'\s+([0-9a-fA-F]{8})\s', map_file.read_text(encoding='latin-1'))

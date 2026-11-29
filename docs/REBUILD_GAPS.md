@@ -355,8 +355,8 @@ rows instead carry `bswap`, `cmp reg, 0` or `xor edx, edx` before `idiv`
 ([INLINE_ASM.md](INLINE_ASM.md#markers)). The shadow fill `0x00461e60` was
 listed here from docs alone; it has an esp frame, `test` zero checks and
 three switch jump tables, so it is compiled C and is no longer listed.
-Four are strict exact with `__asm` and calibration entries
-([INLINE_ASM.md](INLINE_ASM.md)); 17 are unregistered; 9 are registered near
+Five are strict exact with `__asm` and calibration entries
+([INLINE_ASM.md](INLINE_ASM.md)); 16 are unregistered; 9 are registered near
 misses.
 
 | Function | Bytes (extent) | Instructions | Evidence | Registration | Nearest `__FILE__` |
@@ -365,7 +365,7 @@ misses.
 | `0x0040c000` | 1015 (registered) | fistp x1 | scan | registered near miss | Bike.cpp |
 | `0x00423ef0` | 125 (to padding) | bswap x1, cmp reg,0 x1 | scan + docs (`docs/BITSTRING_READ.md`) | strict exact (calibration) | BlockAllocator.cpp |
 | `0x00446f40` | 1524 (registered) | fistp x6 | scan + docs (`docs/NEAR_MISS_INDEX.md`) | registered near miss | D3DIMSoultreeShadow.cpp |
-| `0x0045ff80` | 1290 (to padding) | mov fs:[4] x1 | scan | unregistered | EventManager.cpp |
+| `0x0045ff80` | 1290 (to padding) | mov fs:[4] x1 | scan + docs (`docs/EXCEPTIONHANDLER.md`) | strict exact (calibration) | EventManager.cpp |
 | `0x00461d60` | 251 (to padding) | cmp reg,0 x4, xor edx before idiv x2 | scan + docs (`docs/FILESTREAM.md`) | unregistered; bring-up near miss, masked 21/251 | FollowCam.cpp |
 | `0x004685d0` | 683 (to padding) | rdtsc x2 | scan | strict exact (calibration, samples/game/GameTick.cpp) | Game.cpp |
 | `0x00483d40` | 4140 (registered) | fistp x4 | scan + docs (`docs/GRIDDRAW.md`) | registered near miss | GUIManager.cpp |
@@ -394,7 +394,8 @@ misses.
 
 `0x0049f1c0` (4,043 bytes to padding) covers two documented functions,
 `0x0049f1c0` and `0x0049f8d0` ([LIGHTEMITTER](LIGHTEMITTER.md)), and
-`0x0045ff80` is `RecordExceptionInfo` ([EXCEPTIONHANDLER](EXCEPTIONHANDLER.md)).
+`0x0045ff80` is `RecordExceptionInfo` ([EXCEPTIONHANDLER](EXCEPTIONHANDLER.md)),
+now strict exact with its `fs:[4]` load as inline assembly.
 AGENTS.md now admits `__asm` where retail's bytes show the original had it.
 The `fistp` rows go through the shared helper in
 [INLINE_ASM_FLOATTOINT.md](INLINE_ASM_FLOATTOINT.md); the other sites are in

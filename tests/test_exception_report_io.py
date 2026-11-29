@@ -1,4 +1,4 @@
-"""Actual reporter/helper/OS-backend linkage and file I/O under native SEH."""
+"""Actual reporter/helper linkage, the FS:[4] stack top and file I/O under native SEH."""
 import os
 from pathlib import Path
 import re
@@ -24,9 +24,7 @@ class ExceptionReportIoTests(unittest.TestCase):
             output = Path(directory)
             objects = []
             definitions = {}
-            for source in ('samples/game/RecordExceptionInfo.cpp',
-                           'samples/game/ThreadStackBase.cpp',
-                           'src/reconstructed/ExceptionHandler.cpp',
+            for source in ('src/reconstructed/ExceptionHandler.cpp',
                            'tests/fixtures/exception_report_io.cpp'):
                 obj = output / (Path(source).stem + '.obj')
                 result = subprocess.run([
@@ -40,13 +38,9 @@ class ExceptionReportIoTests(unittest.TestCase):
                     s.name for s in CoffObject(obj).symbols
                     if s.section_number > 0 and s.storage_class == 2 and s.type == 0x20
                 }
-            expected = {
-                'RecordExceptionInfo': '?RecordExceptionInfo@@YAHPAU_EXCEPTION_POINTERS@@PBD@Z',
-                'ThreadStackBase': '?ReadCurrentThreadStackBase@@YAPAKXZ',
-                'ExceptionHandler': '?RecordModuleList@@YAXPAX@Z',
-            }
-            for unit, symbol in expected.items():
-                self.assertIn(symbol, definitions[unit])
+            for symbol in ('?RecordExceptionInfo@@YAHPAU_EXCEPTION_POINTERS@@PBD@Z',
+                           '?RecordModuleList@@YAXPAX@Z'):
+                self.assertIn(symbol, definitions['ExceptionHandler'])
                 self.assertNotIn(symbol, definitions['exception_report_io'])
 
             executable = output / 'exception-io.exe'

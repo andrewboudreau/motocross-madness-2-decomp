@@ -47,7 +47,7 @@ def install_seh_segment(ctx):
     """Point FS at a heap block whose head (the SEH chain, -1) VC6's EH prologue saves and
     its epilogue restores. 32-bit unicorn ignores FS_BASE, so FS is loaded from a GDT entry
     (present ring-0 read/write data, byte granular, limit 0xfff); entry 2 is a flat 4 GiB
-    data segment for SS, which unicorn re-checks once a GDT is set."""
+    data segment for SS, which unicorn re-checks once a GDT is set. Returns the block."""
     from unicorn import x86_const
     tib = ctx.alloc(0x40)
     ctx.pack(tib, 'I', 0xffffffff)
@@ -58,6 +58,7 @@ def install_seh_segment(ctx):
     ctx.uc.reg_write(x86_const.UC_X86_REG_GDTR, (0, gdt, 0x17, 0))
     ctx.uc.reg_write(x86_const.UC_X86_REG_FS, 8)
     ctx.uc.reg_write(x86_const.UC_X86_REG_SS, 0x10)
+    return tib
 
 
 def setup(ctx, c):

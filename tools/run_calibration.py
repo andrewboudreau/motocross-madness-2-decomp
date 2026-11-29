@@ -25994,6 +25994,15 @@ CASES = [
         'reason': 'Vector3(0,0,1) into 0x685070',
     },
     {
+        'name': 'ExceptionHandler.cpp 0x45ff80 RecordExceptionInfo',
+        'bindings': 'src/reconstructed/ExceptionHandler.bindings.json',
+        'source': 'src/reconstructed/ExceptionHandler.cpp',
+        'symbol': '?RecordExceptionInfo@@YAHPAU_EXCEPTION_POINTERS@@PBD@Z',
+        'target_va': '0x0045ff80',
+        'target_size': 1290,
+        'reason': 'crash filter; two SEH regions, FS:[4] stack top as inline assembly',
+    },
+    {
         'name': 'ExceptionHandler.cpp 0x460490 hprintf',
         'bindings': 'src/reconstructed/ExceptionHandler.bindings.json',
         'source': 'src/reconstructed/ExceptionHandler.cpp',
