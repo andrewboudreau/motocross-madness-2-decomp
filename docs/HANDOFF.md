@@ -1,0 +1,149 @@
+# Handoff (2026-11-29)
+
+This is where matching and readability work stood when the 2026-11-27..29
+session stopped. It gives the current gates, how to reproduce them, what is
+worth trying next and what has already been ruled out. The standing rules are
+in [AGENTS.md](../AGENTS.md). Status per function is in
+[NEAR_MISS_INDEX.md](NEAR_MISS_INDEX.md), [FAR_MISS_TRIAGE.md](FAR_MISS_TRIAGE.md)
+and [REBUILD_GAPS.md](REBUILD_GAPS.md). Source-shape levers are in
+[VC6_MATCHING.md](VC6_MATCHING.md#source-shape-levers). Git history holds the
+chronology. Replace this file when the state changes; don't append to it.
+
+## Where things stand
+
+| Gate | Value |
+|---|---|
+| Calibration (`config/decompilation_progress.json`) | 3051/3053 exact pairs, 3104 cases, 3097 strict rows, 3081 distinct. The two nonexact pairs are FollowRacer 0x4a9d20 and 0x4a9e80. |
+| Physics runner `python tools/run_physics_samples.py --strict` | 1095/1154 strict exact |
+| Game build `python tools/build_game.py` | 224/224 TUs compile and link. Gameplay is unverified by this gate. |
+| `tools/audit_bindings.py` | 228 files, 14435 bindings, 0 findings |
+| Full pytest suite (with private inputs) | 688 passed, 11 skipped, about 30 min |
+| `make test` (no private inputs) | 699 tests OK, 213 skipped |
+
+Every linked nonexact body now has a differential emulation case in
+`tools/emu_cases/` (224 case modules). The linked-build census in FAR_MISS_TRIAGE.md
+found no behavioural difference in any of them, so the remaining misses are
+scheduling, register-allocation or layout differences, not gameplay bugs.
+
+Naming and readability are close to saturation. About 185 `field_0x` members
+remain (last count), most of them write-only, and those stay placeholders under
+the evidence rules. The view headers are mostly retired, and one raw offset
+cast remains. The only samples left are kept on purpose: `Vec3SetXcu*`,
+`VectorOps`, `BikeVec3Ops` and FollowRacer have position-only ownership
+evidence, so they stay in `samples/`.
+
+## Last stretch (newest first)
+
+| Commit | Change |
+|---|---|
+| dc7096ff | D3DIMSoultreeShadow::BuildShadowVertices 0x446f40 is exact, 147 -> 1524/1524. It uses an indexed loop so the induction pointers are formed after the guard, reads mesh fields in place, and tests `k <= count - 3`. |
+| fe5a943b | Terrain::QueryGround 0x507c10 goes 319 -> 1634/2963. Changes: one GetCellCorners call per arm, one function-scope `face`, the flip stored back into `face`, and a named inverse. |
+| c64f21da | Five emu cases close the far-miss coverage gap. TerrainVec3 operator*, operator/, operator+ and TerrainNormalize are bound (0x5015b0, 0x43c890, 0x421cb0, 0x5087b0), which makes QueryGround measurable. |
+| fb919820, 2eaa1eef, b8dc610a | Exact matches: Bike::ComputeSlideAngle and Scene::Tick. AccumulateContactForces improves with a named zero vector. |
+| e95ce235, 0975ee36, 15bc4613 | Naming passes. Lighting and terrain-shadow samples moved into their units. |
+
+## Reproduce
+
+Run from the repo root in Git Bash. VC6 SP3 and the retail exe are private
+inputs (see [TOOLCHAIN.md](TOOLCHAIN.md)).
+
+```bash
+export VC6_ROOT="$(pwd -W)/work/vc6sp3-disc" MCM2_EXE="$(pwd -W)/work/game/mcm2.exe" PYTHONPATH="$(pwd -W);$(pwd -W)/tests"
+python tools/match_one.py SRC VA SIZE SYMBOL_SUBSTRING [-q]   # one function; without -q prints the instruction diff
+python tools/build_game.py                                    # whole game
+python tools/linked_accuracy.py --retail "$MCM2_EXE" [--strict]
+python tools/emu_diff.py CASE --compile -n 400 --fpcw 0x27f,0x7f
+python tools/run_physics_samples.py --strict
+PYTHONPATH=. python tools/audit_bindings.py --retail "$MCM2_EXE" --vc6-root "$VC6_ROOT"
+```
+
+Pass a symbol substring that includes the class to `match_one.py`. For example,
+`BuildShadowVertices` alone matches ShadowReceiver's 1-byte stub first;
+`BuildShadowVertices@D3DIMSoultreeShadow` is unambiguous.
+
+### Pre-push routine
+
+1. `PYTHONPATH=. python tools/static_check.py`. Without PYTHONPATH it errors,
+   and a pipe can hide the error.
+2. `build_game.py` prints `Linked`.
+3. `audit_bindings` reports 0 findings.
+4. Sentinel functions are unchanged. Each one guards a known
+   declaration-count or layout window:
+
+   | Function | Source | VA | Size |
+   |---|---|---|---|
+   | Terrain::Render3D | `src/krusty2/broadphase/Terrain.cpp` | 0x00506220 | 3173/3173 |
+   | FillFileList | `src/reconstructed/SelectGamePicProcs.cpp` | 0x004f17a0 | 2258/2258 |
+   | PCStartupDlg::AddCircuitRow | `src/reconstructed/ProCircuitProcs.cpp` | 0x004d59a0 | 756/756 |
+   | BikeRace::CreateRacers | `src/reconstructed/BikeRace.cpp` | 0x00419970 | 13400/13428 |
+   | Scene::ReadLight | `src/reconstructed/SceneManager.cpp` | 0x004eb570 | 2102/2102 |
+   | ManagedTextureGroup::DrawSelection | `src/reconstructed/ManagedTextureGroup.cpp` | 0x0050ef70 | 1834/1834 |
+
+5. `env -u MCM2_EXE -u VC6_ROOT PYTHONPATH=. python -m unittest discover -s tests`.
+   This is what CI runs. It catches a test that only skips correctly when the
+   private inputs are present.
+6. Commit. Run the full pytest suite with the environment exported:
+   `python -m pytest -q -p no:cacheprovider -rf tests`.
+7. Fetch, check `git log main..origin/main`, push, then check `gh run list`.
+
+## Next targets
+
+The shift-recoverable ranking below is aligned or masked bytes minus strict
+bytes from `linked_accuracy.py`. Bodies with a large gap often have one early
+divergence that shifts every byte after it. QueryGround and BuildShadowVertices
+were both of this kind. For each one, read the full `match_one` diff and fix
+the first divergence.
+
+| Function | Shift-recoverable | Strict | Notes |
+|---|---|---|---|
+| DrawCurrentLod | 2645 | 751/7856 | `this` is in esi in the build, ebx in retail. Dropping `k = 0` was worse (722). |
+| IntersectSegment | 1831 | 165/4140 | Allocation only, so far. |
+| VisualCue::Tick | 1783 | 390/2816 | The zero register is edi in the build, ebx in retail. The early epilogues are separate. |
+| CarProcedural::Tick | 1582 | 604/2909 | |
+| GenerateObjects 0x459ce0 | 1494 | 508/3266 | Ready follow-up, worth +13: declare `unsigned int attempt = 0;` above `GetHeightRange`. eco_generate_objects is clean and only that COMDAT changes. It needs six fixture repins and an ECOSYSTEM.md update. |
+| SimulateAIFrame | 1442 | 2153/4112 | Slot order changes one displacement size at +0x167. |
+| ComputeBounds | 1088 | 211/2020 | |
+| ControllerAngles | 1007 | 570/3878 | |
+| SendStartMessage | 826 | 933/2148 | The build stores where retail does `push esi`. |
+| TerrainShadow::BuildShadowVertices 0x509aa0 | | 296/1788 | Twin of the exact D3DIM body. The same shape raises aligned to 504/518 but lowers strict, because VC6 CSEs `cell->data->vertexBuffer` where retail reloads it in each arm. See FAR_MISS_TRIAGE row 88. |
+| Terrain::QueryGround 0x507c10 | | 1634/2963 | Remaining: tail-merge direction of the copy-outs, x/y/z copy register rotation, one operator/ still inlined, and the v/heights slot swap. |
+
+### Worked recently; little left without a new idea
+
+- FollowRacer pair
+- SelectRiderPose (fld/mov/mov/fcom scheduling)
+- Motion blends
+- TestBox
+- TintCasterVertices 350/352
+- QuadTree Insert and Remove
+- Scene::ReadAnimations 5289/5335
+- AccumulateContactForces 460/483
+- DistributeContactForce (SIB order)
+- Physics rows close to exact: Scale, the Vehicle constructor, CollisionRelativeFrame, the HullVsHull family, ApplyWheelDriveAndFriction, ResolveContactImpulse, RotatePose, SetMatrixIn and UpdateLeanFromNormal
+
+FAR_MISS_TRIAGE.md "Not worth another attempt" lists rows whose exhaustive
+sweeps ended in a register-allocation diagnosis.
+
+## Hazards
+
+- **Declaration-count windows.** A header edit can move `.rdata$r` COMDAT
+  order through VC6's declaration-count tie-break. Render3D is the known
+  sentinel. VC6 also lays out `.bss` statics by name, so renaming a static can
+  move it; those stay placeholders.
+- **Path-dependent pin.** The SceneManager pin in
+  `tests/fixtures/soultree_attachment_emitters_objects.json` fails in a git
+  worktree. Never repin it from a worktree.
+- **Decorators.** Never put code between `@unittest.skipUnless` and its class.
+  A helper placed there broke CI once (fixed in 006a19ac).
+- **Line endings.** Tracked sources are CRLF. `sed -i` and
+  `tools/decompilation_progress.py` can leave LF behind, so check
+  `git diff --stat` for whole-file churn.
+- **Agent worktrees.** Agents work in `.claude/worktrees/` and deliver
+  `git diff HEAD` patches. Apply each one with `git apply -3`, then regenerate
+  `docs/DECOMPILATION_PROGRESS.md` instead of merging it. One worktree ended up
+  with two headers reverted to old placeholder names from an unknown source, so
+  check `git status` before taking a patch.
+- **Ignored helpers.** `work/tmp-audit/` holds untracked convenience scripts:
+  `win4.sh` runs the sentinel table above, `tests-for.sh` lists the tests that
+  touch a regex, and `objcmp.py`/`percmp.py` diff objects per COMDAT. They are
+  not part of the repo. The commands above are the tracked equivalents.

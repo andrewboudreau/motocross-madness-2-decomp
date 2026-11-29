@@ -18,7 +18,8 @@ do not prove method identity. Prefer UnknownVirtualSlotN/field_0xNN names.
 
 ## Work loop
 
-Start with `make status`, [setup](docs/TOOLCHAIN.md) and
+Start with `make status`, [setup](docs/TOOLCHAIN.md),
+[the last handoff](docs/HANDOFF.md) and
 [current matches/next targets](docs/VC6_MATCHING.md).
 
 1. Select a target with defensible VA and extent. Inspect RTTI/slot, inheritance,

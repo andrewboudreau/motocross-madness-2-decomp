@@ -455,6 +455,9 @@ labels do not yet reflect these results.
 
 ## Next matching campaign
 
+For the state at the last pause (gates, ranked shift-recoverable targets and
+hazards), start with [HANDOFF.md](HANDOFF.md).
+
 The next set should improve both the number of exact bodies and the reliability
 of the progress view. The targets below are a shortlist, not assignments: open
 pull requests may already contain newer candidates than the checked-out branch.
