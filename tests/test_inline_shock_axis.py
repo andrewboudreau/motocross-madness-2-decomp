@@ -175,7 +175,7 @@ class InlineShockAxisTests(unittest.TestCase):
             for folder,source,obj in [('src/krusty2/suspension','Shock.cpp',shock),('src/krusty2/vehicle','Bike.cpp',bike)]:
                 targets = json.loads((ROOT/folder/'targets.json').read_text())
                 selected = [t for t in targets if t['source']==source and t['expect']=='exact']
-                self.assertEqual(len(selected),27 if source=='Shock.cpp' else 52)
+                self.assertEqual(len(selected),27 if source=='Shock.cpp' else 53)
                 for t in selected:
                     report = compare(retail,obj,t['candidate_symbol_contains'],int(t['target_va'],0),
                                      t['target_size'],ROOT/folder/t['bindings'])

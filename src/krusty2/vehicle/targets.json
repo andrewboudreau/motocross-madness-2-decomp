@@ -305,8 +305,8 @@
     "candidate_symbol_contains": "ComputeSlideAngle@Bike",
     "target_va": "0x0040c000",
     "target_size": 1015,
-    "expect": "partial",
-    "notes": "strict 404/1075, aligned 253/292 (candidate 1028). slot 61. driveSlideStepsLeft = fistp(0.75 / fixedStepTime - 0.5) through retail's inline-asm fistp helper (math/FloatToIntFistp.h, docs/INLINE_ASM_FLOATTOINT.md), which also gives the ebp frame; it rounds to nearest-even, where the former (int) cast truncated (one decay step short whenever 0.75 / fixedStepTime had a fraction below one half). The decay block is a helper retail expands per branch and driveSlideAngle is stored by an if/else. The drive-slide products are parenthesised (VC6 /O2 factored hw + hw*c into hw*(c + 1) and reordered the products, 1 ulp from retail at 24-bit in emu case bike_compute_slide_angle). Control flow otherwise decoded and matching.",
+    "expect": "exact",
+    "notes": "exact 1015/1015 (was 404/1028). slot 61. driveSlideStepsLeft = fistp(0.75 / fixedStepTime - 0.5) through retail's inline-asm fistp helper (math/FloatToIntFistp.h, docs/INLINE_ASM_FLOATTOINT.md), which also gives the ebp frame; it rounds to nearest-even, where the former (int) cast truncated. The decay block is a Bike* helper retail expands per branch (decrement first, the add in each arm, hoisted by VC6) and driveSlideAngle is stored by an if/else. The drive-slide products are parenthesised (VC6 /O2 factored hw + hw*c into hw*(c + 1)). Head: parenthesised cross products, the z + (x + y) square magnitude, result = sign; result *= clamped, and |lean| from a copy (each inferred from the bytes and required). Emu case bike_compute_slide_angle clean at 0x27f and 0x7f.",
     "bindings": "Bike.bindings.json"
   },
   {

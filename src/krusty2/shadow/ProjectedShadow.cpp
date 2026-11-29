@@ -735,6 +735,13 @@ void ProjectedShadow::Present()
 // [i + totalVertices], (vertexBuffer + totalVertices)[i], a named index, a float* subscript,
 // (&element)->x, a split `totalVertices = 0;` clear, `c` or `i` at function scope, x/y
 // declared apart or outside the loop (348), count declared before vertices.
+// Probe (2026-11-29): a test the optimiser folds late gives 352/352 at any of several places
+// (`int ok = 1; if (!ok) return;` at the top, after the useLighting `continue`, after GetPart
+// or at the loop top; `if (totalVertices != 0) return;` after the clear), so the order is the
+// known-value-test effect. No wording a programmer would plausibly have written was found:
+// a plain `int ok = 1;`, `if (casterCount <= 0) return;`, the inside-flag spellings and
+// `int i = 0; if (i < count) for ...` stay at 350; null tests of casters or vertexBuffer and
+// a count guard around the loop lose 24-114. Kept as a near miss.
 void ProjectedShadow::TintCasterVertices()
 {
     int totalVertices = 0;

@@ -109,6 +109,23 @@ The 25 functions:
     each decay path. Retail has two identical copies; the old version used a
     `bool decay` flag and one shared copy.
   - `driveSlideAngle` is stored by an if/else instead of a ternary.
+- **`ComputeSlideAngle` exact (2026-11-29).** 1015/1015, emu case
+  `bike_compute_slide_angle` clean at 0x27f and 0x7f. Each change is
+  inferred from the bytes and each is required (dropping any one loses the
+  match):
+  - The decay helper takes the `Bike*` and reads the members in place. It
+    decrements `driveSlideStepsLeft` before the sign test and adds the step
+    in each arm; VC6 hoists the shared add. The reference-parameter helper
+    keeps the old angle on the stack. Forms that decrement inside the arms
+    schedule `dec eax` between `test ah, 1` and its `jne`, which clobbers the
+    flags (a VC6 miscompile, rejected).
+  - The slip-axis cross products are parenthesised as in Math3D
+    `CrossProduct`, and the square magnitude has `QuerySquareMagnitude`'s
+    `z*z + (x*x + y*y)` shape.
+  - `result = sign; result *= clamped;` gives retail's `fxch; fmul st(1)`.
+    Twelve other spellings tried do not.
+  - `|leanAngle|` comes from a copy (`lean < 0.0f ? -lean : lean`), so the
+    home is stored after the `fchs` as in retail.
 - **Frame pragmas removed.** The `#pragma optimize("y", off)` regions are gone
   from `D3DIMSoultreeShadow` slot 30, `TerrainShadow` slot 30,
   `TintCasterVertices` and `IntersectSegment`. The asm block gives the frame

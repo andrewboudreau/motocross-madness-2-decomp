@@ -2099,18 +2099,24 @@ void Bike::SaveBodyOrientation(int)
 }
 
 // Steps the drive slide angle back toward zero.  Retail expands this twice in slot 61,
-// once per decay path (inferred from the bytes: the two copies are identical).
-static inline void BikeDecayDriveSlide(float& angle, float step, int& stepsLeft)
+// once per decay path (inferred from the bytes: the two copies are identical).  It takes
+// the bike and reads the members in place, counts the step down before the sign test and
+// adds the step in each arm: VC6 hoists the shared add above the branch, and only this
+// form schedules the decrement between the add and the status save as retail does.  The
+// reference-parameter helper and the forms that decrement inside the arms either keep
+// the old angle on the stack or move the decrement between `test ah, 1` and its `jne`,
+// where it clobbers the flags (a VC6 scheduling miscompile, never acceptable).
+static inline void BikeDecayDriveSlide(Bike* bike)
 {
-    float old = angle;
-    angle = angle + step;
-    int count = --stepsLeft;
-    if (old < 0.0f) {
-        if (angle > 0.0f || count < 0)
-            angle = 0.0f;
+    --bike->driveSlideStepsLeft;
+    if (bike->driveSlideAngle < 0.0f) {
+        bike->driveSlideAngle += bike->driveSlideAngleStep;
+        if (bike->driveSlideAngle > 0.0f || bike->driveSlideStepsLeft < 0)
+            bike->driveSlideAngle = 0.0f;
     } else {
-        if (angle < 0.0f || count < 0)
-            angle = 0.0f;
+        bike->driveSlideAngle += bike->driveSlideAngleStep;
+        if (bike->driveSlideAngle < 0.0f || bike->driveSlideStepsLeft < 0)
+            bike->driveSlideAngle = 0.0f;
     }
 }
 
@@ -2121,15 +2127,18 @@ float Bike::ComputeSlideAngle(float threshold)
         Tire* rear = rearWheel;
         if (rear->tangentSpeed > 7.0f && rear->tangentSin >= 0.0001f && frontWheel->tangentSin < 0.5f) {
             Vec3 slipAxis;
-            slipAxis.x = rear->frictionDirection.z * rear->rollDirection.y
-                         - rear->frictionDirection.y * rear->rollDirection.z;
-            slipAxis.y = rear->frictionDirection.x * rear->rollDirection.z
-                         - rear->frictionDirection.z * rear->rollDirection.x;
-            slipAxis.z = rear->frictionDirection.y * rear->rollDirection.x
-                         - rear->frictionDirection.x * rear->rollDirection.y;
+            // Parenthesised products as in Math3D CrossProduct, and the square magnitude in
+            // QuerySquareMagnitude's z + (x + y) shape: retail's operand order (inferred
+            // from the bytes; each of the four ComputeSlideAngle forms below is required).
+            slipAxis.x = (rear->frictionDirection.z * rear->rollDirection.y)
+                         - (rear->frictionDirection.y * rear->rollDirection.z);
+            slipAxis.y = (rear->frictionDirection.x * rear->rollDirection.z)
+                         - (rear->frictionDirection.z * rear->rollDirection.x);
+            slipAxis.z = (rear->frictionDirection.y * rear->rollDirection.x)
+                         - (rear->frictionDirection.x * rear->rollDirection.y);
             scratchVector = slipAxis;
             Vec3& v = scratchVector;   // retail reads the copy back through its address
-            float lenSq = v.y * v.y + v.x * v.x + v.z * v.z;
+            float lenSq = v.z * v.z + (v.x * v.x + v.y * v.y);
             if (lenSq != 1.0f) {
                 float len = (float)sqrt(lenSq);
                 if (len < 0.4795f) {
@@ -2138,7 +2147,12 @@ float Bike::ComputeSlideAngle(float threshold)
                         float sign = (scratchVector.y < 0.0f) ? -1.0f : 1.0f;
                         float cap = stepTime * 0.8f;
                         float clamped = (len < cap) ? len : cap;
-                        result = sign * clamped;
+                        // Sign first, then scaled: retail keeps the clamped length on the
+                        // stack under the sign (`fxch; fmul st(1)`), which `sign * clamped`,
+                        // BikeMin, an if-clamp of len and the ternary sign stored straight to
+                        // result (12 spellings) do not give (inferred from the bytes).
+                        result = sign;
+                        result *= clamped;
                         float mag = (result < 0.0f) ? -result : result;
                         if (threshold > mag)
                             result = 0.0f;
@@ -2157,9 +2171,10 @@ float Bike::ComputeSlideAngle(float threshold)
             float halfWheelBase = wheelBase * 0.5f;
             float slide = halfWheelBase + (halfWheelBase * rear->driveShareComplement);
             slide = (((slide * invInertia.y) * stepTime) * rear->driveShareComplement) * rear->driveMagnitude;
-            float absLean = leanAngle;
-            if (absLean < 0.0f)
-                absLean = -absLean;
+            // A copy, then the conditional negate: retail homes |lean| after the fchs, not
+            // before it (inferred from the bytes; the in-place negate and BikeAbs store early).
+            float lean = leanAngle;
+            float absLean = lean < 0.0f ? -lean : lean;
             if (absLean > 0.005f) {
                 slide *= 32.0f;
                 slide = BikeMin(slide, 1.57f);
@@ -2179,12 +2194,12 @@ float Bike::ComputeSlideAngle(float threshold)
                 driveSlideAngle = 0.0f;
             }
         } else if (driveSlideAngle != 0.0f) {
-            BikeDecayDriveSlide(driveSlideAngle, driveSlideAngleStep, driveSlideStepsLeft);
+            BikeDecayDriveSlide(this);
         }
     } else if (anyWheelInContact == 0 || driveSlideAngle == 0.0f) {
         driveSlideAngle = 0.0f;
     } else {
-        BikeDecayDriveSlide(driveSlideAngle, driveSlideAngleStep, driveSlideStepsLeft);
+        BikeDecayDriveSlide(this);
     }
     if (driveSlideAngle != 0.0f)
         return driveSlideAngle;

@@ -362,7 +362,7 @@ misses.
 | Function | Bytes (extent) | Instructions | Evidence | Registration | Nearest `__FILE__` |
 |---|---:|---|---|---|---|
 | `0x00406ae0` | 2359 (registered) | fistp x3 | scan | registered near miss | Bike.cpp |
-| `0x0040c000` | 1015 (registered) | fistp x1 | scan | registered near miss | Bike.cpp |
+| `0x0040c000` | 1015 (registered) | fistp x1 | scan | strict exact (physics runner) | Bike.cpp |
 | `0x00423ef0` | 125 (to padding) | bswap x1, cmp reg,0 x1 | scan + docs (`docs/BITSTRING_READ.md`) | strict exact (calibration) | BlockAllocator.cpp |
 | `0x00446f40` | 1524 (registered) | fistp x6 | scan + docs (`docs/NEAR_MISS_INDEX.md`) | registered near miss | D3DIMSoultreeShadow.cpp |
 | `0x0045ff80` | 1290 (to padding) | mov fs:[4] x1 | scan + docs (`docs/EXCEPTIONHANDLER.md`) | strict exact (calibration) | EventManager.cpp |

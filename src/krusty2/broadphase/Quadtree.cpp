@@ -206,6 +206,8 @@ unsigned int QuadTree::ComputeCode(float x0, float z0, float x1, float z1)
 // they swap the shifts or the flag tests, never the homes), `fresh` folded into
 // `child` (619), `?: 2 : 0` in the index (461), `if (i & 2) cx += cell` forms (43),
 // `(i & 2) ? x + cell : x` (23), mask before cx/cz (304).
+// 2026-11-29: a folded known-value test (`int ok = 1; if (!ok) return;`) at the top, before
+// the loop, at the loop top or before the descent leaves it at 620.
 void QuadTree::Insert(QuadTreeObject* obj, unsigned int code, float y0, float y1)
 {
     if (code == 0xf)
@@ -307,6 +309,13 @@ void QuadTree::UpdateRange(QuadTreeObject* obj, unsigned int code, float y0, flo
 // `parent = 0` as a statement or first in the for-init: 36-46).  Left: VC6 here keeps i
 // in edi and cell in edx where retail reads both from their slots, z lands in esi, and
 // the slot order differs.
+// 2026-11-29 sweep (48 forms), none moves i or cell to their slots: i/bit declared
+// together, apart or at function scope, `bit <<= 1, i++` (177), node/parent/index/level
+// at function scope, `parent = 0` placements, a found flag against
+// `node = kids ? kids[index] : 0; if (!node) break;` (163) or `goto next` (64), and a
+// folded known-value test at four places.  Retail homes i at 0x10, level 0x14, bit 0x18,
+// cell 0x1c, this 0x20, x 0x24, z 0x28 and index 0x2c and zeroes parent in edi early;
+// the difference is VC6's register-allocation weighting of the outer region.
 void QuadTree::Remove(QuadTreeObject* obj, unsigned int code)
 {
     if (code == 0xf)
