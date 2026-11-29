@@ -38,7 +38,7 @@ SteeringControl::SteeringControl(float scale, float t, const Vec3* axisZ, const 
 SteeringControl::~SteeringControl()
 {
     if (node) {
-        GameObject* base = (GameObject*)((char*)node + 0xc);
+        GameObject* base = node;
         base->Release();
         node = 0;
     }

@@ -665,7 +665,9 @@ void SoultreePhysicsBaseObject::ApplyCollisionEvent(int notify, int eventKind, v
 // ---- slot 21 (0x005024f0) -------------------------------------------------------------
 // Local views of objects reached through the attachment records / probe (tier 3 names,
 // offsets decoded from slot 21 only).
-struct SoultreeLightList {          // sceneNode->+0x1bc: count at +0x2c, items from +0x30
+// The model node's D3DIMSoultreeObject::lightManager (+0x1bc): count and items sit where
+// LightManager keeps lightCount (+0x2c) and lights (+0x30).
+struct SoultreeLightList {
     char pad_0x00[0x2c];
     int count;
     struct SoultreeLight* items[1];
@@ -717,7 +719,7 @@ void SoultreePhysicsBaseObject::UpdateAttachmentEffects()
     if (!particleManager || !(particleManager->isEnabled))
         return;
     if (!shadowLight) {
-        SoultreeLightList* list = *(SoultreeLightList**)((char*)sceneNode + 0x1bc);
+        SoultreeLightList* list = (SoultreeLightList*)((D3DIMSoultreeObject*)sceneNode)->lightManager;
         for (int i = 0; i < list->count; i++) {
             SoultreeLight* light = list->items[i];
             if (light->kind == 2 || light->kind == 4)

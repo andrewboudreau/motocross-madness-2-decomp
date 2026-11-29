@@ -86,11 +86,11 @@ extern "C" const GUID DPSPGUID_MODEM;                   // 0x00556800
 
 // TrackGame's settings blocks (see OptionProcs.cpp).
 static inline TrackGameInterfaceOptions* InterfaceOptionsOf(TrackGame* game) {
-    return (TrackGameInterfaceOptions*)((char*)game + 0xc24);
+    return (TrackGameInterfaceOptions*)&game->mode.instrumentOverlayOn;
 }
 
 static inline TrackGameSoundOptions* SoundOptionsOf(TrackGame* game) {
-    return (TrackGameSoundOptions*)((char*)game + 0xf98);
+    return (TrackGameSoundOptions*)&game->mode.cdAudioOn;
 }
 
 static inline TrackGameGraphicsOptions* GraphicsOptionsOf(TrackGame* game) {

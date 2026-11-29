@@ -85,8 +85,8 @@ GameObject* CollisionCharacter::Load(int context, const char* name, const char* 
     collisionObject = new(CC_FILE, 27) CollisionObject(1);
     collisionObject->Configure((void*)context, 1, 0, 1);
     collisionObject->ignoreVegetation = 1;
-    // node + 0x140 is the scene node whose position slot 10 tracks (tier 3)
-    sceneNode = *(SoultreeObject**)((char*)modelNode + 0x140);
+    // the model's first child is the scene node whose position slot 10 tracks (tier 3)
+    sceneNode = modelNode->firstChild;
     GameObject::AppendChild((GraphicsTest*)collisionObject, -1);
     if (colPath && *colPath)
         collisionObject->LoadShape(modelNode, colPath);

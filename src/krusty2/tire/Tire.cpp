@@ -4,6 +4,7 @@
 #include "../../reconstructed/Suspension.h"
 #include "core/SoultreeObject.h"
 #include "math/Vec3.h"
+#include "vehicle/VehicleCore.h"
 #include <float.h>
 #include <math.h>
 
@@ -34,8 +35,8 @@ static void TireCollisionCallback(CollisionObject* self, CollisionObject* other)
     Tire* tire = (Tire*)self->ownerObject;
     int tag = other->ownerType;
     if (tag == 0x64) {
-        // virtual call, vtable offset 0xcc, on other's owner
-        if ((*(int (__fastcall**)(void*))(**(int**)&other->ownerObject + 0xcc))(other->ownerObject))
+        // the other bike's owner (ownerType 100 is KrustyBike's tag); slot 51 (+0xcc)
+        if (((Vehicle*)other->ownerObject)->IsSpawnProtected())
             return;
     } else if (tag == 0x65)
         return;

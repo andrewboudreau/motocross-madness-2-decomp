@@ -5425,3 +5425,61 @@ The whole game was rebuilt with `python tools/build_game.py`.
 objects compared and 0 differing. win4.sh gives Render3D 3173/3173,
 FillFileList 2258/2258, AddCircuitRow 756/756, CreateRacers 13400/13428 and
 ReadLight 2102/2102.
+
+## Raw byte-offset casts retired (2026-11-28)
+
+The `((char*)p + 0xNN)` casts in reconstructed source now name the member
+they reach. Each typed form uses a member that a header already declared. No
+member, size or offset changed. Where the object is a different class than
+the pointer's static type, the cast happens at the use site, as before.
+
+| Site | Old | New | Tier | Evidence |
+|---|---|---|---|---|
+| OptionProcs.cpp, DlgProcs.cpp `InterfaceOptionsOf`/`SoundOptionsOf`/`ControlOptionsOf` | `game + 0xc24`, `+ 0xf98`, `+ 0xfe0` | `&game->mode.instrumentOverlayOn`, `&game->mode.cdAudioOn`, `game->mode.responseSliders` | 2 | `mode` sits at TrackGame +0x578. TrackGame.h already places each block's first member at TrackGameMode +0x6ac, +0xa20 and +0xa68. `GraphicsOptionsOf` already used `&game->mode.displayModeIndex`. |
+| OptionProcs.cpp `UnknownMessagesOf` | `game + 0x19d4` | `MessagesOf`, returning `game->mode.resourceStrings` | 2 | +0x578 + 0x145c. These are the ten 0x80-byte strings that OptMessagesDlg binds to the "Message0".."Message9" edit boxes. The accessor is a static inline with no symbol. |
+| Griddraw.cpp ReadNode | `data + 0x180`, `blockRanges + 0xc0`, `extra + 0x40` | `data + 1`, `(GridBlockRange*)blockRanges + 16`, `extra + 1` | 2 | One 0x540-byte DebugCalloc holds the 0x180-byte GridNodeDrawData, sixteen 12-byte GridBlockRanges, the 0x40-byte GridNodeExtra and its sixteen 0x2c-byte GridBlockRecords. The 0x1c0 block has no ranges. |
+| Griddraw.cpp WalkVisibleQuadrants | `vertexBuffer + 0xc`, `0x20` | `&((GridVertex*)vertexBuffer)->nx`, `sizeof(GridVertex)` | 2 | LightVertices takes the normals and the stride of the 32-byte GridVertex. |
+| Vehicle.cpp ApplyCollisionEvent | `other + 0x10a` | `other->asleep` | 2 | SoultreePhysicsBaseObject +0x10a. Bike.cpp and SoulTreePhysics.cpp already spell the same store. |
+| Vehicle.cpp AddWheel | `wheel + 0xb8` | `&wheel->contactPoint` | 2 | VehicleWheel +0xb8, the CollisionPoint base of Tire. |
+| Bike.cpp ApplyCollisionEvent (kind 100) | `*(int*)(other + 0x3bc)` | `(int)other->modelNode` | 2 | D3DIMSoultreeCharacter (+0x21c) `modelNode` (+0x1a0). Vehicle.cpp reads it the same way. |
+| Vehicle.cpp, Bike.cpp ApplyCollisionEvent (kind 0x69) | `body + 0x34`, `body + 0x40` | `CarProcedural::carModel`, `pathVelocity` | 2 | QuarryStuntEvent tags the car's body collider with `SetOwner(car, 0x69)`, so the event's owner (+0x60) is the CarProcedural. |
+| Vehicle.cpp, Bike.cpp ApplyCollisionEvent (kind 0x2711) | `body + 0x1a0`, `body + 0x224` | `CollisionCharacter::modelNode`, `nodeVelocity` | 2 | CollisionCharacter::Load tags its collider with `SetOwner(this, 0x2711)`. |
+| SoulTreePhysics.cpp UpdateAttachmentEffects | `sceneNode + 0x1bc` | `((D3DIMSoultreeObject*)sceneNode)->lightManager` | 2 | D3DIMSoultreeObject +0x1bc is the LightManager. The local SoultreeLightList view stays, because its count (+0x2c) and items (+0x30) are LightManager's lightCount and lights, and `shadowLight` keeps its view type in SoultreePhysicsBaseObjectCore.h. |
+| SteeringControl.cpp destructor | `(GameObject*)((char*)node + 0xc)` | `GameObject* base = node` | 2 | SoultreeObject : QuadTreeObject (0xc bytes), GameObject. The one-line `node->Release()` gives the same code. It drops a line record from the destructor's `.lf`, though, so objcmp reports the object as different. |
+| CollisionCharacter.cpp Load | `modelNode + 0x140` | `modelNode->firstChild` | 2 | SoultreeObject +0x140. |
+| ConstraintMethodCollisionModel.cpp ConstraintContactCallback | `*(PhysicsBody**)(other + 0xc4)` | `((ConstraintMethodCollisionModel*)other)->body` | 3 | The class is inferred from the layout. A kind-0x3ea object carries a PhysicsBody pointer at +0xc4, the same as this class's `body`. No retail store of 0x3ea to `ownerType` was found. |
+| Quadtree.cpp QuadTreeNode::Grow | `node + 0x14` | `node + 1` | 2 | The 0x14-byte node is reallocated to 0x24 bytes, so its four child pointers sit right after it. |
+| CollisionPoint.cpp CollisionRefreshContact | `*(char**)(surfaceOwner + 0xa4)` then `+ 0x3a0` | `((Scene*)surfaceOwner)->environment->surfaceFriction[]` | 2 | Bike's loader passes `track` and Scene's loader passes `this` as the owner. Scene +0xa4 is the SceneEnvironment, and +0x3a0 is its `surfaceFriction[8]`. `surfaceType &= 7` keeps the index in range. |
+| Tire.cpp TireCollisionCallback | `__fastcall` call through `vtable + 0xcc` | `((Vehicle*)other->ownerObject)->IsSpawnProtected()` | 2 | Kind 100 is KrustyBike's tag. Vehicle slot 51 (+0xcc) returns `spawnProtected`. Bike.cpp's callback makes the same call. |
+
+The typed forms needed four new includes: CarProcedural.h and
+CollisionCharacter.h in Vehicle.cpp and Bike.cpp, SceneManager.h in
+CollisionPoint.cpp, and VehicleCore.h in Tire.cpp. Including Vehicle.h in
+Tire.cpp fails because Math3D.h's `kVec3*` clash with Tire.cpp's own. Each
+include is a declaration change in its unit, so the whole game was compared.
+
+Still raw, with the reasons:
+
+- `TireContactOwner` (Tire.cpp), `BikeKindParty`/`BikeBodyObj` (Bike.cpp)
+  and `UnknownEventPlayerMessage` (EventManager.cpp) are views over several
+  owner or message classes. They are not single casts.
+- Camera.cpp `((float*)viewport)[4..5]` is D3DVIEWPORT7's dvMinZ/dvMaxZ in an
+  `int viewport[6]`. Typing it would change the declaration.
+- GameUi.cpp's `((int*)position)[0..1]` reads a point passed as an `int`
+  argument, so the fix would be a signature change.
+- Net.cpp and NetThread.cpp's `*(short*)(message + 2)` and similar reads,
+  and the pixel indexing in EcoSystem.cpp and GameUi.cpp, parse byte
+  buffers. They are not member accesses.
+- The remaining `Unknown*` names keep the reasons given in the Wave 28 table
+  and the 2026-11-28 destructor-slot section. No new RTTI, vtable,
+  constructor or string evidence was found for them. The static and global
+  types (`UnknownKrustyUIVector`, `UnknownSoultreeStaticVector`,
+  `UnknownVisibilityStatic`, `UnknownFilterKeys`) also appear in decorated
+  symbol names.
+
+### Proof
+
+The whole game was built before and after with `python tools/build_game.py`.
+`work/tmp-audit/objcmp.py --norm` reports 251 compared and 0 differing.
+win4.sh gives 3173/3173, 2258/2258, 756/756, 13400/13428 and 2102/2102.
+audit_bindings reports 14,506 bindings and 0 findings.

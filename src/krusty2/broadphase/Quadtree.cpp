@@ -667,7 +667,7 @@ void QuadTree::EndQuery()
 QuadTreeNode* QuadTreeNode::Grow()
 {
     QuadTreeNode* node = (QuadTreeNode*)DebugRealloc(this, 0x24, __FILE__, 0x690);
-    node->children = (QuadTreeNode**)((char*)node + 0x14);
+    node->children = (QuadTreeNode**)(node + 1);
     node->children[0] = 0;
     node->children[1] = 0;
     node->children[2] = 0;

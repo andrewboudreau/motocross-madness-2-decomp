@@ -14,6 +14,8 @@
 #include "../../reconstructed/Suspension.h"
 #include "../../reconstructed/ParticleEmitters.h"
 #include "../../reconstructed/LightEmitter.h"
+#include "../../reconstructed/CarProcedural.h"
+#include "motion/CollisionCharacter.h"
 
 
 static inline float BikeMin(float a, float b) { return a < b ? a : b; }
@@ -1655,7 +1657,7 @@ void Bike::ApplyCollisionEvent(int notify, int eventKind, void* event)
         otherInvInertia = other->crashState ? other->shapeInvInertia : other->invInertia;
         hasBody = 1;
         otherVel = &other->velocity;
-        otherNode = *(int*)((char*)other + 0x3bc);
+        otherNode = (int)other->modelNode;
         otherArm = ((BikeContactSet*)collisionObject)->hitPoint - other->position;
         otherAngVel = &other->angularVelocity;
         if (other->position.y - position.y > 1.5f)
@@ -1713,12 +1715,12 @@ void Bike::ApplyCollisionEvent(int notify, int eventKind, void* event)
         }
         break;
     case 0x69: {
-        char* obj = (char*)((BikeCollisionEvent*)event)->otherBody;
-        otherNode = *(int*)(obj + 0x34);
+        CarProcedural* car = (CarProcedural*)((BikeCollisionEvent*)event)->otherBody;
+        otherNode = (int)car->carModel;
         otherWorldAngVel = kVec3Zero; otherInvInertia = kVec3Zero; otherArm = kVec3Zero;
         angScale = Vec3(1.0f, 1.0f, 1.0f);
         otherInvMass = 0.0f;
-        otherVel = (Vec3*)(obj + 0x40);
+        otherVel = (Vec3*)&car->pathVelocity;
         otherAngVel = 0;
         hasBody = 1;
         break;
@@ -1756,12 +1758,12 @@ void Bike::ApplyCollisionEvent(int notify, int eventKind, void* event)
         break;
     }
     case 0x2711: {
-        char* obj = (char*)((BikeCollisionEvent*)event)->otherBody;
-        otherNode = *(int*)(obj + 0x1a0);
+        CollisionCharacter* character = (CollisionCharacter*)((BikeCollisionEvent*)event)->otherBody;
+        otherNode = (int)character->modelNode;
         otherWorldAngVel = kVec3Zero; otherInvInertia = kVec3Zero; otherArm = kVec3Zero;
         angScale = Vec3(1.0f, 1.0f, 1.0f);
         otherInvMass = 0.0f;
-        otherVel = (Vec3*)(obj + 0x224);
+        otherVel = &character->nodeVelocity;
         otherAngVel = 0;
         hasBody = 1;
         break;

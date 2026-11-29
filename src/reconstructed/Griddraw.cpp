@@ -313,10 +313,12 @@ DrawableGridNode* DrawableGridNode::ReadNode(FileStream* stream, int loadChildre
     stream->Read(words, 4, 16);
     for (i = 0; i < 16; i++) {
         if ((words[i] & 0xfffe) != 0xfffe) {
+            // One block: the draw data, sixteen GridBlockRanges, the
+            // GridNodeExtra and its sixteen GridBlockRecords.
             data = (GridNodeDrawData*)DebugCalloc(1, 0x540, __FILE__, 687);
-            data->blockRanges = (char*)data + 0x180;
-            extra = (GridNodeExtra*)((char*)data->blockRanges + 0xc0);
-            extra->blockRecords = (GridBlockRecord*)((char*)extra + 0x40);
+            data->blockRanges = data + 1;
+            extra = (GridNodeExtra*)((GridBlockRange*)data->blockRanges + 16);
+            extra->blockRecords = (GridBlockRecord*)(extra + 1);
             for (int j = 0; j < 16; j++) {
                 extra->blockRecords[j].textureReference = words[j];
                 extra->blockRecords[j].texture = 0;
@@ -326,7 +328,7 @@ DrawableGridNode* DrawableGridNode::ReadNode(FileStream* stream, int loadChildre
     }
     data = (GridNodeDrawData*)DebugCalloc(1, 0x1c0, __FILE__, 698);
     data->blockRanges = 0;
-    extra = (GridNodeExtra*)((char*)data + 0x180);
+    extra = (GridNodeExtra*)(data + 1);
     extra->blockRecords = 0;
 allocated:
     extra->textureReference = header;
@@ -546,7 +548,7 @@ int DrawableGridNode::WalkVisibleQuadrants(int x, int z, int size, int quad)
         data->b1 = 0;
         if (data->b2)
             terrain->vertexSink->LightVertices(terrain->transform, data->vertexCount,
-                (char*)data->vertexBuffer + 0xc, data->vertexBuffer, 0x20, 0);
+                &((GridVertex*)data->vertexBuffer)->nx, data->vertexBuffer, sizeof(GridVertex), 0);
     }
     if (parent)
         ((DrawableGridNode*)parent)->data->childTriangleCount += data->childTriangleCount + data->triangleCount;

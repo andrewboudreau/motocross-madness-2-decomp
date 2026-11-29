@@ -92,7 +92,7 @@ void ConstraintContactCallback(CollisionObject* self, CollisionObject* other)
     ConstraintMethodCollisionModel* model = (ConstraintMethodCollisionModel*)self;
     ConContactRecord* rec = (ConContactRecord*)model->contactRecord;
     if (other->ownerType == 0x3ea)
-        model->ApplyContactImpulse(*(PhysicsBody**)((char*)other + 0xc4), rec->t, rec->contactOffset, rec->contact,
+        model->ApplyContactImpulse(((ConstraintMethodCollisionModel*)other)->body, rec->t, rec->contactOffset, rec->contact,
                                    rec->contactNormal);
     else
         model->ApplyContactImpulse(0, rec->t, rec->contactOffset, rec->contact, rec->contactNormal);

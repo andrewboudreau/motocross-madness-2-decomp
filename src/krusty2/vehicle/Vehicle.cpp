@@ -15,6 +15,8 @@
 #include "../../reconstructed/SceneManager.h"
 #include "../../reconstructed/InputModifier.h"
 #include "../../reconstructed/DIKeyCodes.h"
+#include "../../reconstructed/CarProcedural.h"
+#include "motion/CollisionCharacter.h"
 
 void Vehicle::UpdateMass(float extraWeight)
 {
@@ -1269,10 +1271,10 @@ void Vehicle::ApplyCollisionEvent(int notify, int eventKind, void* event)
         break;
     case 0x69: {
         otherInvMass = 0;
-        char* body = (char*)((VehicleCollisionEvent*)event)->otherBody;
-        otherNode = *(int*)(body + 0x34);
+        CarProcedural* car = (CarProcedural*)((VehicleCollisionEvent*)event)->otherBody;
+        otherNode = (int)car->carModel;
         otherArm = kVec3Zero; otherWorldAngVel = kVec3Zero; otherInvInertia = kVec3Zero;
-        otherVel = (Vec3*)(body + 0x40);
+        otherVel = (Vec3*)&car->pathVelocity;
         otherAngVel = 0;
         angScale = VehOnes();
         hasBody = 1;
@@ -1280,10 +1282,10 @@ void Vehicle::ApplyCollisionEvent(int notify, int eventKind, void* event)
     }
     case 0x2711: {
         otherInvMass = 0;
-        char* body = (char*)((VehicleCollisionEvent*)event)->otherBody;
-        otherNode = *(int*)(body + 0x1a0);
+        CollisionCharacter* character = (CollisionCharacter*)((VehicleCollisionEvent*)event)->otherBody;
+        otherNode = (int)character->modelNode;
         otherArm = kVec3Zero; otherWorldAngVel = kVec3Zero; otherInvInertia = kVec3Zero;
-        otherVel = (Vec3*)(body + 0x224);
+        otherVel = &character->nodeVelocity;
         otherAngVel = 0;
         angScale = VehOnes();
         hasBody = 1;
@@ -1301,7 +1303,7 @@ void Vehicle::ApplyCollisionEvent(int notify, int eventKind, void* event)
                             otherVel, &otherWorldAngVel, &otherArm, &otherInvInertia, otherAngVel,
                             otherVelOrNull, &otherInvMass, 1.0f);
         if (other) {
-            *((char*)other + 0x10a) = 0;
+            other->asleep = 0;
             float len2 = VehLen2(*otherVel);
             other->linearSpeed = (len2 == 1.0f) ? 1.0f : (float)sqrt(len2);
             other->worldAngularVelocity = other->sceneNode->LocalToWorldDirection(*otherAngVel);
@@ -1762,7 +1764,7 @@ int Vehicle::AddWheel(VehicleWheel* wheel, int contactThreshold, int primaryAux,
         wheel->secondaryAux = secondaryAux;
         wheel->aux = aux;
         wheelList[wheelCount] = wheel;
-        void* contact = wheel ? (char*)wheel + 0xb8 : 0;
+        void* contact = wheel ? &wheel->contactPoint : 0;
         VehAddContact(collisionPointCapacity, collisionPoints, contactThreshold, &collisionPointCount, contact);
         wheelCount++;
         if (aux)

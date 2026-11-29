@@ -658,12 +658,12 @@ void OptMessagesDlg::HandleEvent(DialogEvent* event)
 // TrackGame's settings blocks (see OptionProcs.h).
 static inline TrackGameInterfaceOptions* InterfaceOptionsOf(TrackGame* game)
 {
-    return (TrackGameInterfaceOptions*)((char*)game + 0xc24);
+    return (TrackGameInterfaceOptions*)&game->mode.instrumentOverlayOn;
 }
 
 static inline TrackGameSoundOptions* SoundOptionsOf(TrackGame* game)
 {
-    return (TrackGameSoundOptions*)((char*)game + 0xf98);
+    return (TrackGameSoundOptions*)&game->mode.cdAudioOn;
 }
 
 static inline TrackGameGraphicsOptions* GraphicsOptionsOf(TrackGame* game)
@@ -673,7 +673,7 @@ static inline TrackGameGraphicsOptions* GraphicsOptionsOf(TrackGame* game)
 
 static inline TrackGameControlOptions* ControlOptionsOf(TrackGame* game)
 {
-    return (TrackGameControlOptions*)((char*)game + 0xfe0);
+    return (TrackGameControlOptions*)game->mode.responseSliders;
 }
 
 static inline TrackGameGarageOptions* GarageOptionsOf(TrackGame* game)
@@ -681,9 +681,9 @@ static inline TrackGameGarageOptions* GarageOptionsOf(TrackGame* game)
     return (TrackGameGarageOptions*)game->mode.garageOptions;
 }
 
-static inline char (*UnknownMessagesOf(TrackGame* game))[128]
+static inline char (*MessagesOf(TrackGame* game))[128]
 {
-    return (char (*)[128])((char*)game + 0x19d4);
+    return game->mode.resourceStrings;
 }
 
 // 0x004b4280
@@ -697,7 +697,7 @@ void OptionsDlg::HandleEvent(DialogEvent* event)
         g_EditedSoundSettings = *SoundOptionsOf(game);
         g_EditedGraphicsSettings = *GraphicsOptionsOf(game);
         g_EditedControlSettings = *ControlOptionsOf(game);
-        memcpy(g_EditedMessages, UnknownMessagesOf(game), sizeof(g_EditedMessages));
+        memcpy(g_EditedMessages, MessagesOf(game), sizeof(g_EditedMessages));
         gameSettingsPage = 0;
         graphicsPage = 0;
         soundPage = 0;
@@ -802,7 +802,7 @@ void OptionsDlg::HandleEvent(DialogEvent* event)
             g_EditedSoundSettings = *SoundOptionsOf(game);
             g_EditedGraphicsSettings = *GraphicsOptionsOf(game);
             g_EditedControlSettings = *ControlOptionsOf(game);
-            memcpy(g_EditedMessages, UnknownMessagesOf(game), sizeof(g_EditedMessages));
+            memcpy(g_EditedMessages, MessagesOf(game), sizeof(g_EditedMessages));
             if (gameSettingsPage)
                 gameSettingsPage->UpdateBoundValues(0);
             if (graphicsPage)
@@ -840,7 +840,7 @@ void OptionsDlg::HandleEvent(DialogEvent* event)
         *SoundOptionsOf(g_TrackGame) = g_EditedSoundSettings;
         *GraphicsOptionsOf(g_TrackGame) = g_EditedGraphicsSettings;
         *ControlOptionsOf(g_TrackGame) = g_EditedControlSettings;
-        memcpy(UnknownMessagesOf(g_TrackGame), g_EditedMessages, sizeof(g_EditedMessages));
+        memcpy(MessagesOf(g_TrackGame), g_EditedMessages, sizeof(g_EditedMessages));
         guiManager->uiAnimations = g_EditedGameSettings.uiAnimations;
         if (parentDialog)
             parentDialog->animatesControls = g_EditedGameSettings.uiAnimations;

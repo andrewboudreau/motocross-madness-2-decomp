@@ -17,6 +17,7 @@
 #include "../../reconstructed/Matrix4.h"
 #include "core/SoultreeObject.h"
 #include "broadphase/Terrain.h"
+#include "../../reconstructed/SceneManager.h"
 
 // Same canonical dot declaration as Math3D.h, without its per-unit vector initializers.
 float Vec3DotCall(const Vec3* a, const Vec3* b);
@@ -317,9 +318,9 @@ static inline void CollisionRefreshContact(CollisionPoint* p, Terrain* terrain, 
     if (p->inContact)
         ++*penetrating;
     if (p->surfaceOwner) {
-        // surfaceOwner -> object whose +0xa4 table holds per-surface grip values at +0x3a0 (tier 3).
-        char* table = *(char**)(p->surfaceOwner + 0xa4);
-        p->surfaceGrip = ((float*)(table + 0x3a0))[(unsigned char)p->surfaceType];
+        // surfaceOwner is the track Scene (AddCollisionPoint's last argument); its environment
+        // holds the per-zone grip.
+        p->surfaceGrip = ((Scene*)p->surfaceOwner)->environment->surfaceFriction[(unsigned char)p->surfaceType];
     } else {
         p->surfaceGrip = 1.0f;
     }
