@@ -13,7 +13,9 @@
 // with all relocations resolved (Motnctrl.bindings.json) unless marked `Not exact`: the text
 // .VUE loader 0x004a5e40, slot 7 0x004a70c0 and its helper RotatePose 0x004a7dc0 (moved in from
 // their sample).  Slot 7's other helper PoseRotation 0x004a7fd0, the out-of-line ClampFloat
-// 0x004a8440 and the CharacterPose constructor 0x004a8930 (slot 7's pose temporaries) are exact.
+// 0x004a8440 and the CharacterPose constructor 0x004a8930 (the implicit inline constructor, which
+// VC6 emits out of line where pose temporaries lose the inline budget; 15 retail calls, all in
+// this unit) are exact.
 // The three phase samplers 0x004a8bf0 (exact), 0x004a8c50 and 0x004a9050 (not exact) moved in
 // from samples/physics/motion in retail order; they round with the inline-asm fistp helper.
 #include <stdio.h>
@@ -1149,8 +1151,14 @@ void Character::ApplyMotionAtPhase(int handle, float phase)
 // body (retail has no out-of-line copy; `inline` gives the same 22 calls in place).  0x004a9050
 // expands the same retail inline twice; its copy BlendFirst4 below differs only in the pose
 // locals and kept sums that reproduce retail's constructor calls there, so the two cannot be
-// one definition without changing one caller's bytes. Audited 2026-11-11: no behavioural difference. Left:
-// retail's two CharacterPose constructor calls (0x004a8930).
+// one definition without changing one caller's bytes. Audited 2026-11-11: no behavioural difference.
+// Each unused weighted sum has its own three temporaries, as retail gives every operator result
+// of the sums its own slot (0x004a8f31..0x004a8fc2: nine distinct addresses).
+// Left: retail's two CharacterPose constructor calls (0x004a8930).  They are budget evidence,
+// not an out-of-line constructor: retail's first interpolation here is the inline expansion of
+// InterpolatePose itself (the first of its three call sites expands, the other two call
+// 0x004a8470; 0x004a9050 likewise expands two of seven and slot 7 two of five), and the
+// expansion's own pose locals lose the inline budget.  See docs/CHARACTER_MOTION_BLEND.md.
 static inline void BlendFirst(CharacterPose* a, CharacterPose* b, CharacterPose* out, float t)
 {
     if (t < 0.0f) t = 0.0f;
@@ -1167,14 +1175,14 @@ static inline void BlendFirst(CharacterPose* a, CharacterPose* b, CharacterPose*
         Vec3ScaleCall(&sp, Vec3SubtractCall(&dp, &b->position, &a->position), t));
     Vec3 axisX = CrossProductCall(out->axisZ, out->axisY);
     out->axisY = CrossProductCall(axisX, out->axisZ);
-    Vec3 wa, wb, sum;
-    Vec3AddCall(&sum, Vec3ScaleCall(&wa, &a->axisZ, s), Vec3ScaleCall(&wb, &b->axisZ, t));
-    Vec3AddCall(&sum, Vec3ScaleCall(&wa, &a->axisY, s), Vec3ScaleCall(&wb, &b->axisY, t));
-    Vec3AddCall(&sum, Vec3ScaleCall(&wa, &a->position, s), Vec3ScaleCall(&wb, &b->position, t));
+    Vec3 waz, wbz, sumz, way, wby, sumy, wap, wbp, sump;
+    Vec3AddCall(&sumz, Vec3ScaleCall(&waz, &a->axisZ, s), Vec3ScaleCall(&wbz, &b->axisZ, t));
+    Vec3AddCall(&sumy, Vec3ScaleCall(&way, &a->axisY, s), Vec3ScaleCall(&wby, &b->axisY, t));
+    Vec3AddCall(&sump, Vec3ScaleCall(&wap, &a->position, s), Vec3ScaleCall(&wbp, &b->position, t));
 }
 
 // owner: bracket only
-// Not exact (strict 102/1011, 982 compiled; docs/CHARACTER_MOTION_BLEND.md): 0x004a8c50 blends
+// Not exact (strict 112/1011, 988 compiled; docs/CHARACTER_MOTION_BLEND.md): 0x004a8c50 blends
 // two motions sampled at 'phase'.  Both frame indices are rounded with retail's inline-asm fistp
 // helper (math/FloatToIntFistp.h; docs/INLINE_ASM_FLOATTOINT.md), which also gives the method
 // its ebp frame.
@@ -1230,7 +1238,10 @@ static __forceinline void BlendFirst4(CharacterPose* a, CharacterPose* b, Charac
         Vec3ScaleCall(&sp, Vec3SubtractCall(&dp, &b->position, &a->position), t));
     Vec3 axisX = CrossProductCall(out->axisZ, out->axisY);
     out->axisY = CrossProductCall(axisX, out->axisZ);
-    // Unused weighted sums (retail computes them; nothing reads linear afterwards).
+    // Unused weighted sums (retail computes them; nothing reads linear afterwards).  Retail's two
+    // expansions give each operator result its own slot (0x004a9437..0x004a94ce and
+    // 0x004a96d8..0x004a97a3, nine distinct addresses each), but nine temporaries here measured
+    // strict 109 (aligned 504/677) against 146 (aligned 472/677) for these three, so they stay.
     Vec3 wa, wb, sum;
     linear.axisZ = *Vec3AddCall(&sum, Vec3ScaleCall(&wa, &a->axisZ, s), Vec3ScaleCall(&wb, &b->axisZ, t));
     linear.axisY = *Vec3AddCall(&sum, Vec3ScaleCall(&wa, &a->axisY, s), Vec3ScaleCall(&wb, &b->axisY, t));
@@ -1245,7 +1256,9 @@ static __forceinline void BlendFirst4(CharacterPose* a, CharacterPose* b, Charac
 // sites; plain `inline` gets only the first expansion within VC6's inline budget, so it is
 // __forceinline.  Retail calls CharacterPose's constructor (0x004a8930) for the inline's pose
 // locals three times in the first expansion and four in the second (strong inference: four
-// declared poses); here every constructor inlines.
+// declared poses; retail's second expansion stores the sums into the one at ebp-0x13c, +8/+0x14/
+// +0x20); here every constructor inlines.  Retail's two expansions are of InterpolatePose
+// itself, whose last five sites call 0x004a8470 (docs/CHARACTER_MOTION_BLEND.md).
 void Character::ApplyFourMotionBlendAtPhase(int aHandle, int bHandle, int cHandle, int dHandle,
                                   float phase, float weight, float lean)
 {

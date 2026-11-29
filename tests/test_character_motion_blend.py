@@ -173,7 +173,7 @@ class CharacterMotionBlendTests(unittest.TestCase):
             compile_file('src/reconstructed/CrossProduct.cpp', 'cross')
             compile_file('tests/fixtures/character_motion_blend_compare.cpp', 'fixture', ('/Od', '/Op'))
             # BlendFirst is inlined into the method, as retail expands the first interpolation in place.
-            self.assertEqual(complete(candidate, SYMBOL)[1], 982)
+            self.assertEqual(complete(candidate, SYMBOL)[1], 988)
             self.assertFalse([symbol for symbol in candidate.symbols if symbol.name.startswith('?BlendFirst@@')])
             # FloatToIntFistp (src/krusty2/math/FloatToIntFistp.h) expands retail's two inline
             # fistp conversions in place; no conversion helper or __ftol remains.

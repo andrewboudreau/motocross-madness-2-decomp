@@ -2,9 +2,33 @@
 
 `Character::ApplyMotionBlendAtPhase(int, int, float, float)` is a reviewed-nonexact source implementation. The complete retail body is 1,011 bytes, ending with RET 16 at 0x004a9040..0x004a9042. The following 13 NOPs precede the next function at 0x004a9050. Every decoded branch stays inside that extent. Method naming and original translation-unit ownership remain provisional.
 
-Authentic VC6 emits a 982-byte method with no extra compiler flag (the private first-interpolation helper `BlendFirst` is `inline` and expands in place, as retail's does). Both frame indices are rounded with retail's inline-asm helper `FloatToIntFistp` ([INLINE_ASM_FLOATTOINT](INLINE_ASM_FLOATTOINT.md)), which also gives the method retail's EBP frame; it replaced a 368-byte out-of-line conversion helper compiled with `/QIfist`. The missing CharacterPose constructor calls (retail calls 0x004a8930 twice) still change code layout and stack allocation. Before `BlendFirst` was inlined, the method was 441 bytes plus a 652-byte out-of-line helper; inlining raised match_one's aligned instructions from 34 to 128 of 341 without changing any harness result. No production source contains copied retail instructions or retail dispatch.
+Authentic VC6 emits a 988-byte method (strict 112/1011, aligned 296/341) with no extra compiler flag (the private first-interpolation helper `BlendFirst` is `inline` and expands in place, as retail's does). Both frame indices are rounded with retail's inline-asm helper `FloatToIntFistp` ([INLINE_ASM_FLOATTOINT](INLINE_ASM_FLOATTOINT.md)), which also gives the method retail's EBP frame; it replaced a 368-byte out-of-line conversion helper compiled with `/QIfist`. The missing CharacterPose constructor calls (retail calls 0x004a8930 twice) still change code layout and stack allocation. Before `BlendFirst` was inlined, the method was 441 bytes plus a 652-byte out-of-line helper; inlining raised match_one's aligned instructions from 34 to 128 of 341 without changing any harness result. No production source contains copied retail instructions or retail dispatch.
 
 Retail's two 0x004a8930 calls sit right after the hasPose store at the top of the pose loop, the same shape as Motnctrl.cpp's BlendPose7 unused locals. Tried and rejected (linked masked score 0.793 unchanged unless noted): one to four unused CharacterPose locals in the call-form `BlendFirst` (VC6 still emits no constructor call) and `BlendFirst` rewritten in BlendPose7's operator form (0.575, 390 instructions).
+
+`BlendFirst`'s three unused weighted sums give each operator result its own temporary (nine Vec3 locals), because retail's scale/add calls at 0x004a8f31..0x004a8fc2 pass nine distinct stack addresses; reusing three temporaries scored strict 102. The same change in 0x004a9050's `BlendFirst4` (whose retail expansions also use nine distinct slots each) scored strict 109 against 146 (aligned 504 against 472 of 677), so it was not kept there.
+
+## CharacterPose constructor and the shared inline
+
+0x004a8930 (`mov eax, ecx; ret`, exact in config/vc6_calibration.json) is CharacterPose's implicit constructor, non-trivial only because `Vec3() {}` is user-declared. All 15 retail calls are in Motnctrl.cpp's extent: slot 7 0x004a70c0 (0x004a71ef, 0x004a71fb, 0x004a77f1, 0x004a77fd, 0x004a7809, 0x004a7815), this method (0x004a8dc7, 0x004a8dd2) and 0x004a9050 (0x004a92b0, 0x004a92bb, 0x004a92c6, 0x004a9546, 0x004a9551, 0x004a955c, 0x004a9567). The only other aligned `8b c1 c3` body, 0x0051eae0 (ChatInput::GetLine), is a separate copy, so the body is not folded across units. Confirmed by compilation: a declared, out-of-line `CharacterPose()` defined in Motnctrl.cpp is wrong. AdvanceMotion 0x004a6bb0 and InterpolatePose 0x004a8470 construct their pose locals without a call, and that variant drops AdvanceMotion from exact 1293/1293 to 164/1295. An explicitly `inline` constructor defined later in the unit is byte-identical to the implicit one. So retail's calls are the inline constructor emitted out of line once the caller's inline budget ([VC6_INLINE_BUDGET](VC6_INLINE_BUDGET.md)) runs out.
+
+Strong inference: retail's first interpolation here, 0x004a9050's two, and slot 7's BlendPose7/BlendPose7B are in-place expansions of one inline function, InterpolatePose. The evidence is that each caller expands its first site or sites and calls the out-of-line copy 0x004a8470 for the rest. This method expands 1 of 3 sites, 0x004a9050 2 of 7, slot 7 2 of 5 and AdvanceMotion 1 of 1. The expansions call 0x005087b0 for normalisation (InterpolatedUnitVector out of line). The expansions' pose locals are where the constructor calls come from:
+
+- This method: two calls.
+- 0x004a9050: three calls in the first expansion and four in the second.
+- The second four-pose expansion stores the weighted sums into its first pose, at ebp-0x13c, +8/+0x14/+0x20.
+
+One caveat: the harness's first negative control (below) shows that the current InterpolatePose body, substituted here, differs from retail at PC24.
+
+Making InterpolatePose `inline` and using it for every site was measured (2026-11-29, strict/aligned):
+
+- With two pose locals: this method 103/1011, aligned 333/341 (8 differences, 1 constructor call, frame 0x1f8).
+- With three pose locals: 123/1011, aligned 337/341 (5 differences, retail's 2 calls and frame 0x224). But 0x004a8470 itself drops from exact to 138/1205.
+- Any pose-local count other than two (1 to 4, leading or trailing) breaks exact 0x004a8470.
+- With two, also unifying 0x004a9050 and slot 7 gives 147/2138 and 164/3934, against 307/3333 for slot 7 today.
+- A separate inline copy of InterpolatePose's body as `BlendFirst` scores 31-52 strict.
+
+So the unification that would explain all three callers cannot land without losing InterpolatePose and slot 7. The near miss is the budget split between the expansion's pose locals and the failed InterpolatePose sites.
 
 ## Receiver and call boundary
 
