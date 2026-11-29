@@ -76,7 +76,9 @@ PARTIAL = (
     # renumbers it again ($L9485 -> $L9378); the body bytes and the other 64
     # relocation records are identical. The option-record and PeakHold folds
     # (TrackGame.h, TextureMapManager.h) renumber the EH label once more.
-    ('?Load@Terrain@@', 2117, '62d6c3627ce15edb7a5d0000eb113eb75cbd5a2f984dd2a4e2675a199fd21317'),
+    # Including DIKeyCodes.h for the debug-key tests renumbers it again; the
+    # body bytes and the other 64 relocation records are identical.
+    ('?Load@Terrain@@', 2117, '537f0d88ee6d8529f046ab1fb14090eafccfb827b8a3555a878e41fd9280d013'),
     # Intentional cell-conversion repair, verified at the actual first-cell
     # boundary in test_terrain_cell_conversion; full interpolation remains partial.
     # The sampler, dot and triangle provider names are now canonical, with
