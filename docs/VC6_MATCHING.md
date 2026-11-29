@@ -751,6 +751,16 @@ Register choice:
   ([SCENEMANAGER](SCENEMANAGER.md)) it closed the function together with one
   function-scope counter shared by two loops, which gives retail's single
   counter slot; neither alone was enough.
+- Induction pointers retail sets up after the loop guard (`test; jle` and
+  then the `lea`s): write the loop indexed (`outcodes[n]`, `points[n]`) and
+  VC6 strength-reduces it as retail; walking pointers are set up before the
+  guard. Where retail re-reads `mesh->indices` or `mesh->vertices` per use,
+  read in place: cached `i0..i2` index locals reverse the index registers and
+  a `src` element pointer spills the mesh. `k <= count - 3` gives retail's
+  `lea eax, [edx - 3]; jl` and trip count + 1 (D3DIMSoultreeShadow::
+  BuildShadowVertices `0x00446f40`, 147 -> 1524/1524; on its TerrainShadow
+  twin `0x00509aa0` the same shape lifts aligned but not strict,
+  [FAR_MISS_TRIAGE](FAR_MISS_TRIAGE.md) row 88).
 
 Control flow:
 - Retail repeats a tail that VC6 merges across branches: declare the locals

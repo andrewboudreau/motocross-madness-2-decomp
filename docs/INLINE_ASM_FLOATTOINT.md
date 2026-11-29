@@ -144,7 +144,7 @@ instructions, each with its unit's configured flags. Linked scores come from
 |---|---|---|---|---|---|---|
 | `Bike::SelectRiderPose` | 0x00406ae0 | 107/2396 | 664/2396, aligned 394/607; later strict 2381/2396 | 0.566 -> 0.706 | 0.563 -> 0.681 | `BikeFloatToInt` |
 | `Bike::ComputeSlideAngle` | 0x0040c000 | 152/1075 | 404/1028, aligned 253/272 (255 with the helper alone) | 0.760 -> 0.934 | 0.706 -> 0.934 | `BikeFloatToInt`, the `decay` flag |
-| `D3DIMSoultreeShadow::BuildShadowVertices` | 0x00446f40 | 122/1533 | 147/1524, aligned 375/468 | 0.891 -> 0.955 | 0.665 -> 0.678 | frame pragma, `/QIfist` |
+| `D3DIMSoultreeShadow::BuildShadowVertices` | 0x00446f40 | 122/1533 | 147/1524, aligned 375/468; later exact 1524/1524 | 0.891 -> 0.955 (later 1.000) | 0.665 -> 0.678 (later 1.000) | frame pragma, `/QIfist` |
 | `GridNode::IntersectSegment` | 0x00483d40 | masked 178/3984 (call to `GridRoundToInt`) | 165/4140, aligned 1218/1387 (was 1188) | 0.916 -> 0.938 | 0.520 -> 0.528 | frame pragma, `GridRoundToInt` |
 | `ProjectedShadow::RenderShadow` | 0x004db8c0 | masked 31/1096 (`__ftol` unresolved) | 159/1136, aligned 197/375 | 0.738 -> 0.814 | 0.452 -> 0.447 | `/QIfist`, `ProjectedShadowFloatToInt` |
 | `ProjectedShadow::TintCasterVertices` | 0x004dc2b0 | masked 88/375 (`__ftol` unresolved) | 350/352, aligned 119/121 | 0.774 -> **1.000** | 0.346 -> 0.983 | frame pragma, `/QIfist` |

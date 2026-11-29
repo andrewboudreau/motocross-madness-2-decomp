@@ -246,7 +246,13 @@ int g_d3dimShadowOutcodes[3000];
 // triangles that lie in front of the shadow's depth into the shadow texture (update frames
 // only) and turns the others, when inCameraView is set, into textured vertices of the receiver
 // (vertexCount of at most 3000).
-// Not exact (strict 147/1524, 1512 compiled).
+// Exact (1524/1524, 2026-11-29).  The shape follows retail's loads: the outcode loop indexes
+// g_d3dimShadowOutcodes[n] and s_shadowPoints[n] (VC6 strength-reduces both after the loop
+// guard, as retail; walking pointers set them up before it), the corners are read as
+// mesh->indices[t * 3 + c] and used in place as (unsigned short)corner[c] (named i0..i2 locals
+// reverse the index registers), each vertex component re-reads mesh->vertices[idx] (retail
+// reloads +0x10 three times; a `src` pointer spilled the mesh), and the fill loop runs
+// `k <= count - 3` (retail's `lea eax, [edx - 3]; jl` and trip count + 1).
 // Slot 30 (0x00446f40, 1524 B) builds the receiver's shadow vertices from the caster's current
 // LOD meshes (TerrainShadow slot 30 0x00509aa0 is its terrain twin).  Retail rounds the
 // clipped points with the inline-asm helper of math/FloatToIntFistp.h (float temp at ebp-8 /
@@ -287,48 +293,41 @@ void D3DIMSoultreeShadow::BuildShadowVertices()
         else
             ProjectPoints(s_shadowPoints, mesh->vertices, reinterpret_cast<const Matrix4*>(&shadow->lightMatrix), mesh->vertexCount, 0xc, 0x20);
 
-        ShadowVec3* point = s_shadowPoints;
-        int* code = g_d3dimShadowOutcodes;
         for (int n = 0; n < mesh->vertexCount; n++) {
-            *code = 0;
+            g_d3dimShadowOutcodes[n] = 0;
             if (shadow->updateThisFrame) {
-                if ((float)shadow->clipRect.left > point->x)
-                    *code = 1;
-                if ((float)shadow->clipRect.right < point->x)
-                    *code |= 2;
-                if ((float)shadow->clipRect.top > point->y)
-                    *code |= 4;
-                if ((float)shadow->clipRect.bottom < point->y)
-                    *code |= 8;
+                if ((float)shadow->clipRect.left > s_shadowPoints[n].x)
+                    g_d3dimShadowOutcodes[n] = 1;
+                if ((float)shadow->clipRect.right < s_shadowPoints[n].x)
+                    g_d3dimShadowOutcodes[n] |= 2;
+                if ((float)shadow->clipRect.top > s_shadowPoints[n].y)
+                    g_d3dimShadowOutcodes[n] |= 4;
+                if ((float)shadow->clipRect.bottom < s_shadowPoints[n].y)
+                    g_d3dimShadowOutcodes[n] |= 8;
             } else {
-                if ((float)(shadow->clipRect.left * 2) > point->x)
-                    *code = 1;
-                if ((float)(shadow->clipRect.right * 2) < point->x)
-                    *code |= 2;
-                if ((float)(shadow->clipRect.top * 2) > point->y)
-                    *code |= 4;
-                if ((float)(shadow->clipRect.bottom * 2) < point->y)
-                    *code |= 8;
+                if ((float)(shadow->clipRect.left * 2) > s_shadowPoints[n].x)
+                    g_d3dimShadowOutcodes[n] = 1;
+                if ((float)(shadow->clipRect.right * 2) < s_shadowPoints[n].x)
+                    g_d3dimShadowOutcodes[n] |= 2;
+                if ((float)(shadow->clipRect.top * 2) > s_shadowPoints[n].y)
+                    g_d3dimShadowOutcodes[n] |= 4;
+                if ((float)(shadow->clipRect.bottom * 2) < s_shadowPoints[n].y)
+                    g_d3dimShadowOutcodes[n] |= 8;
             }
-            point++;
-            code++;
         }
 
         for (int t = 0; t < mesh->faceCount; t++) {
             short corner[3];
-            const unsigned short* index = mesh->indices + t * 3;
-            corner[0] = index[0];
-            corner[1] = index[1];
-            corner[2] = index[2];
-            int i0 = (unsigned short)corner[0];
-            int i1 = (unsigned short)corner[1];
-            int i2 = (unsigned short)corner[2];
-            if (g_d3dimShadowOutcodes[i0] & g_d3dimShadowOutcodes[i1] & g_d3dimShadowOutcodes[i2])
+            corner[0] = mesh->indices[t * 3];
+            corner[1] = mesh->indices[t * 3 + 1];
+            corner[2] = mesh->indices[t * 3 + 2];
+            if (g_d3dimShadowOutcodes[(unsigned short)corner[0]] & g_d3dimShadowOutcodes[(unsigned short)corner[1]] &
+                g_d3dimShadowOutcodes[(unsigned short)corner[2]])
                 continue;
             ClipPoint tri[4];  // ClipPolygon stores points[count] = points[0], so a triangle needs a fourth slot
-            tri[0] = *(ClipPoint*)&s_shadowPoints[i0];
-            tri[1] = *(ClipPoint*)&s_shadowPoints[i1];
-            tri[2] = *(ClipPoint*)&s_shadowPoints[i2];
+            tri[0] = *(ClipPoint*)&s_shadowPoints[(unsigned short)corner[0]];
+            tri[1] = *(ClipPoint*)&s_shadowPoints[(unsigned short)corner[1]];
+            tri[2] = *(ClipPoint*)&s_shadowPoints[(unsigned short)corner[2]];
             if ((tri[1].x - tri[0].x) * (tri[2].y - tri[0].y) - (tri[2].x - tri[0].x) * (tri[1].y - tri[0].y) <= 0.0f)
                 continue;
             ClipPoint clipped[8];
@@ -342,7 +341,7 @@ void D3DIMSoultreeShadow::BuildShadowVertices()
                 // ClipPolygon output lies in the clip rectangle, so every value is in int range.
                 FloatToIntFistp(clipped[0].x - 0.5f, &points[0]);
                 FloatToIntFistp(clipped[0].y - 0.5f, &points[1]);
-                for (int k = 0; k < count - 2; k++) {
+                for (int k = 0; k <= count - 3; k++) {
                     FloatToIntFistp(clipped[k + 1].x - 0.5f, &points[2]);
                     FloatToIntFistp(clipped[k + 1].y - 0.5f, &points[3]);
                     FloatToIntFistp(clipped[k + 2].x - 0.5f, &points[4]);
@@ -352,10 +351,9 @@ void D3DIMSoultreeShadow::BuildShadowVertices()
             } else if (inCameraView) {
                 for (int k = 0; k < 3; k++) {
                     int idx = (unsigned short)corner[k];
-                    const SoultreeVertex* src = mesh->vertices + idx;
-                    g_d3dimShadowVertices[vertexCount].x = src->position.x;
-                    g_d3dimShadowVertices[vertexCount].y = src->position.y;
-                    g_d3dimShadowVertices[vertexCount].z = src->position.z;
+                    g_d3dimShadowVertices[vertexCount].x = mesh->vertices[idx].position.x;
+                    g_d3dimShadowVertices[vertexCount].y = mesh->vertices[idx].position.y;
+                    g_d3dimShadowVertices[vertexCount].z = mesh->vertices[idx].position.z;
                     g_d3dimShadowVertices[vertexCount].diffuse = color;
                     g_d3dimShadowVertices[vertexCount].reserved = 0;
                     g_d3dimShadowVertices[vertexCount].specular = 0;

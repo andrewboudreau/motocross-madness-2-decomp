@@ -42,6 +42,16 @@
   {
     "class": "D3DIMSoultreeShadow",
     "source": "D3DIMSoultreeShadow.cpp",
+    "candidate_symbol_contains": "?BuildShadowVertices@D3DIMSoultreeShadow",
+    "target_va": "0x446f40",
+    "target_size": 1524,
+    "expect": "exact",
+    "notes": "slot 30: FloatToIntFistp rounding (ebp frame); outcodes and corners indexed in place, mesh->vertices read per component, k <= count - 3",
+    "bindings": "D3DIMSoultreeShadow.bindings.json"
+  },
+  {
+    "class": "D3DIMSoultreeShadow",
+    "source": "D3DIMSoultreeShadow.cpp",
     "candidate_symbol_contains": "??_GD3DIM",
     "target_va": "0x446890",
     "target_size": 30,

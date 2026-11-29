@@ -60,7 +60,7 @@ second reference in _24 so that VC6 orders the row-2 sums as retail. Near misses
 (src/krusty2/shadow/D3DIMSoultreeShadow.cpp): slot 29 0x446c30 (771 B, 721/771), the same
 test against the render target's camera; only the product's x87 term order differs. Slot 30 0x446f40 (1524 B) builds the receiver vertices from the caster's current LOD meshes; retail rounds the clipped points
 with an inline __asm fld/fistp helper (ebp frame); the unit calls its reconstruction (math/FloatToIntFistp.h,
-docs/INLINE_ASM_FLOATTOINT.md) and stays partial. Both slots sit in the unit in retail order (moved in from
+docs/INLINE_ASM_FLOATTOINT.md) and is exact (indexed outcode loop, corners and vertex components read in place, `k <= count - 3`). Both slots sit in the unit in retail order (moved in from
 samples/physics/shadow/D3DIMSoultreeShadowNearMisses.cpp), and the game build links them from it
 (docs/GAME_BUILD.md#shadow-slot-30-rounding). The 0x447910 setter is placed with DebugOverlay.cpp (docs/DEBUGOVERLAY.md). Ownership: slot 30 (0x446f40) pushes the file's own
 `__FILE__` 0x568cac at 0x447023/0x447043, and the other methods are contiguous members of the same class.
