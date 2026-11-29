@@ -27649,7 +27649,26 @@ CASES += [
         'target_va': '0x004bb620', 'target_size': 1,
         'includes': ['src/krusty2', 'src/reconstructed'],
         'reason': 'static s_particleWorld (Matrix4 0x006898f8, guard 0x00689154 bit 1): Render3D (0x004bac60, linked from '
-                  'this /QIfist candidate sample) pushes 0x004bb620 at 0x004bacbb',
+                  'this candidate sample) pushes 0x004bb620 at 0x004bacbb',
+    },
+    {
+        'name': 'TrackOverlay.cpp NameOverlay::Tick 0x518f30',
+        'bindings': 'src/reconstructed/TrackOverlay.bindings.json',
+        'source': 'src/reconstructed/TrackOverlay.cpp',
+        'symbol': '?Tick@NameOverlay@@UAEHM@Z',
+        'target_va': '0x00518f30', 'target_size': 205,
+        'reason': 'NameOverlay vtable 0x0055860c entry; alpha rounded with the inline-asm fistp helper at 0x00518ff0 '
+                  '(math/FloatToIntFistp.h, docs/INLINE_ASM_FLOATTOINT.md)',
+    },
+    {
+        'name': 'DropTextOverlay::Tick 0x51b070',
+        'bindings': 'samples/track/DropTextOverlayTick.bindings.json',
+        'source': 'samples/track/DropTextOverlayTick.cpp',
+        'symbol': '?Tick@DropTextOverlay@@UAEHM@Z',
+        'target_va': '0x0051b070', 'target_size': 123,
+        'includes': ['src/krusty2'],
+        'reason': 'DropTextOverlay vtable 0x005586f0 slot 10; drop height rounded with the inline-asm fistp helper at '
+                  '0x0051b0c3 (math/FloatToIntFistp.h, docs/INLINE_ASM_FLOATTOINT.md)',
     },
 ]
 

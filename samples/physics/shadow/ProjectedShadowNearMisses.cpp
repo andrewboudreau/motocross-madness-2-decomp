@@ -98,7 +98,7 @@ ProjectedShadow* ProjectedShadow::Init(PCRenderTarget* target, TextureMapManager
 // 0x004dc2b0 (352 B): paints shadowColor into the colour word (+0x10 of 0x20-byte vertices) of
 // every caster vertex whose projected position lands on a height-map cell equal to colorKeyLow.
 // Retail 0x004dc351 and 0x004dc36c are the inline-asm fistp helper of math/FloatToIntFistp.h
-// (EXPERIMENT, docs/INLINE_ASM_FLOATTOINT.md), which also gives the function its ebp frame.
+// (docs/INLINE_ASM_FLOATTOINT.md), which also gives the function its ebp frame.
 // Not exact (350/352): the two element loads take base and index in the other order
 // (fld [eax+edx] for retail's fld [edx+eax]).
 void ProjectedShadow::TintCasterVertices()
@@ -115,8 +115,8 @@ void ProjectedShadow::TintCasterVertices()
             casters[c]->GetPart(part, (SoultreeVertex**)&vertices, &count, &indices, &indexCount, 0, -1);
             for (int i = 0; i < count; i++) {
                 int x, y;
-                FloatToIntFistp(&x, vertexBuffer[totalVertices + i].x - 0.5f);
-                FloatToIntFistp(&y, vertexBuffer[totalVertices + i].y - 0.5f);
+                FloatToIntFistp(vertexBuffer[totalVertices + i].x - 0.5f, &x);
+                FloatToIntFistp(vertexBuffer[totalVertices + i].y - 0.5f, &y);
                 if (x >= 0 && y >= 0 && x <= texture->textureWidth && y <= texture->textureWidth
                     && heightMap[(y << sizeShift) + x] == colorKeyLow)
                     *(unsigned int*)(vertices + i * 0x20 + 0x10) = shadowColor;
@@ -283,7 +283,7 @@ int ProjectedShadow::ComputeBounds()
 // clipRect and minDepth, and rasterises the triangle with the height word shadowPixel.
 // PARTIAL: the 16-bit clear goes through FillShortsUnrolled (retail's 15-entry jump table) and
 // the size matches; the vertex helpers are inlined differently.  Retail 0x004dbb5c and
-// 0x004dbb8b are the inline-asm fistp helper (math/FloatToIntFistp.h, EXPERIMENT), which
+// 0x004dbb8b are the inline-asm fistp helper (math/FloatToIntFistp.h), which
 // also gives the function its ebp frame.
 // s15 reference diff: the missing immediates
 // (0xb980004d ...) are the jump table after the ret at 0x004dbcf1 read as code (false positive).
@@ -378,8 +378,8 @@ void ProjectedShadow::RenderShadow()
                 bool inside = true;
                 for (int k = 0; k < 3; k++) {
                     ShadowVec3* vertex = &vertexBuffer[*(indices + i + k) + vertexBase];
-                    FloatToIntFistp(&points[k * 2], vertex->x - 0.5f);
-                    FloatToIntFistp(&points[k * 2 + 1], vertex->y - 0.5f);
+                    FloatToIntFistp(vertex->x - 0.5f, &points[k * 2]);
+                    FloatToIntFistp(vertex->y - 0.5f, &points[k * 2 + 1]);
                     if (points[k * 2] <= 1 || points[k * 2] >= texture->textureWidth - 1
                         || points[k * 2 + 1] <= 1 || points[k * 2 + 1] >= texture->textureWidth - 1) {
                         inside = false;

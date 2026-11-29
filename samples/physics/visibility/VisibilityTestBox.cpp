@@ -2,20 +2,17 @@
 // ret 0x1c) of the visibility clipper 0x00575a98, in VisibilityQuadTree.cpp's code range
 // 0x0052f080..0x0052fdc0 (canonical source src/krusty2/visibility/VisibilityQuadTree.cpp,
 // which does not define it; its own casts truncate through __ftol).  Status:
-// reviewed-nonexact.  The game build links it with /QIfist (config/game_build.json
+// reviewed-nonexact.  The game build links it (config/game_build.json
 // candidate_sources) in place of the former src/bringup/Group4_Visibility.cpp copy.
 //
 //  * VisibilityClipper::TestBox (0x0052f570, ret 0x1c) written from the
-//    decoded retail function. Retail rounds the screen rectangle with an
-//    inline x87 fistp helper (current rounding mode, round-to-nearest-even;
-//    0x0052f92a .. 0x0052fa17).  The game build compiles this file with
-//    /QIfist, so FistpFloatToIntChecked's cast is a FISTP under the current
-//    rounding mode; the six roundings are the file's only float-to-int
-//    conversions.  The
-//    range check stays: a box corner near or behind the eye plane (small or
-//    negative w) projects outside int, or to an infinity or NaN when w is 0,
-//    where retail's 32-bit store gives 0x80000000 and a bare 64-bit store
-//    would keep a different low dword.
+//    decoded retail function. Retail rounds the screen rectangle with its
+//    inline-asm fistp helper (current rounding mode, round-to-nearest-even;
+//    0x0052f92a .. 0x0052fa17; math/FloatToIntFistp.h,
+//    docs/INLINE_ASM_FLOATTOINT.md), which also gives the body its ebp
+//    frame.  A box corner near or behind the eye plane (small or negative w)
+//    projects outside int, or to an infinity or NaN when w is 0, where the
+//    32-bit store gives 0x80000000.
 //    Compared with retail instruction by instruction: the outcodes, the
 //    trivial accepts, the shared-bit reject, the projection, the clamp and
 //    the viewport offset agree.  The differential run
@@ -26,8 +23,6 @@
 //    53- and 24-bit precision.  Griddraw.cpp and D3DIMSoultreeShadow.cpp call
 //    this body directly (their former clipper views forwarded here), as
 //    retail has a single function.
-//    Retail's body has the EBP frame of its inline-asm helper, which a
-//    pragma keeps for TestBox (docs/GAME_BUILD.md#frame-pointer-units).
 //    Session 23 shapes (masked 0.656 -> 0.720 in tools/match_one terms):
 //    the corner outcode written out in the loop on s_boxCorners[i]
 //    (an inline taking floats by value copies w and x to temporaries; one
@@ -45,7 +40,7 @@
 
 #include "visibility/VisibilityQuadTree.h"
 #include "../../../src/reconstructed/Camera.h"
-#include "../../common/FistpFloatToInt.h"
+#include "math/FloatToIntFistp.h"
 
 // The eight clip-space box corners (0x0068abc8, 8 x 0x20 bytes). TestBox
 // writes them and then turns the first two floats of each into screen
@@ -60,9 +55,6 @@ static VisibilityClipPoint s_boxCorners[8];
 // accepts at once. Otherwise `screenRect` receives the clamped screen
 // bounds {left, top, right, bottom} and `cornersInside` the number of
 // corners inside the frustum. The last argument is unused.
-// Retail's inline-asm fistp helper gives this function an EBP frame; the
-// pragma keeps the frame pointer for it alone (docs/GAME_BUILD.md#frame-pointer-units).
-#pragma optimize("y", off)
 int VisibilityClipper::TestBox(Camera* camera, const float* matrix, const float* center,
                                const float* extent, int* screenRect, int* cornersInside, int* unused) {
     const float* m = matrix;
@@ -178,8 +170,8 @@ int VisibilityClipper::TestBox(Camera* camera, const float* matrix, const float*
         float inverse = 1.0f / corner->w;
         corner->x = (float)camera->viewport[2] * inverse * corner->x;
         corner->y = (float)camera->viewport[3] * inverse * corner->y;
-        FistpFloatToIntChecked(&screenRect[0], corner->x);
-        FistpFloatToIntChecked(&screenRect[1], corner->y);
+        FloatToIntFistp(corner->x, &screenRect[0]);
+        FloatToIntFistp(corner->y, &screenRect[1]);
         screenRect[3] = screenRect[1];
         screenRect[2] = screenRect[0];
         for (i = 1; i < 8; i++) {
@@ -188,13 +180,13 @@ int VisibilityClipper::TestBox(Camera* camera, const float* matrix, const float*
             corner->x = corner->x * ((float)camera->viewport[2] * inverse);
             corner->y = ((float)camera->viewport[3] * corner->y) * inverse;
             if ((float)screenRect[0] > corner->x)
-                FistpFloatToIntChecked(&screenRect[0], corner->x);
+                FloatToIntFistp(corner->x, &screenRect[0]);
             else if ((float)screenRect[2] < corner->x)
-                FistpFloatToIntChecked(&screenRect[2], corner->x);
+                FloatToIntFistp(corner->x, &screenRect[2]);
             if ((float)screenRect[1] > corner->y)
-                FistpFloatToIntChecked(&screenRect[1], corner->y);
+                FloatToIntFistp(corner->y, &screenRect[1]);
             else if ((float)screenRect[3] < corner->y)
-                FistpFloatToIntChecked(&screenRect[3], corner->y);
+                FloatToIntFistp(corner->y, &screenRect[3]);
         }
         // Clamp to the viewport (signed compares, as retail) and offset by
         // its origin.
@@ -211,4 +203,3 @@ int VisibilityClipper::TestBox(Camera* camera, const float* matrix, const float*
         *cornersInside = inside;
     return 1;
 }
-#pragma optimize("", on)

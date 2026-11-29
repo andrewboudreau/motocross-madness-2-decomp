@@ -32,20 +32,30 @@ for the functions that expand it.
 - One helper explains all 83 sites. A macro taking an lvalue would need the
   pointer homing to come from somewhere else.
 
+**Strong inference: parameter order `(float value, int* result)`.**
+
+- In retail the pointer's home is written before the float's. VC6 homes the
+  arguments of an inlined call right to left, so the pointer is the last
+  parameter.
+- The pilot first used `(int* result, float value)`. Swapping the order raised
+  `Bike::SelectRiderPose` from strict 664 to 827 of 2396 (aligned 394 to
+  405 of 607) and left the other six pilot functions unchanged. Every score
+  below was measured with `(value, result)`.
+
 **Provisional:**
 
 - The name `FloatToIntFistp`.
-- The parameter order `(int* out, float value)`, chosen to match the
-  repository's existing call shape.
+- The parameter names. The destination was first called `out`, which VC6 warns
+  is a reserved word inside `__asm` (C4405); `result` gives identical bytes.
 - The header `src/krusty2/math/FloatToIntFistp.h`.
 
-No symbol, string or `__FILE__` reference names any of them.
+No symbol, string or `__FILE__` reference names either of them.
 
 ```cpp
-inline void FloatToIntFistp(int* out, float value)
+inline void FloatToIntFistp(float value, int* result)
 {
     __asm fld value
-    __asm mov eax, out
+    __asm mov eax, result
     __asm fistp dword ptr [eax]
 }
 ```
@@ -75,9 +85,9 @@ The 25 functions:
 | PrepareGeometry (unbound) | 0x00507610 | 1 |
 | `Terrain::QueryGround` | 0x00507c10 | 2 |
 | `TerrainShadow::BuildShadowVertices` | 0x00509aa0 | 6 |
-| (unbound) | 0x00518f30 | 1 |
+| `NameOverlay::Tick` | 0x00518f30 | 1 |
 | `DropTextOverlay::Setup` | 0x0051af00 | 2 |
-| DropTextOverlay::Tick (unbound) | 0x0051b070 | 1 |
+| `DropTextOverlay::Tick` | 0x0051b070 | 1 |
 | `VisibilityClipper::TestBox` | 0x0052f570 | 6 |
 
 ## What was changed
@@ -121,6 +131,14 @@ instructions, each with its unit's configured flags. Linked scores come from
 | `ProjectedShadow::RenderShadow` | 0x004db8c0 | masked 31/1096 (`__ftol` unresolved) | 159/1136, aligned 197/375 | 0.738 -> 0.814 | 0.452 -> 0.447 | `/QIfist`, `ProjectedShadowFloatToInt` |
 | `ProjectedShadow::TintCasterVertices` | 0x004dc2b0 | masked 88/375 (`__ftol` unresolved) | 350/352, aligned 119/121 | 0.774 -> **1.000** | 0.346 -> 0.983 | frame pragma, `/QIfist` |
 | `TerrainShadow::BuildShadowVertices` | 0x00509aa0 | 660/1788, aligned 425/518 | 296/1788, aligned 445/518 | 0.875 -> 0.952 | 0.702 -> 0.855 | frame pragma, `/QIfist` |
+
+The match_one "after" column is from the pilot's `(result, value)` order. With
+`(value, result)` the pilot scores are: `Bike::SelectRiderPose` strict 827/2396,
+aligned 405/607 (candidate 2168); `Bike::ComputeSlideAngle` 404/1075, aligned
+253/292; D3DIM slot 30 147/1533, aligned 375/477; `IntersectSegment`
+165/4140, aligned 1218/1387; `RenderShadow` 159/1136, aligned 197/375;
+`TintCasterVertices` 350/352, aligned 119/121; TerrainShadow slot 30
+296/1788, aligned 445/518.
 
 The "before" match_one runs for the shadow samples and `GridNode` scored the
 unit's own stand-in. Where that stand-in left a call or an `__ftol`, only a
@@ -258,25 +276,114 @@ Each figure is the number of runs out of 1000 that differ from retail.
 - **Static check:** `tools/static_check.py` passes after
   `tools/decompilation_progress.py`, which counts the new header.
 
-## Not converted
+## Second round: the other 18 functions
 
-The other 18 functions in the table also show the helper. Most of them are
-samples that currently use `FistpFloatToInt` under `/QIfist`, with a frame
-pragma (the table in
-[GAME_BUILD.md](GAME_BUILD.md#frame-pointer-units)). They were left alone in
-this experiment.
+After the helper was approved, 17 of the remaining 18 functions were converted
+the same way. LightVertices (0x0049e4a0) was left to separate work.
 
-If the exception is approved:
+- **Stand-ins removed:**
+  - `FistpFloatToInt` under `/QIfist`, in every converted sample;
+  - the static behavior-repair `FloatToInt` in `Terrain.cpp`;
+  - `X87FloatToInt` in `TrackOverlay.cpp`.
+- **Frame pragmas removed** from every converted function. In
+  `LightManagerLighting.cpp` the region now covers LightVertices alone.
+- **`/QIfist` dropped** from twelve `config/game_build.json` entries. It stays
+  for `LightManagerLighting.cpp`, for LightVertices. `/Op` was dropped from
+  `CharacterMotionFourPose.cpp` as well: the helper's float parameter is the
+  binary32 slot that `/Op` stood in for.
 
-- convert those 18 functions the same way;
-- drop the frame pragmas that only stand in for the asm;
-- drop `/QIfist` wherever the helper was the unit's only float-to-int
-  conversion;
-- update the docs that describe the old stand-ins:
-  - [REBUILD_GAPS.md](REBUILD_GAPS.md) (the inline-asm table);
-  - [GAME_BUILD.md](GAME_BUILD.md) (`ProjectedShadowFloatToInt`, `GridRoundToInt` and the frame-pointer table);
-  - [GRIDDRAW.md](GRIDDRAW.md);
-  - `src/krusty2/shadow/README.md`.
+Scores are measured the same way as above. match_one runs with the unit's
+configured flags before and after, masked where an unbound call or global
+is left. The linked columns give masked / strict, before -> after.
+
+| Function | VA | match_one before | match_one after | Linked masked | Linked strict |
+|---|---|---|---|---|---|
+| `BonusObjectManager::ShowValue` | 0x0048d1e0 | masked 47, aligned 168/257 | masked 54/772, aligned 243/257 | 0.867 -> 0.967 | 0.608 -> 0.955 |
+| `KrustyBike::PickTrick` | 0x0048d780 | - | masked 49/256, aligned 85/97 | 0.804 -> 0.874 | 0.776 -> 0.874 |
+| `KrustyBike::SelectRiderPose` | 0x0048e3e0 | strict 166/2744, aligned 504/718 | strict 173/2744, aligned 543/718 | 0.789 -> 0.842 | 0.744 -> 0.827 |
+| LightAny | 0x0049e6b0 | masked 155, aligned 512/892 | masked 137, aligned 565/892 | unbound | unbound |
+| LightOne | 0x0049f1c0 | aligned 368/590 | aligned 397/590 | unbound | unbound |
+| LightAmbientPlusOne | 0x0049f8d0 | aligned 405/681 | aligned 517/681 | unbound | unbound |
+| `Character::ApplyMotionAtPhase` | 0x004a8bf0 | - | strict 65/81, aligned 26/28 | 0.667 -> 0.929 | 0.381 -> 0.929 |
+| `Character::ApplyMotionBlendAtPhase` | 0x004a8c50 | - | masked 95/891, aligned 296/341 | 0.879 -> 0.948 | 0.618 -> 0.772 |
+| `Character::ApplyFourMotionBlendAtPhase` | 0x004a9050 | - | strict 146/2138, aligned 472/677 | 0.758 -> 0.890 | 0.414 -> 0.411 |
+| `ParticleManager::Render3D` | 0x004bac60 | masked 174, aligned 446/773 | masked 191/2347, aligned 455/773 | 0.712 -> 0.731 | 0.446 -> 0.435 |
+| `Scene::Tick` | 0x004eab00 | masked 655, aligned 252/306 | masked 856/910, aligned 278/306 | 0.941 -> **1.000** | 0.725 -> 0.833 |
+| PrepareGeometry | 0x00507610 | masked 388/591, aligned 207/219 | masked 450/587, aligned 189/219 | unbound | unbound |
+| `Terrain::QueryGround` | 0x00507c10 | masked 48/3224, aligned 458/970 | masked 287/2765, aligned 814/970 | 0.899 -> 0.902 | 0.222 -> 0.429 |
+| `NameOverlay::Tick` | 0x00518f30 | masked 4/408 | **strict 205/205** | - -> **1.000** | - -> **1.000** |
+| `DropTextOverlay::Setup` | 0x0051af00 | masked 127/325, aligned 104/126 | strict 230/361, aligned 119/126 | 0.853 -> 0.972 | 0.701 -> 0.964 |
+| `DropTextOverlay::Tick` | 0x0051b070 | masked 30/130 | **strict 123/123** | - -> **1.000** | - -> **1.000** |
+| `VisibilityClipper::TestBox` | 0x0052f570 | masked 705/1388, aligned 325/464 | masked 912/1258, aligned 380/464 | 0.796 -> 0.892 | 0.669 -> 0.816 |
+
+A "-" in the before column means only the linked score was taken. "unbound" means
+the function has no symbol binding in the linked map. `NameOverlay::Tick` and
+`DropTextOverlay::Tick` had no linked row before, because their old bodies
+were not bound.
+
+Whole game, linked (`tools/linked_accuracy.py`, 2832 -> 2834 entries):
+
+- masked: byte-weighted score 1161312 -> 1162566, exact functions 2661 -> 2664;
+- strict: 1115840 -> 1117932, exact functions 2647 -> 2649.
+
+Only the converted functions change score, and `Bike::SelectRiderPose`
+changes too, from the parameter-order swap (masked 0.706 -> 0.712, strict
+0.681 -> 0.694). LightVertices is unchanged (0.754 / 0.677).
+
+**Emulation** (`tools/emu_diff.py`, the same four control words, configured
+flags). The only differences from the previous bodies:
+
+- `terrain_prepare_geometry`: 28 / 28 / 28 / 28 -> 0 / 0 / 0 / 0.
+- `scene_tick`: 0 / 0 / 61 / 0 -> 0 / 0 / 0 / 0. Retail faults in those
+  61 runs at 0x67f, and the new body now matches it there.
+- `motion_blend` (396 at 0x67f) and `four_pose` (907 at 0x67f) are
+  unchanged. Every mismatch is a run in which retail faults.
+
+`motion_start`, `krusty_trick_pick`, `drop_text_setup`, `drop_text_tick`,
+`scoreboard_show_value`, `kb_select_rider_pose`, `particle_render3d`,
+`terrain_query_ground`, `visibility_testbox` and `grid_light_vertices` stay
+at 0 everywhere. `four_pose` stays at 0 at 0x27f and 0x7f without `/Op`.
+
+**The helper's argument copy (open).** Some sites in retail copy the
+argument into the float home through the FPU (`fld; fstp [ebp+t]`), and
+others with an integer move. Both occur in the same function: TestBox has an
+integer copy at +0x3bf and an FPU copy at +0x43d. Two other definitions were
+tried:
+
+- B, `float t = value; __asm fld t`;
+- C, a `double` parameter with `float t = (float)value`.
+
+Both make PrepareGeometry masked-exact (587/587, aligned 215/219), but cost
+more elsewhere. Linked whole game, B against A:
+
+- masked 1162566 -> 1162498: ShowValue 0.967 -> 0.955, Blend 0.948 ->
+  0.939, FourPose 0.890 -> 0.866, TestBox 0.892 -> 0.894;
+- strict 1117932 -> 1117957.
+
+The plain form stays. The copy is decided by context at each call site,
+not by the helper's definition alone.
+
+**Remaining per-function differences** (none of them is a different asm
+sequence; no other hand-written asm was found in these bodies):
+
+- DropTextOverlay::Setup: LOGFONT byte stores (lfCharSet/lfItalic register
+  and order) and the face-name address `lea`.
+- KrustyBike::SelectRiderPose: retail repeats identical clamp arms that VC6
+  tail-merges (candidate 2252 vs 2708 bytes). `/QIfist` is no longer needed,
+  so the function could move back into `KrustyBike.cpp`. It has not moved.
+- ShowValue: the places = 5 block. Neither `places < 10000 ? 4 : 5` nor an
+  if/else moves it.
+
+**Where `Terrain.cpp` includes the helper (open).** `QueryGround` is the
+helper's only user in `Terrain.cpp`, and the include sits just before
+QueryGround's comment block, not with the other includes at the top. With
+the include at the top, the header's one extra declaration shifts VC6's
+declaration-count tie-break ([VC6_OPERAND_ORDER](VC6_OPERAND_ORDER.md)) for
+`Terrain::Render3D` (0x00506220), which drops from strict exact to 3171/3173.
+That is a compiler-state effect, not evidence of where the original included
+the header. Where the original declared the helper, and whether its
+`Terrain.cpp` had a different declaration count before `Render3D`, is not
+known.
 
 ## AGENTS.md rule
 

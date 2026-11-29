@@ -1,7 +1,7 @@
 """KrustyBike::SelectRiderPose 0x0048e3e0, the rider pose selection (tools/emu_diff.py case).
 
 The candidate is samples/physics/krustybike/KrustyBikeSelectRiderPose.cpp, compiled with its
-configured /QIfist. Offsets from the retail body: bike +0x108 airborne (byte), +0x444
+configured flags (no /QIfist: its conversions use FloatToIntFistp). Offsets from the retail body: bike +0x108 airborne (byte), +0x444
 crashState, +0x47a backingUp (byte), +0x504 controlInput.x, +0x510 prevControlInput.x, +0x520
 steerPoseState (0..6, so the default arms of both switches run), +0x5b8 fixed-pose flag,
 +0x5f0/+0x5f4 front/rear wheel (+0x150 penetration, +0x260 inContact, +0x27c slipSpeed),

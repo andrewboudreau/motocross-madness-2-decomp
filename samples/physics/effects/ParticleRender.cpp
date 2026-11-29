@@ -2,7 +2,7 @@
 // no arguments, returns 1): the particle sprite renderer, in D:\aardvark\VC\krusty2\Particles.cpp's
 // code range (canonical source src/krusty2/effects/Particles.cpp, which does not define it;
 // ParticleManager.h records the slot).  Status: reviewed-nonexact, written from the decoded
-// retail function.  The game build links it with /QIfist (config/game_build.json
+// retail function.  The game build links it (config/game_build.json
 // candidate_sources) in place of the former src/bringup/Group1_ParticleRender.cpp copy.
 // Behaviour, in retail order:
 //
@@ -33,16 +33,13 @@
 //     for textures other than format 0x115c, render state 0x21; texture blend 4,
 //     restored to 2 afterwards.
 //
-// Retail rounds the fog and fade alpha with an inline x87 fistp (0x004bb271,
-// 0x004bb2ab).  The game build compiles this file with /QIfist, so FistpFloatToInt's cast
-// is a FISTP under the current rounding mode (ties to even, not up); the two are the
-// file's only float-to-int conversions.  Only
-// the low byte of either result is kept (`<< 24`): the fog is clamped to [0, 1]; the
+// Retail rounds the fog and fade alpha with its inline-asm fistp helper (0x004bb271,
+// 0x004bb2ab; math/FloatToIntFistp.h, docs/INLINE_ASM_FLOATTOINT.md), under the current
+// rounding mode (ties to even, not up); the helper also gives Render3D its ebp frame.
+// Only the low byte of either result is kept (`<< 24`): the fog is clamped to [0, 1]; the
 // fade lies in [-0.5, 127] while age <= lifetime (ParticleManager::Tick retires a
-// particle once its age passes its lifetime), and leaving int would take an age of
-// over 1.6e7 lifetimes; an infinity or NaN (lifetime 0) leaves a zero low byte in both
-// retail's 32-bit indefinite and the 64-bit one.  So the 64-bit store gives retail's
-// colours.
+// particle once its age passes its lifetime); an infinity or NaN (lifetime 0) stores
+// the 32-bit indefinite, whose low byte is zero.
 // The differential run (tools/emu_cases/particle_render3d.py) found last-bit
 // differences in the light frame and the FastInvSqrt argument (both precisions) and,
 // under 53-bit precision, in the left-clipped u (retail keeps the unrounded value on
@@ -60,7 +57,7 @@
 #include "../../../src/reconstructed/PCRenderTarget.h"
 #include "../../../src/reconstructed/TextureMap.h"
 #include "../../../src/reconstructed/LightEmitter.h"   // LightManager
-#include "../../common/FistpFloatToInt.h"
+#include "math/FloatToIntFistp.h"
 
 extern "C" void qsort(void* base, unsigned int num, unsigned int width,
                       int (*compare)(const void*, const void*));
@@ -87,9 +84,6 @@ static inline Vector3 ParticleFrameCross(const Vector3& a, const Vector3& b)
 }
 
 // 0x004bac60
-// Retail's inline-asm fistp helper gives this function an EBP frame; the
-// pragma keeps the frame pointer for it alone (docs/GAME_BUILD.md#frame-pointer-units).
-#pragma optimize("y", off)
 int ParticleManager::Render3D()
 {
     int i;
@@ -212,14 +206,14 @@ int ParticleManager::Render3D()
             else if (fog > 1.0f)
                 fog = 1.0f;
             int fogLevel;
-            FistpFloatToInt(&fogLevel, fog * 255.0f);
+            FloatToIntFistp(fog * 255.0f, &fogLevel);
             specular = (unsigned int)fogLevel << 24;
         }
         unsigned int flags = particle->flags;
         if (flags & 2) {
             if (!(flags & 1)) {
                 int fade;
-                FistpFloatToInt(&fade, (1.0f - particle->age / particle->lifetime) * 127.5f - 0.5f);
+                FloatToIntFistp((1.0f - particle->age / particle->lifetime) * 127.5f - 0.5f, &fade);
                 alpha = (unsigned int)fade << 24;
                 color = particle->color | alpha;
             }
@@ -331,4 +325,3 @@ int ParticleManager::Render3D()
     target->SetTextureBlend(2, 0);
     return 1;
 }
-#pragma optimize("", on)

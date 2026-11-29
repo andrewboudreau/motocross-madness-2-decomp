@@ -166,9 +166,9 @@ extents is exact, a near miss or excluded:
   targets. New: SetLight `0x4dae50`, whose mode is the third argument (the callers push
   it first). Init, ComputeBounds and Present are near misses in
   `samples/physics/shadow/ProjectedShadowNearMisses.cpp`; RenderShadow `0x4db8c0` and
-  TintCasterVertices `0x4dc2b0` round with bare `fistp` (inline asm) and stay
-  partial. The runner compiles without `/QIfist`, so their rounding helper
-  truncates there; the game build compiles the file with `/QIfist`. Slot 23 is the folded stub `0x4dc4c0`, registered with Terrain.cpp.
+  TintCasterVertices `0x4dc2b0` round with retail's inline-asm `fistp` helper
+  `FloatToIntFistp` ([INLINE_ASM_FLOATTOINT](INLINE_ASM_FLOATTOINT.md)) and stay partial; the runner and the game
+  build compile them the same way, with no extra flag. Slot 23 is the folded stub `0x4dc4c0`, registered with Terrain.cpp.
 
 ```bash
 python tools/run_physics_samples.py --strict \
@@ -653,7 +653,7 @@ KrustyBike.cpp is promoted: its 77 exact targets and its 5 near misses are in
 `src/krusty2/vehicle/KrustyBike.cpp` in retail order, each near miss with a
 `// Not exact (...)` note (bindings `KrustyBike.bindings.json`, entries in
 `src/krusty2/vehicle/targets.json`). PickTrick `0x0048d780` and slot 89
-`0x0048e3e0` are compiled with /QIfist from
+`0x0048e3e0` are compiled from
 `samples/physics/bikeai/KrustyBikeTrickPick.cpp` and
 `samples/physics/krustybike/KrustyBikeSelectRiderPose.cpp`; the unit marks their
 places. `src/krusty2/tire/Tire.bindings.json` resolves every relocation of the
@@ -689,7 +689,7 @@ Tire unit's exact targets (promoted from `samples/physics/tire/`):
   does not follow that rule: its pair lands in the copy from 66 positions (status
   comment in Vehicle.cpp). Measure before relying on the count: move the pair, or drop a
   late statement, and see which two stores sit inside the copy. `0x0048d780` rounds
-  with the inline `fistp` helper and is compiled from its /QIfist sample.
+  with the inline-asm `fistp` helper `FloatToIntFistp` ([INLINE_ASM_FLOATTOINT](INLINE_ASM_FLOATTOINT.md)) and is compiled from its sample.
   Exact as well: GameObject slot 10 `0x004977a0`
   (the per-frame update reached through the virtual base: update path by
   network state and mode, the mode 4 player re-target, the end of start-up
@@ -706,8 +706,8 @@ Tire unit's exact targets (promoted from `samples/physics/tire/`):
   x87 order, `coarse:1, count:7` its time byte) match, but VC6 packs `diff`
   over the int temporary (frame 0x30, retail 0x34) and keeps the full
   message 1 call after the record-interval test in place instead of
-  cross-jumping it to the last call site. `0x0048e3e0` rounds with `fistp`
-  and is compiled from its /QIfist sample. Slot 102 `0x0048eea0` (2920 bytes, the head-turn
+  cross-jumping it to the last call site. `0x0048e3e0` rounds with the same
+  helper and is compiled from its sample (it needs no extra flag, so it could move into the unit). Slot 102 `0x0048eea0` (2920 bytes, the head-turn
   update) is a partial: calls, frame and constants match; branch cross-jumping,
   the trick-chain switch tails and one else block's placement differ. The loader `0x0048fc80` (5.4 KB, 31 argument
   dwords) is exact and the network update `0x00493660` (8.5 KB) is a partial.

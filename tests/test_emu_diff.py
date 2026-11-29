@@ -565,15 +565,17 @@ class DifferentialTests(unittest.TestCase):
                 for va, hits in summary.probes.items():
                     self.assertGreater(hits, 0, f'probe {va:#x} never reached')
 
-    def test_four_pose_without_op_differs(self):
-        # Without /Op VC6 keeps 80-bit intermediates that retail rounds to binary32.
-        summary = self.run_case('four_pose', 20, ['/QIfist'])
-        self.assertGreater(summary.mismatches, 0)
+    def test_four_pose_needs_neither_op_nor_qifist(self):
+        # The inline-asm helper's float parameter is the binary32 slot that /Op stood in for
+        # (docs/INLINE_ASM_FLOATTOINT.md); the stand-in body differed without /Op.
+        summary = self.run_case('four_pose', 20, [])
+        self.assertEqual(summary.mismatches, 0, summary.examples)
 
-    def test_trick_pick_without_qifist_differs(self):
-        # __ftol truncates where retail's fistp rounds to nearest.
+    def test_trick_pick_needs_no_qifist(self):
+        # The helper rounds with fistp as retail does; the stand-in's cast truncated
+        # through __ftol without /QIfist.
         summary = self.run_case('krusty_trick_pick', 200, [])
-        self.assertGreater(summary.mismatches, 0)
+        self.assertEqual(summary.mismatches, 0, summary.examples)
 
     def test_pre_fix_shapes_differ(self):
         for name, edits, n, *rest in PRE_FIX_SHAPES:

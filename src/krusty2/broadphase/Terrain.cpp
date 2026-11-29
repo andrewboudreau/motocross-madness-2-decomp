@@ -819,59 +819,6 @@ static const TerrainVec3 kVec3XAxis = TerrainVec3(1.0f, 0.0f, 0.0f);
 static const TerrainVec3 kVec3YAxis = TerrainVec3(0.0f, 1.0f, 0.0f);
 static const TerrainVec3 kVec3ZAxis = TerrainVec3(0.0f, 0.0f, 1.0f);
 
-// Retail converts a stored binary32 value with FISTP to signed32 under the
-// current x87 rounding mode. VC6 casts truncate through __ftol; /QIfist instead
-// converts to signed64, with different overflow behavior. Decode the rounded
-// integer explicitly and retain the hardware conversion exception flags.
-// This is a behavior repair, not an exact reconstruction of the inline helper.
-static void FloatToInt(int* destination, float value)
-{
-    unsigned bits;
-    memcpy(&bits, &value, sizeof(bits));
-    unsigned absolute = bits & 0x7fffffff;
-    unsigned negative = bits >> 31;
-    unsigned exponent = absolute >> 23;
-    unsigned mode = _control87(0, 0) & _MCW_RC;
-    unsigned magnitude = 0;
-    int invalid = absolute >= 0x4f000000 && !(negative && absolute == 0x4f000000);
-
-    // VC6's ordinary cast uses __ftol. It supplies the conversion's sticky
-    // exceptions; a quiet NaN supplies invalid for signed32 overflow too.
-    float exceptionInput = value;
-    if (invalid) {
-        unsigned quietNaN = 0x7fc00000;
-        memcpy(&exceptionInput, &quietNaN, sizeof(quietNaN));
-    }
-    volatile __int64 exceptionResult = (__int64)exceptionInput;
-
-    if (invalid || absolute == 0x4f000000) {
-        magnitude = 0x80000000;
-    } else {
-        unsigned remainder = 0;
-        unsigned half = 0;
-        if (exponent < 127) {
-            remainder = absolute;
-            half = 0x3f000000;
-        } else if (exponent < 150) {
-            unsigned shift = 150 - exponent;
-            unsigned significand = (absolute & 0x7fffff) | 0x800000;
-            magnitude = significand >> shift;
-            remainder = significand & ((1u << shift) - 1);
-            half = 1u << (shift - 1);
-        } else {
-            magnitude = ((absolute & 0x7fffff) | 0x800000) << (exponent - 150);
-        }
-        if (remainder) {
-            if ((mode == _RC_NEAR && (remainder > half || (remainder == half && (magnitude & 1)))) ||
-                (mode == _RC_DOWN && negative) || (mode == _RC_UP && !negative))
-                ++magnitude;
-        }
-        if (negative)
-            magnitude = 0u - magnitude;
-    }
-    memcpy(destination, &magnitude, sizeof(magnitude));
-}
-
 // Retail dots the face normal with the y axis inline (fmul [0x0068a05c], [0x0068a058],
 // [0x0068a060]) but calls 0x0040ae30 inside the normalisation, so two dot helpers exist.
 static inline float TerrainDotInline(const TerrainVec3& a, const TerrainVec3& b)
@@ -887,9 +834,15 @@ static inline TerrainVec3 TerrainNormalize(const TerrainVec3& v)
     return v * FastInvSqrt(lenSq);
 }
 
+// QueryGround is the helper's only user in this file.  With the other includes at the top,
+// the header's declaration shifts the declaration-count tie-break of Terrain::Render3D
+// (0x00506220 drops to strict 3171/3173; docs/VC6_OPERAND_ORDER.md), so it is included here.
+#include "../math/FloatToIntFistp.h"
+
 // 0x00507c10 (tier 3 names throughout).  x/z are scaled by invGridCellSize (grid units per world
 // unit), rounded after subtracting 0.5 to a cell (ix, iz), and the four corners
-// are fetched. The result follows the active rounding mode, including tie-to-even.  The point's offsets
+// are fetched with retail's inline-asm fistp helper (math/FloatToIntFistp.h), which also gives
+// the method its ebp frame. The result follows the active rounding mode, including tie-to-even.  The point's offsets
 // (u, v) inside the cell give a squared distance to each corner (w[0..3]); the smallest picks
 // the surface byte.  The cell is split into two triangles along a diagonal that alternates in a
 // checkerboard ((ix ^ iz) & 1), the nearer-corner test picks the triangle, and the height is
@@ -917,8 +870,8 @@ void Terrain::QueryGround(TerrainVec3* pos, TerrainVec3* normal, int flatShaded,
 
     int ix;
     int iz;
-    FloatToInt(&ix, fx - 0.5f);
-    FloatToInt(&iz, fz - 0.5f);
+    FloatToIntFistp(fx - 0.5f, &ix);
+    FloatToIntFistp(fz - 0.5f, &iz);
     if (ix < 0 || iz < 0)
         return;
 

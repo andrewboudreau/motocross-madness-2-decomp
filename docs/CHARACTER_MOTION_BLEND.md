@@ -2,7 +2,7 @@
 
 `Character::ApplyMotionBlendAtPhase(int, int, float, float)` is a reviewed-nonexact source implementation. The complete retail body is 1,011 bytes, ending with RET 16 at 0x004a9040..0x004a9042. The following 13 NOPs precede the next function at 0x004a9050. Every decoded branch stays inside that extent. Method naming and original translation-unit ownership remain provisional.
 
-Authentic VC6 emits a 1,136-byte method (the private first-interpolation helper `BlendFirst` is `inline` and expands in place, as retail's does) and the existing 368-byte conversion helper. The conversion helper call, the missing CharacterPose constructor calls (retail calls 0x004a8930 twice) and retail's inline-assembly FISTP with its EBP frame change code layout and stack allocation. Before the helper was inlined, the method was 441 bytes plus a 652-byte out-of-line helper; inlining raised match_one's aligned instructions from 34 to 128 of 341 without changing any harness result. No production source contains copied retail instructions or retail dispatch.
+Authentic VC6 emits a 982-byte method with no extra compiler flag (the private first-interpolation helper `BlendFirst` is `inline` and expands in place, as retail's does). Both frame indices are rounded with retail's inline-asm helper `FloatToIntFistp` ([INLINE_ASM_FLOATTOINT](INLINE_ASM_FLOATTOINT.md)), which also gives the method retail's EBP frame; it replaced a 368-byte out-of-line conversion helper compiled with `/QIfist`. The missing CharacterPose constructor calls (retail calls 0x004a8930 twice) still change code layout and stack allocation. Before `BlendFirst` was inlined, the method was 441 bytes plus a 652-byte out-of-line helper; inlining raised match_one's aligned instructions from 34 to 128 of 341 without changing any harness result. No production source contains copied retail instructions or retail dispatch.
 
 Retail's two 0x004a8930 calls sit right after the hasPose store at the top of the pose loop, the same shape as Motnctrl.cpp's BlendPose7 unused locals. Tried and rejected (linked masked score 0.793 unchanged unless noted): one to four unused CharacterPose locals in the call-form `BlendFirst` (VC6 still emits no constructor call) and `BlendFirst` rewritten in BlendPose7's operator form (0.575, 390 instructions).
 
@@ -18,9 +18,9 @@ VC6 probes pin Character size 0x1cc, Motion size 0xcc, frame-record size 12 and 
 
 The method selects frame pairs using `(frameCount-1)*phase`, a binary32 spill, subtraction of 0.5, another binary32 spill and current-rounding signed FISTP32. It stores the first motion/current-frame fields, caches both frame pairs, interpolates each pose and blends their results with `1-weight`. The loop reloads currentFrame/count after every primary slot-4 callback. Cached frame pointers and subsequently reloaded pose pointers remain distinct. There are no argument clamps or handle checks before frame selection; the individual pose interpolation weights are clamped.
 
-Both conversions reuse one integer destination. The second does not initialize its old destination from the second frame count. `CharacterMotionFloatToInt.h` extracts the already validated CharacterMotionStart helper unchanged: actual FISTP64 supplies FP exceptions, and ordinary integer logic supplies the current-rounding signed-32 result. `/QIfist` is required only for these two candidate translation units. Without it, the retained control catches an inexact exception before the partially updated Character state observed in retail.
+Both conversions reuse one integer destination. The second does not initialize its old destination from the second frame count. Each conversion is retail's `fld; mov eax; fistp dword ptr [eax]`, so rounding, FP exceptions and the unmasked-invalid no-store come from the instruction itself. A plain `(int)` cast instead truncates through `__ftol`; the retained control shows the resulting frame-selection mismatch.
 
-The start candidate's complete 14-section/24-relocation object is unchanged after extraction; its existing 320,999-case regression still passes. FP exception status excludes x87 TOP bits. Full saved register-stack contents, instruction pointer identity and exception resumption are not claimed equivalent.
+The start candidate's complete object (13 sections, 22 relocations) is pinned as well; its 320,999-case regression still passes. FP exception status excludes x87 TOP bits. Full saved register-stack contents, instruction pointer identity and exception resumption are not claimed equivalent.
 
 ## Actual helper closure and separate dot repair
 
@@ -60,7 +60,7 @@ The full prepared World, both frame pages, callback records and Character guard 
 
 Prepared storage is not a constructed object lifetime. The callback models application, not scene-tree updates or rider rendering. Aliases cover shared motion arguments, frame arrays and pose arrays, not arbitrary overlapping Character/Motion objects. Bounded callback counts exclude unbounded corrupted loops. Full exception register context, asynchronous mutation, allocation/cleanup and whole-game startup/racing are outside this experiment.
 
-Three current-harness negative controls must fail at known comparisons: replace the first path with InterpolatePose; restore inline DotProduct; remove `/QIfist`. The first two fail specific PC24 pose comparisons, and the third fails the first unmasked conversion-state comparison.
+Three current-harness negative controls must fail at known comparisons: replace the first path with InterpolatePose; restore inline DotProduct; replace both `FloatToIntFistp` calls with `(int)` casts. The first two fail specific PC24 pose comparisons, and the third fails a frame-selection comparison (seed 0, phase 5), where truncation picks another frame.
 
 ## Whole objects and portable pins
 

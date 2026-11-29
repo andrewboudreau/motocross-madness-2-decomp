@@ -207,7 +207,9 @@ class ClipperGlobalConnectionsTests(unittest.TestCase):
             # Group1_Globals bring-up: one .data section and its relocation (89 -> 90,
             # 395 -> 396). EcoSystem.cpp gained Vegetation::GetCollisionObject
             # 0x004570a0 from its sample: one code section (207 -> 208).
-            self.assertEqual(sum(row['sections'] for row in pins['objects'].values()), 942)
+            # Terrain.cpp's out-of-line FloatToInt repair gave way to the inline-asm
+            # FloatToIntFistp helper: one code section (87 -> 86).
+            self.assertEqual(sum(row['sections'] for row in pins['objects'].values()), 941)
             # The corrected camera loader adds its explicit first-cross call relocation.
             # QueryGround's emulation-found normal/height repairs drop one Terrain relocation.
             # The D3DIMSoultreeShadow slot 30 frame pragma takes ebp, so the shadow-point
@@ -218,7 +220,9 @@ class ClipperGlobalConnectionsTests(unittest.TestCase):
             # Vegetation::GetCollisionObject brings its five relocations into EcoSystem.cpp.
             # GenerateObjects' in-place cluster test reloads g_collisionQuadTree once more
             # (13 references, as retail).
-            self.assertEqual(sum(row['relocations'] for row in pins['objects'].values()), 4591)
+            # FloatToIntFistp drops Terrain's two FloatToInt call relocations and
+            # NameOverlay::Tick's __ftol call in TrackOverlay.cpp.
+            self.assertEqual(sum(row['relocations'] for row in pins['objects'].values()), 4588)
         print('Clipper global:', strict, 'strict checks; 10 whole objects; 46 retail pointer loads; storage remains unresolved')
 
 

@@ -1,13 +1,13 @@
-# Character motion start and current-rounding conversion
+# Character motion start and its inline-asm conversion
 
 `samples/physics/motion/CharacterMotionStart.cpp` reconstructs the complete
 `Character::ApplyMotionAtPhase(int, float)` body at `0x004a8bf0`. The retail
 extent is **81 bytes**, ending with `ret 8` at `0x4a8c3e`; fifteen NOPs separate
 it from the next method at `0x4a8c50`. The method name remains provisional.
-The source is a reviewed **nonexact** candidate: authentic VC6 SP3 emits a
-93-byte method and a 368-byte local conversion helper with `/QIfist`.
-No original translation-unit ownership or retail address is assigned to the
-new local helper.
+The source is a reviewed **nonexact** candidate: authentic VC6 SP3 emits an
+81-byte method, retail's size, that matches 65 of the 81 bytes strictly. It
+needs no extra compiler flag. Its conversion is retail's inline-asm `fistp`
+helper `FloatToIntFistp` ([INLINE_ASM_FLOATTOINT](INLINE_ASM_FLOATTOINT.md)).
 
 ## Behavior and receiver
 
@@ -33,45 +33,28 @@ KbA5C4 call views retain their declarations. Their five motion-start calls now
 use explicit primary Character conversions, with independent receiver-production
 and complete-caller evidence in [RIDER_MOTION_START.md](RIDER_MOTION_START.md).
 
-## Why the conversion is explicit
+## The conversion
 
-VC6's ordinary cast through `__ftol` temporarily selects truncation, contrary
-to the retail instruction's current-rounding behavior. It can also leave that
-temporary mode active when a floating-point exception interrupts the helper.
-Authentic `/QIfist` instead emits a direct **64-bit** integer store. That alone
-is insufficient: signed-32 overflow must raise invalid even when a value fits
-in signed 64 bits.
+Retail's `fld dword ptr [ebp+0xc]; mov eax, dword ptr [ebp-4]; fistp dword
+ptr [eax]` is the expansion of the developers' inline-asm helper, written here
+as `FloatToIntFistp(position - 0.5f, &frameIndex)`. The helper is shared with
+24 other retail functions; its evidence and the measurements are in
+[INLINE_ASM_FLOATTOINT](INLINE_ASM_FLOATTOINT.md).
 
-The local helper therefore computes the signed-32 result from the binary32
-sign, exponent and significand, honoring nearest-even, down, up and chop.
-The `/QIfist` conversion supplies floating-point exceptions only. Inputs
-outside signed-32 range use quiet NaN for that conversion, preserving invalid
-behavior rather than accepting the wider integer range. Exactly `-2^31`
-remains valid. The result bits are copied to the destination without a second
-floating-point conversion.
+The candidate's conversion is retail's instruction, so its behavior follows
+from the x87 semantics directly. It rounds a binary32 value under the current
+control word. A signed-32 overflow or NaN raises invalid. Masked, it stores
+the integer indefinite `0x80000000`; unmasked, **it does not store its
+destination**. Retail uses the former `frameCount-1` temporary as that
+destination, so the old value survives an unmasked invalid conversion, and the
+pending exception can let later integer stores and helper calls run before it
+is delivered. The native comparison below covers all of these.
 
-An additional retail detail matters when invalid is unmasked. The FISTP
-**does not store its destination** in that case. Retail uses the former
-`frameCount-1` temporary as that destination, and the pending exception may
-permit later integer stores and helper calls before delivery. The candidate
-initializes the destination to that old value and leaves it untouched on an
-unmasked invalid conversion. It still executes the exception-producing cast.
-This preserves the observed partial object state; it is not a stack-layout
-adjustment.
-
-Private failed controls are retained under `work/motion-start37/`. The initial
-`__ftol` route changed the control word on unmasked inexact faults. A first
-`/QIfist` candidate preserved control but wrote integer-indefinite after an
-unmasked invalid conversion: with count zero and phase `+Inf`, its frame
-pointer differed from retail's previous-index pointer. The explicit no-store
-rule fixes that observed state difference. No failed control is admitted.
-
-`/QIfist` applies to this candidate and the reviewed Character blend candidate,
-which share the unchanged conversion helper. It is a semantic compiler
-requirement, not a change to the project's ordinary compiler profile. The
-retained test rejects a `__ftol` import and decodes the emitted FISTP64. This
-is compiler-specific x86 behavior, not a claim that C++ floating-to-integer
-conversion of NaN is portable.
+An ordinary cast would not do: VC6 sends it through `__ftol`, which truncates
+and switches the control word temporarily. `/QIfist` would emit a 64-bit
+integer store instead. The earlier candidate used a 368-byte local
+conversion helper compiled with `/QIfist` to reproduce the 32-bit behavior; it
+was replaced by `FloatToIntFistp`.
 
 ## Native and object evidence
 
@@ -86,11 +69,11 @@ The fixture maps the hash-pinned private retail image only for comparison and
 redirects its sole verified direct call to that same strict pose-list helper.
 No copied code or retail dispatch is used in production. A second compilation
 through the actual game builder's source-compilation path, include inventory
-and `/QIfist` command must preserve **every nondebug section byte and relocation
-identity** of the tested object, including the local conversion and ordinary
-header-emitted vector initializers. Those private initializers do not establish
-retail TU ownership. The candidate imports only the existing pose-list helper,
-`_control87`, and the ordinary CRT floating-point marker.
+and configured command must preserve **every nondebug section byte and relocation
+identity** of the tested object, including the ordinary header-emitted vector
+initializers. Those private initializers do not establish retail TU ownership.
+The candidate imports only the existing pose-list helper and the ordinary CRT
+floating-point marker, and its one `fistp` is retail's `dword ptr [eax]`.
 
 **320,999 native scenarios** compare the guarded Character storage, Motion,
 frame lists and their complete committed page, pose storage, ordered callback
@@ -130,7 +113,7 @@ not establish universal exception-context or whole-game equivalence.
 ## Functional build review
 
 The complete candidate is suitable for individual reviewed-nonexact admission
-with the required `/QIfist` source flag and the limits above. Existing source
+with the limits above. Existing source
 bodies, headers and matching targets are unchanged by its extraction. The later
 rider connections preserve complete caller bytes under the two documented
 symbol substitutions. The blend

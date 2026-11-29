@@ -475,8 +475,9 @@ bare `fistp dword ptr [eax]` (0x4844aa, 0x4844be, 0x484670, 0x484687; the
 `fstp [ebp+8] ; fld [ebp+8] ; mov eax, [ebp+0xc] ; fistp [eax]` pattern of an
 inlined `__asm { fld f ; mov eax, out ; fistp [eax] }` helper) while `__ftol` is
 still called for the other casts (0x483dd2, 0x483f96, 0x484d40, 0x484d57), so
-/QIfist is excluded and the match is out of reach under the no-inline-asm rule.
-GridRoundToInt rounds them with src/bringup/X87FloatToInt.h (fistp's ties-to-even).
+/QIfist is excluded. The source rounds them with the reconstructed helper
+(src/krusty2/math/FloatToIntFistp.h, docs/INLINE_ASM_FLOATTOINT.md; it replaced
+GridRoundToInt and X87FloatToInt): strict 165/4140, aligned 1218/1387.
 Retail has no range test on the rounded cell indices (only the child loop's
 `== 16 -> 15` clamp, 0x4844c3/0x4844d3).
 Differential emulation against retail (unicorn: random 1- to 3-level grid trees, lattice,
@@ -498,14 +499,12 @@ Ruled out: `twoCells` spelled cellSize + cellSize / * 2 / 2.0f (identical); a
 GridCopy(dst, src) pointer helper (one strength-reduced pointer instead of the
 per-member ones retail has); a struct-copy loop (becomes rep movsd); an inline
 rounding helper (VC6 inlines the long X87FloatToInt body at some sites).
-Frame: `#pragma optimize("y", off)` on this function alone gives the EBP frame retail's
-inline-asm helper forces (docs/GAME_BUILD.md#frame-pointer-units; the unit's other
-functions are unchanged). With it the leaf cell is an index into block->cells (retail
+Frame: the helper's asm block gives the EBP frame (it replaced a
+`#pragma optimize("y", off)` region, docs/GAME_BUILD.md#frame-pointer-units). With it the leaf cell is an index into block->cells (retail
 addresses `[cells + idx*8 + disp]` per corner; a cell pointer became `lea` + offsets)
 and out->y is stored before out->z, as retail does (0x484fa4..0x485029).
 Remaining: retail keeps p1 in its argument slot (`mov edx, [ebp+0xc] ; fld st(0) ;
-fcomp [edx]`, the asm helper's register cost) and nx/ny in ebx/edi, and its four
-fistp sites are inline where GridRoundToInt is a call.
+fcomp [edx]`, the asm helper's register cost) and nx/ny in ebx/edi.
 k-scan (s22): compiled behind 0..63 prepended typedefs, 0x00483d40 has the
 same code at every count, so its difference is not a declaration-count
 effect (docs/VC6_OPERAND_ORDER.md section 2).

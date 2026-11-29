@@ -9,7 +9,7 @@
 #include <string.h>
 
 #include "TrackOverlay.h"
-#include "../bringup/X87FloatToInt.h"
+#include "../krusty2/math/FloatToIntFistp.h"
 #include "D3DIMSoulTree.h"
 #include "DebugAlloc.h"
 #include "KrustyBikeCamera.h"
@@ -313,10 +313,9 @@ NameOverlay* NameOverlay::Create(RenderTarget* target, TextureMap* texture,
 
 // 0x00518f30 (slot 10): fades the tag in after Render3D sets becameVisible and
 // out after it sets becameHidden, over fadeTime seconds of g_TrackGame's frame
-// time (the argument is unused). Retail converts the alpha with its inline-asm
-// fistp helper (the frame-forced `lea edx,[ecx+0x10c]; mov [ebp-4],edx; ...;
-// fistp dword ptr [eax]`), which ordinary C++ cannot reproduce, so this body is
-// accurate but not byte-exact; X87FloatToInt rounds the way that FISTP does.
+// time (the argument is unused). The alpha is rounded with retail's inline-asm
+// fistp helper (math/FloatToIntFistp.h; docs/INLINE_ASM_FLOATTOINT.md), which also
+// gives the method its ebp frame.
 int NameOverlay::Tick(float frameTime)
 {
     if (becameVisible) {
@@ -334,7 +333,7 @@ int NameOverlay::Tick(float frameTime)
         }
     }
     if (becameVisible || becameHidden)
-        overlayAlpha = X87FloatToInt(fadeElapsed / fadeTime * 255.0f - 0.5f);
+        FloatToIntFistp(fadeElapsed / fadeTime * 255.0f - 0.5f, &overlayAlpha);
     return 1;
 }
 

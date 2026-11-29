@@ -30,17 +30,18 @@ are in the build directory. Failed compilation or linking returns nonzero;
 an old executable cannot satisfy a subsequent build.
 
 The default profile is `vc6_o2_mt`. A reviewed candidate may explicitly request
-`/QIfist` and `/Op` through `extra_flags` (`/Op` only for the
-[four-pose blend](#four-pose-motion-blend)). The first `/QIfist` users were the motion-start
-conversion helper, which preserves the incoming rounding mode on a
-floating-point trap, and the ProjectedShadow near-miss file
-([below](#projectedshadow-near-miss-bodies)), plus the fistp samples further
-down. Bring-up units under `src/bringup/` may take `/QIfist` (and
+`/QIfist` and `/Op` through `extra_flags`. Only `samples/render/LightManagerLighting.cpp`
+does now (`/QIfist`, for LightVertices); no unit takes `/Op`. The motion-start,
+blend and four-pose candidates, the ProjectedShadow near-miss file
+([below](#projectedshadow-near-miss-bodies)) and the fistp samples further down
+used to. Bring-up units under `src/bringup/` may take `/QIfist` (and
 no other flag) through a `bringup_flags` entry with a reason; none does now,
 because the former fistp bring-up bodies are `/QIfist` candidate samples (see
-[Bring-up fistp units](#bring-up-fistp-units)). The EBP frame of retail's
-fistp helper comes from a per-function pragma in the source, not a flag; see
-[Frame-pointer units](#frame-pointer-units). Every actual per-source command is recorded in the report. Other source
+[Bring-up fistp units](#bring-up-fistp-units)). Retail's fistp sites and
+their EBP frames now come from the reconstructed inline-asm helper
+`src/krusty2/math/FloatToIntFistp.h`, not a flag
+([INLINE_ASM_FLOATTOINT.md](INLINE_ASM_FLOATTOINT.md)); only LightVertices
+keeps `/QIfist` and a frame pragma ([Frame-pointer units](#frame-pointer-units)). Every actual per-source command is recorded in the report. Other source
 files retain the default flags. Objects are ordered by source basename,
 then path. This is a reproducible working order, not proof that reconstructed
 files recover original translation units. Ordinary import libraries supply
@@ -1057,7 +1058,10 @@ entry), and the bring-up file was deleted. The sample also provides
 `ProjectedShadow::Init` (0x004da7b0), which KrustyUI's garage and
 QuarryStuntEvent call.
 
-`ProjectedShadowFloatToInt` copies its argument through `memcpy`. That makes
+The bodies now round with the inline-asm helper `FloatToIntFistp`
+([INLINE_ASM_FLOATTOINT.md](INLINE_ASM_FLOATTOINT.md)) and the sample no longer
+takes `/QIfist`. The former stand-in, recorded here: `ProjectedShadowFloatToInt`
+copied its argument through `memcpy`. That makes
 VC6 store and reload it as binary32, as retail's helper does. It then casts to
 `__int64`, which `/QIfist` compiles as a 64-bit `fistp` under the current
 rounding mode. Any result outside `int` becomes `0x80000000`, which is the
@@ -1185,6 +1189,14 @@ helper's pointer spill come from the inline asm. The
 trick pick 0.804); the epilogue and the spill remain.
 
 ## Bring-up fistp units
+
+Superseded on 2026-11-28: every unit below except LightVertices (0x0049e4a0)
+now rounds with the inline-asm helper `FloatToIntFistp`
+([INLINE_ASM_FLOATTOINT.md](INLINE_ASM_FLOATTOINT.md)), and `/QIfist` is gone
+from their `config/game_build.json` entries (it stays for
+`LightManagerLighting.cpp`, for LightVertices). `FistpFloatToIntChecked` and
+`X87FloatToInt` have no game-build caller left. The text and table below
+record the `/QIfist` stage.
 
 The bodies below were bring-up units compiled with `/QIfist` through
 `bringup_flags` in `config/game_build.json`. On 2026-11-28 they moved to
@@ -1996,6 +2008,12 @@ retail and they are the unit's only functions, so one frame pragma region
 covers all four ([Frame-pointer units](#frame-pointer-units)).
 
 ## Frame-pointer units
+
+Superseded on 2026-11-28 for every function in the table that contains the
+fistp helper: the asm block of `FloatToIntFistp` gives the frame by itself,
+so their pragmas are removed ([INLINE_ASM_FLOATTOINT.md](INLINE_ASM_FLOATTOINT.md)).
+The only region left is LightVertices 0x0049e4a0 in
+`LightManagerLighting.cpp`. The rule and table below record the pragma stage.
 
 Retail's inline-asm fistp helper gives every function that contains it an EBP
 frame (`push ebp; mov ebp, esp`). This is inference from VC6's handling of

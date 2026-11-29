@@ -20,8 +20,8 @@
     },
     "src/reconstructed/TrackOverlay.cpp": {
       "sections": 231,
-      "relocations": 1031,
-      "sha256": "35b082078f3c0b6556726282d02a932030285a6eed50f101161b1259c55e16c1"
+      "relocations": 1030,
+      "sha256": "88bc77d8bdab9046f95f0d01790ff14b0baba0230df18a3a7a6efb42ede3654a"
     },
     "src/krusty2/visibility/VisibilityQuadTree.cpp": {
       "sections": 90,

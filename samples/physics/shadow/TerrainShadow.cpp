@@ -92,7 +92,7 @@ int TerrainShadow::UpdateTexelSize()
 // (all three corners nearer than minDepth) or copied into the vertex array with the shadow colour
 // and texture coordinates scaled by texelSize.  Cells that were drawn into are marked used.
 // Tier 3 semantics; the retail body converts with the inline-asm fistp helper of
-// math/FloatToIntFistp.h (EXPERIMENT, docs/INLINE_ASM_FLOATTOINT.md), which also gives it its
+// math/FloatToIntFistp.h (docs/INLINE_ASM_FLOATTOINT.md), which also gives it its
 // ebp frame; still a documented partial (see targets.json).
 // The section records are reached through the mesh's pointer at +0x17c (retail `mov edx,
 // [mesh + 0x17c]; movsx edx, word ptr [edx + 2]`).  An earlier Terrain.h laid them out inline
@@ -227,13 +227,13 @@ void TerrainShadow::BuildShadowVertices()
                         if (!shadow->updateThisFrame)
                             continue;
                         // ClipPolygon output lies in the clip rectangle, so every value is in int range.
-                        FloatToIntFistp(&points[0], clipped[0].x - 0.5f);
-                        FloatToIntFistp(&points[1], clipped[0].y - 0.5f);
+                        FloatToIntFistp(clipped[0].x - 0.5f, &points[0]);
+                        FloatToIntFistp(clipped[0].y - 0.5f, &points[1]);
                         for (int k = 0; k <= count - 3; k++) {
-                            FloatToIntFistp(&points[2], clipped[k + 1].x - 0.5f);
-                            FloatToIntFistp(&points[3], clipped[k + 1].y - 0.5f);
-                            FloatToIntFistp(&points[4], clipped[k + 2].x - 0.5f);
-                            FloatToIntFistp(&points[5], clipped[k + 2].y - 0.5f);
+                            FloatToIntFistp(clipped[k + 1].x - 0.5f, &points[2]);
+                            FloatToIntFistp(clipped[k + 1].y - 0.5f, &points[3]);
+                            FloatToIntFistp(clipped[k + 2].x - 0.5f, &points[4]);
+                            FloatToIntFistp(clipped[k + 2].y - 0.5f, &points[5]);
                             ShadowFillTriangle(shadow->sizeShift, pixels, shadow->colorKeyLow, points, 0);
                         }
                     } else if (cell->childMask) {
@@ -365,7 +365,7 @@ static inline TerrainShadowVec TerrainShadowAddCtorCall(const TerrainShadowVec& 
 // The light camera, re-read through the shadow at every use as retail does.
 #define TERRAIN_SHADOW_CAMERA() ((TerrainShadowCamera*)shadow->camera)
 #define TERRAIN_SHADOW_MIN(a, b) ((a) < (b) ? (a) : (b))
-#define TERRAIN_SHADOW_MAFloatToIntFistp(a, b) ((a) > (b) ? (a) : (b))
+#define TERRAIN_SHADOW_MAX(a, b) ((a) > (b) ? (a) : (b))
 
 // Grows the grid and screen rectangles by one terrain hit. A macro, not an inline helper:
 // the two modes repeat this text and the final test, and that size is what gives the
@@ -373,16 +373,16 @@ static inline TerrainShadowVec TerrainShadowAddCtorCall(const TerrainShadowVec& 
 // the budget is used up before the first corner.
 #define TERRAIN_SHADOW_ACCUMULATE(cell, hit)                                                         \
     minX = TERRAIN_SHADOW_MIN(minX, (cell)->gridX);                                                   \
-    maxX = TERRAIN_SHADOW_MAFloatToIntFistp(maxX, (cell)->gridX);                                                   \
+    maxX = TERRAIN_SHADOW_MAX(maxX, (cell)->gridX);                                                   \
     minZ = TERRAIN_SHADOW_MIN(minZ, (cell)->gridZ);                                                   \
-    maxZ = TERRAIN_SHADOW_MAFloatToIntFistp(maxZ, (cell)->gridZ);                                                   \
+    maxZ = TERRAIN_SHADOW_MAX(maxZ, (cell)->gridZ);                                                   \
     g_visibilityClipper->ProjectVertices(TERRAIN_SHADOW_VIEWER()->currentCamera,      \
         (VisibilityMatrix*)&TERRAIN_SHADOW_VIEWER()->currentCamera->screenMatrix[0], 1,                    \
         (VisibilityVertex*)&(hit), (VisibilityBoxVec*)&screen, &code);                                     \
     screenMinX = TERRAIN_SHADOW_MIN(screenMinX, screen.x);                                           \
-    screenMaxX = TERRAIN_SHADOW_MAFloatToIntFistp(screenMaxX, screen.x);                                           \
+    screenMaxX = TERRAIN_SHADOW_MAX(screenMaxX, screen.x);                                           \
     screenMinY = TERRAIN_SHADOW_MIN(screenMinY, screen.y);                                           \
-    screenMaxY = TERRAIN_SHADOW_MAFloatToIntFistp(screenMaxY, screen.y)
+    screenMaxY = TERRAIN_SHADOW_MAX(screenMaxY, screen.y)
 #define TERRAIN_SHADOW_VIEWER() ((PCRenderTarget*)renderContext)
 
 // The footprint is usable when its screen rectangle overlaps the viewport and is at least

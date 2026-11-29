@@ -1,8 +1,9 @@
 // KrustyBikeSelectRiderPose.cpp -- KrustyBike::SelectRiderPose (0x0048e3e0, 2707 B plus the
 // 4- and 5-entry jump tables to 0x0048ee98, ret 4), slot 89, overriding Bike 0x00406ae0.
-// Status: best-guess-unreviewed.  The game build links it with /QIfist (config/game_build.json
-// candidate_sources); it used to live in src/krusty2/vehicle/KrustyBike.cpp, whose other casts
-// truncate through __ftol as retail does, so that unit cannot take the flag.  The function sits
+// Status: best-guess-unreviewed.  The game build links it (config/game_build.json
+// candidate_sources); it used to live in src/krusty2/vehicle/KrustyBike.cpp, when the
+// conversion needed /QIfist, which that unit (whose other casts truncate through __ftol as
+// retail does) cannot take.  The function sits
 // among KrustyBike.cpp's methods (0x0048d77c..0x00497cb0), but this file makes no claim about
 // the original translation unit beyond that.
 //
@@ -21,19 +22,18 @@
 // jump tables (0x0048ee74: cases 1..4, 0x0048ee84: cases 1..5) were checked case by case
 // against the source, as were every threshold, comparison sense and stored field.
 //
-// Rounding: retail converts the pose position with its inline fistp helper at 0x0048e61f,
-// 0x0048e6f0 and 0x0048e7c5 (`fstp [t]; fld [t]; mov eax, [out]; fistp dword ptr [eax]`):
-// the argument is rounded to binary32, then rounded to an integer under the current x87
-// mode, so fistp(p - 0.5f) is floor(p) apart from exact ties.  FistpFloatToIntChecked gives
-// that under /QIfist, and 0x80000000 for a result outside int as the 32-bit store does.
-// The steer axis smoothedValue is not bounded anywhere this file can show (AI writes (lean + 1) * 0.25, the
-// player axis is smoothed toward its target), so the checked form is used.  The old
-// canonical body corrected a truncating __ftol to round-to-nearest-even (three __ftol calls
-// retail does not make) and ignored the rounding mode.  Without /QIfist (the physics
-// runner, which scores shape only) the casts truncate through __ftol.
+// Rounding: retail converts the pose position with its inline-asm fistp helper at 0x0048e61f,
+// 0x0048e6f0 and 0x0048e7c5 (`fstp [t]; fld [t]; mov eax, [out]; fistp dword ptr [eax]`;
+// math/FloatToIntFistp.h, docs/INLINE_ASM_FLOATTOINT.md): the argument is rounded to
+// binary32, then rounded to an integer under the current x87 mode, so fistp(p - 0.5f) is
+// floor(p) apart from exact ties, and 0x80000000 for a result outside int.  The steer axis
+// smoothedValue is not bounded anywhere this file can show (AI writes (lean + 1) * 0.25, the
+// player axis is smoothed toward its target).  The old canonical body corrected a truncating
+// __ftol to round-to-nearest-even (three __ftol calls retail does not make) and ignored the
+// rounding mode.
 //
-// Shape: retail's ebp frame comes from the inline asm; the frame pragma below keeps it
-// (linked 0.682 -> 0.729).  Session 23 (linked masked 0.729 -> 0.789, strict 0.686 -> 0.745):
+// Shape: retail's ebp frame comes from the inline asm (the frame pragma that stood in for it
+// took linked 0.682 -> 0.729).  Session 23 (linked masked 0.729 -> 0.789, strict 0.686 -> 0.745):
 //  - KbAtLeast as `x > lo ? x : lo`: retail branches to the shared lower-bound exit
 //    (`fcomp lo; test ah,0x41; jne LO`); KbAtMost's spelling is inert;
 //  - `(t * -0.25f) + 1.0f` keeps retail's `fmul -0.25; fadd 1.0` (unparenthesised, VC6 folds it
@@ -41,10 +41,9 @@
 //  - the crossover state machine's case 1 stores poseParam before the state (as case 3 does);
 //  - the smoother step through KbAtMost (`fld time; fld t; fcomp st(1)`);
 //  - steer case 1 written with the state store inside each arm, as retail lays it out.
-// What remains comes from retail's inline asm: retail cross-jumps none of its identical clamp
-// arms (VC6 merges them here, 2312 bytes against 2708), keeps 1 in edi where this body caches
-// the steer axis across the conversion, and stores 32 bits where /QIfist needs the 64-bit
-// store plus the range check.  Ruled out: a `const float&` conversion helper (drops the
+// What remains: retail cross-jumps none of its identical clamp arms (VC6 merges them here,
+// 2252 bytes against 2708, also with the asm helper), and schedules the steer-axis load
+// before the second fsub where this body loads it after the integer stores.  Ruled out: a `const float&` conversion helper (drops the
 // binary32 store, a behaviour change at 53-bit precision); `1.0f - t * 0.25f`,
 // `1.0f + t * -0.25f`, `-(t * 0.25f) + 1.0f` (all fold); both clamp helpers flipped (same as
 // KbAtLeast alone); `smoothTime > t ? t : smoothTime`.
@@ -52,7 +51,7 @@
 
 #include "vehicle/KrustyBike.h"
 #include "tire/Tire.h"
-#include "../../common/FistpFloatToInt.h"
+#include "math/FloatToIntFistp.h"
 
 static inline float KbAtLeast(float x, float lo)
 {
@@ -69,9 +68,6 @@ static inline float KbRange(float x, float lo, float hi)
     return KbAtMost(KbAtLeast(x, lo), hi);
 }
 
-// Retail's inline-asm fistp helper gives this function an EBP frame; the
-// pragma keeps the frame pointer for it alone (docs/GAME_BUILD.md#frame-pointer-units).
-#pragma optimize("y", off)
 void KrustyBike::SelectRiderPose(float t)
 {
     if (IsRiderPoseLocked())
@@ -117,7 +113,7 @@ void KrustyBike::SelectRiderPose(float t)
         lean = 0.0f;
 
     if (airborne && lean > 2.0f && rearWheel->penetration < -1.0f) {
-        FistpFloatToIntChecked(&poseIndex, (0.75f - steerAxis->smoothedValue) * 3.99f - 0.5f);
+        FloatToIntFistp((0.75f - steerAxis->smoothedValue) * 3.99f - 0.5f, &poseIndex);
         int idx = poseIndex;
         poseIndex = idx + RiderPose_CrosOv1;
         poseBlend = (0.75f - steerAxis->smoothedValue) * 3.99f - idx;
@@ -137,7 +133,7 @@ void KrustyBike::SelectRiderPose(float t)
     } else {
         EndMotion();
         if (rearWheel->slipSpeed > 14.0f) {
-            FistpFloatToIntChecked(&poseIndex, (0.75f - steerAxis->smoothedValue) * 3.99f - 0.5f);
+            FloatToIntFistp((0.75f - steerAxis->smoothedValue) * 3.99f - 0.5f, &poseIndex);
             int idx = poseIndex;
             if (idx == 2) {
                 if (rearWheel->slipSpeed > 32.0f)
@@ -153,7 +149,7 @@ void KrustyBike::SelectRiderPose(float t)
             poseIndex = RiderPose_BackUpTop;
             poseState = 5;
         } else {
-            FistpFloatToIntChecked(&poseIndex, (0.75f - steerAxis->smoothedValue) * 3.99f - 0.5f);
+            FloatToIntFistp((0.75f - steerAxis->smoothedValue) * 3.99f - 0.5f, &poseIndex);
             int idx = poseIndex;
             poseState = idx * 2 + RiderPose_Turn1D;
             poseBlend = (0.75f - steerAxis->smoothedValue) * 3.99f - idx;
@@ -288,4 +284,3 @@ void KrustyBike::SelectRiderPose(float t)
         }
     }
 }
-#pragma optimize("", on)

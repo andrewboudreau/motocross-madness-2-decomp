@@ -1,6 +1,6 @@
 // KrustyBikeTrickPick.cpp -- KrustyBike::PickTrick (0x0048d780, 291 B, ret 0xc), the AI
 // trick pick that BikeAI's racing line 0x00414370 calls.  Status: best-guess-unreviewed.  The
-// game build links it with /QIfist (config/game_build.json candidate_sources) in place of the
+// game build links it (config/game_build.json candidate_sources) in place of the
 // src/bringup/Group3_KrustyBikeAISupport.cpp copy; the owning translation unit is not known
 // (the function sits among KrustyBike's methods, but no source string is referenced).
 //
@@ -17,21 +17,18 @@
 // fallback, the index `rand() * (1/32768) * count - 0.5` rounded by retail's inline fistp
 // helper at 0x0048d834 (floor of the product, ties to even), the aiKind byte, the slack test
 // (`test ah, 1`: slack < 0.1 fails) and the hold-time product order.  Both tables equal
-// retail's 0x0056cc60..0x0056d060 bytes.  The index is in [-0.5, count - 0.5) with count <= 16,
-// so FistpFloatToInt's 64-bit store equals retail's 32-bit one.  Differentially tested with
-// tools/emu_cases/krusty_trick_pick.py: 0 of 6000 runs differ (53- and 24-bit precision).
+// retail's 0x0056cc60..0x0056d060 bytes.  The index is rounded with retail's inline-asm fistp
+// helper (math/FloatToIntFistp.h; docs/INLINE_ASM_FLOATTOINT.md), which also gives the
+// function its ebp frame.  Differentially tested with tools/emu_cases/krusty_trick_pick.py.
 //
-// Shape (linked_accuracy masked, /QIfist): 0.773, 110 against 97 instructions.  The named
-// `pick` and `hold` locals keep retail's product order (rand * 1/32768 first); written as one
-// expression VC6 multiplies by count first and folds 1/32768 * 0.8 into one constant (0.757,
-// and the hold time then rounds differently in its last bit).  `rand() / 32768.0f` and an
-// inline Random01 helper compile the same as the single expression.  Retail's ebp frame comes
-// from its inline asm; the frame pragma below keeps it (0.804).  What remains is the shared
-// failure epilogue.
+// Shape: the parenthesised `rand() * (1/32768)` and the named `hold` local keep retail's
+// product order (rand * 1/32768 first); written without them VC6 multiplies by count first
+// and folds 1/32768 * 0.8 into one constant (and the hold time then rounds differently in its
+// last bit).  What remains is the shared failure epilogue.
 #include <stdlib.h>
 
 #include "vehicle/KrustyBike.h"
-#include "../../common/FistpFloatToInt.h"
+#include "math/FloatToIntFistp.h"
 
 struct KbTrickRow {
     float minTime;
@@ -61,9 +58,6 @@ static const float s_kbAiTrickLength[16] = {      // 0x0056cc60 clip lengths (s)
     1.7222f, 1.8f, 1.7647f, 2.3333f, 2.1333f, 2.1333f, 1.9375f, 1.7222f,
 };
 
-// Retail's inline-asm fistp helper gives this function an EBP frame; the
-// pragma keeps the frame pointer for it alone (docs/GAME_BUILD.md#frame-pointer-units).
-#pragma optimize("y", off)
 int KrustyBike::PickTrick(int* out, float t, int group)
 {
     int row = -1;
@@ -97,8 +91,7 @@ int KrustyBike::PickTrick(int* out, float t, int group)
         return 0;
     }
     int index;
-    float pick = rand() * (1.0f / 32768.0f);
-    FistpFloatToInt(&index, pick * count - 0.5f);
+    FloatToIntFistp((rand() * (1.0f / 32768.0f)) * count - 0.5f, &index);
     int trick = s_kbAiTrickRows[row].tricks[index + first];
     *out = trick;
     if (aiKind) {
@@ -110,4 +103,3 @@ int KrustyBike::PickTrick(int* out, float t, int group)
     }
     return 1;
 }
-#pragma optimize("", on)

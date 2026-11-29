@@ -1,7 +1,7 @@
 // SceneTick.cpp -- Scene::Tick (slot 10, 0x004eab00, 958 bytes, ret 4) of
 // D:\aardvark\VC\krusty2\SceneManager.cpp (canonical source src/reconstructed/SceneManager.cpp,
 // which does not define it).  Status: reviewed-nonexact, written from the retail disassembly;
-// not byte matched.  The game build links it with /QIfist (config/game_build.json
+// not byte matched.  The game build links it (config/game_build.json
 // candidate_sources) in place of the former src/bringup/Group4_SceneTick.cpp copy.
 //
 // Scene::Tick advances every "Animation<n>" entry of the scene's animation
@@ -22,25 +22,21 @@
 // the object (a GameObject* local adds a null-checked virtual-base conversion) and the same
 // object advanced afterwards; (rand() * (1 / 32768)) * count parenthesised, as retail
 // multiplies by the constant first (exact either way: the constant is a power of two).
-// Remaining: esi/edi swapped in the random-set loop, the isEnabled address CSE'd into the
-// Disable call, and the fistp helper's pointer argument.
-// Rounding: the game build compiles this file with /QIfist (config/game_build.json
-// candidate_sources), so FistpFloatToInt's cast is a FISTP under the current rounding
-// mode, as retail's helper at 0x004eadf1; the pick is the file's only float-to-int
-// conversion and lies in [-0.5, count - 0.5), inside int.  Differentially tested with
-// tools/emu_cases/scene_tick.py (0 of 400 runs differ, 2026-11-28).
+// Remaining: esi/edi swapped in the random-set loop and the frame slots of its locals
+// (declaring `pick` at the loop or function top does not move them).
+// Rounding: the pick goes through retail's inline-asm fistp helper at 0x004eadf1
+// (math/FloatToIntFistp.h, docs/INLINE_ASM_FLOATTOINT.md), which also gives the body its
+// ebp frame; it lies in [-0.5, count - 0.5), inside int.  Differentially tested with
+// tools/emu_cases/scene_tick.py.
 #include <stdlib.h>
 
 #include "../../src/reconstructed/TrackGame.h"
 #include "../../src/reconstructed/SceneManager.h"
 #include "../../src/krusty2/motion/CollisionCharacter.h"
 #include "../../src/krusty2/motion/Motnctrl.h"
-#include "../common/FistpFloatToInt.h"
+#include "math/FloatToIntFistp.h"
 
 // 0x004eab00
-// Retail's inline-asm fistp helper gives this function an EBP frame; the
-// pragma keeps the frame pointer for it alone (docs/GAME_BUILD.md#frame-pointer-units).
-#pragma optimize("y", off)
 int Scene::Tick(float frameTime)
 {
     if (g_TrackGame->paused) {
@@ -124,7 +120,7 @@ int Scene::Tick(float frameTime)
                 object->Disable();
                 // Retail's fistp helper (0x004eadf1): floor() of the scaled rand except at ties.
                 int pick;
-                FistpFloatToInt(&pick, (rand() * (1.0f / 32768.0f)) * count - 0.5f);
+                FloatToIntFistp((rand() * (1.0f / 32768.0f)) * count - 0.5f, &pick);
                 entry = &animationTable->entries[animationTable->randomSets[j].animationIndices[pick]];
                 entry->currentMotion = animationTable->randomSets[j].motionIndices[pick];
                 object = entry->character;
@@ -143,4 +139,3 @@ int Scene::Tick(float frameTime)
     }
     return GameObject::Tick(dt);
 }
-#pragma optimize("", on)

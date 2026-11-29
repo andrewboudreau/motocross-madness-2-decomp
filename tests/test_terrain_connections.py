@@ -78,7 +78,7 @@ PARTIAL = (
     # (TrackGame.h, TextureMapManager.h) renumber the EH label once more.
     # Including DIKeyCodes.h for the debug-key tests renumbers it again; the
     # body bytes and the other 64 relocation records are identical.
-    ('?Load@Terrain@@', 2117, '537f0d88ee6d8529f046ab1fb14090eafccfb827b8a3555a878e41fd9280d013'),
+    ('?Load@Terrain@@', 2117, '4cdd1d1bdb31af5b234226596391e7bd93c677923ce2ce7729daa19400666eef'),
     # Intentional cell-conversion repair, verified at the actual first-cell
     # boundary in test_terrain_cell_conversion; full interpolation remains partial.
     # The sampler, dot and triangle provider names are now canonical, with
@@ -88,7 +88,10 @@ PARTIAL = (
     # Re-pinned for two behaviour repairs found by differential emulation: the
     # (0, 1, 3) smooth normal blends corners 0, 1, 2 (0x0050848c) and the height
     # keeps retail's (base + slope_x) + slope_z order: 3587 -> 3544 bytes.
-    ('QueryGround', 3544, 'c9f33d4e9443d88c48077732ec1bdee8fe030b488015d33e79023bf8917b3f6e'),
+    # Re-pinned for the inline-asm FloatToIntFistp helper, which replaces the
+    # out-of-line FloatToInt repair with retail's two inline dword FISTPs:
+    # 3544 -> 3085 bytes.
+    ('QueryGround', 3085, '3446c4b581c5d7fb6acca65da2beb213abf617bc62747212d9d0fbe0b3f72835'),
 )
 
 
@@ -189,9 +192,10 @@ class TerrainConnectionsTests(unittest.TestCase):
             for source, symbol, va, size, bindings in dict.fromkeys(cases):
                 self.assertTrue(compare(retail, objects[source], symbol, va, size, bindings)['strict_exact'],
                                 (source, symbol))
-            # TrackOverlay.cpp gained CollectRacers and DrawNameTag (95 -> 97 cases)
-            # and IntersectLineCircle (98).
-            self.assertEqual(len(dict.fromkeys(cases)), 196)
+            # TrackOverlay.cpp gained CollectRacers and DrawNameTag (95 -> 97 cases),
+            # IntersectLineCircle (98) and NameOverlay::Tick, exact with the inline-asm
+            # FloatToIntFistp helper (99).
+            self.assertEqual(len(dict.fromkeys(cases)), 197)
             # Load remains nonexact; keep its complete candidate instruction
             # bytes, while joining only the three evidenced stream calls.
             entry = provider.find_symbol('?Load@Terrain@@')

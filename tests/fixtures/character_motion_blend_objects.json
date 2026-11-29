@@ -9,7 +9,7 @@
     "src/krusty2/vehicle/Bike.cpp": {
       "sections": 243,
       "relocations": 1087,
-      "sha256": "07dc4f23ee7950a78652a06ff4dab31d019055c6ad4033ba7ae093578506dae1"
+      "sha256": "c262cb108733a4ee82ecc63a1d61ba40a1272c46619a769e2cf7b15d9f5fe00c"
     },
     "src/krusty2/vehicle/KrustyBike.cpp": {
       "sections": 271,
@@ -22,9 +22,9 @@
       "sha256": "e1075b63ec7ff89967afe0fa4265f8c9a841db210816d15ae98d496509d7ba94"
     },
     "samples/physics/motion/CharacterMotionStart.cpp": {
-      "sections": 14,
-      "relocations": 24,
-      "sha256": "744ab04a80ecafae27742b9312a54646b8b209a7d8b483c8e05a5bf5b2928390"
+      "sections": 13,
+      "relocations": 22,
+      "sha256": "fb5797c6ef3c631ab178844d6bf3cfb83fa804460c86b8625b9f28dccbdf18af"
     }
   },
   "before": {

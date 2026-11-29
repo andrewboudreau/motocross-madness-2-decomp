@@ -3,7 +3,7 @@
     "src/krusty2/vehicle/Bike.cpp": {
       "sections": 243,
       "relocations": 1087,
-      "sha256": "07dc4f23ee7950a78652a06ff4dab31d019055c6ad4033ba7ae093578506dae1"
+      "sha256": "c262cb108733a4ee82ecc63a1d61ba40a1272c46619a769e2cf7b15d9f5fe00c"
     },
     "src/krusty2/vehicle/Vehicle.cpp": {
       "sections": 154,

@@ -42,9 +42,9 @@
       "SelectRiderPose@Bike",
       4221664,
       2396,
-      2176,
-      664,
-      "c9b85937c85457506084a49e3f05703a51880cafc125c4cba19fe0ae0f88597a"
+      2168,
+      827,
+      "fb8a926080c15d3cbb2293eb8114e6cc5a23cc936cffd6dd35438d4a4897df90"
     ],
     [
       "src/krusty2/vehicle/Bike.cpp",

@@ -12,7 +12,7 @@
 
 #include "DebugAlloc.h"
 #include "MatrixUtil.h"
-#include "math/FloatToIntFistp.h"
+#include "../krusty2/math/FloatToIntFistp.h"
 #include <math.h>
 #include <stdio.h>
 extern "C" void __stdcall OutputDebugStringA(const char*);
@@ -370,8 +370,8 @@ int GridNode::IntersectSegment(TerrainVec3* p0, TerrainVec3* p1, TerrainVec3* ou
             int ix;
             int iy;
             float cy = (cross[k].y + cross[k + 1].y) / twoCells;
-            FloatToIntFistp(&ix, (cross[k].x + cross[k + 1].x) / twoCells - 0.5f);
-            FloatToIntFistp(&iy, cy - 0.5f);
+            FloatToIntFistp((cross[k].x + cross[k + 1].x) / twoCells - 0.5f, &ix);
+            FloatToIntFistp(cy - 0.5f, &iy);
             if (ix == 16) {
                 ix = 15;
             }
@@ -405,8 +405,8 @@ int GridNode::IntersectSegment(TerrainVec3* p0, TerrainVec3* p1, TerrainVec3* ou
         int ix;
         int iy;
         float cy = (cross[k].y + cross[k + 1].y) / twoCells;
-        FloatToIntFistp(&ix, (cross[k].x + cross[k + 1].x) / twoCells - 0.5f);
-        FloatToIntFistp(&iy, cy - 0.5f);
+        FloatToIntFistp((cross[k].x + cross[k + 1].x) / twoCells - 0.5f, &ix);
+        FloatToIntFistp(cy - 0.5f, &iy);
         int cell = g_gridRow17[iy] + ix;
         float h00 = GridCornerHeight(this, &block->cells[cell]);
         float h10 = GridCornerHeight(this, &block->cells[cell + 1]);

@@ -24,10 +24,10 @@ Functions (all in the extent)
   eight `$E` functions 0x4dc4d0..0x4dc5d0.
 - Near misses in `samples/physics/shadow/ProjectedShadowNearMisses.cpp` (includes the canonical file):
   Init 0x4da7b0, ComputeBounds 0x4db0d0, Present 0x4dbd30 (scores in docs/NEAR_MISS_INDEX.md).
-- Excluded (inline asm): RenderShadow 0x4db8c0 and TintCasterVertices 0x4dc2b0 round with bare
-  `fistp dword ptr [eax]` in an ebp frame (0x4dbb5c/0x4dbb8b, 0x4dc351/0x4dc36c); their C++ candidates
-  (same file) round through `ProjectedShadowFloatToInt`, a 64-bit `fistp` under `/QIfist`, and stay
-  registered partials. The game build links all four near misses from that file
+- RenderShadow 0x4db8c0 and TintCasterVertices 0x4dc2b0 round with retail's inline-asm helper (bare
+  `fistp dword ptr [eax]` in an ebp frame, 0x4dbb5c/0x4dbb8b, 0x4dc351/0x4dc36c); their candidates
+  (same file) call its reconstruction, `math/FloatToIntFistp.h` (docs/INLINE_ASM_FLOATTOINT.md), and stay
+  registered partials (TintCasterVertices 350/352). The game build links all four near misses from that file
   (docs/GAME_BUILD.md#projectedshadow-near-miss-bodies).
 
 Notes
@@ -59,8 +59,9 @@ second reference in _24 so that VC6 orders the row-2 sums as retail. Near misses
 (samples/physics/shadow/D3DIMSoultreeShadowNearMisses.cpp): slot 29 0x446c30 (771 B, 721/771), the same
 test against the render target's camera; only the product's x87 term order differs. Slot 30 0x446f40 (1524 B; the
 1612 B sample keeps 55 strict bytes) builds the receiver vertices from the caster's current LOD meshes; retail rounds the clipped points
-with an inline __asm fld/fistp helper (ebp frame), so it stays partial under the no-asm rule. The game build
-links both slots from that sample with /QIfist (docs/GAME_BUILD.md#shadow-slot-30-rounding). The 0x447910 setter is placed with DebugOverlay.cpp (docs/DEBUGOVERLAY.md). Ownership: slot 30 (0x446f40) pushes the file's own
+with an inline __asm fld/fistp helper (ebp frame); the sample calls its reconstruction (math/FloatToIntFistp.h,
+docs/INLINE_ASM_FLOATTOINT.md) and stays partial. The game build links both slots from that sample
+(docs/GAME_BUILD.md#shadow-slot-30-rounding). The 0x447910 setter is placed with DebugOverlay.cpp (docs/DEBUGOVERLAY.md). Ownership: slot 30 (0x446f40) pushes the file's own
 `__FILE__` 0x568cac at 0x447023/0x447043, and the other methods are contiguous members of the same class.
 
 ## D3DIMSoultreeShadow binding evidence

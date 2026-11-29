@@ -1,4 +1,4 @@
-"""Complete motion-start candidate, current-rounding conversion and real pose walker."""
+"""Complete motion-start candidate, inline-asm FISTP conversion and real pose walker."""
 import hashlib
 import json
 import os
@@ -22,7 +22,6 @@ SOURCE = 'samples/physics/motion/CharacterMotionStart.cpp'
 CANONICAL = 'src/krusty2/motion/Motnctrl.cpp'
 SYMBOL = '?ApplyMotionAtPhase@Character@@QAEXHM@Z'
 HELPER = '?ApplyPoseList@Character@@QAEXPAUMotionPoseList@@PBH@Z'
-CONVERSION = '?FloatToInt@@YAXPAHM@Z'
 
 
 def complete(obj, symbol):
@@ -97,7 +96,7 @@ class CharacterMotionStartTests(unittest.TestCase):
                     capture_output=True, text=True, encoding='latin1')
                 self.assertEqual(result.returncode, 0, result.stdout+result.stderr)
                 paths[name], objects[name] = obj, CoffObject(obj)
-            compile(ROOT/SOURCE, 'candidate', ('/QIfist',))
+            compile(ROOT/SOURCE, 'candidate')
             compile(ROOT/CANONICAL, 'canonical')
             compile(extracted, 'helper')
             compile(ROOT/'tests/fixtures/character_motion_start_compare.cpp', 'fixture')
@@ -107,16 +106,15 @@ class CharacterMotionStartTests(unittest.TestCase):
                                         ROOT/'src/krusty2/motion/Motnctrl.bindings.json')['strict_exact'])
             self.assertEqual(complete(objects['canonical'], HELPER), complete(objects['helper'], HELPER))
             candidate = objects['candidate']
-            self.assertEqual(complete(candidate, SYMBOL)[1], 91)
-            self.assertEqual(complete(candidate, CONVERSION)[1], 368)
+            # FloatToIntFistp (src/krusty2/math/FloatToIntFistp.h) inlines into the
+            # method at retail's size; no conversion helper or __ftol remains.
+            self.assertEqual(complete(candidate, SYMBOL)[1], 81)
             self.assertEqual({s.name for s in candidate.symbols if s.section_number == 0 and s.storage_class == 2},
-                             {'__fltused', '__control87', HELPER})
+                             {'__fltused', HELPER})
             self.assertNotIn('__ftol', {s.name for s in candidate.symbols})
-            conversion = list(decoder.disasm(complete(candidate, CONVERSION)[0], 0))
-            self.assertEqual([i.op_str for i in conversion if i.mnemonic == 'fistp'],
-                             ['qword ptr [esp + 0x18]'])
-            self.assertEqual(sum(i.mnemonic == 'call' for i in conversion), 1)  # _control87 before conversion
-            self.assertNotIn(CONVERSION, json.loads((ROOT/SOURCE).with_suffix('.bindings.json').read_text()))
+            body = list(decoder.disasm(complete(candidate, SYMBOL)[0], 0))
+            self.assertEqual([i.op_str for i in body if i.mnemonic == 'fistp'], ['dword ptr [eax]'])
+            self.assertEqual(sum(i.mnemonic == 'call' for i in body), 1)  # the pose walker
 
             # Independently invoke the real game builder's compilation path with
             # its exact include inventory/profile and the one required source flag.
@@ -125,9 +123,9 @@ class CharacterMotionStartTests(unittest.TestCase):
             spec = json.loads((ROOT/'config/game_build.json').read_text())
             built = build_compile_source(ROOT/SOURCE, output/'game-command', compiler,
                 [ROOT/p for p in spec['includes']], spec['profile'],
-                {**os.environ, 'PYTHONPATH': str(ROOT)}, ('/QIfist',))
+                {**os.environ, 'PYTHONPATH': str(ROOT)}, ())
             self.assertTrue(built['compiled'], Path(built['log']).read_text())
-            self.assertIn('/QIfist', built['command'])
+            self.assertNotIn('/QIfist', built['command'])
             second = CoffObject(Path(built['object']))
             def sections(obj):
                 result = []

@@ -18,10 +18,11 @@
 //     cd = InterpolatePose(c, d, 1 - weight), result = InterpolatePose(ab, cd, 1 - lean), and
 //     ApplyPose (vtable +0x10) receives (&result, 0).
 //
-// Code shape (not byte exact; linked with /QIfist /Op, config/game_build.json):
-//   - Retail's ebp frame and bare `fistp dword ptr [eax]` come from an inline-asm helper, out of
-//     reach here. The asm also keeps `position` and the helper argument in binary32 stack slots;
-//     /Op gives the same rounding to every float assignment, FistpFloatToInt rounds the argument.
+// Code shape (not byte exact; config/game_build.json):
+//   - Retail's ebp frame and bare `fistp dword ptr [eax]` come from its inline-asm fistp helper
+//     (math/FloatToIntFistp.h, docs/INLINE_ASM_FLOATTOINT.md), which the source calls; the
+//     helper's float parameter is the binary32 stack slot retail rounds through.  Neither /QIfist
+//     nor /Op is needed any more (emu case four_pose: 0 of 1500 runs differ at 0x27f and 0x7f).
 //   - Retail expands BlendFirst at both call sites. Plain `inline` gets the first expansion only
 //     (VC6's inline budget refuses the second here, with any of the four pose-local counts, natural
 //     operators or explicit call views); __forceinline expands both.
@@ -32,7 +33,7 @@
 //     sums were dead. Here every constructor inlines and both sets of stores are dead (the sum calls
 //     remain, as in retail).
 #include "../../../src/krusty2/motion/Motnctrl.h"
-#include "../../common/FistpFloatToInt.h"
+#include "math/FloatToIntFistp.h"
 
 void InterpolatePose(CharacterPose*, CharacterPose*, CharacterPose*, float);
 
@@ -63,9 +64,7 @@ static __forceinline void BlendFirst(CharacterPose* a, CharacterPose* b, Charact
     linear.position = *Vec3AddCall(&sum, Vec3ScaleCall(&wa, &a->position, s), Vec3ScaleCall(&wb, &b->position, t));
 }
 
-// Retail's inline-asm fistp helper gives this function an EBP frame; the
-// pragma keeps the frame pointer for it alone (docs/GAME_BUILD.md#frame-pointer-units).
-#pragma optimize("y", off)
+// Retail's inline-asm fistp helper gives this function its EBP frame.
 void Character::ApplyFourMotionBlendAtPhase(int aHandle, int bHandle, int cHandle, int dHandle,
                                   float phase, float weight, float lean)
 {
@@ -76,7 +75,7 @@ void Character::ApplyFourMotionBlendAtPhase(int aHandle, int bHandle, int cHandl
 
     int frameIndex = a->frameCount - 1;
     float position = frameIndex * phase;
-    FistpFloatToInt(&frameIndex, position - 0.5f);
+    FloatToIntFistp(position - 0.5f, &frameIndex);
     currentMotion = a;
     currentFrame = &a->frames[frameIndex];
     float aWeight = position - frameIndex;
@@ -85,21 +84,21 @@ void Character::ApplyFourMotionBlendAtPhase(int aHandle, int bHandle, int cHandl
         ? aFrame : &a->frames[frameIndex + 1];
 
     position = (b->frameCount - 1) * phase;
-    FistpFloatToInt(&frameIndex, position - 0.5f);
+    FloatToIntFistp(position - 0.5f, &frameIndex);
     float bWeight = position - frameIndex;
     MotionPoseList* bFrame = &b->frames[frameIndex];
     MotionPoseList* bNext = frameIndex + 1 == b->frameCount
         ? bFrame : &b->frames[frameIndex + 1];
 
     position = (c->frameCount - 1) * phase;
-    FistpFloatToInt(&frameIndex, position - 0.5f);
+    FloatToIntFistp(position - 0.5f, &frameIndex);
     float cWeight = position - frameIndex;
     MotionPoseList* cFrame = &c->frames[frameIndex];
     MotionPoseList* cNext = frameIndex + 1 == c->frameCount
         ? cFrame : &c->frames[frameIndex + 1];
 
     position = (d->frameCount - 1) * phase;
-    FistpFloatToInt(&frameIndex, position - 0.5f);
+    FloatToIntFistp(position - 0.5f, &frameIndex);
     float dWeight = position - frameIndex;
     MotionPoseList* dFrame = &d->frames[frameIndex];
     MotionPoseList* dNext = frameIndex + 1 == d->frameCount
@@ -119,4 +118,3 @@ void Character::ApplyFourMotionBlendAtPhase(int aHandle, int bHandle, int cHandl
         ApplyPose(&result, 0);
     }
 }
-#pragma optimize("", on)

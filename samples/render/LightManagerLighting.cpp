@@ -3,8 +3,9 @@
 // 0x0049f8d0, the terrain's vertex lighting, of D:\aardvark\VC\krusty2\LightEmitter.cpp
 // (literal __FILE__ 0x0056ddf0; canonical source src/reconstructed/LightEmitter.cpp, whose
 // own colour casts truncate through __ftol, does not define them).  Status:
-// reviewed-nonexact.  The game build links this file with /QIfist (config/game_build.json
-// candidate_sources) in place of the former src/bringup/Group4_GridLighting.cpp copy.
+// reviewed-nonexact.  The game build links this file (config/game_build.json
+// candidate_sources, with /QIfist for LightVertices alone) in place of the former
+// src/bringup/Group4_GridLighting.cpp copy.
 //
 // LightManager::LightVertices (LightEmitter.h) is called by the terrain
 // through Terrain+0xc40, the particle renderer and D3DIMSoulTree. The three
@@ -12,13 +13,14 @@
 // (ambient plus one light) are private LightManager members; nothing else
 // calls them.
 //
-// Retail rounds light terms with an inlined x87 `fistp` (current rounding
+// Retail rounds light terms with its inline-asm fistp helper (current rounding
 // mode, round-to-nearest-even) and converts the light colours with _ftol
-// (truncation); the `- 0.5f` sites are retail's own. The game build compiles
-// this file with /QIfist, so FistpFloatToInt's cast is a FISTP under the current
-// rounding mode. The truncating light-colour casts live in LightColorByte.cpp
-// next to it, compiled without the flag, so every float-to-int conversion left
-// here is a fistp site.
+// (truncation); the `- 0.5f` sites are retail's own. The three workers call the
+// helper (math/FloatToIntFistp.h, docs/INLINE_ASM_FLOATTOINT.md); LightVertices
+// still uses FistpFloatToInt, whose cast /QIfist turns into a FISTP under the
+// current rounding mode. The truncating light-colour casts live in
+// LightColorByte.cpp next to it, compiled without the flag, so every
+// float-to-int conversion left here is a fistp site.
 // Range: each term is a colour byte (a light colour times 255, truncated) times
 // a facing value, the dot product of a vertex normal with a unit light vector
 // (point and positional lights normalise it; a directional light uses its
@@ -39,6 +41,7 @@
 #include "../../src/reconstructed/Matrix4.h"
 #include "core/DebugAlloc.h"
 #include "math/FastMath.h"
+#include "math/FloatToIntFistp.h"
 #include "../common/FistpFloatToInt.h"
 
 // LightEmitter.h's lightType values the workers distinguish.
@@ -106,10 +109,11 @@ static inline float LightingBinary32(float value) {
     return stored;
 }
 
-// Retail's inline fistp helper (FISTP under the current rounding mode).
+// Retail's inline-asm fistp helper (FISTP under the current rounding mode;
+// math/FloatToIntFistp.h, docs/INLINE_ASM_FLOATTOINT.md).
 static inline int LightingRound(float value) {
     int result;
-    FistpFloatToInt(&result, value);
+    FloatToIntFistp(value, &result);
     return result;
 }
 
@@ -234,9 +238,7 @@ static inline Vector3 LightingNormalizedByConstructor(const Vector3& v) {
 // per-vertex sums (zero without one); point, positional and directional
 // lights add their rounded diffuse terms where they face the vertex; the sums
 // are clamped and packed.
-// Retail's inline-asm fistp helper gives each function below an EBP frame; the
-// pragma keeps the frame pointer for them (docs/GAME_BUILD.md#frame-pointer-units).
-#pragma optimize("y", off)
+// The inline-asm fistp helper gives each worker its ebp frame.
 void LightManager::LightAny(const Matrix4* matrix, int count, void* normals, void* buffer,
                               int stride) {
     LightManager* manager = this;
@@ -536,6 +538,9 @@ void LightManager::LightAmbientPlusOne(const Matrix4* matrix, int count, void* n
 // each channel rounded into its variable makes the colour array the loop's induction
 // pointer, as retail (0.728 -> 0.731 masked); VC6 still CSEs the three colour loads
 // that retail's asm fistp stores keep apart.
+// Retail's inline-asm fistp helper gives this function an EBP frame; the
+// pragma keeps the frame pointer for it (docs/GAME_BUILD.md#frame-pointer-units).
+#pragma optimize("y", off)
 void LightManager::LightVertices(void* matrix, int count, void* vertices, void* buffer, int stride,
                                  void* colors) {
     LightManager* manager = this;

@@ -1,4 +1,4 @@
-"""Terrain's repaired cell selection, not acceptance of its full interpolation."""
+"""Terrain's inline-asm FISTP cell selection, not acceptance of its full interpolation."""
 import os
 from pathlib import Path
 import struct
@@ -43,16 +43,19 @@ class TerrainCellConversionTests(unittest.TestCase):
             output = Path(directory)
             # The original TU imports unfinished game code. Extract the entire
             # unchanged query and its local helpers for execution, then require
-            # identity with both actual production function bodies/relocations.
+            # identity with the actual production function body/relocations.
             text = source.read_text()
             first = text.index('static const TerrainVec3 kVec3Zero')
             last = text.index('// Slot 23 (0x00508850)', first)
+            helper = '#include "../math/FloatToIntFistp.h"'
+            self.assertIn(helper, text[first:last])
+            text = text[first:last].replace(helper, '#include "' + (ROOT / 'src/krusty2/math/FloatToIntFistp.h').as_posix() + '"')
             extracted = output / 'query.cpp'
             extracted.write_text('#include "' + (ROOT / 'src/krusty2/broadphase/Terrain.h').as_posix()
                                  + '"\n#include "' + (ROOT / 'src/reconstructed/Griddraw.h').as_posix()
                                  + '"\n#include "' + (ROOT / 'src/reconstructed/MatrixUtil.h').as_posix()
                                  + '"\nstruct Vec3; float Vec3DotCall(const Vec3*, const Vec3*);\n'
-                                 + '#include <float.h>\n#include <string.h>\n' + text[first:last])
+                                 + '#include <float.h>\n#include <string.h>\n' + text)
             objects = []
             for path in (source, extracted, ROOT / 'tests/fixtures/terrain_cell_conversion.cpp'):
                 obj = output / (path.stem + '.obj')
@@ -66,14 +69,15 @@ class TerrainCellConversionTests(unittest.TestCase):
                 self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
                 objects.append(obj)
             production, candidate = (CoffObject(path) for path in objects[:2])
-            for symbol, size in (('?QueryGround@Terrain@@', 3544), ('?FloatToInt@@', 370)):
+            # FloatToIntFistp inlines both of retail's dword FISTPs; no separate
+            # conversion function or __ftol call remains.
+            for obj in (production, candidate):
+                self.assertFalse(any('FloatToInt' in s.name or s.name == '__ftol' for s in obj.symbols))
+            for symbol, size in (('?QueryGround@Terrain@@', 3085),):
                 records = []
                 for obj in (production, candidate):
                     entry = obj.find_symbol(symbol)
-                    if symbol == '?FloatToInt@@':
-                        self.assertEqual(entry.extent_source, 'codeview_proc')
-                    else:
-                        self.assertEqual((entry.function_size, entry.extent_source), (size, 'coff_function_aux'))
+                    self.assertEqual((entry.function_size, entry.extent_source), (size, 'coff_function_aux'))
                     body, extent, relocations = obj.symbol_extent(entry)
                     self.assertEqual(extent, size)
                     records.append((body, extent, [(r.virtual_address - entry.value, r.type,

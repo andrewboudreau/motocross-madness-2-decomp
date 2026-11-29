@@ -145,11 +145,11 @@ class CharacterMotionBlendTests(unittest.TestCase):
                 paths[name], objects[name] = obj, CoffObject(obj)
                 return objects[name]
             for index, (source, pin) in enumerate(pins['objects'].items()):
-                obj = compile_file(source, 'old'+str(index), ('/QIfist',) if 'CharacterMotionStart' in source else ())
+                obj = compile_file(source, 'old'+str(index))
                 with patch.object(views, 'FILENAMES', FILENAMES): rows = views.whole_object(obj, (ROOT,))
                 self.assertEqual(dict(sections=len(rows), relocations=sum(len(row[-1]) for row in rows),
                     sha256=hashlib.sha256(json.dumps(rows, separators=(',', ':')).encode()).hexdigest()), pin, source)
-            candidate = compile_file(SOURCE, 'candidate', ('/QIfist',))
+            candidate = compile_file(SOURCE, 'candidate')
             helper = output/'pose.cpp'
             helper.write_text(pose_helper_source())
             compile_file(helper, 'pose')
@@ -160,14 +160,19 @@ class CharacterMotionBlendTests(unittest.TestCase):
             compile_file('src/reconstructed/CrossProduct.cpp', 'cross')
             compile_file('tests/fixtures/character_motion_blend_compare.cpp', 'fixture', ('/Od', '/Op'))
             # BlendFirst is inlined into the method, as retail expands the first interpolation in place.
-            self.assertEqual(complete(candidate, SYMBOL)[1], 976)
+            self.assertEqual(complete(candidate, SYMBOL)[1], 982)
             self.assertFalse([symbol for symbol in candidate.symbols if symbol.name.startswith('?BlendFirst@@')])
-            self.assertEqual(complete(candidate, '?FloatToInt@@')[1], 368)
+            # FloatToIntFistp (src/krusty2/math/FloatToIntFistp.h) expands retail's two inline
+            # fistp conversions in place; no conversion helper or __ftol remains.
+            self.assertFalse([symbol for symbol in candidate.symbols
+                              if 'FloatToInt' in symbol.name or symbol.name == '__ftol'])
+            body = list(md.disasm(complete(candidate, SYMBOL)[0], 0))
+            self.assertEqual([i.op_str for i in body if i.mnemonic == 'fistp'], ['dword ptr [eax]']*2)
             # Retail 0x4a8c50 makes the same 22 vector calls and two InterpolatePose calls; its two
-            # CharacterPose constructor calls (0x4a8930) and inline fistp have no counterpart here.
+            # CharacterPose constructor calls (0x4a8930) have no counterpart here.
             self.assertEqual(Counter(name.split('@@')[0] for _, kind, name in complete(candidate, SYMBOL)[2] if kind == 20),
                 Counter({'?Vec3SubtractCall': 3, '?Vec3ScaleCall': 9, '?Vec3AddCall': 6,
-                         '?Vec3Normalize': 2, '?CrossProductCall': 2, '?InterpolatePose': 2, '?FloatToInt': 2}))
+                         '?Vec3Normalize': 2, '?CrossProductCall': 2, '?InterpolatePose': 2}))
             bss = [section for section in candidate.sections if section.name == '.bss']
             crt = [section for section in candidate.sections if section.name == '.CRT$XCU']
             self.assertEqual([(section.raw_size, section.characteristics) for section in bss], [(60, 0xc0400080)])
@@ -203,10 +208,9 @@ class CharacterMotionBlendTests(unittest.TestCase):
             # Header-injected constants/CRT functions are real emitted overhead, not retail TU ownership.
             for symbol in ('_$E2', '_$E1', '_$E5', '_$E4', '_$E8', '_$E7', '_$E11', '_$E10'):
                 self.assertEqual(complete(candidate, symbol), complete(objects['math'], symbol))
-            self.assertEqual(complete(candidate, '?FloatToInt@@'), complete(objects['old3'], '?FloatToInt@@'))
             spec = json.loads((ROOT/'config/game_build.json').read_text())
             built = game_compile(ROOT/SOURCE, output/'game-command', compiler, [ROOT/p for p in spec['includes']],
-                spec['profile'], {**os.environ, 'PYTHONPATH': str(ROOT)}, ('/QIfist',))
+                spec['profile'], {**os.environ, 'PYTHONPATH': str(ROOT)}, ())
             self.assertTrue(built['compiled'], Path(built['log']).read_text())
             with patch.object(views, 'FILENAMES', FILENAMES):
                 self.assertEqual(views.whole_object(candidate, (ROOT,)), views.whole_object(CoffObject(built['object']), (ROOT,)))
@@ -225,10 +229,10 @@ class CharacterMotionBlendTests(unittest.TestCase):
             # Three current-harness controls distinguish actual first-path math, helper dot association,
             # and the conversion exception backend. Each must fail a specific independent comparison.
             negative = output/'all-helper.cpp'
-            source = (ROOT/SOURCE).read_text().replace('#include "../../../src/krusty2/motion/Motnctrl.h"', '#include "motion/Motnctrl.h"').replace('#include "CharacterMotionFloatToInt.h"', '#include "'+str(ROOT/'samples/physics/motion/CharacterMotionFloatToInt.h').replace('\\','/')+'"')
+            source = (ROOT/SOURCE).read_text().replace('#include "../../../src/krusty2/motion/Motnctrl.h"', '#include "motion/Motnctrl.h"')
             self.assertEqual(source.count('BlendFirst(&firstFrame'), 1)
             negative.write_text(source.replace('BlendFirst(&firstFrame', 'InterpolatePose(&firstFrame'))
-            compile_file(negative, 'all-helper', ('/QIfist',))
+            compile_file(negative, 'all-helper')
             control = execute('source-control', 'all-helper')
             self.assertEqual(control.returncode, 3, control.stdout+control.stderr)
             self.assertIn('Mismatch seed1 ca1 cb1 phase0 w0', control.stdout)
@@ -239,10 +243,16 @@ class CharacterMotionBlendTests(unittest.TestCase):
             control = execute('dot-control', pose='old-dot')
             self.assertEqual(control.returncode, 3, control.stdout+control.stderr)
             self.assertIn('Mismatch seed1 ca1 cb1 phase0 w1', control.stdout)
-            compile_file(SOURCE, 'old-backend')
+            # The conversion backend: a plain cast truncates through __ftol where retail's fistp
+            # rounds under the current control word.
+            backend = output/'cast-backend.cpp'
+            self.assertEqual(source.count('FloatToIntFistp(position - 0.5f, &frameIndex);'), 2)
+            backend.write_text(source.replace('FloatToIntFistp(position - 0.5f, &frameIndex);',
+                                              'frameIndex = (int)(position - 0.5f);'))
+            compile_file(backend, 'old-backend')
             control = execute('backend-control', 'old-backend')
-            self.assertEqual(control.returncode, 49, control.stdout+control.stderr)
-            self.assertIn('Exception mismatch mask0 mode20000 phase0 offset24', control.stdout)
+            self.assertEqual(control.returncode, 3, control.stdout+control.stderr)
+            self.assertIn('Mismatch seed0 ca1 cb3 phase5 w0', control.stdout)
             print('14 strict helpers; four whole-object pins; '+run.stdout.strip()+'; three required negative controls fail')
 
 

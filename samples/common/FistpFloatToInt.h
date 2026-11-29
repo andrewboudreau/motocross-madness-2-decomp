@@ -1,5 +1,8 @@
 // FistpFloatToInt.h -- retail's inline-asm float-to-int helper, in ordinary C++ for the
 // candidate sources the game build compiles with /QIfist (config/game_build.json).
+// Only LightManager::LightVertices (samples/render/LightManagerLighting.cpp) still uses it;
+// every other caller now calls the reconstructed asm helper itself,
+// src/krusty2/math/FloatToIntFistp.h (docs/INLINE_ASM_FLOATTOINT.md).
 //
 // Retail converts with an inlined helper of the shape
 //   fstp [t]; fld [t]; mov eax, [out]; fistp dword ptr [eax]

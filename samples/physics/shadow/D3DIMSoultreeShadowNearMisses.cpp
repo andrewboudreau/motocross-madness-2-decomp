@@ -39,8 +39,8 @@
 // LOD meshes (TerrainShadow slot 30 0x00509aa0 is its terrain twin).  Retail rounds the
 // clipped points with the inline-asm helper of math/FloatToIntFistp.h (float temp at ebp-8 /
 // ebp-0x14, pointer at ebp-0x10, `fld; mov eax,[ptr]; fistp [eax]`), which also gives it its ebp
-// frame (EXPERIMENT, docs/INLINE_ASM_FLOATTOINT.md; this file needs neither /QIfist nor a frame
-// pragma with it).  The same frame explains the two s_shadowPoints loads: with ebp taken retail
+// frame (docs/INLINE_ASM_FLOATTOINT.md; this file needs neither /QIfist nor a frame pragma with
+// it).  The same frame explains the two s_shadowPoints loads: with ebp taken retail
 // reloads the pointer per triangle copy, and so does VC6 here.
 #include "shadow/D3DIMSoultreeShadow.h"
 #include "math/Vec3.h"
@@ -224,13 +224,13 @@ void D3DIMSoultreeShadow::BuildShadowVertices()
                     continue;
                 int points[6];
                 // ClipPolygon output lies in the clip rectangle, so every value is in int range.
-                FloatToIntFistp(&points[0], clipped[0].x - 0.5f);
-                FloatToIntFistp(&points[1], clipped[0].y - 0.5f);
+                FloatToIntFistp(clipped[0].x - 0.5f, &points[0]);
+                FloatToIntFistp(clipped[0].y - 0.5f, &points[1]);
                 for (int k = 0; k < count - 2; k++) {
-                    FloatToIntFistp(&points[2], clipped[k + 1].x - 0.5f);
-                    FloatToIntFistp(&points[3], clipped[k + 1].y - 0.5f);
-                    FloatToIntFistp(&points[4], clipped[k + 2].x - 0.5f);
-                    FloatToIntFistp(&points[5], clipped[k + 2].y - 0.5f);
+                    FloatToIntFistp(clipped[k + 1].x - 0.5f, &points[2]);
+                    FloatToIntFistp(clipped[k + 1].y - 0.5f, &points[3]);
+                    FloatToIntFistp(clipped[k + 2].x - 0.5f, &points[4]);
+                    FloatToIntFistp(clipped[k + 2].y - 0.5f, &points[5]);
                     ShadowFillTriangle(shadow->sizeShift, pixels, shadow->colorKeyLow, points, 0);
                 }
             } else if (inCameraView) {

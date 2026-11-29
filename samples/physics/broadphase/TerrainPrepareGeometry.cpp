@@ -1,8 +1,8 @@
 // TerrainPrepareGeometry.cpp -- Terrain's GameObject slot 12, Terrain::PrepareGeometry
 // (retail 0x00507610, 783 bytes) of D:\aardvark\VC\krusty2\Terrain.cpp (canonical source
 // src/krusty2/broadphase/Terrain.cpp, which does not define it).  Status: reviewed-nonexact.
-// The game build links it with /QIfist (config/game_build.json candidate_sources) in place
-// of the former src/bringup/Group3_TerrainPrepareGeometry.cpp copy.  Written from the
+// The game build links it (config/game_build.json candidate_sources) in place of the former
+// src/bringup/Group3_TerrainPrepareGeometry.cpp copy.  Written from the
 // decoded retail instruction flow so the source-built game prepares its terrain; without
 // it the base
 // GameObject::PrepareGeometry runs, TestVisibility never marks any grid node and nothing
@@ -17,20 +17,19 @@
 // height field's visibility, evaluate, mesh walk passes with ReadClock timings; pop the
 // tag.  Tier 3: 0x00481170 is WalkSlot4FromRoot (Griddraw.h) and runs last.
 //
-// Matching status (VC6 SP3, vc6_o2_mt plus /Oy- /QIfist, bindings for every call and
-// global): 214 of retail's 219 instructions align; the five that differ are retail's
-// float-to-int block `lea eax,[esi+0x70]; mov [ebp-8],eax; fld; fstp [ebp-0x10]; fld
-// [ebp-0x10]; mov eax,[ebp-8]; fistp dword ptr [eax]`, i.e. an inlined `__asm`
-// helper whose operands are forced to the frame.  Inline assembly is out of bounds.
-// Those counts were measured with FloatToInt as a plain `(int)` cast: with /QIfist it is
-// `fistp qword` plus a dword move (8 bytes shorter, one frame slot lower for the shared
-// t/stale/dirty slot), without it `__ftol` (truncation).  The game build compiles this
-// file with /QIfist (config/game_build.json candidate_sources), so FloatToInt rounds
-// through FistpFloatToInt's FISTP under the current rounding mode as retail's helper does
-// (the focal length rounds to nearest instead of truncating).  It is the file's only
-// float-to-int conversion, and a focal length in pixels stays far inside int.  The
-// `push ebp; mov ebp,esp` frame is the asm helper's doing as well: every other
-// Terrain.cpp body matches without a frame pointer.  A pragma keeps it for this body.
+// Rounding: retail converts the focal length with its inline-asm fistp helper
+// (`lea eax,[esi+0x70]; mov [ebp-8],eax; fld; fstp [ebp-0x10]; fld [ebp-0x10];
+// mov eax,[ebp-8]; fistp dword ptr [eax]`), which the source calls
+// (math/FloatToIntFistp.h, docs/INLINE_ASM_FLOATTOINT.md).  It rounds under the current
+// rounding mode, and the asm block gives the body its `push ebp; mov ebp,esp` frame (every
+// other Terrain.cpp body matches without one), so neither /QIfist nor a frame pragma is
+// needed.  A focal length in pixels stays far inside int.
+// Matching status (VC6 SP3, vc6_o2_mt, bindings for every call and global): masked 450 of
+// 587 bytes, 189 of retail's 219 instructions align.  The difference is the helper's
+// argument: retail copies the member through the FPU into the frame slot (fld; fstp), VC6
+// homes the inlined parameter with an integer move.  A helper that copies its argument into
+// a local (`float t = value; __asm fld t`) makes this body masked-exact, but costs more in
+// other users (docs/INLINE_ASM_FLOATTOINT.md), so the shared helper keeps the plain form.
 // The rest of the body is exact: start/last clock locals (`last` first), block-scoped
 // stale/t locals, dirty flag before the texture peak-hold, member re-reads of
 // visibilityCamera and heightField at each use, the 12-byte viewer copy as a struct
@@ -42,7 +41,7 @@
 #include "../../../src/reconstructed/Grid1.h"
 #include "../../../src/reconstructed/Camera.h"
 #include "../../../src/reconstructed/RenderTarget.h"
-#include "../../common/FistpFloatToInt.h"
+#include "math/FloatToIntFistp.h"
 
 unsigned int ReadClock();   // 0x004bfa80
 
@@ -71,17 +70,6 @@ static int s_gridTextureEstimatePeak;
 // at every call, so this is a macro rather than a cached local.
 #define GridRoot() (reinterpret_cast<DrawableGridNode*>(heightField))
 
-// Retail's inline-asm FLD/FISTP helper (see the header comment).  Calling
-// FistpFloatToInt through this inline wrapper rather than directly schedules the
-// conversion closer to retail's (masked 0.828 against 0.782).
-static inline void FloatToInt(int* destination, float value)
-{
-    FistpFloatToInt(destination, value);
-}
-
-// Retail's inline-asm fistp helper gives this function an EBP frame; the
-// pragma keeps the frame pointer for it alone (docs/GAME_BUILD.md#frame-pointer-units).
-#pragma optimize("y", off)
 int Terrain::PrepareGeometry()
 {
     if (!g_terrainToggle718)
@@ -150,7 +138,7 @@ int Terrain::PrepareGeometry()
     ((TerrainVec3*)viewerPosition)->x /= gridCellSize;
     ((TerrainVec3*)viewerPosition)->y /= gridCellSize;
     ((TerrainVec3*)viewerPosition)->z /= gridCellSize;
-    FloatToInt(&cameraFocalLength, camera->focalLength);
+    FloatToIntFistp(camera->focalLength, &cameraFocalLength);
     appliedDrawDistance = drawDistance;
     ComputeRatios();
 
@@ -187,4 +175,3 @@ int Terrain::PrepareGeometry()
     g_MemTagStack->Pop(previousTag);
     return 1;
 }
-#pragma optimize("", on)

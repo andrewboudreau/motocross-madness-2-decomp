@@ -397,9 +397,12 @@ misses.
 `0x0045ff80` is `RecordExceptionInfo` ([EXCEPTIONHANDLER](EXCEPTIONHANDLER.md)),
 now strict exact with its `fs:[4]` load as inline assembly.
 AGENTS.md now admits `__asm` where retail's bytes show the original had it.
-The `fistp` rows go through the shared helper in
-[INLINE_ASM_FLOATTOINT.md](INLINE_ASM_FLOATTOINT.md); the other sites are in
-[INLINE_ASM.md](INLINE_ASM.md).
+The 25 `fistp` functions round with the reconstructed inline-asm helper
+`FloatToIntFistp` (LightVertices `0x0049e4a0` still with its `/QIfist`
+stand-in; [INLINE_ASM_FLOATTOINT.md](INLINE_ASM_FLOATTOINT.md)); the other
+sites are in [INLINE_ASM.md](INLINE_ASM.md).
+`NameOverlay::Tick` and `DropTextOverlay::Tick` are now strict exact; the
+table above still lists them as this survey found them.
 
 ### Rounding in the source build
 
@@ -413,29 +416,31 @@ that `tools/build_game.py` links. This was checked on 2026-11-10 against
 
 | Retail function | `fistp` | Linked body | Rounding |
 |---|---:|---|---|
-| `0x00406ae0`, `0x0040c000` | 3, 1 | `src/krusty2/vehicle/Bike.cpp` (`SelectRiderPose`, `ComputeSlideAngle`) | `BikeFloatToInt` |
-| `0x00446f40` | 6 | `samples/physics/shadow/D3DIMSoultreeShadowNearMisses.cpp` (`/QIfist`) | `FistpFloatToInt` (`samples/common/FistpFloatToInt.h`) |
-| `0x00483d40` | 4 | `src/reconstructed/GridNode.cpp` (`GridRoundToInt`) | `X87FloatToInt`; its 4 other casts are retail `__ftol` calls; the whole body matches retail in 6000 emulated cases ([GAME_BUILD](GAME_BUILD.md#collision-and-terrain-bodies-checked-by-emulation)) |
-| `0x0048d1e0` | 2 | `samples/race/BonusObjectManagerShowValue.cpp` (`/QIfist` candidate sample) | `FistpFloatToInt` |
-| `0x0048d780` | 1 | `samples/physics/bikeai/KrustyBikeTrickPick.cpp` (`/QIfist`) | `FistpFloatToInt` |
-| `0x0048e3e0` | 3 | `samples/physics/krustybike/KrustyBikeSelectRiderPose.cpp` (`/QIfist`) | `FistpFloatToIntChecked` (the steer value is unbounded) |
-| `0x0049e4a0`, `0x0049e6b0`, `0x0049f1c0`, `0x0049f8d0` | 3, 9, 9, 9 | `samples/render/LightManagerLighting.cpp` (`/QIfist` candidate sample) | `FistpFloatToInt`; the light colours stay truncating casts, as retail's `__ftol`, in `samples/render/LightColorByte.cpp` (no `/QIfist`); the facing value is stored as binary32 first, as retail's asm spill does (see [GAME_BUILD.md](GAME_BUILD.md#grid-lighting-workers)) |
-| `0x004a8bf0`, `0x004a8c50` | 1, 2 | `samples/physics/motion/CharacterMotionStart.cpp`, `CharacterMotionBlend.cpp` | `FloatToInt` (`CharacterMotionFloatToInt.h`) |
-| `0x004a9050` | 4 | `samples/physics/motion/CharacterMotionFourPose.cpp` (`/QIfist /Op`) | `FistpFloatToInt` |
-| `0x004bac60` | 2 | `samples/physics/effects/ParticleRender.cpp` (`/QIfist` candidate sample) | `FistpFloatToInt` |
-| `0x004db8c0`, `0x004dc2b0` | 2, 2 | `samples/physics/shadow/ProjectedShadowNearMisses.cpp` (`/QIfist`) | `ProjectedShadowFloatToInt` |
-| `0x004eab00` | 1 | `samples/game/SceneTick.cpp` (`/QIfist` candidate sample) | `FistpFloatToInt` |
-| `0x00507610` | 1 | `samples/physics/broadphase/TerrainPrepareGeometry.cpp` (`/QIfist` candidate sample) | `FistpFloatToInt` |
-| `0x00507c10` | 2 | `src/krusty2/broadphase/Terrain.cpp` (`QueryGround`; the `QueryGround` views forward to it) | `FloatToInt`; the whole body matches retail in 6000 emulated cases after two repairs ([GAME_BUILD](GAME_BUILD.md#collision-and-terrain-bodies-checked-by-emulation)) |
-| `0x00509aa0` | 6 | `samples/physics/shadow/TerrainShadow.cpp` (`/QIfist`) | `FistpFloatToInt` |
-| `0x00518f30` | 1 | `src/reconstructed/TrackOverlay.cpp` (`NameOverlay::Tick`) | `X87FloatToInt`; the canonical unit has 18 retail-truncating `__ftol` casts, so it cannot take `/QIfist` |
-| `0x0051af00` | 2 | `samples/track/DropTextOverlaySetup.cpp` (`/QIfist`) | `FistpFloatToInt` |
-| `0x0051b070` | 1 | `samples/track/DropTextOverlayTick.cpp` (`/QIfist` candidate sample) | `FistpFloatToIntChecked` (`dropSeconds` may be near zero) |
-| `0x0052f570` | 6 | `samples/physics/visibility/VisibilityTestBox.cpp` (`/QIfist` candidate sample; Griddraw calls it directly) | `FistpFloatToIntChecked` (a corner near the eye plane can project outside `int`) |
+| `0x00406ae0`, `0x0040c000` | 3, 1 | `src/krusty2/vehicle/Bike.cpp` (`SelectRiderPose`, `ComputeSlideAngle`) | `FloatToIntFistp` (`src/krusty2/math/FloatToIntFistp.h`) |
+| `0x00446f40` | 6 | `samples/physics/shadow/D3DIMSoultreeShadowNearMisses.cpp` | `FloatToIntFistp` |
+| `0x00483d40` | 4 | `src/reconstructed/GridNode.cpp` (`IntersectSegment`) | `FloatToIntFistp`; its 4 other casts are retail `__ftol` calls ([GAME_BUILD](GAME_BUILD.md#collision-and-terrain-bodies-checked-by-emulation)) |
+| `0x0048d1e0` | 2 | `samples/race/BonusObjectManagerShowValue.cpp` (candidate sample) | `FloatToIntFistp` |
+| `0x0048d780` | 1 | `samples/physics/bikeai/KrustyBikeTrickPick.cpp` | `FloatToIntFistp` |
+| `0x0048e3e0` | 3 | `samples/physics/krustybike/KrustyBikeSelectRiderPose.cpp` | `FloatToIntFistp` (out-of-range steer values store 0x80000000, as retail) |
+| `0x0049e4a0` | 3 | `samples/render/LightManagerLighting.cpp` (`/QIfist` candidate sample) | `FistpFloatToInt` (`samples/common/FistpFloatToInt.h`) and a frame pragma; not converted yet |
+| `0x0049e6b0`, `0x0049f1c0`, `0x0049f8d0` | 9, 9, 9 | `samples/render/LightManagerLighting.cpp` | `FloatToIntFistp`; the light colours stay truncating casts, as retail's `__ftol`, in `samples/render/LightColorByte.cpp`; the facing value is stored as binary32 first, as retail's asm spill does (see [GAME_BUILD.md](GAME_BUILD.md#grid-lighting-workers)) |
+| `0x004a8bf0`, `0x004a8c50` | 1, 2 | `samples/physics/motion/CharacterMotionStart.cpp`, `CharacterMotionBlend.cpp` | `FloatToIntFistp` |
+| `0x004a9050` | 4 | `samples/physics/motion/CharacterMotionFourPose.cpp` | `FloatToIntFistp` |
+| `0x004bac60` | 2 | `samples/physics/effects/ParticleRender.cpp` (candidate sample) | `FloatToIntFistp` |
+| `0x004db8c0`, `0x004dc2b0` | 2, 2 | `samples/physics/shadow/ProjectedShadowNearMisses.cpp` | `FloatToIntFistp` |
+| `0x004eab00` | 1 | `samples/game/SceneTick.cpp` (candidate sample) | `FloatToIntFistp` |
+| `0x00507610` | 1 | `samples/physics/broadphase/TerrainPrepareGeometry.cpp` (candidate sample) | `FloatToIntFistp` |
+| `0x00507c10` | 2 | `src/krusty2/broadphase/Terrain.cpp` (`QueryGround`; the `QueryGround` views forward to it) | `FloatToIntFistp`; the whole body matches retail in 6000 emulated cases ([GAME_BUILD](GAME_BUILD.md#collision-and-terrain-bodies-checked-by-emulation)) |
+| `0x00509aa0` | 6 | `samples/physics/shadow/TerrainShadow.cpp` | `FloatToIntFistp` |
+| `0x00518f30` | 1 | `src/reconstructed/TrackOverlay.cpp` (`NameOverlay::Tick`, strict exact) | `FloatToIntFistp` |
+| `0x0051af00` | 2 | `samples/track/DropTextOverlaySetup.cpp` | `FloatToIntFistp` |
+| `0x0051b070` | 1 | `samples/track/DropTextOverlayTick.cpp` (strict exact) | `FloatToIntFistp` |
+| `0x0052f570` | 6 | `samples/physics/visibility/VisibilityTestBox.cpp` (candidate sample; Griddraw calls it directly) | `FloatToIntFistp` (a corner near the eye plane that projects outside `int` stores 0x80000000, as retail) |
 
-`BikeFloatToInt` corrects an `__ftol` truncation to nearest-even. It ignores
-the x87 rounding mode.
-`X87FloatToInt`, `FistpFloatToInt` (and its range-checked variant) and the two `FloatToInt` helpers read it.
+`FloatToIntFistp` is the reconstruction of retail's own inline-asm helper
+([INLINE_ASM_FLOATTOINT.md](INLINE_ASM_FLOATTOINT.md)); it rounds under the
+x87 control word as retail does, and its asm block gives each caller retail's
+ebp frame. `FistpFloatToInt` (LightVertices only) reads the control word too.
 The `/QIfist` bring-up units and the truncating casts moved out of them are
 listed in [GAME_BUILD.md](GAME_BUILD.md#bring-up-fistp-units). No game code loads
 the control word: every `fldcw` in .text is in LIBCMT or in the uncalled

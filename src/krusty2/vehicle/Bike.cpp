@@ -595,7 +595,7 @@ int Bike::ResetToPlacement(const Vec3* newPosition, const Vec3* newForward, cons
 }
 
 // Slot 61's decay step count and slot 89's pose index are rounded with retail's inline-asm
-// fistp helper (math/FloatToIntFistp.h; EXPERIMENT, docs/INLINE_ASM_FLOATTOINT.md).  It
+// fistp helper (math/FloatToIntFistp.h, docs/INLINE_ASM_FLOATTOINT.md).  It
 // rounds under the x87 control word, round-to-nearest-even by default, so the callers'
 // fistp(v - 0.5f) is floor(v) except that an integral v (an exact tie) goes to the even
 // neighbour; the asm block also gives both callers retail's ebp frame.
@@ -639,7 +639,7 @@ void Bike::SelectRiderPose(float t)
 
     if (airborne && lean > 2.0f && rearWheel->penetration < -1.0f) {
         float posePosition = (0.75f - steerAxis->smoothedValue) * 3.99f;
-        FloatToIntFistp(&poseIndex, posePosition - 0.5f);
+        FloatToIntFistp(posePosition - 0.5f, &poseIndex);
         int idx = poseIndex;
         poseIndex = idx + RiderPose_CrosOv1;
         poseBlend = (0.75f - steerAxis->smoothedValue) * 3.99f - idx;
@@ -668,7 +668,7 @@ void Bike::SelectRiderPose(float t)
             poseBlend = (controlInput.y + 1.0f) * 0.5f;
             poseLeanBlend = (lean - leanPoseMin) / (leanPoseMax - leanPoseMin);
         } else if (rearWheel->slipSpeed > 14.0f) {
-            FloatToIntFistp(&poseIndex, (0.75f - steerAxis->smoothedValue) * 3.99f - 0.5f);
+            FloatToIntFistp((0.75f - steerAxis->smoothedValue) * 3.99f - 0.5f, &poseIndex);
             int idx = poseIndex;
             if (idx == 2) {
                 if (rearWheel->slipSpeed > 32.0f)
@@ -681,7 +681,7 @@ void Bike::SelectRiderPose(float t)
             poseState = idx * 2 + RiderPose_Turn1U;
             poseIndex = poseState - 1;
         } else {
-            FloatToIntFistp(&poseIndex, (0.75f - steerAxis->smoothedValue) * 3.99f - 0.5f);
+            FloatToIntFistp((0.75f - steerAxis->smoothedValue) * 3.99f - 0.5f, &poseIndex);
             int idx = poseIndex;
             poseState = idx * 2 + RiderPose_Turn1D;
             poseBlend = (0.75f - steerAxis->smoothedValue) * 3.99f - idx;
@@ -2154,7 +2154,7 @@ float Bike::ComputeSlideAngle(float threshold)
                 else
                     driveSlideAngle = slide;
                 driveSlideAngleStep = (fixedStepTime * -1.333f) * driveSlideAngle;
-                FloatToIntFistp(&driveSlideStepsLeft, 0.75f / fixedStepTime - 0.5f);
+                FloatToIntFistp(0.75f / fixedStepTime - 0.5f, &driveSlideStepsLeft);
             } else {
                 driveSlideAngle = 0.0f;
             }
