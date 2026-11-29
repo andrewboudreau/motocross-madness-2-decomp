@@ -17,7 +17,7 @@ something different from retail.
 - All 92 are linked by the current game build. `tools/linked_accuracy.py`
   reports no unexpected or missing call for the 88 it scores; the four it does
   not score are in `Bike.obj` (0x00405190, 0x00406ae0, 0x00407440, 0x0040c000).
-- 18 of the 92 have no differential emulation case (19 at triage time) (listed at the end). The
+- 14 of the 92 have no differential emulation case (19 at triage time) (listed at the end). The
   cases that exist were not run in this pass.
 - Four rows are now within 256 bytes and so no longer far misses:
   `0x0050dad0` (4913/5020), `0x004e6f80` (2100/2148), `0x0052a940` (3229/3254),
@@ -58,6 +58,29 @@ the 20 was read in the disassembly.
   (UIEditBox::Draw 0x004738a0, row 63: DrawImage and Blit arms, every
   alignment arm, the caret clamp and the IME path; a planted caret-limit
   change, `width - 1` to `width - 2`, is caught in 1 of 100 runs).
+- **The five uncovered bodies now have cases, and all agree** (800 runs each,
+  0 mismatches, 0 retail faults, every probe reached; each caught a planted
+  change, then reverted):
+  - `background_get_dc.py`, BackgroundImage::GetDc 0x004049d0: 11 probes;
+    plant caught in 30 of 800 runs.
+  - `main_dlg_handle_event.py`, MainDlg::HandleEvent 0x0044b200 (replay
+    mode): the init, command, kind-9, close and other-kind arms, 18 probes
+    (multi connections, IPX, TCP/IP, modem, zone, the profile rows). The
+    virtual calls go through fake vtables that carry their callee pops; a
+    sink-only version lost 4 bytes of ESP per SetEnabled and diverged in one
+    MenuMulti run, a harness artefact. Plant (Enduro's `series = 5` to 4)
+    caught in 8 of 800.
+  - `quarry_prepare_geometry.py`, BaseQuarryEvent::PrepareGeometry
+    0x004e14a0 (the "Atmosphere" debug page): 18 probes, every row and clamp
+    arm and the three fog kinds; plant (SetParameters arguments swapped)
+    caught in 258 of 800. Not covered: a fog of another kind leaves the
+    atmosphere text unset, so both builds would print uninitialised stack.
+  - `texture_group_repack_whole.py`, ManagedTextureGroup::RepackWholePages
+    0x0050c960: 13 probes; plant (`level = 5` to 6) caught in 634 of 800.
+  - `texture_group_repack_partial.py`, RepackWithPartialBlits 0x0050dad0:
+    14 probes; plant (`>= 5` to `>= 6`) caught in 198 of 800. Not covered:
+    the OnOutOfPageSpace call 0x0050e775 (an empty retail body) is not
+    reached by these inputs, even with large kept plans.
 - **0x00517340 Track::PlaceNear:** track_place_near has 2 mismatches in 800
   runs, both retail faults. In both the links input is [[1],[2,2],[]] with
   `fail_at=8`; the two bodies fault with the same status, calls and writes,
@@ -73,9 +96,17 @@ the 20 was read in the disassembly.
   (docs/VC6_INLINE_BUDGET.md). The build expands that site too. Replacing
   TerrainNormalize's `Vec3DotCall` with an inline dot is worse (3161 bytes,
   aligned 791 against 814/970), so it was not kept; an explicit out-of-line
-  call would only be a compiler-only form. `match_one` cannot link the unit
-  (unresolved `??D@YA?AUTerrainVec3@@ABU0@M@Z`, absent from
-  Terrain.bindings.json, probably 0x005015b0).
+  call would only be a compiler-only form. Terrain.bindings.json now binds
+  the four helpers the unit leaves unresolved, each read in retail:
+  `??D@YA?AUTerrainVec3@@ABU0@M@Z` 0x005015b0 (cdecl `(out, &v, s)`, s * each
+  component; QueryGround calls it at 0x00508281, 0x0050841d and 0x00508626),
+  `??K` 0x0043c890 (1/s, then the scale; 0x0050872b, 0x00508746,
+  0x0050875e), `??H` 0x00421cb0 (component sum; 0x0050876b, 0x00508778) and
+  TerrainNormalize 0x005087b0 (its one call, 0x00508782); other units bind
+  their Vec3 forms to the same addresses. `match_one` now links the unit:
+  strict 319/3085 (retail extent 2963), aligned 822/970, 207 instruction
+  diffs. audit_bindings: 0 findings (0x005087b0 is now listed with three
+  distinct linked bodies; the two Vec3 ones already differed).
 - **LightManager workers** (LightAny 0x0049e6b0, LightOne 0x0049f1c0,
   LightAmbientPlusOne 0x0049f8d0, src/reconstructed/LightEmitter.cpp): retail inlines `fld; fmul 255.0; call __ftol` where
   the build calls LightingColorByte. grid_light_vertices agrees. Making the
@@ -140,7 +171,7 @@ the function were wrong, not a finding that it is.
 |---|---|---|---|---|---|---|---|---|---|
 | 1 | `0x00493660` | KrustyBike::InterpolateNetworkState | src/krusty2/vehicle/KrustyBike.cpp:2081 | 2305/8558 | R | low | yes, same file (0.989) | 625 | 2260/2260 insns, frame and slots exact, same 53 calls and 235 stores; 44 masked diffs (`c` widened through its stack home, `(len+50)^2` store order, fld/fmul order). |
 | 2 | `0x00492ad0` | KrustyBike::SendStateDelta | src/krusty2/vehicle/KrustyBike.cpp:1823 | 192/2315 | R | low | yes, same file (0.992) | 531 | 640/642 insns, frame 0x34 exact, 5 hunks: the record-interval test is `je end` where retail has `jne deltas ; push 0 ; jmp end+1`, and the push order of the final call. |
-| 3 | `0x004e14a0` | BaseQuarryEvent::PrepareGeometry | src/reconstructed/QuarryStuntEvent.cpp | 166/1756 | R | low, no emu case | yes, same file (0.994) | 485 | 511/512 insns, 7 masked diffs: which register holds the g_TrackGame load and one `mov edi, eax` placed three instructions later; everything after is positional fallout. |
+| 3 | `0x004e14a0` | BaseQuarryEvent::PrepareGeometry | src/reconstructed/QuarryStuntEvent.cpp | 166/1756 | R | low, emu case quarry_prepare_geometry agrees | yes, same file (0.994) | 485 | 511/512 insns, 7 masked diffs: which register holds the g_TrackGame load and one `mov edi, eax` placed three instructions later; everything after is positional fallout. |
 | 4 | `0x0040eca0` | SimulateLookAhead | src/krusty2/vehicle/BikeAI.cpp | 1479/17585 (sample form 1542, emu-divergent) | S | med | yes, same file (0.957) | 481 | 17353 B compiled, frame 0x938 vs 0x93c, 132 calls like retail since `vF += shared - fwd * aF` at the 0x411dbc site (was `vF = vF + (...)`: 133 calls, frame 0x944; emu kb_look_ahead 0/400); the end site `contact = sideF * frontS + front` still calls 0x5015b0/0x421cb0 where retail inlines it with two ctor calls (every reordering tried moves an earlier site or scores lower), retail has 6 more fmul and 9 more fsub. At 0x40f5fb retail computes the accelerations with real subtractions (`fld 0.0 ; fld force.x ; fsub`, `fld -32.0 ; fsub [zero temp]`) where the candidate folds them to two `mov [..], 0xc2000000`. |
 | 5 | `0x00417ed0` | BikeRace::Create | src/reconstructed/BikeRace.cpp | 2805/6756 strict | R | low, emu 0/600 differ | yes, the unit (0.998) | 473 | 1813/1813 insns, frame 0x4e8 equal, 4 hunks: at two vector-length sites retail has `fstp [t] ; faddp ; fadd [t]` where the candidate keeps z*z on the x87 stack; one store scheduled two instructions later. |
 | 6 | `0x004db0d0` | ProjectedShadow::ComputeBounds | src/krusty2/shadow/ProjectedShadow.cpp:241 | 211/2020 | R | low | yes, same file (0.996) | 452 | 560/560 insns, identical mnemonics, 3 masked diffs (one load schedule). The whole gap is frame-slot order: disp8 against disp32 makes the candidate 1975 B against 2020. |
@@ -154,7 +185,7 @@ the function were wrong, not a finding that it is.
 | 14 | `0x0046a920` | UIDialog::ReadDialogResource | src/reconstructed/GameUi.cpp | 1615/16130 (the sample form, without the Set_Default FontName fix, was 1627) | S | low | yes, same file (0.967) | 145 | True extent is 16120 B (the index row says 2323). 4415/4418 insns, same 417 calls; frame 0x9bf4 vs 0x9c74. Header: retail has an unreferenced 0x80-byte local no source form reproduces, and keeps the control in ebx. |
 | 15 | `0x00440f30` | D3DIMSoultreeObject::DrawCurrentLod | src/reconstructed/D3DIMSoulTree.cpp | 751/7856 (was 722) | S | low | yes, src/reconstructed/D3DIMSoulTree.cpp | 143 | 1884/1895 insns, frame 0x9c4 vs 0x9e8, 294 masked diffs: retail holds vector temporaries on the x87 stack (header: 21 pops against 11), `this` in ebx vs esi. |
 | 16 | `0x004a3c80` | MorphBastardModifier::ControllerAngles | src/reconstructed/MorphBastardModifier.cpp:302 | 570/3878 | S | low | yes, src/reconstructed/MorphBastardModifier.cpp (0.914) | 133 | 866/896 insns, frame 0x1f0 vs 0x1fc, 37 calls vs 38: per-axis block locals and one more call in retail. |
-| 17 | `0x0044b200` | MainDlg::HandleEvent | src/reconstructed/DlgProcs.cpp:164 | 962/5292 | S | low, no emu case | merged into the unit (0.992) | 130 | 1381/1382 insns and only 14 masked diffs, but frame 0xc64 vs 0x6c4: retail shares one slot between the two ConnectionInfoType[5] arrays. Header: about 30 source shapes and 16 flags tried; only /GX- shares the slot. |
+| 17 | `0x0044b200` | MainDlg::HandleEvent | src/reconstructed/DlgProcs.cpp:164 | 962/5292 | S | low, emu case main_dlg_handle_event agrees | merged into the unit (0.992) | 130 | 1381/1382 insns and only 14 masked diffs, but frame 0xc64 vs 0x6c4: retail shares one slot between the two ConnectionInfoType[5] arrays. Header: about 30 source shapes and 16 flags tried; only /GX- shares the slot. |
 | 18 | `0x004210f0` | BikeRace::WriteRelativePositions | src/reconstructed/BikeRace.cpp | 466/2960 strict | S | low, emu 0/600 differ | yes, the unit (0.981) | 126 | Call sequence equal to retail's (the out-of-line Vector3 constructor, dot, scale and operator+/- helpers); register choice and scheduling differ. |
 | 19 | `0x004e4d10` | RaceSound::RefillStream | src/reconstructed/racesnd.cpp | 806/2038 | R | low | yes, in its unit (0.978) | 123 | 605/603 insns: one `field_0x18 = rest` store cross-jumped in retail, and the looping path's half kept in ebp. |
 | 20 | `0x0048b100` | VisualCue::Tick | src/reconstructed/Krusty3DObjects.cpp:289 | 390/2816 | S | low | yes, same file (0.932) | 121 | Retail gives the two early hide returns their own epilogues and +0x30 stores (6 vs 4); the candidate shares one return and caches 0 in ebx (retail edi). 2026-11-28, all still 401: the first hide as one `!cycleCues && (...)` test, as an empty then-arm with the hide in `else`, case 2/3's onTrack hide as an `else` arm around the placement. |
@@ -203,7 +234,7 @@ the function were wrong, not a finding that it is.
 | 63 | `0x004738a0` | UIEditBox::Draw | src/reconstructed/GameUi.cpp:3746 | 76/973 | R | low (ui_edit_box_draw agrees) | yes, src/reconstructed/GameUi.cpp (0.877) | 36 | 306/310 insns, frame 0x38 vs 0x40; retail keeps the width and the redraw count in memory. |
 | 64 | `0x00512990` | WriteTga | src/reconstructed/Tgafile.cpp:721 | 418/1083 | R | low | yes, same file (0.951) | 33 | 380/377 insns, same 22 calls; 32 masked diffs. |
 | 65 | `0x00430b10` | CarProcedural::PositionAtTime | src/reconstructed/CarProcedural.cpp:477 | 299/843 | R | low | yes, src/reconstructed/CarProcedural.cpp (0.934) | 33 | 265/266 insns; `this` in edi vs esi and slots. |
-| 66 | `0x0050dad0` | ManagedTextureGroup::RepackWithPartialBlits | src/reconstructed/ManagedTextureGroup.cpp:493 | 4913/5020 | R | low, no emu case | yes, src/reconstructed/ManagedTextureGroup.cpp | 32 | 1597/1597 insns, equal size, 10 hunks: one `[esp+0x28] = ebx` store 17 instructions later than retail, two `mov ecx` / `fmul` pairs swapped, one push/load order. |
+| 66 | `0x0050dad0` | ManagedTextureGroup::RepackWithPartialBlits | src/reconstructed/ManagedTextureGroup.cpp:493 | 4913/5020 | R | low, emu case texture_group_repack_partial agrees | yes, src/reconstructed/ManagedTextureGroup.cpp | 32 | 1597/1597 insns, equal size, 10 hunks: one `[esp+0x28] = ebx` store 17 instructions later than retail, two `mov ecx` / `fmul` pairs swapped, one push/load order. |
 | 67 | `0x00519a20` | StatsOverlay::DrawStandings | src/reconstructed/TrackOverlay.cpp:658 | 605/1004 | R | low | yes, same file (0.965) | 32 | 342/342 insns, same calls; 16 masked diffs. |
 | 68 | `0x004079c0` | LoadBike @Bike | src/krusty2/vehicle/Bike.cpp:270 | 6428/6745 | R | low | yes, Bike.cpp's own body (the Group1_KbBikeLoader forwarder linked at 0.987 until it was retired) | 32 | 1633/1633 insns, equal size, same 108 calls and 168 stores; spill homes and store scheduling of the string tables and Vec3 constants. |
 | 69 | `0x0047d780` | DrawableGridNodeSharedTextures::BuildBlockTexture | src/reconstructed/Grid1.cpp:492 | 228/1010 | R | low | yes, same file (0.871) | 31 | 322/319 insns, same calls; 71 masked diffs, slot order. |
@@ -219,7 +250,7 @@ the function were wrong, not a finding that it is.
 | 79 | `0x00406ae0` | SelectRiderPose @Bike | src/krusty2/vehicle/Bike.cpp | 107/2436 | S | med, emu case bike_select_rider_pose (clean for in-table steer) | yes, Bike.obj (not scored) | 23 | Retail has an ebp frame and three inline-asm `fistp`, and repeats each clamp per branch (59 vs 68 jcc, 2 vs 5 calls, +0x65c stores 16 vs 20). Now rounds with the inline-asm helper `FloatToIntFistp` ([INLINE_ASM_FLOATTOINT](INLINE_ASM_FLOATTOINT.md)): 827/2396, aligned 405/607; linked 0.712 / 0.694. The repeated clamps remain. |
 | 80 | `0x0041f1d0` | BikeRace::NextCameraTarget | src/reconstructed/BikeRace.cpp | 313/887 strict | S | low, emu 0/600 differ | yes, the unit (0.829) | 23 | Retail has three expanded copies of the 0x0041eb20 call path (4 calls vs 3) and keeps 0 in edx from the first instruction. |
 | 81 | `0x004570a0` | Vegetation::GetCollisionObject | src/reconstructed/EcoSystem.cpp | 103/386 | R | low | yes, same file (0.896) | 23 | 120/121 insns, same calls and stores; retail keeps the definition-table entry in edi across the position conversions. |
-| 82 | `0x004049d0` | BackgroundImage::GetDc | src/reconstructed/BackgroundImage.cpp:384 | 115/678 | R | low, no emu case | yes, same file (0.943) | 23 | 222/219 insns; VC6 caches 0 in edi where retail stores immediates (docs/VC6_ZERO_REGISTER.md). |
+| 82 | `0x004049d0` | BackgroundImage::GetDc | src/reconstructed/BackgroundImage.cpp:384 | 115/678 | R | low, emu case background_get_dc agrees | yes, same file (0.943) | 23 | 222/219 insns; VC6 caches 0 in edi where retail stores immediates (docs/VC6_ZERO_REGISTER.md). |
 | 83 | `0x004c7b40` | PCTextureMap::CopyRectTo | src/reconstructed/PCTextureMap.cpp:802 | 364/775 | R | low, no emu case | yes, then the sample samples/render/TextureRectCopy.cpp (0.887); now the unit | 21 | 235/232 insns; row pointers swap esi/ecx, frame 0x110 vs 0x10c, two 16-bit loads zero-extended with an explicit mask. |
 | 84 | `0x004e6f80` | RecorderWorkerThread | src/reconstructed/Recorder.cpp:25 | 2100/2148 | R | low | yes, same file (0.996) | 18 | 619/619 insns, 4 masked diffs around 0x4e719b (one load and one `lea` scheduled differently); case 2's suffix cross-jump. |
 | 85 | `0x00446f40` | D3DIMSoultreeShadow::BuildShadowVertices | src/krusty2/shadow/D3DIMSoultreeShadow.cpp:151 | 122/1533 | S | low | yes, same file (0.891) | 14 | Retail rounds with an inline-asm `fistp` (6 of them, 10 calls, ebp frame); the candidate calls a conversion helper (16 calls). Now rounds with the inline-asm helper `FloatToIntFistp` ([INLINE_ASM_FLOATTOINT](INLINE_ASM_FLOATTOINT.md)): 147/1533, aligned 375/477; linked 0.955 / 0.678. |
@@ -264,7 +295,7 @@ would plausibly write, singled out by the bytes).
    interval test, and check the final call's argument order against retail's
    pushes. The header already records some forms; read it first.
 
-3. **0x004e14a0 BaseQuarryEvent::PrepareGeometry** (166/1756; 139 at triage; no differential case).
+3. **0x004e14a0 BaseQuarryEvent::PrepareGeometry** (166/1756; 139 at triage; quarry_prepare_geometry agrees).
    Confirmed: 511/512 instructions, 7 masked diffs; the first is which register
    receives the `g_TrackGame` load at the top and one `mov edi, eax` placed
    three instructions later. Everything after is positional fallout, which is
@@ -387,7 +418,7 @@ would plausibly write, singled out by the bytes).
 
 ## Coverage gaps
 
-Linked nonexact bodies that no differential emulation case mentions (2026-11-29): `0x004049d0`, `0x0044b200`, `0x004e14a0`, `0x0050c960`, `0x0050dad0`. 0x00448560, 0x004a2560 and 0x00478570 have no case either but are exact in the linked build.
+Every linked nonexact body is now mentioned by a differential emulation case (2026-11-29; the last five are listed in the census above). 0x00448560, 0x004a2560 and 0x00478570 have no case but are exact in the linked build.
 
 `match_one.py` could not link 0x004db8c0, 0x004dc2b0 and 0x00483d40 (unresolved
 rounding helper; they now use `FloatToIntFistp`), nor 0x004da7b0 (one unresolved

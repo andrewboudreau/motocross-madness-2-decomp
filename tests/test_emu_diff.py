@@ -86,6 +86,11 @@ CLEAN_CASES = {
     'gui_copy_screen_to_texture': 300,
     'ui_edit_box_draw': 200,
     'texture_create_surface': 300,
+    'background_get_dc': 400,
+    'texture_group_repack_whole': 100,
+    'texture_group_repack_partial': 100,
+    'quarry_prepare_geometry': 300,
+    'main_dlg_handle_event': 200,
     'cache_texture_copy_mip_levels': 400,
     'collision_hull_vs_hull': 300,
     # SET_FLAG: the unreachable set-flag arm too (its push dot order was fixed 2026-11-12).
