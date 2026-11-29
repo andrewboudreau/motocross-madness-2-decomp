@@ -83,7 +83,16 @@ Also exact: MPBikeRiderDlg `0x004f8d20`, MPBikeRiderDlg slot 29
 Near misses, in the unit in retail order with a `// Not exact` status comment
 (they moved in from a sample and two bring-up copies; all three agree with
 retail under `tools/emu_diff.py`, 400 runs each where a case exists):
-- The bike and rider lists `0x004f8220` (110/840): registers differ.
+- The bike and rider lists `0x004f8220` (110/840): registers differ. Retail
+  keeps the bike index and the zero in edi (`xor edi,edi` again after the
+  loop to push it), reloads KrustyUI into ebp each iteration and spills
+  `flags & 4` to `[esp+0x28]`; VC6 here keeps the index in ebp, shared with
+  `byModel`, and spills the index. Flat at 110 (2026-11-28): a named
+  `fixed = flags & 8`, `bikeIndex != i` or `i == bikeIndex`, `byModel`
+  declared before `allowed` or both at function scope, function-scope `i`
+  (with or without `j`, the rider loop reusing it), `bike != 0`,
+  `AddRow(text, i, 0)`, `SelectRow(bike)`/`SelectRow(rider)`; worse: no
+  `byModel` local (79), an inverted `if (!bike)`.
 - MPBikeRiderDlg slot 10 `0x004f8820` is exact (1268/1268) with a `(float)` cast on each
   D3DRMVectorRotate angle, as DlgProcs `0x0044fae0` and ProCircuitProcs `0x004d72c0`;
   without them the by-value LookAt copies are scheduled early (1214).

@@ -119,10 +119,10 @@ class MultiStateDrawTests(unittest.TestCase):
             _,aggregate=compile_source(UNIT,'aggregate')
             self.assertEqual(signature(candidate,SYMBOL),signature(aggregate,SYMBOL))
             result=compare(image,candidate,SYMBOL,0x478570,672,BINDINGS)
-            self.assertEqual((result['candidate_size'],result['strict_match']['matching_positions'],result['strict_exact']),(682,139,False))
-            self.assertEqual(hashlib.sha256(signature(candidate,SYMBOL)[0]).hexdigest(),'ebdb222ce29b0364f742278e72d98b1e75bd78aa9aa85dbdfcf1a8dcfb565c9b')
+            self.assertEqual((result['candidate_size'],result['strict_match']['matching_positions'],result['strict_exact']),(672,672,True))
+            self.assertEqual(hashlib.sha256(signature(candidate,SYMBOL)[0]).hexdigest(),'2f89cd3ccc428f1c69babf6667cf6e71f008126cd018f34884518318650b56d7')
             # The unit's full header set adds two uuid.lib directives (82 bytes, not 40).
-            self.assertEqual([(s.name,s.raw_size,s.characteristics) for s in candidate.sections if not s.name.startswith('.debug')],[('.drectve',82,0x100a00),('.text',688,0x60501020)])
+            self.assertEqual([(s.name,s.raw_size,s.characteristics) for s in candidate.sections if not s.name.startswith('.debug')],[('.drectve',82,0x100a00),('.text',672,0x60501020)])
             self.assertEqual([s.name for s in candidate.symbols if s.storage_class==2 and s.section_number>0],[SYMBOL])
             expected={'?BeginControlDraw@UIDialog@@QAEHPAPAXPAUCameraRect@@PAHPAVUIControl@@@Z',
                       '?DrawAlignedText@UIDialog@@QAEXPAXPAUCameraRect@@PBDHIHPAUUITextRun@@HIHHPAVUIControl@@@Z',

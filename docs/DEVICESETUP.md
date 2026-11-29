@@ -93,7 +93,11 @@ layout as retail, except for one register swap:
 
 Not tried successfully:
 - dropping the dead NULL initialisers;
-- giving the NT path separate library variables.
+- giving the NT path separate library variables;
+- the DirectX SDK sample's declarations, every handle and entry point
+  zero-initialised (`DDHinst`, `DIHinst`, `DirectDrawCreate`,
+  `DirectDrawCreateEx`, `DirectInputCreate`), with the NT4 path through
+  `DIHinst`/`DirectInputCreate` (2026-11-28: 170, 1006 bytes, unchanged).
 
 ## Functional-build review
 

@@ -14937,6 +14937,15 @@ CASES = [
         'reason': 'address of the selected state record +20; canonical body of the CompilerShapeProbe row',
     },
     {
+        'name': 'gameui.cpp UIMultiState::Draw (slot 40) 0x478570',
+        'bindings': 'src/reconstructed/GameUi.bindings.json',
+        'source': 'src/reconstructed/GameUi.cpp',
+        'symbol': '?Draw@UIMultiState@@UAEHXZ',
+        'target_va': '0x00478570',
+        'target_size': 672,
+        'reason': 'text rect: frame width and margin as two +=, fields in left/top/right/bottom order; dc/more at function scope',
+    },
+    {
         'name': 'gameui.cpp UIDialog constructor',
         'bindings': 'src/reconstructed/GameUi.bindings.json',
         'source': 'src/reconstructed/GameUi.cpp',

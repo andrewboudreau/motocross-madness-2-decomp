@@ -23,7 +23,7 @@ later change moved the score, the "what differs" note can describe the
 earlier build; the status comment next to the definition and the unit doc
 are current.
 
-Counts: a 2, b 94, c 68, total 164.
+Counts: a 2, b 93, c 68, total 163.
 
 When a row closes, delete it and update the counts; its lesson goes to the
 unit doc and, if it generalises, to the
@@ -189,7 +189,6 @@ code really differs; `tools/rebuild_coverage.py` and
 | ui/GameUi | `0x004738a0` | 76/973 | b | one `redrawFrames = redraw` after the texture block (linked 0.873, aligned 215/310; the per-arm stores gave 206/975 strict but 0.830 linked); retail keeps the width and the redraw count in memory; the caret store now writes the member (the old 440 stored through a self-initialised pointer) |
 | ui/GameUi | `0x00474150` | 1018/1044 | c | Backspace: retail gives the cursor eax, VC6 here edx; retail's cursor read is an in-arm read hoisted between the test and the branch (as the 1004 form has it), but that form builds the count before loading the text. Enter's eventCode register follows the Backspace form (eax only with the 339 form). One local (1004 length / 351 cursor), no locals (339), call as condition and swapped decrements (1002) are worse; every local placement, accessor and helper form lands on one of those four |
 | ui/GameUi (ListBoxButtonDown) | `0x00477e90` | 320/342 | c | explicit y-before-x reads correct the old 322-position candidate's invalid-point fault order; full extent remains 342 bytes; see [behavior proof](LIST_BOX_BUTTON_DOWN.md) |
-| ui/GameUi | `0x00478570` | 139/682 | b | 32 code diffs: `lea eax, [esi + 0x1bc] ; mov [esp + N],~` vs `mov eax, [esi + 0x1bc] ; lea ebx, [esi ~`; retail adds `mov [esp + N], ebx`; slot order differs |
 | ui/GameUi | `0x00478e10` | 231/329 | c | frame and head are retail's (the area is tested in place, no RECT copy); the opaque-result tail differs as in UIButton slot 28 `0x004734c0`; the same exposed-flag probe gives 318/329 (flag and format stores swapped), not applied |
 | ui/GameUi | `0x0047a400` | 887/962 | c | the area bottom written from the list gives retail's store order; VC6 forms it with `lea edx, [edi + edx - 2]` (retail adds the scroll bottom's `sub eax, 2` value) and swaps ebx/edi, shifting later scratch registers |
 | ui/GameUi | `0x0047b490` | 120/220 | c | the key pixel kept in the red term's variable stays in a register and the row counter spills into the key's slot as retail; VC6 ORs green and blue first where retail ORs red and green first, saves edi in the prologue (retail inside the row loop) and steps the row with one lea |

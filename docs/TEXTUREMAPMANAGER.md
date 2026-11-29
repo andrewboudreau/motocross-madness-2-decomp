@@ -198,7 +198,12 @@ registers rotate); an `elapsed` local for `now - blitStartTime` (worse);
 one block from `int i` through the spare-texel refill, with the levels
 loop on its own counter, so `format` could reuse `i`/`smallest`: VC6
 already overlaps `smallest`/`now` and `i`/`filled` and still gives
-`format` its own 12 bytes (code unchanged, 120 strict).
+`format` its own 12 bytes (code unchanged, 120 strict). Also flat or worse
+(2026-11-28; the current form scores 136, none of these above 137): ContainerList::Contains as `item == m_data[i]`, a
+data pointer local, a Find helper (`!= -1` or `>= 0`), a function-scope
+`i`, a result flag, break-then-compare and an empty-body scan; and at the
+call site, the `largestUse` test as its own `if`, the Add as its own `if`,
+`== 0` / `!= 0` spellings and `textureHeight * textureWidth`.
 
 ManagedTextureGroup::RepackWithPartialBlits (0x0050dad0, 5020 bytes): the
 repack with partial texture blits, chosen by 0x0050c8c0. Control flow,

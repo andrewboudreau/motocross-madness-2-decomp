@@ -1,11 +1,13 @@
 # Multistate menu drawing
 
 `UIMultiState::Draw` supplies the missing primary virtual slot 40 used to draw
-a menu control's selected image and text. The unchanged readable candidate is
-in `src/reconstructed/GameUi.cpp` at its retail position, marked `Not exact`
-(until 2026-11-28 in `samples/ui/`, included by the aggregate `samples/ui/GameUiNearMisses.cpp`; the move kept every score and resolved digest). It remains nonexact source; gameui.cpp ownership is strong inference (the
-contiguous run between gameui.cpp `__FILE__` loads) and the field names stay
-provisional.
+a menu control's selected image and text. The readable source is in
+`src/reconstructed/GameUi.cpp` at its retail position and has been strict
+exact since 2026-11-28 (until then a near miss; until earlier on 2026-11-28 in
+`samples/ui/`, included by the aggregate `samples/ui/GameUiNearMisses.cpp`;
+that move kept every score and resolved digest). gameui.cpp ownership is
+strong inference (the contiguous run between gameui.cpp `__FILE__` loads)
+and the field names stay provisional.
 
 ## Full extent, identity and preservation
 
@@ -15,10 +17,25 @@ interval. The next entry at `0x00478810` is the independently strict 66-byte
 `UIMultiState::GetStateTexture`. The old comment's 682-byte figure describes the
 candidate, not the retail body; those next ten retail bytes are not part of Draw.
 
-The candidate emits **682 bytes with 139 matching resolved positions** against
-the full 672-byte target. Its complete bytes and relocations equal the original
-aggregate's function. No algorithm, flags, pragmas, assembly or function extent
-was altered to improve this score.
+The source emits **672 bytes, strict exact** against the full 672-byte
+target (2026-11-28; it was 682 bytes with 139 matching positions). Three
+source-shape changes, none of which changes behaviour, closed it:
+
+- the text rectangle adds the frame width and the left margin as two `+=`
+  statements (`rect.left += frameWidth; rect.left += textLeftMargin;`). One
+  `+=` of the sum (or `rect.left = rect.left + frameWidth + margin`) makes
+  VC6 form the sum first and hoist the margin load ahead of the rectangle
+  copy (682 bytes, 139); the two statements give retail's 672 bytes (607);
+- `dc` and `more` are function-scope locals, as UIListBox::Draw declares
+  them. Declared in the text block, `more` shares the dead `redraw` slot and
+  the frame shrinks from retail's 0x20 to 0x1c (at function scope 607 -> 625); `dc` alone
+  may stay in the block;
+- the four fields are adjusted in CameraRect order (left, top, right,
+  bottom), which gives retail's top in ebp and bottom stored late. Of the
+  six orders of the right/top/bottom statements only this one is exact
+  (625-666 for the others).
+
+No algorithm, flags, pragmas, assembly or function extent was altered.
 
 The retained test checks raw COL `0x0055c620`, primary table `0x00553210`, the
 literal UIMultiState type name, object offset zero, the UIControl base relation,
@@ -39,8 +56,8 @@ Private same-path before/after objects preserve **all 733 nondebug sections and
 initializers and every other strict or partial aggregate body, with no filename
 exclusions. The retained portable pin normalizes only the enumerated complete
 source filenames using the existing object-view utility. The standalone's two
-nondebug sections are `.drectve` (40 bytes) and `.text` (688 bytes including
-alignment); it adds no data or CRT initializer. It has one exported method and
+nondebug sections are `.drectve` and `.text` (672 bytes; 688 before the
+match, including alignment); it adds no data or CRT initializer. It has one exported method and
 only six existing game-method imports plus the ordinary CRT `__ftol` and
 `__fltused` symbols.
 

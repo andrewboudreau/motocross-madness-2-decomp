@@ -280,14 +280,16 @@ Other header facts:
   `ShowDialog` passes its int `b` and `d` as the area and the name).
 - GameObject.h befriends UICtlContainer, UIControl and UIDialog.
 
-Near misses: nine functions, all in `GameUi.cpp` at their retail positions,
+Near misses: eight functions, all in `GameUi.cpp` at their retail positions,
 each with its differences and the forms tried above it (`// Not exact` or
 `// Status: near miss`): UIButton::ContainsPoint `0x004734c0` (256/354),
 UIEditBox::Draw `0x004738a0` (76/973), UIEditBox::OnChar `0x00474150`
-(1018/1044), UIListBox::ButtonDown `0x00477e90` (320/342), UIMultiState::Draw
-`0x00478570` (139/672), UIMultiState::ContainsPoint `0x00478e10` (231/329),
+(1018/1044), UIListBox::ButtonDown `0x00477e90` (320/342),
+UIMultiState::ContainsPoint `0x00478e10` (231/329),
 UIDropDownList::LayoutParts `0x0047a400` (887/962), TextureHasColor
-`0x0047b490` (120/220) and the resource parser `0x0046a920` (1615/16130). The first six and
+`0x0047b490` (120/220) and the resource parser `0x0046a920` (1615/16130).
+UIMultiState::Draw `0x00478570` became strict exact on 2026-11-28
+([MULTI_STATE_DRAW.md](MULTI_STATE_DRAW.md)). The first five, UIMultiState::Draw and
 TextureHasColor were the `samples/ui/` fragments that the aggregate
 `samples/ui/GameUiNearMisses.cpp` included until 2026-11-28; they moved with
 unchanged scores and resolved digests. UIControl's deleting destructor

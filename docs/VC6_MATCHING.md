@@ -674,6 +674,11 @@ Scheduling:
 - A `c ? &a : &b` argument is evaluated whole ahead of the pushes; retail's
   in-place `lea/jne/lea` comes from one call per arm
   (Vehicle::ApplyBodyContactImpulse `0x005265d0`).
+- `x += a + b` forms the sum first, and VC6 may hoist `b`'s load ahead of
+  earlier code; retail adding `a` and then `b` to `x` is two `+=` statements.
+  The rest of UIMultiState::Draw `0x00478570` closed with the rectangle's
+  fields adjusted in declaration order and `dc`/`more` at function scope as
+  in its sibling UIListBox::Draw ([MULTI_STATE_DRAW](MULTI_STATE_DRAW.md)).
 
 Register choice:
 - VC6 hands expression temporaries eax, ecx and edx in turn, in source

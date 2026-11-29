@@ -5932,8 +5932,14 @@ void UIMultiState::SyncBoundValue(int value) {
 
 // 0x00478570 (slot 40): draws the state's image, then its text. See
 // docs/MULTI_STATE_DRAW.md for the actual-helper validation.
-// Not exact (139 of 672 bytes strict, 682 compiled).
+// Strict exact (672 bytes). The text rectangle adds the frame width and the
+// margin as two `+=` statements and adjusts the fields in CameraRect order
+// (left, top, right, bottom); `dc` and `more` are function-scope locals as in
+// UIListBox::Draw (inside the text block, `more` shares the dead `redraw`
+// slot and the frame shrinks to 0x1c).
 int UIMultiState::Draw() {
+    void* dc;
+    int more;
     int frames = -1;
     int redraw = redrawFrames;
     CameraRect rect;
@@ -5956,17 +5962,15 @@ int UIMultiState::Draw() {
     }
     if ((stateTable && stateTable[selectedState].text && stateTable[selectedState].textLength) ||
         (sourceBlit && controlText && controlTextLength)) {
-        void* dc;
-        int more;
         redrawFrames = redraw;
         do {
             if (ownerDialog->BeginControlDraw(&dc, (CameraRect*)screenArea, &more, this)) {
                 if (sourceBlit) {
                     rect = *(CameraRect*)screenArea;
-                    rect.left += stateTable[selectedState].image->GetCurrentFrame()->frameWidth +
-                                 textLeftMargin;
-                    rect.right -= textLeftMargin;
+                    rect.left += stateTable[selectedState].image->GetCurrentFrame()->frameWidth;
+                    rect.left += textLeftMargin;
                     rect.top += textTopMargin;
+                    rect.right -= textLeftMargin;
                     rect.bottom -= textTopMargin;
                     ownerDialog->DrawAlignedText(dc, &rect, controlText, controlTextLength, textColor, fontHeight,
                                                       (UITextRun*)textLines, textDrop, dropColor,
