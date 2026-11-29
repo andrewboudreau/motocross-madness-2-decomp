@@ -114,7 +114,7 @@
     {
       "path": "samples/physics/motion/CharacterMotionStart.cpp",
       "status": "reviewed-nonexact",
-      "reason": "Character::ApplyMotionAtPhase 0x004a8bf0 (motion start). The frame index rounds with retail's inline-asm fistp helper (src/krusty2/math/FloatToIntFistp.h, docs/INLINE_ASM_FLOATTOINT.md), which also gives the function its EBP frame, so the unit needs neither /QIfist nor a frame pragma (the former 368-byte ordinary C++ conversion helper and its /QIfist are gone). Differential review against retail (tools/emu_diff.py motion_start, control words 0x27f, 0x7f, 0x67f, 0xe7f): see docs/INLINE_ASM_FLOATTOINT.md. Bytes nonexact.",
+      "reason": "Character::ApplyMotionAtPhase 0x004a8bf0 (motion start). The frame index rounds with retail's inline-asm fistp helper (src/krusty2/math/FloatToIntFistp.h, docs/INLINE_ASM_FLOATTOINT.md), which also gives the function its EBP frame, so the unit needs neither /QIfist nor a frame pragma (the former 368-byte ordinary C++ conversion helper and its /QIfist are gone). Differential review against retail (tools/emu_diff.py motion_start, control words 0x27f, 0x7f, 0x67f, 0xe7f): see docs/INLINE_ASM_FLOATTOINT.md. Bytes now strict exact (81/81); the sample is not yet in its owner unit.",
       "evidence": "docs/CHARACTER_MOTION_START.md#functional-build-review"
     },
     {
@@ -164,12 +164,6 @@
       "status": "reviewed-nonexact",
       "reason": "D3DIMSoultreeShadow slots 29 (0x00446c30) and 30 (0x00446f40) replace the Group5_D3DIMSoultreeShadow bring-up stand-ins. Slot 30 rounds with the reconstructed inline-asm fistp helper (src/krusty2/math/FloatToIntFistp.h; docs/INLINE_ASM_FLOATTOINT.md), so the unit needs no /QIfist (its object is byte-identical with and without the flag); the outcode array is sized to the 3000-entry vertex limit. Checked against the retail disassembly and differentially (tools/emu_cases/d3dim_shadow_slot30.py: 0 of 3000 runs differ). Differential review against retail (tools/emu_diff.py, re-run 2026-11-16): d3dim_shadow_slot30 0x446f40 0 of 400 runs differ; d3dim_shadow_slot29 0x446c30 0 of 200 runs differ. Bytes nonexact.",
       "evidence": "docs/GAME_BUILD.md#shadow-slot-30-rounding"
-    },
-    {
-      "path": "samples/game/SceneTick.cpp",
-      "status": "reviewed-nonexact",
-      "reason": "Scene::Tick 0x004eab00 (slot 10) replaces the Group4_SceneTick bring-up copy; src/reconstructed/SceneManager.cpp does not define it. The random-set pick (0x004eadf1) rounds with retail's inline-asm fistp helper (src/krusty2/math/FloatToIntFistp.h, docs/INLINE_ASM_FLOATTOINT.md), which also gives the function its EBP frame, so the unit needs neither /QIfist nor a frame pragma; the value stays in [-0.5, count - 0.5). Differential review against retail (tools/emu_diff.py scene_tick): see docs/INLINE_ASM_FLOATTOINT.md. Bytes nonexact.",
-      "evidence": "docs/GAME_BUILD.md#inline-fistp-rounding-samples"
     },
     {
       "path": "samples/physics/broadphase/TerrainPrepareGeometry.cpp",

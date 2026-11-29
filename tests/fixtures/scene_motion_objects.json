@@ -2,9 +2,9 @@
   "baseline": "21934bae; complete same-path old/current objects agree under exactly the two Scene motion symbol joins. Only complete __FILE__ prefixes are checkout-relative.",
   "objects": {
     "src/reconstructed/SceneManager.cpp": {
-      "sections": 335,
-      "relocations": 1757,
-      "sha256": "ac60f832cda45c17c4250d9055c4a337fd902f10b032a09f9b6a0ada952c7b9d"
+      "sections": 338,
+      "relocations": 1769,
+      "sha256": "b909c0110c7dfb954a07dc9077c025d1fee310671ea3458eabf63d3d6be4a9c1"
     }
   }
 }

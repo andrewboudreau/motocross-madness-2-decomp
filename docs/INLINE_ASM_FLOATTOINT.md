@@ -167,8 +167,8 @@ Notes:
     from retail in 99 of 1000 emulated runs (it looked like VC6 reusing
     stale flags; this was not investigated further).
 - **TintCasterVertices:** 2 bytes are left, the commutative base/index
-  register order of `vertexBuffer[totalVertices + i]`: `fld [eax+edx]` where
-  retail has `fld [edx+eax]`. None of these forms moves it:
+  register order of `vertexBuffer[totalVertices + i]`: `fld [edx+eax]` where
+  retail has `fld [eax+edx]` (buffer base first). None of these forms moves it:
   - `[i + totalVertices]`;
   - a named index;
   - pointer arithmetic;
@@ -306,7 +306,7 @@ is left. The linked columns give masked / strict, before -> after.
 | LightAny | 0x0049e6b0 | masked 155, aligned 512/892 | masked 137, aligned 565/892 | unbound | unbound |
 | LightOne | 0x0049f1c0 | aligned 368/590 | aligned 397/590 | unbound | unbound |
 | LightAmbientPlusOne | 0x0049f8d0 | aligned 405/681 | aligned 517/681 | unbound | unbound |
-| `Character::ApplyMotionAtPhase` | 0x004a8bf0 | - | strict 65/81, aligned 26/28 | 0.667 -> 0.929 | 0.381 -> 0.929 |
+| `Character::ApplyMotionAtPhase` | 0x004a8bf0 | - | strict 65/81, aligned 26/28; later **strict 81/81** | 0.667 -> 0.929 | 0.381 -> 0.929 |
 | `Character::ApplyMotionBlendAtPhase` | 0x004a8c50 | - | masked 95/891, aligned 296/341 | 0.879 -> 0.948 | 0.618 -> 0.772 |
 | `Character::ApplyFourMotionBlendAtPhase` | 0x004a9050 | - | strict 146/2138, aligned 472/677 | 0.758 -> 0.890 | 0.414 -> 0.411 |
 | `ParticleManager::Render3D` | 0x004bac60 | masked 174, aligned 446/773 | masked 191/2347, aligned 455/773 | 0.712 -> 0.731 | 0.446 -> 0.435 |

@@ -15,9 +15,9 @@
       "sha256": "3c8d959db1ecb271745c6cedacb2b1b0c618155f8d97d01b1398867b77e93c84"
     },
     "src/reconstructed/SceneManager.cpp": {
-      "sections": 335,
-      "relocations": 1757,
-      "sha256": "f953e2da19a9262f3858568c697c7598754859ff9e80c288e6397e5d2e324d36"
+      "sections": 338,
+      "relocations": 1769,
+      "sha256": "067123053c14ff3daf90cbb9401364497f2e78aac923aab6aab83cd28a2e09ef"
     },
     "src/reconstructed/KrustyUI.cpp": {
       "sections": 317,

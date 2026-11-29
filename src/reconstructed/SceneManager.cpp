@@ -11,6 +11,11 @@
 #include "Tgafile.h"
 #include "SceneManager.h"
 #include "../krusty2/motion/CollisionCharacter.h"
+// Motion.h, not Motnctrl.h: Scene::Tick reads the playing motion, and
+// Motnctrl.h brings Math3D.h, whose per-TU vector constants would add four
+// dynamic initializers retail does not have at the top of this unit.
+#include "../krusty2/motion/Motion.h"
+#include "../krusty2/math/FloatToIntFistp.h"
 #include "CarProcedural.h"
 #include "InputModifier.h"
 
@@ -388,6 +393,124 @@ void Scene::OnEnable()
             sound->PlayWithOptions(0, DSBPLAY_LOOPING, 0);
     }
     GameObject::OnEnable();
+}
+
+// 0x004eab00: advances every "Animation<n>" entry, then (unless holdAnimations
+// is set) the "RandomSet<n>" picks, then runs GameObject::Tick.
+// Not exact (strict 904/958, aligned 278/306, size exact): esi/edi swapped in the
+// random-set loop and the frame slots of its locals (declaring `pick` at the
+// loop or function top does not move them). Written from the retail
+// disassembly and audited against it: the flag bits, the fild/fidiv
+// remaining-time test, the sequence wrap, RestartEntry's arguments, the
+// random-set swap condition and the pick agree. Retail re-reads the entry as
+// animationTable->entries + i * 0x44 after every store (no cached entry
+// pointer) and keeps sequenceLength in a stack byte. The character advance
+// (Character slot 7 0x004a70c0 for "UseBlendedKeys" entries, AdvanceMotion
+// 0x004a6bb0 for the others) is written out at both sites, as retail expands
+// it. The pick rounds through retail's inline-asm fistp helper (0x004eadf1,
+// docs/INLINE_ASM_FLOATTOINT.md), which also gives the body its ebp frame; it
+// lies in [-0.5, count - 0.5), inside int. Emu case: tools/emu_cases/scene_tick.py.
+int Scene::Tick(float frameTime)
+{
+    if (g_TrackGame->paused) {
+        return 1;
+    }
+    // Retail ignores the argument: it scales the game's own frame time by the
+    // replay speed and hands that to GameObject::Tick as well.
+    float dt = g_TrackGame->frameTime * g_TrackGame->replaySpeed;
+
+    if (animationTable) {
+        for (int i = 0; i < animationTable->entryCount; i++) {
+            if (!animationTable->entries[i].keyFramed) {
+                continue;
+            }
+            if (holdAnimations && !animationTable->entries[i].animatesWhileHeld) {
+                continue;
+            }
+            Character* character = animationTable->entries[i].character;
+            if (animationTable->entries[i].inRandomSet || !animationTable->entries[i].automaticSequence) {
+                continue;
+            }
+
+            if (animationTable->entries[i].sequenceLength) {
+                Motion* current = character->currentMotion;
+                if (current) {
+                    // Seconds left in the playing motion: blend into the next
+                    // motion of the sequence once less than half its
+                    // transition time remains.
+                    float remaining = (float)(current->frameCount - animationTable->entries[i].motionFrame) / current->fps;
+                    if (remaining < current->transitionTime * 0.5f) {
+                        animationTable->entries[i].sequenceIndex++;
+                        if (animationTable->entries[i].sequenceIndex >= animationTable->entries[i].sequenceLength) {
+                            animationTable->entries[i].sequenceIndex = 0;
+                        }
+                        animationTable->entries[i].currentMotion = animationTable->entries[i].motionSequence[animationTable->entries[i].sequenceIndex] - 1;
+                        character->BlendToMotion((Motion*)animationTable->entries[i].motions[animationTable->entries[i].currentMotion],
+                                                 remaining + remaining);
+                    }
+                } else if (animationTable->entries[i].sequenceLength == 1 &&
+                           !((Motion*)animationTable->entries[i].motions[animationTable->entries[i].currentMotion])->looping) {
+                    // A one-motion sequence of a non-looping motion stops.
+                    animationTable->entries[i].automaticSequence = 0;
+                } else {
+                    animationTable->entries[i].sequenceIndex++;
+                    if (animationTable->entries[i].sequenceIndex >= animationTable->entries[i].sequenceLength) {
+                        animationTable->entries[i].sequenceIndex = 0;
+                    }
+                    animationTable->entries[i].currentMotion = animationTable->entries[i].motionSequence[animationTable->entries[i].sequenceIndex] - 1;
+                    // best guess: retail passes the motion index (converted to
+                    // float) as RestartEntry's time argument.
+                    RestartEntry(i, (float)animationTable->entries[i].currentMotion, 0, 0);
+                }
+            } else if (character->motionStopped) {
+                character->SetMotion((Motion*)animationTable->entries[i].motions[animationTable->entries[i].currentMotion]);
+            }
+            if (animationTable->entries[i].useBlendedKeys) {
+                animationTable->entries[i].motionFrame = character->AdvanceMotionInterpolated(dt, 0, 0);
+            } else {
+                animationTable->entries[i].motionFrame = character->AdvanceMotion(dt, 0, 0);
+            }
+        }
+
+        if (holdAnimations) {
+            return 1;  // retail skips GameObject::Tick here
+        }
+
+        for (int j = 0; j < animationTable->randomSetCount; j++) {
+            int count = animationTable->randomSets[j].count;
+            if (!count) {
+                continue;
+            }
+            SceneAnimation* entry = animationTable->randomSets[j].entry;
+            // best guess: retail tests the key-framed bit of entries[j] (the
+            // set's index into the entry table), not of the set's entry.
+            if (!animationTable->entries[j].keyFramed) {
+                continue;
+            }
+            CollisionCharacter* object = entry->character;
+            if (!object->isEnabled || object->motionStopped) {
+                // Swap in a random member of the set.
+                object->Disable();
+                // Retail's fistp helper (0x004eadf1): floor() of the scaled rand except at ties.
+                int pick;
+                FloatToIntFistp((rand() * (1.0f / 32768.0f)) * count - 0.5f, &pick);
+                entry = &animationTable->entries[animationTable->randomSets[j].animationIndices[pick]];
+                entry->currentMotion = animationTable->randomSets[j].motionIndices[pick];
+                object = entry->character;
+                object->Enable();
+                animationTable->randomSets[j].entry = entry;
+                object->SetMotion(
+                    (Motion*)entry->motions[entry->currentMotion]);
+            }
+            Character* character = object;
+            if (entry->useBlendedKeys) {
+                entry->motionFrame = character->AdvanceMotionInterpolated(dt, 0, 0);
+            } else {
+                entry->motionFrame = character->AdvanceMotion(dt, 0, 0);
+            }
+        }
+    }
+    return GameObject::Tick(dt);
 }
 
 // 0x004eaec0

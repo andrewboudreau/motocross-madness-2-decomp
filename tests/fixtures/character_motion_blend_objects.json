@@ -1,5 +1,5 @@
 {
-  "baseline": "Published a81fb378 with accepted emitter composition; unpublished at private capture. Complete before/after proof retains all sections except two explicit InterpolatePose callee names, and rider call joins. The Motnctrl.cpp aggregate pin was re-taken when InterpolatePose moved to src/krusty2/motion/Motnctrl.cpp: its section left and slot 7's three calls became external relocations, every other section unchanged. The CharacterMotionStart.cpp pin was re-taken when its method gained the frame-pointer pragma: only the method section changed. The Motnctrl.cpp pin was re-taken again when PoseRotation became strict exact: only its section changed. The aggregate became the canonical unit src/krusty2/motion/Motnctrl.cpp when LoadVue, slot 7 and its helpers moved in from samples/physics/motion/Motnctrl.cpp: the pin is now the whole unit object.",
+  "baseline": "Published a81fb378 with accepted emitter composition; unpublished at private capture. Complete before/after proof retains all sections except two explicit InterpolatePose callee names, and rider call joins. The Motnctrl.cpp aggregate pin was re-taken when InterpolatePose moved to src/krusty2/motion/Motnctrl.cpp: its section left and slot 7's three calls became external relocations, every other section unchanged. The CharacterMotionStart.cpp pin was re-taken when its method gained the frame-pointer pragma: only the method section changed. It was re-taken again when ApplyMotionAtPhase became strict exact: only the method section changed. The Motnctrl.cpp pin was re-taken again when PoseRotation became strict exact: only its section changed. The aggregate became the canonical unit src/krusty2/motion/Motnctrl.cpp when LoadVue, slot 7 and its helpers moved in from samples/physics/motion/Motnctrl.cpp: the pin is now the whole unit object.",
   "filenames": [
     "src/krusty2/vehicle/Bike.cpp",
     "src/krusty2/vehicle/KrustyBike.cpp",
@@ -24,7 +24,7 @@
     "samples/physics/motion/CharacterMotionStart.cpp": {
       "sections": 13,
       "relocations": 22,
-      "sha256": "fb5797c6ef3c631ab178844d6bf3cfb83fa804460c86b8625b9f28dccbdf18af"
+      "sha256": "b173c70ef3b3aa435a9a485f8b9187be0d2ce68e00771809519bf1628e7fd73d"
     }
   },
   "before": {

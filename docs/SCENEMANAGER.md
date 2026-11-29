@@ -25,10 +25,10 @@ type, member and function names are provisional.
   - `Scene`'s vtable is `0x0055786c`; the object is 0x8cc bytes, from
     `operator new(0x8cc)` at `0x004e9a30`/`0x004e9aea`.
   - Overridden slots: 0 (deleting destructor `0x004ea7c0`), 5, 7, 10, 14, 22
-    and 23. Slot 10 (`0x004eab00`) is not reconstructed.
+    and 23. Slot 10 (`0x004eab00`, Tick) is a near miss.
 - Function starts in the extent (call targets, data references and
-  post-padding starts, minus jump-table targets): 54. Matched: 52; one
-  near miss (`0x004edfe0`), one not reconstructed (slot 10).
+  post-padding starts, minus jump-table targets): 54. Matched: 52; two
+  near misses (`0x004edfe0` and slot 10 `0x004eab00`).
 - `SceneArchiveFinder` (TrackGame+0x574) has its constructor and
   scene-file helpers here: `0x004e99d0`..`0x004ea390`.
 - `0x004de580` (`ret 0xc`) and `0x00464e80` (`ret 4`) are shared empty
@@ -257,12 +257,30 @@ before the test (3076) or used for the store too (2688), an entries or
 entry pointer local (2736, 2869), `i = 0;` or `next = 0;` at the top
 of the function (5289, no change).
 
+## Scene::Tick 0x004eab00 (slot 10)
+
+- Moved in from `samples/game/SceneTick.cpp` at its retail position, between
+  slot 7 `0x004eaab0` and `0x004eaec0`; not exact (strict 904/958, aligned
+  278/306, 958 bytes; the function bytes are the sample's). esi/edi are
+  swapped in the random-set loop and its locals take other frame slots.
+- Its random-set pick rounds with the inline-asm `FloatToIntFistp` helper
+  (`0x004eadf1`, [INLINE_ASM_FLOATTOINT](INLINE_ASM_FLOATTOINT.md)), which
+  also gives the body its ebp frame, so the unit needs no flag or pragma.
+  Emu case `scene_tick`: 0 of 4000 runs differ.
+- It reads the playing motion's frame count, fps, transition time and
+  looping flag, so the unit includes `src/krusty2/motion/Motion.h`, the
+  `Motion` record split from `Motnctrl.h` for wrecker.cpp. `Motnctrl.h`
+  itself would bring `math/Math3D.h`, whose four `static const Vec3`
+  constants put `_$E` initializers at the top of the object (the sample's
+  object had them). Retail SceneManager.cpp has exactly four vector
+  initializer pairs, at `0x004ecb70`..`0x004ecd5c` after `OpenResourceFiles`,
+  and they are already `s_UnknownVector689c98`..`689cc8` there.
+  No `Motnctrl.h` `__FILE__` string exists in retail (only `Motnctrl.cpp`
+  and `D3DIMSoultreeMotnctrl.cpp`), so the original header split is
+  unknown; `Motion.h` stays a reconstructed header.
+
 ## Not reconstructed
 
-- `0x004eab00` (slot 10, 958 bytes): its ebp frame and `fld; fistp` through
-  a pointer are an inlined `__asm` float-to-int helper. The candidate sample
-  (`samples/game/SceneTick.cpp`) keeps the frame with a per-function
-  pragma (docs/GAME_BUILD.md#frame-pointer-units).
 - `0x004f17a0` lies after the player-record initializers that open
   SelectGamePicProcs.cpp.
 

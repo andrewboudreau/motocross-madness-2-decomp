@@ -180,7 +180,7 @@ public:
 
     virtual void Enable();                           // 0x004eaa60
     virtual void OnEnable();                         // 0x004eaab0
-    virtual int Tick(float frameTime);                 // 0x004eab00, not reconstructed
+    virtual int Tick(float frameTime);               // 0x004eab00 (not exact)
     virtual int Render3D();              // 0x004f0040
     virtual int OnControlRelease(ControlEvent* event, InputButtonState* entry);
     virtual int OnControlPress(ControlEvent* event, InputButtonState* entry);

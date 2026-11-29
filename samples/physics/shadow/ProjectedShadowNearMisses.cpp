@@ -100,7 +100,10 @@ ProjectedShadow* ProjectedShadow::Init(PCRenderTarget* target, TextureMapManager
 // Retail 0x004dc351 and 0x004dc36c are the inline-asm fistp helper of math/FloatToIntFistp.h
 // (docs/INLINE_ASM_FLOATTOINT.md), which also gives the function its ebp frame.
 // Not exact (350/352): the two element loads take base and index in the other order
-// (fld [eax+edx] for retail's fld [edx+eax]).
+// (fld [edx+eax] for retail's fld [eax+edx], buffer base first in retail). These stay at 350:
+// [i + totalVertices], (vertexBuffer + totalVertices)[i], a named index, a float* subscript,
+// (&element)->x, a split `totalVertices = 0;` clear, `c` or `i` at function scope, x/y
+// declared apart or outside the loop (348), count declared before vertices.
 void ProjectedShadow::TintCasterVertices()
 {
     int totalVertices = 0;

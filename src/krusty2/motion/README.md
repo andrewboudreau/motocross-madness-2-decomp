@@ -192,11 +192,10 @@ LoadVue `0x4a5e40`, slot 7 `0x4a70c0` and RotatePose `0x4a7dc0` are in the unit 
   branch of PoseRotation last gave the biggest gain. Helper spellings and dummy preceding functions had no effect.
 - **Direct integer conversion**: `0x4a8bf0`, `0x4a8c50` and `0x4a9050` contain
   direct `fistp` instructions. That proves instruction behavior, not original
-  inline-assembly provenance. The complete 81-byte motion-start method now has
-  a reviewed nonexact ordinary-C++ candidate in
-  `samples/physics/motion/CharacterMotionStart.cpp`. Its `/QIfist` helper follows
-  current rounding and preserves the old destination on unmasked invalid
-  conversion. See [motion-start evidence](../../../docs/CHARACTER_MOTION_START.md)
+  inline-assembly provenance. The complete 81-byte motion-start method is
+  strict exact in `samples/physics/motion/CharacterMotionStart.cpp`, rounding
+  with the inline-asm helper `FloatToIntFistp`, which follows current rounding
+  and preserves the old destination on unmasked invalid conversion. See [motion-start evidence](../../../docs/CHARACTER_MOTION_START.md)
   for the actual-helper native checks and finite exception-state limits.
 - **Candidates outside this unit**: `0x4a8c50`
   (`samples/physics/motion/CharacterMotionBlend.cpp`) and `0x4a9050`

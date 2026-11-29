@@ -424,7 +424,9 @@ set as `!flag` or `flag++`, `2.0f + y`, a comma expression after slot 46
 and an empty-then-else test.
 Also 2026-11-28: the shared tail duplicated into the earlier arm with its
 own `return` (both arm orders) is not tail-merged here (380 bytes, 32-33
-differing instructions).
+differing instructions). 2026-11-29: a tail copy ending in `return 1` in the
+pending-view arm alone (404 bytes), in the restore arm alone (400) or in both
+(428) is not merged either.
 
 ## FollowCam.cpp extent and the second wave
 

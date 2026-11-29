@@ -27681,6 +27681,16 @@ CASES += [
                   'in StatsOverlay::LoadPanel order, face name copied in each branch',
     },
     {
+        'name': 'Character::ApplyMotionAtPhase 0x4a8bf0',
+        'bindings': 'samples/physics/motion/CharacterMotionStart.bindings.json',
+        'source': 'samples/physics/motion/CharacterMotionStart.cpp',
+        'symbol': '?ApplyMotionAtPhase@Character@@QAEXHM@Z',
+        'target_va': '0x004a8bf0', 'target_size': 81,
+        'includes': ['src/krusty2'],
+        'reason': 'Motnctrl.cpp range (owner unit not yet holding it); frame rounded with the inline-asm fistp helper '
+                  'at 0x004a8c1c, the position written as the helper argument',
+    },
+    {
         'name': 'DropTextOverlay::Tick 0x51b070',
         'bindings': 'src/reconstructed/TrackOverlay.bindings.json',
         'source': 'src/reconstructed/TrackOverlay.cpp',

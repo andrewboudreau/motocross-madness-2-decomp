@@ -21,9 +21,9 @@
       "sha256": "c262cb108733a4ee82ecc63a1d61ba40a1272c46619a769e2cf7b15d9f5fe00c"
     },
     "src/reconstructed/SceneManager.cpp": {
-      "sections": 335,
-      "relocations": 1757,
-      "sha256": "56d3944889c06246ddf2ecd31713a04b5edc2649ed2e04ff0369efdaee383641"
+      "sections": 338,
+      "relocations": 1769,
+      "sha256": "7076f628c232ec828e0e55a05c14f33481a1161327d117c2edb6f35e763587ab"
     }
   },
   "renames": {

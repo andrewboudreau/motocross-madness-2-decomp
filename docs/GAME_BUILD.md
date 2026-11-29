@@ -828,7 +828,7 @@ clearly more faithful, the game now links the sample's text:
     `Group4_GridLighting.cpp` and `Group4_GridLightColor.cpp`
     (`samples/render/LightManagerLighting.cpp`, `LightColorByte.cpp`),
     `Group4_DropTextOverlayTick.cpp` (`samples/track/DropTextOverlayTick.cpp`, now in TrackOverlay.cpp),
-    `Group4_SceneTick.cpp` (`samples/game/SceneTick.cpp`),
+    `Group4_SceneTick.cpp` (`samples/game/SceneTick.cpp`, now in SceneManager.cpp),
     `Group4_ScoreBoard.cpp` (`samples/race/BonusObjectManagerShowValue.cpp`, now in Krusty3DObjects.cpp)
     and `Group4_Visibility.cpp`
     (`samples/physics/visibility/VisibilityTestBox.cpp`, now in VisibilityQuadTree.cpp). The function
@@ -1239,7 +1239,7 @@ or when only its low bits are kept. `FistpFloatToIntChecked` casts to
 | 0x0049f8d0 | `LightAmbientPlusOne` worker | same | same | 0.206 | 0.714 |
 | 0x004a9050 | `Character::ApplyFourMotionBlendAtPhase` | `CharacterMotionFourPose.cpp` (sample, `/QIfist /Op`) | plain; frame index | 0.103 | 0.727 |
 | 0x004bac60 | `ParticleManager::Render3D` | `samples/physics/effects/ParticleRender.cpp` | plain; only the low byte is kept | 0.608 | 0.675 |
-| 0x004eab00 | `Scene::Tick` | `samples/game/SceneTick.cpp` | plain; [-0.5, count - 0.5) | 0.637 | 0.686 |
+| 0x004eab00 | `Scene::Tick` | `src/reconstructed/SceneManager.cpp` (was a sample) | plain; [-0.5, count - 0.5) | 0.637 | 0.686 |
 | 0x00507610 | `Terrain::PrepareGeometry` | `samples/physics/broadphase/TerrainPrepareGeometry.cpp` | plain; focal length in pixels | 0.781 | 0.929 |
 | 0x0051b070 | `DropTextOverlay::Tick` | `src/reconstructed/TrackOverlay.cpp` (was a sample) | checked; `dropSeconds` may be near zero | 0.315 | 0.607 |
 | 0x0052f570 | `VisibilityClipper::TestBox` | `src/krusty2/visibility/VisibilityQuadTree.cpp` (was a sample) | checked; a corner near the eye plane | 0.485 | 0.689 |
@@ -2065,7 +2065,7 @@ configured flags.
 | `VisibilityTestBox.cpp` (sample, now VisibilityQuadTree.cpp) | TestBox 0x0052f570 | pragma (was `/Oy-`); then the outcode in the corner loop and per-use corner/viewport reads | 0.689 -> 0.697 -> 0.796 | 0.342 -> 0.443 -> 0.669 | 0 / 2000 |
 | `DropTextOverlaySetup.cpp` (sample, now TrackOverlay.cpp) | Setup 0x0051af00 | pragma (was `/Oy-`) | 0.632 -> 0.853 | 0.272 -> 0.701 | 0 / 2000 |
 | `CharacterMotionFourPose.cpp` (sample) | ApplyFourMotionBlendAtPhase | pragma (was `/Oy-`) | 0.727 -> 0.758 | 0.168 -> 0.414 | 0 / 3000 |
-| `SceneTick.cpp` (sample) | Scene::Tick 0x004eab00 | pragma; then per-use entry reads and the advance written out | 0.686 -> 0.701 -> 0.941 | 0.334 -> 0.363 -> 0.725 | 0 / 2000 |
+| `SceneTick.cpp` (sample, now SceneManager.cpp) | Scene::Tick 0x004eab00 | pragma; then per-use entry reads and the advance written out | 0.686 -> 0.701 -> 0.941 | 0.334 -> 0.363 -> 0.725 | 0 / 2000 |
 | `KrustyBikeTrickPick.cpp` (sample, now KrustyBike.cpp) | PickTrick 0x0048d780 | pragma | 0.773 -> 0.804 | 0.599 -> 0.776 | 0 / 2000 |
 | `KrustyBikeSelectRiderPose.cpp` (sample, now KrustyBike.cpp) | SelectRiderPose 0x0048e3e0 | pragma; then clamp polarity, folded product, per-arm stores | 0.682 -> 0.729 -> 0.789 | 0.652 -> 0.686 -> 0.744 | 0 / 600 (third sweep) |
 | `CharacterMotionStart.cpp` (sample) | ApplyMotionAtPhase | pragma | 0.633 -> 0.667 | 0.200 -> 0.381 | 0 / 2000 |

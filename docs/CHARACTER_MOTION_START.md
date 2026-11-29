@@ -4,9 +4,8 @@
 `Character::ApplyMotionAtPhase(int, float)` body at `0x004a8bf0`. The retail
 extent is **81 bytes**, ending with `ret 8` at `0x4a8c3e`; fifteen NOPs separate
 it from the next method at `0x4a8c50`. The method name remains provisional.
-The source is a reviewed **nonexact** candidate: authentic VC6 SP3 emits an
-81-byte method, retail's size, that matches 65 of the 81 bytes strictly. It
-needs no extra compiler flag. Its conversion is retail's inline-asm `fistp`
+The source is **strict exact**: authentic VC6 SP3 emits all 81 bytes and
+relocations of retail. It needs no extra compiler flag. Its conversion is retail's inline-asm `fistp`
 helper `FloatToIntFistp` ([INLINE_ASM_FLOATTOINT](INLINE_ASM_FLOATTOINT.md)).
 
 ## Behavior and receiver
@@ -37,16 +36,23 @@ and complete-caller evidence in [RIDER_MOTION_START.md](RIDER_MOTION_START.md).
 
 Retail's `fld dword ptr [ebp+0xc]; mov eax, dword ptr [ebp-4]; fistp dword
 ptr [eax]` is the expansion of the developers' inline-asm helper, written here
-as `FloatToIntFistp(position - 0.5f, &frameIndex)`. The helper is shared with
-24 other retail functions; its evidence and the measurements are in
+as `FloatToIntFistp((motion->frameCount - 1) * phase - 0.5f, &frame)`. The helper
+is shared with 24 other retail functions; its evidence and the measurements are in
 [INLINE_ASM_FLOATTOINT](INLINE_ASM_FLOATTOINT.md).
+
+The position is the helper's argument expression and `frame` is only its
+destination, so VC6 takes `&frame` (retail's `lea eax, [ebp + 8]`) before it
+loads the count. That this was the original spelling is inferred from the
+bytes. A named `frame = count - 1` rounded in place (the blend sibling's form)
+and a `phase = ...` assignment both stay at 65 of 81; a float position local
+gives 59 and storing `currentMotion` first 45.
 
 The candidate's conversion is retail's instruction, so its behavior follows
 from the x87 semantics directly. It rounds a binary32 value under the current
 control word. A signed-32 overflow or NaN raises invalid. Masked, it stores
 the integer indefinite `0x80000000`; unmasked, **it does not store its
-destination**. Retail uses the former `frameCount-1` temporary as that
-destination, so the old value survives an unmasked invalid conversion, and the
+destination**. Retail's `frameCount-1` temporary shares that destination's
+slot, so the old value survives an unmasked invalid conversion, and the
 pending exception can let later integer stores and helper calls run before it
 is delivered. The native comparison below covers all of these.
 
@@ -112,8 +118,8 @@ not establish universal exception-context or whole-game equivalence.
 
 ## Functional build review
 
-The complete candidate is suitable for individual reviewed-nonexact admission
-with the limits above. Existing source
+The complete method is strict exact; the limits above still apply to the
+native checks. Existing source
 bodies, headers and matching targets are unchanged by its extraction. The later
 rider connections preserve complete caller bytes under the two documented
 symbol substitutions. The blend

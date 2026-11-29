@@ -603,6 +603,13 @@ Before changing the source:
 - Extra flags and dead initialised locals closed no row in broad scans
   ([per-unit optimisation flags](#per-unit-optimisation-flags),
   [VC6_OPERAND_ORDER](VC6_OPERAND_ORDER.md) 2.4).
+- Look for hand-asm markers (`fld`/`fistp` rounding, `cmp reg, 0`) before
+  fighting the compiler ([INLINE_ASM](INLINE_ASM.md)), and for code that
+  follows a published listing; its shape can decide register allocation
+  ([PUBLISHED_SOURCES](PUBLISHED_SOURCES.md)).
+- Find a sibling that does the same job and copy its order. DropTextOverlay::Setup
+  `0x0051af00` clears its LOGFONT in StatsOverlay::LoadPanel's field order
+  ([TRACKOVERLAY](TRACKOVERLAY.md)).
 
 Frame slots:
 - Class (a) slot differences were homes in dead argument slots, which VC6
@@ -678,6 +685,18 @@ Scheduling:
 - An inline accessor in an argument list is loaded ahead of the other
   arguments; a member read gives the natural right-to-left interleaving
   (ChatOverlay::CollectRacers `0x0051d730`, [TRACKOVERLAY](TRACKOVERLAY.md)).
+- A load retail places after a store, hoisted above it in the candidate by an
+  inline helper with a reference parameter and no retail body: write the
+  helper out at each use with member reads (BonusObjectManager::ShowValue
+  `0x0048d1e0`, [KRUSTY3DOBJECTS](KRUSTY3DOBJECTS.md)). The same function's
+  vector difference goes through the unit's inline `operator-`, not per-field
+  subtraction, and its zero case copies the global `kVec3Zero`.
+- Retail takes the destination address of the inline-asm fistp helper
+  (`lea eax, [ebp + N]; mov [ebp - 4], eax`) before it loads the value: write
+  the value as the helper's argument expression and leave the destination
+  uninitialised, only the out-target. A named value or a destination that
+  holds the operand first loads it first (Character::ApplyMotionAtPhase
+  `0x004a8bf0`, 65 to 81 of 81, [CHARACTER_MOTION_START](CHARACTER_MOTION_START.md)).
 - A `c ? &a : &b` argument is evaluated whole ahead of the pushes; retail's
   in-place `lea/jne/lea` comes from one call per arm
   (Vehicle::ApplyBodyContactImpulse `0x005265d0`).
@@ -728,6 +747,17 @@ Control flow:
 - Retail's shared epilogue follows the success return and an early failure
   has its own `xor`: put the `goto` target inside the final failure arm
   (DebugOverlay::LoadFont `0x00447a00`, [DEBUGOVERLAY](DEBUGOVERLAY.md)).
+- Retail has one failure epilogue where the candidate copies it per exit (an
+  up-front `if (row < 0) return 0;` or a `goto fail` does that): nest the body,
+  `if (row >= 0) { ...; return 1; } return 0;` (KrustyBike::PickTrick
+  `0x0048d780`, [PHYSICS_VALIDATION](PHYSICS_VALIDATION.md)).
+- A block retail places after the first return: test the value just chosen
+  by a conditional (`places = points < 10000 ? 4 : 5; if (places < 5) ...`).
+  VC6 threads the known test away and the block lands where retail has it
+  (ShowValue `0x0048d1e0`).
+- Retail has one copy of a call that both branches make: write it in each
+  branch and VC6 merges it (the face-name `strcpy` of DropTextOverlay::Setup
+  `0x0051af00`).
 
 ## Match contract
 
