@@ -10340,6 +10340,15 @@ CASES = [
         'reason': 'NetThread.cpp __FILE__ 0x56ec6c at lines 0x51/0xa2; _beginthreadex target in 0x4ab6b0',
     },
     {
+        'name': 'NetThread.cpp NetThread.cpp 0x4af8e0 DirectPlay receive loop',
+        'bindings': 'src/reconstructed/NetThread.bindings.json',
+        'source': 'src/reconstructed/NetThread.cpp',
+        'symbol': '?ReceiveMessages@@YAJI@Z',
+        'target_va': '0x004af8e0',
+        'target_size': 338,
+        'reason': 'NetThread.cpp __FILE__ 0x56ec6c at lines 221/223; called from the receive thread 0x4af6a0; DirectX SDK DirectPlay sample loop shape',
+    },
+    {
         'name': 'NetThread.cpp NetThread.cpp 0x4afa40 duplicate-message compare',
         'bindings': 'src/reconstructed/NetThread.bindings.json',
         'source': 'src/reconstructed/NetThread.cpp',

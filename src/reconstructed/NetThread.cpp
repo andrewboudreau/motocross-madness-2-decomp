@@ -18,6 +18,7 @@
 #define DPERR_INVALIDPARAM       0x80070057
 #define DPERR_BUFFERTOOSMALL     0x8877001e
 #define DPRECEIVE_ALL            0x00000001
+#define DPERR_OUTOFMEMORY        0x8007000e
 
 // cdecl 0x004ad5a0 (Net.cpp): reports a DirectPlay error with its source position.
 void ReportDirectPlayError(long result, const char* file, int line);
@@ -108,9 +109,13 @@ done:
 
 // 0x004af8e0: drains DirectPlay's receive queue into HandleReceivedMessage,
 // growing the receive buffer when a message does not fit.
-// Not exact (274 of 338 bytes, 339 compiled: retail reloads the buffer at the
-// loop head and the reallocation jumps past that load; VC6 loads it before
-// the loop and after the dispatch; docs/NETTHREAD.md lists the forms tried).
+// The loops are the DirectX SDK DirectPlay samples' ReceiveMessages (Duel,
+// DPChat; from memory): an inner do/while retries Receive while the buffer
+// is too small, a failed allocation becomes DPERR_OUTOFMEMORY, and the outer
+// do/while runs while the result succeeds. Retail differs from the sample in
+// keeping the buffer and its size in file statics, in its NULL checks and in
+// handing every message of 4 or more bytes to one dispatcher. VC6 threads the
+// constant results of this shape into retail's jumps (docs/NETTHREAD.md).
 long ReceiveMessages(unsigned int time)
 {
     char text[256];
@@ -127,30 +132,29 @@ long ReceiveMessages(unsigned int time)
         LeaveCriticalSection(NET_LOCK(g_TrackGame->network->lock));
         return DPERR_INVALIDPARAM;
     }
+    unsigned long from, to;
     unsigned long size = s_ReceiveBufferSize;
-    unsigned char* buffer = s_ReceiveBuffer;
-    for (;;) {
-        unsigned long from = 0;
-        unsigned long to = 0;
-        long result = g_TrackGame->network->directPlay->Receive(
-            &from, &to, DPRECEIVE_ALL, buffer, &size);
-        if (result == DPERR_BUFFERTOOSMALL) {
-            if (s_ReceiveBuffer)
-                DebugFree(s_ReceiveBuffer, __FILE__, 221);
-            s_ReceiveBufferSize = 0;
-            buffer = (unsigned char*)DebugMalloc(size, __FILE__, 223);
-            s_ReceiveBuffer = buffer;
-            if (!buffer)
-                break;
-            s_ReceiveBufferSize = size;
-        } else {
-            if (result < 0)
-                break;
-            if (size >= 4)
-                HandleReceivedMessage(s_ReceiveBuffer, size, from, to, time);
-            buffer = s_ReceiveBuffer;
-        }
-    }
+    HRESULT hr;
+    do {
+        do {
+            from = 0;
+            to = 0;
+            hr = g_TrackGame->network->directPlay->Receive(
+                &from, &to, DPRECEIVE_ALL, s_ReceiveBuffer, &size);
+            if (hr == DPERR_BUFFERTOOSMALL) {
+                if (s_ReceiveBuffer)
+                    DebugFree(s_ReceiveBuffer, __FILE__, 221);
+                s_ReceiveBufferSize = 0;
+                s_ReceiveBuffer = (unsigned char*)DebugMalloc(size, __FILE__, 223);
+                if (!s_ReceiveBuffer)
+                    hr = DPERR_OUTOFMEMORY;
+                else
+                    s_ReceiveBufferSize = size;
+            }
+        } while (hr == DPERR_BUFFERTOOSMALL);
+        if (SUCCEEDED(hr) && size >= 4)
+            HandleReceivedMessage(s_ReceiveBuffer, size, from, to, time);
+    } while (SUCCEEDED(hr));
     LeaveCriticalSection(NET_LOCK(g_TrackGame->network->lock));
     return 0;
 }
