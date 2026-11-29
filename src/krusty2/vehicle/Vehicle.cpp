@@ -14,6 +14,7 @@
 #include "../../reconstructed/ParticleEmitters.h"
 #include "../../reconstructed/SceneManager.h"
 #include "../../reconstructed/InputModifier.h"
+#include "../../reconstructed/DIKeyCodes.h"
 
 void Vehicle::UpdateMass(float extraWeight)
 {
@@ -85,12 +86,12 @@ void Vehicle::UpdateAttachmentEffects()
 
 int Vehicle::IsReverseRequested()
 {
-    return inputMap->IsDeviceButtonDown(0xe, 0, kModifierAny, 0) != 0;
+    return inputMap->IsDeviceButtonDown(DIK_BACK, 0, kModifierAny, 0) != 0;
 }
 
 int Vehicle::IsClutchRequested()
 {
-    return inputMap->IsDeviceButtonDown(0x1d, 0, kModifierAny, 0) != 0;
+    return inputMap->IsDeviceButtonDown(DIK_LCONTROL, 0, kModifierAny, 0) != 0;
 }
 
 int Vehicle::QueryControlInput(int control, int modifier)
@@ -1340,7 +1341,7 @@ int Vehicle::IsThrottleRequested()
         || (inputMap->IsDeviceButtonDown(0, 2, kModifierAny, 0)
             && !IsPovHatPressed(engineState->throttleFraction == 0.0f)))
         return 1;
-    return inputMap->IsDeviceButtonDown(200, 0, kModifierAny, 0) != 0;
+    return inputMap->IsDeviceButtonDown(DIK_UP, 0, kModifierAny, 0) != 0;
 }
 
 int Vehicle::IsBrakeRequested(VehicleWheel* wheel)
@@ -1348,7 +1349,7 @@ int Vehicle::IsBrakeRequested(VehicleWheel* wheel)
     if (inputMap->IsDeviceButtonDown(1, 2, kModifierAny, 0)
         && !IsPovHatPressed(wheel->rampLevel == 0.0f))
         return 1;
-    return inputMap->IsDeviceButtonDown(0xd0, 0, kModifierAny, 0) != 0;
+    return inputMap->IsDeviceButtonDown(DIK_DOWN, 0, kModifierAny, 0) != 0;
 }
 
 // Tier 3 reading: re-seats the collision object (0x00435fb0 before and after), removes the

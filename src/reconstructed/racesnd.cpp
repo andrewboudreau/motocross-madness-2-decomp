@@ -21,6 +21,8 @@
 #include "../krusty2/vehicle/KrustyBikeCore.h"
 #include "InputModifier.h"
 #include "RaceMode.h"
+#include "DIKeyCodes.h"
+#include "EAXProperties.h"
 
 #define SoundSystem() ((PCSoundInterface*)g_TrackGame->soundInterface)
 
@@ -537,13 +539,13 @@ void RaceSound::AssignChannels() {
 
     if (g_TrackGame->mode.GetSelectedSeries() == 3 ||
         g_TrackGame->mode.GetSelectedSeries() == 4) {
-        environment.environment = 9;
+        environment.environment = EAX_ENVIRONMENT_ARENA;
         environment.volume = 0.361f;
         environment.decayTime = 7.0f;
         environment.damping = 0.332f;
         eaxEnabled = 1;
     } else {
-        environment.environment = 17;
+        environment.environment = EAX_ENVIRONMENT_MOUNTAINS;
         environment.volume = 0.0f;
         environment.decayTime = 0.0f;
         environment.damping = 0.0f;
@@ -877,17 +879,17 @@ int RaceSound::OnControlPress(ControlEvent* event, InputButtonState* entry) {
     owner = g_TrackGame->eventManager->FindRaceMode();
     if (!event->kind) {
         switch (event->control) {
-        case 0x2f:
-            if (!g_TrackGame->controlInterface->keyboard->IsButtonDown(0x2f, kModifierCtrl, 0))
+        case DIK_V:
+            if (!g_TrackGame->controlInterface->keyboard->IsButtonDown(DIK_V, kModifierCtrl, 0))
                 break;
             if (!eaxEnabled) {
-                environment.environment = 9;
+                environment.environment = EAX_ENVIRONMENT_ARENA;
                 environment.volume = 0.361f;
                 environment.decayTime = 7.0f;
                 environment.damping = 0.332f;
                 eaxEnabled = 1;
             } else {
-                environment.environment = 17;
+                environment.environment = EAX_ENVIRONMENT_MOUNTAINS;
                 environment.volume = 0.0f;
                 environment.decayTime = 0.0f;
                 environment.damping = 0.0f;
@@ -897,8 +899,8 @@ int RaceSound::OnControlPress(ControlEvent* event, InputButtonState* entry) {
                 reinterpret_cast<BaseQuarryEvent*>(owner)->ShowOnOffMessage(0x14c3, eaxEnabled);
             SoundSystem()->SetEAXListenerParameters(&environment);
             break;
-        case 0x2e:
-            if (!g_TrackGame->controlInterface->keyboard->IsButtonDown(0x2e, kModifierCtrl, 0))
+        case DIK_C:
+            if (!g_TrackGame->controlInterface->keyboard->IsButtonDown(DIK_C, kModifierCtrl, 0))
                 break;
             if (g_TrackGame->mode.raceSettings.eventType != kEventSupercross)
                 break;
@@ -924,8 +926,8 @@ int RaceSound::OnControlPress(ControlEvent* event, InputButtonState* entry) {
             if (g_TrackGame->mode.networkGame)
                 crowdSounds->SetMemberVolume(musicVolume);
             return 1;
-        case 0x1f:
-            if (!g_TrackGame->controlInterface->keyboard->IsButtonDown(0x1f, kModifierCtrl, 0))
+        case DIK_S:
+            if (!g_TrackGame->controlInterface->keyboard->IsButtonDown(DIK_S, kModifierCtrl, 0))
                 break;
             g_TrackGame->mode.soundOn = !g_TrackGame->mode.soundOn;
             if (g_TrackGame->mode.soundOn) {

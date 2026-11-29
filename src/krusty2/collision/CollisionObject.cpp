@@ -440,6 +440,7 @@ struct CollisionTreeTriangle {
 // 0x00428db0 (cdecl, 3 args): moves the box (center, half extents) by the second
 // matrix in place.  The motion draw calls it between two DrawBox calls.  Tier 3 name.
 #include "../../reconstructed/CollisionTransforms.h"
+#include "../../reconstructed/DIKeyCodes.h"
 
 // v * M + translation row.  This has the same signature and result as the out-of-line
 // 0x0042a510 (out, v by value, m).  DrawTreeNormals calls that copy for its fourth
@@ -1186,14 +1187,14 @@ void CollisionObject::SyncTransformFromNode()
 // 0x00434970: debug-key handling for the collision-tree overlay, then the GameObject base.
 int CollisionObject::OnControlPress(ControlEvent* a, InputButtonState* b)
 {
-    if (TestInputEvent(10, 0, a, kModifierDebug)) {
+    if (TestInputEvent(DIK_9, 0, a, kModifierDebug)) {
         debugTreeDepth--;
         if (debugTreeDepth < 0)
             debugTreeDepth = 0;
     }
-    if (TestInputEvent(11, 0, a, kModifierDebug))
+    if (TestInputEvent(DIK_0, 0, a, kModifierDebug))
         debugTreeDepth++;
-    if (TestInputEvent(0x2e, 0, a, kModifierDebug)) {
+    if (TestInputEvent(DIK_C, 0, a, kModifierDebug)) {
         debugDrawMode++;
         if (debugDrawMode > 7)
             debugDrawMode = 0;

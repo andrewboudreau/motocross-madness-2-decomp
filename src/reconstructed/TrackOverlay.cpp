@@ -27,6 +27,7 @@
 #include "InputModifier.h"
 #include "RaceMode.h"
 #include "NetMessageType.h"
+#include "DIKeyCodes.h"
 
 // GDI32 and USER32 imports (0x00550054..0x00550088, 0x005502e8).
 extern "C" __declspec(dllimport) void* __stdcall CreateFontA(int height, int width, int escapement,
@@ -1367,11 +1368,11 @@ int RadarOverlay::TakeRacers(BikeRace* view, int chat)
 // does (docs/VC6_OPERAND_ORDER.md section 3).
 int RadarOverlay::OnControlPress(ControlEvent* event, InputButtonState* entry)
 {
-    if (TestInputEvent(0x21, 0, event, kModifierNone)) {
+    if (TestInputEvent(DIK_F, 0, event, kModifierNone)) {
         showFrameRate = 1 - showFrameRate;
         return 1;
     }
-    if (TestInputEvent(0x34, 0, event, kModifierNone)) {
+    if (TestInputEvent(DIK_PERIOD, 0, event, kModifierNone)) {
         if (++s_UnknownGlobal57513c > 5)
             s_UnknownGlobal57513c = 5;
         if (largeMap)
@@ -1380,7 +1381,7 @@ int RadarOverlay::OnControlPress(ControlEvent* event, InputButtonState* entry)
             mapScale = (mapRadius / 180.0f) / s_UnknownGlobal57513c;
         return 1;
     }
-    if (TestInputEvent(0x33, 0, event, kModifierNone)) {
+    if (TestInputEvent(DIK_COMMA, 0, event, kModifierNone)) {
         if (--s_UnknownGlobal57513c < 1)
             s_UnknownGlobal57513c = 1;
         if (largeMap)

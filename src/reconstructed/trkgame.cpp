@@ -12,6 +12,7 @@
 #include "SoundInterface.h"
 #include "MenuId.h"
 #include "InputModifier.h"
+#include "DIKeyCodes.h"
 
 // KERNEL32, SHELL32 and USER32 imports.
 extern "C" __declspec(dllimport) int __stdcall SetLocaleInfoA(unsigned long locale,
@@ -342,7 +343,7 @@ int TrackGame::OnControlPress(ControlEvent* event, InputButtonState* entry) {
                 return 0;
         }
         if (event->kind == 0 && event->control == 0x1d &&
-            controlInterface->keyboard->IsButtonDown(0x45, kModifierAny, 0) && ui) {
+            controlInterface->keyboard->IsButtonDown(DIK_NUMLOCK, kModifierAny, 0) && ui) {
             if (network)
                 goto handled;
             goto toggle;
@@ -361,7 +362,7 @@ int TrackGame::OnControlPress(ControlEvent* event, InputButtonState* entry) {
     }
     if (!ui)
         return 0;
-    if (TestInputEvent(1, 0, event, kModifierAny)) {
+    if (TestInputEvent(DIK_ESCAPE, 0, event, kModifierAny)) {
         g_MemTagStack->ReportTotals("In Game");
         if (!menuIsOpen) {
             int category = g_MemTagStack->Push("UI");
@@ -370,8 +371,8 @@ int TrackGame::OnControlPress(ControlEvent* event, InputButtonState* entry) {
         }
         return 1;
     }
-    if (!network && (TestInputEvent(0x3d, 0, event, kModifierNone) ||
-                        TestInputEvent(0xc5, 0, event, kModifierNone))) {
+    if (!network && (TestInputEvent(DIK_F3, 0, event, kModifierNone) ||
+                        TestInputEvent(DIK_PAUSE, 0, event, kModifierNone))) {
 toggle:
         if (menuIsOpen)
             SetMenuOpen(0, kMenuContinue, 1);

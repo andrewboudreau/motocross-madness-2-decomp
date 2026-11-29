@@ -10,6 +10,7 @@
 #include "ControlInterface.h"
 #include "TrackGame.h"
 #include "InputModifier.h"
+#include "DIKeyCodes.h"
 
 // USER32, KERNEL32, OLE32 and WINMM imports.
 extern "C" __declspec(dllimport) long __stdcall CoInitialize(void* reserved);
@@ -307,7 +308,7 @@ int PCGame::OnControlRelease(ControlEvent* event, InputButtonState* entry) {
 int PCGame::OnControlPress(ControlEvent* event, InputButtonState* entry) {
     if (Game::OnControlPress(event, entry))
         return 1;
-    if (testKey && TestInputEvent(0x41, 0, event, kModifierShift)) {
+    if (testKey && TestInputEvent(DIK_F7, 0, event, kModifierShift)) {
         PCTarget()->fillMode = PCTarget()->fillMode == D3DFILL_SOLID ? D3DFILL_WIREFRAME : D3DFILL_SOLID;
         return 1;
     }

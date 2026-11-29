@@ -15,6 +15,7 @@
 #define NET_LOCK(cs) ((CRITICAL_SECTION*)&(cs))
 #define NET_DPERR_BUFFERTOOSMALL 0x8877001e
 #define NET_E_INVALIDARG         0x80070057
+#define DPRECEIVE_ALL            0x00000001 // VC98 DPLAY.H
 
 // cdecl 0x004ad5a0 (Net.cpp): reports a DirectPlay error with its source position.
 void ReportDirectPlayError(long result, const char* file, int line);
@@ -130,7 +131,7 @@ long ReceiveMessages(unsigned int time)
         unsigned long from = 0;
         unsigned long to = 0;
         long result = g_TrackGame->network->directPlay->Receive(
-            &from, &to, 1 /* DPRECEIVE_ALL */, buffer, &size);
+            &from, &to, DPRECEIVE_ALL, buffer, &size);
         if (result == NET_DPERR_BUFFERTOOSMALL) {
             if (s_ReceiveBuffer)
                 DebugFree(s_ReceiveBuffer, __FILE__, 221);

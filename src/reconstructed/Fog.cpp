@@ -12,6 +12,7 @@
 #include "PCRenderTarget.h"
 #include "TrackGame.h"
 #include "InputModifier.h"
+#include "DIKeyCodes.h"
 
 #define TARGET() ((PCRenderTarget*)renderContext)
 #define VIEWPORT(i) (TARGET()->currentCamera->viewport[i])
@@ -198,13 +199,13 @@ int Fog::OnControlRelease(ControlEvent* event, InputButtonState* entry)
 {
     char name[256];
 
-    if (TestInputEvent(0x57, 0, event, kModifierShift) && !g_TrackGame->bladeRenderer) {
+    if (TestInputEvent(DIK_F11, 0, event, kModifierShift) && !g_TrackGame->bladeRenderer) {
         renderFog = 1 - renderFog;
         sprintf(name, "DriverInfo\\%s\\RenderFog", TARGET()->targetDisplay->driverGuidText);
         g_TrackGame->SetRegistryFlag(name, renderFog);
         return 1;
     }
-    if (TestInputEvent(0x21, 0, event, kModifierDebug)) {
+    if (TestInputEvent(DIK_F, 0, event, kModifierDebug)) {
         visibilityOffset += 0.1f;
         if (visibilityOffset > 1.0f) {
             visibilityOffset = 1.0f;
@@ -216,7 +217,7 @@ int Fog::OnControlRelease(ControlEvent* event, InputButtonState* entry)
         SetParameters(fogColor, visibility, fogHaziness);
         return 1;
     }
-    if (TestInputEvent(0x22, 0, event, kModifierDebug)) {
+    if (TestInputEvent(DIK_G, 0, event, kModifierDebug)) {
         visibilityOffset -= 0.1f;
         if (visibilityOffset < 0.0f) {
             visibilityOffset = 0;

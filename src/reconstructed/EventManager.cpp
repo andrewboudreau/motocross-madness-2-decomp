@@ -38,6 +38,7 @@
 #include "DialogShowFlags.h"
 #include "RaceMode.h"
 #include "NetMessageType.h"
+#include "DIKeyCodes.h"
 
 // EventManager.cpp's per-file vector set (0x0059af28, 0x0059af38,
 // 0x0059af48 and 0x0059af18), initialised by 0x0045fe40..0x0045ff7b; the
@@ -1057,8 +1058,8 @@ int EventManager::OnControlRelease(ControlEvent* event, InputButtonState* entry)
     if (GameObject::OnControlRelease(event, entry))
         return 1;
     if (g_TrackGame->uiInteractionBlocked && !g_TrackGame->network &&
-        (event->kind == 2 || event->kind == 0 && event->control == 1 ||
-         event->kind == 0 && event->control == 0x1c || event->kind == 0 && event->control == 0x39) &&
+        (event->kind == 2 || event->kind == 0 && event->control == DIK_ESCAPE ||
+         event->kind == 0 && event->control == DIK_RETURN || event->kind == 0 && event->control == DIK_SPACE) &&
         resumeArmed) {
         resumeArmed = 0;
         g_TrackGame->uiInteractionBlocked = 0;

@@ -30,8 +30,13 @@ extern const GUID g_NetApplicationGuid;
 extern const GUID g_LobbyPresetPropertyGuid;  // 0x00556dd0 GetLobbyPreset
 extern const GUID g_LobbyRankPropertyGuid;    // 0x00556de0 GetLobbyRank
 
-// DirectX 6 lobby system messages (dplobby.h layout; VC6's headers predate
-// them): DPLMSG_GETPROPERTY (type 7) and DPLMSG_GETPROPERTYRESPONSE (type 8).
+// Lobby system messages DPLMSG_GETPROPERTY and DPLMSG_GETPROPERTYRESPONSE
+// (dplobby.h layout). The message types and the SendLobbyMessage flag are
+// macros with the values of VC98 DPLOBBY.H.
+#define DPLMSG_STANDARD            0x00000002
+#define DPLSYS_GETPROPERTY         0x00000007
+#define DPLSYS_GETPROPERTYRESPONSE 0x00000008
+
 struct DPLMsgGetProperty {
     unsigned long type;
     unsigned long requestId;
@@ -92,11 +97,11 @@ int MSZoneInterface::GetLobbyPreset(char* buffer, unsigned int size) {
 
     response = (DPLMsgGetPropertyResponse*)DebugMalloc(0x1000, __FILE__, 57);
     responseSize = 4;
-    request.type = 7;
+    request.type = DPLSYS_GETPROPERTY;
     request.requestId = 1;
     request.player = g_LobbyQueryPlayerGuid;
     request.property = g_LobbyPresetPropertyGuid;
-    result = lobby->SendLobbyMessage(2, 0, &request, sizeof(request));
+    result = lobby->SendLobbyMessage(DPLMSG_STANDARD, 0, &request, sizeof(request));
     start = ReadClock();
     while (ReadClock() - start < 15000) {
         result = lobby->ReceiveLobbyMessage(0, 0, &flags, response, &responseSize);
@@ -106,7 +111,7 @@ int MSZoneInterface::GetLobbyPreset(char* buffer, unsigned int size) {
     }
     if (result < 0)
         goto failed;
-    if (response->type == 8) {
+    if (response->type == DPLSYS_GETPROPERTYRESPONSE) {
         if (response->result != 0)
             goto failed;
         if (response->requestId != 1)
@@ -136,11 +141,11 @@ int MSZoneInterface::GetLobbyRank(char* buffer, unsigned int size) {
 
     response = (DPLMsgGetPropertyResponse*)DebugMalloc(0x1000, __FILE__, 135);
     responseSize = 4;
-    request.type = 7;
+    request.type = DPLSYS_GETPROPERTY;
     request.requestId = 2;
     request.player = g_LobbyQueryPlayerGuid;
     request.property = g_LobbyRankPropertyGuid;
-    result = lobby->SendLobbyMessage(2, 0, &request, sizeof(request));
+    result = lobby->SendLobbyMessage(DPLMSG_STANDARD, 0, &request, sizeof(request));
     start = ReadClock();
     while (ReadClock() - start < 15000) {
         result = lobby->ReceiveLobbyMessage(0, 0, &flags, response, &responseSize);
@@ -150,7 +155,7 @@ int MSZoneInterface::GetLobbyRank(char* buffer, unsigned int size) {
     }
     if (result < 0)
         goto failed;
-    if (response->type == 8) {
+    if (response->type == DPLSYS_GETPROPERTYRESPONSE) {
         if (response->result != 0)
             goto failed;
         if (response->requestId != 2)

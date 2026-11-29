@@ -11,6 +11,7 @@
 #include "TextureMap.h"
 #include "TrackGame.h"
 #include "ResourceEntry.h"
+#include "EAXProperties.h"
 
 // PCAudio.cpp: the DirectSound sound interface. Names are provisional; the
 // literal option names, the listener IID and the caps report's format string
@@ -40,9 +41,18 @@ int g_EnumeratedSoundDeviceCount;
 #define DSBCAPS_GETCURRENTPOSITION2 0x00010000
 #define DSBCAPS_MUTE3DATMAXDISTANCE 0x00020000
 #define DSBPLAY_LOOPING             0x00000001
+// DirectX 7 dsound.h values, which the DirectX 5 VC98 DSOUND.H predates
+// (from memory: tier 2). The unit also uses DirectX 7's
+// DS3DALG_NO_VIRTUALIZATION.
+#define DSBCAPS_LOCDEFER            0x00040000
+#define DSBPLAY_LOCHARDWARE         0x00000002
+#define DSBPLAY_LOCSOFTWARE         0x00000004
 #define DSBSTATUS_PLAYING           0x00000001
 #define DSBSTATUS_BUFFERLOST        0x00000002
 #define DS3D_DEFERRED               0x00000001
+#define DS3DMODE_DISABLE            0x00000002
+#define KSPROPERTY_SUPPORT_GET      0x00000001
+#define KSPROPERTY_SUPPORT_SET      0x00000002
 
 // Copies at most 0x103 characters of `name` to `to` and terminates them.
 #define CopySoundName(to, name)                          \
@@ -267,18 +277,18 @@ Sound::~Sound() {
     SoundSystem()->loadedSounds.Remove(this);
 }
 
-// 0x004bbcd0: plays the sound (with its play flags; flag 2 asks for a
-// hardware voice, retried in software).
+// 0x004bbcd0: plays the sound (with its play flags; DSBPLAY_LOCHARDWARE
+// asks for a hardware voice, retried in software).
 int Sound::Play() {
     if (SoundSystem()->audioStarted && dsBuffer) {
         lastPlayTime = ReadClock();
         ApplyCachedSettings();
-        isLooping = lastPlayFlags & 1;
+        isLooping = lastPlayFlags & DSBPLAY_LOOPING;
         if ((soundFlags & 0x20) && dsBuffer->Play(0, 0, lastPlayFlags) < 0)
             goto failed;
-        if (lastPlayFlags & 2) {
+        if (lastPlayFlags & DSBPLAY_LOCHARDWARE) {
             if (dsBuffer->Play(0, soundType, lastPlayFlags) < 0) {
-                lastPlayFlags = (lastPlayFlags & ~2) | 4;
+                lastPlayFlags = (lastPlayFlags & ~DSBPLAY_LOCHARDWARE) | DSBPLAY_LOCSOFTWARE;
                 if (dsBuffer->Play(0, soundType, lastPlayFlags) < 0)
                     goto failed;
             }
@@ -365,7 +375,7 @@ int Sound::LoadWave(FileStream* stream, unsigned long flags, unsigned long contr
     }
     SoundSystem()->loadedSounds.Add(this);
     if (!is3D)
-        Set3DMode(2);
+        Set3DMode(DS3DMODE_DISABLE);
     if (soundFlags & 3) {
         if (!FillBufferFromStream(&dsBuffer, stream, 0, bufferBytes))
             goto failed;
@@ -512,9 +522,9 @@ int Sound::PlayWithOptions(int restart, unsigned long playFlags, int preferHardw
     } else if (!(soundFlags & 0x20)) {
         if (hardwarePreferred && SoundSystem()->allowSoundHardware &&
             (long)SoundSystem()->soundCaps.freeHw3DAllBuffers > 0)
-            lastPlayFlags = playFlags | 2;
+            lastPlayFlags = playFlags | DSBPLAY_LOCHARDWARE;
         else
-            lastPlayFlags = playFlags | 4;
+            lastPlayFlags = playFlags | DSBPLAY_LOCSOFTWARE;
     }
     if (soundFlags & 4)
         EnterCriticalSection(&bufferLock);
@@ -955,7 +965,7 @@ int Sound::CreateBuffer(DirectSoundBuffer** buffer, unsigned long bytes, unsigne
     DirectSoundBufferDesc desc;
 
     memset(&format, 0, sizeof(format));
-    format.formatTag = 1;
+    format.formatTag = WAVE_FORMAT_PCM;
     format.channels = (stereo != 0) + 1;
     format.samplesPerSec = rate;
     format.blockAlign = blockAlign;
@@ -969,7 +979,7 @@ int Sound::CreateBuffer(DirectSoundBuffer** buffer, unsigned long bytes, unsigne
     else if (hardware)
         desc.flags = flags | DSBCAPS_GETCURRENTPOSITION2 | DSBCAPS_LOCHARDWARE;
     else
-        desc.flags = flags | 0x50000;
+        desc.flags = flags | DSBCAPS_GETCURRENTPOSITION2 | DSBCAPS_LOCDEFER;
     if (is3D) {
         desc.flags |= DSBCAPS_MUTE3DATMAXDISTANCE | DSBCAPS_CTRL3D;
         desc.algorithm3D = DS3DALG_NO_VIRTUALIZATION;
@@ -1488,7 +1498,7 @@ int PCSoundInterface::SetPrimaryFormat(int rate, int stereo, int bits) {
         return 0;
     WaveFormatEx format;
     memset(&format, 0, 16); // the PCM part only; extraSize is left as is
-    format.formatTag = 1;
+    format.formatTag = WAVE_FORMAT_PCM;
     format.bitsPerSample = bits;
     format.channels = (stereo != 0) + 1;
     format.samplesPerSec = rate;
@@ -1506,7 +1516,7 @@ int PCSoundInterface::SetPrimaryVolume(long volume) {
 
 // 0x004be9e0: creates a sound group and a probe sound; with hardware sound
 // allowed and mixing buffers available, a small 3D buffer that supports the
-// EAX listener properties enables them with value 9.
+// EAX listener properties enables them with the arena environment.
 void PCSoundInterface::ProbeEAXSupport() {
     if (!audioStarted)
         return;
@@ -1514,9 +1524,10 @@ void PCSoundInterface::ProbeEAXSupport() {
     eaxProbeSound = new (__FILE__, 2575) Sound(eaxProbeGroup, 1);
     if (eaxProbeGroup && eaxProbeSound && allowSoundHardware && soundCaps.maxHwMixingAllBuffers >= 1 &&
         eaxProbeSound->CreateBuffer(&eaxProbeSound->dsBuffer, 0x400, 11025, 16, 2, 0, 1, 1, 16, 1) &&
-        eaxProbeSound->SupportsProperty(&DSPROPSETID_EAX_ListenerProperties, 0, 3)) {
+        eaxProbeSound->SupportsProperty(&DSPROPSETID_EAX_ListenerProperties, DSPROPERTY_EAX_ALL,
+                                        KSPROPERTY_SUPPORT_GET | KSPROPERTY_SUPPORT_SET)) {
         eaxAvailable = 1;
-        SetEAXEnvironment(9);
+        SetEAXEnvironment(EAX_ENVIRONMENT_ARENA);
     }
 }
 
@@ -1577,17 +1588,19 @@ int PCSoundInterface::SetListenerRolloffFactor(float factor) {
     return listener->SetRolloffFactor(factor, DS3D_DEFERRED) >= 0;
 }
 
-// 0x004bed00: sets EAX listener property 1 when EAX is available and allowed.
+// 0x004bed00: sets the EAX listener environment when EAX is available and
+// allowed.
 int PCSoundInterface::SetEAXEnvironment(unsigned long value) {
     if (audioStarted && eaxAvailable && eaxProbeSound && allowEAXExtension)
-        return eaxProbeSound->SetProperty(&DSPROPSETID_EAX_ListenerProperties, 1, 0, 0, &value, 4);
+        return eaxProbeSound->SetProperty(&DSPROPSETID_EAX_ListenerProperties, DSPROPERTY_EAX_ENVIRONMENT,
+                                          0, 0, &value, sizeof(value));
     return 0;
 }
 
-// 0x004bed40: sets all 16 bytes of EAX listener property 0.
+// 0x004bed40: sets all four EAX listener values (16 bytes) at once.
 int PCSoundInterface::SetEAXListenerParameters(void* parameters) {
     if (audioStarted && eaxAvailable && eaxProbeSound && allowEAXExtension)
-        return eaxProbeSound->SetProperty(&DSPROPSETID_EAX_ListenerProperties, 0, 0, 0, parameters,
-                                                  16);
+        return eaxProbeSound->SetProperty(&DSPROPSETID_EAX_ListenerProperties, DSPROPERTY_EAX_ALL, 0, 0,
+                                          parameters, 16);
     return 0;
 }

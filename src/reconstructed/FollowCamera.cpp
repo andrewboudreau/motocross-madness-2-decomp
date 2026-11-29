@@ -11,6 +11,7 @@
 #include <stdio.h>
 #include <string.h>
 #include "CameraState.h"
+#include "DIKeyCodes.h"
 
 // FollowCam.cpp's per-file vector constants: 0x0065b448, 0x0065b458,
 // 0x0065b468 and 0x0065b438, initialised by 0x00466f10..0x004670fb
@@ -781,7 +782,7 @@ void FollowCamera::RestoreCameraState() {}
 // 0x00464ea0 and 0x00464ec0: slot 5 of the interface behind the 0x0056e26c
 // object, with codes 0x38 and 0x2a.
 unsigned char FollowCamera::IsLookBackHeld() {
-    return g_TrackGame->controlInterface->keyboard->IsButtonDown(0x38, kModifierAny, 0);
+    return g_TrackGame->controlInterface->keyboard->IsButtonDown(DIK_LMENU, kModifierAny, 0);
 }
 
 // 0x00464ee0 and 0x00464f70: feed a vector into the +0x27c..+0x284 and
@@ -794,7 +795,7 @@ void FollowCamera::EaseTargetToward(const Vector3& value) {
 }
 
 unsigned char FollowCamera::IsTargetViewHeld() {
-    return g_TrackGame->controlInterface->keyboard->IsButtonDown(0x2A, kModifierAny, 0);
+    return g_TrackGame->controlInterface->keyboard->IsButtonDown(DIK_LSHIFT, kModifierAny, 0);
 }
 
 // 0x00465000: when enabled and not forced, a point the +0x288..+0x290 values
@@ -1211,12 +1212,12 @@ int FollowCamera::Tick(float dt) {
             }
         }
         if (g_TrackGame->paused || (cameraState != kCameraBirdsEye && cameraState != kCameraLookAtTarget)) {
-            if (g_TrackGame->controlInterface->IsDeviceButtonDown(0xc7, 0, kModifierNone, 0)) {
+            if (g_TrackGame->controlInterface->IsDeviceButtonDown(DIK_HOME, 0, kModifierNone, 0)) {
                 targetFieldOfView -= 3.0f;
                 if (targetFieldOfView < minFieldOfView)
                     targetFieldOfView = minFieldOfView;
             }
-            if (g_TrackGame->controlInterface->IsDeviceButtonDown(0xcf, 0, kModifierNone, 0)) {
+            if (g_TrackGame->controlInterface->IsDeviceButtonDown(DIK_END, 0, kModifierNone, 0)) {
                 targetFieldOfView += 3.0f;
                 if (targetFieldOfView > maxFieldOfView)
                     targetFieldOfView = maxFieldOfView;
@@ -1233,20 +1234,20 @@ int FollowCamera::Tick(float dt) {
 }
 
 // 0x00466ad0: Camera's controls first; then, with the game's +0x2d4 bit 0,
-// control 0x21 toggles the override (slot 70) and, while it is on, control
-// 0x10 flips +0x26c and calls slot 69. Outside states 6 and 7 the raw keys
-// 0x52 and 0x4c leave or enter state 5 (0x4c otherwise advances, slot 72) and
-// 0x37 calls slot 59 below state 5.
+// Ctrl+F toggles the override (slot 70) and, while it is on, Ctrl+Q flips
+// +0x26c and calls slot 69. Outside states 6 and 7 the raw keys numpad 0 and
+// numpad 5 leave or enter state 5 (numpad 5 otherwise advances, slot 72) and
+// numpad * calls slot 59 below state 5.
 int FollowCamera::OnControlPress(ControlEvent* event, InputButtonState* entry) {
     if (Camera::OnControlPress(event, entry) || event->kind)
         return 0;
     if (g_TrackGame->allowFreezeCamera) {
-        if (TestInputEvent(0x21, 0, event, kModifierCtrl) && cameraState != kCameraLookBack) {
+        if (TestInputEvent(DIK_F, 0, event, kModifierCtrl) && cameraState != kCameraLookBack) {
             SetOverrideActive(g_TrackGame->paused);
             return 1;
         }
         if (overrideActive) {
-            if (!TestInputEvent(0x10, 0, event, kModifierCtrl))
+            if (!TestInputEvent(DIK_Q, 0, event, kModifierCtrl))
                 return 0;
             isMovingTarget = 1 - isMovingTarget;
             if (!isMovingTarget)
@@ -1258,7 +1259,7 @@ int FollowCamera::OnControlPress(ControlEvent* event, InputButtonState* entry) {
     if (cameraState == kCameraLookBack || cameraState == kCameraLookAtTarget)
         return 0;
     int control = event->control;
-    if (control == 0x52) {
+    if (control == DIK_NUMPAD0) {
         if (cameraState == kCameraBirdsEye) {
             cameraState = savedCameraState;
             targetFieldOfView = savedFieldOfView;
@@ -1270,7 +1271,7 @@ int FollowCamera::OnControlPress(ControlEvent* event, InputButtonState* entry) {
         ShowCameraStateName();
         return 1;
     }
-    if (control == 0x4c) {
+    if (control == DIK_NUMPAD5) {
         if (cameraState == kCameraBirdsEye) {
             cameraState = savedCameraState;
             targetFieldOfView = savedFieldOfView;
@@ -1280,7 +1281,7 @@ int FollowCamera::OnControlPress(ControlEvent* event, InputButtonState* entry) {
         SelectNextCameraState();
         return 1;
     }
-    if (control == 0x37 && cameraState < 5) {
+    if (control == DIK_MULTIPLY && cameraState < 5) {
         SaveCameraPreset();
         return 1;
     }

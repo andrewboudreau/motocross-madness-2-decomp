@@ -8,6 +8,7 @@
 #include "PCRenderTarget.h"
 #include "TrackGame.h"
 #include "InputModifier.h"
+#include "DIKeyCodes.h"
 
 // 0x00510a50
 TextureMapList::TextureMapList() {
@@ -186,16 +187,16 @@ int TextureMapManager::OnControlPress(ControlEvent* event, InputButtonState* ent
         return 1;
     if (g_TrackGame->testKey && debugGroup) {
         handled = 1;
-        if (TestInputEvent(0x14, 0, event, kModifierDebug)) {
+        if (TestInputEvent(DIK_T, 0, event, kModifierDebug)) {
             if (++debugKeyMode > 2)
                 debugKeyMode = 0;
             if (!debugGroup->managedTextures.m_count && debugKeyMode == 1)
                 debugKeyMode = 2;
             if (!debugGroup->cachePages.m_count && debugKeyMode == 2)
                 debugKeyMode = 0;
-        } else if (TestInputEvent(0x21, 0, event, kModifierDebug)) {
+        } else if (TestInputEvent(DIK_F, 0, event, kModifierDebug)) {
             debugGroup->noRepacking ^= 1;
-        } else if (TestInputEvent(0x1b, 0, event, kModifierDebug)) {
+        } else if (TestInputEvent(DIK_RBRACKET, 0, event, kModifierDebug)) {
             if (debugKeyMode == 1) {
                 if (++debugGroup->textureCursor >= debugGroup->managedTextures.m_count)
                     debugGroup->textureCursor = 0;
@@ -207,7 +208,7 @@ int TextureMapManager::OnControlPress(ControlEvent* event, InputButtonState* ent
                     debugGroupIndex = 0;
                 debugGroup = groups.Get(debugGroupIndex);
             }
-        } else if (TestInputEvent(0x1a, 0, event, kModifierDebug)) {
+        } else if (TestInputEvent(DIK_LBRACKET, 0, event, kModifierDebug)) {
             if (debugKeyMode == 1) {
                 if (--debugGroup->textureCursor < 0)
                     debugGroup->textureCursor = debugGroup->managedTextures.m_count - 1;
@@ -219,7 +220,7 @@ int TextureMapManager::OnControlPress(ControlEvent* event, InputButtonState* ent
                     debugGroupIndex = groups.m_count;
                 debugGroup = groups.Get(debugGroupIndex);
             }
-        } else if (TestInputEvent(0x15, 0, event, kModifierDebug)) {
+        } else if (TestInputEvent(DIK_Y, 0, event, kModifierDebug)) {
             if (debugGroup)
                 debugGroup->WriteDebugReport();
         } else {

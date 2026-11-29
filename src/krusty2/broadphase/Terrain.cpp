@@ -107,6 +107,7 @@ extern int g_gridLevels;                               // 0x0056c200 bit length 
 void* DebugCalloc(unsigned int count, unsigned int size, const char* file, int line);
 // 0x0050a590 (TextureMap.h): shared texture `name` through the manager.
 #include "../../reconstructed/TextureLoader.h"
+#include "../../reconstructed/DIKeyCodes.h"
 // In-place scale (an inlined Vec3 operator*=: the factor stays on the x87 stack).
 static inline void ScaleTerrainVec3(TerrainVec3& v, float s)
 {
@@ -679,14 +680,14 @@ int g_terrainToggle718 = 1;
 // each flip one toggle and return 1 (tier 3 semantics).
 int Terrain::OnControlPress(ControlEvent* event, InputButtonState*)
 {
-    if (TestInputEvent(0x43, 0, event, 0x80)) {
+    if (TestInputEvent(DIK_F9, 0, event, 0x80)) {
         g_terrainToggle314 = 1 - g_terrainToggle314;
         if (g_terrainToggle314)
             // rep movsd of 0x88 dwords, vptr included: a byte copy of the camera.
             memcpy(&g_terrainSharedState, ((TerrainHost*)renderContext)->sharedState, sizeof(PCCamera));
         return 1;
     }
-    if (TestInputEvent(2, 0, event, 0x80)) {
+    if (TestInputEvent(DIK_1, 0, event, 0x80)) {
         if (g_terrainQualityValue && canSinglePassDual) {
             lowestQualityOverride = 1 - lowestQualityOverride;
             if (lowestQualityOverride) {
@@ -698,7 +699,7 @@ int Terrain::OnControlPress(ControlEvent* event, InputButtonState*)
         g_terrainQualityValue = 1 - g_terrainQualityValue;
         return 1;
     }
-    if (TestInputEvent(3, 0, event, 0x80)) {
+    if (TestInputEvent(DIK_2, 0, event, 0x80)) {
         g_terrainToggle718 = 1 - g_terrainToggle718;
         return 1;
     }

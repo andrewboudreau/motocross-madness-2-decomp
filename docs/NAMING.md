@@ -5201,13 +5201,8 @@ argument has 92 across 22 units, plus the ModifierHolds body.
 - BikeRace.cpp, Terrain.cpp and GameUi.cpp are not touched, and their
   modifier, FindControl and ShowDialog values stay raw.
   ControlInterface::QueueEvent's `modifiers = 0x3f` also stays raw.
-- DIK key-code arguments of TestInputEvent/IsDeviceButtonDown (kind 0) stay
-  numeric. Only part of the DIK set is declared (PCInputDevice.h `DIKeyCode`,
-  DeviceSetup.cpp's local enum), and extending the shared enum would change
-  every unit that includes it.
-- EAX property ids stay numeric. The retail property-set GUID
-  (0x00556d20, {4a4e6fc1-c341-11d1-b73a-444553540000}) was not checked
-  against an EAX SDK header here, so the SDK names are not applied.
+- DIK key codes and EAX property ids were spelled later, in the third pass
+  (see "Key codes, EAX properties and DirectX API flags").
 - Network message kinds and race/camera mode values were not converted in
   this pass.
 
@@ -5264,8 +5259,7 @@ Messages from player 0 carry DPSYS ids and keep their DirectPlayMessages.h names
   ("SurfaceTraction", "SurfaceDrag", "SurfaceFriction", "GenerateDirt") and
   model sections ("Material#%i", "LOD %i - Surface %i"). None of them names
   a kind value, so no enum is added.
-- DIK key codes and EAX properties stay numeric, for the reasons given in
-  the first pass.
+- DIK key codes and EAX properties: see the third pass below.
 
 #### Proof
 
@@ -5281,3 +5275,61 @@ NetMessageType.h in bike_network_connections (NetworkInterface::Send), and
 RaceMode.h in followed_racer_collisions, followed_racer_picker_behavior,
 nextbike_connections, stats_standings_draw (BikeRace::NextBike),
 leave_race_menu_behavior and race_detail_connections.
+
+## Key codes, EAX properties and DirectX API flags (2026-11-28)
+
+Third constant pass. It covers the DIK codes and EAX values deferred above,
+plus raw DirectSound, DirectInput and DirectPlay flags that go straight to
+an API parameter. SDK `#define`s stay macros, as in the SDK headers. Values
+were parsed or copied from the VC98 headers (DINPUT.H, DSOUND.H, DPLAY.H,
+DPLOBBY.H) unless the row says otherwise. Every object is byte-identical.
+
+| Names (where declared) | Use sites | Evidence | Tier |
+| --- | --- | --- | --- |
+| DIK_* (DIKeyCodes.h: the 123 hex-valued DINPUT.H codes as macros, without the 15 aliases) | First argument of `TestInputEvent(code, 0, ...)` and `IsDeviceButtonDown(code, 0, ...)`, `keyboard->IsButtonDown(code, ...)`, and kind-0 `event->control` tests and `case` labels. 103 spellings in 22 units: BikeRace 24, QuarryStuntEvent 14, FollowCamera 9, racesnd 6, Camera 5, TextureMapManager 5, Vehicle 4, trkgame 4, and 1 to 3 each in Terrain, CollisionObject, SoultreeQuadTreeRenderer, VisibilityQuadTree, EcoSystem, EventManager, Fog, Game, GameUi, Krusty3DObjects, PCGame, SceneManager, TrackOverlay and VehicleMethods | Kind 0 is the keyboard (PCControlInterface::IsDeviceButtonDown 0x004bf4f0, case 0). The keyboard reads c_dfDIKeyboard, and PCKeyboardDevice::IsButtonDown (0x004c4570) indexes `keyStates` by the code. | 2 |
+| DSPROPERTY_EAX_ALL/_ENVIRONMENT/..., EAX_ENVIRONMENT_GENERIC..._COUNT (EAXProperties.h, enums as in EAX.H) | ProbeEAXSupport (0x004be9e0) probes DSPROPERTY_EAX_ALL and sets EAX_ENVIRONMENT_ARENA. SetEAXEnvironment (0x004bed00) sets DSPROPERTY_EAX_ENVIRONMENT, and SetEAXListenerParameters (0x004bed40) sets DSPROPERTY_EAX_ALL. RaceSound (0x004e3430 for series 3 and 4, OnControlPress 0x004e44e0 on Ctrl+V) switches between EAX_ENVIRONMENT_ARENA and EAX_ENVIRONMENT_MOUNTAINS with zero volume. | The names are from Creative's EAX 1.0 EAX.H, recalled rather than read from a copy in the tree. Retail agrees with them: property 1 takes a 4-byte value and property 0 takes 16 bytes. Environment 9's volume 0.361 and damping 0.332 equal EAX_PRESET_ARENA's. | 2 |
+| KSPROPERTY_SUPPORT_GET/_SET (PCAudio.cpp, VC98 DSOUND.H) | SupportsProperty's `support` mask in ProbeEAXSupport (3) | Passed to IKsPropertySet::QuerySupport's result test | 1 |
+| DSBPLAY_LOOPING, DSBPLAY_LOCHARDWARE, DSBPLAY_LOCSOFTWARE, DSBCAPS_LOCDEFER, DS3DMODE_DISABLE, WAVE_FORMAT_PCM (PCAudio.cpp) | Sound::Play (0x004bbcd0) and PlayWithOptions play flags, CreateBuffer's `flags | 0x50000` (now GETCURRENTPOSITION2 | LOCDEFER), `Set3DMode(2)`, and `formatTag = 1` (twice) | The play flags reach IDirectSoundBuffer::Play's dwFlags; 0x50000 reaches DSBUFFERDESC.dwFlags; Set3DMode passes its mode to IDirectSound3DBuffer::SetMode. LOCHARDWARE/LOCSOFTWARE/LOCDEFER are DirectX 7 values, from memory, which the VC98 DX5 DSOUND.H lacks. The unit already uses DX7's DS3DALG_NO_VIRTUALIZATION. | 1 for DS3DMODE_DISABLE, DSBPLAY_LOOPING and WAVE_FORMAT_PCM; 2 for the DX7 values |
+| DISFFC_RESET/_PAUSE/_CONTINUE (PCJoystickDevice.cpp) | ResetForceFeedback (0x004c4350), PauseForceFeedback (0x004c4390) | Passed to device slot 22. Its IDirectInputDevice2::SendForceFeedbackCommand identity is inference (PCInputDevice.h). | 2 |
+| DPSEND_ASYNC, DPSEND_NOSENDCOMPLETEMSG, DPPLAYER_SERVERPLAYER, DPGETCAPS_GUARANTEED, DPOPEN_CREATE/_JOIN, DPENUMPLAYERS_REMOTE (Net.cpp); DPRECEIVE_ALL (NetThread.cpp) | SendEx 0x600 (3 sites), CreatePlayer 0x100 (2), GetCaps 1 (2), Open `flags | 2` / `| 1`, EnumPlayers 0x10, Receive 1 | Each value is passed directly as the dwFlags of the IDirectPlay4 method declared in Net.h. NOSENDCOMPLETEMSG (0x400) is DirectX 6, from memory. Note that retail passes DPENUMPLAYERS_REMOTE, not DPENUMPLAYERS_SESSION, with a session GUID. | 1 (VC98 values); 2 for NOSENDCOMPLETEMSG |
+| DPLMSG_STANDARD, DPLSYS_GETPROPERTY, DPLSYS_GETPROPERTYRESPONSE (MSZoneInterface.cpp) | SendLobbyMessage flags (2 sites), request type 7 and response type 8 (2 sites each) | VC98 DPLOBBY.H defines these. The old comment, which said VC6's headers predate them, was wrong and is corrected. | 1 |
+
+### Header and tie-break notes
+
+- DIKeyCodes.h is macro-only. It leaves out the eight codes that
+  PCInputDevice.h's `DIKeyCode` enum declares, but only when that header has
+  been seen. The test is `#ifndef DIERR_INPUTLOST`, a macro PCInputDevice.h
+  already defines. Units without it get those eight as macros (Vehicle.cpp
+  uses DIK_LCONTROL). A new guard macro in PCInputDevice.h itself was tried
+  first and changed KrustyUI.obj's RTTI COMDAT order. So did including
+  DIKeyCodes.h in BikeRace.cpp. Even macro names, then, can move that
+  order.
+- BikeRace.cpp therefore defines only the 13 codes it tests, as local
+  macros. That form is identical, but it does not prove any rule: it was the
+  only alternative tried.
+
+### Left numeric
+
+- `PlayWithOptions(0, 1, 0)` in EventManager.cpp and SceneManager.cpp: the
+  1 is DSBPLAY_LOOPING, but the DirectSound macros live in PCAudio.cpp, and
+  moving them to a shared header was not tried in this pass.
+- The GUID at 0x00556d20 keeps its symbol `DSPROPSETID_EAX_ListenerProperties`.
+  EAX 1.0 calls it DSPROPSETID_EAX_ReverbProperties; the current name is the
+  EAX 2.0 spelling. It is an `extern "C"` symbol, so renaming it changes
+  DirectXGuids.obj and PCAudio.obj.
+- `SetEAXListenerParameters`' size 16 (PCAudio.cpp cannot see RaceSound.h's
+  EaxReverbProperties), the DIPROPHEADER `headerSize = 0x10` stores, and
+  CreateBuffer's format arguments (0x400, 11025, 16, 2) are left as written.
+- Joystick and mouse controls (kind 1/2) and VehicleKeyTable lookups are not
+  key codes and keep their numbers.
+- Win32 dialog and window values (MB_*, WS_*, SW_*, PM_*, LB_*) were already
+  spelled. No raw value remained in Main.cpp, PickDevice.cpp or
+  ImeUiState.cpp.
+
+### Proof
+
+The whole game was rebuilt with `python tools/build_game.py`.
+`work/tmp-audit/objcmp.py --norm` against the pre-change build reports 251
+compared and 0 differing. win4.sh gives 3173/3173, 2258/2258, 756/756,
+13400/13428 and 2102/2102, and audit_bindings reports 14,506 bindings and 0
+findings.

@@ -34,6 +34,17 @@ static const NetConstVec3 kVec3ZAxis = NetConstVec3(0.0f, 0.0f, 1.0f);
 #define NET_E_PENDING            0x8000000a
 #define NET_E_OUTOFMEMORY        0x8007000e
 
+// API flags, as macros like the SDK's. The values are those of VC98
+// DPLAY.H, except DPSEND_NOSENDCOMPLETEMSG, which that DirectX 5 header
+// predates (DirectX 6 dplay.h, value from memory: tier 2).
+#define DPGETCAPS_GUARANTEED     0x00000001
+#define DPOPEN_JOIN              0x00000001
+#define DPOPEN_CREATE            0x00000002
+#define DPENUMPLAYERS_REMOTE     0x00000010
+#define DPPLAYER_SERVERPLAYER    0x00000100
+#define DPSEND_ASYNC             0x00000200
+#define DPSEND_NOSENDCOMPLETEMSG 0x00000400
+
 // cdecl 0x004ad5a0: reports a DirectPlay error with its source position.
 void ReportDirectPlayError(long result, const char* file, int line);
 
@@ -187,8 +198,9 @@ long NetPendingList::ResendExpired(NetworkInterface* net, float elapsed)
     for (NetPendingMessage* message = head; message; message = message->next) {
         message->resendTimer += g_TrackGame->frameTime;
         if (message->resendTimer > 4.0f) {
-            result = net->directPlay->SendEx(message->from, message->to, 0x600,
-                                             message->data, message->sendSize, 0, 0, 0, 0);
+            result = net->directPlay->SendEx(message->from, message->to,
+                                             DPSEND_ASYNC | DPSEND_NOSENDCOMPLETEMSG, message->data,
+                                             message->sendSize, 0, 0, 0, 0);
             if (result == NET_DPERR_INVALIDPLAYER)
                 return NET_DPERR_INVALIDPLAYER;
             if (result != 0 && result != NET_E_PENDING)
@@ -545,7 +557,7 @@ long NetworkInterface::ConnectUsingLobby()
     ReadProviderCaps((const GUID*)connection->provider);
     if (connectionMode == 2 && isHost)
         result = directPlay->CreatePlayer((unsigned long*)&localPlayer, connection->playerName,
-                                          receiveEvent, 0, 0, 0x100);
+                                          receiveEvent, 0, 0, DPPLAYER_SERVERPLAYER);
     else
         result = directPlay->CreatePlayer((unsigned long*)&localPlayer, connection->playerName,
                                           receiveEvent, 0, 0, 0);
@@ -610,7 +622,7 @@ int NetworkInterface::InitializeConnection(void* connection, int, int kind)
     if (directPlay->InitializeConnection(connection, 0))
         return 0;
     guaranteedCaps.size = sizeof(guaranteedCaps);
-    if (directPlay->GetCaps(&guaranteedCaps, 1) < 0)
+    if (directPlay->GetCaps(&guaranteedCaps, DPGETCAPS_GUARANTEED) < 0)
         memset(&guaranteedCaps, 0, sizeof(guaranteedCaps));
     caps.size = sizeof(caps);
     if (directPlay->GetCaps(&caps, 0) < 0)
@@ -772,7 +784,7 @@ int NetworkInterface::CreateSession(char* name, unsigned long flags)
     *(GUID*)desc.application = g_NetApplicationGuid;
     desc.maxPlayers = 8;
     desc.sessionName = name;
-    if (directPlay->Open(&desc, flags | 2)) {
+    if (directPlay->Open(&desc, flags | DPOPEN_CREATE)) {
         directPlay->Close();
         return 0;
     }
@@ -789,7 +801,7 @@ int NetworkInterface::JoinSession(const GUID* instance, unsigned long flags)
     memset(&desc, 0, sizeof(desc));
     desc.size = sizeof(desc);
     *(GUID*)desc.instance = *instance;
-    if (directPlay->Open(&desc, flags | 1))
+    if (directPlay->Open(&desc, flags | DPOPEN_JOIN))
         goto failed;
     isHost = 0;
     if (!FindGroup())
@@ -872,7 +884,7 @@ int NetworkInterface::CreatePlayer(char* name, unsigned long* player)
     playerName.shortName = name;
     playerName.longName = 0;
     if (isHost && connectionMode == 2) {
-        if (directPlay->CreatePlayer(player, &playerName, receiveEvent, 0, 0, 0x100))
+        if (directPlay->CreatePlayer(player, &playerName, receiveEvent, 0, 0, DPPLAYER_SERVERPLAYER))
             goto failed;
     } else {
         if (directPlay->CreatePlayer(player, &playerName, receiveEvent, 0, 0, 0))
@@ -1300,7 +1312,7 @@ void NetworkInterface::ReadProviderCaps(const GUID* provider)
     memset(&guaranteedCaps, 0, sizeof(guaranteedCaps));
     memset(&caps, 0, sizeof(caps));
     guaranteedCaps.size = sizeof(guaranteedCaps);
-    if (directPlay->GetCaps(&guaranteedCaps, 1) < 0)
+    if (directPlay->GetCaps(&guaranteedCaps, DPGETCAPS_GUARANTEED) < 0)
         memset(&guaranteedCaps, 0, sizeof(guaranteedCaps));
     caps.size = sizeof(caps);
     if (directPlay->GetCaps(&caps, 0) < 0) {
@@ -1334,10 +1346,12 @@ int NetworkInterface::SendRaw(int type, void* data, int size, short sequence,
         unsigned char* buffer = (unsigned char*)DebugMalloc(total, __FILE__, 2156);
         memcpy(buffer, data, size);
         memcpy(buffer + size, extra, extraSize);
-        result = directPlay->SendEx(from, to, 0x600, buffer, total, 0, 0, 0, 0);
+        result = directPlay->SendEx(from, to, DPSEND_ASYNC | DPSEND_NOSENDCOMPLETEMSG, buffer, total,
+                                    0, 0, 0, 0);
         DebugFree(buffer, __FILE__, 2182);
     } else {
-        result = directPlay->SendEx(from, to, 0x600, data, size, 0, 0, 0, 0);
+        result = directPlay->SendEx(from, to, DPSEND_ASYNC | DPSEND_NOSENDCOMPLETEMSG, data, size,
+                                    0, 0, 0, 0);
     }
     if (result && result != NET_E_PENDING) {
         ReportDirectPlayError(result, __FILE__, 2264);
@@ -1786,7 +1800,7 @@ long NetworkInterface::EnumPlayers(GUID* session, PlayerInfoType* entries, int* 
     if (!directPlay)
         return NET_DPERR_INVALIDOBJECT;
     g_EnumPlayerCount = 0;
-    long result = directPlay->EnumPlayers(session, EnumPlayersCallback, entries, 0x10);
+    long result = directPlay->EnumPlayers(session, EnumPlayersCallback, entries, DPENUMPLAYERS_REMOTE);
     *count = g_EnumPlayerCount;
     return result;
 }

@@ -1001,6 +1001,7 @@ struct SceneEmitterTypeKeyword {
 // 0x005037c0): slot 37 attaches a particle emitter, slot 40 loads the model and
 // returns the GameObject to add.
 #include "../krusty2/soultree/SoultreePhysicsObject.h"
+#include "DIKeyCodes.h"
 
 // 0x0043a330 (cdecl, CollisionPoint.cpp): adds a collision point at
 // `position` to `points` (`*count` of `capacity`).
@@ -1849,7 +1850,7 @@ int Scene::Render3D()
 // 0x004f0060: control 5 toggles visible; other events go to GameObject.
 int Scene::OnControlRelease(ControlEvent* event, InputButtonState* entry)
 {
-    if (TestInputEvent(5, 0, event, kModifierDebug)) {
+    if (TestInputEvent(DIK_4, 0, event, kModifierDebug)) {
         visible = 1 - visible;
         return 1;
     }

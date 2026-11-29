@@ -1517,6 +1517,7 @@ void UIDialog::EndControlDraw(void* dc) {
 // 0x0046ef00: UIDialog::Tick (also a standalone calibration case and the
 // native-test provider).
 #include "UIDialogTick.cpp"
+#include "DIKeyCodes.h"
 
 // 0x0046f120
 void UIDialog::UpdatePointerHover() {
@@ -2900,15 +2901,15 @@ int UIControl::OnControlPress(ControlEvent* event, InputButtonState* entry) {
     if (ownerDialog->guiUser->UsesEventDevice(event)) {
         if (event->kind == 0) {
             if (keyBind && keyBind == event->control &&
-                !g_TrackGame->controlInterface->keyboard->IsButtonDown(0x2a, 0x3f, 0) &&
-                !g_TrackGame->controlInterface->keyboard->IsButtonDown(0x36, 0x3f, 0) &&
+                !g_TrackGame->controlInterface->keyboard->IsButtonDown(DIK_LSHIFT, 0x3f, 0) &&
+                !g_TrackGame->controlInterface->keyboard->IsButtonDown(DIK_RSHIFT, 0x3f, 0) &&
                 IsEnabled() && shown) {
                 ownerDialog->guiUser->RequestHover(this, 0, 1);
                 ButtonDown(0, 0);
                 ButtonUp(0, 0);
                 return 1;
             }
-            if (TestInputEvent(0x32, event->kind, event, 0x80) &&
+            if (TestInputEvent(DIK_M, event->kind, event, 0x80) &&
                 ownerDialog->guiUser->field_0x1dc == (int)this)
                 moveable = 1;
         }

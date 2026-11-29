@@ -32,6 +32,22 @@
 #include "TextureMap.h"
 #include "RaceMode.h"
 #include "CameraState.h"
+// DINPUT.H scan codes tested below (values from the VC98 header; see
+// DIKeyCodes.h). Defined here because including DIKeyCodes.h changes the
+// unit's RTTI COMDAT order.
+#define DIK_ESCAPE   0x01
+#define DIK_5        0x06
+#define DIK_LBRACKET 0x1a
+#define DIK_RBRACKET 0x1b
+#define DIK_RETURN   0x1c
+#define DIK_S        0x1f
+#define DIK_G        0x22
+#define DIK_B        0x30
+#define DIK_SLASH    0x35
+#define DIK_UP       0xc8
+#define DIK_PRIOR    0xc9
+#define DIK_DOWN     0xd0
+#define DIK_NEXT     0xd1
 
 // A truncating copy into a `size`-byte buffer (as DlgProcs.cpp); retail
 // evaluates `source` once for the length and again for the copy.
@@ -1833,8 +1849,8 @@ int BikeRace::Tick(float frameTime) {
                     g_LodDebugSelectedRow = 2;
                 }
                 if (model->lodCount > 1) {
-                    int up = g_TrackGame->controlInterface->IsDeviceButtonDown(0xd0, 0, 0x80, 0);
-                    int down = g_TrackGame->controlInterface->IsDeviceButtonDown(0xc8, 0, 0x80, 0);
+                    int up = g_TrackGame->controlInterface->IsDeviceButtonDown(DIK_DOWN, 0, 0x80, 0);
+                    int down = g_TrackGame->controlInterface->IsDeviceButtonDown(DIK_UP, 0, 0x80, 0);
                     int row = g_LodDebugSelectedRow - 1;
                     if (down || up) {
                         if ((signed char)targetKind < 0) {
@@ -2204,7 +2220,7 @@ int BikeRace::OnControlPress(ControlEvent* event, InputButtonState* entry) {
         g_TrackGame->controlInterface->keyboard->ModifierHolds(0xc);
     }
     if (chatOpen && chatOverlay != 0) {
-        if (event->control == 1 && event->kind == 0) {
+        if (event->control == DIK_ESCAPE && event->kind == 0) {
             chatHideTimer = 0.1f;
             chatOverlay->typingEnabled = 0;
             chatOpen = false;
@@ -2222,11 +2238,11 @@ int BikeRace::OnControlPress(ControlEvent* event, InputButtonState* entry) {
     }
     if (event->kind == 0) {
         switch (event->control) {
-        case 0x35:
+        case DIK_SLASH:
             if (g_TrackGame->playerCount > 1) {
                 KeyboardDevice* keyboard = g_TrackGame->controlInterface->keyboard;
-                if (!keyboard->IsButtonDown(0x2a, 0x3f, 0) &&
-                    !g_TrackGame->controlInterface->keyboard->IsButtonDown(0x36, 0x3f, 0)) {
+                if (!keyboard->IsButtonDown(DIK_LSHIFT, 0x3f, 0) &&
+                    !g_TrackGame->controlInterface->keyboard->IsButtonDown(DIK_RSHIFT, 0x3f, 0)) {
                     if (g_TrackGame->mode.chatInputLine == 2) {
                         break;
                     }
@@ -2293,41 +2309,41 @@ int BikeRace::OnControlPress(ControlEvent* event, InputButtonState* entry) {
                 }
             }
             break;
-        case 0x1b:
+        case DIK_RBRACKET:
             if ((g_TrackGame->testKey) &&
-                TestInputEvent(0x1b, 0, event, 3)) {
+                TestInputEvent(DIK_RBRACKET, 0, event, 3)) {
                 NextCameraTarget(1, 0, 0);
                 return 1;
             }
-            if (!TestInputEvent(0x1b, 0, event, 0x80)) {
+            if (!TestInputEvent(DIK_RBRACKET, 0, event, 0x80)) {
                 NextCameraTarget(1, 0, 1);
             }
             return 1;
-        case 0x1a:
+        case DIK_LBRACKET:
             if ((g_TrackGame->testKey) &&
-                TestInputEvent(0x1a, 0, event, 3)) {
+                TestInputEvent(DIK_LBRACKET, 0, event, 3)) {
                 NextCameraTarget(0, 0, 0);
                 return 1;
             }
-            if (!TestInputEvent(0x1a, 0, event, 0x80)) {
+            if (!TestInputEvent(DIK_LBRACKET, 0, event, 0x80)) {
                 NextCameraTarget(0, 0, 1);
             }
             return 1;
 
-        case 0xc9:
-            if (TestInputEvent(0xc9, 0, event, 0x80000000)) {
+        case DIK_PRIOR:
+            if (TestInputEvent(DIK_PRIOR, 0, event, 0x80000000)) {
                 NextCameraTarget(1, 1, 0);
                 return 1;
             }
             break;
-        case 0xd1:
-            if (TestInputEvent(0xd1, 0, event, 0x80000000)) {
+        case DIK_NEXT:
+            if (TestInputEvent(DIK_NEXT, 0, event, 0x80000000)) {
                 NextCameraTarget(0, 1, 0);
                 return 1;
             }
             break;
-        case 0x22:
-            if (TestInputEvent(0x22, 0, event, 0xc)) {
+        case DIK_G:
+            if (TestInputEvent(DIK_G, 0, event, 0xc)) {
                 g_TrackGame->mode.gasGyro = 1 - g_TrackGame->mode.gasGyro;
                 localRacer->gasGyro = g_TrackGame->mode.gasGyro;
                 TextQueueOverlay* overlay = g_TrackGame->eventManager->FindTextQueue();
@@ -2349,8 +2365,8 @@ int BikeRace::OnControlPress(ControlEvent* event, InputButtonState* entry) {
                 return 1;
             }
             break;
-        case 0x30:
-            if (TestInputEvent(0x30, 0, event, 0xc)) {
+        case DIK_B:
+            if (TestInputEvent(DIK_B, 0, event, 0xc)) {
                 g_TrackGame->mode.brakeGyro = 1 - g_TrackGame->mode.brakeGyro;
                 localRacer->brakeGyro = g_TrackGame->mode.brakeGyro;
                 TextQueueOverlay* overlay = g_TrackGame->eventManager->FindTextQueue();
@@ -2372,8 +2388,8 @@ int BikeRace::OnControlPress(ControlEvent* event, InputButtonState* entry) {
                 return 1;
             }
             break;
-        case 0x1f:
-            if (TestInputEvent(0x1f, 0, event, 0x80)) {
+        case DIK_S:
+            if (TestInputEvent(DIK_S, 0, event, 0x80)) {
                 debugDraw = 1 - debugDraw;
             }
             break;
@@ -2386,7 +2402,7 @@ int BikeRace::OnControlPress(ControlEvent* event, InputButtonState* entry) {
         int shown = g_TrackGame->debugOverlay->shownPage;
         if (shown == lodDebugPage) {
 
-            if (TestInputEvent(0x1c, 0, event, 0x80)) {
+            if (TestInputEvent(DIK_RETURN, 0, event, 0x80)) {
                 if (g_TrackGame->ui->gui->GetUser(0)->userCursor == 0) {
                     g_TrackGame->ui->gui->CreateCursors("ui\\cursor.tga", 0);
                 }
@@ -3591,7 +3607,7 @@ void BikeRace::SetDetailLevel(int level) {
 
 // 0x00423880
 int BikeRace::OnControlRelease(ControlEvent* event, InputButtonState* entry) {
-    if (TestInputEvent(6, 0, event, 0x80)) {
+    if (TestInputEvent(DIK_5, 0, event, 0x80)) {
         drawChildren = 1 - drawChildren;
         return 1;
     }

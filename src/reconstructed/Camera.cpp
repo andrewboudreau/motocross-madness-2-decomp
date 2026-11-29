@@ -6,6 +6,7 @@
 #include "Camera.h"
 #include "TrackGame.h"
 #include "InputModifier.h"
+#include "DIKeyCodes.h"
 
 // 0x0042e340. The two trailing copies (+0x214 from +0x17c, +0x208 from +0x170)
 // are evidenced by retail reusing the registers that hold the first vectors'
@@ -97,13 +98,13 @@ int Camera::Tick(float frameTime) {
         if (viewportClearFrames)
             viewportClearFrames--;
         if (fovKeysEnabled) {
-            if (g_TrackGame->controlInterface->IsDeviceButtonDown(0xc7, 0, kModifierAny, 0)) {
+            if (g_TrackGame->controlInterface->IsDeviceButtonDown(DIK_HOME, 0, kModifierAny, 0)) {
                 fieldOfView -= 1.0f;
                 if (fieldOfView < minFieldOfView)
                     fieldOfView = minFieldOfView;
                 SetFieldOfView(fieldOfView);
             }
-            if (g_TrackGame->controlInterface->IsDeviceButtonDown(0xcf, 0, kModifierAny, 0)) {
+            if (g_TrackGame->controlInterface->IsDeviceButtonDown(DIK_END, 0, kModifierAny, 0)) {
                 fieldOfView += 1.0f;
                 if (fieldOfView > maxFieldOfView)
                     fieldOfView = maxFieldOfView;
@@ -111,10 +112,10 @@ int Camera::Tick(float frameTime) {
             }
         }
         if (widthKeysEnabled) {
-            if (g_TrackGame->controlInterface->IsDeviceButtonDown(0xd2, 0, kModifierAny, 0) &&
+            if (g_TrackGame->controlInterface->IsDeviceButtonDown(DIK_INSERT, 0, kModifierAny, 0) &&
                 viewport[2] < (unsigned int)targetWidth)
                 SetViewportWidth(-1, 2, 0);
-            if (g_TrackGame->controlInterface->IsDeviceButtonDown(0xd3, 0, kModifierAny, 0) &&
+            if (g_TrackGame->controlInterface->IsDeviceButtonDown(DIK_DELETE, 0, kModifierAny, 0) &&
                 viewport[2] > 0x20)
                 SetViewportWidth(1, -2, 0);
         }
@@ -325,7 +326,7 @@ void Camera::UpdateMatrices() {
 // consult 0x0043caa0; a nonzero answer runs slot 27.
 int Camera::OnControlPress(ControlEvent* event, InputButtonState* entry) {
     if (!GameObject::OnControlPress(event, entry)) {
-        if (TestInputEvent(0xB7, 0, event, kModifierNone)) {
+        if (TestInputEvent(DIK_SYSRQ, 0, event, kModifierNone)) {
             TakeScreenshot();
             return 1;
         }
