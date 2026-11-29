@@ -196,7 +196,8 @@ class TerrainConnectionsTests(unittest.TestCase):
             # IntersectLineCircle (98) and NameOverlay::Tick, exact with the inline-asm
             # FloatToIntFistp helper (99).
             # DropTextOverlay::Tick moved into TrackOverlay.cpp from its sample (198).
-            self.assertEqual(len(dict.fromkeys(cases)), 198)
+            # DropTextOverlay::Setup became exact (199).
+            self.assertEqual(len(dict.fromkeys(cases)), 199)
             # Load remains nonexact; keep its complete candidate instruction
             # bytes, while joining only the three evidenced stream calls.
             entry = provider.find_symbol('?Load@Terrain@@')

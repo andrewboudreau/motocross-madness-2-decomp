@@ -21,7 +21,7 @@ SOURCES={
  # Emitter joins preserve every prior byte/target under the verified constructor and Spark setter names.
  'src/krusty2/vehicle/Bike.cpp':(243,1087,3,'3e62b2491f333a6a9096a3d118a357b50c37bfe6c5bc3a6b4d042d7566563d54'),
  # Verified collision/debug-overlay connections change only three external names.
- 'src/krusty2/vehicle/KrustyBike.cpp':(289,1556,8,'5dc6b8d41dbbc2b205346daba596f8356443265dc1992d929e5c234f963e04b2'),
+ 'src/krusty2/vehicle/KrustyBike.cpp':(289,1556,8,'506eb85d167074f1a8852b0ca39ba705b460e6c88dd2063dfd3aa1787bbcf7e2'),
 }
 
 def view(obj, normalize_paths=()):

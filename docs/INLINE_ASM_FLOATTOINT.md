@@ -300,8 +300,8 @@ is left. The linked columns give masked / strict, before -> after.
 
 | Function | VA | match_one before | match_one after | Linked masked | Linked strict |
 |---|---|---|---|---|---|
-| `BonusObjectManager::ShowValue` | 0x0048d1e0 | masked 47, aligned 168/257 | masked 54/772, aligned 243/257 | 0.867 -> 0.967 | 0.608 -> 0.955 |
-| `KrustyBike::PickTrick` | 0x0048d780 | - | masked 49/256, aligned 85/97 | 0.804 -> 0.874 | 0.776 -> 0.874 |
+| `BonusObjectManager::ShowValue` | 0x0048d1e0 | masked 47, aligned 168/257 | masked 54/772, aligned 243/257; later **strict 864/864** | 0.867 -> 0.967 | 0.608 -> 0.955 |
+| `KrustyBike::PickTrick` | 0x0048d780 | - | masked 49/256, aligned 85/97; later **strict 291/291** | 0.804 -> 0.874 | 0.776 -> 0.874 |
 | `KrustyBike::SelectRiderPose` | 0x0048e3e0 | strict 166/2744, aligned 504/718 | strict 173/2744, aligned 543/718 | 0.789 -> 0.842 | 0.744 -> 0.827 |
 | LightAny | 0x0049e6b0 | masked 155, aligned 512/892 | masked 137, aligned 565/892 | unbound | unbound |
 | LightOne | 0x0049f1c0 | aligned 368/590 | aligned 397/590 | unbound | unbound |
@@ -314,7 +314,7 @@ is left. The linked columns give masked / strict, before -> after.
 | PrepareGeometry | 0x00507610 | masked 388/591, aligned 207/219 | masked 450/587, aligned 189/219 | unbound | unbound |
 | `Terrain::QueryGround` | 0x00507c10 | masked 48/3224, aligned 458/970 | masked 287/2765, aligned 814/970 | 0.899 -> 0.902 | 0.222 -> 0.429 |
 | `NameOverlay::Tick` | 0x00518f30 | masked 4/408 | **strict 205/205** | - -> **1.000** | - -> **1.000** |
-| `DropTextOverlay::Setup` | 0x0051af00 | masked 127/325, aligned 104/126 | strict 230/361, aligned 119/126 | 0.853 -> 0.972 | 0.701 -> 0.964 |
+| `DropTextOverlay::Setup` | 0x0051af00 | masked 127/325, aligned 104/126 | strict 230/361, aligned 119/126; later **strict 361/361** | 0.853 -> 0.972 | 0.701 -> 0.964 |
 | `DropTextOverlay::Tick` | 0x0051b070 | masked 30/130 | **strict 123/123** | - -> **1.000** | - -> **1.000** |
 | `VisibilityClipper::TestBox` | 0x0052f570 | masked 705/1388, aligned 325/464 | masked 912/1258, aligned 380/464 | 0.796 -> 0.892 | 0.669 -> 0.816 |
 
@@ -368,13 +368,13 @@ not by the helper's definition alone.
 **Remaining per-function differences** (none of them is a different asm
 sequence; no other hand-written asm was found in these bodies):
 
-- DropTextOverlay::Setup: LOGFONT byte stores (lfCharSet/lfItalic register
-  and order) and the face-name address `lea`.
-- KrustyBike::SelectRiderPose: retail repeats identical clamp arms that VC6
-  tail-merges (candidate 2252 vs 2708 bytes). `/QIfist` is no longer needed,
-  so the function could move back into `KrustyBike.cpp`. It has not moved.
-- ShowValue: the places = 5 block. Neither `places < 10000 ? 4 : 5` nor an
-  if/else moves it.
+- KrustyBike::SelectRiderPose (strict 173/2744, in `KrustyBike.cpp`): retail
+  repeats identical clamp arms that VC6 tail-merges (candidate 2252 vs 2744
+  bytes).
+- VisibilityClipper::TestBox (strict 1000/1358): in the screen-rectangle loop
+  retail copies each corner value into the helper's argument through the FPU
+  (`fld; fstp`) where VC6 gives an integer move. The status comment in
+  `VisibilityQuadTree.cpp` lists the forms tried.
 
 **Where `Terrain.cpp` includes the helper (open).** `QueryGround` is the
 helper's only user in `Terrain.cpp`, and the include sits just before

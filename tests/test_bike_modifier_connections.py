@@ -64,13 +64,6 @@ PARTIAL = [['src/krusty2/vehicle/KrustyBike.cpp',
   609,
   'cfe93dcb45da6ddbf6e0ef31d7a7f34c8193469384616bb789c6d1334bb84b2a'],
  ['src/krusty2/vehicle/KrustyBike.cpp',
-  'PickTrick@KrustyBike',
-  4773760,
-  291,
-  320,
-  61,
-  'e2fd71e507ae1655f6203d4453da369606d13ae8430855357cce01f87e822e4f'],
- ['src/krusty2/vehicle/KrustyBike.cpp',
   'SelectRiderPose@KrustyBike',
   4776928,
   2744,
@@ -190,8 +183,9 @@ class BikeModifierConnectionsTests(unittest.TestCase):
                         resolved = match_object(objects[source], symbol, va, b'',
                             {k: int(v, 0) for k, v in json.loads((ROOT / binding).read_text()).items()})
                     self.assertEqual(resolved['digest'], digest, key); preserved += 1
-            # PickTrick and SelectRiderPose moved into KrustyBike.cpp as near misses (5 -> 7).
-            self.assertEqual(preserved, 7)
+            # PickTrick and SelectRiderPose moved into KrustyBike.cpp as near misses (5 -> 7);
+            # PickTrick is now strict exact (7 -> 6).
+            self.assertEqual(preserved, 6)
             compiler = Path(os.environ['VC6_ROOT'])
             linker = find_child_ci(find_vc6_bin(compiler), 'link.exe')
             libraries = find_child_ci(infer_vc98_root(compiler), 'lib')

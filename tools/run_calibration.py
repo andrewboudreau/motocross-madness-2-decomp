@@ -19617,6 +19617,16 @@ CASES = [
         'reason': 'BonusObjectManager vtable 0x0055cfd8 slot 10',
     },
     {
+        'name': 'Krusty3DObjects.cpp BonusObjectManager::ShowValue 0x48d1e0',
+        'bindings': 'src/reconstructed/Krusty3DObjects.bindings.json',
+        'source': 'src/reconstructed/Krusty3DObjects.cpp',
+        'symbol': '?ShowValue@BonusObjectManager@@QAEXMM@Z',
+        'target_va': '0x0048d1e0',
+        'target_size': 864,
+        'reason': 'called by KrustyBike trick scoring and FollowRacer; digits rounded with the inline-asm fistp helper '
+                  '(math/FloatToIntFistp.h, docs/INLINE_ASM_FLOATTOINT.md); model shows written per use',
+    },
+    {
         'name': 'Krusty3DObjects.cpp BonusObjectManager hide digits',
         'bindings': 'src/reconstructed/Krusty3DObjects.bindings.json',
         'source': 'src/reconstructed/Krusty3DObjects.cpp',
@@ -27659,6 +27669,16 @@ CASES += [
         'target_va': '0x00518f30', 'target_size': 205,
         'reason': 'NameOverlay vtable 0x0055860c entry; alpha rounded with the inline-asm fistp helper at 0x00518ff0 '
                   '(math/FloatToIntFistp.h, docs/INLINE_ASM_FLOATTOINT.md)',
+    },
+    {
+        'name': 'DropTextOverlay::Setup 0x51af00',
+        'bindings': 'src/reconstructed/TrackOverlay.bindings.json',
+        'source': 'src/reconstructed/TrackOverlay.cpp',
+        'symbol': '?Setup@DropTextOverlay@@QAEPAV1@PAXPAVTextureMapManager@@MHHPBD@Z',
+        'target_va': '0x0051af00', 'target_size': 361,
+        'includes': ['src/krusty2'],
+        'reason': 'position rounded with the inline-asm fistp helper at 0x0051af3e/0x0051af64; LOGFONT cleared '
+                  'in StatsOverlay::LoadPanel order, face name copied in each branch',
     },
     {
         'name': 'DropTextOverlay::Tick 0x51b070',

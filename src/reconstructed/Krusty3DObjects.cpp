@@ -732,56 +732,61 @@ int BonusObjectManager::Tick(float frameTime) {
     return 1;
 }
 
-// Shows a model under the base frame (0x004fdb50, mark the subtree dirty,
-// 0x004fd910 AddChild).
-static inline void ShowBonusModel(BonusObjectManager* self, D3DIMSoultreeObject*& model)
-{
-    model->ClearFlag14c();
-    model->subtreeDirty = 1;
-    self->baseFrame->AddChild(model);
-}
-
 // 0x0048d1e0 (864 bytes to padding, ret 8): hides the old digits, shows `points` rounded to
 // the hundred (the two lowest places always 0, four places below 10000, else five), and when
 // `multiplier` is at least 1.05 the "x" and decimal point with its two digits (tenths).  Then
 // starts the key animation and points the frame from the camera eye at the local racer's
 // model node, flagging a re-size when that distance changed by more than 1.
-// Not exact (strict 64/864, aligned 243/257; 839 bytes compiled); moved from
-// samples/race/BonusObjectManagerShowValue.cpp with the same code bytes.  KrustyBike.cpp reaches the object at BikeRace+0xbc (BikeRace::scoreBoard).
+// Exact (864/864).  Moved from samples/race/BonusObjectManagerShowValue.cpp.  KrustyBike.cpp
+// reaches the object at BikeRace+0xbc (BikeRace::scoreBoard).
 //
 // Retail rounds with its inline-asm fistp helper at 0x0048d221 and 0x0048d33a
 // (math/FloatToIntFistp.h, docs/INLINE_ASM_FLOATTOINT.md), which also gives ShowValue its ebp
 // frame.  Audited against the retail disassembly on 2026-11-11: no behavioural difference
 // (places, the -1 sentinels, the hundred rounding, the digit-model indexing, the 1.05
 // threshold, the multiplier*10 conversion, the fraction digits, NextKey, the eye distance
-// through FastSqrt and the scaling).  0 of 6000 runs of tools/emu_cases/scoreboard_show_value.py
-// differ under 53- and 24-bit precision.
+// through FastSqrt and the scaling).  Differentially tested with
+// tools/emu_cases/scoreboard_show_value.py under 53- and 24-bit precision.
 // Range (inference from the callers): `points` is one trick sequence's score, which the caller
 // (KrustyBike 0x00495ff0) converts to int itself after multiplying it by the multiplier
 // (>= 1), and the multiplier is a trick count plus 0.5, so both results stay inside int.
-// Shape: the show helper inline with a reference parameter (retail computes the slot address
-// once and reloads the model after each call), places as one conditional, resize declared at
-// NextKey (retail zeroes ebx there), and eyeToFrame through a reference squared in Normalize's
-// order z*z + (x*x + y*y).  Remaining: retail's places = 5 block placed at the function end
-// (a `places < 10000 ? 4 : 5` or if/else form does not move it), the zero-vector copy, and the
-// scheduling of a few stores around the first two ShowBonusModel calls.
+// Shape (inferred from the bytes):
+// - Retail stores the -1 for the fifth place only on the four-place path, and its five-place
+//   block (after the zero-vector return) jumps past that store: a `places < 5` test on the
+//   chosen count, which VC6 threads away.  A conditional -1 store inside an if/else, or an
+//   unconditional one, keeps the five-place block in line.
+// - Each model is shown through member reads at every use (retail computes the slot address
+//   once and reloads the model after each call).  For the two zero places retail loads the
+//   model before the shownDigits store; an inline helper taking the model by reference
+//   schedules the store first.
+// - eyeToFrame is assigned `position - camera->eyePosition` (the unit's inline operator-:
+//   retail forms &eyePosition once, stores the three differences and copies them), then
+//   squared in Normalize's order z*z + (x*x + y*y); the zero case copies kVec3Zero as
+//   Normalize does.  resize is declared at NextKey (retail zeroes ebx there).
 void BonusObjectManager::ShowValue(float points, float multiplier)
 {
     BonusObjectManager* self = this;
     int place;
     self->HideDigits();
-    int places = points >= 10000.0f ? 5 : 4;
-    self->shownDigits[4] = -1;
+    int places = points < 10000.0f ? 4 : 5;
+    if (places < 5)
+        self->shownDigits[4] = -1;
     int remaining;
     FloatToIntFistp(points, &remaining);
     remaining /= 100;
     self->shownDigits[0] = 0;
-    ShowBonusModel(self, self->digitModels[0][0]);
+    self->digitModels[0][0]->ClearFlag14c();
+    self->digitModels[0][0]->subtreeDirty = 1;
+    self->baseFrame->AddChild(self->digitModels[0][0]);
     self->shownDigits[1] = 0;
-    ShowBonusModel(self, self->digitModels[0][1]);
+    self->digitModels[0][1]->ClearFlag14c();
+    self->digitModels[0][1]->subtreeDirty = 1;
+    self->baseFrame->AddChild(self->digitModels[0][1]);
     for (place = 2; place < places; place++) {
         int digit = remaining % 10;
-        ShowBonusModel(self, self->digitModels[digit][place]);
+        self->digitModels[digit][place]->ClearFlag14c();
+        self->digitModels[digit][place]->subtreeDirty = 1;
+        self->baseFrame->AddChild(self->digitModels[digit][place]);
         self->shownDigits[place] = digit;
         remaining /= 10;
     }
@@ -790,34 +795,30 @@ void BonusObjectManager::ShowValue(float points, float multiplier)
         FloatToIntFistp(multiplier * 10.0f, &tenths);
         for (place = 0; place < 2; place++) {
             int digit = tenths % 10;
-            ShowBonusModel(self, self->fractionDigitModels[digit][place]);
+            self->fractionDigitModels[digit][place]->ClearFlag14c();
+            self->fractionDigitModels[digit][place]->subtreeDirty = 1;
+            self->baseFrame->AddChild(self->fractionDigitModels[digit][place]);
             self->shownFractionDigits[place] = digit;
             tenths /= 10;
         }
-        ShowBonusModel(self, self->timesModel);
-        ShowBonusModel(self, self->decimalPointModel);
+        self->timesModel->ClearFlag14c();
+        self->timesModel->subtreeDirty = 1;
+        self->baseFrame->AddChild(self->timesModel);
+        self->decimalPointModel->ClearFlag14c();
+        self->decimalPointModel->subtreeDirty = 1;
+        self->baseFrame->AddChild(self->decimalPointModel);
     }
     int resize = 0;
     self->NextKey();
-    Vec3 position;
-    self->raceView->localRacer->modelNode->GetPosition(&position);
-    // Retail stores the three differences, copies them into eyeToFrame and
-    // squares the stored floats; assigning the fields directly let VC6 keep
-    // the unrounded z in ST0 (a last-bit difference under 53-bit precision,
-    // tools/emu_cases/scoreboard_show_value.py).
-    Vector3 delta;
-    delta.x = position.x - self->camera->eyePosition.x;
-    delta.y = position.y - self->camera->eyePosition.y;
-    delta.z = position.z - self->camera->eyePosition.z;
+    Vector3 position;
+    self->raceView->localRacer->modelNode->GetPosition((Vec3*)&position);
     Vector3& v = self->eyeToFrame;
-    v = delta;
+    v = position - self->camera->eyePosition;
     // Krusty3DObjects.cpp's Normalize order (z first, then x and y).
     float lengthSquared = v.z * v.z + (v.x * v.x + v.y * v.y);
     if (lengthSquared == 0.0f) {
         // Retail copies Krusty3DObjects.cpp's zero vector (0x0067c308).
-        v.x = 0.0f;
-        v.y = 0.0f;
-        v.z = 0.0f;
+        v = kVec3Zero;
         self->cameraDistance = 0.0f;
         self->isResizePending = 0;
         return;

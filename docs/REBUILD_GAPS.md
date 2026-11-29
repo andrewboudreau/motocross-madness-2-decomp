@@ -370,8 +370,8 @@ misses.
 | `0x004685d0` | 683 (to padding) | rdtsc x2 | scan | strict exact (calibration, src/reconstructed/Game.cpp) | Game.cpp |
 | `0x00483d40` | 4140 (registered) | fistp x4 | scan + docs (`docs/GRIDDRAW.md`) | registered near miss | GUIManager.cpp |
 | `0x00488440` | 196 (to padding) | rdtsc x2 | scan + docs (`docs/GUIMANAGER.md`) | strict exact (calibration, src/reconstructed/GUIManager.cpp) | InGameProcs.cpp |
-| `0x0048d1e0` | 864 (to padding) | fistp x2 | scan | near miss in `src/reconstructed/Krusty3DObjects.cpp` (strict 64/864) | Krusty3DObjects.cpp |
-| `0x0048d780` | 291 (to padding) | fistp x1 | scan + docs (`docs/PHYSICS_VALIDATION.md`) | unregistered | Krusty3DObjects.cpp |
+| `0x0048d1e0` | 864 (to padding) | fistp x2 | scan | strict exact (calibration, src/reconstructed/Krusty3DObjects.cpp) | Krusty3DObjects.cpp |
+| `0x0048d780` | 291 (to padding) | fistp x1 | scan + docs (`docs/PHYSICS_VALIDATION.md`) | strict exact (`src/krusty2/vehicle/targets.json`, src/krusty2/vehicle/KrustyBike.cpp) | Krusty3DObjects.cpp |
 | `0x0048e3e0` | 2744 (to padding) | fistp x3 | scan + docs (`docs/PHYSICS_VALIDATION.md`) | unregistered | KrustyBike.cpp |
 | `0x0049e4a0` | 513 (to padding) | fistp x3 | scan | unregistered | LightEmitter.cpp |
 | `0x0049e6b0` | 2764 (to padding) | fistp x9 | scan | unregistered | LightEmitter.cpp |
@@ -388,7 +388,7 @@ misses.
 | `0x00507c10` | 2963 (registered) | fistp x2 | scan + docs (`src/krusty2/broadphase/targets.json`) | registered near miss | Terrain.cpp |
 | `0x00509aa0` | 1788 (registered) | fistp x6 | scan + docs (`docs/PHYSICS_VALIDATION.md`) | registered near miss | Texmap.cpp |
 | `0x00518f30` | 205 (to padding) | fistp x1 | scan + docs (`docs/TRACKOVERLAY.md`); behavioural body `NameOverlay::Tick` in `src/reconstructed/TrackOverlay.cpp` | unregistered | Track.cpp |
-| `0x0051af00` | 361 (to padding) | fistp x2 | scan | unregistered | TrackOverlay.cpp |
+| `0x0051af00` | 361 (to padding) | fistp x2 | scan | strict exact (calibration, src/reconstructed/TrackOverlay.cpp) | TrackOverlay.cpp |
 | `0x0051b070` | 123 (to padding) | fistp x1 | scan | unregistered | TrackOverlay.cpp |
 | `0x0052f570` | 1358 (to padding) | fistp x6 | scan | unregistered | wrecker.cpp |
 
@@ -419,8 +419,8 @@ that `tools/build_game.py` links. This was checked on 2026-11-10 against
 | `0x00406ae0`, `0x0040c000` | 3, 1 | `src/krusty2/vehicle/Bike.cpp` (`SelectRiderPose`, `ComputeSlideAngle`) | `FloatToIntFistp` (`src/krusty2/math/FloatToIntFistp.h`) |
 | `0x00446f40` | 6 | `samples/physics/shadow/D3DIMSoultreeShadowNearMisses.cpp` | `FloatToIntFistp` |
 | `0x00483d40` | 4 | `src/reconstructed/GridNode.cpp` (`IntersectSegment`) | `FloatToIntFistp`; its 4 other casts are retail `__ftol` calls ([GAME_BUILD](GAME_BUILD.md#collision-and-terrain-bodies-checked-by-emulation)) |
-| `0x0048d1e0` | 2 | `src/reconstructed/Krusty3DObjects.cpp` (`ShowValue`, near miss) | `FloatToIntFistp` |
-| `0x0048d780` | 1 | `src/krusty2/vehicle/KrustyBike.cpp` (`PickTrick`, near miss) | `FloatToIntFistp` |
+| `0x0048d1e0` | 2 | `src/reconstructed/Krusty3DObjects.cpp` (`ShowValue`, strict exact) | `FloatToIntFistp` |
+| `0x0048d780` | 1 | `src/krusty2/vehicle/KrustyBike.cpp` (`PickTrick`, strict exact) | `FloatToIntFistp` |
 | `0x0048e3e0` | 3 | `src/krusty2/vehicle/KrustyBike.cpp` (`SelectRiderPose`, near miss) | `FloatToIntFistp` (out-of-range steer values store 0x80000000, as retail) |
 | `0x0049e4a0` | 3 | `samples/render/LightManagerLighting.cpp` (candidate sample; `LightVertices` strict exact) | `FloatToIntFistp` |
 | `0x0049e6b0`, `0x0049f1c0`, `0x0049f8d0` | 9, 9, 9 | `samples/render/LightManagerLighting.cpp` | `FloatToIntFistp`; the light colours stay truncating casts, as retail's `__ftol`, in `samples/render/LightColorByte.cpp`; the facing value is stored as binary32 first, as retail's asm spill does (see [GAME_BUILD.md](GAME_BUILD.md#grid-lighting-workers)) |
@@ -433,7 +433,7 @@ that `tools/build_game.py` links. This was checked on 2026-11-10 against
 | `0x00507c10` | 2 | `src/krusty2/broadphase/Terrain.cpp` (`QueryGround`; the `QueryGround` views forward to it) | `FloatToIntFistp`; the whole body matches retail in 6000 emulated cases ([GAME_BUILD](GAME_BUILD.md#collision-and-terrain-bodies-checked-by-emulation)) |
 | `0x00509aa0` | 6 | `samples/physics/shadow/TerrainShadow.cpp` | `FloatToIntFistp` |
 | `0x00518f30` | 1 | `src/reconstructed/TrackOverlay.cpp` (`NameOverlay::Tick`, strict exact) | `FloatToIntFistp` |
-| `0x0051af00` | 2 | `src/reconstructed/TrackOverlay.cpp` (`DropTextOverlay::Setup`, near miss) | `FloatToIntFistp` |
+| `0x0051af00` | 2 | `src/reconstructed/TrackOverlay.cpp` (`DropTextOverlay::Setup`, strict exact) | `FloatToIntFistp` |
 | `0x0051b070` | 1 | `src/reconstructed/TrackOverlay.cpp` (`DropTextOverlay::Tick`, strict exact) | `FloatToIntFistp` |
 | `0x0052f570` | 6 | `src/krusty2/visibility/VisibilityQuadTree.cpp` (`TestBox`, near miss; Griddraw calls it directly) | `FloatToIntFistp` (a corner near the eye plane that projects outside `int` stores 0x80000000, as retail) |
 

@@ -2565,8 +2565,8 @@
     "candidate_symbol_contains": "PickTrick@KrustyBike",
     "target_va": "0x0048d780",
     "target_size": 291,
-    "expect": "partial",
-    "notes": "AI trick pick called by BikeAI's racing line 0x00414370 (ret 0xc), moved back from samples/physics/bikeai/KrustyBikeTrickPick.cpp with the same code bytes; its clip-length reads use the unit's s_kbTrickLength (0x0056cc60), its rows s_kbAiTrickRows (0x0056cca0). Strict 61/320, aligned 94/97, candidate 320 bytes. The index rounds with retail's inline-asm fistp helper at 0x0048d834 (emu case krusty_trick_pick). What remains is the shared failure epilogue.",
+    "expect": "exact",
+    "notes": "AI trick pick called by BikeAI's racing line 0x00414370 (ret 0xc), moved back from samples/physics/bikeai/KrustyBikeTrickPick.cpp; its clip-length reads use the unit's s_kbTrickLength (0x0056cc60), its rows s_kbAiTrickRows (0x0056cca0). Strict exact (291/291): the pick nested under `if (row >= 0)` with one `return 0` after it lets all three failure exits share retail's one epilogue (an early `return 0` for no row gave 320 bytes, strict 61). The index rounds with retail's inline-asm fistp helper at 0x0048d834 (emu case krusty_trick_pick).",
     "bindings": "KrustyBike.bindings.json"
   }
 ]

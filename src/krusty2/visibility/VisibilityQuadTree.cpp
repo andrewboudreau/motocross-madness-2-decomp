@@ -534,6 +534,21 @@ int VisibilityClipper::CullQuad(const Camera* camera, const VisibilityBoxVec* po
 // back into screenRect before the origin offset.  Reading the height per use lets VC6
 // reassociate the corner y scale to (h * inverse) * y, which differs under 24-bit precision
 // (86 of 1000 runs); the parenthesised (h * y) * inverse keeps retail's order.
+// What remains is in the screen-rectangle loop and the clamp. Retail steps a pointer at
+// s_boxCorners[i].x with a signed compare against 0x0068acc8. It copies each corner value into
+// the helper's argument through the FPU (fld; fstp), reusing the dead matrix and extent
+// argument slots. It compares as `r >= viewport` with the viewport size as the default, and
+// orders the px/py frame arrays the other way. Forms tried on 2026-11-29 (none kept):
+// - s_boxCorners[i] indexed directly in that loop: retail's .x base and signed compare;
+//   strict 999, aligned 440/464.
+// - The same, with the clamps written `viewport < r ? viewport : r`: aligned 444/464, but
+//   strict 998 (the code is 1 byte short, so the bytes after it shift). Still left: the four
+//   integer-move argument copies, the cmp operand order and the px/py frame-slot swap.
+// - A `for (corner = ...; corner < &s_boxCorners[8]; corner++)` loop: strict 1107/1361, but
+//   only by position. It compares with an unsigned jb, while retail's signed jl shows an int
+//   index, and it is 3 bytes longer.
+// - Locals for the projected x/y; an inline range-extend helper by value or reference; locals
+//   for the clamped edges. All of these are worse (strict 586 to 984).
 // The eight clip-space box corners (0x0068abc8, 8 x 0x20 bytes). TestBox
 // writes them and then turns the first two floats of each into screen
 // coordinates in place. Only TestBox touches them.

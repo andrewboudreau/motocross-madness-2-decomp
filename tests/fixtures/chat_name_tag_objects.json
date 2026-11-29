@@ -2,7 +2,7 @@
   "canonical": {
     "sections": 235,
     "relocations": 1043,
-    "sha256": "49c2ed1f6f7d4b336bd592de382de4bba39a7464604218b6ee96a6a160abb0e9"
+    "sha256": "928d3c242552614ad564aa96dbf08d48b651211e60945be1c49319057b2a3d8c"
   },
   "note": "Complete TrackOverlay.cpp object after the TrackOverlay near misses (DrawStandings, DrawRacers, IntersectLineCircle, DrawTrackOutline, CollectRacers, DrawNameTag) moved into it in retail order; TrackOverlay.cpp literals named by path."
 }

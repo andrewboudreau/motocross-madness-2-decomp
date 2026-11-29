@@ -1075,8 +1075,7 @@ DropTextOverlay::~DropTextOverlay()
 // +0x40, textY +0x44); copies the text (+0x48); creates the 28-high font (the localized
 // tooltip face with its bold and italic flags, else bold italic "Arial").  `textures` is not
 // read.  Returns this, or 0 after slot 2 (Release) when the font fails.
-// Not exact (masked 206/325, aligned 119/126; 358 bytes compiled against 361); moved from
-// samples/track/DropTextOverlaySetup.cpp with the same code bytes.
+// Exact (361/361); moved from samples/track/DropTextOverlaySetup.cpp.
 //
 // Checked against the retail disassembly: the call, every field offset, both scale constants
 // (1/640 at 0x005550c4, 1/480 at 0x00555a94) and the product order (target size * scale * x),
@@ -1089,8 +1088,12 @@ DropTextOverlay::~DropTextOverlay()
 //
 // Shape: reading g_TrackGame->ui->gui at each use follows retail, which reloads it for the
 // italic flag, and so does reading renderContext at each conversion (retail reloads it after
-// the first asm block).  What remains is the register and order of the LOGFONT byte stores
-// around the caption copy and where the face-name address is formed.
+// the first asm block).  Inferred from the bytes, both as in StatsOverlay::LoadPanel and the
+// chat overlay fonts: the LOGFONT fields are cleared in their order there (width .. pitch,
+// then italic and height last), which gives retail's dl for the two byte 1s and their
+// stores inside the caption copy; and the face name is copied in each branch, which forms
+// the lfFaceName address in both arms before VC6 merges the two copies (one copy after the
+// if/else forms it once: 256/361 with the field order alone, 335/361 with the two copies alone).
 DropTextOverlay* DropTextOverlay::Setup(void* value, TextureMapManager* textures, float dropSeconds,
                                         int x, int y, const char* text)
 {
@@ -1104,27 +1107,27 @@ DropTextOverlay* DropTextOverlay::Setup(void* value, TextureMapManager* textures
     FloatToIntFistp((((PCRenderTarget*)renderContext)->targetHeight * (1.0f / 480.0f)) * y - 0.5f, &textYOffset);
     textY = textYOffset;
     strcpy(caption, text);
-    logFont.lfHeight = 28;
-    logFont.lfCharSet = 1;
-    logFont.lfItalic = 1;
     logFont.lfWidth = 0;
     logFont.lfEscapement = 0;
     logFont.lfOrientation = 0;
     logFont.lfUnderline = 0;
     logFont.lfStrikeOut = 0;
+    logFont.lfCharSet = DEFAULT_CHARSET;
     logFont.lfOutPrecision = 0;
     logFont.lfClipPrecision = 0;
-    logFont.lfQuality = 2;
-    logFont.lfPitchAndFamily = 2;
+    logFont.lfQuality = PROOF_QUALITY;
+    logFont.lfPitchAndFamily = VARIABLE_PITCH;
+    logFont.lfItalic = 1;
+    logFont.lfHeight = 28;
     const char* face = g_TrackGame->ui->gui ? g_TrackGame->ui->gui->toolTipFontFace : "";
     if (*face != '\0') {
-        logFont.lfWeight = g_TrackGame->ui->gui->toolTipBold ? 700 : 500;
+        logFont.lfWeight = g_TrackGame->ui->gui->toolTipBold ? FW_BOLD : FW_MEDIUM;
         logFont.lfItalic = (unsigned char)g_TrackGame->ui->gui->toolTipItalic;
+        strcpy(logFont.lfFaceName, face);
     } else {
-        logFont.lfWeight = 700;
-        face = "Arial";
+        logFont.lfWeight = FW_BOLD;
+        strcpy(logFont.lfFaceName, "Arial");
     }
-    strcpy(logFont.lfFaceName, face);
     textFont = CreateFontIndirectA(&logFont);
     if (!textFont) {
         Release();

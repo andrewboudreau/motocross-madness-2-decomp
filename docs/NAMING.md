@@ -4638,7 +4638,7 @@ finds every edited file still CRLF.
 | `Group1Normalize`, `Group1Cross` | `ParticleFrameNormalize`, `ParticleFrameCross` | 3 | Static inline helpers with no retail body; descriptive names. |
 | `TerrainHost` cast in PrepareGeometry (Group3_TerrainPrepareGeometry.cpp) | `RenderTarget::currentCamera` (+0x08) | 2 | The render context is the RenderTarget (the TerrainHost row above). TerrainHost stays for Terrain.cpp. PrepareGeometry 0x00507610 now lives in `samples/physics/broadphase/TerrainPrepareGeometry.cpp`; bytes unchanged. |
 | `Group4Vis_*` helpers, `kGroup4Light*` (Group4_GridLighting.cpp); `Group4Vis_ColorByte` (Group4_GridLightColor.cpp) | `Lighting*` (`LightingOverAmbient` for `Group4Vis_LightOverAmbient`), `kLight*`; `LightingColorByte` | 3 | Prefix renames only. `?Group4Vis_ColorByte@@YAHM@Z` becomes `?LightingColorByte@@YAHM@Z`. The files are `samples/render/LightManagerLighting.cpp` and `LightColorByte.cpp`. |
-| `Group4Ovl_ShowModel` (Group4_ScoreBoard.cpp) | `ShowBonusModel` | 3 | Static helper with no retail body. The file is `src/reconstructed/Krusty3DObjects.cpp`. |
+| `Group4Ovl_ShowModel` (Group4_ScoreBoard.cpp) | `ShowBonusModel` | 3 | Static helper with no retail body. The file is `src/reconstructed/Krusty3DObjects.cpp`. Retired on 2026-11-29: ShowValue now writes each show out, which matches retail. |
 | `s_group4BoxCorners` (Group4_Visibility.cpp) | `s_boxCorners` (0x0068abc8) | 3 | File static. The file is `src/krusty2/visibility/VisibilityQuadTree.cpp`; the visibility_testbox binding is `_s_boxCorners`. |
 
 ## TrackGame views retired (2026-11-28)

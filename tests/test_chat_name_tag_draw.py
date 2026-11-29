@@ -245,7 +245,8 @@ class ChatNameTagTests(unittest.TestCase):
             self.assertIn('NameTagDraw: 5864 scenarios match, actual sprintf and scripted GDI; 64 AV, 8 throws',result.stdout)
             # IntersectLineCircle and NameOverlay::Tick (inline-asm FloatToIntFistp) joined the exact cases.
             # DropTextOverlay::Tick moved into TrackOverlay.cpp from its sample (100).
-            self.assertEqual(strict,100)
+            # DropTextOverlay::Setup became exact (101).
+            self.assertEqual(strict,101)
             print(f'NameTagDraw: {strict} game strict + 1 CRT strict; canonical 231 sections/1030 relocations; '+result.stdout.strip())
 
 

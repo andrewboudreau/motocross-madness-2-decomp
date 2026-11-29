@@ -143,10 +143,9 @@ static float s_kbTimeTo60;          // 0x0067c3b0
 static float s_kbLastTimeTo60;      // 0x0067c3b4
 
 // 0x0048d780 (291 B, ret 0xc): the AI trick pick that BikeAI's racing line 0x00414370 calls.
-// Not exact (strict 61/320, aligned 94/97; 320 bytes compiled); moved back from
-// samples/physics/bikeai/KrustyBikeTrickPick.cpp
-// with the same code bytes (the sample's private copy of the clip-length table is
-// s_kbTrickLength above, the same retail 0x0056cc60).
+// Exact (291/291).  Moved back from samples/physics/bikeai/KrustyBikeTrickPick.cpp (the
+// sample's private copy of the clip-length table is s_kbTrickLength above, the same retail
+// 0x0056cc60).
 //
 // Picks a trick that fits in `t` seconds.  The first row of s_kbAiTrickRows whose time is
 // below t is used; `group` 0 draws from all its tricks, 1 from the first group, 2 from the
@@ -165,7 +164,12 @@ static float s_kbLastTimeTo60;      // 0x0067c3b4
 // Shape: the parenthesised `rand() * (1/32768)` and the named `hold` local keep retail's
 // product order (rand * 1/32768 first); written without them VC6 multiplies by count first
 // and folds 1/32768 * 0.8 into one constant (and the hold time then rounds differently in its
-// last bit).  What remains is the shared failure epilogue.
+// last bit).  Retail has one failure epilogue, placed after the row search, that the
+// row < 0, bad-group and short-slack exits all jump to.  Inferred from the bytes: the body is
+// nested in `if (row >= 0) { ... return 1; } return 0;`.  With `if (row < 0) return 0;` up
+// front and `return 1;` last, VC6 gives the bad-group and slack returns their own epilogue
+// copies (320 bytes, strict 61); a `goto fail` still copies it for the slack exit (306).
+// With the function ending in `return 0;`, all three `return 0` share it (291/291).
 int KrustyBike::PickTrick(int* out, float t, int group)
 {
     int row = -1;
@@ -176,40 +180,41 @@ int KrustyBike::PickTrick(int* out, float t, int group)
             break;
         }
     }
-    if (row < 0)
-        return 0;
-    int first = 0;
-    int count;
-    switch (group) {
-    case 0:
-        count = s_kbAiTrickRows[row].allCount;
-        break;
-    case 1:
-        count = s_kbAiTrickRows[row].firstCount;
-        break;
-    case 2:
-        if (s_kbAiTrickRows[row].secondCount == 0) {
+    if (row >= 0) {
+        int first = 0;
+        int count;
+        switch (group) {
+        case 0:
+            count = s_kbAiTrickRows[row].allCount;
+            break;
+        case 1:
             count = s_kbAiTrickRows[row].firstCount;
-        } else {
-            first = s_kbAiTrickRows[row].firstCount;
-            count = s_kbAiTrickRows[row].secondCount;
-        }
-        break;
-    default:
-        return 0;
-    }
-    int index;
-    FloatToIntFistp((rand() * (1.0f / 32768.0f)) * count - 0.5f, &index);
-    int trick = s_kbAiTrickRows[row].tricks[index + first];
-    *out = trick;
-    if (aiKind) {
-        float slack = t - s_kbTrickLength[trick];
-        if (slack < 0.1f)
+            break;
+        case 2:
+            if (s_kbAiTrickRows[row].secondCount == 0) {
+                count = s_kbAiTrickRows[row].firstCount;
+            } else {
+                first = s_kbAiTrickRows[row].firstCount;
+                count = s_kbAiTrickRows[row].secondCount;
+            }
+            break;
+        default:
             return 0;
-        float hold = rand() * (1.0f / 32768.0f);
-        aiTrickHoldLeft = hold * slack * 0.8f;
+        }
+        int index;
+        FloatToIntFistp((rand() * (1.0f / 32768.0f)) * count - 0.5f, &index);
+        int trick = s_kbAiTrickRows[row].tricks[index + first];
+        *out = trick;
+        if (aiKind) {
+            float slack = t - s_kbTrickLength[trick];
+            if (slack < 0.1f)
+                return 0;
+            float hold = rand() * (1.0f / 32768.0f);
+            aiTrickHoldLeft = hold * slack * 0.8f;
+        }
+        return 1;
     }
-    return 1;
+    return 0;
 }
 
 

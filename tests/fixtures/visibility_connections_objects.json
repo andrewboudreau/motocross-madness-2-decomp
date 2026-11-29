@@ -21,7 +21,7 @@
     "src/reconstructed/TrackOverlay.cpp": {
       "sections": 235,
       "relocations": 1043,
-      "sha256": "93e62cc24acb1306d960e1ae62d6f88dcf9558c69025bb250104064c570a07e3"
+      "sha256": "3b7b079c6ecbe5b2a47e5492812414e6155cecd86b83067b65923bad5c3bb96f"
     },
     "src/krusty2/visibility/VisibilityQuadTree.cpp": {
       "sections": 91,
