@@ -147,9 +147,9 @@ type, member and function names are provisional.
   - the message buffer is 0x204 bytes, as in the other readers.
 - `0x004ebfc0`: the zone flags use block-scoped `dust`/`dirt` locals, so
   TerrainZone1 and the zone loop get them in swapped frame slots.
-- `0x004efb20` indexes `field_0xac[i]` each time; a light pointer local
+- `0x004efb20` indexes `sceneLights[i]` (+0xac) each time; a light pointer local
   changes the register assignment.
-- `0x004ef4c0` nests the zone checks under `if (field_0xc0)`; the no
+- `0x004ef4c0` nests the zone checks under `if (auralScape)` (+0xc0); the no
   AuralScape message is the `else`.
 - `0x004f1130` sets the key-framed flag in each branch (`1`, `0`, `1`) and
   tests it afterwards; VC6 threads the jumps into retail's layout.

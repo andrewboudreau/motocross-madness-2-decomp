@@ -61,6 +61,10 @@ Messages (layouts from the senders and the receiver, slot 24):
   model names.
 - Type 0xf: the bit-packed settings `0x004f2b90` sends.
 
+Also exact: MultiPlayerDlg::AddChatLine `0x004f3720` (380 bytes; 92/380
+before): the name lookup is its own early return ahead of the system/player
+split, which gives VC6 retail's flow graph before jump threading.
+
 Also exact: MPBikeRiderDlg `0x004f8d20`, MPBikeRiderDlg slot 29
 `0x004f78a0` and the picture-list scan `0x004f17a0`:
 - Slot 29's bike-view distance squares x, y and z in that order. A single

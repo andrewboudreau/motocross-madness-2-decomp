@@ -242,7 +242,11 @@ sampler `0x00483910` `GetCellCorners` (1067 bytes, in GridNode.cpp: reading
 `and eax, 0xff ; shl eax, 2`, and `mask`/`one` must be computed before the
 cell coordinates `cx`/`cz`), and the leaf lookup `0x00484d70` `FindLeaf`
 (90 bytes, a tail call into the child through an index local with the
-child slot read twice; VC6 eliminates the tail call into retail's loop).
+child slot read twice, `if (!children[index]) return 0; return
+children[index]->FindLeaf(x, z);`, as GetCellCorners in the same unit
+recurses; VC6 eliminates the tail call into retail's loop with the index in
+eax and gridX/gridZ compared through ecx/edx. A child local makes VC6 reload
+`children` (20/93), and about 110 explicit loop walks stayed at 81/90).
 Near miss (in GridNode.cpp, in retail order with a `// Not exact` status comment):
 
 | Function | Bytes | What differs |

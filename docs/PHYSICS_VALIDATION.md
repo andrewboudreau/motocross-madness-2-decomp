@@ -341,6 +341,15 @@ Strict exact under `vc6_o2_ml` with `Vehicle.bindings.json` / `Bike.bindings.jso
   not the reused `c` argument. Matching it also fixed the slot 4 argument order, took
   `otherVel` from the other body and made the other-body branch update that body's speed and
   angular velocity.
+- Vehicle.cpp `DeflectVelocity` (slot 74) `0x005281b0`: the product is stored straight into
+  `scaledTurnRadius` (+0x4e8) and the abs test reads the member (`k` is copied from it
+  inside the branch), so VC6 stores the member before the `fcom` as retail does. A local
+  `k` stored to the member, or copied from it before the test, leaves the compare ahead of
+  the store (528/539). The other forms it needs are in its `targets.json` note.
+- Vehicle.cpp `ApplyBodyContactImpulse` `0x005265d0`: the solver call is written once per
+  `crashState` arm, as in the sibling ApplyStaticContactImpulse. A `c ? &a : &b` argument
+  is evaluated whole ahead of the pushes (405/555); retail tests first and picks the
+  address with `lea/jne/lea` in place.
 
 x87 operand order facts measured on these targets (they add to the list below):
 
@@ -370,7 +379,7 @@ Large functions of the two units (all registered in `src/krusty2/vehicle/targets
   displacement impulse (+0x94 * +0x74) on the Y axis, scales both by `leanCos`, and folds
   them into the wheel's applied share, `*up` and (as a body-space x moment) `*zero`.  Its
   inline budget is reproduced with per-site call views (`VehVec3Call` for the constructor
-  `0x00404e60`, `VehVec3AddAssign` for `+=` `0x00428060`, `Vec3DotCall`, `Vec3ScaleCall`,
+  `0x00404e60`, the bound `Vec3::operator+=` `0x00428060`, `Vec3DotCall`, `Vec3ScaleCall`,
   `CrossProductCall`, and the equality `0x005299e0` called at three of its four sites while
   `VehVec3EqualInline` expands the first).  The secondary-shock `*up += scratchVector2`
   loads `scratchVector2.x` first only through a reference (`Vec3& impulse = scratchVector2`).
@@ -392,11 +401,11 @@ Large functions of the two units (all registered in `src/krusty2/vehicle/targets
   one ulp off).
 - `Bike::IntegrateSteerTorque` `0x0040a520` (2272 bytes) is a partial (2265 bytes, same calls
   and flow): a steering torque from a quarter of `weightForce`, the front wheel's contact
-  offset x `w_0x120`, the active `+0x5f8`/`+0x5fc` contacts (offset x axis scaled by the
-  negative projection) or `w_0x274 * w_0x20c` while airborne, normalised and projected on
-  the wheel frame's axis into the integrator `field_0x61c`; the integrator's length, signed
-  by that axis, is the steer angle unless 0.785 rad is reached.  The by-value views
-  (`BikeVec3Sub`, `BikeVec3Scale`, `BikeVec3Dot`) give retail's temp-then-copy shape; what
+  offset x `normalLoadVector` (+0x120), the active `+0x5f8`/`+0x5fc` contacts (offset x axis scaled by the
+  negative projection) or `wheelRadius * wheelForwardAxis` (Tire +0x274, +0x20c) while airborne, normalised and projected on
+  the wheel frame's axis into the integrator `steerTorque` (+0x61c); the integrator's length, signed
+  by that axis, is the steer angle unless 0.785 rad is reached.  The out-of-line call views
+  (`Vec3SubtractCall`, `Vec3ScaleCall`, `Vec3DotCall`, math/Math3D.h) give retail's temp-then-copy shape; what
   remains is the local slot layout (retail: result 0xc, len 0x10, cross temp 0x14, offset
   0x20, torque 0x2c, base 0x38, temps 0x44, unmoved by declaration order), `frontWheel` in
   eax and the constant 2 of the state stores kept in edi.
@@ -408,9 +417,9 @@ Large functions of the two units (all registered in `src/krusty2/vehicle/targets
   `(a1, engineName, a3, desc, info, position, forward, up, a9, map, a10, a11 (230 when <= 0),
   0.9f, 0.698f, device, 2, 3, 3, 1, 1, defaultEngine, tables, 0.18f, axes, track, a21)`
   (the gear argument is a float), copies the 16-byte name, sets `loadWeight = 165`,
-  `field_0x724 = 32`, `sideLieThreshold = cos(5 * 0.01745329)`, the pose bounds 0.85/0.55/
+  `leanSpeedThreshold = 32` (+0x724, provisional name), `sideLieThreshold = cos(5 * 0.01745329)`, the pose bounds 0.85/0.55/
   0.8/1.8 and `field_0x28 = 32.2 / loadWeight`, builds the rider (`new(__FILE__, 0x583)
-  D3DIMSoultreeCharacter(statusFlags & 1)`, loaded through its slot 11 and dropped when
+  D3DIMSoultreeCharacter(GameObject::isEnabled)`, loaded through its slot 11 and dropped when
   `GameObject::AppendChild` answers 0, which is why that method now returns int), the
   handlebar part `MovingPart("Handlebars", modelNode, steerState)` (line 0x660) and the two
   wheels: per wheel a local name table (`"Inline"`/`"InlineRear"`), a `{name[20], kind}`
@@ -424,7 +433,7 @@ Large functions of the two units (all registered in `src/krusty2/vehicle/targets
   are attached through slot 37 (types 1, 2 and 4 at (0, 2.5, -2.75)); three contact points
   (`AddCollisionPoint` 0x0043a330 at (+-1.305, 0.225, -0.228) on the handlebar node and
   (0, 3.345, -3.206) on the model) feed `leftBarContact`, `rightBarContact` and
-  `field_0x600`; the wheel base and the rear/front load shares, the box inertia of the bike (length from the model, width and
+  `tailContact` (+0x600); the wheel base and the rear/front load shares, the box inertia of the bike (length from the model, width and
   height from the rider), of the rider and of the steering integrator gains, the start
   orientation, 29 pose-handle lookups, the collision callbacks and the four smoothers end
   it.  What still differs: the register spill homes (retail keeps the wheel-position array,
@@ -671,7 +680,15 @@ Tire unit's exact targets (promoted from `samples/physics/tire/`):
   ret 8) is exact: VC6 hoists two stores into the load delay of the +0x1540
   vector copy and picks them at a fixed distance from the end of the block,
   counted in statements, so retail's pair (+0x11b8/+0x604) is written at that
-  position (after nextLapGate) rather than next to the copy. `0x0048d780` rounds
+  position (after nextLapGate) rather than next to the copy (472/532 next to it).
+  Re-measured 2026-11-14: with the pair at ten other places in the block VC6 always
+  hoists the two statements that have 31 and 30 statements after them, whatever they
+  are; removing one statement after that position (an int, byte or float store, or a
+  whole Vec3 copy, each counts one) moves the pick one statement down, and removing one
+  between the copy and the pair does not. Vehicle's constructor `0x005257a0` (734/745)
+  does not follow that rule: its pair lands in the copy from 66 positions (status
+  comment in Vehicle.cpp). Measure before relying on the count: move the pair, or drop a
+  late statement, and see which two stores sit inside the copy. `0x0048d780` rounds
   with the inline `fistp` helper and is compiled from its /QIfist sample.
   Exact as well: GameObject slot 10 `0x004977a0`
   (the per-frame update reached through the virtual base: update path by

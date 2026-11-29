@@ -44,7 +44,7 @@ Source forms that mattered:
 - In `0x0049c600` an `else return 0;` inside the loop keeps the single
   epilogue. An early `if (!ok) return 0;` duplicates it.
 - In `0x0049c770` the induction register is the record base only when the
-  loop indexes `field_0x2a4.field_0x08[i]` directly. A record pointer gives
+  loop indexes `raceStatus.records[i]` (TrackGame +0x2a4, +0x08) directly. A record pointer gives
   `record+8`.
 - In `0x0049ca60` the tables are six arrays initialised in the order
   quarry, baja, national, supercross, tag, stunt (the string pool

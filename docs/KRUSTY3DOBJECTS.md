@@ -114,7 +114,7 @@ localRacer's crashState, modelNode (+0x3bc, SoultreeObject::GetPosition
 event (TrackGame+0x560) as TrackGameViewOwner for its race and as
 RaceGateEvent for the gate centers, and the tag event (+0x568) as
 TrackGameViewOwner (its KrustyBikeCamera, followed racer and ball). The
-game's `cameraMode` (+0x2d74) and the bonus key's `frame`, `time` and
+game's event type (+0x2d74) is read as `mode.raceSettings.eventType`, and the bonus key's `frame`, `time` and
 `rotationAngle` keep their names. QuarryEvent.h keeps its own partial
 VisualCue view.
 

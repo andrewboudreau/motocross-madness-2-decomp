@@ -326,9 +326,11 @@ D3DIMSoulTree `0x00440f30` has two swaps of stored frame words, which are
 canonical. Its other 1389 differences are not x87.
 
 Leads from the rules:
-- **Vehicle slot 74.** The `u = t * s` after the `s` clamp has retail's
-  rule-5 shape. The form below takes the row from 4 to 2 differing
-  instructions; the two left are the `fcom` placement:
+- **Vehicle slot 74 `0x005281b0` (now exact, `DeflectVelocity`).** The
+  `u = t * s` after the `s` clamp has retail's rule-5 shape. The form below
+  took the row from 4 to 2 differing instructions; the two left were the
+  `fcom` placement, fixed by storing the product straight into the member
+  and testing the member (docs/PHYSICS_VALIDATION.md, Vehicle round-out):
 
   ```
   u.x = t.x * (s = (s < 1.0f) ? s : 1.0f);

@@ -160,7 +160,7 @@ with `tools/frame_layout.py OBJ --dump`. "Nearest esp" is the lowest address
      stored halfway through the function; with `int fontSize` the pointer
      takes `target`'s slot.
    - **Commutative expressions hide the source order**: `center->y *
-     camera->matrixB[1][0]` and the swapped spelling give the same IR
+     camera->viewMatrix.m[1][2]` and the swapped spelling give the same IR
      order in VisibilityClipper::SphereInFrustum `0x0052fbb0` (center
      first, which homes `depth` in the center slot); a pointer to the
      camera's side-plane column taken before that product (`side`, used
@@ -331,7 +331,7 @@ exact:
 - GUIManager::SetUp `0x004853b0`: `fontSize` is a `short`; its slot is free
   from entry and is the second one handed out.
 - VisibilityClipper::SphereInFrustum `0x0052fbb0`: `const float* side =
-  &camera->matrixC[0][0]`, taken before the depth product and used for the
+  camera->screenMatrix[1].m[0]`, taken before the depth product and used for the
   side-plane spread, makes the camera the first-used argument.
 
 - Locals of sibling inline expansions share frame slots, like sibling blocks. Writing

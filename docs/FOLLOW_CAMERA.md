@@ -55,7 +55,7 @@ original source identifiers or the pointed-to runtime classes.
 Slot 36 (`0x00465000`, 209 bytes) is exact. Its result is one `bool`
 variable joined at a single `return`: only then does the disabled path store
 the zero from al (`xor al, al; mov [esi+0x277], al`). With
-`field_0x277 = false; return false;` (or `return field_0x277 = false`,
+`settleChecked = false; return false;` (or `return settleChecked = false`,
 storing `enable`, a named local) VC6 propagates the constant and stores the
 immediate.
 
@@ -106,7 +106,7 @@ Slot 69 calls virtual slot 57 with a hidden stack return buffer for a
 `Vector3`, copies three dwords into +0x2a8/+0x2ac/+0x2b0, then passes the cache
 to slot 43. Retail forms the cache address before the call and copies straight
 from the returned buffer, so the candidate assigns the call result directly
-(`cachedTarget = UnknownVirtualSlot57(0);`); a named temporary kept the copy in
+(`cachedTarget = GetLeadTargetPoint(0);`, slot 57); a named temporary kept the copy in
 extra registers.
 
 Slot 71 stores the input at +0x244, calls slot 58, dispatches states 0–4 to

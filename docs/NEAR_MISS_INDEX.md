@@ -23,271 +23,14 @@ later change moved the score, the "what differs" note can describe the
 earlier build; the status comment next to the definition and the unit doc
 are current.
 
-Counts: a 2, b 94, c 68, total 164. The three class (a) functions of the
-first scan (Cube `0x0043d230`, GUIManager::SetUp `0x004853b0`,
-VisibilityClipper::SphereInFrustum `0x0052fbb0`) are exact: their slots were
-homes in dead argument slots, which VC6 hands out in the order of the
-arguments' first use in the source (docs/VC6_FRAME_LAYOUT.md, fact 9).
-Game `0x00467b70` (class a, 761/775) is exact too: retail's compare reads
-`type` (`type == REG_DWORD`) where the candidate read `size`, so the
-"use-count change" `tools/frame_layout.py` proposed was a different variable
-in the same instruction, not an extra reference. Check what retail's
-instruction addresses before adding uses.
-FileStream open `0x00460f50` (class c, 284/957) is exact too: each branch
-declares its own message buffer. With one function-wide buffer VC6
-cross-jumps error blocks of one branch into identical tails of the other;
-retail keeps them apart. When retail repeats a tail that VC6 merges across
-branches, try locals declared in the branches.
-TrackOverlay `0x005194b0` (class b, 246/844 masked) is exact too: retail
-computes the LOGFONT face-name address in both branches of the face test,
-and that second use raises the LOGFONT's uses per byte above the two
-rectangles', so it sits below them as in retail. A slot order that the
-scan calls "differs" can come from a reference VC6 duplicates into branches.
-MoveBox `0x00428db0` (class c, 773/789) is exact too: passing the point to the
-inline transform through a local pointer (`const Vec3* point = center`) makes its
-components newer leaves than the matrix elements, so the z row loads them first as
-retail does; grouping the x row's first two products does the same for that row.
-SoultreePhysicsBaseObject::RunSteps `0x00502f60` (class c, 1804/1930) is exact
-too: declaring the merge output `mergedNormal` at loop scope instead of in the
-touching block lets the respawn block's `placedForward`/`placedUp` pair with
-`mergedArm`/`mergedVelocity` and frees `placedPosition` for the integration
-temporary. When only displacement sizes differ, read the
-`/FAs` symbol table for which sibling-block locals share a slot.
-SoultreeObject::GetWorldBounds `0x004fe8a0` (class b, 606/618) is exact too, in
-soultree.cpp: the centre's x row written flat (`c.x * _11 + c.y * _21 + c.z * _31 + _41`)
-with the y and z rows still grouping their last two products moves `pop esi` before the
-a[2][2] store. Grouping all three rows alike had been tried; a per-row sweep of the
-twelve sum shapes (orders x groupings) found it.
-Vehicle slot 74 `0x005281b0` (class c, 528/539) is exact too, in Vehicle.cpp: the product is
-stored straight into `field_0x4e8` and the abs test reads the member (`k` is copied from it
-inside the branch), so VC6 stores the member before the `fcom` as retail does. A local `k`
-stored to the member, or copied from it before the test, leaves the compare ahead of the store.
-SoultreeObject::SetAxesIn `0x004fc050` (class b, 1137/1171, same instructions) is exact too:
-one `Vec3 x` at the block's scope holds the orthogonalising cross product and later row 0,
-where the candidate had a separate `normal` in the orthogonalize block. Retail kept the two in
-one 12-byte slot and every call result in another; blocks, inline helpers and scope changes
-cannot make VC6 colour two locals that way, a reused variable does. When /FAs shows two named
-vectors with disjoint lives in one slot and the temporaries apart, try one variable.
-BikeAI PathSteeringDirection `0x0040e510` (class b, 1884/1936) is exact over its 1935 code bytes
-(the 1936th is the nop aligning `0x0040eca0`) by the same lever plus two leaf-order forms: the
-single-point tail's flattened direction is the function-scope `seg` reused, not a separate vector
-(retail keeps both in one slot; the extra references also restore the use-density order of the
-two 12-byte slots, 1925), the walk length sums `((x*x) + (y*y)) + z*z` (y product first, 1933),
-and `seg.y = 0.0f` follows each neighbour-segment difference (a dead flattening store that makes
-seg.y's x87 leaf older than `t`'s, so the step's y product loads `t` first, 1935). A named local
-that VC6 packs into a dead argument slot while retail has it in a frame slot is a sign of a reused
-variable.
-SoultreeRefreshContacts `0x0043ad80` (class c, 604/615) is exact too, in CollisionPoint.cpp:
-the single contact's `offset - k * normal` is summed through InlineSum (returned through the
-three-float constructor), which stores the copy's y after the `fstp` of z as retail does; the
-member-store `operator+` stored it before. The owner transform is the canonical
-`SoultreeObject::LocalToWorldPoint` with its returned temporary bound to a const reference.
-Track::IsInsideStrip `0x00516ef0` (class c, 1032/1042) is exact too, in Track.cpp: each
-edge test is a macro over the edge pointers (an inline helper's parameter copies made the
-second product's factor order a symbol tie-break), and the two centre points are local
-pointers, which makes `b.z - a.z` the first factor loaded on the edge to the centre as in
-MoveBox `0x00428db0` ([VC6_OPERAND_ORDER](VC6_OPERAND_ORDER.md)).
-TrackRecordDlg::ListHighScoreTracks `0x0051ffe0` (class c, 926/932) is exact too, in
-TrackRecord.cpp: the scan result held in a `more` local that the loop condition reads
-again (`int more = CurrentName(found); if (more) {...} while (more) {... more =
-NextName(found); if (more) {...}}`) makes VC6 compare it with the ebx zero
-(`cmp eax, ebx`) as retail does. `if (CurrentName(found))`, an `ok` local tested once,
-`!= 0` and `> 0` give `test eax, eax` ([VC6_ZERO_REGISTER](VC6_ZERO_REGISTER.md)).
-DrawableGridNode::DrawVisibleBlock `0x00480ad0` (class b, 395/438) is exact too, in
-Griddraw.cpp: each arm assigns all four range values and the counts are differences of
-the range records (`ranges[block].end - ranges[block - 1].end`), the form the sibling
-block walk `0x00481300` uses, not `- vertexStart`. That gives retail's eax zero and its
-esi/edi roles; about 90 placements of the zero initialisers had not.
-That block walk, DrawableGridNode::WalkSlot4Block `0x00481300` (class c, 121/216), is exact
-too, in Griddraw.cpp: the outer loop steps a row counter and names the row offset
-(`int j = row * 16;`), which keeps `i + j` grouped (`lea ecx, [edi + ebp] ; add ecx,
-table[quad]`). The `j += 16` loop its siblings `0x0047ef80` and `0x00480ad0` use, every
-order and bracketing of the three index terms and an inline `row * 16` all compile VC6's
-`mov edx, table[quad] ; add edx, edi ; add edx, ebp`; a `row << 4` local is worse.
-SoultreeObject::WorldToLocalDirection `0x004fd710` (class c, 203/205 masked) is exact too,
-in soultree.cpp: the copy is inverted with the same `InvertRigid` as its sibling
-WorldToLocalPoint, not transposed. VC6 drops the translation row that nothing reads, but
-its products were turned into IL first, so `m._11` gets its leaf before `v` is copied and
-the x row loads `v.x` first. The y row is then `v.z * m._32 + (v.x * m._12 + v.y * m._22)`
-(best of the twelve sum shapes). Optimised-away code still ages leaves: when retail's order
-needs an operand to be older, look for the computation a sibling performs and discards.
-TireBuildFrame `0x00515880` (class c, 699/703) is exact too, in src/krusty2/tire/Tire.cpp:
-y's components are read into scalars (`float yx = y.x, yy = y.y, yz = y.z;`) before the
-cross c = y x z, so all six c products load their z operand first as retail does. A dead
-read of `y.z` alone does the same; the operand orders and groupings tried before could not
-make the y leaves older than the z leaves.
-SoultreeMergeContacts `0x0043aa30` (class c, 838/845) is exact too, in CollisionPoint.cpp:
-the loop adds the contact's y into the sum through a pointer to it
-(`CollisionVec3* total = &sum; ... total->y += ...`), x and z directly. sum.y is then never
-stored directly, so `sum * (1/merged)` multiplies it component-first (`fld sum.y; fmul st(1)`)
-and x and z scalar-first, as retail does (rule 6 of
-[VC6_PATTERN_CORPUS](VC6_PATTERN_CORPUS.md)). All three through the pointer makes all three
-component-first; CollisionObject's mean idiom is inert. When one component of a
-stack aggregate takes the other x87 form, look for how that component alone was stored.
-SoultreePhysicsBaseObject slot 6 `0x0040b410` (class c, 426/432) is exact too, in
-src/reconstructed/SoultreeDrag.cpp: the scaled branch builds its product in a named
-temporary (`Vec3 scaled = scratchVector * (limit / length); *speedBudget -= charge;
-drag = scaled;`), so the budget `fsub` comes before the copy's z load as in retail.
-Subtracting before the product is worse (164/434).
-BonusObjectManager::Tick `0x0048ccc0` (class c, 1299/1308) is exact too, in
-src/reconstructed/Krusty3DObjects.cpp: the size numerator is computed into a named local
-before the length is stored (`float width = distance * targetScreenWidth; cameraDistance =
-distance; sizeFactor = width / (CameraZoom(camera) * frameWidth);`), so the camera load
-precedes `fst [esi + 0x1ec]` as in retail. VC6 does not move a load above an earlier
-store; when retail loads before a store, the load must already come first in the source.
-KrustyUI `0x004988a0` was already exact in src/reconstructed/KrustyUI.cpp (stale row).
-Camera::UpdateMatrices `0x0042ee30` (class c, 487/492) is exact too, in
-src/reconstructed/Camera.cpp: the radian field of view passed to ProjectionMatrix carries
-a `(float)` cast, as the half angle of the focal length already does. The cast emits
-nothing but is one more IL unit before the first MatrixMult, which moves its
-`sub esp, 0x40` into the slot after `mov edi, esp` as in retail. The probe-store ruler
-(k dead stores to an extern int array: one store anywhere between the ProjectionMatrix call and
-the product gives retail's order, two do not) sized the gap at exactly one unit; when a
-scheduling-only row needs k units, look for no-op casts and conversions first.
-PCCentralBikeRiderDlg::Tick `0x004d72c0` (class b, 1237/1291) is exact by the same idiom, in
-src/reconstructed/ProCircuitProcs.cpp: each D3DRMVectorRotate angle carries a `(float)` cast
-(`(float)(dx * 0.015707964f)`, `(float)(frameTime * 0.39269909f)`), which places the
-`mov edi, esp` of the by-value LookAt copy after the loads as in retail; one cast fixes one
-arm. The two casts also make DlgProcs `0x0044fae0` and SelectGamePicProcs `0x004f8820`
-exact (1235/1235, 1268/1268) with the same two casts.
-Two broad scans on 2026-11-11 closed no row. Dead initialised `int` locals (0..40) at
-function top, over about 45 rows: no row improved. Single extra compiler flags on top of
-`vc6_o2_mt`, over about 57 rows with gaps up to 15 bytes: `/Z7` dropped or replaced by
-`/Zi`/`/Zd`, `/J`, `/Zp1`-`/Zp16`, `/Gy`, `/GF`, `/Gf`, `/Oy-`, `/Op`, `/Oa`, `/Ow`, `/GB`,
-`/G4`-`/G6`, `/Gs`, `/GZ`, `/Za`, `/Ob1`, `/Ob2`, `/Oi-`, `/QIfist`, `/Ge`, `/Ox`, `/Ot`, `/Os`,
-`/MD`, `/ML`, `/GX-`, `/GR-`, `/Gi`, `/Gm`, `/Gd`, `/O1`, `/Og-`. A few partial rows gained a
-few bytes (ResourceManager `0x004e9030` `/Oa`, EcoSystem `0x00457480` `/Ow`, Terrain
-`0x005059d0` `/G6`, GR_BitString `0x00423b70` `/Ge`), but none closed and nothing else
-supports those flags for their units.
-GridNode::FindLeaf `0x00484d70` (class c, 81/90) is exact too, in
-src/reconstructed/GridNode.cpp: written as a tail call into the child (as GetCellCorners
-in the same unit is), through an index local with the child slot read twice
-(`if (!children[index]) return 0; return children[index]->FindLeaf(x, z);`). VC6
-eliminates the tail call into retail's loop with the index in eax and gridX/gridZ
-compared through ecx/edx. A child local makes VC6 reload `children` (20/93), and the
-~110 explicit walks stayed at 81. When retail loops where a sibling recursion was
-eliminated, try the recursive form with the sibling's spelling.
-DrawableGridNode::ReadNode `0x0047e600` (class c, 1605/1617) is exact in
-src/reconstructed/Griddraw.cpp: the two minimums are copied into float locals just
-before the extent products (`float minX = data->gridMinX; ... cell * minX`), so they
-are the newer leaves and load first; the copies fold away. MultiPlayerDlg::AddChatLine
-`0x004f3720` (class b, 92/380) is exact in src/reconstructed/SelectGamePicProcs.cpp:
-the name lookup is its own early return ahead of the system/player split, which gives
-VC6 retail's flow graph before jump threading. PoseRotation `0x004a7fd0` (class c, 1097/1121) is exact
-in its sample through the function-local definition count (docs/VC6_OPERAND_ORDER.md 2.4).
-FileStream::Write `0x004618e0` and CheckHeader `0x00460db0` are exact in
-src/reconstructed/FileStream.cpp: the file handle is read into a `FILE* file` local and
-passed to the calls, which shifts VC6's scratch-register rotation to retail's.
-ToolTip::ShowControlToolTip `0x00486b10` is exact in src/reconstructed/GUIManager.cpp
-through a POINT copy then `position.y += 16` in the pointer branch.
-EventManager::LeaveRaceForMenu `0x0045e710` (inline `EnableToolTips` setter) and
-HandleReceivedMessage `0x004afa90` (a `sender` local before the SendRaw arguments and
-a `message` pointer held across EnterCriticalSection) are exact by the same rotation lever.
-CollisionObject::HullVsHull `0x00436720` (class c, 936/962) is exact in
-src/krusty2/collision/CollisionObject.cpp: the contact normal is copied by value into a
-`normal` local and all three rotations go through the one inline helper, which changes
-leaf age and the register base. A sweep of initialised-local counts (k = 0..15) across
-about 90 physics, race and camera rows is flat for most; where it varies it is mostly
-period 8 and never fixes scheduling (push order, `sub esp`, store placement).
-ChatOverlay::CollectRacers `0x0051d730` (class b, 214/510 masked) is exact in
-TrackOverlay.cpp: both `NameOverlay::Create` calls read the render context in place
-(`(RenderTarget*)renderContext`). An inline accessor in an argument list is loaded ahead
-of the other arguments; the member read gives the natural right-to-left interleaving.
-The same session took UIDropDownList::LayoutParts `0x0047a400` to 887/962 (use the shared
-value first, then `scroll.bottom = list.bottom - 2`) and UIListBox::ButtonDown
-`0x00477e90` to 320/342 (`rect.bottom = rect.top + GetRowHeight(row)` with no height local).
-Vehicle::ApplyBodyContactImpulse `0x005265d0` (class b, 405/555) is exact in
-src/krusty2/vehicle/Vehicle.cpp: the solver call is written once per `crashState` arm, as in
-the sibling ApplyStaticContactImpulse. A `c ? &a : &b` argument is evaluated whole ahead of the
-pushes; retail tests first and picks the address with `lea/jne/lea` in place. A
-`ProCircuit* circuit` local inside the pro-circuit block takes CreatePodiumScene `0x0045d480`
-to 4167/4247, and a 0-based `slot` place loop with `position` declared at the top of the body
-to 4198/4247.
-Compiler flags (s21, `MCM2_EXTRA_FLAGS` of `tools/rank_near_misses.py`): EcoSystem `0x00456890` and `0x00457ed0`,
-Griddraw `0x0047e600`, CacheTexture `0x005102d0`, ResourceManager `0x004e9030`,
-TextService `0x0050ba00` and the FollowCamera constructor `0x00462ee0` are unchanged
-with `/G3`, `/G4`, `/G5`, `/Ox` or `/Ob2`, and unchanged or worse with `/Oy-`, `/Op`,
-`/QIfist`, `/Oa` or `/Ow`; `/G6` is worse (`0x00456890` 356 -> 260). In Git Bash set
-`MSYS_NO_PATHCONV=1`, or the `/` flags are rewritten into paths and silently ignored.
-`/Oa` and `/Ow` cut the instruction diffs of GR_BitString `0x00423b70` and FileStream Seek
-`0x00461340`. They are not per-unit flags. Both break exact functions of the same unit,
-and `0x00423b70` reloads a mask after a pointer store, a load both flags drop. See
-[per-unit optimisation flags](VC6_MATCHING.md#per-unit-optimisation-flags).
-KrustyBike's constructor `0x0048fa60` (class c, 472/532) is exact too, in
-src/krusty2/vehicle/KrustyBike.cpp: VC6 fills the load delay of a struct copy with the two
-stores that sit a fixed number of statements before the end of the block, not the next
-two. Writing the two stores retail hoists (+0x11b8/+0x604) at that position (after
-nextLapGate) reproduces retail; the earlier attempts kept them next to the copy.
-Re-measured 2026-11-14 for this constructor, and the claim holds here: with the pair at
-ten other places in the block VC6 always hoists the two statements that have 31 and 30
-statements after them, whatever they are; removing one statement after that position
-(an int, byte or float store, or a whole Vec3 copy, each counts one) moves the pick one
-statement down, and removing one between the copy and the pair does not move it.
-Vehicle's constructor `0x005257a0` (693 to 734/745 with the same move) does not follow
-the rule: there the pair lands in the copy from 66 different positions (see the comment
-above it in Vehicle.cpp). So measure before relying on the count: move the pair, or drop
-a late statement, and look at which two stores sit inside the copy.
+Counts: a 2, b 94, c 68, total 164.
 
-DrawableCube::LoadTexturesAndCoords `0x0043e0b0` (class c, 30/352) is exact too, in
-CubeDraw.cpp: a per-face running cell index (`int index = 0` per face, `index++` with
-the column) and direct `s_cellVertices[face][index][k]` stores give retail's row-exit
-pointer; every cell-pointer form folded the row away. The same counters take
-BuildFaceGeometry `0x0043dc60` from 121/1064 to 1100/1104.
-BuildFaceGeometry `0x0043dc60` (class c, 1100/1104) is exact too, in
-CubeDraw.cpp: the column coordinate is one named local,
-`int x = column * 128 - 256;` at the top of the loop body, and the two faces that need
-the mirrored value use `-x`. VC6 still strength-reduces `x` and `-x` into two induction
-variables, but spills `-x`'s first, as retail does; every spelling of the two expressions
-written out per case gives the other order. Naming the mirrored value instead, both
-values, or the row coordinate too is equal or worse. When two induction-variable spills
-of mirrored expressions swap, name one of them and negate it for the other.
-Scene::ReadStaticModels `0x004ecd60` (class c, 4534/4536) is exact too, in
-src/reconstructed/SceneManager.cpp: `count` is declared at function scope and
-cleared (`count = 0;`) with the other counters at the top, so its leaf is older than the
-element offset's and the name terminator adds it last (`add edx, ebx` then the count).
-A block-local `int count = ...` at its first use, an uninitialised function-scope
-declaration, or clearing `length` instead do not. The same early clear (`remap = 0;`)
-fixes the reload order in GatherModelTriangles `0x0042c260`. When an integer
-`[base + index]` or add has its operands the other way round, give the younger local an
-early assignment at the top of the function (docs/VC6_OPERAND_ORDER.md 1.2).
-ChatOverlay::DrawNameTag `0x0051e3f0` (class b, 966/974) is exact too, in
-TrackOverlay.cpp: the growing arm of the width test ends with its own
-`SelectObject(dc, font); return;` and the clamp store follows the `if`. VC6 tail-merges
-the duplicated epilogue, so that branch's bytes do not change, but the arm is no longer
-the last block in source order before the next branch, and the scratch-register rotation
-(eax, ecx, edx in turn per temporary) enters that branch one register later. The
-positions block also reads `racers[index]->position` without a block-local pointer. When
-every register after an if/else is one rotation step off, change which arm comes last.
-BikeRace::AimCamera `0x0041eb20` (class c, 1699/1710) is exact too (in BikeRace.cpp): the camera view's inline
-`TargetShadowCaster` (BikeRace.h) stores `shadowCaster = caster` before
-`isSettled = 0`, as its two siblings store their target first. VC6 emits the 0x274 store
-ahead of the 0x38c one for both orders, so the arm that calls the inline matched either
-way; the difference showed only in the next arm, whose temporaries start one rotation step
-later when the argument's store is the inline's first statement. When an arm is one step
-off and nothing in it moves, look at the statement order of an inline expanded in the arm
-before it, even if that arm already matches.
-TextService::LayoutText `0x0050ba00` (class b, 770/802) is exact too, in TextService.cpp:
-the glyph cell's extents go through file-local inline helpers (`RectWidth(cell) * 255.0f`),
-not `(cell.bottomRight.x - cell.topLeft.x) * 255.0f`. Two vertex stores slipped one place
-in VC6's scheduling window; a dead-store ruler showed retail's block holds one more IL
-tuple ahead of the vertex stores, and the inlined accessor supplies it without code (the
-helpers declared but unused change nothing). As Rectangle2D members the function is exact
-too, but the header's two extra declarations move BikeRace::CreateRacers. When a long
-store run is scheduled one slot off and the ruler says one tuple is missing, look for an
-accessor the original probably called.
-Wrecker slot 10 `0x005306e0` (class c, 4174/4178) is exact too, in wrecker.cpp: the
-carry-over's rigid inverse (`WreckerInvertRigid`) reads the translation into scalars
-(`float x = m->_41, y = m->_42, z = m->_43;`) before the negated dots, as soultree.cpp's
-InvertRigid does. The copies emit nothing; they are three more local symbols ahead of the
-first product, and VC6 orders the equal-cost terms of `relative._23` by that count (two
-dead ints in the helper, or one pointer copy per WreckerStep expansion, do the same; two
-to seven dead ints in the body of Tick give the term order but move the hitCenter loop).
-Locals of an inline helper and locals of the caller body do not count alike here: when a
-count lever works only as dead locals, try the helper forms the codebase already uses.
-DebugOverlay::LoadFont `0x00447a00` (class b, 463/980 in the unit) is exact too: the
-`goto failed` label moved into the last failure arm (docs/DEBUGOVERLAY.md). When retail's
-shared epilogue follows the success return and an early failure has its own `xor`, put the
-goto target inside the final failure arm.
+When a row closes, delete it and update the counts; its lesson goes to the
+unit doc and, if it generalises, to the
+[source-shape levers](VC6_MATCHING.md#source-shape-levers) of
+VC6_MATCHING.md. `tools/rank_near_misses.py` ranks these rows by how much
+code really differs; `tools/rebuild_coverage.py` and
+`tools/reference_diff.py` also read the table below.
 
 | TU | VA | score | class | what differs |
 |---|---|---|---|---|
@@ -475,16 +218,15 @@ differences.
 A sample compiled with only the headers can differ from the same body
 compiled inside its unit (`#include "../../src/reconstructed/X.cpp"` at the
 top of the sample); the cause is not isolated, the differences show in tail
-merging, block placement and epilogue copies. Game `0x00467b70` (406 -> 761, now exact),
+merging, block placement and epilogue copies. Game `0x00467b70` (406 -> 761),
 Wrecker `0x005329e0` (763 -> 1200, with the unit's own vector operators
 instead of copies) and PCControlInterface slot 3 `0x004bf4f0` (43 -> 76 inside
-ControlInterface.cpp, now exact in PCControl.cpp) were measured that way. Every other sample that did not include its unit was
-also compiled inside it (2026-10-12 scan, duplicate statics and helpers
-removed): no other function's bytes changed except PCAudio `0x004bc6b0` (now
-exact in PCAudio.cpp), EcoSystem `0x00457480` (its row is already measured in
-the unit) and
-CarProcedural slot 10 `0x0042fd80` (221 -> 211, worse); those samples keep
-their header includes.
+ControlInterface.cpp) moved that way; all three now live in their units, the
+first and last exact. A scan of every sample that did not include its unit
+(2026-10-12, duplicate statics and helpers removed) changed no other
+function's bytes except PCAudio `0x004bc6b0` (now exact in PCAudio.cpp),
+EcoSystem `0x00457480` (its row is measured in the unit) and CarProcedural
+slot 10 `0x0042fd80` (221 -> 211, worse).
 
 ## Reproduction
 
@@ -499,3 +241,15 @@ slot map is a permutation (retail may merge two candidate slots into one),
 slots differ too, **c** otherwise. Operand swaps between two frame slots
 inside one instruction pair (`fld [a]; fadd [b]` against `fld [b]; fadd
 [a]`) are operand order, not slots, and stay in **c**.
+
+The score column (strict, relocations resolved) and the ranking:
+
+```bash
+PYTHONPATH=. python tools/match_one.py SRC 0xVA SIZE [SYMBOL_SUBSTRING]
+python tools/rank_near_misses.py --json work/rank.json --md work/rank.md
+MCM2_EXTRA_FLAGS=/Oa python tools/rank_near_misses.py --json work/rank-oa.json --work work/rank-oa
+python tools/decl_shift_scan.py SRC BINDINGS --kmax 63   # the declaration-shift scan above
+```
+
+In Git Bash export `MSYS_NO_PATHCONV=1` first, or `/` flags are rewritten into
+paths and silently ignored.

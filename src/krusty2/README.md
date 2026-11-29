@@ -192,8 +192,8 @@ canonical Wrecker declaration, see docs/BIKE_WRECKER_CONNECTIONS.md); the Bike.c
 
 The CollisionFileStream constructor 0x460d10 and destructor 0x460d60 are now bound as the
 direct call targets of 0x00432800 (a 0x134-byte object from `new(__FILE__, 0x12f)`, opened
-with "rb" by 0x460f50 and read through 0x461640, the same file object other areas call
-SoultreeFile / TreeFile); 0x00432800 is strict exact with them.
+with "rb" by 0x460f50 and read through 0x461640, the same `FileStream` other areas use; `CollisionFileStream` is a typedef of it,
+collision/CollisionObject.h); 0x00432800 is strict exact with them.
 
 ## Gate
 

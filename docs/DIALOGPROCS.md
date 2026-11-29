@@ -18,8 +18,8 @@ The members inherited from UIDialog (+0x2c `parentDialog`, +0x30
 `dialogBackground`, ...) come from UIDialog.h's 0x7f58-byte layout
 ([GAMEUI.md](GAMEUI.md)); the derived classes declare only their own members
 from +0x7f58 (`samples/gameui/UIDialogLayoutProbe.cpp` checks their sizes).
-The procedures stay `UnknownVirtualSlot29`, overriding UIDialog's virtual
-slot 29 (so they mangle as `UAE`); other names are provisional.
+The procedures are `HandleEvent`, overriding UIDialog's virtual slot 29
+(so they mangle as `UAE`); the names are provisional.
 
 **InGameProcs.cpp** (`0x004886e0..0x0048963b`). Evidence: the `__FILE__`
 literal at `0x0056c5cc` (xref `0x00488928`). It starts where GUIManager.cpp

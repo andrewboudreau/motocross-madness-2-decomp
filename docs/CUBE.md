@@ -53,6 +53,10 @@ Exact:
 The geometry builder `0x0043dc60` (1104 of 1104 bytes, switch table
 included) is in CubeDraw.cpp with its calibration case. The column coordinate
 is one local (`int x = column * 128 - 256;`) and the mirrored faces use `-x`.
+VC6 still strength-reduces `x` and `-x` into two induction variables, but
+spills `-x`'s first, as retail does; every spelling of the two expressions
+written out per case gives the other order (1100/1104). Naming the mirrored
+value instead, both values, or the row coordinate too is equal or worse.
 
 The texture coordinates `0x0043e0b0` match in CubeDraw.cpp. Both functions
 walk the cells with a running index that is not reset per row

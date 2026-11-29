@@ -11,6 +11,7 @@ WorldToLocalDirection is strict exact in `src/krusty2/soultree/soultree.cpp`.
 | SetMatrixIn | `0x004fb8c0` | 1096 / 1096 | 1075/1096: one lea/push of the first transpose argument scheduled two x87 instructions early |
 | SetAxesIn | `0x004fc050` | 1171 / 1171 | Strict exact in the sample (one `x` local for both cross products) |
 | TransposeRotation3x3 | `0x004fefb0` | 41 / 41 | Strict exact helper, unchanged |
+| GetWorldBounds | `0x004fe8a0` | 618 / 618 | Strict exact in `soultree.cpp` (per-row sum shapes, below) |
 
 The class is confirmed by SoultreeObject RTTI, its two vtable writes and the
 `+0/+0xc` base offsets. Attribution of these nonvirtual methods follows the
@@ -26,7 +27,14 @@ through the x86 hidden result buffer. VC6 removes the inverse's translation row,
 which nothing reads, so the code is a transpose of the rotation. The removed
 products still decide retail's x87 load order: the `m._11` leaf is created before
 `v` is copied, so the x row loads `v.x` first. The y row groups its x and y
-products.
+products (`v.z * m._32 + (v.x * m._12 + v.y * m._22)`, the best of the twelve
+order-and-grouping shapes of a three-term sum).
+
+GetWorldBounds writes the centre's x row flat (`c.x * _11 + c.y * _21 + c.z *
+_31 + _41`) while the y and z rows group their last two products; that moves
+`pop esi` before the a[2][2] store as in retail. Grouping all three rows alike
+does not; a per-row sweep of the twelve sum shapes found the mixed form. The
+other source shapes it needs are in its status comment in `soultree.cpp`.
 
 SetMatrixIn delegates to SetLocalMatrix when the frame is the node itself.
 Otherwise it converts the caller's matrix in place through a nonnull frame,
@@ -54,6 +62,13 @@ is axisY cross axisZ. For `frame == this`, it multiplies by the previous local
 matrix and returns after invalidation. Other frame/parent paths restore the
 saved local translation before invalidating. This distinction and the mutation
 order are retained from the full decoded retail body.
+One `Vec3 x` at the block's scope holds the orthogonalising cross product and
+later row 0, where an earlier candidate had a separate `normal` in the
+orthogonalize block (1137/1171 with the same instructions). Retail keeps the
+two in one 12-byte slot and every call result in another; blocks, inline
+helpers and scope changes did not make VC6 colour two locals that way, the
+reused variable does. BikeAI `0x0040e510` needed the same lever
+([BIKEAI](BIKEAI.md)).
 
 ## Functional build review
 

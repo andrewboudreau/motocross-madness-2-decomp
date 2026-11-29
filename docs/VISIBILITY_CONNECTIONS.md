@@ -12,7 +12,7 @@ or establish that the game can render a frame.
 | `CubeVisibilityClipperView::CanFaceCamera` | `VisibilityClipper::TestDot` | `0x52f140`, 72 bytes | same caller; `0x43e3c1` |
 | `CubeVisibilityClipperView::IsQuadOnScreen` | `VisibilityClipper::CullQuad` | `0x52f4d0`, 155 bytes | same caller; `0x43e46e` |
 | `FollowCameraVisibilityClipperView::ProjectPoint` | `VisibilityClipper::ProjectPoint` | `0x52f340`, 389 bytes | `FollowCamera::SteerToKeepPointsOnScreen`, 780 bytes; `0x463754` |
-| `OverlayVisibilityClipperView::ProjectPoint` | same `ProjectPoint` | same 389 bytes | `NameOverlay::UnknownVirtualSlot14`, 654 bytes; `0x519300` |
+| `OverlayVisibilityClipperView::ProjectPoint` | same `ProjectPoint` | same 389 bytes | `NameOverlay::Render3D` (slot 14), 654 bytes; `0x519300` |
 
 `CullQuad` calls the existing complete 234-byte `CullPolygon` at `0x52fac0`.
 All five provider bodies and the three affected callers remain strict with

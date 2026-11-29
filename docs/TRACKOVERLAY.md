@@ -114,7 +114,11 @@ moved in with them and are exact calibration cases now:
 - `0x0051e3f0` (draws one name tag, 974 bytes): the growing arm of
   the width test returns through its own `SelectObject(dc, font)` and the
   positions block reads `racers[index]->position` directly; both move the
-  scratch-register rotation, not the instruction shapes. See
+  scratch-register rotation, not the instruction shapes. VC6 tail-merges the
+  duplicated epilogue, so that arm's bytes do not change, but the arm is no
+  longer the last block in source order before the next branch, and the
+  eax/ecx/edx rotation enters that branch one register later (966/974
+  before). See
   [CHAT_NAME_TAG_DRAW.md](CHAT_NAME_TAG_DRAW.md) for the shared flag at
   `0x68a444`, the actual CRT and finite native evidence.
 - `0x0051d730` (racer name tags, 586 bytes): both `Create` calls read
@@ -181,7 +185,7 @@ All four agree with retail under `tools/emu_diff.py` (`radar_draw_racers`,
   retail's frame only with one SIZE at function scope and one in the other
   branch.
 - 0x00519e10 needs the limit in a float local:
-  `float limit = ...field_0x140 * 60.0f; f(limit - (a * 60.0f + b));`.
+  `float limit = ...timeLimitMinutes * 60.0f; f(limit - (a * 60.0f + b));`.
 - `x / 180.0f` compiles to a multiply by the reciprocal constant
   (0x0055076c).
 - Zeroing an array with a for-loop gives the retail `rep stosd` with

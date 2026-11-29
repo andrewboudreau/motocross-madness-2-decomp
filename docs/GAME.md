@@ -79,6 +79,12 @@ slot 32 allows, it then creates:
   under the "DebugOverlay" memory tag);
 - the "AllowFreezeCamera" setting, stored into bit 0 of +0x2d4.
 
+CreateObjects is exact in `Game.cpp`. Retail's registry check compares
+`type` (`type == REG_DWORD`) where an earlier candidate read `size`: the
+"use-count change" `tools/frame_layout.py` proposed for that slot was a
+different variable in the same instruction, not an extra reference. Check
+which variable retail's instruction addresses before adding uses.
+
 With the TestKey bit, holding the grave key (DIK 0x29) satisfies keyboard
 modifier 0x80 (`KeyboardDevice::ModifierHolds`). Game slot 14 maps
 control 0x20 (D) with that modifier to the overlay: grave+D shows it and then

@@ -804,21 +804,23 @@ To match the bytes, it must be compiled by RC 5.00.1641 / CVTRES 5.00.1735.
 
 | Measure | Count |
 |---|---:|
-| distinct `extern` variable names declared in `src/` | 221 |
-| of those, with no file-scope definition in any `src/*.cpp` (regex check) | **159** |
-| distinct game-global addresses bound by `src` objects (`?g_*`, `_g_*`, `_s_*`, `_k*`, ...) | 335 (364 symbols) |
-| bound names with no `src/` definition | 88 |
-| retail addresses bound under several names | **14** |
+| distinct `extern` variable names declared in `src/` | 224 |
+| of those, with no file-scope definition in any `src/*.cpp` (regex check) | **73** |
+| distinct game-global addresses bound by `src` objects (`?g_*`, `_g_*`, `_s_*`, `_k*`, ...) | 403 (417 symbols) |
+| bound names with no `src/` definition | 7 |
+| retail addresses bound under several names | **4** |
 
-The 159 undefined names include the GUIDs (`IID_*`, `GUID_*`, `DPSPGUID_*`, ...),
+The 73 undefined names are mostly the GUIDs (`IID_*`, `GUID_*`, `DPSPGUID_*`, ...),
 which need an `INITGUID` unit.
 
-The worst alias is 0x0056e26c, bound under 9 names with different types:
-`g_TrackGame`, `g_gameContext`, `g_terrainGame`, `g_soultreeStats`,
-`g_profiler`, ... `MSZoneInterface.cpp` defines it as
-`TrackGame* g_TrackGame = &g_TrackGameInstance;`, and the others are
-`extern` aliases. A link resolves each of the 14 aliased addresses only if
-there is one name and one definition. The lists are in `globals.json`.
+The four aliased addresses are the vector constants 0x00689c00/10/20/60, bound
+both as `kVec3ZAxis`/`kVec3Zero`/`kVec3XAxis`/`kVec3YAxis` and as
+`s_UnknownVector689cNN`. 0x0056e26c is bound only as `g_TrackGame`, which
+`MSZoneInterface.cpp` defines as `TrackGame* g_TrackGame = &g_TrackGameInstance;`
+([TRACKGAME_GLOBAL](TRACKGAME_GLOBAL.md)). A link resolves each aliased address only if
+there is one name and one definition. The lists are in `globals.json`
+(`python tools/rebuild_data_coverage.py --no-code-refs`, written under
+`analysis/rebuild_data_coverage/`).
 
 Each missing definition needs:
 
@@ -870,7 +872,7 @@ Vtables, RTTI and EH tables are skipped. Binding evidence: 3,035 bindings,
   copy in `Group6_TerrainShadow.cpp` (since retired) was a second global with a dynamic
   initializer (zero in the load image). The sample now calls
   `g_visibilityClipper` itself, so neither the copy nor an alias remains.
-- Size checks: `s_g3TrickFrame` (128 B, which reaches into `s_kbTimeTo60Armed`)
+- Size checks: `s_kbTrickFrame` (128 B, which reaches into `s_kbTimeTo60Armed`)
   is the documented chained-trick overread. No bound table
   is shorter than retail's extent, apart from `kbSecondsPerMillisecond`, whose
   tail is the next object.

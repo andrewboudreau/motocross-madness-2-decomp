@@ -67,7 +67,11 @@ against retail, 600 runs with 0 mismatches):
 - `0x0041eb20` (`AimCamera`, camera target): exact, 1710 of 1710 bytes
   (calibration case). The view's inline `TargetShadowCaster` stores
   `shadowCaster` before `isSettled`. With the other order, the scene-object
-  branch's scratch registers were one rotation step off.
+  branch's scratch registers were one rotation step off (1699/1710). VC6
+  emits the 0x274 store ahead of the 0x38c one for both orders, so the arm
+  that calls the inline matched either way; the difference showed only in the
+  next arm, whose temporaries start one rotation step later when the
+  argument's store is the inline's first statement.
 - `0x0041f1d0` (`NextCameraTarget`): 313 of 881 bytes (887-byte candidate;
   linked 0.829). Control flow, the three branches and the shared tail call
   `AimCamera(caster)` are retail's (the caster flag lives in the dead

@@ -1628,7 +1628,7 @@ contact-patch dot regrouped `x+y+z` (8 of 200), the tire and shock cross
 products' arguments swapped (36 and 26 of 120), `TestModelAgainst` with
 `case 5` (18 of 120), `KrustyBike::SimulateFrame` with the frame limit 0x1488
 (4 of 120), `PathSteeringDirection` without its `fabs` (16 of 200),
-`PayOutRace` capped by the repair percentage (52 of 120), `LookupCell`'s z
+`PayOutRace` capped by the repair percentage (52 of 120), `GridNode::FindLeaf`'s z
 compared as `unsigned short` (16 of 200), the projective y divided by `1/w`
 (46 of 120), `LightVertices`' rounding offset `+0.5` (8 of 300),
 `ReceiveMessages` with `size > 4` (38 of 120), `DispatchMessages` with
@@ -2113,8 +2113,8 @@ and UpdateForceFeedback (1). So the body moved to
 compiles it with `/QIfist` (`config/game_build.json` `candidate_sources`),
 and the canonical definition was removed. The sample rounds with
 `FistpFloatToIntChecked`. The argument is
-`(0.75 - steerValue) * 3.99 - 0.5`, and no range argument bounds
-`steerValue`, so out-of-`int` values must store 0x80000000 as retail's 32-bit
+`(0.75 - steerAxis->smoothedValue) * 3.99 - 0.5`, and no range argument bounds
+`steerAxis->smoothedValue`, so out-of-`int` values must store 0x80000000 as retail's 32-bit
 fistp does.
 
 The full extent was checked against the retail disassembly. This includes the

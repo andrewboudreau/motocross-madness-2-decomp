@@ -160,6 +160,23 @@ Only units with no flag-sensitive exact function stay open (67 for `/Oa`), and
 nothing there favours a flag. Ruling a flag out assumes each exact function's
 source is the original shape. That is strong, not proof.
 
+Other single flags on top of `vc6_o2_mt` closed no near miss either. Over
+about 57 rows with gaps up to 15 bytes (2026-11-11): `/Z7` dropped or replaced
+by `/Zi`/`/Zd`, `/J`, `/Zp1`-`/Zp16`, `/Gy`, `/GF`, `/Gf`, `/Oy-`, `/Op`, `/Oa`,
+`/Ow`, `/GB`, `/G4`-`/G6`, `/Gs`, `/GZ`, `/Za`, `/Ob1`, `/Ob2`, `/Oi-`, `/QIfist`,
+`/Ge`, `/Ox`, `/Ot`, `/Os`, `/MD`, `/ML`, `/GX-`, `/GR-`, `/Gi`, `/Gm`, `/Gd`,
+`/O1`, `/Og-`. A few rows gained a few bytes (ResourceManager `0x004e9030`
+`/Oa`, EcoSystem `0x00457480` `/Ow`, Terrain `0x005059d0` `/G6`, GR_BitString
+`0x00423b70` `/Ge`), but none closed and nothing else supports those flags for
+their units. A later scan (s21, `MCM2_EXTRA_FLAGS`) left EcoSystem `0x00456890`
+and `0x00457ed0`, Griddraw `0x0047e600`, CacheTexture `0x005102d0`,
+ResourceManager `0x004e9030`, TextService `0x0050ba00` and the FollowCamera
+constructor `0x00462ee0` (then all near misses) unchanged with `/G3`, `/G4`,
+`/G5`, `/Ox` or `/Ob2`, unchanged or worse with `/Oy-`, `/Op`, `/QIfist`, `/Oa` or
+`/Ow`, and worse with `/G6` (`0x00456890` 356 -> 260). In Git Bash set
+`MSYS_NO_PATHCONV=1`, or the `/` flags are rewritten into paths and silently
+ignored.
+
 ```bash
 export MSYS_NO_PATHCONV=1   # Git Bash: keep / flags
 python tools/unit_flag_matrix.py src/reconstructed/FileStream.cpp --flags "/Oa" --flags "/Ow"
@@ -562,6 +579,143 @@ unknown type errors.
 At the end of every slice, regenerate analysis artifacts, run the static/native
 tests and the authoritative gate, then update this section with exact counts and
 remaining uncertainty. Generated `analysis/` and `work/` reports stay untracked.
+
+## Source-shape levers
+
+Shapes that closed near misses, by the symptom they fixed. Each reproduced
+retail's bytes in the function named; that the original source was written
+that way is inferred from the bytes, not confirmed. The linked unit docs and
+status comments hold the details and the forms that did not work; the general
+rules are in [VC6_FRAME_LAYOUT](VC6_FRAME_LAYOUT.md) (slots),
+[VC6_OPERAND_ORDER](VC6_OPERAND_ORDER.md) (operand order, register rotation,
+definition counts), [VC6_PATTERN_CORPUS](VC6_PATTERN_CORPUS.md) (x87 forms),
+[VC6_ZERO_REGISTER](VC6_ZERO_REGISTER.md) and [VC6_SHRINK_WRAP](VC6_SHRINK_WRAP.md).
+Current near misses are listed in [NEAR_MISS_INDEX](NEAR_MISS_INDEX.md).
+
+Before changing the source:
+- Check which variable retail's instruction addresses before adding the uses
+  `tools/frame_layout.py` proposes. In Game::CreateObjects `0x00467b70` the
+  proposed use-count change was `type` read where the candidate read `size`
+  ([GAME](GAME.md)).
+- Measure inside the canonical unit, not only with the headers
+  ([NEAR_MISS_INDEX](NEAR_MISS_INDEX.md#measuring-inside-the-canonical-unit)).
+- Extra flags and dead initialised locals closed no row in broad scans
+  ([per-unit optimisation flags](#per-unit-optimisation-flags),
+  [VC6_OPERAND_ORDER](VC6_OPERAND_ORDER.md) 2.4).
+
+Frame slots:
+- Class (a) slot differences were homes in dead argument slots, which VC6
+  hands out in the order of the arguments' first use in the source (Cube
+  `0x0043d230`, GUIManager::SetUp `0x004853b0`, SphereInFrustum `0x0052fbb0`;
+  VC6_FRAME_LAYOUT fact 9).
+- A slot order the scan calls "differs" can come from a reference VC6
+  duplicates into branches: the LOGFONT face-name address written in both
+  branches raises its uses per byte (TrackOverlay loader `0x005194b0`,
+  [TRACKOVERLAY](TRACKOVERLAY.md)).
+- Two named vectors with disjoint lives in one retail slot, and the
+  temporaries apart: one reused variable (SoultreeObject::SetAxesIn
+  `0x004fc050`, [SOULTREE_TRANSFORMS](SOULTREE_TRANSFORMS.md)). A named local
+  that VC6 packs into a dead argument slot while retail has it in a frame slot
+  is the same sign (BikeAI `0x0040e510`, [BIKEAI](BIKEAI.md)).
+- Only displacement sizes differ: read the `/FAs` symbol table for which
+  sibling-block locals share a slot, then move one block's output to the
+  enclosing scope (RunSteps `0x00502f60`,
+  [PHYSICS_VALIDATION](PHYSICS_VALIDATION.md); VC6_FRAME_LAYOUT fact 4).
+
+x87 operand and term order:
+- Retail loads the newer leaf first. Local pointers to the point (MoveBox
+  `0x00428db0`, Track::IsInsideStrip `0x00516ef0`), scalar copies taken just
+  before the product (TireBuildFrame `0x00515880`, DrawableGridNode::ReadNode
+  `0x0047e600`) and an early assignment of the younger integer local at the
+  top of the function (Scene::ReadStaticModels `0x004ecd60`,
+  GatherModelTriangles `0x0042c260`) set the age (VC6_OPERAND_ORDER 1.2).
+- Optimised-away code still ages leaves. When retail needs an operand to be
+  older, look for the computation a sibling performs and discards
+  (WorldToLocalDirection `0x004fd710` inverts with its sibling's InvertRigid).
+- Equal-cost sum terms: sweep the twelve shapes (orders x groupings) per row;
+  grouping all rows alike can miss (SoultreeObject::GetWorldBounds
+  `0x004fe8a0`).
+- One component of a stack aggregate in the other x87 form: look for how
+  that component alone was stored (SoultreeMergeContacts `0x0043aa30`,
+  VC6_PATTERN_CORPUS rule 6). A copy's y stored after the z `fstp`: sum
+  through a helper that returns through the three-float constructor
+  (SoultreeRefreshContacts `0x0043ad80`, src/krusty2/collision/README.md).
+- A term order that follows a count of local definitions: name values the
+  function really uses before the expression (PoseRotation `0x004a7fd0`,
+  VC6_OPERAND_ORDER 2.4). Locals of an inline helper and of the caller body do
+  not count alike; when a count lever works only as dead locals, try the
+  helper forms the codebase already uses (Wrecker slot 10 `0x005306e0` reads
+  the translation into scalars as soultree.cpp's InvertRigid does,
+  [WRECKER](WRECKER.md)).
+
+Scheduling:
+- VC6 does not move a load above an earlier store. When retail loads before
+  a store, the load must come first in the source: name the value before the
+  store (BonusObjectManager::Tick `0x0048ccc0`,
+  [KRUSTY3DOBJECTS](KRUSTY3DOBJECTS.md); slot 6 `0x0040b410` through a named
+  temporary, [SOULTREE_DRAG](SOULTREE_DRAG.md)). For a compare retail places
+  after a store, store into the member and test the member (Vehicle
+  DeflectVelocity `0x005281b0`, [PHYSICS_VALIDATION](PHYSICS_VALIDATION.md)).
+- A scheduling-only difference that a dead-store ruler sizes at k IL units
+  (k dead stores to an extern int array): look for no-op casts and
+  conversions first, then for accessors the original probably called.
+  `(float)` casts closed Camera::UpdateMatrices `0x0042ee30`
+  ([CAMERA_UPDATE](CAMERA_UPDATE.md)), PCCentralBikeRiderDlg::Tick
+  `0x004d72c0` ([PROCIRCUIT](PROCIRCUIT.md)), DlgProcs `0x0044fae0` and
+  SelectGamePicProcs `0x004f8820`; `RectWidth(cell)` closed
+  TextService::LayoutText `0x0050ba00` ([TEXTSERVICE](TEXTSERVICE.md)).
+- The load delay of a struct copy is filled with stores a fixed number of
+  statements before the end of the block in KrustyBike's constructor
+  `0x0048fa60`, but not in Vehicle's `0x005257a0`; measure before relying on
+  the count ([PHYSICS_VALIDATION](PHYSICS_VALIDATION.md)).
+- An inline accessor in an argument list is loaded ahead of the other
+  arguments; a member read gives the natural right-to-left interleaving
+  (ChatOverlay::CollectRacers `0x0051d730`, [TRACKOVERLAY](TRACKOVERLAY.md)).
+- A `c ? &a : &b` argument is evaluated whole ahead of the pushes; retail's
+  in-place `lea/jne/lea` comes from one call per arm
+  (Vehicle::ApplyBodyContactImpulse `0x005265d0`).
+
+Register choice:
+- VC6 hands expression temporaries eax, ecx and edx in turn, in source
+  order. A member read into a named local and passed on takes no turn
+  (FileStream::Write `0x004618e0` and CheckHeader `0x00460db0`,
+  [FILESTREAM](FILESTREAM.md); ToolTip::ShowControlToolTip `0x00486b10`;
+  HandleReceivedMessage `0x004afa90`, [NETTHREAD](NETTHREAD.md)), and so does
+  an inline setter (EventManager::LeaveRaceForMenu `0x0045e710`,
+  [EVENTMANAGER](EVENTMANAGER.md)).
+- Every register after an if/else one rotation step off: change which arm
+  comes last (ChatOverlay::DrawNameTag `0x0051e3f0`, an arm ending in its own
+  `SelectObject(dc, font); return;`).
+- An arm one step off with nothing in it moving: check the statement order
+  of an inline expanded in the arm before it, even if that arm already
+  matches (BikeRace::AimCamera `0x0041eb20`, [BIKERACE](BIKERACE.md)).
+- Register roles that follow the expression form: write counts as a sibling
+  does (`ranges[block].end - ranges[block - 1].end`,
+  DrawableGridNode::DrawVisibleBlock `0x00480ad0`, [GRIDDRAW](GRIDDRAW.md));
+  compare with the zero register through a flag local the loop condition reads
+  again (TrackRecordDlg::ListHighScoreTracks `0x0051ffe0`,
+  [TRACKRECORD](TRACKRECORD.md)).
+- Index arithmetic: a named row offset keeps `i + j` grouped (`int j = row *
+  16;`, DrawableGridNode::WalkSlot4Block `0x00481300`); when two mirrored
+  induction-variable spills swap, name one and negate it for the other
+  (BuildFaceGeometry `0x0043dc60`, [CUBE](CUBE.md)); a running cell index
+  gives retail's row-exit pointer (LoadTexturesAndCoords `0x0043e0b0`).
+- A by-value copy of an operand and one inline helper for every use change
+  leaf age and the register base together (CollisionObject::HullVsHull
+  `0x00436720`, VC6_OPERAND_ORDER).
+
+Control flow:
+- Retail repeats a tail that VC6 merges across branches: declare the locals
+  (here the message buffers) in the branches (FileStream open `0x00460f50`).
+- Retail loops where a sibling recursion was eliminated: write the
+  recursive form with the sibling's spelling (GridNode::FindLeaf
+  `0x00484d70`, [GRIDDRAW](GRIDDRAW.md)).
+- An early return ahead of a split gives VC6 retail's flow graph before jump
+  threading (MultiPlayerDlg::AddChatLine `0x004f3720`,
+  [SELECTGAMEPICPROCS](SELECTGAMEPICPROCS.md)).
+- Retail's shared epilogue follows the success return and an early failure
+  has its own `xor`: put the `goto` target inside the final failure arm
+  (DebugOverlay::LoadFont `0x00447a00`, [DEBUGOVERLAY](DEBUGOVERLAY.md)).
 
 ## Match contract
 

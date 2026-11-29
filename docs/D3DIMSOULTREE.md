@@ -119,7 +119,7 @@ replace are in Git history. Tier 3 unless the entry says otherwise.
 
 `SoultreeObject` fields named from their uses here and in
 `src/krusty2/core/SoultreeObject.h` (tier 3 names, tier 1 offsets; each
-declaration keeps its `// +0xNN`): `nodeName` (+0x038, compared by
+declaration keeps its `// +0xNN`): `name` (+0x038, compared by
 `FindByName` 0x004fdae0), `localBoundsValid`/`localBoundsCenter`/
 `localBoundsHalfExtent` (+0x154/+0x158/+0x164, written from the low/high
 box as centre and half extent by `D3DIMSoultreeObject` slot 5,

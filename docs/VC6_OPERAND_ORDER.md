@@ -358,6 +358,12 @@ five-local sets match equally, so the named constants are provisional. Where
 a dead-local scan of another row reaches exact, try naming that function's
 literals, or other values it really uses, before ruling the row out.
 
+**Broad scans that closed no row.** Dead initialised `int` locals (0..40) at
+function top, over about 45 near-miss rows (2026-11-11): no row improved. A
+sweep of initialised-local counts k = 0..15 across about 90 physics, race and
+camera rows is flat for most; where it varies it is mostly period 8, and it
+never fixed scheduling (push order, `sub esp`, store placement).
+
 ## 3. Redundant parentheses around a product
 
 VC6 keeps a redundant pair of parentheses as a node of its own, and that
@@ -780,7 +786,9 @@ without effect, as noted.
   not help SoultreeObject::WorldToLocalDirection `0x004fd710` (207 -> 203).
   TireBuildFrame `0x00515880` (699 to 703) reads only y's components into scalars before
   the cross `c = y x z` (`float yx = y.x, yy = y.y, yz = y.z;`): the y leaves are then
-  older than z's, and every c product loads its z operand first, as retail does.
+  older than z's, and every c product loads its z operand first, as retail does. A dead
+  read of `y.z` alone does the same; operand orders and groupings could not make the y
+  leaves older than the z leaves.
 - **Written operand order of a product between two struct copies.** For FollowCamera
   slot 47 `0x00465720` `b.m[k][j] * a.m[i][k]` (not `a * b`) gives retail's hoisted
   `a(0,3)` load, and `m[r][c]` access instead of `operator()` lets VC6 interleave the
@@ -1096,7 +1104,7 @@ try on similar code. None is a rule.
   by the caps, texture, pixels and camera failures. Four early returns merge differently
   (the format and camera failures share a block placed mid-function). Nesting the texture,
   pixels and camera successes as `if (ok) { ... return this; }` with one trailing
-  `BaseObjectVirtualSlot2(); return 0;` gives retail's two blocks in retail's order. Nesting
+  `Release(); return 0;` (BaseObject slot 2) gives retail's two blocks in retail's order. Nesting
   only the camera test changes nothing.
 - **Gotos do not move blocks; the flow graph does.** KrustyBike UpdateAIRacingLine
   (`0x00414370`): retail places a shared tail right after a loop and the other branches

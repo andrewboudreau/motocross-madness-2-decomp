@@ -43,8 +43,8 @@ is in retail function order, each body under its address comment.
 - Not done: TestBox 0x52f570 (1358 bytes, ebp frame with inline `fistp` rounding, excluded).
 - The walks and the clipper take the actual `Camera` (reconstructed/Camera.h); the debug
   walk draws through its render target at camera+0x18 (`Camera::Owner()`, RenderTarget
-  slot 16 DrawPrimitive). The partial projection probe has a separate provisional
-  `VisProjectionRecord`; its matrix-prefix hypothesis is not asserted as part of Camera.
+  slot 16 DrawPrimitive). VisibilityClipper::ProjectPoint takes the same `Camera`; the
+  earlier probe's separate projection-record view is gone.
 
 ## Relocation evidence
 
