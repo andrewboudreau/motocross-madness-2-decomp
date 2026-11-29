@@ -739,6 +739,12 @@ Register choice:
 - A by-value copy of an operand and one inline helper for every use change
   leaf age and the register base together (CollisionObject::HullVsHull
   `0x00436720`, VC6_OPERAND_ORDER).
+- esi/edi swapped around a pointer the loop reassigns: keep the new value in
+  its own variable and copy it back (`picked`, then `entry = picked`), the
+  register priority split of VC6_OPERAND_ORDER. In Scene::Tick `0x004eab00`
+  ([SCENEMANAGER](SCENEMANAGER.md)) it closed the function together with one
+  function-scope counter shared by two loops, which gives retail's single
+  counter slot; neither alone was enough.
 
 Control flow:
 - Retail repeats a tail that VC6 merges across branches: declare the locals

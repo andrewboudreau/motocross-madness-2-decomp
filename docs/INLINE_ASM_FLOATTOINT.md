@@ -310,7 +310,7 @@ is left. The linked columns give masked / strict, before -> after.
 | `Character::ApplyMotionBlendAtPhase` | 0x004a8c50 | - | masked 95/891, aligned 296/341 | 0.879 -> 0.948 | 0.618 -> 0.772 |
 | `Character::ApplyFourMotionBlendAtPhase` | 0x004a9050 | - | strict 146/2138, aligned 472/677 | 0.758 -> 0.890 | 0.414 -> 0.411 |
 | `ParticleManager::Render3D` | 0x004bac60 | masked 174, aligned 446/773 | masked 191/2347, aligned 455/773 | 0.712 -> 0.731 | 0.446 -> 0.435 |
-| `Scene::Tick` | 0x004eab00 | masked 655, aligned 252/306 | masked 856/910, aligned 278/306 | 0.941 -> **1.000** | 0.725 -> 0.833 |
+| `Scene::Tick` | 0x004eab00 | masked 655, aligned 252/306 | masked 856/910, aligned 278/306; later **strict 958/958** | 0.941 -> **1.000** | 0.725 -> 0.833 |
 | PrepareGeometry | 0x00507610 | masked 388/591, aligned 207/219 | masked 450/587, aligned 189/219 | unbound | unbound |
 | `Terrain::QueryGround` | 0x00507c10 | masked 48/3224, aligned 458/970 | masked 287/2765, aligned 814/970 | 0.899 -> 0.902 | 0.222 -> 0.429 |
 | `NameOverlay::Tick` | 0x00518f30 | masked 4/408 | **strict 205/205** | - -> **1.000** | - -> **1.000** |

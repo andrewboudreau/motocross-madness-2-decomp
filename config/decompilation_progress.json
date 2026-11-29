@@ -4,9 +4,9 @@
   "retail_text_bytes": 1368518,
   "retail_source_paths": 111,
   "rtti_types": 252,
-  "vc6_selected_targets": 3050,
-  "vc6_exact_targets": 3048,
-  "notes": "3048 of 3050 unique retail address/extent pairs passed strict comparison in 3101 calibration cases using authentic VC6 SP3 (Windows, native CL.EXE). There are 3094 strict rows and 3078 distinct source/address/extent cases; multiple source definitions may share a retail address. Every strict comparison resolves all relocations or has no relocation bytes. The 2 nonexact pairs are the FollowRacer near misses (0x4a9d20, 0x4a9e80). BaseObject::Release and the seven UI probe addresses now have strict rows; the seven bindings-free CompilerShapeProbe rows remain deliberate regression probes. The separately reviewed physics runner has 1093 strict exact results among 1153 comparisons; those results are not included in this calibration percentage. Neither suite is a census of retail functions or evidence that the source-built game links or runs. RTTI/source-path and .text figures retain their hash-pinned executable provenance.",
+  "vc6_selected_targets": 3051,
+  "vc6_exact_targets": 3049,
+  "notes": "3049 of 3051 unique retail address/extent pairs passed strict comparison in 3102 calibration cases using authentic VC6 SP3 (Windows, native CL.EXE). There are 3095 strict rows and 3079 distinct source/address/extent cases; multiple source definitions may share a retail address. Every strict comparison resolves all relocations or has no relocation bytes. The 2 nonexact pairs are the FollowRacer near misses (0x4a9d20, 0x4a9e80). BaseObject::Release and the seven UI probe addresses now have strict rows; the seven bindings-free CompilerShapeProbe rows remain deliberate regression probes. The separately reviewed physics runner has 1093 strict exact results among 1153 comparisons; those results are not included in this calibration percentage. Neither suite is a census of retail functions or evidence that the source-built game links or runs. RTTI/source-path and .text figures retain their hash-pinned executable provenance.",
   "vc6_case_count": 3071,
   "vc6_profile": "vc6_o2_mt",
   "reviewed_commit": "calibration rerun after restoring the plausible inferred inits (ReadStaticModels, GatherModelTriangles, Track::ShortestPath, PathSteeringDirection); Wrecker slot 10 and VisualCue casts stay reverted, 2026-11-15"

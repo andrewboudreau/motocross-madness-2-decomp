@@ -79,7 +79,7 @@ Score is the masked linked score from `linked_accuracy.py`. "Emu" means a
 | `EventManager::Tick`, `BikeRace::Tick`, `KrustyBike::Tick` | 0x45f200, 0x41d2b0, 0x4977a0 | exact | |
 | `KrustyBike::SimulateFrame`, `Vehicle::SimulateFrame` | 0x496790, 0x52a940 | near miss 0.999, 0.998 | |
 | Bike AI | 0x40eca0, 0x414370, 0x517340 | bring-up 0.957, 0.951, 0.842 | 34,965 B unit. |
-| `SceneTick` | 0x4eab00 | bring-up 0.941 | |
+| `Scene::Tick` | 0x4eab00 | exact | Emu `scene_tick`: 800 runs, 0 mismatches. |
 | Visibility walk, `TestBox` | 0x481de0, 0x52f570 | near miss 0.733, bring-up 0.796 | Decide what is drawn. `TestBox`: emu case `visibility_testbox` (item 9; D3DIMSoultreeShadow now calls it directly). |
 | `LightVertices` | 0x49e4a0 | bring-up 0.754 | Its low score comes mostly from the inline-asm rounding helper. Emu cases agree with retail on every reached branch (item 9). `TransformPoints` 0x4a1b00 is now strict exact. |
 | `DrawCurrentLod` | 0x440f30 | bring-up 0.901 (7,851 B) | Reads a local retail leaves uninitialised; source sets it to 0. |

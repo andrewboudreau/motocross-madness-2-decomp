@@ -383,7 +383,7 @@ misses.
 | `0x004bac60` | 2495 (to padding) | fistp x2 | scan + docs (`src/krusty2/effects/README.md`) | unregistered | Particles.cpp |
 | `0x004db8c0` | 1074 (registered) | fistp x2 | scan | registered near miss | ProjectedShadow.cpp |
 | `0x004dc2b0` | 352 (registered) | fistp x2 | scan | registered near miss | Quadtree.cpp |
-| `0x004eab00` | 958 (to padding) | fistp x1 | scan | unregistered | SceneManager.cpp |
+| `0x004eab00` | 958 (to padding) | fistp x1 | scan | strict exact (calibration, src/reconstructed/SceneManager.cpp) | SceneManager.cpp |
 | `0x00507610` | 783 (to padding) | fistp x1 | scan | unregistered | Terrain.cpp |
 | `0x00507c10` | 2963 (registered) | fistp x2 | scan + docs (`src/krusty2/broadphase/targets.json`) | registered near miss | Terrain.cpp |
 | `0x00509aa0` | 1788 (registered) | fistp x6 | scan + docs (`docs/PHYSICS_VALIDATION.md`) | registered near miss | Texmap.cpp |
@@ -428,7 +428,7 @@ that `tools/build_game.py` links. This was checked on 2026-11-10 against
 | `0x004a9050` | 4 | `src/krusty2/motion/Motnctrl.cpp` | `FloatToIntFistp` |
 | `0x004bac60` | 2 | `src/krusty2/effects/Particles.cpp` (near miss, moved from its sample) | `FloatToIntFistp` |
 | `0x004db8c0`, `0x004dc2b0` | 2, 2 | `src/krusty2/shadow/ProjectedShadow.cpp` | `FloatToIntFistp` |
-| `0x004eab00` | 1 | `src/reconstructed/SceneManager.cpp` (`Scene::Tick`, not exact) | `FloatToIntFistp` |
+| `0x004eab00` | 1 | `src/reconstructed/SceneManager.cpp` (`Scene::Tick`, strict exact) | `FloatToIntFistp` |
 | `0x00507610` | 1 | `src/krusty2/broadphase/Terrain.cpp` (near miss, moved from its sample) | `FloatToIntFistp` |
 | `0x00507c10` | 2 | `src/krusty2/broadphase/Terrain.cpp` (`QueryGround`; the `QueryGround` views forward to it) | `FloatToIntFistp`; the whole body matches retail in 6000 emulated cases ([GAME_BUILD](GAME_BUILD.md#collision-and-terrain-bodies-checked-by-emulation)) |
 | `0x00509aa0` | 6 | `samples/physics/shadow/TerrainShadow.cpp` | `FloatToIntFistp` |

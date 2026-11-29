@@ -151,7 +151,7 @@ class SceneMotionConnectionsTests(unittest.TestCase):
             self.assertFalse([name for name in imports if 'SceneCollisionCharacterView' in name])
             strict = 0
             cases = [c for c in CASES if c['source'] == SCENE]
-            self.assertEqual(len(cases), 52)
+            self.assertEqual(len(cases), 53)
             for case in cases:
                 result = compare(retail, objects[SCENE], case['symbol'], int(case['target_va'], 0),
                                  case['target_size'], ROOT/case['bindings'])

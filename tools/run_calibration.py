@@ -25347,6 +25347,15 @@ CASES = [
         'target_size': 79,
     },
     {
+        'name': 'SceneManager.cpp 0x4eab00 Scene::Tick',
+        'bindings': 'src/reconstructed/SceneManager.bindings.json',
+        'source': 'src/reconstructed/SceneManager.cpp',
+        'symbol': '?Tick@Scene@@UAEHM@Z',
+        'target_va': '0x004eab00',
+        'target_size': 958,
+        'reason': 'one loop counter for both loops; swapped-in entry in its own variable',
+    },
+    {
         'name': 'SceneManager.cpp 0x4eaec0 Scene::FindEntryByFileName',
         'bindings': 'src/reconstructed/SceneManager.bindings.json',
         'source': 'src/reconstructed/SceneManager.cpp',

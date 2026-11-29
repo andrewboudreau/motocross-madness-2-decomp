@@ -102,8 +102,8 @@ class EmptyLifecycleProviderTests(unittest.TestCase):
                                 case['target_size'], ROOT / case['bindings'])
                 self.assertTrue(proof['strict_exact'], (case['source'], case['symbol'], proof))
                 checked.append(case)
-            # HiResMeter::SetRenderContext's calibration case now compiles GUIManager.cpp (512).
-            self.assertEqual(len(checked), 512)
+            # Scene::Tick's calibration case (SceneManager.cpp) makes 513.
+            self.assertEqual(len(checked), 513)
             self.assertTrue(any(c['symbol'] == '??0SceneArchiveFinder@@QAE@XZ' for c in checked))
 
 

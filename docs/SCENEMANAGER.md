@@ -25,10 +25,10 @@ type, member and function names are provisional.
   - `Scene`'s vtable is `0x0055786c`; the object is 0x8cc bytes, from
     `operator new(0x8cc)` at `0x004e9a30`/`0x004e9aea`.
   - Overridden slots: 0 (deleting destructor `0x004ea7c0`), 5, 7, 10, 14, 22
-    and 23. Slot 10 (`0x004eab00`, Tick) is a near miss.
+    and 23. Slot 10 (`0x004eab00`, Tick) is exact.
 - Function starts in the extent (call targets, data references and
-  post-padding starts, minus jump-table targets): 54. Matched: 52; two
-  near misses (`0x004edfe0` and slot 10 `0x004eab00`).
+  post-padding starts, minus jump-table targets): 54. Matched: 53; one
+  near miss (`0x004edfe0`).
 - `SceneArchiveFinder` (TrackGame+0x574) has its constructor and
   scene-file helpers here: `0x004e99d0`..`0x004ea390`.
 - `0x004de580` (`ret 0xc`) and `0x00464e80` (`ret 4`) are shared empty
@@ -260,9 +260,18 @@ of the function (5289, no change).
 ## Scene::Tick 0x004eab00 (slot 10)
 
 - Moved in from `samples/game/SceneTick.cpp` at its retail position, between
-  slot 7 `0x004eaab0` and `0x004eaec0`; not exact (strict 904/958, aligned
-  278/306, 958 bytes; the function bytes are the sample's). esi/edi are
-  swapped in the random-set loop and its locals take other frame slots.
+  slot 7 `0x004eaab0` and `0x004eaec0`; exact (958 bytes, a calibration
+  case). It was 904/958 with esi/edi swapped in the random-set loop and the
+  loop's locals in other frame slots. Two source shapes close it, and each
+  alone is not enough: one function-scope `i` serves both loops, which puts
+  the random-set counter in the first loop's frame slot (a separate `j`:
+  934), and the swapped-in entry is kept in its own variable `picked`,
+  joined back into `entry` (reassigning `entry` in place swaps esi/edi:
+  928; the register priority split of
+  [VC6_OPERAND_ORDER](VC6_OPERAND_ORDER.md)). `entry = picked` is exact
+  anywhere after the `currentMotion` store. Typing `object` as
+  `Character*`, dropping the `character` copy, or declaring `object` first
+  change nothing.
 - Its random-set pick rounds with the inline-asm `FloatToIntFistp` helper
   (`0x004eadf1`, [INLINE_ASM_FLOATTOINT](INLINE_ASM_FLOATTOINT.md)), which
   also gives the body its ebp frame, so the unit needs no flag or pragma.
@@ -335,3 +344,7 @@ the score at 5289: `list` declared inside the random-set loop's block,
 `sizeof(list) - 4` in the GetString call, `strtok(&list[0], ...)`, and a
 separate `char* token;` declaration. Array-size sweeps (diagnostic only)
 give 5263-5285 and fix neither the swap nor the low slots.
+2026-11-29, after Scene::Tick closed with a shared loop counter: the
+random-set loop counting with its own `set` (block-local, function-scope,
+declared first or last), `j` or `token` at function scope all stay at 5289,
+so the low slots are not that lever.

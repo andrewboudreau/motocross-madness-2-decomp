@@ -397,9 +397,11 @@ void Scene::OnEnable()
 
 // 0x004eab00: advances every "Animation<n>" entry, then (unless holdAnimations
 // is set) the "RandomSet<n>" picks, then runs GameObject::Tick.
-// Not exact (strict 904/958, aligned 278/306, size exact): esi/edi swapped in the
-// random-set loop and the frame slots of its locals (declaring `pick` at the
-// loop or function top does not move them). Written from the retail
+// Exact (958 bytes). Retail keeps the random-set loop's counter in the first
+// loop's frame slot, so one `i` serves both loops (separate i/j: 934), and it
+// keeps the swapped-in entry in its own variable joined back into `entry`
+// (`picked`; reassigning `entry` in place swaps esi/edi: 928, the register
+// priority split of docs/VC6_OPERAND_ORDER.md). Written from the retail
 // disassembly and audited against it: the flag bits, the fild/fidiv
 // remaining-time test, the sequence wrap, RestartEntry's arguments, the
 // random-set swap condition and the pick agree. Retail re-reads the entry as
@@ -420,7 +422,8 @@ int Scene::Tick(float frameTime)
     float dt = g_TrackGame->frameTime * g_TrackGame->replaySpeed;
 
     if (animationTable) {
-        for (int i = 0; i < animationTable->entryCount; i++) {
+        int i;
+        for (i = 0; i < animationTable->entryCount; i++) {
             if (!animationTable->entries[i].keyFramed) {
                 continue;
             }
@@ -476,15 +479,15 @@ int Scene::Tick(float frameTime)
             return 1;  // retail skips GameObject::Tick here
         }
 
-        for (int j = 0; j < animationTable->randomSetCount; j++) {
-            int count = animationTable->randomSets[j].count;
+        for (i = 0; i < animationTable->randomSetCount; i++) {
+            int count = animationTable->randomSets[i].count;
             if (!count) {
                 continue;
             }
-            SceneAnimation* entry = animationTable->randomSets[j].entry;
-            // best guess: retail tests the key-framed bit of entries[j] (the
+            SceneAnimation* entry = animationTable->randomSets[i].entry;
+            // best guess: retail tests the key-framed bit of entries[i] (the
             // set's index into the entry table), not of the set's entry.
-            if (!animationTable->entries[j].keyFramed) {
+            if (!animationTable->entries[i].keyFramed) {
                 continue;
             }
             CollisionCharacter* object = entry->character;
@@ -494,13 +497,14 @@ int Scene::Tick(float frameTime)
                 // Retail's fistp helper (0x004eadf1): floor() of the scaled rand except at ties.
                 int pick;
                 FloatToIntFistp((rand() * (1.0f / 32768.0f)) * count - 0.5f, &pick);
-                entry = &animationTable->entries[animationTable->randomSets[j].animationIndices[pick]];
-                entry->currentMotion = animationTable->randomSets[j].motionIndices[pick];
-                object = entry->character;
+                SceneAnimation* picked = &animationTable->entries[animationTable->randomSets[i].animationIndices[pick]];
+                picked->currentMotion = animationTable->randomSets[i].motionIndices[pick];
+                object = picked->character;
                 object->Enable();
-                animationTable->randomSets[j].entry = entry;
+                animationTable->randomSets[i].entry = picked;
+                entry = picked;
                 object->SetMotion(
-                    (Motion*)entry->motions[entry->currentMotion]);
+                    (Motion*)picked->motions[picked->currentMotion]);
             }
             Character* character = object;
             if (entry->useBlendedKeys) {
