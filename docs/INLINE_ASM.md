@@ -34,8 +34,8 @@ instruction markers.
 |---|---|---|---|---|
 | `0x004a1b00` | `TransformPoints` | src/reconstructed/MatrixUtil.cpp | strict 196/196 | `cmp edx, 0` loop test; negative byte offsets counting up to zero; hand-paired `fxch` |
 | `0x00423ef0` | `GR_BitString::ReadBits` | src/reconstructed/GR_BitString.cpp | strict 125/125 | `bswap`; `cmp eax, 0`; result stored to a local that the compiled return reloads; `this` never read |
-| `0x004685d0` | `Game::Tick` | samples/game/GameTick.cpp | strict 683/683 | two `rdtsc`; their stamps go through `[ebp-0xc]`/`[ebp-8]` |
-| `0x00488440` | `HiResMeter::SetRenderContext` | samples/game/GameTick.cpp | strict 196/196 | two `rdtsc` around the QPC calibration wait |
+| `0x004685d0` | `Game::Tick` | src/reconstructed/Game.cpp | strict 683/683 | two `rdtsc`; their stamps go through `[ebp-0xc]`/`[ebp-8]` |
+| `0x00488440` | `HiResMeter::SetRenderContext` | src/reconstructed/GUIManager.cpp | strict 196/196 | two `rdtsc` around the QPC calibration wait |
 | `0x0045ff80` | `RecordExceptionInfo` | src/reconstructed/ExceptionHandler.cpp | strict 1290/1290 | `mov eax, fs:[4]` stored to a local (0x004602ef); VC6 has no FS intrinsic |
 | `0x004d0d40` | `Convert555To8Fast` | src/reconstructed/Pixtrans.cpp | strict 242/242 | dead `mov eax, 0` / `mov ecx, 0`; `push ebp; mov ebp, eax` as the group counter; locals in dead argument slots |
 | `0x004ce5f0` | `Halve555` | src/reconstructed/Pixtrans.cpp | near miss, strict 364/1055 | packed loop sums into `[ebp+0x1c]` in memory and counts `dec dword ptr [ebp+0x24]`; the only ebp frames among the halvers |
@@ -205,7 +205,7 @@ load). That changes the registers of the two products and of the pointer
 stores. The set-up is compiled C, not more asm: its loads are scheduled
 between the pushes, and the registers they fill feed the following
 instructions. The strict-exact HiResMeter::SetRenderContext
-(samples/game/GameTick.cpp) has the same copy-then-home of `this`
+(src/reconstructed/GUIManager.cpp) has the same copy-then-home of `this`
 (`mov ebx, ecx; ... mov [ebp-4], ebx`), but there a call comes before the asm.
 
 Forms tried, masked 15..28 of 251 or 252:
@@ -274,8 +274,8 @@ Ranked for the remaining work:
 ```bash
 PYTHONPATH=. python tools/match_one.py src/reconstructed/MatrixUtil.cpp 0x4a1b00 196 TransformPoints -q
 PYTHONPATH=. python tools/match_one.py src/reconstructed/GR_BitString.cpp 0x423ef0 125 ReadBits -q
-PYTHONPATH=. python tools/match_one.py samples/game/GameTick.cpp 0x4685d0 683 Tick@Game -q
-PYTHONPATH=. python tools/match_one.py samples/game/GameTick.cpp 0x488440 196 SetRenderContext@HiResMeter -q
+PYTHONPATH=. python tools/match_one.py src/reconstructed/Game.cpp 0x4685d0 683 Tick@Game -q
+PYTHONPATH=. python tools/match_one.py src/reconstructed/GUIManager.cpp 0x488440 196 SetRenderContext@HiResMeter -q
 PYTHONPATH=. python tools/match_one.py src/reconstructed/ExceptionHandler.cpp 0x45ff80 1290 '?RecordExceptionInfo@@YAHPAU_EXCEPTION_POINTERS@@PBD@Z' -q
 PYTHONPATH=. python tools/emu_diff.py transform_points --compile -n 400 --fpcw 0x27f
 PYTHONPATH=. python tools/emu_diff.py record_exception_info --compile -n 400

@@ -10,9 +10,10 @@
 // KrustyBikeCamera (0x00497cb0..) follows as its own unit.  Two KrustyBike methods,
 // 0x00413200 and 0x00414370, were emitted inside BikeAI.cpp's code; their near misses
 // are in vehicle/BikeAI.cpp (docs/BIKEAI.md).  The functions below are in retail order;
-// the ones that do not match yet carry a `// Not exact (...)` note.  Two slots are compiled
-// from samples with /QIfist (config/game_build.json candidate_sources); their places are
-// marked.  Member and helper names are provisional (tier 3); see KrustyBikeTypes.h.
+// the ones that do not match yet carry a `// Not exact (...)` note.  PickTrick 0x0048d780 and
+// slot 89 0x0048e3e0 round with retail's inline-asm fistp helper (math/FloatToIntFistp.h), so
+// the unit needs no /QIfist.  Member and helper names are provisional (tier 3); see
+// KrustyBikeTypes.h.
 #include "../../reconstructed/TrackGameGlobal.h"
 #include <float.h>
 #include <math.h>
@@ -31,6 +32,7 @@
 #include "../../reconstructed/DebugOverlay.h"
 #include "../../reconstructed/TrackGame.h"
 #include "math/FastMath.h"
+#include "math/FloatToIntFistp.h"
 #include "collision/CollisionObject.h"
 #include "tire/Tire.h"
 #include "../../reconstructed/Wrecker.h"
@@ -90,8 +92,30 @@ static float s_kbTrickLength[16] = {                       // 0x0056cc60 clip le
     1.6111f, 1.3f, 2.2666f, 2.3333f, 1.6667f, 1.5f, 2.3333f, 2.4f,
     1.7222f, 1.8f, 1.7647f, 2.3333f, 2.1333f, 2.1333f, 1.9375f, 1.7222f };
 
-// 0x0056cca0..0x0056d05f: PickTrick's twelve 0x50-byte rows (minimum time, group counts,
-// trick ids); see samples/physics/bikeai/KrustyBikeTrickPick.cpp.
+// 0x0056cca0..0x0056d05f: PickTrick's twelve 0x50-byte rows in decreasing clip length:
+// {minimum time, all count, first-group count, second-group count, 16 trick ids}.  Both
+// tables equal retail's 0x0056cc60..0x0056d060 bytes.
+struct KbTrickRow {
+    float minTime;
+    int allCount;
+    int firstCount;
+    int secondCount;
+    int tricks[16];
+};
+static KbTrickRow s_kbAiTrickRows[12] = {         // 0x0056cca0
+    {2.4000001f, 16, 8, 8, {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15}},
+    {2.3333001f, 15, 7, 8, {0, 1, 2, 3, 4, 5, 6, 8, 9, 10, 11, 12, 13, 14, 15, 0}},
+    {2.2665999f, 12, 5, 7, {0, 1, 2, 4, 5, 8, 9, 10, 12, 13, 14, 15, 0, 0, 0, 0}},
+    {2.1333001f, 11, 4, 7, {0, 1, 4, 5, 8, 9, 10, 12, 13, 14, 15, 0, 0, 0, 0, 0}},
+    {1.9375f, 8, 4, 4, {0, 1, 4, 5, 8, 9, 10, 14, 15, 0, 0, 0, 0, 0, 0, 0}},
+    {1.8f, 9, 4, 5, {0, 1, 4, 5, 8, 9, 10, 15, 0, 0, 0, 0, 0, 0, 0, 0}},
+    {1.7647001f, 7, 4, 3, {0, 1, 4, 5, 8, 10, 15, 0, 0, 0, 0, 0, 0, 0, 0, 0}},
+    {1.7222000f, 6, 4, 2, {0, 1, 4, 5, 8, 15, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}},
+    {1.6667000f, 4, 4, 0, {0, 1, 4, 5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}},
+    {1.6111000f, 3, 3, 0, {0, 1, 5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}},
+    {1.5f, 2, 2, 0, {1, 5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}},
+    {1.3f, 1, 1, 0, {1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}},
+};
 
 // 0x0056d060: the frame after which a trick's landing window (two frames, t + 1 and t + 2)
 // opens.  Retail's table has 16 entries, but UpdateRiderPose also indexes it with a chained
@@ -118,9 +142,76 @@ static int s_kbTimeTo60Armed = 1;   // 0x0056d0a0
 static float s_kbTimeTo60;          // 0x0067c3b0
 static float s_kbLastTimeTo60;      // 0x0067c3b4
 
-// 0x0048d780 KrustyBike::PickTrick (the AI trick pick) is compiled with /QIfist from
-// samples/physics/bikeai/KrustyBikeTrickPick.cpp: retail rounds its row index with the
-// inline fistp helper, and this unit truncates through __ftol elsewhere.
+// 0x0048d780 (291 B, ret 0xc): the AI trick pick that BikeAI's racing line 0x00414370 calls.
+// Not exact (strict 61/320, aligned 94/97; 320 bytes compiled); moved back from
+// samples/physics/bikeai/KrustyBikeTrickPick.cpp
+// with the same code bytes (the sample's private copy of the clip-length table is
+// s_kbTrickLength above, the same retail 0x0056cc60).
+//
+// Picks a trick that fits in `t` seconds.  The first row of s_kbAiTrickRows whose time is
+// below t is used; `group` 0 draws from all its tricks, 1 from the first group, 2 from the
+// second group (the first when the second is empty).  An AI bike (aiKind, +0x734) also sets
+// its trick hold time (+0x152c) from the slack left after the clip (s_kbTrickLength); it
+// fails when that slack is under 0.1 s.  Returns 1 with *out the trick id, else 0.
+//
+// Checked against the retail disassembly: the row search (`fcomp; test ah, 0x41`, so
+// t > minTime) and the `row < 0` exit, the group switch (0, 1, 2, else fail), the second-group
+// fallback, the index `rand() * (1/32768) * count - 0.5` rounded by retail's inline fistp
+// helper at 0x0048d834 (floor of the product, ties to even), the aiKind byte, the slack test
+// (`test ah, 1`: slack < 0.1 fails) and the hold-time product order.  The helper
+// (math/FloatToIntFistp.h; docs/INLINE_ASM_FLOATTOINT.md) also gives the function its ebp
+// frame.  Differentially tested with tools/emu_cases/krusty_trick_pick.py.
+//
+// Shape: the parenthesised `rand() * (1/32768)` and the named `hold` local keep retail's
+// product order (rand * 1/32768 first); written without them VC6 multiplies by count first
+// and folds 1/32768 * 0.8 into one constant (and the hold time then rounds differently in its
+// last bit).  What remains is the shared failure epilogue.
+int KrustyBike::PickTrick(int* out, float t, int group)
+{
+    int row = -1;
+    int i;
+    for (i = 0; i < 12; i++) {
+        if (t > s_kbAiTrickRows[i].minTime) {
+            row = i;
+            break;
+        }
+    }
+    if (row < 0)
+        return 0;
+    int first = 0;
+    int count;
+    switch (group) {
+    case 0:
+        count = s_kbAiTrickRows[row].allCount;
+        break;
+    case 1:
+        count = s_kbAiTrickRows[row].firstCount;
+        break;
+    case 2:
+        if (s_kbAiTrickRows[row].secondCount == 0) {
+            count = s_kbAiTrickRows[row].firstCount;
+        } else {
+            first = s_kbAiTrickRows[row].firstCount;
+            count = s_kbAiTrickRows[row].secondCount;
+        }
+        break;
+    default:
+        return 0;
+    }
+    int index;
+    FloatToIntFistp((rand() * (1.0f / 32768.0f)) * count - 0.5f, &index);
+    int trick = s_kbAiTrickRows[row].tricks[index + first];
+    *out = trick;
+    if (aiKind) {
+        float slack = t - s_kbTrickLength[trick];
+        if (slack < 0.1f)
+            return 0;
+        float hold = rand() * (1.0f / 32768.0f);
+        aiTrickHoldLeft = hold * slack * 0.8f;
+    }
+    return 1;
+}
+
 
 // ---- non-virtual state reset (0x0048D8B0) ----
 void KrustyBike::ResetTrickState()
@@ -470,10 +561,280 @@ void KrustyBike::LookBackAtNearestRival()
 }
 
 // ---- slot 89: rider pose selection (0x0048e3e0, overrides Bike 0x00406ae0) ----
-// Retail rounds the pose index with its inline fistp helper (three sites), and this unit
-// also truncates through __ftol in five functions as retail does, so it cannot take /QIfist.
-// The body is samples/physics/krustybike/KrustyBikeSelectRiderPose.cpp, which the game
-// build compiles with /QIfist (config/game_build.json candidate_sources).
+// Not exact (strict 173/2744, aligned 543/718; 2252 bytes compiled against 2707 plus the 4-
+// and 5-entry jump tables to 0x0048ee98, ret 4).  Moved back from
+// samples/physics/krustybike/KrustyBikeSelectRiderPose.cpp once the conversion no longer
+// needed /QIfist; the bytes are those of the sample.
+//
+// Decoded from retail (tier 2 shape; names tier 3).  Bike's version with four differences:
+//  - pad_0x5B8 set (Vehicle.cpp clears it; slot 102 tests it with crashState): fixed steer
+//    pose (poseIndex 3, poseState 4, poseBlend 1, poseLeanBlend 0) and the state-1 mapping
+//    of controlInput.x to poseParam, without touching steerPoseState;
+//  - a local (not AI, remote or ghost) rider airborne and uncrashed with both wheels more
+//    than 2.5 clear of the ground starts the head turn 0x0048e280 (control 9 while the
+//    crossover pose runs) or the knocked-off animation 0x0048d910 picked by controls 6/7
+//    and the stick sector (slot 88), and returns;
+//  - no lean pose (leanPoseMin/leanPoseMax): backingUp selects pose 16 (BackUp) instead;
+//  - the crossover smoother chases crossupScale * controlInput.x clamped to [-1, 1]
+//    (0x48e828..0x48e85f: `fld [esi+0x63c] ; fmul [esi+0x504]`, then the -1/1 clamp).
+// The rest (crossover pose, slip/steer pose, both steerPoseState machines) is Bike's.  Both
+// jump tables (0x0048ee74: cases 1..4, 0x0048ee84: cases 1..5) were checked case by case
+// against the source, as were every threshold, comparison sense and stored field.
+//
+// Rounding: retail converts the pose position with its inline-asm fistp helper at 0x0048e61f,
+// 0x0048e6f0 and 0x0048e7c5 (`fstp [t]; fld [t]; mov eax, [out]; fistp dword ptr [eax]`;
+// math/FloatToIntFistp.h, docs/INLINE_ASM_FLOATTOINT.md): the argument is rounded to
+// binary32, then rounded to an integer under the current x87 mode, so fistp(p - 0.5f) is
+// floor(p) apart from exact ties, and 0x80000000 for a result outside int.  The steer axis
+// smoothedValue is not bounded anywhere this file can show (AI writes (lean + 1) * 0.25, the
+// player axis is smoothed toward its target).  The helper also gives the function retail's
+// ebp frame, so the unit needs neither /QIfist nor a frame pragma.
+//
+// Shape (session 23):
+//  - KbAtLeast as `x > lo ? x : lo`: retail branches to the shared lower-bound exit
+//    (`fcomp lo; test ah,0x41; jne LO`); KbAtMost's spelling is inert;
+//  - `(t * -0.25f) + 1.0f` keeps retail's `fmul -0.25; fadd 1.0` (unparenthesised, VC6 folds it
+//    to `1.0 - t*0.25`);
+//  - the crossover state machine's case 1 stores poseParam before the state (as case 3 does);
+//  - the smoother step through KbAtMost (`fld time; fld t; fcomp st(1)`);
+//  - steer case 1 written with the state store inside each arm, as retail lays it out.
+// What remains: retail cross-jumps none of its identical clamp arms (VC6 merges them here),
+// and schedules the steer-axis load before the second fsub where this body loads it after
+// the integer stores.  Ruled out: a `const float&` conversion helper (drops the binary32
+// store, a behaviour change at 53-bit precision); `1.0f - t * 0.25f`, `1.0f + t * -0.25f`,
+// `-(t * 0.25f) + 1.0f` (all fold); both clamp helpers flipped (same as KbAtLeast alone);
+// `smoothTime > t ? t : smoothTime`.  Emu cases kb_select_rider_pose.
+static inline float KbAtLeast(float x, float lo)
+{
+    return x > lo ? x : lo;
+}
+
+static inline float KbAtMost(float x, float hi)
+{
+    return x >= hi ? hi : x;
+}
+
+static inline float KbRange(float x, float lo, float hi)
+{
+    return KbAtMost(KbAtLeast(x, lo), hi);
+}
+
+void KrustyBike::SelectRiderPose(float t)
+{
+    if (IsRiderPoseLocked())
+        return;
+
+    float x;
+    if (*(int*)pad_0x5B8) {
+        poseBlend = 1.0f;
+        poseState = RiderPose_Turn1U;
+        poseIndex = RiderPose_Turn1D;
+        poseLeanBlend = 0.0f;
+        if (controlInput.x < 0.0f) {
+            x = controlInput.x * -0.25f;
+            poseParam = KbRange(x, 0.0f, 0.25f);
+        } else {
+            x = controlInput.x * 0.25f + 0.5f;
+            poseParam = KbRange(x, 0.5f, 0.75f);
+        }
+        return;
+    }
+
+    if (!aiKind && !isRemote && !isGhost && airborne && !crashState
+        && frontWheel->penetration < -2.5f && rearWheel->penetration < -2.5f) {
+        if (QueryControlInput(9, 0x3f) && crossoverPose) {
+            LookBackAtNearestRival();
+            return;
+        }
+        int first = QueryControlInput(6, 0x3f);
+        int second = QueryControlInput(7, 0x3f);
+        if (first || second) {
+            int direction = ClassifyInputDirection();
+            if (direction != -1) {
+                StartTrick(direction + (first ? 0 : 8));
+                return;
+            }
+        }
+    }
+
+    float lean;
+    if (airborne || rearWheel->inContact)
+        lean = -frontWheel->penetration;
+    else
+        lean = 0.0f;
+
+    if (airborne && lean > 2.0f && rearWheel->penetration < -1.0f) {
+        FloatToIntFistp((0.75f - steerAxis->smoothedValue) * 3.99f - 0.5f, &poseIndex);
+        int idx = poseIndex;
+        poseIndex = idx + RiderPose_CrosOv1;
+        poseBlend = (0.75f - steerAxis->smoothedValue) * 3.99f - idx;
+        if (crossoverPose == 0) {
+            BikeA644* smoother = poseSmoother;
+            float initialTime = poseSmoothTime;
+            *(float*)&smoother->smoothedValue = 0.0f;
+            if (initialTime != FLT_MAX) {
+                smoother->smoothTime = initialTime;
+                smoother->smoothRatio = 1.0f;
+            }
+            smoother->maxRise = 1.0f;
+            smoother->maxFall = -1.0f;
+            steerPoseState = 1;
+        }
+        crossoverPose = 1;
+    } else {
+        EndMotion();
+        if (rearWheel->slipSpeed > 14.0f) {
+            FloatToIntFistp((0.75f - steerAxis->smoothedValue) * 3.99f - 0.5f, &poseIndex);
+            int idx = poseIndex;
+            if (idx == 2) {
+                if (rearWheel->slipSpeed > 32.0f)
+                    poseBlend = (0.75f - steerAxis->smoothedValue) * 3.99f - 2.0f;
+                else
+                    poseBlend = (rearWheel->slipSpeed - 14.0f) * 0.0555f;
+            } else {
+                poseBlend = (0.75f - steerAxis->smoothedValue) * 3.99f - idx;
+            }
+            poseState = idx * 2 + RiderPose_Turn1U;
+            poseIndex = poseState - 1;
+        } else if (backingUp) {
+            poseIndex = RiderPose_BackUpTop;
+            poseState = 5;
+        } else {
+            FloatToIntFistp((0.75f - steerAxis->smoothedValue) * 3.99f - 0.5f, &poseIndex);
+            int idx = poseIndex;
+            poseState = idx * 2 + RiderPose_Turn1D;
+            poseBlend = (0.75f - steerAxis->smoothedValue) * 3.99f - idx;
+            poseLeanBlend = (14.0f - rearWheel->slipSpeed) * 0.0714285746f;
+        }
+    }
+
+    if (crossoverPose) {
+        // advance the smoothed value toward the scaled input, limited by its rate
+        float target = KbRange(crossupScale * controlInput.x, -1.0f, 1.0f);
+        BikeA644* smoother = poseSmoother;
+        float change = target - *(float*)&smoother->smoothedValue;
+        if (change < 0.0f)
+            change = KbAtLeast(change, smoother->maxFall);
+        else
+            change = KbAtMost(change, smoother->maxRise);
+        float step = KbAtMost(t, smoother->smoothTime);
+        smoother->smoothRatio = step / smoother->smoothTime;
+        *(float*)&smoother->smoothedValue = change * smoother->smoothRatio + *(float*)&smoother->smoothedValue;
+        t = *(float*)&smoother->smoothedValue;
+        switch (steerPoseState) {
+        case 1:
+            x = t * -0.25f;
+            poseParam = x;
+            if (x < 0.0f) {
+                poseParam = 0.5f - x;
+                steerPoseState = 3;
+            } else if (x > 0.225f) {
+                poseParam = 0.5f - x;
+                steerPoseState = 2;
+            }
+            break;
+        case 2:
+            x = t * 0.25f + 0.5f;
+            poseParam = x;
+            if (x > 0.5f)
+                steerPoseState = 3;
+            break;
+        case 3:
+            x = t * 0.25f + 0.5f;
+            poseParam = x;
+            if (x < 0.5f) {
+                poseParam = 0.5f - x;
+                steerPoseState = 1;
+            } else if (x > 0.725f) {
+                poseParam = 1.5f - x;
+                steerPoseState = 4;
+            }
+            break;
+        case 4:
+            x = (t * -0.25f) + 1.0f;
+            poseParam = x;
+            if (x > 1.0f) {
+                poseParam = x - 1.0f;
+                steerPoseState = 1;
+            }
+            break;
+        }
+    } else {
+        switch (steerPoseState) {
+        case 1:
+            if (controlInput.x < 0.0f) {
+                if (controlInput.x < -0.9f) {
+                    steerPoseState = 2;
+                    x = controlInput.x * -0.25f;
+                    poseParam = KbRange(x, 0.0f, 0.25f);
+                } else {
+                    x = controlInput.x * -0.25f;
+                    poseParam = KbRange(x, 0.0f, 0.25f);
+                }
+            } else {
+                if (controlInput.x > 0.9f) {
+                    steerPoseState = 4;
+                    x = controlInput.x * 0.25f + 0.5f;
+                    poseParam = KbRange(x, 0.5f, 0.75f);
+                } else {
+                    x = controlInput.x * 0.25f + 0.5f;
+                    poseParam = KbRange(x, 0.5f, 0.75f);
+                }
+            }
+            break;
+        case 2:
+            if (controlInput.x > prevControlInput.x) {
+                steerPoseState = 3;
+                x = controlInput.x * 0.25f + 0.5f;
+                poseParam = KbRange(x, 0.25f, 0.5f);
+            } else {
+                x = controlInput.x * -0.25f;
+                poseParam = KbRange(x, 0.0f, 0.25f);
+            }
+            break;
+        case 3:
+            if (controlInput.x > -0.032f) {
+                steerPoseState = 1;
+                if (controlInput.x < 0.0f) {
+                    x = controlInput.x * -0.25f;
+                    poseParam = KbRange(x, 0.0f, 0.25f);
+                } else {
+                    x = controlInput.x * 0.25f + 0.5f;
+                    poseParam = KbRange(x, 0.5f, 0.75f);
+                }
+            } else {
+                x = controlInput.x * 0.25f + 0.5f;
+                poseParam = KbRange(x, 0.25f, 0.5f);
+            }
+            break;
+        case 4:
+            if (controlInput.x < prevControlInput.x) {
+                steerPoseState = 5;
+                x = (controlInput.x * -0.25f) + 1.0f;
+                poseParam = KbRange(x, 0.75f, 1.0f);
+            } else {
+                x = controlInput.x * 0.25f + 0.5f;
+                poseParam = KbRange(x, 0.5f, 0.75f);
+            }
+            break;
+        case 5:
+            if (controlInput.x < 0.032f) {
+                steerPoseState = 1;
+                if (controlInput.x < 0.0f) {
+                    x = controlInput.x * 0.25f + 0.5f;
+                    poseParam = KbRange(x, 0.5f, 0.75f);
+                } else {
+                    x = controlInput.x * -0.25f;
+                    poseParam = KbRange(x, 0.0f, 0.25f);
+                }
+            } else {
+                x = (controlInput.x * -0.25f) + 1.0f;
+                poseParam = KbRange(x, 0.75f, 1.0f);
+            }
+            break;
+        }
+    }
+}
 
 // 0x0048eea0, KrustyBike slot 102 (overrides Bike 0x00407440): the rider/bike pose update.
 // Crashed (or +0x5b8 set): Bike's steer pose (pose 1) unless remote.  Otherwise, with +0x430

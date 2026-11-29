@@ -8,7 +8,7 @@ next to them. The function writes *out and, for an AI bike (byte +0x734), the ho
 
 RETAIL_VA = 0x0048d780
 SYMBOL = '?PickTrick@KrustyBike@@QAEHPAHMH@Z'
-SOURCE = 'samples/physics/bikeai/KrustyBikeTrickPick.cpp'
+SOURCE = 'src/krusty2/vehicle/KrustyBike.cpp'
 PROBES = {0x0048d834: 'index fistp helper'}
 
 MIN_TIMES = [2.4000001, 2.3333001, 2.2665999, 2.1333001, 1.9375, 1.8, 1.7647001, 1.7222,

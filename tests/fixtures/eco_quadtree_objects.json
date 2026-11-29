@@ -20,9 +20,9 @@
       "sha256": "ac0df5eaecbe5e62913861d6a285db0df5fe94c4ae62f03e8b2b52df3558ceaa"
     },
     "src/krusty2/visibility/VisibilityQuadTree.cpp": {
-      "sections": 90,
-      "relocations": 396,
-      "sha256": "d1cbc046d96b94c0a45e50dc1942e198c3f951e89989d22db8469ff8f3c9eaa9"
+      "sections": 91,
+      "relocations": 421,
+      "sha256": "5af0bd79b6645abb25902a01b0616c11bae5a87135419e53f803668516bc2a5c"
     }
   },
   "inventory": [

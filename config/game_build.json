@@ -142,12 +142,6 @@
       "evidence": "docs/SOULTREE_TRANSFORMS.md#functional-build-review"
     },
     {
-      "path": "samples/game/GameTick.cpp",
-      "status": "reviewed-nonexact",
-      "reason": "Tick and profiler calibration are strict-exact (683/683, 196/196) with the four retail RDTSC instructions as inline assembly; 39376 native differential scenarios match retail. Kept in samples until the bodies move into their Game.cpp/GUIManager.cpp units.",
-      "evidence": "docs/GAME_TICK.md#inline-assembly-and-validation"
-    },
-    {
       "path": "samples/physics/shadow/TerrainShadow.cpp",
       "status": "reviewed-nonexact",
       "reason": "Near-miss bodies admitted so the source build can link and run; defines TerrainShadow slots 27, 28 and 30, which the vtable emitted by src/reconstructed/TerrainShadow.cpp (the exact constructor, Attach, slot 29 and Render3D) references. Slot 30 rounds with the reconstructed inline-asm fistp helper (src/krusty2/math/FloatToIntFistp.h; docs/INLINE_ASM_FLOATTOINT.md), so the unit needs no /QIfist: its object is byte-identical with and without the flag. Checked against the retail disassembly; slot 30 also differentially (tools/emu_cases/terrain_shadow_slot30.py: 0 of 3000 runs differ). Differential review against retail (tools/emu_diff.py, re-run 2026-11-16): terrain_shadow_slot30 0x509aa0 0 of 400 runs differ; terrain_shadow_slot28 0x5097d0 0 of 200 runs differ; terrain_shadow_slot27 0x508bc0 0 of 200 runs differ. Bytes nonexact.",
@@ -172,45 +166,9 @@
       "evidence": "docs/GAME_BUILD.md#shadow-slot-30-rounding"
     },
     {
-      "path": "samples/physics/bikeai/KrustyBikeTrickPick.cpp",
-      "status": "reviewed-nonexact",
-      "reason": "KrustyBike::PickTrick 0x0048d780 (the AI trick pick) replaces the former Group3_KrustyBikeAISupport bring-up copy. The index (0x0048d834) rounds with retail's inline-asm fistp helper (src/krusty2/math/FloatToIntFistp.h, docs/INLINE_ASM_FLOATTOINT.md), which also gives the function its EBP frame, so the unit needs neither /QIfist nor a frame pragma; the index stays in [-0.5, 15.5). Differential review against retail (tools/emu_diff.py krusty_trick_pick): see docs/INLINE_ASM_FLOATTOINT.md. Bytes nonexact.",
-      "evidence": "docs/GAME_BUILD.md#inline-fistp-rounding-samples"
-    },
-    {
-      "path": "samples/physics/krustybike/KrustyBikeSelectRiderPose.cpp",
-      "status": "reviewed-nonexact",
-      "reason": "KrustyBike::SelectRiderPose 0x0048e3e0 (slot 89), moved out of canonical KrustyBike.cpp when the conversion needed /QIfist (that unit's other casts truncate through __ftol as retail does). The pose index (0x0048e61f, 0x0048e6f0, 0x0048e7c5) rounds with retail's inline-asm fistp helper (src/krusty2/math/FloatToIntFistp.h, docs/INLINE_ASM_FLOATTOINT.md), which also gives the function its EBP frame, so the unit needs neither /QIfist nor a frame pragma; out-of-int results store 0x80000000 as retail. Differential review against retail (tools/emu_diff.py kb_select_rider_pose): see docs/INLINE_ASM_FLOATTOINT.md. Bytes nonexact.",
-      "evidence": "docs/GAME_BUILD.md#rider-pose-selection-rounding"
-    },
-    {
-      "path": "samples/track/DropTextOverlaySetup.cpp",
-      "status": "reviewed-nonexact",
-      "reason": "DropTextOverlay::Setup 0x0051af00 replaces the Group4_Overlay bring-up copy. The text position (0x0051af3e, 0x0051af64) rounds with retail's inline-asm fistp helper (src/krusty2/math/FloatToIntFistp.h, docs/INLINE_ASM_FLOATTOINT.md), which also gives the function its EBP frame, so the unit needs neither /QIfist nor a frame pragma. The parenthesised scale products keep retail's (size * scale) * x order, which VC6 otherwise reassociates (96 of 2000 runs differed at 24-bit precision). Differential review against retail (tools/emu_diff.py drop_text_setup): see docs/INLINE_ASM_FLOATTOINT.md. Bytes nonexact.",
-      "evidence": "docs/GAME_BUILD.md#inline-fistp-rounding-samples"
-    },
-    {
-      "path": "samples/track/DropTextOverlayTick.cpp",
-      "status": "reviewed-nonexact",
-      "reason": "DropTextOverlay::Tick 0x0051b070 (slot 10) replaces the Group4_DropTextOverlayTick bring-up copy; src/reconstructed/TrackOverlay.cpp does not define it. The drop height (0x0051b0c3) rounds with retail's inline-asm fistp helper (src/krusty2/math/FloatToIntFistp.h, docs/INLINE_ASM_FLOATTOINT.md), which also gives the function its EBP frame, so the unit needs neither /QIfist nor a frame pragma. Strict byte match (123/123, samples/track/DropTextOverlayTick.bindings.json). Differential review against retail (tools/emu_diff.py drop_text_tick): see docs/INLINE_ASM_FLOATTOINT.md.",
-      "evidence": "docs/GAME_BUILD.md#inline-fistp-rounding-samples"
-    },
-    {
       "path": "samples/game/SceneTick.cpp",
       "status": "reviewed-nonexact",
       "reason": "Scene::Tick 0x004eab00 (slot 10) replaces the Group4_SceneTick bring-up copy; src/reconstructed/SceneManager.cpp does not define it. The random-set pick (0x004eadf1) rounds with retail's inline-asm fistp helper (src/krusty2/math/FloatToIntFistp.h, docs/INLINE_ASM_FLOATTOINT.md), which also gives the function its EBP frame, so the unit needs neither /QIfist nor a frame pragma; the value stays in [-0.5, count - 0.5). Differential review against retail (tools/emu_diff.py scene_tick): see docs/INLINE_ASM_FLOATTOINT.md. Bytes nonexact.",
-      "evidence": "docs/GAME_BUILD.md#inline-fistp-rounding-samples"
-    },
-    {
-      "path": "samples/race/BonusObjectManagerShowValue.cpp",
-      "status": "reviewed-nonexact",
-      "reason": "BonusObjectManager::ShowValue 0x0048d1e0 (the bonus counter's value display) replaces the Group4_ScoreBoard bring-up copy; src/reconstructed/Krusty3DObjects.cpp does not define it. The points and the multiplier tenths (0x0048d221, 0x0048d33a) rounds with retail's inline-asm fistp helper (src/krusty2/math/FloatToIntFistp.h, docs/INLINE_ASM_FLOATTOINT.md), which also gives the function its EBP frame, so the unit needs neither /QIfist nor a frame pragma. Differential review against retail (tools/emu_diff.py scoreboard_show_value): see docs/INLINE_ASM_FLOATTOINT.md. Bytes nonexact.",
-      "evidence": "docs/GAME_BUILD.md#inline-fistp-rounding-samples"
-    },
-    {
-      "path": "samples/physics/visibility/VisibilityTestBox.cpp",
-      "status": "reviewed-nonexact",
-      "reason": "VisibilityClipper::TestBox 0x0052f570 replaces the Group4_Visibility bring-up copy; src/krusty2/visibility/VisibilityQuadTree.cpp, whose own casts truncate through __ftol as retail's do, does not define it, and Griddraw.cpp and D3DIMSoultreeShadow.cpp call it directly. The projected screen rectangle (0x0052f92a .. 0x0052fa17) rounds with retail's inline-asm fistp helper (src/krusty2/math/FloatToIntFistp.h, docs/INLINE_ASM_FLOATTOINT.md), which also gives the function its EBP frame, so the unit needs neither /QIfist nor a frame pragma; a corner near the eye plane that projects outside int stores 0x80000000 as retail. Differential review against retail (tools/emu_diff.py visibility_testbox): see docs/INLINE_ASM_FLOATTOINT.md. Bytes nonexact.",
       "evidence": "docs/GAME_BUILD.md#inline-fistp-rounding-samples"
     },
     {

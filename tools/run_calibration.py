@@ -27012,8 +27012,8 @@ CASES = [
     },
     {
         'name': 'Game::Tick 0x4685d0',
-        'bindings': 'samples/game/GameTick.bindings.json',
-        'source': 'samples/game/GameTick.cpp',
+        'bindings': 'src/reconstructed/Game.bindings.json',
+        'source': 'src/reconstructed/Game.cpp',
         'symbol': '?Tick@Game@@UAEHXZ',
         'target_va': '0x004685d0',
         'target_size': 683,
@@ -27021,8 +27021,8 @@ CASES = [
     },
     {
         'name': 'HiResMeter::SetRenderContext 0x488440',
-        'bindings': 'samples/game/GameTick.bindings.json',
-        'source': 'samples/game/GameTick.cpp',
+        'bindings': 'src/reconstructed/GUIManager.bindings.json',
+        'source': 'src/reconstructed/GUIManager.cpp',
         'symbol': '?SetRenderContext@HiResMeter@@UAEPAVGameObject@@PAX@Z',
         'target_va': '0x00488440',
         'target_size': 196,
@@ -27662,8 +27662,8 @@ CASES += [
     },
     {
         'name': 'DropTextOverlay::Tick 0x51b070',
-        'bindings': 'samples/track/DropTextOverlayTick.bindings.json',
-        'source': 'samples/track/DropTextOverlayTick.cpp',
+        'bindings': 'src/reconstructed/TrackOverlay.bindings.json',
+        'source': 'src/reconstructed/TrackOverlay.cpp',
         'symbol': '?Tick@DropTextOverlay@@UAEHM@Z',
         'target_va': '0x0051b070', 'target_size': 123,
         'includes': ['src/krusty2'],

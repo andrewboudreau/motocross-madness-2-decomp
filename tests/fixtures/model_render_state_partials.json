@@ -207,6 +207,24 @@
       13428,
       13400,
       "2da850db52316df8731a83fbd44bed12c4aed598cba48e96e19bc22ce3f63d08"
+    ],
+    [
+      "src/krusty2/vehicle/KrustyBike.cpp",
+      "PickTrick@KrustyBike",
+      4773760,
+      291,
+      320,
+      61,
+      "e2fd71e507ae1655f6203d4453da369606d13ae8430855357cce01f87e822e4f"
+    ],
+    [
+      "src/krusty2/vehicle/KrustyBike.cpp",
+      "SelectRiderPose@KrustyBike",
+      4776928,
+      2744,
+      2252,
+      173,
+      "9446d30c741dae300edd6ad57942c7b6cb4cc0dd1834a6ff51b3155da7721ae6"
     ]
   ],
   "additional_functions": [

@@ -1,6 +1,6 @@
 """Game::Tick 0x004685d0, vtable slot 10 (tools/emu_diff.py case, call-record/replay mode).
 
-The linked body is samples/game/GameTick.cpp, strict-exact, with retail's two RDTSC
+The linked body is in src/reconstructed/Game.cpp, strict-exact, with retail's two RDTSC
 instructions as inline assembly. The emulator's RDTSC reads host time, so the two sides see
 different stamps: the profiling entry's counter-derived words (start stamp, totals, peak)
 stay out of the write comparison. Everything else is compared: the frame clock and its
@@ -14,7 +14,7 @@ that already has the "Game::Tick" timer, or a full one).
 """
 RETAIL_VA = 0x004685d0
 SYMBOL = '?Tick@Game@@UAEHXZ'
-SOURCE = 'samples/game/GameTick.cpp'
+SOURCE = 'src/reconstructed/Game.cpp'
 HIRES_METER = 0x0056c470
 GUARD = 0x0065b488
 TIMER = 0x0065b4b0

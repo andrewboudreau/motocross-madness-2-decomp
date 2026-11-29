@@ -209,7 +209,9 @@ class ClipperGlobalConnectionsTests(unittest.TestCase):
             # 0x004570a0 from its sample: one code section (207 -> 208).
             # Terrain.cpp's out-of-line FloatToInt repair gave way to the inline-asm
             # FloatToIntFistp helper: one code section (87 -> 86).
-            self.assertEqual(sum(row['sections'] for row in pins['objects'].values()), 941)
+            # DropTextOverlay Setup and Tick moved into TrackOverlay.cpp (231 -> 235) and
+            # VisibilityClipper::TestBox into VisibilityQuadTree.cpp (90 -> 91) (941 -> 946).
+            self.assertEqual(sum(row['sections'] for row in pins['objects'].values()), 946)
             # The corrected camera loader adds its explicit first-cross call relocation.
             # QueryGround's emulation-found normal/height repairs drop one Terrain relocation.
             # The D3DIMSoultreeShadow slot 30 frame pragma takes ebp, so the shadow-point
@@ -222,7 +224,9 @@ class ClipperGlobalConnectionsTests(unittest.TestCase):
             # (13 references, as retail).
             # FloatToIntFistp drops Terrain's two FloatToInt call relocations and
             # NameOverlay::Tick's __ftol call in TrackOverlay.cpp.
-            self.assertEqual(sum(row['relocations'] for row in pins['objects'].values()), 4588)
+            # DropTextOverlay Setup/Tick (+13 in TrackOverlay.cpp) and VisibilityClipper::TestBox
+            # (+25 in VisibilityQuadTree.cpp) moved in from their samples (4588 -> 4626).
+            self.assertEqual(sum(row['relocations'] for row in pins['objects'].values()), 4626)
         print('Clipper global:', strict, 'strict checks; 10 whole objects; 46 retail pointer loads; storage remains unresolved')
 
 

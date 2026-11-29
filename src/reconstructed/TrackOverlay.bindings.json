@@ -16,6 +16,8 @@
   "??1ChatOverlay@@UAE@XZ": "0x0051cee0",
   "??1ChatOverlay@@UAE@XZ$ehhandler": "0x0054ece8",
   "??1DropTextOverlay@@UAE@XZ": "0x0051aee0",
+  "?Setup@DropTextOverlay@@QAEPAV1@PAXPAVTextureMapManager@@MHHPBD@Z": "0x0051af00",
+  "?Tick@DropTextOverlay@@UAEHM@Z": "0x0051b070",
   "??1GameObject@@UAE@XZ": "0x00468d60",
   "??1InstrumentOverlay@@UAE@XZ": "0x00518c00",
   "??1InstrumentOverlay@@UAE@XZ$ehhandler": "0x0054ec58",

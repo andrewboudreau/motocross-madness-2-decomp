@@ -6,9 +6,9 @@
   },
   "objects": {
     "src/reconstructed/GUIManager.cpp": {
-      "sections": 208,
-      "relocations": 871,
-      "sha256": "a1c997479ee432297a8d40878246321428b5a9a0718abfcef48764ce0077e5ca"
+      "sections": 210,
+      "relocations": 876,
+      "sha256": "7b8f9d0b5b3b27e400d5fc0897245a641e7c6e4d88e1606f65eaca2a94db2875"
     },
     "src/reconstructed/DlgProcs.cpp": {
       "sections": 557,

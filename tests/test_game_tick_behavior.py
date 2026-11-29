@@ -1,4 +1,9 @@
-"""Private execution of complete Tick/calibration bodies with scripted clocks."""
+"""Private execution of complete Tick/calibration bodies with scripted clocks.
+
+Game::Tick lives in src/reconstructed/Game.cpp and HiResMeter::SetRenderContext in
+src/reconstructed/GUIManager.cpp; the fixture includes a validation unit extracted from
+both (tools/unit_source.py) so that it can reset Tick's private timer cache.
+"""
 from __future__ import annotations
 
 import hashlib
@@ -14,9 +19,13 @@ import unittest
 from mcm2tool.coff import CoffObject
 from mcm2tool.pe import PEImage
 from mcm2tool.toolchain import find_child_ci, find_vc6_bin, infer_vc98_root
+from tools.unit_source import standalone_source
 
 ROOT = Path(__file__).resolve().parents[1]
+GAME = ROOT / 'src/reconstructed/Game.cpp'
+GUI = ROOT / 'src/reconstructed/GUIManager.cpp'
 SYMBOLS = ('?Tick@Game@@UAEHXZ', '?SetRenderContext@HiResMeter@@UAEPAVGameObject@@PAX@Z')
+UNITS = (GAME, GUI)
 RANGES = {0x4685d0: 683, 0x488440: 196}
 DIRECT = {0x468880, 0x4bfa80, 0x43cf00, 0x4acde0, 0x488510,
           0x469c80, 0x4e8cc0, 0x4692f0, 0x536b60}
@@ -67,25 +76,43 @@ class GameTickBehaviorTests(unittest.TestCase):
             output = Path(directory)
             patch_file = output / 'calls.bin'
             patch_file.write_bytes(b''.join(patches))
+            # The validation unit: SetRenderContext from GUIManager.cpp, then Tick's
+            # timer cache statics, its inline helpers and Tick from Game.cpp, each after
+            # its unit's includes (GUIManager's first: Game.cpp's DIKeyCodes.h macros
+            # would rename PCInputDevice.h's enumerators). The fixture defines the
+            # phase times that Game.cpp defines.
+            game_text = GAME.read_text(encoding='latin-1').replace('\r\n', '\n')
+            statics = re.findall(r'^static (?:unsigned char|int) gameTickTimer\w*;$', game_text, re.M)
+            self.assertEqual(len(statics), 2)
+            prelude = '\n'.join(['extern int g_TickTime, g_PrepFrameTime, g_UpdateScreenTime, g_NetTime;']
+                                 + statics)
+            (output / 'GameTickCandidates.cpp').write_text(
+                standalone_source(GUI, ['HiResMeter::SetRenderContext'])
+                + standalone_source(GAME, ['RegisterHiResTimer', 'StopHiResTimer', 'StartHiResTimer',
+                                           'Game::Tick'], prelude=prelude), encoding='latin-1')
             tick_bodies = []
             candidate_counters = []
-            for name, source in [('candidate', 'samples/game/GameTick.cpp'),
-                                 ('fixture', 'tests/fixtures/game_tick_compare.cpp')]:
+            for name, source in [('game', GAME), ('gui', GUI),
+                                 ('fixture', ROOT / 'tests/fixtures/game_tick_compare.cpp')]:
                 obj = output / (name + '.obj')
                 result = subprocess.run([
-                    sys.executable, str(ROOT / 'tools/compile.py'), str(ROOT / source),
+                    sys.executable, str(ROOT / 'tools/compile.py'), str(source),
                     '-o', str(obj), '--vc6-root', str(compiler_root), '--profile', 'vc6_o2_mt',
-                    '--include', str(ROOT / 'src/krusty2'),
+                    '--include', str(ROOT / 'src/krusty2'), '--include', str(ROOT / 'src/reconstructed'),
+                    '--include', str(output),
                 ], cwd=ROOT, capture_output=True, text=True, encoding='latin-1',
                     env={**os.environ, 'PYTHONPATH': str(ROOT)})
                 self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
                 compiled = CoffObject(obj)
-                for symbol, retail_start in zip(SYMBOLS, RANGES):
+                for symbol, retail_start, unit in zip(SYMBOLS, RANGES, UNITS):
+                    if name != 'fixture' and unit != source:
+                        continue
                     entry = compiled.find_symbol(symbol)
+                    self.assertEqual((entry.type, entry.storage_class), (0x20, 2))
                     self.assertEqual(entry.extent_source, 'coff_function_aux')
                     self.assertGreater(compiled.symbol_extent(entry)[1], 190)
                     # The candidate's own inline-assembly RDTSC sites are
-                    # scripted the same way as retail's. Standalone, they sit
+                    # scripted the same way as retail's. In the units they sit
                     # at retail's offsets; the fixture's direct QPC/QPF calls
                     # are a byte shorter than the import calls, moving them.
                     code = compiled.sections[entry.section_number - 1]
@@ -93,11 +120,13 @@ class GameTickBehaviorTests(unittest.TestCase):
                     offsets = [i.address for i in decoder.disasm(
                         compiled.data[at:at + entry.function_size], 0) if i.mnemonic == 'rdtsc']
                     self.assertEqual(len(offsets), 2)
-                    if name == 'candidate':
+                    if name != 'fixture':
                         self.assertEqual(offsets, sorted(c - retail_start for c in counters
                                                          if retail_start <= c < retail_start + 0x300))
                     else:
                         candidate_counters.append(offsets)
+                if name == 'gui':
+                    continue
                 # Inclusion exists only to expose the private timer cache to
                 # scenario reset. Prove it did not change Tick's emitted code.
                 tick = compiled.find_symbol(SYMBOLS[0])
@@ -112,10 +141,6 @@ class GameTickBehaviorTests(unittest.TestCase):
                                         compiled.symbol_by_index[relocation.symbol_index].name))
                         body[offset:offset + 4] = b'\0' * 4
                 tick_bodies.append((bytes(body), targets))
-                if name == 'candidate':
-                    methods = {s.name for s in compiled.symbols if s.section_number > 0
-                               and s.type == 0x20 and s.storage_class == 2}
-                    self.assertEqual(methods, set(SYMBOLS))
             self.assertEqual(tick_bodies[0], tick_bodies[1],
                              'fixture inclusion changed production Tick code or call destinations')
             executable, map_file = output / 'tick.exe', output / 'tick.map'

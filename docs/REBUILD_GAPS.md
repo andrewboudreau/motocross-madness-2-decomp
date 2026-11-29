@@ -147,7 +147,7 @@ not bmpfile.cpp code.
 | `0x00426be0..0x004275f0` | 2576 | bmpfile.cpp (-0x2604) | `BoxTriangleQuery`, near miss in `src/krusty2/bvh/BoundingBoxTreeQuery.cpp` |
 | `0x004280e0..0x00428950` | 2160 | BoundingBoxTreeBuild.cpp (+0x367e) | `TreeTreeQueryNodes`, near miss in `src/krusty2/bvh/BoundingBoxTreeQuery.cpp` |
 | `0x0042a640..0x0042abff` | 1471 | BoundingBoxTreeBuild.cpp (+0x111e) | `SegmentSegmentDistance`, near miss in `src/krusty2/bvh/BoundingBoxTreeQuery.cpp` |
-| `0x0048eea0` (the ninth, not listed at the snapshot) | 2920 | - | KrustyBike slot 102, near miss in `samples/physics/krustybike` |
+| `0x0048eea0` (the ninth, not listed at the snapshot) | 2920 | - | KrustyBike slot 102, near miss in `src/krusty2/vehicle/KrustyBike.cpp` |
 | `0x00481300..0x004813d7` | 215 | Griddraw.cpp (+0x129c) | `DrawableGridNode::WalkSlot4Block`, strict exact in `src/reconstructed/Griddraw.cpp` |
 | `0x00532580..0x005327b2` | 562 | wrecker.cpp (+0x3b8) | `Wrecker::RebuildPoseSteps`, strict exact in `src/reconstructed/wrecker.cpp` |
 | `0x005329e0..0x00532f00` | 1312 | wrecker.cpp (-0x64) | `Wrecker` `0x005329e0`, near miss in `src/reconstructed/wrecker.cpp` |
@@ -367,10 +367,10 @@ misses.
 | `0x00446f40` | 1524 (registered) | fistp x6 | scan + docs (`docs/NEAR_MISS_INDEX.md`) | registered near miss | D3DIMSoultreeShadow.cpp |
 | `0x0045ff80` | 1290 (to padding) | mov fs:[4] x1 | scan + docs (`docs/EXCEPTIONHANDLER.md`) | strict exact (calibration) | EventManager.cpp |
 | `0x00461d60` | 251 (to padding) | cmp reg,0 x4, xor edx before idiv x2 | scan + docs (`docs/FILESTREAM.md`) | unregistered; bring-up near miss, masked 21/251 | FollowCam.cpp |
-| `0x004685d0` | 683 (to padding) | rdtsc x2 | scan | strict exact (calibration, samples/game/GameTick.cpp) | Game.cpp |
+| `0x004685d0` | 683 (to padding) | rdtsc x2 | scan | strict exact (calibration, src/reconstructed/Game.cpp) | Game.cpp |
 | `0x00483d40` | 4140 (registered) | fistp x4 | scan + docs (`docs/GRIDDRAW.md`) | registered near miss | GUIManager.cpp |
-| `0x00488440` | 196 (to padding) | rdtsc x2 | scan + docs (`docs/GUIMANAGER.md`) | strict exact (calibration, samples/game/GameTick.cpp) | InGameProcs.cpp |
-| `0x0048d1e0` | 864 (to padding) | fistp x2 | scan | unregistered | Krusty3DObjects.cpp |
+| `0x00488440` | 196 (to padding) | rdtsc x2 | scan + docs (`docs/GUIMANAGER.md`) | strict exact (calibration, src/reconstructed/GUIManager.cpp) | InGameProcs.cpp |
+| `0x0048d1e0` | 864 (to padding) | fistp x2 | scan | near miss in `src/reconstructed/Krusty3DObjects.cpp` (strict 64/864) | Krusty3DObjects.cpp |
 | `0x0048d780` | 291 (to padding) | fistp x1 | scan + docs (`docs/PHYSICS_VALIDATION.md`) | unregistered | Krusty3DObjects.cpp |
 | `0x0048e3e0` | 2744 (to padding) | fistp x3 | scan + docs (`docs/PHYSICS_VALIDATION.md`) | unregistered | KrustyBike.cpp |
 | `0x0049e4a0` | 513 (to padding) | fistp x3 | scan | unregistered | LightEmitter.cpp |
@@ -419,9 +419,9 @@ that `tools/build_game.py` links. This was checked on 2026-11-10 against
 | `0x00406ae0`, `0x0040c000` | 3, 1 | `src/krusty2/vehicle/Bike.cpp` (`SelectRiderPose`, `ComputeSlideAngle`) | `FloatToIntFistp` (`src/krusty2/math/FloatToIntFistp.h`) |
 | `0x00446f40` | 6 | `samples/physics/shadow/D3DIMSoultreeShadowNearMisses.cpp` | `FloatToIntFistp` |
 | `0x00483d40` | 4 | `src/reconstructed/GridNode.cpp` (`IntersectSegment`) | `FloatToIntFistp`; its 4 other casts are retail `__ftol` calls ([GAME_BUILD](GAME_BUILD.md#collision-and-terrain-bodies-checked-by-emulation)) |
-| `0x0048d1e0` | 2 | `samples/race/BonusObjectManagerShowValue.cpp` (candidate sample) | `FloatToIntFistp` |
-| `0x0048d780` | 1 | `samples/physics/bikeai/KrustyBikeTrickPick.cpp` | `FloatToIntFistp` |
-| `0x0048e3e0` | 3 | `samples/physics/krustybike/KrustyBikeSelectRiderPose.cpp` | `FloatToIntFistp` (out-of-range steer values store 0x80000000, as retail) |
+| `0x0048d1e0` | 2 | `src/reconstructed/Krusty3DObjects.cpp` (`ShowValue`, near miss) | `FloatToIntFistp` |
+| `0x0048d780` | 1 | `src/krusty2/vehicle/KrustyBike.cpp` (`PickTrick`, near miss) | `FloatToIntFistp` |
+| `0x0048e3e0` | 3 | `src/krusty2/vehicle/KrustyBike.cpp` (`SelectRiderPose`, near miss) | `FloatToIntFistp` (out-of-range steer values store 0x80000000, as retail) |
 | `0x0049e4a0` | 3 | `samples/render/LightManagerLighting.cpp` (candidate sample; `LightVertices` strict exact) | `FloatToIntFistp` |
 | `0x0049e6b0`, `0x0049f1c0`, `0x0049f8d0` | 9, 9, 9 | `samples/render/LightManagerLighting.cpp` | `FloatToIntFistp`; the light colours stay truncating casts, as retail's `__ftol`, in `samples/render/LightColorByte.cpp`; the facing value is stored as binary32 first, as retail's asm spill does (see [GAME_BUILD.md](GAME_BUILD.md#grid-lighting-workers)) |
 | `0x004a8bf0`, `0x004a8c50` | 1, 2 | `samples/physics/motion/CharacterMotionStart.cpp`, `CharacterMotionBlend.cpp` | `FloatToIntFistp` |
@@ -433,9 +433,9 @@ that `tools/build_game.py` links. This was checked on 2026-11-10 against
 | `0x00507c10` | 2 | `src/krusty2/broadphase/Terrain.cpp` (`QueryGround`; the `QueryGround` views forward to it) | `FloatToIntFistp`; the whole body matches retail in 6000 emulated cases ([GAME_BUILD](GAME_BUILD.md#collision-and-terrain-bodies-checked-by-emulation)) |
 | `0x00509aa0` | 6 | `samples/physics/shadow/TerrainShadow.cpp` | `FloatToIntFistp` |
 | `0x00518f30` | 1 | `src/reconstructed/TrackOverlay.cpp` (`NameOverlay::Tick`, strict exact) | `FloatToIntFistp` |
-| `0x0051af00` | 2 | `samples/track/DropTextOverlaySetup.cpp` | `FloatToIntFistp` |
-| `0x0051b070` | 1 | `samples/track/DropTextOverlayTick.cpp` (strict exact) | `FloatToIntFistp` |
-| `0x0052f570` | 6 | `samples/physics/visibility/VisibilityTestBox.cpp` (candidate sample; Griddraw calls it directly) | `FloatToIntFistp` (a corner near the eye plane that projects outside `int` stores 0x80000000, as retail) |
+| `0x0051af00` | 2 | `src/reconstructed/TrackOverlay.cpp` (`DropTextOverlay::Setup`, near miss) | `FloatToIntFistp` |
+| `0x0051b070` | 1 | `src/reconstructed/TrackOverlay.cpp` (`DropTextOverlay::Tick`, strict exact) | `FloatToIntFistp` |
+| `0x0052f570` | 6 | `src/krusty2/visibility/VisibilityQuadTree.cpp` (`TestBox`, near miss; Griddraw calls it directly) | `FloatToIntFistp` (a corner near the eye plane that projects outside `int` stores 0x80000000, as retail) |
 
 `FloatToIntFistp` is the reconstruction of retail's own inline-asm helper
 ([INLINE_ASM_FLOATTOINT.md](INLINE_ASM_FLOATTOINT.md)); it rounds under the

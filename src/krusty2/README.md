@@ -125,8 +125,8 @@ Their complete callers retain strict matches and the primary scene pointers.
   near-miss reconstructions are in `vehicle/BikeAI.cpp` (docs/BIKEAI.md).
 - The 5 near misses (UpdateRiderPose 0x0048eea0, IsSpeedGainBelowLimit 0x004919a0,
   FindPlacement 0x00491d10 and the network encoders 0x00492ad0/0x00493660) sit in the unit in
-  retail order with `// Not exact (...)` notes; PickTrick 0x0048d780 and slot 89 0x0048e3e0
-  are /QIfist samples (samples/physics/bikeai, samples/physics/krustybike).
+  retail order with `// Not exact (...)` notes. PickTrick 0x0048d780 and slot 89 0x0048e3e0
+  joined them from their samples, rounding with the inline-asm fistp helper (no /QIfist).
 
 ## Evidence: CollisionObject.cpp, Vehicle.cpp, Bike.cpp, SoulTreePhysics.cpp (wave 6)
 

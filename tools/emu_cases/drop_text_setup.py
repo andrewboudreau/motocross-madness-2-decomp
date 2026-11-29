@@ -10,7 +10,7 @@ sizes; both coordinates (+0x3c, +0x40, +0x44) are compared.
 """
 RETAIL_VA = 0x0051af00
 SYMBOL = '?Setup@DropTextOverlay@@QAEPAV1@PAXPAVTextureMapManager@@MHHPBD@Z'
-SOURCE = 'samples/track/DropTextOverlaySetup.cpp'
+SOURCE = 'src/reconstructed/TrackOverlay.cpp'
 PROBES = {0x0051af3e: 'x fistp', 0x0051af64: 'y fistp'}
 LOGFONT = 0x3c
 

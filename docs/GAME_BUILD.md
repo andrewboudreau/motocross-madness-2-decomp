@@ -645,7 +645,7 @@ per-function checks on random and edge inputs.
 |---|---|---|---:|
 | `Net.cpp` | `net_dispatch_messages` | 0x4aced0 | 120 |
 | `NetThread.cpp` | `net_receive_messages` | 0x4af8e0 | 200 |
-| `KrustyBikeTrickPick.cpp` | `krusty_trick_pick` | 0x48d780 | 800 |
+| `KrustyBike.cpp` | `krusty_trick_pick` | 0x48d780 | 800 |
 | `BoundingBoxTreeQuery.cpp` | `segment_segment_distance` | 0x42a640 | 200 |
 | `BoundingBoxTreeQuery.cpp` | `segment_triangle_query` | 0x427c10 | 600 |
 | `BoundingBoxTreeQuery.cpp` | `box_capsule_overlap` | 0x425900 | 88 |
@@ -676,7 +676,7 @@ per-function checks on random and edge inputs.
 | `Pixtrans.cpp` | `halve8` | 0x4cee30 | 100 |
 | `Pixtrans.cpp` | `dither_convert` | 0x4cf2a0 | 60 |
 | `Tgafile.cpp` | `tga_write` | 0x512990 | 200 |
-| `DropTextOverlaySetup.cpp` | `drop_text_setup` | 0x51af00 | 800 |
+| `TrackOverlay.cpp` | `drop_text_setup` | 0x51af00 | 800 |
 | `Track.cpp` | `track_place_near` | 0x517340 | 400 |
 
 ## Collision and contact near-miss bodies
@@ -827,11 +827,11 @@ clearly more faithful, the game now links the sample's text:
     (`samples/physics/broadphase/TerrainPrepareGeometry.cpp`),
     `Group4_GridLighting.cpp` and `Group4_GridLightColor.cpp`
     (`samples/render/LightManagerLighting.cpp`, `LightColorByte.cpp`),
-    `Group4_DropTextOverlayTick.cpp` (`samples/track/DropTextOverlayTick.cpp`),
+    `Group4_DropTextOverlayTick.cpp` (`samples/track/DropTextOverlayTick.cpp`, now in TrackOverlay.cpp),
     `Group4_SceneTick.cpp` (`samples/game/SceneTick.cpp`),
-    `Group4_ScoreBoard.cpp` (`samples/race/BonusObjectManagerShowValue.cpp`)
+    `Group4_ScoreBoard.cpp` (`samples/race/BonusObjectManagerShowValue.cpp`, now in Krusty3DObjects.cpp)
     and `Group4_Visibility.cpp`
-    (`samples/physics/visibility/VisibilityTestBox.cpp`). The function
+    (`samples/physics/visibility/VisibilityTestBox.cpp`, now in VisibilityQuadTree.cpp). The function
     bytes are the same as before. Render3D reaches `Game::renderTarget`,
     `Game::bladeRenderer`, `ParticleCornerVertex` and the new
     `ParticleVertexBuffer::ProcessVertices` and `ParticleScreenRect`
@@ -1156,15 +1156,15 @@ Two more bring-up bodies that rounded with `X87FloatToInt` moved into
 
 | VA | Function | Sample | Before | Now linked |
 |---|---|---|---|---|
-| 0x0048d780 | `KrustyBike::PickTrick` (AI trick pick) | `samples/physics/bikeai/KrustyBikeTrickPick.cpp` | 0.474 | 0.773 |
-| 0x0051af00 | `DropTextOverlay::Setup` | `samples/track/DropTextOverlaySetup.cpp` | 0.501 | 0.632 |
+| 0x0048d780 | `KrustyBike::PickTrick` (AI trick pick) | `samples/physics/bikeai/KrustyBikeTrickPick.cpp` (now `src/krusty2/vehicle/KrustyBike.cpp`) | 0.474 | 0.773 |
+| 0x0051af00 | `DropTextOverlay::Setup` | `samples/track/DropTextOverlaySetup.cpp` (now `src/reconstructed/TrackOverlay.cpp`) | 0.501 | 0.632 |
 
 The bodies were removed from the former `src/bringup/Group3_KrustyBikeAISupport.cpp`
 and the former `src/bringup/Group4_Overlay.cpp`. `DropTextOverlay::Tick` (0x0051b070)
 stayed a bring-up body at first, because `dropSeconds` near zero could push its
 drop outside `int`, where the 64-bit store would differ from retail's. It
 rounds through the range-checked helper ([below](#bring-up-fistp-units)) and
-is now the candidate sample `samples/track/DropTextOverlayTick.cpp`
+became the candidate sample `samples/track/DropTextOverlayTick.cpp`, since moved into `src/reconstructed/TrackOverlay.cpp`
 ([Frame-pointer units](#frame-pointer-units)).
 
 Both were checked against the retail disassembly. The trick pick keeps the
@@ -1232,7 +1232,7 @@ or when only its low bits are kept. `FistpFloatToIntChecked` casts to
 
 | VA | Function | File | Helper and range | Before | Now linked |
 |---|---|---|---|---|---|
-| 0x0048d1e0 | `BonusObjectManager::ShowValue` | `samples/race/BonusObjectManagerShowValue.cpp` | plain; small scores | 0.485 | 0.681 |
+| 0x0048d1e0 | `BonusObjectManager::ShowValue` | `src/reconstructed/Krusty3DObjects.cpp` (was a sample) | plain; small scores | 0.485 | 0.681 |
 | 0x0049e4a0 | `LightManager::LightVertices` | `samples/render/LightManagerLighting.cpp` | plain; colour bytes times facing values | 0.458 | 0.745 |
 | 0x0049e6b0 | `LightAny` worker | same | same | 0.209 | 0.774 |
 | 0x0049f1c0 | `LightOne` worker | same | same | 0.168 | 0.705 |
@@ -1241,8 +1241,8 @@ or when only its low bits are kept. `FistpFloatToIntChecked` casts to
 | 0x004bac60 | `ParticleManager::Render3D` | `samples/physics/effects/ParticleRender.cpp` | plain; only the low byte is kept | 0.608 | 0.675 |
 | 0x004eab00 | `Scene::Tick` | `samples/game/SceneTick.cpp` | plain; [-0.5, count - 0.5) | 0.637 | 0.686 |
 | 0x00507610 | `Terrain::PrepareGeometry` | `samples/physics/broadphase/TerrainPrepareGeometry.cpp` | plain; focal length in pixels | 0.781 | 0.929 |
-| 0x0051b070 | `DropTextOverlay::Tick` | `samples/track/DropTextOverlayTick.cpp` | checked; `dropSeconds` may be near zero | 0.315 | 0.607 |
-| 0x0052f570 | `VisibilityClipper::TestBox` | `samples/physics/visibility/VisibilityTestBox.cpp` | checked; a corner near the eye plane | 0.485 | 0.689 |
+| 0x0051b070 | `DropTextOverlay::Tick` | `src/reconstructed/TrackOverlay.cpp` (was a sample) | checked; `dropSeconds` may be near zero | 0.315 | 0.607 |
+| 0x0052f570 | `VisibilityClipper::TestBox` | `src/krusty2/visibility/VisibilityQuadTree.cpp` (was a sample) | checked; a corner near the eye plane | 0.485 | 0.689 |
 
 Scores are masked linked-body scores with `/QIfist` alone; the
 [Frame-pointer units](#frame-pointer-units) table gives them with the frame
@@ -1410,7 +1410,7 @@ nothing about the callees.
 | 0x0052a940 | `Vehicle::SimulateFrame` (slot 49) | `vehicle_simulate_frame` | 100 | 0 |
 | 0x00413200 | `KrustyBike::SimulateAIFrame` (AI physics step) | `kb_ai_step` | 300 | 0 after the fix below (20 of 100 at 53-bit before) |
 | 0x00493660 | `KrustyBike::InterpolateNetworkState` (remote state interpolation) | `kb_net_interpolate` | 200 | 0 |
-| 0x004685d0 | `Game::Tick` (samples/game/GameTick.cpp, strict exact) | `game_tick` | 400 | 0 |
+| 0x004685d0 | `Game::Tick` (src/reconstructed/Game.cpp, strict exact) | `game_tick` | 400 | 0 |
 | 0x0040eca0 | `SimulateLookAhead` (AI two-wheel look-ahead) | `kb_look_ahead` | 200 | 0, exact at both control words after the fixes below (139 of 200 at 24-bit before) |
 | 0x004a3c80 | `MorphBastardModifier::ControllerAngles` | `morph_controller_angles` | 500 | 0 after the two fixes below (1 and 8 of 40 at 53/24-bit before) |
 | 0x004a4c60 | `MorphBastardModifier::ModifyMesh` (slot 27) | `morph_modify_mesh` | 200 | 0 |
@@ -2060,14 +2060,14 @@ configured flags.
 | `ParticleRender.cpp` (sample) | Render3D 0x004bac60 | pragma (was `/Oy-`, same bytes) | 0.675 -> 0.712 | 0.413 -> 0.446 | 0 / 2000 |
 | `TerrainPrepareGeometry.cpp` (sample) | PrepareGeometry 0x00507610 | pragma (was `/Oy-`) | 0.929 -> 0.979 | 0.777 -> 0.925 | 56 / 2000, all out of `int` (below) |
 | `LightManagerLighting.cpp` (sample) | LightVertices 0x0049e4a0, LightAny 0x0049e6b0, LightOne 0x0049f1c0, LightAmbientPlusOne 0x0049f8d0 (one region) | pragma (was `/Oy-`) | 0.745 -> 0.752 -> 0.754, 0.774 -> 0.823, 0.705 -> 0.719, 0.714 -> 0.718 | 0.497 -> 0.639 -> 0.677, 0.345 -> 0.590, 0.302 -> 0.367, 0.293 -> 0.353 | 0 / 600 (third sweep) |
-| `DropTextOverlayTick.cpp` (sample) | DropTextOverlay::Tick 0x0051b070 | pragma (was `/Oy-`) | 0.607 -> 0.674 | 0.517 -> 0.587 | 0 / 2000 |
-| `BonusObjectManagerShowValue.cpp` (sample) | ShowValue 0x0048d1e0, with `ShowBonusModel` (no retail body) | pragma (was `/Oy-`); then the show helper inline by reference and Normalize's length order | 0.681 -> 0.715 -> 0.867 | 0.334 -> 0.455 -> 0.608 | 0 / 4000 |
-| `VisibilityTestBox.cpp` (sample) | TestBox 0x0052f570 | pragma (was `/Oy-`); then the outcode in the corner loop and per-use corner/viewport reads | 0.689 -> 0.697 -> 0.796 | 0.342 -> 0.443 -> 0.669 | 0 / 2000 |
-| `DropTextOverlaySetup.cpp` (sample) | Setup 0x0051af00 | pragma (was `/Oy-`) | 0.632 -> 0.853 | 0.272 -> 0.701 | 0 / 2000 |
+| `DropTextOverlayTick.cpp` (sample, now TrackOverlay.cpp) | DropTextOverlay::Tick 0x0051b070 | pragma (was `/Oy-`) | 0.607 -> 0.674 | 0.517 -> 0.587 | 0 / 2000 |
+| `BonusObjectManagerShowValue.cpp` (sample, now Krusty3DObjects.cpp) | ShowValue 0x0048d1e0, with `ShowBonusModel` (no retail body) | pragma (was `/Oy-`); then the show helper inline by reference and Normalize's length order | 0.681 -> 0.715 -> 0.867 | 0.334 -> 0.455 -> 0.608 | 0 / 4000 |
+| `VisibilityTestBox.cpp` (sample, now VisibilityQuadTree.cpp) | TestBox 0x0052f570 | pragma (was `/Oy-`); then the outcode in the corner loop and per-use corner/viewport reads | 0.689 -> 0.697 -> 0.796 | 0.342 -> 0.443 -> 0.669 | 0 / 2000 |
+| `DropTextOverlaySetup.cpp` (sample, now TrackOverlay.cpp) | Setup 0x0051af00 | pragma (was `/Oy-`) | 0.632 -> 0.853 | 0.272 -> 0.701 | 0 / 2000 |
 | `CharacterMotionFourPose.cpp` (sample) | ApplyFourMotionBlendAtPhase | pragma (was `/Oy-`) | 0.727 -> 0.758 | 0.168 -> 0.414 | 0 / 3000 |
 | `SceneTick.cpp` (sample) | Scene::Tick 0x004eab00 | pragma; then per-use entry reads and the advance written out | 0.686 -> 0.701 -> 0.941 | 0.334 -> 0.363 -> 0.725 | 0 / 2000 |
-| `KrustyBikeTrickPick.cpp` (sample) | PickTrick 0x0048d780 | pragma | 0.773 -> 0.804 | 0.599 -> 0.776 | 0 / 2000 |
-| `KrustyBikeSelectRiderPose.cpp` (sample) | SelectRiderPose 0x0048e3e0 | pragma; then clamp polarity, folded product, per-arm stores | 0.682 -> 0.729 -> 0.789 | 0.652 -> 0.686 -> 0.744 | 0 / 600 (third sweep) |
+| `KrustyBikeTrickPick.cpp` (sample, now KrustyBike.cpp) | PickTrick 0x0048d780 | pragma | 0.773 -> 0.804 | 0.599 -> 0.776 | 0 / 2000 |
+| `KrustyBikeSelectRiderPose.cpp` (sample, now KrustyBike.cpp) | SelectRiderPose 0x0048e3e0 | pragma; then clamp polarity, folded product, per-arm stores | 0.682 -> 0.729 -> 0.789 | 0.652 -> 0.686 -> 0.744 | 0 / 600 (third sweep) |
 | `CharacterMotionStart.cpp` (sample) | ApplyMotionAtPhase | pragma | 0.633 -> 0.667 | 0.200 -> 0.381 | 0 / 2000 |
 | `CharacterMotionBlend.cpp` (sample) | ApplyMotionBlendAtPhase | pragma | 0.793 -> 0.879 | 0.348 -> 0.618 | 0 / 2000 |
 | `TerrainShadow.cpp` (sample) | slot 30 0x00509aa0 | pragma; then per-use reloads instead of cached locals | 0.718 -> 0.736 -> 0.875 | 0.442 -> 0.450 -> 0.702 | 0 / 2000 |
@@ -2113,10 +2113,11 @@ Canonical `src/krusty2/vehicle/KrustyBike.cpp` cannot take `/QIfist`. It
 truncates through `__ftol` in five other functions, as retail does:
 0x00492670 (3 casts), 0x00495c00 (4), 0x00495ff0 (2), InitForceFeedback (1)
 and UpdateForceFeedback (1). So the body moved to
-`samples/physics/krustybike/KrustyBikeSelectRiderPose.cpp`. The game build
-compiles it with `/QIfist` (`config/game_build.json` `candidate_sources`),
-and the canonical definition was removed. The sample rounds with
-`FistpFloatToIntChecked`. The argument is
+`samples/physics/krustybike/KrustyBikeSelectRiderPose.cpp`, compiled with
+`/QIfist`. It is back in `src/krusty2/vehicle/KrustyBike.cpp`, in retail
+order, since it rounds with the inline-asm helper `FloatToIntFistp`
+(retail's own `fld; fistp`, [INLINE_ASM_FLOATTOINT.md](INLINE_ASM_FLOATTOINT.md)),
+which needs no flag. The argument is
 `(0.75 - steerAxis->smoothedValue) * 3.99 - 0.5`, and no range argument bounds
 `steerAxis->smoothedValue`, so out-of-`int` values must store 0x80000000 as retail's 32-bit
 fistp does.

@@ -7,13 +7,13 @@
     "?g_frozenCamera@@3UVisibilityCamera@@A": "?g_frozenCamera@@3VPCCamera@@A"
   },
   "before_joined": {
-    "sections": 89,
-    "relocations": 395,
-    "sha256": "4e8bc66925eb255e733f2f14066c7bbcb9d90712c7386aea1f450151d298eca3"
+    "sections": 90,
+    "relocations": 420,
+    "sha256": "fd93dc7f49cd7b4eb48da46470c9b18bd6fa1b16e734c7c28b91c9f5b251c637"
   },
   "after": {
-    "sections": 90,
-    "relocations": 396,
-    "sha256": "cf9e8b1e20e8156d054e5269feb879c1b92a5ae80373707c08922401d6ab133b"
+    "sections": 91,
+    "relocations": 421,
+    "sha256": "5059227455dbf58bef9232be3421f9d1573dea4122455c607b23c73505736f84"
   }
 }

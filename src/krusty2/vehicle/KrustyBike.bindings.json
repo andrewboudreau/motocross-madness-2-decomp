@@ -387,6 +387,7 @@
   "__real@4@4000f757080000000000": "0x00554498",
   "__real@8@00000000000000000000": "0x005507e8",
   "_s_kbTrickLength": "0x0056cc60",
+  "_s_kbAiTrickRows": "0x0056cca0",
   "_s_kbTrickFrame": "0x0056d060",
   "?PointInPlacementSquare@@YAHPBUCollisionVec3@@MMMMPAM111@Z": "0x004b0ac0",
   "?LoadBike@Bike@@QAEPAVGameObject@@HPBD00PBVLightManager@@PBUTextureContext@@UVec3@@33PAXPAUVehicleInputMap@@0HHPAHHHHMMMMMMHH44PAUVehicleAxis@@77PAVScene@@MH@Z": "0x004079c0",

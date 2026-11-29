@@ -62,7 +62,21 @@ PARTIAL = [['src/krusty2/vehicle/KrustyBike.cpp',
   2920,
   2964,
   609,
-  'cfe93dcb45da6ddbf6e0ef31d7a7f34c8193469384616bb789c6d1334bb84b2a']]
+  'cfe93dcb45da6ddbf6e0ef31d7a7f34c8193469384616bb789c6d1334bb84b2a'],
+ ['src/krusty2/vehicle/KrustyBike.cpp',
+  'PickTrick@KrustyBike',
+  4773760,
+  291,
+  320,
+  61,
+  'e2fd71e507ae1655f6203d4453da369606d13ae8430855357cce01f87e822e4f'],
+ ['src/krusty2/vehicle/KrustyBike.cpp',
+  'SelectRiderPose@KrustyBike',
+  4776928,
+  2744,
+  2252,
+  173,
+  '9446d30c741dae300edd6ad57942c7b6cb4cc0dd1834a6ff51b3155da7721ae6']]
 
 def function_text(text, signature):
     start = text.index(signature)
@@ -154,7 +168,7 @@ class BikeModifierConnectionsTests(unittest.TestCase):
                                  (bytes.fromhex('8b442404c3'), 5, []))
             cases = [(c['source'], c['symbol'], int(c['target_va'], 0), c['target_size'], c['bindings'])
                      for c in CASES if c['source'] in SOURCES]
-            for manifest in ('src/krusty2/vehicle/targets.json', 'samples/physics/krustybike/targets.json'):
+            for manifest in ('src/krusty2/vehicle/targets.json',):
                 for target in json.loads((ROOT / manifest).read_text()):
                     if 'source' not in target or not target.get('bindings'): continue
                     source = (Path(manifest).parent / target['source']).as_posix()
@@ -176,7 +190,8 @@ class BikeModifierConnectionsTests(unittest.TestCase):
                         resolved = match_object(objects[source], symbol, va, b'',
                             {k: int(v, 0) for k, v in json.loads((ROOT / binding).read_text()).items()})
                     self.assertEqual(resolved['digest'], digest, key); preserved += 1
-            self.assertEqual(preserved, 5)
+            # PickTrick and SelectRiderPose moved into KrustyBike.cpp as near misses (5 -> 7).
+            self.assertEqual(preserved, 7)
             compiler = Path(os.environ['VC6_ROOT'])
             linker = find_child_ci(find_vc6_bin(compiler), 'link.exe')
             libraries = find_child_ci(infer_vc98_root(compiler), 'lib')

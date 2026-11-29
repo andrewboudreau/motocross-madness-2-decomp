@@ -80,7 +80,25 @@
       2920,
       2964,
       609,
-      "276094182901f55d065ac740bcc518408bc8f4f0ddc4d77d6ff2a538fd70dd2c"
+      "a1b3d77b21b5056c53466aa52ae5794db44da8a404a20323386acf10d64cd120"
+    ],
+    [
+      "src/krusty2/vehicle/KrustyBike.cpp",
+      "PickTrick@KrustyBike",
+      4773760,
+      291,
+      320,
+      61,
+      "1bad254806752c94d1e3d7a52952dc34cfb61e18bab318be3ebd7359aa36b230"
+    ],
+    [
+      "src/krusty2/vehicle/KrustyBike.cpp",
+      "SelectRiderPose@KrustyBike",
+      4776928,
+      2744,
+      2252,
+      173,
+      "897c6d7ae0fa4d5b5be309f2560265bc86af05750460714879b944c3cfb1c6fd"
     ]
   ]
 }

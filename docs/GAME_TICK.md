@@ -1,10 +1,11 @@
 # Game tick and profiling calibration
 
-`samples/game/GameTick.cpp` supplies `Game::Tick` (0x004685d0, 683 retail
-bytes) and `HiResMeter::SetRenderContext` (0x00488440, 196 retail bytes). Both
+`Game::Tick` (0x004685d0, 683 retail bytes) is in `src/reconstructed/Game.cpp`
+and `HiResMeter::SetRenderContext` (0x00488440, 196 retail bytes) in
+`src/reconstructed/GUIManager.cpp`, each at its retail position. Both moved in
+from the former `samples/game/GameTick.cpp` with their bytes unchanged. Both
 are strict exact under authentic VC6 SP3 `vc6_o2_mt`, with the retail RDTSC
-reads as inline assembly. They stay in the sample until the bodies move into
-their Game.cpp and GUIManager.cpp units.
+reads as inline assembly.
 
 ## Evidence and behavior
 
@@ -44,8 +45,9 @@ names). VC6 evaluates their arguments before the body, which reproduces
 retail's early loads of the meter pointer and timer index. Both bodies are
 strict exact: Tick 683/683, SetRenderContext 196/196.
 
-`tests/test_game_tick_behavior.py` compiles the standalone candidate and a native
-fixture including that same source. It checks that each compiled body has two
+`tests/test_game_tick_behavior.py` compiles the two units and a native fixture
+that includes the same bodies, extracted from the units with
+`tools/unit_source.py`. It checks that each compiled body has two
 RDTSC instructions, at retail's offsets in the standalone candidate. The
 fixture scripts only dependency calls, QPC/QPF, and the eight RDTSC sites, four
 in retail and four in the candidate. A vectored breakpoint handler supplies
@@ -80,8 +82,8 @@ $env:PYTHONPATH='.'
 $env:VC6_ROOT=(Resolve-Path work/vc6sp3-disc).Path
 $env:MCM2_EXE=(Resolve-Path work/game/mcm2.exe).Path
 python -m unittest discover -s tests -p test_game_tick_behavior.py -v
-python tools/match_one.py samples/game/GameTick.cpp 0x4685d0 683 Tick@Game -q
-python tools/match_one.py samples/game/GameTick.cpp 0x488440 196 SetRenderContext@HiResMeter -q
+python tools/match_one.py src/reconstructed/Game.cpp 0x4685d0 683 Tick@Game -q
+python tools/match_one.py src/reconstructed/GUIManager.cpp 0x488440 196 SetRenderContext@HiResMeter -q
 python tools/emu_diff.py game_tick --compile -n 400 --fpcw 0x27f
 python tools/build_game.py -j6
 ```

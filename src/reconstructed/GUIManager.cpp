@@ -1477,6 +1477,40 @@ HiResMeter::HiResMeter(int flags) : GameObject(flags) {
 HiResMeter::~HiResMeter() {
 }
 
+// 0x00488440 (slot 8): waits one second of QueryPerformanceCounter time (the accumulated
+// interval is compared signed against the frequency) and scales the time-stamp counter
+// cycles that passed meanwhile to milliseconds per cycle.  Both RDTSC reads are inline
+// assembly, as in retail (docs/GAME_TICK.md).
+GameObject* HiResMeter::SetRenderContext(void* context) {
+    GameObject::SetRenderContext(context);
+    LARGE_INTEGER frequency;
+    if (QueryPerformanceFrequency(&frequency)) {
+        LARGE_INTEGER previous, current;
+        __int64 start, end;
+        unsigned __int64 accumulated = 0;
+        QueryPerformanceCounter(&previous);
+        __asm {
+            rdtsc
+            mov dword ptr start, eax
+            mov dword ptr start+4, edx
+        }
+        while ((__int64)accumulated < frequency.QuadPart) {
+            QueryPerformanceCounter(&current);
+            accumulated += (unsigned __int64)current.QuadPart - previous.QuadPart;
+            previous = current;
+        }
+        __asm {
+            rdtsc
+            mov dword ptr end, eax
+            mov dword ptr end+4, edx
+        }
+        start = end - start;
+        millisecondsPerCounterTick = 1000.0f / start;
+        return this;
+    }
+    return 0;
+}
+
 // 0x00488510
 void HiResMeter::ClearTickTimes() {
     int i;

@@ -159,11 +159,11 @@ All of them agree with retail under `tools/emu_diff.py` (`radar_draw_racers`,
   round with retail's inline-asm `fistp` helper `FloatToIntFistp` ([INLINE_ASM_FLOATTOINT](INLINE_ASM_FLOATTOINT.md)).
   `0x00518f30` (NameOverlay slot 10, the name-tag fade) is strict exact in
   `src/reconstructed/TrackOverlay.cpp` and a calibration target.
-  `0x0051b070` is strict exact in `samples/track/DropTextOverlayTick.cpp`
-  (calibration target). `0x0051af00` is linked from
-  `samples/track/DropTextOverlaySetup.cpp` with no extra flag
-  ([GAME_BUILD.md](GAME_BUILD.md#inline-fistp-rounding-samples)); its LOGFONT
-  byte stores still differ.
+  `0x0051b070` (`DropTextOverlay::Tick`) is strict exact in the unit
+  (calibration target). `0x0051af00` (`DropTextOverlay::Setup`) is in the unit
+  too, not exact (strict 230/361); its LOGFONT byte stores still differ. Both
+  moved in from their `samples/track/` files, in retail order between
+  `~DropTextOverlay` `0x0051aee0` and `RenderPost3D` `0x0051b0f0`.
 - `0x00518c20` is not a function start (inside the InstrumentOverlay
   destructor `0x00518c00`).
 - `0x0051eae0` is a 3-byte `mov eax, ecx; ret`: ChatInput's line

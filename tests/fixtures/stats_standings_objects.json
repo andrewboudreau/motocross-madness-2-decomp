@@ -1,9 +1,9 @@
 {
   "scope": "The candidate is the validation unit sliced from TrackOverlay.cpp (tests/track_overlay_unit.py); its object equals the former sample object.",
   "canonical": {
-    "sections": 231,
-    "relocations": 1030,
-    "sha256": "4a93e0b86d398995e792ef3907e6ea3e9fd1884a77aff9d6bdd7cdc35f7703e4"
+    "sections": 235,
+    "relocations": 1043,
+    "sha256": "49c2ed1f6f7d4b336bd592de382de4bba39a7464604218b6ee96a6a160abb0e9"
   },
   "candidate": {
     "sections": 5,

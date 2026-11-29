@@ -1,8 +1,10 @@
 // Private differential fixture. Only external dependencies and the four RDTSC
 // instructions on each side are scripted; the complete retail bodies and the
 // complete candidate bodies execute unchanged.
-// Include the production candidate to reset its private cached timer between
-// independent scenarios. No test switches or test storage enter production.
+// Include the production bodies to reset Tick's private cached timer between
+// independent scenarios: GameTickCandidates.cpp is the validation unit that
+// tests/test_game_tick_behavior.py extracts from Game.cpp and GUIManager.cpp
+// (tools/unit_source.py). No test switches or test storage enter production.
 #include <windows.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -11,7 +13,7 @@ static BOOL WINAPI ScriptCounter(LARGE_INTEGER* value);
 static BOOL WINAPI ScriptFrequency(LARGE_INTEGER* value);
 #define QueryPerformanceCounter ScriptCounter
 #define QueryPerformanceFrequency ScriptFrequency
-#include "../../samples/game/GameTick.cpp"
+#include "GameTickCandidates.cpp"
 #undef QueryPerformanceCounter
 #undef QueryPerformanceFrequency
 

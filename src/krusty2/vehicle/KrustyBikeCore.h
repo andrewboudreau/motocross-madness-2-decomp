@@ -121,7 +121,7 @@ public:
     // 0x00413200 (in BikeAI.cpp; called by slot 49 for AI bikes): one physics step of the
     // two-point look-ahead model 0x0040eca0 instead of the Vehicle step; returns 1.
     int SimulateAIFrame(float dt);
-    // 0x0048d780 (samples/physics/bikeai/KrustyBikeTrickPick.cpp): called by 0x00414370.
+    // 0x0048d780 (the AI trick pick, KrustyBike.cpp): called by 0x00414370.
     int PickTrick(int* outTrick, float maxTime, int group);
     // 0x00493660 (8.5 KB): interpolates the received/recorded states (slot 10 for remote, replay
     // and ghost bikes); 0x00492ad0: sends message 13 deltas or the full message 1 (ret 8 each).
