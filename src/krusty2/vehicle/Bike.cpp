@@ -17,57 +17,6 @@
 #include "../../reconstructed/CarProcedural.h"
 #include "motion/CollisionCharacter.h"
 
-
-static inline float BikeMin(float a, float b) { return a < b ? a : b; }
-static inline float BikeMaxF(float a, float b) { return a > b ? a : b; }
-static inline float BikeAbs(float x);   // defined below (slot 99 region)
-
-float Bike::EffectiveLoadWeight()
-{
-    return loadWeight;
-}
-
-float Bike::GetDriveShareScale(float)
-{
-    return 1.05f - controlInput.y * 0.25f;
-}
-
-int Bike::IsWrecking()
-{
-    if (crashState && wrecker->wreckState)
-        return 1;
-    return 0;
-}
-
-int Bike::CheckMotionComplete()
-{
-    if (crashState == 0 && motionIndex >= 0 && motionActive && riderCharacter->motionStopped)
-        return 1;
-    return 0;
-}
-
-int Bike::IsRiderPoseLocked()
-{
-    if (crashState || motionActive)
-        return 1;
-    return 0;
-}
-
-static inline float BikeDot(const Vec3* a, const Vec3* b)
-{
-    float d = a->y * b->y + a->x * b->x;
-    d += a->z * b->z;
-    return d;
-}
-
-float Bike::ComputeWheelForwardAlignment()
-{
-    float alignment = BikeDot(&savedForward, (const Vec3*)&rearWheel->rollDirection);
-    if (alignment < 0.0f)
-        alignment = -alignment;
-    return alignment;
-}
-
 // Out-of-line call views for IntegrateSteerTorque (see math/Math3D.h): the Vec3 constructor
 // 0x00404e60 and operator*= 0x0040ae00 (Bike.cpp's own COMDAT copy) are called at the
 // marked sites.
@@ -82,6 +31,252 @@ BikeVec3Call::BikeVec3Call(float x_, float y_, float z_)
     y = y_;
     z = z_;
 }
+
+// ---- slot 38: collision-response dispatch (tier 3 names) ----
+// Bike's version of Vehicle slot 38 (0x005268d0).  `eventKind` is the collision kind, `event`
+// the event record whose +0x60 member is the other party.  The kind selects what the other party looks
+// like (another vehicle, a static body, a terrain node) and how the contact is described; the
+// tail then hands the contact to the impulse solver (slot 4 with a body, slot 3 without) and
+// optionally notifies via slot 100.  Kind 0x67 and unknown kinds return immediately.
+struct BikeContactSet {         // collisionObject: CollisionObject +0xa0 hitPoint, +0xac hitNormal
+    char pad_0x00[0xA0];
+    Vec3 hitPoint;              // +0xa0 contact point
+    Vec3 hitNormal;             // +0xac contact normal
+};
+struct BikeCollisionEvent {
+    char pad_0x00[0x60];
+    Vehicle* otherBody;         // +0x60 other party
+};
+// Polymorphic body reached through the other party's +0xc4 (kind 0x3ea); slot 43 (+0xac)
+// returns a velocity vector.  The placeholder slots only exist to number it.
+struct BikeBodyObj {
+    virtual void S0(); virtual void S1(); virtual void S2(); virtual void S3();
+    virtual void S4(); virtual void S5(); virtual void S6(); virtual void S7();
+    virtual void S8(); virtual void S9(); virtual void S10(); virtual void S11();
+    virtual void S12(); virtual void S13(); virtual void S14(); virtual void S15();
+    virtual void S16(); virtual void S17(); virtual void S18(); virtual void S19();
+    virtual void S20(); virtual void S21(); virtual void S22(); virtual void S23();
+    virtual void S24(); virtual void S25(); virtual void S26(); virtual void S27();
+    virtual void S28(); virtual void S29(); virtual void S30(); virtual void S31();
+    virtual void S32(); virtual void S33(); virtual void S34(); virtual void S35();
+    virtual void S36(); virtual void S37(); virtual void S38(); virtual void S39();
+    virtual void S40(); virtual void S41(); virtual void S42();
+    virtual Vec3* GetWorldAngularVelocity(Vec3* out);
+    char pad_0x004[0x150];
+    Vec3 currentPoint;          // +0x154
+    char pad_0x160[0x0c];
+    Vec3 angularVelocity;       // +0x16c, slot 38's otherAngVel
+    float mass;                 // +0x178 PhysicsBody mass
+    float invMass;              // +0x17c
+    char pad_0x180[0x50];
+    float invInertiaXX;         // +0x1d0: the inverse inertia diagonal, 0x14 apart
+    char pad_0x1d4[0x10];
+    float invInertiaYY;         // +0x1e4
+    char pad_0x1e8[0x10];
+    float invInertiaZZ;         // +0x1f8
+    char pad_0x1fc[0x2c];
+    Vec3 localCenter;           // +0x228, mapped through node for the contact arm
+    SoultreeObject* node;       // +0x234
+    char pad_0x238[4];
+    Vec3 previousPoint;         // +0x23c
+};
+struct BikeKindInfo {           // reached through the other party's +0x5c
+    char pad_0x00[0x24];
+    float fraction;             // +0x24 CollisionSweepQuery fraction (the contact record)
+};
+struct BikeKindParty {          // other party of kind 0x3ea
+    char pad_0x00[0x5c];
+    BikeKindInfo* kind;         // +0x5c
+    char pad_0x60[0x64];
+    BikeBodyObj* body;          // +0xc4
+};
+
+void Bike::ApplyCollisionEvent(int notify, int eventKind, void* event)
+{
+    float impulse;              // slot 3/4 impulse result, forwarded to slot 100
+    Vec3 angScale;              // per-axis angular response scale (1,1,1 for static parties)
+    Vec3 otherWorldAngVel;      // other party's world angular velocity
+    Vec3 otherInvInertia;       // other party's inverse inertia diagonal (+0xe4, or +0xf0 when crashed)
+    Vec3 otherArm;              // contact point relative to the other party
+    Vec3 arm;                   // contact point relative to our centre of mass
+    Vec3 blend;                 // kind 0x3ea: other point interpolated by its kind info
+    Vec3 tmp;
+    float otherInvMass;         // other party's invMass (0 for static parties)
+    int hasBody = 0;
+    int notifyOther = 0;
+    float impulseScale = 1.0f;  // angle-based response scale (kind 100)
+    Vehicle* other = 0;
+    int otherNode;              // other party's scene node, passed as an int
+    Vec3* otherVel;             // provisional: left uninitialised as retail reads it (no-body join reloads it)
+    Vec3* otherAngVel;          // other party's body-frame angular velocity, or 0
+    Vec3 staticArm;             // kind 0x3e8 arm; at function scope it keeps its own slot (frame 0xac)
+
+    switch (eventKind) {
+    case 100: {
+        notifyOther = 1;
+        other = ((BikeCollisionEvent*)event)->otherBody;
+        otherInvMass = other->invMass;
+        otherWorldAngVel = other->worldAngularVelocity;
+        otherInvInertia = other->crashState ? other->shapeInvInertia : other->invInertia;
+        hasBody = 1;
+        otherVel = &other->velocity;
+        otherNode = (int)other->modelNode;
+        otherArm = ((BikeContactSet*)collisionObject)->hitPoint - other->position;
+        otherAngVel = &other->angularVelocity;
+        if (other->position.y - position.y > 1.5f)
+            linkedVehicle = other;
+        else if (position.y - other->position.y > 1.5f)
+            ((Bike*)other)->linkedVehicle = this;
+        {
+            float ang = (float)atan2(((BikeContactSet*)collisionObject)->hitPoint.x - position.x,
+                                     ((BikeContactSet*)collisionObject)->hitPoint.z - position.z) - savedYaw;
+            if (ang < 0.0)
+                ang = -ang;
+            if (ang > 3.1415927f)
+                ang -= 6.2831853f;
+            if (ang > 2.62f)
+                impulseScale = 0.2f;
+            else if (ang > 2.09f)
+                impulseScale = 0.6f;
+            else if (ang > 0.5236f)
+                impulseScale = 0.8f;
+            else
+                impulseScale = 1.0f;
+        }
+        if (particleManager && (particleManager->isEnabled)) {
+            sparkEmitter->SetPosition(
+                reinterpret_cast<const ParticleVec3&>(((BikeContactSet*)collisionObject)->hitPoint));
+            sparkEmitter->launchVelocity = ParticleVec3(0.0f, 12.0f, 0.0f);
+            sparkEmitter->burstPending = 1;
+        }
+        break;
+    }
+    case 0x68:
+        other = ((BikeCollisionEvent*)event)->otherBody;
+        hasBody = 1;
+        otherInvMass = other->invMass;
+        otherNode = (int)other->sceneNode;
+        otherVel = &other->velocity;
+        otherArm = ((BikeContactSet*)collisionObject)->hitPoint - other->centerOfMass;
+        otherWorldAngVel = other->worldAngularVelocity;
+        otherAngVel = &other->angularVelocity;
+        otherInvInertia = other->invInertia;
+        break;
+    case 0x65:
+        break;
+    case 0:
+    case 1:
+    case 0x66:
+    case 0x6a:
+        angScale = Vec3(1.0f, 1.0f, 1.0f);
+        hasBody = 0;
+        if (particleManager && (particleManager->isEnabled)) {
+            sparkEmitter->SetPosition(
+                reinterpret_cast<const ParticleVec3&>(((BikeContactSet*)collisionObject)->hitPoint));
+            sparkEmitter->launchVelocity = ParticleVec3(0.0f, 12.0f, 0.0f);
+            sparkEmitter->burstPending = 1;
+        }
+        break;
+    case 0x69: {
+        CarProcedural* car = (CarProcedural*)((BikeCollisionEvent*)event)->otherBody;
+        otherNode = (int)car->carModel;
+        otherWorldAngVel = kVec3Zero; otherInvInertia = kVec3Zero; otherArm = kVec3Zero;
+        angScale = Vec3(1.0f, 1.0f, 1.0f);
+        otherInvMass = 0.0f;
+        otherVel = (Vec3*)&car->pathVelocity;
+        otherAngVel = 0;
+        hasBody = 1;
+        break;
+    }
+    case 0x3e8: {
+        staticArm = ((BikeContactSet*)collisionObject)->hitPoint - centerOfMass;
+        ApplyStaticContactImpulse(&((BikeContactSet*)collisionObject)->hitNormal, &velocity, &staticArm,
+                            &angScale, 0x3e8, 0, &impulse);
+        return;
+    }
+    case 0x3e9:
+        angScale = Vec3(1.0f, 1.0f, 1.0f);
+        hasBody = 0;
+        break;
+    case 0x3ea: {
+        BikeKindParty* other = (BikeKindParty*)((BikeCollisionEvent*)event)->otherBody;
+        BikeKindInfo* kind = other->kind;
+        otherWorldAngVel = *other->body->GetWorldAngularVelocity(&tmp);
+        otherVel = &blend;
+        otherAngVel = &other->body->angularVelocity;
+        // other point: interpolate body->previousPoint toward body->currentPoint by kind->fraction; retail
+        // adds a struct copy of previousPoint (int moves into the low temporaries) as a named copy does
+        {
+            Vec3 prev = other->body->previousPoint;
+            blend = (other->body->currentPoint - prev) * kind->fraction + prev;
+        }
+        otherInvMass = other->body->invMass;
+        otherInvInertia.x = other->body->invInertiaXX;
+        otherInvInertia.y = other->body->invInertiaYY;
+        otherInvInertia.z = other->body->invInertiaZZ;
+        Vec3 wp = other->body->node->LocalToWorldPoint(other->body->localCenter);
+        hasBody = 1;
+        otherArm = ((BikeContactSet*)collisionObject)->hitPoint - wp;
+        otherNode = (int)other->body->node;
+        break;
+    }
+    case 0x2711: {
+        CollisionCharacter* character = (CollisionCharacter*)((BikeCollisionEvent*)event)->otherBody;
+        otherNode = (int)character->modelNode;
+        otherWorldAngVel = kVec3Zero; otherInvInertia = kVec3Zero; otherArm = kVec3Zero;
+        angScale = Vec3(1.0f, 1.0f, 1.0f);
+        otherInvMass = 0.0f;
+        otherVel = &character->nodeVelocity;
+        otherAngVel = 0;
+        hasBody = 1;
+        break;
+    }
+    default:
+        return;
+    }
+
+    arm = ((BikeContactSet*)collisionObject)->hitPoint - centerOfMass;
+    if (hasBody) {
+        // retail stores otherVel first and overwrites it with an immediate 0; with the
+        // uninitialised otherVel this keeps the entry zero in ebx as retail does
+        int otherVelOrNull = (int)otherVel;
+        if (eventKind == 0x2711 || eventKind == 0x69 || eventKind == 0x3ea)
+            otherVelOrNull = 0;
+        ApplyBodyContactImpulse(&((BikeContactSet*)collisionObject)->hitNormal, &velocity, &worldAngularVelocity,
+                            &arm, eventKind, otherInvMass, otherNode, otherVel, &otherWorldAngVel,
+                            &otherArm, &otherInvInertia, otherAngVel, otherVelOrNull, &impulse,
+                            impulseScale);
+        if (other) {
+            other->asleep = 0;
+            float len2 = otherVel->z * otherVel->z + (otherVel->x * otherVel->x + otherVel->y * otherVel->y);
+            other->linearSpeed = (len2 == 1.0f) ? 1.0f : (float)sqrt(len2);
+            other->worldAngularVelocity = other->sceneNode->LocalToWorldDirection(*otherAngVel);
+        }
+    } else {
+        // retail crosses a copy of the angular velocity and passes the sum through the
+        // same stack slot, so both reuse the function-scope tmp (frame 0xac)
+        tmp = worldAngularVelocity;
+        scratchVector = CrossProduct(tmp, arm);
+        tmp = velocity + scratchVector;
+        ApplyStaticContactImpulse(&((BikeContactSet*)collisionObject)->hitNormal, &tmp, &arm, &angScale,
+                            eventKind, 0, &impulse);
+        if (prevSpeed < 0.001f && linearSpeed < 0.1f) {
+            velocity = kVec3Zero;
+            angularVelocity.y = 0.0f;
+            linearSpeed = 0.0f;
+        }
+        impulse = 0.0f;
+    }
+    if (notify)
+        UpdateCrashState(fixedStepTime, hasBody, impulse);
+    if (notifyOther && other->CanCrash())
+        ((Bike*)other)->UpdateCrashState(((Bike*)other)->fixedStepTime, 1, impulse);
+}
+
+// ---- the loader (0x004079c0) --------------------------------------------------------------
+// The loader uses the shared CollisionPoint allocation helper. Its final
+// argument retains the 32-bit track/surface-owner address.
+void BikeCollisionCallback(CollisionObject* self, CollisionObject* other);
 
 // ---- collision callbacks (0x00405cd0, 0x00405d70) -------------------------------------
 // The bike's version of SoulTreePhysics.cpp's pair: 0x004079c0 stores them at the collision
@@ -104,12 +299,577 @@ void BikeCollisionCallback(CollisionObject* self, CollisionObject* other)
     }
 }
 
+void BikeStaticCollisionCallback(CollisionObject* self, CollisionObject* other);
+
 void BikeStaticCollisionCallback(CollisionObject* self, CollisionObject* other)
 {
     Vehicle* vehicle = (Vehicle*)self->ownerObject;
     int kind = other->ownerType;
     if (!vehicle->IsSpawnProtected() && kind != 0x64 && kind != 0x65 && kind != 0x68)
         BikeCollisionCallback(self, other);
+}
+
+// Callers pass operator temporaries (a - b, (a + b) * 0.5f): only then are the vector's
+// components newer than the scale factor, so every scaling loads the component first.
+static inline Vec3 BikeNormalized(const Vec3& v)
+{
+    float lenSq = v.y * v.y + v.x * v.x;
+    lenSq += v.z * v.z;
+    if (lenSq == 1.0f)
+        return v;
+    float invLen = FastInvSqrt(lenSq);
+    return v * invLen;
+}
+
+// *v scaled to unit length in place (the zero vector when it has none).  Slot 72 needs it as
+// an inline helper: the cross product that follows loads *out's components as fresh leaves
+// (retail's operand order, docs/VC6_OPERAND_ORDER.md) only when the normalisation went
+// through the helper's own pointer.
+static inline void BikeNormalizeInPlace(Vec3* v)
+{
+    float lenSq = v->y * v->y + v->x * v->x;
+    lenSq += v->z * v->z;
+    if (lenSq == 0.0f) {
+        *v = kVec3Zero;
+    } else {
+        float invLen = FastInvSqrt(lenSq);
+        v->x *= invLen;
+        v->y *= invLen;
+        v->z *= invLen;
+    }
+}
+
+void Bike::ComputeGroundNormalAndTurn(Vec3* out, VehicleWheel*)
+{
+    if (crashState)
+        return;
+    Tire* front = frontWheel;
+    if (!(front->inContact || (rearWheel->inContact && front->penetration > -0.2f) || frontWheelLifted)) {
+        *out = (const Vec3&)rearWheel->surfaceNormal;
+    } else {
+        *out = (const Vec3&)front->surfaceNormal;
+        Tire* rear = rearWheel;
+        float weight = frontWheel->surfaceGrip;
+        if (rear->penetration > -0.2f) {
+            out->x += rear->surfaceNormal.x;
+            out->y += rear->surfaceNormal.y;
+            out->z += rear->surfaceNormal.z;
+            weight += rearWheel->surfaceGrip;
+            BikeNormalizeInPlace(out);
+            weight *= 0.5f;
+            const Vec3& rollDir = (const Vec3&)frontWheel->rollDirection;
+            Vec3 cross = CrossProduct(rollDir, *out);
+            Vec3 perp = BikeNormalized(cross);
+            float scale;
+            if (frontWheelLifted) {
+                float pitchTerm = savedCosPitch * 0.35f;
+                pitchTerm = (0.001f > pitchTerm) ? 0.001f : pitchTerm;
+                scale = 1.0f / pitchTerm;
+            } else {
+                scale = 1.0f;
+            }
+            float clampedWeight = (weight < 1.0f) ? weight : 1.0f;
+            turnAngle = DeflectVelocity((Vec3*)&frontWheel->sideAxis, &perp, clampedWeight, scale);
+            turnRate = turnAngle * invStepTime;
+            return;
+        }
+    }
+    turnAngle = 0.0f;
+    turnRate = 0.0f;
+}
+
+#include "../../reconstructed/VectorScaleAssign.h"
+
+float Bike::GetTurnRadius(const Vec3* point, const Vec3* dir)
+{
+    float radius = Vehicle::GetTurnRadius(point, dir);
+    float alignment = point->y * dir->y + point->x * dir->x;
+    alignment += point->z * dir->z;
+    return radius * alignment;
+}
+
+static inline float BikeMin(float a, float b) { return a < b ? a : b; }
+
+static inline float BikeDot(const Vec3* a, const Vec3* b)
+{
+    float d = a->y * b->y + a->x * b->x;
+    d += a->z * b->z;
+    return d;
+}
+
+// ---------------------------------------------------------------------------
+// Second pass: larger dynamics functions (all provisional, tier 3 semantics).
+// ---------------------------------------------------------------------------
+
+// Length of a vector from its squared length; FastInvSqrt is 1/sqrt.
+static inline float BikeLength(float lenSq)
+{
+    if (lenSq == 0.0f)
+        return 0.0f;
+    if (lenSq == 1.0f)
+        return 1.0f;
+    return 1.0f / FastInvSqrt(lenSq);
+}
+
+// Slot 7: distributes an applied force/direction over the tyre contacts.
+// Mode pointsTouching: weights the active contact elements by distance.
+// Otherwise splits the force between front and rear wheel.
+// 0x004060c0 PARTIAL (1677/1678, one SIB order; docs/NEAR_MISS_INDEX.md).  Session 17:
+// BikeContactDistance for one or both wheel distances (3/5) and BikeWheelDistance in the
+// contact loop (55/79) are worse.
+// Round 15, all 1677 unless noted: i, active or total cleared early (function top or after
+// contactTotal, 12 combinations); `active = 0` before `total = 0.0f` 1676; `last`
+// initialised 71-184; an inline element accessor over (list, i), (i, list), (this, i),
+// (i, this) or a byte offset, in the first, the second or both loops; a list local in
+// the second loop.
+static inline void BikeSteerToward(VehicleSmoother* p, float target, float dt)
+{
+    float step = BikeMin(dt, p->timeConstant);
+    float fraction = step / p->timeConstant;
+    p->blendFactor = fraction;
+    p->smoothedValue = (target - p->smoothedValue) * fraction + p->smoothedValue;
+}
+static inline float BikeWheelDistance(const Vec3& a, const Vec3& b)
+{
+    Vec3 d(a.x - b.x, a.y - b.y, a.z - b.z);
+    return BikeLength(BikeDot(&d, &d));
+}
+static inline float BikeContactDistance(const Vec3& a, const Vec3& b)
+{
+    float dx = a.x - b.x;
+    float dy = a.y - b.y;
+    float dz = a.z - b.z;
+    return BikeLength((dy * dy + dx * dx) + dz * dz);
+}
+
+void Bike::DistributeContactForce(const Vec3* force)
+{
+    float total;
+    float dist[128];
+    int i;
+    int active;
+
+    contactTotal = touchingPointCount + wheelsInContact;
+    if (pointsTouching) {
+        total = 0.0f;
+        active = 0;
+        int last;
+        for (i = 0; i < collisionPointCount; i++) {
+            VehicleContact* contact = ((VehicleContact**)collisionPoints)[i];
+            if (contact->contactActive) {
+                dist[i] = BikeContactDistance(centerOfMass, contact->contactPosition);
+                total += dist[i];
+                active++;
+                last = i;
+            } else {
+                contact->blendWeight = 0.0f;
+                contact->appliedShare = kVec3Zero;
+            }
+        }
+        if (active == 1) {
+            ((VehicleContact**)collisionPoints)[last]->blendWeight = 1.0f;
+            ((VehicleContact**)collisionPoints)[last]->appliedShare = *force;
+            return;
+        }
+        for (i = 0; active > 0; i++) {
+            VehicleContact* contact = ((VehicleContact**)collisionPoints)[i];
+            if (contact->contactActive) {
+                float weight = 1.0f - dist[i] / total;
+                contact->blendWeight = weight;
+                contact->appliedShare = *force * weight;
+                active--;
+            }
+        }
+        return;
+    }
+    if (motionActive) {
+        BikeSteerToward(steerAxis, 0.5f, stepTime);
+        rearWheel->blendWeight = rearWheel->restLoadWeight;
+        (Vec3&)rearWheel->appliedShare = *force * rearWheel->blendWeight;
+        frontWheel->blendWeight = frontWheel->restLoadWeight;
+        (Vec3&)frontWheel->appliedShare = *force * frontWheel->blendWeight;
+        return;
+    }
+    int mode = wheelsInContact;
+    if (mode > 1) {
+        BikeSteerToward(steerAxis, controlInput.y * 0.25f + 0.5f, stepTime);
+        // weight rear/front by the opposite wheel's distance from the centre of mass
+        float lf = BikeWheelDistance(centerOfMass, (const Vec3&)frontWheel->worldPosition);
+        float lr = BikeWheelDistance(centerOfMass, (const Vec3&)rearWheel->worldPosition);
+        rearWheel->blendWeight = lf / (lr + lf);
+        (Vec3&)rearWheel->appliedShare = *force * rearWheel->blendWeight;
+        frontWheel->blendWeight = 1.0f - rearWheel->blendWeight;
+        (Vec3&)frontWheel->appliedShare = *force * frontWheel->blendWeight;
+    } else if (mode == 1) {
+        BikeSteerToward(steerAxis, controlInput.y * 0.25f + 0.5f, stepTime);
+        if (frontWheel->inContact) {
+            frontWheel->blendWeight = 1.0f;
+            (Vec3&)frontWheel->appliedShare = *force;
+            rearWheel->blendWeight = 0.0f;
+            (Vec3&)rearWheel->appliedShare = kVec3Zero;
+        } else {
+            frontWheel->blendWeight = 0.0f;
+            (Vec3&)frontWheel->appliedShare = kVec3Zero;
+            rearWheel->blendWeight = 1.0f;
+            (Vec3&)rearWheel->appliedShare = *force;
+        }
+    } else {
+        BikeSteerToward(steerAxis, controlInput.y * 0.25f + 0.5f, stepTime);
+        rearWheel->blendWeight = 0.0f;
+        (Vec3&)rearWheel->appliedShare = kVec3Zero;
+        frontWheel->blendWeight = 0.0f;
+        (Vec3&)frontWheel->appliedShare = kVec3Zero;
+    }
+}
+
+void Bike::UpdateLocalCenterOfMass()
+{
+    localCenterOfMass = poseNode->WorldToLocalPoint(centerOfMass);
+    if (crashState == 0 && steerAxis) {
+        float steer = (steerAxis->smoothedValue - 0.5f) * 4.0f;
+        localCenterOfMass.x = 0.0f;
+        localCenterOfMass.z += steer;
+        centerOfMass = poseNode->LocalToWorldPoint(localCenterOfMass);
+    }
+    rotationPivot = localCenterOfMass;
+    frontWheelLifted = (wheelsInContact > 0 && frontWheel->penetration < -2.5f);
+}
+
+Vec3 Bike::ComputeDriveTorque(const Vec3* arm, const Vec3* force)
+{
+    Vec3 v = Vehicle::ComputeDriveTorque(arm, force);
+    if (linearSpeed < 10.0f && savedPitch > 0.8727f && frontWheel->inContact) {
+        v = kVec3Zero;
+        if (angularVelocity.x < 0.0f)
+            angularVelocity.x = 0;
+    } else if (angularVelocity.x < -1.0f) {
+        v *= 0.2f;
+    } else {
+        float lean = savedPitch;
+        if (lean < 0.0f)
+            lean = -lean;
+        lean = BikeMin(lean, 1.0f);
+        float k = -(controlInput.y + 0.125f);
+        k = (0.0f > k) ? 0.0f : k;
+        // Retail multiplies v.x by the freshly computed scale (fld st(0); fmul [v.x]) and
+        // v.y/v.z by the stored copy; only the assignment-expression form reproduces that
+        // (arm named `s` first, then `v *= s` or per-component scaling, loads v.x first: 389/395).
+        float s;
+        v.x *= (s = (1.4f - lean) * k * 1.6f);
+        v.y *= s;
+        v.z *= s;
+    }
+    return v;
+}
+
+Vec3 Bike::LocalTorqueToAngularAcceleration(const Vec3* localTorque)
+{
+    Vec3 r;
+    if (crashState == 0) {
+        r.x = invInertia.x * localTorque->x;
+        r.y = 0.0f;
+        r.z = 0.0f;
+    } else {
+        r.x = shapeInvInertia.x * localTorque->x;
+        r.y = shapeInvInertia.y * localTorque->y;
+        r.z = shapeInvInertia.z * localTorque->z;
+    }
+    return r;
+}
+
+int Bike::ResetToPlacement(const Vec3* newPosition, const Vec3* newForward, const Vec3* newUp,
+                               const Vec3* settleUp, int keepPlacement, float extraWeight)
+{
+    Matrix4 tmp;
+    RunTickers();
+    int result = Vehicle::ResetToPlacement(newPosition, newForward, newUp, settleUp, keepPlacement,
+                                               extraWeight);
+    int mode = wrecker->wreckState;
+    if (mode == 0 || mode == 1) {
+        modelNode->GetMatrixIn(0, &tmp);
+        riderCharacter->modelNode->SetMatrixIn(0, &tmp);
+    }
+    wrecker->collisionModel->SnapPlacement();
+    return result;
+}
+
+// Retail converts slot 61's decay step count and slot 89's pose index with an inlined
+// fistp helper (fstp/fld of the float argument, then `mov eax, out; fistp dword ptr [eax]`
+// in an ebp frame): inline asm in the original, out of reach under the no-asm rule.
+// fistp rounds under the x87 control word: round-to-nearest-even by default (nothing in
+// the game is known to change it; provisional), so the callers' fistp(v - 0.5f) is floor(v),
+// except that an integral v (an exact tie) goes to the even neighbour.  A plain (int) cast
+// truncates through __ftol instead and is one too small whenever v's fraction is below one
+// half.  This helper gives the round-to-nearest-even result in ordinary C++ (the
+// destination-pointer signature follows retail's call shape):
+// truncate through __ftol, then step away from zero when the remainder passes one half or
+// is exactly one half beside an odd integer.  It is a behaviour repair, not the original
+// form, and it does not follow other x87 rounding modes.
+static inline void BikeFloatToInt(int* out, float value)
+{
+    int result = (int)value;
+    float fraction = value - (float)result;
+    if (fraction > 0.5f || (fraction == 0.5f && (result & 1)))
+        result++;
+    else if (-fraction > 0.5f || (-fraction == 0.5f && (result & 1)))
+        result--;
+    *out = result;
+}
+
+// ---- slot 89: rider pose blend (tier 3 names) ----
+// Reached from slot 90 (and Vehicle's per-frame code) with the frame time.  Derives a lean
+// value from the wheel state, picks a pose pair (poseIndex/poseState) with a blend weight
+// (poseBlend/poseLeanBlend) from the animation parameter at steerAxis, then advances a
+// smoothed value (poseSmoother) toward field_0x504 and maps it through a small 5-state machine
+// (steerPoseState) to poseParam.  Retail converts the pose index with an inlined fistp helper
+// (round-to-nearest after the -0.5); BikeFloatToInt gives the same index in ordinary C++
+// (a plain (int) truncated it, one index too low with poseBlend above 1 for half the steer range).
+// The clamps are small inline helpers: retail copies each memory limit into a frame temp
+// and keeps each clamped value in memory, the shape of a by-value inline argument, and it
+// rereads controlInput.x at every use rather than caching it.
+static inline float BikeAtLeast(float x, float lo)
+{
+    return x <= lo ? lo : x;
+}
+
+static inline float BikeAtMost(float x, float hi)
+{
+    return x >= hi ? hi : x;
+}
+
+static inline float BikeRange(float x, float lo, float hi)
+{
+    return BikeAtMost(BikeAtLeast(x, lo), hi);
+}
+
+void Bike::SelectRiderPose(float t)
+{
+    if (IsRiderPoseLocked())
+        return;
+
+    float lean;
+    if (airborne || rearWheel->inContact)
+        lean = -frontWheel->penetration;
+    else
+        lean = 0.0f;
+
+    if (airborne && lean > 2.0f && rearWheel->penetration < -1.0f) {
+        float posePosition = (0.75f - steerAxis->smoothedValue) * 3.99f;
+        BikeFloatToInt(&poseIndex, posePosition - 0.5f);
+        int idx = poseIndex;
+        poseIndex = idx + RiderPose_CrosOv1;
+        poseBlend = (0.75f - steerAxis->smoothedValue) * 3.99f - idx;
+        if (crossoverPose == 0) {
+            BikeA644* smoother = poseSmoother;
+            float initialTime = poseSmoothTime;
+            *(float*)&smoother->smoothedValue = 0.0f;
+            if (initialTime != FLT_MAX) {
+                smoother->smoothTime = initialTime;
+                smoother->smoothRatio = 1.0f;
+            }
+            smoother->maxRise = 1.0f;
+            smoother->maxFall = -1.0f;
+            steerPoseState = 1;
+        }
+        crossoverPose = 1;
+    } else {
+        EndMotion();
+        if (!airborne && lean > leanPoseMax) {
+            poseBlend = 1.0f;
+            poseIndex = RiderPose_Wheelie;
+            poseState = RiderPose_Wheelie;
+        } else if (!airborne && lean > leanPoseMin) {
+            poseIndex = RiderPose_Turn2D;
+            poseState = RiderPose_Wheelie;
+            poseBlend = (controlInput.y + 1.0f) * 0.5f;
+            poseLeanBlend = (lean - leanPoseMin) / (leanPoseMax - leanPoseMin);
+        } else if (rearWheel->slipSpeed > 14.0f) {
+            BikeFloatToInt(&poseIndex, (0.75f - steerAxis->smoothedValue) * 3.99f - 0.5f);
+            int idx = poseIndex;
+            if (idx == 2) {
+                if (rearWheel->slipSpeed > 32.0f)
+                    poseBlend = (0.75f - steerAxis->smoothedValue) * 3.99f - 2.0f;
+                else
+                    poseBlend = (rearWheel->slipSpeed - 14.0f) * 0.0555f;
+            } else {
+                poseBlend = (0.75f - steerAxis->smoothedValue) * 3.99f - idx;
+            }
+            poseState = idx * 2 + RiderPose_Turn1U;
+            poseIndex = poseState - 1;
+        } else {
+            BikeFloatToInt(&poseIndex, (0.75f - steerAxis->smoothedValue) * 3.99f - 0.5f);
+            int idx = poseIndex;
+            poseState = idx * 2 + RiderPose_Turn1D;
+            poseBlend = (0.75f - steerAxis->smoothedValue) * 3.99f - idx;
+            poseLeanBlend = (14.0f - rearWheel->slipSpeed) * 0.0714285746f;
+        }
+    }
+
+    float x;
+    if (crossoverPose) {
+        // advance the smoothed value toward controlInput.x, limited by its rate m_0x4
+        BikeA644* smoother = poseSmoother;
+        float change = controlInput.x - *(float*)&smoother->smoothedValue;
+        if (change < 0.0f)
+            change = BikeAtLeast(change, smoother->maxFall);
+        else
+            change = BikeAtMost(change, smoother->maxRise);
+        float step = t < smoother->smoothTime ? t : smoother->smoothTime;
+        smoother->smoothRatio = step / smoother->smoothTime;
+        *(float*)&smoother->smoothedValue = change * smoother->smoothRatio + *(float*)&smoother->smoothedValue;
+        t = *(float*)&smoother->smoothedValue;
+        switch (steerPoseState) {
+        case 1:
+            x = t * -0.25f;
+            poseParam = x;
+            if (x < 0.0f) {
+                steerPoseState = 3;
+                poseParam = 0.5f - x;
+            } else if (x > 0.225f) {
+                steerPoseState = 2;
+                poseParam = 0.5f - x;
+            }
+            break;
+        case 2:
+            x = t * 0.25f + 0.5f;
+            poseParam = x;
+            if (x > 0.5f)
+                steerPoseState = 3;
+            break;
+        case 3:
+            x = t * 0.25f + 0.5f;
+            poseParam = x;
+            if (x < 0.5f) {
+                poseParam = 0.5f - x;
+                steerPoseState = 1;
+            } else if (x > 0.725f) {
+                poseParam = 1.5f - x;
+                steerPoseState = 4;
+            }
+            break;
+        case 4:
+            x = t * -0.25f + 1.0f;
+            poseParam = x;
+            if (x > 1.0f) {
+                poseParam = x - 1.0f;
+                steerPoseState = 1;
+            }
+            break;
+        }
+    } else {
+        switch (steerPoseState) {
+        case 1:
+            if (controlInput.x < 0.0f) {
+                if (controlInput.x < -0.9f)
+                    steerPoseState = 2;
+                x = controlInput.x * -0.25f;
+                poseParam = BikeRange(x, 0.0f, 0.25f);
+            } else {
+                if (controlInput.x > 0.9f)
+                    steerPoseState = 4;
+                x = controlInput.x * 0.25f + 0.5f;
+                poseParam = BikeRange(x, 0.5f, 0.75f);
+            }
+            break;
+        case 2:
+            if (controlInput.x > prevControlInput.x) {
+                steerPoseState = 3;
+                x = controlInput.x * 0.25f + 0.5f;
+                poseParam = BikeRange(x, 0.25f, 0.5f);
+            } else {
+                x = controlInput.x * -0.25f;
+                poseParam = BikeRange(x, 0.0f, 0.25f);
+            }
+            break;
+        case 3:
+            if (controlInput.x > -0.032f) {
+                steerPoseState = 1;
+                if (controlInput.x < 0.0f) {
+                    x = controlInput.x * -0.25f;
+                    poseParam = BikeRange(x, 0.0f, 0.25f);
+                } else {
+                    x = controlInput.x * 0.25f + 0.5f;
+                    poseParam = BikeRange(x, 0.5f, 0.75f);
+                }
+            } else {
+                x = controlInput.x * 0.25f + 0.5f;
+                poseParam = BikeRange(x, 0.25f, 0.5f);
+            }
+            break;
+        case 4:
+            if (controlInput.x < prevControlInput.x) {
+                steerPoseState = 5;
+                x = controlInput.x * -0.25f + 1.0f;
+                poseParam = BikeRange(x, 0.75f, 1.0f);
+            } else {
+                x = controlInput.x * 0.25f + 0.5f;
+                poseParam = BikeRange(x, 0.5f, 0.75f);
+            }
+            break;
+        case 5:
+            if (controlInput.x < 0.032f) {
+                steerPoseState = 1;
+                if (controlInput.x < 0.0f) {
+                    x = controlInput.x * 0.25f + 0.5f;
+                    poseParam = BikeRange(x, 0.5f, 0.75f);
+                } else {
+                    x = controlInput.x * -0.25f;
+                    poseParam = BikeRange(x, 0.0f, 0.25f);
+                }
+            } else {
+                x = controlInput.x * -0.25f + 1.0f;
+                poseParam = BikeRange(x, 0.75f, 1.0f);
+            }
+            break;
+        }
+    }
+}
+
+static inline float BikeMaxF(float a, float b) { return a > b ? a : b; }
+
+void Bike::UpdateRiderPose(float)
+{
+    if (crashState) {
+        float steerPose = -(steerState->angle / steerState->maxAngle);
+        steerPose = (steerPose + 1.0f) * 0.25f;
+        steerPose += 0.25f;
+        steerPose = BikeMin(BikeMaxF(steerPose, 0.25f), 0.75f);
+        poseParam = steerPose;
+        D3DIMSoultreeCharacter::ApplyMotionAtPhase(bikePoseHandles[RiderPose_LeanR02], steerPose);
+        return;
+    }
+    if (motionActive)
+        return;
+    int cnt = poseState;
+    int step = crossoverPose;
+    int idx = poseIndex;
+    int next;
+    if (step) {
+        next = idx + 1;
+        if (next > RiderPose_CrosOv3)
+            next = RiderPose_CrosOv3;
+    } else if (idx > RiderPose_LeanR03) {
+        if (!(cnt == RiderPose_Wheelie && idx == RiderPose_Turn2D)) {
+            float verticalAccel = BikeMaxF(BikeMin(smoothedVerticalAccel, 32.2f), -32.2f);
+            poseLeanBlend = (verticalAccel * 0.0310559f + 1.0f) * 0.5f;
+        }
+        next = idx + 2;
+        if (idx == RiderPose_Wheelie)
+            next = idx;
+    } else {
+        next = idx + 1;
+        cnt += 2;
+    }
+    float blend = 1.0f - poseBlend;
+    riderCharacter->ApplyMotionBlendAtPhase(riderPoseHandles[idx],
+                                                                    riderPoseHandles[next], poseParam, blend);
+    D3DIMSoultreeCharacter::ApplyMotionBlendAtPhase(bikePoseHandles[idx], bikePoseHandles[next], poseParam, blend);
+    int mode = wrecker->wreckState;
+    if (mode == 0 || mode == 1) {
+        Matrix4 tmp;
+        modelNode->GetMatrixIn(0, &tmp);
+        riderCharacter->modelNode->SetMatrixIn(0, &tmp);
+    }
 }
 
 void Bike::ResetDynamicState(float extraWeight)
@@ -147,27 +907,6 @@ void Bike::ResetDynamicState(float extraWeight)
     frontWheelLifted = 0;
 }
 
-// Retail 0x00409a10 is ~Bike's body (reached through the vbase-adjusted deleting destructor
-// 0x0040ca40); ~Vehicle (0x00526380) runs after it.  0x0043a5e0 is CollisionPoint.cpp's
-// RemoveCollisionPoint removes the embedded wheel contact from the pointer list.
-// owner: bracket only (not xref-anchored)
-
-Bike::~Bike()
-{
-    if (steerAxis)
-        delete steerAxis;
-    if (poseSmoother)
-        delete poseSmoother;
-    if (frontWheel)
-        RemoveCollisionPoint(reinterpret_cast<CollisionPoint**>(collisionPoints),
-                             frontWheel, &collisionPointCount);
-    if (handlebars)
-        delete handlebars;
-    if (rearWheel)
-        RemoveCollisionPoint(reinterpret_cast<CollisionPoint**>(collisionPoints),
-                             rearWheel, &collisionPointCount);
-}
-
 // owner: Bike.cpp (neighbour of slot 1 0x00407630; Bike's __FILE__ xrefs start at 0x00407c3a)
 // 0x00407700, ret 8 = flags + the hidden most-derived flag.  Retail passes the flags to
 // Vehicle's ctor 0x005257a0 as (flags, 0) and runs GameObject(1) first when most-derived.
@@ -195,12 +934,6 @@ Bike::Bike(int flags) : GameObject(1), Vehicle(flags)
     steerTorque = kVec3Zero;
     frontWheelLifted = 0;
 }
-
-// ---- the loader (0x004079c0) --------------------------------------------------------------
-// The loader uses the shared CollisionPoint allocation helper. Its final
-// argument retains the 32-bit track/surface-owner address.
-void BikeCollisionCallback(CollisionObject* self, CollisionObject* other);
-void BikeStaticCollisionCallback(CollisionObject* self, CollisionObject* other);
 
 // Name/kind table the loader matches the wheel names against.
 struct BikeWheelKind {
@@ -582,478 +1315,6 @@ GameObject* Bike::LoadBike(int context, const char* engineName, const char* mode
     return this;
 }
 
-int Bike::ResetToPlacement(const Vec3* newPosition, const Vec3* newForward, const Vec3* newUp,
-                               const Vec3* settleUp, int keepPlacement, float extraWeight)
-{
-    Matrix4 tmp;
-    RunTickers();
-    int result = Vehicle::ResetToPlacement(newPosition, newForward, newUp, settleUp, keepPlacement,
-                                               extraWeight);
-    int mode = wrecker->wreckState;
-    if (mode == 0 || mode == 1) {
-        modelNode->GetMatrixIn(0, &tmp);
-        riderCharacter->modelNode->SetMatrixIn(0, &tmp);
-    }
-    wrecker->collisionModel->SnapPlacement();
-    return result;
-}
-
-int Bike::ClassifyGroundContact(float slideAngle)
-{
-    if (frontWheelLifted)
-        return 2;
-    if (anyWheelInContact && crashState == 0) {
-        if (allWheelsInContact || turnRate != 0.0f || slideAngle != 0.0f)
-            return 1;
-        if (rearWheel->inContact) {
-            if (frontWheel->penetration > -5.2f)
-                return 3;
-        } else if (frontWheel->inContact) {
-            if (rearWheel->penetration > -5.2f)
-                return 1;
-        }
-    }
-    return 0;
-}
-
-int Bike::UpdateCrashState(float dt, int impact, float impulse)
-{
-    float noseOverLimit = 0.766f;
-    if (terrain->field_0xbe8 != 1)
-        noseOverLimit = 0.342f;
-    crashState = EvaluateCrash(dt, noseOverLimit, impact, impulse);
-    if (crashState) {
-        crashHeading = Vec3(savedForward.x, 0.0f, savedForward.z);
-        motionIndex = 0;
-        int neg = savedUp.y < 0.0f;
-        crashYaw = savedYaw;
-        crashedUpsideDown = neg;
-        wreckPending = 1;
-        ResetCrashTimer();
-        EndMotion();
-        motionCompleted = 0;
-    }
-    return crashState;
-}
-
-// Callers pass operator temporaries (a - b, (a + b) * 0.5f): only then are the vector's
-// components newer than the scale factor, so every scaling loads the component first.
-static inline Vec3 BikeNormalized(const Vec3& v)
-{
-    float lenSq = v.y * v.y + v.x * v.x;
-    lenSq += v.z * v.z;
-    if (lenSq == 1.0f)
-        return v;
-    float invLen = FastInvSqrt(lenSq);
-    return v * invLen;
-}
-
-Vec3* Bike::GetPivotAndForwardAxis(Vec3* out, Vec3* pos)
-{
-    *pos = modelNode->WorldToLocalPoint((const Vec3&)rearWheel->worldPosition);
-    *out = BikeNormalized((const Vec3&)frontWheel->worldPosition - (const Vec3&)rearWheel->worldPosition);
-    return out;
-}
-
-Vec3* Bike::GetContactGroundNormal(Vec3* out)
-{
-    if (wheelsInContact == 0) {
-        *out = (const Vec3&)rearWheel->surfaceNormal;
-        return out;
-    }
-    if (frontWheel->inContact != 0) {
-        if (rearWheel->inContact != 0) {
-            *out = BikeNormalized(((const Vec3&)frontWheel->surfaceNormal + (const Vec3&)rearWheel->surfaceNormal) * 0.5f);
-            return out;
-        }
-        *out = (const Vec3&)frontWheel->surfaceNormal;
-        return out;
-    }
-    *out = (const Vec3&)rearWheel->surfaceNormal;
-    return out;
-}
-
-int Bike::ApplyPendingRespawn(float dt)
-{
-    int result = Vehicle::ApplyPendingRespawn(dt);
-    if (result)
-        return result;
-    if (crashState) {
-        if (crashTimer != 0.0f && wrecker->hadContact) {
-            crashTimer -= g_TrackGame->frameTime;
-            if (crashTimer > crashGraceTime) {
-                wrecker->hadContact = 0;
-            } else if (crashTimer <= 0.0f) {
-                if (crashTimer == 0.0f)
-                    crashTimer = -0.1f;
-                if (rearWheel->surfaceNormal.y > 0.866 || prevSpeed < 1.0f) {
-                    ClearCrashState();
-                    return 1;
-                }
-                if (crashTimer <= -2.0f) {
-                    ClearCrashState();
-                    return 1;
-                }
-            }
-        }
-        if (crashState == 0) {
-            ClearCrashState();
-            return 1;
-        }
-    }
-    return 0;
-}
-
-void Bike::ApplyLaunchImpulse(float arg)
-{
-    if (smoothedVerticalAccel <= 5.0f || arg == 0.0f)
-        return;
-    Tire* rear = rearWheel;
-    if (rear->shockEngaged == 0 && frontWheel->shockEngaged == 0)
-        return;
-    arg = (controlInput.y - prevControlInput.y) / arg;
-    if (controlInput.y <= 0.4f || arg <= 11.0f)
-        return;
-    float impulse = smoothedVerticalAccel * 0.6f;
-    impulse = BikeMin(impulse, 100.0f);
-    impulse = impulse * arg * 5.0f;
-    impulse = BikeMin(impulse, 10000.0f);
-    if (rear->shockEngaged && rear->tangentSpeed > 30.0f) {
-        rear->rotatingShock->impulseScale = impulse;
-        return;
-    }
-    Tire* front = frontWheel;
-    if (front->shockEngaged && front->tangentSpeed > 30.0f)
-        front->inlineShock->impulseScale = impulse;
-}
-
-void Bike::UpdateLocalCenterOfMass()
-{
-    localCenterOfMass = poseNode->WorldToLocalPoint(centerOfMass);
-    if (crashState == 0 && steerAxis) {
-        float steer = (steerAxis->smoothedValue - 0.5f) * 4.0f;
-        localCenterOfMass.x = 0.0f;
-        localCenterOfMass.z += steer;
-        centerOfMass = poseNode->LocalToWorldPoint(localCenterOfMass);
-    }
-    rotationPivot = localCenterOfMass;
-    frontWheelLifted = (wheelsInContact > 0 && frontWheel->penetration < -2.5f);
-}
-
-Vec3 Bike::ComputeDriveTorque(const Vec3* arm, const Vec3* force)
-{
-    Vec3 v = Vehicle::ComputeDriveTorque(arm, force);
-    if (linearSpeed < 10.0f && savedPitch > 0.8727f && frontWheel->inContact) {
-        v = kVec3Zero;
-        if (angularVelocity.x < 0.0f)
-            angularVelocity.x = 0;
-    } else if (angularVelocity.x < -1.0f) {
-        v *= 0.2f;
-    } else {
-        float lean = savedPitch;
-        if (lean < 0.0f)
-            lean = -lean;
-        lean = BikeMin(lean, 1.0f);
-        float k = -(controlInput.y + 0.125f);
-        k = (0.0f > k) ? 0.0f : k;
-        // Retail multiplies v.x by the freshly computed scale (fld st(0); fmul [v.x]) and
-        // v.y/v.z by the stored copy; only the assignment-expression form reproduces that
-        // (arm named `s` first, then `v *= s` or per-component scaling, loads v.x first: 389/395).
-        float s;
-        v.x *= (s = (1.4f - lean) * k * 1.6f);
-        v.y *= s;
-        v.z *= s;
-    }
-    return v;
-}
-
-void Bike::SaveBodyOrientation(int)
-{
-    if (crossoverPose == 0 && motionActive == 0) {
-        savedForward = bodyForward;
-        savedUp = bodyUp;
-        savedYaw = bodyYaw;
-        savedPitch = bodyPitch;
-        savedRoll = bodyRoll;
-        savedSinRoll = bodySinRoll;
-        savedCosRoll = bodyCosRoll;
-        savedCosPitch = bodyCosPitch;
-        savedSinPitch = bodySinPitch;
-    } else {
-        poseNode->GetAxesIn(0, &savedForward, &savedUp);
-        OrientationAnglesFromVectors(savedForward, savedUp, &savedYaw, &savedPitch, &savedRoll,
-                            &savedSinRoll, &savedCosRoll, &savedCosPitch, &savedSinPitch);
-    }
-    int mode = wrecker->wreckState;
-    if (mode == 0 || mode == 1) {
-        Matrix4 tmp;
-        modelNode->GetMatrixIn(0, &tmp);
-        riderCharacter->modelNode->SetMatrixIn(0, &tmp);
-    }
-}
-
-void Bike::EndMotion()
-{
-    if (crossoverPose == 0 && motionActive == 0)
-        return;
-    poseNode->GetAxesIn(0, &savedForward, &savedUp);
-    modelNode->SetAxesIn(0, &savedForward, &savedUp, 1, 0);
-    D3DIMSoultreeCharacter::ApplyRestPose();
-    motionActive = 0;
-    LoadBodyAxes();
-    OrientationAnglesFromVectors(bodyForward, bodyUp, &bodyYaw, &bodyPitch, &bodyRoll,
-                        &bodySinRoll, &bodyCosRoll, &bodyCosPitch, &bodySinPitch);
-    savedForward = bodyForward;
-    savedUp = bodyUp;
-    savedYaw = bodyYaw;
-    savedPitch = bodyPitch;
-    savedRoll = bodyRoll;
-    savedSinRoll = bodySinRoll;
-    savedCosRoll = bodyCosRoll;
-    savedCosPitch = bodyCosPitch;
-    savedSinPitch = bodySinPitch;
-    crossoverPose = 0;
-    if (controlInput.x <= 0.0f) {
-        if (controlInput.x < -0.9f)
-            steerPoseState = 2;
-        else if (controlInput.x > -0.032f)
-            steerPoseState = 1;
-        else
-            steerPoseState = 3;
-    } else {
-        if (controlInput.x > 0.9f)
-            steerPoseState = 4;
-        else if (controlInput.x < 0.032f)
-            steerPoseState = 1;
-        else
-            steerPoseState = 5;
-    }
-    for (int i = 0; i < wheelCount; i++)
-        wheelList[i]->UpdateAttachment();
-}
-
-void Bike::UpdateRiderPose(float)
-{
-    if (crashState) {
-        float steerPose = -(steerState->angle / steerState->maxAngle);
-        steerPose = (steerPose + 1.0f) * 0.25f;
-        steerPose += 0.25f;
-        steerPose = BikeMin(BikeMaxF(steerPose, 0.25f), 0.75f);
-        poseParam = steerPose;
-        D3DIMSoultreeCharacter::ApplyMotionAtPhase(bikePoseHandles[RiderPose_LeanR02], steerPose);
-        return;
-    }
-    if (motionActive)
-        return;
-    int cnt = poseState;
-    int step = crossoverPose;
-    int idx = poseIndex;
-    int next;
-    if (step) {
-        next = idx + 1;
-        if (next > RiderPose_CrosOv3)
-            next = RiderPose_CrosOv3;
-    } else if (idx > RiderPose_LeanR03) {
-        if (!(cnt == RiderPose_Wheelie && idx == RiderPose_Turn2D)) {
-            float verticalAccel = BikeMaxF(BikeMin(smoothedVerticalAccel, 32.2f), -32.2f);
-            poseLeanBlend = (verticalAccel * 0.0310559f + 1.0f) * 0.5f;
-        }
-        next = idx + 2;
-        if (idx == RiderPose_Wheelie)
-            next = idx;
-    } else {
-        next = idx + 1;
-        cnt += 2;
-    }
-    float blend = 1.0f - poseBlend;
-    riderCharacter->ApplyMotionBlendAtPhase(riderPoseHandles[idx],
-                                                                    riderPoseHandles[next], poseParam, blend);
-    D3DIMSoultreeCharacter::ApplyMotionBlendAtPhase(bikePoseHandles[idx], bikePoseHandles[next], poseParam, blend);
-    int mode = wrecker->wreckState;
-    if (mode == 0 || mode == 1) {
-        Matrix4 tmp;
-        modelNode->GetMatrixIn(0, &tmp);
-        riderCharacter->modelNode->SetMatrixIn(0, &tmp);
-    }
-}
-
-// *v scaled to unit length in place (the zero vector when it has none).  Slot 72 needs it as
-// an inline helper: the cross product that follows loads *out's components as fresh leaves
-// (retail's operand order, docs/VC6_OPERAND_ORDER.md) only when the normalisation went
-// through the helper's own pointer.
-static inline void BikeNormalizeInPlace(Vec3* v)
-{
-    float lenSq = v->y * v->y + v->x * v->x;
-    lenSq += v->z * v->z;
-    if (lenSq == 0.0f) {
-        *v = kVec3Zero;
-    } else {
-        float invLen = FastInvSqrt(lenSq);
-        v->x *= invLen;
-        v->y *= invLen;
-        v->z *= invLen;
-    }
-}
-
-void Bike::ComputeGroundNormalAndTurn(Vec3* out, VehicleWheel*)
-{
-    if (crashState)
-        return;
-    Tire* front = frontWheel;
-    if (!(front->inContact || (rearWheel->inContact && front->penetration > -0.2f) || frontWheelLifted)) {
-        *out = (const Vec3&)rearWheel->surfaceNormal;
-    } else {
-        *out = (const Vec3&)front->surfaceNormal;
-        Tire* rear = rearWheel;
-        float weight = frontWheel->surfaceGrip;
-        if (rear->penetration > -0.2f) {
-            out->x += rear->surfaceNormal.x;
-            out->y += rear->surfaceNormal.y;
-            out->z += rear->surfaceNormal.z;
-            weight += rearWheel->surfaceGrip;
-            BikeNormalizeInPlace(out);
-            weight *= 0.5f;
-            const Vec3& rollDir = (const Vec3&)frontWheel->rollDirection;
-            Vec3 cross = CrossProduct(rollDir, *out);
-            Vec3 perp = BikeNormalized(cross);
-            float scale;
-            if (frontWheelLifted) {
-                float pitchTerm = savedCosPitch * 0.35f;
-                pitchTerm = (0.001f > pitchTerm) ? 0.001f : pitchTerm;
-                scale = 1.0f / pitchTerm;
-            } else {
-                scale = 1.0f;
-            }
-            float clampedWeight = (weight < 1.0f) ? weight : 1.0f;
-            turnAngle = DeflectVelocity((Vec3*)&frontWheel->sideAxis, &perp, clampedWeight, scale);
-            turnRate = turnAngle * invStepTime;
-            return;
-        }
-    }
-    turnAngle = 0.0f;
-    turnRate = 0.0f;
-}
-
-// Retail converts slot 61's decay step count and slot 89's pose index with an inlined
-// fistp helper (fstp/fld of the float argument, then `mov eax, out; fistp dword ptr [eax]`
-// in an ebp frame): inline asm in the original, out of reach under the no-asm rule.
-// fistp rounds under the x87 control word: round-to-nearest-even by default (nothing in
-// the game is known to change it; provisional), so the callers' fistp(v - 0.5f) is floor(v),
-// except that an integral v (an exact tie) goes to the even neighbour.  A plain (int) cast
-// truncates through __ftol instead and is one too small whenever v's fraction is below one
-// half.  This helper gives the round-to-nearest-even result in ordinary C++ (the
-// destination-pointer signature follows retail's call shape):
-// truncate through __ftol, then step away from zero when the remainder passes one half or
-// is exactly one half beside an odd integer.  It is a behaviour repair, not the original
-// form, and it does not follow other x87 rounding modes.
-static inline void BikeFloatToInt(int* out, float value)
-{
-    int result = (int)value;
-    float fraction = value - (float)result;
-    if (fraction > 0.5f || (fraction == 0.5f && (result & 1)))
-        result++;
-    else if (-fraction > 0.5f || (-fraction == 0.5f && (result & 1)))
-        result--;
-    *out = result;
-}
-
-float Bike::ComputeSlideAngle(float threshold)
-{
-    float result = 0.0f;
-    if (allWheelsInContact) {
-        Tire* rear = rearWheel;
-        if (rear->tangentSpeed > 7.0f && rear->tangentSin >= 0.0001f && frontWheel->tangentSin < 0.5f) {
-            Vec3 slipAxis;
-            slipAxis.x = rear->frictionDirection.z * rear->rollDirection.y
-                         - rear->frictionDirection.y * rear->rollDirection.z;
-            slipAxis.y = rear->frictionDirection.x * rear->rollDirection.z
-                         - rear->frictionDirection.z * rear->rollDirection.x;
-            slipAxis.z = rear->frictionDirection.y * rear->rollDirection.x
-                         - rear->frictionDirection.x * rear->rollDirection.y;
-            scratchVector = slipAxis;
-            float lenSq = scratchVector.y * scratchVector.y + scratchVector.x * scratchVector.x + scratchVector.z * scratchVector.z;
-            if (lenSq != 1.0f) {
-                float len = (float)sqrt(lenSq);
-                if (len < 0.4795f) {
-                    len = (float)asin(len);
-                    if (_finite(len)) {
-                        float sign = (scratchVector.y < 0.0f) ? -1.0f : 1.0f;
-                        float cap = stepTime * 0.8f;
-                        float clamped = (len < cap) ? len : cap;
-                        result = sign * clamped;
-                        float mag = (result < 0.0f) ? -result : result;
-                        if (threshold > mag)
-                            result = 0.0f;
-                    }
-                }
-            }
-        }
-    }
-    bool decay = false;
-    if (allWheelsInContact) {
-        Tire* rear = rearWheel;
-        if (rear->driveShare < 0.9f && rear->driveMagnitude > 0.0f) {
-            // The parentheses are VC6 /O2 reassociation barriers: without them it factors
-            // hw + hw*c into hw*(c + 1) and reorders both products, and the drive slide and its
-            // step differ from retail by an ulp at 24-bit (emu case bike_compute_slide_angle).
-            // Retail's (asm-containing) body evaluates in this source order.
-            float halfWheelBase = wheelBase * 0.5f;
-            float slide = halfWheelBase + (halfWheelBase * rear->driveShareComplement);
-            slide = (((slide * invInertia.y) * stepTime) * rear->driveShareComplement) * rear->driveMagnitude;
-            float absLean = leanAngle;
-            if (absLean < 0.0f)
-                absLean = -absLean;
-            if (absLean > 0.005f) {
-                slide *= 32.0f;
-                slide = BikeMin(slide, 1.57f);
-                float leanFactor = absLean * 5.0f;
-                leanFactor = BikeMin(leanFactor, 1.5f);
-                slide = (slide * stepTime) * leanFactor;
-                driveSlideAngle = (leanAngle < 0.0f) ? -slide : slide;
-                driveSlideAngleStep = (fixedStepTime * -1.333f) * driveSlideAngle;
-                BikeFloatToInt(&driveSlideStepsLeft, 0.75f / fixedStepTime - 0.5f);
-            } else {
-                driveSlideAngle = 0.0f;
-            }
-        } else if (driveSlideAngle != 0.0f) {
-            decay = true;
-        }
-    } else if (anyWheelInContact == 0 || driveSlideAngle == 0.0f) {
-        driveSlideAngle = 0.0f;
-    } else {
-        decay = true;
-    }
-    if (decay) {
-        float old = driveSlideAngle;
-        driveSlideAngle = driveSlideAngle + driveSlideAngleStep;
-        int count = --driveSlideStepsLeft;
-        if (old < 0.0f) {
-            if (driveSlideAngle > 0.0f || count < 0)
-                driveSlideAngle = 0.0f;
-        } else {
-            if (driveSlideAngle < 0.0f || count < 0)
-                driveSlideAngle = 0.0f;
-        }
-    }
-    if (driveSlideAngle != 0.0f)
-        return driveSlideAngle;
-    return result;
-}
-
-// ---------------------------------------------------------------------------
-// Second pass: larger dynamics functions (all provisional, tier 3 semantics).
-// ---------------------------------------------------------------------------
-
-// Length of a vector from its squared length; FastInvSqrt is 1/sqrt.
-static inline float BikeLength(float lenSq)
-{
-    if (lenSq == 0.0f)
-        return 0.0f;
-    if (lenSq == 1.0f)
-        return 1.0f;
-    return 1.0f / FastInvSqrt(lenSq);
-}
-
 static inline float BikeMagnitude(const Vec3& v)
 {
     float lenSq = BikeDot(&v, &v);
@@ -1103,6 +1364,27 @@ void Bike::CreateWrecker()
         BikeAttachBone(this, "FootR", 0.0f, -1.0f, 0.0f);
         wrecker->particles = (ParticleManager*)particleManager;
     }
+}
+
+// Retail 0x00409a10 is ~Bike's body (reached through the vbase-adjusted deleting destructor
+// 0x0040ca40); ~Vehicle (0x00526380) runs after it.  0x0043a5e0 is CollisionPoint.cpp's
+// RemoveCollisionPoint removes the embedded wheel contact from the pointer list.
+// owner: bracket only (not xref-anchored)
+
+Bike::~Bike()
+{
+    if (steerAxis)
+        delete steerAxis;
+    if (poseSmoother)
+        delete poseSmoother;
+    if (frontWheel)
+        RemoveCollisionPoint(reinterpret_cast<CollisionPoint**>(collisionPoints),
+                             frontWheel, &collisionPointCount);
+    if (handlebars)
+        delete handlebars;
+    if (rearWheel)
+        RemoveCollisionPoint(reinterpret_cast<CollisionPoint**>(collisionPoints),
+                             rearWheel, &collisionPointCount);
 }
 
 // Slot 99: crash test.  Classifies the current impact/attitude and, if the
@@ -1241,114 +1523,328 @@ int Bike::EvaluateCrash(float dt, float noseOverLimit, int impact, float impulse
     return 0;
 }
 
-// Slot 7: distributes an applied force/direction over the tyre contacts.
-// Mode pointsTouching: weights the active contact elements by distance.
-// Otherwise splits the force between front and rear wheel.
-// 0x004060c0 PARTIAL (1677/1678, one SIB order; docs/NEAR_MISS_INDEX.md).  Session 17:
-// BikeContactDistance for one or both wheel distances (3/5) and BikeWheelDistance in the
-// contact loop (55/79) are worse.
-// Round 15, all 1677 unless noted: i, active or total cleared early (function top or after
-// contactTotal, 12 combinations); `active = 0` before `total = 0.0f` 1676; `last`
-// initialised 71-184; an inline element accessor over (list, i), (i, list), (this, i),
-// (i, this) or a byte offset, in the first, the second or both loops; a list local in
-// the second loop.
-static inline void BikeSteerToward(VehicleSmoother* p, float target, float dt)
+int Bike::UpdateCrashState(float dt, int impact, float impulse)
 {
-    float step = BikeMin(dt, p->timeConstant);
-    float fraction = step / p->timeConstant;
-    p->blendFactor = fraction;
-    p->smoothedValue = (target - p->smoothedValue) * fraction + p->smoothedValue;
-}
-static inline float BikeWheelDistance(const Vec3& a, const Vec3& b)
-{
-    Vec3 d(a.x - b.x, a.y - b.y, a.z - b.z);
-    return BikeLength(BikeDot(&d, &d));
-}
-static inline float BikeContactDistance(const Vec3& a, const Vec3& b)
-{
-    float dx = a.x - b.x;
-    float dy = a.y - b.y;
-    float dz = a.z - b.z;
-    return BikeLength((dy * dy + dx * dx) + dz * dz);
+    float noseOverLimit = 0.766f;
+    if (terrain->field_0xbe8 != 1)
+        noseOverLimit = 0.342f;
+    crashState = EvaluateCrash(dt, noseOverLimit, impact, impulse);
+    if (crashState) {
+        crashHeading = Vec3(savedForward.x, 0.0f, savedForward.z);
+        motionIndex = 0;
+        int neg = savedUp.y < 0.0f;
+        crashYaw = savedYaw;
+        crashedUpsideDown = neg;
+        wreckPending = 1;
+        ResetCrashTimer();
+        EndMotion();
+        motionCompleted = 0;
+    }
+    return crashState;
 }
 
-void Bike::DistributeContactForce(const Vec3* force)
+void Bike::ClearCrashState()
 {
-    float total;
-    float dist[128];
     int i;
-    int active;
+    for (i = 0; i < collisionPointCount; i++) {
+        CollisionPoint* contact = ((CollisionPoint**)collisionPoints)[i];
+        if (contact->ownerNode != 0)
+            contact->inContact = 0;
+    }
+    crashState = 0;
+    crashTimer = 0.0f;
+    prevCrashState = 0;
+    linkedVehicle = 0;
+    steerTorque = kVec3Zero;
+}
 
-    contactTotal = touchingPointCount + wheelsInContact;
-    if (pointsTouching) {
-        total = 0.0f;
-        active = 0;
-        int last;
-        for (i = 0; i < collisionPointCount; i++) {
-            VehicleContact* contact = ((VehicleContact**)collisionPoints)[i];
-            if (contact->contactActive) {
-                dist[i] = BikeContactDistance(centerOfMass, contact->contactPosition);
-                total += dist[i];
-                active++;
-                last = i;
-            } else {
-                contact->blendWeight = 0.0f;
-                contact->appliedShare = kVec3Zero;
+int Bike::ApplyPendingRespawn(float dt)
+{
+    int result = Vehicle::ApplyPendingRespawn(dt);
+    if (result)
+        return result;
+    if (crashState) {
+        if (crashTimer != 0.0f && wrecker->hadContact) {
+            crashTimer -= g_TrackGame->frameTime;
+            if (crashTimer > crashGraceTime) {
+                wrecker->hadContact = 0;
+            } else if (crashTimer <= 0.0f) {
+                if (crashTimer == 0.0f)
+                    crashTimer = -0.1f;
+                if (rearWheel->surfaceNormal.y > 0.866 || prevSpeed < 1.0f) {
+                    ClearCrashState();
+                    return 1;
+                }
+                if (crashTimer <= -2.0f) {
+                    ClearCrashState();
+                    return 1;
+                }
             }
         }
-        if (active == 1) {
-            ((VehicleContact**)collisionPoints)[last]->blendWeight = 1.0f;
-            ((VehicleContact**)collisionPoints)[last]->appliedShare = *force;
-            return;
+        if (crashState == 0) {
+            ClearCrashState();
+            return 1;
         }
-        for (i = 0; active > 0; i++) {
-            VehicleContact* contact = ((VehicleContact**)collisionPoints)[i];
-            if (contact->contactActive) {
-                float weight = 1.0f - dist[i] / total;
-                contact->blendWeight = weight;
-                contact->appliedShare = *force * weight;
-                active--;
+    }
+    return 0;
+}
+
+float Bike::GetMaxSteerAngle()
+{
+    if (poseState == 10)
+        return steerState->maxAngle;
+    float limit = steerState->maxAngle -
+              FastSqrt(prevSpeed / referenceSpeed * (steerState->maxAngle * steerState->maxAngle));
+    limit = (0.0f > limit) ? 0.0f : limit;
+    float maxAngle = steerState->maxAngle;
+    return (maxAngle < limit) ? maxAngle : limit;
+}
+
+void Bike::UpdateLeanFromNormal(Vec3* forward, int updateLeanCos, Vec3* up)
+{
+    Vehicle::UpdateLeanFromNormal(forward, updateLeanCos, up);
+    if (updateLeanCos) {
+        rearWheel->leanCos = leanCos;
+        frontWheel->leanCos = leanCos;
+    }
+}
+
+static inline float BikeAbs(float x);   // defined below (slot 99 region)
+
+static inline float BikeAbs(float x)
+{
+    if (x < 0.0f)
+        x = -x;
+    return x;
+}
+
+float Bike::GetLeanAngle()
+{
+    if (crashState == 0 && prevSpeed < leanSpeedThreshold)
+        return savedRoll;
+    float steerAngle = steerState->angle;
+    float absSteer = (steerAngle < 0.0f) ? -steerAngle : steerAngle;
+    float lean = leanAngle;
+    if (absSteer < 0.52359878f)
+        lean = lean - (leanAngle - savedRoll) * ((0.52359878f - absSteer) * 1.9098593f);
+    return lean;
+}
+
+void Bike::UpdateAirborneState(int nowAirborne)
+{
+    if (crashState == 0) {
+        if (airborne) {
+            if (nowAirborne == 0 && landingLatched == 0) {
+                wobbleTime = nowAirborne;
+                Vehicle::UpdateAirborneState(nowAirborne);
+                return;
             }
+        } else if (nowAirborne) {
+            wobbleStage = 1;
+            wobbleSign = (savedRoll < 0.0f) ? -1.0f : 1.0f;
+            wobbleOffset = angularVelocity.z;
         }
-        return;
     }
-    if (motionActive) {
-        BikeSteerToward(steerAxis, 0.5f, stepTime);
-        rearWheel->blendWeight = rearWheel->restLoadWeight;
-        (Vec3&)rearWheel->appliedShare = *force * rearWheel->blendWeight;
-        frontWheel->blendWeight = frontWheel->restLoadWeight;
-        (Vec3&)frontWheel->appliedShare = *force * frontWheel->blendWeight;
-        return;
-    }
-    int mode = wheelsInContact;
-    if (mode > 1) {
-        BikeSteerToward(steerAxis, controlInput.y * 0.25f + 0.5f, stepTime);
-        // weight rear/front by the opposite wheel's distance from the centre of mass
-        float lf = BikeWheelDistance(centerOfMass, (const Vec3&)frontWheel->worldPosition);
-        float lr = BikeWheelDistance(centerOfMass, (const Vec3&)rearWheel->worldPosition);
-        rearWheel->blendWeight = lf / (lr + lf);
-        (Vec3&)rearWheel->appliedShare = *force * rearWheel->blendWeight;
-        frontWheel->blendWeight = 1.0f - rearWheel->blendWeight;
-        (Vec3&)frontWheel->appliedShare = *force * frontWheel->blendWeight;
-    } else if (mode == 1) {
-        BikeSteerToward(steerAxis, controlInput.y * 0.25f + 0.5f, stepTime);
-        if (frontWheel->inContact) {
-            frontWheel->blendWeight = 1.0f;
-            (Vec3&)frontWheel->appliedShare = *force;
-            rearWheel->blendWeight = 0.0f;
-            (Vec3&)rearWheel->appliedShare = kVec3Zero;
-        } else {
-            frontWheel->blendWeight = 0.0f;
-            (Vec3&)frontWheel->appliedShare = kVec3Zero;
-            rearWheel->blendWeight = 1.0f;
-            (Vec3&)rearWheel->appliedShare = *force;
-        }
+    Vehicle::UpdateAirborneState(nowAirborne);
+}
+
+void Bike::RemoveFromRace()
+{
+    Vehicle::RemoveFromRace();
+    ((D3DIMSoultreeObject*)riderCharacter->modelNode)->ClearScreenRects();
+}
+
+// Dot product in the operand order retail 0x0040a520 evaluates (y and x terms, then z).
+static inline float BikeDotZ(const Vec3& a, const Vec3& b)
+{
+    return a.z * b.z + (a.x * b.x + a.y * b.y);
+}
+
+// The out-of-line subtraction (0x00421d00) and scale (0x005015b0)
+// calls use the explicit-output providers in math/Math3D.h. Scoped result
+// storage preserves each former returned temporary and its subsequent copy.
+
+// 0x0040a520 (tier 3 reading).  Builds a world-space steering torque `torque`: a quarter of
+// the force accumulator weightForce, turned by the front wheel's contact (offset x normalLoadVector) and by each
+// active +0x5f8/+0x5fc contact (offset x the contact's axis scaled by the negative
+// projection), or by wheelRadius * wheelForwardAxis while airborne.  Its body-space direction
+// (projected on the wheel frame's axis, normalised) scales the per-axis gains into the
+// integrator steerTorque; the integrator's length, signed by that axis, is the angle fed to
+// the steer state unless the limit (0.785 rad) is reached, in which case the angle is
+// clamped and the integrator reversed.  Returns the normalised projection.
+// Near miss (1671/2272 strict). Retail keeps each contact's axis address in edi for the dot
+// and the scale (the `axis` references) and lays out the zero arm first (`if (d >= 0)`:
+// `test ah, 1; jne <scale>`), 447 -> 1667; base initialised where it is declared, 1671.
+// The gain products are float locals gx/gy/gz, which VC6 keeps on the x87 stack while it
+// scales each by the stored k, and the increment is a named `delta` (retail's copy through
+// a temporary before the adds); `(len * stepTime) * sign` keeps retail's left-to-right
+// product. 1671 -> 2080 and retail's 2272 bytes. In the left-contact-only arm `driven = 1`
+// comes before the subtraction (retail sets ebx ahead of the call), 2112.
+// Behaviour (tools/emu_cases/bike_steer_torque.py): both left-contact arms store
+// point - nodePosition into `offset` (frame +0x20) and dot `base` (+0x38), like the right
+// arms; the earlier `torque = ...; dot(torque)` reading differed in 140/600 runs. The row goes
+// 92.50% -> 91.15% (match_one 2084/2272): the push/offset frame slots swap (declaration order inert).
+// Left: the return temporary of the out-of-line operators and base swap slots (retail base
+// 0x38, temporary 0x44), every cross product loads the multiplicand stored first (spin.x,
+// push.x) second where VC6 loads it first (all 64 operand orders and all 64
+// parenthesisations of a local cross helper compile the same), and the `test al, al` of the airborne test is scheduled earlier.
+// Inert: the declaration order of push/base/torque/offset and len/result; push declared
+// per branch (1555); spin, d or lenSq at function scope.
+// Per component (session 14f, against VC6_PATTERN_CORPUS section 6): in the airborne
+// cross retail loads spin.y before torque.z and torque.x but spin.x after torque.z and
+// torque.y, so only spin.x acts like a directly stored frame word (rule 6). A
+// component-wise or constructed spin gives 269, `torque = weightForce * 0.25f` 238, and
+// `axis * radius` the base bytes.
+float Bike::IntegrateSteerTorque()
+{
+    Vec3 push;
+    Vec3 torque;
+    Vec3 offset;
+    float len;
+    float result;
+    torque.x = weightForce.x * 0.25f;
+    torque.y = weightForce.y * 0.25f;
+    torque.z = weightForce.z * 0.25f;
+    Vec3 base = torque;
+    int driven = 0;
+
+    if (airborne) {
+        Vec3 spin = frontWheel->wheelRadius * (const Vec3&)frontWheel->wheelForwardAxis;
+        torque = CrossProduct(spin, torque);
+        result = 0.0f;
     } else {
-        BikeSteerToward(steerAxis, controlInput.y * 0.25f + 0.5f, stepTime);
-        rearWheel->blendWeight = 0.0f;
-        (Vec3&)rearWheel->appliedShare = kVec3Zero;
-        frontWheel->blendWeight = 0.0f;
-        (Vec3&)frontWheel->appliedShare = kVec3Zero;
+        if (frontWheel->inContact) {
+            {
+                Vec3 callResult;
+                offset = *Vec3SubtractCall(&callResult, (const Vec3*)&frontWheel->worldPosition, (const Vec3*)&frontWheel->wheelCenter);
+            }
+            driven = 1;
+            torque = CrossProduct(offset, (const Vec3&)frontWheel->normalLoadVector);
+            frontWheel->contactState = 2;
+            if (leftBarContact->inContact) {
+                {
+                    Vec3 callResult;
+                    offset = *Vec3SubtractCall(&callResult, (const Vec3*)&leftBarContact->worldPosition, (const Vec3*)&frontWheel->wheelCenter);
+                }
+                const Vec3& axis = (const Vec3&)leftBarContact->surfaceNormal;
+                float d = Vec3DotCall(&base, &axis);
+                if (d >= 0.0f)
+                    push = Vec3(0.0f, 0.0f, 0.0f);
+                else {
+                    Vec3 callResult;
+                    push = *Vec3ScaleCall(&callResult, &axis, -d);
+                }
+                torque += CrossProduct(offset, push);
+                leftBarContact->contactState = 2;
+            } else if (rightBarContact->inContact) {
+                const Vec3& axis = (const Vec3&)rightBarContact->surfaceNormal;
+                float d = Vec3DotCall(&base, &axis);
+                if (d >= 0.0f)
+                    push = BikeVec3Call(0.0f, 0.0f, 0.0f);
+                else {
+                    Vec3 callResult;
+                    push = *Vec3ScaleCall(&callResult, &axis, -d);
+                }
+                {
+                    Vec3 callResult;
+                    offset = *Vec3SubtractCall(&callResult, (const Vec3*)&rightBarContact->worldPosition, (const Vec3*)&frontWheel->wheelCenter);
+                }
+                torque += CrossProduct(offset, push);
+                rightBarContact->contactState = 2;
+            }
+        } else if (leftBarContact->inContact) {
+            driven = 1;
+            {
+                Vec3 callResult;
+                offset = *Vec3SubtractCall(&callResult, (const Vec3*)&leftBarContact->worldPosition, (const Vec3*)&frontWheel->wheelCenter);
+            }
+            const Vec3& axis = (const Vec3&)leftBarContact->surfaceNormal;
+            float d = Vec3DotCall(&base, &axis);
+            if (d >= 0.0f)
+                push = BikeVec3Call(0.0f, 0.0f, 0.0f);
+            else {
+                Vec3 callResult;
+                push = *Vec3ScaleCall(&callResult, &axis, -d);
+            }
+            torque = CrossProduct(offset, push);
+            leftBarContact->contactState = 2;
+        } else if (rightBarContact->inContact) {
+            driven = 1;
+            const Vec3& axis = (const Vec3&)rightBarContact->surfaceNormal;
+            float d = Vec3DotCall(&base, &axis);
+            if (d >= 0.0f)
+                push = BikeVec3Call(0.0f, 0.0f, 0.0f);
+            else {
+                Vec3 callResult;
+                push = *Vec3ScaleCall(&callResult, &axis, -d);
+            }
+            {
+                Vec3 callResult;
+                offset = *Vec3SubtractCall(&callResult, (const Vec3*)&rightBarContact->worldPosition, (const Vec3*)&frontWheel->wheelCenter);
+            }
+            torque = CrossProduct(offset, push);
+            rightBarContact->contactState = 2;
+        } else {
+            result = 0.0f;
+            goto integrate;
+        }
+        float lenSq = Vec3DotCall(&torque, &torque);
+        if (lenSq == 1.0f) {
+            len = 1.0f;
+        } else {
+            len = (float)sqrt(lenSq);
+            if (len <= 0.001f) {
+                result = 0.0f;
+                goto integrate;
+            }
+        }
+        offset = modelNode->WorldToLocalDirection(torque);
+        float d = BikeDotZ(offset, ((SteeringControl*)frontWheel->ownerRef)->axis);
+        if (d < 0.0f)
+            d = -d;
+        result = d / len;
+        float gx = offset.x * steerTorqueGains.x;
+        float gy = offset.y * steerTorqueGains.y;
+        float gz = offset.z * steerTorqueGains.z;
+        float k = result * stepTime;
+        Vec3 delta = BikeVec3Call(gx * k, gy * k, gz * k);
+        steerTorque += delta;
+    }
+integrate:
+    float sign = -1.0f;
+    if (BikeDotZ(steerTorque, ((SteeringControl*)frontWheel->ownerRef)->axis) >= 0.0f)
+        sign = 1.0f;
+    float lenSq = Vec3DotCall(&steerTorque, &steerTorque);
+    if (lenSq == 1.0f)
+        len = 1.0f;
+    else
+        len = (float)sqrt(lenSq);
+    float angle = (len * stepTime) * sign;
+    if (BikeAbs(angle + steerState->angle) < 0.785f) {
+        steerState->AddAngle(angle, poseNode);
+        *(BikeVec3ScaleAssign*)&steerTorque *= 0.99f;
+        return result;
+    }
+    if (BikeAbs(steerState->angle) < 0.785f) {
+        steerState->SetAngle((steerState->angle < 0.0f ? -1.0f : 1.0f) * 0.7851f, poseNode);
+        float decay = -0.02f;
+        if (!driven)
+            decay = -0.1f;
+        *(BikeVec3ScaleAssign*)&steerTorque *= decay;
+        return result;
+    }
+    steerState->AddAngle(angle, poseNode);
+    *(BikeVec3ScaleAssign*)&steerTorque *= 0.99f;
+    return 0.0f;
+}
+
+void Bike::ClampSubStepsOnCrash(int* steps, float frame)
+{
+    if (UpdateCrashState(stepTime, 0, 0)) {
+        *steps = 1;
+        stepRemainder = 0.0f;
+    } else if (*steps == 1 && stepRemainder <= 0.0001f) {
+        SelectRiderPose(frame);
     }
 }
 
@@ -1573,638 +2069,278 @@ void Bike::ApplyLeanCorrection(const Vec3* worldDir, const Vec3* point)
     }
 }
 
-// ---- slot 38: collision-response dispatch (tier 3 names) ----
-// Bike's version of Vehicle slot 38 (0x005268d0).  `eventKind` is the collision kind, `event`
-// the event record whose +0x60 member is the other party.  The kind selects what the other party looks
-// like (another vehicle, a static body, a terrain node) and how the contact is described; the
-// tail then hands the contact to the impulse solver (slot 4 with a body, slot 3 without) and
-// optionally notifies via slot 100.  Kind 0x67 and unknown kinds return immediately.
-struct BikeContactSet {         // collisionObject: CollisionObject +0xa0 hitPoint, +0xac hitNormal
-    char pad_0x00[0xA0];
-    Vec3 hitPoint;              // +0xa0 contact point
-    Vec3 hitNormal;             // +0xac contact normal
-};
-struct BikeCollisionEvent {
-    char pad_0x00[0x60];
-    Vehicle* otherBody;         // +0x60 other party
-};
-// Polymorphic body reached through the other party's +0xc4 (kind 0x3ea); slot 43 (+0xac)
-// returns a velocity vector.  The placeholder slots only exist to number it.
-struct BikeBodyObj {
-    virtual void S0(); virtual void S1(); virtual void S2(); virtual void S3();
-    virtual void S4(); virtual void S5(); virtual void S6(); virtual void S7();
-    virtual void S8(); virtual void S9(); virtual void S10(); virtual void S11();
-    virtual void S12(); virtual void S13(); virtual void S14(); virtual void S15();
-    virtual void S16(); virtual void S17(); virtual void S18(); virtual void S19();
-    virtual void S20(); virtual void S21(); virtual void S22(); virtual void S23();
-    virtual void S24(); virtual void S25(); virtual void S26(); virtual void S27();
-    virtual void S28(); virtual void S29(); virtual void S30(); virtual void S31();
-    virtual void S32(); virtual void S33(); virtual void S34(); virtual void S35();
-    virtual void S36(); virtual void S37(); virtual void S38(); virtual void S39();
-    virtual void S40(); virtual void S41(); virtual void S42();
-    virtual Vec3* GetWorldAngularVelocity(Vec3* out);
-    char pad_0x004[0x150];
-    Vec3 currentPoint;          // +0x154
-    char pad_0x160[0x0c];
-    Vec3 angularVelocity;       // +0x16c, slot 38's otherAngVel
-    float mass;                 // +0x178 PhysicsBody mass
-    float invMass;              // +0x17c
-    char pad_0x180[0x50];
-    float invInertiaXX;         // +0x1d0: the inverse inertia diagonal, 0x14 apart
-    char pad_0x1d4[0x10];
-    float invInertiaYY;         // +0x1e4
-    char pad_0x1e8[0x10];
-    float invInertiaZZ;         // +0x1f8
-    char pad_0x1fc[0x2c];
-    Vec3 localCenter;           // +0x228, mapped through node for the contact arm
-    SoultreeObject* node;       // +0x234
-    char pad_0x238[4];
-    Vec3 previousPoint;         // +0x23c
-};
-struct BikeKindInfo {           // reached through the other party's +0x5c
-    char pad_0x00[0x24];
-    float fraction;             // +0x24 CollisionSweepQuery fraction (the contact record)
-};
-struct BikeKindParty {          // other party of kind 0x3ea
-    char pad_0x00[0x5c];
-    BikeKindInfo* kind;         // +0x5c
-    char pad_0x60[0x64];
-    BikeBodyObj* body;          // +0xc4
-};
-
-void Bike::ApplyCollisionEvent(int notify, int eventKind, void* event)
+void Bike::SaveBodyOrientation(int)
 {
-    float impulse;              // slot 3/4 impulse result, forwarded to slot 100
-    Vec3 angScale;              // per-axis angular response scale (1,1,1 for static parties)
-    Vec3 otherWorldAngVel;      // other party's world angular velocity
-    Vec3 otherInvInertia;       // other party's inverse inertia diagonal (+0xe4, or +0xf0 when crashed)
-    Vec3 otherArm;              // contact point relative to the other party
-    Vec3 arm;                   // contact point relative to our centre of mass
-    Vec3 blend;                 // kind 0x3ea: other point interpolated by its kind info
-    Vec3 tmp;
-    float otherInvMass;         // other party's invMass (0 for static parties)
-    int hasBody = 0;
-    int notifyOther = 0;
-    float impulseScale = 1.0f;  // angle-based response scale (kind 100)
-    Vehicle* other = 0;
-    int otherNode;              // other party's scene node, passed as an int
-    Vec3* otherVel;             // provisional: left uninitialised as retail reads it (no-body join reloads it)
-    Vec3* otherAngVel;          // other party's body-frame angular velocity, or 0
-    Vec3 staticArm;             // kind 0x3e8 arm; at function scope it keeps its own slot (frame 0xac)
-
-    switch (eventKind) {
-    case 100: {
-        notifyOther = 1;
-        other = ((BikeCollisionEvent*)event)->otherBody;
-        otherInvMass = other->invMass;
-        otherWorldAngVel = other->worldAngularVelocity;
-        otherInvInertia = other->crashState ? other->shapeInvInertia : other->invInertia;
-        hasBody = 1;
-        otherVel = &other->velocity;
-        otherNode = (int)other->modelNode;
-        otherArm = ((BikeContactSet*)collisionObject)->hitPoint - other->position;
-        otherAngVel = &other->angularVelocity;
-        if (other->position.y - position.y > 1.5f)
-            linkedVehicle = other;
-        else if (position.y - other->position.y > 1.5f)
-            ((Bike*)other)->linkedVehicle = this;
-        {
-            float ang = (float)atan2(((BikeContactSet*)collisionObject)->hitPoint.x - position.x,
-                                     ((BikeContactSet*)collisionObject)->hitPoint.z - position.z) - savedYaw;
-            if (ang < 0.0)
-                ang = -ang;
-            if (ang > 3.1415927f)
-                ang -= 6.2831853f;
-            if (ang > 2.62f)
-                impulseScale = 0.2f;
-            else if (ang > 2.09f)
-                impulseScale = 0.6f;
-            else if (ang > 0.5236f)
-                impulseScale = 0.8f;
-            else
-                impulseScale = 1.0f;
-        }
-        if (particleManager && (particleManager->isEnabled)) {
-            sparkEmitter->SetPosition(
-                reinterpret_cast<const ParticleVec3&>(((BikeContactSet*)collisionObject)->hitPoint));
-            sparkEmitter->launchVelocity = ParticleVec3(0.0f, 12.0f, 0.0f);
-            sparkEmitter->burstPending = 1;
-        }
-        break;
-    }
-    case 0x68:
-        other = ((BikeCollisionEvent*)event)->otherBody;
-        hasBody = 1;
-        otherInvMass = other->invMass;
-        otherNode = (int)other->sceneNode;
-        otherVel = &other->velocity;
-        otherArm = ((BikeContactSet*)collisionObject)->hitPoint - other->centerOfMass;
-        otherWorldAngVel = other->worldAngularVelocity;
-        otherAngVel = &other->angularVelocity;
-        otherInvInertia = other->invInertia;
-        break;
-    case 0x65:
-        break;
-    case 0:
-    case 1:
-    case 0x66:
-    case 0x6a:
-        angScale = Vec3(1.0f, 1.0f, 1.0f);
-        hasBody = 0;
-        if (particleManager && (particleManager->isEnabled)) {
-            sparkEmitter->SetPosition(
-                reinterpret_cast<const ParticleVec3&>(((BikeContactSet*)collisionObject)->hitPoint));
-            sparkEmitter->launchVelocity = ParticleVec3(0.0f, 12.0f, 0.0f);
-            sparkEmitter->burstPending = 1;
-        }
-        break;
-    case 0x69: {
-        CarProcedural* car = (CarProcedural*)((BikeCollisionEvent*)event)->otherBody;
-        otherNode = (int)car->carModel;
-        otherWorldAngVel = kVec3Zero; otherInvInertia = kVec3Zero; otherArm = kVec3Zero;
-        angScale = Vec3(1.0f, 1.0f, 1.0f);
-        otherInvMass = 0.0f;
-        otherVel = (Vec3*)&car->pathVelocity;
-        otherAngVel = 0;
-        hasBody = 1;
-        break;
-    }
-    case 0x3e8: {
-        staticArm = ((BikeContactSet*)collisionObject)->hitPoint - centerOfMass;
-        ApplyStaticContactImpulse(&((BikeContactSet*)collisionObject)->hitNormal, &velocity, &staticArm,
-                            &angScale, 0x3e8, 0, &impulse);
-        return;
-    }
-    case 0x3e9:
-        angScale = Vec3(1.0f, 1.0f, 1.0f);
-        hasBody = 0;
-        break;
-    case 0x3ea: {
-        BikeKindParty* other = (BikeKindParty*)((BikeCollisionEvent*)event)->otherBody;
-        BikeKindInfo* kind = other->kind;
-        otherWorldAngVel = *other->body->GetWorldAngularVelocity(&tmp);
-        otherVel = &blend;
-        otherAngVel = &other->body->angularVelocity;
-        // other point: interpolate body->previousPoint toward body->currentPoint by kind->fraction; retail
-        // adds a struct copy of previousPoint (int moves into the low temporaries) as a named copy does
-        {
-            Vec3 prev = other->body->previousPoint;
-            blend = (other->body->currentPoint - prev) * kind->fraction + prev;
-        }
-        otherInvMass = other->body->invMass;
-        otherInvInertia.x = other->body->invInertiaXX;
-        otherInvInertia.y = other->body->invInertiaYY;
-        otherInvInertia.z = other->body->invInertiaZZ;
-        Vec3 wp = other->body->node->LocalToWorldPoint(other->body->localCenter);
-        hasBody = 1;
-        otherArm = ((BikeContactSet*)collisionObject)->hitPoint - wp;
-        otherNode = (int)other->body->node;
-        break;
-    }
-    case 0x2711: {
-        CollisionCharacter* character = (CollisionCharacter*)((BikeCollisionEvent*)event)->otherBody;
-        otherNode = (int)character->modelNode;
-        otherWorldAngVel = kVec3Zero; otherInvInertia = kVec3Zero; otherArm = kVec3Zero;
-        angScale = Vec3(1.0f, 1.0f, 1.0f);
-        otherInvMass = 0.0f;
-        otherVel = &character->nodeVelocity;
-        otherAngVel = 0;
-        hasBody = 1;
-        break;
-    }
-    default:
-        return;
-    }
-
-    arm = ((BikeContactSet*)collisionObject)->hitPoint - centerOfMass;
-    if (hasBody) {
-        // retail stores otherVel first and overwrites it with an immediate 0; with the
-        // uninitialised otherVel this keeps the entry zero in ebx as retail does
-        int otherVelOrNull = (int)otherVel;
-        if (eventKind == 0x2711 || eventKind == 0x69 || eventKind == 0x3ea)
-            otherVelOrNull = 0;
-        ApplyBodyContactImpulse(&((BikeContactSet*)collisionObject)->hitNormal, &velocity, &worldAngularVelocity,
-                            &arm, eventKind, otherInvMass, otherNode, otherVel, &otherWorldAngVel,
-                            &otherArm, &otherInvInertia, otherAngVel, otherVelOrNull, &impulse,
-                            impulseScale);
-        if (other) {
-            other->asleep = 0;
-            float len2 = otherVel->z * otherVel->z + (otherVel->x * otherVel->x + otherVel->y * otherVel->y);
-            other->linearSpeed = (len2 == 1.0f) ? 1.0f : (float)sqrt(len2);
-            other->worldAngularVelocity = other->sceneNode->LocalToWorldDirection(*otherAngVel);
-        }
+    if (crossoverPose == 0 && motionActive == 0) {
+        savedForward = bodyForward;
+        savedUp = bodyUp;
+        savedYaw = bodyYaw;
+        savedPitch = bodyPitch;
+        savedRoll = bodyRoll;
+        savedSinRoll = bodySinRoll;
+        savedCosRoll = bodyCosRoll;
+        savedCosPitch = bodyCosPitch;
+        savedSinPitch = bodySinPitch;
     } else {
-        // retail crosses a copy of the angular velocity and passes the sum through the
-        // same stack slot, so both reuse the function-scope tmp (frame 0xac)
-        tmp = worldAngularVelocity;
-        scratchVector = CrossProduct(tmp, arm);
-        tmp = velocity + scratchVector;
-        ApplyStaticContactImpulse(&((BikeContactSet*)collisionObject)->hitNormal, &tmp, &arm, &angScale,
-                            eventKind, 0, &impulse);
-        if (prevSpeed < 0.001f && linearSpeed < 0.1f) {
-            velocity = kVec3Zero;
-            angularVelocity.y = 0.0f;
-            linearSpeed = 0.0f;
-        }
-        impulse = 0.0f;
+        poseNode->GetAxesIn(0, &savedForward, &savedUp);
+        OrientationAnglesFromVectors(savedForward, savedUp, &savedYaw, &savedPitch, &savedRoll,
+                            &savedSinRoll, &savedCosRoll, &savedCosPitch, &savedSinPitch);
     }
-    if (notify)
-        UpdateCrashState(fixedStepTime, hasBody, impulse);
-    if (notifyOther && other->CanCrash())
-        ((Bike*)other)->UpdateCrashState(((Bike*)other)->fixedStepTime, 1, impulse);
+    int mode = wrecker->wreckState;
+    if (mode == 0 || mode == 1) {
+        Matrix4 tmp;
+        modelNode->GetMatrixIn(0, &tmp);
+        riderCharacter->modelNode->SetMatrixIn(0, &tmp);
+    }
 }
 
-// ---- slot 89: rider pose blend (tier 3 names) ----
-// Reached from slot 90 (and Vehicle's per-frame code) with the frame time.  Derives a lean
-// value from the wheel state, picks a pose pair (poseIndex/poseState) with a blend weight
-// (poseBlend/poseLeanBlend) from the animation parameter at steerAxis, then advances a
-// smoothed value (poseSmoother) toward field_0x504 and maps it through a small 5-state machine
-// (steerPoseState) to poseParam.  Retail converts the pose index with an inlined fistp helper
-// (round-to-nearest after the -0.5); BikeFloatToInt gives the same index in ordinary C++
-// (a plain (int) truncated it, one index too low with poseBlend above 1 for half the steer range).
-// The clamps are small inline helpers: retail copies each memory limit into a frame temp
-// and keeps each clamped value in memory, the shape of a by-value inline argument, and it
-// rereads controlInput.x at every use rather than caching it.
-static inline float BikeAtLeast(float x, float lo)
+float Bike::ComputeSlideAngle(float threshold)
 {
-    return x <= lo ? lo : x;
-}
-
-static inline float BikeAtMost(float x, float hi)
-{
-    return x >= hi ? hi : x;
-}
-
-static inline float BikeRange(float x, float lo, float hi)
-{
-    return BikeAtMost(BikeAtLeast(x, lo), hi);
-}
-
-void Bike::SelectRiderPose(float t)
-{
-    if (IsRiderPoseLocked())
-        return;
-
-    float lean;
-    if (airborne || rearWheel->inContact)
-        lean = -frontWheel->penetration;
-    else
-        lean = 0.0f;
-
-    if (airborne && lean > 2.0f && rearWheel->penetration < -1.0f) {
-        float posePosition = (0.75f - steerAxis->smoothedValue) * 3.99f;
-        BikeFloatToInt(&poseIndex, posePosition - 0.5f);
-        int idx = poseIndex;
-        poseIndex = idx + RiderPose_CrosOv1;
-        poseBlend = (0.75f - steerAxis->smoothedValue) * 3.99f - idx;
-        if (crossoverPose == 0) {
-            BikeA644* smoother = poseSmoother;
-            float initialTime = poseSmoothTime;
-            *(float*)&smoother->smoothedValue = 0.0f;
-            if (initialTime != FLT_MAX) {
-                smoother->smoothTime = initialTime;
-                smoother->smoothRatio = 1.0f;
+    float result = 0.0f;
+    if (allWheelsInContact) {
+        Tire* rear = rearWheel;
+        if (rear->tangentSpeed > 7.0f && rear->tangentSin >= 0.0001f && frontWheel->tangentSin < 0.5f) {
+            Vec3 slipAxis;
+            slipAxis.x = rear->frictionDirection.z * rear->rollDirection.y
+                         - rear->frictionDirection.y * rear->rollDirection.z;
+            slipAxis.y = rear->frictionDirection.x * rear->rollDirection.z
+                         - rear->frictionDirection.z * rear->rollDirection.x;
+            slipAxis.z = rear->frictionDirection.y * rear->rollDirection.x
+                         - rear->frictionDirection.x * rear->rollDirection.y;
+            scratchVector = slipAxis;
+            float lenSq = scratchVector.y * scratchVector.y + scratchVector.x * scratchVector.x + scratchVector.z * scratchVector.z;
+            if (lenSq != 1.0f) {
+                float len = (float)sqrt(lenSq);
+                if (len < 0.4795f) {
+                    len = (float)asin(len);
+                    if (_finite(len)) {
+                        float sign = (scratchVector.y < 0.0f) ? -1.0f : 1.0f;
+                        float cap = stepTime * 0.8f;
+                        float clamped = (len < cap) ? len : cap;
+                        result = sign * clamped;
+                        float mag = (result < 0.0f) ? -result : result;
+                        if (threshold > mag)
+                            result = 0.0f;
+                    }
+                }
             }
-            smoother->maxRise = 1.0f;
-            smoother->maxFall = -1.0f;
+        }
+    }
+    bool decay = false;
+    if (allWheelsInContact) {
+        Tire* rear = rearWheel;
+        if (rear->driveShare < 0.9f && rear->driveMagnitude > 0.0f) {
+            // The parentheses are VC6 /O2 reassociation barriers: without them it factors
+            // hw + hw*c into hw*(c + 1) and reorders both products, and the drive slide and its
+            // step differ from retail by an ulp at 24-bit (emu case bike_compute_slide_angle).
+            // Retail's (asm-containing) body evaluates in this source order.
+            float halfWheelBase = wheelBase * 0.5f;
+            float slide = halfWheelBase + (halfWheelBase * rear->driveShareComplement);
+            slide = (((slide * invInertia.y) * stepTime) * rear->driveShareComplement) * rear->driveMagnitude;
+            float absLean = leanAngle;
+            if (absLean < 0.0f)
+                absLean = -absLean;
+            if (absLean > 0.005f) {
+                slide *= 32.0f;
+                slide = BikeMin(slide, 1.57f);
+                float leanFactor = absLean * 5.0f;
+                leanFactor = BikeMin(leanFactor, 1.5f);
+                slide = (slide * stepTime) * leanFactor;
+                driveSlideAngle = (leanAngle < 0.0f) ? -slide : slide;
+                driveSlideAngleStep = (fixedStepTime * -1.333f) * driveSlideAngle;
+                BikeFloatToInt(&driveSlideStepsLeft, 0.75f / fixedStepTime - 0.5f);
+            } else {
+                driveSlideAngle = 0.0f;
+            }
+        } else if (driveSlideAngle != 0.0f) {
+            decay = true;
+        }
+    } else if (anyWheelInContact == 0 || driveSlideAngle == 0.0f) {
+        driveSlideAngle = 0.0f;
+    } else {
+        decay = true;
+    }
+    if (decay) {
+        float old = driveSlideAngle;
+        driveSlideAngle = driveSlideAngle + driveSlideAngleStep;
+        int count = --driveSlideStepsLeft;
+        if (old < 0.0f) {
+            if (driveSlideAngle > 0.0f || count < 0)
+                driveSlideAngle = 0.0f;
+        } else {
+            if (driveSlideAngle < 0.0f || count < 0)
+                driveSlideAngle = 0.0f;
+        }
+    }
+    if (driveSlideAngle != 0.0f)
+        return driveSlideAngle;
+    return result;
+}
+
+int Bike::ClassifyGroundContact(float slideAngle)
+{
+    if (frontWheelLifted)
+        return 2;
+    if (anyWheelInContact && crashState == 0) {
+        if (allWheelsInContact || turnRate != 0.0f || slideAngle != 0.0f)
+            return 1;
+        if (rearWheel->inContact) {
+            if (frontWheel->penetration > -5.2f)
+                return 3;
+        } else if (frontWheel->inContact) {
+            if (rearWheel->penetration > -5.2f)
+                return 1;
+        }
+    }
+    return 0;
+}
+
+void Bike::ApplyLaunchImpulse(float arg)
+{
+    if (smoothedVerticalAccel <= 5.0f || arg == 0.0f)
+        return;
+    Tire* rear = rearWheel;
+    if (rear->shockEngaged == 0 && frontWheel->shockEngaged == 0)
+        return;
+    arg = (controlInput.y - prevControlInput.y) / arg;
+    if (controlInput.y <= 0.4f || arg <= 11.0f)
+        return;
+    float impulse = smoothedVerticalAccel * 0.6f;
+    impulse = BikeMin(impulse, 100.0f);
+    impulse = impulse * arg * 5.0f;
+    impulse = BikeMin(impulse, 10000.0f);
+    if (rear->shockEngaged && rear->tangentSpeed > 30.0f) {
+        rear->rotatingShock->impulseScale = impulse;
+        return;
+    }
+    Tire* front = frontWheel;
+    if (front->shockEngaged && front->tangentSpeed > 30.0f)
+        front->inlineShock->impulseScale = impulse;
+}
+
+Vec3* Bike::GetContactGroundNormal(Vec3* out)
+{
+    if (wheelsInContact == 0) {
+        *out = (const Vec3&)rearWheel->surfaceNormal;
+        return out;
+    }
+    if (frontWheel->inContact != 0) {
+        if (rearWheel->inContact != 0) {
+            *out = BikeNormalized(((const Vec3&)frontWheel->surfaceNormal + (const Vec3&)rearWheel->surfaceNormal) * 0.5f);
+            return out;
+        }
+        *out = (const Vec3&)frontWheel->surfaceNormal;
+        return out;
+    }
+    *out = (const Vec3&)rearWheel->surfaceNormal;
+    return out;
+}
+
+void Bike::SimulateFrame(float dt)
+{
+    Vehicle::SimulateFrame(dt);
+    UpdateRiderPose(dt);
+}
+
+float Bike::EffectiveLoadWeight()
+{
+    return loadWeight;
+}
+
+float Bike::GetDriveShareScale(float)
+{
+    return 1.05f - controlInput.y * 0.25f;
+}
+
+void Bike::EndMotion()
+{
+    if (crossoverPose == 0 && motionActive == 0)
+        return;
+    poseNode->GetAxesIn(0, &savedForward, &savedUp);
+    modelNode->SetAxesIn(0, &savedForward, &savedUp, 1, 0);
+    D3DIMSoultreeCharacter::ApplyRestPose();
+    motionActive = 0;
+    LoadBodyAxes();
+    OrientationAnglesFromVectors(bodyForward, bodyUp, &bodyYaw, &bodyPitch, &bodyRoll,
+                        &bodySinRoll, &bodyCosRoll, &bodyCosPitch, &bodySinPitch);
+    savedForward = bodyForward;
+    savedUp = bodyUp;
+    savedYaw = bodyYaw;
+    savedPitch = bodyPitch;
+    savedRoll = bodyRoll;
+    savedSinRoll = bodySinRoll;
+    savedCosRoll = bodyCosRoll;
+    savedCosPitch = bodyCosPitch;
+    savedSinPitch = bodySinPitch;
+    crossoverPose = 0;
+    if (controlInput.x <= 0.0f) {
+        if (controlInput.x < -0.9f)
+            steerPoseState = 2;
+        else if (controlInput.x > -0.032f)
             steerPoseState = 1;
-        }
-        crossoverPose = 1;
-    } else {
-        EndMotion();
-        if (!airborne && lean > leanPoseMax) {
-            poseBlend = 1.0f;
-            poseIndex = RiderPose_Wheelie;
-            poseState = RiderPose_Wheelie;
-        } else if (!airborne && lean > leanPoseMin) {
-            poseIndex = RiderPose_Turn2D;
-            poseState = RiderPose_Wheelie;
-            poseBlend = (controlInput.y + 1.0f) * 0.5f;
-            poseLeanBlend = (lean - leanPoseMin) / (leanPoseMax - leanPoseMin);
-        } else if (rearWheel->slipSpeed > 14.0f) {
-            BikeFloatToInt(&poseIndex, (0.75f - steerAxis->smoothedValue) * 3.99f - 0.5f);
-            int idx = poseIndex;
-            if (idx == 2) {
-                if (rearWheel->slipSpeed > 32.0f)
-                    poseBlend = (0.75f - steerAxis->smoothedValue) * 3.99f - 2.0f;
-                else
-                    poseBlend = (rearWheel->slipSpeed - 14.0f) * 0.0555f;
-            } else {
-                poseBlend = (0.75f - steerAxis->smoothedValue) * 3.99f - idx;
-            }
-            poseState = idx * 2 + RiderPose_Turn1U;
-            poseIndex = poseState - 1;
-        } else {
-            BikeFloatToInt(&poseIndex, (0.75f - steerAxis->smoothedValue) * 3.99f - 0.5f);
-            int idx = poseIndex;
-            poseState = idx * 2 + RiderPose_Turn1D;
-            poseBlend = (0.75f - steerAxis->smoothedValue) * 3.99f - idx;
-            poseLeanBlend = (14.0f - rearWheel->slipSpeed) * 0.0714285746f;
-        }
-    }
-
-    float x;
-    if (crossoverPose) {
-        // advance the smoothed value toward controlInput.x, limited by its rate m_0x4
-        BikeA644* smoother = poseSmoother;
-        float change = controlInput.x - *(float*)&smoother->smoothedValue;
-        if (change < 0.0f)
-            change = BikeAtLeast(change, smoother->maxFall);
         else
-            change = BikeAtMost(change, smoother->maxRise);
-        float step = t < smoother->smoothTime ? t : smoother->smoothTime;
-        smoother->smoothRatio = step / smoother->smoothTime;
-        *(float*)&smoother->smoothedValue = change * smoother->smoothRatio + *(float*)&smoother->smoothedValue;
-        t = *(float*)&smoother->smoothedValue;
-        switch (steerPoseState) {
-        case 1:
-            x = t * -0.25f;
-            poseParam = x;
-            if (x < 0.0f) {
-                steerPoseState = 3;
-                poseParam = 0.5f - x;
-            } else if (x > 0.225f) {
-                steerPoseState = 2;
-                poseParam = 0.5f - x;
-            }
-            break;
-        case 2:
-            x = t * 0.25f + 0.5f;
-            poseParam = x;
-            if (x > 0.5f)
-                steerPoseState = 3;
-            break;
-        case 3:
-            x = t * 0.25f + 0.5f;
-            poseParam = x;
-            if (x < 0.5f) {
-                poseParam = 0.5f - x;
-                steerPoseState = 1;
-            } else if (x > 0.725f) {
-                poseParam = 1.5f - x;
-                steerPoseState = 4;
-            }
-            break;
-        case 4:
-            x = t * -0.25f + 1.0f;
-            poseParam = x;
-            if (x > 1.0f) {
-                poseParam = x - 1.0f;
-                steerPoseState = 1;
-            }
-            break;
-        }
+            steerPoseState = 3;
     } else {
-        switch (steerPoseState) {
-        case 1:
-            if (controlInput.x < 0.0f) {
-                if (controlInput.x < -0.9f)
-                    steerPoseState = 2;
-                x = controlInput.x * -0.25f;
-                poseParam = BikeRange(x, 0.0f, 0.25f);
-            } else {
-                if (controlInput.x > 0.9f)
-                    steerPoseState = 4;
-                x = controlInput.x * 0.25f + 0.5f;
-                poseParam = BikeRange(x, 0.5f, 0.75f);
-            }
-            break;
-        case 2:
-            if (controlInput.x > prevControlInput.x) {
-                steerPoseState = 3;
-                x = controlInput.x * 0.25f + 0.5f;
-                poseParam = BikeRange(x, 0.25f, 0.5f);
-            } else {
-                x = controlInput.x * -0.25f;
-                poseParam = BikeRange(x, 0.0f, 0.25f);
-            }
-            break;
-        case 3:
-            if (controlInput.x > -0.032f) {
-                steerPoseState = 1;
-                if (controlInput.x < 0.0f) {
-                    x = controlInput.x * -0.25f;
-                    poseParam = BikeRange(x, 0.0f, 0.25f);
-                } else {
-                    x = controlInput.x * 0.25f + 0.5f;
-                    poseParam = BikeRange(x, 0.5f, 0.75f);
-                }
-            } else {
-                x = controlInput.x * 0.25f + 0.5f;
-                poseParam = BikeRange(x, 0.25f, 0.5f);
-            }
-            break;
-        case 4:
-            if (controlInput.x < prevControlInput.x) {
-                steerPoseState = 5;
-                x = controlInput.x * -0.25f + 1.0f;
-                poseParam = BikeRange(x, 0.75f, 1.0f);
-            } else {
-                x = controlInput.x * 0.25f + 0.5f;
-                poseParam = BikeRange(x, 0.5f, 0.75f);
-            }
-            break;
-        case 5:
-            if (controlInput.x < 0.032f) {
-                steerPoseState = 1;
-                if (controlInput.x < 0.0f) {
-                    x = controlInput.x * 0.25f + 0.5f;
-                    poseParam = BikeRange(x, 0.5f, 0.75f);
-                } else {
-                    x = controlInput.x * -0.25f;
-                    poseParam = BikeRange(x, 0.0f, 0.25f);
-                }
-            } else {
-                x = controlInput.x * -0.25f + 1.0f;
-                poseParam = BikeRange(x, 0.75f, 1.0f);
-            }
-            break;
-        }
+        if (controlInput.x > 0.9f)
+            steerPoseState = 4;
+        else if (controlInput.x < 0.032f)
+            steerPoseState = 1;
+        else
+            steerPoseState = 5;
     }
+    for (int i = 0; i < wheelCount; i++)
+        wheelList[i]->UpdateAttachment();
 }
 
-// Dot product in the operand order retail 0x0040a520 evaluates (y and x terms, then z).
-static inline float BikeDotZ(const Vec3& a, const Vec3& b)
+int Bike::IsWrecking()
 {
-    return a.z * b.z + (a.x * b.x + a.y * b.y);
+    if (crashState && wrecker->wreckState)
+        return 1;
+    return 0;
 }
-#include "../../reconstructed/VectorScaleAssign.h"
-// The out-of-line subtraction (0x00421d00) and scale (0x005015b0)
-// calls use the explicit-output providers in math/Math3D.h. Scoped result
-// storage preserves each former returned temporary and its subsequent copy.
 
-// 0x0040a520 (tier 3 reading).  Builds a world-space steering torque `torque`: a quarter of
-// the force accumulator weightForce, turned by the front wheel's contact (offset x normalLoadVector) and by each
-// active +0x5f8/+0x5fc contact (offset x the contact's axis scaled by the negative
-// projection), or by wheelRadius * wheelForwardAxis while airborne.  Its body-space direction
-// (projected on the wheel frame's axis, normalised) scales the per-axis gains into the
-// integrator steerTorque; the integrator's length, signed by that axis, is the angle fed to
-// the steer state unless the limit (0.785 rad) is reached, in which case the angle is
-// clamped and the integrator reversed.  Returns the normalised projection.
-// Near miss (1671/2272 strict). Retail keeps each contact's axis address in edi for the dot
-// and the scale (the `axis` references) and lays out the zero arm first (`if (d >= 0)`:
-// `test ah, 1; jne <scale>`), 447 -> 1667; base initialised where it is declared, 1671.
-// The gain products are float locals gx/gy/gz, which VC6 keeps on the x87 stack while it
-// scales each by the stored k, and the increment is a named `delta` (retail's copy through
-// a temporary before the adds); `(len * stepTime) * sign` keeps retail's left-to-right
-// product. 1671 -> 2080 and retail's 2272 bytes. In the left-contact-only arm `driven = 1`
-// comes before the subtraction (retail sets ebx ahead of the call), 2112.
-// Behaviour (tools/emu_cases/bike_steer_torque.py): both left-contact arms store
-// point - nodePosition into `offset` (frame +0x20) and dot `base` (+0x38), like the right
-// arms; the earlier `torque = ...; dot(torque)` reading differed in 140/600 runs. The row goes
-// 92.50% -> 91.15% (match_one 2084/2272): the push/offset frame slots swap (declaration order inert).
-// Left: the return temporary of the out-of-line operators and base swap slots (retail base
-// 0x38, temporary 0x44), every cross product loads the multiplicand stored first (spin.x,
-// push.x) second where VC6 loads it first (all 64 operand orders and all 64
-// parenthesisations of a local cross helper compile the same), and the `test al, al` of the airborne test is scheduled earlier.
-// Inert: the declaration order of push/base/torque/offset and len/result; push declared
-// per branch (1555); spin, d or lenSq at function scope.
-// Per component (session 14f, against VC6_PATTERN_CORPUS section 6): in the airborne
-// cross retail loads spin.y before torque.z and torque.x but spin.x after torque.z and
-// torque.y, so only spin.x acts like a directly stored frame word (rule 6). A
-// component-wise or constructed spin gives 269, `torque = weightForce * 0.25f` 238, and
-// `axis * radius` the base bytes.
-float Bike::IntegrateSteerTorque()
+int Bike::CheckMotionComplete()
 {
-    Vec3 push;
-    Vec3 torque;
-    Vec3 offset;
-    float len;
-    float result;
-    torque.x = weightForce.x * 0.25f;
-    torque.y = weightForce.y * 0.25f;
-    torque.z = weightForce.z * 0.25f;
-    Vec3 base = torque;
-    int driven = 0;
+    if (crashState == 0 && motionIndex >= 0 && motionActive && riderCharacter->motionStopped)
+        return 1;
+    return 0;
+}
 
-    if (airborne) {
-        Vec3 spin = frontWheel->wheelRadius * (const Vec3&)frontWheel->wheelForwardAxis;
-        torque = CrossProduct(spin, torque);
-        result = 0.0f;
-    } else {
-        if (frontWheel->inContact) {
-            {
-                Vec3 callResult;
-                offset = *Vec3SubtractCall(&callResult, (const Vec3*)&frontWheel->worldPosition, (const Vec3*)&frontWheel->wheelCenter);
-            }
-            driven = 1;
-            torque = CrossProduct(offset, (const Vec3&)frontWheel->normalLoadVector);
-            frontWheel->contactState = 2;
-            if (leftBarContact->inContact) {
-                {
-                    Vec3 callResult;
-                    offset = *Vec3SubtractCall(&callResult, (const Vec3*)&leftBarContact->worldPosition, (const Vec3*)&frontWheel->wheelCenter);
-                }
-                const Vec3& axis = (const Vec3&)leftBarContact->surfaceNormal;
-                float d = Vec3DotCall(&base, &axis);
-                if (d >= 0.0f)
-                    push = Vec3(0.0f, 0.0f, 0.0f);
-                else {
-                    Vec3 callResult;
-                    push = *Vec3ScaleCall(&callResult, &axis, -d);
-                }
-                torque += CrossProduct(offset, push);
-                leftBarContact->contactState = 2;
-            } else if (rightBarContact->inContact) {
-                const Vec3& axis = (const Vec3&)rightBarContact->surfaceNormal;
-                float d = Vec3DotCall(&base, &axis);
-                if (d >= 0.0f)
-                    push = BikeVec3Call(0.0f, 0.0f, 0.0f);
-                else {
-                    Vec3 callResult;
-                    push = *Vec3ScaleCall(&callResult, &axis, -d);
-                }
-                {
-                    Vec3 callResult;
-                    offset = *Vec3SubtractCall(&callResult, (const Vec3*)&rightBarContact->worldPosition, (const Vec3*)&frontWheel->wheelCenter);
-                }
-                torque += CrossProduct(offset, push);
-                rightBarContact->contactState = 2;
-            }
-        } else if (leftBarContact->inContact) {
-            driven = 1;
-            {
-                Vec3 callResult;
-                offset = *Vec3SubtractCall(&callResult, (const Vec3*)&leftBarContact->worldPosition, (const Vec3*)&frontWheel->wheelCenter);
-            }
-            const Vec3& axis = (const Vec3&)leftBarContact->surfaceNormal;
-            float d = Vec3DotCall(&base, &axis);
-            if (d >= 0.0f)
-                push = BikeVec3Call(0.0f, 0.0f, 0.0f);
-            else {
-                Vec3 callResult;
-                push = *Vec3ScaleCall(&callResult, &axis, -d);
-            }
-            torque = CrossProduct(offset, push);
-            leftBarContact->contactState = 2;
-        } else if (rightBarContact->inContact) {
-            driven = 1;
-            const Vec3& axis = (const Vec3&)rightBarContact->surfaceNormal;
-            float d = Vec3DotCall(&base, &axis);
-            if (d >= 0.0f)
-                push = BikeVec3Call(0.0f, 0.0f, 0.0f);
-            else {
-                Vec3 callResult;
-                push = *Vec3ScaleCall(&callResult, &axis, -d);
-            }
-            {
-                Vec3 callResult;
-                offset = *Vec3SubtractCall(&callResult, (const Vec3*)&rightBarContact->worldPosition, (const Vec3*)&frontWheel->wheelCenter);
-            }
-            torque = CrossProduct(offset, push);
-            rightBarContact->contactState = 2;
-        } else {
-            result = 0.0f;
-            goto integrate;
-        }
-        float lenSq = Vec3DotCall(&torque, &torque);
-        if (lenSq == 1.0f) {
-            len = 1.0f;
-        } else {
-            len = (float)sqrt(lenSq);
-            if (len <= 0.001f) {
-                result = 0.0f;
-                goto integrate;
-            }
-        }
-        offset = modelNode->WorldToLocalDirection(torque);
-        float d = BikeDotZ(offset, ((SteeringControl*)frontWheel->ownerRef)->axis);
-        if (d < 0.0f)
-            d = -d;
-        result = d / len;
-        float gx = offset.x * steerTorqueGains.x;
-        float gy = offset.y * steerTorqueGains.y;
-        float gz = offset.z * steerTorqueGains.z;
-        float k = result * stepTime;
-        Vec3 delta = BikeVec3Call(gx * k, gy * k, gz * k);
-        steerTorque += delta;
-    }
-integrate:
-    float sign = -1.0f;
-    if (BikeDotZ(steerTorque, ((SteeringControl*)frontWheel->ownerRef)->axis) >= 0.0f)
-        sign = 1.0f;
-    float lenSq = Vec3DotCall(&steerTorque, &steerTorque);
-    if (lenSq == 1.0f)
-        len = 1.0f;
-    else
-        len = (float)sqrt(lenSq);
-    float angle = (len * stepTime) * sign;
-    if (BikeAbs(angle + steerState->angle) < 0.785f) {
-        steerState->AddAngle(angle, poseNode);
-        *(BikeVec3ScaleAssign*)&steerTorque *= 0.99f;
-        return result;
-    }
-    if (BikeAbs(steerState->angle) < 0.785f) {
-        steerState->SetAngle((steerState->angle < 0.0f ? -1.0f : 1.0f) * 0.7851f, poseNode);
-        float decay = -0.02f;
-        if (!driven)
-            decay = -0.1f;
-        *(BikeVec3ScaleAssign*)&steerTorque *= decay;
-        return result;
-    }
-    steerState->AddAngle(angle, poseNode);
-    *(BikeVec3ScaleAssign*)&steerTorque *= 0.99f;
-    return 0.0f;
+float Bike::ComputeWheelForwardAlignment()
+{
+    float alignment = BikeDot(&savedForward, (const Vec3*)&rearWheel->rollDirection);
+    if (alignment < 0.0f)
+        alignment = -alignment;
+    return alignment;
+}
+
+Vec3* Bike::GetPivotAndForwardAxis(Vec3* out, Vec3* pos)
+{
+    *pos = modelNode->WorldToLocalPoint((const Vec3&)rearWheel->worldPosition);
+    *out = BikeNormalized((const Vec3&)frontWheel->worldPosition - (const Vec3&)rearWheel->worldPosition);
+    return out;
+}
+
+static inline float BikeAbsRef(const float& x)
+{
+    float r = x;
+    if (r < 0.0f)
+        r = -r;
+    return r;
+}
+
+int Bike::ShouldRefreshContacts(int value)
+{
+    if (value)
+        return BikeAbsRef(savedRoll) > 0.2618f;
+    return BikeAbsRef(savedRoll) > 0.2618f || BikeAbsRef(savedPitch) > 1.05f;
+}
+
+int Bike::IsRiderPoseLocked()
+{
+    if (crashState || motionActive)
+        return 1;
+    return 0;
 }
 
 float Bike::ApplySteerRate()
@@ -2231,136 +2367,4 @@ void Bike::InitControlResponses()
     controlResponse[3] = 1.0f;
     controlResponse[4] = 1.0f;
     controlResponse[5] = 1.0f;
-}
-
-static inline float BikeAbsRef(const float& x)
-{
-    float r = x;
-    if (r < 0.0f)
-        r = -r;
-    return r;
-}
-
-int Bike::ShouldRefreshContacts(int value)
-{
-    if (value)
-        return BikeAbsRef(savedRoll) > 0.2618f;
-    return BikeAbsRef(savedRoll) > 0.2618f || BikeAbsRef(savedPitch) > 1.05f;
-}
-
-void Bike::SimulateFrame(float dt)
-{
-    Vehicle::SimulateFrame(dt);
-    UpdateRiderPose(dt);
-}
-
-void Bike::RemoveFromRace()
-{
-    Vehicle::RemoveFromRace();
-    ((D3DIMSoultreeObject*)riderCharacter->modelNode)->ClearScreenRects();
-}
-
-void Bike::UpdateAirborneState(int nowAirborne)
-{
-    if (crashState == 0) {
-        if (airborne) {
-            if (nowAirborne == 0 && landingLatched == 0) {
-                wobbleTime = nowAirborne;
-                Vehicle::UpdateAirborneState(nowAirborne);
-                return;
-            }
-        } else if (nowAirborne) {
-            wobbleStage = 1;
-            wobbleSign = (savedRoll < 0.0f) ? -1.0f : 1.0f;
-            wobbleOffset = angularVelocity.z;
-        }
-    }
-    Vehicle::UpdateAirborneState(nowAirborne);
-}
-
-static inline float BikeAbs(float x)
-{
-    if (x < 0.0f)
-        x = -x;
-    return x;
-}
-
-float Bike::GetLeanAngle()
-{
-    if (crashState == 0 && prevSpeed < leanSpeedThreshold)
-        return savedRoll;
-    float steerAngle = steerState->angle;
-    float absSteer = (steerAngle < 0.0f) ? -steerAngle : steerAngle;
-    float lean = leanAngle;
-    if (absSteer < 0.52359878f)
-        lean = lean - (leanAngle - savedRoll) * ((0.52359878f - absSteer) * 1.9098593f);
-    return lean;
-}
-
-void Bike::UpdateLeanFromNormal(Vec3* forward, int updateLeanCos, Vec3* up)
-{
-    Vehicle::UpdateLeanFromNormal(forward, updateLeanCos, up);
-    if (updateLeanCos) {
-        rearWheel->leanCos = leanCos;
-        frontWheel->leanCos = leanCos;
-    }
-}
-
-float Bike::GetMaxSteerAngle()
-{
-    if (poseState == 10)
-        return steerState->maxAngle;
-    float limit = steerState->maxAngle -
-              FastSqrt(prevSpeed / referenceSpeed * (steerState->maxAngle * steerState->maxAngle));
-    limit = (0.0f > limit) ? 0.0f : limit;
-    float maxAngle = steerState->maxAngle;
-    return (maxAngle < limit) ? maxAngle : limit;
-}
-
-void Bike::ClearCrashState()
-{
-    int i;
-    for (i = 0; i < collisionPointCount; i++) {
-        CollisionPoint* contact = ((CollisionPoint**)collisionPoints)[i];
-        if (contact->ownerNode != 0)
-            contact->inContact = 0;
-    }
-    crashState = 0;
-    crashTimer = 0.0f;
-    prevCrashState = 0;
-    linkedVehicle = 0;
-    steerTorque = kVec3Zero;
-}
-
-float Bike::GetTurnRadius(const Vec3* point, const Vec3* dir)
-{
-    float radius = Vehicle::GetTurnRadius(point, dir);
-    float alignment = point->y * dir->y + point->x * dir->x;
-    alignment += point->z * dir->z;
-    return radius * alignment;
-}
-
-void Bike::ClampSubStepsOnCrash(int* steps, float frame)
-{
-    if (UpdateCrashState(stepTime, 0, 0)) {
-        *steps = 1;
-        stepRemainder = 0.0f;
-    } else if (*steps == 1 && stepRemainder <= 0.0001f) {
-        SelectRiderPose(frame);
-    }
-}
-
-Vec3 Bike::LocalTorqueToAngularAcceleration(const Vec3* localTorque)
-{
-    Vec3 r;
-    if (crashState == 0) {
-        r.x = invInertia.x * localTorque->x;
-        r.y = 0.0f;
-        r.z = 0.0f;
-    } else {
-        r.x = shapeInvInertia.x * localTorque->x;
-        r.y = shapeInvInertia.y * localTorque->y;
-        r.z = shapeInvInertia.z * localTorque->z;
-    }
-    return r;
 }

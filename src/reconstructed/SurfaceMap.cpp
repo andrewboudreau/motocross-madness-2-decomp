@@ -35,6 +35,16 @@ SurfaceMap::SurfaceMap(TextureMap* tex, const SurfaceMaterial* mat)
     Apply();
 }
 
+void SurfaceMap::SetTexture(TextureMap* tex)
+{
+    if (texture)
+        texture->Release();
+    texture = tex;
+    if (tex)
+        tex->AddRef();
+    Apply();
+}
+
 int SurfaceMap::Apply()
 {
     return static_cast<PCRenderTarget*>(reinterpret_cast<Game*>(g_TrackGame)->renderTarget)->device->SetMaterial(&material) == 0;
@@ -55,14 +65,4 @@ SurfaceMap::~SurfaceMap()
 {
     if (texture)
         texture->Release();
-}
-
-void SurfaceMap::SetTexture(TextureMap* tex)
-{
-    if (texture)
-        texture->Release();
-    texture = tex;
-    if (tex)
-        tex->AddRef();
-    Apply();
 }

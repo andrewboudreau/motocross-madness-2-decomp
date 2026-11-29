@@ -470,40 +470,19 @@ GameObject* Tire::SetRenderContext(void* context)
     return this;
 }
 
-// CollisionPoint slot 1 override (0x00515b50, compiled with this = the CollisionPoint
-// subobject at +0xb8, hence the +0xb8 Tire offsets 0x230.. behind CollisionPoint-relative
-// disassembly displacements).  The base implementation (0x0043b240) computes the contact
-// force magnitude frictionMagnitude = -friction(normalForce) * surfaceGrip * frictionCoefficient and applies
-// it along the tangent frictionDirection.  The tire replaces the single friction coefficient by an
-// anisotropic one (tier 3 reading):
-//   cosA = |frictionDirection . rollDirection|      (tangent against the tire's rolling axis)
-//   sinA = sqrt(1 - cosA^2)
-//   force = -(mu_a*cosA + mu_b*sinA) * frictionCoefficient * surfaceGrip,  mu_a = rollFriction*rollFrictionScale,
-//                                                               mu_b = sideFriction*sideFrictionScale
-// The force vector frictionForce = frictionDirection * force and frictionMagnitude is stored as |force|.
-// The cos/sin pair is kept in tangentCos / tangentSin.
-void Tire::ComputeFrictionForce()
+// 0x00513560
+void Tire::SetRollDistance(float distance)
 {
-    if (!(CollisionPoint::tangentSpeed > 0.001f) && !(CollisionPoint::spinSpeed > 0.001f)) {
-        CollisionPoint::frictionMagnitude = 0.0f;
-        CollisionPoint::frictionForce = kVec3Zero;
-    } else {
-        float rollCos = TireDotInline(CollisionPoint::frictionDirection, rollDirection);
-        if (rollCos < 0.0f)
-            rollCos = -rollCos;
-        if (rollCos >= 1.0f)
-            rollCos = 1.0f;
-        tangentCos = rollCos;
-        float sinA = sqrt(1.0f - rollCos * rollCos);
-        tangentSin = sinA;   // the side term below reads the member back, not sinA
-        float rollTerm = (-rollFriction) * rollFrictionScale * tangentCos * CollisionPoint::frictionCoefficient;
-        CollisionPoint::frictionMagnitude = (rollTerm + (-sideFriction) * sideFrictionScale * tangentSin
-                                                        * CollisionPoint::frictionCoefficient)
-                                     * CollisionPoint::surfaceGrip;
-        CollisionPoint::frictionForce = TireScaled(CollisionPoint::frictionDirection, CollisionPoint::frictionMagnitude);
-        if (CollisionPoint::frictionMagnitude < 0.0f)
-            CollisionPoint::frictionMagnitude = -CollisionPoint::frictionMagnitude;
-    }
+    rollAngle = distance * invWheelRadius;
+    if (_finite(rollAngle))
+        MovingPart::node->RotateAbout(1.0f, 0.0f, 0.0f, rollAngle);
+}
+
+// 0x005135b0
+void Tire::ApplyRollAngle()
+{
+    if (_finite(rollAngle))
+        MovingPart::node->RotateAbout(1.0f, 0.0f, 0.0f, rollAngle);
 }
 
 // 0x005135f0.  Semantics are tier 3.  `this` is the complete Tire; the CollisionPoint
@@ -637,6 +616,275 @@ void Tire::UpdateContactPatch(const CollisionVec3* center, CollisionVec3 angular
             if (reportContactOutputs)
                 *outForward = 0;
         }
+    }
+}
+
+static inline CollisionVec3 TireTimes(float s, const CollisionVec3& v)
+{
+    CollisionVec3 r;
+    r.x = s * v.x;
+    r.y = s * v.y;
+    r.z = s * v.z;
+    return r;
+}
+
+// In-place component sum through references: the rotating shock path of 0x00513c70
+// adds the attachment's offset to the contact's world position with it.
+static inline void TireAddIn(CollisionVec3& w, const CollisionVec3& d)
+{
+    w.x += d.x;
+    w.y += d.y;
+    w.z += d.z;
+}
+
+// 0x00513c70 (797 bytes, strict exact): runs the attached shock against the
+// contact. The inline (+0x2b0) and rotating (+0x2ac) shocks are solved with
+// the same follow-up, written out twice as retail keeps two copies; the solve's
+// load and active flag become the contact's penetration and inContact. The
+// outputs live in the dead `dt` and `velocity` argument slots, as in retail.
+// Each attachment clears shockExtending and inContact on its own failure path
+// (VC6 merges the two tails into retail's single block); with the clears
+// written once after the if/else chain VC6 has too few zero stores to keep
+// retail's zero register (ebx) across the solve call and compiles every null
+// test as `test` (96 of 805 bytes). The surface position is summed through
+// TireSum (sums into float locals, then stored), which stages z in the dead y
+// slot like retail (769 -> 793). The inline path adds the attachment offset
+// component-wise in the body (attachment x loaded first, as retail); the
+// rotating path adds it through TireAddIn, after which the contact's x loads
+// first like retail (793 -> 797). Written in the body (`+=`, `w = w + d`,
+// `w = d + w`, the hinge local, a reference or copy of stepDisplacement, a reference
+// to worldPosition) the attachment's x loads first; TireAddIn in the inline
+// path as well costs 8 differing lines.
+void Tire::UpdateShock(float dt, int pointsTouching, int crashed, const CollisionVec3* offset,
+                       const CollisionVec3* velocity, const CollisionVec3* axisB)
+{
+    float depth;
+    int active;
+    float load;
+    if (InlineShock* slider = inlineShock) {
+        if (inContact) {
+            depth = CollisionPoint::penetration;
+            if (depth != 0.0f || slider->ratio != 0.0f) {
+                slider->SolveContact(dt, (const ShockVec3*)velocity,
+                                     (const ShockVec3*)&this->CollisionPoint::rotationalVelocity,
+                                     (const ShockVec3*)&wheelCenter,
+                                     (const ShockVec3*)&this->CollisionPoint::surfaceNormal, depth, &load, &active);
+                shockExtending = inlineShock->extending;
+                if (active || crashed)
+                    CollisionPoint::inContact = 1;
+                CollisionPoint::penetration = load;
+                CollisionPoint::worldPosition.x += inlineShock->stepDisplacement.x;
+                CollisionPoint::worldPosition.y += inlineShock->stepDisplacement.y;
+                CollisionPoint::worldPosition.z += inlineShock->stepDisplacement.z;
+                if (active)
+                    CollisionPoint::surfacePosition = TireSum(TireTimes(load, CollisionPoint::surfaceNormal), CollisionPoint::worldPosition);
+                else
+                    CollisionPoint::surfacePosition = CollisionPoint::worldPosition;
+                shockEngaged = 1;
+                return;
+            }
+        }
+        shockExtending = 0;
+        CollisionPoint::inContact = 0;
+        return;
+    } else if (RotatingShock* hinge = rotatingShock) {
+        if (inContact) {
+            depth = CollisionPoint::penetration;
+            if (depth != 0.0f || hinge->ratio != 0.0f) {
+                hinge->SolveContact(dt, (const ShockVec3*)&sideAxis, (const ShockVec3*)axisB,
+                                    (const ShockVec3*)&wheelCenter,
+                                    (const ShockVec3*)&this->CollisionPoint::surfaceNormal,
+                                    (const ShockVec3*)velocity,
+                                    (const ShockVec3*)&this->CollisionPoint::rotationalVelocity, depth, &load, &active);
+                shockExtending = rotatingShock->extending;
+                if (active || crashed)
+                    CollisionPoint::inContact = 1;
+                CollisionPoint::penetration = load;
+                TireAddIn(CollisionPoint::worldPosition, *(const CollisionVec3*)&rotatingShock->stepDisplacement);
+                if (active)
+                    CollisionPoint::surfacePosition = TireSum(TireTimes(load, CollisionPoint::surfaceNormal), CollisionPoint::worldPosition);
+                else
+                    CollisionPoint::surfacePosition = CollisionPoint::worldPosition;
+                shockEngaged = 1;
+                return;
+            }
+        }
+        shockExtending = 0;
+        CollisionPoint::inContact = 0;
+        return;
+    } else {
+        CollisionPoint::inContact = 1;
+    }
+}
+
+// Length from a squared length (1.0 is special-cased), with the table square root.
+static inline float TireLength(const CollisionVec3& v)
+{
+    float lenSq = v.z * v.z + (v.x * v.x + v.y * v.y);
+    if (lenSq == 1.0f)
+        return 1.0f;
+    return FastSqrt(lenSq);
+}
+
+// In-place scale through a reference.
+static inline void TireScale(CollisionVec3& v, float s)
+{
+    v.x *= s;
+    v.y *= s;
+    v.z *= s;
+}
+
+// 0x00513f90: exact. Retail keeps `boost` in the dead argument slot. With a
+// single `&&` condition boost has one IR store fewer than `minimum` and loses the
+// slot; the nested if (outer test on savedForwardY, inner test on the product, a
+// `boost = 1.0f` store in each else) gives boost four references like minimum,
+// the tie goes to the earlier last reference, and VC6 tail-merges the duplicate
+// stores, so only the frame moves.
+void Tire::UpdateDriveShare(TireVehicle* vehicle)
+{
+    if (!engine)
+        return;
+    if (slipSpeed < slipThreshold && !vehicle->crashState) {
+        float boost;
+        if (vehicle->savedForwardY > 0.0f) {
+            if (vehicle->savedCosPitch * 1.25f > 1.0f)
+                boost = vehicle->savedCosPitch * 1.25f;
+            else
+                boost = 1.0f;
+        } else {
+            boost = 1.0f;
+        }
+        float grip = vehicle->GetDriveShareScale(this);
+        float excess = driveMagnitude * vehicle->invMass - TireLength(vehicle->acceleration);
+        float share;
+        if (excess < 1.01f) {
+            share = 1.0f;
+        } else {
+            if (!(excess < 320.0f))
+                excess = 320.0f;
+            share = (400.0f - excess) * 0.0025f;
+        }
+        float minimum;
+        if (slipSpeed > slipThreshold)
+            minimum = 1.0f;
+        else
+            minimum = 1.0f - (slipThreshold - slipSpeed) / slipThreshold;
+        share = share * grip * boost;
+        if (!(share < 1.0f))
+            share = 1.0f;
+        if (!(share > minimum))
+            share = minimum;
+        driveShare = share * surfaceScaleB;
+        TireScale(driveForce, driveShare);
+        driveShareComplement = 1.0f - driveShare;
+    } else {
+        driveShare = 1.0f;
+        driveShareComplement = 0.0f;
+    }
+}
+
+static inline CollisionVec3 TireNegate(const CollisionVec3& v)
+{
+    CollisionVec3 r;
+    r.x = -v.x;
+    r.y = -v.y;
+    r.z = -v.z;
+    return r;
+}
+
+// Scales v by numerator / denominator for ApplyDrive.  The x product uses the
+// quotient expression and y and z multiply copies of their components by a named
+// quotient: VC6 then keeps the fresh quotient for x (`fld st(0); fmul mem`) and
+// loads y and z first (`fld mem; fmul st(1)`), as retail does.
+static inline CollisionVec3 TireRatioTimes(float numerator, float denominator,
+                                           const CollisionVec3& v)
+{
+    CollisionVec3 r;
+    r.x = numerator / denominator * v.x;
+    float ratio = numerator / denominator;
+    float y = v.y;
+    float z = v.z;
+    r.y = y * ratio;
+    r.z = z * ratio;
+    return r;
+}
+
+// 0x00514170 (strict exact): clamping as `*speed < amount` gives retail's `fcom`,
+// and scaling the cross product component-wise through a local copy of +0x1d8
+// gives its moment. TireRatioTimes gives the scaled push's x87 operand order.
+// The scaled push is a named local copied into `push` after `*speed -= amount`,
+// which schedules the push.y copy after the speed store (assigned straight to
+// `push` VC6 copies y right after its product), and TireCrossGrouped places the
+// cross product's fsubp/mov pairs.
+void Tire::ApplyDrive(float share, float stepTime, int forward, float mass, float* speed,
+                      CollisionVec3* torque, CollisionVec3* force)
+{
+    if (!inContact || driveStrength == 0.0f || rampLevel == 0.0f || slipSpeed == 0.0f)
+        return;
+    float grip = CollisionPoint::surfaceGrip * driveStrength * rampLevel;
+    CollisionVec3 push = rollDirection * -grip;
+    CollisionVec3 dir = push;
+    float amount = share * slipSpeed;
+    if (!forward)
+        dir = TireNegate(push);
+    amount = *speed < amount ? *speed : amount;
+    amount = amount > 0.0f ? amount : 0.0f;
+    float rate = mass / stepTime;
+    float needed = rate * amount;
+    if (grip > needed) {
+        CollisionVec3 scaled = TireRatioTimes(needed, grip, dir);
+        *speed -= amount;
+        push = scaled;
+    } else {
+        *speed -= grip / rate;
+        push = dir;
+    }
+    force->x += push.x;
+    force->y += push.y;
+    force->z += push.z;
+    CollisionVec3 moment = TireCrossGrouped(CollisionPoint::relativePosition, push);
+    float momentScale = driveTorqueScale;
+    moment.x *= momentScale;
+    moment.y *= momentScale;
+    moment.z *= momentScale;
+    torque->x += moment.x;
+    torque->y += moment.y;
+    torque->z += moment.z;
+}
+
+// 0x005143d0
+void Tire::UpdateRoll(float dt, float distanceScale, int locked, int driven, int crashState, float driveScale)
+{
+    if (locked) {
+        if (rampLevel != 0.0f) {
+            rollAngle = (1.0f - rampLevel) * rollAngle;
+            ApplyRollAngle();
+            return;
+        }
+        if (engine && engine->throttleFraction < 1.0f && engine->throttleFraction != 0.0f)
+            rollAngle = engine->throttleFraction * 6.0f;
+        ApplyRollAngle();
+    } else if (driven) {
+        if (engine) {
+            float drive = driveShareComplement * driveMagnitude * dt * driveScale;
+            driveDistance = drive;
+            if (slipSpeed > 0.1f)
+                SetRollDistance(distanceScale * slipSpeed + drive);
+        } else if (slipSpeed > 0.1f) {
+            SetRollDistance(distanceScale * slipSpeed);
+        }
+    } else if (inContact) {
+        if (engine) {
+            float drive = driveShareComplement * driveMagnitude * dt * driveScale;
+            driveDistance = drive;
+            SetRollDistance(distanceScale * slipSpeed + drive);
+        } else {
+            SetRollDistance(distanceScale * slipSpeed);
+        }
+    } else {
+        if (engine && engine->throttleFraction < 1.0f && engine->throttleFraction != 0.0f)
+            rollAngle = engine->throttleFraction * 6.0f;
+        ApplyRollAngle();
     }
 }
 
@@ -822,290 +1070,6 @@ void Tire::UpdateSuspensionProbe(Terrain* terrain, const CollisionVec3* position
     CollisionPoint::spinSpeed = 0.0f;
 }
 
-// 0x00513560
-void Tire::SetRollDistance(float distance)
-{
-    rollAngle = distance * invWheelRadius;
-    if (_finite(rollAngle))
-        MovingPart::node->RotateAbout(1.0f, 0.0f, 0.0f, rollAngle);
-}
-
-// 0x005135b0
-void Tire::ApplyRollAngle()
-{
-    if (_finite(rollAngle))
-        MovingPart::node->RotateAbout(1.0f, 0.0f, 0.0f, rollAngle);
-}
-
-// Length from a squared length (1.0 is special-cased), with the table square root.
-static inline float TireLength(const CollisionVec3& v)
-{
-    float lenSq = v.z * v.z + (v.x * v.x + v.y * v.y);
-    if (lenSq == 1.0f)
-        return 1.0f;
-    return FastSqrt(lenSq);
-}
-
-// In-place scale through a reference.
-static inline void TireScale(CollisionVec3& v, float s)
-{
-    v.x *= s;
-    v.y *= s;
-    v.z *= s;
-}
-
-static inline CollisionVec3 TireTimes(float s, const CollisionVec3& v)
-{
-    CollisionVec3 r;
-    r.x = s * v.x;
-    r.y = s * v.y;
-    r.z = s * v.z;
-    return r;
-}
-
-static inline CollisionVec3 TireNegate(const CollisionVec3& v)
-{
-    CollisionVec3 r;
-    r.x = -v.x;
-    r.y = -v.y;
-    r.z = -v.z;
-    return r;
-}
-
-// Scales v by numerator / denominator for ApplyDrive.  The x product uses the
-// quotient expression and y and z multiply copies of their components by a named
-// quotient: VC6 then keeps the fresh quotient for x (`fld st(0); fmul mem`) and
-// loads y and z first (`fld mem; fmul st(1)`), as retail does.
-static inline CollisionVec3 TireRatioTimes(float numerator, float denominator,
-                                           const CollisionVec3& v)
-{
-    CollisionVec3 r;
-    r.x = numerator / denominator * v.x;
-    float ratio = numerator / denominator;
-    float y = v.y;
-    float z = v.z;
-    r.y = y * ratio;
-    r.z = z * ratio;
-    return r;
-}
-
-// In-place component sum through references: the rotating shock path of 0x00513c70
-// adds the attachment's offset to the contact's world position with it.
-static inline void TireAddIn(CollisionVec3& w, const CollisionVec3& d)
-{
-    w.x += d.x;
-    w.y += d.y;
-    w.z += d.z;
-}
-
-// 0x005143d0
-void Tire::UpdateRoll(float dt, float distanceScale, int locked, int driven, int crashState, float driveScale)
-{
-    if (locked) {
-        if (rampLevel != 0.0f) {
-            rollAngle = (1.0f - rampLevel) * rollAngle;
-            ApplyRollAngle();
-            return;
-        }
-        if (engine && engine->throttleFraction < 1.0f && engine->throttleFraction != 0.0f)
-            rollAngle = engine->throttleFraction * 6.0f;
-        ApplyRollAngle();
-    } else if (driven) {
-        if (engine) {
-            float drive = driveShareComplement * driveMagnitude * dt * driveScale;
-            driveDistance = drive;
-            if (slipSpeed > 0.1f)
-                SetRollDistance(distanceScale * slipSpeed + drive);
-        } else if (slipSpeed > 0.1f) {
-            SetRollDistance(distanceScale * slipSpeed);
-        }
-    } else if (inContact) {
-        if (engine) {
-            float drive = driveShareComplement * driveMagnitude * dt * driveScale;
-            driveDistance = drive;
-            SetRollDistance(distanceScale * slipSpeed + drive);
-        } else {
-            SetRollDistance(distanceScale * slipSpeed);
-        }
-    } else {
-        if (engine && engine->throttleFraction < 1.0f && engine->throttleFraction != 0.0f)
-            rollAngle = engine->throttleFraction * 6.0f;
-        ApplyRollAngle();
-    }
-}
-
-// 0x00513f90: exact. Retail keeps `boost` in the dead argument slot. With a
-// single `&&` condition boost has one IR store fewer than `minimum` and loses the
-// slot; the nested if (outer test on savedForwardY, inner test on the product, a
-// `boost = 1.0f` store in each else) gives boost four references like minimum,
-// the tie goes to the earlier last reference, and VC6 tail-merges the duplicate
-// stores, so only the frame moves.
-void Tire::UpdateDriveShare(TireVehicle* vehicle)
-{
-    if (!engine)
-        return;
-    if (slipSpeed < slipThreshold && !vehicle->crashState) {
-        float boost;
-        if (vehicle->savedForwardY > 0.0f) {
-            if (vehicle->savedCosPitch * 1.25f > 1.0f)
-                boost = vehicle->savedCosPitch * 1.25f;
-            else
-                boost = 1.0f;
-        } else {
-            boost = 1.0f;
-        }
-        float grip = vehicle->GetDriveShareScale(this);
-        float excess = driveMagnitude * vehicle->invMass - TireLength(vehicle->acceleration);
-        float share;
-        if (excess < 1.01f) {
-            share = 1.0f;
-        } else {
-            if (!(excess < 320.0f))
-                excess = 320.0f;
-            share = (400.0f - excess) * 0.0025f;
-        }
-        float minimum;
-        if (slipSpeed > slipThreshold)
-            minimum = 1.0f;
-        else
-            minimum = 1.0f - (slipThreshold - slipSpeed) / slipThreshold;
-        share = share * grip * boost;
-        if (!(share < 1.0f))
-            share = 1.0f;
-        if (!(share > minimum))
-            share = minimum;
-        driveShare = share * surfaceScaleB;
-        TireScale(driveForce, driveShare);
-        driveShareComplement = 1.0f - driveShare;
-    } else {
-        driveShare = 1.0f;
-        driveShareComplement = 0.0f;
-    }
-}
-
-// 0x00514170 (strict exact): clamping as `*speed < amount` gives retail's `fcom`,
-// and scaling the cross product component-wise through a local copy of +0x1d8
-// gives its moment. TireRatioTimes gives the scaled push's x87 operand order.
-// The scaled push is a named local copied into `push` after `*speed -= amount`,
-// which schedules the push.y copy after the speed store (assigned straight to
-// `push` VC6 copies y right after its product), and TireCrossGrouped places the
-// cross product's fsubp/mov pairs.
-void Tire::ApplyDrive(float share, float stepTime, int forward, float mass, float* speed,
-                      CollisionVec3* torque, CollisionVec3* force)
-{
-    if (!inContact || driveStrength == 0.0f || rampLevel == 0.0f || slipSpeed == 0.0f)
-        return;
-    float grip = CollisionPoint::surfaceGrip * driveStrength * rampLevel;
-    CollisionVec3 push = rollDirection * -grip;
-    CollisionVec3 dir = push;
-    float amount = share * slipSpeed;
-    if (!forward)
-        dir = TireNegate(push);
-    amount = *speed < amount ? *speed : amount;
-    amount = amount > 0.0f ? amount : 0.0f;
-    float rate = mass / stepTime;
-    float needed = rate * amount;
-    if (grip > needed) {
-        CollisionVec3 scaled = TireRatioTimes(needed, grip, dir);
-        *speed -= amount;
-        push = scaled;
-    } else {
-        *speed -= grip / rate;
-        push = dir;
-    }
-    force->x += push.x;
-    force->y += push.y;
-    force->z += push.z;
-    CollisionVec3 moment = TireCrossGrouped(CollisionPoint::relativePosition, push);
-    float momentScale = driveTorqueScale;
-    moment.x *= momentScale;
-    moment.y *= momentScale;
-    moment.z *= momentScale;
-    torque->x += moment.x;
-    torque->y += moment.y;
-    torque->z += moment.z;
-}
-
-// 0x00513c70 (797 bytes, strict exact): runs the attached shock against the
-// contact. The inline (+0x2b0) and rotating (+0x2ac) shocks are solved with
-// the same follow-up, written out twice as retail keeps two copies; the solve's
-// load and active flag become the contact's penetration and inContact. The
-// outputs live in the dead `dt` and `velocity` argument slots, as in retail.
-// Each attachment clears shockExtending and inContact on its own failure path
-// (VC6 merges the two tails into retail's single block); with the clears
-// written once after the if/else chain VC6 has too few zero stores to keep
-// retail's zero register (ebx) across the solve call and compiles every null
-// test as `test` (96 of 805 bytes). The surface position is summed through
-// TireSum (sums into float locals, then stored), which stages z in the dead y
-// slot like retail (769 -> 793). The inline path adds the attachment offset
-// component-wise in the body (attachment x loaded first, as retail); the
-// rotating path adds it through TireAddIn, after which the contact's x loads
-// first like retail (793 -> 797). Written in the body (`+=`, `w = w + d`,
-// `w = d + w`, the hinge local, a reference or copy of stepDisplacement, a reference
-// to worldPosition) the attachment's x loads first; TireAddIn in the inline
-// path as well costs 8 differing lines.
-void Tire::UpdateShock(float dt, int pointsTouching, int crashed, const CollisionVec3* offset,
-                       const CollisionVec3* velocity, const CollisionVec3* axisB)
-{
-    float depth;
-    int active;
-    float load;
-    if (InlineShock* slider = inlineShock) {
-        if (inContact) {
-            depth = CollisionPoint::penetration;
-            if (depth != 0.0f || slider->ratio != 0.0f) {
-                slider->SolveContact(dt, (const ShockVec3*)velocity,
-                                     (const ShockVec3*)&this->CollisionPoint::rotationalVelocity,
-                                     (const ShockVec3*)&wheelCenter,
-                                     (const ShockVec3*)&this->CollisionPoint::surfaceNormal, depth, &load, &active);
-                shockExtending = inlineShock->extending;
-                if (active || crashed)
-                    CollisionPoint::inContact = 1;
-                CollisionPoint::penetration = load;
-                CollisionPoint::worldPosition.x += inlineShock->stepDisplacement.x;
-                CollisionPoint::worldPosition.y += inlineShock->stepDisplacement.y;
-                CollisionPoint::worldPosition.z += inlineShock->stepDisplacement.z;
-                if (active)
-                    CollisionPoint::surfacePosition = TireSum(TireTimes(load, CollisionPoint::surfaceNormal), CollisionPoint::worldPosition);
-                else
-                    CollisionPoint::surfacePosition = CollisionPoint::worldPosition;
-                shockEngaged = 1;
-                return;
-            }
-        }
-        shockExtending = 0;
-        CollisionPoint::inContact = 0;
-        return;
-    } else if (RotatingShock* hinge = rotatingShock) {
-        if (inContact) {
-            depth = CollisionPoint::penetration;
-            if (depth != 0.0f || hinge->ratio != 0.0f) {
-                hinge->SolveContact(dt, (const ShockVec3*)&sideAxis, (const ShockVec3*)axisB,
-                                    (const ShockVec3*)&wheelCenter,
-                                    (const ShockVec3*)&this->CollisionPoint::surfaceNormal,
-                                    (const ShockVec3*)velocity,
-                                    (const ShockVec3*)&this->CollisionPoint::rotationalVelocity, depth, &load, &active);
-                shockExtending = rotatingShock->extending;
-                if (active || crashed)
-                    CollisionPoint::inContact = 1;
-                CollisionPoint::penetration = load;
-                TireAddIn(CollisionPoint::worldPosition, *(const CollisionVec3*)&rotatingShock->stepDisplacement);
-                if (active)
-                    CollisionPoint::surfacePosition = TireSum(TireTimes(load, CollisionPoint::surfaceNormal), CollisionPoint::worldPosition);
-                else
-                    CollisionPoint::surfacePosition = CollisionPoint::worldPosition;
-                shockEngaged = 1;
-                return;
-            }
-        }
-        shockExtending = 0;
-        CollisionPoint::inContact = 0;
-        return;
-    } else {
-        CollisionPoint::inContact = 1;
-    }
-}
-
 // 0x00515660
 void Tire::UpdateAttachment()
 {
@@ -1204,6 +1168,42 @@ void TireBuildFrame(CollisionMatrix4* out, const CollisionVec3* pos, const Colli
     out->m[13] = pos->y;
     out->m[14] = pos->z;
     out->m[15] = 1.0f;
+}
+
+// CollisionPoint slot 1 override (0x00515b50, compiled with this = the CollisionPoint
+// subobject at +0xb8, hence the +0xb8 Tire offsets 0x230.. behind CollisionPoint-relative
+// disassembly displacements).  The base implementation (0x0043b240) computes the contact
+// force magnitude frictionMagnitude = -friction(normalForce) * surfaceGrip * frictionCoefficient and applies
+// it along the tangent frictionDirection.  The tire replaces the single friction coefficient by an
+// anisotropic one (tier 3 reading):
+//   cosA = |frictionDirection . rollDirection|      (tangent against the tire's rolling axis)
+//   sinA = sqrt(1 - cosA^2)
+//   force = -(mu_a*cosA + mu_b*sinA) * frictionCoefficient * surfaceGrip,  mu_a = rollFriction*rollFrictionScale,
+//                                                               mu_b = sideFriction*sideFrictionScale
+// The force vector frictionForce = frictionDirection * force and frictionMagnitude is stored as |force|.
+// The cos/sin pair is kept in tangentCos / tangentSin.
+void Tire::ComputeFrictionForce()
+{
+    if (!(CollisionPoint::tangentSpeed > 0.001f) && !(CollisionPoint::spinSpeed > 0.001f)) {
+        CollisionPoint::frictionMagnitude = 0.0f;
+        CollisionPoint::frictionForce = kVec3Zero;
+    } else {
+        float rollCos = TireDotInline(CollisionPoint::frictionDirection, rollDirection);
+        if (rollCos < 0.0f)
+            rollCos = -rollCos;
+        if (rollCos >= 1.0f)
+            rollCos = 1.0f;
+        tangentCos = rollCos;
+        float sinA = sqrt(1.0f - rollCos * rollCos);
+        tangentSin = sinA;   // the side term below reads the member back, not sinA
+        float rollTerm = (-rollFriction) * rollFrictionScale * tangentCos * CollisionPoint::frictionCoefficient;
+        CollisionPoint::frictionMagnitude = (rollTerm + (-sideFriction) * sideFrictionScale * tangentSin
+                                                        * CollisionPoint::frictionCoefficient)
+                                     * CollisionPoint::surfaceGrip;
+        CollisionPoint::frictionForce = TireScaled(CollisionPoint::frictionDirection, CollisionPoint::frictionMagnitude);
+        if (CollisionPoint::frictionMagnitude < 0.0f)
+            CollisionPoint::frictionMagnitude = -CollisionPoint::frictionMagnitude;
+    }
 }
 
 // 0x00515c90 (exact, 292 bytes): the normalised cross product a x b; the

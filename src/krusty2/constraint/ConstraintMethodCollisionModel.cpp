@@ -134,18 +134,6 @@ GameObject* ConstraintMethodCollisionModel::SetRenderContext(void* context)
     return this;
 }
 
-int ConstraintMethodCollisionModel::Tick(float t)
-{
-    if (!manualStep)
-        Step(t);
-    return CollisionObject::Tick(t);
-}
-
-int ConstraintMethodCollisionModel::Render3D()
-{
-    return CollisionObject::Render3D();
-}
-
 void ConstraintMethodCollisionModel::SetBody(PhysicsBody* b, int useNodeModel, const char* shapePath)
 {
     body = b;
@@ -154,6 +142,13 @@ void ConstraintMethodCollisionModel::SetBody(PhysicsBody* b, int useNodeModel, c
     else
         LoadShape(b->node, shapePath);
     UpdatePlacement();
+}
+
+int ConstraintMethodCollisionModel::Tick(float t)
+{
+    if (!manualStep)
+        Step(t);
+    return CollisionObject::Tick(t);
 }
 
 // Slot 11 (0x0043ba70, ret 4; this == the subobject at +0xc): one solver step, see the overview
@@ -431,4 +426,9 @@ void ConstraintMethodCollisionModel::AddProbePoint(Vec3 point, SoultreeObject* n
     probes[probeCount].localPoint = point;
     probes[probeCount].hit = 0;
     probeCount++;
+}
+
+int ConstraintMethodCollisionModel::Render3D()
+{
+    return CollisionObject::Render3D();
 }

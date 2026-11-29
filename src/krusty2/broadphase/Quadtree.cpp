@@ -14,57 +14,6 @@ short QuadTreeObject::ComputeSortKey()
     return -1;
 }
 
-QuadTreeNode* QuadTree::CreateNode()
-{
-    return new(__FILE__, 0x7a) QuadTreeNode;
-}
-
-// Tier 3: widens this node's Y interval (yCenter = centre, yHalfExtent = half extent)
-// to include [y0, y1]; skipped when y0 >= y1.  Arithmetic: c = (hi + lo) * 0.5,
-// h = (hi - lo) * 0.5 (0x4dcb92..0x4dcbae).
-inline void QuadTreeNode::ExtendY(float y0, float y1)
-{
-    if (y0 < y1) {
-        float lo = yCenter - yHalfExtent;
-        float hi = yHalfExtent + yCenter;
-        if (y0 < lo)
-            lo = y0;
-        if (y1 > hi)
-            hi = y1;
-        yCenter = (hi + lo) * 0.5f;
-        yHalfExtent = (hi - lo) * 0.5f;
-    }
-}
-
-// Same as QuadTreeNode::ExtendY on the root node; retail reloads the root pointer for the
-// last store (0x4dce17), which is reproduced by writing the store through rootNode.
-inline void QuadTree::ExtendRootY(float y0, float y1)
-{
-    QuadTreeNode* node = rootNode;
-    if (y0 < y1) {
-        float lo = node->yCenter - node->yHalfExtent;
-        float hi = node->yHalfExtent + node->yCenter;
-        if (y0 < lo)
-            lo = y0;
-        if (y1 > hi)
-            hi = y1;
-        node->yCenter = (hi + lo) * 0.5f;
-        rootNode->yHalfExtent = (hi - lo) * 0.5f;
-    }
-}
-
-QuadTree::~QuadTree()
-{
-    g_pQuadTree = this;
-    stateFlags |= 2;
-    if (resultArray)
-        DebugFree(resultArray, __FILE__, 0x85);
-    if (rootNode)
-        delete rootNode;
-    delete itemPool;
-    delete resultPool;
-}
-
 void QuadTree::Reset()
 {
     g_pQuadTree = this;
@@ -116,6 +65,57 @@ void QuadTree::Init(float x0, float z0, float x1, float z1, float minCell)
     sortedCount = 0;
     resultPool = new(__FILE__, 0x73) BlockAllocator(8, 0x1000);
     itemPool = new(__FILE__, 0x74) BlockAllocator(0x14, 0x1000);
+}
+
+QuadTreeNode* QuadTree::CreateNode()
+{
+    return new(__FILE__, 0x7a) QuadTreeNode;
+}
+
+// Tier 3: widens this node's Y interval (yCenter = centre, yHalfExtent = half extent)
+// to include [y0, y1]; skipped when y0 >= y1.  Arithmetic: c = (hi + lo) * 0.5,
+// h = (hi - lo) * 0.5 (0x4dcb92..0x4dcbae).
+inline void QuadTreeNode::ExtendY(float y0, float y1)
+{
+    if (y0 < y1) {
+        float lo = yCenter - yHalfExtent;
+        float hi = yHalfExtent + yCenter;
+        if (y0 < lo)
+            lo = y0;
+        if (y1 > hi)
+            hi = y1;
+        yCenter = (hi + lo) * 0.5f;
+        yHalfExtent = (hi - lo) * 0.5f;
+    }
+}
+
+// Same as QuadTreeNode::ExtendY on the root node; retail reloads the root pointer for the
+// last store (0x4dce17), which is reproduced by writing the store through rootNode.
+inline void QuadTree::ExtendRootY(float y0, float y1)
+{
+    QuadTreeNode* node = rootNode;
+    if (y0 < y1) {
+        float lo = node->yCenter - node->yHalfExtent;
+        float hi = node->yHalfExtent + node->yCenter;
+        if (y0 < lo)
+            lo = y0;
+        if (y1 > hi)
+            hi = y1;
+        node->yCenter = (hi + lo) * 0.5f;
+        rootNode->yHalfExtent = (hi - lo) * 0.5f;
+    }
+}
+
+QuadTree::~QuadTree()
+{
+    g_pQuadTree = this;
+    stateFlags |= 2;
+    if (resultArray)
+        DebugFree(resultArray, __FILE__, 0x85);
+    if (rootNode)
+        delete rootNode;
+    delete itemPool;
+    delete resultPool;
 }
 
 // Tier 3 name: turns a world rectangle (x0, z0)-(x1, z1) into a "locational code" (0xf =
@@ -451,6 +451,49 @@ int QuadTreeNode::RemoveObject(QuadTreeObject* obj)
     return 1;
 }
 
+// Tier 3 name.  Starts an AABB query over the world rectangle (x0, z0)-(x1, z1): builds the
+// list of overlapping nodes in queryListHead and arms the iteration state.  Returns 0 when the
+// rectangle misses the tree or a query is already active (flag bit 0).
+int QuadTree::BeginQuery(float x0, float z0, float x1, float z1)
+{
+    x0 -= worldMinX;
+    x1 -= worldMinX;
+    z0 -= worldMinZ;
+    z1 -= worldMinZ;
+    if (x1 < x0) {
+        float t = x1;
+        x1 = x0;
+        x0 = t;
+    }
+    if (z1 < z0) {
+        float t = z1;
+        z1 = z0;
+        z0 = t;
+    }
+    if (x1 < 0.0f || x0 > extentX || z1 < 0.0f || z0 > extentZ)
+        return 0;
+    if (stateFlags & 1)
+        return 0;
+
+    queryStamp++;
+    resultArray = 0;
+    stateFlags |= 1;
+    g_pQuadTree = this;
+
+    int ix0 = (int)(x0 * quantScale);
+    int iz0 = (int)(z0 * quantScale);
+    int ix1 = (int)(x1 * quantScale);
+    int iz1 = (int)(z1 * quantScale);
+    queryCursor = 0;
+    itemCursor = 0;
+    itemSlotIndex = 0;
+    sortedCount = 0;
+    if (rootNode)
+        queryCursor = rootNode->Gather(0, ix0, iz0, ix1, iz1, 0, 0, 0x4000, leafCellSize);
+    queryListHead = queryCursor;
+    return 1;
+}
+
 // Tier 3 semantics.  Appends to `tail` the cell of every node overlapping the integer
 // rectangle (x0, z0)-(x1, z1); a node whose cell (origin nodeX/nodeZ, half size `size`)
 // lies completely inside the rectangle contributes its whole subtree via GatherAll.
@@ -493,49 +536,6 @@ QuadTreeResultLink* QuadTreeNode::GatherAll(QuadTreeResultLink* tail)
     cell->item = self;
     cell->next = tail;
     return cell;
-}
-
-// Tier 3 name.  Starts an AABB query over the world rectangle (x0, z0)-(x1, z1): builds the
-// list of overlapping nodes in queryListHead and arms the iteration state.  Returns 0 when the
-// rectangle misses the tree or a query is already active (flag bit 0).
-int QuadTree::BeginQuery(float x0, float z0, float x1, float z1)
-{
-    x0 -= worldMinX;
-    x1 -= worldMinX;
-    z0 -= worldMinZ;
-    z1 -= worldMinZ;
-    if (x1 < x0) {
-        float t = x1;
-        x1 = x0;
-        x0 = t;
-    }
-    if (z1 < z0) {
-        float t = z1;
-        z1 = z0;
-        z0 = t;
-    }
-    if (x1 < 0.0f || x0 > extentX || z1 < 0.0f || z0 > extentZ)
-        return 0;
-    if (stateFlags & 1)
-        return 0;
-
-    queryStamp++;
-    resultArray = 0;
-    stateFlags |= 1;
-    g_pQuadTree = this;
-
-    int ix0 = (int)(x0 * quantScale);
-    int iz0 = (int)(z0 * quantScale);
-    int ix1 = (int)(x1 * quantScale);
-    int iz1 = (int)(z1 * quantScale);
-    queryCursor = 0;
-    itemCursor = 0;
-    itemSlotIndex = 0;
-    sortedCount = 0;
-    if (rootNode)
-        queryCursor = rootNode->Gather(0, ix0, iz0, ix1, iz1, 0, 0, 0x4000, leafCellSize);
-    queryListHead = queryCursor;
-    return 1;
 }
 
 // Tier 3 name.  Iterates the objects of the nodes found by BeginQuery, returning each object
@@ -662,6 +662,85 @@ void QuadTree::EndQuery()
     }
 }
 
+QuadTreeResultLink* QuadTreeNode::GatherNodesBackToFront(int x0, int z0, QuadTreeResultLink* tail,
+                                                         int nodeX, int nodeZ, int size)
+{
+    int midX = nodeX + size;
+    int midZ = nodeZ + size;
+    size >>= 1;
+    if (children) {
+        if (x0 >= midX) {
+            if (z0 >= midZ) {
+                if (children[0]) tail = children[0]->GatherNodesBackToFront(x0, z0, tail, nodeX, nodeZ, size);
+                if (children[1]) tail = children[1]->GatherNodesBackToFront(x0, z0, tail, nodeX, midZ, size);
+                if (children[2]) tail = children[2]->GatherNodesBackToFront(x0, z0, tail, midX, nodeZ, size);
+                if (children[3]) tail = children[3]->GatherNodesBackToFront(x0, z0, tail, midX, midZ, size);
+            } else {
+                if (children[1]) tail = children[1]->GatherNodesBackToFront(x0, z0, tail, nodeX, midZ, size);
+                if (children[0]) tail = children[0]->GatherNodesBackToFront(x0, z0, tail, nodeX, nodeZ, size);
+                if (children[3]) tail = children[3]->GatherNodesBackToFront(x0, z0, tail, midX, midZ, size);
+                if (children[2]) tail = children[2]->GatherNodesBackToFront(x0, z0, tail, midX, nodeZ, size);
+            }
+        } else if (z0 >= midZ) {
+            if (children[2]) tail = children[2]->GatherNodesBackToFront(x0, z0, tail, midX, nodeZ, size);
+            if (children[3]) tail = children[3]->GatherNodesBackToFront(x0, z0, tail, midX, midZ, size);
+            if (children[0]) tail = children[0]->GatherNodesBackToFront(x0, z0, tail, nodeX, nodeZ, size);
+            if (children[1]) tail = children[1]->GatherNodesBackToFront(x0, z0, tail, nodeX, midZ, size);
+        } else {
+            if (children[3]) tail = children[3]->GatherNodesBackToFront(x0, z0, tail, midX, midZ, size);
+            if (children[2]) tail = children[2]->GatherNodesBackToFront(x0, z0, tail, midX, nodeZ, size);
+            if (children[1]) tail = children[1]->GatherNodesBackToFront(x0, z0, tail, nodeX, midZ, size);
+            if (children[0]) tail = children[0]->GatherNodesBackToFront(x0, z0, tail, nodeX, nodeZ, size);
+        }
+    }
+    if (itemList) {
+        QuadTreeResultLink* cell = (QuadTreeResultLink*)g_pQuadTree->resultPool->Alloc();
+        if (tail)
+            tail->next = cell;
+        cell->next = 0;
+        cell->item = this;
+        return cell;
+    }
+    return tail;
+}
+
+// Slots 1/2: back-to-front walk relative to the point (x0, z0).  Child k sits at
+// (nodeX or nodeX+size, nodeZ or nodeZ+size): index = 2 * xBit + zBit (same as Insert).
+// The child that contains the point is visited last (tier 2, decoded from the four
+// unrolled orders 0-1-2-3 / 1-0-3-2 / 2-3-0-1 / 3-2-1-0).
+void QuadTreeNode::AppendItemsBackToFront(int x0, int z0, int nodeX, int nodeZ, int size)
+{
+    int midX = nodeX + size;
+    int midZ = nodeZ + size;
+    size >>= 1;
+    if (children) {
+        if (x0 >= midX) {
+            if (z0 >= midZ) {
+                if (children[0]) children[0]->AppendItemsBackToFront(x0, z0, nodeX, nodeZ, size);
+                if (children[1]) children[1]->AppendItemsBackToFront(x0, z0, nodeX, midZ, size);
+                if (children[2]) children[2]->AppendItemsBackToFront(x0, z0, midX, nodeZ, size);
+                if (children[3]) children[3]->AppendItemsBackToFront(x0, z0, midX, midZ, size);
+            } else {
+                if (children[1]) children[1]->AppendItemsBackToFront(x0, z0, nodeX, midZ, size);
+                if (children[0]) children[0]->AppendItemsBackToFront(x0, z0, nodeX, nodeZ, size);
+                if (children[3]) children[3]->AppendItemsBackToFront(x0, z0, midX, midZ, size);
+                if (children[2]) children[2]->AppendItemsBackToFront(x0, z0, midX, nodeZ, size);
+            }
+        } else if (z0 >= midZ) {
+            if (children[2]) children[2]->AppendItemsBackToFront(x0, z0, midX, nodeZ, size);
+            if (children[3]) children[3]->AppendItemsBackToFront(x0, z0, midX, midZ, size);
+            if (children[0]) children[0]->AppendItemsBackToFront(x0, z0, nodeX, nodeZ, size);
+            if (children[1]) children[1]->AppendItemsBackToFront(x0, z0, nodeX, midZ, size);
+        } else {
+            if (children[3]) children[3]->AppendItemsBackToFront(x0, z0, midX, midZ, size);
+            if (children[2]) children[2]->AppendItemsBackToFront(x0, z0, midX, nodeZ, size);
+            if (children[1]) children[1]->AppendItemsBackToFront(x0, z0, nodeX, midZ, size);
+            if (children[0]) children[0]->AppendItemsBackToFront(x0, z0, nodeX, nodeZ, size);
+        }
+    }
+    g_pQuadTree->CollectItems(itemList);
+}
+
 // 0x004ddce0: debug-realloc the node to 0x24 bytes so the four child pointers live inline
 // right behind it (tier 2), and clear them.
 QuadTreeNode* QuadTreeNode::Grow()
@@ -703,83 +782,4 @@ int QuadTree::IsValidCode(unsigned int code)
     if (depth == maxDepth && (flags == 0x10 || flags == 0x20 || flags == 0x40 || flags == 0x80))
         return 1;
     return 0;
-}
-
-// Slots 1/2: back-to-front walk relative to the point (x0, z0).  Child k sits at
-// (nodeX or nodeX+size, nodeZ or nodeZ+size): index = 2 * xBit + zBit (same as Insert).
-// The child that contains the point is visited last (tier 2, decoded from the four
-// unrolled orders 0-1-2-3 / 1-0-3-2 / 2-3-0-1 / 3-2-1-0).
-void QuadTreeNode::AppendItemsBackToFront(int x0, int z0, int nodeX, int nodeZ, int size)
-{
-    int midX = nodeX + size;
-    int midZ = nodeZ + size;
-    size >>= 1;
-    if (children) {
-        if (x0 >= midX) {
-            if (z0 >= midZ) {
-                if (children[0]) children[0]->AppendItemsBackToFront(x0, z0, nodeX, nodeZ, size);
-                if (children[1]) children[1]->AppendItemsBackToFront(x0, z0, nodeX, midZ, size);
-                if (children[2]) children[2]->AppendItemsBackToFront(x0, z0, midX, nodeZ, size);
-                if (children[3]) children[3]->AppendItemsBackToFront(x0, z0, midX, midZ, size);
-            } else {
-                if (children[1]) children[1]->AppendItemsBackToFront(x0, z0, nodeX, midZ, size);
-                if (children[0]) children[0]->AppendItemsBackToFront(x0, z0, nodeX, nodeZ, size);
-                if (children[3]) children[3]->AppendItemsBackToFront(x0, z0, midX, midZ, size);
-                if (children[2]) children[2]->AppendItemsBackToFront(x0, z0, midX, nodeZ, size);
-            }
-        } else if (z0 >= midZ) {
-            if (children[2]) children[2]->AppendItemsBackToFront(x0, z0, midX, nodeZ, size);
-            if (children[3]) children[3]->AppendItemsBackToFront(x0, z0, midX, midZ, size);
-            if (children[0]) children[0]->AppendItemsBackToFront(x0, z0, nodeX, nodeZ, size);
-            if (children[1]) children[1]->AppendItemsBackToFront(x0, z0, nodeX, midZ, size);
-        } else {
-            if (children[3]) children[3]->AppendItemsBackToFront(x0, z0, midX, midZ, size);
-            if (children[2]) children[2]->AppendItemsBackToFront(x0, z0, midX, nodeZ, size);
-            if (children[1]) children[1]->AppendItemsBackToFront(x0, z0, nodeX, midZ, size);
-            if (children[0]) children[0]->AppendItemsBackToFront(x0, z0, nodeX, nodeZ, size);
-        }
-    }
-    g_pQuadTree->CollectItems(itemList);
-}
-
-QuadTreeResultLink* QuadTreeNode::GatherNodesBackToFront(int x0, int z0, QuadTreeResultLink* tail,
-                                                         int nodeX, int nodeZ, int size)
-{
-    int midX = nodeX + size;
-    int midZ = nodeZ + size;
-    size >>= 1;
-    if (children) {
-        if (x0 >= midX) {
-            if (z0 >= midZ) {
-                if (children[0]) tail = children[0]->GatherNodesBackToFront(x0, z0, tail, nodeX, nodeZ, size);
-                if (children[1]) tail = children[1]->GatherNodesBackToFront(x0, z0, tail, nodeX, midZ, size);
-                if (children[2]) tail = children[2]->GatherNodesBackToFront(x0, z0, tail, midX, nodeZ, size);
-                if (children[3]) tail = children[3]->GatherNodesBackToFront(x0, z0, tail, midX, midZ, size);
-            } else {
-                if (children[1]) tail = children[1]->GatherNodesBackToFront(x0, z0, tail, nodeX, midZ, size);
-                if (children[0]) tail = children[0]->GatherNodesBackToFront(x0, z0, tail, nodeX, nodeZ, size);
-                if (children[3]) tail = children[3]->GatherNodesBackToFront(x0, z0, tail, midX, midZ, size);
-                if (children[2]) tail = children[2]->GatherNodesBackToFront(x0, z0, tail, midX, nodeZ, size);
-            }
-        } else if (z0 >= midZ) {
-            if (children[2]) tail = children[2]->GatherNodesBackToFront(x0, z0, tail, midX, nodeZ, size);
-            if (children[3]) tail = children[3]->GatherNodesBackToFront(x0, z0, tail, midX, midZ, size);
-            if (children[0]) tail = children[0]->GatherNodesBackToFront(x0, z0, tail, nodeX, nodeZ, size);
-            if (children[1]) tail = children[1]->GatherNodesBackToFront(x0, z0, tail, nodeX, midZ, size);
-        } else {
-            if (children[3]) tail = children[3]->GatherNodesBackToFront(x0, z0, tail, midX, midZ, size);
-            if (children[2]) tail = children[2]->GatherNodesBackToFront(x0, z0, tail, midX, nodeZ, size);
-            if (children[1]) tail = children[1]->GatherNodesBackToFront(x0, z0, tail, nodeX, midZ, size);
-            if (children[0]) tail = children[0]->GatherNodesBackToFront(x0, z0, tail, nodeX, nodeZ, size);
-        }
-    }
-    if (itemList) {
-        QuadTreeResultLink* cell = (QuadTreeResultLink*)g_pQuadTree->resultPool->Alloc();
-        if (tail)
-            tail->next = cell;
-        cell->next = 0;
-        cell->item = this;
-        return cell;
-    }
-    return tail;
 }

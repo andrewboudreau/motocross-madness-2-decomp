@@ -370,6 +370,14 @@ void KrustyUI::BuildGarageScene(int value) {
     }
 }
 
+// 0x00499980: also hands the value to the +0x464 scene.
+int KrustyUI::AttachRenderContext(void* context) {
+    GameObject::AttachRenderContext(context);
+    if (garageScene)
+        garageScene->AttachRenderContext(context);
+    return 1;
+}
+
 // 0x004999b0
 void KrustyUI::Shutdown() {
     SetTaskSwitchAllowed(0);
@@ -381,42 +389,20 @@ void KrustyUI::Shutdown() {
     }
 }
 
-// 0x0049b530: tells the "ProgressBar" control 1 (0x0047b370).
-void KrustyUI::StepProgressBar() {
-    if (progressDialog) {
-        UIProgressBar* bar = static_cast<UIProgressBar*>(progressDialog->FindControl("ProgressBar", kControlAny));
-        if (bar)
-            bar->StepProgress(1);
+// 0x004999f0
+void KrustyUI::ShowScene(GameObject* parent) {
+    if (garageScene) {
+        parent->AppendChild(garageScene, -1);
+        ((RenderTarget*)renderContext)->SetCamera(garageCamera);
     }
 }
 
-// 0x0049bb80
-void KrustyUI::ClearEntries() {
-    if (entries)
-        DebugFree(entries, __FILE__, 1453);
-    entries = 0;
-    entryCount = 0;
-}
-
-// 0x00499ad0
-void KrustyUI::Disable() {
-    GameObject::Disable();
-}
-
-// 0x00499ac0
-void KrustyUI::Enable() {
-    GameObject::Enable();
-}
-
-// 0x00499ae0
-int KrustyUI::Tick(float frameTime) {
-    return GameObject::Tick(frameTime);
-}
-
-// 0x00499af0
-int KrustyUI::OnActivate() {
-    GameObject::OnActivate();
-    return 1;
+// 0x00499a20
+void KrustyUI::HideScene() {
+    if (garageScene) {
+        garageScene->Unlink();
+        ((RenderTarget*)renderContext)->SetCamera(0);
+    }
 }
 
 // 0x00499a40
@@ -435,28 +421,25 @@ int KrustyUI::OnNetworkMessage(int type, void* data, int from, int to, int flags
     return 0;
 }
 
-// 0x00499980: also hands the value to the +0x464 scene.
-int KrustyUI::AttachRenderContext(void* context) {
-    GameObject::AttachRenderContext(context);
-    if (garageScene)
-        garageScene->AttachRenderContext(context);
+// 0x00499ac0
+void KrustyUI::Enable() {
+    GameObject::Enable();
+}
+
+// 0x00499ad0
+void KrustyUI::Disable() {
+    GameObject::Disable();
+}
+
+// 0x00499ae0
+int KrustyUI::Tick(float frameTime) {
+    return GameObject::Tick(frameTime);
+}
+
+// 0x00499af0
+int KrustyUI::OnActivate() {
+    GameObject::OnActivate();
     return 1;
-}
-
-// 0x004999f0
-void KrustyUI::ShowScene(GameObject* parent) {
-    if (garageScene) {
-        parent->AppendChild(garageScene, -1);
-        ((RenderTarget*)renderContext)->SetCamera(garageCamera);
-    }
-}
-
-// 0x00499a20
-void KrustyUI::HideScene() {
-    if (garageScene) {
-        garageScene->Unlink();
-        ((RenderTarget*)renderContext)->SetCamera(0);
-    }
 }
 
 // 0x00499b00
@@ -760,156 +743,6 @@ void KrustyUI::LoadBikesAndRiders() {
     delete stream;
 }
 
-// 0x0049b470
-KrustyUI::~KrustyUI() {
-    Shutdown();
-    if (manufacturers)
-        DebugFree(manufacturers, __FILE__, 1306);
-    if (bikes)
-        DebugFree(bikes, __FILE__, 1307);
-    if (riders)
-        DebugFree(riders, __FILE__, 1308);
-    if (entries)
-        DebugFree(entries, __FILE__, 1309);
-}
-
-// 0x0049b560
-int KrustyUI::ResolveBikeFile(const char* name, char* text, int size) {
-    char path[128];
-    UNKNOWN_COPY_SIZED(text, name, size);
-    if (g_ResourceManager->FindItem(name, 1))
-        return 1;
-    if (!strrchr(name, '\\')) {
-        sprintf(path, "%s\\%s", "Res", name);
-    } else {
-        int length = strlen(name);
-        int count = length > 127 ? 127 : length;
-        strncpy(path, name, count);
-        path[count] = 0;
-    }
-    FileStream* stream = new(__FILE__, 1369) FileStream(g_ResourceManager);
-    if (stream->Open(path, "r", 0)) {
-        delete stream;
-        UNKNOWN_COPY_SIZED(text, path, size);
-        return 1;
-    }
-    delete stream;
-    int index;
-    do {
-        index = (int)(RandomUnit() * (bikeCount - 1));
-    } while (bikes[index].engineSizeSelectable
-             || manufacturers[bikes[index].manufacturer].availability != 3);
-    UNKNOWN_COPY_SIZED(text, bikes[index].texture, size);
-    return 0;
-}
-
-// 0x0049b7f0
-int KrustyUI::ResolveRiderFile(const char* name, char* text, int size) {
-    char path[128];
-    UNKNOWN_COPY_SIZED(text, name, size);
-    if (g_ResourceManager->FindItem(name, 1))
-        return 1;
-    if (!strrchr(name, '\\')) {
-        sprintf(path, "%s\\%s", "Res", name);
-    } else {
-        int length = strlen(name);
-        int count = length > 127 ? 127 : length;
-        strncpy(path, name, count);
-        path[count] = 0;
-    }
-    FileStream* stream = new(__FILE__, 1411) FileStream(g_ResourceManager);
-    if (stream->Open(path, "r", 0)) {
-        delete stream;
-        UNKNOWN_COPY_SIZED(text, path, size);
-        return 1;
-    }
-    delete stream;
-    int index;
-    do {
-        index = (int)(RandomUnit() * (riderCount - 1));
-    } while (riders[index].uiModel
-             || riders[index].availability != 3);
-    UNKNOWN_COPY_SIZED(text, riders[index].modelFile, size);
-    return 0;
-}
-
-// 0x0049ba70
-int KrustyUI::AddEntry(int directoryIndex, int scene, int series, const char* name, int fileTime, int fileSize) {
-    entries = (KrustyUITrackEntry*)ResizeDebugBlock(entries, (entryCount + 1) * sizeof(KrustyUITrackEntry));
-    entries[entryCount].directoryIndex = directoryIndex;
-    entries[entryCount].scene = scene;
-    entries[entryCount].series = series;
-    int length = strlen(name);
-    int count = length > 63 ? 63 : length;
-    strncpy(entries[entryCount].fileName, name, count);
-    entries[entryCount].fileName[count] = 0;
-    entries[entryCount].trackFileTime = fileTime;
-    entries[entryCount].trackFileSize = fileSize;
-    return ++entryCount - 1;
-}
-
-// 0x0049bbb0
-void KrustyUI::RecordRaceResults() {
-    RaceSettings* settings = &g_TrackGame->mode.raceSettings;
-    if (settings->eventType == kEventBaja && settings->randomGates)
-        return;
-    RecordHighScoreTable(0);
-    int mode = g_TrackGame->mode.raceSettings.eventType;
-    if (mode != 0 && mode != 4) {
-        if (g_TrackGame->mode.raceSettings.lapCount == 5)
-            RecordHighScoreTable(1);
-        if (g_TrackGame->mode.raceSettings.lapCount == 10)
-            RecordHighScoreTable(2);
-    } else {
-        if (g_TrackGame->mode.raceSettings.timeLimitMinutes == 5.0f)
-            RecordHighScoreTable(1);
-        if (g_TrackGame->mode.raceSettings.timeLimitMinutes == 10.0f)
-            RecordHighScoreTable(2);
-    }
-}
-
-// 0x0049bc50: selects high-score table `table`, names it after the track
-// and adds the racers' results; saves it when one of them made the table.
-void KrustyUI::RecordHighScoreTable(int table) {
-    char name[128];
-    if (!g_TrackGame->mode.raceSettings.treeCollision)
-        return;
-    g_TrackGame->highScores->extensionIndex = table;
-    switch (g_TrackGame->mode.raceSettings.eventType) {
-    case kEventBaja:
-    case kEventEnduro:
-        sprintf(name, "%s%d", g_TrackGame->mode.raceSettings.trackName,
-                g_TrackGame->mode.raceSettings.trackNumber);
-        break;
-    default: {
-        int length = strlen(g_TrackGame->mode.raceSettings.trackName);
-        int count = length > 127 ? 127 : length;
-        strncpy(name, g_TrackGame->mode.raceSettings.trackName, count);
-        name[count] = 0;
-        break;
-    }
-    }
-    g_TrackGame->highScores->ReadRecord(
-        (short)g_TrackGame->mode.raceSettings.eventType, name);
-    int added = 0;
-    if (g_TrackGame->playerCount == 1) {
-        if (!g_TrackGame->highScores->AddRacer(
-                (short)g_TrackGame->mode.raceSettings.eventType, 0))
-            return;
-    } else {
-        for (int i = 0; i < g_TrackGame->playerCount; i++) {
-            if (g_TrackGame->highScores->AddRacer(
-                    (short)g_TrackGame->mode.raceSettings.eventType, i))
-                added = 1;
-        }
-        if (!added)
-            return;
-    }
-    g_TrackGame->highScores->WriteRecord(
-        (short)g_TrackGame->mode.raceSettings.eventType, name,
-        g_TrackGame->mode.GetSelectedSeries());
-}
-
 // 0x0049b020
 void KrustyUI::MakeRandomNames(const char** names, int count) {
     int* used = (int*)DebugCalloc(36, sizeof(int), __FILE__, 1120);
@@ -1013,4 +846,171 @@ void KrustyUI::PickRandomRacers(int* bikeChoices, int count, int* riderChoices) 
     }
     DebugFree(usedBikes, __FILE__, 1299);
     DebugFree(usedRiders, __FILE__, 1300);
+}
+
+// 0x0049b470
+KrustyUI::~KrustyUI() {
+    Shutdown();
+    if (manufacturers)
+        DebugFree(manufacturers, __FILE__, 1306);
+    if (bikes)
+        DebugFree(bikes, __FILE__, 1307);
+    if (riders)
+        DebugFree(riders, __FILE__, 1308);
+    if (entries)
+        DebugFree(entries, __FILE__, 1309);
+}
+
+// 0x0049b530: tells the "ProgressBar" control 1 (0x0047b370).
+void KrustyUI::StepProgressBar() {
+    if (progressDialog) {
+        UIProgressBar* bar = static_cast<UIProgressBar*>(progressDialog->FindControl("ProgressBar", kControlAny));
+        if (bar)
+            bar->StepProgress(1);
+    }
+}
+
+// 0x0049b560
+int KrustyUI::ResolveBikeFile(const char* name, char* text, int size) {
+    char path[128];
+    UNKNOWN_COPY_SIZED(text, name, size);
+    if (g_ResourceManager->FindItem(name, 1))
+        return 1;
+    if (!strrchr(name, '\\')) {
+        sprintf(path, "%s\\%s", "Res", name);
+    } else {
+        int length = strlen(name);
+        int count = length > 127 ? 127 : length;
+        strncpy(path, name, count);
+        path[count] = 0;
+    }
+    FileStream* stream = new(__FILE__, 1369) FileStream(g_ResourceManager);
+    if (stream->Open(path, "r", 0)) {
+        delete stream;
+        UNKNOWN_COPY_SIZED(text, path, size);
+        return 1;
+    }
+    delete stream;
+    int index;
+    do {
+        index = (int)(RandomUnit() * (bikeCount - 1));
+    } while (bikes[index].engineSizeSelectable
+             || manufacturers[bikes[index].manufacturer].availability != 3);
+    UNKNOWN_COPY_SIZED(text, bikes[index].texture, size);
+    return 0;
+}
+
+// 0x0049b7f0
+int KrustyUI::ResolveRiderFile(const char* name, char* text, int size) {
+    char path[128];
+    UNKNOWN_COPY_SIZED(text, name, size);
+    if (g_ResourceManager->FindItem(name, 1))
+        return 1;
+    if (!strrchr(name, '\\')) {
+        sprintf(path, "%s\\%s", "Res", name);
+    } else {
+        int length = strlen(name);
+        int count = length > 127 ? 127 : length;
+        strncpy(path, name, count);
+        path[count] = 0;
+    }
+    FileStream* stream = new(__FILE__, 1411) FileStream(g_ResourceManager);
+    if (stream->Open(path, "r", 0)) {
+        delete stream;
+        UNKNOWN_COPY_SIZED(text, path, size);
+        return 1;
+    }
+    delete stream;
+    int index;
+    do {
+        index = (int)(RandomUnit() * (riderCount - 1));
+    } while (riders[index].uiModel
+             || riders[index].availability != 3);
+    UNKNOWN_COPY_SIZED(text, riders[index].modelFile, size);
+    return 0;
+}
+
+// 0x0049ba70
+int KrustyUI::AddEntry(int directoryIndex, int scene, int series, const char* name, int fileTime, int fileSize) {
+    entries = (KrustyUITrackEntry*)ResizeDebugBlock(entries, (entryCount + 1) * sizeof(KrustyUITrackEntry));
+    entries[entryCount].directoryIndex = directoryIndex;
+    entries[entryCount].scene = scene;
+    entries[entryCount].series = series;
+    int length = strlen(name);
+    int count = length > 63 ? 63 : length;
+    strncpy(entries[entryCount].fileName, name, count);
+    entries[entryCount].fileName[count] = 0;
+    entries[entryCount].trackFileTime = fileTime;
+    entries[entryCount].trackFileSize = fileSize;
+    return ++entryCount - 1;
+}
+
+// 0x0049bb80
+void KrustyUI::ClearEntries() {
+    if (entries)
+        DebugFree(entries, __FILE__, 1453);
+    entries = 0;
+    entryCount = 0;
+}
+
+// 0x0049bbb0
+void KrustyUI::RecordRaceResults() {
+    RaceSettings* settings = &g_TrackGame->mode.raceSettings;
+    if (settings->eventType == kEventBaja && settings->randomGates)
+        return;
+    RecordHighScoreTable(0);
+    int mode = g_TrackGame->mode.raceSettings.eventType;
+    if (mode != 0 && mode != 4) {
+        if (g_TrackGame->mode.raceSettings.lapCount == 5)
+            RecordHighScoreTable(1);
+        if (g_TrackGame->mode.raceSettings.lapCount == 10)
+            RecordHighScoreTable(2);
+    } else {
+        if (g_TrackGame->mode.raceSettings.timeLimitMinutes == 5.0f)
+            RecordHighScoreTable(1);
+        if (g_TrackGame->mode.raceSettings.timeLimitMinutes == 10.0f)
+            RecordHighScoreTable(2);
+    }
+}
+
+// 0x0049bc50: selects high-score table `table`, names it after the track
+// and adds the racers' results; saves it when one of them made the table.
+void KrustyUI::RecordHighScoreTable(int table) {
+    char name[128];
+    if (!g_TrackGame->mode.raceSettings.treeCollision)
+        return;
+    g_TrackGame->highScores->extensionIndex = table;
+    switch (g_TrackGame->mode.raceSettings.eventType) {
+    case kEventBaja:
+    case kEventEnduro:
+        sprintf(name, "%s%d", g_TrackGame->mode.raceSettings.trackName,
+                g_TrackGame->mode.raceSettings.trackNumber);
+        break;
+    default: {
+        int length = strlen(g_TrackGame->mode.raceSettings.trackName);
+        int count = length > 127 ? 127 : length;
+        strncpy(name, g_TrackGame->mode.raceSettings.trackName, count);
+        name[count] = 0;
+        break;
+    }
+    }
+    g_TrackGame->highScores->ReadRecord(
+        (short)g_TrackGame->mode.raceSettings.eventType, name);
+    int added = 0;
+    if (g_TrackGame->playerCount == 1) {
+        if (!g_TrackGame->highScores->AddRacer(
+                (short)g_TrackGame->mode.raceSettings.eventType, 0))
+            return;
+    } else {
+        for (int i = 0; i < g_TrackGame->playerCount; i++) {
+            if (g_TrackGame->highScores->AddRacer(
+                    (short)g_TrackGame->mode.raceSettings.eventType, i))
+                added = 1;
+        }
+        if (!added)
+            return;
+    }
+    g_TrackGame->highScores->WriteRecord(
+        (short)g_TrackGame->mode.raceSettings.eventType, name,
+        g_TrackGame->mode.GetSelectedSeries());
 }

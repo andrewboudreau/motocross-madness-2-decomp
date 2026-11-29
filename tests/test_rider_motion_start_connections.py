@@ -19,7 +19,7 @@ RETIRED={'?ApplyMotionAtPhase@BikeA5C4@@QAEXHM@Z','?ApplyMotionAtPhase@KbA5C4@@Q
 # Both blend-call views preserve the complete objects under the proven Character destination.
 SOURCES={
  # Emitter joins preserve every prior byte/target under the verified constructor and Spark setter names.
- 'src/krusty2/vehicle/Bike.cpp':(243,1104,3,'29bf9734633dce4fd9656b533f21408034cc4aadf8c248c42757dcb5d0262073'),
+ 'src/krusty2/vehicle/Bike.cpp':(243,1104,3,'3f5c28ce6fc8b313e1ac6e67aaee63cb455a71559a74aed66a1f88d871a9eb7c'),
  # Verified collision/debug-overlay connections change only three external names.
  'src/krusty2/vehicle/KrustyBike.cpp':(271,1443,8,'4e227f1e122742fdcbdd1758aa9c56afdd189c03cb9539de2e7c50dca0bb9a7c'),
 }

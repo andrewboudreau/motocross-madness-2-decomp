@@ -25,12 +25,12 @@
     "src/krusty2/vehicle/Vehicle.cpp": {
       "sections": 154,
       "relocations": 720,
-      "sha256": "8754a503a6b2bc1405fd01a8333220e75fbec41ee201ff6e2915a33b7a1089f5"
+      "sha256": "002d39b96068510b700d629ec6c30ebdca270fa967dba2abf6d9d60b6727da9d"
     },
     "src/krusty2/vehicle/Bike.cpp": {
       "sections": 243,
       "relocations": 1104,
-      "sha256": "bb0b481b0cfbb390fccf4880f82e333e3b2d092f21216f13f2e872267400c788"
+      "sha256": "3d9d8d58ec521cf7c380905c7b905a1d261569d4081f1cc6b45f441e4cf3011d"
     },
     "src/krusty2/vehicle/KrustyBike.cpp": {
       "sections": 271,
@@ -40,12 +40,12 @@
     "src/krusty2/collision/CollisionObject.cpp": {
       "sections": 136,
       "relocations": 732,
-      "sha256": "adcaf0f103f2107b28c1caf6c81c854dfb29572499190d3566b06fa6bdd724d7"
+      "sha256": "35c292ecc43ffe6bba07d22ba5a886d7c292d002edc15ed62474acf8eaedf5e5"
     },
     "src/krusty2/motion/D3DIMSoultreeMotnctrl.cpp": {
       "sections": 62,
       "relocations": 273,
-      "sha256": "0b2dbd9502916511b9eec410d7aaa6e9f88aff998dea42db2c0d94d1568c8597"
+      "sha256": "afaeafc53e3ed92f6b45d435090ac83d5768db351f8d132e33eb122cf095cd38"
     }
   },
   "strict": [

@@ -64,6 +64,7 @@ struct CollisionMeshShapeData {    // type 2
 };
 void CollisionModelShape_Free(void* s);                // 0x00431df0
 void CollisionMeshShape_Free(void* s);                 // 0x00431e50
+
 // 0x004a30c0 is the plain operator delete(void*) (the target of `delete shape` below as well).
 
 void CollisionHullShape_Free(CollisionHullShape* s) {
@@ -95,6 +96,47 @@ void CollisionMeshShape_Free(void* shape) {
     operator delete(shapeData);
 }
 
+// Type-id registry (TypeRegistry.cpp): 0x00521ea0 looks a type name up and returns its id.
+#include "../../reconstructed/TypeRegistry.h"   // g_TypeRegistry 0x00575744
+
+static char g_CollisionObjectTypeId = (char)0xff;   // 0x00568610
+static char g_VegetationTypeId = (char)0xff;        // 0x00568611
+
+// 0x00431e70
+CollisionObject::CollisionObject(int flags)
+    : GraphicsTest(flags)
+{
+    if (g_CollisionObjectTypeId == (char)0xff)
+        g_CollisionObjectTypeId = g_TypeRegistry->FindTypeId("CollisionObject");
+    if (g_VegetationTypeId == (char)0xff)
+        g_VegetationTypeId = g_TypeRegistry->FindTypeId("Vegetation");
+    AppendClassName(this);
+    QuadTreeObject::objectTypeId = g_TypeRegistry->FindTypeId("CollisionObject");
+    shapeType = 0;
+    shape = 0;
+    contactRecord = 0;
+    hasContact = 0;
+    onHitCallback = 0;
+    onHitByCallback = 0;
+    debugTreeDepth = 0;
+    debugDrawMode = 0;
+    quadtreeCell = 15;
+    ignoreVegetation = 0;
+    collisionEnabled = 1;
+    collidable = 1;
+    ignoreListMode = 1;
+    ignoreList = 0;
+    ignoreCount = 0;
+    ownerObject = 0;
+    ownerType = 0;
+    queryTouched = 0;
+    hitObject = 0;
+    // Both retail reads use this TU's initialized kVec3Zero at 0x5797b0.
+    // CollisionVec3 is the 12-byte field view; this does not unify the types.
+    hitPoint = reinterpret_cast<const CollisionVec3&>(kVec3Zero);
+    hitNormal = reinterpret_cast<const CollisionVec3&>(kVec3Zero);
+}
+
 // 0x00431fd0 (deleting) -> 0x00432000 (core)
 CollisionObject::~CollisionObject()
 {
@@ -119,6 +161,186 @@ CollisionObject::~CollisionObject()
         case 4:
             delete shape;
             break;
+        }
+    }
+}
+
+// 0x004320f0: three collision flags followed by a nonvirtual call to
+// GameObject::SetRenderContext on the secondary base at +0xc. The context
+// is passed through unchanged; its pointed-to type remains opaque.
+void CollisionObject::Configure(void* context, int broadphase, int enabled, int collidableValue)
+{
+    useBroadphase = broadphase;
+    collisionEnabled = enabled;
+    collidable = collidableValue;
+    GameObject::SetRenderContext(context);
+}
+
+// 0x00428db0 (cdecl, 3 args): moves the box (center, half extents) by the second
+// matrix in place.  The motion draw calls it between two DrawBox calls.  Tier 3 name.
+#include "../../reconstructed/CollisionTransforms.h"
+#include "../../reconstructed/DIKeyCodes.h"
+
+#include "../../reconstructed/GameObjectIterator.h"   // gameobj.cpp's iterator (0x94 bytes)
+
+#include "../../reconstructed/Vegetation.h"
+#include "../../reconstructed/EcoSystemGlobal.h"
+
+// The .col loader uses the shared 0x134-byte archive stream: constructor
+// 0x00460d10 stores this resource-manager pointer at +0x12c, Open returns
+// an int at 0x00460f50 (ignored here), and Read uses fread argument order.
+#include "../../reconstructed/FileStream.h"
+
+// ==============================================================================================
+// Section: CollisionObjectMethods
+// ==============================================================================================
+// CollisionObjectMethods.cpp -- small CollisionObject members (CollisionObject.cpp TU, tier 3 names).
+// Shape setters free the old shape (FreeShape 0x00432430), allocate the payload with the debug
+// allocator at CollisionObject.cpp lines 0x15b / 0x16e / 0x183 / 0x18a, then set field_0x50/0x54.
+
+extern "C" void* memset(void* dest, int c, unsigned int count);
+
+#pragma intrinsic(memset)
+
+// 0x00432120: toggles useBroadphase; the object is only in the quadtree while it is set.
+void CollisionObject::SetUseBroadphase(int requested)
+{
+    if (g_collisionQuadTree) {
+        int wasSet = useBroadphase;
+        int enable = requested;
+        if (wasSet) {
+            if (!enable) {
+                g_collisionQuadTree->Remove(this, quadtreeCell);
+                useBroadphase = enable;
+                return;
+            }
+            UpdateQuadtreeCell();
+        } else if (enable) {
+            UpdateQuadtreeCell();
+        }
+        useBroadphase = enable;
+    } else {
+        useBroadphase = requested;
+    }
+}
+
+// 0x00432180 (cdecl): out = to * inverse(from) for rigid transforms (retail inlines the
+// transpose-and-negate inverse on a stack copy and then calls 0x00436500).
+void CollisionRelativeTransform(Matrix4* out, const Matrix4* from, const Matrix4* to)
+{
+    Matrix4 inv;
+    CollisionInvertRigid(&inv, from);
+    CollisionMatrixMultiply(out, &inv, to);
+}
+
+// 0x00432260 (cdecl): relative frame of m1 between two other frames.  Expresses m1 in the
+// frames m2 and m3 (t = m1 * inverse(frame)) and returns the transform between those two
+// results.  Which of the two temporaries is the "from" side is read from the push order of
+// the final 0x00432180 call and is tier 2; the geometric meaning is tier 3.
+// Retail inlines the first two relative transforms (two copies of the inverse, then
+// 0x00436500) and calls 0x00432180 only for the last one, so they are written out here.
+// Near miss (441/458): one store (mov [esp+0x30], eax) of the second inverse copy is
+// scheduled later.  No gain from an inline CollisionRelativeTransform (inlines all three),
+// three calls, swapped inverse variants, two inverse locals, block scopes, declaration
+// orders, t2 first or reordered rows in the second copy.  Also no gain (18 forms) from a
+// separate helper for the second copy with reversed or reordered swaps, split swap temps,
+// a Matrix4& alias, scalar or direct translation stores, or a by-value return.
+void CollisionRelativeFrame(Matrix4* out, const Matrix4* m1, const Matrix4* m2, const Matrix4* m3)
+{
+    Matrix4 inv;
+    Matrix4 t1;
+    Matrix4 t2;
+    CollisionInvertRigidRelFrame(&inv, m2);
+    CollisionMatrixMultiply(&t1, &inv, m1);
+    CollisionInvertRigidRelFrame(&inv, m3);
+    CollisionMatrixMultiply(&t2, &inv, m1);
+    CollisionRelativeTransform(out, &t1, &t2);
+}
+
+void CollisionObject::FreeShape() {
+    if (shape != 0) {
+        switch (shapeType) {
+        case 0:
+            CollisionHullShape_Free((CollisionHullShape*)shape);
+            delete shape;
+            break;
+        case 1:
+            CollisionModelShape_Free(shape);
+            break;
+        case 2:
+            CollisionMeshShape_Free(shape);
+            break;
+        case 3:
+        case 4:
+            delete shape;
+            break;
+        }
+    }
+    if (contactRecord != 0)
+        delete contactRecord;
+    shape = 0;
+    contactRecord = 0;
+}
+
+// Box-tree readers use the shared BVH pointer types at this boundary.
+struct BoxTreeNode;
+struct TreeVec3;
+
+// Scene-graph node as the shape setup sees it (the same SoultreeObject the other areas model;
+// local stand-in with just the calls used here, all thiscall).
+class CollisionSourceNode {
+public:
+    char field_0x00[0x13c];
+    CollisionSourceNode* parent;   // +0x13c 0x0043a050 climbs it to the root before collecting
+};
+
+// 0x004324b0 (ret 0x14): model shape = one hull per accepted node of the scene subtree.
+// arg 2 builds the point trees too, arg 3 is the model's swept flag, arg 4 is the filter passed
+// to the node predicate, arg 5 is only forwarded to the triangle-tree builder.
+void CollisionObject::SetModelShape(void* nodeArg, int buildPointTrees, int swept, int filter, int d)
+{
+    CollisionSourceNode* node = (CollisionSourceNode*)nodeArg;
+    FreeShape();
+    CollisionModelBody* model = (CollisionModelBody*)operator new(0x120, __FILE__, 0xd8);
+    shapeType = 1;
+    shape = model;
+    model->swept = swept;
+    int total = reinterpret_cast<SoultreeObject*>(node)->CountNodes();
+    CollisionSourceNode** list = (CollisionSourceNode**)operator new(total * 4, __FILE__, 0xe4);
+    int one = 1;
+    list[0] = node;
+    reinterpret_cast<SoultreeObject*>(node)->CollectDescendants(&one, reinterpret_cast<SoultreeObject**>(list));
+    model->elementCount = 0;
+    for (int i = 0; i < total; i++) {
+        if (reinterpret_cast<D3DIMSoultreeObject*>(node)->NodeMovesVertices(reinterpret_cast<SoultreeObject*>(list[i]), filter))
+            model->elementCount++;
+    }
+    model->sceneNode = (int)node;
+    model->elements = new(__FILE__, 0xf3) CollisionHullElement[model->elementCount];
+    model->elementEnabled = (int*)operator new(model->elementCount * 4, __FILE__, 0xf4);
+    model->elementHighlight = (int*)operator new(model->elementCount * 4, __FILE__, 0xf5);
+    int index = 0;
+    for (int j = 0; j < total; j++) {
+        if (reinterpret_cast<D3DIMSoultreeObject*>(node)->NodeMovesVertices(reinterpret_cast<SoultreeObject*>(list[j]), filter)) {
+            model->elements[index].swept = swept;
+            model->elementEnabled[index] = 1;
+            model->elements[index].triangleTree = (CollisionBoxBounds*)operator new(0x24, __FILE__, 0xfd);
+            model->elements[index].sceneNode = list[j];
+            model->elements[index].relativeFrame = IdentityMatrix();
+            BuildModelTriangleTree(reinterpret_cast<BoxTreeNode*>(model->elements[index].triangleTree),
+                                   reinterpret_cast<TreeMatrix4*>(&model->elements[index].localTransform),
+                                   reinterpret_cast<TreeModelSource*>(node),
+                                   reinterpret_cast<TreeVec3**>(&model->elements[index].vertices),
+                                   reinterpret_cast<SoultreeObject*>(list[j]), d);
+            model->elements[index].pointTree = 0;
+            if (buildPointTrees) {
+                model->elements[index].pointTree = operator new(0x24, __FILE__, 0x107);
+                BuildModelPointTree(reinterpret_cast<BoxTreeNode*>(model->elements[index].pointTree),
+                                   reinterpret_cast<TreeMatrix4*>(&model->elements[index].localTransform),
+                                   reinterpret_cast<TreeModelSource*>(node),
+                                   reinterpret_cast<SoultreeObject*>(list[j]));
+            }
+            index++;
         }
     }
 }
@@ -157,6 +379,18 @@ void CollisionObject::SetHullShape(void* node, int buildPointTree, int swept, in
     }
 }
 
+extern ResourceManager* g_ResourceManager; // 0x00572b44
+
+// 0x00432800 (ret 8): shape from a .col file.  Opens the file in "rb" mode and lets
+// ReadShape read it; the file object is heap-allocated at line 0x12f.
+void CollisionObject::LoadShape(void* node, const char* path)
+{
+    CollisionFileStream* file = new(__FILE__, 0x12f) CollisionFileStream(g_ResourceManager);
+    file->Open(path, "rb", 0);
+    ReadShape(node, file);
+    delete file;
+}
+
 // 0x004328b0 (ret 0x10): static-mesh hull from vertex/index arrays.  The vertices are copied
 // into a block of the object's own (DebugMalloc 12 bytes each, line 0x149), then the triangle
 // tree is built from the copy.  The hull's swept flag is 0 and it has no point tree.
@@ -180,114 +414,65 @@ void CollisionObject::SetTriangleMeshHullShape(const CollisionVec3* verts, const
     hull->pointTree = 0;
 }
 
-// 0x004320f0: three collision flags followed by a nonvirtual call to
-// GameObject::SetRenderContext on the secondary base at +0xc. The context
-// is passed through unchanged; its pointed-to type remains opaque.
-void CollisionObject::Configure(void* context, int broadphase, int enabled, int collidableValue)
+static inline void SetIdentity(CollisionMatrix4* r)
 {
-    useBroadphase = broadphase;
-    collisionEnabled = enabled;
-    collidable = collidableValue;
-    GameObject::SetRenderContext(context);
+    memset(r, 0, sizeof(CollisionMatrix4));
+    r->m[15] = 1.0f;
+    r->m[10] = 1.0f;
+    r->m[5] = 1.0f;
+    r->m[0] = 1.0f;
 }
 
-// 0x00432180 (cdecl): out = to * inverse(from) for rigid transforms (retail inlines the
-// transpose-and-negate inverse on a stack copy and then calls 0x00436500).
-void CollisionRelativeTransform(Matrix4* out, const Matrix4* from, const Matrix4* to)
+// 0x004329a0
+void CollisionObject::SetSphereShape(CollisionVec3 center, float radius)
 {
-    Matrix4 inv;
-    CollisionInvertRigid(&inv, from);
-    CollisionMatrixMultiply(out, &inv, to);
+    FreeShape();
+    CollisionSphereShape* sphere = (CollisionSphereShape*)operator new(0x5c, __FILE__, 0x15b);
+    shapeType = 4;
+    shape = sphere;
+    sphere->center = center;
+    sphere->radius = radius;
+    sphere->radiusSquared = radius * radius;
+    sphere->radiusScale = 1.0f;
+    sphere->centerScale = 1.0f;
+    SetIdentity(&sphere->transform);
 }
 
-// 0x00432260 (cdecl): relative frame of m1 between two other frames.  Expresses m1 in the
-// frames m2 and m3 (t = m1 * inverse(frame)) and returns the transform between those two
-// results.  Which of the two temporaries is the "from" side is read from the push order of
-// the final 0x00432180 call and is tier 2; the geometric meaning is tier 3.
-// Retail inlines the first two relative transforms (two copies of the inverse, then
-// 0x00436500) and calls 0x00432180 only for the last one, so they are written out here.
-// Near miss (441/458): one store (mov [esp+0x30], eax) of the second inverse copy is
-// scheduled later.  No gain from an inline CollisionRelativeTransform (inlines all three),
-// three calls, swapped inverse variants, two inverse locals, block scopes, declaration
-// orders, t2 first or reordered rows in the second copy.  Also no gain (18 forms) from a
-// separate helper for the second copy with reversed or reordered swaps, split swap temps,
-// a Matrix4& alias, scalar or direct translation stores, or a by-value return.
-void CollisionRelativeFrame(Matrix4* out, const Matrix4* m1, const Matrix4* m2, const Matrix4* m3)
+// 0x00432a20
+void CollisionObject::SetCapsuleShape(CollisionVec3 p0, CollisionVec3 p1, float radius)
 {
-    Matrix4 inv;
-    Matrix4 t1;
-    Matrix4 t2;
-    CollisionInvertRigidRelFrame(&inv, m2);
-    CollisionMatrixMultiply(&t1, &inv, m1);
-    CollisionInvertRigidRelFrame(&inv, m3);
-    CollisionMatrixMultiply(&t2, &inv, m1);
-    CollisionRelativeTransform(out, &t1, &t2);
+    FreeShape();
+    CollisionCapsuleShape* capsule = (CollisionCapsuleShape*)operator new(0x68, __FILE__, 0x16e);
+    shapeType = 3;
+    shape = capsule;
+    capsule->p0 = p0;
+    capsule->radiusSquared = radius * radius;
+    capsule->radiusScale = 1.0f;
+    capsule->endpointScale = 1.0f;
+    capsule->p1 = p1;
+    capsule->radius = radius;
+    SetIdentity(&capsule->transform);
 }
 
-// Type-id registry (TypeRegistry.cpp): 0x00521ea0 looks a type name up and returns its id.
-#include "../../reconstructed/TypeRegistry.h"   // g_TypeRegistry 0x00575744
+struct CollisionMeshShapeBlock {                 // type 2, 0x48 bytes
+    int sceneNode;
+    void* boxTree;                               // +0x04 0x24-byte root, filled by 0x0042dc90
+    CollisionMatrix4 bodyTransform;              // +0x08 identity; CollisionMeshBody's view
+};
 
-static char g_CollisionObjectTypeId = (char)0xff;   // 0x00568610
-static char g_VegetationTypeId = (char)0xff;        // 0x00568611
-
-void CollisionObject::FreeShape() {
-    if (shape != 0) {
-        switch (shapeType) {
-        case 0:
-            CollisionHullShape_Free((CollisionHullShape*)shape);
-            delete shape;
-            break;
-        case 1:
-            CollisionModelShape_Free(shape);
-            break;
-        case 2:
-            CollisionMeshShape_Free(shape);
-            break;
-        case 3:
-        case 4:
-            delete shape;
-            break;
-        }
-    }
-    if (contactRecord != 0)
-        delete contactRecord;
-    shape = 0;
-    contactRecord = 0;
-}
-
-// 0x00431e70
-CollisionObject::CollisionObject(int flags)
-    : GraphicsTest(flags)
+// 0x00432ab0
+void CollisionObject::SetMeshShape(int count, void* points)
 {
-    if (g_CollisionObjectTypeId == (char)0xff)
-        g_CollisionObjectTypeId = g_TypeRegistry->FindTypeId("CollisionObject");
-    if (g_VegetationTypeId == (char)0xff)
-        g_VegetationTypeId = g_TypeRegistry->FindTypeId("Vegetation");
-    AppendClassName(this);
-    QuadTreeObject::objectTypeId = g_TypeRegistry->FindTypeId("CollisionObject");
-    shapeType = 0;
-    shape = 0;
-    contactRecord = 0;
-    hasContact = 0;
-    onHitCallback = 0;
-    onHitByCallback = 0;
-    debugTreeDepth = 0;
-    debugDrawMode = 0;
-    quadtreeCell = 15;
-    ignoreVegetation = 0;
-    collisionEnabled = 1;
-    collidable = 1;
-    ignoreListMode = 1;
-    ignoreList = 0;
-    ignoreCount = 0;
-    ownerObject = 0;
-    ownerType = 0;
-    queryTouched = 0;
-    hitObject = 0;
-    // Both retail reads use this TU's initialized kVec3Zero at 0x5797b0.
-    // CollisionVec3 is the 12-byte field view; this does not unify the types.
-    hitPoint = reinterpret_cast<const CollisionVec3&>(kVec3Zero);
-    hitNormal = reinterpret_cast<const CollisionVec3&>(kVec3Zero);
+    FreeShape();
+    CollisionMeshShapeBlock* mesh = (CollisionMeshShapeBlock*)operator new(0x48, __FILE__, 0x183);
+    shapeType = 2;
+    shape = mesh;
+    mesh->sceneNode = 0;
+    mesh->boxTree = operator new(0x24, __FILE__, 0x18a);
+    SetIdentity(&mesh->bodyTransform);
+    BuildModelBoxTree(reinterpret_cast<BoxTreeNode*>(mesh->boxTree),
+                      reinterpret_cast<const TreeMatrix4*>(&mesh->bodyTransform),
+                      reinterpret_cast<TreeVec3*>(points), count);
 }
 
 // ==============================================================================================
@@ -436,11 +621,6 @@ struct CollisionTreeTriangle {
     unsigned short vertex[3];      // +0x04, indices into the vertex array
     Vec3 normal;                   // +0x0c
 };
-
-// 0x00428db0 (cdecl, 3 args): moves the box (center, half extents) by the second
-// matrix in place.  The motion draw calls it between two DrawBox calls.  Tier 3 name.
-#include "../../reconstructed/CollisionTransforms.h"
-#include "../../reconstructed/DIKeyCodes.h"
 
 // v * M + translation row.  This has the same signature and result as the out-of-line
 // 0x0042a510 (out, v by value, m).  DrawTreeNormals calls that copy for its fourth
@@ -810,6 +990,24 @@ int CollisionObject::Render3D()
     }
     queryTouched = 0;
     return GameObject::Render3D();
+}
+
+// 0x00434970: debug-key handling for the collision-tree overlay, then the GameObject base.
+int CollisionObject::OnControlPress(ControlEvent* a, InputButtonState* b)
+{
+    if (TestInputEvent(DIK_9, 0, a, kModifierDebug)) {
+        debugTreeDepth--;
+        if (debugTreeDepth < 0)
+            debugTreeDepth = 0;
+    }
+    if (TestInputEvent(DIK_0, 0, a, kModifierDebug))
+        debugTreeDepth++;
+    if (TestInputEvent(DIK_C, 0, a, kModifierDebug)) {
+        debugDrawMode++;
+        if (debugDrawMode > 7)
+            debugDrawMode = 0;
+    }
+    return GameObject::OnControlPress(a, b);
 }
 
 // 0x00434a10: clears the hit state and (re)initialises the per-object query record that the
@@ -1184,24 +1382,6 @@ void CollisionObject::SyncTransformFromNode()
     }
 }
 
-// 0x00434970: debug-key handling for the collision-tree overlay, then the GameObject base.
-int CollisionObject::OnControlPress(ControlEvent* a, InputButtonState* b)
-{
-    if (TestInputEvent(DIK_9, 0, a, kModifierDebug)) {
-        debugTreeDepth--;
-        if (debugTreeDepth < 0)
-            debugTreeDepth = 0;
-    }
-    if (TestInputEvent(DIK_0, 0, a, kModifierDebug))
-        debugTreeDepth++;
-    if (TestInputEvent(DIK_C, 0, a, kModifierDebug)) {
-        debugDrawMode++;
-        if (debugDrawMode > 7)
-            debugDrawMode = 0;
-    }
-    return GameObject::OnControlPress(a, b);
-}
-
 // 0x00435fb0
 void CollisionObject::UpdatePlacement()
 {
@@ -1217,63 +1397,6 @@ void CollisionObject::SnapPlacement()
 {
     UpdatePlacement();
     UpdatePlacement();
-}
-
-// 0x00436080
-void CollisionObject::UpdateQuadtreeCell()
-{
-    CollisionVec3 maxBounds;
-    CollisionVec3 minBounds;
-    GetWorldBounds(&minBounds, &maxBounds);
-    unsigned int code = g_collisionQuadTree->ComputeCode(minBounds.x, minBounds.z, maxBounds.x, maxBounds.z);
-    if (code != (unsigned int)quadtreeCell) {
-        g_collisionQuadTree->Remove(this, quadtreeCell);
-        quadtreeCell = code;
-        g_collisionQuadTree->Insert(this, code, minBounds.y, maxBounds.y);
-    }
-}
-
-// 0x00439400
-void CollisionObject::SetIgnoreListMode(int mode)
-{
-    ignoreListMode = mode;
-}
-
-// 0x004394d0
-void CollisionObject::SetOwner(void* owner, int tag)
-{
-    ownerObject = owner;
-    ownerType = tag;
-}
-
-// 0x00439410
-void CollisionObject::AddIgnoredOwner(void* owner)
-{
-    int i;
-    for (i = 0; i < ignoreCount; i++) {
-        if (((void**)ignoreList)[i] == owner)
-            return;
-    }
-    for (i = 0; i < ignoreCount; i++) {
-        if (((void**)ignoreList)[i] == 0) {
-            ((void**)ignoreList)[i] = owner;
-            return;
-        }
-    }
-    ignoreList = (int)DebugRealloc((void*)ignoreList, (ignoreCount + 1) * 4, __FILE__, 0x843);
-    ((void**)ignoreList)[ignoreCount] = owner;
-    ignoreCount++;
-}
-
-// 0x00439490
-void CollisionObject::RemoveIgnoredOwner(void* owner)
-{
-    for (int i = 0; i < ignoreCount; i++) {
-        if (((void**)ignoreList)[i] == owner) {
-            ((void**)ignoreList)[i] = 0;
-            return;
-        }
-    }
 }
 
 // 0x00436000: the translation row of the payload's body transform.
@@ -1304,6 +1427,20 @@ void CollisionObject::GetShapePosition(CollisionVec3* out)
             out->z = mesh->bodyTransform._43;
         }
         break;
+    }
+}
+
+// 0x00436080
+void CollisionObject::UpdateQuadtreeCell()
+{
+    CollisionVec3 maxBounds;
+    CollisionVec3 minBounds;
+    GetWorldBounds(&minBounds, &maxBounds);
+    unsigned int code = g_collisionQuadTree->ComputeCode(minBounds.x, minBounds.z, maxBounds.x, maxBounds.z);
+    if (code != (unsigned int)quadtreeCell) {
+        g_collisionQuadTree->Remove(this, quadtreeCell);
+        quadtreeCell = code;
+        g_collisionQuadTree->Insert(this, code, minBounds.y, maxBounds.y);
     }
 }
 
@@ -2194,11 +2331,7 @@ int CollisionObject::TestMeshAgainst(CollisionObject* other)
     return 0;
 }
 
-#include "../../reconstructed/GameObjectIterator.h"   // gameobj.cpp's iterator (0x94 bytes)
 struct CollisionBoundingSphere;
-
-#include "../../reconstructed/Vegetation.h"
-#include "../../reconstructed/EcoSystemGlobal.h"
 
 // Collision queries over the broad phase (0x00438e70).
 // Vegetation patch as 0x00438e70 sees a quadtree object whose objectTypeId is Vegetation's:
@@ -2354,6 +2487,49 @@ int CollisionObject::TestMeshBounds(CollisionObject* other)
     }
     return TreeBoxOverlap(reinterpret_cast<QueryTreeNode*>(boundsA), reinterpret_cast<QueryTreeNode*>(boundsB),
         xfA, xfB);
+}
+
+// 0x00439400
+void CollisionObject::SetIgnoreListMode(int mode)
+{
+    ignoreListMode = mode;
+}
+
+// 0x00439410
+void CollisionObject::AddIgnoredOwner(void* owner)
+{
+    int i;
+    for (i = 0; i < ignoreCount; i++) {
+        if (((void**)ignoreList)[i] == owner)
+            return;
+    }
+    for (i = 0; i < ignoreCount; i++) {
+        if (((void**)ignoreList)[i] == 0) {
+            ((void**)ignoreList)[i] = owner;
+            return;
+        }
+    }
+    ignoreList = (int)DebugRealloc((void*)ignoreList, (ignoreCount + 1) * 4, __FILE__, 0x843);
+    ((void**)ignoreList)[ignoreCount] = owner;
+    ignoreCount++;
+}
+
+// 0x00439490
+void CollisionObject::RemoveIgnoredOwner(void* owner)
+{
+    for (int i = 0; i < ignoreCount; i++) {
+        if (((void**)ignoreList)[i] == owner) {
+            ((void**)ignoreList)[i] = 0;
+            return;
+        }
+    }
+}
+
+// 0x004394d0
+void CollisionObject::SetOwner(void* owner, int tag)
+{
+    ownerObject = owner;
+    ownerType = tag;
 }
 
 // 0x00439600 (532 bytes; cdecl, called from BikeAI.cpp 0x00416105, 0x00416a9c, 0x00416ccf),
@@ -2583,12 +2759,6 @@ void SetCollisionBoxResult(CollisionBoxResult* result)
     g_CollisionBoxResult = reinterpret_cast<QueryHit*>(result);
 }
 
-// The .col loader uses the shared 0x134-byte archive stream: constructor
-// 0x00460d10 stores this resource-manager pointer at +0x12c, Open returns
-// an int at 0x00460f50 (ignored here), and Read uses fread argument order.
-#include "../../reconstructed/FileStream.h"
-extern ResourceManager* g_ResourceManager; // 0x00572b44
-
 // 0x00439e10 (ret 8): reads the shape type from the stream and builds that payload
 // (0: hull 0x198 bytes, 1: model 0x120 bytes), then lets the matching loader fill it.
 void CollisionObject::ReadShape(void* node, CollisionFileStream* stream)
@@ -2614,19 +2784,6 @@ void CollisionObject::ReadShape(void* node, CollisionFileStream* stream)
     }
 }
 
-// 0x00432800 (ret 8): shape from a .col file.  Opens the file in "rb" mode and lets
-// ReadShape read it; the file object is heap-allocated at line 0x12f.
-void CollisionObject::LoadShape(void* node, const char* path)
-{
-    CollisionFileStream* file = new(__FILE__, 0x12f) CollisionFileStream(g_ResourceManager);
-    file->Open(path, "rb", 0);
-    ReadShape(node, file);
-    delete file;
-}
-
-// Box-tree readers use the shared BVH pointer types at this boundary.
-struct BoxTreeNode;
-struct TreeVec3;
 void ReadTriangleMesh(BoxTreeNode** tree, TreeVec3** vertices, CollisionFileStream* stream);   // 0x0042e0f0
 void ReadPointNode(BoxTreeNode** tree, CollisionFileStream* stream);                       // 0x0042e190
 
@@ -2663,40 +2820,6 @@ void CollisionObject::ReadHullShape(CollisionFileStream* stream, CollisionHullBo
         ReadPointNode((BoxTreeNode**)&hull->pointTree, stream);
 }
 
-// ==============================================================================================
-// Section: CollisionObjectMethods
-// ==============================================================================================
-// CollisionObjectMethods.cpp -- small CollisionObject members (CollisionObject.cpp TU, tier 3 names).
-// Shape setters free the old shape (FreeShape 0x00432430), allocate the payload with the debug
-// allocator at CollisionObject.cpp lines 0x15b / 0x16e / 0x183 / 0x18a, then set field_0x50/0x54.
-
-extern "C" void* memset(void* dest, int c, unsigned int count);
-
-// Scene-graph node as the shape setup sees it (the same SoultreeObject the other areas model;
-// local stand-in with just the calls used here, all thiscall).
-class CollisionSourceNode {
-public:
-    char field_0x00[0x13c];
-    CollisionSourceNode* parent;   // +0x13c 0x0043a050 climbs it to the root before collecting
-};
-
-#pragma intrinsic(memset)
-
-static inline void SetIdentity(CollisionMatrix4* r)
-{
-    memset(r, 0, sizeof(CollisionMatrix4));
-    r->m[15] = 1.0f;
-    r->m[10] = 1.0f;
-    r->m[5] = 1.0f;
-    r->m[0] = 1.0f;
-}
-
-struct CollisionMeshShapeBlock {                 // type 2, 0x48 bytes
-    int sceneNode;
-    void* boxTree;                               // +0x04 0x24-byte root, filled by 0x0042dc90
-    CollisionMatrix4 bodyTransform;              // +0x08 identity; CollisionMeshBody's view
-};
-
 // 0x0043a050 (ret 0xc): reads a model payload.  The node's root (followed through +0x13c) is
 // expanded into a node list; each element record names its scene node by index into it.
 void CollisionObject::ReadModelShape(void* nodeArg, CollisionFileStream* stream, CollisionModelBody* model)
@@ -2723,124 +2846,4 @@ void CollisionObject::ReadModelShape(void* nodeArg, CollisionFileStream* stream,
         model->elementEnabled[i] = 1;
     }
     operator delete(list);
-}
-
-
-// 0x004324b0 (ret 0x14): model shape = one hull per accepted node of the scene subtree.
-// arg 2 builds the point trees too, arg 3 is the model's swept flag, arg 4 is the filter passed
-// to the node predicate, arg 5 is only forwarded to the triangle-tree builder.
-void CollisionObject::SetModelShape(void* nodeArg, int buildPointTrees, int swept, int filter, int d)
-{
-    CollisionSourceNode* node = (CollisionSourceNode*)nodeArg;
-    FreeShape();
-    CollisionModelBody* model = (CollisionModelBody*)operator new(0x120, __FILE__, 0xd8);
-    shapeType = 1;
-    shape = model;
-    model->swept = swept;
-    int total = reinterpret_cast<SoultreeObject*>(node)->CountNodes();
-    CollisionSourceNode** list = (CollisionSourceNode**)operator new(total * 4, __FILE__, 0xe4);
-    int one = 1;
-    list[0] = node;
-    reinterpret_cast<SoultreeObject*>(node)->CollectDescendants(&one, reinterpret_cast<SoultreeObject**>(list));
-    model->elementCount = 0;
-    for (int i = 0; i < total; i++) {
-        if (reinterpret_cast<D3DIMSoultreeObject*>(node)->NodeMovesVertices(reinterpret_cast<SoultreeObject*>(list[i]), filter))
-            model->elementCount++;
-    }
-    model->sceneNode = (int)node;
-    model->elements = new(__FILE__, 0xf3) CollisionHullElement[model->elementCount];
-    model->elementEnabled = (int*)operator new(model->elementCount * 4, __FILE__, 0xf4);
-    model->elementHighlight = (int*)operator new(model->elementCount * 4, __FILE__, 0xf5);
-    int index = 0;
-    for (int j = 0; j < total; j++) {
-        if (reinterpret_cast<D3DIMSoultreeObject*>(node)->NodeMovesVertices(reinterpret_cast<SoultreeObject*>(list[j]), filter)) {
-            model->elements[index].swept = swept;
-            model->elementEnabled[index] = 1;
-            model->elements[index].triangleTree = (CollisionBoxBounds*)operator new(0x24, __FILE__, 0xfd);
-            model->elements[index].sceneNode = list[j];
-            model->elements[index].relativeFrame = IdentityMatrix();
-            BuildModelTriangleTree(reinterpret_cast<BoxTreeNode*>(model->elements[index].triangleTree),
-                                   reinterpret_cast<TreeMatrix4*>(&model->elements[index].localTransform),
-                                   reinterpret_cast<TreeModelSource*>(node),
-                                   reinterpret_cast<TreeVec3**>(&model->elements[index].vertices),
-                                   reinterpret_cast<SoultreeObject*>(list[j]), d);
-            model->elements[index].pointTree = 0;
-            if (buildPointTrees) {
-                model->elements[index].pointTree = operator new(0x24, __FILE__, 0x107);
-                BuildModelPointTree(reinterpret_cast<BoxTreeNode*>(model->elements[index].pointTree),
-                                   reinterpret_cast<TreeMatrix4*>(&model->elements[index].localTransform),
-                                   reinterpret_cast<TreeModelSource*>(node),
-                                   reinterpret_cast<SoultreeObject*>(list[j]));
-            }
-            index++;
-        }
-    }
-}
-
-// 0x004329a0
-void CollisionObject::SetSphereShape(CollisionVec3 center, float radius)
-{
-    FreeShape();
-    CollisionSphereShape* sphere = (CollisionSphereShape*)operator new(0x5c, __FILE__, 0x15b);
-    shapeType = 4;
-    shape = sphere;
-    sphere->center = center;
-    sphere->radius = radius;
-    sphere->radiusSquared = radius * radius;
-    sphere->radiusScale = 1.0f;
-    sphere->centerScale = 1.0f;
-    SetIdentity(&sphere->transform);
-}
-
-// 0x00432a20
-void CollisionObject::SetCapsuleShape(CollisionVec3 p0, CollisionVec3 p1, float radius)
-{
-    FreeShape();
-    CollisionCapsuleShape* capsule = (CollisionCapsuleShape*)operator new(0x68, __FILE__, 0x16e);
-    shapeType = 3;
-    shape = capsule;
-    capsule->p0 = p0;
-    capsule->radiusSquared = radius * radius;
-    capsule->radiusScale = 1.0f;
-    capsule->endpointScale = 1.0f;
-    capsule->p1 = p1;
-    capsule->radius = radius;
-    SetIdentity(&capsule->transform);
-}
-
-// 0x00432ab0
-void CollisionObject::SetMeshShape(int count, void* points)
-{
-    FreeShape();
-    CollisionMeshShapeBlock* mesh = (CollisionMeshShapeBlock*)operator new(0x48, __FILE__, 0x183);
-    shapeType = 2;
-    shape = mesh;
-    mesh->sceneNode = 0;
-    mesh->boxTree = operator new(0x24, __FILE__, 0x18a);
-    SetIdentity(&mesh->bodyTransform);
-    BuildModelBoxTree(reinterpret_cast<BoxTreeNode*>(mesh->boxTree),
-                      reinterpret_cast<const TreeMatrix4*>(&mesh->bodyTransform),
-                      reinterpret_cast<TreeVec3*>(points), count);
-}
-
-// 0x00432120: toggles useBroadphase; the object is only in the quadtree while it is set.
-void CollisionObject::SetUseBroadphase(int requested)
-{
-    if (g_collisionQuadTree) {
-        int wasSet = useBroadphase;
-        int enable = requested;
-        if (wasSet) {
-            if (!enable) {
-                g_collisionQuadTree->Remove(this, quadtreeCell);
-                useBroadphase = enable;
-                return;
-            }
-            UpdateQuadtreeCell();
-        } else if (enable) {
-            UpdateQuadtreeCell();
-        }
-        useBroadphase = enable;
-    } else {
-        useBroadphase = requested;
-    }
 }

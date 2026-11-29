@@ -33,6 +33,33 @@ CollisionCharacter::~CollisionCharacter()
 {
 }
 
+// 0x004319c0 (ret 0x1c).  Loads the character through the D3DIM base (slot 11 with context, name,
+// lights, textures, useOptions, unused), then creates the CollisionObject for it (new(0xb8, __FILE__, 27),
+// ctor 0x00431e70 with 1) and gives it a shape: from the .col file colPath when one was
+// supplied, otherwise from the scene node.  The character becomes the object's owner with
+// tag 0x2711.  Returns the result of GameObject slot 8 (stores context in renderContext and returns
+// the GameObject).  The 'Collision' allocation category is selected around the new.
+GameObject* CollisionCharacter::Load(int context, const char* name, const char* colPath,
+                                     const LightManager* lights, const TextureContext* textures, int useOptions, int unused)
+{
+    D3DIMSoultreeCharacter::LoadCharacter(context, name, lights, textures, useOptions, unused);
+    int prevTag = g_MemTagStack->Push("Collision");
+    collisionObject = new(CC_FILE, 27) CollisionObject(1);
+    collisionObject->Configure((void*)context, 1, 0, 1);
+    collisionObject->ignoreVegetation = 1;
+    // the model's first child is the scene node whose position slot 10 tracks (tier 3)
+    sceneNode = modelNode->firstChild;
+    GameObject::AppendChild((GraphicsTest*)collisionObject, -1);
+    if (colPath && *colPath)
+        collisionObject->LoadShape(modelNode, colPath);
+    else
+        collisionObject->SetModelShape(modelNode, 1, 1, 0, 0);
+    collisionObject->SnapPlacement();
+    collisionObject->SetOwner(this, 0x2711);
+    g_MemTagStack->Pop(prevTag);
+    return GameObject::SetRenderContext((void*)context);
+}
+
 // Slot 10 (0x00431b30, ret 4): per-frame update.  Tier 3 semantics:
 //  * velocity = (node position - previous position) / dt, and the position is remembered;
 //  * when the collision object has a contact record (QueryCollisions), the record's vector at +0
@@ -69,33 +96,6 @@ int CollisionCharacter::Tick(float dt)
         }
     }
     return GameObject::Tick(dt);
-}
-
-// 0x004319c0 (ret 0x1c).  Loads the character through the D3DIM base (slot 11 with context, name,
-// lights, textures, useOptions, unused), then creates the CollisionObject for it (new(0xb8, __FILE__, 27),
-// ctor 0x00431e70 with 1) and gives it a shape: from the .col file colPath when one was
-// supplied, otherwise from the scene node.  The character becomes the object's owner with
-// tag 0x2711.  Returns the result of GameObject slot 8 (stores context in renderContext and returns
-// the GameObject).  The 'Collision' allocation category is selected around the new.
-GameObject* CollisionCharacter::Load(int context, const char* name, const char* colPath,
-                                     const LightManager* lights, const TextureContext* textures, int useOptions, int unused)
-{
-    D3DIMSoultreeCharacter::LoadCharacter(context, name, lights, textures, useOptions, unused);
-    int prevTag = g_MemTagStack->Push("Collision");
-    collisionObject = new(CC_FILE, 27) CollisionObject(1);
-    collisionObject->Configure((void*)context, 1, 0, 1);
-    collisionObject->ignoreVegetation = 1;
-    // the model's first child is the scene node whose position slot 10 tracks (tier 3)
-    sceneNode = modelNode->firstChild;
-    GameObject::AppendChild((GraphicsTest*)collisionObject, -1);
-    if (colPath && *colPath)
-        collisionObject->LoadShape(modelNode, colPath);
-    else
-        collisionObject->SetModelShape(modelNode, 1, 1, 0, 0);
-    collisionObject->SnapPlacement();
-    collisionObject->SetOwner(this, 0x2711);
-    g_MemTagStack->Pop(prevTag);
-    return GameObject::SetRenderContext((void*)context);
 }
 
 // Slot 14 (0x00431cf0): tail call to the base implementation (0x00469360).

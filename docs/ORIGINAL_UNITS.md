@@ -139,12 +139,24 @@ ascending retail address order: `CollisionObject.cpp`, `Vehicle.cpp`,
 `CollisionCharacter.cpp`, `D3DIMSoultreeMotnctrl.cpp` (krusty2) and
 `OptionProcs.cpp`, `KrustyUI.cpp`, `TextureMapManager.cpp`, `Fog.cpp`,
 `FastMath.cpp`, `BikeRace.cpp`, `ObjectPicker.cpp`, `VehicleCamera.cpp`,
-`SurfaceMap.cpp` (reconstructed). Helpers without a binding (static and
+`SurfaceMap.cpp`, `ConstraintMethodCollisionModel.cpp`, `Camera.cpp`,
+`FollowCamera.cpp` (reconstructed). The order covers every external
+function whose COMDAT has a retail address, including definitions
+without an address comment. Helpers without a binding (static and
 inline functions, types, prototypes, file data) sit before their first
-user. Each reorder left every function's bytes and relocations unchanged
-in the object. A few definitions stay before a caller that needs their
-declaration; each one has a comment saying so (`CollisionVec3Min`/`Max`,
-`VehVec3Equal`, `InitFastSqrtTable`, `GuiProgressCallback`). The order
-counts only functions bound inside the unit's main address range.
-Compiler-placed sections (`_$E` initializers, statics after their first
-user, pick-any COMDATs) are not source order.
+user. `#include` and `#pragma` lines stay ahead of everything that
+followed them; the mid-file includes in `D3DIMSoultreeMotnctrl.cpp`
+moved up for that reason. Each reorder left every function's bytes and
+relocations unchanged in the object (`percmp`: 0 differences). A few
+definitions stay before a caller that needs their declaration; each one
+has a comment saying so (`CollisionVec3Min`/`Max`, `VehVec3Equal`,
+`InitFastSqrtTable`, `GuiProgressCallback`). Identical-code folds
+(`ConstraintMethodCollisionModel` slot 2, `Terrain::OnControlRelease`,
+`dirlist` `GetCount`, `Griddraw` `OnMaskCleared`, `Overlay::Tick`, three
+`SelectGamePicProcs` handlers) resolve to another unit's address and keep
+their place. The order counts only functions bound inside the unit's
+main address range. Compiler-placed sections (`_$E` initializers,
+statics after their first user, pick-any COMDATs) are not source order.
+`Terrain.cpp` is still out of order (4 of 12): putting it in order would
+move file data, and `Load` and `Render3D` are sensitive to declaration
+order.

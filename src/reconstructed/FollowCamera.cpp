@@ -522,125 +522,6 @@ bool FollowCamera::ProcessCameraInput(bool active, float dt) {
     return moved;
 }
 
-void FollowCamera::EasePositionToward(const Vector3& value) {
-    float rate = (subject->field_0xbe8 == 1) ? 0.25f : 0.3f;
-    positionEaseX->Set(value.x, rate);
-    positionEaseY->Set(value.y, rate);
-    positionEaseZ->Set(value.z, rate);
-}
-
-// Strong ABI reconstruction: slot 57 returns a 12-byte aggregate by value.
-// MSVC uses a hidden return buffer and returns that buffer in EAX; retail then
-// copies three dwords into this+0x2A8 and passes the cache to virtual slot 43.
-// Retail forms the cache address before the call and copies straight from the
-// returned buffer, i.e. the call result is assigned directly to the cache.
-void FollowCamera::RefreshCachedTarget() {
-    cachedTarget = GetLeadTargetPoint(0);
-    EaseTargetToward(cachedTarget);
-}
-
-// Semantically strong but compiler-sensitive: retail VC6 zeros EAX once and
-// reuses it. Modern clang emits immediate-zero stores instead.
-void FollowCamera::ApplyState3Preset() {
-    followPitch = 0.0f;
-    followYaw = 0.0f;
-    followDistance = 0.0f;
-}
-
-// Slots 64-67 load fixed presets (retail stores the float bit patterns as
-// immediates).
-void FollowCamera::ApplyState2Preset() {
-    followPitch = 0.9648179f;
-    followYaw = -0.25621432f;
-    followDistance = 75.98f;
-}
-
-void FollowCamera::ApplyState1Preset() {
-    followPitch = 0.6832963f;
-    followYaw = -0.6098179f;
-    followDistance = 22.68f;
-}
-
-void FollowCamera::ApplyState0Preset() {
-    followPitch = 1.0471975f;
-    followYaw = 0.0f;
-    followDistance = 11.72f;
-    targetFieldOfView = 85.0f;
-}
-
-void FollowCamera::ApplyReverseViewPreset() {
-    followPitch = 0.7f;
-    followYaw = 3.1415927f;
-    followDistance = 15.0f;
-    targetFieldOfView = 85.0f;
-}
-
-// Copies the +0x2B4 triple, raises its second component by 3, derives +0x258
-// from the horizontal (x/z) distance between Camera's +0x170 and that triple,
-// clamps it to [10, 70] and passes the triple by value to slot 29. The
-// parenthesized division matters: VC6 folds `/ 180.0f * 60.0f` into one
-// multiply, while retail multiplies by 1/180 and then by 60.
-void FollowCamera::LookAtTargetPoint() {
-    Vector3 target = targetPoint;
-    target.y += 3.0f;
-    float dx = eyePosition.x - target.x;
-    if (dx < 0.0f) dx = -dx;
-    float dz = eyePosition.z - target.z;
-    if (dz < 0.0f) dz = -dz;
-    targetFieldOfView = ((200.0f - FastSqrt(dx * dx + dz * dz)) / 180.0f) * 60.0f + 10.0f;
-    if (targetFieldOfView < 10.0f) targetFieldOfView = 10.0f;
-    if (targetFieldOfView > 70.0f) targetFieldOfView = 70.0f;
-    LookAt(target);
-}
-
-// State dispatcher reconstructed from retail 0x00466E50.
-// States 0-4 dispatch through FollowCamera virtuals, then snapshot the exact
-// preset triplet before a final update virtual.
-void FollowCamera::SetCameraState(int value) {
-    cameraState = value;
-    ShowCameraStateName();
-
-    switch (static_cast<unsigned int>(cameraState)) {
-        case kCameraChase:
-            ApplyState0Preset();
-            break;
-        case kCameraSlot:
-            ApplyState1Preset();
-            break;
-        case kCameraSky:
-            ApplyState2Preset();
-            break;
-        case kCameraRider:
-            targetFieldOfView = state4FieldOfView;
-            ApplyState3Preset();
-            break;
-        case kCameraUser:
-            state4FieldOfView = targetFieldOfView;
-            RestoreCameraPreset();
-            break;
-    }
-
-    savedDistance = followDistance;
-    savedPitch = followPitch;
-    savedYaw = followYaw;
-
-    SaveCameraState();
-}
-
-// Retail behavior strongly matches a simple cyclic state-list advance.
-// VC6 keeps the increment/store/compare/wrap sequence explicit; modern clang
-// folds the wrap through CMOV on P6+ CPU targets, making this another useful
-// historical compiler/profile calibration target.
-void FollowCamera::SelectNextCameraState() {
-    stateIndex = stateIndex + 1;
-    if (stateIndex >= stateCount)
-        stateIndex = 0;
-
-    int value = states[stateIndex];
-    cameraState = value;
-    SetCameraState(value);
-}
-
 // Strong semantic reconstruction, but not a clang smoke target.
 void FollowCamera::SetOverrideActive(unsigned char value) {
     overrideActive = value;
@@ -785,6 +666,10 @@ unsigned char FollowCamera::IsLookBackHeld() {
     return g_TrackGame->controlInterface->keyboard->IsButtonDown(DIK_LMENU, kModifierAny, 0);
 }
 
+unsigned char FollowCamera::IsTargetViewHeld() {
+    return g_TrackGame->controlInterface->keyboard->IsButtonDown(DIK_LSHIFT, kModifierAny, 0);
+}
+
 // 0x00464ee0 and 0x00464f70: feed a vector into the +0x27c..+0x284 and
 // +0x288..+0x290 values with a rate chosen by the subject's +0xbe8.
 void FollowCamera::EaseTargetToward(const Vector3& value) {
@@ -794,8 +679,11 @@ void FollowCamera::EaseTargetToward(const Vector3& value) {
     targetEaseZ->Set(value.z, rate);
 }
 
-unsigned char FollowCamera::IsTargetViewHeld() {
-    return g_TrackGame->controlInterface->keyboard->IsButtonDown(DIK_LSHIFT, kModifierAny, 0);
+void FollowCamera::EasePositionToward(const Vector3& value) {
+    float rate = (subject->field_0xbe8 == 1) ? 0.25f : 0.3f;
+    positionEaseX->Set(value.x, rate);
+    positionEaseY->Set(value.y, rate);
+    positionEaseZ->Set(value.z, rate);
 }
 
 // 0x00465000: when enabled and not forced, a point the +0x288..+0x290 values
@@ -1026,6 +914,31 @@ bool FollowCamera::PlayRecordedFrame(float dt, const Vector3* offset) {
     return true;
 }
 
+void FollowCamera::ApplyReverseViewPreset() {
+    followPitch = 0.7f;
+    followYaw = 3.1415927f;
+    followDistance = 15.0f;
+    targetFieldOfView = 85.0f;
+}
+
+// Copies the +0x2B4 triple, raises its second component by 3, derives +0x258
+// from the horizontal (x/z) distance between Camera's +0x170 and that triple,
+// clamps it to [10, 70] and passes the triple by value to slot 29. The
+// parenthesized division matters: VC6 folds `/ 180.0f * 60.0f` into one
+// multiply, while retail multiplies by 1/180 and then by 60.
+void FollowCamera::LookAtTargetPoint() {
+    Vector3 target = targetPoint;
+    target.y += 3.0f;
+    float dx = eyePosition.x - target.x;
+    if (dx < 0.0f) dx = -dx;
+    float dz = eyePosition.z - target.z;
+    if (dz < 0.0f) dz = -dz;
+    targetFieldOfView = ((200.0f - FastSqrt(dx * dx + dz * dz)) / 180.0f) * 60.0f + 10.0f;
+    if (targetFieldOfView < 10.0f) targetFieldOfView = 10.0f;
+    if (targetFieldOfView > 70.0f) targetFieldOfView = 70.0f;
+    LookAt(target);
+}
+
 // 0x00465c20. Not exact (3659 of 3672 bytes: retail computes the second
 // rotation's &direction before pushing &position, and places state 5's
 // argument slot after the two squares; docs/FOLLOW_CAMERA_TICK.md,
@@ -1233,6 +1146,16 @@ int FollowCamera::Tick(float dt) {
     return 1;
 }
 
+// Strong ABI reconstruction: slot 57 returns a 12-byte aggregate by value.
+// MSVC uses a hidden return buffer and returns that buffer in EAX; retail then
+// copies three dwords into this+0x2A8 and passes the cache to virtual slot 43.
+// Retail forms the cache address before the call and copies straight from the
+// returned buffer, i.e. the call result is assigned directly to the cache.
+void FollowCamera::RefreshCachedTarget() {
+    cachedTarget = GetLeadTargetPoint(0);
+    EaseTargetToward(cachedTarget);
+}
+
 // 0x00466ad0: Camera's controls first; then, with the game's +0x2d4 bit 0,
 // Ctrl+F toggles the override (slot 70) and, while it is on, Ctrl+Q flips
 // +0x26c and calls slot 69. Outside states 6 and 7 the raw keys numpad 0 and
@@ -1286,4 +1209,81 @@ int FollowCamera::OnControlPress(ControlEvent* event, InputButtonState* entry) {
         return 1;
     }
     return 0;
+}
+
+// Semantically strong but compiler-sensitive: retail VC6 zeros EAX once and
+// reuses it. Modern clang emits immediate-zero stores instead.
+void FollowCamera::ApplyState3Preset() {
+    followPitch = 0.0f;
+    followYaw = 0.0f;
+    followDistance = 0.0f;
+}
+
+// Slots 64-67 load fixed presets (retail stores the float bit patterns as
+// immediates).
+void FollowCamera::ApplyState2Preset() {
+    followPitch = 0.9648179f;
+    followYaw = -0.25621432f;
+    followDistance = 75.98f;
+}
+
+void FollowCamera::ApplyState1Preset() {
+    followPitch = 0.6832963f;
+    followYaw = -0.6098179f;
+    followDistance = 22.68f;
+}
+
+void FollowCamera::ApplyState0Preset() {
+    followPitch = 1.0471975f;
+    followYaw = 0.0f;
+    followDistance = 11.72f;
+    targetFieldOfView = 85.0f;
+}
+
+// State dispatcher reconstructed from retail 0x00466E50.
+// States 0-4 dispatch through FollowCamera virtuals, then snapshot the exact
+// preset triplet before a final update virtual.
+void FollowCamera::SetCameraState(int value) {
+    cameraState = value;
+    ShowCameraStateName();
+
+    switch (static_cast<unsigned int>(cameraState)) {
+        case kCameraChase:
+            ApplyState0Preset();
+            break;
+        case kCameraSlot:
+            ApplyState1Preset();
+            break;
+        case kCameraSky:
+            ApplyState2Preset();
+            break;
+        case kCameraRider:
+            targetFieldOfView = state4FieldOfView;
+            ApplyState3Preset();
+            break;
+        case kCameraUser:
+            state4FieldOfView = targetFieldOfView;
+            RestoreCameraPreset();
+            break;
+    }
+
+    savedDistance = followDistance;
+    savedPitch = followPitch;
+    savedYaw = followYaw;
+
+    SaveCameraState();
+}
+
+// Retail behavior strongly matches a simple cyclic state-list advance.
+// VC6 keeps the increment/store/compare/wrap sequence explicit; modern clang
+// folds the wrap through CMOV on P6+ CPU targets, making this another useful
+// historical compiler/profile calibration target.
+void FollowCamera::SelectNextCameraState() {
+    stateIndex = stateIndex + 1;
+    if (stateIndex >= stateCount)
+        stateIndex = 0;
+
+    int value = states[stateIndex];
+    cameraState = value;
+    SetCameraState(value);
 }

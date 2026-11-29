@@ -17,7 +17,7 @@
     "src/krusty2/broadphase/Quadtree.cpp": {
       "sections": 51,
       "relocations": 126,
-      "sha256": "064052b332cd10e6dde69ae798a49fed5468a9f866404a083cf2ce72d8414b48"
+      "sha256": "ac0df5eaecbe5e62913861d6a285db0df5fe94c4ae62f03e8b2b52df3558ceaa"
     },
     "src/krusty2/visibility/VisibilityQuadTree.cpp": {
       "sections": 90,

@@ -40,6 +40,21 @@ Camera::Camera(int flags) : GameObject(flags) {
     previousEyePosition = eyePosition;
 }
 
+// 0x0042e500: after the GameObject version, 0x0042e550 must succeed or the
+// camera releases itself and returns 0; otherwise slot 28 runs and, when
+// bit 0 is set, the owner is handed the camera.
+GameObject* Camera::SetRenderContext(void* context) {
+    GameObject::SetRenderContext(context);
+    if (!UpdateViewport()) {
+        Release();
+        return 0;
+    }
+    UpdateMatrices();
+    if (isEnabled)
+        Owner()->SetCamera(this);
+    return this;
+}
+
 // 0x0042e550: takes the owner's size, the current display mode's aspect
 // ratio and a full-target viewport (+0x1a0: x, y, width, height and the
 // minimum/maximum depth 0.0f/1.0f), submits the viewport through the
@@ -67,6 +82,23 @@ int Camera::UpdateViewport() {
     heightWidthRatio = (float)viewport[3] / (float)viewport[2];
     projectionChangeFrames = Owner()->frameModulus + 1;
     viewportClearFrames = Owner()->frameModulus + 1;
+    return 1;
+}
+
+// If +0x1cc is set, passes the rectangle at +0x1a0 (x, y, width, height) to
+// the owner's slot 12, then calls the non-virtual 0x0042e8e0.
+int Camera::RenderPre3D() {
+    if (viewportClearFrames) {
+        CameraRect rect;
+        int x = viewport[0];
+        int y = viewport[1];
+        rect.left = x;
+        rect.top = y;
+        rect.right = x + viewport[2];
+        rect.bottom = y + viewport[3];
+        Owner()->Clear(&rect, 0);
+    }
+    ReapplyDefaultLimits();
     return 1;
 }
 
@@ -121,23 +153,6 @@ int Camera::Tick(float frameTime) {
         }
         UpdateMatrices();
     }
-    return 1;
-}
-
-// If +0x1cc is set, passes the rectangle at +0x1a0 (x, y, width, height) to
-// the owner's slot 12, then calls the non-virtual 0x0042e8e0.
-int Camera::RenderPre3D() {
-    if (viewportClearFrames) {
-        CameraRect rect;
-        int x = viewport[0];
-        int y = viewport[1];
-        rect.left = x;
-        rect.top = y;
-        rect.right = x + viewport[2];
-        rect.bottom = y + viewport[3];
-        Owner()->Clear(&rect, 0);
-    }
-    ReapplyDefaultLimits();
     return 1;
 }
 
@@ -322,18 +337,6 @@ void Camera::UpdateMatrices() {
     focalLength = (float)viewport[2] * 0.5f / (float)tan((float)(fieldOfView * 0.5f) * 0.017453290f);
 }
 
-// 0x0042f090: only when no child handled the GameObject search does it
-// consult 0x0043caa0; a nonzero answer runs slot 27.
-int Camera::OnControlPress(ControlEvent* event, InputButtonState* entry) {
-    if (!GameObject::OnControlPress(event, entry)) {
-        if (TestInputEvent(DIK_SYSRQ, 0, event, kModifierNone)) {
-            TakeScreenshot();
-            return 1;
-        }
-    }
-    return 0;
-}
-
 // Destructor core 0x0042f020: Camera vptr, close the +0x1e4 file if any, then
 // the GameObject destructor. VC6 also emits the scalar deleting wrapper
 // 0x0042e4e0 (Camera slot 0).
@@ -348,19 +351,16 @@ void Camera::Disable() {
     GameObject::Disable();
 }
 
-// 0x0042e500: after the GameObject version, 0x0042e550 must succeed or the
-// camera releases itself and returns 0; otherwise slot 28 runs and, when
-// bit 0 is set, the owner is handed the camera.
-GameObject* Camera::SetRenderContext(void* context) {
-    GameObject::SetRenderContext(context);
-    if (!UpdateViewport()) {
-        Release();
-        return 0;
+// 0x0042f090: only when no child handled the GameObject search does it
+// consult 0x0043caa0; a nonzero answer runs slot 27.
+int Camera::OnControlPress(ControlEvent* event, InputButtonState* entry) {
+    if (!GameObject::OnControlPress(event, entry)) {
+        if (TestInputEvent(DIK_SYSRQ, 0, event, kModifierNone)) {
+            TakeScreenshot();
+            return 1;
+        }
     }
-    UpdateMatrices();
-    if (isEnabled)
-        Owner()->SetCamera(this);
-    return this;
+    return 0;
 }
 
 // 0x0042f0e0. The width is converted as unsigned and the height compared
