@@ -56,53 +56,6 @@ ParticleManager::~ParticleManager()
         indexBufferObject->Release();
 }
 
-int ParticleManager::AddParticle(float age, const ParticleVec3* position, int frame, float size,
-                                 float lifetime, float growth, unsigned int flags, int color)
-{
-    if (activeCount != 1000) {
-        particles[activeCount]->age = age;
-        particles[activeCount]->position = *position;
-        particles[activeCount]->frame = frame;
-        particles[activeCount]->size = size;
-        particles[activeCount]->lifetime = lifetime;
-        particles[activeCount]->growth = growth;
-        particles[activeCount]->flags = flags;
-        particles[activeCount]->color = color;
-        activeCount++;
-        return 1;
-    }
-    return 0;
-}
-
-int ParticleManager::Tick(float dt)
-{
-    if (g_TrackGame->paused)
-        return 1;
-    float ms = dt * 1000.0f;
-    for (int i = 0; i < activeCount; i++) {
-        Particle** slot = &particles[i];
-        (*slot)->age += ms;
-        Particle* particle = *slot;
-        if (particle->age > particle->lifetime) {
-            *slot = particles[activeCount - 1];
-            particles[activeCount - 1] = particle;
-            activeCount--;
-        } else {
-            if (particle->flags & Particle::Grow)
-                particle->size += dt * particle->growth;
-            particle = *slot;
-            if (particle->flags & Particle::IntegratePosition) {
-                particle->position += particle->velocity * dt;
-            }
-            particle = *slot;
-            if (particle->flags & Particle::ApplyGravity) {
-                particle->velocity += gravity * dt;
-            }
-        }
-    }
-    return 1;
-}
-
 ParticleManager* ParticleManager::Create(int parentArg, TextureMapManager* textures,
                                          const char* textureName, LightManager* lights)
 {
@@ -225,6 +178,53 @@ ParticleManager* ParticleManager::Create(int parentArg, TextureMapManager* textu
     cornerNormals[3] = ParticleNormalize(ParticleVec3(-1.0f, -1.0f, 0.25f));
     lightManager = lights;
     return this;
+}
+
+int ParticleManager::AddParticle(float age, const ParticleVec3* position, int frame, float size,
+                                 float lifetime, float growth, unsigned int flags, int color)
+{
+    if (activeCount != 1000) {
+        particles[activeCount]->age = age;
+        particles[activeCount]->position = *position;
+        particles[activeCount]->frame = frame;
+        particles[activeCount]->size = size;
+        particles[activeCount]->lifetime = lifetime;
+        particles[activeCount]->growth = growth;
+        particles[activeCount]->flags = flags;
+        particles[activeCount]->color = color;
+        activeCount++;
+        return 1;
+    }
+    return 0;
+}
+
+int ParticleManager::Tick(float dt)
+{
+    if (g_TrackGame->paused)
+        return 1;
+    float ms = dt * 1000.0f;
+    for (int i = 0; i < activeCount; i++) {
+        Particle** slot = &particles[i];
+        (*slot)->age += ms;
+        Particle* particle = *slot;
+        if (particle->age > particle->lifetime) {
+            *slot = particles[activeCount - 1];
+            particles[activeCount - 1] = particle;
+            activeCount--;
+        } else {
+            if (particle->flags & Particle::Grow)
+                particle->size += dt * particle->growth;
+            particle = *slot;
+            if (particle->flags & Particle::IntegratePosition) {
+                particle->position += particle->velocity * dt;
+            }
+            particle = *slot;
+            if (particle->flags & Particle::ApplyGravity) {
+                particle->velocity += gravity * dt;
+            }
+        }
+    }
+    return 1;
 }
 
 int CompareParticleDepth(const void* a, const void* b)

@@ -4,7 +4,6 @@
 #include "ParticleEmitters.h"
 #include "math/FastMath.h"
 
-
 DustParticleEmitter::DustParticleEmitter(int flags) : GameObject(flags)
 {
     firstUpdate = 1;
@@ -39,18 +38,6 @@ int DustParticleEmitter::Create(void* context, ParticleManager* m)
     }
     Release();
     return 0;
-}
-
-void DustParticleEmitter::SetPosition(ParticleVec3 p, float i)
-{
-    previousPosition = position;
-    position = p;
-    intensity = i;
-}
-
-void DustParticleEmitter::SetColor(unsigned char r, unsigned char g, int b)
-{
-    color = (r << 16) | (g << 8) | (b & 0xff);
 }
 
 // 0x004b8ab0.  Spawns dust along the segment the emitter moved this tick; the spacing and the
@@ -106,4 +93,16 @@ int DustParticleEmitter::Tick(float dt)
         previousSpeed = speed;
     }
     return 1;
+}
+
+void DustParticleEmitter::SetPosition(ParticleVec3 p, float i)
+{
+    previousPosition = position;
+    position = p;
+    intensity = i;
+}
+
+void DustParticleEmitter::SetColor(unsigned char r, unsigned char g, int b)
+{
+    color = (r << 16) | (g << 8) | (b & 0xff);
 }

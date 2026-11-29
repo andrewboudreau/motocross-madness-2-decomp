@@ -4,7 +4,6 @@
 #include "ParticleEmitters.h"
 #include <stdlib.h>
 
-
 SparkParticleEmitter::SparkParticleEmitter(int flags) : GameObject(flags)
 {
     int i;
@@ -50,12 +49,6 @@ int SparkParticleEmitter::Create(void* context, ParticleManager* m)
     }
     Release();
     return 0;
-}
-
-void SparkParticleEmitter::SetPosition(ParticleVec3 p)
-{
-    previousPosition = position;
-    position = p;
 }
 
 // 0x004b99a0.  Like DirtChunk, but fires once while burstPending is set and then switches itself off.
@@ -120,4 +113,10 @@ int SparkParticleEmitter::Tick(float dt)
         idleTime = 0;
     }
     return 1;
+}
+
+void SparkParticleEmitter::SetPosition(ParticleVec3 p)
+{
+    previousPosition = position;
+    position = p;
 }

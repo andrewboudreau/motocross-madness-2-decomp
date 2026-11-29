@@ -5,7 +5,6 @@
 #include <stdlib.h>
 #include "math/FastMath.h"
 
-
 SteamParticleEmitter::SteamParticleEmitter(int flags) : GameObject(flags)
 {
     int i;
@@ -50,37 +49,6 @@ int SteamParticleEmitter::Create(void* context, ParticleManager* m)
     return 0;
 }
 
-void SteamParticleEmitter::SetPosition(ParticleVec3 p)
-{
-    previousPosition = position;
-    position = p;
-}
-
-void SteamParticleEmitter::Restart()
-{
-    pulseActive = 1;
-    pulseTimeLeft = pulseDuration;
-    emitting = 1;
-}
-
-void SteamParticleEmitter::Burst()
-{
-    pulseTimeLeft = 0.0001f;
-    pulseActive = 1;
-    bursting = 1;
-}
-
-void SteamParticleEmitter::StopEmitting()
-{
-    emitting = 0;
-    previousPosition = position;
-}
-
-void SteamParticleEmitter::SetColor(unsigned char r, unsigned char g, int b)
-{
-    color = (r << 16) | (g << 8) | (b & 0xff);
-}
-
 // 0x004ba070.  Emits a trail of puffs between the previous and the current position each tick.
 int SteamParticleEmitter::Tick(float dt)
 {
@@ -122,4 +90,35 @@ int SteamParticleEmitter::Tick(float dt)
         }
     }
     return 1;
+}
+
+void SteamParticleEmitter::SetPosition(ParticleVec3 p)
+{
+    previousPosition = position;
+    position = p;
+}
+
+void SteamParticleEmitter::Restart()
+{
+    pulseActive = 1;
+    pulseTimeLeft = pulseDuration;
+    emitting = 1;
+}
+
+void SteamParticleEmitter::Burst()
+{
+    pulseTimeLeft = 0.0001f;
+    pulseActive = 1;
+    bursting = 1;
+}
+
+void SteamParticleEmitter::StopEmitting()
+{
+    emitting = 0;
+    previousPosition = position;
+}
+
+void SteamParticleEmitter::SetColor(unsigned char r, unsigned char g, int b)
+{
+    color = (r << 16) | (g << 8) | (b & 0xff);
 }

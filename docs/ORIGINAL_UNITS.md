@@ -130,6 +130,10 @@ near miss's float-to-int rounding in the game. For this reason
 | `GUIManager.cpp` | `src/reconstructed/GUIManager.cpp` | `D:\aardvark\VC\krusty2\GUIManager.cpp`. CopyScreenToTexture `0x00486170` and SetPointerDevice `0x00488120` moved in from their samples, in retail order; not exact. 102 cases exact. |
 | `ResourceManager.cpp` | `src/reconstructed/ResourceManager.cpp` | `D:\aardvark\VC\krusty2\ResourceManager.cpp` (`__FILE__` `0x00572b64`). AddArchive `0x004e9030` moved in from its sample, in retail order; not exact. |
 | `recorder.cpp` | `src/reconstructed/Recorder.cpp` | `D:\aardvark\VC\krusty2\recorder.cpp`. The worker thread `0x004e6f80` (first in the unit) and slot 10 `Tick` `0x004e7d60` moved in from their samples, in retail order; not exact. 12 cases exact. The file keeps its old spelling for now. |
+| `BlockAllocator.cpp` | `src/reconstructed/BlockAllocator.cpp` | `D:ardvark\VC\krusty2\BlockAllocator.cpp` (`0x00568264`, loaded by AllocateBlock `0x00424079` and Clear `0x004240d8`; confirmed). The range `0x00423f70..0x0042413b`, between GR_BitString.cpp and bmpfile.cpp's ReadBitmap `0x00424140`, is strong inference. All seven functions are exact in the linked game and in retail order (the destructor `0x00423fb0` moved up after the constructor). |
+| `Particles.cpp` | `src/krusty2/effects/Particles.cpp` | `D:ardvark\VC\krusty2\Particles.cpp` (`0x0056fa00`, loaded twice by Create `0x004ba4d0`; confirmed). ParticleManager `0x004ba390..0x004bb61f`; `Create` moved ahead of `AddParticle` and `Tick`, so the file is in retail order. `Render3D` `0x004bac60` stays in `samples/physics/effects/ParticleRender.cpp` (`/QIfist`, see below). 7 cases exact. |
+| unnamed (BaseObject, `0x00405120..0x0040518f`) | `src/reconstructed/BaseObject.cpp` | No `__FILE__` anchor; the file is named for its class (provisional). A separate unit by strong inference: the code sits between BackgroundImage.cpp's pick-any COMDATs (`0x00404e60..0x0040511f`) and Bike.cpp's first function `0x00405190`, and the vtable `0x005507c0` (COL `0x0055aa38`) lies between BackgroundImage's and Bike's (`0x0055085c`) in `.rdata`. AddRef and Release fill slots of earlier objects' vtables, so they are not pick-any copies. Already in retail order; `GetRefCount` folds to `0x00401940`. |
+| unnamed (particle emitters, `0x004b8a00..0x004b9f3f`) | `src/reconstructed/DustParticleEmitter.cpp`, `DirtChunkParticleEmitter.cpp`, `DirtSprayParticleEmitter.cpp`, `SparkParticleEmitter.cpp` | No `__FILE__` anchor (UNATTRIBUTED.md's `ParticleEmitter.cpp` is provisional). One unit by strong inference: a single kVec3 `_$E` set `0x004b9e00..0x004b9f3f` closes all four classes, which are not in alphabetical order, between Parser.cpp and Particles.cpp. Still four repo files; merging them (with `samples/physics/effects/EmitterVec3Constants.cpp`) is open. Each file is in retail order (Dust and Spark `Tick` moved ahead of `SetPosition`/`SetColor`); the shared `Create` fold `0x004ba040` lies in SteamParticleEmitter's span. 23 cases exact. SteamParticleEmitter (`0x004b9f40..0x004ba382`, 10 cases exact, now in retail order with `Tick` after `Create`) directly precedes ParticleManager with no unit marker; whether it heads Particles.cpp is provisional, so it has no row. |
 
 ## Definition order
 
@@ -157,6 +161,14 @@ has a comment saying so (`CollisionVec3Min`/`Max`, `VehVec3Equal`,
 their place. The order counts only functions bound inside the unit's
 main address range. Compiler-placed sections (`_$E` initializers,
 statics after their first user, pick-any COMDATs) are not source order.
-`Terrain.cpp` is still out of order (4 of 12): putting it in order would
-move file data, and `Load` and `Render3D` are sensitive to declaration
-order.
+`Terrain.cpp` now follows retail order too, with every function's bytes
+unchanged; its file data moved up before `Load` (its first user) and is
+defined in retail `.data` order (`g_terrainToggle718` `0x00574718` before
+`g_terrainQualityValue` `0x0057471c`), which swaps their two offsets in the
+object (`percmp`: those 2 differences only). The earlier blocker
+(declaration-order sensitivity of `Load` and `Render3D`) did not reproduce.
+Retail's first Terrain `.data` word `g_terrainDebugPage` `0x00574714` is
+still defined in `TerrainDrawState.cpp`. `CharacterDefaults.cpp` has no
+row and no order: all five of its functions are identical-code folds at
+`0x00464e80`/`0x00464e90` inside FollowCam.cpp's span, which carries no
+ownership evidence.

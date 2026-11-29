@@ -46,7 +46,7 @@ class TerrainCellConversionTests(unittest.TestCase):
             # identity with both actual production function bodies/relocations.
             text = source.read_text()
             first = text.index('static const TerrainVec3 kVec3Zero')
-            last = text.index('// X-axis sibling', first)
+            last = text.index('// Slot 23 (0x00508850)', first)
             extracted = output / 'query.cpp'
             extracted.write_text('#include "' + (ROOT / 'src/krusty2/broadphase/Terrain.h').as_posix()
                                  + '"\n#include "' + (ROOT / 'src/reconstructed/Griddraw.h').as_posix()

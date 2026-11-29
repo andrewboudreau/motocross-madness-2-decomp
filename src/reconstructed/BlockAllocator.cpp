@@ -14,6 +14,10 @@ BlockAllocator::BlockAllocator(unsigned int elementSize, unsigned int blockSize)
     nextElementIndex = elementsPerBlock;
 }
 
+BlockAllocator::~BlockAllocator() {
+    Clear();
+}
+
 void* BlockAllocator::Alloc() {
     void* result;
 
@@ -69,10 +73,6 @@ int BlockAllocator::AllocateBlock() {
     block->next = 0;
     reservedBytes += blockSize;
     return 1;
-}
-
-BlockAllocator::~BlockAllocator() {
-    Clear();
 }
 
 void BlockAllocator::Clear() {

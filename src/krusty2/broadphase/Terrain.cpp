@@ -30,6 +30,22 @@ float Vec3DotCall(const Vec3* a, const Vec3* b);
 #define RGBA_GETGREEN(rgb) (((rgb) >> 8) & 0xff)
 #define RGBA_GETBLUE(rgb) ((rgb) & 0xff)
 
+// 0x005057d0.  Moves `object` out of the live prefix of ownedObjectArray[] (swap with the last live
+// element, shrink the live count), keeping the pointer just behind the new end.
+void Terrain::RetireOwnedObject(BaseObject* object)
+{
+    if (ownedObjectArrayCount) {
+        for (int i = 0; i < ownedObjectArrayCount; i++) {
+            if (ownedObjectArray[i] == object) {
+                ownedObjectArrayCount--;
+                ownedObjectArray[i] = ownedObjectArray[ownedObjectArrayCount];
+                ownedObjectArray[ownedObjectArrayCount] = object;
+                return;
+            }
+        }
+    }
+}
+
 Terrain::Terrain(int flags)
     : GameObject(flags)
 {
@@ -82,22 +98,6 @@ Terrain::Terrain(int flags)
     closeUpStateSet = 0;
 }
 
-// 0x005057d0.  Moves `object` out of the live prefix of ownedObjectArray[] (swap with the last live
-// element, shrink the live count), keeping the pointer just behind the new end.
-void Terrain::RetireOwnedObject(BaseObject* object)
-{
-    if (ownedObjectArrayCount) {
-        for (int i = 0; i < ownedObjectArrayCount; i++) {
-            if (ownedObjectArray[i] == object) {
-                ownedObjectArrayCount--;
-                ownedObjectArray[i] = ownedObjectArray[ownedObjectArrayCount];
-                ownedObjectArray[ownedObjectArrayCount] = object;
-                return;
-            }
-        }
-    }
-}
-
 // Boundary declarations for Terrain::Load (tier 1 addresses, tier 3 names).
 extern TerrainQualityEntry g_terrainQualityHardware[10];        // 0x00574920 (Terrain.cpp .data)
 extern TerrainQualityEntry g_terrainQualitySoftware[10];        // 0x005749c0
@@ -115,6 +115,18 @@ static inline void ScaleTerrainVec3(TerrainVec3& v, float s)
     v.y *= s;
     v.z *= s;
 }
+
+// File data in retail .data order: 0x00574718 is defined before 0x0057471c.
+int g_terrainToggle314;
+// 0x00574718 lives in retail .data and starts at 1 (the executable image holds a 1 there);
+// a zero start makes Terrain slot 14 return before drawing anything.
+int g_terrainToggle718 = 1;
+
+TerrainQualityEntry* g_pTerrainQualityTable;
+// Retail keeps this in initialised .data (0x0057471c) holding 1: the detail
+// pass starts enabled until SelectQuality copies hasDetailPass
+// (tools/linked_data_accuracy.py, bytes 01 00 00 00).
+int g_terrainQualityValue = 1;
 
 // 0x005059d0.
 Terrain* Terrain::Load(int host, TerrainStream* stream, int loadChildren, TerrainSurfaceDesc* desc,
@@ -576,22 +588,135 @@ int Terrain::Render3D()
     return 1;
 }
 
-// 0x00507bb0.
-void Terrain::ComputeRatios()
+// 0x00507510 (Y) and 0x00507590 (Z): advance `origin` along `dir` to the plane coordinate
+// `limit` when the ray is heading toward it from the outside, then return the result by value
+// (tier 3 names: t = (limit - origin.c) / dir.c and the other two components step by t*dir).
+// Both are `inline`: retail emits these copies right after CastSegment because some of its call
+// sites were not inlined.  The early `return origin` matters: with a single return after the if, VC6 sinks the
+// `push esi` used by the struct copy into the tail block; with two return statements it
+// stays in the prologue as in retail.
+inline TerrainVec3 TerrainClipRayToPlaneY(TerrainVec3& origin, const TerrainVec3& dir, float limit)
 {
-    int drawDistance = appliedDrawDistance;
-    int focalLength = cameraFocalLength;
-    distanceRatioSq = (float)(drawDistance * drawDistance) / (focalLength * focalLength);
-    distanceRatio = (float)drawDistance / focalLength;
-    invDistanceRatioSq = 1.0f / distanceRatioSq;
-    invDistanceRatio = 1.0f / distanceRatio;
+    if (!((dir.y > 0.0f && origin.y < limit) || (dir.y < 0.0f && origin.y > limit)))
+        return origin;
+    float t = (limit - origin.y) / dir.y;
+    origin.x += t * dir.x;
+    origin.y = limit;
+    origin.z += t * dir.z;
+    return origin;
 }
 
-TerrainQualityEntry* g_pTerrainQualityTable;
-// Retail keeps this in initialised .data (0x0057471c) holding 1: the detail
-// pass starts enabled until SelectQuality copies hasDetailPass
-// (tools/linked_data_accuracy.py, bytes 01 00 00 00).
-int g_terrainQualityValue = 1;
+inline TerrainVec3 TerrainClipRayToPlaneZ(TerrainVec3& origin, const TerrainVec3& dir, float limit)
+{
+    if (!((dir.z > 0.0f && origin.z < limit) || (dir.z < 0.0f && origin.z > limit)))
+        return origin;
+    float d = limit - origin.z;
+    float t = d / dir.z;
+    origin.x += t * dir.x;
+    origin.y += t * dir.y;
+    origin.z = limit;
+    return origin;
+}
+
+// X-axis sibling of TerrainClipRayToPlaneY/Z (0x00507510 / 0x00507590): retail has no
+// out-of-line copy, every call site in CastSegment is inlined (tier 2: the same disjunction is
+// visible inline at 0x00506f6d..0x00506ffb).  Same shape as Y/Z (tier 3).
+inline TerrainVec3 TerrainClipRayToPlaneX(TerrainVec3& origin, const TerrainVec3& dir, float limit)
+{
+    if (!((dir.x > 0.0f && origin.x < limit) || (dir.x < 0.0f && origin.x > limit)))
+        return origin;
+    float d = limit - origin.x;
+    float t = d / dir.x;
+    origin.x = limit;
+    origin.y += t * dir.y;
+    origin.z += t * dir.z;
+    return origin;
+}
+
+// 0x00506e90 (tier 3 names).  Callers: SoultreePhysicsBaseObject slot 21 (0x00502632) and
+// the TerrainShadow / projected-shadow code.  The world segment is divided by gridCellSize into
+// grid space, each axis is clipped so both ends lie inside the box [0, W] x [yLo, yHi] x [0, W]
+// (W = 16 << shift; the start point is advanced along the direction, the end point along the
+// reversed direction), trivially rejected if both ends are on the outside of a face, then y and
+// z are swapped (the grid stores (x, z, height)) and the grid's slot 1 does the actual cast.
+//
+// Inline budget (VC6 SP3 /O2, measured with probes): VC6 expands inline calls breadth-first --
+// every direct call site in source order first (greedy: a callee that does not fit the remaining
+// budget is skipped, later smaller ones may still fit), then the calls inside the inlined bodies
+// (here the TerrainVec3 constructors), and the budget grows with the caller's own code size.
+// Retail inlines ClipX x4, ClipZ for the start point, and every `-dir` but the last; the
+// constructor is inlined only in the two scalings, `end - start` and the first `-dir`.
+// Exact.  The ClipX/ClipZ numerators are named locals (`d = limit - origin.c`).  That makes
+// each expanded clip cost a little more, so the end-point ClipZ no longer fits while the
+// following `-dir` sites still do.  The successful grid cast is the guarded block, which
+// leaves one `return 0` at the end that the reject test also jumps to.
+int Terrain::CastSegment(const TerrainVec3* from, const TerrainVec3* to, TerrainVec3* out,
+                         GridNode** outNode, int* outX, int* outZ)
+{
+    TerrainVec3 start = *from / gridCellSize;
+    TerrainVec3 end = *to / gridCellSize;
+    TerrainVec3 dir = end - start;
+
+    float size = (float)(16 << heightField->shift);
+    float yLo = heightField->minHeight;
+    float yHi = heightField->maxHeight;
+
+    // x slab
+    if (dir.x > 0.0f) {
+        TerrainClipRayToPlaneX(start, dir, 0.0f);
+    } else if (dir.x < 0.0f) {
+        TerrainClipRayToPlaneX(start, dir, size);
+    }
+    if (dir.x < 0.0f) {
+        TerrainClipRayToPlaneX(end, -dir, 0.0f);
+    } else if (dir.x > 0.0f) {
+        TerrainClipRayToPlaneX(end, -dir, size);
+    }
+
+    // z slab
+    if (dir.z > 0.0f) {
+        TerrainClipRayToPlaneZ(start, dir, 0.0f);
+    } else if (dir.z < 0.0f) {
+        TerrainClipRayToPlaneZ(start, dir, size);
+    }
+    if (dir.z < 0.0f) {
+        TerrainClipRayToPlaneZ(end, -dir, 0.0f);
+    } else if (dir.z > 0.0f) {
+        TerrainClipRayToPlaneZ(end, -dir, size);
+    }
+
+    // y slab
+    if (dir.y > 0.0f) {
+        TerrainClipRayToPlaneY(start, dir, yLo);
+    } else if (dir.y < 0.0f) {
+        TerrainClipRayToPlaneY(start, dir, yHi);
+    }
+    if (dir.y < 0.0f) {
+        TerrainClipRayToPlaneY(end, -dir, yLo);
+    } else if (dir.y > 0.0f) {
+        TerrainClipRayToPlaneY(end, -dir, yHi);
+    }
+
+    if ((start.x <= 0.0f && end.x <= 0.0f) || (start.x >= size && end.x >= size) ||
+        (start.z <= 0.0f && end.z <= 0.0f) || (start.z >= size && end.z >= size) ||
+        (start.y <= yLo && end.y <= yLo) || (start.y >= yHi && end.y >= yHi))
+        return 0;
+
+    float t = start.y;
+    start.y = start.z;
+    start.z = t;
+    t = end.y;
+    end.y = end.z;
+    end.z = t;
+    if (heightField->IntersectSegment(&start, &end, out, outNode, outX, outZ)) {
+        t = out->y;
+        out->y = out->z;
+        out->z = t;
+        *out *= gridCellSize;
+        return 1;
+    }
+    return 0;
+}
 
 // Slot 19 (0x00507920) and slot 22 (0x004dc4c0) are the shared "return 0" stubs.
 int Terrain::OnInputEvent(int)
@@ -671,69 +796,15 @@ Terrain::~Terrain()
     g_MemTagStack->Pop(scope);
 }
 
-int g_terrainToggle314;
-// 0x00574718 lives in retail .data and starts at 1 (the executable image holds a 1 there);
-// a zero start makes Terrain slot 14 return before drawing anything.
-int g_terrainToggle718 = 1;
-
-// Slot 23 (0x00508850): debug key handler.  The three TestInputEvent kinds 0x43, 2 and 3
-// each flip one toggle and return 1 (tier 3 semantics).
-int Terrain::OnControlPress(ControlEvent* event, InputButtonState*)
+// 0x00507bb0.
+void Terrain::ComputeRatios()
 {
-    if (TestInputEvent(DIK_F9, 0, event, 0x80)) {
-        g_terrainToggle314 = 1 - g_terrainToggle314;
-        if (g_terrainToggle314)
-            // rep movsd of 0x88 dwords, vptr included: a byte copy of the camera.
-            memcpy(&g_terrainSharedState, ((TerrainHost*)renderContext)->sharedState, sizeof(PCCamera));
-        return 1;
-    }
-    if (TestInputEvent(DIK_1, 0, event, 0x80)) {
-        if (g_terrainQualityValue && canSinglePassDual) {
-            lowestQualityOverride = 1 - lowestQualityOverride;
-            if (lowestQualityOverride) {
-                qualityParamA = g_pTerrainQualityTable[9].closeUpDetailLimit;
-                return 1;
-            }
-            qualityParamA = g_pTerrainQualityTable[qualityIndex].closeUpDetailLimit;
-        }
-        g_terrainQualityValue = 1 - g_terrainQualityValue;
-        return 1;
-    }
-    if (TestInputEvent(DIK_2, 0, event, 0x80)) {
-        g_terrainToggle718 = 1 - g_terrainToggle718;
-        return 1;
-    }
-    return 0;
-}
-
-// 0x00507510 (Y) and 0x00507590 (Z): advance `origin` along `dir` to the plane coordinate
-// `limit` when the ray is heading toward it from the outside, then return the result by value
-// (tier 3 names: t = (limit - origin.c) / dir.c and the other two components step by t*dir).
-// Both are `inline`: retail emits these copies right after CastSegment because some of its call
-// sites were not inlined.  The early `return origin` matters: with a single return after the if, VC6 sinks the
-// `push esi` used by the struct copy into the tail block; with two return statements it
-// stays in the prologue as in retail.
-inline TerrainVec3 TerrainClipRayToPlaneY(TerrainVec3& origin, const TerrainVec3& dir, float limit)
-{
-    if (!((dir.y > 0.0f && origin.y < limit) || (dir.y < 0.0f && origin.y > limit)))
-        return origin;
-    float t = (limit - origin.y) / dir.y;
-    origin.x += t * dir.x;
-    origin.y = limit;
-    origin.z += t * dir.z;
-    return origin;
-}
-
-inline TerrainVec3 TerrainClipRayToPlaneZ(TerrainVec3& origin, const TerrainVec3& dir, float limit)
-{
-    if (!((dir.z > 0.0f && origin.z < limit) || (dir.z < 0.0f && origin.z > limit)))
-        return origin;
-    float d = limit - origin.z;
-    float t = d / dir.z;
-    origin.x += t * dir.x;
-    origin.y += t * dir.y;
-    origin.z = limit;
-    return origin;
+    int drawDistance = appliedDrawDistance;
+    int focalLength = cameraFocalLength;
+    distanceRatioSq = (float)(drawDistance * drawDistance) / (focalLength * focalLength);
+    distanceRatio = (float)drawDistance / focalLength;
+    invDistanceRatioSq = 1.0f / distanceRatioSq;
+    invDistanceRatio = 1.0f / distanceRatio;
 }
 
 // The four per-file vector constants (0x00689ff8, 0x0068a028, 0x0068a058,
@@ -983,101 +1054,31 @@ void Terrain::QueryGround(TerrainVec3* pos, TerrainVec3* normal, int flatShaded,
     }
 }
 
-// X-axis sibling of TerrainClipRayToPlaneY/Z (0x00507510 / 0x00507590): retail has no
-// out-of-line copy, every call site in CastSegment is inlined (tier 2: the same disjunction is
-// visible inline at 0x00506f6d..0x00506ffb).  Same shape as Y/Z (tier 3).
-inline TerrainVec3 TerrainClipRayToPlaneX(TerrainVec3& origin, const TerrainVec3& dir, float limit)
+// Slot 23 (0x00508850): debug key handler.  The three TestInputEvent kinds 0x43, 2 and 3
+// each flip one toggle and return 1 (tier 3 semantics).
+int Terrain::OnControlPress(ControlEvent* event, InputButtonState*)
 {
-    if (!((dir.x > 0.0f && origin.x < limit) || (dir.x < 0.0f && origin.x > limit)))
-        return origin;
-    float d = limit - origin.x;
-    float t = d / dir.x;
-    origin.x = limit;
-    origin.y += t * dir.y;
-    origin.z += t * dir.z;
-    return origin;
-}
-
-// 0x00506e90 (tier 3 names).  Callers: SoultreePhysicsBaseObject slot 21 (0x00502632) and
-// the TerrainShadow / projected-shadow code.  The world segment is divided by gridCellSize into
-// grid space, each axis is clipped so both ends lie inside the box [0, W] x [yLo, yHi] x [0, W]
-// (W = 16 << shift; the start point is advanced along the direction, the end point along the
-// reversed direction), trivially rejected if both ends are on the outside of a face, then y and
-// z are swapped (the grid stores (x, z, height)) and the grid's slot 1 does the actual cast.
-//
-// Inline budget (VC6 SP3 /O2, measured with probes): VC6 expands inline calls breadth-first --
-// every direct call site in source order first (greedy: a callee that does not fit the remaining
-// budget is skipped, later smaller ones may still fit), then the calls inside the inlined bodies
-// (here the TerrainVec3 constructors), and the budget grows with the caller's own code size.
-// Retail inlines ClipX x4, ClipZ for the start point, and every `-dir` but the last; the
-// constructor is inlined only in the two scalings, `end - start` and the first `-dir`.
-// Exact.  The ClipX/ClipZ numerators are named locals (`d = limit - origin.c`).  That makes
-// each expanded clip cost a little more, so the end-point ClipZ no longer fits while the
-// following `-dir` sites still do.  The successful grid cast is the guarded block, which
-// leaves one `return 0` at the end that the reject test also jumps to.
-int Terrain::CastSegment(const TerrainVec3* from, const TerrainVec3* to, TerrainVec3* out,
-                         GridNode** outNode, int* outX, int* outZ)
-{
-    TerrainVec3 start = *from / gridCellSize;
-    TerrainVec3 end = *to / gridCellSize;
-    TerrainVec3 dir = end - start;
-
-    float size = (float)(16 << heightField->shift);
-    float yLo = heightField->minHeight;
-    float yHi = heightField->maxHeight;
-
-    // x slab
-    if (dir.x > 0.0f) {
-        TerrainClipRayToPlaneX(start, dir, 0.0f);
-    } else if (dir.x < 0.0f) {
-        TerrainClipRayToPlaneX(start, dir, size);
+    if (TestInputEvent(DIK_F9, 0, event, 0x80)) {
+        g_terrainToggle314 = 1 - g_terrainToggle314;
+        if (g_terrainToggle314)
+            // rep movsd of 0x88 dwords, vptr included: a byte copy of the camera.
+            memcpy(&g_terrainSharedState, ((TerrainHost*)renderContext)->sharedState, sizeof(PCCamera));
+        return 1;
     }
-    if (dir.x < 0.0f) {
-        TerrainClipRayToPlaneX(end, -dir, 0.0f);
-    } else if (dir.x > 0.0f) {
-        TerrainClipRayToPlaneX(end, -dir, size);
+    if (TestInputEvent(DIK_1, 0, event, 0x80)) {
+        if (g_terrainQualityValue && canSinglePassDual) {
+            lowestQualityOverride = 1 - lowestQualityOverride;
+            if (lowestQualityOverride) {
+                qualityParamA = g_pTerrainQualityTable[9].closeUpDetailLimit;
+                return 1;
+            }
+            qualityParamA = g_pTerrainQualityTable[qualityIndex].closeUpDetailLimit;
+        }
+        g_terrainQualityValue = 1 - g_terrainQualityValue;
+        return 1;
     }
-
-    // z slab
-    if (dir.z > 0.0f) {
-        TerrainClipRayToPlaneZ(start, dir, 0.0f);
-    } else if (dir.z < 0.0f) {
-        TerrainClipRayToPlaneZ(start, dir, size);
-    }
-    if (dir.z < 0.0f) {
-        TerrainClipRayToPlaneZ(end, -dir, 0.0f);
-    } else if (dir.z > 0.0f) {
-        TerrainClipRayToPlaneZ(end, -dir, size);
-    }
-
-    // y slab
-    if (dir.y > 0.0f) {
-        TerrainClipRayToPlaneY(start, dir, yLo);
-    } else if (dir.y < 0.0f) {
-        TerrainClipRayToPlaneY(start, dir, yHi);
-    }
-    if (dir.y < 0.0f) {
-        TerrainClipRayToPlaneY(end, -dir, yLo);
-    } else if (dir.y > 0.0f) {
-        TerrainClipRayToPlaneY(end, -dir, yHi);
-    }
-
-    if ((start.x <= 0.0f && end.x <= 0.0f) || (start.x >= size && end.x >= size) ||
-        (start.z <= 0.0f && end.z <= 0.0f) || (start.z >= size && end.z >= size) ||
-        (start.y <= yLo && end.y <= yLo) || (start.y >= yHi && end.y >= yHi))
-        return 0;
-
-    float t = start.y;
-    start.y = start.z;
-    start.z = t;
-    t = end.y;
-    end.y = end.z;
-    end.z = t;
-    if (heightField->IntersectSegment(&start, &end, out, outNode, outX, outZ)) {
-        t = out->y;
-        out->y = out->z;
-        out->z = t;
-        *out *= gridCellSize;
+    if (TestInputEvent(DIK_2, 0, event, 0x80)) {
+        g_terrainToggle718 = 1 - g_terrainToggle718;
         return 1;
     }
     return 0;
