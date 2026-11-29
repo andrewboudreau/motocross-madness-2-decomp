@@ -129,17 +129,25 @@ block pointer derived from x, only the lower row's induction bias and spill diff
 `return 1`, ebp is pushed after the palette checks as in retail; only the
 post-loop reload of the source stride and width comes in the other order).
 
-`0x004d0d40` is inline assembly (frame pointer, dead `mov eax, 0`,
-`push ebp` inside the loop, `ebp` used as the loop counter) and is out of scope. The palette-index
+`0x004d0d40` `Convert555To8Fast` is inline assembly (frame pointer, dead `mov eax, 0`,
+`push ebp` inside the loop, `ebp` used as the loop counter) and is exact, 242/242, as a
+compiled `groups = width / 8` prologue and one `__asm` block
+([INLINE_ASM.md](INLINE_ASM.md)). The palette-index
 converters `0x004d0aa0`/`0x004d0b90`/`0x004d0c40` (24-bit, 565, 555) dither
 through `0x004cf2a0` when asked and otherwise map through the 555-to-index
 and 565-to-index tables `0x004de280`/`0x004de290`.
 
-Not reconstructed: the halvers `0x004ce5f0` and `0x004cea10`, inline assembly
-by strong inference (the only `push ebp; mov ebp, esp` frames among the unit's
-halvers; their pixel loops accumulate into a zeroed argument slot in memory,
-`mov [ebp+0x1c], 0; add [ebp+0x1c], ebx; ...`, and count down `dec [ebp+0x24]`,
-which VC6 `/O2` does not emit for C locals). The ditherer `0x004cf2a0`
+The halvers `0x004ce5f0` `Halve555` (364/1055 strict) and `0x004cea10` `Halve565`
+(367/1055) are near misses with their packed (filter & 1) pixel loop as `__asm`
+(the only `push ebp; mov ebp, esp` frames among the unit's halvers; the loops
+accumulate into a zeroed local in memory, `mov [ebp+0x1c], 0; add [ebp+0x1c], ebx;
+...`, and count down `dec [ebp+0x24]`, which VC6 `/O2` does not emit for C
+locals). The compiled C around the loop matches; VC6 gives `sum` and `count`
+each other's dead argument slot, and the keyed and plain paths allocate
+registers differently (the C packed loop scored 43 and 42). The keyed and plain
+paths are compiled C (three `cdq; idiv`, folded `count` constants, key reloads,
+`unsigned short` masking); see [INLINE_ASM.md](INLINE_ASM.md) for the evidence
+and the forms tried. The ditherer `0x004cf2a0`
 (Floyd-Steinberg over two 16.16 error rows, 0x00689a6c..0x00689a74) is a
 near miss in the unit (534 of 566
 instructions aligned, 276 of 1759 strict: the abs() intrinsic, quantized
@@ -253,7 +261,7 @@ assignments (`red = ...; count = 1;`) is unchanged (280); the block pointer
 derived from x inside the loop (`top = sourceRow + x * 2`, as the 8888
 halver does) gives 38/503.
 
-Halve8 (0x004cee30, 1133 bytes; candidate 1133, 1129 of 1133 strict): the palette-index halver. The search for the magenta
+Halve8 (0x004cee30, 1133 bytes; candidate 1133, 1129 of 1133 strict): the palette-index halver. It has none of the asm markers of Halve555/Halve565: it uses an esp frame (`sub esp, 0x48`, no `push ebp; mov ebp, esp`), and it has no accumulators in memory and no `dec dword ptr` counter. The search for the magenta
 entry, both block loops, the key test and the >= 2 rule match, and nested ifs
 reproduce retail's single `return 0` block. The keyed and plain loops are an
 if/else with one `return 1` after it: with a `return 1` after the keyed loop

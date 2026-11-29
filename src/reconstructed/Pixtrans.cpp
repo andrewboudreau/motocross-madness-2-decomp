@@ -227,11 +227,17 @@ int Halve1555(void* destination, void* source, int width, int height, int destin
     return 1;
 }
 
-// 0x004ce5f0. Not exact (43 of 1055 bytes, 1030 compiled: the packed (filter & 1) inner loop is
-// inline assembly in retail, which keeps its accumulator in sourceStride's argument
-// slot and gives the whole body an ebp frame, so every other path allocates its
-// registers differently). Moved in from src/bringup/Group0_Pixtrans.cpp; checked
-// differentially (tools/emu_cases/halve555.py).
+// 0x004ce5f0. Not exact (364 of 1055 bytes, 1033 compiled). The packed (filter & 1)
+// inner loop is retail inline assembly (docs/INLINE_ASM.md): retail accumulates
+// with `mov dword ptr [ebp+0x1c], 0` / `add [ebp+0x1c], reg` in a local VC6 homed in
+// sourceStride's dead argument slot, counts with `dec dword ptr [ebp+0x24]`, and
+// the asm forces the ebp frame for the whole body. The row setup and advance
+// around it are compiled C and match. Remaining: VC6 swaps the dead slots of
+// `sum` and `count` (8 bytes; declaration order and scope do not move them), and
+// the compiled keyed and plain paths allocate registers differently (keyed:
+// `from` in edx and the key reloaded as a word; plain: 16-bit loads of a..d).
+// Moved in from src/bringup/Group0_Pixtrans.cpp; checked differentially
+// (tools/emu_cases/halve555.py).
 // Halves 555 pixels. Halve565 shares this shape; only the channel layout differs.
 // `filter` selects one of three paths:
 //   bit 0: a packed path that adds two horizontally adjacent pixels of two
@@ -246,26 +252,66 @@ int Halve555(void* destination, void* source, int width, int height, int destina
              int sourceStride, int filter, unsigned short key)
 {
     if (filter & 1) {
+        int below = sourceStride * 2;
         unsigned short* sourceRow = (unsigned short*)source;
         unsigned short* row = (unsigned short*)destination;
         for (int y = 0; y < height; y++) {
+            int count = height; // retail counts with height here
             unsigned short* from = sourceRow;
             unsigned short* to = row;
-            int count = height; // retail counts with height here
-            do {
-                unsigned int top = *(unsigned int*)from;
-                unsigned int topLow = top & 0xffff, topHigh = top >> 16;
-                unsigned int sum = ((topHigh << 15) & 0x1f00000) + ((topLow & 0x3e0) << 15)
-                                 + (topHigh & 0x7c1f) + (topLow & 0x7c1f);
-                unsigned int bottom = *(unsigned int*)(from + sourceStride);
-                unsigned int bottomLow = bottom & 0xffff, bottomHigh = bottom >> 16;
-                sum += ((bottomHigh << 15) & 0x1f00000) + ((bottomLow & 0x3e0) << 15)
-                     + (bottomHigh & 0x7c1f) + (bottomLow & 0x7c1f);
-                sum >>= 2;
-                *to = (unsigned short)((sum & 0x7c1f) + ((sum >> 15) & 0x3e0));
-                from += 2;
-                to++;
-            } while (--count);
+            unsigned int sum;
+            __asm {
+                mov esi, from
+                mov edi, to
+            nextPixel:
+                mov eax, [esi]          ; the upper pair, green moved above red/blue
+                mov sum, 0
+                mov ecx, eax
+                shr eax, 16
+                and ecx, 0xffff
+                mov edx, ecx
+                mov ebx, eax
+                shl ebx, 15
+                and edx, 0x3e0
+                shl edx, 15
+                and ebx, 0x1f00000
+                and eax, 0x7c1f
+                add sum, ebx
+
+                and ecx, 0x7c1f
+                add sum, edx
+                add esi, below
+                add sum, eax
+                mov eax, [esi]          ; the lower pair
+                add sum, ecx
+                mov ecx, eax
+                shr eax, 16
+                and ecx, 0xffff
+                mov edx, ecx
+                mov ebx, eax
+                shl ebx, 15
+                and edx, 0x3e0
+                shl edx, 15
+                and ebx, 0x1f00000
+                and eax, 0x7c1f
+                add ebx, sum
+                and ecx, 0x7c1f
+                add ebx, edx
+                add ebx, eax
+                sub esi, below
+                add ebx, ecx
+                shr ebx, 2              ; the average, green moved back
+                mov eax, ebx
+                and eax, 0x7c1f
+                shr ebx, 15
+                and ebx, 0x3e0
+                add eax, ebx
+                mov [edi], ax
+                add esi, 4
+                add edi, 2
+                dec count
+                jne nextPixel
+            }
             sourceRow += sourceStride * 2;
             row += destinationStride;
         }
@@ -341,34 +387,74 @@ int Halve555(void* destination, void* source, int width, int height, int destina
     return 1;
 }
 
-// 0x004cea10. Not exact (42 of 1055 bytes, 1027 compiled; the same inline-assembly packed loop as
-// Halve555). Moved in from src/bringup/Group0_Pixtrans.cpp; checked differentially
-// (tools/emu_cases/halve565.py).
+// 0x004cea10. Not exact (367 of 1055 bytes, 1033 compiled; the same inline-assembly
+// packed loop and the same remaining differences as Halve555). Moved in from
+// src/bringup/Group0_Pixtrans.cpp; checked differentially (tools/emu_cases/halve565.py).
 // Halves 565 pixels; the same three paths as Halve555.
 int Halve565(void* destination, void* source, int width, int height, int destinationStride,
              int sourceStride, int filter, unsigned short key)
 {
     if (filter & 1) {
+        int below = sourceStride * 2;
         unsigned short* sourceRow = (unsigned short*)source;
         unsigned short* row = (unsigned short*)destination;
         for (int y = 0; y < height; y++) {
+            int count = height; // retail counts with height here
             unsigned short* from = sourceRow;
             unsigned short* to = row;
-            int count = height; // retail counts with height here
-            do {
-                unsigned int top = *(unsigned int*)from;
-                unsigned int topLow = top & 0xffff, topHigh = top >> 16;
-                unsigned int sum = ((topHigh << 15) & 0x3f00000) + ((topLow & 0x7e0) << 15)
-                                 + (topHigh & 0xf81f) + (topLow & 0xf81f);
-                unsigned int bottom = *(unsigned int*)(from + sourceStride);
-                unsigned int bottomLow = bottom & 0xffff, bottomHigh = bottom >> 16;
-                sum += ((bottomHigh << 15) & 0x3f00000) + ((bottomLow & 0x7e0) << 15)
-                     + (bottomHigh & 0xf81f) + (bottomLow & 0xf81f);
-                sum >>= 2;
-                *to = (unsigned short)((sum & 0xf81f) + ((sum >> 15) & 0x7e0));
-                from += 2;
-                to++;
-            } while (--count);
+            unsigned int sum;
+            __asm {
+                mov esi, from
+                mov edi, to
+            nextPixel:
+                mov eax, [esi]          ; the upper pair, green moved above red/blue
+                mov sum, 0
+                mov ecx, eax
+                shr eax, 16
+                and ecx, 0xffff
+                mov edx, ecx
+                mov ebx, eax
+                shl ebx, 15
+                and edx, 0x7e0
+                shl edx, 15
+                and ebx, 0x3f00000
+                and eax, 0xf81f
+                add sum, ebx
+
+                and ecx, 0xf81f
+                add sum, edx
+                add esi, below
+                add sum, eax
+                mov eax, [esi]          ; the lower pair
+                add sum, ecx
+                mov ecx, eax
+                shr eax, 16
+                and ecx, 0xffff
+                mov edx, ecx
+                mov ebx, eax
+                shl ebx, 15
+                and edx, 0x7e0
+                shl edx, 15
+                and ebx, 0x3f00000
+                and eax, 0xf81f
+                add ebx, sum
+                and ecx, 0xf81f
+                add ebx, edx
+                add ebx, eax
+                sub esi, below
+                add ebx, ecx
+                shr ebx, 2              ; the average, green moved back
+                mov eax, ebx
+                and eax, 0xf81f
+                shr ebx, 15
+                and ebx, 0x7e0
+                add eax, ebx
+                mov [edi], ax
+                add esi, 4
+                add edi, 2
+                dec count
+                jne nextPixel
+            }
             sourceRow += sourceStride * 2;
             row += destinationStride;
         }
@@ -1184,45 +1270,94 @@ int Convert555To8(void* destination, void* source, int width, int height, int de
     return 1;
 }
 
-// 0x004d0d40. Not exact (2 of 242 bytes, 137 compiled: retail is unrolled inline assembly). Moved in from
-// src/bringup/Group0_Pixtrans.cpp; checked differentially
-// (tools/emu_cases/convert555_to8.py).
-// 555 pixels to palette indices through `table` (indexed by the
-// low 15 bits of each pixel), eight pixels per step. The source rows are
-// contiguous (0x004d0c40 only calls it when the source stride equals the
-// width and the width is a multiple of eight); only the destination has a
-// stride. best guess: retail's counted loops never test for a zero count
-// (width < 8 or height 0 would run away); this version simply does nothing.
-// Audited for the linked game 2026-11-11: no behavioural difference. Retail
-// is unrolled inline assembly that reads a dword (two pixels) at a time,
-// builds each four-index dword in ebx (bh/bl take the high/low pixel's index,
-// `shl ebx, 16` moves the pair up) and stores two dwords a step, so the bytes
-// land in source order as here. It preloads the next step's third and fourth
-// pixels, so its last step reads bytes 4..7 past the end of the source; that
-// read is not reproduced.
-// The size gap (51 built vs 83 retail instructions) is that assembly. This
-// version reads a dword (two pixels) at a time as retail does, which took the
-// linked masked score from 0.369 to 0.418. Packing four indices per dword
-// store, with or without retail's count-down do-while loops, was tried and
-// scored lower (0.39). Fully unrolling the eight pixels scored 0.34.
+// 0x004d0d40. Exact (242 of 242 bytes). Moved in from src/bringup/Group0_Pixtrans.cpp;
+// checked differentially (tools/emu_cases/convert555_to8.py).
+// 555 pixels to palette indices through `table` (indexed by the low 15 bits of
+// each pixel), eight pixels per step. The source rows are contiguous
+// (0x004d0c40 only calls it when the source stride equals the width and the
+// width is a multiple of eight); only the destination has a stride.
+// Retail is inline assembly after a compiled prologue (docs/INLINE_ASM.md):
+// the ebp frame, the dead `mov eax, 0` / `mov ecx, 0` (imm32 forms the
+// optimizer never emits) and `push ebp` / `mov ebp, eax` borrowing ebp as the
+// group counter single it out. The C part computes `groups` into [ebp-4];
+// VC6 homes `row` in width's dead slot and `count` in destination's.
+// Kept as retail behaves: the counted loops never test for a zero count
+// (width < 8 or height 0 would run away), and the preload of the next step's
+// third and fourth pixels reads bytes 4..7 past the end of the source.
+// The earlier C versions (dword reads, 2 of 242 strict, masked 0.418;
+// four-index dword stores with count-down loops, 0.39; fully unrolled, 0.34)
+// could not reach the asm's register use.
 void Convert555To8Fast(void* source, void* destination, int destinationStride, int width, int height,
                        unsigned char* table)
 {
-    const unsigned int* from = (const unsigned int*)source;
-    unsigned char* row = (unsigned char*)destination;
     int groups = width / 8;
-    for (int y = 0; y < height; y++) {
-        unsigned char* to = row;
-        for (int g = 0; g < groups; g++) {
-            for (int i = 0; i < 4; i++) {
-                unsigned int pair = from[i];
-                to[0] = table[pair & 0x7fff];
-                to[1] = table[(pair >> 16) & 0x7fff];
-                to += 2;
-            }
-            from += 4;
-        }
-        row += destinationStride;
+    unsigned char* row = (unsigned char*)destination;
+    int count = groups;
+    __asm {
+        mov esi, table
+        mov edi, source
+        mov eax, 0
+        mov ecx, 0
+    nextRow:
+        mov edx, row
+        mov ecx, groups
+        mov count, ecx
+        mov esi, table
+        mov eax, [edi+4]                ; preload pixels 2 and 3
+        mov ecx, [edi+4]
+        shr ecx, 16
+        and eax, 0x7fff
+        and ecx, 0x7fff
+        mov bh, [esi+ecx]
+        mov bl, [esi+eax]
+        mov eax, count
+        push ebp
+        mov ebp, eax                    ; ebp counts the groups; no locals below
+    nextGroup:
+        mov eax, [edi]                  ; pixels 0 and 1 below the preloaded pair
+        mov ecx, [edi]
+        shr ecx, 16
+        and eax, 0x7fff
+        and ecx, 0x7fff
+        shl ebx, 16
+        add edi, 8
+        mov bh, [esi+ecx]
+        mov bl, [esi+eax]
+        mov ecx, [edi+4]                ; pixels 6 and 7
+        shr ecx, 16
+        mov eax, [edi+4]
+        and ecx, 0x7fff
+        mov [edx], ebx                  ; indices 0..3
+        and eax, 0x7fff
+        add edx, 4
+        mov bh, [esi+ecx]
+        mov bl, [esi+eax]
+        mov ecx, [edi]                  ; pixels 4 and 5
+        shr ecx, 16
+        mov eax, [edi]
+        and ecx, 0x7fff
+        shl ebx, 16
+        and eax, 0x7fff
+        mov bh, [esi+ecx]
+        mov bl, [esi+eax]
+        mov ecx, [edi+12]               ; the next group's pixels 2 and 3
+        shr ecx, 16
+        mov eax, [edi+12]
+        and ecx, 0x7fff
+        mov [edx], ebx                  ; indices 4..7
+        add edx, 4
+        and eax, 0x7fff
+        mov bh, [esi+ecx]
+        add edi, 8
+        mov bl, [esi+eax]
+        dec ebp
+        jne nextGroup
+        pop ebp
+        mov edx, row
+        add edx, destinationStride
+        mov row, edx
+        dec height
+        jne nextRow
     }
 }
 

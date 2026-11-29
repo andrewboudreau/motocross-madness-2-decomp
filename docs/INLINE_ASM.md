@@ -20,6 +20,10 @@ These shapes come from the assembler, not from VC6 SP3 /O2:
 - An ebp frame in a function that has no other reason for one. An `__asm`
   block forces the frame, and VC6 then saves ebx, esi and edi when the block
   uses them.
+- `mov reg, 0` (imm32) and a dead register clear. VC6 clears with `xor`.
+- `push ebp` inside the body with ebp then used as a counter.
+- A local accumulated in memory (`mov dword ptr [ebp+N], 0; add [ebp+N], reg`)
+  or counted down in memory (`dec dword ptr [ebp+N]`) inside a hot loop.
 
 A frame alone proves nothing. Every site below also has at least one of the
 instruction markers.
@@ -33,6 +37,9 @@ instruction markers.
 | `0x004685d0` | `Game::Tick` | samples/game/GameTick.cpp | strict 683/683 | two `rdtsc`; their stamps go through `[ebp-0xc]`/`[ebp-8]` |
 | `0x00488440` | `HiResMeter::SetRenderContext` | samples/game/GameTick.cpp | strict 196/196 | two `rdtsc` around the QPC calibration wait |
 | `0x0045ff80` | `RecordExceptionInfo` | src/reconstructed/ExceptionHandler.cpp | strict 1290/1290 | `mov eax, fs:[4]` stored to a local (0x004602ef); VC6 has no FS intrinsic |
+| `0x004d0d40` | `Convert555To8Fast` | src/reconstructed/Pixtrans.cpp | strict 242/242 | dead `mov eax, 0` / `mov ecx, 0`; `push ebp; mov ebp, eax` as the group counter; locals in dead argument slots |
+| `0x004ce5f0` | `Halve555` | src/reconstructed/Pixtrans.cpp | near miss, strict 364/1055 | packed loop sums into `[ebp+0x1c]` in memory and counts `dec dword ptr [ebp+0x24]`; the only ebp frames among the halvers |
+| `0x004cea10` | `Halve565` | src/reconstructed/Pixtrans.cpp | near miss, strict 367/1055 | the same loop as Halve555 with the 565 masks |
 | `0x00461d60` | `Group5ShadowEdge::SetUp` | src/bringup/Group5_ShadowBridges.cpp | near miss, masked 21/251, aligned 83/102 | four `cmp reg, 0`; `xor edx, edx` before `idiv`; two homed copies of one floor-division block |
 
 ### TransformPoints `0x004a1b00`
@@ -119,6 +126,68 @@ SEH regions included, with each body's `fs:[4]` turned into the same
 breakpoint. `tests/test_exception_report_io.py` runs the real load on the
 host thread and checks the dumped words.
 
+### Convert555To8Fast `0x004d0d40`
+
+**Confirmed (bytes):** an ebp frame with one local and ebx/esi/edi saved; a
+compiled `width / 8` (`cdq; and edx, 7; add eax, edx; sar eax, 3`) stored to
+`[ebp-4]`; then `mov eax, 0` and `mov ecx, 0` in imm32 form, both dead, and a
+row loop whose group loop runs between `push ebp; mov ebp, eax` and `pop ebp`
+with `dec ebp; jne`. Each step reads source dwords, looks the low 15 bits up
+in the table with `bl`/`bh` and stores two index dwords.
+
+**Inferred:** the prologue is C (`groups`, `row`, `count`) and the rest is one
+`__asm` block written line for line from retail. VC6 places `row` in width's
+dead slot `[ebp+0x14]` and `count` in destination's `[ebp+0xc]`. The block keeps
+retail's behaviour: no zero-count guard, and the next step's preload reads
+bytes 4..7 past the end of the source on the last step. The C versions peaked
+at 2/242 strict.
+
+**Emu:** `convert555_to8 --compile -n 400` gives 0 mismatches at 0x27f and 0x7f.
+
+### Halve555 `0x004ce5f0` and Halve565 `0x004cea10`
+
+**Confirmed (bytes):** an ebp frame (`sub esp, 0x10`) in both, unlike the other
+halvers. The filter-bit-0 pixel loop zeroes `[ebp+0x1c]` per pixel, adds four
+masked terms of each row's dword into it (`add [ebp+0x1c], reg`), adds the
+lower row's terms in ebx, averages and stores a word, and counts with
+`dec dword ptr [ebp+0x24]; jne`. The loop moves esi down a row with
+`add esi, [ebp+0x20]` and back with `sub esi, [ebp+0x20]`.
+
+**Inferred:** that loop is an `__asm` block; the row setup and advance and the
+keyed and plain paths are compiled C. With the block in place the setup and
+row advance match byte for byte (43 and 42 strict before, 364 and 367 after).
+
+**Inferred (bytes), the keyed and plain paths are compiled C, not asm:** the
+keyed path divides with `cdq; idiv ecx` three times behind `cmp ecx, 1; jl`
+(`count >= 1`), folds the first `count++` to `mov ecx, 1`, reloads the key with
+`mov bx, [ebp+0x24]` after every branch, spills the two lower pixels as words
+and reloads them as dwords masked with `and edx, 0xffff`, and advances its rows
+with strength-reduced `lea` into dead argument slots. The plain path sums with
+`lea esi, [edi+esi+2]` and `lea eax, [eax*8+2]` and spills a pixel into the dead
+key slot. Its `mov r16` loads masked later with `and r, 0xffff` are what VC6
+emits for `unsigned short` locals (the candidate's keyed path shows the same),
+so retail's plain pixels were probably `unsigned short`. Halve565 has the same
+markers: three `idiv`, `cmp ecx, 1`, the key reloads and four `and r, 0xffff`
+in the plain path.
+
+**Remaining gap:** VC6 homes `sum` in the key slot `[ebp+0x24]` and `count` in
+sourceStride's `[ebp+0x1c]`, the reverse of retail (8 bytes). These do not move
+them: declaring them at the function top, the branch top, in the row loop,
+around `from`/`to` or in a block around the asm, `int` against `unsigned int`,
+and the asm's use count. Declaring `count` in the asm's own block loses 28
+bytes. The keyed path keeps `from` in eax where retail uses edx and loads the
+key as a dword. In the plain path, `unsigned short` pixels give retail's word
+loads but make the candidate 5 bytes longer (360/1060): VC6 still folds
+`(((red >> 5) << 5) | (green >> 5)) << 5` into masked shifts, where retail
+shifts step by step. These forms did not help either: the key as `int` or
+`short`, `from`/`to` at function scope, row pointers computed from `y`, `from`
+advanced in the `for` header, else blocks, and inline pack helpers. Splitting
+the pack as `int out = (red >> 5 << 5 | green >> 5) << 5; ... out | blue >> 5`
+scores 373, but it is not plausible source, so it is not kept.
+
+**Emu:** `halve555` and `halve565 --compile -n 400` give 0 mismatches at 0x27f
+and 0x7f; both cases cover all three filter paths.
+
 ### Group5ShadowEdge::SetUp `0x00461d60`
 
 **Confirmed (bytes):** the body has two identical floor-division blocks. Each
@@ -131,9 +200,26 @@ remainder, and stores `divisor - remainder`.
 twice. The parameters are `int*` here; `int&` gives the same bytes.
 
 **Remaining gap:** the compiled set-up keeps `this` in ecx where retail first
-copies it to eax. That changes the registers of the two products and of the
-pointer stores. Neither reordering the loads nor copying `this` into a local
-moved it.
+copies it to eax (`mov eax, ecx`, then `mov [ebp-4], eax` after the first
+load). That changes the registers of the two products and of the pointer
+stores. The set-up is compiled C, not more asm: its loads are scheduled
+between the pushes, and the registers they fill feed the following
+instructions. The strict-exact HiResMeter::SetRenderContext
+(samples/game/GameTick.cpp) has the same copy-then-home of `this`
+(`mov ebx, ecx; ... mov [ebp-4], ebx`), but there a call comes before the asm.
+
+Forms tried, masked 15..28 of 251 or 252:
+- reordered loads, or `dy` or `errorAdjDown` first;
+- a `y` local, `count == 0`, if-blocks, declarations at the top;
+- a member or non-static inline, `this->`, a point struct, a start pointer;
+- a full edge local;
+- the asm written out twice in SetUp, with C locals (20/252) or members (23/255);
+- assignment-in-test forms.
+
+`count = points[end * 2 + 1] - points[start * 2 + 1]` scores 195/251 masked,
+but only because the lengths line up: the candidate still homes ecx and
+subtracts a reload where retail subtracts the register, and aligned falls to
+82/102. It is not kept.
 
 **Emu:** `shadow_fill_triangle --compile -n 400` gives 0 mismatches at 0x27f and
 0x7f. The case drives SetUp through the fill.
@@ -168,7 +254,8 @@ The sites above are the ones the bytes support. The rest fall into four groups:
   misses. FastMath's `InitFastInvSqrtTable` 0x00460bb0 and `FastInvSqrt`
   0x00460c00 are compiled C and already strict
   ([CHARACTER_MOTION_BLEND.md](CHARACTER_MOTION_BLEND.md)). The Pixtrans
-  blitters (0x004cdf10, 0x004cf2a0, ...) are register and ordering near misses.
+  blitters (0x004cdf10, 0x004cf2a0, ...) are register and ordering near misses;
+  only Halve555, Halve565 and Convert555To8Fast (sites above) have asm markers.
 - **A separate assembler module.** The perspective span loops at 0x00548b60
   and 0x00549038 lie after the CRT and have no caller in the game. They come
   from a MASM object, not an `__asm` block, and are out of scope.

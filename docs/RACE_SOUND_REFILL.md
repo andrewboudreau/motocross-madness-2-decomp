@@ -65,6 +65,13 @@ other payload. All 26 calibration functions are checked strict in it. A compile
 through `tools.build_game.compile_source`, using the game profile and include
 inventory, must produce the same nondebug sections.
 
+## Forms tried
+
+2026-11-29: a `rest` local in the second half's looping path (as the
+other three wrap paths have) gives 802/2046. Writing `half - avail` in
+place of `rest` in the first half's looping path gives 230/2036, alone
+or with that change in the second half (237/2044).
+
 ## Functional build review
 
 `tests/test_race_sound_refill.py` extracts the definition from the unit

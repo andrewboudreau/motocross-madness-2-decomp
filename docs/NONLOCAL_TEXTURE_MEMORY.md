@@ -51,6 +51,25 @@ observed allocation/surface state agrees with retail, including retained
 resources. These are caller-body observations, not claims about which failures
 a real driver or allocator will produce.
 
+## Forms tried
+
+Retail loads `target` into ebp at entry and keeps it there except inside
+the mode loop, where ebp holds 480 and edi 16; it reloads `target` after
+the loop. The candidate never saves ebp, so every frame offset is four
+bytes off. A dead `if (target) return 0;` after the loop (diagnostic
+only, not a candidate) gives one more use of `target` and 433/486 at
+retail's size: VC6 then enregisters it as retail does. The rest of that
+diff is push order around `FillPixelFormat` and the CreateSurface
+arguments. Plausible forms that add a use do not move (2026-11-29):
+
+- 66/490: the `failed` label above the second cleanup; the two cleanups
+  through a static inline `DeleteTemporaryTarget(target, render)`;
+  `render && !target`; `if (!target) delete render;`; an `hr` result.
+- 62/489: `render = target; if (!render)` and
+  `RenderTarget* render = target; if (!target)`.
+- 77/491: the arms swapped (`if (!target) { loop } else render = target;`).
+- Redundant `!target` tests in the loop or the cleanup are folded.
+
 ## Functional build review
 
 `tests/test_nonlocal_texture_memory_behavior.py` compiles the actual standalone

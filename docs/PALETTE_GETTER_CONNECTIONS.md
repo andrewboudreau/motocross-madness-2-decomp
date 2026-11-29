@@ -89,7 +89,7 @@ under those substitutions, with no filename exclusions.
 
 ## Native validation
 
-`tests/test_palette_getter_connections.py` passes **103 strict checks**, both
+`tests/test_palette_getter_connections.py` passes **104 strict checks**, both
 whole-object pins, all six call sites and **8,139 native cases**, including
 **22 access-fault comparisons**.
 

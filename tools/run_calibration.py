@@ -18438,6 +18438,15 @@ CASES = [
         'reason': 'asm fast path 0x4d0d40, table 0x4de280',
     },
     {
+        'name': 'Pixtrans.cpp 555 to indices fast path 0x4d0d40',
+        'bindings': 'src/reconstructed/Pixtrans.bindings.json',
+        'source': 'src/reconstructed/Pixtrans.cpp',
+        'symbol': '?Convert555To8Fast@@YAXPAX0HHHPAE@Z',
+        'target_va': '0x004d0d40',
+        'target_size': 242,
+        'reason': 'retail inline asm: dead mov eax/ecx, 0; push ebp as the group counter',
+    },
+    {
         'name': 'Pixtrans.cpp pixtrans.cpp format dispatcher 0x4d1d20',
         'bindings': 'src/reconstructed/Pixtrans.bindings.json',
         'source': 'src/reconstructed/Pixtrans.cpp',

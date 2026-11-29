@@ -29,6 +29,26 @@ dependencies are the existing `WaitForMultipleObjects`, `EnterCriticalSection`,
 standalone object defines just this method, with no static initializer or new
 game dependency.
 
+## Forms tried
+
+Retail keeps `audio` in ebp (it reloads the context parameter only after
+the success block, where ebp holds `&sound->pendingBuffer`), the second
+`&audio->queueLock` and then `loaded` in ebx, and `ready` and `bytes` in
+one spilled slot. The candidate gives ebx to a cached
+`EnterCriticalSection` pointer, `ready` and `bytes`, and spills the lock
+address. 2026-11-29, all 91/483 unless noted:
+
+- The locals at function or loop-body scope; `loaded` declared before
+  the lock; a block around the ready test.
+- The nested `if (flags & 4)` / `if (!ready)` shape of `QueueSoundLoad`
+  `0x004bdfc0`, for either test or both.
+- Static inline locked readers for the ready flag and the byte count.
+- `bool ready = ... != 0` (89/483, 476 bytes, 28 differing instructions):
+  `audio` stays in ebp and `loaded` takes ebx as in retail, but `ready`
+  is a byte register where retail spills an int.
+- `if (sound->bufferReady)` tested under the lock: 64/483.
+- `for (;;)` for the drain loop: 95/491.
+
 ## Functional build review
 
 Authentic VC6 SP3 emits **478 bytes**, retaining 91 matching positions against
