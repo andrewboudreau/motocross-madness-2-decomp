@@ -148,17 +148,11 @@ int PruneStatusList(RaceStatusNode** list) {
 }
 
 // 0x004e5d00: builds a view's status list.
-// Not exact (168 of 519 bytes in place; docs/RACESTATUS.md). The statements,
-// calls and loops line up; only register allocation differs: retail keeps the list pointer in ebp and the index in ebx (also
-// reusing it for the constant 1 in the calloc count and the race-mode test)
-// and keeps `tail` in the view argument's stack slot, while VC6 here folds
-// the first index to 1, keeps `tail` in ebx and reloads `list`. Every
-// declaration order, `tail = list` for the first node and an unsigned index
-// leave that allocation, as do (72 combinations, all 168 of 519) `index = 1`
-// after the first calloc or before it with `index` as its count, `tail`
-// started from `&(*list)->next`, the race-mode test against `index`,
-// `++index` in the node store, and the link written as `tail =
-// &(*tail)->next` or `tail = &(*tail = status)->next`.
+// Exact (519 of 519 bytes). The local racer's node takes the constant 1 for
+// its creation order, and `index` only starts counting (at 1) once that node
+// is linked, just before the AI and slot loops; VC6 then keeps `index` in ebx
+// and reuses it for the later constant 1s, as retail does
+// (docs/RACESTATUS.md).
 int BuildStatusList(RaceStatusNode** list, BikeRace* view) {
     RaceStatusNode* status;
     RaceStatusNode** tail;
@@ -168,17 +162,17 @@ int BuildStatusList(RaceStatusNode** list, BikeRace* view) {
     g_ViewRacerFinished = 0;
     if (!list)
         return 0;
-    index = 1;
     status = (RaceStatusNode*)DebugCalloc(1, sizeof(RaceStatusNode), __FILE__, 214);
     if (!status)
         return 0;
     status->racer = view->localRacer;
     status->nextGate = view->gateList;
     view->localRacer->statusNode = status;
-    status->creationOrder = index;
+    status->creationOrder = 1;
     status->currentPosition = (Vector3&)view->localRacer->position;
     *list = status;
     tail = &status->next;
+    index = 1;
     if (g_TrackGame->playerCount == 1 && g_TrackGame->mode.raceSettings.raceMode != kRaceModeGhostRace) {
         for (i = 0; i < g_TrackGame->mode.raceSettings.aiRacerCount; i++) {
             if (!HasStatusNode(*list, view->aiRacers[i])) {

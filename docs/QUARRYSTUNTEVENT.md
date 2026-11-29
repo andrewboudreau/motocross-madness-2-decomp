@@ -123,4 +123,7 @@ Carried over from the header of the former `samples/game/QuarryStuntEventNearMis
 // are unchanged; `nextPage++; return nextPage - 1` aligns 500, the
 // increment stored to s_DebugPage directly or store-then-increment 510
 // (1768 bytes).
+// 2026-11-28: the `reinterpret_cast<Game*>(g_TrackGame)->debugOverlay`
+// spelling ManagedTextureGroup uses, on the null test, the NewPage call,
+// the shownPage compare or both, is unchanged (166).
 ```

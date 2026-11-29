@@ -22,8 +22,9 @@ vectors, then `0x004e58a0`. A unit's entries are contiguous; this follows
 the cube.cpp pattern. recorder.cpp therefore starts at `0x004e6f80`, and
 the eight `$E` cases moved here from Recorder.cpp.
 
-Exact: 21 calibration cases:
+Exact: 22 calibration cases:
 - The three list helpers `0x004e5c70`, `0x004e5ca0` and `0x004e5f10`.
+- The builder `0x004e5d00`.
 - The lap and gate counters `0x004e58c0` and `0x004e59c0`.
 - The orderings by laps and by gates, `0x004e5f40` and `0x004e6120`.
 - The time behind the leader `0x004e6210`.
@@ -47,5 +48,18 @@ Source forms needed:
 `0x004e5ca0` re-reads `*list` for each access instead of keeping the node in
 a local (GameObject.h grants it friend access to the +0x25 bits).
 
-Near misses (in `src/reconstructed/RaceStatus.cpp`, with a status comment):
-- The builder `0x004e5d00`: register allocation only.
+The builder `0x004e5d00` matches once the local racer's node stores the
+literal 1 as its creation order and `index = 1` is written after that
+node is linked (after `tail = &status->next`, or between `*list = status`
+and it), just before the AI and slot loops. VC6 then keeps `index` in
+ebx, reuses it for the constant 1 of the later calloc counts and the
+race-mode test, and keeps `list` in ebp. Spelling the race-mode test as
+`== 1` or `== index` makes no difference. The
+other placements stay at 168 of 519 or fall to 55-79:
+- `index = 1` at the top, before or after the null-list test;
+- `index = 1` before the first calloc, or as its count (72 earlier combinations);
+- `creationOrder = index = 1`;
+- `index = 1` next to the creation-order store;
+- `int index = 1` at the declaration.
+The emulation case `build_status_list` agrees with retail (1000 runs, 0
+mismatches).

@@ -84,6 +84,10 @@ Wave 32: the arms swapped (`!= BUFFERTOOSMALL` first, with or without a
 `continue`) follow the source order and do not merge the join (179, 335
 bytes); the reload written in both arms of the size test 274, ahead of the
 size test 272 of 342.
+2026-11-28: the buffer local declared inside the loop, the global in the
+Receive argument list, the swapped arms with and without `continue` and an
+else-if chain give 234 or 179; the buffer passed to HandleReceivedMessage
+123.
 
 HandleReceivedMessage (0x004afa90) is exact in src/reconstructed/NetThread.cpp:
 the acknowledgement reads the local player into a local before SendRaw and

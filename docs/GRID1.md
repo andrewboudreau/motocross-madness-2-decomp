@@ -55,6 +55,11 @@ Inline row terms, unsigned x/y, a `tile += row * tileStride` reuse, `16 * bpp`
 in the tail loop, a ternary `first`, `rest -= first` in the head, a `column`
 local, a `last`/`span` local and `line` declared at the block start were tried
 without closing the gap.
+2026-11-28 (frame still 0x838): `line` computed first 309, a for loop for
+the tail 309, `16 * bpp` 306, `rest > 0` 313, the `tile +=` reuse in the
+head 187. Reusing `length` (`length -= first`) frees the slot (324, 793
+bytes) but advances x by the reduced length, a behaviour change, so it is
+not a candidate.
 
 0x0047d780 (977 bytes; 227 of 1010): the per-block variant (4 x 4 pixel cells,
 width / 4 tiles, four rows per run, a dead `done` accumulator that retail
@@ -66,7 +71,12 @@ pointer (with or without a `column` local) computed before the test is worse
 (144-154); `rest` before `line` gains only two bytes (retail computes `line`
 first here). A declaration-order sweep found `dst` before `src` in the head
 copy and `done` before `tileStride`: strict 216 -> 227, differing instructions
-176 -> 158. k-scan (s22): compiled behind 0..63 prepended typedefs,
+176 -> 158. 2026-11-28: both head pointers (source and destination)
+computed before the `x & mask` test give 983 bytes and 253 of 1010 strict,
+but 240 differing instructions (registers reshuffled throughout), so
+the gain is not structural and was not kept; the source pointer alone
+there gives 979 bytes and 139.
+k-scan (s22): compiled behind 0..63 prepended typedefs,
 0x0047caa0, 0x0047d470, 0x0047d780 have the same code at every count, so their
 differences are not a declaration-count effect (docs/VC6_OPERAND_ORDER.md
 section 2).

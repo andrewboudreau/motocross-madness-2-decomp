@@ -5685,6 +5685,15 @@ CASES = [
         'reason': 're-reads *list; vbase +0x25 bit 0',
     },
     {
+        'name': 'RaceStatus build list 0x4e5d00',
+        'bindings': 'src/reconstructed/RaceStatus.bindings.json',
+        'source': 'src/reconstructed/RaceStatus.cpp',
+        'symbol': '?BuildStatusList@@YAHPAPAURaceStatusNode@@PAVBikeRace@@@Z',
+        'target_va': '0x004e5d00',
+        'target_size': 519,
+        'reason': 'literal 1 for the first creation order; index = 1 just before the loops',
+    },
+    {
         'name': 'RaceStatus free list 0x4e5f10',
         'bindings': 'src/reconstructed/RaceStatus.bindings.json',
         'source': 'src/reconstructed/RaceStatus.cpp',

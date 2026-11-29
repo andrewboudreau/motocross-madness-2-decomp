@@ -422,6 +422,9 @@ style member addresses for slot 46's or the first call's vectors, a
 `raceView` without the BikeRace cast, a `(void*)` event argument, the flag
 set as `!flag` or `flag++`, `2.0f + y`, a comma expression after slot 46
 and an empty-then-else test.
+Also 2026-11-28: the shared tail duplicated into the earlier arm with its
+own `return` (both arm orders) is not tail-merged here (380 bytes, 32-33
+differing instructions).
 
 ## FollowCam.cpp extent and the second wave
 

@@ -172,3 +172,6 @@ near miss) shows the same new-temporary homing.
 k-scan (s22): compiled behind 0..63 prepended typedefs, 0x004e9030 has the
 same code at every count, so its difference is not a declaration-count
 effect (docs/VC6_OPERAND_ORDER.md section 2).
+2026-11-28: early returns for the two failure paths (126 of 801) and one
+shared failure tail through a label (114) do not home `archive` in the
+new temporary's slot either.

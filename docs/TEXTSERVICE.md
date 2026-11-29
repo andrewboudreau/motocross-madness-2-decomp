@@ -59,6 +59,14 @@ slot later reused for the row count, VC6 here the reverse (glyphWidth
 declared before srcY or srcX is worse: 39, 51), and the row offsets are formed in other registers.
 Pointer-walking rows, fully indexed rows, top-of-function declarations,
 signed coordinates and inline pitch expressions are all further off.
+2026-11-28 (DrawText4444): all 720 orders of the six top declarations
+(length, stride, end, fontStride, px, py), each with both pitch/fontPitch
+orders and both statement orders in the wrap block (2880 forms), give
+401 of 758 at best (fontStride declared before stride; 29 differing
+instructions) against 398. srcY stays in esi in every one. The
+source/destination offset initialisers or steps swapped and block-local
+declaration orders change nothing; a row loop over srcY (`row = srcY;
+row < srcY + glyphHeight`) reaches retail's 758 bytes but scores 304.
 
 LayoutText (0x0050ba00, 802 bytes) is exact: the glyph cell's extents are
 read through inline helpers (`RectWidth(cell) * 255.0f`,

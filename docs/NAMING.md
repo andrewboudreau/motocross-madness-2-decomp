@@ -5333,3 +5333,95 @@ The whole game was rebuilt with `python tools/build_game.py`.
 compared and 0 differing. win4.sh gives 3173/3173, 2258/2258, 756/756,
 13400/13428 and 2102/2102, and audit_bindings reports 14,506 bindings and 0
 findings.
+
+## SDK pads and write-only leftovers rechecked (2026-11-28)
+
+This pass looked at the placeholder members that sit outside the units other
+work had in hand. The candidates were the SDK-shaped pads (DIDEVCAPS,
+DIDEVICEOBJECTINSTANCEA, DDBLTFX, DDSURFACEDESC, DDSURFACEDESC2,
+D3DDEVICEDESC7, DDCAPS) and the remaining `field_0xNN` members.
+
+### Proposed and not kept
+
+`GR_BitString` `field_0x0c`/`field_0x10`/`field_0x14` could be `input`, `mask` and
+`rack`: the constructor (0x00423d50) stores the buffer, `0x80` into an
+`unsigned char` and 0, the layout and constants of the LZW15V BIT_FILE reader
+state that Lzw.h already names (external code, context only). Nothing in retail
+reads the three members, so they stay placeholders by the write-only precedent.
+
+### Tried and reverted
+
+Every SDK split below was written from the VC98 header layout and then
+reverted. None of them is in the tree.
+
+| Header | Split | Units that changed |
+| --- | --- | --- |
+| PCInputDevice.h | DIDEVCAPS +0x18..+0x28, DIDEVICEOBJECTINSTANCEA +0x124..+0x13a | BikeRace.cpp, KrustyUI.cpp |
+| PCVideoCard.h | DDBLTFX +0x04..+0x4c and the two colour keys; DDCAPS +0x1c4..+0x1ec | BikeRace, DlgProcs, KrustyUI, OptionProcs, SelectGamePicProcs |
+| RenderInterfaces.h | DDSURFACEDESC2 +0x1c/+0x20 and the colour keys at +0x28..+0x3f | all six dialog and race units |
+| MediaControl.h | DDSURFACEDESC colour keys, `ddpfPixelFormat` (+0x48), `ddsCaps` (+0x68) | all six |
+| PCRenderTarget.h | D3DDEVICEDESC7 `dpcLineCaps` and the tail from +0x1cc to +0x24f | BikeRace, DlgProcs, KrustyUI |
+| ManagedTextureGroup.cpp | its own DDBLTFX copy, `BltFillEffects` | ManagedTextureGroup.cpp itself: DrawSelection's .text (section 103) |
+
+"All six" means BikeRace.cpp, DlgProcs.cpp, KrustyUI.cpp, OptionProcs.cpp,
+ProCircuitProcs.cpp and SelectGamePicProcs.cpp. In each of these units the
+RTTI `.rdata$r` COMDATs come out in a different order. This is the Wave 18
+declaration count again: every one of these headers is in the include
+closure of those six units.
+
+A pure rename can flip the order too. Bike's loader (0x004fb578..0x004fb5d8)
+stores the rider's box inverse inertia, 1 / (riderMass / 12 * (a^2 + b^2))
+per axis, into SoultreePhysicsBaseObjectCore `field_0xfc`. The member would
+be `riderInvInertia` (tier 2). BikeRace.cpp includes that header, and the
+member name was varied with nothing else changed:
+
+- These names leave BikeRace.cpp identical: `field_0xfd`, `aaaa`,
+  `abcdefghij`, `bcdefghijk` and `abcdefghijk` (10 or 11 characters, or
+  fewer).
+- These names move its RTTI COMDATs: `riderInvInertia`, `riderInvInertiaX`,
+  `invInertiaRider`, `respawnPosition2`, and every test name of 12, 13, 14,
+  15, 16, 20, 24, 28, 32, 36, 44 or 60 characters.
+
+So in that header the total length of the identifiers matters, not only
+the number of declarations. The member stays `field_0xfc`. Choosing an
+11-character name to fit the limit would be compiler gaming. The scripts are
+in the session scratchpad (`each.sh`, `without.sh`, `cc.sh`). Each one
+compiles a single unit with `tools/compile.py` and compares it with the
+baseline object using `objcmp.py --norm`.
+
+### Write-only or unproven, left as placeholders
+
+Retail was checked inside each unit's extent. These members have no reader,
+or their only writes are constants or unnamed values:
+
+- EngineGearbox `field_0x74`, `field_0x80` (3000), `field_0x14c` (rpmHigh, or
+  10000) and `field_0x1d8` (ctor `arg6`). The only accesses in
+  0x004d2940..0x004d333f are stores.
+- MemTagStack `field_0x14` and `field_0x18`. The only accesses are the
+  constructor's stores at 0x004a2b0a and 0x004a2b1e.
+- ParticleManager `field_0x1f90`. It is stored at 0x004ba3e6 and 0x004ba660
+  and never read.
+- TextService `field_0x08` (0.2). The only access in 0x0050ac30..0x0050be80
+  is the constructor's store.
+- Tire `field_0x298`. It receives a per-wheel argument from the loader
+  (call at 0x004084d7, fifth argument). The only Tire-range access is the
+  store at 0x0051328a.
+- CacheTexture `field_0x188`. CopyMipLevels sets it instead of uploading
+  when the display has no partial blits, and nothing reads it. It stays by
+  the write-only precedent above.
+- CarProcedural `field_0x178`..`field_0x180` (Create's `a13`..`a15`). The
+  only caller, the Scene loader, passes 0, 0, 0.
+- Cube `field_0x20`/`field_0x2c`. The only SetVectors caller (SkyCube,
+  0x004fb29c) passes null for both.
+- MediaControl `field_0x4c` (only released) and SoultreeMaterial
+  `field_0xb8` (saved and loaded, and no text key sets it).
+- DirectoryEntry `field_0x108`. Its values 3 and 5 come from
+  CombinedDirectoryList's merge, but their meaning is not established.
+
+### Proof
+
+The whole game was rebuilt with `python tools/build_game.py`.
+`work/tmp-audit/objcmp.py --norm` against the baseline build reports 251
+objects compared and 0 differing. win4.sh gives Render3D 3173/3173,
+FillFileList 2258/2258, AddCircuitRow 756/756, CreateRacers 13400/13428 and
+ReadLight 2102/2102.
