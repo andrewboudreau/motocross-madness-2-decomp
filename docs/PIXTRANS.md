@@ -248,7 +248,10 @@ All 24 accumulator orders, the row/pointer declaration orders, char/int row
 pointers, for-init pointers, count-down loops, the first arm's statement
 orders (48), pixel types and 1..33 dead locals leave it at 280 or worse;
 earlier: every pixel declaration order, a lower-row pointer, a 1555 bitfield
-struct and an inline AddPixel1555 helper.
+struct and an inline AddPixel1555 helper. 2026-11-28: the first arm as plain
+assignments (`red = ...; count = 1;`) is unchanged (280); the block pointer
+derived from x inside the loop (`top = sourceRow + x * 2`, as the 8888
+halver does) gives 38/503.
 
 Halve8 (0x004cee30, 1133 bytes; candidate 1133, 1129 of 1133 strict): the palette-index halver. The search for the magenta
 entry, both block loops, the key test and the >= 2 rule match, and nested ifs

@@ -143,7 +143,8 @@ PCBunnyDlg::HandleEvent (0x004d9860, 1122 bytes, 1068 match): the
   stored first, before or after the cash load, gives retail's first store
   but not its registers (135-141); `int fee = entryFee = ...` chains and
   member-only arithmetic give 225. Loading debt after fee or cash gives
-  1048-1054.
+  1048-1054. The loan accepted as two statements (`money += loanAmount;
+  money -= debts;`) is unchanged (1068; that case already matches).
   Inline setters for 0x004d8fc0's fee, cash and shortfall stores (one
   three-store helper given the loads or the locals, per-field setters,
   a cash-and-shortfall setter) are all worse than the locals form in the

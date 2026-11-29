@@ -60,6 +60,13 @@ by field and the pixels: 24-bit one by one with red and blue swapped,
 (green mask 0x3e0) or pixel by pixel converted from 565. The 16-bit
 failures return without closing the file. The frame and branches line up;
 the loop variables land in different dead argument slots.
+Retail (1074 bytes) clears each row loop's counter and row offset from a
+zero register (`xor eax, eax; cmp [esi], ax; mov [esp + N], eax`) where VC6
+here stores immediates (1083 bytes, 418 strict). Tried 2026-11-28: `row`
+and `column` declared in their `for` as the sibling readers do (423 strict
+but 1087 bytes and one aligned instruction fewer; not kept), only `row`
+there (422/1087), only `column` (418), and an explicit `int offset = 0;`
+row offset stepped in the 24-bit loop's increment (418, the same code).
 
 The stream is TextureMap.h's `FileStream` (0x134 bytes; the
 constructor `0x00460d10`, destructor `0x00460d60` and `0x00460f50`, which

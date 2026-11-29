@@ -22,7 +22,7 @@ the occupant's region of a cache page, starting at an appropriate source
 mip level, then uploads the changed rectangle or marks the cache dirty.
 The behavior names remain provisional.
 
-Authentic VC6 SP3 emits **569 bytes**, with **337 matching positions** against
+Authentic VC6 SP3 emits **557 bytes**, with **466 matching positions** against
 the complete 558-byte retail body. The existing source and nonmatch are
 preserved; no padding, extent reduction or compiler-only source distortion
 is used. The retained test validates five direct calls: UpdatePageCoords
@@ -130,8 +130,19 @@ racing with it are covered only by the per-function checks above.
 
 ## Forms tried
 
-CacheTexture::CopyMipLevels (0x005102d0, 558 bytes; ours 569): blits the
-occupant's mip levels into its region. Retail places the shared `return 0`
+CacheTexture::CopyMipLevels (0x005102d0, 558 bytes; ours 557): blits the
+occupant's mip levels into its region. 2026-11-28 (337 -> 466): the failed
+Blt returns 0 from inside the second loop (`if (destination->Blt(...)) return
+0;`, the first loop and `if (!result)` wrapper unchanged), so the Blt result
+is not stored and retested; every instruction up to the loop latch is
+retail's and the size is one byte short (retail's `jle; jmp top` against
+VC6's `jg top`). Left: VC6 places the shared `return 0` block among the
+epilogues instead of right after the second loop. Also tried on that form:
+`else return 0;` (braced or not) after the wrapper (462), the Blt as `goto
+failed` into `if (result) { failed: return 0; }`, a `for (;;)`-style loop and
+`== 0`/`!= 0` tests (466), and `if (result) return 0;` before an unwrapped
+second loop (409; the block then sits after the first loop). The notes below
+describe the earlier forms. Retail places the shared `return 0`
 block between the second loop and the overlay check (its loop ends
 `jle; jmp top`). Both failures as one early-failure test after the loops
 (the Blt result kept in `result` and `break`, then `if (result) return 0;`

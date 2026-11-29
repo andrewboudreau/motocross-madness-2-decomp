@@ -23,7 +23,7 @@ later change moved the score, the "what differs" note can describe the
 earlier build; the status comment next to the definition and the unit doc
 are current.
 
-Counts: a 2, b 93, c 68, total 163.
+Counts: a 2, b 92, c 69, total 163.
 
 When a row closes, delete it and update the counts; its lesson goes to the
 unit doc and, if it generalises, to the
@@ -137,7 +137,7 @@ code really differs; `tools/rebuild_coverage.py` and
 | race/Recorder | `0x004e7d60` | 276/2448 | b | 99 code diffs: `jne @767 ; mov eax, [esi + 0x88] ; test~` vs `jne @761 ; mov ecx, [esi + 0x88] ; xor ~`; slot order differs |
 | race/Wrecker | `0x005329e0` | 1200/1312 (inside wrecker.cpp) | a | every instruction equal; slot order only (retail keeps `push` nearest esp, then the y/x extent copies, `p`) |
 | render/BackgroundImage | `0x004049d0` | 115/678 | c | block layout as retail; VC6 caches 0 in edi (`xor edi, edi`, `mov [esp + N], edi`) where retail stores immediates, which moves the region loop's registers; two counted zero stores (`surface`'s home, `copyDcNext`) with `edi` already pushed meet the cache threshold ([VC6_ZERO_REGISTER](VC6_ZERO_REGISTER.md)) |
-| render/CacheTexture | `0x005102d0` | 337/569 | b | 5 differing instructions (569 bytes; the extra spill shifts the rest); both failures as one `if (result) return 0;` after the loops place the shared `return 0` after the second loop as retail does (`jle; jmp top`); VC6 keeps `result` in a frame slot and tests it again at the loop's normal exit |
+| render/CacheTexture | `0x005102d0` | 466/558 (candidate 557) | c | the failed Blt returns 0 from inside the second loop, so its result is no longer spilled and retested; every instruction up to the second loop's latch is retail's; left: retail places the shared `return 0` block right after that loop (`jle; jmp top`), VC6 among the epilogues (`jg top`) |
 | render/D3DIMSoulTree | `0x00440f30` | 751/7856 | b | DrawCurrentLod: all relocations bound and linked from the same body (Group5 bring-up, Vector3Call aliased to Vec3Call); every float-constant operation in retail's order (mode 2 half as two float locals, the scroll step added after lastScrollPosition is stored, mode 3 light position copied by value); 317 differing insns in the linked metric (was 342); frame (0x9b4 vs 0x9e8), `this` in ebx for esi, x87-held vector temporaries (retail pops 21 stack values, here 11) and register allocation left |
 | render/D3DIMSoulTree | `0x00443aa0` | 802/832 | c | 11 code diffs: retail lacks `fmul [eax + 0x10] ; fld [esp + N]`; retail lacks `faddp st(1)` |
 | render/GR_BitString | `0x004239c0` | 343/420 | c | `this` and `count` swap ebx/ebp (retail: this in ebp, count in ebx) and VC6 computes `32 - count` later; re-reading `data` for `src` fixes the allocation but adds a load (148/423, 7 differing instructions) (src/reconstructed/GR_BitString.cpp) |

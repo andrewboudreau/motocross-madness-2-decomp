@@ -358,6 +358,8 @@ vertexStart * 32 (10 bytes longer). Tried: all 24 declaration orders of
 x, z, indexTotal and bx (no effect), x and bx as one variable (VC6 merges
 them; retail keeps both, so x steps inside the body), three
 triangles/prevTriangles initialisations and the origin taken from x/z.
+2026-11-28: the centreY store ahead of the two running-total updates is
+worse (405 of 1585).
 
 ### ComputeViewerDetail `0x004815e0`
 

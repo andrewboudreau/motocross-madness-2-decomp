@@ -305,10 +305,11 @@ void CacheTexture::RemoveTexture(ManagedTexture* texture) {
 
 // 0x005102d0: blits the occupant's mip levels into its region, then uploads
 // the page or marks it dirty.
-// Not exact (337 of 558 bytes, 569 compiled: retail places the shared
-// `return 0` block right after the second loop, whose latch is `jle; jmp top`;
-// VC6 keeps `result` in a frame slot and retests it at the loop exit;
-// docs/CACHE_TEXTURE_MIPS.md lists the forms tried).
+// Not exact (466 of 558 bytes, 557 compiled: a failed Blt returns 0 from
+// inside the second loop, so its result is no longer kept in a frame slot and
+// every instruction is retail's; left: retail places the shared `return 0`
+// block right after the second loop, whose latch is `jle; jmp top`, where VC6
+// places it among the epilogues; docs/CACHE_TEXTURE_MIPS.md lists the forms tried).
 int CacheTexture::CopyMipLevels(CacheTextureRegion* region, int level) {
     region->occupant->UpdatePageCoords(level);
     float scale = 1.0f / (1 << level);
@@ -339,9 +340,8 @@ int CacheTexture::CopyMipLevels(CacheTextureRegion* region, int level) {
     }
     if (!result) {
         while (sourceSide > 0) {
-            result = destination->Blt(&rect, source, 0, DDBLT_WAIT, 0);
-            if (result)
-                break;
+            if (destination->Blt(&rect, source, 0, DDBLT_WAIT, 0))
+                return 0;
             ownerGroup->texelsBlitted += (rect.bottom - rect.top) * (rect.right - rect.left);
             long sourceResult = source->GetAttachedSurface(&caps, &nextSource);
             long destinationResult = destination->GetAttachedSurface(&caps, &nextDestination);
