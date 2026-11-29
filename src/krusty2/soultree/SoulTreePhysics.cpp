@@ -767,15 +767,16 @@ static inline void SoultreeCopyBits(Vec3& d, const Vec3& s)
 }
 
 // slot 13 (0x00501e90): per-contact response; accumulates into *force / *localTorque.
-// PARTIAL at full length (456/483): normalForceMagnitude = 0 is scheduled after the zero copy
-// (retail: between its second and third temporary loads, as in Vehicle 0x00527a20), and
-// the y and z cross terms that use frictionForce.x load the leverArm component first.
-// Keeping the dot product in the member (no normalComponent local) moved 450 -> 456: it
-// fixes the leverArm.x terms and flips the frictionForce.x ones (leaf age).  Forms tried
-// on top of it: the magnitude store after the zero copy fixes the fstp st(0) position but
-// sinks the store one pair too late (455); an operator* or constructor share (452/450);
-// a torque or cross local (longer or 399); k dead int locals, k = 0..7: 456 456 452 444
-// 454 458 454 456 (458 = cross terms right, first localTorque add flipped; not applied).
+// PARTIAL at full length (460/483): normalForceMagnitude = 0 is scheduled after the zero copy's
+// third temporary load (retail: between its second and third, as in Vehicle 0x00527a20), and
+// fstp st(0) comes before the y/z member stores instead of after them.  Keeping the dot
+// product in the member (no normalComponent local) moved 450 -> 456; naming the zero vector
+// (Vec3 zero, copied with SoultreeCopyBits) moved 456 -> 460 and puts every cross-term
+// load in retail's order (scratch controls: a dead int or Vec3 local in its place gives 456
+// and 452, so it is not the local-count window).  Forms tried on top of it: the magnitude
+// store after the copy 459, a memberwise zero 454, a struct assignment 168; before it: the
+// store after the copy 455, an operator* or constructor share 452/450, a torque or cross
+// local (longer or 399), k dead int locals k = 0..7: 456 456 452 444 454 458 454 456.
 void SoultreePhysicsBaseObject::AccumulateContactForces(Vec3* force, Vec3* localTorque, float torqueScale)
 {
     if (!touchingPointCount)
@@ -791,8 +792,9 @@ void SoultreePhysicsBaseObject::AccumulateContactForces(Vec3* force, Vec3* local
         share.z = weight * force->z;
         contact->normalForceMagnitude = SoultreeDot(share, contact->contactNormal);
         if (contact->normalForceMagnitude >= 0.0f) {
+            Vec3 zero(0.0f, 0.0f, 0.0f);
             contact->normalForceMagnitude = 0.0f;
-            SoultreeCopyBits(contact->normalForce, Vec3(0.0f, 0.0f, 0.0f));
+            SoultreeCopyBits(contact->normalForce, zero);
         } else {
             contact->normalForceMagnitude = -contact->normalForceMagnitude;
             Vec3 scaled;
