@@ -10,10 +10,10 @@ from tools.match import compare
 from test_edit_box_on_char import extract
 import test_eco_quadtree_connections as views
 ROOT=Path(__file__).resolve().parents[1]
-@unittest.skipUnless(os.name=='nt' and os.environ.get('VC6_ROOT') and os.environ.get('MCM2_EXE'),'authentic VC6/private retail required')
 def unit(name):
  """The source file of an emitter class: Steam keeps its own; the other four share ParticleEmitter.cpp."""
  return 'src/reconstructed/'+(name if name=='SteamParticleEmitter' else 'ParticleEmitter')+'.cpp'
+@unittest.skipUnless(os.name=='nt' and os.environ.get('VC6_ROOT') and os.environ.get('MCM2_EXE'),'authentic VC6/private retail required')
 class ParticleEmitterConnections(unittest.TestCase):
  def test_complete_classes_callers_and_actual_setter(self):
   pe=PEImage(os.environ['MCM2_EXE'])
