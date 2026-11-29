@@ -380,7 +380,8 @@ strictly; see [CDAUDIO_CLIPRECT](CDAUDIO_CLIPRECT.md).
 Three more units without RTTI or `__FILE__` match strictly:
 - the crash reporter (8 of 8; [EXCEPTIONHANDLER](EXCEPTIONHANDLER.md));
 - the TrackGame+0x33fc control layout (19; [DEVICESETUP](DEVICESETUP.md)),
-  with its GetDXVersion probe as a near miss;
+  with its GetDXVersion probe (the DirectX SDK sample;
+  [PUBLISHED_SOURCES](PUBLISHED_SOURCES.md));
 - WinMain with the main window and its window procedure (5; [MAIN](MAIN.md)).
 
 PickDevice.cpp, the display and controller choosers (8, including the two

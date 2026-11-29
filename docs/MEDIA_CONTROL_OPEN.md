@@ -2,8 +2,8 @@
 
 `src/reconstructed/MediaControl.cpp` contains the complete readable
 `MediaControl::Open` candidate, in retail order between the destructor and
-`Tick`. It moved there unchanged from its sample (`883a92cc` source and
-bindings); the native test links it through a validation unit extracted with
+`Tick`. It moved there from its sample (`883a92cc` source and bindings) and
+is now strict exact (646/646; see [MEDIACONTROL](MEDIACONTROL.md)); the native test links it through a validation unit extracted with
 `tools/unit_source.py` and checks the bytes equal the whole unit's. `GameUi.cpp`
 needs this missing provider for video controls. `MediaControl` is an RTTI
 class; the method name and original translation-unit ownership remain
@@ -20,9 +20,9 @@ and the receiver's virtual Release call. Their exact sites and slot operands
 are checked by the test. There is no local EH registration or cleanup
 funclet.
 
-VC6 SP3 `/O2` emits **656 bytes**, with **53 matching positions** after all
-relocations are resolved. This is explicitly nonexact; the complete body
-is tested without shortening its extent. The standalone object defines
+VC6 SP3 `/O2` emits **646 bytes**, all matching after relocations are
+resolved (the earlier form emitted 656 bytes with 53 matching positions).
+The complete body is tested without shortening its extent. The standalone object defines
 only Open, has no CRT initializer and imports only its two game helpers,
 two APIs and seven GUID constants.
 
@@ -45,8 +45,8 @@ edits or filename-storage exceptions. Private reproduction/evidence:
 
 ## Functional build review
 
-The functional build explicitly admits this standalone source as
-`reviewed-nonexact`. Fresh build `build-kioe61ys` compiles **211/211** source
+The functional build first admitted the standalone source as
+`reviewed-nonexact`; it now compiles from `src/` and is strict exact. Fresh build `build-kioe61ys` compiles **211/211** source
 units and reduces unresolved names from **439 to 438** against
 `build-hbhhwx9h`: only `MediaControl::Open` is removed, with no new missing
 names. The game still does not link or run; this closes the movie-opening

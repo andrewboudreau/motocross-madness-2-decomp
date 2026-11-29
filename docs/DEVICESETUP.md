@@ -1,11 +1,12 @@
 # DeviceSetup (DirectX probe and control layout)
 
-Canonical reconstruction: `src/reconstructed/DeviceSetup.*`. The near miss
-is in `samples/game/DeviceSetupNearMisses.*`.
+Canonical reconstruction: `src/reconstructed/DeviceSetup.*` (control
+layout) and `src/reconstructed/DirectXVersion.*` (the DirectX probe). Both
+file names are ours.
 
 The unit has no RTTI and no `__FILE__` literal, so the following names are
 all ours (tier 3):
-- the file name `DeviceSetup.cpp`;
+- the file names `DeviceSetup.cpp` and `DirectXVersion.cpp`;
 - the object `ControlSetup` (declared in `TrackGame.h`);
 - every function name.
 
@@ -19,7 +20,11 @@ The gap `0x00448560..0x00449e60` runs from the end of DebugOverlay.cpp
   and the key-name helpers after it.
 
 Whether the probe and the control code share a translation unit is not
-proven. Both sit between the same two `__FILE__` neighbours.
+proven. Both sit between the same two `__FILE__` neighbours. The probe
+compiles as its own file so the differential harness can include it alone.
+Under alphabetical linking the SDK's own file name, `GetDXVer.cpp`, cannot
+sit between `DebugOverlay.cpp` and `dirlist.cpp`, so either the developers
+renamed it or pasted the function into another unit (strong inference).
 
 ## Control layout (19 exact)
 
@@ -76,45 +81,53 @@ Source forms that mattered:
   - `switch ((GetKeyboardType(1) >> 8) & 0xff)`.
 - **`0x00449e30`.** `int result = value; ...; result = 0; return result;`.
 
-## GetDXVersion (near miss)
+## GetDXVersion (exact)
 
-`0x00448560` (1011 bytes) is the DirectX SDK's GetDXVersion sample with
-these changes:
-- it reports through a third pointer whether `"Blade.dll"` loads;
-- it loads that DLL in place of DDRAW.DLL on Windows 9x;
-- it frees DINPUT.DLL before testing `DirectInputCreateA`;
-- it reports 0x501 for builds after 0x549.
+`0x00448560` (1011 bytes) is strict exact (1011/1011; it was 170/1011 as a
+1006-byte candidate). It is the DirectX SDK's GetDXVersion sample
+(`GetDXVer.cpp`): the DirectX 6 body with the DirectX 7 SDK's DirectDraw7
+test. The sample text is external context recalled from memory, not from a
+copy; see [PUBLISHED_SOURCES](PUBLISHED_SOURCES.md). The retail strings
+`DINPUT.DLL`, `DirectInputCreateA`, `DDRAW.DLL`, `DirectDrawCreate` and
+`DirectDrawCreateEx` (`0x00568d44..0x00568d98`) and the matched code are
+the evidence.
 
-The candidate (1006 bytes) has the same instruction sequence and branch
-layout as retail, except for one register swap:
-- Retail keeps zero in `edi` and the library handle in `ebp`. VC6 swaps
-  them here.
-- The swap spills `DirectInputCreate` and adds four bytes to the frame.
+Changes from the sample, each confirmed from retail's bytes:
+- it reports through a third pointer whether `"Blade.dll"` loads, on NT 5
+  and on Windows 9x, where Blade.dll is loaded in place of DDRAW.DLL when
+  present;
+- NT 5 reports 0x700 without probing DirectDraw;
+- a failed DDRAW.DLL load returns without FreeLibrary;
+- failed Surface3 and Surface4 queries also release the surface;
+- it reports 0x501 for 9x builds above 1353, tested after the Surface3 query;
+- it has no OutputDebugString diagnostics and no DirectMusic test.
 
-Not tried successfully:
-- dropping the dead NULL initialisers;
-- giving the NT path separate library variables;
-- the DirectX SDK sample's declarations, every handle and entry point
-  zero-initialised (`DDHinst`, `DIHinst`, `DirectDrawCreate`,
-  `DirectDrawCreateEx`, `DirectInputCreate`), with the NT4 path through
-  `DIHinst`/`DirectInputCreate` (2026-11-28: 170, 1006 bytes, unchanged).
+Kept from the sample, confirmed from the bytes: NT below 4 clears the
+platform, not the version; DINPUT.DLL is freed before `DirectInputCreateA`
+is tested.
+
+Source forms that mattered (strict scores of the alternatives):
+- **The DirectDraw7 test as the sample's two early returns.** The combined
+  `if (create != NULL && SUCCEEDED(...))`, nested ifs or an `hr` temporary
+  keep zero in `ebp` and the LoadLibrary import in `edi` for the whole
+  function (165/1011 to 170/1011, frame 0x11c, 1006 to 1015 bytes). This late
+  block decides the register priority of the whole function.
+- **`(osVer.dwBuildNumber & 0xffff) > 1353`.** `LOWORD(...)` compiles to
+  `cmp word ptr` (835/1011).
+- **The Surface3 failure's `pSurf->Release()`.** Without it 808/1011.
+- The sample's zero initialisers on the handles and entry points do not
+  matter (exact either way); they are kept as in the sample.
 
 ## Functional-build review
 
-The functional source build explicitly includes this candidate through
-`config/game_build.json`. It remains in `samples/`, registered as `partial`
-in `samples/game/targets.json`; neither inclusion nor behavioral validation
-claims byte identity or recovered translation-unit ownership.
-
-The decoded retail body was compared with the VC6 `/O2 /MT` candidate over
-the complete 1011-byte retail extent. The candidate is 1006 bytes with a
-0x11c-byte local frame versus retail's 0x118. The changed register assignment
-spills the DirectInput entry-point address, changes epilogue scheduling and
-instruction lengths, and shifts branches. The API arguments, signed HRESULT
-tests, output writes, COM slots, object lifetimes and failure cleanup agree.
+The functional source build compiles the probe from `src/`; its
+calibration case is `DirectXVersion.cpp 0x448560 GetDXVersion` in
+`tools/run_calibration.py`. Byte identity does not claim translation-unit
+ownership.
 
 `tests/test_device_setup_behavior.py` compiles a native VC6 differential
-harness and reads the private hash-pinned executable. Four needed retail PE
+harness (`tests/fixtures/device_setup_compare.cpp`, which includes
+`src/reconstructed/DirectXVersion.cpp` with the four APIs redirected) and reads the private hash-pinned executable. Four needed retail PE
 pages are placed at their original addresses inside test-only reserved
 storage; the four API IAT slots are redirected to deterministic mocks. It
 compares retail with the candidate source compiled against the same API
@@ -131,7 +144,7 @@ ordered API/COM calls:
   library release order and caller-visible untouched-output cases.
 
 The original routine does not release the successful Surface3/Surface4
-query results; the candidate preserves that behavior. The test provides
+query results; neither does the source. The test provides
 finite behavioral evidence, not proof of arbitrary DLL implementations or
 full-game startup. Real current-Windows startup remains a game-build gate.
 
@@ -166,10 +179,9 @@ storage; current-Windows keyboard behavior still needs the runnable game.
 ```bash
 python3 tools/compile.py --compiler vc6 --vc6-root "$VC6_ROOT" src/reconstructed/DeviceSetup.cpp -o work/DeviceSetup.obj
 python3 tools/run_calibration.py --exe "$MCM2_EXE" --compiler vc6 --vc6-root "$VC6_ROOT"
-python3 tools/run_physics_samples.py --exe "$MCM2_EXE" --vc6-root "$VC6_ROOT" --profile vc6_o2_mt --root samples/game --source samples/game/DeviceSetupNearMisses.cpp --strict
+python3 tools/match_one.py src/reconstructed/DirectXVersion.cpp 0x00448560 1011 '?GetDXVersion@@YAXPAK00@Z' -q
 python3 -m unittest discover -s tests -p test_device_setup_behavior.py -v
 ```
 
 The differential test requires native Windows, `VC6_ROOT` and `MCM2_EXE`;
-otherwise it skips. The partial target check reports the byte mismatch and
-must not be interpreted as strict-match acceptance.
+otherwise it skips.

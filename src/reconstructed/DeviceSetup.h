@@ -5,8 +5,8 @@
 // TrackGame.h, and the key-name helpers after them). See docs/DEVICESETUP.md.
 
 // 0x00448560: the DirectX SDK GetDXVersion sample with a "Blade.dll" probe
-// (near miss: samples/game/DeviceSetupNearMisses.cpp). Called from the
-// startup code 0x004a08f7.
+// (exact: src/reconstructed/DirectXVersion.cpp). Called from the startup
+// code 0x004a08f7.
 void GetDXVersion(unsigned long* dxVersion, unsigned long* dxPlatform, unsigned long* blade);
 
 // Control-file helpers in the unattributed range 0x0047b670..0x0047bb20:

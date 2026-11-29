@@ -22,7 +22,10 @@ something different from retail.
 - Three rows are now within 256 bytes and so no longer far misses:
   `0x0050dad0` (4913/5020), `0x004e6f80` (2100/2148), `0x0052a940` (3229/3254).
   Row 40, `0x0052d610` (VisibilityQuadTreeNode::Traverse), is now strict exact in
-  `src/krusty2/visibility/VisibilityQuadTree.cpp`; its sample is gone. The
+  `src/krusty2/visibility/VisibilityQuadTree.cpp`; its sample is gone. Row 38,
+  `0x00448560` (GetDXVersion), is now strict exact in
+  `src/reconstructed/DirectXVersion.cpp`; its sample is gone too. Row 48,
+  `0x004a2560` (MediaControl::Open), is now strict exact in its unit. The
   score column and the index were re-measured together on 2026-11-28 (full
   extent, strict); a cell still reading "masked" could not be linked by
   match_one. Source cells give the current definition line.
@@ -107,7 +110,7 @@ the function were wrong, not a finding that it is.
 | 35 | `0x004513a0` | MPRaceInfoDlg::HandleEvent | src/reconstructed/DlgProcs.cpp:1914 | 583/2004; index 595/2004 | R | low, emu case mp_race_info_handle_event (clean) | merged into the unit (0.997) | 71 | 522/523 insns, 4 masked diffs: retail reloads EventManager for one sprintf argument. Header: every form tried gives 595. |
 | 36 | `0x0042a640` | SegmentSegmentDistance | src/krusty2/bvh/BoundingBoxTreeQuery.cpp:1139 | 73/1471 | R | low | yes, same file (0.948) | 70 | 462/468 insns, same 31 calls; retail homes floats in the dead d0/d1 argument slots (frame 0x60 vs 0x80). |
 | 37 | `0x004a4c60` | MorphBastardModifier::ModifyMesh | src/reconstructed/MorphBastardModifier.cpp:460 | 185/1571 | R | low | yes, src/reconstructed/MorphBastardModifier.cpp (0.908) | 69 | 532/532 insns: registers of the object/channel loop (retail keeps the object offset in esi and the channel in ebp). |
-| 38 | `0x00448560` | GetDXVersion | samples/game/DeviceSetupNearMisses.cpp:40 | 170/1011 | R | low, no emu case | yes, same file (0.914) | 67 | 344/345 insns; zero register ebp vs edi, frame 0x11c vs 0x118, and the build-number test as `cmp word ptr` where retail loads, masks with 0xffff and compares. |
+| 38 | `0x00448560` | GetDXVersion | src/reconstructed/DirectXVersion.cpp (now exact) | 170/1011 | R | low, no emu case | yes, same file (0.914) | 67 | 344/345 insns; zero register ebp vs edi, frame 0x11c vs 0x118, and the build-number test as `cmp word ptr` where retail loads, masks with 0xffff and compares. Now exact (1011/1011) in the DirectX SDK sample's shape: the DirectDraw7 test as the sample's two early returns and `dwBuildNumber & 0xffff` ([PUBLISHED_SOURCES](PUBLISHED_SOURCES.md)); the sample is gone. |
 | 39 | `0x00457480` | EcoSystem::ReadEst | src/reconstructed/EcoSystem.cpp:643 | 561/2629 | R | low | yes, src/reconstructed/EcoSystem.cpp (0.989) | 62 | 13 diffs, all the constant 1 held in edi (VC6 zero/one-register over-cache, docs/VC6_ZERO_REGISTER.md). A fix would be compiler-only. |
 | 40 | `0x0052d610` | VisibilityQuadTreeNode::Traverse | src/krusty2/visibility/VisibilityQuadTree.cpp (now exact) | 2265/3027 | R | low | yes, same file (0.988) | 61 | 1056/1056 insns: VC6 cross-jumps a different pair of call tails (direct 32 vs 33, slot-2 indirect 15 vs 14). |
 | 41 | `0x004a5e40` | MotionManager::LoadVue | src/krusty2/motion/Motnctrl.cpp:227 | 505/1090 | R | low | yes, src/krusty2/motion/Motnctrl.cpp (0.990) | 58 | 301/301 insns, 5 masked diffs: a register permutation (ebx/ebp, esi/edi). |
@@ -117,7 +120,7 @@ the function were wrong, not a finding that it is.
 | 45 | `0x004fb8c0` | SetMatrixIn | samples/physics/helpers/SoultreeMatrix.cpp:176 | 1075/1096; index 1075/1096 | R | low, emu 0/800 | yes, same file (0.971) | 2 | Same size, frame, calls and slots since delta is built with the Vec3 constructor (both transposes call 0x4fefb0); one `lea ecx,[esp+0x50] ; push ecx` scheduled two x87 instructions before retail's. |
 | 46 | `0x00508bc0` | TerrainShadow::IsShadowVisible | samples/physics/shadow/TerrainShadow.cpp:400 | 2749/3092 | R | low | yes, src/reconstructed/TerrainShadow.cpp (0.984) | 51 | 823/824 insns, frame and slots match; 14 masked diffs: mode 1 right/up copy scheduling and push order around ProjectVertices. |
 | 47 | `0x00481de0` | DrawableGridNode::WalkVisibilityQuadrants | src/reconstructed/Griddraw.cpp:1580 | 73/1750 | S | low | yes, same file (0.733) | 50 | 499/500 insns but 248 masked diffs and the lowest linked score of the set (0.733): the depth switch and the size-16 path are laid out in another order; `coarse` in ebx in retail. |
-| 48 | `0x004a2560` | MediaControl::Open | src/reconstructed/MediaControl.cpp | 53/656 | R | low, no emu case | yes, same file (0.944) | 48 | 214/218 insns, same calls and stores; retail saves ebp and orders slots differently. |
+| 48 | `0x004a2560` | MediaControl::Open | src/reconstructed/MediaControl.cpp (now exact) | 53/656 | R | low, no emu case | yes, same file (0.944) | 48 | 214/218 insns, same calls and stores; retail saves ebp and orders slots differently. Now exact (646/646): every result kept in `hr` as in the DirectShow SDK samples, and the width stored before the height ([PUBLISHED_SOURCES](PUBLISHED_SOURCES.md)). |
 | 49 | `0x004dbd30` | ProjectedShadow::Present | samples/physics/shadow/ProjectedShadowNearMisses.cpp:452 | 282/1432 | S | low | yes, same file (0.837) | 46 | Per-format row loops match in shape; register assignment of the clip fields differs and retail uses byte operations on field_0x94 for the format-9 constants. |
 | 50 | `0x004d8c40` | PCLastRaceDlg::PayOutRace | src/reconstructed/ProCircuitProcs.cpp | 427/886 | R | low | yes, src/reconstructed/ProCircuitProcs.cpp (0.967) | 46 | 261/260 insns, 14 masked diffs: two field loads retail does not make. |
 | 51 | `0x0051c720` | RadarOverlay::DrawTrackOutline | src/reconstructed/TrackOverlay.cpp:1675 | 254/1016 | R | low | yes, same file (0.972) | 46 | 299/300 insns, frame 0x74 vs 0x8c. |

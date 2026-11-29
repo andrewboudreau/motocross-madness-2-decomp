@@ -105,11 +105,13 @@ MediaControl::~MediaControl()
     }
 }
 
-// 0x004a2560. Not exact (53 of 646 bytes, 656 compiled: retail keeps a zero in
-// ebx and &videoDrawStream in ebp after the DirectDraw stream QueryInterface and
-// pushes ebx for the later zero arguments; VC6 pushes immediates and uses one
-// register fewer, so the frame offsets differ by one dword;
-// docs/MEDIACONTROL.md forms tried)
+// 0x004a2560. The DirectShow SDK's multimedia-streaming open sequence
+// (ShowStrm's OpenMMStream and RenderStreamToSurface, recalled from memory;
+// external context, see docs/PUBLISHED_SOURCES.md) with every result kept in
+// `hr`, as the SDK's CHECK_ERROR does. Holding the result in `hr` gives
+// retail's registers (zero in ebx, &videoDrawStream in ebp); testing the
+// calls directly scores 53 of 646 (656 bytes). The frame width is stored
+// before the height (642 of 646 the other way round).
 MediaControl* MediaControl::Open(void* target, const char* file,
                                                   void (*done)(UIDialog* dialog), UIDialog* owner)
 {
@@ -117,7 +119,7 @@ MediaControl* MediaControl::Open(void* target, const char* file,
     DDSurfaceDesc2 frameDesc;
     DDSurfaceDesc format;
     unsigned short path[MAX_PATH];
-    long result;
+    HRESULT hr;
 
     GameObject::SetRenderContext(target);
     if (!IsDirectShowInstalled()) {
@@ -130,57 +132,70 @@ MediaControl* MediaControl::Open(void* target, const char* file,
                          *(const GUID*)&IID_IAMMultiMediaStream, (void**)&multiMediaStream)) {
         goto failed;
     }
-    if (multiMediaStream->Initialize(STREAMTYPE_READ, 0, 0) < 0) {
+    hr = multiMediaStream->Initialize(STREAMTYPE_READ, 0, 0);
+    if (FAILED(hr)) {
         goto failed;
     }
-    if (multiMediaStream->AddMediaStream(displayDirectDraw, &MSPID_PrimaryVideo, 0, 0) < 0) {
+    hr = multiMediaStream->AddMediaStream(displayDirectDraw, &MSPID_PrimaryVideo, 0, 0);
+    if (FAILED(hr)) {
         goto failed;
     }
-    result = multiMediaStream->AddMediaStream(0, &MSPID_PrimaryAudio, AMMSF_ADDDEFAULTRENDERER, 0);
-    if (result != VFW_E_NO_AUDIO_HARDWARE && result < 0) {
+    // A machine without a sound card still plays the video.
+    hr = multiMediaStream->AddMediaStream(0, &MSPID_PrimaryAudio, AMMSF_ADDDEFAULTRENDERER, 0);
+    if (hr != VFW_E_NO_AUDIO_HARDWARE && FAILED(hr)) {
         goto failed;
     }
     multiMediaStream->AddRef();
     MultiByteToWideChar(CP_ACP, 0, file, -1, path, MAX_PATH);
-    if (multiMediaStream->OpenFile(path, 0) < 0) {
+    hr = multiMediaStream->OpenFile(path, 0);
+    if (FAILED(hr)) {
         goto failed;
     }
-    if (multiMediaStream->GetMediaStream(&MSPID_PrimaryVideo, &videoStream) < 0) {
+    hr = multiMediaStream->GetMediaStream(&MSPID_PrimaryVideo, &videoStream);
+    if (FAILED(hr)) {
         goto failed;
     }
-    if (videoStream->QueryInterface(&IID_IDirectDrawMediaStream, (void**)&videoDrawStream) < 0) {
+    hr = videoStream->QueryInterface(&IID_IDirectDrawMediaStream, (void**)&videoDrawStream);
+    if (FAILED(hr)) {
         goto failed;
     }
     memset(&format, 0, sizeof(format));
     format.size = sizeof(format);
-    if (videoDrawStream->GetFormat(&format, 0, 0, 0) < 0) {
+    hr = videoDrawStream->GetFormat(&format, 0, 0, 0);
+    if (FAILED(hr)) {
         goto failed;
     }
     frameWidth = format.width;
     frameHeight = format.height;
     surface = 0;
-    if (TARGET()->targetDisplay->directDraw->QueryInterface(&IID_IDirectDraw, (void**)&directDraw)) {
+    hr = TARGET()->targetDisplay->directDraw->QueryInterface(&IID_IDirectDraw, (void**)&directDraw);
+    if (hr != S_OK) {
         goto failed;
     }
-    if (directDraw->CreateSurface((DDSurfaceDesc2*)&format, &surface, 0)) {
+    hr = directDraw->CreateSurface((DDSurfaceDesc2*)&format, &surface, 0);
+    if (hr != S_OK) {
         goto failed;
     }
-    if (videoDrawStream->CreateSample(surface, 0, DDSFF_PROGRESSIVERENDER, &videoSample) < 0) {
+    hr = videoDrawStream->CreateSample(surface, 0, DDSFF_PROGRESSIVERENDER, &videoSample);
+    if (FAILED(hr)) {
         goto failed;
     }
-    if (surface->QueryInterface(&IID_IDirectDrawSurface4, (void**)&sampleSurface)) {
+    hr = surface->QueryInterface(&IID_IDirectDrawSurface4, (void**)&sampleSurface);
+    if (hr != S_OK) {
         goto failed;
     }
     memset(&frameDesc, 0, sizeof(frameDesc));
     frameDesc.size = sizeof(frameDesc);
-    if (TARGET()->renderSurface->GetSurfaceDesc(&frameDesc)) {
+    hr = TARGET()->renderSurface->GetSurfaceDesc(&frameDesc);
+    if (hr != S_OK) {
         goto failed;
     }
-    frameDesc.height = frameHeight;
     frameDesc.width = frameWidth;
+    frameDesc.height = frameHeight;
     frameDesc.flags = DDSD_CAPS | DDSD_HEIGHT | DDSD_WIDTH | DDSD_PIXELFORMAT;
     frameDesc.caps[0] = DDSCAPS_3DDEVICE | DDSCAPS_SYSTEMMEMORY;
-    if (displayDirectDraw->CreateSurface(&frameDesc, &frameSurface, 0)) {
+    hr = displayDirectDraw->CreateSurface(&frameDesc, &frameSurface, 0);
+    if (hr != S_OK) {
         goto failed;
     }
     frameRect[2] = frameWidth;

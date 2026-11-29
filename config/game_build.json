@@ -158,12 +158,6 @@
       "evidence": "docs/GAME_TICK.md#inline-assembly-and-validation"
     },
     {
-      "path": "samples/game/DeviceSetupNearMisses.cpp",
-      "status": "reviewed-nonexact",
-      "reason": "Complete DirectX startup probe; VC6 emits 1006 bytes versus 1011 retail bytes due to register allocation and spill differences.",
-      "evidence": "docs/DEVICESETUP.md#functional-build-review"
-    },
-    {
       "path": "samples/physics/shadow/TerrainShadow.cpp",
       "status": "reviewed-nonexact",
       "reason": "Near-miss bodies admitted so the source build can link and run; defines TerrainShadow slots 27, 28 and 30, which the vtable emitted by src/reconstructed/TerrainShadow.cpp (the exact constructor, Attach, slot 29 and Render3D) references. Slot 30 rounds with the reconstructed inline-asm fistp helper (src/krusty2/math/FloatToIntFistp.h; EXPERIMENT, docs/INLINE_ASM_FLOATTOINT.md), so the unit needs no /QIfist: its object is byte-identical with and without the flag. Checked against the retail disassembly; slot 30 also differentially (tools/emu_cases/terrain_shadow_slot30.py: 0 of 3000 runs differ). Differential review against retail (tools/emu_diff.py, re-run 2026-11-16): terrain_shadow_slot30 0x509aa0 0 of 400 runs differ; terrain_shadow_slot28 0x5097d0 0 of 200 runs differ; terrain_shadow_slot27 0x508bc0 0 of 200 runs differ. Bytes nonexact.",

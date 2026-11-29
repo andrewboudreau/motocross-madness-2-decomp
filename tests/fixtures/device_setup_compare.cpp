@@ -17,7 +17,7 @@ static BOOL WINAPI ProbeFreeLibrary(HMODULE module);
 #define LoadLibrary ProbeLoadLibrary
 #define GetProcAddress ProbeGetProcAddress
 #define FreeLibrary ProbeFreeLibrary
-#include "../../samples/game/DeviceSetupNearMisses.cpp"
+#include "../../src/reconstructed/DirectXVersion.cpp"
 #undef GetVersionEx
 #undef LoadLibrary
 #undef GetProcAddress

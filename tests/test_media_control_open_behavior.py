@@ -95,14 +95,14 @@ class MediaControlOpenBehaviorTests(unittest.TestCase):
             candidate_path,candidate=compile_source(str(unit))
             _,aggregate=compile_source('src/reconstructed/MediaControl.cpp')
             entry=candidate.find_symbol(SYMBOL)
-            self.assertEqual(entry.function_size,656)
+            self.assertEqual(entry.function_size,646)
             self.assertEqual({s.name for s in candidate.symbols if s.storage_class==2 and s.section_number>0 and s.type==0x20},{SYMBOL})
             self.assertEqual({s.name for s in candidate.symbols if s.storage_class==2 and s.section_number==0},{*HELPERS,*GUIDS,*IMPORTS})
             self.assertFalse(any(s.name.startswith('.CRT') for s in candidate.sections))
             for coff in (candidate,aggregate):
                 report=compare(image,coff,SYMBOL,0x4a2560,646,ROOT/'src/reconstructed/MediaControl.bindings.json')
-                self.assertFalse(report['strict_exact'])
-                self.assertEqual(report['strict_match']['matching_positions'],53)
+                self.assertTrue(report['strict_exact'])
+                self.assertEqual(report['strict_match']['matching_positions'],646)
             def normalized(coff):
                 entry=coff.find_symbol(SYMBOL);body,size,relocations=coff.symbol_extent(entry)
                 return body,size,[(r.virtual_address-entry.value,r.type,coff.symbol_by_index[r.symbol_index].name) for r in relocations]

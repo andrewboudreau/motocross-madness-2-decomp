@@ -24,7 +24,7 @@ Source form that mattered: `GetMatrixRow` copies the three components into
 a local one by one. Returning `*(Vector3*)m->m[row]` copies straight to the
 hidden result, and a `Vector3(x, y, z)` temporary goes through the x87.
 
-## MediaControl (16 of 17 exact)
+## MediaControl (17 of 17 exact)
 
 RTTI `.?AVMediaControl@@` (vtable `0x005551c0`), a GameObject that plays a
 movie through DirectShow multimedia streams; see `MediaControl.h` for the
@@ -40,18 +40,24 @@ Member names are ours: `Open` (`0x004a2560`), `IsDirectShowInstalled`
   while (0)` body. That form places the shared `return 0` before `return 1`
   (`jl` to it, then `jge` over it). The `&&`, nested-if, early-return,
   `goto`, ternary and result-flag forms all put `return 1` first.
-- Near miss: `0x004a2560` (open, 646 bytes) in `MediaControl.cpp`, in
-  retail order with a `// Not exact` status comment. Every call, argument and
-  branch target matches. Retail allocates one more callee-saved register
-  (a zero in `ebx`, `&videoDrawStream` in `ebp`), which shifts every frame
-  offset by four.
+- `0x004a2560` `Open` (646 bytes) is strict exact (it was 53/646, 656
+  bytes compiled). It follows the DirectShow SDK's multimedia-streaming open
+  sequence ([PUBLISHED_SOURCES](PUBLISHED_SOURCES.md)), and two forms
+  matter:
+  - every result is kept in `hr` (`hr = call; if (FAILED(hr))`, as the
+    SDK's `CHECK_ERROR` does). That gives retail's extra callee-saved
+    register (zero in `ebx`, `&videoDrawStream` in `ebp`); testing the calls
+    directly is the 53-byte form below;
+  - the frame descriptor's width is stored before its height (642/646 the
+    other way round).
+  Whether the zero tests (`!= S_OK`) also go through `hr` does not matter.
   The [functional build review](MEDIA_CONTROL_OPEN.md#functional-build-review)
   records the complete-body native COM/output/alias/failure comparison and
   the remaining real-device and decoder limits.
 
-## Open `0x004a2560`: forms tried
+## Open `0x004a2560`: forms tried before the match
 
-Carried over from the header of the former `samples/gameui/MediaControlNearMisses.cpp` when Open moved into MediaControl.cpp.
+Carried over from the header of the former `samples/gameui/MediaControlNearMisses.cpp` when Open moved into MediaControl.cpp. None of these kept the HRESULT in a variable, which is what matched (above).
 
 ```text
 0x004a2560 (open, 646 bytes; 9% masked): every call, argument, GUID and

@@ -564,10 +564,10 @@ fade cases. The [terrain construction/rendering connections](TERRAIN_CONSTRUCTIO
 use eight existing matrix, palette, grid-block and shared-node providers,
 **447 → 439**, preserving every complete caller body and relocation destination.
 
-The complete [movie-opening candidate](MEDIA_CONTROL_OPEN.md#functional-build-review)
-is admitted as reviewed-nonexact after 11,125 native COM, output, descriptor,
-callback, alias and failure scenarios. Its 656-byte body retains 53 matching
-positions against the complete 646-byte retail body. Actual SDK/canonical
+The complete [movie-opening source](MEDIA_CONTROL_OPEN.md#functional-build-review)
+passes 11,125 native COM, output, descriptor, callback, alias and failure
+scenarios. It was admitted as reviewed-nonexact (656 bytes, 53 matching
+positions) and is now strict exact against the complete 646-byte retail body. Actual SDK/canonical
 GUID values are checked; COM, OS and helper boundaries are scripted. Live
 decoding, drivers and downstream Release cleanup remain untested. Its isolated
 real link removes only Open, **439 → 438**.

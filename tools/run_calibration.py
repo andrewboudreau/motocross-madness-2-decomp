@@ -21543,6 +21543,15 @@ CASES = [
         'reason': 'RTTI MediaControl, contiguous methods; dtor',
     },
     {
+        'name': 'MediaControl open',
+        'bindings': 'src/reconstructed/MediaControl.bindings.json',
+        'source': 'src/reconstructed/MediaControl.cpp',
+        'symbol': '?Open@MediaControl@@QAEPAV1@PAXPBDP6AXPAVUIDialog@@@Z2@Z',
+        'target_va': '0x004a2560',
+        'target_size': 646,
+        'reason': 'DirectShow multimedia-stream open with every result kept in hr (SDK CHECK_ERROR shape)',
+    },
+    {
         'name': 'MediaControl slot 10',
         'bindings': 'src/reconstructed/MediaControl.bindings.json',
         'source': 'src/reconstructed/MediaControl.cpp',
@@ -26064,6 +26073,15 @@ CASES = [
         'target_va': '0x00460ab0',
         'target_size': 27,
         'reason': 'strrchr(path, backslash) + 1, else the path',
+    },
+    {
+        'name': 'DirectXVersion.cpp 0x448560 GetDXVersion',
+        'bindings': 'src/reconstructed/DirectXVersion.bindings.json',
+        'source': 'src/reconstructed/DirectXVersion.cpp',
+        'symbol': '?GetDXVersion@@YAXPAK00@Z',
+        'target_va': '0x00448560',
+        'target_size': 1011,
+        'reason': 'DirectX SDK GetDXVersion sample with the Blade.dll probe and the SDK DirectDraw7 early returns',
     },
     {
         'name': 'DeviceSetup.cpp 0x448960 constructor',

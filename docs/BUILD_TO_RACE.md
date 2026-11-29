@@ -52,7 +52,7 @@ Score is the masked linked score from `linked_accuracy.py`. "Emu" means a
 |---|---|---|---|
 | CRT entry, static initializers | 0x5380a5 | library; emulated | All initializers run in both images (`static_initializers.py`). |
 | `WinMain`, `WinMainBody`, window, `MainWindowProc` | 0x4a0bc0, 0x4a0680, 0x4a0c50, 0x4a0d50 | exact | Icon load returns NULL without `.rsrc` (cosmetic). |
-| `GetDXVersion` | 0x448560 | near miss 0.914 | 720-scenario native differential test, no emu case. |
+| `GetDXVersion` | 0x448560 | exact | 720-scenario native differential test, no emu case. |
 | `FindDataDirectory` | 0x523c90 | exact | Needs the registry values the shim writes. |
 | `PCGame::StartUp` | 0x4bfc50 | exact | |
 | Enumerate, choose display, joystick, load profile | 0x4c9600, 0x4ccd60, 0x4cd610, 0x4c16f0 | exact | |
