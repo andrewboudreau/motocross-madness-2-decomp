@@ -159,7 +159,7 @@ the function were wrong, not a finding that it is.
 | 87 | `0x00407440` | UpdateRiderPose @Bike | src/krusty2/vehicle/Bike.cpp | 188/485 | R | low, no emu case | yes, Bike.obj (not scored) | 12 | 133/135 insns; retail keeps a dead `cnt += 2` store that VC6 drops from the source, and swaps the idx/next/step/cnt registers. Reproducing the dead store would be compiler-only. |
 | 88 | `0x00509aa0` | TerrainShadow::BuildShadowVertices | samples/physics/shadow/TerrainShadow.cpp:122 | 660/1788 | S | low | yes, src/reconstructed/TerrainShadow.cpp (0.875) | 11 | Retail converts clipped points with an inline-asm `fistp` helper (6 fistp, 7 direct calls vs 13). |
 | 89 | `0x004db8c0` | ProjectedShadow::RenderShadow | samples/physics/shadow/ProjectedShadowNearMisses.cpp:363 | 35/1204 | S | low | yes, same file (0.738) | 11 | Inline-asm `fistp` and ebp frame in retail (2 fistp, 6 direct calls vs 8). |
-| 90 | `0x0040c000` | ComputeSlideAngle @Bike | src/krusty2/vehicle/Bike.cpp | 154/1069 | S | med, no emu case | yes, Bike.obj (not scored) | 9 | Retail has an ebp frame and one bare `fistp` (inline asm); 31 vs 34 conditional jumps, 2 vs 3 calls. |
+| 90 | `0x0040c000` | ComputeSlideAngle @Bike | src/krusty2/vehicle/Bike.cpp | 152/1075 | S | med, emu case bike_compute_slide_angle (24-bit clean) | yes, Bike.obj (not scored) | 9 | Retail has an ebp frame and one bare `fistp` (inline asm); 31 vs 34 conditional jumps, 2 vs 3 calls. |
 | 91 | `0x004dc2b0` | ProjectedShadow::TintCasterVertices | samples/physics/shadow/ProjectedShadowNearMisses.cpp:130 | 101/403 | S | low | yes, same file (0.774) | 3 | Inline-asm `fistp` and ebp frame in retail; 143 vs 121 insns. |
 | 92 | `0x0052a940` | SimulateFrame @Vehicle | src/krusty2/vehicle/Vehicle.cpp | 3229/3254 | R | low | yes, same file (0.998) | 2 | 948/948 insns, equal size, 8 diffs: the lift tilt-axis arm sits after the Rotate(k) arm in retail, and prevSpeed loads before the wheel-count store. Header: 30 control-flow forms tried. |
 
@@ -322,7 +322,7 @@ would plausibly write, singled out by the bytes).
 
 ## Coverage gaps
 
-No differential emulation case mentions these VAs: `0x004049d0`, `0x00406ae0`, `0x00407440`, `0x0040c000`, `0x00448560`, `0x0044b200`, `0x004513a0`, `0x004738a0`, `0x00478570`, `0x00486170`, `0x004a2560`, `0x004c69c0`, `0x004c7b40`, `0x004ca5a0`, `0x004e14a0`, `0x004e9030`, `0x0050dad0`.
+No differential emulation case mentions these VAs: `0x004049d0`, `0x00406ae0`, `0x00407440`, `0x00448560`, `0x0044b200`, `0x004513a0`, `0x004738a0`, `0x00478570`, `0x00486170`, `0x004a2560`, `0x004c69c0`, `0x004c7b40`, `0x004ca5a0`, `0x004e14a0`, `0x004e9030`, `0x0050dad0`.
 
 `match_one.py` cannot link 0x004db8c0, 0x004dc2b0 and 0x00483d40 (unresolved
 rounding helper), nor 0x004da7b0 (one unresolved symbol); their table scores

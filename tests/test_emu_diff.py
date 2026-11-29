@@ -251,6 +251,10 @@ CLEAN_CASES = {
     # x87 sum-order sweep: Camera::SetFrame's inline normalise ((x*x + y*y) + z*z). The
     # reassociated x*x + (y*y + z*z) differs in 112 of 1500 runs at 0x7f (seed 11).
     'shadow_camera_set_look_at': 100,
+    'soultree_accumulate_contact_forces': 100,
+    # 24-bit only: at 53-bit retail rounds driveSlideAngle and its result through memory (the
+    # asm-containing ebp-frame body), which no-asm source cannot express (1 ulp, see the case).
+    'bike_compute_slide_angle': (300, {'FPCWS': (0x007f,)}),
 }
 
 # Pre-fix source shapes the differential cases caught: (case, [(text, pre-fix text)], runs[,
@@ -383,6 +387,15 @@ PRE_FIX_SHAPES = [
                           'QueryAbs(Vec3Dot(a[2], s_axes[i])));',
                           'QueryAbs(Vec3Dot(a[0], s_axes[i])) + QueryAbs(Vec3Dot(a[1], s_axes[i])) + '
                           'QueryAbs(Vec3Dot(a[2], s_axes[i]));')], 300, {'seed': 7}),
+    # VC6 /O2 factored hw + hw*c into hw*(c + 1) and reordered both products (1 ulp at 24-bit).
+    ('bike_compute_slide_angle',
+     [('float slide = halfWheelBase + (halfWheelBase * rear->driveShareComplement);',
+       'float slide = (halfWheelBase + halfWheelBase * rear->driveShareComplement) * invInertia.y * stepTime'
+       ' * rear->driveShareComplement * rear->driveMagnitude;'),
+      ('slide = (((slide * invInertia.y) * stepTime) * rear->driveShareComplement) * rear->driveMagnitude;', ''),
+      ('slide = (slide * stepTime) * leanFactor;', 'slide = slide * stepTime * leanFactor;'),
+      ('driveSlideAngleStep = (fixedStepTime * -1.333f) * driveSlideAngle;',
+       'driveSlideAngleStep = fixedStepTime * -1.333f * driveSlideAngle;')], 300, {'FPCWS': (0x007f,)}),
 ]
 
 

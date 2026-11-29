@@ -12,6 +12,7 @@ SYMBOL = '?DrawText4444@TextService@@QAEHPAVTextureMap@@HHPBDG@Z'
 SOURCE = base.SOURCE
 PROBES = {0x0050b5b3: 'wrap', 0x0050b637: 'blend'}
 REPLAY = base.REPLAY
+MAX_INSNS = base.MAX_INSNS
 
 
 def cases(rng, n):

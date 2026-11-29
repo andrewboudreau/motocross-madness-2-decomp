@@ -22,6 +22,9 @@ SYMBOL = '?DrawTextInto@TextService@@QAEHPAVTextureMap@@HHPBDH@Z'
 SOURCE = 'src/reconstructed/TextService.cpp'
 PROBES = {0x0050b0bd: '1555', 0x0050b0fb: '4444', 0x0050b2b6: 'wrap', 0x0050b338: 'blend',
           0x0050b395: 'next char'}
+# Long wrapping text into a 256-texel font at 16 bits per texel needs more than the default
+# 20M instructions (seed 2: both bodies stopped at the limit in different places).
+MAX_INSNS = 60_000_000
 
 GET_TEXTURE, FIND_CELL = 0x004673c0, 0x00467340
 PASS = (0x0050beb0, 0x004e8ad0, 0x004e8b60, 0x004e8bc0, 0x004e8c20, 0x0043b320, 0x0043b440,

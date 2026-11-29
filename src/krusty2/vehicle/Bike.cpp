@@ -993,9 +993,13 @@ float Bike::ComputeSlideAngle(float threshold)
     if (allWheelsInContact) {
         Tire* rear = rearWheel;
         if (rear->driveShare < 0.9f && rear->driveMagnitude > 0.0f) {
+            // The parentheses are VC6 /O2 reassociation barriers: without them it factors
+            // hw + hw*c into hw*(c + 1) and reorders both products, and the drive slide and its
+            // step differ from retail by an ulp at 24-bit (emu case bike_compute_slide_angle).
+            // Retail's (asm-containing) body evaluates in this source order.
             float halfWheelBase = wheelBase * 0.5f;
-            float slide = (halfWheelBase + halfWheelBase * rear->driveShareComplement) * invInertia.y * stepTime
-                          * rear->driveShareComplement * rear->driveMagnitude;
+            float slide = halfWheelBase + (halfWheelBase * rear->driveShareComplement);
+            slide = (((slide * invInertia.y) * stepTime) * rear->driveShareComplement) * rear->driveMagnitude;
             float absLean = leanAngle;
             if (absLean < 0.0f)
                 absLean = -absLean;
@@ -1004,9 +1008,9 @@ float Bike::ComputeSlideAngle(float threshold)
                 slide = BikeMin(slide, 1.57f);
                 float leanFactor = absLean * 5.0f;
                 leanFactor = BikeMin(leanFactor, 1.5f);
-                slide = slide * stepTime * leanFactor;
+                slide = (slide * stepTime) * leanFactor;
                 driveSlideAngle = (leanAngle < 0.0f) ? -slide : slide;
-                driveSlideAngleStep = fixedStepTime * -1.333f * driveSlideAngle;
+                driveSlideAngleStep = (fixedStepTime * -1.333f) * driveSlideAngle;
                 BikeFloatToInt(&driveSlideStepsLeft, 0.75f / fixedStepTime - 0.5f);
             } else {
                 driveSlideAngle = 0.0f;

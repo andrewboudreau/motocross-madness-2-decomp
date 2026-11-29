@@ -42,9 +42,9 @@
       "ComputeSlideAngle@Bike",
       4243456,
       1015,
-      1069,
-      154,
-      "adc9b31e550b3933f166ea5aafe889ecc1b29b5ac63621860d9de6ae68f112da"
+      1075,
+      152,
+      "bd726bdbb22f8f481eed41097edcbbf7ce3353c5a86b5ee5b9ca91068b16e0b7"
     ],
     [
       "src/krusty2/vehicle/Vehicle.cpp",

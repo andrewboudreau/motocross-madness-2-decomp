@@ -1449,6 +1449,7 @@ def build_placement(module, obj_path: Path, symbol: str | None = None, atlas: Pa
 
 
 _SLOT_NAMES: dict[tuple, tuple] = {}
+_WARNED_NO_BUILD = False
 
 
 def vtable_slot_names(pe: PEImage, build: Path | None = None) -> tuple[dict, dict]:
@@ -1461,6 +1462,14 @@ def vtable_slot_names(pe: PEImage, build: Path | None = None) -> tuple[dict, dic
     from tools.audit_game_vtables import image_vtables, latest_build, parse_map
     build = build or latest_build()
     if build is None or not (build / 'mcm2.exe').is_file():
+        global _WARNED_NO_BUILD
+        if not _WARNED_NO_BUILD:
+            # Replayed virtual calls then fall back to synthetic results: a slot that returns
+            # through a hidden struct pointer can fault on the synthetic EAX (2026-11-28 audit:
+            # vehicle_simulate_frame, 50 retail and candidate faults in a fresh worktree).
+            print('emu_diff: no work/game-build; unbound virtual slots have no signatures',
+                  file=sys.stderr)
+            _WARNED_NO_BUILD = True
         return {}, {}
     key = (str(pe.path), str(build))
     if key not in _SLOT_NAMES:
