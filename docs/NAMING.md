@@ -5603,3 +5603,84 @@ reports all 227 identical. The linked mcm2.exe differs from the pre-change
 link only in the PE TimeDateStamp. win4.sh gives 3173/3173, 2258/2258,
 756/756, 13400/13428 and 2102/2102, DrawSelection is 1834/1834, and
 audit_bindings reports 14,457 bindings and 0 findings.
+
+## Detail tables and shared-layout splits (2026-11-29)
+
+A second readability pass over TrackGame, Griddraw, GameUi, racesnd,
+Cube, UiInfo, UIDialog, MSZoneInterface, EcoSystem, CarProcedural,
+BikeRace and the two video-card units. Almost every `field_0x`/`Unknown`
+name left in these units is a constructor-only store, has no access in
+retail, is a union arm or is only streamed, so it keeps its placeholder.
+
+| Owner | Old | New | Tier | Evidence |
+| --- | --- | --- | --- | --- |
+| EcoSystem.cpp (.data 0x0056a600) | `g_UnknownGlobal56a600` | `s_softwareDetailLevels` | 2 | EcoSystem::Create (0x004594d0) selects it when `g_TrackGame->bladeRenderer` (the software renderer) is set. Its entries use the 1555 billboard format. |
+| EcoSystem.cpp (.data 0x0056a740) | `g_UnknownGlobal56a740` | `s_hardwareDetailLevels` | 2 | It is the other arm of the same choice, and its entries use the 4444 format. |
+| Griddraw.h GridTerrain +0x30..+0x37 | `field_0x030[8]` | `colorMapper`, `directDrawPalette` | 2 | GridTerrain is Griddraw's view of Terrain. The names come from Terrain.h +0x30/+0x34. |
+| Griddraw.h GridTerrain +0x44..+0x5f | `field_0x044[0x1c]` | `heightField`, `boundsMin[3]`, `boundsMax[3]` | 2 | The same view; the names come from Terrain.h +0x44/+0x48/+0x54. |
+| GameUi.h +0x126 | `field_0x126[2]` | `pad_0x126[2]` | 2 | Alignment padding. `controlName` ends at +0x126 and the int that follows is 4-aligned. |
+
+The .data tables are static, and .data keeps declaration order, so the
+rename moves nothing. EcoSystem.bindings.json was renamed to match.
+
+### Tried and reverted
+
+Each of these splits takes its names from a layout that another class
+already names. Each one changed objects in a full build, through the
+declaration-count tie-break on `.rdata$r` COMDAT order, so it was
+reverted:
+
+- TrackGame.h TrackGameInterfaceOptions `field_0x48[0x318]` split into
+  `trackNames[6][0x80]` and `trackIndices[6]`, after TrackGameMode
+  +0x6f4/+0x9f4. Six objects differed: Terrain (.text relocs),
+  SoulTreePhysics and ProCircuitProcs (.text), and VisibilityQuadTree,
+  BikeRace and KrustyUI (`.rdata$r`).
+- TrackGame.h TrackGameViewOwner `field_0x40[0x1c]` and
+  `field_0x78[0x24]` split with BaseQuarryEvent's names (`eventTerrain`
+  .. `projectedShadow`, `particleManager` .. `alphaTextureGroup`). Four
+  objects differed: SoulTreePhysics (.text), BikeRace, DlgProcs and
+  KrustyUI (`.rdata$r`).
+- BikeRace.h RacerDeltaMessage `field_0x00[0x16]` split with KbNetDelta's
+  names (`type`, `position`, `step`, `angles`, `angularVelocity`,
+  `velocity`, `motionFlags`, `poseBytes`). BikeRace.obj's `.rdata$r`
+  relocs and .data changed.
+
+KbNetDelta (KrustyBikeTypes.h) already documents the RacerDeltaMessage
+layout. TrackGameMode and BaseQuarryEvent do the same for the other two.
+
+### Kept placeholders
+
+- The EcoSystem .bss statics `g_UnknownGlobal59aefc`, `59af00`, `59af0c`,
+  `59af10` and `59af14` are left alone. VC6 lays out .bss by name, so a
+  rename would move them. 0x0059af14 already carries its role (the active
+  detail table) in a comment. The same rule leaves the `s_UnknownVector*`
+  .bss statics in racesnd, SceneManager, TrackOverlay and TypeRegistry.
+  They look like the zero vector and the three axes, but they stay as
+  they are.
+- UIDialog:
+  - +0xc0, +0x184, +0x188 and +0x7f14 are stored only by the constructor.
+  - +0x150, +0x7f08 and +0x7f38 are never accessed.
+  - `field_0xd4` and `UnknownVirtualSlot30` have no writer and no caller.
+  - `field_0x180` (7) is passed only as PlayControlSound's unused
+    argument.
+- GUIUser `field_0x1dc` is only cleared (0x0046f172) and compared
+  (0x004720b8).
+- None of these are accessed:
+  - UIListBoxRow +0x2c/+0x30
+  - UIEditBox +0x1f4/+0x1f8
+  - UIListBox +0x1f8
+  - UIControl +0x1e4
+- MSZone `UnknownMethod5` and `UnknownMethod7`..`14`: retail calls only
+  slots +0x8, +0xc, +0x10, +0x18 and +0x3c.
+- The +0x4c of TrackGameViewOwner is a constructor store in
+  BaseQuarryEvent too (0x004de2f2), and its +0x8c..+0x93 is never accessed.
+
+### Proof
+
+`objcmp_map.py --norm --map` (with the two EcoSystem names mapped)
+reports all 227 rebuilt objects identical to the pre-change build. The
+linked mcm2.exe differs only in the PE TimeDateStamp. win4.sh gives 3173/3173,
+2258/2258, 756/756, 13400/13428 and 2102/2102, DrawSelection is 1834/1834,
+and audit_bindings reports 14,457 bindings and 0 findings. The GridTerrain
+splits renumber Terrain::Load's EH label, so test_terrain_connections'
+sha-only Load pin was repinned (body bytes and relocation targets unchanged).

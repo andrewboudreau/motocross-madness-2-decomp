@@ -610,7 +610,9 @@ void KrustyBike::LookBackAtNearestRival()
 //    (site 3) between them (2715).  The same form lifts Bike's copy (2367 -> 2381/2396).
 // What remains (one instruction): retail loads esi+0x644 and 1.0f between `fld smoothTime`
 // and `fcom FLT_MAX` in the smoother reset; VC6 issues the fcom first.  Bike has the same
-// slip; its status comment lists the reset forms tried there.
+// slip; its status comment lists the reset forms tried there.  The reset is BikeA644::Reset
+// (Bike.h), the expansion Bike::ResetDynamicState (exact) and Bike's override share; the
+// member call gives the same bytes as the open-coded stores.
 // Tried without effect: swapping the smoother/initialTime declarations, `!crossoverPose`, a
 // smoother-reset helper, `idx` before `x`; the lead named before `idx = poseIndex` is worse
 // (2687).  Ruled out earlier: a `const float&` conversion helper (drops the binary32
@@ -681,15 +683,7 @@ void KrustyBike::SelectRiderPose(float t)
         poseIndex = idx + RiderPose_CrosOv1;
         poseBlend = (lead * 3.99f) - idx;
         if (crossoverPose == 0) {
-            BikeA644* smoother = poseSmoother;
-            float initialTime = poseSmoothTime;
-            *(float*)&smoother->smoothedValue = 0.0f;
-            if (initialTime != FLT_MAX) {
-                smoother->smoothTime = initialTime;
-                smoother->smoothRatio = 1.0f;
-            }
-            smoother->maxRise = 1.0f;
-            smoother->maxFall = -1.0f;
+            poseSmoother->Reset(poseSmoothTime, 1.0f, -1.0f);
             steerPoseState = 1;
         }
         crossoverPose = 1;

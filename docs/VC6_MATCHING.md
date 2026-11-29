@@ -678,6 +678,12 @@ Scheduling:
   `0x004d72c0` ([PROCIRCUIT](PROCIRCUIT.md)), DlgProcs `0x0044fae0` and
   SelectGamePicProcs `0x004f8820`; `RectWidth(cell)` closed
   TextService::LayoutText `0x0050ba00` ([TEXTSERVICE](TEXTSERVICE.md)).
+- No source lever found yet: VC6 SP3 issues `fcom m32` straight after the
+  `fld m32` it compares, in every spelling tried. The integer work goes between
+  them only when the compare waits on a second x87 op. Retail's `fld; mov; mov;
+  fcom` in the shared smoother reset (BikeA644::Reset, Bike/KrustyBike
+  SelectRiderPose `0x00406ae0`/`0x0048e3e0`) did not move with member helpers,
+  /G3-/G6 or dead-store rulers. The forms are in Bike.cpp's status comment.
 - The load delay of a struct copy is filled with stores a fixed number of
   statements before the end of the block in KrustyBike's constructor
   `0x0048fa60`, but not in Vehicle's `0x005257a0`; measure before relying on

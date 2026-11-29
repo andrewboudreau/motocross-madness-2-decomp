@@ -300,7 +300,7 @@ public:
     int textTopMargin;                        // +0xec: "TextTMargin"
     char* toolTipText;                        // +0xf0: "ToolTipText" / "LocalToolTipId"
     char controlName[0x32];                   // +0xf4: the .dtm section name (FindControl)
-    unsigned char field_0x126[0x128 - 0x126];
+    unsigned char pad_0x126[0x128 - 0x126];   // +0x126 controlName ends here; the int at +0x128 is 4-aligned
     int fontHandle;                           // +0x128: its own HFONT ("FontName", "FontHeight")
     int ownsFont;                             // +0x12c
     char fontFace[0x158 - 0x130];             // +0x130

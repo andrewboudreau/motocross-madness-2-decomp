@@ -45,6 +45,21 @@ struct BikeA644 {
         maxFall = fall;
         smoothRatio = 1.0f;
     }
+    // Inlined by Bike::ResetDynamicState and both SelectRiderPose overrides: the value restarts
+    // at zero, a given time constant also resets the ratio (FLT_MAX keeps both, the form of
+    // VehicleSmoother::Reset and FollowCameraEase::Set), then the rate limits are set.
+    // One inline is inferred from the identical expansion at 0x00407649, 0x00406bcb and
+    // 0x0048e65b (shape tier 2; the name and the rise/fall parameters are tier 3).
+    void Reset(float tc, float rise, float fall)
+    {
+        smoothedValue = 0;
+        if (tc != 3.402823466e+38f) {
+            smoothTime = tc;
+            smoothRatio = 1.0f;
+        }
+        maxRise = rise;
+        maxFall = fall;
+    }
     int smoothedValue;
     float smoothTime;
     float smoothRatio;

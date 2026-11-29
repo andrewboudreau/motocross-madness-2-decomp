@@ -64,11 +64,14 @@ struct GridTerrain {
     GridRenderDevice* renderer;                // +0x18
     unsigned char field_0x01c[0x2c - 0x1c];
     GroundFogableObject groundFogable;         // +0x2c Terrain's second base (0x00484f10 fogs unlit vertices)
-    unsigned char field_0x030[0x38 - 0x30];
+    void* colorMapper;                         // +0x30 Terrain colorMapper
+    void* directDrawPalette;                   // +0x34 Terrain directDrawPalette
     int updateTextureCoordinates;              // +0x38 enables texture coordinate updates
     void* stream;                               // +0x3c Terrain stream (a TerrainStream*)
     float gridCellSize;                        // +0x40
-    unsigned char field_0x044[0x60 - 0x44];
+    void* heightField;                         // +0x44 Terrain heightField
+    float boundsMin[3];                        // +0x48 Terrain boundsMin
+    float boundsMax[3];                        // +0x54 Terrain boundsMax
     float viewerX;                             // +0x60..+0x68 viewer position (0x00481cc0)
     float viewerY;
     float viewerZ;

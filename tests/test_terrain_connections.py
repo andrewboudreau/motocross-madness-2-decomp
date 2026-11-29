@@ -80,7 +80,10 @@ PARTIAL = (
     # body bytes and the other 64 relocation records are identical. Moving
     # PrepareGeometry in from its sample renumbers it again ($L9332 -> $L9386);
     # the body bytes and the other 64 relocation records are identical.
-    ('?Load@Terrain@@', 2117, 'ab7ff646294765a2e9816625d1928e412f5b84d52cc1c77b78d67969cf548911'),
+    # Splitting GridTerrain's +0x30/+0x44 pads (Griddraw.h) renumbers the EH
+    # label again; the full game build's Terrain.obj is identical apart from
+    # $L numbering.
+    ('?Load@Terrain@@', 2117, '67bb5ff20871cb10f25a0e8233ea89d220d82c62afed7375c5f8cd4a3b933b93'),
     # Intentional cell-conversion repair, verified at the actual first-cell
     # boundary in test_terrain_cell_conversion; full interpolation remains partial.
     # The sampler, dot and triangle provider names are now canonical, with

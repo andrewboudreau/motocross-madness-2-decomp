@@ -635,7 +635,23 @@ int Bike::ResetToPlacement(const Vec3* newPosition, const Vec3* newForward, cons
 // the two declarations swapped, `!(initialTime == FLT_MAX)`, the int store
 // `smoothedValue = 0`; worse: the zero store before the time read (VC6 then loads after
 // the store, 2373), reading poseSmoothTime twice (reload, 252), `FLT_MAX != initialTime`
-// (303).  Emu case bike_select_rider_pose.
+// (303).  The reset is now BikeA644::Reset(tc, rise, fall) (Bike.h), the expansion this
+// function, KrustyBike's override and ResetDynamicState (exact) share: same bytes.
+// Member-helper forms after FollowCameraEase::Set and VehicleSmoother::Reset, all identical
+// (2381 here, 2729 in KrustyBike): Reset(tc, rise, fall); Set(0.0f, tc) with the limits
+// stored after; Set(value, tc, rise, fall); a chained Reset(tc).SetLimits(1, -1); a
+// `BikeA644&` local; the field typed float; an `== FLT_MAX` empty arm; a `one` local for
+// 1.0f.  Set then SetLimits through poseSmoother reloads it after the stores (890 in
+// KrustyBike); a double tc compares against a qword constant.  Diagnosis: VC6 SP3 keeps
+// `fld m32` and its `fcom m32` adjacent in every spelling tried: the x87 forms of a
+// 40-form standalone reduction of this block (this in esi; a `const float&` tc or a
+// reread member compares as an integer instead), /G3../G6, /Op, /Oa, /Ow and /Ob2 all
+// give the candidate's order, and 1..8 dead `g_probe[i] = i` stores at nine positions of
+// KrustyBike's copy (the block, the function top, the fistp sites) never move the fcom.  The integer work lands between
+// them only when the compare waits on a second x87 op (`FLT_MAX != t` gives `fld; fld;
+// mov; mov; fcomp st(1)`).  Retail's order is the only instance of `fld m32; mov; mov;
+// fcom m32` in the executable (both copies); EcoSystem's TestDistance 0x00456890 has the
+// same kind of residue (integer loads ahead of an fmul).  Emu case bike_select_rider_pose.
 static inline float BikeAtLeast(float x, float lo)
 {
     return x > lo ? x : lo;
@@ -670,15 +686,7 @@ void Bike::SelectRiderPose(float t)
         poseIndex = idx + RiderPose_CrosOv1;
         poseBlend = (lead * 3.99f) - idx;
         if (crossoverPose == 0) {
-            BikeA644* smoother = poseSmoother;
-            float initialTime = poseSmoothTime;
-            *(float*)&smoother->smoothedValue = 0.0f;
-            if (initialTime != FLT_MAX) {
-                smoother->smoothTime = initialTime;
-                smoother->smoothRatio = 1.0f;
-            }
-            smoother->maxRise = 1.0f;
-            smoother->maxFall = -1.0f;
+            poseSmoother->Reset(poseSmoothTime, 1.0f, -1.0f);
             steerPoseState = 1;
         }
         crossoverPose = 1;
@@ -880,17 +888,8 @@ void Bike::UpdateRiderPose(float)
 void Bike::ResetDynamicState(float extraWeight)
 {
     Vehicle::ResetDynamicState(extraWeight);
-    BikeA644* smoother = poseSmoother;
-    if (smoother) {
-        float initialTime = poseSmoothTime;
-        smoother->smoothedValue = 0;
-        if (initialTime != FLT_MAX) {
-            smoother->smoothTime = initialTime;
-            smoother->smoothRatio = 1.0f;
-        }
-        smoother->maxRise = 1.0f;
-        smoother->maxFall = -1.0f;
-    }
+    if (poseSmoother)
+        poseSmoother->Reset(poseSmoothTime, 1.0f, -1.0f);
     crossoverPose = 0;
     steerPoseState = 1;
     field_0x634 = 0;
