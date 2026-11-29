@@ -51,8 +51,8 @@
     },
     "samples/physics/shadow/D3DIMSoultreeShadowNearMisses.cpp": {
       "sections": 7,
-      "relocations": 53,
-      "sha256": "26b93c6cd6da76f0555ca625e9f2df6835355491fca342aca3782fe4ca9ab493"
+      "relocations": 47,
+      "sha256": "bb7334721f086da838295d278e6392fecd5f45309ad60050347b6d7f1ec387e9"
     },
     "src/krusty2/broadphase/Terrain.cpp": {
       "sections": 87,

@@ -7,6 +7,7 @@
 #include "../../../src/reconstructed/PCRenderTarget.h"
 #include "../../../src/reconstructed/PCVideoCard.h"
 #include "../../../src/reconstructed/D3DIMSoulTree.h"   // TransformPoints 0x004a1b00; MatrixUtil.h ProjectPoints
+#include "math/FloatToIntFistp.h"
 
 // 0x004da7b0: binds the shadow to its render target, picks a surface format from the device
 // capabilities (and the DriverInfo\<driver>\DestColorShadow setting), creates the shadow
@@ -94,39 +95,12 @@ ProjectedShadow* ProjectedShadow::Init(PCRenderTarget* target, TextureMapManager
     return 0;
 }
 
-// Retail's inline fistp helper: the float argument is stored to a binary32 slot and reloaded
-// (`fstp [t]; fld [t]`, so v - 0.5f is rounded to float first), then `mov eax, out;
-// fistp dword ptr [eax]` in an ebp frame.  FISTP rounds under the x87 control word,
-// round-to-nearest-even by default (provisional: no game code loads the control word,
-// docs/REBUILD_GAPS.md), so fistp(v - 0.5f) is floor(v) apart from exact ties; out-of-range
-// values and NaNs give the integer indefinite 0x80000000.  A plain (int) cast truncates
-// toward zero through __ftol instead.
-// No inline asm: this file is compiled with /QIfist in the game build (config/game_build.json
-// candidate_sources), which turns the cast into a direct 64-bit fistp under the current
-// rounding mode.  The memcpy makes VC6 store and reload the argument as a float, as retail
-// does, and the range check gives the 32-bit store's 0x80000000 for any result outside int
-// (the 64-bit indefinite included).  Exception flags are not reproduced.  Without /QIfist
-// (the calibration and physics-runner compiles, which score code shape only) the cast still
-// goes through __ftol and truncates.
-static inline void ProjectedShadowFloatToInt(int* out, float value)
-{
-    float stored;
-    memcpy(&stored, &value, sizeof(stored));
-    __int64 wide = (__int64)stored;
-    *out = wide == (int)wide ? (int)wide : (int)0x80000000;
-}
-
 // 0x004dc2b0 (352 B): paints shadowColor into the colour word (+0x10 of 0x20-byte vertices) of
 // every caster vertex whose projected position lands on a height-map cell equal to colorKeyLow.
-// PARTIAL by design: retail converts with an inline fistp helper (fstp/fld float temp, then
-// "fistp [ptr]" through a local address) that is inline asm; ProjectedShadowFloatToInt gives
-// its rounding in C++ (the cast inside still calls __ftol).  Same situation as Terrain QueryGround
-// 0x507c10.
-// Verified exclusion: retail 0x004dc351 and 0x004dc36c are bare `fistp dword ptr [eax]` in an
-// ebp frame (docs/REBUILD_GAPS.md inline-asm table).
-// Retail's inline-asm fistp helper gives this function an EBP frame; the
-// pragma keeps the frame pointer for it alone (docs/GAME_BUILD.md#frame-pointer-units).
-#pragma optimize("y", off)
+// Retail 0x004dc351 and 0x004dc36c are the inline-asm fistp helper of math/FloatToIntFistp.h
+// (EXPERIMENT, docs/INLINE_ASM_FLOATTOINT.md), which also gives the function its ebp frame.
+// Not exact (350/352): the two element loads take base and index in the other order
+// (fld [eax+edx] for retail's fld [edx+eax]).
 void ProjectedShadow::TintCasterVertices()
 {
     int totalVertices = 0;
@@ -141,8 +115,8 @@ void ProjectedShadow::TintCasterVertices()
             casters[c]->GetPart(part, (SoultreeVertex**)&vertices, &count, &indices, &indexCount, 0, -1);
             for (int i = 0; i < count; i++) {
                 int x, y;
-                ProjectedShadowFloatToInt(&x, vertexBuffer[totalVertices + i].x - 0.5f);
-                ProjectedShadowFloatToInt(&y, vertexBuffer[totalVertices + i].y - 0.5f);
+                FloatToIntFistp(&x, vertexBuffer[totalVertices + i].x - 0.5f);
+                FloatToIntFistp(&y, vertexBuffer[totalVertices + i].y - 0.5f);
                 if (x >= 0 && y >= 0 && x <= texture->textureWidth && y <= texture->textureWidth
                     && heightMap[(y << sizeShift) + x] == colorKeyLow)
                     *(unsigned int*)(vertices + i * 0x20 + 0x10) = shadowColor;
@@ -151,7 +125,6 @@ void ProjectedShadow::TintCasterVertices()
         }
     }
 }
-#pragma optimize("", on)
 
 static inline float ShadowMagnitude(const ShadowVec3& v)
 {
@@ -309,11 +282,10 @@ int ProjectedShadow::ComputeBounds()
 // signed screen area, requires all three projected points to lie inside (1, size-1), grows
 // clipRect and minDepth, and rasterises the triangle with the height word shadowPixel.
 // PARTIAL: the 16-bit clear goes through FillShortsUnrolled (retail's 15-entry jump table) and
-// the size matches; the vertex helpers are inlined differently.  Verified exclusion: retail 0x004dbb5c and
-// 0x004dbb8b are bare `fistp dword ptr [eax]` in an ebp frame (inline-asm rounding).
-// No frame pragma here: keeping the frame pointer lowers the linked score (masked 0.738 ->
-// 0.733, strict 0.452 -> 0.340; docs/GAME_BUILD.md#frame-pointer-units).
-// s15 reference diff: the two extra __ftol calls are those roundings; the missing immediates
+// the size matches; the vertex helpers are inlined differently.  Retail 0x004dbb5c and
+// 0x004dbb8b are the inline-asm fistp helper (math/FloatToIntFistp.h, EXPERIMENT), which
+// also gives the function its ebp frame.
+// s15 reference diff: the missing immediates
 // (0xb980004d ...) are the jump table after the ret at 0x004dbcf1 read as code (false positive).
 // Fills count shorts at p with value: one short to reach dword alignment, then dword pairs
 // (pair = value in both halves) unrolled 16 per pass with a Duff's device, then the last
@@ -406,8 +378,8 @@ void ProjectedShadow::RenderShadow()
                 bool inside = true;
                 for (int k = 0; k < 3; k++) {
                     ShadowVec3* vertex = &vertexBuffer[*(indices + i + k) + vertexBase];
-                    ProjectedShadowFloatToInt(&points[k * 2], vertex->x - 0.5f);
-                    ProjectedShadowFloatToInt(&points[k * 2 + 1], vertex->y - 0.5f);
+                    FloatToIntFistp(&points[k * 2], vertex->x - 0.5f);
+                    FloatToIntFistp(&points[k * 2 + 1], vertex->y - 0.5f);
                     if (points[k * 2] <= 1 || points[k * 2] >= texture->textureWidth - 1
                         || points[k * 2 + 1] <= 1 || points[k * 2 + 1] >= texture->textureWidth - 1) {
                         inside = false;

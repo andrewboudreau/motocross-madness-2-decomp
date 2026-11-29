@@ -218,7 +218,7 @@ class ClipperGlobalConnectionsTests(unittest.TestCase):
             # Vegetation::GetCollisionObject brings its five relocations into EcoSystem.cpp.
             # GenerateObjects' in-place cluster test reloads g_collisionQuadTree once more
             # (13 references, as retail).
-            self.assertEqual(sum(row['relocations'] for row in pins['objects'].values()), 4597)
+            self.assertEqual(sum(row['relocations'] for row in pins['objects'].values()), 4591)
         print('Clipper global:', strict, 'strict checks; 10 whole objects; 46 retail pointer loads; storage remains unresolved')
 
 

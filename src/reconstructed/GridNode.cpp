@@ -12,7 +12,7 @@
 
 #include "DebugAlloc.h"
 #include "MatrixUtil.h"
-#include "../bringup/X87FloatToInt.h"
+#include "math/FloatToIntFistp.h"
 #include <math.h>
 #include <stdio.h>
 extern "C" void __stdcall OutputDebugStringA(const char*);
@@ -162,15 +162,8 @@ static inline float GridCornerHeight(const GridNode* node, const GridBaseCell* c
 }
 
 // Cell index of a coordinate midway between two crossings: retail converts
-// (a + b) / (2 * cellSize) - 0.5 with a bare fistp (round to nearest even), i.e.
-// floor() of the midpoint cell coordinate except at exact ties. Retail's fistp is an
-// inlined inline-asm helper writing through an int pointer (ix/iy stay memory-homed);
-// this plain (not inline) function keeps that helper boundary as a call, so the size of
-// IntersectSegment no longer decides whether VC6 inlines the long X87FloatToInt body.
-static void GridRoundToInt(float value, int* out)
-{
-    *out = X87FloatToInt(value);
-}
+// (a + b) / (2 * cellSize) - 0.5 with the fistp helper (round to nearest even under the
+// control word), i.e. floor() of the midpoint cell coordinate except at exact ties.
 
 // Corner-height bounds of a leaf cell, as retail's x87 ternaries.
 static inline float GridMin(float a, float b)
@@ -184,14 +177,12 @@ static inline float GridMax(float a, float b)
 }
 
 // 0x00483d40 (GridNode slot 1). Not exact (4140 bytes; retail rounds the four
-// midpoint cell indices with an inline-asm fistp helper, which also gives it an
-// ebp frame, where GridRoundToInt is a call; the #pragma below gives the frame;
-// docs/GRIDDRAW.md forms tried)
+// midpoint cell indices with the inline-asm fistp helper, which also gives it its
+// ebp frame; docs/GRIDDRAW.md forms tried)
 // Intersects the segment p0..p1 with the height field: the crossings with
 // the node's x and y grid lines, merged along the segment, then per cell
 // either the child whose height range the segment reaches or, in a leaf,
 // the two cell triangles. A hit is written in parent units; returns 1.
-#pragma optimize("y", off)
 int GridNode::IntersectSegment(TerrainVec3* p0, TerrainVec3* p1, TerrainVec3* out, GridNode** outNode,
                                int* outX, int* outZ)
 {
@@ -379,8 +370,8 @@ int GridNode::IntersectSegment(TerrainVec3* p0, TerrainVec3* p1, TerrainVec3* ou
             int ix;
             int iy;
             float cy = (cross[k].y + cross[k + 1].y) / twoCells;
-            GridRoundToInt((cross[k].x + cross[k + 1].x) / twoCells - 0.5f, &ix);
-            GridRoundToInt(cy - 0.5f, &iy);
+            FloatToIntFistp(&ix, (cross[k].x + cross[k + 1].x) / twoCells - 0.5f);
+            FloatToIntFistp(&iy, cy - 0.5f);
             if (ix == 16) {
                 ix = 15;
             }
@@ -414,8 +405,8 @@ int GridNode::IntersectSegment(TerrainVec3* p0, TerrainVec3* p1, TerrainVec3* ou
         int ix;
         int iy;
         float cy = (cross[k].y + cross[k + 1].y) / twoCells;
-        GridRoundToInt((cross[k].x + cross[k + 1].x) / twoCells - 0.5f, &ix);
-        GridRoundToInt(cy - 0.5f, &iy);
+        FloatToIntFistp(&ix, (cross[k].x + cross[k + 1].x) / twoCells - 0.5f);
+        FloatToIntFistp(&iy, cy - 0.5f);
         int cell = g_gridRow17[iy] + ix;
         float h00 = GridCornerHeight(this, &block->cells[cell]);
         float h10 = GridCornerHeight(this, &block->cells[cell + 1]);
@@ -523,7 +514,6 @@ found:
     }
     return 1;
 }
-#pragma optimize("", on)
 
 // 0x00484d70: the leaf holding grid cell (x, z), or 0 when that branch is
 // missing or the leaf is another cell. Written, like GetCellCorners, as a

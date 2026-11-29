@@ -184,10 +184,7 @@
     {
       "path": "samples/physics/shadow/TerrainShadow.cpp",
       "status": "reviewed-nonexact",
-      "extra_flags": [
-        "/QIfist"
-      ],
-      "reason": "Near-miss bodies admitted so the source build can link and run; defines TerrainShadow slots 27, 28 and 30, which the vtable emitted by src/reconstructed/TerrainShadow.cpp (the exact constructor, Attach, slot 29 and Render3D) references. /QIfist turns slot 30's FistpFloatToInt cast into a FISTP under the current rounding mode, as retail's inline fistp helper; slot 30 is the file's only float-to-int conversion (slots 27 and 28 make no __ftol call with or without the flag). Checked against the retail disassembly; slot 30 also differentially (tools/emu_cases/terrain_shadow_slot30.py: 0 of 3000 runs differ). Differential review against retail (tools/emu_diff.py, re-run 2026-11-16): terrain_shadow_slot30 0x509aa0 0 of 400 runs differ; terrain_shadow_slot28 0x5097d0 0 of 200 runs differ; terrain_shadow_slot27 0x508bc0 0 of 200 runs differ. Bytes nonexact.",
+      "reason": "Near-miss bodies admitted so the source build can link and run; defines TerrainShadow slots 27, 28 and 30, which the vtable emitted by src/reconstructed/TerrainShadow.cpp (the exact constructor, Attach, slot 29 and Render3D) references. Slot 30 rounds with the reconstructed inline-asm fistp helper (src/krusty2/math/FloatToIntFistp.h; EXPERIMENT, docs/INLINE_ASM_FLOATTOINT.md), so the unit needs no /QIfist: its object is byte-identical with and without the flag. Checked against the retail disassembly; slot 30 also differentially (tools/emu_cases/terrain_shadow_slot30.py: 0 of 3000 runs differ). Differential review against retail (tools/emu_diff.py, re-run 2026-11-16): terrain_shadow_slot30 0x509aa0 0 of 400 runs differ; terrain_shadow_slot28 0x5097d0 0 of 200 runs differ; terrain_shadow_slot27 0x508bc0 0 of 200 runs differ. Bytes nonexact.",
       "evidence": "docs/GAME_BUILD.md#shadow-slot-30-rounding"
     },
     {
@@ -199,19 +196,13 @@
     {
       "path": "samples/physics/shadow/ProjectedShadowNearMisses.cpp",
       "status": "reviewed-nonexact",
-      "extra_flags": [
-        "/QIfist"
-      ],
-      "reason": "ProjectedShadow ComputeBounds 0x004db0d0, RenderShadow 0x004db8c0, Present 0x004dbd30 and TintCasterVertices 0x004dc2b0 replace the bring-up stand-ins; includes the canonical unit (included_sources). /QIfist turns the rounding helper's cast into a 64-bit fistp under the current rounding mode, range-checked to retail's 32-bit result. Differentially tested (tools/emu_cases/projected_shadow_render.py, projected_shadow_tint.py: 0 of 7000 runs differ); bytes nonexact. Differential review against retail (tools/emu_diff.py, re-run 2026-11-16): projected_shadow_render 0x4db8c0 0 of 400 runs differ; projected_shadow_tint 0x4dc2b0 0 of 400 runs differ; projected_shadow_bounds 0x4db0d0 0 of 120 runs differ; projected_shadow_init 0x4da7b0 0 of 200 runs differ; projected_shadow_present 0x4dbd30 0 of 200 runs differ. Bytes nonexact.",
+      "reason": "ProjectedShadow ComputeBounds 0x004db0d0, RenderShadow 0x004db8c0, Present 0x004dbd30 and TintCasterVertices 0x004dc2b0 replace the bring-up stand-ins; includes the canonical unit (included_sources). RenderShadow and TintCasterVertices round with the reconstructed inline-asm fistp helper (src/krusty2/math/FloatToIntFistp.h; EXPERIMENT, docs/INLINE_ASM_FLOATTOINT.md), so the unit needs no /QIfist: its object is byte-identical with and without the flag. Differentially tested (tools/emu_cases/projected_shadow_render.py, projected_shadow_tint.py: 0 of 7000 runs differ); bytes nonexact. Differential review against retail (tools/emu_diff.py, re-run 2026-11-16): projected_shadow_render 0x4db8c0 0 of 400 runs differ; projected_shadow_tint 0x4dc2b0 0 of 400 runs differ; projected_shadow_bounds 0x4db0d0 0 of 120 runs differ; projected_shadow_init 0x4da7b0 0 of 200 runs differ; projected_shadow_present 0x4dbd30 0 of 200 runs differ. Bytes nonexact.",
       "evidence": "docs/GAME_BUILD.md#projectedshadow-near-miss-bodies"
     },
     {
       "path": "samples/physics/shadow/D3DIMSoultreeShadowNearMisses.cpp",
       "status": "reviewed-nonexact",
-      "extra_flags": [
-        "/QIfist"
-      ],
-      "reason": "D3DIMSoultreeShadow slots 29 (0x00446c30) and 30 (0x00446f40) replace the Group5_D3DIMSoultreeShadow bring-up stand-ins. /QIfist turns FistpFloatToInt's cast into a FISTP under the current rounding mode, as retail's inline fistp helper; the outcode array is sized to the 3000-entry vertex limit. Checked against the retail disassembly and differentially (tools/emu_cases/d3dim_shadow_slot30.py: 0 of 3000 runs differ). Differential review against retail (tools/emu_diff.py, re-run 2026-11-16): d3dim_shadow_slot30 0x446f40 0 of 400 runs differ; d3dim_shadow_slot29 0x446c30 0 of 200 runs differ. Bytes nonexact.",
+      "reason": "D3DIMSoultreeShadow slots 29 (0x00446c30) and 30 (0x00446f40) replace the Group5_D3DIMSoultreeShadow bring-up stand-ins. Slot 30 rounds with the reconstructed inline-asm fistp helper (src/krusty2/math/FloatToIntFistp.h; EXPERIMENT, docs/INLINE_ASM_FLOATTOINT.md), so the unit needs no /QIfist (its object is byte-identical with and without the flag); the outcode array is sized to the 3000-entry vertex limit. Checked against the retail disassembly and differentially (tools/emu_cases/d3dim_shadow_slot30.py: 0 of 3000 runs differ). Differential review against retail (tools/emu_diff.py, re-run 2026-11-16): d3dim_shadow_slot30 0x446f40 0 of 400 runs differ; d3dim_shadow_slot29 0x446c30 0 of 200 runs differ. Bytes nonexact.",
       "evidence": "docs/GAME_BUILD.md#shadow-slot-30-rounding"
     },
     {

@@ -16,6 +16,7 @@
 #include "../../reconstructed/LightEmitter.h"
 #include "../../reconstructed/CarProcedural.h"
 #include "motion/CollisionCharacter.h"
+#include "math/FloatToIntFistp.h"
 
 // Out-of-line call views for IntegrateSteerTorque (see math/Math3D.h): the Vec3 constructor
 // 0x00404e60 and operator*= 0x0040ae00 (Bike.cpp's own COMDAT copy) are called at the
@@ -593,37 +594,20 @@ int Bike::ResetToPlacement(const Vec3* newPosition, const Vec3* newForward, cons
     return result;
 }
 
-// Retail converts slot 61's decay step count and slot 89's pose index with an inlined
-// fistp helper (fstp/fld of the float argument, then `mov eax, out; fistp dword ptr [eax]`
-// in an ebp frame): inline asm in the original, out of reach under the no-asm rule.
-// fistp rounds under the x87 control word: round-to-nearest-even by default (nothing in
-// the game is known to change it; provisional), so the callers' fistp(v - 0.5f) is floor(v),
-// except that an integral v (an exact tie) goes to the even neighbour.  A plain (int) cast
-// truncates through __ftol instead and is one too small whenever v's fraction is below one
-// half.  This helper gives the round-to-nearest-even result in ordinary C++ (the
-// destination-pointer signature follows retail's call shape):
-// truncate through __ftol, then step away from zero when the remainder passes one half or
-// is exactly one half beside an odd integer.  It is a behaviour repair, not the original
-// form, and it does not follow other x87 rounding modes.
-static inline void BikeFloatToInt(int* out, float value)
-{
-    int result = (int)value;
-    float fraction = value - (float)result;
-    if (fraction > 0.5f || (fraction == 0.5f && (result & 1)))
-        result++;
-    else if (-fraction > 0.5f || (-fraction == 0.5f && (result & 1)))
-        result--;
-    *out = result;
-}
+// Slot 61's decay step count and slot 89's pose index are rounded with retail's inline-asm
+// fistp helper (math/FloatToIntFistp.h; EXPERIMENT, docs/INLINE_ASM_FLOATTOINT.md).  It
+// rounds under the x87 control word, round-to-nearest-even by default, so the callers'
+// fistp(v - 0.5f) is floor(v) except that an integral v (an exact tie) goes to the even
+// neighbour; the asm block also gives both callers retail's ebp frame.
 
 // ---- slot 89: rider pose blend (tier 3 names) ----
 // Reached from slot 90 (and Vehicle's per-frame code) with the frame time.  Derives a lean
 // value from the wheel state, picks a pose pair (poseIndex/poseState) with a blend weight
 // (poseBlend/poseLeanBlend) from the animation parameter at steerAxis, then advances a
 // smoothed value (poseSmoother) toward controlInput and maps it through a small 5-state machine
-// (steerPoseState) to poseParam.  Retail converts the pose index with an inlined fistp helper
-// (round-to-nearest after the -0.5); BikeFloatToInt gives the same index in ordinary C++
-// (a plain (int) truncated it, one index too low with poseBlend above 1 for half the steer range).
+// (steerPoseState) to poseParam.  The pose index is rounded with the fistp helper
+// (round-to-nearest after the -0.5; a plain (int) truncated it, one index too low with
+// poseBlend above 1 for half the steer range).
 // The clamps are small inline helpers: retail copies each memory limit into a frame temp
 // and keeps each clamped value in memory, the shape of a by-value inline argument, and it
 // rereads controlInput.x at every use rather than caching it.
@@ -655,7 +639,7 @@ void Bike::SelectRiderPose(float t)
 
     if (airborne && lean > 2.0f && rearWheel->penetration < -1.0f) {
         float posePosition = (0.75f - steerAxis->smoothedValue) * 3.99f;
-        BikeFloatToInt(&poseIndex, posePosition - 0.5f);
+        FloatToIntFistp(&poseIndex, posePosition - 0.5f);
         int idx = poseIndex;
         poseIndex = idx + RiderPose_CrosOv1;
         poseBlend = (0.75f - steerAxis->smoothedValue) * 3.99f - idx;
@@ -684,7 +668,7 @@ void Bike::SelectRiderPose(float t)
             poseBlend = (controlInput.y + 1.0f) * 0.5f;
             poseLeanBlend = (lean - leanPoseMin) / (leanPoseMax - leanPoseMin);
         } else if (rearWheel->slipSpeed > 14.0f) {
-            BikeFloatToInt(&poseIndex, (0.75f - steerAxis->smoothedValue) * 3.99f - 0.5f);
+            FloatToIntFistp(&poseIndex, (0.75f - steerAxis->smoothedValue) * 3.99f - 0.5f);
             int idx = poseIndex;
             if (idx == 2) {
                 if (rearWheel->slipSpeed > 32.0f)
@@ -697,7 +681,7 @@ void Bike::SelectRiderPose(float t)
             poseState = idx * 2 + RiderPose_Turn1U;
             poseIndex = poseState - 1;
         } else {
-            BikeFloatToInt(&poseIndex, (0.75f - steerAxis->smoothedValue) * 3.99f - 0.5f);
+            FloatToIntFistp(&poseIndex, (0.75f - steerAxis->smoothedValue) * 3.99f - 0.5f);
             int idx = poseIndex;
             poseState = idx * 2 + RiderPose_Turn1D;
             poseBlend = (0.75f - steerAxis->smoothedValue) * 3.99f - idx;
@@ -2094,6 +2078,22 @@ void Bike::SaveBodyOrientation(int)
     }
 }
 
+// Steps the drive slide angle back toward zero.  Retail expands this twice in slot 61,
+// once per decay path (inferred from the bytes: the two copies are identical).
+static inline void BikeDecayDriveSlide(float& angle, float step, int& stepsLeft)
+{
+    float old = angle;
+    angle = angle + step;
+    int count = --stepsLeft;
+    if (old < 0.0f) {
+        if (angle > 0.0f || count < 0)
+            angle = 0.0f;
+    } else {
+        if (angle < 0.0f || count < 0)
+            angle = 0.0f;
+    }
+}
+
 float Bike::ComputeSlideAngle(float threshold)
 {
     float result = 0.0f;
@@ -2108,7 +2108,8 @@ float Bike::ComputeSlideAngle(float threshold)
             slipAxis.z = rear->frictionDirection.y * rear->rollDirection.x
                          - rear->frictionDirection.x * rear->rollDirection.y;
             scratchVector = slipAxis;
-            float lenSq = scratchVector.y * scratchVector.y + scratchVector.x * scratchVector.x + scratchVector.z * scratchVector.z;
+            Vec3& v = scratchVector;   // retail reads the copy back through its address
+            float lenSq = v.y * v.y + v.x * v.x + v.z * v.z;
             if (lenSq != 1.0f) {
                 float len = (float)sqrt(lenSq);
                 if (len < 0.4795f) {
@@ -2126,14 +2127,13 @@ float Bike::ComputeSlideAngle(float threshold)
             }
         }
     }
-    bool decay = false;
     if (allWheelsInContact) {
         Tire* rear = rearWheel;
         if (rear->driveShare < 0.9f && rear->driveMagnitude > 0.0f) {
             // The parentheses are VC6 /O2 reassociation barriers: without them it factors
             // hw + hw*c into hw*(c + 1) and reorders both products, and the drive slide and its
             // step differ from retail by an ulp at 24-bit (emu case bike_compute_slide_angle).
-            // Retail's (asm-containing) body evaluates in this source order.
+            // Retail's body evaluates in this source order.
             float halfWheelBase = wheelBase * 0.5f;
             float slide = halfWheelBase + (halfWheelBase * rear->driveShareComplement);
             slide = (((slide * invInertia.y) * stepTime) * rear->driveShareComplement) * rear->driveMagnitude;
@@ -2146,31 +2146,25 @@ float Bike::ComputeSlideAngle(float threshold)
                 float leanFactor = absLean * 5.0f;
                 leanFactor = BikeMin(leanFactor, 1.5f);
                 slide = (slide * stepTime) * leanFactor;
-                driveSlideAngle = (leanAngle < 0.0f) ? -slide : slide;
+                // An if/else rather than a ternary: retail rereads driveSlideAngle from memory for
+                // the step (inferred from the bytes; the ternary kept the 80-bit value and
+                // differed from retail at 53-bit precision).
+                if (leanAngle < 0.0f)
+                    driveSlideAngle = -slide;
+                else
+                    driveSlideAngle = slide;
                 driveSlideAngleStep = (fixedStepTime * -1.333f) * driveSlideAngle;
-                BikeFloatToInt(&driveSlideStepsLeft, 0.75f / fixedStepTime - 0.5f);
+                FloatToIntFistp(&driveSlideStepsLeft, 0.75f / fixedStepTime - 0.5f);
             } else {
                 driveSlideAngle = 0.0f;
             }
         } else if (driveSlideAngle != 0.0f) {
-            decay = true;
+            BikeDecayDriveSlide(driveSlideAngle, driveSlideAngleStep, driveSlideStepsLeft);
         }
     } else if (anyWheelInContact == 0 || driveSlideAngle == 0.0f) {
         driveSlideAngle = 0.0f;
     } else {
-        decay = true;
-    }
-    if (decay) {
-        float old = driveSlideAngle;
-        driveSlideAngle = driveSlideAngle + driveSlideAngleStep;
-        int count = --driveSlideStepsLeft;
-        if (old < 0.0f) {
-            if (driveSlideAngle > 0.0f || count < 0)
-                driveSlideAngle = 0.0f;
-        } else {
-            if (driveSlideAngle < 0.0f || count < 0)
-                driveSlideAngle = 0.0f;
-        }
+        BikeDecayDriveSlide(driveSlideAngle, driveSlideAngleStep, driveSlideStepsLeft);
     }
     if (driveSlideAngle != 0.0f)
         return driveSlideAngle;

@@ -16,7 +16,7 @@
 #include "../../../src/reconstructed/Camera.h"
 #include "../../../src/reconstructed/D3DIMSoulTree.h"   // TransformPoints 0x004a1b00; MatrixUtil.h ProjectPoints
 #include "../../../src/krusty2/visibility/VisibilityClipper.h"   // g_visibilityClipper 0x00575a98
-#include "../../common/FistpFloatToInt.h"
+#include "math/FloatToIntFistp.h"
 #include <math.h>
 
 // 0x005097d0 (slot 28): sizes the shadow's light matrix to the terrain rectangle (tier 3).  Same
@@ -91,8 +91,9 @@ int TerrainShadow::UpdateTexelSize()
 // back-face culled, clipped, and then either rasterised into the shadow texture's height map
 // (all three corners nearer than minDepth) or copied into the vertex array with the shadow colour
 // and texture coordinates scaled by texelSize.  Cells that were drawn into are marked used.
-// Tier 3 semantics; the retail body converts with an inline __asm fistp helper, so this stays a
-// documented partial (see targets.json); FistpFloatToInt (samples/common/FistpFloatToInt.h) gives its rounding.
+// Tier 3 semantics; the retail body converts with the inline-asm fistp helper of
+// math/FloatToIntFistp.h (EXPERIMENT, docs/INLINE_ASM_FLOATTOINT.md), which also gives it its
+// ebp frame; still a documented partial (see targets.json).
 // The section records are reached through the mesh's pointer at +0x17c (retail `mov edx,
 // [mesh + 0x17c]; movsx edx, word ptr [edx + 2]`).  An earlier Terrain.h laid them out inline
 // at +0x17c, so sectioned meshes read the pointer and the following bytes as index ranges and
@@ -100,8 +101,6 @@ int TerrainShadow::UpdateTexelSize()
 // retail has none.  Checked against retail and equal apart from the rounding helper: the
 // clip-rectangle doubling, the outcode tests, the cull sign, the minDepth test, the 0x300
 // vertex limit, the colour constants and the MarkUsed address (mesh + 0x144).
-// Retail's inline-asm fistp helper gives this function an EBP frame; the
-// pragma keeps the frame pointer for it alone (docs/GAME_BUILD.md#frame-pointer-units).
 // Linked masked 0.736 -> 0.875 (Session 23), all levers removing cached locals
 // so each use reloads like retail: cell->data-> instead of a mesh local, shadow-> instead of a
 // projected local, vertices[vertexCount].field instead of an out pointer, and
@@ -110,7 +109,7 @@ int TerrainShadow::UpdateTexelSize()
 // case at the end like retail; the first cross product factor written (tri[2].y - tri[0].y) first;
 // `k <= count - 3` gives retail's `lea eax,[edx-3]; jl`.  Ruled out (no gain or worse): a mesh
 // local for the vertices test/transform only, any outcode & order, swapping the second product,
-// k = 1..count-1 and k = 2..count loops.  Remaining: the asm fistp sites, the transform-call
+// k = 1..count-1 and k = 2..count loops.  Remaining: the transform-call
 // CSE of mesh->vertices, the outcode loop pointer at .y, and the ClipPolygon argument order.
 // The mesh's 32-byte lit vertex; slot 30 reads only the position.
 struct TerrainLitVertex {
@@ -118,7 +117,6 @@ struct TerrainLitVertex {
     char pad_0x0c[0x20 - 0x0c];
 };
 
-#pragma optimize("y", off)
 void TerrainShadow::BuildShadowVertices()
 {
     enum { kMaxMeshVertices = 867 };
@@ -229,13 +227,13 @@ void TerrainShadow::BuildShadowVertices()
                         if (!shadow->updateThisFrame)
                             continue;
                         // ClipPolygon output lies in the clip rectangle, so every value is in int range.
-                        FistpFloatToInt(&points[0], clipped[0].x - 0.5f);
-                        FistpFloatToInt(&points[1], clipped[0].y - 0.5f);
+                        FloatToIntFistp(&points[0], clipped[0].x - 0.5f);
+                        FloatToIntFistp(&points[1], clipped[0].y - 0.5f);
                         for (int k = 0; k <= count - 3; k++) {
-                            FistpFloatToInt(&points[2], clipped[k + 1].x - 0.5f);
-                            FistpFloatToInt(&points[3], clipped[k + 1].y - 0.5f);
-                            FistpFloatToInt(&points[4], clipped[k + 2].x - 0.5f);
-                            FistpFloatToInt(&points[5], clipped[k + 2].y - 0.5f);
+                            FloatToIntFistp(&points[2], clipped[k + 1].x - 0.5f);
+                            FloatToIntFistp(&points[3], clipped[k + 1].y - 0.5f);
+                            FloatToIntFistp(&points[4], clipped[k + 2].x - 0.5f);
+                            FloatToIntFistp(&points[5], clipped[k + 2].y - 0.5f);
                             ShadowFillTriangle(shadow->sizeShift, pixels, shadow->colorKeyLow, points, 0);
                         }
                     } else if (cell->childMask) {
@@ -267,7 +265,6 @@ void TerrainShadow::BuildShadowVertices()
         vertexCount = 0;
     }
 }
-#pragma optimize("", on)
 
 // ---------------------------------------------------------------------------------------------
 // 0x00508bc0 (slot 27, 3087 bytes): the shadow's footprint on the terrain.  Casts the light
@@ -368,7 +365,7 @@ static inline TerrainShadowVec TerrainShadowAddCtorCall(const TerrainShadowVec& 
 // The light camera, re-read through the shadow at every use as retail does.
 #define TERRAIN_SHADOW_CAMERA() ((TerrainShadowCamera*)shadow->camera)
 #define TERRAIN_SHADOW_MIN(a, b) ((a) < (b) ? (a) : (b))
-#define TERRAIN_SHADOW_MAX(a, b) ((a) > (b) ? (a) : (b))
+#define TERRAIN_SHADOW_MAFloatToIntFistp(a, b) ((a) > (b) ? (a) : (b))
 
 // Grows the grid and screen rectangles by one terrain hit. A macro, not an inline helper:
 // the two modes repeat this text and the final test, and that size is what gives the
@@ -376,16 +373,16 @@ static inline TerrainShadowVec TerrainShadowAddCtorCall(const TerrainShadowVec& 
 // the budget is used up before the first corner.
 #define TERRAIN_SHADOW_ACCUMULATE(cell, hit)                                                         \
     minX = TERRAIN_SHADOW_MIN(minX, (cell)->gridX);                                                   \
-    maxX = TERRAIN_SHADOW_MAX(maxX, (cell)->gridX);                                                   \
+    maxX = TERRAIN_SHADOW_MAFloatToIntFistp(maxX, (cell)->gridX);                                                   \
     minZ = TERRAIN_SHADOW_MIN(minZ, (cell)->gridZ);                                                   \
-    maxZ = TERRAIN_SHADOW_MAX(maxZ, (cell)->gridZ);                                                   \
+    maxZ = TERRAIN_SHADOW_MAFloatToIntFistp(maxZ, (cell)->gridZ);                                                   \
     g_visibilityClipper->ProjectVertices(TERRAIN_SHADOW_VIEWER()->currentCamera,      \
         (VisibilityMatrix*)&TERRAIN_SHADOW_VIEWER()->currentCamera->screenMatrix[0], 1,                    \
         (VisibilityVertex*)&(hit), (VisibilityBoxVec*)&screen, &code);                                     \
     screenMinX = TERRAIN_SHADOW_MIN(screenMinX, screen.x);                                           \
-    screenMaxX = TERRAIN_SHADOW_MAX(screenMaxX, screen.x);                                           \
+    screenMaxX = TERRAIN_SHADOW_MAFloatToIntFistp(screenMaxX, screen.x);                                           \
     screenMinY = TERRAIN_SHADOW_MIN(screenMinY, screen.y);                                           \
-    screenMaxY = TERRAIN_SHADOW_MAX(screenMaxY, screen.y)
+    screenMaxY = TERRAIN_SHADOW_MAFloatToIntFistp(screenMaxY, screen.y)
 #define TERRAIN_SHADOW_VIEWER() ((PCRenderTarget*)renderContext)
 
 // The footprint is usable when its screen rectangle overlaps the viewport and is at least

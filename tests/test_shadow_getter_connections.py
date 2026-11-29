@@ -37,8 +37,8 @@ INLINE = ('static inline void SetIdentity(', 'static inline void MatrixProduct('
 PARTIALS = (
     ('?NeedsShadowRender@D3DIMSoultreeShadow@@UAEHXZ', 0x446c30, 771, 771, 739,
      '0729b138bf19a4c4639986ed91d8cc12df9c737bcc1808fe1a45276076c253cd'),
-    ('?BuildShadowVertices@D3DIMSoultreeShadow@@UAEXXZ', 0x446f40, 1524, 1533, 122,
-     '523d4a407e85a5f28f6dc44dd282fec8adc903e3b7c0328761f94e02228a1563'))
+    ('?BuildShadowVertices@D3DIMSoultreeShadow@@UAEXXZ', 0x446f40, 1524, 1512, 147,
+     '084bc1b604188620866649a9acd014ec99a30b2c04880fdbb0e496fe0d2b3f62'))
 
 
 @unittest.skipUnless(os.name == 'nt' and os.environ.get('VC6_ROOT') and os.environ.get('MCM2_EXE'),

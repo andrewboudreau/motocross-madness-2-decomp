@@ -34,8 +34,13 @@ Start with `make status`, [setup](docs/TOOLCHAIN.md) and
    Filename-only skeletons belong in ignored `generated/`.
 4. Compile with authentic VC6 SP3 and compare all bytes with relocations resolved.
    Clang is an ABI/code-shape check, not the historical compiler authority.
-5. Calibrate flags before distorting readable source. No inline assembly, naked
-   functions, copied machine-code arrays, .byte directives or matching-only
+5. Calibrate flags before distorting readable source. Inline assembly is
+   allowed only where retail's bytes show the original source had it (for
+   example the fld/fistp helper in [INLINE_ASM_FLOATTOINT.md](docs/INLINE_ASM_FLOATTOINT.md)):
+   write it as readable `__asm` mnemonics, record the evidence, and verify it in
+   the emulator. Match it first; make it more readable later. Never use asm for
+   ordinary compiler output, and no `_emit`, copied machine-code arrays, .byte
+   directives, naked functions without prologue evidence, or matching-only
    linker tricks. Do not trim function extents to the requested target length.
 6. Regenerate the function manifest/dossiers/queue after adding candidates.
    The legacy queue does not ingest VC6 reports; consult the actual matrix.

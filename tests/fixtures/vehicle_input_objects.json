@@ -7,8 +7,8 @@
     },
     "src/krusty2/vehicle/Bike.cpp": {
       "sections": 243,
-      "relocations": 1104,
-      "sha256": "3d9d8d58ec521cf7c380905c7b905a1d261569d4081f1cc6b45f441e4cf3011d"
+      "relocations": 1087,
+      "sha256": "07dc4f23ee7950a78652a06ff4dab31d019055c6ad4033ba7ae093578506dae1"
     },
     "src/krusty2/vehicle/KrustyBike.cpp": {
       "sections": 271,
@@ -1701,8 +1701,8 @@
       "symbol": "SelectRiderPose@Bike",
       "va": "0x406ae0",
       "extent": 2396,
-      "candidate": 2436,
-      "matching": 107
+      "candidate": 2176,
+      "matching": 664
     },
     {
       "source": "src/krusty2/vehicle/Bike.cpp",
@@ -1717,8 +1717,8 @@
       "symbol": "ComputeSlideAngle@Bike",
       "va": "0x40c000",
       "extent": 1015,
-      "candidate": 1075,
-      "matching": 152
+      "candidate": 1028,
+      "matching": 404
     },
     {
       "source": "src/krusty2/vehicle/Vehicle.cpp",

@@ -36,19 +36,12 @@
 // for row 2, no alias, the camera folded into the view reference (best 748/751), and a
 // per-row inline helper (much worse).
 // Slot 30 (0x00446f40, 1524 B) builds the receiver's shadow vertices from the caster's current
-// LOD meshes (TerrainShadow slot 30 0x00509aa0 is its terrain twin).  Inherent near miss: retail
-// rounds the clipped points with an inline __asm fld/fistp helper (float temp at ebp-8 / ebp-0x14,
-// pointer at ebp-0x10, `fld; mov eax,[ptr]; fistp [eax]`), which forces its ebp frame.
-// FistpFloatToInt gives its rounding when compiled with /QIfist, as the game build does
-// (config/game_build.json candidate_sources; linked 0.862 against the bring-up's 0.571).  The
-// former (int)(v - 0.5f) casts truncated through __ftol, putting corners with a fraction below
-// one half one pixel low.  Without /QIfist (this file's tests) the helper's cast still calls
-// __ftol, so only code shape is comparable there.  Ruled out: ProjectedShadowFloatToInt's
-// range-checked __int64 form (0.807 linked-style score: ten more instructions per site for
-// values ClipPolygon never produces).
-// The same frame explains the two s_shadowPoints loads the s15 reference diff missed: with
-// ebp taken retail reloads the pointer per triangle copy.  The frame pragma on slot 30 keeps
-// the frame, and VC6 then reloads it as retail does (linked 0.891).
+// LOD meshes (TerrainShadow slot 30 0x00509aa0 is its terrain twin).  Retail rounds the
+// clipped points with the inline-asm helper of math/FloatToIntFistp.h (float temp at ebp-8 /
+// ebp-0x14, pointer at ebp-0x10, `fld; mov eax,[ptr]; fistp [eax]`), which also gives it its ebp
+// frame (EXPERIMENT, docs/INLINE_ASM_FLOATTOINT.md; this file needs neither /QIfist nor a frame
+// pragma with it).  The same frame explains the two s_shadowPoints loads: with ebp taken retail
+// reloads the pointer per triangle copy, and so does VC6 here.
 #include "shadow/D3DIMSoultreeShadow.h"
 #include "math/Vec3.h"
 #include "../../../src/reconstructed/Matrix4.h"
@@ -58,7 +51,7 @@
 #include "../../../src/reconstructed/Camera.h"
 #include "../../../src/reconstructed/PCTextureMap.h"
 #include "../../../src/reconstructed/ClipRectangle.h"
-#include "../../common/FistpFloatToInt.h"
+#include "math/FloatToIntFistp.h"
 
 // Row-major 4x4 matrix with the D3DMATRIX member names and the index view (Math3D.h's
 // Matrix4 shape; the shadow TU's ShadowMatrix only has m[4][4]).  Local view, tier 3.
@@ -145,9 +138,6 @@ extern float g_d3dimShadowTexel;      // 0x0057efa4 (slot 28)
 // triangles that lie in front of the shadow's depth into the shadow texture (update frames
 // only) and turns the others, when inCameraView is set, into textured vertices of the receiver
 // (vertexCount of at most 3000).
-// Retail's inline-asm fistp helper gives this function an EBP frame; the
-// pragma keeps the frame pointer for it alone (docs/GAME_BUILD.md#frame-pointer-units).
-#pragma optimize("y", off)
 void D3DIMSoultreeShadow::BuildShadowVertices()
 {
     if (!inShadowView)
@@ -234,13 +224,13 @@ void D3DIMSoultreeShadow::BuildShadowVertices()
                     continue;
                 int points[6];
                 // ClipPolygon output lies in the clip rectangle, so every value is in int range.
-                FistpFloatToInt(&points[0], clipped[0].x - 0.5f);
-                FistpFloatToInt(&points[1], clipped[0].y - 0.5f);
+                FloatToIntFistp(&points[0], clipped[0].x - 0.5f);
+                FloatToIntFistp(&points[1], clipped[0].y - 0.5f);
                 for (int k = 0; k < count - 2; k++) {
-                    FistpFloatToInt(&points[2], clipped[k + 1].x - 0.5f);
-                    FistpFloatToInt(&points[3], clipped[k + 1].y - 0.5f);
-                    FistpFloatToInt(&points[4], clipped[k + 2].x - 0.5f);
-                    FistpFloatToInt(&points[5], clipped[k + 2].y - 0.5f);
+                    FloatToIntFistp(&points[2], clipped[k + 1].x - 0.5f);
+                    FloatToIntFistp(&points[3], clipped[k + 1].y - 0.5f);
+                    FloatToIntFistp(&points[4], clipped[k + 2].x - 0.5f);
+                    FloatToIntFistp(&points[5], clipped[k + 2].y - 0.5f);
                     ShadowFillTriangle(shadow->sizeShift, pixels, shadow->colorKeyLow, points, 0);
                 }
             } else if (inCameraView) {
@@ -264,4 +254,3 @@ void D3DIMSoultreeShadow::BuildShadowVertices()
 done:
     shadow->texture->UnlockSurface(0);
 }
-#pragma optimize("", on)
