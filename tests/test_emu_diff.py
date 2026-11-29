@@ -84,6 +84,7 @@ CLEAN_CASES = {
     'texture_copy_rect_to': 400,
     'texture_clone': 300,
     'gui_copy_screen_to_texture': 300,
+    'ui_edit_box_draw': 200,
     'texture_create_surface': 300,
     'cache_texture_copy_mip_levels': 400,
     'collision_hull_vs_hull': 300,

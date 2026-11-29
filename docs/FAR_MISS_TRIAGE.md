@@ -31,6 +31,70 @@ something different from retail.
   extent, strict); a cell still reading "masked" could not be linked by
   match_one. Source cells give the current definition line.
 
+## Linked-build census (2026-11-29)
+
+Gameplay first, bytes second: every linked nonexact body of the HEAD build
+(`tools/build_game.py`, then `tools/linked_accuracy.py --retail`, masked and
+`--strict`) was compared feature by feature with retail: call targets mapped
+to retail VAs, absolute float constants, immediates, conditional jumps and
+x87 operation counts. Of 159 bodies, 20 differ in a call target or a
+constant; `linked_accuracy` reports no unexpected or missing call. Each of
+the 20 was read in the disassembly.
+
+- **No behavioural difference was found.** Differential runs
+  (`--compile -n 400 --fpcw 0x27f,0x7f`, 800 runs each, 0 mismatches):
+  kb_ai_racing_line, grid_light_vertices, particle_render3d,
+  car_procedural_tick, shadow_fill_triangle, collision_vec3_normalize,
+  button_contains_point, multistate_contains_point, grid_walk_visibility,
+  pcvideocard_create_mode_surfaces, tree_tree_query (1010 runs),
+  projected_shadow_present, projected_shadow_render, halve565, halve555,
+  grid_viewer_detail, collision_set_transform, bikerace_next_camera_target,
+  follow_camera_load_file, visual_cue_tick, pcvideocard_probe_partial_uploads,
+  gui_copy_screen_to_texture, grid_build_block_texture, texture_has_color,
+  sound_set_primary_format, grid_vertex_cache_get_vertex,
+  terrain_query_ground, resource_add_archive, texture_copy_rect_to,
+  texture_create_surface, pcvideocard_probe_nonlocal,
+  pcgame_profile_displays, and the new `tools/emu_cases/ui_edit_box_draw.py`
+  (UIEditBox::Draw 0x004738a0, row 63: DrawImage and Blit arms, every
+  alignment arm, the caret clamp and the IME path; a planted caret-limit
+  change, `width - 1` to `width - 2`, is caught in 1 of 100 runs).
+- **0x00517340 Track::PlaceNear:** track_place_near has 2 mismatches in 800
+  runs, both retail faults. In both the links input is [[1],[2,2],[]] with
+  `fail_at=8`; the two bodies fault with the same status, calls and writes,
+  and only EAX and ESP at the fault differ, by 4 each, which is the
+  candidate's 0x24-byte frame against retail's 0x20. A frame-layout artefact
+  of an input-induced fault, not a behaviour difference.
+- **0x00507c10 Terrain::QueryGround** (physics; 1029 instructions built
+  against 970): terrain_query_ground agrees. Retail's last smooth-normal
+  branch (triangle 0, 3, 2) calls the out-of-line operator/ 0x0043c890 three
+  times, operator+ 0x00421cb0 twice and Vec3Normalize 0x005087b0, where the
+  four earlier normalisations expand Dot 0x0040ae30, FastInvSqrt and the
+  scale 0x005015b0 inline: inline-budget exhaustion at the last direct site
+  (docs/VC6_INLINE_BUDGET.md). The build expands that site too. Replacing
+  TerrainNormalize's `Vec3DotCall` with an inline dot is worse (3161 bytes,
+  aligned 791 against 814/970), so it was not kept; an explicit out-of-line
+  call would only be a compiler-only form. `match_one` cannot link the unit
+  (unresolved `??D@YA?AUTerrainVec3@@ABU0@M@Z`, absent from
+  Terrain.bindings.json, probably 0x005015b0).
+- **LightManager workers** (LightAny 0x0049e6b0, LightOne 0x0049f1c0,
+  LightAmbientPlusOne 0x0049f8d0, src/reconstructed/LightEmitter.cpp): retail inlines `fld; fmul 255.0; call __ftol` where
+  the build calls LightingColorByte. grid_light_vertices agrees. Making the
+  helper `static inline` again (docs/INLINE_ASM_FLOATTOINT.md, Open) moves
+  the linked masked scores 0.900 -> 0.897, 0.774 -> 0.787 and
+  0.846 -> 0.873 (strict 0.582 -> 0.553, 0.466 -> 0.477, 0.284 -> 0.309);
+  LightAny still loses, so it stays out of line.
+- **Equivalent encodings:** CarProcedural::Tick's 0.0 constant (retail reads
+  .bss vector globals, the build a raw constant); GUIUser::SetPointerDevice
+  0x00488120 tests `owner != 0` before comparing it with `this`, the build
+  the other way round, equal because `this` is not null
+  (docs/GUI_POINTER_HELPERS.md lists the forms tried); the call-target
+  differences of ReadDialogResource, MainDlg and CreateRacers are folded
+  identical functions; UpdateRiderPose's are the documented tail-merge
+  duplication and SelectTexture's the documented dead compare.
+- **No byte change was kept.** ResourceManager::AddArchive (row 26) was
+  rechecked against docs/RESOURCEMANAGER.md: every form suggested in step 14
+  below is already recorded there as unchanged.
+
 ## Method
 
 1. Rows extracted from the index; each function compiled once with authentic
@@ -99,7 +163,7 @@ the function were wrong, not a finding that it is.
 | 23 | `0x0048eea0` | KrustyBike::UpdateRiderPose | src/krusty2/vehicle/KrustyBike.cpp:539 | 609/2952 (was 608; aligned 732 -> 740 of 753) | S | low, emu 0/1200 differ | yes, same file (0.971) | 117 | Frame 0x50 exact. Tail merging of the head-turn arms differs (the candidate duplicates the +0x1554/+0x1558 stores retail shares), switch compare polarity. The crash clamp spill is fixed: Bike's min(max(t, 0.25), 0.75) idiom. |
 | 24 | `0x0042fd80` | CarProcedural::Tick | src/reconstructed/CarProcedural.cpp:321 | 604/2909 | R | med | yes, src/reconstructed/CarProcedural.cpp (0.941) | 116 | 780/782 insns, frame 0xdc equal, same 31 calls and 35 stores; 81 masked diffs: steering clamp memory local, load order in the `back` normalisation and blend, argument push scheduling. |
 | 25 | `0x004e7d60` | VCRInterface::Tick | src/reconstructed/Recorder.cpp:444 | 276/2448 | R | low | yes, same file (0.960) | 109 | 799/792 insns, same 62 calls and 24 stores; 54 masked diffs, slot order. |
-| 26 | `0x004e9030` | ResourceManager::AddArchive | src/reconstructed/ResourceManager.cpp:123 | 120/804 | R | low, no emu case | yes, same file (0.991) | 103 | 265/266 insns, 5 diffs, all from retail homing `archive` in the `new` temporary's slot. |
+| 26 | `0x004e9030` | ResourceManager::AddArchive | src/reconstructed/ResourceManager.cpp:123 | 120/804 | R | low (resource_add_archive agrees) | yes, same file (0.991) | 103 | 265/266 insns, 5 diffs, all from retail homing `archive` in the `new` temporary's slot. |
 | 27 | `0x004da7b0` | ProjectedShadow::Init | src/krusty2/shadow/ProjectedShadow.cpp:21 | 153/778 masked (link error in match_one); index 153/777 (masked) | R | low | yes, same file (0.992) | 94 | 239/239 insns, 4 masked diffs: register choice in the sprintf/QueryFlag set-up. |
 | 28 | `0x00405190` | ApplyCollisionEvent @Bike | src/krusty2/vehicle/Bike.cpp | 1758/2874 | R | low: `bike_apply_collision_event` agrees (1200 runs, 0 differ) | yes, Bike.obj (not scored) | 89 | Frame 0xac equal; the 68-insn count gap is the trailing jump and byte tables in the retail extent. Left: slot offsets of velA, blend and the 0x3ea temporary. Collision response with locals left uninitialised on purpose (provisional) and no differential case when triaged; `tools/emu_cases/bike_apply_collision_event.py` now covers every kind (0 of 1200 differ). |
 | 29 | `0x004cf2a0` | DitherConvert | src/reconstructed/Pixtrans.cpp:584 | 276/1759 | R | low | yes, same file (0.973) | 89 | 562/566 insns; ebp push placement and y-loop pointer set-up order. |
@@ -136,7 +200,7 @@ the function were wrong, not a finding that it is.
 | 60 | `0x0050b080` | TextService::DrawTextInto | src/reconstructed/TextService.cpp:119 | 530/890 | R | low | yes, same file (0.975) | 36 | 255/256 insns, 9 masked diffs: w and v trade esi and a stack slot. |
 | 61 | `0x0050b400` | TextService::DrawText4444 | src/reconstructed/TextService.cpp:177 | 398/758 | R | low | yes, same file (0.970) | 36 | 217/218 insns, 9 masked diffs: w and v trade esi and a stack slot. |
 | 62 | `0x0050b700` | TextService::DrawText1555 | src/reconstructed/TextService.cpp:230 | 398/758 | R | low | yes, same file (0.970) | 36 | Same shape and same difference as 0x0050b400. |
-| 63 | `0x004738a0` | UIEditBox::Draw | src/reconstructed/GameUi.cpp:3746 | 76/973 | R | low, no emu case | yes, src/reconstructed/GameUi.cpp (0.877) | 36 | 306/310 insns, frame 0x38 vs 0x40; retail keeps the width and the redraw count in memory. |
+| 63 | `0x004738a0` | UIEditBox::Draw | src/reconstructed/GameUi.cpp:3746 | 76/973 | R | low (ui_edit_box_draw agrees) | yes, src/reconstructed/GameUi.cpp (0.877) | 36 | 306/310 insns, frame 0x38 vs 0x40; retail keeps the width and the redraw count in memory. |
 | 64 | `0x00512990` | WriteTga | src/reconstructed/Tgafile.cpp:721 | 418/1083 | R | low | yes, same file (0.951) | 33 | 380/377 insns, same 22 calls; 32 masked diffs. |
 | 65 | `0x00430b10` | CarProcedural::PositionAtTime | src/reconstructed/CarProcedural.cpp:477 | 299/843 | R | low | yes, src/reconstructed/CarProcedural.cpp (0.934) | 33 | 265/266 insns; `this` in edi vs esi and slots. |
 | 66 | `0x0050dad0` | ManagedTextureGroup::RepackWithPartialBlits | src/reconstructed/ManagedTextureGroup.cpp:493 | 4913/5020 | R | low, no emu case | yes, src/reconstructed/ManagedTextureGroup.cpp | 32 | 1597/1597 insns, equal size, 10 hunks: one `[esp+0x28] = ebx` store 17 instructions later than retail, two `mov ecx` / `fmul` pairs swapped, one push/load order. |
@@ -300,11 +364,12 @@ would plausibly write, singled out by the bytes).
     and the source build agree in 1200 of 1200 runs at three control words,
     and a planted 0.6f -> 0.61f change is caught.
 
-14. **0x004e9030 ResourceManager::AddArchive** (120/804, no differential case).
+14. **0x004e9030 ResourceManager::AddArchive** (120/804).
     Confirmed: 5 diffs, all from retail homing `archive` in the slot of the
-    `new` temporary. Next: assign the `new` result directly to the variable
-    that is used afterwards instead of through a second pointer (or the
-    reverse; one of the two shares the slot).
+    `new` temporary. `tools/emu_cases/resource_add_archive.py` agrees (800 of
+    800 runs, 2026-11-29). The direct and indirect `new` assignments this
+    step used to suggest are recorded in docs/RESOURCEMANAGER.md (s20, s21)
+    as unchanged; no untried natural form is known.
 
 15. **0x004da7b0 ProjectedShadow::Init** (153/778 masked).
     Confirmed: 239/239 instructions, 4 masked diffs in the sprintf/QueryFlag
@@ -322,7 +387,7 @@ would plausibly write, singled out by the bytes).
 
 ## Coverage gaps
 
-No differential emulation case mentions these VAs: `0x004049d0`, `0x00448560`, `0x0044b200`, `0x004738a0`, `0x00478570`, `0x00486170`, `0x004a2560`, `0x004c69c0`, `0x004c7b40`, `0x004ca5a0`, `0x004e14a0`, `0x004e9030`, `0x0050dad0`.
+Linked nonexact bodies that no differential emulation case mentions (2026-11-29): `0x004049d0`, `0x0044b200`, `0x004e14a0`, `0x0050c960`, `0x0050dad0`. 0x00448560, 0x004a2560 and 0x00478570 have no case either but are exact in the linked build.
 
 `match_one.py` could not link 0x004db8c0, 0x004dc2b0 and 0x00483d40 (unresolved
 rounding helper; they now use `FloatToIntFistp`), nor 0x004da7b0 (one unresolved

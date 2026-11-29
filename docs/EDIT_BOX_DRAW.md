@@ -96,6 +96,11 @@ the candidate body, avoiding virtual-dispatch indirection through the test
 table. Reference patches verify each original E8 opcode and destination before
 redirecting it.
 
+`tools/emu_cases/ui_edit_box_draw.py` (2026-11-29) also compares the compiled
+GameUi.cpp body with retail under unicorn in call-record/replay mode: 800 of
+800 runs agree at the 53- and 24-bit control words, covering the DrawImage and
+Blit arms, every alignment arm, the caret clamp and the IME path.
+
 The reference Draw body and candidate share the thirteen independently strict
 source helpers. This is not execution of an untouched complete retail helper
 graph. GetWidth and RequestRedraw execute through observed virtual callbacks.
