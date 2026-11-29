@@ -101,7 +101,8 @@ The 25 functions:
   - `GridRoundToInt`: a call to the X87FloatToInt body.
 
   Each stand-in has been removed from its file.
-  `samples/common/FistpFloatToInt.h` stays, because other samples still use it.
+  `samples/common/FistpFloatToInt.h` stayed while other samples still used it.
+  It was deleted with the last conversion ([Third round](#third-round-lightvertices)).
 - **`ComputeSlideAngle`, two further source changes.** Both are inferred from
   the bytes, and both pay off only once the helper is in place:
   - The decay block is written as a static inline helper that is called on
@@ -279,7 +280,8 @@ Each figure is the number of runs out of 1000 that differ from retail.
 ## Second round: the other 18 functions
 
 After the helper was approved, 17 of the remaining 18 functions were converted
-the same way. LightVertices (0x0049e4a0) was left to separate work.
+the same way. LightVertices (0x0049e4a0) was left to separate work
+([Third round](#third-round-lightvertices)).
 
 - **Stand-ins removed:**
   - `FistpFloatToInt` under `/QIfist`, in every converted sample;
@@ -384,6 +386,61 @@ That is a compiler-state effect, not evidence of where the original included
 the header. Where the original declared the helper, and whether its
 `Terrain.cpp` had a different declaration count before `Render3D`, is not
 known.
+
+## Third round: LightVertices
+
+`LightManager::LightVertices` 0x0049e4a0 (`samples/render/LightManagerLighting.cpp`)
+was the last of the 25. Its three colour channels now call the helper the way
+the three workers in that file do. All 25 functions now use `FloatToIntFistp`.
+
+```cpp
+FloatToIntFistp(((float)manager->vertexRed[i] * (1.0f / 256.0f)) *
+                    (float)((*LightingVertexDiffuse(colors, i) >> 16) & 0xff) - 0.5f, &r);
+```
+
+- **Removed:**
+  - `FistpFloatToInt`, the `/QIfist` stand-in;
+  - the `#pragma optimize("y", off)` region around LightVertices, the last frame pragma
+    a fistp function had;
+  - `/QIfist` from the unit's `config/game_build.json` entry. No game-build entry
+    takes `/QIfist` now.
+  - `samples/common/FistpFloatToInt.h` itself, which had no caller left.
+- **No lever was needed.** The bytes match with the helper alone. In retail, the
+  pointer homes of `&r`, `&g` and `&b` are hoisted out of the loop, and the three
+  values sit in the dead parameter slots. VC6 produces the same layout from the plain
+  helper calls.
+
+| | match_one strict | aligned | candidate bytes |
+|---|---|---|---|
+| Before (`FistpFloatToInt`, `/QIfist`, frame pragma) | 298/516 | 114/167 | 516 |
+| After (`FloatToIntFistp`, no flag or pragma) | **513/513** | 167/167 | 513 |
+
+Both rows were scored with a scratch bindings file that maps the `__FILE__`
+string, `DebugFree`/`DebugMalloc`, the three workers and the two float constants.
+Without it, match_one reports masked 268/464 before and 461/461 after.
+
+Linked (`tools/linked_accuracy.py`, before -> after; the totals are the sum of
+retail bytes x score over its 2834 rows, and exact means score 1.000):
+
+- LightVertices: masked 0.754 -> **1.000**, strict 0.677 -> **1.000**;
+- whole game masked: 1163677 -> 1163803, exact functions 2674 -> 2675;
+- whole game strict: 1120439 -> 1120605, exact functions 2659 -> 2660.
+
+**Emulation:** `grid_light_vertices` (`-n 400`, the four control words) gives
+0 / 0 / 0 / 0 before and after, with 0 retail faults.
+
+**Side effects:**
+
+- `objcmp --norm` against the baseline build differs only in
+  `LightManagerLighting.obj`.
+- `percmp` shows that only the LightVertices COMDAT changed. The three workers
+  are byte-identical without `/QIfist`.
+- The `win4.sh` gate is unchanged.
+
+**Open:** `samples/render/LightColorByte.cpp` (`LightingColorByte`, the workers'
+truncating colour cast) was split out only so that it could stay without
+`/QIfist`. Retail inlines that cast. Moving it back inline would change the
+workers' bytes, and has not been tried.
 
 ## AGENTS.md rule
 

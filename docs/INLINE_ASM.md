@@ -247,7 +247,8 @@ The sites above are the ones the bytes support. The rest fall into four groups:
 - **The FloatToIntFistp helper.** It accounts for 83 sites in 25 functions,
   including `LightManager::LightVertices` 0x0049e4a0 and its workers
   ([LIGHTEMITTER.md](LIGHTEMITTER.md)). LightVertices has no other asm; its
-  remaining body is compiled C.
+  remaining body is compiled C. Written with the helper alone it is strict exact
+  (513/513), so all 25 now use it.
 - **Compiler x87.** Functions heavy in `fxch` or `fop st(N)`, such as
   0x00425900 BoxCapsuleOverlap and the D3DIM transforms 0x004468f0 and
   0x00446c30, have no assembler markers. They are documented as compiler near

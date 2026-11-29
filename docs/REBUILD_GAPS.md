@@ -398,11 +398,11 @@ misses.
 now strict exact with its `fs:[4]` load as inline assembly.
 AGENTS.md now admits `__asm` where retail's bytes show the original had it.
 The 25 `fistp` functions round with the reconstructed inline-asm helper
-`FloatToIntFistp` (LightVertices `0x0049e4a0` still with its `/QIfist`
-stand-in; [INLINE_ASM_FLOATTOINT.md](INLINE_ASM_FLOATTOINT.md)); the other
-sites are in [INLINE_ASM.md](INLINE_ASM.md).
-`NameOverlay::Tick` and `DropTextOverlay::Tick` are now strict exact; the
-table above still lists them as this survey found them.
+`FloatToIntFistp` ([INLINE_ASM_FLOATTOINT.md](INLINE_ASM_FLOATTOINT.md)); the
+other sites are in [INLINE_ASM.md](INLINE_ASM.md).
+`NameOverlay::Tick`, `DropTextOverlay::Tick` and `LightManager::LightVertices`
+(`0x0049e4a0`) are now strict exact; the table above still lists them as this
+survey found them.
 
 ### Rounding in the source build
 
@@ -422,7 +422,7 @@ that `tools/build_game.py` links. This was checked on 2026-11-10 against
 | `0x0048d1e0` | 2 | `samples/race/BonusObjectManagerShowValue.cpp` (candidate sample) | `FloatToIntFistp` |
 | `0x0048d780` | 1 | `samples/physics/bikeai/KrustyBikeTrickPick.cpp` | `FloatToIntFistp` |
 | `0x0048e3e0` | 3 | `samples/physics/krustybike/KrustyBikeSelectRiderPose.cpp` | `FloatToIntFistp` (out-of-range steer values store 0x80000000, as retail) |
-| `0x0049e4a0` | 3 | `samples/render/LightManagerLighting.cpp` (`/QIfist` candidate sample) | `FistpFloatToInt` (`samples/common/FistpFloatToInt.h`) and a frame pragma; not converted yet |
+| `0x0049e4a0` | 3 | `samples/render/LightManagerLighting.cpp` (candidate sample; `LightVertices` strict exact) | `FloatToIntFistp` |
 | `0x0049e6b0`, `0x0049f1c0`, `0x0049f8d0` | 9, 9, 9 | `samples/render/LightManagerLighting.cpp` | `FloatToIntFistp`; the light colours stay truncating casts, as retail's `__ftol`, in `samples/render/LightColorByte.cpp`; the facing value is stored as binary32 first, as retail's asm spill does (see [GAME_BUILD.md](GAME_BUILD.md#grid-lighting-workers)) |
 | `0x004a8bf0`, `0x004a8c50` | 1, 2 | `samples/physics/motion/CharacterMotionStart.cpp`, `CharacterMotionBlend.cpp` | `FloatToIntFistp` |
 | `0x004a9050` | 4 | `samples/physics/motion/CharacterMotionFourPose.cpp` | `FloatToIntFistp` |
@@ -440,7 +440,7 @@ that `tools/build_game.py` links. This was checked on 2026-11-10 against
 `FloatToIntFistp` is the reconstruction of retail's own inline-asm helper
 ([INLINE_ASM_FLOATTOINT.md](INLINE_ASM_FLOATTOINT.md)); it rounds under the
 x87 control word as retail does, and its asm block gives each caller retail's
-ebp frame. `FistpFloatToInt` (LightVertices only) reads the control word too.
+ebp frame.
 The `/QIfist` bring-up units and the truncating casts moved out of them are
 listed in [GAME_BUILD.md](GAME_BUILD.md#bring-up-fistp-units). No game code loads
 the control word: every `fldcw` in .text is in LIBCMT or in the uncalled

@@ -3,8 +3,8 @@
 // 0x0049f8d0, the terrain's vertex lighting, of D:\aardvark\VC\krusty2\LightEmitter.cpp
 // (literal __FILE__ 0x0056ddf0; canonical source src/reconstructed/LightEmitter.cpp, whose
 // own colour casts truncate through __ftol, does not define them).  Status:
-// reviewed-nonexact.  The game build links this file (config/game_build.json
-// candidate_sources, with /QIfist for LightVertices alone) in place of the former
+// reviewed-nonexact (LightVertices strict exact).  The game build links this file
+// (config/game_build.json candidate_sources, no extra flags) in place of the former
 // src/bringup/Group4_GridLighting.cpp copy.
 //
 // LightManager::LightVertices (LightEmitter.h) is called by the terrain
@@ -15,11 +15,9 @@
 //
 // Retail rounds light terms with its inline-asm fistp helper (current rounding
 // mode, round-to-nearest-even) and converts the light colours with _ftol
-// (truncation); the `- 0.5f` sites are retail's own. The three workers call the
-// helper (math/FloatToIntFistp.h, docs/INLINE_ASM_FLOATTOINT.md); LightVertices
-// still uses FistpFloatToInt, whose cast /QIfist turns into a FISTP under the
-// current rounding mode. The truncating light-colour casts live in
-// LightColorByte.cpp next to it, compiled without the flag, so every
+// (truncation); the `- 0.5f` sites are retail's own. All four functions call the
+// helper (math/FloatToIntFistp.h, docs/INLINE_ASM_FLOATTOINT.md). The truncating
+// light-colour casts live in LightColorByte.cpp next to it, so every
 // float-to-int conversion left here is a fistp site.
 // Range: each term is a colour byte (a light colour times 255, truncated) times
 // a facing value, the dot product of a vertex normal with a unit light vector
@@ -42,7 +40,7 @@
 #include "core/DebugAlloc.h"
 #include "math/FastMath.h"
 #include "math/FloatToIntFistp.h"
-#include "../common/FistpFloatToInt.h"
+#include <string.h>
 
 // LightEmitter.h's lightType values the workers distinguish.
 enum {
@@ -101,8 +99,8 @@ static __forceinline float LightingDot(const Vector3& a, const Vector3* b) {
 // value with 0 and every colour multiply reads the binary32 copy. Without the
 // asm blocks VC6 keeps the unrounded register value instead, which moves
 // exact ties such as 63 * 1.0000000477 - 0.5 by one (0.6f/0.8f axis normals
-// under 53-bit precision). The memcpy gives the binary32 copy (see
-// FistpFloatToInt.h).
+// under 53-bit precision). The memcpy makes VC6 store and reload the value
+// as binary32.
 static inline float LightingBinary32(float value) {
     float stored;
     memcpy(&stored, &value, sizeof(stored));
@@ -529,18 +527,13 @@ void LightManager::LightAmbientPlusOne(const Matrix4* matrix, int count, void* n
 // scales red/256 before the byte multiply (unparenthesised, VC6 multiplies the
 // byte first; exact either way since 1/256 is a power of two; the parentheses
 // raise match_one 58 -> 60 aligned but the linked difflib score, then dominated by
-// the old X87FloatToInt emulation, read 0.458 vs 0.477 without). With the
-// LightingRound FISTP roundings (/QIfist) the body is 163 built vs 167 retail
-// instructions (masked 0.721); the rest is retail's ebp frame and its
-// fstp/fld/fistp-dword helper sequence, which comes from the inline-asm fistp.
+// the old X87FloatToInt emulation, read 0.458 vs 0.477 without).
 // Ruled out: `/ 256.0f`, `0.00390625f` (same code as `* (1.0f / 256.0f)`); a
-// separate colour pointer local (worse). Session 23: the colour read per channel and
-// each channel rounded into its variable makes the colour array the loop's induction
-// pointer, as retail (0.728 -> 0.731 masked); VC6 still CSEs the three colour loads
-// that retail's asm fistp stores keep apart.
-// Retail's inline-asm fistp helper gives this function an EBP frame; the
-// pragma keeps the frame pointer for it (docs/GAME_BUILD.md#frame-pointer-units).
-#pragma optimize("y", off)
+// separate colour pointer local (worse). The colour is read per channel and each
+// channel is rounded into its variable by retail's inline-asm fistp helper
+// (math/FloatToIntFistp.h, docs/INLINE_ASM_FLOATTOINT.md), which also gives the
+// function its EBP frame and keeps the three colour loads apart: strict 513/513
+// (was 298/516 with the former /QIfist cast and a frame pragma).
 void LightManager::LightVertices(void* matrix, int count, void* vertices, void* buffer, int stride,
                                  void* colors) {
     LightManager* manager = this;
@@ -577,14 +570,13 @@ void LightManager::LightVertices(void* matrix, int count, void* vertices, void* 
             // Retail reads the colour per channel and rounds each channel into its
             // variable before the next (the colour array is the loop's pointer).
             int r, g, b;
-            FistpFloatToInt(&r, ((float)manager->vertexRed[i] * (1.0f / 256.0f)) *
-                                    (float)((*LightingVertexDiffuse(colors, i) >> 16) & 0xff) - 0.5f);
-            FistpFloatToInt(&g, ((float)manager->vertexGreen[i] * (1.0f / 256.0f)) *
-                                    (float)((*LightingVertexDiffuse(colors, i) >> 8) & 0xff) - 0.5f);
-            FistpFloatToInt(&b, ((float)manager->vertexBlue[i] * (1.0f / 256.0f)) *
-                                    (float)(*LightingVertexDiffuse(colors, i) & 0xff) - 0.5f);
+            FloatToIntFistp(((float)manager->vertexRed[i] * (1.0f / 256.0f)) *
+                                (float)((*LightingVertexDiffuse(colors, i) >> 16) & 0xff) - 0.5f, &r);
+            FloatToIntFistp(((float)manager->vertexGreen[i] * (1.0f / 256.0f)) *
+                                (float)((*LightingVertexDiffuse(colors, i) >> 8) & 0xff) - 0.5f, &g);
+            FloatToIntFistp(((float)manager->vertexBlue[i] * (1.0f / 256.0f)) *
+                                (float)(*LightingVertexDiffuse(colors, i) & 0xff) - 0.5f, &b);
             *LightingVertexDiffuse(buffer, i) = ((r << 8 | g) << 8) | b;
         }
     }
 }
-#pragma optimize("", on)

@@ -14,7 +14,10 @@ Names are provisional.
   `0x004a0150`) are out of scope: each has an ebp frame and rounds nine
   times with an inlined `__asm` helper (`fstp [tmp]; mov [p], eax; fld
   [tmp]; mov eax, [p]; fistp [eax]`, the value and the destination pointer
-  homed in stack slots), which VC6 emits only for inline assembly. The shared bodies at slot 12
+  homed in stack slots), which VC6 emits only for inline assembly. They are
+  written in `samples/render/LightManagerLighting.cpp` with the reconstructed
+  helper `FloatToIntFistp` ([INLINE_ASM_FLOATTOINT.md](INLINE_ASM_FLOATTOINT.md));
+  LightVertices is strict exact there (513/513), and the workers are near misses. The shared bodies at slot 12
   (`0x00467ae0`) and slot 8 (`0x004452e0`) compile exact but are not
   counted, since the address alone does not prove ownership.
 - `Quantize.cpp` (RTTI `ColorMapper : BaseObject`, vtable `0x00557658`;

@@ -14,10 +14,9 @@ The regrow path's DebugFree and DebugMalloc (0x004a2e60/0x004a2e20) are stubbed 
 retail entries, noting size, __FILE__ text and line; one run in ten fails the allocation,
 which clears the capacity and returns.
 
-LightingColorByte (samples/render/LightColorByte.cpp, a separate unit without
-/QIfist) is retail's inlined `fld; fmul 255.0f; call __ftol`; here it is a stub that
-computes the same truncation at the run's precision and is not logged, since retail has
-no call there.
+LightingColorByte (samples/render/LightColorByte.cpp, a separate unit) is retail's
+inlined `fld; fmul 255.0f; call __ftol`; here it is a stub that computes the same
+truncation at the run's precision and is not logged, since retail has no call there.
 """
 import random
 import struct

@@ -30,18 +30,18 @@ are in the build directory. Failed compilation or linking returns nonzero;
 an old executable cannot satisfy a subsequent build.
 
 The default profile is `vc6_o2_mt`. A reviewed candidate may explicitly request
-`/QIfist` and `/Op` through `extra_flags`. Only `samples/render/LightManagerLighting.cpp`
-does now (`/QIfist`, for LightVertices); no unit takes `/Op`. The motion-start,
+`/QIfist` and `/Op` through `extra_flags`. No unit does now. The motion-start,
 blend and four-pose candidates, the ProjectedShadow near-miss file
-([below](#projectedshadow-near-miss-bodies)) and the fistp samples further down
-used to. Bring-up units under `src/bringup/` may take `/QIfist` (and
+([below](#projectedshadow-near-miss-bodies)), the fistp samples further down and
+`samples/render/LightManagerLighting.cpp` (for LightVertices, the last) used to. Bring-up units under `src/bringup/` may take `/QIfist` (and
 no other flag) through a `bringup_flags` entry with a reason; none does now,
 because the former fistp bring-up bodies are `/QIfist` candidate samples (see
 [Bring-up fistp units](#bring-up-fistp-units)). Retail's fistp sites and
 their EBP frames now come from the reconstructed inline-asm helper
 `src/krusty2/math/FloatToIntFistp.h`, not a flag
-([INLINE_ASM_FLOATTOINT.md](INLINE_ASM_FLOATTOINT.md)); only LightVertices
-keeps `/QIfist` and a frame pragma ([Frame-pointer units](#frame-pointer-units)). Every actual per-source command is recorded in the report. Other source
+([INLINE_ASM_FLOATTOINT.md](INLINE_ASM_FLOATTOINT.md)), and no unit keeps
+`/QIfist` or a frame pragma for it ([Frame-pointer units](#frame-pointer-units)).
+Every actual per-source command is recorded in the report. Other source
 files retain the default flags. Objects are ordered by source basename,
 then path. This is a reproducible working order, not proof that reconstructed
 files recover original translation units. Ordinary import libraries supply
@@ -1190,13 +1190,13 @@ trick pick 0.804); the epilogue and the spill remain.
 
 ## Bring-up fistp units
 
-Superseded on 2026-11-28: every unit below except LightVertices (0x0049e4a0)
-now rounds with the inline-asm helper `FloatToIntFistp`
-([INLINE_ASM_FLOATTOINT.md](INLINE_ASM_FLOATTOINT.md)), and `/QIfist` is gone
-from their `config/game_build.json` entries (it stays for
-`LightManagerLighting.cpp`, for LightVertices). `FistpFloatToIntChecked` and
-`X87FloatToInt` have no game-build caller left. The text and table below
-record the `/QIfist` stage.
+Superseded on 2026-11-28/29: every unit below now rounds with the inline-asm
+helper `FloatToIntFistp` ([INLINE_ASM_FLOATTOINT.md](INLINE_ASM_FLOATTOINT.md)),
+and `/QIfist` is gone from their `config/game_build.json` entries.
+LightVertices (0x0049e4a0) was the last; it is now strict exact.
+`samples/common/FistpFloatToInt.h` (`FistpFloatToInt`, `FistpFloatToIntChecked`)
+had no caller left and was deleted; `X87FloatToInt` has no game-build caller.
+The text and table below record the `/QIfist` stage.
 
 The bodies below were bring-up units compiled with `/QIfist` through
 `bringup_flags` in `config/game_build.json`. On 2026-11-28 they moved to
@@ -2012,8 +2012,8 @@ covers all four ([Frame-pointer units](#frame-pointer-units)).
 Superseded on 2026-11-28 for every function in the table that contains the
 fistp helper: the asm block of `FloatToIntFistp` gives the frame by itself,
 so their pragmas are removed ([INLINE_ASM_FLOATTOINT.md](INLINE_ASM_FLOATTOINT.md)).
-The only region left is LightVertices 0x0049e4a0 in
-`LightManagerLighting.cpp`. The rule and table below record the pragma stage.
+LightVertices 0x0049e4a0 in `LightManagerLighting.cpp`, the last region, went
+on 2026-11-29. The rule and table below record the pragma stage.
 
 Retail's inline-asm fistp helper gives every function that contains it an EBP
 frame (`push ebp; mov ebp, esp`). This is inference from VC6's handling of

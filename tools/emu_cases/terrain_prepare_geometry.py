@@ -8,10 +8,10 @@ same stubs and the call log compares their order, `this` and arguments. ReadCloc
 pseudo-random increasing clock, TotalSize reports random total/stale sizes on both sides of
 the 1 MiB eviction limit, and the focal length is drawn from pixel-sized values, .5
 fractions and their float neighbours, plus (every EXTREME_EVERY-th case) out-of-int-range
-values and NaN, which retail's `fistp dword` turns into 0x80000000. Only those differ: the
-unit keeps the plain FistpFloatToInt (low dword of a 64-bit fistp), because a focal length in
-pixels stays inside int and the checked helper lowers the masked score (0.924 to 0.882). Set
-EXTREME_EVERY = 0 to compare in-range values only (tests/test_emu_diff.py does).
+values and NaN, which retail's `fistp dword` turns into 0x80000000. The unit rounds with
+the reconstructed inline-asm helper (src/krusty2/math/FloatToIntFistp.h), whose 32-bit
+`fistp` stores the same 0x80000000. Set EXTREME_EVERY = 0 to compare in-range values only
+(tests/test_emu_diff.py does).
 """
 import math
 import struct

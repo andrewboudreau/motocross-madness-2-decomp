@@ -222,16 +222,13 @@
     {
       "path": "samples/render/LightColorByte.cpp",
       "status": "reviewed-nonexact",
-      "reason": "LightingColorByte, one light-colour channel times 255 truncated to int, has no retail body: retail's lighting workers (0x0049e6b0, 0x0049f1c0, 0x0049f8d0) inline it as `fld; fmul 255.0f; call __ftol` next to their inline-asm fistp roundings. samples/render/LightManagerLighting.cpp needs /QIfist for those roundings, which would also make this cast round, so the helper is its own file compiled without extra flags and keeps retail's truncation (tools/emu_cases/grid_light_vertices.py stubs it with the same truncation).",
+      "reason": "LightingColorByte, one light-colour channel times 255 truncated to int, has no retail body: retail's lighting workers (0x0049e6b0, 0x0049f1c0, 0x0049f8d0) inline it as `fld; fmul 255.0f; call __ftol` next to their inline-asm fistp roundings. samples/render/LightManagerLighting.cpp was compiled with /QIfist for those roundings, which would also have made this cast round, so the helper became its own file and keeps retail's truncation; every rounding there now calls the inline-asm fistp helper and the flag is gone, but the helper has not moved back yet (tools/emu_cases/grid_light_vertices.py stubs it with the same truncation).",
       "evidence": "docs/GAME_BUILD.md#grid-lighting-workers"
     },
     {
       "path": "samples/render/LightManagerLighting.cpp",
       "status": "reviewed-nonexact",
-      "extra_flags": [
-        "/QIfist"
-      ],
-      "reason": "LightManager::LightVertices 0x0049e4a0 and its private workers LightAny 0x0049e6b0, LightOne 0x0049f1c0 and LightAmbientPlusOne 0x0049f8d0 replace the Group4_GridLighting bring-up copies; src/reconstructed/LightEmitter.cpp, whose colour casts truncate through __ftol as retail's do, does not define them. The three workers round the light terms with retail's inline-asm fistp helper (src/krusty2/math/FloatToIntFistp.h, docs/INLINE_ASM_FLOATTOINT.md), which also gives them their EBP frames. LightVertices still rounds with FistpFloatToInt (samples/common/FistpFloatToInt.h), whose cast /QIfist turns into a FISTP under the current rounding mode, and keeps its EBP frame from a #pragma optimize(\"y\", off) region (docs/GAME_BUILD.md#frame-pointer-units); /QIfist stays for it alone. The truncating light-colour casts live in samples/render/LightColorByte.cpp, compiled without the flag. The facing values are stored as binary32 first, as retail spills them around its asm blocks. Differential review against retail (tools/emu_diff.py grid_light_vertices): see docs/INLINE_ASM_FLOATTOINT.md. Bytes nonexact.",
+      "reason": "LightManager::LightVertices 0x0049e4a0 and its private workers LightAny 0x0049e6b0, LightOne 0x0049f1c0 and LightAmbientPlusOne 0x0049f8d0 replace the Group4_GridLighting bring-up copies; src/reconstructed/LightEmitter.cpp, whose colour casts truncate through __ftol as retail's do, does not define them. All four round with retail's inline-asm fistp helper (src/krusty2/math/FloatToIntFistp.h, docs/INLINE_ASM_FLOATTOINT.md), which also gives them their EBP frames, so the unit needs neither /QIfist nor a frame pragma; LightVertices is strict exact (513/513). The truncating light-colour casts live in samples/render/LightColorByte.cpp, compiled without the flag. The facing values are stored as binary32 first, as retail spills them around its asm blocks. Differential review against retail (tools/emu_diff.py grid_light_vertices): see docs/INLINE_ASM_FLOATTOINT.md. Bytes nonexact.",
       "evidence": "docs/GAME_BUILD.md#grid-lighting-workers"
     },
     {

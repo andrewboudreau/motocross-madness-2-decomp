@@ -4,11 +4,11 @@
 // Retail's lighting workers (0x0049e6b0, 0x0049f1c0, 0x0049f8d0 in LightEmitter.cpp)
 // convert the light colours with `fld; fmul 255.0f; call __ftol` (truncation;
 // 0x0049e7b1, 0x0049e7c1, 0x0049e7d1 and the other ftol sites) next to their
-// inline-asm fistp roundings. The game build compiles LightManagerLighting.cpp with
-// /QIfist so that its casts become those FISTP roundings; that flag would also make
-// this cast round. The helper stays in its own file (config/game_build.json
-// candidate_sources, no extra flags), so it keeps retail's truncation; retail inlines
-// it at each site instead.
+// inline-asm fistp roundings. It was split out while LightManagerLighting.cpp was
+// compiled with /QIfist, which would also have made this cast round. Every rounding
+// there now calls the inline-asm fistp helper and the flag is gone, so the cast could
+// move back inline as retail has it; it has not moved yet (config/game_build.json
+// candidate_sources, no extra flags).
 int LightingColorByte(float channel) {
     return (int)(channel * 255.0f);
 }
