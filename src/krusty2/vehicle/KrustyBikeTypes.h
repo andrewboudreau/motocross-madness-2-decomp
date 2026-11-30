@@ -162,13 +162,9 @@ struct KbBonusTable {
 #pragma pack(pop)
 
 
-struct KbSink {                    // view of the wheel Shock (vtable: 0 Reset, 1 ClearForces)
+struct KbSink {                    // view of the wheel Shock (Suspension.h; vtable: 0 Reset, 1 ClearForces)
     virtual void Reset();          // 0x004f9ba0
-    virtual void ClearForces();    // 0x004f9c70; slots 2-5 lie past the retail vtable
-    virtual int UnknownVirtualSlot2(int a, int b);
-    virtual void UnknownVirtualSlot3();
-    virtual void UnknownVirtualSlot4();
-    virtual void UnknownVirtualSlot5();
+    virtual void ClearForces();    // 0x004f9c70
 };
 
 // Element of the array at Bike+0x12c (count at +0x130).

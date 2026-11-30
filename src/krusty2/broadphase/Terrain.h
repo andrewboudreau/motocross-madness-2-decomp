@@ -259,7 +259,7 @@ public:
     int retestStamp;  // +0x53C  GridTerrain: incremented per RetestChangedVertices call, stored in vertexRetestStamps[]
     int ownedObjectCount;                                            // +0x540 count of ownedObjects[]
     BaseObject* ownedObjects[(0xbe8 - 0x544) / 4];               // +0x544 Load: one surface per file record
-    int field_0xbe8;                                            // +0xbe8 read by Load (fourth header dword after the palette)
+    int field_0xbe8;                                            // +0xbe8 read by Load (fourth header dword after the palette); all 51 retail .env terrains store 3, so the `== 1` branches in Bike::UpdateCrashState and FollowCamera never run on shipped data
     int drawDistance;                                            // +0xbec ctor 1000
     int qualityIndex;  // +0xbf0 SelectQuality arg; indexes g_pTerrainQualityTable
     int drawDistanceDirty;  // +0xbf4 set to 1 when SetField0xbec changes the value
