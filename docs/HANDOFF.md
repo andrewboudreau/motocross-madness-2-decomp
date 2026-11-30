@@ -36,6 +36,7 @@ evidence, so they stay in `samples/`.
 
 | Commit | Change |
 |---|---|
+| 88eed16b, 5891643e | The gearbox views VehicleSpeedState and TireAux are folded into EngineGearbox, and its destructor is the shared 0x464e90. VehicleWheelAux stays a view, because dropping its forward declaration costs CreateRacers 6 bytes. SoultreePhysicsBaseObject +0xfc is a Vec3. KbSink loses its phantom slots. Terrain +0xbe8 is 3 in all 51 retail tracks. See NAMING.md. |
 | 4b957d0c, d8b4e20e | TerrainVec3 is folded into Vec3. The free operators are in `math/Vec3Ops.h`, and Terrain.cpp emits `Vec3::operator*=` itself. SimulateLookAhead goes 1742 -> 1763. CollisionVec3 is not a name-only fold: its constructor is declared only. See NAMING.md. |
 | dc7096ff | D3DIMSoultreeShadow::BuildShadowVertices 0x446f40 is exact, 147 -> 1524/1524. It uses an indexed loop so the induction pointers are formed after the guard, reads mesh fields in place, and tests `k <= count - 3`. |
 | fe5a943b | Terrain::QueryGround 0x507c10 goes 319 -> 1634/2963. Changes: one GetCellCorners call per arm, one function-scope `face`, the flip stored back into `face`, and a named inverse. |
