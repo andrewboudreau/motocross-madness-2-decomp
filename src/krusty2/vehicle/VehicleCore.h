@@ -10,7 +10,7 @@ class SparkParticleEmitter;
 struct VehicleAxis;
 struct VehicleInputMap;
 struct VehicleSmoother;
-struct VehicleSpeedState;
+class EngineGearbox;
 struct VehicleTicker;
 struct VehicleWheel;
 struct VehicleWheelAux;
@@ -201,7 +201,7 @@ public:
     char backingUp;                           // +0x47A  slot 49: = slot 82 (truncated to a byte) (KrustyBike: forwardSpeed < 6 and the back-up input); DriveForce pushes backwards while set; KrustyBike slot 86 ramps that push off the BackUpBottom pose phase +0x664 (tier 2)
     char pad_0x47B[0x1];
     VehicleSteerState* steerState;  // +0x47c VehicleSteerState*: node plus steer angle; slots 53/60/73/36 use it
-    VehicleSpeedState* engineState;  // +0x480 VehicleSpeedState*: 6-entry per-gear tables, advanced by UpdateThrottle/AutoShift with throttle/brake flags and speed in slot 49 (provisional)
+    EngineGearbox* engineState;  // +0x480 the engine gearbox (GearRatios.h, ctor 0x004d2940, 0x1e4 bytes): 6-entry per-gear tables, advanced by UpdateThrottle/AutoShift with throttle/brake flags and speed in slot 49 (provisional)
     int justLanded;  // +0x484 slot 49 clears it per frame; slot 71 sets it to 1 when the airborne flag 0x108 drops (landing)
     Vec3 takeoffPosition;  // +0x488 slot 71 copies position position here when the vehicle leaves the ground
     Vec3 takeoffVelocity;  // +0x494 slot 71 copies velocity velocity here when the vehicle leaves the ground

@@ -4,6 +4,7 @@
 #include <math.h>
 #include <float.h>
 #include "vehicle/Vehicle.h"
+#include "GearRatios.h"
 #include "collision/CollisionObject.h"
 #include "soultree/SoultreePhysicsCallees.h"
 #include "InputModifier.h"

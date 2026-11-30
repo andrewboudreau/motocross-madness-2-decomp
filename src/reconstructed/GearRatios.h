@@ -21,9 +21,23 @@ public:
     // windows. `name` is only used by the debug messages.
     EngineGearbox(const char* name, float unused, int* torqueTable, int rpmLow, int rpmHigh,
                   int rpmStep, int arg6, float riseRate, float fallRate);
+    // 0x00464e90: the empty out-of-line destructor that `delete engineState` in ~Vehicle calls
+    // before freeing the object (a 1-byte ret shared with other empty destructors; see
+    // GameplayDefaults.cpp).
+    ~EngineGearbox();
 
     void UpdateThrottle(float dt, int engaged, unsigned char disengaged);   // 0x004d2f50
     void AutoShift(int throttleOn, float speed);                 // 0x004d3030
+    // Inline in Vehicle slot 49: counts the shift timer down to zero (retail loads dt before the
+    // timer, the inline-parameter order).
+    void TickShiftTimer(float dt)
+    {
+        if (shiftTimer != 0.0f) {
+            shiftTimer -= dt;
+            if (shiftTimer < 0.0f)
+                shiftTimer = 0.0f;
+        }
+    }
     // 0x004d31b0: drive force along `direction` and its magnitude.
     void DriveForce(float speedRatio, const Vector3* direction, float scale, char reversing,
                                float reverseForce, Vector3* force, float* magnitude);

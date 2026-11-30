@@ -1825,7 +1825,7 @@ void KrustyBike::UpdateWheelDriveForces()
         else
             ramp = 0;
         if (wheel->engine)
-            reinterpret_cast<EngineGearbox*>(wheel->engine)->DriveForce(
+            wheel->engine->DriveForce(
                 KbFloat(linearSpeed), reinterpret_cast<const Vector3*>(&wheel->rollDirection),
                 KbFloat(driveForceScale), backingUp, ramp, reinterpret_cast<Vector3*>(&wheel->driveForce),
                 &wheel->driveMagnitude);

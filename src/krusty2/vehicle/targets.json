@@ -1706,7 +1706,7 @@
     "target_va": "0x00525e20",
     "target_size": 1373,
     "expect": "exact",
-    "notes": "the second parameter is the engine name handed to the VehicleSpeedState constructor (retail reads [esp+0x48] at 0x005260d3, the a2 argument slot after seven pushes); with it as an `int` the name had to be an uninitialised local, which VC6 homed in the gearArg slot ([esp+0xc0], 7-byte encoding) and shifted the tail by 3 bytes. Not a vtable entry (`ret 0x94`; Bike's loader 0x004079c0 calls it directly).",
+    "notes": "the second parameter is the engine name handed to the EngineGearbox constructor (retail reads [esp+0x48] at 0x005260d3, the a2 argument slot after seven pushes); with it as an `int` the name had to be an uninitialised local, which VC6 homed in the gearArg slot ([esp+0xc0], 7-byte encoding) and shifted the tail by 3 bytes. Not a vtable entry (`ret 0x94`; Bike's loader 0x004079c0 calls it directly).",
     "bindings": "Vehicle.bindings.json"
   },
   {

@@ -19,10 +19,10 @@ CASES = [
      'target_size': 1,
      'reason': 'Complete independent default identified through actual receiver/member lifetime or argument '
                'dataflow; original TU and view names provisional, no shared-address class identity.'},
-    {'name': 'Gameplay default ??1VehicleSpeedState@@QAE@XZ',
+    {'name': 'Gameplay default ??1EngineGearbox@@QAE@XZ',
      'source': 'src/reconstructed/GameplayDefaults.cpp',
      'bindings': 'src/reconstructed/GameplayDefaults.bindings.json',
-     'symbol': '??1VehicleSpeedState@@QAE@XZ',
+     'symbol': '??1EngineGearbox@@QAE@XZ',
      'target_va': '0x00464e90',
      'target_size': 1,
      'reason': 'Complete independent default identified through actual receiver/member lifetime or argument '

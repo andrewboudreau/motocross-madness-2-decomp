@@ -29,12 +29,14 @@ The gearbox has no vptr or reconstructed base classes. Its descriptive class,
 field and method names remain provisional, and `GearRatios.cpp` is not an
 attested original translation-unit name.
 
-The older `VehicleSpeedState` and wheel structures remain provisional field
-views. Both complete engine layouts have size `0x1e4`; the regression checks
-every named overlap, including the integer views of float RPM storage. Their
-constructor/throttle/shift/force declarations are removed so they cannot create
-competing providers. The shared empty destructor remains unresolved: a tiny
-shared address alone does not identify that method.
+`Vehicle::engineState` (+0x480) and `Tire::engine` (+0x2a8) are typed
+`EngineGearbox*`; the `VehicleSpeedState` and `TireAux` views are gone
+(2026-11-30). ~Vehicle and ~Bike call the shared empty destructor 0x00464e90 on
+`engineState` before freeing it, so `EngineGearbox` declares `~EngineGearbox()`
+and GameplayDefaults.cpp defines it. `VehicleWheelAux`, the view at
+VehicleWheel+0x2a8, remains: retyping it removes a forward declaration from
+VehicleCore.h and that shift costs BikeRace::CreateRacers 6 bytes. The
+boundaries fixture checks its two named fields against EngineGearbox.
 
 Three boundaries require explicit treatment:
 

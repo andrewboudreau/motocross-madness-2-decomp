@@ -6,7 +6,7 @@ their genuine declarations. Each complete body matches authentic VC6 SP3 output:
 | Existing declaration | Retail address | Complete body |
 | --- | --- | --- |
 | `MovingPart::~MovingPart()` | `0x00464e90` | 1-byte RET |
-| `VehicleSpeedState::~VehicleSpeedState()` | `0x00464e90` | 1-byte RET |
+| `EngineGearbox::~EngineGearbox()` | `0x00464e90` | 1-byte RET |
 | `RaceSound::NotifyContactImpulse(void*, float, int)` | `0x004de580` | 3-byte RET 12 |
 
 These are separate ordinary definitions, not aliases to another class with the
@@ -70,9 +70,9 @@ methods or change virtual slots.
 ## Narrow declaration ownership and preservation
 
 MovingPart comes from src/reconstructed/MovingPart.h, the one declaration Tire,
-Shock and Bike share. The VehicleSpeedEntry/VehicleSpeedState declarations live in
-VehicleSpeedState.h, which their original headers include at the same declaration
-positions. NotifyContactImpulse is declared in RaceSound.h: KrustyBike calls it on
+Shock and Bike share. EngineGearbox is declared in GearRatios.h; ~Vehicle and ~Bike
+call 0x00464e90 on `engineState` (Vehicle+0x480) before freeing it, which is what
+identifies the gearbox destructor. NotifyContactImpulse is declared in RaceSound.h: KrustyBike calls it on
 the race's RaceSound (BikeRace+0x44). There is one
 definition of each class.
 

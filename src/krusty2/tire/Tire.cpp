@@ -5,6 +5,7 @@
 #include "core/SoultreeObject.h"
 #include "math/Vec3.h"
 #include "vehicle/VehicleCore.h"
+#include "../../reconstructed/GearRatios.h"
 #include <float.h>
 #include <math.h>
 

@@ -18,7 +18,7 @@ import test_eco_quadtree_connections as views
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = 'src/reconstructed/GameplayDefaults.cpp'
 PROVIDERS = (('??1MovingPart@@QAE@XZ', 0x464e90, 1),
-             ('??1VehicleSpeedState@@QAE@XZ', 0x464e90, 1),
+             ('??1EngineGearbox@@QAE@XZ', 0x464e90, 1),
              ('?NotifyContactImpulse@RaceSound@@QAEXPAXMH@Z', 0x4de580, 3))
 
 

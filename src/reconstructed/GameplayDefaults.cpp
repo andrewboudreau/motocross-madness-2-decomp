@@ -1,13 +1,13 @@
 // Independently identified gameplay defaults through actual call boundaries.
 // Existing view names and original TU ownership remain provisional.
 #include "MovingPart.h"
-#include "../krusty2/vehicle/VehicleSpeedState.h"
+#include "GearRatios.h"
 #include "RaceSound.h"
 
 MovingPart::~MovingPart() {
 }
 
-VehicleSpeedState::~VehicleSpeedState() {
+EngineGearbox::~EngineGearbox() {
 }
 
 void RaceSound::NotifyContactImpulse(void*, float, int) {

@@ -8,12 +8,9 @@
 
 #define CHECK(name, condition) typedef char name[(condition) ? 1 : -1]
 CHECK(engine_size, sizeof(EngineGearbox) == 0x1e4);
-CHECK(view_size, sizeof(VehicleSpeedState) == 0x1e4);
-#define FIELD(view, provider) CHECK(offset_##view, offsetof(VehicleSpeedState, view) == offsetof(EngineGearbox, provider))
-FIELD(throttleFraction, throttleFraction); FIELD(currentRpm, currentRpm);
-FIELD(driveCut, driveCut); FIELD(gearTimer, shiftTimer); FIELD(gear, currentGear);
-FIELD(shiftRanges, shiftRanges); FIELD(shiftWindowWidths, shiftWindowWidths);
-FIELD(randomStart, upShiftRpm); FIELD(lastUpdateRpm, lastUpdateRpm);
+CHECK(shift_timer, offsetof(EngineGearbox, shiftTimer) == 0x0c);
+CHECK(up_shift_rpm, offsetof(EngineGearbox, upShiftRpm) == 0x78);
+CHECK(engine_state, offsetof(Vehicle, engineState) == 0x480);
 CHECK(aux_field8c, offsetof(VehicleWheelAux, throttleTimeScale) == offsetof(EngineGearbox, throttleTimeScale));
 CHECK(aux_field90, offsetof(VehicleWheelAux, gearCount) == offsetof(EngineGearbox, gearCount));
 CHECK(vehicle_aux, offsetof(VehicleWheel, aux) == 0x2a8);
@@ -25,6 +22,10 @@ CHECK(vector_x, offsetof(Vec3, x) == offsetof(Vector3, x));
 CHECK(vector_y, offsetof(Vec3, y) == offsetof(Vector3, y));
 CHECK(vector_z, offsetof(Vec3, z) == offsetof(Vector3, z));
 
+// The production definition is the shared empty destructor in GameplayDefaults.cpp, which this
+// link does not include.
+EngineGearbox::~EngineGearbox() {}
+
 int main() {
     static const unsigned bits[] = {0, 0x80000000, 0x3f800000, 0x7f800000, 0x7fc12345, 0xffffffff};
     static const unsigned char cuts[] = {0, 1, 2, 127, 128, 255};
@@ -35,11 +36,10 @@ int main() {
         EngineGearbox engine("fixture", 0.02f, 0, 0, 0, 0,
             reinterpret_cast<const int&>(gearArg), 2.0f, 3.0f);
         if ((unsigned)engine.field_0x1d8 != bits[b]) return 1;
-        VehicleSpeedState* view = reinterpret_cast<VehicleSpeedState*>(&engine);
         for (int c = 0; c < 6; ++c) {
             engine.throttleFraction = 0.0f;
             engine.shiftTimer = 0.0f;
-            reinterpret_cast<EngineGearbox*>(view)->UpdateThrottle(0.25f, 1, cuts[c]);
+            engine.UpdateThrottle(0.25f, 1, cuts[c]);
             if (engine.driveCut != cuts[c] || engine.throttleFraction != 0.5f) return 2;
             ++count;
         }

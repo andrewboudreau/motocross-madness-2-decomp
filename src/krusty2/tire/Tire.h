@@ -124,10 +124,7 @@ public:
     int crashState;                        // +0x444 Vehicle crashState
 };
 
-// Object at Tire+0x2a8 (Vehicle.h's VehicleWheelAux): the engine gearbox; only its first float is read here.
-struct TireAux {
-    float throttleFraction;  // +0x00 EngineGearbox throttleFraction (GearRatios.h)
-};
+class EngineGearbox;  // reconstructed/GearRatios.h, the object at Tire+0x2a8
 
 class Tire : public CollisionObject, public MovingPart, public CollisionPoint {
 public:
@@ -224,7 +221,7 @@ public:
     float rampLevel;  // +0x29c 0x005143d0 unwinds the roll angle by (1 - rampLevel) while set
     float driveStrength;  // +0x2a0 ctor arg a10; ApplyDrive 0x00514170 scales the push by it
     float leanCos;  // +0x2a4 1.0 default; Bike stores its leanCos, InlineShock::Retract divides by it
-    TireAux* engine;  // +0x2a8 Vehicle calls EngineGearbox::DriveForce on it, Bike's loader stores engineState; UpdateRoll scales the roll angle by its throttle in (0, 1)
+    EngineGearbox* engine;  // +0x2a8 Vehicle calls EngineGearbox::DriveForce on it, Bike's loader stores engineState; UpdateRoll scales the roll angle by its throttle in (0, 1)
     RotatingShock* rotatingShock;           // +0x2ac SolveContact 0x004fac60; released by the dtor (0x004fa8a0) when inlineShock is null
     InlineShock* inlineShock;               // +0x2b0 SolveContact 0x004fa400; released first (dtor 0x004f9f80)
     float slipThreshold;  // +0x2b4 ctor arg a7; UpdateDriveShare 0x00513f90 compares slipSpeed with it

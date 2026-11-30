@@ -1424,12 +1424,12 @@ inline float BikeAIDot(const Vec3& a, const Vec3& b)
 }
 
 // Counts the gearbox's shift timer down by dt, stopping at zero.
-inline void BikeAITickGearTimer(VehicleSpeedState* ss, float dt)
+inline void BikeAITickGearTimer(EngineGearbox* gearbox, float dt)
 {
-    if (ss->gearTimer != 0.0f) {
-        ss->gearTimer -= dt;
-        if (ss->gearTimer < 0.0f)
-            ss->gearTimer = 0.0f;
+    if (gearbox->shiftTimer != 0.0f) {
+        gearbox->shiftTimer -= dt;
+        if (gearbox->shiftTimer < 0.0f)
+            gearbox->shiftTimer = 0.0f;
     }
 }
 
@@ -1501,8 +1501,8 @@ int KrustyBike::SimulateAIFrame(float dt)
     else
         throttleOn = 0;
     driveDisengaged = crashState == 0 && IsClutchRequested();
-    reinterpret_cast<EngineGearbox*>(engineState)->UpdateThrottle(stepTime, throttleOn, driveDisengaged);
-    reinterpret_cast<EngineGearbox*>(engineState)->AutoShift(throttleOn, linearSpeed);
+    engineState->UpdateThrottle(stepTime, throttleOn, driveDisengaged);
+    engineState->AutoShift(throttleOn, linearSpeed);
     if (hit) {
         Vec3 b;
         int dummy = 0;

@@ -17,6 +17,7 @@
 #include "../../reconstructed/CarProcedural.h"
 #include "motion/CollisionCharacter.h"
 #include "math/FloatToIntFistp.h"
+#include "../../reconstructed/GearRatios.h"
 
 // Out-of-line call views for IntegrateSteerTorque (see math/Math3D.h): the Vec3 constructor
 // 0x00404e60 and operator*= 0x0040ae00 (Bike.cpp's own COMDAT copy) are called at the

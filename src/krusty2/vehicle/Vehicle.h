@@ -141,12 +141,8 @@ struct VehicleImpactEvent {          // argument of slots 18..20 (provisional)
     char pad_0x10[0x14];
     char resetTrail;                // +0x24 SoultreeAttachment::resetTrail: VehCommitImpact latches the vector, then clears it
 };
-// Object at Vehicle+0x480: the engine gearbox (ctor 0x004d2940, 0x1e4 bytes), the same object as
-// src/reconstructed/GearRatios.h's EngineGearbox; slots 42/57 read throttleFraction.
-// Keep this provisional field view; construction/throttle/shift calls use the
-// canonical provider. The destructor is separately identified through the owning
-// delete path; this does not establish complete equivalence of the two views.
-#include "VehicleSpeedState.h"
+// Vehicle+0x480 holds the engine gearbox (EngineGearbox, declared in reconstructed/GearRatios.h;
+// VehicleCore.h forward-declares it).
 // Exponential smoother objects at Vehicle+0x58c / +0x598 and Bike+0x640 (provisional): f0 is the
 // smoothed value.
 // 0x14 bytes: LoadVehicle allocates two with `new(__FILE__, 0x19d/0x1a0)` and fills all five
@@ -253,7 +249,9 @@ struct VehicleRotatingShock : VehicleShock {
     float armLengthSq;               // +0xcc armLength squared
     char pad_0xd0[0x14];             // 0xe4 bytes (the loader's allocation)
 };
-// Object at VehicleWheel+0x2a8: Bike's loader passes engineState (the gearbox) for driven wheels.
+// Object at VehicleWheel+0x2a8: Bike's loader passes engineState (the EngineGearbox) for driven
+// wheels. It stays a view: retyping VehicleWheel::aux and AddWheel drops a forward declaration
+// from VehicleCore.h, and that declaration-count shift costs BikeRace::CreateRacers 6 bytes.
 struct VehicleWheelAux {             // object at VehicleWheel+0x2a8 (provisional view)
     char pad_0x00[0x8C];
     float throttleTimeScale;         // +0x8c EngineGearbox throttleTimeScale (GearRatios.h)
@@ -337,7 +335,7 @@ struct VehicleWheel {
     float rampLevel;               // +0x29c 0 selects a flag passed to slot 77 (slot 83)
     float driveStrength;           // +0x2a0 Tire.h ctor arg a10, read by 0x00514170; ApplyWheelDriveAndFriction counts the in-contact wheels where it is nonzero
     float leanCos;                 // +0x2a4 Tire.h leanCos
-    VehicleWheelAux* aux;          // +0x2a8 Tire.h engine (TireAux)
+    VehicleWheelAux* aux;          // +0x2a8 Tire.h engine (the EngineGearbox)
     int secondaryAux;  // +0x2ac same use as primaryAux, the fallback when it is null (UpdateWheelsInContact, ApplyShockDamping)
     int primaryAux;  // +0x2b0 AddWheel stores an attachment here; UpdateWheelsInContact treats it as a VehicleShock (prevLength reset from clearedLength)
     char pad_0x2B4[0x4];

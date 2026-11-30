@@ -83,17 +83,17 @@ void Vehicle::ResetDynamicState(float extraWeight)
     throttleOn = false;
     driveDisengaged = false;
     backingUp = 0;
-    VehicleSpeedState* speedState = engineState;
-    if (speedState) {
-        speedState->gear = 0;
-        speedState->currentRpm = 0;
-        speedState->lastUpdateRpm = 0;
-        speedState->throttleFraction = 0.0f;
-        speedState->gearTimer = 0.0f;
-        speedState->driveCut = 1;
+    EngineGearbox* gearbox = engineState;
+    if (gearbox) {
+        gearbox->currentGear = 0;
+        gearbox->currentRpm = 0.0f;
+        gearbox->lastUpdateRpm = 0.0f;
+        gearbox->throttleFraction = 0.0f;
+        gearbox->shiftTimer = 0.0f;
+        gearbox->driveCut = 1;
         float unit = (float)rand() * 3.05175781e-05f;
-        speedState->randomStart = unit * speedState->shiftWindowWidths[speedState->gear]
-                                  + speedState->shiftRanges[speedState->gear].a;
+        gearbox->upShiftRpm = unit * gearbox->shiftWindowWidths[gearbox->currentGear]
+                              + gearbox->shiftRanges[gearbox->currentGear].lowerRpm;
     }
     RunTickers();
     ResetWheelContacts();
@@ -385,13 +385,13 @@ GameObject* Vehicle::LoadVehicle(int context, const char* engineName, const char
     // The provisional float gearArg is passed as an unchanged DWORD in retail;
     // the canonical constructor stores it at +0x1d8 without numeric conversion.
     if (defaultEngine)
-        engineState = reinterpret_cast<VehicleSpeedState*>(new(__FILE__, 0x1aa) EngineGearbox(
+        engineState = new(__FILE__, 0x1aa) EngineGearbox(
             engineName, 0.02f, 0, 0, 0, 0, reinterpret_cast<const int&>(gearArg),
-            controlResponse[2], controlResponse[3]));
+            controlResponse[2], controlResponse[3]);
     else
-        engineState = reinterpret_cast<VehicleSpeedState*>(new(__FILE__, 0x1b5) EngineGearbox(
+        engineState = new(__FILE__, 0x1b5) EngineGearbox(
             engineName, 0.02f, torqueTable, rpmLow, rpmHigh, rpmStep, reinterpret_cast<const int&>(gearArg),
-            controlResponse[2], controlResponse[3]));
+            controlResponse[2], controlResponse[3]);
     SoultreePhysicsCharacter::LoadPhysicsModel(context, 0, modelPath, lights, textures, startPosition,
                                                    startForward, startUp, terrainProbe, linkedObject,
                                                    weight, wheelCap + extraContacts, attachmentSlots,
@@ -2188,7 +2188,7 @@ void Vehicle::SimulateFrame(float frame)
     }
     justLanded = 0;
     if (steps > 0) do {
-        engineState->TickGearTimer(stepTime);
+        engineState->TickShiftTimer(stepTime);
         Vec3 worldTorque = kVec3Zero;
         Vec3 mergedNormal;  // VehContactsB's merged normal (loop scope, as in RunSteps)
         if (crashState == 0) {
@@ -2201,8 +2201,8 @@ void Vehicle::SimulateFrame(float frame)
         backingUp = IsReverseRequested();
         driveDisengaged = crashState == 0 && (backingUp || IsClutchRequested());
         throttleOn = crashState == 0 && IsThrottleRequested();
-        reinterpret_cast<EngineGearbox*>(engineState)->UpdateThrottle(stepTime, throttleOn, driveDisengaged);
-        reinterpret_cast<EngineGearbox*>(engineState)->AutoShift(throttleOn, linearSpeed);
+        engineState->UpdateThrottle(stepTime, throttleOn, driveDisengaged);
+        engineState->AutoShift(throttleOn, linearSpeed);
         if (respawn) {
             Vec3 placedPosition, placedForward, placedUp;
             int keepPlacement = 0;

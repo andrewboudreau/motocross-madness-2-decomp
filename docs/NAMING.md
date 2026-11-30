@@ -5728,3 +5728,23 @@ covers 104 units: 70 identical, 1 identical up to COMDAT order, 27 name-only
 win4.sh gives 3173/3173, 2258/2258, 756/756, 13400/13428 and 2102/2102,
 DrawSelection is 1834/1834, build_game links 224/224 TUs, and
 audit_bindings reports 0 findings.
+
+## Gearbox views folded into EngineGearbox (2026-11-30)
+
+The engine gearbox (GearRatios.h, ctor 0x004d2940, 0x1e4 bytes) had three
+field views besides `EngineGearbox`. Two are folded.
+
+| Owner | Old | New | Tier | Evidence |
+| --- | --- | --- | --- | --- |
+| VehicleCore.h | `VehicleSpeedState* engineState` | `EngineGearbox* engineState` | 1 | LoadVehicle stores the result of `new EngineGearbox(...)` here (0x005260df). ~Vehicle (0x0052640f) and ~Bike (0x00409acc) call 0x00464e90 on it and then free it. |
+| VehicleSpeedState.h | `gearTimer`, `gear`, `randomStart`, `shiftRanges[].a`, int `currentRpm`/`lastUpdateRpm` | `shiftTimer`, `currentGear`, `upShiftRpm`, `shiftRanges[].lowerRpm`, float `currentRpm`/`lastUpdateRpm` | 2 | Same offsets (the boundaries fixture checked every overlap). The header is deleted. |
+| VehicleSpeedState.h | `TickGearTimer` | `EngineGearbox::TickShiftTimer` | 2 | The inline shift-timer countdown in Vehicle slot 49. |
+| GameplayDefaults.cpp | `VehicleSpeedState::~VehicleSpeedState` | `EngineGearbox::~EngineGearbox` | 2 | The 1-byte ret at 0x00464e90, called on `engineState` as above. It is shared with `~MovingPart`, so the address alone names neither class. |
+| Tire.h | `TireAux* engine` | `EngineGearbox* engine` | 2 | Bike's loader passes `engineState` to AddWheel for driven wheels; KrustyBike and Vehicle call `EngineGearbox::DriveForce` on it. |
+
+The `reinterpret_cast<EngineGearbox*>` casts on `engineState` and `Tire::engine`
+are gone. `VehicleWheelAux` (VehicleWheel+0x2a8) stays a view. Retyping it
+removes the `struct VehicleWheelAux;` forward declaration from VehicleCore.h,
+and that declaration-count shift moves BikeRace::CreateRacers from 13400 to
+13394. Adding an unrelated declaration back would only pad the count, so the
+view and its two casts in Bike.cpp and Vehicle.cpp remain.
