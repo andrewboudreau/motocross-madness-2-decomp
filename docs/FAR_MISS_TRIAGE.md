@@ -190,7 +190,7 @@ the function were wrong, not a finding that it is.
 | 1 | `0x00493660` | KrustyBike::InterpolateNetworkState | src/krusty2/vehicle/KrustyBike.cpp:2081 | 2305/8558 | R | low | yes, same file (0.989) | 625 | 2260/2260 insns, frame and slots exact, same 53 calls and 235 stores; 44 masked diffs (`c` widened through its stack home, `(len+50)^2` store order, fld/fmul order). |
 | 2 | `0x00492ad0` | KrustyBike::SendStateDelta | src/krusty2/vehicle/KrustyBike.cpp:1823 | 192/2315 | R | low | yes, same file (0.992) | 531 | 640/642 insns, frame 0x34 exact, 5 hunks: the record-interval test is `je end` where retail has `jne deltas ; push 0 ; jmp end+1`, and the push order of the final call. |
 | 3 | `0x004e14a0` | BaseQuarryEvent::PrepareGeometry | src/reconstructed/QuarryStuntEvent.cpp | 166/1756 | R | low, emu case quarry_prepare_geometry agrees | yes, same file (0.994) | 485 | 511/512 insns, 7 masked diffs: which register holds the g_TrackGame load and one `mov edi, eax` placed three instructions later; everything after is positional fallout. |
-| 4 | `0x0040eca0` | SimulateLookAhead | src/krusty2/vehicle/BikeAI.cpp | 1479/17585 (sample form 1542, emu-divergent) | S | med | yes, same file (0.957) | 481 | 17353 B compiled, frame 0x938 vs 0x93c, 132 calls like retail since `vF += shared - fwd * aF` at the 0x411dbc site (was `vF = vF + (...)`: 133 calls, frame 0x944; emu kb_look_ahead 0/400); the end site `contact = sideF * frontS + front` still calls 0x5015b0/0x421cb0 where retail inlines it with two ctor calls (every reordering tried moves an earlier site or scores lower), retail has 6 more fmul and 9 more fsub. At 0x40f5fb retail computes the accelerations with real subtractions (`fld 0.0 ; fld force.x ; fsub`, `fld -32.0 ; fsub [zero temp]`) where the candidate folds them to two `mov [..], 0xc2000000`. |
+| 4 | `0x0040eca0` | SimulateLookAhead | src/krusty2/vehicle/BikeAI.cpp | 1742/17585 (sample form 1542, emu-divergent) | S | med | yes, same file (0.957) | 481 | 17480 B compiled, frame 0x948 vs 0x93c, 132 calls in retail's order except the end site `contact = sideF * frontS + front` (calls 0x5015b0/0x421cb0 where retail inlines it with two ctor calls). The loop-head drag is `accR -= vR * drag` with `float drag = 0.0f` (retail's unfolded zero subtractions at 0x40f5fb) and `up` is set up in the `!side` arm. Left: retail loads up.x/up.z from a copy of the zero temporary (folded in the candidate), a few temporary/store orders, the frame. |
 | 5 | `0x00417ed0` | BikeRace::Create | src/reconstructed/BikeRace.cpp | 2805/6756 strict | R | low, emu 0/600 differ | yes, the unit (0.998) | 473 | 1813/1813 insns, frame 0x4e8 equal, 4 hunks: at two vector-length sites retail has `fstp [t] ; faddp ; fadd [t]` where the candidate keeps z*z on the x87 stack; one store scheduled two instructions later. |
 | 6 | `0x004db0d0` | ProjectedShadow::ComputeBounds | src/krusty2/shadow/ProjectedShadow.cpp:241 | 211/2020 | R | low | yes, same file (0.996) | 452 | 560/560 insns, identical mnemonics, 3 masked diffs (one load schedule). The whole gap is frame-slot order: disp8 against disp32 makes the candidate 1975 B against 2020. |
 | 7 | `0x004de590` | BaseQuarryEvent::LoadEventObjects | src/reconstructed/QuarryStuntEvent.cpp | 2044/7952 strict | R | low, emu 0/600 differ | yes, the unit (0.986) | 394 | 2206 insns against 2208, frame 0x650 equal; slots below 0x1c, register choices in the memory-budget tree and the fog/sky block, the collision loop head and the racer loop's esi/edi swap. |
@@ -322,21 +322,15 @@ would plausibly write, singled out by the bytes).
    the top of PrepareGeometry in src/reconstructed/QuarryStuntEvent.cpp, which is what retail's
    register lifetime suggests (strong inference). Also add an emu case.
 
-4. **0x0040eca0 SimulateLookAhead** (1479/17585 in the unit, medium risk).
-   Since 2026-11-28 the call count is retail's (132): the 0x411dbc site is
-   `vF += shared - fwd * aF`. The frame is 0x938 against 0x93c.
-   Confirmed: at 0x0040f5fb retail loads 0.0 and -32.0 from memory and performs
-   the subtractions (`fld force.x ; fsub`, `fld -32.0 ; fsub [zero temp]`);
-   the candidate folds them into two immediate stores. Retail has 6 more fmul,
-   9 more fsub, one fewer call and a 0x2c smaller frame. The values are the
-   same (subtracting stored zeros), so this is not a behaviour difference.
-   Next: at src/krusty2/vehicle/BikeAI.cpp:801-812 write the
-   acceleration as one expression of non-constant operands, for example a
-   `gravity` Vec3 local holding (0, -32, 0) and
-   `accR = (rearForce + gravity) - rearDrag` through the inline operators, so
-   VC6 cannot fold it (provisional; the exact expression has to be read off
-   the retail operand order). The byte gap is the largest of the set, but most
-   of it is frame fallout, so recovery is all-or-nothing.
+4. **0x0040eca0 SimulateLookAhead** (1742/17585 in the unit, medium risk).
+   2026-11-29: the loop-head zero subtractions at 0x0040f5fb are reproduced by
+   `accR -= vR * drag` with a `float drag = 0.0f` local (1479 -> 1511), and
+   `up` set up in the `!side` arm gives retail's call order up to the end
+   site (1742). Frame 0x948 against 0x93c. Next: the start-up up.x/up.z loads
+   (retail copies the Vec3(0, 0, 0) temporary by integer moves at
+   0x0040edf1..0x0040ee42) and the 12-byte frame excess; BIKEAI.md lists the
+   forms tried. Most of the byte gap is frame fallout, so recovery is still
+   all-or-nothing.
 
 5. **0x00417ed0 BikeRace::Create** (2800/6756).
    Confirmed: 1813/1813 instructions, frame 0x4e8 equal, 4 hunks. At two

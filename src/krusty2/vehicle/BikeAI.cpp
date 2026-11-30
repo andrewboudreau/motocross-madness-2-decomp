@@ -640,10 +640,10 @@ static inline Vec3 BikeAICrossCtor(const Vec3& a, const Vec3& b)
 // 0x0040eca0.
 // ---------------------------------------------------------------------------
 
-// 0x0040eca0. Not exact (1479 of 17585 bytes, 17353 compiled, retail's 132 calls: VC6
-// exhausts the function's inline budget at other points than retail (one end site calls
-// the operators retail expands) and the frame is 0x938 against 0x93c, so most offsets
-// differ; docs/BIKEAI.md forms tried).
+// 0x0040eca0. Not exact (1742 of 17585 bytes, 17480 compiled, retail's 132 calls in
+// retail's order except one end site, which calls the operators retail expands: VC6
+// exhausts the function's inline budget at other points than retail, and the frame is
+// 0x948 against 0x93c, so most offsets differ; docs/BIKEAI.md forms tried).
 // 0x0040eca0, 17585 bytes, cdecl, 22 arguments: simulates the bike as two wheel points
 // (front = center + fwd * 3.5, back = center - fwd * 3.5) for maxTime seconds in steps of
 // dt (at most 0.05).  Per step: terrain and probe-object ground under each wheel, spring
@@ -685,14 +685,17 @@ int SimulateLookAhead(Vec3* steer, Vec3* frontVel, Vec3* rearVel, Vec3* outVel, 
     float invDt = 1.0f / dt;
     Vec3 fwd = *forward;
     Vec3 sideV;
-    Vec3 up;
-    up = Vec3(0.0f, 0.0f, 0.0f);
-    up.y = 1.0f;
-    // With no side axis given, the up vector made perpendicular to fwd (0x0040ee7c: a
-    // second cross product with fwd before the SafeNormalize call).
-    sideV = side ? *side
-                 : SafeNormalize(BikeAICrossCtor(fwd, Vec3(up.y * fwd.z - up.z * fwd.y, up.z * fwd.x - up.x * fwd.z,
-                                                           up.x * fwd.y - up.y * fwd.x)));
+    if (!side) {
+        // With no side axis given, the up vector made perpendicular to fwd (0x0040ee7c: a
+        // second cross product with fwd before the SafeNormalize call).
+        Vec3 up;
+        up = Vec3(0.0f, 0.0f, 0.0f);
+        up.y = 1.0f;
+        sideV = SafeNormalize(BikeAICrossCtor(fwd, Vec3(up.y * fwd.z - up.z * fwd.y, up.z * fwd.x - up.x * fwd.z,
+                                                        up.x * fwd.y - up.y * fwd.x)));
+    } else {
+        sideV = *side;
+    }
     Vec3 front = *center + fwd * 3.5f;
     Vec3 vF = *frontVel;
     Vec3 right;
@@ -773,19 +776,24 @@ int SimulateLookAhead(Vec3* steer, Vec3* frontVel, Vec3* rearVel, Vec3* outVel, 
     Vec3 normalR;
     float t = 0.0f;
     if (0.0f < maxTime) {
-        Vec3 rearForce = Vec3(0.0f, 0.0f, 0.0f);
-        Vec3 frontForce = Vec3(0.0f, 0.0f, 0.0f);
+        Vec3 rearForce;
+        Vec3 frontForce;
+        frontForce.x = frontForce.y = frontForce.z = 0.0f;
+        rearForce.x = rearForce.y = rearForce.z = 0.0f;
+        // The wheel drag coefficient (name provisional) is zero in this build.  Retail still subtracts
+        // v * drag at the loop head (0x0040f5fb: fld 0.0 ; fld force.x ; fsub, and
+        // -32 - [zero] for y): VC6 folds the zero products late, so the subtractions
+        // stay, where a literal 0.0f or a zero Vec3 folds them away.
+        float drag = 0.0f;
         do {
             sideF = sideV;
             sideR = sideV;
             Vec3 accR = rearForce;
-            Vec3 rearDrag = Vec3(0.0f, 0.0f, 0.0f);
             accR.y = -32.0f;
-            accR -= rearDrag;
+            accR -= vR * drag;
             Vec3 accF = frontForce;
-            Vec3 frontDrag = Vec3(0.0f, 0.0f, 0.0f);
             accF.y = -32.0f;
-            accF -= frontDrag;
+            accF -= vF * drag;
             groundR = back;
             Vec3 groundF = front;
             float frontBrake = 0.0f;

@@ -37,8 +37,8 @@
     },
     "src/krusty2/vehicle/BikeAI.cpp": {
       "sections": 98,
-      "relocations": 816,
-      "sha256": "9c295310b288dd218f0e78da4081dabdce504e3c5523d276ff3a60b3c2435424"
+      "relocations": 822,
+      "sha256": "0739a110c4b23f2797c6dc834ea69c19fa862310d7fb0c8960a644322cf5545d"
     },
     "src/reconstructed/InputDevice.cpp": {
       "sections": 11,
@@ -1797,8 +1797,8 @@
       "symbol": "SimulateLookAhead",
       "va": "0x40eca0",
       "extent": 17585,
-      "candidate": 17353,
-      "matching": 1479
+      "candidate": 17480,
+      "matching": 1742
     },
     {
       "source": "src/krusty2/vehicle/BikeAI.cpp",

@@ -1506,7 +1506,7 @@
     "target_va": "0x0040eca0",
     "target_size": 17585,
     "expect": "partial",
-    "notes": "Near miss in the unit, 1479 of 17585 strict (candidate 17385); see its status comment and docs/BIKEAI.md.",
+    "notes": "Near miss in the unit, 1742 of 17585 strict (candidate 17480); see its status comment and docs/BIKEAI.md.",
     "bindings": "BikeAI.bindings.json"
   },
   {

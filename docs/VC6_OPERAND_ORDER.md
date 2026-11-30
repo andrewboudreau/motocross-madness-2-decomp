@@ -1236,3 +1236,10 @@ try on similar code. None is a rule.
   `rows[0] = Vec3(h->x, 0.0f, 0.0f)` (rows a `Vec3*` view of `float hm[3][3]`) give
   retail's zero temporary slots where element-wise stores swap two of them. Inside an
   inline helper the same assignments emit a longer body (861 bytes).
+- **A product with a zero float local keeps the subtraction of zero.** BikeAI
+  SimulateLookAhead (`0x0040eca0`, 1479 to 1511): `accR -= vR * drag` with
+  `float drag = 0.0f` compiles to retail's `fld 0.0 ; fld accR.x ; fsub st(1)` for x and
+  an immediate zero stored to a slot and read by `fsub` for y and z. VC6 propagates the
+  local's value only after the products exist, so the zero is not folded into the
+  subtraction. A literal `vR * 0.0f` or a `Vec3(0, 0, 0)` operand folds the subtraction
+  away. Read the retail `fsub` of a zero as such a zero-valued local, not as dead code.

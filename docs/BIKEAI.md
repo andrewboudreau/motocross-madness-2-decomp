@@ -11,7 +11,7 @@ the evidence. Every function sits in retail order.
 | `0x0040d200` | `PredictPathMotion` (jump prediction along the path) | exact |
 | `0x0040e370` | `PredictLanding` (ballistic landing) | exact |
 | `0x0040e510` | `PathSteeringDirection` | exact (1935 of 1935 code bytes) |
-| `0x0040eca0` | `SimulateLookAhead` (two-wheel look-ahead) | 1479 of 17585 |
+| `0x0040eca0` | `SimulateLookAhead` (two-wheel look-ahead) | 1742 of 17585 |
 | `0x00413160` | `Vec3::operator-=` (COMDAT emitted after `0x0040eca0`) | exact |
 | `0x00413190` | `Vec3Magnitude` | exact |
 | `0x00413200` | `KrustyBike::SimulateAIFrame` | 2153 of 4112 |
@@ -34,7 +34,7 @@ takes the linked copy's forms where the two disagreed in behaviour:
   grouping. The sample's Math3D `DotProduct` sums `(x + z) + y`, which rounds
   differently when every add rounds to 24 bits (`tools/emu_cases/kb_look_ahead.py` at
   control word `0x007f`: 139 of 200 runs differed). The sample form scored 1542 strict;
-  the unit's form scores 1479. `BikeAILookDot` is an `inline` function: its two
+  the unit's form scored 1479 with the same arithmetic (1742 since the drag and `up` forms below). `BikeAILookDot` is an `inline` function: its two
   out-of-line calls are retail's `0x0040ae30` (same body as `Vec3DotCall`).
 * `0x00413200`: the force smoother takes `(smoother, target, dt)` and reads the time
   constant first, so the target is spilled to a float slot as retail does. With
@@ -173,7 +173,8 @@ and operator*(Vec3, float) that retail calls even in this function's first lines
 ### 0x0040eca0
 
 0x0040eca0 (17585 bytes, look-ahead simulation of the two wheels): the whole
-function is reconstructed; frame 0x938 vs 0x93c (see the frame notes below).  The call count is retail's (132) since
+function is reconstructed; 1742 strict, aligned 3655 of 3966, frame 0x948 vs 0x93c (see
+the frame notes below).  The call count is retail's (132) since
 the 0x00411dbc site is written `vF += shared - fwd * aF` (was `vF = vF + (shared - fwd * aF)`: one more
 call, frame 0x944, the same 1479 strict; emu kb_look_ahead 0/400).  The sequence differs at one
 site (0x00412e23/0x00412e79: retail inlines `sideF * frontS + front` with two out-of-line constructor
@@ -195,15 +196,30 @@ and assigned whole (aligned 3737 -> 3760 of 3966 retail instructions); `right = 
 (behaviour at 24-bit; it also raised the linked masked score 0.954 -> 0.957); swapping
 its arguments is inert at every site.  The same
 named copy at dir2's double cross, the loop's flat right, both dir2 rebuilds and sideV's
-inner cross loses (3485..3728).  Written-out dots at sideDotF: 3737 (inline budget).  Remaining differences: the start-up `up` vector and the
-loop-head drag vectors keep their zero components in memory in retail (the
-candidate's are constant-folded), the order of a few temporaries and stores
-(0x00412883), and the frame layout.
-Retail folds up.y = 1 into the start-up cross but loads up.x/up.z from the copy of
-the Vec3(0, 0, 0) temporary, and that code sits after the `side` test; moving the
-`up` set-up into an if/else arm (with `up` at function or block scope, either branch
-order) still folds it and loses 111 aligned instructions (3628), and a comma
-expression in the ternary's false arm still folds it (3740 aligned, 1468 strict).
+inner cross loses (3485..3728).  Written-out dots at sideDotF: 3737 (inline budget).  The loop-head drag (2026-11-29, 1479 -> 1511 strict, aligned 3647 -> 3667): retail
+subtracts zeros at 0x0040f5fb (`fld 0.0 ; fld force.x ; fsub st(1)` for x, an immediate
+zero stored to a slot and read back by `fsub` for y and z, rear slots 0x524..0x52c and
+front 0x554..0x55c).  That is what VC6 emits for `accR -= vR * drag` with a
+`float drag = 0.0f` local: the zero propagates only after the products are formed, so
+the subtractions stay.  A literal `vR * 0.0f`, a `Vec3(0, 0, 0)` drag (the old form) and
+named zero temporaries fold completely; `Vec3(0, 0, 0) * dt` keeps y and z as x87
+stores and loses three calls (1436); a named `rearDrag = vR * drag` (1366) or a
+component-wise `Vec3(vR.x * drag, ...)` (1615, frame 0x948, aligned 3679) keep the
+pattern but move the budget or the frame; `rearDrag = vR; rearDrag *= drag` scores 2281
+strict but stores the dead copy that retail does not.  The forces are cleared
+`frontForce.x = frontForce.y = frontForce.z = 0.0f` then the rear (retail's z, y, x
+stores, front first); constructing them costs constructor expansions and moves the
+call sequence at index 104.
+The start-up `up` (1511 -> 1742): with the drag fixed, `up` set up inside the `!side`
+arm (`if (!side) { Vec3 up; up = Vec3(0, 0, 0); up.y = 1; sideV = ...; } else sideV
+= *side;`) gives retail's call sequence up to the one end site (before the drag fix
+the same arm lost 111 aligned instructions).  Retail still loads up.x/up.z from an
+integer copy of the zero temporary (0x0040edf1..0x0040ee42) where VC6 folds them;
+`Vec3(0.0f)` (1785 strict, a call moves at index 105), a named zero copied into `up`
+(1742), an inline zero-returning helper (1742 or 1873 with one call fewer), `up[1]`
+indexing and either branch order do not reproduce it.
+Remaining differences: those two `up` components, the order of a few temporaries and
+stores (0x00412883), the frame (0x948 vs 0x93c) and the end site above.
 
 The game reads (race kind, tree collision, object root, difficulty, race mode) go
 through the complete TrackGame class, with no view cast: aligned 3731 of 3966, frame
