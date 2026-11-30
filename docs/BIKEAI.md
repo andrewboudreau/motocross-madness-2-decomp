@@ -217,7 +217,9 @@ the same arm lost 111 aligned instructions).  Retail still loads up.x/up.z from 
 integer copy of the zero temporary (0x0040edf1..0x0040ee42) where VC6 folds them;
 `Vec3(0.0f)` (1785 strict, a call moves at index 105), a named zero copied into `up`
 (1742), an inline zero-returning helper (1742 or 1873 with one call fewer), `up[1]`
-indexing and either branch order do not reproduce it.
+indexing, either branch order and `CrossProduct(up, fwd)` through the inline
+reference helpers (1559..1597: three to four more constructor calls; still folded) do
+not reproduce it.
 Remaining differences: those two `up` components, the order of a few temporaries and
 stores (0x00412883), the frame (0x948 vs 0x93c) and the end site above.
 

@@ -100,7 +100,6 @@ the first divergence.
 | IntersectSegment | 1831 | 165/4140 | Allocation only, so far. |
 | VisualCue::Tick | 1783 | 390/2816 | The zero register is edi in the build, ebx in retail. The early epilogues are separate. |
 | CarProcedural::Tick | 1582 | 604/2909 | |
-| GenerateObjects 0x459ce0 | 1494 | 508/3266 | Ready follow-up, worth +13: declare `unsigned int attempt = 0;` above `GetHeightRange`. eco_generate_objects is clean and only that COMDAT changes. It needs six fixture repins and an ECOSYSTEM.md update. |
 | SimulateAIFrame | 1442 | 2153/4112 | Slot order changes one displacement size at +0x167. |
 | ComputeBounds | 1088 | 211/2020 | |
 | ControllerAngles | 1007 | 570/3878 | |

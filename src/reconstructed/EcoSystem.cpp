@@ -1362,7 +1362,7 @@ static inline int EcoTgaIsSet(TgaFile* tga, float x, float z) {
 // reallocates ebx/ebp across the body): behaviour over code shape.
 // The cluster test returns 1 inside each TGA format branch, so every format
 // branches in place as retail does (`return bits[..] != 0` materialised 0/1).
-// Not exact (508 of 3257 bytes in place; scalar slots, the repeated `if (mode)`
+// Not exact (521 of 3257 bytes in place; scalar slots, the repeated `if (mode)`
 // test and the cluster loop rotation differ; docs/ECOSYSTEM.md).
 int EcoSystem::GenerateObjects(int checkCodes) {
     TgaFile* tgas[256];
@@ -1387,8 +1387,8 @@ int EcoSystem::GenerateObjects(int checkCodes) {
         if (definitionTable[i] && definitionTable[i]->probabilityTga[0])
             tgas[i] = LoadFile(definitionTable[i]->probabilityTga, 0, (int)g_ResourceManager);
     }
-    groundTerrain->GetHeightRange(&minHeight, &maxHeight);
     unsigned int attempt = 0;
+    groundTerrain->GetHeightRange(&minHeight, &maxHeight);
     float total = 0.0f;
     int count = 0;
     int failures = 0;
