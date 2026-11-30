@@ -109,7 +109,7 @@
   "_kVec3ZAxis": "0x0067c2f8",
   "_kVec3Zero": "0x0067c308",
   "_sprintf": "0x00534aaf",
-  "?QueryGround@Terrain@@QAEXPAUTerrainVec3@@0HPAE@Z": "0x00507c10",
+  "?QueryGround@Terrain@@QAEXPAUVec3@@0HPAE@Z": "0x00507c10",
   "?FastSqrt@@YAMM@Z": "0x00460b50",
   "?SetAxesPtr@SoultreeObject@@QAEXPBUVec3@@0HH@Z": "0x004fbd70",
   "?TranslateIn@SoultreeObject@@QAEXPAV1@UVec3@@@Z": "0x004fc690",

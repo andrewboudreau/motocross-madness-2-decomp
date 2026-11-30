@@ -14,7 +14,7 @@ and beyond the int range, and flat/sloped/random corner normals. A seed with ``s
 import random
 
 RETAIL_VA = 0x00507c10
-SYMBOL = '?QueryGround@Terrain@@QAEXPAUTerrainVec3@@0HPAE@Z'
+SYMBOL = '?QueryGround@Terrain@@QAEXPAUVec3@@0HPAE@Z'
 SOURCE = 'src/krusty2/broadphase/Terrain.cpp'
 # A file-static with a constructor: the object's copy is zero until its dynamic initializer
 # runs, so both bodies read retail's, which setup fills.

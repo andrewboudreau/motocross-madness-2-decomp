@@ -182,5 +182,5 @@
   "_s_UnknownListenerPositions5776f8": "0x005776f8",
   "_sprintf": "0x00534aaf",
   "_strncpy": "0x00534b10",
-  "?QueryGround@Terrain@@QAEXPAUTerrainVec3@@0HPAE@Z": "0x00507c10"
+  "?QueryGround@Terrain@@QAEXPAUVec3@@0HPAE@Z": "0x00507c10"
 }

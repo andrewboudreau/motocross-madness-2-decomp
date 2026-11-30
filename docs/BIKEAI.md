@@ -11,7 +11,7 @@ the evidence. Every function sits in retail order.
 | `0x0040d200` | `PredictPathMotion` (jump prediction along the path) | exact |
 | `0x0040e370` | `PredictLanding` (ballistic landing) | exact |
 | `0x0040e510` | `PathSteeringDirection` | exact (1935 of 1935 code bytes) |
-| `0x0040eca0` | `SimulateLookAhead` (two-wheel look-ahead) | 1742 of 17585 |
+| `0x0040eca0` | `SimulateLookAhead` (two-wheel look-ahead) | 1763 of 17585 |
 | `0x00413160` | `Vec3::operator-=` (COMDAT emitted after `0x0040eca0`) | exact |
 | `0x00413190` | `Vec3Magnitude` | exact |
 | `0x00413200` | `KrustyBike::SimulateAIFrame` | 2153 of 4112 |
@@ -173,8 +173,13 @@ and operator*(Vec3, float) that retail calls even in this function's first lines
 ### 0x0040eca0
 
 0x0040eca0 (17585 bytes, look-ahead simulation of the two wheels): the whole
-function is reconstructed; 1742 strict, aligned 3655 of 3966, frame 0x948 vs 0x93c (see
-the frame notes below).  The call count is retail's (132) since
+function is reconstructed; 1763 strict, aligned 3613 of 3966, frame 0x948 vs 0x93c (see
+the frame notes below).  The TerrainVec3 -> Vec3 fold (2026-11-30) moved it from 1742
+(aligned 3655, 132 calls) to 1763 with 131 calls: Terrain.h no longer declares its own
+operator set, which moves where the inline budget runs out, and the call sequence now
+differs at indices 104 and 115 (retail calls the constructor twice at each; the build
+calls `operator+`, and `operator*` then `operator+`).  The reciprocal `operator/` is not
+the cause (the plain-division form gives the same 1763).  The call count is retail's (132) since
 the 0x00411dbc site is written `vF += shared - fwd * aF` (was `vF = vF + (shared - fwd * aF)`: one more
 call, frame 0x944, the same 1479 strict; emu kb_look_ahead 0/400).  The sequence differs at one
 site (0x00412e23/0x00412e79: retail inlines `sideF * frontS + front` with two out-of-line constructor

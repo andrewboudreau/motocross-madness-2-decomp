@@ -90,7 +90,7 @@ the 20 was read in the disassembly.
 - **0x00507c10 Terrain::QueryGround** (physics; 1011 instructions built
   against 970): terrain_query_ground agrees (800/800 at 0x27f and 0x7f).
   Terrain.bindings.json binds the helpers the unit leaves unresolved, each
-  read in retail: `??D@YA?AUTerrainVec3@@ABU0@M@Z` 0x005015b0 (cdecl
+  read in retail: `??D@YA?AUVec3@@ABU0@M@Z` 0x005015b0 (cdecl
   `(out, &v, s)`, s * each component), `??K` 0x0043c890 (1/s, then the
   scale), `??H` 0x00421cb0 (component sum) and TerrainNormalize 0x005087b0;
   other units bind their Vec3 forms to the same addresses. Five source
@@ -190,7 +190,7 @@ the function were wrong, not a finding that it is.
 | 1 | `0x00493660` | KrustyBike::InterpolateNetworkState | src/krusty2/vehicle/KrustyBike.cpp:2081 | 2305/8558 | R | low | yes, same file (0.989) | 625 | 2260/2260 insns, frame and slots exact, same 53 calls and 235 stores; 44 masked diffs (`c` widened through its stack home, `(len+50)^2` store order, fld/fmul order). |
 | 2 | `0x00492ad0` | KrustyBike::SendStateDelta | src/krusty2/vehicle/KrustyBike.cpp:1823 | 192/2315 | R | low | yes, same file (0.992) | 531 | 640/642 insns, frame 0x34 exact, 5 hunks: the record-interval test is `je end` where retail has `jne deltas ; push 0 ; jmp end+1`, and the push order of the final call. |
 | 3 | `0x004e14a0` | BaseQuarryEvent::PrepareGeometry | src/reconstructed/QuarryStuntEvent.cpp | 166/1756 | R | low, emu case quarry_prepare_geometry agrees | yes, same file (0.994) | 485 | 511/512 insns, 7 masked diffs: which register holds the g_TrackGame load and one `mov edi, eax` placed three instructions later; everything after is positional fallout. |
-| 4 | `0x0040eca0` | SimulateLookAhead | src/krusty2/vehicle/BikeAI.cpp | 1742/17585 (sample form 1542, emu-divergent) | S | med | yes, same file (0.957) | 481 | 17480 B compiled, frame 0x948 vs 0x93c, 132 calls in retail's order except the end site `contact = sideF * frontS + front` (calls 0x5015b0/0x421cb0 where retail inlines it with two ctor calls). The loop-head drag is `accR -= vR * drag` with `float drag = 0.0f` (retail's unfolded zero subtractions at 0x40f5fb) and `up` is set up in the `!side` arm. Left: retail loads up.x/up.z from a copy of the zero temporary (folded in the candidate), a few temporary/store orders, the frame. |
+| 4 | `0x0040eca0` | SimulateLookAhead | src/krusty2/vehicle/BikeAI.cpp | 1763/17585 (sample form 1542, emu-divergent) | S | med | yes, same file (0.957) | 481 | 17480 B compiled, frame 0x948 vs 0x93c, 132 calls in retail's order except the end site `contact = sideF * frontS + front` (calls 0x5015b0/0x421cb0 where retail inlines it with two ctor calls). The loop-head drag is `accR -= vR * drag` with `float drag = 0.0f` (retail's unfolded zero subtractions at 0x40f5fb) and `up` is set up in the `!side` arm. Left: retail loads up.x/up.z from a copy of the zero temporary (folded in the candidate), a few temporary/store orders, the frame. |
 | 5 | `0x00417ed0` | BikeRace::Create | src/reconstructed/BikeRace.cpp | 2805/6756 strict | R | low, emu 0/600 differ | yes, the unit (0.998) | 473 | 1813/1813 insns, frame 0x4e8 equal, 4 hunks: at two vector-length sites retail has `fstp [t] ; faddp ; fadd [t]` where the candidate keeps z*z on the x87 stack; one store scheduled two instructions later. |
 | 6 | `0x004db0d0` | ProjectedShadow::ComputeBounds | src/krusty2/shadow/ProjectedShadow.cpp:241 | 211/2020 | R | low | yes, same file (0.996) | 452 | 560/560 insns, identical mnemonics, 3 masked diffs (one load schedule). The whole gap is frame-slot order: disp8 against disp32 makes the candidate 1975 B against 2020. |
 | 7 | `0x004de590` | BaseQuarryEvent::LoadEventObjects | src/reconstructed/QuarryStuntEvent.cpp | 2044/7952 strict | R | low, emu 0/600 differ | yes, the unit (0.986) | 394 | 2206 insns against 2208, frame 0x650 equal; slots below 0x1c, register choices in the memory-budget tree and the fog/sky block, the collision loop head and the racer loop's esi/edi swap. |
@@ -322,7 +322,8 @@ would plausibly write, singled out by the bytes).
    the top of PrepareGeometry in src/reconstructed/QuarryStuntEvent.cpp, which is what retail's
    register lifetime suggests (strong inference). Also add an emu case.
 
-4. **0x0040eca0 SimulateLookAhead** (1742/17585 in the unit, medium risk).
+4. **0x0040eca0 SimulateLookAhead** (1763/17585 in the unit, medium risk; 1742 before
+   the 2026-11-30 TerrainVec3 fold).
    2026-11-29: the loop-head zero subtractions at 0x0040f5fb are reproduced by
    `accR -= vR * drag` with a `float drag = 0.0f` local (1479 -> 1511), and
    `up` set up in the `!side` arm gives retail's call order up to the end

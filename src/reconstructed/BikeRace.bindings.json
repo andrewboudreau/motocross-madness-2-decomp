@@ -243,7 +243,7 @@
   "?ShowCursors@GUIManager@@QAEXH@Z": "0x00486630",
   "?GetUser@GUIManager@@QAEPAVGUIUser@@H@Z": "0x00486540",
   "?CreateCursors@GUIManager@@QAEXPBDH@Z": "0x00486590",
-  "?QueryGround@Terrain@@QAEXPAUTerrainVec3@@0HPAE@Z": "0x00507c10",
+  "?QueryGround@Terrain@@QAEXPAUVec3@@0HPAE@Z": "0x00507c10",
   "?SetMotionByName@Character@@QAEXPBD@Z": "0x004a8b10",
   "??0ArcadeObject@@QAE@H@Z": "0x00401260",
   "??0BikeNumberPainter@@QAE@PAVTextureMapManager@@@Z": "0x00417500",

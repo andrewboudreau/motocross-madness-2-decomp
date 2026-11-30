@@ -83,5 +83,5 @@
   "_kVec3YAxis": "0x0068a748",
   "_kVec3ZAxis": "0x0068a718",
   "_kVec3Zero": "0x0068a728",
-  "?QueryGround@Terrain@@QAEXPAUTerrainVec3@@0HPAE@Z": "0x00507c10"
+  "?QueryGround@Terrain@@QAEXPAUVec3@@0HPAE@Z": "0x00507c10"
 }

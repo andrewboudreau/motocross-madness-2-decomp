@@ -98,7 +98,7 @@ struct TerrainSurfaceDesc {
     char pad_0x08[0x10];
 };
 
-struct TerrainVec3;
+struct Vec3;
 
 // heightField is the root of the terrain quadtree (Griddraw.h): Load allocates
 // a DrawableGridNodeSharedTextures there. The member is the GridNode base;
@@ -165,43 +165,21 @@ extern PCCamera g_terrainSharedState;                           // 0x0068a090
 extern int g_terrainToggle314;                                  // 0x0068a314
 extern int g_terrainToggle718;                                  // 0x00574718
 
-#include "TerrainVec3.h"
-inline TerrainVec3 operator-(const TerrainVec3& a, const TerrainVec3& b)
-{
-    return TerrainVec3(a.x - b.x, a.y - b.y, a.z - b.z);
-}
-inline TerrainVec3 operator+(const TerrainVec3& a, const TerrainVec3& b)
-{
-    return TerrainVec3(a.x + b.x, a.y + b.y, a.z + b.z);
-}
-inline TerrainVec3 operator-(const TerrainVec3& v) { return TerrainVec3(-v.x, -v.y, -v.z); }
-inline TerrainVec3 operator*(const TerrainVec3& v, float s)
-{
-    return TerrainVec3(s * v.x, s * v.y, s * v.z);
-}
-// 0x0043c890 multiplies by the reciprocal (fld 1.0; fdiv s; then three fmul).  Written with a
-// direct constructor call (not via operator*) so the constructor is one inline level below the
-// call site: CastSegment's prologue keeps it inlined, as retail does (see the inline-budget
-// note above Terrain::CastSegment).
-inline TerrainVec3 operator/(const TerrainVec3& v, float s)
-{
-    float inv = 1.0f / s;
-    return TerrainVec3(inv * v.x, inv * v.y, inv * v.z);
-}
+#include "../math/Vec3.h"
 
-float TerrainDot(const TerrainVec3& a, const TerrainVec3& b);   // 0x0040ae30 (cdecl, out of line)
+float TerrainDot(const Vec3& a, const Vec3& b);   // 0x0040ae30 (cdecl, out of line)
 // 0x004a11e0 (cdecl): unit normal of the triangle (a, b, c) written to *out; the fifth
 // argument, when non-null, receives the plane offset (tier 3: the tail is `-dot(n, a)`).
-void TerrainTriangleNormal(const TerrainVec3* a, const TerrainVec3* b, const TerrainVec3* c,
-                           TerrainVec3* out, float* planeD);
+void TerrainTriangleNormal(const Vec3* a, const Vec3* b, const Vec3* c,
+                           Vec3* out, float* planeD);
 
 // 0x00507510 / 0x00507590: inline helpers whose out-of-line COMDAT copies retail kept because
-// CastSegment's inline budget ran out (tier 2: cdecl, no ecx, `ret`; the by-value TerrainVec3
+// CastSegment's inline budget ran out (tier 2: cdecl, no ecx, `ret`; the by-value Vec3
 // return is the hidden out pointer in arg 0).  References are ABI-identical to pointers here;
 // they let CastSegment pass the `-dir` temporary straight through (retail `push eax` after the
 // out-of-line operator- at 0x005073a2).
-inline TerrainVec3 TerrainClipRayToPlaneY(TerrainVec3& origin, const TerrainVec3& dir, float y);
-inline TerrainVec3 TerrainClipRayToPlaneZ(TerrainVec3& origin, const TerrainVec3& dir, float z);
+inline Vec3 TerrainClipRayToPlaneY(Vec3& origin, const Vec3& dir, float y);
+inline Vec3 TerrainClipRayToPlaneZ(Vec3& origin, const Vec3& dir, float z);
 
 class Terrain : public GameObject, public GroundFogableObject {
 public:
@@ -209,12 +187,12 @@ public:
     // (pos->x, pos->z), optionally writes the surface normal and a per-cell surface byte.
     // The third argument is 0 at nearly every caller and 1 at one (0x004b1567): tier 3 name
     // "flatShaded" = use the triangle's face normal instead of blending corner normals.
-    void QueryGround(TerrainVec3* pos, TerrainVec3* normal, int flatShaded, unsigned char* surface);
+    void QueryGround(Vec3* pos, Vec3* normal, int flatShaded, unsigned char* surface);
     // 0x00506e90 (thiscall, ret 0x18).  Casts the world segment from->to against the terrain grid:
     // rescales to grid space (1 / gridCellSize), clips it to the grid box, hands it to
     // heightField->IntersectSegment, and on a hit returns the world-space hit point in *out.
     // outNode/outX/outZ pass through to IntersectSegment (each may be null).
-    int CastSegment(const TerrainVec3* from, const TerrainVec3* to, TerrainVec3* out,
+    int CastSegment(const Vec3* from, const Vec3* to, Vec3* out,
                     GridNode** outNode, int* outX, int* outZ);
     // GameObject slot overrides (vtable 0x0055825c, tier 1 addresses).
     // Slot 14 (0x00506220): draws the height field (tier 3 role; see Terrain.cpp).
@@ -255,8 +233,8 @@ public:
     TerrainStream* stream;                                      // +0x3c Load's stream argument
     float gridCellSize;                                           // +0x40 ctor 1.0f
     GridNode* heightField;  // +0x44 root of the height-field quadtree; QueryGround returns early when null; dtor Shutdown(1) then deletes
-    TerrainVec3 boundsMin;                                      // +0x48 Load: FLT_MAX, filled by the height field, scaled by gridCellSize
-    TerrainVec3 boundsMax;                                      // +0x54 Load: -FLT_MAX, filled, x/z + 16, scaled
+    Vec3 boundsMin;                                      // +0x48 Load: FLT_MAX, filled by the height field, scaled by gridCellSize
+    Vec3 boundsMax;                                      // +0x54 Load: -FLT_MAX, filled, x/z + 16, scaled
     char viewerPosition[0x6c - 0x60];  // +0x60  GridTerrain viewerX/Y/Z: viewer position Griddraw measures node/vertex distances from
     int appliedDrawDistance;  // +0x6c slot 12 (0x507610) compares drawDistance with it, sets a dirty flag when different, then stores drawDistance into it; appliedDrawDistance is also the int a of ComputeRatios
     int cameraFocalLength;                    // +0x70  (int) visibilityCamera focalLength, stored by PrepareGeometry 0x00507836 each frame; ComputeRatios divides appliedDrawDistance by it

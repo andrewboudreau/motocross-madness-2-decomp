@@ -54,7 +54,7 @@
     "?TerrainShadowSum@@YA?AUTerrainShadowVec@@ABU1@0@Z": "?Vec3AddCall@@YAPAUVec3@@PAU1@PBU1@1@Z",
     "?TerrainShadowDifference@@YA?AUTerrainShadowVec@@ABU1@0@Z": "?Vec3SubtractCall@@YAPAUVec3@@PAU1@PBU1@1@Z",
     "??0TerrainShadowVecCall@@QAE@MMM@Z": "??0Vec3Call@@QAE@MMM@Z",
-    "?CastSegment@TerrainShadowCaster@@QAEHPBUTerrainShadowVec@@0PAU2@PAPAVDrawableGridNode@@HH@Z": "?CastSegment@Terrain@@QAEHPBUTerrainVec3@@0PAU2@PAPAVGridNode@@PAH3@Z",
+    "?CastSegment@TerrainShadowCaster@@QAEHPBUTerrainShadowVec@@0PAU2@PAPAVDrawableGridNode@@HH@Z": "?CastSegment@Terrain@@QAEHPBUVec3@@0PAU2@PAPAVGridNode@@PAH3@Z",
     "?TireDot@@YAMPBUCollisionVec3@@0@Z": "?Vec3DotCall@@YAMPBUVec3@@0@Z",
     "?TireCross@@YA?AUCollisionVec3@@ABU1@0@Z": "?CrossProductCall@@YA?AUVec3@@ABU1@0@Z",
     "?TireTransformPoint@@YAXPAUCollisionVec3@@U1@PBUCollisionMatrix4@@@Z": "?Vec3TransformPoint@@YAXPAUVec3@@U1@PBUMatrix4@@@Z",

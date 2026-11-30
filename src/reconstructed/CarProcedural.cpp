@@ -378,8 +378,8 @@ int CarProcedural::Tick(float frameTime)
     carModel->GetPositionIn(0, reinterpret_cast<Vec3*>(&position));
     Vector3 ground = position;
     Vector3 normal;
-    ((Terrain*)groundProvider)->QueryGround(reinterpret_cast<TerrainVec3*>(&ground),
-                                           reinterpret_cast<TerrainVec3*>(&normal), 0, 0);
+    ((Terrain*)groundProvider)->QueryGround(reinterpret_cast<Vec3*>(&ground),
+                                           reinterpret_cast<Vec3*>(&normal), 0, 0);
     // The sensor collider's frame: the world axes orthonormalised.
     Matrix4 transform;
     CarFrame(&transform, kVec3ZAxis, kVec3YAxis, position);

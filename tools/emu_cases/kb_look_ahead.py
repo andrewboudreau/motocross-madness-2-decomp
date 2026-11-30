@@ -124,7 +124,7 @@ def _obstacles_out(ctx, rec):
 REPLAY = dict(
     passthrough=(0x00404e60, 0x0040d120, 0x0040ae30, 0x00515600, 0x00460b50, 0x00460c00, 0x00413190,
                  0x00413160, 0x00421cb0, 0x00421d00, 0x00428090, 0x005015b0),
-    sizes={'Matrix4': 64, 'TerrainVec3': 12},
+    sizes={'Matrix4': 64, 'Vec3': 12},
     inout={QUERY_GROUND: (0,), QUERY_OBSTACLES: ((0, 24),)},
     returns={PATH_STEERING: _path_steering, PREDICT_PATH: _predict, QUERY_COLLISIONS: _collisions,
              QUERY_OBSTACLES: _obstacles},

@@ -196,8 +196,8 @@ int ConstraintMethodCollisionModel::Step(float t)
             // The probe stores a primary scene-node pointer.
             surfacePoint = probes[i].node->LocalToWorldPoint(probes[i].localPoint);
             probeY = surfacePoint.y;
-            terrain->QueryGround(reinterpret_cast<TerrainVec3*>(&surfacePoint),
-                                 reinterpret_cast<TerrainVec3*>(&surfaceNormal), 0, 0);
+            terrain->QueryGround(&surfacePoint,
+                                 &surfaceNormal, 0, 0);
             if (probeY < surfacePoint.y) {
                 anyHit = 1;
                 probes[i].hit = 1;

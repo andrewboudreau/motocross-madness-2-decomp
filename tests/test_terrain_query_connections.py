@@ -15,7 +15,7 @@ from tools.match import compare
 from tools.run_calibration import CASES
 
 ROOT = Path(__file__).resolve().parents[1]
-PROVIDER = '?QueryGround@Terrain@@QAEXPAUTerrainVec3@@0HPAE@Z'
+PROVIDER = '?QueryGround@Terrain@@QAEXPAUVec3@@0HPAE@Z'
 CALLERS = (
     ('FollowCamera', '?PlayRecordedFrame@FollowCamera@@', 0x465720, 1267, 1),
     ('VehicleCamera', '?LookAtTargetPoint@VehicleCamera@@', 0x52bcf0, 684, 1),
@@ -98,7 +98,7 @@ class TerrainQueryConnectionsTests(unittest.TestCase):
             records = [(r.virtual_address - entry.value, r.type,
                         provider.symbol_by_index[r.symbol_index].name) for r in relocations]
             self.assertEqual(hashlib.sha256(body + json.dumps(records).encode()).hexdigest(),
-                             '9240d39c2f09718dbf7857d936554c934d3fe4a8a009bbcd766b5e9ca349e413')
+                             '74c3923b596231706518dfc835a2e7ebc6a154e43b6754741e4bf4839687378a')
             print(f'{len(cases)} strict caller comparisons; 23 query call boundaries and complete partial provider preserved')
 
 

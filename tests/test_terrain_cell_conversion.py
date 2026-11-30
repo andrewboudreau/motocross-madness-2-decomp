@@ -45,13 +45,14 @@ class TerrainCellConversionTests(unittest.TestCase):
             # unchanged query and its local helpers for execution, then require
             # identity with the actual production function body/relocations.
             text = source.read_text()
-            first = text.index('static const TerrainVec3 kVec3Zero')
+            first = text.index('static const Vec3 kVec3Zero')
             last = text.index('// Slot 23 (0x00508850)', first)
             helper = '#include "../math/FloatToIntFistp.h"'
             self.assertIn(helper, text[first:last])
             text = text[first:last].replace(helper, '#include "' + (ROOT / 'src/krusty2/math/FloatToIntFistp.h').as_posix() + '"')
             extracted = output / 'query.cpp'
             extracted.write_text('#include "' + (ROOT / 'src/krusty2/broadphase/Terrain.h').as_posix()
+                                 + '"\n#include "' + (ROOT / 'src/krusty2/math/Vec3Ops.h').as_posix()
                                  + '"\n#include "' + (ROOT / 'src/reconstructed/Griddraw.h').as_posix()
                                  + '"\n#include "' + (ROOT / 'src/reconstructed/MatrixUtil.h').as_posix()
                                  + '"\nstruct Vec3; float Vec3DotCall(const Vec3*, const Vec3*);\n'

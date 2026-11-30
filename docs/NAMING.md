@@ -5684,3 +5684,47 @@ linked mcm2.exe differs only in the PE TimeDateStamp. win4.sh gives 3173/3173,
 and audit_bindings reports 14,457 bindings and 0 findings. The GridTerrain
 splits renumber Terrain::Load's EH label, so test_terrain_connections'
 sha-only Load pin was repinned (body bytes and relocation targets unchanged).
+
+## TerrainVec3 folded into Vec3 (2026-11-30)
+
+TerrainVec3 (`src/krusty2/broadphase/TerrainVec3.h`, which GridVec3 had already
+folded into) was a second three-float struct with the same layout and the same
+operator set as Vec3. It is folded into Vec3, as TrackVec3 was.
+
+| Owner | Old | New | Tier | Evidence |
+| --- | --- | --- | --- | --- |
+| Terrain.h, Terrain.cpp, Griddraw.h and every QueryGround/CastSegment caller | `TerrainVec3` | `Vec3` | 2 | Same layout (x, y, z at 0/4/8, 12 bytes). Retail's out-of-line operator COMDATs (0x0049f180 unary -, 0x00421cb0 +, 0x00421d00 -, 0x005015b0 v * s, 0x0043c890 / s, 0x0040ae00 *=) are each one body, called from terrain and non-terrain code alike. |
+| Math3D.h, Terrain.cpp | the free operators in Math3D.h and Terrain.h | `src/krusty2/math/Vec3Ops.h` | 2 | One operator set, included by Math3D.h and by Terrain.cpp. The terrain code does not include Math3D.h, because its per-unit constants would add `$E` initializers that Terrain.cpp does not have. `operator/` multiplies by the reciprocal, as 0x0043c890 does (`fld 1.0; fdiv s`, then three `fmul`). |
+| VectorScaleAssign.cpp | `TerrainVec3::operator*=` | removed | 2 | Terrain.cpp now calls the inline `Vec3::operator*=` out of line where it scales the segment hit into world units, as retail does, so it emits 0x0040ae00 itself. |
+
+The casts at the QueryGround and CastSegment call sites are gone where the
+operand is already a Vec3. About 45 remain, to `Vec3*`, where the operand
+is a Vector3 or CollisionVec3; those two types are still separate.
+
+The operators can't live in Vec3.h: Track.cpp defines its own file-local
+Vec3 operators, and ConstraintMethodCollisionModel.cpp declares them out of
+line on purpose and includes Terrain.h. So Terrain.h includes only Vec3.h,
+and Terrain.cpp includes Vec3Ops.h.
+
+### Proof
+
+`proof.py` with the map `{"TerrainVec3@@": "Vec3@@"}` and
+`PROOF_SKIP_FILE=1` (the `.file` debug records move with the includes)
+covers 104 units: 70 identical, 1 identical up to COMDAT order, 27 name-only
+(8 of them in goto-label counters only), and these differences:
+
+- Terrain.cpp gains the `??XVec3@@QAEAAU0@M@Z` COMDAT, and
+  VectorScaleAssign.cpp loses it. Every other Terrain section is
+  byte-identical. Only relocation names and EH label numbers changed, so
+  the QueryGround and Load digests in the terrain tests were repinned.
+- BikeAI SimulateLookAhead goes from 1742 to 1763 strict (aligned 3655 ->
+  3613, 132 -> 131 calls; see docs/BIKEAI.md). Terrain.h no longer
+  declares a second operator set, which moves where the inline budget runs
+  out. The reciprocal `operator/` is not the cause.
+- Test harness `main`s: grid_corner_compare now calls `Vec3::operator*=`,
+  and vector_calls_compare swaps two registers.
+- bvh_vector_compare fails to compile before and after the change.
+
+win4.sh gives 3173/3173, 2258/2258, 756/756, 13400/13428 and 2102/2102,
+DrawSelection is 1834/1834, build_game links 224/224 TUs, and
+audit_bindings reports 0 findings.

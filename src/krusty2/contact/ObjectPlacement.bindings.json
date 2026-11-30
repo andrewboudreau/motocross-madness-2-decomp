@@ -11,7 +11,7 @@
   "?PlacementSphereBlocked@@YAHPAUCollisionVec3@@MPAVCollisionObject@@HHHH@Z": "0x004b08f0",
   "?PointInPlacementSquare@@YAHPBUCollisionVec3@@MMMMPAM111@Z": "0x004b0ac0",
   "?QueryCollisions@CollisionObject@@QAEHXZ": "0x00438e70",
-  "?QueryGround@Terrain@@QAEXPAUTerrainVec3@@0HPAE@Z": "0x00507c10",
+  "?QueryGround@Terrain@@QAEXPAUVec3@@0HPAE@Z": "0x00507c10",
   "?SetIgnoreListMode@CollisionObject@@QAEXH@Z": "0x00439400",
   "?SetMeshShape@CollisionObject@@QAEXHPAX@Z": "0x00432ab0",
   "?SetTransform@CollisionObject@@QAEXPBUMatrix4@@@Z": "0x00435830",

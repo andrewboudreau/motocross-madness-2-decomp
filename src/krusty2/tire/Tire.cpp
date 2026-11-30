@@ -896,8 +896,8 @@ void Tire::UpdateSuspensionProbe(Terrain* terrain, const CollisionVec3* position
 
     MovingPart::node->GetPositionIn(0, (Vec3*)&origin);
     this->CollisionPoint::surfacePosition = origin;
-    terrain->QueryGround(reinterpret_cast<TerrainVec3*>(&this->CollisionPoint::surfacePosition),
-                         reinterpret_cast<TerrainVec3*>(&this->CollisionPoint::surfaceNormal), 0,
+    terrain->QueryGround(reinterpret_cast<Vec3*>(&this->CollisionPoint::surfacePosition),
+                         reinterpret_cast<Vec3*>(&this->CollisionPoint::surfaceNormal), 0,
                          TireSurfaceByte(this));
 
     if (MovingPart::ownerRef) {
@@ -936,8 +936,8 @@ void Tire::UpdateSuspensionProbe(Terrain* terrain, const CollisionVec3* position
     this->CollisionPoint::worldPosition = firstProbe;
     this->CollisionPoint::surfacePosition = firstProbe;
     CollisionVec3 n1;
-    terrain->QueryGround(reinterpret_cast<TerrainVec3*>(&this->CollisionPoint::surfacePosition),
-                         reinterpret_cast<TerrainVec3*>(&n1), 0, TireSurfaceByte(this));
+    terrain->QueryGround(reinterpret_cast<Vec3*>(&this->CollisionPoint::surfacePosition),
+                         reinterpret_cast<Vec3*>(&n1), 0, TireSurfaceByte(this));
     this->CollisionPoint::penetration = (this->CollisionPoint::surfacePosition.y - this->CollisionPoint::worldPosition.y) * n1.y;
 
     // Second probe position pt: on the wheel rim, in the direction selected by `pitch`.
@@ -982,7 +982,7 @@ void Tire::UpdateSuspensionProbe(Terrain* terrain, const CollisionVec3* position
     // Second probe at pt, then a refinement using the axes found there.
     CollisionVec3 n2;
     unsigned char kind;
-    terrain->QueryGround(reinterpret_cast<TerrainVec3*>(&pt), reinterpret_cast<TerrainVec3*>(&n2), 0, &kind);
+    terrain->QueryGround(reinterpret_cast<Vec3*>(&pt), reinterpret_cast<Vec3*>(&n2), 0, &kind);
     CollisionVec3 probeRoll = TireNormalizeOr(TireCross(n2, sideAxis), wheelForwardAxis);
     CollisionVec3 probeLateral = TireCrossGrouped(probeRoll, sideAxis);
     CollisionVec3 lateral2 = probeLateral;
@@ -998,7 +998,7 @@ void Tire::UpdateSuspensionProbe(Terrain* terrain, const CollisionVec3* position
     CollisionVec3 rimPoint = CollisionVec3(scaled.x + origin.x, scaled.y + origin.y, scaled.z + origin.z);
     pt = rimPoint;
     CollisionVec3 n3;
-    terrain->QueryGround(reinterpret_cast<TerrainVec3*>(&pt), reinterpret_cast<TerrainVec3*>(&n3), 0, &kind);
+    terrain->QueryGround(reinterpret_cast<Vec3*>(&pt), reinterpret_cast<Vec3*>(&n3), 0, &kind);
     // delta is assigned inside the score expression: retail keeps it with `fst` and the
     // score on the x87 stack for the penetration store.  The score is a statement before the
     // test, which compares it with `fcom` as retail does (assigned inside the test, VC6

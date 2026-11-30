@@ -18,7 +18,8 @@ passed unchanged to GetCellCorners. Its five stack arguments are the two cell
 indices and three output arrays. The provider returns an integer; QueryGround
 continues to ignore it. heightField is the GridNode root, so the call needs no view.
 
-TerrainVec3 (which GridVec3 folded into), TreeVec3, Vector3 and Vec3 retain
+The terrain code uses the shared Vec3 (TerrainVec3, which GridVec3 had folded into,
+was folded into Vec3 in turn). TreeVec3, Vector3 and Vec3 retain
 their separate layouts and inline arithmetic. All are three consecutive floats. Explicit boundary
 casts preserve the original pointers, including null normal outputs.
 MatrixUtil and Griddraw declarations introduce no additional dynamic

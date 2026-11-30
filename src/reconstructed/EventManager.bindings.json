@@ -202,7 +202,7 @@
   "?GetAxes@SoultreeObject@@QAEXPAUVec3@@0@Z": "0x004fc4f0",
   "?SetPosition@SoultreeObject@@QAEXABUVec3@@@Z": "0x004fc660",
   "?GetPosition@SoultreeObject@@QAEPAUVec3@@PAU2@@Z": "0x004fc970",
-  "?QueryGround@Terrain@@QAEXPAUTerrainVec3@@0HPAE@Z": "0x00507c10",
+  "?QueryGround@Terrain@@QAEXPAUVec3@@0HPAE@Z": "0x00507c10",
   "?InProCircuitCareer@TrackGame@@QAEHXZ": "0x00521cd0",
   "?GetSelectedSeries@TrackGameMode@@QAEHXZ": "0x00524100",
   "?g_ResourceManager@@3PAVResourceManager@@A": "0x00572b44",

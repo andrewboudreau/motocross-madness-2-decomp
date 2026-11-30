@@ -110,7 +110,7 @@ int FindObjectPlacement(CollisionObject* body, Terrain* terrain, Vec3* position,
 
         if (firstPass) {
             centerPt = *position;
-            terrain->QueryGround((TerrainVec3*)&centerPt, (TerrainVec3*)&centerOut, 1, &centerHit);
+            terrain->QueryGround(&centerPt, &centerOut, 1, &centerHit);
             centerHit &= groundMask;
         }
 
@@ -185,7 +185,7 @@ int FindObjectPlacement(CollisionObject* body, Terrain* terrain, Vec3* position,
         else if (PlacementSphereBlocked((CollisionVec3*)&plusAPt, margin, body, limit1, limit2, 1, 0))
             plusAHit = 1;
         else {
-            terrain->QueryGround((TerrainVec3*)&plusAPt, (TerrainVec3*)&plusAOut, 1, &plusAHit);
+            terrain->QueryGround(&plusAPt, &plusAOut, 1, &plusAHit);
             plusAHit &= groundMask;
         }
 
@@ -195,7 +195,7 @@ int FindObjectPlacement(CollisionObject* body, Terrain* terrain, Vec3* position,
         else if (PlacementSphereBlocked((CollisionVec3*)&minusAPt, margin, body, limit1, limit2, 1, 0))
             minusAHit = 1;
         else {
-            terrain->QueryGround((TerrainVec3*)&minusAPt, (TerrainVec3*)&minusAOut, 1, &minusAHit);
+            terrain->QueryGround(&minusAPt, &minusAOut, 1, &minusAHit);
             minusAHit &= groundMask;
         }
 
@@ -205,7 +205,7 @@ int FindObjectPlacement(CollisionObject* body, Terrain* terrain, Vec3* position,
         else if (PlacementSphereBlocked((CollisionVec3*)&plusCPt, margin, body, limit1, limit2, 1, 0))
             plusCHit = 1;
         else {
-            terrain->QueryGround((TerrainVec3*)&plusCPt, (TerrainVec3*)&plusCOut, 1, &plusCHit);
+            terrain->QueryGround(&plusCPt, &plusCOut, 1, &plusCHit);
             plusCHit &= groundMask;
         }
 
@@ -215,7 +215,7 @@ int FindObjectPlacement(CollisionObject* body, Terrain* terrain, Vec3* position,
         else if (PlacementSphereBlocked((CollisionVec3*)&minusCPt, margin, body, limit1, limit2, 1, 0))
             minusCHit = 1;
         else {
-            terrain->QueryGround((TerrainVec3*)&minusCPt, (TerrainVec3*)&minusCOut, 1, &minusCHit);
+            terrain->QueryGround(&minusCPt, &minusCOut, 1, &minusCHit);
             minusCHit &= groundMask;
         }
 

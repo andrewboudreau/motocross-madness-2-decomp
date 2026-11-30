@@ -3,6 +3,7 @@
 #include "../../reconstructed/TrackGame.h"
 #include "../../reconstructed/ControlInterface.h"
 #include "Terrain.h"
+#include "../math/Vec3Ops.h"
 #include "../../reconstructed/AgeManager.h"
 #include "../../reconstructed/ManagedTexture.h"
 #include "../../reconstructed/TextureMapManager.h"
@@ -109,7 +110,7 @@ void* DebugCalloc(unsigned int count, unsigned int size, const char* file, int l
 #include "../../reconstructed/TextureLoader.h"
 #include "../../reconstructed/DIKeyCodes.h"
 // In-place scale (an inlined Vec3 operator*=: the factor stays on the x87 stack).
-static inline void ScaleTerrainVec3(TerrainVec3& v, float s)
+static inline void ScaleTerrainVec3(Vec3& v, float s)
 {
     v.x *= s;
     v.y *= s;
@@ -255,8 +256,8 @@ Terrain* Terrain::Load(int host, TerrainStream* stream, int loadChildren, Terrai
             g_gridLevels++;
     }
 
-    boundsMin = TerrainVec3(FLT_MAX, FLT_MAX, FLT_MAX);
-    boundsMax = TerrainVec3(-FLT_MAX, -FLT_MAX, -FLT_MAX);
+    boundsMin = Vec3(FLT_MAX, FLT_MAX, FLT_MAX);
+    boundsMax = Vec3(-FLT_MAX, -FLT_MAX, -FLT_MAX);
     heightField = new(__FILE__, 0x1e6)
         DrawableGridNodeSharedTextures(reinterpret_cast<FileStream*>(this->stream), loadChildren,
                                       0, reinterpret_cast<GridTerrain*>(this), gridSize,
@@ -595,7 +596,7 @@ int Terrain::Render3D()
 // sites were not inlined.  The early `return origin` matters: with a single return after the if, VC6 sinks the
 // `push esi` used by the struct copy into the tail block; with two return statements it
 // stays in the prologue as in retail.
-inline TerrainVec3 TerrainClipRayToPlaneY(TerrainVec3& origin, const TerrainVec3& dir, float limit)
+inline Vec3 TerrainClipRayToPlaneY(Vec3& origin, const Vec3& dir, float limit)
 {
     if (!((dir.y > 0.0f && origin.y < limit) || (dir.y < 0.0f && origin.y > limit)))
         return origin;
@@ -606,7 +607,7 @@ inline TerrainVec3 TerrainClipRayToPlaneY(TerrainVec3& origin, const TerrainVec3
     return origin;
 }
 
-inline TerrainVec3 TerrainClipRayToPlaneZ(TerrainVec3& origin, const TerrainVec3& dir, float limit)
+inline Vec3 TerrainClipRayToPlaneZ(Vec3& origin, const Vec3& dir, float limit)
 {
     if (!((dir.z > 0.0f && origin.z < limit) || (dir.z < 0.0f && origin.z > limit)))
         return origin;
@@ -621,7 +622,7 @@ inline TerrainVec3 TerrainClipRayToPlaneZ(TerrainVec3& origin, const TerrainVec3
 // X-axis sibling of TerrainClipRayToPlaneY/Z (0x00507510 / 0x00507590): retail has no
 // out-of-line copy, every call site in CastSegment is inlined (tier 2: the same disjunction is
 // visible inline at 0x00506f6d..0x00506ffb).  Same shape as Y/Z (tier 3).
-inline TerrainVec3 TerrainClipRayToPlaneX(TerrainVec3& origin, const TerrainVec3& dir, float limit)
+inline Vec3 TerrainClipRayToPlaneX(Vec3& origin, const Vec3& dir, float limit)
 {
     if (!((dir.x > 0.0f && origin.x < limit) || (dir.x < 0.0f && origin.x > limit)))
         return origin;
@@ -643,19 +644,19 @@ inline TerrainVec3 TerrainClipRayToPlaneX(TerrainVec3& origin, const TerrainVec3
 // Inline budget (VC6 SP3 /O2, measured with probes): VC6 expands inline calls breadth-first --
 // every direct call site in source order first (greedy: a callee that does not fit the remaining
 // budget is skipped, later smaller ones may still fit), then the calls inside the inlined bodies
-// (here the TerrainVec3 constructors), and the budget grows with the caller's own code size.
+// (here the Vec3 constructors), and the budget grows with the caller's own code size.
 // Retail inlines ClipX x4, ClipZ for the start point, and every `-dir` but the last; the
 // constructor is inlined only in the two scalings, `end - start` and the first `-dir`.
 // Exact.  The ClipX/ClipZ numerators are named locals (`d = limit - origin.c`).  That makes
 // each expanded clip cost a little more, so the end-point ClipZ no longer fits while the
 // following `-dir` sites still do.  The successful grid cast is the guarded block, which
 // leaves one `return 0` at the end that the reject test also jumps to.
-int Terrain::CastSegment(const TerrainVec3* from, const TerrainVec3* to, TerrainVec3* out,
+int Terrain::CastSegment(const Vec3* from, const Vec3* to, Vec3* out,
                          GridNode** outNode, int* outX, int* outZ)
 {
-    TerrainVec3 start = *from / gridCellSize;
-    TerrainVec3 end = *to / gridCellSize;
-    TerrainVec3 dir = end - start;
+    Vec3 start = *from / gridCellSize;
+    Vec3 end = *to / gridCellSize;
+    Vec3 dir = end - start;
 
     float size = (float)(16 << heightField->shift);
     float yLo = heightField->minHeight;
@@ -760,7 +761,7 @@ static int s_gridTextureEstimatePeak;
 
 // visibilityCamera is the Camera (Camera.h) whose eyePosition (+0x170), focalLength
 // (+0x198) and screenMatrix (+0xec) this body reads; Terrain.h keeps the member as an
-// int, so it is cast at each use.  The eye position is copied as the TerrainVec3 the
+// int, so it is cast at each use.  The eye position is copied as the Vec3 the
 // viewer position is.
 
 // The height field's root is a DrawableGridNode (Griddraw.h); retail re-reads the member
@@ -831,10 +832,10 @@ int Terrain::PrepareGeometry()
         dirty = 1;
 
     Camera* camera = (Camera*)visibilityCamera;
-    *(TerrainVec3*)viewerPosition = *(const TerrainVec3*)&camera->eyePosition;
-    ((TerrainVec3*)viewerPosition)->x /= gridCellSize;
-    ((TerrainVec3*)viewerPosition)->y /= gridCellSize;
-    ((TerrainVec3*)viewerPosition)->z /= gridCellSize;
+    *(Vec3*)viewerPosition = *(const Vec3*)&camera->eyePosition;
+    ((Vec3*)viewerPosition)->x /= gridCellSize;
+    ((Vec3*)viewerPosition)->y /= gridCellSize;
+    ((Vec3*)viewerPosition)->z /= gridCellSize;
     FloatToIntFistp(camera->focalLength, &cameraFocalLength);
     appliedDrawDistance = drawDistance;
     ComputeRatios();
@@ -968,23 +969,23 @@ void Terrain::ComputeRatios()
 // camera and timer initializers (0x00505480..0x005055e0), their .bss is
 // interleaved with those timers, and this file's code reads the y axis
 // (0x00507f15 onwards: dotted with a face normal to orient it). See
-// docs/INITIALIZERS.md. The original header type is unknown; TerrainVec3 stands in.
-static const TerrainVec3 kVec3Zero = TerrainVec3(0.0f, 0.0f, 0.0f);
-static const TerrainVec3 kVec3XAxis = TerrainVec3(1.0f, 0.0f, 0.0f);
-static const TerrainVec3 kVec3YAxis = TerrainVec3(0.0f, 1.0f, 0.0f);
-static const TerrainVec3 kVec3ZAxis = TerrainVec3(0.0f, 0.0f, 1.0f);
+// docs/INITIALIZERS.md. The original header type is unknown; Vec3 stands in.
+static const Vec3 kVec3Zero = Vec3(0.0f, 0.0f, 0.0f);
+static const Vec3 kVec3XAxis = Vec3(1.0f, 0.0f, 0.0f);
+static const Vec3 kVec3YAxis = Vec3(0.0f, 1.0f, 0.0f);
+static const Vec3 kVec3ZAxis = Vec3(0.0f, 0.0f, 1.0f);
 
 // Retail dots the face normal with the y axis inline (fmul [0x0068a05c], [0x0068a058],
 // [0x0068a060]) but calls 0x0040ae30 inside the normalisation, so two dot helpers exist.
 // The grouping is 0x0040ae30's: this body compiled out of line is that function's 29 bytes.
-static inline float TerrainDotInline(const TerrainVec3& a, const TerrainVec3& b)
+static inline float TerrainDotInline(const Vec3& a, const Vec3& b)
 {
     return (a.x * b.x + a.y * b.y) + a.z * b.z;
 }
 
 // Named inv: where QueryGround calls operator* out of line, retail spills the
 // FastInvSqrt result to lenSq's slot first (fstp [ebp+0x10]; mov ecx; push ecx).
-static inline TerrainVec3 TerrainNormalize(const TerrainVec3& v)
+static inline Vec3 TerrainNormalize(const Vec3& v)
 {
     float lenSq = Vec3DotCall(reinterpret_cast<const Vec3*>(&v), reinterpret_cast<const Vec3*>(&v));
     if (lenSq == 1.0f)
@@ -1022,7 +1023,7 @@ static inline TerrainVec3 TerrainNormalize(const TerrainVec3& v)
 // (retail sends the op* tails to B1's copy-out at 0x0050808c and B3's flip to B4's
 // constructor call), x/y/z copy registers rotate differently, and the last smooth blend
 // keeps its first divide inline where retail calls all three (inline budget).
-void Terrain::QueryGround(TerrainVec3* pos, TerrainVec3* normal, int flatShaded,
+void Terrain::QueryGround(Vec3* pos, Vec3* normal, int flatShaded,
                           unsigned char* surface)
 {
     if (!heightField)
@@ -1048,23 +1049,23 @@ void Terrain::QueryGround(TerrainVec3* pos, TerrainVec3* normal, int flatShaded,
     float z1 = z0 + 1.0f;
 
     float heights[4];
-    TerrainVec3 n[4];
+    Vec3 n[4];
     unsigned char kinds[4];
-    TerrainVec3 face;
+    Vec3 face;
     if (normal)
         heightField->GetCellCorners(ix, iz, heights, n, kinds);
     else
         heightField->GetCellCorners(ix, iz, heights, 0, kinds);
 
-    TerrainVec3 v[4];
+    Vec3 v[4];
     float y0 = heights[0] * gridCellSize;
-    v[0] = TerrainVec3(x0, y0, z0);
+    v[0] = Vec3(x0, y0, z0);
     float y1 = heights[1] * gridCellSize;
-    v[1] = TerrainVec3(x1, y1, z0);
+    v[1] = Vec3(x1, y1, z0);
     float y2 = heights[2] * gridCellSize;
-    v[2] = TerrainVec3(x0, y2, z1);
+    v[2] = Vec3(x0, y2, z1);
     float y3 = heights[3] * gridCellSize;
-    v[3] = TerrainVec3(x1, y3, z1);
+    v[3] = Vec3(x1, y3, z1);
 
     float u = fx - x0;
     float t = fz - z0;

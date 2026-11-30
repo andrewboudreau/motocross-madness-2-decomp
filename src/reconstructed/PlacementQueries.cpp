@@ -162,12 +162,12 @@ void ClampToPlacementSquare(CollisionObject* object, Terrain* terrain, const Col
     float step = scale * 10.0f;
     if (step + minX > position->x) {
         CollisionVec3 probePoint = *position;
-        terrain->QueryGround(reinterpret_cast<TerrainVec3*>(&probePoint), reinterpret_cast<TerrainVec3*>(&normal), 1, 0);
+        terrain->QueryGround(reinterpret_cast<Vec3*>(&probePoint), reinterpret_cast<Vec3*>(&normal), 1, 0);
         if (normal.y < 0.707f)
             position->x = step + position->x;
     } else if (maxX - step < position->x) {
         CollisionVec3 probePoint = *position;
-        terrain->QueryGround(reinterpret_cast<TerrainVec3*>(&probePoint), reinterpret_cast<TerrainVec3*>(&normal), 1, 0);
+        terrain->QueryGround(reinterpret_cast<Vec3*>(&probePoint), reinterpret_cast<Vec3*>(&normal), 1, 0);
         if (normal.y < 0.707f)
             position->x = position->x - step;
     }
@@ -178,12 +178,12 @@ void ClampToPlacementSquare(CollisionObject* object, Terrain* terrain, const Col
         position->z = maxZ - margin;
     if (step + minZ > position->z) {
         CollisionVec3 probePoint = *position;
-        terrain->QueryGround(reinterpret_cast<TerrainVec3*>(&probePoint), reinterpret_cast<TerrainVec3*>(&normal), 1, 0);
+        terrain->QueryGround(reinterpret_cast<Vec3*>(&probePoint), reinterpret_cast<Vec3*>(&normal), 1, 0);
         if (normal.y < 0.707f)
             position->z = step + position->z;
     } else if (maxZ - step < position->z) {
         CollisionVec3 probePoint = *position;
-        terrain->QueryGround(reinterpret_cast<TerrainVec3*>(&probePoint), reinterpret_cast<TerrainVec3*>(&normal), 1, 0);
+        terrain->QueryGround(reinterpret_cast<Vec3*>(&probePoint), reinterpret_cast<Vec3*>(&normal), 1, 0);
         if (normal.y < 0.707f)
             position->z = position->z - step;
     }

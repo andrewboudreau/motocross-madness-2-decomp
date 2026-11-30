@@ -7,10 +7,10 @@
 #include "../../src/reconstructed/EcoSystem.h"
 #else
 #include "../../src/reconstructed/FollowCamera.h"
-typedef char VectorSize[sizeof(Vector3) == 12 && sizeof(TerrainVec3) == 12 ? 1 : -1];
-typedef char VectorX[offsetof(Vector3, x) == 0 && offsetof(TerrainVec3, x) == 0 ? 1 : -1];
-typedef char VectorY[offsetof(Vector3, y) == 4 && offsetof(TerrainVec3, y) == 4 ? 1 : -1];
-typedef char VectorZ[offsetof(Vector3, z) == 8 && offsetof(TerrainVec3, z) == 8 ? 1 : -1];
+typedef char VectorSize[sizeof(Vector3) == 12 && sizeof(Vec3) == 12 ? 1 : -1];
+typedef char VectorX[offsetof(Vector3, x) == 0 && offsetof(Vec3, x) == 0 ? 1 : -1];
+typedef char VectorY[offsetof(Vector3, y) == 4 && offsetof(Vec3, y) == 4 ? 1 : -1];
+typedef char VectorZ[offsetof(Vector3, z) == 8 && offsetof(Vec3, z) == 8 ? 1 : -1];
 #endif
 typedef char GroundFogSize[sizeof(GroundFogableObject) == 4 ? 1 : -1];
 typedef char TerrainSize[sizeof(Terrain) == 0xcc4 ? 1 : -1];

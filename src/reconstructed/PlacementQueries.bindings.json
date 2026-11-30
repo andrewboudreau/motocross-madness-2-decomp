@@ -19,5 +19,5 @@
   "__real@4@3fff9ddcc60000000000": "0x00555578",
   "__real@4@4002a000000000000000": "0x00550780",
   "__real@4@40078000000000000000": "0x00550760",
-  "?QueryGround@Terrain@@QAEXPAUTerrainVec3@@0HPAE@Z": "0x00507c10"
+  "?QueryGround@Terrain@@QAEXPAUVec3@@0HPAE@Z": "0x00507c10"
 }

@@ -70,7 +70,7 @@ class RetailTests(unittest.TestCase):
     def test_wrong_declarations_are_reported(self):
         # Terrain::QueryGround pops 16 bytes; a three-argument declaration must be caught, and
         # so must the retired view that declared its output normal const.
-        short = '?QueryGround@Terrain@@QAEXPAUTerrainVec3@@0H@Z'
+        short = '?QueryGround@Terrain@@QAEXPAUVec3@@0H@Z'
         findings, _ = ccp.check_stack_bytes(self.pe, {short: (0x00507c10, 'planted')})
         self.assertEqual([(f[2], f[3]) for f in findings], [(12, [16])])
         view = '?QueryGround@CollisionFrameHelper@@QAEXPAUCollisionVec3@@PBU2@HPAD@Z'

@@ -272,7 +272,7 @@
   "_strstr": "0x005362c0",
   "_strtok": "0x00536397",
   "?TerrainLoadTexture@@YAPAVTextureMap@@PAVTextureMapManager@@PBDHPAVPalette8@@HHHPAUTextureContext@@HIHH@Z": "0x0050a590",
-  "?QueryGround@Terrain@@QAEXPAUTerrainVec3@@0HPAE@Z": "0x00507c10",
+  "?QueryGround@Terrain@@QAEXPAUVec3@@0HPAE@Z": "0x00507c10",
   "__FILE__:ecosystemnearmisses.cpp": "0x0056a130",
   "_g_UnknownGlobal59af10": "0x0059af10",
   "??_C@_06DMIH@EcoGen?$AA@": "0x0056a550",

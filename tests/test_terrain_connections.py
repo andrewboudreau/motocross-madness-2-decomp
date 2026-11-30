@@ -34,7 +34,7 @@ CONSTRUCTION_PROVIDERS = (
 PROVIDERS = (
     ('?RetireOwnedObject@Terrain@@QAEXPAVBaseObject@@@Z', 0x5057d0, 83),
     ('?SelectQuality@Terrain@@QAEXH@Z', 0x507960, 129),
-    ('?CastSegment@Terrain@@QAEHPBUTerrainVec3@@0PAU2@PAPAVGridNode@@PAH3@Z', 0x506e90, 1654),
+    ('?CastSegment@Terrain@@QAEHPBUVec3@@0PAU2@PAPAVGridNode@@PAH3@Z', 0x506e90, 1654),
 )
 # Preserve the existing incomplete functions too. Their COFF bodies plus named
 # relocation records are hashed because QueryGround still has unbound helpers.
@@ -85,7 +85,9 @@ PARTIAL = (
     # $L numbering. QueryGround's two-call corner fetch and shared face vector
     # renumber it again (two labels earlier); the body bytes and the other 64
     # relocation records are identical.
-    ('?Load@Terrain@@', 2117, 'a033d1b5426bf45bf4619363130ba9ba5c47acc237833383de3f8f3eb22f2427'),
+    # The TerrainVec3 -> Vec3 fold renames the operator relocations and
+    # renumbers the labels again; every section's bytes are unchanged.
+    ('?Load@Terrain@@', 2117, 'b66334733a7423add628e299186de1c4ce7219599e668d1a033564bd57ce0c04'),
     # Intentional cell-conversion repair, verified at the actual first-cell
     # boundary in test_terrain_cell_conversion; full interpolation remains partial.
     # The sampler, dot and triangle provider names are now canonical, with
@@ -102,7 +104,7 @@ PARTIAL = (
     # corner heights scaled as each vertex is built, one function-scope face
     # normal stored back when flipped, the named inverse length and the
     # grouped dot: 3085 -> 3063 bytes (strict 319 -> 1634 of 2963).
-    ('QueryGround', 3063, '9240d39c2f09718dbf7857d936554c934d3fe4a8a009bbcd766b5e9ca349e413'),
+    ('QueryGround', 3063, '74c3923b596231706518dfc835a2e7ebc6a154e43b6754741e4bf4839687378a'),
 )
 
 
@@ -208,7 +210,9 @@ class TerrainConnectionsTests(unittest.TestCase):
             # FloatToIntFistp helper (99).
             # DropTextOverlay::Tick moved into TrackOverlay.cpp from its sample (198).
             # DropTextOverlay::Setup became exact (199).
-            self.assertEqual(len(dict.fromkeys(cases)), 199)
+            # Terrain.cpp emits Vec3::operator*= (0x0040ae00) itself after the
+            # TerrainVec3 -> Vec3 fold (200).
+            self.assertEqual(len(dict.fromkeys(cases)), 200)
             # Load remains nonexact; keep its complete candidate instruction
             # bytes, while joining only the three evidenced stream calls.
             entry = provider.find_symbol('?Load@Terrain@@')

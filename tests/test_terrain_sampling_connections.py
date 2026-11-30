@@ -23,7 +23,7 @@ MATRIX = 'src/reconstructed/MatrixUtil.cpp'
 VECTOR = 'src/reconstructed/VectorCalls.cpp'
 SCALE = 'src/reconstructed/VectorScaleAssign.cpp'
 BIKE = 'src/krusty2/vehicle/Bike.cpp'
-SAMPLER = '?GetCellCorners@GridNode@@QAEHHHPAMPAUTerrainVec3@@PAE@Z'
+SAMPLER = '?GetCellCorners@GridNode@@QAEHHHPAMPAUVec3@@PAE@Z'
 TRIANGLE = '?TriangleNormal@@YAXPBUVector3@@00PAU1@PAM@Z'
 DOT = '?Vec3DotCall@@YAMPBUVec3@@0@Z'
 
@@ -69,7 +69,7 @@ class TerrainSamplingConnectionsTests(unittest.TestCase):
                                                 (MATRIX, TRIANGLE, 0x4a11e0, 281),
                                                 (VECTOR, DOT, 0x40ae30, 29),
                                                 (SCALE, '??XBikeVec3ScaleAssign@@', 0x40ae00, 33),
-                                                (SCALE, '??XTerrainVec3@@', 0x40ae00, 33)):
+                                                (TERRAIN, '??XVec3@@', 0x40ae00, 33)):
                 entry = objects[source].find_symbol(symbol)
                 self.assertEqual((entry.function_size, entry.extent_source), (size, 'coff_function_aux'))
                 self.assertTrue(compare(retail, objects[source], symbol, address, size,
@@ -80,7 +80,7 @@ class TerrainSamplingConnectionsTests(unittest.TestCase):
                 (TREE, '?BuildModelTriangleTree@@', 0x42c8c0, 928, {TRIANGLE: (0x4a11e0, 1)}),
                 (TREE, '?BuildTriangleMeshTree@@', 0x42cc60, 831, {TRIANGLE: (0x4a11e0, 1)}),
                 (TERRAIN, '?CastSegment@Terrain@@', 0x506e90, 1654,
-                 {'??XTerrainVec3@@QAEAAU0@M@Z': (0x40ae00, 1)}),
+                 {'??XVec3@@QAEAAU0@M@Z': (0x40ae00, 1)}),
                 (BIKE, '?IntegrateSteerTorque@Bike@@', 0x40a520, 2272,
                  {'??XBikeVec3ScaleAssign@@QAEAAU0@M@Z': (0x40ae00, 3)}),
             ):

@@ -982,9 +982,9 @@ void SoultreePhysicsBaseObject::UpdateAttachmentEffects()
         if (light->kind == 2) {
             Vec3 to = pos + Vec3(light->lightDirX * -3000.0f, light->lightDirY * -3000.0f,
                                  light->lightDirZ * -3000.0f);
-            hit = terrain->CastSegment((TerrainVec3*)&pos, (TerrainVec3*)&to, (TerrainVec3*)&out, 0, 0, 0);
+            hit = terrain->CastSegment(&pos, &to, &out, 0, 0, 0);
         } else {
-            hit = terrain->CastSegment((TerrainVec3*)&pos, (TerrainVec3*)&light->lightPosition, (TerrainVec3*)&out,
+            hit = terrain->CastSegment(&pos, &light->lightPosition, &out,
                                        0, 0, 0);
         }
         if (hit != (unsigned char)inShadow) {

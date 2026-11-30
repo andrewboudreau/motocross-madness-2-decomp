@@ -222,7 +222,7 @@ The unit holds every function in retail order (docs/BIKEAI.md):
   `0x40eca0`, whose epilogue calls it;
 - the obstacle query `0x415640` (6063 of 6112) differs in the order of its
   one-use temporaries in the frame;
-- the two-wheel look-ahead simulation `0x40eca0` (1742 of 17585, extent
+- the two-wheel look-ahead simulation `0x40eca0` (1763 of 17585, extent
   `0x40eca0..0x413150`; `0x412700` is a mid-function address) is fully
   reconstructed with retail's 24-bit dot-product grouping; frame 0x948 vs 0x93c;
 - the KrustyBike AI physics step `0x413200` (2153 of 4112): calls, branches

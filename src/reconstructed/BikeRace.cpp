@@ -301,9 +301,9 @@ BikeRace* BikeRace::Create(void* owner, ParticleManager* particles, LightManager
             delete stream;
         }
         if (hasFinishProbe)
-            raceTerrain->QueryGround(reinterpret_cast<TerrainVec3*>(&finishProbe.center), 0, 0, 0);
+            raceTerrain->QueryGround(reinterpret_cast<Vec3*>(&finishProbe.center), 0, 0, 0);
         if (hasStartProbe)
-            raceTerrain->QueryGround(reinterpret_cast<TerrainVec3*>(&startProbe.center), 0, 0, 0);
+            raceTerrain->QueryGround(reinterpret_cast<Vec3*>(&startProbe.center), 0, 0, 0);
         if (hasFinishProbe && hasStartProbe)
             UpdateTrackSeparation();
         break;
@@ -353,7 +353,7 @@ BikeRace* BikeRace::Create(void* owner, ParticleManager* particles, LightManager
                 } else {
                     point = position;
                 }
-                terrain->QueryGround(reinterpret_cast<TerrainVec3*>(&point), reinterpret_cast<TerrainVec3*>(&normal), 0, 0);
+                terrain->QueryGround(reinterpret_cast<Vec3*>(&point), reinterpret_cast<Vec3*>(&normal), 0, 0);
                 thirtySecondMan = raceScene->FindEntryByFileName("30SecMan.slt", &thirtySecondManEntry);
                 if (thirtySecondMan) {
                     raceScene->RestartEntry(thirtySecondManEntry, 0, 0, 0);
@@ -378,7 +378,7 @@ BikeRace* BikeRace::Create(void* owner, ParticleManager* particles, LightManager
                 } else {
                     point = position;
                 }
-                terrain->QueryGround(reinterpret_cast<TerrainVec3*>(&point), reinterpret_cast<TerrainVec3*>(&normal), 0, 0);
+                terrain->QueryGround(reinterpret_cast<Vec3*>(&point), reinterpret_cast<Vec3*>(&normal), 0, 0);
                 if (g_TrackGame->mode.raceSettings.eventType == kEventSupercross) {
                     startGate =
                         raceScene->FindEntryByFileName("StartGate.slb", &startGateEntry);
@@ -403,7 +403,7 @@ BikeRace* BikeRace::Create(void* owner, ParticleManager* particles, LightManager
             if (hasFinishProbe) {
                 point.x = finishProbe.center.x;
                 point.z = finishProbe.center.z;
-                terrain->QueryGround(reinterpret_cast<TerrainVec3*>(&point), 0, 0, 0);
+                terrain->QueryGround(reinterpret_cast<Vec3*>(&point), 0, 0, 0);
                 direction.x = finishProbe.direction.x;
                 direction.y = 0.0f;
                 direction.z = finishProbe.direction.z;
@@ -434,7 +434,7 @@ BikeRace* BikeRace::Create(void* owner, ParticleManager* particles, LightManager
             D3DRMVectorRotate(&turned, &girlOffset, (Vector3*)&kVec3YAxis, angle);
             girlOffset = ScaledVector(turned, VectorLength(girlOffset));
             ground = point + girlOffset;
-            terrain->QueryGround(reinterpret_cast<TerrainVec3*>(&ground), 0, 0, 0);
+            terrain->QueryGround(reinterpret_cast<Vec3*>(&ground), 0, 0, 0);
             float height = ground.y - point.y;
             girlPosition = point + girlOffset;
             D3DRMVectorRotate(&turned, &boxOffset, (Vector3*)&kVec3YAxis, angle);
@@ -535,7 +535,7 @@ BikeRace* BikeRace::Create(void* owner, ParticleManager* particles, LightManager
             point.x += localRacer->bodyForward.x * 15.0f;
             point.z += localRacer->bodyForward.z * 15.0f;
         }
-        terrain->QueryGround(reinterpret_cast<TerrainVec3*>(&point), 0, 0, 0);
+        terrain->QueryGround(reinterpret_cast<Vec3*>(&point), 0, 0, 0);
         thirtySecondMan->modelNode->SetPositionVec3(point);
     }
     if (g_TrackGame->playingReplay && g_TrackGame->mode.raceSettings.raceMode != kRaceModeGhostRace &&
@@ -3477,23 +3477,23 @@ void BikeRace::DrawTrack(Track* track) {
                 SetDrawColor(0, 0xff, 0);
                 a = *(Vector3*)&segment->edgeA;
                 b = *(Vector3*)&segment->next->edgeA;
-                raceTerrain->QueryGround(reinterpret_cast<TerrainVec3*>(&a), 0, 0, 0);
-                raceTerrain->QueryGround(reinterpret_cast<TerrainVec3*>(&b), 0, 0, 0);
+                raceTerrain->QueryGround(reinterpret_cast<Vec3*>(&a), 0, 0, 0);
+                raceTerrain->QueryGround(reinterpret_cast<Vec3*>(&b), 0, 0, 0);
                 a.y += 5.0f;
                 b.y += 5.0f;
                 DrawLine((const Vec3*)&a, (const Vec3*)&b);
                 a = *(Vector3*)&segment->edgeB;
                 b = *(Vector3*)&segment->next->edgeB;
-                raceTerrain->QueryGround(reinterpret_cast<TerrainVec3*>(&a), 0, 0, 0);
-                raceTerrain->QueryGround(reinterpret_cast<TerrainVec3*>(&b), 0, 0, 0);
+                raceTerrain->QueryGround(reinterpret_cast<Vec3*>(&a), 0, 0, 0);
+                raceTerrain->QueryGround(reinterpret_cast<Vec3*>(&b), 0, 0, 0);
                 a.y += 5.0f;
                 b.y += 5.0f;
                 DrawLine((const Vec3*)&a, (const Vec3*)&b);
                 SetDrawColor(0, 0, 0xff);
                 a = *(Vector3*)&segment->point;
                 b = *(Vector3*)&segment->next->point;
-                raceTerrain->QueryGround(reinterpret_cast<TerrainVec3*>(&a), 0, 0, 0);
-                raceTerrain->QueryGround(reinterpret_cast<TerrainVec3*>(&b), 0, 0, 0);
+                raceTerrain->QueryGround(reinterpret_cast<Vec3*>(&a), 0, 0, 0);
+                raceTerrain->QueryGround(reinterpret_cast<Vec3*>(&b), 0, 0, 0);
                 a.y += 5.0f;
                 b.y += 5.0f;
                 DrawLine((const Vec3*)&a, (const Vec3*)&b);

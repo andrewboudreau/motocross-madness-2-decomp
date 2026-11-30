@@ -11,12 +11,12 @@
 struct Vec3;
 static BYTE referenceSpace[0x800000];
 static BYTE terrainBytes[sizeof(Terrain)],fieldBytes[0x100];
-static TerrainVec3 point,normal;
+static Vec3 point,normal;
 static unsigned char material;
-struct Observation {int called,x,z,normal;unsigned fp,control;TerrainVec3 point,output;unsigned char material;};
+struct Observation {int called,x,z,normal;unsigned fp,control;Vec3 point,output;unsigned char material;};
 static Observation observed,expected;
 static unsigned checks;
-int GridNode::GetCellCorners(int x,int z,float* heights,TerrainVec3* normals,unsigned char* kinds){
+int GridNode::GetCellCorners(int x,int z,float* heights,Vec3* normals,unsigned char* kinds){
     if((void*)this!=fieldBytes || !heights || !kinds)ExitProcess(81);
     observed.called=1;observed.x=x;observed.z=z;observed.normal=normals!=0;
     throw 0x3910; // Stop at the first cell request, before interpolation.
@@ -49,7 +49,7 @@ static void Run(int retail,unsigned x,unsigned z,unsigned scale,int mode,int pre
     memcpy(&terrain->invGridCellSize,&scale,4);memcpy(&point.x,&x,4);point.y=7.25f;memcpy(&point.z,&z,4);
     normal.x=3;normal.y=4;normal.z=5;material=0x37;
     _control87(_MCW_EM|precision|mode,_MCW_EM|_MCW_PC|_MCW_RC);_clear87();
-    union{void(Terrain::*method)(TerrainVec3*,TerrainVec3*,int,unsigned char*);DWORD address;}call;memset(&call,0,sizeof(call));call.address=0x507c10;
+    union{void(Terrain::*method)(Vec3*,Vec3*,int,unsigned char*);DWORD address;}call;memset(&call,0,sizeof(call));call.address=0x507c10;
     try{if(retail)(terrain->*call.method)(&point,wantsNormal?&normal:0,0,&material);else terrain->QueryGround(&point,wantsNormal?&normal:0,0,&material);}
     catch(int n){if(n!=0x3910)ExitProcess(85);}
     observed.fp=_status87();observed.control=_control87(0,0);observed.point=point;observed.output=normal;observed.material=material;

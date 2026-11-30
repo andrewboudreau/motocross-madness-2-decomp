@@ -49,7 +49,7 @@
   "?InstallCollisionCallbacks@SoultreePhysicsBaseObject@@QAEXXZ": "0x00501230",
   "?UpdateRestState@SoultreePhysicsBaseObject@@QAEXXZ": "0x00502c40",
   "?RunSteps@SoultreePhysicsBaseObject@@QAEXHHH@Z": "0x00502f60",
-  "?CastSegment@Terrain@@QAEHPBUTerrainVec3@@0PAU2@PAPAVGridNode@@PAH3@Z": "0x00506e90",
+  "?CastSegment@Terrain@@QAEHPBUVec3@@0PAU2@PAPAVGridNode@@PAH3@Z": "0x00506e90",
   "?Tick@D3DIMSoultreeObject@@UAEHM@Z": "0x00443490",
   "?Tick@SoultreePhysicsBaseObject@@UAEHM@Z": "0x005036f0",
   "?Tick@SoultreePhysicsObject@@$4PPPPPPPM@CNA@AEHM@Z": "0x00504270",

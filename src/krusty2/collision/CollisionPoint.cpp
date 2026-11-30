@@ -309,8 +309,8 @@ int SoultreeMergeContacts(int count, CollisionPoint** points, const CollisionVec
 // in both paths of 0x0043ad80 (retail repeats it, including the grip store and return).
 static inline void CollisionRefreshContact(CollisionPoint* p, Terrain* terrain, int* penetrating)
 {
-    terrain->QueryGround(reinterpret_cast<TerrainVec3*>(&p->surfacePosition),
-                         reinterpret_cast<TerrainVec3*>(&p->surfaceNormal), 0,
+    terrain->QueryGround(reinterpret_cast<Vec3*>(&p->surfacePosition),
+                         reinterpret_cast<Vec3*>(&p->surfaceNormal), 0,
                          reinterpret_cast<unsigned char*>(&p->surfaceType));
     p->penetration = (p->surfacePosition.y - p->worldPosition.y) * p->surfaceNormal.y;
     p->surfaceType &= 7;
@@ -348,8 +348,8 @@ int SoultreeRefreshContacts(void* enabled, int* penetrating, int count, Collisio
         CollisionPoint* point = points[0];
         if (point->ownerNode) {
             CollisionVec3 tmp = *offset;
-            terrain->QueryGround(reinterpret_cast<TerrainVec3*>(&tmp),
-                                 reinterpret_cast<TerrainVec3*>(&point->surfaceNormal), 0, 0);
+            terrain->QueryGround(reinterpret_cast<Vec3*>(&tmp),
+                                 reinterpret_cast<Vec3*>(&point->surfaceNormal), 0, 0);
             CollisionVec3 contactPos = InlineSum(point->surfaceNormal * -k, *offset);
             point->worldPosition = contactPos;
             point->surfacePosition = contactPos;

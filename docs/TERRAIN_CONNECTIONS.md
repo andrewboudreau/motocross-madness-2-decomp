@@ -32,7 +32,7 @@ calls and complete caller byte matches:
   existing quality table, detail override and dirty-distance behavior.
 - NameOverlay's 0x00519000 visibility test supplies the event's terrain, the
   camera eye position, target point and a local hit vector. Its integer return
-  remains the hit/occlusion result. `Vector3` and `TerrainVec3` are each three
+  remains the hit/occlusion result. `Vector3` and `Vec3` are each three
   floats at offsets 0/4/8; the two input pointers remain const and the third
   remains writable. The thiscall receiver and all six stack arguments are
   unchanged. Terrain's segment cast scales and clips the segment, calls its
@@ -68,7 +68,7 @@ paths for its core/math dependencies, with their original include order intact.
 The isolated source build compiled **198/198** translation units and reduced
 unresolved names **527 to 524**, exactly these three names, with none added.
 This is not full terrain dependency closure. CastSegment's former missing
-`TerrainVec3::operator*=` now has a [strict provider](TERRAIN_SAMPLING_CONNECTIONS.md),
+`Vec3::operator*=` (0x0040ae00) is emitted out of line by Terrain.cpp itself,
 but its runtime height-field object still depends on the remaining game
 reconstruction. No terrain runtime integration or completed game is claimed.
 

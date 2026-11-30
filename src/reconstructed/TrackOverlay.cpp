@@ -350,8 +350,8 @@ int NameOverlay::IsPointVisible(const Vector3* point)
     Vector3 hit;
     if (frameCounter == testPhase) {
         int hidden = world->raceTerrain->CastSegment(
-            reinterpret_cast<const TerrainVec3*>(&((RenderTarget*)renderContext)->currentCamera->eyePosition),
-            reinterpret_cast<const TerrainVec3*>(point), reinterpret_cast<TerrainVec3*>(&hit), 0, 0, 0);
+            reinterpret_cast<const Vec3*>(&((RenderTarget*)renderContext)->currentCamera->eyePosition),
+            reinterpret_cast<const Vec3*>(point), reinterpret_cast<Vec3*>(&hit), 0, 0, 0);
         lastVisible = !hidden;
     }
     frameCounter++;

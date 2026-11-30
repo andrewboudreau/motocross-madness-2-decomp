@@ -72,7 +72,7 @@
   "__real@4@4000e000000000000000": "0x00550b94",
   "?SetFieldOfView@Camera@@QAEXM@Z": "0x0042e930",
   "?Tick@Camera@@UAEHM@Z": "0x0042e690",
-  "?QueryGround@Terrain@@QAEXPAUTerrainVec3@@0HPAE@Z": "0x00507c10",
+  "?QueryGround@Terrain@@QAEXPAUVec3@@0HPAE@Z": "0x00507c10",
   "??0PCCamera@@QAE@H@Z": "0x004bed80",
   "??0FollowCamera@@QAE@H@Z$ehhandler": "0x0054ab68",
   "??0FileStream@@QAE@PAVResourceManager@@@Z": "0x00460d10",

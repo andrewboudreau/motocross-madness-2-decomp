@@ -217,7 +217,7 @@ int PredictPathMotion(Vec3 pos, Vec3 vel, BikeAIRacingLine* path, Vec3* outDir,
         float speed = speedSq == 1.0f ? 1.0f : FastSqrt(speedSq);
         flatSpeed = FastSqrt(simVel.x * simVel.x + simVel.z * simVel.z);
         Vec3 ground = simPos;
-        terrain->QueryGround((TerrainVec3*)&ground, (TerrainVec3*)&normal, 0, 0);
+        terrain->QueryGround(&ground, &normal, 0, 0);
         float gravity;
         if (ground.y + 0.5f >= simPos.y) {
             if (airborne && takeoffTime < 0.5f) {
@@ -344,13 +344,13 @@ int PredictLanding(Vec3 start, Vec3 velocity, float* outTime, Vec3* outDelta,
     Vec3 p = start;
     Vec3 ground = start;
     Vec3 normal;
-    terrain->QueryGround((TerrainVec3*)&ground, (TerrainVec3*)&normal, 0, 0);
+    terrain->QueryGround(&ground, &normal, 0, 0);
     while (p.y + 6.0f > ground.y) {
         p += v * 0.1f;
         p.y -= 0.16f;
         v.y -= 3.2f;
         ground = p;
-        terrain->QueryGround((TerrainVec3*)&ground, (TerrainVec3*)&normal, 0, 0);
+        terrain->QueryGround(&ground, &normal, 0, 0);
         t += 0.1f;
     }
     if (outTime)
@@ -640,8 +640,8 @@ static inline Vec3 BikeAICrossCtor(const Vec3& a, const Vec3& b)
 // 0x0040eca0.
 // ---------------------------------------------------------------------------
 
-// 0x0040eca0. Not exact (1742 of 17585 bytes, 17480 compiled, retail's 132 calls in
-// retail's order except one end site, which calls the operators retail expands: VC6
+// 0x0040eca0. Not exact (1763 of 17585 bytes, 17467 compiled, 131 calls against retail's
+// 132, in retail's order except two sites where VC6 calls an operator retail expands: VC6
 // exhausts the function's inline budget at other points than retail, and the frame is
 // 0x948 against 0x93c, so most offsets differ; docs/BIKEAI.md forms tried).
 // 0x0040eca0, 17585 bytes, cdecl, 22 arguments: simulates the bike as two wheel points
@@ -800,8 +800,8 @@ int SimulateLookAhead(Vec3* steer, Vec3* frontVel, Vec3* rearVel, Vec3* outVel, 
             float impact = 0.0f;
             float rearBrake = 0.0f;
             if (terrain) {
-                terrain->QueryGround((TerrainVec3*)&groundF, (TerrainVec3*)&normalF, 0, 0);
-                terrain->QueryGround((TerrainVec3*)&groundR, (TerrainVec3*)&normalR, 0, 0);
+                terrain->QueryGround(&groundF, &normalF, 0, 0);
+                terrain->QueryGround(&groundR, &normalR, 0, 0);
             } else {
                 normalF.x = 0.0f;
                 normalF.y = 1.0f;
@@ -1149,8 +1149,8 @@ int SimulateLookAhead(Vec3* steer, Vec3* frontVel, Vec3* rearVel, Vec3* outVel, 
 
     Vec3 groundF = front;
     if (terrain) {
-        terrain->QueryGround((TerrainVec3*)&groundF, (TerrainVec3*)&normalF, 0, 0);
-        terrain->QueryGround((TerrainVec3*)&groundR, (TerrainVec3*)&normalR, 0, 0);
+        terrain->QueryGround(&groundF, &normalF, 0, 0);
+        terrain->QueryGround(&groundR, &normalR, 0, 0);
     } else {
         normalF.x = 0.0f;
         normalF.y = 1.0f;

@@ -1253,7 +1253,7 @@ int EcoSystem::PlaceAuthoredObjects() {
                 position.x = (column + 0.5f) * cellX;
                 position.y = 0.0f;
                 position.z = (row + 0.5f) * cellZ;
-                groundTerrain->QueryGround(reinterpret_cast<TerrainVec3*>(&position), 0, 0, 0);
+                groundTerrain->QueryGround(reinterpret_cast<Vec3*>(&position), 0, 0, 0);
                 unsigned char heightParameter = definitionTable[index]->RandomParameter();
                 unsigned char radiusParameter = definitionTable[index]->ParameterForHeight(
                     definitionTable[index]->HeightForParameter(heightParameter));
@@ -1505,7 +1505,7 @@ int EcoSystem::GenerateObjects(int checkCodes) {
             probability = SampleEcoProbabilityTgaWeighted(tgas[selected], probe.x, probe.z, probability);
         if (probability <= threshold)
             continue;
-        groundTerrain->QueryGround(reinterpret_cast<TerrainVec3*>(&probe), reinterpret_cast<TerrainVec3*>(&normal), 0, 0);
+        groundTerrain->QueryGround(reinterpret_cast<Vec3*>(&probe), reinterpret_cast<Vec3*>(&normal), 0, 0);
         float slope = (float)acos(normal.y);
         float altitude = probe.y;
         if (slope < 0.0f)
@@ -1534,7 +1534,7 @@ int EcoSystem::GenerateObjects(int checkCodes) {
                 probe = Vector3(position.x + cluster[j].x, cluster[j].y, position.z + cluster[j].z);
             else
                 probe = position;
-            groundTerrain->QueryGround(reinterpret_cast<TerrainVec3*>(&probe), 0, 0, 0);
+            groundTerrain->QueryGround(reinterpret_cast<Vec3*>(&probe), 0, 0, 0);
             code = g_collisionQuadTree->ComputeCode(probe.x - radius, probe.z - radius, probe.x + radius,
                                                     probe.z + radius);
             vegetation[placedCount].Place(textureManager, selected, &probe, heightParameter, radiusParameter);

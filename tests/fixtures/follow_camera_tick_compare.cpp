@@ -84,7 +84,7 @@ public:
         Begin(100,key,who,modifiers);Finish();return (scenario.keys&(key==0xc7?1:2))?-7:0;
     }
 };
-void Terrain::QueryGround(TerrainVec3* point,TerrainVec3* a,int b,unsigned char* c){
+void Terrain::QueryGround(Vec3* point,Vec3* a,int b,unsigned char* c){
     if((BYTE*)this!=world.subject || a || b || c)ExitProcess(85);
     Event& e=Begin(101);VectorArgs(e,*(Vector3*)point);Finish();point->y+=1.25f;
 }

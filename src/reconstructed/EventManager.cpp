@@ -521,7 +521,7 @@ int EventManager::CreatePodiumScene() {
         }
     }
     up = kVec3YAxis;
-    owner->raceView->raceTerrain->QueryGround((TerrainVec3*)&podiumPosition, 0, 0, 0);
+    owner->raceView->raceTerrain->QueryGround((Vec3*)&podiumPosition, 0, 0, 0);
     float angle = (float)atan2(direction.x, direction.z);
     Vector3 offsets[3];
     Vector3 facings[3];
