@@ -36,6 +36,7 @@ evidence, so they stay in `samples/`.
 
 | Commit | Change |
 |---|---|
+| 4b957d0c, d8b4e20e | TerrainVec3 is folded into Vec3. The free operators are in `math/Vec3Ops.h`, and Terrain.cpp emits `Vec3::operator*=` itself. SimulateLookAhead goes 1742 -> 1763. CollisionVec3 is not a name-only fold: its constructor is declared only. See NAMING.md. |
 | dc7096ff | D3DIMSoultreeShadow::BuildShadowVertices 0x446f40 is exact, 147 -> 1524/1524. It uses an indexed loop so the induction pointers are formed after the guard, reads mesh fields in place, and tests `k <= count - 3`. |
 | fe5a943b | Terrain::QueryGround 0x507c10 goes 319 -> 1634/2963. Changes: one GetCellCorners call per arm, one function-scope `face`, the flip stored back into `face`, and a named inverse. |
 | c64f21da | Five emu cases close the far-miss coverage gap. TerrainVec3 operator*, operator/, operator+ and TerrainNormalize are bound (0x5015b0, 0x43c890, 0x421cb0, 0x5087b0), which makes QueryGround measurable. |
