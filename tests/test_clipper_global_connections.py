@@ -213,7 +213,9 @@ class ClipperGlobalConnectionsTests(unittest.TestCase):
             # D3DIMSoultreeShadow slots 29/30 moved in from their sample (7 sections out;
             # 47 -> 51 in the unit, the sample's duplicate COMDATs disappear) and
             # Terrain::PrepareGeometry from its sample (86 -> 87) (946 -> 944).
-            self.assertEqual(sum(row['sections'] for row in pins['objects'].values()), 944)
+            # Terrain.cpp emits Vec3::operator*= itself after the TerrainVec3 -> Vec3
+            # fold: one code section (87 -> 88) (944 -> 945).
+            self.assertEqual(sum(row['sections'] for row in pins['objects'].values()), 945)
             # The corrected camera loader adds its explicit first-cross call relocation.
             # QueryGround's emulation-found normal/height repairs drop one Terrain relocation.
             # The D3DIMSoultreeShadow slot 30 frame pragma takes ebp, so the shadow-point

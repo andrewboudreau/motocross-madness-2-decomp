@@ -16,12 +16,12 @@
     "src/reconstructed/FollowCamera.cpp": {
       "sections": 120,
       "relocations": 469,
-      "sha256": "f4c1704264d97ae38da5eaddde613317e8beaf69f129680a6dc1e9c223a8b360"
+      "sha256": "04da9dd0b4b2d05ea2f79f461d05d9a7cdff7d68653f8674c40b2697c7bd3a95"
     },
     "src/reconstructed/TrackOverlay.cpp": {
       "sections": 235,
       "relocations": 1043,
-      "sha256": "3b7b079c6ecbe5b2a47e5492812414e6155cecd86b83067b65923bad5c3bb96f"
+      "sha256": "1d991a7fa8bc8fcbff4628e944e0842592b94311b3ffa7cf8014890ccab5d2c2"
     },
     "src/krusty2/visibility/VisibilityQuadTree.cpp": {
       "sections": 91,

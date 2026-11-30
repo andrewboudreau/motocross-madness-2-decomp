@@ -122,7 +122,8 @@ class TerrainTextureConnectionsTests(unittest.TestCase):
             for source, symbol, va, size, bindings in dict.fromkeys(cases):
                 self.assertTrue(compare(retail, objects[source], symbol, va, size, bindings)['strict_exact'],
                                 (source, symbol))
-            self.assertEqual(len(dict.fromkeys(cases)), 106)
+            # 107 since Terrain.cpp emits Vec3::operator*= (0x0040ae00) itself (TerrainVec3 fold).
+            self.assertEqual(len(dict.fromkeys(cases)), 107)
             print('%d strict terrain texture caller/provider comparisons preserved' % len(dict.fromkeys(cases)))
 
 

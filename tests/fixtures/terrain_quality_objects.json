@@ -2,9 +2,9 @@
   "baseline": "Current published ae991302 plus reviewed quaternion/Wrecker composition; only exact Terrain.cpp filename root normalization. No consumer changes. Terrain Render3D 0x00506220 became strict exact when PCVideoCard gained its DDCAPS dwCKeyCaps member (driverColorKeyCaps +0x1c0): the declaration count before the function moved by one and the two relocation targets at function offsets 2200 and 2205 exchanged to retail's order. Sections, relocation count and every other byte and destination are unchanged; only the Terrain.cpp record is refreshed.",
   "objects": {
     "src/krusty2/broadphase/Terrain.cpp": {
-      "sections": 87,
+      "sections": 88,
       "relocations": 574,
-      "sha256": "82e229164381ec85e182bf93987539511d440ec82e56a8ecf372c9cedf154d09"
+      "sha256": "907fb8d646bf0fcb939995fafdb8fd50e5f2832b67f7e0e11b38b22fb6d6932d"
     }
   }
 }
