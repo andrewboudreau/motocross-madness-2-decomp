@@ -63,7 +63,10 @@ frame (0xd0 here, 0xdc in retail: the wheel loop's axisA shares a slot
 with the orientation's `flat` and axisB with nothing, here both share with
 the first-update and steering blocks), the steering clamp, which retail
 writes through a memory local (`fst`, `fld; fld` reloads) where VC6 keeps
-the angle on the x87 stack in every helper and branch form tried, and the
+the angle on the x87 stack in every helper and branch form tried (2026-11-29
+also: a named `angle` copy, by-value bodies that assign `v` or return early, and
+`if` chains; all 603..605. `const float&` parameters give 664 but re-read
+`[esi + 0x190]` for each use, which retail never does, so not kept), and the
 component/scalar load order of the `back` normalisation and blend.
 
 **Grid1.cpp** (`0x0047c880..0x0047db5f`). Evidence: the `__FILE__` literal

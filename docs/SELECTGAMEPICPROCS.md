@@ -99,7 +99,9 @@ retail under `tools/emu_diff.py`, 400 runs each where a case exists):
 - The lobby start message `0x004f2340` (933/2120, 2148 compiled): the same flow,
   calls and frame size. Registers differ: retail keeps the racer total in
   memory and the bike, rider and name arrays in registers. VC6 here keeps
-  the total in a register instead.
+  the total in a register instead. Reading `mode.racerCount` in the last
+  loop, a second total there, or `total` declared inside `if (start)` all
+  shrink the frame to 0x994 and lose (2026-11-29).
 
 MultiPlayerDlg slot 24 `0x004f3a70` (2729 bytes) is exact. MPBikeRiderDlg's
 `ApplyChosenRider` is folded with `SPBikeRiderDlg::ApplyChosenRider`
