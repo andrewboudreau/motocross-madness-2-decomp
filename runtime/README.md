@@ -33,6 +33,14 @@ emulates the 16-bit full-screen display around the game's renderer.
 | `MCM2_FIXED_CLOCK=<ms>` | Repeatable game clock, advancing that many milliseconds per frame (below). |
 | `MCM2_STATE_LOG=1` | Per-frame racer state to `statelog.txt` (below). |
 
+Two more aids need no variable. An `inject.txt` in the working directory, one
+`dx dy buttons calls` step per line (bit 0 of `buttons` is the left button,
+`calls` counts GetDeviceState calls, about two a frame), feeds the DirectInput
+mouse for unattended runs; `vtrace.c` reads it once, then deletes it. When a session lists fewer than four
+32-bit display modes (a remote desktop, no monitor), the emulated full screen
+adds 640x480, 800x600, 1024x768 and 1280x960, so the game still finds
+640x480.
+
 ## Modules
 
 | DLL | Why it exists | Behaviour |
