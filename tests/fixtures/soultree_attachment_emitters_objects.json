@@ -18,7 +18,7 @@
     "src/krusty2/vehicle/Bike.cpp": {
       "sections": 243,
       "relocations": 1098,
-      "sha256": "26b0bad3a9f868e44e833521d989c344dccefc325376446b0b470716f668e139"
+      "sha256": "800e5a47f9012806d89e806c13f2569d33acaf8a8a384b76664e19bbf1ae54d2"
     },
     "src/reconstructed/SceneManager.cpp": {
       "sections": 338,

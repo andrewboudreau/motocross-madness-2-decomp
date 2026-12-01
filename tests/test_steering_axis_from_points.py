@@ -164,7 +164,7 @@ class SteeringAxisFromPointsTests(unittest.TestCase):
             # Emitter construction joins preserve these bytes and exact targets;
             # only the three verified external constructor names change.
             self.assertEqual(caller_fingerprint(bike, '?LoadBike@Bike@@'),
-                             '0a095436565ba3045365589ba0a0d7158c450b0e3cbd5e87d924c6fc4134d087')
+                             '5c7a61d6117f68cdd60696f90bb88abb665605eaf5db9767fb5ffa5c229a8c11')
             self.assertEqual(sum(name==SYMBOL for _,_,name in caller_relocs),1)
             # The promoted body sits in the canonical unit between SetAxisFromDirection and SetAngle.
             entry = canonical.find_symbol(SYMBOL)

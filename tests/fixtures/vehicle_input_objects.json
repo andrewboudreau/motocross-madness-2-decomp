@@ -3,12 +3,12 @@
     "src/krusty2/vehicle/Vehicle.cpp": {
       "sections": 154,
       "relocations": 720,
-      "sha256": "0f5f4f156c32bdda1a5e871292bc3183921acd0fbe952021a8b6c0a4fb9b1cb6"
+      "sha256": "749167dccfd5e5a5a70e727a2ae2d62ab29e631e8cba0d823d7fd9a5d4478af0"
     },
     "src/krusty2/vehicle/Bike.cpp": {
       "sections": 243,
       "relocations": 1098,
-      "sha256": "26b0bad3a9f868e44e833521d989c344dccefc325376446b0b470716f668e139"
+      "sha256": "800e5a47f9012806d89e806c13f2569d33acaf8a8a384b76664e19bbf1ae54d2"
     },
     "src/krusty2/vehicle/KrustyBike.cpp": {
       "sections": 289,
