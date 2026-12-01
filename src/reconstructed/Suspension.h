@@ -63,12 +63,14 @@ public:
 
 class Shock : public MovingPart {
 public:
-    Shock(void* name, int root, float stiffnessMin, float stiffnessMax, float dampingRatio, float speedThreshold,
-          float retractScale);                                                   // 0x004f9a60 (ret 0x1c)
+    Shock(const char* name, SoultreeObject* root, float stiffnessMin, float stiffnessMax, float dampingRatio,
+          float speedThreshold, float retractScale);                                                   // 0x004f9a60 (ret 0x1c)
     ~Shock();                                                                    // 0x004f9b80
     virtual void Reset();            // slot 0, 0x004f9ba0
     virtual void ClearForces();      // slot 1, 0x004f9c70 (shared by InlineShock/RotatingShock)
-    void ApplyDamping(float loadWeight, float massFactor, float dt, float speedOut); // 0x004f9d30 (ret 0x10)
+    // 0x004f9d30 (ret 0x10).  Vehicle::ApplyShockDamping passes its float* through as speedOut;
+    // the body never reads or writes it.
+    void ApplyDamping(float loadWeight, float massFactor, float dt, float* speedOut);
 
     int atLimit;                     // +0x50
     int extending;                   // +0x54
@@ -80,7 +82,7 @@ public:
                                      //       SolveContact's load subtracts its normal component, Tire::UpdateShock adds it to the contact
     float prevLength;                // +0x8c
     float clearedLength;             // +0x90 ClearForces copies length here (ctor/Reset 0); RotatingShock::SolveContact measures from it
-    float impulseScale;              // +0x94 zeroed here; Vehicle.h's VehicleShock view: Bike slot 65 sets it, the wheel update consumes it
+    float impulseScale;              // +0x94 zeroed here; Bike slot 65 sets it, Vehicle::ApplyShockForces consumes it
     float length;                    // +0x98
     float stiffnessMin;              // +0x9c
     float stiffnessMax;              // +0xa0
@@ -100,7 +102,7 @@ struct ShockCarrier {
 
 class InlineShock : public Shock {
 public:
-    InlineShock(void* name, int root, ShockNode* anchorNode, float minLength, float stiffnessMin,
+    InlineShock(const char* name, SoultreeObject* root, ShockNode* anchorNode, float minLength, float stiffnessMin,
                 float stiffnessMax, float dampingRatio, float speedThreshold,
                 float retractScale);                                  // 0x004f9ee0 (ret 0x24)
     ~InlineShock();                                                   // 0x004f9f80
@@ -124,7 +126,7 @@ ShockVec3 ShockProject(const ShockVec3& v, const ShockVec3& onto);
 
 class RotatingShock : public Shock {
 public:
-    RotatingShock(void* name, int root, float maxAngle, float armLength, float stiffnessMin,
+    RotatingShock(const char* name, SoultreeObject* root, float maxAngle, float armLength, float stiffnessMin,
                   float stiffnessMax, float dampingRatio, float speedThreshold, float retractScale,
                   int axisId, const ShockVec3* axisOverride);         // 0x004fa700 (ret 0x2c)
     ~RotatingShock();                                                 // 0x004fa8a0

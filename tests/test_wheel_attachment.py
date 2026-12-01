@@ -136,7 +136,7 @@ class WheelAttachmentTests(unittest.TestCase):
             helper.write_text('#include "math/Math3D.h"\n#include <math.h>\n'+'\n'.join(definition(text,s)for s in starts)+'\n')
             matrix=output/'matrix.cpp';matrix.write_text('#include "math/Math3D.h"\n'+definition((ROOT/MATRIX).read_text(),'void MatrixMultiply(')+'\n')
             layout=output/'layout.cpp';layout.write_text('#include <stddef.h>\n#include "Suspension.h"\n#include "vehicle/Vehicle.h"\n'
-                'typedef char Layout[(sizeof(VehicleWheel)==0x2c0 && offsetof(VehicleWheel,primaryAux)==0x2b0 && offsetof(VehicleWheel,secondaryAux)==0x2ac && '
+                'typedef char Layout[(sizeof(VehicleWheel)==0x2c0 && offsetof(VehicleWheel,inlineShock)==0x2b0 && offsetof(VehicleWheel,rotatingShock)==0x2ac && '
                 'sizeof(ShockVec3)==sizeof(Vec3) && offsetof(InlineShock,node)==0x44 && '
                 'offsetof(InlineShock,length)==0x98 && offsetof(InlineShock,axis)==0xc0 && offsetof(RotatingShock,matrix)==4 && '
                 'offsetof(RotatingShock,node)==0x44 && offsetof(RotatingShock,length)==0x98 && offsetof(RotatingShock,armLength)==0xc8 && offsetof(RotatingShock,rotationAxis)==0xd4)?1:-1];\n')

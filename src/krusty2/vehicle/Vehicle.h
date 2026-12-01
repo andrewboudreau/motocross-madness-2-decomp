@@ -201,54 +201,12 @@ class SoultreeContact;
 extern void __cdecl VehAddContact(int capacity, SoultreeContact** arr, int threshold, int* count,
                                   void* contact);
 class Vehicle;
-// Suspension objects hung on a wheel (VehicleWheel+0x2b0 / +0x2ac).  PlaceWheels retracts
-// them by a fraction of the last step and clears their forces while the wheel is in contact;
-// the two Retract bodies differ (0x004fa310 / 0x004fab60), the ClearForces body 0x004f9c70 is
-// shared and called directly.  Provisional views; src/reconstructed/Suspension.h
-// reads them as InlineShock / RotatingShock.
+// The wheel's suspension (VehicleWheel+0x2b0 / +0x2ac): an InlineShock or a RotatingShock,
+// declared in src/reconstructed/Suspension.h.  PlaceWheels retracts it by a fraction of the last
+// step and clears its forces while the wheel is in contact.
 struct VehicleWheel;
-struct VehicleShock {
-    char pad_0x00[0x44];
-    SoultreeObject* node;            // +0x44 the shock's scene node (Suspension.h: found below the root by name)
-    char pad_0x48[0x10];
-    Vec3 spring;                     // +0x58 spring force (Suspension.h name); ApplyShockForces projects it on the ground normal
-    char pad_0x64[0x10];
-    Vec3 displacement;               // +0x74 Suspension.h name; scaled by impulseScale and projected on the Y axis
-    char pad_0x80[0xc];
-    float prevLength;                // +0x8c Suspension.h name; UpdateWheelsInContact resets it from clearedLength while the wheel is off the ground
-    float clearedLength;             // +0x90 Suspension.h name (ClearForces copies length here)
-    float impulseScale;              // +0x94 one-shot scale of the displacement impulse: Bike slot 65 sets it on a fast pitch-input rise; ApplyShockForces adds the Y part of displacement * it (times leanCos) and zeroes it
-    void ClearForces();                                         // 0x004f9c70
-    // 0x004f9d30 (ret 0x10): Suspension.h's Shock::ApplyDamping; ApplyShockDamping passes the
-    // wheel's load weight, Vehicle+0x4dc suspensionMass, the last step time and its speed output.
-    void ApplyDamping(float loadWeight, float massFactor, float dt, float* speed);
-};
-struct VehicleInlineShock : VehicleShock {
-    // 0x004f9ee0 (ret 0x24): Bike's loader builds it with the shock name, the model node, the
-    // handlebar node and six floats (0xd8 bytes, `new(__FILE__, 0x696)`); parameter roles from the
-    // stores in Suspension.h's InlineShock constructor.
-    VehicleInlineShock(const char* name, SoultreeObject* root, SoultreeObject* anchor, float minLength,
-                       float stiffnessMin, float stiffnessMax, float dampingRatio, float speedThreshold,
-                       float retractScale);
-    void Retract(float amount, const VehicleWheel* carrier);   // 0x004fa310
-    void UpdateAxis(SoultreeObject* wheelNode, SoultreeObject* mountNode); // 0x004f9f90 (ret 8)
-    char pad_0x98[0x40];             // 0xd8 bytes (the loader's allocation)
-};
-struct VehicleRotatingShock : VehicleShock {
-    // 0x004fa700 (ret 0x2c): name, model node, seven floats, the wheel kind and an optional axis
-    // (0xe4 bytes, `new(__FILE__, 0x683)`); parameter roles from the stores in Suspension.h's
-    // RotatingShock constructor.
-    VehicleRotatingShock(const char* name, SoultreeObject* root, float swingAngle, float armLength,
-                         float stiffnessMin, float stiffnessMax, float dampingRatio, float speedThreshold,
-                         float retractScale, int axisId, const Vec3* axisOverride);
-    void Retract(float amount, const VehicleWheel* carrier);   // 0x004fab60
-    char pad_0x98[0x28];
-    float swingAngle;                // +0xc0 Bike's loader: sin(swingAngle * 0.5) * 2 * armLength -> chord
-    float chord;  // +0xC4  = sin(swingAngle * 0.5) * 2 * armLength (Bike's loader); Suspension.h RotatingShock +0xc4 chord
-    float armLength;                 // +0xc8 Bike's loader: distance from the wheel node to the shock node
-    float armLengthSq;               // +0xcc armLength squared
-    char pad_0xd0[0x14];             // 0xe4 bytes (the loader's allocation)
-};
+class InlineShock;
+class RotatingShock;
 // Object at VehicleWheel+0x2a8: Bike's loader passes engineState (the EngineGearbox) for driven
 // wheels. It stays a view: retyping VehicleWheel::aux and AddWheel drops a forward declaration
 // from VehicleCore.h, and that declaration-count shift costs BikeRace::CreateRacers 6 bytes.
@@ -336,8 +294,8 @@ struct VehicleWheel {
     float driveStrength;           // +0x2a0 Tire.h ctor arg a10, read by 0x00514170; ApplyWheelDriveAndFriction counts the in-contact wheels where it is nonzero
     float leanCos;                 // +0x2a4 Tire.h leanCos
     VehicleWheelAux* aux;          // +0x2a8 Tire.h engine (the EngineGearbox)
-    int secondaryAux;  // +0x2ac same use as primaryAux, the fallback when it is null (UpdateWheelsInContact, ApplyShockDamping)
-    int primaryAux;  // +0x2b0 AddWheel stores an attachment here; UpdateWheelsInContact treats it as a VehicleShock (prevLength reset from clearedLength)
+    RotatingShock* rotatingShock;  // +0x2ac Tire.h rotatingShock; used when inlineShock is null
+    InlineShock* inlineShock;      // +0x2b0 Tire.h inlineShock; AddWheel stores it, the shock passes are tried on it first
     char pad_0x2B4[0x4];
     float driveShare;  // +0x2B8 UpdateDriveShare (0x00513f90) stores the drive share here (fst [esi+0x2b8]; 1.0 on the other path)
     float driveShareComplement;  // +0x2BC UpdateDriveShare (0x00513f90) stores 1 - driveShare here (0 on the other path)

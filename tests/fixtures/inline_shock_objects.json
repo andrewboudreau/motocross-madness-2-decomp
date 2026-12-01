@@ -4,12 +4,12 @@
     "src/krusty2/vehicle/Bike.cpp": {
       "sections": 243,
       "relocations": 1098,
-      "sha256": "5a36ace305d9a78a5f41aa66013c62566199e877bf4540dad447126d34639166"
+      "sha256": "5356b534c208ac26a678a539fe75057a475879805eb856fcc383a4ffa5f66f70"
     },
     "src/krusty2/suspension/Shock.cpp": {
       "sections": 56,
       "relocations": 219,
-      "sha256": "6a669e2f067a52ed27d8610c883d98a14983a11111c0cafc3574bf7de4454a74"
+      "sha256": "80bd10e04d9f994b070a409c22770bd9a8f4b89f4d08f3cdc44256f9ac2e4dee"
     }
   }
 }

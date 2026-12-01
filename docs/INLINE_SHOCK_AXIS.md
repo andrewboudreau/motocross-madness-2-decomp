@@ -35,8 +35,8 @@ The declarations in `Suspension.h` moved unchanged from the sample directory to
 `src/reconstructed/`; the old path is an include shim. The reconstructed header
 keeps the existing class, base, field and method declarations. Semantic field
 names and original header/TU ownership remain provisional. The new source
-filename is ours. No equivalence claim is made for every member of the older
-`VehicleInlineShock` view, and its constructor declaration remains unchanged.
+filename is ours. Vehicle.h's older `VehicleInlineShock` view was retired on
+2026-11-30; Bike and Vehicle now use `InlineShock` directly.
 
 The two helper calls at `0x004f9fa1` and `0x004f9fb1` are actual
 `SoultreeObject::GetPositionIn` at `0x004fc9a0`. Only these calls cast the old

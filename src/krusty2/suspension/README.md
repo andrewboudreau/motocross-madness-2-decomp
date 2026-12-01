@@ -36,9 +36,9 @@ Its declarations are `src/reconstructed/Suspension.h`; `InlineShock::UpdateAxis`
 calibration case and native-test provider (`docs/INLINE_SHOCK_AXIS.md`). The game build compiles
 that body only inside Shock.cpp (`included_sources` in `config/game_build.json`).
 
-The game links the unit directly. Vehicle.h's VehicleShock/VehicleInlineShock/VehicleRotatingShock
-views are `link_aliases` (`config/game_build.json`) of the members above (Tire.cpp calls the
-InlineShock/RotatingShock members directly), and Suspension.h's ShockNode and Shock*Call names are link aliases of SoultreeObject,
+The game links the unit directly. Bike, Vehicle and Tire use the Shock, InlineShock and
+RotatingShock declarations in Suspension.h (Vehicle::ApplyShockForces reads three fields through a
+plain-struct view; see the comment there), and Suspension.h's ShockNode and Shock*Call names are link aliases of SoultreeObject,
 `src/reconstructed/VectorCalls.cpp` and CollisionObject.cpp's CollisionLength. Each pair has the
-same calling convention, argument dwords and `ret`; ApplyDamping's fourth argument (a pointer in
-the view, a float here) is never read by the retail body.
+same calling convention, argument dwords and `ret`. ApplyDamping's fourth argument, the caller's
+`float*`, is never read by the retail body.

@@ -1102,14 +1102,14 @@ GameObject* Bike::LoadBike(int context, const char* engineName, const char* mode
         int kind = BikeFindWheelKind(wheelNames[i], kinds);
         char shockNames[2][32] = { "Shocks", "SwingArm" };
         BIKE_COPY_TEXT(partName, shockNames[i], 64);
-        VehicleRotatingShock* rotShock;
-        VehicleInlineShock* lineShock;
+        RotatingShock* rotShock;
+        InlineShock* lineShock;
         if (rotating[i]) {
-            rotShock = new(__FILE__, 0x683) VehicleRotatingShock(partName, modelNode, 32.0f * 0.01745329f, 1.5f, damper[i],
+            rotShock = new(__FILE__, 0x683) RotatingShock(partName, modelNode, 32.0f * 0.01745329f, 1.5f, damper[i],
                                                                  spring[i], ratio[i], limit[i], 0.25f, kind, 0);
             AddLateTicker((VehicleTicker*)rotShock);
         } else {
-            lineShock = new(__FILE__, 0x696) VehicleInlineShock(partName, modelNode, handlebars->node, 1.0f,
+            lineShock = new(__FILE__, 0x696) InlineShock(partName, modelNode, (ShockNode*)handlebars->node, 1.0f,
                                                                 damper[i], spring[i], ratio[i], limit[i], 0.25f);
             AddEarlyTicker((VehicleTicker*)lineShock);
         }
@@ -1145,7 +1145,7 @@ GameObject* Bike::LoadBike(int context, const char* engineName, const char* mode
             float len = BikeDistance(wheelPoint, shockPoint);
             rotShock->armLength = len;
             rotShock->armLengthSq = len * len;
-            rotShock->chord = (float)sin(rotShock->swingAngle * 0.5f) * len * 2.0f;
+            rotShock->chord = (float)sin(rotShock->maxAngle * 0.5f) * len * 2.0f;
         } else {
             if (driven[i])
                 AddWheel(wheel, 0, (int)lineShock, 0, (VehicleWheelAux*)engineState);

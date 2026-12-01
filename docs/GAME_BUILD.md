@@ -969,7 +969,6 @@ body was unregistered:
   | 0x00512f10, 0x005143d0, 0x00513c70, 0x00513f90, 0x00514170 | `VehicleWheel` constructor, `UpdateRoll`, `UpdateShock`, `UpdateDriveShare`, `ApplyDrive` (Vehicle.h) | the `Tire` members (Tire.cpp) | forwarders in `Group2_VehicleWheel.cpp` |
   | 0x004fc630, 0x004fc660, 0x004fc9a0, 0x004fca30, 0x004fceb0 | `ShockNode` members (Suspension.h) | `SoultreeObject::SetPosition` (both overloads), `GetPositionIn`, `SetLocalMatrix`, `Rotate` | forwarders in `Group4_VehicleShock.cpp` |
   | 0x0040ae30, 0x005015b0, 0x00421cb0, 0x00435ec0 | `ShockDotCall`, `ShockScaleCall`, `ShockAddCall`, `ShockLength` (Shock.cpp) | `Vec3DotCall`, `Vec3ScaleCall`, `Vec3AddCall`, `CollisionLength` | forwarders in `Group4_VehicleShock.cpp` |
-  | 0x004f9c70, 0x004f9d30, 0x004f9ee0, 0x004fa310, 0x004fa700, 0x004fab60 | `VehicleShock`, `VehicleInlineShock`, `VehicleRotatingShock` members and constructors (Vehicle.h) | `Shock::ClearForces`, `Shock::ApplyDamping`, the `InlineShock`/`RotatingShock` constructors and `Retract` | forwarders in `Group4_VehicleShock.cpp` |
   | 0x0043ad80, 0x0043aa30, 0x0043a570 | `SoultreeRefreshContacts`/`VehContactsA`, `SoultreeMergeContacts`/`VehContactsB`, `VehAddContact` (contact-array views) | `SoultreeRefreshContacts`, `SoultreeMergeContacts`, `AddExistingCollisionPoint` (CollisionPoint.cpp) | forwarders in `Group0_ContactArrays.cpp` |
 
   (wrecker.cpp now calls `ParticleManager::AddParticle` 0x004baa50 itself,

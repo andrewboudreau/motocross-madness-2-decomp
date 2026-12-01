@@ -11,6 +11,7 @@
 #include "soultree/SoultreePhysicsCallees.h"
 #include "collision/CollisionPoint.h"
 #include "tire/Tire.h"
+#include "../../reconstructed/Suspension.h"
 #include "../../reconstructed/ParticleEmitters.h"
 #include "../../reconstructed/SceneManager.h"
 #include "../../reconstructed/InputModifier.h"
@@ -278,15 +279,17 @@ int Vehicle::AddLateTicker(VehicleTicker* t)
     return 0;
 }
 
-// 0x00525d30: appends a wheel (with its two attachment values and optional aux object) and registers
-// its collision point (wheel + 0xb8) with the owner's contact array, with contactThreshold as its
-// penetration threshold (Bike passes 0).
-int Vehicle::AddWheel(VehicleWheel* wheel, int contactThreshold, int primaryAux, int secondaryAux,
+// 0x00525d30: appends a wheel (with its shock, an InlineShock or a RotatingShock, and optional aux
+// object) and registers its collision point (wheel + 0xb8) with the owner's contact array, with
+// contactThreshold as its penetration threshold (Bike passes 0).  The shocks stay int parameters:
+// typing them needs two forward declarations in VehicleCore.h, which moves BikeRace::CreateRacers
+// (13400 -> 13394 strict bytes, the declaration-count window; measured 2026-11-30).
+int Vehicle::AddWheel(VehicleWheel* wheel, int contactThreshold, int inlineShock, int rotatingShock,
                       VehicleWheelAux* aux)
 {
     if (wheelCount < wheelCapacity) {
-        wheel->primaryAux = primaryAux;
-        wheel->secondaryAux = secondaryAux;
+        wheel->inlineShock = (InlineShock*)inlineShock;
+        wheel->rotatingShock = (RotatingShock*)rotatingShock;
         wheel->aux = aux;
         wheelList[wheelCount] = wheel;
         void* contact = wheel ? &wheel->contactPoint : 0;
@@ -1516,27 +1519,27 @@ void Vehicle::PlaceWheels()
     ownedWheelsInContact = 0;
     for (i = 0; i < wheelCount; i++) {
         VehicleWheel* wheel = wheelList[i];
-        if (wheel->primaryAux)
-            ((VehicleInlineShock*)wheel->primaryAux)->Retract(lastStepTime * 0.25f, wheel);
-        else if (wheel->secondaryAux)
-            ((VehicleRotatingShock*)wheel->secondaryAux)->Retract(lastStepTime * 0.25f, wheel);
+        if (wheel->inlineShock)
+            wheel->inlineShock->Retract(lastStepTime * 0.25f, (const ShockCarrier*)wheel);
+        else if (wheel->rotatingShock)
+            wheel->rotatingShock->Retract(lastStepTime * 0.25f, (const ShockCarrier*)wheel);
         ((Tire*)wheel)->UpdateSuspensionProbe(terrain, (const CollisionVec3*)&position, savedPitch,
                                               savedSinRoll, savedYaw,
                                               (const CollisionVec3*)&savedForward,
                                               (const CollisionVec3*)&savedUp, (TireNode*)poseNode);
         if (!wheel->inContact) {
-            if (wheel->primaryAux)
-                ((VehicleInlineShock*)wheel->primaryAux)->Retract(lastStepTime * 0.75f, wheel);
-            else if (wheel->secondaryAux)
-                ((VehicleRotatingShock*)wheel->secondaryAux)->Retract(lastStepTime * 0.75f, wheel);
+            if (wheel->inlineShock)
+                wheel->inlineShock->Retract(lastStepTime * 0.75f, (const ShockCarrier*)wheel);
+            else if (wheel->rotatingShock)
+                wheel->rotatingShock->Retract(lastStepTime * 0.75f, (const ShockCarrier*)wheel);
             ((Tire*)wheel)->UpdateSuspensionProbe(terrain, (const CollisionVec3*)&position, savedPitch,
                                                   savedSinRoll, savedYaw,
                                                   (const CollisionVec3*)&savedForward,
                                                   (const CollisionVec3*)&savedUp, (TireNode*)poseNode);
-        } else if (wheel->primaryAux) {
-            ((VehicleShock*)wheel->primaryAux)->ClearForces();
-        } else if (wheel->secondaryAux) {
-            ((VehicleShock*)wheel->secondaryAux)->ClearForces();
+        } else if (wheel->inlineShock) {
+            wheel->inlineShock->Shock::ClearForces();
+        } else if (wheel->rotatingShock) {
+            wheel->rotatingShock->Shock::ClearForces();
         }
     }
     for (i = 0; i < wheelCount; i++) {
@@ -1654,7 +1657,7 @@ void Vehicle::ApplyShockDamping(float* speed)
     for (int i = 0; i < wheelCount; i++) {
         VehicleWheel* wheel = wheelList[i];
         if (wheel->shockEngaged) {
-            VehicleShock* shock = (VehicleShock*)(wheel->primaryAux ? wheel->primaryAux : wheel->secondaryAux);
+            Shock* shock = wheel->inlineShock ? (Shock*)wheel->inlineShock : (Shock*)wheel->rotatingShock;
             if (shock)
                 shock->ApplyDamping(wheel->loadWeight, suspensionMass, lastStepTime, speed);
         }
@@ -1716,6 +1719,19 @@ static inline Vec3 VehProjectFirst(const Vec3& v, const Vec3& onto)
     return *Vec3ScaleCall(&r, &onto, Vec3DotCall(&v, &onto) / Vec3DotCall(&onto, &onto));
 }
 
+// The three Shock fields ApplyShockForces reads (Suspension.h names and offsets).  Read through
+// InlineShock/RotatingShock (or Shock), the body grows past VC6's inline budget and calls
+// VehVec3EqualInline out of line instead of expanding it as retail does; a plain struct
+// keeps it exact.  Folding ShockVec3 into Vec3 does not change that (measured 2026-11-30).
+struct ShockForceView {
+    char pad_0x00[0x58];
+    Vec3 spring;          // +0x58 Shock::spring
+    char pad_0x64[0x10];
+    Vec3 displacement;    // +0x74 Shock::displacement
+    char pad_0x80[0x14];
+    float impulseScale;   // +0x94 Shock::impulseScale
+};
+
 // 0x00529450: folds each wheel's shock forces into the accumulators.  For a wheel with a
 // shock (primary first, else the rotating one) the spring force projected on the ground
 // normal, scaled by leanCos, becomes scratchVector; a pending displacement impulse
@@ -1728,30 +1744,30 @@ void Vehicle::ApplyShockForces(Vec3* force, Vec3* localTorque)
         VehicleWheel* wheel = wheelList[i];
         if (!wheel->shockEngaged || wheel->pointInContact)
             continue;
-        if (wheel->primaryAux) {
-            Vec3 springForce = VehProjectFirst(((VehicleShock*)wheel->primaryAux)->spring,
+        if (wheel->inlineShock) {
+            Vec3 springForce = VehProjectFirst(((ShockForceView*)wheel->inlineShock)->spring,
                                                wheel->groundNormal);
             scratchVector = springForce * leanCos;
-            if (((VehicleShock*)wheel->primaryAux)->impulseScale != 0.0f) {
-                Vec3 shockImpulse = ((VehicleShock*)wheel->primaryAux)->impulseScale
-                         * ((VehicleShock*)wheel->primaryAux)->displacement;
+            if (((ShockForceView*)wheel->inlineShock)->impulseScale != 0.0f) {
+                Vec3 shockImpulse = ((ShockForceView*)wheel->inlineShock)->impulseScale
+                         * ((ShockForceView*)wheel->inlineShock)->displacement;
                 Vec3 verticalImpulse = VehProjectTail(shockImpulse, kVec3YAxis);
                 scratchVector2 = VehScaleCtorCall(verticalImpulse, leanCos);
                 *force += scratchVector2;
-                ((VehicleShock*)wheel->primaryAux)->impulseScale = 0.0f;
+                ((ShockForceView*)wheel->inlineShock)->impulseScale = 0.0f;
             }
-        } else if (wheel->secondaryAux) {
-            Vec3 springForce = VehProjectTail(((VehicleShock*)wheel->secondaryAux)->spring,
+        } else if (wheel->rotatingShock) {
+            Vec3 springForce = VehProjectTail(((ShockForceView*)wheel->rotatingShock)->spring,
                                               wheel->groundNormal);
             scratchVector = VehScaleCtorCall(springForce, leanCos);
-            if (((VehicleShock*)wheel->secondaryAux)->impulseScale != 0.0f) {
-                Vec3 shockImpulse = VehScaleCtorCall(((VehicleShock*)wheel->secondaryAux)->displacement,
-                                          ((VehicleShock*)wheel->secondaryAux)->impulseScale);
+            if (((ShockForceView*)wheel->rotatingShock)->impulseScale != 0.0f) {
+                Vec3 shockImpulse = VehScaleCtorCall(((ShockForceView*)wheel->rotatingShock)->displacement,
+                                          ((ShockForceView*)wheel->rotatingShock)->impulseScale);
                 Vec3 verticalImpulse = VehProjectTail(shockImpulse, kVec3YAxis);
                 Vec3& impulse = scratchVector2;
                 impulse = VehScaleCtorCall(verticalImpulse, leanCos);
                 *force += impulse;   // through the reference: loads impulse.x first (byte-exact)
-                ((VehicleShock*)wheel->secondaryAux)->impulseScale = 0.0f;
+                ((ShockForceView*)wheel->rotatingShock)->impulseScale = 0.0f;
             }
         }
         wheel->appliedShare += scratchVector;
@@ -1779,11 +1795,11 @@ void Vehicle::UpdateWheelsInContact()
             wheel->UpdateShock(lastStepTime, (unsigned char)pointsTouching, crashState, linearSpeed, &velocity, &savedForward);
             if (wheel->pointInContact)
                 wheelPointInContact = 1;
-        } else if (wheel->primaryAux) {
-            VehicleShock* shock = (VehicleShock*)wheel->primaryAux;
+        } else if (wheel->inlineShock) {
+            InlineShock* shock = wheel->inlineShock;
             shock->prevLength = shock->clearedLength;
         } else {
-            VehicleShock* shock = (VehicleShock*)wheel->secondaryAux;
+            RotatingShock* shock = wheel->rotatingShock;
             if (shock)
                 shock->prevLength = shock->clearedLength;
         }

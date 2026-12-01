@@ -17,9 +17,9 @@ const ShockVec3 kShockAxisZ = ShockVec3(0.0f, 0.0f, 1.0f);
 // Shock
 // ---------------------------------------------------------------------------
 
-Shock::Shock(void* name, int root, float stiffnessMin_, float stiffnessMax_, float dampingRatio_,
+Shock::Shock(const char* name, SoultreeObject* root, float stiffnessMin_, float stiffnessMax_, float dampingRatio_,
              float speedThreshold_, float retractScale_)
-    : MovingPart((const char*)name, (SoultreeObject*)root, 0)
+    : MovingPart(name, root, 0)
 {
     stiffnessMin = stiffnessMin_;
     stiffnessMax = stiffnessMax_;
@@ -75,7 +75,7 @@ void Shock::ClearForces()
     velocity = kShockZero;
 }
 
-void Shock::ApplyDamping(float loadWeight, float massFactor, float dt, float speedOut)
+void Shock::ApplyDamping(float loadWeight, float massFactor, float dt, float* speedOut)
 {
     float stiffness = stiffnessMin + (stiffnessMax - stiffnessMin) * ratio;
     float mass = loadWeight * massFactor;
@@ -97,7 +97,7 @@ void Shock::ApplyDamping(float loadWeight, float massFactor, float dt, float spe
 // InlineShock
 // ---------------------------------------------------------------------------
 
-InlineShock::InlineShock(void* name, int root, ShockNode* anchorNode_, float minLength_, float stiffnessMin_,
+InlineShock::InlineShock(const char* name, SoultreeObject* root, ShockNode* anchorNode_, float minLength_, float stiffnessMin_,
                          float stiffnessMax_, float dampingRatio_, float speedThreshold_, float retractScale_)
     : Shock(name, root, stiffnessMin_, stiffnessMax_, dampingRatio_, speedThreshold_, retractScale_)
 {
@@ -227,7 +227,7 @@ void InlineShock::SolveContact(float dt, const ShockVec3* offset, const ShockVec
     *outActive = 1;
 }
 
-RotatingShock::RotatingShock(void* name, int root, float maxAngle_, float armLength_, float stiffnessMin_,
+RotatingShock::RotatingShock(const char* name, SoultreeObject* root, float maxAngle_, float armLength_, float stiffnessMin_,
                              float stiffnessMax_, float dampingRatio_, float speedThreshold_,
                              float retractScale_, int axisId_, const ShockVec3* axisOverride)
     : Shock(name, root, stiffnessMin_, stiffnessMax_, dampingRatio_, speedThreshold_, retractScale_)

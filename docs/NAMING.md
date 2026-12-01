@@ -5789,3 +5789,40 @@ Reproduce: `git apply` the fold, fix `config/game_build.json` link aliases
 `??0CollisionVec3Call@@QAE@MMM@Z`), drop the `??0CollisionVec3` bindings, run
 `tools/build_game.py`, then `tools/linked_accuracy.py --build <dir> --retail
 "$MCM2_EXE" --out <dir>` and compare `report.json` scores by `retail_va`.
+
+## Vehicle shock views retired (2026-11-30)
+
+Vehicle.h's VehicleShock, VehicleInlineShock and VehicleRotatingShock views
+are gone. Bike, Vehicle and VehicleWheelAttachment now use Suspension.h's
+Shock, InlineShock and RotatingShock. The whole-build `linked_accuracy`
+scores, aligned and strict, are unchanged (885820 / 849393 exact bytes).
+
+- VehicleWheel `primaryAux` (+0x2b0) / `secondaryAux` (+0x2ac) become
+  `InlineShock* inlineShock` / `RotatingShock* rotatingShock`, Tire.h's names
+  for the same offsets (tier 2).
+- The Shock, InlineShock and RotatingShock constructors take
+  `const char* name, SoultreeObject* root`, the types they forward to
+  MovingPart. `Shock::ApplyDamping`'s fourth parameter is `float* speedOut`
+  (Vehicle passes a pointer; the body never reads it). Only manglings
+  change; six link aliases are gone.
+- RotatingShock `maxAngle` (+0xc0) replaces the view's `swingAngle` in Bike's
+  loader.
+- PlaceWheels calls `Shock::ClearForces()` qualified, as Shock.cpp already
+  does (retail calls 0x004f9c70 directly).
+
+Two places keep a narrower form, both measured:
+
+- `Vehicle::AddWheel` keeps `int` shock parameters. Typing them needs two
+  forward declarations in VehicleCore.h, and BikeRace::CreateRacers drops
+  13400 -> 13394 strict bytes (the declaration-count window).
+- `Vehicle::ApplyShockForces` reads `spring`, `displacement` and
+  `impulseScale` through a file-local plain struct, ShockForceView. Through
+  InlineShock/RotatingShock, through `Shock*`, or with `(const Vec3&)` casts,
+  the body calls VehVec3EqualInline out of line instead of expanding it
+  (1415 strict bytes -> 121 or 612).
+
+ShockVec3 -> Vec3 fold, measured and not applied: it needs a member
+`Vec3::LengthSquared()` (RotatingShock::SolveContact loses 6 bytes with a
+free function). The member shifts CreateRacers (aligned 1.000 -> 0.999) and
+ProCircuitProcs AddCircuitRow (strict 1.000 -> 0.996) through the window, and it
+does not make ApplyShockForces exact without the view.

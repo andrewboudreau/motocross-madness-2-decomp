@@ -8,16 +8,16 @@
 #include "../krusty2/core/SoultreeObject.h"
 #include <float.h>
 
-// 0x00515660, complete 195 bytes. The attachments are the wheel's InlineShock (primaryAux)
-// and RotatingShock (secondaryAux), Tire.h's inlineShock and rotatingShock.
+// 0x00515660, complete 195 bytes. The attachment is the wheel's InlineShock, else its
+// RotatingShock.
 void VehicleWheel::UpdateAttachment()
 {
-    if (InlineShock* slider = (InlineShock*)primaryAux) {
+    if (InlineShock* slider = inlineShock) {
         float offset = -slider->length;
         slider->node->SetPositionVec3(Vec3(offset * slider->axis.x,
                                            offset * slider->axis.y,
                                            offset * slider->axis.z));
-    } else if (RotatingShock* hinge = (RotatingShock*)secondaryAux) {
+    } else if (RotatingShock* hinge = rotatingShock) {
         float angle = hinge->length / hinge->armLength;
         if (_finite(angle)) {
             hinge->node->SetLocalMatrix(&hinge->matrix);
