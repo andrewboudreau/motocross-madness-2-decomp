@@ -5748,3 +5748,44 @@ removes the `struct VehicleWheelAux;` forward declaration from VehicleCore.h,
 and that declaration-count shift moves BikeRace::CreateRacers from 13400 to
 13394. Adding an unrelated declaration back would only pad the count, so the
 view and its two casts in Bike.cpp and Vehicle.cpp remain.
+
+## CollisionVec3 fold measured, not applied (2026-11-30)
+
+CollisionVec3 (collision/CollisionTypes.h, plus a member-only copy in
+PlacementQueries.cpp) has Vec3's layout, but two traits differ: its
+three-float constructor is declared only, so every construction calls
+0x00404e60 out of line, and its `-`, `+` and `* s` operators store the
+members into a local instead of returning through the constructor.
+
+Each variant was scored over the whole build with `tools/linked_accuracy.py`
+(2837 bound functions) and compared with 6e20a994:
+
+| Variant | Functions down / up | Exact bytes (aligned) |
+| --- | --- | --- |
+| Baseline 6e20a994 | - | 885820 |
+| Full fold: `CollisionVec3` -> `Vec3`, Vec3Ops.h operators, link aliases retargeted | 14 / 0 | 868067 |
+| A: CollisionVec3 kept, constructor made inline | 8 / 0 | 869618 |
+| B: CollisionVec3 kept, operators return through the constructor | 12 / 0 | 879959 |
+
+- **A** loses UpdateRelativeMotion (0x0043a640, 1.000 -> 0.792), which calls
+  0x00404e60 directly in retail. It also loses Render3D, HullVsHullSwept,
+  HullVsModel, three Tire functions and CreateRacers, which moves 6 bytes
+  through the declaration window.
+- **B** loses HullVsSphere, HullVsCapsule, ModelVsSphere, ModelVsCapsule,
+  CapsuleTouchesObject, CollisionRejectFrom, ApplyDrive, both
+  SoultreeRefresh/MergeContacts and three others. These functions inline the
+  member-store bodies with no constructor call.
+- The full fold's six extra losses come from B's operator shape (UpdateModelBounds,
+  ApplyContactImpulse and others).
+
+The retail bytes need both traits, and Vec3's own users need the opposite
+operator shape (Vec3Ops.h). So the type stays separate, and the shared
+0x00404e60 body still does not identify it with the other `*Vec3Call` views
+(VECTOR_CONSTRUCTORS.md). Whether the original source had one vector type
+with different headers is unproven (tier 3).
+
+Reproduce: `git apply` the fold, fix `config/game_build.json` link aliases
+(`UCollisionVec3@@` -> `UVec3@@`; `??0CollisionVec3@@QAE@MMM@Z` targets become
+`??0CollisionVec3Call@@QAE@MMM@Z`), drop the `??0CollisionVec3` bindings, run
+`tools/build_game.py`, then `tools/linked_accuracy.py --build <dir> --retail
+"$MCM2_EXE" --out <dir>` and compare `report.json` scores by `retail_va`.
