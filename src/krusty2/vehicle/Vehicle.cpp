@@ -145,7 +145,7 @@ Vehicle::Vehicle(int flags) : GameObject(1), SoultreePhysicsCharacter(flags)
     inverseLoadMass = 1.0f;
     loadWeight = 0;
     engineState = 0;
-    auxWheelCount = 0;
+    drivenWheelCount = 0;
     steerState = 0;
     verticalAccelSmoother = 0;
     forwardAccelSmoother = 0;
@@ -234,7 +234,7 @@ void Vehicle::ResetWheelContacts()
         wheel->inContact = 0;
         wheel->tangentCos = 0.0f;
         wheel->shockExtending = 0;
-        wheel->sceneNode->GetPositionIn(0, &wheel->nodePosition);
+        wheel->sceneNode->GetPositionIn(0, &wheel->wheelCenter);
         wheel->contactState = 0;
         wheel->frictionDirection = kVec3Zero;
         wheel->rotationalVelocity = kVec3Zero;
@@ -285,18 +285,18 @@ int Vehicle::AddLateTicker(VehicleTicker* t)
 // typing them needs two forward declarations in VehicleCore.h, which moves BikeRace::CreateRacers
 // (13400 -> 13394 strict bytes, the declaration-count window; measured 2026-11-30).
 int Vehicle::AddWheel(VehicleWheel* wheel, int contactThreshold, int inlineShock, int rotatingShock,
-                      VehicleWheelAux* aux)
+                      VehicleWheelAux* engine)
 {
     if (wheelCount < wheelCapacity) {
         wheel->inlineShock = (InlineShock*)inlineShock;
         wheel->rotatingShock = (RotatingShock*)rotatingShock;
-        wheel->aux = aux;
+        wheel->engine = (EngineGearbox*)engine;
         wheelList[wheelCount] = wheel;
         void* contact = wheel ? &wheel->contactPoint : 0;
         VehAddContact(collisionPointCapacity, collisionPoints, contactThreshold, &collisionPointCount, contact);
         wheelCount++;
-        if (aux)
-            auxWheelCount++;
+        if (engine)
+            drivenWheelCount++;
         return 1;
     }
     return 0;
@@ -839,7 +839,7 @@ int Vehicle::ResetToPlacement(const Vec3* newPosition, const Vec3* newForward, c
     SettleBodyToWheels((Vec3*)settleUp, keepPlacement);
     for (int i = 0; i < wheelCount; i++) {
         VehicleWheel* wheel = wheelList[i];
-        wheel->sceneNode->GetPositionIn(0, &wheel->nodePosition);
+        wheel->sceneNode->GetPositionIn(0, &wheel->wheelCenter);
     }
     centerNode->GetPositionIn(0, &centerOfMass);
     ApplyRestPose();
@@ -902,15 +902,15 @@ Vec3* Vehicle::ComputeRotationPivot(Vec3* out, float slideAngle)
 {
     if (!airborne && !pointsTouching && wheelsInContact <= 2) {
         if (wheelsInContact == 2) {
-            // driven has the aux (drive) object, other is the remaining wheel
+            // driven has the engine (drive) object, other is the remaining wheel
             VehicleWheel* driven;
             VehicleWheel* other = secondaryWheel;
-            if (other->aux) {
+            if (other->engine) {
                 driven = other;
                 other = primaryWheel;
             } else {
                 driven = primaryWheel;
-                if (!driven->aux) {
+                if (!driven->engine) {
                     *out = rotationPivot;
                     return out;
                 }
@@ -1822,10 +1822,10 @@ void Vehicle::UpdateWheelDriveForces()
     for (int i = 0; i < wheelCount; i++) {
         VehicleWheel* wheel = wheelList[i];
         if (wheel->inContact) {
-            if (wheel->aux) {
+            if (wheel->engine) {
                 float speed = linearSpeed;
                 float scale = driveForceScale;
-                reinterpret_cast<EngineGearbox*>(wheel->aux)->DriveForce(
+                wheel->engine->DriveForce(
                     speed, reinterpret_cast<const Vector3*>(&wheel->rollDirection), scale, backingUp, 100.0f,
                     reinterpret_cast<Vector3*>(&wheel->driveForce), &wheel->driveMagnitude);
             }
@@ -1847,7 +1847,7 @@ void Vehicle::AccumulateWheelContacts(Vec3* force, Vec3* localTorque, float torq
                     localTorque->z = torqueScale * localTorque->z;
                     wheel->contactState = 0;
                 }
-                if (wheel->aux) {
+                if (wheel->engine) {
                     *force += wheel->driveForce;
                     scratchVector2 = ComputeDriveTorque(&wheel->relativePosition, &wheel->driveForce);
                     scratchVector = modelNode->WorldToLocalDirection(scratchVector2);
@@ -1889,7 +1889,7 @@ void Vehicle::UpdateContactEffect(SoultreeAttachment* attachment)
     int i = 0;
     if (wheelCount > 0) do {
         VehicleWheel* wheel = wheelList[i];
-        if (wheel->aux && wheel->inContact && !wheel->impactPosted &&
+        if (wheel->engine && wheel->inContact && !wheel->impactPosted &&
             (!track || ((VehicleMaterialSet*)track)->environment[0x400 + wheel->surfaceMaterial])) {
             wheel->impactPosted = 1;
             float intensity = wheel->driveShareComplement * 20.0f;
@@ -1930,7 +1930,7 @@ void Vehicle::UpdateSlideEffect(SoultreeAttachment* attachment)
     int i = 0;
     if (wheelCount > 0) do {
         VehicleWheel* wheel = wheelList[i];
-        if (wheel->aux && wheel->inContact && !wheel->slidePosted &&
+        if (wheel->engine && wheel->inContact && !wheel->slidePosted &&
             (!track || ((VehicleMaterialSet*)track)->environment[0x408 + wheel->surfaceMaterial])) {
             if (!(wheel->driveShare < 0.95f))
                 return;
@@ -1972,7 +1972,7 @@ void Vehicle::UpdateScrapeEffect(SoultreeAttachment* attachment)
     int i;
     for (i = 0; i < wheelCount; i++) {
         VehicleWheel* wheel = wheelList[i];
-        if (wheel->aux && wheel->inContact && !wheel->scrapePosted) {
+        if (wheel->engine && wheel->inContact && !wheel->scrapePosted) {
             if (!(wheel->driveShare < 0.95f))
                 return;
             wheel->scrapePosted = 1;

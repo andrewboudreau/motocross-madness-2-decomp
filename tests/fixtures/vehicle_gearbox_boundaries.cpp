@@ -11,9 +11,7 @@ CHECK(engine_size, sizeof(EngineGearbox) == 0x1e4);
 CHECK(shift_timer, offsetof(EngineGearbox, shiftTimer) == 0x0c);
 CHECK(up_shift_rpm, offsetof(EngineGearbox, upShiftRpm) == 0x78);
 CHECK(engine_state, offsetof(Vehicle, engineState) == 0x480);
-CHECK(aux_field8c, offsetof(VehicleWheelAux, throttleTimeScale) == offsetof(EngineGearbox, throttleTimeScale));
-CHECK(aux_field90, offsetof(VehicleWheelAux, gearCount) == offsetof(EngineGearbox, gearCount));
-CHECK(vehicle_aux, offsetof(VehicleWheel, aux) == 0x2a8);
+CHECK(vehicle_aux, offsetof(VehicleWheel, engine) == 0x2a8);
 CHECK(bike_aux, offsetof(Tire, engine) == 0x2a8);
 CHECK(vehicle_magnitude, offsetof(VehicleWheel, driveMagnitude) == 0x280);
 CHECK(bike_magnitude, offsetof(Tire, driveMagnitude) == 0x280);
@@ -46,11 +44,11 @@ int main() {
         union { double align; unsigned char bytes[sizeof(VehicleWheel)]; } storage;
         VehicleWheel* wheel = reinterpret_cast<VehicleWheel*>(storage.bytes);
         memset(storage.bytes, 0x5a, sizeof(storage.bytes));
-        wheel->aux = reinterpret_cast<VehicleWheelAux*>(&engine);
+        wheel->engine = &engine;
         wheel->rollDirection.x = 1.0f; wheel->rollDirection.y = -2.0f; wheel->rollDirection.z = 3.0f;
         engine.driveCut = 1;
         for (int reverse = 0; reverse < 2; ++reverse) {
-            reinterpret_cast<EngineGearbox*>(wheel->aux)->DriveForce(1.0f,
+            wheel->engine->DriveForce(1.0f,
                 reinterpret_cast<const Vector3*>(&wheel->rollDirection), 0.5f, (char)reverse, 100.0f,
                 reinterpret_cast<Vector3*>(&wheel->driveForce), &wheel->driveMagnitude);
             if (wheel->driveMagnitude != (reverse ? 100.0f : 0.0f)) return 3;

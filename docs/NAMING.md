@@ -5826,3 +5826,25 @@ ShockVec3 -> Vec3 fold, measured and not applied: it needs a member
 free function). The member shifts CreateRacers (aligned 1.000 -> 0.999) and
 ProCircuitProcs AddCircuitRow (strict 1.000 -> 0.996) through the window, and it
 does not make ApplyShockForces exact without the view.
+
+## VehicleWheel engine and wheelCenter (2026-12-01)
+
+VehicleWheel now uses Tire.h's names for two more offsets (tier 2, same
+offset and same use in both declarations):
+
+- `aux` (+0x2a8) -> `EngineGearbox* engine`. The VehicleWheelAux view
+  struct and the `reinterpret_cast` before `DriveForce` are gone. Only the
+  opaque `struct VehicleWheelAux;` forward declaration stays in
+  VehicleCore.h, as AddWheel's parameter type: removing it costs
+  CreateRacers 6 bytes (see above).
+- `nodePosition` (+0x200) -> `wheelCenter`.
+- Vehicle `auxWheelCount` (+0x56c) -> `drivenWheelCount`: AddWheel counts
+  the wheels added with an engine, and VehicleCamera's slot 35 uses it to
+  pick the first driven wheel.
+
+Whole-build `linked_accuracy` is unchanged (885820 / 849393). The remaining
+VehicleWheel/Tire names differ only where VehicleWheel has a pad. Retiring
+VehicleWheel for Tire is blocked by the vector types: Tire's fields are
+CollisionVec3, which does not fold into Vec3 ("CollisionVec3 fold
+measured"), and Vehicle.cpp would need casts like the ones that cost
+ApplyShockForces its inline expansion.

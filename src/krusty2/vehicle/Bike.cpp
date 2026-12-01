@@ -1686,7 +1686,7 @@ static inline float BikeDotZ(const Vec3& a, const Vec3& b)
 // product. 1671 -> 2080 and retail's 2272 bytes. In the left-contact-only arm `driven = 1`
 // comes before the subtraction (retail sets ebx ahead of the call), 2112.
 // Behaviour (tools/emu_cases/bike_steer_torque.py): both left-contact arms store
-// point - nodePosition into `offset` (frame +0x20) and dot `base` (+0x38), like the right
+// point - wheelCenter into `offset` (frame +0x20) and dot `base` (+0x38), like the right
 // arms; the earlier `torque = ...; dot(torque)` reading differed in 140/600 runs. The row goes
 // 92.50% -> 91.15% (match_one 2084/2272): the push/offset frame slots swap (declaration order inert).
 // Left: the return temporary of the out-of-line operators and base swap slots (retail base

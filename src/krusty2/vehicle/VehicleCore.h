@@ -243,7 +243,7 @@ public:
     VehicleTicker** earlyTickers;  // +0x560 array of objects whose virtual slot 0 is called first by RunTickers; AddEarlyTicker appends to it
     int earlyTickerCapacity;               // +0x564 capacity of earlyTickers
     int earlyTickerCount;               // +0x568 count of earlyTickers
-    int auxWheelCount;               // +0x56c wheels added with an aux object (AddWheel)
+    int drivenWheelCount;            // +0x56c wheels added with an engine (AddWheel)
     int contactTotal;  // +0x570 = touchingPointCount + wheelsInContact (body contacts plus wheels in contact) in slot 7; slot 49 branches on > 0
     Vec3 crashHeading;     // +0x574 horizontal forward (x, 0, z) stored on a crash (Bike slot 100, Vehicle::CheckCrash) and by the Bike and KrustyBike loaders (no reader decoded)
     float maxLeanAngle;  // +0x580 Bike clamps the target lean to +-maxLeanAngle

@@ -207,14 +207,11 @@ class Vehicle;
 struct VehicleWheel;
 class InlineShock;
 class RotatingShock;
-// Object at VehicleWheel+0x2a8: Bike's loader passes engineState (the EngineGearbox) for driven
-// wheels. It stays a view: retyping VehicleWheel::aux and AddWheel drops a forward declaration
-// from VehicleCore.h, and that declaration-count shift costs BikeRace::CreateRacers 6 bytes.
-struct VehicleWheelAux {             // object at VehicleWheel+0x2a8 (provisional view)
-    char pad_0x00[0x8C];
-    float throttleTimeScale;         // +0x8c EngineGearbox throttleTimeScale (GearRatios.h)
-    int gearCount;                   // +0x90 EngineGearbox gearCount
-};
+// VehicleWheel+0x2a8 is Tire.h's engine, the EngineGearbox (GearRatios.h) Bike's loader passes for
+// driven wheels.  Vehicle::AddWheel still takes it as the opaque VehicleWheelAux* declared in
+// VehicleCore.h: dropping that forward declaration costs BikeRace::CreateRacers 6 bytes (the
+// declaration-count window).
+class EngineGearbox;
 // The wheel's collision point (VehicleWheel+0xb8, the CollisionPoint base of Tire): only its
 // virtual slot 1 (friction update) is called here, by ApplyWheelDriveAndFriction.  Provisional view.
 struct VehicleContactPoint {
@@ -268,7 +265,7 @@ struct VehicleWheel {
     char pad_0x1E4[4];
     Vec3 slipVector;                 // +0x1e8 Tire.h slipVector (UpdateContactPatch)
     char pad_0x1F4[0xC];
-    Vec3 nodePosition;                // +0x200 wheel node position (written by slot 33)
+    Vec3 wheelCenter;                 // +0x200 Tire.h wheelCenter: world position of the wheel node (slot 33, UpdateSuspensionProbe)
     char pad_0x20C[0x1C];
     float bodyPositionY;  // +0x228 y of Tire.h bodyPosition (+0x224, UpdateSuspensionProbe's position argument); SettleBodyToWheels measures the body height from it
     char pad_0x22C[4];
@@ -293,7 +290,7 @@ struct VehicleWheel {
     float rampLevel;               // +0x29c 0 selects a flag passed to slot 77 (slot 83)
     float driveStrength;           // +0x2a0 Tire.h ctor arg a10, read by 0x00514170; ApplyWheelDriveAndFriction counts the in-contact wheels where it is nonzero
     float leanCos;                 // +0x2a4 Tire.h leanCos
-    VehicleWheelAux* aux;          // +0x2a8 Tire.h engine (the EngineGearbox)
+    EngineGearbox* engine;         // +0x2a8 Tire.h engine; set only on driven wheels
     RotatingShock* rotatingShock;  // +0x2ac Tire.h rotatingShock; used when inlineShock is null
     InlineShock* inlineShock;      // +0x2b0 Tire.h inlineShock; AddWheel stores it, the shock passes are tried on it first
     char pad_0x2B4[0x4];

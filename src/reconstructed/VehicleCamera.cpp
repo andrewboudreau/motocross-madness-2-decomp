@@ -296,7 +296,7 @@ static inline float ClimbScale(float y, float length, float value) {
 // vehicle has any (+0x56c), else the first wheel. The wheels are Tires
 // (Bike's loader reads them as `(Tire*)wheelList[i]`).
 static inline Tire* PickCameraWheel(Vehicle* vehicle) {
-    if (vehicle->auxWheelCount) {
+    if (vehicle->drivenWheelCount) {
         for (int i = 0; i < vehicle->wheelCount; i++) {
             if (((Tire*)vehicle->wheelList[i])->engine)
                 return (Tire*)vehicle->wheelList[i];
