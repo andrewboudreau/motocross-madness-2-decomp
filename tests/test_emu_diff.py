@@ -368,22 +368,20 @@ PRE_FIX_SHAPES = [
        '                                    direction.z * group->normals[v].z + 1.0f) * 0.5f;\n')], 30),
     ('soultree_draw_current_lod',
      [('                        Vector3 worldNormal;\n'
-       '                        worldNormal.x = normal.x * world->m[0][0] + normal.y * world->m[1][0] + normal.z * world->m[2][0];\n'
-       '                        worldNormal.y = normal.x * world->m[0][1] + normal.y * world->m[1][1] + normal.z * world->m[2][1];\n'
-       '                        worldNormal.z = normal.x * world->m[0][2] + normal.y * world->m[1][2] + normal.z * world->m[2][2];\n',
+       '                        worldNormal.x = (normal.z * world->m[2][0] + normal.y * world->m[1][0]) + normal.x * world->m[0][0];\n'
+       '                        worldNormal.y = (normal.x * world->m[0][1] + normal.z * world->m[2][1]) + normal.y * world->m[1][1];\n'
+       '                        worldNormal.z = (normal.x * world->m[0][2] + normal.z * world->m[2][2]) + normal.y * world->m[1][2];\n',
        '                        Vector3 worldNormal(\n'
        '                            normal.x * world->m[0][0] + normal.y * world->m[1][0] + normal.z * world->m[2][0],\n'
        '                            normal.x * world->m[0][1] + normal.y * world->m[1][1] + normal.z * world->m[2][1],\n'
        '                            normal.x * world->m[0][2] + normal.y * world->m[1][2] + normal.z * world->m[2][2]);\n'),
       ('float facing = (direction.x * worldNormal.x + direction.y * worldNormal.y)\n',
        'float facing = direction.x * worldNormal.x + direction.y * worldNormal.y\n')], 30),
-    ('soultree_draw_current_lod',
-     [('(normal.x * world->m[0][0] + normal.z * world->m[2][0]) + normal.y * world->m[1][0],\n'
-       '                            (normal.y * world->m[1][1] + normal.z * world->m[2][1]) + normal.x * world->m[0][1],\n'
-       '                            (normal.y * world->m[1][2] + normal.z * world->m[2][2]) + normal.x * world->m[0][2]);\n',
-       'normal.x * world->m[0][0] + normal.z * world->m[2][0] + normal.y * world->m[1][0],\n'
-       '                            normal.x * world->m[0][1] + normal.y * world->m[1][1] + normal.z * world->m[2][1],\n'
-       '                            normal.x * world->m[0][2] + normal.y * world->m[1][2] + normal.z * world->m[2][2]);\n')], 80),
+    # Mode 5's grouped world normal had an entry here (flat sums, 2 of 80 differed). Since the
+    # per-component ring/lines copies and `direction = Normalized(around)` (296ffff7) the flat
+    # form no longer differs in emulation (0 of 400, seeds 1..5), so the entry could not fail.
+    # The grouping is still byte evidence (strict 2288 against 2285 flat) and the
+    # DrawCurrentLod digest pin in tests/fixtures/soultree_hierarchy_partials.json guards it.
     ('soultree_draw_current_lod',
      [('float dz = target.z - position.z;\n', 'float dy = target.y - position.y;\n'
        '                        float dz = target.z - position.z;\n'),
