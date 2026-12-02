@@ -13,6 +13,7 @@
 #include "DebugAlloc.h"
 #include "MatrixUtil.h"
 #include "../krusty2/math/FloatToIntFistp.h"
+#include "../krusty2/math/Vec3Ops.h"
 #include <math.h>
 #include <stdio.h>
 extern "C" void __stdcall OutputDebugStringA(const char*);
@@ -176,9 +177,23 @@ static inline float GridMax(float a, float b)
     return a > b ? a : b;
 }
 
-// 0x00483d40 (GridNode slot 1). Not exact (4140 bytes; retail rounds the four
-// midpoint cell indices with the inline-asm fistp helper, which also gives it its
-// ebp frame; docs/GRIDDRAW.md forms tried)
+// 0x00483d40 (GridNode slot 1). Not exact: strict 626/4140, aligned 1296/1387
+// (was 165, 1218). Retail rounds the four midpoint cell indices with the
+// inline-asm fistp helper, which also gives it its ebp frame. Forms read from the
+// bytes (docs/GRIDDRAW.md has the measurements and the forms tried):
+// - the crossing loops are `while ((x += step) <= p1->x)`: retail tests a copy of
+//   the stepped coordinate (`fld st(0) ; fcomp [p1]`), a `for` gives `fcom`;
+// - the copies of *p0 and *p1 are member by member, like the merge's (retail
+//   loads all three words before the stores; a struct copy interleaves them);
+// - the child slot is read through `children[index]` at each use, as in FindLeaf
+//   (retail keeps &children[index] and reloads the child for the call);
+// - the child's segment is `cross[k] - Vec3(ix * cellSize, iy * cellSize, 0.0f)`:
+//   retail keeps a copy of each offset per call (an `fld st(0)` for x, a stack
+//   copy for y), the trace of an inlined temporary.
+// The first difference is register allocation: retail keeps nx/ny in ebx/edi
+// across the crossing loops and loads p1 into edx in each region; here p1 gets
+// edi. Only removing p1's loop compares, or adding two dummy reads of nx and ny
+// per loop pass, moves it (probes, not source).
 // Intersects the segment p0..p1 with the height field: the crossings with
 // the node's x and y grid lines, merged along the segment, then per cell
 // either the child whose height range the segment reaches or, in a leaf,
@@ -214,7 +229,9 @@ int GridNode::IntersectSegment(Vec3* p0, Vec3* p1, Vec3* out, GridNode** outNode
         float yStep = yPerX * step;
         float zStep = zPerX * step;
         if (x == p0->x) {
-            xCross[0] = *p0;
+            xCross[0].x = p0->x;
+            xCross[0].y = p0->y;
+            xCross[0].z = p0->z;
             nx = 1;
         } else {
             x += step;
@@ -229,7 +246,7 @@ int GridNode::IntersectSegment(Vec3* p0, Vec3* p1, Vec3* out, GridNode** outNode
             }
         }
         if (dx > 0.0f) {
-            for (x += step; x <= p1->x; x += step) {
+            while ((x += step) <= p1->x) {
                 xCross[nx].x = x;
                 y += yStep;
                 xCross[nx].y = y;
@@ -238,7 +255,7 @@ int GridNode::IntersectSegment(Vec3* p0, Vec3* p1, Vec3* out, GridNode** outNode
                 nx++;
             }
         } else if (dx < 0.0f) {
-            for (x += step; x >= p1->x; x += step) {
+            while ((x += step) >= p1->x) {
                 xCross[nx].x = x;
                 y += yStep;
                 xCross[nx].y = y;
@@ -266,7 +283,9 @@ int GridNode::IntersectSegment(Vec3* p0, Vec3* p1, Vec3* out, GridNode** outNode
         float xStep = xPerY * step;
         float zStep = zPerY * step;
         if (y == p0->y) {
-            yCross[0] = *p0;
+            yCross[0].x = p0->x;
+            yCross[0].y = p0->y;
+            yCross[0].z = p0->z;
             ny = 1;
         } else {
             y += step;
@@ -281,7 +300,7 @@ int GridNode::IntersectSegment(Vec3* p0, Vec3* p1, Vec3* out, GridNode** outNode
             }
         }
         if (dy > 0.0f) {
-            for (y += step; y <= p1->y; y += step) {
+            while ((y += step) <= p1->y) {
                 x += xStep;
                 yCross[ny].x = x;
                 yCross[ny].y = y;
@@ -290,7 +309,7 @@ int GridNode::IntersectSegment(Vec3* p0, Vec3* p1, Vec3* out, GridNode** outNode
                 ny++;
             }
         } else if (dy < 0.0f) {
-            for (y += step; y >= p1->y; y += step) {
+            while ((y += step) >= p1->y) {
                 x += xStep;
                 yCross[ny].x = x;
                 yCross[ny].y = y;
@@ -306,7 +325,9 @@ int GridNode::IntersectSegment(Vec3* p0, Vec3* p1, Vec3* out, GridNode** outNode
     int j = 0;
     int k = 0;
     if ((xCross[0].x != p0->x || xCross[0].y != p0->y) && (yCross[0].x != p0->x || yCross[0].y != p0->y)) {
-        cross[0] = *p0;
+        cross[0].x = p0->x;
+        cross[0].y = p0->y;
+        cross[0].z = p0->z;
         k = 1;
         count++;
     }
@@ -362,7 +383,10 @@ int GridNode::IntersectSegment(Vec3* p0, Vec3* p1, Vec3* out, GridNode** outNode
         }
     }
     if (cross[count - 1].x != p1->x || cross[count - 1].y != p1->y) {
-        cross[count++] = *p1;
+        cross[count].x = p1->x;
+        cross[count].y = p1->y;
+        cross[count].z = p1->z;
+        count++;
     }
     if (children) {
         for (k = 0; k < count - 1; k++) {
@@ -378,23 +402,21 @@ int GridNode::IntersectSegment(Vec3* p0, Vec3* p1, Vec3* out, GridNode** outNode
             if (iy == 16) {
                 iy = 15;
             }
-            GridNode* child = children[g_gridRow16[iy] + ix];
-            if (child == 0) {
+            int index = g_gridRow16[iy] + ix;
+            if (children[index] == 0) {
                 continue;
             }
-            if (cross[k].z < child->minHeight && cross[k + 1].z < child->minHeight) {
+            if (cross[k].z < children[index]->minHeight && cross[k + 1].z < children[index]->minHeight) {
                 continue;
             }
-            if (cross[k].z > child->maxHeight && cross[k + 1].z > child->maxHeight) {
+            if (cross[k].z > children[index]->maxHeight && cross[k + 1].z > children[index]->maxHeight) {
                 continue;
             }
-            float ox = ix * cellSize;
-            float oy = iy * cellSize;
             Vec3 a;
             Vec3 b;
-            a = Vec3(cross[k].x - ox, cross[k].y - oy, cross[k].z);
-            b = Vec3(cross[k + 1].x - ox, cross[k + 1].y - oy, cross[k + 1].z);
-            if (child->IntersectSegment(&a, &b, out, outNode, outX, outZ)) {
+            a = cross[k] - Vec3(ix * cellSize, iy * cellSize, 0.0f);
+            b = cross[k + 1] - Vec3(ix * cellSize, iy * cellSize, 0.0f);
+            if (children[index]->IntersectSegment(&a, &b, out, outNode, outX, outZ)) {
                 return 1;
             }
         }

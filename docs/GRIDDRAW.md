@@ -504,11 +504,41 @@ Frame: the helper's asm block gives the EBP frame (it replaced a
 addresses `[cells + idx*8 + disp]` per corner; a cell pointer became `lea` + offsets)
 and out->y is stored before out->z, as retail does (0x484fa4..0x485029).
 Remaining: retail keeps p1 in its argument slot (`mov edx, [ebp+0xc] ; fld st(0) ;
-fcomp [edx]`, the asm helper's register cost) and nx/ny in ebx/edi.
+fcomp [edx]`) and nx/ny in ebx/edi.
 k-scan (s22): compiled behind 0..63 prepended typedefs, 0x00483d40 has the
 same code at every count, so its difference is not a declaration-count
 effect (docs/VC6_OPERAND_ORDER.md section 2).
 ```
+
+Round of 2026-12-01: strict 165 -> 626/4140, aligned 1218 -> 1296/1387
+(registers and displacements normalised: 1336/1387). Emu
+`gridnode_intersect_segment` 0 of 800 at 0x27f/0x7f. Each form was read off
+the bytes; the ablation column is the normalised alignment without it:
+
+| Form | Retail evidence | Without it |
+|---|---|---|
+| `while ((x += step) <= p1->x)` crossing loops | `fadd step ; fld st(0) ; fcomp [p1]` (a `for` gives `fcom`) | 1313 |
+| member-by-member copies of `*p0`, `*p1` (as the merge copies) | three loads, then three stores (0x483e0e, 0x48442a) | 1323 |
+| `children[index]` at each use, FindLeaf's idiom | `lea edx, [slot]` kept, `mov ecx, [edx]` reloads the child for the call (0x4845e0) | 1329 |
+| `cross[k] - Vec3(ix * cellSize, iy * cellSize, 0.0f)` | per call a copy of each offset: `fld st(0)` for x, a stack copy for y (0x48453f, 0x484588) | 1310 |
+
+The first difference is still allocation. Retail gives ebx/edi to nx/ny over
+the crossing loops and loads p1 into edx per region; here p1 gets edi and
+nx/ny are written through to their homes. Probes (not source): replacing all
+eight of p1's compares in the crossing code by a float local flips it to
+retail's prologue, and so do two dummy reads of both nx and ny per loop pass;
+one read, either axis alone, or removing p1's found-block and end-copy uses
+does not. Flat (identical code): nx/ny declaration place, `nx + ny` order,
+`xCross[nx++]`/`nx = nx + 1`/`for (...; nx++)`, a `const Vec3* end = p1`
+(or reference) per axis, `register`, `/Oa /Ow /Ob2 /Oi- /Ox`, the merge as
+`if (i < nx && j < ny) ... else if (i < nx)`. Also tried and not kept:
+reusing the merge's `i`/`j` as the rounding targets (retail's children loop
+rounds into the merge's i/j homes, but the reuse moves the whole frame:
+270/1290), the merge's `i`/`j`/`k` in a block with per-loop `k` (657/1297,
+but drops retail's hoisted `k = 0`), a `GridChildPoint(p, ox, oy)` helper (no
+offset copies), `ox`/`oy` locals with the temporary (no copies), asymmetric
+`k < count - 1` spellings, `(int)`/`<< 2`/`unsigned` forms of the
+`gridX << (level * 4)` output.
 
 ### Node loader `0x0047e600` (exact)
 

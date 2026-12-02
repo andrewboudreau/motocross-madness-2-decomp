@@ -100,8 +100,8 @@ the first divergence.
 
 | Function | Shift-recoverable | Strict | Notes |
 |---|---|---|---|
-| DrawCurrentLod | 2645 | 751/7856 | `this` is in esi in the build, ebx in retail. Dropping `k = 0` was worse (722). |
-| IntersectSegment | 1831 | 165/4140 | Allocation only, so far. |
+| DrawCurrentLod | 2645 | 2288/7856 | Was 751. Per-component vector copies put `this` back in esi. Left: mode 2's facing keeps worldNormal on the x87 stack, mode 8 rereads localVertices, 0x10 bytes of temporaries. See FAR_MISS_TRIAGE row 15. |
+| IntersectSegment | 1831 | 626/4140 | Was 165. Now allocation: retail keeps nx/ny in ebx/edi and p1 in edx per region, the build gives p1 edi. See GRIDDRAW.md. |
 | VisualCue::Tick | 1783 | 390/2816 | The zero register is edi in the build, ebx in retail. The early epilogues are separate. |
 | CarProcedural::Tick | 1582 | 604/2909 | |
 | SimulateAIFrame | 1442 | 2153/4112 | Slot order changes one displacement size at +0x167. |
