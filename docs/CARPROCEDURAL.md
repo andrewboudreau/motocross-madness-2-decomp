@@ -38,9 +38,8 @@ the operator forms, about 30 extra trivial statements (dead code counts,
 retail (ratio 0.78; the tangent temporaries' slots differ). So the original
 caller was about 15% larger in front-end nodes than the decoded code shows,
 or its helpers cheaper; no padded source is kept. Slot 10 `0x0042fd80` (2909 bytes) is the
-other (604/2909 strict in the unit, 580 in the former sample, whose own
-constructor-free `operator-` the unit's constructor form replaces; there 719 of
-retail's 782 instructions aligned, frame 0xdc like retail's): the first update sets
+other (2840/2909 strict, 2909 bytes compiled, 771 of 782 instructions aligned,
+frame 0xdc and every slot as retail's): the first update sets
 a two-point mesh on the sensor collider and the wheel height; each frame it
 wraps `pathTime` with `fmod`, evaluates the path at the look-ahead
 (result named before the subtraction), behind (`-1.0f`) and steering
@@ -48,8 +47,7 @@ wraps `pathTime` with `fmod`, evaluates the path at the look-ahead
 subtract `pathPosition` straight from the call result and keep the offset
 on the x87 stack, `fld t; fsub st(1)` ... `fstp st(0)`), spins the wheels
 (`fmod` by 2 pi), clamps the steering angle to +-30 degrees, queries the
-ground (`0x00507c10`), builds the sensor collider's transform with an
-inline helper taking the world axes by value (`0x00435830`
+ground (`0x00507c10`), builds the sensor collider's transform (`0x00435830`
 `SetTransform`, krusty2's CollisionObject name, as are `SetMeshShape`
 `0x00432ab0`, `UpdatePlacement` `0x00435fb0` and `QueryCollisions`
 `0x00438e70` in CarProcedural.h; the first
@@ -58,16 +56,35 @@ blends the surface normal (the sensor contact's normal is at +0x08,
 retail's `add ecx, 8`), orients the body (`0x004fbd70`) with a target
 built per component and the `0x004fd5c0` offset as a named copy, sets the
 wheels (`0x004b5d00` or sin/cos of the spin) and pushes the body
-collider's hit into its rigid body per component (`* 1.005f`). Left: the
-frame (0xd0 here, 0xdc in retail: the wheel loop's axisA shares a slot
-with the orientation's `flat` and axisB with nothing, here both share with
-the first-update and steering blocks), the steering clamp, which retail
-writes through a memory local (`fst`, `fld; fld` reloads) where VC6 keeps
-the angle on the x87 stack in every helper and branch form tried (2026-11-29
-also: a named `angle` copy, by-value bodies that assign `v` or return early, and
-`if` chains; all 603..605. `const float&` parameters give 664 but re-read
-`[esi + 0x190]` for each use, which retail never does, so not kept), and the
-component/scalar load order of the `back` normalisation and blend.
+collider's hit into its rigid body per component (`* 1.005f`).
+Source forms the bytes single out (2026-12-02, 604 -> 2840):
+- The steering clamp is `CarMin(CarMax(angle, lo), hi)`, the
+  min(max()) idiom of KrustyBike::UpdateRiderPose's crash clamp: the inner
+  result gets a memory home (`fst`, then `fld; fld`) that shares `t`'s slot,
+  and the lower-bound arm is cross-jumped out of line (+0x873). Every
+  single-expression clamp keeps the angle on the x87 stack (603..605;
+  `const float&` parameters give 664 but re-read `[esi + 0x190]`).
+- One `axisZ, axisY` pair at function scope serves the body's
+  `SetAxesPtr` (the flattened back vector) and the wheel loop: retail keeps
+  the body's look axis and the wheels' in one slot and the wheels' up axis
+  alone. A separate `flat` local or block-scoped wheel axes give other slot
+  groups (strict 238..639).
+- The sensor frame is written out in a block, as ObjectPlacement.cpp
+  writes the same basis (forward = Z, up = Y with its dead store, side =
+  Y x Z from the globals), with that unit's d3dvec.inl `operator[]` cross
+  spelling (Z.x loaded before Y.z/Y.y as retail). The by-value inline helper
+  scheduled the axis copies one to three instructions early (2692 -> 2838).
+- `target` per component (retail moves `ground.y` through an integer
+  register) and `CarLength` through `CarDot(v, v)`.
+Left (11 instructions, all positional): operand order of the `back`
+normalisation's x*x/y*y and x product, the blend's y product and the flat
+axis dot's x product, one store of the `back` copy and the `placement` copy
+scheduled earlier. These flip with unrelated edits (the blend's spelling,
+the target's form, CarLength's body) without a form that fixes them all;
+the squared-sum order, a pointer or `*=` normalise, the blend's operand
+order and 0..19 unused locals are flat (a 0..63 typedef prefix was flat at
+2692); writing the y product first gains one byte but computes the products
+out of retail's order, so it is not kept.
 
 **Grid1.cpp** (`0x0047c880..0x0047db5f`). Evidence: the `__FILE__` literal
 at `0x0056c0a0` (xrefs `0x0047c97a`, `0x0047d49b`) and RTTI

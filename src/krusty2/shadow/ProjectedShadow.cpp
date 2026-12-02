@@ -379,20 +379,26 @@ static inline void ShadowMatrixProduct(ShadowMatrix* out, const ShadowMatrix& a,
 }
 static inline float AbsF(float v) { return v < 0.0f ? -v : v; }
 
+// The nine row products go into a 3x3 array (strong inference from retail's homes): retail
+// spills a[0][1]..a[2][2] to 0x68..0x84 in computation order, exactly a float[3][3] based at
+// 0x64 (overlaying the block-scoped projection), and never stores a[0][0], which stays on the
+// x87 stack.  Nine named float products are homed one by one and land in shuffled slots
+// (two of them in the homes of fov and sq).
 static inline void ShadowTransformExtents(ShadowVec3* out, ShadowVec3 h, const D3DIMSoultreeObject* k)
 {
-    float a00 = h.x * k->worldMatrix.m[0][0];
-    float a01 = h.x * k->worldMatrix.m[0][1];
-    float a02 = h.x * k->worldMatrix.m[0][2];
-    float a10 = h.y * k->worldMatrix.m[1][0];
-    float a11 = h.y * k->worldMatrix.m[1][1];
-    float a12 = h.y * k->worldMatrix.m[1][2];
-    float a20 = h.z * k->worldMatrix.m[2][0];
-    float a21 = h.z * k->worldMatrix.m[2][1];
-    float a22 = h.z * k->worldMatrix.m[2][2];
-    out->x = AbsF(a00) + AbsF(a10) + AbsF(a20);
-    out->y = AbsF(a01) + AbsF(a11) + AbsF(a21);
-    out->z = AbsF(a02) + AbsF(a12) + AbsF(a22);
+    float a[3][3];
+    a[0][0] = h.x * k->worldMatrix.m[0][0];
+    a[0][1] = h.x * k->worldMatrix.m[0][1];
+    a[0][2] = h.x * k->worldMatrix.m[0][2];
+    a[1][0] = h.y * k->worldMatrix.m[1][0];
+    a[1][1] = h.y * k->worldMatrix.m[1][1];
+    a[1][2] = h.y * k->worldMatrix.m[1][2];
+    a[2][0] = h.z * k->worldMatrix.m[2][0];
+    a[2][1] = h.z * k->worldMatrix.m[2][1];
+    a[2][2] = h.z * k->worldMatrix.m[2][2];
+    out->x = AbsF(a[0][0]) + AbsF(a[1][0]) + AbsF(a[2][0]);
+    out->y = AbsF(a[0][1]) + AbsF(a[1][1]) + AbsF(a[2][1]);
+    out->z = AbsF(a[0][2]) + AbsF(a[1][2]) + AbsF(a[2][2]);
 }
 
 // 0x004db0d0 (2020 B): recomputes the light-space bounds of all casters and derives the shadow
@@ -406,30 +412,39 @@ static inline void ShadowTransformExtents(ShadowVec3* out, ShadowVec3 h, const D
 // shared epilogue sets eax = 1).  The extents and centre are transformed through out-pointer
 // helpers with by-value inputs, centre/halfExtents, the mode-3 eye and the mode-1 direction are
 // built through by-value temporaries, and the mode-1 normalisation is written out with the
-// out-of-line constructor.  Not exact (211/2020 strict, 1975 B, 558 of 560 instructions aligned,
-// frame 0xc0 exact):
+// out-of-line constructor.  Mode 1 sets the projection diagonal with one chained assignment:
+// retail stores m[1][1] first (fst) and m[0][0] second (fstp), which two statements reverse.
+// Not exact (227/2020 strict, 1984 B, 556 of 560 instructions aligned, frame 0xa8 against
+// 0xc0; 131 of 189 frame accesses at retail's offsets, 24 before the product array):
 // - Retail's frame has ONE 64-byte slot (0x64): the identity result, projection and the product's
 //   result all live there, because VC6 overlays temporaries and block-scoped locals whose
 //   lifetimes only touch.  A function-scope `ShadowMatrix product` is live everywhere and cost
 //   64 bytes (0xf4/0x100); with the product buffer local to an inline helper (or to a block
-//   around the call, same bytes) the frame is retail's 0xc0 and both modes share the tail.
-//   The by-value `lightMatrix = ShadowMatrixMultiply(..)` also gives 0xc0 but copies the result
-//   twice (temporary, then the member; 2055 B); passing &projection as the result keeps a
-//   second 64-byte identity temporary (2021 B).
+//   around the call, same bytes) both modes share the tail.  The by-value
+//   `lightMatrix = ShadowMatrixMultiply(..)` copies the result twice (temporary, then the
+//   member; 2055 B); passing &projection as the result keeps a second 64-byte identity
+//   temporary (2021 B).
 // - Retail copies the GetBounds extents into three float slots before the products; a
-//   constructor temporary (`ShadowConstVec3(ext.x, ext.y, ext.z)`) as the by-value argument
-//   keeps that copy (VC6 propagated every other spelling: float locals, float parameters,
-//   a const reference with float copies), 547 -> 553 aligned.
-// First divergence now: displacements only (slot order). Retail order from esp: a 12-byte
-// temporary (30 uses) at 0, fov 0xc, a second temporary 0x10, the z extent copy 0x18,
-// casterCenter 0x1c, boundsMin 0x28, boundsMax 0x34, ext 0x40, the by-value centre copy / eye
-// 0x4c, hi 0x58, projection 0x64 (the nine products overlay it at 0x64..0x84, contiguous),
-// the SetFrame eye 0xa4, the y extent copy 0xa8, sq 0xb0, the x extent copy 0xb4.  Here fov
-// is at 0 ahead of the temporary, hi shares the second temporary, the three extent copies are
-// one contiguous 12-byte temporary (0x5c) and the products are scattered scalars.  A
-// `float a[3][3]` or `ShadowVec3 r[3]` product array stores the first product too
-// (556 aligned, 226 strict); float or double extent parameters lose the copy again.
-// The other differing instruction is the load of `camera` for LookAt, one store late.
+//   constructor temporary (`ShadowConstVec3(ext.x, ext.y, ext.z)`, or ShadowScale(ext, 1.0f),
+//   same code) as the by-value argument keeps that copy.  VC6 propagates every other spelling
+//   (float locals or parameters, a const reference, `ShadowVec3 h = ext`, field-wise or brace
+//   initialised copies, a float h[3] array, a pointer to ext).
+// Remaining gap, displacements only (confirmed by tools/frame_layout.py and an aligned slot
+// map).  Retail from esp: temporary T1 0 (lo, the scale temporaries), fov 0xc, temporary T2
+// 0x10 (the sum and *1000 temporaries, the Vec3 constructor temporary at 0x10), casterCenter
+// 0x1c, boundsMin 0x28, boundsMax 0x34, ext 0x40, the by-value centre copy 0x4c, hi 0x58,
+// projection 0x64 (products overlaid), the mode-3 eye 0xa4, sq 0xb0, a 12-byte region at 0xb4
+// of which only the first word is used.  The extent copy is split by field across three
+// regions: x at 0xb4 (+0), y at 0xa8 (eye +4), z at 0x18 (T2 +8).  Here the copy is one
+// contiguous temporary at 0x58, hi shares T2, the eye shares the centre copy's 0x4c, sq is at
+// 0xa4, boundsMin/boundsMax are swapped and the Vec3 constructor temporary is in T1, so the
+// frame is 24 bytes short.  Forms that leave the layout unchanged: lo/hi/casterCenter/ext/fov/
+// unitDir/projection at function scope (eye at function scope gets its own slot at the top but
+// moves the copy, not hi), lo/hi written field by field or assigned after declaration, min/max
+// helpers by value or pointer, the centre transform through a named copy or a const reference,
+// the eye through a named *1000 vector, the mode-1 normalisation as an inline returning by
+// value or in place (those change the instructions), and the products written in the loop
+// body.  The other differing instruction is the load of `camera` for LookAt, one store late.
 int ProjectedShadow::ComputeBounds()
 {
     if (!casters)
@@ -487,8 +502,7 @@ int ProjectedShadow::ComputeBounds()
         camera->LookAt(*(Vector3*)&center);
         camera->UpdateMatrices();
         ShadowMatrix projection = ShadowMatrixIdentity();
-        projection.m[0][0] = (float)texture->textureWidth;
-        projection.m[1][1] = (float)texture->textureWidth;
+        projection.m[0][0] = projection.m[1][1] = (float)texture->textureWidth;
         ShadowMatrixProduct(&lightMatrix, projection, *(ShadowMatrix*)&camera->screenMatrix[0]);
     }
     return 1;

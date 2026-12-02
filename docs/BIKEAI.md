@@ -14,7 +14,7 @@ the evidence. Every function sits in retail order.
 | `0x0040eca0` | `SimulateLookAhead` (two-wheel look-ahead) | 1763 of 17585 |
 | `0x00413160` | `Vec3::operator-=` (COMDAT emitted after `0x0040eca0`) | exact |
 | `0x00413190` | `Vec3Magnitude` | exact |
-| `0x00413200` | `KrustyBike::SimulateAIFrame` | 2153 of 4112 |
+| `0x00413200` | `KrustyBike::SimulateAIFrame` | 4073 of 4112 |
 | `0x00414210..0x00414360` | Math3D vector constants and their atexit stubs | exact |
 | `0x00414370` | `KrustyBike::UpdateAIRacingLine` | 782 of 4802 |
 | `0x00415640` | `QuerySegmentObstacles` | 6063 of 6112 |
@@ -40,7 +40,9 @@ takes the linked copy's forms where the two disagreed in behaviour:
   constant first, so the target is spilled to a float slot as retail does. With
   `(dt, target)` it stayed in a register and `smoothedForwardAccel` was one ulp off
   (`tools/emu_cases/kb_ai_step.py`: 20 of 100 cases at `0x027f`). This form also scores
-  higher (2153 against 2044).
+  higher (2153 against 2044). The frame-layout forms in its status comment (the lean
+  as `aiInput.y`, the named suspension scale, the placement vectors in the hit block,
+  `ClampSubStepsOnCrash` in both arms) take it to 4073.
 * `0x00414370`: the linked copy's body. It declares the trick delay as a plain
   uninitialised `float` next to `int difficulty`; VC6 gives both the same frame slot,
   so outside free roam the delay reads the difficulty's bits as retail does

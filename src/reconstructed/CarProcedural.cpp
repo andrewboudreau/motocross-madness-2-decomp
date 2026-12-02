@@ -233,12 +233,16 @@ int OrientationAxesFromAngles(Vector3* look, Vector3* up, float heading, float p
 Vector3 CarCrossCall(const Vector3& a, const Vector3& b);                 // 0x00515600
 Vector3 CarNormalizeCall(const Vector3& v);                               // 0x005087b0
 
+// d3dvec.inl's CrossProduct spelling (components through operator[]), as in
+// ObjectPlacement.cpp's PlacementCross: with the axis globals VC6 then loads
+// Z.x before Y.z and Y.y in the y and z components, as retail does at
+// 0x0042fd80 + 0x5e4 and + 0x629; the member-name spelling loads Y first.
 static inline Vector3 CarCross(const Vector3& a, const Vector3& b)
 {
     Vector3 r;
-    r.x = a.y * b.z - a.z * b.y;
-    r.y = a.z * b.x - a.x * b.z;
-    r.z = a.x * b.y - a.y * b.x;
+    r.x = (a[1] * b[2]) - (a[2] * b[1]);
+    r.y = (a[2] * b[0]) - (a[0] * b[2]);
+    r.z = (a[0] * b[1]) - (a[1] * b[0]);
     return r;
 }
 static inline float CarDot(const Vector3& a, const Vector3& b)
@@ -246,10 +250,11 @@ static inline float CarDot(const Vector3& a, const Vector3& b)
     return a.z * b.z + (a.x * b.x + a.y * b.y);
 }
 // |v| as 0x005087b0 reads its components (y, x, z), exact for unit vectors.
+// The squared length through CarDot: with named component copies VC6
+// squares y before x in Tick (retail squares x first).
 static inline float CarLength(const Vector3& v)
 {
-    float y = v.y, x = v.x, z = v.z;
-    float squared = z * z + (x * x + y * y);
+    float squared = CarDot(v, v);
     if (squared == 1.0f)
         return 1.0f;
     return FastSqrt(squared);
@@ -275,32 +280,6 @@ static inline Vector3& operator-=(Vector3& a, const Vector3& b)
     return a;
 }
 
-// The orthonormal frame of a forward and an up direction at a position.
-static inline void CarFrame(Matrix4* m, Vector3 forwardAxis, Vector3 upAxis, const Vector3& position)
-{
-    Vector3 rightAxis = CarCross(upAxis, forwardAxis);
-    upAxis = CarCrossCall(forwardAxis, rightAxis);
-    upAxis = CarNormalizeCall(upAxis);
-    forwardAxis = CarNormalizeCall(forwardAxis);
-    rightAxis = CarCrossCall(upAxis, forwardAxis);
-    (*m)(0, 0) = rightAxis.x;
-    (*m)(0, 1) = rightAxis.y;
-    (*m)(0, 2) = rightAxis.z;
-    (*m)(0, 3) = 0.0f;
-    (*m)(1, 0) = upAxis.x;
-    (*m)(1, 1) = upAxis.y;
-    (*m)(1, 2) = upAxis.z;
-    (*m)(1, 3) = 0.0f;
-    (*m)(2, 0) = forwardAxis.x;
-    (*m)(2, 1) = forwardAxis.y;
-    (*m)(2, 2) = forwardAxis.z;
-    (*m)(2, 3) = 0.0f;
-    (*m)(3, 0) = position.x;
-    (*m)(3, 1) = position.y;
-    (*m)(3, 2) = position.z;
-    (*m)(3, 3) = 1.0f;
-}
-
 // The sensor collider's contact record: the penetration depth at +0 and
 // the surface normal at +0x08 (tier 3 roles).
 struct CarProceduralSensorContact {
@@ -309,18 +288,33 @@ struct CarProceduralSensorContact {
     Vector3 normal;
 };
 
-// v limited to [lo, hi].
-static inline float CarClamp(float v, float lo, float hi)
+// The steering clamp is Min(Max(v, lo), hi), inferred from the bytes: the
+// inner result is homed in memory (fst, then fld; fld for the outer compare)
+// and the lower-bound arm is cross-jumped out of line (0x0042fd80 + 0x873,
+// fld lo; jmp). A single v > lo ? (v < hi ? v : hi) : lo keeps v on the x87
+// stack instead.
+static inline float CarMin(float a, float b)
 {
-    return v > lo ? (v < hi ? v : hi) : lo;
+    return a < b ? a : b;
+}
+static inline float CarMax(float a, float b)
+{
+    return a > b ? a : b;
 }
 
 // 0x0042fd80: slot 10, the per-frame update along the path.
-// Not exact (604 of 2909 bytes in place, 2880 compiled: the frame layout
-// differs; docs/CARPROCEDURAL.md).
+// Not exact (2840 of 2909 bytes in place, 2909 compiled, 771 of 782
+// instructions aligned, frame 0xdc as retail). Left: x87 operand order in the
+// `back` normalisation (x*x/y*y, the x product) and blend (the y product)
+// and the flat axis dot (x), one store of the `back` copy and the
+// `placement` copy scheduled earlier than retail; docs/CARPROCEDURAL.md.
 int CarProcedural::Tick(float frameTime)
 {
-    Vector3 axisA;
+    // The look (z) and up (y) axes handed to SetAxesPtr, for the body and then
+    // for each wheel. One pair of variables is inferred from the frame: retail
+    // keeps the body's look axis and the wheels' in one slot and the wheels'
+    // up axis in a slot of its own.
+    Vector3 axisZ, axisY;
     int result = GameObject::Tick(frameTime);
     if (frameTime <= 0.0)
         return result;
@@ -372,7 +366,7 @@ int CarProcedural::Tick(float frameTime)
         Vector3 side = PositionAtTime(t - wheelbase) - pathPosition;
         Vec3 steer = carModel->WorldToLocalDirection(*reinterpret_cast<const Vec3*>(&side));
         steeringAngle = (float)atan2(steer.x, steer.z);
-        steeringAngle = CarClamp(steeringAngle, -0.52359873f, 0.52359873f);
+        steeringAngle = CarMin(CarMax(steeringAngle, -0.52359873f), 0.52359873f);
     }
     Vector3 position;
     carModel->GetPositionIn(0, reinterpret_cast<Vec3*>(&position));
@@ -380,10 +374,37 @@ int CarProcedural::Tick(float frameTime)
     Vector3 normal;
     ((Terrain*)groundProvider)->QueryGround(reinterpret_cast<Vec3*>(&ground),
                                            reinterpret_cast<Vec3*>(&normal), 0, 0);
-    // The sensor collider's frame: the world axes orthonormalised.
-    Matrix4 transform;
-    CarFrame(&transform, kVec3ZAxis, kVec3YAxis, position);
-    sensorCollider->SetTransform(&transform);
+    // The sensor collider's frame: the world axes orthonormalised, written out
+    // in place as in ObjectPlacement.cpp (0x004b0df0). The dead first upAxis
+    // store is retail's; the block lets its vectors share the slots of the
+    // earlier temporaries, as retail's do.
+    {
+        Matrix4 transform;
+        Vector3 forwardAxis = kVec3ZAxis;
+        Vector3 upAxis = kVec3YAxis;
+        Vector3 rightAxis = CarCross(kVec3YAxis, kVec3ZAxis);
+        upAxis = CarCrossCall(forwardAxis, rightAxis);
+        upAxis = CarNormalizeCall(upAxis);
+        forwardAxis = CarNormalizeCall(forwardAxis);
+        rightAxis = CarCrossCall(upAxis, forwardAxis);
+        transform(0, 0) = rightAxis.x;
+        transform(0, 1) = rightAxis.y;
+        transform(0, 2) = rightAxis.z;
+        transform(0, 3) = 0.0f;
+        transform(1, 0) = upAxis.x;
+        transform(1, 1) = upAxis.y;
+        transform(1, 2) = upAxis.z;
+        transform(1, 3) = 0.0f;
+        transform(2, 0) = forwardAxis.x;
+        transform(2, 1) = forwardAxis.y;
+        transform(2, 2) = forwardAxis.z;
+        transform(2, 3) = 0.0f;
+        transform(3, 0) = position.x;
+        transform(3, 1) = position.y;
+        transform(3, 2) = position.z;
+        transform(3, 3) = 1.0f;
+        sensorCollider->SetTransform(&transform);
+    }
     sensorCollider->QueryCollisions();
     if (sensorCollider->hasContact) {
         CarProceduralContact* contact = (CarProceduralContact*)sensorCollider->contactRecord;
@@ -397,25 +418,28 @@ int CarProcedural::Tick(float frameTime)
         smoothedNormal = normal;
     else
         smoothedNormal = smoothedNormal * normalBlend + normal * (1.0f - normalBlend);
-    Vector3 flat = smoothedBack - smoothedNormal * CarDot(smoothedBack, smoothedNormal);
-    carModel->SetAxesPtr(reinterpret_cast<const Vec3*>(&flat), reinterpret_cast<const Vec3*>(&smoothedNormal), 0, 1);
-    Vector3 target(pathOffset.x + pathPosition.x, ground.y, pathOffset.z + pathPosition.z);
+    axisZ = smoothedBack - smoothedNormal * CarDot(smoothedBack, smoothedNormal);
+    carModel->SetAxesPtr(reinterpret_cast<const Vec3*>(&axisZ), reinterpret_cast<const Vec3*>(&smoothedNormal), 0, 1);
+    // Built per component: retail copies ground.y through an integer register.
+    Vector3 target;
+    target.x = pathOffset.x + pathPosition.x;
+    target.y = ground.y;
+    target.z = pathOffset.z + pathPosition.z;
     Vec3 offset = carModel->LocalToWorldDirection(*reinterpret_cast<const Vec3*>(&bodyOffset));
     Vector3 placement = target - *reinterpret_cast<const Vector3*>(&offset);
     carModel->SetPositionInFrame(0, reinterpret_cast<const Vec3*>(&placement));
     for (unsigned int i = 0; i < numWheels; i++) {
-        Vector3 axisB;
         if (steersFrontWheels && i < 2) {
-            OrientationAxesFromAngles(&axisA, &axisB, steeringAngle, -wheelSpinAngle, 0.0f);
+            OrientationAxesFromAngles(&axisZ, &axisY, steeringAngle, -wheelSpinAngle, 0.0f);
         } else {
-            axisA.x = 0.0f;
-            axisA.y = (float)sin(-wheelSpinAngle);
-            axisA.z = (float)cos(-wheelSpinAngle);
-            axisB.x = 0.0f;
-            axisB.y = axisA.z;
-            axisB.z = -axisA.y;
+            axisZ.x = 0.0f;
+            axisZ.y = (float)sin(-wheelSpinAngle);
+            axisZ.z = (float)cos(-wheelSpinAngle);
+            axisY.x = 0.0f;
+            axisY.y = axisZ.z;
+            axisY.z = -axisZ.y;
         }
-        wheelNodes[i]->SetAxesPtr(reinterpret_cast<const Vec3*>(&axisA), reinterpret_cast<const Vec3*>(&axisB), 0, 1);
+        wheelNodes[i]->SetAxesPtr(reinterpret_cast<const Vec3*>(&axisZ), reinterpret_cast<const Vec3*>(&axisY), 0, 1);
     }
     bodyCollider->UpdatePlacement();
     if (bodyCollider->QueryCollisions()) {

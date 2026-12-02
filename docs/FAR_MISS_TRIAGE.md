@@ -132,8 +132,7 @@ the 20 was read in the disassembly.
   the linked masked scores 0.900 -> 0.897, 0.774 -> 0.787 and
   0.846 -> 0.873 (strict 0.582 -> 0.553, 0.466 -> 0.477, 0.284 -> 0.309);
   LightAny still loses, so it stays out of line.
-- **Equivalent encodings:** CarProcedural::Tick's 0.0 constant (retail reads
-  .bss vector globals, the build a raw constant); GUIUser::SetPointerDevice
+- **Equivalent encodings:** GUIUser::SetPointerDevice
   0x00488120 tests `owner != 0` before comparing it with `this`, the build
   the other way round, equal because `this` is not null
   (docs/GUI_POINTER_HELPERS.md lists the forms tried); the call-target
@@ -192,10 +191,10 @@ the function were wrong, not a finding that it is.
 | 3 | `0x004e14a0` | BaseQuarryEvent::PrepareGeometry | src/reconstructed/QuarryStuntEvent.cpp | 166/1756 | R | low, emu case quarry_prepare_geometry agrees | yes, same file (0.994) | 485 | 511/512 insns, 7 masked diffs: which register holds the g_TrackGame load and one `mov edi, eax` placed three instructions later; everything after is positional fallout. |
 | 4 | `0x0040eca0` | SimulateLookAhead | src/krusty2/vehicle/BikeAI.cpp | 1763/17585 (sample form 1542, emu-divergent) | S | med | yes, same file (0.957) | 481 | 17480 B compiled, frame 0x948 vs 0x93c, 132 calls in retail's order except the end site `contact = sideF * frontS + front` (calls 0x5015b0/0x421cb0 where retail inlines it with two ctor calls). The loop-head drag is `accR -= vR * drag` with `float drag = 0.0f` (retail's unfolded zero subtractions at 0x40f5fb) and `up` is set up in the `!side` arm. Left: retail loads up.x/up.z from a copy of the zero temporary (folded in the candidate), a few temporary/store orders, the frame. |
 | 5 | `0x00417ed0` | BikeRace::Create | src/reconstructed/BikeRace.cpp | 2805/6756 strict | R | low, emu 0/600 differ | yes, the unit (0.998) | 473 | 1813/1813 insns, frame 0x4e8 equal, 4 hunks: at two vector-length sites retail has `fstp [t] ; faddp ; fadd [t]` where the candidate keeps z*z on the x87 stack; one store scheduled two instructions later. |
-| 6 | `0x004db0d0` | ProjectedShadow::ComputeBounds | src/krusty2/shadow/ProjectedShadow.cpp:241 | 211/2020 | R | low | yes, same file (0.996) | 452 | 560/560 insns, identical mnemonics, 3 masked diffs (one load schedule). The whole gap is frame-slot order: disp8 against disp32 makes the candidate 1975 B against 2020. |
+| 6 | `0x004db0d0` | ProjectedShadow::ComputeBounds | src/krusty2/shadow/ProjectedShadow.cpp:448 | 227/2020 | R | low, emu 0/800 differ | yes, same file (0.996) | 452 | Same instruction sequence except the frame size (0xa8 against 0xc0) and one load schedule; the products are now a float[3][3] at retail's homes (131/189 frame accesses at retail's offsets, was 24). Left: retail splits the extent copy by field over three 12-byte regions and gives `hi` and the mode-3 eye their own slots. |
 | 7 | `0x004de590` | BaseQuarryEvent::LoadEventObjects | src/reconstructed/QuarryStuntEvent.cpp | 2044/7952 strict | R | low, emu 0/600 differ | yes, the unit (0.986) | 394 | 2206 insns against 2208, frame 0x650 equal; slots below 0x1c, register choices in the memory-budget tree and the fog/sky block, the collision loop head and the racer loop's esi/edi swap. |
 | 8 | `0x00463a30` | FollowCamera::ProcessCameraInput | src/reconstructed/FollowCamera.cpp:355 | 927/4058 | R | low | yes, same file (0.982) | 313 | 1088/1080 insns, same call, store and branch counts; 34 masked diffs spread over the keyboard/joystick arms. |
-| 9 | `0x00413200` | KrustyBike::SimulateAIFrame | src/krusty2/vehicle/BikeAI.cpp | 2153/4112 (was 2044) | R | low | yes, same file (0.991) | 207 | 1122/1120 insns, frame 0x74 equal, 24 masked diffs: a/b/c slot offsets, operand order of the second lever cross, lean clamp kept on the x87 stack. |
+| 9 | `0x00413200` | KrustyBike::SimulateAIFrame | src/krusty2/vehicle/BikeAI.cpp | 4073/4112 (was 2044; 2153 before the frame-layout pass) | R | low, emu kb_ai_step/kb_simulate_frame 0 mismatches | yes, same file (0.991) | 207 | 1121/1120 insns (1115 aligned), frame and slots equal, same size, 6 instruction diffs: ground lean clamp kept on the x87 stack (0x488), scalar-first loads of the angular-velocity cross's y/z scale (0x5a9), the rear lever's x row operand order (0x6e0). |
 | 10 | `0x00425900` | BoxCapsuleOverlap | src/krusty2/bvh/BoundingBoxTreeQuery.cpp:264 | 2450/4321 | R | low | yes, same file (0.995) | 187 | 1301/1300 insns, 8 masked diffs: retail calls DotProduct (0x40ae30) in the seventh normalisation where the candidate expands it (26 vs 27 calls), two fxch, and a permuted frame that accounts for most of the byte gap. |
 | 11 | `0x00459ce0` | EcoSystem::GenerateObjects | src/reconstructed/EcoSystem.cpp:1366 | 521/3257 (was 366; aligned 648 -> 742 of 904) | R | low, emu 0/1200 differ | yes, src/reconstructed/EcoSystem.cpp (0.914) | 179 | Fixed: the cluster test branches in place in every TGA format (72 conditional jumps as retail; `EcoTgaIsSet` returns 1 inside each branch). Left: 3266 vs 3257 B, scalar slot order and register choice, VC6 threading the `mode` arms past the `if (mode)` test retail repeats, the cluster loop entered without retail's rotation. |
 | 12 | `0x00514550` | UpdateSuspensionProbe | src/krusty2/tire/Tire.cpp:642 | 2566/4258 | R | med | yes, same file (Vehicle.cpp calls it directly) | 169 | 1215/1215 insns, frame 0xc0 equal, same calls and stores; 16 masked diffs: four call/ctor temporaries in `rolled`'s slot, the owner branch's late pointer load, lateral cross load order. |
@@ -210,7 +209,7 @@ the function were wrong, not a finding that it is.
 | 21 | `0x004c69c0` | PCTextureMap::CreateSurface | src/reconstructed/PCTextureMap.cpp:280 | 518/2033 | R | low, no emu case | yes, then the sample samples/render/TextureSurfaceCreate.cpp (0.957); now the unit | 121 | 577/579 insns, same 32 calls and 34 stores; 49 masked diffs. |
 | 22 | `0x004a70c0` | Character::AdvanceMotionInterpolated | src/krusty2/motion/Motnctrl.cpp:767 | 307/3333 | S | low | yes, src/krusty2/motion/Motnctrl.cpp (0.905) | 121 | Frame 0x2d0 vs 0x2dc, 67 direct calls vs 68: retail keeps the blend loop's unused sums as operator calls; `this` in edi vs esi. |
 | 23 | `0x0048eea0` | KrustyBike::UpdateRiderPose | src/krusty2/vehicle/KrustyBike.cpp:539 | 609/2952 (was 608; aligned 732 -> 740 of 753) | S | low, emu 0/1200 differ | yes, same file (0.971) | 117 | Frame 0x50 exact. Tail merging of the head-turn arms differs (the candidate duplicates the +0x1554/+0x1558 stores retail shares), switch compare polarity. The crash clamp spill is fixed: Bike's min(max(t, 0.25), 0.75) idiom. |
-| 24 | `0x0042fd80` | CarProcedural::Tick | src/reconstructed/CarProcedural.cpp:321 | 604/2909 | R | med | yes, src/reconstructed/CarProcedural.cpp (0.941) | 116 | 780/782 insns, frame 0xdc equal, same 31 calls and 35 stores; 81 masked diffs: steering clamp memory local, load order in the `back` normalisation and blend, argument push scheduling. |
+| 24 | `0x0042fd80` | CarProcedural::Tick | src/reconstructed/CarProcedural.cpp:311 | 2840/2909 (was 604) | R | med, emu 0/800 differ | yes, src/reconstructed/CarProcedural.cpp (0.941) | 116 | 2909/2909 B, 771/782 insns aligned, frame 0xdc and slots equal. Fixed (docs/CARPROCEDURAL.md): min(max()) steering clamp, one look/up axis pair shared by the body and the wheels, the sensor frame written out as ObjectPlacement writes it (operator[] cross), `target` per component. Left: 11 positional insns, x87 operand order in the `back` normalisation/blend and the flat-axis dot, two copy stores scheduled early. |
 | 25 | `0x004e7d60` | VCRInterface::Tick | src/reconstructed/Recorder.cpp:444 | 276/2448 | R | low | yes, same file (0.960) | 109 | 799/792 insns, same 62 calls and 24 stores; 54 masked diffs, slot order. |
 | 26 | `0x004e9030` | ResourceManager::AddArchive | src/reconstructed/ResourceManager.cpp:123 | 120/804 | R | low (resource_add_archive agrees) | yes, same file (0.991) | 103 | 265/266 insns, 5 diffs, all from retail homing `archive` in the `new` temporary's slot. |
 | 27 | `0x004da7b0` | ProjectedShadow::Init | src/krusty2/shadow/ProjectedShadow.cpp:21 | 153/778 masked (link error in match_one); index 153/777 (masked) | R | low | yes, same file (0.992) | 94 | 239/239 insns, 4 masked diffs: register choice in the sprintf/QueryFlag set-up. |
@@ -344,13 +343,23 @@ would plausibly write, singled out by the bytes).
    retail uses the stacked form, the two odd ones are a distinct inline
    function, not a spelling of the same one (strong inference).
 
-6. **0x004db0d0 ProjectedShadow::ComputeBounds** (211/2020).
-   Confirmed: 560/560 instructions with identical mnemonics and 3 masked diffs.
-   The whole gap is frame-slot order: retail's hot locals sit at disp32
-   offsets and the candidate's at disp8 (1975 B against 2020). Next: run
-   `tools/frame_layout.py` on both, then reorder or re-scope the local
-   declarations per docs/VC6_FRAME_LAYOUT.md. Declaration order is something a
-   person chooses, so this is within the rule.
+6. **0x004db0d0 ProjectedShadow::ComputeBounds** (227/2020; 211 at triage).
+   Done: `tools/frame_layout.py` plus an aligned slot map showed retail
+   homes the eight spilled row products at 0x68..0x84 in computation order
+   with a[0][0] never stored, the layout of a `float a[3][3]` at 0x64 over
+   the block-scoped projection; the array puts all of them there (the
+   earlier note that it stores a[0][0] was wrong). The mode-1 diagonal is one
+   chained assignment (retail stores m[1][1] first). Emu 0/800 differ.
+   Left (confirmed from the slot map): retail splits the three-float extent
+   copy by field (x at 0xb4, y at 0xa8 inside the eye, z at 0x18 inside the
+   second temporary) and gives `hi` (0x58) and the mode-3 eye (0xa4) their
+   own slots; here the copy is one contiguous temporary, `hi` shares the
+   sum temporary and the eye shares the centre copy, so the frame is 24
+   bytes short. About 120 variants (scope of every named local, lo/hi and
+   copy spellings, helper shapes, mode-1 forms) leave that allocation
+   unchanged or change the instructions; the source header lists them. Next:
+   find what makes VC6 split a struct temporary by field (a probe outside
+   this function), before more source forms here.
 
 7. **0x004de590 BaseQuarryEvent::LoadEventObjects** (2044/7952 strict, every
    relocation resolved). Confirmed: 2206 instructions against 2208, frame 0x650
@@ -368,12 +377,16 @@ would plausibly write, singled out by the bytes).
    retail keeps in a register across an arm; provisional) and fix that before
    anything else. Only skimmed.
 
-9. **0x00413200 KrustyBike::SimulateAIFrame** (2153/4112; 2044 at triage).
-   Confirmed: frame 0x74 equal, 24 masked diffs: a/b/c slot offsets, operand
-   order of the second lever cross product, lean clamp kept on the x87 stack.
-   Next: swap the operands of the second cross product's multiplications to
-   retail's load order (same value, since each product commutes), then revisit
-   the a/b/c declaration order.
+9. **0x00413200 KrustyBike::SimulateAIFrame** (4073/4112; 2044 at triage).
+   Done: every frame slot now matches (the lean as the y of a zeroed Vec3
+   copied into steer, a named ShockVec3 for the suspension scale, the placement
+   vectors in the hit block, `ClampSubStepsOnCrash` in both non-crashed arms for
+   the scalar order; inferred from the bytes, see the status comment). Swapping
+   the operands inside the cross products is inert (256 + 64 variants).
+   Left (6 instruction diffs, same size): the ground lean clamp keeps the value
+   on the x87 stack where retail reloads it; the angular-velocity sum loads the
+   cross's y/z before the scale; the rear lever's x row operand order. Next:
+   the clamp (every if-chain/helper spelling tried is equal or worse).
 
 10. **0x00425900 BoxCapsuleOverlap** (2450/4321).
     Confirmed: retail calls DotProduct (0x0040ae30) in the seventh

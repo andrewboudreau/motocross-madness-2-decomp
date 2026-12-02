@@ -607,15 +607,6 @@ int QuerySegmentObstacles(Vec3* seg, float radius, int skipVegetation, int ignor
 // 0x00413190 follows 0x0040eca0 in retail; 0x0040eca0 calls it.
 float Vec3Magnitude(const Vec3* v);
 
-// SimulateAIFrame's rear look-ahead cross in the Vec3(x, y, z) constructor form with no
-// parentheses (provisional spelling): 2044 strict, aligned 1104 of 1120, against
-// 2026/1105 for Math3D CrossProduct; best of the 64 product groupings at each of the
-// function's four crosses, and no other site or combination gains.
-static inline Vec3 BikeAICrossPlain(const Vec3& a, const Vec3& b)
-{
-    return Vec3(a.y * b.z - a.z * b.y, a.z * b.x - a.x * b.z, a.x * b.y - a.y * b.x);
-}
-
 // SimulateLookAhead's dot products.  Retail sums x*x' + y*y' first and then adds z*z'
 // (sideDotF 0x0040fc3f, the penetration 0x0040fcf0, vn 0x0040fd22, the lateral dots
 // 0x0041116c).  Math3D's flat DotProduct comes out (x + z) + y and the former
@@ -1444,9 +1435,8 @@ inline void BikeAIClampUnit(float& v)
 
 #define BIKEAI_ABS(x) ((x) < 0.0f ? -(x) : (x))
 
-// 0x00413200. Not exact (2153 of 4112 bytes: slot 11's out-vectors take other
-// frame slots and the angular-velocity cross products load their operands in
-// another order; docs/BIKEAI.md forms tried).
+// 0x00413200. Not exact (4073 of 4112 bytes, same size; instructions aligned 1115 of
+// 1120: the ground-branch lean clamp and the operand order of two products differ).
 // 0x00413200, 4112 bytes (ret 4): KrustyBike's AI physics step, run by slot 49 instead of
 // the Vehicle step while the race context's +0x18a flag is set.  Steering comes from the
 // controls (player) or from the landing prediction and the racing line (AI, +0x734); the
@@ -1458,32 +1448,45 @@ inline void BikeAIClampUnit(float& v)
 // unsigned char (retail zero-extends it with `and ecx, 0xff` for slot 71), the travel
 // argument written as `-lookAheadFrontTravel` twice (retail keeps the negated value with `fst` and
 // scales with `fld st(0); fmul mem`), `if (!airborne)` first for +0x5a4 (retail's branch
-// layout), the ground-branch lean clamp written on the assignment `(lean = pitch) > 1.0f`,
+// layout), the ground-branch lean clamp written on the assignment `(aiInput.y = pitch) > 1.0f`,
 // `float height = position.y;` before BIKEAI_ABS (retail loads it once and fchs's it) and
-// the value-returning smoother BikeAISmoothValue.  Each of the last three alone scores
-// 549..695; the clamp and the height copy together move most stack slots onto retail's
-// (1997), the smoother adds 24.  `up` is assigned before `fwd` and the two lever cross
-// products name one operand as the member and one through the pointer: VC6 loads the
-// newer leaf first (docs/VC6_OPERAND_ORDER.md 1.2), which puts the first two cross
-// products in retail's operand order (2026; all-pointer or all-member forms 2023..2026
-// with fewer aligned instructions).  The rear look-ahead cross as BikeAICrossPlain
-// gives 2044.
-// Remaining: slot order (retail steps, impact, steerDiff, airborneOut, lean, steer, start,
-// b from esp; ours puts lean first and `a` at the top, where its slot 11 address needs a
-// disp32, 6 bytes early; tools/frame_layout.py finds no use-count change for it), the
-// ground-branch clamp still keeping lean on the FPU stack (`fld st(0)` ... `fstp st(0)`;
-// retail reloads it), the operand order of the second lever's cross product x and y
-// rows, and the smoother tail (retail spills the target and reloads it; ours keeps it
-// with fxch).  The other lean clamp forms (`lean = pitch;` then an if-chain on lean or
-// on pitch, BikeAIClampUnit(lean = pitch)) score 573..626 with the height copy.
-// Also tried at 2026: `(lean = pitch)` in both tests, the second test without `else`
-// or on pitch, an inner BikeAIClampUnit, a `||` test (2022..2026, or 597..655 with the
-// size changed); the smoother with step read before the time constant, a named target
-// local, `+=`, a copied target or blend * difference (2024..2026); `Vec3 a, b, c` at the
-// top, all three in the hit block, or `dummy` at the top (227..462).
+// the value-returning smoother BikeAISmoothValue.  `up` is assigned before `fwd` and the
+// lever cross products name one operand as the member and one through the pointer: VC6
+// loads the newer leaf first (docs/VC6_OPERAND_ORDER.md 1.2).
+// Frame layout (2153 -> 4073, all inferred from the bytes):
+// - The lean is the y of a Vec3 (aiInput) that the AI branch zeroes and copies into steer:
+//   retail stores the lean at +4 of the 12-byte slot whose zeros are copied into steer, so
+//   it is most likely not a lone float.  aiInput = Vec3(0.0f) (retail copies z, y, x) with the two
+//   landing dot products as BikeAIDot(bodyForward, predictedLandingNormal) (2321 / 4045).
+// - The suspension scale is a named ShockVec3 passed to ClampAndStep (retail builds it in
+//   its own 12-byte slot; the temporary went elsewhere), and the hit block declares all
+//   three placement vectors with `Vec3 start = position;` at function scope.  These remove
+//   the disp32 of the old slot-11 address that shifted everything from +0x167 (3990).
+// - `Vec3 moved; moved = position - start;` (3928 -> 3990 with the previous item) and the
+//   rear lever's cross as Math3D CrossProduct (BikeAICrossPlain is gone; 4031), member
+//   operands bodyForward/bodyUp in the angular-velocity sum (4039).
+// - ClampSubStepsOnCrash written in both non-crashed arms (VC6 tail-merges the two calls,
+//   no code change): the extra use of `steps` gives retail's scalar slot order steps,
+//   impact, steerDiff, airborneOut (4045 -> 4073).  A probe showed exactly one more
+//   static use of `steps` is needed; `steps = ResolveSubstepCollisions(steps)` (the
+//   Vehicle step's form) also fixes the order but stores the result (3297).
+// Remaining: the ground-branch clamp still keeps the lean on the FPU stack (`fld st(0)`
+// ... `fstp st(0)`; retail reloads it from its slot), the angular-velocity sum scales the
+// cross's y and z rows with the scalar loaded second (retail first), and the rear lever's
+// x row loads [edi+8] first (retail [ebp+4]).
+// Ruled out at 4039..4073: other clamp spellings (`aiInput.y = pitch;` then an if-chain,
+// BikeAIClampUnit, the assignment in both tests, no `else`: 1245..4073, the size changes
+// to 4110 for most); the 256 pointer/member combinations of the four crosses and the 64
+// product groupings at each (max reached); a named side vector, `-=`, a named roll scalar,
+// `angularVelocity.x * Cross` or `+ Cross(up, fwd)` for the sum (286..4039); the aiInput
+// zero as component stores, chained or `steer = aiInput = ...` (3908..3961); travel or
+// moved at the top, `float travel = -lookAheadFrontTravel` (3911..3918); end forms
+// `+= position - start` and `start = position - start` (3108, 3635); `int steps = 0;`
+// early clears, `if (steps > 0)` around the collision call (574..4039); declaration
+// order of steps, impact, start, the placement vectors and airborneOut (no change);
+// testing `airborne` instead of airborneOut after the store (no change).
 int KrustyBike::SimulateAIFrame(float dt)
 {
-    Vec3 a, c;
     float impact = 0.0f;
     justReset = 0;
     frameTime = dt;
@@ -1504,10 +1507,11 @@ int KrustyBike::SimulateAIFrame(float dt)
     engineState->UpdateThrottle(stepTime, throttleOn, driveDisengaged);
     engineState->AutoShift(throttleOn, linearSpeed);
     if (hit) {
-        Vec3 b;
-        int dummy = 0;
-        FindPlacement(hit, &a, &b, &c, &dummy);
-        ResetToPlacement(&a, &b, &bodyUp, &c, dummy, EffectiveLoadWeight());
+        Vec3 placedPosition, placedForward, placedUp;
+        int keepPlacement = 0;
+        FindPlacement(hit, &placedPosition, &placedForward, &placedUp, &keepPlacement);
+        ResetToPlacement(&placedPosition, &placedForward, &bodyUp, &placedUp, keepPlacement,
+                         EffectiveLoadWeight());
         steps = 0;
         stepRemainder = 0.0f;
     } else {
@@ -1521,7 +1525,7 @@ int KrustyBike::SimulateAIFrame(float dt)
     OnPhysicsStep();
 
     Vec3 steer;
-    float lean;
+    Vec3 aiInput;  // the AI's control input, laid out like controlInput: y is the lean
     if (!aiKind) {
         steer.x = controlInput.x;
         steer.y = controlInput.y;
@@ -1532,37 +1536,38 @@ int KrustyBike::SimulateAIFrame(float dt)
         else
             steer.z = 0.0f;
     } else {
+        aiInput = Vec3(0.0f);
+        steer = aiInput;
         predictedLandingNormal.x = 0.0f;
         predictedLandingNormal.y = 1.0f;
         predictedLandingNormal.z = 0.0f;
-        steer = Vec3(0.0f, 0.0f, 0.0f);
         if (airborne) {
             PredictLanding(position, velocity, &predictedLandingTime, 0, &predictedLandingNormal, terrain);
-            float pitch = BikeAIDot(predictedLandingNormal, bodyForward) - 0.087f;
+            float pitch = BikeAIDot(bodyForward, predictedLandingNormal) - 0.087f;
             if (predictedLandingTime > 0.0f)
                 steer.y = pitch * 3.5f / predictedLandingTime;
             else
                 steer.y = pitch;
             if (pitch > 0.0f)
-                lean = BikeAIFilterStep(&g_BikeAIFilter_00577ac0, dt, 1.0f);
+                aiInput.y = BikeAIFilterStep(&g_BikeAIFilter_00577ac0, dt, 1.0f);
             else
-                lean = BikeAIFilterStep(&g_BikeAIFilter_00577ac0, dt, -1.0f);
-            BikeAIClampUnit(lean);
+                aiInput.y = BikeAIFilterStep(&g_BikeAIFilter_00577ac0, dt, -1.0f);
+            BikeAIClampUnit(aiInput.y);
         } else {
-            float pitch = BikeAIDot(predictedLandingNormal, bodyForward);
+            float pitch = BikeAIDot(bodyForward, predictedLandingNormal);
             if (BIKEAI_ABS(pitch) < 0.3f)
                 pitch = 0.0f;
             pitch *= 4.0f;
             if (BIKEAI_ABS(-pitch) > 0.1f) {
                 if (pitch > 0.0f)
-                    lean = 0.1f;
+                    aiInput.y = 0.1f;
                 else
-                    lean = -0.1f;
+                    aiInput.y = -0.1f;
             } else {
-                if ((lean = pitch) > 1.0f)
-                    lean = 1.0f;
-                else if (lean < -1.0f)
-                    lean = -1.0f;
+                if ((aiInput.y = pitch) > 1.0f)
+                    aiInput.y = 1.0f;
+                else if (aiInput.y < -1.0f)
+                    aiInput.y = -1.0f;
             }
         }
         float speedGap = aiPath.targetSpeed - linearSpeed;
@@ -1586,11 +1591,11 @@ int KrustyBike::SimulateAIFrame(float dt)
     Vec3 start = position;
     Vec3* up = &bodyUp;
     Vec3* fwd = &bodyForward;
-    worldAngularVelocity = *fwd * angularVelocity.z + *up * angularVelocity.y
+    worldAngularVelocity = bodyForward * angularVelocity.z + bodyUp * angularVelocity.y
                            - CrossProduct(*fwd, *up) * angularVelocity.x;
     Vec3* spin = &worldAngularVelocity;
     lookAheadFrontVelocity = CrossProduct(*spin, bodyForward) * 3.5f + velocity;
-    lookAheadRearVelocity = velocity - BikeAICrossPlain(worldAngularVelocity, *fwd) * 3.5f;
+    lookAheadRearVelocity = velocity - CrossProduct(worldAngularVelocity, *fwd) * 3.5f;
     unsigned char airborneOut = airborne;
     SimulateLookAhead(&steer, &lookAheadFrontVelocity, &lookAheadRearVelocity, &velocity, 0, &position,
                           &bodyForward, &bodyUp, dt, dt, race->raceTerrain, &airborneOut,
@@ -1602,8 +1607,9 @@ int KrustyBike::SimulateAIFrame(float dt)
     linearSpeed = BikeAILength(velocity);
     turnRate = 0.0f;
 
-    frontWheel->inlineShock->ClampAndStep(-lookAheadFrontTravel, 0,
-        frontWheel->inlineShock->axis * -lookAheadFrontTravel);
+    ShockVec3 travel;
+    travel = frontWheel->inlineShock->axis * -lookAheadFrontTravel;
+    frontWheel->inlineShock->ClampAndStep(-lookAheadFrontTravel, 0, travel);
     rearWheel->rotatingShock->length = lookAheadRearTravel;
     rearWheel->rotatingShock->ClampAndStep(lookAheadRearTravel, 0);
     if (!airborne)
@@ -1621,14 +1627,14 @@ int KrustyBike::SimulateAIFrame(float dt)
     } else {
         controlInput.x = steerTarget;
     }
-    float leanDiff = lean - controlInput.y;
+    float leanDiff = aiInput.y - controlInput.y;
     if (BIKEAI_ABS(leanDiff) > 0.25f) {
         if (leanDiff > 0.0f)
             controlInput.y += 0.25f;
         else
             controlInput.y -= 0.25f;
     } else {
-        controlInput.y = lean;
+        controlInput.y = aiInput.y;
     }
     if (controlInput.x > 1.0f)
         controlInput.x = 1.0f;
@@ -1670,9 +1676,10 @@ int KrustyBike::SimulateAIFrame(float dt)
         landingLatched = 0;
     if (crashState) {
         ApplyCrashedControl();
-    } else {
-        if (airborneOut)
-            ApplyAirControl();
+    } else if (airborneOut) {
+        ApplyAirControl();
+        ClampSubStepsOnCrash(&steps, dt);
+    } else {  // the call in both arms is inferred from the frame slots (see above)
         ClampSubStepsOnCrash(&steps, dt);
     }
     ResolveSubstepCollisions(steps);
@@ -1704,7 +1711,8 @@ int KrustyBike::SimulateAIFrame(float dt)
                                  &bodySinRoll, &bodyCosRoll, &bodyCosPitch, &bodySinPitch);
     SaveBodyOrientation(1);
     prevSpeed = linearSpeed;
-    Vec3 moved = position - start;
+    Vec3 moved;
+    moved = position - start;
     (Vec3&)frontWheel->surfacePosition += moved;
     (Vec3&)rearWheel->surfacePosition += moved;
     UpdateAttachmentEffects();

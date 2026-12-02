@@ -1526,7 +1526,7 @@
     "target_va": "0x00413200",
     "target_size": 4112,
     "expect": "partial",
-    "notes": "Near miss in the unit, 2153 of 4112 strict; see its status comment and docs/BIKEAI.md.",
+    "notes": "Near miss in the unit, 4073 of 4112 strict (same size, every frame slot exact); see its status comment and docs/BIKEAI.md.",
     "bindings": "BikeAI.bindings.json"
   },
   {

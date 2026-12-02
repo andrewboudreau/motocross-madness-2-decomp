@@ -103,9 +103,9 @@ the first divergence.
 | DrawCurrentLod | 2645 | 2288/7856 | Was 751. Per-component vector copies put `this` back in esi. Left: mode 2's facing keeps worldNormal on the x87 stack, mode 8 rereads localVertices, 0x10 bytes of temporaries. See FAR_MISS_TRIAGE row 15. |
 | IntersectSegment | 1831 | 626/4140 | Was 165. Now allocation: retail keeps nx/ny in ebx/edi and p1 in edx per region, the build gives p1 edi. See GRIDDRAW.md. |
 | VisualCue::Tick | 1783 | 268/2816 | Register allocation only: the build caches 0 in ebx (`cmp byte, bl` for `hasFinished`), retail in edi (tests through cl) with ebp for the PointAt copy. With that one test replaced by `== 2` as a diagnostic the source gives 2735/2796, retail's epilogues and tail merges. See KRUSTY3DOBJECTS.md. |
-| CarProcedural::Tick | 1582 | 604/2909 | |
-| SimulateAIFrame | 1442 | 2153/4112 | Slot order changes one displacement size at +0x167. |
-| ComputeBounds | 1088 | 211/2020 | |
+| CarProcedural::Tick | 1582 | 2840/2909 | Was 604. 771/782 insns; left: x87 operand order in the `back` normalisation and blend, two copy stores scheduled early. See CARPROCEDURAL.md. |
+| SimulateAIFrame | 1442 | 4073/4112 | Was 2153. Frame slots now retail's; left: the ground clamp kept on the x87 stack, cross-row operand order in the angular-velocity sum and the rear lever. See FAR_MISS_TRIAGE item 9. |
+| ComputeBounds | 1088 | 227/2020 | Was 211. 131/189 frame accesses at retail offsets (was 24). Open: retail splits the extent copy by field over three 12-byte regions; frame 0xa8 against 0xc0. See FAR_MISS_TRIAGE item 6. |
 | ControllerAngles | 1007 | 570/3878 | |
 | SendStartMessage | 826 | 933/2148 | The build stores where retail does `push esi`. |
 | TerrainShadow::BuildShadowVertices 0x509aa0 | | 296/1788 | Twin of the exact D3DIM body. The same shape raises aligned to 504/518 but lowers strict, because VC6 CSEs `cell->data->vertexBuffer` where retail reloads it in each arm. See FAR_MISS_TRIAGE row 88. |

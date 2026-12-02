@@ -225,10 +225,9 @@ The unit holds every function in retail order (docs/BIKEAI.md):
 - the two-wheel look-ahead simulation `0x40eca0` (1763 of 17585, extent
   `0x40eca0..0x413150`; `0x412700` is a mid-function address) is fully
   reconstructed with retail's 24-bit dot-product grouping; frame 0x948 vs 0x93c;
-- the KrustyBike AI physics step `0x413200` (2153 of 4112): calls, branches
-  and the 1120 instructions match, the 0x74 frame too, but slot 11's out-vectors sit
-  at other offsets and the angular-velocity cross products load their operands in
-  another order;
+- the KrustyBike AI physics step `0x413200` (4073 of 4112): calls, branches,
+  the 0x74 frame and every slot match; the ground lean clamp keeps the value on the
+  x87 stack and two products load their operands in another order;
 - the KrustyBike racing-line builder `0x414370` (782 of 4802): calls, stores
   and constants match; retail reloads `statusNode->nextGate` where VC6 keeps it in
   edi, and the vector copies are scheduled in another order.
