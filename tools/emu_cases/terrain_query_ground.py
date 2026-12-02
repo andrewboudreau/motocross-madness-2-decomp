@@ -2,7 +2,8 @@
 
 The ground height, smooth normal and surface kind under a point. Terrain::GetCellCorners
 (0x00483910) is replaced in both runs by a deterministic fill keyed on the case seed and the
-cell indices; TriangleNormal, Vec3DotCall, FastInvSqrt, _control87 and __ftol are retail's.
+cell indices; TriangleNormal, the dot at 0x0040ae30, FastInvSqrt, _control87 and __ftol are
+retail's.
 The fast-math .bss tables are built by running retail's initializers, and kVec3YAxis
 (0x0068a058) is written as (0, 1, 0).
 

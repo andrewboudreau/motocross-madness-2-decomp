@@ -35,8 +35,8 @@ KrustyBike.cpp calls the loader directly):
   scalars and the operand order of the channel inverse's products differ.
 - Slot 27 `0x004a4c60` (185 of 1571).
 - The controller-angle solver `ControllerAngles` `0x004a3c80..0x004a4ba5` (3878 bytes, not
-  2340; 570 of 3878): structure reconstructed; retail calls the out-of-line Vector3
-  constructor `0x00404e60` and has a larger frame.
+  2340; 3137 of 3878): same size, frame (0x1fc) and call sequence as retail; scheduling
+  and sum-order differences remain (see the dated note at the end of Forms tried).
 
 Slot 27 differs in stack-slot and register assignment.
 
@@ -196,6 +196,38 @@ row getter building Vector3(m[r][0], m[r][1], m[r][2]) aligns more
 instructions (806 of 896 against 770) but copies through x87 where
 retail uses integer moves and drops strict to 497; the angle taken
 before the cross product 338.
+Pass 2026-12 on 0x004a3c80 (strict 570 -> 3137, frame 0x1fc, same 3878
+bytes and callee sequence as retail):
+- from/to built member-wise (600): the row copies stay materialised.
+- The product as an inline MbMultiply(&controller, inverse, controller)
+  with MatrixMultiply 0x0042a1a0's by-value text (624): VC6 copies only
+  the aliasing operand (retail's rep movsd at 0x004a3d1a); rows 0-2 and
+  (3,0)/(3,3) take retail's term order without hand grouping.
+- Inline MbRow/MbCross helpers (member-wise row getter and the
+  CrossProductCall compound form) for the x block's rows and crosses:
+  the frame reaches 0x1fc. An inline axis-angle helper on top exhausts
+  VC6's inline budget (MbRow goes out of line), so that body stays
+  written in the function.
+- The axis-angle body in AxisAngleMatrix's order (zeros first, `_44`
+  last, 643), separate angle locals per block (1429), the identity
+  diagonal set 3,2,1,0 (1433), and `x * (t * y)` / `z * (t * z)`
+  products sharing t*y and t*z as retail computes them (3087; changes
+  rounding toward retail's).
+- Cross and angle of the y rows written on MbRow calls directly
+  (3137), as the y and z blocks do with GetMatrixRow.
+Left, all scheduling or tie-breaks: term order of the (1,0), (1,1),
+(3,1), (3,2) product sums; the first cross copy into `axis`
+(0x543-0x575) and the second cross's fmul/fsubp placement
+(0x8a2-0x8da); retail stores t*y/t*z with fstp and reloads them
+(`fld x; fmul ty`, 0x715/0x740) where VC6 keeps them with fst; `add
+esp, 0x20` after the y block's fcomp. Not better (scores against a
+3190 base): named ty/tz locals (frame change), a shared angle, aggregate
+row copies, the flat or constructor cross forms (1873-1918), in-place
+normalisation of axis (602), cos/sin before the length (572), the
+product on m[][] (3145), swapped or D3D-order product text (same). Two extra declarations anywhere
+before the product (a named radians-to-degrees constant plus a node
+pointer, or two dummy ints) give 3173-3190: a declaration-count
+tie-break, not adopted. Prepended typedefs (0..62) change nothing.
 ```
 
 ## Function names

@@ -9,7 +9,7 @@ the complete caller objects.
 | Existing provider | Retail VA | Complete strict extent |
 | --- | --- | --- |
 | `GridNode::GetCellCorners` | `0x00483910` | 1067 bytes |
-| `Vec3DotCall` | `0x0040ae30` | 29 bytes |
+| `Vec3DotCall` (QueryGround: `TerrainDotInline`, through TerrainNormalize) | `0x0040ae30` | 29 bytes |
 | `TriangleNormal` | `0x004a11e0` | 281 bytes |
 
 Terrain's loader constructs DrawableGridNodeSharedTextures, whose retail RTTI

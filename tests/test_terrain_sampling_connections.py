@@ -26,6 +26,9 @@ BIKE = 'src/krusty2/vehicle/Bike.cpp'
 SAMPLER = '?GetCellCorners@GridNode@@QAEHHHPAMPAUVec3@@PAE@Z'
 TRIANGLE = '?TriangleNormal@@YAXPBUVector3@@00PAU1@PAM@Z'
 DOT = '?Vec3DotCall@@YAMPBUVec3@@0@Z'
+# QueryGround reaches 0x40ae30 through TerrainNormalize's inline |v|^2 (Terrain.cpp's
+# TerrainDotInline, bound to that address); the face-normal y test stays expanded.
+TERRAIN_DOT = '?TerrainDotInline@@YAMABUVec3@@0@Z'
 
 
 @unittest.skipUnless(os.name == 'nt' and os.environ.get('VC6_ROOT') and os.environ.get('MCM2_EXE'),
@@ -76,7 +79,8 @@ class TerrainSamplingConnectionsTests(unittest.TestCase):
                                         (ROOT / source).with_suffix('.bindings.json'))['strict_exact'])
             self.assertFalse(any(section.name.startswith('.CRT') for section in objects[SCALE].sections))
             for source, symbol, address, size, targets in (
-                (TERRAIN, '?QueryGround@Terrain@@', 0x507c10, 2963, {SAMPLER: (0x483910, 1), TRIANGLE: (0x4a11e0, 4)}),
+                (TERRAIN, '?QueryGround@Terrain@@', 0x507c10, 2963, {SAMPLER: (0x483910, 1), TRIANGLE: (0x4a11e0, 4),
+                  TERRAIN_DOT: (0x40ae30, 4)}),
                 (TREE, '?BuildModelTriangleTree@@', 0x42c8c0, 928, {TRIANGLE: (0x4a11e0, 1)}),
                 (TREE, '?BuildTriangleMeshTree@@', 0x42cc60, 831, {TRIANGLE: (0x4a11e0, 1)}),
                 (TERRAIN, '?CastSegment@Terrain@@', 0x506e90, 1654,
@@ -95,7 +99,8 @@ class TerrainSamplingConnectionsTests(unittest.TestCase):
                     self.assertEqual(sum(i.mnemonic == 'call' and i.operands[0].type == capstone.x86.X86_OP_IMM
                                          and i.operands[0].imm == destination for i in instructions), count)
             imports = {s.name for s in objects[TERRAIN].symbols if s.section_number == 0}
-            self.assertTrue({DOT, TRIANGLE, SAMPLER} <= imports)
+            self.assertTrue({TRIANGLE, SAMPLER} <= imports)
+            self.assertNotIn(DOT, imports)
             self.assertFalse(any('TerrainDot@@' in s or 'TerrainTriangleNormal@@' in s or 'GetCellCorners@TerrainShutdownObject' in s for s in imports))
             self.assertNotIn('?TriangleNormal@@YAXPBUTreeVec3@@00PAU1@PAM@Z',
                              {s.name for s in objects[TREE].symbols if s.section_number == 0})

@@ -87,7 +87,10 @@ PARTIAL = (
     # relocation records are identical.
     # The TerrainVec3 -> Vec3 fold renames the operator relocations and
     # renumbers the labels again; every section's bytes are unchanged.
-    ('?Load@Terrain@@', 2117, 'b66334733a7423add628e299186de1c4ce7219599e668d1a033564bd57ce0c04'),
+    # QueryGround's if/else flat branches and TerrainLengthSq renumber the EH
+    # label once more ($L9373 -> $L9376); the body bytes and the other 64
+    # relocation records are identical.
+    ('?Load@Terrain@@', 2117, '00eccd2ee035e3b702f9fd758d9570a1aebc78e6e40b01d90966bb8dfe055be8'),
     # Intentional cell-conversion repair, verified at the actual first-cell
     # boundary in test_terrain_cell_conversion; full interpolation remains partial.
     # The sampler, dot and triangle provider names are now canonical, with
@@ -104,7 +107,11 @@ PARTIAL = (
     # corner heights scaled as each vertex is built, one function-scope face
     # normal stored back when flipped, the named inverse length and the
     # grouped dot: 3085 -> 3063 bytes (strict 319 -> 1634 of 2963).
-    ('QueryGround', 3063, '74c3923b596231706518dfc835a2e7ebc6a154e43b6754741e4bf4839687378a'),
+    # Re-pinned for the if/else flat branches (`if (dot < 0) face = -face;
+    # *normal = face;`) and TerrainNormalize's |v|^2 through an inline
+    # TerrainLengthSq with a named result, which give retail's cross-jumps,
+    # copy registers and inline budget: 3063 -> 2963 bytes (strict 2934).
+    ('QueryGround', 2963, 'd14b7ee3c241f13bdca387f543a6cadb34bce748c6cc4317ae4a084dc914b6bb'),
 )
 
 

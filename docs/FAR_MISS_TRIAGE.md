@@ -87,43 +87,57 @@ the 20 was read in the disassembly.
   and only EAX and ESP at the fault differ, by 4 each, which is the
   candidate's 0x24-byte frame against retail's 0x20. A frame-layout artefact
   of an input-induced fault, not a behaviour difference.
-- **0x00507c10 Terrain::QueryGround** (physics; 1011 instructions built
+- **0x00507c10 Terrain::QueryGround** (physics; 970 instructions built
   against 970): terrain_query_ground agrees (800/800 at 0x27f and 0x7f).
   Terrain.bindings.json binds the helpers the unit leaves unresolved, each
   read in retail: `??D@YA?AUVec3@@ABU0@M@Z` 0x005015b0 (cdecl
   `(out, &v, s)`, s * each component), `??K` 0x0043c890 (1/s, then the
-  scale), `??H` 0x00421cb0 (component sum) and TerrainNormalize 0x005087b0;
-  other units bind their Vec3 forms to the same addresses. Five source
-  shapes, each singled out by retail's bytes, took match_one from strict
-  319/3085 (aligned 822/970, 207 instruction diffs; linked 0.902 masked,
-  0.429 strict) to strict 1634/3063 (aligned 909/970, 102 diffs; linked
-  0.957 masked, 0.853 strict):
+  scale), `??H` 0x00421cb0 (component sum), TerrainNormalize 0x005087b0 and
+  TerrainDotInline 0x0040ae30; other units bind their Vec3 forms to the same
+  addresses. Source shapes singled out by retail's bytes took match_one from
+  strict 319/3085 (aligned 822/970) through 1634/3063 (aligned 909/970) to
+  strict 2934/2963 (candidate 2963 B, all 970 instructions aligned, 0
+  instruction diffs):
   one GetCellCorners call per arm (`if (normal) Get(.., n, ..); else
   Get(.., 0, ..);` gives retail's in-place `je; lea edx; push edx; jmp;
   push 0`, and frees ebx for pos and the dead `pos` slot for ix);
   each height scaled just before its vertex is built (retail's interleaved
   heights/v[] stores at 0x00507cfd..0x00507dc8); one function-scope `face`
-  (all four TriangleNormal outputs are ebp-0x18 in retail, which is what
-  lets the (0, 1, 2) flip's positive copy jump into the (1, 3, 2) one);
-  `*normal = face = -face;` for the flip (retail stores face.x and face.y
-  back at 0x005086e3 before the copy); and TerrainNormalize's named
-  `float inv = FastInvSqrt(lenSq);` (retail spills it to lenSq's slot
-  ebp+0x10 before each out-of-line operator*). TerrainDotInline's grouping
-  `(a.x * b.x + a.y * b.y) + a.z * b.z` is 0x0040ae30's own body (compiled out
-  of line it is that function's 29 bytes; +5 positions here).
-  Ruled out (strict scores at the step they were tried): `normal ? n : 0`
-  as the argument (457), an `if (dot < 0) face = -face; *normal = face;` flip (1046: VC6 then cross-jumps the copies the
-  other way), the ternary flip (815), block-scope faces with the stored
-  flip (819), and an inline dot in TerrainNormalize in place of
-  Vec3DotCall (retail calls 0x0040ae30 in every expansion; 832). A
-  TerrainLengthSq wrapper changes nothing.
-  Left: VC6 cross-jumps different tails (retail sends the (1, 3, 2) and
-  (0, 1, 3) op* tails to the (0, 1, 2) copy-out at 0x0050808c and the
-  (0, 1, 3) flip to the (0, 3, 2) constructor call at 0x005086db; the build
-  keeps both flip copies and merges the op* tails with each other), the
-  x/y/z copy registers rotate (retail edx, eax, ecx where the build uses
-  eax, ecx, edx), and the last smooth blend expands its first divide where
-  retail calls operator/ three times (inline budget, docs/VC6_INLINE_BUDGET.md).
+  (all four TriangleNormal outputs are ebp-0x18 in retail);
+  in every branch `if (flatShaded) { TriangleNormal(..); if (dot < 0)
+  face = -face; *normal = face; } else *normal = TerrainNormalize(..);`
+  (retail's dead face.x/face.y stores at 0x005086e3, its edx/eax/ecx copy
+  registers and its cross-jumps: the (1, 3, 2) and (0, 1, 3) op* tails into
+  the (0, 1, 2) copy-out at 0x0050808c, the (0, 1, 3) flip into the
+  (0, 3, 2) constructor call at 0x005086db); and in TerrainNormalize |v|^2
+  through an inline `TerrainLengthSq(v)` that returns `TerrainDotInline(v,
+  v)`, a named `float inv = FastInvSqrt(lenSq);` (spilled to lenSq's slot
+  ebp+0x10 before each out-of-line operator*) and a named result `Vec3 r =
+  v * inv; return r;`. The extra inline level makes every expansion call
+  0x0040ae30, as retail does; the named result costs enough budget that the
+  last smooth blend calls operator/ three times (docs/VC6_INLINE_BUDGET.md).
+  TerrainDotInline's grouping `(a.x * b.x + a.y * b.y) + a.z * b.z` is
+  0x0040ae30's own body, and TerrainNormalize compiled out of line is
+  0x005087b0 byte for byte (150/150).
+  The three choices only work together. Each tried alone was ruled out at
+  the earlier step: the if/else flip with a direct dot (1046), the dot
+  inlined directly in TerrainNormalize (832; it then expands in the first
+  two blends), and TerrainLengthSq without the if/else flip (no change).
+  Other forms ruled out: `normal ? n : 0` as the argument (457), the ternary
+  flip (815), block-scope faces (819), a `return` after the flat copy or
+  `*normal = face = -face;` in the new shape (both move all three
+  cross-jumps), and `return v * inv;` (1641).
+  Left (29 bytes): v and heights trade frame slots (retail heights
+  ebp-0xf0, v ebp-0xe0; the build has them the other way round). As a
+  diagnostic only, two more address uses of v give retail's order. No
+  source form tried moves it without changing the code: one call with a
+  selected normals argument, member stores, separate vertices, v[k].y
+  reads, `v + k` arguments.
+  Caveat: TerrainDotInline is a file-static inline, so the linked game
+  carries its own 29-byte copy next to VectorCalls.cpp's Vec3DotCall.
+  Retail has one function at 0x0040ae30. That points to a shared
+  header-inline dot in the original source; folding the two is a
+  shared-header change and has not been done.
   audit_bindings: 0 findings.
 - **LightManager workers** (LightAny 0x0049e6b0, LightOne 0x0049f1c0,
   LightAmbientPlusOne 0x0049f8d0, src/reconstructed/LightEmitter.cpp): retail inlines `fld; fmul 255.0; call __ftol` where
@@ -201,7 +215,7 @@ the function were wrong, not a finding that it is.
 | 13 | `0x00414370` | KrustyBike::UpdateAIRacingLine | src/krusty2/vehicle/BikeAI.cpp | 782/4802 (was 645) | S | low | yes, same file (0.951) | 166 | Unit body (the former bring-up's) 1294/1302 insns, 53 masked hunks: retail reloads `statusNode->nextGate` at 0x4149e2 where VC6 keeps it in edi, and schedules the vector copies and setup stores in another order. Stores and calls agree. |
 | 14 | `0x0046a920` | UIDialog::ReadDialogResource | src/reconstructed/GameUi.cpp | 1615/16130 (the sample form, without the Set_Default FontName fix, was 1627) | S | low | yes, same file (0.967) | 145 | True extent is 16120 B (the index row says 2323). 4415/4418 insns, same 417 calls; frame 0x9bf4 vs 0x9c74. Header: retail has an unreferenced 0x80-byte local no source form reproduces, and keeps the control in ebx. |
 | 15 | `0x00440f30` | D3DIMSoultreeObject::DrawCurrentLod | src/reconstructed/D3DIMSoulTree.cpp | 2288/7856 (was 753) | S | low | yes, src/reconstructed/D3DIMSoulTree.cpp | 143 | 1728/1897 insns aligned, 171 diffs, frame 0x9d8 vs 0x9e8. `this` in esi fixed: Vector3 struct copies (mode 5 ring/lines, mode 2 vertex position) were lea esi/edi block moves; per-component copies give retail's allocation. Left: mode 2 facing keeps worldNormal on the x87 stack (no dot spelling reproduces it), mode 8 rereads localVertices, mode 4 `dec edi`, 0x10 bytes of temporaries. Ruled-out forms in the status comment. |
-| 16 | `0x004a3c80` | MorphBastardModifier::ControllerAngles | src/reconstructed/MorphBastardModifier.cpp:302 | 570/3878 | S | low | yes, src/reconstructed/MorphBastardModifier.cpp (0.914) | 133 | 866/896 insns, frame 0x1f0 vs 0x1fc, 37 calls vs 38: per-axis block locals and one more call in retail. |
+| 16 | `0x004a3c80` | MorphBastardModifier::ControllerAngles | src/reconstructed/MorphBastardModifier.cpp:347 | 3137/3878 (was 570) | S | low, emu morph_controller_angles 0/800 differ | yes, src/reconstructed/MorphBastardModifier.cpp (0.914) | 133 | Same size, frame 0x1fc and call sequence as retail, 879/896 insns aligned, 17 instruction diffs. Fixed: the product as MatrixMultiply's by-value text (retail's rep movsd), the x block through inline row/cross helpers built member-wise, the axis-angle body in AxisAngleMatrix's store order with `a * (t * b)` products, separate per-block angles. Left (scheduling/tie-breaks): term order of four product sums ((1,0), (1,1), (3,1), (3,2)), two cross-product copies scheduled differently, the x block's t*y/t*z kept with `fst` where retail stores and reloads, one `add esp` before `fcomp`. |
 | 17 | `0x0044b200` | MainDlg::HandleEvent | src/reconstructed/DlgProcs.cpp:164 | 962/5292 | S | low, emu case main_dlg_handle_event agrees | merged into the unit (0.992) | 130 | 1381/1382 insns and only 14 masked diffs, but frame 0xc64 vs 0x6c4: retail shares one slot between the two ConnectionInfoType[5] arrays. Header: about 30 source shapes and 16 flags tried; only /GX- shares the slot. |
 | 18 | `0x004210f0` | BikeRace::WriteRelativePositions | src/reconstructed/BikeRace.cpp | 466/2960 strict | S | low, emu 0/600 differ | yes, the unit (0.981) | 126 | Call sequence equal to retail's (the out-of-line Vector3 constructor, dot, scale and operator+/- helpers); register choice and scheduling differ. |
 | 19 | `0x004e4d10` | RaceSound::RefillStream | src/reconstructed/racesnd.cpp | 806/2038 | R | low | yes, in its unit (0.978) | 123 | 605/603 insns: one `field_0x18 = rest` store cross-jumped in retail, and the looping path's half kept in ebp. |
@@ -217,7 +231,7 @@ the function were wrong, not a finding that it is.
 | 29 | `0x004cf2a0` | DitherConvert | src/reconstructed/Pixtrans.cpp:584 | 276/1759 | R | low | yes, same file (0.973) | 89 | 562/566 insns; ebp push placement and y-loop pointer set-up order. |
 | 30 | `0x00426be0` | BoxTriangleQuery | src/krusty2/bvh/BoundingBoxTreeQuery.cpp:415 | 1542/2576 | R | low | yes, same file (1.000) | 83 | Linked masked score 1.000 (626/626). Min/max of the projections stay on the x87 stack in retail; frame slot offsets. |
 | 31 | `0x004c3100` | PCJoystickDevice::ReadBufferedState | src/reconstructed/PCJoystickDevice.cpp:291 | 699/1528 (1657 B with the tables, retail size; was 120/1641); index 699/1528 | R | low | yes, same file (0.915) | 76 | Counts equal since FilterAxisSpike returns the spike value from inside the `joystickFilter` test (`return (... ) ? current : value;`) instead of assigning `value` (emu joystick_read_buffered_state 0/800; the behaviour test's 4520 records match). Left: in axis cases 0/1 the `mov reg,[edi]` load sits before the fld where retail loads after it, and the unfiltered arm re-reads `[edi]`. |
-| 32 | `0x004f2340` | MultiPlayerDlg::SendStartMessage | src/reconstructed/SelectGamePicProcs.cpp:386 | 934/2148 | R | low | yes, src/reconstructed/SelectGamePicProcs.cpp (0.964) | 73 | 584/580 insns, same calls and stores; retail keeps the racer total in memory and the name/headerSize slots swap. |
+| 32 | `0x004f2340` | MultiPlayerDlg::SendStartMessage | src/reconstructed/SelectGamePicProcs.cpp:387 | 942/2148 (was 934) | R | low | yes, src/reconstructed/SelectGamePicProcs.cpp (0.964) | 73 | 582/580 insns, same calls and stores. The random grid draw now takes its key before reading the id, as retail does (the id load follows the rand() call), which closes that loop. Left: register allocation of the start block. Retail gives the racer total esi, bikes edi, riders ebx and names ebp, keeps bikes/riders across the loops and compares the total from its home `[esp+0x1c]` at the end; VC6 here gives the total ebp for the whole function (reloads after each loop), riders esi, names edi, bikes ebx. Copies, scope, NULL-initialised arrays, a separate count local and operand orders all coalesce to the same code. |
 | 33 | `0x00517340` | Track::PlaceNear | src/reconstructed/Track.cpp:601 | 102/1533 | S | med | yes, BikeAI.cpp (0.842) | 72 | 501/489 insns, frame 0x24 vs 0x20: VC6 gives the candidate list a frame slot and other registers; the out-of-memory exit sits inside the walk loop. Header: a differential run already found and fixed one argument-order bug here. |
 | 34 | `0x004280e0` | TreeTreeQueryNodes | src/krusty2/bvh/BoundingBoxTreeQuery.cpp:686 | 450/2228 | S | low | yes, same file (0.929) | 71 | One constructor still expanded (43 calls vs 42) and the recursion tails are cross-jumped differently. |
 | 35 | `0x004513a0` | MPRaceInfoDlg::HandleEvent | src/reconstructed/DlgProcs.cpp:1914 | 583/2004; index 595/2004 | R | low, emu case mp_race_info_handle_event (clean) | merged into the unit (0.997) | 71 | 522/523 insns, 4 masked diffs: retail reloads EventManager for one sprintf argument. Header: every form tried gives 595. |

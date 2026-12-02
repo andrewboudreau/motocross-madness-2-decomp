@@ -43,6 +43,50 @@ struct MbVector3Call : Vector3 {
     MbVector3Call(float x, float y, float z);
 };
 
+// *out = b * a with both operands by value: the text of MatrixMultiply 0x0042a1a0
+// (BoundingBoxTreeQuery.cpp), expanded inline.  Retail copies only the operand that
+// aliases the output (the rep movsd at 0x004a3d1a), as VC6 does for by-value parameters
+// of an inlined function, and its sums keep this row-by-row term order.
+static inline void MbMultiply(Matrix4* out, Matrix4 a, Matrix4 b)
+{
+    out->_11 = a._11 * b._11 + a._21 * b._12 + a._31 * b._13 + a._41 * b._14;
+    out->_12 = a._12 * b._11 + a._22 * b._12 + a._32 * b._13 + a._42 * b._14;
+    out->_13 = a._13 * b._11 + a._23 * b._12 + a._33 * b._13 + a._43 * b._14;
+    out->_14 = a._14 * b._11 + a._24 * b._12 + a._34 * b._13 + a._44 * b._14;
+    out->_21 = a._11 * b._21 + a._21 * b._22 + a._31 * b._23 + a._41 * b._24;
+    out->_22 = a._12 * b._21 + a._22 * b._22 + a._32 * b._23 + a._42 * b._24;
+    out->_23 = a._13 * b._21 + a._23 * b._22 + a._33 * b._23 + a._43 * b._24;
+    out->_24 = a._14 * b._21 + a._24 * b._22 + a._34 * b._23 + a._44 * b._24;
+    out->_31 = a._11 * b._31 + a._21 * b._32 + a._31 * b._33 + a._41 * b._34;
+    out->_32 = a._12 * b._31 + a._22 * b._32 + a._32 * b._33 + a._42 * b._34;
+    out->_33 = a._13 * b._31 + a._23 * b._32 + a._33 * b._33 + a._43 * b._34;
+    out->_34 = a._14 * b._31 + a._24 * b._32 + a._34 * b._33 + a._44 * b._34;
+    out->_41 = a._11 * b._41 + a._21 * b._42 + a._31 * b._43 + a._41 * b._44;
+    out->_42 = a._12 * b._41 + a._22 * b._42 + a._32 * b._43 + a._42 * b._44;
+    out->_43 = a._13 * b._41 + a._23 * b._42 + a._33 * b._43 + a._43 * b._44;
+    out->_44 = a._14 * b._41 + a._24 * b._42 + a._34 * b._43 + a._44 * b._44;
+}
+
+// Row `row` of m, the body of 0x004a2350 (MovingPart.cpp), expanded inline.
+static inline Vector3 MbRow(const Matrix4* m, int row)
+{
+    Vector3 v;
+    v.x = m->m[row][0];
+    v.y = m->m[row][1];
+    v.z = m->m[row][2];
+    return v;
+}
+
+// a x b, the body of 0x00515600 (CrossProduct.cpp), expanded inline.
+static inline Vector3 MbCross(const Vector3& a, const Vector3& b)
+{
+    Vector3 r;
+    r.x = a.y * b.z; r.x -= a.z * b.y;
+    r.y = a.z * b.x; r.y -= a.x * b.z;
+    r.z = a.x * b.y; r.z -= a.y * b.x;
+    return r;
+}
+
 // Normalise, or zero when the length is zero (inline in retail around calls to
 // 0x0040ae30 and 0x00460c00).
 static inline void MbNormalizeOrZero(Vector3& v)
@@ -292,126 +336,82 @@ float AngleBetween(Vector3 a, Vector3 b)
 // rotated onto the controller's (cross product, 0x004a3be0 angle, normalise or fall back
 // to the unit axis, axis-angle matrix, 0x00436500); the angle left between the next rows
 // is the rotation about it, signed by the cross product.  Stores -x, -z, -y at
-// +0x60/+0x64/+0x68.  The x axis block is written out inline, with its own axis-angle
-// expansion (the length summed z, y, x as retail sums it), and the y and z blocks call
-// the helpers above.  Each block has its own from/to/cross/axis set, as retail's frame
-// does.  The z block's dot product of the two x rows is in retail too; its result is
-// unused.
-// Not exact (570 of 3878 bytes in place, 3722 compiled: frame 0x1f0 against retail's
-// 0x1fc, and retail keeps a copy of the x block's `to`; docs/MORPHBASTARDMODIFIER.md).
+// +0x60/+0x64/+0x68.  The x axis block is written with the inline helpers above (row,
+// cross product) and its own axis-angle expansion; the y and z blocks call the
+// out-of-line helpers.  Each block has its own from/to/cross/axis set and angle, as
+// retail's frame does.  The z block's dot product of the two x rows is in retail too;
+// its result is unused.
+// Not exact (3137 of 3878 bytes in place, same size, frame 0x1fc and call sequence as
+// retail): the term order of four product sums, the scheduling of two cross-product
+// copies, and how the x block reloads t*y and t*z (docs/MORPHBASTARDMODIFIER.md).
 void MorphBastardModifier::ControllerAngles(MorphBastardChannel* channel, Matrix4 inverse)
 {
     Matrix4 identity;
     memset(&identity, 0, sizeof(identity));
-    identity.m[0][0] = 1.0f;
-    identity.m[1][1] = 1.0f;
-    identity.m[2][2] = 1.0f;
     identity.m[3][3] = 1.0f;
+    identity.m[2][2] = 1.0f;
+    identity.m[1][1] = 1.0f;
+    identity.m[0][0] = 1.0f;
     Matrix4 controller;
     channel->controller->GetMatrixIn(0, &controller);
-    Matrix4 world = controller;
-    // controller = world * inverse, written out element by element as retail expands it:
-    // each sum is grouped from the last column (0x004a3cde adds w03*i30 + w02*i20 first; a
-    // flat four-term sum adds w00*i00 + w01*i10 first, which rounds differently).
-    controller(0, 0) = world(0, 0) * inverse(0, 0) +
-                       (world(0, 1) * inverse(1, 0) + (world(0, 2) * inverse(2, 0) + world(0, 3) * inverse(3, 0)));
-    controller(0, 1) = world(0, 0) * inverse(0, 1) +
-                       (world(0, 1) * inverse(1, 1) + (world(0, 2) * inverse(2, 1) + world(0, 3) * inverse(3, 1)));
-    controller(0, 2) = world(0, 0) * inverse(0, 2) +
-                       (world(0, 1) * inverse(1, 2) + (world(0, 2) * inverse(2, 2) + world(0, 3) * inverse(3, 2)));
-    controller(0, 3) = world(0, 0) * inverse(0, 3) +
-                       (world(0, 1) * inverse(1, 3) + (world(0, 2) * inverse(2, 3) + world(0, 3) * inverse(3, 3)));
-    controller(1, 0) = world(1, 0) * inverse(0, 0) +
-                       (world(1, 1) * inverse(1, 0) + (world(1, 2) * inverse(2, 0) + world(1, 3) * inverse(3, 0)));
-    controller(1, 1) = world(1, 0) * inverse(0, 1) +
-                       (world(1, 1) * inverse(1, 1) + (world(1, 2) * inverse(2, 1) + world(1, 3) * inverse(3, 1)));
-    controller(1, 2) = world(1, 0) * inverse(0, 2) +
-                       (world(1, 1) * inverse(1, 2) + (world(1, 2) * inverse(2, 2) + world(1, 3) * inverse(3, 2)));
-    controller(1, 3) = world(1, 0) * inverse(0, 3) +
-                       (world(1, 1) * inverse(1, 3) + (world(1, 2) * inverse(2, 3) + world(1, 3) * inverse(3, 3)));
-    controller(2, 0) = world(2, 0) * inverse(0, 0) +
-                       (world(2, 1) * inverse(1, 0) + (world(2, 2) * inverse(2, 0) + world(2, 3) * inverse(3, 0)));
-    controller(2, 1) = world(2, 0) * inverse(0, 1) +
-                       (world(2, 1) * inverse(1, 1) + (world(2, 2) * inverse(2, 1) + world(2, 3) * inverse(3, 1)));
-    controller(2, 2) = world(2, 0) * inverse(0, 2) +
-                       (world(2, 1) * inverse(1, 2) + (world(2, 2) * inverse(2, 2) + world(2, 3) * inverse(3, 2)));
-    controller(2, 3) = world(2, 0) * inverse(0, 3) +
-                       (world(2, 1) * inverse(1, 3) + (world(2, 2) * inverse(2, 3) + world(2, 3) * inverse(3, 3)));
-    controller(3, 0) = world(3, 0) * inverse(0, 0) +
-                       (world(3, 1) * inverse(1, 0) + (world(3, 2) * inverse(2, 0) + world(3, 3) * inverse(3, 0)));
-    // Retail sums the next two in another order: ((w32*i21 + w31*i11) + w30*i01) + w33*i31
-    // (0x004a408c..0x004a40c8) and ((w30*i02 + w33*i32) + w32*i22) + w31*i12
-    // (0x004a40d1..0x004a410d).
-    controller(3, 1) = ((world(3, 2) * inverse(2, 1) + world(3, 1) * inverse(1, 1)) + world(3, 0) * inverse(0, 1)) +
-                       world(3, 3) * inverse(3, 1);
-    controller(3, 2) = ((world(3, 0) * inverse(0, 2) + world(3, 3) * inverse(3, 2)) + world(3, 2) * inverse(2, 2)) +
-                       world(3, 1) * inverse(1, 2);
-    controller(3, 3) = world(3, 0) * inverse(0, 3) +
-                       (world(3, 1) * inverse(1, 3) + (world(3, 2) * inverse(2, 3) + world(3, 3) * inverse(3, 3)));
+    MbMultiply(&controller, inverse, controller);
 
     // The x axes.
-    Vector3 from = *(Vector3*)&identity.m[0][0];
-    Vector3 to = *(Vector3*)&controller.m[0][0];
-    Vector3 axis = Vector3(from.y * to.z - from.z * to.y, from.z * to.x - to.z * from.x, to.y * from.x - from.y * to.x);
+    Vector3 from = MbRow(&identity, 0);
+    Vector3 to = MbRow(&controller, 0);
+    Vector3 axis = MbCross(from, to);
     float angle = AngleBetween(from, to);
     if (axis.x == 0.0f && axis.y == 0.0f && axis.z == 0.0f)
         axis = Vector3(1.0f, 0.0f, 0.0f);
     else
         MbNormalizeOrZero(axis);
-    float length = (float)sqrt(axis.z * axis.z + axis.y * axis.y + axis.x * axis.x);
+    Matrix4 rotation;
+    rotation._14 = 0.0f;
+    rotation._24 = 0.0f;
+    rotation._34 = 0.0f;
+    rotation._41 = 0.0f;
+    rotation._42 = 0.0f;
+    rotation._43 = 0.0f;
+    float length = (float)sqrt(axis.x * axis.x + axis.y * axis.y + axis.z * axis.z);
     float x = axis.x / length;
     float y = axis.y / length;
     float z = axis.z / length;
     float c = (float)cos(angle);
     float s = (float)sin(angle);
     float t = 1.0f - c;
-    // Unlike AxisAngleMatrix 0x0042de90 (which shares t*x), retail's x block stores t*y and
-    // t*z as binary32 and builds the rows from them (0x004a4395, 0x004a43c0).  VC6 still
-    // multiplies the first use of each by the unrounded product; emu_diff runs agree.
-    Matrix4 rotation;
-    rotation.m[0][0] = t * x * x + c;
-    float ty = t * y;
-    rotation.m[0][1] = x * ty + s * z;
-    float tz = t * z;
-    rotation.m[0][2] = x * tz - s * y;
-    rotation.m[0][3] = 0.0f;
-    rotation.m[1][0] = x * ty - s * z;
-    rotation.m[1][1] = y * ty + c;
-    rotation.m[1][2] = z * ty + s * x;
-    rotation.m[1][3] = 0.0f;
-    rotation.m[2][0] = x * tz + s * y;
-    rotation.m[2][1] = z * ty - s * x;
-    rotation.m[2][2] = z * tz + c;
-    rotation.m[2][3] = 0.0f;
-    rotation.m[3][0] = 0.0f;
-    rotation.m[3][1] = 0.0f;
-    rotation.m[3][2] = 0.0f;
-    rotation.m[3][3] = 1.0f;
+    // Unlike AxisAngleMatrix 0x0042de90 (t * x * y), retail's x block multiplies by t*y and
+    // t*z computed once (0x004a4395, 0x004a43c0), so the products are grouped that way.
+    rotation._11 = x * (t * x) + c;
+    rotation._12 = x * (t * y) + s * z;
+    rotation._13 = x * (t * z) - s * y;
+    rotation._21 = x * (t * y) - s * z;
+    rotation._22 = y * (t * y) + c;
+    rotation._23 = z * (t * y) + s * x;
+    rotation._31 = x * (t * z) + s * y;
+    rotation._32 = z * (t * y) - s * x;
+    rotation._33 = z * (t * z) + c;
+    rotation._44 = 1.0f;
     Matrix4 aligned;
     CollisionMatrixMultiply(&aligned, &identity, &rotation);
-    Vector3 alignedY = *(Vector3*)&aligned.m[1][0];
-    Vector3 controllerY = *(Vector3*)&controller.m[1][0];
-    Vector3 cross(alignedY.y * controllerY.z - alignedY.z * controllerY.y,
-                  alignedY.z * controllerY.x - alignedY.x * controllerY.z,
-                  alignedY.x * controllerY.y - alignedY.y * controllerY.x);
-    float angleX = AngleBetween(alignedY, controllerY) * 57.2957764f;
+    Vector3 cross = MbCross(MbRow(&aligned, 1), MbRow(&controller, 1));
+    float angleX = AngleBetween(MbRow(&aligned, 1), MbRow(&controller, 1)) * 57.2957764f;
     // Retail adds the z product to y + x last ((cy*ty + cx*tx) + cz*tz, 0x004a4573..0x004a4596);
     // the flat sum compiled to (cz*tz + cx*tx) + cy*ty, so the sign test could differ at
-    // 24-bit precision.  The named partial sum also matches retail's matrix-product operands.
+    // 24-bit precision.
     float crossDotXY = cross.y * to.y + cross.x * to.x;
     if (crossDotXY + cross.z * to.z < 0.0f)
         angleX = -angleX;
 
     // The y axes.
-    Vector3 fromY = *(Vector3*)&identity.m[1][0];
-    Vector3 toY = *(Vector3*)&controller.m[1][0];
+    Vector3 fromY = MbRow(&identity, 1);
+    Vector3 toY = MbRow(&controller, 1);
     Vector3 axisY = CrossProduct(&fromY, &toY);
-    angle = AngleBetween(fromY, toY);
+    float angleOfY = AngleBetween(fromY, toY);
     if (axisY.x == 0.0f && axisY.y == 0.0f && axisY.z == 0.0f)
         axisY = Vector3(0.0f, 1.0f, 0.0f);
     else
         MbNormalizeOrZero(axisY);
-    AxisAngleMatrix(&rotation, axisY.x, axisY.y, axisY.z, angle);
+    AxisAngleMatrix(&rotation, axisY.x, axisY.y, axisY.z, angleOfY);
     CollisionMatrixMultiply(&aligned, &identity, &rotation);
     Vector3 crossY = CrossProduct(&GetMatrixRow(&aligned, 2), &GetMatrixRow(&controller, 2));
     float angleY = AngleBetween(GetMatrixRow(&aligned, 2), GetMatrixRow(&controller, 2)) *
@@ -423,12 +423,12 @@ void MorphBastardModifier::ControllerAngles(MorphBastardChannel* channel, Matrix
     Vector3 fromZ = GetMatrixRow(&identity, 2);
     Vector3 toZ = GetMatrixRow(&controller, 2);
     Vector3 axisZ = CrossProduct(&fromZ, &toZ);
-    angle = AngleBetween(fromZ, toZ);
+    float angleOfZ = AngleBetween(fromZ, toZ);
     if (axisZ.x == 0.0f && axisZ.y == 0.0f && axisZ.z == 0.0f)
         axisZ = MbVector3Call(0.0f, 0.0f, 1.0f);
     else
         MbNormalizeOrZero(axisZ);
-    AxisAngleMatrix(&rotation, axisZ.x, axisZ.y, axisZ.z, angle);
+    AxisAngleMatrix(&rotation, axisZ.x, axisZ.y, axisZ.z, angleOfZ);
     CollisionMatrixMultiply(&aligned, &identity, &rotation);
     Vector3 crossZ = CrossProduct(&GetMatrixRow(&aligned, 0), &GetMatrixRow(&controller, 0));
     Vec3Dot(&GetMatrixRow(&aligned, 0), &GetMatrixRow(&controller, 0));

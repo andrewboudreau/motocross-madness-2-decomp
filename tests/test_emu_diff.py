@@ -305,23 +305,25 @@ PRE_FIX_SHAPES = [
     ('kb_simulate_look_ahead', [('sideV = Vec3(lean.x * k, lean.y * k, lean.z * k);', 'sideV = lean * k;')], 20),
     # The replay case sees the lean blend's rounding at 53-bit (13 of 30), which stays exact there.
     ('kb_look_ahead', [('sideV = Vec3(lean.x * k, lean.y * k, lean.z * k);', 'sideV = lean * k;')], 30),
-    # ControllerAngles: the flat four-term sum of the controller product (row 0, column 0 alone
-    # shows at 24-bit), and the x block's rotation with t*y and t*z kept unrounded.
+    # ControllerAngles: the controller product's (0, 0) sum grouped from the first column (shows
+    # at 24-bit), and the x block's rotation with t*y and t*z not shared (AxisAngleMatrix's
+    # t * x * y spelling).
     ('morph_controller_angles',
-     [('(world(0, 1) * inverse(1, 0) + (world(0, 2) * inverse(2, 0) + world(0, 3) * inverse(3, 0)))',
-       'world(0, 1) * inverse(1, 0) + world(0, 2) * inverse(2, 0) + world(0, 3) * inverse(3, 0)')], 60),
+     [('    out->_11 = a._11 * b._11 + a._21 * b._12 + a._31 * b._13 + a._41 * b._14;\n',
+       '    out->_11 = ((a._11 * b._11 + a._21 * b._12) + a._31 * b._13) + a._41 * b._14;\n')], 60),
     ('morph_controller_angles',
-     [('    float ty = t * y;\n    rotation.m[0][1] = x * ty + s * z;\n    float tz = t * z;\n'
-       '    rotation.m[0][2] = x * tz - s * y;\n',
-       '    rotation.m[0][1] = t * x * y + s * z;\n    rotation.m[0][2] = t * x * z - s * y;\n'),
-      ('    rotation.m[1][0] = x * ty - s * z;\n    rotation.m[1][1] = y * ty + c;\n'
-       '    rotation.m[1][2] = z * ty + s * x;\n',
-       '    rotation.m[1][0] = t * x * y - s * z;\n    rotation.m[1][1] = t * y * y + c;\n'
-       '    rotation.m[1][2] = t * y * z + s * x;\n'),
-      ('    rotation.m[2][0] = x * tz + s * y;\n    rotation.m[2][1] = z * ty - s * x;\n'
-       '    rotation.m[2][2] = z * tz + c;\n',
-       '    rotation.m[2][0] = t * x * z + s * y;\n    rotation.m[2][1] = t * y * z - s * x;\n'
-       '    rotation.m[2][2] = t * z * z + c;\n')], 60),
+     [('    rotation._11 = x * (t * x) + c;\n    rotation._12 = x * (t * y) + s * z;\n'
+       '    rotation._13 = x * (t * z) - s * y;\n',
+       '    rotation._11 = t * x * x + c;\n    rotation._12 = t * x * y + s * z;\n'
+       '    rotation._13 = t * x * z - s * y;\n'),
+      ('    rotation._21 = x * (t * y) - s * z;\n    rotation._22 = y * (t * y) + c;\n'
+       '    rotation._23 = z * (t * y) + s * x;\n',
+       '    rotation._21 = t * x * y - s * z;\n    rotation._22 = t * y * y + c;\n'
+       '    rotation._23 = t * y * z + s * x;\n'),
+      ('    rotation._31 = x * (t * z) + s * y;\n    rotation._32 = z * (t * y) - s * x;\n'
+       '    rotation._33 = z * (t * z) + c;\n',
+       '    rotation._31 = t * x * z + s * y;\n    rotation._32 = t * y * z - s * x;\n'
+       '    rotation._33 = t * z * z + c;\n')], 60),
     # CreateAddress tagged the modem name DPAID_Phone and the phone number DPAID_Modem.
     ('net_create_address', [('elements[1].type = DPAID_Modem;', 'elements[1].type = DPAID_Phone;'),
                             ('elements[count].type = DPAID_Phone;', 'elements[count].type = DPAID_Modem;')], 60),

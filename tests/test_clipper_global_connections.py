@@ -215,7 +215,9 @@ class ClipperGlobalConnectionsTests(unittest.TestCase):
             # Terrain::PrepareGeometry from its sample (86 -> 87) (946 -> 944).
             # Terrain.cpp emits Vec3::operator*= itself after the TerrainVec3 -> Vec3
             # fold: one code section (87 -> 88) (944 -> 945).
-            self.assertEqual(sum(row['sections'] for row in pins['objects'].values()), 945)
+            # QueryGround's inline TerrainLengthSq leaves an out-of-line TerrainDotInline
+            # COMDAT in Terrain.cpp (88 -> 89) (945 -> 946).
+            self.assertEqual(sum(row['sections'] for row in pins['objects'].values()), 946)
             # The corrected camera loader adds its explicit first-cross call relocation.
             # QueryGround's emulation-found normal/height repairs drop one Terrain relocation.
             # The D3DIMSoultreeShadow slot 30 frame pragma takes ebp, so the shadow-point
@@ -234,7 +236,9 @@ class ClipperGlobalConnectionsTests(unittest.TestCase):
             # and Terrain::PrepareGeometry (526 -> 575) moved in (4626 -> 4675).
             # QueryGround's retail call shapes (a second GetCellCorners call, one fewer
             # expanded constructor in the flat branches) leave Terrain.cpp 574 (4674).
-            self.assertEqual(sum(row['relocations'] for row in pins['objects'].values()), 4674)
+            # QueryGround's if/else flat branches and TerrainLengthSq leave Terrain.cpp
+            # 572 (4672).
+            self.assertEqual(sum(row['relocations'] for row in pins['objects'].values()), 4672)
         print('Clipper global:', strict, 'strict checks; 8 whole objects; 46 retail pointer loads; storage remains unresolved')
 
 

@@ -1875,7 +1875,7 @@ Fixes, each with retail's order:
 | 0x0042a640 | `SegmentSegmentDistance` | t1 numerator (off + xy) + z (0x0042a8ed..0x0042a914); t0 denominator (x + y) + z (0x0042a7db..0x0042a7f2) | strict 48 -> 73, aligned 432 -> 434, linked 0.943 -> 0.948; 1 of 4000 runs differed, 0 of 8000 after |
 | 0x004280e0 | `TreeTreeQueryNodes`, inline box test | A's radius \|a2\| + \|a1\| first (0x004287c1..0x004287cb) | scores unchanged; 2 of 371 differed at seed 7, 0 after; `PRE_FIX_SHAPES` at seed 7 |
 | 0x004a3c80 | `ControllerAngles`, x-axis sign test | (cy\*ty + cx\*tx) + cz\*tz (0x004a4573..0x004a4596) | masked 241 -> 252 (the named partial sum also gives retail's product operands), linked 0.914 unchanged |
-| 0x004a3c80 | `ControllerAngles`, `controller(3, 1)` and `(3, 2)` | grouped as commented at 0x004a408c and 0x004a40d1 | unchanged; row 3 is not read afterwards |
+| 0x004a3c80 | `ControllerAngles`, controller product | MatrixMultiply 0x0042a1a0's by-value text, inlined (rows 0-2 and (3, 0)/(3, 3) in retail's order without hand grouping) | strict 600 -> 624 at the time; row 3 is not read afterwards |
 
 `ControllerAngles` has no failing case before the sign-test fix (0 of 2000 runs). The sign only
 flips when the product is within rounding of zero. Retail's disassembly is the evidence.

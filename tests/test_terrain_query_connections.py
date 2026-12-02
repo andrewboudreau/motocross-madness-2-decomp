@@ -94,11 +94,11 @@ class TerrainQueryConnectionsTests(unittest.TestCase):
             provider = objects['Terrain']
             entry = provider.find_symbol(PROVIDER)
             body, size, relocations = provider.symbol_extent(entry)
-            self.assertEqual((entry.function_size, size), (3063, 3063))
+            self.assertEqual((entry.function_size, size), (2963, 2963))
             records = [(r.virtual_address - entry.value, r.type,
                         provider.symbol_by_index[r.symbol_index].name) for r in relocations]
             self.assertEqual(hashlib.sha256(body + json.dumps(records).encode()).hexdigest(),
-                             '74c3923b596231706518dfc835a2e7ebc6a154e43b6754741e4bf4839687378a')
+                             'd14b7ee3c241f13bdca387f543a6cadb34bce748c6cc4317ae4a084dc914b6bb')
             print(f'{len(cases)} strict caller comparisons; 23 query call boundaries and complete partial provider preserved')
 
 

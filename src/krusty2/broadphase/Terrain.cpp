@@ -975,23 +975,37 @@ static const Vec3 kVec3XAxis = Vec3(1.0f, 0.0f, 0.0f);
 static const Vec3 kVec3YAxis = Vec3(0.0f, 1.0f, 0.0f);
 static const Vec3 kVec3ZAxis = Vec3(0.0f, 0.0f, 1.0f);
 
-// Retail dots the face normal with the y axis inline (fmul [0x0068a05c], [0x0068a058],
-// [0x0068a060]) but calls 0x0040ae30 inside the normalisation, so two dot helpers exist.
 // The grouping is 0x0040ae30's: this body compiled out of line is that function's 29 bytes.
+// Retail expands it for the face normal's y-axis test (fmul [0x0068a05c], [0x0068a058],
+// [0x0068a060]) and calls its out-of-line copy 0x0040ae30 inside every QueryGround
+// expansion of TerrainNormalize, one inline level deeper (budget, docs/VC6_INLINE_BUDGET.md).
 static inline float TerrainDotInline(const Vec3& a, const Vec3& b)
 {
     return (a.x * b.x + a.y * b.y) + a.z * b.z;
 }
 
+// |v|^2 through the dot.  The extra inline level is what the bytes single out: with the dot
+// written directly in TerrainNormalize, QueryGround expands it in the first two smooth
+// blends where retail calls 0x0040ae30 in all four inline expansions (strict 1054/2963
+// against 2934).
+static inline float TerrainLengthSq(const Vec3& v)
+{
+    return TerrainDotInline(v, v);
+}
+
+// Out of line this is 0x005087b0 byte for byte (150/150: dot and operator* expanded).
 // Named inv: where QueryGround calls operator* out of line, retail spills the
-// FastInvSqrt result to lenSq's slot first (fstp [ebp+0x10]; mov ecx; push ecx).
+// FastInvSqrt result to lenSq's slot first (fstp [ebp+0x10]; mov ecx; push ecx).  The named
+// result r costs a little more inline budget than `return v * inv;`, which is what makes
+// QueryGround's last smooth blend call all three operator/ as retail does (1641 without it).
 static inline Vec3 TerrainNormalize(const Vec3& v)
 {
-    float lenSq = Vec3DotCall(reinterpret_cast<const Vec3*>(&v), reinterpret_cast<const Vec3*>(&v));
+    float lenSq = TerrainLengthSq(v);
     if (lenSq == 1.0f)
         return v;
     float inv = FastInvSqrt(lenSq);
-    return v * inv;
+    Vec3 r = v * inv;
+    return r;
 }
 
 // QueryGround is the helper's only user in this file.  With the other includes at the top,
@@ -1015,14 +1029,19 @@ static inline Vec3 TerrainNormalize(const Vec3& v)
 // (b + c) + a, which changes the rounding, so each branch names the partial sum `h`.  Both
 // were found by differential emulation against retail (unicorn, retail helpers, 6000 cases
 // over all x87 rounding and precision modes, bit-identical afterwards).
-// Status: near miss, strict 1634/2963 (candidate 3063 B, aligned 909 of 970).  Settled from
-// the bytes: one GetCellCorners call per arm (retail's in-place `je; lea; push; jmp; push 0`),
-// each height scaled as its vertex is built, one face vector for all four flat branches
-// (every TriangleNormal output is ebp-0x18), and the flip stored back into it (retail's
-// dead face.x/face.y stores at 0x005086e3).  Left: VC6 cross-jumps other tails than retail
-// (retail sends the op* tails to B1's copy-out at 0x0050808c and B3's flip to B4's
-// constructor call), x/y/z copy registers rotate differently, and the last smooth blend
-// keeps its first divide inline where retail calls all three (inline budget).
+// Status: near miss, strict 2934/2963 (candidate 2963 B, every instruction aligned).  Settled
+// from the bytes: one GetCellCorners call per arm (retail's in-place `je; lea; push; jmp;
+// push 0`), each height scaled as its vertex is built, one face vector for all four flat
+// branches (every TriangleNormal output is ebp-0x18), and in each branch the same
+// `if (flatShaded) { ...; if (dot < 0) face = -face; *normal = face; } else *normal = ...;`
+// shape (retail's dead face.x/face.y stores at 0x005086e3, its x/y/z copy registers, and its
+// cross-jumps: the op* tails into the (0, 1, 2) copy-out at 0x0050808c, the (0, 1, 3) flip into
+// the (0, 3, 2) constructor call at 0x005086db; a `return` after the flat copy or a
+// `*normal = face = -face;` flip moves all three).  Left: v and heights trade frame slots
+// (retail heights ebp-0xf0, v ebp-0xe0).  Two more address uses of v (a diagnostic only)
+// give retail's order; no source form tried (one call with a selected normals argument,
+// member stores, separate vertices, v[k].y reads, `v + k` arguments) moves it without
+// changing the code.
 void Terrain::QueryGround(Vec3* pos, Vec3* normal, int flatShaded,
                           unsigned char* surface)
 {
@@ -1106,12 +1125,11 @@ void Terrain::QueryGround(Vec3* pos, Vec3* normal, int flatShaded,
                 TriangleNormal(reinterpret_cast<const Vector3*>(&v[0]), reinterpret_cast<const Vector3*>(&v[1]),
                                reinterpret_cast<const Vector3*>(&v[2]), reinterpret_cast<Vector3*>(&face), 0);
                 if (TerrainDotInline(face, kVec3YAxis) < 0.0f)
-                    *normal = face = -face;
-                else
-                    *normal = face;
-                return;
+                    face = -face;
+                *normal = face;
+            } else {
+                *normal = TerrainNormalize(n[0] / w[0] + n[1] / w[1] + n[2] / w[2]);
             }
-            *normal = TerrainNormalize(n[0] / w[0] + n[1] / w[1] + n[2] / w[2]);
         } else {
             // triangle (1, 3, 2)
             float h = y2 + (y3 - y2) * (fx - ix);
@@ -1122,12 +1140,11 @@ void Terrain::QueryGround(Vec3* pos, Vec3* normal, int flatShaded,
                 TriangleNormal(reinterpret_cast<const Vector3*>(&v[1]), reinterpret_cast<const Vector3*>(&v[3]),
                                reinterpret_cast<const Vector3*>(&v[2]), reinterpret_cast<Vector3*>(&face), 0);
                 if (TerrainDotInline(face, kVec3YAxis) < 0.0f)
-                    *normal = face = -face;
-                else
-                    *normal = face;
-                return;
+                    face = -face;
+                *normal = face;
+            } else {
+                *normal = TerrainNormalize(n[1] / w[1] + n[3] / w[3] + n[2] / w[2]);
             }
-            *normal = TerrainNormalize(n[1] / w[1] + n[3] / w[3] + n[2] / w[2]);
         }
     } else {
         if (w[1] < w[2]) {
@@ -1144,13 +1161,12 @@ void Terrain::QueryGround(Vec3* pos, Vec3* normal, int flatShaded,
                 // original, kept because it is retail's code (no other side effects).
                 *normal = TerrainNormalize(n[0] / w[0] + n[1] / w[1] + n[3] / w[3]);
                 if (TerrainDotInline(face, kVec3YAxis) < 0.0f)
-                    *normal = face = -face;
-                else
-                    *normal = face;
-                return;
+                    face = -face;
+                *normal = face;
+            } else {
+                // Corner 2, not 3: retail 0x0050848c reads n[2] (ebp-0x98) with w[2] (ebp-0x50).
+                *normal = TerrainNormalize(n[0] / w[0] + n[1] / w[1] + n[2] / w[2]);
             }
-            // Corner 2, not 3: retail 0x0050848c reads n[2] (ebp-0x98) with w[2] (ebp-0x50).
-            *normal = TerrainNormalize(n[0] / w[0] + n[1] / w[1] + n[2] / w[2]);
         } else {
             // triangle (0, 3, 2)
             float h = y2 + (y3 - y2) * (fx - ix);
@@ -1161,12 +1177,11 @@ void Terrain::QueryGround(Vec3* pos, Vec3* normal, int flatShaded,
                 TriangleNormal(reinterpret_cast<const Vector3*>(&v[0]), reinterpret_cast<const Vector3*>(&v[3]),
                                reinterpret_cast<const Vector3*>(&v[2]), reinterpret_cast<Vector3*>(&face), 0);
                 if (TerrainDotInline(face, kVec3YAxis) < 0.0f)
-                    *normal = face = -face;
-                else
-                    *normal = face;
-                return;
+                    face = -face;
+                *normal = face;
+            } else {
+                *normal = TerrainNormalize(n[0] / w[0] + n[3] / w[3] + n[2] / w[2]);
             }
-            *normal = TerrainNormalize(n[0] / w[0] + n[3] / w[3] + n[2] / w[2]);
         }
     }
 }

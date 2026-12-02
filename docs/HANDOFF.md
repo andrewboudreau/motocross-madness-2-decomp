@@ -106,10 +106,10 @@ the first divergence.
 | CarProcedural::Tick | 1582 | 2840/2909 | Was 604. 771/782 insns; left: x87 operand order in the `back` normalisation and blend, two copy stores scheduled early. See CARPROCEDURAL.md. |
 | SimulateAIFrame | 1442 | 4073/4112 | Was 2153. Frame slots now retail's; left: the ground clamp kept on the x87 stack, cross-row operand order in the angular-velocity sum and the rear lever. See FAR_MISS_TRIAGE item 9. |
 | ComputeBounds | 1088 | 227/2020 | Was 211. 131/189 frame accesses at retail offsets (was 24). Open: retail splits the extent copy by field over three 12-byte regions; frame 0xa8 against 0xc0. See FAR_MISS_TRIAGE item 6. |
-| ControllerAngles | 1007 | 570/3878 | |
-| SendStartMessage | 826 | 933/2148 | The build stores where retail does `push esi`. |
+| ControllerAngles | 1007 | 3137/3878 | Was 570. Frame, size and calls now retail's; left: term order of four product sums, two cross-copy schedules, the x block's t*y/t*z reloads. See FAR_MISS_TRIAGE row 16. |
+| SendStartMessage | | 942/2148 | Was 933. The grid draw takes its key before the id (retail reads the id after rand()). Left: start-block allocation, the build keeps the racer total in ebp for the whole function where retail gives it esi up to MakeRandomNames and then compares its home. See FAR_MISS_TRIAGE row 32. |
 | TerrainShadow::BuildShadowVertices 0x509aa0 | | 296/1788 | Twin of the exact D3DIM body. The same shape raises aligned to 504/518 but lowers strict, because VC6 CSEs `cell->data->vertexBuffer` where retail reloads it in each arm. See FAR_MISS_TRIAGE row 88. |
-| Terrain::QueryGround 0x507c10 | | 1634/2963 | Remaining: tail-merge direction of the copy-outs, x/y/z copy register rotation, one operator/ still inlined, and the v/heights slot swap. |
+| Terrain::QueryGround 0x507c10 | | 2934/2963 | Was 1634. All 970 instructions aligned, 0 instruction diffs. Left: the v and heights arrays trade frame slots (retail heights ebp-0xf0, v ebp-0xe0). See FAR_MISS_TRIAGE. |
 
 ### Worked recently; little left without a new idea
 

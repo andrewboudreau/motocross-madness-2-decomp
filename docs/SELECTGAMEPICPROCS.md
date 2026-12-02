@@ -96,12 +96,15 @@ retail under `tools/emu_diff.py`, 400 runs each where a case exists):
 - MPBikeRiderDlg slot 10 `0x004f8820` is exact (1268/1268) with a `(float)` cast on each
   D3DRMVectorRotate angle, as DlgProcs `0x0044fae0` and ProCircuitProcs `0x004d72c0`;
   without them the by-value LookAt copies are scheduled early (1214).
-- The lobby start message `0x004f2340` (933/2120, 2148 compiled): the same flow,
+- The lobby start message `0x004f2340` (942/2120, 2148 compiled): the same flow,
   calls and frame size. Registers differ: retail keeps the racer total in
   memory and the bike, rider and name arrays in registers. VC6 here keeps
   the total in a register instead. Reading `mode.racerCount` in the last
   loop, a second total there, or `total` declared inside `if (start)` all
-  shrink the frame to 0x994 and lose (2026-11-29).
+  shrink the frame to 0x994 and lose (2026-11-29). The random grid draw takes
+  its key first: retail loads the racer id after the rand() call (934 -> 942,
+  2026-12-02). A copy of the total for the start block, block-scoped or
+  NULL-initialised arrays and `if (message.start)` all compile to the same code.
 
 MultiPlayerDlg slot 24 `0x004f3a70` (2729 bytes) is exact. MPBikeRiderDlg's
 `ApplyChosenRider` is folded with `SPBikeRiderDlg::ApplyChosenRider`

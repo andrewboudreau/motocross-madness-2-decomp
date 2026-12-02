@@ -380,7 +380,8 @@ static inline float RandomUnit() {
 
 // 0x004f2340: sends the lobby start message; with `start` it first draws
 // the AI racers and the starting grid. Retail never frees `bikes` and
-// `riders` (only `names`), kept as is.
+// `riders` (only `names`), kept as is. The random grid key is drawn before
+// the id is read: retail loads the id after the rand() call.
 // Not exact (register allocation: retail keeps the racer total in memory;
 // docs/SELECTGAMEPICPROCS.md).
 void MultiPlayerDlg::SendStartMessage(short start) {
@@ -446,8 +447,8 @@ void MultiPlayerDlg::SendStartMessage(short start) {
             GridDrawKey draws[8];
             for (i = 0; i < racer; i++) {
                 GridDrawKey draw;
-                draw.playerId = g_TrackGame->mode.racers[i].networkPlayerId;
                 draw.key = RandomUnit() * 10.0f;
+                draw.playerId = g_TrackGame->mode.racers[i].networkPlayerId;
                 draw.racerIndex = g_TrackGame->mode.racers[i].racerIndex;
                 draws[i] = draw;
             }
