@@ -94,7 +94,7 @@ with every relocation resolved by the bindings. The near miss
 
 | VA | Size | Status |
 |---|---:|---|
-| `0x0048b100` | 2796 | VisualCue slot 10 (jump table `0x0048bbec` on TrackGame `+0x2d74`). Data flow decoded in tools/emu_cases/visual_cue_tick.py; retail expands the placement block and all its Vector3 operators in the four modes. The block as a macro reproduces that (retail's 16 calls in order, 604 of 748 instructions aligned); an inline member function leaves the constructor and `operator*` out of line. Every hide path written as an explicit `isVisible = 0; return 1;` makes VC6 cache 0 in a register like retail (strict 172 -> 254 of 2820), in `ebx` rather than retail's `edi`. One function-scope `direction`, filled by the block and overwritten by each mode, gives retail's integer-move copy of the third camera column (254 -> 401). Left: that zero register and the early returns' own epilogues |
+| `0x0048b100` | 2796 | VisualCue slot 10 (jump table `0x0048bbec` on TrackGame `+0x2d74`). Data flow decoded in tools/emu_cases/visual_cue_tick.py; retail expands the placement block and all its Vector3 operators in the four modes. The block as a macro reproduces that (retail's 16 calls in order, 604 of 748 instructions aligned); an inline member function leaves the constructor and `operator*` out of line. Every hide path written as an explicit `isVisible = 0; return 1;` makes VC6 cache 0 in a register like retail (strict 172 -> 254 of 2820), in `ebx` rather than retail's `edi`. One function-scope `direction`, filled by the block and overwritten by each mode, gives retail's integer-move copy of the third camera column (254 -> 401). 2026-12-01: strict 268, register allocation only; with the `hasFinished` test replaced by `== 2` as a diagnostic the source gives 2735/2796 (see below) |
 | `0x0048d1e0` | 864 | BonusObjectManager::ShowValue, in the unit before HideDigits `0x0048d540` (moved in from `samples/race/BonusObjectManagerShowValue.cpp`): strict exact (864/864; calibration target). The places = 5 block is `int places = points < 10000 ? 4 : 5; if (places < 5) shownDigits[4] = -1;` (VC6 threads the known test and places the 5 block after the first return, as retail); each model show is written out with member reads at each use (the old `ShowBonusModel` inline with a reference parameter hoisted the model load above the `shownDigits` store); the eye vector is `v = position - camera->eyePosition` through an inline `operator-` and the zero case copies `kVec3Zero`. It rounds with retail's `fld; fistp` helper, written as `FloatToIntFistp` ([INLINE_ASM_FLOATTOINT.md](INLINE_ASM_FLOATTOINT.md)) |
 
 ## Remaining uncertainty
@@ -176,3 +176,39 @@ macro restores retail's two constants (candidate 2784 -> 2808 bytes of
 Also 401 (2026-11-28): the first hide written as one `if (!cycleCues && (...))`,
 or as an empty then-arm with the hide in `else`; case 2/3's onTrack hide as an
 `else` arm around the placement, with one `return 1` after it.
+
+2026-12-01, 401 -> 268 strict, register allocation only. The diagnostic that
+settles it: replacing `cueView->localRacer->hasFinished` in the first hide test
+by `hasFinished == 2` (not retail's behaviour) makes VC6 cache 0 in edi like
+retail. On HEAD's source that gives 235; on the current source 2735 of 2796
+bytes, with retail's three hide epilogues, the raceTrack and stunt hides merged
+into case 4's, and the only differences left are the byte test itself, the
+eax/ecx rotation it shifts (retail's `mov cl` takes a turn) and ebx where retail
+uses ebp for the PointAt copy. With the real test VC6 puts the zero in ebx so
+it can write `cmp byte ptr [eax+0x7a4], bl`; the merges then fall elsewhere and
+strict drops, while the register-masked structure rises (697 -> 720 of 752).
+Source changes, each confirmed under the diagnostic:
+- the racer position in case 0 copied member by member (retail's integer moves;
+  the `*(Vector3*)&` struct copy: 1859 instead of 2735);
+- case 2/3 as `if (cueView->raceTrack) { onTrack hide; ...; return 1; }` then
+  the hide (the early `if (!raceTrack)` hide splits retail's merge);
+- `position` at function scope beside `direction` (retail's frame slot order);
+- `viewDistance * direction`, `right * screenOffsetX`, `screenOffsetY * up`
+  (x87 leaf order: `fld t.y; fadd pos.y` and `faddp`; three other operand
+  spellings give the same bytes, all others 630 or 2715);
+- `screenX - 0.5f` and `0.5f - screenY` read directly, not through
+  ScreenXFraction/ScreenYFraction (`fld 0.5; fsub`; either accessor: 612-621).
+Rejected along the way: `if (ArcadeObject::Tick(frameTime)) { ... }` around the
+body (closer under ebx, but with the diagnostic it splits the epilogues: 418);
+a `float offsetX` copy (same bytes as the operand order, not needed).
+Byte-test spellings that all keep 0 in ebx: `!= 0`, `!= ' '`, `!= false`,
+`> 0`, `!= 0L/0u`, `+ 0`, `<< 0`, `(int)`, `(bool)`, `(short)`,
+`(unsigned char)`, `!!`, `& 0xff`, `?1:0`, `*&`, static inline helpers returning
+char/int/bool, a nested `if`, a `goto` to a shared hide, a `visible` flag, the
+whole test as one `isVisible = ...` store, a `KrustyBike* racer` local (adds
+ebp too). `>= 1` and `-x` move 0 to edi but change the test instructions; a
+volatile read loads cl but keeps ebx. Flags: /G4 /G5 /Gf /Gy /Ob1 /Ob2 /QIfist
+same, /G6 647 (a different scheduler), /Op and /Oi- far off. A 0..32 extern-store
+probe before the switch and a 0..63 typedef prefix: flat. A linear scan of
+retail found no other function with 0 in a non-byte register, a load/test
+byte check and ebx unused, so there is no calibrated precedent for the form.

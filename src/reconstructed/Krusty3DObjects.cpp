@@ -259,7 +259,11 @@ int VisualCue::OnControlPress(ControlEvent* event, InputButtonState* entry) {
 
 // Places the cue at its screen position in front of the camera, rebuilding
 // the screen offsets when the field of view changed. The view direction goes
-// into the caller's `direction`, which then holds the direction to the target.
+// into the caller's `direction`, which then holds the direction to the target;
+// the cue position is the caller's function-scope `position` (retail keeps it
+// in the frame slot below `direction`). The scalar-first `viewDistance *
+// direction` and `screenOffsetY * up` and the direct screenX/screenY reads are
+// read off the x87 operand order (fld t.y; fadd pos.y, faddp, fld 0.5; fsub).
 #define UNKNOWN_PLACE_CUE() \
     { \
     direction.x = arcadeView->viewMatrix.m[0][2]; \
@@ -270,27 +274,30 @@ int VisualCue::OnControlPress(ControlEvent* event, InputButtonState* entry) {
     if (arcadeView->fieldOfView != builtFieldOfView) { \
         builtFieldOfView = arcadeView->fieldOfView; \
         float half = (float)tan(UNKNOWN_DEGREES_TO_RADIANS(builtFieldOfView * 0.5f)) * viewDistance; \
-        screenOffsetX = (ScreenXFraction() - 0.5f) * half * 2.0f; \
-        screenOffsetY = (0.5f - ScreenYFraction()) * arcadeView->heightWidthRatio * half * 2.0f; \
+        screenOffsetX = (screenX - 0.5f) * half * 2.0f; \
+        screenOffsetY = (0.5f - screenY) * arcadeView->heightWidthRatio * half * 2.0f; \
         modelScale = targetPixels * viewDistance / (arcadeView->focalLength * modelSize); \
     } \
-    Vector3 position = arcadeView->eyePosition; \
-    position += direction * viewDistance; \
+    position = arcadeView->eyePosition; \
+    position += viewDistance * direction; \
     position += right * screenOffsetX; \
-    position += up * screenOffsetY; \
+    position += screenOffsetY * up; \
     SetPosition(&position); \
     }
 
-// 0x0048b100. Not exact (390 of 2796 bytes, 2816 compiled: VC6 caches 0 in
-// ebx where retail uses edi and merges the hide paths into one return where
-// retail gives the early ones their own epilogues;
-// docs/KRUSTY3DOBJECTS.md forms tried)
+// 0x0048b100. Not exact (268 of 2796 bytes, 2800 compiled), register
+// allocation only: VC6 caches 0 in ebx so it can test `hasFinished` with
+// `cmp byte ptr [..], bl`, where retail caches 0 in edi and tests through cl
+// (and uses ebp, not ebx, for the PointAt copy). Diagnostic: with that one
+// test replaced by `== 2` this body gives 2735 of 2796 bytes, retail's three
+// hide epilogues and its tail merges; docs/KRUSTY3DOBJECTS.md forms tried.
 // Places the cue in front of the camera by event type (TrackGame +0x2d74,
 // jump table 0x0048bbec) and turns it toward the followed racer, the next
 // gate, the selected racer or the free camera's target.
 int VisualCue::Tick(float frameTime) {
     float scale;
     Vector3 direction;
+    Vector3 position;
 
     if (!ArcadeObject::Tick(frameTime))
         return 1;
@@ -305,24 +312,26 @@ int VisualCue::Tick(float frameTime) {
     switch (g_TrackGame->mode.raceSettings.eventType) {
     case kEventNationals:
     case kEventSupercross: {
-        if (!cueView->raceTrack)
-            { isVisible = 0; return 1; }
-        if (cueView->localRacer->onTrack) {
-            isVisible = 0;
+        if (cueView->raceTrack) {
+            if (cueView->localRacer->onTrack) {
+                isVisible = 0;
+                return 1;
+            }
+            isVisible = 1;
+            UNKNOWN_PLACE_CUE();
+            Vector3 target;
+            if (cueView->raceTrack)
+                cueView->raceTrack->PointAt(cueView->localRacer->statusNode->progressPos, (Vec3*)&target);
+            else
+                target = *(Vector3*)&cueView->localRacer->respawnPosition;
+            groundTerrain->QueryGround(reinterpret_cast<Vec3*>(&target), 0, 0, 0);
+            direction = target - arcadeView->eyePosition;
+            SetAxes(&direction, &kVec3YAxis, 1, 1);
+            scale = modelScale;
+            arcadeModel->Scale(scale, scale, scale);
             return 1;
         }
-        isVisible = 1;
-        UNKNOWN_PLACE_CUE();
-        Vector3 target;
-        if (cueView->raceTrack)
-            cueView->raceTrack->PointAt(cueView->localRacer->statusNode->progressPos, (Vec3*)&target);
-        else
-            target = *(Vector3*)&cueView->localRacer->respawnPosition;
-        groundTerrain->QueryGround(reinterpret_cast<Vec3*>(&target), 0, 0, 0);
-        direction = target - arcadeView->eyePosition;
-        SetAxes(&direction, &kVec3YAxis, 1, 1);
-        scale = modelScale;
-        arcadeModel->Scale(scale, scale, scale);
+        isVisible = 0;
         return 1;
     }
     case kEventBaja:
@@ -345,7 +354,9 @@ int VisualCue::Tick(float frameTime) {
         Vector3 target = kVec3Zero;
         for (int i = 0; i < cueRacerCount; i++) {
             if (currentRacer == i) {
-                target = *(Vector3*)&cueRacers[i]->position;
+                target.x = cueRacers[i]->position.x;
+                target.y = cueRacers[i]->position.y;
+                target.z = cueRacers[i]->position.z;
                 break;
             }
         }

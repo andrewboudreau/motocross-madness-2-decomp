@@ -102,7 +102,7 @@ the first divergence.
 |---|---|---|---|
 | DrawCurrentLod | 2645 | 2288/7856 | Was 751. Per-component vector copies put `this` back in esi. Left: mode 2's facing keeps worldNormal on the x87 stack, mode 8 rereads localVertices, 0x10 bytes of temporaries. See FAR_MISS_TRIAGE row 15. |
 | IntersectSegment | 1831 | 626/4140 | Was 165. Now allocation: retail keeps nx/ny in ebx/edi and p1 in edx per region, the build gives p1 edi. See GRIDDRAW.md. |
-| VisualCue::Tick | 1783 | 390/2816 | The zero register is edi in the build, ebx in retail. The early epilogues are separate. |
+| VisualCue::Tick | 1783 | 268/2816 | Register allocation only: the build caches 0 in ebx (`cmp byte, bl` for `hasFinished`), retail in edi (tests through cl) with ebp for the PointAt copy. With that one test replaced by `== 2` as a diagnostic the source gives 2735/2796, retail's epilogues and tail merges. See KRUSTY3DOBJECTS.md. |
 | CarProcedural::Tick | 1582 | 604/2909 | |
 | SimulateAIFrame | 1442 | 2153/4112 | Slot order changes one displacement size at +0x167. |
 | ComputeBounds | 1088 | 211/2020 | |
