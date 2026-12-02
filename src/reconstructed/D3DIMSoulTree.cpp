@@ -703,8 +703,23 @@ static inline LightEmitter* FindLight(LightManager* lights)
     return light;
 }
 
-// 0x00440f30. Not exact (DRAWSCORE of 7851 bytes: operand order and frame
-// layout differ; docs/D3DIMSOULTREE.md forms tried).
+// 0x00440f30. Not exact: 2288/7856 strict (was 753), 1728/1897 insns aligned,
+// 171 insn diffs, frame 0x9d8 vs 0x9e8. Inferred from the bytes: vertex and
+// vector copies are written per component (ring/lines in mode 5, the vertex
+// position in mode 2), because a Vector3 struct copy compiles to a lea esi/edi
+// block move that hands `this` to ebx; per-component copies give retail's int
+// moves, `this` in esi and its spill at [esp+0x60]. Mode 3 names the groups
+// array, normalises the difference in one step, and mode 5 normalises into
+// `direction` (load form + fstp st(0), corpus rule 6), not `around` in place
+// (dup form). Remaining: retail keeps worldNormal on the x87 stack for the
+// mode 2 facing (fld; fmul st(i) ... fstp st(3)), which no spelling of the dot
+// reproduces; mode 8 rereads localVertices per component; mode 4 `dec edi`
+// placement; 0x10 bytes of temporaries. Writing mode 2's `position` from
+// worldMatrix per component matches that block (1735 aligned, 166 diffs) but
+// flips an [eax+edx] sum at 0x461, 1392 strict. Ruled out: count/modified/
+// restore order, `k` init, Normalized helper spellings, groups[j] indexed
+// per use, j/group scope, references for the normals, facing/twice spellings,
+// a Vec3Dot squared length. docs/D3DIMSOULTREE.md has the older forms.
 // Draws the current level of detail. Per surface and material
 // the material's mapping type (+0xc8) rewrites the texture coordinates of
 // the source vertices first; afterwards they are restored from +0x28.
@@ -730,7 +745,7 @@ void D3DIMSoultreeObject::DrawCurrentLod()
         ((RenderTarget*)renderContext)->SetRenderState(D3DRENDERSTATE_SHADEMODE, D3DSHADE_GOURAUD, 0);
     else
         ((RenderTarget*)renderContext)->SetRenderState(D3DRENDERSTATE_SHADEMODE, D3DSHADE_FLAT, 0);
-    int k = 0;  // best guess: retail leaves it uninitialised (mode 5 below)
+    int k;
     for (int surfaceIndex = 0; surfaceIndex < lodTable[currentLod].surfaceCount; surfaceIndex++) {
         SoultreeSurface* surface = &lodTable[currentLod].surfaces[surfaceIndex];
         int count = surface->vertexCount;
@@ -778,12 +793,12 @@ void D3DIMSoultreeObject::DrawCurrentLod()
                     break;
                 Vector3 lightPosition = light->lightPosition;
                 for (int j = 0; j < surface->groupCount; j++) {
-                    SoultreeVertexGroup* group = &surface->groups[j];
+                    SoultreeVertexGroup* groups = surface->groups;
+                    SoultreeVertexGroup* group = &groups[j];
                     int vertices = group->vertexCount;
                     Vector3 position;
                     group->node->GetPositionIn(0, reinterpret_cast<Vec3*>(&position));
-                    Vector3 direction = position - lightPosition;
-                    direction = NormalizedByCall(direction);
+                    Vector3 direction = NormalizedByCall(position - lightPosition);
                     reinterpret_cast<Vec3&>(direction) =
                         group->node->WorldToLocalDirection(reinterpret_cast<const Vec3&>(direction));
                     for (int v = 0; v < vertices; v++) {
@@ -885,15 +900,20 @@ void D3DIMSoultreeObject::DrawCurrentLod()
                     group->node->UpdateWorldMatrix();
                     Matrix4* world = &group->node->worldMatrix;
                     for (int v = 0; v < count; v++) {
-                        Vector3 direction = NormalizedCallingConstructor(group->vertices[v].position - eye);
+                        Vector3 position;
+                        position.x = group->vertices[v].position.x;
+                        position.y = group->vertices[v].position.y;
+                        position.z = group->vertices[v].position.z;
+                        Vector3 direction = NormalizedCallingConstructor(position - eye);
                         Vector3 normal = group->normals[v];
-                        // One statement per component: VC6 then adds the y row as retail does,
-                        // (x m01 + z m21) + y m11 (0x00441cf8..0x00441d18); the constructor
-                        // form groups it (z m21 + y m11) + x m01, an ulp off at 24 bits.
+                        // One statement per component, each row summed in retail's order
+                        // (y row (x m01 + z m21) + y m11 at 0x00441cf8..0x00441d18). The
+                        // constructor form and plain x + y + z regroup them, an ulp off at
+                        // 24 bits, and cost instructions under the current allocation.
                         Vector3 worldNormal;
-                        worldNormal.x = normal.x * world->m[0][0] + normal.y * world->m[1][0] + normal.z * world->m[2][0];
-                        worldNormal.y = normal.x * world->m[0][1] + normal.y * world->m[1][1] + normal.z * world->m[2][1];
-                        worldNormal.z = normal.x * world->m[0][2] + normal.y * world->m[1][2] + normal.z * world->m[2][2];
+                        worldNormal.x = (normal.z * world->m[2][0] + normal.y * world->m[1][0]) + normal.x * world->m[0][0];
+                        worldNormal.y = (normal.x * world->m[0][1] + normal.z * world->m[2][1]) + normal.y * world->m[1][1];
+                        worldNormal.z = (normal.x * world->m[0][2] + normal.z * world->m[2][2]) + normal.y * world->m[1][2];
                         Vector3 twice = worldNormal + worldNormal;
                         // (y + x) + z as retail sums it (0x00441d52..0x00441d6f).
                         float facing = (direction.x * worldNormal.x + direction.y * worldNormal.y)
@@ -928,8 +948,12 @@ void D3DIMSoultreeObject::DrawCurrentLod()
                     ring[i].tv = 0;
                 }
                 for (i = 0; i < 16; i++) {
-                    ring[i * 2].position = circle[i];
-                    ring[i * 2 + 1].position = circle[i + 1];
+                    ring[i * 2].position.x = circle[i].x;
+                    ring[i * 2].position.y = circle[i].y;
+                    ring[i * 2].position.z = circle[i].z;
+                    ring[i * 2 + 1].position.x = circle[i + 1].x;
+                    ring[i * 2 + 1].position.y = circle[i + 1].y;
+                    ring[i * 2 + 1].position.z = circle[i + 1].z;
                 }
                 static UnknownSoultreeStaticVector viewDirection;  // 0x0057ef38 (guard bit 2)
                 static UnknownSoultreeStaticVector viewPosition;   // 0x0057eee8 (guard bit 4)
@@ -1004,15 +1028,19 @@ void D3DIMSoultreeObject::DrawCurrentLod()
                         group->vertices[v].tv = 1.0f - group->vertices[v].tv;
                         Vector3 around = hit - center;
                         around.y = 0.0f;
-                        around = Normalized(around);
-                        float angle = (float)acos(around.z);
-                        if (around.x < 0.0f)
+                        direction = Normalized(around);
+                        float angle = (float)acos(direction.z);
+                        if (direction.x < 0.0f)
                             angle = -angle;
                         group->vertices[v].tu = angle * 0.15915494f;
                         group->vertices[v].diffuse = ((long)(fresnel * 255.0f) << 24) | 0xffffff;
                         for (i = 0; i < 2; i++) {
-                            lines[i * 2].position = segment[i];
-                            lines[i * 2 + 1].position = segment[i + 1];
+                            lines[i * 2].position.x = segment[i].x;
+                            lines[i * 2].position.y = segment[i].y;
+                            lines[i * 2].position.z = segment[i].z;
+                            lines[i * 2 + 1].position.x = segment[i + 1].x;
+                            lines[i * 2 + 1].position.y = segment[i + 1].y;
+                            lines[i * 2 + 1].position.z = segment[i + 1].z;
                         }
                         if (drawSphere) {
                             ((RenderTarget*)renderContext)->SetTextureStageState(0, D3DTSS_COLOROP, D3DTOP_DISABLE);

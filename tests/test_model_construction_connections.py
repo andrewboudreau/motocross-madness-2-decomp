@@ -38,8 +38,8 @@ CONSTRUCTOR = '??0D3DIMSoultreeObject@@QAE@H@Z'
 PARTIALS = (
     ('?PrepareGeometry@D3DIMSoultreeObject@@UAEHXZ', 0x443aa0, 832,
      '41dcd401dc9883a7cf73c775c3500d6c361d2779e1749d770ba7d46b499cdc2a'),
-    ('?DrawCurrentLod@D3DIMSoultreeObject@@QAEXXZ', 0x440f30, 7856,
-     'c7dbd03a76f0f2a7bd1cbc9245892f5a8238ef2ddba354905f5be7537a45ff19'),
+    ('?DrawCurrentLod@D3DIMSoultreeObject@@QAEXXZ', 0x440f30, 7872,
+     'fb61dd586150348be8998ce75f1beaef0a3d1d14a905907e8a3019990e2ba2bc'),
 )
 
 
