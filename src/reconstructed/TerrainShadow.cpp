@@ -348,7 +348,8 @@ int TerrainShadow::NeedsShadowRender()
 }
 
 // 0x00509aa0 (slot 30): builds the shadowed terrain vertices.  Every cell key slot 29 gathered has
-// its mesh transformed by the shadow's light matrix (perspective in mode 3), each triangle is
+// its mesh transformed by the shadow's light matrix (TransformPoints in mode 3, otherwise
+// ProjectPoints with the perspective divide), each triangle is
 // outcode-rejected against the clip rectangle (doubled while the shadow is not being updated),
 // back-face culled, clipped, and then either rasterised into the shadow texture's height map
 // (all three corners nearer than minDepth) or copied into the vertex array with the shadow colour
@@ -363,16 +364,26 @@ int TerrainShadow::NeedsShadowRender()
 // retail has none.  Checked against retail and equal apart from the rounding helper: the
 // clip-rectangle doubling, the outcode tests, the cull sign, the minDepth test, the 0x300
 // vertex limit, the colour constants and the MarkUsed address (mesh + 0x144).
-// Linked masked 0.736 -> 0.875 (Session 23), all levers removing cached locals
-// so each use reloads like retail: cell->data-> instead of a mesh local, shadow-> instead of a
-// projected local, vertices[vertexCount].field instead of an out pointer, and
-// indices[indexStart + triStart + n] instead of an index pointer (retail's strength-reduced
-// `lea ecx,[ecx+ecx+2]` base).  Also: the whole body inside if (cellCount > 0) puts the empty
-// case at the end like retail; the first cross product factor written (tri[2].y - tri[0].y) first;
-// `k <= count - 3` gives retail's `lea eax,[edx-3]; jl`.  Ruled out (no gain or worse): a mesh
-// local for the vertices test/transform only, any outcode & order, swapping the second product,
-// k = 1..count-1 and k = 2..count loops.  Remaining: the transform-call
-// CSE of mesh->vertices, the outcode loop pointer at .y, and the ClipPolygon argument order.
+// Not exact: 1781/1788 strict, every instruction but three (2026-12-02; was 296).  The shape is
+// the exact D3DIM twin's (D3DIMSoultreeShadow.cpp): an indexed outcode loop, so the induction
+// pointers form after the guard (retail's point pointer sits at .y), the corners used in place
+// as (unsigned short)corner[c] + vertexBase, and `k <= count - 3`.  Retail's own forms:
+// - The vertex-buffer test wraps the cell's body (no `continue`): a cell without vertices still
+//   reaches the `vertexCount == 0x300` check (retail's je 0x0050a153).
+// - The test and the transform's count go through a `data` local while the vertex argument
+//   reads cell->data->vertexBuffer.  Retail compares [data + 0x134] in place
+//   (`cmp dword ptr [eax + 0x134], edi`), keeps data in eax for the count, and reloads
+//   [eax + 0x134] in each arm.  Read through one path, VC6 keeps the pointer in a register from
+//   the test (10 bytes shorter); a local used only by the test is folded back into that path;
+//   the local for the test and the vertex argument, or for all three, does the same.
+// Session 23's other reload levers stay: shadow-> instead of a projected local,
+// vertices[vertexCount].field instead of an out pointer, indices[indexStart + triStart + n]
+// (retail's strength-reduced `lea ecx,[ecx+ecx+2]` base), the empty case after the body, and the
+// first cross-product factor (tri[2].y - tri[0].y).
+// Remaining: the trivially-rejected test pairs outcodes[c1] & outcodes[c2] and tests c0 in
+// retail; the build pairs c0 & c1 and tests c2.  Writing the operands in any order or grouping,
+// `vertexBase + c`, unsigned corner or outcode types, `!= 0`, or named i0..i2 locals (830 to
+// 837 strict) does not move it.
 // The mesh's 32-byte lit vertex; slot 30 reads only the position.
 struct TerrainLitVertex {
     float x, y, z;
@@ -409,116 +420,107 @@ void TerrainShadow::BuildShadowVertices()
         for (int i = 0; i < cellCount; i++) {
             int used = 0;
             DrawableGridNode* cell = (DrawableGridNode*)cellKeys[i];
-            if (!cell->data->vertexBuffer)
-                continue;
-            if (shadow->mode == 3)
-                TransformPoints(transformed, cell->data->vertexBuffer, reinterpret_cast<const Matrix4*>(&shadow->lightMatrix), cell->data->vertexCount, 0xc, 0x20);
-            else
-                ProjectPoints(transformed, cell->data->vertexBuffer, reinterpret_cast<const Matrix4*>(&shadow->lightMatrix), cell->data->vertexCount, 0xc, 0x20);
+            GridNodeDrawData* data = cell->data;
+            if (data->vertexBuffer) {
+                if (shadow->mode == 3)
+                    TransformPoints(transformed, cell->data->vertexBuffer, reinterpret_cast<const Matrix4*>(&shadow->lightMatrix), data->vertexCount, 0xc, 0x20);
+                else
+                    ProjectPoints(transformed, cell->data->vertexBuffer, reinterpret_cast<const Matrix4*>(&shadow->lightMatrix), data->vertexCount, 0xc, 0x20);
 
-            int remaining = cell->data->vertexCount;
-            if (remaining > 0) {
-                ProjectedShadow* ps = shadow;
-                int* code = outcodes;
-                ShadowVec3* point = transformed;
-                do {
-                    *code = 0;
-                    if (ps->updateThisFrame) {
-                        if ((float)ps->clipRect.left > point->x)
-                            *code |= 1;
-                        if ((float)ps->clipRect.right < point->x)
-                            *code |= 2;
-                        if ((float)ps->clipRect.top > point->y)
-                            *code |= 4;
-                        if ((float)ps->clipRect.bottom < point->y)
-                            *code |= 8;
+                for (int n = 0; n < cell->data->vertexCount; n++) {
+                    outcodes[n] = 0;
+                    if (shadow->updateThisFrame) {
+                        if ((float)shadow->clipRect.left > transformed[n].x)
+                            outcodes[n] = 1;
+                        if ((float)shadow->clipRect.right < transformed[n].x)
+                            outcodes[n] |= 2;
+                        if ((float)shadow->clipRect.top > transformed[n].y)
+                            outcodes[n] |= 4;
+                        if ((float)shadow->clipRect.bottom < transformed[n].y)
+                            outcodes[n] |= 8;
                     } else {
-                        if ((float)(ps->clipRect.left * 2) > point->x)
-                            *code |= 1;
-                        if ((float)(ps->clipRect.right * 2) < point->x)
-                            *code |= 2;
-                        if ((float)(ps->clipRect.top * 2) > point->y)
-                            *code |= 4;
-                        if ((float)(ps->clipRect.bottom * 2) < point->y)
-                            *code |= 8;
+                        if ((float)(shadow->clipRect.left * 2) > transformed[n].x)
+                            outcodes[n] = 1;
+                        if ((float)(shadow->clipRect.right * 2) < transformed[n].x)
+                            outcodes[n] |= 2;
+                        if ((float)(shadow->clipRect.top * 2) > transformed[n].y)
+                            outcodes[n] |= 4;
+                        if ((float)(shadow->clipRect.bottom * 2) < transformed[n].y)
+                            outcodes[n] |= 8;
                     }
-                    point++;
-                    code++;
-                } while (--remaining);
-            }
+                }
 
-            int sectionCount = 1;
-            if (cell->data->b3)
-                sectionCount = 0x10;
-            for (int sec = 0; sec < sectionCount; sec++) {
-                int indexStart;
-                int indexCount;
-                int vertexBase;
-                if (sectionCount == 1) {
-                    indexStart = 0;
-                    vertexBase = 0;
-                    indexCount = cell->data->indexCount;
-                } else if (sec == 0) {
-                    indexStart = 0;
-                    vertexBase = 0;
-                    indexCount = ((GridBlockRange*)cell->data->blockRanges)[0].indexEnd;
-                } else {
-                    indexStart = ((GridBlockRange*)cell->data->blockRanges)[sec - 1].indexEnd;
-                    indexCount = ((GridBlockRange*)cell->data->blockRanges)[sec].indexEnd - indexStart;
-                    vertexBase = ((GridBlockRange*)cell->data->blockRanges)[sec - 1].end;
-                }
-                for (int triStart = 0; triStart < indexCount; triStart += 3) {
-                    corner[0] = ((short*)cell->data->indexBuffer)[indexStart + triStart];
-                    corner[1] = ((short*)cell->data->indexBuffer)[indexStart + triStart + 1];
-                    corner[2] = ((short*)cell->data->indexBuffer)[indexStart + triStart + 2];
-                    int i0 = (unsigned short)corner[0] + vertexBase;
-                    int i1 = (unsigned short)corner[1] + vertexBase;
-                    int i2 = (unsigned short)corner[2] + vertexBase;
-                    if (outcodes[i0] & outcodes[i1] & outcodes[i2])
-                        continue;
-                    tri[0] = *(ClipPoint*)&transformed[i0];
-                    tri[1] = *(ClipPoint*)&transformed[i1];
-                    tri[2] = *(ClipPoint*)&transformed[i2];
-                    if ((tri[2].y - tri[0].y) * (tri[1].x - tri[0].x) - (tri[2].x - tri[0].x) * (tri[1].y - tri[0].y) <= 0.0f)
-                        continue;
-                    int count = g_clipRectangle->ClipPolygon(tri, clipped, 3);
-                    if (!count)
-                        continue;
-                    if (tri[0].z < shadow->minDepth && tri[1].z < shadow->minDepth && tri[2].z < shadow->minDepth) {
-                        used = 1;
-                        if (!shadow->updateThisFrame)
+                int sectionCount = 1;
+                if (cell->data->b3)
+                    sectionCount = 0x10;
+                for (int sec = 0; sec < sectionCount; sec++) {
+                    int indexStart;
+                    int indexCount;
+                    int vertexBase;
+                    if (sectionCount == 1) {
+                        indexStart = 0;
+                        vertexBase = 0;
+                        indexCount = cell->data->indexCount;
+                    } else if (sec == 0) {
+                        indexStart = 0;
+                        vertexBase = 0;
+                        indexCount = ((GridBlockRange*)cell->data->blockRanges)[0].indexEnd;
+                    } else {
+                        indexStart = ((GridBlockRange*)cell->data->blockRanges)[sec - 1].indexEnd;
+                        indexCount = ((GridBlockRange*)cell->data->blockRanges)[sec].indexEnd - indexStart;
+                        vertexBase = ((GridBlockRange*)cell->data->blockRanges)[sec - 1].end;
+                    }
+                    for (int triStart = 0; triStart < indexCount; triStart += 3) {
+                        corner[0] = ((short*)cell->data->indexBuffer)[indexStart + triStart];
+                        corner[1] = ((short*)cell->data->indexBuffer)[indexStart + triStart + 1];
+                        corner[2] = ((short*)cell->data->indexBuffer)[indexStart + triStart + 2];
+                        if (outcodes[(unsigned short)corner[0] + vertexBase] & outcodes[(unsigned short)corner[1] + vertexBase] &
+                            outcodes[(unsigned short)corner[2] + vertexBase])
                             continue;
-                        // ClipPolygon output lies in the clip rectangle, so every value is in int range.
-                        FloatToIntFistp(clipped[0].x - 0.5f, &points[0]);
-                        FloatToIntFistp(clipped[0].y - 0.5f, &points[1]);
-                        for (int k = 0; k <= count - 3; k++) {
-                            FloatToIntFistp(clipped[k + 1].x - 0.5f, &points[2]);
-                            FloatToIntFistp(clipped[k + 1].y - 0.5f, &points[3]);
-                            FloatToIntFistp(clipped[k + 2].x - 0.5f, &points[4]);
-                            FloatToIntFistp(clipped[k + 2].y - 0.5f, &points[5]);
-                            ShadowFillTriangle(shadow->sizeShift, pixels, shadow->colorKeyLow, points, 0);
-                        }
-                    } else if (cell->childMask) {
-                        for (int k = 0; k < 3; k++) {
-                            int idx = (unsigned short)corner[k] + vertexBase;
-                            vertices[vertexCount].x = ((TerrainLitVertex*)cell->data->vertexBuffer)[idx].x;
-                            vertices[vertexCount].y = ((TerrainLitVertex*)cell->data->vertexBuffer)[idx].y;
-                            vertices[vertexCount].z = ((TerrainLitVertex*)cell->data->vertexBuffer)[idx].z;
-                            vertices[vertexCount].diffuse = color;
-                            vertices[vertexCount].reserved = 0;
-                            vertices[vertexCount].specular = 0;
-                            vertices[vertexCount].tu = transformed[idx].x * texelSize;
-                            vertices[vertexCount].tv = transformed[idx].y * texelSize;
-                            vertexCount++;
-                            if (vertexCount == 0x300)
-                                goto full;
+                        tri[0] = *(ClipPoint*)&transformed[(unsigned short)corner[0] + vertexBase];
+                        tri[1] = *(ClipPoint*)&transformed[(unsigned short)corner[1] + vertexBase];
+                        tri[2] = *(ClipPoint*)&transformed[(unsigned short)corner[2] + vertexBase];
+                        if ((tri[2].y - tri[0].y) * (tri[1].x - tri[0].x) - (tri[2].x - tri[0].x) * (tri[1].y - tri[0].y) <= 0.0f)
+                            continue;
+                        int count = g_clipRectangle->ClipPolygon(tri, clipped, 3);
+                        if (!count)
+                            continue;
+                        if (tri[0].z < shadow->minDepth && tri[1].z < shadow->minDepth && tri[2].z < shadow->minDepth) {
+                            used = 1;
+                            if (!shadow->updateThisFrame)
+                                continue;
+                            // ClipPolygon output lies in the clip rectangle, so every value is in int range.
+                            FloatToIntFistp(clipped[0].x - 0.5f, &points[0]);
+                            FloatToIntFistp(clipped[0].y - 0.5f, &points[1]);
+                            for (int k = 0; k <= count - 3; k++) {
+                                FloatToIntFistp(clipped[k + 1].x - 0.5f, &points[2]);
+                                FloatToIntFistp(clipped[k + 1].y - 0.5f, &points[3]);
+                                FloatToIntFistp(clipped[k + 2].x - 0.5f, &points[4]);
+                                FloatToIntFistp(clipped[k + 2].y - 0.5f, &points[5]);
+                                ShadowFillTriangle(shadow->sizeShift, pixels, shadow->colorKeyLow, points, 0);
+                            }
+                        } else if (cell->childMask) {
+                            for (int k = 0; k < 3; k++) {
+                                int idx = (unsigned short)corner[k] + vertexBase;
+                                vertices[vertexCount].x = ((TerrainLitVertex*)cell->data->vertexBuffer)[idx].x;
+                                vertices[vertexCount].y = ((TerrainLitVertex*)cell->data->vertexBuffer)[idx].y;
+                                vertices[vertexCount].z = ((TerrainLitVertex*)cell->data->vertexBuffer)[idx].z;
+                                vertices[vertexCount].diffuse = color;
+                                vertices[vertexCount].reserved = 0;
+                                vertices[vertexCount].specular = 0;
+                                vertices[vertexCount].tu = transformed[idx].x * texelSize;
+                                vertices[vertexCount].tv = transformed[idx].y * texelSize;
+                                vertexCount++;
+                                if (vertexCount == 0x300)
+                                    goto full;
+                            }
                         }
                     }
                 }
+        full:
+                if (used)
+                    caster->meshAgeManager->MarkUsed(&cell->data->ageEntry);
             }
-    full:
-            if (used)
-                caster->meshAgeManager->MarkUsed(&cell->data->ageEntry);
             if (vertexCount == 0x300)
                 break;
         }

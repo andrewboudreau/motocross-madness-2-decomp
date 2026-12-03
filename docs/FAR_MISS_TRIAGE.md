@@ -21,7 +21,7 @@ something different from retail.
   cases that exist were not run in this pass.
 - Four rows are now within 256 bytes and so no longer far misses:
   `0x0050dad0` (4913/5020), `0x004e6f80` (2100/2148), `0x0052a940` (3229/3254),
-  `0x0051c720` (927/1016).
+  `0x0051c720` (927/1016), `0x00509aa0` (1781/1788).
   Row 40, `0x0052d610` (VisibilityQuadTreeNode::Traverse), is now strict exact in
   `src/krusty2/visibility/VisibilityQuadTree.cpp`; its sample is gone. Row 38,
   `0x00448560` (GetDXVersion), is now strict exact in
@@ -200,8 +200,8 @@ the function were wrong, not a finding that it is.
 
 | # | VA | Function | Source | Score (strict) | Class | Risk | Linked by game build | EV | Diagnosis |
 |---|---|---|---|---|---|---|---|---|---|
-| 1 | `0x00493660` | KrustyBike::InterpolateNetworkState | src/krusty2/vehicle/KrustyBike.cpp:2081 | 2305/8558 | R | low | yes, same file (0.989) | 625 | 2260/2260 insns, frame and slots exact, same 53 calls and 235 stores; 44 masked diffs (`c` widened through its stack home, `(len+50)^2` store order, fld/fmul order). |
-| 2 | `0x00492ad0` | KrustyBike::SendStateDelta | src/krusty2/vehicle/KrustyBike.cpp:1823 | 192/2315 | R | low | yes, same file (0.992) | 531 | 640/642 insns, frame 0x34 exact, 5 hunks: the record-interval test is `je end` where retail has `jne deltas ; push 0 ; jmp end+1`, and the push order of the final call. |
+| 1 | `0x00493660` | KrustyBike::InterpolateNetworkState | src/krusty2/vehicle/KrustyBike.cpp:2444 | 2349/8558 | R | low | yes, same file (0.989) | 625 | 2260/2260 insns, frame and slots exact, same 53 calls and 235 stores; 44 masked diffs (`c` widened through its stack home, `(len+50)^2` store order, fld/fmul order). |
+| 2 | `0x00492ad0` | KrustyBike::SendStateDelta | src/krusty2/vehicle/KrustyBike.cpp:2181 | 192/2315 | R | low | yes, same file (0.992) | 531 | 640/642 insns, frame 0x34 exact, 5 hunks: the record-interval test is `je end` where retail has `jne deltas ; push 0 ; jmp end+1`, and the push order of the final call. |
 | 3 | `0x004e14a0` | BaseQuarryEvent::PrepareGeometry | src/reconstructed/QuarryStuntEvent.cpp | 166/1756 | R | low, emu case quarry_prepare_geometry agrees | yes, same file (0.994) | 485 | 511/512 insns, 7 masked diffs: which register holds the g_TrackGame load and one `mov edi, eax` placed three instructions later; everything after is positional fallout. |
 | 4 | `0x0040eca0` | SimulateLookAhead | src/krusty2/vehicle/BikeAI.cpp | 1763/17585 (sample form 1542, emu-divergent) | S | med | yes, same file (0.957) | 481 | 17480 B compiled, frame 0x948 vs 0x93c, 132 calls in retail's order except the end site `contact = sideF * frontS + front` (calls 0x5015b0/0x421cb0 where retail inlines it with two ctor calls). The loop-head drag is `accR -= vR * drag` with `float drag = 0.0f` (retail's unfolded zero subtractions at 0x40f5fb) and `up` is set up in the `!side` arm. Left: retail loads up.x/up.z from a copy of the zero temporary (folded in the candidate), a few temporary/store orders, the frame. |
 | 5 | `0x00417ed0` | BikeRace::Create | src/reconstructed/BikeRace.cpp | 2805/6756 strict | R | low, emu 0/600 differ | yes, the unit (0.998) | 473 | 1813/1813 insns, frame 0x4e8 equal, 4 hunks: at two vector-length sites retail has `fstp [t] ; faddp ; fadd [t]` where the candidate keeps z*z on the x87 stack; one store scheduled two instructions later. |
@@ -287,7 +287,7 @@ the function were wrong, not a finding that it is.
 | 85 | `0x00446f40` | D3DIMSoultreeShadow::BuildShadowVertices | src/krusty2/shadow/D3DIMSoultreeShadow.cpp | 1524/1524 exact (2026-11-29; was 147/1524) | S | low, emu 0/800 differ (`d3dim_shadow_slot30`, fpcw 0x27f and 0x7f) | yes, same file | 0 | Solved: rounds with the inline-asm helper `FloatToIntFistp` ([INLINE_ASM_FLOATTOINT](INLINE_ASM_FLOATTOINT.md)); the outcode loop is indexed (`outcodes[n]`, `points[n]`) so VC6 sets its induction pointers up after the loop guard as retail, the corners and vertex components are read in place (`(unsigned short)corner[c]`, `mesh->vertices[idx].position.x`) where cached `i0..i2`/`src` locals reversed registers and spilled the mesh, and the fill loop is `k <= count - 3`. |
 | 86 | `0x004b6710` | Overlay::RestoreRect | src/reconstructed/Overlay.cpp:273 | 105/365 | R | low, emu case overlay_restore_rect (clean) | yes, same file (0.838) | 13 | 132/133 insns; retail keeps `whole` and the byte count on the stack, the destination in ebp. |
 | 87 | `0x00407440` | UpdateRiderPose @Bike | src/krusty2/vehicle/Bike.cpp | 188/485 | R | low, emu case bike_update_rider_pose (clean) | yes, Bike.obj (not scored) | 12 | 133/135 insns; retail keeps a dead `cnt += 2` store that VC6 drops from the source, and swaps the idx/next/step/cnt registers. Reproducing the dead store would be compiler-only. |
-| 88 | `0x00509aa0` | TerrainShadow::BuildShadowVertices | src/reconstructed/TerrainShadow.cpp:382 | 660/1788 | S | low | yes, src/reconstructed/TerrainShadow.cpp (0.875) | 11 | Retail converts clipped points with an inline-asm `fistp` helper (6 fistp, 7 direct calls vs 13). Now rounds with the inline-asm helper `FloatToIntFistp` ([INLINE_ASM_FLOATTOINT](INLINE_ASM_FLOATTOINT.md)): 296/1788, aligned 445/518; linked 0.952 / 0.855. The D3DIM twin's shape (indexed outcode loop, corners used in place) raises aligned to 504/518 with 14 instruction diffs but lowers strict to 283 (2026-11-29, not applied): VC6 CSEs `cell->data->vertexBuffer` from the null test into ecx for the TransformPoints/ProjectPoints arguments, where retail compares `[eax + 0x134]` with edi and reloads it in each arm, and the null case jumps to the increment instead of retail's `vertexCount == 0x300` check; an `if (vertexBuffer) { }` wrapper compiles identically and testing through `cellKeys[i]` first gives retail's compare but 323/1791 with the arguments reordered. |
+| 88 | `0x00509aa0` | TerrainShadow::BuildShadowVertices | src/reconstructed/TerrainShadow.cpp:392 | 1781/1788 (2026-12-02; was 296) | S | low, emu 0/800 differ (`terrain_shadow_slot30`, fpcw 0x27f and 0x7f) | yes, src/reconstructed/TerrainShadow.cpp | 3 | Rounds with the inline-asm helper `FloatToIntFistp` ([INLINE_ASM_FLOATTOINT](INLINE_ASM_FLOATTOINT.md)). Takes the exact D3DIM twin's shape (indexed outcode loop, corners used in place, `k <= count - 3`) plus two forms read off retail. The vertex-buffer test wraps the cell body instead of `continue`, so an empty cell reaches retail's `vertexCount == 0x300` check. The test and the transform's count go through a `GridNodeDrawData* data` local while the vertex argument reads `cell->data->vertexBuffer`: retail compares `[eax + 0x134]` with edi in place, keeps data in eax for the count and reloads `[eax + 0x134]` in each arm. Read through one path (or with the local for the test only, test + vertices, or all three), VC6 keeps the pointer in ecx from the test, 10 bytes short. Left: retail pairs outcodes[c1] & outcodes[c2] and tests c0, the build pairs c0 & c1 and tests c2; no operand order, grouping, `vertexBase + c`, unsigned types, `!= 0` or i0..i2 locals (830-837 strict) moves it. 515/518 insns aligned, same size. |
 | 89 | `0x004db8c0` | ProjectedShadow::RenderShadow | src/krusty2/shadow/ProjectedShadow.cpp:363 | 35/1204 | S | low | yes, same file (0.738) | 11 | Inline-asm `fistp` and ebp frame in retail (2 fistp, 6 direct calls vs 8). Now rounds with the inline-asm helper `FloatToIntFistp` ([INLINE_ASM_FLOATTOINT](INLINE_ASM_FLOATTOINT.md)): 159/1136, aligned 197/375; linked 0.814 / 0.447. |
 | 90 | `0x0040c000` | ComputeSlideAngle @Bike | src/krusty2/vehicle/Bike.cpp | 152/1075 | S | med, emu case bike_compute_slide_angle (24-bit clean) | yes, Bike.obj (not scored) | 9 | Retail has an ebp frame and one bare `fistp` (inline asm); 31 vs 34 conditional jumps, 2 vs 3 calls. Now rounds with the inline-asm helper `FloatToIntFistp` ([INLINE_ASM_FLOATTOINT](INLINE_ASM_FLOATTOINT.md)): 404/1075, aligned 253/292; linked 0.934 / 0.934. Now exact 1015/1015 (2026-11-29): a Bike* decay helper that decrements first, plus four head forms (see docs/INLINE_ASM_FLOATTOINT.md). |
 | 91 | `0x004dc2b0` | ProjectedShadow::TintCasterVertices | src/krusty2/shadow/ProjectedShadow.cpp:130 | 101/403 | S | low | yes, same file (0.774) | 3 | Inline-asm `fistp` and ebp frame in retail; 143 vs 121 insns. Now rounds with the inline-asm helper `FloatToIntFistp` ([INLINE_ASM_FLOATTOINT](INLINE_ASM_FLOATTOINT.md)): 350/352, aligned 119/121; linked 1.000 / 0.983. |
@@ -305,7 +305,7 @@ each. None of these steps was tried in this pass; every one is a proposal to
 test, and each must stay within the compiler-gaming rule (a form a person
 would plausibly write, singled out by the bytes).
 
-1. **0x00493660 KrustyBike::InterpolateNetworkState** (2305/8558).
+1. **0x00493660 KrustyBike::InterpolateNetworkState** (2349/8558; 2305 at triage).
    Confirmed: 2260/2260 instructions, frame and slots exact, same 53 calls and
    235 stores. The 44 masked diffs cluster in three places: `c` widened through
    its stack home, the `(len + 50)^2` store order, and fld/fmul operand order.
@@ -314,6 +314,16 @@ would plausibly write, singled out by the bytes).
    Each early fix re-aligns everything behind it, so the strict score should
    move in large steps. Strong inference that the statement order is already
    right, since stores agree one for one.
+   Tried since (2305 -> 2349, aligned 2183 -> 2197, 76 differing): a local
+   `VehicleSmoother* axis` with the frame time read first in the poseBlend
+   smoothing, and the race clock read in each replay-mode arm instead of a
+   `float clock` local. Still open, and register allocation or scheduling
+   rather than statement order: the first size difference is the
+   AllowWarping load (`cmp [g], ebp` for retail's `mov eax, [g] ... cmp eax,
+   ebp`, 1 byte), then `to` widened through its stack home in the two
+   byte-local lerps (6 bytes each). Dropping a `to` local gives retail's
+   widening but moves the 1/0 constant registers (aligned 2090-2178). The
+   function's status comment lists the forms measured.
 
 2. **0x00492ad0 KrustyBike::SendStateDelta** (192/2315).
    Confirmed: frame 0x34 exact, 5 hunks. Retail's record-interval test is
@@ -325,6 +335,10 @@ would plausibly write, singled out by the bytes).
    Next: restructure the record arm so the delta block is the `else` of the
    interval test, and check the final call's argument order against retail's
    pushes. The header already records some forms; read it first.
+   Tried since (no change, 192): a `full` flag from either interval test with
+   the delta code as the `else`, or tested before the deltas (2339-2358 B).
+   Every form either inverts the record test or makes the record copy the
+   merged home instead of the end block; the cause is still open.
 
 3. **0x004e14a0 BaseQuarryEvent::PrepareGeometry** (166/1756; 139 at triage; quarry_prepare_geometry agrees).
    Confirmed: 511/512 instructions, 7 masked diffs; the first is which register

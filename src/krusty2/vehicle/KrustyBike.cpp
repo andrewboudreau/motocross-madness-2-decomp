@@ -2166,6 +2166,9 @@ static inline void KbSub(Vec3* out, const Vec3& a, const Vec3& b)
 // leave the home there.  So retail's end block was home at the merge; the cause is open.
 // One end call taking an `int arg` that each path sets (record, or 0 on the network
 // path) is worse: 30-127 differing instructions against 11.
+// A `full` flag set from either interval test and an `if (full) SendFullState(..); else`
+// around the delta code (2339-2347 B, 109-128 strict), or tested before the deltas
+// (2358 B, 360 strict but 617 aligned), keeps VC6's layout too.
 // Shapes that mattered: `KbSub` through an out-pointer keeps `diff` a 12-byte slot (the
 // operator form is scalar-replaced and repacks the frame); one `ping` next to `message`
 // overlays the dead `d` slots; the angular-velocity and angle limits are 2 pi, not 30;
@@ -2387,13 +2390,15 @@ static inline int KbWithinWarpBandOf(float dist2, float limitSq, float frame, fl
 // lap and crash flags of the state and runs the physics bookkeeping of a step.
 // `dt` is unused; `a` is set for the live game (lap and race fields are taken over).
 //
-// Partial (8545 bytes retail, candidate 8558; 2305 strict; aligned 2183 instructions, 77
+// Partial (8545 bytes retail, candidate 8551; 2349 strict; aligned 2197 instructions, 76
 // differing): the frame (0x58)
 // and stack slots match retail (tools/frame_layout.py). What fixed the shape so far: 4-byte
 // locals are declared at function scope in retail slot order (ratio, dist2, len, reset)
 // ahead of the 12-byte vectors (step, delta, savedPos, localFwd, localUp); an `int k`
 // state index (not a `cur` pointer) gives retail's registers through the live-game
-// interval code; `float clock` hoists the race clock read above the replay-mode test;
+// interval code; the race clock is read in each replay-mode arm (VC6 hoists the common
+// load above the mode test either way; a `float clock` local costs the entry registers,
+// g/race in edx/ecx for retail's ecx/edx, 2342 -> 2349);
 // dividing by limitSq inside KbWithinWarpBandOf stores limitSq before the AllowWarping
 // test as retail does; both orientation calls written in each branch (VC6 cross-jumps the
 // second, retail's single deferred `add esp, 0x28`), with the angles passed yaw, pitch,
@@ -2412,7 +2417,10 @@ static inline int KbWithinWarpBandOf(float dist2, float limitSq, float frame, fl
 // retail widens bl in registers, the 12 bytes of the size gap; dropping the `c` local
 // gives retail's widening but returns the old constant allocation (aligned 2090), as do a
 // `const unsigned char&` c and reading interpTarget in the lerp too. The poseBlend lerp
-// keeps `c - b` (its member-read form recomputes but scores 2182). Before this:
+// keeps `c - b` (its member-read form recomputes but scores 2182). The poseBlend smoothing
+// goes through a local `VehicleSmoother* axis` (as Load does) with the frame time read
+// before the time constant: retail keeps the smoother in ecx across the `fst [ecx+8]`
+// store and loads the frame time first (2305 -> 2342). Before this:
 // Writing the rider placement in both orientation-save branches, extra `= 1` stores
 // before PlaceWheels, moving `movingForward = 1` or an int `nowAirborne` do not move it; a
 // probe third SetAxesPtr call removes the middle zero register and the tail then matches
@@ -2420,18 +2428,18 @@ static inline int KbWithinWarpBandOf(float dist2, float limitSq, float frame, fl
 // for the 0 arguments or for g_kbAllowWarping read before the dist2 sum are propagated away
 // and change nothing. The choice is function wide: a diagnostic `return` before the closing
 // prevVelocity/position/lastStepTime stores moves even the entry zero register to ebx.
-// Also: the replay-branch entry registers (g/race in edx/ecx for retail's ecx/edx),
-// the Vec3 copy registers from the interpolated velocity on (retail takes edx for the
+// Also: the Vec3 copy registers from the interpolated velocity on (retail takes edx for the
 // destination before the expression, the candidate ecx after it, which rotates eax/ecx/edx
 // through the position block; KbCopy, a Vec3 reference, pointer or named temporary and
 // either operand order do not move it), the velocity
 // AllowWarping load (`cmp mem` for retail's `mov eax`; a local, `!= 0` and an inline test
-// do not change it), the velocity y/z `fld s; fmul` order, and retail recomputing `c - b`
+// do not change it; an inline `KbShouldWarp(dist2, frame, warp)` helper unfolds the load
+// but evaluates the frame time before the test, 2419 strict but not retail's order), the velocity y/z `fld s; fmul` order, and retail recomputing `c - b`
 // for the pose lerps while the candidate reuses `d`. The 100.0f here is 0x5505ec;
 // 0x492670/0x492ad0 scale the message-1 pose bytes by 255.0f (0x551420), which the
 // bindings used to give the 100.0f key.
-// Not exact (2305 of 8558 bytes, 8558 against retail's 8545; frame 0x58 and slots match, 77
-// of 2183 aligned instructions differ: `c` widened through its stack home, the
+// Not exact (2349 of 8558 bytes, 8551 against retail's 8545; frame 0x58 and slots match, 76
+// of 2197 aligned instructions differ: `c` widened through its stack home, the
 // `(len + 50) * (len + 50)` store before the AllowWarping test, the velocity y/z load order).
 void KrustyBike::InterpolateNetworkState(float dt, int copyRaceProgress)
 {
@@ -2483,10 +2491,9 @@ void KrustyBike::InterpolateNetworkState(float dt, int copyRaceProgress)
             }
         } else {
             // replay: the race clock, less a fixed lag, picks the state interval
-            float clock = this->race->replayTime;
             if (g_TrackGame->mode.raceSettings.raceMode == kRaceModeGhostRace) {
                 float adj;
-                stateIntervalElapsed = (clock - 0.17f) - (float)states[2]->time * 0.001f;
+                stateIntervalElapsed = (this->race->replayTime - 0.17f) - (float)states[2]->time * 0.001f;
                 adj = this->race->replayTime - 0.17f;
                 if (adj > (float)states[0]->time * 0.001f && this->race->lastRecordKind == -2) {
                     stateIntervalElapsed = stateIntervalLength;
@@ -2502,7 +2509,7 @@ void KrustyBike::InterpolateNetworkState(float dt, int copyRaceProgress)
                 }
             } else {
                 float adj;
-                stateIntervalElapsed = (clock - 0.27f) - (float)states[3]->time * 0.001f;
+                stateIntervalElapsed = (this->race->replayTime - 0.27f) - (float)states[3]->time * 0.001f;
                 adj = this->race->replayTime - 0.27f;
                 if (adj > (float)states[0]->time * 0.001f && this->race->lastRecordKind == -2) {
                     stateIntervalElapsed = stateIntervalLength;
@@ -2790,14 +2797,15 @@ void KrustyBike::InterpolateNetworkState(float dt, int copyRaceProgress)
             else
                 value = (float)((int)((float)(to - from) * ratio) + from);
             value *= KB_BYTE_SCALE;
-            lim = steerAxis->timeConstant;
+            VehicleSmoother* axis = steerAxis;
             step = g_TrackGame->frameTime;
+            lim = axis->timeConstant;
             if (step >= lim)
                 step = lim;
-            rate = step / steerAxis->timeConstant;
-            steerAxis->blendFactor = rate;
-            value = (value - steerAxis->smoothedValue) * rate + steerAxis->smoothedValue;
-            steerAxis->smoothedValue = value;
+            rate = step / axis->timeConstant;
+            axis->blendFactor = rate;
+            value = (value - axis->smoothedValue) * rate + axis->smoothedValue;
+            axis->smoothedValue = value;
             poseBlend = value;
         }
         if (poseBlend > 1.0f)

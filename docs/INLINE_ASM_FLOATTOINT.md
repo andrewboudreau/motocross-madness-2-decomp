@@ -197,6 +197,9 @@ Notes:
   - With the frame, VC6 now computes one common subexpression earlier than
     before, which shifts the rest of the body by a few bytes.
   - The linked masked score is the fairer view here.
+  - Later (2026-12-02) 1781/1788 with the D3DIM twin's shape and a `data`
+    local for the vertex-buffer test ([FAR_MISS_TRIAGE](FAR_MISS_TRIAGE.md)
+    row 88).
 - **IntersectSegment:** keeps its four truncating `(int)` casts, which are
   retail `__ftol` calls. It never had `/QIfist`.
 

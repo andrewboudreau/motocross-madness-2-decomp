@@ -761,8 +761,15 @@ Register choice:
   read in place: cached `i0..i2` index locals reverse the index registers and
   a `src` element pointer spills the mesh. `k <= count - 3` gives retail's
   `lea eax, [edx - 3]; jl` and trip count + 1 (D3DIMSoultreeShadow::
-  BuildShadowVertices `0x00446f40`, 147 -> 1524/1524; on its TerrainShadow
-  twin `0x00509aa0` the same shape lifts aligned but not strict,
+  BuildShadowVertices `0x00446f40`, 147 -> 1524/1524; its TerrainShadow
+  twin `0x00509aa0` takes the same shape, 296 -> 1781/1788).
+- Retail tests a field in place (`cmp dword ptr [eax + 0x134], edi`) and
+  reloads it in each arm after, while the base stays in eax: test it through
+  a local that a second use keeps alive (`data->vertexBuffer`, and the count
+  argument `data->vertexCount`) and read the field itself through the member
+  path (`cell->data->vertexBuffer`). Read through one path, VC6 keeps the
+  field in a register from the test; a local with only the test as its use
+  is folded back into the path (TerrainShadow slot 30 `0x00509aa0`,
   [FAR_MISS_TRIAGE](FAR_MISS_TRIAGE.md) row 88).
 
 Control flow:
