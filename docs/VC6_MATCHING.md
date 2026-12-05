@@ -649,6 +649,11 @@ x87 operand and term order:
 - Optimised-away code still ages leaves. When retail needs an operand to be
   older, look for the computation a sibling performs and discards
   (WorldToLocalDirection `0x004fd710` inverts with its sibling's InvertRigid).
+- Three squares on the x87 stack and the last one stored to a temporary
+  before the adds (`fstp [t]; faddp; fadd [t]`): name the squares and the
+  partial sum (`float xy = xx + yy; float s = xy + zz;`). Summed in one
+  expression, VC6 reassociates the stacked values instead of spilling
+  (BikeRace::Create `0x00417ed0`, 2805 -> 6758/6768, [BIKERACE](BIKERACE.md)).
 - Equal-cost sum terms: sweep the twelve shapes (orders x groupings) per row;
   grouping all rows alike can miss (SoultreeObject::GetWorldBounds
   `0x004fe8a0`).
@@ -771,6 +776,31 @@ Register choice:
   field in a register from the test; a local with only the test as its use
   is folded back into the path (TerrainShadow slot 30 `0x00509aa0`,
   [FAR_MISS_TRIAGE](FAR_MISS_TRIAGE.md) row 88).
+- Retail tests a pointer member through a copy and reloads it for the call
+  (`mov edx, [ecx+0xc]; test edx, edx; je; mov edx, ecx; mov ecx, [edx+0xc]`):
+  declare the call's out-parameter locals inside the tested block. With the
+  locals in an outer scope VC6 keeps the tested register; wrappers, locals,
+  casts and reassigned pointers all CSE (FollowCamera::ProcessCameraInput
+  `0x00463a30`, 927 -> 4058/4058, [FOLLOW_CAMERA](FOLLOW_CAMERA.md)).
+- A bool result VC6 spills where retail keeps it in bl: restate its value at
+  the top of the long arm that never changes it. The second definition raises
+  its priority over a constant web (the same function's `moved = false` in
+  the override arm; without it the 1.55 clamp constant takes ebx). It is a
+  no-op; use it only where the bytes require it.
+- A pointer retail tests and then reloads, where VC6 keeps the test's value
+  in a register for the next use: read the guard through a local of the
+  global (`TrackGame* game = g_TrackGame; if (game->testKey &&
+  game->debugOverlay)`) and keep the global path everywhere else. That made
+  BaseQuarryEvent::PrepareGeometry `0x004e14a0` exact (166 -> 1760/1760,
+  [QUARRYSTUNTEVENT](QUARRYSTUNTEVENT.md)).
+- Retail copies a pointer register to another before the first field read
+  (`mov eax, esi; mov ecx, [eax + 0x28]`): the source repeats the cast member
+  path (`((PCRenderTarget*)renderContext)->field`), and VC6 keeps that CSE in
+  a callee-saved register across the call between reads. A named local gives
+  `mov eax, [esi + 0x28]` (KrustyUI `0x00498cf0`; the quarry loader
+  `0x004de590`, 2044 -> 5876). A `test eax, eax` that retail keeps after an
+  `add` producing the pointer has the same cause: the condition repeats the
+  member path where a local let VC6 reuse the add's flags.
 
 Control flow:
 - Retail repeats a tail that VC6 merges across branches: declare the locals
@@ -800,6 +830,11 @@ Control flow:
 - Retail has one copy of a call that both branches make: write it in each
   branch and VC6 merges it (the face-name `strcpy` of DropTextOverlay::Setup
   `0x0051af00`).
+- Every exit of a bool function returns the result register (`mov al, bl`)
+  and jumps to one shared exit: let the arms fall through to one
+  `return result` and route mid-arm exits through `goto done`. A `return`
+  where the value is a known constant folds to `xor al, al` with its own
+  epilogue (FollowCamera::ProcessCameraInput `0x00463a30`).
 
 ## Match contract
 

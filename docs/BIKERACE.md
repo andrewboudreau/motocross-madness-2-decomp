@@ -98,37 +98,45 @@ against retail, 600 runs with 0 mismatches):
     decides which sites expand.
   - The side test is `p1.x * p0.z - p0.x * p1.z`, retail's load order and
     p0/p1 slots.
-- `0x00417ed0` (`Create`, the setup; 6745 bytes with the jump table at
-  `0x0041992c`; ret 0x24; QuarryStuntEvent.cpp's loader calls it after the
-  constructor): 2800 of 6756 positions; linked 0.998. All 166 calls are in
+- `0x00417ed0` (`Create`, the setup; 6768 bytes: 6745 of code, 3 of padding
+  and the 5-entry jump table at `0x0041992c`; ret 0x24; QuarryStuntEvent.cpp's
+  loader calls it after the constructor): 6758 of 6768 positions (6746 against
+  the 6756 recorded before the extent was corrected). All 166 calls are in
   retail order, with EH states 0..0x10 (`new` lines 0x193..0x367) and the
-  0x4e8-byte frame with the buffers at retail's offsets.
-  - **The length helper stays `x*x + y*y + zz`.** Squaring x and y into
-    `xx` / `yy` locals (EventManager `0x0045d480`'s shape) scores 2821 of
-    6760 but rounds differently: at 24-bit precision it moves the flag
-    girl's and box's offsets in 2 of 400 emulated runs. That form is a
-    pre-fix shape in tests/test_emu_diff.py, so behaviour wins over bytes.
-  - **The spill.** Retail spills `z*z` of both vector lengths to a stack
-    temporary (`fstp [t]; faddp; fadd [t]`). The only other copies in the
-    binary are EventManager `0x0045d480`'s two squared lengths at
-    `0x0045dc05` and `0x0045dc99`, where `fstp st(0)` pops the duplicated
-    component first.
-  - **The girl block.** Retail orders the girl block's temporaries
-    differently, so most esp offsets below +0x44 differ.
-  - **The `volatile` probe.** `volatile float zz = v.z * v.z` in the length
-    helper reproduces the `fstp [t]`, the `fadd [t]`, the slot (`angle`'s
-    dead `[esp+0x34]`) and the rest of the frame (6727 of 6768). VC6 then
-    evaluates the square before `x * x` and `y * y`, where retail evaluates
-    it last. `volatile` is not retail's code and is not used.
-  - **Forms tried without effect.** None of these stores `z*z`:
-    - named squares in any subset, sum bracketing (the 144 bracketings of
-      docs/VC6_OPERAND_ORDER.md section 3), `+=` accumulation, a `float[3]`
-      or a struct of squares;
-    - inline square helpers, casts, and a double result variable;
-    - the `/G3`-`/G6` settings.
-
-    An all-double sum scores 6625 only because its longer x87 code
-    realigns the stream. It is not retail's float code.
+  0x4e8-byte frame with the buffers at retail's offsets; every instruction is
+  retail's.
+  - **The vector length.** Retail squares x, y and z in that order, stores
+    z*z to a stack temporary (`angle`'s dead `[esp+0x34]`, then
+    `[esp+0x30]`) and adds it to x*x + y*y (`fstp [t]; faddp; fadd [t]` at
+    `0x004188d8` and `0x00418a1c`). The only other copies in the binary are
+    EventManager `0x0045d480`'s two squared lengths at `0x0045dc05` and
+    `0x0045dc99`. `VectorLength` names the three squares and the x + y
+    partial sum (`float xy = xx + yy; float lengthSquared = xy + zz;`). With
+    the squares as x87 register locals and the sum in one expression, VC6
+    reassociates it, `(y*y + z*z) + x*x` (`fadd st(1); faddp st(2)`) or an
+    fxch form; the named partial sum fixes `(x*x + y*y) + z*z`, and VC6 then
+    spills z*z as retail does. The 12 bytes this adds were the shift behind
+    almost all of the earlier 2800 score. The same codegen comes from a
+    double `xx` with a `(float)(xx + yy)` cast. A `(float)((double)xx + yy)`
+    cast adds an fxch. Forms that keep z*z on the stack: named squares in any
+    subset, declared before or assigned after, with any of the 12 sum orders;
+    `+=` accumulation into one variable; `float[3]` or Vector3 squares (VC6
+    scalar-replaces both); square, sum and component helpers by value or
+    reference; `register`; a by-value Vector3 parameter; /Op (which breaks the
+    rest of the unit). `volatile float zz` stores z*z but computes it first.
+  - **The shared `length` local.** The helper's three extra locals moved
+    CreateRacers from 13400 to 13394 (its declaration-count window, below).
+    One girl-block `float length` assigned at both sites (the per-site form
+    with two locals stays at 13394) puts it back. With 0..12 typedefs
+    prepended, the helper alone is in the window at 1, 5, 6 and 10..12
+    (HEAD at 0, 4, 8 and 9).
+  - **Left.** The girlOffset.z copy store (`mov [esp+0x58], eax` at +0x98d)
+    is scheduled after the box offset's `fadd [1.2f]`; retail has it between
+    the `fld` and the `fadd`. Box offset spellings (operand order,
+    member-wise, from named scalars, girlOffset plus or minus a constant
+    vector), statement orders around `atan2`, the 720 declaration orders of
+    the girl block's vectors and 0..12 prepended typedefs leave it in place
+    or are worse.
 - `0x00419970` (`CreateRacers`, the racer loader; 13428 bytes; ret 0x14;
   frame 0xab0): 13400 of 13428 bytes; linked 1.0. The body is decoded
   completely: pro circuit, network, offline, ghost and AI racers, collision
@@ -186,7 +194,9 @@ against retail, 600 runs with 0 mismatches):
   replacing five camera views with `Camera` swapped them again (13394);
   retiring BikeRace.h's racer view for `KrustyBike` moved them back (13400);
   retiring the race camera views for `KrustyBikeCamera` swapped them again
-  (13394).
+  (13394); a later change moved them back (13400); Create's named
+  vector-length squares swapped them again (13394) and its shared `length`
+  local moved them back (13400).
 
 Facts the two loaders establish:
 - Racers are KrustyBike (constructor `0x0048fa60`, 0x1638 bytes, the

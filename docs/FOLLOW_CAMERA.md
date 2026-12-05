@@ -59,7 +59,8 @@ the zero from al (`xor al, al; mov [esi+0x277], al`). With
 storing `enable`, a named local) VC6 propagates the constant and stores the
 immediate.
 
-Four bodies are still near misses. They sit in
+Three bodies are still near misses (slot 45 `0x00463a30` is exact since
+2026-12-04). They sit in
 `src/reconstructed/FollowCamera.cpp` (retail FollowCam.cpp) in retail order,
 each with a `Not exact` status comment; the source forms tried are listed in
 [Near misses: forms tried](#near-misses-forms-tried). The per-frame Tick's
@@ -485,7 +486,7 @@ Near misses (in `src/reconstructed/FollowCamera.cpp`):
   normalising the second one straight from the call gives its frame 0x18c.
 - Slot 45 `0x00463a30`: the full retail extent is 4,058 bytes, including
   `ret 8` at `0x00464a07`. The old 4,055-byte estimate omitted that return.
-  The unchanged 4,046-byte candidate retains 927 matching positions. Its
+  It is strict exact since 2026-12-04 (was 4,046 bytes, 927 positions). Its
   complete behavioral and extraction evidence is recorded in
   [FOLLOW_CAMERA_CONTROLS.md](FOLLOW_CAMERA_CONTROLS.md#functional-build-review).
 
@@ -558,25 +559,34 @@ separate result variable, the call's return value, D3DVECTOR casts and
 
 FollowCamera::ProcessCameraInput (0x00463a30, 4058 complete bytes):
 the previous 4055-byte estimate omitted the final three-byte ret 8.
-The control flow, the stack frame (0x20, with ebp/edi holding the 1.55/7.0
-constants) and every FPU sequence agree, but the code drifts by a few bytes
-(4046 bytes). Each joystick block is guarded by `if (activeJoystick) { ... }`:
-retail's null test jumps to the shared epilogue at 0x004649fe. The speed
-blocks name the view's side axis and the `x * speed` scale (`float xs`), which
-gives retail's fstp/fmul; a scale local declared before the axis, or
-`(x * speed)` inline, is worse. Left: at each joystick test retail tests a
-copy (mov edx, [ecx+0xc]) and reloads the pointer for the call (mov edx, ecx;
-mov ecx, [edx+0xc]) where VC6 reuses the tested register (inline free/member
-wrappers, a const reference, `!= 0`, and type-punned or offset reads of
-activeJoystick do not change this); retail returns `moved` with mov al, bl
-where VC6 emits xor al, al. Retail has one exit block (0x004649fe) that every
-return jumps to, and 5 rets against 7 here, but a shared `done:` label does
-not give it: routing the joystick returns through `goto done` moves `moved`
-to a frame slot (frame 0x24, 344 bytes in place), and so does dropping or
-replacing the main arm's `return moved` (198). `bool moved; moved = false`
-changes nothing; unsigned char (854) and int (350) are worse. The clamp/wrap must come from inline helpers
-(they keep the sum on the FPU stack), and the key queries must be macros: with inline
-helpers VC6 runs out of inline budget and calls the Vector3 constructor.
+Strict exact since 2026-12-04 (4058/4058; was 927). Confirmed from retail:
+every exit returns `moved` from bl (`mov al, bl`), the early exits jump to
+the shared exit 0x004649fe, and each joystick test reads a copy
+(`mov edx, [ecx+0xc]`) and reloads the pointer for the call
+(`mov edx, ecx; mov ecx, [edx+0xc]`). Three forms, each inferred from the
+bytes and each required:
+
+- The pov `float x, y` are declared inside each joystick block. Declared at
+  arm scope, VC6 reuses the tested register; inline free/member wrappers, a
+  const reference, `!= 0`, casts, a local or reassigned controls pointer and
+  type-punned reads all keep it.
+- The arms fall through to one `return moved`, and the nonzero-axis exits
+  `goto done` just before it. A `return moved` in the override arm folds to
+  `xor al, al` with its own epilogue; per-arm returns fold the final return
+  the same way.
+- The override arm restates `moved = false` (moving the target is not a
+  camera move). Without that second definition `moved` loses ebx to the
+  1.55 clamp constant and spills to two frame slots (198-250 strict); it is
+  placement-sensitive (after the first key query 236, at the end of the arm
+  1345). It is a no-op assignment, kept because the bytes require it.
+
+Also needed, from before: the speed blocks name the view's side axis and the
+`x * speed` scale (`float xs`), which gives retail's fstp/fmul (a scale local
+declared before the axis, or `(x * speed)` inline, is worse); the clamp/wrap
+come from inline helpers (they keep the sum on the FPU stack); and the key
+queries are macros (with inline helpers VC6 runs out of inline budget and
+calls the Vector3 constructor). `unsigned char` (854) and `int` (350) for
+`moved` were worse in the old shape.
 
 ### LoadCameraFile `0x004650e0`
 

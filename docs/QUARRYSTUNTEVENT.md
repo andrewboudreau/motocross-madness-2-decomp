@@ -15,10 +15,10 @@ Evidence:
 Extent: `0x004de2a0..0x004e1fa7`. Quantize.cpp ends at `0x004de29f` and
 RaceSound's constructor starts at `0x004e1fb0`.
 
-Exact: 26 calibration cases:
+Exact: 27 calibration cases:
 - The constructor, the destructor and its deleting wrapper.
 - `Create` `0x004de3b0`.
-- Slots 10, 14, 23, 24, 27, 29, 30 and 34. Slots 14 and 34 are bodies that
+- Slots 10, 12, 14, 23, 24, 27, 29, 30 and 34. Slots 14 and 34 are bodies that
   Wrecker's and Scene's vtables also use.
 - The three memory-estimate helpers, the race memory estimate `0x004e0560`,
   the message toggle `0x004e0c30` and the clock reset `0x004e1f00`.
@@ -33,12 +33,18 @@ Source forms needed:
   an if/else assignment; with the ternary inside the return VC6 keeps
   g_TrackGame in a register across the first loop and spills a count
   (frame 0xc against retail's `push ecx`, 22 of 331).
-
-Near miss, in `QuarryStuntEvent.cpp` in retail order with a `// Not exact`
-status comment ([forms tried](#slot-12-0x004e14a0-forms-tried)): slot 12
-`0x004e14a0` (166 of 1756; the prologue's register choice shifts the
-rest). It was a whole candidate source of the game build; the unit now
-provides it.
+- Slot 12 `0x004e14a0` (the "Atmosphere" debug page) reads its guard
+  through `TrackGame* game = g_TrackGame;` (`game->testKey &&
+  game->debugOverlay`) and keeps `g_TrackGame->` everywhere else. With the
+  global in the guard, VC6 keeps the overlay from the null test in ecx for
+  NewPage and puts the page in edx. In retail the overlay value dies at the
+  test, the page takes ecx and NewPage reloads the overlay (166 of 1756
+  before). The body is 1760 bytes: the 11-entry jump table ends at
+  `0x004e1b80`, where the first kVec3 `$E` starts, so the 1756-byte
+  extent used elsewhere drops its last entry. The forms that left it
+  unchanged (comparison order, page and overlay locals, inline NewPage and
+  accessor spellings, early returns, the `Game*` cast, dead locals) are in
+  this file's Git history.
 
 The loader `0x004de590` (7952 bytes) moved into the unit in retail order,
 from the bring-up `src/bringup/Group3_QuarryLoad.cpp` (both it and the
@@ -59,18 +65,48 @@ including BikeRace.h changes the tail duplication of the constructor
 FogOn's `Create` (`0x00486a10`, folded with ToolTip::Create) is defined
 in Fog.cpp.
 
-Linked score 0.986, 2206 instructions against retail's 2208. These match:
+Strict 5876 of 7952 (was 2044), 2207 instructions against retail's 2209,
+same size. These match:
 - the call sequence;
 - the allocation sizes and `__FILE__` lines (252..1251);
-- the EH states, the error paths and the 0x650 frame.
+- the EH states, the error paths and the 0x650 frame;
+- everything before the animation (collision) loop at `+0x1676`, apart
+  from frame-slot displacements and one register in the `needed` sum.
 
-What is left is all scheduling:
-- the small stack slots below 0x1c;
-- register choices in the memory-budget tree (`0x004de7e0..0x004ded5e`)
-  and around the fog/sky block;
-- the collision loop's head (retail enters a rotated loop with a jmp and
-  indexes the entry table with `[ecx + edx + 4]`);
-- the racer loop's esi/edi swap.
+Source forms the bytes single out (2026-12-04):
+- The free video memory reads `((PCRenderTarget*)renderContext)->` for
+  every target field, as KrustyUI's exact garage builder `0x00498cf0`
+  does. VC6 keeps that CSE in esi across PixelFormatBytesPerPixel and
+  copies it to eax for the first read (`mov eax, esi`). A `target` local
+  or an inline FrameBufferBytes helper gives `mov eax, [esi + 0x28]`
+  (2 bytes short) and a different platform-test schedule.
+- The race estimate is called inside the `needed` sum (no `raceBytes`
+  local).
+- The minimum margin is read in KBytes and scaled in the test
+  (`margin < minimumKBytes * 1024`): retail's `shl ecx, 0xa` comes after
+  the division.
+- The sky test reads `eventScene->environment->cubeFile` twice instead of
+  through a `cubeFile` local: retail tests the pointer explicitly after
+  `add eax, 0x208`, where the local lets VC6 reuse the add's flags.
+- The texture-context fields are chained terrain = sky = model, so the
+  model record is stored first, as in retail.
+
+What is left is register allocation:
+- spilled scalars below 0x1c take other homes (retail has step, percent
+  and shadowLight at esp+0x14; forced, flareLight and the loop offset at
+  +0x20; the stream copy and the first iterator at +0x28);
+- the animation loop keeps `&entries[i]` in a register, where retail
+  tests through the table it loaded for the loop condition, reloads the
+  entry table for both arms and enters the rotated loop with a jmp;
+- the key-framed arm gives the character edi and the racer esi (retail
+  has the reverse, as in the car arm); the progress pointer and a few
+  later temporaries follow.
+
+Inert in the animation loop: `for` against `while`, `i` reused from the
+light loop, the iterator and racer declarations moved, the character or
+car declared before the test, an inline key-framed helper. Spelling the
+inner `j` loop with full paths gives retail's `mov cl, [ecx + ebx];
+test cl, 8` shape there but loses 48 aligned instructions elsewhere.
 
 `tools/emu_cases/quarry_load_event_objects.py` replays it against retail:
 0 of 600 runs differ.
@@ -90,40 +126,3 @@ QuarryEvent.h now types BaseQuarryEvent's fields (size still 0xa4).
 TrackOverlay.h, SceneManager.h, RaceView.h and TrackGame.h gained members.
 SceneManager.h names CollisionCharacter +0x210 and CarProcedural
 +0x38/+0x3c for the loader's collision links.
-
-## Slot 12 `0x004e14a0`: forms tried
-
-Carried over from the header of the former `samples/game/QuarryStuntEventNearMisses.cpp` when its body moved into QuarryStuntEvent.cpp.
-
-```text
-// Near-miss QuarryStuntEvent.cpp candidates (BaseQuarryEvent), kept out of
-// src/reconstructed/QuarryStuntEvent.cpp until they match.
-//
-// BaseQuarryEvent::PrepareGeometry (0x004e14a0, 1756 bytes): the
-// "Atmosphere" debug page (fog and light colours with the up/down keys). The
-// switch, its jump table, the fog-kind strcpy chain and all prints match;
-// the prologue differs: retail loads s_DebugPage into ecx and reloads
-// TrackGame+0x38 for NewPage (VC6 here reuses ecx from the null test and
-// puts the page in edx), and after the first ControlInterface call retail
-// loads the global before moving the result to edi. Comparison order, a
-// local page, nested/early-return tests, an inline overlay accessor and
-// declaration placement do not change it; nor do `nextPage++` written
-// out, `!= 0`, a ternary or inline predicate for the overlay test, a
-// reversed page compare, an early return before the page block, a local
-// overlay pointer, or s_DebugPage non-static or address-taken. Retail
-// does not keep the overlay pointer from the null test (the sibling
-// BikeRace 0x0041f5e0 does), which frees ecx for the page.
-// Session 25: 0..5 dead initialised locals and `down`/`up` declared at
-// the top (either order) and assigned later are unchanged; 6 or more dead
-// locals grow the frame.
-// Big-gap pass (166 of 1760 strict, 507 of 531 aligned, first divergence
-// the register choice at offset 0x29, everything after it is shifted by
-// that one reload): NewPage as an inline taking the overlay or the game,
-// with or without a page local, and no-argument overlay/game accessors
-// are unchanged; `nextPage++; return nextPage - 1` aligns 500, the
-// increment stored to s_DebugPage directly or store-then-increment 510
-// (1768 bytes).
-// 2026-11-28: the `reinterpret_cast<Game*>(g_TrackGame)->debugOverlay`
-// spelling ManagedTextureGroup uses, on the null test, the NewPage call,
-// the shownPage compare or both, is unchanged (166).
-```

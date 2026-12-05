@@ -202,12 +202,12 @@ the function were wrong, not a finding that it is.
 |---|---|---|---|---|---|---|---|---|---|
 | 1 | `0x00493660` | KrustyBike::InterpolateNetworkState | src/krusty2/vehicle/KrustyBike.cpp:2444 | 2349/8558 | R | low | yes, same file (0.989) | 625 | 2260/2260 insns, frame and slots exact, same 53 calls and 235 stores; 44 masked diffs (`c` widened through its stack home, `(len+50)^2` store order, fld/fmul order). |
 | 2 | `0x00492ad0` | KrustyBike::SendStateDelta | src/krusty2/vehicle/KrustyBike.cpp:2181 | 192/2315 | R | low | yes, same file (0.992) | 531 | 640/642 insns, frame 0x34 exact, 5 hunks: the record-interval test is `je end` where retail has `jne deltas ; push 0 ; jmp end+1`, and the push order of the final call. |
-| 3 | `0x004e14a0` | BaseQuarryEvent::PrepareGeometry | src/reconstructed/QuarryStuntEvent.cpp | 166/1756 | R | low, emu case quarry_prepare_geometry agrees | yes, same file (0.994) | 485 | 511/512 insns, 7 masked diffs: which register holds the g_TrackGame load and one `mov edi, eax` placed three instructions later; everything after is positional fallout. |
+| 3 | `0x004e14a0` | BaseQuarryEvent::PrepareGeometry | src/reconstructed/QuarryStuntEvent.cpp | 1760/1760 EXACT (was 166/1756) | R | low, emu case quarry_prepare_geometry agrees | yes, same file | 0 | Done 2026-12-04: the guard reads `TrackGame* game = g_TrackGame;`. Calibration case added at 1760 bytes (the 1756 extent dropped the jump table's last entry). |
 | 4 | `0x0040eca0` | SimulateLookAhead | src/krusty2/vehicle/BikeAI.cpp | 1763/17585 (sample form 1542, emu-divergent) | S | med | yes, same file (0.957) | 481 | 17480 B compiled, frame 0x948 vs 0x93c, 132 calls in retail's order except the end site `contact = sideF * frontS + front` (calls 0x5015b0/0x421cb0 where retail inlines it with two ctor calls). The loop-head drag is `accR -= vR * drag` with `float drag = 0.0f` (retail's unfolded zero subtractions at 0x40f5fb) and `up` is set up in the `!side` arm. Left: retail loads up.x/up.z from a copy of the zero temporary (folded in the candidate), a few temporary/store orders, the frame. |
-| 5 | `0x00417ed0` | BikeRace::Create | src/reconstructed/BikeRace.cpp | 2805/6756 strict | R | low, emu 0/600 differ | yes, the unit (0.998) | 473 | 1813/1813 insns, frame 0x4e8 equal, 4 hunks: at two vector-length sites retail has `fstp [t] ; faddp ; fadd [t]` where the candidate keeps z*z on the x87 stack; one store scheduled two instructions later. |
+| 5 | `0x00417ed0` | BikeRace::Create | src/reconstructed/BikeRace.cpp | 6758/6768 strict (was 2805/6756) | R | low, emu 0/800 differ | yes, the unit | 5 | 1818/1819 insns, frame 0x4e8 equal; the two vector-length spills are retail's. Left: one store (girlOffset.z at +0x98d) scheduled after the box offset's fadd where retail has it before. |
 | 6 | `0x004db0d0` | ProjectedShadow::ComputeBounds | src/krusty2/shadow/ProjectedShadow.cpp:448 | 227/2020 | R | low, emu 0/800 differ | yes, same file (0.996) | 452 | Same instruction sequence except the frame size (0xa8 against 0xc0) and one load schedule; the products are now a float[3][3] at retail's homes (131/189 frame accesses at retail's offsets, was 24). Left: retail splits the extent copy by field over three 12-byte regions and gives `hi` and the mode-3 eye their own slots. |
-| 7 | `0x004de590` | BaseQuarryEvent::LoadEventObjects | src/reconstructed/QuarryStuntEvent.cpp | 2044/7952 strict | R | low, emu 0/600 differ | yes, the unit (0.986) | 394 | 2206 insns against 2208, frame 0x650 equal; slots below 0x1c, register choices in the memory-budget tree and the fog/sky block, the collision loop head and the racer loop's esi/edi swap. |
-| 8 | `0x00463a30` | FollowCamera::ProcessCameraInput | src/reconstructed/FollowCamera.cpp:355 | 927/4058 | R | low | yes, same file (0.982) | 313 | 1088/1080 insns, same call, store and branch counts; 34 masked diffs spread over the keyboard/joystick arms. |
+| 7 | `0x004de590` | BaseQuarryEvent::LoadEventObjects | src/reconstructed/QuarryStuntEvent.cpp | 5876/7952 strict (was 2044) | R | low, emu 0/800 differ | yes, the unit | 138 | 2207 insns against 2209, same size, frame 0x650 equal; all identical up to the animation loop except slot homes. Left: register allocation (spilled-scalar homes below 0x1c, the animation loop's entry-table reloads and rotated entry, esi/edi in the key-framed arm). |
+| 8 | `0x00463a30` | FollowCamera::ProcessCameraInput | src/reconstructed/FollowCamera.cpp | 4058/4058 exact (2026-12-04; was 927/4058) | R | low, emu 0/800 differ (`follow_camera_process_input`, fpcw 0x27f and 0x7f) | yes, same file | 0 | Solved: the eight extra instructions were per-arm `return moved` epilogues (inline `xor al, al` / `mov al, bl` copies) against retail's three joystick reloads. The pov `x`/`y` are declared inside each joystick block, which gives retail's reload after the null test; the arms fall through to one `return moved` and the joystick early exits `goto done`; the override arm restates `moved = false`, without which `moved` loses ebx to the 1.55 clamp constant (status comment). |
 | 9 | `0x00413200` | KrustyBike::SimulateAIFrame | src/krusty2/vehicle/BikeAI.cpp | 4073/4112 (was 2044; 2153 before the frame-layout pass) | R | low, emu kb_ai_step/kb_simulate_frame 0 mismatches | yes, same file (0.991) | 207 | 1121/1120 insns (1115 aligned), frame and slots equal, same size, 6 instruction diffs: ground lean clamp kept on the x87 stack (0x488), scalar-first loads of the angular-velocity cross's y/z scale (0x5a9), the rear lever's x row operand order (0x6e0). |
 | 10 | `0x00425900` | BoxCapsuleOverlap | src/krusty2/bvh/BoundingBoxTreeQuery.cpp:264 | 2450/4321 | R | low | yes, same file (0.995) | 187 | 1301/1300 insns, 8 masked diffs: retail calls DotProduct (0x40ae30) in the seventh normalisation where the candidate expands it (26 vs 27 calls), two fxch, and a permuted frame that accounts for most of the byte gap. |
 | 11 | `0x00459ce0` | EcoSystem::GenerateObjects | src/reconstructed/EcoSystem.cpp:1366 | 521/3257 (was 366; aligned 648 -> 742 of 904) | R | low, emu 0/1200 differ | yes, src/reconstructed/EcoSystem.cpp (0.914) | 179 | Fixed: the cluster test branches in place in every TGA format (72 conditional jumps as retail; `EcoTgaIsSet` returns 1 inside each branch). Left: 3266 vs 3257 B, scalar slot order and register choice, VC6 threading the `mode` arms past the `if (mode)` test retail repeats, the cluster loop entered without retail's rotation. |
@@ -340,14 +340,15 @@ would plausibly write, singled out by the bytes).
    Every form either inverts the record test or makes the record copy the
    merged home instead of the end block; the cause is still open.
 
-3. **0x004e14a0 BaseQuarryEvent::PrepareGeometry** (166/1756; 139 at triage; quarry_prepare_geometry agrees).
-   Confirmed: 511/512 instructions, 7 masked diffs; the first is which register
-   receives the `g_TrackGame` load at the top and one `mov edi, eax` placed
-   three instructions later. Everything after is positional fallout, which is
-   why the strict score is so low for so small a difference. Next: try a local
-   for the game pointer (or for `debugOverlay`) across the first two tests at
-   the top of PrepareGeometry in src/reconstructed/QuarryStuntEvent.cpp, which is what retail's
-   register lifetime suggests (strong inference). Also add an emu case.
+3. **0x004e14a0 BaseQuarryEvent::PrepareGeometry**: done, strict exact
+   (1760/1760; was 166/1756). The proposed game-pointer local was the fix:
+   `TrackGame* game = g_TrackGame;` read only by the `testKey &&
+   debugOverlay` guard, with `g_TrackGame->` everywhere else. That one
+   change also gives retail's `mov edi, eax` placement after the first
+   ControlInterface call. A local used for the page block too is inert
+   (166). Its 1760 bytes include the last jump-table entry, which the
+   1756-byte extent dropped; it now has a calibration case.
+   quarry_prepare_geometry agrees (0 of 800).
 
 4. **0x0040eca0 SimulateLookAhead** (1763/17585 in the unit, medium risk; 1742 before
    the 2026-11-30 TerrainVec3 fold).
@@ -360,16 +361,26 @@ would plausibly write, singled out by the bytes).
    forms tried. Most of the byte gap is frame fallout, so recovery is still
    all-or-nothing.
 
-5. **0x00417ed0 BikeRace::Create** (2800/6756).
-   Confirmed: 1813/1813 instructions, frame 0x4e8 equal, 4 hunks. At two
-   vector-length sites retail has `fstp [t] ; faddp ; fadd [t]`, that is, z*z
-   stored to a temporary and added last, where the candidate keeps it on the
-   x87 stack. BIKERACE.md records many forms, including a volatile probe that
-   is not acceptable. Next: check whether those two sites call a different
-   length helper from the other length sites in the unit (one whose body
-   computes `zz` into a named float before the sum); if every other site in
-   retail uses the stacked form, the two odd ones are a distinct inline
-   function, not a spelling of the same one (strong inference).
+5. **0x00417ed0 BikeRace::Create** (6758/6768; 2805/6756 before).
+   Done (2026-12-04): the length helper names the three squares and the
+   x + y partial sum (`float xy = xx + yy; float lengthSquared = xy + zz;`).
+   With the squares on the x87 stack and the sum in one expression, VC6
+   reassociates it as (y*y + z*z) + x*x (`fadd st(1); faddp st(2)`) or uses
+   fxch; the named partial pins (x*x + y*y) + z*z, and VC6 then spills z*z,
+   which is retail's `fstp [t]; faddp; fadd [t]` in angle's dead slot. The
+   size difference (12 bytes) was the shift behind the ~3950 missing bytes.
+   A shared `float length` local in the girl block keeps CreateRacers at
+   13400 (the helper's three new locals moved it to 13394; docs/BIKERACE.md).
+   The extent is 6768 with the 5-entry jump table at 0x0041992c (code 6745,
+   3 bytes of padding); against the old 6756 the score is 6746.
+   Left (10 bytes): the girlOffset.z copy store at +0x98d. Box offset
+   spellings (operand order, member-wise, from named scalars, from
+   girlOffset +/- a constant vector), statement orders around atan2, the 720
+   declaration orders of the girl block's vectors and 0..12 prepended
+   typedefs leave it unchanged or worse.
+   The podium's lengths (EventManager 0x0045d480) have the same retail
+   pattern, but there the components are CSE'd into registers; the same
+   helper shape grows that candidate by 17 bytes, so it needs its own work.
 
 6. **0x004db0d0 ProjectedShadow::ComputeBounds** (227/2020; 211 at triage).
    Done: `tools/frame_layout.py` plus an aligned slot map showed retail
@@ -389,21 +400,41 @@ would plausibly write, singled out by the bytes).
    find what makes VC6 split a struct temporary by field (a probe outside
    this function), before more source forms here.
 
-7. **0x004de590 BaseQuarryEvent::LoadEventObjects** (2044/7952 strict, every
-   relocation resolved). Confirmed: 2206 instructions against 2208, frame 0x650
-   equal, the call sequence and EH states retail's. The rest is scheduling:
-   slots below 0x1c, register choices in the memory-budget tree and the
-   fog/sky block, the collision loop head (retail enters a rotated loop with a
-   jmp) and the racer loop's esi/edi swap. Next: the loop-entry shape, which
-   decides the register assignment for the rest of the loop
-   (docs/QUARRYSTUNTEVENT.md).
+7. **0x004de590 BaseQuarryEvent::LoadEventObjects** (5876/7952 strict, was
+   2044; every relocation resolved). Done 2026-12-04: the 2-instruction gap was
+   two places. The free-memory computation reads `((PCRenderTarget*)
+   renderContext)->` for each field, as KrustyUI's exact 0x00498cf0 does, so
+   retail's `mov eax, esi` CSE copy appears. The sky test reads
+   `environment->cubeFile` twice, not through a local, so retail's explicit
+   `test eax, eax` appears. Also: the race estimate is called inside the
+   `needed` sum, the margin minimum is scaled in the test (`* 1024`, retail's
+   late `shl`), and the texture-context chain stores the model record first.
+   The candidate is now retail's size (2207 against 2209 instructions; the
+   loop head accounts for the rest). Left, all register allocation: homes
+   of the spilled scalars below 0x1c, the animation loop (retail tests
+   through the condition's table, reloads the entry table for both arms and
+   enters with a jmp), and esi/edi in the key-framed arm. The loop forms
+   tried are in docs/QUARRYSTUNTEVENT.md. Emu 0 of 800 differ.
 
-8. **0x00463a30 FollowCamera::ProcessCameraInput** (927/4058).
-   Confirmed: same call, store and branch counts, 1088 against 1080
-   instructions, 34 masked diffs across the keyboard/joystick arms. Next:
-   locate the eight extra instructions (probably one reloaded member that
-   retail keeps in a register across an arm; provisional) and fix that before
-   anything else. Only skimmed.
+8. **0x00463a30 FollowCamera::ProcessCameraInput** (4058/4058 exact,
+   2026-12-04; was 927).
+   Confirmed: the first divergence was the joystick test (0x2cd): retail tests
+   a copy (`mov edx, [ecx+0xc]`) and reloads the pointer for the call
+   (`mov edx, ecx; mov ecx, [edx+0xc]`), two more instructions at each of
+   three sites. The build's eight extra instructions net came from two inline
+   epilogues for the `return moved` inside the state-5 and orbit joystick
+   blocks (retail jumps to the shared exit 0x004649fe) and the arms' own
+   `return moved`, which also folded the final return to `xor al, al`.
+   Inferred forms, each required (ablation): `float x, y` declared inside each
+   joystick block (a wider scope lets VC6 reuse the tested register; inline
+   wrappers, locals, casts and reassigned pointers all CSE); the arms fall
+   through to one `return moved` and the nonzero-axis exits `goto done` (a
+   `return` in the override arm folds to `xor al, al`); and `moved = false`
+   restated at the top of the override arm. Without that second definition
+   `moved` loses ebx to the 1.55 clamp constant and spills to two frame slots
+   (198-250); placed after the first key query it gives 236, at the end of
+   the arm 1345. This is a no-op assignment kept because the bytes require a
+   second definition there; it is flagged in the status comment.
 
 9. **0x00413200 KrustyBike::SimulateAIFrame** (4073/4112; 2044 at triage).
    Done: every frame slot now matches (the lean as the y of a zeroed Vec3

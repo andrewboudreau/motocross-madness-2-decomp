@@ -214,12 +214,17 @@ static inline int CountRaceRacers() {
 }
 
 // The length of `v` (1 without a square root for unit vectors); the setup
-// restores the lengths D3DRMVectorRotate's unit results lose. Retail adds z*z
-// last, rounded to a float temporary (0x004188d8); this sum has its order, so
-// the two agree at 24-bit precision.
+// restores the lengths D3DRMVectorRotate's unit results lose. Retail squares
+// x, y and z in that order, stores z*z to a stack temporary and adds it to
+// x*x + y*y (0x004188d8, 0x00418a1c). With the three squares named, the named
+// x + y partial sum is what keeps that order: summed in one expression, VC6
+// reassociates the three stack values as (y*y + z*z) + x*x instead.
 static inline float VectorLength(const Vector3& v) {
+    float xx = v.x * v.x;
+    float yy = v.y * v.y;
     float zz = v.z * v.z;
-    float lengthSquared = v.x * v.x + v.y * v.y + zz;
+    float xy = xx + yy;
+    float lengthSquared = xy + zz;
     if (lengthSquared == 1.0f)
         return 1.0f;
     return (float)sqrt(lengthSquared);
@@ -229,11 +234,11 @@ static inline Vector3 ScaledVector(const Vector3& v, float scale) {
     return Vector3(v.x * scale, v.y * scale, v.z * scale);
 }
 
-// 0x00417ed0. Not exact (6756 bytes against 6745, 2800 strict, linked 0.998):
-// all 166 calls in retail order, EH states 0..0x10 and the 0x4e8 frame with
-// its buffers at retail's offsets. Retail spills z*z of both vector lengths
-// to a stack temporary and orders the girl block's temporaries differently,
-// so most esp offsets below +0x44 differ (docs/BIKERACE.md).
+// 0x00417ed0. Not exact (6758 of 6768 bytes with the jump table): every
+// instruction is retail's; one store in the girl offset copy (0x0041885d,
+// girlOffset.z) is scheduled after the box offset's fadd where retail puts it
+// before. The shared `length` local of the girl block keeps CreateRacers in
+// its declaration-count window (docs/BIKERACE.md).
 BikeRace* BikeRace::Create(void* owner, ParticleManager* particles, LightManager* lights,
                                           TextureContext* textures,
                                           Terrain* terrain, KrustyBikeCamera* camera,
@@ -428,17 +433,20 @@ BikeRace* BikeRace::Create(void* owner, ParticleManager* particles, LightManager
             Vector3 ground;
             Vector3 girlPosition;
             Vector3 boxPosition;
+            float length;
             girlOffset = Vector3(scale * 9.2f, 8.0f, scale * -1.8f);
             boxOffset = Vector3(girlOffset.x - 1.22f, 4.0f, girlOffset.z + 1.2f);
             float angle = (float)atan2(direction.x, direction.z);
             D3DRMVectorRotate(&turned, &girlOffset, (Vector3*)&kVec3YAxis, angle);
-            girlOffset = ScaledVector(turned, VectorLength(girlOffset));
+            length = VectorLength(girlOffset);
+            girlOffset = ScaledVector(turned, length);
             ground = point + girlOffset;
             terrain->QueryGround(reinterpret_cast<Vec3*>(&ground), 0, 0, 0);
             float height = ground.y - point.y;
             girlPosition = point + girlOffset;
             D3DRMVectorRotate(&turned, &boxOffset, (Vector3*)&kVec3YAxis, angle);
-            boxOffset = ScaledVector(turned, VectorLength(boxOffset));
+            length = VectorLength(boxOffset);
+            boxOffset = ScaledVector(turned, length);
             boxPosition = point + boxOffset;
             girlPosition.y += height;
             boxPosition.y += height;

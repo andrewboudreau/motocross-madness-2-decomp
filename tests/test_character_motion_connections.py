@@ -98,9 +98,9 @@ PARTIAL = [['src/krusty2/vehicle/Bike.cpp',
   '?Create@BikeRace@@',
   4292304,
   6745,
-  6756,
-  2800,
-  '72b4158f144b7172be7bfb0612d50ba19b9ee54ebf4abf6bc3669eb393e34cf3'],
+  6768,
+  6735,
+  'dcf796bb5705cc6c09064bd1801774910593a3dc53a95991429188b19211a42c'],
  # Nonexact score 13400: retail's XOR EDI/MOV EBX order at +538..545 (a TU-wide
  # declaration-count effect; 13394 with them swapped in the other window).
  # BIKE_RACE_STATE_CONNECTIONS.md.

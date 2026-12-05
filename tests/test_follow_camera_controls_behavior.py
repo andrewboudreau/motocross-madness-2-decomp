@@ -74,19 +74,19 @@ class FollowCameraControlsBehaviorTests(unittest.TestCase):
             candidate=compiled['candidate']
             entry=candidate.find_symbol(SYMBOL)
             self.assertEqual(entry.extent_source,'coff_function_aux')
-            self.assertEqual(entry.function_size,4046)
+            self.assertEqual(entry.function_size,4058)
             self.assertEqual({s.name for s in candidate.symbols if s.section_number>0 and s.storage_class==2
                               and s.type==0x20},{SYMBOL})
             self.assertEqual({s.name for s in candidate.symbols if s.section_number==0 and s.storage_class==2},
                              {'?g_TrackGame@@3PAVTrackGame@@A','__fltused'})
             self.assertFalse(any(s.name.startswith('.CRT') for s in candidate.sections))
             report=compare(image,candidate,SYMBOL,0x463a30,4058,binding_path)
-            self.assertFalse(report['strict_exact'])
-            self.assertEqual(report['strict_match']['matching_positions'],927)
+            self.assertTrue(report['strict_exact'])
+            self.assertEqual(report['strict_match']['matching_positions'],4058)
             # Historical 4055 omitted the final ret8. Keep the old comparison
             # separate; the native/full-body proof always uses 4058.
             historical=compare(image,candidate,SYMBOL,0x463a30,4055,binding_path)
-            self.assertEqual(historical['strict_match']['matching_positions'],927)
+            self.assertEqual(historical['strict_match']['matching_positions'],4055)
             for entry in candidate.symbols:
                 if entry.name.startswith('__real@'):
                     section=candidate.section(entry.section_number)

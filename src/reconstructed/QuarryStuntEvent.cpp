@@ -51,8 +51,7 @@
 // Reconstruction of D:\aardvark\VC\krusty2\QuarryStuntEvent.cpp (literal
 // __FILE__ at 0x00572154): BaseQuarryEvent, 0x004de2a0..0x004e1fa7, between
 // Quantize.cpp (ends 0x004de29f) and racesnd.cpp (RaceSound's constructor
-// 0x004e1fb0). Names are provisional. The loader 0x004de590 and slot 12
-// (0x004e14a0) are not exact.
+// 0x004e1fb0). Names are provisional. The loader 0x004de590 is not exact.
 
 #define SoundSystem() ((PCSoundInterface*)g_TrackGame->soundInterface)
 
@@ -158,18 +157,11 @@ extern int g_UnknownGlobal59af10;
 int PreloadEcosystem(TextureMapManager* manager, char* path, FileStream* stream,
                      int format);
 
-// The bytes the render target's colour buffers take.
-static inline int FrameBufferBytes(RenderTarget* target) {
-    return PixelFormatBytesPerPixel(target->surfacePixelFormat) * (target->frameModulus + 1) * target->targetHeight *
-           target->targetWidth;
-}
-
-// 0x004de590. Not exact (2206 instructions against retail's 2208, linked
-// score 0.986; all scheduling: the small slots below 0x1c, register choices
-// in the memory-budget tree and around the fog/sky block, the collision
-// loop's head (retail enters a rotated loop with a jmp and indexes the entry
-// table with [ecx + edx + 4]) and the racer loop's esi/edi swap;
-// docs/QUARRYSTUNTEVENT.md).
+// 0x004de590. Not exact (5876 of 7952 strict, 2207 instructions against
+// retail's 2209, same size): register allocation only. The spilled scalars
+// below 0x1c take other homes, the animation loop keeps &entries[i] where
+// retail reloads the entry table (its rotated head enters with a jmp), and
+// the character arm swaps esi/edi; docs/QUARRYSTUNTEVENT.md.
 int BaseQuarryEvent::LoadEventObjects(LoadProgressFn progress) {
     int terrainBytes;
     int textureBytes;
@@ -238,18 +230,20 @@ int BaseQuarryEvent::LoadEventObjects(LoadProgressFn progress) {
         forced = g_TrackGame->mode.videoSettings[0];
         if (megabytes != -1)
             videoMemory = megabytes << 20;
-        PCRenderTarget* target = (PCRenderTarget*)renderContext;
-        int available = videoMemory - FrameBufferBytes(target);
-        if (g_TrackGame->osVersion.platformId != VER_PLATFORM_WIN32_NT && !(target->targetDisplay->driverCaps & DDCAPS_GDI)) {
+        int available = videoMemory - PixelFormatBytesPerPixel(((PCRenderTarget*)renderContext)->surfacePixelFormat) *
+                                          (((PCRenderTarget*)renderContext)->frameModulus + 1) *
+                                          ((PCRenderTarget*)renderContext)->targetHeight *
+                                          ((PCRenderTarget*)renderContext)->targetWidth;
+        if (g_TrackGame->osVersion.platformId != VER_PLATFORM_WIN32_NT &&
+            !(((PCRenderTarget*)renderContext)->targetDisplay->driverCaps & DDCAPS_GDI)) {
             available = videoMemory - 0x400000;
-            if (!(target->deviceCaps & D3DDEVCAPS_SEPARATETEXTUREMEMORIES))
+            if (!(((PCRenderTarget*)renderContext)->deviceCaps & D3DDEVCAPS_SEPARATETEXTUREMEMORIES))
                 available = videoMemory - 0x200000;
         }
         terrainBytes = EstimateTerrainBytes((int)terrainWidth);
         int cubeBytes = hasCube ? EstimateCubeBytes() : 0;
         textureBytes = EstimateModelTextureBytes((int*)modelCounts);
-        int raceBytes = EstimateRaceBytes();
-        needed = g_UnknownGlobal59af10 * 0x2aaaa + raceBytes + textureBytes + cubeBytes + terrainBytes + 0xa0000;
+        needed = g_UnknownGlobal59af10 * 0x2aaaa + EstimateRaceBytes() + textureBytes + cubeBytes + terrainBytes + 0xa0000;
         terrainTextures.halvings = 0;
         skyTextures.halvings = 0;
         modelTextures.halvings = 0;
@@ -304,10 +298,10 @@ int BaseQuarryEvent::LoadEventObjects(LoadProgressFn progress) {
             }
         } else {
             int percent = g_TrackGame->GetRegistryInt("MarginPercentage", 10);
-            int minimum = g_TrackGame->GetRegistryInt("MinMarginKBytes", 0x200) << 10;
+            int minimumKBytes = g_TrackGame->GetRegistryInt("MinMarginKBytes", 0x200);
             int margin = percent * available / 100;
-            if (margin < minimum)
-                margin = minimum;
+            if (margin < minimumKBytes * 1024)
+                margin = minimumKBytes * 1024;
             available -= margin;
             if (available < 0)
                 available = 0;
@@ -363,11 +357,11 @@ int BaseQuarryEvent::LoadEventObjects(LoadProgressFn progress) {
             alphaTextureGroup = (GameObject*)g_TrackGame->textureManager->CreateGroup(0x115c, 0, 2, 1);
         }
     }
-    modelTextures.manager = skyTextures.manager = terrainTextures.manager = g_TrackGame->textureManager;
-    modelTextures.opaqueGroup = skyTextures.opaqueGroup = terrainTextures.opaqueGroup = (ManagedTextureGroup*)opaqueTextureGroup;
-    modelTextures.alphaGroup = skyTextures.alphaGroup = terrainTextures.alphaGroup = (ManagedTextureGroup*)alphaTextureGroup;
-    modelTextures.opaqueFormat = skyTextures.opaqueFormat = terrainTextures.opaqueFormat = ((PCRenderTarget*)renderContext)->surfacePixelFormat;
-    modelTextures.alphaFormat = skyTextures.alphaFormat = terrainTextures.alphaFormat = 0x115c;
+    terrainTextures.manager = skyTextures.manager = modelTextures.manager = g_TrackGame->textureManager;
+    terrainTextures.opaqueGroup = skyTextures.opaqueGroup = modelTextures.opaqueGroup = (ManagedTextureGroup*)opaqueTextureGroup;
+    terrainTextures.alphaGroup = skyTextures.alphaGroup = modelTextures.alphaGroup = (ManagedTextureGroup*)alphaTextureGroup;
+    terrainTextures.opaqueFormat = skyTextures.opaqueFormat = modelTextures.opaqueFormat = ((PCRenderTarget*)renderContext)->surfacePixelFormat;
+    terrainTextures.alphaFormat = skyTextures.alphaFormat = modelTextures.alphaFormat = 0x115c;
     if (progress)
         progress(0);
 
@@ -449,8 +443,7 @@ int BaseQuarryEvent::LoadEventObjects(LoadProgressFn progress) {
         stream = new(__FILE__, 713) FileStream(g_ResourceManager);
 
     g_MemTagStack->Push("Sky");
-    char* cubeFile = eventScene->environment->cubeFile;
-    if (cubeFile && *cubeFile) {
+    if (eventScene->environment->cubeFile && eventScene->environment->cubeFile[0]) {
         eventFog = (new(__FILE__, 720) Fog(1))
                          ->Create(renderContext, eventScene->fog->color, eventScene->fog->visibility,
                                   eventScene->fog->haziness, 768.0f, 256.0f, 128.0f);
@@ -1079,12 +1072,13 @@ int BaseQuarryEvent::OnControlPress(ControlEvent* event, InputButtonState* entry
     return 0;
 }
 
-// 0x004e14a0. Not exact (166 of 1756 bytes, 1760 compiled: the prologue
-// keeps the page in edx where retail reloads TrackGame+0x38 into ecx, and
-// the rest shifts by that one reload; docs/QUARRYSTUNTEVENT.md forms tried).
+// 0x004e14a0. The guard reads the game through a local: retail's overlay
+// test value dies at the test (the page takes ecx and NewPage reloads the
+// overlay), which the plain `g_TrackGame->` guard does not give.
 int BaseQuarryEvent::PrepareGeometry() {
     GameObject::PrepareGeometry();
-    if (g_TrackGame->testKey && g_TrackGame->debugOverlay) {
+    TrackGame* game = g_TrackGame;
+    if (game->testKey && game->debugOverlay) {
         if (s_DebugPage < 0)
             s_DebugPage = g_TrackGame->debugOverlay->NewPage();
         if (g_TrackGame->debugOverlay->shownPage == s_DebugPage) {

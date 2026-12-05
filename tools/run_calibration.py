@@ -14423,6 +14423,16 @@ CASES = [
         'reason': 'vtable slot 23',
     },
     {
+        'name': 'QuarryStuntEvent.cpp BaseQuarryEvent slot12 atmosphere page',
+        'bindings': 'src/reconstructed/QuarryStuntEvent.bindings.json',
+        'source': 'src/reconstructed/QuarryStuntEvent.cpp',
+        'includes': ['src/krusty2', 'src/reconstructed'],
+        'symbol': '?PrepareGeometry@BaseQuarryEvent@@UAEHXZ',
+        'target_va': '0x004e14a0',
+        'target_size': 1760,
+        'reason': 'vtable slot 12; 1760 bytes with the 11-entry jump table (the $E initialisers start at 0x004e1b80)',
+    },
+    {
         'name': 'QuarryStuntEvent.cpp BaseQuarryEvent slot24 net',
         'bindings': 'src/reconstructed/QuarryStuntEvent.bindings.json',
         'source': 'src/reconstructed/QuarryStuntEvent.cpp',

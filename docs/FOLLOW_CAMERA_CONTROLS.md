@@ -1,7 +1,8 @@
 # FollowCamera control handler
 
 `FollowCamera::ProcessCameraInput(bool, float)` (slot 45) is in [FollowCamera.cpp](../src/reconstructed/FollowCamera.cpp) (retail `FollowCam.cpp`),
-in retail order, with a `// Not exact` status comment. The input macros
+in retail order. It is strict exact (4,058/4,058) since 2026-12-04; its status
+comment lists the inferred forms. The input macros
 (`FOLLOWCAMERA_KEY`, `FOLLOWCAMERA_CONTROLS`) and the turn/tilt angle helpers
 sit just above it. The slot name remains provisional.
 
@@ -19,10 +20,11 @@ slot 3 and three for the active joystick's slot 4. It has no direct calls,
 local EH registration or cleanup funclet. All camera/vector arithmetic is
 inside the compiled body and its inlined helpers.
 
-VC6 SP3 emits **4,046 bytes**, with **927 matching positions** against the
-full 4,058-byte retail body. The historical truncated comparison also reported
-927 positions; the regression records that comparison separately. No function
-extent is shortened to match the candidate.
+VC6 SP3 emits **4,058 bytes**, strict exact against the full 4,058-byte
+retail body (it was 4,046 bytes with 927 matching positions). The historical
+truncated 4,055-byte comparison reports 4,055 positions; the regression
+records that comparison separately. No function extent is shortened to match
+the candidate.
 
 The persistent test compares the validation unit's complete body (the
 unit's includes, the vector operators, the input helpers and the handler)

@@ -346,8 +346,8 @@ PRE_FIX_SHAPES = [
     # BikeRace::Create's vector length summed x*x + (y*y + z*z); retail adds a float z*z to
     # x*x + y*y. Only 24-bit shows it, on the flag girl's and box's offsets (2 of 400).
     ('bike_race_create',
-     [('    float zz = v.z * v.z;\n    float lengthSquared = v.x * v.x + v.y * v.y + zz;\n',
-       '    float xx = v.x * v.x;\n    float yy = v.y * v.y;\n    float lengthSquared = xx + yy + v.z * v.z;\n')],
+     [('    float zz = v.z * v.z;\n    float xy = xx + yy;\n    float lengthSquared = xy + zz;\n',
+       '    float lengthSquared = xx + yy + v.z * v.z;\n')],
      400),
     # PrepareGeometry summed row 1 of the tree's view product flat; retail groups _21, _23 and
     # _24 (24-bit only).

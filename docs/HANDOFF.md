@@ -110,6 +110,7 @@ the first divergence.
 | SendStartMessage | | 942/2148 | Was 933. The grid draw takes its key before the id (retail reads the id after rand()). Left: start-block allocation, the build keeps the racer total in ebp for the whole function where retail gives it esi up to MakeRandomNames and then compares its home. See FAR_MISS_TRIAGE row 32. |
 | TerrainShadow::BuildShadowVertices 0x509aa0 | | 1781/1788 | Was 296. The D3DIM twin's shape plus a wrapped vertex-buffer test and a `data` local for the test and count (the vertex argument reads `cell->data`), so retail's per-arm reload follows. Left: the outcode AND pairs c1 & c2 in retail, c0 & c1 here (3 insns); source order does not move it. See FAR_MISS_TRIAGE row 88. |
 | Terrain::QueryGround 0x507c10 | | 2934/2963 | Was 1634. All 970 instructions aligned, 0 instruction diffs. Left: the v and heights arrays trade frame slots (retail heights ebp-0xf0, v ebp-0xe0). See FAR_MISS_TRIAGE. |
+| BaseQuarryEvent::LoadEventObjects 0x4de590 | | 5876/7952 | Was 2044; same size now, identical up to the animation loop but for slot homes. Left: register allocation in the animation loop (retail reloads the entry table for both arms and enters the rotated loop with a jmp), esi/edi in the key-framed arm, spilled-scalar homes below 0x1c. See QUARRYSTUNTEVENT.md. |
 
 ### Worked recently; little left without a new idea
 
