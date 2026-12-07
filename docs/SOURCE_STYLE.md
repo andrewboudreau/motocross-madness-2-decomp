@@ -57,10 +57,11 @@ its comment), at most one per definition.
 
 ### Which kind
 
-- One tag per definition, by precedence: `nonmatching`, `retail-quirk`,
-  `codegen`, `order`. The winner's doc entry covers the others (SetTransform
-  is nonmatching and has codegen shapes; GetWorldBounds and QueryCollisions
-  are quirks with codegen shapes), and a quirk or a codegen shape inside a
+- One tag per definition, by precedence: `nonmatching`, `asm`,
+  `retail-quirk`, `codegen`, `order`. The winner's doc entry covers the
+  others (SetTransform is nonmatching and has codegen shapes; GetWorldBounds
+  and QueryCollisions are quirks with codegen shapes; Halve555's entry links
+  its INLINE_ASM.md site), and a quirk or a codegen shape inside a
   nonmatching function goes under that function's entry.
 - A tag comes from what a source comment said; none is invented from the docs.
   An exact function whose source had no note gets no tag, even when its doc
