@@ -1,3 +1,8 @@
+// BackgroundImage.cpp
+//
+// The background image: draws its image behind the scene, and restores from
+// an off-screen copy the regions that other objects (the dialogs, the
+// cursor) draw over, in each of the render target's buffered frames.
 #include <string.h>
 
 #include "BackgroundImage.h"
@@ -9,24 +14,22 @@
 #include "RaceGateEvent.h"
 #include "TrackGame.h"
 
-// The render target the image belongs to (GameObject+0x18).
+// The render target the image belongs to.
 #define Target() ((PCRenderTarget*)renderContext)
 
-// The image's own rectangle (slot 15).
+// The image's own rectangle (RenderPost3D).
 CameraRect g_BackgroundImageRect;
-// 0x00577790 / 0x00577808: a dirty region clipped to the image and the
-// matching source rectangle (0x00404480).
+// A dirty region clipped to the image, and the matching source rectangle
+// (DrawImage).
 CameraRect g_DrawImageClipRect;
 CameraRect g_DrawImageSourceRect;
-// 0x005777d8 / 0x005777c8: the same for 0x00404700, whose source rectangle
-// goes to PCTextureMap 0x004c7b40.
+// The same for DrawImageRect, whose source rectangle goes to the texture's
+// CopyRectTo.
 CameraRect g_DrawImageRectClipRect;
 Win32Rect g_DrawImageRectSourceRect;
-// The drawn rectangle 0x00404700 records for its region.
+// The drawn rectangle DrawImageRect records for its region.
 CameraRect g_DrawImageRectDrawnRect;
-// 0x005777a0 / 0x005777a8: GetDc's dirty-region index and clipped rectangle;
-// decoded direct DWORD references lie within GetDc. Both retail ranges start
-// at raw-backed zero bytes in writable .data; original COFF placement is unknown.
+// GetDc's dirty-region index and clipped rectangle.
 int g_GetDcRegionIndex;
 CameraRect g_GetDcClipRect;
 
@@ -48,9 +51,8 @@ BackgroundImage::BackgroundImage(int flags) : GameObject(flags)
     lastDcRegionCopied = 1;
 }
 
-// The current display mode's size. Read through these helpers, each test
-// indexes the mode table afresh and loads the camera's field first, as
-// retail does in 0x00403dc0; written inline, VC6 shares the row address.
+// The current display mode's size.
+//! codegen: these two make each of RenderPre3D's tests index the mode table afresh -> BACKGROUNDIMAGE.md#renderpre3d
 static inline int ModeHeight(PCVideoCard* display)
 {
     return display->displayModes[display->currentDisplayMode].height;
@@ -271,8 +273,8 @@ int BackgroundImage::ClearRegionDepth()
 
 // Draws `image` at `rect`. With the off-screen copy current,
 // only the parts under this frame's dirty regions are redrawn (into both
-// surfaces); `frames` counts full redraws still owed. The region rectangle is
-// re-read for each use: the global stores could alias it.
+// surfaces); `frames` counts full redraws still owed.
+//! codegen: the region rectangle is read afresh at each use -> BACKGROUNDIMAGE.md#currentregionrect
 int BackgroundImage::DrawImage(PCTextureMap* image, CameraRect* rect, void* sourceRect, int flags,
                                            int index, int dirty, int* frames, int skip)
 {
@@ -326,8 +328,8 @@ int BackgroundImage::DrawImage(PCTextureMap* image, CameraRect* rect, void* sour
     return 1;
 }
 
-// As 0x00404480, but copies `rect` of the image to (x, y)
-// through PCTextureMap 0x004c7b40.
+// As DrawImage, but copies `rect` of the image to (x, y) through the
+// texture's CopyRectTo.
 int BackgroundImage::DrawImageRect(PCTextureMap* image, int x, int y, CameraRect* rect, int flags, int index,
                                            int dirty, int* frames, unsigned char* table)
 {
@@ -387,8 +389,7 @@ int BackgroundImage::DrawImageRect(PCTextureMap* image, int x, int y, CameraRect
 // A DC for drawing `rect`: the back buffer, or with the copy
 // current the surfaces in turn (`more` set when the copy is returned), clipped
 // to the next dirty region in `clip`.
-// Not exact (115 of 678 bytes, equal size: the zero register and the place of
-// the DC return block differ; docs/BACKGROUND_DC.md).
+//! nonmatching -> BACKGROUNDIMAGE.md#getdc
 int BackgroundImage::GetDc(void** dc, CameraRect* rect, int index, int dirty, int* frames, int* more,
                            CameraRect* clip)
 {
@@ -526,10 +527,8 @@ int BackgroundImage::OnActivate()
     return 1;
 }
 
-// The function after this file's last method and before its
-// Vec3 constructor copy (0x00404e60); ownership by position only. Flags
-// the +0x58 objects of the two entries the owner currently picks, then
-// picks `a` and `b` and clears theirs.
+// Sets the flag on the markers of the lap gate and the next gate, picks
+// `gate` and `nextGate`, and clears the flag on theirs.
 void TrackGameViewOwner::SelectLapGates(int gate, int nextGate, void* racer)
 {
     if (gates[lapGate]->marker) {

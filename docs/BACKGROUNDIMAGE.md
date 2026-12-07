@@ -6,7 +6,10 @@
 `BackgroundImage : GameObject` (vtable `0x005506d8`, overriding slots 0, 8,
 13, 15 and 18 and adding slot 27, the shared `return 1` body `0x004627f0`).
 The file runs from `0x00403d50` to `0x00404de0`; Bike.cpp starts at
-`0x00405190`. Names are provisional.
+`0x00405190`. Names are provisional. BackgroundImage.cpp also holds
+TrackGameViewOwner::SelectLapGates (`0x00404df0`), the function after
+BackgroundImage's last method and before the unit's Vec3 constructor copy
+(`0x00404e60`): its ownership rests on its position only.
 
 The object draws a PCTextureMap (+0x2c) behind the scene into its render
 target (GameObject+0x18, a PCRenderTarget: +0x08 camera, +0x0c/+0x10 size,
@@ -30,12 +33,6 @@ PCTextureMap `0x004c7b40`), `0x00404c80` (release the DC), `0x00404cb0`,
 `0x00404cd0`, `0x00404d30` and `0x00404da0` (mark every frame dirty; an
 unsigned viewport compare).
 
-`0x004042e0`, `0x00404480` and `0x00404700` index the current frame's
-region rectangle afresh for every field (`CurrentRegionRect`, an inline
-accessor): retail reloads +0x50 and the target's frame index after each
-global store. A local rectangle pointer or reference keeps them in
-registers and does not match.
-
 The region allocator `0x004040f0` and the depth clear `0x004043c0` are
 exact. The allocator's failed realloc reaches the search's `return -1` by
 VC6 merging the function's trailing `return -1` (after `if (regionTable)
@@ -51,13 +48,44 @@ first body statement, before the zeros, the two -1 stores and the other
 two 1 stores. With the 1 stores last VC6 materialises 1 in eax after the
 -1 stores and stores the vptr first.
 
-The complete DC lookup at `0x004049d0` remains nonexact; it sits in the unit
-between `0x00404700` and `0x00404c80` with a `// Not exact` comment (it moved in
-from its sample): both bodies are 678 bytes,
-with 115 matching positions after binding its two scratch globals. Its algorithm
-is unchanged. [DC-selection evidence](BACKGROUND_DC.md) records complete object
-preservation, the writable zero-storage distinction, actual strict helper
-integration and 21,611 native comparisons with scripted COM boundaries.
+## Functions
+
+### RenderPre3D
+
+`0x00403dc0`, exact. The display mode's height and width are read through
+the inline helpers ModeHeight and ModeWidth, so each test indexes the mode
+table afresh and loads the camera's field first, as retail does; written
+inline, VC6 shares the row address. BackgroundImage.cpp tags the helpers
+`//! codegen`.
+
+### CurrentRegionRect
+
+`0x004042e0`, `0x00404480` and `0x00404700` index the current frame's
+region rectangle afresh for every field (`CurrentRegionRect`, an inline
+accessor): retail reloads +0x50 and the target's frame index after each
+global store, which could alias the rectangle. A local rectangle pointer or
+reference keeps them in registers and does not match. BackgroundImage.cpp
+tags DrawImage (`0x00404480`) `//! codegen`.
+
+### GetDc
+
+The complete DC lookup at `0x004049d0`, near miss: strict 115 of 678 bytes,
+179 of 219 instructions aligned, equal size (re-measured 2026-12-07). It sits
+in the unit between `0x00404700` and `0x00404c80`, tagged
+`//! nonmatching` (it moved in from its sample). The zero register and the
+place of the DC return block differ: VC6 caches 0 in edi where retail
+stores immediates ([VC6_ZERO_REGISTER.md](VC6_ZERO_REGISTER.md)). Its
+algorithm is unchanged. [DC-selection evidence](BACKGROUND_DC.md) records
+complete object preservation, the scratch globals' writable zero storage,
+actual strict helper integration and 21,611 native comparisons with
+scripted COM boundaries.
+
+### DrawBackground
+
+Slot 27, the shared `return 1` body `0x004627f0`; BackgroundImageHooks.cpp
+defines it apart from this unit, so that the existing caller keeps its call,
+and tags it `//! codegen`. Its evidence is in
+[STARTUP_DEFAULT_METHODS.md](STARTUP_DEFAULT_METHODS.md).
 
 ## Function names
 
