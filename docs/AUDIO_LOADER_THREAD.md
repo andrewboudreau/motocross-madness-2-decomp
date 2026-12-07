@@ -31,8 +31,10 @@ game dependency.
 
 ## Forms tried
 
-Retail keeps `audio` in ebp (it reloads the context parameter only after
-the success block, where ebp holds `&sound->pendingBuffer`), the second
+Not exact: 91/483 strict bytes, 120/155 aligned instructions, 478 bytes
+compiled (re-measured 2026-12-07). Retail keeps `audio` in ebp (it reloads
+the context parameter only after the success block, where ebp holds
+`&sound->pendingBuffer`), the second
 `&audio->queueLock` and then `loaded` in ebx, and `ready` and `bytes` in
 one spilled slot. The candidate gives ebx to a cached
 `EnterCriticalSection` pointer, `ready` and `bytes`, and spills the lock
@@ -48,6 +50,18 @@ address. 2026-11-29, all 91/483 unless noted:
   is a byte register where retail spills an int.
 - `if (sound->bufferReady)` tested under the lock: 64/483.
 - `for (;;)` for the drain loop: 95/491.
+
+Earlier: spelling the inner queue loop `while (1)` instead of `for (;;)`
+keeps it top-tested like retail (155 instructions, as retail, in 478
+bytes; `for (;;)` is rotated, 162 instructions and 491 bytes, though it
+scores 95 strict bytes against 91). Retail also keeps
+edi = &sound->bufferLock, and its frame is 0xc against the candidate's 8.
+Tried without gain: a context macro instead of the `audio` local,
+`loaded = 0` before the lock, function-scope ready/bytes/loaded, one
+shared variable for ready and bytes, a CRITICAL_SECTION* local, inline
+Lock/Unlock helpers, `loaded = 1` after Play (same strict score),
+swapped bitfield stores, `if (!loaded) continue;`, if-wrapping instead
+of `continue`, the ready test inline in the if.
 
 ## Functional build review
 

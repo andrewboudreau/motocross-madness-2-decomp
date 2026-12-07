@@ -1,14 +1,14 @@
+// SoundInterface.h
+//
+// The game's sound interface and PCSoundInterface, the DirectSound one the
+// game starts: the sound devices, the primary buffer, the 3D listener and
+// the EAX settings. PCSoundInterface's methods are in PCAudio.cpp.
 #ifndef SOUND_INTERFACE_H
 #define SOUND_INTERFACE_H
 
 #include "ContainerList.h"
 #include "Guid.h"
 #include "MatrixUtil.h"
-
-// RTTI: SoundInterface (root; its only slot is the destructor) and
-// PCSoundInterface : SoundInterface (0x478 bytes, the size Game's
-// initialiser allocates). PCSoundInterface's methods are in PCAudio.cpp
-// (literal __FILE__ at 0x0056fa28).
 
 class Sound;
 
@@ -21,14 +21,11 @@ public:
     // growing by 8. LoadWave adds every sound, and 3D ones to the second too.
     ContainerList<void*> loadedSounds;
     ContainerList<void*> loaded3DSounds;
-    unsigned char audioStarted : 1; // bit 0: set once the audio has started
+    unsigned char audioStarted : 1; // set once the audio has started
 };
 
-// COM-style DirectSound objects (`this` on the stack). The listener is
-// queried from the primary buffer with the IID at 0x00556c90, the bytes of
-// IID_IDirectSound3DListener ({279AFA84-4981-11CE-A521-0020AF0BE560}); the
-// method names follow the DirectSound interfaces, which is inference from
-// that IID, the buffer description and the call shapes.
+// The DirectSound interfaces the sound interface calls: DirectSound, its
+// buffers and the 3D listener it queries from the primary buffer.
 struct DirectSoundCaps;
 struct DirectSoundBufferDesc;
 struct DirectSoundBuffer;
@@ -91,8 +88,8 @@ struct DirectSound3DListener {
     virtual long __stdcall CommitDeferredSettings();
 };
 
-// Device capabilities (DSCAPS layout; GetCaps is passed size 0x60,
-// and the field names follow the debug report's format string at 0x0056fac8).
+// Device capabilities (DSCAPS layout; the field names follow the caps
+// report's format string).
 struct DirectSoundCaps {
     unsigned long size;
     unsigned long flags;
@@ -141,7 +138,7 @@ struct WaveFormatEx {
     unsigned short extraSize;
 };
 
-// dsound.dll imports (thunks 0x005330a0 and 0x005330a6).
+// dsound.dll imports.
 extern "C" long __stdcall DirectSoundCreate(const Guid* device, DirectSound** result, void* outer);
 extern "C" long __stdcall DirectSoundEnumerateA(int(__stdcall* callback)(Guid*, const char*, const char*,
                                                                          void*),
@@ -170,23 +167,23 @@ class SoundMemoryManager;
 class PCSoundInterface : public SoundInterface {
 public:
     PCSoundInterface();
-    virtual ~PCSoundInterface();  // 0x004be4b0 (deleting wrapper 0x004be490)
+    virtual ~PCSoundInterface();
 
-    // Starts the audio (TrackGame slot 4 passes 22050, 1, 8 or
+    // Starts the audio (TrackGame::CreateGameObjects passes 22050, 1, 8 or
     // 16, a 4000000 budget and a mode value); 0 or a DirectSound-style error.
     long InitializeSound(int rate, int stereo, int bits, int budget, int allowEax);
     // Device enumeration callback; records up to four devices.
     static int __stdcall EnumSoundDeviceCallback(Guid* guid, const char* description, const char* module,
         void* context);
-    DirectSound3DListener* QueryListener();              // queries a new listener
-    int RefreshSoundCaps();                             // refreshes soundCaps
+    DirectSound3DListener* QueryListener();
+    int RefreshSoundCaps();
     int GetSoundCaps(DirectSoundCaps* caps);
-    void FormatSoundCapsReport();                       // formats a caps report
-    int SetPrimaryFormat(int rate, int stereo, int bits); // primary format
-    int SetPrimaryVolume(long volume);                  // primary volume
-    void ProbeEAXSupport();                             // EAX probe
-    DirectSoundBuffer* CreatePrimaryBuffer();          // creates the primary buffer
-    // 0x004beb80-0x004becd0: the listener's deferred settings.
+    void FormatSoundCapsReport();
+    int SetPrimaryFormat(int rate, int stereo, int bits);
+    int SetPrimaryVolume(long volume);
+    void ProbeEAXSupport();
+    DirectSoundBuffer* CreatePrimaryBuffer();
+    // The listener's settings, deferred until CommitListenerSettings.
     int CommitListenerSettings();
     int SetListenerDistanceFactor(float factor);
     int SetListenerDopplerFactor(float factor);
@@ -194,26 +191,26 @@ public:
     int SetListenerPosition(Vector3 position);
     int SetListenerVelocity(Vector3 velocity);
     int SetListenerRolloffFactor(float factor);
-    // 0x004bed00 / 0x004bed40: EAX listener property 1 and 0 (all
+    // EAX listener properties 1 (the environment) and 0 (all four
     // parameters, 16 bytes).
     int SetEAXEnvironment(unsigned long value);
     int SetEAXListenerParameters(void* parameters);
 
     int soundDeviceCount;                      // enumerated device count
-    SoundDeviceRecord* selectedSoundDevice;   // chosen device
+    SoundDeviceRecord* selectedSoundDevice;
     SoundDeviceRecord soundDevices[4];
-    long startupPrimaryVolume;                 // primary volume at start-up
+    long startupPrimaryVolume;                 // restored when the audio shuts down
     DirectSoundCaps soundCaps;
-    unsigned char allowSoundHardware : 1;      // bit 0: "AllowSoundHardware"
-    unsigned char allowSoundEnumeration : 1;   // bit 1: "AllowSoundEnumeration"
-    unsigned char eaxAvailable : 1;            // bit 2: EAX listener available
-    unsigned char allowEAXExtension : 1;       // bit 3: "AllowEAXExtension"
+    unsigned char allowSoundHardware : 1;      // the "AllowSoundHardware" option
+    unsigned char allowSoundEnumeration : 1;   // the "AllowSoundEnumeration" option
+    unsigned char eaxAvailable : 1;            // EAX listener available
+    unsigned char allowEAXExtension : 1;       // the "AllowEAXExtension" option
     DirectSound* directSound;
     DirectSound3DListener* listener;
-    DirectSoundBuffer* primaryBuffer;         // primary buffer
+    DirectSoundBuffer* primaryBuffer;
     SoundMemoryManager* soundMemoryManager;
     SoundGroup* eaxProbeGroup;
-    Sound* eaxProbeSound;                      // EAX probe sound
+    Sound* eaxProbeSound;
 };
 
 #endif

@@ -1,3 +1,9 @@
+// PCAudio.h
+//
+// Sounds and sound groups. A Sound plays one DirectSound buffer, static or
+// streamed, 2D or 3D; a SoundGroup pauses, fades and sets the volume of its
+// members; the sound memory manager loads streamed sounds on its own thread
+// within a memory budget.
 #ifndef PC_AUDIO_H
 #define PC_AUDIO_H
 
@@ -12,10 +18,8 @@
 class Sound;
 class FileStream;
 
-// DirectSound objects reached through Sound (`this` on the stack). The
-// IIDs Sound queries are the bytes of IID_IDirectSound3DBuffer
-// (0x00556ca0), IID_IDirectSoundNotify (0x00556cd0) and IID_IKsPropertySet
-// (0x00556ce0); the method names follow those interfaces (inference).
+// The interfaces Sound queries its buffers for: the 3D buffer, the position
+// notifier and the property set.
 struct DirectSound3DBuffer {
     virtual long __stdcall QueryInterface(const Guid& iid, void** result);
     virtual unsigned long __stdcall AddRef();
@@ -115,13 +119,14 @@ extern "C" const Guid IID_IKsPropertySet;
 // {C241333F-1C1B-11D2-94F5-00C04FC28ACA} is dsound.h's DS3DALG_NO_VIRTUALIZATION.
 extern "C" const Guid DS3DALG_NO_VIRTUALIZATION;
 
-// RTTI: SoundGroup : GameObject (vtable 0x00550500, 27 slots). Its code is
-// at 0x00401a30..0x00401f74, reconstructed in AuralScape.cpp.
+// Sounds that pause, fade and take a volume together; the methods are in
+// AuralScape.cpp.
 class SoundGroup : public GameObject {
 public:
     explicit SoundGroup(int flags);
-    virtual ~SoundGroup();                    // 0x00401af0 (deleting wrapper 0x00401ad0)
-    // Slots 4-7 call the GameObject slot, then slot 16 with 1, 0, 1, 0.
+    virtual ~SoundGroup();
+    // Each calls GameObject's, then pauses (Disable, OnDisable) or resumes
+    // (Enable, OnEnable) the members.
     virtual void Disable();
     virtual void Enable();
     virtual void OnDisable();
@@ -129,23 +134,23 @@ public:
     virtual int Tick(float frameTime);                 // fades the members
     virtual int SetPaused(int value);                  // pauses the members
     virtual int OnActivate();                          // restores the members
-    int AddMember(Sound* sound);  // adds a member
-    int RemoveMember(Sound* sound);  // removes a member
-    void ReleaseMembers();             // releases every member
-    void SetMemberVolume(long volume);  // 0x00401dd0 (racesnd.cpp music volume)
+    int AddMember(Sound* sound);
+    int RemoveMember(Sound* sound);
+    void ReleaseMembers();
+    void SetMemberVolume(long volume);
 
     unsigned char playEnabled : 1; // members may play
     long memberVolume; // volume applied to members
     ContainerList<Sound*> members;
 };
 
-// Notification helper a streaming Sound owns at +0x3c: a thread
-// that refills the buffer's halves when DirectSound signals them.
+// The notifier a streamed Sound owns: a thread that refills the buffer's
+// halves when DirectSound signals them.
 class SoundRefillNotifier {
 public:
     SoundRefillNotifier();
     ~SoundRefillNotifier();
-    int StartRefillThread(Sound* sound);                // starts the thread
+    int StartRefillThread(Sound* sound);
     static unsigned __stdcall RefillThreadProc(void* context);
 
     Sound* ownerSound;
@@ -154,7 +159,7 @@ public:
     HANDLE secondHalfEvent;            // second half played
     HANDLE stopEvent;
     HANDLE refillThread;
-    unsigned char skipNotification : 1; // bit 0: set at construction, cleared by the next notification instead of a refill
+    unsigned char skipNotification : 1; // set at construction, cleared by the next notification instead of a refill
 };
 
 // A volume fade: its length in milliseconds, the volume a fade-out stops
@@ -165,27 +170,27 @@ struct SoundFade {
     unsigned char flags;
 };
 
-// RTTI: Sound : BaseObject (vtable 0x00555d88), 0x1f8 bytes. Names are
-// provisional; the DirectSound roles follow the interface methods called.
+// One sound: a DirectSound buffer, static or streamed, 2D or 3D, with its
+// duplicates for overlapping plays, its fade and its cached settings.
 class Sound : public BaseObject {
 public:
     Sound(SoundGroup* group, int type);
-    virtual ~Sound();                   // 0x004bbb60 (deleting wrapper 0x004bbb40)
+    virtual ~Sound();
 
-    int Play();                                         // plays
-    int ApplyCachedSettings();                          // reapplies the cached settings
+    int Play();
+    int ApplyCachedSettings();
     int LoadWave(FileStream* stream, unsigned long flags, unsigned long controls,
-        int duplicates, int streamBytes); // loads a .wav
+        int duplicates, int streamBytes);
     int Load(const char* name, FileStream* stream, int flags, int controls, int duplicates,
              int streamBytes);
-    unsigned long GetBufferControlFlags(unsigned long flags); // control flags
-    int DuplicateFrom(Sound* source);                   // duplicates `source`
+    unsigned long GetBufferControlFlags(unsigned long flags);
+    int DuplicateFrom(Sound* source);
     int SupportsProperty(const Guid* set, unsigned long id, unsigned long support);
     int SetProperty(const Guid* set, unsigned long id, void* instance,
         unsigned long instanceSize, void* data, unsigned long dataSize);
     int PlayWithOptions(int restart, unsigned long playFlags, int preferHardware);
-    int Stop(int rewind);                               // stops
-    int IsPlaying();                                    // whether playing
+    int Stop(int rewind);
+    int IsPlaying();
     int SetFrequency(unsigned long frequency, int force);
     int SetVolume(long volume, int force);
     int SetPan(long pan, int force);
@@ -193,21 +198,21 @@ public:
     int SetBufferPosition(unsigned long position);
     int RestoreBuffer();                                // restores a lost buffer
     int SetPaused(int paused);
-    int UpdateFade(float elapsed);                      // fades
-    void ReleaseBuffers();                              // releases the buffers
+    int UpdateFade(float elapsed);
+    void ReleaseBuffers();
     int LockBuffer(unsigned long offset, unsigned long bytes, void** first, unsigned long* firstBytes,
         void** second, unsigned long* secondBytes, unsigned long flags);
     int UnlockBuffer(void* first, unsigned long firstBytes, void* second, unsigned long secondBytes);
-    int FillBufferFromFile(DirectSoundBuffer** buffer); // fills from the file
+    int FillBufferFromFile(DirectSoundBuffer** buffer);
     int FillBufferFromStream(DirectSoundBuffer** buffer, FileStream* stream, unsigned long offset,
         unsigned long bytes);
-    int CreatePendingBuffer();                          // creates the pending buffer
+    int CreatePendingBuffer();
     int CreateBuffer(DirectSoundBuffer** buffer, unsigned long bytes, unsigned long rate,
         int bits, int blockAlign, int stereo, int is3D, int isStatic,
         unsigned long flags, int hardware);
     int DuplicateBuffer(DirectSoundBuffer** duplicate, Sound* source);
     int Query3DBuffer(DirectSoundBuffer* buffer, DirectSound3DBuffer** buffer3D);
-    int QueryPropertySet();                             // queries the property set
+    int QueryPropertySet();
     int Set3DParameters(DS3DBuffer* parameters);
     int Set3DMode(unsigned long mode);
     int Set3DPosition(Vector3 position, int force);
@@ -233,7 +238,7 @@ public:
     unsigned long filledHalf;                // offset of the half last refilled
     CRITICAL_SECTION bufferLock;
     char soundName[0x104];
-    int lastPlayTime;                        // time last played (0x004bfa80 ms)
+    int lastPlayTime;                        // time last played (ReadClock, in ms)
     short soundType;
     WaveFileHeader waveHeader;
     unsigned long bufferBytes;
@@ -244,43 +249,44 @@ public:
     unsigned long soundFlags;                    // 2 static, 4 streamed, 8 3D, 0x10 cone, 0x20 loop
     unsigned long controlsSet;               // 0x20 frequency, 0x40 pan, 0x80 volume
     unsigned long lastPlayFlags;
-    unsigned char isPacked : 1;              // bit 0: packed in an archive
-    unsigned char isDuplicate : 1;           // bit 1
+    unsigned char isPacked : 1;              // packed in an archive
+    unsigned char isDuplicate : 1;
     unsigned char field_0x1f4_bit2 : 1;
-    unsigned char isLooping : 1;             // bit 3
-    unsigned char pausedWhilePlaying : 1;    // bit 4
-    unsigned char isFading : 1;              // bit 5
+    unsigned char isLooping : 1;
+    unsigned char pausedWhilePlaying : 1;
+    unsigned char isFading : 1;
     unsigned char hardwarePreferred : 1;
     unsigned char loadQueued : 1;
-    unsigned char bufferReady : 1;           // bit 0
-    unsigned char isStopped : 1;             // bit 1
-    unsigned char isFilling : 1;             // bit 2: FillBufferFromStream running
-    unsigned char isPaused : 1;              // bit 3
+    unsigned char bufferReady : 1;
+    unsigned char isStopped : 1;
+    unsigned char isFilling : 1;             // FillBufferFromStream running
+    unsigned char isPaused : 1;
 };
 
-// Loads (or finds) a sound by name; not a member.
+// A new sound for the archive entry `name`, loaded or sharing the buffer of
+// one already loaded from it.
 Sound* LoadEntrySound(SoundGroup* group, const char* name, int flags, int controls, int duplicates,
                       int streamBytes);
 
-// Sound memory manager PCSoundInterface owns at +0x46c (not
-// RTTI-typed): streamed sounds are queued for its thread, which creates and
-// fills their buffers, evicting idle sounds to stay within the budget.
+// The sound memory manager PCSoundInterface owns: streamed sounds are queued
+// for its thread, which creates and fills their buffers, evicting idle
+// sounds to stay within the budget.
 class SoundMemoryManager {
 public:
     SoundMemoryManager();
     ~SoundMemoryManager(); // stops the thread, closes the handles
     static unsigned __stdcall LoaderThreadProc(void* context);
-    int StartLoaderThread(int budget);                  // starts the thread
-    void QueueSoundLoad(Sound* sound);                  // queues a load
-    void RecordLoadedSound(Sound* sound, int bytes);    // records a loaded sound
+    int StartLoaderThread(int budget);
+    void QueueSoundLoad(Sound* sound);
+    void RecordLoadedSound(Sound* sound, int bytes);
     void MakeRoomForSound(int bytes);                   // evicts to make room
-    void UnloadSound(Sound* sound);                     // unloads a sound
+    void UnloadSound(Sound* sound);
 
     HANDLE loaderThread;
     HANDLE stopEvent;                  // signalled to stop the thread
     HANDLE queuedEvent;                // signalled when a load is queued
     CRITICAL_SECTION queueLock;
-    unsigned long byteBudget;          // budget in bytes
+    unsigned long byteBudget;
     unsigned long loadedBytes;
     ContainerList<Sound*> queuedSounds;
     ContainerList<Sound*> loadedSounds;

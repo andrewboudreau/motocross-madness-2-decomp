@@ -37,7 +37,7 @@ KeyboardDevice's case. The listener constructor is the folded body
 `0x004676a0`.
 
 PCAudio.h's SoundGroup now has its virtual overrides and its
-`ContainerList<Sound*>` at +0x34. `0x00401b50` and `0x00401be0` return int,
+`ContainerList<Sound*>` at +0x34; its code is `0x00401a30..0x00401f74`. `0x00401b50` and `0x00401be0` return int,
 so their PCAudio binding keys changed; the addresses are the same.
 
 Source forms needed:

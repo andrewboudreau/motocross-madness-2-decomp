@@ -12,10 +12,15 @@ the deleting destructor `0x004be490`; strict exact, as is Sound's `0x004bbb40`),
 
 The DirectSound identities are strong inference, not RTTI: the listener is
 queried from the primary buffer with the bytes of IID_IDirectSound3DListener
-(`0x00556c90`), the primary buffer description is 0x24 bytes with flags 0x91
-(primary, 3D, volume), the caps are 0x60 bytes, and the imports are
-DSOUND.dll ordinals 1 and 2 (`0x005330a0`, `0x005330a6`). `0x00556d20` holds
-the EAX 1.0 listener property set GUID. Semantic method names such as
+(`0x00556c90`, {279AFA84-4981-11CE-A521-0020AF0BE560}), the primary buffer
+description is 0x24 bytes with flags 0x91 (primary, 3D, volume), the caps
+are 0x60 bytes, and the imports are DSOUND.dll ordinals 1 and 2
+(`0x005330a0`, `0x005330a6`). The interface method names follow these
+interfaces and the call shapes, as do those of the interfaces Sound
+queries (below). `0x00556d20` holds the EAX 1.0 listener property set GUID.
+PCAudio.cpp's DirectX 7 `dsound.h` values (`DSBCAPS_LOCDEFER` and the
+defines after it) are written from memory (tier 2): VC98's DirectX 5
+DSOUND.H predates them. Semantic method names such as
 `InitializeSound`, `CreatePrimaryBuffer`, `SetListenerPosition` and
 `SetEAXEnvironment` describe decoded behavior; they are provisional
 reconstruction names, not recovered symbols.
@@ -39,8 +44,8 @@ loader's queue and eviction helpers. Device and interface members in
 `SoundInterface.h` retain their offsets in comments. Callers, near-miss
 samples and COFF bindings use the same names and retail addresses.
 
-Layout (0x478 bytes): SoundInterface's two `ContainerList`s (+0x04, +0x18)
-and started bit (+0x2c); the device count and chosen device (+0x30, +0x34);
+Layout (0x478 bytes, the size Game's initialiser allocates): SoundInterface's
+two `ContainerList`s (+0x04, +0x18) and started bit (+0x2c); the device count and chosen device (+0x30, +0x34);
 four 0xf0-byte device records (+0x38: GUID, 128-byte description, caps); the
 start-up primary volume (+0x3f8); the caps (+0x3fc); option bits (+0x45c);
 DirectSound, listener and primary buffer (+0x460..+0x468); the 0x54-byte
@@ -60,6 +65,8 @@ Source shapes:
 
 - `0x004bddf0` must be defined in this file: with its body visible VC6 emits
   no EH frame around `new SoundMemoryManager` in `0x004be5a0`, as retail.
+- The constructor `0x004be370` stores the options with VC6's bitfield code,
+  so they are bitfields.
 - `0x004be2d0` and `0x004be5a0` share failure exits through `goto`; in
   `0x004be5a0` the result stays in edi and every DirectSound failure returns
   it through one exit. The start-up clears "AllowSoundEnumeration" before
@@ -67,9 +74,8 @@ Source shapes:
 - `0x004beb10` declares the buffer pointer before the description, which is
   both `= {0}`-initialised and `memset`, as retail clears it twice.
 
-Not exact, in retail order: `0x004be910`, which sets
-the primary format (108 of 158 bytes; only the zeroing stores are scheduled
-differently against the argument loads).
+Not exact, in retail order: `0x004be910`, which sets the primary format
+([below](#pcsoundinterfacesetprimaryformat)).
 
 ## Sound and its helpers
 
@@ -84,9 +90,9 @@ name (+0x60), the time last played (+0x164), the 44-byte RIFF header
 volume and pan (+0x198..+0x1a4), the cached DS3DBUFFER (+0x1a8, 0x40 bytes)
 and flag words (+0x1e8..+0x1f5). The 0x1c-byte notifier refills a streamed
 buffer's halves from a thread woken through IDirectSoundNotify
-(`0x00556cd0`). PCSoundInterface's +0x46c helper is a sound memory manager:
-its thread creates and fills queued streamed sounds, evicting the least
-recently played idle ones to stay within the budget.
+(`0x00556cd0`). PCSoundInterface's +0x46c helper, which has no RTTI, is a
+sound memory manager: its thread creates and fills queued streamed sounds,
+evicting the least recently played idle ones to stay within the budget.
 
 Member names (PCAudio.h) follow these roles: `dsBuffer`, `dsBuffer3D`,
 `propertySet`, `pendingBuffer`, `duplicateBuffers`/`duplicateCount`,
@@ -115,8 +121,6 @@ and unload (`0x004bdef0`–`0x004be220`).
 
 Source shapes:
 
-- `SoundSystem()` is a macro for `(PCSoundInterface*)Game->field_0x04`; as
-  an inline function VC6 allocates the two loads to other registers.
 - `goto failed` gives the shared failure exit of play, stop and the 3D
   buffer query.
 - `ContainerList::Init` returns whether it allocated: the manager's start
@@ -146,19 +150,9 @@ Their source shapes:
   the inline version keeps the destination address in a register and swaps
   `this` and the source pointer in 0x004bc4c0 and 0x004bc320.
 - The streamed buffer creator computes `stereo` into a local before `is3D`.
-- The factory `0x004bb890` sends its three load failures with `goto` to one
-  `delete sound; return 0;` block inside the last (fresh load) branch. A
-  shared tail after the if/else, or a delete in every branch, changes the
-  layout.
 
-Exact (1 more): the refill `0x004bd0c0` (412 bytes, with the EH frame of
-`new FileStream`). The archive and file branches are an if/else
-with one `return 1` after it; the file branch deletes the stream in each
-failure's own block and once more before falling out. Retail places that
-`return 1` after the file branch's delete, and the archive branch's success
-jumps to it, while the archive Fill failure keeps its own epilogue (eax is
-already zero). Returning from inside each branch lets VC6 fold the archive
-result into `neg/sbb` and put the file success tail first.
+Exact (1 more): the refill `0x004bd0c0` (412 bytes; see
+[Sound::FillBufferFromFile](#soundfillbufferfromfile)).
 
 Exact (1 more): the start-up `0x004bc6b0` (656 bytes). Every failure goes
 to the shared `failed` return with `goto`, the streamed branch's `Play()`
@@ -168,8 +162,10 @@ own epilogue (returning Play's zero from eax) and the `& 5` one falls into
 `failed`, like retail. It needs PCAudio.cpp's notifier constructor to drop
 the EH frame of `new SoundRefillNotifier`.
 
-Not exact, in retail order in PCAudio.cpp: `0x004be910` and the manager's
-thread `0x004bdc00` (forms tried below). The manager's complete
+Not exact, in retail order in PCAudio.cpp: `0x004be910`
+([below](#pcsoundinterfacesetprimaryformat)) and the manager's thread
+`0x004bdc00` ([AUDIO_LOADER_THREAD.md](AUDIO_LOADER_THREAD.md#forms-tried)).
+The manager's complete
 loader-thread review and native boundary tests are documented in
 [AUDIO_LOADER_THREAD.md](AUDIO_LOADER_THREAD.md#functional-build-review).
 
@@ -177,6 +173,68 @@ Every function of PCAudio.cpp (`0x004bb630`–`0x004bed40`) is now either
 exact or a documented near miss. `0x004be330` is not a function start: it is
 mid-instruction (`lea eax, [esi + 0x90]` at `0x004be32d`) inside
 `0x004be2d0`.
+
+## Functions
+
+### g_EnumeratedSoundDeviceCount
+
+The enumeration callback's device count is a file-level global rather than
+a class static: declaring a static data member in SoundInterface.h shifts
+the compiler-generated `$E` names in every file that includes it, which
+breaks Game.cpp's initializer matches. PCAudio.cpp tags it `//! codegen`.
+
+### SoundSystem
+
+`SoundSystem()` is a macro for
+`(PCSoundInterface*)g_TrackGame->soundInterface`; as an inline function
+VC6 allocates the two loads to other registers (tagged `//! codegen`).
+
+### LoadEntrySound
+
+`0x004bb890`, exact. The factory sends its three load failures with `goto`
+to one `delete sound; return 0;` block inside the last (fresh load)
+branch, where retail lays it out; the two early failures keep their own
+epilogues. A shared tail after the if/else, or a delete in every branch,
+changes the layout. PCAudio.cpp tags it `//! codegen`.
+
+### Sound::FillBufferFromFile
+
+`0x004bd0c0`, exact (412 bytes, with the EH frame of `new FileStream`).
+The archive and file branches are an if/else with one `return 1` after
+it; the file branch deletes the stream in each failure's own block and
+once more before falling out. Retail places that `return 1` after the
+file branch's delete, and the archive branch's success jumps to it, while
+the archive Fill failure keeps its own epilogue (eax is already zero).
+Returning from inside each branch lets VC6 fold the archive result into
+`neg/sbb` and put the file success tail first. PCAudio.cpp tags it
+`//! codegen`.
+
+### PCSoundInterface::SetPrimaryFormat
+
+`0x004be910`, not exact: 108/158 strict bytes, 43/51 aligned
+instructions, 158 bytes compiled (re-measured 2026-12-07); the
+[functional build review](#functional-build-review) below covers its
+behaviour. The 0x14-byte frame (a WAVEFORMATEX-sized local with only the
+first 16 bytes cleared), the arithmetic and the call match; only the
+scheduling of the zeroing stores against the argument loads differs.
+Retail clears all 16 bytes first, keeps `rate` in esi from the entry and
+loads `stereo` late into edx; VC6 here does the reverse.
+
+Forms tried: every order of the four field assignments, a channel
+temporary, `?:` and an if/else body leave VC6 loading `stereo` into esi
+first; so do all 24 assignment orders x five channel-count spellings,
+memset sizes 16 and sizeof - 4, a derived struct clearing in its
+constructor, unsigned/short parameter types (bool or unsigned char
+`stereo`: 38) and blockAlign first; avgBytesPerSec from `rate` or as a
+product scores lower. Also unchanged or worse: all 24 orders of the four
+computed stores, 0..7 dead initialised locals, `samples`/`channels`
+locals and the byte rate from `(unsigned long)rate` (1536 forms).
+
+No gain either: `1 + (stereo != 0)`, `!!stereo + 1` and
+`(stereo ? 1 : 0) + 1` give the same 108; `channels = 1; if (stereo)
+channels = 2;` (34), an inline SetPcmFormat(format*, channels, rate,
+bits) helper (51) and rate first with (unsigned short) casts (68) are
+worse.
 
 ## Functional build review
 
@@ -215,43 +273,3 @@ $env:VC6_ROOT = (Resolve-Path work/vc6sp3-disc).Path
 $env:MCM2_EXE = (Resolve-Path work/game/mcm2.exe).Path
 python -m unittest discover -s tests -p test_primary_sound_format_behavior.py -v
 ```
-
-## Forms tried
-
-Near-miss PCAudio.cpp candidates, kept out of src/krusty2 until they
-match. See docs/PCAUDIO.md. Each differs only in branch layout or register
-choice:
-
-SetPrimaryFormat (0x004be910, 158 bytes): sets the primary buffer's
-PCM format. The 0x14-byte frame (a WAVEFORMATEX-sized local with only the
-first 16 bytes cleared), the arithmetic and the call match (108 of 158
-bytes); only the scheduling of the zeroing stores against the argument
-loads differs. Retail clears all 16 bytes first and keeps `rate` in esi;
-every order of the four field assignments, a channel temporary, `?:` and
-an if/else body leave VC6 loading `stereo` into esi first; so do all 24
-assignment orders x five channel-count spellings, memset sizes 16 and
-sizeof - 4, a derived struct clearing in its constructor, unsigned/short
-parameter types (bool or unsigned char `stereo`: 38) and blockAlign
-first; avgBytesPerSec from `rate` or as a product scores lower.
-Session 10, no gain: `1 + (stereo != 0)`, `!!stereo + 1` and
-`(stereo ? 1 : 0) + 1` give the same 108; `channels = 1; if (stereo)
-channels = 2;` (34), an inline SetPcmFormat(format*, channels, rate, bits)
-helper (51) and rate first with (unsigned short) casts (68) are worse.
-
-SoundMemoryManager 0x004bdc00 (the loader thread; retail extent is 483
-bytes, 0x4bdc00..0x4bdde3): spelling the inner queue loop `while (1)`
-instead of `for (;;)` keeps it top-tested like retail (instruction count
-155 = retail, candidate 478 bytes; `for (;;)` is rotated, 162
-instructions and 491 bytes, though it scores 95 strict bytes against 91
-here). Left: register allocation. Retail keeps ebp = audio,
-ebx = &audio->queueLock then `loaded`, edi = &sound->bufferLock, and
-spills `ready`/`bytes` to one frame slot (frame 0xc); VC6 here caches the
-EnterCriticalSection pointer in ebx, spills `loaded` (frame 8). Tried
-without gain: context macro instead of the `audio` local, `loaded = 0`
-before the lock, function-scope ready/bytes/loaded, one shared variable
-for ready and bytes, a CRITICAL_SECTION* local, inline Lock/Unlock
-helpers, `loaded = 1` after Play (same strict score), swapped bitfield
-stores, `if (!loaded) continue;`, if-wrapping instead of `continue`, the
-ready test inline in the if.
-
-Later `SetPrimaryFormat` notes: 0x004be910: sets the primary buffer's PCM format (108/158). Retail keeps `rate` in esi from the entry and loads `stereo` late into edx; VC6 here does the reverse. Unchanged or worse: all 24 orders of the f

@@ -1,3 +1,9 @@
+// PCAudio.cpp
+//
+// The DirectSound side of the game's audio: starting DirectSound, the
+// primary buffer, the listener and EAX settings, each sound's buffers,
+// streaming and 3D settings, and the sound memory manager's loader thread.
+
 #include <stdio.h>
 #include <string.h>
 
@@ -13,18 +19,12 @@
 #include "ResourceEntry.h"
 #include "EAXProperties.h"
 
-// PCAudio.cpp: the DirectSound sound interface. Names are provisional; the
-// literal option names, the listener IID and the caps report's format string
-// are the evidence for the roles described here.
-
-// Devices recorded by the enumeration callback. A file-level
-// global rather than a class static: declaring a static data member in
-// SoundInterface.h shifts the compiler-generated `$E` names in every file
-// that includes it, which breaks Game.cpp's initializer matches.
+// Devices recorded by the enumeration callback.
+//! codegen: a file global; a class static would renumber every includer's `$E` names -> PCAUDIO.md#g_enumeratedsounddevicecount
 int g_EnumeratedSoundDeviceCount;
 
-// The started sound interface (Game+0x04). A macro: as an inline function
-// VC6 allocates the two loads to different registers than retail.
+// The game's sound interface.
+//! codegen: a macro; as an inline function the two loads take other registers -> PCAUDIO.md#soundsystem
 #define SoundSystem() ((PCSoundInterface*)g_TrackGame->soundInterface)
 
 // dsound.h values; this unit declares the DirectSound interfaces itself.
@@ -41,9 +41,8 @@ int g_EnumeratedSoundDeviceCount;
 #define DSBCAPS_GETCURRENTPOSITION2 0x00010000
 #define DSBCAPS_MUTE3DATMAXDISTANCE 0x00020000
 #define DSBPLAY_LOOPING             0x00000001
-// DirectX 7 dsound.h values, which the DirectX 5 VC98 DSOUND.H predates
-// (from memory: tier 2). The unit also uses DirectX 7's
-// DS3DALG_NO_VIRTUALIZATION.
+// DirectX 7 dsound.h values, which the DirectX 5 VC98 DSOUND.H predates. The
+// unit also uses DirectX 7's DS3DALG_NO_VIRTUALIZATION.
 #define DSBCAPS_LOCDEFER            0x00040000
 #define DSBPLAY_LOCHARDWARE         0x00000002
 #define DSBPLAY_LOCSOFTWARE         0x00000004
@@ -175,10 +174,8 @@ SoundRefillNotifier::~SoundRefillNotifier()
 // A new sound for the archive entry `name`. When a sound was
 // already loaded from that entry, the new one duplicates its buffer, or
 // re-reads the entry if that sound is streamed (flag 4). Otherwise the
-// sound is loaded from the entry's stream and recorded on the entry. All
-// three load failures share one delete-and-fail tail, which retail lays
-// out inside the last branch; the two early failures keep their own
-// epilogues.
+// sound is loaded from the entry's stream and recorded on the entry.
+//! codegen: the three load failures share one delete-and-fail block in the last branch -> PCAUDIO.md#loadentrysound
 Sound* LoadEntrySound(SoundGroup* group, const char* name, int flags, int controls, int duplicates,
                       int streamBytes)
 {
@@ -522,8 +519,8 @@ int Sound::SetProperty(const Guid* set, unsigned long id, void* instance,
 // Starts the sound. A sound already playing in the same loop
 // mode starts a free duplicate instead (when `restart`); static sounds
 // play directly, streamed ones get a new notifier first; deferred ones are
-// queued for the loader. Failures after the lock leave the critical section
-// held (retail behaviour).
+// queued for the loader.
+//! retail-quirk: failures after the lock leave the critical section held
 int Sound::PlayWithOptions(int restart, unsigned long playFlags, int preferHardware)
 {
     if (!SoundSystem()->audioStarted || !soundGroup || !soundGroup->playEnabled ||
@@ -822,8 +819,9 @@ int Sound::UpdateFade(float elapsed)
     return 1;
 }
 
-// Releases the buffers. A streamed sound being filled spins
-// until the fill ends (retail reads the flag once, so it never ends).
+// Releases the buffers. A streamed sound being filled spins until the fill
+// ends.
+//! retail-quirk: the flag is read once, so the spin never ends
 void Sound::ReleaseBuffers()
 {
     EnterCriticalSection(&bufferLock);
@@ -880,9 +878,8 @@ int Sound::UnlockBuffer(void* first, unsigned long firstBytes, void* second, uns
 }
 
 // Refills `buffer` from the sound's archive entry or its file,
-// skipping the 44-byte header. Both branches end at one `return 1`, which
-// retail places after the file branch's delete, so the archive branch's
-// success jumps there; each file failure deletes the stream on its own path.
+// skipping the 44-byte header.
+//! codegen: one `return 1` after both branches; each file failure deletes the stream itself -> PCAUDIO.md#soundfillbufferfromfile
 int Sound::FillBufferFromFile(DirectSoundBuffer** buffer)
 {
     if (!buffer)
@@ -1071,8 +1068,8 @@ int Sound::Set3DMode(unsigned long mode)
     return 1;
 }
 
-// 0x004bd7e0-0x004bdb60: cache a 3D setting and, when forced or changed
-// while playing, apply it (deferred).
+// The 3D setters: each caches a setting and, when forced or changed while
+// playing, applies it (deferred).
 int Sound::Set3DPosition(Vector3 position, int force)
 {
     if (SoundSystem()->audioStarted) {
@@ -1176,8 +1173,7 @@ static int __cdecl CompareSounds(const void* a, const void* b)
 // Loads queued streamed sounds until the stop event: makes room
 // within the budget, creates and fills the buffer, and plays the sound
 // unless it was stopped meanwhile.
-// Not exact (91 of 483 bytes, 478 compiled: retail keeps `audio` in ebp and
-// the queue lock then `loaded` in ebx; docs/AUDIO_LOADER_THREAD.md).
+//! nonmatching -> AUDIO_LOADER_THREAD.md#forms-tried
 unsigned __stdcall SoundMemoryManager::LoaderThreadProc(void* context)
 {
     SoundMemoryManager* audio = (SoundMemoryManager*)context;
@@ -1357,8 +1353,8 @@ SoundDeviceRecord::SoundDeviceRecord()
     memset(&caps, 0, sizeof(caps));
 }
 
-// Records the device and its caps. The probe object is only
-// released on success (retail behaviour).
+// Records the device and its caps.
+//! retail-quirk: the probe object is released only on success
 int SoundDeviceRecord::ProbeSoundDevice(Guid* deviceGuid, const char* text)
 {
     if (!deviceGuid)
@@ -1378,8 +1374,7 @@ failed:
     return 0;
 }
 
-// Reads the sound options; the bitfield stores are VC6's
-// bitfield code shape.
+// Reads the sound options.
 PCSoundInterface::PCSoundInterface()
 {
     allowSoundHardware = g_TrackGame->GetRegistryFlag("AllowSoundHardware", 1);
@@ -1542,8 +1537,7 @@ void PCSoundInterface::FormatSoundCapsReport()
 }
 
 // Sets the primary buffer's PCM format.
-// Not exact (108 of 158 bytes: retail keeps `rate` in esi from the entry and
-// loads `stereo` late into edx; docs/PCAUDIO.md lists the forms tried).
+//! nonmatching -> PCAUDIO.md#pcsoundinterfacesetprimaryformat
 int PCSoundInterface::SetPrimaryFormat(int rate, int stereo, int bits)
 {
     if (!audioStarted)
@@ -1599,8 +1593,8 @@ DirectSoundBuffer* PCSoundInterface::CreatePrimaryBuffer()
     return result < 0 ? 0 : buffer;
 }
 
-// 0x004beb80-0x004becd0: listener settings, deferred (flag 1) until
-// 0x004beb80 commits them.
+// The listener settings, deferred (flag 1) until CommitListenerSettings
+// commits them.
 int PCSoundInterface::CommitListenerSettings()
 {
     if (!audioStarted)
