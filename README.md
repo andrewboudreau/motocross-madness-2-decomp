@@ -2,7 +2,7 @@
 
 Reconstruct readable C++ that reproduces the retail x86 executable under VC6 SP3.
 The source compiles and links into a Windows `mcm2.exe`. Functions making up
-about 73% of its game-code bytes are byte-for-byte equal to retail; 167
+about 73% of its game-code bytes are byte-for-byte equal to retail; 161
 functions still differ.
 
 [Where things stand](docs/HANDOFF.md) · [Finish plan](docs/ROADMAP.md) ·

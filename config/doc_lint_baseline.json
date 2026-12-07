@@ -31,7 +31,6 @@
     "docs/PHYSICS_VALIDATION.md": {"dead-path": 6},
     "docs/PROCIRCUIT.md": {"dead-path": 1},
     "docs/QUARRYSTUNTEVENT.md": {"dead-path": 1},
-    "docs/ROADMAP.md": {"dead-path": 1},
     "docs/SCENEMANAGER.md": {"dead-path": 2},
     "docs/SOULTREE_SCALE.md": {"dead-path": 2},
     "docs/TEXTSERVICE.md": {"dead-path": 2},

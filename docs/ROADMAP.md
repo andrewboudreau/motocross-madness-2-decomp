@@ -52,7 +52,7 @@ and has all of these:
 | Source | 467 files, 136,275 lines; 74% of comment lines are decompilation artifacts (addresses, offsets, match status) |
 | Units | 103 of the 107 confirmed unit entries carry their retail name in exact case (U1; the other four are U3 merges); 3220/3244 functions in retail order; 118/174 units identical in layout |
 | Placeholders | 325 `field_0x`, 134 padding members, 8 `UnknownVirtualSlotN`, 678 `reinterpret_cast`s, 76 link aliases |
-| Docs | 303 tracked Markdown files; 114 dead paths in 37 of them, none rising past the doc lint's baseline (`tools/doc_lint.py`); the notes saying the game does not link were rewritten as history (2026-12-07) |
+| Docs | 303 tracked Markdown files; 113 dead paths in 36 of them, none rising past the doc lint's baseline (`tools/doc_lint.py`); the notes saying the game does not link were rewritten as history (2026-12-07) |
 
 ## Workstreams
 
@@ -209,7 +209,7 @@ tag per definition:
 | S2 | Done 2026-12-07: offset, slot and size annotations the compiler's layout confirms (4,003 comments in 185 files) | token_equiv 185 files; objproof 198 units IDENTICAL; kept-text check |
 | S3 | Prose to unit docs, file headers rewritten, tags added, worst files first. Pilot done 2026-12-07: TrackGame.h and CollisionObject (736 flagged lines to 170; 52 `//!` tags; the evidence in TRACKGAME.md, UIINFO.md, NAMING.md and the new COLLISIONOBJECT.md); the rules are [SOURCE_STYLE.md](SOURCE_STYLE.md). Done 2026-12-07, ten batches, 70 files, 5,151 flagged lines to 2, 482 tags: Vehicle, Bike, Motnctrl, the D3DIM character pair, Terrain, FollowCam, BikeRace.h, gameui; the physics bodies, Tire, BikeAI; the shadows, D3DIMSoulTree, SceneManager.h, Camera.h, SceneCallbacks.cpp; SoulTreePhysics, soultree and the SoultreePhysics headers; the UI and dialog units; the engine core; KrustyBike; Griddraw, SoultreeObject.h, CollisionPoint, the input devices and RenderTarget. The long tail done 2026-12-07: nine themed batches, 337 files, 3,673 address, offset and status comments to 44, 412 tags; SOURCE_STYLE.md now states the rules the batches settled | token_equiv per commit; objproof IDENTICAL |
 | S4 | Done 2026-12-07: function braces on their own line (2,043 in 118 files) and `#ifndef NAME_H` guards (174 added, 31 respelt), by `tools/brace_own_line.py` and `tools/include_guards.py`; U3 round 2's 11 sources follow when it lands. DebugAlloc.h, MemTag.h and GameObject.h keep `#pragma once` while their `core/` twins exist (U6) | token_equiv on every brace; objproof 204 IDENTICAL, 6 COMDAT-ORDER (RTTI record order only); `cl /E` of 14 units differs only in guard lines |
-| S5 | Decimal line numbers, `NULL`, SDK spellings in one compat header, `min`/`max`. The three rewriting tools are in (2026-12-07): `tools/decimal_line_numbers.py` (548 literals in 38 files), `tools/null_pointer_constants.py` (3,351 zeros in 152 files, found by clang-tidy) and `tools/min_max_macros.py` (110 macro-order forms, 118 more swapped); they run after the SDK pass | token_equiv `--values`, then objproof IDENTICAL |
+| S5 | Done 2026-12-07: decimal line numbers (430 literals in 34 files, `tools/decimal_line_numbers.py`), `NULL` (2,954 in 129 files, found by clang-tidy, `tools/null_pointer_constants.py`), `min`/`max` (72 ternaries in 15 files, `tools/min_max_macros.py`; a unit without windows.h keeps its ternaries, a swapped form stays only where objproof finds the unit IDENTICAL) and the SDK names in one stand-in, `src/sdk/SdkCompat.h` (178 names from 8 units; [SOURCE_STYLE.md](SOURCE_STYLE.md#spellings)). U3 round 2's 12 files follow when it lands, and a second SDK pass takes the files the first one left to the S3 batches (bikerace, trkgame, uiinfo, TrackOverlay and others) | token_equiv `--values`, then objproof IDENTICAL |
 | S6 | Identifier casing and names from retail strings (`LpGame`, `LpNetworkInterface`, DDERR names) | objproof NAME-ONLY, sentinels |
 | S7 | Layout asserts to a test-only file; scaffolding (`*Call` views, per-unit vector helpers, `volatile`) onto real declarations | `accuracy_diff` 0 regressions, emu cases; keep with `//! codegen` where a sentinel flips |
 
@@ -313,13 +313,26 @@ re-read of the bytes, 5 unmeasured. The order:
 8. The large structural rows (SimulateLookAhead, DrawCurrentLod,
    IntersectSegment, the motion blends, ParticleManager::Render3D,
    WalkVisibilityQuadrants) after the tools below exist.
+9. Diagnosis, 2026-12-07: `tools/linked_accuracy.py --strict` records each
+   nonexact body's shape (masked differences, calls, blocks and the operands
+   that read other values than retail's; [TOOLCHAIN.md](TOOLCHAIN.md#diagnoses-and-the-measured-shape)),
+   and the registry diagnoses 142 of the 161 rows from it. 50 are R: 5
+   registers only, 3 frame slots only, 3 both, and 39 scheduling inside
+   retail's blocks with the x87 order kept; `function_registry.py --fill-r`
+   writes them and `--check` holds each to its shape. 92 are S, each with a
+   structural reason cited from the aligned listing (block layout 16,
+   operand order 15, code placement 9, expression shape 7, the rest x87
+   operand form, frame, instruction selection, inline boundary, constant
+   registers and dead code). 19 are not diagnosed yet: register allocation
+   that adds a spill, a home store or a move. FAR_MISS_TRIAGE's classes
+   disagree with the measurement on 47 rows, 45 of them triage R rows that
+   are structural.
 
 Tools: a frame-slot inverse search on `frame_layout.py`; a register-web
 diagnosis from /Z7 debug records; a whitelisted plausible-mutation search on
 `sweep_variants.py`; a lever-propagation scanner that matches first-divergence
-signatures from closed cases; a shift-normalised score. The 96 register-only
-rows need a diagnosis, a search record and the behaviour proof, not more
-attempts.
+signatures from closed cases; a shift-normalised score. The R rows need a
+search record and the behaviour proof, not more attempts.
 
 ### W8. Docs, tests and the finish (L)
 
@@ -334,7 +347,7 @@ attempts.
   registry), the 66 connection modules folded into about 12 per-subsystem
   retail-fact tests.
 - Docs: from 257 files to about 110: README, BUILDING, STATUS and NONEXACT
-  (generated), MATCHING, UNITS, EVIDENCE, NAMING, `docs/compiler/`, and one doc
+  (generated), MATCHING, UNITS, EVIDENCE, NAMING, a compiler folder, and one doc
   per original unit. The doc lint is in static_check (2026-12-07); its
   baseline falls to 0.
 - Finish: generated status, the frozen nonexact list with each row's accepted
