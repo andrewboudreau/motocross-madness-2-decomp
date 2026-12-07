@@ -221,12 +221,12 @@
     "edit_box_draw:src/reconstructed/gameui.cpp": {
       "covers": ["src/reconstructed/gameui.cpp"],
       "tests": ["tests/test_edit_box_draw.py", "tests/test_multi_state_draw.py"],
-      "value": {"sections": 733, "relocations": 3914, "sha256": "5d4187691e5020b19dfc663a3b0b080dc09bd8879417037ed60f2169f616204e"}
+      "value": {"sections": 733, "relocations": 3914, "sha256": "63151452ce15ac45bfe40d5757aaf52463c1a05ab1e52ac3c9f34366b9187d2c"}
     },
     "edit_box_on_char:src/reconstructed/gameui.cpp": {
       "covers": ["src/reconstructed/gameui.cpp"],
       "tests": ["tests/test_edit_box_on_char.py"],
-      "value": {"sections": 733, "relocations": 3914, "sha256": "f147d0a4bd23fdb007a7bccb21660f4958ea8ae1b3d0dcba66a34b44516775af"}
+      "value": {"sections": 733, "relocations": 3914, "sha256": "eaec8f711cdff7b71971e3d0b84b06ebe15e4eca4f850d940a29c081b07574ca"}
     },
     "file_printf:src/reconstructed/EcoSystem.cpp": {
       "covers": ["src/reconstructed/EcoSystem.cpp"],
@@ -1047,7 +1047,7 @@
     "texture_lzw:src/reconstructed/PCTexMap.cpp": {
       "covers": ["src/reconstructed/PCTexMap.cpp"],
       "tests": ["tests/test_texture_lzw_connection.py"],
-      "value": {"sections": 162, "relocations": 512, "sha256": "f4c60088414f5b3e618c9ac96cf19e8aa44583edfbe029653b355933bf9ac18d"}
+      "value": {"sections": 162, "relocations": 512, "sha256": "cb9f5cc621b773ce09c06cce5375872d3012ad36af9caf43ecc1bed7b7802722"}
     },
     "texture_lzw:src/reconstructed/ProCircuitProcs.cpp": {
       "covers": ["src/reconstructed/ProCircuitProcs.cpp"],

@@ -224,7 +224,8 @@ class TerrainConnectionsTests(unittest.TestCase):
             # TerrainVec3 -> Vec3 fold (200).
             # BaseQuarryEvent::PrepareGeometry became exact (201).
             # RadarOverlay::DrawTrackOutline became exact (202).
-            self.assertEqual(len(dict.fromkeys(cases)), 202)
+            # DrawableGridNodeSharedTextures::BuildNodeTexture became exact (203).
+            self.assertEqual(len(dict.fromkeys(cases)), 203)
             # Load remains nonexact; keep its complete candidate instruction
             # bytes, while joining only the three evidenced stream calls.
             entry = provider.find_symbol('?Load@Terrain@@')
