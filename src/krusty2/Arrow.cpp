@@ -1,3 +1,6 @@
+// Arrow.cpp
+//
+// The arrow manager, a game object made before main.
 #include "Arrow.h"
 #include "DebugAlloc.h"
 
@@ -13,7 +16,8 @@ ArrowManager::~ArrowManager()
 {
 }
 
-// Folded with the identical overrides of other managers into 0x00462e30.
+// Passes the context on to GameObject.
+//! retail-quirk: an override that only passes on to GameObject -> ARCADEOBJECT.md#arrowmanagersetrendercontext
 GameObject* ArrowManager::SetRenderContext(void* context)
 {
     GameObject::SetRenderContext(context);
