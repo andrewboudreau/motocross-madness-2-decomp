@@ -1,3 +1,10 @@
+// QuarryStuntEvent.cpp
+//
+// The race event, BaseQuarryEvent (BaseQuarryEvent.h): it weighs the
+// textures against the free video memory and loads the event's world (the
+// audio, camera, scene, quadtree, fog and sky, terrain, shadows, ecosystem,
+// race, overlays and collision links), runs the race clock, takes the
+// event's keys and network messages, and draws the "Atmosphere" debug page.
 #include "BikeRaceCore.h"
 #include "Terrain.h"
 #include <math.h>
@@ -48,15 +55,10 @@
 #include "NetMessageType.h"
 #include "DIKeyCodes.h"
 
-// Reconstruction of D:\aardvark\VC\krusty2\QuarryStuntEvent.cpp (literal
-// __FILE__ at 0x00572154): BaseQuarryEvent, 0x004de2a0..0x004e1fa7, between
-// Quantize.cpp (ends 0x004de29f) and racesnd.cpp (RaceSound's constructor
-// 0x004e1fb0). Names are provisional. The loader 0x004de590 is not exact.
-
 #define SoundSystem() ((PCSoundInterface*)g_TrackGame->soundInterface)
 
-// The debug page and its selected row (0x00572150, -1; 0x00689bbc), shared by
-// slots 12 and 23.
+// The debug page and its selected row, shared by PrepareGeometry and
+// OnControlPress.
 static int s_DebugPage = -1;
 
 static int s_DebugRow;
@@ -147,20 +149,17 @@ void BaseQuarryEvent::UnknownVirtualSlot34(int a, int b, int c)
 {
 }
 
-// The loader (0x004de590): its globals and the views of the objects it reads.
-// The count of ecosystem textures PreloadEcosystem preloaded, which the memory
-// estimate weighs at 0x2aaaa bytes (defined in src/krusty2/EcoSystem.cpp; cleared at
-// 0x00457250/0x0045c040, incremented per preloaded texture).
+// The count of ecosystem textures PreloadEcosystem preloaded, which the
+// memory estimate weighs at a fixed size each (EcoSystem.cpp: the EcoSystem
+// constructor and PreloadEcosystem clear it, and each preloaded texture
+// adds one).
 extern int g_UnknownGlobal59af10;
 
-// 0x0045c040 (cdecl): preloads the ecosystem `path` from `stream`.
+// Preloads the ecosystem `path` from `stream` (EcoSystem.cpp).
 int PreloadEcosystem(TextureMapManager* manager, char* path, FileStream* stream,
                      int format);
 
-// Not exact (6140 of 7952 strict): register allocation only. The key-framed
-// arm declares the racer iterator at its top, which reloads the entry table
-// each pass as retail does (inferred from the bytes); docs/QUARRYSTUNTEVENT.md
-// has the forms tried and what is left.
+//! nonmatching -> QUARRYSTUNTEVENT.md#loadeventobjects
 int BaseQuarryEvent::LoadEventObjects(LoadProgressFn progress)
 {
     int terrainBytes;
@@ -748,10 +747,8 @@ int BaseQuarryEvent::EstimateModelTextureBytes(int* counts)
 }
 
 // The race memory estimate (counts of eligible bikes and
-// opponents, capped by the circuit's +0x460). The sum is a local and the
-// bajaEnduroEvent constant an if/else assignment: VC6 still emits the branchless
-// neg/sbb/and/add last, and with the ternary inside the return it keeps
-// g_TrackGame in a register across the first loop and spills a count (22/331).
+// opponents, capped by the circuit's racerCount).
+//! codegen: the sum in a local and the last term an if/else assignment -> QUARRYSTUNTEVENT.md#estimateracebytes
 int BaseQuarryEvent::EstimateRaceBytes()
 {
     int players = 0;
@@ -804,6 +801,7 @@ int BaseQuarryEvent::Create3DObjects(const TextureContext* textures)
     return 1;
 }
 
+//! codegen: the size copies and the text rectangle's statement order -> QUARRYSTUNTEVENT.md#createoverlays
 void BaseQuarryEvent::CreateOverlays()
 {
     char message[388];
@@ -820,8 +818,8 @@ void BaseQuarryEvent::CreateOverlays()
     if (!instrumentOverlay)
         sprintf(message, "Instrument Overlay not created.\n");
 
-    // One load each of the height and width feeds two copies: the cue's size
-    // uses height/width, its position and the overlays the screen rectangle.
+    // The cue's size uses height and width; its position and the overlays
+    // use the screen rectangle.
     height = ((RenderTarget*)renderContext)->targetHeight;
     screen.bottom = ((RenderTarget*)renderContext)->targetHeight;
     width = ((RenderTarget*)renderContext)->targetWidth;
@@ -857,8 +855,6 @@ void BaseQuarryEvent::CreateOverlays()
     if (!statsOverlay)
         sprintf(message, "Stats Overlay not created.\n");
 
-    // Retail reads the height and loads 10 and 256 before the allocation and
-    // computes the top after it.
     text.bottom = ((RenderTarget*)renderContext)->targetHeight;
     text.left = 10;
     text.right = 256;
@@ -1074,9 +1070,7 @@ int BaseQuarryEvent::OnControlPress(ControlEvent* event, InputButtonState* entry
     return 0;
 }
 
-// The guard reads the game through a local: retail's overlay
-// test value dies at the test (the page takes ecx and NewPage reloads the
-// overlay), which the plain `g_TrackGame->` guard does not give.
+//! codegen: the guard reads the game through a local -> QUARRYSTUNTEVENT.md#preparegeometry
 int BaseQuarryEvent::PrepareGeometry()
 {
     GameObject::PrepareGeometry();
@@ -1265,11 +1259,8 @@ int BaseQuarryEvent::PrepareGeometry()
     return 0;
 }
 
-// The four vector constants that open many retail files (see
-// src/krusty2/Math3D.h): 0x00689b90, 0x00689ba0, 0x00689bb0 and
-// 0x00689b80. Their initialisers 0x004e1b80..0x004e1cbb sit between slot 12
-// (0x004e14a0) and slot 24, so the definitions come late in the file; defining
-// them first changes the code VC6 emits for the constructor.
+// The zero vector and the three unit axes.
+//! codegen: these four defined after PrepareGeometry; defined first they change the constructor -> QUARRYSTUNTEVENT.md#the-vector-constants
 static const Vector3 kVec3Zero = Vector3(0.0f, 0.0f, 0.0f);
 static const Vector3 kVec3XAxis = Vector3(1.0f, 0.0f, 0.0f);
 static const Vector3 kVec3YAxis = Vector3(0.0f, 1.0f, 0.0f);
@@ -1334,10 +1325,8 @@ BaseQuarryEvent::~BaseQuarryEvent()
     ((RenderTarget*)renderContext)->currentCamera = 0;
 }
 
-// The remaining overrides are bodies the linker folded with identical ones
-// elsewhere; the retail vtable 0x0055766c points at the surviving copies.
-
-// 0x00499af0 (KrustyUI's slot 18 is the same body)
+// The remaining overrides.
+//! order: these six are identical-code folds, so their place is unknown -> ORIGINAL_UNITS.md#definition-order
 int BaseQuarryEvent::OnActivate()
 {
     GameObject::OnActivate();

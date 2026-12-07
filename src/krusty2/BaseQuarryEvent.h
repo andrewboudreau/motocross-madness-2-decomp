@@ -1,3 +1,8 @@
+// BaseQuarryEvent.h
+//
+// The race event: it loads the event's world (audio, camera, scene,
+// terrain, sky, shadows, ecosystem, the race and its overlays), runs the
+// race clock and the "Atmosphere" debug page, and keeps what it created.
 #ifndef BASE_QUARRY_EVENT_H
 #define BASE_QUARRY_EVENT_H
 
@@ -23,59 +28,56 @@ class Fog;
 class BikeRace;
 class KrustyBikeCamera;
 
-// Progress callback the events' initialisers take (EventManager passes the
-// cdecl 0x0045cb20).
+// The progress callback the events' loaders take (EventManager passes
+// LoadProgressCallback).
 typedef void (*LoadProgressFn)(int* step);
 
-// RTTI: BaseQuarryEvent : GameObject (vtable 0x0055766c; 0xa4 bytes, the
-// size EventManager 0x0045cb70 allocates). QuarryStuntEvent.cpp
-// (D:\aardvark\VC\krusty2\QuarryStuntEvent.cpp, literal 0x00572154) holds
-// its code, 0x004de2a0..0x004e1fa7; reconstructed in QuarryStuntEvent.cpp.
-// TrackGame keeps these race-mode objects at +0x558..+0x568 (declared there
-// as TrackGameViewOwner). Member names are provisional; 0x004de3b0 is the
-// retail "BaseQuarryEvent::Create" (its MemTag strings).
+// A race event (NationalRace derives from it). TrackGame holds the events
+// through its TrackGameViewOwner view.
 class BaseQuarryEvent : public GameObject {
 public:
     explicit BaseQuarryEvent(int flags);
-    virtual ~BaseQuarryEvent();               // 0x004e1f10 (deleting wrapper 0x004de390)
+    virtual ~BaseQuarryEvent();
     virtual int Tick(float frameTime);
     virtual int PrepareGeometry();            // the "Atmosphere" debug page
-    // `jmp GameObject slot 14` (folded with the same
-    // body of other classes).
     virtual int Render3D();
-    virtual int OnActivate();                 // 0x00499af0 (folded with KrustyUI's)
+    virtual int OnActivate();
     virtual int OnControlPress(ControlEvent* event, InputButtonState* entry);
     virtual int OnNetworkMessage(int type, void* data, int from, int to, int flags);
-    // Slots 27-35 are introduced here (NationalRace overrides 27, 29 and 30).
+    // The event's own virtuals (NationalRace overrides Create3DObjects,
+    // CreateOverlays and AttachOverlays).
     virtual int Create3DObjects(const TextureContext* textures); // creates the visual cue
-    virtual void UnknownVirtualSlot28();      // 0x00464e90 (shared empty body)
+    virtual void UnknownVirtualSlot28();
     // Creates the instrument, chat, radar, stats and
-    // text-queue overlays; LoadEventObjects calls it (0x004df036).
+    // text-queue overlays; LoadEventObjects calls it.
     virtual void CreateOverlays();
     // Appends those overlays as children.
     virtual void AttachOverlays();
-    // provisional names (31-33, 35), call-site role only: the bodies are shared stubs. The
-    // loader calls 35 under "3DObjects" before BikeRace, 31 under "Collision", 32 with the race
-    // view just after appending it, 33 with the local racer; 0 from 31 or 35 aborts the load.
-    virtual int CreateEventCollision();       // 0x00467ae0 (shared `return 1` body)
-    virtual void OnRaceViewAttached(int value); // 0x00464e80 (shared empty body)
+    // LoadEventObjects calls these at its stages: PrepareEvent3DObjects under
+    // "3DObjects" before the race, CreateEventCollision under "Collision",
+    // OnRaceViewAttached with the race view just after appending it and
+    // CreateRacer3DObjects with the local racer; a 0 from
+    // CreateEventCollision or PrepareEvent3DObjects aborts the load. The base
+    // event's bodies are empty or return 1.
+    virtual int CreateEventCollision();
+    virtual void OnRaceViewAttached(int value);
     virtual void CreateRacer3DObjects(int value);
-    virtual void UnknownVirtualSlot34(int a, int b, int c); // 0x004de580 (shared empty body)
+    virtual void UnknownVirtualSlot34(int a, int b, int c);
     virtual int PrepareEvent3DObjects();
 
-    // GameObject's slot 8, then loads the event; on failure it
-    // releases itself (slot 2) and returns 0, else returns this.
+    // Sets the render context, then loads the event; on failure it
+    // releases itself and returns 0, else returns this.
     BaseQuarryEvent* Create(RenderTarget* target, LoadProgressFn progress);
-    // 0x004de590 (about 7.9 KB, Create's only callee that can fail): picks
-    // texture detail from the video memory, then creates the audio, camera,
-    // scene, quadtree, fog and sky, terrain, shadows, ecosystem, race and
-    // collision links (MemTagStack tags "Audio" .. "Collision"), calling
-    // `progress` between stages; not exact (QuarryStuntEvent.cpp).
+    // Create's only callee that can fail: picks the texture detail from the
+    // video memory, then creates the audio, camera, scene, quadtree, fog and
+    // sky, terrain, shadows, ecosystem, race and collision links (the
+    // MemTagStack tags "Audio" .. "Collision"), calling `progress` between
+    // stages.
     int LoadEventObjects(LoadProgressFn progress);
-    // 0x004e04a0, 0x004e04e0, 0x004e04f0, 0x004e0560: memory estimates
-    // (bytes) 0x004de590 sums and compares against the free video memory:
-    // the terrain by its width, the cube, the model textures by the
-    // per-width counts from Scene::CountTextures, and the race's bikes.
+    // Memory estimates in bytes, which LoadEventObjects sums and compares
+    // against the free video memory: the terrain by its width, the cube, the
+    // model textures by the per-width counts from Scene::CountTextures, and
+    // the race's bikes.
     int EstimateTerrainBytes(int width);
     int EstimateCubeBytes();
     int EstimateModelTextureBytes(int* counts);

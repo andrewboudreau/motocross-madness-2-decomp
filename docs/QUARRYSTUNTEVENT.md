@@ -1,7 +1,8 @@
 # QuarryStuntEvent.cpp
 
-`src/krusty2/QuarryStuntEvent.cpp`, with the class in `QuarryEvent.h`.
-Names are provisional.
+`src/krusty2/QuarryStuntEvent.cpp`, with the class in `BaseQuarryEvent.h`
+(included through `QuarryEvent.h`). Names are provisional. The source's `//!`
+tags link the entries under [Functions](#functions).
 
 Evidence:
 - **`__FILE__`:** the literal at `0x00572154`; its first xref is at
@@ -15,6 +16,13 @@ Evidence:
 Extent: `0x004de2a0..0x004e1fa7`. Quantize.cpp ends at `0x004de29f` and
 RaceSound's constructor starts at `0x004e1fb0`.
 
+The vtable's other overrides are identical-code folds whose surviving
+copies lie outside the range: slot 18 (`OnActivate`, the body KrustyUI's
+and RaceSound's slot 18 share at `0x00499af0`), slot 28 (empty,
+`0x00464e90`), slot 31 (`return 1`, `0x00467ae0`), slot 32 (empty,
+`0x00464e80`), slot 33 (empty) and slot 35 (`return 1`). The unit defines
+the six after the destructor and tags them `//! order`.
+
 Exact: 27 calibration cases:
 - The constructor, the destructor and its deleting wrapper.
 - `Create` `0x004de3b0`.
@@ -24,38 +32,9 @@ Exact: 27 calibration cases:
   the message toggle `0x004e0c30` and the clock reset `0x004e1f00`.
 - The eight `$E`.
 
-Source forms needed:
-- The kVec3 statics are defined between slot 12 and slot 24, where their
-  `$E` code sits. Defining them at the top changes the constructor.
+Source forms needed (the tagged ones are under [Functions](#functions)):
 - The render target is read through direct casts; an inline accessor
   changes the destructor's registers.
-- `0x004e0560` sums into a local and picks the field_0x560 constant with
-  an if/else assignment; with the ternary inside the return VC6 keeps
-  g_TrackGame in a register across the first loop and spills a count
-  (frame 0xc against retail's `push ecx`, 22 of 331).
-- Slot 12 `0x004e14a0` (the "Atmosphere" debug page) reads its guard
-  through `TrackGame* game = g_TrackGame;` (`game->testKey &&
-  game->debugOverlay`) and keeps `g_TrackGame->` everywhere else. With the
-  global in the guard, VC6 keeps the overlay from the null test in ecx for
-  NewPage and puts the page in edx. In retail the overlay value dies at the
-  test, the page takes ecx and NewPage reloads the overlay (166 of 1756
-  before). The body is 1760 bytes: the 11-entry jump table ends at
-  `0x004e1b80`, where the first kVec3 `$E` starts, so the 1756-byte
-  extent used elsewhere drops its last entry. The forms that left it
-  unchanged (comparison order, page and overlay locals, inline NewPage and
-  accessor spellings, early returns, the `Game*` cast, dead locals) are in
-  this file's Git history.
-
-The loader `0x004de590` (7952 bytes) moved into the unit in retail order,
-from the bring-up `src/bringup/Group3_QuarryLoad.cpp` (both it and the
-older sample are gone). It is not exact. It allocates and calls the
-canonical classes directly: BikeRace, KrustyBikeCamera (`SetupFlyby`,
-FollowCamera's `SetSubject`), Fog/FogOff/FogOn, SkyCube, Terrain,
-TerrainShadow, ProjectedShadow, ParticleManager, VisibilityQuadTree,
-EcoSystem, SoultreeQuadTreeRenderer, the overlays and VisualCue. Its
-TU-local views cover only members that other headers leave unnamed or
-protected: the physics casters, the terrain's scale, the car's ground
-provider, the racers' collision objects and the camera's follow block.
 
 The follow block is the same inline as BikeRace.h's `StartFollowing`
 (three times in `0x0041eb20`). The unit keeps its own copy:
@@ -64,6 +43,32 @@ including BikeRace.h changes the tail duplication of the constructor
 
 FogOn's `Create` (`0x00486a10`, folded with ToolTip::Create) is defined
 in Fog.cpp.
+
+QuarryEvent.h now types BaseQuarryEvent's fields (size still 0xa4).
+TrackOverlay.h, SceneManager.h, RaceView.h and TrackGame.h gained members.
+SceneManager.h names CollisionCharacter +0x210 and CarProcedural
++0x38/+0x3c for the loader's collision links.
+
+## Functions
+
+In retail order.
+
+### LoadEventObjects
+
+The loader `0x004de590` (7952 bytes) moved into the unit in retail order,
+from the bring-up `src/bringup/Group3_QuarryLoad.cpp` (both it and the
+older sample are gone). It is not exact, and QuarryStuntEvent.cpp tags it
+`//! nonmatching`. It allocates and calls the
+canonical classes directly: BikeRace, KrustyBikeCamera (`SetupFlyby`,
+FollowCamera's `SetSubject`), Fog/FogOff/FogOn, SkyCube, Terrain,
+TerrainShadow, ProjectedShadow, ParticleManager, VisibilityQuadTree,
+EcoSystem, SoultreeQuadTreeRenderer, the overlays and VisualCue. Its
+TU-local views cover only members that other headers leave unnamed or
+protected: the physics casters, the terrain's scale, the car's ground
+provider, the racers' collision objects and the camera's follow block.
+The memory estimate weighs each ecosystem texture PreloadEcosystem
+preloaded (the EcoSystem.cpp counter `g_UnknownGlobal59af10`) at 0x2aaaa
+bytes.
 
 Strict 6140 of 7952 (5876 before 2026-12-07, 2044 before 2026-12-04);
 2160 of retail's 2209 instructions align and the body is 7947 bytes
@@ -102,6 +107,7 @@ Source forms the bytes single out (2026-12-04):
   Declared in the inner block (as before) 5876; at the top of the loop
   body 5862; in the collision-object block 5895; with its `= 0` at the arm
   top 6093. The car arm's own iterator is inert (in the arm or at its top).
+  That the reload is retail's is inferred from the bytes.
 
 What is left is register allocation:
 - one register in the `needed` sum (`add edx, eax` where retail has `add
@@ -150,7 +156,41 @@ Facts the loader establishes:
 - The visibility quadtree `0x0052d460` returns its GameObject base at
   +0x874.
 
-QuarryEvent.h now types BaseQuarryEvent's fields (size still 0xa4).
-TrackOverlay.h, SceneManager.h, RaceView.h and TrackGame.h gained members.
-SceneManager.h names CollisionCharacter +0x210 and CarProcedural
-+0x38/+0x3c for the loader's collision links.
+### EstimateRaceBytes
+
+`0x004e0560`, the race memory estimate, exact: it sums into a local and
+picks the bajaEnduroEvent constant with an if/else assignment; VC6 still
+emits the branchless neg/sbb/and/add last. With the ternary inside the
+return VC6 keeps g_TrackGame in a register across the first loop and spills
+a count (frame 0xc against retail's `push ecx`, 22 of 331).
+QuarryStuntEvent.cpp tags it `//! codegen`.
+
+### CreateOverlays
+
+Slot 29, exact; QuarryStuntEvent.cpp tags it `//! codegen`. Retail loads
+the target's height and width once each, and each load feeds two copies:
+`height`/`width` for the cue's size, `screen` for its position and the
+overlays. For the text queue's rectangle retail reads the height and loads
+10 and 256 before the TextQueueOverlay allocation and computes the top
+after it; the source's statement order gives that.
+
+### PrepareGeometry
+
+Slot 12 `0x004e14a0` (the "Atmosphere" debug page) reads its guard
+through `TrackGame* game = g_TrackGame;` (`game->testKey &&
+game->debugOverlay`) and keeps `g_TrackGame->` everywhere else; the source
+tags it `//! codegen`. With the global in the guard, VC6 keeps the overlay
+from the null test in ecx for NewPage and puts the page in edx. In retail
+the overlay value dies at the test, the page takes ecx and NewPage reloads
+the overlay (166 of 1756 before). The body is 1760 bytes: the 11-entry
+jump table ends at `0x004e1b80`, where the first kVec3 `$E` starts, so the
+1756-byte extent used elsewhere drops its last entry. The forms that left
+it unchanged (comparison order, page and overlay locals, inline NewPage
+and accessor spellings, early returns, the `Game*` cast, dead locals) are
+in this file's Git history.
+
+### The vector constants
+
+The kVec3 statics are defined between slot 12 and slot 24, where their
+`$E` code sits (`0x004e1b80..0x004e1cbb`), and tagged `//! codegen`.
+Defining them at the top changes the constructor.

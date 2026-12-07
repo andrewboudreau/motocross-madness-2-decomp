@@ -6020,6 +6020,7 @@ Naming evidence that sat in source comments and that no row above records
 | TypeRegistry.h | `FindTypeId`, `count`, `names` | 3 | The method name follows the krusty2 CollisionObject declaration of the call that asks for "CollisionObject" and "Vegetation"; the field names are provisional. |
 | uiinfo.cpp | `ResetInterfaceOptions`, `ResetSoundOptions` | 3 | Each writes the defaults of one option block, the interface options (overlay, name tags, intro movie) and the sound options (sound on, volume 100, 8-bit sound), and ResetDefaults calls them first. The blocks' type names have their own rows above. |
 | ImeUiState.cpp | `SPI_GETSHOWIMEUI`, `SPI_SETSHOWIMEUI` | 1 | The SystemParametersInfoA actions the two helpers pass, 0x6e and 0x6f, are these in VC98's WINUSER.H (110 and 111), which defines them only when `_WIN32_WINNT >= 0x0400` or `_WIN32_WINDOWS > 0x0400`; the file defines them when they are missing. |
+| BaseQuarryEvent.h | `CreateEventCollision`, `CreateRacer3DObjects`, `PrepareEvent3DObjects` (slots 31, 33 and 35) | 3 | Named by call-site role only; the base bodies are shared stubs (`return 1` at `0x00467ae0` for slot 31). LoadEventObjects calls slot 35 under the MemTag "3DObjects" before creating BikeRace, slot 31 under "Collision" and slot 33 with the local racer; a 0 from slot 31 or 35 aborts the load. Slot 32 is OnRaceViewAttached (row above). |
 
 ## TrackGame options named after their dialog controls (2026-12-07)
 
