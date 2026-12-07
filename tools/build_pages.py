@@ -29,7 +29,7 @@ GROUPS = [
     ('How VC6 SP3 compiles this code', ['VC6_FRAME_LAYOUT', 'VC6_OPERAND_ORDER',
                                         'VC6_INLINE_BUDGET', 'VC6_CRT_ATLAS']),
     ('Project', ['TOOLCHAIN', 'PROVENANCE', 'CATEGORIES', 'CATEGORY_PILOTS',
-                 'CLASS_MODEL', 'REFERENCES']),
+                 'CLASS_MODEL', 'REFERENCES', 'STYLE_LINT']),
 ]
 
 CSS = """

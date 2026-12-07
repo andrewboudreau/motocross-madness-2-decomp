@@ -1075,6 +1075,11 @@ def main(argv=None) -> int:
     if build is None:
         print('note: no linked build (run tools/build_game.py); game data symbols stay unknown',
               file=sys.stderr)
+    if not (ROOT / 'work/vc6-crt-atlas/atlas.json').is_file():
+        print('note: no CRT atlas (make vc6-crt-atlas, or copy work/vc6-crt-atlas/atlas.json '
+              'from another checkout); retail\'s static initializers are not run, so data '
+              'bindings compare against unset storage and report false mismatches',
+              file=sys.stderr)
     paths = [p.resolve() for p in a.files] or binding_files(ROOT)
     files = {p.relative_to(ROOT).as_posix(): load_file(p) for p in paths}
     retail = Retail(PEImage(a.retail))
