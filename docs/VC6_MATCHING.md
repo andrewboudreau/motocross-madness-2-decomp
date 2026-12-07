@@ -1,70 +1,22 @@
-# Current matching status
+# VC6 matching
 
 Target `mcm2.exe` SHA-256:
 `31fde4cc686a5ee89ef9095b90235325b195596867ecacefe511263e1509b874`.
-The 2026-10-21 native Windows VC6 SP3 gate passes its toolchain identity,
-manual smoke and generated-probe checks. Calibration has 3,023 strict-exact
-rows among 3,034 comparisons: 3,007 distinct source/address/extent cases.
-It covers 165 source files, 162 with at least one strict case. The separate
-physics matrix has 1,086 strict-exact targets among 1,162 comparisons.
-All prior strict cases are retained in the current connection composition.
-Every old matrix row retains its full extent and resolved matching-position
-count. The previously corrected nonexact SetTransform retains its complete
-1,684-byte source extent and 890 matching positions against 1,676 retail bytes.
-Strict results are complete function checks with relocations resolved;
-they do not establish complete translation units or a working game.
 
-## Readability validation
+This page covers how functions are matched against retail: the compiler
+profile, a worked example (BaseObject), the source-shape levers that closed
+near misses, the match contract and the commands. Current numbers and next
+targets are on the [progress page](DECOMPILATION_PROGRESS.md) and in
+[HANDOFF.md](HANDOFF.md); [ROADMAP.md](ROADMAP.md) has the plan to finish.
 
-The earlier private-input download failure is resolved. The current authentic
-VC6 checks include the PC-layer readability declarations and bindings, shared
-implementation connections, and the complete display-probe extractions.
-Clang consistency checks are supplementary evidence, not the compiler oracle.
-The [source-built game](GAME_BUILD.md) still fails at the real link, so startup,
-menus and racing remain unverified.
-
-The [terrain quality storage](TERRAIN_QUALITY_STORAGE.md) supplies two writable
-ten-row tables with all 320 initial bytes checked against retail `.data`.
-Original translation-unit ownership and hardware/software names remain
-provisional. The existing Terrain selector and setter consume the actual
-shared tables; the new provider adds no functions, relocations or initializer.
-
-The isolated real link removes exactly two globals: **180 -> 178**, none
-added. All 273 previous objects retain their complete 10,866 nondebug sections
-and 46,268 relocations with no symbol mappings or filename exclusions.
-The retained test passes 24 full strict checks and 5,130 native cases,
-including eight independently modeled access faults. Literal and deliberately
-mutated writable table values cover valid indices 0..9 and complete prepared
-receiver state. Full Terrain lifetimes and the nonexact loader remain untested.
-
-The [race detail connection](RACE_DETAIL_CONNECTION.md) joins both detail-key
-calls to the existing `BikeRace::SetDetailLevel` provider. The complete retail
-loader, constructor, primary RTTI offset and call instructions establish the
-receiver and argument boundary. No class layout or provider body changes.
-
-The next real link removes exactly one provisional method spelling:
-**178 -> 177**, none added. All 274 objects preserve 10,868 nondebug sections
-and 46,268 relocations under that one name, with no filename exclusions.
-The prior Eco light object pin was independently reproduced before this
-name transition. All six race-event partial fingerprints remain unchanged.
-
-The retained race-detail test passes 35 strict checks and 4,520 native cases,
-including 200 independently modeled write faults. Actual source detail and
-model helpers execute with the real preset tables against independent state
-and fault oracles. These are finite prepared-storage cases with masked nearest,
-64-bit x87 settings, not full event handling or constructed race lifetimes.
-The existing Eco light and race-event tests also pass at the actual source paths.
-
-Evidence: `work/game-build/round64-terrain-link-proof.json`,
-`round64-race-link-proof.json`, `round64-terrain-retained.log` and
-`round64-race-retained.log`.
-
-Calibration retains **3,023/3,034** strict rows (3,007 distinct source/address/
-extent cases). Physics retains **1,086/1,162** strict comparisons. Every old
-score, full extent and strict result remains unchanged after each slice.
-Evidence: `work/game-build/connections-round64-terrain-preservation.json`
-and `connections-round64-preservation.json`.
-The game still does not link; startup, integrated menus and racing are unverified.
+On 2026-12-07, calibration has 3053 of 3055 target pairs strict exact in 3106
+cases, and the physics runner 1095 of 1154. In the linked game, 2669 of 2837
+bound functions of 32 bytes or more are strict exact (855,211 of 1,183,351
+bytes, 72.3%). All 224 translation units compile and link
+([GAME_BUILD.md](GAME_BUILD.md)). A strict result is a whole-function check
+with every relocation resolved. Clang checks are supplementary, not the
+compiler oracle. The legacy function manifest and work queue read clang
+reports, not VC6 results; use the VC6 reports for status.
 
 ```powershell
 python tools/vc6_gate.py --vc6-root work/vc6sp3-disc --out work/vc6-gate.json
@@ -76,7 +28,7 @@ python tools/build_game.py -j6
 
 The historical profile experiment below predates the current inventory and
 strict binding improvements. Its calibration column includes relocation-masked
-passes; use the current strict results above for acceptance. Alternative-profile
+passes; use the current strict results for acceptance. Alternative-profile
 subsets are compiler-shape evidence, not validation of the current source tree.
 
 | Profiles | Strict generated | Manual | Calibration |
@@ -218,372 +170,6 @@ bound address hold the named float or double, or a NUL-terminated string with th
 key's length and leading bytes. `__FILE__` keys are skipped, because they name the
 build machine's path and are bound to retail's own `D:\aardvark\...` string.
 
-## Validated slices
-
-The seven emitted fixed-size `BlockAllocator` bodies are now exact under the
-default profile, including the five-byte destructor tail jump and the two
-fully resolved `BlockAllocator.cpp` debug-allocation calls. See
-[allocation evidence](ALLOCATION.md#fixed-size-block-allocator).
-
-All 17 calibration targets match the default profile, including
-[FollowCamera](FOLLOW_CAMERA.md) slots 68 (`0x00466d50`, x87 distance/clamp,
-every relocation resolved), 69 (`0x00466a80`, source shape) and 71
-(`0x00466e50`, 192-byte extent including its jump table). Every FollowCamera
-slot 63–72 now has an exact candidate. Fifteen Camera/PCCamera bodies, including their destructors and the PCCamera
-constructor,
-(`src/reconstructed/Camera.cpp`, `PCCamera.cpp`) also match strictly with every
-call bound;
-see [FollowCamera](FOLLOW_CAMERA.md#camera-and-pccamera).
-
-Every function of `Lzw.cpp` (11 bodies, `0x004a01d0..0x004a05da`) matches
-strictly; see [LZW](LZW.md).
-
-`Parameterblocks.cpp` matches strictly in 26 of its 27 functions; see
-[PARAMETERBLOCKS](PARAMETERBLOCKS.md).
-
-`Parser.cpp` matches strictly in 13 of its 14 functions; see [PARSER](PARSER.md).
-
-Track.cpp (tokenizer, node/segment walks, lap-time formatting): see [Track](TRACK.md).
-
-TrackRecord.cpp (the high-score table): see [TrackRecord](TRACKRECORD.md).
-
-TrackOverlay.cpp (the in-race overlays) matches strictly in 79 functions;
-see [TrackOverlay](TRACKOVERLAY.md).
-
-PCAudio.cpp matches strictly in 65 functions (PCSoundInterface, Sound and
-their helpers); see [PCAudio](PCAUDIO.md).
-
-RaceStatus.cpp (the per-racer status list): see [RaceStatus](RACESTATUS.md).
-
-VCR.cpp and VCRfile.cpp (the replay recorder and its file) match strictly
-in all 36 functions; see [VCR](VCR.md).
-
-Gridbase.cpp (2 functions) and Griddraw.cpp (51 functions: the terrain grid
-nodes, their walks and the file's initializers) match strictly; see
-[GRIDDRAW](GRIDDRAW.md).
-
-BackgroundImage.cpp matches strictly in 13 functions; see
-[BackgroundImage](BACKGROUNDIMAGE.md).
-
-wrecker.cpp (the Wrecker crash simulation) matches strictly in 26 functions;
-see [WRECKER](WRECKER.md).
-
-Net.cpp (DirectPlay sessions, players and messages) matches strictly in 81
-functions; see [NET](NET.md).
-
-SceneManager.cpp (Scene, its section readers and the track scene-file
-helpers) matches strictly in 42 functions; see [SCENEMANAGER](SCENEMANAGER.md).
-
-racesnd.cpp (RaceSound, the engine, crowd and position sounds) matches
-strictly in 26 functions; see [RACESOUND](RACESOUND.md).
-
-bmpfile.cpp (4), Palette8.cpp (4), FontTexture.cpp (17) and
-FontTextureManager.cpp (7) match strictly; see [FONTS AND BITMAPS](FONTTEXTURE.md).
-
-LightEmitter.cpp (26), Quantize.cpp (8) and MSZoneInterface.cpp (16) match
-strictly; see [LIGHTS, QUANTIZE AND ZONE](LIGHTEMITTER.md).
-
-dirlist.cpp (the drive list, DirectoryList and CombinedDirectoryList)
-matches strictly in 25 functions; see [DIRLIST](DIRLIST.md).
-
-ResourceManager.cpp (ResourceItem and the resource manager) matches
-strictly in 19 functions; see [RESOURCEMANAGER](RESOURCEMANAGER.md).
-
-GUIManager.cpp (GUIManager, GUIUser, GUIInputDevice, ToolTip, GUICursor,
-UIDlgContainer and HiResMeter) matches strictly in 96 functions; see
-[GUIMANAGER](GUIMANAGER.md).
-
-TypeRegistry.cpp (the type-name registry krusty2's CollisionObject uses)
-matches strictly in all 14 functions (`src/reconstructed/TypeRegistry.cpp`).
-
-recorder.cpp (VCRInterface, the threaded replay recorder) matches strictly
-in 12 functions; see [RECORDER](RECORDER.md).
-
-TextService.cpp (the bitmap-font text renderer Overlay uses) matches
-strictly in 6 functions; see [TEXTSERVICE](TEXTSERVICE.md).
-
-PCVideoCard.cpp (22) and VideoCard.cpp (6), the DirectDraw display
-object, match strictly; see [PCVIDEOCARD](PCVIDEOCARD.md).
-
-ObjectPicker.cpp (the camera pick ray) matches strictly in all 14 functions;
-see [OBJECTPICKER](OBJECTPICKER.md).
-
-AgeManager.cpp, ArcadeObject.cpp and Arrow.cpp, the first three units of
-the image, match strictly in all 24 functions; see
-[ARCADEOBJECT](ARCADEOBJECT.md).
-
-cursor.cpp (GameCursor) matches strictly in 7 functions; see
-[GAMECURSOR](GAMECURSOR.md).
-
-NetThread.cpp (the DirectPlay receive thread) matches strictly in 3
-functions; see [NETTHREAD](NETTHREAD.md).
-
-AuralScape.cpp (SoundGroup, SoundInterface, the sound emitters and the
-listener scheduler) matches strictly in 71 functions; see
-[AURALSCAPE](AURALSCAPE.md).
-
-cube.cpp (16) and cubedraw.cpp (22, DrawableCube) match strictly; see
-[CUBE](CUBE.md).
-
-D3DIMSoultreeModifier.cpp (7) and DebugOverlay.cpp (12) match strictly; see
-[DEBUGOVERLAY](DEBUGOVERLAY.md).
-
-CarProcedural.cpp (15) and Grid1.cpp (9) match strictly; see
-[CARPROCEDURAL](CARPROCEDURAL.md).
-
-SoultreeMaterial.cpp matches strictly in 10 functions; see
-[SOULTREEMATERIAL](SOULTREEMATERIAL.md).
-
-overlay.cpp (10) and the remaining Camera.cpp functions (11) match
-strictly; see [OVERLAY](OVERLAY.md).
-
-InGameProcs.cpp (6) and NetProcs.cpp (10), the dialog procedures, match
-strictly; see [DIALOGPROCS](DIALOGPROCS.md).
-
-OptionProcs.cpp (the option pages) matches strictly in 34 functions; see
-[DIALOGPROCS](DIALOGPROCS.md).
-
-MorphBastardModifier.cpp (the rider morph) matches strictly in 15
-functions; see [MORPHBASTARDMODIFIER](MORPHBASTARDMODIFIER.md).
-
-SelectGamePicProcs.cpp (the multiplayer lobby dialogs) matches strictly
-in 51 functions; see [SELECTGAMEPICPROCS](SELECTGAMEPICPROCS.md).
-
-ProCircuit.cpp (17) and ProCircuitProcs.cpp (33), the pro circuit career
-and its dialogs, match strictly; see [PROCIRCUIT](PROCIRCUIT.md).
-
-The unnamed gearbox unit before ProCircuit.cpp (GearRatios.cpp, 4 functions
-and 8 `$E`) and Point2D's inline methods (5) match strictly; see
-[PROCIRCUIT](PROCIRCUIT.md).
-
-dlgprocs.cpp (the front-end dialogs) matches strictly in 89 functions;
-see [DIALOGPROCS](DIALOGPROCS.md).
-
-A coverage round-out adds PCRenderTarget.cpp (+12), gameobj.cpp (+14,
-including GameObjectIterator and the int-returning unlink 0x4691f0),
-Pixtrans.cpp's seven downsamplers and keyed 24-bit converter (+8), PCAudio.cpp's two deleting destructors,
-the BikeCamera/VehicleCamera/KrustyBikeCamera init chain (+3) and
-BikeCamera.cpp's vector set (+8); see [RENDER_TARGET](RENDER_TARGET.md)
-and [GAMEOBJECT](GAMEOBJECT.md). In krusty2, Bike.cpp, CollisionObject.cpp,
-VisibilityQuadTree.cpp, SoultreeQuadTreeRenderer.cpp and the promoted
-SteeringControl.cpp gain 59 strict physics targets.
-
-EcoSystem.cpp (EcoSystem, Vegetation and the vegetation definitions)
-matches strictly in 37 functions, including the .esb reader and writer and
-slot 12's classification pass; see [ECOSYSTEM](ECOSYSTEM.md).
-
-The CarProcedural..CollisionCharacter gap holds two units without RTTI or
-`__FILE__`: CDAudio (9, TrackGame+0x3340's MCI player) and ClipRectangle
-(10, the shadow clipper with its static instance and `$E` set) both match
-strictly; see [CDAUDIO_CLIPRECT](CDAUDIO_CLIPRECT.md).
-
-Three more units without RTTI or `__FILE__` match strictly:
-- the crash reporter (8 of 8; [EXCEPTIONHANDLER](EXCEPTIONHANDLER.md));
-- the TrackGame+0x33fc control layout (19; [DEVICESETUP](DEVICESETUP.md)),
-  with its GetDXVersion probe (the DirectX SDK sample;
-  [PUBLISHED_SOURCES](PUBLISHED_SOURCES.md));
-- WinMain with the main window and its window procedure (5; [MAIN](MAIN.md)).
-
-PickDevice.cpp, the display and controller choosers (8, including the two
-builders; [PICKDEVICE](PICKDEVICE.md)), and the serial address helpers
-between Net.cpp and NetProcs.cpp (5, src/reconstructed/SerialAddress.cpp; owner
-unknown) match strictly. In physics targets KrustyBike gains slot 10 and the
-message 1 builder, and TerrainShadow its slot 14 ([PHYSICS_VALIDATION](PHYSICS_VALIDATION.md)).
-
-From the unattributed-code map ([UNATTRIBUTED](UNATTRIBUTED.md)):
-NationalRace.cpp (8, `__FILE__` 0x56e338 and RTTI NationalRace :
-BaseQuarryEvent), Rectangle2D (5) and SkyCube (5) match strictly; the last
-two are named from RTTI, their file names are unattested. Further units from
-that map: TransparencyMod (4), GhostMod1 (6), Fog/FogOff/FogOn (14),
-MediaControl (15), GridNode (3), MatrixUtil's vector set with the reflect,
-line/plane and MatrixInverse helpers (11; [MATRIX_UTIL](MATRIX_UTIL.md)), the
-allocation-accounting unit (22, in samples: no RTTI or `__FILE__`), file
-stream helpers (10, samples; [FILESTREAM](FILESTREAM.md)), KrustyVCR (6,
-[KRUSTYVCR](KRUSTYVCR.md)), VehicleCamera (+12) and KrustyBikeCamera's
-vector set (8). In physics targets: GraphicsTest (17), ObjectPlacement's
-set (8), Motnctrl.cpp promoted to src/krusty2/motion (40), FastMath (3),
-KrustyBike (+11, and its 56 exact targets now bound strictly) and Tire (+13).
-
-krustyui.cpp (KrustyUI) matches strictly in 43 functions, including the
-3114-byte garage scene and the 2432-byte open-menu routine; see
-[KRUSTYUI](KRUSTYUI.md).
-
-QuarryStuntEvent.cpp (BaseQuarryEvent) matches strictly in 25 functions;
-see [QUARRYSTUNTEVENT](QUARRYSTUNTEVENT.md).
-
-gameui.cpp (the UI controls) matches strictly in 312 functions, 305 of
-them registered; see [GAMEUI](GAMEUI.md).
-
-bikerace.cpp (BikeRace) matches strictly in 41 functions; see
-[BIKERACE](BIKERACE.md).
-
-vfwdeco.cpp is one function, the video decoder destructor, and it matches
-strictly; see [VFWDECO](VFWDECO.md).
-
-uiinfo.cpp (TrackGameMode) matches strictly in 35 functions; see
-[UIINFO](UIINFO.md).
-
-Texmap.cpp is fully matched (13 functions); see [TEXMAP](TEXMAP.md).
-
-BoundingBoxTreeBuild.cpp (27) and GR_BitString (8) match strictly; see
-[BOUNDINGBOXTREE](BOUNDINGBOXTREE.md).
-
-D3DIMSoulTree.CPP (D3DIMSoultreeObject) matches strictly in 43 functions;
-see [D3DIMSOULTREE](D3DIMSOULTREE.md).
-
-FollowCam.cpp gains 14 more strict functions (slots 23, 38 and 49, three
-helpers including the 0x463140 initializer, and its eight `$E`); see
-[FollowCamera](FOLLOW_CAMERA.md). EventManager.cpp's own vector set
-(`0x0045fe40..0x0045ff7b`) adds eight `$E`; see
-[EVENTMANAGER](EVENTMANAGER.md).
-
-Krusty3DObjects.cpp (RunwayLights, VisualCue and the number/bonus object
-managers) matches strictly in 36 functions; see
-[KRUSTY3DOBJECTS](KRUSTY3DOBJECTS.md).
-
-TrackOverlay.cpp gains 11 more strict functions (the StatsOverlay panels,
-the chat input and its history, and the radar gate line 0x51cb20) and TrackRecord.cpp gains the
-TrackRecordDlg procedure; see [TrackOverlay](TRACKOVERLAY.md).
-
-SceneManager.cpp (+9, the section readers and scene loader), Griddraw.cpp
-(+1), PCTexMap.cpp (+2, including the DirectDraw error reporter) and
-Tgafile.cpp (+1) gain strict functions; see [SceneManager](SCENEMANAGER.md).
-
-The legacy function manifest and queue consume clang reports, not the VC6 profile
-matrix. Use actual VC6 reports for current matching status; queue validation
-labels do not yet reflect these results.
-
-## Next matching campaign
-
-For the state at the last pause (gates, ranked shift-recoverable targets and
-hazards), start with [HANDOFF.md](HANDOFF.md).
-
-The next set should improve both the number of exact bodies and the reliability
-of the progress view. The targets below are a shortlist, not assignments: open
-pull requests may already contain newer candidates than the checked-out branch.
-Use the following order only after the coordination check; do not start with the
-largest unreconstructed UI or event routines merely because their VAs are
-already known.
-
-### 0. Exclude work already in flight
-
-Fetch the target branch and inspect every open pull request before selecting a
-VA. Do not rely only on PR titles: review changed paths and search each diff for
-the candidate VA, class, slot and symbol. Also check overlapping shared headers,
-bindings and calibration-list edits, since two PRs can conflict even when they
-match different functions.
-
-```bash
-git fetch --all --prune
-gh pr list --state open --limit 100 \
-  --json number,title,headRefName,baseRefName,url
-gh pr diff <number> --name-only
-gh pr diff <number> | rg -i '0x004c16f0|PCGame|UnknownVirtualSlot'
-```
-
-Record the reviewed PR numbers and claimed VAs in the work notes. If the GitHub
-remote or credentials are unavailable, do not interpret an empty local branch
-list as evidence that no work is in flight; restore access or coordinate with a
-maintainer before taking a target. Rebase the shortlist on the fetched target
-branch, then choose the highest-ranked unclaimed slice. Repeat this check before
-starting another slice, not merely once per long-running branch.
-
-**Exit criterion:** the selected target and the shared files it needs do not
-overlap any open PR, or the PR authors have explicitly agreed how the work will
-be divided.
-
-### 1. Make VC6 results visible in the inventory
-
-Extend the manifest/queue pipeline to ingest strict results from the canonical
-VC6 calibration run. The current `make status` result of zero validated targets
-contradicts the 480/480 matrix because it only reads the legacy clang reports.
-The importer must key records by target VA, extent, candidate symbol and source,
-retain relocation/binding status, and avoid counting aliases or repeated profile
-runs as new retail functions. Add regression fixtures before changing the status
-totals.
-
-**Exit criterion:** regenerating the manifest, dossiers and queue reports the
-same strict targets as the default-profile calibration, while the existing
-clang-only data remains distinguishable rather than being promoted to VC6
-evidence.
-
-### 2. Close the smallest, best-constrained unclaimed near misses
-
-[NEAR_MISS_INDEX.md](NEAR_MISS_INDEX.md) lists every near miss with its score
-and whether it differs only in frame slots (class a), in slots and code (b)
-or in code alone (c).
-
-Use one candidate per commit and run the full calibration after any shared-header
-change, because seemingly harmless declarations have already changed VC6 register
-allocation in other translation units.
-
-Subject to the open-PR check, prefer:
-
-1. `PCGame` profile loader `0x004c16f0`: exact in `PCGame.cpp`. The copy
-   loop's SIB base/index order follows the index expression: a count-down
-   loop with a `count - remaining` index puts the induction register first;
-   ascending `i`, pointer walks, `i[table]` and byte offsets do not.
-2. `ControlInterface` update `0x0043cf00`: exact in `ControlInterface.cpp`.
-   Retail reuses the null keyboard pointer as the zero modifier state, which
-   only an int local that holds the pointer, is tested, and then receives
-   the field reproduces; every zero-constant spelling emits `xor eax, eax`.
-3. Event progress callback `0x0045cb20`: exact in `EventManager.cpp` since the
-   Game pointer is re-read at each use (a KrustyUI local swapped the two
-   registers of the final add; no flag or `+=` spelling moved it).
-
-For each body, first confirm its VA/extent and direct bindings against the current
-retail image, keep experiments in the existing `samples/` near-miss file, and
-promote only a readable strict match into `src/reconstructed/`.
-
-**Exit criterion:** every promoted body has equal candidate/retail extents, zero
-ignored bytes, and all external relocations resolved under `vc6_o2_mt`; nearby
-calibration cases still pass.
-
-### 3. Take bounded helpers before large orchestrators
-
-After the quick wins, close EcoSystem's record helper `0x00456890` (356/369:
-its thirteen-byte scheduling block is invariant under every data-flow-equivalent
-spelling and every helper boundary tried, and `/G6` scores lower, so it needs
-new evidence rather than another spelling), a reconstructed near miss in
-`src/reconstructed/EcoSystem.cpp` (see [ECOSYSTEM](ECOSYSTEM.md)).
-`0x00456a10` is exact: its remaining differences were the colour and ambient
-locals (six scalars, not two `Vector3`s, interleave with the other slots),
-the planar length as `x*x` then `+= z*z`, the x coordinate through a float
-local and the sums as `z + (x + y)`. In parallel
-conceptually—but as separate commits—trace Terrain construction/acquisition sites
-before attempting its cleanup, so member types and lifetime order are supported
-independently.
-
-Then revisit the `ViewMatrix` helper at `0x004a14f0`: its math and complete extent
-are known, but store scheduling and floating-point term order remain open. Keep it
-in `samples/` until the full 744 bytes match; do not inline already-established
-retail helper calls to force a local resemblance.
-
-**Exit criterion:** each helper is either promoted with a strict VC6 result or
-left as a documented near miss with the exact differing instruction ranges and
-an evidence-preserving next experiment.
-
-### 4. Expand one subsystem at a time
-
-PCTextureMap slot 9 is exact; slot 6 differs only in its callee-saved
-register assignment. Functions that call Vector3 helpers out of line are
-limited by VC6's per-function inline budget, not by flags; see
-[VC6_INLINE_BUDGET](VC6_INLINE_BUDGET.md) before attempting them. A missing
-or extra `xor reg, reg` zero register follows the number of zero stores; see
-[VC6_ZERO_REGISTER](VC6_ZERO_REGISTER.md). Callee-saved pushes ahead of an
-early guard follow the number of exits; see [VC6_SHRINK_WRAP](VC6_SHRINK_WRAP.md).
-Retail shapes looked up in exact functions (zero compares, loop bottoms,
-`sub esp` placement, by-value push order, x87 operand forms) are in
-[VC6_PATTERN_CORPUS](VC6_PATTERN_CORPUS.md). Defer
-large routines until their callees, member layouts and smaller
-surrounding methods are represented. This keeps a
-failed large match from conflating ABI, register allocation, control flow and
-unknown type errors.
-
-At the end of every slice, regenerate analysis artifacts, run the static/native
-tests and the authoritative gate, then update this section with exact counts and
-remaining uncertainty. Generated `analysis/` and `work/` reports stay untracked.
-
 ## Source-shape levers
 
 Shapes that closed near misses, by the symptom they fixed. Each reproduced
@@ -593,8 +179,10 @@ status comments hold the details and the forms that did not work; the general
 rules are in [VC6_FRAME_LAYOUT](VC6_FRAME_LAYOUT.md) (slots),
 [VC6_OPERAND_ORDER](VC6_OPERAND_ORDER.md) (operand order, register rotation,
 definition counts), [VC6_PATTERN_CORPUS](VC6_PATTERN_CORPUS.md) (x87 forms),
-[VC6_ZERO_REGISTER](VC6_ZERO_REGISTER.md) and [VC6_SHRINK_WRAP](VC6_SHRINK_WRAP.md).
-Current near misses are listed in [NEAR_MISS_INDEX](NEAR_MISS_INDEX.md).
+[VC6_ZERO_REGISTER](VC6_ZERO_REGISTER.md), [VC6_SHRINK_WRAP](VC6_SHRINK_WRAP.md)
+and [VC6_INLINE_BUDGET](VC6_INLINE_BUDGET.md) (when VC6 calls an inline helper
+out of line). Current near misses are listed in
+[NEAR_MISS_INDEX](NEAR_MISS_INDEX.md).
 
 Before changing the source:
 - Check which variable retail's instruction addresses before adding the uses
