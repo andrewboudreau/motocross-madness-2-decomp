@@ -1,32 +1,8 @@
-// DirectXVersion.cpp (provisional name): the DirectX probe 0x00448560
-// (1011 bytes, strict exact), the first function of the gap between
-// DebugOverlay.cpp and dirlist.cpp, before the control-layout code in
-// DeviceSetup.cpp. No __FILE__ or RTTI. Whether it shares that unit is
-// unproven; under alphabetical linking the SDK file name GetDXVer.cpp cannot
-// sit in this gap as its own object (strong inference). See
-// docs/DEVICESETUP.md and docs/PUBLISHED_SOURCES.md.
+// DirectXVersion.cpp
 //
-// It is the DirectX SDK's GetDXVersion sample (GetDXVer.cpp, DirectX 6 body
-// with the DirectX 7 SDK's DirectDraw7 test; external context, reconstructed
-// from memory of the published listing, not from a copy). The sample's
-// declarations, return blocks and tests are kept; the changes below are each
-// confirmed from retail's bytes:
-// - no OutputDebugString diagnostics and no DirectMusic test;
-// - a third output reports whether "Blade.dll" (the software rasterizer)
-//   loads: on NT 5, and on Windows 9x in place of DDRAW.DLL when present;
-// - NT 5 reports 0x700 without probing DirectDraw;
-// - a failed DDRAW.DLL load returns without FreeLibrary;
-// - a failed Surface3 or Surface4 query also releases the surface;
-// - 0x501 for builds above 1353, tested after the Surface3 query.
-// Kept from the sample: NT below 4 clears the platform, not the version, and
-// DINPUT.DLL is freed before its entry point is tested.
-//
-// Source forms that matter (strict scores of the alternatives):
-// - the DirectDraw7 test as two early returns; the combined
-//   `if (create && SUCCEEDED(...))` swaps edi and ebp for the whole function
-//   (165/1011, 1006 bytes);
-// - `(dwBuildNumber & 0xffff)`; LOWORD gives 835/1011;
-// - the Surface3 failure's `pSurf->Release()`; without it 808/1011.
+// The DirectX version check: the DirectX SDK's GetDXVersion sample, with a
+// third output that says whether the software rasterizer "Blade.dll" loads
+// (on Windows 2000, and on Windows 9x in place of DDRAW.DLL when present).
 
 #include <windows.h>
 #include <ddraw.h>
@@ -38,10 +14,11 @@ typedef HRESULT(WINAPI* DIRECTDRAWCREATEEX)(GUID*, VOID**, REFIID, IUnknown*);
 typedef HRESULT(WINAPI* DIRECTINPUTCREATE)(HINSTANCE, DWORD, VOID**, IUnknown*);
 
 // The VC6 DDRAW.H is the DirectX 5 header; the two later interface IDs come
-// from DirectXGuids.cpp (retail values at the commented addresses).
+// from DirectXGuids.cpp.
 extern "C" const GUID IID_IDirectDrawSurface4;
 extern "C" const GUID IID_IDirectDraw7;
 
+//! codegen: the DirectDraw7 test's two early returns, and & 0xffff on the build -> DEVICESETUP.md#getdxversion
 void GetDXVersion(DWORD* pdwDXVersion, DWORD* pdwDXPlatform, DWORD* pdwBlade)
 {
     HRESULT              hr;
@@ -235,9 +212,7 @@ void GetDXVersion(DWORD* pdwDXVersion, DWORD* pdwDXPlatform, DWORD* pdwBlade)
     pSurf->Release();
     pDDraw->Release();
 
-    // DirectX 7 if a DirectDraw7 object can be created. Written as the
-    // sample's two early returns; the combined test (`if (create != NULL &&
-    // SUCCEEDED(...))`) swaps edi and ebp for the whole function (165 of 1011).
+    // DirectX 7 if a DirectDraw7 object can be created.
     IUnknown* pDD7;
     DirectDrawCreateEx = (DIRECTDRAWCREATEEX)GetProcAddress(DDHinst, "DirectDrawCreateEx");
     if (NULL == DirectDrawCreateEx)

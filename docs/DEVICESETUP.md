@@ -81,7 +81,7 @@ Source forms that mattered:
   - `switch ((GetKeyboardType(1) >> 8) & 0xff)`.
 - **`0x00449e30`.** `int result = value; ...; result = 0; return result;`.
 
-## GetDXVersion (exact)
+## GetDXVersion
 
 `0x00448560` (1011 bytes) is strict exact (1011/1011; it was 170/1011 as a
 1006-byte candidate). It is the DirectX SDK's GetDXVersion sample
@@ -106,7 +106,8 @@ Kept from the sample, confirmed from the bytes: NT below 4 clears the
 platform, not the version; DINPUT.DLL is freed before `DirectInputCreateA`
 is tested.
 
-Source forms that mattered (strict scores of the alternatives):
+Source forms that mattered (strict scores of the alternatives; the source
+tags the first two `//! codegen`):
 - **The DirectDraw7 test as the sample's two early returns.** The combined
   `if (create != NULL && SUCCEEDED(...))`, nested ifs or an `hr` temporary
   keep zero in `ebp` and the LoadLibrary import in `edi` for the whole
