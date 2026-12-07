@@ -33,7 +33,6 @@
     "src/krusty2/CollisionCharacter.h": {"placeholder-name": 3},
     "src/krusty2/CollisionObject.cpp": {"placeholder-name": 3, "reinterpret-cast": 130},
     "src/krusty2/CollisionObject.h": {"placeholder-name": 2},
-    "src/krusty2/CollisionObjectTick.cpp": {"addr-comment": 2, "offset-comment": 1},
     "src/krusty2/CollisionPoint.cpp": {"reinterpret-cast": 23},
     "src/krusty2/CollisionPoint.h": {"placeholder-name": 1},
     "src/krusty2/CollisionPointCtor.h": {"addr-comment": 2, "status-comment": 1, "placeholder-name": 1, "reinterpret-cast": 10},
