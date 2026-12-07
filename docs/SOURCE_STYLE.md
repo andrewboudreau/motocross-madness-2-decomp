@@ -229,3 +229,36 @@ Batch S4's layout rules, which two tools apply (dry runs without `--apply`;
   ([VC6_OPERAND_ORDER.md](VC6_OPERAND_ORDER.md#23-practical-consequences)).
   The directives are tokens, so objproof proves a guard change; it may move a
   unit's RTTI COMDATs, which that section also describes.
+
+## Spellings
+
+Batch S5 spells values as the developers' code did. Three tools find the spots
+and rewrite them (dry runs without `--apply`; `--exclude` and `--exclude-from`
+leave files out), and objproof proves each pass IDENTICAL:
+
+- A line number passed beside a file name (`new (__FILE__, 2463)`,
+  `DebugFree(p, __FILE__, 17)`) is decimal, as `__LINE__` gave it:
+  `tools/decimal_line_numbers.py`.
+- A null pointer is `NULL`: `tools/null_pointer_constants.py` asks clang-tidy
+  which zeros are pointers. A file that uses one before anything it includes
+  defines NULL keeps `0` (objproof reports C2065 there).
+- A minimum or maximum written out as a ternary is `min(a, b)` or `max(a, b)`,
+  in units that see WINDEF.H's macros through windows.h (STDLIB.H defines them
+  for C only): `tools/min_max_macros.py`. `a < b ? a : b` is the macro's own
+  expression; the swapped forms (`a > b ? b : a` as `min(b, a)`, written with
+  `--swapped`) compare the other way once expanded and stay only in units
+  objproof finds IDENTICAL. `<=` and `>=` forms are not the macros.
+- DirectX, Win32 and multimedia values carry the SDK's names, from the
+  `src/sdk/` stand-ins. A name VC98's headers cannot give a unit goes in
+  `src/sdk/SdkCompat.h` as a macro with the SDK's spelling and value, in its
+  SDK header's group and order, and the unit includes it after `<windows.h>`.
+  Never supply an SDK name with a declaration (an enum, typedef or struct):
+  the declaration count is a compiler input. Where a number goes to an SDK
+  call or is compared with its result, write the name the API fixes
+  (`DIENUM_STOP` from an enumeration callback, `WAIT_OBJECT_0 + 2`,
+  `SOCKET_ERROR`, `DSERR_ALLOCATED`); leave numbers the API does not name.
+  Prove a move over every includer: taking a macro out of a widely included
+  header can reorder other objects' RTTI COMDATs, which is why
+  PCInputDevice.h keeps DIERR_INPUTLOST, DIERR_NOTACQUIRED and
+  GET_DIDEVICE_SUBTYPE under their SDK names
+  ([INPUT_DEVICES.md](INPUT_DEVICES.md#get_didevice_subtype)).

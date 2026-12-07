@@ -40,7 +40,7 @@ Details: [runtime/README.md](runtime/README.md).
 | Directory | Purpose |
 |---|---|
 | `src/krusty2/` | The game's units in one flat folder, as retail's `krusty2` tree was, with each unit's retail address bindings beside it. `core/` keeps three forwarding headers: removing them changes code |
-| `src/sdk/` | SDK header stand-ins (DirectX constants, DirectInput key codes, DirectPlay messages, EAX, GUIDs); not original source |
+| `src/sdk/` | SDK header stand-ins (DirectX constants, DirectInput key codes, DirectPlay messages, EAX, GUIDs, and the SDK macros of `SdkCompat.h`); not original source |
 | `samples/` | Unfinished candidates and compiler/behavior probes |
 | `mcm2tool/`, `tools/` | Binary analysis, compiler invocation and matching |
 | `config/` | Reviewed ranges, hashes and compiler profiles |
