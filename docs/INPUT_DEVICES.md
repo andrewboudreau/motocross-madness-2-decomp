@@ -181,10 +181,8 @@ zero-initialized storage.
     spikes over 10000 and applies the dead zone to X and Y only.
   - Slot 20 uses the "BufferedJoystick" setting through `0x004c3a10`.
 
-  Effect-related slots act only for device type 3 (+0x0c). Slot 19 matches
-  only with the Windows `HIBYTE` cast chain used by `GET_DIDEVICE_SUBTYPE`,
-  which is what produces retail's byte load followed by a redundant
-  `and eax, 0xff`. Both `sprintf` buffers (`0x00534aaf` is the CRT's
+  Effect-related slots act only for device type 3 (+0x0c). Slot 19 reads the
+  subtype through [DEVICE_SUBTYPE](#device_subtype). Both `sprintf` buffers (`0x00534aaf` is the CRT's
   `sprintf`) are formatted and never used again, so their output is
   presumably a compiled-out debug print.
 
@@ -209,6 +207,34 @@ The device-creation calls use GUIDs that decode to GUID_SysMouse,
 GUID_SysKeyboard and IID_IDirectInputDevice7A, and data formats with the
 layout of c_dfDIMouse and c_dfDIKeyboard. The DirectInput object is at
 ControlInterface +0xcc0.
+
+## PCInputDeviceType.cpp
+
+The `//!` tags in `PCInputDeviceType.cpp` and the PC device headers point at
+the entries below; the two nonmatching joystick readers have docs of their
+own ([JOYSTICK_BUFFERED_STATE.md](JOYSTICK_BUFFERED_STATE.md),
+[JOYSTICK_IMMEDIATE_STATE.md](JOYSTICK_IMMEDIATE_STATE.md)).
+
+`PCInputDevice.h` declares DirectInput's interfaces as the code calls them.
+DirectInputDevice is the device at PCInputDevice +0x25c: method 8 runs before
+Release when a device is destroyed, like IDirectInputDevice::Unacquire, and
+PCJoystickDevice calls method 22 like
+IDirectInputDevice2::SendForceFeedbackCommand. DirectInput7 is the object at
+ControlInterface +0xcc0, whose method 9 creates the devices like
+IDirectInput7::CreateDeviceEx. These identities are inference; the methods
+nothing calls carry the IDirectInputDevice2A and IDirectInput7 names for
+their places. The joystick data format has the layout of c_dfDIJoystick (44
+objects, 80 bytes). PCInputDevice's own functions (`0x004c25f0`..`0x004c2710`)
+come just before the unit; PCInputDeviceType.cpp is the nearest source
+reference, but their unit is not established.
+
+### DEVICE_SUBTYPE
+
+`PCInputDevice.h`'s macro for bits 8-15 of a device type. PCJoystickDevice's
+DetectSubtype (slot 19, `0x004c3af0`) matches only with the Windows `HIBYTE`
+cast chain that DirectInput's `GET_DIDEVICE_SUBTYPE` uses: it is what produces
+retail's byte load followed by a redundant `and eax, 0xff`. PCMouseDevice's
+DetectSubtype reads the subtype through the same macro.
 
 ## ControlInterface
 

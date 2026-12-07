@@ -243,7 +243,7 @@
     "src/krusty2/PCGame.cpp": {"addr-comment": 4, "offset-comment": 8, "status-comment": 2, "placeholder-name": 13, "brace-same-line": 36},
     "src/krusty2/PCGame.h": {"addr-comment": 5, "offset-comment": 9, "status-comment": 1, "pragma-once": 1, "include-guard": 1},
     "src/krusty2/PCInputDevice.cpp": {"brace-same-line": 4},
-    "src/krusty2/PCInputDevice.h": {"addr-comment": 7, "offset-comment": 6, "status-comment": 1, "placeholder-name": 2, "pragma-once": 1, "include-guard": 1},
+    "src/krusty2/PCInputDevice.h": {"placeholder-name": 2, "pragma-once": 1, "include-guard": 1},
     "src/krusty2/PCInputDeviceType.cpp": {"addr-comment": 3, "offset-comment": 9, "status-comment": 4, "brace-same-line": 46},
     "src/krusty2/PCJoystickDevice.h": {"addr-comment": 2, "offset-comment": 6, "status-comment": 2, "pragma-once": 1, "include-guard": 1},
     "src/krusty2/PCKeyboardDevice.h": {"addr-comment": 4, "offset-comment": 3, "pragma-once": 1, "include-guard": 1},

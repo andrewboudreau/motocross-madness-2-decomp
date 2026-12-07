@@ -1,11 +1,16 @@
+// PCInputDevice.h
+//
+// The DirectInput side of the input devices: the interfaces, parameter
+// blocks and constants the PC keyboard, mouse and joysticks use, and
+// PCInputDevice, the DirectInput device they share.
 #pragma once
 
 #include "Guid.h"
 
 #include "InputDevice.h"
 
-// DirectInput constants used by the PC device readers. Property identifiers
-// keep the decoded int representation used by the interface shim below.
+// DirectInput constants the PC device readers use. The property identifiers
+// are plain ints, as DirectInputDevice takes them.
 enum DIPropertyId { DIPROP_BUFFERSIZE = 1, DIPROP_RANGE = 4, DIPROP_AUTOCENTER = 9 };
 enum DIPropertyAddressing { DIPH_DEVICE = 0, DIPH_BYOFFSET = 1, DIPH_BYID = 2 };
 enum DICooperativeLevelFlags { DISCL_EXCLUSIVE = 1, DISCL_NONEXCLUSIVE = 2, DISCL_FOREGROUND = 4 };
@@ -21,39 +26,36 @@ enum DIKeyCode {
 #define DIERR_INPUTLOST ((long)0x8007001e)
 #define DIERR_NOTACQUIRED ((long)0x8007000c)
 
-// COM-style device at PCInputDevice+0x25c (`this` on the stack). Method 8 is
-// called before Release when the device is destroyed, consistent with
-// IDirectInputDevice::Unacquire, and PCJoystickDevice uses method 22 like
-// IDirectInputDevice2::SendForceFeedbackCommand; the identity is inference.
-// Uncalled slots carry the IDirectInputDevice2A names for that order.
+// A DirectInput device (PCInputDevice::device), with IDirectInputDevice2A's
+// methods in their order.
 struct DirectInputDevice {
     virtual long __stdcall QueryInterface(const struct Guid& iid, void** object);
     virtual long __stdcall AddRef();
     virtual long __stdcall Release();
     virtual long __stdcall GetCapabilities(struct DIDevCaps* caps);
     virtual long __stdcall EnumObjects(int (__stdcall* callback)(const struct DIDeviceObjectInstance*, void*),
-                                          void* context, unsigned long flags); // EnumObjects
+                                          void* context, unsigned long flags);
     virtual long __stdcall GetProperty(int property, void* value);
     virtual long __stdcall SetProperty(int property, struct DIPropDword* value);
     virtual long __stdcall Acquire();
     virtual long __stdcall Unacquire();
     virtual long __stdcall GetDeviceState(unsigned long size, void* state);
     virtual long __stdcall GetDeviceData(unsigned long size, struct DIDeviceObjectData* data,
-                                           long* count, unsigned long flags); // GetDeviceData
+                                           long* count, unsigned long flags);
     virtual long __stdcall SetDataFormat(const struct DIDataFormat* format);
     virtual long __stdcall SetEventNotification(void* event);
     virtual long __stdcall SetCooperativeLevel(void* window, unsigned long flags);
     virtual long __stdcall GetObjectInfo(struct DIDeviceObjectInstance* info, unsigned long object,
-                                           unsigned long how); // GetObjectInfo
+                                           unsigned long how);
     virtual long __stdcall GetDeviceInfo(struct DIDeviceInstance* info);
     virtual long __stdcall RunControlPanel(void* owner, unsigned long flags);
     virtual long __stdcall Initialize(void* instance, unsigned long version, const struct Guid& guid);
     virtual long __stdcall CreateEffect(const struct Guid& type,
                                            const struct DIEffect* params,
                                            struct DirectInputEffect** effect,
-                                           void* outer); // CreateEffect
+                                           void* outer);
     virtual long __stdcall EnumEffects(int (__stdcall* callback)(const struct DIEffectInfo*, void*),
-                                           void* context, unsigned long type); // EnumEffects
+                                           void* context, unsigned long type);
     virtual long __stdcall GetEffectInfo(struct DIEffectInfo* info, const struct Guid& guid);
     virtual long __stdcall GetForceFeedbackState(unsigned long* state);
     virtual long __stdcall SendForceFeedbackCommand(int command);
@@ -62,12 +64,12 @@ struct DirectInputDevice {
     virtual long __stdcall Poll();
 };
 
-// cdecl 0x004bfa80: the value the keyboard and mouse stamp into their input
-// entries when they are constructed.
+// The value the keyboard and mouse stamp into their input entries when they
+// are constructed.
 unsigned int ReadClock();
 
-// 20-byte input entry (keys at KeyboardDevice+0x260, buttons at
-// MouseDevice+0x260): a state and four stamped values.
+// An input entry, one per key (KeyboardDevice::keyStates) or mouse button
+// (MouseDevice::buttonStates): a state and four stamped values.
 struct InputButtonState {
     int state;
     unsigned int releaseTime;
@@ -76,8 +78,8 @@ struct InputButtonState {
     unsigned int previousPressTime;
 };
 
-// 20-byte property block passed to interface method 6; the layout matches
-// DIPROPDWORD (a 16-byte header, then one value).
+// A one-value property for SetProperty: DIPROPDWORD's layout, a header,
+// then the value.
 struct DIPropDword {
     unsigned long size;
     unsigned long headerSize;
@@ -86,8 +88,8 @@ struct DIPropDword {
     unsigned long data;
 };
 
-// Device description at PCInputDevice+0x18. Its size and the
-// offsets used (type at +0x24, product name at +0x12c) match DIDEVICEINSTANCEA.
+// A device's description (PCInputDevice::deviceInfo): DIDEVICEINSTANCEA's
+// layout.
 struct DIDeviceInstance {
     unsigned long size;
     Guid instanceGuid;
@@ -100,13 +102,13 @@ struct DIDeviceInstance {
     unsigned short usage;
 };
 
-// Device subtype: bits 8-15 of the type, spelled like Windows HIBYTE (as in
-// DirectInput's GET_DIDEVICE_SUBTYPE). The cast chain is what makes VC6 load
-// the byte and then mask it again, as retail does.
+// A device's subtype: bits 8-15 of its type, spelled like Windows HIBYTE, as
+// DirectInput's GET_DIDEVICE_SUBTYPE is.
+//! codegen: the HIBYTE cast chain, for the byte load and the second mask -> INPUT_DEVICES.md#device_subtype
 #define DEVICE_SUBTYPE(type) ((unsigned char)(((unsigned short)(type) >> 8) & 0xff))
 
-// Effect description filled by interface method 19's callback; the
-// layout matches DIEFFECTINFOA.
+// An effect's description, as EnumEffects' callback receives it:
+// DIEFFECTINFOA's layout.
 struct DIEffectInfo {
     unsigned long size;
     Guid guid;
@@ -116,7 +118,7 @@ struct DIEffectInfo {
     char name[260];
 };
 
-// Effect type GUIDs; the names are the literals 0x004beef0 reports for them.
+// The effect type GUIDs, named as GetForceFeedbackEffectName reports them.
 extern "C" const Guid GUID_ConstantForce;
 extern "C" const Guid GUID_RampForce;
 extern "C" const Guid GUID_Square;
@@ -130,15 +132,15 @@ extern "C" const Guid GUID_Inertia;
 extern "C" const Guid GUID_Friction;
 extern "C" const Guid GUID_CustomForce;
 
-// cdecl 0x004beef0: writes a name for a known effect GUID; nonzero if known.
+// Writes a name for a known effect GUID; nonzero if known.
 int GetForceFeedbackEffectName(Guid guid, char* name);
 
-// cdecl 0x004bf6a0: reports a failed result with the caller's __FILE__ and
-// __LINE__ (it maps DirectX error codes to text).
+// Reports a failed result with the caller's __FILE__ and __LINE__ (it maps
+// DirectX error codes to text).
 void ReportDirectInputError(long result, const char* file, int line);
 
-// DirectInput object at ControlInterface+0xcc0; method 9 creates devices like
-// IDirectInput7::CreateDeviceEx.
+// The DirectInput object (PCControlInterface's), with IDirectInput7's methods
+// in their order; CreateDeviceEx creates the devices.
 struct DirectInput7 {
     virtual long __stdcall QueryInterface();
     virtual long __stdcall AddRef();
@@ -146,7 +148,7 @@ struct DirectInput7 {
     virtual long __stdcall CreateDevice();
     virtual long __stdcall EnumDevices(unsigned long type,
                                           int (__stdcall* callback)(const struct DIDeviceInstance*, void*),
-                                          void* context, unsigned long flags); // EnumDevices
+                                          void* context, unsigned long flags);
     virtual long __stdcall GetDeviceStatus(const Guid& device);
     virtual long __stdcall RunControlPanel();
     virtual long __stdcall Initialize();
@@ -155,7 +157,7 @@ struct DirectInput7 {
                                           DirectInputDevice** result, void* outer);
 };
 
-// 24-byte data format descriptor (DIDATAFORMAT layout).
+// A data format (DIDATAFORMAT's layout).
 struct DIDataFormat {
     unsigned long size;
     unsigned long objectSize;
@@ -176,24 +178,21 @@ struct DIDevCaps {
     unsigned long field_0x18[5];
 };
 
-// GUID and data-format constants. The GUID values decoded from retail are
-// the standard GUID_SysMouse ({6F1D2B60-D5A0-11CF-BFC7-444553540000}),
-// GUID_SysKeyboard (...2B61...) and IID_IDirectInputDevice7A
-// ({57D7C6BC-2356-11D3-8E9D-00C04F6844AE}); the data formats have the sizes
-// of c_dfDIKeyboard (256 objects, 256 bytes) and c_dfDIMouse (7, 16).
+// The system mouse and keyboard, and the interface IDs the devices and
+// DirectInput are created with.
 extern "C" const Guid GUID_SysMouse;
 extern "C" const Guid GUID_SysKeyboard;
 extern "C" const Guid IID_IDirectInputDevice7A;
-extern "C" const Guid IID_IDirectInput7A;         // 0x005569e0 ({9A4CB684-236D-11D3-8E9D-00C04F6844AE})
+extern "C" const Guid IID_IDirectInput7A;
 
-// dinput.dll import (thunk 0x005330e8).
+// dinput.dll's entry point.
 extern "C" long __stdcall DirectInputCreateEx(void* instance, unsigned long version,
                                               const Guid& iid, void** result,
                                               void* outer);
 extern "C" const DIDataFormat c_dfDIKeyboard;
 extern "C" const DIDataFormat c_dfDIMouse;
 
-// 16-byte buffered input event (DIDEVICEOBJECTDATA layout).
+// A buffered input event (DIDEVICEOBJECTDATA's layout).
 struct DIDeviceObjectData {
     unsigned long offset;      // key or object
     unsigned long data;        // bit 7: pressed
@@ -201,7 +200,7 @@ struct DIDeviceObjectData {
     unsigned long sequence;
 };
 
-// Object description (DIDEVICEOBJECTINSTANCEA layout).
+// An object's description (DIDEVICEOBJECTINSTANCEA's layout).
 struct DIDeviceObjectInstance {
     unsigned long size;
     Guid guidType;
@@ -212,7 +211,7 @@ struct DIDeviceObjectInstance {
     unsigned char field_0x124[0x18];
 };
 
-// 24-byte range property (DIPROPRANGE layout).
+// An axis range property (DIPROPRANGE's layout).
 struct DIPropRange {
     unsigned long size;
     unsigned long headerSize;
@@ -222,9 +221,7 @@ struct DIPropRange {
     long maximum;
 };
 
-// Axis GUIDs, decoded from retail as the standard GUID_XAxis, GUID_YAxis,
-// GUID_ZAxis, GUID_RxAxis, GUID_RyAxis and GUID_RzAxis; the joystick data
-// format has the layout of c_dfDIJoystick (44 objects, 80 bytes).
+// The six joystick axes and the joystick data format.
 extern "C" const Guid GUID_XAxis;
 extern "C" const Guid GUID_YAxis;
 extern "C" const Guid GUID_ZAxis;
@@ -233,16 +230,16 @@ extern "C" const Guid GUID_RyAxis;
 extern "C" const Guid GUID_RzAxis;
 extern "C" const DIDataFormat c_dfDIJoystick;
 
-// RTTI: PCInputDevice : InputDevice. PCInputDeviceType.cpp is the nearest
-// source reference; the TU is not established.
+// An input device read through DirectInput: its description and the
+// DirectInput device.
 class PCInputDevice : public InputDevice {
 public:
     explicit PCInputDevice(int id);
-    virtual ~PCInputDevice();       // 0x004c2650 (deleting wrapper 0x004c2630)
+    virtual ~PCInputDevice();
 
-    // Interface method 7 when nonzero, else method 8; 1 on success.
+    // Acquire when nonzero, else Unacquire; 1 on success.
     int SetAcquired(int acquire);
-    // Sets a one-value property through interface method 6.
+    // Sets a one-value property through SetProperty.
     int SetDwordProperty(int property, unsigned long object, unsigned long how,
         unsigned long data);
 
