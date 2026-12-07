@@ -44,9 +44,9 @@ Exact: 34 calibration cases plus `0x00522720`, all of the unit except two near m
 - The constructor `0x00522060`, the destructor `0x005225f0`, the profile load
   `0x005231f0`, the network race reset `ResetNetworkRace` `0x00522680`, the racer-slot
   constructor and the session list's unwind destructor.
-- The SessionInfoType constructor `0x00523b90`. Its destructor `0x00523c80`
-  is folded with InfoType's, so the name owning that address is
-  provisional.
+- The SessionInfoType constructor `0x00523b90`, which VC6 emits here for
+  the TrackGameMode constructor. Its destructor `0x00523c80` is folded with
+  InfoType's, so the name owning that address is provisional.
 - 0x00522060 writes its random value as
   `(rand() * (1.0f / 32768.0f)) * 999.0f`.
 - The rest are the racer-slot name and clear helpers, the option-block
@@ -59,25 +59,22 @@ Three return types now follow retail: `0x00522d00` and `FindFileDirectory`
 ShellExecuteA's parameters. `CopySeriesDirectory` `0x00523bb0` copies the
 current series' directory name.
 Their binding keys were renamed in the files that call them.
+OpenHelp passes one empty literal both as FindFileDirectory's directory and
+to a strcmp against "", so the source names the help directory once, as a
+macro.
 
 `0x00522720` clears its last 0x14 bytes (+0x360) with an inline
 `memset`. VC6 advances the pointer and takes a fresh zero register, as
 retail does. `GarageCurveChoice::ClearCurveChoices` (TrackGame.h) clears the
 same five ints and has no caller.
 
-Not exact, in uiinfo.cpp in retail order (forms tried below):
-- the defaults reset `0x00522440` (383 matching positions, 427 bytes): retail keeps 1 in ecx and
-  hoists `&raceSettings` (+0x27f8), and the second settings copy is scheduled
-  differently;
-- the path lookup `0x005238f0` (190 matching positions, 357 candidate bytes
-  versus 355 retail bytes): retail moves fopen's result
-  into edx only at the shared found block. Writing the found block twice
-  does not get VC6 to merge the copies.
+Not exact: [ResetDefaults](#trackgamemoderesetdefaults) and
+[FindDataFile](#trackgamemodefinddatafile), under Near misses.
 
 ## Functional build review
 
 Both bodies are in uiinfo.cpp (retail `uiinfo.cpp`) in retail order, each
-with a `// Not exact` status comment; the behaviour test links a validation
+tagged `//! nonmatching`; the behaviour test links a validation
 unit holding only them. Their game-owned dependencies are the existing
 defaults helpers, display-mode chooser, CD search/prompt helpers and
 `g_TrackGame`; the remaining imports are CRT string and file functions.
@@ -161,16 +158,21 @@ $env:MCM2_EXE = (Resolve-Path work/game/mcm2.exe).Path
 python -m unittest discover -s tests -p test_uiinfo_behavior.py -v
 ```
 
-## Forms tried
+## Near misses
 
-TrackGameMode::ResetDefaults (0x00522440, 427 bytes): restores the
-default settings. Calls, constants and stores all match; 383 of 427 bytes.
-The leading +0x27f8 store order 0x30, 0x0c, 0x10, 0x00, 0x14 gives
+Both are in uiinfo.cpp in retail order, tagged `//! nonmatching`. Scores
+re-measured 2026-12-07.
+
+### TrackGameMode::ResetDefaults
+
+`0x00522440`, 427 bytes: 383/427 (aligned 94/96). Calls, constants and
+stores all match. Left: retail schedules the +0x2828 store after `mov edx,
+2` and places the second 0x1ec-byte rep movsd after the +0x196c store.
+
+Forms tried. The leading +0x27f8 store order 0x30, 0x0c, 0x10, 0x00, 0x14 gives
 retail's ecx = 1 / edx = 2 constants and &raceSettings setup, and an
 explicit zeroing loop for bonusTrackUnlocked (not memset) gives retail's rep
-stosd placement. Left: retail schedules the +0x2828 store after `mov
-edx, 2` and places the second 0x1ec-byte rep movsd after the +0x196c
-store. Exhaustive sweeps (tools/sweep_variants.py) found nothing better:
+stosd placement. Exhaustive sweeps (tools/sweep_variants.py) found nothing better:
 all 5040 orders of the first seven stores x memcpy/struct-assignment
 copies; 120 orders of the five +0x27f8 stores x 15 positions of the
 second memcpy x memset/loop zeroing; memcpy vs struct assignment for
@@ -179,12 +181,12 @@ both copies at every position (moving the second copy later costs
 raceSettings for the stores and the memcpy sources (32 combinations).
 An inline settings-reset helper over the 13 stores (720 variants) turns
 them into [eax + N] stores (174, 394 bytes).
-Session 21 (60 forms, best 383): chained stores for the three 1s
+Another 60 forms (best 383): chained stores for the three 1s
 (`gateSeed = treeCollision = riderCollision = 1`, or two of them),
 `races = savedDifficulty = difficulty = 2`, the four detail levels chained
 in either direction, through a `level` local or a countdown loop, and
 `savedDifficulty = difficulty = 2` in either order.
-Session 24, unchanged (383): `int one = 1` and/or `int two = 2` locals
+Unchanged (383): `int one = 1` and/or `int two = 2` locals
 (declared at the top or before the stores) and a `detail` local; the two
 difficulty stores moved first (209), `savedDifficulty = raceSettings.races`
 (204) and `raceSettings.races = difficulty = 2` (332) are worse. A
@@ -193,29 +195,32 @@ of the second `rep movsd` is decided inside this function.
 2026-11-28: bikeUnlockFlags as an unsigned char, unsigned or int
 bitfield (383/381/381), cleared with `&= ~1` (381) or as a char (383).
 
-TrackGameMode::FindDataFile (0x005238f0, 355 bytes): candidate 357 bytes.
-The old 353-byte extent cut off the final ret 8 operand; see docs/UIINFO.md.
-The found block written once after the CD retry (`if (file) { ...; return
+### TrackGameMode::FindDataFile
+
+`0x005238f0`, 355 bytes: 190/357 against a 357-byte candidate (aligned
+125/129). Left: retail keeps fopen's result in eax until the found block
+(mov edx, eax there); VC6 here gives `file` edx for its whole life and
+copies it right after each fopen.
+
+Forms tried. The found block written once after the CD retry (`if (file) { ...; return
 1; } return 0;`) gives retail's block layout and its single `return 0`
-tail. Left: retail keeps fopen's result in eax until the found block (mov
-edx, eax there); VC6 here gives `file` edx for its whole life and copies
-it right after each fopen. Nested/goto/condition forms, a combined
+tail. Nested/goto/condition forms, a combined
 `!file && ... && (FindCdDirectory() || WaitForCd())` retry and an inline
 found helper taking the file by value were tried, and so were `!file`/
 `file == 0` x three second-fopen forms x five found-block forms (30, best
 190; an `int found` flag scores 191 but grows the function to 387 bytes).
 The found block written out in both fopen branches is not merged by VC6
 (193 of 422).
-Session 21 (48 forms, best 190): an inline UseFile(path, buffer, file)
+Another 48 forms (best 190): an inline UseFile(path, buffer, file)
 found helper returned from every exit and an inline OpenIn(buffer, dir,
 name) sprintf+fopen helper, in the early-return, nested and combined-retry
 layouts, with `file` declared at the top or at the first fopen.
-Session 25 for 0x005238f0 (192 forms, none above 190/357): the fopen
+Another 192 forms (none above 190/357): the fopen
 assigned in the condition, `first`/`second` result locals, inline
 OpenText/CloseFile helpers, a `found` copy, `!= NULL`, an early `return 0`
 after the second fopen, six spellings of the found block, and 0..8 dead
 initialised locals.
-2026-12-07 (W7, 5 forms, none above 190): one `found` exit variable with
+2026-12-07 (5 forms, none above 190): one `found` exit variable with
 the retry folded into one condition (161/359) or with the fopen assigned
 in the condition (159/370), `file == NULL` (190), the second fopen tested
 in its own branch with the found block written once after it (189/379),

@@ -1,12 +1,8 @@
-// uiinfo.cpp -- D:\aardvark\VC\krusty2\uiinfo.cpp (0x00521f30..0x00524106):
-// TrackGameMode's methods. The literal __FILE__ (0x00575780) is used at
-// 0x00522134 (constructor, line 71), 0x00522d2d..0x00522d9f (lines 383-385)
-// and 0x00523e81 (line 873); TypeRegistry.cpp ends at 0x00521f2b and VCR.cpp
-// starts at 0x00524110.
-// The constructor also makes VC6 emit SessionInfoType's inline constructor
-// (0x00523b90), its implicit destructor (0x00523c80, the same bytes as
-// InfoType's) and SessionList's implicit destructor
-// (0x00522420), which the constructor's and destructor's unwind actions call.
+// uiinfo.cpp
+//
+// The game's settings as the menus edit them: their defaults, the racer
+// slots, the profile and its control file, and finding the game's data on the
+// hard disk or the CD.
 #include <float.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -45,8 +41,8 @@ extern "C" __declspec(dllimport) void* __stdcall ShellExecuteA(void* window, con
 #define IDCANCEL 2
 #define SW_SHOWNORMAL 1
 
-// The help files' directory: 0x00523d30 passes the shared empty literal
-// both as 0x00523a60's directory and to a strcmp against "".
+// The help files' directory, which is empty: the help files sit at the top
+// of the data directory.
 #define UNKNOWN_HELP_DIRECTORY ""
 
 RacerSlot::RacerSlot()
@@ -89,7 +85,7 @@ void RacerSlot::ClearLeft()
     hasLeft = 0;
 }
 
-// 0x00522060
+// Copies one series' track directory, cut at 255 characters.
 #define UNKNOWN_SET_DIRECTORY(index, name)                                        \
     length = strlen(name);                                                        \
     count = length > 0xff ? 0xff : length;                                        \
@@ -147,9 +143,7 @@ TrackGameMode::TrackGameMode()
 #undef UNKNOWN_SET_DIRECTORY
 
 // Restores the default settings.
-// Not exact (383 of 427 bytes: retail schedules the +0x2828 store after
-// `mov edx, 2` and the second rep movsd after the +0x196c store;
-// docs/UIINFO.md lists the forms tried).
+//! nonmatching -> UIINFO.md#trackgamemoderesetdefaults
 void TrackGameMode::ResetDefaults()
 {
     ResetInterfaceOptions((TrackGameInterfaceOptions*)&instrumentOverlayOn);
@@ -207,7 +201,7 @@ TrackGameMode::~TrackGameMode()
         delete field_0x25e8;
 }
 
-// 0x00522680 (TrackGame slot 4): clears the network race state.
+// Clears the network race state.
 int TrackGameMode::ResetNetworkRace()
 {
     int i;
@@ -225,9 +219,8 @@ int TrackGameMode::ResetNetworkRace()
     return 1;
 }
 
-// The defaults of the TrackGameMode+0x6ac options (overlay,
-// name tags, intro movie; the name is inference); the last
-// 0x14 bytes are cleared with an inline memset.
+// The interface options' defaults (overlay, name tags, intro movie), with
+// the garage curve choice cleared.
 void TrackGameMode::ResetInterfaceOptions(TrackGameInterfaceOptions* options)
 {
     options->instrumentOverlayOn = 1;
@@ -251,8 +244,7 @@ void TrackGameMode::ResetInterfaceOptions(TrackGameInterfaceOptions* options)
     memset(&options->garageCurveChoice, 0, sizeof(options->garageCurveChoice));
 }
 
-// The defaults of +0xa20..+0xa4b, mostly sound settings (sound
-// on at +0xa28, volume 100 at +0xa40, 8-bit at +0xa48); the name is inference.
+// The sound options' defaults: sound on at volume 100, 8-bit.
 void TrackGameMode::ResetSoundOptions(TrackGameSoundOptions* options)
 {
     options->cdAudioOn = 0;
@@ -268,8 +260,8 @@ void TrackGameMode::ResetSoundOptions(TrackGameSoundOptions* options)
     options->waypointChime = 1;
 }
 
-// The defaults of +0xa4c..+0xa67: display mode 0, shadows,
-// particles and sky cube on, detail level 6.
+// The graphics options' defaults: display mode 0, shadows, particles and
+// sky cube on, detail level 6.
 void TrackGameMode::ResetGraphicsOptions(TrackGameGraphicsOptions* options)
 {
     options->displayMode = 0;
@@ -296,8 +288,7 @@ void TrackGameMode::ResetControlOptions(TrackGameControlOptions* options)
     options->analogAxes = 1;
 }
 
-// 0x00522840: reloads the ten names from string resources 0x1417..0x1420
-// (the argument is unused; the names are TrackGameMode+0x145c).
+// Loads one resource string, cut at 127 characters.
 #define UNKNOWN_LOAD_NAME(index, id)                                              \
     g_TrackGame->LoadResourceString(id, text, 0x80);                 \
     length = strlen(text);                                                        \
@@ -305,6 +296,8 @@ void TrackGameMode::ResetControlOptions(TrackGameControlOptions* options)
     strncpy(g_TrackGame->mode.resourceStrings[index], text, count);             \
     g_TrackGame->mode.resourceStrings[index][count] = 0;
 
+// Reloads the ten resource strings.
+//! retail-quirk: fills the global game's resourceStrings and ignores `names`
 void TrackGameMode::ReloadResourceStrings(char (*names)[0x80])
 {
     char text[0x100];
@@ -483,7 +476,7 @@ void TrackGameMode::SaveControllerChoice()
     g_TrackGame->controlSetup->SaveControlFile(path);
 }
 
-// 0x005231f0 (TrackGame slot 4): loads the profile; 1 when it has a name.
+// Loads the profile; 1 when it has a name.
 // Without a profile file the name is cleared and a default TrackGameMode is
 // built and destroyed on the stack.
 int TrackGameMode::LoadProfile()
@@ -605,11 +598,8 @@ int TrackGameMode::WaitForCd()
     return 1;
 }
 
-// 0x005238f0 (TrackGame slot 18): finds `name` under the installed data
-// directory, else on the CD.
-// Not exact (190 of 355 bytes, 357 compiled: retail keeps fopen's result in
-// eax until the found block, VC6 gives `file` edx; docs/UIINFO.md lists the
-// forms tried).
+// Finds `name` under the installed data directory, else on the CD.
+//! nonmatching -> UIINFO.md#trackgamemodefinddatafile
 int TrackGameMode::FindDataFile(const char* name, char* path)
 {
     char buffer[0x104];
@@ -698,7 +688,8 @@ int TrackGameMode::FindCdDirectory()
     return 1;
 }
 
-// 0x00523c90 (TrackGame slot 1)
+// Reads the install type and the installed data directory from the
+// registry; 0 when either is missing.
 int TrackGameMode::FindDataDirectory()
 {
     unsigned long size;
@@ -735,7 +726,7 @@ int TrackGameMode::OpenHelp(const char* topic, const char* parameters)
     return 0;
 }
 
-// 0x00523e50 (KrustyUI 0x004988a0): the bonus track names from PCSched.pb.
+// Loads the bonus track names from PCSched.pb.
 void TrackGameMode::LoadBonusTrackNames()
 {
     ParameterBlock block;

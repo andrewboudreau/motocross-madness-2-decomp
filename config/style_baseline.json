@@ -333,7 +333,7 @@
     "src/krusty2/racesnd.cpp": {"addr-comment": 1, "offset-comment": 1, "status-comment": 5, "placeholder-name": 13, "reinterpret-cast": 7},
     "src/krusty2/soultree.cpp": {"placeholder-name": 1},
     "src/krusty2/trkgame.cpp": {"addr-comment": 2, "offset-comment": 5},
-    "src/krusty2/uiinfo.cpp": {"addr-comment": 16, "offset-comment": 12, "status-comment": 6, "placeholder-name": 41},
+    "src/krusty2/uiinfo.cpp": {"placeholder-name": 41},
     "src/krusty2/vfwdeco.cpp": {"addr-comment": 2, "status-comment": 1, "placeholder-name": 6},
     "src/krusty2/wrecker.cpp": {"reinterpret-cast": 37},
     "src/sdk/D3DConstants.h": {"addr-comment": 2, "offset-comment": 2, "pragma-once": 1, "include-guard": 1},

@@ -6022,6 +6022,7 @@ Naming evidence that sat in source comments and that no row above records
 | CarProcedural.h | CarProceduralContact `contactOffset`, `contactNormal`, `contactPoint` | 3 | The collider's contactRecord, at CollisionSweepQuery's contactOffset (+0x00), contactNormal (+0x0c) and contact (+0x18). Tick subtracts the body collider's contactOffset (times 1.005) from the hull's position and copies its contactPoint and contactNormal into `bodyContactPoint` and `bodyContactNormal`, which this unit does not read. |
 | BaseObject.h | `refCount` | 3 | The constructor sets it to 1, AddRef and Release step it and Release deletes the object at 0; GetRefCount returns it. Its offset and width are confirmed; the original member name is not known. |
 | TypeRegistry.h | `FindTypeId`, `count`, `names` | 3 | The method name follows the krusty2 CollisionObject declaration of the call that asks for "CollisionObject" and "Vegetation"; the field names are provisional. |
+| uiinfo.cpp | `ResetInterfaceOptions`, `ResetSoundOptions` | 3 | Each writes the defaults of one option block, the interface options (overlay, name tags, intro movie) and the sound options (sound on, volume 100, 8-bit sound), and ResetDefaults calls them first. The blocks' type names have their own rows above. |
 
 ## TrackGame options named after their dialog controls (2026-12-07)
 
