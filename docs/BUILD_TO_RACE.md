@@ -3,6 +3,9 @@
 Static audit of what stands between `python tools/build_game.py` and a race
 that loads and runs. Audited at `4dd41c93` on 2026-11-15. No executable was
 launched for this audit; the live evidence is an earlier run (see Status).
+Status rows that name 2026-12-07 were re-measured then; everything else
+describes the audit build. Since the audit the bring-up code has shrunk to two
+units.
 
 Evidence tiers follow `AGENTS.md`: **C** confirmed (tool output, bytes, logs),
 **S** strong inference, **P** provisional.
@@ -21,17 +24,17 @@ python tools/emu_diff.py <case> -n 30               # one case at a time
 
 | Claim | Tier | Evidence |
 |---|---|---|
-| The build compiles 380/380 units and links with no unresolved externals. | C | Build `work/game-build/build-dms49u5e`, exe SHA-256 `5a296a96...f4cb25`. |
+| The build compiles 224/224 units and links with no unresolved externals (2026-12-07). | C | 190 units in `src/reconstructed`, 31 in `src/krusty2`, 2 bring-up, 1 sample; build `build-scxy4ya3` ([ROADMAP.md](ROADMAP.md)). The audit build `build-dms49u5e` had 380 units. |
 | Every retail function has a linked body. | S | 2,698 bound functions scored; vtable audit 7,315 slots ok, no missing override, purecall or stub; the 7 non-vtable call targets my scan could not bind are present in source. |
 | No linked body calls a function retail does not call. | C | `linked_accuracy.py`: 0. |
-| 803,572 of 1,129,714 scored retail bytes are masked-identical in the linked exe. | C | `linked_accuracy.py`. 189 bodies (326,142 B) are not. |
+| 2669 of 2837 bound functions of 32 bytes or more are strict exact in the linked exe: 855,211 of 1,183,351 bytes (72.3%), 2026-12-07. | C | `linked_accuracy.py --strict`; 168 bodies differ. At the audit, 803,572 of 1,129,714 scored bytes were masked-identical and 189 bodies (326,142 B) were not. |
 | Initialised game data, strings, reals and GUIDs equal retail where a symbol is bound. | C | `linked_data_accuracy.py`: 0 different. 479 nonzero retail runs (7,686 B, 198 code-referenced) are covered by no bound symbol. |
-| Bindings are consistent. | C | `audit_bindings.py`: 19,383 bindings, 0 findings; 0 link aliases bound to a different VA. |
+| Bindings are consistent. | C | `audit_bindings.py` on 2026-12-07: 228 files, 14,434 bindings, 0 findings. At the audit: 19,383 bindings, 0 findings; 0 link aliases bound to a different VA. |
 | Imports equal retail (244 functions, 15 DLLs), names and hints included. | C | Build `build-qz1cs5ms` against `work/game/mcm2.exe` with `pefile`. `blade.dll` and `DINPUT.dll` are imported by undecorated name with retail's hints (2, 3 and 1): `build_game.py` turns VC6 LIB's ordinal entries from `config/game-imports/*.def` into SDK-style imports by name. |
 | The exe has no `.rsrc` section. | C | Retail carries 4 icons, a group icon and a version block (8,768 B). No dialogs or strings live in the retail exe. |
-| A source build booted to title, loaded a track, rendered a race and returned to the menu. | C | Run of 2026-11-05 20:55 in `work/run/srcbuild` (exe `090daf45...`), `MCM2_AUTORACE`: 24 frames, clean `ExitProcess` after 4 minutes. |
+| A source build booted to title, loaded a track, rendered a race and returned to the menu. | C | Run of 2026-11-05 20:55 in `work/run/srcbuild` (exe `090daf45...`), `MCM2_AUTORACE`: Donner Pass at 640x480x16, hardware Direct3D under the runtime shim; 24 frames, clean `ExitProcess` after 4 minutes. |
 | The loading backdrop no longer stays behind the HUD. | S | Absent in every race frame of that run; no later run confirms it. |
-| The current build boots and races. | P | Not run. About 560 commits since the last live run, 192 of them touching `src/bringup` or `config/game_build.json`. |
+| The current build boots and races. | P | Not run since 2026-11-05; 529 commits to `src/` since then (2026-12-07, [ROADMAP.md](ROADMAP.md)). |
 | Gameplay equals retail. | P | `build_game.py` itself reports `linked_runtime_unverified`. Nothing compares a source-build race with a retail race. |
 
 Section sizes (C): `.text` 1,387,797 against 1,368,518 (+19,279), `.rdata`
@@ -91,9 +94,10 @@ Score is the masked linked score from `linked_accuracy.py`. "Emu" means a
 | Podium, last-race dialog, replay | | bring-up 0.967-0.986 | Never exercised live. |
 | Multiplayer dialogs and session | | bring-up 0.964-0.997 | Never exercised live; lobby is stubbed by the shim. |
 
-No step is missing. Bring-up units cover 129 scored functions (223,846 B, of
-which 33,566 B are identical). 117 non-identical functions (135,862 B) come
-from reviewed near-miss sources outside `src/bringup`.
+No step is missing. In the audit build, bring-up units covered 129 scored
+functions (223,846 B, of which 33,566 B are identical), and 117 non-identical
+functions (135,862 B) came from reviewed near-miss sources outside
+`src/bringup`.
 
 ## Bring-up review
 
@@ -157,9 +161,9 @@ check one function at a time on random and edge inputs, not integrated play.
 
 ## Blockers and risks, ranked
 
-1. **The current exe has never been run** (C). The only live proof is ten
-   days and about 560 commits old. Until it runs, every claim about booting
-   is inference.
+1. **The current exe has never been run** (C). The only live proof is from
+   2026-11-05, and 529 commits to `src/` have landed since (2026-12-07). Until
+   it runs, every claim about booting is inference.
 2. **Bring-up bodies are approximations** (C for the scores and the per-function
    checks, P for integrated behaviour). Every bring-up body now has a
    differential or calibration case or an instruction review, or is a
@@ -236,8 +240,8 @@ Preconditions: `query user` shows an Active console session, not RDP. Game
 closed. Staged directory `work/run/srcbuild` holds the demo data and the
 runtime DLLs.
 
-1. Copy `work/game-build/build-92m0hh0c/mcm2.exe` (imports by name, item 13 data) and `mcm2.map` into
-   `work/run/srcbuild`, and install the current shim with
+1. Copy the latest build's `mcm2.exe` and `mcm2.map` (`work/game-build/latest.json`
+   names its directory) into `work/run/srcbuild`, and install the current shim with
    `python runtime/build.py --stage work/run/srcbuild`. Move the old
    `frames`, `errorlog.txt` and `mcm2_runtime.log` aside.
 2. Run with `MCM2_AUTORACE=1 MCM2_AUTORACE_EXIT=120`. The log should say
