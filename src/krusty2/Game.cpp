@@ -23,6 +23,7 @@
 #include "TrackGame.h"
 #include "InputModifier.h"
 #include "DIKeyCodes.h"
+#include "SdkCompat.h"
 
 // A file the constructor clears and the destructor closes.
 static FILE* s_UnknownFile65b4ac;
@@ -44,11 +45,6 @@ extern "C" __declspec(dllimport) long __stdcall RegQueryValueExA(void* key, cons
                                                                 unsigned char* data,
                                                                 unsigned long* size);
 extern "C" __declspec(dllimport) long __stdcall RegCloseKey(void* key);
-
-// winreg.h and winnt.h values.
-#define HKEY_LOCAL_MACHINE ((void*)0x80000002)
-#define KEY_READ 0x20019
-#define REG_DWORD 4
 
 // KERNEL32 MEMORYSTATUS and its import (RenderFrame's memory page).
 struct MemoryStatus {
