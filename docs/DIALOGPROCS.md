@@ -57,7 +57,8 @@ Header changes, all layout-preserving:
 - FollowCamera.h befriends VCRDlg, as Camera.h does for its readers.
 
 **OptionProcs.cpp** (`0x004b1ec0..0x004b5a5d`). Evidence:
-- **`__FILE__`:** the literal at `0x0056f57c`, with line pushes 979..1123.
+- **`__FILE__`:** the literal at `0x0056f57c`, referenced from
+  `0x004b4734..0x004b5119` with line pushes 979..1123.
 - **RTTI:** the vtables of OptGameSettingsDlg, OptGraphicsDlg,
   OptAdvancedGraphicsDlg, OptSoundDlg, OptControlsDlg, OptGarageDlg,
   OptMessagesDlg, OptionsDlg, GlobalSettingsDlg and ConfirmRestoreDlg,
@@ -70,7 +71,14 @@ Header changes, all layout-preserving:
 The option pages edit copies of TrackGame's settings blocks. `0x004b4280`
 copies +0xc24, +0xf98, +0xfc4, +0xfe0, +0x1550 and +0x19d4 into the file's
 globals with `rep movsd`. OptionProcs.h declares the globals with
-TrackGame.h's `TrackGame*Options` types.
+TrackGame.h's `TrackGame*Options` types, whose sizes are those `rep movsd`
+counts.
+
+The dialogs' constructors are inline in OptionProcs.h: OptionsDlg's
+HandleEvent (`0x004b4280`) and OpenPage (`0x004b4ab0`) and
+GlobalSettingsDlg's HandleEvent allocate the dialogs and write their
+vtables after UIDialog's constructor. OptionsDlg is 0x7f70 bytes
+(SelectGamePicProcs.cpp's allocation at `0x004f8047`).
 
 Exact: 36 calibration cases. These are the eight `$E`, ten slot-29
 procedures, five slot-31 handlers, OptControlsDlg's slots 22 and 23 and
@@ -78,7 +86,8 @@ eleven helpers. Source forms needed:
 - Name compares use `_stricmp` and `_strnicmp`.
 - An inline drop-down accessor reads control +0x1fc, and an inline lookup
   (`BikeClassOf`) walks the bike-class table `g_BikeClassEngineSizes`
-  (`0x0056cb6c`: 125, 250, 400, 500, 600).
+  (`0x0056cb6c`: 125, 250, 400, 500, 600). The same loop appears inline in
+  many files (`0x00419bfe`, `0x0044f00c`, ...).
 - `0x004b3aa0` nests `__min(__min(...))`.
 - OptControlsDlg slot 22 `0x004b5600` ends each branch with its own
   `EndInputWait(); return 1;`; one shared tail swaps `this` and the list

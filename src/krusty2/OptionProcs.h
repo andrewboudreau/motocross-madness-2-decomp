@@ -1,12 +1,12 @@
+// OptionProcs.h
+//
+// The options dialogs of OptionProcs.cpp: the options dialog and its pages,
+// the advanced graphics settings, and the settings restore with its message
+// box. Each dialog handles its messages in HandleEvent; SyncValues with 1
+// reads the controls back into the settings, with 0 shows the settings.
 #pragma once
 
 #include "DialogProc.h"
-
-// OptionProcs.cpp (__FILE__ 0x0056f57c, line references 0x004b4734..
-// 0x004b5119): the options dialogs' message procedures (vtable slot 29,
-// one DialogEvent) and their slot 31 (one flag: 1 reads the controls
-// back into the settings, 0 shows the settings). The classes are RTTI names;
-// every one derives directly from UIDialog. Member names are provisional.
 
 struct TrackGameInterfaceOptions;
 struct TrackGameSoundOptions;
@@ -14,29 +14,25 @@ struct TrackGameGraphicsOptions;
 struct TrackGameControlOptions;
 struct TrackGameGarageOptions;
 
-// The copies the options dialogs edit (TrackGame.h's settings blocks; the
-// sizes are OptionsDlg's rep movsd counts): OptionsDlg's init (0x004b4280)
-// copies TrackGame's garage, game, sound, graphics and control settings and
-// its Message0..9 texts into them, its close copies them back, and the pages
-// bind their controls to them. 0x00688898 (game), 0x00688798 (sound),
-// 0x006887d8 (graphics), 0x00688868 (controls), 0x00688808 (garage) and
-// 0x00688c10 (messages). HandleMenuOk (0x00452930) also commits the game,
-// sound and graphics copies when their page's OK is pressed.
+// The options dialogs edit these copies of TrackGame's settings blocks:
+// OptionsDlg copies TrackGame's garage, game, sound, graphics and control
+// settings and its Message0..9 texts into them when it opens and back when
+// it closes, and the pages bind their controls to them. HandleMenuOk also
+// commits the game, sound and graphics copies when their page's OK is
+// pressed.
 extern TrackGameInterfaceOptions g_EditedGameSettings;
 extern TrackGameSoundOptions g_EditedSoundSettings;
 extern TrackGameGraphicsOptions g_EditedGraphicsSettings;
 extern TrackGameControlOptions g_EditedControlSettings;
 extern TrackGameGarageOptions g_EditedGarageSettings;
-extern char g_EditedMessages[10][128]; // Message0..9 (TrackGame+0x19d4)
+extern char g_EditedMessages[10][128]; // Message0..9, a copy of the mode's resourceStrings
 
-// The engine sizes (cc) of the five bike classes, 125, 250,
-// 400, 500 and 600 in retail .data (the "125cc 2-stroke" .. "600cc
-// 4-stroke" rows); initialised data shared with other files and read by
-// the inline class lookup below.
+// The engine sizes (cc) of the five bike classes, 125, 250, 400, 500 and
+// 600 (the "125cc 2-stroke" .. "600cc 4-stroke" rows), shared with other
+// files and read by the inline class lookup below.
 extern int g_BikeClassEngineSizes[5];
 
-// The bike class of an engine size. Inline: the same loop over
-// 0x0056cb6c appears in many files (0x00419bfe, 0x0044f00c, ...).
+// The bike class of an engine size, which many files look up.
 inline int BikeClassOf(int cc)
 {
     if (cc <= g_BikeClassEngineSizes[0])
@@ -50,12 +46,7 @@ inline int BikeClassOf(int cc)
     return 1;
 }
 
-// Every class declares the dialog slots 27-31 (0x6c..0x7c); only 29 (the
-// message procedure) and 31 have signatures. The constructors are inline:
-// OptionsDlg (0x004b4280, 0x004b4ab0) and GlobalSettingsDlg allocate the
-// dialogs and write their vtables after UIDialog's constructor.
-
-// RTTI: OptGameSettingsDlg : UIDialog (vtable 0x0055591c; 0x7f58 bytes).
+// The Game page.
 class OptGameSettingsDlg : public UIDialog {
 public:
     OptGameSettingsDlg() : UIDialog(1, "OptGame.dtm") {}
@@ -63,7 +54,7 @@ public:
     virtual void SyncValues(int save);
 };
 
-// RTTI: OptGraphicsDlg : UIDialog (vtable 0x00555898; 0x7f58 bytes).
+// The Graphics page.
 class OptGraphicsDlg : public UIDialog {
 public:
     OptGraphicsDlg() : UIDialog(1, "OptGraph.dtm") {}
@@ -71,16 +62,16 @@ public:
     virtual void SyncValues(int save);
 };
 
-// RTTI: OptAdvancedGraphicsDlg : UIDialog (vtable 0x00555580; 0x7f58
-// bytes; slot 31 is UIDialog's).
+// The advanced graphics settings, which the options dialog's Advanced button
+// opens.
 class OptAdvancedGraphicsDlg : public UIDialog {
 public:
     OptAdvancedGraphicsDlg() : UIDialog(1, "OptAdvG.dtm") {}
     virtual void HandleEvent(DialogEvent* event);
-    // Slot 31 inherits UIDialog::SyncValues (0x00470050).
+    // SyncValues is UIDialog's.
 };
 
-// RTTI: OptSoundDlg : UIDialog (vtable 0x00555814; 0x7f58 bytes).
+// The Sound page.
 class OptSoundDlg : public UIDialog {
 public:
     OptSoundDlg() : UIDialog(1, "OptSound.dtm") {}
@@ -89,13 +80,13 @@ public:
     void ApplySoundSettings();             // applies the sound settings
 };
 
-// 0x004b5570 (cdecl): the text of input `code` of `kind` for list row
-// `row` (empty, and 0, when a row below 4 is given a kind other than 0).
+// The text of input `code` of `kind` for list row `row` (empty, and 0, when
+// a row below 4 is given a kind other than 0).
 int GetInputText(int row, int kind, int code, char* text);
 
-// RTTI: OptControlsDlg : UIDialog (vtable 0x00555790; 0x7f7c bytes). While +0x7f70 is
-// set the dialog waits for a key, button or axis to map (its slots 22 and
-// 23 take the input).
+// The Controls page. While waitingForInput is set the dialog waits for a
+// key, button or axis to map (OnControlRelease and OnControlPress take the
+// input).
 class OptControlsDlg : public UIDialog {
 public:
     OptControlsDlg() : UIDialog(1, "OptCont.dtm") {}
@@ -114,7 +105,7 @@ public:
     int joystickIsKind3;                      // the active joystick has device kind 3
 };
 
-// RTTI: OptGarageDlg : UIDialog (vtable 0x00555688; 0x7f5c bytes).
+// The Garage page.
 class OptGarageDlg : public UIDialog {
 public:
     OptGarageDlg() : UIDialog(1, "OptGar.dtm") {}
@@ -127,30 +118,28 @@ public:
     int curveSum;                             // sum of the curve values shown
 };
 
-// RTTI: OptMessagesDlg : UIDialog (vtable 0x0055570c; 0x7f58 bytes; slot
-// 31 is UIDialog's).
+// The Messages page: the ten chat messages.
 class OptMessagesDlg : public UIDialog {
 public:
     OptMessagesDlg() : UIDialog(1, "OptMess.dtm") {}
     virtual void HandleEvent(DialogEvent* event);
-    // Slot 31 inherits UIDialog::SyncValues (0x00470050).
+    // SyncValues is UIDialog's.
 };
 
-// The 0x94-byte records at KrustyUI+0x50 (+0x54 counts them) as OptionsDlg
-// reads them.
+// KrustyUI's bikes (bikeCount of them) as OptionsDlg reads them.
 struct OptionsBikeRecord {
     unsigned char field_0x00[0x8c];
-    int engineSize;                           // +0x8c: engine size (cc), as KrustyUI's bike table
+    int engineSize;                           // engine size (cc), as KrustyUIBikeRecord's
     unsigned char field_0x90[0x94 - 0x90];
 };
 
-// RTTI: OptionsDlg : UIDialog (vtable 0x00551b18): the options pages. Its
-// +0x7f58..+0x7f6c are the open page dialogs.
+// The options dialog. Its tabs open the six pages, and the page pointers
+// hold the open ones.
 class OptionsDlg : public UIDialog {
 public:
-    OptionsDlg() : UIDialog(1, "OptBase.dtm") {} // SelectGamePicProcs.cpp 0x004f8047 allocates 0x7f70 bytes
+    OptionsDlg() : UIDialog(1, "OptBase.dtm") {}
     virtual void HandleEvent(DialogEvent* event);
-    // Slot 31 inherits UIDialog::SyncValues (0x00470050).
+    // SyncValues is UIDialog's.
     void OpenPage(int page);     // opens page `page` (0..5)
 
     OptGameSettingsDlg* gameSettingsPage;
@@ -161,20 +150,20 @@ public:
     OptGarageDlg* garagePage;
 };
 
-// RTTI: GlobalSettingsDlg : UIDialog (vtable 0x00555604; 0x7f58 bytes):
-// restores the player profile.
+// Restores the settings: the factory ones, or another profile's. The
+// options dialog's Restore button opens it.
 class GlobalSettingsDlg : public UIDialog {
 public:
     GlobalSettingsDlg() : UIDialog(1, "GlobSet.dtm") {}
     virtual void HandleEvent(DialogEvent* event);
-    // Slot 31 inherits UIDialog::SyncValues (0x00470050).
+    // SyncValues is UIDialog's.
     void ListOtherProfiles();             // lists the other profiles
 };
 
-// RTTI: ConfirmRestoreDlg : UIDialog (vtable 0x005559a0; 0x7f58 bytes).
+// Asks whether to restore all user settings.
 class ConfirmRestoreDlg : public UIDialog {
 public:
     ConfirmRestoreDlg() : UIDialog(1, "messbox2.dtm") {}
     virtual void HandleEvent(DialogEvent* event);
-    // Slot 31 inherits UIDialog::SyncValues (0x00470050).
+    // SyncValues is UIDialog's.
 };
