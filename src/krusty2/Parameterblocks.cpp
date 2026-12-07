@@ -1,6 +1,8 @@
-// Parameterblocks.cpp -- reconstruction of D:\aardvark\VC\krusty2\Parameterblocks.cpp
-// (0x004b6f30..0x004b8465). See Parameterblocks.h and docs/PARAMETERBLOCKS.md.
-// Line numbers passed to the debug allocator are the retail literals.
+// Parameterblocks.cpp
+//
+// The parameter-file reader: indexing and loading `[section]`s, looking up
+// `key=value` settings with defaults, and reading comma-separated rows of
+// ints, floats and strings.
 
 #include "Parameterblocks.h"
 #include "ResourceManager.h"
@@ -15,8 +17,7 @@
 #define PB_LINE_SIZE 0x400
 #define PB_MIN(a, b) (((a) < (b)) ? (a) : (b))
 
-// Retail stops the scan at the first letter by setting the index to the
-// length (not with `break`).
+//! codegen: the scan ends by setting i to the length, not with break -> PARAMETERBLOCKS.md#classifyparametervalue
 int ClassifyParameterValue(const char* text)
 {
     int length = strlen(text);
@@ -38,8 +39,7 @@ int ClassifyParameterValue(const char* text)
     return 0;
 }
 
-// The string case computes the size into a local before the call; passing
-// `strlen(text) + 1` directly schedules the pushes differently.
+//! codegen: the string's size goes in a local before the call -> PARAMETERBLOCKS.md#parseparametervalue
 void ParseParameterValue(const char* text, ParameterValue* value)
 {
     switch (value->type = ClassifyParameterValue(text)) {
@@ -58,8 +58,8 @@ void ParseParameterValue(const char* text, ParameterValue* value)
     }
 }
 
-// Retail copies the raw 32 bits for both numeric types (no float-to-int
-// conversion), in two separate case bodies.
+// Converts a value to an int; a string is parsed.
+//! retail-quirk: a float value's raw bits come back, not the number -> PARAMETERBLOCKS.md#the-value-converters
 void ParameterValueToInt(ParameterValue value, int* out)
 {
     char* end;
@@ -77,7 +77,8 @@ void ParameterValueToInt(ParameterValue value, int* out)
     }
 }
 
-// As above: both numeric types load the raw bits as a float.
+// Converts a value to a float; a string is parsed.
+//! retail-quirk: an int value's raw bits come back, not the number -> PARAMETERBLOCKS.md#the-value-converters
 void ParameterValueToFloat(ParameterValue value, float* out)
 {
     switch (value.type) {
@@ -129,8 +130,6 @@ ParameterBlock::ParameterBlock()
     field_0x010[0] = 0;
 }
 
-// Tier 2: callers `delete` the block by calling this and then the plain
-// operator delete (for example 0x00445931).
 ParameterBlock::~ParameterBlock()
 {
     FreeLines();
@@ -147,12 +146,10 @@ ParameterBlock::~ParameterBlock()
     valueCount = 0;
 }
 
-// Opens `name` through the stream's archive list (+0x12c): find it, else add
-// the archive at `path` (loading `name` from it when that fails) and find it
-// again; without an entry or archives it opens the stream itself at offset 0.
-// The found call is written out in both branches: VC6 cross-jumps the two
-// copies into retail's single block, and the extra source reference of `this`
-// is what gives it ebx and `path` ebp (one copy swaps the two registers).
+// Opens `name` through the stream's archives: find it, else add the archive
+// at `path` (loading `name` from it when that fails) and find it again;
+// without an entry or archives it opens the stream itself at offset 0.
+//! codegen: the found call is written out in both branches -> PARAMETERBLOCKS.md#openfromarchives
 void ParameterBlock::OpenFromArchives(FileStream* stream,
                                                   const char* name, const char* path,
                                                   int index)
@@ -178,8 +175,8 @@ void ParameterBlock::OpenFromArchives(FileStream* stream,
 }
 
 // Scans forward for `[name]` and loads the section's non-empty,
-// non-comment lines. `lines` must be cleared before the line count and
-// capacity: other orders let VC6 keep a zero register for the whole function.
+// non-comment lines.
+//! codegen: `lines` is cleared before the line count and capacity -> PARAMETERBLOCKS.md#scansection
 int ParameterBlock::ScanSection(const char* name)
 {
     char stripped[PB_LINE_SIZE];
@@ -360,8 +357,8 @@ int ParameterBlock::SelectSection(const char* name)
 }
 
 // Looks `key` up among the loaded `key=value` lines, strips one pair of
-// quotes and copies at most `size` characters (-1: unbounded). The clamps
-// need the length in its own local and the limit first in the min.
+// quotes and copies at most `size` characters (-1: unbounded).
+//! codegen: each clamp takes a length local, the limit first -> PARAMETERBLOCKS.md#readstring
 int ParameterBlock::ReadString(const char* key, char* out, int size)
 {
     char text[PB_LINE_SIZE];
@@ -471,7 +468,8 @@ int ParameterBlock::GetFloat(const char* key, float def, float* out)
     return 0;
 }
 
-// Retail looks the section up twice and uses the first result.
+// Starts reading the rows of section `name`.
+//! retail-quirk: looks the section up twice and uses the first result -> PARAMETERBLOCKS.md#beginrows
 int ParameterBlock::BeginRows(const char* name)
 {
     int index = FindSection(name);
@@ -518,7 +516,8 @@ int ParameterBlock::ReadRow(char* raw)
 }
 
 // The int and float getters accept index == count; the string getter does
-// not (retail's `jle` and `jl`).
+// not.
+//! retail-quirk: accepts index == count -> PARAMETERBLOCKS.md#the-row-getters
 int ParameterBlock::GetRowInt(int index, int* out)
 {
     if (index > valueCount)
@@ -527,6 +526,7 @@ int ParameterBlock::GetRowInt(int index, int* out)
     return 1;
 }
 
+//! retail-quirk: accepts index == count -> PARAMETERBLOCKS.md#the-row-getters
 int ParameterBlock::GetRowFloat(int index, float* out)
 {
     if (index > valueCount)
@@ -561,8 +561,8 @@ int ParameterBlock::GetSectionNames(char* out, int size)
     return total;
 }
 
-// Drops blanks outside brackets and quotes. The declaration order puts
-// `length` in the dead `in` slot, as retail does.
+// Drops blanks outside brackets and quotes.
+//! codegen: the declaration order puts `length` in the dead `in` slot -> PARAMETERBLOCKS.md#stripblanks
 void ParameterBlock::StripBlanks(const char* in, char* out)
 {
     int count = 0;

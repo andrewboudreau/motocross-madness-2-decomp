@@ -1,7 +1,7 @@
-// Parameterblocks.cpp (D:\aardvark\VC\krusty2\Parameterblocks.cpp): an
-// INI-style reader. A file holds `[section]` headers followed by lines of
-// `key=value` or comma-separated rows; ';' starts a comment line. Names are
-// provisional (tier 3); behaviour and layout come from 0x004b6f30..0x004b8465.
+// Parameterblocks.h
+//
+// The parameter-file reader. A file holds `[section]` headers followed by
+// lines of `key=value` or comma-separated rows; ';' starts a comment line.
 #ifndef PARAMETERBLOCKS_H
 #define PARAMETERBLOCKS_H
 
@@ -31,13 +31,13 @@ struct ParameterSection {
 int ClassifyParameterValue(const char* text);
 // Classifies and parses `text` into `value`.
 void ParseParameterValue(const char* text, ParameterValue* value);
-// 0x004b7040/0x004b7080/0x004b70c0: convert a value to int, float or text.
+// Convert a value to int, float or text.
 void ParameterValueToInt(ParameterValue value, int* out);
 void ParameterValueToFloat(ParameterValue value, float* out);
 void ParameterValueToString(ParameterValue value, char* out);
 
-// 0x5c4 bytes (operator new(0x5c4) at 0x004458b5). No vtable; callers
-// `delete` it through 0x004b7190 and the plain operator delete.
+// An open parameter file: its section index, the loaded section's lines and
+// the current row's values.
 class ParameterBlock {
 public:
     ParameterBlock();

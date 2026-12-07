@@ -69,38 +69,33 @@ the game's file stream, and archives can redirect that stream.
 - Allocator line numbers are literal operands:
   - 44, 141, 147, 273, 275, 285, 290, 318, 321, 362, 459, 471 and 802.
 
-## Source details retail needs
+## Functions
 
-- The shared stream's recursive `ResetTextMode` remains inline. This preserves
-  SelectSection's complete 573-byte body; its recursive call also naturally
-  emits the exact 30-byte out-of-line copy at `0x00461d20`. That calibration
-  case now checks the Parameterblocks object. All 27 parameter-reader bodies
-  remain strict exact. This establishes body and call compatibility, not the
-  original header spelling or ownership of the emitted copy.
+The source details retail needs, in retail order.
 
-- `0x004b6fb0` computes the string size into a local before calling
-  `DebugMalloc`. Passing `strlen(text) + 1` as the argument moves the
-  `__FILE__` and line pushes ahead of `not ecx` (93%).
-- The 1023-character clamps are `PB_MIN(PB_LINE_SIZE - 1, length)`, with the
-  length in its own `int` local. VC6 loads 0x3ff first and then branches on
-  `jg`. Putting the length first, or clamping with `if`, gives the reverse
-  branch. Clamping `strlen` directly evaluates it twice.
-- In `0x004b72c0`, `lines` must be cleared before the line count and the
-  capacity. In any other order VC6 keeps a zero in `ebx` from the function's
-  entry (32% match).
-- `0x004b7cf0`, `0x004b7e70` and `0x004b7f70` keep their failure `return 0`
-  at the end, after the success block. Early returns invert the branch.
-- `0x004b8360` declares `count`, `quoted`, `depth` and then `length`. VC6
-  then places `length` in the dead `in` slot, as retail does. The case
-  bodies follow the source order `[`, `"`, `]`, whitespace.
-- The int and float converters copy the raw 32 bits for both numeric types,
-  in two identical case bodies. VC6 does not merge them.
+### ClassifyParameterValue
 
-## Register weight from a duplicated call
+Retail stops the scan at the first letter by setting the index to the
+length, not with `break`.
+
+### ParseParameterValue
+
+`0x004b6fb0` computes the string size into a local before calling
+`DebugMalloc`. Passing `strlen(text) + 1` as the argument moves the
+`__FILE__` and line pushes ahead of `not ecx` (93%).
+
+### The value converters
+
+The int and float converters copy the raw 32 bits for both numeric types,
+with no conversion between int and float, in two identical case bodies.
+VC6 does not merge them. A float value read as an int, or an int value read
+as a float, comes back as its bit pattern.
+
+### OpenFromArchives
 
 `0x004b7220`: retail keeps `this` in `ebx` and `path` in `ebp`, and saves
 `ebp` only around the not-found block. With the found call
-`Attach(entry->field_0x14, entry->field_0x18, index)` written
+`Attach(entry->archive, entry->offset, index)` written
 once after the not-found block, VC6 swaps the two registers (144 of 157
 bytes); early returns, if/else, a top-declared entry, a local copy of the
 path, `== 0` comparisons, inline helpers for the lookups and a `self` copy of
@@ -109,6 +104,52 @@ not-found block makes it exact: VC6 cross-jumps the two copies into one block,
 but the extra source reference raises `this` above `path` in the callee-saved
 register order. In a probe, a field store through `this` (one reference
 more than the duplicated call) raised it above `name` into `edi` instead.
+
+### ScanSection
+
+In `0x004b72c0`, `lines` must be cleared before the line count and the
+capacity. In any other order VC6 keeps a zero in `ebx` from the function's
+entry (32% match).
+
+### SelectSection
+
+The shared stream's recursive `ResetTextMode` remains inline. This preserves
+SelectSection's complete 573-byte body; its recursive call also naturally
+emits the exact 30-byte out-of-line copy at `0x00461d20`. That calibration
+case now checks the Parameterblocks object. All 27 parameter-reader bodies
+remain strict exact. This establishes body and call compatibility, not the
+original header spelling or ownership of the emitted copy.
+
+### ReadString
+
+The 1023-character clamps (here, in ScanSection and in SelectSection) are
+`PB_MIN(PB_LINE_SIZE - 1, length)`, with the length in its own `int` local.
+VC6 loads 0x3ff first and then branches on `jg`. Putting the length first,
+or clamping with `if`, gives the reverse branch. Clamping `strlen` directly
+evaluates it twice.
+
+### ReadInt
+
+ReadInt `0x004b7cf0`, ReadFloat `0x004b7e70` and BeginRows `0x004b7f70` keep
+their failure `return 0` at the end, after the success block. Early returns
+invert the branch.
+
+### BeginRows
+
+Retail calls FindSection twice with the same name, tests the second result
+and uses the first.
+
+### The row getters
+
+GetRowInt and GetRowFloat reject an index only above the value count
+(retail's `jle`), so they accept index == count; GetRowString rejects it
+(`jl`).
+
+### StripBlanks
+
+`0x004b8360` declares `count`, `quoted`, `depth` and then `length`. VC6
+then places `length` in the dead `in` slot, as retail does. The case
+bodies follow the source order `[`, `"`, `]`, whitespace.
 
 ## Remaining uncertainty
 
