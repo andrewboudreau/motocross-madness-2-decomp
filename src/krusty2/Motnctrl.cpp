@@ -1096,11 +1096,11 @@ static __forceinline void BlendFirst4(CharacterPose* a, CharacterPose* b, Charac
         Vec3ScaleCall(&sp, Vec3SubtractCall(&dp, &b->position, &a->position), t));
     Vec3 axisX = CrossProductCall(out->axisZ, out->axisY);
     out->axisY = CrossProductCall(axisX, out->axisZ);
-    // weighted sums that nothing reads
-    Vec3 wa, wb, sum;
-    linear.axisZ = *Vec3AddCall(&sum, Vec3ScaleCall(&wa, &a->axisZ, s), Vec3ScaleCall(&wb, &b->axisZ, t));
-    linear.axisY = *Vec3AddCall(&sum, Vec3ScaleCall(&wa, &a->axisY, s), Vec3ScaleCall(&wb, &b->axisY, t));
-    linear.position = *Vec3AddCall(&sum, Vec3ScaleCall(&wa, &a->position, s), Vec3ScaleCall(&wb, &b->position, t));
+    // weighted sums that nothing reads, each product and sum in its own temporary
+    Vec3 waz, wbz, sumz, way, wby, sumy, wap, wbp, sump;
+    linear.axisZ = *Vec3AddCall(&sumz, Vec3ScaleCall(&waz, &a->axisZ, s), Vec3ScaleCall(&wbz, &b->axisZ, t));
+    linear.axisY = *Vec3AddCall(&sumy, Vec3ScaleCall(&way, &a->axisY, s), Vec3ScaleCall(&wby, &b->axisY, t));
+    linear.position = *Vec3AddCall(&sump, Vec3ScaleCall(&wap, &a->position, s), Vec3ScaleCall(&wbp, &b->position, t));
 }
 
 // Blends four motions sampled at one phase, for the rider's and the bike's

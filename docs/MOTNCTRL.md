@@ -359,13 +359,19 @@ second (strong inference: four declared poses; retail's second expansion
 stores the sums into the one at ebp-0x13c, +8/+0x14/+0x20); here every
 constructor inlines. Retail's two expansions give each operator result of the
 unused sums its own slot (`0x004a9437..0x004a94ce` and
-`0x004a96d8..0x004a97a3`, nine distinct addresses each), but nine temporaries
-measured strict 109 (aligned 504/677) against 146 (aligned 472/677) for the
-three kept, so they stay.
+`0x004a96d8..0x004a97a3`, nine distinct addresses each), so the sums use nine
+temporaries, as BlendFirst's do (2026-12-07: census score 0.412 -> 0.439,
+aligned 472 -> 504 of 677; strict 146 -> 109 bytes in place, with the body
+12 bytes shorter). The sums still go into `linear`, as
+retail's second expansion stores them; with the constructors inline those
+stores are dead here, and three poses give the same bytes as four.
 
 ### ApplyFourMotionBlendAtPhase
 
-`0x004a9050`. Not exact: 146/2138; 1980 bytes compiled. KrustyBike's
+`0x004a9050`. Not exact: 109/2138, 504 of 677 instructions aligned, census
+score 0.439; 1968 bytes compiled; frame 0x3a4 against retail's 0x4d8 (0x314
+before the nine sum temporaries added twelve Vec3 slots, 0x90; the other
+0x134 is the seven poses retail constructs by call). KrustyBike's
 UpdateRiderPose `0x0048eea0` calls it on the rider and on the bike. Retail's
 two expansions are of InterpolatePose itself, whose last five sites call
 `0x004a8470`
@@ -376,3 +382,11 @@ make; a scratch copy with an out-of-line constructor overshoots by one pose
 Behaviour, flags and emulation:
 [GAME_BUILD.md](GAME_BUILD.md#four-pose-motion-blend); the forms ruled out are
 in the target's notes in `src/krusty2/targets.json`.
+
+W7 round 8 (2026-12-07): the nine sum temporaries above are kept;
+`tools/emu_cases/four_pose.py` gives 0 of 2400 runs different at 0x27f and
+0x7f. Measured on the same base and not kept: the sums dropped (no
+`linear`) give the same bytes; the nine temporaries with no pose locals
+score as the base did (census 0.412, strict 98); natural operators under
+`__forceinline` expand (census 0.281, 2771 bytes); plain `inline` calls
+BlendFirst4 out of line at the second site.
