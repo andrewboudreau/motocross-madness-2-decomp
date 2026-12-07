@@ -89,3 +89,13 @@ The unit's own zero vector and unit axes, which nothing reads; they close
 the four emitter classes ([ORIGINAL_UNITS.md](ORIGINAL_UNITS.md),
 [INITIALIZERS.md](INITIALIZERS.md)). Each is copy-initialised from a
 constructor call, which gives retail's stack temporary and copy.
+
+## Particles.cpp
+
+### ParticleManager::Render3D
+
+A near miss: masked 191 of 2347 bytes, aligned 455 of 773 instructions
+(2026-12-07; 2370 bytes compiled). It rounds with the inline-asm fistp
+helper ([INLINE_ASM_FLOATTOINT.md](INLINE_ASM_FLOATTOINT.md)). Retail has
+the same normalize inlined twice, keeping unit vectors as they are;
+Particles.cpp writes it out as ParticleFrameNormalize.

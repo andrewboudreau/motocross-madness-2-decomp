@@ -1,7 +1,7 @@
-// Particles.cpp -- reconstruction of D:\aardvark\VC\krusty2\Particles.cpp (0x0056fa00).
+// Particles.cpp
 //
-// Ownership: the file's own __FILE__ references (0x004ba4f1, 0x004ba5c8) are the two debug
-// `new`s in ParticleManager's slot 27; the other ParticleManager methods are contiguous with it.
+// The particle manager: it keeps up to 1000 sprites, ages and moves them each tick and
+// draws them as squares, the farthest first.
 #include "TrackGameGlobal.h"
 #include "TrackGame.h"
 #include "ParticleManager.h"
@@ -18,7 +18,7 @@ extern "C" void qsort(void* base, unsigned int num, unsigned int width,
 
 extern "C" void* memset(void* dest, int c, unsigned int count);
 #pragma intrinsic(memset)
-// 0x00460c00 (FastMath.h).
+// From FastMath.h.
 float FastInvSqrt(float x);
 
 static inline ParticleVec3 ParticleNormalize(const ParticleVec3& v)
@@ -243,7 +243,8 @@ int CompareParticleDepth(const void* a, const void* b)
     return 0;
 }
 
-// The normalize retail inlines twice: unit vectors are kept as they are.
+// The normalize Render3D does twice: unit vectors are kept as they are.
+//! codegen: written out, as Render3D expands it -> PARTICLES.md#particlemanagerrender3d
 static inline Vector3 ParticleFrameNormalize(float x, float y, float z)
 {
     float lengthSquared = z * z + (x * x + y * y);
@@ -258,6 +259,8 @@ static inline Vector3 ParticleFrameCross(const Vector3& a, const Vector3& b)
     return Vector3(a.y * b.z - a.z * b.y, a.z * b.x - a.x * b.z, a.x * b.y - a.y * b.x);
 }
 
+// Draws the visible particles as squares, back to front.
+//! nonmatching -> PARTICLES.md#particlemanagerrender3d
 int ParticleManager::Render3D()
 {
     int i;
