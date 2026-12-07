@@ -1,6 +1,8 @@
-// TrackGame::CreateGameObjects calls the folded constructor at 0x004676a0
-// on its newly allocated networkGameObject (+0x3410). The address also serves
-// unrelated constructors; it does not establish a shared class or original TU.
+// ZoneInterfaceLifetime.cpp
+//
+// MSZoneInterfaceBase's constructor, which TrackGame::CreateGameObjects runs
+// on the networkGameObject it allocates.
+
 #include "TrackGame.h"
 
 MSZoneInterfaceBase::MSZoneInterfaceBase()

@@ -383,7 +383,6 @@
     "src/krusty2/VisibilityQuadTree.cpp": {"placeholder-name": 5},
     "src/krusty2/VisibilityQuadTree.h": {"placeholder-name": 2},
     "src/krusty2/Wrecker.h": {"addr-comment": 17, "offset-comment": 28, "status-comment": 2},
-    "src/krusty2/ZoneInterfaceLifetime.cpp": {"addr-comment": 1, "offset-comment": 1},
     "src/krusty2/bikerace.cpp": {"addr-comment": 17, "offset-comment": 2, "status-comment": 11, "placeholder-name": 2, "reinterpret-cast": 37},
     "src/krusty2/bmpfile.h": {"addr-comment": 2, "offset-comment": 2},
     "src/krusty2/core/DebugAlloc.h": {"addr-comment": 1},
