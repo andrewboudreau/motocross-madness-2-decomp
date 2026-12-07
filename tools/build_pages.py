@@ -24,8 +24,8 @@ REPO_URL = 'https://github.com/andrewboudreau/motocross-madness-2-decomp'
 
 # Landing-page groups; every other document is listed under "Units".
 GROUPS = [
-    ('Status', ['DECOMPILATION_PROGRESS', 'REBUILD_GAPS', 'VC6_MATCHING', 'NEAR_MISS_INDEX',
-                'UNATTRIBUTED', 'INITIALIZERS', 'PHYSICS_VALIDATION']),
+    ('Status', ['DECOMPILATION_PROGRESS', 'REBUILD_GAPS', 'VC6_MATCHING', 'NONEXACT',
+                'NEAR_MISS_INDEX', 'UNATTRIBUTED', 'INITIALIZERS', 'PHYSICS_VALIDATION']),
     ('How VC6 SP3 compiles this code', ['VC6_FRAME_LAYOUT', 'VC6_OPERAND_ORDER',
                                         'VC6_INLINE_BUDGET', 'VC6_CRT_ATLAS', 'PRECOMPILED_HEADERS']),
     ('Project', ['TOOLCHAIN', 'PROVENANCE', 'CATEGORIES', 'CATEGORY_PILOTS',
