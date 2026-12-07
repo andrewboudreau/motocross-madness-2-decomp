@@ -1,17 +1,20 @@
+// GraphicsState.cpp
+//
+// Graphics globals that several units share: the camera's default planes, the
+// blade device, the gamma ramp, the shared texture surfaces, the displays and
+// the detail-level presets.
 #include "GraphicsState.h"
 #include "SoultreeLodSettings.h"
 
-// Initial values read from retail .rdata. These are shared storage, rather
-// than per-TU constants, so all existing callers retain the same relocations.
+// The camera's default near and far planes and the blade renderer's device.
 const float g_DefaultNearPlane = 1.0f;
 const float g_DefaultFarPlane = 100000.0f;
 const Guid g_BladeDeviceGuid = {
     0x706e9520, 0x6db1, 0x11d2, {0xb9, 0x01, 0x00, 0x10, 0x4b, 0x36, 0xae, 0x4b}
 };
 
-// Retail stores a non-linear, channel-specific ramp in initialized .data.
-// These are the 16-bit channel values passed by CreateFlipChain to DirectDraw;
-// a zero ramp would change the display when useGammaRamp is enabled.
+// The gamma ramp CreateFlipChain sets when useGammaRamp is on: 16-bit values
+// per channel, not a linear ramp.
 unsigned short g_GammaRamp[3][256] = {
     { // Red
         0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000,
@@ -69,16 +72,17 @@ unsigned short g_GammaRamp[3][256] = {
     },
 };
 
-// The PE loader zero-fills these addresses. Enumeration permits four displays;
-// TextureMapManager clears and releases ten entries in each shared cache.
+// Zero at start: the texture memory debug flag, the shared texture surfaces
+// (TextureMapManager clears and releases ten of each) and the displays (at
+// most four).
 int g_DebugCountTextureMemory;
 DirectDrawSurface* g_SharedMipTextureSurfaces[10];
 DirectDrawSurface* g_SharedTextureSurfaces[10];
 PCVideoCard* g_Displays[4];
 int g_DisplayCount;
 
-// Writable detail-level presets selected by Scene and BikeRace. The values
-// below are the two adjacent 10-row tables in retail initialized .data.
+// The detail-level presets of the hardware and the blade renderers; Scene and
+// BikeRace select a table.
 SoultreeLodSetting g_NonBladeLodSettings[10] = {
     {5.5f, 1, 1, 1}, {5.0f, 1, 1, 1}, {4.5f, 1, 1, 1}, {4.0f, 1, 1, 1},
     {3.5f, 1, 1, 1}, {3.0f, 1, 1, 1}, {2.0f, 1, 1, 1}, {1.5f, 1, 1, 1},

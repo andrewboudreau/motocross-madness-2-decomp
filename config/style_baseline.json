@@ -96,7 +96,6 @@
     "src/krusty2/GearRatios.h": {"placeholder-name": 6},
     "src/krusty2/GhostMod.h": {"addr-comment": 5, "offset-comment": 3},
     "src/krusty2/GhostModCore.h": {"addr-comment": 3},
-    "src/krusty2/GraphicsState.cpp": {"status-comment": 1},
     "src/krusty2/GraphicsTest.cpp": {"placeholder-name": 4},
     "src/krusty2/Grid1.cpp": {"reinterpret-cast": 2},
     "src/krusty2/Grid1.h": {"placeholder-name": 6},
