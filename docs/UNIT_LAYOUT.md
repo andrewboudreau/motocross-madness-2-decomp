@@ -104,7 +104,7 @@ Each of these was laid out strictly, with all relocations resolved:
 `tests/test_unit_layout.py` checks `AgeManager` and `ArcadeObject` when
 `VC6_ROOT` and `MCM2_EXE` are set.
 
-The sweep below finds 130 identical units, these five among them. A strict object proves its own span. It
+The 2026-11-11 sweep below found 130 identical units, these five among them. A strict object proves its own span. It
 does not prove that the object covers its whole retail unit: compare the
 span with the unit's
 extent in [REBUILD_GAPS.md](REBUILD_GAPS.md#translation-units-and-link-order)
@@ -127,11 +127,15 @@ python tools/unit_layout_sweep.py --source src/reconstructed/KeyboardHook.cpp
 python -m unittest discover -s tests -p "test_unit_layout*.py"
 ```
 
-There are 226 units (`src/bringup` excluded). 42 are not laid out: 35 have no
-registered function, and 7 `src/krusty2` units have registered functions
-that are not strict.
+The 2026-12-07 audit ([ROADMAP.md](ROADMAP.md)) found 118 of 174 units
+identical to retail layout, and 13 more that differ only in near-miss bytes.
+3220 of 3244 functions are in retail order.
 
-| Verdict | Units |
+The counts below are from the sweep of 2026-11-11. It found 226 units
+(`src/bringup` excluded). 42 were not laid out: 35 had no registered function,
+and 7 `src/krusty2` units had registered functions that were not strict.
+
+| Verdict (2026-11-11) | Units |
 |---|---|
 | identical (every group strict, every bound function at its VA) | 130 |
 | identical, with functions that have no retail address | 0 |
@@ -205,7 +209,7 @@ their functions in retail address order. `KeyboardHook`'s hook procedure is
 extern. `CollisionPoint` is in retail order too, initializers included. Only
 its deleting destructor is still misplaced (see below).
 
-The 54 units that differ carry these finding kinds. A unit can carry several.
+In that sweep, the 54 units that differed carried these finding kinds. A unit can carry several.
 Folds, pick-any COMDATs kept elsewhere and `/OPT:REF` removals are not
 counted:
 
