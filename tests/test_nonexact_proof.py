@@ -147,17 +147,21 @@ class MappingTests(unittest.TestCase):
     def test_long_running_cases_start_first(self):
         slow = info('slow', 0x402000, '?B@@YAXXZ', source='src/x/B.cpp')
         slow.max_insns = 60_000_000
-        cases = {'big': info('big', 0x401000, '?A@@YAXXZ', source='src/x/A.cpp'), 'slow': slow}
-        rows = [row(0x401000, '?A@@YAXXZ', obj='A.obj', size=5000), row(0x402000, '?B@@YAXXZ', obj='B.obj', size=100)]
+        quick = info('quick', 0x403000, '?C@@YAXXZ', source='src/x/C.cpp')
+        quick.max_insns = 5_000_000                                 # lowered: no reason to go first
+        cases = {'big': info('big', 0x401000, '?A@@YAXXZ', source='src/x/A.cpp'), 'slow': slow, 'quick': quick}
+        rows = [row(0x401000, '?A@@YAXXZ', obj='A.obj', size=5000), row(0x402000, '?B@@YAXXZ', obj='B.obj', size=100),
+                row(0x403000, '?C@@YAXXZ', obj='C.obj', size=200)]
         coverage = {'0x00401000': [proof.Coverage('big', 'entry', '?A@@YAXXZ')],
-                    '0x00402000': [proof.Coverage('slow', 'entry', '?B@@YAXXZ')]}
+                    '0x00402000': [proof.Coverage('slow', 'entry', '?B@@YAXXZ')],
+                    '0x00403000': [proof.Coverage('quick', 'entry', '?C@@YAXXZ')]}
         with tempfile.TemporaryDirectory() as tmp:
             (Path(tmp) / 'src' / 'x').mkdir(parents=True)
-            for name in ('A', 'B'):
+            for name in ('A', 'B', 'C'):
                 (Path(tmp) / 'src' / 'x' / f'{name}.obj').write_bytes(b'')
             jobs, errors = proof.build_jobs(rows, coverage, cases, Path(tmp), Path('retail.exe'), {'seed': 1},
                                             {}, {}, {})
-        self.assertEqual(([j['case'] for j in jobs], errors), (['slow', 'big'], {}))
+        self.assertEqual(([j['case'] for j in jobs], errors), (['slow', 'big', 'quick'], {}))
 
     def test_build_jobs_group_rows_by_case_and_check_objects(self):
         cases = {'a': info('a', 0x401000, '?A@@YAXXZ', source='src/x/A.cpp'),

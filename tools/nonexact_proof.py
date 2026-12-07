@@ -67,6 +67,7 @@ MIN_SIZE = 32
 MIN_CASES = 800
 TRACE_CASES = 32
 MUTANTS = 3
+DEFAULT_MAX_INSNS = 20_000_000      # emu_diff's instruction limit for a case without MAX_INSNS
 
 
 def va_key(value) -> str:
@@ -578,7 +579,7 @@ class CaseRunner:
         self.pe = PEImage(retail)
         self.obj = CoffObject(obj_path)
         self.placement = emu_diff.build_placement(module, Path(obj_path))
-        self.emu = emu_diff.Emulator(self.pe, self.placement, getattr(module, 'MAX_INSNS', 20_000_000))
+        self.emu = emu_diff.Emulator(self.pe, self.placement, getattr(module, 'MAX_INSNS', DEFAULT_MAX_INSNS))
         self.replay = emu_diff.build_replay(module, self.pe, self.placement)
         self.seed = seed
         self.fpcws = tuple(getattr(module, 'FPCWS', emu_diff.DEFAULT_FPCWS))
@@ -888,9 +889,10 @@ def build_jobs(rows: list[dict], coverage: dict[str, list[Coverage]], cases: dic
                 'fpcw_note': info.fpcw_note, 'max_insns': info.max_insns, 'rows': [], **settings})
             job['rows'].append({'key': key, 'how': cov.how, 'body': cov.body, 'size': row['retail_bytes'],
                                 'aliases': row_aliases.get(key, [])})
-    # Cases that raise MAX_INSNS run longest (overlay_draw_text*: about 3000 s at -n 800), so they
-    # start first; then the largest bodies.
-    ordered = sorted(jobs.values(), key=lambda j: (-(j['max_insns'] or 0), -max(r['size'] for r in j['rows'])))
+    # Cases that raise MAX_INSNS above the default run longest (overlay_draw_text*: about 3000 s at
+    # -n 800), so they start first; then the largest bodies.
+    ordered = sorted(jobs.values(), key=lambda j: (-max(j['max_insns'] or 0, DEFAULT_MAX_INSNS),
+                                                   -max(r['size'] for r in j['rows'])))
     return ordered, errors
 
 
