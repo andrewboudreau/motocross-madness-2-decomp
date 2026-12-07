@@ -1,4 +1,4 @@
-// Stands in for the DirectX 7 and Win32 SDK headers; not original source.
+// Stands in for the DirectX 7, DirectShow and Win32 SDK headers; not original source.
 //
 // SdkCompat.h -- the SDK names the game's units use that the other stand-ins
 // do not hold, each with the SDK's spelling and value, grouped by the SDK
