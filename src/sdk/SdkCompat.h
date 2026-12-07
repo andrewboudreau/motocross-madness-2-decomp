@@ -22,6 +22,7 @@
 
 // winnt.h
 #ifndef _WINNT_
+#define LOCALE_USER_DEFAULT 0x0400
 #define KEY_READ 0x20019
 #define KEY_ALL_ACCESS 0xf003f
 #define REG_SZ 1
@@ -41,13 +42,18 @@
 #define WM_CLOSE 0x0010
 #define WM_SYSCOMMAND 0x0112
 #define MB_OKCANCEL 0x00000001L
+#define MB_YESNOCANCEL 0x00000003L
 #define MB_RETRYCANCEL 0x00000005L
 #define MB_ICONHAND 0x00000010L
+#define MB_ICONQUESTION 0x00000020L
 #define MB_ICONASTERISK 0x00000040L
 #define MB_SYSTEMMODAL 0x00001000L
 #define SC_MINIMIZE 0xF020
 #define SC_RESTORE 0xF120
 #define IDCANCEL 2
+#define IDNO 7
+#define SPI_GETSCREENSAVEACTIVE 16
+#define SPI_SETSCREENSAVEACTIVE 17
 #endif
 // winuser.h defines these two only for Windows 98 and NT 4 targets
 // (_WIN32_WINDOWS above 0x0400 or _WIN32_WINNT from 0x0400), so they stand
@@ -55,6 +61,14 @@
 #ifndef SPI_GETSHOWIMEUI
 #define SPI_GETSHOWIMEUI 110
 #define SPI_SETSHOWIMEUI 111
+#endif
+#ifndef _WINUSER_
+#define SPIF_SENDWININICHANGE 0x0002
+#endif
+
+// winnls.h
+#ifndef _WINNLS_
+#define LOCALE_SDECIMAL 0x0000000E
 #endif
 
 // winreg.h

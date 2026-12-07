@@ -18,6 +18,7 @@
 #include "MenuId.h"
 #include "InputModifier.h"
 #include "DIKeyCodes.h"
+#include "SdkCompat.h"
 
 // KERNEL32, SHELL32 and USER32 imports.
 extern "C" __declspec(dllimport) int __stdcall SetLocaleInfoA(unsigned long locale,
@@ -70,27 +71,6 @@ typedef int (*EulaEntryProc)(const char* key, const char* path, int a, int b);
 extern "C" void* __stdcall ImmGetContext(void* window);
 extern "C" int __stdcall ImmGetOpenStatus(void* context);
 extern "C" int __stdcall ImmReleaseContext(void* window, void* context);
-
-// The SDK's values (winnt.h, winnls.h, winbase.h, winuser.h, dsound.h); this
-// unit declares its imports itself.
-enum {
-    LOCALE_USER_DEFAULT = 0x400,
-    LOCALE_SDECIMAL = 0xe,
-    VER_PLATFORM_WIN32_NT = 2,
-    SPI_GETSCREENSAVEACTIVE = 0x10,
-    SPI_SETSCREENSAVEACTIVE = 0x11,
-    WM_SYSCOMMAND = 0x112,
-    SC_MINIMIZE = 0xf020,
-    WM_CLOSE = 0x10,
-    DSERR_ALLOCATED = 0x8878000a
-};
-#define SPIF_SENDWININICHANGE 0x0002
-#define MB_YESNOCANCEL 0x00000003L
-#define MB_RETRYCANCEL 0x00000005L
-#define MB_ICONHAND 0x00000010L
-#define MB_ICONQUESTION 0x00000020L
-#define IDCANCEL 2
-#define IDNO 7
 
 DebugSocket* g_DebugSocket;
 
