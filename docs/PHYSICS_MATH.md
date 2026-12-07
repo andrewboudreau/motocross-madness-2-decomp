@@ -166,6 +166,24 @@ second half (`prev`), the last step's. Retail forms `deriv + n` before the
 reproduces; indexing `deriv[n + i]` directly does not. Math3D.cpp tags it
 `//! codegen`.
 
+### OrientationAxesFromAngles
+
+`0x004b5d00`, 274 bytes, exact: the inverse of OrientationAnglesFromVectors,
+in the same gap between OptionProcs.cpp and overlay.cpp
+([OVERLAY.md](OVERLAY.md)). OrientationAxes.cpp tags it `//! codegen` for two
+shapes:
+
+- The pitch step's `t = s * z; t += c * y;` is two statements; one expression
+  multiplies by `c` first.
+- The last yaw step brackets three products, which puts the closing
+  `mov eax, 1` before the last `faddp`, as in retail; without the brackets it
+  is 265/274 ([VC6_OPERAND_ORDER.md](VC6_OPERAND_ORDER.md#levers-from-session-14)).
+  `(s * forward->x)` and `(c * forward->x)` together are enough; either one
+  alone, or `(s * forward->z)` alone, is not. Forms that do not move the
+  `mov`: an early or nested null test, an `int result` local, other return
+  expressions, a block-scoped or split last temporary, swapped sum operands,
+  and the /G6 and /ML profiles.
+
 ### Vec3Normalize
 
 `0x005087b0`. Retail loads y, x and z into the FPU and sums

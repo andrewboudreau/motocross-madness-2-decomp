@@ -1,29 +1,17 @@
-// OrientationAxes.cpp -- 0x004b5d00: the inverse of OrientationAngles.cpp's
-// 0x004b5a60, in the same unit between OptionProcs.cpp (last literal
-// reference 0x004b5119) and overlay.cpp (0x004b60a2); ownership tier 3.
+// OrientationAxes.cpp
 //
-// Exact (274/274 with relocations resolved). The split `t = s * z;
-// t += c * y;` in the pitch step is load-bearing (one expression multiplies
-// by c first). Retail schedules the closing `mov eax, 1` before the last
-// faddp only when the last yaw step brackets its products, as written
-// below; without the brackets VC6 puts the mov between the two closing
-// fstps (265/274). Bracketing only `(s * forward->x)` and `(c * forward->x)`
-// is enough; bracketing either one alone, or `(s * forward->z)` alone, is
-// not. Earlier forms that do not move the mov: an early or nested null
-// test, an `int result` local, other return expressions, a block-scoped or
-// split last temporary, swapped sum operands, and the /G6 and /ML profiles.
-//
-// The game links this definition directly; SceneManager and KrustyBike declare it
-// locally and ignore the result.
-// The file is named for the function, not for an original translation unit.
+// The forward and up axes of an orientation given as angles, the inverse of
+// OrientationAnglesFromVectors. SceneManager and KrustyBike declare it
+// themselves and ignore the result.
 #include <math.h>
 
 #include "MatrixUtil.h"
 
-// 0x004b5d00 (cdecl): builds the forward (0, 0, 1) and up (0, 1, 0) axes
-// rolled about z (up only: forward is the axis), pitched about x and yawed
-// about y. SceneManager passes (heading, pitch, 0); KrustyBike passes a
-// racer's (roll, pitch, yaw). Returns 0 when either pointer is null.
+// Builds the forward (0, 0, 1) and up (0, 1, 0) axes rolled about z (up only:
+// forward is the axis), pitched about x and yawed about y. SceneManager passes
+// (heading, pitch, 0); KrustyBike passes a racer's (roll, pitch, yaw). Returns
+// 0 when either pointer is null.
+//! codegen: the pitch step split in two, the last yaw step's products bracketed -> PHYSICS_MATH.md#orientationaxesfromangles
 int OrientationAxesFromAngles(Vector3* forward, Vector3* up, float yaw, float pitch, float roll)
 {
     if (!up || !forward) {
