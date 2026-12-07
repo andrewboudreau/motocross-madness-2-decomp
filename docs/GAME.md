@@ -3,7 +3,9 @@
 RTTI: `Game` is a root class; `PCGame : Game` and `TrackGame : PCGame` derive
 from it. Game's functions pass the literal `__FILE__`
 `D:\aardvark\VC\krusty2\Game.cpp`, so the translation unit is named. Canonical
-source is `src/krusty2/Game.h` / `Game.cpp`. Names are provisional.
+source is `src/krusty2/Game.h` / `Game.cpp`. Names are provisional, and slot
+signatures not yet reconstructed are placeholders. Game.h's `//!` tags link
+the entries under [Header](#header).
 
 ## The global object is a Game
 
@@ -54,16 +56,23 @@ candidates.
 | 7, 19–29, 31, 32, 34 | | `_purecall` |
 | 2 | `0x00467af0` | Exact. Creates the PCControlInterface (`new` at line 187) and calls its slot 1 |
 | 8 | `0x00467eb0` | Exact. Renders a frame, timing each phase, and fills the debug overlay's profile and memory pages |
-| 10 | `0x004685d0` | Strict exact [candidate](GAME_TICK.md) in samples, with the RDTSC profiling reads as inline assembly |
+| 10 | `0x004685d0` | Exact in Game.cpp ([Game tick](GAME_TICK.md)), with the RDTSC profiling reads as inline assembly |
 
 The two `rdtsc` instructions are at `0x004686a0` and `0x00468712`; they
 update the HiResMeter profiling entry. The gameplay frame delta separately
 uses `ReadClock` at `0x004bfa80`. Authentic VC6 SP3 rejects
 `#pragma intrinsic(__rdtsc)` with C4163 and emits an external call for that
-spelling. The functional candidate uses QPC at both profiling-stamp and
-calibration boundaries, explicitly changing that backend and retaining the
-independent gameplay clock. Its evidence and nonexact limits are recorded in
-[Game tick](GAME_TICK.md).
+spelling, so Game.cpp reads the counter with inline assembly, as retail does
+([Game tick](GAME_TICK.md)).
+
+Slots 20-29 are pure here and implemented by PCGame
+([PCGAME.md](PCGAME.md) names them). Slot 25's callers write values read
+back with slot 20 (the display profile's 7), and slot 27's write flags read
+back with slot 22 ("UseLastVideoCard", "UseLastController"). Slot 26 has no
+known caller. It sits where the setters mirror GetRegistryFloat (Int, Float,
+Flag, String, Binary), and GetRegistryFloat reads a REG_DWORD, so a float
+writer folds into SetRegistryInt (strong inference). The value's float type
+is not proven, so the parameter keeps int.
 
 The members at +0x2f4 and +0x34 are GameObjects (the root objects). The
 non-virtual initialiser `0x00467b70` constructs them with GameObject's
@@ -156,3 +165,24 @@ Including that declaration changes VC6's generated initializer symbol numbers
 in Game.cpp by one. The matching selectors and bindings follow the emitted
 names; all ten initializer bodies and their ten jump stubs retain their full
 strict matches, as do the remaining Game.cpp targets.
+
+## Header
+
+### GameHiResMeterView
+
+`g_HiResMeter` (`0x0056c470`) is initialised .data pointing at the
+HiResMeter `0x0067b468` (GUIManager.h's `g_HiResMeterInstance`), so it is a
+HiResMeter* (RTTI HiResMeter, GameObject base at offset 0), but Game.h
+declares it through a view. Retyping it and deleting the view moves
+ManagedTextureGroup::DrawSelection, FillFileList and CreateRacers off their
+declaration-count windows. NAMING.md's `GameHiResMeterView` row (under
+[VisibilityClipper views retired](NAMING.md#visibilityclipper-views-retired-2026-11-25))
+has the scores and the 2026-11-28 recheck.
+
+### The texture context
+
+Game's +0x1c..+0x30 is a texture context block laid out like TextureContext
+(TextureMap.h, fields +0x00..+0x14): the manager, two groups, two formats
+and the halvings. It stays six members: one TextureContext member moves
+TrackGame::Startup and ManagedTextureGroup::DrawSelection (both exact) out
+of their declaration-count windows ([VC6_OPERAND_ORDER.md](VC6_OPERAND_ORDER.md)).

@@ -130,7 +130,7 @@
     "src/krusty2/GUIManagerCore.h": {"addr-comment": 16, "offset-comment": 14, "placeholder-name": 3, "pragma-once": 1, "include-guard": 1},
     "src/krusty2/GUIManagerHooks.cpp": {"addr-comment": 1, "brace-same-line": 1},
     "src/krusty2/Game.cpp": {"addr-comment": 11, "offset-comment": 16, "status-comment": 4, "placeholder-name": 6, "brace-same-line": 27},
-    "src/krusty2/Game.h": {"addr-comment": 19, "offset-comment": 27, "status-comment": 2, "placeholder-name": 6, "pragma-once": 1, "include-guard": 1},
+    "src/krusty2/Game.h": {"placeholder-name": 6, "pragma-once": 1, "include-guard": 1},
     "src/krusty2/GameCursor.h": {"addr-comment": 8, "offset-comment": 4, "pragma-once": 1, "include-guard": 1},
     "src/krusty2/GameObject.h": {"placeholder-name": 1, "pragma-once": 1, "include-guard": 1},
     "src/krusty2/GameObjectIterator.h": {"offset-comment": 1, "pragma-once": 1, "include-guard": 1},
