@@ -1070,8 +1070,8 @@ Perturbation controls all differ:
 - the `Game::Tick` frame clamp 0.2 to 0.25 (96).
 
 The candidate-sample twins follow the linked fixes where the score allows:
-`src/krusty2/BikeAI.cpp` (formerly the BikeAI sample) takes the trick-delay union
-(588 -> 589 bytes), and `src/krusty2/KrustyBike.cpp` (formerly the
+`src/krusty2/BikeAI.cpp` (formerly the BikeAI sample) took the trick-delay union
+(588 -> 589 bytes; it now uses two plain locals, [BIKEAI.md](BIKEAI.md)), and `src/krusty2/KrustyBike.cpp` (formerly the
 KrustyBike sample and bring-up) takes `FindPlacement`'s explicit
 `return *(int*)&outPosition->z` (548 of 1296 strict; the sample's
 fall-off-the-end copy path scored 526 and leaves other bits in eax).

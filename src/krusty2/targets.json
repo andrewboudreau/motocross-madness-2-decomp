@@ -8755,7 +8755,7 @@
     "target_va": "0x0040eca0",
     "target_size": 17585,
     "expect": "partial",
-    "notes": "Near miss in the unit, 1763 of 17585 strict (candidate 17467); see its status comment and docs/BIKEAI.md.",
+    "notes": "Near miss in the unit, 1763 of 17585 strict (candidate 17467); see BIKEAI.md#simulatelookahead.",
     "bindings": "BikeAI.bindings.json"
   },
   {
@@ -8775,7 +8775,7 @@
     "target_va": "0x00413200",
     "target_size": 4112,
     "expect": "partial",
-    "notes": "Near miss in the unit, 4073 of 4112 strict (same size, every frame slot exact); see its status comment and docs/BIKEAI.md.",
+    "notes": "Near miss in the unit, 4073 of 4112 strict (same size, every frame slot exact); see BIKEAI.md#simulateaiframe.",
     "bindings": "BikeAI.bindings.json"
   },
   {
@@ -8785,7 +8785,7 @@
     "target_va": "0x00414370",
     "target_size": 4802,
     "expect": "partial",
-    "notes": "Near miss in the unit, 782 of 4802 strict (candidate 4765); see its status comment and docs/BIKEAI.md.",
+    "notes": "Near miss in the unit, 792 of 4802 strict (candidate 4765); see BIKEAI.md#updateairacingline.",
     "bindings": "BikeAI.bindings.json"
   },
   {
@@ -8795,7 +8795,7 @@
     "target_va": "0x00415640",
     "target_size": 6112,
     "expect": "partial",
-    "notes": "Near miss in the unit, 6063 of 6112 strict (candidate 6111); see its status comment and docs/BIKEAI.md.",
+    "notes": "Near miss in the unit, 6063 of 6112 strict (candidate 6111); see BIKEAI.md#querysegmentobstacles.",
     "bindings": "BikeAI.bindings.json"
   },
   {
