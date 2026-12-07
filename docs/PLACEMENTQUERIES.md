@@ -31,7 +31,8 @@ a caller at `0x00491dc6`.
   deliberately, so it is declared `void`. ObjectPlacement does not return
   its result: after the call it falls off the end with eax unset.
 
-The canonical `src/krusty2/ObjectPlacement.cpp` (strict exact) calls
+The canonical `src/krusty2/ObjectPlacement.cpp` (strict exact,
+[OBJECTPLACEMENT.md](OBJECTPLACEMENT.md)) calls
 the three under these names, through local declarations.
 
 Source forms that mattered:

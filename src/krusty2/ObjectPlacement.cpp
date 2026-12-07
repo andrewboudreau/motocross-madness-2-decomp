@@ -1,44 +1,16 @@
-// ObjectPlacement.cpp -- D:\aardvark\VC\krusty2\ObjectPlacement.cpp (literal __FILE__,
-// xref 0x004b0fca inside 0x004b0df0).  The unit is 0x004b0df0..0x004b1ebb: the placement
-// query 0x004b0df0 (ObjectPlacement.h) followed by the Math3D.h vector set, .CRT$XCU
-// 208-211 (0x004b1d80..0x004b1ebb, globals 0x00688738..0x00688770).  The query reads
-// that set and is the only reader, which closes the unit (tier 2).
+// ObjectPlacement.cpp
 //
-// The vector set comes from Math3D.h through ObjectPlacement.h; the query is defined
-// below.  Its semantics and parameter roles are tier 3; every call, branch and offset is
-// decoded from the target bytes (tier 1).
-//
-//  * Probes a cross of five points around `position`: the centre and four points at
-//    +/-radius along the axes 0x688738 (0,0,1) and 0x688758 (1,0,0).  The radius starts
-//    at radiusStep and grows by it while all five probes are blocked.
-//  * A probe is flagged 1 when 0x4b0ac0 (only with useAreaTest) or 0x4b08f0 report it
-//    blocked, otherwise 0x507c10 on `terrain` fills a ground hit and the flag byte, ANDed
-//    with groundMask.
-//  * On the first pass, with allowObjectTest set, outKeepPlacement non-null and the centre
-//    clear, it creates a temporary CollisionObject with a two-point vertical sweep shape,
-//    orients it with a basis built from the axes and runs its collision query (0x438e70).
-//    A contact (hasContact != 0) sets all four outputs (outKeepPlacement = 1) and the
-//    object is released.
-//  * After the loop the first clear probes are selected, refined when refinePair is set,
-//    written to outPosition / outForward, and 0x4b0b80 finishes.
-//
-// Parameter roles from the call sites (SoulTreePhysics slot 11 0x501da0 and the KrustyBike
-// overrides 0x4920bb/0x4921b9), tier 3 beyond the decoded data flow: body (the caller's
-// collision object), terrain (thiscall this of 0x507c10), position, terrainScale
-// (forwarded to 0x4b0ac0), useAreaTest (0 => margin 4.0f and outForward = referenceDir,
-// else 2.0f), limit1/limit2 (0x7fffffff or 0x64/0x65, forwarded to 0x4b08f0),
-// allowObjectTest, radiusStep, groundMask (AND mask for the probe results),
-// referenceDir/targetPoint (nullable), refinePair, and the outputs outPosition,
-// outForward, outUp (the contact normal) and outKeepPlacement, which the step loops hand
-// to slot 33 as newPosition, newForward, settleUp and keepPlacement.
+// FindObjectPlacement, the search for a clear place to set a body down when it is
+// reset.  Math3D.h's vector constants, which it reads, come in through
+// ObjectPlacement.h.
 #include "ObjectPlacement.h"
 #include "CollisionObject.h"
 #include "core/DebugAlloc.h"
-#include "Terrain.h"   // Terrain::QueryGround 0x00507c10 (thiscall, ret 0x10)
+#include "Terrain.h"   // Terrain::QueryGround
 
-// The placement area queries in src/krusty2/PlacementQueries.cpp, which has no
-// header (it declares its own partial CollisionObject view).  CollisionVec3 is three
-// floats, as Vec3.
+// The placement area queries in PlacementQueries.cpp, which has no header (it
+// declares its own partial CollisionObject view).  CollisionVec3 is three floats,
+// as Vec3.
 int PlacementSphereBlocked(CollisionVec3* point, float radius, CollisionObject* self, int ownerA,
                            int ownerB, int testObjects, int testVegetation);
 int PointInPlacementSquare(const CollisionVec3* point, float x, float z, float size, float scale,
@@ -49,11 +21,8 @@ void ClampToPlacementSquare(CollisionObject* object, Terrain* terrain,
                             CollisionVec3* offset);
 
 // d3dvec.inl's CrossProduct spelling: the components of a and b are read through
-// operator[].  The shared Math3D.h CrossProduct (member names) compiles to the same
-// instructions, but with the axis globals VC6 then loads Z.z and Z.y before Y.x in the y
-// and z components; through operator[] it loads Y.x first, as retail does at 0x4b10dd and
-// 0x4b1110.  Giving Math3D.h this spelling loses five exact physics functions
-// (0x4cc230, 0x4cc3f0, 0x424ab0, 0x4278d0, 0x405db0), so the spelling stays local.
+// operator[].
+//! codegen: operator[] loads the axis globals in retail's order -> OBJECTPLACEMENT.md#placementcross
 static inline Vec3 PlacementCross(const Vec3& a, const Vec3& b)
 {
     Vec3 r;
@@ -72,7 +41,7 @@ static inline void PlacementNormalizeInPlace(Vec3* v)
         *v *= FastInvSqrt(lenSq);
 }
 
-// v scaled by 1/sqrt(lenSq) through 0x005015b0, or v itself when lenSq is exactly 1.
+// v scaled by 1/sqrt(lenSq), or v itself when lenSq is exactly 1.
 static inline Vec3 PlacementRescale(const Vec3& v, float lenSq)
 {
     if (lenSq == 1.0f)
@@ -82,6 +51,29 @@ static inline Vec3 PlacementRescale(const Vec3& v, float lenSq)
     return *Vec3ScaleCall(&t, &v, inv);
 }
 
+//  * Probes a cross of five points around `position`: the centre and four points at
+//    +/-radius along the z and x axes.  The radius starts at radiusStep and grows by it
+//    while all five probes are blocked.
+//  * A probe is flagged 1 when PointInPlacementSquare (only with useAreaTest) or
+//    PlacementSphereBlocked report it blocked, otherwise the terrain's QueryGround fills
+//    a ground hit and the flag byte, ANDed with groundMask.
+//  * On the first pass, with allowObjectTest set, outKeepPlacement non-null and the centre
+//    clear, it creates a temporary CollisionObject with a two-point vertical sweep shape,
+//    orients it with a basis built from the axes and runs its collision query.
+//    A contact (hasContact != 0) sets all four outputs (outKeepPlacement = 1) and the
+//    object is released.
+//  * After the loop the first clear probes are selected, refined when refinePair is set,
+//    written to outPosition / outForward, and ClampToPlacementSquare finishes.
+//
+// The parameters, as the bodies' FindPlacement pass them: body (the caller's collision
+// object), terrain, position, terrainScale (forwarded to PointInPlacementSquare),
+// useAreaTest (0 => margin 4.0f and outForward = referenceDir, else 2.0f), limit1/limit2
+// (0x7fffffff or 0x64/0x65, forwarded to PlacementSphereBlocked), allowObjectTest,
+// radiusStep, groundMask (AND mask for the probe results), referenceDir/targetPoint
+// (may be null), refinePair, and the outputs outPosition, outForward, outUp (the contact
+// normal) and outKeepPlacement, which the step loops hand to ResetToPlacement as
+// newPosition, newForward, settleUp and keepPlacement.
+//! retail-quirk: some paths return no value; a contact returns the release's result -> OBJECTPLACEMENT.md#findobjectplacement
 int FindObjectPlacement(CollisionObject* body, Terrain* terrain, Vec3* position,
                         float terrainScale, int useAreaTest, int limit1, int limit2,
                         int allowObjectTest, float radiusStep, unsigned char groundMask,
@@ -95,7 +87,7 @@ int FindObjectPlacement(CollisionObject* body, Terrain* terrain, Vec3* position,
     if (outKeepPlacement)
         *outKeepPlacement = 0;
 
-    Vec3 w;   // the referenceDir/outForward branch below; declared here, VC6 schedules its fchs as retail does
+    Vec3 w;   // for the referenceDir/outForward branch below
     int canPlace = 1;
     int firstPass = 1;
     unsigned char centerHit, plusAHit, minusAHit, plusCHit, minusCHit;
@@ -132,8 +124,7 @@ int FindObjectPlacement(CollisionObject* body, Terrain* terrain, Vec3* position,
                 obj->SetMeshShape(1, sweep);
 
                 // orthonormal basis from the axes: side = up x forward, up = forward x side
-                // (normalised), side = up x forward.  The first up value is never read;
-                // retail still stores it (0x4b10fa..0x4b112f).
+                // (normalised), side = up x forward.  The first up value is never read.
                 Vec3 forward = kVec3ZAxis;
                 Vec3 up = kVec3YAxis;
                 Vec3 side = PlacementCross(kVec3YAxis, kVec3ZAxis);
@@ -152,7 +143,7 @@ int FindObjectPlacement(CollisionObject* body, Terrain* terrain, Vec3* position,
                 obj->QueryCollisions();
 
                 if (obj->hasContact != 0) {
-                    // contact: rec[0] = fraction, rec + 8 = contact normal (tier 3)
+                    // contact: rec[0] = fraction, rec[2..4] = contact normal
                     float* rec = (float*)obj->contactRecord;
                     position->y += (1.0f - rec[0]) * 2.0f - 1.0f;
                     *outPosition = *position;
@@ -163,8 +154,7 @@ int FindObjectPlacement(CollisionObject* body, Terrain* terrain, Vec3* position,
                     if (outUp)
                         *outUp = *(Vec3*)(rec + 2);
                     *outKeepPlacement = 1;
-                    // Retail jumps to the epilogue with the slot-2 call's eax, so the
-                    // release's result is the return value here.
+                    // The release's result is the return value here.
                     return obj->Release();
                 }
                 obj->Release();
@@ -226,8 +216,8 @@ int FindObjectPlacement(CollisionObject* body, Terrain* terrain, Vec3* position,
     }
 
     // Two "worst" (first failing) probes: best* and next*, each an (out, point) pair.
-    // A flag of 0 means the probe failed.  In retail the all-clear else branch leaves the
-    // pointers uninitialised (unreachable: the loop only exits when a flag is 0).
+    // A flag of 0 means the probe failed.  There is no all-clear case: the loop only
+    // exits when a flag is 0.
     const Vec3* bestOut;
     const Vec3* bestPt;
     const Vec3* nextOut;
@@ -301,6 +291,6 @@ int FindObjectPlacement(CollisionObject* body, Terrain* terrain, Vec3* position,
                                (const CollisionVec3*)targetPoint, (CollisionVec3*)outPosition,
                                (CollisionVec3*)outForward);
     }
-    // 0x4b0b80 returns nothing, and retail returns whatever eax holds after it, as on the
-    // referenceDir-without-outForward and no-targetPoint paths (VC6 warns C4715).
+    // No return value here, nor on the referenceDir-without-outForward and no-targetPoint
+    // paths (VC6 warns C4715).
 }
