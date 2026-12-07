@@ -10,6 +10,7 @@ import unittest
 
 from mcm2tool.coff import CoffObject
 from mcm2tool.pe import PEImage
+from mcm2tool.pin_registry import check_pin, key as pin_key
 from mcm2tool.toolchain import find_child_ci, find_vc6_bin, infer_vc98_root, sha256_file
 from tools.match import compare
 from tools.unit_source import standalone_source
@@ -127,7 +128,6 @@ class RecorderWorkerBehaviorTests(unittest.TestCase):
             candidate_path, candidate = compile_source(str(unit_file))
             _, aggregate = compile_source(CANONICAL)
             symbol = candidate.find_symbol(SYMBOL)
-            self.assertEqual(symbol.function_size, 2148)
             self.assertEqual({s.name for s in candidate.symbols if s.section_number > 0 and s.storage_class == 2 and s.type == 0x20}, {SYMBOL})
             self.assertEqual({s.name for s in candidate.symbols if s.section_number == 0 and s.storage_class == 2}, {*HELPERS, *IMPORTS, '__endthreadex'})
             self.assertFalse(any(s.name.startswith('.CRT') for s in candidate.sections))
@@ -151,7 +151,8 @@ class RecorderWorkerBehaviorTests(unittest.TestCase):
             self.assertEqual(normalized(candidate), normalized(aggregate))
             report = compare(image, candidate, SYMBOL, 0x4e6f80, 2148, binding_path)
             self.assertFalse(report['strict_exact'])
-            self.assertEqual(report['strict_match']['matching_positions'], 2100)
+            check_pin(self, pin_key('score', CANONICAL, 0x4e6f80),
+                      {'size': symbol.function_size, 'strict': report['strict_match']['matching_positions']})
             for s in candidate.symbols:
                 if not s.name.startswith('??_C@'):
                     continue

@@ -10,6 +10,7 @@ import unittest
 
 from mcm2tool.coff import CoffObject
 from mcm2tool.pe import PEImage
+from mcm2tool.pin_registry import check_pin, key as pin_key
 from mcm2tool.toolchain import find_child_ci, find_vc6_bin, infer_vc98_root, sha256_file
 from tools.match import compare
 from follow_camera_unit import write_unit
@@ -92,12 +93,11 @@ class FollowCameraTickBehaviorTests(unittest.TestCase):
                 if name == 'candidate':
                     entry = candidate.find_symbol(SYMBOL)
                     self.assertEqual(entry.extent_source, 'coff_function_aux')
-                    self.assertEqual(entry.function_size, 3672)
                     report = compare(image, candidate, SYMBOL, 0x465c20, 3672,
                                      ROOT / 'src/krusty2/FollowCam.bindings.json')
-                    self.assertEqual(report['strict_match']['matching_positions'],3659)
-                    self.assertEqual([m['offset'] for m in report['strict_match']['mismatches']],
-                                     [331,332,333,334,907,908,909,910,911,912,913,914,915])
+                    check_pin(self, pin_key('score', 'src/krusty2/FollowCam.cpp', 0x465c20),
+                              {'size': entry.function_size, 'strict': report['strict_match']['matching_positions'],
+                               'mismatches': [m['offset'] for m in report['strict_match']['mismatches']]})
                     binding_path = ROOT/'src/krusty2/FollowCam.bindings.json'
                     bindings = json.loads(binding_path.read_text())
                     for initializer, address, size in (('_$E2',0x466f10,5),('_$E1',0x466f20,60),

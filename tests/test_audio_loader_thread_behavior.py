@@ -10,6 +10,7 @@ import unittest
 
 from mcm2tool.coff import CoffObject
 from mcm2tool.pe import PEImage
+from mcm2tool.pin_registry import check_pin, key as pin_key
 from mcm2tool.toolchain import find_child_ci, find_vc6_bin, infer_vc98_root, sha256_file
 from tools.match import compare
 from tools.unit_source import standalone_source
@@ -96,14 +97,14 @@ class AudioLoaderThreadBehaviorTests(unittest.TestCase):
             self.assertEqual(signature(candidate, SYMBOL), signature(aggregate, SYMBOL))
             entry = candidate.find_symbol(SYMBOL)
             self.assertEqual(entry.extent_source, 'coff_function_aux')
-            self.assertEqual(entry.function_size, 478)
             self.assertEqual({s.name for s in candidate.symbols if s.section_number > 0 and s.storage_class == 2}, {SYMBOL})
             self.assertEqual({s.name for s in candidate.symbols if s.section_number == 0 and s.storage_class == 2},
                              set(HELPERS) | set(IMPORTS) | {'__endthreadex'})
             report = compare(image, candidate, SYMBOL, 0x4bdc00, 483,
                              ROOT / 'src/krusty2/PCAudio.bindings.json')
             self.assertFalse(report['strict_exact'])
-            self.assertEqual(report['strict_match']['matching_positions'], 91)
+            check_pin(self, pin_key('score', 'src/krusty2/PCAudio.cpp', 0x4bdc00),
+                      {'size': entry.function_size, 'strict': report['strict_match']['matching_positions']})
             body, size, relocations = candidate.symbol_extent(entry)
             for r in relocations:
                 name = candidate.symbol_by_index[r.symbol_index].name

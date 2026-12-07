@@ -10,6 +10,7 @@ import unittest
 
 from mcm2tool.coff import CoffObject
 from mcm2tool.pe import PEImage
+from mcm2tool.pin_registry import check_pin, key as pin_key
 from mcm2tool.toolchain import find_child_ci, find_vc6_bin, infer_vc98_root
 from tools.match import compare
 from tools.unit_source import standalone_source
@@ -88,7 +89,6 @@ class ProfileDisplaysBehaviorTests(unittest.TestCase):
                     self.assertEqual(methods, {SYMBOL})
                     entry = candidate.find_symbol(SYMBOL)
                     self.assertEqual(entry.extent_source, 'coff_function_aux')
-                    self.assertEqual(entry.function_size, 1790)
                     def relocated(section, offset):
                         matches = [r for r in candidate.relocations
                                    if r.section_number == section and r.virtual_address == offset]
@@ -111,7 +111,8 @@ class ProfileDisplaysBehaviorTests(unittest.TestCase):
                     self.assertEqual(cleanup.name, '??3@YAXPAXPBDH@Z')
                     report = compare(image, candidate, SYMBOL, 0x4c0d10, 1790,
                                      ROOT / 'src/krusty2/PCGame.bindings.json')
-                    self.assertEqual(report['strict_match']['matching_positions'], 1776)
+                    check_pin(self, pin_key('score', 'src/krusty2/PCGame.cpp', 0x4c0d10),
+                              {'size': entry.function_size, 'strict': report['strict_match']['matching_positions']})
             patch_file = output / 'calls.bin'
             patch_file.write_bytes(b''.join(patches))
             executable = output / 'profile.exe'

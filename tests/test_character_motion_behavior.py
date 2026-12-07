@@ -11,6 +11,7 @@ import unittest
 
 from mcm2tool.coff import CoffObject
 from mcm2tool.pe import PEImage
+from mcm2tool.pin_registry import check_pin, key as pin_key
 from mcm2tool.toolchain import find_child_ci, find_vc6_bin, infer_vc98_root
 from test_character_motion_blend import playback_source, pose_helper_source
 from tools.match import compare
@@ -84,7 +85,8 @@ class CharacterMotionBehaviorTests(unittest.TestCase):
                     candidate = CoffObject(obj)
                     entry = candidate.find_symbol(SYMBOL)
                     self.assertEqual(entry.extent_source, 'coff_function_aux')
-                    self.assertEqual(entry.function_size, 3333)
+                    check_pin(self, pin_key('score', 'src/krusty2/Motnctrl.cpp', 0x4a70c0),
+                              {'size': entry.function_size})
                     for symbol, va, size in [('ClampFloat', 0x4a8440, 44),
                                              ('??0CharacterPose', 0x4a8930, 3)]:
                         report = compare(retail, candidate, symbol, va, size,

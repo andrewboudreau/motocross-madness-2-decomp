@@ -10,6 +10,7 @@ import unittest
 
 from mcm2tool.coff import CoffObject
 from mcm2tool.pe import PEImage
+from mcm2tool.pin_registry import check_pin, key as pin_key
 from mcm2tool.toolchain import find_child_ci, find_vc6_bin, infer_vc98_root
 from tools.eh_funcinfo import candidate, retail, shape
 from test_character_motion_blend import playback_source
@@ -75,7 +76,8 @@ class MotionVueBehaviorTests(unittest.TestCase):
                     compiled = CoffObject(obj)
                     symbol = compiled.find_symbol(SYMBOL)
                     self.assertEqual(symbol.extent_source, 'coff_function_aux')
-                    self.assertEqual(symbol.function_size, 1088)
+                    check_pin(self, pin_key('score', 'src/krusty2/Motnctrl.cpp', 0x4a5e40),
+                              {'size': symbol.function_size})
                     self.assertEqual(shape(candidate(obj, SYMBOL)), shape(retail(0x4a5e40, image)))
                 objects.append(str(obj))
             executable = output / 'vue.exe'

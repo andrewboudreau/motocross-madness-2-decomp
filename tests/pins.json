@@ -958,6 +958,11 @@
       "tests": ["tests/test_cache_texture_mips_behavior.py"],
       "value": {"size": 557, "strict": 466}
     },
+    "score:src/krusty2/FollowCam.cpp:0x465c20": {
+      "covers": ["src/krusty2/FollowCam.cpp"],
+      "tests": ["tests/test_follow_camera_tick_behavior.py"],
+      "value": {"size": 3672, "strict": 3659, "mismatches": [331, 332, 333, 334, 907, 908, 909, 910, 911, 912, 913, 914, 915]}
+    },
     "score:src/krusty2/GUIManager.cpp:0x486170": {
       "covers": ["src/krusty2/GUIManager.cpp"],
       "tests": ["tests/test_gui_screen_texture_behavior.py"],
@@ -967,6 +972,41 @@
       "covers": ["src/krusty2/GUIManager.cpp"],
       "tests": ["tests/test_gui_pointer_helpers.py"],
       "value": {"size": 52, "strict": 46}
+    },
+    "score:src/krusty2/Motnctrl.cpp:0x4a5e40": {
+      "covers": ["src/krusty2/Motnctrl.cpp"],
+      "tests": ["tests/test_motion_vue_behavior.py"],
+      "value": {"size": 1088}
+    },
+    "score:src/krusty2/Motnctrl.cpp:0x4a70c0": {
+      "covers": ["src/krusty2/Motnctrl.cpp"],
+      "tests": ["tests/test_character_motion_behavior.py"],
+      "value": {"size": 3333}
+    },
+    "score:src/krusty2/PCAudio.cpp:0x4bdc00": {
+      "covers": ["src/krusty2/PCAudio.cpp"],
+      "tests": ["tests/test_audio_loader_thread_behavior.py"],
+      "value": {"size": 478, "strict": 91}
+    },
+    "score:src/krusty2/PCAudio.cpp:0x4be910": {
+      "covers": ["src/krusty2/PCAudio.cpp"],
+      "tests": ["tests/test_primary_sound_format_behavior.py"],
+      "value": {"size": 158, "strict": 108}
+    },
+    "score:src/krusty2/PCGame.cpp:0x4c0d10": {
+      "covers": ["src/krusty2/PCGame.cpp"],
+      "tests": ["tests/test_profile_displays_behavior.py"],
+      "value": {"size": 1790, "strict": 1776}
+    },
+    "score:src/krusty2/PCJoystickDevice.cpp:0x4c3100": {
+      "covers": ["src/krusty2/PCJoystickDevice.cpp"],
+      "tests": ["tests/test_joystick_buffered_behavior.py"],
+      "value": {"size": 1657, "strict": 754}
+    },
+    "score:src/krusty2/PCJoystickDevice.cpp:0x4c3790": {
+      "covers": ["src/krusty2/PCJoystickDevice.cpp"],
+      "tests": ["tests/test_joystick_immediate_behavior.py"],
+      "value": {"size": 454, "strict": 453}
     },
     "score:src/krusty2/PCTexMap.cpp:0x4c69c0": {
       "covers": ["src/krusty2/PCTexMap.cpp"],
@@ -1047,6 +1087,16 @@
       "covers": ["src/krusty2/overlay.cpp"],
       "tests": ["tests/test_overlay_restore_rect.py"],
       "value": {"size": 350, "strict": 58}
+    },
+    "score:src/krusty2/recorder.cpp:0x4e6f80": {
+      "covers": ["src/krusty2/recorder.cpp"],
+      "tests": ["tests/test_recorder_worker_behavior.py"],
+      "value": {"size": 2148, "strict": 2100}
+    },
+    "score:src/krusty2/recorder.cpp:0x4e7d60": {
+      "covers": ["src/krusty2/recorder.cpp"],
+      "tests": ["tests/test_recorder_tick_behavior.py"],
+      "value": {"size": 2448, "strict": 276}
     },
     "score:src/krusty2/uiinfo.cpp:0x522440": {
       "covers": ["src/krusty2/uiinfo.cpp"],
