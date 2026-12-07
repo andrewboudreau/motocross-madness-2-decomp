@@ -17,7 +17,7 @@ SOURCES=('src/krusty2/FollowRacer.cpp',)
 GROUPS={
  'bike':('src/krusty2/KrustyBike.cpp','#include "KrustyBikeCore.h"\n#include "CollisionObject.h"\n#include "Wrecker.h"\n',
          [('KrustyBike::IgnoreCollisionsWith','?IgnoreCollisionsWith@KrustyBike',0x496f90,981)]),
- 'collision':('src/krusty2/CollisionObject.cpp','#include "CollisionObject.h"\n#include "core/DebugAlloc.h"\n',
+ 'collision':('src/krusty2/CollisionObject.cpp','#ifndef NULL\n#define NULL 0\n#endif\n#include "CollisionObject.h"\n#include "core/DebugAlloc.h"\n',
               [('CollisionObject::AddIgnoredOwner','?AddIgnoredOwner@CollisionObject',0x439410,118)]),
  'allocator':('src/krusty2/MemTag.cpp','#include <malloc.h>\n#include <stdlib.h>\n#include <string.h>\n#include "MemTag.h"\n#include "DebugAlloc.h"\nextern int g_UnclaimedBytes;\nvoid* DebugMemcpy(void*,const void*,unsigned int,const char*,int);\n',
               [('DebugRealloc','?DebugRealloc@@',0x4a2ec0,256),('DebugMemcpy','?DebugMemcpy@@',0x4a3120,35)]),

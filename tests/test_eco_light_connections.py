@@ -127,7 +127,8 @@ class EcoLightConnections(unittest.TestCase):
             compile_source('layout', layout)
             code = (ROOT/'src/krusty2/LightEmitter.cpp').read_text()
             helpers = out/'helpers.cpp'
-            helpers.write_text('#include "LightEmitter.h"\n'+
+            # NULL as VC98's headers define it in C++ (the unit has it from <string.h>).
+            helpers.write_text('#ifndef NULL\n#define NULL 0\n#endif\n#include "LightEmitter.h"\n'+
                 extract(code,'LightEmitter* LightManager::FindLightOfType(')+'\n'+
                 extract(code,'void LightManager::AddLight(')+'\n')
             obj = compile_source('helpers', helpers)

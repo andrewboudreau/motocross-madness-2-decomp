@@ -75,7 +75,7 @@ class GarageSetterConnectionsTests(unittest.TestCase):
             # The caller builds its garage models as the real D3DIMSoultreeCharacter;
             # check that class rather than an invented test layout.
             caller = (ROOT / GARAGE).read_text()
-            self.assertIn('new(__FILE__, 0x174) D3DIMSoultreeCharacter(1)', caller)
+            self.assertIn('new(__FILE__, 372) D3DIMSoultreeCharacter(1)', caller)
             self.assertNotIn('SoultreeCharacterView', caller)
             layout.write_text('#include <stddef.h>\n#include "D3DIMSoulTree.h"\n'
                 '#include "D3DIMSoultreeCharacter.h"\n'

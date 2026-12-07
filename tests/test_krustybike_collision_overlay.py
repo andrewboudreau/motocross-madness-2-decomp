@@ -41,7 +41,8 @@ OVERLAY = 'src/krusty2/DebugOverlay.cpp'
 GROUPS = {
     'collision': (COLLISION, '#include "CollisionShapeTests.h"\n',
                   [('CollisionObject::TestMeshBounds', '?TestMeshBounds@CollisionObject', 0x4392c0, 311)]),
-    'overlay': (OVERLAY, '#include "DebugOverlay.h"\n#include <stdarg.h>\n#include <stdio.h>\n#include <string.h>\n',
+    # WINDEF.H's min, which DebugOverlay.cpp sees through windows.h.
+    'overlay': (OVERLAY, '#define min(a,b) (((a) < (b)) ? (a) : (b))\n#include "DebugOverlay.h"\n#include <stdarg.h>\n#include <stdio.h>\n#include <string.h>\n',
                 [('DebugOverlay::SetRowText', '?SetRowText@DebugOverlay', 0x447e90, 173),
                  ('DebugOverlay::Print', '?Print@DebugOverlay', 0x447f40, 94),
                  ('DebugOverlay::Title', '?Title@DebugOverlay', 0x447fa0, 94)]),
