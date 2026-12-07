@@ -61,56 +61,6 @@ the registers are allocated differently. The rectangle is read through a
 volatile view for retail's access order; the diagnosis and the forms tried
 are in [OVERLAY_RESTORE_RECT.md](OVERLAY_RESTORE_RECT.md#complete-target-and-access-order-repair).
 
-## Camera.cpp, the remaining functions
-
-Camera.cpp ends at `0x0042f38b`, before CarProcedural.cpp. Its last three
-functions are now exact:
-- `0x0042f0e0` (`SetViewportWidth`) sets the viewport x and width. The height is the width
-  times +0x1b8, which is now typed float.
-- `0x0042f190` sets the viewport. Retail stores the width before y.
-- `0x0042f210` (`GetViewportRect`) returns the viewport rectangle.
-
-So are its eight kVec3 `$E` (`0x0042f250..0x0042f38b`). That is 11 more
-calibration cases.
-
-Also exact: slot 10 `0x0042e690` (distance moved and angle turned since the
-last frame, then the field-of-view and viewport-width keys; its two dot
-products need an inline `Dot(a, b)` returning `a.z*b.z + (a.x*b.x +
-a.y*b.y)`, while plain member expressions in any term order get the x87
-operand order wrong), `0x0042e930` (`SetFieldOfView`) and `0x0042e9b0` (the frame setter,
-whose roll and fov arguments are `const float*`) and `0x0042e550` (the
-viewport setup; retail reads the display-mode index again for the height,
-which VC6 does when the height goes through `owner->field_0x04` and the
-width through the `display` local). The kVec3
-statics sit at the end of Camera.cpp because the `$E` code follows every
-Camera function.
-
-Slot 29 `0x0042eb10` (690 bytes) is strict exact: it aims the camera at a
-point (returns `int`: 0 when the point is the position). Up becomes (0, 1,
-0), forward the direction normalised through the out-of-line dot
-`0x0040ae30`, right = up × forward normalised through the `0x00404e60`
-constructor copy (the x axis when looking straight up or down) and up =
-forward × right. The first cross product's fld/fmul operand order needs an
-`up` reference to +0x188 used for the x and y stores and as the cross's
-first argument, with z stored through the member (all three stores through
-the reference give 675/690, none 659/690).
-
-Slot 28 sits in `Camera.cpp` between `0x0042eb10` and `0x0042f090` and is exact:
-
-- Slot 28 `0x0042ee30` (492 bytes, exact) rebuilds the matrices: view =
-  `ViewMatrix(+0x170, +0x17c, +0x188, +0x194)`, projection =
-  `ProjectionMatrix(+0x1bc, +0x1c0, fov +0x16c in degrees, width / height)`,
-  +0x12c = `MatrixMult(viewport, projection)` with the viewport scale (0.5,
-  −0.5, offset 0.5, 0.5), +0xec = that times the view, and +0x198 = half
-  the viewport width / tan(fov / 2) (a float; Camera.h now types +0xec as
-  two matrices). The half angle needs a `float` cast: VC6 folds
-  `fov * 0.5f * k` into one constant, retail multiplies twice. The radian
-  field of view passed to ProjectionMatrix carries the same cast; without
-  it one `sub esp, 0x40` lands after a `rep movsd` (487/492).
-
-The body is in the functional source build after [native state, call-contract and source-provider integration checks](CAMERA_UPDATE.md#functional-build-review).
-Rendering and gameplay still require runtime validation.
-
 ## Function names
 
 Names given from each function's behaviour (string literals, D3D/DirectDraw

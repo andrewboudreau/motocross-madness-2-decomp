@@ -34,10 +34,9 @@ the array is not typed as a structure.
 ## Functions
 
 Camera.cpp's tagged definitions, in retail order. Every function of the unit
-and the vector constants that close it are strict exact;
-[OVERLAY.md](OVERLAY.md#cameracpp-the-remaining-functions) records how the
-last of them matched, and FOLLOW_CAMERA.md lists them by slot
-([Camera, PCCamera and ShadowCamera](FOLLOW_CAMERA.md#camera-pccamera-and-shadowcamera)).
+and the vector constants that close it (up to `0x0042f38b`, where
+CarProcedural.cpp begins) are strict exact; FOLLOW_CAMERA.md lists them by
+slot ([Camera, PCCamera and ShadowCamera](FOLLOW_CAMERA.md#camera-pccamera-and-shadowcamera)).
 
 ### Constructor
 
@@ -48,23 +47,22 @@ linked above).
 ### UpdateViewport
 
 The height reads the display mode through `owner->targetDisplay` again, so
-the current mode's index is loaded a second time, as in retail
-([OVERLAY.md](OVERLAY.md#cameracpp-the-remaining-functions)). Retail keeps
+the current mode's index is loaded a second time, as in retail. Retail keeps
 the display-mode table in a register meanwhile; two reads through the
 `display` local would share one index load.
 
 ### Tick
 
 The inline `Dot` adds the z term last and multiplies b's components into
-a's, retail's order in both dot products
-([OVERLAY.md](OVERLAY.md#cameracpp-the-remaining-functions)).
+a's, retail's order in both dot products. Member expressions written out in
+place, in any term order, give the wrong x87 operand order.
 
 ### LookAt
 
 `up` is a reference for the x and y stores and the first cross product, while
 z is stored through the member: that gives the cross product's fld/fmul
-operand order ([OVERLAY.md](OVERLAY.md#cameracpp-the-remaining-functions)
-has the other forms' scores). The right vector is normalised through
+operand order (all three stores through the reference score 675/690, none
+659/690). The right vector is normalised through
 `CameraVec3Call`, a call of the out-of-line constructor
 ([VECTOR_CONSTRUCTORS.md](VECTOR_CONSTRUCTORS.md)).
 
@@ -82,8 +80,7 @@ outside Camera.cpp's range, so its place in the file is not known.
 
 ### SetViewport
 
-The width is stored before y, as retail does
-([OVERLAY.md](OVERLAY.md#cameracpp-the-remaining-functions)).
+The width is stored before y, as retail does.
 
 ### The vector constants
 
