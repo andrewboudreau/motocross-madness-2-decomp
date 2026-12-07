@@ -86,21 +86,21 @@ class MediaControlOpenBehaviorTests(unittest.TestCase):
                 return obj,CoffObject(obj)
             # Open lives in MediaControl.cpp; the candidate is a validation unit holding
             # it and the unit's GUID declarations, the aggregate the canonical unit.
-            canonical=ROOT/'src/reconstructed/MediaControl.cpp'
+            canonical=ROOT/'src/krusty2/MediaControl.cpp'
             text=canonical.read_text(encoding='latin-1')
             start=text.index('extern "C" const Guid CLSID_AMMultiMediaStream;')
             prelude=text[start:text.index('\n',text.index('#define TARGET()'))+1]
             unit=output/'MediaControlOpen.cpp'
             unit.write_text(standalone_source(canonical,['MediaControl::Open'],prelude),encoding='latin-1')
             candidate_path,candidate=compile_source(str(unit))
-            _,aggregate=compile_source('src/reconstructed/MediaControl.cpp')
+            _,aggregate=compile_source('src/krusty2/MediaControl.cpp')
             entry=candidate.find_symbol(SYMBOL)
             self.assertEqual(entry.function_size,646)
             self.assertEqual({s.name for s in candidate.symbols if s.storage_class==2 and s.section_number>0 and s.type==0x20},{SYMBOL})
             self.assertEqual({s.name for s in candidate.symbols if s.storage_class==2 and s.section_number==0},{*HELPERS,*GUIDS,*IMPORTS})
             self.assertFalse(any(s.name.startswith('.CRT') for s in candidate.sections))
             for coff in (candidate,aggregate):
-                report=compare(image,coff,SYMBOL,0x4a2560,646,ROOT/'src/reconstructed/MediaControl.bindings.json')
+                report=compare(image,coff,SYMBOL,0x4a2560,646,ROOT/'src/krusty2/MediaControl.bindings.json')
                 self.assertTrue(report['strict_exact'])
                 self.assertEqual(report['strict_match']['matching_positions'],646)
             def normalized(coff):
@@ -118,7 +118,7 @@ class MediaControlOpenBehaviorTests(unittest.TestCase):
             self.assertEqual(len(patches),4)
             # Use actual GUID providers, not test-only constants. The native
             # fixture checks all seven linked values against retail as well.
-            guid_path,guid_object=compile_source('src/reconstructed/DirectXGuids.cpp')
+            guid_path,guid_object=compile_source('src/krusty2/DirectXGuids.cpp')
             guid=guid_object.find_symbol('_IID_IDirectDrawSurface4')
             section=guid_object.section(guid.section_number)
             self.assertFalse(section.characteristics & 0x80000000)

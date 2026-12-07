@@ -361,7 +361,7 @@ Leads from the rules:
   not count (rule 6), so y alone is never stored directly. Accumulating all
   three through the pointer gives the load form for all three.
 - **SoultreePhysicsBaseObject slot 6 `0x0040b410`** (exact, in
-  src/reconstructed/SoultreeDrag.cpp). This was scheduling, not operand
+  src/krusty2/SoultreeDrag.cpp). This was scheduling, not operand
   form. Retail's budget `fsub` comes before the z load of the scaled copy.
   Building the product in a named temporary, charging the budget and then
   assigning (`Vec3 scaled = v * k; *budget -= c; drag = scaled;`) gives that

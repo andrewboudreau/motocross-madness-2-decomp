@@ -13,7 +13,7 @@ from tools.emu_cases.collision_model_vs_hull import close_hull, model_desc, writ
 
 RETAIL_VA = 0x00439820
 SYMBOL = '?SegmentTouchesObject@@YAHPBUCollisionVec3@@PAVCollisionObject@@PAU1@2@Z'
-SOURCE = 'src/krusty2/collision/CollisionObject.cpp'
+SOURCE = 'src/krusty2/CollisionObject.cpp'
 SEGMENT_TREE_QUERY = 0x00429e60
 PROBES = {0x0043995b: 'model', 0x00439b85: 'hull', 0x00439a60: 'model element query', 0x00439cb8: 'hull query'}
 

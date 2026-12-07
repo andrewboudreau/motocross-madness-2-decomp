@@ -8,11 +8,11 @@ The same readable C++ is retained while those two claims stay separate.
 Authentic VC6 SP3, profile `vc6_o2_ml`, reproduces all bytes for 48 cases
 (47 distinct retail address/extent pairs) in:
 
-- `src/krusty2/visibility/VisibilityQuadTree.cpp`: 16 cases.
-- `src/krusty2/effects/NormalDistribution.cpp`: 6 cases.
-- `src/krusty2/effects/Nulls.cpp`: 6 cases.
-- `src/krusty2/effects/Particles.cpp`: 6 cases.
-- `src/krusty2/motion/Spheres.cpp`: 14 cases.
+- `src/krusty2/VisibilityQuadTree.cpp`: 16 cases.
+- `src/krusty2/NormalDistribution.cpp`: 6 cases.
+- `src/krusty2/Nulls.cpp`: 6 cases.
+- `src/krusty2/Particles.cpp`: 6 cases.
+- `src/krusty2/Spheres.cpp`: 14 cases.
 
 Every relocation is resolved by the adjacent binding files; none is masked.
 NullManager and SphereManager both reproduce the shared 19-byte slot-8 body,
@@ -31,11 +31,11 @@ Reproduce only the reviewed slice after private-input setup:
 
 ```bash
 python tools/run_physics_samples.py --strict \
-  --source src/krusty2/visibility/VisibilityQuadTree.cpp \
-  --source src/krusty2/effects/NormalDistribution.cpp \
-  --source src/krusty2/effects/Nulls.cpp \
-  --source src/krusty2/effects/Particles.cpp \
-  --source src/krusty2/motion/Spheres.cpp \
+  --source src/krusty2/VisibilityQuadTree.cpp \
+  --source src/krusty2/NormalDistribution.cpp \
+  --source src/krusty2/Nulls.cpp \
+  --source src/krusty2/Particles.cpp \
+  --source src/krusty2/Spheres.cpp \
   --vc6-root "$VC6_ROOT" --exe "$MCM2_EXE"
 ```
 
@@ -102,13 +102,13 @@ agree with those functions' own reconstructions.
   PCCamera constructor `0x004bed80` with argument 1 and destroyed at exit by
   `0x004624d0` (`0x0052d2e0..0x0052d310`); the query timer `0x0068ab90`, a
   PeakHold of 5000 (`0x0052d320`/`0x0052d330`); the four vectors of
-  `src/krusty2/math/Math3D.h` (`0x0052fdc0..0x0052fefb`); and a second empty static
+  `src/krusty2/Math3D.h` (`0x0052fdc0..0x0052fefb`); and a second empty static
   (`0x0052f080`/`0x0052f090`). All 18 initializer functions are exact.
 
 ### VisibilityQuadTree matching notes
 
 - Traverse `0x0052d610` (3027 bytes) is exact only inside its unit. Compiled
-  alone, with only `src/krusty2/visibility/VisibilityQuadTree.h` or with the
+  alone, with only `src/krusty2/VisibilityQuadTree.h` or with the
   unit's includes, it is
   3022 bytes (2265 strict): VC6 cross-jumps the recursive-call tails of the
   near and far child, where retail keeps them apart. What in the rest of the
@@ -129,9 +129,9 @@ agree with those functions' own reconstructions.
 
 A further 41 cases pass strict VC6 SP3 comparison under the same profile:
 
-- `src/krusty2/shadow/D3DIMSoultreeShadow.cpp`: 16 cases, including the
+- `src/krusty2/D3DIMSoultreeShadow.cpp`: 16 cases, including the
   generated destructor core selected by its deleting wrapper.
-- `src/reconstructed/TerrainSupport.cpp`: 25 cases covering global camera/timer
+- `src/krusty2/TerrainSupport.cpp`: 25 cases covering global camera/timer
   initialization, owned-texture acquisition, and the height-range getter.
 
 These two sources have adjacent reviewed bindings. TerrainSupport is our slice
@@ -142,8 +142,8 @@ is unchanged in scope and is not included in this strict claim.
 
 ```bash
 python tools/run_physics_samples.py --strict \
-  --source src/krusty2/shadow/D3DIMSoultreeShadow.cpp \
-  --source src/reconstructed/TerrainSupport.cpp \
+  --source src/krusty2/D3DIMSoultreeShadow.cpp \
+  --source src/krusty2/TerrainSupport.cpp \
   --vc6-root "$VC6_ROOT" --exe "$MCM2_EXE"
 ```
 
@@ -178,13 +178,13 @@ evidence is in [ORIGINAL_UNITS.md](ORIGINAL_UNITS.md#physics-unit-evidence) and 
 binding evidence below the list. 169 cases pass strict VC6 SP3
 comparison:
 
-- `src/krusty2/collision/CollisionObject.cpp`: 44 of 61 targets.
-- `src/krusty2/vehicle/Vehicle.cpp`: 57 of 77 targets at promotion; see the
+- `src/krusty2/CollisionObject.cpp`: 44 of 61 targets.
+- `src/krusty2/Vehicle.cpp`: 57 of 77 targets at promotion; see the
   Vehicle/Bike round-out below for the current state (the shock pass `0x00529450` and
   the loader `0x00525e20` were added later).
-- `src/krusty2/vehicle/Bike.cpp`: 31 of 45 targets at promotion (`0x0040a520` added
+- `src/krusty2/Bike.cpp`: 31 of 45 targets at promotion (`0x0040a520` added
   later as a partial).
-- `src/krusty2/soultree/SoulTreePhysics.cpp`: 37 of 43 targets at promotion; see the
+- `src/krusty2/SoulTreePhysics.cpp`: 37 of 43 targets at promotion; see the
   SoulTreePhysics round-out below for the current state.
 
 Three targets are `expect: "masked"` because one called constructor or helper has no
@@ -201,9 +201,10 @@ the opposite order to retail's jump table.
 
 ```bash
 python tools/run_physics_samples.py --strict \
-  --root src/krusty2/collision \
-  --root src/krusty2/vehicle \
-  --root src/krusty2/soultree \
+  --source src/krusty2/CollisionObject.cpp \
+  --source src/krusty2/Vehicle.cpp \
+  --source src/krusty2/Bike.cpp \
+  --source src/krusty2/SoulTreePhysics.cpp \
   --vc6-root "$VC6_ROOT" --exe "$MCM2_EXE"
 ```
 
@@ -215,9 +216,9 @@ incomplete evidence, not byte mismatches.
 
 Two more sources pass strict comparison:
 
-- `src/krusty2/shadow/D3DIMSoultreeShadow.cpp` now passes 17 cases. Slot 14,
+- `src/krusty2/D3DIMSoultreeShadow.cpp` now passes 17 cases. Slot 14,
   `0x447540`, was added.
-- `src/krusty2/motion/D3DIMSoultreeMotnctrl.cpp` passes all 26 targets:
+- `src/krusty2/D3DIMSoultreeMotnctrl.cpp` passes all 26 targets:
   the D3DIMSoultreeCharacter methods and the four vector `$E` pairs, with
   `D3DIMSoultreeMotnctrl.bindings.json`.
   - Slot 2 `0x445fc0` reads the node table through a reference to the member.
@@ -233,8 +234,8 @@ identity is provisional.
 
 ```bash
 python tools/run_physics_samples.py --strict \
-  --source src/krusty2/shadow/D3DIMSoultreeShadow.cpp \
-  --source src/krusty2/motion/D3DIMSoultreeMotnctrl.cpp \
+  --source src/krusty2/D3DIMSoultreeShadow.cpp \
+  --source src/krusty2/D3DIMSoultreeMotnctrl.cpp \
   --vc6-root "$VC6_ROOT" --exe "$MCM2_EXE"
 ```
 
@@ -242,12 +243,12 @@ python tools/run_physics_samples.py --strict \
 
 Both units moved from `samples/physics/` to `src/krusty2/`:
 
-- `src/krusty2/motion/CollisionCharacter.cpp` (from `samples/physics/tire/`) passes
+- `src/krusty2/CollisionCharacter.cpp` (from `samples/physics/tire/`) passes
   all 11 targets of its extent `0x4318d0..0x431da0`.
-- `src/krusty2/constraint/ConstraintMethodCollisionModel.cpp` (from
+- `src/krusty2/ConstraintMethodCollisionModel.cpp` (from
   `samples/physics/constraint/`) passes 19 targets: the
   unit's methods, callback and `$E` set, plus the shared bare `ret` `0x44d710`
-  that the removed duplicate `src/krusty2/constraint/ConstraintMethodCollisionModel.cpp`
+  that the removed duplicate `src/krusty2/ConstraintMethodCollisionModel.cpp`
   registered. Slot 11 `0x43ba70` is exact with the refresh and the push-out as
   two `if` statements, the probe-loop locals declared in the ground-query block
   and parenthesised offset products.
@@ -257,8 +258,8 @@ Both units moved from `samples/physics/` to `src/krusty2/`:
 
 ```bash
 python tools/run_physics_samples.py --strict \
-  --source src/krusty2/motion/CollisionCharacter.cpp \
-  --source src/krusty2/constraint/ConstraintMethodCollisionModel.cpp \
+  --source src/krusty2/CollisionCharacter.cpp \
+  --source src/krusty2/ConstraintMethodCollisionModel.cpp \
   --vc6-root "$VC6_ROOT" --exe "$MCM2_EXE"
 ```
 
@@ -307,29 +308,28 @@ The status comment at the function says what still differs (2515/2619).
 Both units moved from `samples/physics/` to `src/krusty2/`; every function of their
 extents is exact, a near miss or excluded:
 
-- `src/krusty2/collision/CollisionPoint.cpp` (with `CollisionPointCtor.h`, extent
+- `src/krusty2/CollisionPoint.cpp` (with `CollisionPointCtor.h`, extent
   `0x43a1e0..0x43b320`) passes 17 targets. New: UpdateRelativeMotion `0x43a640`
   (header-shaped inline helpers whose constructor calls go out of line under the
   inline budget), CollisionRejectFrom `0x43b190` (moved from
-  `src/reconstructed/CollisionVectorHelpers.cpp`) and slot 1 `0x43b240`. The
-  sphere tests `0x43a1e0`/`0x43a270` stay exact in `src/reconstructed/CollisionQueries.cpp`
+  `src/krusty2/CollisionVectorHelpers.cpp`) and slot 1 `0x43b240`. The
+  sphere tests `0x43a1e0`/`0x43a270` stay exact in `src/krusty2/CollisionQueries.cpp`
   (unit open). The contact merge `0x43aa30` is exact here too (its loop adds y through a
   pointer to the sum, so only y takes the load form in the mean, rule 6 of
   `docs/VC6_PATTERN_CORPUS.md`). The refresh `0x43ad80` (formerly `CollisionContactUpdate.cpp`)
   is exact here too (the single contact's sum goes through InlineSum's constructor return).
-- `src/krusty2/shadow/ProjectedShadow.cpp` (extent `0x4da570..0x4dc610`) passes 21
+- `src/krusty2/ProjectedShadow.cpp` (extent `0x4da570..0x4dc610`) passes 21
   targets. New: SetLight `0x4dae50`, whose mode is the third argument (the callers push
   it first). Init, ComputeBounds and Present are near misses in
-  `src/krusty2/shadow/ProjectedShadow.cpp`; RenderShadow `0x4db8c0` and
+  `src/krusty2/ProjectedShadow.cpp`; RenderShadow `0x4db8c0` and
   TintCasterVertices `0x4dc2b0` round with retail's inline-asm `fistp` helper
   `FloatToIntFistp` ([INLINE_ASM_FLOATTOINT](INLINE_ASM_FLOATTOINT.md)) and stay partial; the runner and the game
   build compile them the same way, with no extra flag. Slot 23 is the folded stub `0x4dc4c0`, registered with Terrain.cpp.
 
 ```bash
 python tools/run_physics_samples.py --strict \
-  --source src/krusty2/collision/CollisionPoint.cpp \
-  --source src/krusty2/shadow/ProjectedShadow.cpp \
-  --source src/krusty2/shadow/ProjectedShadow.cpp \
+  --source src/krusty2/CollisionPoint.cpp \
+  --source src/krusty2/ProjectedShadow.cpp \
   --vc6-root "$VC6_ROOT" --exe "$MCM2_EXE"
 ```
 
@@ -358,7 +358,7 @@ These shapes reproduce retail; the original text is unknown (tier 3).
   ([VC6_INLINE_BUDGET.md](VC6_INLINE_BUDGET.md)).
 - CollisionPoint slot 1 `0x0043b240` returns its product through an inline
   three-float constructor (`CollisionPointVec3`); with the member-store
-  `operator*` of `src/krusty2/collision/CollisionTypes.h`, VC6 issues the y
+  `operator*` of `src/krusty2/CollisionTypes.h`, VC6 issues the y
   copy store before the z `fstp`.
 - CollisionRejectFrom `0x0043b190` sums its dot product as
   `a.x*b.x + (a.y*b.y) + a.z*b.z`: retail emits y, x, z with `b.y` loaded
@@ -381,8 +381,8 @@ These shapes reproduce retail; the original text is unknown (tier 3).
 
 ## Wave-8 promoted slice
 
-`src/krusty2/soultree/SoultreeQuadTreeRenderer.cpp` (8 cases, moved from
-`samples/physics/soultree_base/`) and `src/krusty2/gravity/SelectiveGravityModel.cpp`
+`src/krusty2/SoultreeQuadTreeRenderer.cpp` (8 cases, moved from
+`samples/physics/soultree_base/`) and `src/krusty2/SelectiveGravityModel.cpp`
 (15 cases) pass strict comparison.
 - SelectiveGravityModel's slot 11 needs `Vec3(0,-1,0) * (b->mass * gravity)`.
 - Its SetGravity is an inline virtual, which places it after the `$E` code
@@ -392,8 +392,8 @@ These shapes reproduce retail; the original text is unknown (tier 3).
 
 ```bash
 python tools/run_physics_samples.py --strict \
-  --source src/krusty2/gravity/SelectiveGravityModel.cpp \
-  --source src/krusty2/soultree/SoultreeQuadTreeRenderer.cpp \
+  --source src/krusty2/SelectiveGravityModel.cpp \
+  --source src/krusty2/SoultreeQuadTreeRenderer.cpp \
   --vc6-root "$VC6_ROOT" --exe "$MCM2_EXE"
 ```
 
@@ -401,7 +401,7 @@ This run reports `23/23 strict exact`.
 
 ## Wave-9 BikeAI slice
 
-`src/krusty2/vehicle/BikeAI.cpp` passes 24 strict cases:
+`src/krusty2/BikeAI.cpp` passes 24 strict cases:
 - the filter-static and five empty `$E` pairs;
 - the Math3D kVec3 `$E` set;
 - the Vec3 normalize `0x40d120`;
@@ -439,10 +439,10 @@ operators reproduce this pattern call for call (one site differs). The budget is
 consumed per inline expansion, so source forms before a switch-over point move
 it. `0x413200` and `0x414370` are KrustyBike members placed in BikeAI.cpp's code
 (the first reads and writes the file-static filter `0x577ac0`, the second holds the
-unit's `__FILE__` xrefs); they use the promoted `src/krusty2/vehicle/KrustyBike.h`.
+unit's `__FILE__` xrefs); they use the promoted `src/krusty2/KrustyBike.h`.
 
 ```bash
-python tools/run_physics_samples.py --strict   --source src/krusty2/vehicle/BikeAI.cpp   --vc6-root "$VC6_ROOT" --exe "$MCM2_EXE"
+python tools/run_physics_samples.py --strict   --source src/krusty2/BikeAI.cpp   --vc6-root "$VC6_ROOT" --exe "$MCM2_EXE"
 ```
 
 The run reports `26/30 strict exact`; the four near misses are registered as partial.
@@ -451,13 +451,13 @@ The run reports `26/30 strict exact`; the four near misses are registered as par
 
 Two units are promoted and pass strict comparison.
 
-**`src/krusty2/soultree/soultree.cpp`** (SoultreeObject,
+**`src/krusty2/soultree.cpp`** (SoultreeObject,
 `0x004fb2b0..0x004fefd8`) passes 60 cases, including the former 78.7%
 partial `UpdateWorldMatrix`, LocalToWorldPoint `0x004fd660` (moved from the helpers
 samples), WorldToLocalPoint `0x004fd7f0` (its rigid inverse reads the translation
 into scalars z, y, x first) and GetMatrixIn `0x004fca80` (the translation delta is
 rotated into itself through a by-value inline helper, so VC6 copies it as retail does).
-- `core/SoultreeObject.h` gives the real QuadTreeObject + GameObject bases
+- `SoultreeObject.h` gives the real QuadTreeObject + GameObject bases
   only when `SOULTREE_OBJECT_WITH_BASES` is defined. Other physics code
   keeps the flat view.
 - `SetAxes`'s seventh argument is an int.
@@ -467,7 +467,7 @@ rotated into itself through a by-value inline helper, so VC6 copies it as retail
   soultree.cpp once its cross products parenthesise the first product
   (VC6_OPERAND_ORDER.md section 3).
 
-**`src/krusty2/bvh/BoundingBoxTreeQuery.cpp`** (an unattested unit,
+**`src/krusty2/BoundingBoxTreeQuery.cpp`** (an unattested unit,
 `0x00424690..0x0042ad2f`) passes 43 of 48 cases:
 - its 18 `$E` (the kVec3 set and five empty statics);
 - the segment and sphere box tests;
@@ -483,10 +483,13 @@ Dot products need `z*z + (x*x + y*y)`. The five near misses sit in the unit in r
 order ([BOUNDINGBOXTREEQUERY.md](BOUNDINGBOXTREEQUERY.md)).
 
 ```bash
-python tools/run_physics_samples.py --strict --root src/krusty2/soultree \
+python tools/run_physics_samples.py --strict \
+  --source src/krusty2/SoulTreePhysics.cpp \
+  --source src/krusty2/SoultreeQuadTreeRenderer.cpp \
+  --source src/krusty2/soultree.cpp \
   --vc6-root "$VC6_ROOT" --exe "$MCM2_EXE"
 python tools/run_physics_samples.py --strict \
-  --source src/krusty2/bvh/BoundingBoxTreeQuery.cpp \
+  --source src/krusty2/BoundingBoxTreeQuery.cpp \
   --vc6-root "$VC6_ROOT" --exe "$MCM2_EXE"
 ```
 
@@ -603,7 +606,7 @@ Large functions of the two units (all registered in `src/krusty2/targets.json`):
   negative projection) or `wheelRadius * wheelForwardAxis` (Tire +0x274, +0x20c) while airborne, normalised and projected on
   the wheel frame's axis into the integrator `steerTorque` (+0x61c); the integrator's length, signed
   by that axis, is the steer angle unless 0.785 rad is reached.  The out-of-line call views
-  (`Vec3SubtractCall`, `Vec3ScaleCall`, `Vec3DotCall`, math/Math3D.h) give retail's temp-then-copy shape; what
+  (`Vec3SubtractCall`, `Vec3ScaleCall`, `Vec3DotCall`, Math3D.h) give retail's temp-then-copy shape; what
   remains is the local slot layout (retail: result 0xc, len 0x10, cross temp 0x14, offset
   0x20, torque 0x2c, base 0x38, temps 0x44, unmoved by declaration order), `frontWheel` in
   eax and the constant 2 of the state stores kept in edi.
@@ -644,7 +647,11 @@ Large functions of the two units (all registered in `src/krusty2/targets.json`):
   view calls it).
 
 ```bash
-python tools/run_physics_samples.py --strict --root src/krusty2/vehicle \
+python tools/run_physics_samples.py --strict \
+  --source src/krusty2/Vehicle.cpp \
+  --source src/krusty2/Bike.cpp \
+  --source src/krusty2/KrustyBike.cpp \
+  --source src/krusty2/BikeAI.cpp \
   --vc6-root "$VC6_ROOT" --exe "$MCM2_EXE"
 ```
 
@@ -659,7 +666,7 @@ Strict exact under `vc6_o2_ml` with `SoulTreePhysics.bindings.json`:
 - The GameObject slot 10 override `0x005036f0` was `masked` only because the contact
   refresh it calls had no binding; `SoultreeRefreshContacts` is `0x0043ad80`
   (exact in CollisionPoint.cpp) and the target is strict exact.
-- SoultreePhysicsObject (`soultree/SoultreePhysicsObject.h`, formerly a collision sample
+- SoultreePhysicsObject (`SoultreePhysicsObject.h`, formerly a collision sample
   header): ctor `0x005037c0` (`GameObject(1)`, `SoultreePhysicsBaseObject(flags)`,
   `D3DIMSoultreeObject(flags)`, then `sceneNode = this` converted to the D3DIM subobject),
   dtor core `0x005038d0` (empty body), GameObject slot 10 `0x00503c50`
@@ -705,13 +712,13 @@ Still partial in SoulTreePhysics.cpp:
 - Slot 4 `0x005013d0`: retail loads the a3 component first in all six products of the
   first cross product; VC6 loads a4 first in the term it evaluates second (87.5%).
 - SteeringControl::SetAxisFromPoints `0x00504d30` is now strict exact in
-  src/krusty2/motion/SteeringControl.cpp: a per-component difference with y and z read
+  src/krusty2/SteeringControl.cpp: a per-component difference with y and z read
   through copies taken after the inverse length keeps `d.x` on the x87 stack across the
   scale (`fld st(0); fmul st(3)`) like retail; see
   [the behavior review](STEERING_AXIS_FROM_POINTS.md).
 
 ```bash
-python tools/run_physics_samples.py --strict --source src/krusty2/soultree/SoulTreePhysics.cpp \
+python tools/run_physics_samples.py --strict --source src/krusty2/SoulTreePhysics.cpp \
   --vc6-root "$VC6_ROOT" --exe "$MCM2_EXE"
 ```
 
@@ -849,11 +856,11 @@ Strict exact with the units' existing sources (registration pending):
 ## KrustyBike and Tire with bindings
 
 KrustyBike.cpp is promoted: its 78 exact targets and its 6 near misses are in
-`src/krusty2/vehicle/KrustyBike.cpp` in retail order, each near miss with a
+`src/krusty2/KrustyBike.cpp` in retail order, each near miss with a
 `// Not exact (...)` note (bindings `KrustyBike.bindings.json`, entries in
 `src/krusty2/targets.json`). PickTrick `0x0048d780` (now exact) and slot 89
 `0x0048e3e0` (a near miss) moved in from their samples and
-round with the inline-asm fistp helper, so the unit needs no `/QIfist`. `src/krusty2/tire/Tire.bindings.json` resolves every relocation of the
+round with the inline-asm fistp helper, so the unit needs no `/QIfist`. `src/krusty2/Tire.bindings.json` resolves every relocation of the
 Tire unit's exact targets (promoted from `samples/physics/tire/`):
 
 - KrustyBike.cpp: the 56 exact targets of the first slice, plus the `.CRT$XCU` 155-158
@@ -908,7 +915,7 @@ Tire unit's exact targets (promoted from `samples/physics/tire/`):
   update) is a partial: calls, frame and constants match; branch cross-jumping,
   the trick-chain switch tails and one else block's placement differ. The loader `0x0048fc80` (5.4 KB, 31 argument
   dwords) is exact and the network update `0x00493660` (8.5 KB) is a partial.
-- TerrainShadow.cpp (`src/reconstructed/TerrainShadow.cpp`, every function in
+- TerrainShadow.cpp (`src/krusty2/TerrainShadow.cpp`, every function in
   retail order; its physics rows are in `src/krusty2/targets.json`): slot 14
   `0x0050a1a0` is exact (D3DIMSoultreeShadow slot 14's draw of the +0x34 vertices
   without the world matrix); it, the constructor, Attach, slot 28, slot 29 and the
@@ -927,8 +934,8 @@ Check:
 
 ```bash
 python tools/run_physics_samples.py --strict \
-  --source src/krusty2/vehicle/KrustyBike.cpp \
-  --source src/krusty2/tire/Tire.cpp \
+  --source src/krusty2/KrustyBike.cpp \
+  --source src/krusty2/Tire.cpp \
   --vc6-root "$VC6_ROOT" --exe "$MCM2_EXE"
 ```
 

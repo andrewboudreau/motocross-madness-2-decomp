@@ -4,13 +4,13 @@
 #include <string.h>
 #include <float.h>
 #include <new>
-#include "../../src/reconstructed/ResourceManager.h"
+#include "../../src/krusty2/ResourceManager.h"
 #include <stddef.h>
-#include "../../src/reconstructed/FollowCamera.h"
-#include "../../src/reconstructed/KrustyBikeCamera.h"
-#include "../../src/reconstructed/FileStream.h"
-#include "../../src/reconstructed/DebugAlloc.h"
-#include "../../src/krusty2/math/Vec3.h"
+#include "../../src/krusty2/FollowCamera.h"
+#include "../../src/krusty2/KrustyBikeCamera.h"
+#include "../../src/krusty2/FileStream.h"
+#include "../../src/krusty2/DebugAlloc.h"
+#include "../../src/krusty2/Vec3.h"
 extern "C" void __cdecl __CxxFrameHandler();
 Vec3 Vec3Normalize(const Vec3&);
 Vec3 CrossProductCall(const Vec3&,const Vec3&);

@@ -21,12 +21,12 @@ from tools.match import compare
 from tools.run_calibration import CASES
 
 ROOT = Path(__file__).resolve().parents[1]
-MODEL = 'src/reconstructed/D3DIMSoulTree.cpp'
-NODE = 'src/krusty2/soultree/soultree.cpp'
-SOURCES = ('src/krusty2/vehicle/Bike.cpp', 'src/krusty2/vehicle/Vehicle.cpp',
-    'src/krusty2/vehicle/KrustyBike.cpp', 'src/reconstructed/bikerace.cpp',
-    'src/reconstructed/krustyui.cpp', 'src/reconstructed/SceneManager.cpp',
-    'src/krusty2/soultree/SoulTreePhysics.cpp',
+MODEL = 'src/krusty2/D3DIMSoulTree.cpp'
+NODE = 'src/krusty2/soultree.cpp'
+SOURCES = ('src/krusty2/Bike.cpp', 'src/krusty2/Vehicle.cpp',
+    'src/krusty2/KrustyBike.cpp', 'src/krusty2/bikerace.cpp',
+    'src/krusty2/krustyui.cpp', 'src/krusty2/SceneManager.cpp',
+    'src/krusty2/SoulTreePhysics.cpp',
     MODEL, NODE)
 PROVIDERS = (
     ('SetUseLighting', 'int value', 0x4444c0, 23),

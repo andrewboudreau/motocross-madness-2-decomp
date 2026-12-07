@@ -241,7 +241,7 @@ class RetailUnitLayoutTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp) / 'report.json'
             with contextlib.redirect_stdout(io.StringIO()):
-                code = unit_layout.main(['--source', str(ROOT / 'src/reconstructed' / name), '--exe', MCM2_EXE,
+                code = unit_layout.main(['--source', str(ROOT / 'src/krusty2' / name), '--exe', MCM2_EXE,
                                          '--start', 'auto', '--text-x-start', 'auto', '--xdata-start', 'auto',
                                          '--vc6-root', VC6_ROOT, '--json', str(out), *extra])
             return code, json.loads(out.read_text())

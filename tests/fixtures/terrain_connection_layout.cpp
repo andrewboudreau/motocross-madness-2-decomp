@@ -1,9 +1,9 @@
-#include "../../src/krusty2/broadphase/Terrain.h"
-#include "../../src/reconstructed/Grid1.h"
-#include "../../src/reconstructed/TrackOverlay.h"
-#include "../../src/reconstructed/FileStream.h"
-#include "../../src/reconstructed/Quantize.h"
-#include "../../src/reconstructed/Gridbase.h"
+#include "../../src/krusty2/Terrain.h"
+#include "../../src/krusty2/Grid1.h"
+#include "../../src/krusty2/TrackOverlay.h"
+#include "../../src/krusty2/FileStream.h"
+#include "../../src/krusty2/Quantize.h"
+#include "../../src/krusty2/Gridbase.h"
 #include <stddef.h>
 
 // Only the selected call boundary is shared; partial views remain distinct.

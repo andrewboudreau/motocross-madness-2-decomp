@@ -1,12 +1,12 @@
-#include "../../src/krusty2/broadphase/Terrain.h"
+#include "../../src/krusty2/Terrain.h"
 #include <stddef.h>
 
 // Compile the two unrelated consumer views separately: their visibility
 // globals still use distinct provisional declarations.
 #ifdef CHECK_ECO
-#include "../../src/reconstructed/EcoSystem.h"
+#include "../../src/krusty2/EcoSystem.h"
 #else
-#include "../../src/reconstructed/FollowCamera.h"
+#include "../../src/krusty2/FollowCamera.h"
 typedef char VectorSize[sizeof(Vector3) == 12 && sizeof(Vec3) == 12 ? 1 : -1];
 typedef char VectorX[offsetof(Vector3, x) == 0 && offsetof(Vec3, x) == 0 ? 1 : -1];
 typedef char VectorY[offsetof(Vector3, y) == 4 && offsetof(Vec3, y) == 4 ? 1 : -1];

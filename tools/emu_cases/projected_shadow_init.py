@@ -1,7 +1,7 @@
 """ProjectedShadow::Init 0x004da7b0, the shadow's setup from the device capabilities
 (tools/emu_diff.py case, call-record/replay mode).
 
-The linked body is src/krusty2/shadow/ProjectedShadow.cpp (reached from the
+The linked body is src/krusty2/ProjectedShadow.cpp (reached from the
 quarry loader's direct ProjectedShadow::Init call). The render target (this+0x18, set before
 the call; GameObject::SetRenderContext is logged) carries the capability words +0x1b0/+0x1b4/
 +0x1bc, a display whose driver name (+0x4bc, up to 0xe0 characters, the query buffer being 0x100) feeds the
@@ -17,7 +17,7 @@ import random
 
 RETAIL_VA = 0x004da7b0
 SYMBOL = '?Init@ProjectedShadow@@QAEPAV1@PAVPCRenderTarget@@PAVTextureMapManager@@@Z'
-SOURCE = 'src/krusty2/shadow/ProjectedShadow.cpp'
+SOURCE = 'src/krusty2/ProjectedShadow.cpp'
 PROBES = {0x004da82e: 'dest colour', 0x004da89c: 'caps 0x800', 0x004da8f1: 'format 0x613',
           0x004daa5b: 'camera ok', 0x004daacd: 'format fail', 0x004daad6: 'release'}
 

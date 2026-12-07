@@ -9,7 +9,7 @@ from tools.emu_cases.collision_hull_vs_hull import near, rigid
 
 RETAIL_VA = 0x00432260
 SYMBOL = '?CollisionRelativeFrame@@YAXPAUMatrix4@@PBU1@11@Z'
-SOURCE = 'src/krusty2/collision/CollisionObject.cpp'
+SOURCE = 'src/krusty2/CollisionObject.cpp'
 
 
 def cases(rng, n):

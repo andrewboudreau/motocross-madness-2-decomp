@@ -1,6 +1,6 @@
 """LightManager::LightVertices 0x0049e4a0 and its three workers (tools/emu_diff.py case).
 
-Linked from src/reconstructed/LightEmitter.cpp. The workers LightAny 0x0049e6b0, LightOne
+Linked from src/krusty2/LightEmitter.cpp. The workers LightAny 0x0049e6b0, LightOne
 0x0049f1c0 and LightAmbientPlusOne 0x0049f8d0 are kept from the object (PREFER_OBJECT), so
 the candidate run is the whole lighting block and the retail run is retail's four bodies. The LightManager
 (ECX) holds the light count (+0x2c), light pointers (+0x30), the three per-vertex term
@@ -23,7 +23,7 @@ import struct
 
 RETAIL_VA = 0x0049e4a0
 SYMBOL = '?LightVertices@LightManager@@QAEXPAXH00H0@Z'
-SOURCE = 'src/reconstructed/LightEmitter.cpp'
+SOURCE = 'src/krusty2/LightEmitter.cpp'
 PREFER_OBJECT = {
     '?LightAny@LightManager@@AAEXPBUMatrix4@@HPAX1H@Z',
     '?LightOne@LightManager@@AAEXPBUMatrix4@@HPAX1H@Z',

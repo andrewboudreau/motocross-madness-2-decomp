@@ -4,8 +4,8 @@
 #include <stdlib.h>
 #include <string.h>
 #include <math.h>
-#include "math/Math3D.h"
-#include "../../src/reconstructed/MatrixUtil.h"
+#include "Math3D.h"
+#include "../../src/krusty2/MatrixUtil.h"
 
 typedef char VectorBytes[(sizeof(Vector3) == 12 && sizeof(Vec3) == 12) ? 1 : -1];
 typedef char VectorOffsets[(offsetof(Vector3,x)==0 && offsetof(Vector3,y)==4 && offsetof(Vector3,z)==8) ? 1 : -1];

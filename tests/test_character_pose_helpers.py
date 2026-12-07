@@ -64,7 +64,7 @@ class CharacterPoseHelperTests(unittest.TestCase):
             playback.write_text(playback_source())
             pose = output / 'InterpolatePose.cpp'
             pose.write_text(pose_helper_source())
-            for source in (playback, pose, 'src/reconstructed/VectorCalls.cpp', 'tests/fixtures/character_pose_compare.cpp'):
+            for source in (playback, pose, 'src/krusty2/VectorCalls.cpp', 'tests/fixtures/character_pose_compare.cpp'):
                 obj = output / (Path(source).stem + '.obj')
                 result = subprocess.run([sys.executable, str(ROOT / 'tools/compile.py'), str(ROOT / source),
                     '-o', str(obj), '--vc6-root', str(compiler), '--profile', 'vc6_o2_mt',

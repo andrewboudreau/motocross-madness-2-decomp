@@ -8,10 +8,10 @@
 #include <string.h>
 #include <stddef.h>
 #include <float.h>
-#include "collision/CollisionPoint.h"
-#include "vehicle/Bike.h"
-#include "tire/Tire.h"
-#include "soultree/SoultreePhysicsContact.h"
+#include "CollisionPoint.h"
+#include "Bike.h"
+#include "Tire.h"
+#include "SoultreePhysicsContact.h"
 
 typedef char ContactSize[sizeof(CollisionPoint) == 0xc4 ? 1 : -1];
 typedef char Vectors[sizeof(Vec3) == 12 && sizeof(CollisionVec3) == 12 &&

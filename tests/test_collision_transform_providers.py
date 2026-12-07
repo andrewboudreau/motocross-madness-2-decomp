@@ -32,9 +32,9 @@ class CollisionTransformProviders(unittest.TestCase):
                 self.assertEqual(call[0],0xe8)
                 self.assertEqual(site+5+struct.unpack('<i',call[1:])[0],target)
         sources = {
-            'CollisionTransforms':'src/reconstructed/CollisionTransforms.cpp',
-            'CollisionObject':'src/krusty2/collision/CollisionObject.cpp',
-            'BoundingBoxTreeQuery':'src/krusty2/bvh/BoundingBoxTreeQuery.cpp',
+            'CollisionTransforms':'src/krusty2/CollisionTransforms.cpp',
+            'CollisionObject':'src/krusty2/CollisionObject.cpp',
+            'BoundingBoxTreeQuery':'src/krusty2/BoundingBoxTreeQuery.cpp',
         }
         with tempfile.TemporaryDirectory(prefix='mcm2-transforms-') as tmp:
             objects = {}

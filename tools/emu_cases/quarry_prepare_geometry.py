@@ -8,7 +8,7 @@ sun R/G/B, ambient R/G/B) within its range, writes the fog parameters back
 (Fog::SetParameters 0x004627a0), the sun and ambient colours (Light::SetColor 0x0049e020)
 and tells the ecosystem (0x0045a9a0). It then titles the page with the fog kind and prints
 the fog and light figures (DebugOverlay Title 0x00447fa0 / Print 0x00447f40) and highlights
-the row (0x00448000). The linked body is src/reconstructed/QuarryStuntEvent.cpp's.
+the row (0x00448000). The linked body is src/krusty2/QuarryStuntEvent.cpp's.
 
 Offsets from retail: this +0x48 ecosystem, +0x80 sun light, +0x84 ambient light, +0x88 fog;
 light +0x34..+0x40 r, g, b, a (PackedColor 0x0049dfd0), +0xa8 the packed colour SetColor
@@ -27,7 +27,7 @@ import struct
 
 RETAIL_VA = 0x004e14a0
 SYMBOL = '?PrepareGeometry@BaseQuarryEvent@@UAEHXZ'
-SOURCE = 'src/reconstructed/QuarryStuntEvent.cpp'
+SOURCE = 'src/krusty2/QuarryStuntEvent.cpp'
 TRACK_GAME, DEBUG_PAGE, DEBUG_ROW, CFLTCVT_TAB = 0x0056e26c, 0x00572150, 0x00689bbc, 0x00575e80
 BINDINGS = {'_s_DebugPage': DEBUG_PAGE, '_s_DebugRow': DEBUG_ROW}
 PROBES = {0x004e14d3: 'new page', 0x004e153a: 'no key', 0x004e1584: 'no fog', 0x004e15d2: 'visibility clamp 1',

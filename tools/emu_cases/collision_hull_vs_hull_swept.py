@@ -10,7 +10,7 @@ from tools.emu_cases.collision_hull_vs_hull import (hull_desc, query_desc, stub_
 
 RETAIL_VA = 0x00436af0
 SYMBOL = '?HullVsHullSwept@CollisionObject@@QAEHPAUCollisionHullBody@@0PAUCollisionSweepQuery@@@Z'
-SOURCE = 'src/krusty2/collision/CollisionObject.cpp'
+SOURCE = 'src/krusty2/CollisionObject.cpp'
 
 
 def cases(rng, n):

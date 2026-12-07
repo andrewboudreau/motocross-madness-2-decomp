@@ -8,9 +8,9 @@
     "?ProjectPoint@OverlayVisibilityClipperView@@QAEHPAVCamera@@PBXPBUVector3@@PAU3@PAM@Z": "?ProjectPoint@VisibilityClipper@@QAEHPBVCamera@@PBUVisibilityMatrix@@PBUVisibilityBoxVec@@PAU4@PAI@Z"
   },
   "objects": [
-    "src/reconstructed/cubedraw.cpp",
-    "src/reconstructed/FollowCam.cpp",
-    "src/reconstructed/TrackOverlay.cpp",
-    "src/krusty2/visibility/VisibilityQuadTree.cpp"
+    "src/krusty2/cubedraw.cpp",
+    "src/krusty2/FollowCam.cpp",
+    "src/krusty2/TrackOverlay.cpp",
+    "src/krusty2/VisibilityQuadTree.cpp"
   ]
 }

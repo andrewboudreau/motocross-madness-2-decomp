@@ -2,7 +2,7 @@
 
 The literal `__FILE__` `D:\aardvark\VC\krusty2\TrackRecord.cpp`
 (`0x0057536c`) is referenced by `0x0051ef30`, `0x0051ff40` and
-`0x0051ffe0`. Canonical source is `src/reconstructed/TrackRecord.h`,
+`0x0051ffe0`. Canonical source is `src/krusty2/TrackRecord.h`,
 `TrackRecordDlg.h` and `TrackRecord.cpp`. The table methods (`Clear`,
 `Read`, `Write`, `AddRacer`) and dialog helpers (`LabelTabs`, `ShowTab`,
 `FillLists`) are named after their bodies; other names are provisional.

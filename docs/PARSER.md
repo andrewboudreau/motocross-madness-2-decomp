@@ -1,6 +1,6 @@
 # Parser.cpp tag/value reader
 
-`src/reconstructed/Parser.h` / `Parser.cpp` reconstruct
+`src/krusty2/Parser.h` / `Parser.cpp` reconstruct
 `D:\aardvark\VC\krusty2\Parser.cpp`, `0x004b8470..0x004b89f5`. Under
 `vc6_o2_mt`, all 14 functions match exactly with every relocation bound
 (14 calibration cases).
@@ -74,12 +74,12 @@ unused in retail. Its type is inferred from the `ret 8`.
 ## Reproduce
 
 ```bash
-python tools/compile.py src/reconstructed/Parser.cpp -o work/parser.obj \
+python tools/compile.py src/krusty2/Parser.cpp -o work/parser.obj \
   --vc6-root "$VC6_ROOT" --profile vc6_o2_mt
 python tools/match.py --exe work/game/mcm2.exe --target-va 0x004b8510 \
   --target-size 209 --obj work/parser.obj \
   --symbol '?Append@ParserList@@QAEJPBD0@Z' \
-  --bindings src/reconstructed/Parser.bindings.json --json
+  --bindings src/krusty2/Parser.bindings.json --json
 python tools/run_calibration.py --compiler vc6 --profile vc6_o2_mt \
   --vc6-root "$VC6_ROOT" --exe work/game/mcm2.exe --jobs 8
 ```

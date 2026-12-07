@@ -17,8 +17,8 @@ from mcm2tool.resolved_match import match_object
 from tools.match import compare
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCES = ('src/krusty2/vehicle/Bike.cpp', 'src/krusty2/vehicle/KrustyBike.cpp',
-           'src/krusty2/soultree/soultree.cpp')
+SOURCES = ('src/krusty2/Bike.cpp', 'src/krusty2/KrustyBike.cpp',
+           'src/krusty2/soultree.cpp')
 FIND = '?FindByName@SoultreeObject@@QAEPAV1@PBD@Z'
 BOUNDS = '?GetSubtreeBounds@SoultreeObject@@QAEXPAUVec3@@0@Z'
 MATRIX = '?SetMatrixIn@SoultreeObject@@QAEXPAV1@PAUMatrix4@@@Z'
@@ -26,19 +26,19 @@ MATRIX = '?SetMatrixIn@SoultreeObject@@QAEXPAV1@PAUMatrix4@@@Z'
 # in tests/pins.json as resolved:SOURCE:0xVA. They preserve existing nonexact
 # bodies, not establish retail byte identity.
 PARTIAL = [
-    ('src/krusty2/vehicle/Bike.cpp', 'ApplyCollisionEvent@Bike', 4215184, 2874),
-    ('src/krusty2/vehicle/Bike.cpp', 'DistributeContactForce@Bike', 4219072, 1678),
-    ('src/krusty2/vehicle/Bike.cpp', 'SelectRiderPose@Bike', 4221664, 2396),
-    ('src/krusty2/vehicle/Bike.cpp', 'UpdateRiderPose@Bike', 4224064, 485),
-    ('src/krusty2/vehicle/Bike.cpp', 'ComputeSlideAngle@Bike', 4243456, 1015),
-    ('src/krusty2/vehicle/Bike.cpp', 'IntegrateSteerTorque@Bike', 4236576, 2272),
-    ('src/krusty2/vehicle/Bike.cpp', 'LoadBike@Bike', 4225472, 6745),
-    ('src/krusty2/soultree/soultree.cpp', 'SetMatrixIn', 5224640, 1096),
-    ('src/krusty2/vehicle/KrustyBike.cpp', 'IsSpeedGainBelowLimit@KrustyBike', 4790688, 229),
-    ('src/krusty2/vehicle/KrustyBike.cpp', 'FindPlacement@KrustyBike', 4791568, 1296),
-    ('src/krusty2/vehicle/KrustyBike.cpp', 'SendStateDelta@KrustyBike', 4795088, 2315),
-    ('src/krusty2/vehicle/KrustyBike.cpp', 'InterpolateNetworkState@KrustyBike', 4798048, 8545),
-    ('src/krusty2/vehicle/KrustyBike.cpp', 'UpdateRiderPose@KrustyBike', 4779680, 2920),
+    ('src/krusty2/Bike.cpp', 'ApplyCollisionEvent@Bike', 4215184, 2874),
+    ('src/krusty2/Bike.cpp', 'DistributeContactForce@Bike', 4219072, 1678),
+    ('src/krusty2/Bike.cpp', 'SelectRiderPose@Bike', 4221664, 2396),
+    ('src/krusty2/Bike.cpp', 'UpdateRiderPose@Bike', 4224064, 485),
+    ('src/krusty2/Bike.cpp', 'ComputeSlideAngle@Bike', 4243456, 1015),
+    ('src/krusty2/Bike.cpp', 'IntegrateSteerTorque@Bike', 4236576, 2272),
+    ('src/krusty2/Bike.cpp', 'LoadBike@Bike', 4225472, 6745),
+    ('src/krusty2/soultree.cpp', 'SetMatrixIn', 5224640, 1096),
+    ('src/krusty2/KrustyBike.cpp', 'IsSpeedGainBelowLimit@KrustyBike', 4790688, 229),
+    ('src/krusty2/KrustyBike.cpp', 'FindPlacement@KrustyBike', 4791568, 1296),
+    ('src/krusty2/KrustyBike.cpp', 'SendStateDelta@KrustyBike', 4795088, 2315),
+    ('src/krusty2/KrustyBike.cpp', 'InterpolateNetworkState@KrustyBike', 4798048, 8545),
+    ('src/krusty2/KrustyBike.cpp', 'UpdateRiderPose@KrustyBike', 4779680, 2920),
 ]
 
 
@@ -82,7 +82,7 @@ class BikeNodeConnectionsTests(unittest.TestCase):
                 entry = provider.find_symbol(symbol)
                 self.assertEqual((entry.function_size, entry.extent_source), (extent, 'coff_function_aux'))
                 self.assertTrue(compare(retail, provider, symbol, va, extent,
-                                       ROOT / 'src/krusty2/soultree/soultree.bindings.json')['strict_exact'])
+                                       ROOT / 'src/krusty2/soultree.bindings.json')['strict_exact'])
             # SetMatrixIn and its transpose COMDAT moved in from samples/physics/helpers/SoultreeMatrix.cpp.
             matrix = provider
             self.assertGreater(matrix.find_symbol(MATRIX).section_number, 0)

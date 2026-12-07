@@ -39,7 +39,7 @@ class ControlInterfaceProviderTests(unittest.TestCase):
             obj_path = Path(directory) / 'ControlInterface.obj'
             result = subprocess.run([
                 sys.executable, str(ROOT / 'tools/compile.py'),
-                str(ROOT / 'src/reconstructed/ControlInterface.cpp'),
+                str(ROOT / 'src/krusty2/ControlInterface.cpp'),
                 '-o', str(obj_path), '--vc6-root', os.environ['VC6_ROOT'],
                 '--profile', 'vc6_o2_mt',
                 '--include', str(ROOT / 'src/krusty2'),
@@ -60,7 +60,7 @@ class ControlInterfaceProviderTests(unittest.TestCase):
             self.assertEqual(min(following, default=section.raw_size) - counter.value, 4)
             checked = compare(
                 retail, obj, '?NextBindingId@ControlInterface@@QAEHXZ', 0x43CE90, 12,
-                ROOT / 'src/reconstructed/ControlInterface.bindings.json')
+                ROOT / 'src/krusty2/ControlInterface.bindings.json')
             self.assertTrue(checked['strict_exact'], checked)
             self.assertEqual(checked['strict_match']['ignored_bytes'], 0)
 

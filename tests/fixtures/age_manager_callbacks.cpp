@@ -1,7 +1,7 @@
 // Native execution of the separately compiled production AgeManager object.
 // Only debug allocation boundaries and resource callbacks are test-owned.
-#include "../../src/reconstructed/AgeEntry.h"
-#include "../../src/reconstructed/AgeManager.h"
+#include "../../src/krusty2/AgeEntry.h"
+#include "../../src/krusty2/AgeManager.h"
 #include <stddef.h>
 #include <stdio.h>
 #include <stdlib.h>

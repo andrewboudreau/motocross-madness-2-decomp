@@ -1,6 +1,6 @@
 # ProCircuit.cpp and ProCircuitProcs.cpp
 
-These are the pro circuit career and its dialogs: `src/reconstructed/ProCircuit.*`
+These are the pro circuit career and its dialogs: `src/krusty2/ProCircuit.*`
 and `ProCircuitProcs.*`. Helper names follow their bodies (`FreeSchedule`,
 `LoadSaved`, `Save`, `AdvanceAfterRace`, `PickComputerRacers`, `OpenPage`,
 ...); the rest are provisional.
@@ -15,9 +15,9 @@ ProCircuit.h. Its fields sit at odd offsets, so it is byte-packed. The
 first 0x1225 bytes are what the load and save functions read and write.
 Before it:
 - `0x004d28b0..0x004d2936`: Point2D's out-of-line methods
-  (`src/reconstructed/Point2D.cpp`, TU name unattested).
+  (`src/krusty2/Point2D.cpp`, TU name unattested).
 - `0x004d2940..0x004d347f`: the engine gearbox/RPM unit
-  (`src/reconstructed/GearRatios.cpp`, TU name unattested): strings "Gear
+  (`src/krusty2/GearRatios.cpp`, TU name unattested): strings "Gear
   Ratios invalid in %s", "Rpm Limits (%d,%d) invalid in %s" and "Unable to
   find optimum shift range for GEAR=%d", constructed by Vehicle.cpp
   (`0x005260df`). Its code `0x004d321a` reads `0x00689a88`, the zero vector
@@ -104,7 +104,7 @@ Carried over from the header of the former `samples/ui/ProCircuitProcsNearMisses
 
 ```text
 Near misses for ProCircuitProcs.cpp (canonical file:
-src/reconstructed/ProCircuitProcs.cpp, included below for its types and
+src/krusty2/ProCircuitProcs.cpp, included below for its types and
 its matched functions). Check: compile this file and compare each function
 with ProCircuitProcsNearMisses.bindings.json.
 

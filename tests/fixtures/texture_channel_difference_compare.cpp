@@ -4,7 +4,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include "../../src/reconstructed/TextureMap.h"
+#include "../../src/krusty2/TextureMap.h"
 float MeanTextureChannelDifference(TextureMap*,TextureMap*);
 static unsigned char referenceSpace[0x800000];
 static unsigned char objects[2][sizeof(TextureMap)];

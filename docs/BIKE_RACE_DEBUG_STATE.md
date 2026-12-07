@@ -1,6 +1,6 @@
 # Race debug state
 
-`src/reconstructed/BikeRaceDebugState.cpp` supplies twelve existing writable
+`src/krusty2/BikeRaceDebugState.cpp` supplies twelve existing writable
 objects consumed by `BikeRace`. It uses the existing `Vector3` declaration from
 `MatrixUtil.h`. Original translation-unit ownership is not established; the
 new reconstructed filename groups the evidenced storage.
@@ -36,10 +36,10 @@ flags after `xor eax,eax` at `0x415c09`. BikeRace's debug drawing method at
 addresses to the drawing operation. `Tick` at `0x41d2b0/5980` and
 `OnControlPress` at `0x41f5e0/2644` read and update the selected row.
 These instructions establish the storage boundary independently of the
-AI near misses in `src/krusty2/vehicle/BikeAI.cpp`. Those declare the five
+AI near misses in `src/krusty2/BikeAI.cpp`. Those declare the five
 segments as `Vec3[2]` views, which `config/game_build.json` links to these
 `Vector3` arrays. The
-exact path prediction `0x40d200`, now in `src/krusty2/vehicle/BikeAI.cpp`,
+exact path prediction `0x40d200`, now in `src/krusty2/BikeAI.cpp`,
 declares `g_PathTargetDebugLine` with this `Vector3` type and writes it
 through a `Vec3*` view.
 The already supplied gate debug arrays in `RaceStatus.cpp` are separate.

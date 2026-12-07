@@ -78,14 +78,14 @@ class VisibilityControlStateTests(unittest.TestCase):
             (0x52f02c, 'mov', 'eax, dword ptr [0x68ab88]'),
         ]:
             self.assertEqual(instructions[va], (mnemonic, operands))
-        bindings = ROOT / 'src/reconstructed/VisibilityControlState.bindings.json'
+        bindings = ROOT / 'src/krusty2/VisibilityControlState.bindings.json'
         self.assertEqual({k: int(v, 0) for k, v in json.loads(bindings.read_text()).items()},
                          {k: v[0] for k, v in CELLS.items()})
         with tempfile.TemporaryDirectory(prefix='mcm2-visibility-state-') as directory:
             objects = []
             for stem, source in [
-                ('state', 'src/reconstructed/VisibilityControlState.cpp'),
-                ('consumer', 'src/krusty2/visibility/VisibilityQuadTree.cpp'),
+                ('state', 'src/krusty2/VisibilityControlState.cpp'),
+                ('consumer', 'src/krusty2/VisibilityQuadTree.cpp'),
             ]:
                 path = Path(directory) / (stem + '.obj')
                 run = subprocess.run([
@@ -121,7 +121,7 @@ class VisibilityControlStateTests(unittest.TestCase):
                         self.assertEqual(r.type, 6)
                         actual[name].append(va + r.virtual_address - function.value)
                 result = compare(image, consumer, function.name, va, size,
-                                 ROOT / 'src/krusty2/visibility/VisibilityQuadTree.bindings.json')
+                                 ROOT / 'src/krusty2/VisibilityQuadTree.bindings.json')
                 self.assertTrue(result['strict_exact'], result)
             self.assertEqual(actual, {name: sites for name, (_, sites) in CELLS.items()})
             print('Visibility control storage: three zero-tail cells, nine references, three complete strict consumers')

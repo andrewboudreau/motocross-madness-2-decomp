@@ -18,13 +18,13 @@ from test_bike_text_connections import extract
 from test_character_motion_start import complete
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCE = 'src/reconstructed/SoultreePositionValue.cpp'
-RENDER_SOURCE = 'src/reconstructed/D3DIMPositionValue.cpp'
-LIGHT = 'src/reconstructed/LightEmitter.cpp'
-SCENE = 'src/reconstructed/SceneManager.cpp'
-MOTION = 'src/krusty2/motion/D3DIMSoultreeMotnctrl.cpp'
-TREE = 'src/krusty2/soultree/soultree.cpp'
-RENDER = 'src/reconstructed/D3DIMSoulTree.cpp'
+SOURCE = 'src/krusty2/SoultreePositionValue.cpp'
+RENDER_SOURCE = 'src/krusty2/D3DIMPositionValue.cpp'
+LIGHT = 'src/krusty2/LightEmitter.cpp'
+SCENE = 'src/krusty2/SceneManager.cpp'
+MOTION = 'src/krusty2/D3DIMSoultreeMotnctrl.cpp'
+TREE = 'src/krusty2/soultree.cpp'
+RENDER = 'src/krusty2/D3DIMSoulTree.cpp'
 VIEW = '?SetPositionVec3@SoultreeObject@@QAEXUVec3@@@Z'
 OLD = '?SetPositionVec3@SoultreeObject@@QAEXUVector3@@@Z'
 FIXTURE = 'tests/fixtures/soultree_position_compare.cpp'
@@ -36,7 +36,7 @@ def fingerprint(obj, root, renames=None):
     """Complete sections and destinations; only recognized __FILE__ roots vary."""
     renames = renames or {}
     prefix = str(root).replace('\\', '/') + '/'
-    filenames = (LIGHT, MOTION, SCENE, 'src/reconstructed/ContainerList.h')
+    filenames = (LIGHT, MOTION, SCENE, 'src/krusty2/ContainerList.h')
     def filename(data):
         value, separator, tail = data.partition(b'\0')
         name = value.decode('latin1').replace('\\', '/')
@@ -126,10 +126,10 @@ class SoultreePositionValueTests(unittest.TestCase):
         with tempfile.TemporaryDirectory(prefix='mcm2-node-position-') as directory:
             output = Path(directory)
             helper = output/'helpers.cpp'
-            helper.write_text('#include "math/Math3D.h"\n#include "core/SoultreeObject.h"\n' +
+            helper.write_text('#include "Math3D.h"\n#include "SoultreeObject.h"\n' +
                 '\n'.join(extract(ROOT/TREE,'void SoultreeObject::'+name+'(') for name,_,_ in HELPERS))
             layout = output/'render-layout.cpp'
-            layout.write_text('#include <stddef.h>\n#include "D3DIMSoulTree.h"\n#include "../krusty2/math/Vec3.h"\n'
+            layout.write_text('#include <stddef.h>\n#include "D3DIMSoulTree.h"\n#include "Vec3.h"\n'
                 'typedef char ModelSize[(sizeof(D3DIMSoultreeObject)==0x2d8)?1:-1];\n'
                 'typedef char Translation[(offsetof(SoultreeObject,localMatrix)==0xb8)?1:-1];\n'
                 'typedef char Vectors[(sizeof(Vec3)==12 && sizeof(Vector3)==12 && '
@@ -144,7 +144,7 @@ class SoultreePositionValueTests(unittest.TestCase):
                 obj = output/('unit%d.obj'%index)
                 result = subprocess.run([sys.executable,str(ROOT/'tools/compile.py'),str(source),'-o',str(obj),
                     '--vc6-root',os.environ['VC6_ROOT'],'--profile','vc6_o2_mt',
-                    '--include',str(ROOT/'src/krusty2'),'--include',str(ROOT/'src/reconstructed')],
+                    '--include',str(ROOT/'src/krusty2')],
                     cwd=ROOT,capture_output=True,text=True,encoding='latin1',env={**os.environ,'PYTHONPATH':str(ROOT)})
                 self.assertEqual(result.returncode,0,result.stdout+result.stderr)
                 paths[key],objects[key] = obj,CoffObject(obj)

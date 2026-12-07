@@ -1,6 +1,6 @@
 """CollisionObject::TestHullAgainst 0x00438b90 (tools/emu_diff.py case).
 
-The linked body is canonical src/krusty2/collision/CollisionObject.cpp. `this` is a hull
+The linked body is canonical src/krusty2/CollisionObject.cpp. `this` is a hull
 object; the other object's shape type (+0x50) picks the pair test through a five-entry jump
 table (0 hull, 1 model, 2 none, 3 capsule, 4 sphere; anything above 4 returns 0). The hull
 and model tests also get this object's contact record (+0x5c). The other type runs over
@@ -11,7 +11,7 @@ returning a case-random value that must come back in EAX.
 """
 RETAIL_VA = 0x00438b90
 SYMBOL = '?TestHullAgainst@CollisionObject@@QAEHPAV1@@Z'
-SOURCE = 'src/krusty2/collision/CollisionObject.cpp'
+SOURCE = 'src/krusty2/CollisionObject.cpp'
 PROBES = {0x00438ba7: 'hull', 0x00438bb9: 'model', 0x00438bcb: 'sphere', 0x00438bd9: 'capsule',
           0x00438be7: 'default'}
 # (VA, name, popped bytes) by other shape type

@@ -2,7 +2,7 @@
 
 `Overlay::RestoreRect` copies a rectangle from the texture at receiver `+0x30`
 into the texture at `+0x2c`. Stats and chat HUD drawing use it before redrawing
-content. It sits in [overlay.cpp](../src/reconstructed/overlay.cpp) (retail
+content. It sits in [overlay.cpp](../src/krusty2/overlay.cpp) (retail
 `overlay.cpp`) between `0x004b6380` and `0x004b6880`, not exact; its tests link
 a validation unit holding only this definition. Semantic field names are not
 established by this implementation.

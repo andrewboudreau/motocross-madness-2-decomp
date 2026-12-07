@@ -1,10 +1,10 @@
 {
   "objects": [
-    "src/krusty2/soultree/SoulTreePhysics.cpp",
-    "src/reconstructed/ParticleEmitter.cpp",
-    "src/reconstructed/SteamParticleEmitter.cpp",
-    "src/krusty2/vehicle/Bike.cpp",
-    "src/reconstructed/SceneManager.cpp"
+    "src/krusty2/SoulTreePhysics.cpp",
+    "src/krusty2/ParticleEmitter.cpp",
+    "src/krusty2/SteamParticleEmitter.cpp",
+    "src/krusty2/Bike.cpp",
+    "src/krusty2/SceneManager.cpp"
   ],
   "renames": {
     "?SetPosition@SoultreeAttachedObject@@QAEXUVec3@@H@Z": "?SetPosition@DustParticleEmitter@@QAEXUParticleVec3@@M@Z",
@@ -17,355 +17,355 @@
   },
   "strict": [
     {
-      "source": "src/krusty2/soultree/SoulTreePhysics.cpp",
+      "source": "src/krusty2/SoulTreePhysics.cpp",
       "symbol": "UpdateMass@SoultreePhysicsBaseObject",
       "va": "0x005008d0",
       "extent": 54
     },
     {
-      "source": "src/krusty2/soultree/SoulTreePhysics.cpp",
+      "source": "src/krusty2/SoulTreePhysics.cpp",
       "symbol": "ResetDynamicState@SoultreePhysicsBaseObject",
       "va": "0x00500910",
       "extent": 399
     },
     {
-      "source": "src/krusty2/soultree/SoulTreePhysics.cpp",
+      "source": "src/krusty2/SoulTreePhysics.cpp",
       "symbol": "??0SoultreePhysicsBaseObject@@",
       "va": "0x00500aa0",
       "extent": 348
     },
     {
-      "source": "src/krusty2/soultree/SoulTreePhysics.cpp",
+      "source": "src/krusty2/SoulTreePhysics.cpp",
       "symbol": "?SoultreeCollisionCallback@@",
       "va": "0x00500c00",
       "extent": 35
     },
     {
-      "source": "src/krusty2/soultree/SoulTreePhysics.cpp",
+      "source": "src/krusty2/SoulTreePhysics.cpp",
       "symbol": "?SoultreeStaticCollisionCallback@@",
       "va": "0x00500c30",
       "extent": 25
     },
     {
-      "source": "src/krusty2/soultree/SoulTreePhysics.cpp",
+      "source": "src/krusty2/SoulTreePhysics.cpp",
       "symbol": "InitializePhysics@SoultreePhysicsBaseObject",
       "va": "0x00500c50",
       "extent": 1500
     },
     {
-      "source": "src/krusty2/soultree/SoulTreePhysics.cpp",
+      "source": "src/krusty2/SoulTreePhysics.cpp",
       "symbol": "?InstallCollisionCallbacks@SoultreePhysicsBaseObject@@",
       "va": "0x00501230",
       "extent": 33
     },
     {
-      "source": "src/krusty2/soultree/SoulTreePhysics.cpp",
+      "source": "src/krusty2/SoulTreePhysics.cpp",
       "symbol": "??1SoultreePhysicsBaseObject@@",
       "va": "0x00501260",
       "extent": 164
     },
     {
-      "source": "src/krusty2/soultree/SoulTreePhysics.cpp",
+      "source": "src/krusty2/SoulTreePhysics.cpp",
       "symbol": "ApplyStaticContactImpulse@SoultreePhysicsBaseObject",
       "va": "0x00501310",
       "extent": 185
     },
     {
-      "source": "src/krusty2/soultree/SoulTreePhysics.cpp",
+      "source": "src/krusty2/SoulTreePhysics.cpp",
       "symbol": "ApplyBodyContactImpulse@SoultreePhysicsBaseObject",
       "va": "0x005013d0",
       "extent": 473
     },
     {
-      "source": "src/krusty2/soultree/SoulTreePhysics.cpp",
+      "source": "src/krusty2/SoulTreePhysics.cpp",
       "symbol": "ApplyCollisionEvent@SoultreePhysicsBaseObject",
       "va": "0x00501600",
       "extent": 925
     },
     {
-      "source": "src/krusty2/soultree/SoulTreePhysics.cpp",
+      "source": "src/krusty2/SoulTreePhysics.cpp",
       "symbol": "ApplyPendingRespawn@SoultreePhysicsBaseObject",
       "va": "0x005019a0",
       "extent": 63
     },
     {
-      "source": "src/krusty2/soultree/SoulTreePhysics.cpp",
+      "source": "src/krusty2/SoulTreePhysics.cpp",
       "symbol": "DistributeContactForce@SoultreePhysicsBaseObject",
       "va": "0x005019e0",
       "extent": 485
     },
     {
-      "source": "src/krusty2/soultree/SoulTreePhysics.cpp",
+      "source": "src/krusty2/SoulTreePhysics.cpp",
       "symbol": "UpdateLocalCenterOfMass@SoultreePhysicsBaseObject",
       "va": "0x00501bd0",
       "extent": 76
     },
     {
-      "source": "src/krusty2/soultree/SoulTreePhysics.cpp",
+      "source": "src/krusty2/SoulTreePhysics.cpp",
       "symbol": "ResetToPlacement@SoultreePhysicsBaseObject",
       "va": "0x00501c20",
       "extent": 186
     },
     {
-      "source": "src/krusty2/soultree/SoulTreePhysics.cpp",
+      "source": "src/krusty2/SoulTreePhysics.cpp",
       "symbol": "ComputeFrameSteps@SoultreePhysicsBaseObject",
       "va": "0x00501ce0",
       "extent": 187
     },
     {
-      "source": "src/krusty2/soultree/SoulTreePhysics.cpp",
+      "source": "src/krusty2/SoulTreePhysics.cpp",
       "symbol": "FindPlacement@SoultreePhysicsBaseObject",
       "va": "0x00501da0",
       "extent": 105
     },
     {
-      "source": "src/krusty2/soultree/SoulTreePhysics.cpp",
+      "source": "src/krusty2/SoulTreePhysics.cpp",
       "symbol": "UpdateContactStates@SoultreePhysicsBaseObject",
       "va": "0x00501e10",
       "extent": 127
     },
     {
-      "source": "src/krusty2/soultree/SoulTreePhysics.cpp",
+      "source": "src/krusty2/SoulTreePhysics.cpp",
       "symbol": "IntegrateMotion@SoultreePhysicsBaseObject",
       "va": "0x00502080",
       "extent": 373
     },
     {
-      "source": "src/krusty2/soultree/SoulTreePhysics.cpp",
+      "source": "src/krusty2/SoulTreePhysics.cpp",
       "symbol": "ApplyWorldTorque@SoultreePhysicsBaseObject",
       "va": "0x00502200",
       "extent": 174
     },
     {
-      "source": "src/krusty2/soultree/SoulTreePhysics.cpp",
+      "source": "src/krusty2/SoulTreePhysics.cpp",
       "symbol": "LocalTorqueToAngularAcceleration@SoultreePhysicsBaseObject",
       "va": "0x005022b0",
       "extent": 127
     },
     {
-      "source": "src/krusty2/soultree/SoulTreePhysics.cpp",
+      "source": "src/krusty2/SoulTreePhysics.cpp",
       "symbol": "AverageAttachmentPosition@SoultreePhysicsBaseObject",
       "va": "0x00502330",
       "extent": 239
     },
     {
-      "source": "src/krusty2/soultree/SoulTreePhysics.cpp",
+      "source": "src/krusty2/SoulTreePhysics.cpp",
       "symbol": "UpdateContactEffect@SoultreePhysicsBaseObject",
       "va": "0x00502420",
       "extent": 193
     },
     {
-      "source": "src/krusty2/soultree/SoulTreePhysics.cpp",
+      "source": "src/krusty2/SoulTreePhysics.cpp",
       "symbol": "UpdateAttachmentEffects@SoultreePhysicsBaseObject",
       "va": "0x005024f0",
       "extent": 1116
     },
     {
-      "source": "src/krusty2/soultree/SoulTreePhysics.cpp",
+      "source": "src/krusty2/SoulTreePhysics.cpp",
       "symbol": "ResolveSubstepCollisions@SoultreePhysicsBaseObject",
       "va": "0x00502950",
       "extent": 120
     },
     {
-      "source": "src/krusty2/soultree/SoulTreePhysics.cpp",
+      "source": "src/krusty2/SoulTreePhysics.cpp",
       "symbol": "SaveBodyOrientation@SoultreePhysicsBaseObject",
       "va": "0x005029d0",
       "extent": 103
     },
     {
-      "source": "src/krusty2/soultree/SoulTreePhysics.cpp",
+      "source": "src/krusty2/SoulTreePhysics.cpp",
       "symbol": "AddAttachment@SoultreePhysicsBaseObject",
       "va": "0x00502a40",
       "extent": 272
     },
     {
-      "source": "src/krusty2/soultree/SoulTreePhysics.cpp",
+      "source": "src/krusty2/SoulTreePhysics.cpp",
       "symbol": "_$E2",
       "va": "0x00502b50",
       "extent": 5
     },
     {
-      "source": "src/krusty2/soultree/SoulTreePhysics.cpp",
+      "source": "src/krusty2/SoulTreePhysics.cpp",
       "symbol": "_$E1",
       "va": "0x00502b60",
       "extent": 60
     },
     {
-      "source": "src/krusty2/soultree/SoulTreePhysics.cpp",
+      "source": "src/krusty2/SoulTreePhysics.cpp",
       "symbol": "_$E5",
       "va": "0x00502ba0",
       "extent": 5
     },
     {
-      "source": "src/krusty2/soultree/SoulTreePhysics.cpp",
+      "source": "src/krusty2/SoulTreePhysics.cpp",
       "symbol": "_$E4",
       "va": "0x00502bb0",
       "extent": 60
     },
     {
-      "source": "src/krusty2/soultree/SoulTreePhysics.cpp",
+      "source": "src/krusty2/SoulTreePhysics.cpp",
       "symbol": "_$E8",
       "va": "0x00502bf0",
       "extent": 5
     },
     {
-      "source": "src/krusty2/soultree/SoulTreePhysics.cpp",
+      "source": "src/krusty2/SoulTreePhysics.cpp",
       "symbol": "_$E7",
       "va": "0x00502c00",
       "extent": 60
     },
     {
-      "source": "src/krusty2/soultree/SoulTreePhysics.cpp",
+      "source": "src/krusty2/SoulTreePhysics.cpp",
       "symbol": "?UpdateRestState@SoultreePhysicsBaseObject@@",
       "va": "0x00502c40",
       "extent": 632
     },
     {
-      "source": "src/krusty2/soultree/SoulTreePhysics.cpp",
+      "source": "src/krusty2/SoulTreePhysics.cpp",
       "symbol": "_$E11",
       "va": "0x00502ec0",
       "extent": 5
     },
     {
-      "source": "src/krusty2/soultree/SoulTreePhysics.cpp",
+      "source": "src/krusty2/SoulTreePhysics.cpp",
       "symbol": "_$E10",
       "va": "0x00502ed0",
       "extent": 60
     },
     {
-      "source": "src/krusty2/soultree/SoulTreePhysics.cpp",
+      "source": "src/krusty2/SoulTreePhysics.cpp",
       "symbol": "ClearContactEffectFlags@SoultreePhysicsBaseObject",
       "va": "0x00502f10",
       "extent": 76
     },
     {
-      "source": "src/krusty2/soultree/SoulTreePhysics.cpp",
+      "source": "src/krusty2/SoulTreePhysics.cpp",
       "symbol": "?Tick@SoultreePhysicsBaseObject@@UAEHM@Z",
       "va": "0x005036f0",
       "extent": 202
     },
     {
-      "source": "src/krusty2/soultree/SoulTreePhysics.cpp",
+      "source": "src/krusty2/SoulTreePhysics.cpp",
       "symbol": "??_ESoultreePhysicsBaseObject@@$4PPPPPPPM@A@AEPAXI@Z",
       "va": "0x00504280",
       "extent": 8
     },
     {
-      "source": "src/krusty2/soultree/SoulTreePhysics.cpp",
+      "source": "src/krusty2/SoulTreePhysics.cpp",
       "symbol": "??_GSoultreePhysicsBaseObject@@",
       "va": "0x00504290",
       "extent": 51
     },
     {
-      "source": "src/krusty2/soultree/SoulTreePhysics.cpp",
+      "source": "src/krusty2/SoulTreePhysics.cpp",
       "symbol": "?Tick@SoultreePhysicsBaseObject@@$4PPPPPPPM@A@AEHM@Z",
       "va": "0x005042d0",
       "extent": 8
     },
     {
-      "source": "src/krusty2/soultree/SoulTreePhysics.cpp",
+      "source": "src/krusty2/SoulTreePhysics.cpp",
       "symbol": "??0SoultreePhysicsObject@@QAE@H@Z",
       "va": "0x005037c0",
       "extent": 194
     },
     {
-      "source": "src/krusty2/soultree/SoulTreePhysics.cpp",
+      "source": "src/krusty2/SoulTreePhysics.cpp",
       "symbol": "??1SoultreePhysicsObject@@UAE@XZ",
       "va": "0x005038d0",
       "extent": 156
     },
     {
-      "source": "src/krusty2/soultree/SoulTreePhysics.cpp",
+      "source": "src/krusty2/SoulTreePhysics.cpp",
       "symbol": "??_GSoultreePhysicsObject@@UAEPAXI@Z",
       "va": "0x00503890",
       "extent": 51
     },
     {
-      "source": "src/krusty2/soultree/SoulTreePhysics.cpp",
+      "source": "src/krusty2/SoulTreePhysics.cpp",
       "symbol": "?Tick@SoultreePhysicsObject@@UAEHM@Z",
       "va": "0x00503c50",
       "extent": 30
     },
     {
-      "source": "src/krusty2/soultree/SoulTreePhysics.cpp",
+      "source": "src/krusty2/SoulTreePhysics.cpp",
       "symbol": "??_ESoultreePhysicsObject@@$4PPPPPPPM@CNA@AEPAXI@Z",
       "va": "0x00504260",
       "extent": 14
     },
     {
-      "source": "src/krusty2/soultree/SoulTreePhysics.cpp",
+      "source": "src/krusty2/SoulTreePhysics.cpp",
       "symbol": "?Tick@SoultreePhysicsObject@@$4PPPPPPPM@CNA@AEHM@Z",
       "va": "0x00504270",
       "extent": 14
     },
     {
-      "source": "src/krusty2/soultree/SoulTreePhysics.cpp",
+      "source": "src/krusty2/SoulTreePhysics.cpp",
       "symbol": "?RunSteps@SoultreePhysicsBaseObject@@QAEXHHH@Z",
       "va": "0x00502f60",
       "extent": 1921
     },
     {
-      "source": "src/krusty2/soultree/SoulTreePhysics.cpp",
+      "source": "src/krusty2/SoulTreePhysics.cpp",
       "symbol": "LoadPhysicsModel@SoultreePhysicsObject",
       "va": "0x00503970",
       "extent": 724
     },
     {
-      "source": "src/krusty2/soultree/SoulTreePhysics.cpp",
+      "source": "src/krusty2/SoulTreePhysics.cpp",
       "symbol": "LoadPhysicsModel@SoultreePhysicsCharacter",
       "va": "0x00503de0",
       "extent": 731
     },
     {
-      "source": "src/reconstructed/ParticleEmitter.cpp",
+      "source": "src/krusty2/ParticleEmitter.cpp",
       "symbol": "??0DustParticleEmitter",
       "va": "0x004b8a00",
       "extent": 122
     },
     {
-      "source": "src/reconstructed/ParticleEmitter.cpp",
+      "source": "src/krusty2/ParticleEmitter.cpp",
       "symbol": "?SetPosition@DustParticleEmitter",
       "va": "0x004b8d90",
       "extent": 58
     },
     {
-      "source": "src/reconstructed/ParticleEmitter.cpp",
+      "source": "src/krusty2/ParticleEmitter.cpp",
       "symbol": "?SetColor@DustParticleEmitter",
       "va": "0x004b8dd0",
       "extent": 31
     },
     {
-      "source": "src/reconstructed/SteamParticleEmitter.cpp",
+      "source": "src/krusty2/SteamParticleEmitter.cpp",
       "symbol": "??0SteamParticleEmitter",
       "va": "0x004b9f40",
       "extent": 199
     },
     {
-      "source": "src/reconstructed/SteamParticleEmitter.cpp",
+      "source": "src/krusty2/SteamParticleEmitter.cpp",
       "symbol": "?SetPosition@SteamParticleEmitter",
       "va": "0x004ba2c0",
       "extent": 49
     },
     {
-      "source": "src/reconstructed/SteamParticleEmitter.cpp",
+      "source": "src/krusty2/SteamParticleEmitter.cpp",
       "symbol": "?Restart@SteamParticleEmitter",
       "va": "0x004ba300",
       "extent": 18
     },
     {
-      "source": "src/reconstructed/SteamParticleEmitter.cpp",
+      "source": "src/krusty2/SteamParticleEmitter.cpp",
       "symbol": "?Burst@SteamParticleEmitter",
       "va": "0x004ba320",
       "extent": 19
     },
     {
-      "source": "src/reconstructed/SteamParticleEmitter.cpp",
+      "source": "src/krusty2/SteamParticleEmitter.cpp",
       "symbol": "?StopEmitting@SteamParticleEmitter",
       "va": "0x004ba340",
       "extent": 30
     },
     {
-      "source": "src/reconstructed/SteamParticleEmitter.cpp",
+      "source": "src/krusty2/SteamParticleEmitter.cpp",
       "symbol": "?SetColor@SteamParticleEmitter",
       "va": "0x004ba360",
       "extent": 34
@@ -373,43 +373,43 @@
   ],
   "providers": [
     {
-      "source": "src/reconstructed/ParticleEmitter.cpp",
+      "source": "src/krusty2/ParticleEmitter.cpp",
       "symbol": "?SetPosition@DustParticleEmitter",
       "va": "0x004b8d90",
       "extent": 58
     },
     {
-      "source": "src/reconstructed/ParticleEmitter.cpp",
+      "source": "src/krusty2/ParticleEmitter.cpp",
       "symbol": "?SetColor@DustParticleEmitter",
       "va": "0x004b8dd0",
       "extent": 31
     },
     {
-      "source": "src/reconstructed/SteamParticleEmitter.cpp",
+      "source": "src/krusty2/SteamParticleEmitter.cpp",
       "symbol": "?SetPosition@SteamParticleEmitter",
       "va": "0x004ba2c0",
       "extent": 49
     },
     {
-      "source": "src/reconstructed/SteamParticleEmitter.cpp",
+      "source": "src/krusty2/SteamParticleEmitter.cpp",
       "symbol": "?Restart@SteamParticleEmitter",
       "va": "0x004ba300",
       "extent": 18
     },
     {
-      "source": "src/reconstructed/SteamParticleEmitter.cpp",
+      "source": "src/krusty2/SteamParticleEmitter.cpp",
       "symbol": "?Burst@SteamParticleEmitter",
       "va": "0x004ba320",
       "extent": 19
     },
     {
-      "source": "src/reconstructed/SteamParticleEmitter.cpp",
+      "source": "src/krusty2/SteamParticleEmitter.cpp",
       "symbol": "?StopEmitting@SteamParticleEmitter",
       "va": "0x004ba340",
       "extent": 30
     },
     {
-      "source": "src/reconstructed/SteamParticleEmitter.cpp",
+      "source": "src/krusty2/SteamParticleEmitter.cpp",
       "symbol": "?SetColor@SteamParticleEmitter",
       "va": "0x004ba360",
       "extent": 34
@@ -2173,17 +2173,17 @@
   ],
   "partials": [
     [
-      "src/krusty2/soultree/SoulTreePhysics.cpp",
+      "src/krusty2/SoulTreePhysics.cpp",
       "?ResolveContactImpulse@@YAXMMPAVSoultreeObject@@",
       5243424,
       639
     ],
     [
-      "src/krusty2/soultree/SoulTreePhysics.cpp",
+      "src/krusty2/SoulTreePhysics.cpp",
       "AccumulateContactForces@SoultreePhysicsBaseObject",
       5250704,
       483
     ]
   ],
-  "baseline": " The SoulTreePhysics table slots 2..8 now name the seven existing rendering providers; all section bytes and relocation destinations are preserved under only those names. DustParticleEmitter.cpp was merged with the other three emitter files into src/reconstructed/ParticleEmitter.cpp; the Dust methods are byte-identical and the object record is refreshed."
+  "baseline": " The SoulTreePhysics table slots 2..8 now name the seven existing rendering providers; all section bytes and relocation destinations are preserved under only those names. DustParticleEmitter.cpp was merged with the other three emitter files into src/krusty2/ParticleEmitter.cpp; the Dust methods are byte-identical and the object record is refreshed."
 }

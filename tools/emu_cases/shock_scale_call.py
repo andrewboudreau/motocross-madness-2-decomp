@@ -8,7 +8,7 @@ import struct
 
 RETAIL_VA = 0x005015b0
 SYMBOL = '?Vec3ScaleCall@@YAPAUVec3@@PAU1@PBU1@M@Z'
-SOURCE = 'src/reconstructed/VectorCalls.cpp'
+SOURCE = 'src/krusty2/VectorCalls.cpp'
 
 
 def cases(rng, n):

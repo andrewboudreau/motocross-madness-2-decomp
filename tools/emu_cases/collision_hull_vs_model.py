@@ -12,7 +12,7 @@ from tools.emu_cases.collision_model_vs_hull import close_hull, model_desc, writ
 
 RETAIL_VA = 0x00436e50
 SYMBOL = '?HullVsModel@CollisionObject@@QAEHPAUCollisionHullBody@@PAUCollisionModelBody@@PAUCollisionSweepQuery@@@Z'
-SOURCE = 'src/krusty2/collision/CollisionObject.cpp'
+SOURCE = 'src/krusty2/CollisionObject.cpp'
 PROBES = {0x00437565: 'element tree test', 0x00436e78: 'swept forward'}
 
 

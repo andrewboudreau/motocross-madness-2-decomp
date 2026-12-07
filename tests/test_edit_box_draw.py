@@ -20,7 +20,7 @@ from test_edit_box_on_char import extract
 from gameui_unit import BINDINGS, UNIT, write_candidate
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCE = 'src/reconstructed/gameui.cpp'
+SOURCE = 'src/krusty2/gameui.cpp'
 SYMBOL = '?Draw@UIEditBox@@UAEHXZ'
 DIRECT = {0x4738e0:0x473da0,0x47392d:0x404480,0x473a69:0x46ed70,
           0x473abc:0x46f550,0x473b7d:0x46eeb0,0x473bb7:0x404c80,
@@ -56,8 +56,8 @@ def complete_object(obj, portable=False):
     """Include all public offsets, storage flags, bytes and relocation destinations."""
     files = {}
     if portable:
-        allowed = {'src/reconstructed/gameui.cpp','src/reconstructed/ContainerList.h',
-                   'src/reconstructed/UIDialogTick.cpp'}
+        allowed = {'src/krusty2/gameui.cpp','src/krusty2/ContainerList.h',
+                   'src/krusty2/UIDialogTick.cpp'}
         for symbol in obj.symbols:
             if symbol.name.startswith('??_C@') and symbol.section_number>0:
                 section=obj.section(symbol.section_number)
@@ -158,7 +158,7 @@ class EditBoxDrawTests(unittest.TestCase):
                 obj=output/(name+'.obj')
                 # These two sources must also work in the calibration driver,
                 # which does not supply the game's project include directories.
-                includes=[] if name in ('candidate','aggregate') else ['--include',str(ROOT/'src/reconstructed'),'--include',str(ROOT/'src/krusty2')]
+                includes=[] if name in ('candidate','aggregate') else ['--include',str(ROOT/'src/krusty2')]
                 result=subprocess.run([sys.executable,str(ROOT/'tools/compile.py'),str(source),'-o',str(obj),'--vc6-root',str(compiler),'--profile','vc6_o2_mt',*includes,*(['--extra','/Od'] if fixture else [])],cwd=ROOT,capture_output=True,text=True,encoding='latin1',env={**os.environ,'PYTHONPATH':str(ROOT)})
                 self.assertEqual(result.returncode,0,result.stdout+result.stderr)
                 return obj,CoffObject(obj)
@@ -184,14 +184,14 @@ class EditBoxDrawTests(unittest.TestCase):
             self.assertEqual(routes[40*4],SYMBOL)
             paths=[candidate_path,fixture_path];strict=0
             for name,(unit,header,functions) in GROUPS.items():
-                source=(ROOT/f'src/reconstructed/{unit}.cpp').read_text()
+                source=(ROOT/f'src/krusty2/{unit}.cpp').read_text()
                 if header is None:
                     header=source[source.index('#include'):source.index('static inline int MinInt(')]
                     header+='\nCameraRect* g_ControlDrawClipRect;CameraRect g_ControlDrawRect;int g_ControlDrawResult;\nSIZE g_AlignedTextSize;int g_AlignedTextX,g_AlignedTextY;\n'
                 helper_file=output/(name+'.cpp');helper_file.write_text(header+'\n'+'\n\n'.join(extract(source,s) for s,_,_ in functions)+'\n')
                 path,helper=compile_source(helper_file,name);paths.append(path)
-                _,canonical=compile_source(ROOT/f'src/reconstructed/{unit}.cpp',unit)
-                bindings=json.loads((ROOT/f'src/reconstructed/{unit}.bindings.json').read_text())
+                _,canonical=compile_source(ROOT/f'src/krusty2/{unit}.cpp',unit)
+                bindings=json.loads((ROOT/f'src/krusty2/{unit}.bindings.json').read_text())
                 bindings['__FILE__:ui_helpers.cpp']='0x0056b738'
                 binding_path=output/(name+'.bindings.json');binding_path.write_text(json.dumps(bindings))
                 for source_signature,va,size in functions:

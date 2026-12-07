@@ -1,6 +1,6 @@
 # Partial texture upload probe
 
-[PCVideoCard.cpp](../src/reconstructed/PCVideoCard.cpp) holds the complete
+[PCVideoCard.cpp](../src/krusty2/PCVideoCard.cpp) holds the complete
 provisional `int PCVideoCard::ProbePartialTextureUploads(RenderTarget*)` body,
 between `0x004ca9f0` and `0x004caf70`; it is not exact. The `int`
 return is confirmed by the epilogue: retail loads `result` into eax before the

@@ -3,7 +3,7 @@
 SetMatrixIn and SetAxesIn remain in `samples/physics/helpers/` and are
 explicitly included in the functional build through `config/game_build.json`.
 SetMatrixIn is a reviewed nonexact candidate; SetAxesIn is strict exact in the sample.
-WorldToLocalDirection is strict exact in `src/krusty2/soultree/soultree.cpp`.
+WorldToLocalDirection is strict exact in `src/krusty2/soultree.cpp`.
 
 | Method | Retail VA | Retail / VC6 bytes | Remaining difference |
 | --- | --- | ---: | --- |
@@ -16,7 +16,7 @@ WorldToLocalDirection is strict exact in `src/krusty2/soultree/soultree.cpp`.
 The class is confirmed by SoultreeObject RTTI, its two vtable writes and the
 `+0/+0xc` base offsets. Attribution of these nonvirtual methods follows the
 decoded field offsets and calls to UpdateWorldMatrix within the unit bracket
-documented in `src/krusty2/soultree/soultree.cpp`. Method names remain inferred.
+documented in `src/krusty2/soultree.cpp`. Method names remain inferred.
 The existing physics view receives the complete node pointer without a base
 adjustment. Local and world matrices are at `+0xb8/+0xf8`, world validity at
 `+0x138` and the parent pointer at `+0x13c`.
@@ -104,6 +104,6 @@ $env:PYTHONPATH = '.'
 $env:VC6_ROOT = (Resolve-Path work/vc6sp3-disc).Path
 $env:MCM2_EXE = (Resolve-Path work/game/mcm2.exe).Path
 python -m unittest discover -s tests -p test_soultree_transform_behavior.py -v
-python tools/run_physics_samples.py --compiler vc6 --vc6-root $env:VC6_ROOT --profile vc6_o2_mt --strict --source src/krusty2/soultree/soultree.cpp --root src/krusty2/soultree
+python tools/run_physics_samples.py --compiler vc6 --vc6-root $env:VC6_ROOT --profile vc6_o2_mt --strict --source src/krusty2/soultree.cpp --root src/krusty2
 python tools/build_game.py -j6
 ```

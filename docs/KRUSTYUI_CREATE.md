@@ -1,7 +1,7 @@
 # GUI startup operation
 
 `KrustyUI::Create(RenderTarget*, int)` is canonical in
-`src/reconstructed/krustyui.cpp` and matches retail strictly. It connects the
+`src/krusty2/krustyui.cpp` and matches retail strictly. It connects the
 render target to the GUI, loads UI strings and settings, restores the profile
 and joystick preference, loads the bike/rider tables, and optionally opens the
 intro dialog. The retail diagnostic path is

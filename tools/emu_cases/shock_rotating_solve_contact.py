@@ -1,6 +1,6 @@
 """RotatingShock::SolveContact 0x004fac60 (tools/emu_diff.py case).
 
-The linked body is canonical src/krusty2/suspension/Shock.cpp (Tire.cpp's UpdateShock
+The linked body is canonical src/krusty2/Shock.cpp (Tire.cpp's UpdateShock
 calls it directly). The shock's 0x100 bytes are random floats; from the
 retail body, +0x44 is the scene node and +0xe0 the swing axis selector (jump table of 4
 entries; out-of-range values leave the swing uninitialised, so the case keeps 0..3). The
@@ -18,7 +18,7 @@ import struct
 
 RETAIL_VA = 0x004fac60
 SYMBOL = '?SolveContact@RotatingShock@@QAEXMPBUShockVec3@@00000MPAMPAH@Z'
-SOURCE = 'src/krusty2/suspension/Shock.cpp'
+SOURCE = 'src/krusty2/Shock.cpp'
 PROBES = {0x004fae44: 'dist zero', 0x004fae73: 'zero, side below -1', 0x004faf10: 'contact', 0x004faf8e: 'free return',
           0x004fafbb: 'loaded return'}
 

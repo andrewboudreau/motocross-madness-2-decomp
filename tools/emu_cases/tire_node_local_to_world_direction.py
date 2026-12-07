@@ -10,7 +10,7 @@ import random
 
 RETAIL_VA = 0x004fd5c0
 SYMBOL = '?LocalToWorldDirection@SoultreeObject@@QAE?AUVec3@@ABU2@@Z'
-SOURCE = 'src/krusty2/soultree/soultree.cpp'
+SOURCE = 'src/krusty2/soultree.cpp'
 
 
 def cases(rng, n):

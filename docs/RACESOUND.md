@@ -1,6 +1,6 @@
 # racesnd.cpp
 
-`src/reconstructed/racesnd.cpp` (class declaration in `RaceSound.h`). Evidence: the `__FILE__`
+`src/krusty2/racesnd.cpp` (class declaration in `RaceSound.h`). Evidence: the `__FILE__`
 literal `D:\aardvark\VC\krusty2\racesnd.cpp` (`0x005726b8`; DebugMalloc line
 77, deletes at lines 128–156 and 177, `new` at 1630/1678, DebugMalloc 1652)
 and RTTI `RaceSound : GameObject` (vtable `0x00557710`, 27 slots, overriding

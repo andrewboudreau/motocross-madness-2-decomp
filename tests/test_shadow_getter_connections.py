@@ -18,9 +18,9 @@ from tools.match import compare
 from test_garage_shadow_connections import function_text
 
 ROOT = Path(__file__).resolve().parents[1]
-SHADOW = 'src/krusty2/shadow/D3DIMSoultreeShadow.cpp'
-TREE = 'src/krusty2/soultree/soultree.cpp'
-COLLISION = 'src/krusty2/collision/CollisionObject.cpp'
+SHADOW = 'src/krusty2/D3DIMSoultreeShadow.cpp'
+TREE = 'src/krusty2/soultree.cpp'
+COLLISION = 'src/krusty2/CollisionObject.cpp'
 BODIES = (
     ('void SoultreeObject::UpdateWorldMatrix(', '?UpdateWorldMatrix@SoultreeObject@@QAEXXZ', 0x4fb4f0, 858),
     ('void SoultreeObject::GetMatrixIn(', '?GetMatrixIn@SoultreeObject@@QAEXPAV1@PAUMatrix4@@@Z', 0x4fca80, 494),
@@ -73,17 +73,17 @@ class ShadowGetterConnectionsTests(unittest.TestCase):
             node = output / 'node.cpp'
             start = text.index('struct SoultreeOolVec3 :')
             end = text.index('\n};', start)+3
-            node.write_text('#include <string.h>\n#include "math/Math3D.h"\n'
+            node.write_text('#include <string.h>\n#include "Math3D.h"\n'
                 'void CollisionMatrixMultiply(Matrix4*,const Matrix4*,const Matrix4*);\n' +
                 '\n'.join(function_text(text, signature) for signature in INLINE) + '\n' +
                 text[start:end] + '\n' + '\n'.join(function_text(text, signature) for signature, _, _, _ in BODIES))
             matrix = output / 'matrix.cpp'
-            matrix.write_text('#include "math/Math3D.h"\n' + function_text((ROOT / COLLISION).read_text(),
+            matrix.write_text('#include "Math3D.h"\n' + function_text((ROOT / COLLISION).read_text(),
                               'void CollisionMatrixMultiply('))
             layout = output / 'layout.cpp'
             caller_text = (ROOT / SHADOW).read_text()
-            layout.write_text('#include <stddef.h>\n#include "math/Vec3.h"\n'
-                '#include "../reconstructed/Matrix4.h"\n#include "core/SoultreeObject.h"\n'
+            layout.write_text('#include <stddef.h>\n#include "Vec3.h"\n'
+                '#include "Matrix4.h"\n#include "SoultreeObject.h"\n'
                 'struct ShadowVec3 { float x,y,z; };\n' +
                 function_text(caller_text, 'struct D3DIMShadowMatrix4 {') + ';\n' +
                 'typedef char MatrixSize[(sizeof(D3DIMShadowMatrix4)==sizeof(Matrix4) && sizeof(Matrix4)==64)?1:-1];\n'

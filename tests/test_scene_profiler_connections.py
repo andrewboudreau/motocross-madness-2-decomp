@@ -18,12 +18,12 @@ from tools.match import compare
 ROOT = Path(__file__).resolve().parents[1]
 EXE = Path(os.environ.get('MCM2_EXE', ROOT / 'work/game/mcm2.exe'))
 SOURCES = {
-    'visibility': 'src/krusty2/visibility/VisibilityQuadTree.cpp',
-    'soultree': 'src/krusty2/soultree/SoultreeQuadTreeRenderer.cpp',
-    'terrain': 'src/krusty2/broadphase/Terrain.cpp',
-    'overlay': 'src/reconstructed/DebugOverlay.cpp',
-    'peak': 'src/reconstructed/PeakHold.cpp',
-    'clock': 'src/reconstructed/PCGame.cpp',
+    'visibility': 'src/krusty2/VisibilityQuadTree.cpp',
+    'soultree': 'src/krusty2/SoultreeQuadTreeRenderer.cpp',
+    'terrain': 'src/krusty2/Terrain.cpp',
+    'overlay': 'src/krusty2/DebugOverlay.cpp',
+    'peak': 'src/krusty2/PeakHold.cpp',
+    'clock': 'src/krusty2/PCGame.cpp',
     'layout': 'tests/fixtures/scene_profiler_layout.cpp',
 }
 PROVIDERS = (
@@ -56,7 +56,6 @@ class SceneProfilerConnectionTests(unittest.TestCase):
                     sys.executable, str(ROOT / 'tools/compile.py'), str(ROOT / source),
                     '-o', str(path), '--vc6-root', os.environ['VC6_ROOT'],
                     '--profile', 'vc6_o2_mt', '--include', str(ROOT / 'src/krusty2'),
-                    '--include', str(ROOT / 'src/reconstructed'),
                 ], cwd=ROOT, capture_output=True, text=True, encoding='latin-1',
                     env={**os.environ, 'PYTHONPATH': str(ROOT)})
                 self.assertEqual(result.returncode, 0, result.stdout + result.stderr)

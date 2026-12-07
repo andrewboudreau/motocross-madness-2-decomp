@@ -1,6 +1,6 @@
 """Private complete GUI startup operation and its two allocation unwind states.
 
-KrustyUI::Create is canonical in src/reconstructed/krustyui.cpp. The test
+KrustyUI::Create is canonical in src/krusty2/krustyui.cpp. The test
 links its unchanged text (with the file-local setters it calls) into a small
 unit named krustyui.cpp, so the scripted fixture supplies every other boundary.
 """
@@ -21,8 +21,8 @@ from test_garage_shadow_connections import function_text
 
 ROOT = Path(__file__).resolve().parents[1]
 SYMBOL = '?Create@KrustyUI@@QAEPAVGameObject@@PAVRenderTarget@@H@Z'
-CANONICAL = 'src/reconstructed/krustyui.cpp'
-BINDINGS = ROOT / 'src/reconstructed/krustyui.bindings.json'
+CANONICAL = 'src/krusty2/krustyui.cpp'
+BINDINGS = ROOT / 'src/krusty2/krustyui.bindings.json'
 PREAMBLE = '''#include "GUIManagerCore.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -99,7 +99,7 @@ class KrustyUICreateBehaviorTests(unittest.TestCase):
                 obj=output/(Path(source).stem+('_canonical' if source==CANONICAL else '')+'.obj')
                 result=subprocess.run([sys.executable,str(ROOT/'tools/compile.py'),str(ROOT/source),'-o',str(obj),
                     '--vc6-root',str(compiler),'--profile','vc6_o2_mt','--include',str(ROOT/'src/krusty2'),
-                    *(['--include',str(ROOT/'src/reconstructed')] if source==str(unit) else []),
+                    *(['--include',str(ROOT/'src/krusty2')] if source==str(unit) else []),
                     *(['--extra','/Od'] if source.startswith('tests/') else [])],cwd=ROOT,capture_output=True,text=True,
                     encoding='latin-1',env={**os.environ,'PYTHONPATH':str(ROOT)})
                 self.assertEqual(result.returncode,0,result.stdout+result.stderr)
@@ -144,7 +144,7 @@ class KrustyUICreateBehaviorTests(unittest.TestCase):
                     table=candidate.find_symbol('??_7Intro1Dlg@@6B@')
                     all_bindings={}
                     for name in ('BaseObject','gameobj','gameui','dlgprocs'):
-                        all_bindings.update(json.loads((ROOT/f'src/reconstructed/{name}.bindings.json').read_text()))
+                        all_bindings.update(json.loads((ROOT/f'src/krusty2/{name}.bindings.json').read_text()))
                     for slot in range(32):
                         target=relocated(table.section_number,table.value+slot*4)
                         address=struct.unpack('<I',image.bytes_at_va(0x5548fc+slot*4,4))[0]

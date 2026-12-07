@@ -1,7 +1,7 @@
 # Explicit-output vector providers
 
-`src/reconstructed/VectorCalls.cpp` supplies four existing call signatures from
-`src/krusty2/math/Math3D.h`. Vehicle, motion, collision, BVH and scene-graph
+`src/krusty2/VectorCalls.cpp` supplies four existing call signatures from
+`src/krusty2/Math3D.h`. Vehicle, motion, collision, BVH and scene-graph
 callers import these names directly. Additional call-view connections below
 retain their complete compiled bodies.
 

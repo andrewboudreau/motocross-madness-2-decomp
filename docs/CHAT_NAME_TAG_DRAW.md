@@ -1,6 +1,6 @@
 # ChatOverlay name-tag drawing
 
-`ChatOverlay::DrawNameTag(void*, int)` is in [TrackOverlay.cpp](../src/reconstructed/TrackOverlay.cpp) (retail `TrackOverlay.cpp`), in retail
+`ChatOverlay::DrawNameTag(void*, int)` is in [TrackOverlay.cpp](../src/krusty2/TrackOverlay.cpp) (retail `TrackOverlay.cpp`), in retail
 order after `0x0051e390`, and is a calibration case. It draws the
 cue/racer text and updates the corresponding
 `NameOverlay` width and source rectangle. The source emits **974 bytes**,

@@ -44,26 +44,26 @@ class TextureSurfaceCreateBehaviorTests(unittest.TestCase):
   with tempfile.TemporaryDirectory(prefix='mcm2-texture-create-')as directory:
    output=Path(directory)
    def compile_source(source,name,fixture=False):
-    obj=output/(name+'.obj');result=subprocess.run([sys.executable,str(ROOT/'tools/compile.py'),str(source),'-o',str(obj),'--vc6-root',str(compiler),'--profile','vc6_o2_mt','--include',str(ROOT/'src/krusty2'),'--include',str(ROOT/'src/reconstructed'),*(['--extra','/Od']if fixture else[])],cwd=ROOT,capture_output=True,text=True,encoding='latin1',env={**os.environ,'PYTHONPATH':str(ROOT)})
+    obj=output/(name+'.obj');result=subprocess.run([sys.executable,str(ROOT/'tools/compile.py'),str(source),'-o',str(obj),'--vc6-root',str(compiler),'--profile','vc6_o2_mt','--include',str(ROOT/'src/krusty2'),*(['--extra','/Od']if fixture else[])],cwd=ROOT,capture_output=True,text=True,encoding='latin1',env={**os.environ,'PYTHONPATH':str(ROOT)})
     self.assertEqual(result.returncode,0,result.stdout+result.stderr);return obj,CoffObject(obj)
    # CreateSurface lives in PCTexMap.cpp (retail PCTexMap.cpp); the candidate is a
    # validation unit holding it and its inline helper, the aggregate the canonical unit.
-   unit=output/'PCTexMap.cpp';text=(ROOT/'src/reconstructed/PCTexMap.cpp').read_text(encoding='latin-1')
+   unit=output/'PCTexMap.cpp';text=(ROOT/'src/krusty2/PCTexMap.cpp').read_text(encoding='latin-1')
    helper=function_definition(text,'AppendRenderStatePair')
-   unit.write_text(standalone_source(ROOT/'src/reconstructed/PCTexMap.cpp',['PCTextureMap::CreateSurface'],helper),encoding='latin-1')
+   unit.write_text(standalone_source(ROOT/'src/krusty2/PCTexMap.cpp',['PCTextureMap::CreateSurface'],helper),encoding='latin-1')
    candidate_path,candidate=compile_source(unit,'candidate')
    fixture_path,_=compile_source(ROOT/'tests/fixtures/texture_surface_create_compare.cpp','fixture',True)
-   _,aggregate=compile_source(ROOT/'src/reconstructed/PCTexMap.cpp','aggregate')
+   _,aggregate=compile_source(ROOT/'src/krusty2/PCTexMap.cpp','aggregate')
    # Validation-only extraction of three complete current canonical bodies,
    # never retail bytes. Their emitted full extents must remain strict.
-   canonical=(ROOT/'src/reconstructed/Tgafile.cpp').read_text();helper_source='#include <string.h>\n#include "RenderInterfaces.h"\n'
+   canonical=(ROOT/'src/krusty2/Tgafile.cpp').read_text();helper_source='#include <string.h>\n#include "RenderInterfaces.h"\n'
    for name,(result_type,_,_)in HELPERS.items():
     start=canonical.index(result_type+' '+name+'(');a=canonical.index('{',start);depth=1;b=a+1
     while depth:depth+=(canonical[b]=='{')-(canonical[b]=='}');b+=1
     helper_source+=canonical[start:b].replace(name,'Actual'+name)+'\n'
    helper_file=output/'format_helpers.cpp';helper_file.write_text(helper_source)
    helper_path,helpers=compile_source(helper_file,'helpers')
-   binding=json.loads((ROOT/'src/reconstructed/PCTexMap.bindings.json').read_text())
+   binding=json.loads((ROOT/'src/krusty2/PCTexMap.bindings.json').read_text())
    helper_binding={s.name:binding[s.name.replace('Actual','')]for s in helpers.symbols if s.type==0x20 and s.section_number>0}
    helper_bindings_path=output/'helpers.bindings.json';helper_bindings_path.write_text(json.dumps(helper_binding))
    self.assertEqual(len(helper_binding),3)
@@ -75,7 +75,7 @@ class TextureSurfaceCreateBehaviorTests(unittest.TestCase):
    self.assertEqual({s.name for s in candidate.symbols if s.storage_class==2 and s.section_number==0},IMPORTS)
    self.assertFalse(any(s.name.startswith(('.CRT','.xdata','.text$x'))for s in candidate.sections))
    for coff in (candidate,aggregate):
-    report=compare(image,coff,SYMBOL,0x4c69c0,2033,ROOT/'src/reconstructed/PCTexMap.bindings.json');self.assertFalse(report['strict_exact']);self.assertEqual(report['strict_match']['matching_positions'],455)
+    report=compare(image,coff,SYMBOL,0x4c69c0,2033,ROOT/'src/krusty2/PCTexMap.bindings.json');self.assertFalse(report['strict_exact']);self.assertEqual(report['strict_match']['matching_positions'],455)
    def normalized(coff):
     entry=coff.find_symbol(SYMBOL);body,size,relocs=coff.symbol_extent(entry)
     return body,size,[(r.virtual_address-entry.value,r.type,coff.symbol_by_index[r.symbol_index].name)for r in relocs]

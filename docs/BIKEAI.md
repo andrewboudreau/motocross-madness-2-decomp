@@ -1,6 +1,6 @@
 # BikeAI.cpp
 
-`src/krusty2/vehicle/BikeAI.cpp` reconstructs `D:\aardvark\VC\krusty2\BikeAI.cpp`
+`src/krusty2/BikeAI.cpp` reconstructs `D:\aardvark\VC\krusty2\BikeAI.cpp`
 (`__FILE__` string `0x005678d4`; xrefs `0x00414847`, `0x0041486f`, `0x00416c36`).
 Extent (strong inference): `0x0040d070..0x00416e1f`; the unit's header comment gives
 the evidence. Every function sits in retail order.
@@ -53,7 +53,7 @@ takes the linked copy's forms where the two disagreed in behaviour:
   break. The sample's body scored 645.
 
 The vegetation patches in `0x00415640` are called through `Vegetation`
-(`src/reconstructed/Vegetation.h`, `0x00457080`/`0x004570a0`) directly; the
+(`src/krusty2/Vegetation.h`, `0x00457080`/`0x004570a0`) directly; the
 quadtree object is the vegetation's first base. The call views of the out-of-line
 Vec3 constructor (`BikeAIVec3Call`, `0x00404e60`) and of `operator*(const Vec3&,
 float)` (`BikeAIVec3Scale`, `0x005015b0`) stay declarations; `config/game_build.json`
@@ -66,7 +66,7 @@ Emu cases, all against the unit (`tools/emu_diff.py CASE`, 400 runs each):
 which retail itself faults (the former bring-up gave the same).
 
 ```bash
-python tools/run_physics_samples.py --strict   --source src/krusty2/vehicle/BikeAI.cpp   --vc6-root "$VC6_ROOT" --exe "$MCM2_EXE"
+python tools/run_physics_samples.py --strict   --source src/krusty2/BikeAI.cpp   --vc6-root "$VC6_ROOT" --exe "$MCM2_EXE"
 ```
 
 ## Forms tried

@@ -1,6 +1,6 @@
 # BoundingBoxTreeQuery.cpp
 
-`src/krusty2/bvh/BoundingBoxTreeQuery.cpp` holds the run-time queries against the
+`src/krusty2/BoundingBoxTreeQuery.cpp` holds the run-time queries against the
 bounding-box trees, extent `0x00424690..0x0042ad2f` (strong inference: the file name is
 ours, the unit has no `__FILE__` string and no RTTI; the unit's header comment gives the
 evidence). The functions sit in retail order. The five near misses below moved in from
@@ -32,7 +32,7 @@ moved the bodies here).
 
 ```bash
 python tools/run_physics_samples.py --strict \
-  --source src/krusty2/bvh/BoundingBoxTreeQuery.cpp \
+  --source src/krusty2/BoundingBoxTreeQuery.cpp \
   --vc6-root "$VC6_ROOT" --exe "$MCM2_EXE"
 ```
 

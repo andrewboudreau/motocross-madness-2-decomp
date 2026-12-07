@@ -5,11 +5,11 @@
 #include <stdlib.h>
 #include <string.h>
 #include <new>
-#include "../../src/reconstructed/PCVideoCard.h"
-#include "../../src/reconstructed/PCRenderTarget.h"
-#include "../../src/reconstructed/PCTextureMap.h"
-#include "../../src/reconstructed/TrackGame.h"
-#include "../../src/reconstructed/DebugAlloc.h"
+#include "../../src/krusty2/PCVideoCard.h"
+#include "../../src/krusty2/PCRenderTarget.h"
+#include "../../src/krusty2/PCTextureMap.h"
+#include "../../src/krusty2/TrackGame.h"
+#include "../../src/krusty2/DebugAlloc.h"
 extern "C" void __cdecl __CxxFrameHandler();
 extern "C" const Guid IID_IDirect3DHALDevice =
     {0x84e63de0,0x46aa,0x11cf,{0x81,0x6f,0,0,0xc0,0x20,0x15,0x6e}};

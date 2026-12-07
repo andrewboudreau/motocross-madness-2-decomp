@@ -1,6 +1,6 @@
 # Character primary virtual defaults
 
-`src/reconstructed/CharacterDefaults.cpp` supplies five individually identified
+`src/krusty2/CharacterDefaults.cpp` supplies five individually identified
 default methods as ordinary empty C++ definitions. They reproduce complete retail
 bodies under authentic VC6 SP3, with no imports, data, initializers, assembly or
 retail dispatch. The original translation unit and unused argument types remain

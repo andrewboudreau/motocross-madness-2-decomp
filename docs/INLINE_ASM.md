@@ -32,15 +32,15 @@ instruction markers.
 
 | VA | Function | Source | State | Evidence |
 |---|---|---|---|---|
-| `0x004a1b00` | `TransformPoints` | src/reconstructed/MatrixUtil.cpp | strict 196/196 | `cmp edx, 0` loop test; negative byte offsets counting up to zero; hand-paired `fxch` |
-| `0x00423ef0` | `GR_BitString::ReadBits` | src/reconstructed/GR_BitString.cpp | strict 125/125 | `bswap`; `cmp eax, 0`; result stored to a local that the compiled return reloads; `this` never read |
-| `0x004685d0` | `Game::Tick` | src/reconstructed/Game.cpp | strict 683/683 | two `rdtsc`; their stamps go through `[ebp-0xc]`/`[ebp-8]` |
-| `0x00488440` | `HiResMeter::SetRenderContext` | src/reconstructed/GUIManager.cpp | strict 196/196 | two `rdtsc` around the QPC calibration wait |
-| `0x0045ff80` | `RecordExceptionInfo` | src/reconstructed/ExceptionHandler.cpp | strict 1290/1290 | `mov eax, fs:[4]` stored to a local (0x004602ef); VC6 has no FS intrinsic |
-| `0x004d0d40` | `Convert555To8Fast` | src/reconstructed/Pixtrans.cpp | strict 242/242 | dead `mov eax, 0` / `mov ecx, 0`; `push ebp; mov ebp, eax` as the group counter; locals in dead argument slots |
-| `0x004ce5f0` | `Halve555` | src/reconstructed/Pixtrans.cpp | near miss, strict 364/1055 | packed loop sums into `[ebp+0x1c]` in memory and counts `dec dword ptr [ebp+0x24]`; the only ebp frames among the halvers |
-| `0x004cea10` | `Halve565` | src/reconstructed/Pixtrans.cpp | near miss, strict 367/1055 | the same loop as Halve555 with the 565 masks |
-| `0x00461d60` | `ShadowEdge::ShadowEdge` | src/reconstructed/ShadowFill.cpp | strict 251/251 | four `cmp reg, 0`; `xor edx, edx` before `idiv`; two homed copies of one floor-division block |
+| `0x004a1b00` | `TransformPoints` | src/krusty2/MatrixUtil.cpp | strict 196/196 | `cmp edx, 0` loop test; negative byte offsets counting up to zero; hand-paired `fxch` |
+| `0x00423ef0` | `GR_BitString::ReadBits` | src/krusty2/GR_BitString.cpp | strict 125/125 | `bswap`; `cmp eax, 0`; result stored to a local that the compiled return reloads; `this` never read |
+| `0x004685d0` | `Game::Tick` | src/krusty2/Game.cpp | strict 683/683 | two `rdtsc`; their stamps go through `[ebp-0xc]`/`[ebp-8]` |
+| `0x00488440` | `HiResMeter::SetRenderContext` | src/krusty2/GUIManager.cpp | strict 196/196 | two `rdtsc` around the QPC calibration wait |
+| `0x0045ff80` | `RecordExceptionInfo` | src/krusty2/ExceptionHandler.cpp | strict 1290/1290 | `mov eax, fs:[4]` stored to a local (0x004602ef); VC6 has no FS intrinsic |
+| `0x004d0d40` | `Convert555To8Fast` | src/krusty2/Pixtrans.cpp | strict 242/242 | dead `mov eax, 0` / `mov ecx, 0`; `push ebp; mov ebp, eax` as the group counter; locals in dead argument slots |
+| `0x004ce5f0` | `Halve555` | src/krusty2/Pixtrans.cpp | near miss, strict 364/1055 | packed loop sums into `[ebp+0x1c]` in memory and counts `dec dword ptr [ebp+0x24]`; the only ebp frames among the halvers |
+| `0x004cea10` | `Halve565` | src/krusty2/Pixtrans.cpp | near miss, strict 367/1055 | the same loop as Halve555 with the 565 masks |
+| `0x00461d60` | `ShadowEdge::ShadowEdge` | src/krusty2/ShadowFill.cpp | strict 251/251 | four `cmp reg, 0`; `xor edx, edx` before `idiv`; two homed copies of one floor-division block |
 
 ### TransformPoints `0x004a1b00`
 
@@ -201,7 +201,7 @@ to eax on entry and returns with it in eax (`ret 0xc`).
 twice. The function is a constructor: VC6 returns `this` from a constructor,
 which is the eax copy that no `SetUp` member form reproduced (masked 15..28 of
 251). The edge is Chris Hecker's integer-DDA edge (strong inference, see
-`src/reconstructed/ShadowFill.cpp`). The initial numerator is a named local;
+`src/krusty2/ShadowFill.cpp`). The initial numerator is a named local;
 passed to FloorDivMod as an expression, VC6 forms `&errorTerm` before the
 products (223/251).
 
@@ -255,11 +255,11 @@ Ranked for the remaining work:
 ## Reproduce
 
 ```bash
-PYTHONPATH=. python tools/match_one.py src/reconstructed/MatrixUtil.cpp 0x4a1b00 196 TransformPoints -q
-PYTHONPATH=. python tools/match_one.py src/reconstructed/GR_BitString.cpp 0x423ef0 125 ReadBits -q
-PYTHONPATH=. python tools/match_one.py src/reconstructed/Game.cpp 0x4685d0 683 Tick@Game -q
-PYTHONPATH=. python tools/match_one.py src/reconstructed/GUIManager.cpp 0x488440 196 SetRenderContext@HiResMeter -q
-PYTHONPATH=. python tools/match_one.py src/reconstructed/ExceptionHandler.cpp 0x45ff80 1290 '?RecordExceptionInfo@@YAHPAU_EXCEPTION_POINTERS@@PBD@Z' -q
+PYTHONPATH=. python tools/match_one.py src/krusty2/MatrixUtil.cpp 0x4a1b00 196 TransformPoints -q
+PYTHONPATH=. python tools/match_one.py src/krusty2/GR_BitString.cpp 0x423ef0 125 ReadBits -q
+PYTHONPATH=. python tools/match_one.py src/krusty2/Game.cpp 0x4685d0 683 Tick@Game -q
+PYTHONPATH=. python tools/match_one.py src/krusty2/GUIManager.cpp 0x488440 196 SetRenderContext@HiResMeter -q
+PYTHONPATH=. python tools/match_one.py src/krusty2/ExceptionHandler.cpp 0x45ff80 1290 '?RecordExceptionInfo@@YAHPAU_EXCEPTION_POINTERS@@PBD@Z' -q
 PYTHONPATH=. python tools/emu_diff.py transform_points --compile -n 400 --fpcw 0x27f
 PYTHONPATH=. python tools/emu_diff.py record_exception_info --compile -n 400
 PYTHONPATH=. python tools/emu_diff.py game_tick --compile -n 400 --fpcw 0x27f

@@ -5,7 +5,7 @@ The "PartialTexBlt" test (+0x5bc): loads partblt.tga, uploads it whole and then 
 0 (a tile was wrong), -1 (the full upload failed), -2 (no image or texture), -3 (no
 640 x 480 x 16 target) or -4 (no texture surface). With no target it switches to the
 640 x 480 x 16 mode, builds a temporary PCRenderTarget, publishes it in g_TrackGame
-(+0x10 the target, +0x0c the display) and deletes it again at the end. The linked body is in src/reconstructed/PCVideoCard.cpp.
+(+0x10 the target, +0x0c the display) and deletes it again at the end. The linked body is in src/krusty2/PCVideoCard.cpp.
 
 Modelled from the case: LoadFile (0x005125c0, a TgaFile or 0), SetFullscreenDisplayMode
 (0x004ca900), new, the PCRenderTarget constructor and InitializeRenderTarget (0x004c4f80,
@@ -15,7 +15,7 @@ CreateSurface (slot 4, 17 arguments; the image's result is case-chosen), CreateT
 are noted. FreeFile (0x00512dd0) is replayed. The textures' allocations never fail: both
 bodies dereference the image unchecked.
 
-Layout (src/reconstructed/PCVideoCard.h, Tgafile.h): card +0x08 the mode count, +0x10 the
+Layout (src/krusty2/PCVideoCard.h, Tgafile.h): card +0x08 the mode count, +0x10 the
 36-byte mode table, +0x78 the frame buffer count, +0x1a0 the back buffer, +0x5bc the result;
 a TgaFile's +0x0e width, +0x10 height (shorts), +0x12 bits per pixel, +0x14 the pixels; a
 render target's +0x04 display (+0x198 its palette) and +0x28 pixel format.
@@ -24,7 +24,7 @@ import struct
 
 RETAIL_VA = 0x004cab00
 SYMBOL = '?ProbePartialTextureUploads@PCVideoCard@@QAEHPAVRenderTarget@@@Z'
-SOURCE = 'src/reconstructed/PCVideoCard.cpp'
+SOURCE = 'src/krusty2/PCVideoCard.cpp'
 LOAD_FILE, FREE_FILE, SET_MODE, NEW = 0x005125c0, 0x00512dd0, 0x004ca900, 0x004a3010
 TARGET_CTOR, INIT_TARGET, TEXTURE_CTOR, TEST_UPLOAD = 0x004c4ee0, 0x004c4f80, 0x004c5f00, 0x004caf70
 TRACK_GAME = 0x0056e26c

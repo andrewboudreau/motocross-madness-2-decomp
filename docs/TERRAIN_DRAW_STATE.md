@@ -1,7 +1,7 @@
 # Terrain and grid drawing state
 
-`src/reconstructed/TerrainDrawState.cpp` supplies twelve writable scalars already
-referenced by canonical `Griddraw.cpp` and `broadphase/Terrain.cpp`. The file is a
+`src/krusty2/TerrainDrawState.cpp` supplies twelve writable scalars already
+referenced by canonical `Griddraw.cpp` and `Terrain.cpp`. The file is a
 storage provider, not an original translation-unit ownership claim. Existing
 caller declarations, types and function bodies remain unchanged. These are
 actual linker imports, not additional speculative state.

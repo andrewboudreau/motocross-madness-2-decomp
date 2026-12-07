@@ -18,7 +18,7 @@ at `0x00404c36` and `0x00404c57`, invoke surface GetDC slot 17.
 
 ## Functional build review
 
-GetDc sits in its unit, `src/reconstructed/BackgroundImage.cpp`, in retail
+GetDc sits in its unit, `src/krusty2/BackgroundImage.cpp`, in retail
 order (it moved in from its standalone sample).
 `tests/test_background_dc_behavior.py` compiles a validation unit holding only
 its definition and its two scratch globals (`tools/unit_source.py`). Its algorithm is unchanged. VC6 SP3 `/O2 /GR /GX /MT` emits

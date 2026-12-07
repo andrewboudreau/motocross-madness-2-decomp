@@ -6,8 +6,8 @@
 #include <string.h>
 #include <stddef.h>
 #include <float.h>
-#include "../../src/reconstructed/Recorder.h"
-#include "../../src/reconstructed/VCR.h"
+#include "../../src/krusty2/Recorder.h"
+#include "../../src/krusty2/VCR.h"
 extern "C" void _ftol(); // Address only: execute the real linked VC6 CRT helper.
 static BYTE referenceSpace[0x800000];
 struct World {BYTE recorder[0xd8],buffers[2][0x400],rings[2][0x101c];};

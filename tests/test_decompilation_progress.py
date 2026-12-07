@@ -17,7 +17,7 @@ class DecompilationProgressTests(unittest.TestCase):
     def test_repository_counts_both_canonical_trees_and_excludes_samples(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
-            for name in ('src/reconstructed/A.cpp', 'src/krusty2/nested/B.cpp',
+            for name in ('src/krusty2/A.cpp', 'src/krusty2/nested/B.cpp',
                          'src/krusty2/core/B.h', 'samples/C.cpp', 'generated/D.cpp'):
                 p = root / name
                 p.parent.mkdir(parents=True, exist_ok=True)
@@ -58,7 +58,7 @@ class DecompilationProgressTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             for name, text in (("config/decompilation_progress.json", config),
-                               ("src/reconstructed/A.cpp", "// one line\n")):
+                               ("src/krusty2/A.cpp", "// one line\n")):
                 p = root / name
                 p.parent.mkdir(parents=True, exist_ok=True)
                 p.write_text(text, encoding="utf-8")
@@ -67,7 +67,7 @@ class DecompilationProgressTests(unittest.TestCase):
             self.assertIn("+# Decompilation progress", MODULE.staleness(root))
             page.write_text(MODULE.expected_document(root), encoding="utf-8")
             self.assertIsNone(MODULE.staleness(root))
-            (root / "src" / "reconstructed" / "B.h").write_text("// header\n", encoding="utf-8")
+            (root / "src" / "krusty2" / "B.h").write_text("// header\n", encoding="utf-8")
             diff = MODULE.staleness(root)
             self.assertIn("-| Canonical reconstructed headers | **0**", diff)
             self.assertIn("+| Canonical reconstructed headers | **1**", diff)

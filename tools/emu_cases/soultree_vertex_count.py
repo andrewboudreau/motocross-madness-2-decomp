@@ -10,7 +10,7 @@ import struct
 
 RETAIL_VA = 0x00444fe0
 SYMBOL = '?GetVertexCount@D3DIMSoultreeObject@@QAEHXZ'
-SOURCE = 'src/reconstructed/D3DIMSoulTree.cpp'
+SOURCE = 'src/krusty2/D3DIMSoulTree.cpp'
 
 
 def cases(rng, n):

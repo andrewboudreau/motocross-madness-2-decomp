@@ -19,8 +19,8 @@ from tools.build_game import compile_source as build_compile_source
 from test_vehicle_gearbox_connections import fingerprint as caller_fingerprint
 
 ROOT = Path(__file__).resolve().parents[1]
-CANONICAL = 'src/krusty2/motion/SteeringControl.cpp'
-TREE = 'src/krusty2/soultree/soultree.cpp'
+CANONICAL = 'src/krusty2/SteeringControl.cpp'
+TREE = 'src/krusty2/soultree.cpp'
 SYMBOL = '?SetAxisFromPoints@SteeringControl@@QAEHPAVSoultreeObject@@00@Z'
 HELPERS = (
  ('?GetPositionIn@SoultreeObject@@QAEXPAV1@PAUVec3@@@Z',0x4fc9a0,134),
@@ -153,14 +153,14 @@ class SteeringAxisFromPointsTests(unittest.TestCase):
                 return path,CoffObject(path)
             _,canonical = compile_source(ROOT/CANONICAL,'canonical')
             _,tree = compile_source(ROOT/TREE,'tree')
-            _,bike = compile_source(ROOT/'src/krusty2/vehicle/Bike.cpp','bike')
+            _,bike = compile_source(ROOT/'src/krusty2/Bike.cpp','bike')
             caller_bytes,caller_size,caller_relocs = signature(bike,'?LoadBike@Bike@@')
             # The sole round50 change was $L7843 -> $L7844 at +22: the same
             # .text$x EH target at +208. Published and current complete objects
             # agree under the existing payload/destination-aware local identity.
             # Emitter construction joins preserve these bytes and exact targets;
             # only the three verified external constructor names change.
-            check_pin(self,pin_key('steering_axis','src/krusty2/vehicle/Bike.cpp',0x4079c0),
+            check_pin(self,pin_key('steering_axis','src/krusty2/Bike.cpp',0x4079c0),
                       {'size':caller_size,'relocations':len(caller_relocs),'raw_sha256':hashlib.sha256(caller_bytes).hexdigest(),
                        'fingerprint':caller_fingerprint(bike,'?LoadBike@Bike@@')})
             self.assertEqual(sum(name==SYMBOL for _,_,name in caller_relocs),1)
@@ -196,12 +196,12 @@ class SteeringAxisFromPointsTests(unittest.TestCase):
                 'void SoultreeObject::GetPositionIn(']
             helper_source = output/'helpers.cpp'
             text = (ROOT/TREE).read_text()
-            helper_source.write_text('#include "math/Math3D.h"\n'+'\n'.join(definition(text,s) for s in starts)+'\n')
+            helper_source.write_text('#include "Math3D.h"\n'+'\n'.join(definition(text,s) for s in starts)+'\n')
             helper_path,helpers = compile_source(helper_source,'helpers')
             # The comparison links the canonical body alone (the rest of the unit needs
             # allocator and node helpers the fixture does not provide).
             steering_source = output/'steering.cpp'
-            steering_source.write_text('#include "math/Math3D.h"\n#include "motion/SteeringControl.h"\n#include <math.h>\n'
+            steering_source.write_text('#include "Math3D.h"\n#include "SteeringControl.h"\n#include <math.h>\n'
                 + definition((ROOT/CANONICAL).read_text(),'int SteeringControl::SetAxisFromPoints(')+'\n')
             steering_path,steering = compile_source(steering_source,'steering')
             self.assertEqual(signature(steering,SYMBOL),signature(canonical,SYMBOL))

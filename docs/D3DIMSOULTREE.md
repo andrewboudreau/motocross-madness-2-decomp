@@ -1,6 +1,6 @@
 # D3DIMSoulTree.CPP
 
-`src/reconstructed/D3DIMSoulTree.h` / `D3DIMSoulTree.cpp`. LightEmitter.h
+`src/krusty2/D3DIMSoulTree.h` / `D3DIMSoulTree.cpp`. LightEmitter.h
 includes the header, so its consumers share the same declarations.
 Names other than the RTTI classes are provisional.
 
@@ -18,7 +18,7 @@ large drawing function with a jump table; fnlist's starts inside it are
 false.
 
 In this tree, SoultreeObject is a view with real bases
-(`QuadTreeObject` from src/krusty2/broadphase/QuadTreeObject.h, GameObject). Its primary hierarchy methods
+(`QuadTreeObject` from src/krusty2/QuadTreeObject.h, GameObject). Its primary hierarchy methods
 now share the [loading and cloning declarations](SOULTREE_HIERARCHY_CONNECTIONS.md)
 with the canonical soultree provider. Their slots remain 2, 3, 6, 7 and 8;
 the separate GameObject base remains at offset `+0xc`.
@@ -78,7 +78,7 @@ bodies they are:
 Node calls: the drawing function and PrepareGeometry call GetMatrixIn
 `0x004fca80`, GetPositionIn `0x004fc9a0`, WorldToLocalDirection `0x004fd710`,
 WorldToLocalPoint `0x004fd7f0` and LocalToWorldDirection `0x004fd5c0`
-directly on `SoultreeObject` (core/SoultreeObject.h), the soultree.cpp
+directly on `SoultreeObject` (SoultreeObject.h), the soultree.cpp
 bodies. Those take and return Vec3, so the unit's Vector3 locals are cast
 at the call sites. No declaration is added to D3DIMSoulTree.h or
 SoultreeObject.h: more declarations there change VC6's operand order in
@@ -118,7 +118,7 @@ replace are in Git history. Tier 3 unless the entry says otherwise.
 ## Field names
 
 `SoultreeObject` fields named from their uses here and in
-`src/krusty2/core/SoultreeObject.h` (tier 3 names, tier 1 offsets; each
+`src/krusty2/SoultreeObject.h` (tier 3 names, tier 1 offsets; each
 declaration keeps its `// +0xNN`): `name` (+0x038, compared by
 `FindByName` 0x004fdae0), `localBoundsValid`/`localBoundsCenter`/
 `localBoundsHalfExtent` (+0x154/+0x158/+0x164, written from the low/high
@@ -140,7 +140,7 @@ providers instead of declaring duplicate D3DIMSoultreeObject methods:
 | `Rotate(Vec3, float)` | `0x004fceb0` | 465 |
 | `GetSubtreeBounds(Vec3*, Vec3*)` | `0x004fe850` | 74 |
 
-The bodies are in `src/krusty2/soultree/soultree.cpp`. Retail RTTI places the
+The bodies are in `src/krusty2/soultree.cpp`. Retail RTTI places the
 SoultreeObject base at offset zero within D3DIMSoultreeObject and GameObject
 at `+0x0c`; these calls use the complete node pointer, without a GameObject
 adjustment. `SetPosition` receives the address of three floats and invalidates
@@ -188,8 +188,8 @@ Carried over from the header of the former `samples/render/D3DIMSoulTreeNearMiss
 
 ```text
 // Near-miss D3DIMSoulTree.CPP candidates (D3DIMSoultreeObject), kept out of
-// src/reconstructed/D3DIMSoulTree.cpp until they match. The class, its
-// evidence and the exact functions are in src/reconstructed/D3DIMSoulTree.h
+// src/krusty2/D3DIMSoulTree.cpp until they match. The class, its
+// evidence and the exact functions are in src/krusty2/D3DIMSoulTree.h
 // and .cpp. Bindings: D3DIMSoulTreeNearMisses.bindings.json.
 //
 // PrepareGeometry (0x00443aa0, 832 bytes): 799/832. The inline view

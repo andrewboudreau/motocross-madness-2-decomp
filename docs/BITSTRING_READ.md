@@ -1,7 +1,7 @@
 # Global bit reader and source LZW integration
 
 `GR_BitString::ReadBits(int)` is last in
-[GR_BitString.cpp](../src/reconstructed/GR_BitString.cpp), as in retail.
+[GR_BitString.cpp](../src/krusty2/GR_BitString.cpp), as in retail.
 The complete retail body is **125 bytes**, `0x00423ef0..0x00423f6c`, including
 `RET 4`; the following three NOP bytes precede the next function. Its ebp
 frame, `bswap`, `cmp eax, 0` and store-then-reload of the result mark it as

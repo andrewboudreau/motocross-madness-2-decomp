@@ -22,7 +22,7 @@ A case module (``tools/emu_cases/<name>.py`` or any path) supplies:
 
     RETAIL_VA = 0x004a9050           # retail entry
     SYMBOL = '?ApplyFourMotionBlendAtPhase@Character@@QAEXHHHHMMM@Z'
-    SOURCE = 'src/krusty2/motion/Motnctrl.cpp'   # default object lookup
+    SOURCE = 'src/krusty2/Motnctrl.cpp'   # default object lookup
     BINDINGS = {'?Helper@@YAXXZ': 0x4a8470}   # optional, name -> retail VA
     PREFER_OBJECT = set()            # optional, defined symbols to keep from the object
     PROBES = {0x4a91d5: 'fistp'}     # optional retail VAs whose hit counts are reported
@@ -1406,7 +1406,7 @@ def compile_source(source: str, out: Path, flags: list[str] | None = None,
     flags = configured_flags(source) if flags is None else flags
     command = [sys.executable, str(ROOT / 'tools' / 'compile.py'), str(ROOT / source), '-o', str(out),
                '--compiler', 'vc6', '--vc6-root', vc6_root, '--profile', 'vc6_o2_mt',
-               '--include', str(ROOT / 'src' / 'krusty2'), '--include', str(ROOT / 'src' / 'reconstructed')]
+               '--include', str(ROOT / 'src' / 'krusty2')]
     for f in flags:
         command += ['--extra', f]
     result = subprocess.run(command, cwd=ROOT, capture_output=True, text=True, encoding='latin-1',

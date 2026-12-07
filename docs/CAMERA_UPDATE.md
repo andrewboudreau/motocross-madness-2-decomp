@@ -2,7 +2,7 @@
 
 ## Functional build review
 
-[Camera.cpp](../src/reconstructed/Camera.cpp) holds the strict-exact
+[Camera.cpp](../src/krusty2/Camera.cpp) holds the strict-exact
 `Camera::UpdateMatrices` body at `0x0042ee30`, between `0x0042eb10` and
 `0x0042f090` as in retail. Its full 492-byte extent ends
 at `0x0042f01b`, before four padding bytes; VC6 emits all 492 bytes as retail

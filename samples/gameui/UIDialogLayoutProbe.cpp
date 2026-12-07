@@ -2,21 +2,21 @@
 // layout and the derived dialog classes reproduce the retail sizes.
 //
 // UIDialog's offsets are those its constructor 0x00469db0 initialises and
-// its destructor 0x0046a070 releases (src/reconstructed/gameui.cpp); the
+// its destructor 0x0046a070 releases (src/krusty2/gameui.cpp); the
 // derived sizes are the `new` sites that allocate each dialog (recorded in
 // the class comments of the dialog headers). A failing check is a compile
 // error.
 #include <stddef.h>
 
-#include "../../src/reconstructed/DialogProc.h"
-#include "../../src/reconstructed/DlgProcs.h"
-#include "../../src/reconstructed/InGameProcs.h"
-#include "../../src/reconstructed/NetProcs.h"
-#include "../../src/reconstructed/OptionProcs.h"
-#include "../../src/reconstructed/ProCircuitProcs.h"
-#include "../../src/reconstructed/SelectGamePicProcs.h"
-#include "../../src/reconstructed/TrackRecordDlg.h"
-#include "../../src/reconstructed/UIDialog.h"
+#include "../../src/krusty2/DialogProc.h"
+#include "../../src/krusty2/DlgProcs.h"
+#include "../../src/krusty2/InGameProcs.h"
+#include "../../src/krusty2/NetProcs.h"
+#include "../../src/krusty2/OptionProcs.h"
+#include "../../src/krusty2/ProCircuitProcs.h"
+#include "../../src/krusty2/SelectGamePicProcs.h"
+#include "../../src/krusty2/TrackRecordDlg.h"
+#include "../../src/krusty2/UIDialog.h"
 
 #define LAYOUT_CHECK(name, cond) typedef char layout_check_##name[(cond) ? 1 : -1]
 #define DIALOG_SIZE(cls, size) LAYOUT_CHECK(size_##cls, sizeof(cls) == (size))

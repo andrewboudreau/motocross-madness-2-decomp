@@ -47,7 +47,7 @@ for the functions that expand it.
 - The name `FloatToIntFistp`.
 - The parameter names. The destination was first called `out`, which VC6 warns
   is a reserved word inside `__asm` (C4405); `result` gives identical bytes.
-- The header `src/krusty2/math/FloatToIntFistp.h`.
+- The header `src/krusty2/FloatToIntFistp.h`.
 
 No symbol, string or `__FILE__` reference names either of them.
 
@@ -92,7 +92,7 @@ The 25 functions:
 
 ## What was changed
 
-- **New header:** `src/krusty2/math/FloatToIntFistp.h`.
+- **New header:** `src/krusty2/FloatToIntFistp.h`.
 - **Seven target functions converted.** Each now calls the helper, replacing
   its stand-in:
   - `BikeFloatToInt`: a software round-to-nearest-even;
@@ -453,7 +453,7 @@ known.
 ## Third round: LightVertices
 
 `LightManager::LightVertices` 0x0049e4a0 (then `samples/render/LightManagerLighting.cpp`,
-now `src/reconstructed/LightEmitter.cpp`) was the last of the 25. Its three colour
+now `src/krusty2/LightEmitter.cpp`) was the last of the 25. Its three colour
 channels now call the helper the way the three workers in that file do. All 25 functions now use `FloatToIntFistp`.
 
 ```cpp
@@ -502,7 +502,7 @@ retail bytes x score over its 2834 rows, and exact means score 1.000):
 
 **Open:** `LightingColorByte` (the workers' truncating colour cast, once
 `samples/render/LightColorByte.cpp`, now an out-of-line helper in
-`src/reconstructed/LightEmitter.cpp`) was split out only so that it could stay without
+`src/krusty2/LightEmitter.cpp`) was split out only so that it could stay without
 `/QIfist`. Retail inlines that cast. Moving it back inline would change the
 workers' bytes. Tried 2026-11-29 as a `static inline` body
 (`return (int)(channel * 255.0f);`); the casts written in place give the same

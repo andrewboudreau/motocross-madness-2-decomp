@@ -3,7 +3,7 @@
 // run; nothing in .text reads these copies. See Vec3SetXcu6.cpp.
 // Stays a sample: position only. It closes InGameProcs.cpp or opens the
 // InputDevice run, and nothing decides between the two.
-#include "../../src/reconstructed/MatrixUtil.h"
+#include "../../src/krusty2/MatrixUtil.h"
 
 static const Vector3 kVec3Zero = Vector3(0.0f, 0.0f, 0.0f);   // 0x0067c2c8, $E 0x00489640
 static const Vector3 kVec3XAxis = Vector3(1.0f, 0.0f, 0.0f);  // 0x0067c2d8, $E 0x00489690

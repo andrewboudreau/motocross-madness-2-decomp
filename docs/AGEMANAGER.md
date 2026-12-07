@@ -54,7 +54,7 @@ a forwarding wrapper or changes stack cleanup.
 | `EvictStale` | `0x004011b0` | 150 |
 | `MarkUsed` | `0x00401250` | 11 |
 
-These are the actual `src/reconstructed/AgeManager.cpp` definitions. The
+These are the actual `src/krusty2/AgeManager.cpp` definitions. The
 native object uses only `DebugRealloc`, `DebugFree` and CRT `qsort`. Complete
 compiler-provided extents, bytes and resolved relocations are checked; the
 internal comparator's extent comes from CodeView procedure metadata.

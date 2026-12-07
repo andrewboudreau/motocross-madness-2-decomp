@@ -12,7 +12,7 @@ import math
 
 RETAIL_VA = 0x005286a0
 SYMBOL = '?UpdateLeanFromNormal@Vehicle@@UAEXPAUVec3@@H0@Z'
-SOURCE = 'src/krusty2/vehicle/Vehicle.cpp'
+SOURCE = 'src/krusty2/Vehicle.cpp'
 PROBES = {0x005286dc: 'average normal', 0x0052898a: 'zero perpendicular', 0x00528857: 'side normalise',
           0x0052893f: 'sqrt arm', 0x00528979: 'cos'}
 

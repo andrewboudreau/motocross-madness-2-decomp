@@ -1,6 +1,6 @@
 # InlineShock axis setup
 
-`src/reconstructed/InlineShockAxis.cpp` supplies the complete 250-byte
+`src/krusty2/InlineShockAxis.cpp` supplies the complete 250-byte
 `InlineShock::UpdateAxis` body at `0x004f9f90`. Authentic VC6 SP3 with
 `vc6_o2_mt` reproduces every byte with resolved relocations, including both
 `ret 8` exits and all conditional branches. The following six bytes are padding;
@@ -32,7 +32,7 @@ Shock at zero and the non-polymorphic MovingPart base at `+4`. The Bike cast
 retains the primary pointer; it is not a cast to MovingPart.
 
 The declarations in `Suspension.h` moved unchanged from the sample directory to
-`src/reconstructed/`; the old path is an include shim. The reconstructed header
+`src/krusty2/`; the old path is an include shim. The reconstructed header
 keeps the existing class, base, field and method declarations. Semantic field
 names and original header/TU ownership remain provisional. The new source
 filename is ours. Vehicle.h's older `VehicleInlineShock` view was retired on
@@ -54,7 +54,7 @@ store and rounding order; as a separate statement VC6 emits `fld [1.0]; fdiv st(
 where retail has `fld st(0); fdivr [1.0]`. It uses the inline `sqrt` instruction;
 there is no new math wrapper, forced link alias, or copied implementation bytes.
 
-`src/krusty2/suspension/Shock.cpp` (promoted from `samples/physics/suspension/`)
+`src/krusty2/Shock.cpp` (promoted from `samples/physics/suspension/`)
 includes the canonical source, and the game build compiles the body only there. All 27
 registered suspension targets remain strict, including its constructors,
 other methods and private vector initializers. Same-path before/after proofs
@@ -83,7 +83,7 @@ sample's four vectors or their startup functions into the game.
 The unit's attribution is in
 [ORIGINAL_UNITS.md](ORIGINAL_UNITS.md#physics-unit-evidence). Bike, Vehicle and
 Tire use the Shock, InlineShock and RotatingShock declarations in
-`src/reconstructed/Suspension.h`; [GAME_BUILD.md](GAME_BUILD.md) lists the
+`src/krusty2/Suspension.h`; [GAME_BUILD.md](GAME_BUILD.md) lists the
 ShockNode and `Shock*Call` link aliases.
 
 - InlineShock::SolveContact `0x004fa400` is exact with the projection written

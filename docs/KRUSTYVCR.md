@@ -1,6 +1,6 @@
 # KrustyVCR
 
-Canonical reconstruction: `src/reconstructed/KrustyVCR.cpp` and
+Canonical reconstruction: `src/krusty2/KrustyVCR.cpp` and
 `KrustyVCR.bindings.json`. The class is declared in `BikeRace.h`.
 
 ## Evidence

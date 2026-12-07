@@ -4,8 +4,8 @@
 #include <stdlib.h>
 #include <string.h>
 #include <stddef.h>
-#include "../../src/reconstructed/GUIManager.h"
-#include "../../src/reconstructed/GameUi.h"
+#include "../../src/krusty2/GUIManager.h"
+#include "../../src/krusty2/GameUi.h"
 static unsigned char referenceSpace[0x800000];
 struct World { unsigned char user[2][sizeof(GUIUser)]; unsigned char device[2][sizeof(GUIInputDevice)];
     unsigned char tip[sizeof(ToolTip)]; unsigned char control[sizeof(UIControl)];

@@ -71,17 +71,17 @@ class StatsOverlayDefaultTests(unittest.TestCase):
                 path = out/(name+'.obj')
                 result = subprocess.run([sys.executable, str(ROOT/'tools/compile.py'), str(source),
                     '-o', str(path), '--vc6-root', os.environ['VC6_ROOT'], '--profile', 'vc6_o2_mt',
-                    '--include', str(ROOT/'src/krusty2'), '--include', str(ROOT/'src/reconstructed')],
+                    '--include', str(ROOT/'src/krusty2')],
                     cwd=ROOT, capture_output=True, text=True, encoding='latin1',
                     env={**os.environ, 'PYTHONPATH': str(ROOT)})
                 self.assertEqual(result.returncode, 0, result.stdout+result.stderr)
                 return CoffObject(path)
             targets = (
-                ('src/reconstructed/StatsOverlayDefaults', ((SYMBOL, 0x464e80, 3),)),
-                ('src/reconstructed/QuarryStuntEvent', (
+                ('src/krusty2/StatsOverlayDefaults', ((SYMBOL, 0x464e80, 3),)),
+                ('src/krusty2/QuarryStuntEvent', (
                     ('?Tick@BaseQuarryEvent@@UAEHM@Z', 0x4de410, 358),
                     ('?CreateOverlays@BaseQuarryEvent@@UAEXXZ', 0x4e07c0, 1049))),
-                ('src/reconstructed/TrackOverlay', (
+                ('src/krusty2/TrackOverlay', (
                     ('??0StatsOverlay@@QAE@H@Z', 0x519370, 133),
                     ('?LoadPanel@StatsOverlay@@QAEPAV1@PAVRenderTarget@@PAVTextureMapManager@@PAVKrustyBikeCamera@@UOverlayRect@@@Z',
                      0x5194b0, 976))))

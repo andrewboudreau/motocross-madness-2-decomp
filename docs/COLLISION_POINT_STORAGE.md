@@ -8,7 +8,7 @@ import remains unresolved.
 
 ## Source and identity
 
-`src/krusty2/collision/CollisionPoint.cpp` already defined four constructor-bearing
+`src/krusty2/CollisionPoint.cpp` already defined four constructor-bearing
 vector constants. The zero object at retail `0x005797f0` and Y object at
 `0x00579810` now have external const linkage, declared through the incomplete
 `CollisionPointConstVec3` type in `CollisionTypes.h`. The full type and unchanged

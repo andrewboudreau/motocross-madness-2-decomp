@@ -27,7 +27,7 @@ from the decoded bounds and table references, not from candidate length.
 There is no SEH registration, owned allocation or cleanup funclet.
 
 The reader (with its `AxisAbs` and inline `FilterAxisSpike` helpers) sits in
-[PCJoystickDevice.cpp](../src/reconstructed/PCJoystickDevice.cpp) after
+[PCJoystickDevice.cpp](../src/krusty2/PCJoystickDevice.cpp) after
 `ApplyAxisDeadZone` `0x004c3090`, in retail order. It loads
 `D:\aardvark\VC\krusty2\PCInputDeviceType.cpp` as its `__FILE__`, so that file is
 retail's `PCInputDeviceType.cpp` ([ORIGINAL_UNITS.md](ORIGINAL_UNITS.md)). It

@@ -21,12 +21,12 @@ from tools.match import compare
 from tools.run_calibration import CASES
 
 ROOT = Path(__file__).resolve().parents[1]
-COLLISION = 'src/krusty2/collision/CollisionObject.cpp'
-QUERY = 'src/krusty2/bvh/BoundingBoxTreeQuery.cpp'
-NODE = 'src/krusty2/soultree/soultree.cpp'
-VECTOR = 'src/reconstructed/VectorCalls.cpp'
-SOURCES = (COLLISION, QUERY, 'src/krusty2/motion/CollisionCharacter.cpp',
-           'src/reconstructed/BoundingBoxTreeBuild.cpp')
+COLLISION = 'src/krusty2/CollisionObject.cpp'
+QUERY = 'src/krusty2/BoundingBoxTreeQuery.cpp'
+NODE = 'src/krusty2/soultree.cpp'
+VECTOR = 'src/krusty2/VectorCalls.cpp'
+SOURCES = (COLLISION, QUERY, 'src/krusty2/CollisionCharacter.cpp',
+           'src/krusty2/BoundingBoxTreeBuild.cpp')
 PROVIDERS = (
     ('TreeTreeQuery', 0x428950, 708, 5),
     ('TreeBoxOverlap', 0x428c20, 395, 4),
@@ -83,7 +83,7 @@ class CollisionQueryConnectionsTests(unittest.TestCase):
             extracted = output / 'query_helpers.cpp'
             text = (ROOT / QUERY).read_text()
             native_names = ('BoxSphereOverlap', 'GrowBoxByTransformedBox', 'Vec3TransformNormal', 'Vec3TransformPoint')
-            extracted.write_text('#include "bvh/BoundingBoxTreeQuery.h"\n' +
+            extracted.write_text('#include "BoundingBoxTreeQuery.h"\n' +
                 function_text(text, 'TransformPointGB') + '\n' +
                 '\n'.join(function_text(text, name) for name in native_names) + '\n')
             fixture = 'tests/fixtures/collision_query_boundaries.cpp'

@@ -50,14 +50,14 @@ class DirectXGuidTests(unittest.TestCase):
         retail = PEImage(EXE)
         decoder = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_32)
         decoder.detail = True
-        provider_bindings = json.loads((ROOT / 'src/reconstructed/DirectXGuids.bindings.json').read_text())
+        provider_bindings = json.loads((ROOT / 'src/krusty2/DirectXGuids.bindings.json').read_text())
         with tempfile.TemporaryDirectory(prefix='mcm2-guid-callers-') as tmp:
             objects = {}
             for stem in ('Net', 'PCAudio'):
                 path = Path(tmp) / (stem + '.obj')
                 result = subprocess.run([
                     sys.executable, str(ROOT / 'tools/compile.py'),
-                    str(ROOT / f'src/reconstructed/{stem}.cpp'), '-o', str(path),
+                    str(ROOT / f'src/krusty2/{stem}.cpp'), '-o', str(path),
                     '--vc6-root', os.environ['VC6_ROOT'], '--profile', 'vc6_o2_mt',
                 ], cwd=ROOT, capture_output=True, text=True, encoding='latin1',
                     env={**os.environ, 'PYTHONPATH': str(ROOT)})
@@ -69,7 +69,7 @@ class DirectXGuidTests(unittest.TestCase):
                     entry = obj.find_symbol(symbol)
                     self.assertEqual((entry.function_size, entry.extent_source), (size, 'coff_function_aux'))
                     self.assertTrue(compare(retail, obj, symbol, address, size,
-                        ROOT / f'src/reconstructed/{stem}.bindings.json')['strict_exact'])
+                        ROOT / f'src/krusty2/{stem}.bindings.json')['strict_exact'])
                     self.assertEqual(int(provider_bindings[guid], 0), guid_address)
                     _, _, relocations = obj.symbol_extent(entry)
                     references = [r for r in relocations if obj.symbol_by_index[r.symbol_index].name == guid]
@@ -94,13 +94,13 @@ class DirectXGuidTests(unittest.TestCase):
     def assert_guid_provider(self, stem):
         expected = json.loads((ROOT / 'config/private_bundle_expected.json').read_text())
         self.assertEqual(sha256_file(EXE), expected['mcm2_sha256'])
-        bindings = json.loads((ROOT / f'src/reconstructed/{stem}.bindings.json').read_text())
+        bindings = json.loads((ROOT / f'src/krusty2/{stem}.bindings.json').read_text())
         retail = PEImage(EXE)
         with tempfile.TemporaryDirectory(prefix='mcm2-guids-') as tmp:
             path = Path(tmp) / f'{stem}.obj'
             result = subprocess.run([
                 sys.executable, str(ROOT / 'tools/compile.py'),
-                str(ROOT / f'src/reconstructed/{stem}.cpp'), '-o', str(path),
+                str(ROOT / f'src/krusty2/{stem}.cpp'), '-o', str(path),
                 '--vc6-root', os.environ['VC6_ROOT'], '--profile', 'vc6_o2_mt',
             ], cwd=ROOT, capture_output=True, text=True, encoding='latin-1',
                 env={**os.environ, 'PYTHONPATH': str(ROOT)})

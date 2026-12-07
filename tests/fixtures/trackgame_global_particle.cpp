@@ -1,6 +1,6 @@
 #include "TrackGameGlobal.h"
 #include "TrackGame.h"
-#include "effects/ParticleManager.h"
+#include "ParticleManager.h"
 
 int ReadParticleRendererFlag()
 {

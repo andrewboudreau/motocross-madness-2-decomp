@@ -1,6 +1,6 @@
 """KrustyBike::SimulateFrame 0x00496790 (vtable slot 49; tools/emu_diff.py case).
 
-The linked body is canonical src/krusty2/vehicle/KrustyBike.cpp. Offsets from the retail
+The linked body is canonical src/krusty2/KrustyBike.cpp. Offsets from the retail
 body: +0x0c position, +0x3bc model node, +0x5c4 rider character (+0x1a0 its node, +0x10
 cleared on a win), +0x740 race (+0x38 local racer, +0x50 race camera with +0x244 state and
 +0x3b0 followed bike, +0xb8 forceAiStep, +0x189 startBeforeFinish, +0x18a isRacing),
@@ -24,7 +24,7 @@ import struct
 
 RETAIL_VA = 0x00496790
 SYMBOL = '?SimulateFrame@KrustyBike@@UAEXM@Z'
-SOURCE = 'src/krusty2/vehicle/KrustyBike.cpp'
+SOURCE = 'src/krusty2/KrustyBike.cpp'
 TRACK_GAME = 0x0056e26c
 PROBES = {0x00496814: 'sink', 0x0049689c: 'first message', 0x0049693f: 'lap message',
           0x00496981: 'finished', 0x00496aa7: 'position message', 0x00496b0d: 'multiplayer message',

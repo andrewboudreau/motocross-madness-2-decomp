@@ -1,6 +1,6 @@
 # SoultreePhysicsBaseObject primary methods
 
-`src/reconstructed/SoultreePhysicsMethods.cpp` supplies twelve methods previously
+`src/krusty2/SoultreePhysicsMethods.cpp` supplies twelve methods previously
 present only in a sample (`SoultreePhysicsInlines.cpp`, since removed).
 All twelve complete function extents match retail with relocations resolved
 under VC6 SP3 `/O2 /GR /GX /MT /Z7`. No class layout, signature or method body
@@ -37,7 +37,7 @@ COMDAT selection is a strong explanation for this distribution, not confirmed
 original source ownership. The reconstruction filename is organizational;
 semantic member names remain provisional.
 
-Slot 6 is exact in its own reconstruction file, `src/reconstructed/SoultreeDrag.cpp`
+Slot 6 is exact in its own reconstruction file, `src/krusty2/SoultreeDrag.cpp`
 (432 bytes, [SOULTREE_DRAG](SOULTREE_DRAG.md)). The regression checks it with the
 promoted slots. Slot 36 loads Math3D.h's file-static `kVec3YAxis`; retail's copy
 reads MSZoneInterface.cpp's instance (`0x00685190`, initialised by that unit's

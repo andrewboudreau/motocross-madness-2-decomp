@@ -18,7 +18,7 @@ from tools.match import compare
 from test_bike_text_connections import extract
 
 ROOT = Path(__file__).resolve().parents[1]
-CANONICAL = 'src/krusty2/motion/Motnctrl.cpp'
+CANONICAL = 'src/krusty2/Motnctrl.cpp'
 SYMBOL = '?ApplyMotionAtPhase@Character@@QAEXHM@Z'
 HELPER = '?ApplyPoseList@Character@@QAEXPAUMotionPoseList@@PBH@Z'
 
@@ -83,13 +83,13 @@ class CharacterMotionStartTests(unittest.TestCase):
         with tempfile.TemporaryDirectory(prefix='mcm2-motion-start-') as directory:
             output = Path(directory)
             extracted = output/'pose_walker.cpp'
-            extracted.write_text('#include "motion/Motnctrl.h"\n'+extract(ROOT/CANONICAL,
+            extracted.write_text('#include "Motnctrl.h"\n'+extract(ROOT/CANONICAL,
                                                                          'void Character::ApplyPoseList('))
             # The method alone, with the two includes of the retired sample
             # (samples/physics/motion/CharacterMotionStart.cpp), so the harness links it
             # against the real pose walker without the rest of the unit.
             start = output/'motion_start.cpp'
-            start.write_text('#include "motion/Motnctrl.h"\n#include "math/FloatToIntFistp.h"\n'
+            start.write_text('#include "Motnctrl.h"\n#include "FloatToIntFistp.h"\n'
                              + extract(ROOT/CANONICAL, 'void Character::ApplyMotionAtPhase(') + '\n')
             paths, objects = {}, {}
             def compile(source, name, flags=()):
@@ -108,10 +108,10 @@ class CharacterMotionStartTests(unittest.TestCase):
             for name in ('canonical', 'helper'):
                 self.assertEqual(complete(objects[name], HELPER)[1], 59)
                 self.assertTrue(compare(retail, objects[name], HELPER, 0x4a8a80, 59,
-                                        ROOT/'src/krusty2/motion/Motnctrl.bindings.json')['strict_exact'])
+                                        ROOT/'src/krusty2/Motnctrl.bindings.json')['strict_exact'])
             self.assertEqual(complete(objects['canonical'], HELPER), complete(objects['helper'], HELPER))
             candidate = objects['candidate']
-            # FloatToIntFistp (src/krusty2/math/FloatToIntFistp.h) inlines into the
+            # FloatToIntFistp (src/krusty2/FloatToIntFistp.h) inlines into the
             # method at retail's size; no conversion helper or __ftol remains.
             self.assertEqual(complete(candidate, SYMBOL)[1], 81)
             self.assertEqual({s.name for s in candidate.symbols if s.section_number == 0 and s.storage_class == 2},

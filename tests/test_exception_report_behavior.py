@@ -65,7 +65,7 @@ class ExceptionReportTests(unittest.TestCase):
             patch_file = output / 'calls.bin'
             patch_file.write_bytes(b''.join(patches))
             guard_offsets = []
-            for name, source in [('candidate', 'src/reconstructed/ExceptionHandler.cpp'),
+            for name, source in [('candidate', 'src/krusty2/ExceptionHandler.cpp'),
                                  ('fixture', 'tests/fixtures/exception_report_compare.cpp')]:
                 obj = output / (name + '.obj')
                 result = subprocess.run([sys.executable, str(ROOT / 'tools/compile.py'), str(ROOT / source),

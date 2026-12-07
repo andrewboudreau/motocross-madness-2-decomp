@@ -1,6 +1,6 @@
 # bikerace.cpp
 
-`src/reconstructed/BikeRace.h` / `bikerace.cpp`. Names are provisional.
+`src/krusty2/BikeRace.h` / `bikerace.cpp`. Names are provisional.
 
 Evidence:
 - **`__FILE__`:** the bikerace.cpp literal at `0x00567c74`, xrefs
@@ -18,7 +18,7 @@ painter at `0x00417500..0x00417aff` may also belong here and is
 unresolved. Its constructor `0x00417500` (loads BikeNumbers128.tga through
 `0x0050a590`, digit widths 19 except 13 for "1"), destructor `0x00417570`,
 digit blit `0x00417580` and plate renderer `0x00417670` (to `0x00417af2`) are
-strict exact in the provisional unit `src/reconstructed/BikeNumberPainter.cpp`
+strict exact in the provisional unit `src/krusty2/BikeNumberPainter.cpp`
 (class name ours, tier 3). The renderer takes a `D3DIMSoultreeObject`: it
 clears each material texture named "PROCEDURAL" with a colour-fill Blt,
 paints the number centred on x 28 (subtracting the hundreds and tens from

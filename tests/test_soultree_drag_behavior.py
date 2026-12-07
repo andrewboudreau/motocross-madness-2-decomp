@@ -16,8 +16,8 @@ from mcm2tool.toolchain import find_child_ci, find_vc6_bin, infer_vc98_root
 from tools.match import compare
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCE = 'src/reconstructed/SoultreeDrag.cpp'
-AGGREGATE = 'src/reconstructed/SoultreePhysicsMethods.cpp'
+SOURCE = 'src/krusty2/SoultreeDrag.cpp'
+AGGREGATE = 'src/krusty2/SoultreePhysicsMethods.cpp'
 SYMBOL = '?ApplyDrag@SoultreePhysicsBaseObject@@UAEXPAUVec3@@PAM@Z'
 SLOT36 = '?ResetBodyOrientation@SoultreePhysicsBaseObject@@UAEXXZ'
 
@@ -98,7 +98,7 @@ class SoultreeDragBehaviorTests(unittest.TestCase):
                 paths[name], objects[name] = obj, CoffObject(obj)
             compile_source(SOURCE,'candidate')
             compile_source(AGGREGATE,'aggregate')
-            compile_source('src/reconstructed/FastMath.cpp','math')
+            compile_source('src/krusty2/FastMath.cpp','math')
             compile_source('tests/fixtures/soultree_drag_compare.cpp','fixture',True)
             candidate = objects['candidate']
             report = compare(image,candidate,SYMBOL,0x40b410,432,
@@ -141,7 +141,7 @@ class SoultreeDragBehaviorTests(unittest.TestCase):
                 entry = objects['math'].find_symbol(symbol)
                 self.assertEqual(entry.function_size,size)
                 self.assertTrue(compare(image,objects['math'],symbol,va,size,
-                                        ROOT/'src/reconstructed/FastMath.bindings.json')['strict_exact'])
+                                        ROOT/'src/krusty2/FastMath.bindings.json')['strict_exact'])
             executable = output/'compare.exe'
             result = subprocess.run([str(find_child_ci(find_vc6_bin(compiler),'link.exe')),
                 '/nologo','/subsystem:console','/base:0x100000','/fixed','/opt:ref',f'/out:{executable}',

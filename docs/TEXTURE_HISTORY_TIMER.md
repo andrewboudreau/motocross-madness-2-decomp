@@ -81,8 +81,8 @@ clock. The controlled platform callbacks are not production behavior.
 ## Portable object regression
 
 The retained `FILENAMES` tuple enumerates the source paths and two exact
-`ContainerList.h` include spellings: canonical `src/reconstructed/ContainerList.h`
-and sample-relative `samples/render/../../src/reconstructed/ContainerList.h`.
+`ContainerList.h` include spellings: canonical `src/krusty2/ContainerList.h`
+and sample-relative `samples/render/../../src/krusty2/ContainerList.h`.
 These remain distinct labels; no general path collapsing or filename exclusion
 is used.
 

@@ -15,7 +15,7 @@ from mcm2tool.pin_registry import check_pin
 from tools.match import compare
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCES = ('src/krusty2/collision/CollisionObject.cpp',)
+SOURCES = ('src/krusty2/CollisionObject.cpp',)
 OLD = '?g_CollisionVec3_5797b0@@3UCollisionVec3@@A'
 
 
@@ -155,7 +155,7 @@ class CollisionObjectZeroTests(unittest.TestCase):
                     result = compare(retail,obj,symbol,va,size,(ROOT/SOURCES[0]).with_suffix('.bindings.json'))
                     self.assertTrue(result['strict_exact'],result); strict += 1
             layout = out/'layout.cpp'
-            layout.write_text('#include "collision/CollisionObject.h"\n#include "math/Math3D.h"\n#include <stddef.h>\n'+
+            layout.write_text('#include "CollisionObject.h"\n#include "Math3D.h"\n#include <stddef.h>\n'+
                 '\n'.join('typedef char Check%d[(%s)?1:-1];' % (i, expression) for i, expression in enumerate((
                     'sizeof(Vec3)==12','sizeof(CollisionVec3)==12','sizeof(CollisionObject)==0xb8',
                     'offsetof(Vec3,x)==0','offsetof(Vec3,y)==4','offsetof(Vec3,z)==8',

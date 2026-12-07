@@ -12,7 +12,7 @@ No wrapper, alias implementation, new provider or header change was introduced.
 | `BikeA1A0::SetMatrixIn(int, Matrix4*)` | `SoultreeObject::SetMatrixIn`, 0x004fb8c0 | Previously admitted reviewed nonexact body; 1096 candidate bytes versus 1096 retail (1075 matching) |
 
 The first two providers belong to the existing soultree.cpp reconstruction.
-SetMatrixIn remains in `src/krusty2/soultree/soultree.cpp` with its
+SetMatrixIn remains in `src/krusty2/soultree.cpp` with its
 existing explicit functional-build admission. This connection does not upgrade
 its byte-match status or establish its original source layout.
 

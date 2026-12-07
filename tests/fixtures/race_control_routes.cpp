@@ -1,6 +1,6 @@
-#include "../../src/reconstructed/BikeRaceCore.h"
-#include "../../src/reconstructed/EventManager.h"
-#include "../../src/reconstructed/TrackGame.h"
+#include "../../src/krusty2/BikeRaceCore.h"
+#include "../../src/krusty2/EventManager.h"
+#include "../../src/krusty2/TrackGame.h"
 #include <stddef.h>
 #include <stdio.h>
 #include <string.h>

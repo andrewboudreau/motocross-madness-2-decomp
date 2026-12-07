@@ -1,6 +1,6 @@
 """KrustyBike::SelectRiderPose 0x0048e3e0, the rider pose selection (tools/emu_diff.py case).
 
-The candidate is in src/krusty2/vehicle/KrustyBike.cpp, compiled with the unit's flags (no
+The candidate is in src/krusty2/KrustyBike.cpp, compiled with the unit's flags (no
 /QIfist: its conversions use FloatToIntFistp). Offsets from the retail body: bike +0x108 airborne (byte), +0x444
 crashState, +0x47a backingUp (byte), +0x504 controlInput.x, +0x510 prevControlInput.x, +0x520
 steerPoseState (0..6, so the default arms of both switches run), +0x5b8 fixed-pose flag,
@@ -19,7 +19,7 @@ import struct
 
 RETAIL_VA = 0x0048e3e0
 SYMBOL = '?SelectRiderPose@KrustyBike@@UAEXM@Z'
-SOURCE = 'src/krusty2/vehicle/KrustyBike.cpp'
+SOURCE = 'src/krusty2/KrustyBike.cpp'
 PROBES = {0x0048e408: 'fixed pose', 0x0048e533: 'head turn', 0x0048e584: 'knocked off', 0x0048e5fc: 'crossover',
           0x0048e65b: 'smoother reset', 0x0048e6cd: 'slip pose', 0x0048e8df: 'crossover switch',
           0x0048ea4a: 'steer switch', 0x0048ee6b: 'exit'}

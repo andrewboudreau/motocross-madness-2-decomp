@@ -17,10 +17,10 @@ from mcm2tool.toolchain import find_child_ci, find_vc6_bin, infer_vc98_root
 from tools.match import compare
 
 ROOT = Path(__file__).resolve().parents[1]
-POINT = 'src/krusty2/collision/CollisionPoint.cpp'
-NODE = 'src/krusty2/soultree/soultree.cpp'
-VECTOR = 'src/reconstructed/VectorCalls.cpp'
-PART = 'src/reconstructed/MovingPart.cpp'
+POINT = 'src/krusty2/CollisionPoint.cpp'
+NODE = 'src/krusty2/soultree.cpp'
+VECTOR = 'src/krusty2/VectorCalls.cpp'
+PART = 'src/krusty2/MovingPart.cpp'
 DOT = '?Vec3DotCall@@YAMPBUVec3@@0@Z'
 WORLD = '?LocalToWorldPoint@SoultreeObject@@QAE?AUVec3@@ABU2@@Z'
 OLD_WORLD = '?LocalToWorldPoint@CollisionContactOwner@@QAEPAUCollisionVec3@@PAU2@PBU2@@Z'
@@ -97,9 +97,9 @@ class CollisionPointSceneConnectionsTests(unittest.TestCase):
             # Unchanged source extraction for a small native executable. Both
             # complete emitted methods must also match the full production TU
             # and retail; the inline matrix product is not a scripted callback.
-            scene_source.write_text('#include "math/Vec3.h"\n#include "' +
-                (ROOT / 'src/reconstructed/Matrix4.h').as_posix() +
-                '"\n#include "core/SoultreeObject.h"\n' +
+            scene_source.write_text('#include "Vec3.h"\n#include "' +
+                (ROOT / 'src/krusty2/Matrix4.h').as_posix() +
+                '"\n#include "SoultreeObject.h"\n' +
                 '\n'.join(definition(text, n) for n in
                           ('MatrixProduct', 'SoultreeObject::UpdateWorldMatrix', 'SoultreeObject::LocalToWorldPoint')) + '\n')
             fixture = 'tests/fixtures/collision_point_scene.cpp'

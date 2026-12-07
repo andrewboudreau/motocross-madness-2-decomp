@@ -17,9 +17,9 @@ from tools.build_game import compile_source as build_compile_source
 from test_steering_axis_from_points import signature, complete_object, definition
 
 ROOT = Path(__file__).resolve().parents[1]
-TREE = 'src/krusty2/soultree/soultree.cpp'
-RENDER = 'src/reconstructed/D3DIMSoulTree.cpp'
-CALLERS = ('src/reconstructed/ArcadeObject.cpp', 'src/reconstructed/LightEmitter.cpp')
+TREE = 'src/krusty2/soultree.cpp'
+RENDER = 'src/krusty2/D3DIMSoulTree.cpp'
+CALLERS = ('src/krusty2/ArcadeObject.cpp', 'src/krusty2/LightEmitter.cpp')
 SYMBOL = '?Scale@SoultreeObject@@QAEXMMM@Z'
 HELPERS = (('InvalidateWorldMatrix',0x4fb850,45),('InvalidateSiblingChain',0x4fb880,50),('MarkSubtreeDirty',0x4fdab0,38))
 
@@ -77,8 +77,7 @@ class SoultreeScaleTests(unittest.TestCase):
             def compile_source(source,name):
                 path = output/(name+'.obj')
                 run = subprocess.run([sys.executable,str(ROOT/'tools/compile.py'),str(source),'-o',str(path),
-                    '--vc6-root',str(compiler),'--profile','vc6_o2_mt','--include',str(ROOT/'src/krusty2'),
-                    '--include',str(ROOT/'src/reconstructed')],cwd=ROOT,capture_output=True,text=True,
+                    '--vc6-root',str(compiler),'--profile','vc6_o2_mt','--include',str(ROOT/'src/krusty2')],cwd=ROOT,capture_output=True,text=True,
                     encoding='latin1',env={**os.environ,'PYTHONPATH':str(ROOT)})
                 self.assertEqual(run.returncode,0,run.stdout+run.stderr)
                 return path,CoffObject(path)
@@ -124,7 +123,7 @@ class SoultreeScaleTests(unittest.TestCase):
             proof = compare(retail,objects[RENDER],'??0D3DIMSoultreeObject@@',0x43f160,275,(ROOT/RENDER).with_suffix('.bindings.json'))
             self.assertTrue(proof['strict_exact'],proof);strict += 1
             text = (ROOT/TREE).read_text();helper_source=output/'helpers.cpp'
-            helper_source.write_text('#include "math/Math3D.h"\n'+'\n'.join(definition(text,'void SoultreeObject::'+n+'(') for n,_,_ in HELPERS)+'\n')
+            helper_source.write_text('#include "Math3D.h"\n'+'\n'.join(definition(text,'void SoultreeObject::'+n+'(') for n,_,_ in HELPERS)+'\n')
             helper_path,helpers=compile_source(helper_source,'helpers')
             for name,va,size in HELPERS:
                 query='?'+name+'@SoultreeObject'

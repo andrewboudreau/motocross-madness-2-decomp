@@ -79,20 +79,20 @@ class StartupDefaultMethodsTests(unittest.TestCase):
             self.assertEqual(render[address], instruction)
         with tempfile.TemporaryDirectory(prefix='mcm2-startup-defaults-') as directory:
             output = Path(directory)
-            sources = ['src/reconstructed/' + p[0] + '.cpp' for p in PROVIDERS]
+            sources = ['src/krusty2/' + p[0] + '.cpp' for p in PROVIDERS]
             sources += ['tests/fixtures/startup_default_methods.cpp']
             objects = []
             for index, source in enumerate(sources):
                 obj = output / ('unit%d.obj' % index)
                 result = subprocess.run([sys.executable, str(ROOT / 'tools/compile.py'), str(ROOT / source),
                     '-o', str(obj), '--vc6-root', os.environ['VC6_ROOT'], '--profile', 'vc6_o2_mt',
-                    '--include', str(ROOT / 'src/krusty2'), '--include', str(ROOT / 'src/reconstructed')],
+                    '--include', str(ROOT / 'src/krusty2')],
                     cwd=ROOT, capture_output=True, text=True, encoding='latin1')
                 self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
                 objects.append(obj)
             for obj, (name, symbol, va, size) in zip(objects, PROVIDERS):
                 self.assertTrue(compare(retail, CoffObject(obj), symbol, va, size,
-                    ROOT / ('src/reconstructed/' + name + '.bindings.json'))['strict_exact'])
+                    ROOT / ('src/krusty2/' + name + '.bindings.json'))['strict_exact'])
             compiler = Path(os.environ['VC6_ROOT'])
             executable = output / 'defaults.exe'
             result = subprocess.run([str(find_child_ci(find_vc6_bin(compiler), 'link.exe')), '/nologo',

@@ -1,6 +1,6 @@
 # ObjectPicker.cpp
 
-`src/reconstructed/ObjectPicker.h` / `ObjectPicker.cpp`. Evidence: the
+`src/krusty2/ObjectPicker.h` / `ObjectPicker.cpp`. Evidence: the
 `__FILE__` literal `D:\aardvark\VC\krusty2\ObjectPicker.cpp` (`0x0056edfc`,
 referenced from `0x004b0239`, `0x004b0330`, `0x004b0388` and `0x004b041c`),
 RTTI `ObjectPicker : GameObject` (vtable `0x0055550c`, COL `0x0055dad0`;
@@ -35,4 +35,4 @@ temporary.
 The bases come from RTTI: QuadTreeObject at +0 and GraphicsTest (a
 GameObject) at +0xc, which is why retail adds 0xc before calling
 `0x00469190`. Init's third argument is stored at CollisionObject+0x88, the
-on-hit callback slot that `krusty2/collision/CollisionObject.h` describes.
+on-hit callback slot that `krusty2/CollisionObject.h` describes.

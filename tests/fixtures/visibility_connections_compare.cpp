@@ -5,7 +5,7 @@
 #include <string.h>
 #include <float.h>
 #include <stddef.h>
-#include "visibility/VisibilityQuadTree.h"
+#include "VisibilityQuadTree.h"
 #include "Camera.h"
 extern "C" int VisibilityCameraLayout();
 static BYTE referenceSpace[0x800000]={1};

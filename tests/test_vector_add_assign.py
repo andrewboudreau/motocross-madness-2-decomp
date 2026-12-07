@@ -17,11 +17,11 @@ from mcm2tool.toolchain import find_child_ci, find_vc6_bin, infer_vc98_root
 from tools.match import compare
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCE = 'src/reconstructed/VectorAddAssign.cpp'
-VEHICLE = 'src/krusty2/vehicle/Vehicle.cpp'
-QUERY = 'src/krusty2/bvh/BoundingBoxTreeQuery.cpp'
-TRANSFORM = 'src/reconstructed/CollisionTransforms.cpp'
-COLLISION = 'src/krusty2/collision/CollisionObject.cpp'
+SOURCE = 'src/krusty2/VectorAddAssign.cpp'
+VEHICLE = 'src/krusty2/Vehicle.cpp'
+QUERY = 'src/krusty2/BoundingBoxTreeQuery.cpp'
+TRANSFORM = 'src/krusty2/CollisionTransforms.cpp'
+COLLISION = 'src/krusty2/CollisionObject.cpp'
 FIXTURE = 'tests/fixtures/vector_add_assign_compare.cpp'
 VIEW = '??YVec3AddAssignCall@@QAEAAU0@ABUVec3@@@Z'
 CANONICAL = '??YVec3@@QAEAAU0@ABU0@@Z'
@@ -96,7 +96,7 @@ class VectorAddAssignTests(unittest.TestCase):
             # canonical COMDAT. This test-only object is checked byte-for-byte
             # against both actual production emissions, not a rewritten method.
             emission = output/'canonical.cpp'
-            emission.write_text('#include "math/Vec3.h"\nVec3& (Vec3::*g_CanonicalAdd)(const Vec3&) = &Vec3::operator+=;\n')
+            emission.write_text('#include "Vec3.h"\nVec3& (Vec3::*g_CanonicalAdd)(const Vec3&) = &Vec3::operator+=;\n')
             objects, paths = {}, {}
             jobs = [(s, ROOT/s, []) for s in (SOURCE, VEHICLE, QUERY, TRANSFORM, COLLISION)]
             jobs += [('canonical', emission, []), (FIXTURE, ROOT/FIXTURE, ['--extra','/Od'])]

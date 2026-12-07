@@ -3,19 +3,19 @@
   "groups": {
     "bitstring_read": {"how": "tests/test_bitstring_read.py complete_object(obj): every nondebug section with its flags, bytes and relocation targets; section and relocation counts and the sha256 of its JSON."},
     "bvh_vector": {"how": "tests/test_bvh_vector_connections.py object_fingerprint(obj): every nondebug section with its flags, bytes and relocation targets; section and relocation counts and the sha256 of its JSON.", "note": "291e16b5; canonical build-3jal2tv5 plus unchanged same-path sample object. Complete nondebug bytes/flags and all relocation destinations preserved under only four external names; separate aggregate old calls remain unchanged."},
-    "character_motion_blend": {"how": "tests/test_character_motion_blend.py test_eco_quadtree_connections.whole_object(obj) with FILENAMES of the module: every nondebug section with its flags, bytes and relocation targets, the FILENAMES __FILE__ literals by repository path; section and relocation counts and the sha256 of its JSON.", "note": "Published a81fb378 with accepted emitter composition; unpublished at private capture. Complete before/after proof retains all sections except two explicit InterpolatePose callee names, and rider call joins. The Motnctrl.cpp aggregate pin was re-taken when InterpolatePose moved to src/krusty2/motion/Motnctrl.cpp: its section left and slot 7's three calls became external relocations, every other section unchanged. The CharacterMotionStart.cpp pin was re-taken when its method gained the frame-pointer pragma: only the method section changed. It was re-taken again when ApplyMotionAtPhase became strict exact: only the method section changed. The Motnctrl.cpp pin was re-taken again when PoseRotation became strict exact: only its section changed. The aggregate became the canonical unit src/krusty2/motion/Motnctrl.cpp when LoadVue, slot 7 and its helpers moved in from samples/physics/motion/Motnctrl.cpp: the pin is now the whole unit object. The phase samplers ApplyMotionAtPhase, ApplyMotionBlendAtPhase and ApplyFourMotionBlendAtPhase moved in from samples/physics/motion/CharacterMotion{Start,Blend,FourPose}.cpp: the Motnctrl.cpp pin was re-taken (every moved section byte-identical to its sample object, nothing else changed) and the CharacterMotionStart.cpp pin was dropped. (The retired fixture also kept unchecked \"before\" values of earlier objects; git history holds them.)"},
+    "character_motion_blend": {"how": "tests/test_character_motion_blend.py test_eco_quadtree_connections.whole_object(obj) with FILENAMES of the module: every nondebug section with its flags, bytes and relocation targets, the FILENAMES __FILE__ literals by repository path; section and relocation counts and the sha256 of its JSON.", "note": "Published a81fb378 with accepted emitter composition; unpublished at private capture. Complete before/after proof retains all sections except two explicit InterpolatePose callee names, and rider call joins. The Motnctrl.cpp aggregate pin was re-taken when InterpolatePose moved to src/krusty2/Motnctrl.cpp: its section left and slot 7's three calls became external relocations, every other section unchanged. The CharacterMotionStart.cpp pin was re-taken when its method gained the frame-pointer pragma: only the method section changed. It was re-taken again when ApplyMotionAtPhase became strict exact: only the method section changed. The Motnctrl.cpp pin was re-taken again when PoseRotation became strict exact: only its section changed. The aggregate became the canonical unit src/krusty2/Motnctrl.cpp when LoadVue, slot 7 and its helpers moved in from samples/physics/motion/Motnctrl.cpp: the pin is now the whole unit object. The phase samplers ApplyMotionAtPhase, ApplyMotionBlendAtPhase and ApplyFourMotionBlendAtPhase moved in from samples/physics/motion/CharacterMotion{Start,Blend,FourPose}.cpp: the Motnctrl.cpp pin was re-taken (every moved section byte-identical to its sample object, nothing else changed) and the CharacterMotionStart.cpp pin was dropped. (The retired fixture also kept unchecked \"before\" values of earlier objects; git history holds them.)"},
     "chat_name_tag": {"how": "test_chat_name_tag_draw.object_view(obj, portable=True): every nondebug section (keyed by its public or COMDAT labels), its flags, bytes and relocation targets; TrackOverlay.cpp __FILE__ literals named by their repository path; section and relocation counts and the sha256 of the compact JSON.", "note": "Complete TrackOverlay.cpp object after the TrackOverlay near misses (DrawStandings, DrawRacers, IntersectLineCircle, DrawTrackOutline, CollectRacers, DrawNameTag) moved into it in retail order; TrackOverlay.cpp literals named by path."},
     "clipper_global": {"how": "tests/test_clipper_global_connections.py view(obj, (ROOT,)): every nondebug section with its flags, bytes and relocation targets, known source paths by repository path; section and relocation counts and the sha256 of its JSON.", "note": "Provenance and the renames: tests/fixtures/clipper_global_objects.json. The module also checks that the pinned sections and relocations sum to its recorded totals."},
     "collision_object_zero": {"how": "tests/test_collision_object_zero.py object_view(obj, ROOT): every nondebug section with its flags, bytes and relocation targets, recognized source filename roots normalized; section and relocation counts and the sha256 of its JSON.", "note": "Complete nondebug objects; only recognized source filename roots normalized for portability. Existing TU-local zero vector destination. Three vegetation count/radius/global external names join their existing providers; old pins independently reproduced before exact mapping. All bytes and defined destinations remain unchanged. Round56 private composition independently reproduces these old pins; one GetObject-to-GetCollisionObject primary call rename and the independently validated complete SetTransform arithmetic repair are then applied. All other sections and relocation destinations remain preserved."},
     "collision_point_storage": {"how": "tests/test_collision_point_storage.py object_rows(obj, ROOT): every nondebug section with its flags, bytes and relocation targets, the two evidenced storage joins normalized; section and relocation counts and the sha256 of its JSON."},
     "d3dim_vtable": {"how": "tests/test_d3dim_vtable_connections.py test_eco_quadtree_connections.whole_object(obj) with the fixture's filenames: every nondebug section with its flags, bytes and relocation targets, those filenames' __FILE__ literals by repository path; section and relocation counts and the sha256 of its JSON.", "note": "Provenance and cases: tests/fixtures/d3dim_vtable_objects.json."},
-    "eco_light": {"how": "tests/test_eco_light_connections.py test_eco_quadtree_connections.whole_object(obj) with FILENAMES = the pinned sources and src/reconstructed/ContainerList.h: every nondebug section with its flags, bytes and relocation targets, those files' __FILE__ literals by repository path; section and relocation counts and the sha256 of its JSON.", "note": "Provenance and cases: tests/fixtures/eco_light_objects.json."},
+    "eco_light": {"how": "tests/test_eco_light_connections.py test_eco_quadtree_connections.whole_object(obj) with FILENAMES = the pinned sources and src/krusty2/ContainerList.h: every nondebug section with its flags, bytes and relocation targets, those files' __FILE__ literals by repository path; section and relocation counts and the sha256 of its JSON.", "note": "Provenance and cases: tests/fixtures/eco_light_objects.json."},
     "eco_quadtree": {"how": "tests/test_eco_quadtree_connections.py whole_object(obj) with FILENAMES = SOURCES: every nondebug section with its flags, bytes and relocation targets, those files' __FILE__ literals by repository path; section and relocation counts and the sha256 of its JSON.", "note": "Provenance, renames and inventory: tests/fixtures/eco_quadtree_objects.json."},
     "edit_box_draw": {"how": "tests/test_edit_box_draw.py complete_object(obj, portable=True): every nondebug section with its flags, bytes and relocation targets, known checkout __FILE__ paths by repository path; section and relocation counts and the sha256 of its JSON.", "note": "Baselines 5c439bb (edit box draw) and 52cb3235bf1da9693869baa528340ac6a1743558 (multi-state draw). All nondebug sections, public offsets, flags, bytes, relocations and addends. Only three verified source filenames normalize checkout prefix/include path spelling for this portable pin; actual same-path before/after equality uses no exclusions. Full nondebug contents; portable pin normalizes only enumerated source filenames as test_edit_box_draw.complete_object. Same-path before/after proof has no exclusions."},
     "edit_box_on_char": {"how": "tests/test_edit_box_on_char.py complete_object(obj): every nondebug section with its flags, bytes and relocation targets, known checkout __FILE__ paths by repository path; section and relocation counts and the sha256 of its JSON.", "note": "Baseline 0b113a3b. Only the three known checkout __FILE__ paths (gameui.cpp, ContainerList.h, UIDialogTick.cpp); repinned when the near misses moved from samples/ui/GameUiNearMisses.cpp into gameui.cpp at the same 733 sections/3914 relocations"},
     "file_printf": {"how": "tests/test_file_printf_connection.py whole_object(obj): every nondebug section with its flags, bytes and relocation targets, FILENAMES __FILE__ literals by repository path; section and relocation counts and the sha256 of its JSON.", "note": "Published f6c22865 before declaration correction; each same-path complete object preserves all nondebug bytes, flags and relocation targets under only the FilePrintf void-to-int external-name substitution. Only enumerated full source filenames are checkout-relative. EcoSystem QuadTree correction: published ed3d06ce old EcoSystem pins reproduced independently; both complete objects preserve all bytes and destinations under only the six tree interface names, with no exclusions or score changes. Round57 light lookup: published dfdf9823 canonical EcoSystem pin independently reproduced, then complete132 sections/720 relocations preserved under only the EcoLightEmitterView*-to-LightEmitter* method-return spelling. All other records unchanged. EcoSystem near-miss merge: the sample EcoSystemNearMisses.cpp and the Group4/Group5 bring-ups were folded into EcoSystem.cpp (six near-miss bodies and their helpers); the canonical object is repinned at 207 sections/1143 relocations and the sample pin removed. Every calibration case stays exact. ManagedTextureGroup near-miss merge: both repacks moved into ManagedTextureGroup.cpp from their sample and bring-up; its pin is renewed and every calibration case stays exact. FileStream near-miss merge: Seek, Read and WriteHeader moved into FileStream.cpp from samples/io/FileStream.cpp; its pin is renewed at 26 sections/95 relocations and every calibration case stays exact. (Rename: ?FilePrintf@@YAXPAU_iobuf@@PBDZZ -> ?FilePrintf@@YAHPAU_iobuf@@PBDZZ.)"},
-    "follow_camera_constructor": {"how": "tests/test_follow_camera_constructor.py whole(obj): every nondebug section with its flags, bytes and relocation targets, the FollowCam.cpp __FILE__ literal by repository path; section and relocation counts and the sha256 of its JSON. Items: the unit object, and #candidate, the constructor's validation unit.", "note": "Canonical src/reconstructed/FollowCam.cpp (retail FollowCam.cpp) with the constructor in retail order, and the constructor's validation unit. FollowCamera slot 56 IsTargetViewHeld returns unsigned char (keyboard view retired): the old pins were reproduced first, and the objects are identical under only ?IsTargetViewHeld@FollowCamera@@UAE_NXZ -> UAEEXZ. FollowCamera::ProcessCameraInput 0x00463a30 strict exact: the old FollowCam.cpp pin was reproduced from the HEAD source first; 120 sections/469 relocations are unchanged and only the slot 45 COMDAT's bytes change (4046 to 4058)."},
-    "follow_camera_load_file": {"how": "tests/test_follow_camera_load_file.py record(obj): every nondebug section with its flags, bytes and relocation targets, known checkout __FILE__ paths by repository path; section and relocation counts and the sha256 of its JSON. Items: the unit object; #candidate, the LoadCameraFile validation unit; #original_loader, the sha256 of the raw LoadCameraFile bytes compiled from the math_control variant (old stores, FollowCameraCross).", "note": "Candidate: the LoadCameraFile validation unit (same 9 sections and 37 relocations as the former standalone sample; only its normalised filename label changed). Aggregate: canonical src/reconstructed/FollowCam.cpp. FollowCamera slot 56 IsTargetViewHeld returns unsigned char (keyboard view retired): the old pins were reproduced first, and the objects are identical under only ?IsTargetViewHeld@FollowCamera@@UAE_NXZ -> UAEEXZ. FollowCamera::ProcessCameraInput 0x00463a30 strict exact: the old FollowCam.cpp pin was reproduced from the HEAD source first; 120 sections/469 relocations are unchanged and only the slot 45 COMDAT's bytes change (4046 to 4058)."},
+    "follow_camera_constructor": {"how": "tests/test_follow_camera_constructor.py whole(obj): every nondebug section with its flags, bytes and relocation targets, the FollowCam.cpp __FILE__ literal by repository path; section and relocation counts and the sha256 of its JSON. Items: the unit object, and #candidate, the constructor's validation unit.", "note": "Canonical src/krusty2/FollowCam.cpp (retail FollowCam.cpp) with the constructor in retail order, and the constructor's validation unit. FollowCamera slot 56 IsTargetViewHeld returns unsigned char (keyboard view retired): the old pins were reproduced first, and the objects are identical under only ?IsTargetViewHeld@FollowCamera@@UAE_NXZ -> UAEEXZ. FollowCamera::ProcessCameraInput 0x00463a30 strict exact: the old FollowCam.cpp pin was reproduced from the HEAD source first; 120 sections/469 relocations are unchanged and only the slot 45 COMDAT's bytes change (4046 to 4058)."},
+    "follow_camera_load_file": {"how": "tests/test_follow_camera_load_file.py record(obj): every nondebug section with its flags, bytes and relocation targets, known checkout __FILE__ paths by repository path; section and relocation counts and the sha256 of its JSON. Items: the unit object; #candidate, the LoadCameraFile validation unit; #original_loader, the sha256 of the raw LoadCameraFile bytes compiled from the math_control variant (old stores, FollowCameraCross).", "note": "Candidate: the LoadCameraFile validation unit (same 9 sections and 37 relocations as the former standalone sample; only its normalised filename label changed). Aggregate: canonical src/krusty2/FollowCam.cpp. FollowCamera slot 56 IsTargetViewHeld returns unsigned char (keyboard view retired): the old pins were reproduced first, and the objects are identical under only ?IsTargetViewHeld@FollowCamera@@UAE_NXZ -> UAEEXZ. FollowCamera::ProcessCameraInput 0x00463a30 strict exact: the old FollowCam.cpp pin was reproduced from the HEAD source first; 120 sections/469 relocations are unchanged and only the slot 45 COMDAT's bytes change (4046 to 4058)."},
     "followed_racer": {"how": "tests/test_followed_racer_collisions.py whole_object(obj, ()): every nondebug section with its flags, bytes and relocation targets; section and relocation counts and the sha256 of its JSON. Function items (source:0xVA): the near miss's extent, strict matching positions, and the sha256 of its raw and of its relocation-resolved bytes.", "note": "Renames and partial cases: tests/fixtures/followed_racer_collisions_objects.json."},
     "frozen_camera": {"how": "tests/test_frozen_camera_connections.py pin(view(obj, normalize_paths=(ROOT,))): every nondebug section with its flags, bytes and relocation targets, known source paths by repository path; section and relocation counts and the sha256 of its JSON. Items: the unit object, and #before_joined, the same rows with the verified destructor join reversed.", "note": "Provenance and renames: tests/fixtures/frozen_camera_objects.json."},
     "gameplay_defaults": {"how": "tests/test_gameplay_defaults.py test_eco_quadtree_connections.whole_object(obj) with FILENAMES = OBJECTS: every nondebug section with its flags, bytes and relocation targets, those files' __FILE__ literals by repository path; section and relocation counts and the sha256 of its JSON.", "note": "Nine same-path complete old objects before/after verbatim genuine narrow declaration extraction; zero mappings, no excluded sections. Only explicit source filenames portable."},
@@ -23,7 +23,7 @@
     "gearbox": {"how": "One near-miss function, pin_registry.near_miss: tools.match.compare()'s candidate size and strict matching positions, and test_vehicle_gearbox_connections.fingerprint(obj, symbol): the body and its relocation targets, compiler-local labels by section identity, __FILE__ literals of the module's SOURCES by repository path. Item: source:0xVA.", "note": "Cases: tests/fixtures/vehicle_gearbox_partials.json (its baseline records the provenance)."},
     "inline_shock": {"how": "test_inline_shock_axis.fingerprint(obj, ROOT, renames): every nondebug section, flags, bytes and relocation targets; Bike.cpp and Shock.cpp __FILE__ literals named by their repository path; section and relocation counts and the sha256 of the JSON.", "note": "10b30382; complete same-path pre-change objects; one Bike UpdateAxis rename and two UpdateAxis GetPositionIn sites. No function bytes, constants, initializers, storage or other destinations changed."},
     "krustybike_collision_overlay": {"how": "tests/test_krustybike_collision_overlay.py view(obj, (ROOT,)): every nondebug section with its flags, bytes and relocation targets, the pinned sources' __FILE__ literals by repository path; section and relocation counts and the sha256 of its JSON.", "note": "Provenance and renames: tests/fixtures/krustybike_collision_overlay_objects.json."},
-    "multi_state_draw": {"how": "tests/test_multi_state_draw.py: the sha256 of UIMultiState::Draw's raw bytes (signature(obj, SYMBOL)[0]). Item #candidate: its validation unit (gameui_unit.write_candidate, sliced from gameui.cpp).", "note": "The unit object itself is pinned as edit_box_draw:src/reconstructed/gameui.cpp."},
+    "multi_state_draw": {"how": "tests/test_multi_state_draw.py: the sha256 of UIMultiState::Draw's raw bytes (signature(obj, SYMBOL)[0]). Item #candidate: its validation unit (gameui_unit.write_candidate, sliced from gameui.cpp).", "note": "The unit object itself is pinned as edit_box_draw:src/krusty2/gameui.cpp."},
     "overlay_restore_rect": {"how": "tests/test_overlay_restore_rect.py: the sha256 of RestoreRect's raw bytes (signature(obj, SYMBOL)[0]). Items: #candidate, compiled from its standalone validation unit; #ordinary, the same unit with the volatile view made ordinary."},
     "palette_getter": {"how": "tests/test_palette_getter_connections.py whole_object(obj): every nondebug section with its flags, bytes and relocation targets, FILENAMES __FILE__ literals by repository path; section and relocation counts and the sha256 of its JSON.", "note": "Provenance, renames and getter calls: tests/fixtures/palette_getter_objects.json."},
     "particle_emitter": {"how": "tests/test_particle_emitter_connections.py test_eco_quadtree_connections.whole_object(obj) with FILENAMES = the pinned sources: every nondebug section with its flags, bytes and relocation targets, those files' __FILE__ literals by repository path; section and relocation counts and the sha256 of its JSON.", "note": "Provenance and cases: tests/fixtures/particle_emitter_objects.json."},
@@ -37,12 +37,12 @@
     "rider_motion_start": {"how": "tests/test_rider_motion_start_connections.py view(obj, (ROOT,)): every nondebug section with its flags, bytes and relocation targets, the SOURCES' __FILE__ literals by repository path; section and relocation counts and the sha256 of its JSON."},
     "scene_motion": {"how": "tests/test_scene_motion_connections.py object_fingerprint(obj, ROOT): every nondebug section with its flags, bytes and relocation targets; section and relocation counts and the sha256 of its JSON.", "note": "21934bae; complete same-path old/current objects agree under exactly the two Scene motion symbol joins. Only complete __FILE__ prefixes are checkout-relative."},
     "serial_address": {"how": "tests/test_serial_address.py test_steering_axis_from_points.complete_object(obj): every nondebug section with its flags, bytes and relocation targets; section and relocation counts and the sha256 of its JSON."},
-    "soultree_attachment_emitters": {"how": "tests/test_soultree_attachment_emitters.py test_eco_quadtree_connections.whole_object(obj) with FILENAMES = the pinned sources and src/reconstructed/ContainerList.h: every nondebug section with its flags, bytes and relocation targets, those files' __FILE__ literals by repository path; section and relocation counts and the sha256 of its JSON.", "note": "The SoulTreePhysics table slots 2..8 now name the seven existing rendering providers; all section bytes and relocation destinations are preserved under only those names. DustParticleEmitter.cpp was merged with the other three emitter files into src/reconstructed/ParticleEmitter.cpp; the Dust methods are byte-identical and the object record is refreshed. Renames and cases: tests/fixtures/soultree_attachment_emitters_objects.json."},
+    "soultree_attachment_emitters": {"how": "tests/test_soultree_attachment_emitters.py test_eco_quadtree_connections.whole_object(obj) with FILENAMES = the pinned sources and src/krusty2/ContainerList.h: every nondebug section with its flags, bytes and relocation targets, those files' __FILE__ literals by repository path; section and relocation counts and the sha256 of its JSON.", "note": "The SoulTreePhysics table slots 2..8 now name the seven existing rendering providers; all section bytes and relocation destinations are preserved under only those names. DustParticleEmitter.cpp was merged with the other three emitter files into src/krusty2/ParticleEmitter.cpp; the Dust methods are byte-identical and the object record is refreshed. Renames and cases: tests/fixtures/soultree_attachment_emitters_objects.json."},
     "soultree_drag": {"how": "tests/test_soultree_drag_behavior.py complete(obj, symbol): one function's bytes (CoffObject.symbol_extent). Items (source:0xVA): SoultreePhysicsMethods.cpp slot 36 (ResetBodyOrientation), its extent and the sha256 of its bytes; SoultreeDrag.cpp ApplyDrag, the sha256 of its bytes."},
     "soultree_position": {"how": "tests/test_soultree_position_value.py fingerprint(obj, ROOT): every nondebug section with its flags, bytes and relocation targets; section and relocation counts and the sha256 of its JSON.", "note": "e5ec20dc; same-path full old/current objects preserve all nondebug bytes and destinations with no symbol substitutions. Only the existing cache-helper declaration is added to the rendering header. Filename roots normalize for checkout portability; named sections retain their complete identity independent of RTTI COMDAT ordering. The BikeRaceNearMisses.cpp sample pin was dropped when its bodies moved into bikerace.cpp."},
     "startup_list": {"how": "tests/test_startup_list_constructors.py test_eco_quadtree_connections.whole_object(obj) with FILENAMES = SOURCES: every nondebug section with its flags, bytes and relocation targets, those files' __FILE__ literals by repository path; section and relocation counts and the sha256 of its JSON.", "note": "Five complete same-path old objects unchanged, zero name mappings. Only declared source filename prefixes are portable; all flags, bytes, raw addends and resolved section/offset destinations retained. Header corrections are comments only."},
     "stats_standings": {"how": "tests/test_stats_standings_draw.py record(obj, portable): every nondebug section with its flags, bytes and relocation targets (test_chat_name_tag_draw.object_view); section and relocation counts and the sha256 of its JSON. Items: the TrackOverlay.cpp unit (portable: its __FILE__ literals by repository path), and #candidate, the DrawStandings validation unit sliced from it (tests/track_overlay_unit.py).", "note": "The candidate is the validation unit sliced from TrackOverlay.cpp (tests/track_overlay_unit.py); its object equals the former sample object."},
-    "steering_axis": {"how": "tests/test_steering_axis_from_points.py complete_object(obj): every nondebug section with its flags, bytes and relocation targets, the SteeringControl.cpp __FILE__ literal by repository path; section and relocation counts and the sha256 of its JSON. Function item src/krusty2/vehicle/Bike.cpp:0x4079c0 (LoadBike, the caller): its extent and relocation count (signature(obj, symbol)), the sha256 of its raw bytes, and test_vehicle_gearbox_connections.fingerprint(obj, symbol)."},
+    "steering_axis": {"how": "tests/test_steering_axis_from_points.py complete_object(obj): every nondebug section with its flags, bytes and relocation targets, the SteeringControl.cpp __FILE__ literal by repository path; section and relocation counts and the sha256 of its JSON. Function item src/krusty2/Bike.cpp:0x4079c0 (LoadBike, the caller): its extent and relocation count (signature(obj, symbol)), the sha256 of its raw bytes, and test_vehicle_gearbox_connections.fingerprint(obj, symbol)."},
     "terrain_connections": {"how": "tests/test_terrain_connections.py: one function's extent (CoffObject.symbol_extent) and the sha256 of its bytes followed by the JSON of its relocation records (offset, type, symbol name; __FILE__ literals by repository path, literal_name). Item: source:0xVA; source:0xVA#raw is the extent and the sha256 of the bytes alone.", "note": "The module's PARTIAL comments record why each was repinned."},
     "terrain_quality": {"how": "tests/test_terrain_quality_state.py pin(obj): every nondebug section with its flags, bytes and relocation targets, the Terrain.cpp __FILE__ literal by repository path; section and relocation counts and the sha256 of its JSON.", "note": "Current published ae991302 plus reviewed quaternion/Wrecker composition; only exact Terrain.cpp filename root normalization. No consumer changes. Terrain Render3D 0x00506220 became strict exact when PCVideoCard gained its DDCAPS dwCKeyCaps member (driverColorKeyCaps +0x1c0): the declaration count before the function moved by one and the two relocation targets at function offsets 2200 and 2205 exchanged to retail's order. Sections, relocation count and every other byte and destination are unchanged; only the Terrain.cpp record is refreshed. QueryGround's if/else flat branches and inline TerrainLengthSq: the old Terrain.cpp pin was reproduced from the HEAD source first. The object gains one section, the out-of-line COMDAT of the file's static TerrainDotInline (bound to retail 0x0040ae30), and has two fewer relocations net (QueryGround 79 to 78); only the Terrain.cpp record is refreshed."},
     "terrain_query": {"how": "tests/test_terrain_query_connections.py: one function's extent (CoffObject.symbol_extent) and the sha256 of its bytes followed by the JSON of its relocation records (offset, type, symbol name). Item: source:0xVA."},
@@ -58,1126 +58,1126 @@
     "wrecker_constraint": {"how": "tests/test_wrecker_constraint_connections.py pin(obj): every nondebug section with its flags, bytes and relocation targets; section and relocation counts and the sha256 of its JSON.", "note": "Every original nondebug byte and relocation destination retained under exactly three verified constructor/method names; only explicitly listed filenames normalize checkout roots."}
   },
   "pins": {
-    "bitstring_read:src/reconstructed/GR_BitString.cpp": {
-      "covers": ["src/reconstructed/GR_BitString.cpp"],
+    "bitstring_read:src/krusty2/GR_BitString.cpp": {
+      "covers": ["src/krusty2/GR_BitString.cpp"],
       "tests": ["tests/test_bitstring_read.py"],
       "value": {"sections": 23, "relocations": 46, "sha256": "98168be3f555f25047b713aa6e83f9d3560f5a86716e43d150480db298f3c929"}
     },
-    "bvh_vector:src/krusty2/bvh/BoundingBoxTreeQuery.cpp": {
-      "covers": ["src/krusty2/bvh/BoundingBoxTreeQuery.cpp"],
+    "bvh_vector:src/krusty2/BoundingBoxTreeQuery.cpp": {
+      "covers": ["src/krusty2/BoundingBoxTreeQuery.cpp"],
       "tests": ["tests/test_bvh_vector_connections.py"],
       "value": {"sections": 64, "relocations": 929, "sha256": "4b954be47a161e89d113253aa7179a136fd92965b51ca244013a277f9f9c57f8"}
     },
-    "character_motion_blend:src/krusty2/motion/Motnctrl.cpp": {
-      "covers": ["src/krusty2/motion/Motnctrl.cpp"],
+    "character_motion_blend:src/krusty2/Bike.cpp": {
+      "covers": ["src/krusty2/Bike.cpp"],
       "tests": ["tests/test_character_motion_blend.py"],
-      "value": {"sections": 118, "relocations": 640, "sha256": "8fa288877f31720ba5634099708ade2d36a65536870ee315623ab069506d3e5b"}
+      "value": {"sections": 243, "relocations": 1098, "sha256": "6acf62040c69f49f18937a0ff1a33228b3a1fa5344aecbcdaef3b91498178f19"}
     },
-    "character_motion_blend:src/krusty2/vehicle/Bike.cpp": {
-      "covers": ["src/krusty2/vehicle/Bike.cpp"],
+    "character_motion_blend:src/krusty2/KrustyBike.cpp": {
+      "covers": ["src/krusty2/KrustyBike.cpp"],
       "tests": ["tests/test_character_motion_blend.py"],
-      "value": {"sections": 243, "relocations": 1098, "sha256": "800e5a47f9012806d89e806c13f2569d33acaf8a8a384b76664e19bbf1ae54d2"}
+      "value": {"sections": 289, "relocations": 1587, "sha256": "4da75466a8421ef7fc812a2a690d41d2db6f0557db9a46b4fd53bb15f5587ca5"}
     },
-    "character_motion_blend:src/krusty2/vehicle/KrustyBike.cpp": {
-      "covers": ["src/krusty2/vehicle/KrustyBike.cpp"],
+    "character_motion_blend:src/krusty2/Motnctrl.cpp": {
+      "covers": ["src/krusty2/Motnctrl.cpp"],
       "tests": ["tests/test_character_motion_blend.py"],
-      "value": {"sections": 289, "relocations": 1587, "sha256": "aa6b33e3a0cabeb4106fd3eaf8cf53a07de220de8671c88d930e91fe908672a4"}
+      "value": {"sections": 118, "relocations": 640, "sha256": "626bbb03883f1812dd38ca0c41db14b97a8b21220b8791af5d4771b1016d1642"}
     },
-    "chat_name_tag:src/reconstructed/TrackOverlay.cpp": {
-      "covers": ["src/reconstructed/TrackOverlay.cpp"],
+    "chat_name_tag:src/krusty2/TrackOverlay.cpp": {
+      "covers": ["src/krusty2/TrackOverlay.cpp"],
       "tests": ["tests/test_chat_name_tag_draw.py"],
-      "value": {"sections": 235, "relocations": 1043, "sha256": "79f29b0f7f290beef3eb764fa1d9a9933e96a640939e958dcc700e019baa5b77"}
+      "value": {"sections": 235, "relocations": 1043, "sha256": "afdf3086c37940d1aa54b1367d0d6ca2ad4be52d0ce1c90fa4189353d411407b"}
     },
-    "clipper_global:src/krusty2/broadphase/Terrain.cpp": {
-      "covers": ["src/krusty2/broadphase/Terrain.cpp"],
+    "clipper_global:src/krusty2/D3DIMSoultreeShadow.cpp": {
+      "covers": ["src/krusty2/D3DIMSoultreeShadow.cpp"],
       "tests": ["tests/test_clipper_global_connections.py"],
-      "value": {"sections": 89, "relocations": 572, "sha256": "b54f3eeb47a2784e158a3afe8e39d2792025407e90bb7f3ea1836855e5d092ca"}
+      "value": {"sections": 51, "relocations": 179, "sha256": "86e1baccb8c438206b6655ceae6c6476a99e4aa7d32544c30440591aac006763"}
     },
-    "clipper_global:src/krusty2/shadow/D3DIMSoultreeShadow.cpp": {
-      "covers": ["src/krusty2/shadow/D3DIMSoultreeShadow.cpp"],
+    "clipper_global:src/krusty2/EcoSystem.cpp": {
+      "covers": ["src/krusty2/EcoSystem.cpp"],
       "tests": ["tests/test_clipper_global_connections.py"],
-      "value": {"sections": 51, "relocations": 179, "sha256": "10570337fbeb2f4beda6c9ced883fbb719019d5cc5cad1d31db846fd01a8e863"}
+      "value": {"sections": 208, "relocations": 1149, "sha256": "e7c8c5352c9c4981888a11d3168d31a05a5591330c4c254c8ff909a52c3d3c6c"}
     },
-    "clipper_global:src/krusty2/visibility/VisibilityQuadTree.cpp": {
-      "covers": ["src/krusty2/visibility/VisibilityQuadTree.cpp"],
+    "clipper_global:src/krusty2/FollowCam.cpp": {
+      "covers": ["src/krusty2/FollowCam.cpp"],
       "tests": ["tests/test_clipper_global_connections.py"],
-      "value": {"sections": 91, "relocations": 421, "sha256": "5059227455dbf58bef9232be3421f9d1573dea4122455c607b23c73505736f84"}
+      "value": {"sections": 120, "relocations": 469, "sha256": "fbbeb956f70c2cffa1a6c0ac8a34930391a884d59a061f82694e518d8cac1c22"}
     },
-    "clipper_global:src/reconstructed/EcoSystem.cpp": {
-      "covers": ["src/reconstructed/EcoSystem.cpp"],
+    "clipper_global:src/krusty2/Griddraw.cpp": {
+      "covers": ["src/krusty2/Griddraw.cpp"],
       "tests": ["tests/test_clipper_global_connections.py"],
-      "value": {"sections": 208, "relocations": 1149, "sha256": "0663ec917a242156ac6eeb6360b3795e7184c6779d4525289bbf9dac3b3bc640"}
+      "value": {"sections": 100, "relocations": 615, "sha256": "da5ac3bbb31f5604b7b8bf160c29e920c757593d91d836a6756e213e2013dfba"}
     },
-    "clipper_global:src/reconstructed/FollowCam.cpp": {
-      "covers": ["src/reconstructed/FollowCam.cpp"],
+    "clipper_global:src/krusty2/Terrain.cpp": {
+      "covers": ["src/krusty2/Terrain.cpp"],
       "tests": ["tests/test_clipper_global_connections.py"],
-      "value": {"sections": 120, "relocations": 469, "sha256": "89781b03c989a4dc690d42adfb61a2c344a03fd9692dd0701a8cf98a40e8a2ce"}
+      "value": {"sections": 89, "relocations": 572, "sha256": "bd186e8811a5c5cb28b1dfddc97edc62ddc8563493e66526e43dc1161f6db24a"}
     },
-    "clipper_global:src/reconstructed/Griddraw.cpp": {
-      "covers": ["src/reconstructed/Griddraw.cpp"],
+    "clipper_global:src/krusty2/TrackOverlay.cpp": {
+      "covers": ["src/krusty2/TrackOverlay.cpp"],
       "tests": ["tests/test_clipper_global_connections.py"],
-      "value": {"sections": 100, "relocations": 615, "sha256": "0107bd42978669592f89f221a8a1cdf80a6d5c90c4734fa31172af30a17fd330"}
+      "value": {"sections": 235, "relocations": 1043, "sha256": "c9a6191afe38fb0b572d13b772063c6ce815459428e38742555475ab6458e98c"}
     },
-    "clipper_global:src/reconstructed/TrackOverlay.cpp": {
-      "covers": ["src/reconstructed/TrackOverlay.cpp"],
+    "clipper_global:src/krusty2/VisibilityQuadTree.cpp": {
+      "covers": ["src/krusty2/VisibilityQuadTree.cpp"],
       "tests": ["tests/test_clipper_global_connections.py"],
-      "value": {"sections": 235, "relocations": 1043, "sha256": "3e633a1d528a5d9dfcd1827c8f30e05d4c8b2423285afa765e2cb97eb58c519f"}
+      "value": {"sections": 91, "relocations": 421, "sha256": "6cb6c3303a7379243c5231305c346fc8e343d6e0da397ea8a250729b05fa1dc6"}
     },
-    "clipper_global:src/reconstructed/cubedraw.cpp": {
-      "covers": ["src/reconstructed/cubedraw.cpp"],
+    "clipper_global:src/krusty2/cubedraw.cpp": {
+      "covers": ["src/krusty2/cubedraw.cpp"],
       "tests": ["tests/test_clipper_global_connections.py"],
-      "value": {"sections": 52, "relocations": 224, "sha256": "6587d8067c620ac793e63b8c60cfd726ab429e52416f7c88f34e53698ecfc8a4"}
+      "value": {"sections": 52, "relocations": 224, "sha256": "be276d344b6ed8e7354ca2f3248493bc1272b43340eaafc855e5da2b4304d090"}
     },
-    "collision_object_zero:src/krusty2/collision/CollisionObject.cpp": {
-      "covers": ["src/krusty2/collision/CollisionObject.cpp"],
+    "collision_object_zero:src/krusty2/CollisionObject.cpp": {
+      "covers": ["src/krusty2/CollisionObject.cpp"],
       "tests": ["tests/test_collision_object_zero.py"],
-      "value": {"sections": 136, "relocations": 732, "sha256": "3643fe923f61c2f14b7823cebc19d6bee08d8e048c0a41df194f4267207ba0ff"}
+      "value": {"sections": 136, "relocations": 732, "sha256": "548f91047885eb10ff08d34f101fc7312bac4c3bec54a668a31a56ea82d12f8e"}
     },
-    "collision_point_storage:src/krusty2/collision/CollisionPoint.cpp": {
-      "covers": ["src/krusty2/collision/CollisionPoint.cpp"],
+    "collision_point_storage:src/krusty2/CollisionPoint.cpp": {
+      "covers": ["src/krusty2/CollisionPoint.cpp"],
       "tests": ["tests/test_collision_point_storage.py"],
-      "value": {"sections": 32, "relocations": 128, "sha256": "65991f305c20e70f317d55cf6df8881b6d058c8bdf5cb98e32dc55205800b540"}
+      "value": {"sections": 32, "relocations": 128, "sha256": "5849b746593fdf8c16d67460ac37dbf7b6da82a42cdef060280bc781863fe014"}
     },
-    "d3dim_vtable:src/krusty2/collision/CollisionObject.cpp": {
-      "covers": ["src/krusty2/collision/CollisionObject.cpp"],
+    "d3dim_vtable:src/krusty2/Bike.cpp": {
+      "covers": ["src/krusty2/Bike.cpp"],
       "tests": ["tests/test_d3dim_vtable_connections.py"],
-      "value": {"sections": 136, "relocations": 732, "sha256": "35c292ecc43ffe6bba07d22ba5a886d7c292d002edc15ed62474acf8eaedf5e5"}
+      "value": {"sections": 243, "relocations": 1098, "sha256": "6acf62040c69f49f18937a0ff1a33228b3a1fa5344aecbcdaef3b91498178f19"}
     },
-    "d3dim_vtable:src/krusty2/motion/D3DIMSoultreeMotnctrl.cpp": {
-      "covers": ["src/krusty2/motion/D3DIMSoultreeMotnctrl.cpp"],
+    "d3dim_vtable:src/krusty2/CollisionObject.cpp": {
+      "covers": ["src/krusty2/CollisionObject.cpp"],
       "tests": ["tests/test_d3dim_vtable_connections.py"],
-      "value": {"sections": 62, "relocations": 273, "sha256": "afaeafc53e3ed92f6b45d435090ac83d5768db351f8d132e33eb122cf095cd38"}
+      "value": {"sections": 136, "relocations": 732, "sha256": "2eb563c7096820f082b6eacf41db92568a7f3fe888b21b06f48dd056df2b75a6"}
     },
-    "d3dim_vtable:src/krusty2/soultree/SoulTreePhysics.cpp": {
-      "covers": ["src/krusty2/soultree/SoulTreePhysics.cpp"],
+    "d3dim_vtable:src/krusty2/D3DIMSoultreeMotnctrl.cpp": {
+      "covers": ["src/krusty2/D3DIMSoultreeMotnctrl.cpp"],
+      "tests": ["tests/test_d3dim_vtable_connections.py"],
+      "value": {"sections": 62, "relocations": 273, "sha256": "a397b9a24489be41e3e8855833e684b28dcf7b45e54c131040e4948539926311"}
+    },
+    "d3dim_vtable:src/krusty2/KrustyBike.cpp": {
+      "covers": ["src/krusty2/KrustyBike.cpp"],
+      "tests": ["tests/test_d3dim_vtable_connections.py"],
+      "value": {"sections": 289, "relocations": 1587, "sha256": "4da75466a8421ef7fc812a2a690d41d2db6f0557db9a46b4fd53bb15f5587ca5"}
+    },
+    "d3dim_vtable:src/krusty2/SoulTreePhysics.cpp": {
+      "covers": ["src/krusty2/SoulTreePhysics.cpp"],
       "tests": ["tests/test_d3dim_vtable_connections.py"],
       "value": {"sections": 164, "relocations": 802, "sha256": "c7f3108a2f500538a86296503805f6c07b9a0a0693021187353557efc74c816f"}
     },
-    "d3dim_vtable:src/krusty2/vehicle/Bike.cpp": {
-      "covers": ["src/krusty2/vehicle/Bike.cpp"],
+    "d3dim_vtable:src/krusty2/Vehicle.cpp": {
+      "covers": ["src/krusty2/Vehicle.cpp"],
       "tests": ["tests/test_d3dim_vtable_connections.py"],
-      "value": {"sections": 243, "relocations": 1098, "sha256": "800e5a47f9012806d89e806c13f2569d33acaf8a8a384b76664e19bbf1ae54d2"}
+      "value": {"sections": 154, "relocations": 720, "sha256": "15554d0f09b5a8ed6cfedc14c5bb4d55d19a085c0995559f52c68c8cd42bdf79"}
     },
-    "d3dim_vtable:src/krusty2/vehicle/KrustyBike.cpp": {
-      "covers": ["src/krusty2/vehicle/KrustyBike.cpp"],
-      "tests": ["tests/test_d3dim_vtable_connections.py"],
-      "value": {"sections": 289, "relocations": 1587, "sha256": "aa6b33e3a0cabeb4106fd3eaf8cf53a07de220de8671c88d930e91fe908672a4"}
-    },
-    "d3dim_vtable:src/krusty2/vehicle/Vehicle.cpp": {
-      "covers": ["src/krusty2/vehicle/Vehicle.cpp"],
-      "tests": ["tests/test_d3dim_vtable_connections.py"],
-      "value": {"sections": 154, "relocations": 720, "sha256": "749167dccfd5e5a5a70e727a2ae2d62ab29e631e8cba0d823d7fd9a5d4478af0"}
-    },
-    "eco_light:src/reconstructed/ArcadeObject.cpp": {
-      "covers": ["src/reconstructed/ArcadeObject.cpp"],
+    "eco_light:src/krusty2/ArcadeObject.cpp": {
+      "covers": ["src/krusty2/ArcadeObject.cpp"],
       "tests": ["tests/test_eco_light_connections.py"],
-      "value": {"sections": 32, "relocations": 127, "sha256": "06a99f4005db2888caf76ea6b7765d58d30a60c45de7146cbd4a967bb9f238f9"}
+      "value": {"sections": 32, "relocations": 127, "sha256": "6fe0999d27df6c7382b3ec6d0b0354b3fe41d4eef73857634c4ad40956296eae"}
     },
-    "eco_light:src/reconstructed/D3DIMSoultreeModifier.cpp": {
-      "covers": ["src/reconstructed/D3DIMSoultreeModifier.cpp"],
+    "eco_light:src/krusty2/D3DIMSoultreeModifier.cpp": {
+      "covers": ["src/krusty2/D3DIMSoultreeModifier.cpp"],
       "tests": ["tests/test_eco_light_connections.py"],
-      "value": {"sections": 23, "relocations": 75, "sha256": "3d3614bdad7f7c924450165a51a79093713d327eeef9396063851e4bfdccb3d4"}
+      "value": {"sections": 23, "relocations": 75, "sha256": "bf33ce6d544a82b5c121cf8cb7b117392e67e6c3c1b44823402616f1727ece6a"}
     },
-    "eco_light:src/reconstructed/EcoSystem.cpp": {
-      "covers": ["src/reconstructed/EcoSystem.cpp"],
+    "eco_light:src/krusty2/EcoSystem.cpp": {
+      "covers": ["src/krusty2/EcoSystem.cpp"],
       "tests": ["tests/test_eco_light_connections.py"],
-      "value": {"sections": 208, "relocations": 1149, "sha256": "4578dc72b5462b66659b325c6ee7473a14f184a75a6e6ebfe3f1545d3b5c3940"}
+      "value": {"sections": 208, "relocations": 1149, "sha256": "86a69df527fcf2d2b9a996f9eb3c70e9d3b35ce8c32618aeab0f262d83fde018"}
     },
-    "eco_light:src/reconstructed/LightEmitter.cpp": {
-      "covers": ["src/reconstructed/LightEmitter.cpp"],
+    "eco_light:src/krusty2/LightEmitter.cpp": {
+      "covers": ["src/krusty2/LightEmitter.cpp"],
       "tests": ["tests/test_eco_light_connections.py"],
-      "value": {"sections": 65, "relocations": 366, "sha256": "21e71b8584c62811f43b0b31d40048a5735d69e58278ec0a5f2c6c210e4200d8"}
+      "value": {"sections": 65, "relocations": 366, "sha256": "142375f2c7ed33a23df1c4da1bb2f92cd7366ce685922422dff0722e414aba40"}
     },
-    "eco_light:src/reconstructed/QuarryStuntEvent.cpp": {
-      "covers": ["src/reconstructed/QuarryStuntEvent.cpp"],
+    "eco_light:src/krusty2/QuarryStuntEvent.cpp": {
+      "covers": ["src/krusty2/QuarryStuntEvent.cpp"],
       "tests": ["tests/test_eco_light_connections.py"],
-      "value": {"sections": 145, "relocations": 923, "sha256": "6d841f82a227fcff68a10c46bf7191304652242ad1daeb66a3a88ca5ae9bcdd2"}
+      "value": {"sections": 145, "relocations": 923, "sha256": "e637bc13e95c0b125371c36519ebbfbb1a4d1eaabd0b5a3b8084523053b8266b"}
     },
-    "eco_light:src/reconstructed/SceneManager.cpp": {
-      "covers": ["src/reconstructed/SceneManager.cpp"],
+    "eco_light:src/krusty2/SceneManager.cpp": {
+      "covers": ["src/krusty2/SceneManager.cpp"],
       "tests": ["tests/test_eco_light_connections.py"],
-      "value": {"sections": 338, "relocations": 1769, "sha256": "eb0d658342ba8fd4937aa907277e92c5bdab78924664d62336ab343f2bed3386"}
+      "value": {"sections": 338, "relocations": 1769, "sha256": "731abae6ea0c45eb34a4483a1cfed893d412cd47f1b34d485f34b8fb3b438032"}
     },
-    "eco_light:src/reconstructed/krustyui.cpp": {
-      "covers": ["src/reconstructed/krustyui.cpp"],
+    "eco_light:src/krusty2/krustyui.cpp": {
+      "covers": ["src/krusty2/krustyui.cpp"],
       "tests": ["tests/test_eco_light_connections.py"],
-      "value": {"sections": 317, "relocations": 1847, "sha256": "2d246ae80d4e92cd995bc2d169bf5ff368a0e82f7d2d4df8c93fc44bd0d5dcae"}
+      "value": {"sections": 317, "relocations": 1847, "sha256": "dc2d214580b2cb68d3080a29aca142e4bd903beb123691045c2afb56628ce43f"}
     },
-    "eco_quadtree:src/krusty2/broadphase/Quadtree.cpp": {
-      "covers": ["src/krusty2/broadphase/Quadtree.cpp"],
+    "eco_quadtree:src/krusty2/EcoSystem.cpp": {
+      "covers": ["src/krusty2/EcoSystem.cpp"],
       "tests": ["tests/test_eco_quadtree_connections.py"],
-      "value": {"sections": 51, "relocations": 126, "sha256": "ac0df5eaecbe5e62913861d6a285db0df5fe94c4ae62f03e8b2b52df3558ceaa"}
+      "value": {"sections": 208, "relocations": 1149, "sha256": "86a69df527fcf2d2b9a996f9eb3c70e9d3b35ce8c32618aeab0f262d83fde018"}
     },
-    "eco_quadtree:src/krusty2/visibility/VisibilityQuadTree.cpp": {
-      "covers": ["src/krusty2/visibility/VisibilityQuadTree.cpp"],
+    "eco_quadtree:src/krusty2/Quadtree.cpp": {
+      "covers": ["src/krusty2/Quadtree.cpp"],
       "tests": ["tests/test_eco_quadtree_connections.py"],
-      "value": {"sections": 91, "relocations": 421, "sha256": "5af0bd79b6645abb25902a01b0616c11bae5a87135419e53f803668516bc2a5c"}
+      "value": {"sections": 51, "relocations": 126, "sha256": "c650593af9acbd09aaa445d2b21a4464e45859c1b8ebbd9cc9aad851ab990cd6"}
     },
-    "eco_quadtree:src/reconstructed/EcoSystem.cpp": {
-      "covers": ["src/reconstructed/EcoSystem.cpp"],
+    "eco_quadtree:src/krusty2/VisibilityQuadTree.cpp": {
+      "covers": ["src/krusty2/VisibilityQuadTree.cpp"],
       "tests": ["tests/test_eco_quadtree_connections.py"],
-      "value": {"sections": 208, "relocations": 1149, "sha256": "4578dc72b5462b66659b325c6ee7473a14f184a75a6e6ebfe3f1545d3b5c3940"}
+      "value": {"sections": 91, "relocations": 421, "sha256": "2c07258091e2b95bf56984e4072d0467f6e93a74a3bfcb59ed78b09d0b7e3159"}
     },
-    "edit_box_draw:src/reconstructed/gameui.cpp": {
-      "covers": ["src/reconstructed/gameui.cpp"],
+    "edit_box_draw:src/krusty2/gameui.cpp": {
+      "covers": ["src/krusty2/gameui.cpp"],
       "tests": ["tests/test_edit_box_draw.py", "tests/test_multi_state_draw.py"],
-      "value": {"sections": 733, "relocations": 3914, "sha256": "63151452ce15ac45bfe40d5757aaf52463c1a05ab1e52ac3c9f34366b9187d2c"}
+      "value": {"sections": 733, "relocations": 3914, "sha256": "837dd426c7421ea52cffeb6ccf602a72561a6c2be62a5fa10cec1defaa7daa6f"}
     },
-    "edit_box_on_char:src/reconstructed/gameui.cpp": {
-      "covers": ["src/reconstructed/gameui.cpp"],
+    "edit_box_on_char:src/krusty2/gameui.cpp": {
+      "covers": ["src/krusty2/gameui.cpp"],
       "tests": ["tests/test_edit_box_on_char.py"],
-      "value": {"sections": 733, "relocations": 3914, "sha256": "eaec8f711cdff7b71971e3d0b84b06ebe15e4eca4f850d940a29c081b07574ca"}
+      "value": {"sections": 733, "relocations": 3914, "sha256": "bb5c85b8ce6fd24436454e01b33f4a3e8c610720d30786197cb1ab24d38d2523"}
     },
-    "file_printf:src/reconstructed/EcoSystem.cpp": {
-      "covers": ["src/reconstructed/EcoSystem.cpp"],
+    "file_printf:src/krusty2/EcoSystem.cpp": {
+      "covers": ["src/krusty2/EcoSystem.cpp"],
       "tests": ["tests/test_file_printf_connection.py"],
-      "value": {"sections": 208, "relocations": 1149, "sha256": "0663ec917a242156ac6eeb6360b3795e7184c6779d4525289bbf9dac3b3bc640"}
+      "value": {"sections": 208, "relocations": 1149, "sha256": "e7c8c5352c9c4981888a11d3168d31a05a5591330c4c254c8ff909a52c3d3c6c"}
     },
-    "file_printf:src/reconstructed/FileStream.cpp": {
-      "covers": ["src/reconstructed/FileStream.cpp"],
+    "file_printf:src/krusty2/FileStream.cpp": {
+      "covers": ["src/krusty2/FileStream.cpp"],
       "tests": ["tests/test_file_printf_connection.py"],
       "value": {"sections": 26, "relocations": 95, "sha256": "41cfa74e660033ec677c5e6c9e08ebb088dcbf9d77fd98232cd69405ccdf875c"}
     },
-    "file_printf:src/reconstructed/TextureCache.cpp": {
-      "covers": ["src/reconstructed/TextureCache.cpp"],
+    "file_printf:src/krusty2/TextureCache.cpp": {
+      "covers": ["src/krusty2/TextureCache.cpp"],
       "tests": ["tests/test_file_printf_connection.py"],
-      "value": {"sections": 83, "relocations": 511, "sha256": "5beb354e92c19ebe495c9b5a5def1350ff168f05be90d030a99d44d7abf2a55f"}
+      "value": {"sections": 83, "relocations": 511, "sha256": "504b632f3b8d5f48250069fc54b8cc026b5e08d08a856de948277c1604ade5b6"}
     },
-    "follow_camera_constructor:src/reconstructed/FollowCam.cpp": {
-      "covers": ["src/reconstructed/FollowCam.cpp"],
+    "follow_camera_constructor:src/krusty2/FollowCam.cpp": {
+      "covers": ["src/krusty2/FollowCam.cpp"],
       "tests": ["tests/test_follow_camera_constructor.py"],
-      "value": {"sections": 120, "relocations": 469, "sha256": "ee8f2ac1f4c97f692acb407a9253bcbf6ad94076666caaa024b20daadac24eec"}
+      "value": {"sections": 120, "relocations": 469, "sha256": "71a053d6bf0e0cb50ca1f68e8fd3eee8df8df0fed154fc75fe9f70d5bc18156d"}
     },
-    "follow_camera_constructor:src/reconstructed/FollowCam.cpp#candidate": {
-      "covers": ["src/reconstructed/FollowCam.cpp"],
+    "follow_camera_constructor:src/krusty2/FollowCam.cpp#candidate": {
+      "covers": ["src/krusty2/FollowCam.cpp"],
       "tests": ["tests/test_follow_camera_constructor.py"],
       "value": {"sections": 31, "relocations": 139, "sha256": "0d18a17948bc23d229fd6434e7422574edd6349ba7af71bcc034ec4fc0e142ee"}
     },
-    "follow_camera_load_file:src/reconstructed/FollowCam.cpp": {
-      "covers": ["src/reconstructed/FollowCam.cpp"],
+    "follow_camera_load_file:src/krusty2/FollowCam.cpp": {
+      "covers": ["src/krusty2/FollowCam.cpp"],
       "tests": ["tests/test_follow_camera_load_file.py"],
       "value": {"sections": 120, "relocations": 469, "sha256": "d619636d3cbf9e31595c533f11e57f710e14b12f6ab535f896092b7b81f311f8"}
     },
-    "follow_camera_load_file:src/reconstructed/FollowCam.cpp#candidate": {
-      "covers": ["src/reconstructed/FollowCam.cpp"],
+    "follow_camera_load_file:src/krusty2/FollowCam.cpp#candidate": {
+      "covers": ["src/krusty2/FollowCam.cpp"],
       "tests": ["tests/test_follow_camera_load_file.py"],
       "value": {"sections": 9, "relocations": 37, "sha256": "cb59c78cd3601c42873a8fa16ab2f4d7f33b3dd0ea1c0db51b051c2ec0833446"}
     },
-    "follow_camera_load_file:src/reconstructed/FollowCam.cpp#original_loader": {
-      "covers": ["src/reconstructed/FollowCam.cpp"],
+    "follow_camera_load_file:src/krusty2/FollowCam.cpp#original_loader": {
+      "covers": ["src/krusty2/FollowCam.cpp"],
       "tests": ["tests/test_follow_camera_load_file.py"],
       "value": "7faa49b31e825e407e535a5e037a34dfd958455203d18300de47d26df6b39103"
     },
-    "followed_racer:src/reconstructed/FollowRacer.cpp": {
-      "covers": ["src/reconstructed/FollowRacer.cpp"],
+    "followed_racer:src/krusty2/FollowRacer.cpp": {
+      "covers": ["src/krusty2/FollowRacer.cpp"],
       "tests": ["tests/test_followed_racer_collisions.py"],
       "value": {"sections": 11, "relocations": 32, "sha256": "c45a8d3f3f9eca72bb764379b0d65e78343d440dcc165b25d387d6b25e99464b"}
     },
-    "followed_racer:src/reconstructed/FollowRacer.cpp:0x4a9e80": {
-      "covers": ["src/reconstructed/FollowRacer.cpp"],
+    "followed_racer:src/krusty2/FollowRacer.cpp:0x4a9e80": {
+      "covers": ["src/krusty2/FollowRacer.cpp"],
       "tests": ["tests/test_followed_racer_collisions.py"],
       "value": {"size": 272, "matching_positions": 259, "raw_sha256": "5cbe9db0685f5d30a286b558e2f22bd3188e6c9e7764b9d6a0c0ad579f6efed0", "resolved_sha256": "6f7a0fdf97b1e244baeb6a3f3af7cf634acda08a0ea738fd1e3de094ccc7032d"}
     },
-    "frozen_camera:src/krusty2/visibility/VisibilityQuadTree.cpp": {
-      "covers": ["src/krusty2/visibility/VisibilityQuadTree.cpp"],
+    "frozen_camera:src/krusty2/VisibilityQuadTree.cpp": {
+      "covers": ["src/krusty2/VisibilityQuadTree.cpp"],
       "tests": ["tests/test_frozen_camera_connections.py"],
-      "value": {"sections": 91, "relocations": 421, "sha256": "5059227455dbf58bef9232be3421f9d1573dea4122455c607b23c73505736f84"}
+      "value": {"sections": 91, "relocations": 421, "sha256": "6cb6c3303a7379243c5231305c346fc8e343d6e0da397ea8a250729b05fa1dc6"}
     },
-    "frozen_camera:src/krusty2/visibility/VisibilityQuadTree.cpp#before_joined": {
-      "covers": ["src/krusty2/visibility/VisibilityQuadTree.cpp"],
+    "frozen_camera:src/krusty2/VisibilityQuadTree.cpp#before_joined": {
+      "covers": ["src/krusty2/VisibilityQuadTree.cpp"],
       "tests": ["tests/test_frozen_camera_connections.py"],
-      "value": {"sections": 90, "relocations": 420, "sha256": "fd93dc7f49cd7b4eb48da46470c9b18bd6fa1b16e734c7c28b91c9f5b251c637"}
+      "value": {"sections": 90, "relocations": 420, "sha256": "2ef5c421fb7f946a81bffadcbbaf4e00fb95bb36fc810d99dffb38f1a5566e69"}
     },
-    "gameplay_defaults:src/krusty2/vehicle/Bike.cpp": {
-      "covers": ["src/krusty2/vehicle/Bike.cpp"],
+    "gameplay_defaults:src/krusty2/Bike.cpp": {
+      "covers": ["src/krusty2/Bike.cpp"],
       "tests": ["tests/test_gameplay_defaults.py"],
-      "value": {"sections": 243, "relocations": 1098, "sha256": "800e5a47f9012806d89e806c13f2569d33acaf8a8a384b76664e19bbf1ae54d2"}
+      "value": {"sections": 243, "relocations": 1098, "sha256": "6acf62040c69f49f18937a0ff1a33228b3a1fa5344aecbcdaef3b91498178f19"}
     },
-    "gameplay_defaults:src/krusty2/vehicle/BikeAI.cpp": {
-      "covers": ["src/krusty2/vehicle/BikeAI.cpp"],
+    "gameplay_defaults:src/krusty2/BikeAI.cpp": {
+      "covers": ["src/krusty2/BikeAI.cpp"],
       "tests": ["tests/test_gameplay_defaults.py"],
-      "value": {"sections": 98, "relocations": 821, "sha256": "7544b5802830ccf3ae898a912a657ec8645dc9424c6f6f0776a3c0528c27cb94"}
+      "value": {"sections": 98, "relocations": 821, "sha256": "fdb4c776ed8b7cab52b43ae9e17f21b6d00323a9a100ff73c8cb594ad80ccfb8"}
     },
-    "gameplay_defaults:src/krusty2/vehicle/KrustyBike.cpp": {
-      "covers": ["src/krusty2/vehicle/KrustyBike.cpp"],
+    "gameplay_defaults:src/krusty2/KrustyBike.cpp": {
+      "covers": ["src/krusty2/KrustyBike.cpp"],
       "tests": ["tests/test_gameplay_defaults.py"],
-      "value": {"sections": 289, "relocations": 1587, "sha256": "aa6b33e3a0cabeb4106fd3eaf8cf53a07de220de8671c88d930e91fe908672a4"}
+      "value": {"sections": 289, "relocations": 1587, "sha256": "4da75466a8421ef7fc812a2a690d41d2db6f0557db9a46b4fd53bb15f5587ca5"}
     },
-    "gameplay_defaults:src/krusty2/vehicle/Vehicle.cpp": {
-      "covers": ["src/krusty2/vehicle/Vehicle.cpp"],
+    "gameplay_defaults:src/krusty2/Vehicle.cpp": {
+      "covers": ["src/krusty2/Vehicle.cpp"],
       "tests": ["tests/test_gameplay_defaults.py"],
-      "value": {"sections": 154, "relocations": 720, "sha256": "749167dccfd5e5a5a70e727a2ae2d62ab29e631e8cba0d823d7fd9a5d4478af0"}
+      "value": {"sections": 154, "relocations": 720, "sha256": "15554d0f09b5a8ed6cfedc14c5bb4d55d19a085c0995559f52c68c8cd42bdf79"}
     },
-    "gameplay_defaults:src/reconstructed/VehicleDefaults.cpp": {
-      "covers": ["src/reconstructed/VehicleDefaults.cpp"],
+    "gameplay_defaults:src/krusty2/VehicleDefaults.cpp": {
+      "covers": ["src/krusty2/VehicleDefaults.cpp"],
       "tests": ["tests/test_gameplay_defaults.py"],
       "value": {"sections": 13, "relocations": 20, "sha256": "085a6bb57bca057822ba711fa8872654e1d64a6aafc9103c8ae07b117ec1fb8d"}
     },
-    "gameplay_defaults:src/reconstructed/VehicleMethods.cpp": {
-      "covers": ["src/reconstructed/VehicleMethods.cpp"],
+    "gameplay_defaults:src/krusty2/VehicleMethods.cpp": {
+      "covers": ["src/krusty2/VehicleMethods.cpp"],
       "tests": ["tests/test_gameplay_defaults.py"],
       "value": {"sections": 27, "relocations": 26, "sha256": "e52066b15fdded7edcec7ea064d37b7f28657ac5f38e235492f7bf97ac1c23cf"}
     },
-    "gameplay_defaults:src/reconstructed/VehicleReset.cpp": {
-      "covers": ["src/reconstructed/VehicleReset.cpp"],
+    "gameplay_defaults:src/krusty2/VehicleReset.cpp": {
+      "covers": ["src/krusty2/VehicleReset.cpp"],
       "tests": ["tests/test_gameplay_defaults.py"],
       "value": {"sections": 15, "relocations": 32, "sha256": "3a8fadbf90024f7b07ccbb90cc2388395c1faf48107d2d7dfe9fe8cca38ddea8"}
     },
-    "gameplay_defaults:src/reconstructed/VehicleWheelAttachment.cpp": {
-      "covers": ["src/reconstructed/VehicleWheelAttachment.cpp"],
+    "gameplay_defaults:src/krusty2/VehicleWheelAttachment.cpp": {
+      "covers": ["src/krusty2/VehicleWheelAttachment.cpp"],
       "tests": ["tests/test_gameplay_defaults.py"],
       "value": {"sections": 12, "relocations": 24, "sha256": "80d2e9a25d07f80bab29b81a8873c4dd9bb92ae33432b9ca4fae9324ea2250a4"}
     },
-    "garage_material:src/reconstructed/ProCircuitProcs.cpp": {
-      "covers": ["src/reconstructed/ProCircuitProcs.cpp"],
+    "garage_material:src/krusty2/ProCircuitProcs.cpp": {
+      "covers": ["src/krusty2/ProCircuitProcs.cpp"],
       "tests": ["tests/test_garage_material_connections.py"],
-      "value": {"sections": 365, "relocations": 2327, "sha256": "c3ae0a8d42d9d6989abdf81876be04d40b94f097071de74497b6cf358fb2ac17"}
+      "value": {"sections": 365, "relocations": 2327, "sha256": "aa07bc984ace56b5c7e4ee9465c363a7b3868f178dc702fcbc7a6a9c436defe5"}
     },
-    "garage_material:src/reconstructed/dlgprocs.cpp": {
-      "covers": ["src/reconstructed/dlgprocs.cpp"],
+    "garage_material:src/krusty2/dlgprocs.cpp": {
+      "covers": ["src/krusty2/dlgprocs.cpp"],
       "tests": ["tests/test_garage_material_connections.py"],
-      "value": {"sections": 557, "relocations": 4155, "sha256": "f84fe84c6adcf4b6fc2a4dd33c015b78089b122981754763527a581b4f9770e4"}
+      "value": {"sections": 557, "relocations": 4155, "sha256": "fccffb5e243b04adc210291d288708e6fd889af972b5023630379e25713f043b"}
     },
-    "gearbox:src/krusty2/vehicle/Bike.cpp:0x405190": {
-      "covers": ["src/krusty2/vehicle/Bike.cpp"],
+    "gearbox:src/krusty2/Bike.cpp:0x405190": {
+      "covers": ["src/krusty2/Bike.cpp"],
       "tests": ["tests/test_vehicle_gearbox_connections.py"],
       "value": {"candidate_size": 2865, "matching_positions": 1758, "sha256": "760f59c5e33e6f25be9afecd30a58857a158b8f6550048f96b9836c35b627cfd"}
     },
-    "gearbox:src/krusty2/vehicle/Bike.cpp:0x4060c0": {
-      "covers": ["src/krusty2/vehicle/Bike.cpp"],
+    "gearbox:src/krusty2/Bike.cpp:0x4060c0": {
+      "covers": ["src/krusty2/Bike.cpp"],
       "tests": ["tests/test_vehicle_gearbox_connections.py"],
       "value": {"candidate_size": 1678, "matching_positions": 1677, "sha256": "87231a95e852a107c0e0c2ab8689519c111f7cb3d71a497e3283b005cfcb51a0"}
     },
-    "gearbox:src/krusty2/vehicle/Bike.cpp:0x406ae0": {
-      "covers": ["src/krusty2/vehicle/Bike.cpp"],
+    "gearbox:src/krusty2/Bike.cpp:0x406ae0": {
+      "covers": ["src/krusty2/Bike.cpp"],
       "tests": ["tests/test_vehicle_gearbox_connections.py"],
       "value": {"candidate_size": 2396, "matching_positions": 2381, "sha256": "25306f4b97de90840e965fd2cdc94e3dcfd07b4a11adf566ab6799bdbfec1e92"}
     },
-    "gearbox:src/krusty2/vehicle/Bike.cpp:0x407440": {
-      "covers": ["src/krusty2/vehicle/Bike.cpp"],
+    "gearbox:src/krusty2/Bike.cpp:0x407440": {
+      "covers": ["src/krusty2/Bike.cpp"],
       "tests": ["tests/test_vehicle_gearbox_connections.py"],
       "value": {"candidate_size": 474, "matching_positions": 188, "sha256": "a30daab419abe45b5d11d0dcdb3a9ae04bdc07c7498efb08bd66620ae1304b77"}
     },
-    "gearbox:src/krusty2/vehicle/Bike.cpp:0x4079c0": {
-      "covers": ["src/krusty2/vehicle/Bike.cpp"],
+    "gearbox:src/krusty2/Bike.cpp:0x4079c0": {
+      "covers": ["src/krusty2/Bike.cpp"],
       "tests": ["tests/test_vehicle_gearbox_connections.py"],
-      "value": {"candidate_size": 6745, "matching_positions": 6428, "sha256": "5c7a61d6117f68cdd60696f90bb88abb665605eaf5db9767fb5ffa5c229a8c11"}
+      "value": {"candidate_size": 6745, "matching_positions": 6428, "sha256": "0269d8e53c6a0cef8e4a4fbdd3e6a7d4f2d96871a4ca5b1be7757e6bd2795474"}
     },
-    "gearbox:src/krusty2/vehicle/Bike.cpp:0x40a520": {
-      "covers": ["src/krusty2/vehicle/Bike.cpp"],
+    "gearbox:src/krusty2/Bike.cpp:0x40a520": {
+      "covers": ["src/krusty2/Bike.cpp"],
       "tests": ["tests/test_vehicle_gearbox_connections.py"],
       "value": {"candidate_size": 2272, "matching_positions": 2084, "sha256": "c3d982320cd8186a56b56f9ec0cbc45a1855493ce1e405b52ced580d5d284295"}
     },
-    "gearbox:src/krusty2/vehicle/Bike.cpp:0x40c000": {
-      "covers": ["src/krusty2/vehicle/Bike.cpp"],
+    "gearbox:src/krusty2/Bike.cpp:0x40c000": {
+      "covers": ["src/krusty2/Bike.cpp"],
       "tests": ["tests/test_vehicle_gearbox_connections.py"],
       "value": {"candidate_size": 1015, "matching_positions": 1015, "sha256": "52954fc26944e0f4b618ad78c066ce044def28bf4c13de023e37063f890c18cc"}
     },
-    "gearbox:src/krusty2/vehicle/BikeAI.cpp:0x40eca0": {
-      "covers": ["src/krusty2/vehicle/BikeAI.cpp"],
+    "gearbox:src/krusty2/BikeAI.cpp:0x40eca0": {
+      "covers": ["src/krusty2/BikeAI.cpp"],
       "tests": ["tests/test_vehicle_gearbox_connections.py"],
       "value": {"candidate_size": 17467, "matching_positions": 1763, "sha256": "c0c5b7b6a88f8ba417449a1faa61be5fc0a14876788ba3fb7b4dcbe341a36369"}
     },
-    "gearbox:src/krusty2/vehicle/BikeAI.cpp:0x413200": {
-      "covers": ["src/krusty2/vehicle/BikeAI.cpp"],
+    "gearbox:src/krusty2/BikeAI.cpp:0x413200": {
+      "covers": ["src/krusty2/BikeAI.cpp"],
       "tests": ["tests/test_vehicle_gearbox_connections.py"],
       "value": {"candidate_size": 4112, "matching_positions": 4073, "sha256": "fa6566ab74328b62ffabe3682e0d03e409457c6c8418971bfb50a527c6a3c1e7"}
     },
-    "gearbox:src/krusty2/vehicle/BikeAI.cpp:0x414370": {
-      "covers": ["src/krusty2/vehicle/BikeAI.cpp"],
+    "gearbox:src/krusty2/BikeAI.cpp:0x414370": {
+      "covers": ["src/krusty2/BikeAI.cpp"],
       "tests": ["tests/test_vehicle_gearbox_connections.py"],
-      "value": {"candidate_size": 4765, "matching_positions": 782, "sha256": "f8ca9fce13cd30956c2bb653fc9b6b7ae65dcbf23970b78c4a2d3fd3aca2865a"}
+      "value": {"candidate_size": 4765, "matching_positions": 782, "sha256": "12564237006096fbd86a8ade92eb537f3a238a191ab260255aee9da04d340d5f"}
     },
-    "gearbox:src/krusty2/vehicle/BikeAI.cpp:0x415640": {
-      "covers": ["src/krusty2/vehicle/BikeAI.cpp"],
+    "gearbox:src/krusty2/BikeAI.cpp:0x415640": {
+      "covers": ["src/krusty2/BikeAI.cpp"],
       "tests": ["tests/test_vehicle_gearbox_connections.py"],
-      "value": {"candidate_size": 6111, "matching_positions": 6063, "sha256": "524a84654ed7c9c501d4c5572016c861aedb89994bfc43b75bbbcccdb20b8419"}
+      "value": {"candidate_size": 6111, "matching_positions": 6063, "sha256": "b8a64c1b55ce65ac6c727514242e04cabd0bfa327fd5d25696643d776ad7e284"}
     },
-    "gearbox:src/krusty2/vehicle/KrustyBike.cpp:0x48e3e0": {
-      "covers": ["src/krusty2/vehicle/KrustyBike.cpp"],
+    "gearbox:src/krusty2/KrustyBike.cpp:0x48e3e0": {
+      "covers": ["src/krusty2/KrustyBike.cpp"],
       "tests": ["tests/test_bike_motion_connections.py", "tests/test_bike_network_connections.py", "tests/test_bike_text_connections.py", "tests/test_race_state_connections.py", "tests/test_vehicle_gearbox_connections.py"],
       "value": {"candidate_size": 2744, "matching_positions": 2729, "sha256": "49a764ea118fdbc6c61408cbc8bfd600c5336ac9bcbcdbf405bd2f79359f2675"}
     },
-    "gearbox:src/krusty2/vehicle/KrustyBike.cpp:0x48eea0": {
-      "covers": ["src/krusty2/vehicle/KrustyBike.cpp"],
+    "gearbox:src/krusty2/KrustyBike.cpp:0x48eea0": {
+      "covers": ["src/krusty2/KrustyBike.cpp"],
       "tests": ["tests/test_bike_motion_connections.py", "tests/test_bike_network_connections.py", "tests/test_bike_text_connections.py", "tests/test_race_state_connections.py", "tests/test_vehicle_gearbox_connections.py"],
       "value": {"candidate_size": 2964, "matching_positions": 609, "sha256": "a1b3d77b21b5056c53466aa52ae5794db44da8a404a20323386acf10d64cd120"}
     },
-    "gearbox:src/krusty2/vehicle/KrustyBike.cpp:0x4919a0": {
-      "covers": ["src/krusty2/vehicle/KrustyBike.cpp"],
+    "gearbox:src/krusty2/KrustyBike.cpp:0x4919a0": {
+      "covers": ["src/krusty2/KrustyBike.cpp"],
       "tests": ["tests/test_bike_motion_connections.py", "tests/test_bike_network_connections.py", "tests/test_bike_text_connections.py", "tests/test_race_state_connections.py", "tests/test_vehicle_gearbox_connections.py"],
       "value": {"candidate_size": 230, "matching_positions": 151, "sha256": "0553b93850ac519689c1f09521b8b45bbb4e51f35e74d0f15a9785627628bc77"}
     },
-    "gearbox:src/krusty2/vehicle/KrustyBike.cpp:0x491d10": {
-      "covers": ["src/krusty2/vehicle/KrustyBike.cpp"],
+    "gearbox:src/krusty2/KrustyBike.cpp:0x491d10": {
+      "covers": ["src/krusty2/KrustyBike.cpp"],
       "tests": ["tests/test_bike_motion_connections.py", "tests/test_bike_network_connections.py", "tests/test_bike_text_connections.py", "tests/test_race_state_connections.py", "tests/test_vehicle_gearbox_connections.py"],
       "value": {"candidate_size": 1296, "matching_positions": 548, "sha256": "18462b347225f8b62a34ac4c2db316e1f12071851eec14845e3a4eb012d61714"}
     },
-    "gearbox:src/krusty2/vehicle/KrustyBike.cpp:0x492ad0": {
-      "covers": ["src/krusty2/vehicle/KrustyBike.cpp"],
+    "gearbox:src/krusty2/KrustyBike.cpp:0x492ad0": {
+      "covers": ["src/krusty2/KrustyBike.cpp"],
       "tests": ["tests/test_bike_motion_connections.py", "tests/test_bike_network_connections.py", "tests/test_bike_text_connections.py", "tests/test_race_state_connections.py", "tests/test_vehicle_gearbox_connections.py"],
       "value": {"candidate_size": 2312, "matching_positions": 192, "sha256": "f8f5b4ff7bca7538ad95a904d159897f2319e566ff66f01b6493f0da4e177618"}
     },
-    "gearbox:src/krusty2/vehicle/KrustyBike.cpp:0x493660": {
-      "covers": ["src/krusty2/vehicle/KrustyBike.cpp"],
+    "gearbox:src/krusty2/KrustyBike.cpp:0x493660": {
+      "covers": ["src/krusty2/KrustyBike.cpp"],
       "tests": ["tests/test_bike_motion_connections.py", "tests/test_bike_network_connections.py", "tests/test_bike_text_connections.py", "tests/test_race_state_connections.py", "tests/test_vehicle_gearbox_connections.py"],
       "value": {"candidate_size": 8551, "matching_positions": 2349, "sha256": "b04b2608d9cc8f128f42b6d08cdbd29799d0e5275d63abd43b1b9678be2e5151"}
     },
-    "gearbox:src/krusty2/vehicle/Vehicle.cpp:0x5257a0": {
-      "covers": ["src/krusty2/vehicle/Vehicle.cpp"],
+    "gearbox:src/krusty2/Vehicle.cpp:0x5257a0": {
+      "covers": ["src/krusty2/Vehicle.cpp"],
       "tests": ["tests/test_vehicle_gearbox_connections.py"],
       "value": {"candidate_size": 745, "matching_positions": 734, "sha256": "ae92579f2894fa87ac2f4695297a3675fe5bc18e1370ad58ac868cef8f98c31b"}
     },
-    "gearbox:src/krusty2/vehicle/Vehicle.cpp:0x5265d0": {
-      "covers": ["src/krusty2/vehicle/Vehicle.cpp"],
+    "gearbox:src/krusty2/Vehicle.cpp:0x5265d0": {
+      "covers": ["src/krusty2/Vehicle.cpp"],
       "tests": ["tests/test_vehicle_gearbox_connections.py"],
       "value": {"candidate_size": 555, "matching_positions": 555, "sha256": "da5ddf2d616be7b419a93dbd82fc1150a2e9c654fae742312537e5a123f3974f"}
     },
-    "gearbox:src/krusty2/vehicle/Vehicle.cpp:0x527a20": {
-      "covers": ["src/krusty2/vehicle/Vehicle.cpp"],
+    "gearbox:src/krusty2/Vehicle.cpp:0x527a20": {
+      "covers": ["src/krusty2/Vehicle.cpp"],
       "tests": ["tests/test_vehicle_gearbox_connections.py"],
       "value": {"candidate_size": 870, "matching_positions": 840, "sha256": "20efe2de81564dc2c8f01c3baad6fa06c3c8e4d13b5d5d7f80496c947cb44b24"}
     },
-    "gearbox:src/krusty2/vehicle/Vehicle.cpp:0x5286a0": {
-      "covers": ["src/krusty2/vehicle/Vehicle.cpp"],
+    "gearbox:src/krusty2/Vehicle.cpp:0x5286a0": {
+      "covers": ["src/krusty2/Vehicle.cpp"],
       "tests": ["tests/test_vehicle_gearbox_connections.py"],
       "value": {"candidate_size": 784, "matching_positions": 762, "sha256": "5c04799e33392702e4b3b252200f929a8cf1148228cf112d92486dbc411d1ea7"}
     },
-    "gearbox:src/krusty2/vehicle/Vehicle.cpp:0x52a940": {
-      "covers": ["src/krusty2/vehicle/Vehicle.cpp"],
+    "gearbox:src/krusty2/Vehicle.cpp:0x52a940": {
+      "covers": ["src/krusty2/Vehicle.cpp"],
       "tests": ["tests/test_vehicle_gearbox_connections.py"],
       "value": {"candidate_size": 3254, "matching_positions": 3229, "sha256": "c70d6653f4e89b22af5ce8d217f248448d8394277bd3f0719147e7ce9446b5fd"}
     },
-    "inline_shock:src/krusty2/suspension/Shock.cpp": {
-      "covers": ["src/krusty2/suspension/Shock.cpp"],
+    "inline_shock:src/krusty2/Bike.cpp": {
+      "covers": ["src/krusty2/Bike.cpp"],
+      "tests": ["tests/test_inline_shock_axis.py"],
+      "value": {"sections": 243, "relocations": 1098, "sha256": "789e11f193bfbeb93a9c897f1b4a2c5e5d50c69ef98c4bea3172b18a684d60fc"}
+    },
+    "inline_shock:src/krusty2/Shock.cpp": {
+      "covers": ["src/krusty2/Shock.cpp"],
       "tests": ["tests/test_inline_shock_axis.py"],
       "value": {"sections": 56, "relocations": 219, "sha256": "80bd10e04d9f994b070a409c22770bd9a8f4b89f4d08f3cdc44256f9ac2e4dee"},
       "note": "computed with the RENAMES of test_inline_shock_axis"
     },
-    "inline_shock:src/krusty2/vehicle/Bike.cpp": {
-      "covers": ["src/krusty2/vehicle/Bike.cpp"],
-      "tests": ["tests/test_inline_shock_axis.py"],
-      "value": {"sections": 243, "relocations": 1098, "sha256": "5356b534c208ac26a678a539fe75057a475879805eb856fcc383a4ffa5f66f70"}
-    },
-    "krustybike_collision_overlay:src/krusty2/vehicle/KrustyBike.cpp": {
-      "covers": ["src/krusty2/vehicle/KrustyBike.cpp"],
+    "krustybike_collision_overlay:src/krusty2/KrustyBike.cpp": {
+      "covers": ["src/krusty2/KrustyBike.cpp"],
       "tests": ["tests/test_krustybike_collision_overlay.py"],
-      "value": {"sections": 289, "relocations": 1587, "sha256": "64c81812a8c5ff2fe6af26b67a95487391a3c74244ac6f0c8b5fccda900027cb"}
+      "value": {"sections": 289, "relocations": 1587, "sha256": "fd4e1525ae9efa7481db255988564090759d782e3dc584b7a6f5c99e1a4fd571"}
     },
-    "multi_state_draw:src/reconstructed/gameui.cpp#candidate": {
-      "covers": ["src/reconstructed/gameui.cpp"],
+    "multi_state_draw:src/krusty2/gameui.cpp#candidate": {
+      "covers": ["src/krusty2/gameui.cpp"],
       "tests": ["tests/test_multi_state_draw.py"],
       "value": "2f89cd3ccc428f1c69babf6667cf6e71f008126cd018f34884518318650b56d7"
     },
-    "overlay_restore_rect:src/reconstructed/overlay.cpp#candidate": {
-      "covers": ["src/reconstructed/overlay.cpp"],
+    "overlay_restore_rect:src/krusty2/overlay.cpp#candidate": {
+      "covers": ["src/krusty2/overlay.cpp"],
       "tests": ["tests/test_overlay_restore_rect.py"],
       "value": "4e1a5be860f09530e028f97f7612e950583d8d806ad7077c6f0f2bc96cdc221b"
     },
-    "overlay_restore_rect:src/reconstructed/overlay.cpp#ordinary": {
-      "covers": ["src/reconstructed/overlay.cpp"],
+    "overlay_restore_rect:src/krusty2/overlay.cpp#ordinary": {
+      "covers": ["src/krusty2/overlay.cpp"],
       "tests": ["tests/test_overlay_restore_rect.py"],
       "value": "e8cbbc2537ccb3e743524165750725804db88b8bab7110e4cc6266274641d31e"
     },
-    "palette_getter:src/reconstructed/Pixtrans.cpp": {
-      "covers": ["src/reconstructed/Pixtrans.cpp"],
+    "palette_getter:src/krusty2/Pixtrans.cpp": {
+      "covers": ["src/krusty2/Pixtrans.cpp"],
       "tests": ["tests/test_palette_getter_connections.py"],
-      "value": {"sections": 57, "relocations": 153, "sha256": "401e9205c997e5b9b10a04054ec9e570f1ad4781bbad6718c15a51ae72e9cf2c"}
+      "value": {"sections": 57, "relocations": 153, "sha256": "8c40b35659c91eee9bbb4dc2dfd9de815fc902b6fef8fffddf89c738e473d80b"}
     },
-    "particle_emitter:src/krusty2/vehicle/Bike.cpp": {
-      "covers": ["src/krusty2/vehicle/Bike.cpp"],
+    "particle_emitter:src/krusty2/Bike.cpp": {
+      "covers": ["src/krusty2/Bike.cpp"],
       "tests": ["tests/test_particle_emitter_connections.py"],
-      "value": {"sections": 243, "relocations": 1098, "sha256": "800e5a47f9012806d89e806c13f2569d33acaf8a8a384b76664e19bbf1ae54d2"}
+      "value": {"sections": 243, "relocations": 1098, "sha256": "6acf62040c69f49f18937a0ff1a33228b3a1fa5344aecbcdaef3b91498178f19"}
     },
-    "particle_emitter:src/krusty2/vehicle/Vehicle.cpp": {
-      "covers": ["src/krusty2/vehicle/Vehicle.cpp"],
-      "tests": ["tests/test_particle_emitter_connections.py"],
-      "value": {"sections": 154, "relocations": 720, "sha256": "749167dccfd5e5a5a70e727a2ae2d62ab29e631e8cba0d823d7fd9a5d4478af0"}
-    },
-    "particle_emitter:src/reconstructed/ParticleEmitter.cpp": {
-      "covers": ["src/reconstructed/ParticleEmitter.cpp"],
+    "particle_emitter:src/krusty2/ParticleEmitter.cpp": {
+      "covers": ["src/krusty2/ParticleEmitter.cpp"],
       "tests": ["tests/test_particle_emitter_connections.py"],
       "value": {"sections": 80, "relocations": 262, "sha256": "9b39fe03b5ced674a67c4afff6e146bfc95e15cee2deb8b21d42d35701b59185"}
     },
-    "particle_emitter:src/reconstructed/SteamParticleEmitter.cpp": {
-      "covers": ["src/reconstructed/SteamParticleEmitter.cpp"],
+    "particle_emitter:src/krusty2/SteamParticleEmitter.cpp": {
+      "covers": ["src/krusty2/SteamParticleEmitter.cpp"],
       "tests": ["tests/test_particle_emitter_connections.py"],
       "value": {"sections": 26, "relocations": 61, "sha256": "5016427fc94b809ed2e6f073308cb3034b3fc0d1927d22f02a20da3124e7789b"}
     },
-    "quaternion_storage:src/krusty2/rigidbody/PhysicsRigidBody.cpp": {
-      "covers": ["src/krusty2/rigidbody/PhysicsRigidBody.cpp"],
-      "tests": ["tests/test_quaternion_storage.py"],
-      "value": {"sections": 49, "relocations": 142, "sha256": "ceb7ac697d36ee578d890ef9872e62fc92697146770b0e427a8867f2a5a45b4a"}
+    "particle_emitter:src/krusty2/Vehicle.cpp": {
+      "covers": ["src/krusty2/Vehicle.cpp"],
+      "tests": ["tests/test_particle_emitter_connections.py"],
+      "value": {"sections": 154, "relocations": 720, "sha256": "15554d0f09b5a8ed6cfedc14c5bb4d55d19a085c0995559f52c68c8cd42bdf79"}
     },
-    "quaternion_storage:src/reconstructed/Math3D.cpp": {
-      "covers": ["src/reconstructed/Math3D.cpp"],
+    "quaternion_storage:src/krusty2/Math3D.cpp": {
+      "covers": ["src/krusty2/Math3D.cpp"],
       "tests": ["tests/test_quaternion_storage.py"],
       "value": {"sections": 19, "relocations": 28, "sha256": "2f3016e20001795e921bd8b86d0afd795bf990e4b1b837b4f3494dc1455cb840"}
     },
-    "quaternion_storage:src/reconstructed/QuatUtil.cpp": {
-      "covers": ["src/reconstructed/QuatUtil.cpp"],
+    "quaternion_storage:src/krusty2/PhysicsRigidBody.cpp": {
+      "covers": ["src/krusty2/PhysicsRigidBody.cpp"],
+      "tests": ["tests/test_quaternion_storage.py"],
+      "value": {"sections": 49, "relocations": 142, "sha256": "ceb7ac697d36ee578d890ef9872e62fc92697146770b0e427a8867f2a5a45b4a"}
+    },
+    "quaternion_storage:src/krusty2/QuatUtil.cpp": {
+      "covers": ["src/krusty2/QuatUtil.cpp"],
       "tests": ["tests/test_quaternion_storage.py"],
       "value": {"sections": 19, "relocations": 43, "sha256": "0f11d3514d06dea8d0cd99d15747b5125cf7cf1c5878771546cd3fc7319b9e2c"}
     },
-    "race_detail:src/reconstructed/QuarryStuntEvent.cpp": {
-      "covers": ["src/reconstructed/QuarryStuntEvent.cpp"],
+    "race_detail:src/krusty2/QuarryStuntEvent.cpp": {
+      "covers": ["src/krusty2/QuarryStuntEvent.cpp"],
       "tests": ["tests/test_race_detail_connections.py"],
-      "value": {"sections": 145, "relocations": 923, "sha256": "6d841f82a227fcff68a10c46bf7191304652242ad1daeb66a3a88ca5ae9bcdd2"}
+      "value": {"sections": 145, "relocations": 923, "sha256": "e637bc13e95c0b125371c36519ebbfbb1a4d1eaabd0b5a3b8084523053b8266b"}
     },
-    "race_event:src/reconstructed/QuarryStuntEvent.cpp:?CreateEventCollision@BaseQuarryEvent@@UAEHXZ": {
-      "covers": ["src/reconstructed/QuarryStuntEvent.cpp"],
+    "race_event:src/krusty2/QuarryStuntEvent.cpp:?CreateEventCollision@BaseQuarryEvent@@UAEHXZ": {
+      "covers": ["src/krusty2/QuarryStuntEvent.cpp"],
       "tests": ["tests/test_race_event_connections.py"],
       "value": {"function_size": 6, "sha256": "19e61053eb0aac4a10120261c29cfa8b46438e26a0dc689ce1bb60c8c53647ef"}
     },
-    "race_event:src/reconstructed/QuarryStuntEvent.cpp:?CreateRacer3DObjects@BaseQuarryEvent@@UAEXH@Z": {
-      "covers": ["src/reconstructed/QuarryStuntEvent.cpp"],
+    "race_event:src/krusty2/QuarryStuntEvent.cpp:?CreateRacer3DObjects@BaseQuarryEvent@@UAEXH@Z": {
+      "covers": ["src/krusty2/QuarryStuntEvent.cpp"],
       "tests": ["tests/test_race_event_connections.py"],
       "value": {"function_size": 3, "sha256": "38fe9af4770dbe85954444b4ba5dca24575f8edbf3bd17304f57cfd562a64417"}
     },
-    "race_event:src/reconstructed/QuarryStuntEvent.cpp:?OnActivate@BaseQuarryEvent@@UAEHXZ": {
-      "covers": ["src/reconstructed/QuarryStuntEvent.cpp"],
+    "race_event:src/krusty2/QuarryStuntEvent.cpp:?OnActivate@BaseQuarryEvent@@UAEHXZ": {
+      "covers": ["src/krusty2/QuarryStuntEvent.cpp"],
       "tests": ["tests/test_race_event_connections.py"],
       "value": {"function_size": 11, "sha256": "9dce557fcc9051324b42c0e511fdfed6fa3968b5257d20af630fc8d5f844ca5b"}
     },
-    "race_event:src/reconstructed/QuarryStuntEvent.cpp:?OnRaceViewAttached@BaseQuarryEvent@@UAEXH@Z": {
-      "covers": ["src/reconstructed/QuarryStuntEvent.cpp"],
+    "race_event:src/krusty2/QuarryStuntEvent.cpp:?OnRaceViewAttached@BaseQuarryEvent@@UAEXH@Z": {
+      "covers": ["src/krusty2/QuarryStuntEvent.cpp"],
       "tests": ["tests/test_race_event_connections.py"],
       "value": {"function_size": 3, "sha256": "38fe9af4770dbe85954444b4ba5dca24575f8edbf3bd17304f57cfd562a64417"}
     },
-    "race_event:src/reconstructed/QuarryStuntEvent.cpp:?PrepareEvent3DObjects@BaseQuarryEvent@@UAEHXZ": {
-      "covers": ["src/reconstructed/QuarryStuntEvent.cpp"],
+    "race_event:src/krusty2/QuarryStuntEvent.cpp:?PrepareEvent3DObjects@BaseQuarryEvent@@UAEHXZ": {
+      "covers": ["src/krusty2/QuarryStuntEvent.cpp"],
       "tests": ["tests/test_race_event_connections.py"],
       "value": {"function_size": 6, "sha256": "19e61053eb0aac4a10120261c29cfa8b46438e26a0dc689ce1bb60c8c53647ef"}
     },
-    "race_event:src/reconstructed/QuarryStuntEvent.cpp:?UnknownVirtualSlot28@BaseQuarryEvent@@UAEXXZ": {
-      "covers": ["src/reconstructed/QuarryStuntEvent.cpp"],
+    "race_event:src/krusty2/QuarryStuntEvent.cpp:?UnknownVirtualSlot28@BaseQuarryEvent@@UAEXXZ": {
+      "covers": ["src/krusty2/QuarryStuntEvent.cpp"],
       "tests": ["tests/test_race_event_connections.py"],
       "value": {"function_size": 1, "sha256": "863dc063be3ac741b24798d5886d202c8abff790fdbd3b286948c8f64cb87fbe"}
     },
-    "race_event:src/reconstructed/dlgprocs.cpp:?CreateProfile@@YAXPAUDialogEvent@@@Z": {
-      "covers": ["src/reconstructed/dlgprocs.cpp"],
+    "race_event:src/krusty2/dlgprocs.cpp:?CreateProfile@@YAXPAUDialogEvent@@@Z": {
+      "covers": ["src/krusty2/dlgprocs.cpp"],
       "tests": ["tests/test_race_event_connections.py"],
-      "value": {"function_size": 1130, "sha256": "e3dfb13ce94263fae0dbeffb1a31ee609cbeed71097eb5f79d2c1af71b8e7d24"}
+      "value": {"function_size": 1130, "sha256": "0ad809a0cbbc06686f1cf24228538e1eb4a3b5011a9b093dcfc1a912a1822f61"}
     },
-    "race_event:src/reconstructed/dlgprocs.cpp:?HandleEvent@MainDlg@@UAEXPAUDialogEvent@@@Z": {
-      "covers": ["src/reconstructed/dlgprocs.cpp"],
+    "race_event:src/krusty2/dlgprocs.cpp:?HandleEvent@MainDlg@@UAEXPAUDialogEvent@@@Z": {
+      "covers": ["src/krusty2/dlgprocs.cpp"],
       "tests": ["tests/test_race_event_connections.py"],
-      "value": {"function_size": 5292, "sha256": "d4e9c8a682aa4b075c70dc6fbd93fe99e7d5bd3243932fe0076122ef0de7b931"}
+      "value": {"function_size": 5292, "sha256": "20ceb2a86a894ac3c783d6a6f2c2364b341e4b975a27fc3b422d6c8e6877ffe8"}
     },
-    "race_event:src/reconstructed/dlgprocs.cpp:?LeaveMenusForRace@@YAXXZ": {
-      "covers": ["src/reconstructed/dlgprocs.cpp"],
+    "race_event:src/krusty2/dlgprocs.cpp:?LeaveMenusForRace@@YAXXZ": {
+      "covers": ["src/krusty2/dlgprocs.cpp"],
       "tests": ["tests/test_race_event_connections.py"],
-      "value": {"function_size": 1076, "sha256": "6f9fe4c9baedc84d8d4a559a17579b81bd514661e106bbc04d83b10dd14d2da2"}
+      "value": {"function_size": 1076, "sha256": "97f737aaac5b416e80182690198492c6c38bad22e621ac5f3bd88477ecd822ba"}
     },
-    "race_event:src/reconstructed/dlgprocs.cpp:?PaintPlateNumber@SPBikeRiderDlg@@QAEXH@Z": {
-      "covers": ["src/reconstructed/dlgprocs.cpp"],
+    "race_event:src/krusty2/dlgprocs.cpp:?PaintPlateNumber@SPBikeRiderDlg@@QAEXH@Z": {
+      "covers": ["src/krusty2/dlgprocs.cpp"],
       "tests": ["tests/test_race_event_connections.py"],
       "value": {"function_size": 161, "sha256": "f94efcaa6d2a51767fb5606c3db58c3cd3a662a10c0d2bbbf0956fb87d14a0cf"}
     },
-    "race_event:src/reconstructed/dlgprocs.cpp:?Tick@SPBikeRiderDlg@@UAEHM@Z": {
-      "covers": ["src/reconstructed/dlgprocs.cpp"],
+    "race_event:src/krusty2/dlgprocs.cpp:?Tick@SPBikeRiderDlg@@UAEHM@Z": {
+      "covers": ["src/krusty2/dlgprocs.cpp"],
       "tests": ["tests/test_race_event_connections.py"],
       "value": {"function_size": 1235, "sha256": "b25011ae1489c3f724f677d8df2147e6956cc35a4e331ced19d96e9f0ab762c1"}
     },
-    "race_event:src/reconstructed/racesnd.cpp:?RefillStream@RaceSound@@QAEXXZ": {
-      "covers": ["src/reconstructed/racesnd.cpp"],
+    "race_event:src/krusty2/racesnd.cpp:?RefillStream@RaceSound@@QAEXXZ": {
+      "covers": ["src/krusty2/racesnd.cpp"],
       "tests": ["tests/test_race_event_connections.py"],
       "value": {"function_size": 2038, "sha256": "a26b62e0398b5c1f0cbd56fe466fb2ce21d3e71326ee06815f6377c06398fedf"}
     },
-    "race_sound_refill:src/reconstructed/racesnd.cpp": {
-      "covers": ["src/reconstructed/racesnd.cpp"],
+    "race_sound_refill:src/krusty2/racesnd.cpp": {
+      "covers": ["src/krusty2/racesnd.cpp"],
       "tests": ["tests/test_race_sound_refill.py"],
-      "value": {"sections": 107, "relocations": 580, "sha256": "dd02dabf7dd34cc14002261835a1de2ab79b4084c4167e540c426860ad35e9b4"}
+      "value": {"sections": 107, "relocations": 580, "sha256": "bb41e3b15ec90abf03e2eb1ec3a958f4ab9960e4195cdcb3c2a22c386bd53acf"}
     },
-    "race_state:src/reconstructed/bikerace.cpp:0x417ed0": {
-      "covers": ["src/reconstructed/bikerace.cpp"],
+    "race_state:src/krusty2/bikerace.cpp:0x417ed0": {
+      "covers": ["src/krusty2/bikerace.cpp"],
       "tests": ["tests/test_race_state_connections.py"],
-      "value": {"candidate_size": 6768, "matching_positions": 6735, "sha256": "ea3c206542f788c0dce2986bcabac15b17d9966b6246173e7e94d274f38f1aa2"}
+      "value": {"candidate_size": 6768, "matching_positions": 6735, "sha256": "cca0b7176f0235edb01eef2d63628733149c08bee9937fdd0cf408d127028935"}
     },
-    "race_state:src/reconstructed/bikerace.cpp:0x419970": {
-      "covers": ["src/reconstructed/bikerace.cpp"],
+    "race_state:src/krusty2/bikerace.cpp:0x419970": {
+      "covers": ["src/krusty2/bikerace.cpp"],
       "tests": ["tests/test_race_state_connections.py"],
-      "value": {"candidate_size": 13428, "matching_positions": 13400, "sha256": "29a62f106074900e2378b66056379e70f38dadc3c530e154987869f2d2dac14c"}
+      "value": {"candidate_size": 13428, "matching_positions": 13400, "sha256": "32cf49c6d270a05971d66bcc6cf5a562be3faa78c026a530fa55246350bf88d2"}
     },
-    "race_state:src/reconstructed/bikerace.cpp:0x41f1d0": {
-      "covers": ["src/reconstructed/bikerace.cpp"],
+    "race_state:src/krusty2/bikerace.cpp:0x41f1d0": {
+      "covers": ["src/krusty2/bikerace.cpp"],
       "tests": ["tests/test_race_state_connections.py"],
       "value": {"candidate_size": 887, "matching_positions": 313, "sha256": "f54896a0a560c6bb8a14d38abcca9710bcf5716193e6e49104d9d12feb47a0df"}
     },
-    "race_state:src/reconstructed/bikerace.cpp:0x4210f0": {
-      "covers": ["src/reconstructed/bikerace.cpp"],
+    "race_state:src/krusty2/bikerace.cpp:0x4210f0": {
+      "covers": ["src/krusty2/bikerace.cpp"],
       "tests": ["tests/test_race_state_connections.py"],
       "value": {"candidate_size": 2960, "matching_positions": 465, "sha256": "3bf0592074646b333cc6b843341d173a13012e8ec9626d5623f26d6d93f27400"}
     },
-    "resolved:src/krusty2/bvh/BoundingBoxTreeQuery.cpp:0x425900": {
-      "covers": ["src/krusty2/bvh/BoundingBoxTreeQuery.cpp"],
-      "tests": ["tests/test_collision_query_connections.py", "tests/test_math_call_connections.py", "tests/test_vector_constructors.py"],
-      "value": {"candidate_size": 4321, "matching_positions": 2450, "sha256": "66cf6c8ce2a8994891e514a09c704603d69b7e4b64fe1d3734f31acd2c35fa0c"}
-    },
-    "resolved:src/krusty2/bvh/BoundingBoxTreeQuery.cpp:0x426be0": {
-      "covers": ["src/krusty2/bvh/BoundingBoxTreeQuery.cpp"],
-      "tests": ["tests/test_collision_query_connections.py", "tests/test_math_call_connections.py", "tests/test_vector_constructors.py"],
-      "value": {"candidate_size": 2576, "matching_positions": 1542, "sha256": "4ea1694c29bb23ab0c1c2f63077c7f893fd8957a3383ff3ea318d6a043f08e73"}
-    },
-    "resolved:src/krusty2/bvh/BoundingBoxTreeQuery.cpp:0x427c10": {
-      "covers": ["src/krusty2/bvh/BoundingBoxTreeQuery.cpp"],
-      "tests": ["tests/test_collision_query_connections.py", "tests/test_math_call_connections.py", "tests/test_vector_constructors.py"],
-      "value": {"candidate_size": 1101, "matching_positions": 943, "sha256": "5de3581065361701174e5a0f7e70da9b6eec360d3faae629d794943a52c98a8c"}
-    },
-    "resolved:src/krusty2/bvh/BoundingBoxTreeQuery.cpp:0x4280e0": {
-      "covers": ["src/krusty2/bvh/BoundingBoxTreeQuery.cpp"],
-      "tests": ["tests/test_collision_query_connections.py", "tests/test_math_call_connections.py", "tests/test_vector_constructors.py"],
-      "value": {"candidate_size": 2228, "matching_positions": 450, "sha256": "1e26dd53e8df823a4b811c57c97481bbf3c2f78ba973203b7d34b391b672fcbc"}
-    },
-    "resolved:src/krusty2/bvh/BoundingBoxTreeQuery.cpp:0x42a640": {
-      "covers": ["src/krusty2/bvh/BoundingBoxTreeQuery.cpp"],
-      "tests": ["tests/test_collision_query_connections.py", "tests/test_math_call_connections.py", "tests/test_vector_constructors.py"],
-      "value": {"candidate_size": 1458, "matching_positions": 73, "sha256": "f107e0b347373cf9b8e5ae6a8b97938d41b7a4bba291ae0adef3ffdf90302820"}
-    },
-    "resolved:src/krusty2/collision/CollisionObject.cpp:0x432260": {
-      "covers": ["src/krusty2/collision/CollisionObject.cpp"],
-      "tests": ["tests/test_collision_query_connections.py", "tests/test_vector_constructors.py"],
-      "value": {"candidate_size": 458, "matching_positions": 441, "sha256": "13b2593df0c30c371064af085046e1a443542dd1c1e0ffd8a65d4d3206e34670"}
-    },
-    "resolved:src/krusty2/collision/CollisionObject.cpp:0x434eb0": {
-      "covers": ["src/krusty2/collision/CollisionObject.cpp"],
-      "tests": ["tests/test_collision_query_connections.py", "tests/test_vector_constructors.py"],
-      "value": {"candidate_size": 1885, "matching_positions": 1666, "sha256": "0eca7fc79b13ba16d007be417af6f90b092fd9a6219b832e228dfbb49a8a783c"}
-    },
-    "resolved:src/krusty2/collision/CollisionObject.cpp:0x435830": {
-      "covers": ["src/krusty2/collision/CollisionObject.cpp"],
-      "tests": ["tests/test_collision_query_connections.py", "tests/test_vector_constructors.py"],
-      "value": {"candidate_size": 1684, "matching_positions": 890, "sha256": "0918e17658ebe61094b489bfee74ae7e1d0e8c00c2c7af7231add76b5bbef9ce"}
-    },
-    "resolved:src/krusty2/collision/CollisionObject.cpp:0x436af0": {
-      "covers": ["src/krusty2/collision/CollisionObject.cpp"],
-      "tests": ["tests/test_collision_query_connections.py", "tests/test_vector_constructors.py"],
-      "value": {"candidate_size": 852, "matching_positions": 844, "sha256": "320d39ad3d8c0d195933888a353ea57efcc66200c0738ac582f822d1fe0783f3"}
-    },
-    "resolved:src/krusty2/collision/CollisionObject.cpp:0x436e50": {
-      "covers": ["src/krusty2/collision/CollisionObject.cpp"],
-      "tests": ["tests/test_collision_query_connections.py", "tests/test_vector_constructors.py"],
-      "value": {"candidate_size": 2205, "matching_positions": 2109, "sha256": "c4b9ed6ec90da1e5657a84fab522747d38934707f27e262cbbacf1aafce24444"}
-    },
-    "resolved:src/krusty2/collision/CollisionObject.cpp:0x4376f0": {
-      "covers": ["src/krusty2/collision/CollisionObject.cpp"],
-      "tests": ["tests/test_collision_query_connections.py", "tests/test_vector_constructors.py"],
-      "value": {"candidate_size": 707, "matching_positions": 695, "sha256": "2b3660dde5a5e2a4f5ba064b1b13c626b5b0cb9a98e9be861a12b45a95ce2240"}
-    },
-    "resolved:src/krusty2/collision/CollisionObject.cpp:0x437c20": {
-      "covers": ["src/krusty2/collision/CollisionObject.cpp"],
-      "tests": ["tests/test_collision_query_connections.py", "tests/test_vector_constructors.py"],
-      "value": {"candidate_size": 716, "matching_positions": 712, "sha256": "d993b6c5c7d30e6f1e265114c539161fe72efec204003716f25930e036976033"}
-    },
-    "resolved:src/krusty2/collision/CollisionObject.cpp:0x437ef0": {
-      "covers": ["src/krusty2/collision/CollisionObject.cpp"],
-      "tests": ["tests/test_collision_query_connections.py", "tests/test_vector_constructors.py"],
-      "value": {"candidate_size": 906, "matching_positions": 857, "sha256": "2407ee32709171cbc61ade59c097784d46282c6eec3cad7cbe019bf9fb0be4f9"}
-    },
-    "resolved:src/krusty2/collision/CollisionObject.cpp:0x438280": {
-      "covers": ["src/krusty2/collision/CollisionObject.cpp"],
-      "tests": ["tests/test_collision_query_connections.py", "tests/test_vector_constructors.py"],
-      "value": {"candidate_size": 710, "matching_positions": 705, "sha256": "7f56a12b37d0099e2ea419dfaa50e4d6fc0deb9750bb9a57f18678c57e531c10"}
-    },
-    "resolved:src/krusty2/collision/CollisionObject.cpp:0x438550": {
-      "covers": ["src/krusty2/collision/CollisionObject.cpp"],
-      "tests": ["tests/test_collision_query_connections.py", "tests/test_vector_constructors.py"],
-      "value": {"candidate_size": 783, "matching_positions": 734, "sha256": "211d6cb7d1607d1b2adc4d8a4b809251304278d8e4d68a2e315b583e6727ba8c"}
-    },
-    "resolved:src/krusty2/collision/CollisionObject.cpp:0x439820": {
-      "covers": ["src/krusty2/collision/CollisionObject.cpp"],
-      "tests": ["tests/test_collision_query_connections.py", "tests/test_vector_constructors.py"],
-      "value": {"candidate_size": 1493, "matching_positions": 1309, "sha256": "8db8fbd9cb7fb347ea0fb8dfb7f08d40d200beb1d8feedfefea7cb8396770588"}
-    },
-    "resolved:src/krusty2/constraint/ConstraintMethodCollisionModel.cpp:0x43bdb0": {
-      "covers": ["src/krusty2/constraint/ConstraintMethodCollisionModel.cpp"],
-      "tests": ["tests/test_constraint_scene_connections.py"],
-      "value": {"candidate_size": 2619, "matching_positions": 2515, "sha256": "e327806177915bc7daeae9317786dbc3412127b9be00c3474b12a7c0e2629b06"}
-    },
-    "resolved:src/krusty2/motion/Motnctrl.cpp:0x4a5e40": {
-      "covers": ["src/krusty2/motion/Motnctrl.cpp"],
-      "tests": ["tests/test_character_motion_connections.py", "tests/test_garage_preview_connections.py"],
-      "value": {"candidate_size": 1088, "matching_positions": 505, "sha256": "760303ab51cc8edc4017162511d6972cb3417bb73089c9ba88e7cb91c78a3bf6"}
-    },
-    "resolved:src/krusty2/motion/Motnctrl.cpp:0x4a70c0": {
-      "covers": ["src/krusty2/motion/Motnctrl.cpp"],
-      "tests": ["tests/test_character_motion_connections.py", "tests/test_garage_preview_connections.py"],
-      "value": {"candidate_size": 3333, "matching_positions": 307, "sha256": "de8abe46115f696b556bc61525cac91f76733b2a5bdc855d534b7eecef876335"}
-    },
-    "resolved:src/krusty2/motion/Motnctrl.cpp:0x4a7dc0": {
-      "covers": ["src/krusty2/motion/Motnctrl.cpp"],
-      "tests": ["tests/test_character_motion_connections.py", "tests/test_garage_preview_connections.py"],
-      "value": {"candidate_size": 523, "matching_positions": 476, "sha256": "76dc10a4e5deffaa70e9e777fdf7ffed8d6ba157993b681a32534d07f6ff81eb"}
-    },
-    "resolved:src/krusty2/motion/Motnctrl.cpp:0x4a9050": {
-      "covers": ["src/krusty2/motion/Motnctrl.cpp"],
-      "tests": ["tests/test_character_motion_connections.py", "tests/test_garage_preview_connections.py"],
-      "value": {"candidate_size": 1980, "matching_positions": 146, "sha256": "4f4e486e875123d89784f4bdac1aa922fc5e9ff70f01dd7159b01a3474ade0de"}
-    },
-    "resolved:src/krusty2/shadow/D3DIMSoultreeShadow.cpp:0x446c30": {
-      "covers": ["src/krusty2/shadow/D3DIMSoultreeShadow.cpp"],
-      "tests": ["tests/test_shadow_getter_connections.py"],
-      "value": {"candidate_size": 771, "matching_positions": 739, "sha256": "0729b138bf19a4c4639986ed91d8cc12df9c737bcc1808fe1a45276076c253cd"}
-    },
-    "resolved:src/krusty2/shadow/D3DIMSoultreeShadow.cpp:0x446f40": {
-      "covers": ["src/krusty2/shadow/D3DIMSoultreeShadow.cpp"],
-      "tests": ["tests/test_shadow_getter_connections.py"],
-      "value": {"candidate_size": 1524, "matching_positions": 1524, "sha256": "07557b6206b60aef844d6d5c97c390b5f74e70214731399f213998b9d42fed22"}
-    },
-    "resolved:src/krusty2/soultree/SoulTreePhysics.cpp:0x500220": {
-      "covers": ["src/krusty2/soultree/SoulTreePhysics.cpp"],
-      "tests": ["tests/test_d3dim_vtable_connections.py", "tests/test_model_render_state_connections.py", "tests/test_soultree_attachment_emitters.py"],
-      "value": {"candidate_size": 639, "matching_positions": 578, "sha256": "f89efd7717ff1275f5812e08b1464a0614603efe025bac7e3ab06a1611870cfc"}
-    },
-    "resolved:src/krusty2/soultree/SoulTreePhysics.cpp:0x5004a0": {
-      "covers": ["src/krusty2/soultree/SoulTreePhysics.cpp"],
-      "tests": ["tests/test_model_render_state_connections.py"],
-      "value": {"candidate_size": 1062, "matching_positions": 940, "sha256": "532c541591f58e51f0ba29adc3cbed752deba952c7a14291accd61eb9837308d"}
-    },
-    "resolved:src/krusty2/soultree/SoulTreePhysics.cpp:0x501e90": {
-      "covers": ["src/krusty2/soultree/SoulTreePhysics.cpp"],
-      "tests": ["tests/test_d3dim_vtable_connections.py", "tests/test_model_render_state_connections.py", "tests/test_soultree_attachment_emitters.py"],
-      "value": {"candidate_size": 483, "matching_positions": 460, "sha256": "1f42c795868bdda26b0bc85564a6129a6f8907955a0509185dc6a35f2bc704cf"}
-    },
-    "resolved:src/krusty2/soultree/soultree.cpp:0x4fb8c0": {
-      "covers": ["src/krusty2/soultree/soultree.cpp"],
-      "tests": ["tests/test_bike_node_connections.py", "tests/test_model_render_state_connections.py", "tests/test_vector_constructors.py"],
-      "value": {"candidate_size": 1096, "matching_positions": 1075, "sha256": "11b532382fb7effdf9149b82a67f3643d66de24ce121c1758356864be9180d1b"}
-    },
-    "resolved:src/krusty2/soultree/soultree.cpp:0x4fd340": {
-      "covers": ["src/krusty2/soultree/soultree.cpp"],
-      "tests": ["tests/test_model_render_state_connections.py", "tests/test_vector_constructors.py"],
-      "value": {"candidate_size": 630, "matching_positions": 618, "sha256": "c432cc10132463c0865b3e1297a6872c5d3b4d6f2eaf330e86b152038449f7fc"}
-    },
-    "resolved:src/krusty2/vehicle/Bike.cpp:0x405190": {
-      "covers": ["src/krusty2/vehicle/Bike.cpp"],
+    "resolved:src/krusty2/Bike.cpp:0x405190": {
+      "covers": ["src/krusty2/Bike.cpp"],
       "tests": ["tests/test_bike_contact_connections.py", "tests/test_bike_node_connections.py", "tests/test_bike_snap_placement.py", "tests/test_character_motion_connections.py", "tests/test_math_call_connections.py", "tests/test_model_render_state_connections.py", "tests/test_vector_constructors.py"],
       "value": {"candidate_size": 2865, "matching_positions": 1758, "sha256": "2ee145a08a8327876d857cb620c7c7e00da6085641564e4882ba36aca63c9f30"}
     },
-    "resolved:src/krusty2/vehicle/Bike.cpp:0x4060c0": {
-      "covers": ["src/krusty2/vehicle/Bike.cpp"],
+    "resolved:src/krusty2/Bike.cpp:0x4060c0": {
+      "covers": ["src/krusty2/Bike.cpp"],
       "tests": ["tests/test_bike_contact_connections.py", "tests/test_bike_node_connections.py", "tests/test_bike_snap_placement.py", "tests/test_character_motion_connections.py", "tests/test_math_call_connections.py", "tests/test_model_render_state_connections.py", "tests/test_vector_constructors.py"],
       "value": {"candidate_size": 1678, "matching_positions": 1677, "sha256": "aaa8295baf0865125e0a657a14607ee3f28d8ad2446b0dd2a609d03475342193"}
     },
-    "resolved:src/krusty2/vehicle/Bike.cpp:0x406ae0": {
-      "covers": ["src/krusty2/vehicle/Bike.cpp"],
+    "resolved:src/krusty2/Bike.cpp:0x406ae0": {
+      "covers": ["src/krusty2/Bike.cpp"],
       "tests": ["tests/test_bike_contact_connections.py", "tests/test_bike_node_connections.py", "tests/test_bike_snap_placement.py", "tests/test_character_motion_connections.py", "tests/test_math_call_connections.py", "tests/test_model_render_state_connections.py", "tests/test_vector_constructors.py"],
       "value": {"candidate_size": 2396, "matching_positions": 2381, "sha256": "338d3d3bcc6186d045edc57dc13b5caa9080f192abf4b93647400e24887499fb"}
     },
-    "resolved:src/krusty2/vehicle/Bike.cpp:0x407440": {
-      "covers": ["src/krusty2/vehicle/Bike.cpp"],
+    "resolved:src/krusty2/Bike.cpp:0x407440": {
+      "covers": ["src/krusty2/Bike.cpp"],
       "tests": ["tests/test_bike_contact_connections.py", "tests/test_bike_node_connections.py", "tests/test_bike_snap_placement.py", "tests/test_character_motion_connections.py", "tests/test_math_call_connections.py", "tests/test_model_render_state_connections.py", "tests/test_vector_constructors.py"],
       "value": {"candidate_size": 474, "matching_positions": 188, "sha256": "b54d0bbdb1c68a8d8c58a2368d2f31f5f0df23c1f6d12380fa84191bd009289e"}
     },
-    "resolved:src/krusty2/vehicle/Bike.cpp:0x4079c0": {
-      "covers": ["src/krusty2/vehicle/Bike.cpp"],
+    "resolved:src/krusty2/Bike.cpp:0x4079c0": {
+      "covers": ["src/krusty2/Bike.cpp"],
       "tests": ["tests/test_bike_contact_connections.py", "tests/test_bike_node_connections.py", "tests/test_bike_snap_placement.py", "tests/test_character_motion_connections.py", "tests/test_math_call_connections.py", "tests/test_model_render_state_connections.py", "tests/test_vector_constructors.py"],
       "value": {"candidate_size": 6745, "matching_positions": 6428, "sha256": "9bcbfd9d8f540b6e0d5940830d4fc4450dd15d499a5018587c34c76ff10e393e"}
     },
-    "resolved:src/krusty2/vehicle/Bike.cpp:0x40a520": {
-      "covers": ["src/krusty2/vehicle/Bike.cpp"],
+    "resolved:src/krusty2/Bike.cpp:0x40a520": {
+      "covers": ["src/krusty2/Bike.cpp"],
       "tests": ["tests/test_bike_contact_connections.py", "tests/test_bike_node_connections.py", "tests/test_bike_snap_placement.py", "tests/test_character_motion_connections.py", "tests/test_math_call_connections.py", "tests/test_model_render_state_connections.py", "tests/test_vector_constructors.py"],
       "value": {"candidate_size": 2272, "matching_positions": 2084, "sha256": "3cf3ebbf965fecf2b9f005b5b4d620860be4b78c96f426345cc8b16ef5bb5036"}
     },
-    "resolved:src/krusty2/vehicle/Bike.cpp:0x40c000": {
-      "covers": ["src/krusty2/vehicle/Bike.cpp"],
+    "resolved:src/krusty2/Bike.cpp:0x40c000": {
+      "covers": ["src/krusty2/Bike.cpp"],
       "tests": ["tests/test_bike_contact_connections.py", "tests/test_bike_node_connections.py", "tests/test_bike_snap_placement.py", "tests/test_character_motion_connections.py", "tests/test_math_call_connections.py", "tests/test_model_render_state_connections.py", "tests/test_vector_constructors.py"],
       "value": {"candidate_size": 1015, "matching_positions": 1015, "sha256": "8d9fc7c8ab8a5f14dd8878f4764f853caaded1c1828345663fc53b3a2acb53a3"}
     },
-    "resolved:src/krusty2/vehicle/KrustyBike.cpp:0x48e3e0": {
-      "covers": ["src/krusty2/vehicle/KrustyBike.cpp"],
-      "tests": ["tests/test_bike_modifier_connections.py", "tests/test_model_render_state_connections.py"],
-      "value": {"candidate_size": 2744, "matching_positions": 2729, "sha256": "976cea8999f906b96a5ed26be014062a60cddf136cecd7d689236ca34e8fe46f"}
+    "resolved:src/krusty2/BoundingBoxTreeQuery.cpp:0x425900": {
+      "covers": ["src/krusty2/BoundingBoxTreeQuery.cpp"],
+      "tests": ["tests/test_collision_query_connections.py", "tests/test_math_call_connections.py", "tests/test_vector_constructors.py"],
+      "value": {"candidate_size": 4321, "matching_positions": 2450, "sha256": "66cf6c8ce2a8994891e514a09c704603d69b7e4b64fe1d3734f31acd2c35fa0c"}
     },
-    "resolved:src/krusty2/vehicle/KrustyBike.cpp:0x48eea0": {
-      "covers": ["src/krusty2/vehicle/KrustyBike.cpp"],
-      "tests": ["tests/test_bike_modifier_connections.py", "tests/test_bike_node_connections.py", "tests/test_model_render_state_connections.py", "tests/test_nextbike_connections.py"],
-      "value": {"candidate_size": 2964, "matching_positions": 609, "sha256": "cfe93dcb45da6ddbf6e0ef31d7a7f34c8193469384616bb789c6d1334bb84b2a"}
+    "resolved:src/krusty2/BoundingBoxTreeQuery.cpp:0x426be0": {
+      "covers": ["src/krusty2/BoundingBoxTreeQuery.cpp"],
+      "tests": ["tests/test_collision_query_connections.py", "tests/test_math_call_connections.py", "tests/test_vector_constructors.py"],
+      "value": {"candidate_size": 2576, "matching_positions": 1542, "sha256": "4ea1694c29bb23ab0c1c2f63077c7f893fd8957a3383ff3ea318d6a043f08e73"}
     },
-    "resolved:src/krusty2/vehicle/KrustyBike.cpp:0x4919a0": {
-      "covers": ["src/krusty2/vehicle/KrustyBike.cpp"],
-      "tests": ["tests/test_bike_modifier_connections.py", "tests/test_bike_node_connections.py", "tests/test_model_render_state_connections.py", "tests/test_nextbike_connections.py"],
-      "value": {"candidate_size": 230, "matching_positions": 151, "sha256": "3124025ed125d088a9cf9d706154f76eb28d5e8661543863782a91d540c2e19f"}
+    "resolved:src/krusty2/BoundingBoxTreeQuery.cpp:0x427c10": {
+      "covers": ["src/krusty2/BoundingBoxTreeQuery.cpp"],
+      "tests": ["tests/test_collision_query_connections.py", "tests/test_math_call_connections.py", "tests/test_vector_constructors.py"],
+      "value": {"candidate_size": 1101, "matching_positions": 943, "sha256": "5de3581065361701174e5a0f7e70da9b6eec360d3faae629d794943a52c98a8c"}
     },
-    "resolved:src/krusty2/vehicle/KrustyBike.cpp:0x491d10": {
-      "covers": ["src/krusty2/vehicle/KrustyBike.cpp"],
-      "tests": ["tests/test_bike_modifier_connections.py", "tests/test_bike_node_connections.py", "tests/test_model_render_state_connections.py", "tests/test_nextbike_connections.py"],
-      "value": {"candidate_size": 1296, "matching_positions": 548, "sha256": "177e575d9440c2edf215c83c48a6b94d43a5e3dbb3b1280061429e44149630a4"}
+    "resolved:src/krusty2/BoundingBoxTreeQuery.cpp:0x4280e0": {
+      "covers": ["src/krusty2/BoundingBoxTreeQuery.cpp"],
+      "tests": ["tests/test_collision_query_connections.py", "tests/test_math_call_connections.py", "tests/test_vector_constructors.py"],
+      "value": {"candidate_size": 2228, "matching_positions": 450, "sha256": "1e26dd53e8df823a4b811c57c97481bbf3c2f78ba973203b7d34b391b672fcbc"}
     },
-    "resolved:src/krusty2/vehicle/KrustyBike.cpp:0x492ad0": {
-      "covers": ["src/krusty2/vehicle/KrustyBike.cpp"],
-      "tests": ["tests/test_bike_modifier_connections.py", "tests/test_bike_node_connections.py", "tests/test_model_render_state_connections.py", "tests/test_nextbike_connections.py"],
-      "value": {"candidate_size": 2312, "matching_positions": 192, "sha256": "1941ddbc72fdfd7b01b5ad4ea65fcace024e8e828a4019450c91e9f4d1fb6a95"}
+    "resolved:src/krusty2/BoundingBoxTreeQuery.cpp:0x42a640": {
+      "covers": ["src/krusty2/BoundingBoxTreeQuery.cpp"],
+      "tests": ["tests/test_collision_query_connections.py", "tests/test_math_call_connections.py", "tests/test_vector_constructors.py"],
+      "value": {"candidate_size": 1458, "matching_positions": 73, "sha256": "f107e0b347373cf9b8e5ae6a8b97938d41b7a4bba291ae0adef3ffdf90302820"}
     },
-    "resolved:src/krusty2/vehicle/KrustyBike.cpp:0x493660": {
-      "covers": ["src/krusty2/vehicle/KrustyBike.cpp"],
-      "tests": ["tests/test_bike_modifier_connections.py", "tests/test_bike_node_connections.py", "tests/test_model_render_state_connections.py", "tests/test_nextbike_connections.py"],
-      "value": {"candidate_size": 8551, "matching_positions": 2349, "sha256": "a3f021bba665a8b7ca4976bc6be2dc851e9b840903bd099160e6e4f0867cc12d"}
+    "resolved:src/krusty2/CollisionObject.cpp:0x432260": {
+      "covers": ["src/krusty2/CollisionObject.cpp"],
+      "tests": ["tests/test_collision_query_connections.py", "tests/test_vector_constructors.py"],
+      "value": {"candidate_size": 458, "matching_positions": 441, "sha256": "13b2593df0c30c371064af085046e1a443542dd1c1e0ffd8a65d4d3206e34670"}
     },
-    "resolved:src/krusty2/vehicle/Vehicle.cpp:0x5257a0": {
-      "covers": ["src/krusty2/vehicle/Vehicle.cpp"],
-      "tests": ["tests/test_model_render_state_connections.py", "tests/test_vector_constructors.py"],
-      "value": {"candidate_size": 745, "matching_positions": 734, "sha256": "8c356032e62bb6d469fed37562de22d2b87c63cf88fbad0fcef94a6d8d06ba6d"}
+    "resolved:src/krusty2/CollisionObject.cpp:0x434eb0": {
+      "covers": ["src/krusty2/CollisionObject.cpp"],
+      "tests": ["tests/test_collision_query_connections.py", "tests/test_vector_constructors.py"],
+      "value": {"candidate_size": 1885, "matching_positions": 1666, "sha256": "0eca7fc79b13ba16d007be417af6f90b092fd9a6219b832e228dfbb49a8a783c"}
     },
-    "resolved:src/krusty2/vehicle/Vehicle.cpp:0x5265d0": {
-      "covers": ["src/krusty2/vehicle/Vehicle.cpp"],
-      "tests": ["tests/test_model_render_state_connections.py", "tests/test_vector_constructors.py"],
-      "value": {"candidate_size": 555, "matching_positions": 555, "sha256": "c0c9a021793eef59faed169e3360e67ac5720c2d43b99c2c3e41348d254e31ef"}
+    "resolved:src/krusty2/CollisionObject.cpp:0x435830": {
+      "covers": ["src/krusty2/CollisionObject.cpp"],
+      "tests": ["tests/test_collision_query_connections.py", "tests/test_vector_constructors.py"],
+      "value": {"candidate_size": 1684, "matching_positions": 890, "sha256": "0918e17658ebe61094b489bfee74ae7e1d0e8c00c2c7af7231add76b5bbef9ce"}
     },
-    "resolved:src/krusty2/vehicle/Vehicle.cpp:0x527a20": {
-      "covers": ["src/krusty2/vehicle/Vehicle.cpp"],
-      "tests": ["tests/test_model_render_state_connections.py", "tests/test_vector_constructors.py"],
-      "value": {"candidate_size": 870, "matching_positions": 840, "sha256": "238f4dc861a5571c099b02121d0e364461f08fd576fd5427eabc8a72d1a72e61"}
+    "resolved:src/krusty2/CollisionObject.cpp:0x436af0": {
+      "covers": ["src/krusty2/CollisionObject.cpp"],
+      "tests": ["tests/test_collision_query_connections.py", "tests/test_vector_constructors.py"],
+      "value": {"candidate_size": 852, "matching_positions": 844, "sha256": "320d39ad3d8c0d195933888a353ea57efcc66200c0738ac582f822d1fe0783f3"}
     },
-    "resolved:src/krusty2/vehicle/Vehicle.cpp:0x5286a0": {
-      "covers": ["src/krusty2/vehicle/Vehicle.cpp"],
-      "tests": ["tests/test_model_render_state_connections.py", "tests/test_vector_constructors.py"],
-      "value": {"candidate_size": 784, "matching_positions": 762, "sha256": "2df6eab0762404a554fd6988b446baf6f4174af93ac06f5bf694307e304bfe35"}
+    "resolved:src/krusty2/CollisionObject.cpp:0x436e50": {
+      "covers": ["src/krusty2/CollisionObject.cpp"],
+      "tests": ["tests/test_collision_query_connections.py", "tests/test_vector_constructors.py"],
+      "value": {"candidate_size": 2205, "matching_positions": 2109, "sha256": "c4b9ed6ec90da1e5657a84fab522747d38934707f27e262cbbacf1aafce24444"}
     },
-    "resolved:src/krusty2/vehicle/Vehicle.cpp:0x52a940": {
-      "covers": ["src/krusty2/vehicle/Vehicle.cpp"],
-      "tests": ["tests/test_collision_point_consumers.py", "tests/test_model_render_state_connections.py", "tests/test_vector_constructors.py"],
-      "value": {"candidate_size": 3254, "matching_positions": 3229, "sha256": "00b155aafdae0021e18ba64055e46609f5ad556b2eb37f6db07844362940ec7d"}
+    "resolved:src/krusty2/CollisionObject.cpp:0x4376f0": {
+      "covers": ["src/krusty2/CollisionObject.cpp"],
+      "tests": ["tests/test_collision_query_connections.py", "tests/test_vector_constructors.py"],
+      "value": {"candidate_size": 707, "matching_positions": 695, "sha256": "2b3660dde5a5e2a4f5ba064b1b13c626b5b0cb9a98e9be861a12b45a95ce2240"}
     },
-    "resolved:src/reconstructed/FollowRacer.cpp:0x4a9e80": {
-      "covers": ["src/reconstructed/FollowRacer.cpp"],
+    "resolved:src/krusty2/CollisionObject.cpp:0x437c20": {
+      "covers": ["src/krusty2/CollisionObject.cpp"],
+      "tests": ["tests/test_collision_query_connections.py", "tests/test_vector_constructors.py"],
+      "value": {"candidate_size": 716, "matching_positions": 712, "sha256": "d993b6c5c7d30e6f1e265114c539161fe72efec204003716f25930e036976033"}
+    },
+    "resolved:src/krusty2/CollisionObject.cpp:0x437ef0": {
+      "covers": ["src/krusty2/CollisionObject.cpp"],
+      "tests": ["tests/test_collision_query_connections.py", "tests/test_vector_constructors.py"],
+      "value": {"candidate_size": 906, "matching_positions": 857, "sha256": "2407ee32709171cbc61ade59c097784d46282c6eec3cad7cbe019bf9fb0be4f9"}
+    },
+    "resolved:src/krusty2/CollisionObject.cpp:0x438280": {
+      "covers": ["src/krusty2/CollisionObject.cpp"],
+      "tests": ["tests/test_collision_query_connections.py", "tests/test_vector_constructors.py"],
+      "value": {"candidate_size": 710, "matching_positions": 705, "sha256": "7f56a12b37d0099e2ea419dfaa50e4d6fc0deb9750bb9a57f18678c57e531c10"}
+    },
+    "resolved:src/krusty2/CollisionObject.cpp:0x438550": {
+      "covers": ["src/krusty2/CollisionObject.cpp"],
+      "tests": ["tests/test_collision_query_connections.py", "tests/test_vector_constructors.py"],
+      "value": {"candidate_size": 783, "matching_positions": 734, "sha256": "211d6cb7d1607d1b2adc4d8a4b809251304278d8e4d68a2e315b583e6727ba8c"}
+    },
+    "resolved:src/krusty2/CollisionObject.cpp:0x439820": {
+      "covers": ["src/krusty2/CollisionObject.cpp"],
+      "tests": ["tests/test_collision_query_connections.py", "tests/test_vector_constructors.py"],
+      "value": {"candidate_size": 1493, "matching_positions": 1309, "sha256": "8db8fbd9cb7fb347ea0fb8dfb7f08d40d200beb1d8feedfefea7cb8396770588"}
+    },
+    "resolved:src/krusty2/ConstraintMethodCollisionModel.cpp:0x43bdb0": {
+      "covers": ["src/krusty2/ConstraintMethodCollisionModel.cpp"],
+      "tests": ["tests/test_constraint_scene_connections.py"],
+      "value": {"candidate_size": 2619, "matching_positions": 2515, "sha256": "e327806177915bc7daeae9317786dbc3412127b9be00c3474b12a7c0e2629b06"}
+    },
+    "resolved:src/krusty2/D3DIMSoultreeShadow.cpp:0x446c30": {
+      "covers": ["src/krusty2/D3DIMSoultreeShadow.cpp"],
+      "tests": ["tests/test_shadow_getter_connections.py"],
+      "value": {"candidate_size": 771, "matching_positions": 739, "sha256": "0729b138bf19a4c4639986ed91d8cc12df9c737bcc1808fe1a45276076c253cd"}
+    },
+    "resolved:src/krusty2/D3DIMSoultreeShadow.cpp:0x446f40": {
+      "covers": ["src/krusty2/D3DIMSoultreeShadow.cpp"],
+      "tests": ["tests/test_shadow_getter_connections.py"],
+      "value": {"candidate_size": 1524, "matching_positions": 1524, "sha256": "07557b6206b60aef844d6d5c97c390b5f74e70214731399f213998b9d42fed22"}
+    },
+    "resolved:src/krusty2/FollowRacer.cpp:0x4a9e80": {
+      "covers": ["src/krusty2/FollowRacer.cpp"],
       "tests": ["tests/test_nextbike_connections.py"],
       "value": {"candidate_size": 272, "matching_positions": 259, "sha256": "6f7a0fdf97b1e244baeb6a3f3af7cf634acda08a0ea738fd1e3de094ccc7032d"}
     },
-    "resolved:src/reconstructed/bikerace.cpp:0x417ed0": {
-      "covers": ["src/reconstructed/bikerace.cpp"],
+    "resolved:src/krusty2/KrustyBike.cpp:0x48e3e0": {
+      "covers": ["src/krusty2/KrustyBike.cpp"],
+      "tests": ["tests/test_bike_modifier_connections.py", "tests/test_model_render_state_connections.py"],
+      "value": {"candidate_size": 2744, "matching_positions": 2729, "sha256": "976cea8999f906b96a5ed26be014062a60cddf136cecd7d689236ca34e8fe46f"}
+    },
+    "resolved:src/krusty2/KrustyBike.cpp:0x48eea0": {
+      "covers": ["src/krusty2/KrustyBike.cpp"],
+      "tests": ["tests/test_bike_modifier_connections.py", "tests/test_bike_node_connections.py", "tests/test_model_render_state_connections.py", "tests/test_nextbike_connections.py"],
+      "value": {"candidate_size": 2964, "matching_positions": 609, "sha256": "cfe93dcb45da6ddbf6e0ef31d7a7f34c8193469384616bb789c6d1334bb84b2a"}
+    },
+    "resolved:src/krusty2/KrustyBike.cpp:0x4919a0": {
+      "covers": ["src/krusty2/KrustyBike.cpp"],
+      "tests": ["tests/test_bike_modifier_connections.py", "tests/test_bike_node_connections.py", "tests/test_model_render_state_connections.py", "tests/test_nextbike_connections.py"],
+      "value": {"candidate_size": 230, "matching_positions": 151, "sha256": "3124025ed125d088a9cf9d706154f76eb28d5e8661543863782a91d540c2e19f"}
+    },
+    "resolved:src/krusty2/KrustyBike.cpp:0x491d10": {
+      "covers": ["src/krusty2/KrustyBike.cpp"],
+      "tests": ["tests/test_bike_modifier_connections.py", "tests/test_bike_node_connections.py", "tests/test_model_render_state_connections.py", "tests/test_nextbike_connections.py"],
+      "value": {"candidate_size": 1296, "matching_positions": 548, "sha256": "177e575d9440c2edf215c83c48a6b94d43a5e3dbb3b1280061429e44149630a4"}
+    },
+    "resolved:src/krusty2/KrustyBike.cpp:0x492ad0": {
+      "covers": ["src/krusty2/KrustyBike.cpp"],
+      "tests": ["tests/test_bike_modifier_connections.py", "tests/test_bike_node_connections.py", "tests/test_model_render_state_connections.py", "tests/test_nextbike_connections.py"],
+      "value": {"candidate_size": 2312, "matching_positions": 192, "sha256": "1941ddbc72fdfd7b01b5ad4ea65fcace024e8e828a4019450c91e9f4d1fb6a95"}
+    },
+    "resolved:src/krusty2/KrustyBike.cpp:0x493660": {
+      "covers": ["src/krusty2/KrustyBike.cpp"],
+      "tests": ["tests/test_bike_modifier_connections.py", "tests/test_bike_node_connections.py", "tests/test_model_render_state_connections.py", "tests/test_nextbike_connections.py"],
+      "value": {"candidate_size": 8551, "matching_positions": 2349, "sha256": "a3f021bba665a8b7ca4976bc6be2dc851e9b840903bd099160e6e4f0867cc12d"}
+    },
+    "resolved:src/krusty2/Motnctrl.cpp:0x4a5e40": {
+      "covers": ["src/krusty2/Motnctrl.cpp"],
+      "tests": ["tests/test_character_motion_connections.py", "tests/test_garage_preview_connections.py"],
+      "value": {"candidate_size": 1088, "matching_positions": 505, "sha256": "760303ab51cc8edc4017162511d6972cb3417bb73089c9ba88e7cb91c78a3bf6"}
+    },
+    "resolved:src/krusty2/Motnctrl.cpp:0x4a70c0": {
+      "covers": ["src/krusty2/Motnctrl.cpp"],
+      "tests": ["tests/test_character_motion_connections.py", "tests/test_garage_preview_connections.py"],
+      "value": {"candidate_size": 3333, "matching_positions": 307, "sha256": "de8abe46115f696b556bc61525cac91f76733b2a5bdc855d534b7eecef876335"}
+    },
+    "resolved:src/krusty2/Motnctrl.cpp:0x4a7dc0": {
+      "covers": ["src/krusty2/Motnctrl.cpp"],
+      "tests": ["tests/test_character_motion_connections.py", "tests/test_garage_preview_connections.py"],
+      "value": {"candidate_size": 523, "matching_positions": 476, "sha256": "76dc10a4e5deffaa70e9e777fdf7ffed8d6ba157993b681a32534d07f6ff81eb"}
+    },
+    "resolved:src/krusty2/Motnctrl.cpp:0x4a9050": {
+      "covers": ["src/krusty2/Motnctrl.cpp"],
+      "tests": ["tests/test_character_motion_connections.py", "tests/test_garage_preview_connections.py"],
+      "value": {"candidate_size": 1980, "matching_positions": 146, "sha256": "4f4e486e875123d89784f4bdac1aa922fc5e9ff70f01dd7159b01a3474ade0de"}
+    },
+    "resolved:src/krusty2/SoulTreePhysics.cpp:0x500220": {
+      "covers": ["src/krusty2/SoulTreePhysics.cpp"],
+      "tests": ["tests/test_d3dim_vtable_connections.py", "tests/test_model_render_state_connections.py", "tests/test_soultree_attachment_emitters.py"],
+      "value": {"candidate_size": 639, "matching_positions": 578, "sha256": "f89efd7717ff1275f5812e08b1464a0614603efe025bac7e3ab06a1611870cfc"}
+    },
+    "resolved:src/krusty2/SoulTreePhysics.cpp:0x5004a0": {
+      "covers": ["src/krusty2/SoulTreePhysics.cpp"],
+      "tests": ["tests/test_model_render_state_connections.py"],
+      "value": {"candidate_size": 1062, "matching_positions": 940, "sha256": "532c541591f58e51f0ba29adc3cbed752deba952c7a14291accd61eb9837308d"}
+    },
+    "resolved:src/krusty2/SoulTreePhysics.cpp:0x501e90": {
+      "covers": ["src/krusty2/SoulTreePhysics.cpp"],
+      "tests": ["tests/test_d3dim_vtable_connections.py", "tests/test_model_render_state_connections.py", "tests/test_soultree_attachment_emitters.py"],
+      "value": {"candidate_size": 483, "matching_positions": 460, "sha256": "1f42c795868bdda26b0bc85564a6129a6f8907955a0509185dc6a35f2bc704cf"}
+    },
+    "resolved:src/krusty2/Vehicle.cpp:0x5257a0": {
+      "covers": ["src/krusty2/Vehicle.cpp"],
+      "tests": ["tests/test_model_render_state_connections.py", "tests/test_vector_constructors.py"],
+      "value": {"candidate_size": 745, "matching_positions": 734, "sha256": "8c356032e62bb6d469fed37562de22d2b87c63cf88fbad0fcef94a6d8d06ba6d"}
+    },
+    "resolved:src/krusty2/Vehicle.cpp:0x5265d0": {
+      "covers": ["src/krusty2/Vehicle.cpp"],
+      "tests": ["tests/test_model_render_state_connections.py", "tests/test_vector_constructors.py"],
+      "value": {"candidate_size": 555, "matching_positions": 555, "sha256": "c0c9a021793eef59faed169e3360e67ac5720c2d43b99c2c3e41348d254e31ef"}
+    },
+    "resolved:src/krusty2/Vehicle.cpp:0x527a20": {
+      "covers": ["src/krusty2/Vehicle.cpp"],
+      "tests": ["tests/test_model_render_state_connections.py", "tests/test_vector_constructors.py"],
+      "value": {"candidate_size": 870, "matching_positions": 840, "sha256": "238f4dc861a5571c099b02121d0e364461f08fd576fd5427eabc8a72d1a72e61"}
+    },
+    "resolved:src/krusty2/Vehicle.cpp:0x5286a0": {
+      "covers": ["src/krusty2/Vehicle.cpp"],
+      "tests": ["tests/test_model_render_state_connections.py", "tests/test_vector_constructors.py"],
+      "value": {"candidate_size": 784, "matching_positions": 762, "sha256": "2df6eab0762404a554fd6988b446baf6f4174af93ac06f5bf694307e304bfe35"}
+    },
+    "resolved:src/krusty2/Vehicle.cpp:0x52a940": {
+      "covers": ["src/krusty2/Vehicle.cpp"],
+      "tests": ["tests/test_collision_point_consumers.py", "tests/test_model_render_state_connections.py", "tests/test_vector_constructors.py"],
+      "value": {"candidate_size": 3254, "matching_positions": 3229, "sha256": "00b155aafdae0021e18ba64055e46609f5ad556b2eb37f6db07844362940ec7d"}
+    },
+    "resolved:src/krusty2/bikerace.cpp:0x417ed0": {
+      "covers": ["src/krusty2/bikerace.cpp"],
       "tests": ["tests/test_character_motion_connections.py", "tests/test_garage_preview_connections.py", "tests/test_model_render_state_connections.py"],
       "value": {"candidate_size": 6768, "matching_positions": 6735, "sha256": "dcf796bb5705cc6c09064bd1801774910593a3dc53a95991429188b19211a42c"}
     },
-    "resolved:src/reconstructed/bikerace.cpp:0x419970": {
-      "covers": ["src/reconstructed/bikerace.cpp"],
+    "resolved:src/krusty2/bikerace.cpp:0x419970": {
+      "covers": ["src/krusty2/bikerace.cpp"],
       "tests": ["tests/test_character_motion_connections.py", "tests/test_garage_preview_connections.py", "tests/test_model_render_state_connections.py"],
       "value": {"candidate_size": 13428, "matching_positions": 13400, "sha256": "2da850db52316df8731a83fbd44bed12c4aed598cba48e96e19bc22ce3f63d08"}
     },
-    "resolved:src/reconstructed/bikerace.cpp:0x41f1d0": {
-      "covers": ["src/reconstructed/bikerace.cpp"],
+    "resolved:src/krusty2/bikerace.cpp:0x41f1d0": {
+      "covers": ["src/krusty2/bikerace.cpp"],
       "tests": ["tests/test_character_motion_connections.py", "tests/test_garage_preview_connections.py", "tests/test_model_render_state_connections.py"],
       "value": {"candidate_size": 887, "matching_positions": 313, "sha256": "df3be110fb36de62c0df1f54eb38613db3d2bf0f99f72063d2b9f8509e71a43a"}
     },
-    "resolved:src/reconstructed/bikerace.cpp:0x4210f0": {
-      "covers": ["src/reconstructed/bikerace.cpp"],
+    "resolved:src/krusty2/bikerace.cpp:0x4210f0": {
+      "covers": ["src/krusty2/bikerace.cpp"],
       "tests": ["tests/test_character_motion_connections.py", "tests/test_garage_preview_connections.py", "tests/test_model_render_state_connections.py"],
       "value": {"candidate_size": 2960, "matching_positions": 465, "sha256": "2502199a55c5d38e7ada21516e10d56bb8cf34f8cd04461e73d8e13283723f43"}
     },
-    "resolved:src/reconstructed/dlgprocs.cpp:0x44b200": {
-      "covers": ["src/reconstructed/dlgprocs.cpp"],
+    "resolved:src/krusty2/dlgprocs.cpp:0x44b200": {
+      "covers": ["src/krusty2/dlgprocs.cpp"],
       "tests": ["tests/test_race_control_connections.py"],
       "value": {"candidate_size": 5292, "matching_positions": 962, "sha256": "4f2334f0bd2edbfafdf8407310fa2ce13d0bb565421560f8fd89870f0ad5f509"}
     },
-    "resolved:src/reconstructed/wrecker.cpp:0x5329e0": {
-      "covers": ["src/reconstructed/wrecker.cpp"],
+    "resolved:src/krusty2/soultree.cpp:0x4fb8c0": {
+      "covers": ["src/krusty2/soultree.cpp"],
+      "tests": ["tests/test_bike_node_connections.py", "tests/test_model_render_state_connections.py", "tests/test_vector_constructors.py"],
+      "value": {"candidate_size": 1096, "matching_positions": 1075, "sha256": "11b532382fb7effdf9149b82a67f3643d66de24ce121c1758356864be9180d1b"}
+    },
+    "resolved:src/krusty2/soultree.cpp:0x4fd340": {
+      "covers": ["src/krusty2/soultree.cpp"],
+      "tests": ["tests/test_model_render_state_connections.py", "tests/test_vector_constructors.py"],
+      "value": {"candidate_size": 630, "matching_positions": 618, "sha256": "c432cc10132463c0865b3e1297a6872c5d3b4d6f2eaf330e86b152038449f7fc"}
+    },
+    "resolved:src/krusty2/wrecker.cpp:0x5329e0": {
+      "covers": ["src/krusty2/wrecker.cpp"],
       "tests": ["tests/test_math_call_connections.py", "tests/test_wrecker_constraint_connections.py"],
       "value": {"candidate_size": 1312, "matching_positions": 1200, "sha256": "ee990cbeffbb403f2238ce88038c256717237b874c57444ad28b5ed7ff53e2cb"}
     },
-    "resolved_body:src/reconstructed/D3DIMSoulTree.cpp:0x440f30": {
-      "covers": ["src/reconstructed/D3DIMSoulTree.cpp"],
+    "resolved_body:src/krusty2/D3DIMSoulTree.cpp:0x440f30": {
+      "covers": ["src/krusty2/D3DIMSoulTree.cpp"],
       "tests": ["tests/test_model_construction_connections.py", "tests/test_soultree_hierarchy_connections.py"],
       "value": {"function_size": 7872, "sha256": "fb61dd586150348be8998ce75f1beaef0a3d1d14a905907e8a3019990e2ba2bc"}
     },
-    "resolved_body:src/reconstructed/D3DIMSoulTree.cpp:0x443aa0": {
-      "covers": ["src/reconstructed/D3DIMSoulTree.cpp"],
+    "resolved_body:src/krusty2/D3DIMSoulTree.cpp:0x443aa0": {
+      "covers": ["src/krusty2/D3DIMSoulTree.cpp"],
       "tests": ["tests/test_model_construction_connections.py", "tests/test_soultree_hierarchy_connections.py"],
       "value": {"function_size": 832, "sha256": "41dcd401dc9883a7cf73c775c3500d6c361d2779e1749d770ba7d46b499cdc2a"}
     },
-    "resolved_body:src/reconstructed/SceneManager.cpp:0x4edfe0": {
-      "covers": ["src/reconstructed/SceneManager.cpp"],
+    "resolved_body:src/krusty2/SceneManager.cpp:0x4edfe0": {
+      "covers": ["src/krusty2/SceneManager.cpp"],
       "tests": ["tests/test_model_render_state_connections.py"],
       "value": {"function_size": 5335, "sha256": "847993de0c5b498cde320bc7642a190020db56abb60c07cdd6481dc552cbf08e"}
     },
-    "rider_motion_start:src/krusty2/vehicle/Bike.cpp": {
-      "covers": ["src/krusty2/vehicle/Bike.cpp"],
+    "rider_motion_start:src/krusty2/Bike.cpp": {
+      "covers": ["src/krusty2/Bike.cpp"],
       "tests": ["tests/test_rider_motion_start_connections.py"],
-      "value": {"sections": 243, "relocations": 1098, "sha256": "5356b534c208ac26a678a539fe75057a475879805eb856fcc383a4ffa5f66f70"}
+      "value": {"sections": 243, "relocations": 1098, "sha256": "789e11f193bfbeb93a9c897f1b4a2c5e5d50c69ef98c4bea3172b18a684d60fc"}
     },
-    "rider_motion_start:src/krusty2/vehicle/KrustyBike.cpp": {
-      "covers": ["src/krusty2/vehicle/KrustyBike.cpp"],
+    "rider_motion_start:src/krusty2/KrustyBike.cpp": {
+      "covers": ["src/krusty2/KrustyBike.cpp"],
       "tests": ["tests/test_rider_motion_start_connections.py"],
-      "value": {"sections": 289, "relocations": 1587, "sha256": "64c81812a8c5ff2fe6af26b67a95487391a3c74244ac6f0c8b5fccda900027cb"}
+      "value": {"sections": 289, "relocations": 1587, "sha256": "fd4e1525ae9efa7481db255988564090759d782e3dc584b7a6f5c99e1a4fd571"}
     },
-    "scene_motion:src/reconstructed/SceneManager.cpp": {
-      "covers": ["src/reconstructed/SceneManager.cpp"],
+    "scene_motion:src/krusty2/SceneManager.cpp": {
+      "covers": ["src/krusty2/SceneManager.cpp"],
       "tests": ["tests/test_scene_motion_connections.py"],
-      "value": {"sections": 338, "relocations": 1769, "sha256": "58b7a315758ca2252ed784cddc7583e015e0f0d8761356b287cb3f5bb5328fdb"}
+      "value": {"sections": 338, "relocations": 1769, "sha256": "4527727523da14747a226c0a3e296184b16f5abdbe87dcc99f7d68a4399eead0"}
     },
-    "serial_address:src/reconstructed/SerialAddress.cpp": {
-      "covers": ["src/reconstructed/SerialAddress.cpp"],
+    "serial_address:src/krusty2/SerialAddress.cpp": {
+      "covers": ["src/krusty2/SerialAddress.cpp"],
       "tests": ["tests/test_serial_address.py"],
       "value": {"sections": 6, "relocations": 26, "sha256": "353de6e6677ee80041feb42594ea22ef33cfce3fadd95bdf1b4a517831f2d88b"}
     },
-    "soultree_attachment_emitters:src/krusty2/soultree/SoulTreePhysics.cpp": {
-      "covers": ["src/krusty2/soultree/SoulTreePhysics.cpp"],
+    "soultree_attachment_emitters:src/krusty2/Bike.cpp": {
+      "covers": ["src/krusty2/Bike.cpp"],
       "tests": ["tests/test_soultree_attachment_emitters.py"],
-      "value": {"sections": 164, "relocations": 802, "sha256": "c7f3108a2f500538a86296503805f6c07b9a0a0693021187353557efc74c816f"}
+      "value": {"sections": 243, "relocations": 1098, "sha256": "6acf62040c69f49f18937a0ff1a33228b3a1fa5344aecbcdaef3b91498178f19"}
     },
-    "soultree_attachment_emitters:src/krusty2/vehicle/Bike.cpp": {
-      "covers": ["src/krusty2/vehicle/Bike.cpp"],
-      "tests": ["tests/test_soultree_attachment_emitters.py"],
-      "value": {"sections": 243, "relocations": 1098, "sha256": "800e5a47f9012806d89e806c13f2569d33acaf8a8a384b76664e19bbf1ae54d2"}
-    },
-    "soultree_attachment_emitters:src/reconstructed/ParticleEmitter.cpp": {
-      "covers": ["src/reconstructed/ParticleEmitter.cpp"],
+    "soultree_attachment_emitters:src/krusty2/ParticleEmitter.cpp": {
+      "covers": ["src/krusty2/ParticleEmitter.cpp"],
       "tests": ["tests/test_soultree_attachment_emitters.py"],
       "value": {"sections": 80, "relocations": 262, "sha256": "9b39fe03b5ced674a67c4afff6e146bfc95e15cee2deb8b21d42d35701b59185"}
     },
-    "soultree_attachment_emitters:src/reconstructed/SceneManager.cpp": {
-      "covers": ["src/reconstructed/SceneManager.cpp"],
+    "soultree_attachment_emitters:src/krusty2/SceneManager.cpp": {
+      "covers": ["src/krusty2/SceneManager.cpp"],
       "tests": ["tests/test_soultree_attachment_emitters.py"],
-      "value": {"sections": 338, "relocations": 1769, "sha256": "eb0d658342ba8fd4937aa907277e92c5bdab78924664d62336ab343f2bed3386"}
+      "value": {"sections": 338, "relocations": 1769, "sha256": "731abae6ea0c45eb34a4483a1cfed893d412cd47f1b34d485f34b8fb3b438032"}
     },
-    "soultree_attachment_emitters:src/reconstructed/SteamParticleEmitter.cpp": {
-      "covers": ["src/reconstructed/SteamParticleEmitter.cpp"],
+    "soultree_attachment_emitters:src/krusty2/SoulTreePhysics.cpp": {
+      "covers": ["src/krusty2/SoulTreePhysics.cpp"],
+      "tests": ["tests/test_soultree_attachment_emitters.py"],
+      "value": {"sections": 164, "relocations": 802, "sha256": "c7f3108a2f500538a86296503805f6c07b9a0a0693021187353557efc74c816f"}
+    },
+    "soultree_attachment_emitters:src/krusty2/SteamParticleEmitter.cpp": {
+      "covers": ["src/krusty2/SteamParticleEmitter.cpp"],
       "tests": ["tests/test_soultree_attachment_emitters.py"],
       "value": {"sections": 26, "relocations": 61, "sha256": "5016427fc94b809ed2e6f073308cb3034b3fc0d1927d22f02a20da3124e7789b"}
     },
-    "soultree_drag:src/reconstructed/SoultreeDrag.cpp:0x40b410": {
-      "covers": ["src/reconstructed/SoultreeDrag.cpp"],
+    "soultree_drag:src/krusty2/SoultreeDrag.cpp:0x40b410": {
+      "covers": ["src/krusty2/SoultreeDrag.cpp"],
       "tests": ["tests/test_soultree_drag_behavior.py"],
       "value": "1c8b1c9f1c06ca535327483d543370a1e1f764d59ccd4d6c2960d6fa4d63fc5c"
     },
-    "soultree_drag:src/reconstructed/SoultreePhysicsMethods.cpp:0x4aa210": {
-      "covers": ["src/reconstructed/SoultreePhysicsMethods.cpp"],
+    "soultree_drag:src/krusty2/SoultreePhysicsMethods.cpp:0x4aa210": {
+      "covers": ["src/krusty2/SoultreePhysicsMethods.cpp"],
       "tests": ["tests/test_soultree_drag_behavior.py"],
       "value": {"size": 305, "sha256": "9252482a15e869be2e3d671e145f1c5a9b1047f9fb1c62af77b9a486230c0d99"}
     },
-    "soultree_position:src/krusty2/motion/D3DIMSoultreeMotnctrl.cpp": {
-      "covers": ["src/krusty2/motion/D3DIMSoultreeMotnctrl.cpp"],
+    "soultree_position:src/krusty2/D3DIMSoultreeMotnctrl.cpp": {
+      "covers": ["src/krusty2/D3DIMSoultreeMotnctrl.cpp"],
       "tests": ["tests/test_soultree_position_value.py"],
-      "value": {"sections": 62, "relocations": 273, "sha256": "08475321c2cbe65dc254a35548ece75948631f5844975b24afabab1836d54237"}
+      "value": {"sections": 62, "relocations": 273, "sha256": "6459335b444fd9b5e2179ea9459d6ae80869e6a4c2027f9313afb58e0ca24b1e"}
     },
-    "soultree_position:src/reconstructed/LightEmitter.cpp": {
-      "covers": ["src/reconstructed/LightEmitter.cpp"],
+    "soultree_position:src/krusty2/LightEmitter.cpp": {
+      "covers": ["src/krusty2/LightEmitter.cpp"],
       "tests": ["tests/test_soultree_position_value.py"],
-      "value": {"sections": 65, "relocations": 366, "sha256": "fc12ac3ff72bde64b2ac5dfea33776b854353068b11cec1c141e18151d1e9e34"}
+      "value": {"sections": 65, "relocations": 366, "sha256": "21661a9d05f6bec93d14cf5257bbc1d10e3c419075a44cebdd45c5e06b1b2459"}
     },
-    "soultree_position:src/reconstructed/SceneManager.cpp": {
-      "covers": ["src/reconstructed/SceneManager.cpp"],
+    "soultree_position:src/krusty2/SceneManager.cpp": {
+      "covers": ["src/krusty2/SceneManager.cpp"],
       "tests": ["tests/test_soultree_position_value.py"],
-      "value": {"sections": 338, "relocations": 1769, "sha256": "24950686772f803a6df7db6697b97eb7da56bba2537837b251ddd8a6b34f5681"}
+      "value": {"sections": 338, "relocations": 1769, "sha256": "b9bd7c9ff1c759ea0d3819f71b10c76f28620bc85d619aa1fad622dceb7c9646"}
     },
-    "startup_list:src/reconstructed/Parser.cpp": {
-      "covers": ["src/reconstructed/Parser.cpp"],
+    "startup_list:src/krusty2/Parser.cpp": {
+      "covers": ["src/krusty2/Parser.cpp"],
       "tests": ["tests/test_startup_list_constructors.py"],
-      "value": {"sections": 18, "relocations": 50, "sha256": "c436b5ae8912588561f18c9119aa86430c0daf540500896268d2abec081d983d"}
+      "value": {"sections": 18, "relocations": 50, "sha256": "868b735e092bf631f6391ffefd10f9ce11e88a386261f928feb4a10c2f31d62b"}
     },
-    "startup_list:src/reconstructed/ZoneReport.cpp": {
-      "covers": ["src/reconstructed/ZoneReport.cpp"],
+    "startup_list:src/krusty2/ZoneReport.cpp": {
+      "covers": ["src/krusty2/ZoneReport.cpp"],
       "tests": ["tests/test_startup_list_constructors.py"],
       "value": {"sections": 74, "relocations": 253, "sha256": "17a666b7eabe1c128ee17b7d57904c0ffa1d3764bdea35163f6244503215054e"}
     },
-    "startup_list:src/reconstructed/dirlist.cpp": {
-      "covers": ["src/reconstructed/dirlist.cpp"],
+    "startup_list:src/krusty2/dirlist.cpp": {
+      "covers": ["src/krusty2/dirlist.cpp"],
       "tests": ["tests/test_startup_list_constructors.py"],
-      "value": {"sections": 54, "relocations": 154, "sha256": "d0d0bb79f73258d51fbab396d9e4bb51dc7126f8668c92427276324fcfc50782"}
+      "value": {"sections": 54, "relocations": 154, "sha256": "3386a90eac4c7f70e3d7b232e90a04e0c776d20a386cca3471482b85bca18ba5"}
     },
-    "startup_list:src/reconstructed/trkgame.cpp": {
-      "covers": ["src/reconstructed/trkgame.cpp"],
+    "startup_list:src/krusty2/trkgame.cpp": {
+      "covers": ["src/krusty2/trkgame.cpp"],
       "tests": ["tests/test_startup_list_constructors.py"],
-      "value": {"sections": 76, "relocations": 395, "sha256": "0df70885dc473f24394bd79e864d8ccb2aaf397ff3be0731dd929a9912c7eafa"}
+      "value": {"sections": 76, "relocations": 395, "sha256": "c083e21197f76a5d83acbb6647e924454fcc83a8cc39e4c041bd2d29a645f3dd"}
     },
-    "startup_list:src/reconstructed/uiinfo.cpp": {
-      "covers": ["src/reconstructed/uiinfo.cpp"],
+    "startup_list:src/krusty2/uiinfo.cpp": {
+      "covers": ["src/krusty2/uiinfo.cpp"],
       "tests": ["tests/test_startup_list_constructors.py"],
-      "value": {"sections": 103, "relocations": 429, "sha256": "a76cca5bc72efd147568458bb7a4f15141dcd6b0c69d66cf116a22cb90e6a2be"}
+      "value": {"sections": 103, "relocations": 429, "sha256": "7734f4b1360f0dfe433f61703a2f75ee5e5aea9632c86feeb4a2926499d36139"}
     },
-    "stats_standings:src/reconstructed/TrackOverlay.cpp": {
-      "covers": ["src/reconstructed/TrackOverlay.cpp"],
+    "stats_standings:src/krusty2/TrackOverlay.cpp": {
+      "covers": ["src/krusty2/TrackOverlay.cpp"],
       "tests": ["tests/test_stats_standings_draw.py"],
-      "value": {"sections": 235, "relocations": 1043, "sha256": "79f29b0f7f290beef3eb764fa1d9a9933e96a640939e958dcc700e019baa5b77"}
+      "value": {"sections": 235, "relocations": 1043, "sha256": "afdf3086c37940d1aa54b1367d0d6ca2ad4be52d0ce1c90fa4189353d411407b"}
     },
-    "stats_standings:src/reconstructed/TrackOverlay.cpp#candidate": {
-      "covers": ["src/reconstructed/TrackOverlay.cpp"],
+    "stats_standings:src/krusty2/TrackOverlay.cpp#candidate": {
+      "covers": ["src/krusty2/TrackOverlay.cpp"],
       "tests": ["tests/test_stats_standings_draw.py"],
       "value": {"sections": 5, "relocations": 27, "sha256": "da29afce72f5aff0897a0674ddbc86d64becd6cb5a0d938c06c0d9d0298d44a3"}
     },
-    "steering_axis:src/krusty2/motion/SteeringControl.cpp": {
-      "covers": ["src/krusty2/motion/SteeringControl.cpp"],
+    "steering_axis:src/krusty2/Bike.cpp:0x4079c0": {
+      "covers": ["src/krusty2/Bike.cpp"],
       "tests": ["tests/test_steering_axis_from_points.py"],
-      "value": {"sections": 32, "relocations": 90, "sha256": "f15dccaafb12ce4e2f84740a516291c06c15cfe35e996b9cef66b2f0b4eb0954"}
+      "value": {"size": 6745, "relocations": 219, "raw_sha256": "1dba68b1345a120c9f1ad806330cd4a2582f02905a47873db0063946f74a97e3", "fingerprint": "0269d8e53c6a0cef8e4a4fbdd3e6a7d4f2d96871a4ca5b1be7757e6bd2795474"}
     },
-    "steering_axis:src/krusty2/vehicle/Bike.cpp:0x4079c0": {
-      "covers": ["src/krusty2/vehicle/Bike.cpp"],
+    "steering_axis:src/krusty2/SteeringControl.cpp": {
+      "covers": ["src/krusty2/SteeringControl.cpp"],
       "tests": ["tests/test_steering_axis_from_points.py"],
-      "value": {"size": 6745, "relocations": 219, "raw_sha256": "1dba68b1345a120c9f1ad806330cd4a2582f02905a47873db0063946f74a97e3", "fingerprint": "5c7a61d6117f68cdd60696f90bb88abb665605eaf5db9767fb5ffa5c229a8c11"}
+      "value": {"sections": 32, "relocations": 90, "sha256": "a5a20f91e12d29dbee879464379e57539962d0b68ae7d79b856c2317b1eadf55"}
     },
-    "terrain_connections:src/krusty2/broadphase/Terrain.cpp:0x5059d0": {
-      "covers": ["src/krusty2/broadphase/Terrain.cpp"],
+    "terrain_connections:src/krusty2/Terrain.cpp:0x5059d0": {
+      "covers": ["src/krusty2/Terrain.cpp"],
       "tests": ["tests/test_terrain_connections.py"],
-      "value": {"size": 2117, "sha256": "00eccd2ee035e3b702f9fd758d9570a1aebc78e6e40b01d90966bb8dfe055be8"}
+      "value": {"size": 2117, "sha256": "b95499d65ad0ff41e5e4d9e0aa06e20cffe3e4c6bd5ccbd4057c2c2d6ed100ef"}
     },
-    "terrain_connections:src/krusty2/broadphase/Terrain.cpp:0x5059d0#raw": {
-      "covers": ["src/krusty2/broadphase/Terrain.cpp"],
+    "terrain_connections:src/krusty2/Terrain.cpp:0x5059d0#raw": {
+      "covers": ["src/krusty2/Terrain.cpp"],
       "tests": ["tests/test_terrain_connections.py"],
       "value": {"size": 2117, "sha256": "f3030667d51c69b26e4c62732b2f44b8ec88dc4170252f9e8b4adaca72ef4ac2"}
     },
-    "terrain_connections:src/krusty2/broadphase/Terrain.cpp:0x507c10": {
-      "covers": ["src/krusty2/broadphase/Terrain.cpp"],
+    "terrain_connections:src/krusty2/Terrain.cpp:0x507c10": {
+      "covers": ["src/krusty2/Terrain.cpp"],
       "tests": ["tests/test_terrain_connections.py"],
       "value": {"size": 2963, "sha256": "d14b7ee3c241f13bdca387f543a6cadb34bce748c6cc4317ae4a084dc914b6bb"}
     },
-    "terrain_quality:src/krusty2/broadphase/Terrain.cpp": {
-      "covers": ["src/krusty2/broadphase/Terrain.cpp"],
+    "terrain_quality:src/krusty2/Terrain.cpp": {
+      "covers": ["src/krusty2/Terrain.cpp"],
       "tests": ["tests/test_terrain_quality_state.py"],
-      "value": {"sections": 89, "relocations": 572, "sha256": "764ac3900f80700f2dbbe20436c78475de65af94b0d6f78c049fb1b2c1473fb2"}
+      "value": {"sections": 89, "relocations": 572, "sha256": "fddc2a4add4c309642901bc8b9009ebb71ef013707a821b801613d4b67fd833c"}
     },
-    "terrain_query:src/krusty2/broadphase/Terrain.cpp:0x507c10": {
-      "covers": ["src/krusty2/broadphase/Terrain.cpp"],
+    "terrain_query:src/krusty2/Terrain.cpp:0x507c10": {
+      "covers": ["src/krusty2/Terrain.cpp"],
       "tests": ["tests/test_terrain_query_connections.py"],
       "value": {"size": 2963, "sha256": "d14b7ee3c241f13bdca387f543a6cadb34bce748c6cc4317ae4a084dc914b6bb"}
     },
-    "texture_history_timer:src/reconstructed/ProCircuitProcs.cpp": {
-      "covers": ["src/reconstructed/ProCircuitProcs.cpp"],
+    "texture_history_timer:src/krusty2/ProCircuitProcs.cpp": {
+      "covers": ["src/krusty2/ProCircuitProcs.cpp"],
       "tests": ["tests/test_texture_history_timer.py"],
-      "value": {"sections": 365, "relocations": 2327, "sha256": "8c3bbf92af937116072f7ed45e683f2f332796144418a2cb53b5cb6755174368"}
+      "value": {"sections": 365, "relocations": 2327, "sha256": "6a6cfffb67241050b059f07852c51e34772fddd408dad1cdf59d06813c4afa1d"}
     },
-    "texture_history_timer:src/reconstructed/SceneManager.cpp": {
-      "covers": ["src/reconstructed/SceneManager.cpp"],
+    "texture_history_timer:src/krusty2/SceneManager.cpp": {
+      "covers": ["src/krusty2/SceneManager.cpp"],
       "tests": ["tests/test_texture_history_timer.py"],
-      "value": {"sections": 338, "relocations": 1769, "sha256": "eb0d658342ba8fd4937aa907277e92c5bdab78924664d62336ab343f2bed3386"}
+      "value": {"sections": 338, "relocations": 1769, "sha256": "731abae6ea0c45eb34a4483a1cfed893d412cd47f1b34d485f34b8fb3b438032"}
     },
-    "texture_history_timer:src/reconstructed/TextureCache.cpp": {
-      "covers": ["src/reconstructed/TextureCache.cpp"],
+    "texture_history_timer:src/krusty2/TextureCache.cpp": {
+      "covers": ["src/krusty2/TextureCache.cpp"],
       "tests": ["tests/test_texture_history_timer.py"],
-      "value": {"sections": 83, "relocations": 511, "sha256": "32f15a5a0428690aacb2d0195c54fddddf492ecbcecc8cf9d28257b488882dfb"}
+      "value": {"sections": 83, "relocations": 511, "sha256": "2a68c2e1bad4953fbf11d600d9b4cb2daf2fe9e12d064856b1ee434c6669f9e8"}
     },
-    "texture_lzw:src/reconstructed/PCTexMap.cpp": {
-      "covers": ["src/reconstructed/PCTexMap.cpp"],
+    "texture_lzw:src/krusty2/PCTexMap.cpp": {
+      "covers": ["src/krusty2/PCTexMap.cpp"],
       "tests": ["tests/test_texture_lzw_connection.py"],
-      "value": {"sections": 162, "relocations": 512, "sha256": "cb9f5cc621b773ce09c06cce5375872d3012ad36af9caf43ecc1bed7b7802722"}
+      "value": {"sections": 162, "relocations": 512, "sha256": "dcdaa6451a21d212fd8625e0d721207e6ca1e3a5da0e6c79a183a0d516b898c1"}
     },
-    "texture_lzw:src/reconstructed/ProCircuitProcs.cpp": {
-      "covers": ["src/reconstructed/ProCircuitProcs.cpp"],
+    "texture_lzw:src/krusty2/ProCircuitProcs.cpp": {
+      "covers": ["src/krusty2/ProCircuitProcs.cpp"],
       "tests": ["tests/test_texture_lzw_connection.py"],
-      "value": {"sections": 365, "relocations": 2327, "sha256": "c3ae0a8d42d9d6989abdf81876be04d40b94f097071de74497b6cf358fb2ac17"}
+      "value": {"sections": 365, "relocations": 2327, "sha256": "aa07bc984ace56b5c7e4ee9465c363a7b3868f178dc702fcbc7a6a9c436defe5"}
     },
-    "uianim:src/reconstructed/GUIManager.cpp": {
-      "covers": ["src/reconstructed/GUIManager.cpp"],
+    "uianim:src/krusty2/GUIManager.cpp": {
+      "covers": ["src/krusty2/GUIManager.cpp"],
       "tests": ["tests/test_uianim_connections.py"],
-      "value": {"sections": 210, "relocations": 876, "sha256": "7b8f9d0b5b3b27e400d5fc0897245a641e7c6e4d88e1606f65eaca2a94db2875"}
+      "value": {"sections": 210, "relocations": 876, "sha256": "01a17439bc8c79374745ed99d1031a7c1ec861f1defa1ebf6464af8372073f27"}
     },
-    "uianim:src/reconstructed/dlgprocs.cpp": {
-      "covers": ["src/reconstructed/dlgprocs.cpp"],
+    "uianim:src/krusty2/dlgprocs.cpp": {
+      "covers": ["src/krusty2/dlgprocs.cpp"],
       "tests": ["tests/test_uianim_connections.py"],
-      "value": {"sections": 557, "relocations": 4155, "sha256": "f84fe84c6adcf4b6fc2a4dd33c015b78089b122981754763527a581b4f9770e4"}
+      "value": {"sections": 557, "relocations": 4155, "sha256": "fccffb5e243b04adc210291d288708e6fd889af972b5023630379e25713f043b"}
     },
-    "vector_add_assign:src/krusty2/bvh/BoundingBoxTreeQuery.cpp": {
-      "covers": ["src/krusty2/bvh/BoundingBoxTreeQuery.cpp"],
+    "vector_add_assign:src/krusty2/BoundingBoxTreeQuery.cpp": {
+      "covers": ["src/krusty2/BoundingBoxTreeQuery.cpp"],
       "tests": ["tests/test_vector_add_assign.py"],
       "value": {"sections": 64, "relocations": 929, "sha256": "4b954be47a161e89d113253aa7179a136fd92965b51ca244013a277f9f9c57f8"}
     },
-    "vector_add_assign:src/krusty2/vehicle/Vehicle.cpp": {
-      "covers": ["src/krusty2/vehicle/Vehicle.cpp"],
-      "tests": ["tests/test_vector_add_assign.py"],
-      "value": {"sections": 153, "relocations": 720, "sha256": "c8e95176dd3d2296466f84836d9e9ef423657b7244fec14ad05e7e2d6d9e69a2"}
-    },
-    "vector_add_assign:src/reconstructed/CollisionTransforms.cpp": {
-      "covers": ["src/reconstructed/CollisionTransforms.cpp"],
+    "vector_add_assign:src/krusty2/CollisionTransforms.cpp": {
+      "covers": ["src/krusty2/CollisionTransforms.cpp"],
       "tests": ["tests/test_vector_add_assign.py"],
       "value": {"sections": 16, "relocations": 33, "sha256": "c1b65da4e3f8856d13897e2a42f3695929a3a917665792aefdcfbd7077f4547c"}
     },
-    "vegetation_collision:src/krusty2/collision/CollisionObject.cpp": {
-      "covers": ["src/krusty2/collision/CollisionObject.cpp"],
-      "tests": ["tests/test_vegetation_collision_object.py"],
-      "value": {"sections": 136, "relocations": 732, "sha256": "3643fe923f61c2f14b7823cebc19d6bee08d8e048c0a41df194f4267207ba0ff", "filenames": ["src/krusty2/collision/CollisionObject.cpp"]}
+    "vector_add_assign:src/krusty2/Vehicle.cpp": {
+      "covers": ["src/krusty2/Vehicle.cpp"],
+      "tests": ["tests/test_vector_add_assign.py"],
+      "value": {"sections": 153, "relocations": 720, "sha256": "cf2f241bb2c57c171e1a55da3881274b445d28bb8a0c6beba09c08aa613100f5"}
     },
-    "vegetation_collision:src/krusty2/collision/CollisionObject.cpp#original_transform": {
-      "covers": ["src/krusty2/collision/CollisionObject.cpp"],
+    "vegetation_collision:src/krusty2/CollisionObject.cpp": {
+      "covers": ["src/krusty2/CollisionObject.cpp"],
+      "tests": ["tests/test_vegetation_collision_object.py"],
+      "value": {"sections": 136, "relocations": 732, "sha256": "548f91047885eb10ff08d34f101fc7312bac4c3bec54a668a31a56ea82d12f8e", "filenames": ["src/krusty2/CollisionObject.cpp"]}
+    },
+    "vegetation_collision:src/krusty2/CollisionObject.cpp#original_transform": {
+      "covers": ["src/krusty2/CollisionObject.cpp"],
       "tests": ["tests/test_vegetation_collision_object.py"],
       "value": {"size": 1684, "sha256": "9dea0391ab079c3916c62b98784999d759ce985f8b74d09dcd9d475960021744"}
     },
-    "vegetation_connections:src/krusty2/collision/CollisionObject.cpp": {
-      "covers": ["src/krusty2/collision/CollisionObject.cpp"],
+    "vegetation_connections:src/krusty2/CollisionObject.cpp": {
+      "covers": ["src/krusty2/CollisionObject.cpp"],
       "tests": ["tests/test_vegetation_connections.py"],
-      "value": {"sections": 136, "relocations": 732, "sha256": "35c292ecc43ffe6bba07d22ba5a886d7c292d002edc15ed62474acf8eaedf5e5"}
+      "value": {"sections": 136, "relocations": 732, "sha256": "2eb563c7096820f082b6eacf41db92568a7f3fe888b21b06f48dd056df2b75a6"}
     },
-    "vegetation_connections:src/reconstructed/EcoSystem.cpp": {
-      "covers": ["src/reconstructed/EcoSystem.cpp"],
+    "vegetation_connections:src/krusty2/EcoSystem.cpp": {
+      "covers": ["src/krusty2/EcoSystem.cpp"],
       "tests": ["tests/test_vegetation_connections.py"],
-      "value": {"sections": 208, "relocations": 1149, "sha256": "4578dc72b5462b66659b325c6ee7473a14f184a75a6e6ebfe3f1545d3b5c3940"}
+      "value": {"sections": 208, "relocations": 1149, "sha256": "86a69df527fcf2d2b9a996f9eb3c70e9d3b35ce8c32618aeab0f262d83fde018"}
     },
-    "vehicle_input:src/krusty2/vehicle/Bike.cpp": {
-      "covers": ["src/krusty2/vehicle/Bike.cpp"],
+    "vehicle_input:src/krusty2/Bike.cpp": {
+      "covers": ["src/krusty2/Bike.cpp"],
       "tests": ["tests/test_vehicle_input_subtype.py"],
-      "value": {"sections": 243, "relocations": 1098, "sha256": "800e5a47f9012806d89e806c13f2569d33acaf8a8a384b76664e19bbf1ae54d2"}
+      "value": {"sections": 243, "relocations": 1098, "sha256": "6acf62040c69f49f18937a0ff1a33228b3a1fa5344aecbcdaef3b91498178f19"}
     },
-    "vehicle_input:src/krusty2/vehicle/BikeAI.cpp": {
-      "covers": ["src/krusty2/vehicle/BikeAI.cpp"],
+    "vehicle_input:src/krusty2/BikeAI.cpp": {
+      "covers": ["src/krusty2/BikeAI.cpp"],
       "tests": ["tests/test_vehicle_input_subtype.py"],
-      "value": {"sections": 98, "relocations": 821, "sha256": "7544b5802830ccf3ae898a912a657ec8645dc9424c6f6f0776a3c0528c27cb94"}
+      "value": {"sections": 98, "relocations": 821, "sha256": "fdb4c776ed8b7cab52b43ae9e17f21b6d00323a9a100ff73c8cb594ad80ccfb8"}
     },
-    "vehicle_input:src/krusty2/vehicle/KrustyBike.cpp": {
-      "covers": ["src/krusty2/vehicle/KrustyBike.cpp"],
-      "tests": ["tests/test_vehicle_input_subtype.py"],
-      "value": {"sections": 289, "relocations": 1587, "sha256": "aa6b33e3a0cabeb4106fd3eaf8cf53a07de220de8671c88d930e91fe908672a4"}
-    },
-    "vehicle_input:src/krusty2/vehicle/Vehicle.cpp": {
-      "covers": ["src/krusty2/vehicle/Vehicle.cpp"],
-      "tests": ["tests/test_vehicle_input_subtype.py"],
-      "value": {"sections": 154, "relocations": 720, "sha256": "749167dccfd5e5a5a70e727a2ae2d62ab29e631e8cba0d823d7fd9a5d4478af0"}
-    },
-    "vehicle_input:src/reconstructed/InputDevice.cpp": {
-      "covers": ["src/reconstructed/InputDevice.cpp"],
+    "vehicle_input:src/krusty2/InputDevice.cpp": {
+      "covers": ["src/krusty2/InputDevice.cpp"],
       "tests": ["tests/test_vehicle_input_subtype.py"],
       "value": {"sections": 11, "relocations": 13, "sha256": "b755a0dba049e2c32972e2ffa0e247e052e0035d1db2acca6c16e0c3b0864f14"}
     },
-    "vehicle_input:src/reconstructed/VehicleDefaults.cpp": {
-      "covers": ["src/reconstructed/VehicleDefaults.cpp"],
+    "vehicle_input:src/krusty2/KrustyBike.cpp": {
+      "covers": ["src/krusty2/KrustyBike.cpp"],
+      "tests": ["tests/test_vehicle_input_subtype.py"],
+      "value": {"sections": 289, "relocations": 1587, "sha256": "4da75466a8421ef7fc812a2a690d41d2db6f0557db9a46b4fd53bb15f5587ca5"}
+    },
+    "vehicle_input:src/krusty2/Vehicle.cpp": {
+      "covers": ["src/krusty2/Vehicle.cpp"],
+      "tests": ["tests/test_vehicle_input_subtype.py"],
+      "value": {"sections": 154, "relocations": 720, "sha256": "15554d0f09b5a8ed6cfedc14c5bb4d55d19a085c0995559f52c68c8cd42bdf79"}
+    },
+    "vehicle_input:src/krusty2/VehicleDefaults.cpp": {
+      "covers": ["src/krusty2/VehicleDefaults.cpp"],
       "tests": ["tests/test_vehicle_input_subtype.py"],
       "value": {"sections": 13, "relocations": 20, "sha256": "085a6bb57bca057822ba711fa8872654e1d64a6aafc9103c8ae07b117ec1fb8d"}
     },
-    "vehicle_input:src/reconstructed/VehicleMethods.cpp": {
-      "covers": ["src/reconstructed/VehicleMethods.cpp"],
+    "vehicle_input:src/krusty2/VehicleMethods.cpp": {
+      "covers": ["src/krusty2/VehicleMethods.cpp"],
       "tests": ["tests/test_vehicle_input_subtype.py"],
       "value": {"sections": 27, "relocations": 26, "sha256": "e52066b15fdded7edcec7ea064d37b7f28657ac5f38e235492f7bf97ac1c23cf"}
     },
-    "vehicle_input:src/reconstructed/VehicleReset.cpp": {
-      "covers": ["src/reconstructed/VehicleReset.cpp"],
+    "vehicle_input:src/krusty2/VehicleReset.cpp": {
+      "covers": ["src/krusty2/VehicleReset.cpp"],
       "tests": ["tests/test_vehicle_input_subtype.py"],
       "value": {"sections": 15, "relocations": 32, "sha256": "3a8fadbf90024f7b07ccbb90cc2388395c1faf48107d2d7dfe9fe8cca38ddea8"}
     },
-    "vehicle_input:src/reconstructed/VehicleWheelAttachment.cpp": {
-      "covers": ["src/reconstructed/VehicleWheelAttachment.cpp"],
+    "vehicle_input:src/krusty2/VehicleWheelAttachment.cpp": {
+      "covers": ["src/krusty2/VehicleWheelAttachment.cpp"],
       "tests": ["tests/test_vehicle_input_subtype.py"],
       "value": {"sections": 12, "relocations": 24, "sha256": "80d2e9a25d07f80bab29b81a8873c4dd9bb92ae33432b9ca4fae9324ea2250a4"}
     },
-    "visibility:src/krusty2/visibility/VisibilityQuadTree.cpp": {
-      "covers": ["src/krusty2/visibility/VisibilityQuadTree.cpp"],
+    "visibility:src/krusty2/FollowCam.cpp": {
+      "covers": ["src/krusty2/FollowCam.cpp"],
       "tests": ["tests/test_visibility_connections.py"],
-      "value": {"sections": 91, "relocations": 421, "sha256": "5059227455dbf58bef9232be3421f9d1573dea4122455c607b23c73505736f84"}
+      "value": {"sections": 120, "relocations": 469, "sha256": "fbbeb956f70c2cffa1a6c0ac8a34930391a884d59a061f82694e518d8cac1c22"}
     },
-    "visibility:src/reconstructed/FollowCam.cpp": {
-      "covers": ["src/reconstructed/FollowCam.cpp"],
+    "visibility:src/krusty2/TrackOverlay.cpp": {
+      "covers": ["src/krusty2/TrackOverlay.cpp"],
       "tests": ["tests/test_visibility_connections.py"],
-      "value": {"sections": 120, "relocations": 469, "sha256": "89781b03c989a4dc690d42adfb61a2c344a03fd9692dd0701a8cf98a40e8a2ce"}
+      "value": {"sections": 235, "relocations": 1043, "sha256": "c9a6191afe38fb0b572d13b772063c6ce815459428e38742555475ab6458e98c"}
     },
-    "visibility:src/reconstructed/TrackOverlay.cpp": {
-      "covers": ["src/reconstructed/TrackOverlay.cpp"],
+    "visibility:src/krusty2/VisibilityQuadTree.cpp": {
+      "covers": ["src/krusty2/VisibilityQuadTree.cpp"],
       "tests": ["tests/test_visibility_connections.py"],
-      "value": {"sections": 235, "relocations": 1043, "sha256": "3e633a1d528a5d9dfcd1827c8f30e05d4c8b2423285afa765e2cb97eb58c519f"}
+      "value": {"sections": 91, "relocations": 421, "sha256": "6cb6c3303a7379243c5231305c346fc8e343d6e0da397ea8a250729b05fa1dc6"}
     },
-    "visibility:src/reconstructed/cubedraw.cpp": {
-      "covers": ["src/reconstructed/cubedraw.cpp"],
+    "visibility:src/krusty2/cubedraw.cpp": {
+      "covers": ["src/krusty2/cubedraw.cpp"],
       "tests": ["tests/test_visibility_connections.py"],
-      "value": {"sections": 52, "relocations": 224, "sha256": "6587d8067c620ac793e63b8c60cfd726ab429e52416f7c88f34e53698ecfc8a4"}
+      "value": {"sections": 52, "relocations": 224, "sha256": "be276d344b6ed8e7354ca2f3248493bc1272b43340eaafc855e5da2b4304d090"}
     },
-    "wheel_attachment:src/krusty2/tire/Tire.cpp": {
-      "covers": ["src/krusty2/tire/Tire.cpp"],
+    "wheel_attachment:src/krusty2/Bike.cpp": {
+      "covers": ["src/krusty2/Bike.cpp"],
+      "tests": ["tests/test_wheel_attachment.py"],
+      "value": {"sections": 243, "relocations": 1098, "sha256": "789e11f193bfbeb93a9c897f1b4a2c5e5d50c69ef98c4bea3172b18a684d60fc"}
+    },
+    "wheel_attachment:src/krusty2/Tire.cpp": {
+      "covers": ["src/krusty2/Tire.cpp"],
       "tests": ["tests/test_wheel_attachment.py"],
       "value": {"sections": 82, "relocations": 441, "sha256": "c05fdf47a4d6245b324537b7b058a222aa8c2cd0743a5585afe3cfd9d60aee28"}
     },
-    "wheel_attachment:src/krusty2/vehicle/Bike.cpp": {
-      "covers": ["src/krusty2/vehicle/Bike.cpp"],
-      "tests": ["tests/test_wheel_attachment.py"],
-      "value": {"sections": 243, "relocations": 1098, "sha256": "5356b534c208ac26a678a539fe75057a475879805eb856fcc383a4ffa5f66f70"}
-    },
-    "wrecker_constraint:src/reconstructed/wrecker.cpp": {
-      "covers": ["src/reconstructed/wrecker.cpp"],
+    "wrecker_constraint:src/krusty2/wrecker.cpp": {
+      "covers": ["src/krusty2/wrecker.cpp"],
       "tests": ["tests/test_wrecker_constraint_connections.py"],
-      "value": {"sections": 72, "relocations": 277, "sha256": "1fe6103742b4f07415dbac1060ac5e23057db4a7dbdd9a9dde77a9f4fcb02932"}
+      "value": {"sections": 72, "relocations": 277, "sha256": "25fa8a46a4976663deea336f6ab80c6ca205f916835b1650e31518952aa93a43"}
     }
   }
 }

@@ -11,7 +11,7 @@ from tools.emu_cases.collision_model_vs_hull import model_desc, write_model
 
 RETAIL_VA = 0x00434eb0
 SYMBOL = '?UpdateModelBounds@CollisionObject@@QAEXXZ'
-SOURCE = 'src/krusty2/collision/CollisionObject.cpp'
+SOURCE = 'src/krusty2/CollisionObject.cpp'
 PROBES = {0x004354e6: 'max of later elements'}
 
 

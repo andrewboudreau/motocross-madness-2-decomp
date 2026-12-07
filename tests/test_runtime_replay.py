@@ -54,7 +54,7 @@ LAYOUT = {
 # The five event owners FormatState walks, four bytes apart from the first.
 EVENTS = ('supercrossEvent', 'quarryEvent', 'bajaEnduroEvent', 'nationalEvent', 'tagEvent')
 HEADERS = ('TrackGame.h', 'TrackGameGlobal.h', 'KrustyUI.h', 'BikeRaceCore.h', 'MenuId.h',
-           'vehicle/KrustyBikeCore.h')
+           'KrustyBikeCore.h')
 
 
 def constants():
@@ -103,8 +103,7 @@ class ReplayLayoutTests(unittest.TestCase):
             result = subprocess.run(
                 [sys.executable, str(ROOT / 'tools/compile.py'), str(source), '-o',
                  str(Path(directory) / 'probe.obj'), '--vc6-root', os.environ['VC6_ROOT'],
-                 '--profile', 'vc6_o2_mt', '--include', str(ROOT / 'src/krusty2'),
-                 '--include', str(ROOT / 'src/reconstructed')],
+                 '--profile', 'vc6_o2_mt', '--include', str(ROOT / 'src/krusty2')],
                 cwd=ROOT, capture_output=True, text=True, encoding='latin1',
                 env={**os.environ, 'PYTHONPATH': str(ROOT)})
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)

@@ -8,7 +8,7 @@ import struct
 
 RETAIL_VA = 0x004a9050
 SYMBOL = '?ApplyFourMotionBlendAtPhase@Character@@QAEXHHHHMMM@Z'
-SOURCE = 'src/krusty2/motion/Motnctrl.cpp'
+SOURCE = 'src/krusty2/Motnctrl.cpp'
 POSE = 0x2c
 
 

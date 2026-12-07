@@ -25,7 +25,7 @@ python tools/emu_diff.py <case> -n 30               # one case at a time
 
 | Claim | Tier | Evidence |
 |---|---|---|
-| The build compiles 222/222 units and links with no unresolved externals (2026-12-07). | C | 191 units in `src/reconstructed`, 31 in `src/krusty2`, no bring-up unit or sample; build `build-y24iior9` ([ROADMAP.md](ROADMAP.md)). The audit build `build-dms49u5e` had 380 units. |
+| The build compiles 222/222 units and links with no unresolved externals (2026-12-07). | C | all 222 units in `src/krusty2`, no bring-up unit or sample; build `build-y24iior9` ([ROADMAP.md](ROADMAP.md)). The audit build `build-dms49u5e` had 380 units. |
 | Every retail function has a linked body. | S | 2,698 bound functions scored; vtable audit 7,315 slots ok, no missing override, purecall or stub; the 7 non-vtable call targets my scan could not bind are present in source. |
 | No linked body calls a function retail does not call. | C | `linked_accuracy.py`: 0. |
 | 2678 of 2839 bound functions of 32 bytes or more are strict exact in the linked exe: 867,982 of 1,184,871 bytes (73.3%), 2026-12-07. | C | `linked_accuracy.py --strict`; 161 bodies differ. At the audit, 803,572 of 1,129,714 scored bytes were masked-identical and 189 bodies (326,142 B) were not. |

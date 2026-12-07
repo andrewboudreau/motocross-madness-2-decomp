@@ -3,7 +3,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include "collision/CollisionObject.h"
+#include "CollisionObject.h"
 
 struct Storage { unsigned char before[16], object[0xb8], after[16]; };
 static Storage actual, expected;

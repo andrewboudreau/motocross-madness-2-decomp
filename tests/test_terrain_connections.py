@@ -18,9 +18,9 @@ from tools.match import compare
 from tools.run_calibration import CASES
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCES = ('src/reconstructed/Grid1.cpp', 'src/reconstructed/QuarryStuntEvent.cpp',
-           'src/reconstructed/TrackOverlay.cpp', 'src/krusty2/broadphase/Terrain.cpp',
-           'src/reconstructed/TerrainSupport.cpp', 'src/reconstructed/FileStream.cpp')
+SOURCES = ('src/krusty2/Grid1.cpp', 'src/krusty2/QuarryStuntEvent.cpp',
+           'src/krusty2/TrackOverlay.cpp', 'src/krusty2/Terrain.cpp',
+           'src/krusty2/TerrainSupport.cpp', 'src/krusty2/FileStream.cpp')
 CONSTRUCTION_PROVIDERS = (
     ('MatrixUtil', '?IdentityMatrix@@YA?AUMatrix4@@XZ', 0x4a1410, 71, '??0Terrain@@', 0x505830, 370, 1),
     ('Quantize', '??0ColorMapper@@QAE@PAVFileStream@@@Z', 0x4ddf40, 689, '?Load@Terrain@@', 0x5059d0, 2116, 1),
@@ -41,7 +41,7 @@ PROVIDERS = (
 # relocation records are hashed because QueryGround still has unbound helpers.
 # This is deliberately not a successful retail comparison of either function.
 # Rows: (symbol, retail VA); each extent and hash is pinned in tests/pins.json as
-# terrain_connections:src/krusty2/broadphase/Terrain.cpp:0xVA.
+# terrain_connections:src/krusty2/Terrain.cpp:0xVA.
 PARTIAL = (
     # Canonical ColorMapper, GridBaseBlock and shared-texture node calls.
     # Complete section bytes and relocation destinations are preserved;
@@ -168,7 +168,7 @@ class TerrainConnectionsTests(unittest.TestCase):
 
         with tempfile.TemporaryDirectory(prefix='mcm2-terrain-connections-') as directory:
             objects = {}
-            additional = tuple('src/reconstructed/' + name + '.cpp'
+            additional = tuple('src/krusty2/' + name + '.cpp'
                                for name in ('MatrixUtil', 'Quantize', 'Gridbase', 'Griddraw'))
             for source in (*SOURCES, *additional, 'tests/fixtures/terrain_connection_layout.cpp'):
                 path = Path(directory) / (Path(source).stem + '.obj')
@@ -181,15 +181,15 @@ class TerrainConnectionsTests(unittest.TestCase):
                 # Require its callers and the layout fixture to work that way.
                 if source.startswith('src/krusty2/'):
                     command += ['--include', str(ROOT / 'src/krusty2')]
-                elif source == 'src/reconstructed/QuarryStuntEvent.cpp':
+                elif source == 'src/krusty2/QuarryStuntEvent.cpp':
                     # The quarry loader includes krusty2 headers, as in the game build.
-                    command += ['--include', str(ROOT / 'src/krusty2'), '--include', str(ROOT / 'src/reconstructed')]
+                    command += ['--include', str(ROOT / 'src/krusty2')]
                 result = subprocess.run(command, cwd=ROOT, capture_output=True, text=True, encoding='latin-1',
                     env={**os.environ, 'PYTHONPATH': str(ROOT)})
                 self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
                 objects[source] = CoffObject(path)
             provider = objects[SOURCES[3]]
-            bindings = ROOT / 'src/krusty2/broadphase/Terrain.bindings.json'
+            bindings = ROOT / 'src/krusty2/Terrain.bindings.json'
             for caller, (symbol, va, size) in zip(SOURCES[:3], PROVIDERS):
                 entry = provider.find_symbol(symbol)
                 self.assertEqual((entry.function_size, entry.extent_source), (size, 'coff_function_aux'))
@@ -244,7 +244,7 @@ class TerrainConnectionsTests(unittest.TestCase):
             decoder = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_32)
             decoder.detail = True
             for unit, symbol, va, extent, caller, caller_va, caller_extent, count in CONSTRUCTION_PROVIDERS:
-                source = 'src/reconstructed/' + unit + '.cpp'
+                source = 'src/krusty2/' + unit + '.cpp'
                 obj = objects[source]
                 entry = obj.find_symbol(symbol)
                 self.assertEqual((entry.function_size, entry.extent_source), (extent, 'coff_function_aux'))

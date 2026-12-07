@@ -1,6 +1,6 @@
 # Texture rectangle copying
 
-`PCTextureMap::CopyRectTo` is in [PCTexMap.cpp](../src/reconstructed/PCTexMap.cpp) (retail `PCTexMap.cpp`) after
+`PCTextureMap::CopyRectTo` is in [PCTexMap.cpp](../src/krusty2/PCTexMap.cpp) (retail `PCTexMap.cpp`) after
 `BlitTo` `0x004c7b00`, in retail order, with a `// Not exact` status comment.
 
 ## Extent, ABI and dependencies

@@ -1,6 +1,6 @@
 # GUI pointer helpers
 
-`ToolTip::ShowControlToolTip` is exact in `src/reconstructed/GUIManager.cpp`;
+`ToolTip::ShowControlToolTip` is exact in `src/krusty2/GUIManager.cpp`;
 `GUIUser::SetPointerDevice` `0x00488120` sits in the same unit between
 `0x00488110` and `0x00488160`, with a `// Not exact` status comment. The test
 links a validation unit holding only these two definitions.

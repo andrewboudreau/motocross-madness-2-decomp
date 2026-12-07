@@ -1,6 +1,6 @@
 # FollowRacer (followed-racer and tag ball helpers)
 
-Canonical reconstruction: `src/reconstructed/FollowRacer.*`: all five
+Canonical reconstruction: `src/krusty2/FollowRacer.*`: all five
 functions in retail order, four exact and the switch `0x004a9e80` a near
 miss. The unit has no RTTI, vtable or
 `__FILE__` literal; the file name and every function name are ours (tier 3).

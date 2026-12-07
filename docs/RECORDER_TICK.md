@@ -1,7 +1,7 @@
 # Replay playback tick
 
 The complete `VCRInterface::Tick(float)` candidate sits in
-`src/reconstructed/recorder.cpp` (retail `recorder.cpp`) between `0x004e7a90`
+`src/krusty2/recorder.cpp` (retail `recorder.cpp`) between `0x004e7a90`
 and `0x004e86d0`; it moved in unchanged from its sample. The class identity
 comes from RTTI; the replay field and helper names remain provisional.
 `tests/test_recorder_tick_behavior.py` compiles a validation unit holding only

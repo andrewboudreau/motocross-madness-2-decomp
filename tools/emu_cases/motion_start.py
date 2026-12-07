@@ -9,7 +9,7 @@ import struct
 
 RETAIL_VA = 0x004a8bf0
 SYMBOL = '?ApplyMotionAtPhase@Character@@QAEXHM@Z'
-SOURCE = 'src/krusty2/motion/Motnctrl.cpp'
+SOURCE = 'src/krusty2/Motnctrl.cpp'
 PROBES = {0x004a8c1c: 'frame fistp'}
 
 

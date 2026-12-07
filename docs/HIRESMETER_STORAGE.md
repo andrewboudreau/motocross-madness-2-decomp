@@ -1,6 +1,6 @@
 # HiResMeter pointer storage
 
-`src/reconstructed/HiResMeterStorage.cpp` supplies the initialized writable
+`src/krusty2/HiResMeterStorage.cpp` supplies the initialized writable
 pointer `g_HiResMeter` at retail `0x0056c470`. Its initial value is
 `0x0067b468`, the existing `g_HiResMeterInstance` defined in `GUIManager.cpp`.
 The provider creates no second meter and needs no dynamic initializer.

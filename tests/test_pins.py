@@ -331,9 +331,9 @@ class ToolEndToEndTests(unittest.TestCase):
                      'requires authentic VC6 and the private retail image')
 class CompilerTests(unittest.TestCase):
     def test_a_real_pin_checks_out(self):
-        code, out, err = run_tool('--check', 'texture_lzw:src/reconstructed/PCTexMap.cpp', '--jobs', '1')
+        code, out, err = run_tool('--check', 'texture_lzw:src/krusty2/PCTexMap.cpp', '--jobs', '1')
         self.assertEqual(code, 0, out + err)
-        self.assertIn('ok       texture_lzw:src/reconstructed/PCTexMap.cpp', out)
+        self.assertIn('ok       texture_lzw:src/krusty2/PCTexMap.cpp', out)
 
 
 class RepositoryTests(unittest.TestCase):

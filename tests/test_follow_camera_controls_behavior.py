@@ -51,7 +51,7 @@ class FollowCameraControlsBehaviorTests(unittest.TestCase):
         compiler=Path(os.environ['VC6_ROOT']).resolve()
         linker=find_child_ci(find_vc6_bin(compiler),'link.exe')
         libraries=find_child_ci(infer_vc98_root(compiler),'lib')
-        binding_path=ROOT/'src/reconstructed/FollowCam.bindings.json'
+        binding_path=ROOT/'src/krusty2/FollowCam.bindings.json'
         bindings=json.loads(binding_path.read_text())
         with tempfile.TemporaryDirectory(prefix='mcm2-follow-controls-') as directory:
             output=Path(directory);objects=[];compiled={}
@@ -59,7 +59,7 @@ class FollowCameraControlsBehaviorTests(unittest.TestCase):
             # the candidate is a validation unit holding only it.
             (output/'unit').mkdir()
             unit=write_unit(output/'unit','FollowCamera::ProcessCameraInput')
-            for name,source in (('candidate',unit),('canonical',ROOT/'src/reconstructed/FollowCam.cpp'),
+            for name,source in (('candidate',unit),('canonical',ROOT/'src/krusty2/FollowCam.cpp'),
                                 ('fixture',ROOT/'tests/fixtures/follow_camera_controls_compare.cpp')):
                 obj=output/(name+'.obj')
                 result=subprocess.run([sys.executable,str(ROOT/'tools/compile.py'),str(source),'-o',str(obj),

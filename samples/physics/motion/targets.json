@@ -1,62 +1,62 @@
 [
   {
     "class": "SurfaceMap",
-    "source": "../../../src/reconstructed/SurfaceMap.cpp",
+    "source": "../../../src/krusty2/SurfaceMap.cpp",
     "candidate_symbol_contains": "??0SurfaceMap@@QAE@PAVTextureMap@@PBUSurfaceMaterial@@@Z",
     "target_va": "0x005051f0",
     "target_size": 169,
     "expect": "exact",
     "notes": "Canonical reconstruction grouping; RTTI SurfaceMap : BaseObject at object offset zero. Original TU unknown. Shared TextureMap/Game/PCRenderTarget declarations; caller allocation 0x70 preserved.",
-    "bindings": "../../../src/reconstructed/SurfaceMap.bindings.json"
+    "bindings": "../../../src/krusty2/SurfaceMap.bindings.json"
   },
   {
     "class": "SurfaceMap",
-    "source": "../../../src/reconstructed/SurfaceMap.cpp",
+    "source": "../../../src/krusty2/SurfaceMap.cpp",
     "candidate_symbol_contains": "??_GSurfaceMap@@UAEPAXI@Z",
     "target_va": "0x005052a0",
     "target_size": 30,
     "expect": "exact",
     "notes": "Canonical reconstruction grouping; RTTI SurfaceMap : BaseObject at object offset zero. Original TU unknown. Shared TextureMap/Game/PCRenderTarget declarations; caller allocation 0x70 preserved.",
-    "bindings": "../../../src/reconstructed/SurfaceMap.bindings.json"
+    "bindings": "../../../src/krusty2/SurfaceMap.bindings.json"
   },
   {
     "class": "SurfaceMap",
-    "source": "../../../src/reconstructed/SurfaceMap.cpp",
+    "source": "../../../src/krusty2/SurfaceMap.cpp",
     "candidate_symbol_contains": "?SetTexture@SurfaceMap@@QAEXPAVTextureMap@@@Z",
     "target_va": "0x005052c0",
     "target_size": 42,
     "expect": "exact",
     "notes": "Canonical reconstruction grouping; RTTI SurfaceMap : BaseObject at object offset zero. Original TU unknown. Shared TextureMap/Game/PCRenderTarget declarations; caller allocation 0x70 preserved.",
-    "bindings": "../../../src/reconstructed/SurfaceMap.bindings.json"
+    "bindings": "../../../src/krusty2/SurfaceMap.bindings.json"
   },
   {
     "class": "SurfaceMap",
-    "source": "../../../src/reconstructed/SurfaceMap.cpp",
+    "source": "../../../src/krusty2/SurfaceMap.cpp",
     "candidate_symbol_contains": "?Apply@SurfaceMap@@QAEHXZ",
     "target_va": "0x005052f0",
     "target_size": 27,
     "expect": "exact",
     "notes": "Canonical reconstruction grouping; RTTI SurfaceMap : BaseObject at object offset zero. Original TU unknown. Shared TextureMap/Game/PCRenderTarget declarations; caller allocation 0x70 preserved.",
-    "bindings": "../../../src/reconstructed/SurfaceMap.bindings.json"
+    "bindings": "../../../src/krusty2/SurfaceMap.bindings.json"
   },
   {
     "class": "SurfaceMap",
-    "source": "../../../src/reconstructed/SurfaceMap.cpp",
+    "source": "../../../src/krusty2/SurfaceMap.cpp",
     "candidate_symbol_contains": "?Select@SurfaceMap@@QAEXXZ",
     "target_va": "0x00505310",
     "target_size": 61,
     "expect": "exact",
     "notes": "Canonical reconstruction grouping; RTTI SurfaceMap : BaseObject at object offset zero. Original TU unknown. Shared TextureMap/Game/PCRenderTarget declarations; caller allocation 0x70 preserved.",
-    "bindings": "../../../src/reconstructed/SurfaceMap.bindings.json"
+    "bindings": "../../../src/krusty2/SurfaceMap.bindings.json"
   },
   {
     "class": "SurfaceMap",
-    "source": "../../../src/reconstructed/SurfaceMap.cpp",
+    "source": "../../../src/krusty2/SurfaceMap.cpp",
     "candidate_symbol_contains": "??1SurfaceMap@@UAE@XZ",
     "target_va": "0x00505350",
     "target_size": 86,
     "expect": "exact",
     "notes": "Canonical reconstruction grouping; RTTI SurfaceMap : BaseObject at object offset zero. Original TU unknown. Shared TextureMap/Game/PCRenderTarget declarations; caller allocation 0x70 preserved.",
-    "bindings": "../../../src/reconstructed/SurfaceMap.bindings.json"
+    "bindings": "../../../src/krusty2/SurfaceMap.bindings.json"
   }
 ]

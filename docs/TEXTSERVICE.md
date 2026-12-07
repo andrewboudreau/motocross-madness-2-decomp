@@ -1,6 +1,6 @@
 # TextService.cpp
 
-`src/reconstructed/TextService.h` / `TextService.cpp`. Evidence: the
+`src/krusty2/TextService.h` / `TextService.cpp`. Evidence: the
 `__FILE__` literal `D:\aardvark\VC\krusty2\TextService.cpp` (`0x00574b30`;
 lines 22 and 113), the inline EArray.h constructor (line 53), and the
 callers in Overlay (`0x004b5f0a`, `0x004b6046`) and TrackOverlay. The TU

@@ -17,7 +17,7 @@ import struct
 
 RETAIL_VA = 0x00435830
 SYMBOL = '?SetTransform@CollisionObject@@QAEXPBUMatrix4@@@Z'
-SOURCE = 'src/krusty2/collision/CollisionObject.cpp'
+SOURCE = 'src/krusty2/CollisionObject.cpp'
 PROBES = {0x00435b9c: 'hull MoveBox', 0x00435cd8: 'model element GetMatrixIn',
           0x00435e24: 'mesh CollisionLength', 0x00435e96: 'sphere transform'}
 FPCWS = (0x027f, 0x007f, 0x037f, 0x0e7f)

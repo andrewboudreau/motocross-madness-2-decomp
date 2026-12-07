@@ -1,6 +1,6 @@
 # GUIManager.cpp
 
-`src/reconstructed/GUIManager.h` / `GUIManager.cpp`. Evidence: the
+`src/krusty2/GUIManager.h` / `GUIManager.cpp`. Evidence: the
 `__FILE__` literal `D:\aardvark\VC\krusty2\GUIManager.cpp` (lines 672,
 1140/1144, 1639, 1890/1898), containerlist.h lines 59/71, and RTTI for
 GUICursor : GameCursor, GUIManager, UIDlgContainer, ToolTip,
@@ -95,7 +95,7 @@ implementation are admitted by this declaration consolidation.
 ## ShowDialog implementation and validation
 
 `GUIManager::ShowDialog` at `0x00485a70` is implemented in the canonical
-`src/reconstructed/GUIManager.cpp`, immediately before AttachDialog. Differential
+`src/krusty2/GUIManager.cpp`, immediately before AttachDialog. Differential
 validation found and corrected a concrete argument error: after a successful
 virtual slot-27 call, retail passes the sixth ShowDialog parameter (`c`) to
 AttachDialog. The former sample passed the second parameter (`a`). At

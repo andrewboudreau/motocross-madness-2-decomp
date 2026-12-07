@@ -2,9 +2,9 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include "../../src/krusty2/vehicle/Bike.h"
-#include "../../src/krusty2/tire/Tire.h"
-#include "../../src/reconstructed/GearRatios.h"
+#include "../../src/krusty2/Bike.h"
+#include "../../src/krusty2/Tire.h"
+#include "../../src/krusty2/GearRatios.h"
 
 #define CHECK(name, condition) typedef char name[(condition) ? 1 : -1]
 CHECK(engine_size, sizeof(EngineGearbox) == 0x1e4);

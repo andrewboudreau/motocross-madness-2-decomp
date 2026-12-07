@@ -21,16 +21,16 @@ CANONICAL = '?g_visibilityClipper@@3PAVVisibilityClipper@@A'
 # literal 0x00575a3c, before wrecker.cpp's 0x00575ab8), and its target 0x0068acd4
 # lies between the unit's kVec3XAxis and kVec3YAxis in .bss. The target's type
 # (an empty VisibilityClipper) is a best guess.
-DEFINER = 'src/krusty2/visibility/VisibilityQuadTree.cpp'
+DEFINER = 'src/krusty2/VisibilityQuadTree.cpp'
 SOURCES = (
-    'src/reconstructed/cubedraw.cpp',
-    'src/reconstructed/FollowCam.cpp',
-    'src/reconstructed/TrackOverlay.cpp',
-    'src/reconstructed/EcoSystem.cpp',
-    'src/reconstructed/Griddraw.cpp',
-    'src/krusty2/shadow/D3DIMSoultreeShadow.cpp',
-    'src/krusty2/visibility/VisibilityQuadTree.cpp',
-    'src/krusty2/broadphase/Terrain.cpp',
+    'src/krusty2/cubedraw.cpp',
+    'src/krusty2/FollowCam.cpp',
+    'src/krusty2/TrackOverlay.cpp',
+    'src/krusty2/EcoSystem.cpp',
+    'src/krusty2/Griddraw.cpp',
+    'src/krusty2/D3DIMSoultreeShadow.cpp',
+    'src/krusty2/VisibilityQuadTree.cpp',
+    'src/krusty2/Terrain.cpp',
 )
 FILENAMES = SOURCES
 

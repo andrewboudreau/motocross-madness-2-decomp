@@ -3,7 +3,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <new>
-#include "../../src/reconstructed/GR_BitString.h"
+#include "../../src/krusty2/GR_BitString.h"
 extern unsigned int* g_LowBitMaskTable;extern unsigned int g_LowBitMasks[33];extern unsigned int g_BitReaderWord;extern int g_BitReaderBitsUsed;extern unsigned int* g_BitReaderCursor;
 static BYTE referenceSpace[0x800000]={1};
 struct World{BYTE bytes[256];BYTE objects[2][32];};

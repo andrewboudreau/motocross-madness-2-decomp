@@ -1,6 +1,6 @@
 # Edit-box character input
 
-`src/reconstructed/gameui.cpp` reconstructs the complete
+`src/krusty2/gameui.cpp` reconstructs the complete
 `UIEditBox::OnChar(int)` at `0x00474150`. It handles insertion, Backspace,
 Enter, double-byte input state, text measurement, redraw, and dialog
 notifications. The readable body is unchanged from the former aggregate
@@ -129,7 +129,7 @@ are scripted; redraw then executes the actual strict RequestRedraw body.
 The complete candidate is suitable for individual reviewed-nonexact admission
 under the finite evidence above. It is not a strict reconstruction or a claim
 that menus now run end to end. The body is maintained once, in
-`src/reconstructed/gameui.cpp`; the native test links an extract of it. It adds the existing missing
+`src/krusty2/gameui.cpp`; the native test links an extract of it. It adds the existing missing
 `?OnChar@UIEditBox@@UAEHH@Z` definition without introducing another unresolved
 game-method dependency.
 

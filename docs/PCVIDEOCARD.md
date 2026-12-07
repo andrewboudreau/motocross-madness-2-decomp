@@ -1,6 +1,6 @@
 # PCVideoCard.cpp and VideoCard.cpp
 
-`src/reconstructed/VideoCard.h/.cpp` and `PCVideoCard.h/.cpp`. Evidence:
+`src/krusty2/VideoCard.h/.cpp` and `PCVideoCard.h/.cpp`. Evidence:
 the `__FILE__` literals of both files (PCVideoCard.cpp lines 280, 307,
 381 and 2053–2110; VideoCard.cpp line 63, xref `0x0052d22a`), RTTI
 `PCVideoCard : VideoCard` (vtables `0x00556df4` and `0x00558d74`,
@@ -76,7 +76,7 @@ to a strict match or alter any existing strict calibration case.
 
 ## Forms tried
 
-Near misses for src/reconstructed/PCVideoCard.cpp (TU PCVideoCard.cpp).
+Near misses for src/krusty2/PCVideoCard.cpp (TU PCVideoCard.cpp).
 Each compiles from readable source but differs from retail as noted.
 
 PCVideoCard::CreateModeSurfaces (0x004ca520, 116 bytes): logic and

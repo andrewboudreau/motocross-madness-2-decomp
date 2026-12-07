@@ -1,6 +1,6 @@
 # BackgroundImage.cpp
 
-`src/reconstructed/BackgroundImage.h` / `BackgroundImage.cpp`. Evidence: the
+`src/krusty2/BackgroundImage.h` / `BackgroundImage.cpp`. Evidence: the
 `__FILE__` literal `D:\aardvark\VC\krusty2\BackgroundImage.cpp`
 (`0x00566978`, DebugMalloc/DebugRealloc/delete lines 212, 230, 270) and RTTI
 `BackgroundImage : GameObject` (vtable `0x005506d8`, overriding slots 0, 8,

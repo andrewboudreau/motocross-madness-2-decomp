@@ -9,7 +9,7 @@ destructor, cites `D:\aardvark\VC\krusty2\FollowCam.cpp` through `__FILE__`
 when it allocates the +0x27c values. That is literal evidence for the file
 name of this region.
 
-Canonical source: `src/reconstructed/FollowCamera.h` and `.cpp`, built on
+Canonical source: `src/krusty2/FollowCamera.h` and `.cpp`, built on
 `PCCamera`, `Camera` and `GameObject` in the same directory.
 
 | Slot | Retail VA | Bytes | VC6 SP3 status / behavior |
@@ -61,7 +61,7 @@ immediate.
 
 Three bodies are still near misses (slot 45 `0x00463a30` is exact since
 2026-12-04). They sit in
-`src/reconstructed/FollowCam.cpp` (retail FollowCam.cpp) in retail order,
+`src/krusty2/FollowCam.cpp` (retail FollowCam.cpp) in retail order,
 each with a `Not exact` status comment; the source forms tried are listed in
 [Near misses: forms tried](#near-misses-forms-tried). The per-frame Tick's
 nonexact build review, initializer proof and native behavioral boundary are
@@ -96,7 +96,7 @@ triple's first/third components, and calls `0x00460b50` (a cdecl
 `float(float)` that returns 0 for 0 and otherwise approximates a square root
 by halving the exponent and looking up a table) on the sum of their squares.
 +0x258 becomes `((200 - r) / 180) * 60 + 10`, clamped to [10, 70], and the
-triple is passed by value to slot 29. `src/reconstructed/FollowCam.bindings.json`
+triple is passed by value to slot 29. `src/krusty2/FollowCam.bindings.json`
 binds each VC6 float literal to a retail constant whose value was checked
 against the literal, plus the direct call. Names, the triple's type and the
 helper's identity remain provisional. Writing `/ 180.0f * 60.0f` without the
@@ -148,9 +148,9 @@ value, stores it at +0x244 and calls slot 71. Reproduce with the
 ## Camera, PCCamera and ShadowCamera
 
 RTTI: `PCCamera : Camera : GameObject : BaseObject`; `ShadowCamera : PCCamera`.
-Canonical source: `src/reconstructed/Camera.{h,cpp}`, `PCCamera.{h,cpp}` and
+Canonical source: `src/krusty2/Camera.{h,cpp}`, `PCCamera.{h,cpp}` and
 `ShadowCamera.{h,cpp}`; call bindings in
-`src/reconstructed/Camera.bindings.json` come from the GameObject/Camera vtables
+`src/krusty2/Camera.bindings.json` come from the GameObject/Camera vtables
 and decoded direct calls. All twenty-six bodies are strict exact under the
 default profile with zero ignored bytes. Camera's members (+0x2c..+0x21f) are
 declared in `Camera.h`; the class ends at +0x220, where FollowCamera's fields
@@ -224,7 +224,7 @@ constructing fresh vectors there adds stack temporaries.
 ## VehicleCamera and BikeCamera
 
 RTTI: `BikeCamera : VehicleCamera : FollowCamera`. Canonical source:
-`src/reconstructed/VehicleCamera.{h,cpp}` and `BikeCamera.{h,cpp}` with their
+`src/krusty2/VehicleCamera.{h,cpp}` and `BikeCamera.{h,cpp}` with their
 bindings files. Neither translation unit is established. VehicleCamera.cpp
 overlaps with Vehicle.cpp by name only; BikeCamera's code sits near BikeAI.cpp
 references. All bodies below are strict exact under the default profile.
@@ -335,7 +335,7 @@ written `scaled->x *= (range *= 0.25f)`. Retail's reach product takes x as
 ## KrustyBikeCamera
 
 RTTI: `KrustyBikeCamera : BikeCamera`. Canonical source:
-`src/reconstructed/KrustyBikeCamera.{h,cpp}`. Its unit follows KrustyBike.cpp
+`src/krusty2/KrustyBikeCamera.{h,cpp}`. Its unit follows KrustyBike.cpp
 but is a separate one (its own vector set, below); the file name is ours.
 The camera keeps its state and presets in the object behind the global
 pointer `0x0056e26c` (declared in `TrackGame.h`), so they survive between
@@ -361,7 +361,7 @@ Slot 58's frame holds a 0x8c-byte message object and a `char[260]` text
 buffer (MAX_PATH), although it asks for at most 0x80 characters.
 
 Slot 10 (`0x00497e20`, 352 bytes plus a 6-entry jump table) is a near miss in
-`src/reconstructed/KrustyBikeCamera.cpp` (313 of 376 bytes with the jump table). It picks
+`src/krusty2/KrustyBikeCamera.cpp` (313 of 376 bytes with the jump table). It picks
 its view from the global's +0x558..+0x568 objects by +0x2d74 (case order 2, 3,
 0, 1/5, 4 in the code). While the view is available it drives FollowCamera
 slots 46 and 47 from it; slot 46's up vector is the unit's y axis
@@ -459,7 +459,7 @@ FollowCamera and BikeCamera slot 40 cases now use the `@@UAEXM@Z` names.
 The 0x344 matrix belongs to FollowCamera, not VehicleCamera.
 
 Slot 46 now calls the shared `CrossProductCall(const Vec3&, const Vec3&)`
-definition in `src/reconstructed/CrossProduct.cpp`. Its existing `Vector3`
+definition in `src/krusty2/CrossProduct.cpp`. Its existing `Vector3`
 inputs cross that reference boundary through explicit casts; both types store
 three floats at offsets 0/4/8 and occupy 12 bytes. The returned `Vec3` supplies
 the same rotation-row stores. The complete 576-byte caller and 91-byte provider
@@ -478,7 +478,7 @@ The rows are copied x, y, z through `m[][]` in forward, up, position order.
 That gives retail's interleaved eax/ecx/edx copies; operator() or other
 orders serialise them.
 
-Near misses (in `src/reconstructed/FollowCam.cpp`):
+Near misses (in `src/krusty2/FollowCam.cpp`):
 - The constructor, already known.
 - Slot 10 `0x00465c20` (3672 bytes, the per-frame update): 13 bytes differ,
   with no member-pointer or reference-cast workarounds. The remaining bytes

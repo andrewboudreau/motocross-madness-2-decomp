@@ -1,8 +1,8 @@
 #include <stddef.h>
 #include <stdio.h>
 #include <string.h>
-#include "../../src/reconstructed/TrackGame.h"
-#include "../../src/reconstructed/BaseQuarryEvent.h"
+#include "../../src/krusty2/TrackGame.h"
+#include "../../src/krusty2/BaseQuarryEvent.h"
 #define CHECK(name, value) typedef char name[(value) ? 1 : -1]
 CHECK(base_size, sizeof(BaseQuarryEvent) == 0xa4);
 #define FIELD(view, base) CHECK(offset_##view, offsetof(TrackGameViewOwner, view) == offsetof(BaseQuarryEvent, base))

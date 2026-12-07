@@ -1,5 +1,5 @@
-#include "../../src/reconstructed/KrustyUI.h"
-#include "../../src/reconstructed/DlgProcs.h"
+#include "../../src/krusty2/KrustyUI.h"
+#include "../../src/krusty2/DlgProcs.h"
 #include <stddef.h>
 
 typedef char ProgressOffset[offsetof(KrustyUI, progressDialog) == 0x490 ? 1 : -1];

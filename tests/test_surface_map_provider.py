@@ -44,9 +44,9 @@ class SurfaceMapProviderTests(unittest.TestCase):
         linker = find_child_ci(find_vc6_bin(compiler_root), 'link.exe')
         libraries = find_child_ci(infer_vc98_root(compiler_root), 'lib')
         sources = {
-            'SurfaceMap': 'src/reconstructed/SurfaceMap.cpp',
-            'SoultreeMaterial': 'src/reconstructed/SoultreeMaterial.cpp',
-            'BaseObject': 'src/reconstructed/BaseObject.cpp',
+            'SurfaceMap': 'src/krusty2/SurfaceMap.cpp',
+            'SoultreeMaterial': 'src/krusty2/SoultreeMaterial.cpp',
+            'BaseObject': 'src/krusty2/BaseObject.cpp',
             'fixture': 'tests/fixtures/surface_map_smoke.cpp',
         }
         with tempfile.TemporaryDirectory(prefix='mcm2-surface-map-') as directory:
@@ -57,7 +57,7 @@ class SurfaceMapProviderTests(unittest.TestCase):
                 result = subprocess.run([
                     sys.executable, str(ROOT / 'tools/compile.py'), str(ROOT / source),
                     '-o', str(obj), '--vc6-root', str(compiler_root), '--profile', 'vc6_o2_mt',
-                    '--include', str(ROOT / 'src/reconstructed'),
+                    '--include', str(ROOT / 'src/krusty2'),
                 ], cwd=ROOT, capture_output=True, text=True, encoding='latin-1',
                     env={**os.environ, 'PYTHONPATH': str(ROOT)})
                 self.assertEqual(result.returncode, 0, result.stdout + result.stderr)

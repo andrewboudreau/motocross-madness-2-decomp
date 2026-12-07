@@ -5,7 +5,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include "motion/Motnctrl.h"
+#include "Motnctrl.h"
 static unsigned char referenceSpace[0x800000];
 union CharacterStorage { double align; unsigned char bytes[sizeof(D3DIMSoultreeCharacter)+32]; };
 static CharacterStorage receiver;

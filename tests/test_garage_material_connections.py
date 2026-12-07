@@ -22,11 +22,11 @@ from test_edit_box_draw import signature
 from test_uianim_connections import whole_object, pin, FILENAMES
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCES = ('src/reconstructed/dlgprocs.cpp', 'src/reconstructed/ProCircuitProcs.cpp')
-RENDER = 'src/reconstructed/D3DIMSoulTree.cpp'
-GARAGE = 'src/reconstructed/krustyui.cpp'
-CHARACTER = 'src/krusty2/motion/D3DIMSoultreeMotnctrl.cpp'
-MATERIAL = 'src/reconstructed/SoultreeMaterial.cpp'
+SOURCES = ('src/krusty2/dlgprocs.cpp', 'src/krusty2/ProCircuitProcs.cpp')
+RENDER = 'src/krusty2/D3DIMSoulTree.cpp'
+GARAGE = 'src/krusty2/krustyui.cpp'
+CHARACTER = 'src/krusty2/D3DIMSoultreeMotnctrl.cpp'
+MATERIAL = 'src/krusty2/SoultreeMaterial.cpp'
 PROVIDER = '?ReplaceMaterialTexture@D3DIMSoultreeObject@@QAEHHPBDPAUTextureContext@@@Z'
 OLD = '?ReplaceMaterialTexture@DialogSoultreeObjectView@@QAEXHPBDPAPAVTextureMapManager@@@Z'
 OTHER_OLD = '?ReplaceMaterialTexture@UnknownProCircuitSkinned@@QAEXHPBDPAPAVTextureMapManager@@@Z'
@@ -181,7 +181,7 @@ class GarageMaterialConnectionsTests(unittest.TestCase):
             extracted = output/'replace.cpp'
             extracted.write_text('#include "D3DIMSoulTree.h"\n#include "SoultreeMaterial.h"\n#include <string.h>\n'+
                 extract((ROOT/RENDER).read_text(), 'int D3DIMSoultreeObject::ReplaceMaterialTexture(')+'\n')
-            native_path, native = compile_source(extracted, 'replace', ('src/reconstructed',))
+            native_path, native = compile_source(extracted, 'replace', ('src/krusty2',))
             self.assertEqual(signature(native, PROVIDER), signature(objects[RENDER], PROVIDER))
             self.assertTrue(compare(image, native, PROVIDER, 0x444c70, 133,
                                    ROOT/Path(RENDER).with_suffix('.bindings.json'))['strict_exact'])
@@ -191,7 +191,7 @@ class GarageMaterialConnectionsTests(unittest.TestCase):
             self.assertFalse([s for s in native.sections if not s.name.startswith('.debug')
                               and (s.name.startswith('.CRT') or s.characteristics & 0xc0)])
             fixture_path, _ = compile_source(ROOT/'tests/fixtures/garage_material_compare.cpp',
-                                             'fixture', ('src/reconstructed',))
+                                             'fixture', ('src/krusty2',))
             executable = output/'compare.exe'
             result = subprocess.run([str(find_child_ci(find_vc6_bin(compiler), 'link.exe')),
                 '/nologo', '/subsystem:console', '/base:0x100000', '/fixed', '/opt:ref',

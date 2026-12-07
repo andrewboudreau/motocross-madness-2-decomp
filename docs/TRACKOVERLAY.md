@@ -3,7 +3,7 @@
 The literal `__FILE__` `D:\aardvark\VC\krusty2\TrackOverlay.cpp`
 (`0x00575290`) is referenced from `0x0051b550`..`0x0051d850` and from the
 unwind funclets at `0x0054ecbe`..`0x0054ed5d`. The reconstructed source is
-`src/reconstructed/TrackOverlay.h`, `TrackOverlay.cpp` and
+`src/krusty2/TrackOverlay.h`, `TrackOverlay.cpp` and
 `TrackOverlay.bindings.json`. TextQueueOverlay and TextQueueMessage are
 declared in `RaceView.h`, and the Overlay base is in `Overlay.h` and
 `OverlayRect.h`. Class names come from RTTI. Every member and function name
@@ -109,7 +109,7 @@ zero-extension.
 
 ### Near misses
 
-Three bodies are still near misses. They sit in [TrackOverlay.cpp](../src/reconstructed/TrackOverlay.cpp) (retail `TrackOverlay.cpp`) in retail
+Three bodies are still near misses. They sit in [TrackOverlay.cpp](../src/krusty2/TrackOverlay.cpp) (retail `TrackOverlay.cpp`) in retail
 order, each with a `// Not exact` status comment; the source forms tried are
 in [Near misses: forms tried](#near-misses-forms-tried). Two former samples
 moved in with them and are exact calibration cases now:
@@ -157,7 +157,7 @@ All of them agree with retail under `tools/emu_diff.py` (`radar_draw_racers`,
 - **Inline-asm float-to-int.** `0x00518f30`, `0x0051af00` and `0x0051b070`
   round with retail's inline-asm `fistp` helper `FloatToIntFistp` ([INLINE_ASM_FLOATTOINT](INLINE_ASM_FLOATTOINT.md)).
   `0x00518f30` (NameOverlay slot 10, the name-tag fade) is strict exact in
-  `src/reconstructed/TrackOverlay.cpp` and a calibration target.
+  `src/krusty2/TrackOverlay.cpp` and a calibration target.
   `0x0051b070` (`DropTextOverlay::Tick`) is strict exact in the unit
   (calibration target). `0x0051af00` (`DropTextOverlay::Setup`) is strict exact in
   the unit (calibration target). It clears the LOGFONT in StatsOverlay::LoadPanel's

@@ -8,8 +8,8 @@
 #include <string.h>
 #include <float.h>
 #include <stddef.h>
-#include "math/Vec3.h"
-#include "../../src/reconstructed/MatrixUtil.h"
+#include "Vec3.h"
+#include "../../src/krusty2/MatrixUtil.h"
 Vec3 SegmentAdd(const Vec3&,const Vec3&);
 Vec3 SegmentSubtract(const Vec3&,const Vec3&);
 Vector3 WreckerSubtractValue(const Vector3&,const Vector3&);

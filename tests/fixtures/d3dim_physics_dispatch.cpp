@@ -1,7 +1,7 @@
 // Validation-only dispatch probes. These do not implement any game provider.
 #if defined(PHYSICS_VIEW) || defined(RENDER_VIEW)
 #ifdef PHYSICS_VIEW
-#include "soultree/SoultreePhysicsObject.h"
+#include "SoultreePhysicsObject.h"
 #define DISPATCH PhysicsDispatch
 #else
 #include "D3DIMSoulTree.h"

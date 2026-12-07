@@ -1,6 +1,6 @@
 # ResourceManager.cpp
 
-`src/reconstructed/ResourceManager.h` / `ResourceManager.cpp`. Evidence:
+`src/krusty2/ResourceManager.h` / `ResourceManager.cpp`. Evidence:
 the `__FILE__` literal `D:\aardvark\VC\krusty2\ResourceManager.cpp`
 (`0x00572b64`; lines 24, 42, 135/139, 387–420, 464–478), RTTI
 `ResourceItem : BaseObject` (vtable `0x00557858`, 0x20 bytes) and the

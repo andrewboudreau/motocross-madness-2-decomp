@@ -1,6 +1,6 @@
 """ProjectPoints 0x004a1a50, strided projective transform (tools/emu_diff.py case).
 
-The body is src/reconstructed/MatrixUtil.cpp's ProjectPoints; the shadow code calls it for
+The body is src/krusty2/MatrixUtil.cpp's ProjectPoints; the shadow code calls it for
 perspective shadows. Each point is divided by its w row
 (fdivr by 1.0) and the three coordinate rows are scaled by that reciprocal, all on the x87
 stack; retail sums each row in its own order (w: (z y) x + t; x: (y z) x + t; y and z:
@@ -9,7 +9,7 @@ strides 12, 16 and 0x20, a zero source stride (destination stride reused), count
 """
 RETAIL_VA = 0x004a1a50
 SYMBOL = '?ProjectPoints@@YAXPAXPBXPBUMatrix4@@HHH@Z'
-SOURCE = 'src/reconstructed/MatrixUtil.cpp'
+SOURCE = 'src/krusty2/MatrixUtil.cpp'
 
 
 def cases(rng, n):

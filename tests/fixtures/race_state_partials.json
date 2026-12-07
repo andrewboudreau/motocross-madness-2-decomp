@@ -2,61 +2,61 @@
   "note": "Whole before/after objects preserve all bytes and relocation destinations under three names except unadmitted CreateRacers offsets538..545: independent XOR EDI/MOV EBX instructions exchange. All full extents retained; see BIKE_RACE_STATE_CONNECTIONS.md. The five KrustyBike.cpp near misses (shared with vehicle_gearbox_partials.json) keep their full extents too. The BikeRaceNearMisses aggregate sample was retired: Create, CreateRacers, NextCameraTarget and WriteRelativePositions are pinned in bikerace.cpp, and AimCamera is exact there.",
   "partials": [
     [
-      "src/reconstructed/bikerace.cpp",
+      "src/krusty2/bikerace.cpp",
       "?NextCameraTarget@BikeRace@@",
       4321744,
       881
     ],
     [
-      "src/reconstructed/bikerace.cpp",
+      "src/krusty2/bikerace.cpp",
       "?WriteRelativePositions@BikeRace@@",
       4329712,
       2940
     ],
     [
-      "src/reconstructed/bikerace.cpp",
+      "src/krusty2/bikerace.cpp",
       "?Create@BikeRace@@",
       4292304,
       6745
     ],
     [
-      "src/reconstructed/bikerace.cpp",
+      "src/krusty2/bikerace.cpp",
       "?CreateRacers@BikeRace@@",
       4299120,
       13428
     ],
     [
-      "src/krusty2/vehicle/KrustyBike.cpp",
+      "src/krusty2/KrustyBike.cpp",
       "IsSpeedGainBelowLimit@KrustyBike",
       4790688,
       229
     ],
     [
-      "src/krusty2/vehicle/KrustyBike.cpp",
+      "src/krusty2/KrustyBike.cpp",
       "FindPlacement@KrustyBike",
       4791568,
       1296
     ],
     [
-      "src/krusty2/vehicle/KrustyBike.cpp",
+      "src/krusty2/KrustyBike.cpp",
       "SendStateDelta@KrustyBike",
       4795088,
       2315
     ],
     [
-      "src/krusty2/vehicle/KrustyBike.cpp",
+      "src/krusty2/KrustyBike.cpp",
       "InterpolateNetworkState@KrustyBike",
       4798048,
       8545
     ],
     [
-      "src/krusty2/vehicle/KrustyBike.cpp",
+      "src/krusty2/KrustyBike.cpp",
       "UpdateRiderPose@KrustyBike",
       4779680,
       2920
     ],
     [
-      "src/krusty2/vehicle/KrustyBike.cpp",
+      "src/krusty2/KrustyBike.cpp",
       "SelectRiderPose@KrustyBike",
       4776928,
       2744

@@ -20,10 +20,10 @@ from test_collision_point_consumers import definition
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCES = (
-    'src/reconstructed/cubedraw.cpp',
-    'src/reconstructed/FollowCam.cpp',
-    'src/reconstructed/TrackOverlay.cpp',
-    'src/krusty2/visibility/VisibilityQuadTree.cpp',
+    'src/krusty2/cubedraw.cpp',
+    'src/krusty2/FollowCam.cpp',
+    'src/krusty2/TrackOverlay.cpp',
+    'src/krusty2/VisibilityQuadTree.cpp',
 )
 PROVIDER = SOURCES[-1]
 FILENAMES = SOURCES
@@ -155,14 +155,14 @@ class VisibilityConnectionsTests(unittest.TestCase):
                 path = out/(name + '.obj')
                 result = subprocess.run([sys.executable, str(ROOT/'tools/compile.py'), str(source),
                     '-o', str(path), '--vc6-root', str(compiler), '--profile', 'vc6_o2_mt',
-                    '--include', str(ROOT/'src/krusty2'), '--include', str(ROOT/'src/reconstructed')],
+                    '--include', str(ROOT/'src/krusty2')],
                     cwd=ROOT, capture_output=True, text=True, encoding='latin1',
                     env={**os.environ, 'PYTHONPATH': str(ROOT)})
                 self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
                 return path, CoffObject(path)
             objects = {}
-            for index, source in enumerate(SOURCES + ('src/reconstructed/Camera.cpp',
-                    'src/reconstructed/PCCamera.cpp', 'src/reconstructed/RenderTarget.cpp')):
+            for index, source in enumerate(SOURCES + ('src/krusty2/Camera.cpp',
+                    'src/krusty2/PCCamera.cpp', 'src/krusty2/RenderTarget.cpp')):
                 _, obj = compile_source(ROOT/source, 'full%d' % index)
                 objects[source] = obj
                 if source in pins['objects']:
@@ -187,12 +187,12 @@ class VisibilityConnectionsTests(unittest.TestCase):
                 self.assertTrue(report['strict_exact'], report)
                 strict += 1
             for source, symbol, va, size in [
-                ('src/reconstructed/Camera.cpp', '??0Camera@@', 0x42e340, 402),
-                ('src/reconstructed/Camera.cpp', '?SetViewport@Camera', 0x42f190, 114),
-                ('src/reconstructed/PCCamera.cpp', '??0PCCamera', 0x4bed80, 25),
-                ('src/reconstructed/RenderTarget.cpp', '?SetCamera@RenderTarget', 0x4e8cf0, 49),
+                ('src/krusty2/Camera.cpp', '??0Camera@@', 0x42e340, 402),
+                ('src/krusty2/Camera.cpp', '?SetViewport@Camera', 0x42f190, 114),
+                ('src/krusty2/PCCamera.cpp', '??0PCCamera', 0x4bed80, 25),
+                ('src/krusty2/RenderTarget.cpp', '?SetCamera@RenderTarget', 0x4e8cf0, 49),
             ]:
-                bindings = 'src/reconstructed/Camera.bindings.json' if 'PCCamera' in source else str(Path(source).with_suffix('.bindings.json'))
+                bindings = 'src/krusty2/Camera.bindings.json' if 'PCCamera' in source else str(Path(source).with_suffix('.bindings.json'))
                 report = compare(pe, objects[source], symbol, va, size, ROOT/bindings)
                 self.assertTrue(report['strict_exact'], report)
                 strict += 1
@@ -209,7 +209,7 @@ class VisibilityConnectionsTests(unittest.TestCase):
             self.assertEqual(observed_sites, sites)
             extracted = out/'visibility.cpp'
             source = (ROOT/PROVIDER).read_text()
-            extracted.write_text('#include "visibility/VisibilityQuadTree.h"\n#include "Camera.h"\n' +
+            extracted.write_text('#include "VisibilityQuadTree.h"\n#include "Camera.h"\n' +
                 '\n'.join(definition(source, 'VisibilityClipper::' + name) for name, _, _ in METHODS))
             provider_path, provider = compile_source(extracted, 'provider')
             for name, va, size in METHODS:

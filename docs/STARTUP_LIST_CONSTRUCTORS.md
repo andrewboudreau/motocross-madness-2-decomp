@@ -1,6 +1,6 @@
 # Startup list constructors
 
-`src/reconstructed/StartupListConstructors.cpp` supplies two ordinary out-of-line
+`src/krusty2/StartupListConstructors.cpp` supplies two ordinary out-of-line
 constructors already declared by the parser and drive-list interfaces. Authentic
 VC6 SP3 `vc6_o2_mt` reproduces their complete retail bodies:
 

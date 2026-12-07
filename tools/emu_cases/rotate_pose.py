@@ -10,7 +10,7 @@ import struct
 
 RETAIL_VA = 0x004a7dc0
 SYMBOL = '?RotatePose@@YAXPAUCharacterPose@@0UVec3@@M@Z'
-SOURCE = 'src/krusty2/motion/Motnctrl.cpp'
+SOURCE = 'src/krusty2/Motnctrl.cpp'
 
 
 def random_pose(rng):

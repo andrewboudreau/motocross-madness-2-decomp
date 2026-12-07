@@ -10,7 +10,7 @@ linker alias or replacement object layout is introduced.
 | SoultreePhysicsBaseObject::RunSteps | `0x5030d6` | UpdateCollisionPointWorldPositions, `0x43aff0` | 88 |
 | Vehicle slot 49 | `0x52ae13` | UpdateCollisionPointWorldPositions, `0x43aff0` | 88 |
 
-Both providers already exist in `src/krusty2/collision/CollisionPoint.cpp` and
+Both providers already exist in `src/krusty2/CollisionPoint.cpp` and
 remain complete strict matches. `CollisionPoint.h` now declares the existing
 free function. The two callers include that header after their existing
 includes. Source ownership is unchanged. The reduced SoultreeContact and

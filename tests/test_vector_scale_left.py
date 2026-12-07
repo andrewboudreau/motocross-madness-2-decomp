@@ -14,8 +14,8 @@ from mcm2tool.toolchain import find_child_ci, find_vc6_bin, infer_vc98_root
 from tools.match import compare
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCE = 'src/reconstructed/VectorScaleLeft.cpp'
-CALLER = 'src/krusty2/bvh/BoundingBoxTreeQuery.cpp'
+SOURCE = 'src/krusty2/VectorScaleLeft.cpp'
+CALLER = 'src/krusty2/BoundingBoxTreeQuery.cpp'
 FIXTURE = 'tests/fixtures/vector_scale_left_compare.cpp'
 SYMBOL = '?Vec3ScaleLeft@@YA?AUVec3@@MABU1@@Z'
 CAPSULE = '?CapsuleTreeQuery@@YAHPBUVec3@@MMPAUQueryTreeNode@@PBUMatrix4@@H@Z'

@@ -1,6 +1,6 @@
 # Scene reader callbacks
 
-`src/reconstructed/SceneCallbacks.cpp` supplies six previously missing symbols
+`src/krusty2/SceneCallbacks.cpp` supplies six previously missing symbols
 used by the existing Scene readers. Every definition is an ordinary empty C++
 body compiled with authentic VC6 SP3 and the normal `vc6_o2_mt` profile. Each
 emitted function matches its complete three-byte retail body, including stack

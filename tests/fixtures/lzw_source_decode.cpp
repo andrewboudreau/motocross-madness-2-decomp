@@ -3,8 +3,8 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include "../../src/reconstructed/Lzw.h"
-#include "../../src/reconstructed/MemTag.h"
+#include "../../src/krusty2/Lzw.h"
+#include "../../src/krusty2/MemTag.h"
 
 struct LzwDictionaryEntry { int codeValue; unsigned int parentCode; char character; };
 extern unsigned int g_lzwNextCode;

@@ -10,7 +10,7 @@ under a second.
 ```bash
 PYTHONPATH=. python tools/style_lint.py              # the check static_check runs
 PYTHONPATH=. python tools/style_lint.py --summary    # totals per rule beside the baseline
-PYTHONPATH=. python tools/style_lint.py --file src/reconstructed/FollowRacer.cpp
+PYTHONPATH=. python tools/style_lint.py --file src/krusty2/FollowRacer.cpp
 PYTHONPATH=. python tools/style_lint.py --update     # lock lower counts in after a cleanup
 ```
 

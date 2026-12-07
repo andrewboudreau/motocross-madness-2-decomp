@@ -78,7 +78,7 @@ RELAXATION_VERDICT = {'names': 'NAME-ONLY', 'bss': 'BSS-ORDER', 'comdat': 'COMDA
 SEARCH = ((), ('names',), ('bss',), ('names', 'bss'), ('comdat',), ('names', 'comdat'),
           ('bss', 'comdat'), ('names', 'bss', 'comdat'))
 COPY_ROOTS = ('src', 'samples', 'tests/fixtures', 'config')
-DEFAULT_INCLUDES = ['src/krusty2', 'src/reconstructed']
+DEFAULT_INCLUDES = ['src/krusty2', 'src/sdk']
 DEFAULT_PROFILE = 'vc6_o2_mt'
 UNIT_SUFFIXES = frozenset({'.c', '.cpp'})
 

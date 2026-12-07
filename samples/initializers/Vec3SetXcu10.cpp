@@ -2,7 +2,7 @@
 // 0x00577858..0x00577894), the second of the two sets between AuralScape.cpp
 // and Bike.cpp. See Vec3SetXcu6.cpp.
 // Stays a sample for the same reason as Vec3SetXcu6.cpp: position only.
-#include "../../src/reconstructed/MatrixUtil.h"
+#include "../../src/krusty2/MatrixUtil.h"
 
 static const Vector3 kVec3Zero = Vector3(0.0f, 0.0f, 0.0f);   // 0x00577868, $E 0x00404fe0
 static const Vector3 kVec3XAxis = Vector3(1.0f, 0.0f, 0.0f);  // 0x00577878, $E 0x00405030

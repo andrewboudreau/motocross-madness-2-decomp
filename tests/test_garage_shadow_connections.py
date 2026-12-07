@@ -16,9 +16,9 @@ from tools.match import compare
 from tools.run_calibration import CASES
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCES = ('src/reconstructed/krustyui.cpp',
-           'src/krusty2/shadow/ProjectedShadow.cpp', 'src/krusty2/shadow/D3DIMSoultreeShadow.cpp',
-           'src/reconstructed/gameobj.cpp')
+SOURCES = ('src/krusty2/krustyui.cpp',
+           'src/krusty2/ProjectedShadow.cpp', 'src/krusty2/D3DIMSoultreeShadow.cpp',
+           'src/krusty2/gameobj.cpp')
 ROUTES = (
     ('??0ProjectedShadow@@QAE@H@Z', 0x4da570, 331, SOURCES[1]),
     ('??0D3DIMSoultreeShadow@@QAE@H@Z', 0x446840, 67, SOURCES[2]),
@@ -89,8 +89,8 @@ class GarageShadowConnectionsTests(unittest.TestCase):
             texts = {source: (ROOT / source).read_text() for source in SOURCES}
             text = texts[SOURCES[1]]
             vector = text[text.index('struct ShadowConstVec3'):text.index('};', text.index('struct ShadowConstVec3')) + 2]
-            extracted.write_text('#include "shadow/D3DIMSoultreeShadow.h"\n#include "../reconstructed/ShadowCamera.h"\n'
-                                 '#include "../reconstructed/D3DIMSoulTree.h"\n' + vector + '\n' +
+            extracted.write_text('#include "D3DIMSoultreeShadow.h"\n#include "ShadowCamera.h"\n'
+                                 '#include "D3DIMSoulTree.h"\n' + vector + '\n' +
                 function_text(text, 'static inline ShadowVec3 ShadowNormalize(') + '\n' + '\n\n'.join(
                     function_text(texts[source], signature) for signature, _, _, _, source in NATIVE))
             fixture = 'tests/fixtures/garage_shadow_routes.cpp'

@@ -1,7 +1,7 @@
 """UIDialog::RenderPost3D 0x0046f320, where a closing dialog marks itself for release
 (tools/emu_diff.py case).
 
-The linked body is src/reconstructed/gameui.cpp. A dialog that is not paused (bit 2 of +0x25)
+The linked body is src/krusty2/gameui.cpp. A dialog that is not paused (bit 2 of +0x25)
 runs GameObject::RenderPost3D 0x004693a0 (a stub here). A paused dialog with a screen grab
 (+0x7f44) and post-3D controls (+0x7f18) draws the grab through its background (+0x110,
 DrawImage 0x00404480 with the grab region +0x7f48 and copy frames +0x7f4c) or, without
@@ -13,7 +13,7 @@ import random
 
 RETAIL_VA = 0x0046f320
 SYMBOL = '?RenderPost3D@UIDialog@@UAEHXZ'
-SOURCE = 'src/reconstructed/gameui.cpp'
+SOURCE = 'src/krusty2/gameui.cpp'
 FPCWS = (0x027f,)
 GAME_OBJECT_RENDER_POST3D, DRAW_IMAGE = 0x004693a0, 0x00404480
 PROBES = {0x0046f329: 'not paused', 0x0046f36f: 'DrawImage', 0x0046f38a: 'Blit',

@@ -9,7 +9,7 @@ from tools.emu_cases.soultree_set_matrix_in import build_tree, tree_case
 
 RETAIL_VA = 0x004fc050
 SYMBOL = '?SetAxesIn@SoultreeObject@@QAEXPAV1@PBUVec3@@1HH@Z'
-SOURCE = 'src/krusty2/soultree/soultree.cpp'
+SOURCE = 'src/krusty2/soultree.cpp'
 PROBES = {0x004fc133: 'orthogonalize', 0x004fc29d: 'frame == this', 0x004fc2f4: 'frame product', 0x004fc3d6: 'parent branch'}
 
 

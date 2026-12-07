@@ -109,7 +109,7 @@ VirtualRegistry INDEO5 fix.
 
 ## Hardware Direct3D
 
-`PCGame::StartUp` (0x4bfc50, `src/reconstructed/PCGame.cpp`) reads the
+`PCGame::StartUp` (0x4bfc50, `src/krusty2/PCGame.cpp`) reads the
 `Renderer` setting (default `HAL`, hardware Direct3D 7); the display chooser
 (0x4ccd60) falls back to the Blade device when the card's profile under
 `DriverInfo\{driver GUID}` says `DisabledHardware = 1`. Two things kept the

@@ -1,11 +1,11 @@
 {
   "baseline": "Complete old nondebug sections, bytes, flags and relocation destinations under exactly seven primary-vtable method names. Local-label spellings are represented by their defined section and offset; no byte ranges are ignored.",
   "filenames": [
-    "src/krusty2/collision/CollisionObject.cpp",
-    "src/krusty2/motion/D3DIMSoultreeMotnctrl.cpp",
-    "src/krusty2/vehicle/Bike.cpp",
-    "src/krusty2/vehicle/KrustyBike.cpp",
-    "src/krusty2/vehicle/Vehicle.cpp"
+    "src/krusty2/CollisionObject.cpp",
+    "src/krusty2/D3DIMSoultreeMotnctrl.cpp",
+    "src/krusty2/Bike.cpp",
+    "src/krusty2/KrustyBike.cpp",
+    "src/krusty2/Vehicle.cpp"
   ],
   "renames": {
     "?D3DIMObjectVirtualSlot2@D3DIMSoultreeObject@@UAEXXZ": "?LoadHierarchy@D3DIMSoultreeObject@@UAEXPAVFileStream@@@Z",
@@ -17,437 +17,437 @@
     "?D3DIMObjectVirtualSlot8@D3DIMSoultreeObject@@UAEXXZ": "?CopySubtree@D3DIMSoultreeObject@@UAEXPAVSoultreeObject@@0@Z"
   },
   "objects": [
-    "src/krusty2/soultree/SoulTreePhysics.cpp",
-    "src/krusty2/vehicle/Vehicle.cpp",
-    "src/krusty2/vehicle/Bike.cpp",
-    "src/krusty2/vehicle/KrustyBike.cpp",
-    "src/krusty2/collision/CollisionObject.cpp",
-    "src/krusty2/motion/D3DIMSoultreeMotnctrl.cpp"
+    "src/krusty2/SoulTreePhysics.cpp",
+    "src/krusty2/Vehicle.cpp",
+    "src/krusty2/Bike.cpp",
+    "src/krusty2/KrustyBike.cpp",
+    "src/krusty2/CollisionObject.cpp",
+    "src/krusty2/D3DIMSoultreeMotnctrl.cpp"
   ],
   "strict": [
     {
-      "source": "src/reconstructed/D3DIMSoulTree.cpp",
+      "source": "src/krusty2/D3DIMSoulTree.cpp",
       "symbol": "??0D3DIMSoultreeObject@@QAE@H@Z",
       "target_va": "0x0043f160",
       "target_size": 275,
-      "bindings": "src/reconstructed/D3DIMSoulTree.bindings.json"
+      "bindings": "src/krusty2/D3DIMSoulTree.bindings.json"
     },
     {
-      "source": "src/reconstructed/D3DIMSoulTree.cpp",
+      "source": "src/krusty2/D3DIMSoulTree.cpp",
       "symbol": "?LoadHierarchy@D3DIMSoultreeObject@@UAEXPAVFileStream@@@Z",
       "target_va": "0x0043f950",
       "target_size": 1257,
-      "bindings": "src/reconstructed/D3DIMSoulTree.bindings.json"
+      "bindings": "src/krusty2/D3DIMSoulTree.bindings.json"
     },
     {
-      "source": "src/reconstructed/D3DIMSoulTree.cpp",
+      "source": "src/krusty2/D3DIMSoulTree.cpp",
       "symbol": "?LoadHierarchyFromParameters@D3DIMSoultreeObject@@UAEXXZ",
       "target_va": "0x0043fe40",
       "target_size": 543,
-      "bindings": "src/reconstructed/D3DIMSoulTree.bindings.json"
+      "bindings": "src/krusty2/D3DIMSoulTree.bindings.json"
     },
     {
-      "source": "src/reconstructed/D3DIMSoulTree.cpp",
+      "source": "src/krusty2/D3DIMSoulTree.cpp",
       "symbol": "?CreateNode@D3DIMSoultreeObject@@UAEXPAPAVSoultreeObject@@@Z",
       "target_va": "0x004440a0",
       "target_size": 146,
-      "bindings": "src/reconstructed/D3DIMSoulTree.bindings.json"
+      "bindings": "src/krusty2/D3DIMSoulTree.bindings.json"
     },
     {
-      "source": "src/reconstructed/D3DIMSoulTree.cpp",
+      "source": "src/krusty2/D3DIMSoulTree.cpp",
       "symbol": "?UpdateLocalBounds@D3DIMSoultreeObject@@UAEXXZ",
       "target_va": "0x00444140",
       "target_size": 763,
-      "bindings": "src/reconstructed/D3DIMSoulTree.bindings.json"
+      "bindings": "src/krusty2/D3DIMSoulTree.bindings.json"
     },
     {
-      "source": "src/reconstructed/D3DIMSoulTree.cpp",
+      "source": "src/krusty2/D3DIMSoulTree.cpp",
       "symbol": "?ComputeAllBounds@D3DIMSoultreeObject@@QAEXXZ",
       "target_va": "0x00444440",
       "target_size": 116,
-      "bindings": "src/reconstructed/D3DIMSoulTree.bindings.json"
+      "bindings": "src/krusty2/D3DIMSoulTree.bindings.json"
     },
     {
-      "source": "src/reconstructed/D3DIMSoulTree.cpp",
+      "source": "src/krusty2/D3DIMSoulTree.cpp",
       "symbol": "?CloneFrom@D3DIMSoultreeObject@@UAEXPAVSoultreeObject@@@Z",
       "target_va": "0x00444560",
       "target_size": 1234,
-      "bindings": "src/reconstructed/D3DIMSoulTree.bindings.json"
+      "bindings": "src/krusty2/D3DIMSoulTree.bindings.json"
     },
     {
-      "source": "src/reconstructed/D3DIMSoulTree.cpp",
+      "source": "src/krusty2/D3DIMSoulTree.cpp",
       "symbol": "?CopySubtree@D3DIMSoultreeObject@@UAEXPAVSoultreeObject@@0@Z",
       "target_va": "0x00444b60",
       "target_size": 263,
-      "bindings": "src/reconstructed/D3DIMSoulTree.bindings.json"
+      "bindings": "src/krusty2/D3DIMSoulTree.bindings.json"
     },
     {
-      "source": "src/reconstructed/D3DIMSoulTree.cpp",
+      "source": "src/krusty2/D3DIMSoulTree.cpp",
       "symbol": "?ResetLocalMatrices@D3DIMSoultreeObject@@UAEXXZ",
       "target_va": "0x004450c0",
       "target_size": 280,
-      "bindings": "src/reconstructed/D3DIMSoulTree.bindings.json"
+      "bindings": "src/krusty2/D3DIMSoulTree.bindings.json"
     },
     {
-      "source": "src/krusty2/soultree/SoulTreePhysics.cpp",
+      "source": "src/krusty2/SoulTreePhysics.cpp",
       "symbol": "?UpdateMass@SoultreePhysicsBaseObject@@UAEXM@Z",
       "target_va": "0x005008d0",
       "target_size": 54,
-      "bindings": "src/krusty2/soultree/SoulTreePhysics.bindings.json"
+      "bindings": "src/krusty2/SoulTreePhysics.bindings.json"
     },
     {
-      "source": "src/krusty2/soultree/SoulTreePhysics.cpp",
+      "source": "src/krusty2/SoulTreePhysics.cpp",
       "symbol": "?ResetDynamicState@SoultreePhysicsBaseObject@@UAEXM@Z",
       "target_va": "0x00500910",
       "target_size": 399,
-      "bindings": "src/krusty2/soultree/SoulTreePhysics.bindings.json"
+      "bindings": "src/krusty2/SoulTreePhysics.bindings.json"
     },
     {
-      "source": "src/krusty2/soultree/SoulTreePhysics.cpp",
+      "source": "src/krusty2/SoulTreePhysics.cpp",
       "symbol": "??0SoultreePhysicsBaseObject@@QAE@H@Z",
       "target_va": "0x00500aa0",
       "target_size": 348,
-      "bindings": "src/krusty2/soultree/SoulTreePhysics.bindings.json"
+      "bindings": "src/krusty2/SoulTreePhysics.bindings.json"
     },
     {
-      "source": "src/krusty2/soultree/SoulTreePhysics.cpp",
+      "source": "src/krusty2/SoulTreePhysics.cpp",
       "symbol": "?SoultreeCollisionCallback@@YAXPAVCollisionObject@@0@Z",
       "target_va": "0x00500c00",
       "target_size": 35,
-      "bindings": "src/krusty2/soultree/SoulTreePhysics.bindings.json"
+      "bindings": "src/krusty2/SoulTreePhysics.bindings.json"
     },
     {
-      "source": "src/krusty2/soultree/SoulTreePhysics.cpp",
+      "source": "src/krusty2/SoulTreePhysics.cpp",
       "symbol": "?SoultreeStaticCollisionCallback@@YAXPAVCollisionObject@@0@Z",
       "target_va": "0x00500c30",
       "target_size": 25,
-      "bindings": "src/krusty2/soultree/SoulTreePhysics.bindings.json"
+      "bindings": "src/krusty2/SoulTreePhysics.bindings.json"
     },
     {
-      "source": "src/krusty2/soultree/SoulTreePhysics.cpp",
+      "source": "src/krusty2/SoulTreePhysics.cpp",
       "symbol": "?InitializePhysics@SoultreePhysicsBaseObject@@UAEPAVGameObject@@HHUVec3@@00PAX1MHHPAVScene@@MHMMMHHEH@Z",
       "target_va": "0x00500c50",
       "target_size": 1500,
-      "bindings": "src/krusty2/soultree/SoulTreePhysics.bindings.json"
+      "bindings": "src/krusty2/SoulTreePhysics.bindings.json"
     },
     {
-      "source": "src/krusty2/soultree/SoulTreePhysics.cpp",
+      "source": "src/krusty2/SoulTreePhysics.cpp",
       "symbol": "?InstallCollisionCallbacks@SoultreePhysicsBaseObject@@QAEXXZ",
       "target_va": "0x00501230",
       "target_size": 33,
-      "bindings": "src/krusty2/soultree/SoulTreePhysics.bindings.json"
+      "bindings": "src/krusty2/SoulTreePhysics.bindings.json"
     },
     {
-      "source": "src/krusty2/soultree/SoulTreePhysics.cpp",
+      "source": "src/krusty2/SoulTreePhysics.cpp",
       "symbol": "??1SoultreePhysicsBaseObject@@UAE@XZ",
       "target_va": "0x00501260",
       "target_size": 164,
-      "bindings": "src/krusty2/soultree/SoulTreePhysics.bindings.json"
+      "bindings": "src/krusty2/SoulTreePhysics.bindings.json"
     },
     {
-      "source": "src/krusty2/soultree/SoulTreePhysics.cpp",
+      "source": "src/krusty2/SoulTreePhysics.cpp",
       "symbol": "?ApplyStaticContactImpulse@SoultreePhysicsBaseObject@@UAEXPBUVec3@@000HHPAM@Z",
       "target_va": "0x00501310",
       "target_size": 185,
-      "bindings": "src/krusty2/soultree/SoulTreePhysics.bindings.json"
+      "bindings": "src/krusty2/SoulTreePhysics.bindings.json"
     },
     {
-      "source": "src/krusty2/soultree/SoulTreePhysics.cpp",
+      "source": "src/krusty2/SoulTreePhysics.cpp",
       "symbol": "?ApplyBodyContactImpulse@SoultreePhysicsBaseObject@@UAEXPBUVec3@@PAU2@00HMH00011HPAMM@Z",
       "target_va": "0x005013d0",
       "target_size": 473,
-      "bindings": "src/krusty2/soultree/SoulTreePhysics.bindings.json"
+      "bindings": "src/krusty2/SoulTreePhysics.bindings.json"
     },
     {
-      "source": "src/krusty2/soultree/SoulTreePhysics.cpp",
+      "source": "src/krusty2/SoulTreePhysics.cpp",
       "symbol": "?ApplyCollisionEvent@SoultreePhysicsBaseObject@@UAEXHHPAX@Z",
       "target_va": "0x00501600",
       "target_size": 925,
-      "bindings": "src/krusty2/soultree/SoulTreePhysics.bindings.json"
+      "bindings": "src/krusty2/SoulTreePhysics.bindings.json"
     },
     {
-      "source": "src/krusty2/soultree/SoulTreePhysics.cpp",
+      "source": "src/krusty2/SoulTreePhysics.cpp",
       "symbol": "?ApplyPendingRespawn@SoultreePhysicsBaseObject@@UAEHM@Z",
       "target_va": "0x005019a0",
       "target_size": 63,
-      "bindings": "src/krusty2/soultree/SoulTreePhysics.bindings.json"
+      "bindings": "src/krusty2/SoulTreePhysics.bindings.json"
     },
     {
-      "source": "src/krusty2/soultree/SoulTreePhysics.cpp",
+      "source": "src/krusty2/SoulTreePhysics.cpp",
       "symbol": "?DistributeContactForce@SoultreePhysicsBaseObject@@UAEXPBUVec3@@@Z",
       "target_va": "0x005019e0",
       "target_size": 485,
-      "bindings": "src/krusty2/soultree/SoulTreePhysics.bindings.json"
+      "bindings": "src/krusty2/SoulTreePhysics.bindings.json"
     },
     {
-      "source": "src/krusty2/soultree/SoulTreePhysics.cpp",
+      "source": "src/krusty2/SoulTreePhysics.cpp",
       "symbol": "?UpdateLocalCenterOfMass@SoultreePhysicsBaseObject@@UAEXXZ",
       "target_va": "0x00501bd0",
       "target_size": 76,
-      "bindings": "src/krusty2/soultree/SoulTreePhysics.bindings.json"
+      "bindings": "src/krusty2/SoulTreePhysics.bindings.json"
     },
     {
-      "source": "src/krusty2/soultree/SoulTreePhysics.cpp",
+      "source": "src/krusty2/SoulTreePhysics.cpp",
       "symbol": "?ResetToPlacement@SoultreePhysicsBaseObject@@UAEHPBUVec3@@000HM@Z",
       "target_va": "0x00501c20",
       "target_size": 186,
-      "bindings": "src/krusty2/soultree/SoulTreePhysics.bindings.json"
+      "bindings": "src/krusty2/SoulTreePhysics.bindings.json"
     },
     {
-      "source": "src/krusty2/soultree/SoulTreePhysics.cpp",
+      "source": "src/krusty2/SoulTreePhysics.cpp",
       "symbol": "?ComputeFrameSteps@SoultreePhysicsBaseObject@@UAEXMPAH@Z",
       "target_va": "0x00501ce0",
       "target_size": 187,
-      "bindings": "src/krusty2/soultree/SoulTreePhysics.bindings.json"
+      "bindings": "src/krusty2/SoulTreePhysics.bindings.json"
     },
     {
-      "source": "src/krusty2/soultree/SoulTreePhysics.cpp",
+      "source": "src/krusty2/SoulTreePhysics.cpp",
       "symbol": "?FindPlacement@SoultreePhysicsBaseObject@@UAEHHPAUVec3@@00PAH@Z",
       "target_va": "0x00501da0",
       "target_size": 105,
-      "bindings": "src/krusty2/soultree/SoulTreePhysics.bindings.json"
+      "bindings": "src/krusty2/SoulTreePhysics.bindings.json"
     },
     {
-      "source": "src/krusty2/soultree/SoulTreePhysics.cpp",
+      "source": "src/krusty2/SoulTreePhysics.cpp",
       "symbol": "?UpdateContactStates@SoultreePhysicsBaseObject@@UAEXXZ",
       "target_va": "0x00501e10",
       "target_size": 127,
-      "bindings": "src/krusty2/soultree/SoulTreePhysics.bindings.json"
+      "bindings": "src/krusty2/SoulTreePhysics.bindings.json"
     },
     {
-      "source": "src/krusty2/soultree/SoulTreePhysics.cpp",
+      "source": "src/krusty2/SoulTreePhysics.cpp",
       "symbol": "?IntegrateMotion@SoultreePhysicsBaseObject@@UAEXPAUVec3@@PBU2@1@Z",
       "target_va": "0x00502080",
       "target_size": 373,
-      "bindings": "src/krusty2/soultree/SoulTreePhysics.bindings.json"
+      "bindings": "src/krusty2/SoulTreePhysics.bindings.json"
     },
     {
-      "source": "src/krusty2/soultree/SoulTreePhysics.cpp",
+      "source": "src/krusty2/SoulTreePhysics.cpp",
       "symbol": "?ApplyWorldTorque@SoultreePhysicsBaseObject@@UAEXPBUVec3@@PAU2@@Z",
       "target_va": "0x00502200",
       "target_size": 174,
-      "bindings": "src/krusty2/soultree/SoulTreePhysics.bindings.json"
+      "bindings": "src/krusty2/SoulTreePhysics.bindings.json"
     },
     {
-      "source": "src/krusty2/soultree/SoulTreePhysics.cpp",
+      "source": "src/krusty2/SoulTreePhysics.cpp",
       "symbol": "?LocalTorqueToAngularAcceleration@SoultreePhysicsBaseObject@@UAE?AUVec3@@PBU2@@Z",
       "target_va": "0x005022b0",
       "target_size": 127,
-      "bindings": "src/krusty2/soultree/SoulTreePhysics.bindings.json"
+      "bindings": "src/krusty2/SoulTreePhysics.bindings.json"
     },
     {
-      "source": "src/krusty2/soultree/SoulTreePhysics.cpp",
+      "source": "src/krusty2/SoulTreePhysics.cpp",
       "symbol": "?AverageAttachmentPosition@SoultreePhysicsBaseObject@@UAE?AUVec3@@XZ",
       "target_va": "0x00502330",
       "target_size": 239,
-      "bindings": "src/krusty2/soultree/SoulTreePhysics.bindings.json"
+      "bindings": "src/krusty2/SoulTreePhysics.bindings.json"
     },
     {
-      "source": "src/krusty2/soultree/SoulTreePhysics.cpp",
+      "source": "src/krusty2/SoulTreePhysics.cpp",
       "symbol": "?UpdateContactEffect@SoultreePhysicsBaseObject@@UAEXPAVSoultreeAttachment@@@Z",
       "target_va": "0x00502420",
       "target_size": 193,
-      "bindings": "src/krusty2/soultree/SoulTreePhysics.bindings.json"
+      "bindings": "src/krusty2/SoulTreePhysics.bindings.json"
     },
     {
-      "source": "src/krusty2/soultree/SoulTreePhysics.cpp",
+      "source": "src/krusty2/SoulTreePhysics.cpp",
       "symbol": "?UpdateAttachmentEffects@SoultreePhysicsBaseObject@@UAEXXZ",
       "target_va": "0x005024f0",
       "target_size": 1116,
-      "bindings": "src/krusty2/soultree/SoulTreePhysics.bindings.json"
+      "bindings": "src/krusty2/SoulTreePhysics.bindings.json"
     },
     {
-      "source": "src/krusty2/soultree/SoulTreePhysics.cpp",
+      "source": "src/krusty2/SoulTreePhysics.cpp",
       "symbol": "?ResolveSubstepCollisions@SoultreePhysicsBaseObject@@UAEHH@Z",
       "target_va": "0x00502950",
       "target_size": 120,
-      "bindings": "src/krusty2/soultree/SoulTreePhysics.bindings.json"
+      "bindings": "src/krusty2/SoulTreePhysics.bindings.json"
     },
     {
-      "source": "src/krusty2/soultree/SoulTreePhysics.cpp",
+      "source": "src/krusty2/SoulTreePhysics.cpp",
       "symbol": "?SaveBodyOrientation@SoultreePhysicsBaseObject@@UAEXH@Z",
       "target_va": "0x005029d0",
       "target_size": 103,
-      "bindings": "src/krusty2/soultree/SoulTreePhysics.bindings.json"
+      "bindings": "src/krusty2/SoulTreePhysics.bindings.json"
     },
     {
-      "source": "src/krusty2/soultree/SoulTreePhysics.cpp",
+      "source": "src/krusty2/SoulTreePhysics.cpp",
       "symbol": "?AddAttachment@SoultreePhysicsBaseObject@@UAEPAVSoultreeAttachment@@HPAXPAVSoultreeAttachTarget@@PBUVec3@@@Z",
       "target_va": "0x00502a40",
       "target_size": 272,
-      "bindings": "src/krusty2/soultree/SoulTreePhysics.bindings.json"
+      "bindings": "src/krusty2/SoulTreePhysics.bindings.json"
     },
     {
-      "source": "src/krusty2/soultree/SoulTreePhysics.cpp",
+      "source": "src/krusty2/SoulTreePhysics.cpp",
       "symbol": "_$E2",
       "target_va": "0x00502b50",
       "target_size": 5,
-      "bindings": "src/krusty2/soultree/SoulTreePhysics.bindings.json"
+      "bindings": "src/krusty2/SoulTreePhysics.bindings.json"
     },
     {
-      "source": "src/krusty2/soultree/SoulTreePhysics.cpp",
+      "source": "src/krusty2/SoulTreePhysics.cpp",
       "symbol": "_$E1",
       "target_va": "0x00502b60",
       "target_size": 60,
-      "bindings": "src/krusty2/soultree/SoulTreePhysics.bindings.json"
+      "bindings": "src/krusty2/SoulTreePhysics.bindings.json"
     },
     {
-      "source": "src/krusty2/soultree/SoulTreePhysics.cpp",
+      "source": "src/krusty2/SoulTreePhysics.cpp",
       "symbol": "_$E5",
       "target_va": "0x00502ba0",
       "target_size": 5,
-      "bindings": "src/krusty2/soultree/SoulTreePhysics.bindings.json"
+      "bindings": "src/krusty2/SoulTreePhysics.bindings.json"
     },
     {
-      "source": "src/krusty2/soultree/SoulTreePhysics.cpp",
+      "source": "src/krusty2/SoulTreePhysics.cpp",
       "symbol": "_$E4",
       "target_va": "0x00502bb0",
       "target_size": 60,
-      "bindings": "src/krusty2/soultree/SoulTreePhysics.bindings.json"
+      "bindings": "src/krusty2/SoulTreePhysics.bindings.json"
     },
     {
-      "source": "src/krusty2/soultree/SoulTreePhysics.cpp",
+      "source": "src/krusty2/SoulTreePhysics.cpp",
       "symbol": "_$E8",
       "target_va": "0x00502bf0",
       "target_size": 5,
-      "bindings": "src/krusty2/soultree/SoulTreePhysics.bindings.json"
+      "bindings": "src/krusty2/SoulTreePhysics.bindings.json"
     },
     {
-      "source": "src/krusty2/soultree/SoulTreePhysics.cpp",
+      "source": "src/krusty2/SoulTreePhysics.cpp",
       "symbol": "_$E7",
       "target_va": "0x00502c00",
       "target_size": 60,
-      "bindings": "src/krusty2/soultree/SoulTreePhysics.bindings.json"
+      "bindings": "src/krusty2/SoulTreePhysics.bindings.json"
     },
     {
-      "source": "src/krusty2/soultree/SoulTreePhysics.cpp",
+      "source": "src/krusty2/SoulTreePhysics.cpp",
       "symbol": "?UpdateRestState@SoultreePhysicsBaseObject@@QAEXXZ",
       "target_va": "0x00502c40",
       "target_size": 632,
-      "bindings": "src/krusty2/soultree/SoulTreePhysics.bindings.json"
+      "bindings": "src/krusty2/SoulTreePhysics.bindings.json"
     },
     {
-      "source": "src/krusty2/soultree/SoulTreePhysics.cpp",
+      "source": "src/krusty2/SoulTreePhysics.cpp",
       "symbol": "_$E11",
       "target_va": "0x00502ec0",
       "target_size": 5,
-      "bindings": "src/krusty2/soultree/SoulTreePhysics.bindings.json"
+      "bindings": "src/krusty2/SoulTreePhysics.bindings.json"
     },
     {
-      "source": "src/krusty2/soultree/SoulTreePhysics.cpp",
+      "source": "src/krusty2/SoulTreePhysics.cpp",
       "symbol": "_$E10",
       "target_va": "0x00502ed0",
       "target_size": 60,
-      "bindings": "src/krusty2/soultree/SoulTreePhysics.bindings.json"
+      "bindings": "src/krusty2/SoulTreePhysics.bindings.json"
     },
     {
-      "source": "src/krusty2/soultree/SoulTreePhysics.cpp",
+      "source": "src/krusty2/SoulTreePhysics.cpp",
       "symbol": "?ClearContactEffectFlags@SoultreePhysicsBaseObject@@UAEXXZ",
       "target_va": "0x00502f10",
       "target_size": 76,
-      "bindings": "src/krusty2/soultree/SoulTreePhysics.bindings.json"
+      "bindings": "src/krusty2/SoulTreePhysics.bindings.json"
     },
     {
-      "source": "src/krusty2/soultree/SoulTreePhysics.cpp",
+      "source": "src/krusty2/SoulTreePhysics.cpp",
       "symbol": "?Tick@SoultreePhysicsBaseObject@@UAEHM@Z",
       "target_va": "0x005036f0",
       "target_size": 202,
-      "bindings": "src/krusty2/soultree/SoulTreePhysics.bindings.json"
+      "bindings": "src/krusty2/SoulTreePhysics.bindings.json"
     },
     {
-      "source": "src/krusty2/soultree/SoulTreePhysics.cpp",
+      "source": "src/krusty2/SoulTreePhysics.cpp",
       "symbol": "??_ESoultreePhysicsBaseObject@@$4PPPPPPPM@A@AEPAXI@Z",
       "target_va": "0x00504280",
       "target_size": 8,
-      "bindings": "src/krusty2/soultree/SoulTreePhysics.bindings.json"
+      "bindings": "src/krusty2/SoulTreePhysics.bindings.json"
     },
     {
-      "source": "src/krusty2/soultree/SoulTreePhysics.cpp",
+      "source": "src/krusty2/SoulTreePhysics.cpp",
       "symbol": "??_GSoultreePhysicsBaseObject@@UAEPAXI@Z",
       "target_va": "0x00504290",
       "target_size": 51,
-      "bindings": "src/krusty2/soultree/SoulTreePhysics.bindings.json"
+      "bindings": "src/krusty2/SoulTreePhysics.bindings.json"
     },
     {
-      "source": "src/krusty2/soultree/SoulTreePhysics.cpp",
+      "source": "src/krusty2/SoulTreePhysics.cpp",
       "symbol": "?Tick@SoultreePhysicsBaseObject@@$4PPPPPPPM@A@AEHM@Z",
       "target_va": "0x005042d0",
       "target_size": 8,
-      "bindings": "src/krusty2/soultree/SoulTreePhysics.bindings.json"
+      "bindings": "src/krusty2/SoulTreePhysics.bindings.json"
     },
     {
-      "source": "src/krusty2/soultree/SoulTreePhysics.cpp",
+      "source": "src/krusty2/SoulTreePhysics.cpp",
       "symbol": "??0SoultreePhysicsObject@@QAE@H@Z",
       "target_va": "0x005037c0",
       "target_size": 194,
-      "bindings": "src/krusty2/soultree/SoulTreePhysics.bindings.json"
+      "bindings": "src/krusty2/SoulTreePhysics.bindings.json"
     },
     {
-      "source": "src/krusty2/soultree/SoulTreePhysics.cpp",
+      "source": "src/krusty2/SoulTreePhysics.cpp",
       "symbol": "??1SoultreePhysicsObject@@UAE@XZ",
       "target_va": "0x005038d0",
       "target_size": 156,
-      "bindings": "src/krusty2/soultree/SoulTreePhysics.bindings.json"
+      "bindings": "src/krusty2/SoulTreePhysics.bindings.json"
     },
     {
-      "source": "src/krusty2/soultree/SoulTreePhysics.cpp",
+      "source": "src/krusty2/SoulTreePhysics.cpp",
       "symbol": "??_GSoultreePhysicsObject@@UAEPAXI@Z",
       "target_va": "0x00503890",
       "target_size": 51,
-      "bindings": "src/krusty2/soultree/SoulTreePhysics.bindings.json"
+      "bindings": "src/krusty2/SoulTreePhysics.bindings.json"
     },
     {
-      "source": "src/krusty2/soultree/SoulTreePhysics.cpp",
+      "source": "src/krusty2/SoulTreePhysics.cpp",
       "symbol": "?Tick@SoultreePhysicsObject@@UAEHM@Z",
       "target_va": "0x00503c50",
       "target_size": 30,
-      "bindings": "src/krusty2/soultree/SoulTreePhysics.bindings.json"
+      "bindings": "src/krusty2/SoulTreePhysics.bindings.json"
     },
     {
-      "source": "src/krusty2/soultree/SoulTreePhysics.cpp",
+      "source": "src/krusty2/SoulTreePhysics.cpp",
       "symbol": "??_ESoultreePhysicsObject@@$4PPPPPPPM@CNA@AEPAXI@Z",
       "target_va": "0x00504260",
       "target_size": 14,
-      "bindings": "src/krusty2/soultree/SoulTreePhysics.bindings.json"
+      "bindings": "src/krusty2/SoulTreePhysics.bindings.json"
     },
     {
-      "source": "src/krusty2/soultree/SoulTreePhysics.cpp",
+      "source": "src/krusty2/SoulTreePhysics.cpp",
       "symbol": "?Tick@SoultreePhysicsObject@@$4PPPPPPPM@CNA@AEHM@Z",
       "target_va": "0x00504270",
       "target_size": 14,
-      "bindings": "src/krusty2/soultree/SoulTreePhysics.bindings.json"
+      "bindings": "src/krusty2/SoulTreePhysics.bindings.json"
     },
     {
-      "source": "src/krusty2/soultree/SoulTreePhysics.cpp",
+      "source": "src/krusty2/SoulTreePhysics.cpp",
       "symbol": "?RunSteps@SoultreePhysicsBaseObject@@QAEXHHH@Z",
       "target_va": "0x00502f60",
       "target_size": 1921,
-      "bindings": "src/krusty2/soultree/SoulTreePhysics.bindings.json"
+      "bindings": "src/krusty2/SoulTreePhysics.bindings.json"
     },
     {
-      "source": "src/krusty2/soultree/SoulTreePhysics.cpp",
+      "source": "src/krusty2/SoulTreePhysics.cpp",
       "symbol": "?LoadPhysicsModel@SoultreePhysicsObject@@UAEPAVGameObject@@HPBDPBVLightManager@@PBUTextureContext@@UVec3@@33PAX4MHHPAVScene@@MHMMMHHEH@Z",
       "target_va": "0x00503970",
       "target_size": 724,
-      "bindings": "src/krusty2/soultree/SoulTreePhysics.bindings.json"
+      "bindings": "src/krusty2/SoulTreePhysics.bindings.json"
     },
     {
-      "source": "src/krusty2/soultree/SoulTreePhysics.cpp",
+      "source": "src/krusty2/SoulTreePhysics.cpp",
       "symbol": "?LoadPhysicsModel@SoultreePhysicsCharacter@@UAEPAVGameObject@@HHPBDPBVLightManager@@PBUTextureContext@@UVec3@@33PAX4MHHPAVScene@@MHMMHEH@Z",
       "target_va": "0x00503de0",
       "target_size": 731,
-      "bindings": "src/krusty2/soultree/SoulTreePhysics.bindings.json"
+      "bindings": "src/krusty2/SoulTreePhysics.bindings.json"
     }
   ],
   "partials": [
     [
-      "src/krusty2/soultree/SoulTreePhysics.cpp",
+      "src/krusty2/SoulTreePhysics.cpp",
       "?ResolveContactImpulse@@YAXMMPAVSoultreeObject@@",
       5243424,
       639
     ],
     [
-      "src/krusty2/soultree/SoulTreePhysics.cpp",
+      "src/krusty2/SoulTreePhysics.cpp",
       "AccumulateContactForces@SoultreePhysicsBaseObject",
       5250704,
       483

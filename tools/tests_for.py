@@ -47,7 +47,7 @@ sys.path.insert(0, str(ROOT))
 from mcm2tool.include_graph import IncludeGraph, is_source, reaching, tree_files  # noqa: E402
 
 SOURCE_ROOTS = ('src', 'samples', 'tests/fixtures')
-DEFAULT_INCLUDES = ('src/krusty2', 'src/reconstructed')
+DEFAULT_INCLUDES = ('src/krusty2', 'src/sdk')
 EMU_TEST = 'tests/test_emu_diff.py'
 REGISTRY = 'tests/pins.json'
 # A run of file-name characters; a path's components are separate runs.

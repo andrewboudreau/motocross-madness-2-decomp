@@ -2,7 +2,7 @@
 
 ## Functional build review
 
-`src/krusty2/soultree/soultree.cpp` supplies the existing rendering call view of
+`src/krusty2/soultree.cpp` supplies the existing rendering call view of
 the complete scale operation at `0x004fd340`. VC6 SP3 `vc6_o2_mt` emits 630
 bytes, with 618 resolved matching positions. It remains reviewed nonexact:
 floating-point operand ordering differs in twelve byte positions. No flags,

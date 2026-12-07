@@ -23,9 +23,9 @@ from test_edit_box_draw import signature
 ROOT = Path(__file__).resolve().parents[1]
 # RestoreRect lives in overlay.cpp (retail overlay.cpp); the native oracle
 # links a validation unit holding only its definition (tools/unit_source.py).
-CANONICAL = ROOT/'src/reconstructed/overlay.cpp'
-BINDINGS = ROOT/'src/reconstructed/overlay.bindings.json'
-PIN = 'overlay_restore_rect:src/reconstructed/overlay.cpp'  # tests/pins.json key prefix
+CANONICAL = ROOT/'src/krusty2/overlay.cpp'
+BINDINGS = ROOT/'src/krusty2/overlay.bindings.json'
+PIN = 'overlay_restore_rect:src/krusty2/overlay.cpp'  # tests/pins.json key prefix
 SYMBOL = '?RestoreRect@Overlay@@QAEHPBUOverlayRect@@@Z'
 HELPERS = [('PCTexMap','void* PCTextureMap::LockSurface(',0x4c79e0,99),
            ('PCTexMap','int PCTextureMap::UnlockSurface(',0x4c7a50,25),
@@ -100,7 +100,7 @@ class OverlayRestoreTests(unittest.TestCase):
             output=Path(directory)
             def compile_source(source,name,fixture=False):
                 path=output/(name+'.obj')
-                includes=[] if name=='candidate' else ['--include',str(ROOT/'src/reconstructed'),'--include',str(ROOT/'src/krusty2')]
+                includes=[] if name=='candidate' else ['--include',str(ROOT/'src/krusty2')]
                 result=subprocess.run([sys.executable,str(ROOT/'tools/compile.py'),str(source),'-o',str(path),'--vc6-root',str(compiler),'--profile','vc6_o2_mt',*includes,*(['--extra','/Od'] if fixture else [])],cwd=ROOT,capture_output=True,text=True,encoding='latin1',env={**os.environ,'PYTHONPATH':str(ROOT)})
                 self.assertEqual(result.returncode,0,result.stdout+result.stderr)
                 return path,CoffObject(path)
@@ -121,22 +121,22 @@ class OverlayRestoreTests(unittest.TestCase):
             self.assertEqual((old_result['candidate_size'],old_result['strict_match']['matching_positions']),(350,58))
             check_pin(self,PIN+'#ordinary',hashlib.sha256(signature(old,SYMBOL)[0]).hexdigest())
             self.assertEqual([(r[0],r[1],r[2]) for r in signature(old,SYMBOL)[2]],[(49,20,'?PixelFormatBytesPerPixel@@YAHH@Z'),(80,20,'?PixelFormatBytesPerPixel@@YAHH@Z'),(218,20,'?PixelFormatBytesPerPixel@@YAHH@Z')])
-            canonical={unit:compile_source(ROOT/f'src/reconstructed/{unit}.cpp',unit)[1] for unit in ('PCTexMap','Tgafile','TrackOverlay','overlay')}
+            canonical={unit:compile_source(ROOT/f'src/krusty2/{unit}.cpp',unit)[1] for unit in ('PCTexMap','Tgafile','TrackOverlay','overlay')}
             helper_source=output/'helpers.cpp'
-            helper_source.write_text('#include <string.h>\n#include "PCTextureMap.h"\n#include "Tgafile.h"\n'+'\n'.join(extract((ROOT/f'src/reconstructed/{unit}.cpp').read_text(),sig) for unit,sig,_,_ in HELPERS)+'\n')
+            helper_source.write_text('#include <string.h>\n#include "PCTextureMap.h"\n#include "Tgafile.h"\n'+'\n'.join(extract((ROOT/f'src/krusty2/{unit}.cpp').read_text(),sig) for unit,sig,_,_ in HELPERS)+'\n')
             helper_path,helpers=compile_source(helper_source,'helpers');strict=0
             for unit,sig,va,size in HELPERS:
                 name=sig.split(' ')[-1].rstrip('(')
                 symbol='?'+'@'.join(reversed(name.split('::')))+'@@'
                 for obj in (helpers,canonical[unit]):
-                    report=compare(image,obj,symbol,va,size,ROOT/f'src/reconstructed/{unit}.bindings.json')
+                    report=compare(image,obj,symbol,va,size,ROOT/f'src/krusty2/{unit}.bindings.json')
                     self.assertTrue(report['strict_exact'],report);strict+=1
                 self.assertEqual(signature(helpers,symbol),signature(canonical[unit],symbol))
             for unit,symbol,va,size in PRODUCERS:
-                report=compare(image,canonical[unit],symbol,va,size,ROOT/f'src/reconstructed/{unit}.bindings.json')
+                report=compare(image,canonical[unit],symbol,va,size,ROOT/f'src/krusty2/{unit}.bindings.json')
                 self.assertTrue(report['strict_exact'],report);strict+=1
             for symbol,va,size,calls in CALLERS:
-                obj=canonical['TrackOverlay'];report=compare(image,obj,symbol,va,size,ROOT/'src/reconstructed/TrackOverlay.bindings.json')
+                obj=canonical['TrackOverlay'];report=compare(image,obj,symbol,va,size,ROOT/'src/krusty2/TrackOverlay.bindings.json')
                 self.assertTrue(report['strict_exact'],report);strict+=1
                 self.assertEqual([i.address for i in decoded(va,size) if i.mnemonic=='call' and i.op_str=='0x4b6710'],calls)
                 entry=obj.find_symbol(symbol);_,extent,relocs=obj.symbol_extent(entry)

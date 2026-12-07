@@ -8,7 +8,7 @@ counter bump only).
 """
 RETAIL_VA = 0x0042e9b0
 SYMBOL = '?SetFrame@Camera@@QAEXPBUVector3@@00PBM1@Z'
-SOURCE = 'src/reconstructed/Camera.cpp'
+SOURCE = 'src/krusty2/Camera.cpp'
 
 UNIT = [(1.0, 0.0, 0.0), (0.0, 1.0, 0.0), (0.0, 0.0, -1.0), (0.6, 0.8, 0.0), (0.0, 0.28, 0.96)]
 

@@ -1,7 +1,7 @@
 # StatsOverlay standings drawing
 
 `StatsOverlay::DrawStandings`, the race standings overlay row drawing, is in
-[TrackOverlay.cpp](../src/reconstructed/TrackOverlay.cpp) (retail `TrackOverlay.cpp`), in retail order after the score comparator `0x005199f0`,
+[TrackOverlay.cpp](../src/krusty2/TrackOverlay.cpp) (retail `TrackOverlay.cpp`), in retail order after the score comparator `0x005199f0`,
 with a `// Not exact` status comment: authentic VC6 SP3 emits 1,004 bytes
 against the complete 1,002-byte retail function at `0x00519a20`, with 605
 relocation-resolved matching positions. The semantic member names remain

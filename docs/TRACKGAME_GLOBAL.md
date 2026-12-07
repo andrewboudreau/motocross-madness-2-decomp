@@ -80,23 +80,23 @@ its prior helper order; see [declaration-order evidence](VC6_OPERAND_ORDER.md).
 
 ## Shared header definitions
 
-The reconstructed headers (`src/reconstructed`) and the krusty2 physics
-headers (`src/krusty2`) used to define four classes twice, so a file could not
+The game headers and the krusty2 physics headers, all now in
+`src/krusty2`, used to define four classes twice, so a file could not
 include `TrackGame.h` together with the krusty2 tree. Each now has one
 definition:
 
 | Class | Definition | Included by |
 | --- | --- | --- |
-| `Matrix4` | `src/reconstructed/Matrix4.h` (the `_11.._44` union with `m[4][4]` and `operator()`) | `MatrixUtil.h`, krusty2 `math/Math3D.h` |
-| `MemTagStack` | `src/reconstructed/MemTag.h` | krusty2 `core/MemTag.h` |
-| `Character`, `D3DIMSoultreeCharacter` | `src/krusty2/motion/D3DIMSoultreeCharacter.h` | `EventManager.h` |
+| `Matrix4` | `src/krusty2/Matrix4.h` (the `_11.._44` union with `m[4][4]` and `operator()`) | `MatrixUtil.h`, krusty2 `Math3D.h` |
+| `MemTagStack` | `src/krusty2/MemTag.h` | krusty2 `core/MemTag.h` |
+| `Character`, `D3DIMSoultreeCharacter` | `src/krusty2/D3DIMSoultreeCharacter.h` | `EventManager.h` |
 
 `TrackGame.h` forward-declares `EventManager`. The files that use its members
 include `EventManager.h` themselves. `D3DIMSoultreeCharacter.h` no longer
-includes `math/Math3D.h`, because that header's per-TU `Vec3` constants collide
+includes `Math3D.h`, because that header's per-TU `Vec3` constants collide
 with the reconstructed tree's.
 
-BikeAI.cpp (`src/krusty2/vehicle/BikeAI.cpp`, formerly the BikeAI sample) includes
+BikeAI.cpp (`src/krusty2/BikeAI.cpp`, formerly the BikeAI sample) includes
 `TrackGame.h`. It reads `mode.raceSettings.eventType`,
 `mode.raceSettings.treeCollision`, `mode.raceSettings.raceMode`,
 `mode.difficulty` and `childRoot` without casts. 0x0040eca0 rose from 1218 to

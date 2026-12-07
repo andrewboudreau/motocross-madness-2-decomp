@@ -1,6 +1,6 @@
 # Shared graphics storage
 
-`src/reconstructed/GraphicsState.cpp` supplies twelve globals needed by the
+`src/krusty2/GraphicsState.cpp` supplies twelve globals needed by the
 camera, display enumeration, texture cache and model detail settings. This grouping provides shared
 storage; it does not claim the original translation-unit ownership.
 

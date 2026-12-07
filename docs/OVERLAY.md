@@ -2,7 +2,7 @@
 
 ## overlay.cpp
 
-`src/reconstructed/overlay.cpp` and `OverlayIconService.h`, with the class in
+`src/krusty2/overlay.cpp` and `OverlayIconService.h`, with the class in
 `Overlay.h`. Evidence: the overlay.cpp `__FILE__` xref at `0x004b60a2` (line
 107) and the Overlay vtable at `0x00555a28`. Two header literals also fall
 inside the range: OverlayIconService.h at `0x004b605d` (line 90, an inline

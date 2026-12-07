@@ -1,7 +1,7 @@
 # RenderTarget and PCRenderTarget
 
 RTTI: `PCRenderTarget : RenderTarget`. Canonical source is
-`src/reconstructed/RenderTarget.{h,cpp}`, `PCRenderTarget.{h,cpp}` and
+`src/krusty2/RenderTarget.{h,cpp}`, `PCRenderTarget.{h,cpp}` and
 `RenderInterfaces.h`, with bindings files for each. PCRenderTarget.cpp is
 literal evidence (its destructor passes `__FILE__`). RenderTarget's code sits
 just before ResourceManager.cpp references; its file name is not attested.

@@ -24,7 +24,7 @@ class FastMathLinkTests(unittest.TestCase):
         with tempfile.TemporaryDirectory(prefix='mcm2-fastmath-') as directory:
             output = Path(directory)
             objects = []
-            for source in ('src/reconstructed/FastMath.cpp',
+            for source in ('src/krusty2/FastMath.cpp',
                            'tests/fixtures/fastmath_smoke.cpp'):
                 obj = output / (Path(source).stem + '.obj')
                 command = [sys.executable, str(ROOT / 'tools/compile.py'),

@@ -2,7 +2,7 @@
 
 RTTI: `TrackGame : PCGame : Game` (vtable `0x00558938`). The translation unit
 is trkgame.cpp (literal `__FILE__` references). Canonical source is
-`src/reconstructed/TrackGame.h` / `trkgame.cpp`. Names are provisional.
+`src/krusty2/TrackGame.h` / `trkgame.cpp`. Names are provisional.
 
 ## It is the global game object
 

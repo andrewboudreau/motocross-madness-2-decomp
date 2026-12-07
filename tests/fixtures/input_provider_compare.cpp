@@ -5,9 +5,9 @@
 #include <stdlib.h>
 #include <string.h>
 #include <stddef.h>
-#include "../../src/reconstructed/TrackGame.h"
-#include "../../src/reconstructed/ControlInterface.h"
-#include "../../src/reconstructed/KeyboardDevice.h"
+#include "../../src/krusty2/TrackGame.h"
+#include "../../src/krusty2/ControlInterface.h"
+#include "../../src/krusty2/KeyboardDevice.h"
 static BYTE referenceSpace[0x800000]={1};
 TrackGame* g_TrackGame;
 static DWORD gameWords[(sizeof(TrackGame)+3)/4];

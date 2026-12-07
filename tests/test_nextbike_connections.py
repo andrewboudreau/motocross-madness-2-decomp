@@ -21,10 +21,10 @@ from tools.run_calibration import CASES
 ROOT = Path(__file__).resolve().parents[1]
 SYMBOL = '?NextBike@BikeRace@@QAEPAVKrustyBike@@PAH@Z'
 SOURCES = (
-    'src/reconstructed/EventManager.cpp', 'src/reconstructed/FollowRacer.cpp',
-    'src/reconstructed/racesnd.cpp', 'src/reconstructed/RaceStatus.cpp',
-    'src/reconstructed/TrackOverlay.cpp', 'src/reconstructed/Krusty3DObjects.cpp',
-    'src/krusty2/vehicle/KrustyBike.cpp', 'src/reconstructed/bikerace.cpp',
+    'src/krusty2/EventManager.cpp', 'src/krusty2/FollowRacer.cpp',
+    'src/krusty2/racesnd.cpp', 'src/krusty2/RaceStatus.cpp',
+    'src/krusty2/TrackOverlay.cpp', 'src/krusty2/Krusty3DObjects.cpp',
+    'src/krusty2/KrustyBike.cpp', 'src/krusty2/bikerace.cpp',
 )
 # Complete resolved candidates captured before connecting the calls, pinned in
 # tests/pins.json as resolved:SOURCE:0xVA. These preserve partial functions; they do
@@ -32,12 +32,12 @@ SOURCES = (
 # matched and moved into FollowRacer.cpp; its calibration case now checks it strictly
 # (docs/FOLLOWED_RACER_PICKER.md). All other rows retain their prior hashes.
 PARTIAL = [
-    ('src/reconstructed/FollowRacer.cpp', '?SetFollowedRacer@TrackGameViewOwner@@QAEXPAVKrustyBike@@0H@Z', 4890240, 272),
-    ('src/krusty2/vehicle/KrustyBike.cpp', 'IsSpeedGainBelowLimit@KrustyBike', 4790688, 229),
-    ('src/krusty2/vehicle/KrustyBike.cpp', 'FindPlacement@KrustyBike', 4791568, 1296),
-    ('src/krusty2/vehicle/KrustyBike.cpp', 'SendStateDelta@KrustyBike', 4795088, 2315),
-    ('src/krusty2/vehicle/KrustyBike.cpp', 'InterpolateNetworkState@KrustyBike', 4798048, 8545),
-    ('src/krusty2/vehicle/KrustyBike.cpp', 'UpdateRiderPose@KrustyBike', 4779680, 2920),
+    ('src/krusty2/FollowRacer.cpp', '?SetFollowedRacer@TrackGameViewOwner@@QAEXPAVKrustyBike@@0H@Z', 4890240, 272),
+    ('src/krusty2/KrustyBike.cpp', 'IsSpeedGainBelowLimit@KrustyBike', 4790688, 229),
+    ('src/krusty2/KrustyBike.cpp', 'FindPlacement@KrustyBike', 4791568, 1296),
+    ('src/krusty2/KrustyBike.cpp', 'SendStateDelta@KrustyBike', 4795088, 2315),
+    ('src/krusty2/KrustyBike.cpp', 'InterpolateNetworkState@KrustyBike', 4798048, 8545),
+    ('src/krusty2/KrustyBike.cpp', 'UpdateRiderPose@KrustyBike', 4779680, 2920),
 ]
 
 
@@ -80,9 +80,9 @@ class NextBikeConnectionsTests(unittest.TestCase):
             # matching selected offsets does not assert complete type identity.
             layouts = []
             for name, header, assertions in (
-                ('event', 'vehicle/KrustyBikeCore.h"\n#include "BikeRaceCore.h','offsetof(BikeRace, localRacer) == 0x38 && offsetof(KrustyBike, position) == 0xc && offsetof(KrustyBike, race) == 0x740'),
+                ('event', 'KrustyBikeCore.h"\n#include "BikeRaceCore.h','offsetof(BikeRace, localRacer) == 0x38 && offsetof(KrustyBike, position) == 0xc && offsetof(KrustyBike, race) == 0x740'),
                 ('visual', 'Krusty3DObjects.h', 'offsetof(VisualCue, cueView) == 0xa8 && offsetof(VisualCue, cueRacers) == 0xcc'),
-                ('bike', 'vehicle/KrustyBike.h', 'offsetof(KrustyBike, race) == 0x740 && sizeof(KrustyBike) == 0x1638'),
+                ('bike', 'KrustyBike.h', 'offsetof(KrustyBike, race) == 0x740 && sizeof(KrustyBike) == 0x1638'),
                 ('canonical', 'BikeRace.h', 'offsetof(BikeRace, replayTime) == 0x1b8 && offsetof(BikeRace, localRacer) == 0x38'),
             ):
                 layout = output / (name + '_layout.cpp')
@@ -98,13 +98,12 @@ class NextBikeConnectionsTests(unittest.TestCase):
                     sys.executable, str(ROOT / 'tools/compile.py'), str(ROOT / source),
                     '-o', str(path), '--vc6-root', os.environ['VC6_ROOT'],
                     '--profile', 'vc6_o2_mt', '--include', str(ROOT / 'src/krusty2'),
-                    '--include', str(ROOT / 'src/reconstructed'),
                 ], cwd=ROOT, capture_output=True, text=True, encoding='latin-1',
                     env={**os.environ, 'PYTHONPATH': str(ROOT)})
                 self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
                 objects[source] = CoffObject(path)
                 paths[source] = path
-            bindings_path = ROOT / 'src/reconstructed/bikerace.bindings.json'
+            bindings_path = ROOT / 'src/krusty2/bikerace.bindings.json'
             for source in (SOURCES[-1], str(extracted)):
                 obj = objects[source]
                 entry = obj.find_symbol(SYMBOL)

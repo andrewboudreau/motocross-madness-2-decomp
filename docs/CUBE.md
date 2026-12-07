@@ -1,6 +1,6 @@
 # cube.cpp and cubedraw.cpp
 
-`src/reconstructed/Cube.*` and `CubeDraw.*`. Names are provisional unless
+`src/krusty2/Cube.*` and `CubeDraw.*`. Names are provisional unless
 RTTI gives them.
 
 **cube.cpp** (`0x0043d080..0x0043d88f`, strong inference). Evidence: RTTI

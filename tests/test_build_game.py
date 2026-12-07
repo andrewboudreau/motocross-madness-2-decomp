@@ -50,14 +50,14 @@ class GameBuildTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             for name in ('src/reconstructed/Bike.cpp', 'src/krusty2/Bike.cpp',
-                         'src/reconstructed/Main.cpp', 'samples/probe.cpp'):
+                         'src/krusty2/Main.cpp', 'samples/probe.cpp'):
                 path = root / name
                 path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_text('')
             sources = source_files(root, {'source_roots': ['src']})
             self.assertEqual([p.relative_to(root).as_posix() for p in sources], [
                 'src/krusty2/Bike.cpp', 'src/reconstructed/Bike.cpp',
-                'src/reconstructed/Main.cpp'])
+                'src/krusty2/Main.cpp'])
 
     def test_included_sources_compile_only_inside_their_owner(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -134,7 +134,7 @@ class GameBuildTests(unittest.TestCase):
     def test_bringup_flags_name_reviewed_bringup_units_only(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            for name in ('src/bringup/Unit.cpp', 'src/reconstructed/Canon.cpp', 'samples/s.cpp'):
+            for name in ('src/bringup/Unit.cpp', 'src/krusty2/Canon.cpp', 'samples/s.cpp'):
                 (root / name).parent.mkdir(parents=True, exist_ok=True)
                 (root / name).write_text('')
             entry = {'path': 'src/bringup/Unit.cpp', 'extra_flags': ['/QIfist'],
@@ -160,7 +160,7 @@ class GameBuildTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'reason'):
                 compile_flags(root, spec)
             entry['reason'] = 'r'
-            for path in ('src/reconstructed/Canon.cpp', 'samples/s.cpp', 'src/bringup/Missing.cpp'):
+            for path in ('src/krusty2/Canon.cpp', 'samples/s.cpp', 'src/bringup/Missing.cpp'):
                 entry['path'] = path
                 with self.assertRaisesRegex(ValueError, 'existing src/bringup'):
                     compile_flags(root, spec)

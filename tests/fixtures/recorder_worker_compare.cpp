@@ -6,9 +6,9 @@
 #include <stdlib.h>
 #include <string.h>
 #include <stddef.h>
-#include "../../src/reconstructed/Recorder.h"
-#include "../../src/reconstructed/VCR.h"
-#include "../../src/reconstructed/VCRfile.h"
+#include "../../src/krusty2/Recorder.h"
+#include "../../src/krusty2/VCR.h"
+#include "../../src/krusty2/VCRfile.h"
 unsigned __stdcall RecorderWorkerThread(void*);
 static BYTE referenceSpace[0x800000]={1};
 struct World {BYTE recorder[0xd8],rings[2][0x101c],files[2][0x248],buffers[4][0x400],headers[2][128];char names[2][512];};

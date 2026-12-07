@@ -16,7 +16,7 @@ import random
 
 RETAIL_VA = 0x00507c10
 SYMBOL = '?QueryGround@Terrain@@QAEXPAUVec3@@0HPAE@Z'
-SOURCE = 'src/krusty2/broadphase/Terrain.cpp'
+SOURCE = 'src/krusty2/Terrain.cpp'
 # A file-static with a constructor: the object's copy is zero until its dynamic initializer
 # runs, so both bodies read retail's, which setup fills.
 BINDINGS = {'_kVec3YAxis': 0x0068a058}

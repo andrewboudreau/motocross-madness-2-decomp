@@ -84,7 +84,7 @@ class DialogTickBehaviorTests(unittest.TestCase):
         with tempfile.TemporaryDirectory(prefix='mcm2-dialog-tick-') as directory:
             output = Path(directory)
             objects = []
-            for source in ('src/reconstructed/UIDialogTick.cpp', 'tests/fixtures/dialog_tick_compare.cpp'):
+            for source in ('src/krusty2/UIDialogTick.cpp', 'tests/fixtures/dialog_tick_compare.cpp'):
                 obj = output / (Path(source).stem + '.obj')
                 result = subprocess.run([
                     sys.executable, str(ROOT / 'tools/compile.py'), str(ROOT / source),
@@ -99,7 +99,7 @@ class DialogTickBehaviorTests(unittest.TestCase):
                     entry = candidate.find_symbol(SYMBOL)
                     self.assertEqual(entry.extent_source, 'coff_function_aux')
                     self.assertEqual(entry.function_size, SIZE)
-                    bindings = json.loads((ROOT / 'src/reconstructed/UIDialogTick.bindings.json').read_text())
+                    bindings = json.loads((ROOT / 'src/krusty2/UIDialogTick.bindings.json').read_text())
                     strict = match_object(candidate, SYMBOL, START, body, {k: int(v, 0) for k, v in bindings.items()})
                     self.assertTrue(strict['strict_exact'])
                     imports = {candidate.symbol_by_index[r.symbol_index].name for r in candidate.relocations

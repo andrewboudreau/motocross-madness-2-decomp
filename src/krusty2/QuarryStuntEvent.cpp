@@ -1,0 +1,1342 @@
+#include "BikeRaceCore.h"
+#include "Terrain.h"
+#include <math.h>
+#include <stdio.h>
+#include <string.h>
+#include <windows.h>
+
+#include "QuarryEvent.h"
+
+#include "AuralScape.h"
+#include "CarProcedural.h"
+#include "ControlInterface.h"
+#include "D3DConstants.h"
+#include "DebugAlloc.h"
+#include "DebugOverlay.h"
+#include "LightEmitter.h"
+#include "MemTag.h"
+#include "RaceView.h"
+#include "RenderTarget.h"
+#include "SceneManager.h"
+#include "SoultreePhysicsObject.h"
+#include "SelectGamePicProcs.h"
+#include "TextureMap.h"
+#include "TrackGame.h"
+#include "EventManager.h"
+#include "TrackOverlay.h"
+#include "Krusty3DObjects.h"
+#include "ResourceEntry.h"
+#include "ArcadeObject.h"
+#include "FollowCamera.h"
+#include "KrustyBikeCamera.h"
+#include "PCGame.h"
+#include "PCRenderTarget.h"
+#include "PCVideoCard.h"
+#include "SkyCube.h"
+#include "TerrainShadow.h"
+#include "TextureMapManager.h"
+#include "CollisionObject.h"
+#include "CollisionCharacter.h"
+#include "ParticleManager.h"
+#include "ProjectedShadow.h"
+#include "SoultreeQuadTreeRenderer.h"
+#include "VisibilityQuadTree.h"
+#include "DirectPlayMessages.h"   // DPMsgDestroyPlayerOrGroup
+#include "KrustyBikeCameraFollow.h"
+#include "InputModifier.h"
+#include "RaceMode.h"
+#include "NetMessageType.h"
+#include "DIKeyCodes.h"
+
+// Reconstruction of D:\aardvark\VC\krusty2\QuarryStuntEvent.cpp (literal
+// __FILE__ at 0x00572154): BaseQuarryEvent, 0x004de2a0..0x004e1fa7, between
+// Quantize.cpp (ends 0x004de29f) and racesnd.cpp (RaceSound's constructor
+// 0x004e1fb0). Names are provisional. The loader 0x004de590 is not exact.
+
+#define SoundSystem() ((PCSoundInterface*)g_TrackGame->soundInterface)
+
+// The debug page and its selected row (0x00572150, -1; 0x00689bbc), shared by
+// slots 12 and 23.
+static int s_DebugPage = -1;
+
+static int s_DebugRow;
+
+BaseQuarryEvent::BaseQuarryEvent(int flags) : GameObject(flags) {
+    eventScene = 0;
+    raceCamera = 0;
+    raceView = 0;
+    skyCube = 0;
+    eventTerrain = 0;
+    ecoSystem = 0;
+    field_0x4c = 0;
+    loaded = 0;
+    terrainShadow = 0;
+    projectedShadow = 0;
+    clockMinutes = 0;
+    clockSeconds = 0;
+    particleManager = 0;
+    lightManager = 0;
+    visualCue = 0;
+    opaqueTextureGroup = 0;
+    alphaTextureGroup = 0;
+    auralScape = 0;
+    auralScapeListener = 0;
+    radarOverlay = 0;
+    statsOverlay = 0;
+    chatOverlay = 0;
+    instrumentOverlay = 0;
+    textQueue = 0;
+    eventFog = 0;
+    terrainStream = new(__FILE__, 92) FileStream(g_ResourceManager);
+    if (!terrainStream)
+        return;
+}
+
+BaseQuarryEvent* BaseQuarryEvent::Create(RenderTarget* target, LoadProgressFn progress) {
+    GameObject::SetRenderContext(target);
+    g_MemTagStack->ReportTotals("entering BaseQuarryEvent::Create");
+    if (!LoadEventObjects(progress)) {
+        Release();
+        return 0;
+    }
+    g_MemTagStack->ReportTotals("exiting BaseQuarryEvent::Create");
+    return this;
+}
+
+int BaseQuarryEvent::Render3D() {
+    return GameObject::Render3D();
+}
+
+int BaseQuarryEvent::Tick(float frameTime) {
+    GameObject::Tick(frameTime);
+    if (auralScape)
+        auralScape->SetListener(auralScapeListener, &raceCamera->eyePosition, &raceCamera->viewDirection,
+                                          &raceCamera->upDirection, reinterpret_cast<Vector3*>(&raceCamera->bike->velocity));
+    if (g_TrackGame->uiInteractionBlocked)
+        return 1;
+    if (radarOverlay && visualCue && statsOverlay) {
+        visualCue->skippedRacer = radarOverlay->followedIndex;
+        int index = visualCue->NextCueIndex();
+        if (index != -1) {
+            radarOverlay->cueIndex = index;
+            statsOverlay->SetCueIndex(index);
+        }
+        radarOverlay->cueShown = visualCue->CanCycleCues();
+        chatOverlay->ShowCueTag(visualCue->CanCycleCues());
+    }
+    if (!g_TrackGame->eventManager->waitingForRacers && !raceView->networkStartPending && raceView->isRacing) {
+        clockSeconds += g_TrackGame->frameTime;
+        while (clockSeconds >= 60.0f) {
+            clockMinutes += 1.0f;
+            clockSeconds -= 60.0f;
+            if (clockSeconds < 0.0f)
+                clockSeconds = 0.0f;
+        }
+    } else if (raceView->networkStartPending) {
+        ResetClock();
+    }
+    SoundSystem()->CommitListenerSettings();
+    return 1;
+}
+
+void BaseQuarryEvent::UnknownVirtualSlot34(int a, int b, int c) {
+}
+
+// The loader (0x004de590): its globals and the views of the objects it reads.
+// The count of ecosystem textures PreloadEcosystem preloaded, which the memory
+// estimate weighs at 0x2aaaa bytes (defined in src/krusty2/EcoSystem.cpp; cleared at
+// 0x00457250/0x0045c040, incremented per preloaded texture).
+extern int g_UnknownGlobal59af10;
+
+// 0x0045c040 (cdecl): preloads the ecosystem `path` from `stream`.
+int PreloadEcosystem(TextureMapManager* manager, char* path, FileStream* stream,
+                     int format);
+
+// Not exact (6140 of 7952 strict): register allocation only. The key-framed
+// arm declares the racer iterator at its top, which reloads the entry table
+// each pass as retail does (inferred from the bytes); docs/QUARRYSTUNTEVENT.md
+// has the forms tried and what is left.
+int BaseQuarryEvent::LoadEventObjects(LoadProgressFn progress) {
+    int terrainBytes;
+    int textureBytes;
+    int forced;
+    int needed;
+    int sceneSteps;
+    float terrainWidth;
+    int hasCube;
+    unsigned long modelCounts[4];
+    int presets[8];
+    TextureContext terrainTextures;
+    TextureContext modelTextures;
+    TextureContext skyTextures;
+    MEMORYSTATUS memory;
+    char text[0x184];
+    char ecosystem[0x104];
+    char path[0x104];
+    char key[0x100];
+    char terrainPath[0x104];
+
+    GlobalMemoryStatus(&memory);
+    ecosystem[0] = 0;
+    g_TrackGame->sceneObject->CountSceneTextures(modelCounts, (char*)&terrainWidth, (char*)&hasCube,
+                                                (int)ecosystem);
+    sceneSteps = 1;
+    if (g_TrackGame->sceneObject->CountSceneObjects(&sceneSteps)) {
+        int step = (int)(sceneSteps / (sceneSteps * 0.1f));
+        if (progress)
+            progress(&step);
+    }
+    FileStream* stream = new(__FILE__, 252) FileStream(g_ResourceManager);
+    FileStream* preloaded = stream;
+    if (ecosystem[0]) {
+        if (strstr(ecosystem, ".est"))
+            strcpy(strstr(ecosystem, ".est"), ".esb");
+        if (!g_TrackGame->sceneObject->OpenArchiveFile(stream, ecosystem, "rb", 0))
+            sprintf(text, "No Ecosystem found in env file.  Ecosystem not preloaed.\n");
+        else
+            PreloadEcosystem(g_TrackGame->textureManager, ecosystem, stream, 0x115c);
+    }
+
+    // The texture detail levels: 0 keeps every texture, 1 and 2 halve them.
+    if (g_TrackGame->bladeRenderer) {
+        g_TrackGame->texturesCached = 0;
+        if (memory.dwTotalPhys > 0x5a00000) {
+            terrainTextures.halvings = 0;
+            skyTextures.halvings = 0;
+            modelTextures.halvings = 0;
+        } else if (memory.dwTotalPhys > 0x3c00000) {
+            terrainTextures.halvings = 1;
+            skyTextures.halvings = 0;
+            modelTextures.halvings = 0;
+        } else if (memory.dwTotalPhys <= 0x2000000) {
+            terrainTextures.halvings = 2;
+            skyTextures.halvings = 2;
+            modelTextures.halvings = 2;
+        } else {
+            terrainTextures.halvings = 1;
+            skyTextures.halvings = 1;
+            modelTextures.halvings = 1;
+        }
+    } else {
+        int videoMemory = ((PCRenderTarget*)renderContext)->targetDisplay->totalVideoMemory;
+        sprintf(key, "DriverInfo\\%s\\VideoMemoryMB", ((PCRenderTarget*)renderContext)->targetDisplay->driverGuidText);
+        int megabytes = g_TrackGame->GetRegistryInt(key, -1);
+        forced = g_TrackGame->mode.videoSettings[0];
+        if (megabytes != -1)
+            videoMemory = megabytes << 20;
+        int available = videoMemory - PixelFormatBytesPerPixel(((PCRenderTarget*)renderContext)->surfacePixelFormat) *
+                                          (((PCRenderTarget*)renderContext)->frameModulus + 1) *
+                                          ((PCRenderTarget*)renderContext)->targetHeight *
+                                          ((PCRenderTarget*)renderContext)->targetWidth;
+        if (g_TrackGame->osVersion.platformId != VER_PLATFORM_WIN32_NT &&
+            !(((PCRenderTarget*)renderContext)->targetDisplay->driverCaps & DDCAPS_GDI)) {
+            available = videoMemory - 0x400000;
+            if (!(((PCRenderTarget*)renderContext)->deviceCaps & D3DDEVCAPS_SEPARATETEXTUREMEMORIES))
+                available = videoMemory - 0x200000;
+        }
+        terrainBytes = EstimateTerrainBytes((int)terrainWidth);
+        int cubeBytes = hasCube ? EstimateCubeBytes() : 0;
+        textureBytes = EstimateModelTextureBytes((int*)modelCounts);
+        needed = g_UnknownGlobal59af10 * 0x2aaaa + EstimateRaceBytes() + textureBytes + cubeBytes + terrainBytes + 0xa0000;
+        terrainTextures.halvings = 0;
+        skyTextures.halvings = 0;
+        modelTextures.halvings = 0;
+        if (g_TrackGame->display->isAGP) {
+            g_TrackGame->texturesCached = 0;
+            if (available - needed <= 0) {
+                if (forced) {
+                    if (needed - terrainBytes + terrainBytes / 4 < available) {
+                        terrainTextures.halvings = 1;
+                    } else if (needed - cubeBytes - terrainBytes + (cubeBytes + terrainBytes) / 4 < available) {
+                        terrainTextures.halvings = 1;
+                        skyTextures.halvings = 1;
+                    } else if (needed - textureBytes - cubeBytes - terrainBytes +
+                                   (textureBytes + cubeBytes + terrainBytes) / 4 < available) {
+                        terrainTextures.halvings = 1;
+                        skyTextures.halvings = 1;
+                        modelTextures.halvings = 1;
+                    } else {
+                        terrainTextures.halvings = 2;
+                        skyTextures.halvings = 2;
+                        modelTextures.halvings = 2;
+                    }
+                } else if (available - needed + memory.dwTotalPhys <= 0x2800000 && memory.dwTotalPhys <= 0x5000000) {
+                    if (memory.dwTotalPhys > 0x3c00000) {
+                        terrainTextures.halvings = 1;
+                    } else if (needed - terrainBytes + terrainBytes / 4 < available) {
+                        terrainTextures.halvings = 1;
+                    } else if (needed - cubeBytes - terrainBytes + (cubeBytes + terrainBytes) / 4 < available) {
+                        terrainTextures.halvings = 1;
+                        skyTextures.halvings = 1;
+                    } else if (needed - textureBytes - cubeBytes - terrainBytes +
+                                   (textureBytes + cubeBytes + terrainBytes) / 4 < available) {
+                        terrainTextures.halvings = 1;
+                        skyTextures.halvings = 1;
+                        modelTextures.halvings = 1;
+                    } else if (needed - textureBytes - cubeBytes - terrainBytes + (textureBytes + cubeBytes) / 4 +
+                                   terrainBytes / 16 < available) {
+                        terrainTextures.halvings = 2;
+                        skyTextures.halvings = 1;
+                        modelTextures.halvings = 1;
+                    } else if (needed - textureBytes - cubeBytes - terrainBytes + textureBytes / 4 +
+                                   (cubeBytes + terrainBytes) / 16 < available) {
+                        terrainTextures.halvings = 2;
+                        skyTextures.halvings = 2;
+                        modelTextures.halvings = 1;
+                    } else {
+                        terrainTextures.halvings = 2;
+                        skyTextures.halvings = 2;
+                        modelTextures.halvings = 2;
+                    }
+                }
+            }
+        } else {
+            int percent = g_TrackGame->GetRegistryInt("MarginPercentage", 10);
+            int minimumKBytes = g_TrackGame->GetRegistryInt("MinMarginKBytes", 0x200);
+            int margin = percent * available / 100;
+            if (margin < minimumKBytes * 1024)
+                margin = minimumKBytes * 1024;
+            available -= margin;
+            if (available < 0)
+                available = 0;
+            if (available > needed) {
+                terrainTextures.halvings = 0;
+                skyTextures.halvings = 0;
+                modelTextures.halvings = 0;
+                g_TrackGame->texturesCached = 0;
+            } else if (!forced && memory.dwTotalPhys > 0x5a00000) {
+                terrainTextures.halvings = 0;
+                skyTextures.halvings = 0;
+                modelTextures.halvings = 0;
+                g_TrackGame->texturesCached = 1;
+            } else if (needed - terrainBytes + terrainBytes / 4 < available) {
+                g_TrackGame->texturesCached = 0;
+                terrainTextures.halvings = 1;
+            } else if (!forced && memory.dwTotalPhys > 0x3c00000) {
+                g_TrackGame->texturesCached = 1;
+                terrainTextures.halvings = 1;
+            } else {
+                int all = textureBytes + cubeBytes + terrainBytes;
+                if (needed - textureBytes - cubeBytes - terrainBytes + all / 4 < available) {
+                    g_TrackGame->texturesCached = 0;
+                    terrainTextures.halvings = 1;
+                    skyTextures.halvings = 1;
+                    modelTextures.halvings = 1;
+                } else if (needed - textureBytes - cubeBytes - terrainBytes + (textureBytes + cubeBytes) / 4 +
+                               terrainBytes / 16 < available) {
+                    g_TrackGame->texturesCached = 0;
+                    terrainTextures.halvings = 2;
+                    skyTextures.halvings = 1;
+                    modelTextures.halvings = 1;
+                } else if (needed - textureBytes - cubeBytes - terrainBytes + textureBytes / 4 +
+                               (cubeBytes + terrainBytes) / 16 < available) {
+                    g_TrackGame->texturesCached = 0;
+                    terrainTextures.halvings = 2;
+                    skyTextures.halvings = 2;
+                    modelTextures.halvings = 1;
+                } else {
+                    if (needed - textureBytes - cubeBytes - terrainBytes + all / 16 < available)
+                        g_TrackGame->texturesCached = 0;
+                    else
+                        g_TrackGame->texturesCached = !forced;
+                    terrainTextures.halvings = 2;
+                    skyTextures.halvings = 2;
+                    modelTextures.halvings = 2;
+                }
+            }
+        }
+        if (g_TrackGame->texturesCached) {
+            opaqueTextureGroup = (GameObject*)g_TrackGame->textureManager->CreateGroup(
+                ((PCRenderTarget*)renderContext)->surfacePixelFormat, 0, 2, 1);
+            alphaTextureGroup = (GameObject*)g_TrackGame->textureManager->CreateGroup(0x115c, 0, 2, 1);
+        }
+    }
+    terrainTextures.manager = skyTextures.manager = modelTextures.manager = g_TrackGame->textureManager;
+    terrainTextures.opaqueGroup = skyTextures.opaqueGroup = modelTextures.opaqueGroup = (ManagedTextureGroup*)opaqueTextureGroup;
+    terrainTextures.alphaGroup = skyTextures.alphaGroup = modelTextures.alphaGroup = (ManagedTextureGroup*)alphaTextureGroup;
+    terrainTextures.opaqueFormat = skyTextures.opaqueFormat = modelTextures.opaqueFormat = ((PCRenderTarget*)renderContext)->surfacePixelFormat;
+    terrainTextures.alphaFormat = skyTextures.alphaFormat = modelTextures.alphaFormat = 0x115c;
+    if (progress)
+        progress(0);
+
+    g_MemTagStack->Push("Audio");
+    auralScape = (new(__FILE__, 576) AuralScape(g_TrackGame->mode.soundOn))
+                     ->Create(renderContext, 16);
+    auralScape->reverbEnabled = g_TrackGame->mode.eaxEnabled;
+    auralScapeListener = auralScape->NextListenerNumber();
+    auralScape->AddListener(auralScapeListener, 1.0f, 1.0f);
+    g_MemTagStack->Pop(0);
+
+    lightManager = new(__FILE__, 582) LightManager(1);
+    AppendChild(lightManager->SetRenderContext(renderContext), -1);
+    presets[0] = 0;
+    presets[1] = 1;
+    presets[2] = 2;
+    presets[3] = 3;
+    presets[4] = 4;
+    presets[5] = 5;
+    presets[6] = 6;
+    presets[7] = 7;
+    raceCamera = (new(__FILE__, 585) KrustyBikeCamera(1))
+                     ->SetupFlyby(renderContext, 0.55f, 0.3f, 27.0f, 7.0f, 1.048f, 2, 8, presets);
+    if (!AppendChild(raceCamera, -1)) {
+        sprintf(text, "KrustyBikeCamera not created.\n");
+        return 0;
+    }
+    if (progress)
+        progress(0);
+    CreateOverlays();
+
+    g_MemTagStack->Push("Particles");
+    particleManager = new(__FILE__, 613) ParticleManager(g_TrackGame->mode.particlesOn);
+    g_MemTagStack->Push("Scene");
+    eventScene = (new(__FILE__, 624) Scene(isEnabled))
+                     ->AttachSceneManager(g_TrackGame->sceneObject, (int)auralScape, (int)&modelTextures, 8);
+    if (!eventScene) {
+        sprintf(text, "Scene not created.\n");
+        return 0;
+    }
+    if (!eventScene->Load(renderContext, lightManager, particleManager, g_TrackGame->textureManager,
+                                           &modelTextures, "Teraform\\Skies", (void (*)(int))progress,
+                                           (int)ceil(sceneSteps * 0.1f)))
+        return 0;
+    if (progress)
+        progress(0);
+
+    g_MemTagStack->Push("QuadTree");
+    VisibilityQuadTree* visibility = (VisibilityQuadTree*)(new(__FILE__, 659) VisibilityQuadTree(1))
+        ->Setup((int)renderContext, 0.0f, 0.0f,
+                                eventScene->environment->terrainWidth * eventScene->environment->terrainWidthScale * 256.0f,
+                                eventScene->environment->terrainBreadth * eventScene->environment->terrainBreadthScale * 256.0f,
+                                96.0f);
+    if (!visibility)
+        sprintf(text, "VisibilityQuadTree not created.\n");
+    g_MemTagStack->Pop(0);
+    SceneLight* shadowLight = 0;
+    SceneLight* flareLight = 0;
+    for (int i = 0; i < eventScene->lightCount; i++) {
+        if (eventScene->sceneLights[i].emitsLight) {
+            if (eventScene->sceneLights[i].emitter) {
+                AppendChild(eventScene->sceneLights[i].emitter, -1);
+                if (eventScene->sceneLights[i].type == 6)
+                    ambientLight = eventScene->sceneLights[i].emitter;
+                else if (eventScene->sceneLights[i].type == 2 || eventScene->sceneLights[i].type == 4)
+                    sunLight = eventScene->sceneLights[i].emitter;
+            }
+            if (!shadowLight && eventScene->sceneLights[i].castsShadows)
+                shadowLight = &eventScene->sceneLights[i];
+            if (!flareLight && eventScene->sceneLights[i].hasLensFlare)
+                flareLight = &eventScene->sceneLights[i];
+        }
+    }
+    if (shadowLight) {
+        projectedShadow = new(__FILE__, 698) ProjectedShadow(g_TrackGame->mode.shadowsOn);
+        projectedShadow = ((ProjectedShadow*)projectedShadow)->Init((PCRenderTarget*)renderContext, g_TrackGame->textureManager);
+    }
+    if (!preloaded)
+        stream = new(__FILE__, 713) FileStream(g_ResourceManager);
+
+    g_MemTagStack->Push("Sky");
+    if (eventScene->environment->cubeFile && eventScene->environment->cubeFile[0]) {
+        eventFog = (new(__FILE__, 720) Fog(1))
+                         ->Create(renderContext, eventScene->fog->color, eventScene->fog->visibility,
+                                  eventScene->fog->haziness, 768.0f, 256.0f, 128.0f);
+        if (!AppendChild(eventFog, -1))
+            sprintf(text, "Fog not created.\n");
+        if (eventFog)
+            eventFog->SetDetailLevel(g_TrackGame->mode.videoSettings[4]);
+        AppendChild((new(__FILE__, 729) FogOff(1))->SetRenderContext(renderContext), -1);
+        if (!g_TrackGame->sceneObject->OpenArchiveFile(stream, eventScene->environment->cubeFile, "rb", 0)) {
+            sprintf(text, "No Sky found in resources.  Sky not created.\n");
+            if (stream)
+                delete stream;
+            return 0;
+        }
+        skyCube = (new(__FILE__, 744) SkyCube(g_TrackGame->mode.skyCubeOn))
+                         ->Create(renderContext, stream, &skyTextures, 1024.0f);
+        if (!AppendChild((GameObject*)skyCube, -1))
+            sprintf(text, "SkyCube not created.\n");
+        AppendChild((new(__FILE__, 750) FogOn(1))->Create(renderContext, eventFog), -1);
+        eventFog->SetParameters(eventScene->fog->color, eventFog->fogVisibility, eventFog->fogHaziness);
+    }
+    if (progress)
+        progress(0);
+
+    g_MemTagStack->Push("Terrain");
+    if (!g_TrackGame->sceneObject->OpenArchiveFile(terrainStream, eventScene->environment->terrainFile, "rb",
+                                                                   (int)terrainPath)) {
+        sprintf(text, "No Terrain found in env file.  Terrain not created.\n");
+        return 0;
+    }
+    eventTerrain = (new(__FILE__, 799) Terrain(1))
+                     ->Load((int)renderContext, (TerrainStream*)terrainStream, 1,
+                                             (TerrainSurfaceDesc*)&terrainTextures,
+                                             g_TrackGame->mode.videoSettings[3], 0,
+                                             eventScene->environment->detailTexture, 0);
+    if (!AppendChild(eventTerrain, -1)) {
+        sprintf(text, "Terrain not created.\n");
+        return 0;
+    }
+    if (progress)
+        progress(0);
+
+    g_MemTagStack->Push("Shadow");
+    if (projectedShadow) {
+        terrainShadow = (new(__FILE__, 822) TerrainShadow(g_TrackGame->mode.shadowsOn))
+                         ->Attach((int)renderContext, eventTerrain,
+                                  (ProjectedShadow*)projectedShadow);
+        AppendChild((GameObject*)terrainShadow, -1);
+    }
+    AppendChild(visibility, -1);
+
+    g_MemTagStack->Push("EcoSystem");
+    if (!stream)
+        stream = new(__FILE__, 848) FileStream(g_ResourceManager);
+    if (strstr(eventScene->environment->ecosystemFile, ".est"))
+        strcpy(strstr(eventScene->environment->ecosystemFile, ".est"), ".esb");
+    if (stream && !g_TrackGame->sceneObject->OpenArchiveFile(stream, eventScene->environment->ecosystemFile,
+                                                                           "rb", 0)) {
+        sprintf(text, "No Ecosystem found in env file.  Ecosystem not created.\n");
+    } else {
+        ecoSystem = (new(__FILE__, 870) EcoSystem(1))
+                         ->Create(renderContext, g_TrackGame->textureManager,
+                                                 eventTerrain, lightManager,
+                                                 (char*)eventScene->environment, stream, 0x115c,
+                                                 g_TrackGame->mode.raceSettings.treeCollision,
+                                                 g_TrackGame->mode.videoSettings[1]);
+        if (!ecoSystem)
+            sprintf(text, "EcoSystem not created.\n");
+    }
+    if (progress)
+        progress(0);
+
+    g_MemTagStack->Push("3DObjects");
+    if (!PrepareEvent3DObjects())
+        return 0;
+    g_MemTagStack->Push("BikeRace");
+    raceView = new(__FILE__, 898) BikeRace(0);
+    g_MemTagStack->Push("Particles");
+    if (particleManager)
+        particleManager = particleManager
+                         ->Create((int)renderContext, g_TrackGame->textureManager,
+                                  eventScene->environment->particleTexture, lightManager);
+    g_MemTagStack->Push("3DObjects");
+    if (!Create3DObjects(&modelTextures))
+        return 0;
+    g_TrackGame->mode.networkGame = eventScene->crowdPresent;
+    g_MemTagStack->Push("BikeRace");
+    raceView = raceView
+                     ->Create(renderContext, particleManager, lightManager, &modelTextures,
+                              eventTerrain, raceCamera, eventScene,
+                              (RaceGateEvent*)this, (ProjectedShadow*)projectedShadow);
+    if (!raceView) {
+        sprintf(text, "BikeRace create failed.\n");
+        return 0;
+    }
+    if (progress)
+        progress(0);
+
+    g_MemTagStack->Push("Collision");
+    if (eventScene->staticModels) {
+        for (int i = 0; i < eventScene->staticModels->casterCount; i++) {
+            SceneStaticModel* caster = &eventScene->staticModels->casters[i];
+            if (caster->physics) {
+                Terrain* terrain = eventTerrain;
+                SoultreePhysicsObject* physics = caster->physicsObject;
+                physics->terrain = terrain;
+                if (terrain)
+                    physics->terrainScale = terrain->gridCellSize;
+                caster->physicsObject->collisionObject->SnapPlacement();
+                caster->physicsObject->collisionObject->SetUseBroadphase(1);
+                caster->physicsObject->collisionObject->SetOwner(caster->physicsObject, 0x68);
+            } else if (caster->collisionObject && caster->model->CountNodes() == 1) {
+                caster->collisionObject->SnapPlacement();
+                caster->collisionObject->SetUseBroadphase(1);
+            }
+        }
+    }
+    if (raceView->thirtySecondMan && raceView->thirtySecondMan->collisionObject) {
+        raceView->thirtySecondMan->collisionObject->Release();
+        raceView->thirtySecondMan->collisionObject = 0;
+    }
+    if (raceView->startGate && raceView->startGate->collisionObject) {
+        raceView->startGate->collisionObject->Release();
+        raceView->startGate->collisionObject = 0;
+    }
+    if (eventScene->animationTable) {
+        for (int i = 0; i < eventScene->animationTable->entryCount; i++) {
+            if (eventScene->animationTable->entries[i].keyFramed) {
+                CollisionCharacter* character = eventScene->animationTable->entries[i].character;
+                int iterator;
+                if (character->collisionObject) {
+                    character->collisionObject->SnapPlacement();
+                    character->collisionObject->SetUseBroadphase(1);
+                    character->collisionObject->SetIgnoreListMode(0);
+                    if (i != raceView->thirtySecondManEntry && i != raceView->startGateEntry) {
+                        iterator = 0;
+                        for (KrustyBike* racer = raceView->NextBike(&iterator);
+                             racer; racer = raceView->NextBike(&iterator)) {
+                            if (!racer->isRemote) {
+                                character->collisionObject->AddIgnoredOwner(racer->bikeCollision);
+                                character->collisionObject->AddIgnoredOwner(racer->bikeAndRiderCollision);
+                                character->collisionObject->AddIgnoredOwner(racer->frontWheel);
+                                character->collisionObject->AddIgnoredOwner(racer->rearWheel);
+                                character->collisionObject
+                                    ->AddIgnoredOwner(racer->wrecker->collisionModel);
+                            }
+                        }
+                    } else if (character->collisionObject) {
+                        character->collisionObject->Release();
+                        character->collisionObject = 0;
+                    }
+                }
+            } else {
+                CarProcedural* car = eventScene->animationTable->entries[i].proceduralObject;
+                car->groundProvider = eventTerrain;
+                car->sensorCollider->SetIgnoreListMode(1);
+                for (int j = 0; j < eventScene->animationTable->entryCount; j++) {
+                    SceneAnimation* entry = &eventScene->animationTable->entries[j];
+                    if (entry->keyFramed)
+                        car->sensorCollider
+                            ->AddIgnoredOwner(entry->character->collisionObject);
+                    else
+                        car->sensorCollider
+                            ->AddIgnoredOwner(entry->proceduralObject->bodyCollider);
+                }
+                car->bodyCollider->SnapPlacement();
+                car->bodyCollider->SetUseBroadphase(1);
+                car->bodyCollider->SetOwner(car, 0x69);
+                car->bodyCollider->SetIgnoreListMode(0);
+                int iterator = 0;
+                for (KrustyBike* racer = raceView->NextBike(&iterator); racer;
+                     racer = raceView->NextBike(&iterator)) {
+                    if (!racer->isRemote) {
+                        car->bodyCollider->AddIgnoredOwner(racer->bikeCollision);
+                        car->bodyCollider->AddIgnoredOwner(racer->bikeAndRiderCollision);
+                        car->bodyCollider->AddIgnoredOwner(racer->frontWheel);
+                        car->bodyCollider->AddIgnoredOwner(racer->rearWheel);
+                        car->bodyCollider->AddIgnoredOwner(racer->wrecker->collisionModel);
+                    }
+                }
+            }
+        }
+    }
+    if (progress)
+        progress(0);
+    AppendChild(eventScene, -1);
+
+    g_MemTagStack->Push("Shadow");
+    eventScene->AttachCasterShadows((ProjectedShadow*)projectedShadow, g_TrackGame->mode.shadowsOn);
+    g_MemTagStack->Pop(0);
+    if (ecoSystem)
+        AppendChild(ecoSystem, -1);
+    AppendChild(raceView, -1);
+    OnRaceViewAttached((int)raceView);
+    AppendChild(particleManager, -1);
+    UnknownVirtualSlot28();
+    AttachOverlays();
+
+    g_MemTagStack->Push("3DObjects");
+    int kind = g_TrackGame->mode.GetSelectedSeries();
+    if (kind >= 2 && kind <= 4)
+        sprintf(path, "%s\\%s", "Res", "podium.slt");
+    else
+        sprintf(path, "%s\\%s", "Res", "truckpodium.slt");
+    g_TrackGame->eventManager->podiumObject =
+        (new(__FILE__, 1093) ArcadeObject(0))
+            ->Create(renderContext, lightManager, &modelTextures, path,
+                                    g_TrackGame->eventManager->podiumPosition, 0, 0, 2.0f, 0.5f, 0.5f, 0);
+    if (!raceView->AppendChild(g_TrackGame->eventManager->podiumObject, -1))
+        return 0;
+    if (auralScape) {
+        auralScape->groundSubject = eventTerrain;
+        AppendChild(auralScape, -1);
+    }
+
+    g_MemTagStack->Push("Shadow");
+    if (projectedShadow) {
+        AppendChild((GameObject*)projectedShadow, -1);
+        ((ProjectedShadow*)projectedShadow)->AddCaster((D3DIMSoultreeObject*)raceView->localRacer->modelNode);
+        ((ProjectedShadow*)projectedShadow)
+            ->AddCaster((D3DIMSoultreeObject*)raceView->localRacer->riderCharacter->modelNode);
+        ((ProjectedShadow*)projectedShadow)->SetLight((const ShadowVec3*)&shadowLight->position,
+                                                (const ShadowVec3*)&shadowLight->look, 3);
+        ((ProjectedShadow*)projectedShadow)->SetShadowStrength(0x80);
+        int ambient = (int)(ambientLight->ambientRGBA[1] * 255.0f);
+        if (!ambientLight)
+            ambientLight = lightManager->FindLightOfType(6);
+        if (ambientLight)
+            ambient = (int)(ambientLight->ambientRGBA[1] * 255.0f);
+        ((ProjectedShadow*)projectedShadow)->SetShadowGrey(ambient);
+    }
+    if (progress)
+        progress(0);
+
+    g_MemTagStack->Push("Collision");
+    if (!CreateEventCollision())
+        return 0;
+    g_MemTagStack->Push("3DObjects");
+    CreateRacer3DObjects((int)raceView->localRacer);
+    g_MemTagStack->Push("BikeRace");
+    raceCamera->SetSubject(eventTerrain);
+    raceCamera->StartFollowing(raceView->localRacer);
+    if (statsOverlay)
+        statsOverlay->SetStatsSource(raceView);
+    if (chatOverlay)
+        chatOverlay->CollectRacers(raceView);
+    if (radarOverlay)
+        radarOverlay->TakeRacers(raceView, (int)chatOverlay);
+    if (visualCue)
+        visualCue->CollectRacers(raceView);
+    g_MemTagStack->Pop(0);
+
+    if (!g_TrackGame->mode.instrumentOverlayOn)
+        DisableByClassName("InstrumentOverlay");
+    if (!g_TrackGame->mode.skyCubeOn)
+        DisableByClassName("SkyCube");
+    if (!g_TrackGame->mode.particlesOn) {
+        DisableByClassName("ParticleManager");
+        DisableByClassName("DirtParticleEmitter");
+    }
+    if (!g_TrackGame->mode.shadowsOn) {
+        DisableByClassName("ProjectedShadow");
+        DisableByClassName("TerrainShadow");
+        DisableByClassName("D3DIMSoultreeShadow");
+    }
+    ((RenderTarget*)renderContext)->clearTarget = !(skyCube && g_TrackGame->mode.skyCubeOn);
+    loaded = 1;
+    if (g_TrackGame->texturesCached) {
+        g_MemTagStack->Push("TextureCache");
+        g_TrackGame->textureManager->ShareCacheLimit();
+    }
+    g_MemTagStack->Pop(0);
+    eventScene->SetDetailLevel(g_TrackGame->mode.videoSettings[2]);
+    raceView->SetDetailLevel(g_TrackGame->mode.videoSettings[2]);
+    if (progress)
+        progress(0);
+    SoultreeQuadTreeRenderer* last = new(__FILE__, 1251) SoultreeQuadTreeRenderer(1);
+    last->SetRenderContext(renderContext);
+    AppendChild(last, -1);
+    last->InsertNodesInQuadtree();
+    return 1;
+}
+
+int BaseQuarryEvent::EstimateTerrainBytes(int width) {
+    int size;
+    if (width == 3)
+        size = 35;
+    else
+        size = width == 5 ? 55 : 106;
+    return size * 0x80000 / 3;
+}
+
+int BaseQuarryEvent::EstimateCubeBytes() {
+    return 0x200000;
+}
+
+int BaseQuarryEvent::EstimateModelTextureBytes(int* counts) {
+    return counts[0] * 0x80000 / 3 + counts[1] * 0x20000 / 3 + counts[2] * 0x8000 / 3 + counts[3] * 0x2000 / 3;
+}
+
+// The race memory estimate (counts of eligible bikes and
+// opponents, capped by the circuit's +0x460). The sum is a local and the
+// bajaEnduroEvent constant an if/else assignment: VC6 still emits the branchless
+// neg/sbb/and/add last, and with the ternary inside the return it keeps
+// g_TrackGame in a register across the first loop and spills a count (22/331).
+int BaseQuarryEvent::EstimateRaceBytes() {
+    int players = 0;
+    int opponents = 0;
+    if (g_TrackGame->InProCircuitCareer()) {
+        int i;
+        for (i = 0; i < g_TrackGame->ui->bikeCount; i++) {
+            if (g_TrackGame->ui->manufacturers[g_TrackGame->ui->bikes[i].manufacturer].availability <= g_TrackGame->proCircuit->maxAvailability)
+                players++;
+        }
+        for (i = 0; i < g_TrackGame->ui->riderCount; i++) {
+            if (g_TrackGame->ui->riders[i].availability <= g_TrackGame->proCircuit->maxAvailability)
+                opponents++;
+        }
+        if (players >= g_TrackGame->proCircuit->racerCount)
+            players = g_TrackGame->proCircuit->racerCount;
+        if (opponents >= g_TrackGame->proCircuit->racerCount)
+            opponents = g_TrackGame->proCircuit->racerCount;
+    } else {
+        if (g_TrackGame->playerCount == 1) {
+            if (g_TrackGame->mode.raceSettings.raceMode == kRaceModeGhostRace)
+                opponents = 1;
+            else
+                opponents = g_TrackGame->mode.raceSettings.aiRacerCount + 1;
+        } else {
+            opponents = g_TrackGame->mode.raceSettings.multiplayerAiRacerCount + g_TrackGame->playerCount;
+        }
+        players = opponents;
+    }
+    int total = opponents * 0x80000 / 3 + opponents * 0x8000 / 3 + players * 0x80000 / 3 + 0x80000 / 3;
+    int extra;
+    if (g_TrackGame->bajaEnduroEvent)
+        extra = 2 * (0x80000 / 3);
+    else
+        extra = 3 * (0x80000 / 3);
+    return total + extra;
+}
+
+int BaseQuarryEvent::Create3DObjects(const TextureContext* textures) {
+    char message[388];
+    visualCue = (new(__FILE__, 1369) VisualCue(g_TrackGame->mode.visualCuesOn))
+                     ->LoadVisualCue(renderContext, lightManager, textures, eventTerrain,
+                                     Vector3(0.0f, 0.0f, 0.0f), raceView, 45,
+                                     raceCamera, 3.0f, 0.1f, 0.85f);
+    if (!AppendChild(visualCue, -1)) {
+        sprintf(message, "Visual Cue not loaded.\n");
+        return 0;
+    }
+    return 1;
+}
+
+void BaseQuarryEvent::CreateOverlays() {
+    char message[388];
+    char name[0x40];
+    OverlayRect screen;
+    OverlayRect cue;
+    OverlayRect text;
+    int width;
+    int height;
+
+    instrumentOverlay = new(__FILE__, 1412) InstrumentOverlay(g_TrackGame->mode.instrumentOverlayOn);
+    instrumentOverlay = instrumentOverlay->Setup((RenderTarget*)renderContext, g_TrackGame->textureManager,
+                                                   raceCamera);
+    if (!instrumentOverlay)
+        sprintf(message, "Instrument Overlay not created.\n");
+
+    // One load each of the height and width feeds two copies: the cue's size
+    // uses height/width, its position and the overlays the screen rectangle.
+    height = ((RenderTarget*)renderContext)->targetHeight;
+    screen.bottom = ((RenderTarget*)renderContext)->targetHeight;
+    width = ((RenderTarget*)renderContext)->targetWidth;
+    screen.right = ((RenderTarget*)renderContext)->targetWidth;
+    screen.top = 0;
+    screen.left = 0;
+    if (visualCue) {
+        cue.top = (int)((visualCue->screenY + 0.06f) * screen.bottom);
+        cue.left = (int)((visualCue->screenX - 0.04f) * screen.right);
+    } else {
+        cue.top = 0;
+        cue.left = 0;
+    }
+    cue.bottom = cue.top - (int)(height * -0.020833334f);
+    cue.right = cue.left - (int)(width * -0.046875f);
+
+    chatOverlay = new(__FILE__, 1433) ChatOverlay(1);
+    chatOverlay = chatOverlay->Setup((RenderTarget*)renderContext, g_TrackGame->textureManager,
+                                     raceCamera, screen, cue);
+    if (!chatOverlay)
+        sprintf(message, "Chat Overlay not created.\n");
+    if (chatOverlay && g_TrackGame->mode.chatInputLine == 1)
+        chatOverlay->ShowInputLine();
+
+    radarOverlay = new(__FILE__, 1444) RadarOverlay(1);
+    radarOverlay = radarOverlay->LoadMap((RenderTarget*)renderContext, g_TrackGame->textureManager, raceCamera, screen);
+    if (!radarOverlay)
+        sprintf(message, "Radar Overlay not created.\n");
+
+    statsOverlay = new(__FILE__, 1451) StatsOverlay(1);
+    statsOverlay = statsOverlay->LoadPanel((RenderTarget*)renderContext, g_TrackGame->textureManager,
+                                           raceCamera, screen);
+    if (!statsOverlay)
+        sprintf(message, "Stats Overlay not created.\n");
+
+    // Retail reads the height and loads 10 and 256 before the allocation and
+    // computes the top after it.
+    text.bottom = ((RenderTarget*)renderContext)->targetHeight;
+    text.left = 10;
+    text.right = 256;
+    textQueue = new(__FILE__, 1463) TextQueueOverlay(0);
+    text.top = text.bottom - 20;
+    textQueue = textQueue->Setup(renderContext, text);
+    if (!textQueue)
+        sprintf(message, "TextQueueOverlay not created.\n");
+
+    if (textQueue) {
+        if (g_TrackGame->mode.raceSettings.eventType == kEventBaja || g_TrackGame->mode.raceSettings.eventType == kEventEnduro)
+            g_TrackGame->sceneObject->ReadCurrentSceneName(
+                name, g_TrackGame->sceneObject->sceneFile, g_TrackGame->mode.raceSettings.trackNumber);
+        else
+            g_TrackGame->sceneObject->ReadCurrentSceneName(
+                name, g_TrackGame->sceneObject->sceneFile, 0);
+        TextQueueMessage line(name, 3.25f);
+        textQueue->ReplaceHeadMessage(&line);
+    }
+}
+
+void BaseQuarryEvent::AttachOverlays() {
+    AppendChild(instrumentOverlay, -1);
+    AppendChild(chatOverlay, -1);
+    AppendChild(radarOverlay, -1);
+    AppendChild(statsOverlay, -1);
+    AppendChild(textQueue, -1);
+}
+
+void BaseQuarryEvent::ShowOnOffMessage(int id, int on) {
+    char name[0x80];
+    char state[0x80];
+    char buffer[0x100];
+
+    g_TrackGame->LoadResourceString(id, name, 0x80);
+    if (on)
+        g_TrackGame->LoadResourceString(0x1407, state, 0x80);
+    else
+        g_TrackGame->LoadResourceString(0x1408, state, 0x80);
+    sprintf(buffer, "%s %s", name, state);
+    TextQueueMessage message(buffer, 1.5f);
+    textQueue->ReplaceHeadMessage(&message);
+}
+
+int BaseQuarryEvent::OnControlPress(ControlEvent* event, InputButtonState* entry) {
+    if (GameObject::OnControlPress(event, entry))
+        return 1;
+    if (TestInputEvent(DIK_N, 0, event, kModifierCtrl)) {
+        if (g_TrackGame->mode.showRiderNames && g_TrackGame->mode.showRiderPositions) {
+            g_TrackGame->mode.showRiderPositions = 0;
+            ShowOnOffMessage(0x1412, 1);
+        } else if (g_TrackGame->mode.showRiderNames) {
+            g_TrackGame->mode.showRiderNames = 0;
+            g_TrackGame->mode.showRiderPositions = 1;
+            ShowOnOffMessage(0x1413, 1);
+        } else if (g_TrackGame->mode.showRiderPositions) {
+            g_TrackGame->mode.showRiderPositions = 0;
+            ShowOnOffMessage(0x1414, 0);
+        } else {
+            g_TrackGame->mode.showRiderNames = 1;
+            g_TrackGame->mode.showRiderPositions = 1;
+            ShowOnOffMessage(0x1414, 1);
+        }
+        chatOverlay->RedrawNameTags(-1);
+        return 1;
+    }
+    if (TestInputEvent(DIK_N, 0, event, kModifierNone) && statsOverlay) {
+        chatOverlay->CycleNameTagShade();
+        return 1;
+    }
+    if (TestInputEvent(DIK_F4, 0, event, kModifierNone)) {
+        if (g_TrackGame->mode.visualCuesOn) {
+            DisableByClassName("RunwayLights");
+            DisableByClassName("VisualCue");
+        } else {
+            EnableByClassName("RunwayLights");
+            EnableByClassName("VisualCue");
+        }
+        g_TrackGame->mode.visualCuesOn = 1 - g_TrackGame->mode.visualCuesOn;
+        ShowOnOffMessage(0x13b6, g_TrackGame->mode.visualCuesOn);
+        return 1;
+    }
+    if (TestInputEvent(DIK_F5, 0, event, kModifierNone)) {
+        g_TrackGame->mode.showRaceStatistics = 1 - g_TrackGame->mode.showRaceStatistics;
+        ShowOnOffMessage(0x1415, g_TrackGame->mode.showRaceStatistics);
+        return 1;
+    }
+    if (TestInputEvent(DIK_F6, 0, event, kModifierNone)) {
+        if (g_TrackGame->mode.showNameTags)
+            DisableByClassName("RadarOverlay");
+        else
+            EnableByClassName("RadarOverlay");
+        g_TrackGame->mode.showNameTags = 1 - g_TrackGame->mode.showNameTags;
+        ShowOnOffMessage(0x1441, g_TrackGame->mode.showNameTags);
+        return 1;
+    }
+    if (TestInputEvent(DIK_F7, 0, event, kModifierNone)) {
+        if (g_TrackGame->mode.instrumentOverlayOn)
+            DisableByClassName("InstrumentOverlay");
+        else
+            EnableByClassName("InstrumentOverlay");
+        g_TrackGame->mode.instrumentOverlayOn = 1 - g_TrackGame->mode.instrumentOverlayOn;
+        ShowOnOffMessage(0x1416, g_TrackGame->mode.instrumentOverlayOn);
+        return 1;
+    }
+    if (TestInputEvent(DIK_F8, 0, event, kModifierNone)) {
+        if (g_TrackGame->mode.skyCubeOn)
+            DisableByClassName("SkyCube");
+        else
+            EnableByClassName("SkyCube");
+        g_TrackGame->mode.skyCubeOn = 1 - g_TrackGame->mode.skyCubeOn;
+        ShowOnOffMessage(0x1411, g_TrackGame->mode.skyCubeOn);
+        ((RenderTarget*)renderContext)->clearTarget = !(skyCube && g_TrackGame->mode.skyCubeOn);
+        return 1;
+    }
+    if (TestInputEvent(DIK_F9, 0, event, kModifierNone)) {
+        if (g_TrackGame->mode.particlesOn) {
+            DisableByClassName("ParticleManager");
+            DisableByClassName("DirtParticleEmitter");
+            DisableByClassName("DustParticleEmitter");
+            DisableByClassName("DirtChunkParticleEmitter");
+            DisableByClassName("SteamParticleEmitter");
+        } else {
+            EnableByClassName("ParticleManager");
+            EnableByClassName("DirtParticleEmitter");
+            EnableByClassName("DustParticleEmitter");
+            EnableByClassName("DirtChunkParticleEmitter");
+            EnableByClassName("SteamParticleEmitter");
+        }
+        g_TrackGame->mode.particlesOn = 1 - g_TrackGame->mode.particlesOn;
+        ShowOnOffMessage(0x140f, g_TrackGame->mode.particlesOn);
+        return 1;
+    }
+    if (TestInputEvent(DIK_F10, 0, event, kModifierNone)) {
+        if (g_TrackGame->mode.shadowsOn) {
+            DisableByClassName("ProjectedShadow");
+            DisableByClassName("TerrainShadow");
+            DisableByClassName("D3DIMSoultreeShadow");
+        } else {
+            EnableByClassName("ProjectedShadow");
+            EnableByClassName("TerrainShadow");
+            EnableByClassName("D3DIMSoultreeShadow");
+        }
+        g_TrackGame->mode.shadowsOn = 1 - g_TrackGame->mode.shadowsOn;
+        ShowOnOffMessage(0x1410, g_TrackGame->mode.shadowsOn);
+        return 1;
+    }
+    if (TestInputEvent(DIK_F11, 0, event, kModifierNone)) {
+        int level = g_TrackGame->mode.detailLevel - 1;
+        if (level < 0)
+            level = 0;
+        g_TrackGame->mode.detailLevel = level;
+        g_TrackGame->mode.videoSettings[3] = level;
+        g_TrackGame->mode.videoSettings[1] = level;
+        g_TrackGame->mode.videoSettings[2] = level;
+        g_TrackGame->mode.videoSettings[4] = level;
+        eventTerrain->SelectQuality(level);
+        if (ecoSystem)
+            ecoSystem->SetDetailLevel(level);
+        if (eventFog)
+            eventFog->SetDetailLevel(level);
+        eventScene->SetDetailLevel(level);
+        raceView->SetDetailLevel(level);
+        if (textQueue) {
+            char text[0x80];
+            char buffer[0x100];
+            g_TrackGame->LoadResourceString(0x14c4, text, 0x80);
+            sprintf(buffer, "%s = %d", text, level + 1);
+            TextQueueMessage message(buffer, 1.5f);
+            textQueue->ReplaceHeadMessage(&message);
+        }
+        return 1;
+    }
+    if (TestInputEvent(DIK_F12, 0, event, kModifierNone)) {
+        int level = g_TrackGame->mode.detailLevel + 1;
+        if (level >= 9)
+            level = 9;
+        g_TrackGame->mode.detailLevel = level;
+        g_TrackGame->mode.videoSettings[3] = level;
+        g_TrackGame->mode.videoSettings[1] = level;
+        g_TrackGame->mode.videoSettings[2] = level;
+        g_TrackGame->mode.videoSettings[4] = level;
+        eventTerrain->SelectQuality(level);
+        if (ecoSystem)
+            ecoSystem->SetDetailLevel(level);
+        if (eventFog)
+            eventFog->SetDetailLevel(level);
+        eventScene->SetDetailLevel(level);
+        raceView->SetDetailLevel(level);
+        if (textQueue) {
+            char text[0x80];
+            char buffer[0x100];
+            g_TrackGame->LoadResourceString(0x14c4, text, 0x80);
+            sprintf(buffer, "%s = %d", text, level + 1);
+            TextQueueMessage message(buffer, 1.5f);
+            textQueue->ReplaceHeadMessage(&message);
+        }
+        return 1;
+    }
+    if (g_TrackGame->testKey && g_TrackGame->debugOverlay) {
+        if (s_DebugPage < 0)
+            s_DebugPage = g_TrackGame->debugOverlay->NewPage();
+        if (TestInputEvent(DIK_RETURN, 0, event, kModifierDebug)) {
+            g_TrackGame->debugOverlay->SetRowHighlight(s_DebugPage, s_DebugRow + 1, 0);
+            s_DebugRow++;
+            if (s_DebugRow > 10)
+                s_DebugRow = 0;
+        }
+    }
+    return 0;
+}
+
+// The guard reads the game through a local: retail's overlay
+// test value dies at the test (the page takes ecx and NewPage reloads the
+// overlay), which the plain `g_TrackGame->` guard does not give.
+int BaseQuarryEvent::PrepareGeometry() {
+    GameObject::PrepareGeometry();
+    TrackGame* game = g_TrackGame;
+    if (game->testKey && game->debugOverlay) {
+        if (s_DebugPage < 0)
+            s_DebugPage = g_TrackGame->debugOverlay->NewPage();
+        if (g_TrackGame->debugOverlay->shownPage == s_DebugPage) {
+            char atmosphere[0x40];
+            int down = g_TrackGame->controlInterface->IsDeviceButtonDown(DIK_DOWN, 0, kModifierDebug, 0);
+            int up = g_TrackGame->controlInterface->IsDeviceButtonDown(DIK_UP, 0, kModifierDebug, 0);
+            if (up || down) {
+                unsigned int sun = sunLight->PackedColor();
+                unsigned int ambient = ambientLight->PackedColor();
+                Fog* fog = eventFog;
+                float visibility;
+                float haziness;
+                unsigned int color;
+                int value;
+                if (fog) {
+                    visibility = fog->fogVisibility;
+                    haziness = fog->fogHaziness;
+                    color = fog->fogColor;
+                } else {
+                    visibility = 0.0f;
+                    haziness = 0.0f;
+                    color = 0;
+                }
+                switch (s_DebugRow) {
+                case 0:
+                    if (up) {
+                        visibility += 0.05f;
+                        if (visibility > 1.0f)
+                            visibility = 1.0f;
+                    } else if (down) {
+                        visibility -= 0.05f;
+                        if (visibility < 0.0f)
+                            visibility = 0.0f;
+                    }
+                    break;
+                case 1:
+                    if (up) {
+                        haziness -= 0.05f;
+                        if (haziness < 0.0f)
+                            haziness = 0.0f;
+                    } else if (down) {
+                        haziness += 0.05f;
+                        if (haziness > 1.0f)
+                            haziness = 1.0f;
+                    }
+                    break;
+                case 2:
+                    value = (color >> 16) & 0xff;
+                    if (up) {
+                        if (++value > 0xff)
+                            value = 0xff;
+                    } else if (down) {
+                        if (--value < 0)
+                            value = 0;
+                    }
+                    color = (color & 0xff00ffff) | (value << 16);
+                    break;
+                case 3:
+                    value = (color >> 8) & 0xff;
+                    if (up) {
+                        if (++value > 0xff)
+                            value = 0xff;
+                    } else if (down) {
+                        if (--value < 0)
+                            value = 0;
+                    }
+                    color = (color & 0xffff00ff) | (value << 8);
+                    break;
+                case 4:
+                    value = color & 0xff;
+                    if (up) {
+                        if (++value > 0xff)
+                            value = 0xff;
+                    } else if (down) {
+                        if (--value < 0)
+                            value = 0;
+                    }
+                    color = (color & 0xffffff00) | value;
+                    break;
+                case 5:
+                    value = (sun >> 16) & 0xff;
+                    if (up) {
+                        if (++value > 0xff)
+                            value = 0xff;
+                    } else if (down) {
+                        if (--value < 0)
+                            value = 0;
+                    }
+                    sun = (sun & 0xff00ffff) | (value << 16);
+                    break;
+                case 6:
+                    value = (sun >> 8) & 0xff;
+                    if (up) {
+                        if (++value > 0xff)
+                            value = 0xff;
+                    } else if (down) {
+                        if (--value < 0)
+                            value = 0;
+                    }
+                    sun = (sun & 0xffff00ff) | (value << 8);
+                    break;
+                case 7:
+                    value = sun & 0xff;
+                    if (up) {
+                        if (++value > 0xff)
+                            value = 0xff;
+                    } else if (down) {
+                        if (--value < 0)
+                            value = 0;
+                    }
+                    sun = (sun & 0xffffff00) | value;
+                    break;
+                case 8:
+                    value = (ambient >> 16) & 0xff;
+                    if (up) {
+                        if (++value > 0xff)
+                            value = 0xff;
+                    } else if (down) {
+                        if (--value < 0)
+                            value = 0;
+                    }
+                    ambient = (ambient & 0xff00ffff) | (value << 16);
+                    break;
+                case 9:
+                    value = (ambient >> 8) & 0xff;
+                    if (up) {
+                        if (++value > 0xff)
+                            value = 0xff;
+                    } else if (down) {
+                        if (--value < 0)
+                            value = 0;
+                    }
+                    ambient = (ambient & 0xffff00ff) | (value << 8);
+                    break;
+                case 10:
+                    value = ambient & 0xff;
+                    if (up) {
+                        if (++value > 0xff)
+                            value = 0xff;
+                    } else if (down) {
+                        if (--value < 0)
+                            value = 0;
+                    }
+                    ambient = (ambient & 0xffffff00) | value;
+                    break;
+                }
+                if (fog)
+                    fog->SetParameters(color, visibility, haziness);
+                sunLight->SetColor(sun);
+                ambientLight->SetColor(ambient);
+                if (ecoSystem)
+                    ecoSystem->LightingChanged();
+            }
+            if (eventFog) {
+                if (eventFog->fogKind == 0x100)
+                    strcpy(atmosphere, "(Table Fog)");
+                else if (eventFog->fogKind == 0x80)
+                    strcpy(atmosphere, "(Vertex Fog)");
+                else if (eventFog->fogKind == 0x10000)
+                    strcpy(atmosphere, "(Range Fog)");
+            } else {
+                strcpy(atmosphere, "(No Fog)");
+            }
+            g_TrackGame->debugOverlay->Title(s_DebugPage, "Atmosphere %s", atmosphere);
+            if (eventFog) {
+                g_TrackGame->debugOverlay->Print(s_DebugPage, "Visibility %f", eventFog->fogVisibility);
+                g_TrackGame->debugOverlay->Print(s_DebugPage, "Haziness %f", eventFog->fogHaziness);
+                g_TrackGame->debugOverlay->Print(s_DebugPage, "Fog R      %d", (eventFog->fogColor >> 16) & 0xff);
+                g_TrackGame->debugOverlay->Print(s_DebugPage, "Fog G      %d", (eventFog->fogColor >> 8) & 0xff);
+                g_TrackGame->debugOverlay->Print(s_DebugPage, "Fog B      %d", eventFog->fogColor & 0xff);
+            }
+            g_TrackGame->debugOverlay->Print(s_DebugPage, "SunLight R %d", (sunLight->PackedColor() >> 16) & 0xff);
+            g_TrackGame->debugOverlay->Print(s_DebugPage, "SunLight G %d", (sunLight->PackedColor() >> 8) & 0xff);
+            g_TrackGame->debugOverlay->Print(s_DebugPage, "SunLight B %d", sunLight->PackedColor() & 0xff);
+            g_TrackGame->debugOverlay->Print(s_DebugPage, "Ambient  R %d", (ambientLight->PackedColor() >> 16) & 0xff);
+            g_TrackGame->debugOverlay->Print(s_DebugPage, "Ambient  G %d", (ambientLight->PackedColor() >> 8) & 0xff);
+            g_TrackGame->debugOverlay->Print(s_DebugPage, "Ambient  B %d", ambientLight->PackedColor() & 0xff);
+            g_TrackGame->debugOverlay->SetRowHighlight(s_DebugPage, s_DebugRow + 1, 1);
+        }
+    }
+    return 0;
+}
+
+// The four vector constants that open many retail files (see
+// src/krusty2/Math3D.h): 0x00689b90, 0x00689ba0, 0x00689bb0 and
+// 0x00689b80. Their initialisers 0x004e1b80..0x004e1cbb sit between slot 12
+// (0x004e14a0) and slot 24, so the definitions come late in the file; defining
+// them first changes the code VC6 emits for the constructor.
+static const Vector3 kVec3Zero = Vector3(0.0f, 0.0f, 0.0f);
+static const Vector3 kVec3XAxis = Vector3(1.0f, 0.0f, 0.0f);
+static const Vector3 kVec3YAxis = Vector3(0.0f, 1.0f, 0.0f);
+static const Vector3 kVec3ZAxis = Vector3(0.0f, 0.0f, 1.0f);
+
+int BaseQuarryEvent::OnNetworkMessage(int type, void* data, int from, int to, int flags) {
+    if (GameObject::OnNetworkMessage(type, data, from, to, flags))
+        return 1;
+    if (g_TrackGame->uiInteractionBlocked)
+        return 1;
+    if (type == DPSYS_DESTROYPLAYERORGROUP) {
+        DPMsgDestroyPlayerOrGroup* leave = (DPMsgDestroyPlayerOrGroup*)data;
+        char name[0x80];
+        char text[0x80];
+        char buffer[0x80];
+        strcpy(name, "");
+        for (int i = 0; i < g_TrackGame->mode.racerCount; i++) {
+            if (g_TrackGame->mode.racers[i].networkPlayerId == leave->playerId) {
+                int n = strlen(g_TrackGame->mode.racers[i].playerName);
+                int length = n > 0x7f ? 0x7f : n;
+                strncpy(name, g_TrackGame->mode.racers[i].playerName, length);
+                name[length] = 0;
+                break;
+            }
+        }
+        g_TrackGame->LoadResourceString(0xbd6, text, 0x80);
+        sprintf(buffer, "%s %s", name, text);
+        TextQueueMessage message(buffer, 3.25f);
+        textQueue->AppendMessage(&message);
+        raceView->HandlePlayerLeft(leave->playerId);
+        if (g_TrackGame->mode.raceSettings.raceMode == kRaceModeTournament)
+            g_TrackGame->eventManager->RemovePlayer(leave->playerId);
+    } else if (from && type == kNetLeaveRace) {
+        char text[0x80];
+        char buffer[0x80];
+        g_TrackGame->LoadResourceString(0xbd5, text, 0x80);
+        sprintf(buffer, "%s %s", (char*)data + 4, text);
+        TextQueueMessage message(buffer, 3.25f);
+        textQueue->AppendMessage(&message);
+        raceView->HandlePlayerLeft(from);
+        if (g_TrackGame->mode.raceSettings.raceMode == kRaceModeTournament)
+            g_TrackGame->eventManager->RemovePlayer(from);
+    }
+    return 0;
+}
+
+void BaseQuarryEvent::ResetClock() {
+    clockMinutes = 0.0f;
+    clockSeconds = 0.0f;
+}
+
+BaseQuarryEvent::~BaseQuarryEvent() {
+    delete terrainStream;
+    Release();
+    if (g_TrackGame->texturesCached) {
+        opaqueTextureGroup->Release();
+        alphaTextureGroup->Release();
+    }
+    ((RenderTarget*)renderContext)->currentCamera = 0;
+}
+
+// The remaining overrides are bodies the linker folded with identical ones
+// elsewhere; the retail vtable 0x0055766c points at the surviving copies.
+
+// 0x00499af0 (KrustyUI's slot 18 is the same body)
+int BaseQuarryEvent::OnActivate() {
+    GameObject::OnActivate();
+    return 1;
+}
+
+void BaseQuarryEvent::UnknownVirtualSlot28() {
+}
+
+int BaseQuarryEvent::CreateEventCollision() {
+    return 1;
+}
+
+void BaseQuarryEvent::OnRaceViewAttached(int value) {
+}
+
+void BaseQuarryEvent::CreateRacer3DObjects(int value) {
+}
+
+int BaseQuarryEvent::PrepareEvent3DObjects() {
+    return 1;
+}

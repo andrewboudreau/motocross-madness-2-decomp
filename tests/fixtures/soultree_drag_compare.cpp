@@ -4,8 +4,8 @@
 #include <stdlib.h>
 #include <string.h>
 #include <float.h>
-#include "soultree/SoultreePhysicsBaseObjectCore.h"
-#include "math/FastMath.h"
+#include "SoultreePhysicsBaseObjectCore.h"
+#include "FastMath.h"
 void InitFastSqrtTable();
 static BYTE referenceSpace[0x800000]={1};
 struct World { BYTE guard[16],object[0x250],tail[16];float output[4],budget; };

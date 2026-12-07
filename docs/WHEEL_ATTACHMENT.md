@@ -1,15 +1,15 @@
 # Wheel attachment update
 
-`src/reconstructed/VehicleWheelAttachment.cpp` supplies the existing
+`src/krusty2/VehicleWheelAttachment.cpp` supplies the existing
 `VehicleWheel::UpdateAttachment()` call view used by Bike's per-wheel update.
 Authentic VC6 SP3 `vc6_o2_mt` emits all **195 strict bytes** at `0x00515660`, with
 all four call relocations resolved. No caller changes, forwarding wrapper,
 linker aliases or special compiler flags are involved.
 
 The existing `Tire::UpdateAttachment()` sample is another source view of the
-same retail body; its body stays in `src/krusty2/tire/Tire.cpp`. Both read the
+same retail body; its body stays in `src/krusty2/Tire.cpp`. Both read the
 attachments as the real `InlineShock` and `RotatingShock` classes
-(`src/reconstructed/Suspension.h`). This does not promote the rest of Tire, its
+(`src/krusty2/Suspension.h`). This does not promote the rest of Tire, its
 constructors or its provisional MovingPart declaration. Semantic field/method
 names and original TU/header ownership remain provisional.
 

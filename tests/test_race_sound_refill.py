@@ -22,7 +22,7 @@ from tools.unit_source import standalone_source
 ROOT = Path(__file__).resolve().parents[1]
 # RefillStream lives in its original unit with the rest of racesnd.cpp; the
 # native oracle links a validation unit holding only its definition.
-CANONICAL = 'src/reconstructed/racesnd.cpp'
+CANONICAL = 'src/krusty2/racesnd.cpp'
 QUALIFIED = 'RaceSound::RefillStream'
 SYMBOL = '?RefillStream@RaceSound@@QAEXXZ'
 HELPERS = (
@@ -166,7 +166,7 @@ class RaceSoundRefillTests(unittest.TestCase):
             self.assertEqual({s.name for s in candidate.symbols if s.storage_class == 2 and s.section_number > 0}, {SYMBOL})
             self.assertEqual({s.name for s in candidate.symbols if s.storage_class == 2 and s.section_number == 0},
                              {h[1] for h in HELPERS} | {'_rand'})
-            report = compare(retail, candidate, SYMBOL, 0x4e4d10, 2032, ROOT/'src/reconstructed/racesnd.bindings.json')
+            report = compare(retail, candidate, SYMBOL, 0x4e4d10, 2032, ROOT/'src/krusty2/racesnd.bindings.json')
             self.assertFalse(report['strict_exact'])
             self.assertEqual(report['strict_match']['matching_positions'], 806)
             rows = complete_object(canonical)
@@ -180,17 +180,17 @@ class RaceSoundRefillTests(unittest.TestCase):
                 self.assertTrue(result['strict_exact'], result)
             # Extract actual source definitions only into a private validation TU.
             # Each is independently strict against retail and the complete canonical object.
-            audio_source = (ROOT/'src/reconstructed/PCAudio.cpp').read_text()
+            audio_source = (ROOT/'src/krusty2/PCAudio.cpp').read_text()
             helper_source = output/'helpers.cpp'
-            helper_source.write_text('#include "'+(ROOT/'src/reconstructed/PCAudio.h').as_posix()+'"\n'
-                '#include "'+(ROOT/'src/reconstructed/TrackGame.h').as_posix()+'"\n'
+            helper_source.write_text('#include "'+(ROOT/'src/krusty2/PCAudio.h').as_posix()+'"\n'
+                '#include "'+(ROOT/'src/krusty2/TrackGame.h').as_posix()+'"\n'
                 '#define SoundSystem() ((PCSoundInterface*)g_TrackGame->soundInterface)\n'+
                 '\n'.join(definition(audio_source, h[0]) for h in HELPERS)+'\n')
             helper_path, helpers = compile_source(helper_source, 'helpers')
-            _, audio = compile_source(ROOT/'src/reconstructed/PCAudio.cpp', 'audio')
+            _, audio = compile_source(ROOT/'src/krusty2/PCAudio.cpp', 'audio')
             for _, symbol, va, size, slot in HELPERS:
                 for obj in (helpers, audio):
-                    result = compare(retail, obj, symbol, va, size, ROOT/'src/reconstructed/PCAudio.bindings.json')
+                    result = compare(retail, obj, symbol, va, size, ROOT/'src/krusty2/PCAudio.bindings.json')
                     self.assertTrue(result['strict_exact'], result)
                 self.assertEqual(signature(helpers, symbol), signature(audio, symbol))
                 call = [i for i in decode(va, size) if i.mnemonic == 'call']

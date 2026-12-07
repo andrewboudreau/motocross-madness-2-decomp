@@ -5,7 +5,7 @@
 #include <string.h>
 #include <float.h>
 #include <stddef.h>
-#include "vehicle/Vehicle.h"
+#include "Vehicle.h"
 #include "Suspension.h"
 static BYTE referenceSpace[0x800000]={1};
 struct World { BYTE wheel[0x2e0]; BYTE slider[0x120]; BYTE hinge[0x120]; BYTE nodes[3][0x400]; };

@@ -45,7 +45,7 @@ class ModeSurfacesBehaviorTests(unittest.TestCase):
             # The body lives in PCVideoCard.cpp; the oracle links a validation unit of
             # the same name holding only its definition (tools/unit_source.py).
             unit = output / 'PCVideoCard.cpp'
-            unit.write_text(standalone_source(ROOT / 'src/reconstructed/PCVideoCard.cpp', ['PCVideoCard::CreateModeSurfaces']), encoding='latin-1')
+            unit.write_text(standalone_source(ROOT / 'src/krusty2/PCVideoCard.cpp', ['PCVideoCard::CreateModeSurfaces']), encoding='latin-1')
             for source in (str(unit), 'tests/fixtures/mode_surfaces_compare.cpp'):
                 obj = output / (Path(source).stem + '.obj')
                 result = subprocess.run([sys.executable, str(ROOT / 'tools/compile.py'), str(ROOT / source),
@@ -62,7 +62,7 @@ class ModeSurfacesBehaviorTests(unittest.TestCase):
                     self.assertEqual(entry.extent_source, 'coff_function_aux')
                     self.assertEqual(entry.function_size, 124)
                     report = compare(retail, candidate, SYMBOL, 0x4ca520, 116,
-                                     ROOT / 'src/reconstructed/PCVideoCard.bindings.json')
+                                     ROOT / 'src/krusty2/PCVideoCard.bindings.json')
                     self.assertEqual(report['strict_match']['matching_positions'], 26)
             executable = output / 'modes.exe'
             result = subprocess.run([str(linker), '/nologo', '/subsystem:console', '/base:0x100000',

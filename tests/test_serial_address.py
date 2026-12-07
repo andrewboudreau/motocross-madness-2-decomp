@@ -19,7 +19,7 @@ from tools.run_calibration import CASES
 from test_steering_axis_from_points import complete_object, signature
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCE = 'src/reconstructed/SerialAddress.cpp'
+SOURCE = 'src/krusty2/SerialAddress.cpp'
 SYMBOL = '?BuildComPortAddress@@YAXPAUSerialSettings@@PAUNetComPortAddress@@@Z'
 
 
@@ -55,8 +55,7 @@ class SerialAddressTests(unittest.TestCase):
             def compile_source(source,name):
                 path = output/(name+'.obj')
                 run = subprocess.run([sys.executable,str(ROOT/'tools/compile.py'),str(source),'-o',str(path),
-                    '--vc6-root',str(compiler),'--profile','vc6_o2_mt','--include',str(ROOT/'src/krusty2'),
-                    '--include',str(ROOT/'src/reconstructed')],cwd=ROOT,capture_output=True,text=True,
+                    '--vc6-root',str(compiler),'--profile','vc6_o2_mt','--include',str(ROOT/'src/krusty2')],cwd=ROOT,capture_output=True,text=True,
                     encoding='latin1',env={**os.environ,'PYTHONPATH':str(ROOT)})
                 self.assertEqual(run.returncode,0,run.stdout+run.stderr)
                 return path,CoffObject(path)
@@ -74,8 +73,8 @@ class SerialAddressTests(unittest.TestCase):
             for case in selected:
                 proof = compare(retail,provider,case['symbol'],int(case['target_va'],0),case['target_size'],ROOT/case['bindings'])
                 self.assertTrue(proof['strict_exact'],proof);strict += 1
-            _,dialogs = compile_source(ROOT/'src/reconstructed/dlgprocs.cpp','dialogs')
-            _,network = compile_source(ROOT/'src/reconstructed/NetProcs.cpp','network')
+            _,dialogs = compile_source(ROOT/'src/krusty2/dlgprocs.cpp','dialogs')
+            _,network = compile_source(ROOT/'src/krusty2/NetProcs.cpp','network')
             for obj,query in ((dialogs,'?HandleMenuOk@@'),(network,'?HandleEvent@SerialPopupDlg@@')):
                 case = next(c for c in CASES if c['symbol'].startswith(query))
                 proof = compare(retail,obj,case['symbol'],int(case['target_va'],0),case['target_size'],ROOT/case['bindings'])

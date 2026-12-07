@@ -111,7 +111,7 @@ class MultiStateDrawTests(unittest.TestCase):
             output=Path(directory)
             def compile_source(source,name,fixture=False):
                 path=output/(name+'.obj')
-                includes=[] if name in ('candidate','aggregate') else ['--include',str(ROOT/'src/reconstructed'),'--include',str(ROOT/'src/krusty2')]
+                includes=[] if name in ('candidate','aggregate') else ['--include',str(ROOT/'src/krusty2')]
                 result=subprocess.run([sys.executable,str(ROOT/'tools/compile.py'),str(source),'-o',str(path),'--vc6-root',str(compiler),'--profile','vc6_o2_mt',*includes,*(['--extra','/Od'] if fixture else [])],cwd=ROOT,capture_output=True,text=True,encoding='latin1',env={**os.environ,'PYTHONPATH':str(ROOT)})
                 self.assertEqual(result.returncode,0,result.stdout+result.stderr)
                 return path,CoffObject(path)
@@ -121,7 +121,7 @@ class MultiStateDrawTests(unittest.TestCase):
             self.assertEqual(signature(candidate,SYMBOL),signature(aggregate,SYMBOL))
             result=compare(image,candidate,SYMBOL,0x478570,672,BINDINGS)
             self.assertEqual((result['candidate_size'],result['strict_match']['matching_positions'],result['strict_exact']),(672,672,True))
-            check_pin(self,'multi_state_draw:src/reconstructed/gameui.cpp#candidate',hashlib.sha256(signature(candidate,SYMBOL)[0]).hexdigest())
+            check_pin(self,'multi_state_draw:src/krusty2/gameui.cpp#candidate',hashlib.sha256(signature(candidate,SYMBOL)[0]).hexdigest())
             # The unit's full header set adds two uuid.lib directives (82 bytes, not 40).
             self.assertEqual([(s.name,s.raw_size,s.characteristics) for s in candidate.sections if not s.name.startswith('.debug')],[('.drectve',82,0x100a00),('.text',672,0x60501020)])
             self.assertEqual([s.name for s in candidate.symbols if s.storage_class==2 and s.section_number>0],[SYMBOL])
@@ -132,30 +132,30 @@ class MultiStateDrawTests(unittest.TestCase):
                       '?DrawImage@BackgroundImage@@QAEHPAVPCTextureMap@@PAUCameraRect@@PAXHHHPAHH@Z','__ftol','__fltused'}
             self.assertEqual({s.name for s in candidate.symbols if s.storage_class==2 and s.section_number==0},expected)
             view=complete_object(aggregate,True)
-            check_pin(self,'edit_box_draw:src/reconstructed/gameui.cpp',{'sections':len(view),'relocations':sum(len(r[-1])for r in view),
+            check_pin(self,'edit_box_draw:src/krusty2/gameui.cpp',{'sections':len(view),'relocations':sum(len(r[-1])for r in view),
                       'sha256':hashlib.sha256(json.dumps(view,separators=(',',':')).encode()).hexdigest()})
             table=aggregate.find_symbol('??_7UIMultiState@@6B@')
             routes={r.virtual_address-table.value:aggregate.symbol_by_index[r.symbol_index].name for r in aggregate.relocations if r.section_number==table.section_number}
             self.assertEqual(routes[40*4],SYMBOL)
             paths=[candidate_path];strict=0;canonical={}
-            ui_source=(ROOT/'src/reconstructed/gameui.cpp').read_text()
+            ui_source=(ROOT/'src/krusty2/gameui.cpp').read_text()
             run_type=extract(ui_source,'struct UITextRun {')+';\n'
             for name,(unit,header,functions) in GROUPS.items():
-                source=(ROOT/f'src/reconstructed/{unit}.cpp').read_text()
+                source=(ROOT/f'src/krusty2/{unit}.cpp').read_text()
                 if header is None:
                     header=source[source.index('#include'):source.index('static inline int MinInt(')]+run_type
                     header+='CameraRect* g_ControlDrawClipRect;CameraRect g_ControlDrawRect;int g_ControlDrawResult;SIZE g_AlignedTextSize,g_ControlTextSize;int g_AlignedTextX,g_AlignedTextY,g_ControlTextX,g_ControlTextY,g_TextRunIndex,g_TextRunX;unsigned int g_TextRunColor;\n'
                 helper_file=output/(name+'.cpp');helper_file.write_text(header+'\n'.join(extract(source,sig) for sig,_,_ in functions)+'\n')
                 path,helper=compile_source(helper_file,name);paths.append(path)
-                _,provider=compile_source(ROOT/f'src/reconstructed/{unit}.cpp',unit);canonical[unit]=provider
+                _,provider=compile_source(ROOT/f'src/krusty2/{unit}.cpp',unit);canonical[unit]=provider
                 for source_signature,va,size in functions:
                     cls,method=source_signature.split(' ')[-1].rstrip('(').split('::');symbol='?'+method+'@'+cls+'@@'
                     for obj in (helper,provider):
-                        proof=compare(image,obj,symbol,va,size,ROOT/f'src/reconstructed/{unit}.bindings.json')
+                        proof=compare(image,obj,symbol,va,size,ROOT/f'src/krusty2/{unit}.bindings.json')
                         self.assertTrue(proof['strict_exact'],proof);strict+=1
                     self.assertEqual(signature(helper,symbol),signature(provider,symbol))
             for symbol,va,size,site in [('??0UIMultiState@@',0x4781f0,112,None),('?SetStateEntry@UIMultiState@@',0x4789f0,92,None),('?GetStateTexture@UIMultiState@@',0x478810,66,None),('?RenderPre3D@UIControl@@',0x471140,83,0x47117b),('?RenderPost3D@UIControl@@',0x4711a0,146,0x4711de)]:
-                proof=compare(image,canonical['gameui'],symbol,va,size,ROOT/'src/reconstructed/gameui.bindings.json')
+                proof=compare(image,canonical['gameui'],symbol,va,size,ROOT/'src/krusty2/gameui.bindings.json')
                 self.assertTrue(proof['strict_exact'],proof);strict+=1
                 if site:self.assertIn((site,'call','dword ptr [eax + 0xa0]'),[(i.address,i.mnemonic,i.op_str)for i in decoded(va,size)])
             layout=output/'layout.cpp'

@@ -20,8 +20,8 @@ from test_bike_text_connections import extract
 from test_character_motion_start import complete
 
 ROOT = Path(__file__).resolve().parents[1]
-SCENE = 'src/reconstructed/SceneManager.cpp'
-MOTION = 'src/krusty2/motion/Motnctrl.cpp'
+SCENE = 'src/krusty2/SceneManager.cpp'
+MOTION = 'src/krusty2/Motnctrl.cpp'
 FIXTURE = 'tests/fixtures/scene_motion_compare.cpp'
 # RestartEntry's two Character calls, made directly on the entry's CollisionCharacter.
 CHARACTER_CALLS = ('?SetMotion@Character@@QAEXPAUMotion@@@Z', '?AdvanceMotion@Character@@QAEHMHPBH@Z')
@@ -41,7 +41,7 @@ def object_fingerprint(obj, root, renames=None):
         name = value.decode('latin1').replace('\\', '/')
         if separator and name.lower().startswith(prefix.lower()):
             suffix = name[len(prefix):]
-            if suffix in (SCENE, 'src/reconstructed/ContainerList.h'):
+            if suffix in (SCENE, 'src/krusty2/ContainerList.h'):
                 return ('source:' + suffix).encode() + separator + tail
         return data
     def name(symbol):
@@ -122,13 +122,13 @@ class SceneMotionConnectionsTests(unittest.TestCase):
         with tempfile.TemporaryDirectory(prefix='mcm2-scene-motion-') as directory:
             output = Path(directory)
             extracted = {
-                'restart': '#include "SceneManager.h"\n#include "CarProcedural.h"\n#include "motion/CollisionCharacter.h"\n' +
+                'restart': '#include "SceneManager.h"\n#include "CarProcedural.h"\n#include "CollisionCharacter.h"\n' +
                     extract(ROOT/SCENE, 'int Scene::RestartEntry('),
-                'motion': '#include "motion/Motnctrl.h"\n' + '\n'.join(extract(ROOT/MOTION, start) for start in (
+                'motion': '#include "Motnctrl.h"\n' + '\n'.join(extract(ROOT/MOTION, start) for start in (
                     'int AdvanceLooping(', 'inline void ClampFloat(', 'inline float SmoothStep(',
                     'inline void BlendPose(', 'int Character::AdvanceMotion(', 'void Character::SetMotion(')),
             }
-            math = ['src/reconstructed/' + name + '.cpp' for name in
+            math = ['src/krusty2/' + name + '.cpp' for name in
                     ('VectorCalls', 'CrossProduct', 'Math3D', 'FastMath')]
             jobs = [(source, ROOT/source) for source in (SCENE, MOTION, *math, FIXTURE)]
             for key, value in extracted.items():
@@ -140,7 +140,7 @@ class SceneMotionConnectionsTests(unittest.TestCase):
                 obj = output/('unit%d.obj' % index)
                 result = subprocess.run([sys.executable, str(ROOT/'tools/compile.py'), str(source), '-o', str(obj),
                     '--vc6-root', os.environ['VC6_ROOT'], '--profile', 'vc6_o2_mt',
-                    '--include', str(ROOT/'src/krusty2'), '--include', str(ROOT/'src/reconstructed')],
+                    '--include', str(ROOT/'src/krusty2')],
                     cwd=ROOT, capture_output=True, text=True, encoding='latin1',
                     env={**os.environ, 'PYTHONPATH': str(ROOT)})
                 self.assertEqual(result.returncode, 0, result.stdout+result.stderr)

@@ -7,7 +7,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <stddef.h>
-#include "../../src/reconstructed/PCAudio.h"
+#include "../../src/krusty2/PCAudio.h"
 
 static unsigned char referenceSpace[0x800000];
 struct World {

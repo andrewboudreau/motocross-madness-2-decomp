@@ -1,6 +1,6 @@
 # Zone reporting (Kr..Li unit)
 
-Canonical reconstruction: `src/reconstructed/ZoneReport.cpp`. The gap is
+Canonical reconstruction: `src/krusty2/ZoneReport.cpp`. The gap is
 `0x0049c2f0..0x0049dd30`, between KrustyVCR and LightEmitter.cpp. No
 `__FILE__` literal or RTTI reaches it, so the file name is ours (tier 3).
 These are methods of the TrackGame+0x3410 network object
@@ -64,7 +64,7 @@ the preset fields and `ZoneRaceStatus`. The three methods return
 ## Reproduce
 
 ```bash
-python3 tools/compile.py --compiler vc6 --vc6-root "$VC6_ROOT" src/reconstructed/ZoneReport.cpp -o work/ZoneReport.obj
-python3 tools/match.py --exe "$MCM2_EXE" --target-va 0x0049c770 --target-size 739 --obj work/ZoneReport.obj --symbol '?ReportRaceToZone' --bindings src/reconstructed/ZoneReport.bindings.json
+python3 tools/compile.py --compiler vc6 --vc6-root "$VC6_ROOT" src/krusty2/ZoneReport.cpp -o work/ZoneReport.obj
+python3 tools/match.py --exe "$MCM2_EXE" --target-va 0x0049c770 --target-size 739 --obj work/ZoneReport.obj --symbol '?ReportRaceToZone' --bindings src/krusty2/ZoneReport.bindings.json
 python3 tools/run_calibration.py --exe "$MCM2_EXE" --compiler vc6 --vc6-root "$VC6_ROOT"
 ```

@@ -4,10 +4,10 @@
 #include <stdlib.h>
 #include <string.h>
 #include <float.h>
-#include "../../src/reconstructed/FollowCamera.h"
-#include "../../src/krusty2/broadphase/Terrain.h"
-#include "../../src/reconstructed/DebugAlloc.h"
-#include "../../src/reconstructed/TrackGameGlobal.h"
+#include "../../src/krusty2/FollowCamera.h"
+#include "../../src/krusty2/Terrain.h"
+#include "../../src/krusty2/DebugAlloc.h"
+#include "../../src/krusty2/TrackGameGlobal.h"
 
 static BYTE referenceSpace[0x800000];
 struct World {

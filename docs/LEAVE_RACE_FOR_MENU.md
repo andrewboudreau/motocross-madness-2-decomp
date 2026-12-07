@@ -1,7 +1,7 @@
 # Race-to-menu transition
 
 `EventManager::LeaveRaceForMenu(int)` is byte-exact in
-`src/reconstructed/EventManager.cpp` (strict calibration case
+`src/krusty2/EventManager.cpp` (strict calibration case
 `EventManager ?LeaveRaceForMenu@`). Its semantic name remains provisional.
 The differential test below compiles that body alone, taken from the
 canonical unit, so the harness links without the rest of the event manager.
@@ -94,7 +94,7 @@ or live menu rendering. Invalid arbitrary pointers and out-of-range mode
 array indexes are outside the supplied storage contract. Original source
 identity and whole-game behavior are not established by these comparisons.
 
-The build takes the function from `src/reconstructed/EventManager.cpp`; the
+The build takes the function from `src/krusty2/EventManager.cpp`; the
 former reviewed-nonexact sample entry in `config/game_build.json` is gone.
 
 ```powershell

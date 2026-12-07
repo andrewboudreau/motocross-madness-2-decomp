@@ -1,0 +1,241 @@
+// Tire -- reconstructed class layout (Tire.cpp).
+//
+// Layout evidence (tier 1 unless noted), analysis/rtti_classes.json + vtables.json:
+//  * RTTI .?AVTire@@ (COL 0x0055f5e0), direct bases in declaration order
+//    CollisionObject, MovingPart, CollisionPoint (attributes=1: multiple inheritance).
+//    All three bases are NON-virtual (pdisp -1).  Base class array offsets (mdisp):
+//    CollisionObject/QuadTreeObject 0, GraphicsTest/GameObject/BaseObject 12,
+//    CollisionPoint 184 (0xb8), MovingPart 380 (0x17c).
+//    VC6 lays the polymorphic CollisionPoint out before the non-polymorphic MovingPart
+//    even though MovingPart is declared first (MovingPart has no vtable record).
+//  * vtables (object_offset): 0x00558578 @0 (2 slots, QuadTreeObject shape: 0x004dc610,
+//    0x00434ce0 both inherited), 0x00558508 @12 (27 slots, GameObject shape; overrides
+//    vs CollisionObject: slot 0 = dtor 0x005133a0, slot 8 = 0x00513490),
+//    0x005584fc @184 (2 slots: slot 0 = adjustor thunk 0x00515730 `sub ecx,0xac; jmp
+//    0x005133a0` -- the deleting dtor seen from the CollisionPoint subobject; slot 1 =
+//    0x00515b50 overrides CollisionPoint slot 1 without any thunk).
+//  * ctor 0x00512f10 (`ret 0x3c`, 15 argument dwords), size 0x2c0: the caller 0x004084d7
+//    allocates `operator new(0x2c0, __FILE__, 0x6b8)`.
+//  * dtor core 0x005133d0, deleting wrapper 0x005133a0 (virtual ~Tire).
+//
+// MovingPart is a non-polymorphic 0x4c-byte class (ctor 0x004a23a0 initialises 0x40..0x48
+// and has ret 0xc, the dtor is the shared empty function 0x00464e90).  Its real size is
+// only known to be >= 0x4c (tier 2: the next Tire member 0x1c8 is written by the Tire
+// ctor).  Declared once in src/krusty2/MovingPart.h (shared with Shock and Bike).
+//
+// Member names: field_0xNN are Tire-object-relative for Tire's own members.  Names of
+// inherited members are qualified where two bases share the number (CollisionObject and
+// CollisionPoint both have field_0x88 / field_0x8c).  Semantic names are tier 3.
+#ifndef TIRE_H
+#define TIRE_H
+
+#include <stddef.h>
+#include "CollisionObject.h"
+
+#include "CollisionPoint.h"
+
+#include "MovingPart.h"
+
+// The two shock kinds the dtor releases (rotatingShock/inlineShock): RTTI InlineShock and
+// RotatingShock (src/krusty2/Suspension.h), dtors 0x004f9f80 and 0x004fa8a0.
+// UpdateAttachment 0x00515660 poses the shock's MovingPart::node (+0x44) from Shock::length
+// (+0x98): along InlineShock::axis (+0xc0), or by length / RotatingShock::armLength (+0xc8)
+// about rotationAxis (+0xd4) from MovingPart::matrix (+0x04). UpdateShock 0x00513c70 reads
+// Shock::extending (+0x54), ratio (+0x70) and stepDisplacement (+0x80) around
+// InlineShock::SolveContact 0x004fa400 and RotatingShock::SolveContact 0x004fac60; the
+// caller's dt and velocity slots are dead after the call and hold its `active` and `load` outputs.
+class InlineShock;
+class RotatingShock;
+
+// SoultreeObject::LocalToWorldDirection (0x004fd5c0) spelled with an explicit result pointer:
+// UpdateSuspensionProbe passes a named local as the hidden return buffer and copies from the
+// returned pointer. Spelled by value (Vec3 SoultreeObject::LocalToWorldDirection(const Vec3&))
+// its frame slots and operand order move, so this one call keeps the view (link alias in
+// config/game_build.json); the node's other calls go to SoultreeObject directly. Tier 3.
+class TireNode {
+public:
+    CollisionVec3* LocalToWorldDirection(CollisionVec3* out, const CollisionVec3* in);
+};
+class Terrain;                                         // Terrain.h (arg 1 of 0x00514550)
+
+// The vehicle passed to 0x00513f90 (Vehicle.cpp 0x00525d.. passes `this`): only the
+// members read there are declared (provisional view of Vehicle).
+class Tire;
+class TireVehicle {
+public:
+    virtual void UpdateMass();
+    virtual void ResetDynamicState();
+    virtual void InitializePhysics();
+    virtual void ApplyStaticContactImpulse();
+    virtual void ApplyBodyContactImpulse();
+    virtual void ShouldRefreshContacts();
+    virtual void ApplyDrag();
+    virtual void DistributeContactForce();
+    virtual void UpdateLocalCenterOfMass();
+    virtual void ComputeFrameSteps();
+    virtual void IsAtBaseWeight();
+    virtual void FindPlacement();
+    virtual void ClassifyOutOfBounds();
+    virtual void AccumulateContactForces();
+    virtual void IntegrateMotion();
+    virtual void ApplyWorldTorque();
+    virtual void LocalTorqueToAngularAcceleration();
+    virtual void AverageAttachmentPosition();
+    virtual void UpdateContactEffect();
+    virtual void UpdateSlideEffect();
+    virtual void UpdateScrapeEffect();
+    virtual void UpdateAttachmentEffects();
+    virtual void ShouldUpdateShadowLight();
+    virtual void ShouldEmitMovingEffects();
+    virtual void ShouldRestartSteamEffect();
+    virtual void ShouldBurstSteamEffect();
+    virtual void OnPhysicsStep();
+    virtual void StartWreck();
+    virtual void ResolveSubstepCollisions();
+    virtual void SaveBodyOrientation();
+    virtual void ClearContactEffectFlags();
+    virtual void UpdateContactStates();
+    virtual void EffectiveLoadWeight();
+    virtual void ResetToPlacement();
+    virtual void LoadBodyAxes();
+    virtual void StoreBodyAxes();
+    virtual void ResetBodyOrientation();
+    virtual void AddAttachment();
+    virtual void ApplyCollisionEvent();
+    virtual void ApplyPendingRespawn();
+    virtual void LoadPhysicsModel();
+    virtual void EndMotion();
+    virtual void CheckMotionComplete();
+    virtual void SnapshotRespawnPose();
+    virtual void RemoveFromRace();
+    virtual void GetSpawnProtectionDuration();
+    virtual void ComputeRotationPivot();
+    virtual float GetDriveShareScale(Tire* wheel);   // grip factor for this wheel
+
+    char pad_0x04[0x24 - 0x04];
+    float invMass;                         // SoultreePhysicsBaseObject invMass (1 / bodyMass)
+    char pad_0x28[0x60 - 0x28];
+    float savedCosPitch;                   // SoultreePhysicsBaseObject savedCosPitch
+    char pad_0x64[0x70 - 0x64];
+    CollisionVec3 acceleration;            // SoultreePhysicsBaseObject acceleration; its length drives the factor
+    char pad_0x7c[0xa4 - 0x7c];
+    float savedForwardY;                   // y of SoultreePhysicsBaseObject savedForward (+0xa0)
+    char pad_0xa8[0x444 - 0xa8];
+    int crashState;                        // Vehicle crashState
+};
+
+class EngineGearbox;  // krusty2/GearRatios.h, the object at Tire+0x2a8
+
+class Tire : public CollisionObject, public MovingPart, public CollisionPoint {
+public:
+    // 0x00512f10, ret 0x3c: 15 dwords.  Argument roles come from the stores in the body.
+    // Types follow the destination fields (tier 3): name, root and steer go to MovingPart,
+    // sideFriction_ also to CollisionPoint::normalForce (+0x88), track to
+    // CollisionPoint::surfaceOwner (+0xc0).
+    Tire(void* name, int root, float rollFriction_, float sideFriction_, int field_0x298_,
+         int steer, float slipThreshold_, float rollFrictionScale_, float sideFrictionScale_,
+         float driveStrength_, float driveTorqueScale_, float levelRiseRate_, float levelFallRate_,
+         float blendWeight_, int track);
+    virtual ~Tire();                            // slot 0 @12 (0x005133a0), core 0x005133d0
+    virtual GameObject* SetRenderContext(void* context);        // 0x00513490
+    virtual void ComputeFrictionForce();  // CollisionPoint slot 1 @184, 0x00515b50
+
+    // Non-virtual members (this == complete object).
+    void HandleContact(int unused, int tag, CollisionObject* other);   // 0x00512e80 (ret 0xc)
+    // 0x00514550 (thiscall, ret 0x20), tier 3 name: places the wheel on the ground.  Recomputes
+    // the wheel axes (wheelForwardAxis/0x230/0x23c), probes the world/terrain for the contact point
+    // and normal, builds the wheel frame and reports the contact through CollisionPoint's
+    // penetration.  Callers 0x00528f65 and 0x00528fd8 pass body +0x0c, +0x4c, +0x54, +0x50, +0xa0, +0xac, +0x42c.
+    void UpdateSuspensionProbe(Terrain* terrain, const CollisionVec3* position, float pitch,
+                               float sinRoll, float yaw, const CollisionVec3* forward,
+                               const CollisionVec3* up, TireNode* node);
+    // Sets the roll angle from a rolled distance (times 1 / radius) and
+    // turns the wheel node to it about x; 0x005135b0 re-applies the stored angle.
+    void SetRollDistance(float distance);
+    void ApplyRollAngle();
+    // Poses the attached part (inlineShock first, else rotatingShock) from its value.
+    void UpdateAttachment();
+    // 0x00513f90 (ret 4): sets driveShare (and driveShareComplement = 1 - it) from the
+    // vehicle's speed while the wheel slips less than slipThreshold; scales driveForce by it.
+    void UpdateDriveShare(TireVehicle* vehicle);
+    // 0x00514170 (ret 0x1c): pushes along the roll direction with the drive strength,
+    // limited by what the body can take this step; the push goes to *force and its
+    // moment about the contact (times driveTorqueScale) to *torque.
+    void ApplyDrive(float share, float stepTime, int forward, float mass, float* speed,
+                    CollisionVec3* torque, CollisionVec3* force);
+    // 0x005143d0 (ret 0x18): advances the wheel's roll angle for a step; crashState (what
+    // Vehicle passes) is unused.
+    void UpdateRoll(float dt, float distanceScale, int locked, int driven, int crashState,
+                    float driveScale);
+    // 0x00513c70 (ret 0x18), tier 3 name: runs the attached shock (inlineShock, else rotatingShock)
+    // against the contact while the wheel touches; the solve's load and active flag
+    // become the contact's penetration and inContact. Vehicle.cpp 0x00529ad4 is the
+    // only caller (dt = +0x1e8, pointsTouching = byte +0x1d0, crashed = +0x444, offset = +0xbc,
+    // velocity = &+0x64, axisB = &+0xa0); pointsTouching and offset are unused.
+    void UpdateShock(float dt, int pointsTouching, int crashed, const CollisionVec3* offset,
+                     const CollisionVec3* velocity, const CollisionVec3* axisB);
+
+    // 0x00515c90 (thiscall, three vector pointers and a hidden result pointer first).
+    CollisionVec3* NormalizedCross(CollisionVec3* out, const CollisionVec3* a, const CollisionVec3* b,
+                               const CollisionVec3* c);
+    // 0x005135f0 (thiscall, ret 0x28), tier 3 name: contact-patch update.  Recomputes the
+    // relative position/lever vectors and the tangent direction, length and slip-like scalar
+    // slipSpeed; see Tire.cpp.  Single caller 0x00529aa7 (centerOfMass, worldAngularVelocity, velocity, linearSpeed).
+    void UpdateContactPatch(const CollisionVec3* center, CollisionVec3 angularVelocity, CollisionVec3 velocity,
+                            float speed, float* outSpeed, int* outForward);
+
+    // --- Tire's own data 0x1c8..0x2c0 (MovingPart ends at 0x1c8) ---
+    float invWheelRadius;  // ctor: 1.0f / extentB.y (wheelRadius is the radius)
+    float sideFriction;  // ctor arg a4; slot 1 uses it times sideFrictionScale times sin of the tangent angle (sideways grip)
+    float rollFrictionScale;  // ctor arg a8; multiplies rollFriction in the cos term of the slot 1 friction
+    float sideFrictionScale;  // ctor arg a9; multiplies sideFriction in the sin term
+    float driveTorqueScale;  // ctor arg a11; ApplyDrive 0x00514170 adds cross(relativePosition, push) * it to the torque
+    float levelRiseRate;  // ctor arg a12; Vehicle 0x00529280: rampLevel += stepTime * it, clamped
+    float levelFallRate;  // ctor arg a13; Vehicle 0x00529280: rampLevel -= stepTime * it, clamped
+    int hasContactObjectVelocity;  // HandleContact: set 1 when a vector was captured, 0 for tag 0x65/other
+    CollisionVec3 slipVector;  // UpdateContactPatch: tangent * tangentSpeed + normalLeverCross, normalised into CollisionPoint::frictionDirection
+    CollisionVec3 contactObjectVelocity;  // HandleContact: copy of other owner vector at +0x224 (CollisionCharacter::wheelVelocity is its velocity), +0x40 or +0x64
+    CollisionVec3 wheelCenter;  // UpdateSuspensionProbe: world position of the scene node (0x004fc9a0); probes are offset from it by the radius
+    CollisionVec3 wheelForwardAxis;  // UpdateSuspensionProbe: node-rotated kVec3ZAxis, else the caller's savedForward; rollDirection fallback and frame axis passed to TireBuildFrame
+    CollisionVec3 normalLeverCross;  // UpdateContactPatch: cross(n*(axis.n), relativePos) with n = contact normal; fallback tangent source when the projected dot <= 0.001; ctor zero vector
+    CollisionVec3 bodyPosition;  // UpdateSuspensionProbe: copy of its position argument (Vehicle passes &position, body +0x0c) at the end; ctor zero vector
+    CollisionVec3 rollDirection;  // normalise(cross(normal, side)); slot 1 and UpdateContactPatch dot it with the tangent
+    CollisionVec3 sideAxis;  // cross(up, node axis) normalised; the wheel axle direction used for the probes
+    CollisionVec3 driveForce;  // force output of the engine's DriveForce (Vehicle); UpdateDriveShare scales it by driveShare
+    CollisionVec3 field_0x254;
+    int inContact;  // UpdateSuspensionProbe: penetration >= CollisionPoint::penetrationThreshold ? 1 : 0
+    int reportContactOutputs;  // UpdateContactPatch writes *outValue and *outSign only when it is nonzero; ctor 0 (tier 3: meaning of the flag)
+    int shockEngaged;  // UpdateShock sets it after a shock solve; UpdateSuspensionProbe clears it
+    int shockExtending;  // UpdateShock copies the shock's extending flag (+0x54) here
+    float rollFriction;  // ctor arg a3; cos term factor in slot 1
+    float wheelRadius;  // ctor: y extent of the node; slot 8 builds the 8-point rim polyline with it; probes offset by it
+    float rollAngle;  // 0x00513560: distance * invWheelRadius; the wheel node's x rotation
+    float slipSpeed;                      // written by UpdateContactPatch (float, tier 2)
+    float driveMagnitude;  // magnitude output of the engine's DriveForce; UpdateDriveShare: driveMagnitude * invMass - |acceleration|
+    float surfaceScaleB;                      // 1.0f default or a surface table entry (tier 2)
+    float tangentSin;  // slot 1: sqrt(1 - cos^2)
+    float tangentCos;  // slot 1: |tangent . rollDirection| clamped to 1
+    float driveDistance;  // UpdateRoll: driveShareComplement * driveMagnitude * dt * driveScale
+    float restLoadWeight;  // ctor arg a14 (also CollisionPoint::blendWeight)
+    int field_0x298;
+    float rampLevel;  // 0x005143d0 unwinds the roll angle by (1 - rampLevel) while set
+    float driveStrength;  // ctor arg a10; ApplyDrive 0x00514170 scales the push by it
+    float leanCos;  // 1.0 default; Bike stores its leanCos, InlineShock::Retract divides by it
+    EngineGearbox* engine;  // Vehicle calls EngineGearbox::DriveForce on it, Bike's loader stores engineState; UpdateRoll scales the roll angle by its throttle in (0, 1)
+    RotatingShock* rotatingShock;           // SolveContact 0x004fac60; released by the dtor (0x004fa8a0) when inlineShock is null
+    InlineShock* inlineShock;               // SolveContact 0x004fa400; released first (dtor 0x004f9f80)
+    float slipThreshold;  // ctor arg a7; UpdateDriveShare 0x00513f90 compares slipSpeed with it
+    float driveShare;  // UpdateDriveShare 0x00513f90: drive share (1.0 otherwise)
+    float driveShareComplement;  // UpdateDriveShare: 1 - driveShare; UpdateRoll scales driveDistance by it
+};
+
+// Base offsets (CollisionObject @0, CollisionPoint @0xb8 = 184, MovingPart @0x17c) are proven by
+// the dtor core 0x005133d0 / deleting dtor 0x005133a0 and the vtable record Tire+184 (tier 1/2).
+// The polymorphic CollisionPoint is placed before the non-polymorphic MovingPart by the compiler
+// (so the declaration order of the two bases above does not matter for the layout).
+typedef char tire_assert_first_field[(offsetof(Tire, invWheelRadius) == 0x1c8) ? 1 : -1];
+typedef char tire_assert_last_field[(offsetof(Tire, driveShareComplement) == 0x2bc) ? 1 : -1];
+typedef char tire_assert_sizeof[(sizeof(Tire) == 0x2c0) ? 1 : -1];
+typedef char tire_assert_collision_point[(sizeof(CollisionPoint) == 0xc4) ? 1 : -1];
+
+#endif

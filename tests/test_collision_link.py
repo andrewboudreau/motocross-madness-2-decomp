@@ -18,17 +18,17 @@ class CollisionLinkTests(unittest.TestCase):
     def test_shared_layouts_and_real_collision_providers(self):
         with tempfile.TemporaryDirectory(prefix='mcm2-collision-') as directory:
             objects = {}
-            for source in ('src/krusty2/collision/CollisionObject.cpp',
-                           'src/reconstructed/CarProcedural.cpp',
-                           'src/reconstructed/wrecker.cpp',
-                           'src/reconstructed/ObjectPicker.cpp',
-                           'src/reconstructed/FileStream.cpp',
-                           'src/reconstructed/ResourceManager.cpp',
-                           'src/reconstructed/SceneManager.cpp',
-                           'src/reconstructed/BoundingBoxTreeBuild.cpp',
-                           'src/krusty2/soultree/SoulTreePhysics.cpp',
-                           'src/krusty2/broadphase/Quadtree.cpp',
-                           'src/krusty2/visibility/VisibilityQuadTree.cpp',
+            for source in ('src/krusty2/CollisionObject.cpp',
+                           'src/krusty2/CarProcedural.cpp',
+                           'src/krusty2/wrecker.cpp',
+                           'src/krusty2/ObjectPicker.cpp',
+                           'src/krusty2/FileStream.cpp',
+                           'src/krusty2/ResourceManager.cpp',
+                           'src/krusty2/SceneManager.cpp',
+                           'src/krusty2/BoundingBoxTreeBuild.cpp',
+                           'src/krusty2/SoulTreePhysics.cpp',
+                           'src/krusty2/Quadtree.cpp',
+                           'src/krusty2/VisibilityQuadTree.cpp',
                            'tests/fixtures/collision_layout.cpp'):
                 label = Path(source).stem
                 obj = Path(directory) / (label + '.obj')

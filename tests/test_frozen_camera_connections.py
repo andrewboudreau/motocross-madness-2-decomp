@@ -16,7 +16,7 @@ from tools.match import compare
 from test_visibility_connections import view
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCE = 'src/krusty2/visibility/VisibilityQuadTree.cpp'
+SOURCE = 'src/krusty2/VisibilityQuadTree.cpp'
 CTOR = '??0PCCamera@@QAE@H@Z'
 DTOR = '??1PCCamera@@UAE@XZ'
 GLOBAL = '?g_frozenCamera@@3VPCCamera@@A'
@@ -45,14 +45,14 @@ class FrozenCameraConnectionsTests(unittest.TestCase):
             output = Path(directory)
             objects = {}
             for name, source in (
-                ('consumer', SOURCE), ('provider', 'src/reconstructed/PCCamera.cpp'),
+                ('consumer', SOURCE), ('provider', 'src/krusty2/PCCamera.cpp'),
                 ('layout', 'tests/fixtures/frozen_camera_layout.cpp'),
             ):
                 path = output/(name+'.obj')
                 run = subprocess.run([
                     sys.executable, str(ROOT/'tools/compile.py'), str(ROOT/source), '-o', str(path),
                     '--vc6-root', os.environ['VC6_ROOT'], '--profile', 'vc6_o2_mt',
-                    '--include', str(ROOT/'src/krusty2'), '--include', str(ROOT/'src/reconstructed'),
+                    '--include', str(ROOT/'src/krusty2'),
                 ], cwd=ROOT, capture_output=True, text=True, encoding='latin1')
                 self.assertEqual(run.returncode, 0, run.stdout+run.stderr)
                 objects[name] = CoffObject(path)
@@ -95,7 +95,7 @@ class FrozenCameraConnectionsTests(unittest.TestCase):
             self.assertTrue(compare(image, consumer, DTOR, 0x4624d0, 5, bindings)['strict_exact'])
             strict += 1
             for symbol, va, size in ((CTOR, 0x4bed80, 25), (DTOR, 0x4624d0, 5)):
-                result = compare(image, provider, symbol, va, size, ROOT/'src/reconstructed/Camera.bindings.json')
+                result = compare(image, provider, symbol, va, size, ROOT/'src/krusty2/Camera.bindings.json')
                 self.assertTrue(result['strict_exact'], result)
                 strict += 1
             for obj in (consumer, provider):

@@ -6,8 +6,8 @@
 #include <stddef.h>
 #include "BikeRaceCore.h"
 #include "TrackGame.h"
-#include "vehicle/KrustyBikeCore.h"
-#include "collision/CollisionObject.h"
+#include "KrustyBikeCore.h"
+#include "CollisionObject.h"
 #include "Wrecker.h"
 #include "MemTag.h"
 TrackGame* g_TrackGame;

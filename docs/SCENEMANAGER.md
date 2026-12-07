@@ -1,6 +1,6 @@
 # SceneManager.cpp: the track scene loader
 
-`src/reconstructed/SceneManager.cpp` reconstructs part of
+`src/krusty2/SceneManager.cpp` reconstructs part of
 `D:\aardvark\VC\krusty2\SceneManager.cpp`. 52 functions match strictly
 under the default VC6 profile. The only RTTI name is `Scene` (`Scene : GameObject : BaseObject`). All other
 type, member and function names are provisional.
@@ -76,7 +76,7 @@ type, member and function names are provisional.
 - `SceneLight`, `SceneEnvironment`: the light and environment
   records; offsets from the readers, names from the section keys.
 - The entries hold the real classes: the key-framed entry's
-  `CollisionCharacter` (src/krusty2/motion) and the procedural entry's
+  `CollisionCharacter` (src/krusty2) and the procedural entry's
   `CarProcedural` (CarProcedural.h). Scene reads the character's
   `sltFileName` (+0x1a4) and model node (+0x1a0), and the car's model (+0x34),
   collision objects and slot 27 `Tick`.
@@ -86,7 +86,7 @@ type, member and function names are provisional.
   methods `0x004fbd70` and `0x004fc660` with the `Vector3` arguments cast to `Vec3`.
 - `ReadStaticModels` constructs the real DustParticleEmitter, DirtChunkParticleEmitter,
   DirtSprayParticleEmitter (ParticleEmitters.h), CollisionObject
-  (src/krusty2/collision) and SoultreePhysicsObject (src/krusty2/soultree).
+  (src/krusty2) and SoultreePhysicsObject (src/krusty2).
 - `D3DIMSoultreeCharacter` keeps the four zeroed dwords at +0x1f4 as one array:
   four separate ints change VC6's code for `0x004eb570` (ReadLight) through the
   declaration-count tie-break.
@@ -277,9 +277,9 @@ of the function (5289, no change).
   also gives the body its ebp frame, so the unit needs no flag or pragma.
   Emu case `scene_tick`: 0 of 4000 runs differ.
 - It reads the playing motion's frame count, fps, transition time and
-  looping flag, so the unit includes `src/krusty2/motion/Motion.h`, the
+  looping flag, so the unit includes `src/krusty2/Motion.h`, the
   `Motion` record split from `Motnctrl.h` for wrecker.cpp. `Motnctrl.h`
-  itself would bring `math/Math3D.h`, whose four `static const Vec3`
+  itself would bring `Math3D.h`, whose four `static const Vec3`
   constants put `_$E` initializers at the top of the object (the sample's
   object had them). Retail SceneManager.cpp has exactly four vector
   initializer pairs, at `0x004ecb70`..`0x004ecd5c` after `OpenResourceFiles`,

@@ -130,8 +130,8 @@ Nothing in either file's range; there are no near misses.
 ## Reproduce
 
 ```bash
-python3 tools/compile.py --compiler vc6 --vc6-root "$VC6_ROOT" src/reconstructed/VCR.cpp -o work/vcr.obj
-python3 tools/compile.py --compiler vc6 --vc6-root "$VC6_ROOT" src/reconstructed/VCRfile.cpp -o work/vcrfile.obj
+python3 tools/compile.py --compiler vc6 --vc6-root "$VC6_ROOT" src/krusty2/VCR.cpp -o work/vcr.obj
+python3 tools/compile.py --compiler vc6 --vc6-root "$VC6_ROOT" src/krusty2/VCRfile.cpp -o work/vcrfile.obj
 ```
 
 and compare each symbol with `mcm2tool.resolved_match.match_object` using

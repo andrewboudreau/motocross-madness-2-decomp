@@ -1,6 +1,6 @@
 # Program entry (WinMain and the main window)
 
-Canonical reconstruction: `src/reconstructed/Main.*`. The unit has
+Canonical reconstruction: `src/krusty2/Main.*`. The unit has
 no RTTI and no `__FILE__` literal. The file name and every name except
 `WinMain` are ours (tier 3). `Main.cpp` is chosen to fit the alphabetical
 link-order bracket Lzw.cpp .. the matrix unit; it is not attested.
@@ -102,6 +102,6 @@ Source forms that mattered:
 ## Reproduce
 
 ```bash
-python3 tools/compile.py --compiler vc6 --vc6-root "$VC6_ROOT" src/reconstructed/Main.cpp -o work/Main.obj
+python3 tools/compile.py --compiler vc6 --vc6-root "$VC6_ROOT" src/krusty2/Main.cpp -o work/Main.obj
 python3 tools/run_calibration.py --exe "$MCM2_EXE" --compiler vc6 --vc6-root "$VC6_ROOT"
 ```

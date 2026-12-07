@@ -1,6 +1,6 @@
 # Lzw.cpp LZW decoder
 
-`src/reconstructed/Lzw.h` / `Lzw.cpp`: all of `D:\aardvark\VC\krusty2\Lzw.cpp`
+`src/krusty2/Lzw.h` / `Lzw.cpp`: all of `D:\aardvark\VC\krusty2\Lzw.cpp`
 that retail links, `0x004a01d0..0x004a05da`. Every function is exact under
 `vc6_o2_mt` with every relocation bound (11 calibration cases).
 
@@ -26,7 +26,7 @@ that retail links, `0x004a01d0..0x004a05da`. Every function is exact under
   that touches its `.bss` (`0x0067c524`..`0x00685024`). The four `$E` pairs
   write `.bss` immediately before it (`0x0067c4e8`..`0x0067c520`). They have
   the same shape as the initializers that open about 73 other TUs (see
-  `src/krusty2/math/Math3D.h`). `0x004a0190` (a `thiscall`
+  `src/krusty2/Math3D.h`). `0x004a0190` (a `thiscall`
   `ret 4`) belongs to the previous TU. `0x004a05e0` (an imported call into a
   128-byte buffer, then a string compare) belongs to the next one.
 - Behaviour. Confirmed from literal operands: a 35023-entry (`0x88cf`)
@@ -75,12 +75,12 @@ type reproduces them.
 ## Reproduce
 
 ```bash
-python tools/compile.py src/reconstructed/Lzw.cpp -o work/lzw.obj \
+python tools/compile.py src/krusty2/Lzw.cpp -o work/lzw.obj \
   --vc6-root "$VC6_ROOT" --profile vc6_o2_mt
 python tools/match.py --exe work/game/mcm2.exe --target-va 0x004a03d0 \
   --target-size 522 --obj work/lzw.obj \
   --symbol '?ExpandLzw@@YAXPAEPBXH@Z' \
-  --bindings src/reconstructed/Lzw.bindings.json --json
+  --bindings src/krusty2/Lzw.bindings.json --json
 python tools/run_calibration.py --compiler vc6 --profile vc6_o2_mt \
   --vc6-root "$VC6_ROOT" --exe work/game/mcm2.exe --jobs 8
 ```

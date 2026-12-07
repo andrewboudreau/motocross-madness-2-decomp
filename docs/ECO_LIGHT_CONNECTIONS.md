@@ -55,7 +55,7 @@ under only the one method-name mapping. Payload bytes, section flags, addends
 and relocation destinations are preserved, including partial bodies; the
 private comparison excludes no filenames. Portable retained object pins
 normalize only their explicitly enumerated source filenames and the exact
-`src/reconstructed/ContainerList.h` filename. The latter repairs a private-to-
+`src/krusty2/ContainerList.h` filename. The latter repairs a private-to-
 checkout path difference in the SceneManager pin: all thirteen old private
 pins were reproduced first, then all complete object rows agreed across the
 two roots under that one additional filename spelling. No code, arbitrary

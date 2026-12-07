@@ -29,7 +29,7 @@ at `0x00407dce` with the original allocated pointer in ECX, and stores the resul
 at primary+0x60c at `0x00407dee`. Its three arguments are the literal
 `Handlebars`, the model root and steering owner. The complete 48-byte constructor
 stores node+0x40, owner+0x44 and zero+0x48. That is MovingPart's strict constructor
-(src/reconstructed/MovingPart.cpp), and Bike's handlebars are now a `MovingPart`.
+(src/krusty2/MovingPart.cpp), and Bike's handlebars are now a `MovingPart`.
 LoadBike remains an existing nonexact function, preserved in full by its whole
 object pin. The producer excerpt is not described as a newly strict loader.
 
@@ -69,7 +69,7 @@ methods or change virtual slots.
 
 ## Narrow declaration ownership and preservation
 
-MovingPart comes from src/reconstructed/MovingPart.h, the one declaration Tire,
+MovingPart comes from src/krusty2/MovingPart.h, the one declaration Tire,
 Shock and Bike share. EngineGearbox is declared in GearRatios.h; ~Vehicle and ~Bike
 call 0x00464e90 on `engineState` (Vehicle+0x480) before freeing it, which is what
 identifies the gearbox destructor. NotifyContactImpulse is declared in RaceSound.h: KrustyBike calls it on

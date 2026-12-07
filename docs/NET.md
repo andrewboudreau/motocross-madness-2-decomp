@@ -1,6 +1,6 @@
 # Net.cpp: the DirectPlay network layer
 
-`src/reconstructed/Net.cpp` reconstructs `D:\aardvark\VC\krusty2\Net.cpp`
+`src/krusty2/Net.cpp` reconstructs `D:\aardvark\VC\krusty2\Net.cpp`
 (`0x004aab00`..`0x004ae2e7`). 86 functions match strictly under the default
 VC6 profile and are registered as calibration cases; the near miss
 `DispatchMessages` `0x004aced0` is in the file in retail order with a
@@ -39,7 +39,7 @@ Function and member names in `Net.h` are provisional (tier 3) unless noted:
   its `__FILE__` is at `0x0056eb2c` and its literals begin at `0x0056eb04`
   (used from `0x004ae467`). The small switch helpers at
   `0x004ae2f0`..`0x004ae410` sit between the two files and are not claimed;
-  they are reconstructed (all strict exact) in src/reconstructed/SerialAddress.cpp,
+  they are reconstructed (all strict exact) in src/krusty2/SerialAddress.cpp,
   where `BuildComPortAddress` (`0x004ae410`) fills the DPCOMPORTADDRESS.
 - Vtables:
   - `NetworkInterface`: `0x005553e8`, one slot, `0x004ad050`.
@@ -136,7 +136,7 @@ Function and member names in `Net.h` are provisional (tier 3) unless noted:
 
 ## Network identifiers
 
-`src/reconstructed/NetworkGuids.cpp` supplies the six 16-byte GUIDs read by
+`src/krusty2/NetworkGuids.cpp` supplies the six 16-byte GUIDs read by
 Net and MSZoneInterface. The score interface (`0x00556d80`) and class
 (`0x00556da0`) are passed to `CoCreateInstance`; the player tag
 (`0x00556db0`) and preset/rank tags (`0x00556dd0`, `0x00556de0`) identify the

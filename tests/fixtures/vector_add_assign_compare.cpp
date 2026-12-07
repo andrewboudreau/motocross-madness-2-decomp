@@ -6,7 +6,7 @@
 #include <string.h>
 #include <float.h>
 #include <stddef.h>
-#include "../../src/reconstructed/VectorAddAssign.h"
+#include "../../src/krusty2/VectorAddAssign.h"
 extern Vec3& (Vec3::*g_CanonicalAdd)(const Vec3&);
 typedef char Layout[(sizeof(Vec3AddAssignCall)==12 && sizeof(Vec3)==12 &&
     offsetof(Vec3AddAssignCall,x)==0 && offsetof(Vec3AddAssignCall,y)==4 &&

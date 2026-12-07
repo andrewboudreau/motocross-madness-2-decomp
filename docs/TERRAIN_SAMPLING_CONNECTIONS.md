@@ -38,7 +38,7 @@ four names: **475 to 471**, with none added.
 
 ## Missing in-place scale operators
 
-`src/reconstructed/VectorScaleAssign.cpp` supplies the two existing out-of-line
+`src/krusty2/VectorScaleAssign.cpp` supplies the two existing out-of-line
 call signatures used by Bike steering and Terrain's segment-hit conversion.
 Both complete **33-byte** bodies match `0x0040ae00`. They multiply each float
 component in place and return the receiver reference, preserving the thiscall

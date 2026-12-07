@@ -3,7 +3,7 @@
   "sentinels": [
     {
       "name": "Terrain::Render3D",
-      "source": "src/krusty2/broadphase/Terrain.cpp",
+      "source": "src/krusty2/Terrain.cpp",
       "va": "0x00506220",
       "size": 3173,
       "symbol": "?Render3D@Terrain@@UAEHXZ",
@@ -12,7 +12,7 @@
     },
     {
       "name": "FillFileList",
-      "source": "src/reconstructed/SelectGamePicProcs.cpp",
+      "source": "src/krusty2/SelectGamePicProcs.cpp",
       "va": "0x004f17a0",
       "size": 2258,
       "symbol": "?FillFileList@@YAHPAVDirectoryList@@PBD11H11PADPAHPAVUIDialog@@HH@Z",
@@ -21,7 +21,7 @@
     },
     {
       "name": "PCStartupDlg::AddCircuitRow",
-      "source": "src/reconstructed/ProCircuitProcs.cpp",
+      "source": "src/krusty2/ProCircuitProcs.cpp",
       "va": "0x004d59a0",
       "size": 756,
       "symbol": "?AddCircuitRow@PCStartupDlg@@QAEXPAVProCircuit@@H@Z",
@@ -30,7 +30,7 @@
     },
     {
       "name": "BikeRace::CreateRacers",
-      "source": "src/reconstructed/bikerace.cpp",
+      "source": "src/krusty2/bikerace.cpp",
       "va": "0x00419970",
       "size": 13428,
       "symbol": "?CreateRacers@BikeRace@@QAEHPAXPAVLightManager@@PAUTextureContext@@PAVTerrain@@PAURaceGateEvent@@@Z",
@@ -39,7 +39,7 @@
     },
     {
       "name": "Scene::ReadLight",
-      "source": "src/reconstructed/SceneManager.cpp",
+      "source": "src/krusty2/SceneManager.cpp",
       "va": "0x004eb570",
       "size": 2102,
       "symbol": "?ReadLight@Scene@@QAEHH@Z",
@@ -48,7 +48,7 @@
     },
     {
       "name": "ManagedTextureGroup::DrawSelection",
-      "source": "src/reconstructed/TextureCache.cpp",
+      "source": "src/krusty2/TextureCache.cpp",
       "va": "0x0050ef70",
       "size": 1834,
       "symbol": "?DrawSelection@ManagedTextureGroup@@QAEHPAVPCRenderTarget@@@Z",

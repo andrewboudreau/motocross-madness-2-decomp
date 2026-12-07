@@ -68,18 +68,17 @@ class FollowedRacerPickerBehaviorTests(unittest.TestCase):
             def compile_source(source, name, fixture=False):
                 obj = output / (name + '.obj')
                 result = subprocess.run([sys.executable, str(ROOT / 'tools/compile.py'), str(source), '-o', str(obj),
-                    '--vc6-root', str(compiler), '--profile', 'vc6_o2_mt', '--include', str(ROOT / 'src/krusty2'),
-                    '--include', str(ROOT / 'src/reconstructed'), *(['--extra', '/Od'] if fixture else [])],
+                    '--vc6-root', str(compiler), '--profile', 'vc6_o2_mt', '--include', str(ROOT / 'src/krusty2'), *(['--extra', '/Od'] if fixture else [])],
                     cwd=ROOT, capture_output=True, text=True, encoding='latin1', env={**os.environ, 'PYTHONPATH': str(ROOT)})
                 self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
                 return obj, CoffObject(obj)
 
             # The picker alone, as it is defined in its unit, so the validation
             # executable links no other FollowRacer.cpp function.
-            unit = ROOT / 'src/reconstructed/FollowRacer.cpp'
+            unit = ROOT / 'src/krusty2/FollowRacer.cpp'
             picker_file = output / 'picker.cpp'
             picker_file.write_text('#include <stdlib.h>\n#include "BikeRace.h"\n#include "TrackGame.h"\n'
-                '#include "vehicle/KrustyBikeCore.h"\n\n' + definition(unit.read_text(), 'TrackGameViewOwner::PickFollowedRacer') + '\n')
+                '#include "KrustyBikeCore.h"\n\n' + definition(unit.read_text(), 'TrackGameViewOwner::PickFollowedRacer') + '\n')
             candidate_path, candidate = compile_source(picker_file, 'candidate')
             fixture_path, _ = compile_source(ROOT / 'tests/fixtures/followed_racer_picker_compare.cpp', 'fixture', True)
             self.assertEqual(candidate.find_symbol(SYMBOL).function_size, 340)
@@ -101,7 +100,7 @@ class FollowedRacerPickerBehaviorTests(unittest.TestCase):
             self.assertEqual(fingerprint(candidate), fingerprint(aggregate))
             # Execute the unchanged canonical iterator on an empty derived view
             # solely to allow the observing callback to keep its own symbol.
-            source = (ROOT / 'src/reconstructed/bikerace.cpp').read_text()
+            source = (ROOT / 'src/krusty2/bikerace.cpp').read_text()
             start = source.index('KrustyBike* BikeRace::NextBike(int* iterator) {')
             end = source.index('\n}\n', start) + 3
             helper_file = output / 'iterator.cpp'
@@ -112,7 +111,7 @@ class FollowedRacerPickerBehaviorTests(unittest.TestCase):
             helper_symbol = '?NextBike@ActualBikeRace@@QAEPAVKrustyBike@@PAH@Z'
             self.assertEqual(helper.symbol_extent(helper.find_symbol(helper_symbol))[1], 162)
             self.assertTrue(compare(image, helper, helper_symbol, 0x4204e0, 162,
-                ROOT / 'src/reconstructed/bikerace.bindings.json')['strict_exact'])
+                ROOT / 'src/krusty2/bikerace.bindings.json')['strict_exact'])
             for owner, name, va, size in [
                 ('bikerace', NEXT, 0x4204e0, 162),
                 ('bikerace', '?HandlePlayerLeft@BikeRace@@QAEXH@Z', 0x420590, 189),
@@ -120,12 +119,12 @@ class FollowedRacerPickerBehaviorTests(unittest.TestCase):
                 ('Net', '?Send@NetworkInterface@@QAEHHPAXHHH@Z', 0x4ac830, 145),
                 ('recorder', '?QueueRecord@VCRInterface@@QAEHHHPBXI@Z', 0x4e8720, 240),
             ]:
-                _, provider = compile_source(ROOT / f'src/reconstructed/{owner}.cpp', owner)
+                _, provider = compile_source(ROOT / f'src/krusty2/{owner}.cpp', owner)
                 self.assertEqual(provider.symbol_extent(provider.find_symbol(name))[1], size)
                 self.assertTrue(compare(image, provider, name, va, size,
-                    ROOT / f'src/reconstructed/{owner}.bindings.json')['strict_exact'])
+                    ROOT / f'src/krusty2/{owner}.bindings.json')['strict_exact'])
             layout = output / 'layout.cpp'
-            layout.write_text('#include "BikeRace.h"\n#include "TrackGame.h"\n#include "vehicle/KrustyBikeCore.h"\n#include <stddef.h>\n'
+            layout.write_text('#include "BikeRace.h"\n#include "TrackGame.h"\n#include "KrustyBikeCore.h"\n#include <stddef.h>\n'
                 'typedef char Layout[(sizeof(VcrFollowRecord)==12 && '
                 'offsetof(VcrFollowRecord,request)==4 && offsetof(VcrFollowRecord,followedRacerId)==8 && '
                 'offsetof(TrackGameViewOwner,raceView)==0x34 && offsetof(TrackGameViewOwner,followedRacer)==0xa8 && '

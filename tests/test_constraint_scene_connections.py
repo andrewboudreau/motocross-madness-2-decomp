@@ -20,11 +20,11 @@ from tools.match import compare
 from test_garage_shadow_connections import function_text
 
 ROOT = Path(__file__).resolve().parents[1]
-CALLER = 'src/krusty2/constraint/ConstraintMethodCollisionModel.cpp'
-TREE = 'src/krusty2/soultree/soultree.cpp'
-MATRIX = 'src/krusty2/collision/CollisionObject.cpp'
-BIKE = 'src/krusty2/vehicle/Bike.cpp'
-WRECKER = 'src/reconstructed/wrecker.cpp'
+CALLER = 'src/krusty2/ConstraintMethodCollisionModel.cpp'
+TREE = 'src/krusty2/soultree.cpp'
+MATRIX = 'src/krusty2/CollisionObject.cpp'
+BIKE = 'src/krusty2/Bike.cpp'
+WRECKER = 'src/krusty2/wrecker.cpp'
 BODIES = (
     ('void SoultreeObject::UpdateWorldMatrix(', '?UpdateWorldMatrix@SoultreeObject@@QAEXXZ', 0x4fb4f0, 858),
     ('void SoultreeObject::InvalidateWorldMatrix(', '?InvalidateWorldMatrix@SoultreeObject@@QAEXXZ', 0x4fb850, 45),
@@ -82,11 +82,11 @@ class ConstraintSceneConnectionsTests(unittest.TestCase):
             text = (ROOT / TREE).read_text()
             signatures = sorted((*INLINE, *(r[0] for r in BODIES)), key=text.index)
             node = output / 'node.cpp'
-            node.write_text('#include <string.h>\n#include "math/Math3D.h"\n'
+            node.write_text('#include <string.h>\n#include "Math3D.h"\n'
                 'void CollisionMatrixMultiply(Matrix4*,const Matrix4*,const Matrix4*);\n' +
                 '\n'.join(function_text(text, signature) for signature in signatures) + '\n')
             matrix = output / 'matrix.cpp'
-            matrix.write_text('#include "math/Math3D.h"\n' + function_text((ROOT / MATRIX).read_text(),
+            matrix.write_text('#include "Math3D.h"\n' + function_text((ROOT / MATRIX).read_text(),
                               'void CollisionMatrixMultiply('))
             fixture = 'tests/fixtures/constraint_scene_routes.cpp'
             objects, paths = {}, {}

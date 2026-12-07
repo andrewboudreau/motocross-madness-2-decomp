@@ -8,8 +8,8 @@
 #include <stddef.h>
 #include "SceneManager.h"
 #include "CarProcedural.h"
-#include "motion/CollisionCharacter.h"
-#include "motion/Motnctrl.h"
+#include "CollisionCharacter.h"
+#include "Motnctrl.h"
 extern "C" long __cdecl _ftol();
 static BYTE referenceSpace[0x800000] = {1};
 typedef char SceneLayout[(sizeof(Scene)==0x8cc && offsetof(Scene,animationTable)==0xb4)?1:-1];

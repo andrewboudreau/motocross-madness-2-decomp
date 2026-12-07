@@ -68,7 +68,7 @@ class CharacterMotionBehaviorTests(unittest.TestCase):
             playback.write_text(playback_source())
             pose = output / 'InterpolatePose.cpp'
             pose.write_text(pose_helper_source())
-            for source in (playback, pose, 'src/reconstructed/VectorCalls.cpp', 'tests/fixtures/character_motion_compare.cpp'):
+            for source in (playback, pose, 'src/krusty2/VectorCalls.cpp', 'tests/fixtures/character_motion_compare.cpp'):
                 obj = output / (Path(source).stem + '.obj')
                 result = subprocess.run([sys.executable, str(ROOT / 'tools/compile.py'), str(ROOT / source),
                     '-o', str(obj), '--vc6-root', str(compiler), '--profile', 'vc6_o2_mt',
@@ -78,7 +78,7 @@ class CharacterMotionBehaviorTests(unittest.TestCase):
                 objects.append(str(obj))
                 if source == pose:
                     report = compare(retail, CoffObject(obj), 'InterpolatePose', 0x4a8470, 1205,
-                                     ROOT / 'src/krusty2/motion/Motnctrl.bindings.json')
+                                     ROOT / 'src/krusty2/Motnctrl.bindings.json')
                     self.assertTrue(report['strict_exact'], report)
                 elif source == playback:
                     candidate = CoffObject(obj)
@@ -88,7 +88,7 @@ class CharacterMotionBehaviorTests(unittest.TestCase):
                     for symbol, va, size in [('ClampFloat', 0x4a8440, 44),
                                              ('??0CharacterPose', 0x4a8930, 3)]:
                         report = compare(retail, candidate, symbol, va, size,
-                                         ROOT / 'src/krusty2/motion/Motnctrl.bindings.json')
+                                         ROOT / 'src/krusty2/Motnctrl.bindings.json')
                         self.assertTrue(report['strict_exact'], report)
             executable, mapping = output / 'motion.exe', output / 'motion.map'
             result = subprocess.run([str(linker), '/nologo', '/subsystem:console', '/base:0x100000',

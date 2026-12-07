@@ -21,8 +21,8 @@ from test_race_event_connections import fingerprint as race_fingerprint
 from test_character_motion_connections import PARTIAL as previous_partials
 
 ROOT = Path(__file__).resolve().parents[1]
-CALLER = 'src/reconstructed/bikerace.cpp'
-PROVIDER = 'src/krusty2/vehicle/KrustyBike.cpp'
+CALLER = 'src/krusty2/bikerace.cpp'
+PROVIDER = 'src/krusty2/KrustyBike.cpp'
 BODIES = (
     ('int KrustyBike::ReceivedPositionChanged()', '?ReceivedPositionChanged@KrustyBike@@QAEHXZ', 0x495c00, 151),
     ('void KrustyBike::ApplyStateDelta(', '?ApplyStateDelta@KrustyBike@@QAEXPBUKbNetDelta@@PAUKbNetState@@@Z', 0x4933e0, 634),
@@ -122,13 +122,13 @@ class RaceStateConnectionsTests(unittest.TestCase):
             for source in (CALLER, PROVIDER):
                 compile_source(ROOT / source, source, source == PROVIDER)
             extracted = output / 'providers.cpp'
-            extracted.write_text('#include "vehicle/KrustyBike.h"\n' + ''.join(
+            extracted.write_text('#include "KrustyBike.h"\n' + ''.join(
                 extract(ROOT / PROVIDER, signature) for signature, _, _, _ in BODIES))
             compile_source(extracted, 'native', True)
             compile_source(ROOT / 'tests/fixtures/race_state_providers.cpp', 'fixture', True)
             layout = output / 'layout.cpp'
             layout.write_text(''.join('#include "%s"\n' % (ROOT / name).as_posix() for name in (
-                'src/reconstructed/BikeRace.h', 'src/krusty2/vehicle/KrustyBikeCore.h')) + '''
+                'src/krusty2/BikeRace.h', 'src/krusty2/KrustyBikeCore.h')) + '''
 #include <stddef.h>
 #define CHECK(n,x) typedef char n[(x)?1:-1]
 CHECK(packet,sizeof(RacerDeltaMessage)==0x17 && offsetof(RacerDeltaMessage,racerIndex)==0x16);

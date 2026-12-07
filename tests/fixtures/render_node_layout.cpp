@@ -1,6 +1,6 @@
 #include <stddef.h>
-#include "../../src/reconstructed/D3DIMSoulTree.h"
-#include "../../src/krusty2/math/Vec3.h"
+#include "../../src/krusty2/D3DIMSoulTree.h"
+#include "../../src/krusty2/Vec3.h"
 
 typedef char vector_size[sizeof(Vector3) == 12 && sizeof(Vec3) == 12 ? 1 : -1];
 typedef char vector_x[offsetof(Vector3, x) == offsetof(Vec3, x) ? 1 : -1];

@@ -15,7 +15,7 @@ from mcm2tool.toolchain import find_child_ci, find_vc6_bin, infer_vc98_root
 from tools.match import compare
 
 ROOT = Path(__file__).resolve().parents[1]
-TREE = 'src/krusty2/soultree/soultree.cpp'
+TREE = 'src/krusty2/soultree.cpp'
 DIRECTION = ('static inline void TransposeRotation(', 'static inline void InvertRigid(',
              'static inline Vec3 RotateDirection(', 'Vec3 SoultreeObject::WorldToLocalDirection(')
 # SetMatrixIn and SetAxesIn with the inline helpers they expand, in unit order; they moved into
@@ -83,10 +83,10 @@ class SoultreeTransformBehaviorTests(unittest.TestCase):
             # The promoted direction transform, cut out of soultree.cpp with its helpers.
             direction = output / 'SoultreeTransform.cpp'
             text = (ROOT / TREE).read_text()
-            direction.write_text('#include "math/Math3D.h"\n' +
+            direction.write_text('#include "Math3D.h"\n' +
                                  '\n'.join(definition(text, s) for s in DIRECTION) + '\n')
             matrix = output / 'SoultreeMatrix.cpp'
-            matrix.write_text('#include <string.h>\n#include "math/Math3D.h"\n'
+            matrix.write_text('#include <string.h>\n#include "Math3D.h"\n'
                               'void CollisionMatrixMultiply(Matrix4* out, const Matrix4* a, const Matrix4* b);\n'
                               'void Vec3TransformNormalTranspose(Vec3* out, Vec3 v, const Matrix4* m);\n' +
                               '\n'.join(definition(text, s) for s in MATRIX) + '\n')

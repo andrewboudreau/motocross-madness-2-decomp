@@ -19,10 +19,10 @@ from tools.run_calibration import CASES
 import test_eco_quadtree_connections as objects
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCE = 'src/reconstructed/StartupListConstructors.cpp'
-SOURCES = ('src/reconstructed/trkgame.cpp', 'src/reconstructed/ZoneReport.cpp',
-           'src/reconstructed/Parser.cpp', 'src/reconstructed/dirlist.cpp',
-           'src/reconstructed/uiinfo.cpp')
+SOURCE = 'src/krusty2/StartupListConstructors.cpp'
+SOURCES = ('src/krusty2/trkgame.cpp', 'src/krusty2/ZoneReport.cpp',
+           'src/krusty2/Parser.cpp', 'src/krusty2/dirlist.cpp',
+           'src/krusty2/uiinfo.cpp')
 PROVIDERS = (('??0ParserList@@QAE@XZ', 0x4aae20, 9),
              ('??0DriveList@@QAE@XZ', 0x4676a0, 16))
 
@@ -132,14 +132,14 @@ class StartupListConstructorTests(unittest.TestCase):
             self.assertEqual(strict, 103)
             self.assertTrue(any(s.name == '__imp__lstrlenA@4' for s in compiled[SOURCES[1]].symbols))
             fixture = 'tests/fixtures/startup_list_constructors.cpp'
-            compile_source(fixture, ROOT/fixture, ('--include', str(ROOT/'src/reconstructed'), '--extra', '/Od'))
+            compile_source(fixture, ROOT/fixture, ('--include', str(ROOT/'src/krusty2'), '--extra', '/Od'))
             for symbol, _, _ in PROVIDERS:
                 self.assertEqual(sum(compiled[fixture].symbol_by_index[r.symbol_index].name == symbol
                                      for r in compiled[fixture].relocations if r.type == 20), 1)
             layout = out/'layout.cpp'
             layout.write_text('#include "TrackGame.h"\n#include <stddef.h>\n'
                               'typedef char Check[(offsetof(TrackGameMode,driveList)==0x25dc)?1:-1];\n')
-            compile_source('layout', layout, ('--include', str(ROOT/'src/reconstructed')))
+            compile_source('layout', layout, ('--include', str(ROOT/'src/krusty2')))
             compiler = Path(os.environ['VC6_ROOT'])
             exe = out/'startup.exe'
             result = subprocess.run([str(find_child_ci(find_vc6_bin(compiler), 'link.exe')), '/nologo',

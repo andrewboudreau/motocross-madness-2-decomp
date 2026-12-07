@@ -92,7 +92,7 @@ def build_review(pe, config, instructions):
             'limits':['Normal control-flow only: exceptions and callee effects are not modeled.',
                       'Branch outcomes are explored structurally, not solved symbolically.',
                       'Saved-value stack equivalence is a documented manual review, not an automatic proof.',
-                      'Terrain is a normal-path model; the EcoSystem algorithm is reconstructed in src/reconstructed/EcoSystem.cpp.',
+                      'Terrain is a normal-path model; the EcoSystem algorithm is reconstructed in src/krusty2/EcoSystem.cpp.',
                       'No new original translation-unit or full-function byte match is claimed.']}
 
 
@@ -125,7 +125,7 @@ def report(data):
             'The latter is not by itself proof of a runtime bug or active-category state across unknown callees.','',
             '## Models','',
             'PilotModels.h reconstructs Terrain normal cleanup. '
-            'The Terrain model excludes vptr/EH machinery; the EcoSystem algorithm is in src/reconstructed/EcoSystem.cpp. '
+            'The Terrain model excludes vptr/EH machinery; the EcoSystem algorithm is in src/krusty2/EcoSystem.cpp. '
             'Native tests do not execute the game.','', '## Timer helper','']
     for api in data['timer']['import_calls']:
         lines.append(f"- `{api['site_va']}` calls `{api['module']}!{api['name']}` through local IAT `{api['iat_va']}`.")

@@ -1,6 +1,6 @@
 # Vector value arithmetic providers
 
-`src/reconstructed/VectorValueArithmetic.cpp` supplies three existing call views
+`src/krusty2/VectorValueArithmetic.cpp` supplies three existing call views
 with ordinary C++ bodies. VC6 SP3 `vc6_o2_mt` emits complete strict 69-byte
 functions, without relocations, for each:
 

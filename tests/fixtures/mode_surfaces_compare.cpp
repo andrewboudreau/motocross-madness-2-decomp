@@ -3,7 +3,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include "../../src/reconstructed/PCVideoCard.h"
+#include "../../src/krusty2/PCVideoCard.h"
 
 static unsigned char referenceSpace[0x800000];
 static unsigned char displayStorage[sizeof(PCVideoCard)];

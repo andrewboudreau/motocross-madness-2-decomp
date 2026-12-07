@@ -1,6 +1,6 @@
 """Complete standings body, real source/CRT helpers, and finite surface contracts.
 
-StatsOverlay::DrawStandings is in src/reconstructed/TrackOverlay.cpp; the behaviour
+StatsOverlay::DrawStandings is in src/krusty2/TrackOverlay.cpp; the behaviour
 run links a validation unit sliced from it (tests/track_overlay_unit.py).
 """
 import hashlib
@@ -143,7 +143,7 @@ class StatsStandingsTests(unittest.TestCase):
             def compile_source(source,name,fixture=False):
                 path=output/(name+'.obj')
                 includes=[] if name in ('candidate','restore') else [
-                    '--include',str(ROOT/'src/reconstructed'),'--include',str(ROOT/'src/krusty2')]
+                    '--include',str(ROOT/'src/krusty2')]
                 result=subprocess.run([sys.executable,str(ROOT/'tools/compile.py'),str(source),'-o',str(path),
                     '--vc6-root',str(compiler),'--profile','vc6_o2_mt',*includes,
                     *(['--extra','/Od'] if fixture else [])],cwd=ROOT,capture_output=True,
@@ -152,11 +152,11 @@ class StatsStandingsTests(unittest.TestCase):
                 return path,CoffObject(path)
             candidate_path,candidate=compile_source(write_unit(output/'unit','StatsOverlay::DrawStandings'),'candidate')
             units={unit for _,_,items in HELPER_GROUPS for unit,_,_,_ in items}
-            canonical={unit:compile_source(ROOT/f'src/reconstructed/{unit}.cpp',unit)[1] for unit in units}
-            check_pin(self,'stats_standings:src/reconstructed/TrackOverlay.cpp#candidate',record(candidate))
-            check_pin(self,'stats_standings:src/reconstructed/TrackOverlay.cpp',record(canonical['TrackOverlay'],True))
+            canonical={unit:compile_source(ROOT/f'src/krusty2/{unit}.cpp',unit)[1] for unit in units}
+            check_pin(self,'stats_standings:src/krusty2/TrackOverlay.cpp#candidate',record(candidate))
+            check_pin(self,'stats_standings:src/krusty2/TrackOverlay.cpp',record(canonical['TrackOverlay'],True))
             self.assertEqual(signature(candidate,SYMBOL),signature(canonical['TrackOverlay'],SYMBOL))
-            result=compare(image,candidate,SYMBOL,0x519a20,1002,ROOT/'src/reconstructed/TrackOverlay.bindings.json')
+            result=compare(image,candidate,SYMBOL,0x519a20,1002,ROOT/'src/krusty2/TrackOverlay.bindings.json')
             self.assertEqual((result['candidate_size'],result['strict_match']['matching_positions'],result['strict_exact']),
                              (1004,605,False))
             entry=candidate.find_symbol(SYMBOL)
@@ -170,24 +170,24 @@ class StatsStandingsTests(unittest.TestCase):
             helper_paths=[];strict=0
             for name,header,items in HELPER_GROUPS:
                 source=output/(name+'.cpp')
-                source.write_text(header+'\n'.join(extract((ROOT/f'src/reconstructed/{unit}.cpp').read_text(),sig)
+                source.write_text(header+'\n'.join(extract((ROOT/f'src/krusty2/{unit}.cpp').read_text(),sig)
                                                   for unit,sig,_,_ in items)+'\n')
                 path,obj=compile_source(source,name);helper_paths.append(path)
                 for unit,sig,va,size in items:
                     short=sig.split(' ')[-1].rstrip('(')
                     symbol='?'+'@'.join(reversed(short.split('::')))+'@@'
                     for compared in (obj,canonical[unit]):
-                        report=compare(image,compared,symbol,va,size,ROOT/f'src/reconstructed/{unit}.bindings.json')
+                        report=compare(image,compared,symbol,va,size,ROOT/f'src/krusty2/{unit}.bindings.json')
                         self.assertTrue(report['strict_exact'],report);strict+=1
                     self.assertEqual(signature(obj,symbol),signature(canonical[unit],symbol))
             for unit,symbol,va,size in PRODUCERS:
-                report=compare(image,canonical[unit],symbol,va,size,ROOT/f'src/reconstructed/{unit}.bindings.json')
+                report=compare(image,canonical[unit],symbol,va,size,ROOT/f'src/krusty2/{unit}.bindings.json')
                 self.assertTrue(report['strict_exact'],report);strict+=1
             restore_unit=output/'restore_rect_unit.cpp'
-            restore_unit.write_text(standalone_source(ROOT/'src/reconstructed/overlay.cpp',['Overlay::RestoreRect']),encoding='latin1')
+            restore_unit.write_text(standalone_source(ROOT/'src/krusty2/overlay.cpp',['Overlay::RestoreRect']),encoding='latin1')
             restore_path,restore=compile_source(restore_unit,'restore')
             report=compare(image,restore,'?RestoreRect@Overlay@@',0x4b6710,365,
-                           ROOT/'src/reconstructed/overlay.bindings.json')
+                           ROOT/'src/krusty2/overlay.bindings.json')
             self.assertEqual((report['candidate_size'],report['strict_match']['matching_positions']), (365,105))
             # The source graph uses this already-reviewed nonexact helper. Both
             # whole-method runs share it; its own larger regression is separate.
@@ -205,7 +205,7 @@ class StatsStandingsTests(unittest.TestCase):
                     self.assertTrue(report['strict_exact'],report);strict+=1
             layout=output/'layout.cpp'
             layout.write_text('#include <stddef.h>\n#include "TrackOverlay.h"\n#include "TrackGame.h"\n'
-                '#include "BikeRaceCore.h"\n#include "vehicle/KrustyBikeCore.h"\n#include "PCTextureMap.h"\n#include "PCVideoCard.h"\n'
+                '#include "BikeRaceCore.h"\n#include "KrustyBikeCore.h"\n#include "PCTextureMap.h"\n#include "PCVideoCard.h"\n'
                 'typedef char Layout[(sizeof(StatsOverlay)==0x9b8 && sizeof(int(StatsOverlay::*)())==4 && '
                 'sizeof(BikeRace)==0x400 && sizeof(PCTextureMap)==0x80 && sizeof(RacerScoreRank)==8 && '
                 'offsetof(StatsOverlay,largeFont)==0x11c && offsetof(StatsOverlay,rowRects)==0x130 && '
@@ -223,7 +223,7 @@ class StatsStandingsTests(unittest.TestCase):
             layout.write_text('#include "EventManager.h"\n'+layout.read_text())
             compile_source(layout,'layout')
             spec=json.loads((ROOT/'config/game_build.json').read_text())
-            built=game_compile(ROOT/'src/reconstructed/TrackOverlay.cpp',output/'game-command',compiler,[ROOT/p for p in spec['includes']],
+            built=game_compile(ROOT/'src/krusty2/TrackOverlay.cpp',output/'game-command',compiler,[ROOT/p for p in spec['includes']],
                                spec['profile'],{**os.environ,'PYTHONPATH':str(ROOT)})
             self.assertTrue(built['compiled'],built)
             self.assertEqual(object_view(canonical['TrackOverlay'],True),object_view(CoffObject(Path(built['object'])),True))

@@ -11,7 +11,7 @@ import struct
 
 RETAIL_VA = 0x004dc2b0
 SYMBOL = '?TintCasterVertices@ProjectedShadow@@QAEXXZ'
-SOURCE = 'src/krusty2/shadow/ProjectedShadow.cpp'
+SOURCE = 'src/krusty2/ProjectedShadow.cpp'
 PROBES = {0x004dc351: 'x fistp', 0x004dc3b4: 'tint store'}
 
 PART_COUNT = 0x00445030   # D3DIMSoultreeObject::GetSurfaceCount(int), thiscall ret 4

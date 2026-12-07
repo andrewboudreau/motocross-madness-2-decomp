@@ -8,7 +8,7 @@ import struct
 
 RETAIL_VA = 0x004cb330
 SYMBOL = '?MeanTextureChannelDifference@@YAMPAVTextureMap@@0@Z'
-SOURCE = 'src/reconstructed/PCVideoCard.cpp'
+SOURCE = 'src/krusty2/PCVideoCard.cpp'
 
 
 def cases(rng, n):

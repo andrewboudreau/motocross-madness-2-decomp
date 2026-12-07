@@ -17,11 +17,11 @@ from tools.run_calibration import CASES
 from test_garage_shadow_connections import function_text
 
 ROOT = Path(__file__).resolve().parents[1]
-GARAGE = 'src/reconstructed/krustyui.cpp'
-TREE = 'src/krusty2/soultree/soultree.cpp'
-RENDER = 'src/reconstructed/D3DIMSoulTree.cpp'
-CHARACTER = 'src/krusty2/motion/D3DIMSoultreeMotnctrl.cpp'
-MATH = ('src/reconstructed/VectorCalls.cpp', 'src/reconstructed/CrossProduct.cpp', 'src/reconstructed/FastMath.cpp')
+GARAGE = 'src/krusty2/krustyui.cpp'
+TREE = 'src/krusty2/soultree.cpp'
+RENDER = 'src/krusty2/D3DIMSoulTree.cpp'
+CHARACTER = 'src/krusty2/D3DIMSoultreeMotnctrl.cpp'
+MATH = ('src/krusty2/VectorCalls.cpp', 'src/krusty2/CrossProduct.cpp', 'src/krusty2/FastMath.cpp')
 BODIES = (
     ('void SoultreeObject::InvalidateWorldMatrix(', '?InvalidateWorldMatrix@SoultreeObject@@QAEXXZ', 0x4fb850, 45),
     ('void SoultreeObject::InvalidateSiblingChain(', '?InvalidateSiblingChain@SoultreeObject@@QAEXXZ', 0x4fb880, 50),
@@ -68,7 +68,7 @@ class GarageSetterConnectionsTests(unittest.TestCase):
             output = Path(directory)
             text = (ROOT / TREE).read_text()
             extracted = output / 'setters.cpp'
-            extracted.write_text('#include "math/Math3D.h"\n' +
+            extracted.write_text('#include "Math3D.h"\n' +
                 function_text(text, 'static inline Vec3 Normalized(') + '\n' + '\n\n'.join(
                     function_text(text, signature) for signature, _, _, _ in BODIES))
             layout = output / 'layout.cpp'
@@ -78,7 +78,7 @@ class GarageSetterConnectionsTests(unittest.TestCase):
             self.assertIn('new(__FILE__, 0x174) D3DIMSoultreeCharacter(1)', caller)
             self.assertNotIn('SoultreeCharacterView', caller)
             layout.write_text('#include <stddef.h>\n#include "D3DIMSoulTree.h"\n'
-                '#include "motion/D3DIMSoultreeCharacter.h"\n'
+                '#include "D3DIMSoultreeCharacter.h"\n'
                 'typedef char ModelOffset[(offsetof(D3DIMSoultreeCharacter,modelNode)==0x1a0)?1:-1];\n'
                 'typedef char LocalOffset[(offsetof(SoultreeObject,localMatrix)==0xb8)?1:-1];\n'
                 'typedef char ValidOffset[(offsetof(SoultreeObject,worldValid)==0x138)?1:-1];\n'
@@ -97,7 +97,7 @@ class GarageSetterConnectionsTests(unittest.TestCase):
                 if source in (TREE, CHARACTER, *MATH, str(extracted), fixture):
                     command += ['--include', str(ROOT / 'src/krusty2')]
                 if source == str(layout):
-                    command += ['--include', str(ROOT / 'src/reconstructed'), '--include', str(ROOT / 'src/krusty2')]
+                    command += ['--include', str(ROOT / 'src/krusty2')]
                 result = subprocess.run(command, cwd=ROOT, capture_output=True, text=True,
                                         encoding='latin1', env={**os.environ, 'PYTHONPATH': str(ROOT)})
                 self.assertEqual(result.returncode, 0, result.stdout + result.stderr)

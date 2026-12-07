@@ -19,8 +19,8 @@ ROOT = Path(__file__).resolve().parents[1]
 # The shifts live in GR_BitString.cpp in retail order. SOURCE is a private
 # validation unit holding only their definitions (tools/unit_source.py).
 SOURCE = 'validation unit'
-CANONICAL = 'src/reconstructed/GR_BitString.cpp'
-BINDINGS = 'src/reconstructed/GR_BitString.bindings.json'
+CANONICAL = 'src/krusty2/GR_BitString.cpp'
+BINDINGS = 'src/krusty2/GR_BitString.bindings.json'
 FIXTURE = 'tests/fixtures/bitstring_shifts_compare.cpp'
 MASK = '?g_WordHighBitMasks@@3PAIA'
 TARGETS = (

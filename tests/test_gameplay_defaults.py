@@ -17,16 +17,16 @@ from tools.match import compare
 import test_eco_quadtree_connections as views
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCE = 'src/reconstructed/GameplayDefaults.cpp'
+SOURCE = 'src/krusty2/GameplayDefaults.cpp'
 PROVIDERS = (('??1MovingPart@@QAE@XZ', 0x464e90, 1),
              ('??1EngineGearbox@@QAE@XZ', 0x464e90, 1),
              ('?NotifyContactImpulse@RaceSound@@QAEXPAXMH@Z', 0x4de580, 3))
 # Whole objects pinned in tests/pins.json as gameplay_defaults:SOURCE; their
 # __FILE__ literals are named by repository path.
-OBJECTS = ('src/krusty2/vehicle/Bike.cpp', 'src/krusty2/vehicle/KrustyBike.cpp', 'src/krusty2/vehicle/Vehicle.cpp',
-           'src/reconstructed/VehicleDefaults.cpp', 'src/reconstructed/VehicleMethods.cpp',
-           'src/reconstructed/VehicleReset.cpp', 'src/reconstructed/VehicleWheelAttachment.cpp',
-           'src/krusty2/vehicle/BikeAI.cpp')
+OBJECTS = ('src/krusty2/Bike.cpp', 'src/krusty2/KrustyBike.cpp', 'src/krusty2/Vehicle.cpp',
+           'src/krusty2/VehicleDefaults.cpp', 'src/krusty2/VehicleMethods.cpp',
+           'src/krusty2/VehicleReset.cpp', 'src/krusty2/VehicleWheelAttachment.cpp',
+           'src/krusty2/BikeAI.cpp')
 
 
 @unittest.skipUnless(os.name == 'nt' and os.environ.get('VC6_ROOT') and os.environ.get('MCM2_EXE'),
@@ -128,8 +128,8 @@ class GameplayDefaultTests(unittest.TestCase):
                               target['target_size'],manifest.parent/target['bindings'])
                 self.assertTrue(proof['strict_exact'],(source,target,proof));strict+=1
             for source,symbol,address,size in (
-                ('src/reconstructed/MovingPart.cpp','??0MovingPart@@',0x4a23a0,48),
-                ('src/reconstructed/GearRatios.cpp','??0EngineGearbox@@',0x4d2940,1542)):
+                ('src/krusty2/MovingPart.cpp','??0MovingPart@@',0x4a23a0,48),
+                ('src/krusty2/GearRatios.cpp','??0EngineGearbox@@',0x4d2940,1542)):
                 provider=compile_source(source,ROOT/source)
                 self.assertTrue(compare(pe,provider,symbol,address,size,(ROOT/source).with_suffix('.bindings.json'))['strict_exact'])
                 strict+=1
@@ -139,12 +139,12 @@ class GameplayDefaultTests(unittest.TestCase):
                 ('Vehicle','??1Vehicle@@',0x526380,PROVIDERS[1][0],[0x52640f]),
                 ('KrustyBike','?ApplyStaticContactImpulse@KrustyBike@@',0x48dbf0,PROVIDERS[2][0],[0x48dc0e,0x48dc52]),
                 ('KrustyBike','?ApplyBodyContactImpulse@KrustyBike@@',0x48dc60,PROVIDERS[2][0],[0x48dcc5])):
-                caller=compiled['src/krusty2/vehicle/'+source+'.cpp'];entry=caller.find_symbol(query)
+                caller=compiled['src/krusty2/'+source+'.cpp'];entry=caller.find_symbol(query)
                 _,_,relocs=caller.symbol_extent(entry)
                 self.assertEqual([(r.type,start+r.virtual_address-entry.value-1)for r in relocs
                                   if caller.symbol_by_index[r.symbol_index].name==destination],[(20,s)for s in sites])
             # Compiled declaration layout is independent of the decoded vbase arithmetic.
-            layout=out/'layout.cpp';layout.write_text('#include "vehicle/KrustyBike.h"\n#include "../reconstructed/BikeRaceCore.h"\n#include <stddef.h>\n'
+            layout=out/'layout.cpp';layout.write_text('#include "KrustyBike.h"\n#include "BikeRaceCore.h"\n#include <stddef.h>\n'
                 'typedef char A[(offsetof(Bike,handlebars)==0x60c)?1:-1];\n'
                 'typedef char B[(offsetof(Vehicle,engineState)==0x480)?1:-1];\n'
                 'typedef char C[(offsetof(KrustyBike,race)==0x740&&offsetof(BikeRace,raceSound)==0x44)?1:-1];\n')

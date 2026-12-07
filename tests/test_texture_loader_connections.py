@@ -29,11 +29,11 @@ class TextureLoaderConnections(unittest.TestCase):
             call=retail.bytes_at_va(site,5)
             self.assertEqual(call[0],0xe8)
             self.assertEqual(site+5+struct.unpack('<i',call[1:])[0],target)
-        sources={name:'src/reconstructed/'+name+'.cpp' for name in
+        sources={name:'src/krusty2/'+name+'.cpp' for name in
           ('Texmap','SoultreeMaterial','BikeNumberPainter','FontTexture','TrackOverlay','EcoSystem','SceneManager')}
-        sources.update({'Particles':'src/krusty2/effects/Particles.cpp',
-            'Terrain':'src/krusty2/broadphase/Terrain.cpp',
-            'motion':'src/krusty2/motion/D3DIMSoultreeMotnctrl.cpp',
+        sources.update({'Particles':'src/krusty2/Particles.cpp',
+            'Terrain':'src/krusty2/Terrain.cpp',
+            'motion':'src/krusty2/D3DIMSoultreeMotnctrl.cpp',
             'layout':'tests/fixtures/texture_loader_layout.cpp'})
         with tempfile.TemporaryDirectory(prefix='mcm2-texture-connections-') as temp:
             objects={}
@@ -41,7 +41,7 @@ class TextureLoaderConnections(unittest.TestCase):
                 obj=Path(temp)/(name+'.obj')
                 result=subprocess.run([sys.executable,str(ROOT/'tools/compile.py'),str(ROOT/source),
                     '-o',str(obj),'--vc6-root',os.environ['VC6_ROOT'],'--profile','vc6_o2_mt',
-                    '--include',str(ROOT/'src/krusty2'),'--include',str(ROOT/'src/reconstructed')],
+                    '--include',str(ROOT/'src/krusty2')],
                     cwd=ROOT,capture_output=True,text=True,encoding='latin-1',
                     env={**os.environ,'PYTHONPATH':str(ROOT)})
                 self.assertEqual(result.returncode,0,result.stdout+result.stderr)

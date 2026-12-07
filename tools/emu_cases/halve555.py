@@ -9,7 +9,7 @@ import struct
 
 RETAIL_VA = 0x004ce5f0
 SYMBOL = '?Halve555@@YAHPAX0HHHHHG@Z'
-SOURCE = 'src/reconstructed/Pixtrans.cpp'
+SOURCE = 'src/krusty2/Pixtrans.cpp'
 FPCWS = (0x027f,)   # integer only
 
 

@@ -62,8 +62,7 @@ class DeviceButtonQueryTests(unittest.TestCase):
             def compile_source(source,name,fixture=False):
                 obj=output/(name+'.obj')
                 result=subprocess.run([sys.executable,str(ROOT/'tools/compile.py'),str(source),'-o',str(obj),
-                    '--vc6-root',str(compiler),'--profile','vc6_o2_mt','--include',str(ROOT/'src/krusty2'),
-                    '--include',str(ROOT/'src/reconstructed'),*(['--extra','/Od'] if fixture else [])],
+                    '--vc6-root',str(compiler),'--profile','vc6_o2_mt','--include',str(ROOT/'src/krusty2'),*(['--extra','/Od'] if fixture else [])],
                     cwd=ROOT,capture_output=True,text=True,encoding='latin1',env={**os.environ,'PYTHONPATH':str(ROOT)})
                 self.assertEqual(result.returncode,0,result.stdout+result.stderr)
                 return obj,CoffObject(obj)
@@ -74,9 +73,9 @@ class DeviceButtonQueryTests(unittest.TestCase):
                     depth+=(text[end]=='{')-(text[end]=='}')
                     end+=1
                 return text[start:end]
-            _,control=compile_source(ROOT/'src/reconstructed/PCControl.cpp','control')
+            _,control=compile_source(ROOT/'src/krusty2/PCControl.cpp','control')
             self.assertEqual(control.symbol_extent(control.find_symbol(SYMBOL))[1],104)
-            self.assertTrue(compare(image,control,SYMBOL,0x4bf4f0,104,ROOT/'src/reconstructed/PCControl.bindings.json')['strict_exact'])
+            self.assertTrue(compare(image,control,SYMBOL,0x4bf4f0,104,ROOT/'src/krusty2/PCControl.bindings.json')['strict_exact'])
             table=control.find_symbol('??_7PCControlInterface@@6B@')
             reloc=next(r for r in control.relocations if r.section_number==table.section_number and r.virtual_address==table.value+12)
             self.assertEqual(control.symbol_by_index[reloc.symbol_index].name,SYMBOL)
@@ -84,7 +83,7 @@ class DeviceButtonQueryTests(unittest.TestCase):
             # rest of PCControl.cpp (DirectInput creation and enumeration).
             candidate_file=output/'candidate.cpp'
             candidate_file.write_text('#include "PCControl.h"\n#include "JoystickDevice.h"\n#include "KeyboardDevice.h"\n#include "MouseDevice.h"\n'
-                +extract((ROOT/'src/reconstructed/PCControl.cpp').read_text(),'int PCControlInterface::IsDeviceButtonDown(')+'\n')
+                +extract((ROOT/'src/krusty2/PCControl.cpp').read_text(),'int PCControlInterface::IsDeviceButtonDown(')+'\n')
             candidate_path,candidate=compile_source(candidate_file,'candidate')
             self.assertEqual({s.name for s in candidate.symbols if s.storage_class==2 and s.section_number>0 and s.type==0x20},{SYMBOL})
             self.assertEqual({s.name for s in candidate.symbols if s.storage_class==2 and s.section_number==0},set())
@@ -96,27 +95,27 @@ class DeviceButtonQueryTests(unittest.TestCase):
                        ('PCMouseDevice','ActualMouse',0x4c4a90,125),('JoystickDevice','ActualJoystick',0x489980,145)]
             for owner,actual,_,_ in providers:
                 helper_source+=f'class {actual}:public {owner} {{public:int Query(int,int,InputButtonState*);}};\n'
-                text=(ROOT/f'src/reconstructed/{owner}.cpp').read_text()
+                text=(ROOT/f'src/krusty2/{owner}.cpp').read_text()
                 helper_source+=extract(text,f'int {owner}::IsButtonDown(').replace(f'{owner}::IsButtonDown',f'{actual}::Query')+'\n'
-            helper_source+=extract((ROOT/'src/reconstructed/KeyboardDevice.cpp').read_text(),'int KeyboardDevice::ModifierHolds(')+'\n'
+            helper_source+=extract((ROOT/'src/krusty2/KeyboardDevice.cpp').read_text(),'int KeyboardDevice::ModifierHolds(')+'\n'
             helper_file.write_text(helper_source)
             helper_path,helper=compile_source(helper_file,'helpers')
             for owner,actual,va,size in providers:
                 name=f'?IsButtonDown@{owner}@@UAEHHHPAUInputButtonState@@@Z'
                 actual_name=f'?Query@{actual}@@QAEHHHPAUInputButtonState@@@Z'
-                _,canonical=compile_source(ROOT/f'src/reconstructed/{owner}.cpp',owner)
+                _,canonical=compile_source(ROOT/f'src/krusty2/{owner}.cpp',owner)
                 vtable=canonical.find_symbol('??_7'+owner+'@@6B@')
                 slot=2 if owner=='JoystickDevice' else 5
                 target=next(r for r in canonical.relocations if r.section_number==vtable.section_number and r.virtual_address==vtable.value+4*slot)
                 self.assertEqual(canonical.symbol_by_index[target.symbol_index].name,name)
                 for obj,symbol in ((canonical,name),(helper,actual_name)):
                     self.assertEqual(obj.symbol_extent(obj.find_symbol(symbol))[1],size)
-                    self.assertTrue(compare(image,obj,symbol,va,size,ROOT/f'src/reconstructed/{owner}.bindings.json')['strict_exact'])
-            _,keyboard=compile_source(ROOT/'src/reconstructed/KeyboardDevice.cpp','keyboard')
+                    self.assertTrue(compare(image,obj,symbol,va,size,ROOT/f'src/krusty2/{owner}.bindings.json')['strict_exact'])
+            _,keyboard=compile_source(ROOT/'src/krusty2/KeyboardDevice.cpp','keyboard')
             for obj in (keyboard,helper):
                 symbol='?ModifierHolds@KeyboardDevice@@QAEHH@Z'
                 self.assertEqual(obj.symbol_extent(obj.find_symbol(symbol))[1],139)
-                self.assertTrue(compare(image,obj,symbol,0x48a240,139,ROOT/'src/reconstructed/KeyboardDevice.bindings.json')['strict_exact'])
+                self.assertTrue(compare(image,obj,symbol,0x48a240,139,ROOT/'src/krusty2/KeyboardDevice.bindings.json')['strict_exact'])
             layout=output/'layout.cpp'
             layout.write_text('#include "PCControl.h"\n#include "PCKeyboardDevice.h"\n#include "PCMouseDevice.h"\n#include "JoystickDevice.h"\n#include <stddef.h>\n'
                 'typedef char ControlLayout[(offsetof(ControlInterface,keyboard)==0x34 && offsetof(ControlInterface,mouse)==0x30 && offsetof(ControlInterface,joysticks)==0x10 && sizeof(PCControlInterface)==0xcc8)?1:-1];\n'

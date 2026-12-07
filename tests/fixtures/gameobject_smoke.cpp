@@ -1,6 +1,6 @@
 #include "core/GameObject.h"
-#include "../../src/reconstructed/GameObject.h"
-#include "../../src/reconstructed/GameObjectIterator.h"
+#include "../../src/krusty2/GameObject.h"
+#include "../../src/krusty2/GameObjectIterator.h"
 #include <stdio.h>
 
 typedef char CheckBaseObjectSize[sizeof(BaseObject) == 8 ? 1 : -1];

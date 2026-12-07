@@ -4,9 +4,9 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include "math/Math3D.h"
-#include "constraint/ConstraintMethodCollisionModel.h"
-#include "rigidbody/PhysicsBody.h"
+#include "Math3D.h"
+#include "ConstraintMethodCollisionModel.h"
+#include "PhysicsBody.h"
 
 typedef char VecLayout[(sizeof(Vec3)==12 && offsetof(Vec3,z)==8)?1:-1];
 typedef char BodyNode[(offsetof(PhysicsBody,node)==0x234)?1:-1];

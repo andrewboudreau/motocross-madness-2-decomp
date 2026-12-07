@@ -3,4 +3,4 @@
 // Keeping one class definition preserves the same inherited methods and ABI in
 // every translation unit, including virtual and secondary-base uses.
 #pragma once
-#include "../../reconstructed/GameObject.h"
+#include "../GameObject.h"

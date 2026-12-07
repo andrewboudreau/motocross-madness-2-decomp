@@ -1,6 +1,6 @@
 """MainDlg::HandleEvent 0x0044b200, the main menu (tools/emu_diff.py case, call-record/replay mode).
 
-The linked body is src/reconstructed/dlgprocs.cpp's. The event (DialogProc.h: +0x00 code,
+The linked body is src/krusty2/dlgprocs.cpp's. The event (DialogProc.h: +0x00 code,
 +0x04 control name, +0x08 kind, +0x0c dialog, +0x18 param, +0x20 handled) is an init (kind 5:
 the three menu animations, the profile list, the user-name menu or the player-removed dialog,
 deleting the pro circuit +0x3444), a command (kind 1) naming one of the 24 controls the body
@@ -33,7 +33,7 @@ from tools.emu_cases.kb_simulate_frame import install_seh_segment
 
 RETAIL_VA = 0x0044b200
 SYMBOL = '?HandleEvent@MainDlg@@UAEXPAUDialogEvent@@@Z'
-SOURCE = 'src/reconstructed/dlgprocs.cpp'
+SOURCE = 'src/krusty2/dlgprocs.cpp'
 TRACK_GAME, REMOVE_ROW = 0x0056e26c, 0x0059adbc
 FIND_CONTROL, STRICMP, NEW, ENUM_CONNECTIONS = 0x0046ebf0, 0x00536070, 0x004a3010, 0x004add50
 STRNCPY, SPRINTF, VEC_CTOR, VEC_DTOR = 0x00534b10, 0x00534aaf, 0x00536234, 0x00536140

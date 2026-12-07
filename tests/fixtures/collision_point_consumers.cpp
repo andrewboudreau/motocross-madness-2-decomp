@@ -6,17 +6,17 @@
 #include <string.h>
 #include <stddef.h>
 #include <float.h>
-#include "soultree/SoultreePhysicsBaseObjectCore.h"
-#include "soultree/SoultreePhysicsContact.h"
-#include "collision/CollisionPoint.h"
+#include "SoultreePhysicsBaseObjectCore.h"
+#include "SoultreePhysicsContact.h"
+#include "CollisionPoint.h"
 #ifdef CONTACT_LAYOUT
-#include "../../src/krusty2/tire/Tire.h"
+#include "../../src/krusty2/Tire.h"
 extern "C" int TireContactOffset() {
     Tire* tire=(Tire*)0x10000;
     return (char*)static_cast<CollisionPoint*>(tire)-(char*)tire;
 }
 #else
-#include "core/SoultreeObject.h"
+#include "SoultreeObject.h"
 void InitFastSqrtTable();
 void InitFastInvSqrtTable();
 extern "C" int TireContactOffset();

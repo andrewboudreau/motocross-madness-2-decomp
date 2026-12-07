@@ -12,7 +12,7 @@ vbtable pointer pre-set, as a derived constructor would leave it.
 
 RETAIL_VA = 0x005257a0
 SYMBOL = '??0Vehicle@@QAE@H@Z'
-SOURCE = 'src/krusty2/vehicle/Vehicle.cpp'
+SOURCE = 'src/krusty2/Vehicle.cpp'
 PROBES = {0x005257ce: 'most derived', 0x005257f8: 'base constructor'}
 
 

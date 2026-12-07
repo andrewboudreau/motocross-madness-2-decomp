@@ -1,7 +1,7 @@
 # Display surface setup and pixel comparison
 
 Two complete, nonexact helpers are in
-[PCVideoCard.cpp](../src/reconstructed/PCVideoCard.cpp) (retail
+[PCVideoCard.cpp](../src/krusty2/PCVideoCard.cpp) (retail
 `PCVideoCard.cpp`) in retail order, each with a `// Not exact` status comment.
 Their tests link a validation unit named `PCVideoCard.cpp` holding only the
 tested definition. Semantic names remain provisional.

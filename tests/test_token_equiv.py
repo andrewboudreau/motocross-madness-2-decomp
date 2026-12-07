@@ -131,7 +131,7 @@ class EquivalenceTests(unittest.TestCase):
 
 class CanonicalSourceTests(unittest.TestCase):
     def test_comment_edit_passes_and_one_flipped_token_fails(self):
-        text = (ROOT / 'src/reconstructed/AuralScape.cpp').read_bytes().decode('latin-1')
+        text = (ROOT / 'src/krusty2/AuralScape.cpp').read_bytes().decode('latin-1')
         self.assertTrue(same(text, '/* a new comment\n   on two lines */\n' + text.replace('\r\n', '\n')))
         tokens = tokenize(text)
         k = next(i for i, t in enumerate(tokens) if t.text == '<' and t.directive < 0)

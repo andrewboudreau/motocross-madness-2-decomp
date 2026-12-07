@@ -14,10 +14,10 @@ from mcm2tool.toolchain import find_child_ci, find_vc6_bin, infer_vc98_root, sha
 from tools.match import compare
 
 ROOT = Path(__file__).resolve().parents[1]
-PROVIDER = 'src/reconstructed/CollisionObjectTick.cpp'
-COLLISION = 'src/krusty2/collision/CollisionObject.cpp'
-CONSTRAINT = 'src/krusty2/constraint/ConstraintMethodCollisionModel.cpp'
-GAME = 'src/reconstructed/gameobj.cpp'
+PROVIDER = 'src/krusty2/CollisionObjectTick.cpp'
+COLLISION = 'src/krusty2/CollisionObject.cpp'
+CONSTRAINT = 'src/krusty2/ConstraintMethodCollisionModel.cpp'
+GAME = 'src/krusty2/gameobj.cpp'
 TICK = '?Tick@CollisionObject@@UAEHM@Z'
 
 

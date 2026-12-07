@@ -14,7 +14,7 @@ from tools.emu_cases.collision_hull_vs_hull import (HULL_SIZE, hull_desc, near, 
 
 RETAIL_VA = 0x00437c20
 SYMBOL = '?ModelVsHull@CollisionObject@@QAEHPAUCollisionModelBody@@PAUCollisionHullBody@@PAUCollisionSweepQuery@@@Z'
-SOURCE = 'src/krusty2/collision/CollisionObject.cpp'
+SOURCE = 'src/krusty2/CollisionObject.cpp'
 PROBES = {0x00437e41: 'element test', 0x00437c41: 'swept forward'}
 
 

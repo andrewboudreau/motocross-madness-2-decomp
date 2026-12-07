@@ -1,6 +1,6 @@
 # Krusty3DObjects.cpp (RunwayLights, VisualCue, NumberObjectManager, BonusObjectManager)
 
-`src/reconstructed/Krusty3DObjects.h` / `Krusty3DObjects.cpp` /
+`src/krusty2/Krusty3DObjects.h` / `Krusty3DObjects.cpp` /
 `Krusty3DObjects.bindings.json` reconstruct part of
 `D:\aardvark\VC\krusty2\Krusty3DObjects.cpp`: 37 of the unit's 39
 functions are strict exact under `vc6_o2_mt` (VC6 SP3 `/O2 /GR /GX /MT`),
@@ -122,10 +122,10 @@ VisualCue view.
 
 ```bash
 python tools/compile.py --compiler vc6 --vc6-root "$VC6_ROOT" --profile vc6_o2_mt \
-  src/reconstructed/Krusty3DObjects.cpp -o work/k3d.obj
+  src/krusty2/Krusty3DObjects.cpp -o work/k3d.obj
 python tools/match.py --exe "$MCM2_EXE" --target-va 0x0048c330 --target-size 1385 \
   --obj work/k3d.obj --symbol '?LoadDigitModels@BonusObjectManager@@QAEHPAXHH@Z' \
-  --bindings src/reconstructed/Krusty3DObjects.bindings.json --json
+  --bindings src/krusty2/Krusty3DObjects.bindings.json --json
 ```
 
 ArcadeObject's `0x00401310` takes its two screen fractions (`c`, `d`) as

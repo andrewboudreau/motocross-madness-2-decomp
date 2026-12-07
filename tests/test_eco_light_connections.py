@@ -83,7 +83,7 @@ class EcoLightConnections(unittest.TestCase):
                 path = out/('unit%d.obj' % len(paths))
                 command = [sys.executable, str(ROOT/'tools/compile.py'), str(source), '-o', str(path),
                     '--vc6-root', os.environ['VC6_ROOT'], '--profile', 'vc6_o2_mt',
-                    '--include', str(ROOT/'src/krusty2'), '--include', str(ROOT/'src/reconstructed')]
+                    '--include', str(ROOT/'src/krusty2')]
                 result = subprocess.run(command+list(extra), cwd=ROOT, capture_output=True,
                     text=True, encoding='latin1', env={**os.environ, 'PYTHONPATH':str(ROOT)})
                 self.assertEqual(result.returncode, 0, result.stdout+result.stderr)
@@ -93,7 +93,7 @@ class EcoLightConnections(unittest.TestCase):
             for source in pins['objects']:
                 obj = compile_source(source, ROOT/source)
                 with patch.object(objects, 'FILENAMES',
-                                  tuple(pins['objects']) + ('src/reconstructed/ContainerList.h',)):
+                                  tuple(pins['objects']) + ('src/krusty2/ContainerList.h',)):
                     rows = objects.whole_object(obj, (ROOT,))
                 actual = dict(sections=len(rows), relocations=sum(len(x[-1]) for x in rows),
                     sha256=hashlib.sha256(json.dumps(rows,separators=(',',':')).encode()).hexdigest())
@@ -104,12 +104,12 @@ class EcoLightConnections(unittest.TestCase):
                     case['size'], (ROOT/case['source']).with_suffix('.bindings.json'))
                 self.assertTrue(result['strict_exact'], result)
                 strict += 1
-            scene = next(c for c in CASES if c['source']=='src/reconstructed/SceneManager.cpp'
+            scene = next(c for c in CASES if c['source']=='src/krusty2/SceneManager.cpp'
                          and c['target_va']=='0x004efb20')
             self.assertTrue(compare(pe, compiled[scene['source']], scene['symbol'], 0x4efb20, 1040,
                                     ROOT/scene['bindings'])['strict_exact'])
             strict += 1
-            caller = compiled['src/reconstructed/EcoSystem.cpp']
+            caller = compiled['src/krusty2/EcoSystem.cpp']
             entry = caller.find_symbol('?LightingChanged@EcoSystem@@QAEXXZ')
             raw, size, relocs = caller.symbol_extent(entry)
             self.assertEqual([(r.virtual_address-entry.value, r.type) for r in relocs
@@ -125,16 +125,16 @@ class EcoLightConnections(unittest.TestCase):
                 'offsetof(LightEmitter,ambientRGBA)==0x54 && '
                 'offsetof(LightEmitter,lightDirection)==0x70)?1:-1];\n')
             compile_source('layout', layout)
-            code = (ROOT/'src/reconstructed/LightEmitter.cpp').read_text()
+            code = (ROOT/'src/krusty2/LightEmitter.cpp').read_text()
             helpers = out/'helpers.cpp'
             helpers.write_text('#include "LightEmitter.h"\n'+
                 extract(code,'LightEmitter* LightManager::FindLightOfType(')+'\n'+
                 extract(code,'void LightManager::AddLight(')+'\n')
             obj = compile_source('helpers', helpers)
             for symbol, va, extent in ((GET,0x4a0190,52),(ADD,0x49e470,23)):
-                self.assertEqual(signature(obj,symbol),signature(compiled['src/reconstructed/LightEmitter.cpp'],symbol))
+                self.assertEqual(signature(obj,symbol),signature(compiled['src/krusty2/LightEmitter.cpp'],symbol))
                 self.assertTrue(compare(pe,obj,symbol,va,extent,
-                    ROOT/'src/reconstructed/LightEmitter.bindings.json')['strict_exact'])
+                    ROOT/'src/krusty2/LightEmitter.bindings.json')['strict_exact'])
                 self.assertFalse(obj.symbol_extent(obj.find_symbol(symbol))[2])
                 strict += 1
             self.assertFalse([s for s in obj.symbols if s.storage_class==2 and s.section_number==0])

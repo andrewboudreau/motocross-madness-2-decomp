@@ -1,6 +1,6 @@
 // Executes unchanged, separately compiled production helpers. The Python test
 // proves both the full production and extracted bodies strict before linking.
-#include "math/Math3D.h"
+#include "Math3D.h"
 #include <stddef.h>
 #include <stdio.h>
 #include <stdlib.h>

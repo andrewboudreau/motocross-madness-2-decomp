@@ -1,6 +1,6 @@
 # Verified Terrain support slice
 
-`src/reconstructed/TerrainSupport.cpp` contains 25 strictly matching VC6 SP3
+`src/krusty2/TerrainSupport.cpp` contains 25 strictly matching VC6 SP3
 cases separated from the existing Terrain candidate. The filename is ours;
 retail-source attribution is Terrain.cpp. No claim is made that all Terrain
 methods or its full linked class are reconstructed.
@@ -46,7 +46,7 @@ returns with an eight-byte argument pop. Its full 41-byte body matches.
 
 ```bash
 python tools/run_physics_samples.py --strict \
-  --source src/reconstructed/TerrainSupport.cpp \
+  --source src/krusty2/TerrainSupport.cpp \
   --vc6-root "$VC6_ROOT" --exe "$MCM2_EXE"
 ```
 

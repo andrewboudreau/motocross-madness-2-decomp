@@ -17,9 +17,9 @@ ROOT = Path(__file__).resolve().parents[1]
 class CollisionConnectionTests(unittest.TestCase):
     def test_arcade_and_picker_import_existing_collision_bodies(self):
         sources = {
-            'collision': 'src/krusty2/collision/CollisionObject.cpp',
-            'arcade': 'src/reconstructed/ArcadeObject.cpp',
-            'picker': 'src/reconstructed/ObjectPicker.cpp',
+            'collision': 'src/krusty2/CollisionObject.cpp',
+            'arcade': 'src/krusty2/ArcadeObject.cpp',
+            'picker': 'src/krusty2/ObjectPicker.cpp',
         }
         with tempfile.TemporaryDirectory(prefix='mcm2-collision-') as directory:
             objects = {}

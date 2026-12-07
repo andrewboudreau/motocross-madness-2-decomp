@@ -34,18 +34,18 @@ def signature(obj, query):
 
 
 ROOT = Path(__file__).resolve().parents[1]
-BIKE = 'src/krusty2/vehicle/KrustyBike.cpp'
-COLLISION = 'src/krusty2/collision/CollisionObject.cpp'
-QUERY = 'src/krusty2/bvh/BoundingBoxTreeQuery.cpp'
-OVERLAY = 'src/reconstructed/DebugOverlay.cpp'
+BIKE = 'src/krusty2/KrustyBike.cpp'
+COLLISION = 'src/krusty2/CollisionObject.cpp'
+QUERY = 'src/krusty2/BoundingBoxTreeQuery.cpp'
+OVERLAY = 'src/krusty2/DebugOverlay.cpp'
 GROUPS = {
-    'collision': (COLLISION, '#include "collision/CollisionShapeTests.h"\n',
+    'collision': (COLLISION, '#include "CollisionShapeTests.h"\n',
                   [('CollisionObject::TestMeshBounds', '?TestMeshBounds@CollisionObject', 0x4392c0, 311)]),
     'overlay': (OVERLAY, '#include "DebugOverlay.h"\n#include <stdarg.h>\n#include <stdio.h>\n#include <string.h>\n',
                 [('DebugOverlay::SetRowText', '?SetRowText@DebugOverlay', 0x447e90, 173),
                  ('DebugOverlay::Print', '?Print@DebugOverlay', 0x447f40, 94),
                  ('DebugOverlay::Title', '?Title@DebugOverlay', 0x447fa0, 94)]),
-    'query': (QUERY, '#include "bvh/BoundingBoxTreeQuery.h"\nstatic Matrix4 s_relativeAB;\nstatic Vec3 s_axes[15];\n',
+    'query': (QUERY, '#include "BoundingBoxTreeQuery.h"\nstatic Matrix4 s_relativeAB;\nstatic Vec3 s_axes[15];\n',
               [('BoxOverlap', '?BoxOverlap@@', 0x424ab0, 2300),
                ('TreeBoxOverlap', '?TreeBoxOverlap@@', 0x428c20, 395),
                ('MatrixMultiply', '?MatrixMultiply@@', 0x42a1a0, 684)]),
@@ -107,13 +107,13 @@ class KrustyBikeCollisionOverlayTests(unittest.TestCase):
                 path = out/(name + '.obj')
                 result = subprocess.run([sys.executable, str(ROOT/'tools/compile.py'), str(source),
                     '-o', str(path), '--vc6-root', str(compiler), '--profile', 'vc6_o2_mt',
-                    '--include', str(ROOT/'src/krusty2'), '--include', str(ROOT/'src/reconstructed')],
+                    '--include', str(ROOT/'src/krusty2')],
                     cwd=ROOT, capture_output=True, text=True, encoding='latin1',
                     env={**os.environ, 'PYTHONPATH': str(ROOT)})
                 self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
                 return path, CoffObject(path)
             objects = {}
-            for index, source in enumerate([BIKE, COLLISION, OVERLAY, QUERY, 'src/reconstructed/Game.cpp']):
+            for index, source in enumerate([BIKE, COLLISION, OVERLAY, QUERY, 'src/krusty2/Game.cpp']):
                 _, obj = compile_source(ROOT/source, 'full%d' % index)
                 objects[source] = obj
                 if source in pins['objects']:
@@ -133,7 +133,7 @@ class KrustyBikeCollisionOverlayTests(unittest.TestCase):
                 (COLLISION, '??0CollisionObject', 0x431e70, 346),
                 (OVERLAY, '??0DebugOverlay', 0x447920, 77),
                 (OVERLAY, '?Setup@DebugOverlay', 0x447de0, 174),
-                ('src/reconstructed/Game.cpp', '?CreateObjects@Game', 0x467b70, 775),
+                ('src/krusty2/Game.cpp', '?CreateObjects@Game', 0x467b70, 775),
             ]:
                 report = compare(pe, objects[source], symbol, va, size,
                                  (ROOT/source).with_suffix('.bindings.json'))
@@ -172,7 +172,7 @@ class KrustyBikeCollisionOverlayTests(unittest.TestCase):
                         self.assertTrue(report['strict_exact'], report); strict += 1
                     # BoxOverlap's dots call retail's (y + x) + z dot through Vec3DotCall, whose
                     # retail-identical provider is VectorCalls.cpp (no DotProduct COMDAT any more).
-                    links.append(compile_source(ROOT/'src/reconstructed/VectorCalls.cpp', 'vectorcalls')[0])
+                    links.append(compile_source(ROOT/'src/krusty2/VectorCalls.cpp', 'vectorcalls')[0])
             fixture, _ = compile_source(ROOT/'tests/fixtures/krustybike_collision_overlay.cpp', 'fixture')
             exe = out/'boundaries.exe'
             result = subprocess.run([str(linker), '/nologo', '/subsystem:console', '/base:0x100000',

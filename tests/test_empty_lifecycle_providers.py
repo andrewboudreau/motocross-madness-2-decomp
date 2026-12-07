@@ -58,7 +58,7 @@ class EmptyLifecycleProviderTests(unittest.TestCase):
 
         with tempfile.TemporaryDirectory(prefix='mcm2-empty-lifecycle-') as directory:
             objects = {}
-            sources = ['src/reconstructed/' + name + '.cpp' for name in (*PROVIDERS, *CALLERS)]
+            sources = ['src/krusty2/' + name + '.cpp' for name in (*PROVIDERS, *CALLERS)]
             fixture = 'tests/fixtures/empty_lifecycle_calls.cpp'
             for index, source in enumerate((*sources, fixture)):
                 path = Path(directory) / (str(index) + '.obj')
@@ -69,7 +69,7 @@ class EmptyLifecycleProviderTests(unittest.TestCase):
                 self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
                 objects[source] = CoffObject(path)
             for stem, symbol in PROVIDERS.items():
-                obj = objects['src/reconstructed/' + stem + '.cpp']
+                obj = objects['src/krusty2/' + stem + '.cpp']
                 self.assertEqual({s.name for s in obj.symbols if s.storage_class == 2 and s.section_number > 0}, {symbol})
                 self.assertFalse([s for s in obj.symbols if s.storage_class == 2 and s.section_number == 0])
                 self.assertFalse([s for s in obj.sections if s.name.startswith('.CRT')])
@@ -79,11 +79,11 @@ class EmptyLifecycleProviderTests(unittest.TestCase):
                 body, extent, relocations = obj.symbol_extent(entry)
                 self.assertEqual((body, extent, relocations), (b'\xc3', 1, []))
                 self.assertTrue(compare(retail, obj, symbol, 0x464e90, 1,
-                    ROOT / ('src/reconstructed/' + stem + '.bindings.json'))['strict_exact'])
+                    ROOT / ('src/krusty2/' + stem + '.bindings.json'))['strict_exact'])
             # Actual complete caller TUs retain calls to separate role-specific
             # symbols. No provider is an alias of the other or a wrapper.
             for caller, symbol in (('GUIManager', GUI), ('gameui', GUI), ('trkgame', FINDER)):
-                obj = objects['src/reconstructed/' + caller + '.cpp']
+                obj = objects['src/krusty2/' + caller + '.cpp']
                 self.assertIn(symbol, {obj.symbol_by_index[r.symbol_index].name for r in obj.relocations if r.type == 0x14})
             probe = objects[fixture]
             for name, target in (('?InvokeGuiEmptyHook@@YAXPAVGUIManager@@@Z', GUI),

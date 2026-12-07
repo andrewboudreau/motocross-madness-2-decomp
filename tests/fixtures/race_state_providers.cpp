@@ -1,7 +1,7 @@
 #include <stddef.h>
 #include <stdio.h>
 #include <string.h>
-#include "vehicle/KrustyBike.h"
+#include "KrustyBike.h"
 #define CHECK(name,x) typedef char name[(x)?1:-1]
 CHECK(primary_size,sizeof(KrustyBike)==0x1638);
 CHECK(remote,offsetof(KrustyBike,isRemote)==0x735);

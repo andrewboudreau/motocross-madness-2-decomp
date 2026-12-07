@@ -2,7 +2,7 @@
 
 CollisionObject now calls eleven existing source providers through their canonical
 declarations. The declarations live in
-`src/krusty2/bvh/BoundingBoxTreeQueryFunctions.h`; it imports no query implementation,
+`src/krusty2/BoundingBoxTreeQueryFunctions.h`; it imports no query implementation,
 inline arithmetic, vector constants or alternative class definition. The query
 provider header shares those declarations. Collision payloads retain their
 existing provisional types and layouts, with explicit casts at the call boundary.

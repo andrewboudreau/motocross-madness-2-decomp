@@ -1,6 +1,6 @@
 # GraphicsTest (debug drawing base)
 
-`src/krusty2/core/GraphicsTest.cpp` holds retail `0x0047bc70..0x0047c87c`:
+`src/krusty2/GraphicsTest.cpp` holds retail `0x0047bc70..0x0047c87c`:
 the constructor, the destructor, the line, circle, sphere, box and marker
 helpers, the colour setters and the four Math3D.h vector initializers. The
 class name comes from RTTI (tier 1); there is no `__FILE__` literal, so the
@@ -118,7 +118,7 @@ Both control words differ in 0 of 400 runs, and the axis-basis probe is
 reached in 626 retail runs. The other 18 targets stay exact.
 
 ```bash
-PYTHONPATH=. python tools/match_one.py src/krusty2/core/GraphicsTest.cpp 0x47bd10 917 DrawCircle -q
+PYTHONPATH=. python tools/match_one.py src/krusty2/GraphicsTest.cpp 0x47bd10 917 DrawCircle -q
 PYTHONPATH=. python tools/emu_diff.py --compile graphics_test_draw_circle -n 400 --fpcw 0x27f,0x7f
-PYTHONPATH=. python tools/unit_flag_matrix.py src/krusty2/core/GraphicsTest.cpp
+PYTHONPATH=. python tools/unit_flag_matrix.py src/krusty2/GraphicsTest.cpp
 ```

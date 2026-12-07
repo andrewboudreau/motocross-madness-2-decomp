@@ -1,6 +1,6 @@
 # SelectGamePicProcs.cpp
 
-`src/reconstructed/SelectGamePicProcs.h` / `SelectGamePicProcs.cpp`. These
+`src/krusty2/SelectGamePicProcs.h` / `SelectGamePicProcs.cpp`. These
 are the multiplayer lobby dialogs, written in the dialog-procedure style
 of [DIALOGPROCS](DIALOGPROCS.md). Helper names follow their bodies (see
 DIALOGPROCS "Names"); the rest are provisional.

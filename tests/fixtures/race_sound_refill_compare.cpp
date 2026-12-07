@@ -6,8 +6,8 @@
 #include <string.h>
 #include <stddef.h>
 #include <float.h>
-#include "../../src/reconstructed/RaceSound.h"
-#include "../../src/reconstructed/TrackGameGlobal.h"
+#include "../../src/krusty2/RaceSound.h"
+#include "../../src/krusty2/TrackGameGlobal.h"
 static unsigned char referenceSpace[0x800000];
 TrackGame* g_TrackGame;
 enum { BUFFER=49152, GUARD=4096, EVENTS=8 };

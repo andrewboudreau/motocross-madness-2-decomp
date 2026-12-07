@@ -8,7 +8,7 @@ import math
 
 RETAIL_VA = 0x004fd340
 SYMBOL = '?Scale@SoultreeObject@@QAEXMMM@Z'
-SOURCE = 'src/krusty2/soultree/soultree.cpp'
+SOURCE = 'src/krusty2/soultree.cpp'
 
 
 def cases(rng, n):

@@ -24,7 +24,7 @@ sample's form.
 | `0x004a13e0..0x004a18e0` | `ZeroMatrix`, `IdentityMatrix`, `ProjectionMatrix`, `ViewMatrix`, `RotateZMatrix`, `MatrixMult`, `MatrixInverse` | exact | DirectX 5 SDK d3dutils.cpp; `MatrixInverse` has the shape of d3dmath.cpp's `D3DMath_MatrixInvert` (from memory) | Strong inference: the function order and bodies, with the differences listed in [MATRIX_UTIL](MATRIX_UTIL.md). No strings. |
 | `0x004a2560` | `MediaControl::Open` | exact (was 53/646) | DirectShow SDK multimedia-streaming samples (ShowStrm: `OpenMMStream`, `RenderStreamToSurface`), whose `CHECK_ERROR` macro keeps each result in `hr` (from memory) | Confirmed: the call sequence through the `IAMMultiMediaStream`, `IDirectDrawMediaStream` and `IDirectDrawStreamSample` interfaces (CLSID/IID operands), and that keeping each result in `hr` matches. Provisional: that the code came from the samples. There are no strings, and the sequence is the documented API order. See below and [MEDIACONTROL](MEDIACONTROL.md). |
 | `0x004af8e0` | `ReceiveMessages` | exact (was 274/338) | DirectX SDK DirectPlay samples' `ReceiveMessages` (Duel, DPChat): nested do/while around `IDirectPlay::Receive` (from memory) | Confirmed: NetThread.cpp `__FILE__` `0x0056ec6c` at lines 221/223, `DPERR_BUFFERTOOSMALL` (0x8877001e) and `DPERR_OUTOFMEMORY` (0x8007000e) compared and stored, `DPRECEIVE_ALL`; Strong inference: the loop shape is the sample's, because it alone reproduces retail's jump threading |
-| `0x00460ae0`, `0x00460b50` | square-root mantissa table and its lookup | exact | Paul Lalonde and Robert Dawson, "A High Speed, Low Precision Square Root", Graphics Gems I (1990) (from memory) | Provisional: a 256-entry table over the top mantissa bits and the exponent's low bit, then a halved exponent. No strings. See `src/reconstructed/FastMath.cpp`. |
+| `0x00460ae0`, `0x00460b50` | square-root mantissa table and its lookup | exact | Paul Lalonde and Robert Dawson, "A High Speed, Low Precision Square Root", Graphics Gems I (1990) (from memory) | Provisional: a 256-entry table over the top mantissa bits and the exponent's low bit, then a halved exponent. No strings. See `src/krusty2/FastMath.cpp`. |
 
 ## GetDXVersion `0x00448560`
 
@@ -61,7 +61,7 @@ Load-bearing forms, each measured as strict bytes:
 The DirectDraw7 block is the function's last. Its form still moves the zero
 constant between `edi` and `ebp` for the whole function.
 
-Source: `src/reconstructed/DirectXVersion.cpp`. The file name is ours.
+Source: `src/krusty2/DirectXVersion.cpp`. The file name is ours.
 Calibration case `DirectXVersion.cpp 0x448560 GetDXVersion`.
 `tests/test_device_setup_behavior.py` compares 720 scenarios with retail.
 
@@ -111,7 +111,7 @@ Changes from the sample, each confirmed from retail's bytes:
 | the same with a buffer local reloaded at the top of the outer loop | 338/338 |
 | a `goto` past both loops on a failed allocation, `while (1)` with `if (hr < 0) break;` | 338/338 |
 
-Source: `src/reconstructed/NetThread.cpp`. Calibration case
+Source: `src/krusty2/NetThread.cpp`. Calibration case
 `NetThread.cpp NetThread.cpp 0x4af8e0 DirectPlay receive loop`.
 `tools/emu_diff.py` ran 4000 cases against retail with 0 mismatches.
 
@@ -159,9 +159,9 @@ Compared with the DirectX SDK samples (from memory) on 2026-11-29:
 ## Reproduce
 
 ```bash
-python tools/match_one.py src/reconstructed/DirectXVersion.cpp 0x00448560 1011 '?GetDXVersion@@YAXPAK00@Z' -q
-python tools/match_one.py src/reconstructed/MediaControl.cpp 0x004a2560 646 '?Open@MediaControl@@QAEPAV1@PAXPBDP6AXPAVUIDialog@@@Z2@Z' -q
-python tools/match_one.py src/reconstructed/NetThread.cpp 0x004af8e0 338 '?ReceiveMessages@@YAJI@Z' -q
+python tools/match_one.py src/krusty2/DirectXVersion.cpp 0x00448560 1011 '?GetDXVersion@@YAXPAK00@Z' -q
+python tools/match_one.py src/krusty2/MediaControl.cpp 0x004a2560 646 '?Open@MediaControl@@QAEPAV1@PAXPBDP6AXPAVUIDialog@@@Z2@Z' -q
+python tools/match_one.py src/krusty2/NetThread.cpp 0x004af8e0 338 '?ReceiveMessages@@YAJI@Z' -q
 python -m unittest discover -s tests -p test_device_setup_behavior.py
 python -m unittest discover -s tests -p test_media_control_open_behavior.py
 ```

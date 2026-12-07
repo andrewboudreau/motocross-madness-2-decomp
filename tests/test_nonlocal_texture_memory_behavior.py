@@ -99,7 +99,7 @@ class NonLocalTextureMemoryBehaviorTests(unittest.TestCase):
             # The body lives in PCVideoCard.cpp; the oracle links a validation unit of
             # the same name holding only its definition (tools/unit_source.py).
             unit = output / 'PCVideoCard.cpp'
-            unit.write_text(standalone_source(ROOT / 'src/reconstructed/PCVideoCard.cpp', ['PCVideoCard::ProbeNonLocalTextureMemory']), encoding='latin-1')
+            unit.write_text(standalone_source(ROOT / 'src/krusty2/PCVideoCard.cpp', ['PCVideoCard::ProbeNonLocalTextureMemory']), encoding='latin-1')
             for source in (str(unit), 'tests/fixtures/nonlocal_texture_memory_compare.cpp'):
                 obj = output / (Path(source).stem + '.obj')
                 result = subprocess.run([sys.executable, str(ROOT / 'tools/compile.py'), str(ROOT / source),
@@ -149,7 +149,7 @@ class NonLocalTextureMemoryBehaviorTests(unittest.TestCase):
                     cleanup = relocated(action.section_number, action.value + 18)
                     self.assertEqual(cleanup.name, '??3@YAXPAXPBDH@Z')
                     report = compare(image, candidate, SYMBOL, 0x4ca5a0, 486,
-                                     ROOT / 'src/reconstructed/PCVideoCard.bindings.json')
+                                     ROOT / 'src/krusty2/PCVideoCard.bindings.json')
                     self.assertFalse(report['strict_match']['strict_exact'])
                     self.assertEqual(report['strict_match']['matching_positions'], 66)
             patch_file = output / 'calls.bin'

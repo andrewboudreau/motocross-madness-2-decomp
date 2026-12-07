@@ -1,6 +1,6 @@
 # CarProcedural.cpp and Grid1.cpp
 
-`src/reconstructed/CarProcedural.*` and `Grid1.*`. Names are provisional
+`src/krusty2/CarProcedural.*` and `Grid1.*`. Names are provisional
 unless RTTI gives them. Model and grid-terrain boundary views remain local.
 CarProcedural's two owned colliders use the shared `CollisionObject`
 declaration: size `0xb8`, with the GraphicsTest/GameObject base at `+0xc`.

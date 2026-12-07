@@ -1,6 +1,6 @@
 # AuralScape.cpp
 
-`src/reconstructed/AuralScape.h` / `AuralScape.cpp`. Its classes, all
+`src/krusty2/AuralScape.h` / `AuralScape.cpp`. Its classes, all
 from RTTI: SoundGroup (vtable `0x00550500`), SoundInterface (`0x00550570`),
 SoundEmitter (`0x0055057c`), SoultreeSoundEmitter (`0x005505f8`) and
 AuralScape (`0x00550668`). There is also an 8-byte listener record with no

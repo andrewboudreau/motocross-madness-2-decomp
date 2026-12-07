@@ -1,6 +1,6 @@
 # gameui.cpp (the UI controls)
 
-`src/reconstructed/gameui.cpp`, with the classes in `GameUi.h` and
+`src/krusty2/gameui.cpp`, with the classes in `GameUi.h` and
 `UIDialog.h`. RTTI names the classes: UIDialog and UIControl
 (`UIControl`) and the derived button, static, edit, scroll,
 slider, list box, multi-state, animation, timer, frame and drop-down
@@ -240,7 +240,7 @@ dlgprocs.cpp, and from the constructors):
   button through it; reading the field directly lets VC6 merge their two
   branches, which retail does not. It is defined after the class: an
   in-class body changes the reload order in the header-sensitive near miss
-  0x004d59a0 (`src/reconstructed/ProCircuitProcs.cpp`, unregistered).
+  0x004d59a0 (`src/krusty2/ProCircuitProcs.cpp`, unregistered).
 - A local copy `UIListBox* p = static_cast<...>(this)` changes VC6's
   register and address-operand choices in 0x004775f0 and 0x00477900;
   `this` does not.
@@ -320,7 +320,7 @@ in dead code get no slot).
 ## Functional build review
 
 The strict BeginControlDraw caller reaches the complete nonexact background
-DC-selection candidate in `src/reconstructed/BackgroundImage.cpp`.
+DC-selection candidate in `src/krusty2/BackgroundImage.cpp`.
 [Background DC evidence](BACKGROUND_DC.md) records the unchanged 678-byte
 body, three actual strict helpers, scratch state and 21,611-case bounded
 COM/alias/fault proof. Real DirectDraw rendering remains outside that fixture.
@@ -356,7 +356,7 @@ the candidate emits 968 bytes with 76 matching positions (aligned 215 of 310). I
 14,793 native scenarios exercise the actual six direct game helpers while
 keeping explicit scripted DC, surface, GDI and IME boundaries.
 
-`src/reconstructed/UIDialogTick.cpp` holds the complete dialog tick (UIDialog
+`src/krusty2/UIDialogTick.cpp` holds the complete dialog tick (UIDialog
 vtable slot 10, shared by 53 dialog vtables). It is strict exact: all 543
 bytes match with relocations resolved. `gameui.cpp` includes the body
 (`included_sources` in `config/game_build.json`). The file also stays a

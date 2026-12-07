@@ -16,11 +16,11 @@ from mcm2tool.toolchain import find_child_ci, find_vc6_bin, infer_vc98_root
 from tools.match import compare
 
 ROOT = Path(__file__).resolve().parents[1]
-COLLISION = 'src/krusty2/collision/CollisionObject.cpp'
-QUERY = 'src/krusty2/bvh/BoundingBoxTreeQuery.cpp'
-NODE = 'src/krusty2/soultree/soultree.cpp'
-CROSS = 'src/reconstructed/CrossProduct.cpp'
-VECTOR = 'src/reconstructed/VectorCalls.cpp'
+COLLISION = 'src/krusty2/CollisionObject.cpp'
+QUERY = 'src/krusty2/BoundingBoxTreeQuery.cpp'
+NODE = 'src/krusty2/soultree.cpp'
+CROSS = 'src/krusty2/CrossProduct.cpp'
+VECTOR = 'src/krusty2/VectorCalls.cpp'
 STATE = '?g_CollisionBoxResult@@3PAUQueryHit@@A'
 MATRIX = '?GetMatrixIn@SoultreeObject@@QAEXPAV1@PAUMatrix4@@@Z'
 SEGMENT = '?SegmentTreeQueryWithVertices@@YAHPBUVec3@@PAUQueryTreeNode@@PBUMatrix4@@PAU1@@Z'
@@ -68,11 +68,11 @@ class CollisionQueryStateConnectionsTests(unittest.TestCase):
             # These are the same source definitions, including the actual shared
             # pointer type. They are test-only extracted objects, not production
             # storage replacements or copied retail instructions.
-            query_source.write_text('#include "bvh/BoundingBoxTreeQuery.h"\n' +
+            query_source.write_text('#include "BoundingBoxTreeQuery.h"\n' +
                 'static Vec3* s_vertices;\nQueryHit* g_CollisionBoxResult;\n' +
                 '\n'.join(definition(text, row[0]) for row in HELPERS) + '\n')
             setter_source = output / 'collision_setter.cpp'
-            setter_source.write_text('#include "collision/CollisionShapeTests.h"\n' +
+            setter_source.write_text('#include "CollisionShapeTests.h"\n' +
                 definition((ROOT / COLLISION).read_text(), 'SetCollisionBoxResult') + '\n')
             fixture = 'tests/fixtures/collision_query_state.cpp'
             objects, paths = {}, {}
@@ -126,9 +126,9 @@ class CollisionQueryStateConnectionsTests(unittest.TestCase):
             self.assertEqual(len(writes), 1)
             self.assertEqual(writes[0].size, 4)
             self.assertTrue(compare(retail, objects[CROSS], '?CrossProductCall@@', 0x515600, 91,
-                                   ROOT / 'src/reconstructed/VectorCalls.bindings.json')['strict_exact'])
+                                   ROOT / 'src/krusty2/VectorCalls.bindings.json')['strict_exact'])
             self.assertTrue(compare(retail, objects[VECTOR], '?Vec3DotCall@@', 0x40ae30, 29,
-                                   ROOT / 'src/reconstructed/VectorCalls.bindings.json')['strict_exact'])
+                                   ROOT / 'src/krusty2/VectorCalls.bindings.json')['strict_exact'])
             compiler = Path(os.environ['VC6_ROOT'])
             linker = find_child_ci(find_vc6_bin(compiler), 'link.exe')
             libraries = find_child_ci(infer_vc98_root(compiler), 'lib')

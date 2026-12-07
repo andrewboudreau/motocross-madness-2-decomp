@@ -21,13 +21,13 @@ from test_edit_box_on_char import extract
 import test_eco_quadtree_connections as views
 
 ROOT=Path(__file__).resolve().parents[1]
-STATE='src/reconstructed/QuatState.cpp'
-QUAT='src/reconstructed/QuatUtil.cpp'
-RIGID='src/krusty2/rigidbody/PhysicsRigidBody.cpp'
+STATE='src/krusty2/QuatState.cpp'
+QUAT='src/krusty2/QuatUtil.cpp'
+RIGID='src/krusty2/PhysicsRigidBody.cpp'
 VALUE='?g_QuatIdentity@@3UQuat@@A'
 NORMALIZE='?QuatNormalize@@YA?AUQuat@@ABU1@@Z'
 RESET='?ResetState@PhysicsRigidBody@@UAEXXZ'
-FILENAMES=(QUAT,RIGID,'src/reconstructed/Math3D.cpp')
+FILENAMES=(QUAT,RIGID,'src/krusty2/Math3D.cpp')
 
 def whole(obj):
     with patch.object(views,'FILENAMES',FILENAMES):
@@ -122,10 +122,10 @@ class QuaternionStorageTests(unittest.TestCase):
                 check_pin(self,'quaternion_storage:'+source,fingerprint(whole(obj)))
             full=objects['PhysicsRigidBody']
             original=(ROOT/RIGID).read_text();reset_source=out/'ResetState.cpp'
-            reset_source.write_text('#include <string.h>\n#include "'+str(ROOT/'src/krusty2/rigidbody/PhysicsBody.h').replace('\\','/')+'"\n#include "'+str(ROOT/'src/krusty2/math/Math3D.h').replace('\\','/')+'"\n'+extract(original,'void PhysicsRigidBody::ResetState()')+'\n')
+            reset_source.write_text('#include <string.h>\n#include "'+str(ROOT/'src/krusty2/PhysicsBody.h').replace('\\','/')+'"\n#include "'+str(ROOT/'src/krusty2/Math3D.h').replace('\\','/')+'"\n'+extract(original,'void PhysicsRigidBody::ResetState()')+'\n')
             reset=compile_source(reset_source,'reset')
             self.assertEqual(function(reset,RESET),function(full,RESET))
-            self.assertTrue(compare(pe,reset,RESET,0x4cc500,256,ROOT/'src/krusty2/rigidbody/PhysicsRigidBody.bindings.json')['strict_exact'])
+            self.assertTrue(compare(pe,reset,RESET,0x4cc500,256,ROOT/'src/krusty2/PhysicsRigidBody.bindings.json')['strict_exact'])
             strict=1
             for case in CASES:
                 if case['source']!=QUAT:continue
@@ -134,7 +134,7 @@ class QuaternionStorageTests(unittest.TestCase):
             # The extracted consumer's actual local zero vector is initialized
             # through the same complete strict code as the original sample.
             for va,size,name in ((0x4cca90,5,'_$E2'),(0x4ccaa0,60,'_$E1')):
-                self.assertTrue(compare(pe,reset,name,va,size,ROOT/'src/krusty2/rigidbody/PhysicsRigidBody.bindings.json')['strict_exact'])
+                self.assertTrue(compare(pe,reset,name,va,size,ROOT/'src/krusty2/PhysicsRigidBody.bindings.json')['strict_exact'])
                 self.assertEqual(function(reset,name),function(full,name));strict+=1
             fixture=compile_source(ROOT/'tests/fixtures/quaternion_storage_compare.cpp','fixture')
             def execute(provider,label):
@@ -146,7 +146,7 @@ class QuaternionStorageTests(unittest.TestCase):
             result=execute(paths['state'],'actual')
             self.assertEqual(result.returncode,0,result.stdout+result.stderr)
             self.assertEqual(result.stdout.strip(),'Quaternion storage: 2 initial, 10848 normalize, 128 reset, 156 guarded reset (148 AV) cases')
-            control=out/'wrong-identity.cpp';control.write_text((ROOT/STATE).read_text().replace('Quat g_QuatIdentity;','Quat g_QuatIdentity = {1,0,0,0};').replace('"../krusty2/math/Quat.h"','"'+str(ROOT/'src/krusty2/math/Quat.h').replace('\\','/')+'"'))
+            control=out/'wrong-identity.cpp';control.write_text((ROOT/STATE).read_text().replace('Quat g_QuatIdentity;','Quat g_QuatIdentity = {1,0,0,0};').replace('"Quat.h"','"'+str(ROOT/'src/krusty2/Quat.h').replace('\\','/')+'"'))
             compile_source(control,'wrong-identity',False)
             negative=execute(paths['wrong-identity'],'wrong-identity')
             self.assertEqual(negative.returncode,2,negative.stdout+negative.stderr)

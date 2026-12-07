@@ -1,7 +1,7 @@
 // Executes unchanged production setter and tree-query bodies, compiled in separate
 // units. Python first verifies their complete retail bytes and relocation targets.
-#include "../../src/krusty2/collision/CollisionShapeTests.h"
-#include "../../src/krusty2/bvh/BoundingBoxTreeQuery.h"
+#include "../../src/krusty2/CollisionShapeTests.h"
+#include "../../src/krusty2/BoundingBoxTreeQuery.h"
 #include <stddef.h>
 #include <stdio.h>
 #include <stdlib.h>

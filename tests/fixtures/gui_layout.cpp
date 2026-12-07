@@ -1,6 +1,6 @@
 #include <stddef.h>
-#include "../../src/reconstructed/GUIManager.h"
-#include "../../src/reconstructed/KrustyUI.h"
+#include "../../src/krusty2/GUIManager.h"
+#include "../../src/krusty2/KrustyUI.h"
 #define CHECK(name, expression) typedef char name[(expression) ? 1 : -1]
 CHECK(manager_extent, sizeof(GUIManager) == 0x3e0);
 CHECK(manager_users, offsetof(GUIManager, users) == 0x330);

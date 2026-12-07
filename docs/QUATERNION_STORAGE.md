@@ -1,6 +1,6 @@
 # Shared quaternion fallback storage
 
-`src/reconstructed/QuatState.cpp` supplies the existing missing
+`src/krusty2/QuatState.cpp` supplies the existing missing
 `g_QuatIdentity` symbol as sixteen zero-initialized writable bytes. The symbol
 name is provisional and retained for source compatibility. It does **not**
 establish a mathematical identity quaternion or original translation-unit

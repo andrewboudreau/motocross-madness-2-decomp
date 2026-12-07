@@ -15,12 +15,12 @@ from tools.match import compare
 ROOT = Path(__file__).resolve().parents[1]
 PREDICATE = '?TestInputEvent@@YAHHHPBUControlEvent@@H@Z'
 CASES = (
-    ('src/krusty2/collision/CollisionObject.cpp', '?OnControlPress@CollisionObject@@', 0x434970, 153, 3),
-    ('src/krusty2/broadphase/Terrain.cpp', '?OnControlPress@Terrain@@', 0x508850, 276, 3),
-    ('src/krusty2/visibility/VisibilityQuadTree.cpp', '?OnControlPress@VisibilityQuadTree@@', 0x52eec0, 135, 2),
-    ('src/krusty2/soultree/SoultreeQuadTreeRenderer.cpp', '?OnControlPress@SoultreeQuadTreeRenderer@@', 0x5048d0, 101, 1),
-    ('src/reconstructed/ControlInterface.cpp', PREDICATE, 0x43caa0, 63, 0),
-    ('src/reconstructed/KeyboardDevice.cpp', '?ModifierHolds@KeyboardDevice@@', 0x48a240, 139, 0),
+    ('src/krusty2/CollisionObject.cpp', '?OnControlPress@CollisionObject@@', 0x434970, 153, 3),
+    ('src/krusty2/Terrain.cpp', '?OnControlPress@Terrain@@', 0x508850, 276, 3),
+    ('src/krusty2/VisibilityQuadTree.cpp', '?OnControlPress@VisibilityQuadTree@@', 0x52eec0, 135, 2),
+    ('src/krusty2/SoultreeQuadTreeRenderer.cpp', '?OnControlPress@SoultreeQuadTreeRenderer@@', 0x5048d0, 101, 1),
+    ('src/krusty2/ControlInterface.cpp', PREDICATE, 0x43caa0, 63, 0),
+    ('src/krusty2/KeyboardDevice.cpp', '?ModifierHolds@KeyboardDevice@@', 0x48a240, 139, 0),
 )
 
 
@@ -82,8 +82,7 @@ class InputProviderConnectionsTests(unittest.TestCase):
             extracted.write_text('#include "TrackGame.h"\n#include "KeyboardDevice.h"\n#include "InputModifier.h"\n' + '\n'.join(bodies))
             native = output / 'input_provider.obj'
             result = subprocess.run([sys.executable, str(ROOT / 'tools/compile.py'), str(extracted),
-                '-o', str(native), '--vc6-root', str(compiler), '--include', str(ROOT / 'src/reconstructed'),
-                '--include', str(ROOT / 'src/krusty2')], cwd=ROOT, capture_output=True, text=True, encoding='latin-1')
+                '-o', str(native), '--vc6-root', str(compiler), '--include', str(ROOT / 'src/krusty2')], cwd=ROOT, capture_output=True, text=True, encoding='latin-1')
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
             obj = CoffObject(native)
             for source, symbol, address, size, _ in CASES[4:]:

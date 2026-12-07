@@ -2,7 +2,7 @@
 #include <stdio.h>
 #include <string.h>
 #include <stddef.h>
-#include "../../src/krusty2/broadphase/Terrain.h"
+#include "../../src/krusty2/Terrain.h"
 
 extern TerrainQualityEntry g_terrainQualityHardware[10];
 extern TerrainQualityEntry g_terrainQualitySoftware[10];

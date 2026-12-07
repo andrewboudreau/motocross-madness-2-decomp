@@ -19,8 +19,8 @@ from test_garage_shadow_connections import function_text
 import test_eco_quadtree_connections as views
 
 ROOT = Path(__file__).resolve().parents[1]
-STATE = 'src/reconstructed/TerrainQualityState.cpp'
-TERRAIN = 'src/krusty2/broadphase/Terrain.cpp'
+STATE = 'src/krusty2/TerrainQualityState.cpp'
+TERRAIN = 'src/krusty2/Terrain.cpp'
 FILENAMES = (TERRAIN,)
 ARRAYS = (('g_terrainQualityHardware', 0x574920,
            '9d22cdb07404e3fd89585a8a6e80bd3b839d5743098b9d931300c5890c660707'),
@@ -129,7 +129,7 @@ class TerrainQualityStateTests(unittest.TestCase):
                 strict += 1
             source = (ROOT/TERRAIN).read_text()
             consumer = out/'consumer.cpp'
-            consumer.write_text('#include "'+(ROOT/'src/krusty2/broadphase/Terrain.h').as_posix()+'"\n'
+            consumer.write_text('#include "'+(ROOT/'src/krusty2/Terrain.h').as_posix()+'"\n'
                 +'TerrainQualityEntry* g_pTerrainQualityTable;\nint g_terrainQualityValue;\n'
                 +function_text(source, 'void Terrain::SetField0xbec(')+'\n'
                 +function_text(source, 'void Terrain::SelectQuality(')+'\n')

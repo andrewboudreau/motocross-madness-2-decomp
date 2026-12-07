@@ -1,6 +1,6 @@
 # Parameterblocks.cpp INI reader
 
-`src/reconstructed/Parameterblocks.h` / `Parameterblocks.cpp` reconstruct
+`src/krusty2/Parameterblocks.h` / `Parameterblocks.cpp` reconstruct
 `D:\aardvark\VC\krusty2\Parameterblocks.cpp`, `0x004b6f30..0x004b8465`. Under
 `vc6_o2_mt`, all 27 functions match exactly with every relocation bound
 (27 calibration cases).
@@ -52,7 +52,7 @@ the game's file stream, and archives can redirect that stream.
     first section there is `General info`.
 - Callees outside the TU, each bound to its own address:
   - The tokenizer `0x00515dc0`/`0x00515df0`, declared in
-    `src/reconstructed/Tokenizer.h` and reconstructed in `Track.cpp`.
+    `src/krusty2/Tokenizer.h` and reconstructed in `Track.cpp`.
   - The stream members `0x00461340`, `0x00461600` and `0x00461aa0`.
   - The archive members `0x004e9360`, `0x004e9030` and `0x004e9430`.
   - The out-of-line copies of three recursive inline stream accessors:
@@ -120,10 +120,10 @@ only by their accessors.
 ## Reproduce
 
 ```bash
-python tools/compile.py src/reconstructed/Parameterblocks.cpp -o work/pb.obj \
+python tools/compile.py src/krusty2/Parameterblocks.cpp -o work/pb.obj \
   --vc6-root "$VC6_ROOT" --profile vc6_o2_mt
 python tools/match.py --exe work/game/mcm2.exe --target-va 0x004b7b30 \
   --target-size 437 --obj work/pb.obj \
   --symbol '?ReadString@ParameterBlock@@QAEHPBDPADH@Z' \
-  --bindings src/reconstructed/Parameterblocks.bindings.json --json
+  --bindings src/krusty2/Parameterblocks.bindings.json --json
 ```

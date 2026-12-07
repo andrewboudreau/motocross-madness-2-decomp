@@ -56,16 +56,16 @@ class UIEditEventsTests(unittest.TestCase):
         with tempfile.TemporaryDirectory(prefix='mcm2-ui-edit-events-') as directory:
             output = Path(directory)
             helper = output / 'helpers.cpp'
-            canonical = (ROOT / 'src/reconstructed/gameui.cpp').read_text()
+            canonical = (ROOT / 'src/krusty2/gameui.cpp').read_text()
             helper.write_text('#include "GameUi.h"\n#include "DialogProc.h"\n' + '\n'.join(
                 function_text(canonical, signature) for signature, _, _, _ in HELPERS))
             paths, objects = {}, {}
-            for source in ('src/reconstructed/UIEditBoxEvents.cpp', 'src/reconstructed/gameui.cpp',
+            for source in ('src/krusty2/UIEditBoxEvents.cpp', 'src/krusty2/gameui.cpp',
                            str(helper), 'tests/fixtures/ui_edit_events.cpp'):
                 path = output / (Path(source).stem + '.obj')
                 result = subprocess.run([sys.executable, str(ROOT / 'tools/compile.py'), str(ROOT / source),
                     '-o', str(path), '--vc6-root', os.environ['VC6_ROOT'], '--profile', 'vc6_o2_mt',
-                    '--include', str(ROOT / 'src/reconstructed')], cwd=ROOT,
+                    '--include', str(ROOT / 'src/krusty2')], cwd=ROOT,
                     capture_output=True, text=True, encoding='latin1')
                 self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
                 paths[Path(source).stem], objects[Path(source).stem] = path, CoffObject(path)
@@ -77,12 +77,12 @@ class UIEditEventsTests(unittest.TestCase):
             for symbol, address, extent, _ in METHODS:
                 self.assertEqual(provider.symbol_extent(provider.find_symbol(symbol))[1], extent)
                 self.assertTrue(compare(image, provider, symbol, address, extent,
-                    ROOT / 'src/reconstructed/UIEditBoxEvents.bindings.json')['strict_exact'])
+                    ROOT / 'src/krusty2/UIEditBoxEvents.bindings.json')['strict_exact'])
             for _, symbol, address, extent in HELPERS:
                 for obj in (objects['gameui'], objects['helpers']):
                     self.assertEqual(obj.symbol_extent(obj.find_symbol(symbol))[1], extent)
                     self.assertTrue(compare(image, obj, symbol, address, extent,
-                        ROOT / 'src/reconstructed/gameui.bindings.json')['strict_exact'], symbol)
+                        ROOT / 'src/krusty2/gameui.bindings.json')['strict_exact'], symbol)
             obj = objects['gameui']
             entry = obj.find_symbol('??_7UIEditBox@@6B@')
             relocs = {r.virtual_address: obj.symbol_by_index[r.symbol_index] for r in obj.relocations

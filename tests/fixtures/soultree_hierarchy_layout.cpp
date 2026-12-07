@@ -1,8 +1,8 @@
 #include <stddef.h>
 #ifdef PHYSICS_VIEW
-#include "../../src/krusty2/math/Math3D.h"
+#include "../../src/krusty2/Math3D.h"
 #else
-#include "../../src/reconstructed/D3DIMSoulTree.h"
+#include "../../src/krusty2/D3DIMSoulTree.h"
 #endif
 #define CHECK(name, value) typedef char name[(value) ? 1 : -1]
 CHECK(node_size, sizeof(SoultreeObject) == 0x1a4);

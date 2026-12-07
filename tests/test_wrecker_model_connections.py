@@ -37,9 +37,9 @@ class WreckerModelConnections(unittest.TestCase):
                          '31fde4cc686a5ee89ef9095b90235325b195596867ecacefe511263e1509b874')
         image = PEImage(EXE)
         sources = {
-            'wrecker': 'src/reconstructed/wrecker.cpp',
-            'soultree': 'src/krusty2/soultree/soultree.cpp',
-            'motion': 'src/krusty2/motion/Motnctrl.cpp',
+            'wrecker': 'src/krusty2/wrecker.cpp',
+            'soultree': 'src/krusty2/soultree.cpp',
+            'motion': 'src/krusty2/Motnctrl.cpp',
             'layout': 'tests/fixtures/wrecker_model_layout.cpp',
         }
         with tempfile.TemporaryDirectory(prefix='mcm2-wrecker-models-') as temp:
@@ -64,7 +64,7 @@ class WreckerModelConnections(unittest.TestCase):
                 self.assertTrue(result['strict_exact'], result)
             folded = compare(image, objects['wrecker'],
                              '?Render3D@Wrecker@@UAEHXZ', 0x4de400, 5,
-                             ROOT / 'src/reconstructed/wrecker.bindings.json')
+                             ROOT / 'src/krusty2/wrecker.bindings.json')
             self.assertTrue(folded['strict_exact'], folded)
 
             caller = objects['wrecker']

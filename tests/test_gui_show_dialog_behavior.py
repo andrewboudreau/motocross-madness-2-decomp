@@ -100,15 +100,15 @@ class GuiShowDialogBehaviorTests(unittest.TestCase):
             # Compile the actual production TU independently. The fixture needs
             # only its exact source function, since production also defines the
             # dependencies that this finite test intentionally scripts.
-            canonical = ROOT / 'src/reconstructed/GUIManager.cpp'
+            canonical = ROOT / 'src/krusty2/GUIManager.cpp'
             source_text = canonical.read_text()
             function = function_definition(source_text, 'GUIManager::ShowDialog') + '\n'
             self.assertEqual(function.count('GUIManager::ShowDialog('), 1)
             extracted = output / 'show_dialog.cpp'
             extracted.write_text(''.join(
-                f'#include "{(ROOT / "src/reconstructed" / header).as_posix()}"\n'
+                f'#include "{(ROOT / "src/krusty2" / header).as_posix()}"\n'
                 for header in ('GUIManagerCore.h', 'RenderTarget.h', 'DialogShowFlags.h')) + function)
-            values = json.loads((ROOT / 'src/reconstructed/GUIManager.bindings.json').read_text())
+            values = json.loads((ROOT / 'src/krusty2/GUIManager.bindings.json').read_text())
             bindings = {name: int(value, 0) if isinstance(value, str) else value
                         for name, value in values.items()}
             objects = []

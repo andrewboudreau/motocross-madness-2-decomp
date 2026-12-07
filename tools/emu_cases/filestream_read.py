@@ -5,7 +5,7 @@ Reads `count` items of `size` bytes: from the innermost stream's read buffer fir
 plain through fread or encoded through ReadXorDecoded (0x0045c7b0, retail code here),
 in 0x400-byte blocks when the buffer is empty. The return value is the item count.
 
-Layout (src/reconstructed/FileStream.h, offsets from the retail body): +0x01 key,
+Layout (src/krusty2/FileStream.h, offsets from the retail body): +0x01 key,
 +0x08 encoded, +0x14 FILE*, +0x1c inner stream, +0x21 read buffer, +0x124/+0x128 buffer
 position and end. Zero to two outer streams wrap the innermost one.
 
@@ -19,7 +19,7 @@ import struct
 
 RETAIL_VA = 0x00461640
 SYMBOL = '?Read@FileStream@@QAEHPAXHH@Z'
-SOURCE = 'src/reconstructed/FileStream.cpp'
+SOURCE = 'src/krusty2/FileStream.cpp'
 FREAD = 0x00534f65
 PROBES = {0x00461640: 'entry'}
 

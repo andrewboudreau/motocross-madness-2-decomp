@@ -1,7 +1,7 @@
 # CacheTexture mip copying
 
 `CacheTexture::CopyMipLevels` is in
-[CacheTexture.cpp](../src/reconstructed/CacheTexture.cpp) after `RemoveTexture`
+[CacheTexture.cpp](../src/krusty2/CacheTexture.cpp) after `RemoveTexture`
 `0x005102b0`, in retail order, with a `// Not exact` status comment.
 CacheTexture.cpp holds part of the retail `TextureCache.cpp` unit
 ([ORIGINAL_UNITS.md](ORIGINAL_UNITS.md)). The behaviour test links a

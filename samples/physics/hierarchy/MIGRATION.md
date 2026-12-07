@@ -6,7 +6,7 @@
 - `hierarchy/D3DIMSoultreeCharacter.h` holds `Character` and `D3DIMSoultreeCharacter`.
 - `soultree_base/SoultreePhysicsBaseObject.h` holds `SoultreePhysicsBaseObject`. Agent A owns it. Include it; do not fork it.
 - `soultree_base/GameObject.h` holds `BaseObject` and `GameObject`. `SoultreePhysicsBaseObject.h` includes it. Hierarchies outside Soultree (CollisionObject) include only this file.
-- `collision/CollisionObject.h` holds `GraphicsTest`, `QuadTreeObject` and `CollisionObject`.
+- `CollisionObject.h` holds `GraphicsTest`, `QuadTreeObject` and `CollisionObject`.
 
 `hierarchy/LayoutProbe.cpp` proves the layout. There are 15/15 exact byte matches under `vc6_o2_ml`: six vbase deleting destructors, eight adjustor thunks and one vtordisp thunk. There are also compile-time `sizeof`/`offsetof` checks.
 
@@ -45,11 +45,11 @@ The committed files under `samples/physics/` are now the hand-edited source of t
 
 No generators wrote into `collision/` or `constraint/`. The scripts in `work/b2_collision`, `work/b_soultree_collision` and `work/f_constraint` only compile and match, so there was nothing to retire.
 
-- **`collision/SoultreePhysicsCharacter.h` is deleted.** `collision/SoultreePhysicsCharacter.cpp` included the canonical header and `SoultreePhysicsCallees.h`; its bodies now live in `src/krusty2/soultree/SoulTreePhysics.cpp`.
+- **`collision/SoultreePhysicsCharacter.h` is deleted.** `collision/SoultreePhysicsCharacter.cpp` included the canonical header and `SoultreePhysicsCallees.h`; its bodies now live in `src/krusty2/SoulTreePhysics.cpp`.
   - `field_0x21c.Fn_4a8b00()` became `ApplyRestPose()`.
   - `field_0x3bc` became `d3d_field_0x1a0`.
   - Slot 33's `a4` is `const SoultreeVec3*`.
-- **`collision/CollisionObject.h` is canonical.** `constraint/ConstraintBase.h` is deleted, and constraint includes `../collision/CollisionObject.h`.
+- **`CollisionObject.h` is canonical.** `constraint/ConstraintBase.h` is deleted, and constraint includes `../collision/CollisionObject.h`.
   - The stub GameObject is gone. `GraphicsTest : GameObject` (non-virtual) now owns `char field_0x2c[0x18]`.
   - `GraphicsTest` no longer declares a slot 10 override: its vtable inherits 0x004693d0.
   - `sizeof(GraphicsTest) == 0x44` and `sizeof(CollisionObject) == 0xb8` are asserted.
@@ -71,9 +71,9 @@ No generators wrote into `collision/` or `constraint/`. The scripts in `work/b2_
    - `ret 8`: slot 22
    - `ret 0x14`: slot 24
    Any future override must fix the placeholder first, as was done for slot 23.
-3. **One declaration of the constraint class.** The minimal duplicate `collision/ConstraintMethodCollisionModel.{h,cpp}` was removed; its target, primary slot 2 (0x0044d710, the shared bare `ret`), is registered against `src/krusty2/constraint/ConstraintMethodCollisionModel.cpp`.
+3. **One declaration of the constraint class.** The minimal duplicate `collision/ConstraintMethodCollisionModel.{h,cpp}` was removed; its target, primary slot 2 (0x0044d710, the shared bare `ret`), is registered against `src/krusty2/ConstraintMethodCollisionModel.cpp`.
 4. **Three vector types.**
-   - `CollisionVec3` (collision/CollisionTypes.h) is the Math3D `Vec3` layout. `ConVec3` is retired: the constraint unit uses `Vec3` and declares the out-of-line operators it calls in its own .cpp (it does not include Math3D.h).
+   - `CollisionVec3` (CollisionTypes.h) is the Math3D `Vec3` layout. `ConVec3` is retired: the constraint unit uses `Vec3` and declares the out-of-line operators it calls in its own .cpp (it does not include Math3D.h).
    - `CollisionVec3` stays separate for now: it declares out-of-line operators (to force retail calls), while Math3D defines them inline.
    - Unifying them needs the Math3D static-initializer issue solved first.
 
@@ -139,9 +139,9 @@ A trial migration compiled against the canonical header and reproduced the same 
   - `field_0x21c.Fn_4a8b00()` becomes `ApplyRestPose()`.
   - `field_0x3bc->` becomes `d3d_field_0x1a0->`.
 - **Offset fixes:** none. 0x42c and 0x430..0x433 already sit in SoultreePhysicsCharacter.
-- **Placement:** `SoultreePhysicsObject` is declared in `src/krusty2/soultree/SoultreePhysicsObject.h` on the single `D3DIMSoultreeObject` of `src/reconstructed/D3DIMSoulTree.h` (with `SoultreeObject` and `QuadTreeObject` as real bases, matching the retail RTTI); its ctor/dtor/slot 10 are in `SoulTreePhysics.cpp`, slot 40 (0x00503970) stays in collision.
+- **Placement:** `SoultreePhysicsObject` is declared in `src/krusty2/SoultreePhysicsObject.h` on the single `D3DIMSoultreeObject` of `src/krusty2/D3DIMSoulTree.h` (with `SoultreeObject` and `QuadTreeObject` as real bases, matching the retail RTTI); its ctor/dtor/slot 10 are in `SoulTreePhysics.cpp`, slot 40 (0x00503970) stays in collision.
 
-## Vehicle: `vehicle/Vehicle.h`, generated from `work/c_vehicle/Vehicle.h.tpl` and `gen.py`
+## Vehicle: `Vehicle.h`, generated from `work/c_vehicle/Vehicle.h.tpl` and `gen.py`
 
 - **Delete** the whole stand-in `class SoultreePhysicsCharacter { ... };` (Vehicle.h lines 206–323, slots 0–42 and `field_0x04` .. `field_0x42c`).
   - Also delete the `VEH_CHECK_OFFSET(SoultreePhysicsCharacter, ...)` lines. `hierarchy/LayoutProbe.cpp` covers them.
@@ -179,7 +179,7 @@ A trial migration compiled against the canonical header and reproduced the same 
   - Bike overrides only the GameObject destructor. GameObject slot 10 is inherited through the thunk `sub ecx,[ecx-4]; sub ecx,0x178` (0x0040cab0, byte-matched).
   - Expect vtable counts of 103 / 12 / 27.
 
-## KrustyBike: `krustybike/KrustyBikeTypes.h` and `KrustyBike.h` (now `src/krusty2/vehicle/`), generated from `work/e_krustybike/spec.py`
+## KrustyBike: `krustybike/KrustyBikeTypes.h` and `KrustyBike.h` (now `src/krusty2/`), generated from `work/e_krustybike/spec.py`
 
 - **Delete** the flat stand-in `class Bike { ... };` in KrustyBikeTypes.h.
 - **Include** `"../bike/Bike.h"` once it is migrated.
@@ -189,9 +189,9 @@ A trial migration compiled against the canonical header and reproduced the same 
   - Add `KrustyBike(); virtual ~KrustyBike(); int Tick(float dt);` (0x004977a0).
   - Expect vtable counts of 103 / 12 / 27.
 
-## CollisionObject chain: `collision/CollisionObject.h` vs `constraint/ConstraintBase.h`
+## CollisionObject chain: `CollisionObject.h` vs `constraint/ConstraintBase.h`
 
-**`collision/CollisionObject.h` becomes canonical.** It is the full chain: shape structs, narrow phase and ctor evidence. `constraint/ConstraintBase.h` is deleted once the fixes below land. Constraint then includes `"../collision/CollisionObject.h"`.
+**`CollisionObject.h` becomes canonical.** It is the full chain: shape structs, narrow phase and ctor evidence. `constraint/ConstraintBase.h` is deleted once the fixes below land. Constraint then includes `"../collision/CollisionObject.h"`.
 
 Layout (tier 1, see the CollisionObject.h header comment):
 

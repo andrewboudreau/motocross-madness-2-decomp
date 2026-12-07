@@ -11,7 +11,7 @@ import struct
 
 RETAIL_VA = 0x005097d0
 SYMBOL = '?UpdateTexelSize@TerrainShadow@@UAEHXZ'
-SOURCE = 'src/reconstructed/TerrainShadow.cpp'
+SOURCE = 'src/krusty2/TerrainShadow.cpp'
 PROBES = {0x0050985c: 'mode 1', 0x00509909: 'orthographic'}
 
 

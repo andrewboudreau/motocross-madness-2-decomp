@@ -4,7 +4,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <stddef.h>
-#include "../../src/reconstructed/SoundInterface.h"
+#include "../../src/krusty2/SoundInterface.h"
 static unsigned char referenceSpace[0x800000];
 struct World { unsigned char audio[sizeof(PCSoundInterface)];DWORD buffer[8]; };
 static World world;

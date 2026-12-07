@@ -1,5 +1,5 @@
 #include "PCCamera.h"
-#include "visibility/VisibilityQuadTree.h"
+#include "VisibilityQuadTree.h"
 #include <stddef.h>
 
 typedef char ActualCameraSize[sizeof(PCCamera) == 0x220 ? 1 : -1];

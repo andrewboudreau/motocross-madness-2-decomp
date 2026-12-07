@@ -16,8 +16,8 @@ from mcm2tool.toolchain import find_child_ci, find_vc6_bin, infer_vc98_root
 from tools.match import compare
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCE = 'src/reconstructed/SceneCallbacks.cpp'
-CALLER = 'src/reconstructed/SceneManager.cpp'
+SOURCE = 'src/krusty2/SceneCallbacks.cpp'
+CALLER = 'src/krusty2/SceneManager.cpp'
 METHODS = {
     '?LogParameter@Scene@@QAEXPBD00@Z': (0x4de580, 25),
     '?LogParameter@Scene@@QAEXPBD0M@Z': (0x4de580, 12),
@@ -96,7 +96,7 @@ class SceneCallbacksTests(unittest.TestCase):
                 obj = output/(Path(source).stem + '.obj')
                 result = subprocess.run([sys.executable, str(ROOT/'tools/compile.py'), str(ROOT/source),
                     '-o', str(obj), '--vc6-root', os.environ['VC6_ROOT'], '--profile', 'vc6_o2_mt',
-                    '--include', str(ROOT/'src/reconstructed')], cwd=ROOT,
+                    '--include', str(ROOT/'src/krusty2')], cwd=ROOT,
                     capture_output=True, text=True, encoding='latin1')
                 self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
                 paths[source], objects[source] = obj, CoffObject(obj)
@@ -111,7 +111,7 @@ class SceneCallbacksTests(unittest.TestCase):
             for symbol, (address, _) in METHODS.items():
                 self.assertEqual(provider.symbol_extent(provider.find_symbol(symbol))[1], 3)
                 self.assertTrue(compare(retail, provider, symbol, address, 3,
-                    ROOT/'src/reconstructed/SceneCallbacks.bindings.json')['strict_exact'])
+                    ROOT/'src/krusty2/SceneCallbacks.bindings.json')['strict_exact'])
             obj = objects[CALLER]
             counts, retail_counts, callers, strict = Counter(), Counter(), 0, 0
             for case in (c for c in CASES if c['source'] == CALLER):

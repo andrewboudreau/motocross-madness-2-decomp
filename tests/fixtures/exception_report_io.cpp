@@ -5,7 +5,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include "../../src/reconstructed/ExceptionHandler.h"
+#include "../../src/krusty2/ExceptionHandler.h"
 
 static int filterCalls;
 static int innerHandlers;

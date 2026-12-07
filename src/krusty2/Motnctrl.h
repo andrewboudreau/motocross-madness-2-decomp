@@ -1,0 +1,36 @@
+// Motnctrl.h -- the types of Motnctrl.cpp (the motion cache and its file readers), shared by
+// src/krusty2/Motnctrl.cpp and the motion samples in samples/physics/motion.
+#ifndef KRUSTY2_MOTION_MOTNCTRL_H
+#define KRUSTY2_MOTION_MOTNCTRL_H
+
+#include "Math3D.h"
+#include "D3DIMSoultreeCharacter.h"
+#include "MotionPose.h"
+
+// Shared archive stream and section/key reader; original class names are provisional.
+#include "FileStream.h"
+extern ResourceManager* g_ResourceManager;
+#include "Parameterblocks.h"
+
+#include "Motion.h"
+
+// The global motion cache (0x18 bytes, pointer at 0x0068512c).  Names tier 3.
+class MotionManager {
+public:
+    MotionManager();
+    void Release(Motion* motion);
+    Motion* Load(Character* character, const char* section);
+    int LoadMot(Character* character, const char* path, Motion* motion);
+    int LoadVue(Character* character, const char* path, Motion* motion);
+    Motion* Find(const char* name, int unused);
+    int count;                   // entries in motions
+    int totalBytes;              // Load adds sizeof(Motion)
+    int field_0x08;              // ctor 0
+    int field_0x0c;              // ctor 0
+    int keepLoaded;              // Release never frees a motion while set
+    Motion** motions;            // count entries (DebugMalloc/DebugRealloc, lines 0x18c/0x18e/0x12a)
+};
+
+void FreeMotion(Motion* motion);
+
+#endif

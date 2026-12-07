@@ -1,6 +1,6 @@
 """Bike::SelectRiderPose 0x00406ae0, slot 89, the rider pose selection (tools/emu_diff.py case).
 
-The linked body is in src/krusty2/vehicle/Bike.cpp; KrustyBike's override has its own case
+The linked body is in src/krusty2/Bike.cpp; KrustyBike's override has its own case
 (kb_select_rider_pose), whose layout this one shares. Offsets from the retail body (tier 1):
 bike +0x108 airborne (byte), +0x504/+0x508 controlInput.x/y, +0x510 prevControlInput.x, +0x520
 steerPoseState (0..6, so the default arms of both switches run), +0x5f0/+0x5f4 front/rear
@@ -23,7 +23,7 @@ import struct
 
 RETAIL_VA = 0x00406ae0
 SYMBOL = '?SelectRiderPose@Bike@@UAEXM@Z'
-SOURCE = 'src/krusty2/vehicle/Bike.cpp'
+SOURCE = 'src/krusty2/Bike.cpp'
 PROBES = {0x00406b6c: 'crossover pose', 0x00406c14: 'EndMotion arm', 0x00406c3c: 'wheelie pose',
           0x00406c70: 'Turn2D lean pose', 0x00406cb8: 'slip test',
           0x00406d01: 'slip pose fistp', 0x00406da8: 'ride pose fistp', 0x00407410: 'locked / exit'}

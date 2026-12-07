@@ -5,9 +5,9 @@
 #include <stdlib.h>
 #include <string.h>
 #include <new>
-#include "../../src/reconstructed/ResourceManager.h"
-#include "../../src/reconstructed/FileStream.h"
-#include "../../src/reconstructed/DebugAlloc.h"
+#include "../../src/krusty2/ResourceManager.h"
+#include "../../src/krusty2/FileStream.h"
+#include "../../src/krusty2/DebugAlloc.h"
 
 extern "C" void __cdecl __CxxFrameHandler();
 

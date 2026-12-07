@@ -1,7 +1,7 @@
 """NetworkInterface::CreateAddress 0x004abf10, the DirectPlay address builder (tools/emu_diff.py
 case, call-record/replay mode).
 
-The linked body is src/reconstructed/Net.cpp. The provider GUID is passed by value and is one
+The linked body is src/krusty2/Net.cpp. The provider GUID is passed by value and is one
 of IPX 0x005567d0, TCP/IP 0x005567e0, modem 0x00556800, serial 0x005567f0 or an unknown GUID;
 the address and port strings are empty or not, the COM-port block null or not.
 
@@ -17,7 +17,7 @@ import random
 
 RETAIL_VA = 0x004abf10
 SYMBOL = '?CreateAddress@NetworkInterface@@QAEHU_GUID@@PAD1PAXPAPAXPAK@Z'
-SOURCE = 'src/reconstructed/Net.cpp'
+SOURCE = 'src/krusty2/Net.cpp'
 LSTRLEN_IAT = ('iat', 0x005501dc)
 LSTRLEN_ENTRY = 0x00164ed8      # the slot's unbound contents, called as `call ebp` in the modem branch
 DEBUG_MALLOC, DEBUG_FREE = 0x004a2e20, 0x004a2e60

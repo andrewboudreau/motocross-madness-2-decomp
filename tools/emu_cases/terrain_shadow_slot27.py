@@ -1,7 +1,7 @@
 """TerrainShadow slot 27 0x00508bc0, the shadow's footprint on the terrain (tools/emu_diff.py case,
 call-record/replay mode).
 
-The linked body is src/reconstructed/TerrainShadow.cpp. The body resets the grid and screen
+The linked body is src/krusty2/TerrainShadow.cpp. The body resets the grid and screen
 rectangles (+0x6658..+0x6674), then casts the light frustum's corner rays at the height field:
 in mode 1 (perspective, ProjectedShadow +0x8c) from the light camera's eye to four corners at
 look * distance (+0x198) and half the texture size; in other modes from four near corners to
@@ -22,7 +22,7 @@ import random
 
 RETAIL_VA = 0x00508bc0
 SYMBOL = '?IsShadowVisible@TerrainShadow@@UAEHXZ'
-SOURCE = 'src/reconstructed/TerrainShadow.cpp'
+SOURCE = 'src/krusty2/TerrainShadow.cpp'
 CLIPPER = 0x00575a98
 CAST = 0x00506e90
 PROJECT = 0x0052f190

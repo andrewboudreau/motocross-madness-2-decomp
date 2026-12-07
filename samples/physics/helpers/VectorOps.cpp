@@ -4,9 +4,9 @@
 // Stays a sample: these are pick-any COMDAT copies of header inlines. Any
 // unit that calls the operator out of line can emit them, so their position
 // is no ownership anchor. The canonical call views are
-// src/reconstructed/VectorCalls.cpp, VectorAddAssign.cpp, VectorScaleLeft.cpp
+// src/krusty2/VectorCalls.cpp, VectorAddAssign.cpp, VectorScaleLeft.cpp
 // and CollisionVectorConstructor.cpp.
-#include "math/Math3D.h"
+#include "Math3D.h"
 
 // Suppress expansion so the inline members/operators get out-of-line bodies.
 #pragma inline_depth(0)

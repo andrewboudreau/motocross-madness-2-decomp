@@ -1,6 +1,6 @@
 #include <math.h>
 #include <stdio.h>
-#include "math/FastMath.h"
+#include "FastMath.h"
 extern unsigned long g_FastSqrtTable[256];
 extern unsigned char g_FastInvSqrtTable[128];
 extern float g_TrigTableScale;

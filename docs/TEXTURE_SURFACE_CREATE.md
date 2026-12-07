@@ -1,6 +1,6 @@
 # Creating texture surfaces
 
-`PCTextureMap::CreateSurface` is in [PCTexMap.cpp](../src/reconstructed/PCTexMap.cpp) (retail `PCTexMap.cpp`) after
+`PCTextureMap::CreateSurface` is in [PCTexMap.cpp](../src/krusty2/PCTexMap.cpp) (retail `PCTexMap.cpp`) after
 `CreateSystemSurface` `0x004c68e0`, in retail order, with a `// Not exact`
 status comment and its source-level render-state append helper. The
 behaviour test links a validation unit holding the two. The provider is required
@@ -108,7 +108,7 @@ have existing storage providers. These are separate whole-body byte checks;
 the larger helpers are not executed by this scripted fixture.
 See `work/game-build/texture-create-provider-proof.json`.
 
-`src/reconstructed/TextureSurfaceState.cpp` supplies the newly referenced
+`src/krusty2/TextureSurfaceState.cpp` supplies the newly referenced
 `g_DebugDumpTextureLevels` as an ordinary mutable `int`. Its four retail bytes
 at `0x00689968` lie beyond raw data in the writable `.data` section's virtual
 tail and are zeroed by the PE loader. The sole encoded address occurrence

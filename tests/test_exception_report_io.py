@@ -24,7 +24,7 @@ class ExceptionReportIoTests(unittest.TestCase):
             output = Path(directory)
             objects = []
             definitions = {}
-            for source in ('src/reconstructed/ExceptionHandler.cpp',
+            for source in ('src/krusty2/ExceptionHandler.cpp',
                            'tests/fixtures/exception_report_io.cpp'):
                 obj = output / (Path(source).stem + '.obj')
                 result = subprocess.run([

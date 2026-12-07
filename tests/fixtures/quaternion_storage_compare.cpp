@@ -4,8 +4,8 @@
 #include <string.h>
 #include <float.h>
 #include <stddef.h>
-#include "../../src/krusty2/rigidbody/PhysicsBody.h"
-#include "../../src/krusty2/math/Math3D.h"
+#include "../../src/krusty2/PhysicsBody.h"
+#include "../../src/krusty2/Math3D.h"
 
 typedef Quat* (__cdecl *NormalizeFn)(Quat*,const Quat*);
 struct ResetCall { void Reset(); };

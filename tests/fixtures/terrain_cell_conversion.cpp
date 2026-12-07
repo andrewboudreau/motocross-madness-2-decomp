@@ -5,9 +5,9 @@
 #include <stdlib.h>
 #include <string.h>
 #include <float.h>
-#include "../../src/krusty2/broadphase/Terrain.h"
-#include "../../src/reconstructed/Griddraw.h"
-#include "../../src/reconstructed/MatrixUtil.h"
+#include "../../src/krusty2/Terrain.h"
+#include "../../src/krusty2/Griddraw.h"
+#include "../../src/krusty2/MatrixUtil.h"
 struct Vec3;
 static BYTE referenceSpace[0x800000];
 static BYTE terrainBytes[sizeof(Terrain)],fieldBytes[0x100];

@@ -49,7 +49,7 @@ class GuiPointerHelpersTests(unittest.TestCase):
             output = Path(directory)
             objects = []
             candidates = output / 'GuiPointerCandidates.cpp'
-            candidates.write_text(standalone_source(ROOT / 'src/reconstructed/GUIManager.cpp',
+            candidates.write_text(standalone_source(ROOT / 'src/krusty2/GUIManager.cpp',
                 ['ToolTip::ShowControlToolTip', 'GUIUser::SetPointerDevice']), encoding='latin-1')
             for source in (candidates, ROOT / 'tests/fixtures/gui_pointer_compare.cpp'):
                 obj = output / (Path(source).stem + '.obj')
@@ -71,13 +71,13 @@ class GuiPointerHelpersTests(unittest.TestCase):
                         self.assertEqual(entry.extent_source, 'coff_function_aux')
                         self.assertEqual(entry.function_size, size)
                         report = compare(retail, candidate, symbol, va, size,
-                                         ROOT / 'src/reconstructed/GUIManager.bindings.json')
+                                         ROOT / 'src/krusty2/GUIManager.bindings.json')
                         self.assertEqual(report['strict_match']['matching_positions'], matching)
             # The canonical unit holds the same bodies; compare every byte and
             # relocation operand against the validation unit.
             aggregate = output / 'aggregate.obj'
             result = subprocess.run([sys.executable, str(ROOT / 'tools/compile.py'),
-                str(ROOT / 'src/reconstructed/GUIManager.cpp'), '-o', str(aggregate),
+                str(ROOT / 'src/krusty2/GUIManager.cpp'), '-o', str(aggregate),
                 '--vc6-root', str(compiler), '--profile', 'vc6_o2_mt'], cwd=ROOT,
                 capture_output=True, text=True, encoding='latin-1',
                 env={**os.environ, 'PYTHONPATH': str(ROOT)})

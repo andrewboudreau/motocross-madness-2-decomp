@@ -24,7 +24,7 @@ ROOT = Path(__file__).resolve().parents[1]
 # The constructor lives in FollowCam.cpp (retail FollowCam.cpp). The
 # candidate is a validation unit holding only it; the plain store list it
 # replaced is the negative-control fixture.
-SOURCE = 'src/reconstructed/FollowCam.cpp'
+SOURCE = 'src/krusty2/FollowCam.cpp'
 PLAIN = 'tests/fixtures/follow_camera_constructor_plain.cpp'
 SYMBOL = '??0FollowCamera@@QAE@H@Z'
 FILENAMES = (SOURCE,)
@@ -125,7 +125,7 @@ class FollowCameraConstructorTests(unittest.TestCase):
                 path = out/(name+'.obj')
                 command = [sys.executable, str(TOOL_ROOT/'tools/compile.py'), str(source), '-o', str(path),
                            '--vc6-root', str(vc6), '--profile', 'vc6_o2_mt']
-                if includes: command += ['--include', str(ROOT/'src/krusty2'), '--include', str(ROOT/'src/reconstructed')]
+                if includes: command += ['--include', str(ROOT/'src/krusty2')]
                 run = subprocess.run(command, capture_output=True, text=True, env=env)
                 self.assertEqual(run.returncode, 0, run.stdout+run.stderr)
                 return path, CoffObject(path)
@@ -166,7 +166,7 @@ class FollowCameraConstructorTests(unittest.TestCase):
                         'ApplyState1Preset', 'ApplyState0Preset', 'ApplyReverseViewPreset', 'SetCameraState'}}
             native = {}; canonical = {}; paths = [candidate_path]
             for name, retained in keep.items():
-                source = ROOT/SOURCE if name == 'FollowCamera' else ROOT/'src/reconstructed'/(name+'.cpp')
+                source = ROOT/SOURCE if name == 'FollowCamera' else ROOT/'src/krusty2'/(name+'.cpp')
                 _, canonical[name] = compile_source(source, 'canonical-'+name)
                 text = source.read_text()
                 if name == 'FollowCamera':
@@ -185,11 +185,11 @@ class FollowCameraConstructorTests(unittest.TestCase):
                 source_path.write_text('extern "C" __declspec(noreturn) void FixtureUnvisited();\n'+includes(text, source.parent))
                 path, native[name] = compile_source(source_path, name+'-init'); paths.append(path)
             for name in ('gameobj', 'BaseObject', 'MemTag', 'MatrixUtil', 'GraphicsState', 'FastMath', 'VectorCalls'):
-                path, native[name] = compile_source(ROOT/'src/reconstructed'/(name+'.cpp'), name)
+                path, native[name] = compile_source(ROOT/'src/krusty2'/(name+'.cpp'), name)
                 canonical[name] = native[name]; paths.append(path)
-            _, canonical['VehicleCamera'] = compile_source(ROOT/'src/reconstructed/VehicleCamera.cpp', 'VehicleCamera')
+            _, canonical['VehicleCamera'] = compile_source(ROOT/'src/krusty2/VehicleCamera.cpp', 'VehicleCamera')
             boundary_source = out/'MemTagBoundary.cpp'
-            boundary_source.write_text('#define malloc FixtureMalloc\n#define free FixtureFree\n#define _msize FixtureMsize\n#include "'+str(ROOT/'src/reconstructed/MemTag.cpp').replace('\\', '/')+'"\n')
+            boundary_source.write_text('#define malloc FixtureMalloc\n#define free FixtureFree\n#define _msize FixtureMsize\n#include "'+str(ROOT/'src/krusty2/MemTag.cpp').replace('\\', '/')+'"\n')
             boundary_path, boundary = compile_source(boundary_source, 'MemTagBoundary')
             self.assertEqual(canonical_aliases(whole(boundary)), canonical_aliases(whole(native['MemTag'])))
             paths[paths.index(out/'MemTag.obj')] = boundary_path
@@ -204,8 +204,8 @@ class FollowCameraConstructorTests(unittest.TestCase):
                 ('VehicleCamera','??0VehicleCamera@@QAE@H@Z',0x52b920,137)]
             for unit, symbol, va, size in checks:
                 obj = native.get(unit, canonical[unit])
-                binding = ROOT/'src/reconstructed'/(unit+'.bindings.json')
-                if unit == 'PCCamera': binding = ROOT/'src/reconstructed/Camera.bindings.json'
+                binding = ROOT/'src/krusty2'/(unit+'.bindings.json')
+                if unit == 'PCCamera': binding = ROOT/'src/krusty2/Camera.bindings.json'
                 self.assertTrue(compare(image, obj, symbol, va, size, binding)['strict_exact'], (unit, symbol))
                 self.assertEqual(function(obj, symbol), function(canonical[unit], symbol))
                 if unit == 'MemTag': self.assertEqual(function(obj, symbol), function(boundary, symbol))
@@ -214,7 +214,7 @@ class FollowCameraConstructorTests(unittest.TestCase):
                                            (66,'ApplyState0Preset',0x466cf0,41),(71,'SetCameraState',0x466e50,192)):
                 symbol = '?%s@FollowCamera@@UAEX'%method+('H@Z' if slot==71 else 'XZ')
                 self.assertEqual(struct.unpack('<I', image.bytes_at_va(0x55282c+4*slot,4))[0], va)
-                self.assertTrue(compare(image, native['FollowCamera'], symbol, va, size, ROOT/'src/reconstructed/FollowCam.bindings.json')['strict_exact'])
+                self.assertTrue(compare(image, native['FollowCamera'], symbol, va, size, ROOT/'src/krusty2/FollowCam.bindings.json')['strict_exact'])
                 self.assertEqual(function(native['FollowCamera'], symbol), function(canonical['FollowCamera'], symbol)); strict += 1
             for name, va, size in (('_$E2',0x466f10,5),('_$E1',0x466f20,60),('_$E5',0x466f60,5),('_$E4',0x466f70,60),
                                    ('_$E8',0x466ff0,5),('_$E7',0x467000,60),('_$E11',0x4670b0,5),('_$E10',0x4670c0,60)):

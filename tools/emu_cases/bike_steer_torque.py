@@ -17,7 +17,7 @@ from tools.emu_cases.resolve_contact_impulse import build_node, node_case, norma
 
 RETAIL_VA = 0x0040a520
 SYMBOL = '?IntegrateSteerTorque@Bike@@QAEMXZ'
-SOURCE = 'src/krusty2/vehicle/Bike.cpp'
+SOURCE = 'src/krusty2/Bike.cpp'
 PROBES = {0x0040a586: 'airborne', 0x0040a683: 'wheel contact', 0x0040a740: 'wheel + left bar',
           0x0040a986: 'left bar only', 0x0040aa8a: 'right bar test', 0x0040ac02: 'local torque',
           0x0040ad3c: 'add angle', 0x0040ada6: 'clamp angle'}

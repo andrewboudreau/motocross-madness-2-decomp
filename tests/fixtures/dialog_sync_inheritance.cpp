@@ -1,5 +1,5 @@
 // The inherited member retains UIDialog ownership and the original layouts.
-#include "../../src/reconstructed/OptionProcs.h"
+#include "../../src/krusty2/OptionProcs.h"
 #include <stddef.h>
 
 typedef char CheckOptionsSize[sizeof(OptionsDlg) == 0x7f70 ? 1 : -1];

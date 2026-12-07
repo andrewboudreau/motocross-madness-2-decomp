@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parents[1]
 SYMBOL = '?UpdateMatrices@Camera@@UAEXXZ'
 # UpdateMatrices lives in Camera.cpp; the native oracle links a validation
 # unit holding only its definition (tools/unit_source.py).
-CANONICAL = ROOT / 'src/reconstructed/Camera.cpp'
+CANONICAL = ROOT / 'src/krusty2/Camera.cpp'
 
 
 @unittest.skipUnless(os.name == 'nt' and os.environ.get('VC6_ROOT') and os.environ.get('MCM2_EXE'),
@@ -54,8 +54,8 @@ class CameraUpdateBehaviorTests(unittest.TestCase):
             unit.write_text(standalone_source(CANONICAL, ['Camera::UpdateMatrices']), encoding='latin-1')
             sources = [str(unit), 'tests/fixtures/camera_update_compare.cpp']
             if real:
-                sources += ['src/reconstructed/MatrixUtil.cpp', 'src/reconstructed/VectorCalls.cpp',
-                            'src/reconstructed/FastMath.cpp']
+                sources += ['src/krusty2/MatrixUtil.cpp', 'src/krusty2/VectorCalls.cpp',
+                            'src/krusty2/FastMath.cpp']
             for source in sources:
                 obj = output / (Path(source).stem + '.obj')
                 result = subprocess.run([sys.executable, str(ROOT / 'tools/compile.py'), str(ROOT / source),
@@ -73,7 +73,7 @@ class CameraUpdateBehaviorTests(unittest.TestCase):
                     self.assertEqual(entry.extent_source, 'coff_function_aux')
                     self.assertEqual(entry.function_size, 492)
                     report = compare(retail, candidate, SYMBOL, 0x42ee30, 492,
-                                     ROOT / 'src/reconstructed/Camera.bindings.json')
+                                     ROOT / 'src/krusty2/Camera.bindings.json')
                     self.assertEqual(report['strict_match']['matching_positions'], 492)
             executable = output / 'camera.exe'
             mapping = output / 'camera.map'

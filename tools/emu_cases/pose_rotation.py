@@ -9,7 +9,7 @@ from tools.emu_cases.rotate_pose import pack_pose, random_pose
 
 RETAIL_VA = 0x004a7fd0
 SYMBOL = '?PoseRotation@@YAXPAUCharacterPose@@0PAUVec3@@PAM@Z'
-SOURCE = 'src/krusty2/motion/Motnctrl.cpp'
+SOURCE = 'src/krusty2/Motnctrl.cpp'
 
 
 def cases(rng, n):

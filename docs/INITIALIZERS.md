@@ -32,13 +32,13 @@ globals. The rest initialize a unit's own statics.
 
 | Set | Was | Now | Evidence |
 |---|---|---|---|
-| `0x004dc4d0..0x004dc60b` (vectors `0x00689b38..0x00689b74`) | `src/krusty2/broadphase/Quadtree.cpp` | `src/krusty2/shadow/ProjectedShadow.cpp` | Only the ProjectedShadow constructor reads the zero vector `0x00689b48` (`0x004da591`, `0x004da65f`, 12 operands); no Quadtree code reads any of the four. The set follows ProjectedShadow's last function (slot 13 `0x004dc410`, then the shared stub `0x004dc4c0`). `.CRT$XCU` lists it after ProCircuitProcs.cpp's set. |
-| `0x005089a0..0x00508adc` (vectors `0x00689fe8..0x0068a064`) | `samples/physics/shadow/TerrainShadow.cpp` (now `src/reconstructed/TerrainShadow.cpp`) | `src/krusty2/broadphase/Terrain.cpp` | `.CRT$XCU` lists it (300-303) right before Terrain.cpp's own camera and timer initializers at `0x00505480..0x005055e0` (304-314), so they are one unit. The vectors are interleaved in `.bss` with those timers (`0x0068a008`, `0x0068a018`, ...), and Terrain code reads the y axis `0x0068a058` (`0x00507f15`, `0x00508109`, `0x0050843c`, `0x0050868e`). This replaces the former `g_terrainRefDir`. |
-| `0x004f1740..0x004f1793` (player records `0x00689d08`) | `src/reconstructed/SceneManager.cpp` | `src/reconstructed/SelectGamePicProcs.cpp` | `.CRT$XCU` entry 270 comes right after SelectGamePicProcs.cpp's set (266-269), not after SceneManager.cpp's (262-265). The array lies inside that unit's vector `.bss` block, and only SelectGamePicProcs code reads it. The initializers sit at the top of the unit, before its first `__FILE__` user `0x004f17a0`. |
+| `0x004dc4d0..0x004dc60b` (vectors `0x00689b38..0x00689b74`) | `src/krusty2/Quadtree.cpp` | `src/krusty2/ProjectedShadow.cpp` | Only the ProjectedShadow constructor reads the zero vector `0x00689b48` (`0x004da591`, `0x004da65f`, 12 operands); no Quadtree code reads any of the four. The set follows ProjectedShadow's last function (slot 13 `0x004dc410`, then the shared stub `0x004dc4c0`). `.CRT$XCU` lists it after ProCircuitProcs.cpp's set. |
+| `0x005089a0..0x00508adc` (vectors `0x00689fe8..0x0068a064`) | `samples/physics/shadow/TerrainShadow.cpp` (now `src/krusty2/TerrainShadow.cpp`) | `src/krusty2/Terrain.cpp` | `.CRT$XCU` lists it (300-303) right before Terrain.cpp's own camera and timer initializers at `0x00505480..0x005055e0` (304-314), so they are one unit. The vectors are interleaved in `.bss` with those timers (`0x0068a008`, `0x0068a018`, ...), and Terrain code reads the y axis `0x0068a058` (`0x00507f15`, `0x00508109`, `0x0050843c`, `0x0050868e`). This replaces the former `g_terrainRefDir`. |
+| `0x004f1740..0x004f1793` (player records `0x00689d08`) | `src/krusty2/SceneManager.cpp` | `src/krusty2/SelectGamePicProcs.cpp` | `.CRT$XCU` entry 270 comes right after SelectGamePicProcs.cpp's set (266-269), not after SceneManager.cpp's (262-265). The array lies inside that unit's vector `.bss` block, and only SelectGamePicProcs code reads it. The initializers sit at the top of the unit, before its first `__FILE__` user `0x004f17a0`. |
 
 All 28 moved cases remain exact. The 16 physics cases were masked matches without
 bindings. With the new `ProjectedShadow.bindings.json` and
-`broadphase/Terrain.bindings.json` they are now strictly exact: the physics run
+`Terrain.bindings.json` they are now strictly exact: the physics run
 went from 414 to 430 strict out of 855. The calibration run stays at 2249 of 2257.
 
 ## Audit table
@@ -133,18 +133,18 @@ The audit itself was a linear capstone pass over `.text`, using
 | `0x00442e00..0x00442f3b` (XCU 82-85) | D3DIMSoulTree.CPP | not traced | mid-file |
 | `0x0045fe40..0x0045ff7b` (vectors `0x0059af18..0x0059af50`) | EventManager.cpp | the podium scene `0x0045d480` reads y and z | consistent; closes the unit |
 | `0x00417350..0x0041748b` (vectors `0x00578e10..0x00578e40`) | BikeCamera.cpp | not traced | second Math3D set after BikeAI's |
-| `0x00407880..0x004079bb` (vectors from `0x005778a8`) | src/krusty2/vehicle/Bike.cpp | not traced | consistent |
-| `0x004356f0..0x0043582b` (vectors `0x005797a0..0x005797d0`) | src/krusty2/collision/CollisionObject.cpp | not traced | consistent |
-| `0x0052d2c0..0x0052d33b`, `0x0052f080..0x0052f09b`, `0x0052fdc0..0x0052fefb` (XCU 340-347) | src/krusty2/visibility/VisibilityQuadTree.cpp | this unit (camera, timer, stat) | `.CRT$XCU` order |
-| `0x00504f70..0x005051eb` | src/krusty2/motion/SteeringControl.cpp | not traced | was masked in samples; now exact |
+| `0x00407880..0x004079bb` (vectors from `0x005778a8`) | src/krusty2/Bike.cpp | not traced | consistent |
+| `0x004356f0..0x0043582b` (vectors `0x005797a0..0x005797d0`) | src/krusty2/CollisionObject.cpp | not traced | consistent |
+| `0x0052d2c0..0x0052d33b`, `0x0052f080..0x0052f09b`, `0x0052fdc0..0x0052fefb` (XCU 340-347) | src/krusty2/VisibilityQuadTree.cpp | this unit (camera, timer, stat) | `.CRT$XCU` order |
+| `0x00504f70..0x005051eb` | src/krusty2/SteeringControl.cpp | not traced | was masked in samples; now exact |
 | `0x0052ced0..0x0052d00b` (XCU 336-339, vectors `0x0068a718..0x0068a748`) | VehicleCamera.cpp | zero vector was `g_UnknownVector68a728` | consistent |
 | `0x004986b0..0x004987eb` (XCU 159-162) | KrustyBikeCamera.cpp | slot 10 reads the y axis `0x0067c3e8` | closes the unit |
-| `0x00491190..0x004912cb` (XCU 155-158, vectors from `0x0067c348`) | src/krusty2/vehicle/KrustyBike.cpp | not traced | consistent |
-| `0x00515740..0x0051587b` (XCU 319-322) | src/krusty2/tire/Tire.cpp | Tire code (former `g_Tire*` vectors) | consistent |
-| `0x004fafd0..0x004fb10b` (XCU 275-278, vectors `0x00689e48..0x00689e78`) | src/krusty2/suspension/Shock.cpp | the Shock family | second Math3D set after SelectiveGravityModel's (271-274), so a unit of its own; the static projection helper `0x004fb110` follows it |
+| `0x00491190..0x004912cb` (XCU 155-158, vectors from `0x0067c348`) | src/krusty2/KrustyBike.cpp | not traced | consistent |
+| `0x00515740..0x0051587b` (XCU 319-322) | src/krusty2/Tire.cpp | Tire code (former `g_Tire*` vectors) | consistent |
+| `0x004fafd0..0x004fb10b` (XCU 275-278, vectors `0x00689e48..0x00689e78`) | src/krusty2/Shock.cpp | the Shock family | second Math3D set after SelectiveGravityModel's (271-274), so a unit of its own; the static projection helper `0x004fb110` follows it |
 | `0x004a1bd0..0x004a1d0b` (XCU 175-178, `0x00685030..0x00685068`) | MatrixUtil.cpp | 0x4a10e0/0x4a11e0 | consistent |
-| `0x004a2ac0..0x004a2aff` (XCU 183, tracker `0x006850c0`) | src/reconstructed/MemTag.cpp | MemTagStack ("Unclaimed" root) | own static |
-| `0x0047c740..0x0047c87b` (XCU 132-135, `0x0065b620..`) | src/krusty2/core/GraphicsTest.cpp | not traced | position |
-| `0x004b1d80..0x004b1ebb` (XCU 208-211, `0x00688738..0x00688770`) | src/krusty2/contact/ObjectPlacement.cpp | read only by 0x4b0df0 | closes the unit |
-| `0x004a8940..0x004a8a7b` (XCU 188-191, `0x00685120..0x00685158`) | src/krusty2/motion/Motnctrl.cpp | not traced | consistent |
+| `0x004a2ac0..0x004a2aff` (XCU 183, tracker `0x006850c0`) | src/krusty2/MemTag.cpp | MemTagStack ("Unclaimed" root) | own static |
+| `0x0047c740..0x0047c87b` (XCU 132-135, `0x0065b620..`) | src/krusty2/GraphicsTest.cpp | not traced | position |
+| `0x004b1d80..0x004b1ebb` (XCU 208-211, `0x00688738..0x00688770`) | src/krusty2/ObjectPlacement.cpp | read only by 0x4b0df0 | closes the unit |
+| `0x004a8940..0x004a8a7b` (XCU 188-191, `0x00685120..0x00685158`) | src/krusty2/Motnctrl.cpp | not traced | consistent |
 | `0x00459830..0x00459b3b` (XCU 99-102) and `0x00455da0..0x00455ddf` (XCU 103-104, peak holds `0x0059aef0`/`0x0059aec8`) | EcoSystem.cpp | this unit | vector set mid-file; own statics open it |

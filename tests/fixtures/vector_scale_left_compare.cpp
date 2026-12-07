@@ -8,7 +8,7 @@
 #include <string.h>
 #include <float.h>
 #include <stddef.h>
-#include "math/Vec3.h"
+#include "Vec3.h"
 Vec3 Vec3ScaleLeft(float,const Vec3&);
 typedef char VectorLayout[sizeof(Vec3)==12&&offsetof(Vec3,x)==0&&offsetof(Vec3,y)==4&&offsetof(Vec3,z)==8?1:-1];
 static BYTE referenceSpace[0x800000]={1};

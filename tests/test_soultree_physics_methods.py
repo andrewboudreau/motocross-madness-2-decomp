@@ -60,13 +60,13 @@ class SoultreePhysicsMethodTests(unittest.TestCase):
             (0x500e02, 'mov', 'dword ptr [0x689f14], ebx'),
         ):
             self.assertEqual(instructions[at], (mnemonic, operands))
-        bindings = ROOT / 'src/reconstructed/SoultreeState.bindings.json'
+        bindings = ROOT / 'src/krusty2/SoultreeState.bindings.json'
         self.assertEqual(json.loads(bindings.read_text()), {name: '0x00689f14'})
         with tempfile.TemporaryDirectory(prefix='mcm2-soultree-state-') as directory:
             objects = []
             for stem, source in (
-                ('state', 'src/reconstructed/SoultreeState.cpp'),
-                ('consumer', 'src/krusty2/soultree/SoulTreePhysics.cpp'),
+                ('state', 'src/krusty2/SoultreeState.cpp'),
+                ('consumer', 'src/krusty2/SoulTreePhysics.cpp'),
             ):
                 output = Path(directory) / (stem + '.obj')
                 run = subprocess.run([
@@ -96,7 +96,7 @@ class SoultreePhysicsMethodTests(unittest.TestCase):
                               for r in relocations if consumer.symbol_by_index[r.symbol_index].name == name],
                              [(site, 6) for site in sites])
             result = compare(retail, consumer, function.name, 0x500c50, 1500,
-                             ROOT / 'src/krusty2/soultree/SoulTreePhysics.bindings.json')
+                             ROOT / 'src/krusty2/SoulTreePhysics.bindings.json')
             self.assertTrue(result['strict_exact'], result)
 
     def test_exact_methods_and_primary_vtable_ownership(self):
@@ -111,10 +111,10 @@ class SoultreePhysicsMethodTests(unittest.TestCase):
         self.assertEqual(retail.bytes_at_va(0x566c50, len(name)), name)
         slots = {5, 10, 12, 19, 22, 23, 24, 26, 32, 34, 35, 36}
         sources = {
-            'methods': 'src/reconstructed/SoultreePhysicsMethods.cpp',
-            'owner': 'src/krusty2/soultree/SoulTreePhysics.cpp',
-            'drag': 'src/reconstructed/SoultreeDrag.cpp',
-            'node': 'src/krusty2/soultree/soultree.cpp',
+            'methods': 'src/krusty2/SoultreePhysicsMethods.cpp',
+            'owner': 'src/krusty2/SoulTreePhysics.cpp',
+            'drag': 'src/krusty2/SoultreeDrag.cpp',
+            'node': 'src/krusty2/soultree.cpp',
         }
         with tempfile.TemporaryDirectory(prefix='mcm2-soultree-methods-') as directory:
             objects = {}
@@ -193,7 +193,7 @@ class SoultreePhysicsMethodTests(unittest.TestCase):
             # providers are now defined, strict exact, in the node unit.
             self.assertIn('?SetAxesIn@SoultreeObject@@QAEXPAV1@PBUVec3@@1HH@Z', node_definitions)
             result = compare(retail, objects['node'], '?SetAxesIn@SoultreeObject@@QAEXPAV1@PBUVec3@@1HH@Z',
-                             0x4fc050, 1171, ROOT / 'src/krusty2/soultree/soultree.bindings.json')
+                             0x4fc050, 1171, ROOT / 'src/krusty2/soultree.bindings.json')
             self.assertTrue(result['strict_exact'], result)
 
 

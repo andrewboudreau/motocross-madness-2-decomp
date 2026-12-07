@@ -5,7 +5,7 @@
     "?GetIndexFrom565@TextureColorMapperView@@QAEPAEXZ": "?GetIndexFrom565@ColorMapper@@QAEPAEXZ"
   },
   "getter_calls": {
-    "src/reconstructed/Pixtrans.cpp": [
+    "src/krusty2/Pixtrans.cpp": [
       {
         "caller": "?Convert24To8@@YAHPAX0HHHHHPAVColorMapper@@@Z",
         "offset": 91,

@@ -9,13 +9,13 @@ confirmed against the verified demo executable.
 
 | Canonical source | Function | Retail VA | Bytes |
 |---|---|---:|---:|
-| `src/reconstructed/OrientationAngles.cpp` | `OrientationAnglesFromVectors` | `0x004b5a60` | 657 |
-| `src/reconstructed/AxisSettle.cpp` | `AddAccelerationWithoutReversal` | `0x004cb6e0` | 1058 |
-| `src/reconstructed/CrossProduct.cpp` | `CrossProductCall` | `0x00515600` | 91 |
-| `src/reconstructed/Math3D.cpp` | `MatrixZero` | `0x004a13e0` | 41 |
-| `src/reconstructed/Math3D.cpp` | `IntegrateAdamsBashforth2` | `0x004a1d10` | 71 |
-| `src/reconstructed/Math3D.cpp` | `QuatDerivative` | `0x004a1f90` | 169 |
-| `src/reconstructed/Math3D.cpp` | `Vec3Normalize` | `0x005087b0` | 150 |
+| `src/krusty2/OrientationAngles.cpp` | `OrientationAnglesFromVectors` | `0x004b5a60` | 657 |
+| `src/krusty2/AxisSettle.cpp` | `AddAccelerationWithoutReversal` | `0x004cb6e0` | 1058 |
+| `src/krusty2/CrossProduct.cpp` | `CrossProductCall` | `0x00515600` | 91 |
+| `src/krusty2/Math3D.cpp` | `MatrixZero` | `0x004a13e0` | 41 |
+| `src/krusty2/Math3D.cpp` | `IntegrateAdamsBashforth2` | `0x004a1d10` | 71 |
+| `src/krusty2/Math3D.cpp` | `QuatDerivative` | `0x004a1f90` | 169 |
+| `src/krusty2/Math3D.cpp` | `Vec3Normalize` | `0x005087b0` | 150 |
 
 Existing callers already use four of these exact C++ signatures. KrustyBike
 imports the by-value vector angle extractor and the pointer-based axis update;
@@ -71,7 +71,7 @@ this promotion.
 
 ## Explicit-output vector calls
 
-`src/reconstructed/VectorCalls.cpp` additionally supplies the existing
+`src/krusty2/VectorCalls.cpp` additionally supplies the existing
 `Vec3AddCall`, `Vec3SubtractCall`, `Vec3ScaleCall` and `Vec3DotCall` signatures.
 Their complete 69/69/69/29-byte bodies match retail without caller changes.
 This unit includes only `Vec3.h`, so it introduces no per-unit vector constants

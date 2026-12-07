@@ -2,8 +2,8 @@
 #include <math.h>
 #include <stdio.h>
 #include <string.h>
-#include "math/Math3D.h"
-#include "../../src/reconstructed/CollisionTransforms.h"
+#include "Math3D.h"
+#include "../../src/krusty2/CollisionTransforms.h"
 
 static int Close(float a, float b) { return fabs(a - b) <= 0.0001f; }
 static int Same(const Vec3& a, const Vec3& b) {

@@ -48,7 +48,7 @@ all three `Vector3`/`ShadowVec3` component offsets and their 12-byte sizes.
 Its actual integer return is ignored by this caller, as in retail.
 
 The garage builds and initialises a real `ProjectedShadow`: `Init(PCRenderTarget*,
-TextureMapManager*)` is provided by src/krusty2/shadow/ProjectedShadow.cpp.
+TextureMapManager*)` is provided by src/krusty2/ProjectedShadow.cpp.
 The former `UnknownKrustyUIShadow` view and its link alias are retired.
 `ProjectedShadow.h` uses relative transitive includes so the garage caller
 also compiles without an extra physics include directory.

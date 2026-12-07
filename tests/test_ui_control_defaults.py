@@ -68,12 +68,12 @@ class UIControlDefaultsTests(unittest.TestCase):
         with tempfile.TemporaryDirectory(prefix='mcm2-ui-defaults-') as directory:
             output = Path(directory)
             paths, objects = {}, {}
-            for source in ('src/reconstructed/UIControlDefaults.cpp', 'src/reconstructed/gameui.cpp',
+            for source in ('src/krusty2/UIControlDefaults.cpp', 'src/krusty2/gameui.cpp',
                            'tests/fixtures/ui_control_defaults.cpp'):
                 path = output / (Path(source).stem + '.obj')
                 result = subprocess.run([sys.executable, str(ROOT / 'tools/compile.py'), str(ROOT / source),
                     '-o', str(path), '--vc6-root', os.environ['VC6_ROOT'], '--profile', 'vc6_o2_mt',
-                    '--include', str(ROOT / 'src/reconstructed')], cwd=ROOT,
+                    '--include', str(ROOT / 'src/krusty2')], cwd=ROOT,
                     capture_output=True, text=True, encoding='latin1')
                 self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
                 paths[Path(source).stem], objects[Path(source).stem] = path, CoffObject(path)
@@ -83,7 +83,7 @@ class UIControlDefaultsTests(unittest.TestCase):
             for symbol, (address, extent) in METHODS.items():
                 self.assertEqual(provider.symbol_extent(provider.find_symbol(symbol))[1], extent)
                 self.assertTrue(compare(retail, provider, symbol, address, extent,
-                    ROOT / 'src/reconstructed/UIControlDefaults.bindings.json')['strict_exact'])
+                    ROOT / 'src/krusty2/UIControlDefaults.bindings.json')['strict_exact'])
             obj = objects['gameui']
             for name, (_, slots) in TABLES.items():
                 table = obj.find_symbol('??_7' + name + '@@6B@')

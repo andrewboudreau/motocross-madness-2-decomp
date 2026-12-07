@@ -1,6 +1,6 @@
 # NetThread.cpp
 
-`src/reconstructed/NetThread.h` / `NetThread.cpp`. Evidence: the
+`src/krusty2/NetThread.h` / `NetThread.cpp`. Evidence: the
 `__FILE__` literal for NetThread.cpp at `0x0056ec6c`. Its xrefs fall in
 `0x004af6a0`, `0x004af8e0` and `0x004afa90`, and the unwind funclets
 `0x0054c626`/`0x0054c63d` belong to `0x004afa90`. The file statics
@@ -9,7 +9,7 @@
 Extent: `0x004af680..0x004aff73`. The dialog procs `0x004af470` and
 `0x004af590` call FindControl and are left to NetProcs.cpp. `0x004aff80`
 starts NormalDistribution.cpp, which is already matched in
-`src/krusty2/effects/NormalDistribution.cpp`. `0x004af680` is placed here
+`src/krusty2/NormalDistribution.cpp`. `0x004af680` is placed here
 by adjacency only: its sole caller is `0x004af6a0`.
 
 The receive thread `0x004af6a0` is the `_beginthreadex` target in Net.cpp
@@ -54,7 +54,7 @@ and keeps it 584/584.
 
 ## Forms tried
 
-Every function of the file is exact in src/reconstructed/NetThread.cpp;
+Every function of the file is exact in src/krusty2/NetThread.cpp;
 these notes keep the forms that did not match.
 
 ReceiveMessages (0x004af8e0): the earlier `for (;;)` form with a buffer
@@ -66,7 +66,7 @@ reaches 338/338. So do two equivalent variants: a buffer local reloaded
 at the top of the outer loop, and a `goto` out of both loops on a failed
 allocation with `if (hr < 0) break;` in a `while (1)`.
 
-HandleReceivedMessage (0x004afa90) is exact in src/reconstructed/NetThread.cpp:
+HandleReceivedMessage (0x004afa90) is exact in src/krusty2/NetThread.cpp:
 the acknowledgement reads the local player into a local before SendRaw and
 the keep-alive holds data in a local across EnterCriticalSection. Tried
 first: a data-pointer or short-pointer local in the acknowledgement (no

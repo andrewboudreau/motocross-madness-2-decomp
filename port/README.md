@@ -106,7 +106,7 @@ Other native-port issues:
 Keep the matching source calling Win32/DirectX exactly as retail does. Put
 platform calls behind a thin interface in reconstructed source so the VC6
 build supplies the Win32/DX implementation and a port build supplies an SDL
-one. Port-only code lives here, never in `src/reconstructed/`.
+one. Port-only code lives here, never in `src/krusty2/`.
 
 ## Open questions
 

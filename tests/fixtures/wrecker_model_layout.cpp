@@ -1,7 +1,7 @@
 #include <stddef.h>
-#include "../../src/reconstructed/Wrecker.h"
-#include "../../src/krusty2/core/SoultreeObject.h"
-#include "../../src/krusty2/motion/Motion.h"
+#include "../../src/krusty2/Wrecker.h"
+#include "../../src/krusty2/SoultreeObject.h"
+#include "../../src/krusty2/Motion.h"
 
 // The local views carry identical storage at the explicit call boundaries.
 typedef char vector_sizes[sizeof(Vector3) == sizeof(Vec3) && sizeof(Vec3) == 12 ? 1 : -1];

@@ -6,8 +6,8 @@
 #include <stdlib.h>
 #include <string.h>
 #include <new>
-#include "../../src/reconstructed/PCGame.h"
-#include "../../src/reconstructed/DebugAlloc.h"
+#include "../../src/krusty2/PCGame.h"
+#include "../../src/krusty2/DebugAlloc.h"
 
 extern "C" void __cdecl __CxxFrameHandler();
 extern "C" const Guid IID_IDirect3DHALDevice =

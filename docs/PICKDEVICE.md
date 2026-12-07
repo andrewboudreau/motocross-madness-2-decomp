@@ -1,6 +1,6 @@
 # Display and controller selection (Ph..Pi unit)
 
-Canonical reconstruction: `src/reconstructed/PickDevice.cpp`. The gap is
+Canonical reconstruction: `src/krusty2/PickDevice.cpp`. The gap is
 `0x004ccbd0..0x004cde20`, between PhysicsRigidBody and Pixtrans.cpp. No
 `__FILE__` literal or RTTI reaches it, so the file name is ours (tier 3).
 Its literals and two `.data` flags are contiguous at
@@ -64,7 +64,7 @@ Source forms that mattered:
 ## Reproduce
 
 ```bash
-python3 tools/compile.py --compiler vc6 --vc6-root "$VC6_ROOT" src/reconstructed/PickDevice.cpp -o work/PickDevice.obj
-python3 tools/match.py --exe "$MCM2_EXE" --target-va 0x004cd4b0 --target-size 346 --obj work/PickDevice.obj --symbol '?ControllerWindowProc@@YGJPAUHWND__@@IIJ@Z' --bindings src/reconstructed/PickDevice.bindings.json
+python3 tools/compile.py --compiler vc6 --vc6-root "$VC6_ROOT" src/krusty2/PickDevice.cpp -o work/PickDevice.obj
+python3 tools/match.py --exe "$MCM2_EXE" --target-va 0x004cd4b0 --target-size 346 --obj work/PickDevice.obj --symbol '?ControllerWindowProc@@YGJPAUHWND__@@IIJ@Z' --bindings src/krusty2/PickDevice.bindings.json
 python3 tools/run_calibration.py --exe "$MCM2_EXE" --compiler vc6 --vc6-root "$VC6_ROOT"
 ```

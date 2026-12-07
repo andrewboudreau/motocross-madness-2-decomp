@@ -17,10 +17,10 @@ from tools.match import compare
 from test_steering_axis_from_points import signature, definition, HELPERS
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCE = 'src/reconstructed/InlineShockAxis.cpp'
-BIKE = 'src/krusty2/vehicle/Bike.cpp'
-SHOCK = 'src/krusty2/suspension/Shock.cpp'
-TREE = 'src/krusty2/soultree/soultree.cpp'
+SOURCE = 'src/krusty2/InlineShockAxis.cpp'
+BIKE = 'src/krusty2/Bike.cpp'
+SHOCK = 'src/krusty2/Shock.cpp'
+TREE = 'src/krusty2/soultree.cpp'
 SYMBOL = '?UpdateAxis@InlineShock@@QAEXPAVShockNode@@0@Z'
 RENAMES = {
  '?UpdateAxis@VehicleInlineShock@@QAEXPAVSoultreeObject@@0@Z': SYMBOL,
@@ -188,7 +188,7 @@ class InlineShockAxisTests(unittest.TestCase):
                 'void SoultreeObject::GetPositionIn(']
             helper_source = output/'helpers.cpp'
             text = (ROOT/TREE).read_text()
-            helper_source.write_text('#include "math/Math3D.h"\n'+'\n'.join(definition(text,s) for s in starts)+'\n')
+            helper_source.write_text('#include "Math3D.h"\n'+'\n'.join(definition(text,s) for s in starts)+'\n')
             helper_path,helpers = compile_source(helper_source,'helpers')
             for symbol,va,size in HELPERS:
                 for obj in (helpers,tree):

@@ -20,7 +20,7 @@ import struct
 
 RETAIL_VA = 0x0052a940
 SYMBOL = '?SimulateFrame@Vehicle@@UAEXM@Z'
-SOURCE = 'src/krusty2/vehicle/Vehicle.cpp'
+SOURCE = 'src/krusty2/Vehicle.cpp'
 KB_VT = 0x00554548
 KB_VT2 = 0x00554514
 PROBES = {}

@@ -3,7 +3,7 @@
 #include <stddef.h>
 #define CHECK_LAYOUT(name, expression) typedef char name[(expression) ? 1 : -1]
 #ifdef QUERY_LAYOUT
-#include "../../src/krusty2/bvh/BoundingBoxTreeQuery.h"
+#include "../../src/krusty2/BoundingBoxTreeQuery.h"
 CHECK_LAYOUT(node_size, sizeof(QueryTreeNode) == 0x24);
 CHECK_LAYOUT(node_center, offsetof(QueryTreeNode, center) == 4);
 CHECK_LAYOUT(node_half, offsetof(QueryTreeNode, halfExtents) == 0x10);
@@ -13,7 +13,7 @@ CHECK_LAYOUT(segment_leaf, sizeof(QuerySegmentLeaf) == 0x1c);
 CHECK_LAYOUT(vector_size, sizeof(Vec3) == 12);
 CHECK_LAYOUT(matrix_size, sizeof(Matrix4) == 64);
 #else
-#include "../../src/krusty2/collision/CollisionShapeTests.h"
+#include "../../src/krusty2/CollisionShapeTests.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

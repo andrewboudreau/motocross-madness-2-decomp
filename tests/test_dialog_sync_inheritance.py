@@ -48,7 +48,7 @@ class DialogSyncInheritanceTests(unittest.TestCase):
 
         with tempfile.TemporaryDirectory(prefix='mcm2-dialog-sync-') as directory:
             objects = {}
-            sources = ['src/reconstructed/' + name + '.cpp' for name in SOURCES]
+            sources = ['src/krusty2/' + name + '.cpp' for name in SOURCES]
             sources.append('tests/fixtures/dialog_sync_inheritance.cpp')
             for index, source in enumerate(sources):
                 obj = Path(directory) / (str(index) + '.obj')

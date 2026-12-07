@@ -1,15 +1,15 @@
 # File stream helpers
 
-Source: `src/reconstructed/FileStream.cpp` (every method, in retail order; the
+Source: `src/krusty2/FileStream.cpp` (every method, in retail order; the
 three near misses are marked `Not exact`) and its bindings. The
-class is `FileStream`, declared in `src/reconstructed/FileStream.h`
+class is `FileStream`, declared in `src/krusty2/FileStream.h`
 and included by `TextureMap.h`.
 
 ## Evidence
 
 - The code runs from `0x00460d10` to `0x00461d57`.
   - Before it: the FastMath helpers.
-  - After it: the shadow fill, `src/reconstructed/ShadowFill.cpp`. The edge
+  - After it: the shadow fill, `src/krusty2/ShadowFill.cpp`. The edge
     constructor `0x00461d60` (to `0x00461e58`, `ret 0xc`) has an ebp frame
     and two inline-asm floor-division blocks (`FloorDivMod`, see
     [INLINE_ASM.md](INLINE_ASM.md)); it is strict exact. The rasteriser
@@ -26,7 +26,7 @@ and included by `TextureMap.h`.
 - Encoded files start with "FAOE". Their bytes go through a running key at
   `+0x01`, seeded from the file name.
 
-## Exact (15), `src/reconstructed/FileStream.cpp`
+## Exact (15), `src/krusty2/FileStream.cpp`
 
 | VA | Size (bytes) |
 |---|---|
@@ -86,7 +86,7 @@ Source forms that mattered:
 - **`0x00461cb0`:** returns `_fstat`'s result, not void. `TextureMap.h` and
   `SceneManager.bindings.json` now use the `int` signature.
 
-## Near misses (3), `src/reconstructed/FileStream.cpp`
+## Near misses (3), `src/krusty2/FileStream.cpp`
 
 The notes are in the source header and above each function.
 
@@ -116,7 +116,7 @@ pinned by the near-miss comments, this table and the stream tests.
 ## Functional build review
 
 The source build compiles the three reviewed nonexact methods with the
-exact ones in `src/reconstructed/FileStream.cpp` (until 2026-11-28 they were
+exact ones in `src/krusty2/FileStream.cpp` (until 2026-11-28 they were
 the `reviewed-nonexact` candidate `samples/io/FileStream.cpp`).
 `CheckHeader` and `Write` were reviewed with them and are exact now.
 It supplies the missing `Read` and `Seek` bodies used throughout texture,

@@ -23,7 +23,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-INCLUDE_DIRS = ['src/krusty2', 'src/reconstructed']
+INCLUDE_DIRS = ['src/krusty2', 'src/sdk']
 UNIT_ROOTS = ['src', 'samples', 'tests/fixtures']
 INC_RE = re.compile(r'^\s*#\s*include\s*"([^"]+)"', re.M)
 ERR_RE = re.compile(r"^(.*?)\((\d+)\) : error C2039: '(\w+)' : (?:is not a member of|Ist kein Element von) '(\w+)'", re.M)

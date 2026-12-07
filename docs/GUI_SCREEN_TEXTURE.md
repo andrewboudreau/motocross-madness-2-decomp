@@ -1,7 +1,7 @@
 # Capturing the menu background
 
 `GUIManager::CopyScreenToTexture` `0x00486170`, demanded by GameUi's background
-grab path, is in [GUIManager.cpp](../src/reconstructed/GUIManager.cpp) between
+grab path, is in [GUIManager.cpp](../src/krusty2/GUIManager.cpp) between
 `SetGuiPalette` `0x00486150` and `0x004864f0`, with a `// Not exact` status
 comment. The class is identified by RTTI; the semantic method name remains
 provisional. The behaviour test links a validation unit named `GUIManager.cpp`

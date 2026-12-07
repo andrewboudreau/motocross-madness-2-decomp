@@ -19,10 +19,10 @@ from tools.match import compare
 from tools.run_calibration import CASES
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCES = tuple('src/reconstructed/' + name + '.cpp' for name in (
+SOURCES = tuple('src/krusty2/' + name + '.cpp' for name in (
     'krustyui', 'dlgprocs', 'ProCircuitProcs', 'SelectGamePicProcs', 'ProCircuit', 'BikeNumberPainter')) + (
-    'src/reconstructed/bikerace.cpp',
-    'src/krusty2/motion/D3DIMSoultreeMotnctrl.cpp', 'src/krusty2/motion/Motnctrl.cpp')
+    'src/krusty2/bikerace.cpp',
+    'src/krusty2/D3DIMSoultreeMotnctrl.cpp', 'src/krusty2/Motnctrl.cpp')
 CHARACTER = '??0D3DIMSoultreeCharacter@@QAE@H@Z'
 ADVANCE = '?AdvanceMotion@Character@@QAEHMHPBH@Z'
 PAINTER = '??0BikeNumberPainter@@QAE@PAVTextureMapManager@@@Z'
@@ -34,14 +34,14 @@ PROVIDERS = ((CHARACTER, 0x4455b0, 195, SOURCES[7]), (ADVANCE, 0x4a6bb0, 1293, S
 # Complete pre-change resolved bodies, pinned in tests/pins.json as resolved:SOURCE:0xVA;
 # partial preservation is not source acceptance.
 PARTIAL = [
-    ('src/reconstructed/bikerace.cpp', '?NextCameraTarget@BikeRace@@', 4321744, 881),
-    ('src/reconstructed/bikerace.cpp', '?WriteRelativePositions@BikeRace@@', 4329712, 2940),
-    ('src/reconstructed/bikerace.cpp', '?Create@BikeRace@@', 4292304, 6745),
-    ('src/reconstructed/bikerace.cpp', '?CreateRacers@BikeRace@@', 4299120, 13428),
-    ('src/krusty2/motion/Motnctrl.cpp', '?LoadVue@MotionManager@@', 4873792, 1090),
-    ('src/krusty2/motion/Motnctrl.cpp', '?AdvanceMotionInterpolated@Character@@UAEHMHPBH@Z', 4878528, 3327),
-    ('src/krusty2/motion/Motnctrl.cpp', '?RotatePose@@', 4881856, 523),
-    ('src/krusty2/motion/Motnctrl.cpp', '?ApplyFourMotionBlendAtPhase@Character@@QAEXHHHHMMM@Z', 4886608, 2138),
+    ('src/krusty2/bikerace.cpp', '?NextCameraTarget@BikeRace@@', 4321744, 881),
+    ('src/krusty2/bikerace.cpp', '?WriteRelativePositions@BikeRace@@', 4329712, 2940),
+    ('src/krusty2/bikerace.cpp', '?Create@BikeRace@@', 4292304, 6745),
+    ('src/krusty2/bikerace.cpp', '?CreateRacers@BikeRace@@', 4299120, 13428),
+    ('src/krusty2/Motnctrl.cpp', '?LoadVue@MotionManager@@', 4873792, 1090),
+    ('src/krusty2/Motnctrl.cpp', '?AdvanceMotionInterpolated@Character@@UAEHMHPBH@Z', 4878528, 3327),
+    ('src/krusty2/Motnctrl.cpp', '?RotatePose@@', 4881856, 523),
+    ('src/krusty2/Motnctrl.cpp', '?ApplyFourMotionBlendAtPhase@Character@@QAEXHHHHMMM@Z', 4886608, 2138),
 ]
 
 

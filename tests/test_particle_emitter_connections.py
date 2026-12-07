@@ -13,7 +13,7 @@ import test_eco_quadtree_connections as views
 ROOT=Path(__file__).resolve().parents[1]
 def unit(name):
  """The source file of an emitter class: Steam keeps its own; the other four share ParticleEmitter.cpp."""
- return 'src/reconstructed/'+(name if name=='SteamParticleEmitter' else 'ParticleEmitter')+'.cpp'
+ return 'src/krusty2/'+(name if name=='SteamParticleEmitter' else 'ParticleEmitter')+'.cpp'
 @unittest.skipUnless(os.name=='nt' and os.environ.get('VC6_ROOT') and os.environ.get('MCM2_EXE'),'authentic VC6/private retail required')
 class ParticleEmitterConnections(unittest.TestCase):
  def test_complete_classes_callers_and_actual_setter(self):
@@ -27,7 +27,7 @@ class ParticleEmitterConnections(unittest.TestCase):
     if source in compiled:return compiled[source]
     path=Path(source);path=path if path.is_absolute() else ROOT/source
     obj=out/((name or str(len(compiled)))+'.obj')
-    result=subprocess.run([sys.executable,str(ROOT/'tools/compile.py'),str(path),'-o',str(obj),'--vc6-root',str(vc),'--profile','vc6_o2_mt','--include',str(ROOT/'src/krusty2'),'--include',str(ROOT/'src/reconstructed')],capture_output=True,text=True,encoding='latin1',env={**os.environ,'PYTHONPATH':str(ROOT)})
+    result=subprocess.run([sys.executable,str(ROOT/'tools/compile.py'),str(path),'-o',str(obj),'--vc6-root',str(vc),'--profile','vc6_o2_mt','--include',str(ROOT/'src/krusty2')],capture_output=True,text=True,encoding='latin1',env={**os.environ,'PYTHONPATH':str(ROOT)})
     self.assertEqual(result.returncode,0,result.stdout+result.stderr)
     compiled[source]=CoffObject(obj);paths[source]=obj;return compiled[source]
    for source in pins['objects']:
@@ -79,10 +79,10 @@ class ParticleEmitterConnections(unittest.TestCase):
      self.assertTrue(compare(pe,provider,row['symbol'],int(row['va'],16),row['extent'],binding)['strict_exact'],row)
      strict+=1
    for source,symbol,va,size in (
-    ('src/reconstructed/gameobj.cpp','??0GameObject@@QAE@H@Z',0x468ca0,149),
-    ('src/reconstructed/gameobj.cpp','??1GameObject@@UAE@XZ',0x468d60,97),
-    ('src/reconstructed/FastMath.cpp','?FastSqrt@@YAMM@Z',0x460b50,85),
-    ('src/krusty2/effects/Particles.cpp','?AddParticle@ParticleManager',0x4baa50,158)):
+    ('src/krusty2/gameobj.cpp','??0GameObject@@QAE@H@Z',0x468ca0,149),
+    ('src/krusty2/gameobj.cpp','??1GameObject@@UAE@XZ',0x468d60,97),
+    ('src/krusty2/FastMath.cpp','?FastSqrt@@YAMM@Z',0x460b50,85),
+    ('src/krusty2/Particles.cpp','?AddParticle@ParticleManager',0x4baa50,158)):
     provider=compile_source(source)
     self.assertTrue(compare(pe,provider,symbol,va,size,ROOT/source.replace('.cpp','.bindings.json'))['strict_exact'],symbol)
     strict+=1
@@ -95,25 +95,25 @@ class ParticleEmitterConnections(unittest.TestCase):
      instruction=next(md.disasm(pe.bytes_at_va(int(address,16),16),int(address,16)))
      self.assertEqual((instruction.mnemonic,instruction.op_str),(mnemonic,operands))
    calls={}
-   for source in ('src/krusty2/vehicle/Bike.cpp','src/krusty2/vehicle/Vehicle.cpp'):
+   for source in ('src/krusty2/Bike.cpp','src/krusty2/Vehicle.cpp'):
     obj=compiled[source]
     for old,new in pins['renames'].items():
      self.assertFalse(any(s.name==old for s in obj.symbols))
      calls[new]=calls.get(new,0)+sum(r.type==20 and obj.symbol_by_index[r.symbol_index].name==new for r in obj.relocations)
    self.assertEqual(sorted(calls.values()),[1,1,1,1,3])
    layout=out/'layout.cpp'
-   layout.write_text('#include "vehicle/Bike.h"\n#include "ParticleEmitters.h"\n#include <stddef.h>\n'
+   layout.write_text('#include "Bike.h"\n#include "ParticleEmitters.h"\n#include <stddef.h>\n'
     'typedef char L[(sizeof(DustParticleEmitter)==0x80 && sizeof(DirtChunkParticleEmitter)==0x608 && '
     'sizeof(SteamParticleEmitter)==0x47c && offsetof(SteamParticleEmitter,emitting)==0x60 && '
     'sizeof(SparkParticleEmitter)==0x60c && offsetof(SparkParticleEmitter,burstPending)==0x60 && '
     'offsetof(SparkParticleEmitter,launchVelocity)==0x78 && sizeof(Vec3)==sizeof(ParticleVec3))?1:-1];\n')
    compile_source(str(layout),'layout')
-   helper=out/'helper.cpp';helper.write_text('#include "ParticleEmitters.h"\n'+extract((ROOT/'src/reconstructed/ParticleEmitter.cpp').read_text(),'void SparkParticleEmitter::SetPosition(')+'\n')
+   helper=out/'helper.cpp';helper.write_text('#include "ParticleEmitters.h"\n'+extract((ROOT/'src/krusty2/ParticleEmitter.cpp').read_text(),'void SparkParticleEmitter::SetPosition(')+'\n')
    obj=compile_source(str(helper),'helper');symbol='?SetPosition@SparkParticleEmitter@@QAEXUParticleVec3@@@Z'
    def body(o):
     s=o.find_symbol(symbol);raw,size,rels=o.symbol_extent(s);return raw,[(r.virtual_address-s.value,r.type,o.symbol_by_index[r.symbol_index].name)for r in rels]
-   self.assertEqual(body(obj),body(compiled['src/reconstructed/ParticleEmitter.cpp']))
-   self.assertTrue(compare(pe,obj,symbol,0x4b9dc0,49,ROOT/'src/reconstructed/ParticleEmitter.bindings.json')['strict_exact']);strict+=1
+   self.assertEqual(body(obj),body(compiled['src/krusty2/ParticleEmitter.cpp']))
+   self.assertTrue(compare(pe,obj,symbol,0x4b9dc0,49,ROOT/'src/krusty2/ParticleEmitter.bindings.json')['strict_exact']);strict+=1
    self.assertFalse(body(obj)[1]);self.assertFalse([s for s in obj.symbols if s.storage_class==2 and s.section_number==0])
    fixture='tests/fixtures/particle_emitter_position_compare.cpp';compile_source(fixture,'fixture')
    exe=out/'emitter.exe';link=find_child_ci(find_vc6_bin(vc),'link.exe');lib=find_child_ci(infer_vc98_root(vc),'lib')

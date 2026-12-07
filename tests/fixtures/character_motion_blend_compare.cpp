@@ -6,8 +6,8 @@
 #include <float.h>
 #include <math.h>
 #include <stddef.h>
-#include "motion/Motnctrl.h"
-#include "math/FastMath.h"
+#include "Motnctrl.h"
+#include "FastMath.h"
 void InitFastInvSqrtTable();
 extern unsigned char g_FastInvSqrtTable[128];
 // Validation-only zero-adjustment thiscall entry. The genuine virtual-base

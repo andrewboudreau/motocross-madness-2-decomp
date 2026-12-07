@@ -1,7 +1,7 @@
 """Private execution of complete Tick/calibration bodies with scripted clocks.
 
-Game::Tick lives in src/reconstructed/Game.cpp and HiResMeter::SetRenderContext in
-src/reconstructed/GUIManager.cpp; the fixture includes a validation unit extracted from
+Game::Tick lives in src/krusty2/Game.cpp and HiResMeter::SetRenderContext in
+src/krusty2/GUIManager.cpp; the fixture includes a validation unit extracted from
 both (tools/unit_source.py) so that it can reset Tick's private timer cache.
 """
 from __future__ import annotations
@@ -22,8 +22,8 @@ from mcm2tool.toolchain import find_child_ci, find_vc6_bin, infer_vc98_root
 from tools.unit_source import standalone_source
 
 ROOT = Path(__file__).resolve().parents[1]
-GAME = ROOT / 'src/reconstructed/Game.cpp'
-GUI = ROOT / 'src/reconstructed/GUIManager.cpp'
+GAME = ROOT / 'src/krusty2/Game.cpp'
+GUI = ROOT / 'src/krusty2/GUIManager.cpp'
 SYMBOLS = ('?Tick@Game@@UAEHXZ', '?SetRenderContext@HiResMeter@@UAEPAVGameObject@@PAX@Z')
 UNITS = (GAME, GUI)
 RANGES = {0x4685d0: 683, 0x488440: 196}
@@ -98,7 +98,7 @@ class GameTickBehaviorTests(unittest.TestCase):
                 result = subprocess.run([
                     sys.executable, str(ROOT / 'tools/compile.py'), str(source),
                     '-o', str(obj), '--vc6-root', str(compiler_root), '--profile', 'vc6_o2_mt',
-                    '--include', str(ROOT / 'src/krusty2'), '--include', str(ROOT / 'src/reconstructed'),
+                    '--include', str(ROOT / 'src/krusty2'),
                     '--include', str(output),
                 ], cwd=ROOT, capture_output=True, text=True, encoding='latin-1',
                     env={**os.environ, 'PYTHONPATH': str(ROOT)})

@@ -2,8 +2,8 @@
 #include <stdio.h>
 #include <string.h>
 #include <new>
-#include "../../src/reconstructed/TrackGame.h"
-#include "../../src/reconstructed/BackgroundImage.h"
+#include "../../src/krusty2/TrackGame.h"
+#include "../../src/krusty2/BackgroundImage.h"
 
 #define CHECK(name, condition) typedef char name[(condition) ? 1 : -1]
 CHECK(first_pointer, offsetof(MSZoneInterfaceBase, directPlay) == 0);

@@ -4,7 +4,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <float.h>
-#include "../../src/krusty2/broadphase/Quadtree.h"
+#include "../../src/krusty2/Quadtree.h"
 void* operator new(unsigned int,void* p){return p;}
 static BYTE referenceSpace[0x800000]={1};
 static BYTE* arena;

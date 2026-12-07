@@ -1,6 +1,6 @@
 """Inventory of what still keeps src/ from reading like original source.
 
-Counts, per tree (krusty2 / reconstructed / bringup) and per file:
+Counts, per tree (krusty2 / bringup) and per file:
   unnamed_fields   members named by offset: field_0x.., pad_0x.., x_0x.. (h_0xa4, n_0xe4, ...)
   unnamed_types    stand-in type names: Unknown*, *View, <Class>A<hex>, <Class>Q, *Global_<addr>, *_<addr>
   unnamed_funcs    UnknownVirtualSlotN / FUN_ / sub_ / Unknown* function names, Method_<addr>
@@ -32,7 +32,7 @@ STANDIN = re.compile(r'^(?:Unknown\w+|\w+View|[A-Z]\w*?A[0-9A-F]{2,4}|\w+Global_
 RTTI = {c['name'] for c in json.load(open(os.path.join(ROOT, 'analysis', 'rtti_classes.json')))}
 tot = collections.defaultdict(collections.Counter); per = {}
 defs = collections.defaultdict(list)
-for tree in ('krusty2', 'reconstructed', 'bringup'):
+for tree in ('krusty2', 'bringup'):
     for dp, dn, fn in os.walk(os.path.join(ROOT, 'src', tree)):
         for f in fn:
             if not f.endswith(('.cpp', '.h')): continue

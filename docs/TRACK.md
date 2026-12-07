@@ -4,7 +4,7 @@ The literal `__FILE__` `D:\aardvark\VC\krusty2\Track.cpp` (`0x0057508c`) is
 referenced by `0x00515e70`, `0x00515ed0`, `0x00516800`, `0x00516870`,
 `0x00516980`, `0x00517340`, `0x00517930` and `0x005179f0`. No RTTI names a
 class, so `Track` is a name inferred from the file only. Canonical source is
-`src/reconstructed/Track.h` / `Track.cpp`; every name is provisional.
+`src/krusty2/Track.h` / `Track.cpp`; every name is provisional.
 
 The Track.cpp range runs from `0x00515dc0` to `0x00518716`. The tyre code
 before it ends at `0x00515c90`. TrackOverlay's classes (InstrumentOverlay
@@ -167,12 +167,12 @@ points `edgeA` (+0x0c, mode 10 of `0x00518230`) and `edgeB` (+0x18, mode
 11); which edge is left
 is not settled. The renames changed no calibration bytes.
 
-Track's points are the shared `Vec3` (krusty2/math/Vec3.h); the former
+Track's points are the shared `Vec3` (krusty2/Vec3.h); the former
 `TrackVec3` was a plain three-float struct. A D3DVECTOR-shaped replacement
 compiles identically in every unit that includes Track.h, and the fold
 proof (126 units) changed only mangled names, goto-label counters and one
 debug `.file` chain index in BikeAI (Vec3.h is now first reached through
-Track.h's `../krusty2/math/Vec3.h`). SegmentDirection's difference is built
+Track.h's include of `Vec3.h`). SegmentDirection's difference is built
 with Vec3's constructor, which replaced a file-local `TrackVector`.
 
 ## Function names
@@ -185,7 +185,7 @@ Provisional names taken from the behaviour each function's comment records:
 lister `0x0051ffe0` is `TrackRecordDlg::ListHighScoreTracks`, exact in TrackRecord.cpp.
 The path and distance helpers `0x00517930`, `0x005179f0`, `0x00517da0`,
 `0x00517ea0`, `0x00518080`, `0x00518130` and `0x00518230` keep their address
-names because physics declarations (`src/krusty2/vehicle/KrustyBikeTypes.h`)
+names because physics declarations (`src/krusty2/KrustyBikeTypes.h`)
 call them. The file loader `0x00515ed0` is `LoadTrack`.
 
 ## Reproduce

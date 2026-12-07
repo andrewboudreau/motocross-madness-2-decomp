@@ -8,7 +8,7 @@
 #include "D3DIMSoulTree.h"
 #include "SoultreeMaterial.h"
 #include "SelectGamePicProcs.h"
-#include "../krusty2/motion/D3DIMSoultreeCharacter.h"
+#include "D3DIMSoultreeCharacter.h"
 typedef char Layout[(sizeof(D3DIMSoultreeObject) == 0x2d8 &&
                      offsetof(D3DIMSoultreeObject, materialTable) == 0x290 &&
                      offsetof(D3DIMSoultreeObject, materialCount) == 0x294 &&

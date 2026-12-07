@@ -20,21 +20,21 @@ from test_edit_box_on_char import extract
 from tools.unit_source import function_definition, include_lines
 import test_eco_quadtree_connections as views
 ROOT = Path(__file__).resolve().parents[1]
-CANONICAL = 'src/krusty2/motion/Motnctrl.cpp'
-BINDINGS = 'src/krusty2/motion/Motnctrl.bindings.json'
+CANONICAL = 'src/krusty2/Motnctrl.cpp'
+BINDINGS = 'src/krusty2/Motnctrl.bindings.json'
 AGGREGATE = CANONICAL
 POSE_MARKERS = ('inline void ClampFloat(', 'inline float InterpolatedLengthSquared(',
                 'inline Vec3 InterpolatedUnitVector(')
 SYMBOL = '?ApplyMotionBlendAtPhase@Character@@QAEXHHMM@Z'
 INTERPOLATE = '?InterpolatePose@@YAXPAUCharacterPose@@00M@Z'
-FILENAMES = ('src/krusty2/vehicle/Bike.cpp', 'src/krusty2/vehicle/KrustyBike.cpp', AGGREGATE)
+FILENAMES = ('src/krusty2/Bike.cpp', 'src/krusty2/KrustyBike.cpp', AGGREGATE)
 
 
 def pose_helper_source():
     """InterpolatePose (0x4a8470) and its inline helpers, extracted from the canonical unit for
     console harnesses: the whole unit cannot link there (its initialisers need the game allocator)."""
     text = (ROOT/CANONICAL).read_text()
-    return ('#include "motion/Motnctrl.h"\n'+'\n'.join(extract(text, marker) for marker in POSE_MARKERS)
+    return ('#include "Motnctrl.h"\n'+'\n'.join(extract(text, marker) for marker in POSE_MARKERS)
             +'\n'+function_definition(text, 'InterpolatePose')+'\n')
 
 
@@ -43,7 +43,7 @@ def blend_source():
     unit with the two includes they need (the shape of the retired sample
     samples/physics/motion/CharacterMotionBlend.cpp), for the console harness."""
     text = (ROOT/CANONICAL).read_text()
-    return ('#include "motion/Motnctrl.h"\n#include "math/FloatToIntFistp.h"\n\n'
+    return ('#include "Motnctrl.h"\n#include "FloatToIntFistp.h"\n\n'
             'void InterpolatePose(CharacterPose*, CharacterPose*, CharacterPose*, float);\n\n'
             + extract(text, 'static inline void BlendFirst(') + '\n\n'
             + function_definition(text, 'Character::ApplyMotionBlendAtPhase') + '\n')
@@ -148,7 +148,6 @@ class CharacterMotionBlendTests(unittest.TestCase):
                 obj = output/(name+'.obj')
                 run = subprocess.run([sys.executable, str(ROOT/'tools/compile.py'), str(source), '-o', str(obj),
                     '--vc6-root', str(compiler), '--profile', 'vc6_o2_mt', '--include', str(ROOT/'src/krusty2'),
-                    '--include', str(ROOT/'src/krusty2/vehicle'),
                     *[item for flag in flags for item in ('--extra', flag)]], capture_output=True, text=True, encoding='latin1',
                     env={**os.environ, 'PYTHONPATH': str(ROOT)})
                 self.assertEqual(run.returncode, 0, run.stdout+run.stderr)
@@ -166,15 +165,15 @@ class CharacterMotionBlendTests(unittest.TestCase):
             helper.write_text(pose_helper_source())
             compile_file(helper, 'pose')
             compile_file(CANONICAL, 'canonical')
-            compile_file('src/reconstructed/FastMath.cpp', 'fast')
-            compile_file('src/reconstructed/VectorCalls.cpp', 'vectors')
-            compile_file('src/reconstructed/Math3D.cpp', 'math')
-            compile_file('src/reconstructed/CrossProduct.cpp', 'cross')
+            compile_file('src/krusty2/FastMath.cpp', 'fast')
+            compile_file('src/krusty2/VectorCalls.cpp', 'vectors')
+            compile_file('src/krusty2/Math3D.cpp', 'math')
+            compile_file('src/krusty2/CrossProduct.cpp', 'cross')
             compile_file('tests/fixtures/character_motion_blend_compare.cpp', 'fixture', ('/Od', '/Op'))
             # BlendFirst is inlined into the method, as retail expands the first interpolation in place.
             self.assertEqual(complete(candidate, SYMBOL)[1], 988)
             self.assertFalse([symbol for symbol in candidate.symbols if symbol.name.startswith('?BlendFirst@@')])
-            # FloatToIntFistp (src/krusty2/math/FloatToIntFistp.h) expands retail's two inline
+            # FloatToIntFistp (src/krusty2/FloatToIntFistp.h) expands retail's two inline
             # fistp conversions in place; no conversion helper or __ftol remains.
             self.assertFalse([symbol for symbol in candidate.symbols
                               if 'FloatToInt' in symbol.name or symbol.name == '__ftol'])
@@ -198,8 +197,8 @@ class CharacterMotionBlendTests(unittest.TestCase):
             self.assertEqual(complete(objects['pose'], INTERPOLATE), complete(objects['canonical'], INTERPOLATE))
             strict = 0
             for name, symbol, va, extent, binding in (
-                ('pose', INTERPOLATE, 0x4a8470, 1205, 'src/krusty2/motion/Motnctrl.bindings.json'),
-                ('canonical', INTERPOLATE, 0x4a8470, 1205, 'src/krusty2/motion/Motnctrl.bindings.json'),
+                ('pose', INTERPOLATE, 0x4a8470, 1205, 'src/krusty2/Motnctrl.bindings.json'),
+                ('canonical', INTERPOLATE, 0x4a8470, 1205, 'src/krusty2/Motnctrl.bindings.json'),
                 ('pose', '??0Vec3@@QAE@MMM@Z', 0x404e60, 25, None),
                 ('pose', '??H@YA?AUVec3@@ABU0@0@Z', 0x421cb0, 69, None),
                 ('pose', '??D@YA?AUVec3@@ABU0@M@Z', 0x5015b0, 69, None),
@@ -209,9 +208,9 @@ class CharacterMotionBlendTests(unittest.TestCase):
                 ('vectors', '?Vec3ScaleCall@@', 0x5015b0, 69, None),
                 ('vectors', '?Vec3DotCall@@', 0x40ae30, 29, None),
                 ('cross', '?CrossProductCall@@', 0x515600, 91, None),
-                ('math', '?Vec3Normalize@@', 0x5087b0, 150, 'src/reconstructed/Math3D.bindings.json'),
-                ('fast', '?FastInvSqrt@@', 0x460c00, 107, 'src/reconstructed/FastMath.bindings.json'),
-                ('fast', '?InitFastInvSqrtTable@@', 0x460bb0, 74, 'src/reconstructed/FastMath.bindings.json'),
+                ('math', '?Vec3Normalize@@', 0x5087b0, 150, 'src/krusty2/Math3D.bindings.json'),
+                ('fast', '?FastInvSqrt@@', 0x460c00, 107, 'src/krusty2/FastMath.bindings.json'),
+                ('fast', '?InitFastInvSqrtTable@@', 0x460bb0, 74, 'src/krusty2/FastMath.bindings.json'),
             ):
                 report = compare(pe, objects[name], symbol, va, extent, ROOT/(binding or BINDINGS))
                 self.assertTrue(report.get('strict_exact'), report)

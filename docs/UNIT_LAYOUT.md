@@ -8,7 +8,7 @@ addresses, and compares the result with the retail range, fill bytes included.
 
 ```bash
 export VC6_ROOT=... MCM2_EXE=work/game/mcm2.exe PYTHONPATH=.
-python tools/unit_layout.py --source src/reconstructed/ArcadeObject.cpp \
+python tools/unit_layout.py --source src/krusty2/ArcadeObject.cpp \
     --start auto --text-x-start auto --xdata-start auto
 python -m unittest discover -s tests -p test_unit_layout.py
 ```
@@ -124,7 +124,7 @@ The module docstring lists the finding kinds.
 ```bash
 export VC6_ROOT=... MCM2_EXE=work/game/mcm2.exe PYTHONPATH=.
 python tools/unit_layout_sweep.py --vc6-root "$VC6_ROOT" --exe "$MCM2_EXE"
-python tools/unit_layout_sweep.py --source src/reconstructed/KeyboardHook.cpp
+python tools/unit_layout_sweep.py --source src/krusty2/KeyboardHook.cpp
 python -m unittest discover -s tests -p "test_unit_layout*.py"
 ```
 
@@ -285,13 +285,13 @@ exact (2026-11-12 sweep):
 | `ResourceManager.cpp` | `0x004e9030..0x004e9360` | `AddArchive`, not exact, in the unit |
 
 `FileStream.cpp` left this list on 2026-11-13: `CheckHeader` (`0x00460db0`) is
-now strict exact in `src/reconstructed/FileStream.cpp`. `DebugOverlay.cpp` left it
+now strict exact in `src/krusty2/FileStream.cpp`. `DebugOverlay.cpp` left it
 on 2026-11-28: `LoadFont` (`0x00447a00`) is strict exact and the sweep lays
 the unit out identical.
 
 In the other 24 units with `gap_missing`, the only strict-exact owners in a
 gap are the `BikeRace` vector helpers and `Vehicle` slots 78 and 79
-(`src/reconstructed/VehicleMethods.cpp`, at `0x00492220`/`0x00492270` inside
+(`src/krusty2/VehicleMethods.cpp`, at `0x00492220`/`0x00492270` inside
 `KrustyBike.cpp`). `KrustyBike.cpp` also has near-miss gaps, `order` and
 `unregistered` findings, so moving the two slots would not make it identical.
 

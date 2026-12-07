@@ -4,7 +4,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include "../../src/reconstructed/TrackGame.h"
+#include "../../src/krusty2/TrackGame.h"
 static unsigned char referenceSpace[0x800000];
 static unsigned char gameStorage[2][sizeof(TrackGame)],modeStorage[sizeof(TrackGameMode)];
 TrackGame* g_TrackGame;

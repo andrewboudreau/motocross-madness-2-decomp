@@ -4,7 +4,7 @@
 places its sphere, capsule or hull shape at the quantized vegetation position.
 The complete retail method is **0x4570a0, 386 bytes**. The unchanged readable
 candidate emits **384 bytes with 103 resolved matching positions** and remains
-in `src/reconstructed/EcoSystem.cpp` with a `// Not exact` status comment.
+in `src/krusty2/EcoSystem.cpp` with a `// Not exact` status comment.
 It lies between the unit's `__FILE__` loads at 0x456aa8 and 0x4573a8 (strong
 inference of EcoSystem.cpp ownership). Original source types and semantic
 field names are not established by this extraction.
@@ -169,7 +169,7 @@ pins normalize only independently enumerated checkout-local diagnostic filenames
 ## Functional build review
 
 The candidate was admitted as reviewed nonexact in `config/game_build.json`
-while it lived in a sample; it now builds as part of `src/reconstructed/EcoSystem.cpp`,
+while it lived in a sample; it now builds as part of `src/krusty2/EcoSystem.cpp`,
 and the focused test extracts it from that unit. The history below describes the
 sample-era build.
 Real game build `build-9s7mr4ai` compiles all 264 translation units and removes

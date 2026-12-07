@@ -231,10 +231,10 @@ The creator model gives a constraint, not an owner.
 export PYTHONPATH=. MSYS_NO_PATHCONV=1
 python work/pch/run_cases.py work/pch/exp13.py          # creator vs /YX drip, .bss
 python work/pch/run_cases.py work/pch/exp11.py          # /Yu registration timing
-python work/pch/realunit.py src/reconstructed/EcoSystem.cpp   # A/B/C/D variants
-python work/pch/calib.py src/reconstructed/EcoSystem.cpp 320  # retail split
-python work/pch/calib.py src/reconstructed/gameui.cpp 348
-python work/pch/calib.py src/reconstructed/SceneManager.cpp 238
+python work/pch/realunit.py src/krusty2/EcoSystem.cpp   # A/B/C/D variants
+python work/pch/calib.py src/krusty2/EcoSystem.cpp 320  # retail split
+python work/pch/calib.py src/krusty2/gameui.cpp 348
+python work/pch/calib.py src/krusty2/SceneManager.cpp 238
 git apply work/pch/build_game_yx.patch && MCM2_PCH_EXPERIMENT=yx python tools/build_game.py -j 3
 python work/pch/compare_builds.py work/game-build/<base> work/game-build/<yx>
 python tools/linked_accuracy.py --retail "$MCM2_EXE" --build work/game-build/<yx> --strict --out work/pch/la-yx

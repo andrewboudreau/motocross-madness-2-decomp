@@ -20,8 +20,8 @@ import test_eco_quadtree_connections as views
 ROOT = Path(__file__).resolve().parents[1]
 GETTER = '?IsDeviceSubtype@InputDevice@@QAEHH@Z'
 OLD = '?Method_004897E0@VehicleAxisSource@@QAEHH@Z'
-VEHICLE = 'src/krusty2/vehicle/Vehicle.cpp'
-PROVIDER = 'src/reconstructed/InputDevice.cpp'
+VEHICLE = 'src/krusty2/Vehicle.cpp'
+PROVIDER = 'src/krusty2/InputDevice.cpp'
 
 
 @unittest.skipUnless(os.name == 'nt' and os.environ.get('VC6_ROOT') and os.environ.get('MCM2_EXE'),
@@ -48,7 +48,7 @@ class VehicleInputSubtypeTests(unittest.TestCase):
                 obj = out/('%d.obj' % len(compiled))
                 run = subprocess.run([sys.executable, str(ROOT/'tools/compile.py'), str(path), '-o', str(obj),
                     '--vc6-root', str(compiler), '--profile', 'vc6_o2_mt',
-                    '--include', str(ROOT/'src/krusty2'), '--include', str(ROOT/'src/reconstructed')],
+                    '--include', str(ROOT/'src/krusty2')],
                     capture_output=True, text=True, encoding='latin1', env={**os.environ, 'PYTHONPATH': str(ROOT)})
                 self.assertEqual(run.returncode, 0, run.stdout+run.stderr)
                 compiled[source], paths[source] = CoffObject(obj), obj
@@ -141,7 +141,7 @@ class VehicleInputSubtypeTests(unittest.TestCase):
                 self.assertTrue(any(b.name=='InputDevice' and b.mdisp==0 and b.pdisp==-1
                                     for b in classes[row['name']].bases))
             layout = out/'layout.cpp'
-            layout.write_text('#include "vehicle/Vehicle.h"\n#include "InputDevice.h"\n'
+            layout.write_text('#include "Vehicle.h"\n#include "InputDevice.h"\n'
                 '#include "ControlInterface.h"\n#include <stddef.h>\n'
                 'typedef char L[(offsetof(VehicleAxis,axisSource)==0 && '
                 'offsetof(ControlBinding,owner)==0 && offsetof(VehicleAxis,axisValue)==0x24 && '

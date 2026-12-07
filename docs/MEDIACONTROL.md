@@ -1,7 +1,7 @@
 # MediaControl and MovingPart
 
-Canonical reconstruction: `src/reconstructed/MediaControl.*` and
-`src/reconstructed/MovingPart.*`. The gap is `0x004a2350..0x004a2ac0`,
+Canonical reconstruction: `src/krusty2/MediaControl.*` and
+`src/krusty2/MovingPart.*`. The gap is `0x004a2350..0x004a2ac0`,
 between the Math3D vector set (`.CRT$XCU` 179-182, `0x004a2210..0x004a2340`)
 and the allocation accounting unit (`0x004a2ac0`). No `__FILE__` literal
 reaches it, so every file name is ours (tier 3).
@@ -15,7 +15,7 @@ reaches it, so every file name is ours (tier 3).
   copies the node's local matrix to `+0` (`0x004fca60`), and stores the
   node at `+0x40`, its third argument at `+0x44` and zero at `+0x48`.
   MovingPart is the non-polymorphic base of Tire (mdisp `0x17c`) and of the
-  Shock family (mdisp 4); see `src/krusty2/tire/Tire.h`.
+  Shock family (mdisp 4); see `src/krusty2/Tire.h`.
 - Open: whether these two belong to the Math3D unit before them, to
   MediaControl's unit, or to a unit of their own. Nothing calls across the
   boundaries.
@@ -89,7 +89,7 @@ QueryInterface's `jne failed` test leaves there.
 ## Reproduce
 
 ```bash
-python3 tools/compile.py --compiler vc6 --vc6-root "$VC6_ROOT" src/reconstructed/MovingPart.cpp -o work/MovingPart.obj
-python3 tools/match.py --exe "$MCM2_EXE" --target-va 0x004a23a0 --target-size 48 --obj work/MovingPart.obj --symbol '??0MovingPart' --bindings src/reconstructed/MovingPart.bindings.json
+python3 tools/compile.py --compiler vc6 --vc6-root "$VC6_ROOT" src/krusty2/MovingPart.cpp -o work/MovingPart.obj
+python3 tools/match.py --exe "$MCM2_EXE" --target-va 0x004a23a0 --target-size 48 --obj work/MovingPart.obj --symbol '??0MovingPart' --bindings src/krusty2/MovingPart.bindings.json
 python3 tools/run_calibration.py --exe "$MCM2_EXE" --compiler vc6 --vc6-root "$VC6_ROOT"
 ```

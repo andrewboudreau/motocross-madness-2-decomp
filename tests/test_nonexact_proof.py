@@ -26,7 +26,7 @@ HAVE_UNICORN = importlib.util.find_spec('unicorn') is not None
 FAKE_CASE = '''\
 RETAIL_VA = 0x00401000
 SYMBOL = '?Fake@@YAHH@Z'
-SOURCE = 'src/reconstructed/Fake.cpp'
+SOURCE = 'src/krusty2/Fake.cpp'
 PREFER_OBJECT = {'?Helper@@YAHH@Z'}
 FPCWS = (0x027f,)   # integer only
 PROBES = {0x00401010: 'loop'}
@@ -48,7 +48,7 @@ def row(va, symbol='?F@@YAXXZ', score=0.5, size=100, obj='F.obj', via=()):
             'score': score, 'via': list(via)}
 
 
-def info(name, va, symbol='?F@@YAXXZ', source='src/reconstructed/F.cpp', prefer=(), fpcws=None, note=''):
+def info(name, va, symbol='?F@@YAXXZ', source='src/krusty2/F.cpp', prefer=(), fpcws=None, note=''):
     return proof.CaseInfo(name, f'{name}.py', va, symbol, source, tuple(prefer), fpcws, note, {})
 
 

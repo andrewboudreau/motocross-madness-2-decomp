@@ -1,8 +1,8 @@
 // Physics caller view: this TU intentionally does not import the rendering view.
-#include "vehicle/KrustyBike.h"
-#include "soultree/SoultreePhysicsObject.h"
-#include "../../src/reconstructed/GhostModCore.h"
-#include "../../src/reconstructed/MorphBastardModifierCore.h"
+#include "KrustyBike.h"
+#include "SoultreePhysicsObject.h"
+#include "../../src/krusty2/GhostModCore.h"
+#include "../../src/krusty2/MorphBastardModifierCore.h"
 
 typedef char GhostAllocation[(sizeof(GhostMod1) == 0x48) ? 1 : -1];
 typedef char MorphAllocation[(sizeof(MorphBastardModifier) == 0x58) ? 1 : -1];

@@ -7,11 +7,11 @@
 #include <stddef.h>
 #include <float.h>
 #include <new>
-#include "../../src/reconstructed/GUIManager.h"
-#include "../../src/reconstructed/TrackGame.h"
-#include "../../src/reconstructed/Net.h"
-#include "../../src/reconstructed/PCJoystickDevice.h"
-#include "../../src/reconstructed/DebugAlloc.h"
+#include "../../src/krusty2/GUIManager.h"
+#include "../../src/krusty2/TrackGame.h"
+#include "../../src/krusty2/Net.h"
+#include "../../src/krusty2/PCJoystickDevice.h"
+#include "../../src/krusty2/DebugAlloc.h"
 extern "C" void __cdecl __CxxFrameHandler();
 // Initialized storage reserves the mapped reference interval before the large
 // BSS snapshot arrays; this contains no game instructions or copied data.

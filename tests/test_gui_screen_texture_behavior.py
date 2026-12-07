@@ -57,16 +57,16 @@ class GuiScreenTextureBehaviorTests(unittest.TestCase):
    # The grab lives in GUIManager.cpp; the oracle links a validation unit of the
    # same name holding only its definition (tools/unit_source.py).
    unit=output/'GUIManager.cpp'
-   unit.write_text(standalone_source(ROOT/'src/reconstructed/GUIManager.cpp',['GUIManager::CopyScreenToTexture']),encoding='latin-1')
+   unit.write_text(standalone_source(ROOT/'src/krusty2/GUIManager.cpp',['GUIManager::CopyScreenToTexture']),encoding='latin-1')
    candidate_path,candidate=compile_source(str(unit),'candidate')
    fixture_path,_=compile_source('tests/fixtures/gui_screen_texture_compare.cpp','fixture')
-   _,aggregate=compile_source('src/reconstructed/GUIManager.cpp','aggregate')
+   _,aggregate=compile_source('src/krusty2/GUIManager.cpp','aggregate')
    self.assertEqual(candidate.find_symbol(SYMBOL).function_size,888)
    self.assertEqual({s.name for s in candidate.symbols if s.storage_class==2 and s.section_number>0 and s.type==0x20},{SYMBOL})
    self.assertEqual({s.name for s in candidate.symbols if s.storage_class==2 and s.section_number==0},IMPORTS)
    self.assertFalse(any(s.name.startswith('.CRT') for s in candidate.sections))
    for coff in (candidate,aggregate):
-    report=compare(image,coff,SYMBOL,0x486170,896,ROOT/'src/reconstructed/GUIManager.bindings.json')
+    report=compare(image,coff,SYMBOL,0x486170,896,ROOT/'src/krusty2/GUIManager.bindings.json')
     self.assertFalse(report['strict_exact']);self.assertEqual(report['strict_match']['matching_positions'],284)
    def normalized(coff):
     symbol=coff.find_symbol(SYMBOL);body,size,relocs=coff.symbol_extent(symbol);rows=[]

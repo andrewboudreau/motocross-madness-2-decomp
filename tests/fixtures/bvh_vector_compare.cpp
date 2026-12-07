@@ -6,8 +6,8 @@
 #include <stdlib.h>
 #include <string.h>
 #include <stddef.h>
-#include "bvh/BoundingBoxTreeQuery.h"
-#include "collision/CollisionPoint.h"
+#include "BoundingBoxTreeQuery.h"
+#include "CollisionPoint.h"
 
 void InitFastSqrtTable();
 

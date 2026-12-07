@@ -3,7 +3,7 @@
 RTTI: `PCGame : Game` (vtable `0x00555e50`, 38 slots; `TrackGame : PCGame`
 derives from it). The literal `__FILE__` `D:\aardvark\VC\krusty2\PCGame.cpp`
 (slot 31) names the translation unit. Canonical source is
-`src/reconstructed/PCGame.h` / `PCGame.cpp`. Names are provisional.
+`src/krusty2/PCGame.h` / `PCGame.cpp`. Names are provisional.
 
 PCGame is the Windows layer. It holds:
 - the Direct3D device GUID (+0x2f8);

@@ -11,10 +11,10 @@ from mcm2tool.toolchain import find_child_ci,find_vc6_bin,infer_vc98_root
 from tools.match import compare
 ROOT=Path(__file__).resolve().parents[1]
 FILENAMES=(
- 'src/reconstructed/TextureCache.cpp',
- 'src/reconstructed/SceneManager.cpp',
- 'src/reconstructed/ProCircuitProcs.cpp',
- 'src/reconstructed/ContainerList.h',
+ 'src/krusty2/TextureCache.cpp',
+ 'src/krusty2/SceneManager.cpp',
+ 'src/krusty2/ProCircuitProcs.cpp',
+ 'src/krusty2/ContainerList.h',
 )
 OBJECTS=FILENAMES[:3]  # whole objects pinned in tests/pins.json as texture_history_timer:SOURCE
 @unittest.skipUnless(os.name=='nt' and os.environ.get('VC6_ROOT') and os.environ.get('MCM2_EXE'),'authentic VC6/private retail required')
@@ -23,12 +23,12 @@ class TextureHistoryTimerTests(unittest.TestCase):
   with tempfile.TemporaryDirectory(prefix='mcm2-texture-timer-') as directory:
    R=T=ROOT;P=Path(directory);VC=Path(os.environ['VC6_ROOT'])
    self.assertEqual(hashlib.sha256(Path(os.environ['MCM2_EXE']).read_bytes()).hexdigest(),'31fde4cc686a5ee89ef9095b90235325b195596867ecacefe511263e1509b874')
-   clock=extract((R/'src/reconstructed/PCGame.cpp').read_text(),'unsigned int ReadClock()')
+   clock=extract((R/'src/krusty2/PCGame.cpp').read_text(),'unsigned int ReadClock()')
    (P/'clock.cpp').write_text('#include <windows.h>\n#include <mmsystem.h>\n'+clock+'\n')
-   items=[('peak',R/'src/reconstructed/PeakHold.cpp'),('pcgame',R/'src/reconstructed/PCGame.cpp'),('clock',P/'clock.cpp'),('fixture',R/'tests/fixtures/texture_history_timer.cpp'),('managed',R/'src/reconstructed/TextureCache.cpp'),('manager',R/'src/reconstructed/TextureMapManager.cpp')];objects={}
+   items=[('peak',R/'src/krusty2/PeakHold.cpp'),('pcgame',R/'src/krusty2/PCGame.cpp'),('clock',P/'clock.cpp'),('fixture',R/'tests/fixtures/texture_history_timer.cpp'),('managed',R/'src/krusty2/TextureCache.cpp'),('manager',R/'src/krusty2/TextureMapManager.cpp')];objects={}
    for name,source in items:
     cmd=[sys.executable,str(R/'tools/compile.py'),str(source),'-o',str(P/(name+'-native.obj')),'--vc6-root',str(VC),'--profile','vc6_o2_mt']
-    if name=='fixture':cmd+=['--include',str(T/'src/reconstructed'),'--extra','/Od']
+    if name=='fixture':cmd+=['--include',str(T/'src/krusty2'),'--extra','/Od']
     result=subprocess.run(cmd,capture_output=True,text=True,encoding='latin1',env={**os.environ,'PYTHONPATH':str(ROOT)});(P/(name+'-native.log')).write_text(result.stdout+result.stderr);assert result.returncode==0,result.stdout+result.stderr;objects[name]=CoffObject(P/(name+'-native.obj'))
    image=PEImage(Path(os.environ['MCM2_EXE']));proofs=[]
    import capstone
@@ -49,7 +49,7 @@ class TextureHistoryTimerTests(unittest.TestCase):
    col=struct.unpack('<I',image.bytes_at_va(0x5583bc,4))[0]
    words=struct.unpack('<5I',image.bytes_at_va(col,20));self.assertEqual(words[1],0)
    self.assertEqual(image.bytes_at_va(words[3]+8,80).split(b'\0')[0],b'.?AVManagedTextureGroup@@')
-   for name,symbol,va,size,binding in [('peak','??0PeakHold',0x4cb670,30,R/'src/reconstructed/PeakHold.bindings.json'),('peak','?Peak@PeakHold',0x4cb690,28,R/'src/reconstructed/PeakHold.bindings.json'),('peak','?Record@PeakHold',0x4cb6b0,43,R/'src/reconstructed/PeakHold.bindings.json'),('pcgame','?ReadClock@@YAIXZ',0x4bfa80,29,R/'src/reconstructed/PCGame.bindings.json'),('clock','?ReadClock@@YAIXZ',0x4bfa80,29,R/'src/reconstructed/PCGame.bindings.json'),('managed','??0ManagedTextureGroup',0x50bed0,996,R/'src/reconstructed/TextureCache.bindings.json'),('manager','?CreateGroup@TextureMapManager',0x511180,264,R/'src/reconstructed/TextureMapManager.bindings.json')]:
+   for name,symbol,va,size,binding in [('peak','??0PeakHold',0x4cb670,30,R/'src/krusty2/PeakHold.bindings.json'),('peak','?Peak@PeakHold',0x4cb690,28,R/'src/krusty2/PeakHold.bindings.json'),('peak','?Record@PeakHold',0x4cb6b0,43,R/'src/krusty2/PeakHold.bindings.json'),('pcgame','?ReadClock@@YAIXZ',0x4bfa80,29,R/'src/krusty2/PCGame.bindings.json'),('clock','?ReadClock@@YAIXZ',0x4bfa80,29,R/'src/krusty2/PCGame.bindings.json'),('managed','??0ManagedTextureGroup',0x50bed0,996,R/'src/krusty2/TextureCache.bindings.json'),('manager','?CreateGroup@TextureMapManager',0x511180,264,R/'src/krusty2/TextureMapManager.bindings.json')]:
     proof=compare(image,objects[name],symbol,va,size,binding);assert proof['strict_exact'],proof;proofs.append(dict(object=name,symbol=symbol,va=hex(va),size=size,strict=True))
    def function(obj,symbol):
     s=obj.find_symbol(symbol);raw,size,rels=obj.symbol_extent(s);return raw.hex(),[(r.virtual_address-s.value,r.type,obj.symbol_by_index[r.symbol_index].name)for r in rels]

@@ -14,13 +14,13 @@
     "?g_UnknownGlobal575a98@@3PAVOverlayVisibilityClipperView@@A": "?g_visibilityClipper@@3PAVVisibilityClipper@@A"
   },
   "pointer_imports": {
-    "src/reconstructed/cubedraw.cpp": 3,
-    "src/reconstructed/FollowCam.cpp": 1,
-    "src/reconstructed/TrackOverlay.cpp": 1,
-    "src/reconstructed/EcoSystem.cpp": 1,
-    "src/reconstructed/Griddraw.cpp": 3,
-    "src/krusty2/shadow/D3DIMSoultreeShadow.cpp": 2,
-    "src/krusty2/visibility/VisibilityQuadTree.cpp": 32,
-    "src/krusty2/broadphase/Terrain.cpp": 0
+    "src/krusty2/cubedraw.cpp": 3,
+    "src/krusty2/FollowCam.cpp": 1,
+    "src/krusty2/TrackOverlay.cpp": 1,
+    "src/krusty2/EcoSystem.cpp": 1,
+    "src/krusty2/Griddraw.cpp": 3,
+    "src/krusty2/D3DIMSoultreeShadow.cpp": 2,
+    "src/krusty2/VisibilityQuadTree.cpp": 32,
+    "src/krusty2/Terrain.cpp": 0
   }
 }

@@ -6,6 +6,6 @@
     "?Print@KbOverlay@@QAAXHPBDZZ": "?Print@DebugOverlay@@QAAXHPBDZZ"
   },
   "objects": [
-    "src/krusty2/vehicle/KrustyBike.cpp"
+    "src/krusty2/KrustyBike.cpp"
   ]
 }

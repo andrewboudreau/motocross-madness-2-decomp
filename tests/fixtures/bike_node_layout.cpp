@@ -1,4 +1,4 @@
-#include "../../src/krusty2/vehicle/Bike.h"
+#include "../../src/krusty2/Bike.h"
 #include <stddef.h>
 
 typedef char CanonicalModelOffset[offsetof(D3DIMSoultreeCharacter, modelNode) == 0x1a0 ? 1 : -1];

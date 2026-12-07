@@ -1,6 +1,6 @@
 // Readerless kVec3 set .CRT$XCU 6-9 at 0x00404e80..0x00404fc0 (globals
 // 0x00577818..0x00577854). Any translation unit that includes the shared
-// math header (src/krusty2/math/Math3D.h) gets this set whether or not it
+// math header (src/krusty2/Math3D.h) gets this set whether or not it
 // reads the constants; nothing in .text reads these copies, so the unit is
 // bounded only by link order (after AuralScape.cpp, before Bike.cpp;
 // BackgroundImage.cpp and BaseObject.cpp are the known units in that span).
@@ -11,7 +11,7 @@
 // BackgroundImage.cpp's tail (0x00404df0, itself placed by position) and
 // BaseObject.cpp (0x00405120), and either unit could close or open with it.
 // No reader, literal or .CRT$XCU neighbour decides (docs/UNATTRIBUTED.md).
-#include "../../src/reconstructed/MatrixUtil.h"
+#include "../../src/krusty2/MatrixUtil.h"
 
 static const Vector3 kVec3Zero = Vector3(0.0f, 0.0f, 0.0f);   // 0x00577828, $E 0x00404e80
 static const Vector3 kVec3XAxis = Vector3(1.0f, 0.0f, 0.0f);  // 0x00577838, $E 0x00404ed0

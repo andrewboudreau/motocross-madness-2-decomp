@@ -34,7 +34,6 @@ class TrackGameGlobalTests(unittest.TestCase):
                     '-o', str(obj), '--vc6-root', str(compiler_root),
                     '--profile', 'vc6_o2_mt',
                     '--include', str(ROOT / 'src/krusty2'),
-                    '--include', str(ROOT / 'src/reconstructed'),
                 ], cwd=ROOT, capture_output=True, text=True, encoding='latin-1',
                     env={**os.environ, 'PYTHONPATH': str(ROOT)})
                 self.assertEqual(result.returncode, 0, result.stdout + result.stderr)

@@ -16,10 +16,10 @@ from mcm2tool.toolchain import find_child_ci,find_vc6_bin,infer_vc98_root
 from tools.match import compare
 from tools.run_calibration import CASES
 ROOT=Path(__file__).resolve().parents[1]
-SOURCES=('src/reconstructed/EcoSystem.cpp',
-         'src/krusty2/broadphase/Quadtree.cpp','src/krusty2/visibility/VisibilityQuadTree.cpp')
+SOURCES=('src/krusty2/EcoSystem.cpp',
+         'src/krusty2/Quadtree.cpp','src/krusty2/VisibilityQuadTree.cpp')
 FILENAMES=SOURCES
-ALLOCATOR='src/reconstructed/BlockAllocator.cpp'
+ALLOCATOR='src/krusty2/BlockAllocator.cpp'
 INSERT='?Insert@QuadTree@@QAEXPAVQuadTreeObject@@IMM@Z'
 
 def whole_object(obj, roots=(ROOT,)):
@@ -160,7 +160,7 @@ class EcoQuadTreeConnectionsTests(unittest.TestCase):
             self.assertEqual(len(cases),121)
             for source,symbol,va,size,bindings in cases:
                 self.assertTrue(compare(image,objects[source],symbol,va,size,bindings)['strict_exact'],(source,symbol))
-            result=compare(image,objects[SOURCES[1]],INSERT,0x4dcac0,627,ROOT/'src/krusty2/broadphase/Quadtree.bindings.json')
+            result=compare(image,objects[SOURCES[1]],INSERT,0x4dcac0,627,ROOT/'src/krusty2/Quadtree.bindings.json')
             self.assertEqual((result['candidate_size'],result['strict_exact'],result['strict_match']['matching_positions']),(627,False,620))
             self.assertEqual([m['offset']for m in result['strict_match']['mismatches']],[99,103,513,515,517,519,521])
             inventory=[]
@@ -176,7 +176,7 @@ class EcoQuadTreeConnectionsTests(unittest.TestCase):
                         inventory.append([source,s.name,name,r.virtual_address-s.value,r.type])
             self.assertEqual(sorted(inventory),sorted(pins['inventory']))
             layout=output/'layout.cpp'
-            layout.write_text('#include "'+(ROOT/'src/krusty2/broadphase/Quadtree.h').as_posix()+'"\n#include <stddef.h>\n'+''.join(
+            layout.write_text('#include "'+(ROOT/'src/krusty2/Quadtree.h').as_posix()+'"\n#include <stddef.h>\n'+''.join(
                 f'typedef char A{i}[({condition})?1:-1];\n'for i,condition in enumerate([
                     'sizeof(QuadTree)==0x874','sizeof(QuadTreeNode)==20','sizeof(QuadTreeItemLink)==20','sizeof(BlockAllocator)==40',
                     'offsetof(QuadTreeObject,queryStamp)==4','offsetof(QuadTreeObject,sortKey)==6','offsetof(QuadTreeObject,objectTypeId)==8',
@@ -187,7 +187,7 @@ class EcoQuadTreeConnectionsTests(unittest.TestCase):
                     'sizeof(void(QuadTree::*)(QuadTreeObject*,unsigned int,float,float))==4'])))
             compile_source(layout,'layout')
             eco_layout=output/'eco_layout.cpp'
-            eco_layout.write_text('#include "'+(ROOT/'src/reconstructed/EcoSystem.h').as_posix()+'"\n#include <stddef.h>\n'+''.join(
+            eco_layout.write_text('#include "'+(ROOT/'src/krusty2/EcoSystem.h').as_posix()+'"\n#include <stddef.h>\n'+''.join(
                 f'typedef char B{i}[({condition})?1:-1];\n'for i,condition in enumerate([
                     'sizeof(Vegetation)==28','sizeof(QuadTreeObject)==12',
                     'offsetof(Vegetation,queryStamp)==4','offsetof(Vegetation,sortKey)==6',

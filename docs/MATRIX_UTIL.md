@@ -1,7 +1,7 @@
 # Matrix and vector helpers (0x004a10e0-0x004a1d0b)
 
-Canonical source: `src/reconstructed/MatrixUtil.{h,cpp}`; bindings in
-`src/reconstructed/MatrixUtil.bindings.json`. No `__FILE__` string attributes
+Canonical source: `src/krusty2/MatrixUtil.{h,cpp}`; bindings in
+`src/krusty2/MatrixUtil.bindings.json`. No `__FILE__` string attributes
 these free functions (nearest references: `Lzw.cpp` before,
 `MorphBastardModifier.cpp` after), so the file name is descriptive. The unit
 runs from the vector helpers at `0x004a10e0` to its `kVec3` set
@@ -56,7 +56,7 @@ Codegen evidence for the types (`Matrix4`, `Vector3`):
 ## ProjectPoints forms tried
 
 The notes the near-miss sample carried before `0x004a1a50` moved into
-`src/reconstructed/MatrixUtil.cpp` (the shadow passes call it for perspective
+`src/krusty2/MatrixUtil.cpp` (the shadow passes call it for perspective
 shadows):
 
 ```text
@@ -75,7 +75,7 @@ shadows):
   at once. Redundant parentheses (docs/VC6_OPERAND_ORDER.md section 3): all
   2112 bracketings, term orders and parenthesised products of the z row,
   and all 4096 combinations of parenthesised products over the four sums,
-  in this file and inside src/reconstructed/MatrixUtil.cpp, give 171 at
+  in this file and inside src/krusty2/MatrixUtil.cpp, give 171 at
   best. The Matrix4 operator()(row, col) and Vector3 operator[] accessors
   (which decide MatrixMult's operand order) change nothing either, used
   for every element or only for the z row / its z term. A second matrix or

@@ -1,7 +1,7 @@
 """Terrain::Load 0x005059d0, the .trn terrain file loader (tools/emu_diff.py case,
 call-record/replay mode).
 
-The linked body is src/krusty2/broadphase/Terrain.cpp (the quarry loader calls it
+The linked body is src/krusty2/Terrain.cpp (the quarry loader calls it
 directly). The stream (FileStream Read
 0x00461640, Seek 0x00461340, Tell 0x00461600) is modelled over a synthetic file: the tag
 ("TRN", other tags, truncated), the version (5 or not), the palette flag, the header words
@@ -24,7 +24,7 @@ import struct
 
 RETAIL_VA = 0x005059d0
 SYMBOL = '?Load@Terrain@@QAEPAV1@HPAVTerrainStream@@HPAUTerrainSurfaceDesc@@HHPBDH@Z'
-SOURCE = 'src/krusty2/broadphase/Terrain.cpp'
+SOURCE = 'src/krusty2/Terrain.cpp'
 PROBES = {0x00505a77: 'no stream', 0x00505bba: 'tag ok', 0x00505bcb: 'header ok',
           0x00505cf3: 'palette', 0x00505d8c: 'palette created', 0x00505e73: 'blocks',
           0x00505f32: 'managed', 0x00505fcd: 'texture map', 0x005061b1: 'inverse cell',

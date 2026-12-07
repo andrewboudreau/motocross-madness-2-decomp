@@ -1,7 +1,7 @@
 # Bike focus-point vector connections
 
 Bike slot 46 (`0x0040b600`, 1066 bytes) now uses the shared `Vec3` constructor
-and addition/subtraction operators from `math/Vec3.h` and `math/Math3D.h`.
+and addition/subtraction operators from `Vec3.h` and `Math3D.h`.
 The complete function retains its retail match. VC6 naturally emits these
 out-of-line COMDATs from the existing inline definitions:
 

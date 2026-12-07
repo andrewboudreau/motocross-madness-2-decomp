@@ -23,9 +23,9 @@ class GameObjectLinkTests(unittest.TestCase):
         with tempfile.TemporaryDirectory(prefix='mcm2-gameobject-') as directory:
             output = Path(directory)
             objects = []
-            for source in ('src/reconstructed/BaseObject.cpp',
-                           'src/reconstructed/gameobj.cpp',
-                           'src/reconstructed/MemTag.cpp',
+            for source in ('src/krusty2/BaseObject.cpp',
+                           'src/krusty2/gameobj.cpp',
+                           'src/krusty2/MemTag.cpp',
                            'tests/fixtures/gameobject_smoke.cpp'):
                 obj = output / (Path(source).stem + '.obj')
                 result = subprocess.run(

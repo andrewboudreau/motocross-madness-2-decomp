@@ -1,8 +1,8 @@
 # Game tick and profiling calibration
 
-`Game::Tick` (0x004685d0, 683 retail bytes) is in `src/reconstructed/Game.cpp`
+`Game::Tick` (0x004685d0, 683 retail bytes) is in `src/krusty2/Game.cpp`
 and `HiResMeter::SetRenderContext` (0x00488440, 196 retail bytes) in
-`src/reconstructed/GUIManager.cpp`, each at its retail position. Both moved in
+`src/krusty2/GUIManager.cpp`, each at its retail position. Both moved in
 from the former `samples/game/GameTick.cpp` with their bytes unchanged. Both
 are strict exact under authentic VC6 SP3 `vc6_o2_mt`, with the retail RDTSC
 reads as inline assembly.
@@ -82,8 +82,8 @@ $env:PYTHONPATH='.'
 $env:VC6_ROOT=(Resolve-Path work/vc6sp3-disc).Path
 $env:MCM2_EXE=(Resolve-Path work/game/mcm2.exe).Path
 python -m unittest discover -s tests -p test_game_tick_behavior.py -v
-python tools/match_one.py src/reconstructed/Game.cpp 0x4685d0 683 Tick@Game -q
-python tools/match_one.py src/reconstructed/GUIManager.cpp 0x488440 196 SetRenderContext@HiResMeter -q
+python tools/match_one.py src/krusty2/Game.cpp 0x4685d0 683 Tick@Game -q
+python tools/match_one.py src/krusty2/GUIManager.cpp 0x488440 196 SetRenderContext@HiResMeter -q
 python tools/emu_diff.py game_tick --compile -n 400 --fpcw 0x27f
 python tools/build_game.py -j6
 ```

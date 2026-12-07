@@ -1,6 +1,6 @@
 # QuarryStuntEvent.cpp
 
-`src/reconstructed/QuarryStuntEvent.cpp`, with the class in `QuarryEvent.h`.
+`src/krusty2/QuarryStuntEvent.cpp`, with the class in `QuarryEvent.h`.
 Names are provisional.
 
 Evidence:

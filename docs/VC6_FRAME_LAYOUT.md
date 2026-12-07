@@ -280,7 +280,7 @@ in first-use order, `argument_slot_homes`) and covered by
 
 ## Applied to gameui's resource parser `0x0046a920`
 
-Candidate `src/reconstructed/gameui.cpp` (frame 0x9bf4 against retail's
+Candidate `src/krusty2/gameui.cpp` (frame 0x9bf4 against retail's
 0x9c74). The tool maps every 0x80-byte key buffer and every array to a retail
 slot; three retail scalar slots (`0x3c`, `0x4c`, `0x5c`) have no candidate
 local (spill homes of values the candidate keeps in registers) and one

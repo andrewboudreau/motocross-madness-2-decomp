@@ -1,0 +1,283 @@
+#pragma once
+
+#include <float.h>
+
+#include "FollowCamera.h"
+#include "KrustyBikeCamera.h"
+#include "D3DIMSoulTree.h"
+#include "DebugAlloc.h"
+#include "DebugOverlay.h"
+#include "ObjectPicker.h"
+#include "InGameProcs.h"
+#include "JoystickDevice.h"
+#include "KeyboardDevice.h"
+#include "MatrixUtil.h"
+#include "RaceStatus.h"
+#include "KrustyVCR.h"
+#include "Recorder.h"
+#include "SceneManager.h"
+#include "Track.h"
+#include "TrackGame.h"
+#include "Wrecker.h"
+
+// Reconstruction of part of D:\aardvark\VC\krusty2\bikerace.cpp (literal
+// __FILE__ at 0x00567c74; bikerace.h's at 0x00567de0).
+//
+// Confirmed (RTTI): BikeRace : GraphicsTest : GameObject : BaseObject, all
+// single non-virtual inheritance; vtable 0x00550d24 (COL 0x0055ac68). It
+// overrides slot 0 (deleting destructor 0x00417eb0, core 0x0041cf30) and
+// slots 10, 14, 16, 20, 22, 23 and 24. The constructor 0x00417c30 is the
+// only writer of the vtable besides the destructor.
+//
+// EventManager 0x0045d2f0 (FindRaceView) returns the event's BikeRace;
+// its non-virtual methods 0x0041f1d0..0x00423790 lie in this file.
+//
+// Extent (strong inference): the BikeRace code runs from the constructor's
+// helpers at 0x00417b00 to slot 22 (0x00423880..0x004238bb); GR_BitString's
+// code (0x004238c0..0x00423f6d) and BlockAllocator.cpp follow. Whether the
+// plate number painter (0x00417500..0x00417aff, between BikeCamera's code
+// and 0x00417b00) belongs to this file is open. Member names are
+// provisional.
+
+class CollisionObject;  // CollisionObject.h (src/krusty2)
+class KrustyBike;  // KrustyBikeCore.h (src/krusty2)
+class ProjectedShadow;  // ProjectedShadow.h (src/krusty2)
+class Terrain;  // Terrain.h (src/krusty2)
+class LightManager;
+struct TextureContext;
+struct BikeEngineSetup;
+struct ReceivedRacerState;
+struct RacerDeltaMessage;
+
+
+// Shared chat overlay stored at BikeRace+0x19c and by the race events.
+class ChatOverlay;
+
+class BikeRace;
+
+// A bike's engine setup: the loader copies TrackGameMode
+// +0xfd8 (TrackGame+0x1550) and fills it from KrustyUI's garage tables for
+// the bike class of the engine size.
+struct BikeEngineSetup {
+    int engineSize;                           // engine size (racer +0x738)
+    int fourStroke;                           // four-stroke flag (KrustyUI "BikeFourStroke_%02d") (racer +0x737)
+    int weight;                               // KrustyUI "Weight"
+    unsigned char suspension[0x24 - 0x0c];    // the garage record's six suspension floats (KbBikeSetup frontComp..rearDamp; bytes kept)
+    int presetCurve[11];                      // KrustyUI's preset 0 curve
+    int rpmLowerLimit;                        // "RPMLowerLimit"
+    int rpmUpperLimit;                        // "RPMUpperLimit"
+    int rpmStep;                              // a tenth of their range
+};
+
+// A racer's network state (0x58 bytes, network message 1).
+struct RacerStateMessage {
+    char type;                                // SendRaw (0x004ad280) writes the type byte here
+    char finishPosition;  // KbBikeMessage+0x01 finishPosition (the sender's message 1 layout)
+    short elapsedMs;                          // KbBikeMessage+0x02 elapsedMs
+    short lapCount;                           // KbBikeMessage+0x04 lapCount
+    short gatesPassed;                        // KbBikeMessage+0x06 gatesPassed
+    Vector3 position;  // KbBikeMessage+0x08 position; copied to racer deltaBasePosition (+0x1364)
+    int roll;  // KbBikeMessage+0x14 roll; copied raw to racer +0x137c
+    int pitch;  // KbBikeMessage+0x18 pitch; copied raw to racer +0x1380
+    int yaw;  // KbBikeMessage+0x1c yaw; copied raw to racer +0x1384
+    float lastLapTime;                        // KbBikeMessage+0x20 lastLapTime
+    unsigned char field_0x24[0x28 - 0x24];
+    float fastestLap;  // RecordFrame copies it to racer fastestLap (+0x750, as KbBikeMessage+0x28)
+    int timeBehindLeader;  // KbBikeMessage+0x2c timeBehindLeader; replayed into racer timeBehindLeader (+0x770)
+    Vector3 angularVelocity;  // KbBikeMessage+0x30 angularVelocity; copied to racer +0x1370
+    Vector3 velocity;  // KbBikeMessage+0x3c velocity; copied to racer +0x1358
+    unsigned char poseBytes[0x4c - 0x48];     // KbBikeMessage pose index/state, param, blend, lean blend (KbNetState::poseBytes; bytes kept)
+    int time;  // KbBikeMessage+0x4c time (ms); RecordFrame overwrites it with replay seconds * 1000
+    // KbNetState::motionFlags (KbBikeMessage motion, crash and flag
+    // bits, then lapGate). Kept as a placeholder: renaming it together with
+    // poseBytes swaps BikeRace.obj's VCRDlg/DemoDlg type descriptor COMDATs
+    // away from retail's order (docs/NAMING.md).
+    unsigned char field_0x50[0x54 - 0x50];
+    char racerIndex;                         // racer index
+    unsigned char pad_0x55[0x58 - 0x55];      // KbBikeMessage ends with the byte at +0x54; its int members pad it to 0x58
+};
+
+// Network message 13 (KrustyBike.cpp's 0x004933e0 applies it).
+struct RacerDeltaMessage {
+    unsigned char field_0x00[0x16];
+    char racerIndex;                          // racer index
+};
+
+// Network message 10: a racer's score.
+struct RacerScoreMessage {
+    char type;                                // SendRaw (0x004ad280) writes the type byte here
+    char racerIndex;                          // racer index
+    unsigned char pad_0x02[0x04 - 0x02];      // KbBikePing::pad_0x02 (the float at +0x04 is 4-aligned)
+    float racerScore;  // message 10 (KbBikePing+0x04 = KrustyBike+0x768 score); copied to racer score
+};
+
+// Network messages 0x84 (a time stamp at +4) and 0x85 (text at +4).
+struct TimeStampMessage {
+    int header;                               // SendRaw (0x004ad280) writes the type byte here and the sequence at +0x02
+    unsigned int timeStamp;                   // sender's time stamp
+};
+
+// One of a racer's three received states (+0x11c8, newest first).
+struct ReceivedRacerState {
+    RacerStateMessage state;            // +0x00 the received state
+    int messageFlags;                         // +0x58 the message's flags
+    int fresh;                                // +0x5c fresh
+};
+
+
+
+#include "BikeRaceNode.h"
+
+#include "RaceGateEvent.h"
+
+// BikeRace+0x64/+0x6c (StartGate.slb, 30SecMan.slt) and the camera's
+// character target are scene CollisionCharacters (Scene::FindEntryByFileName,
+// SceneAnimation::character); their GameObject part, whose +0x25 isEnabled
+// bit this file tests, is a virtual base reached through the vbptr at +4. The
+// colliders at +0x210 are CollisionObjects (GameObject part at +0xc).
+
+// The replay recorder's record kinds -1 (a tick) carry the time played and
+// the tick count.
+struct VcrTickRecord {
+    float time;                               // recorded length at the tick
+    int tickCount;                            // ticks recorded so far
+};
+
+// Record kind 0x11: the tag ball's state. Kind 0x10's deltas
+// (TagBallStateDelta) accumulate into the ball's copy of it.
+struct TagBallState {
+    short header;                             // the message header: SendRaw (0x004ad280) writes the type byte here
+    unsigned short timeStep;                  // time step (0x004a9aa0)
+    Vector3 position;                         // ball +0x5e0; the delta's position, which KrustyBike 0x004933e0 adds to deltaBasePosition. Tier 3
+    float roll;                               // ball +0x5f8; angles[0] x pi/64, as KrustyBike's deltaBaseRoll (0x004933e0). Tier 3
+    float pitch;                              // ball +0x5fc; angles[1], as KrustyBike's deltaBasePitch. Tier 3
+    float yaw;                                // ball +0x600; angles[2], as KrustyBike's deltaBaseYaw. Tier 3
+    Vector3 angularVelocity;                  // ball +0x5ec; angularVelocity x pi/64, as KrustyBike's deltaBaseAngularVelocity. Tier 3
+    Vector3 velocity;                         // ball +0x5d4; the delta's velocity, which KrustyBike 0x004933e0 adds to deltaBaseVelocity. Tier 3
+    int runningTime;                          // ball +0x604
+    int field_0x38;
+};
+
+// Record kind 0x10: byte deltas of the ball's state, 15/64 per unit for the
+// vectors at +0x01 and +0x0b and pi/64 for the rest (the same layout as the
+// network message 13 that KrustyBike.cpp's 0x004933e0 applies).
+struct TagBallStateDelta {
+    char type;                                // the message type byte (as KbNetDelta::type)
+    signed char position[3];                  // x 15/64 -> ball +0x5e0
+    unsigned char step;                       // bit 0: units of 8, bits 1-7: count
+    signed char angles[3];                    // roll, pitch, yaw x pi/64 -> ball +0x5f8..+0x600
+    signed char angularVelocity[3];           // x pi/64 -> ball +0x5ec
+    signed char velocity[3];                  // x 15/64 -> ball +0x5d4
+};
+
+// One of the ball's four received states (newest first).
+struct TagBallReceivedState {
+    TagBallState record;                      // the kind 0x11 record
+    int recordTime;                           // the record's time
+    int fresh;                                // fresh
+};
+
+// Record kind 0x87: the racer the view follows (by its +0x11bc id).
+struct VcrFollowRecord {
+    int header;                               // SendRaw (0x004ad280) writes the type byte here and the sequence at +0x02
+    char request;                             // KbNetPacket::request: 0 for message 0x87 (0x004a9d20 clears it)
+    unsigned char pad_0x05[0x08 - 0x05];      // KbNetPacket::pad_0x5 (the int at +0x08 is 4-aligned)
+    int followedRacerId;  // FollowRacer sends followedRacer->networkPlayerId; RecordFrame matches it to racer recorderId
+};
+
+// The Tag event's ball, TrackGame+0x568's +0xdc (TrackGameViewOwner::ball).
+// FollowRacer.cpp implements both methods.
+class TagBall {
+public:
+    // 0x004a9aa0 (FollowRacer.cpp): applies record kind 0x10 to a state (as
+    // 0x004933e0).
+    void ApplyReplayDelta(const TagBallStateDelta* delta, TagBallReceivedState* part);
+    void SetRecorder(KrustyVCR* vcr); // keeps the recorder at +0x708
+
+    unsigned char field_0x000[0x10a];
+    unsigned char asleep;                     // SoultreePhysicsBaseObject::asleep; cleared when the followed racer changes (0x004a9e80)
+    unsigned char field_0x10b[0x21c - 0x10b];
+    // The ball's D3DIMSoultreeObject subobject (SoultreePhysicsObject
+    // layout); VisualCue::Tick (0x0048b100) turns the cue toward its
+    // SoultreeObject::GetPosition (0x004fc970).
+    unsigned char sceneObject[0x4f8 - 0x21c];
+    int hasState;                             // has a state
+    TagBallReceivedState* receivedStates[4];  // newest first (0x00421d50 rotates them)
+    unsigned char field_0x50c[0x5d4 - 0x50c];
+    Vector3 velocity;                         // record +0x28 (see TagBallState). Tier 3
+    Vector3 position;                         // record +0x04. Tier 3
+    Vector3 angularVelocity;                  // record +0x1c (see TagBallState). Tier 3
+    float roll;                               // record +0x10. Tier 3
+    float pitch;                              // record +0x14. Tier 3
+    float yaw;                                // record +0x18. Tier 3
+    int runningTime;                          // running time
+    unsigned char field_0x608[0x708 - 0x608];
+    KrustyVCR* recorder;
+};
+
+// KrustyUI+0x48 records (0xc8 bytes; slot 10's debug page names the
+// player's bike model from +0x40) and the KrustyUI+0x50 records (0x94
+// bytes) whose +0 indexes them.
+struct BikeRaceManufacturerRecord {
+    unsigned char displayName[0x40];          // KrustyUIModelRecord::displayName, "Name" (SelectGamePicProcs.h; bytes kept)
+    char modelFile[0xc8 - 0x40];  // KrustyUI entry "ModelFile"/"File" (KrustyUIModelRecord::modelFile)
+};
+
+struct BikeRaceBikeRecord {
+    int manufacturer;  // KrustyUI bike entry +0: index into the manufacturers (+0x48)
+    unsigned char displayName[0x48 - 0x04]; // KrustyUIBikeRecord::displayName, "BikeName_%02d" (bytes kept)
+    char texture[0x40];                       // KrustyUIBikeRecord texture ("BikeTexture_%02d"); CreateRacers resolves it to the AI bike's texture
+    int engineSizeSelectable;                 // KrustyUIBikeRecord engineSizeSelectable
+    int engineSize;                           // engine size
+    int fourStroke;                           // four-stroke flag (KrustyUI "BikeFourStroke_%02d")
+};
+
+// The highlighted row of the "Soultree LOD (%s)" debug page (0x00567a88):
+// SetRowHighlight marks row + 1, the arrow keys act on it and Enter (0x1c)
+// advances it, wrapping back to 2.
+extern int g_LodDebugSelectedRow;
+
+#include "BikeRaceCore.h"
+
+inline void BikeRace::FreeGateList() {
+    if (gateList != 0) {
+        while (gateList != 0) {
+            RaceGate* node = gateList;
+            gateList = node->nextGate;
+            DebugFree(node, __FILE__, 0xd3);
+        }
+        gateList = 0;
+    }
+}
+
+// The debug picker's hit callback (slot 23 passes it to
+// 0x004b0210); stores what was hit in the current race's picker.
+void PickerHitCallback(CollisionObject* self, CollisionObject* other);
+// Debug line end points and their flags, drawn by slot 14 (red 0xff when
+// the flag is set, else green 0xff). BikeAI.cpp's obstacle query 0x00415640 stores
+// its segment and four copies of it (0x00415ac5..0x00415bdb), clears the
+// five flags and sets each one when that segment touches an object
+// (0x004161e8..0x00416659); RaceStatus.cpp (0x004e5b38..) writes the gate
+// lines and BikeAI's path look-ahead 0x0040d200 (0x0040e30c..0x0040e347)
+// the target line.
+extern int g_ObstacleDebugUpperHit;
+extern int g_ObstacleDebugHit;
+extern int g_ObstacleDebugLowerHit;
+extern int g_ObstacleDebugLeftHit;
+extern int g_ObstacleDebugRightHit;
+extern Vector3 g_ObstacleDebugUpperLine[2]; // 0x00578de0 the segment raised by 3
+extern Vector3 g_ObstacleDebugLine[2];      // 0x00577a30 the segment
+extern Vector3 g_ObstacleDebugLowerLine[2]; // 0x00577a48 the segment lowered by 1.5
+extern Vector3 g_ObstacleDebugLeftLine[2];  // 0x005779d8 the segment moved 3 against its side vector
+extern Vector3 g_ObstacleDebugRightLine[2]; // 0x00577a18 the segment moved 3 along it
+extern Vector3 g_GateDebugBoxLine[2];
+extern Vector3 g_GateDebugDirectionLine[2];
+extern Vector3 g_PathTargetDebugLine[2];    // 0x00578dc0 position to path target, both raised by 3
+
+// 0x004230e0 (cdecl; an RecorderCallbackProc, its address is passed at
+// 0x0041918a and later): the replay time in milliseconds, then 0x00421d50.
+int RecorderCallback(int kind, void* data, int flag, int recorderId, int* keep, int time,
+                     int* milliseconds);
+// 0x00417b30 (cdecl): sorts `keys` in descending order, moving `values`
+// along with them.
+void SortDescending(int* keys, int* values, int count);

@@ -65,9 +65,9 @@ registration. The last five ranges (129 bytes) were:
 
 | Range | Content | Registration |
 |---|---|---|
-| `0x00423ef0..0x00423f6d` | `GR_BitString::ReadBits`, called from the LZW decoder at `0x004a041a`, `0x004a043b`, `0x004a0461`, `0x004a05a3` ([BITSTRING_READ](BITSTRING_READ.md)) | in `src/reconstructed/GR_BitString.cpp`, strict exact (inline assembly) |
-| `0x00442f40`, `0x00442f50`, `0x00442f60` | a bare `ret` each: the atexit destructors of `DrawCurrentLod`'s function-local statics `viewPosition`, `viewDirection` and `eye`, whose type has an empty destructor. `DrawCurrentLod` pushes them to `atexit` (`0x00535430`) at `0x00441f2b`, `0x00441f0a` and `0x00441642` under guard `0x0057ef24` bits 4, 2 and 1 | calibration `_$E4`, `_$E3`, `_$E2` of `src/reconstructed/D3DIMSoulTree.cpp`, strict exact. The unit's object pushes the same symbols under the same guard bits |
-| `0x004bb620` | a bare `ret`: the atexit destructor of `ParticleManager::Render3D`'s `static Matrix4 s_particleWorld` (`0x006898f8`, guard `0x00689154` bit 1), pushed at `0x004bacbb` | calibration `_$E2` of `src/krusty2/effects/Particles.cpp` (the linked `Render3D`, inline asm), strict exact; bindings in `src/krusty2/effects/Particles.bindings.json` |
+| `0x00423ef0..0x00423f6d` | `GR_BitString::ReadBits`, called from the LZW decoder at `0x004a041a`, `0x004a043b`, `0x004a0461`, `0x004a05a3` ([BITSTRING_READ](BITSTRING_READ.md)) | in `src/krusty2/GR_BitString.cpp`, strict exact (inline assembly) |
+| `0x00442f40`, `0x00442f50`, `0x00442f60` | a bare `ret` each: the atexit destructors of `DrawCurrentLod`'s function-local statics `viewPosition`, `viewDirection` and `eye`, whose type has an empty destructor. `DrawCurrentLod` pushes them to `atexit` (`0x00535430`) at `0x00441f2b`, `0x00441f0a` and `0x00441642` under guard `0x0057ef24` bits 4, 2 and 1 | calibration `_$E4`, `_$E3`, `_$E2` of `src/krusty2/D3DIMSoulTree.cpp`, strict exact. The unit's object pushes the same symbols under the same guard bits |
+| `0x004bb620` | a bare `ret`: the atexit destructor of `ParticleManager::Render3D`'s `static Matrix4 s_particleWorld` (`0x006898f8`, guard `0x00689154` bit 1), pushed at `0x004bacbb` | calibration `_$E2` of `src/krusty2/Particles.cpp` (the linked `Render3D`, inline asm), strict exact; bindings in `src/krusty2/Particles.bindings.json` |
 
 None of the four stubs is padding: each is the target of a `push imm32`
 before a call to `atexit`, and each starts on a 16-byte boundary after
@@ -142,15 +142,15 @@ not bmpfile.cpp code.
 
 | Range | Bytes | Nearest `__FILE__` xref | Now |
 |---|---:|---|---|
-| `0x00424ab0..0x004253ac` | 2300 | bmpfile.cpp (-0x4d4) | `BoxOverlap`, strict exact in `src/krusty2/bvh/BoundingBoxTreeQuery.cpp` |
-| `0x00425900..0x004269da` | 4314 | bmpfile.cpp (-0x1324) | `BoxCapsuleOverlap`, near miss in `src/krusty2/bvh/BoundingBoxTreeQuery.cpp` |
-| `0x00426be0..0x004275f0` | 2576 | bmpfile.cpp (-0x2604) | `BoxTriangleQuery`, near miss in `src/krusty2/bvh/BoundingBoxTreeQuery.cpp` |
-| `0x004280e0..0x00428950` | 2160 | BoundingBoxTreeBuild.cpp (+0x367e) | `TreeTreeQueryNodes`, near miss in `src/krusty2/bvh/BoundingBoxTreeQuery.cpp` |
-| `0x0042a640..0x0042abff` | 1471 | BoundingBoxTreeBuild.cpp (+0x111e) | `SegmentSegmentDistance`, near miss in `src/krusty2/bvh/BoundingBoxTreeQuery.cpp` |
-| `0x0048eea0` (the ninth, not listed at the snapshot) | 2920 | - | KrustyBike slot 102, near miss in `src/krusty2/vehicle/KrustyBike.cpp` |
-| `0x00481300..0x004813d7` | 215 | Griddraw.cpp (+0x129c) | `DrawableGridNode::WalkSlot4Block`, strict exact in `src/reconstructed/Griddraw.cpp` |
-| `0x00532580..0x005327b2` | 562 | wrecker.cpp (+0x3b8) | `Wrecker::RebuildPoseSteps`, strict exact in `src/reconstructed/wrecker.cpp` |
-| `0x005329e0..0x00532f00` | 1312 | wrecker.cpp (-0x64) | `Wrecker` `0x005329e0`, near miss in `src/reconstructed/wrecker.cpp` |
+| `0x00424ab0..0x004253ac` | 2300 | bmpfile.cpp (-0x4d4) | `BoxOverlap`, strict exact in `src/krusty2/BoundingBoxTreeQuery.cpp` |
+| `0x00425900..0x004269da` | 4314 | bmpfile.cpp (-0x1324) | `BoxCapsuleOverlap`, near miss in `src/krusty2/BoundingBoxTreeQuery.cpp` |
+| `0x00426be0..0x004275f0` | 2576 | bmpfile.cpp (-0x2604) | `BoxTriangleQuery`, near miss in `src/krusty2/BoundingBoxTreeQuery.cpp` |
+| `0x004280e0..0x00428950` | 2160 | BoundingBoxTreeBuild.cpp (+0x367e) | `TreeTreeQueryNodes`, near miss in `src/krusty2/BoundingBoxTreeQuery.cpp` |
+| `0x0042a640..0x0042abff` | 1471 | BoundingBoxTreeBuild.cpp (+0x111e) | `SegmentSegmentDistance`, near miss in `src/krusty2/BoundingBoxTreeQuery.cpp` |
+| `0x0048eea0` (the ninth, not listed at the snapshot) | 2920 | - | KrustyBike slot 102, near miss in `src/krusty2/KrustyBike.cpp` |
+| `0x00481300..0x004813d7` | 215 | Griddraw.cpp (+0x129c) | `DrawableGridNode::WalkSlot4Block`, strict exact in `src/krusty2/Griddraw.cpp` |
+| `0x00532580..0x005327b2` | 562 | wrecker.cpp (+0x3b8) | `Wrecker::RebuildPoseSteps`, strict exact in `src/krusty2/wrecker.cpp` |
+| `0x005329e0..0x00532f00` | 1312 | wrecker.cpp (-0x64) | `Wrecker` `0x005329e0`, near miss in `src/krusty2/wrecker.cpp` |
 
 ## Translation units and link order
 
@@ -171,113 +171,113 @@ xrefs, else the name match.
 
 | # | Retail unit | Extent (source) | xrefs | Status | Repository file |
 |---|---|---|---:|---|---|
-| 1 | `AgeManager.cpp` | `0x0040102a..0x0040106b` (xref) | 2 | src | `reconstructed/AgeManager.cpp` |
-| 2 | `ArcadeObject.cpp` | `0x00401338..0x00401647` (xref) | 4 | src | `reconstructed/ArcadeObject.cpp` |
-| 3 | `Arrow.cpp` | `0x00401979..0x0040197a` (xref) | 1 | src | `reconstructed/Arrow.cpp` |
-| 4 | `AuralScape.cpp` | `0x00401a30..0x00403d4c` (doc) | 2 | src | `reconstructed/AuralScape.cpp` |
-| 5 | `BackgroundImage.cpp` | `0x00403fbf..0x00404151` (xref) | 3 | src | `reconstructed/BackgroundImage.cpp` |
-| 6 | `Bike.cpp` | `0x00407c3a..0x00409440` (xref) | 12 | src | `krusty2/vehicle/Bike.cpp` |
-| 7 | `BikeAI.cpp` | `0x0040d070..0x00416e20` (doc) | 3 | src | `krusty2/vehicle/BikeAI.cpp` |
-| 8 | `bikerace.cpp` | `0x00417b00..0x004238bc` (doc) | 60 | src | `reconstructed/bikerace.cpp` |
-| 9 | `BlockAllocator.cpp` | `0x00424079..0x004240d9` (xref) | 2 | src | `reconstructed/BlockAllocator.cpp` |
-| 10 | `bmpfile.cpp` | `0x0042416e..0x004245dd` (xref) | 6 | src | `reconstructed/bmpfile.cpp` |
-| 11 | `BoundingBoxTreeBuild.cpp` | `0x0042b75e..0x0042e258` (xref) | 62 | src | `reconstructed/BoundingBoxTreeBuild.cpp` |
-| 12 | `CarProcedural.cpp` | `0x0042f657..0x0042fb53` (xref) | 6 | src | `reconstructed/CarProcedural.cpp` |
-| 13 | `CollisionCharacter.cpp` | `0x004318d0..0x00431da0` (doc) | 1 | src | `krusty2/motion/CollisionCharacter.cpp` |
-| 14 | `CollisionObject.cpp` | `0x00431dd8..0x0043a125` (xref) | 31 | src | `krusty2/collision/CollisionObject.cpp` |
-| 15 | `CollisionPoint.cpp` | `0x0043a1e0..0x0043b320` (doc) | 1 | src | `krusty2/collision/CollisionPoint.cpp` |
-| 16 | `ConstraintMethodCollisionModel.cpp` | `0x0043b800..0x0043caa0` (doc) | 1 | src | `krusty2/constraint/ConstraintMethodCollisionModel.cpp` |
-| 17 | `cube.cpp` | `0x0043d4ff..0x0043d55d` (xref) | 2 | src | `reconstructed/cube.cpp` |
-| 18 | `cubedraw.cpp` | `0x0043da8f..0x0043e2cb` (xref) | 3 | src | `reconstructed/cubedraw.cpp` |
-| 19 | `cursor.cpp` | `0x0043ea00..0x0043f160` (doc) | 1 | src | `reconstructed/cursor.cpp` |
-| 20 | `D3DIMSoulTree.CPP` | `0x0043f160..0x00445240` (doc) | 67 | src | `reconstructed/D3DIMSoulTree.cpp` |
-| 21 | `D3DIMSoultreeModifier.cpp` | `0x004452fa..0x0044544b` (xref) | 6 | src | `reconstructed/D3DIMSoultreeModifier.cpp` |
-| 22 | `D3DIMSoultreeMotnctrl.cpp` | `0x004456e7..0x00445fec` (xref) | 12 | src | `krusty2/motion/D3DIMSoultreeMotnctrl.cpp` |
-| 23 | `D3DIMSoultreeShadow.cpp` | `0x00447024..0x00447045` (xref) | 2 | src | `krusty2/shadow/D3DIMSoultreeShadow.cpp` |
-| 24 | `DebugOverlay.cpp` | `0x00447a67..0x00447a68` (xref) | 1 | src | `reconstructed/DebugOverlay.cpp` |
-| 25 | `dirlist.cpp` | `0x00449ea6..0x0044af57` (xref) | 9 | src | `reconstructed/dirlist.cpp` |
-| 26 | `dlgprocs.cpp` | `0x0044b317..0x00455152` (xref) | 62 | src | `reconstructed/dlgprocs.cpp` |
-| 27 | `EcoSystem.cpp` | `0x00455ee6..0x0045c50a` (xref) | 35 | src | `reconstructed/EcoSystem.cpp` |
-| 28 | `EventManager.cpp` | `0x0045cc6f..0x0045e89b` (xref) | 8 | src | `reconstructed/EventManager.cpp` |
-| 29 | `FollowCam.cpp` | `0x0046315a..0x004661b6` (xref) | 12 | src | `reconstructed/FollowCam.cpp` |
-| 30 | `FontTexture.cpp` | `0x004671a1..0x0046750d` (xref) | 5 | src | `reconstructed/FontTexture.cpp` |
-| 31 | `FontTextureManager.cpp` | `0x004676da..0x0046771b` (xref) | 2 | src | `reconstructed/FontTextureManager.cpp` |
-| 32 | `Game.cpp` | `0x00467b0d..0x00468afe` (xref) | 7 | src | `reconstructed/Game.cpp` |
-| 33 | `gameobj.cpp` | `0x00468cdf..0x00469d38` (xref) | 3 | src | `reconstructed/gameobj.cpp` |
-| 34 | `gameui.cpp` | `0x00469db0..0x0047b670` (doc) | 94 | src | `reconstructed/gameui.cpp` |
-| 35 | `Grid1.cpp` | `0x0047c97a..0x0047d49c` (xref) | 2 | src | `reconstructed/Grid1.cpp` |
-| 36 | `Gridbase.cpp` | `0x0047dc36..0x0047dc37` (xref) | 1 | src | `reconstructed/Gridbase.cpp` |
-| 37 | `Griddraw.cpp` | `0x0047e773..0x004825b1` (xref) | 19 | src | `reconstructed/Griddraw.cpp` |
-| 38 | `GUIManager.cpp` | `0x00485430..0x00487f34` (xref) | 16 | src | `reconstructed/GUIManager.cpp` |
-| 39 | `InGameProcs.cpp` | `0x00488928..0x00488929` (xref) | 1 | src | `reconstructed/InGameProcs.cpp` |
-| 40 | `Krusty3DObjects.cpp` | `0x0048a5b0..0x0048d77c` (doc) | 10 | src | `reconstructed/Krusty3DObjects.cpp` |
-| 41 | `KrustyBike.cpp` | `0x0048fe58..0x00496b19` (xref) | 15 | src | `krusty2/vehicle/KrustyBike.cpp` |
-| 42 | `krustyui.cpp` | `0x00498a03..0x0049bb94` (xref) | 53 | src | `reconstructed/krustyui.cpp` |
-| 43 | `LightEmitter.cpp` | `0x0049e276..0x0049e4fd` (xref) | 4 | src | `reconstructed/LightEmitter.cpp` |
-| 44 | `Lzw.cpp` | `0x004a0371..0x004a03ad` (xref) | 2 | src | `reconstructed/Lzw.cpp` |
-| 45 | `MorphBastardModifier.cpp` | `0x004a3150..0x004a562c` (doc) | 30 | src | `reconstructed/MorphBastardModifier.cpp` |
-| 46 | `Motnctrl.cpp` | `0x004a5659..0x004a9a88` (xref) | 21 | src | `krusty2/motion/Motnctrl.cpp` |
-| 47 | `MSZoneInterface.cpp` | `0x004aa36c..0x004aa64e` (xref) | 6 | src | `reconstructed/MSZoneInterface.cpp` |
-| 48 | `NationalRace.cpp` | `0x004aa8c7..0x004aa9b1` (xref) | 2 | src | `reconstructed/NationalRace.cpp` |
-| 49 | `Net.cpp` | `0x004aae60..0x004ae174` (xref) | 38 | src | `reconstructed/Net.cpp` |
-| 50 | `NetProcs.cpp` | `0x004ae64d..0x004af307` (xref) | 4 | src | `reconstructed/NetProcs.cpp` |
-| 51 | `NetThread.cpp` | `0x004af680..0x004aff74` (doc) | 6 | src | `reconstructed/NetThread.cpp` |
-| 52 | `NormalDistribution.cpp` | `0x004affcb..0x004b005a` (xref) | 2 | src | `krusty2/effects/NormalDistribution.cpp` |
-| 53 | `Nulls.cpp` | `0x004b0109..0x004b010a` (xref) | 1 | src | `krusty2/effects/Nulls.cpp` |
-| 54 | `ObjectPicker.cpp` | `0x004b0239..0x004b041d` (xref) | 4 | src | `reconstructed/ObjectPicker.cpp` |
-| 55 | `ObjectPlacement.cpp` | `0x004b0fca..0x004b0fcb` (xref) | 1 | src | `krusty2/contact/ObjectPlacement.cpp` |
-| 56 | `OptionProcs.cpp` | `0x004b4734..0x004b511a` (xref) | 9 | src | `reconstructed/OptionProcs.cpp` |
-| 57 | `overlay.cpp` | `0x004b5e20..0x004b6b20` (doc) | 1 | src | `reconstructed/overlay.cpp` |
-| 58 | `Palette8.cpp` | `0x004b6ba4..0x004b6e53` (xref) | 4 | src | `reconstructed/Palette8.cpp` |
-| 59 | `Parameterblocks.cpp` | `0x004b6fdf..0x004b8082` (xref) | 13 | src | `reconstructed/Parameterblocks.cpp` |
-| 60 | `Parser.cpp` | `0x004b8533..0x004b8585` (xref) | 2 | src | `reconstructed/Parser.cpp` |
-| 61 | `Particles.cpp` | `0x004ba4f1..0x004ba5c9` (xref) | 2 | src | `krusty2/effects/Particles.cpp` |
-| 62 | `PCAudio.cpp` | `0x004bb8d8..0x004bea3f` (xref) | 8 | src | `reconstructed/PCAudio.cpp` |
-| 63 | `PCControl.cpp` | `0x004bf298..0x004bf3db` (xref) | 4 | src | `reconstructed/PCControl.cpp` |
-| 64 | `PCGame.cpp` | `0x004c0ad2..0x004c19d5` (xref) | 5 | src | `reconstructed/PCGame.cpp` |
-| 65 | `PCInputDeviceType.cpp` | `0x004c3166..0x004c4d51` (xref) | 7 | src | `reconstructed/PCJoystickDevice.cpp`, `reconstructed/PCKeyboardDevice.cpp` |
-| 66 | `PCRenderTarget.cpp` | `0x004c5238..0x004c53a4` (xref) | 4 | src | `reconstructed/PCRenderTarget.cpp` |
-| 67 | `PCTexMap.cpp` | `0x004c71fa..0x004c86c0` (xref) | 8 | src | `reconstructed/PCTexMap.cpp` |
-| 68 | `PCVideoCard.cpp` | `0x004c94c5..0x004cada4` (xref) | 8 | src | `reconstructed/PCVideoCard.cpp` |
-| 69 | `Pixtrans.cpp` | `0x004cde20..0x004d28b0` (doc) | 21 | src | `reconstructed/Pixtrans.cpp` |
-| 70 | `ProCircuit.cpp` | `0x004d34a1..0x004d45c3` (xref) | 15 | src | `reconstructed/ProCircuit.cpp` |
-| 71 | `ProCircuitProcs.cpp` | `0x004d4bce..0x004da35d` (xref) | 33 | src | `reconstructed/ProCircuitProcs.cpp` |
-| 72 | `ProjectedShadow.cpp` | `0x004da570..0x004dc610` (doc) | 11 | src | `krusty2/shadow/ProjectedShadow.cpp` |
-| 73 | `Quadtree.cpp` | `0x004dc729..0x004ddce7` (xref) | 5 | src | `krusty2/broadphase/Quadtree.cpp` |
-| 74 | `Quantize.cpp` | `0x004dde47..0x004de12f` (xref) | 3 | src | `reconstructed/Quantize.cpp` |
-| 75 | `QuarryStuntEvent.cpp` | `0x004de2a0..0x004e1fa8` (doc) | 27 | src | `reconstructed/QuarryStuntEvent.cpp` |
-| 76 | `racesnd.cpp` | `0x004e20ad..0x004e5694` (xref) | 32 | src | `reconstructed/racesnd.cpp` |
-| 77 | `RaceStatus.cpp` | `0x004e58a0..0x004e6f80` (doc) | 5 | src | `reconstructed/RaceStatus.cpp` |
-| 78 | `recorder.cpp` | `0x004e79cb..0x004e7cec` (xref) | 3 | src | `reconstructed/recorder.cpp` |
-| 79 | `ResourceManager.cpp` | `0x004e8de6..0x004e9760` (xref) | 17 | src | `reconstructed/ResourceManager.cpp` |
-| 80 | `SceneManager.cpp` | `0x004e9a2a..0x004f0ee6` (xref) | 40 | src | `reconstructed/SceneManager.cpp` |
-| 81 | `SelectGamePicProcs.cpp` | `0x004f1740..0x004f975c` (doc) | 15 | src | `reconstructed/SelectGamePicProcs.cpp` |
-| 82 | `SelectiveGravityModel.cpp` | `0x004f97e5..0x004f9827` (xref) | 2 | src | `krusty2/gravity/SelectiveGravityModel.cpp` |
-| 83 | `soultree.cpp` | `0x004fdb7d..0x004fedee` (xref) | 4 | src | `krusty2/soultree/soultree.cpp` |
-| 84 | `SoultreeMaterial.cpp` | `0x004fefe0..0x00500214` (doc) | 3 | src | `reconstructed/SoultreeMaterial.cpp` |
-| 85 | `SoulTreePhysics.cpp` | `0x00500d6c..0x00503f89` (xref) | 6 | src | `krusty2/soultree/SoulTreePhysics.cpp` |
-| 86 | `SoultreeQuadTreeRenderer.cpp` | `0x00504710..0x00504821` (xref) | 2 | src | `krusty2/soultree/SoultreeQuadTreeRenderer.cpp` |
-| 87 | `Spheres.cpp` | `0x00504969..0x0050496a` (xref) | 1 | src | `krusty2/motion/Spheres.cpp` |
-| 88 | `SteeringControl.cpp` | `0x00504bd2..0x00504bd3` (xref) | 1 | src | `krusty2/motion/SteeringControl.cpp` |
-| 89 | `Terrain.cpp` | `0x0050567c..0x00507b39` (xref) | 13 | src | `reconstructed/TerrainSupport.cpp`, `krusty2/broadphase/Terrain.cpp` |
-| 90 | `Texmap.cpp` | `0x0050a6bc..0x0050ab11` (xref) | 5 | src | `reconstructed/Texmap.cpp` |
-| 91 | `TextService.cpp` | `0x0050ac4e..0x0050aea1` (xref) | 2 | src | `reconstructed/TextService.cpp` |
-| 92 | `TextureCache.cpp` | `0x0050c4e2..0x0050c587` (xref) | 2 | src | `reconstructed/TextureCache.cpp` |
-| 93 | `TextureMapManager.cpp` | `0x00510c5e..0x005113fc` (xref) | 10 | src | `reconstructed/TextureMapManager.cpp` |
-| 94 | `Tgafile.cpp` | `0x00511b54..0x00512e17` (xref) | 24 | src | `reconstructed/Tgafile.cpp` |
-| 95 | `Track.cpp` | `0x00515eab..0x00517ced` (xref) | 27 | src | `reconstructed/Track.cpp` |
-| 96 | `TrackOverlay.cpp` | `0x0051b550..0x0051d851` (xref) | 12 | src | `reconstructed/TrackOverlay.cpp` |
-| 97 | `TrackRecord.cpp` | `0x0051ef63..0x0052022e` (xref) | 6 | src | `reconstructed/TrackRecord.cpp` |
-| 98 | `trkgame.cpp` | `0x00521086..0x005215ac` (xref) | 10 | src | `reconstructed/trkgame.cpp` |
-| 99 | `TypeRegistry.cpp` | `0x00521e8a..0x00521ee6` (xref) | 2 | src | `reconstructed/TypeRegistry.cpp` |
-| 100 | `uiinfo.cpp` | `0x00521f30..0x00524106` (doc) | 5 | src | `reconstructed/uiinfo.cpp` |
-| 101 | `VCR.cpp` | `0x0052412e..0x00524685` (xref) | 11 | src | `reconstructed/VCR.cpp` |
-| 102 | `VCRfile.cpp` | `0x00524a9a..0x005252ee` (xref) | 6 | src | `reconstructed/VCRfile.cpp` |
-| 103 | `Vehicle.cpp` | `0x00525e98..0x00526262` (xref) | 9 | src | `krusty2/vehicle/Vehicle.cpp` |
-| 104 | `vfwdeco.cpp` | `0x0052d07e..0x0052d0b3` (xref) | 3 | src | `reconstructed/vfwdeco.cpp` |
-| 105 | `VideoCard.cpp` | `0x0052d22a..0x0052d22b` (xref) | 1 | src | `reconstructed/VideoCard.cpp` |
-| 106 | `VisibilityQuadTree.cpp` | `0x0052d4c9..0x0052d4ca` (xref) | 1 | src | `krusty2/visibility/VisibilityQuadTree.cpp` |
-| 107 | `wrecker.cpp` | `0x005300f8..0x0053297d` (xref) | 14 | src | `reconstructed/wrecker.cpp` |
+| 1 | `AgeManager.cpp` | `0x0040102a..0x0040106b` (xref) | 2 | src | `krusty2/AgeManager.cpp` |
+| 2 | `ArcadeObject.cpp` | `0x00401338..0x00401647` (xref) | 4 | src | `krusty2/ArcadeObject.cpp` |
+| 3 | `Arrow.cpp` | `0x00401979..0x0040197a` (xref) | 1 | src | `krusty2/Arrow.cpp` |
+| 4 | `AuralScape.cpp` | `0x00401a30..0x00403d4c` (doc) | 2 | src | `krusty2/AuralScape.cpp` |
+| 5 | `BackgroundImage.cpp` | `0x00403fbf..0x00404151` (xref) | 3 | src | `krusty2/BackgroundImage.cpp` |
+| 6 | `Bike.cpp` | `0x00407c3a..0x00409440` (xref) | 12 | src | `krusty2/Bike.cpp` |
+| 7 | `BikeAI.cpp` | `0x0040d070..0x00416e20` (doc) | 3 | src | `krusty2/BikeAI.cpp` |
+| 8 | `bikerace.cpp` | `0x00417b00..0x004238bc` (doc) | 60 | src | `krusty2/bikerace.cpp` |
+| 9 | `BlockAllocator.cpp` | `0x00424079..0x004240d9` (xref) | 2 | src | `krusty2/BlockAllocator.cpp` |
+| 10 | `bmpfile.cpp` | `0x0042416e..0x004245dd` (xref) | 6 | src | `krusty2/bmpfile.cpp` |
+| 11 | `BoundingBoxTreeBuild.cpp` | `0x0042b75e..0x0042e258` (xref) | 62 | src | `krusty2/BoundingBoxTreeBuild.cpp` |
+| 12 | `CarProcedural.cpp` | `0x0042f657..0x0042fb53` (xref) | 6 | src | `krusty2/CarProcedural.cpp` |
+| 13 | `CollisionCharacter.cpp` | `0x004318d0..0x00431da0` (doc) | 1 | src | `krusty2/CollisionCharacter.cpp` |
+| 14 | `CollisionObject.cpp` | `0x00431dd8..0x0043a125` (xref) | 31 | src | `krusty2/CollisionObject.cpp` |
+| 15 | `CollisionPoint.cpp` | `0x0043a1e0..0x0043b320` (doc) | 1 | src | `krusty2/CollisionPoint.cpp` |
+| 16 | `ConstraintMethodCollisionModel.cpp` | `0x0043b800..0x0043caa0` (doc) | 1 | src | `krusty2/ConstraintMethodCollisionModel.cpp` |
+| 17 | `cube.cpp` | `0x0043d4ff..0x0043d55d` (xref) | 2 | src | `krusty2/cube.cpp` |
+| 18 | `cubedraw.cpp` | `0x0043da8f..0x0043e2cb` (xref) | 3 | src | `krusty2/cubedraw.cpp` |
+| 19 | `cursor.cpp` | `0x0043ea00..0x0043f160` (doc) | 1 | src | `krusty2/cursor.cpp` |
+| 20 | `D3DIMSoulTree.CPP` | `0x0043f160..0x00445240` (doc) | 67 | src | `krusty2/D3DIMSoulTree.cpp` |
+| 21 | `D3DIMSoultreeModifier.cpp` | `0x004452fa..0x0044544b` (xref) | 6 | src | `krusty2/D3DIMSoultreeModifier.cpp` |
+| 22 | `D3DIMSoultreeMotnctrl.cpp` | `0x004456e7..0x00445fec` (xref) | 12 | src | `krusty2/D3DIMSoultreeMotnctrl.cpp` |
+| 23 | `D3DIMSoultreeShadow.cpp` | `0x00447024..0x00447045` (xref) | 2 | src | `krusty2/D3DIMSoultreeShadow.cpp` |
+| 24 | `DebugOverlay.cpp` | `0x00447a67..0x00447a68` (xref) | 1 | src | `krusty2/DebugOverlay.cpp` |
+| 25 | `dirlist.cpp` | `0x00449ea6..0x0044af57` (xref) | 9 | src | `krusty2/dirlist.cpp` |
+| 26 | `dlgprocs.cpp` | `0x0044b317..0x00455152` (xref) | 62 | src | `krusty2/dlgprocs.cpp` |
+| 27 | `EcoSystem.cpp` | `0x00455ee6..0x0045c50a` (xref) | 35 | src | `krusty2/EcoSystem.cpp` |
+| 28 | `EventManager.cpp` | `0x0045cc6f..0x0045e89b` (xref) | 8 | src | `krusty2/EventManager.cpp` |
+| 29 | `FollowCam.cpp` | `0x0046315a..0x004661b6` (xref) | 12 | src | `krusty2/FollowCam.cpp` |
+| 30 | `FontTexture.cpp` | `0x004671a1..0x0046750d` (xref) | 5 | src | `krusty2/FontTexture.cpp` |
+| 31 | `FontTextureManager.cpp` | `0x004676da..0x0046771b` (xref) | 2 | src | `krusty2/FontTextureManager.cpp` |
+| 32 | `Game.cpp` | `0x00467b0d..0x00468afe` (xref) | 7 | src | `krusty2/Game.cpp` |
+| 33 | `gameobj.cpp` | `0x00468cdf..0x00469d38` (xref) | 3 | src | `krusty2/gameobj.cpp` |
+| 34 | `gameui.cpp` | `0x00469db0..0x0047b670` (doc) | 94 | src | `krusty2/gameui.cpp` |
+| 35 | `Grid1.cpp` | `0x0047c97a..0x0047d49c` (xref) | 2 | src | `krusty2/Grid1.cpp` |
+| 36 | `Gridbase.cpp` | `0x0047dc36..0x0047dc37` (xref) | 1 | src | `krusty2/Gridbase.cpp` |
+| 37 | `Griddraw.cpp` | `0x0047e773..0x004825b1` (xref) | 19 | src | `krusty2/Griddraw.cpp` |
+| 38 | `GUIManager.cpp` | `0x00485430..0x00487f34` (xref) | 16 | src | `krusty2/GUIManager.cpp` |
+| 39 | `InGameProcs.cpp` | `0x00488928..0x00488929` (xref) | 1 | src | `krusty2/InGameProcs.cpp` |
+| 40 | `Krusty3DObjects.cpp` | `0x0048a5b0..0x0048d77c` (doc) | 10 | src | `krusty2/Krusty3DObjects.cpp` |
+| 41 | `KrustyBike.cpp` | `0x0048fe58..0x00496b19` (xref) | 15 | src | `krusty2/KrustyBike.cpp` |
+| 42 | `krustyui.cpp` | `0x00498a03..0x0049bb94` (xref) | 53 | src | `krusty2/krustyui.cpp` |
+| 43 | `LightEmitter.cpp` | `0x0049e276..0x0049e4fd` (xref) | 4 | src | `krusty2/LightEmitter.cpp` |
+| 44 | `Lzw.cpp` | `0x004a0371..0x004a03ad` (xref) | 2 | src | `krusty2/Lzw.cpp` |
+| 45 | `MorphBastardModifier.cpp` | `0x004a3150..0x004a562c` (doc) | 30 | src | `krusty2/MorphBastardModifier.cpp` |
+| 46 | `Motnctrl.cpp` | `0x004a5659..0x004a9a88` (xref) | 21 | src | `krusty2/Motnctrl.cpp` |
+| 47 | `MSZoneInterface.cpp` | `0x004aa36c..0x004aa64e` (xref) | 6 | src | `krusty2/MSZoneInterface.cpp` |
+| 48 | `NationalRace.cpp` | `0x004aa8c7..0x004aa9b1` (xref) | 2 | src | `krusty2/NationalRace.cpp` |
+| 49 | `Net.cpp` | `0x004aae60..0x004ae174` (xref) | 38 | src | `krusty2/Net.cpp` |
+| 50 | `NetProcs.cpp` | `0x004ae64d..0x004af307` (xref) | 4 | src | `krusty2/NetProcs.cpp` |
+| 51 | `NetThread.cpp` | `0x004af680..0x004aff74` (doc) | 6 | src | `krusty2/NetThread.cpp` |
+| 52 | `NormalDistribution.cpp` | `0x004affcb..0x004b005a` (xref) | 2 | src | `krusty2/NormalDistribution.cpp` |
+| 53 | `Nulls.cpp` | `0x004b0109..0x004b010a` (xref) | 1 | src | `krusty2/Nulls.cpp` |
+| 54 | `ObjectPicker.cpp` | `0x004b0239..0x004b041d` (xref) | 4 | src | `krusty2/ObjectPicker.cpp` |
+| 55 | `ObjectPlacement.cpp` | `0x004b0fca..0x004b0fcb` (xref) | 1 | src | `krusty2/ObjectPlacement.cpp` |
+| 56 | `OptionProcs.cpp` | `0x004b4734..0x004b511a` (xref) | 9 | src | `krusty2/OptionProcs.cpp` |
+| 57 | `overlay.cpp` | `0x004b5e20..0x004b6b20` (doc) | 1 | src | `krusty2/overlay.cpp` |
+| 58 | `Palette8.cpp` | `0x004b6ba4..0x004b6e53` (xref) | 4 | src | `krusty2/Palette8.cpp` |
+| 59 | `Parameterblocks.cpp` | `0x004b6fdf..0x004b8082` (xref) | 13 | src | `krusty2/Parameterblocks.cpp` |
+| 60 | `Parser.cpp` | `0x004b8533..0x004b8585` (xref) | 2 | src | `krusty2/Parser.cpp` |
+| 61 | `Particles.cpp` | `0x004ba4f1..0x004ba5c9` (xref) | 2 | src | `krusty2/Particles.cpp` |
+| 62 | `PCAudio.cpp` | `0x004bb8d8..0x004bea3f` (xref) | 8 | src | `krusty2/PCAudio.cpp` |
+| 63 | `PCControl.cpp` | `0x004bf298..0x004bf3db` (xref) | 4 | src | `krusty2/PCControl.cpp` |
+| 64 | `PCGame.cpp` | `0x004c0ad2..0x004c19d5` (xref) | 5 | src | `krusty2/PCGame.cpp` |
+| 65 | `PCInputDeviceType.cpp` | `0x004c3166..0x004c4d51` (xref) | 7 | src | `krusty2/PCJoystickDevice.cpp`, `krusty2/PCKeyboardDevice.cpp` |
+| 66 | `PCRenderTarget.cpp` | `0x004c5238..0x004c53a4` (xref) | 4 | src | `krusty2/PCRenderTarget.cpp` |
+| 67 | `PCTexMap.cpp` | `0x004c71fa..0x004c86c0` (xref) | 8 | src | `krusty2/PCTexMap.cpp` |
+| 68 | `PCVideoCard.cpp` | `0x004c94c5..0x004cada4` (xref) | 8 | src | `krusty2/PCVideoCard.cpp` |
+| 69 | `Pixtrans.cpp` | `0x004cde20..0x004d28b0` (doc) | 21 | src | `krusty2/Pixtrans.cpp` |
+| 70 | `ProCircuit.cpp` | `0x004d34a1..0x004d45c3` (xref) | 15 | src | `krusty2/ProCircuit.cpp` |
+| 71 | `ProCircuitProcs.cpp` | `0x004d4bce..0x004da35d` (xref) | 33 | src | `krusty2/ProCircuitProcs.cpp` |
+| 72 | `ProjectedShadow.cpp` | `0x004da570..0x004dc610` (doc) | 11 | src | `krusty2/ProjectedShadow.cpp` |
+| 73 | `Quadtree.cpp` | `0x004dc729..0x004ddce7` (xref) | 5 | src | `krusty2/Quadtree.cpp` |
+| 74 | `Quantize.cpp` | `0x004dde47..0x004de12f` (xref) | 3 | src | `krusty2/Quantize.cpp` |
+| 75 | `QuarryStuntEvent.cpp` | `0x004de2a0..0x004e1fa8` (doc) | 27 | src | `krusty2/QuarryStuntEvent.cpp` |
+| 76 | `racesnd.cpp` | `0x004e20ad..0x004e5694` (xref) | 32 | src | `krusty2/racesnd.cpp` |
+| 77 | `RaceStatus.cpp` | `0x004e58a0..0x004e6f80` (doc) | 5 | src | `krusty2/RaceStatus.cpp` |
+| 78 | `recorder.cpp` | `0x004e79cb..0x004e7cec` (xref) | 3 | src | `krusty2/recorder.cpp` |
+| 79 | `ResourceManager.cpp` | `0x004e8de6..0x004e9760` (xref) | 17 | src | `krusty2/ResourceManager.cpp` |
+| 80 | `SceneManager.cpp` | `0x004e9a2a..0x004f0ee6` (xref) | 40 | src | `krusty2/SceneManager.cpp` |
+| 81 | `SelectGamePicProcs.cpp` | `0x004f1740..0x004f975c` (doc) | 15 | src | `krusty2/SelectGamePicProcs.cpp` |
+| 82 | `SelectiveGravityModel.cpp` | `0x004f97e5..0x004f9827` (xref) | 2 | src | `krusty2/SelectiveGravityModel.cpp` |
+| 83 | `soultree.cpp` | `0x004fdb7d..0x004fedee` (xref) | 4 | src | `krusty2/soultree.cpp` |
+| 84 | `SoultreeMaterial.cpp` | `0x004fefe0..0x00500214` (doc) | 3 | src | `krusty2/SoultreeMaterial.cpp` |
+| 85 | `SoulTreePhysics.cpp` | `0x00500d6c..0x00503f89` (xref) | 6 | src | `krusty2/SoulTreePhysics.cpp` |
+| 86 | `SoultreeQuadTreeRenderer.cpp` | `0x00504710..0x00504821` (xref) | 2 | src | `krusty2/SoultreeQuadTreeRenderer.cpp` |
+| 87 | `Spheres.cpp` | `0x00504969..0x0050496a` (xref) | 1 | src | `krusty2/Spheres.cpp` |
+| 88 | `SteeringControl.cpp` | `0x00504bd2..0x00504bd3` (xref) | 1 | src | `krusty2/SteeringControl.cpp` |
+| 89 | `Terrain.cpp` | `0x0050567c..0x00507b39` (xref) | 13 | src | `krusty2/TerrainSupport.cpp`, `krusty2/Terrain.cpp` |
+| 90 | `Texmap.cpp` | `0x0050a6bc..0x0050ab11` (xref) | 5 | src | `krusty2/Texmap.cpp` |
+| 91 | `TextService.cpp` | `0x0050ac4e..0x0050aea1` (xref) | 2 | src | `krusty2/TextService.cpp` |
+| 92 | `TextureCache.cpp` | `0x0050c4e2..0x0050c587` (xref) | 2 | src | `krusty2/TextureCache.cpp` |
+| 93 | `TextureMapManager.cpp` | `0x00510c5e..0x005113fc` (xref) | 10 | src | `krusty2/TextureMapManager.cpp` |
+| 94 | `Tgafile.cpp` | `0x00511b54..0x00512e17` (xref) | 24 | src | `krusty2/Tgafile.cpp` |
+| 95 | `Track.cpp` | `0x00515eab..0x00517ced` (xref) | 27 | src | `krusty2/Track.cpp` |
+| 96 | `TrackOverlay.cpp` | `0x0051b550..0x0051d851` (xref) | 12 | src | `krusty2/TrackOverlay.cpp` |
+| 97 | `TrackRecord.cpp` | `0x0051ef63..0x0052022e` (xref) | 6 | src | `krusty2/TrackRecord.cpp` |
+| 98 | `trkgame.cpp` | `0x00521086..0x005215ac` (xref) | 10 | src | `krusty2/trkgame.cpp` |
+| 99 | `TypeRegistry.cpp` | `0x00521e8a..0x00521ee6` (xref) | 2 | src | `krusty2/TypeRegistry.cpp` |
+| 100 | `uiinfo.cpp` | `0x00521f30..0x00524106` (doc) | 5 | src | `krusty2/uiinfo.cpp` |
+| 101 | `VCR.cpp` | `0x0052412e..0x00524685` (xref) | 11 | src | `krusty2/VCR.cpp` |
+| 102 | `VCRfile.cpp` | `0x00524a9a..0x005252ee` (xref) | 6 | src | `krusty2/VCRfile.cpp` |
+| 103 | `Vehicle.cpp` | `0x00525e98..0x00526262` (xref) | 9 | src | `krusty2/Vehicle.cpp` |
+| 104 | `vfwdeco.cpp` | `0x0052d07e..0x0052d0b3` (xref) | 3 | src | `krusty2/vfwdeco.cpp` |
+| 105 | `VideoCard.cpp` | `0x0052d22a..0x0052d22b` (xref) | 1 | src | `krusty2/VideoCard.cpp` |
+| 106 | `VisibilityQuadTree.cpp` | `0x0052d4c9..0x0052d4ca` (xref) | 1 | src | `krusty2/VisibilityQuadTree.cpp` |
+| 107 | `wrecker.cpp` | `0x005300f8..0x0053297d` (xref) | 14 | src | `krusty2/wrecker.cpp` |
 
 Totals: **107 units `src`, 0 `samples only`**, **none without any reconstruction**. That only
 says some function is reconstructed; per-unit byte coverage is in the report
@@ -366,29 +366,29 @@ misses.
 | `0x00423ef0` | 125 (to padding) | bswap x1, cmp reg,0 x1 | scan + docs (`docs/BITSTRING_READ.md`) | strict exact (calibration) | BlockAllocator.cpp |
 | `0x00446f40` | 1524 (registered) | fistp x6 | scan + docs (`docs/INLINE_ASM_FLOATTOINT.md`) | strict exact (physics runner) | D3DIMSoultreeShadow.cpp |
 | `0x0045ff80` | 1290 (to padding) | mov fs:[4] x1 | scan + docs (`docs/EXCEPTIONHANDLER.md`) | strict exact (calibration) | EventManager.cpp |
-| `0x00461d60` | 251 (to padding) | cmp reg,0 x4, xor edx before idiv x2 | scan + docs (`docs/FILESTREAM.md`) | strict exact (calibration, src/reconstructed/ShadowFill.cpp) | FollowCam.cpp |
-| `0x004685d0` | 683 (to padding) | rdtsc x2 | scan | strict exact (calibration, src/reconstructed/Game.cpp) | Game.cpp |
+| `0x00461d60` | 251 (to padding) | cmp reg,0 x4, xor edx before idiv x2 | scan + docs (`docs/FILESTREAM.md`) | strict exact (calibration, src/krusty2/ShadowFill.cpp) | FollowCam.cpp |
+| `0x004685d0` | 683 (to padding) | rdtsc x2 | scan | strict exact (calibration, src/krusty2/Game.cpp) | Game.cpp |
 | `0x00483d40` | 4140 (registered) | fistp x4 | scan + docs (`docs/GRIDDRAW.md`) | registered near miss | GUIManager.cpp |
-| `0x00488440` | 196 (to padding) | rdtsc x2 | scan + docs (`docs/GUIMANAGER.md`) | strict exact (calibration, src/reconstructed/GUIManager.cpp) | InGameProcs.cpp |
-| `0x0048d1e0` | 864 (to padding) | fistp x2 | scan | strict exact (calibration, src/reconstructed/Krusty3DObjects.cpp) | Krusty3DObjects.cpp |
-| `0x0048d780` | 291 (to padding) | fistp x1 | scan + docs (`docs/PHYSICS_VALIDATION.md`) | strict exact (`src/krusty2/targets.json`, src/krusty2/vehicle/KrustyBike.cpp) | Krusty3DObjects.cpp |
+| `0x00488440` | 196 (to padding) | rdtsc x2 | scan + docs (`docs/GUIMANAGER.md`) | strict exact (calibration, src/krusty2/GUIManager.cpp) | InGameProcs.cpp |
+| `0x0048d1e0` | 864 (to padding) | fistp x2 | scan | strict exact (calibration, src/krusty2/Krusty3DObjects.cpp) | Krusty3DObjects.cpp |
+| `0x0048d780` | 291 (to padding) | fistp x1 | scan + docs (`docs/PHYSICS_VALIDATION.md`) | strict exact (`src/krusty2/targets.json`, src/krusty2/KrustyBike.cpp) | Krusty3DObjects.cpp |
 | `0x0048e3e0` | 2744 (to padding) | fistp x3 | scan + docs (`docs/PHYSICS_VALIDATION.md`) | unregistered | KrustyBike.cpp |
 | `0x0049e4a0` | 513 (to padding) | fistp x3 | scan | unregistered | LightEmitter.cpp |
 | `0x0049e6b0` | 2764 (to padding) | fistp x9 | scan | unregistered | LightEmitter.cpp |
 | `0x0049f1c0` | 4043 (to padding) | fistp x18 | scan | unregistered | LightEmitter.cpp |
 | `0x004a1b00` | 196 (to padding) | cmp reg,0 x1 | scan + docs (`docs/MATRIX_UTIL.md`) | strict exact (calibration) | MorphBastardModifier.cpp |
-| `0x004a8bf0` | 81 (to padding) | fistp x1 | scan | strict exact (calibration, src/krusty2/motion/Motnctrl.cpp) | Motnctrl.cpp |
+| `0x004a8bf0` | 81 (to padding) | fistp x1 | scan | strict exact (calibration, src/krusty2/Motnctrl.cpp) | Motnctrl.cpp |
 | `0x004a8c50` | 1011 (to padding) | fistp x2 | scan | unregistered | Motnctrl.cpp |
 | `0x004a9050` | 2138 (registered) | fistp x4 | scan + docs (`docs/UNATTRIBUTED.md`) | registered near miss | Motnctrl.cpp |
 | `0x004bac60` | 2495 (to padding) | fistp x2 | scan + docs (`docs/ORIGINAL_UNITS.md`) | unregistered | Particles.cpp |
 | `0x004db8c0` | 1074 (registered) | fistp x2 | scan | registered near miss | ProjectedShadow.cpp |
 | `0x004dc2b0` | 352 (registered) | fistp x2 | scan | registered near miss | Quadtree.cpp |
-| `0x004eab00` | 958 (to padding) | fistp x1 | scan | strict exact (calibration, src/reconstructed/SceneManager.cpp) | SceneManager.cpp |
+| `0x004eab00` | 958 (to padding) | fistp x1 | scan | strict exact (calibration, src/krusty2/SceneManager.cpp) | SceneManager.cpp |
 | `0x00507610` | 783 (to padding) | fistp x1 | scan | unregistered | Terrain.cpp |
 | `0x00507c10` | 2963 (registered) | fistp x2 | scan + docs (`src/krusty2/targets.json`) | registered near miss | Terrain.cpp |
 | `0x00509aa0` | 1788 (registered) | fistp x6 | scan + docs (`docs/PHYSICS_VALIDATION.md`) | registered near miss | Texmap.cpp |
-| `0x00518f30` | 205 (to padding) | fistp x1 | scan + docs (`docs/TRACKOVERLAY.md`); behavioural body `NameOverlay::Tick` in `src/reconstructed/TrackOverlay.cpp` | unregistered | Track.cpp |
-| `0x0051af00` | 361 (to padding) | fistp x2 | scan | strict exact (calibration, src/reconstructed/TrackOverlay.cpp) | TrackOverlay.cpp |
+| `0x00518f30` | 205 (to padding) | fistp x1 | scan + docs (`docs/TRACKOVERLAY.md`); behavioural body `NameOverlay::Tick` in `src/krusty2/TrackOverlay.cpp` | unregistered | Track.cpp |
+| `0x0051af00` | 361 (to padding) | fistp x2 | scan | strict exact (calibration, src/krusty2/TrackOverlay.cpp) | TrackOverlay.cpp |
 | `0x0051b070` | 123 (to padding) | fistp x1 | scan | unregistered | TrackOverlay.cpp |
 | `0x0052f570` | 1358 (to padding) | fistp x6 | scan | unregistered | wrecker.cpp |
 
@@ -416,26 +416,26 @@ that `tools/build_game.py` links. This was checked on 2026-11-10 against
 
 | Retail function | `fistp` | Linked body | Rounding |
 |---|---:|---|---|
-| `0x00406ae0`, `0x0040c000` | 3, 1 | `src/krusty2/vehicle/Bike.cpp` (`SelectRiderPose`, `ComputeSlideAngle`) | `FloatToIntFistp` (`src/krusty2/math/FloatToIntFistp.h`) |
-| `0x00446f40` | 6 | `src/krusty2/shadow/D3DIMSoultreeShadow.cpp` | `FloatToIntFistp` |
-| `0x00483d40` | 4 | `src/reconstructed/GridNode.cpp` (`IntersectSegment`) | `FloatToIntFistp`; its 4 other casts are retail `__ftol` calls ([GAME_BUILD](GAME_BUILD.md#collision-and-terrain-bodies-checked-by-emulation)) |
-| `0x0048d1e0` | 2 | `src/reconstructed/Krusty3DObjects.cpp` (`ShowValue`, strict exact) | `FloatToIntFistp` |
-| `0x0048d780` | 1 | `src/krusty2/vehicle/KrustyBike.cpp` (`PickTrick`, strict exact) | `FloatToIntFistp` |
-| `0x0048e3e0` | 3 | `src/krusty2/vehicle/KrustyBike.cpp` (`SelectRiderPose`, near miss) | `FloatToIntFistp` (out-of-range steer values store 0x80000000, as retail) |
-| `0x0049e4a0` | 3 | `src/reconstructed/LightEmitter.cpp` (`LightVertices` strict exact) | `FloatToIntFistp` |
-| `0x0049e6b0`, `0x0049f1c0`, `0x0049f8d0` | 9, 9, 9 | `src/reconstructed/LightEmitter.cpp` | `FloatToIntFistp`; the light colours stay truncating casts, as retail's `__ftol`, in its `LightingColorByte` helper; the facing value is stored as binary32 first, as retail's asm spill does (see [GAME_BUILD.md](GAME_BUILD.md#grid-lighting-workers)) |
-| `0x004a8bf0`, `0x004a8c50` | 1, 2 | `src/krusty2/motion/Motnctrl.cpp` (`0x004a8bf0` strict exact; `ApplyMotionBlendAtPhase` near miss, was `CharacterMotionBlend.cpp`) | `FloatToIntFistp` |
-| `0x004a9050` | 4 | `src/krusty2/motion/Motnctrl.cpp` | `FloatToIntFistp` |
-| `0x004bac60` | 2 | `src/krusty2/effects/Particles.cpp` (near miss, moved from its sample) | `FloatToIntFistp` |
-| `0x004db8c0`, `0x004dc2b0` | 2, 2 | `src/krusty2/shadow/ProjectedShadow.cpp` | `FloatToIntFistp` |
-| `0x004eab00` | 1 | `src/reconstructed/SceneManager.cpp` (`Scene::Tick`, strict exact) | `FloatToIntFistp` |
-| `0x00507610` | 1 | `src/krusty2/broadphase/Terrain.cpp` (near miss, moved from its sample) | `FloatToIntFistp` |
-| `0x00507c10` | 2 | `src/krusty2/broadphase/Terrain.cpp` (`QueryGround`, near miss strict 1634/2963; the `QueryGround` views forward to it) | `FloatToIntFistp`; the whole body matches retail in 6000 emulated cases ([GAME_BUILD](GAME_BUILD.md#collision-and-terrain-bodies-checked-by-emulation)) |
-| `0x00509aa0` | 6 | `src/reconstructed/TerrainShadow.cpp` | `FloatToIntFistp` |
-| `0x00518f30` | 1 | `src/reconstructed/TrackOverlay.cpp` (`NameOverlay::Tick`, strict exact) | `FloatToIntFistp` |
-| `0x0051af00` | 2 | `src/reconstructed/TrackOverlay.cpp` (`DropTextOverlay::Setup`, strict exact) | `FloatToIntFistp` |
-| `0x0051b070` | 1 | `src/reconstructed/TrackOverlay.cpp` (`DropTextOverlay::Tick`, strict exact) | `FloatToIntFistp` |
-| `0x0052f570` | 6 | `src/krusty2/visibility/VisibilityQuadTree.cpp` (`TestBox`, near miss; Griddraw calls it directly) | `FloatToIntFistp` (a corner near the eye plane that projects outside `int` stores 0x80000000, as retail) |
+| `0x00406ae0`, `0x0040c000` | 3, 1 | `src/krusty2/Bike.cpp` (`SelectRiderPose`, `ComputeSlideAngle`) | `FloatToIntFistp` (`src/krusty2/FloatToIntFistp.h`) |
+| `0x00446f40` | 6 | `src/krusty2/D3DIMSoultreeShadow.cpp` | `FloatToIntFistp` |
+| `0x00483d40` | 4 | `src/krusty2/GridNode.cpp` (`IntersectSegment`) | `FloatToIntFistp`; its 4 other casts are retail `__ftol` calls ([GAME_BUILD](GAME_BUILD.md#collision-and-terrain-bodies-checked-by-emulation)) |
+| `0x0048d1e0` | 2 | `src/krusty2/Krusty3DObjects.cpp` (`ShowValue`, strict exact) | `FloatToIntFistp` |
+| `0x0048d780` | 1 | `src/krusty2/KrustyBike.cpp` (`PickTrick`, strict exact) | `FloatToIntFistp` |
+| `0x0048e3e0` | 3 | `src/krusty2/KrustyBike.cpp` (`SelectRiderPose`, near miss) | `FloatToIntFistp` (out-of-range steer values store 0x80000000, as retail) |
+| `0x0049e4a0` | 3 | `src/krusty2/LightEmitter.cpp` (`LightVertices` strict exact) | `FloatToIntFistp` |
+| `0x0049e6b0`, `0x0049f1c0`, `0x0049f8d0` | 9, 9, 9 | `src/krusty2/LightEmitter.cpp` | `FloatToIntFistp`; the light colours stay truncating casts, as retail's `__ftol`, in its `LightingColorByte` helper; the facing value is stored as binary32 first, as retail's asm spill does (see [GAME_BUILD.md](GAME_BUILD.md#grid-lighting-workers)) |
+| `0x004a8bf0`, `0x004a8c50` | 1, 2 | `src/krusty2/Motnctrl.cpp` (`0x004a8bf0` strict exact; `ApplyMotionBlendAtPhase` near miss, was `CharacterMotionBlend.cpp`) | `FloatToIntFistp` |
+| `0x004a9050` | 4 | `src/krusty2/Motnctrl.cpp` | `FloatToIntFistp` |
+| `0x004bac60` | 2 | `src/krusty2/Particles.cpp` (near miss, moved from its sample) | `FloatToIntFistp` |
+| `0x004db8c0`, `0x004dc2b0` | 2, 2 | `src/krusty2/ProjectedShadow.cpp` | `FloatToIntFistp` |
+| `0x004eab00` | 1 | `src/krusty2/SceneManager.cpp` (`Scene::Tick`, strict exact) | `FloatToIntFistp` |
+| `0x00507610` | 1 | `src/krusty2/Terrain.cpp` (near miss, moved from its sample) | `FloatToIntFistp` |
+| `0x00507c10` | 2 | `src/krusty2/Terrain.cpp` (`QueryGround`, near miss strict 1634/2963; the `QueryGround` views forward to it) | `FloatToIntFistp`; the whole body matches retail in 6000 emulated cases ([GAME_BUILD](GAME_BUILD.md#collision-and-terrain-bodies-checked-by-emulation)) |
+| `0x00509aa0` | 6 | `src/krusty2/TerrainShadow.cpp` | `FloatToIntFistp` |
+| `0x00518f30` | 1 | `src/krusty2/TrackOverlay.cpp` (`NameOverlay::Tick`, strict exact) | `FloatToIntFistp` |
+| `0x0051af00` | 2 | `src/krusty2/TrackOverlay.cpp` (`DropTextOverlay::Setup`, strict exact) | `FloatToIntFistp` |
+| `0x0051b070` | 1 | `src/krusty2/TrackOverlay.cpp` (`DropTextOverlay::Tick`, strict exact) | `FloatToIntFistp` |
+| `0x0052f570` | 6 | `src/krusty2/VisibilityQuadTree.cpp` (`TestBox`, near miss; Griddraw calls it directly) | `FloatToIntFistp` (a corner near the eye plane that projects outside `int` stores 0x80000000, as retail) |
 
 `FloatToIntFistp` is the reconstruction of retail's own inline-asm helper
 ([INLINE_ASM_FLOATTOINT.md](INLINE_ASM_FLOATTOINT.md)); it rounds under the
@@ -978,7 +978,7 @@ constructors copy them (version, directory, separator, handles).
 reconstruction, or two reconstructions of one function); they are listed for
 review, not findings. 0x004b5a60 was one of them: `Vehicle.cpp` called a `void`
 `VehBasisToBlock` stand-in in the former `Group0_ContactArrays.cpp`, and the canonical
-`int OrientationAnglesFromVectors` (`src/reconstructed/OrientationAngles.cpp`)
+`int OrientationAnglesFromVectors` (`src/krusty2/OrientationAngles.cpp`)
 was linked too. The parameter order is the same, and none of retail's 13
 callers reads EAX. Vehicle now calls the canonical function, and the stand-in
 is gone.

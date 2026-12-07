@@ -1,6 +1,6 @@
 """RecordExceptionInfo 0x0045ff80, the crash filter (tools/emu_diff.py case).
 
-The linked body is canonical src/reconstructed/ExceptionHandler.cpp. FS points at a block
+The linked body is canonical src/krusty2/ExceptionHandler.cpp. FS points at a block
 whose +0 is the SEH chain (-1, restored on return) and whose +4 is the stack top that the
 body's `mov eax, fs:[4]` (retail 0x004602ef) reads. The one-shot guard is retail 0x0059af58.
 CONTEXT offsets: +0x8c..+0xc8 the segment and integer registers (+0xb8 Eip, +0xc4 Esp).
@@ -23,7 +23,7 @@ from tools.emu_cases.kb_simulate_frame import install_seh_segment
 
 RETAIL_VA = 0x0045ff80
 SYMBOL = '?RecordExceptionInfo@@YAHPAU_EXCEPTION_POINTERS@@PBD@Z'
-SOURCE = 'src/reconstructed/ExceptionHandler.cpp'
+SOURCE = 'src/krusty2/ExceptionHandler.cpp'
 FPCWS = (0x027f,)
 GUARD = 0x0059af58
 # The guard is a function-local static: TU-local, so the case binds it to retail by hand.

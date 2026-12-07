@@ -21,9 +21,9 @@ from tools.unit_source import function_definition
 
 ROOT = Path(__file__).resolve().parents[1]
 CANDIDATE = 'candidate'
-ECO = 'src/reconstructed/EcoSystem.cpp'
-COLLISION = 'src/krusty2/collision/CollisionObject.cpp'
-QUERY = 'src/krusty2/bvh/BoundingBoxTreeQuery.cpp'
+ECO = 'src/krusty2/EcoSystem.cpp'
+COLLISION = 'src/krusty2/CollisionObject.cpp'
+QUERY = 'src/krusty2/BoundingBoxTreeQuery.cpp'
 SYMBOL = '?GetCollisionObject@Vegetation@@QAEPAVCollisionObject@@H@Z'
 
 
@@ -33,7 +33,7 @@ def candidate_source():
     text = (ROOT/ECO).read_text(encoding='latin-1')
     macros = [line for line in text.splitlines()
               if line.startswith(('#define ECO_SPHERE', '#define ECO_CAPSULE', '#define ECO_HULL'))]
-    header = '#include "%s"' % (ROOT/'src/reconstructed/EcoSystem.h').resolve().as_posix()
+    header = '#include "%s"' % (ROOT/'src/krusty2/EcoSystem.h').resolve().as_posix()
     return '\n'.join([header] + macros + [function_definition(text, 'Vegetation::GetCollisionObject')]) + '\n'
 
 
@@ -163,8 +163,8 @@ class VegetationCollisionTests(unittest.TestCase):
             candidate = out/'VegetationCollisionObject.cpp'
             candidate.write_text(candidate_source(), encoding='latin-1')
             sources = [CANDIDATE, ECO, COLLISION, QUERY,
-                       'src/reconstructed/CollisionTransforms.cpp', 'src/reconstructed/VectorCalls.cpp',
-                       'src/reconstructed/FastMath.cpp']
+                       'src/krusty2/CollisionTransforms.cpp', 'src/krusty2/VectorCalls.cpp',
+                       'src/krusty2/FastMath.cpp']
             for index, source in enumerate(sources):
                 paths[source], objects[source] = compile_source(candidate if source == CANDIDATE else ROOT/source, 'unit%d'%index,
                                                                source not in (CANDIDATE, ECO))
@@ -196,7 +196,7 @@ class VegetationCollisionTests(unittest.TestCase):
             self.assertEqual(named(objects[CANDIDATE], SYMBOL), named(CoffObject(Path(built['object'])), SYMBOL))
             eco_text = (ROOT/ECO).read_text()
             parameters = out/'parameters.cpp'
-            parameters.write_text('#include "'+str((ROOT/'src/reconstructed/EcoSystem.h').resolve()).replace('\\','/')+'"\n'
+            parameters.write_text('#include "'+str((ROOT/'src/krusty2/EcoSystem.h').resolve()).replace('\\','/')+'"\n'
                                   'EcoSystem* g_EcoSystem; // validation-only copy of canonical pointer storage\n'+
                                   extract(eco_text, 'float VegetationDefinition::HeightForParameter')+'\n'+
                                   extract(eco_text, 'float VegetationDefinition::RadiusForParameter')+'\n')
@@ -206,13 +206,13 @@ class VegetationCollisionTests(unittest.TestCase):
             for line in collision_text.splitlines():
                 if line.startswith('#include'):
                     relative = line.split('"')[1]
-                    path = ROOT/'src/krusty2/collision'/relative if relative.startswith('..') else ROOT/'src/krusty2'/relative
+                    path = ROOT/'src/krusty2'/relative
                     if not path.exists():
                         path = ROOT/'src/sdk'/relative   # an SDK stand-in, found through /I src/sdk
                     headers.append('#include "'+str(path.resolve()).replace('\\','/')+'"')
                 elif line.strip() and not line.lstrip().startswith('//'):
                     break   # the unit's leading include block ends at its first declaration
-            headers.insert(0, '#include "'+str((ROOT/'src/reconstructed/CollisionTransforms.h').resolve()).replace('\\','/')+'"')
+            headers.insert(0, '#include "'+str((ROOT/'src/krusty2/CollisionTransforms.h').resolve()).replace('\\','/')+'"')
             signatures = ['void CollisionMatrixMultiply(', 'void CollisionRelativeTransform(', 'float CollisionLength(',
                           'static inline void CollisionMatrixMultiplyInline', 'static inline void CollisionTransformPointInline',
                           'static inline float CollisionLengthInline', 'void CollisionObject::SetTransform']

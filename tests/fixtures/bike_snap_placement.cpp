@@ -2,8 +2,8 @@
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
-#include "collision/CollisionObject.h"
-#include "../../src/reconstructed/Wrecker.h"
+#include "CollisionObject.h"
+#include "../../src/krusty2/Wrecker.h"
 
 QuadTree* g_collisionQuadTree;
 struct Storage { unsigned char before[16]; unsigned char object[0x10c]; unsigned char after[16]; };

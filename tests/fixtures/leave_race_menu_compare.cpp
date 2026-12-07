@@ -6,11 +6,11 @@
 #include <string.h>
 #include <stddef.h>
 #include <new>
-#include "../../src/reconstructed/GUIManager.h"
-#include "../../src/reconstructed/TrackGame.h"
-#include "../../src/reconstructed/EventManager.h"
-#include "../../src/reconstructed/SoundInterface.h"
-#include "../../src/reconstructed/DebugAlloc.h"
+#include "../../src/krusty2/GUIManager.h"
+#include "../../src/krusty2/TrackGame.h"
+#include "../../src/krusty2/EventManager.h"
+#include "../../src/krusty2/SoundInterface.h"
+#include "../../src/krusty2/DebugAlloc.h"
 extern "C" void __cdecl __CxxFrameHandler();
 static BYTE referenceSpace[0x800000]={1};
 struct World {

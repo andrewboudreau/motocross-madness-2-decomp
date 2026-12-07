@@ -1,6 +1,6 @@
 # UIEditBox::Draw
 
-`src/reconstructed/gameui.cpp` contains the complete readable candidate for the
+`src/krusty2/gameui.cpp` contains the complete readable candidate for the
 edit-box drawing operation at **0x004738a0**. It draws the optional background
 image, positions text and the caret, requests redraws, and updates the IME
 composition position when the display's freeze-frame flag is set. It sits at

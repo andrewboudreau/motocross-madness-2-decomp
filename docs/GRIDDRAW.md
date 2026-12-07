@@ -1,7 +1,7 @@
 # Griddraw.cpp and Gridbase.cpp: the terrain height-field nodes
 
-`src/reconstructed/Griddraw.cpp` with `Griddraw.h`, and
-`src/reconstructed/Gridbase.cpp` with `Gridbase.h`. Griddraw.cpp holds every
+`src/krusty2/Griddraw.cpp` with `Griddraw.h`, and
+`src/krusty2/Gridbase.cpp` with `Gridbase.h`. Griddraw.cpp holds every
 function of the unit in retail order; four are near misses with `// Not exact`
 status comments.
 
@@ -165,7 +165,7 @@ Then the block distance `0x00481b30` and the direction-bit update
 
 ## Near misses
 
-These four sit in [Griddraw.cpp](../src/reconstructed/Griddraw.cpp) in retail order, each with a
+These four sit in [Griddraw.cpp](../src/krusty2/Griddraw.cpp) in retail order, each with a
 `// Not exact` status comment; the forms tried are in
 [Near misses: forms tried](#near-misses-forms-tried).
 
@@ -207,11 +207,11 @@ the vector constants (written as Lzw.cpp's stand-in), is not identified.
 
 ```bash
 python tools/compile.py --compiler vc6 --vc6-root "$VC6_ROOT" \
-  src/reconstructed/Griddraw.cpp -o work/griddraw.obj
+  src/krusty2/Griddraw.cpp -o work/griddraw.obj
 python tools/match.py --exe "$MCM2_EXE" --target-va 0x0047ef80 \
   --target-size 643 --obj work/griddraw.obj \
   --symbol '?WalkVisibleQuadrants@DrawableGridNode@@QAEHHHHH@Z' \
-  --bindings src/reconstructed/Griddraw.bindings.json --json
+  --bindings src/krusty2/Griddraw.bindings.json --json
 ```
 
 Not function starts (branch targets inside the functions above):
@@ -232,7 +232,7 @@ when the mask changed.
 
 ## GridNode.cpp (provisional name)
 
-`src/reconstructed/GridNode.cpp`, `0x004838a0..0x00484dd0`, the code after
+`src/krusty2/GridNode.cpp`, `0x004838a0..0x00484dd0`, the code after
 Griddraw.cpp and before GUIManager.cpp's initializers; its `.data` is the
 third copy of the row tables (`0x0056c2ac`/`0x0056c2f0`) and the constant
 1/127 at `0x00553ec8` right after the GridNode vtable. Exact: the GridNode
@@ -273,7 +273,7 @@ triangles (diagonal chosen by the parity of ix ^ iy) through
 
 `GridTerrain` takes `appliedDrawDistance` (+0x6c) and `canSinglePassDual`
 (+0xcac, printed as "CanSinglePassDual" by Terrain slot 14) from
-`src/krusty2/broadphase/Terrain.h`; the statistics counters (+0x90, +0x98,
+`src/krusty2/Terrain.h`; the statistics counters (+0x90, +0x98,
 +0xa4, +0xb0), the child-table stream offset (+0xc38), the close-up state
 flag (+0xcb4) and `GridNode::childOffsets` (+0x30) are named from the code
 that writes them (tier 3). The renames changed no calibration bytes.
@@ -476,7 +476,7 @@ bare `fistp dword ptr [eax]` (0x4844aa, 0x4844be, 0x484670, 0x484687; the
 inlined `__asm { fld f ; mov eax, out ; fistp [eax] }` helper) while `__ftol` is
 still called for the other casts (0x483dd2, 0x483f96, 0x484d40, 0x484d57), so
 /QIfist is excluded. The source rounds them with the reconstructed helper
-(src/krusty2/math/FloatToIntFistp.h, docs/INLINE_ASM_FLOATTOINT.md; it replaced
+(src/krusty2/FloatToIntFistp.h, docs/INLINE_ASM_FLOATTOINT.md; it replaced
 GridRoundToInt and X87FloatToInt): strict 165/4140, aligned 1218/1387.
 Retail has no range test on the rounded cell indices (only the child loop's
 `== 16 -> 15` clamp, 0x4844c3/0x4844d3).
@@ -543,7 +543,7 @@ offset copies), `ox`/`oy` locals with the temporary (no copies), asymmetric
 ### Node loader `0x0047e600` (exact)
 
 DrawableGridNode 0x0047e600 (node loader) is exact and lives in
-src/reconstructed/Griddraw.cpp. Its last difference was the operand order
+src/krusty2/Griddraw.cpp. Its last difference was the operand order
 of the extent.x/extent.y products (`fld cell; fmul min` against retail's
 `fld min; fmul cell`, 1605 of 1617). Copying the two minimums into float
 locals just before the products makes them the newer leaves (1617; one

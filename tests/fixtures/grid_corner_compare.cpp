@@ -6,12 +6,12 @@
 #include <string.h>
 #include <float.h>
 #include <stddef.h>
-#include "../../src/reconstructed/Griddraw.h"
-#include "../../src/krusty2/broadphase/Terrain.h"
-#include "../../src/reconstructed/BoundingBoxTreeBuild.h"
-#include "../../src/reconstructed/MatrixUtil.h"
-#include "../../src/krusty2/math/Vec3.h"
-#include "../../src/reconstructed/VectorScaleAssign.h"
+#include "../../src/krusty2/Griddraw.h"
+#include "../../src/krusty2/Terrain.h"
+#include "../../src/krusty2/BoundingBoxTreeBuild.h"
+#include "../../src/krusty2/MatrixUtil.h"
+#include "../../src/krusty2/Vec3.h"
+#include "../../src/krusty2/VectorScaleAssign.h"
 
 typedef char GridLayout[sizeof(GridNode)==0x34 && offsetof(GridNode,level)==0x28 ? 1:-1];
 typedef char GridBaseLayout[sizeof(GridBaseBlock)==0xd50 && sizeof(GridBaseCell)==8 ? 1:-1];

@@ -29,7 +29,7 @@ CALLERS = (
     ('bikerace', '?DrawTrack@BikeRace@@', 0x423140, 715, 6),
     ('FollowCam', '?Tick@FollowCamera@@', 0x465c20, 3672, 2),
 )
-SOURCES = {stem: 'src/reconstructed/' + stem + '.cpp' for stem, *_ in CALLERS}
+SOURCES = {stem: 'src/krusty2/' + stem + '.cpp' for stem, *_ in CALLERS}
 
 
 @unittest.skipUnless(os.name == 'nt' and os.environ.get('VC6_ROOT') and os.environ.get('MCM2_EXE'),
@@ -59,7 +59,7 @@ class TerrainQueryConnectionsTests(unittest.TestCase):
         decoder.detail = True
         with tempfile.TemporaryDirectory(prefix='mcm2-terrain-query-') as directory:
             sources = dict(SOURCES)
-            sources['Terrain'] = 'src/krusty2/broadphase/Terrain.cpp'
+            sources['Terrain'] = 'src/krusty2/Terrain.cpp'
             sources['layout'] = 'tests/fixtures/terrain_query_layout.cpp'
             sources['eco_layout'] = 'tests/fixtures/terrain_query_layout.cpp'
             objects = {}
@@ -98,7 +98,7 @@ class TerrainQueryConnectionsTests(unittest.TestCase):
             self.assertEqual(entry.function_size, size)
             records = [(r.virtual_address - entry.value, r.type,
                         provider.symbol_by_index[r.symbol_index].name) for r in relocations]
-            check_pin(self, pin_key('terrain_query', 'src/krusty2/broadphase/Terrain.cpp', 0x507c10),
+            check_pin(self, pin_key('terrain_query', 'src/krusty2/Terrain.cpp', 0x507c10),
                       {'size': size, 'sha256': hashlib.sha256(body + json.dumps(records).encode()).hexdigest()})
             print(f'{len(cases)} strict caller comparisons; 23 query call boundaries and complete partial provider preserved')
 

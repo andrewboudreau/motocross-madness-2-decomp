@@ -5,9 +5,9 @@
 #include <stdio.h>
 #include <string.h>
 #include <stddef.h>
-#include "../../src/reconstructed/TrackGame.h"
-#include "../../src/reconstructed/EventManager.h"
-#include "../../src/reconstructed/DebugAlloc.h"
+#include "../../src/krusty2/TrackGame.h"
+#include "../../src/krusty2/EventManager.h"
+#include "../../src/krusty2/DebugAlloc.h"
 #define CHECK(n,x) typedef char n[(x)?1:-1]
 CHECK(message_size,sizeof(TextQueueMessage)==0x8c);
 CHECK(message_time,offsetof(TextQueueMessage,showSeconds)==0x80);

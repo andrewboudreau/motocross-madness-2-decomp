@@ -6,7 +6,7 @@ walked down (GetAttachedSurface) to the level no wider than the rect, then each 
 is Blt into the cache surface chain with the rect halved per level, counting texels in
 the owner group. Any Blt or first-walk failure returns 0; otherwise the whole rect is
 uploaded (slot 9) when the display's partial upload result is positive, else +0x188 is
-set. The linked body is src/reconstructed/CacheTexture.cpp.
+set. The linked body is src/krusty2/CacheTexture.cpp.
 
 Modelled: the occupant's UpdatePageCoords (0x00510610), the surfaces' COM
 GetAttachedSurface (+0x30: the next level, DDERR_NOTFOUND past a chain's 1-pixel
@@ -14,7 +14,7 @@ level, or a case-chosen failure; the caps noted) and
 Blt (+0x14: the rect noted), and the cache texture's Upload (slot 9). _ftol runs
 natively.
 
-Layout (src/reconstructed/CacheTexture.h, PCVideoCard.h, TextureMapManager.h): region
+Layout (src/krusty2/CacheTexture.h, PCVideoCard.h, TextureMapManager.h): region
 +0x14 occupant, +0x1c..+0x28 left/top/right/bottom floats; texture +0x14/+0x18 size,
 +0x70 system surface, +0x80 owner group (+0x1d0 texels blitted), +0x188; g_TrackGame
 +0x0c display (+0x5bc partial texture upload result).
@@ -23,7 +23,7 @@ import struct
 
 RETAIL_VA = 0x005102d0
 SYMBOL = '?CopyMipLevels@CacheTexture@@'
-SOURCE = 'src/reconstructed/CacheTexture.cpp'
+SOURCE = 'src/krusty2/CacheTexture.cpp'
 UPDATE_PAGE_COORDS = 0x00510610
 TRACK_GAME = 0x0056e26c
 PROBES = {0x005103d3: 'walked down', 0x0051040a: 'blitted', 0x005104a3: 'next level',

@@ -10,7 +10,7 @@ from tools.emu_cases.resolve_contact_impulse import build_node, node_case, norma
 
 RETAIL_VA = 0x005265d0
 SYMBOL = '?ApplyBodyContactImpulse@Vehicle@@UAEXPBUVec3@@PAU2@00HMH00011HPAMM@Z'
-SOURCE = 'src/krusty2/vehicle/Vehicle.cpp'
+SOURCE = 'src/krusty2/Vehicle.cpp'
 PROBES = {0x00526787: 'solve', 0x005267b8: 'unit speed', 0x005267c2: 'sqrt'}
 
 

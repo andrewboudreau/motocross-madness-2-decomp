@@ -28,10 +28,15 @@ Start with `make status`, [setup](docs/TOOLCHAIN.md),
    `rtti_classes.json`, `vtables.json`, `vtable_overrides.json`,
    `class_layout_hints.json`, `deleting_destructors.json`, `vtable_thunks.json`,
    `vtable_write_xrefs.json` and `source_xrefs.json`.
-3. Keep uncertain candidates in `samples/`. Reconstructed class source belongs
-   in `src/reconstructed/`; use original TU paths only with strong ownership
-   evidence. Once a unit is established, nonexact bodies move into it in
-   retail order with a status comment ([ORIGINAL_UNITS.md](docs/ORIGINAL_UNITS.md)).
+3. Keep uncertain candidates in `samples/`. Reconstructed source belongs in
+   the flat `src/krusty2/`, as retail compiled every unit from one folder. A
+   unit takes its retail name only with strong ownership evidence; the unit
+   manifest (`config/units.json`) lists unconfirmed names as provisional.
+   `src/sdk/` stands in for SDK headers and is not original source. Runtime
+   aids that only the game build compiles go in `src/bringup/*.cpp` (none
+   now). Once a unit is established, nonexact bodies move into it in retail
+   order with a `//! nonmatching` tag and an entry in its unit doc
+   ([SOURCE_STYLE.md](docs/SOURCE_STYLE.md)) ([ORIGINAL_UNITS.md](docs/ORIGINAL_UNITS.md)).
    Filename-only skeletons belong in ignored `generated/`.
 4. Compile with authentic VC6 SP3 and compare all bytes with relocations resolved.
    Clang is an ABI/code-shape check, not the historical compiler authority.

@@ -10,7 +10,7 @@ from tools.emu_cases.collision_model_vs_hull import close_hull, model_desc, writ
 
 RETAIL_VA = 0x004376f0
 SYMBOL = '?HullVsModelSwept@CollisionObject@@QAEHPAUCollisionHullBody@@PAUCollisionModelBody@@PAUCollisionSweepQuery@@@Z'
-SOURCE = 'src/krusty2/collision/CollisionObject.cpp'
+SOURCE = 'src/krusty2/CollisionObject.cpp'
 PROBES = {0x00437900: 'element test'}
 
 

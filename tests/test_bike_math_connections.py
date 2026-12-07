@@ -30,7 +30,7 @@ class BikeMathConnectionTests(unittest.TestCase):
         expected = json.loads((ROOT / 'config/private_bundle_expected.json').read_text())
         self.assertEqual(sha256_file(EXE), expected['mcm2_sha256'])
         retail = PEImage(EXE)
-        sources = ('src/krusty2/vehicle/Bike.cpp', 'src/krusty2/collision/CollisionObject.cpp')
+        sources = ('src/krusty2/Bike.cpp', 'src/krusty2/CollisionObject.cpp')
         with tempfile.TemporaryDirectory(prefix='mcm2-bike-math-') as directory:
             objects = {}
             for source in sources:

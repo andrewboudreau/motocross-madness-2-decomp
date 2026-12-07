@@ -34,10 +34,10 @@ class VehicleMethodProviderTests(unittest.TestCase):
         self.assertEqual(retail.bytes_at_va(0x566ca0, len(name)), name)
         slots = {23, 24, 25, 34, 35, 36, 45, 51, 52, 68, 69, 78, 79, 92}
         sources = {
-            'methods': 'src/reconstructed/VehicleMethods.cpp',
-            'owner': 'src/krusty2/vehicle/Vehicle.cpp',
-            'bike': 'src/krusty2/vehicle/Bike.cpp',
-            'reset': 'src/reconstructed/VehicleReset.cpp',
+            'methods': 'src/krusty2/VehicleMethods.cpp',
+            'owner': 'src/krusty2/Vehicle.cpp',
+            'bike': 'src/krusty2/Bike.cpp',
+            'reset': 'src/krusty2/VehicleReset.cpp',
         }
         with tempfile.TemporaryDirectory(prefix='mcm2-vehicle-methods-') as directory:
             objects = {}
@@ -116,7 +116,7 @@ class VehicleMethodProviderTests(unittest.TestCase):
             self.assertGreater(zero.section_number, 0)
             self.assertFalse(any('g_BikeVec3_005778a8' in s.name for s in bike.symbols))
             initializer = compare(retail, bike, '_$E1', 0x407890, 60,
-                                  ROOT / 'src/krusty2/vehicle/Bike.bindings.json')
+                                  ROOT / 'src/krusty2/Bike.bindings.json')
             self.assertTrue(initializer['strict_exact'], initializer)
             self.assertGreater(sum(bike.symbol_by_index[r.symbol_index].name == '_kVec3Zero'
                                    for r in bike.relocations), 10)

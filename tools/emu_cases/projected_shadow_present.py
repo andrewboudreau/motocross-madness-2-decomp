@@ -1,7 +1,7 @@
 """ProjectedShadow::Present 0x004dbd30, the 2x2 box-filter of the shadow height map
 (tools/emu_diff.py case, integer mode).
 
-The linked body is src/krusty2/shadow/ProjectedShadow.cpp. The texture's
+The linked body is src/krusty2/ProjectedShadow.cpp. The texture's
 LockPixels (vtable +0x34, ret 0xc) answers a random 16-bit height map, UnlockPixels (+0x38,
 ret 4) is logged. The dirty rectangle is random inside the texture, sometimes empty in x or y
 (left > right, top > bottom: the span loops and the row loop never run) and with odd and even
@@ -16,7 +16,7 @@ import struct
 
 RETAIL_VA = 0x004dbd30
 SYMBOL = '?Present@ProjectedShadow@@QAEXXZ'
-SOURCE = 'src/krusty2/shadow/ProjectedShadow.cpp'
+SOURCE = 'src/krusty2/ProjectedShadow.cpp'
 PROBES = {0x004dbdcc: 'format 9', 0x004dbec0: 'sum == key*4', 0x004dbecf: 'sum == alpha*4',
           0x004dbede: 'mix A', 0x004dbef2: 'mix C', 0x004dbf46: 'fill table 1',
           0x004dbfd7: 'average row', 0x004dc067: 'fill table 2', 0x004dc0e7: 'clear rows'}

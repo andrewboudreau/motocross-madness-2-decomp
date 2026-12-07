@@ -1,7 +1,7 @@
 # Non-local texture memory probe
 
 `PCVideoCard::ProbeNonLocalTextureMemory` at `0x004ca5a0` is complete and
-readable in [PCVideoCard.cpp](../src/reconstructed/PCVideoCard.cpp), between
+readable in [PCVideoCard.cpp](../src/krusty2/PCVideoCard.cpp), between
 `CreateModeSurfaces` and `CreateWindowedSurfaces`. It remains **nonexact**: authentic VC6 SP3 `/O2 /GR /GX /MT /Z7` emits 490 bytes versus
 486 retail bytes, with 66 matching positions after resolving relocations.
 

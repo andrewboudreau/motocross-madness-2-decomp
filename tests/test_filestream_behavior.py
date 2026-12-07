@@ -65,7 +65,7 @@ class FileStreamBehaviorTests(unittest.TestCase):
             patch_file = output / 'calls.bin'
             patch_file.write_bytes(b''.join(patches))
             objects = []
-            canonical = (ROOT / 'src/reconstructed/FileStream.cpp').read_text()
+            canonical = (ROOT / 'src/krusty2/FileStream.cpp').read_text()
             candidates = output / 'FileStreamCandidates.cpp'
             head = canonical[canonical.index('#include'):canonical.index('static inline FileStream* InnermostStream(')]
             candidates.write_text(
@@ -80,7 +80,7 @@ class FileStreamBehaviorTests(unittest.TestCase):
                 ]
                 if source is candidates:
                     # The unit's own headers (FilePrintf.h, TextureMap.h, ...).
-                    command += ['--include', str(ROOT / 'src/reconstructed')]
+                    command += ['--include', str(ROOT / 'src/krusty2')]
                     # Replace only external dependency names in this test
                     # object. The candidate's control flow remains unchanged.
                     for original, mock in (

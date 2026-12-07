@@ -1,1640 +1,1640 @@
 {
   "strict_cases": [
     {
-      "source": "src/reconstructed/InputDevice.cpp",
+      "source": "src/krusty2/InputDevice.cpp",
       "symbol": "??0InputDevice@@QAE@H@Z",
       "va": "0x489780",
       "extent": 42,
-      "bindings": "src/reconstructed/InputDevice.bindings.json"
+      "bindings": "src/krusty2/InputDevice.bindings.json"
     },
     {
-      "source": "src/reconstructed/InputDevice.cpp",
+      "source": "src/krusty2/InputDevice.cpp",
       "symbol": "??_GInputDevice@@UAEPAXI@Z",
       "va": "0x4897b0",
       "extent": 30,
-      "bindings": "src/reconstructed/InputDevice.bindings.json"
+      "bindings": "src/krusty2/InputDevice.bindings.json"
     },
     {
-      "source": "src/reconstructed/InputDevice.cpp",
+      "source": "src/krusty2/InputDevice.cpp",
       "symbol": "??1InputDevice@@UAE@XZ",
       "va": "0x4897d0",
       "extent": 7,
-      "bindings": "src/reconstructed/InputDevice.bindings.json"
+      "bindings": "src/krusty2/InputDevice.bindings.json"
     },
     {
-      "source": "src/reconstructed/InputDevice.cpp",
+      "source": "src/krusty2/InputDevice.cpp",
       "symbol": "?IsDeviceSubtype@InputDevice@@QAEHH@Z",
       "va": "0x4897e0",
       "extent": 17,
-      "bindings": "src/reconstructed/InputDevice.bindings.json"
+      "bindings": "src/krusty2/InputDevice.bindings.json"
     },
     {
-      "source": "src/reconstructed/VehicleDefaults.cpp",
+      "source": "src/krusty2/VehicleDefaults.cpp",
       "symbol": "?ApplyCrashedControl@Vehicle@@UAEXXZ",
       "va": "0x464e90",
       "extent": 1,
-      "bindings": "src/reconstructed/VehicleDefaults.bindings.json"
+      "bindings": "src/krusty2/VehicleDefaults.bindings.json"
     },
     {
-      "source": "src/reconstructed/VehicleDefaults.cpp",
+      "source": "src/krusty2/VehicleDefaults.cpp",
       "symbol": "?UpdateForceFeedback@Vehicle@@UAEXXZ",
       "va": "0x464e90",
       "extent": 1,
-      "bindings": "src/reconstructed/VehicleDefaults.bindings.json"
+      "bindings": "src/krusty2/VehicleDefaults.bindings.json"
     },
     {
-      "source": "src/reconstructed/VehicleWheelAttachment.cpp",
+      "source": "src/krusty2/VehicleWheelAttachment.cpp",
       "symbol": "?UpdateAttachment@VehicleWheel@@QAEXXZ",
       "va": "0x515660",
       "extent": 195,
-      "bindings": "src/reconstructed/VehicleWheelAttachment.bindings.json"
+      "bindings": "src/krusty2/VehicleWheelAttachment.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Vehicle.cpp",
+      "source": "src/krusty2/Vehicle.cpp",
       "symbol": "??0VehVec3Call@@QAE@MMM@Z",
       "va": "0x404e60",
       "extent": 25,
-      "bindings": "src/krusty2/vehicle/Vehicle.bindings.json"
+      "bindings": "src/krusty2/Vehicle.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Bike.cpp",
+      "source": "src/krusty2/Bike.cpp",
       "symbol": "??0BikeVec3Call@@QAE@MMM@Z",
       "va": "0x404e60",
       "extent": 25,
-      "bindings": "src/krusty2/vehicle/Bike.bindings.json"
+      "bindings": "src/krusty2/Bike.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Bike.cpp",
+      "source": "src/krusty2/Bike.cpp",
       "symbol": "ComputeGroundNormalAndTurn@Bike",
       "va": "0x405db0",
       "extent": 724,
-      "bindings": "src/krusty2/vehicle/Bike.bindings.json"
+      "bindings": "src/krusty2/Bike.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Bike.cpp",
+      "source": "src/krusty2/Bike.cpp",
       "symbol": "GetTurnRadius@Bike",
       "va": "0x406090",
       "extent": 44,
-      "bindings": "src/krusty2/vehicle/Bike.bindings.json"
+      "bindings": "src/krusty2/Bike.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Bike.cpp",
+      "source": "src/krusty2/Bike.cpp",
       "symbol": "UpdateLocalCenterOfMass@Bike",
       "va": "0x406750",
       "extent": 231,
-      "bindings": "src/krusty2/vehicle/Bike.bindings.json"
+      "bindings": "src/krusty2/Bike.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Bike.cpp",
+      "source": "src/krusty2/Bike.cpp",
       "symbol": "ComputeDriveTorque@Bike",
       "va": "0x406840",
       "extent": 395,
-      "bindings": "src/krusty2/vehicle/Bike.bindings.json"
+      "bindings": "src/krusty2/Bike.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Bike.cpp",
+      "source": "src/krusty2/Bike.cpp",
       "symbol": "LocalTorqueToAngularAcceleration@Bike",
       "va": "0x4069d0",
       "extent": 121,
-      "bindings": "src/krusty2/vehicle/Bike.bindings.json"
+      "bindings": "src/krusty2/Bike.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Bike.cpp",
+      "source": "src/krusty2/Bike.cpp",
       "symbol": "ResetToPlacement@Bike",
       "va": "0x406a50",
       "extent": 135,
-      "bindings": "src/krusty2/vehicle/Bike.bindings.json"
+      "bindings": "src/krusty2/Bike.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Bike.cpp",
+      "source": "src/krusty2/Bike.cpp",
       "symbol": "ResetDynamicState@Bike",
       "va": "0x407630",
       "extent": 205,
-      "bindings": "src/krusty2/vehicle/Bike.bindings.json"
+      "bindings": "src/krusty2/Bike.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Bike.cpp",
+      "source": "src/krusty2/Bike.cpp",
       "symbol": "??0Bike@@QAE@H@Z",
       "va": "0x407700",
       "extent": 374,
-      "bindings": "src/krusty2/vehicle/Bike.bindings.json"
+      "bindings": "src/krusty2/Bike.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Bike.cpp",
+      "source": "src/krusty2/Bike.cpp",
       "symbol": "CreateWrecker@Bike",
       "va": "0x409420",
       "extent": 1516,
-      "bindings": "src/krusty2/vehicle/Bike.bindings.json"
+      "bindings": "src/krusty2/Bike.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Bike.cpp",
+      "source": "src/krusty2/Bike.cpp",
       "symbol": "??1Bike@@UAE@XZ",
       "va": "0x409a10",
       "extent": 276,
-      "bindings": "src/krusty2/vehicle/Bike.bindings.json"
+      "bindings": "src/krusty2/Bike.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Bike.cpp",
+      "source": "src/krusty2/Bike.cpp",
       "symbol": "EvaluateCrash@Bike",
       "va": "0x409b30",
       "extent": 1374,
-      "bindings": "src/krusty2/vehicle/Bike.bindings.json"
+      "bindings": "src/krusty2/Bike.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Bike.cpp",
+      "source": "src/krusty2/Bike.cpp",
       "symbol": "UpdateCrashState@Bike",
       "va": "0x40a090",
       "extent": 232,
-      "bindings": "src/krusty2/vehicle/Bike.bindings.json"
+      "bindings": "src/krusty2/Bike.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Bike.cpp",
+      "source": "src/krusty2/Bike.cpp",
       "symbol": "ClearCrashState@Bike",
       "va": "0x40a180",
       "extent": 103,
-      "bindings": "src/krusty2/vehicle/Bike.bindings.json"
+      "bindings": "src/krusty2/Bike.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Bike.cpp",
+      "source": "src/krusty2/Bike.cpp",
       "symbol": "ApplyPendingRespawn@Bike",
       "va": "0x40a1f0",
       "extent": 306,
-      "bindings": "src/krusty2/vehicle/Bike.bindings.json"
+      "bindings": "src/krusty2/Bike.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Bike.cpp",
+      "source": "src/krusty2/Bike.cpp",
       "symbol": "GetMaxSteerAngle@Bike",
       "va": "0x40a330",
       "extent": 125,
-      "bindings": "src/krusty2/vehicle/Bike.bindings.json"
+      "bindings": "src/krusty2/Bike.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Bike.cpp",
+      "source": "src/krusty2/Bike.cpp",
       "symbol": "UpdateLeanFromNormal@Bike",
       "va": "0x40a3b0",
       "extent": 71,
-      "bindings": "src/krusty2/vehicle/Bike.bindings.json"
+      "bindings": "src/krusty2/Bike.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Bike.cpp",
+      "source": "src/krusty2/Bike.cpp",
       "symbol": "GetLeanAngle@Bike",
       "va": "0x40a400",
       "extent": 117,
-      "bindings": "src/krusty2/vehicle/Bike.bindings.json"
+      "bindings": "src/krusty2/Bike.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Bike.cpp",
+      "source": "src/krusty2/Bike.cpp",
       "symbol": "UpdateAirborneState@Bike",
       "va": "0x40a480",
       "extent": 124,
-      "bindings": "src/krusty2/vehicle/Bike.bindings.json"
+      "bindings": "src/krusty2/Bike.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Bike.cpp",
+      "source": "src/krusty2/Bike.cpp",
       "symbol": "RemoveFromRace@Bike",
       "va": "0x40a500",
       "extent": 27,
-      "bindings": "src/krusty2/vehicle/Bike.bindings.json"
+      "bindings": "src/krusty2/Bike.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Bike.cpp",
+      "source": "src/krusty2/Bike.cpp",
       "symbol": "ClampSubStepsOnCrash@Bike",
       "va": "0x40ae50",
       "extent": 99,
-      "bindings": "src/krusty2/vehicle/Bike.bindings.json"
+      "bindings": "src/krusty2/Bike.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Bike.cpp",
+      "source": "src/krusty2/Bike.cpp",
       "symbol": "ApplyAirControl@Bike",
       "va": "0x40aec0",
       "extent": 1353,
-      "bindings": "src/krusty2/vehicle/Bike.bindings.json"
+      "bindings": "src/krusty2/Bike.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Bike.cpp",
+      "source": "src/krusty2/Bike.cpp",
       "symbol": "ComputeRotationPivot@Bike",
       "va": "0x40b600",
       "extent": 1066,
-      "bindings": "src/krusty2/vehicle/Bike.bindings.json"
+      "bindings": "src/krusty2/Bike.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Bike.cpp",
+      "source": "src/krusty2/Bike.cpp",
       "symbol": "ApplyLeanCorrection@Bike",
       "va": "0x40ba30",
       "extent": 1157,
-      "bindings": "src/krusty2/vehicle/Bike.bindings.json"
+      "bindings": "src/krusty2/Bike.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Bike.cpp",
+      "source": "src/krusty2/Bike.cpp",
       "symbol": "SaveBodyOrientation@Bike",
       "va": "0x40bec0",
       "extent": 306,
-      "bindings": "src/krusty2/vehicle/Bike.bindings.json"
+      "bindings": "src/krusty2/Bike.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Bike.cpp",
+      "source": "src/krusty2/Bike.cpp",
       "symbol": "ClassifyGroundContact@Bike",
       "va": "0x40c400",
       "extent": 189,
-      "bindings": "src/krusty2/vehicle/Bike.bindings.json"
+      "bindings": "src/krusty2/Bike.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Bike.cpp",
+      "source": "src/krusty2/Bike.cpp",
       "symbol": "ApplyLaunchImpulse@Bike",
       "va": "0x40c5d0",
       "extent": 307,
-      "bindings": "src/krusty2/vehicle/Bike.bindings.json"
+      "bindings": "src/krusty2/Bike.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Bike.cpp",
+      "source": "src/krusty2/Bike.cpp",
       "symbol": "GetContactGroundNormal@Bike",
       "va": "0x40c8b0",
       "extent": 354,
-      "bindings": "src/krusty2/vehicle/Bike.bindings.json"
+      "bindings": "src/krusty2/Bike.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Bike.cpp",
+      "source": "src/krusty2/Bike.cpp",
       "symbol": "SimulateFrame@Bike",
       "va": "0x40ca20",
       "extent": 30,
-      "bindings": "src/krusty2/vehicle/Bike.bindings.json"
+      "bindings": "src/krusty2/Bike.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Bike.cpp",
+      "source": "src/krusty2/Bike.cpp",
       "symbol": "??_EBike@@$4PPPPPPPM@A@AEPAXI@Z",
       "va": "0x40ca40",
       "extent": 8,
-      "bindings": "src/krusty2/vehicle/Bike.bindings.json"
+      "bindings": "src/krusty2/Bike.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Bike.cpp",
+      "source": "src/krusty2/Bike.cpp",
       "symbol": "??_GBike@@UAEPAXI@Z",
       "va": "0x40ca50",
       "extent": 51,
-      "bindings": "src/krusty2/vehicle/Bike.bindings.json"
+      "bindings": "src/krusty2/Bike.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Bike.cpp",
+      "source": "src/krusty2/Bike.cpp",
       "symbol": "EffectiveLoadWeight@Bike",
       "va": "0x40cba0",
       "extent": 7,
-      "bindings": "src/krusty2/vehicle/Bike.bindings.json"
+      "bindings": "src/krusty2/Bike.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Bike.cpp",
+      "source": "src/krusty2/Bike.cpp",
       "symbol": "GetDriveShareScale@Bike",
       "va": "0x40cbb0",
       "extent": 21,
-      "bindings": "src/krusty2/vehicle/Bike.bindings.json"
+      "bindings": "src/krusty2/Bike.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Bike.cpp",
+      "source": "src/krusty2/Bike.cpp",
       "symbol": "EndMotion@Bike",
       "va": "0x40cbd0",
       "extent": 486,
-      "bindings": "src/krusty2/vehicle/Bike.bindings.json"
+      "bindings": "src/krusty2/Bike.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Bike.cpp",
+      "source": "src/krusty2/Bike.cpp",
       "symbol": "IsWrecking@Bike",
       "va": "0x40cdc0",
       "extent": 32,
-      "bindings": "src/krusty2/vehicle/Bike.bindings.json"
+      "bindings": "src/krusty2/Bike.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Bike.cpp",
+      "source": "src/krusty2/Bike.cpp",
       "symbol": "CheckMotionComplete@Bike",
       "va": "0x40cde0",
       "extent": 52,
-      "bindings": "src/krusty2/vehicle/Bike.bindings.json"
+      "bindings": "src/krusty2/Bike.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Bike.cpp",
+      "source": "src/krusty2/Bike.cpp",
       "symbol": "ComputeWheelForwardAlignment@Bike",
       "va": "0x40ce20",
       "extent": 64,
-      "bindings": "src/krusty2/vehicle/Bike.bindings.json"
+      "bindings": "src/krusty2/Bike.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Bike.cpp",
+      "source": "src/krusty2/Bike.cpp",
       "symbol": "GetPivotAndForwardAxis@Bike",
       "va": "0x40ce60",
       "extent": 244,
-      "bindings": "src/krusty2/vehicle/Bike.bindings.json"
+      "bindings": "src/krusty2/Bike.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Bike.cpp",
+      "source": "src/krusty2/Bike.cpp",
       "symbol": "ShouldRefreshContacts@Bike",
       "va": "0x40cf60",
       "extent": 103,
-      "bindings": "src/krusty2/vehicle/Bike.bindings.json"
+      "bindings": "src/krusty2/Bike.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Bike.cpp",
+      "source": "src/krusty2/Bike.cpp",
       "symbol": "IsRiderPoseLocked@Bike",
       "va": "0x40cfd0",
       "extent": 29,
-      "bindings": "src/krusty2/vehicle/Bike.bindings.json"
+      "bindings": "src/krusty2/Bike.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Bike.cpp",
+      "source": "src/krusty2/Bike.cpp",
       "symbol": "ApplySteerRate@Bike",
       "va": "0x40cff0",
       "extent": 63,
-      "bindings": "src/krusty2/vehicle/Bike.bindings.json"
+      "bindings": "src/krusty2/Bike.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Bike.cpp",
+      "source": "src/krusty2/Bike.cpp",
       "symbol": "InitControlResponses@Bike",
       "va": "0x40d030",
       "extent": 52,
-      "bindings": "src/krusty2/vehicle/Bike.bindings.json"
+      "bindings": "src/krusty2/Bike.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Vehicle.cpp",
+      "source": "src/krusty2/Vehicle.cpp",
       "symbol": "UpdateMass@Vehicle",
       "va": "0x525520",
       "extent": 45,
-      "bindings": "src/krusty2/vehicle/Vehicle.bindings.json"
+      "bindings": "src/krusty2/Vehicle.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Vehicle.cpp",
+      "source": "src/krusty2/Vehicle.cpp",
       "symbol": "ResetDynamicState@Vehicle",
       "va": "0x525550",
       "extent": 372,
-      "bindings": "src/krusty2/vehicle/Vehicle.bindings.json"
+      "bindings": "src/krusty2/Vehicle.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Vehicle.cpp",
+      "source": "src/krusty2/Vehicle.cpp",
       "symbol": "SnapshotRespawnPose@Vehicle",
       "va": "0x5256d0",
       "extent": 199,
-      "bindings": "src/krusty2/vehicle/Vehicle.bindings.json"
+      "bindings": "src/krusty2/Vehicle.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Vehicle.cpp",
+      "source": "src/krusty2/Vehicle.cpp",
       "symbol": "ResetWheelContacts",
       "va": "0x525a90",
       "extent": 461,
-      "bindings": "src/krusty2/vehicle/Vehicle.bindings.json"
+      "bindings": "src/krusty2/Vehicle.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Vehicle.cpp",
+      "source": "src/krusty2/Vehicle.cpp",
       "symbol": "RunTickers",
       "va": "0x525c60",
       "extent": 79,
-      "bindings": "src/krusty2/vehicle/Vehicle.bindings.json"
+      "bindings": "src/krusty2/Vehicle.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Vehicle.cpp",
+      "source": "src/krusty2/Vehicle.cpp",
       "symbol": "AddEarlyTicker",
       "va": "0x525cb0",
       "extent": 57,
-      "bindings": "src/krusty2/vehicle/Vehicle.bindings.json"
+      "bindings": "src/krusty2/Vehicle.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Vehicle.cpp",
+      "source": "src/krusty2/Vehicle.cpp",
       "symbol": "AddLateTicker",
       "va": "0x525cf0",
       "extent": 57,
-      "bindings": "src/krusty2/vehicle/Vehicle.bindings.json"
+      "bindings": "src/krusty2/Vehicle.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Vehicle.cpp",
+      "source": "src/krusty2/Vehicle.cpp",
       "symbol": "AddWheel",
       "va": "0x525d30",
       "extent": 160,
-      "bindings": "src/krusty2/vehicle/Vehicle.bindings.json"
+      "bindings": "src/krusty2/Vehicle.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Vehicle.cpp",
+      "source": "src/krusty2/Vehicle.cpp",
       "symbol": "VehicleHit@@YA",
       "va": "0x525dd0",
       "extent": 46,
-      "bindings": "src/krusty2/vehicle/Vehicle.bindings.json"
+      "bindings": "src/krusty2/Vehicle.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Vehicle.cpp",
+      "source": "src/krusty2/Vehicle.cpp",
       "symbol": "VehicleHitBy@@YA",
       "va": "0x525e00",
       "extent": 19,
-      "bindings": "src/krusty2/vehicle/Vehicle.bindings.json"
+      "bindings": "src/krusty2/Vehicle.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Vehicle.cpp",
+      "source": "src/krusty2/Vehicle.cpp",
       "symbol": "ApplyStaticContactImpulse@Vehicle",
       "va": "0x5264c0",
       "extent": 264,
-      "bindings": "src/krusty2/vehicle/Vehicle.bindings.json"
+      "bindings": "src/krusty2/Vehicle.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Vehicle.cpp",
+      "source": "src/krusty2/Vehicle.cpp",
       "symbol": "IsSpeedGainBelowLimit@Vehicle",
       "va": "0x526800",
       "extent": 44,
-      "bindings": "src/krusty2/vehicle/Vehicle.bindings.json"
+      "bindings": "src/krusty2/Vehicle.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Vehicle.cpp",
+      "source": "src/krusty2/Vehicle.cpp",
       "symbol": "CheckCrash",
       "va": "0x526830",
       "extent": 150,
-      "bindings": "src/krusty2/vehicle/Vehicle.bindings.json"
+      "bindings": "src/krusty2/Vehicle.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Vehicle.cpp",
+      "source": "src/krusty2/Vehicle.cpp",
       "symbol": "ApplyCollisionEvent@Vehicle",
       "va": "0x5268d0",
       "extent": 1578,
-      "bindings": "src/krusty2/vehicle/Vehicle.bindings.json"
+      "bindings": "src/krusty2/Vehicle.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Vehicle.cpp",
+      "source": "src/krusty2/Vehicle.cpp",
       "symbol": "ApplyPendingRespawn@Vehicle",
       "va": "0x526f00",
       "extent": 150,
-      "bindings": "src/krusty2/vehicle/Vehicle.bindings.json"
+      "bindings": "src/krusty2/Vehicle.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Vehicle.cpp",
+      "source": "src/krusty2/Vehicle.cpp",
       "symbol": "DistributeContactForce@Vehicle",
       "va": "0x526fa0",
       "extent": 1161,
-      "bindings": "src/krusty2/vehicle/Vehicle.bindings.json"
+      "bindings": "src/krusty2/Vehicle.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Vehicle.cpp",
+      "source": "src/krusty2/Vehicle.cpp",
       "symbol": "ResetToPlacement@Vehicle",
       "va": "0x527430",
       "extent": 365,
-      "bindings": "src/krusty2/vehicle/Vehicle.bindings.json"
+      "bindings": "src/krusty2/Vehicle.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Vehicle.cpp",
+      "source": "src/krusty2/Vehicle.cpp",
       "symbol": "ClassifyInputDirection@Vehicle",
       "va": "0x5275a0",
       "extent": 288,
-      "bindings": "src/krusty2/vehicle/Vehicle.bindings.json"
+      "bindings": "src/krusty2/Vehicle.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Vehicle.cpp",
+      "source": "src/krusty2/Vehicle.cpp",
       "symbol": "SelectRiderPose@Vehicle",
       "va": "0x5276c0",
       "extent": 11,
-      "bindings": "src/krusty2/vehicle/Vehicle.bindings.json"
+      "bindings": "src/krusty2/Vehicle.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Vehicle.cpp",
+      "source": "src/krusty2/Vehicle.cpp",
       "symbol": "ComputeRotationPivot@Vehicle",
       "va": "0x5276d0",
       "extent": 523,
-      "bindings": "src/krusty2/vehicle/Vehicle.bindings.json"
+      "bindings": "src/krusty2/Vehicle.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Vehicle.cpp",
+      "source": "src/krusty2/Vehicle.cpp",
       "symbol": "_$E2",
       "va": "0x5278e0",
       "extent": 5,
-      "bindings": "src/krusty2/vehicle/Vehicle.bindings.json"
+      "bindings": "src/krusty2/Vehicle.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Vehicle.cpp",
+      "source": "src/krusty2/Vehicle.cpp",
       "symbol": "_$E1",
       "va": "0x5278f0",
       "extent": 60,
-      "bindings": "src/krusty2/vehicle/Vehicle.bindings.json"
+      "bindings": "src/krusty2/Vehicle.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Vehicle.cpp",
+      "source": "src/krusty2/Vehicle.cpp",
       "symbol": "_$E5",
       "va": "0x527930",
       "extent": 5,
-      "bindings": "src/krusty2/vehicle/Vehicle.bindings.json"
+      "bindings": "src/krusty2/Vehicle.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Vehicle.cpp",
+      "source": "src/krusty2/Vehicle.cpp",
       "symbol": "_$E4",
       "va": "0x527940",
       "extent": 60,
-      "bindings": "src/krusty2/vehicle/Vehicle.bindings.json"
+      "bindings": "src/krusty2/Vehicle.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Vehicle.cpp",
+      "source": "src/krusty2/Vehicle.cpp",
       "symbol": "_$E8",
       "va": "0x527980",
       "extent": 5,
-      "bindings": "src/krusty2/vehicle/Vehicle.bindings.json"
+      "bindings": "src/krusty2/Vehicle.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Vehicle.cpp",
+      "source": "src/krusty2/Vehicle.cpp",
       "symbol": "_$E7",
       "va": "0x527990",
       "extent": 60,
-      "bindings": "src/krusty2/vehicle/Vehicle.bindings.json"
+      "bindings": "src/krusty2/Vehicle.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Vehicle.cpp",
+      "source": "src/krusty2/Vehicle.cpp",
       "symbol": "_$E11",
       "va": "0x5279d0",
       "extent": 5,
-      "bindings": "src/krusty2/vehicle/Vehicle.bindings.json"
+      "bindings": "src/krusty2/Vehicle.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Vehicle.cpp",
+      "source": "src/krusty2/Vehicle.cpp",
       "symbol": "_$E10",
       "va": "0x5279e0",
       "extent": 60,
-      "bindings": "src/krusty2/vehicle/Vehicle.bindings.json"
+      "bindings": "src/krusty2/Vehicle.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Vehicle.cpp",
+      "source": "src/krusty2/Vehicle.cpp",
       "symbol": "UpdateAirborneState@Vehicle",
       "va": "0x527d90",
       "extent": 154,
-      "bindings": "src/krusty2/vehicle/Vehicle.bindings.json"
+      "bindings": "src/krusty2/Vehicle.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Vehicle.cpp",
+      "source": "src/krusty2/Vehicle.cpp",
       "symbol": "ComputeGroundNormalAndTurn@Vehicle",
       "va": "0x527e30",
       "extent": 831,
-      "bindings": "src/krusty2/vehicle/Vehicle.bindings.json"
+      "bindings": "src/krusty2/Vehicle.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Vehicle.cpp",
+      "source": "src/krusty2/Vehicle.cpp",
       "symbol": "GetTurnRadius@Vehicle",
       "va": "0x528170",
       "extent": 60,
-      "bindings": "src/krusty2/vehicle/Vehicle.bindings.json"
+      "bindings": "src/krusty2/Vehicle.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Vehicle.cpp",
+      "source": "src/krusty2/Vehicle.cpp",
       "symbol": "RemoveFromRace@Vehicle",
       "va": "0x5283d0",
       "extent": 43,
-      "bindings": "src/krusty2/vehicle/Vehicle.bindings.json"
+      "bindings": "src/krusty2/Vehicle.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Vehicle.cpp",
+      "source": "src/krusty2/Vehicle.cpp",
       "symbol": "GetAverageGroundNormal",
       "va": "0x528400",
       "extent": 291,
-      "bindings": "src/krusty2/vehicle/Vehicle.bindings.json"
+      "bindings": "src/krusty2/Vehicle.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Vehicle.cpp",
+      "source": "src/krusty2/Vehicle.cpp",
       "symbol": "GetContactGroundNormal@Vehicle",
       "va": "0x528530",
       "extent": 358,
-      "bindings": "src/krusty2/vehicle/Vehicle.bindings.json"
+      "bindings": "src/krusty2/Vehicle.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Vehicle.cpp",
+      "source": "src/krusty2/Vehicle.cpp",
       "symbol": "GetLeanAngle@Vehicle",
       "va": "0x5289b0",
       "extent": 7,
-      "bindings": "src/krusty2/vehicle/Vehicle.bindings.json"
+      "bindings": "src/krusty2/Vehicle.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Vehicle.cpp",
+      "source": "src/krusty2/Vehicle.cpp",
       "symbol": "SettleBodyToWheels@Vehicle",
       "va": "0x5289c0",
       "extent": 938,
-      "bindings": "src/krusty2/vehicle/Vehicle.bindings.json"
+      "bindings": "src/krusty2/Vehicle.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Vehicle.cpp",
+      "source": "src/krusty2/Vehicle.cpp",
       "symbol": "ReadControlAxes@Vehicle",
       "va": "0x528d70",
       "extent": 209,
-      "bindings": "src/krusty2/vehicle/Vehicle.bindings.json"
+      "bindings": "src/krusty2/Vehicle.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Vehicle.cpp",
+      "source": "src/krusty2/Vehicle.cpp",
       "symbol": "UpdateControlInput@Vehicle",
       "va": "0x528e50",
       "extent": 81,
-      "bindings": "src/krusty2/vehicle/Vehicle.bindings.json"
+      "bindings": "src/krusty2/Vehicle.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Vehicle.cpp",
+      "source": "src/krusty2/Vehicle.cpp",
       "symbol": "IsReverseRequested@Vehicle",
       "va": "0x5290b0",
       "extent": 26,
-      "bindings": "src/krusty2/vehicle/Vehicle.bindings.json"
+      "bindings": "src/krusty2/Vehicle.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Vehicle.cpp",
+      "source": "src/krusty2/Vehicle.cpp",
       "symbol": "IsClutchRequested@Vehicle",
       "va": "0x5290d0",
       "extent": 26,
-      "bindings": "src/krusty2/vehicle/Vehicle.bindings.json"
+      "bindings": "src/krusty2/Vehicle.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Vehicle.cpp",
+      "source": "src/krusty2/Vehicle.cpp",
       "symbol": "IsThrottleRequested@Vehicle",
       "va": "0x5290f0",
       "extent": 137,
-      "bindings": "src/krusty2/vehicle/Vehicle.bindings.json"
+      "bindings": "src/krusty2/Vehicle.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Vehicle.cpp",
+      "source": "src/krusty2/Vehicle.cpp",
       "symbol": "IsBrakeRequested@Vehicle",
       "va": "0x529180",
       "extent": 114,
-      "bindings": "src/krusty2/vehicle/Vehicle.bindings.json"
+      "bindings": "src/krusty2/Vehicle.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Vehicle.cpp",
+      "source": "src/krusty2/Vehicle.cpp",
       "symbol": "IsPovHatPressed@Vehicle",
       "va": "0x529200",
       "extent": 67,
-      "bindings": "src/krusty2/vehicle/Vehicle.bindings.json"
+      "bindings": "src/krusty2/Vehicle.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Vehicle.cpp",
+      "source": "src/krusty2/Vehicle.cpp",
       "symbol": "QueryControlInput@Vehicle",
       "va": "0x529250",
       "extent": 24,
-      "bindings": "src/krusty2/vehicle/Vehicle.bindings.json"
+      "bindings": "src/krusty2/Vehicle.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Vehicle.cpp",
+      "source": "src/krusty2/Vehicle.cpp",
       "symbol": "InitForceFeedback@Vehicle",
       "va": "0x529270",
       "extent": 11,
-      "bindings": "src/krusty2/vehicle/Vehicle.bindings.json"
+      "bindings": "src/krusty2/Vehicle.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Vehicle.cpp",
+      "source": "src/krusty2/Vehicle.cpp",
       "symbol": "UpdateWheelRampLevels",
       "va": "0x529280",
       "extent": 221,
-      "bindings": "src/krusty2/vehicle/Vehicle.bindings.json"
+      "bindings": "src/krusty2/Vehicle.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Vehicle.cpp",
+      "source": "src/krusty2/Vehicle.cpp",
       "symbol": "UpdateWheelRolls@Vehicle",
       "va": "0x529360",
       "extent": 128,
-      "bindings": "src/krusty2/vehicle/Vehicle.bindings.json"
+      "bindings": "src/krusty2/Vehicle.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Vehicle.cpp",
+      "source": "src/krusty2/Vehicle.cpp",
       "symbol": "ApplyShockDamping",
       "va": "0x5293e0",
       "extent": 104,
-      "bindings": "src/krusty2/vehicle/Vehicle.bindings.json"
+      "bindings": "src/krusty2/Vehicle.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Vehicle.cpp",
+      "source": "src/krusty2/Vehicle.cpp",
       "symbol": "VehVec3Equal",
       "va": "0x5299e0",
       "extent": 54,
-      "bindings": "src/krusty2/vehicle/Vehicle.bindings.json"
+      "bindings": "src/krusty2/Vehicle.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Vehicle.cpp",
+      "source": "src/krusty2/Vehicle.cpp",
       "symbol": "UpdateWheelsInContact",
       "va": "0x529a20",
       "extent": 273,
-      "bindings": "src/krusty2/vehicle/Vehicle.bindings.json"
+      "bindings": "src/krusty2/Vehicle.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Vehicle.cpp",
+      "source": "src/krusty2/Vehicle.cpp",
       "symbol": "ComputeDriveTorque@Vehicle",
       "va": "0x529b40",
       "extent": 93,
-      "bindings": "src/krusty2/vehicle/Vehicle.bindings.json"
+      "bindings": "src/krusty2/Vehicle.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Vehicle.cpp",
+      "source": "src/krusty2/Vehicle.cpp",
       "symbol": "UpdateWheelDriveForces@Vehicle",
       "va": "0x529ba0",
       "extent": 127,
-      "bindings": "src/krusty2/vehicle/Vehicle.bindings.json"
+      "bindings": "src/krusty2/Vehicle.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Vehicle.cpp",
+      "source": "src/krusty2/Vehicle.cpp",
       "symbol": "AccumulateWheelContacts",
       "va": "0x529c20",
       "extent": 320,
-      "bindings": "src/krusty2/vehicle/Vehicle.bindings.json"
+      "bindings": "src/krusty2/Vehicle.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Vehicle.cpp",
+      "source": "src/krusty2/Vehicle.cpp",
       "symbol": "ClampSubStepsOnCrash@Vehicle",
       "va": "0x529d60",
       "extent": 83,
-      "bindings": "src/krusty2/vehicle/Vehicle.bindings.json"
+      "bindings": "src/krusty2/Vehicle.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Vehicle.cpp",
+      "source": "src/krusty2/Vehicle.cpp",
       "symbol": "UpdateContactEffect@Vehicle",
       "va": "0x529dc0",
       "extent": 529,
-      "bindings": "src/krusty2/vehicle/Vehicle.bindings.json"
+      "bindings": "src/krusty2/Vehicle.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Vehicle.cpp",
+      "source": "src/krusty2/Vehicle.cpp",
       "symbol": "UpdateSlideEffect@Vehicle",
       "va": "0x529fe0",
       "extent": 679,
-      "bindings": "src/krusty2/vehicle/Vehicle.bindings.json"
+      "bindings": "src/krusty2/Vehicle.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Vehicle.cpp",
+      "source": "src/krusty2/Vehicle.cpp",
       "symbol": "UpdateScrapeEffect@Vehicle",
       "va": "0x52a290",
       "extent": 614,
-      "bindings": "src/krusty2/vehicle/Vehicle.bindings.json"
+      "bindings": "src/krusty2/Vehicle.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Vehicle.cpp",
+      "source": "src/krusty2/Vehicle.cpp",
       "symbol": "UpdateAttachmentEffects@Vehicle",
       "va": "0x52a500",
       "extent": 24,
-      "bindings": "src/krusty2/vehicle/Vehicle.bindings.json"
+      "bindings": "src/krusty2/Vehicle.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Vehicle.cpp",
+      "source": "src/krusty2/Vehicle.cpp",
       "symbol": "GetMaxSteerAngle@Vehicle",
       "va": "0x52a520",
       "extent": 10,
-      "bindings": "src/krusty2/vehicle/Vehicle.bindings.json"
+      "bindings": "src/krusty2/Vehicle.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Vehicle.cpp",
+      "source": "src/krusty2/Vehicle.cpp",
       "symbol": "ComputeSteerRate@Vehicle",
       "va": "0x52a530",
       "extent": 126,
-      "bindings": "src/krusty2/vehicle/Vehicle.bindings.json"
+      "bindings": "src/krusty2/Vehicle.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Vehicle.cpp",
+      "source": "src/krusty2/Vehicle.cpp",
       "symbol": "ComputeSlideAngle@Vehicle",
       "va": "0x52a5b0",
       "extent": 9,
-      "bindings": "src/krusty2/vehicle/Vehicle.bindings.json"
+      "bindings": "src/krusty2/Vehicle.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Vehicle.cpp",
+      "source": "src/krusty2/Vehicle.cpp",
       "symbol": "ClassifyGroundContact@Vehicle",
       "va": "0x52a5c0",
       "extent": 33,
-      "bindings": "src/krusty2/vehicle/Vehicle.bindings.json"
+      "bindings": "src/krusty2/Vehicle.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Vehicle.cpp",
+      "source": "src/krusty2/Vehicle.cpp",
       "symbol": "ResolveSubstepCollisions@Vehicle",
       "va": "0x52a5f0",
       "extent": 173,
-      "bindings": "src/krusty2/vehicle/Vehicle.bindings.json"
+      "bindings": "src/krusty2/Vehicle.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Vehicle.cpp",
+      "source": "src/krusty2/Vehicle.cpp",
       "symbol": "RotateByAngularVelocity@Vehicle",
       "va": "0x52a6a0",
       "extent": 399,
-      "bindings": "src/krusty2/vehicle/Vehicle.bindings.json"
+      "bindings": "src/krusty2/Vehicle.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Vehicle.cpp",
+      "source": "src/krusty2/Vehicle.cpp",
       "symbol": "AdvancePosition@Vehicle",
       "va": "0x52a890",
       "extent": 171,
-      "bindings": "src/krusty2/vehicle/Vehicle.bindings.json"
+      "bindings": "src/krusty2/Vehicle.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Vehicle.cpp",
+      "source": "src/krusty2/Vehicle.cpp",
       "symbol": "SetSpawnProtection@Vehicle",
       "va": "0x52b600",
       "extent": 23,
-      "bindings": "src/krusty2/vehicle/Vehicle.bindings.json"
+      "bindings": "src/krusty2/Vehicle.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Vehicle.cpp",
+      "source": "src/krusty2/Vehicle.cpp",
       "symbol": "ApplySteerRate@Vehicle",
       "va": "0x52b6a0",
       "extent": 41,
-      "bindings": "src/krusty2/vehicle/Vehicle.bindings.json"
+      "bindings": "src/krusty2/Vehicle.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Vehicle.cpp",
+      "source": "src/krusty2/Vehicle.cpp",
       "symbol": "GetPivotAndForwardAxis@Vehicle",
       "va": "0x52b6d0",
       "extent": 63,
-      "bindings": "src/krusty2/vehicle/Vehicle.bindings.json"
+      "bindings": "src/krusty2/Vehicle.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Vehicle.cpp",
+      "source": "src/krusty2/Vehicle.cpp",
       "symbol": "CheckMotionComplete@Vehicle",
       "va": "0x52b710",
       "extent": 39,
-      "bindings": "src/krusty2/vehicle/Vehicle.bindings.json"
+      "bindings": "src/krusty2/Vehicle.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Vehicle.cpp",
+      "source": "src/krusty2/Vehicle.cpp",
       "symbol": "ClearCrashState@Vehicle",
       "va": "0x52b740",
       "extent": 66,
-      "bindings": "src/krusty2/vehicle/Vehicle.bindings.json"
+      "bindings": "src/krusty2/Vehicle.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Vehicle.cpp",
+      "source": "src/krusty2/Vehicle.cpp",
       "symbol": "ComputeWheelForwardAlignment@Vehicle",
       "va": "0x52b790",
       "extent": 337,
-      "bindings": "src/krusty2/vehicle/Vehicle.bindings.json"
+      "bindings": "src/krusty2/Vehicle.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Vehicle.cpp",
+      "source": "src/krusty2/Vehicle.cpp",
       "symbol": "InitControlResponses@Vehicle",
       "va": "0x52b8f0",
       "extent": 42,
-      "bindings": "src/krusty2/vehicle/Vehicle.bindings.json"
+      "bindings": "src/krusty2/Vehicle.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Bike.cpp",
+      "source": "src/krusty2/Bike.cpp",
       "symbol": "?BikeCollisionCallback@@",
       "va": "0x405cd0",
       "extent": 145,
-      "bindings": "src/krusty2/vehicle/Bike.bindings.json"
+      "bindings": "src/krusty2/Bike.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Bike.cpp",
+      "source": "src/krusty2/Bike.cpp",
       "symbol": "?BikeStaticCollisionCallback@@",
       "va": "0x405d70",
       "extent": 58,
-      "bindings": "src/krusty2/vehicle/Bike.bindings.json"
+      "bindings": "src/krusty2/Bike.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Bike.cpp",
+      "source": "src/krusty2/Bike.cpp",
       "symbol": "_$E2",
       "va": "0x407880",
       "extent": 5,
-      "bindings": "src/krusty2/vehicle/Bike.bindings.json"
+      "bindings": "src/krusty2/Bike.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Bike.cpp",
+      "source": "src/krusty2/Bike.cpp",
       "symbol": "_$E1",
       "va": "0x407890",
       "extent": 60,
-      "bindings": "src/krusty2/vehicle/Bike.bindings.json"
+      "bindings": "src/krusty2/Bike.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Bike.cpp",
+      "source": "src/krusty2/Bike.cpp",
       "symbol": "_$E5",
       "va": "0x4078d0",
       "extent": 5,
-      "bindings": "src/krusty2/vehicle/Bike.bindings.json"
+      "bindings": "src/krusty2/Bike.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Bike.cpp",
+      "source": "src/krusty2/Bike.cpp",
       "symbol": "_$E4",
       "va": "0x4078e0",
       "extent": 60,
-      "bindings": "src/krusty2/vehicle/Bike.bindings.json"
+      "bindings": "src/krusty2/Bike.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Bike.cpp",
+      "source": "src/krusty2/Bike.cpp",
       "symbol": "_$E8",
       "va": "0x407920",
       "extent": 5,
-      "bindings": "src/krusty2/vehicle/Bike.bindings.json"
+      "bindings": "src/krusty2/Bike.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Bike.cpp",
+      "source": "src/krusty2/Bike.cpp",
       "symbol": "_$E7",
       "va": "0x407930",
       "extent": 60,
-      "bindings": "src/krusty2/vehicle/Bike.bindings.json"
+      "bindings": "src/krusty2/Bike.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Bike.cpp",
+      "source": "src/krusty2/Bike.cpp",
       "symbol": "_$E11",
       "va": "0x407970",
       "extent": 5,
-      "bindings": "src/krusty2/vehicle/Bike.bindings.json"
+      "bindings": "src/krusty2/Bike.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Bike.cpp",
+      "source": "src/krusty2/Bike.cpp",
       "symbol": "_$E10",
       "va": "0x407980",
       "extent": 60,
-      "bindings": "src/krusty2/vehicle/Bike.bindings.json"
+      "bindings": "src/krusty2/Bike.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Vehicle.cpp",
+      "source": "src/krusty2/Vehicle.cpp",
       "symbol": "??1Vehicle@@UAE@XZ",
       "va": "0x526380",
       "extent": 319,
-      "bindings": "src/krusty2/vehicle/Vehicle.bindings.json"
+      "bindings": "src/krusty2/Vehicle.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Vehicle.cpp",
+      "source": "src/krusty2/Vehicle.cpp",
       "symbol": "?Tick@Vehicle@@UAEHM@Z",
       "va": "0x52a830",
       "extent": 86,
-      "bindings": "src/krusty2/vehicle/Vehicle.bindings.json"
+      "bindings": "src/krusty2/Vehicle.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Vehicle.cpp",
+      "source": "src/krusty2/Vehicle.cpp",
       "symbol": "?PlaceWheels@Vehicle@@QAEXXZ",
       "va": "0x528eb0",
       "extent": 505,
-      "bindings": "src/krusty2/vehicle/Vehicle.bindings.json"
+      "bindings": "src/krusty2/Vehicle.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Vehicle.cpp",
+      "source": "src/krusty2/Vehicle.cpp",
       "symbol": "LoadVehicle@Vehicle",
       "va": "0x525e20",
       "extent": 1373,
-      "bindings": "src/krusty2/vehicle/Vehicle.bindings.json"
+      "bindings": "src/krusty2/Vehicle.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Vehicle.cpp",
+      "source": "src/krusty2/Vehicle.cpp",
       "symbol": "ApplyShockForces@Vehicle",
       "va": "0x529450",
       "extent": 1415,
-      "bindings": "src/krusty2/vehicle/Vehicle.bindings.json"
+      "bindings": "src/krusty2/Vehicle.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/KrustyBike.cpp",
+      "source": "src/krusty2/KrustyBike.cpp",
       "symbol": "StartWreck@KrustyBike",
       "va": "0x48da00",
       "extent": 75,
-      "bindings": "src/krusty2/vehicle/KrustyBike.bindings.json"
+      "bindings": "src/krusty2/KrustyBike.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/KrustyBike.cpp",
+      "source": "src/krusty2/KrustyBike.cpp",
       "symbol": "ApplyStaticContactImpulse@KrustyBike",
       "va": "0x48dbf0",
       "extent": 109,
-      "bindings": "src/krusty2/vehicle/KrustyBike.bindings.json"
+      "bindings": "src/krusty2/KrustyBike.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/KrustyBike.cpp",
+      "source": "src/krusty2/KrustyBike.cpp",
       "symbol": "ApplyBodyContactImpulse@KrustyBike",
       "va": "0x48dc60",
       "extent": 112,
-      "bindings": "src/krusty2/vehicle/KrustyBike.bindings.json"
+      "bindings": "src/krusty2/KrustyBike.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/KrustyBike.cpp",
+      "source": "src/krusty2/KrustyBike.cpp",
       "symbol": "ClassifyOutOfBounds@KrustyBike",
       "va": "0x48de20",
       "extent": 191,
-      "bindings": "src/krusty2/vehicle/KrustyBike.bindings.json"
+      "bindings": "src/krusty2/KrustyBike.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/KrustyBike.cpp",
+      "source": "src/krusty2/KrustyBike.cpp",
       "symbol": "ResetToPlacement@KrustyBike",
       "va": "0x48e130",
       "extent": 87,
-      "bindings": "src/krusty2/vehicle/KrustyBike.bindings.json"
+      "bindings": "src/krusty2/KrustyBike.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/KrustyBike.cpp",
+      "source": "src/krusty2/KrustyBike.cpp",
       "symbol": "ResetDynamicState@KrustyBike",
       "va": "0x48fa10",
       "extent": 74,
-      "bindings": "src/krusty2/vehicle/KrustyBike.bindings.json"
+      "bindings": "src/krusty2/KrustyBike.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/KrustyBike.cpp",
+      "source": "src/krusty2/KrustyBike.cpp",
       "symbol": "UpdateLocalCenterOfMass@KrustyBike",
       "va": "0x491600",
       "extent": 40,
-      "bindings": "src/krusty2/vehicle/KrustyBike.bindings.json"
+      "bindings": "src/krusty2/KrustyBike.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/KrustyBike.cpp",
+      "source": "src/krusty2/KrustyBike.cpp",
       "symbol": "QueryControlInput@KrustyBike",
       "va": "0x491630",
       "extent": 103,
-      "bindings": "src/krusty2/vehicle/KrustyBike.bindings.json"
+      "bindings": "src/krusty2/KrustyBike.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/KrustyBike.cpp",
+      "source": "src/krusty2/KrustyBike.cpp",
       "symbol": "ClearCrashState@KrustyBike",
       "va": "0x491a90",
       "extent": 121,
-      "bindings": "src/krusty2/vehicle/KrustyBike.bindings.json"
+      "bindings": "src/krusty2/KrustyBike.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/KrustyBike.cpp",
+      "source": "src/krusty2/KrustyBike.cpp",
       "symbol": "ApplyPendingRespawn@KrustyBike",
       "va": "0x491b10",
       "extent": 83,
-      "bindings": "src/krusty2/vehicle/KrustyBike.bindings.json"
+      "bindings": "src/krusty2/KrustyBike.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/KrustyBike.cpp",
+      "source": "src/krusty2/KrustyBike.cpp",
       "symbol": "ComputeDriveTorque@KrustyBike",
       "va": "0x491ca0",
       "extent": 103,
-      "bindings": "src/krusty2/vehicle/KrustyBike.bindings.json"
+      "bindings": "src/krusty2/KrustyBike.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/KrustyBike.cpp",
+      "source": "src/krusty2/KrustyBike.cpp",
       "symbol": "IsThrottleRequested@KrustyBike",
       "va": "0x4922c0",
       "extent": 155,
-      "bindings": "src/krusty2/vehicle/KrustyBike.bindings.json"
+      "bindings": "src/krusty2/KrustyBike.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/KrustyBike.cpp",
+      "source": "src/krusty2/KrustyBike.cpp",
       "symbol": "IsBrakeRequested@KrustyBike",
       "va": "0x492360",
       "extent": 100,
-      "bindings": "src/krusty2/vehicle/KrustyBike.bindings.json"
+      "bindings": "src/krusty2/KrustyBike.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/KrustyBike.cpp",
+      "source": "src/krusty2/KrustyBike.cpp",
       "symbol": "IsClutchRequested@KrustyBike",
       "va": "0x4923d0",
       "extent": 88,
-      "bindings": "src/krusty2/vehicle/KrustyBike.bindings.json"
+      "bindings": "src/krusty2/KrustyBike.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/KrustyBike.cpp",
+      "source": "src/krusty2/KrustyBike.cpp",
       "symbol": "IsReverseRequested@KrustyBike",
       "va": "0x492430",
       "extent": 134,
-      "bindings": "src/krusty2/vehicle/KrustyBike.bindings.json"
+      "bindings": "src/krusty2/KrustyBike.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/KrustyBike.cpp",
+      "source": "src/krusty2/KrustyBike.cpp",
       "symbol": "ReadControlAxes@KrustyBike",
       "va": "0x4924c0",
       "extent": 50,
-      "bindings": "src/krusty2/vehicle/KrustyBike.bindings.json"
+      "bindings": "src/krusty2/KrustyBike.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/KrustyBike.cpp",
+      "source": "src/krusty2/KrustyBike.cpp",
       "symbol": "UpdateControlInput@KrustyBike",
       "va": "0x492500",
       "extent": 37,
-      "bindings": "src/krusty2/vehicle/KrustyBike.bindings.json"
+      "bindings": "src/krusty2/KrustyBike.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/KrustyBike.cpp",
+      "source": "src/krusty2/KrustyBike.cpp",
       "symbol": "UpdateAirborneState@KrustyBike",
       "va": "0x492530",
       "extent": 105,
-      "bindings": "src/krusty2/vehicle/KrustyBike.bindings.json"
+      "bindings": "src/krusty2/KrustyBike.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/KrustyBike.cpp",
+      "source": "src/krusty2/KrustyBike.cpp",
       "symbol": "GetSpawnProtectionDuration@KrustyBike",
       "va": "0x4957d0",
       "extent": 37,
-      "bindings": "src/krusty2/vehicle/KrustyBike.bindings.json"
+      "bindings": "src/krusty2/KrustyBike.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/KrustyBike.cpp",
+      "source": "src/krusty2/KrustyBike.cpp",
       "symbol": "CanCrash@KrustyBike",
       "va": "0x495800",
       "extent": 29,
-      "bindings": "src/krusty2/vehicle/KrustyBike.bindings.json"
+      "bindings": "src/krusty2/KrustyBike.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/KrustyBike.cpp",
+      "source": "src/krusty2/KrustyBike.cpp",
       "symbol": "CheckMotionComplete@KrustyBike",
       "va": "0x495820",
       "extent": 164,
-      "bindings": "src/krusty2/vehicle/KrustyBike.bindings.json"
+      "bindings": "src/krusty2/KrustyBike.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/KrustyBike.cpp",
+      "source": "src/krusty2/KrustyBike.cpp",
       "symbol": "ShouldRestartSteamEffect@KrustyBike",
       "va": "0x4958d0",
       "extent": 123,
-      "bindings": "src/krusty2/vehicle/KrustyBike.bindings.json"
+      "bindings": "src/krusty2/KrustyBike.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/KrustyBike.cpp",
+      "source": "src/krusty2/KrustyBike.cpp",
       "symbol": "ShouldBurstSteamEffect@KrustyBike",
       "va": "0x495950",
       "extent": 123,
-      "bindings": "src/krusty2/vehicle/KrustyBike.bindings.json"
+      "bindings": "src/krusty2/KrustyBike.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/KrustyBike.cpp",
+      "source": "src/krusty2/KrustyBike.cpp",
       "symbol": "ResetCrashTimer@KrustyBike",
       "va": "0x4959d0",
       "extent": 85,
-      "bindings": "src/krusty2/vehicle/KrustyBike.bindings.json"
+      "bindings": "src/krusty2/KrustyBike.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/KrustyBike.cpp",
+      "source": "src/krusty2/KrustyBike.cpp",
       "symbol": "GetRespawnKey@KrustyBike",
       "va": "0x495a30",
       "extent": 49,
-      "bindings": "src/krusty2/vehicle/KrustyBike.bindings.json"
+      "bindings": "src/krusty2/KrustyBike.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/KrustyBike.cpp",
+      "source": "src/krusty2/KrustyBike.cpp",
       "symbol": "IsRiderPoseLocked@KrustyBike",
       "va": "0x495a70",
       "extent": 44,
-      "bindings": "src/krusty2/vehicle/KrustyBike.bindings.json"
+      "bindings": "src/krusty2/KrustyBike.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/KrustyBike.cpp",
+      "source": "src/krusty2/KrustyBike.cpp",
       "symbol": "InitControlResponses@KrustyBike",
       "va": "0x495aa0",
       "extent": 352,
-      "bindings": "src/krusty2/vehicle/KrustyBike.bindings.json"
+      "bindings": "src/krusty2/KrustyBike.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/KrustyBike.cpp",
+      "source": "src/krusty2/KrustyBike.cpp",
       "symbol": "RemoveFromRace@KrustyBike",
       "va": "0x495ca0",
       "extent": 5,
-      "bindings": "src/krusty2/vehicle/KrustyBike.bindings.json"
+      "bindings": "src/krusty2/KrustyBike.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/KrustyBike.cpp",
+      "source": "src/krusty2/KrustyBike.cpp",
       "symbol": "ApplyWorldTorque@KrustyBike",
       "va": "0x495cb0",
       "extent": 176,
-      "bindings": "src/krusty2/vehicle/KrustyBike.bindings.json"
+      "bindings": "src/krusty2/KrustyBike.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/KrustyBike.cpp",
+      "source": "src/krusty2/KrustyBike.cpp",
       "symbol": "LocalTorqueToAngularAcceleration@KrustyBike",
       "va": "0x495d60",
       "extent": 124,
-      "bindings": "src/krusty2/vehicle/KrustyBike.bindings.json"
+      "bindings": "src/krusty2/KrustyBike.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/KrustyBike.cpp",
+      "source": "src/krusty2/KrustyBike.cpp",
       "symbol": "ShouldUpdateShadowLight@KrustyBike",
       "va": "0x495de0",
       "extent": 42,
-      "bindings": "src/krusty2/vehicle/KrustyBike.bindings.json"
+      "bindings": "src/krusty2/KrustyBike.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/KrustyBike.cpp",
+      "source": "src/krusty2/KrustyBike.cpp",
       "symbol": "ShouldEmitMovingEffects@KrustyBike",
       "va": "0x495e10",
       "extent": 56,
-      "bindings": "src/krusty2/vehicle/KrustyBike.bindings.json"
+      "bindings": "src/krusty2/KrustyBike.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/KrustyBike.cpp",
+      "source": "src/krusty2/KrustyBike.cpp",
       "symbol": "AdvancePosition@KrustyBike",
       "va": "0x4964e0",
       "extent": 249,
-      "bindings": "src/krusty2/vehicle/KrustyBike.bindings.json"
+      "bindings": "src/krusty2/KrustyBike.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/KrustyBike.cpp",
+      "source": "src/krusty2/KrustyBike.cpp",
       "symbol": "ResetTrickState@KrustyBike",
       "va": "0x48d8b0",
       "extent": 85,
-      "bindings": "src/krusty2/vehicle/KrustyBike.bindings.json"
+      "bindings": "src/krusty2/KrustyBike.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/KrustyBike.cpp",
+      "source": "src/krusty2/KrustyBike.cpp",
       "symbol": "UpdateWheelDriveForces@KrustyBike",
       "va": "0x491b70",
       "extent": 298,
-      "bindings": "src/krusty2/vehicle/KrustyBike.bindings.json"
+      "bindings": "src/krusty2/KrustyBike.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/KrustyBike.cpp",
+      "source": "src/krusty2/KrustyBike.cpp",
       "symbol": "ResolveSubstepCollisions@KrustyBike",
       "va": "0x48da50",
       "extent": 416,
-      "bindings": "src/krusty2/vehicle/KrustyBike.bindings.json"
+      "bindings": "src/krusty2/KrustyBike.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/KrustyBike.cpp",
+      "source": "src/krusty2/KrustyBike.cpp",
       "symbol": "EvaluateCrash@KrustyBike",
       "va": "0x4916a0",
       "extent": 757,
-      "bindings": "src/krusty2/vehicle/KrustyBike.bindings.json"
+      "bindings": "src/krusty2/KrustyBike.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/KrustyBike.cpp",
+      "source": "src/krusty2/KrustyBike.cpp",
       "symbol": "InitForceFeedback@KrustyBike",
       "va": "0x496370",
       "extent": 113,
-      "bindings": "src/krusty2/vehicle/KrustyBike.bindings.json"
+      "bindings": "src/krusty2/KrustyBike.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/KrustyBike.cpp",
+      "source": "src/krusty2/KrustyBike.cpp",
       "symbol": "UpdateForceFeedback@KrustyBike",
       "va": "0x4963f0",
       "extent": 236,
-      "bindings": "src/krusty2/vehicle/KrustyBike.bindings.json"
+      "bindings": "src/krusty2/KrustyBike.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/KrustyBike.cpp",
+      "source": "src/krusty2/KrustyBike.cpp",
       "symbol": "AwardTrickScore@KrustyBike",
       "va": "0x495ff0",
       "extent": 895,
-      "bindings": "src/krusty2/vehicle/KrustyBike.bindings.json"
+      "bindings": "src/krusty2/KrustyBike.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/KrustyBike.cpp",
+      "source": "src/krusty2/KrustyBike.cpp",
       "symbol": "IntegrateMotion@KrustyBike",
       "va": "0x4965e0",
       "extent": 431,
-      "bindings": "src/krusty2/vehicle/KrustyBike.bindings.json"
+      "bindings": "src/krusty2/KrustyBike.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/KrustyBike.cpp",
+      "source": "src/krusty2/KrustyBike.cpp",
       "symbol": "UseBikeCollision@KrustyBike",
       "va": "0x496d20",
       "extent": 119,
-      "bindings": "src/krusty2/vehicle/KrustyBike.bindings.json"
+      "bindings": "src/krusty2/KrustyBike.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/KrustyBike.cpp",
+      "source": "src/krusty2/KrustyBike.cpp",
       "symbol": "UseBikeAndRiderCollision@KrustyBike",
       "va": "0x496da0",
       "extent": 119,
-      "bindings": "src/krusty2/vehicle/KrustyBike.bindings.json"
+      "bindings": "src/krusty2/KrustyBike.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/KrustyBike.cpp",
+      "source": "src/krusty2/KrustyBike.cpp",
       "symbol": "SaveBodyOrientation@KrustyBike",
       "va": "0x495e50",
       "extent": 401,
-      "bindings": "src/krusty2/vehicle/KrustyBike.bindings.json"
+      "bindings": "src/krusty2/KrustyBike.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/KrustyBike.cpp",
+      "source": "src/krusty2/KrustyBike.cpp",
       "symbol": "SetSpawnProtection@KrustyBike",
       "va": "0x497630",
       "extent": 365,
-      "bindings": "src/krusty2/vehicle/KrustyBike.bindings.json"
+      "bindings": "src/krusty2/KrustyBike.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/KrustyBike.cpp",
+      "source": "src/krusty2/KrustyBike.cpp",
       "symbol": "SnapshotRespawnPose@KrustyBike",
       "va": "0x48dee0",
       "extent": 580,
-      "bindings": "src/krusty2/vehicle/KrustyBike.bindings.json"
+      "bindings": "src/krusty2/KrustyBike.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/KrustyBike.cpp",
+      "source": "src/krusty2/KrustyBike.cpp",
       "symbol": "CreateWrecker@KrustyBike",
       "va": "0x4912d0",
       "extent": 624,
-      "bindings": "src/krusty2/vehicle/KrustyBike.bindings.json"
+      "bindings": "src/krusty2/KrustyBike.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/KrustyBike.cpp",
+      "source": "src/krusty2/KrustyBike.cpp",
       "symbol": "SimulateFrame@KrustyBike",
       "va": "0x496790",
       "extent": 1400,
-      "bindings": "src/krusty2/vehicle/KrustyBike.bindings.json"
+      "bindings": "src/krusty2/KrustyBike.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/KrustyBike.cpp",
+      "source": "src/krusty2/KrustyBike.cpp",
       "symbol": "??1KrustyBike",
       "va": "0x491540",
       "extent": 192,
-      "bindings": "src/krusty2/vehicle/KrustyBike.bindings.json"
+      "bindings": "src/krusty2/KrustyBike.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/KrustyBike.cpp",
+      "source": "src/krusty2/KrustyBike.cpp",
       "symbol": "SendFollowedRacer",
       "va": "0x4925a0",
       "extent": 197,
-      "bindings": "src/krusty2/vehicle/KrustyBike.bindings.json"
+      "bindings": "src/krusty2/KrustyBike.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/KrustyBike.cpp",
+      "source": "src/krusty2/KrustyBike.cpp",
       "symbol": "SetNetRecorder",
       "va": "0x496e20",
       "extent": 13,
-      "bindings": "src/krusty2/vehicle/KrustyBike.bindings.json"
+      "bindings": "src/krusty2/KrustyBike.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/KrustyBike.cpp",
+      "source": "src/krusty2/KrustyBike.cpp",
       "symbol": "ReceivedPositionChanged",
       "va": "0x495c00",
       "extent": 151,
-      "bindings": "src/krusty2/vehicle/KrustyBike.bindings.json"
+      "bindings": "src/krusty2/KrustyBike.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/KrustyBike.cpp",
+      "source": "src/krusty2/KrustyBike.cpp",
       "symbol": "IgnoreCollisionsWith",
       "va": "0x496f90",
       "extent": 981,
-      "bindings": "src/krusty2/vehicle/KrustyBike.bindings.json"
+      "bindings": "src/krusty2/KrustyBike.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/KrustyBike.cpp",
+      "source": "src/krusty2/KrustyBike.cpp",
       "symbol": "RestoreCollisionsWith",
       "va": "0x497370",
       "extent": 692,
-      "bindings": "src/krusty2/vehicle/KrustyBike.bindings.json"
+      "bindings": "src/krusty2/KrustyBike.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/KrustyBike.cpp",
+      "source": "src/krusty2/KrustyBike.cpp",
       "symbol": "ApplySpawnCollisionIgnores",
       "va": "0x496e30",
       "extent": 350,
-      "bindings": "src/krusty2/vehicle/KrustyBike.bindings.json"
+      "bindings": "src/krusty2/KrustyBike.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/KrustyBike.cpp",
+      "source": "src/krusty2/KrustyBike.cpp",
       "symbol": "StartTrick",
       "va": "0x48d910",
       "extent": 123,
-      "bindings": "src/krusty2/vehicle/KrustyBike.bindings.json"
+      "bindings": "src/krusty2/KrustyBike.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/KrustyBike.cpp",
+      "source": "src/krusty2/KrustyBike.cpp",
       "symbol": "StartAltTrick",
       "va": "0x48d990",
       "extent": 98,
-      "bindings": "src/krusty2/vehicle/KrustyBike.bindings.json"
+      "bindings": "src/krusty2/KrustyBike.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/KrustyBike.cpp",
+      "source": "src/krusty2/KrustyBike.cpp",
       "symbol": "KrustyCollisionCallbackA",
       "va": "0x48dcd0",
       "extent": 165,
-      "bindings": "src/krusty2/vehicle/KrustyBike.bindings.json"
+      "bindings": "src/krusty2/KrustyBike.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/KrustyBike.cpp",
+      "source": "src/krusty2/KrustyBike.cpp",
       "symbol": "KrustyCollisionCallbackB",
       "va": "0x48dd80",
       "extent": 155,
-      "bindings": "src/krusty2/vehicle/KrustyBike.bindings.json"
+      "bindings": "src/krusty2/KrustyBike.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/KrustyBike.cpp",
+      "source": "src/krusty2/KrustyBike.cpp",
       "symbol": "FindNearestRival",
       "va": "0x48e190",
       "extent": 225,
-      "bindings": "src/krusty2/vehicle/KrustyBike.bindings.json"
+      "bindings": "src/krusty2/KrustyBike.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/KrustyBike.cpp",
+      "source": "src/krusty2/KrustyBike.cpp",
       "symbol": "??_EKrustyBike@@$4PPPPPPPM@A@AEPAXI@Z",
       "va": "0x497c30",
       "extent": 8,
-      "bindings": "src/krusty2/vehicle/KrustyBike.bindings.json"
+      "bindings": "src/krusty2/KrustyBike.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/KrustyBike.cpp",
+      "source": "src/krusty2/KrustyBike.cpp",
       "symbol": "?Tick@KrustyBike@@$4PPPPPPPM@A@AEHM@Z",
       "va": "0x497ca0",
       "extent": 8,
-      "bindings": "src/krusty2/vehicle/KrustyBike.bindings.json"
+      "bindings": "src/krusty2/KrustyBike.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/KrustyBike.cpp",
+      "source": "src/krusty2/KrustyBike.cpp",
       "symbol": "?ApplyStateDelta@KrustyBike@@",
       "va": "0x4933e0",
       "extent": 634,
-      "bindings": "src/krusty2/vehicle/KrustyBike.bindings.json"
+      "bindings": "src/krusty2/KrustyBike.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/KrustyBike.cpp",
+      "source": "src/krusty2/KrustyBike.cpp",
       "symbol": "_$E2",
       "va": "0x491190",
       "extent": 5,
-      "bindings": "src/krusty2/vehicle/KrustyBike.bindings.json"
+      "bindings": "src/krusty2/KrustyBike.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/KrustyBike.cpp",
+      "source": "src/krusty2/KrustyBike.cpp",
       "symbol": "_$E1",
       "va": "0x4911a0",
       "extent": 60,
-      "bindings": "src/krusty2/vehicle/KrustyBike.bindings.json"
+      "bindings": "src/krusty2/KrustyBike.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/KrustyBike.cpp",
+      "source": "src/krusty2/KrustyBike.cpp",
       "symbol": "_$E5",
       "va": "0x4911e0",
       "extent": 5,
-      "bindings": "src/krusty2/vehicle/KrustyBike.bindings.json"
+      "bindings": "src/krusty2/KrustyBike.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/KrustyBike.cpp",
+      "source": "src/krusty2/KrustyBike.cpp",
       "symbol": "_$E4",
       "va": "0x4911f0",
       "extent": 60,
-      "bindings": "src/krusty2/vehicle/KrustyBike.bindings.json"
+      "bindings": "src/krusty2/KrustyBike.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/KrustyBike.cpp",
+      "source": "src/krusty2/KrustyBike.cpp",
       "symbol": "_$E8",
       "va": "0x491230",
       "extent": 5,
-      "bindings": "src/krusty2/vehicle/KrustyBike.bindings.json"
+      "bindings": "src/krusty2/KrustyBike.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/KrustyBike.cpp",
+      "source": "src/krusty2/KrustyBike.cpp",
       "symbol": "_$E7",
       "va": "0x491240",
       "extent": 60,
-      "bindings": "src/krusty2/vehicle/KrustyBike.bindings.json"
+      "bindings": "src/krusty2/KrustyBike.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/KrustyBike.cpp",
+      "source": "src/krusty2/KrustyBike.cpp",
       "symbol": "_$E11",
       "va": "0x491280",
       "extent": 5,
-      "bindings": "src/krusty2/vehicle/KrustyBike.bindings.json"
+      "bindings": "src/krusty2/KrustyBike.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/KrustyBike.cpp",
+      "source": "src/krusty2/KrustyBike.cpp",
       "symbol": "_$E10",
       "va": "0x491290",
       "extent": 60,
-      "bindings": "src/krusty2/vehicle/KrustyBike.bindings.json"
+      "bindings": "src/krusty2/KrustyBike.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/KrustyBike.cpp",
+      "source": "src/krusty2/KrustyBike.cpp",
       "symbol": "?Tick@KrustyBike@@UAEHM@Z",
       "va": "0x4977a0",
       "extent": 1153,
-      "bindings": "src/krusty2/vehicle/KrustyBike.bindings.json"
+      "bindings": "src/krusty2/KrustyBike.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/KrustyBike.cpp",
+      "source": "src/krusty2/KrustyBike.cpp",
       "symbol": "SendFullState@KrustyBike",
       "va": "0x492670",
       "extent": 1106,
-      "bindings": "src/krusty2/vehicle/KrustyBike.bindings.json"
+      "bindings": "src/krusty2/KrustyBike.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/KrustyBike.cpp",
+      "source": "src/krusty2/KrustyBike.cpp",
       "symbol": "Load@KrustyBike",
       "va": "0x48fc80",
       "extent": 5384,
-      "bindings": "src/krusty2/vehicle/KrustyBike.bindings.json"
+      "bindings": "src/krusty2/KrustyBike.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/KrustyBike.cpp",
+      "source": "src/krusty2/KrustyBike.cpp",
       "symbol": "LookBackAtNearestRival",
       "va": "0x48e280",
       "extent": 339,
-      "bindings": "src/krusty2/vehicle/KrustyBike.bindings.json"
+      "bindings": "src/krusty2/KrustyBike.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/KrustyBike.cpp",
+      "source": "src/krusty2/KrustyBike.cpp",
       "symbol": "?SwitchToBikeCollision@KrustyBike@@",
       "va": "0x496d10",
       "extent": 5,
-      "bindings": "src/krusty2/vehicle/KrustyBike.bindings.json"
+      "bindings": "src/krusty2/KrustyBike.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/BikeAI.cpp",
+      "source": "src/krusty2/BikeAI.cpp",
       "symbol": "PredictPathMotion",
       "va": "0x40d200",
       "extent": 4464,
-      "bindings": "src/krusty2/vehicle/BikeAI.bindings.json"
+      "bindings": "src/krusty2/BikeAI.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/BikeAI.cpp",
+      "source": "src/krusty2/BikeAI.cpp",
       "symbol": "??ZVec3@@QAEAAU0@ABU0@@Z",
       "va": "0x413160",
       "extent": 33,
-      "bindings": "src/krusty2/vehicle/BikeAI.bindings.json"
+      "bindings": "src/krusty2/BikeAI.bindings.json"
     },
     {
-      "source": "src/reconstructed/VehicleMethods.cpp",
+      "source": "src/krusty2/VehicleMethods.cpp",
       "symbol": "LoadBodyAxes@Vehicle",
       "va": "0x40c4c0",
       "extent": 118,
-      "bindings": "src/reconstructed/VehicleMethods.bindings.json"
+      "bindings": "src/krusty2/VehicleMethods.bindings.json"
     },
     {
-      "source": "src/reconstructed/VehicleMethods.cpp",
+      "source": "src/krusty2/VehicleMethods.cpp",
       "symbol": "StoreBodyAxes@Vehicle",
       "va": "0x40c540",
       "extent": 130,
-      "bindings": "src/reconstructed/VehicleMethods.bindings.json"
+      "bindings": "src/krusty2/VehicleMethods.bindings.json"
     },
     {
-      "source": "src/reconstructed/VehicleMethods.cpp",
+      "source": "src/krusty2/VehicleMethods.cpp",
       "symbol": "GetSpawnProtectionDuration@Vehicle",
       "va": "0x40c880",
       "extent": 7,
-      "bindings": "src/reconstructed/VehicleMethods.bindings.json"
+      "bindings": "src/krusty2/VehicleMethods.bindings.json"
     },
     {
-      "source": "src/reconstructed/VehicleMethods.cpp",
+      "source": "src/krusty2/VehicleMethods.cpp",
       "symbol": "IsSpawnProtected@Vehicle",
       "va": "0x40c890",
       "extent": 7,
-      "bindings": "src/reconstructed/VehicleMethods.bindings.json"
+      "bindings": "src/krusty2/VehicleMethods.bindings.json"
     },
     {
-      "source": "src/reconstructed/VehicleMethods.cpp",
+      "source": "src/krusty2/VehicleMethods.cpp",
       "symbol": "CanCrash@Vehicle",
       "va": "0x40c8a0",
       "extent": 14,
-      "bindings": "src/reconstructed/VehicleMethods.bindings.json"
+      "bindings": "src/krusty2/VehicleMethods.bindings.json"
     },
     {
-      "source": "src/reconstructed/VehicleMethods.cpp",
+      "source": "src/krusty2/VehicleMethods.cpp",
       "symbol": "GetRespawnKey@Vehicle",
       "va": "0x40cac0",
       "extent": 18,
-      "bindings": "src/reconstructed/VehicleMethods.bindings.json"
+      "bindings": "src/krusty2/VehicleMethods.bindings.json"
     },
     {
-      "source": "src/reconstructed/VehicleMethods.cpp",
+      "source": "src/krusty2/VehicleMethods.cpp",
       "symbol": "ResetCrashTimer@Vehicle",
       "va": "0x40cae0",
       "extent": 13,
-      "bindings": "src/reconstructed/VehicleMethods.bindings.json"
+      "bindings": "src/krusty2/VehicleMethods.bindings.json"
     },
     {
-      "source": "src/reconstructed/VehicleMethods.cpp",
+      "source": "src/krusty2/VehicleMethods.cpp",
       "symbol": "ShouldEmitMovingEffects@Vehicle",
       "va": "0x40caf0",
       "extent": 38,
-      "bindings": "src/reconstructed/VehicleMethods.bindings.json"
+      "bindings": "src/krusty2/VehicleMethods.bindings.json"
     },
     {
-      "source": "src/reconstructed/VehicleMethods.cpp",
+      "source": "src/krusty2/VehicleMethods.cpp",
       "symbol": "ShouldRestartSteamEffect@Vehicle",
       "va": "0x40cb20",
       "extent": 59,
-      "bindings": "src/reconstructed/VehicleMethods.bindings.json"
+      "bindings": "src/krusty2/VehicleMethods.bindings.json"
     },
     {
-      "source": "src/reconstructed/VehicleMethods.cpp",
+      "source": "src/krusty2/VehicleMethods.cpp",
       "symbol": "ShouldBurstSteamEffect@Vehicle",
       "va": "0x40cb60",
       "extent": 59,
-      "bindings": "src/reconstructed/VehicleMethods.bindings.json"
+      "bindings": "src/krusty2/VehicleMethods.bindings.json"
     },
     {
-      "source": "src/reconstructed/VehicleMethods.cpp",
+      "source": "src/krusty2/VehicleMethods.cpp",
       "symbol": "UnknownVirtualSlot78@Vehicle",
       "va": "0x492220",
       "extent": 76,
-      "bindings": "src/reconstructed/VehicleMethods.bindings.json"
+      "bindings": "src/krusty2/VehicleMethods.bindings.json"
     },
     {
-      "source": "src/reconstructed/VehicleMethods.cpp",
+      "source": "src/krusty2/VehicleMethods.cpp",
       "symbol": "UnknownVirtualSlot79@Vehicle",
       "va": "0x492270",
       "extent": 76,
-      "bindings": "src/reconstructed/VehicleMethods.bindings.json"
+      "bindings": "src/krusty2/VehicleMethods.bindings.json"
     },
     {
-      "source": "src/reconstructed/VehicleMethods.cpp",
+      "source": "src/krusty2/VehicleMethods.cpp",
       "symbol": "ApplyLeanCorrection@Vehicle",
       "va": "0x4a6ba0",
       "extent": 3,
-      "bindings": "src/reconstructed/VehicleMethods.bindings.json"
+      "bindings": "src/krusty2/VehicleMethods.bindings.json"
     },
     {
-      "source": "src/reconstructed/VehicleReset.cpp",
+      "source": "src/krusty2/VehicleReset.cpp",
       "symbol": "ResetBodyOrientation@Vehicle",
       "va": "0x40c710",
       "extent": 368,
-      "bindings": "src/reconstructed/VehicleReset.bindings.json"
+      "bindings": "src/krusty2/VehicleReset.bindings.json"
     },
     {
-      "source": "src/reconstructed/JoystickDevice.cpp",
+      "source": "src/krusty2/JoystickDevice.cpp",
       "symbol": "?AttachAxisBinding@JoystickDevice@@QAEHPAUControlBinding@@MM@Z",
       "va": "0x00489a20",
       "extent": 324,
-      "bindings": "src/reconstructed/JoystickDevice.bindings.json"
+      "bindings": "src/krusty2/JoystickDevice.bindings.json"
     },
     {
-      "source": "src/reconstructed/KeyboardDevice.cpp",
+      "source": "src/krusty2/KeyboardDevice.cpp",
       "symbol": "?BindKeys@KeyboardDevice@@QAEHPAUControlBinding@@HHMM@Z",
       "va": "0x00489f80",
       "extent": 176,
-      "bindings": "src/reconstructed/KeyboardDevice.bindings.json"
+      "bindings": "src/krusty2/KeyboardDevice.bindings.json"
     },
     {
-      "source": "src/reconstructed/MouseDevice.cpp",
+      "source": "src/krusty2/MouseDevice.cpp",
       "symbol": "?AttachBinding@MouseDevice@@QAEHPAUControlBinding@@@Z",
       "va": "0x0048a420",
       "extent": 145,
-      "bindings": "src/reconstructed/MouseDevice.bindings.json"
+      "bindings": "src/krusty2/MouseDevice.bindings.json"
     },
     {
-      "source": "src/reconstructed/DeviceSetup.cpp",
+      "source": "src/krusty2/DeviceSetup.cpp",
       "symbol": "?BindAxis@ControlSetup@@QAEHPAUControlBinding@@HHH@Z",
       "va": "0x00448d30",
       "extent": 186,
-      "bindings": "src/reconstructed/DeviceSetup.bindings.json"
+      "bindings": "src/krusty2/DeviceSetup.bindings.json"
     }
   ],
   "partial_diagnostics": [
     {
-      "source": "src/krusty2/vehicle/Bike.cpp",
+      "source": "src/krusty2/Bike.cpp",
       "symbol": "ApplyCollisionEvent@Bike",
       "va": "0x405190",
       "extent": 2874,
@@ -1642,7 +1642,7 @@
       "matching": 1758
     },
     {
-      "source": "src/krusty2/vehicle/Bike.cpp",
+      "source": "src/krusty2/Bike.cpp",
       "symbol": "DistributeContactForce@Bike",
       "va": "0x4060c0",
       "extent": 1678,
@@ -1650,7 +1650,7 @@
       "matching": 1677
     },
     {
-      "source": "src/krusty2/vehicle/Bike.cpp",
+      "source": "src/krusty2/Bike.cpp",
       "symbol": "SelectRiderPose@Bike",
       "va": "0x406ae0",
       "extent": 2396,
@@ -1658,7 +1658,7 @@
       "matching": 2381
     },
     {
-      "source": "src/krusty2/vehicle/Bike.cpp",
+      "source": "src/krusty2/Bike.cpp",
       "symbol": "UpdateRiderPose@Bike",
       "va": "0x407440",
       "extent": 485,
@@ -1666,7 +1666,7 @@
       "matching": 188
     },
     {
-      "source": "src/krusty2/vehicle/Bike.cpp",
+      "source": "src/krusty2/Bike.cpp",
       "symbol": "ComputeSlideAngle@Bike",
       "va": "0x40c000",
       "extent": 1015,
@@ -1674,7 +1674,7 @@
       "matching": 404
     },
     {
-      "source": "src/krusty2/vehicle/Vehicle.cpp",
+      "source": "src/krusty2/Vehicle.cpp",
       "symbol": "??0Vehicle@@QAE@H@Z",
       "va": "0x5257a0",
       "extent": 745,
@@ -1682,7 +1682,7 @@
       "matching": 734
     },
     {
-      "source": "src/krusty2/vehicle/Vehicle.cpp",
+      "source": "src/krusty2/Vehicle.cpp",
       "symbol": "ApplyBodyContactImpulse@Vehicle",
       "va": "0x5265d0",
       "extent": 555,
@@ -1690,7 +1690,7 @@
       "matching": 405
     },
     {
-      "source": "src/krusty2/vehicle/Vehicle.cpp",
+      "source": "src/krusty2/Vehicle.cpp",
       "symbol": "UpdateLeanFromNormal@Vehicle",
       "va": "0x5286a0",
       "extent": 784,
@@ -1698,7 +1698,7 @@
       "matching": 754
     },
     {
-      "source": "src/krusty2/vehicle/Vehicle.cpp",
+      "source": "src/krusty2/Vehicle.cpp",
       "symbol": "SimulateFrame@Vehicle",
       "va": "0x52a940",
       "extent": 3254,
@@ -1706,7 +1706,7 @@
       "matching": 3229
     },
     {
-      "source": "src/krusty2/vehicle/Vehicle.cpp",
+      "source": "src/krusty2/Vehicle.cpp",
       "symbol": "?ApplyWheelDriveAndFriction@Vehicle@@QAEXPAMPAUVec3@@1@Z",
       "va": "0x527a20",
       "extent": 870,
@@ -1714,7 +1714,7 @@
       "matching": 840
     },
     {
-      "source": "src/krusty2/vehicle/Bike.cpp",
+      "source": "src/krusty2/Bike.cpp",
       "symbol": "IntegrateSteerTorque@Bike",
       "va": "0x40a520",
       "extent": 2272,
@@ -1722,7 +1722,7 @@
       "matching": 2084
     },
     {
-      "source": "src/krusty2/vehicle/Bike.cpp",
+      "source": "src/krusty2/Bike.cpp",
       "symbol": "LoadBike@Bike",
       "va": "0x4079c0",
       "extent": 6745,
@@ -1730,7 +1730,7 @@
       "matching": 6428
     },
     {
-      "source": "src/krusty2/vehicle/BikeAI.cpp",
+      "source": "src/krusty2/BikeAI.cpp",
       "symbol": "PathSteeringDirection",
       "va": "0x40e510",
       "extent": 1935,
@@ -1738,7 +1738,7 @@
       "matching": 1935
     },
     {
-      "source": "src/krusty2/vehicle/BikeAI.cpp",
+      "source": "src/krusty2/BikeAI.cpp",
       "symbol": "QuerySegmentObstacles",
       "va": "0x415640",
       "extent": 6112,
@@ -1746,7 +1746,7 @@
       "matching": 6063
     },
     {
-      "source": "src/krusty2/vehicle/BikeAI.cpp",
+      "source": "src/krusty2/BikeAI.cpp",
       "symbol": "SimulateLookAhead",
       "va": "0x40eca0",
       "extent": 17585,
@@ -1754,7 +1754,7 @@
       "matching": 1763
     },
     {
-      "source": "src/krusty2/vehicle/BikeAI.cpp",
+      "source": "src/krusty2/BikeAI.cpp",
       "symbol": "?SimulateAIFrame@KrustyBike@@",
       "va": "0x413200",
       "extent": 4112,
@@ -1762,7 +1762,7 @@
       "matching": 2153
     },
     {
-      "source": "src/krusty2/vehicle/BikeAI.cpp",
+      "source": "src/krusty2/BikeAI.cpp",
       "symbol": "?UpdateAIRacingLine@KrustyBike@@",
       "va": "0x414370",
       "extent": 4802,
@@ -1770,7 +1770,7 @@
       "matching": 782
     },
     {
-      "source": "src/krusty2/vehicle/KrustyBike.cpp",
+      "source": "src/krusty2/KrustyBike.cpp",
       "symbol": "IsSpeedGainBelowLimit@KrustyBike",
       "va": "0x4919a0",
       "extent": 229,
@@ -1778,7 +1778,7 @@
       "matching": 151
     },
     {
-      "source": "src/krusty2/vehicle/KrustyBike.cpp",
+      "source": "src/krusty2/KrustyBike.cpp",
       "symbol": "FindPlacement@KrustyBike",
       "va": "0x491d10",
       "extent": 1296,
@@ -1786,7 +1786,7 @@
       "matching": 526
     },
     {
-      "source": "src/krusty2/vehicle/KrustyBike.cpp",
+      "source": "src/krusty2/KrustyBike.cpp",
       "symbol": "SendStateDelta@KrustyBike",
       "va": "0x492ad0",
       "extent": 2315,
@@ -1794,7 +1794,7 @@
       "matching": 192
     },
     {
-      "source": "src/krusty2/vehicle/KrustyBike.cpp",
+      "source": "src/krusty2/KrustyBike.cpp",
       "symbol": "InterpolateNetworkState@KrustyBike",
       "va": "0x493660",
       "extent": 8545,
@@ -1802,7 +1802,7 @@
       "matching": 2349
     },
     {
-      "source": "src/krusty2/vehicle/KrustyBike.cpp",
+      "source": "src/krusty2/KrustyBike.cpp",
       "symbol": "UpdateRiderPose@KrustyBike",
       "va": "0x48eea0",
       "extent": 2920,
@@ -2045,14 +2045,14 @@
     "?Method_004897E0@VehicleAxisSource@@QAEHH@Z": "?IsDeviceSubtype@InputDevice@@QAEHH@Z"
   },
   "filename_paths": [
-    "src/krusty2/vehicle/Vehicle.cpp",
-    "src/krusty2/vehicle/Bike.cpp",
-    "src/krusty2/vehicle/KrustyBike.cpp",
-    "src/reconstructed/VehicleDefaults.cpp",
-    "src/reconstructed/VehicleMethods.cpp",
-    "src/reconstructed/VehicleReset.cpp",
-    "src/reconstructed/VehicleWheelAttachment.cpp",
-    "src/krusty2/vehicle/BikeAI.cpp",
-    "src/reconstructed/InputDevice.cpp"
+    "src/krusty2/Vehicle.cpp",
+    "src/krusty2/Bike.cpp",
+    "src/krusty2/KrustyBike.cpp",
+    "src/krusty2/VehicleDefaults.cpp",
+    "src/krusty2/VehicleMethods.cpp",
+    "src/krusty2/VehicleReset.cpp",
+    "src/krusty2/VehicleWheelAttachment.cpp",
+    "src/krusty2/BikeAI.cpp",
+    "src/krusty2/InputDevice.cpp"
   ]
 }

@@ -5,7 +5,7 @@ three garage, rider and manufacturer-bike model nodes. Six direct calls now
 resolve to two complete source providers. No setter body, wrapper or alternate
 node class is added. The remaining provisional character view is unchanged.
 
-| Existing provider in `src/krusty2/soultree/soultree.cpp` | Retail VA | Complete extent |
+| Existing provider in `src/krusty2/soultree.cpp` | Retail VA | Complete extent |
 | --- | --- | --- |
 | `SoultreeObject::SetPosition(const Vec3&)` | `0x004fc660` | 38 bytes |
 | `SoultreeObject::SetAxes(float,float,float,float,float,float,int,int)` | `0x004fbd10` | 82 bytes |
@@ -100,7 +100,7 @@ remain part of the fingerprint. Private evidence is
 
 The garage now calls `ProjectedShadow::Init` directly (the `UnknownKrustyUIShadow`
 view is retired). That body remains an unadmitted nonexact sample
-(src/krusty2/shadow/ProjectedShadow.cpp). Its texture/camera allocation,
+(src/krusty2/ProjectedShadow.cpp). Its texture/camera allocation,
 renderer-state changes and cleanup paths require their own complete review.
 Neither these setter connections nor strict neighboring shadow methods prove
 that initialization path or complete startup, menus and racing.

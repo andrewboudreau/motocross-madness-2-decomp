@@ -23,8 +23,8 @@ from test_garage_shadow_connections import function_text
 import test_eco_quadtree_connections as whole
 
 ROOT = Path(__file__).resolve().parents[1]
-CALLER = 'src/reconstructed/wrecker.cpp'
-PROVIDER = 'src/krusty2/constraint/ConstraintMethodCollisionModel.cpp'
+CALLER = 'src/krusty2/wrecker.cpp'
+PROVIDER = 'src/krusty2/ConstraintMethodCollisionModel.cpp'
 # The canonical ConstraintMethodCollisionModel calls wrecker.cpp makes; each
 # must be imported once by the caller and defined by PROVIDER.
 CONSTRAINT_CALLS = (
@@ -33,8 +33,8 @@ CONSTRAINT_CALLS = (
     '?AddProbePoint@ConstraintMethodCollisionModel@@QAEXUVec3@@PAVSoultreeObject@@@Z',
 )
 FILENAMES = (CALLER,)
-HEADERS = {CALLER: 'src/reconstructed/Wrecker.h',
-           PROVIDER: 'src/krusty2/constraint/ConstraintMethodCollisionModel.h'}
+HEADERS = {CALLER: 'src/krusty2/Wrecker.h',
+           PROVIDER: 'src/krusty2/ConstraintMethodCollisionModel.h'}
 CRT_NAMES = {'_FixtureMalloc': '_malloc', '_FixtureFree': '_free', '_FixtureMsize': '__msize'}
 
 
@@ -146,15 +146,15 @@ class WreckerConstraintConnections(unittest.TestCase):
                 command=[sys.executable,str(TOOL_ROOT/'tools/compile.py'),str(source),'-o',str(dest),
                     '--vc6-root',os.environ['VC6_ROOT'],'--profile','vc6_o2_mt']
                 if include_project:
-                    command+=['--include',str(ROOT/'src/krusty2'),'--include',str(ROOT/'src/reconstructed')]
+                    command+=['--include',str(ROOT/'src/krusty2')]
                 run=subprocess.run(command,
                     cwd=TOOL_ROOT,capture_output=True,text=True,env={**os.environ,'PYTHONPATH':str(TOOL_ROOT)})
                 self.assertEqual(run.returncode,0,run.stdout+run.stderr)
                 objects[label]=CoffObject(dest);paths[label]=dest;return objects[label]
             for label,source in (('caller',CALLER),('provider',PROVIDER),
-                ('bike','src/krusty2/vehicle/Bike.cpp'),('rigid','src/krusty2/rigidbody/PhysicsRigidBody.cpp'),
-                ('body','src/krusty2/rigidbody/PhysicsBody.cpp'),
-                ('scene','src/krusty2/soultree/soultree.cpp'),('allocator','src/reconstructed/MemTag.cpp')):
+                ('bike','src/krusty2/Bike.cpp'),('rigid','src/krusty2/PhysicsRigidBody.cpp'),
+                ('body','src/krusty2/PhysicsBody.cpp'),
+                ('scene','src/krusty2/soultree.cpp'),('allocator','src/krusty2/MemTag.cpp')):
                 # These callers also belong to standalone calibration, where
                 # their shared header must resolve without project include flags.
                 compile_source(source,label,include_project=label!='caller')
@@ -175,10 +175,10 @@ class WreckerConstraintConnections(unittest.TestCase):
                     value=match_object(objects['caller'],symbol,va,b'',{k:int(v,0) for k,v in binding.items()})
                 check_pin(self,pin_key('resolved',CALLER,va),near_miss(result,value['digest']))
             for label,symbol,va,size,binding_path in (
-                ('bike','?CreateWrecker@Bike@@',0x409420,1516,'src/krusty2/vehicle/Bike.bindings.json'),
-                ('rigid','??0PhysicsRigidBody@@',0x4cc120,160,'src/krusty2/rigidbody/PhysicsRigidBody.bindings.json'),
-                ('scene','?FindByName@SoultreeObject@@',0x4fdae0,84,'src/krusty2/soultree/soultree.bindings.json'),
-                ('body','?SetNode@PhysicsBody@@',0x4cbdf0,17,'src/krusty2/rigidbody/PhysicsBody.bindings.json')):
+                ('bike','?CreateWrecker@Bike@@',0x409420,1516,'src/krusty2/Bike.bindings.json'),
+                ('rigid','??0PhysicsRigidBody@@',0x4cc120,160,'src/krusty2/PhysicsRigidBody.bindings.json'),
+                ('scene','?FindByName@SoultreeObject@@',0x4fdae0,84,'src/krusty2/soultree.bindings.json'),
+                ('body','?SetNode@PhysicsBody@@',0x4cbdf0,17,'src/krusty2/PhysicsBody.bindings.json')):
                 self.assertTrue(compare(image,objects[label],symbol,va,size,ROOT/binding_path)['strict_exact'],symbol);strict+=1
             imports=[objects['caller'].symbol_by_index[r.symbol_index].name for r in objects['caller'].relocations]
             for target in CONSTRAINT_CALLS:self.assertEqual(imports.count(target),1)
@@ -186,7 +186,7 @@ class WreckerConstraintConnections(unittest.TestCase):
             for source,label,signature,symbol,va,size,file_va in (
                 (CALLER,'append','void Wrecker::AddProbe(', '?AddProbe@Wrecker@@',0x532900,210,0x575ab8),
                 (PROVIDER,'probe','void ConstraintMethodCollisionModel::AddProbePoint(', '?AddProbePoint@ConstraintMethodCollisionModel@@',0x43c7f0,139,0x568818)):
-                src=out/(label+'.cpp');src.write_text('#include "'+str(ROOT/HEADERS[source]).replace('\\','/')+'"\n#include "constraint/ConstraintMethodCollisionModel.h"\n#include "DebugAlloc.h"\n'+function_text((ROOT/source).read_text(),signature)+'\n')
+                src=out/(label+'.cpp');src.write_text('#include "'+str(ROOT/HEADERS[source]).replace('\\','/')+'"\n#include "ConstraintMethodCollisionModel.h"\n#include "DebugAlloc.h"\n'+function_text((ROOT/source).read_text(),signature)+'\n')
                 obj=compile_source(src,label)
                 filenames=(str(src).replace('\\','/'),str(ROOT/source).replace('\\','/'))
                 self.assertEqual(function(obj,symbol,filenames),function(objects['caller' if label=='append' else 'provider'],symbol,filenames))
@@ -198,11 +198,11 @@ class WreckerConstraintConnections(unittest.TestCase):
                         if value==str(src).replace('\\','/'):values[s.name]=hex(file_va)
                 bp=out/(label+'.json');bp.write_text(json.dumps(values))
                 result=compare(image,obj,symbol,va,size,bp);self.assertTrue(result['strict_exact'],result);strict+=1
-            boundary=out/'MemTagBoundary.cpp';boundary.write_text('#define malloc FixtureMalloc\n#define free FixtureFree\n#define _msize FixtureMsize\n#include "'+str(ROOT/'src/reconstructed/MemTag.cpp').replace('\\','/')+'"\n')
+            boundary=out/'MemTagBoundary.cpp';boundary.write_text('#define malloc FixtureMalloc\n#define free FixtureFree\n#define _msize FixtureMsize\n#include "'+str(ROOT/'src/krusty2/MemTag.cpp').replace('\\','/')+'"\n')
             wrapped=compile_source(boundary,'boundary')
             self.assertEqual(rewrite(object_view(wrapped),CRT_NAMES),rewrite(object_view(objects['allocator']),CRT_NAMES))
             for symbol,va,size in (('?DebugMalloc@@',0x4a2e20,57),('?DebugFree@@',0x4a2e60,96),('?DebugRealloc@@',0x4a2ec0,256),('?DebugMemcpy@@',0x4a3120,35)):
-                self.assertTrue(compare(image,objects['allocator'],symbol,va,size,ROOT/'src/reconstructed/MemTag.bindings.json')['strict_exact'],symbol)
+                self.assertTrue(compare(image,objects['allocator'],symbol,va,size,ROOT/'src/krusty2/MemTag.bindings.json')['strict_exact'],symbol)
                 self.assertEqual(function(objects['allocator'],symbol),function(wrapped,symbol));strict+=1
             compile_source('tests/fixtures/wrecker_constraint_probe.cpp','fixture')
             vc6=Path(os.environ['VC6_ROOT']);binary=out/'probe.exe'

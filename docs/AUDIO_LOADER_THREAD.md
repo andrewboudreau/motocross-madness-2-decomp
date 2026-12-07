@@ -1,6 +1,6 @@
 # Streamed audio loader thread
 
-[PCAudio.cpp](../src/reconstructed/PCAudio.cpp) (retail `PCAudio.cpp`) holds the
+[PCAudio.cpp](../src/krusty2/PCAudio.cpp) (retail `PCAudio.cpp`) holds the
 complete `SoundMemoryManager::LoaderThreadProc(void*)` body at `0x004bdc00`,
 after `CompareSounds` `0x004bdbd0` as in retail; it is not exact. The test
 links a validation unit holding only this definition. This method is the callback passed by the canonical manager's
@@ -23,7 +23,7 @@ funclet.
 | `Sound::Play` | `0x004bbcd0` |
 | `SoundMemoryManager::RecordLoadedSound` | `0x004be0a0` |
 
-All five definitions are present in `src/reconstructed/PCAudio.cpp`. Remaining
+All five definitions are present in `src/krusty2/PCAudio.cpp`. Remaining
 dependencies are the existing `WaitForMultipleObjects`, `EnterCriticalSection`,
 `LeaveCriticalSection` imports and the VC6 CRT `_endthreadex` provider. The
 standalone object defines just this method, with no static initializer or new

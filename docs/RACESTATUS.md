@@ -1,6 +1,6 @@
 # RaceStatus.cpp
 
-`src/reconstructed/RaceStatus.h` / `RaceStatus.cpp`: cdecl helpers over the
+`src/krusty2/RaceStatus.h` / `RaceStatus.cpp`: cdecl helpers over the
 per-racer status list a race view builds. Evidence: the `__FILE__` literal
 `D:\aardvark\VC\krusty2\RaceStatus.cpp` (`0x00572990`) passed to
 DebugCalloc (lines 214, 235, 257) and the matching delete (lines 193, 285)

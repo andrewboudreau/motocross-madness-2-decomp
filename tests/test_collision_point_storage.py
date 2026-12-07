@@ -15,7 +15,7 @@ from mcm2tool.pin_registry import check_pin
 from tools.match import compare
 
 ROOT=Path(__file__).resolve().parents[1]
-POINT='src/krusty2/collision/CollisionPoint.cpp'
+POINT='src/krusty2/CollisionPoint.cpp'
 ZERO='?kCollisionPointZero@@3UCollisionPointConstVec3@@B'
 AXIS='?kCollisionPointYAxis@@3UCollisionPointConstVec3@@B'
 OLD_ZERO='?g_CollisionZeroVec3@@3UCollisionVec3@@A'
@@ -98,8 +98,7 @@ class CollisionPointStorageTests(unittest.TestCase):
             for index,source in enumerate((POINT,)):
                 output=Path(directory)/('unit%d.obj'%index)
                 result=subprocess.run([sys.executable,str(ROOT/'tools/compile.py'),str(ROOT/source),'-o',str(output),
-                    '--vc6-root',os.environ['VC6_ROOT'],'--profile','vc6_o2_mt','--include',str(ROOT/'src/krusty2'),
-                    '--include',str(ROOT/'src/reconstructed')],cwd=ROOT,capture_output=True,text=True,encoding='latin1',
+                    '--vc6-root',os.environ['VC6_ROOT'],'--profile','vc6_o2_mt','--include',str(ROOT/'src/krusty2')],cwd=ROOT,capture_output=True,text=True,encoding='latin1',
                     env={**os.environ,'PYTHONPATH':str(ROOT)})
                 self.assertEqual(result.returncode,0,result.stdout+result.stderr)
                 obj=CoffObject(output);rows=object_rows(obj,ROOT)

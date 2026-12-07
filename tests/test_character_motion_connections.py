@@ -19,8 +19,8 @@ from tools.match import compare
 from tools.run_calibration import CASES
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCES = ('src/krusty2/vehicle/Bike.cpp', 'src/reconstructed/bikerace.cpp',
-           'src/reconstructed/krustyui.cpp', 'src/krusty2/motion/Motnctrl.cpp')
+SOURCES = ('src/krusty2/Bike.cpp', 'src/krusty2/bikerace.cpp',
+           'src/krusty2/krustyui.cpp', 'src/krusty2/Motnctrl.cpp')
 FIND = '?FindMotion@Character@@QAEPAUMotion@@PBDH@Z'
 SET = '?SetMotionByName@Character@@QAEXPBD@Z'
 PROVIDERS = (
@@ -33,21 +33,21 @@ PROVIDERS = (
 # as resolved:SOURCE:0xVA. These hashes guard preservation, including four complete bikerace.cpp near misses and the four Motnctrl.cpp
 # ones, not fidelity.
 PARTIAL = [
-    ('src/krusty2/vehicle/Bike.cpp', 'ApplyCollisionEvent@Bike', 4215184, 2874),
-    ('src/krusty2/vehicle/Bike.cpp', 'DistributeContactForce@Bike', 4219072, 1678),
-    ('src/krusty2/vehicle/Bike.cpp', 'SelectRiderPose@Bike', 4221664, 2396),
-    ('src/krusty2/vehicle/Bike.cpp', 'UpdateRiderPose@Bike', 4224064, 485),
-    ('src/krusty2/vehicle/Bike.cpp', 'ComputeSlideAngle@Bike', 4243456, 1015),
-    ('src/krusty2/vehicle/Bike.cpp', 'IntegrateSteerTorque@Bike', 4236576, 2272),
-    ('src/krusty2/vehicle/Bike.cpp', 'LoadBike@Bike', 4225472, 6745),
-    ('src/reconstructed/bikerace.cpp', '?NextCameraTarget@BikeRace@@', 4321744, 881),
-    ('src/reconstructed/bikerace.cpp', '?WriteRelativePositions@BikeRace@@', 4329712, 2940),
-    ('src/reconstructed/bikerace.cpp', '?Create@BikeRace@@', 4292304, 6745),
-    ('src/reconstructed/bikerace.cpp', '?CreateRacers@BikeRace@@', 4299120, 13428),
-    ('src/krusty2/motion/Motnctrl.cpp', '?LoadVue@MotionManager@@', 4873792, 1090),
-    ('src/krusty2/motion/Motnctrl.cpp', '?AdvanceMotionInterpolated@Character@@UAEHMHPBH@Z', 4878528, 3327),
-    ('src/krusty2/motion/Motnctrl.cpp', '?RotatePose@@', 4881856, 523),
-    ('src/krusty2/motion/Motnctrl.cpp', '?ApplyFourMotionBlendAtPhase@Character@@QAEXHHHHMMM@Z', 4886608, 2138),
+    ('src/krusty2/Bike.cpp', 'ApplyCollisionEvent@Bike', 4215184, 2874),
+    ('src/krusty2/Bike.cpp', 'DistributeContactForce@Bike', 4219072, 1678),
+    ('src/krusty2/Bike.cpp', 'SelectRiderPose@Bike', 4221664, 2396),
+    ('src/krusty2/Bike.cpp', 'UpdateRiderPose@Bike', 4224064, 485),
+    ('src/krusty2/Bike.cpp', 'ComputeSlideAngle@Bike', 4243456, 1015),
+    ('src/krusty2/Bike.cpp', 'IntegrateSteerTorque@Bike', 4236576, 2272),
+    ('src/krusty2/Bike.cpp', 'LoadBike@Bike', 4225472, 6745),
+    ('src/krusty2/bikerace.cpp', '?NextCameraTarget@BikeRace@@', 4321744, 881),
+    ('src/krusty2/bikerace.cpp', '?WriteRelativePositions@BikeRace@@', 4329712, 2940),
+    ('src/krusty2/bikerace.cpp', '?Create@BikeRace@@', 4292304, 6745),
+    ('src/krusty2/bikerace.cpp', '?CreateRacers@BikeRace@@', 4299120, 13428),
+    ('src/krusty2/Motnctrl.cpp', '?LoadVue@MotionManager@@', 4873792, 1090),
+    ('src/krusty2/Motnctrl.cpp', '?AdvanceMotionInterpolated@Character@@UAEHMHPBH@Z', 4878528, 3327),
+    ('src/krusty2/Motnctrl.cpp', '?RotatePose@@', 4881856, 523),
+    ('src/krusty2/Motnctrl.cpp', '?ApplyFourMotionBlendAtPhase@Character@@QAEXHHHHMMM@Z', 4886608, 2138),
 ]
 
 
@@ -96,7 +96,7 @@ class CharacterMotionConnectionsTests(unittest.TestCase):
             output = Path(directory)
             extracted = output / 'motion_routes.cpp'
             text = (ROOT / SOURCES[3]).read_text()
-            extracted.write_text('#include <string.h>\n#include "motion/Motnctrl.h"\n'
+            extracted.write_text('#include <string.h>\n#include "Motnctrl.h"\n'
                 'extern MotionManager* g_pMotionManager;\n' + '\n\n'.join(
                     function_text(text, signature) for signature, _, _, _ in PROVIDERS))
             fixture = 'tests/fixtures/character_motion_routes.cpp'

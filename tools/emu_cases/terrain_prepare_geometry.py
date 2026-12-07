@@ -9,7 +9,7 @@ pseudo-random increasing clock, TotalSize reports random total/stale sizes on bo
 the 1 MiB eviction limit, and the focal length is drawn from pixel-sized values, .5
 fractions and their float neighbours, plus (every EXTREME_EVERY-th case) out-of-int-range
 values and NaN, which retail's `fistp dword` turns into 0x80000000. The unit rounds with
-the reconstructed inline-asm helper (src/krusty2/math/FloatToIntFistp.h), whose 32-bit
+the reconstructed inline-asm helper (src/krusty2/FloatToIntFistp.h), whose 32-bit
 `fistp` stores the same 0x80000000. Set EXTREME_EVERY = 0 to compare in-range values only
 (tests/test_emu_diff.py does).
 """
@@ -18,7 +18,7 @@ import struct
 
 RETAIL_VA = 0x00507610
 SYMBOL = '?PrepareGeometry@Terrain@@UAEHXZ'
-SOURCE = 'src/krusty2/broadphase/Terrain.cpp'
+SOURCE = 'src/krusty2/Terrain.cpp'
 
 COMPUTE_RATIOS = 0x00507bb0
 EXTREME_EVERY = 25

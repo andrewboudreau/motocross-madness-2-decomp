@@ -2,9 +2,9 @@
 #include <stdio.h>
 #include <string.h>
 #include <stddef.h>
-#include "../../src/reconstructed/MovingPart.h"
-#include "../../src/reconstructed/GearRatios.h"
-#include "../../src/reconstructed/RaceSound.h"
+#include "../../src/krusty2/MovingPart.h"
+#include "../../src/krusty2/GearRatios.h"
+#include "../../src/krusty2/RaceSound.h"
 typedef char Layout[(sizeof(MovingPart)==0x4c && offsetof(MovingPart,node)==0x40 &&
     offsetof(MovingPart,ownerRef)==0x44 && sizeof(EngineGearbox)==0x1e4 &&
     offsetof(EngineGearbox,shiftTimer)==0xc &&

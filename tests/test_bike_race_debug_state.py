@@ -16,8 +16,8 @@ from tools.match import compare
 from test_race_event_connections import cases, fingerprint
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCE = 'src/reconstructed/BikeRaceDebugState.cpp'
-CALLERS = ('src/reconstructed/bikerace.cpp',)
+SOURCE = 'src/krusty2/BikeRaceDebugState.cpp'
+CALLERS = ('src/krusty2/bikerace.cpp',)
 # Existing names describe debug uses; no original translation-unit identity is inferred.
 DATA = (
     ('g_ObstacleDebugLeftLine', 0x5779d8, 24, 0),

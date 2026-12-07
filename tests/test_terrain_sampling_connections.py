@@ -16,13 +16,13 @@ from tools.match import compare
 from tools.run_calibration import CASES
 
 ROOT = Path(__file__).resolve().parents[1]
-TERRAIN = 'src/krusty2/broadphase/Terrain.cpp'
-TREE = 'src/reconstructed/BoundingBoxTreeBuild.cpp'
-GRID = 'src/reconstructed/GridNode.cpp'
-MATRIX = 'src/reconstructed/MatrixUtil.cpp'
-VECTOR = 'src/reconstructed/VectorCalls.cpp'
-SCALE = 'src/reconstructed/VectorScaleAssign.cpp'
-BIKE = 'src/krusty2/vehicle/Bike.cpp'
+TERRAIN = 'src/krusty2/Terrain.cpp'
+TREE = 'src/krusty2/BoundingBoxTreeBuild.cpp'
+GRID = 'src/krusty2/GridNode.cpp'
+MATRIX = 'src/krusty2/MatrixUtil.cpp'
+VECTOR = 'src/krusty2/VectorCalls.cpp'
+SCALE = 'src/krusty2/VectorScaleAssign.cpp'
+BIKE = 'src/krusty2/Bike.cpp'
 SAMPLER = '?GetCellCorners@GridNode@@QAEHHHPAMPAUVec3@@PAE@Z'
 TRIANGLE = '?TriangleNormal@@YAXPBUVector3@@00PAU1@PAM@Z'
 DOT = '?Vec3DotCall@@YAMPBUVec3@@0@Z'

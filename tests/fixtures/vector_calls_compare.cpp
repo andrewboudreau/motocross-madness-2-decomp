@@ -6,7 +6,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include "math/Math3D.h"
+#include "Math3D.h"
 
 static unsigned char referenceSpace[0x800000];
 static float storage[32];

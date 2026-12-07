@@ -14,12 +14,12 @@ same canonical scene-node method symbols.
 
 | Existing provider | Retail VA | Complete bytes | Source |
 | --- | --- | ---: | --- |
-| `SoultreeObject::GetAxes` | `0x004fc4f0` | 71 | `src/krusty2/soultree/soultree.cpp` |
+| `SoultreeObject::GetAxes` | `0x004fc4f0` | 71 | `src/krusty2/soultree.cpp` |
 | `SoultreeObject::GetPosition` | `0x004fc970` | 33 | same |
 | `SoultreeObject::GetPositionIn` | `0x004fc9a0` | 134 | same |
 | `SoultreeObject::FindByName` | `0x004fdae0` | 84 | same |
 | `SoultreeObject::ClearFlag14c` | `0x004fdb50` | 11 | same |
-| `D3DIMSoultreeObject::ClearScreenRects` | `0x004444e0` | 55 | `src/reconstructed/D3DIMSoulTree.cpp` |
+| `D3DIMSoultreeObject::ClearScreenRects` | `0x004444e0` | 55 | `src/krusty2/D3DIMSoulTree.cpp` |
 
 The identity evidence is the full decoded caller/provider behavior and resolved
 direct calls, supported by retail RTTI and layouts. The node's first-child link
@@ -40,7 +40,7 @@ COLs `0x0055b2b8/0x0055b248`, vtables `0x005513ec/0x0055137c`. SoultreeObject's
 own COLs are `0x0055f030/0x0055eff0`, vtables `0x00557c18/0x00557c40`, with the
 same object offsets. The existing render declaration preserves this multiple
 inheritance. The separate flat physics declaration in
-`src/krusty2/core/SoultreeObject.h` is not included in these render callers;
+`src/krusty2/SoultreeObject.h` is not included in these render callers;
 unifying the two complete class views remains separate work.
 
 The local containing vehicle, rider and racer views remain provisional. This

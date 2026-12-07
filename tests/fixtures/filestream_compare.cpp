@@ -3,7 +3,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include "../../src/reconstructed/TextureMap.h"
+#include "../../src/krusty2/TextureMap.h"
 
 // The separately compiled sample imports the ordinary CRT names. Its calls
 // are redirected by /D dependency-name substitutions in the test object only.

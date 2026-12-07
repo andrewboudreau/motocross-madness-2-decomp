@@ -8,7 +8,7 @@ import struct
 
 RETAIL_VA = 0x00515600
 SYMBOL = '?CrossProductCall@@YA?AUVec3@@ABU1@0@Z'
-SOURCE = 'src/reconstructed/CrossProduct.cpp'
+SOURCE = 'src/krusty2/CrossProduct.cpp'
 
 
 def cases(rng, n):

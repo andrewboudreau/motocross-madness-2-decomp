@@ -1,6 +1,6 @@
 """Pull function definitions out of an original-unit source file.
 
-Original units (``src/reconstructed/racesnd.cpp`` ...) hold every function of a
+Original units (``src/krusty2/racesnd.cpp`` ...) hold every function of a
 retail object, exact or not. Native behaviour tests link one function against
 retail, so they compile a private validation unit made of the unit's
 ``#include`` lines and the definitions they test. This module builds that

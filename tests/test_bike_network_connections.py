@@ -20,7 +20,7 @@ from tools.run_calibration import CASES
 from test_vehicle_gearbox_connections import cases as gearbox_cases, fingerprint
 
 ROOT = Path(__file__).resolve().parents[1]
-CALLERS = ('src/krusty2/vehicle/KrustyBike.cpp',)
+CALLERS = ('src/krusty2/KrustyBike.cpp',)
 PROVIDERS = (
     ('Net', 'NetworkInterface::Send', '?Send@NetworkInterface@@', 0x4ac830, 145, 20),
     ('recorder', 'VCRInterface::QueueRecord', '?QueueRecord@VCRInterface@@', 0x4e8720, 240, 16),
@@ -69,13 +69,13 @@ class BikeNetworkConnectionsTests(unittest.TestCase):
                     text=True, encoding='latin1', env={**os.environ, 'PYTHONPATH': str(ROOT)})
                 self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
                 paths[key], objects[key] = obj, CoffObject(obj)
-            for source in (*CALLERS, *(f'src/reconstructed/{p[0]}.cpp' for p in PROVIDERS),
-                           'src/reconstructed/VCR.cpp', 'tests/fixtures/bike_network_layout.cpp',
+            for source in (*CALLERS, *(f'src/krusty2/{p[0]}.cpp' for p in PROVIDERS),
+                           'src/krusty2/VCR.cpp', 'tests/fixtures/bike_network_layout.cpp',
                            'tests/fixtures/bike_network_boundaries.cpp'):
                 compile_source(ROOT / source, source)
             addresses = {}
             for stem, name, symbol, va, size, popped in PROVIDERS:
-                source = ROOT / f'src/reconstructed/{stem}.cpp'
+                source = ROOT / f'src/krusty2/{stem}.cpp'
                 headers = [stem + '.h']
                 if stem == 'recorder':
                     headers += ['VCR.h']
@@ -85,10 +85,10 @@ class BikeNetworkConnectionsTests(unittest.TestCase):
                     headers += ['NetMessageType.h']
                 extracted = output / (stem + '.cpp')
                 extracted.write_text('#define WIN32_LEAN_AND_MEAN\n#include <string.h>\n' + ''.join(
-                    '#include "%s"\n' % (ROOT / 'src/reconstructed' / header).as_posix()
+                    '#include "%s"\n' % (ROOT / 'src/krusty2' / header).as_posix()
                     for header in headers) + function_text(source, name))
                 compile_source(extracted, stem)
-                for key in (stem, f'src/reconstructed/{stem}.cpp'):
+                for key in (stem, f'src/krusty2/{stem}.cpp'):
                     obj = objects[key]
                     entry = obj.find_symbol(symbol)
                     self.assertEqual((entry.function_size, entry.extent_source), (size, 'coff_function_aux'))
@@ -103,7 +103,7 @@ class BikeNetworkConnectionsTests(unittest.TestCase):
             rows = [row for row in gearbox_cases() if row[0] in CALLERS]
             rows += [(c['source'], c['symbol'], int(c['target_va'], 0), c['target_size'], c['bindings'])
                      for c in CASES if c['source'] in
-                     {f'src/reconstructed/{p[0]}.cpp' for p in PROVIDERS} | {'src/reconstructed/VCR.cpp'}]
+                     {f'src/krusty2/{p[0]}.cpp' for p in PROVIDERS} | {'src/krusty2/VCR.cpp'}]
             strict = preserved = 0
             calls = Counter()
             for source, symbol, va, size, binding in dict.fromkeys(rows):
@@ -149,7 +149,7 @@ class BikeNetworkConnectionsTests(unittest.TestCase):
             executable = output / 'boundaries.exe'
             result = subprocess.run([str(find_child_ci(find_vc6_bin(compiler), 'link.exe')), '/nologo',
                 '/subsystem:console', f'/out:{executable}', f'/libpath:{find_child_ci(infer_vc98_root(compiler), "lib")}',
-                *(str(paths[key]) for key in ('Net', 'recorder', 'EventManager', 'src/reconstructed/VCR.cpp',
+                *(str(paths[key]) for key in ('Net', 'recorder', 'EventManager', 'src/krusty2/VCR.cpp',
                     'tests/fixtures/bike_network_layout.cpp', 'tests/fixtures/bike_network_boundaries.cpp')),
                 'kernel32.lib'], cwd=ROOT, capture_output=True, text=True, encoding='latin1')
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)

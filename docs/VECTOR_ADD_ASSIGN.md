@@ -8,7 +8,7 @@ shared code bytes alone do not establish a common original class or file.
 
 ## Source and call boundaries
 
-`src/reconstructed/VectorAddAssign.cpp` implements three sequential component
+`src/krusty2/VectorAddAssign.cpp` implements three sequential component
 additions followed by `return *this`. Its narrow header holds the existing
 BVH view declaration, moved verbatim from the query header at the same declaration
 position. It adds no fields, virtual functions or inheritance changes. The

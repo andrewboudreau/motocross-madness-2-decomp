@@ -20,10 +20,10 @@ from tools.match import compare
 from tools.run_calibration import CASES
 
 ROOT = Path(__file__).resolve().parents[1]
-CAR = 'src/reconstructed/CarProcedural.cpp'
-MOTION = 'src/krusty2/motion/D3DIMSoultreeMotnctrl.cpp'
-MODEL = 'src/reconstructed/D3DIMSoulTree.cpp'
-NODE = 'src/krusty2/soultree/soultree.cpp'
+CAR = 'src/krusty2/CarProcedural.cpp'
+MOTION = 'src/krusty2/D3DIMSoultreeMotnctrl.cpp'
+MODEL = 'src/krusty2/D3DIMSoulTree.cpp'
+NODE = 'src/krusty2/soultree.cpp'
 PARTIAL = MODEL  # DrawCurrentLod and PrepareGeometry, not exact, in the unit
 SOURCES = (CAR, MOTION, MODEL, NODE)
 HELPERS = (
@@ -80,7 +80,7 @@ class ModelConstructionConnectionsTests(unittest.TestCase):
             output = Path(directory)
             extracted = output / 'soultree.cpp'
             extracted.write_text('#include <string.h>\n'
-                '#include "math/Math3D.h"\n' + '\n\n'.join(
+                '#include "Math3D.h"\n' + '\n\n'.join(
                     function_text((ROOT / NODE).read_text(), row[0]) for row in HELPERS))
             fixture = 'tests/fixtures/model_node_routes.cpp'
             layout = 'tests/fixtures/model_connection_layout.cpp'

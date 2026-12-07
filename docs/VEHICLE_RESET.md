@@ -1,6 +1,6 @@
 # Vehicle orientation reset
 
-`src/reconstructed/VehicleReset.cpp` supplies the complete **368-byte**
+`src/krusty2/VehicleReset.cpp` supplies the complete **368-byte**
 `Vehicle::ResetBodyOrientation` at `0x0040c710`. The primary Vehicle, Bike and
 KrustyBike tables at `0x00558a84`, `0x00550900` and `0x00554548` each select this
 body in slot 36. Their RTTI object offset is zero; secondary tables are not

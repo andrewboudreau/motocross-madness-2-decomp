@@ -1,9 +1,9 @@
 {
   "objects": [
-    "src/krusty2/vehicle/Bike.cpp",
-    "src/krusty2/vehicle/Vehicle.cpp",
-    "src/reconstructed/ParticleEmitter.cpp",
-    "src/reconstructed/SteamParticleEmitter.cpp"
+    "src/krusty2/Bike.cpp",
+    "src/krusty2/Vehicle.cpp",
+    "src/krusty2/ParticleEmitter.cpp",
+    "src/krusty2/SteamParticleEmitter.cpp"
   ],
   "renames": {
     "??0BikeDustEmitter@@QAE@H@Z": "??0DustParticleEmitter@@QAE@H@Z",
@@ -12,917 +12,917 @@
     "??0VehicleSparkEmitter@@QAE@H@Z": "??0SparkParticleEmitter@@QAE@H@Z",
     "?SetPosition@VehicleSparkEmitter@@QAEXUVec3@@@Z": "?SetPosition@SparkParticleEmitter@@QAEXUParticleVec3@@@Z"
   },
-  "baseline": "Private dfdf9823 plus frozen round57 Eco composition; same-path complete seven-object equality under five exact names, no filename exclusions. Refresh against next published base before integration. The Dust, DirtChunk, DirtSpray and Spark emitter files and the vector-constant sample EmitterVec3Constants.cpp were merged into src/reconstructed/ParticleEmitter.cpp: every section is byte-identical to the five separate objects (_$E names included), so the four records became one.",
+  "baseline": "Private dfdf9823 plus frozen round57 Eco composition; same-path complete seven-object equality under five exact names, no filename exclusions. Refresh against next published base before integration. The Dust, DirtChunk, DirtSpray and Spark emitter files and the vector-constant sample EmitterVec3Constants.cpp were merged into src/krusty2/ParticleEmitter.cpp: every section is byte-identical to the five separate objects (_$E names included), so the four records became one.",
   "caller_strict": [
     {
-      "source": "src/krusty2/vehicle/Bike.cpp",
+      "source": "src/krusty2/Bike.cpp",
       "symbol": "??0BikeVec3Call@@QAE@MMM@Z",
       "target_va": "0x00404e60",
       "target_size": 25,
-      "bindings": "src/krusty2/vehicle/Bike.bindings.json"
+      "bindings": "src/krusty2/Bike.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Bike.cpp",
+      "source": "src/krusty2/Bike.cpp",
       "symbol": "ComputeGroundNormalAndTurn@Bike",
       "target_va": "0x00405db0",
       "target_size": 724,
-      "bindings": "src/krusty2/vehicle/Bike.bindings.json"
+      "bindings": "src/krusty2/Bike.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Bike.cpp",
+      "source": "src/krusty2/Bike.cpp",
       "symbol": "GetTurnRadius@Bike",
       "target_va": "0x00406090",
       "target_size": 44,
-      "bindings": "src/krusty2/vehicle/Bike.bindings.json"
+      "bindings": "src/krusty2/Bike.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Bike.cpp",
+      "source": "src/krusty2/Bike.cpp",
       "symbol": "UpdateLocalCenterOfMass@Bike",
       "target_va": "0x00406750",
       "target_size": 231,
-      "bindings": "src/krusty2/vehicle/Bike.bindings.json"
+      "bindings": "src/krusty2/Bike.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Bike.cpp",
+      "source": "src/krusty2/Bike.cpp",
       "symbol": "ComputeDriveTorque@Bike",
       "target_va": "0x00406840",
       "target_size": 395,
-      "bindings": "src/krusty2/vehicle/Bike.bindings.json"
+      "bindings": "src/krusty2/Bike.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Bike.cpp",
+      "source": "src/krusty2/Bike.cpp",
       "symbol": "LocalTorqueToAngularAcceleration@Bike",
       "target_va": "0x004069d0",
       "target_size": 121,
-      "bindings": "src/krusty2/vehicle/Bike.bindings.json"
+      "bindings": "src/krusty2/Bike.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Bike.cpp",
+      "source": "src/krusty2/Bike.cpp",
       "symbol": "ResetToPlacement@Bike",
       "target_va": "0x00406a50",
       "target_size": 135,
-      "bindings": "src/krusty2/vehicle/Bike.bindings.json"
+      "bindings": "src/krusty2/Bike.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Bike.cpp",
+      "source": "src/krusty2/Bike.cpp",
       "symbol": "ResetDynamicState@Bike",
       "target_va": "0x00407630",
       "target_size": 205,
-      "bindings": "src/krusty2/vehicle/Bike.bindings.json"
+      "bindings": "src/krusty2/Bike.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Bike.cpp",
+      "source": "src/krusty2/Bike.cpp",
       "symbol": "??0Bike@@QAE@H@Z",
       "target_va": "0x00407700",
       "target_size": 374,
-      "bindings": "src/krusty2/vehicle/Bike.bindings.json"
+      "bindings": "src/krusty2/Bike.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Bike.cpp",
+      "source": "src/krusty2/Bike.cpp",
       "symbol": "CreateWrecker@Bike",
       "target_va": "0x00409420",
       "target_size": 1516,
-      "bindings": "src/krusty2/vehicle/Bike.bindings.json"
+      "bindings": "src/krusty2/Bike.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Bike.cpp",
+      "source": "src/krusty2/Bike.cpp",
       "symbol": "??1Bike@@UAE@XZ",
       "target_va": "0x00409a10",
       "target_size": 276,
-      "bindings": "src/krusty2/vehicle/Bike.bindings.json"
+      "bindings": "src/krusty2/Bike.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Bike.cpp",
+      "source": "src/krusty2/Bike.cpp",
       "symbol": "EvaluateCrash@Bike",
       "target_va": "0x00409b30",
       "target_size": 1374,
-      "bindings": "src/krusty2/vehicle/Bike.bindings.json"
+      "bindings": "src/krusty2/Bike.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Bike.cpp",
+      "source": "src/krusty2/Bike.cpp",
       "symbol": "UpdateCrashState@Bike",
       "target_va": "0x0040a090",
       "target_size": 232,
-      "bindings": "src/krusty2/vehicle/Bike.bindings.json"
+      "bindings": "src/krusty2/Bike.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Bike.cpp",
+      "source": "src/krusty2/Bike.cpp",
       "symbol": "ClearCrashState@Bike",
       "target_va": "0x0040a180",
       "target_size": 103,
-      "bindings": "src/krusty2/vehicle/Bike.bindings.json"
+      "bindings": "src/krusty2/Bike.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Bike.cpp",
+      "source": "src/krusty2/Bike.cpp",
       "symbol": "ApplyPendingRespawn@Bike",
       "target_va": "0x0040a1f0",
       "target_size": 306,
-      "bindings": "src/krusty2/vehicle/Bike.bindings.json"
+      "bindings": "src/krusty2/Bike.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Bike.cpp",
+      "source": "src/krusty2/Bike.cpp",
       "symbol": "GetMaxSteerAngle@Bike",
       "target_va": "0x0040a330",
       "target_size": 125,
-      "bindings": "src/krusty2/vehicle/Bike.bindings.json"
+      "bindings": "src/krusty2/Bike.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Bike.cpp",
+      "source": "src/krusty2/Bike.cpp",
       "symbol": "UpdateLeanFromNormal@Bike",
       "target_va": "0x0040a3b0",
       "target_size": 71,
-      "bindings": "src/krusty2/vehicle/Bike.bindings.json"
+      "bindings": "src/krusty2/Bike.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Bike.cpp",
+      "source": "src/krusty2/Bike.cpp",
       "symbol": "GetLeanAngle@Bike",
       "target_va": "0x0040a400",
       "target_size": 117,
-      "bindings": "src/krusty2/vehicle/Bike.bindings.json"
+      "bindings": "src/krusty2/Bike.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Bike.cpp",
+      "source": "src/krusty2/Bike.cpp",
       "symbol": "UpdateAirborneState@Bike",
       "target_va": "0x0040a480",
       "target_size": 124,
-      "bindings": "src/krusty2/vehicle/Bike.bindings.json"
+      "bindings": "src/krusty2/Bike.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Bike.cpp",
+      "source": "src/krusty2/Bike.cpp",
       "symbol": "RemoveFromRace@Bike",
       "target_va": "0x0040a500",
       "target_size": 27,
-      "bindings": "src/krusty2/vehicle/Bike.bindings.json"
+      "bindings": "src/krusty2/Bike.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Bike.cpp",
+      "source": "src/krusty2/Bike.cpp",
       "symbol": "ClampSubStepsOnCrash@Bike",
       "target_va": "0x0040ae50",
       "target_size": 99,
-      "bindings": "src/krusty2/vehicle/Bike.bindings.json"
+      "bindings": "src/krusty2/Bike.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Bike.cpp",
+      "source": "src/krusty2/Bike.cpp",
       "symbol": "ApplyAirControl@Bike",
       "target_va": "0x0040aec0",
       "target_size": 1353,
-      "bindings": "src/krusty2/vehicle/Bike.bindings.json"
+      "bindings": "src/krusty2/Bike.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Bike.cpp",
+      "source": "src/krusty2/Bike.cpp",
       "symbol": "ComputeRotationPivot@Bike",
       "target_va": "0x0040b600",
       "target_size": 1066,
-      "bindings": "src/krusty2/vehicle/Bike.bindings.json"
+      "bindings": "src/krusty2/Bike.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Bike.cpp",
+      "source": "src/krusty2/Bike.cpp",
       "symbol": "ApplyLeanCorrection@Bike",
       "target_va": "0x0040ba30",
       "target_size": 1157,
-      "bindings": "src/krusty2/vehicle/Bike.bindings.json"
+      "bindings": "src/krusty2/Bike.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Bike.cpp",
+      "source": "src/krusty2/Bike.cpp",
       "symbol": "SaveBodyOrientation@Bike",
       "target_va": "0x0040bec0",
       "target_size": 306,
-      "bindings": "src/krusty2/vehicle/Bike.bindings.json"
+      "bindings": "src/krusty2/Bike.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Bike.cpp",
+      "source": "src/krusty2/Bike.cpp",
       "symbol": "ClassifyGroundContact@Bike",
       "target_va": "0x0040c400",
       "target_size": 189,
-      "bindings": "src/krusty2/vehicle/Bike.bindings.json"
+      "bindings": "src/krusty2/Bike.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Bike.cpp",
+      "source": "src/krusty2/Bike.cpp",
       "symbol": "ApplyLaunchImpulse@Bike",
       "target_va": "0x0040c5d0",
       "target_size": 307,
-      "bindings": "src/krusty2/vehicle/Bike.bindings.json"
+      "bindings": "src/krusty2/Bike.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Bike.cpp",
+      "source": "src/krusty2/Bike.cpp",
       "symbol": "GetContactGroundNormal@Bike",
       "target_va": "0x0040c8b0",
       "target_size": 354,
-      "bindings": "src/krusty2/vehicle/Bike.bindings.json"
+      "bindings": "src/krusty2/Bike.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Bike.cpp",
+      "source": "src/krusty2/Bike.cpp",
       "symbol": "SimulateFrame@Bike",
       "target_va": "0x0040ca20",
       "target_size": 30,
-      "bindings": "src/krusty2/vehicle/Bike.bindings.json"
+      "bindings": "src/krusty2/Bike.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Bike.cpp",
+      "source": "src/krusty2/Bike.cpp",
       "symbol": "??_EBike@@$4PPPPPPPM@A@AEPAXI@Z",
       "target_va": "0x0040ca40",
       "target_size": 8,
-      "bindings": "src/krusty2/vehicle/Bike.bindings.json"
+      "bindings": "src/krusty2/Bike.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Bike.cpp",
+      "source": "src/krusty2/Bike.cpp",
       "symbol": "??_GBike@@UAEPAXI@Z",
       "target_va": "0x0040ca50",
       "target_size": 51,
-      "bindings": "src/krusty2/vehicle/Bike.bindings.json"
+      "bindings": "src/krusty2/Bike.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Bike.cpp",
+      "source": "src/krusty2/Bike.cpp",
       "symbol": "EffectiveLoadWeight@Bike",
       "target_va": "0x0040cba0",
       "target_size": 7,
-      "bindings": "src/krusty2/vehicle/Bike.bindings.json"
+      "bindings": "src/krusty2/Bike.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Bike.cpp",
+      "source": "src/krusty2/Bike.cpp",
       "symbol": "GetDriveShareScale@Bike",
       "target_va": "0x0040cbb0",
       "target_size": 21,
-      "bindings": "src/krusty2/vehicle/Bike.bindings.json"
+      "bindings": "src/krusty2/Bike.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Bike.cpp",
+      "source": "src/krusty2/Bike.cpp",
       "symbol": "EndMotion@Bike",
       "target_va": "0x0040cbd0",
       "target_size": 486,
-      "bindings": "src/krusty2/vehicle/Bike.bindings.json"
+      "bindings": "src/krusty2/Bike.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Bike.cpp",
+      "source": "src/krusty2/Bike.cpp",
       "symbol": "IsWrecking@Bike",
       "target_va": "0x0040cdc0",
       "target_size": 32,
-      "bindings": "src/krusty2/vehicle/Bike.bindings.json"
+      "bindings": "src/krusty2/Bike.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Bike.cpp",
+      "source": "src/krusty2/Bike.cpp",
       "symbol": "CheckMotionComplete@Bike",
       "target_va": "0x0040cde0",
       "target_size": 52,
-      "bindings": "src/krusty2/vehicle/Bike.bindings.json"
+      "bindings": "src/krusty2/Bike.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Bike.cpp",
+      "source": "src/krusty2/Bike.cpp",
       "symbol": "ComputeWheelForwardAlignment@Bike",
       "target_va": "0x0040ce20",
       "target_size": 64,
-      "bindings": "src/krusty2/vehicle/Bike.bindings.json"
+      "bindings": "src/krusty2/Bike.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Bike.cpp",
+      "source": "src/krusty2/Bike.cpp",
       "symbol": "GetPivotAndForwardAxis@Bike",
       "target_va": "0x0040ce60",
       "target_size": 244,
-      "bindings": "src/krusty2/vehicle/Bike.bindings.json"
+      "bindings": "src/krusty2/Bike.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Bike.cpp",
+      "source": "src/krusty2/Bike.cpp",
       "symbol": "ShouldRefreshContacts@Bike",
       "target_va": "0x0040cf60",
       "target_size": 103,
-      "bindings": "src/krusty2/vehicle/Bike.bindings.json"
+      "bindings": "src/krusty2/Bike.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Bike.cpp",
+      "source": "src/krusty2/Bike.cpp",
       "symbol": "IsRiderPoseLocked@Bike",
       "target_va": "0x0040cfd0",
       "target_size": 29,
-      "bindings": "src/krusty2/vehicle/Bike.bindings.json"
+      "bindings": "src/krusty2/Bike.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Bike.cpp",
+      "source": "src/krusty2/Bike.cpp",
       "symbol": "ApplySteerRate@Bike",
       "target_va": "0x0040cff0",
       "target_size": 63,
-      "bindings": "src/krusty2/vehicle/Bike.bindings.json"
+      "bindings": "src/krusty2/Bike.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Bike.cpp",
+      "source": "src/krusty2/Bike.cpp",
       "symbol": "InitControlResponses@Bike",
       "target_va": "0x0040d030",
       "target_size": 52,
-      "bindings": "src/krusty2/vehicle/Bike.bindings.json"
+      "bindings": "src/krusty2/Bike.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Bike.cpp",
+      "source": "src/krusty2/Bike.cpp",
       "symbol": "?BikeCollisionCallback@@",
       "target_va": "0x00405cd0",
       "target_size": 145,
-      "bindings": "src/krusty2/vehicle/Bike.bindings.json"
+      "bindings": "src/krusty2/Bike.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Bike.cpp",
+      "source": "src/krusty2/Bike.cpp",
       "symbol": "?BikeStaticCollisionCallback@@",
       "target_va": "0x00405d70",
       "target_size": 58,
-      "bindings": "src/krusty2/vehicle/Bike.bindings.json"
+      "bindings": "src/krusty2/Bike.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Bike.cpp",
+      "source": "src/krusty2/Bike.cpp",
       "symbol": "_$E2",
       "target_va": "0x00407880",
       "target_size": 5,
-      "bindings": "src/krusty2/vehicle/Bike.bindings.json"
+      "bindings": "src/krusty2/Bike.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Bike.cpp",
+      "source": "src/krusty2/Bike.cpp",
       "symbol": "_$E1",
       "target_va": "0x00407890",
       "target_size": 60,
-      "bindings": "src/krusty2/vehicle/Bike.bindings.json"
+      "bindings": "src/krusty2/Bike.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Bike.cpp",
+      "source": "src/krusty2/Bike.cpp",
       "symbol": "_$E5",
       "target_va": "0x004078d0",
       "target_size": 5,
-      "bindings": "src/krusty2/vehicle/Bike.bindings.json"
+      "bindings": "src/krusty2/Bike.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Bike.cpp",
+      "source": "src/krusty2/Bike.cpp",
       "symbol": "_$E4",
       "target_va": "0x004078e0",
       "target_size": 60,
-      "bindings": "src/krusty2/vehicle/Bike.bindings.json"
+      "bindings": "src/krusty2/Bike.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Bike.cpp",
+      "source": "src/krusty2/Bike.cpp",
       "symbol": "_$E8",
       "target_va": "0x00407920",
       "target_size": 5,
-      "bindings": "src/krusty2/vehicle/Bike.bindings.json"
+      "bindings": "src/krusty2/Bike.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Bike.cpp",
+      "source": "src/krusty2/Bike.cpp",
       "symbol": "_$E7",
       "target_va": "0x00407930",
       "target_size": 60,
-      "bindings": "src/krusty2/vehicle/Bike.bindings.json"
+      "bindings": "src/krusty2/Bike.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Bike.cpp",
+      "source": "src/krusty2/Bike.cpp",
       "symbol": "_$E11",
       "target_va": "0x00407970",
       "target_size": 5,
-      "bindings": "src/krusty2/vehicle/Bike.bindings.json"
+      "bindings": "src/krusty2/Bike.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Bike.cpp",
+      "source": "src/krusty2/Bike.cpp",
       "symbol": "_$E10",
       "target_va": "0x00407980",
       "target_size": 60,
-      "bindings": "src/krusty2/vehicle/Bike.bindings.json"
+      "bindings": "src/krusty2/Bike.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Vehicle.cpp",
+      "source": "src/krusty2/Vehicle.cpp",
       "symbol": "??0VehVec3Call@@QAE@MMM@Z",
       "target_va": "0x00404e60",
       "target_size": 25,
-      "bindings": "src/krusty2/vehicle/Vehicle.bindings.json"
+      "bindings": "src/krusty2/Vehicle.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Vehicle.cpp",
+      "source": "src/krusty2/Vehicle.cpp",
       "symbol": "UpdateMass@Vehicle",
       "target_va": "0x00525520",
       "target_size": 45,
-      "bindings": "src/krusty2/vehicle/Vehicle.bindings.json"
+      "bindings": "src/krusty2/Vehicle.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Vehicle.cpp",
+      "source": "src/krusty2/Vehicle.cpp",
       "symbol": "ResetDynamicState@Vehicle",
       "target_va": "0x00525550",
       "target_size": 372,
-      "bindings": "src/krusty2/vehicle/Vehicle.bindings.json"
+      "bindings": "src/krusty2/Vehicle.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Vehicle.cpp",
+      "source": "src/krusty2/Vehicle.cpp",
       "symbol": "SnapshotRespawnPose@Vehicle",
       "target_va": "0x005256d0",
       "target_size": 199,
-      "bindings": "src/krusty2/vehicle/Vehicle.bindings.json"
+      "bindings": "src/krusty2/Vehicle.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Vehicle.cpp",
+      "source": "src/krusty2/Vehicle.cpp",
       "symbol": "ResetWheelContacts",
       "target_va": "0x00525a90",
       "target_size": 461,
-      "bindings": "src/krusty2/vehicle/Vehicle.bindings.json"
+      "bindings": "src/krusty2/Vehicle.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Vehicle.cpp",
+      "source": "src/krusty2/Vehicle.cpp",
       "symbol": "RunTickers",
       "target_va": "0x00525c60",
       "target_size": 79,
-      "bindings": "src/krusty2/vehicle/Vehicle.bindings.json"
+      "bindings": "src/krusty2/Vehicle.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Vehicle.cpp",
+      "source": "src/krusty2/Vehicle.cpp",
       "symbol": "AddEarlyTicker",
       "target_va": "0x00525cb0",
       "target_size": 57,
-      "bindings": "src/krusty2/vehicle/Vehicle.bindings.json"
+      "bindings": "src/krusty2/Vehicle.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Vehicle.cpp",
+      "source": "src/krusty2/Vehicle.cpp",
       "symbol": "AddLateTicker",
       "target_va": "0x00525cf0",
       "target_size": 57,
-      "bindings": "src/krusty2/vehicle/Vehicle.bindings.json"
+      "bindings": "src/krusty2/Vehicle.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Vehicle.cpp",
+      "source": "src/krusty2/Vehicle.cpp",
       "symbol": "AddWheel",
       "target_va": "0x00525d30",
       "target_size": 160,
-      "bindings": "src/krusty2/vehicle/Vehicle.bindings.json"
+      "bindings": "src/krusty2/Vehicle.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Vehicle.cpp",
+      "source": "src/krusty2/Vehicle.cpp",
       "symbol": "VehicleHit@@YA",
       "target_va": "0x00525dd0",
       "target_size": 46,
-      "bindings": "src/krusty2/vehicle/Vehicle.bindings.json"
+      "bindings": "src/krusty2/Vehicle.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Vehicle.cpp",
+      "source": "src/krusty2/Vehicle.cpp",
       "symbol": "VehicleHitBy@@YA",
       "target_va": "0x00525e00",
       "target_size": 19,
-      "bindings": "src/krusty2/vehicle/Vehicle.bindings.json"
+      "bindings": "src/krusty2/Vehicle.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Vehicle.cpp",
+      "source": "src/krusty2/Vehicle.cpp",
       "symbol": "ApplyStaticContactImpulse@Vehicle",
       "target_va": "0x005264c0",
       "target_size": 264,
-      "bindings": "src/krusty2/vehicle/Vehicle.bindings.json"
+      "bindings": "src/krusty2/Vehicle.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Vehicle.cpp",
+      "source": "src/krusty2/Vehicle.cpp",
       "symbol": "IsSpeedGainBelowLimit@Vehicle",
       "target_va": "0x00526800",
       "target_size": 44,
-      "bindings": "src/krusty2/vehicle/Vehicle.bindings.json"
+      "bindings": "src/krusty2/Vehicle.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Vehicle.cpp",
+      "source": "src/krusty2/Vehicle.cpp",
       "symbol": "CheckCrash",
       "target_va": "0x00526830",
       "target_size": 150,
-      "bindings": "src/krusty2/vehicle/Vehicle.bindings.json"
+      "bindings": "src/krusty2/Vehicle.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Vehicle.cpp",
+      "source": "src/krusty2/Vehicle.cpp",
       "symbol": "ApplyCollisionEvent@Vehicle",
       "target_va": "0x5268d0",
       "target_size": 1578,
-      "bindings": "src/krusty2/vehicle/Vehicle.bindings.json"
+      "bindings": "src/krusty2/Vehicle.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Vehicle.cpp",
+      "source": "src/krusty2/Vehicle.cpp",
       "symbol": "ApplyPendingRespawn@Vehicle",
       "target_va": "0x00526f00",
       "target_size": 150,
-      "bindings": "src/krusty2/vehicle/Vehicle.bindings.json"
+      "bindings": "src/krusty2/Vehicle.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Vehicle.cpp",
+      "source": "src/krusty2/Vehicle.cpp",
       "symbol": "DistributeContactForce@Vehicle",
       "target_va": "0x00526fa0",
       "target_size": 1161,
-      "bindings": "src/krusty2/vehicle/Vehicle.bindings.json"
+      "bindings": "src/krusty2/Vehicle.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Vehicle.cpp",
+      "source": "src/krusty2/Vehicle.cpp",
       "symbol": "ResetToPlacement@Vehicle",
       "target_va": "0x00527430",
       "target_size": 365,
-      "bindings": "src/krusty2/vehicle/Vehicle.bindings.json"
+      "bindings": "src/krusty2/Vehicle.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Vehicle.cpp",
+      "source": "src/krusty2/Vehicle.cpp",
       "symbol": "ClassifyInputDirection@Vehicle",
       "target_va": "0x005275a0",
       "target_size": 288,
-      "bindings": "src/krusty2/vehicle/Vehicle.bindings.json"
+      "bindings": "src/krusty2/Vehicle.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Vehicle.cpp",
+      "source": "src/krusty2/Vehicle.cpp",
       "symbol": "SelectRiderPose@Vehicle",
       "target_va": "0x005276c0",
       "target_size": 11,
-      "bindings": "src/krusty2/vehicle/Vehicle.bindings.json"
+      "bindings": "src/krusty2/Vehicle.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Vehicle.cpp",
+      "source": "src/krusty2/Vehicle.cpp",
       "symbol": "ComputeRotationPivot@Vehicle",
       "target_va": "0x5276d0",
       "target_size": 523,
-      "bindings": "src/krusty2/vehicle/Vehicle.bindings.json"
+      "bindings": "src/krusty2/Vehicle.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Vehicle.cpp",
+      "source": "src/krusty2/Vehicle.cpp",
       "symbol": "_$E2",
       "target_va": "0x005278e0",
       "target_size": 5,
-      "bindings": "src/krusty2/vehicle/Vehicle.bindings.json"
+      "bindings": "src/krusty2/Vehicle.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Vehicle.cpp",
+      "source": "src/krusty2/Vehicle.cpp",
       "symbol": "_$E1",
       "target_va": "0x005278f0",
       "target_size": 60,
-      "bindings": "src/krusty2/vehicle/Vehicle.bindings.json"
+      "bindings": "src/krusty2/Vehicle.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Vehicle.cpp",
+      "source": "src/krusty2/Vehicle.cpp",
       "symbol": "_$E5",
       "target_va": "0x00527930",
       "target_size": 5,
-      "bindings": "src/krusty2/vehicle/Vehicle.bindings.json"
+      "bindings": "src/krusty2/Vehicle.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Vehicle.cpp",
+      "source": "src/krusty2/Vehicle.cpp",
       "symbol": "_$E4",
       "target_va": "0x00527940",
       "target_size": 60,
-      "bindings": "src/krusty2/vehicle/Vehicle.bindings.json"
+      "bindings": "src/krusty2/Vehicle.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Vehicle.cpp",
+      "source": "src/krusty2/Vehicle.cpp",
       "symbol": "_$E8",
       "target_va": "0x00527980",
       "target_size": 5,
-      "bindings": "src/krusty2/vehicle/Vehicle.bindings.json"
+      "bindings": "src/krusty2/Vehicle.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Vehicle.cpp",
+      "source": "src/krusty2/Vehicle.cpp",
       "symbol": "_$E7",
       "target_va": "0x00527990",
       "target_size": 60,
-      "bindings": "src/krusty2/vehicle/Vehicle.bindings.json"
+      "bindings": "src/krusty2/Vehicle.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Vehicle.cpp",
+      "source": "src/krusty2/Vehicle.cpp",
       "symbol": "_$E11",
       "target_va": "0x005279d0",
       "target_size": 5,
-      "bindings": "src/krusty2/vehicle/Vehicle.bindings.json"
+      "bindings": "src/krusty2/Vehicle.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Vehicle.cpp",
+      "source": "src/krusty2/Vehicle.cpp",
       "symbol": "_$E10",
       "target_va": "0x005279e0",
       "target_size": 60,
-      "bindings": "src/krusty2/vehicle/Vehicle.bindings.json"
+      "bindings": "src/krusty2/Vehicle.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Vehicle.cpp",
+      "source": "src/krusty2/Vehicle.cpp",
       "symbol": "UpdateAirborneState@Vehicle",
       "target_va": "0x00527d90",
       "target_size": 154,
-      "bindings": "src/krusty2/vehicle/Vehicle.bindings.json"
+      "bindings": "src/krusty2/Vehicle.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Vehicle.cpp",
+      "source": "src/krusty2/Vehicle.cpp",
       "symbol": "ComputeGroundNormalAndTurn@Vehicle",
       "target_va": "0x00527e30",
       "target_size": 831,
-      "bindings": "src/krusty2/vehicle/Vehicle.bindings.json"
+      "bindings": "src/krusty2/Vehicle.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Vehicle.cpp",
+      "source": "src/krusty2/Vehicle.cpp",
       "symbol": "GetTurnRadius@Vehicle",
       "target_va": "0x00528170",
       "target_size": 60,
-      "bindings": "src/krusty2/vehicle/Vehicle.bindings.json"
+      "bindings": "src/krusty2/Vehicle.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Vehicle.cpp",
+      "source": "src/krusty2/Vehicle.cpp",
       "symbol": "RemoveFromRace@Vehicle",
       "target_va": "0x005283d0",
       "target_size": 43,
-      "bindings": "src/krusty2/vehicle/Vehicle.bindings.json"
+      "bindings": "src/krusty2/Vehicle.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Vehicle.cpp",
+      "source": "src/krusty2/Vehicle.cpp",
       "symbol": "GetAverageGroundNormal",
       "target_va": "0x00528400",
       "target_size": 291,
-      "bindings": "src/krusty2/vehicle/Vehicle.bindings.json"
+      "bindings": "src/krusty2/Vehicle.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Vehicle.cpp",
+      "source": "src/krusty2/Vehicle.cpp",
       "symbol": "GetContactGroundNormal@Vehicle",
       "target_va": "0x00528530",
       "target_size": 358,
-      "bindings": "src/krusty2/vehicle/Vehicle.bindings.json"
+      "bindings": "src/krusty2/Vehicle.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Vehicle.cpp",
+      "source": "src/krusty2/Vehicle.cpp",
       "symbol": "GetLeanAngle@Vehicle",
       "target_va": "0x005289b0",
       "target_size": 7,
-      "bindings": "src/krusty2/vehicle/Vehicle.bindings.json"
+      "bindings": "src/krusty2/Vehicle.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Vehicle.cpp",
+      "source": "src/krusty2/Vehicle.cpp",
       "symbol": "SettleBodyToWheels@Vehicle",
       "target_va": "0x005289c0",
       "target_size": 938,
-      "bindings": "src/krusty2/vehicle/Vehicle.bindings.json"
+      "bindings": "src/krusty2/Vehicle.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Vehicle.cpp",
+      "source": "src/krusty2/Vehicle.cpp",
       "symbol": "ReadControlAxes@Vehicle",
       "target_va": "0x00528d70",
       "target_size": 209,
-      "bindings": "src/krusty2/vehicle/Vehicle.bindings.json"
+      "bindings": "src/krusty2/Vehicle.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Vehicle.cpp",
+      "source": "src/krusty2/Vehicle.cpp",
       "symbol": "UpdateControlInput@Vehicle",
       "target_va": "0x00528e50",
       "target_size": 81,
-      "bindings": "src/krusty2/vehicle/Vehicle.bindings.json"
+      "bindings": "src/krusty2/Vehicle.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Vehicle.cpp",
+      "source": "src/krusty2/Vehicle.cpp",
       "symbol": "IsReverseRequested@Vehicle",
       "target_va": "0x005290b0",
       "target_size": 26,
-      "bindings": "src/krusty2/vehicle/Vehicle.bindings.json"
+      "bindings": "src/krusty2/Vehicle.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Vehicle.cpp",
+      "source": "src/krusty2/Vehicle.cpp",
       "symbol": "IsClutchRequested@Vehicle",
       "target_va": "0x005290d0",
       "target_size": 26,
-      "bindings": "src/krusty2/vehicle/Vehicle.bindings.json"
+      "bindings": "src/krusty2/Vehicle.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Vehicle.cpp",
+      "source": "src/krusty2/Vehicle.cpp",
       "symbol": "IsThrottleRequested@Vehicle",
       "target_va": "0x005290f0",
       "target_size": 137,
-      "bindings": "src/krusty2/vehicle/Vehicle.bindings.json"
+      "bindings": "src/krusty2/Vehicle.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Vehicle.cpp",
+      "source": "src/krusty2/Vehicle.cpp",
       "symbol": "IsBrakeRequested@Vehicle",
       "target_va": "0x00529180",
       "target_size": 114,
-      "bindings": "src/krusty2/vehicle/Vehicle.bindings.json"
+      "bindings": "src/krusty2/Vehicle.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Vehicle.cpp",
+      "source": "src/krusty2/Vehicle.cpp",
       "symbol": "IsPovHatPressed@Vehicle",
       "target_va": "0x00529200",
       "target_size": 67,
-      "bindings": "src/krusty2/vehicle/Vehicle.bindings.json"
+      "bindings": "src/krusty2/Vehicle.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Vehicle.cpp",
+      "source": "src/krusty2/Vehicle.cpp",
       "symbol": "QueryControlInput@Vehicle",
       "target_va": "0x00529250",
       "target_size": 24,
-      "bindings": "src/krusty2/vehicle/Vehicle.bindings.json"
+      "bindings": "src/krusty2/Vehicle.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Vehicle.cpp",
+      "source": "src/krusty2/Vehicle.cpp",
       "symbol": "InitForceFeedback@Vehicle",
       "target_va": "0x00529270",
       "target_size": 11,
-      "bindings": "src/krusty2/vehicle/Vehicle.bindings.json"
+      "bindings": "src/krusty2/Vehicle.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Vehicle.cpp",
+      "source": "src/krusty2/Vehicle.cpp",
       "symbol": "UpdateWheelRampLevels",
       "target_va": "0x00529280",
       "target_size": 221,
-      "bindings": "src/krusty2/vehicle/Vehicle.bindings.json"
+      "bindings": "src/krusty2/Vehicle.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Vehicle.cpp",
+      "source": "src/krusty2/Vehicle.cpp",
       "symbol": "UpdateWheelRolls@Vehicle",
       "target_va": "0x00529360",
       "target_size": 128,
-      "bindings": "src/krusty2/vehicle/Vehicle.bindings.json"
+      "bindings": "src/krusty2/Vehicle.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Vehicle.cpp",
+      "source": "src/krusty2/Vehicle.cpp",
       "symbol": "ApplyShockDamping",
       "target_va": "0x005293e0",
       "target_size": 104,
-      "bindings": "src/krusty2/vehicle/Vehicle.bindings.json"
+      "bindings": "src/krusty2/Vehicle.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Vehicle.cpp",
+      "source": "src/krusty2/Vehicle.cpp",
       "symbol": "VehVec3Equal",
       "target_va": "0x005299e0",
       "target_size": 54,
-      "bindings": "src/krusty2/vehicle/Vehicle.bindings.json"
+      "bindings": "src/krusty2/Vehicle.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Vehicle.cpp",
+      "source": "src/krusty2/Vehicle.cpp",
       "symbol": "UpdateWheelsInContact",
       "target_va": "0x00529a20",
       "target_size": 273,
-      "bindings": "src/krusty2/vehicle/Vehicle.bindings.json"
+      "bindings": "src/krusty2/Vehicle.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Vehicle.cpp",
+      "source": "src/krusty2/Vehicle.cpp",
       "symbol": "ComputeDriveTorque@Vehicle",
       "target_va": "0x00529b40",
       "target_size": 93,
-      "bindings": "src/krusty2/vehicle/Vehicle.bindings.json"
+      "bindings": "src/krusty2/Vehicle.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Vehicle.cpp",
+      "source": "src/krusty2/Vehicle.cpp",
       "symbol": "UpdateWheelDriveForces@Vehicle",
       "target_va": "0x00529ba0",
       "target_size": 127,
-      "bindings": "src/krusty2/vehicle/Vehicle.bindings.json"
+      "bindings": "src/krusty2/Vehicle.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Vehicle.cpp",
+      "source": "src/krusty2/Vehicle.cpp",
       "symbol": "AccumulateWheelContacts",
       "target_va": "0x00529c20",
       "target_size": 320,
-      "bindings": "src/krusty2/vehicle/Vehicle.bindings.json"
+      "bindings": "src/krusty2/Vehicle.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Vehicle.cpp",
+      "source": "src/krusty2/Vehicle.cpp",
       "symbol": "ClampSubStepsOnCrash@Vehicle",
       "target_va": "0x00529d60",
       "target_size": 83,
-      "bindings": "src/krusty2/vehicle/Vehicle.bindings.json"
+      "bindings": "src/krusty2/Vehicle.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Vehicle.cpp",
+      "source": "src/krusty2/Vehicle.cpp",
       "symbol": "UpdateContactEffect@Vehicle",
       "target_va": "0x529dc0",
       "target_size": 529,
-      "bindings": "src/krusty2/vehicle/Vehicle.bindings.json"
+      "bindings": "src/krusty2/Vehicle.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Vehicle.cpp",
+      "source": "src/krusty2/Vehicle.cpp",
       "symbol": "UpdateSlideEffect@Vehicle",
       "target_va": "0x529fe0",
       "target_size": 679,
-      "bindings": "src/krusty2/vehicle/Vehicle.bindings.json"
+      "bindings": "src/krusty2/Vehicle.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Vehicle.cpp",
+      "source": "src/krusty2/Vehicle.cpp",
       "symbol": "UpdateScrapeEffect@Vehicle",
       "target_va": "0x52a290",
       "target_size": 614,
-      "bindings": "src/krusty2/vehicle/Vehicle.bindings.json"
+      "bindings": "src/krusty2/Vehicle.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Vehicle.cpp",
+      "source": "src/krusty2/Vehicle.cpp",
       "symbol": "UpdateAttachmentEffects@Vehicle",
       "target_va": "0x0052a500",
       "target_size": 24,
-      "bindings": "src/krusty2/vehicle/Vehicle.bindings.json"
+      "bindings": "src/krusty2/Vehicle.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Vehicle.cpp",
+      "source": "src/krusty2/Vehicle.cpp",
       "symbol": "GetMaxSteerAngle@Vehicle",
       "target_va": "0x0052a520",
       "target_size": 10,
-      "bindings": "src/krusty2/vehicle/Vehicle.bindings.json"
+      "bindings": "src/krusty2/Vehicle.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Vehicle.cpp",
+      "source": "src/krusty2/Vehicle.cpp",
       "symbol": "ComputeSteerRate@Vehicle",
       "target_va": "0x0052a530",
       "target_size": 126,
-      "bindings": "src/krusty2/vehicle/Vehicle.bindings.json"
+      "bindings": "src/krusty2/Vehicle.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Vehicle.cpp",
+      "source": "src/krusty2/Vehicle.cpp",
       "symbol": "ComputeSlideAngle@Vehicle",
       "target_va": "0x0052a5b0",
       "target_size": 9,
-      "bindings": "src/krusty2/vehicle/Vehicle.bindings.json"
+      "bindings": "src/krusty2/Vehicle.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Vehicle.cpp",
+      "source": "src/krusty2/Vehicle.cpp",
       "symbol": "ClassifyGroundContact@Vehicle",
       "target_va": "0x0052a5c0",
       "target_size": 33,
-      "bindings": "src/krusty2/vehicle/Vehicle.bindings.json"
+      "bindings": "src/krusty2/Vehicle.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Vehicle.cpp",
+      "source": "src/krusty2/Vehicle.cpp",
       "symbol": "ResolveSubstepCollisions@Vehicle",
       "target_va": "0x0052a5f0",
       "target_size": 173,
-      "bindings": "src/krusty2/vehicle/Vehicle.bindings.json"
+      "bindings": "src/krusty2/Vehicle.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Vehicle.cpp",
+      "source": "src/krusty2/Vehicle.cpp",
       "symbol": "RotateByAngularVelocity@Vehicle",
       "target_va": "0x0052a6a0",
       "target_size": 399,
-      "bindings": "src/krusty2/vehicle/Vehicle.bindings.json"
+      "bindings": "src/krusty2/Vehicle.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Vehicle.cpp",
+      "source": "src/krusty2/Vehicle.cpp",
       "symbol": "AdvancePosition@Vehicle",
       "target_va": "0x0052a890",
       "target_size": 171,
-      "bindings": "src/krusty2/vehicle/Vehicle.bindings.json"
+      "bindings": "src/krusty2/Vehicle.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Vehicle.cpp",
+      "source": "src/krusty2/Vehicle.cpp",
       "symbol": "SetSpawnProtection@Vehicle",
       "target_va": "0x0052b600",
       "target_size": 23,
-      "bindings": "src/krusty2/vehicle/Vehicle.bindings.json"
+      "bindings": "src/krusty2/Vehicle.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Vehicle.cpp",
+      "source": "src/krusty2/Vehicle.cpp",
       "symbol": "ApplySteerRate@Vehicle",
       "target_va": "0x0052b6a0",
       "target_size": 41,
-      "bindings": "src/krusty2/vehicle/Vehicle.bindings.json"
+      "bindings": "src/krusty2/Vehicle.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Vehicle.cpp",
+      "source": "src/krusty2/Vehicle.cpp",
       "symbol": "GetPivotAndForwardAxis@Vehicle",
       "target_va": "0x0052b6d0",
       "target_size": 63,
-      "bindings": "src/krusty2/vehicle/Vehicle.bindings.json"
+      "bindings": "src/krusty2/Vehicle.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Vehicle.cpp",
+      "source": "src/krusty2/Vehicle.cpp",
       "symbol": "CheckMotionComplete@Vehicle",
       "target_va": "0x0052b710",
       "target_size": 39,
-      "bindings": "src/krusty2/vehicle/Vehicle.bindings.json"
+      "bindings": "src/krusty2/Vehicle.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Vehicle.cpp",
+      "source": "src/krusty2/Vehicle.cpp",
       "symbol": "ClearCrashState@Vehicle",
       "target_va": "0x0052b740",
       "target_size": 66,
-      "bindings": "src/krusty2/vehicle/Vehicle.bindings.json"
+      "bindings": "src/krusty2/Vehicle.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Vehicle.cpp",
+      "source": "src/krusty2/Vehicle.cpp",
       "symbol": "ComputeWheelForwardAlignment@Vehicle",
       "target_va": "0x0052b790",
       "target_size": 337,
-      "bindings": "src/krusty2/vehicle/Vehicle.bindings.json"
+      "bindings": "src/krusty2/Vehicle.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Vehicle.cpp",
+      "source": "src/krusty2/Vehicle.cpp",
       "symbol": "InitControlResponses@Vehicle",
       "target_va": "0x0052b8f0",
       "target_size": 42,
-      "bindings": "src/krusty2/vehicle/Vehicle.bindings.json"
+      "bindings": "src/krusty2/Vehicle.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Vehicle.cpp",
+      "source": "src/krusty2/Vehicle.cpp",
       "symbol": "??1Vehicle@@UAE@XZ",
       "target_va": "0x00526380",
       "target_size": 319,
-      "bindings": "src/krusty2/vehicle/Vehicle.bindings.json"
+      "bindings": "src/krusty2/Vehicle.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Vehicle.cpp",
+      "source": "src/krusty2/Vehicle.cpp",
       "symbol": "?Tick@Vehicle@@UAEHM@Z",
       "target_va": "0x0052a830",
       "target_size": 86,
-      "bindings": "src/krusty2/vehicle/Vehicle.bindings.json"
+      "bindings": "src/krusty2/Vehicle.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Vehicle.cpp",
+      "source": "src/krusty2/Vehicle.cpp",
       "symbol": "?PlaceWheels@Vehicle@@QAEXXZ",
       "target_va": "0x00528eb0",
       "target_size": 505,
-      "bindings": "src/krusty2/vehicle/Vehicle.bindings.json"
+      "bindings": "src/krusty2/Vehicle.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Vehicle.cpp",
+      "source": "src/krusty2/Vehicle.cpp",
       "symbol": "LoadVehicle@Vehicle",
       "target_va": "0x00525e20",
       "target_size": 1373,
-      "bindings": "src/krusty2/vehicle/Vehicle.bindings.json"
+      "bindings": "src/krusty2/Vehicle.bindings.json"
     },
     {
-      "source": "src/krusty2/vehicle/Vehicle.cpp",
+      "source": "src/krusty2/Vehicle.cpp",
       "symbol": "ApplyShockForces@Vehicle",
       "target_va": "0x00529450",
       "target_size": 1415,
-      "bindings": "src/krusty2/vehicle/Vehicle.bindings.json"
+      "bindings": "src/krusty2/Vehicle.bindings.json"
     }
   ],
   "inherited_vtables": [
@@ -933,7 +933,7 @@
           "slot": 1,
           "symbol": "?AddRef@BaseObject@@UAEHXZ",
           "va": "0x405160",
-          "source": "src/reconstructed/BaseObject.cpp",
+          "source": "src/krusty2/BaseObject.cpp",
           "extent": 8,
           "strict": true
         },
@@ -941,7 +941,7 @@
           "slot": 2,
           "symbol": "?Release@GameObject@@UAEHXZ",
           "va": "0x4696c0",
-          "source": "src/reconstructed/gameobj.cpp",
+          "source": "src/krusty2/gameobj.cpp",
           "extent": 81,
           "strict": true
         },
@@ -949,7 +949,7 @@
           "slot": 3,
           "symbol": "?GetRefCount@BaseObject@@UAEHXZ",
           "va": "0x401940",
-          "source": "src/reconstructed/BaseObject.cpp",
+          "source": "src/krusty2/BaseObject.cpp",
           "extent": 4,
           "strict": true
         },
@@ -957,7 +957,7 @@
           "slot": 4,
           "symbol": "?Disable@GameObject@@UAEXXZ",
           "va": "0x4690a0",
-          "source": "src/reconstructed/gameobj.cpp",
+          "source": "src/krusty2/gameobj.cpp",
           "extent": 13,
           "strict": true
         },
@@ -965,7 +965,7 @@
           "slot": 5,
           "symbol": "?Enable@GameObject@@UAEXXZ",
           "va": "0x4690b0",
-          "source": "src/reconstructed/gameobj.cpp",
+          "source": "src/krusty2/gameobj.cpp",
           "extent": 13,
           "strict": true
         },
@@ -973,7 +973,7 @@
           "slot": 6,
           "symbol": "?OnDisable@GameObject@@UAEXXZ",
           "va": "0x469050",
-          "source": "src/reconstructed/gameobj.cpp",
+          "source": "src/krusty2/gameobj.cpp",
           "extent": 30,
           "strict": true
         },
@@ -981,7 +981,7 @@
           "slot": 7,
           "symbol": "?OnEnable@GameObject@@UAEXXZ",
           "va": "0x469070",
-          "source": "src/reconstructed/gameobj.cpp",
+          "source": "src/krusty2/gameobj.cpp",
           "extent": 35,
           "strict": true
         },
@@ -989,7 +989,7 @@
           "slot": 8,
           "symbol": "?SetRenderContext@GameObject@@UAEPAV1@PAX@Z",
           "va": "0x4692f0",
-          "source": "src/reconstructed/gameobj.cpp",
+          "source": "src/krusty2/gameobj.cpp",
           "extent": 12,
           "strict": true
         },
@@ -997,7 +997,7 @@
           "slot": 9,
           "symbol": "?PreTick@GameObject@@UAEHH@Z",
           "va": "0x469430",
-          "source": "src/reconstructed/gameobj.cpp",
+          "source": "src/krusty2/gameobj.cpp",
           "extent": 65,
           "strict": true
         },
@@ -1005,7 +1005,7 @@
           "slot": 11,
           "symbol": "?Step@GameObject@@UAEHM@Z",
           "va": "0x4da540",
-          "source": "src/reconstructed/gameobj.cpp",
+          "source": "src/krusty2/gameobj.cpp",
           "extent": 8,
           "strict": true
         },
@@ -1013,7 +1013,7 @@
           "slot": 12,
           "symbol": "?PrepareGeometry@GameObject@@UAEHXZ",
           "va": "0x469300",
-          "source": "src/reconstructed/gameobj.cpp",
+          "source": "src/krusty2/gameobj.cpp",
           "extent": 48,
           "strict": true
         },
@@ -1021,7 +1021,7 @@
           "slot": 13,
           "symbol": "?RenderPre3D@GameObject@@UAEHXZ",
           "va": "0x469330",
-          "source": "src/reconstructed/gameobj.cpp",
+          "source": "src/krusty2/gameobj.cpp",
           "extent": 47,
           "strict": true
         },
@@ -1029,7 +1029,7 @@
           "slot": 14,
           "symbol": "?Render3D@GameObject@@UAEHXZ",
           "va": "0x469360",
-          "source": "src/reconstructed/gameobj.cpp",
+          "source": "src/krusty2/gameobj.cpp",
           "extent": 55,
           "strict": true
         },
@@ -1037,7 +1037,7 @@
           "slot": 15,
           "symbol": "?RenderPost3D@GameObject@@UAEHXZ",
           "va": "0x4693a0",
-          "source": "src/reconstructed/gameobj.cpp",
+          "source": "src/krusty2/gameobj.cpp",
           "extent": 47,
           "strict": true
         },
@@ -1045,7 +1045,7 @@
           "slot": 16,
           "symbol": "?SetPaused@GameObject@@UAEHH@Z",
           "va": "0x469480",
-          "source": "src/reconstructed/gameobj.cpp",
+          "source": "src/krusty2/gameobj.cpp",
           "extent": 74,
           "strict": true
         },
@@ -1053,7 +1053,7 @@
           "slot": 17,
           "symbol": "?OnDeactivate@GameObject@@UAEHXZ",
           "va": "0x469500",
-          "source": "src/reconstructed/gameobj.cpp",
+          "source": "src/krusty2/gameobj.cpp",
           "extent": 42,
           "strict": true
         },
@@ -1061,7 +1061,7 @@
           "slot": 18,
           "symbol": "?OnActivate@GameObject@@UAEHXZ",
           "va": "0x4694d0",
-          "source": "src/reconstructed/gameobj.cpp",
+          "source": "src/krusty2/gameobj.cpp",
           "extent": 42,
           "strict": true
         },
@@ -1069,7 +1069,7 @@
           "slot": 19,
           "symbol": "?OnInputEvent@GameObject@@UAEHH@Z",
           "va": "0x469530",
-          "source": "src/reconstructed/gameobj.cpp",
+          "source": "src/krusty2/gameobj.cpp",
           "extent": 68,
           "strict": true
         },
@@ -1077,7 +1077,7 @@
           "slot": 20,
           "symbol": "?OnChar@GameObject@@UAEHH@Z",
           "va": "0x469c00",
-          "source": "src/reconstructed/gameobj.cpp",
+          "source": "src/krusty2/gameobj.cpp",
           "extent": 60,
           "strict": true
         },
@@ -1085,7 +1085,7 @@
           "slot": 21,
           "symbol": "?OnKeyDown@GameObject@@UAEHH@Z",
           "va": "0x469c40",
-          "source": "src/reconstructed/gameobj.cpp",
+          "source": "src/krusty2/gameobj.cpp",
           "extent": 60,
           "strict": true
         },
@@ -1093,7 +1093,7 @@
           "slot": 22,
           "symbol": "?OnControlRelease@GameObject@@UAEHPAUControlEvent@@PAUInputButtonState@@@Z",
           "va": "0x469580",
-          "source": "src/reconstructed/gameobj.cpp",
+          "source": "src/krusty2/gameobj.cpp",
           "extent": 76,
           "strict": true
         },
@@ -1101,7 +1101,7 @@
           "slot": 23,
           "symbol": "?OnControlPress@GameObject@@UAEHPAUControlEvent@@PAUInputButtonState@@@Z",
           "va": "0x4695d0",
-          "source": "src/reconstructed/gameobj.cpp",
+          "source": "src/krusty2/gameobj.cpp",
           "extent": 76,
           "strict": true
         },
@@ -1109,7 +1109,7 @@
           "slot": 24,
           "symbol": "?OnNetworkMessage@GameObject@@UAEHHPAXHHH@Z",
           "va": "0x469620",
-          "source": "src/reconstructed/gameobj.cpp",
+          "source": "src/krusty2/gameobj.cpp",
           "extent": 94,
           "strict": true
         },
@@ -1117,7 +1117,7 @@
           "slot": 25,
           "symbol": "?AttachRenderContext@GameObject@@UAEHPAX@Z",
           "va": "0x469720",
-          "source": "src/reconstructed/gameobj.cpp",
+          "source": "src/krusty2/gameobj.cpp",
           "extent": 68,
           "strict": true
         },
@@ -1125,7 +1125,7 @@
           "slot": 26,
           "symbol": "?MarkPendingRelease@GameObject@@UAEXXZ",
           "va": "0x4692c0",
-          "source": "src/reconstructed/gameobj.cpp",
+          "source": "src/krusty2/gameobj.cpp",
           "extent": 36,
           "strict": true
         }
@@ -1138,7 +1138,7 @@
           "slot": 1,
           "symbol": "?AddRef@BaseObject@@UAEHXZ",
           "va": "0x405160",
-          "source": "src/reconstructed/BaseObject.cpp",
+          "source": "src/krusty2/BaseObject.cpp",
           "extent": 8,
           "strict": true
         },
@@ -1146,7 +1146,7 @@
           "slot": 2,
           "symbol": "?Release@GameObject@@UAEHXZ",
           "va": "0x4696c0",
-          "source": "src/reconstructed/gameobj.cpp",
+          "source": "src/krusty2/gameobj.cpp",
           "extent": 81,
           "strict": true
         },
@@ -1154,7 +1154,7 @@
           "slot": 3,
           "symbol": "?GetRefCount@BaseObject@@UAEHXZ",
           "va": "0x401940",
-          "source": "src/reconstructed/BaseObject.cpp",
+          "source": "src/krusty2/BaseObject.cpp",
           "extent": 4,
           "strict": true
         },
@@ -1162,7 +1162,7 @@
           "slot": 4,
           "symbol": "?Disable@GameObject@@UAEXXZ",
           "va": "0x4690a0",
-          "source": "src/reconstructed/gameobj.cpp",
+          "source": "src/krusty2/gameobj.cpp",
           "extent": 13,
           "strict": true
         },
@@ -1170,7 +1170,7 @@
           "slot": 5,
           "symbol": "?Enable@GameObject@@UAEXXZ",
           "va": "0x4690b0",
-          "source": "src/reconstructed/gameobj.cpp",
+          "source": "src/krusty2/gameobj.cpp",
           "extent": 13,
           "strict": true
         },
@@ -1178,7 +1178,7 @@
           "slot": 6,
           "symbol": "?OnDisable@GameObject@@UAEXXZ",
           "va": "0x469050",
-          "source": "src/reconstructed/gameobj.cpp",
+          "source": "src/krusty2/gameobj.cpp",
           "extent": 30,
           "strict": true
         },
@@ -1186,7 +1186,7 @@
           "slot": 7,
           "symbol": "?OnEnable@GameObject@@UAEXXZ",
           "va": "0x469070",
-          "source": "src/reconstructed/gameobj.cpp",
+          "source": "src/krusty2/gameobj.cpp",
           "extent": 35,
           "strict": true
         },
@@ -1194,7 +1194,7 @@
           "slot": 8,
           "symbol": "?SetRenderContext@GameObject@@UAEPAV1@PAX@Z",
           "va": "0x4692f0",
-          "source": "src/reconstructed/gameobj.cpp",
+          "source": "src/krusty2/gameobj.cpp",
           "extent": 12,
           "strict": true
         },
@@ -1202,7 +1202,7 @@
           "slot": 9,
           "symbol": "?PreTick@GameObject@@UAEHH@Z",
           "va": "0x469430",
-          "source": "src/reconstructed/gameobj.cpp",
+          "source": "src/krusty2/gameobj.cpp",
           "extent": 65,
           "strict": true
         },
@@ -1210,7 +1210,7 @@
           "slot": 11,
           "symbol": "?Step@GameObject@@UAEHM@Z",
           "va": "0x4da540",
-          "source": "src/reconstructed/gameobj.cpp",
+          "source": "src/krusty2/gameobj.cpp",
           "extent": 8,
           "strict": true
         },
@@ -1218,7 +1218,7 @@
           "slot": 12,
           "symbol": "?PrepareGeometry@GameObject@@UAEHXZ",
           "va": "0x469300",
-          "source": "src/reconstructed/gameobj.cpp",
+          "source": "src/krusty2/gameobj.cpp",
           "extent": 48,
           "strict": true
         },
@@ -1226,7 +1226,7 @@
           "slot": 13,
           "symbol": "?RenderPre3D@GameObject@@UAEHXZ",
           "va": "0x469330",
-          "source": "src/reconstructed/gameobj.cpp",
+          "source": "src/krusty2/gameobj.cpp",
           "extent": 47,
           "strict": true
         },
@@ -1234,7 +1234,7 @@
           "slot": 14,
           "symbol": "?Render3D@GameObject@@UAEHXZ",
           "va": "0x469360",
-          "source": "src/reconstructed/gameobj.cpp",
+          "source": "src/krusty2/gameobj.cpp",
           "extent": 55,
           "strict": true
         },
@@ -1242,7 +1242,7 @@
           "slot": 15,
           "symbol": "?RenderPost3D@GameObject@@UAEHXZ",
           "va": "0x4693a0",
-          "source": "src/reconstructed/gameobj.cpp",
+          "source": "src/krusty2/gameobj.cpp",
           "extent": 47,
           "strict": true
         },
@@ -1250,7 +1250,7 @@
           "slot": 16,
           "symbol": "?SetPaused@GameObject@@UAEHH@Z",
           "va": "0x469480",
-          "source": "src/reconstructed/gameobj.cpp",
+          "source": "src/krusty2/gameobj.cpp",
           "extent": 74,
           "strict": true
         },
@@ -1258,7 +1258,7 @@
           "slot": 17,
           "symbol": "?OnDeactivate@GameObject@@UAEHXZ",
           "va": "0x469500",
-          "source": "src/reconstructed/gameobj.cpp",
+          "source": "src/krusty2/gameobj.cpp",
           "extent": 42,
           "strict": true
         },
@@ -1266,7 +1266,7 @@
           "slot": 18,
           "symbol": "?OnActivate@GameObject@@UAEHXZ",
           "va": "0x4694d0",
-          "source": "src/reconstructed/gameobj.cpp",
+          "source": "src/krusty2/gameobj.cpp",
           "extent": 42,
           "strict": true
         },
@@ -1274,7 +1274,7 @@
           "slot": 19,
           "symbol": "?OnInputEvent@GameObject@@UAEHH@Z",
           "va": "0x469530",
-          "source": "src/reconstructed/gameobj.cpp",
+          "source": "src/krusty2/gameobj.cpp",
           "extent": 68,
           "strict": true
         },
@@ -1282,7 +1282,7 @@
           "slot": 20,
           "symbol": "?OnChar@GameObject@@UAEHH@Z",
           "va": "0x469c00",
-          "source": "src/reconstructed/gameobj.cpp",
+          "source": "src/krusty2/gameobj.cpp",
           "extent": 60,
           "strict": true
         },
@@ -1290,7 +1290,7 @@
           "slot": 21,
           "symbol": "?OnKeyDown@GameObject@@UAEHH@Z",
           "va": "0x469c40",
-          "source": "src/reconstructed/gameobj.cpp",
+          "source": "src/krusty2/gameobj.cpp",
           "extent": 60,
           "strict": true
         },
@@ -1298,7 +1298,7 @@
           "slot": 22,
           "symbol": "?OnControlRelease@GameObject@@UAEHPAUControlEvent@@PAUInputButtonState@@@Z",
           "va": "0x469580",
-          "source": "src/reconstructed/gameobj.cpp",
+          "source": "src/krusty2/gameobj.cpp",
           "extent": 76,
           "strict": true
         },
@@ -1306,7 +1306,7 @@
           "slot": 23,
           "symbol": "?OnControlPress@GameObject@@UAEHPAUControlEvent@@PAUInputButtonState@@@Z",
           "va": "0x4695d0",
-          "source": "src/reconstructed/gameobj.cpp",
+          "source": "src/krusty2/gameobj.cpp",
           "extent": 76,
           "strict": true
         },
@@ -1314,7 +1314,7 @@
           "slot": 24,
           "symbol": "?OnNetworkMessage@GameObject@@UAEHHPAXHHH@Z",
           "va": "0x469620",
-          "source": "src/reconstructed/gameobj.cpp",
+          "source": "src/krusty2/gameobj.cpp",
           "extent": 94,
           "strict": true
         },
@@ -1322,7 +1322,7 @@
           "slot": 25,
           "symbol": "?AttachRenderContext@GameObject@@UAEHPAX@Z",
           "va": "0x469720",
-          "source": "src/reconstructed/gameobj.cpp",
+          "source": "src/krusty2/gameobj.cpp",
           "extent": 68,
           "strict": true
         },
@@ -1330,7 +1330,7 @@
           "slot": 26,
           "symbol": "?MarkPendingRelease@GameObject@@UAEXXZ",
           "va": "0x4692c0",
-          "source": "src/reconstructed/gameobj.cpp",
+          "source": "src/krusty2/gameobj.cpp",
           "extent": 36,
           "strict": true
         }
@@ -1343,7 +1343,7 @@
           "slot": 1,
           "symbol": "?AddRef@BaseObject@@UAEHXZ",
           "va": "0x405160",
-          "source": "src/reconstructed/BaseObject.cpp",
+          "source": "src/krusty2/BaseObject.cpp",
           "extent": 8,
           "strict": true
         },
@@ -1351,7 +1351,7 @@
           "slot": 2,
           "symbol": "?Release@GameObject@@UAEHXZ",
           "va": "0x4696c0",
-          "source": "src/reconstructed/gameobj.cpp",
+          "source": "src/krusty2/gameobj.cpp",
           "extent": 81,
           "strict": true
         },
@@ -1359,7 +1359,7 @@
           "slot": 3,
           "symbol": "?GetRefCount@BaseObject@@UAEHXZ",
           "va": "0x401940",
-          "source": "src/reconstructed/BaseObject.cpp",
+          "source": "src/krusty2/BaseObject.cpp",
           "extent": 4,
           "strict": true
         },
@@ -1367,7 +1367,7 @@
           "slot": 4,
           "symbol": "?Disable@GameObject@@UAEXXZ",
           "va": "0x4690a0",
-          "source": "src/reconstructed/gameobj.cpp",
+          "source": "src/krusty2/gameobj.cpp",
           "extent": 13,
           "strict": true
         },
@@ -1375,7 +1375,7 @@
           "slot": 5,
           "symbol": "?Enable@GameObject@@UAEXXZ",
           "va": "0x4690b0",
-          "source": "src/reconstructed/gameobj.cpp",
+          "source": "src/krusty2/gameobj.cpp",
           "extent": 13,
           "strict": true
         },
@@ -1383,7 +1383,7 @@
           "slot": 6,
           "symbol": "?OnDisable@GameObject@@UAEXXZ",
           "va": "0x469050",
-          "source": "src/reconstructed/gameobj.cpp",
+          "source": "src/krusty2/gameobj.cpp",
           "extent": 30,
           "strict": true
         },
@@ -1391,7 +1391,7 @@
           "slot": 7,
           "symbol": "?OnEnable@GameObject@@UAEXXZ",
           "va": "0x469070",
-          "source": "src/reconstructed/gameobj.cpp",
+          "source": "src/krusty2/gameobj.cpp",
           "extent": 35,
           "strict": true
         },
@@ -1399,7 +1399,7 @@
           "slot": 8,
           "symbol": "?SetRenderContext@GameObject@@UAEPAV1@PAX@Z",
           "va": "0x4692f0",
-          "source": "src/reconstructed/gameobj.cpp",
+          "source": "src/krusty2/gameobj.cpp",
           "extent": 12,
           "strict": true
         },
@@ -1407,7 +1407,7 @@
           "slot": 9,
           "symbol": "?PreTick@GameObject@@UAEHH@Z",
           "va": "0x469430",
-          "source": "src/reconstructed/gameobj.cpp",
+          "source": "src/krusty2/gameobj.cpp",
           "extent": 65,
           "strict": true
         },
@@ -1415,7 +1415,7 @@
           "slot": 11,
           "symbol": "?Step@GameObject@@UAEHM@Z",
           "va": "0x4da540",
-          "source": "src/reconstructed/gameobj.cpp",
+          "source": "src/krusty2/gameobj.cpp",
           "extent": 8,
           "strict": true
         },
@@ -1423,7 +1423,7 @@
           "slot": 12,
           "symbol": "?PrepareGeometry@GameObject@@UAEHXZ",
           "va": "0x469300",
-          "source": "src/reconstructed/gameobj.cpp",
+          "source": "src/krusty2/gameobj.cpp",
           "extent": 48,
           "strict": true
         },
@@ -1431,7 +1431,7 @@
           "slot": 13,
           "symbol": "?RenderPre3D@GameObject@@UAEHXZ",
           "va": "0x469330",
-          "source": "src/reconstructed/gameobj.cpp",
+          "source": "src/krusty2/gameobj.cpp",
           "extent": 47,
           "strict": true
         },
@@ -1439,7 +1439,7 @@
           "slot": 14,
           "symbol": "?Render3D@GameObject@@UAEHXZ",
           "va": "0x469360",
-          "source": "src/reconstructed/gameobj.cpp",
+          "source": "src/krusty2/gameobj.cpp",
           "extent": 55,
           "strict": true
         },
@@ -1447,7 +1447,7 @@
           "slot": 15,
           "symbol": "?RenderPost3D@GameObject@@UAEHXZ",
           "va": "0x4693a0",
-          "source": "src/reconstructed/gameobj.cpp",
+          "source": "src/krusty2/gameobj.cpp",
           "extent": 47,
           "strict": true
         },
@@ -1455,7 +1455,7 @@
           "slot": 16,
           "symbol": "?SetPaused@GameObject@@UAEHH@Z",
           "va": "0x469480",
-          "source": "src/reconstructed/gameobj.cpp",
+          "source": "src/krusty2/gameobj.cpp",
           "extent": 74,
           "strict": true
         },
@@ -1463,7 +1463,7 @@
           "slot": 17,
           "symbol": "?OnDeactivate@GameObject@@UAEHXZ",
           "va": "0x469500",
-          "source": "src/reconstructed/gameobj.cpp",
+          "source": "src/krusty2/gameobj.cpp",
           "extent": 42,
           "strict": true
         },
@@ -1471,7 +1471,7 @@
           "slot": 18,
           "symbol": "?OnActivate@GameObject@@UAEHXZ",
           "va": "0x4694d0",
-          "source": "src/reconstructed/gameobj.cpp",
+          "source": "src/krusty2/gameobj.cpp",
           "extent": 42,
           "strict": true
         },
@@ -1479,7 +1479,7 @@
           "slot": 19,
           "symbol": "?OnInputEvent@GameObject@@UAEHH@Z",
           "va": "0x469530",
-          "source": "src/reconstructed/gameobj.cpp",
+          "source": "src/krusty2/gameobj.cpp",
           "extent": 68,
           "strict": true
         },
@@ -1487,7 +1487,7 @@
           "slot": 20,
           "symbol": "?OnChar@GameObject@@UAEHH@Z",
           "va": "0x469c00",
-          "source": "src/reconstructed/gameobj.cpp",
+          "source": "src/krusty2/gameobj.cpp",
           "extent": 60,
           "strict": true
         },
@@ -1495,7 +1495,7 @@
           "slot": 21,
           "symbol": "?OnKeyDown@GameObject@@UAEHH@Z",
           "va": "0x469c40",
-          "source": "src/reconstructed/gameobj.cpp",
+          "source": "src/krusty2/gameobj.cpp",
           "extent": 60,
           "strict": true
         },
@@ -1503,7 +1503,7 @@
           "slot": 22,
           "symbol": "?OnControlRelease@GameObject@@UAEHPAUControlEvent@@PAUInputButtonState@@@Z",
           "va": "0x469580",
-          "source": "src/reconstructed/gameobj.cpp",
+          "source": "src/krusty2/gameobj.cpp",
           "extent": 76,
           "strict": true
         },
@@ -1511,7 +1511,7 @@
           "slot": 23,
           "symbol": "?OnControlPress@GameObject@@UAEHPAUControlEvent@@PAUInputButtonState@@@Z",
           "va": "0x4695d0",
-          "source": "src/reconstructed/gameobj.cpp",
+          "source": "src/krusty2/gameobj.cpp",
           "extent": 76,
           "strict": true
         },
@@ -1519,7 +1519,7 @@
           "slot": 24,
           "symbol": "?OnNetworkMessage@GameObject@@UAEHHPAXHHH@Z",
           "va": "0x469620",
-          "source": "src/reconstructed/gameobj.cpp",
+          "source": "src/krusty2/gameobj.cpp",
           "extent": 94,
           "strict": true
         },
@@ -1527,7 +1527,7 @@
           "slot": 25,
           "symbol": "?AttachRenderContext@GameObject@@UAEHPAX@Z",
           "va": "0x469720",
-          "source": "src/reconstructed/gameobj.cpp",
+          "source": "src/krusty2/gameobj.cpp",
           "extent": 68,
           "strict": true
         },
@@ -1535,7 +1535,7 @@
           "slot": 26,
           "symbol": "?MarkPendingRelease@GameObject@@UAEXXZ",
           "va": "0x4692c0",
-          "source": "src/reconstructed/gameobj.cpp",
+          "source": "src/krusty2/gameobj.cpp",
           "extent": 36,
           "strict": true
         }
@@ -1548,7 +1548,7 @@
           "slot": 1,
           "symbol": "?AddRef@BaseObject@@UAEHXZ",
           "va": "0x405160",
-          "source": "src/reconstructed/BaseObject.cpp",
+          "source": "src/krusty2/BaseObject.cpp",
           "extent": 8,
           "strict": true
         },
@@ -1556,7 +1556,7 @@
           "slot": 2,
           "symbol": "?Release@GameObject@@UAEHXZ",
           "va": "0x4696c0",
-          "source": "src/reconstructed/gameobj.cpp",
+          "source": "src/krusty2/gameobj.cpp",
           "extent": 81,
           "strict": true
         },
@@ -1564,7 +1564,7 @@
           "slot": 3,
           "symbol": "?GetRefCount@BaseObject@@UAEHXZ",
           "va": "0x401940",
-          "source": "src/reconstructed/BaseObject.cpp",
+          "source": "src/krusty2/BaseObject.cpp",
           "extent": 4,
           "strict": true
         },
@@ -1572,7 +1572,7 @@
           "slot": 4,
           "symbol": "?Disable@GameObject@@UAEXXZ",
           "va": "0x4690a0",
-          "source": "src/reconstructed/gameobj.cpp",
+          "source": "src/krusty2/gameobj.cpp",
           "extent": 13,
           "strict": true
         },
@@ -1580,7 +1580,7 @@
           "slot": 5,
           "symbol": "?Enable@GameObject@@UAEXXZ",
           "va": "0x4690b0",
-          "source": "src/reconstructed/gameobj.cpp",
+          "source": "src/krusty2/gameobj.cpp",
           "extent": 13,
           "strict": true
         },
@@ -1588,7 +1588,7 @@
           "slot": 6,
           "symbol": "?OnDisable@GameObject@@UAEXXZ",
           "va": "0x469050",
-          "source": "src/reconstructed/gameobj.cpp",
+          "source": "src/krusty2/gameobj.cpp",
           "extent": 30,
           "strict": true
         },
@@ -1596,7 +1596,7 @@
           "slot": 7,
           "symbol": "?OnEnable@GameObject@@UAEXXZ",
           "va": "0x469070",
-          "source": "src/reconstructed/gameobj.cpp",
+          "source": "src/krusty2/gameobj.cpp",
           "extent": 35,
           "strict": true
         },
@@ -1604,7 +1604,7 @@
           "slot": 8,
           "symbol": "?SetRenderContext@GameObject@@UAEPAV1@PAX@Z",
           "va": "0x4692f0",
-          "source": "src/reconstructed/gameobj.cpp",
+          "source": "src/krusty2/gameobj.cpp",
           "extent": 12,
           "strict": true
         },
@@ -1612,7 +1612,7 @@
           "slot": 9,
           "symbol": "?PreTick@GameObject@@UAEHH@Z",
           "va": "0x469430",
-          "source": "src/reconstructed/gameobj.cpp",
+          "source": "src/krusty2/gameobj.cpp",
           "extent": 65,
           "strict": true
         },
@@ -1620,7 +1620,7 @@
           "slot": 11,
           "symbol": "?Step@GameObject@@UAEHM@Z",
           "va": "0x4da540",
-          "source": "src/reconstructed/gameobj.cpp",
+          "source": "src/krusty2/gameobj.cpp",
           "extent": 8,
           "strict": true
         },
@@ -1628,7 +1628,7 @@
           "slot": 12,
           "symbol": "?PrepareGeometry@GameObject@@UAEHXZ",
           "va": "0x469300",
-          "source": "src/reconstructed/gameobj.cpp",
+          "source": "src/krusty2/gameobj.cpp",
           "extent": 48,
           "strict": true
         },
@@ -1636,7 +1636,7 @@
           "slot": 13,
           "symbol": "?RenderPre3D@GameObject@@UAEHXZ",
           "va": "0x469330",
-          "source": "src/reconstructed/gameobj.cpp",
+          "source": "src/krusty2/gameobj.cpp",
           "extent": 47,
           "strict": true
         },
@@ -1644,7 +1644,7 @@
           "slot": 14,
           "symbol": "?Render3D@GameObject@@UAEHXZ",
           "va": "0x469360",
-          "source": "src/reconstructed/gameobj.cpp",
+          "source": "src/krusty2/gameobj.cpp",
           "extent": 55,
           "strict": true
         },
@@ -1652,7 +1652,7 @@
           "slot": 15,
           "symbol": "?RenderPost3D@GameObject@@UAEHXZ",
           "va": "0x4693a0",
-          "source": "src/reconstructed/gameobj.cpp",
+          "source": "src/krusty2/gameobj.cpp",
           "extent": 47,
           "strict": true
         },
@@ -1660,7 +1660,7 @@
           "slot": 16,
           "symbol": "?SetPaused@GameObject@@UAEHH@Z",
           "va": "0x469480",
-          "source": "src/reconstructed/gameobj.cpp",
+          "source": "src/krusty2/gameobj.cpp",
           "extent": 74,
           "strict": true
         },
@@ -1668,7 +1668,7 @@
           "slot": 17,
           "symbol": "?OnDeactivate@GameObject@@UAEHXZ",
           "va": "0x469500",
-          "source": "src/reconstructed/gameobj.cpp",
+          "source": "src/krusty2/gameobj.cpp",
           "extent": 42,
           "strict": true
         },
@@ -1676,7 +1676,7 @@
           "slot": 18,
           "symbol": "?OnActivate@GameObject@@UAEHXZ",
           "va": "0x4694d0",
-          "source": "src/reconstructed/gameobj.cpp",
+          "source": "src/krusty2/gameobj.cpp",
           "extent": 42,
           "strict": true
         },
@@ -1684,7 +1684,7 @@
           "slot": 19,
           "symbol": "?OnInputEvent@GameObject@@UAEHH@Z",
           "va": "0x469530",
-          "source": "src/reconstructed/gameobj.cpp",
+          "source": "src/krusty2/gameobj.cpp",
           "extent": 68,
           "strict": true
         },
@@ -1692,7 +1692,7 @@
           "slot": 20,
           "symbol": "?OnChar@GameObject@@UAEHH@Z",
           "va": "0x469c00",
-          "source": "src/reconstructed/gameobj.cpp",
+          "source": "src/krusty2/gameobj.cpp",
           "extent": 60,
           "strict": true
         },
@@ -1700,7 +1700,7 @@
           "slot": 21,
           "symbol": "?OnKeyDown@GameObject@@UAEHH@Z",
           "va": "0x469c40",
-          "source": "src/reconstructed/gameobj.cpp",
+          "source": "src/krusty2/gameobj.cpp",
           "extent": 60,
           "strict": true
         },
@@ -1708,7 +1708,7 @@
           "slot": 22,
           "symbol": "?OnControlRelease@GameObject@@UAEHPAUControlEvent@@PAUInputButtonState@@@Z",
           "va": "0x469580",
-          "source": "src/reconstructed/gameobj.cpp",
+          "source": "src/krusty2/gameobj.cpp",
           "extent": 76,
           "strict": true
         },
@@ -1716,7 +1716,7 @@
           "slot": 23,
           "symbol": "?OnControlPress@GameObject@@UAEHPAUControlEvent@@PAUInputButtonState@@@Z",
           "va": "0x4695d0",
-          "source": "src/reconstructed/gameobj.cpp",
+          "source": "src/krusty2/gameobj.cpp",
           "extent": 76,
           "strict": true
         },
@@ -1724,7 +1724,7 @@
           "slot": 24,
           "symbol": "?OnNetworkMessage@GameObject@@UAEHHPAXHHH@Z",
           "va": "0x469620",
-          "source": "src/reconstructed/gameobj.cpp",
+          "source": "src/krusty2/gameobj.cpp",
           "extent": 94,
           "strict": true
         },
@@ -1732,7 +1732,7 @@
           "slot": 25,
           "symbol": "?AttachRenderContext@GameObject@@UAEHPAX@Z",
           "va": "0x469720",
-          "source": "src/reconstructed/gameobj.cpp",
+          "source": "src/krusty2/gameobj.cpp",
           "extent": 68,
           "strict": true
         },
@@ -1740,7 +1740,7 @@
           "slot": 26,
           "symbol": "?MarkPendingRelease@GameObject@@UAEXXZ",
           "va": "0x4692c0",
-          "source": "src/reconstructed/gameobj.cpp",
+          "source": "src/krusty2/gameobj.cpp",
           "extent": 36,
           "strict": true
         }

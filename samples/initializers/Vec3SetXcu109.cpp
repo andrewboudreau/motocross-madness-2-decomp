@@ -4,7 +4,7 @@
 // copies. See Vec3SetXcu6.cpp.
 // Stays a sample: position only. Neither the Fog unit nor the stream
 // helpers (FileStream.cpp, itself named for its contents) is proven to own it.
-#include "../../src/reconstructed/MatrixUtil.h"
+#include "../../src/krusty2/MatrixUtil.h"
 
 static const Vector3 kVec3Zero = Vector3(0.0f, 0.0f, 0.0f);   // 0x0065b408, $E 0x004624e0
 static const Vector3 kVec3XAxis = Vector3(1.0f, 0.0f, 0.0f);  // 0x0065b418, $E 0x00462530

@@ -1,6 +1,6 @@
 # Physics slot 6: magnitude and budget update
 
-`src/reconstructed/SoultreeDrag.cpp` reconstructs the complete
+`src/krusty2/SoultreeDrag.cpp` reconstructs the complete
 `SoultreePhysicsBaseObject::ApplyDrag(Vec3*, float*)` body at
 `0x0040b410`. It is a strict byte match under `vc6_o2_mt`. The member names and
 drag/budget interpretation remain provisional. Original translation-unit
@@ -151,7 +151,7 @@ primary vtable entry, together with the other promoted slots.
 
 ### Build admission
 
-`src/reconstructed/SoultreeDrag.cpp` is an ordinary source of the game build
+`src/krusty2/SoultreeDrag.cpp` is an ordinary source of the game build
 (`config/game_build.json` source root `src`). It replaces the earlier
 reviewed-nonexact sample admission. The byte match and the finite native
 validation above are separate claims. Neither establishes the original TU, and a

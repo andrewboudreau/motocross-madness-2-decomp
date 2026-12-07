@@ -1,7 +1,7 @@
 # Steering axis from scene points
 
 `SteeringControl::SetAxisFromPoints` is a `Bike::LoadBike` dependency. It is
-strict exact (234/234) in the canonical `src/krusty2/motion/SteeringControl.cpp`,
+strict exact (234/234) in the canonical `src/krusty2/SteeringControl.cpp`,
 between SetAxisFromDirection and SetAngle. It obtains both nodes' world positions,
 normalizes their difference and, for a nonnull frame, transforms and stores the
 axis. A null frame returns zero **after** both position/cache operations and the

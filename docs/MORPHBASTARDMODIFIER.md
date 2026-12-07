@@ -1,6 +1,6 @@
 # MorphBastardModifier.cpp
 
-`src/reconstructed/MorphBastardModifier.h` / `MorphBastardModifier.cpp`.
+`src/krusty2/MorphBastardModifier.h` / `MorphBastardModifier.cpp`.
 Names are provisional.
 
 Evidence:

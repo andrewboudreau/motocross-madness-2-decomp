@@ -5,8 +5,8 @@
 #include <stdlib.h>
 #include <string.h>
 #include <float.h>
-#include "../../src/reconstructed/FollowCamera.h"
-#include "../../src/reconstructed/TrackGameGlobal.h"
+#include "../../src/krusty2/FollowCamera.h"
+#include "../../src/krusty2/TrackGameGlobal.h"
 static BYTE referenceSpace[0x800000];
 struct World {BYTE camera[0x384],games[2][0x20],controls[2][0x20],joysticks[2][0x20];};
 static World world;

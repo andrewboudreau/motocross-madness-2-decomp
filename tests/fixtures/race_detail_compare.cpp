@@ -1,8 +1,8 @@
 // Actual strict SetDetailLevel and all three source helpers, independent state oracle.
-#include "../../src/reconstructed/BikeRace.h"
-#include "../../src/reconstructed/D3DIMSoulTree.h"
-#include "../../src/krusty2/vehicle/KrustyBikeCore.h"
-#include "../../src/krusty2/motion/D3DIMSoultreeCharacter.h"
+#include "../../src/krusty2/BikeRace.h"
+#include "../../src/krusty2/D3DIMSoulTree.h"
+#include "../../src/krusty2/KrustyBikeCore.h"
+#include "../../src/krusty2/D3DIMSoultreeCharacter.h"
 #include <windows.h>
 #include <stddef.h>
 #include <float.h>

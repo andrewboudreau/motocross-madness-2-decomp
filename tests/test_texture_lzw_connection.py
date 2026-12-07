@@ -17,7 +17,7 @@ from tools.match import compare
 from tools.run_calibration import CASES
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCES = ('src/reconstructed/PCTexMap.cpp', 'src/reconstructed/ProCircuitProcs.cpp')
+SOURCES = ('src/krusty2/PCTexMap.cpp', 'src/krusty2/ProCircuitProcs.cpp')
 PROVIDER = '?ExpandLzw@@YAXPAEPBXH@Z'
 RETIRED = '?ExpandLzw@@YAXPAX0H@Z'
 
@@ -99,11 +99,11 @@ class TextureLzwConnectionTests(unittest.TestCase):
         strict = 0
         with tempfile.TemporaryDirectory(prefix='mcm2-texture-lzw-') as directory:
             objects = {}
-            for i, source in enumerate((*SOURCES, 'src/reconstructed/Lzw.cpp')):
+            for i, source in enumerate((*SOURCES, 'src/krusty2/Lzw.cpp')):
                 obj = Path(directory)/(str(i)+'.obj')
                 run = subprocess.run([sys.executable, str(ROOT/'tools/compile.py'), str(ROOT/source),
                     '-o', str(obj), '--vc6-root', os.environ['VC6_ROOT'], '--profile', 'vc6_o2_mt',
-                    '--include', str(ROOT/'src/krusty2'), '--include', str(ROOT/'src/reconstructed')],
+                    '--include', str(ROOT/'src/krusty2')],
                     cwd=ROOT, capture_output=True, text=True, encoding='latin1',
                     env={**os.environ, 'PYTHONPATH': str(ROOT)})
                 self.assertEqual(run.returncode, 0, run.stdout+run.stderr)
@@ -127,7 +127,7 @@ class TextureLzwConnectionTests(unittest.TestCase):
             self.assertEqual([(r.virtual_address-entry.value, r.type) for r in relocations
                               if caller.symbol_by_index[r.symbol_index].name == PROVIDER],
                              [(0x4c63d2-0x4c6080, 20), (0x4c6718-0x4c6080, 20)])
-            provider = objects['src/reconstructed/Lzw.cpp'].find_symbol(PROVIDER)
+            provider = objects['src/krusty2/Lzw.cpp'].find_symbol(PROVIDER)
             self.assertGreater(provider.section_number, 0)
             self.assertEqual(provider.function_size, 522)
         self.assertEqual(strict, 38)

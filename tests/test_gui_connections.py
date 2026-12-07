@@ -34,7 +34,7 @@ class GuiConnectionTests(unittest.TestCase):
         # SetUp pops ten arguments; AppendSibling consumes the returned object
         # and the -1 pushed before the SetUp argument list.
         self.assertEqual(retail.bytes_at_va(0x4857ea, 3), bytes.fromhex('c22800'))
-        sources = {name: f'src/reconstructed/{name}.cpp' for name in (
+        sources = {name: f'src/krusty2/{name}.cpp' for name in (
             'GUIManager', 'krustyui', 'bikerace', 'EventManager', 'trkgame',
             'dlgprocs', 'OptionProcs', 'SelectGamePicProcs', 'TrackOverlay')}
         sources.update({'layout': 'tests/fixtures/gui_layout.cpp'})

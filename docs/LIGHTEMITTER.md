@@ -2,7 +2,7 @@
 
 Names are provisional.
 
-- `LightEmitter.cpp` (`src/reconstructed/LightEmitter.cpp`; RTTI
+- `LightEmitter.cpp` (`src/krusty2/LightEmitter.cpp`; RTTI
   LightEmitter vtable `0x005550cc`, LightManager `0x00555144`; xrefs
   `0x0049e276..0x0049e4fc`): the per-file vector initializers, the emitter
   constructor/destructors, colour/range/position/direction setters, the
@@ -15,7 +15,7 @@ Names are provisional.
   times with an inlined `__asm` helper (`fstp [tmp]; mov [p], eax; fld
   [tmp]; mov eax, [p]; fistp [eax]`, the value and the destination pointer
   homed in stack slots), which VC6 emits only for inline assembly. They are
-  written in this unit (`src/reconstructed/LightEmitter.cpp`, moved in from
+  written in this unit (`src/krusty2/LightEmitter.cpp`, moved in from
   `samples/render/LightManagerLighting.cpp`) with the reconstructed
   helper `FloatToIntFistp` ([INLINE_ASM_FLOATTOINT.md](INLINE_ASM_FLOATTOINT.md));
   LightVertices is strict exact (513/513, calibration case), and the workers are near misses. The shared bodies at slot 12

@@ -3,7 +3,7 @@
 RTTI: `Game` is a root class; `PCGame : Game` and `TrackGame : PCGame` derive
 from it. Game's functions pass the literal `__FILE__`
 `D:\aardvark\VC\krusty2\Game.cpp`, so the translation unit is named. Canonical
-source is `src/reconstructed/Game.h` / `Game.cpp`. Names are provisional.
+source is `src/krusty2/Game.h` / `Game.cpp`. Names are provisional.
 
 ## The global object is a Game
 
@@ -139,7 +139,7 @@ Matching depends on these source shapes:
 The overlay row printers (`0x00447f40`, `0x00447fa0`) are cdecl varargs
 members.
 
-The peak-hold class (`src/reconstructed/PeakHold.cpp`, `0x004cb670`..
+The peak-hold class (`src/krusty2/PeakHold.cpp`, `0x004cb670`..
 `0x004cb6d8`) is exact. Its TU is not established; the nearest source literal
 is PCVideoCard.cpp's. Game.cpp's ten statics of it are constructed by the
 dynamic initializers at `0x00467850`..`0x0046798f`, which are also exact.

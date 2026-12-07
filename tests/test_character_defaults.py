@@ -15,9 +15,9 @@ from mcm2tool.toolchain import find_child_ci, find_vc6_bin, infer_vc98_root
 from tools.match import compare
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCE = 'src/reconstructed/CharacterDefaults.cpp'
-MOTION = 'src/krusty2/motion/Motnctrl.cpp'
-DERIVED = 'src/krusty2/motion/D3DIMSoultreeMotnctrl.cpp'
+SOURCE = 'src/krusty2/CharacterDefaults.cpp'
+MOTION = 'src/krusty2/Motnctrl.cpp'
+DERIVED = 'src/krusty2/D3DIMSoultreeMotnctrl.cpp'
 FIXTURE = 'tests/fixtures/character_defaults.cpp'
 SLOTS = (0, 2, 3, 9, 10)
 DERIVED_TARGETS = (0x445a70, 0x445fc0, 0x446110, 0x445ec0, 0x446520)
@@ -96,7 +96,7 @@ class CharacterDefaultsTests(unittest.TestCase):
                 self.assertEqual((entry.function_size, entry.extent_source), (size, 'coff_function_aux'))
                 self.assertEqual(provider.symbol_extent(entry), (retail.bytes_at_va(va, size), size, []))
                 self.assertTrue(compare(retail, provider, symbol(slot), va, size,
-                                        ROOT / 'src/reconstructed/CharacterDefaults.bindings.json')['strict_exact'])
+                                        ROOT / 'src/krusty2/CharacterDefaults.bindings.json')['strict_exact'])
             for source, owner, primary in ((MOTION, 'Character', '??_7Character@@6B0@@'),
                                            (DERIVED, 'D3DIMSoultreeCharacter', '??_7D3DIMSoultreeCharacter@@6BCharacter@@@')):
                 obj = objects[source]

@@ -53,8 +53,8 @@ class VehicleDefaultSlotsTests(unittest.TestCase):
         self.assertEqual(retail.bytes_at_va(0x534cfe, 2), b'\x6a\x19')
         with tempfile.TemporaryDirectory(prefix='mcm2-vehicle-defaults-') as directory:
             output = Path(directory)
-            sources = ['src/krusty2/vehicle/' + n + '.cpp' for n in TABLES]
-            sources += ['src/reconstructed/VehicleDefaults.cpp', 'tests/fixtures/vehicle_defaults.cpp']
+            sources = ['src/krusty2/' + n + '.cpp' for n in TABLES]
+            sources += ['src/krusty2/VehicleDefaults.cpp', 'tests/fixtures/vehicle_defaults.cpp']
             paths, objects = {}, {}
             for index, source in enumerate(sources):
                 obj = output / ('unit%d.obj' % index)
@@ -84,7 +84,7 @@ class VehicleDefaultSlotsTests(unittest.TestCase):
             for method in ('ApplyCrashedControl', 'UpdateForceFeedback'):
                 self.assertTrue(compare(retail, objects['VehicleDefaults'],
                     '?%s@Vehicle@@UAEXXZ' % method, 0x464e90, 1,
-                    ROOT / 'src/reconstructed/VehicleDefaults.bindings.json')['strict_exact'])
+                    ROOT / 'src/krusty2/VehicleDefaults.bindings.json')['strict_exact'])
             compiler = Path(os.environ['VC6_ROOT'])
             executable = output / 'defaults.exe'
             result = subprocess.run([str(find_child_ci(find_vc6_bin(compiler), 'link.exe')), '/nologo',

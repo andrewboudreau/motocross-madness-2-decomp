@@ -39,8 +39,8 @@ class CollisionHelperProviderTests(unittest.TestCase):
             self.assertEqual(site + 5 + struct.unpack('<i', instruction[1:])[0], target)
 
         providers = ('CollisionQueries', 'CollisionVectorHelpers')
-        sources = {name: f'src/reconstructed/{name}.cpp' for name in providers}
-        sources.update({name: f'src/krusty2/collision/{name}.cpp'
+        sources = {name: f'src/krusty2/{name}.cpp' for name in providers}
+        sources.update({name: f'src/krusty2/{name}.cpp'
                         for name in ('CollisionObject', 'CollisionPoint')})
         with tempfile.TemporaryDirectory(prefix='mcm2-collision-helpers-') as directory:
             objects = {}

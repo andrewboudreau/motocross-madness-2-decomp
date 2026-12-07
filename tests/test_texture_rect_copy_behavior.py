@@ -60,8 +60,7 @@ class TextureRectCopyBehaviorTests(unittest.TestCase):
             def compile_source(source, name, fixture=False):
                 obj = output / (name + '.obj')
                 result = subprocess.run([sys.executable, str(ROOT / 'tools/compile.py'), str(source), '-o', str(obj),
-                    '--vc6-root', str(compiler), '--profile', 'vc6_o2_mt', '--include', str(ROOT / 'src/krusty2'),
-                    '--include', str(ROOT / 'src/reconstructed'), *(['--extra', '/Od'] if fixture else [])],
+                    '--vc6-root', str(compiler), '--profile', 'vc6_o2_mt', '--include', str(ROOT / 'src/krusty2'), *(['--extra', '/Od'] if fixture else [])],
                     cwd=ROOT, capture_output=True, text=True, encoding='latin1', env={**os.environ, 'PYTHONPATH': str(ROOT)})
                 self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
                 return obj, CoffObject(obj)
@@ -69,7 +68,7 @@ class TextureRectCopyBehaviorTests(unittest.TestCase):
             # CopyRectTo lives in PCTexMap.cpp (retail PCTexMap.cpp); link a
             # validation unit holding only it.
             unit = output / 'PCTexMap.cpp'
-            unit.write_text(standalone_source(ROOT / 'src/reconstructed/PCTexMap.cpp', ['PCTextureMap::CopyRectTo']),
+            unit.write_text(standalone_source(ROOT / 'src/krusty2/PCTexMap.cpp', ['PCTextureMap::CopyRectTo']),
                             encoding='latin-1')
             candidate_path, candidate = compile_source(unit, 'candidate')
             fixture_path, _ = compile_source(ROOT / 'tests/fixtures/texture_rect_copy_compare.cpp', 'fixture', True)
@@ -79,17 +78,17 @@ class TextureRectCopyBehaviorTests(unittest.TestCase):
             self.assertFalse(any(s.name.startswith(('.CRT', '.text$x', '.xdata')) for s in candidate.sections))
             body, size, relocations = candidate.symbol_extent(candidate.find_symbol(SYMBOL))
             self.assertFalse(relocations)
-            report = compare(image, candidate, SYMBOL, 0x4c7b40, 750, ROOT / 'src/reconstructed/PCTexMap.bindings.json')
+            report = compare(image, candidate, SYMBOL, 0x4c7b40, 750, ROOT / 'src/krusty2/PCTexMap.bindings.json')
             self.assertFalse(report['strict_exact'])
             self.assertEqual(report['strict_match']['matching_positions'], 402)
-            _, aggregate = compile_source(ROOT / 'src/reconstructed/PCTexMap.cpp', 'aggregate')
+            _, aggregate = compile_source(ROOT / 'src/krusty2/PCTexMap.cpp', 'aggregate')
             self.assertEqual(aggregate.symbol_extent(aggregate.find_symbol(SYMBOL))[:2], (body, size))
             self.assertFalse(aggregate.symbol_extent(aggregate.find_symbol(SYMBOL))[2])
-            _, background = compile_source(ROOT / 'src/reconstructed/BackgroundImage.cpp', 'background')
+            _, background = compile_source(ROOT / 'src/krusty2/BackgroundImage.cpp', 'background')
             caller_symbol = '?DrawImageRect@BackgroundImage@@QAEHPAVPCTextureMap@@HHPAUCameraRect@@HHHPAHPAE@Z'
             self.assertEqual(background.symbol_extent(background.find_symbol(caller_symbol))[1], 719)
             self.assertTrue(compare(image, background, caller_symbol, 0x404700, 719,
-                ROOT / 'src/reconstructed/BackgroundImage.bindings.json')['strict_exact'])
+                ROOT / 'src/krusty2/BackgroundImage.bindings.json')['strict_exact'])
             layout = output / 'layout.cpp'
             layout.write_text('#include "PCTextureMap.h"\n#include "RenderInterfaces.h"\n#include <stddef.h>\n'
                 'typedef char Layout[(sizeof(DDSurfaceDesc2)==124 && offsetof(DDSurfaceDesc2,pitch)==0x10 && '

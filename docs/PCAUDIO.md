@@ -1,6 +1,6 @@
 # PCAudio.cpp: PCSoundInterface and Sound
 
-`src/reconstructed/PCAudio.cpp` with `SoundInterface.h` and `PCAudio.h`; the
+`src/krusty2/PCAudio.cpp` with `SoundInterface.h` and `PCAudio.h`; the
 file runs from `0x004bb630` to `0x004bed40`.
 Literal evidence: `D:\aardvark\VC\krusty2\PCAudio.cpp` (`0x0056fa28`, the
 `__FILE__` of the allocations at lines 2367, 2574 and 2575), the option names
@@ -218,7 +218,7 @@ python -m unittest discover -s tests -p test_primary_sound_format_behavior.py -v
 
 ## Forms tried
 
-Near-miss PCAudio.cpp candidates, kept out of src/reconstructed until they
+Near-miss PCAudio.cpp candidates, kept out of src/krusty2 until they
 match. See docs/PCAUDIO.md. Each differs only in branch layout or register
 choice:
 

@@ -12,8 +12,8 @@ from mcm2tool.toolchain import find_child_ci,find_vc6_bin,infer_vc98_root
 from tools.match import compare
 from tools.run_calibration import CASES
 import test_eco_quadtree_connections as object_view
-SOURCES=('src/krusty2/collision/CollisionObject.cpp',
-         'src/reconstructed/EcoSystem.cpp')
+SOURCES=('src/krusty2/CollisionObject.cpp',
+         'src/krusty2/EcoSystem.cpp')
 RENAMES={'?GetObjectCount@CollisionVegetation@@QAEHXZ':'?GetCollisionCount@Vegetation@@QAEHXZ',
          '?GetRadius@CollisionVegetation@@QAEMXZ':'?GetRadius@Vegetation@@QAEMXZ',
          '?g_vegetationGrid@@3PAUCollisionVegetationGrid@@A':'?g_EcoSystem@@3PAVEcoSystem@@A'}
@@ -74,7 +74,7 @@ class VegetationConnectionsTests(unittest.TestCase):
             def compile_source(source,name):
                 path=output/(name+'.obj')
                 r=subprocess.run([sys.executable,str(ROOT/'tools/compile.py'),str(source),'-o',str(path),'--vc6-root',str(vc),'--profile','vc6_o2_mt',
-                    '--include',str(ROOT/'src/krusty2'),'--include',str(ROOT/'src/reconstructed')],cwd=ROOT,capture_output=True,text=True,encoding='latin1',env={**os.environ,'PYTHONPATH':str(ROOT)})
+                    '--include',str(ROOT/'src/krusty2')],cwd=ROOT,capture_output=True,text=True,encoding='latin1',env={**os.environ,'PYTHONPATH':str(ROOT)})
                 self.assertEqual(r.returncode,0,r.stdout+r.stderr);return path,CoffObject(path)
             for n,source in enumerate(SOURCES):
                 _,obj=compile_source(ROOT/source,'whole'+str(n));objects[source]=obj
@@ -109,7 +109,7 @@ class VegetationConnectionsTests(unittest.TestCase):
             native_path,native=compile_source(extracted,'getters')
             for _,symbol,va,size in GETTERS:
                 self.assertEqual(signature(native,symbol),signature(objects[SOURCES[1]],symbol))
-                self.assertTrue(compare(image,native,symbol,va,size,ROOT/'src/reconstructed/EcoSystem.bindings.json')['strict_exact']);strict+=1
+                self.assertTrue(compare(image,native,symbol,va,size,ROOT/'src/krusty2/EcoSystem.bindings.json')['strict_exact']);strict+=1
             self.assertEqual({s.name for s in native.symbols if s.section_number==0 and s.storage_class==2},{'__fltused'})
             glob=native.find_symbol('?g_EcoSystem@@3PAVEcoSystem@@A');self.assertEqual(glob.value,0)
             section=native.section(glob.section_number);self.assertEqual((section.name,section.raw_size),('.bss',4))

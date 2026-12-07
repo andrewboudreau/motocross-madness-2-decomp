@@ -15,10 +15,10 @@ from tools.match import compare
 from tools.unit_source import define_lines, standalone_source
 
 ROOT = Path(__file__).resolve().parents[1]
-# The reader lives in src/reconstructed/PCJoystickDevice.cpp (retail
+# The reader lives in src/krusty2/PCJoystickDevice.cpp (retail
 # PCInputDeviceType.cpp); the native oracle links a validation unit holding
 # only its definition (tools/unit_source.py).
-CANONICAL = ROOT / 'src/reconstructed/PCJoystickDevice.cpp'
+CANONICAL = ROOT / 'src/krusty2/PCJoystickDevice.cpp'
 SYMBOL = '?ReadImmediateState@PCJoystickDevice@@QAEHH@Z'
 DIRECT = {0x4c37f2: 0x489c00, 0x4c382c: 0x489c00, 0x4c3854: 0x489c00,
           0x4c3877: 0x489c00, 0x4c389a: 0x489c00, 0x4c38bd: 0x489c00, 0x4c3918: 0x43cea0}
@@ -71,8 +71,7 @@ class JoystickImmediateBehaviorTests(unittest.TestCase):
             def compile_source(source, name, fixture=False):
                 obj = output / (name + '.obj')
                 result = subprocess.run([sys.executable, str(ROOT / 'tools/compile.py'), str(source), '-o', str(obj),
-                    '--vc6-root', str(compiler), '--profile', 'vc6_o2_mt', '--include', str(ROOT / 'src/krusty2'),
-                    '--include', str(ROOT / 'src/reconstructed'), *(['--extra', '/Od'] if fixture else [])],
+                    '--vc6-root', str(compiler), '--profile', 'vc6_o2_mt', '--include', str(ROOT / 'src/krusty2'), *(['--extra', '/Od'] if fixture else [])],
                     cwd=ROOT, capture_output=True, text=True, encoding='latin1', env={**os.environ, 'PYTHONPATH': str(ROOT)})
                 self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
                 return obj, CoffObject(obj)
@@ -86,7 +85,7 @@ class JoystickImmediateBehaviorTests(unittest.TestCase):
             self.assertEqual({s.name for s in candidate.symbols if s.storage_class == 2 and s.section_number == 0},
                 {'?FeedAxis@JoystickDevice@@QAEXHMM@Z', '?QueueEvent@ControlInterface@@QAEXHHHH@Z', '?g_TrackGame@@3PAVTrackGame@@A', '__fltused'})
             self.assertFalse(any(s.name.startswith(('.CRT', '.text$x', '.xdata')) for s in candidate.sections))
-            report = compare(image, candidate, SYMBOL, 0x4c3790, 454, ROOT / 'src/reconstructed/PCJoystickDevice.bindings.json')
+            report = compare(image, candidate, SYMBOL, 0x4c3790, 454, ROOT / 'src/krusty2/PCJoystickDevice.bindings.json')
             self.assertFalse(report['strict_exact'])
             self.assertEqual(report['strict_match']['matching_positions'], 453)
             _, aggregate = compile_source(CANONICAL, 'aggregate')
@@ -107,8 +106,8 @@ class JoystickImmediateBehaviorTests(unittest.TestCase):
                     end += 1
                 return text[start:end]
 
-            joystick = (ROOT / 'src/reconstructed/JoystickDevice.cpp').read_text()
-            control = (ROOT / 'src/reconstructed/ControlInterface.cpp').read_text()
+            joystick = (ROOT / 'src/krusty2/JoystickDevice.cpp').read_text()
+            control = (ROOT / 'src/krusty2/ControlInterface.cpp').read_text()
             helper_file = output / 'helpers.cpp'
             helper_file.write_text('#include "JoystickDevice.h"\n#include "ControlInterface.h"\n'
                 'class ActualJoystickDevice:public JoystickDevice {public:void FeedAxis(int,float,float);};\n'
@@ -123,13 +122,13 @@ class JoystickImmediateBehaviorTests(unittest.TestCase):
                 ('ControlInterface', '?QueueEvent@ControlInterface@@QAEXHHHH@Z', '?QueueEvent@ActualControlInterface@@QAEXHHHH@Z', 0x43cea0, 82),
                 ('ControlInterface', '?SetFromAxis@ControlBinding@@QAEXMM@Z', '?SetFromAxis@ControlBinding@@QAEXMM@Z', 0x43cd20, 104),
             ]:
-                _, provider = compile_source(ROOT / f'src/reconstructed/{owner}.cpp', owner)
+                _, provider = compile_source(ROOT / f'src/krusty2/{owner}.cpp', owner)
                 for obj, symbol in ((provider, name), (helper, actual)):
                     self.assertEqual(obj.symbol_extent(obj.find_symbol(symbol))[1], size)
-                    self.assertTrue(compare(image, obj, symbol, va, size, ROOT / f'src/reconstructed/{owner}.bindings.json')['strict_exact'])
-            _, pc = compile_source(ROOT / 'src/reconstructed/PCJoystickDevice.cpp', 'pc')
+                    self.assertTrue(compare(image, obj, symbol, va, size, ROOT / f'src/krusty2/{owner}.bindings.json')['strict_exact'])
+            _, pc = compile_source(ROOT / 'src/krusty2/PCJoystickDevice.cpp', 'pc')
             self.assertTrue(compare(image, pc, '?Update@PCJoystickDevice@@UAEHH@Z', 0x4c3960, 172,
-                ROOT / 'src/reconstructed/PCJoystickDevice.bindings.json')['strict_exact'])
+                ROOT / 'src/krusty2/PCJoystickDevice.bindings.json')['strict_exact'])
             layout = output / 'layout.cpp'
             layout.write_text('#include "PCJoystickDevice.h"\n#include "TrackGame.h"\n#include <stddef.h>\n'
                 'class LayoutProbe:public PCJoystickDevice {public:static void Check();}; void LayoutProbe::Check(){typedef char Fields[(sizeof(PCJoystickDevice)==0x5ec && '

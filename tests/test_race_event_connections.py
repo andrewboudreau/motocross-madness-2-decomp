@@ -18,7 +18,7 @@ from tools.match import compare
 from tools.run_calibration import CASES
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCES = tuple('src/reconstructed/' + n + '.cpp' for n in
+SOURCES = tuple('src/krusty2/' + n + '.cpp' for n in
                 ('bikerace', 'dlgprocs', 'racesnd', 'QuarryStuntEvent', 'EventManager', 'trkgame'))
 PROVIDERS = (('?ResetClock@BaseQuarryEvent@@QAEXXZ', 0x4e1f00, 9),
              ('?ShowOnOffMessage@BaseQuarryEvent@@QAEXHH@Z', 0x4e0c30, 175))
@@ -109,7 +109,7 @@ class RaceEventConnectionsTests(unittest.TestCase):
                 obj = output / ('unit%d.obj' % index)
                 result = subprocess.run([sys.executable, str(ROOT / 'tools/compile.py'), str(ROOT / source),
                     '-o', str(obj), '--vc6-root', os.environ['VC6_ROOT'], '--profile', 'vc6_o2_mt',
-                    '--include', str(ROOT / 'src/krusty2'), '--include', str(ROOT / 'src/reconstructed')],
+                    '--include', str(ROOT / 'src/krusty2')],
                     cwd=ROOT, capture_output=True, text=True, encoding='latin1', env={**os.environ, 'PYTHONPATH': str(ROOT)})
                 self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
                 objects[source], paths[source] = CoffObject(obj), obj
@@ -119,12 +119,12 @@ class RaceEventConnectionsTests(unittest.TestCase):
                 self.assertEqual((obj.find_symbol(symbol).function_size, obj.find_symbol(symbol).extent_source),
                                  (size, 'coff_function_aux'))
                 self.assertTrue(compare(retail, obj, symbol, va, size,
-                                        ROOT / 'src/reconstructed/QuarryStuntEvent.bindings.json')['strict_exact'])
+                                        ROOT / 'src/krusty2/QuarryStuntEvent.bindings.json')['strict_exact'])
                 instructions = list(decoder.disasm(retail.bytes_at_va(va, size), va))
                 self.assertEqual(sum(i.size for i in instructions), size)
                 addresses[symbol] = va
             self.assertTrue(compare(retail, objects[str(reset)], PROVIDERS[0][0], 0x4e1f00, 9,
-                                    ROOT / 'src/reconstructed/QuarryStuntEvent.bindings.json')['strict_exact'])
+                                    ROOT / 'src/krusty2/QuarryStuntEvent.bindings.json')['strict_exact'])
             clock = list(decoder.disasm(retail.bytes_at_va(0x4e1f00, 9), 0x4e1f00))
             stores = [i.operands[0] for i in clock if i.mnemonic == 'mov' and i.operands[0].type == capstone.x86.X86_OP_MEM]
             self.assertEqual([(i.mem.base, i.mem.disp, i.size) for i in stores],

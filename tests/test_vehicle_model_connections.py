@@ -49,9 +49,9 @@ class VehicleModelConnections(unittest.TestCase):
                 self.assertEqual((relation.mdisp, relation.pdisp), (offset, -1))
         self.assertEqual(classes['D3DIMSoultreeObject'].direct_bases, ['SoultreeObject'])
 
-        sources = {name: 'src/reconstructed/' + name + '.cpp'
+        sources = {name: 'src/krusty2/' + name + '.cpp'
                    for name in CALLERS + ('D3DIMSoulTree', 'SceneManager', 'ProCircuitProcs')}
-        sources.update({'soultree': 'src/krusty2/soultree/soultree.cpp',
+        sources.update({'soultree': 'src/krusty2/soultree.cpp',
                         'layout': 'tests/fixtures/vehicle_model_layout.cpp'})
         with tempfile.TemporaryDirectory(prefix='mcm2-vehicle-models-') as temp:
             objects = {}
@@ -87,9 +87,9 @@ class VehicleModelConnections(unittest.TestCase):
 
             for symbol, (va, size) in PROVIDERS.items():
                 name = 'D3DIMSoulTree' if va == 0x4444e0 else 'soultree'
-                bindings = (ROOT / 'src/reconstructed/D3DIMSoulTree.bindings.json'
+                bindings = (ROOT / 'src/krusty2/D3DIMSoulTree.bindings.json'
                             if name == 'D3DIMSoulTree' else
-                            ROOT / 'src/krusty2/soultree/soultree.bindings.json')
+                            ROOT / 'src/krusty2/soultree.bindings.json')
                 self.assertIn(symbol, definitions(objects[name]))
                 result = compare(retail, objects[name], symbol, va, size, bindings)
                 self.assertTrue(result['strict_exact'], result)

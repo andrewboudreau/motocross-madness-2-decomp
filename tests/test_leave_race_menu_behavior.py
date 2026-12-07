@@ -1,6 +1,6 @@
 """Private complete race-to-menu operation and its allocation unwind state.
 
-The operation is exact in src/reconstructed/EventManager.cpp. Its body (and
+The operation is exact in src/krusty2/EventManager.cpp. Its body (and
 the inline tool tip setter it uses) is taken from that unit and compiled alone,
 so the differential harness links without the rest of the event manager.
 """
@@ -22,8 +22,8 @@ from test_edit_box_on_char import extract
 ROOT = Path(__file__).resolve().parents[1]
 SYMBOL = '?LeaveRaceForMenu@EventManager@@QAEXH@Z'
 RANGES = {0x45e710: 531, 0x54ab30: 23, 0x54ab47: 10}
-CANONICAL = 'src/reconstructed/EventManager.cpp'
-BINDINGS = 'src/reconstructed/EventManager.bindings.json'
+CANONICAL = 'src/krusty2/EventManager.cpp'
+BINDINGS = 'src/krusty2/EventManager.bindings.json'
 PRELUDE = '''#include "GUIManager.h"
 #include "DebugAlloc.h"
 #include "GameUi.h"
@@ -100,7 +100,6 @@ class LeaveRaceForMenuBehaviorTests(unittest.TestCase):
                 obj=output/(source.stem+'.obj')
                 result=subprocess.run([sys.executable,str(ROOT/'tools/compile.py'),str(source),'-o',str(obj),
                     '--vc6-root',str(compiler),'--profile','vc6_o2_mt','--include',str(ROOT/'src/krusty2'),
-                    '--include',str(ROOT/'src/reconstructed'),
                     *(['--extra','/Od'] if source is not standalone else [])],cwd=ROOT,capture_output=True,text=True,
                     encoding='latin-1',env={**os.environ,'PYTHONPATH':str(ROOT)})
                 self.assertEqual(result.returncode,0,result.stdout+result.stderr);objects.append(str(obj))
@@ -139,7 +138,7 @@ class LeaveRaceForMenuBehaviorTests(unittest.TestCase):
                     table=candidate.find_symbol('??_7TransDlg@@6B@')
                     all_bindings={}
                     for name in ('BaseObject','gameobj','gameui','dlgprocs'):
-                        all_bindings.update(json.loads((ROOT/f'src/reconstructed/{name}.bindings.json').read_text()))
+                        all_bindings.update(json.loads((ROOT/f'src/krusty2/{name}.bindings.json').read_text()))
                     for slot in range(32):
                         target=relocated(table.section_number,table.value+slot*4)
                         address=struct.unpack('<I',image.bytes_at_va(0x552624+slot*4,4))[0]

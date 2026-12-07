@@ -70,7 +70,7 @@ class PartialTextureUploadsTests(unittest.TestCase):
             # The body lives in PCVideoCard.cpp; the oracle links a validation unit of
             # the same name holding only its definition (tools/unit_source.py).
             unit = output / 'PCVideoCard.cpp'
-            unit.write_text(standalone_source(ROOT / 'src/reconstructed/PCVideoCard.cpp', ['PCVideoCard::ProbePartialTextureUploads']), encoding='latin-1')
+            unit.write_text(standalone_source(ROOT / 'src/krusty2/PCVideoCard.cpp', ['PCVideoCard::ProbePartialTextureUploads']), encoding='latin-1')
             for source in (str(unit),
                            'tests/fixtures/partial_texture_uploads_compare.cpp'):
                 obj = output / (Path(source).stem + '.obj')
@@ -94,7 +94,7 @@ class PartialTextureUploadsTests(unittest.TestCase):
                     self.assertEqual(eh['max_state'], 4)
                     self.assertEqual(shape(candidate(obj, SYMBOL)), eh)
                     report = compare(image, compiled, SYMBOL, 0x4cab00, 1129,
-                                     ROOT / 'src/reconstructed/PCVideoCard.bindings.json')
+                                     ROOT / 'src/krusty2/PCVideoCard.bindings.json')
                     self.assertEqual(report['strict_match']['matching_positions'], 425)
             patch_file = output / 'calls.bin'
             patch_file.write_bytes(b''.join(patches))

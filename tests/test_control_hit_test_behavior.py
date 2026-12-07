@@ -72,7 +72,7 @@ class ControlHitTestBehaviorTests(unittest.TestCase):
             def compile_source(source,name,fixture=False):
                 obj=output/(name+'.obj')
                 result=subprocess.run([sys.executable,str(ROOT/'tools/compile.py'),str(source),'-o',str(obj),'--vc6-root',str(compiler),
-                    '--profile','vc6_o2_mt','--include',str(ROOT/'src/krusty2'),'--include',str(ROOT/'src/reconstructed'),*(['--extra','/Od'] if fixture else [])],
+                    '--profile','vc6_o2_mt','--include',str(ROOT/'src/krusty2'),*(['--extra','/Od'] if fixture else [])],
                     cwd=ROOT,capture_output=True,text=True,encoding='latin1',env={**os.environ,'PYTHONPATH':str(ROOT)})
                 self.assertEqual(result.returncode,0,result.stdout+result.stderr)
                 return obj,CoffObject(obj)
@@ -104,7 +104,7 @@ class ControlHitTestBehaviorTests(unittest.TestCase):
                 start=text.index(signature);end=text.index('{',start)+1;depth=1
                 while depth:depth+=(text[end]=='{')-(text[end]=='}');end+=1
                 return text[start:end]
-            ui=(ROOT/'src/reconstructed/gameui.cpp').read_text();tg=(ROOT/'src/reconstructed/Tgafile.cpp').read_text()
+            ui=(ROOT/'src/krusty2/gameui.cpp').read_text();tg=(ROOT/'src/krusty2/Tgafile.cpp').read_text()
             helper_file=output/'helpers.cpp'
             helper_file.write_text('#include "GameUi.h"\n#include "Tgafile.h"\n'
                 'class ActualControl:public UIControl {public:TextureMap* Query(int);};\n'
@@ -115,7 +115,7 @@ class ControlHitTestBehaviorTests(unittest.TestCase):
                 extract(tg,'int PixelFormatBytesPerPixel(').replace('PixelFormatBytesPerPixel','ActualBytesPerPixel')+'\n')
             helper_path,helper=compile_source(helper_file,'helpers')
             gameui=aggregate
-            _,tgobj=compile_source(ROOT/'src/reconstructed/Tgafile.cpp','tgafile')
+            _,tgobj=compile_source(ROOT/'src/krusty2/Tgafile.cpp','tgafile')
             for original,renamed,va,size,obj,bindings in [
                 ('?GetStateTexture@UIControl@@UAEPAVTextureMap@@H@Z','?Query@ActualControl@@QAEPAVTextureMap@@H@Z',0x471fa0,36,gameui,'gameui'),
                 ('?GetStateTexture@UIMultiState@@UAEPAVTextureMap@@H@Z','?Query@ActualMulti@@QAEPAVTextureMap@@H@Z',0x478810,66,gameui,'gameui'),
@@ -123,8 +123,8 @@ class ControlHitTestBehaviorTests(unittest.TestCase):
                 ('?PixelFormatBytesPerPixel@@YAHH@Z','?ActualBytesPerPixel@@YAHH@Z',0x511970,78,tgobj,'Tgafile')]:
                 for compiled,symbol in ((obj,original),(helper,renamed)):
                     self.assertEqual(compiled.symbol_extent(compiled.find_symbol(symbol))[1],size)
-                    self.assertTrue(compare(image,compiled,symbol,va,size,ROOT/f'src/reconstructed/{bindings}.bindings.json')['strict_exact'])
-            self.assertTrue(compare(image,gameui,'?HitTest@UIControl@@UAEHUtagPOINT@@@Z',0x4709f0,122,ROOT/'src/reconstructed/gameui.bindings.json')['strict_exact'])
+                    self.assertTrue(compare(image,compiled,symbol,va,size,ROOT/f'src/krusty2/{bindings}.bindings.json')['strict_exact'])
+            self.assertTrue(compare(image,gameui,'?HitTest@UIControl@@UAEHUtagPOINT@@@Z',0x4709f0,122,ROOT/'src/krusty2/gameui.bindings.json')['strict_exact'])
             calls=[(i.address,i.op_str) for i in decoder.disasm(image.bytes_at_va(0x4709f0,122),0x4709f0) if i.mnemonic=='call']
             self.assertIn((0x470a50,'dword ptr [edx + 0x70]'),calls)
             layout=output/'layout.cpp'

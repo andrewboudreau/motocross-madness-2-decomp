@@ -13,17 +13,17 @@ from tools.run_calibration import CASES
 from test_collision_point_consumers import definition
 from test_eco_quadtree_connections import whole_object
 ROOT=Path(__file__).resolve().parents[1]
-SOURCES=('src/reconstructed/FollowRacer.cpp',)
+SOURCES=('src/krusty2/FollowRacer.cpp',)
 GROUPS={
- 'bike':('src/krusty2/vehicle/KrustyBike.cpp','#include "vehicle/KrustyBikeCore.h"\n#include "collision/CollisionObject.h"\n#include "Wrecker.h"\n',
+ 'bike':('src/krusty2/KrustyBike.cpp','#include "KrustyBikeCore.h"\n#include "CollisionObject.h"\n#include "Wrecker.h"\n',
          [('KrustyBike::IgnoreCollisionsWith','?IgnoreCollisionsWith@KrustyBike',0x496f90,981)]),
- 'collision':('src/krusty2/collision/CollisionObject.cpp','#include "collision/CollisionObject.h"\n#include "core/DebugAlloc.h"\n',
+ 'collision':('src/krusty2/CollisionObject.cpp','#include "CollisionObject.h"\n#include "core/DebugAlloc.h"\n',
               [('CollisionObject::AddIgnoredOwner','?AddIgnoredOwner@CollisionObject',0x439410,118)]),
- 'allocator':('src/reconstructed/MemTag.cpp','#include <malloc.h>\n#include <stdlib.h>\n#include <string.h>\n#include "MemTag.h"\n#include "DebugAlloc.h"\nextern int g_UnclaimedBytes;\nvoid* DebugMemcpy(void*,const void*,unsigned int,const char*,int);\n',
+ 'allocator':('src/krusty2/MemTag.cpp','#include <malloc.h>\n#include <stdlib.h>\n#include <string.h>\n#include "MemTag.h"\n#include "DebugAlloc.h"\nextern int g_UnclaimedBytes;\nvoid* DebugMemcpy(void*,const void*,unsigned int,const char*,int);\n',
               [('DebugRealloc','?DebugRealloc@@',0x4a2ec0,256),('DebugMemcpy','?DebugMemcpy@@',0x4a3120,35)]),
- 'announce':(SOURCES[0],'#include "BikeRace.h"\n#include "TrackGame.h"\n#include "vehicle/KrustyBikeCore.h"\n',
+ 'announce':(SOURCES[0],'#include "BikeRace.h"\n#include "TrackGame.h"\n#include "KrustyBikeCore.h"\n',
              [('TrackGameViewOwner::AnnounceFollowedRacer','?AnnounceFollowedRacer@',0x4a9f90,113)]),
- 'iterator':('src/reconstructed/bikerace.cpp','#include "BikeRaceCore.h"\n#include "TrackGame.h"\n#include "RaceMode.h"\n',
+ 'iterator':('src/krusty2/bikerace.cpp','#include "BikeRaceCore.h"\n#include "TrackGame.h"\n#include "RaceMode.h"\n',
              [('BikeRace::NextBike','?NextBike@BikeRace',0x4204e0,162)])}
 
 @unittest.skipUnless(os.name=='nt' and os.environ.get('VC6_ROOT') and os.environ.get('MCM2_EXE'),'requires native VC6 and private retail')
@@ -80,7 +80,7 @@ class FollowedRacerCollisionTests(unittest.TestCase):
   with tempfile.TemporaryDirectory(prefix='mcm2-follow-collisions-')as temp:
    out=Path(temp);objects={};links=[]
    def compile(source,label):
-    path=out/(label+'.obj');r=subprocess.run([sys.executable,str(Path.cwd()/'tools/compile.py'),str(source),'-o',str(path),'--vc6-root',os.environ['VC6_ROOT'],'--profile','vc6_o2_mt','--include',str(ROOT/'src/krusty2'),'--include',str(ROOT/'src/reconstructed')],capture_output=True,text=True,encoding='latin1',env={**os.environ,'PYTHONPATH':str(Path.cwd())})
+    path=out/(label+'.obj');r=subprocess.run([sys.executable,str(Path.cwd()/'tools/compile.py'),str(source),'-o',str(path),'--vc6-root',os.environ['VC6_ROOT'],'--profile','vc6_o2_mt','--include',str(ROOT/'src/krusty2')],capture_output=True,text=True,encoding='latin1',env={**os.environ,'PYTHONPATH':str(Path.cwd())})
     self.assertEqual(r.returncode,0,r.stdout+r.stderr);return path,CoffObject(path)
    for i,source in enumerate(SOURCES):
     _,obj=compile(ROOT/source,'caller'+str(i));objects[source]=obj;rows=whole_object(obj,())

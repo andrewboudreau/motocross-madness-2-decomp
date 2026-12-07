@@ -65,7 +65,7 @@ class ProfileDisplaysBehaviorTests(unittest.TestCase):
             objects = []
             # The body lives in PCGame.cpp; link a validation unit holding only it.
             unit = output / 'PCGame.cpp'
-            unit.write_text(standalone_source(ROOT / 'src/reconstructed/PCGame.cpp', ['PCGame::ProfileDisplays'],
+            unit.write_text(standalone_source(ROOT / 'src/krusty2/PCGame.cpp', ['PCGame::ProfileDisplays'],
                 'extern "C" const Guid IID_IDirect3DHALDevice;\n'
                 'void FillPixelFormat(int format, void* pixelFormat);\n'
                 # The unit's own winbase.h value (it declares its imports itself).
@@ -110,7 +110,7 @@ class ProfileDisplaysBehaviorTests(unittest.TestCase):
                     cleanup = relocated(action.section_number, action.value + 18)
                     self.assertEqual(cleanup.name, '??3@YAXPAXPBDH@Z')
                     report = compare(image, candidate, SYMBOL, 0x4c0d10, 1790,
-                                     ROOT / 'src/reconstructed/PCGame.bindings.json')
+                                     ROOT / 'src/krusty2/PCGame.bindings.json')
                     self.assertEqual(report['strict_match']['matching_positions'], 1776)
             patch_file = output / 'calls.bin'
             patch_file.write_bytes(b''.join(patches))

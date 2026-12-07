@@ -4,10 +4,10 @@
 #include <stdio.h>
 #include <string.h>
 #include <stddef.h>
-#include "collision/CollisionPoint.h"
-#include "math/Vec3.h"
-#include "../../src/reconstructed/Matrix4.h"
-#include "core/SoultreeObject.h"
+#include "CollisionPoint.h"
+#include "Vec3.h"
+#include "../../src/krusty2/Matrix4.h"
+#include "SoultreeObject.h"
 
 float Vec3DotCall(const Vec3*, const Vec3*);
 void UpdateCollisionPointWorldPositions(int, CollisionPoint**);

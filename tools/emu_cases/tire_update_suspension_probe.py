@@ -1,6 +1,6 @@
 """Tire::UpdateSuspensionProbe 0x00514550 (tools/emu_diff.py case).
 
-The linked body is canonical src/krusty2/tire/Tire.cpp (the VehicleWheel shim jumps to it).
+The linked body is canonical src/krusty2/Tire.cpp (the VehicleWheel shim jumps to it).
 The 0x2c0-byte tire is random floats; the pointers come from the retail body: +0x1bc scene
 node, +0x1c0 owner record (first member a node; null in about half the runs, which selects the
 a6/a7/a8 axes), +0x58/+0x5c the contact flag and bounds record (scale, box pointer, normal),
@@ -21,7 +21,7 @@ import struct
 
 RETAIL_VA = 0x00514550
 SYMBOL = '?UpdateSuspensionProbe@Tire@@QAEXPAVTerrain@@PBUCollisionVec3@@MMM11PAVTireNode@@@Z'
-SOURCE = 'src/krusty2/tire/Tire.cpp'
+SOURCE = 'src/krusty2/Tire.cpp'
 # File-static axis constants (Tire.bindings.json); retail builds them at start-up (.bss).
 AXES = {'_kVec3ZAxis': (0x0068a3c0, (0.0, 0.0, 1.0)), '_kVec3Zero': (0x0068a3d0, (0.0, 0.0, 0.0)),
         '_kVec3XAxis': (0x0068a3e0, (1.0, 0.0, 0.0)), '_kVec3YAxis': (0x0068a3f0, (0.0, 1.0, 0.0))}

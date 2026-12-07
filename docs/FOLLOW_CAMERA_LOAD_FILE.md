@@ -1,7 +1,7 @@
 # FollowCamera camera-file loader
 
 `FollowCamera::LoadCameraFile` supplies the flyby camera resource path reached by
-`KrustyBikeCamera::SetupFlyby`. It is in [FollowCam.cpp](../src/reconstructed/FollowCam.cpp) (retail `FollowCam.cpp`), in retail
+`KrustyBikeCamera::SetupFlyby`. It is in [FollowCam.cpp](../src/krusty2/FollowCam.cpp) (retail `FollowCam.cpp`), in retail
 order, with a `// Not exact` status comment: its behavior has finite native
 evidence, but it is not byte-exact.
 

@@ -1,7 +1,7 @@
 # UI control default methods
 
 Seven missing definitions now have complete strict VC6 SP3 bodies in
-`src/reconstructed/UIControlDefaults.cpp`. Primary RTTI-bound vtables identify
+`src/krusty2/UIControlDefaults.cpp`. Primary RTTI-bound vtables identify
 each role independently; folded addresses alone do not establish identity.
 The grouping does not establish original translation-unit ownership.
 

@@ -4,7 +4,7 @@ Opens an "RS2" archive and appends its directory to the manager: grows the item 
 appends the archive (retail does so only in the grown-storage branch), then reads each
 entry (name size, name, offset, size) into a new ResourceItem and drops entries that
 MergeWithExisting folds into an existing one. The linked body is in
-src/reconstructed/ResourceManager.cpp.
+src/krusty2/ResourceManager.cpp.
 
 Every callee is replayed. Modelled: operator new 0x004a3010 (fresh 0xcd blocks), the
 ResourceItem constructor 0x004e8d70 (zeroed, fake vtable so Release is a logged slot
@@ -14,7 +14,7 @@ the entries; the case can cut it short at any read), _stricmp 0x00536070, Open 0
 IsValidFile 0x00460e70 and MergeWithExisting 0x004e8f40 (case-chosen results). new and
 DebugRealloc note size and line but not __FILE__ (the build's path differs from retail's).
 
-Manager layout (src/reconstructed/ResourceManager.h): +0x00 item capacity, +0x04 archive
+Manager layout (src/krusty2/ResourceManager.h): +0x00 item capacity, +0x04 archive
 capacity, +0x08 item count, +0x0c archive count, +0x10 archives, +0x14 items.
 """
 import random
@@ -22,7 +22,7 @@ import struct
 
 RETAIL_VA = 0x004e9030
 SYMBOL = '?AddArchive@ResourceManager@@QAEPAVFileStream@@PBDH@Z'
-SOURCE = 'src/reconstructed/ResourceManager.cpp'
+SOURCE = 'src/krusty2/ResourceManager.cpp'
 
 NEW, CTOR, ISVALID, OPEN, READ, STRICMP = 0x004a3010, 0x00460d10, 0x00460e70, 0x00460f50, 0x00461640, 0x00536070
 REALLOC, ITEM_CTOR, MERGE = 0x004a2ec0, 0x004e8d70, 0x004e8f40

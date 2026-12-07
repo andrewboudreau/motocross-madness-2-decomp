@@ -6,7 +6,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <new>
-#include "motion/Motnctrl.h"
+#include "Motnctrl.h"
 #include "core/DebugAlloc.h"
 
 extern "C" void __cdecl __CxxFrameHandler();
@@ -28,7 +28,7 @@ Vec3* Vec3SubtractCall(Vec3*,const Vec3*,const Vec3*) { ExitProcess(118);return 
 Vec3* Vec3ScaleCall(Vec3*,const Vec3*,float) { ExitProcess(119);return 0; }
 Vec3* Vec3AddCall(Vec3*,const Vec3*,const Vec3*) { ExitProcess(120);return 0; }
 // Imported by the aggregate's slot 7, outside the LoadVue call graph; the canonical
-// InterpolatePose (src/krusty2/motion/Motnctrl.cpp) owns the retail body.
+// InterpolatePose (src/krusty2/Motnctrl.cpp) owns the retail body.
 float Vec3DotCall(const Vec3*,const Vec3*) { ExitProcess(121);return 0; }
 void InterpolatePose(CharacterPose*,CharacterPose*,CharacterPose*,float) { ExitProcess(122); }
 struct Scenario { int frames, transforms, requested, mask, format, mode, truncate; };

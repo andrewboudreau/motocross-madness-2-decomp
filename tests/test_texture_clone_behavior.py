@@ -76,8 +76,7 @@ class TextureCloneBehaviorTests(unittest.TestCase):
             def compile_source(source, name, fixture=False):
                 obj = output / (name + '.obj')
                 result = subprocess.run([sys.executable, str(ROOT / 'tools/compile.py'), str(source), '-o', str(obj),
-                    '--vc6-root', str(compiler), '--profile', 'vc6_o2_mt', '--include', str(ROOT / 'src/krusty2'),
-                    '--include', str(ROOT / 'src/reconstructed'), *(['--extra', '/Od'] if fixture else [])],
+                    '--vc6-root', str(compiler), '--profile', 'vc6_o2_mt', '--include', str(ROOT / 'src/krusty2'), *(['--extra', '/Od'] if fixture else [])],
                     cwd=ROOT, capture_output=True, text=True, encoding='latin1', env={**os.environ, 'PYTHONPATH': str(ROOT)})
                 self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
                 return obj, CoffObject(obj)
@@ -85,14 +84,14 @@ class TextureCloneBehaviorTests(unittest.TestCase):
             # Clone lives in PCTexMap.cpp (retail PCTexMap.cpp); the candidate is a
             # validation unit holding only it, the aggregate the canonical unit.
             unit = output / 'PCTexMap.cpp'
-            unit.write_text(standalone_source(ROOT / 'src/reconstructed/PCTexMap.cpp', ['PCTextureMap::Clone']),
+            unit.write_text(standalone_source(ROOT / 'src/krusty2/PCTexMap.cpp', ['PCTextureMap::Clone']),
                             encoding='latin-1')
             candidate_path, candidate = compile_source(unit, 'candidate')
             fixture_path, _ = compile_source(ROOT / 'tests/fixtures/texture_clone_compare.cpp', 'fixture', True)
-            _, aggregate = compile_source(ROOT / 'src/reconstructed/PCTexMap.cpp', 'aggregate')
+            _, aggregate = compile_source(ROOT / 'src/krusty2/PCTexMap.cpp', 'aggregate')
             # Private validation compiles the complete current canonical helper body;
             # the generated name avoids a collision with its observing callback.
-            canonical = (ROOT / 'src/reconstructed/Tgafile.cpp').read_text()
+            canonical = (ROOT / 'src/krusty2/Tgafile.cpp').read_text()
             start = canonical.index('int PixelFormatBytesPerPixel(')
             end, depth = canonical.index('{', start) + 1, 1
             while depth:
@@ -111,7 +110,7 @@ class TextureCloneBehaviorTests(unittest.TestCase):
             self.assertEqual({s.name for s in candidate.symbols if s.storage_class == 2 and s.section_number == 0}, IMPORTS)
             self.assertFalse(any(s.name.startswith('.CRT') for s in candidate.sections))
             for coff in (candidate, aggregate):
-                report = compare(image, coff, SYMBOL, 0x4c71c0, 600, ROOT / 'src/reconstructed/PCTexMap.bindings.json')
+                report = compare(image, coff, SYMBOL, 0x4c71c0, 600, ROOT / 'src/krusty2/PCTexMap.bindings.json')
                 self.assertFalse(report['strict_exact'])
                 self.assertEqual(report['strict_match']['matching_positions'], 333)
 
@@ -175,7 +174,7 @@ class TextureCloneBehaviorTests(unittest.TestCase):
                 ('ManagedTexture', '??0ManagedTexture@@QAE@PAVTextureMapManager@@@Z', '??1ManagedTexture@@UAE@XZ',
                  '??_GManagedTexture@@UAEPAXI@Z', 0x558430, 0x510500, 123, 0x5105a0, 110, 0x510580),
             ]:
-                _, provider = compile_source(ROOT / f'src/reconstructed/{owner}.cpp', owner)
+                _, provider = compile_source(ROOT / f'src/krusty2/{owner}.cpp', owner)
                 self.assertEqual(struct.unpack('<I', image.bytes_at_va(table, 4))[0], wrapper_va)
                 cls = constructor[len('??0'):constructor.index('@@')]  # owner is the unit's file stem
                 provider_table = provider.find_symbol(f'??_7{cls}@@6B@')
@@ -193,7 +192,7 @@ class TextureCloneBehaviorTests(unittest.TestCase):
                 for name, va, size in [(constructor, ctor_va, ctor_size), (destructor, dtor_va, dtor_size), (wrapper, wrapper_va, 30)]:
                     self.assertEqual(provider.symbol_extent(provider.find_symbol(name))[1], size)
                     self.assertTrue(compare(image, provider, name, va, size,
-                        ROOT / f'src/reconstructed/{owner}.bindings.json')['strict_exact'])
+                        ROOT / f'src/krusty2/{owner}.bindings.json')['strict_exact'])
             patch_file = output / 'calls.bin'
             patch_file.write_bytes(b''.join(patches))
             executable = output / 'clone.exe'

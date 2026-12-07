@@ -4,7 +4,7 @@ RTTI: `PCTextureMap : TextureMap : BaseObject` (vtable `0x00555fec`).
 `TextureMap`'s vtable (`0x00558354`) leaves slots 4–20 pure (`_purecall`);
 PCTextureMap overrides 18 slots. Its code sits among `PCTexMap.cpp`'s
 literals; TextureMap's sits among `Texmap.cpp`'s. Canonical source:
-`src/reconstructed/PCTextureMap.h` / `PCTexMap.cpp`. Names are
+`src/krusty2/PCTextureMap.h` / `PCTexMap.cpp`. Names are
 provisional.
 
 The texture wraps two DirectDraw 7-style surfaces (`DirectDrawSurface`,
@@ -154,7 +154,7 @@ Also exact:
 
 ## TextureMap
 
-`src/reconstructed/TextureMap.h` / `Texmap.cpp` (Texmap.cpp's
+`src/krusty2/TextureMap.h` / `Texmap.cpp` (Texmap.cpp's
 literals). Exact (13 calibration cases): the eight kVec3 `$E`
 (`0x0050a3a0..0x0050a4db`, statics at `0x0068a330`) and
 - the constructor `0x0050a4e0` (manager at +0x10, registered through

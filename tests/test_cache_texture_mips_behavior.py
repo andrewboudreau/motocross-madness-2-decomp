@@ -72,15 +72,14 @@ class CacheTextureMipsBehaviorTests(unittest.TestCase):
             def compile_source(source, name, fixture=False):
                 obj = output / (name + '.obj')
                 result = subprocess.run([sys.executable, str(ROOT / 'tools/compile.py'), str(source), '-o', str(obj),
-                    '--vc6-root', str(compiler), '--profile', 'vc6_o2_mt', '--include', str(ROOT / 'src/krusty2'),
-                    '--include', str(ROOT / 'src/reconstructed'), *(['--extra', '/Od'] if fixture else [])],
+                    '--vc6-root', str(compiler), '--profile', 'vc6_o2_mt', '--include', str(ROOT / 'src/krusty2'), *(['--extra', '/Od'] if fixture else [])],
                     cwd=ROOT, capture_output=True, text=True, encoding='latin1', env={**os.environ, 'PYTHONPATH': str(ROOT)})
                 self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
                 return obj, CoffObject(obj)
 
             # The body lives in CacheTexture.cpp; link a validation unit holding only it.
             unit = output / 'CacheTexture.cpp'
-            unit.write_text(standalone_source(ROOT / 'src/reconstructed/CacheTexture.cpp', ['CacheTexture::CopyMipLevels']),
+            unit.write_text(standalone_source(ROOT / 'src/krusty2/CacheTexture.cpp', ['CacheTexture::CopyMipLevels']),
                             encoding='latin-1')
             candidate_path, candidate = compile_source(unit, 'candidate')
             fixture_path, _ = compile_source(ROOT / 'tests/fixtures/cache_texture_mips_compare.cpp', 'fixture', True)
@@ -89,13 +88,13 @@ class CacheTextureMipsBehaviorTests(unittest.TestCase):
             self.assertEqual({s.name for s in candidate.symbols if s.storage_class == 2 and s.section_number == 0},
                 {'?UpdatePageCoords@ManagedTexture@@QAEXH@Z', '?g_TrackGame@@3PAVTrackGame@@A', '__ftol', '__fltused'})
             self.assertFalse(any(s.name.startswith(('.CRT', '.text$x', '.xdata')) for s in candidate.sections))
-            report = compare(image, candidate, SYMBOL, 0x5102d0, 558, ROOT / 'src/reconstructed/CacheTexture.bindings.json')
+            report = compare(image, candidate, SYMBOL, 0x5102d0, 558, ROOT / 'src/krusty2/CacheTexture.bindings.json')
             self.assertFalse(report['strict_exact'])
             self.assertEqual(report['strict_match']['matching_positions'], 466)
             # The complete canonical helper body is compiled on an empty
             # derived view solely to give the observing callback a distinct
             # symbol. Its full emitted code/relocations must still be strict.
-            canonical = (ROOT / 'src/reconstructed/ManagedTexture.cpp').read_text()
+            canonical = (ROOT / 'src/krusty2/ManagedTexture.cpp').read_text()
             start = canonical.index('void ManagedTexture::UpdatePageCoords(')
             end, depth = canonical.index('{', start) + 1, 1
             while depth:
@@ -108,14 +107,14 @@ class CacheTextureMipsBehaviorTests(unittest.TestCase):
             helper_path, helper = compile_source(helper_file, 'helper')
             helper_symbol = '?UpdatePageCoords@ActualManagedTexture@@QAEXH@Z'
             helper_binding = output / 'helper.bindings.json'
-            binding = json.loads((ROOT / 'src/reconstructed/ManagedTexture.bindings.json').read_text())
+            binding = json.loads((ROOT / 'src/krusty2/ManagedTexture.bindings.json').read_text())
             binding[helper_symbol] = '0x00510610'
             helper_binding.write_text(json.dumps(binding))
             self.assertEqual(helper.symbol_extent(helper.find_symbol(helper_symbol))[1], 85)
             self.assertTrue(compare(image, helper, helper_symbol, 0x510610, 85, helper_binding)['strict_exact'])
-            _, managed = compile_source(ROOT / 'src/reconstructed/ManagedTexture.cpp', 'managed')
-            _, pc = compile_source(ROOT / 'src/reconstructed/PCTexMap.cpp', 'pc')
-            _, cache = compile_source(ROOT / 'src/reconstructed/CacheTexture.cpp', 'cache')
+            _, managed = compile_source(ROOT / 'src/krusty2/ManagedTexture.cpp', 'managed')
+            _, pc = compile_source(ROOT / 'src/krusty2/PCTexMap.cpp', 'pc')
+            _, cache = compile_source(ROOT / 'src/krusty2/CacheTexture.cpp', 'cache')
             for provider, name, va, size, owner in [
                 (managed, '?UpdatePageCoords@ManagedTexture@@QAEXH@Z', 0x510610, 85, 'ManagedTexture'),
                 (pc, '?Upload@PCTextureMap@@UAEHPAUWin32Rect@@H@Z', 0x4c7640, 385, 'PCTexMap'),
@@ -124,7 +123,7 @@ class CacheTextureMipsBehaviorTests(unittest.TestCase):
             ]:
                 self.assertEqual(provider.symbol_extent(provider.find_symbol(name))[1], size)
                 self.assertTrue(compare(image, provider, name, va, size,
-                    ROOT / f'src/reconstructed/{owner}.bindings.json')['strict_exact'])
+                    ROOT / f'src/krusty2/{owner}.bindings.json')['strict_exact'])
             patch_file = output / 'calls.bin'
             patch_file.write_bytes(b''.join(patches))
             executable = output / 'mips.exe'

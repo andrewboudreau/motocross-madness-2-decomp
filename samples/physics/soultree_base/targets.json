@@ -1,132 +1,132 @@
 [
  {
   "class": "SoultreePhysicsBaseObject",
-  "source": "../../../src/reconstructed/SoultreePhysicsMethods.cpp",
+  "source": "../../../src/krusty2/SoultreePhysicsMethods.cpp",
   "candidate_symbol_contains": "ShouldRefreshContacts@SoultreePhysicsBaseObject",
   "target_va": "0x004aa150",
   "target_size": 14,
   "expect": "exact",
   "notes": "exact under vc6_o2_ml (no /G6)",
-  "bindings": "../../../src/reconstructed/SoultreePhysicsMethods.bindings.json"
+  "bindings": "../../../src/krusty2/SoultreePhysicsMethods.bindings.json"
  },
  {
   "class": "SoultreePhysicsBaseObject",
-  "source": "../../../src/reconstructed/SoultreeDrag.cpp",
+  "source": "../../../src/krusty2/SoultreeDrag.cpp",
   "candidate_symbol_contains": "ApplyDrag@SoultreePhysicsBaseObject",
   "target_va": "0x0040b410",
   "target_size": 432,
   "expect": "exact",
-  "notes": "Exact complete 432-byte body in src/reconstructed/SoultreeDrag.cpp. FastSqrt overwrites the working magnitude float (an earlier candidate discarded the root and used squared length). The magnitude is read through a scratchVector reference, the clamp is *speedBudget < charge, and the scaled branch builds its product in a named temporary copied to drag after the budget charge, so the fsub precedes the copy's z load as in retail (direct assignment 426/432, subtraction first 164/434). Native regression uses actual strict FastSqrt and covers FP modes, aliases, and progressive faults. See docs/SOULTREE_DRAG.md.",
-  "bindings": "../../../src/reconstructed/SoultreeDrag.bindings.json"
+  "notes": "Exact complete 432-byte body in src/krusty2/SoultreeDrag.cpp. FastSqrt overwrites the working magnitude float (an earlier candidate discarded the root and used squared length). The magnitude is read through a scratchVector reference, the clamp is *speedBudget < charge, and the scaled branch builds its product in a named temporary copied to drag after the budget charge, so the fsub precedes the copy's z load as in retail (direct assignment 426/432, subtraction first 164/434). Native regression uses actual strict FastSqrt and covers FP modes, aliases, and progressive faults. See docs/SOULTREE_DRAG.md.",
+  "bindings": "../../../src/krusty2/SoultreeDrag.bindings.json"
  },
  {
   "class": "SoultreePhysicsBaseObject",
-  "source": "../../../src/reconstructed/SoultreePhysicsMethods.cpp",
+  "source": "../../../src/krusty2/SoultreePhysicsMethods.cpp",
   "candidate_symbol_contains": "IsAtBaseWeight@SoultreePhysicsBaseObject",
   "target_va": "0x0040b5c0",
   "target_size": 28,
   "expect": "exact",
   "notes": "exact under vc6_o2_ml (no /G6)",
-  "bindings": "../../../src/reconstructed/SoultreePhysicsMethods.bindings.json"
+  "bindings": "../../../src/krusty2/SoultreePhysicsMethods.bindings.json"
  },
  {
   "class": "SoultreePhysicsBaseObject",
-  "source": "../../../src/reconstructed/SoultreePhysicsMethods.cpp",
+  "source": "../../../src/krusty2/SoultreePhysicsMethods.cpp",
   "candidate_symbol_contains": "ClassifyOutOfBounds@SoultreePhysicsBaseObject",
   "target_va": "0x00507920",
   "target_size": 5,
   "expect": "exact",
   "notes": "exact under vc6_o2_ml (no /G6)",
-  "bindings": "../../../src/reconstructed/SoultreePhysicsMethods.bindings.json"
+  "bindings": "../../../src/krusty2/SoultreePhysicsMethods.bindings.json"
  },
  {
   "class": "SoultreePhysicsBaseObject",
-  "source": "../../../src/reconstructed/SoultreePhysicsMethods.cpp",
+  "source": "../../../src/krusty2/SoultreePhysicsMethods.cpp",
   "candidate_symbol_contains": "UpdateSlideEffect@SoultreePhysicsBaseObject",
   "target_va": "0x00464e80",
   "target_size": 3,
   "expect": "exact",
   "notes": "exact under vc6_o2_ml (no /G6)",
-  "bindings": "../../../src/reconstructed/SoultreePhysicsMethods.bindings.json"
+  "bindings": "../../../src/krusty2/SoultreePhysicsMethods.bindings.json"
  },
  {
   "class": "SoultreePhysicsBaseObject",
-  "source": "../../../src/reconstructed/SoultreePhysicsMethods.cpp",
+  "source": "../../../src/krusty2/SoultreePhysicsMethods.cpp",
   "candidate_symbol_contains": "ShouldUpdateShadowLight@SoultreePhysicsBaseObject",
   "target_va": "0x0040b5e0",
   "target_size": 24,
   "expect": "exact",
   "notes": "exact under vc6_o2_ml (no /G6)",
-  "bindings": "../../../src/reconstructed/SoultreePhysicsMethods.bindings.json"
+  "bindings": "../../../src/krusty2/SoultreePhysicsMethods.bindings.json"
  },
  {
   "class": "SoultreePhysicsBaseObject",
-  "source": "../../../src/reconstructed/SoultreePhysicsMethods.cpp",
+  "source": "../../../src/krusty2/SoultreePhysicsMethods.cpp",
   "candidate_symbol_contains": "ShouldEmitMovingEffects@SoultreePhysicsBaseObject",
   "target_va": "0x004aa160",
   "target_size": 38,
   "expect": "exact",
   "notes": "exact under vc6_o2_ml (no /G6)",
-  "bindings": "../../../src/reconstructed/SoultreePhysicsMethods.bindings.json"
+  "bindings": "../../../src/krusty2/SoultreePhysicsMethods.bindings.json"
  },
  {
   "class": "SoultreePhysicsBaseObject",
-  "source": "../../../src/reconstructed/SoultreePhysicsMethods.cpp",
+  "source": "../../../src/krusty2/SoultreePhysicsMethods.cpp",
   "candidate_symbol_contains": "ShouldRestartSteamEffect@SoultreePhysicsBaseObject",
   "target_va": "0x004aa190",
   "target_size": 3,
   "expect": "exact",
   "notes": "exact under vc6_o2_ml (no /G6)",
-  "bindings": "../../../src/reconstructed/SoultreePhysicsMethods.bindings.json"
+  "bindings": "../../../src/krusty2/SoultreePhysicsMethods.bindings.json"
  },
  {
   "class": "SoultreePhysicsBaseObject",
-  "source": "../../../src/reconstructed/SoultreePhysicsMethods.cpp",
+  "source": "../../../src/krusty2/SoultreePhysicsMethods.cpp",
   "candidate_symbol_contains": "OnPhysicsStep@SoultreePhysicsBaseObject",
   "target_va": "0x00464e90",
   "target_size": 1,
   "expect": "exact",
   "notes": "exact under vc6_o2_ml (no /G6)",
-  "bindings": "../../../src/reconstructed/SoultreePhysicsMethods.bindings.json"
+  "bindings": "../../../src/krusty2/SoultreePhysicsMethods.bindings.json"
  },
  {
   "class": "SoultreePhysicsBaseObject",
-  "source": "../../../src/reconstructed/SoultreePhysicsMethods.cpp",
+  "source": "../../../src/krusty2/SoultreePhysicsMethods.cpp",
   "candidate_symbol_contains": "EffectiveLoadWeight@SoultreePhysicsBaseObject",
   "target_va": "0x004aa1a0",
   "target_size": 28,
   "expect": "exact",
   "notes": "exact under vc6_o2_ml (no /G6)",
-  "bindings": "../../../src/reconstructed/SoultreePhysicsMethods.bindings.json"
+  "bindings": "../../../src/krusty2/SoultreePhysicsMethods.bindings.json"
  },
  {
   "class": "SoultreePhysicsBaseObject",
-  "source": "../../../src/reconstructed/SoultreePhysicsMethods.cpp",
+  "source": "../../../src/krusty2/SoultreePhysicsMethods.cpp",
   "candidate_symbol_contains": "LoadBodyAxes@SoultreePhysicsBaseObject",
   "target_va": "0x004aa1c0",
   "target_size": 25,
   "expect": "exact",
   "notes": "exact under vc6_o2_ml (no /G6)",
-  "bindings": "../../../src/reconstructed/SoultreePhysicsMethods.bindings.json"
+  "bindings": "../../../src/krusty2/SoultreePhysicsMethods.bindings.json"
  },
  {
   "class": "SoultreePhysicsBaseObject",
-  "source": "../../../src/reconstructed/SoultreePhysicsMethods.cpp",
+  "source": "../../../src/krusty2/SoultreePhysicsMethods.cpp",
   "candidate_symbol_contains": "StoreBodyAxes@SoultreePhysicsBaseObject",
   "target_va": "0x004aa1e0",
   "target_size": 37,
   "expect": "exact",
   "notes": "exact under vc6_o2_ml (no /G6)",
-  "bindings": "../../../src/reconstructed/SoultreePhysicsMethods.bindings.json"
+  "bindings": "../../../src/krusty2/SoultreePhysicsMethods.bindings.json"
  },
  {
   "class": "SoultreePhysicsBaseObject",
-  "source": "../../../src/reconstructed/SoultreePhysicsMethods.cpp",
+  "source": "../../../src/krusty2/SoultreePhysicsMethods.cpp",
   "candidate_symbol_contains": "ResetBodyOrientation@SoultreePhysicsBaseObject",
   "target_va": "0x004aa210",
   "target_size": 305,
   "expect": "exact",
-  "notes": "exact under vc6_o2_ml (wave 3: was 85.35%). Made it match: field_0x50 = field_0x34 is placed after the 0x4c/0x48 stores and before 0x54..0x5c. Promoted to src/reconstructed/SoultreePhysicsMethods.cpp; reads Math3D.h kVec3YAxis (retail: MSZoneInterface.cpp copy at 0x00685190).",
-  "bindings": "../../../src/reconstructed/SoultreePhysicsMethods.bindings.json"
+  "notes": "exact under vc6_o2_ml (wave 3: was 85.35%). Made it match: field_0x50 = field_0x34 is placed after the 0x4c/0x48 stores and before 0x54..0x5c. Promoted to src/krusty2/SoultreePhysicsMethods.cpp; reads Math3D.h kVec3YAxis (retail: MSZoneInterface.cpp copy at 0x00685190).",
+  "bindings": "../../../src/krusty2/SoultreePhysicsMethods.bindings.json"
  }
 ]

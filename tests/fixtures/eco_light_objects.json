@@ -4,443 +4,443 @@
     "?FindLightOfType@LightManager@@QAEPAVEcoLightEmitterView@@H@Z": "?FindLightOfType@LightManager@@QAEPAVLightEmitter@@H@Z"
   },
   "objects": [
-    "src/reconstructed/EcoSystem.cpp",
-    "src/reconstructed/LightEmitter.cpp",
-    "src/reconstructed/SceneManager.cpp",
-    "src/reconstructed/krustyui.cpp",
-    "src/reconstructed/QuarryStuntEvent.cpp",
-    "src/reconstructed/ArcadeObject.cpp",
-    "src/reconstructed/D3DIMSoultreeModifier.cpp"
+    "src/krusty2/EcoSystem.cpp",
+    "src/krusty2/LightEmitter.cpp",
+    "src/krusty2/SceneManager.cpp",
+    "src/krusty2/krustyui.cpp",
+    "src/krusty2/QuarryStuntEvent.cpp",
+    "src/krusty2/ArcadeObject.cpp",
+    "src/krusty2/D3DIMSoultreeModifier.cpp"
   ],
   "strict_cases": [
     {
-      "source": "src/reconstructed/LightEmitter.cpp",
+      "source": "src/krusty2/LightEmitter.cpp",
       "symbol": "_$E2",
       "va": "0x0049dd30",
       "size": 5
     },
     {
-      "source": "src/reconstructed/LightEmitter.cpp",
+      "source": "src/krusty2/LightEmitter.cpp",
       "symbol": "_$E1",
       "va": "0x0049dd40",
       "size": 60
     },
     {
-      "source": "src/reconstructed/LightEmitter.cpp",
+      "source": "src/krusty2/LightEmitter.cpp",
       "symbol": "_$E5",
       "va": "0x0049dd80",
       "size": 5
     },
     {
-      "source": "src/reconstructed/LightEmitter.cpp",
+      "source": "src/krusty2/LightEmitter.cpp",
       "symbol": "_$E4",
       "va": "0x0049dd90",
       "size": 60
     },
     {
-      "source": "src/reconstructed/LightEmitter.cpp",
+      "source": "src/krusty2/LightEmitter.cpp",
       "symbol": "_$E8",
       "va": "0x0049ddd0",
       "size": 5
     },
     {
-      "source": "src/reconstructed/LightEmitter.cpp",
+      "source": "src/krusty2/LightEmitter.cpp",
       "symbol": "_$E7",
       "va": "0x0049dde0",
       "size": 60
     },
     {
-      "source": "src/reconstructed/LightEmitter.cpp",
+      "source": "src/krusty2/LightEmitter.cpp",
       "symbol": "_$E11",
       "va": "0x0049de20",
       "size": 5
     },
     {
-      "source": "src/reconstructed/LightEmitter.cpp",
+      "source": "src/krusty2/LightEmitter.cpp",
       "symbol": "_$E10",
       "va": "0x0049de30",
       "size": 60
     },
     {
-      "source": "src/reconstructed/LightEmitter.cpp",
+      "source": "src/krusty2/LightEmitter.cpp",
       "symbol": "?SetRgbColor@UnknownLightEmitterTarget@@QAEXI@Z",
       "va": "0x0049de70",
       "size": 18
     },
     {
-      "source": "src/reconstructed/LightEmitter.cpp",
+      "source": "src/krusty2/LightEmitter.cpp",
       "symbol": "?SetPosition@UnknownLightEmitterTarget@@QAEXPBUVector3@@@Z",
       "va": "0x0049de90",
       "size": 29
     },
     {
-      "source": "src/reconstructed/LightEmitter.cpp",
+      "source": "src/krusty2/LightEmitter.cpp",
       "symbol": "??0LightEmitter@@QAE@H@Z",
       "va": "0x0049deb0",
       "size": 227
     },
     {
-      "source": "src/reconstructed/LightEmitter.cpp",
+      "source": "src/krusty2/LightEmitter.cpp",
       "symbol": "??_GLightEmitter@@UAEPAXI@Z",
       "va": "0x0049dfa0",
       "size": 30
     },
     {
-      "source": "src/reconstructed/LightEmitter.cpp",
+      "source": "src/krusty2/LightEmitter.cpp",
       "symbol": "??1LightEmitter@@UAE@XZ",
       "va": "0x0049dfc0",
       "size": 11
     },
     {
-      "source": "src/reconstructed/LightEmitter.cpp",
+      "source": "src/krusty2/LightEmitter.cpp",
       "symbol": "?PackedColor@LightEmitter@@QAEIXZ",
       "va": "0x0049dfd0",
       "size": 80
     },
     {
-      "source": "src/reconstructed/LightEmitter.cpp",
+      "source": "src/krusty2/LightEmitter.cpp",
       "symbol": "?SetColor@LightEmitter@@QAEXI@Z",
       "va": "0x0049e020",
       "size": 202
     },
     {
-      "source": "src/reconstructed/LightEmitter.cpp",
+      "source": "src/krusty2/LightEmitter.cpp",
       "symbol": "?SetRange@LightEmitter@@QAEXM@Z",
       "va": "0x0049e0f0",
       "size": 87
     },
     {
-      "source": "src/reconstructed/LightEmitter.cpp",
+      "source": "src/krusty2/LightEmitter.cpp",
       "symbol": "?SetPosition@LightEmitter@@QAEXPBUVector3@@@Z",
       "va": "0x0049e150",
       "size": 141
     },
     {
-      "source": "src/reconstructed/LightEmitter.cpp",
+      "source": "src/krusty2/LightEmitter.cpp",
       "symbol": "?SetDirection@LightEmitter@@QAEXPBUVector3@@@Z",
       "va": "0x0049e1e0",
       "size": 77
     },
     {
-      "source": "src/reconstructed/LightEmitter.cpp",
+      "source": "src/krusty2/LightEmitter.cpp",
       "symbol": "?Create@LightEmitter@@QAEPAV1@PAXHIPBUVector3@@1MHHPAVTextureMapManager@@PBDH@Z",
       "va": "0x0049e230",
       "size": 348
     },
     {
-      "source": "src/reconstructed/LightEmitter.cpp",
+      "source": "src/krusty2/LightEmitter.cpp",
       "symbol": "??0LightManager@@QAE@H@Z",
       "va": "0x0049e390",
       "size": 78
     },
     {
-      "source": "src/reconstructed/LightEmitter.cpp",
+      "source": "src/krusty2/LightEmitter.cpp",
       "symbol": "??_GLightManager@@UAEPAXI@Z",
       "va": "0x0049e3e0",
       "size": 30
     },
     {
-      "source": "src/reconstructed/LightEmitter.cpp",
+      "source": "src/krusty2/LightEmitter.cpp",
       "symbol": "??1LightManager@@UAE@XZ",
       "va": "0x0049e400",
       "size": 103
     },
     {
-      "source": "src/reconstructed/LightEmitter.cpp",
+      "source": "src/krusty2/LightEmitter.cpp",
       "symbol": "?AddLight@LightManager@@QAEXPAVLightEmitter@@@Z",
       "va": "0x0049e470",
       "size": 23
     },
     {
-      "source": "src/reconstructed/LightEmitter.cpp",
+      "source": "src/krusty2/LightEmitter.cpp",
       "symbol": "?MarkChanged@LightManager@@QAEXXZ",
       "va": "0x0049e490",
       "size": 7
     },
     {
-      "source": "src/reconstructed/LightEmitter.cpp",
+      "source": "src/krusty2/LightEmitter.cpp",
       "symbol": "??G@YA?AUVector3@@ABU0@@Z",
       "va": "0x0049f180",
       "size": 63
     },
     {
-      "source": "src/reconstructed/LightEmitter.cpp",
+      "source": "src/krusty2/LightEmitter.cpp",
       "symbol": "?FindLightOfType@LightManager@@QAEPAVLightEmitter@@H@Z",
       "va": "0x004a0190",
       "size": 52
     },
     {
-      "source": "src/reconstructed/EcoSystem.cpp",
+      "source": "src/krusty2/EcoSystem.cpp",
       "symbol": "??0VegetationDefinition@@QAE@XZ",
       "va": "0x00455de0",
       "size": 160
     },
     {
-      "source": "src/reconstructed/EcoSystem.cpp",
+      "source": "src/krusty2/EcoSystem.cpp",
       "symbol": "??1VegetationDefinition@@QAE@XZ",
       "va": "0x00455e80",
       "size": 195
     },
     {
-      "source": "src/reconstructed/EcoSystem.cpp",
+      "source": "src/krusty2/EcoSystem.cpp",
       "symbol": "?RandomParameter@VegetationDefinition@@QAEHXZ",
       "va": "0x00455f50",
       "size": 9
     },
     {
-      "source": "src/reconstructed/EcoSystem.cpp",
+      "source": "src/krusty2/EcoSystem.cpp",
       "symbol": "?ParameterForHeight@VegetationDefinition@@QAEHM@Z",
       "va": "0x00455f60",
       "size": 40
     },
     {
-      "source": "src/reconstructed/EcoSystem.cpp",
+      "source": "src/krusty2/EcoSystem.cpp",
       "symbol": "?HeightForParameter@VegetationDefinition@@QAEME@Z",
       "va": "0x00455f90",
       "size": 95
     },
     {
-      "source": "src/reconstructed/EcoSystem.cpp",
+      "source": "src/krusty2/EcoSystem.cpp",
       "symbol": "?RadiusForParameter@VegetationDefinition@@QAEME@Z",
       "va": "0x00455ff0",
       "size": 95
     },
     {
-      "source": "src/reconstructed/EcoSystem.cpp",
+      "source": "src/krusty2/EcoSystem.cpp",
       "symbol": "?LoadModel@VegetationDefinition@@QAEHPAVTextureMapManager@@H@Z",
       "va": "0x00456050",
       "size": 1522
     },
     {
-      "source": "src/reconstructed/EcoSystem.cpp",
+      "source": "src/krusty2/EcoSystem.cpp",
       "symbol": "??0Vegetation@@QAE@XZ",
       "va": "0x00456650",
       "size": 58
     },
     {
-      "source": "src/reconstructed/EcoSystem.cpp",
+      "source": "src/krusty2/EcoSystem.cpp",
       "symbol": "?ComputeSortKey@Vegetation@@UAEFXZ",
       "va": "0x00456690",
       "size": 141
     },
     {
-      "source": "src/reconstructed/EcoSystem.cpp",
+      "source": "src/krusty2/EcoSystem.cpp",
       "symbol": "?ComputeQuadTreeCode@Vegetation@@UAEIPAVQuadTree@@@Z",
       "va": "0x00456720",
       "size": 117
     },
     {
-      "source": "src/reconstructed/EcoSystem.cpp",
+      "source": "src/krusty2/EcoSystem.cpp",
       "symbol": "?PlaceQuantized@Vegetation@@QAEXPAVTextureMapManager@@EPBUEcoQuantizedPosition@@EE@Z",
       "va": "0x004567a0",
       "size": 53
     },
     {
-      "source": "src/reconstructed/EcoSystem.cpp",
+      "source": "src/krusty2/EcoSystem.cpp",
       "symbol": "?EvictGeometry@@YAHPAXH@Z",
       "va": "0x00456850",
       "size": 49
     },
     {
-      "source": "src/reconstructed/EcoSystem.cpp",
+      "source": "src/krusty2/EcoSystem.cpp",
       "symbol": "?SetBillboard@Vegetation@@QAEXHH@Z",
       "va": "0x00456a10",
       "size": 1512
     },
     {
-      "source": "src/reconstructed/EcoSystem.cpp",
+      "source": "src/krusty2/EcoSystem.cpp",
       "symbol": "?DrawGeometry@Vegetation@@QAEXPAVRenderTarget@@@Z",
       "va": "0x00457000",
       "size": 125
     },
     {
-      "source": "src/reconstructed/EcoSystem.cpp",
+      "source": "src/krusty2/EcoSystem.cpp",
       "symbol": "?GetCollisionCount@Vegetation@@QAEHXZ",
       "va": "0x00457080",
       "size": 22
     },
     {
-      "source": "src/reconstructed/EcoSystem.cpp",
+      "source": "src/krusty2/EcoSystem.cpp",
       "symbol": "?GetRadius@Vegetation@@QAEMXZ",
       "va": "0x00457230",
       "size": 24
     },
     {
-      "source": "src/reconstructed/EcoSystem.cpp",
+      "source": "src/krusty2/EcoSystem.cpp",
       "symbol": "??0EcoSystem@@QAE@H@Z",
       "va": "0x00457250",
       "size": 180
     },
     {
-      "source": "src/reconstructed/EcoSystem.cpp",
+      "source": "src/krusty2/EcoSystem.cpp",
       "symbol": "??_GEcoSystem@@UAEPAXI@Z",
       "va": "0x00457310",
       "size": 30
     },
     {
-      "source": "src/reconstructed/EcoSystem.cpp",
+      "source": "src/krusty2/EcoSystem.cpp",
       "symbol": "??1EcoSystem@@UAE@XZ",
       "va": "0x00457330",
       "size": 335
     },
     {
-      "source": "src/reconstructed/EcoSystem.cpp",
+      "source": "src/krusty2/EcoSystem.cpp",
       "symbol": "?WriteEsb@EcoSystem@@QAEHPBD@Z",
       "va": "0x004587b0",
       "size": 1516
     },
     {
-      "source": "src/reconstructed/EcoSystem.cpp",
+      "source": "src/krusty2/EcoSystem.cpp",
       "symbol": "?ReadEsb@EcoSystem@@QAEHPBDPAVFileStream@@@Z",
       "va": "0x00458f70",
       "size": 1351
     },
     {
-      "source": "src/reconstructed/EcoSystem.cpp",
+      "source": "src/krusty2/EcoSystem.cpp",
       "symbol": "?SetDetailLevel@EcoSystem@@QAEXH@Z",
       "va": "0x004594c0",
       "size": 13
     },
     {
-      "source": "src/reconstructed/EcoSystem.cpp",
+      "source": "src/krusty2/EcoSystem.cpp",
       "symbol": "?Create@EcoSystem@@QAEPAV1@PAXPAVTextureMapManager@@PAVTerrain@@PAVLightManager@@PADPAVFileStream@@HHH@Z",
       "va": "0x004594d0",
       "size": 859
     },
     {
-      "source": "src/reconstructed/EcoSystem.cpp",
+      "source": "src/krusty2/EcoSystem.cpp",
       "symbol": "?PlaceStoredObjects@EcoSystem@@QAEHXZ",
       "va": "0x004598d0",
       "size": 455
     },
     {
-      "source": "src/reconstructed/EcoSystem.cpp",
+      "source": "src/krusty2/EcoSystem.cpp",
       "symbol": "?LightingChanged@EcoSystem@@QAEXXZ",
       "va": "0x0045a9a0",
       "size": 300
     },
     {
-      "source": "src/reconstructed/EcoSystem.cpp",
+      "source": "src/krusty2/EcoSystem.cpp",
       "symbol": "?PrepareGeometry@EcoSystem@@UAEHXZ",
       "va": "0x0045aad0",
       "size": 771
     },
     {
-      "source": "src/reconstructed/EcoSystem.cpp",
+      "source": "src/krusty2/EcoSystem.cpp",
       "symbol": "?SetRenderStates@EcoSystem@@QAEXH@Z",
       "va": "0x0045ade0",
       "size": 629
     },
     {
-      "source": "src/reconstructed/EcoSystem.cpp",
+      "source": "src/krusty2/EcoSystem.cpp",
       "symbol": "?OnControlPress@EcoSystem@@UAEHPAUControlEvent@@PAUInputButtonState@@@Z",
       "va": "0x0045bfe0",
       "size": 84
     },
     {
-      "source": "src/reconstructed/EcoSystem.cpp",
+      "source": "src/krusty2/EcoSystem.cpp",
       "symbol": "?PreloadEcosystem@@YAHPAVTextureMapManager@@PADPAVFileStream@@H@Z",
       "va": "0x0045c040",
       "size": 1619
     },
     {
-      "source": "src/reconstructed/EcoSystem.cpp",
+      "source": "src/krusty2/EcoSystem.cpp",
       "symbol": "_$E1",
       "va": "0x00459840",
       "size": 60
     },
     {
-      "source": "src/reconstructed/EcoSystem.cpp",
+      "source": "src/krusty2/EcoSystem.cpp",
       "symbol": "_$E2",
       "va": "0x00459830",
       "size": 5
     },
     {
-      "source": "src/reconstructed/EcoSystem.cpp",
+      "source": "src/krusty2/EcoSystem.cpp",
       "symbol": "_$E4",
       "va": "0x00459890",
       "size": 60
     },
     {
-      "source": "src/reconstructed/EcoSystem.cpp",
+      "source": "src/krusty2/EcoSystem.cpp",
       "symbol": "_$E5",
       "va": "0x00459880",
       "size": 5
     },
     {
-      "source": "src/reconstructed/EcoSystem.cpp",
+      "source": "src/krusty2/EcoSystem.cpp",
       "symbol": "_$E7",
       "va": "0x00459ab0",
       "size": 60
     },
     {
-      "source": "src/reconstructed/EcoSystem.cpp",
+      "source": "src/krusty2/EcoSystem.cpp",
       "symbol": "_$E8",
       "va": "0x00459aa0",
       "size": 5
     },
     {
-      "source": "src/reconstructed/EcoSystem.cpp",
+      "source": "src/krusty2/EcoSystem.cpp",
       "symbol": "_$E10",
       "va": "0x00459b00",
       "size": 60
     },
     {
-      "source": "src/reconstructed/EcoSystem.cpp",
+      "source": "src/krusty2/EcoSystem.cpp",
       "symbol": "_$E11",
       "va": "0x00459af0",
       "size": 5
     },
     {
-      "source": "src/reconstructed/EcoSystem.cpp",
+      "source": "src/krusty2/EcoSystem.cpp",
       "symbol": "_$E13",
       "va": "0x00455db0",
       "size": 16
     },
     {
-      "source": "src/reconstructed/EcoSystem.cpp",
+      "source": "src/krusty2/EcoSystem.cpp",
       "symbol": "_$E14",
       "va": "0x00455da0",
       "size": 5
     },
     {
-      "source": "src/reconstructed/EcoSystem.cpp",
+      "source": "src/krusty2/EcoSystem.cpp",
       "symbol": "_$E16",
       "va": "0x00455dd0",
       "size": 16
     },
     {
-      "source": "src/reconstructed/EcoSystem.cpp",
+      "source": "src/krusty2/EcoSystem.cpp",
       "symbol": "_$E17",
       "va": "0x00455dc0",
       "size": 5
     },
     {
-      "source": "src/reconstructed/EcoSystem.cpp",
+      "source": "src/krusty2/EcoSystem.cpp",
       "symbol": "?Place@Vegetation@@QAEXPAVTextureMapManager@@EPBUVector3@@EE@Z",
       "va": "0x004567e0",
       "size": 112
     },
     {
-      "source": "src/reconstructed/EcoSystem.cpp",
+      "source": "src/krusty2/EcoSystem.cpp",
       "symbol": "?ReadCollisionObjects@EcoSystem@@QAEXPBDHPAVVegetationDefinition@@@Z",
       "va": "0x00458360",
       "size": 1101
     },
     {
-      "source": "src/reconstructed/EcoSystem.cpp",
+      "source": "src/krusty2/EcoSystem.cpp",
       "symbol": "?PlaceAuthoredObjects@EcoSystem@@QAEHXZ",
       "va": "0x00459b40",
       "size": 412
     },
     {
-      "source": "src/reconstructed/EcoSystem.cpp",
+      "source": "src/krusty2/EcoSystem.cpp",
       "symbol": "?WriteXorEncoded@@YAHPBEHHPAU_iobuf@@PAE@Z",
       "va": "0x0045c6a0",
       "size": 260
     },
     {
-      "source": "src/reconstructed/EcoSystem.cpp",
+      "source": "src/krusty2/EcoSystem.cpp",
       "symbol": "?ReadXorDecoded@@YAHPAEHHPAU_iobuf@@0@Z",
       "va": "0x0045c7b0",
       "size": 115

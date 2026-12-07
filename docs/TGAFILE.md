@@ -1,6 +1,6 @@
 # Tgafile.cpp format helpers
 
-`src/reconstructed/Tgafile.h` / `Tgafile.cpp`: the cdecl format helpers
+`src/krusty2/Tgafile.h` / `Tgafile.cpp`: the cdecl format helpers
 before Tgafile.cpp's literals (`0x00511b54`) and the TGA readers and writers
 after them (`0x00511d00`–`0x00512dd0`). PCTextureMap, TextureMap and PCGame
 call them. Names are provisional. File formats are the texture loader's

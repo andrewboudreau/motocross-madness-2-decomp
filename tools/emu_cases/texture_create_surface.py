@@ -5,7 +5,7 @@ down to `minimumSize`, grows the manager's scratch buffer for a converted mip ch
 reuses a shared 555/565 surface or creates one (CreateSystemSurface with a format
 fallback list, else IDirectDraw7::CreateSurface), sets the palette, converts `bits`
 into the locked surface, builds the mip levels and records the colour key or the
-render-state pairs. The linked body is in src/reconstructed/PCTexMap.cpp.
+render-state pairs. The linked body is in src/krusty2/PCTexMap.cpp.
 
 IsFormat4444Or8888 (0x00511ad0), FillPixelFormat (0x005119c0) and
 PixelFormatBytesPerPixel (0x00511970) are leaf functions without globals and run
@@ -21,7 +21,7 @@ data, so writes to them are compared. A mip-mapped 888 or 8888 texture gets no s
 (that branch has no IDirectDraw7::CreateSurface fallback) and both bodies call GetCaps
 through null, so mip-mapped cases use the five listed formats.
 
-Layout (src/reconstructed/PCTextureMap.h): +0x10 owner manager, +0x14/+0x18 size, +0x1c
+Layout (src/krusty2/PCTextureMap.h): +0x10 owner manager, +0x14/+0x18 size, +0x1c
 minimum mip size, +0x20 format, +0x24 mip count, +0x2c colour mapper, +0x3c average
 colour, +0x44 state pair count, +0x48 pairs, +0x70 system surface, +0x78 palette;
 g_TrackGame +0x0c display (+0x190 IDirectDraw7), +0x2d0 bladeRenderer, +0x2d5 bit 2
@@ -31,7 +31,7 @@ import struct
 
 RETAIL_VA = 0x004c69c0
 SYMBOL = '?CreateSurface@PCTextureMap@@'
-SOURCE = 'src/reconstructed/PCTexMap.cpp'
+SOURCE = 'src/krusty2/PCTexMap.cpp'
 IS_ALPHA, FILL_FORMAT, BYTES_PER_PIXEL = 0x00511ad0, 0x005119c0, 0x00511970
 CREATE_SYSTEM, GROW, CONVERT, AVERAGE, DUMP = 0x004c68e0, 0x00511370, 0x004d1d20, 0x004d24d0, 0x004c84e0
 TRACK_GAME, SHARED_MIP, SHARED, DUMP_LEVELS = 0x0056e26c, 0x0068a36c, 0x0068a394, 0x00689968

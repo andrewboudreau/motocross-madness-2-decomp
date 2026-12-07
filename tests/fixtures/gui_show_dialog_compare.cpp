@@ -4,8 +4,8 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include "../../src/reconstructed/GUIManagerCore.h"
-#include "../../src/reconstructed/RenderTarget.h"
+#include "../../src/krusty2/GUIManagerCore.h"
+#include "../../src/krusty2/RenderTarget.h"
 
 struct Scenario { int flags, parent, lookup, returns, wait, palette, mutate, seed; };
 struct Event {

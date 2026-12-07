@@ -1,12 +1,12 @@
 // Compile-only access-boundary layout checks in the caller's actual include view.
-#include "vehicle/KrustyBike.h"
-#include "../../src/reconstructed/Net.h"
+#include "KrustyBike.h"
+#include "../../src/krusty2/Net.h"
 #ifndef WIN32_LEAN_AND_MEAN
 #define WIN32_LEAN_AND_MEAN
 #endif
-#include "../../src/reconstructed/Recorder.h"
-#include "../../src/reconstructed/EventManager.h"
-#include "../../src/reconstructed/TrackGame.h"
+#include "../../src/krusty2/Recorder.h"
+#include "../../src/krusty2/EventManager.h"
+#include "../../src/krusty2/TrackGame.h"
 #include <stddef.h>
 #define CHECK(n,x) typedef char n[(x)?1:-1]
 CHECK(game_network,offsetof(TrackGame,network)==8);

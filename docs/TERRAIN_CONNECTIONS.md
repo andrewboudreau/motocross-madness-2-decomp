@@ -1,7 +1,7 @@
 # Terrain caller connections
 
 Three provisional method names now call the existing canonical Terrain
-definitions. Each caller includes `src/krusty2/broadphase/Terrain.h` and casts
+definitions. Each caller includes `src/krusty2/Terrain.h` and casts
 only at the evidenced call boundary; partial views and all other operations
 remain unchanged. No wrapper, replacement provider or alternate Terrain class
 was added.
@@ -92,7 +92,7 @@ test checks those fingerprints, all 18 actual imports, decoded retail call
 counts, stream layouts and the existing strict caller/provider cases.
 
 Read and Seek remain the already reviewed nonexact bodies, now in
-`src/reconstructed/FileStream.cpp`; Tell's complete 63-byte body is strict exact.
+`src/krusty2/FileStream.cpp`; Tell's complete 63-byte body is strict exact.
 The [stream differential test](FILESTREAM.md#functional-build-review) still
 passes 12,390 cases. This boundary change does not newly validate the complete
 terrain loader or claim a fully reconstructed stream hierarchy. The isolated

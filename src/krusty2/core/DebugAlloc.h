@@ -4,7 +4,7 @@
 #define DEBUG_ALLOC_H
 
 // malloc(size, file, line) with category accounting; the plain-array sibling of
-// operator new (same name as src/reconstructed/DebugAlloc.h).
+// operator new (same name as src/krusty2/DebugAlloc.h).
 void* DebugMalloc(unsigned int size, const char* file, int line);
 
 // free(ptr, file, line) with category accounting; the target of every explicit

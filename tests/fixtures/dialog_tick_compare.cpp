@@ -5,12 +5,12 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include "../../src/reconstructed/GameUi.h"
-#include "../../src/reconstructed/DialogProc.h"
-#include "../../src/reconstructed/DialogEventKind.h"
-#include "../../src/reconstructed/GUIManager.h"
-#include "../../src/reconstructed/InputDevice.h"
-#include "../../src/reconstructed/UIDialog.h"
+#include "../../src/krusty2/GameUi.h"
+#include "../../src/krusty2/DialogProc.h"
+#include "../../src/krusty2/DialogEventKind.h"
+#include "../../src/krusty2/GUIManager.h"
+#include "../../src/krusty2/InputDevice.h"
+#include "../../src/krusty2/UIDialog.h"
 
 extern "C" long __cdecl _ftol();
 typedef char dialog_size[sizeof(UIDialog)==0x7f58?1:-1];

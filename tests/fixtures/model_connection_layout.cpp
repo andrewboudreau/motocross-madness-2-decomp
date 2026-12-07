@@ -3,7 +3,7 @@
 
 // Compile the actual local motion view, not a copy of its declaration.
 #ifdef MOTION_VIEW
-#include "../../src/krusty2/motion/D3DIMSoultreeMotnctrl.cpp"
+#include "../../src/krusty2/D3DIMSoultreeMotnctrl.cpp"
 CHECK(model_size, sizeof(ModelObject) == 0x2d8);
 CHECK(texture_manager, offsetof(ModelObject, textureManager) == 0x240);
 CHECK(lod_count, offsetof(ModelObject, lodCount) == 0x274);
@@ -12,8 +12,8 @@ extern "C" int LocalModelSecondary() {
     return (int)static_cast<GameObject*>(reinterpret_cast<ModelObject*>(0x1000)) - 0x1000;
 }
 #else
-#include "../../src/reconstructed/CarProcedural.h"
-#include "../../src/reconstructed/D3DIMSoulTree.h"
+#include "../../src/krusty2/CarProcedural.h"
+#include "../../src/krusty2/D3DIMSoulTree.h"
 // CarProcedural's car model, through the member's own declared type.
 CHECK(model_size, sizeof(*((CarProcedural*)0)->carModel) == 0x2d8);
 CHECK(vector_size, sizeof(Vector3) == 12);

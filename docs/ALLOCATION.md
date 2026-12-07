@@ -92,7 +92,7 @@ all useful application structures.
 
 ### Fixed-size block allocator
 
-`src/reconstructed/BlockAllocator.cpp` reconstructs the fixed-size pool whose
+`src/krusty2/BlockAllocator.cpp` reconstructs the fixed-size pool whose
 retail bodies span `0x00423f70` through `0x0042413c`. The pooled source literal
 is `BlockAllocator.cpp`; the class name remains a strong source-supported
 inference rather than RTTI evidence because the class is nonpolymorphic. All
@@ -144,7 +144,7 @@ behaviors retained by the reconstruction, not recommended allocator semantics.
 
 ### Accounting unit (VC6 strict exact)
 
-`src/reconstructed/MemTag.cpp` (bindings `MemTag.bindings.json`) reconstructs
+`src/krusty2/MemTag.cpp` (bindings `MemTag.bindings.json`) reconstructs
 the whole unit `0x004a2ac0..0x004a3142` against `MemTag.h`
 and `DebugAlloc.h`; all 22 functions are strict exact under VC6 with every
 relocation resolved: the `.CRT$XCU` 183 initializer set for the static tracker

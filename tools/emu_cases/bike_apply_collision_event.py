@@ -29,7 +29,7 @@ import struct
 
 RETAIL_VA = 0x00405190
 SYMBOL = '?ApplyCollisionEvent@Bike@@UAEXHHPAX@Z'
-SOURCE = 'src/krusty2/vehicle/Bike.cpp'
+SOURCE = 'src/krusty2/Bike.cpp'
 FPCWS = (0x027f, 0x007f, 0x037f)
 
 KINDS = (100, 0x68, 0x65, 0, 1, 0x66, 0x6a, 0x69, 0x3e8, 0x3e9, 0x3ea, 0x2711, 2, 0x67, 0x3eb, 5000)

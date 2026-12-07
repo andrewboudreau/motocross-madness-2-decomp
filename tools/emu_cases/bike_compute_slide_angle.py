@@ -23,7 +23,7 @@ import math
 
 RETAIL_VA = 0x0040c000
 SYMBOL = '?ComputeSlideAngle@Bike@@UAEMM@Z'
-SOURCE = 'src/krusty2/vehicle/Bike.cpp'
+SOURCE = 'src/krusty2/Bike.cpp'
 PROBES = {0x0040c111: 'slip axis not unit', 0x0040c127: 'asin', 0x0040c1ae: 'below threshold',
           0x0040c250: 'drive slide set', 0x0040c2f5: 'lean dead band', 0x0040c313: 'decay (all wheels)',
           0x0040c375: 'decay (some wheels)', 0x0040c3de: 'slide returned'}

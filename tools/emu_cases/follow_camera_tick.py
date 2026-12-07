@@ -1,7 +1,7 @@
 """FollowCamera::Tick 0x00465c20, the follow camera's per-frame update (tools/emu_diff.py case).
 
-The candidate is in src/reconstructed/FollowCam.cpp. The camera block is random floats with
-the flags and states set from the case; offsets from src/reconstructed/FollowCamera.h, checked
+The candidate is in src/krusty2/FollowCam.cpp. The camera block is random floats with
+the flags and states set from the case; offsets from src/krusty2/FollowCamera.h, checked
 against the retail body: renderContext +0x18 (currentCamera +8), fieldOfView +0x16c, eye
 +0x170, min/max field of view +0x1dc/+0x1e0, FollowCamera fields +0x220..+0x304 (cameraState
 +0x244, savedCameraState +0x248, resumeState +0x250, targetFieldOfView +0x258, overrideActive
@@ -25,7 +25,7 @@ import struct
 
 RETAIL_VA = 0x00465c20
 SYMBOL = '?Tick@FollowCamera@@UAEHM@Z'
-SOURCE = 'src/reconstructed/FollowCam.cpp'
+SOURCE = 'src/krusty2/FollowCam.cpp'
 TRACK_GAME = 0x0056e26c
 FLT_MAX = 3.4028234663852886e38
 PROBES = {0x00465c69: 'place', 0x00465f3b: 'start blend', 0x0046607f: 'allocate eases',

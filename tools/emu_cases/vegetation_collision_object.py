@@ -1,6 +1,6 @@
 """Vegetation::GetCollisionObject 0x004570a0, the placed vegetation collision shape (tools/emu_diff.py case).
 
-The game links this body (src/reconstructed/EcoSystem.cpp) behind the BikeAI
+The game links this body (src/krusty2/EcoSystem.cpp) behind the BikeAI
 view GetObject@BikeAIVegetation. Random quantized positions, definitions and radius/height
 parameters on both sides of 0x80 (both arms of the retail helpers 0x00455ff0/0x00455f90, which
 run as retail code). Shape types 4 (sphere), 3 (capsule), 0 (hull; SetTransform 0x00435830 is
@@ -8,7 +8,7 @@ a stub that logs the 64-byte matrix it receives) and others.
 """
 RETAIL_VA = 0x004570a0
 SYMBOL = '?GetCollisionObject@Vegetation@@QAEPAVCollisionObject@@H@Z'
-SOURCE = 'src/reconstructed/EcoSystem.cpp'
+SOURCE = 'src/krusty2/EcoSystem.cpp'
 ECO = 0x0059aebc
 
 

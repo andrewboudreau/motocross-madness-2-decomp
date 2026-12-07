@@ -3,7 +3,7 @@
 `TrackGameViewOwner::PickFollowedRacer` selects the host's followed racer and
 sends the selection to the network and optional replay recorder. It is strict
 exact and lives in its unit,
-[FollowRacer.cpp](../src/reconstructed/FollowRacer.cpp), between `0x004a9d10`
+[FollowRacer.cpp](../src/krusty2/FollowRacer.cpp), between `0x004a9d10`
 and `0x004a9e80` as in retail. Original TU ownership and the semantic
 class/method names remain provisional.
 

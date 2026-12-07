@@ -7,7 +7,7 @@ RTTI `Palette8 : BaseObject` (vtable `0x00555aa4`), `FontTexture`
 (`0x0055298c`), `CharacterCell` (`0x00552994`) and `Rectangle2D`
 (`0x005577fc`). Names are provisional.
 
-- `bmpfile.cpp` (`src/reconstructed/bmpfile.cpp`): read, write, free and
+- `bmpfile.cpp` (`src/krusty2/bmpfile.cpp`): read, write, free and
   describe an 8-bit `.bmp` (`0x00424140`, `0x00424380`, `0x004245b0`,
   `0x004245f0`: `ReadBitmap`, `WriteBitmap`, `FreeBitmap` and
   `DescribeBitmap8`; EcoSystem.cpp's own declarations keep the address names). The file/info headers are pack(2) layouts inferred from
@@ -30,7 +30,7 @@ Exact: 32 calibration cases (4 + 4 + 17 + 7), including FontTexture's
 
 ## Font rectangle index storage
 
-`src/reconstructed/Rectangle2DState.cpp` supplies the four writable DWORDs
+`src/krusty2/Rectangle2DState.cpp` supplies the four writable DWORDs
 already declared in `Rectangle2D.h`. The zero-valued cell at `0x0057972c`
 lies in the zero-filled tail of the retail image's writable `.data` section;
 `0x00568468`, `0x0056846c` and `0x00568470` contain 1, 2 and 3. The new

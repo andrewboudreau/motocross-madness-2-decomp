@@ -4,9 +4,9 @@
 #include <string.h>
 #include <stddef.h>
 #include <float.h>
-#include "../../src/reconstructed/FollowCamera.h"
-#include "../../src/reconstructed/DebugAlloc.h"
-#include "../../src/reconstructed/MemTag.h"
+#include "../../src/krusty2/FollowCamera.h"
+#include "../../src/krusty2/DebugAlloc.h"
+#include "../../src/krusty2/MemTag.h"
 extern "C" __declspec(noreturn) void FixtureUnvisited() {
     puts("Unexpected unvisited method");
     ExitProcess(97);

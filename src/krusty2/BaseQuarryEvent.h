@@ -1,0 +1,116 @@
+#pragma once
+
+#include "GameObject.h"
+
+class AuralScape;
+class ChatOverlay;
+class EcoSystem;
+class InstrumentOverlay;
+class LightEmitter;
+class LightManager;
+class ParticleManager;
+struct TextureContext;
+class RadarOverlay;
+class RenderTarget;
+class Scene;
+class StatsOverlay;
+class TextQueueOverlay;
+class Terrain;
+class FileStream;
+class VisualCue;
+class Fog;
+class BikeRace;
+class KrustyBikeCamera;
+
+// Progress callback the events' initialisers take (EventManager passes the
+// cdecl 0x0045cb20).
+typedef void (*LoadProgressFn)(int* step);
+
+// RTTI: BaseQuarryEvent : GameObject (vtable 0x0055766c; 0xa4 bytes, the
+// size EventManager 0x0045cb70 allocates). QuarryStuntEvent.cpp
+// (D:\aardvark\VC\krusty2\QuarryStuntEvent.cpp, literal 0x00572154) holds
+// its code, 0x004de2a0..0x004e1fa7; reconstructed in QuarryStuntEvent.cpp.
+// TrackGame keeps these race-mode objects at +0x558..+0x568 (declared there
+// as TrackGameViewOwner). Member names are provisional; 0x004de3b0 is the
+// retail "BaseQuarryEvent::Create" (its MemTag strings).
+class BaseQuarryEvent : public GameObject {
+public:
+    explicit BaseQuarryEvent(int flags);
+    virtual ~BaseQuarryEvent();               // 0x004e1f10 (deleting wrapper 0x004de390)
+    virtual int Tick(float frameTime);
+    virtual int PrepareGeometry();            // the "Atmosphere" debug page
+    // `jmp GameObject slot 14` (folded with the same
+    // body of other classes).
+    virtual int Render3D();
+    virtual int OnActivate();                 // 0x00499af0 (folded with KrustyUI's)
+    virtual int OnControlPress(ControlEvent* event, InputButtonState* entry);
+    virtual int OnNetworkMessage(int type, void* data, int from, int to, int flags);
+    // Slots 27-35 are introduced here (NationalRace overrides 27, 29 and 30).
+    virtual int Create3DObjects(const TextureContext* textures); // creates the visual cue
+    virtual void UnknownVirtualSlot28();      // 0x00464e90 (shared empty body)
+    // Creates the instrument, chat, radar, stats and
+    // text-queue overlays; LoadEventObjects calls it (0x004df036).
+    virtual void CreateOverlays();
+    // Appends those overlays as children.
+    virtual void AttachOverlays();
+    // provisional names (31-33, 35), call-site role only: the bodies are shared stubs. The
+    // loader calls 35 under "3DObjects" before BikeRace, 31 under "Collision", 32 with the race
+    // view just after appending it, 33 with the local racer; 0 from 31 or 35 aborts the load.
+    virtual int CreateEventCollision();       // 0x00467ae0 (shared `return 1` body)
+    virtual void OnRaceViewAttached(int value); // 0x00464e80 (shared empty body)
+    virtual void CreateRacer3DObjects(int value);
+    virtual void UnknownVirtualSlot34(int a, int b, int c); // 0x004de580 (shared empty body)
+    virtual int PrepareEvent3DObjects();
+
+    // GameObject's slot 8, then loads the event; on failure it
+    // releases itself (slot 2) and returns 0, else returns this.
+    BaseQuarryEvent* Create(RenderTarget* target, LoadProgressFn progress);
+    // 0x004de590 (about 7.9 KB, Create's only callee that can fail): picks
+    // texture detail from the video memory, then creates the audio, camera,
+    // scene, quadtree, fog and sky, terrain, shadows, ecosystem, race and
+    // collision links (MemTagStack tags "Audio" .. "Collision"), calling
+    // `progress` between stages; not exact (QuarryStuntEvent.cpp).
+    int LoadEventObjects(LoadProgressFn progress);
+    // 0x004e04a0, 0x004e04e0, 0x004e04f0, 0x004e0560: memory estimates
+    // (bytes) 0x004de590 sums and compares against the free video memory:
+    // the terrain by its width, the cube, the model textures by the
+    // per-width counts from Scene::CountTextures, and the race's bikes.
+    int EstimateTerrainBytes(int width);
+    int EstimateCubeBytes();
+    int EstimateModelTextureBytes(int* counts);
+    int EstimateRaceBytes();
+    // Shows "<string id> <on/off>" (strings 0x1407/0x1408) in
+    // the text queue.
+    void ShowOnOffMessage(int id, int on);
+    void ResetClock();             // clears the clock
+
+    Scene* eventScene;
+    void* skyCube;                         // SkyCube
+    BikeRace* raceView;
+    VisualCue* visualCue;
+    KrustyBikeCamera* raceCamera;
+    Terrain* eventTerrain;                          // src/krusty2/Terrain.h
+    FileStream* terrainStream;        // opened on the env's terrain file and handed to the terrain loader; the destructor deletes it
+    EcoSystem* ecoSystem;
+    void* field_0x4c;
+    int loaded;                                 // 0 in the constructor, 1 when LoadEventObjects completes (no reader found here)
+    void* terrainShadow;                         // TerrainShadow
+    void* projectedShadow;                         // ProjectedShadow
+    StatsOverlay* statsOverlay;
+    RadarOverlay* radarOverlay;
+    ChatOverlay* chatOverlay;
+    InstrumentOverlay* instrumentOverlay;
+    TextQueueOverlay* textQueue;
+    float clockMinutes;                         // race clock, minutes
+    float clockSeconds;                         // race clock, seconds
+    ParticleManager* particleManager;
+    LightManager* lightManager;
+    LightEmitter* sunLight;                 // sun
+    LightEmitter* ambientLight;                 // ambient
+    Fog* eventFog;
+    unsigned char field_0x8c[0x94 - 0x8c];
+    GameObject* opaqueTextureGroup;             // textureManager CreateGroup(surface format) when texturesCached; the texture contexts' opaqueGroup
+    GameObject* alphaTextureGroup;              // CreateGroup(0x115c); the texture contexts' alphaGroup
+    AuralScape* auralScape;
+    int auralScapeListener;                           // AuralScape listener
+};

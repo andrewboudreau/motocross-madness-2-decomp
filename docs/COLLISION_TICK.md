@@ -1,6 +1,6 @@
 # Collision tick forwarding
 
-`src/reconstructed/CollisionObjectTick.cpp` supplies the missing
+`src/krusty2/CollisionObjectTick.cpp` supplies the missing
 `CollisionObject::Tick(float)` body. Authentic VC6 SP3 `/O2 /GR /GX /MT /Z7`
 emits all 13 bytes at retail `0x00499ae0` exactly after resolving its one call
 to `GameObject::Tick` (`0x004693d0`). No padding is substituted for function

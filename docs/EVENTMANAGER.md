@@ -3,7 +3,7 @@
 RTTI: `EventManager : GameObject : BaseObject` (vtable `0x0055259c`;
 0xd08 bytes, the size TrackGame slot 4 allocates). Its constructor
 `0x0045c9e0` writes the vtable. Canonical source is
-`src/reconstructed/EventManager.h` / `EventManager.cpp`. Names are
+`src/krusty2/EventManager.h` / `EventManager.cpp`. Names are
 provisional. Its `new` calls pass
 `D:\aardvark\VC\krusty2\EventManager.cpp` as `__FILE__` (`0x0056a940`),
 which confirms the original translation unit's name. The TU runs from
@@ -127,11 +127,11 @@ code unchanged.
 The race-mode objects are `BaseQuarryEvent`s. 0x0045cb70 stores a new
 `BaseQuarryEvent` at TrackGame+0x55c and a `NationalRace` (RTTI
 `NationalRace : BaseQuarryEvent`) at +0x564. Both are declared in
-`src/reconstructed/QuarryEvent.h`. Their views and targets are treated as
+`src/krusty2/QuarryEvent.h`. Their views and targets are treated as
 GameObjects.
 That is inference from their use (slots 4 and 5, the +0x25 flag bits), and
 it fits KrustyBike's primary base chain for the views. Their classes are not
-established; `src/reconstructed/RaceView.h` declares them.
+established; `src/krusty2/RaceView.h` declares them.
 
 The podium scene (exact since 2026-12-07):
 - `0x0045d480` (4247 bytes): the podium scene. It calls `0x0045cdc0(1)`,
@@ -189,7 +189,7 @@ fields NetworkInterface `0x004aced0` passes. KrustyUI sets the network
 object's +0x10 for type 0x101 (`DPSYS_HOST`). The DirectPlay system message
 constants are shared in `src/sdk/DirectPlayMessages.h`.
 The view's +0x38 and +0x3c are racers (`KrustyBike`, in
-`krusty2/vehicle/KrustyBikeCore.h`); TrackGame's 0xf8-byte racer records start at +0x215c, after their count.
+`krusty2/KrustyBikeCore.h`); TrackGame's 0xf8-byte racer records start at +0x215c, after their count.
 
 ## CreatePodiumScene: forms
 

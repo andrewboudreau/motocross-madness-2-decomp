@@ -7,10 +7,10 @@ D3DIMSoultreeShadow.cpp, are validated by the physics runner; see
 
 | Unit | Extent | Where |
 |---|---|---|
-| D3DIMSoultreeModifier.cpp | `0x00445240..0x0044545f` | `src/reconstructed/D3DIMSoultreeModifier.*` |
-| D3DIMSoultreeMotnctrl.cpp | `0x00445460..0x00446830` | `src/krusty2/motion/` |
-| D3DIMSoultreeShadow.cpp | `0x00446840..0x00447908` | `src/krusty2/shadow/` |
-| DebugOverlay.cpp | `0x00447920..0x00448559` | `src/reconstructed/DebugOverlay.*` |
+| D3DIMSoultreeModifier.cpp | `0x00445240..0x0044545f` | `src/krusty2/D3DIMSoultreeModifier.*` |
+| D3DIMSoultreeMotnctrl.cpp | `0x00445460..0x00446830` | `src/krusty2/D3DIMSoultreeMotnctrl.*` |
+| D3DIMSoultreeShadow.cpp | `0x00446840..0x00447908` | `src/krusty2/D3DIMSoultreeShadow.*` |
+| DebugOverlay.cpp | `0x00447920..0x00448559` | `src/krusty2/DebugOverlay.*` |
 
 **D3DIMSoultreeModifier.cpp.** Evidence: the `__FILE__` literal at
 `0x00568b24` (debug-allocator lines 26-80) and RTTI

@@ -7,7 +7,7 @@ through ReadXorDecoded (0x0045c7b0, retail code here) in 0x400-byte blocks, or t
 anything else is an fseek. The flag survives the chain walk only while `offset` differs from
 each outer stream's slice offset (+0x130).
 
-Layout (src/reconstructed/FileStream.h, offsets from the retail body): +0x01 key, +0x03 name
+Layout (src/krusty2/FileStream.h, offsets from the retail body): +0x01 key, +0x03 name
 key, +0x08 encoded, +0x0c key start offset, +0x10 header size, +0x14 FILE*, +0x1c inner stream,
 +0x124/+0x128 buffer position and end, +0x130 slice offset. Tell (0x00461600) runs as retail
 code. ftell (0x005365d6), fseek (0x00534eac), fclose (0x00534c3d) and fread (0x00534f65) are
@@ -22,7 +22,7 @@ import struct
 
 RETAIL_VA = 0x00461340
 SYMBOL = '?Seek@FileStream@@QAEHHHH@Z'
-SOURCE = 'src/reconstructed/FileStream.cpp'
+SOURCE = 'src/krusty2/FileStream.cpp'
 PROBES = {0x004613b1: 'seek to current', 0x00461408: 'decoded seek', 0x00461473: 'decoded reject',
           0x0046142a: 'rewind fseek', 0x00461448: 'rewind fails', 0x0046149d: 'decode to end',
           0x0046150c: 'decode skip', 0x00461584: 'decode short read', 0x00461594: 'plain seek',

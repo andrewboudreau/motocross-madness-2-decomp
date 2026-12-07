@@ -17,7 +17,7 @@ from tools.emu_cases.quadtree_insert import (
 
 RETAIL_VA = 0x004dcf20
 SYMBOL = '?Remove@QuadTree@@QAEXPAVQuadTreeObject@@I@Z'
-SOURCE = 'src/krusty2/broadphase/Quadtree.cpp'
+SOURCE = 'src/krusty2/Quadtree.cpp'
 PROBES = {0x004dd1b0: 'RemoveObject', 0x004dd0a0: 'node deleted'}
 
 

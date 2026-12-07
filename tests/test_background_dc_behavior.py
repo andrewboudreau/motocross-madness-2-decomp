@@ -14,7 +14,7 @@ from tools.unit_source import standalone_source
 ROOT=Path(__file__).resolve().parents[1]
 # GetDc lives in its original unit, BackgroundImage.cpp; the native oracle
 # links a validation unit holding only its definition and its two globals.
-CANONICAL='src/reconstructed/BackgroundImage.cpp'
+CANONICAL='src/krusty2/BackgroundImage.cpp'
 PRELUDE='#define Target() ((PCRenderTarget*)renderContext)\nint g_GetDcRegionIndex;\nCameraRect g_GetDcClipRect;\n'
 SYMBOL='?GetDc@BackgroundImage@@QAEHPAPAXPAUCameraRect@@HHPAH21@Z'
 GLOBALS={'?g_GetDcRegionIndex@@3HA':(0x5777a0,4),'?g_GetDcClipRect@@3UCameraRect@@A':(0x5777a8,16)}
@@ -55,7 +55,7 @@ class BackgroundDcBehaviorTests(unittest.TestCase):
             def compile_source(source,name,fixture=False):
                 obj=output/(name+'.obj')
                 result=subprocess.run([sys.executable,str(ROOT/'tools/compile.py'),str(source),'-o',str(obj),'--vc6-root',str(compiler),
-                    '--profile','vc6_o2_mt','--include',str(ROOT/'src/krusty2'),'--include',str(ROOT/'src/reconstructed'),*(['--extra','/Od'] if fixture else [])],
+                    '--profile','vc6_o2_mt','--include',str(ROOT/'src/krusty2'),*(['--extra','/Od'] if fixture else [])],
                     cwd=ROOT,capture_output=True,text=True,encoding='latin1',env={**os.environ,'PYTHONPATH':str(ROOT)})
                 self.assertEqual(result.returncode,0,result.stdout+result.stderr)
                 return obj,CoffObject(obj)
@@ -63,7 +63,7 @@ class BackgroundDcBehaviorTests(unittest.TestCase):
             candidate_path,candidate=compile_source(unit_file,'candidate')
             fixture_path,_=compile_source(ROOT/'tests/fixtures/background_dc_compare.cpp','fixture',True)
             self.assertEqual(candidate.symbol_extent(candidate.find_symbol(SYMBOL))[1],678)
-            report=compare(image,candidate,SYMBOL,0x4049d0,678,ROOT/'src/reconstructed/BackgroundImage.bindings.json')
+            report=compare(image,candidate,SYMBOL,0x4049d0,678,ROOT/'src/krusty2/BackgroundImage.bindings.json')
             self.assertFalse(report['strict_exact']);self.assertEqual(report['strict_match']['matching_positions'],115)
             self.assertEqual({s.name for s in candidate.symbols if s.storage_class==2 and s.section_number>0 and s.type==0x20},{SYMBOL})
             self.assertEqual({s.name for s in candidate.symbols if s.storage_class==2 and s.section_number==0},{s for s,_,_ in HELPERS})
@@ -79,17 +79,17 @@ class BackgroundDcBehaviorTests(unittest.TestCase):
                 start=text.index(signature);end=text.index('{',start)+1;depth=1
                 while depth:depth+=(text[end]=='{')-(text[end]=='}');end+=1
                 return text[start:end]
-            bg=(ROOT/'src/reconstructed/BackgroundImage.cpp').read_text();helper_file=output/'helpers.cpp'
+            bg=(ROOT/'src/krusty2/BackgroundImage.cpp').read_text();helper_file=output/'helpers.cpp'
             helper_file.write_text('#include "BackgroundImage.h"\n#define Target() ((PCRenderTarget*)renderContext)\n'+
                 '\n'.join(extract(bg,s) for s in ['void BackgroundImage::MarkRegionPending(', 'void BackgroundImage::SetRegionRect(', 'int BackgroundImage::ReleaseDc('])+'\n')
-            helper_path,helper=compile_source(helper_file,'helpers');_,canonical=compile_source(ROOT/'src/reconstructed/BackgroundImage.cpp','background')
+            helper_path,helper=compile_source(helper_file,'helpers');_,canonical=compile_source(ROOT/'src/krusty2/BackgroundImage.cpp','background')
             for symbol,va,size in HELPERS:
                 for obj in (canonical,helper):
                     self.assertEqual(obj.symbol_extent(obj.find_symbol(symbol))[1],size)
-                    self.assertTrue(compare(image,obj,symbol,va,size,ROOT/'src/reconstructed/BackgroundImage.bindings.json')['strict_exact'])
-            _,gameui=compile_source(ROOT/'src/reconstructed/gameui.cpp','gameui')
+                    self.assertTrue(compare(image,obj,symbol,va,size,ROOT/'src/krusty2/BackgroundImage.bindings.json')['strict_exact'])
+            _,gameui=compile_source(ROOT/'src/krusty2/gameui.cpp','gameui')
             caller='?BeginControlDraw@UIDialog@@QAEHPAPAXPAUCameraRect@@PAHPAVUIControl@@@Z'
-            self.assertTrue(compare(image,gameui,caller,0x46ed70,316,ROOT/'src/reconstructed/gameui.bindings.json')['strict_exact'])
+            self.assertTrue(compare(image,gameui,caller,0x46ed70,316,ROOT/'src/krusty2/gameui.bindings.json')['strict_exact'])
             calls=[(i.address,i.op_str) for i in decoder.disasm(image.bytes_at_va(0x46ed70,316),0x46ed70) if i.mnemonic=='call']
             self.assertIn((0x46edfa,'0x4049d0'),calls)
             s=gameui.find_symbol(caller);_,_,rs=gameui.symbol_extent(s)

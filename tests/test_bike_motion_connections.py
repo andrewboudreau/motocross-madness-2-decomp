@@ -19,8 +19,8 @@ from test_character_motion_connections import PROVIDERS as OLD_PROVIDERS, functi
 from test_vehicle_gearbox_connections import cases as gearbox_cases, fingerprint
 
 ROOT = Path(__file__).resolve().parents[1]
-CALLERS = ('src/krusty2/vehicle/KrustyBike.cpp',)
-MOTION = 'src/krusty2/motion/Motnctrl.cpp'
+CALLERS = ('src/krusty2/KrustyBike.cpp',)
+MOTION = 'src/krusty2/Motnctrl.cpp'
 PROVIDERS = (*OLD_PROVIDERS,
     ('void Character::ApplyFullPoseList(', '?ApplyFullPoseList@Character@@QAEXPAUMotionPoseList@@PBH@Z', 0x4a8ac0, 59),
     ('void Character::ApplyRestPose(', '?ApplyRestPose@Character@@QAEXXZ', 0x4a8b00, 15))
@@ -51,11 +51,11 @@ class BikeMotionConnectionsTests(unittest.TestCase):
         with tempfile.TemporaryDirectory(prefix='mcm2-bike-motion-') as directory:
             output = Path(directory)
             motion_source = output / 'motion_routes.cpp'
-            motion_source.write_text('#include <string.h>\n#include "motion/Motnctrl.h"\n'
+            motion_source.write_text('#include <string.h>\n#include "Motnctrl.h"\n'
                 'extern MotionManager* g_pMotionManager;\n' + '\n\n'.join(
                 function_text((ROOT / MOTION).read_text(), signature) for signature, _, _, _ in PROVIDERS))
             zero_source = output / 'bike_zero.cpp'
-            zero_source.write_text('#include "vehicle/KrustyBike.h"\n#include "math/Math3D.h"\n' +
+            zero_source.write_text('#include "KrustyBike.h"\n#include "Math3D.h"\n' +
                 function_text((ROOT / CALLERS[0]).read_text(), 'Vec3 KrustyBike::ComputeDriveTorque(') +
                 '\nextern "C" const Vec3* BikeLocalZero() { return &kVec3Zero; }\n')
             fixture = 'tests/fixtures/bike_motion_routes.cpp'
@@ -74,7 +74,7 @@ class BikeMotionConnectionsTests(unittest.TestCase):
                     self.assertEqual((obj.find_symbol(symbol).function_size, obj.find_symbol(symbol).extent_source),
                                      (size, 'coff_function_aux'))
                     self.assertTrue(compare(retail, obj, symbol, va, size,
-                        ROOT / 'src/krusty2/motion/Motnctrl.bindings.json')['strict_exact'], symbol)
+                        ROOT / 'src/krusty2/Motnctrl.bindings.json')['strict_exact'], symbol)
             for source in (*CALLERS, str(zero_source)):
                 obj = objects[source]
                 binding = ROOT / (CALLERS[0] if source == str(zero_source) else source)

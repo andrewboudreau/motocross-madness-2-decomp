@@ -18,8 +18,8 @@ class SteeringLinkTests(unittest.TestCase):
     def test_vehicle_imports_have_canonical_steering_providers(self):
         with tempfile.TemporaryDirectory(prefix='mcm2-steering-') as directory:
             objects = {}
-            for source in ('motion/SteeringControl.cpp',
-                           'vehicle/Vehicle.cpp', 'vehicle/Bike.cpp'):
+            for source in ('SteeringControl.cpp',
+                           'Vehicle.cpp', 'Bike.cpp'):
                 obj = Path(directory) / (Path(source).stem + '.obj')
                 result = subprocess.run(
                     [sys.executable, str(ROOT / 'tools/compile.py'),

@@ -1,6 +1,6 @@
 # wrecker.cpp (Wrecker)
 
-`src/reconstructed/Wrecker.h` / `wrecker.cpp` / `wrecker.bindings.json`
+`src/krusty2/Wrecker.h` / `wrecker.cpp` / `wrecker.bindings.json`
 reconstruct `D:\aardvark\VC\krusty2\wrecker.cpp` in retail order: 31 functions
 are strict exact under `vc6_o2_mt` (VC6 SP3 `/O2 /GR /GX /MT`), with every
 relocation resolved by the bindings. The one near miss, `PushProbesOutOfBox`
@@ -32,7 +32,7 @@ relocation resolved by the bindings. The one near miss, `PushProbesOutOfBox`
   below), so neither is written as a direct call.
 - Confirmed: Bike slot 97 (`0x00409420`) allocates 0x53c bytes and calls the
   constructor `0x0052ff90` with 1, then `0x00530190` with "rider.col"
-  (`src/krusty2/vehicle/Bike.cpp`, now using the canonical Wrecker class;
+  (`src/krusty2/Bike.cpp`, now using the canonical Wrecker class;
   see [the Bike caller connections](BIKE_WRECKER_CONNECTIONS.md)).
 - Strong inference (TU extent): the linker placed the objects in name order
   and wrecker.cpp is the last `__FILE__` name. `.CRT$XCU` lists the
@@ -45,7 +45,7 @@ relocation resolved by the bindings. The one near miss, `PushProbesOutOfBox`
   between the previous TU's vector initializers and the Wrecker constructor.
   Their globals directly follow the previous TU's `.bss`, so their owner is
   open. They are not claimed here; both are strict exact in their own
-  provisional unit, `src/reconstructed/ImeUiState.cpp`.
+  provisional unit, `src/krusty2/ImeUiState.cpp`.
 - Every function start in `0x0052ff90..0x0053303b` is registered except the
   two near misses below; `0x00530000`, `0x005304c0` and `0x00530880` are
   branch targets inside the constructor, `0x005301c0` and slot 10. The
@@ -58,17 +58,17 @@ relocation resolved by the bindings. The one near miss, `PushProbesOutOfBox`
   table at `+0xc`). `+0x3c` is a SelectiveGravityModel (`0x004f9760`, `0x3c`
   bytes). `+0x40` is a PhysicsRigidBody (`0x004cc120`, `0x2a8` bytes).
   `+0x11c` receives Bike's particle manager (`0x004baa50` is
-  `ParticleManager::AddParticle` in `src/krusty2/effects`). The scene-node
+  `ParticleManager::AddParticle` in `src/krusty2`). The scene-node
   calls `0x004fc690`..`0x004fe850` are the SoultreeObject helpers documented
-  in `src/krusty2/core/SoultreeObject.h`. `UnknownWreckerSkeleton` now aliases
+  in `src/krusty2/SoultreeObject.h`. `UnknownWreckerSkeleton` now aliases
   that shared class instead of declaring separate methods.
 
 ## Shared model and motion calls
 
 The rotation-basis reconstruction in `Tick` now uses shared `Vec3` locals,
 its three-float constructor, `CrossProductCall` and `Vec3Normalize`. Existing
-definitions in `math/Vec3.h`, `src/reconstructed/CrossProduct.cpp` and
-`src/reconstructed/Math3D.cpp` provide the complete 25/91/150-byte retail
+definitions in `Vec3.h`, `src/krusty2/CrossProduct.cpp` and
+`src/krusty2/Math3D.cpp` provide the complete 25/91/150-byte retail
 bodies at `0x00404e60`, `0x00515600` and `0x005087b0`. The constructor is a
 naturally emitted inline COMDAT; the other two providers are existing external
 definitions. No new wrapper, alias implementation or link substitution is used.
@@ -117,7 +117,7 @@ Twelve existing source bodies now satisfy thirteen former decorated aliases
 Two additional aliases name the shared SetMatrixIn (`0x004fb8c0`) and
 WorldToLocalDirection (`0x004fd710`) methods. SetMatrixIn has separate
 [reviewed nonexact functional admission](SOULTREE_TRANSFORMS.md) and remains in
-samples; WorldToLocalDirection is strict exact in `src/krusty2/soultree/soultree.cpp`.
+samples; WorldToLocalDirection is strict exact in `src/krusty2/soultree.cpp`.
 The alias connection itself added no implementation.
 PushProbesOutOfBox
 also calls the shared WorldToLocalPoint declaration.
@@ -126,7 +126,7 @@ Wrecker retains its local Vector3 and row-oriented frame/matrix views.
 Explicit boundary casts preserve the same 12-byte vectors and 64-byte
 matrices, including the hidden result buffer used by vector-returning
 methods. The shared Vec3 declaration is available through the narrow
-`math/Vec3.h`; its body is unchanged, and Math3D's operators and per-unit
+`Vec3.h`; its body is unchanged, and Math3D's operators and per-unit
 constants remain in Math3D.h. Wrecker therefore keeps its original four
 Vector3 initializers. Motion arrays and pending-animation fields retain their
 existing integer pointer-bit representation, converted to `Motion*` at the
@@ -239,7 +239,7 @@ python -m unittest discover -s tests -p test_wrecker_model_connections.py -v
   bit 0 of its rigid body's `+0x25` byte (bitfield code: `and cl, 0xfe` and
   `or cl, bl`).
 
-## Near misses (in `src/reconstructed/wrecker.cpp`)
+## Near misses (in `src/krusty2/wrecker.cpp`)
 
 | VA | Size | Score | Remaining difference |
 |---|---:|---|---|
@@ -380,9 +380,9 @@ does, not a reconstruction error.
 
 ```bash
 python tools/compile.py --compiler vc6 --vc6-root "$VC6_ROOT" --profile vc6_o2_mt \
-  src/reconstructed/wrecker.cpp -o work/wrecker.obj --include src/krusty2
+  src/krusty2/wrecker.cpp -o work/wrecker.obj --include src/krusty2
 python tools/match.py --exe "$MCM2_EXE" --target-va 0x005301c0 --target-size 995 \
   --obj work/wrecker.obj \
   --symbol '?CreateBodies@Wrecker@@QAEXPAVD3DIMSoultreeCharacter@@PBD@Z' \
-  --bindings src/reconstructed/wrecker.bindings.json --json
+  --bindings src/krusty2/wrecker.bindings.json --json
 ```

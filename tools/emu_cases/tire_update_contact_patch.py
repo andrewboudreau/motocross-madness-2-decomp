@@ -1,6 +1,6 @@
 """Tire::UpdateContactPatch 0x005135f0 (tools/emu_diff.py case).
 
-The linked body is canonical src/krusty2/tire/Tire.cpp (the VehicleWheel shim jumps to it).
+The linked body is canonical src/krusty2/Tire.cpp (the VehicleWheel shim jumps to it).
 The whole 0x2c0-byte tire is random floats; the contact point (CollisionPoint at +0xb8) gets a
 unit or random surface normal (+0xe4), the roll direction (+0x230) is unit or random and
 reportContactOutputs (+0x264) is set in most runs. minLength straddles the 0.001 threshold,
@@ -12,7 +12,7 @@ import math
 
 RETAIL_VA = 0x005135f0
 SYMBOL = '?UpdateContactPatch@Tire@@QAEXPBUCollisionVec3@@U2@1MPAMPAH@Z'
-SOURCE = 'src/krusty2/tire/Tire.cpp'
+SOURCE = 'src/krusty2/Tire.cpp'
 PROBES = {0x00513735: 'reject', 0x0051374b: 'normalise', 0x005139a3: 'slip return',
           0x00513ae5: 'short d', 0x00513c41: 'short axis'}
 

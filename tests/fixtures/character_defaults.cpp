@@ -3,7 +3,7 @@
 #include <stdio.h>
 #include <string.h>
 #include <float.h>
-#include "../../src/krusty2/motion/D3DIMSoultreeCharacter.h"
+#include "../../src/krusty2/D3DIMSoultreeCharacter.h"
 
 typedef char CharacterSize[sizeof(Character) == 0x1cc ? 1 : -1];
 static unsigned char storage[sizeof(Character) + 32], expected[sizeof(storage)];

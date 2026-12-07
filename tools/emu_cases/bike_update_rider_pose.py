@@ -1,6 +1,6 @@
 """Bike::UpdateRiderPose 0x00407440, slot 102 (tools/emu_diff.py case).
 
-The linked body is in src/krusty2/vehicle/Bike.cpp (KrustyBike's override has its own case,
+The linked body is in src/krusty2/Bike.cpp (KrustyBike's override has its own case,
 kb_update_rider_pose). Offsets from the retail body (tier 1): Bike +0x444 crash state, +0x47c
 steer state (+4 angle, +8 max angle), +0x65c pose parameter, +0x430 motion active (byte),
 +0x6fc crossover pose, +0x650/+0x654/+0x658 pose index, blend and state, +0x588 smoothed
@@ -17,7 +17,7 @@ crossover clamp at 13, the idx <= 2 arm, the wheelie (10) and the state-10/Turn2
 
 RETAIL_VA = 0x00407440
 SYMBOL = '?UpdateRiderPose@Bike@@UAEXM@Z'
-SOURCE = 'src/krusty2/vehicle/Bike.cpp'
+SOURCE = 'src/krusty2/Bike.cpp'
 PROBES = {0x00407481: 'crash steer pose in range', 0x00407496: 'steer clamp 0.75', 0x004074c6: 'steer clamp 0.25',
           0x0040761e: 'motion active / wreck skip', 0x00407501: 'crossover clamp',
           0x00407547: 'accel clamp -32.2', 0x00407573: 'accel clamp 32.2', 0x0040756f: 'wheelie',

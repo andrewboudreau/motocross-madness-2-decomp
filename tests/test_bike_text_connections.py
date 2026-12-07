@@ -19,7 +19,7 @@ from tools.run_calibration import CASES
 from test_vehicle_gearbox_connections import cases as gearbox_cases, fingerprint
 
 ROOT = Path(__file__).resolve().parents[1]
-CALLERS = ('src/krusty2/vehicle/KrustyBike.cpp',)
+CALLERS = ('src/krusty2/KrustyBike.cpp',)
 PROVIDERS = (
     ('TrackOverlay', 'TextQueueMessage::TextQueueMessage(const char* text, float duration)', '??0TextQueueMessage@@QAE@PBDM@Z', 0x51b200, 68),
     ('TrackOverlay', 'TextQueueMessage::TextQueueMessage(const TextQueueMessage& other)', '??0TextQueueMessage@@QAE@ABV0@@Z', 0x51b250, 74),
@@ -75,15 +75,15 @@ class BikeTextConnectionsTests(unittest.TestCase):
                     text=True, encoding='latin1', env={**os.environ, 'PYTHONPATH': str(ROOT)})
                 self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
                 paths[key], objects[key] = obj, CoffObject(obj)
-            provider_sources = tuple(dict.fromkeys(f'src/reconstructed/{p[0]}.cpp' for p in PROVIDERS))
+            provider_sources = tuple(dict.fromkeys(f'src/krusty2/{p[0]}.cpp' for p in PROVIDERS))
             fixtures = ('tests/fixtures/bike_text_layout.cpp', 'tests/fixtures/bike_text_boundaries.cpp')
             for source in (*CALLERS, *provider_sources, *fixtures):
                 compile_source(ROOT / source, source)
             for stem in dict.fromkeys(p[0] for p in PROVIDERS):
-                source = ROOT / f'src/reconstructed/{stem}.cpp'
+                source = ROOT / f'src/krusty2/{stem}.cpp'
                 target = output / (stem + '.cpp')
                 prefix = '#include <stdio.h>\n#include <string.h>\n' + ''.join(
-                    '#include "%s"\n' % (ROOT / 'src/reconstructed' / h).as_posix()
+                    '#include "%s"\n' % (ROOT / 'src/krusty2' / h).as_posix()
                     for h in ('TrackGame.h', 'EventManager.h', 'RaceView.h', 'DebugAlloc.h'))
                 if stem == 'trkgame':
                     prefix += 'extern "C" __declspec(dllimport) int __stdcall LoadStringA(void*,unsigned int,char*,int);\n'
@@ -91,11 +91,11 @@ class BikeTextConnectionsTests(unittest.TestCase):
                 compile_source(target, stem)
             addresses = {}
             for stem, _, symbol, va, size in PROVIDERS:
-                for key in (stem, f'src/reconstructed/{stem}.cpp'):
+                for key in (stem, f'src/krusty2/{stem}.cpp'):
                     obj = objects[key]
                     entry = obj.find_symbol(symbol)
                     self.assertEqual((entry.function_size, entry.extent_source), (size, 'coff_function_aux'))
-                    result = compare(retail, obj, symbol, va, size, ROOT / f'src/reconstructed/{stem}.bindings.json')
+                    result = compare(retail, obj, symbol, va, size, ROOT / f'src/krusty2/{stem}.bindings.json')
                     self.assertTrue(result['strict_exact'], (key, symbol, result))
                 addresses[entry.name] = va
             rows = [r for r in gearbox_cases() if r[0] in CALLERS]

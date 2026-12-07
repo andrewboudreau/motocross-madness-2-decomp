@@ -4,7 +4,7 @@
 
 `Character::AdvanceMotionInterpolated` and `MotionManager::LoadVue` are
 complete, reviewed nonexact bodies in the canonical unit
-`src/krusty2/motion/Motnctrl.cpp` (moved in from their sample in retail order,
+`src/krusty2/Motnctrl.cpp` (moved in from their sample in retail order,
 with the slot 7 helpers `RotatePose` and `PoseRotation`). The native tests
 link them through a validation unit extracted from the canonical file
 (`playback_source` in `tests/test_character_motion_blend.py`).
@@ -19,7 +19,7 @@ names and reconstructed types remain provisional.
 | RotatePose | `0x004a7dc0` | 523 | 523 | Nonexact |
 | PoseRotation | `0x004a7fd0` | 1121 | 1121 | Strict exact (sample; local identities provisional) |
 | ClampFloat | `0x004a8440` | 44 | 44 | Strict exact |
-| InterpolatePose | `0x004a8470` | 1205 | 1205 | Strict exact (canonical `src/krusty2/motion/Motnctrl.cpp`) |
+| InterpolatePose | `0x004a8470` | 1205 | 1205 | Strict exact (canonical `src/krusty2/Motnctrl.cpp`) |
 | CharacterPose constructor | `0x004a8930` | 3 | 3 | Strict exact |
 
 Slot 7 advances the current motion, interpolates or extrapolates its poses,
@@ -41,7 +41,7 @@ exposed precision differences in the earlier candidate:
 rotation matrix directly.
 The three explicit vector call views also occur in canonical motion,
 Soultree, Vehicle and BVH source. Their complete strict implementations now
-live in `src/reconstructed/VectorCalls.cpp`; both native playback and pose
+live in `src/krusty2/VectorCalls.cpp`; both native playback and pose
 tests link that actual production object. See [the provider proof](VECTOR_CALLS.md).
 
 ## Native comparison
@@ -108,7 +108,7 @@ current composition is in [GAME_BUILD.md](GAME_BUILD.md#current-state).
 
 AdvanceMotion is exact. Retail keeps the smoothstep input on the FPU stack
 (`fld st0`, then `fmul st1` twice) after a memory-homed clamp; the comment at
-`SmoothStep` in `src/krusty2/motion/Motnctrl.cpp` explains why. Every plain
+`SmoothStep` in `src/krusty2/Motnctrl.cpp` explains why. Every plain
 float spelling reloads the input for each multiply. Every double-typed use
 keeps it on the stack through the clamp as well: a double parameter,
 `double d = x`, a `(double)` cast, a `const float&` read into a double, a

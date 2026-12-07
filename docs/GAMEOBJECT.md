@@ -3,8 +3,8 @@
 RTTI: `GameObject : BaseObject`. GameObject introduces primary slots 4–26 and
 overrides slot 2 (`Release`). Its constructor (`0x00468ca0`) cites
 `D:\aardvark\VC\krusty2\gameobj.cpp` through `__FILE__`. Canonical source:
-`src/reconstructed/GameObject.h` and `.cpp`; call/data bindings in
-`src/reconstructed/gameobj.bindings.json`. Names are provisional.
+`src/krusty2/GameObject.h` and `.cpp`; call/data bindings in
+`src/krusty2/gameobj.bindings.json`. Names are provisional.
 
 The physics include `src/krusty2/core/GameObject.h` now forwards to this
 canonical declaration. Its former duplicate classes gave identical slots

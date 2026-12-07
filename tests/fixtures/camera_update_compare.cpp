@@ -5,7 +5,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <stddef.h>
-#include "../../src/reconstructed/Camera.h"
+#include "../../src/krusty2/Camera.h"
 static unsigned char referenceSpace[0x800000];
 static unsigned char cameraStorage[0x240];
 static Camera* Object(){return (Camera*)(cameraStorage+16);}

@@ -20,7 +20,7 @@ import struct
 
 RETAIL_VA = 0x004dcac0
 SYMBOL = '?Insert@QuadTree@@QAEXPAVQuadTreeObject@@IMM@Z'
-SOURCE = 'src/krusty2/broadphase/Quadtree.cpp'
+SOURCE = 'src/krusty2/Quadtree.cpp'
 PROBES = {0x004dcd05: 'Grow (root)', 0x004dcd11: 'Grow (inner)', 0x004dcc25: 'CreateNode',
           0x004dcc3f: 'Y interval widened', 0x004dccbb: 'AddObject'}
 

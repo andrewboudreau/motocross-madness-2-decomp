@@ -7,7 +7,7 @@ buffer in turn while `*frames` is nonzero, or, once the frames are used up, the 
 region (set in the target's current frame) that overlaps `rect`, alternating between the
 back buffer and the copy, with the overlap returned in `clip` and `more` set. It keeps the
 surface whose DC it holds and releases it before getting another surface's DC. The linked
-body is src/reconstructed/BackgroundImage.cpp's (docs/BACKGROUND_DC.md).
+body is src/krusty2/BackgroundImage.cpp's (docs/BACKGROUND_DC.md).
 
 Offsets from retail: +0x18 render target (+0x0c/+0x10 width/height, +0x14 frame modulus,
 +0x18 frame index, +0x1c frame count, +0x48 back buffer), +0x3c off-screen copy, +0x40
@@ -24,7 +24,7 @@ New in the 2026-11-29 far-miss triage (docs/FAR_MISS_TRIAGE.md).
 """
 RETAIL_VA = 0x004049d0
 SYMBOL = '?GetDc@BackgroundImage@@QAEHPAPAXPAUCameraRect@@HHPAH21@Z'
-SOURCE = 'src/reconstructed/BackgroundImage.cpp'
+SOURCE = 'src/krusty2/BackgroundImage.cpp'
 PROBES = {0x00404a18: 'copy DC', 0x00404a31: 'frame back buffer', 0x00404b4d: 'region back buffer',
           0x00404b60: 'region copy', 0x00404bb5: 'regions exhausted', 0x00404bc5: 'no copy',
           0x00404bf2: 'clean region rect', 0x00404c25: 'switch held surface', 0x00404c4d: 'first hold',

@@ -17,11 +17,11 @@ ROOT = Path(__file__).resolve().parents[1]
 class MotionStreamConnectionTests(unittest.TestCase):
     def test_motion_loaders_reference_existing_providers(self):
         sources = {
-            'motion': 'src/krusty2/motion/Motnctrl.cpp',
-            'd3d': 'src/krusty2/motion/D3DIMSoultreeMotnctrl.cpp',
-            'stream': 'src/reconstructed/FileStream.cpp',
-            'resources': 'src/reconstructed/ResourceManager.cpp',
-            'parameters': 'src/reconstructed/Parameterblocks.cpp',
+            'motion': 'src/krusty2/Motnctrl.cpp',
+            'd3d': 'src/krusty2/D3DIMSoultreeMotnctrl.cpp',
+            'stream': 'src/krusty2/FileStream.cpp',
+            'resources': 'src/krusty2/ResourceManager.cpp',
+            'parameters': 'src/krusty2/Parameterblocks.cpp',
         }
         with tempfile.TemporaryDirectory(prefix='mcm2-motion-stream-') as directory:
             objects = {}

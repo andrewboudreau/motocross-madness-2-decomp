@@ -8,11 +8,11 @@
 #include <stdio.h>
 #include <string.h>
 #include <stddef.h>
-#include "../../src/reconstructed/TrackGame.h"
-#include "../../src/reconstructed/EventManager.h"
-#include "../../src/reconstructed/Net.h"
-#include "../../src/reconstructed/Recorder.h"
-#include "../../src/reconstructed/VCR.h"
+#include "../../src/krusty2/TrackGame.h"
+#include "../../src/krusty2/EventManager.h"
+#include "../../src/krusty2/Net.h"
+#include "../../src/krusty2/Recorder.h"
+#include "../../src/krusty2/VCR.h"
 
 #define CHECK(n,x) typedef char n[(x)?1:-1]
 CHECK(game_network,offsetof(TrackGame,network)==8);

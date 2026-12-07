@@ -29,7 +29,7 @@ class CameraWreckerMathConnections(unittest.TestCase):
         expected = json.loads((ROOT / 'config/private_bundle_expected.json').read_text())
         self.assertEqual(sha256_file(EXE), expected['mcm2_sha256'])
         retail = PEImage(EXE)
-        sources = {name: 'src/reconstructed/' + name + '.cpp'
+        sources = {name: 'src/krusty2/' + name + '.cpp'
                    for name in ('FollowCam', 'wrecker', 'CrossProduct', 'Math3D')}
         sources['layout'] = 'tests/fixtures/camera_wrecker_math_layout.cpp'
         with tempfile.TemporaryDirectory(prefix='mcm2-camera-wrecker-math-') as directory:
@@ -100,7 +100,7 @@ class CameraWreckerMathConnections(unittest.TestCase):
                 ('?PushProbesOutOfBox@Wrecker@@', 0x5329e0, 1312, 1200),
             ):
                 proof = compare(retail, objects['wrecker'], symbol, va, size,
-                                ROOT / 'src/reconstructed/wrecker.bindings.json')
+                                ROOT / 'src/krusty2/wrecker.bindings.json')
                 self.assertEqual(proof['candidate_size'], size)
                 self.assertFalse(proof['strict_exact'])
                 self.assertEqual(proof['strict_match']['matching_positions'], positions)

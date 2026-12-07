@@ -38,10 +38,10 @@ class VectorCallTests(unittest.TestCase):
             self.assertFalse(any(i.mnemonic.startswith(('call', 'j')) for i in instructions))
 
         sources = {
-            'VectorCalls': 'src/reconstructed/VectorCalls.cpp',
+            'VectorCalls': 'src/krusty2/VectorCalls.cpp',
             'fixture': 'tests/fixtures/vector_calls_compare.cpp',
-            'Vehicle': 'src/krusty2/vehicle/Vehicle.cpp',
-            'Motnctrl': 'src/krusty2/motion/Motnctrl.cpp',
+            'Vehicle': 'src/krusty2/Vehicle.cpp',
+            'Motnctrl': 'src/krusty2/Motnctrl.cpp',
         }
         compiler = Path(os.environ['VC6_ROOT']).resolve()
         with tempfile.TemporaryDirectory(prefix='mcm2-vector-calls-') as directory:
@@ -68,7 +68,7 @@ class VectorCallTests(unittest.TestCase):
                 self.assertEqual(entry.extent_source, 'coff_function_aux')
                 self.assertEqual(entry.function_size, size)
                 proof = compare(retail, provider, symbol, va, size,
-                                ROOT / 'src/reconstructed/VectorCalls.bindings.json')
+                                ROOT / 'src/krusty2/VectorCalls.bindings.json')
                 self.assertTrue(proof['strict_exact'], proof)
                 self.assertEqual(proof['relocations_masked'], 0)
 

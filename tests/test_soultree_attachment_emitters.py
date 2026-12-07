@@ -12,7 +12,7 @@ from tools.match import compare
 from test_edit_box_on_char import extract
 import test_eco_quadtree_connections as views
 ROOT=Path(__file__).resolve().parents[1]
-SOUL='src/krusty2/soultree/SoulTreePhysics.cpp'
+SOUL='src/krusty2/SoulTreePhysics.cpp'
 
 @unittest.skipUnless(os.name=='nt' and os.environ.get('VC6_ROOT') and os.environ.get('MCM2_EXE'),'authentic VC6/private retail required')
 class SoultreeAttachmentEmitters(unittest.TestCase):
@@ -27,12 +27,12 @@ class SoultreeAttachmentEmitters(unittest.TestCase):
     if source in compiled:return compiled[source]
     path=Path(source);path=path if path.is_absolute() else ROOT/source
     obj=out/('%d.obj'%len(compiled))
-    result=subprocess.run([sys.executable,str(ROOT/'tools/compile.py'),str(path),'-o',str(obj),'--vc6-root',str(vc),'--profile','vc6_o2_mt','--include',str(ROOT/'src/krusty2'),'--include',str(ROOT/'src/reconstructed')],capture_output=True,text=True,encoding='latin1',env={**os.environ,'PYTHONPATH':str(ROOT)})
+    result=subprocess.run([sys.executable,str(ROOT/'tools/compile.py'),str(path),'-o',str(obj),'--vc6-root',str(vc),'--profile','vc6_o2_mt','--include',str(ROOT/'src/krusty2')],capture_output=True,text=True,encoding='latin1',env={**os.environ,'PYTHONPATH':str(ROOT)})
     self.assertEqual(result.returncode,0,result.stdout+result.stderr)
     compiled[source]=CoffObject(obj);paths[source]=obj;return compiled[source]
    for source in pins['objects']:
     obj=compile_source(source)
-    with patch.object(views,'FILENAMES',tuple(pins['objects'])+('src/reconstructed/ContainerList.h',)):rows=views.whole_object(obj,(ROOT,))
+    with patch.object(views,'FILENAMES',tuple(pins['objects'])+('src/krusty2/ContainerList.h',)):rows=views.whole_object(obj,(ROOT,))
     check_pin(self,'soultree_attachment_emitters:'+source,dict(sections=len(rows),relocations=sum(len(r[-1])for r in rows),sha256=hashlib.sha256(json.dumps(rows,separators=(',',':')).encode()).hexdigest()))
    strict=0
    for row in pins['strict']:
@@ -64,7 +64,7 @@ class SoultreeAttachmentEmitters(unittest.TestCase):
     base='SoultreePhysicsBaseObject' if row['name']in ('Bike','SoultreePhysicsObject') else 'GameObject'
     if row['name']!='SoultreePhysicsBaseObject':self.assertTrue(any(b.name==base and b.mdisp==0 and b.pdisp==-1 for b in classes[row['name']].bases))
     if row['name']in ('Bike','SoultreePhysicsBaseObject','SoultreePhysicsObject'):self.assertEqual(struct.unpack('<I',pe.bytes_at_va(table+37*4,4))[0],0x502a40)
-   layout=out/'layout.cpp';layout.write_text('#include "soultree/SoultreePhysicsBaseObject.h"\n#include "soultree/SoultreePhysicsContact.h"\n#include "ParticleEmitters.h"\n#include <stddef.h>\ntypedef char L[(sizeof(SoultreeAttachment)==40 && offsetof(SoultreeAttachment,contactEmitter)==4 && offsetof(SoultreeAttachment,pointEmitter)==0x14 && offsetof(SoultreeAttachment,localOffset)==0x18 && offsetof(SoultreeAttachment,resetTrail)==0x24 && sizeof(Vec3)==sizeof(ParticleVec3))?1:-1];\n')
+   layout=out/'layout.cpp';layout.write_text('#include "SoultreePhysicsBaseObject.h"\n#include "SoultreePhysicsContact.h"\n#include "ParticleEmitters.h"\n#include <stddef.h>\ntypedef char L[(sizeof(SoultreeAttachment)==40 && offsetof(SoultreeAttachment,contactEmitter)==4 && offsetof(SoultreeAttachment,pointEmitter)==0x14 && offsetof(SoultreeAttachment,localOffset)==0x18 && offsetof(SoultreeAttachment,resetTrail)==0x24 && sizeof(Vec3)==sizeof(ParticleVec3))?1:-1];\n')
    compile_source(str(layout))
    # Exact unchanged source extraction isolates the seven dependency-free methods.
    helper=out/'helpers.cpp';text='#include "ParticleEmitters.h"\n'

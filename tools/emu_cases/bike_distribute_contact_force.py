@@ -1,6 +1,6 @@
 """Bike::DistributeContactForce 0x004060c0, slot 7 (also KrustyBike's) (tools/emu_diff.py case).
 
-The linked body is in src/krusty2/vehicle/Bike.cpp (1677/1678: one SIB operand order in the
+The linked body is in src/krusty2/Bike.cpp (1677/1678: one SIB operand order in the
 second contact loop). Offsets from the retail body (tier 1): Bike +0x570 contactTotal =
 +0x1cc touchingPointCount + +0x4a8 wheelsInContact, +0x1d0 pointsTouching (byte), +0x12c/+0x130
 collision point list and count, +0x18 centre of mass, +0x430 motionActive (byte), +0x640 steer
@@ -17,7 +17,7 @@ return), some at the centre of mass (zero distance, and an all-zero total); whee
 
 RETAIL_VA = 0x004060c0
 SYMBOL = '?DistributeContactForce@Bike@@UAEXPBUVec3@@@Z'
-SOURCE = 'src/krusty2/vehicle/Bike.cpp'
+SOURCE = 'src/krusty2/Bike.cpp'
 PROBES = {0x0040611f: 'active contact distance', 0x004061a1: 'inactive contact', 0x004061d8: 'single contact',
           0x0040623d: 'weighted share', 0x0040629e: 'motion active', 0x004063ad: 'two wheels',
           0x00406602: 'front wheel only', 0x0040663f: 'rear wheel only', 0x004066a9: 'no wheels'}

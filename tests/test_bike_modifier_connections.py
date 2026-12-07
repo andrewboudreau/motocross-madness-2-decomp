@@ -19,9 +19,9 @@ from tools.match import compare
 from tools.run_calibration import CASES
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCES = ('src/krusty2/vehicle/KrustyBike.cpp',
-           'src/reconstructed/GhostMod.cpp', 'src/reconstructed/MorphBastardModifier.cpp',
-           'src/reconstructed/D3DIMSoultreeModifier.cpp', 'src/reconstructed/D3DIMSoulTree.cpp')
+SOURCES = ('src/krusty2/KrustyBike.cpp',
+           'src/krusty2/GhostMod.cpp', 'src/krusty2/MorphBastardModifier.cpp',
+           'src/krusty2/D3DIMSoultreeModifier.cpp', 'src/krusty2/D3DIMSoulTree.cpp')
 NATIVE = ((SOURCES[1], 'void GhostMod1::StartFade(', '?StartFade@GhostMod1@@', 0x47bbf0, 46),
           (SOURCES[3], 'void D3DIMSoultreeModifier::AddObject(', '?AddObject@D3DIMSoultreeModifier@@', 0x4452f0, 104),
           (SOURCES[3], 'void D3DIMSoultreeModifier::RemoveObject(', '?RemoveObject@D3DIMSoultreeModifier@@', 0x445360, 115),
@@ -31,12 +31,12 @@ NATIVE = ((SOURCES[1], 'void GhostMod1::StartFade(', '?StartFade@GhostMod1@@', 0
           (SOURCES[4], 'void D3DIMSoultreeObject::RemoveSecondModifier(', '?RemoveSecondModifier@D3DIMSoultreeObject@@', 0x444f10, 145))
 # Near misses pinned in tests/pins.json as resolved:SOURCE:0xVA.
 PARTIAL = [
-    ('src/krusty2/vehicle/KrustyBike.cpp', 'IsSpeedGainBelowLimit@KrustyBike', 4790688, 229),
-    ('src/krusty2/vehicle/KrustyBike.cpp', 'FindPlacement@KrustyBike', 4791568, 1296),
-    ('src/krusty2/vehicle/KrustyBike.cpp', 'SendStateDelta@KrustyBike', 4795088, 2315),
-    ('src/krusty2/vehicle/KrustyBike.cpp', 'InterpolateNetworkState@KrustyBike', 4798048, 8545),
-    ('src/krusty2/vehicle/KrustyBike.cpp', 'UpdateRiderPose@KrustyBike', 4779680, 2920),
-    ('src/krusty2/vehicle/KrustyBike.cpp', 'SelectRiderPose@KrustyBike', 4776928, 2744),
+    ('src/krusty2/KrustyBike.cpp', 'IsSpeedGainBelowLimit@KrustyBike', 4790688, 229),
+    ('src/krusty2/KrustyBike.cpp', 'FindPlacement@KrustyBike', 4791568, 1296),
+    ('src/krusty2/KrustyBike.cpp', 'SendStateDelta@KrustyBike', 4795088, 2315),
+    ('src/krusty2/KrustyBike.cpp', 'InterpolateNetworkState@KrustyBike', 4798048, 8545),
+    ('src/krusty2/KrustyBike.cpp', 'UpdateRiderPose@KrustyBike', 4779680, 2920),
+    ('src/krusty2/KrustyBike.cpp', 'SelectRiderPose@KrustyBike', 4776928, 2744),
 ]
 
 def function_text(text, signature):
@@ -87,8 +87,8 @@ class BikeModifierConnectionsTests(unittest.TestCase):
                 path = output / Path(source).name
                 header = (ROOT / source).with_suffix('.h')
                 path.write_text('#include "' + header.as_posix() + '"\n#include "' +
-                    (ROOT / 'src/reconstructed/D3DIMSoultreeModifier.h').as_posix() + '"\n#include "' +
-                    (ROOT / 'src/reconstructed/DebugAlloc.h').as_posix() + '"\n'
+                    (ROOT / 'src/krusty2/D3DIMSoultreeModifier.h').as_posix() + '"\n#include "' +
+                    (ROOT / 'src/krusty2/DebugAlloc.h').as_posix() + '"\n'
                     '#define GHOST_MOD_NONE 3.402823466e+38F\n' + '\n\n'.join(
                         function_text((ROOT / source).read_text(), row[1]) for row in NATIVE if row[0] == source))
                 extracted.append((source, str(path)))

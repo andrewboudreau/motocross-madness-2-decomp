@@ -1,6 +1,6 @@
 # SoultreeMaterial.cpp
 
-`src/reconstructed/SoultreeMaterial.h` / `SoultreeMaterial.cpp`. Evidence:
+`src/krusty2/SoultreeMaterial.h` / `SoultreeMaterial.cpp`. Evidence:
 the `__FILE__` literal at `0x005740d8`, referenced by `0x004ff620` at lines
 0x118, 0x165 and 0x17a, and RTTI `SoultreeMaterial : GameObject` (vtable
 `0x00557cb0`; only slot 0 is its own). Extent: `0x004fefe0..0x00500214`. It

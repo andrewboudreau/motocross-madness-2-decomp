@@ -1,6 +1,6 @@
 # Opening a movie stream
 
-`src/reconstructed/MediaControl.cpp` contains the complete readable
+`src/krusty2/MediaControl.cpp` contains the complete readable
 `MediaControl::Open` candidate, in retail order between the destructor and
 `Tick`. It moved there from its sample (`883a92cc` source and bindings) and
 is now strict exact (646/646; see [MEDIACONTROL](MEDIACONTROL.md)); the native test links it through a validation unit extracted with

@@ -231,8 +231,8 @@ class RepositoryTests(unittest.TestCase):
 
     def test_include_closure_of_a_canonical_unit(self):
         graph = IncludeGraph(ROOT, json.loads((ROOT / 'config/game_build.json').read_text())['includes'])
-        hits = reaching(graph, ['src/reconstructed/SceneManager.cpp'], ['src/reconstructed/SceneManager.h'])
-        self.assertEqual(hits, {'src/reconstructed/SceneManager.cpp': frozenset({'src/reconstructed/SceneManager.h'})})
+        hits = reaching(graph, ['src/krusty2/SceneManager.cpp'], ['src/krusty2/SceneManager.h'])
+        self.assertEqual(hits, {'src/krusty2/SceneManager.cpp': frozenset({'src/krusty2/SceneManager.h'})})
 
     def test_command_line(self):
         out = io.StringIO()

@@ -73,8 +73,8 @@ class FollowCameraTickBehaviorTests(unittest.TestCase):
             # is a validation unit holding it and the file's vector statics.
             (output / 'unit').mkdir()
             unit = write_unit(output / 'unit', 'FollowCamera::Tick')
-            for name, source in (('candidate', unit), ('canonical', ROOT / 'src/reconstructed/FollowCam.cpp'),
-                                 ('FastMath', ROOT / 'src/reconstructed/FastMath.cpp'),
+            for name, source in (('candidate', unit), ('canonical', ROOT / 'src/krusty2/FollowCam.cpp'),
+                                 ('FastMath', ROOT / 'src/krusty2/FastMath.cpp'),
                                  ('fixture', ROOT / 'tests/fixtures/follow_camera_tick_compare.cpp')):
                 obj = output / (name + '.obj')
                 result = subprocess.run([sys.executable, str(ROOT / 'tools/compile.py'), str(source),
@@ -94,11 +94,11 @@ class FollowCameraTickBehaviorTests(unittest.TestCase):
                     self.assertEqual(entry.extent_source, 'coff_function_aux')
                     self.assertEqual(entry.function_size, 3672)
                     report = compare(image, candidate, SYMBOL, 0x465c20, 3672,
-                                     ROOT / 'src/reconstructed/FollowCam.bindings.json')
+                                     ROOT / 'src/krusty2/FollowCam.bindings.json')
                     self.assertEqual(report['strict_match']['matching_positions'],3659)
                     self.assertEqual([m['offset'] for m in report['strict_match']['mismatches']],
                                      [331,332,333,334,907,908,909,910,911,912,913,914,915])
-                    binding_path = ROOT/'src/reconstructed/FollowCam.bindings.json'
+                    binding_path = ROOT/'src/krusty2/FollowCam.bindings.json'
                     bindings = json.loads(binding_path.read_text())
                     for initializer, address, size in (('_$E2',0x466f10,5),('_$E1',0x466f20,60),
                                                        ('_$E5',0x466f60,5),('_$E4',0x466f70,60),
@@ -122,7 +122,7 @@ class FollowCameraTickBehaviorTests(unittest.TestCase):
                 elif name == 'FastMath':
                     for symbol, address in (('?FastSqrt@@YAMM@Z',0x460b50),('?InitFastSqrtTable@@YAXXZ',0x460ae0)):
                         size = candidate.find_symbol(symbol).function_size
-                        report = compare(image,candidate,symbol,address,size,ROOT/'src/reconstructed/FastMath.bindings.json')
+                        report = compare(image,candidate,symbol,address,size,ROOT/'src/krusty2/FastMath.bindings.json')
                         self.assertTrue(report['strict_exact'],report)
             def complete(coff):
                 entry = coff.find_symbol(SYMBOL)

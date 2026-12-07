@@ -2,7 +2,7 @@
 
 `UIMultiState::Draw` supplies the missing primary virtual slot 40 used to draw
 a menu control's selected image and text. The readable source is in
-`src/reconstructed/gameui.cpp` at its retail position and has been strict
+`src/krusty2/gameui.cpp` at its retail position and has been strict
 exact since 2026-11-28 (until then a near miss; until earlier on 2026-11-28 in
 `samples/ui/`, included by the aggregate `samples/ui/GameUiNearMisses.cpp`;
 that move kept every score and resolved digest). gameui.cpp ownership is

@@ -1,6 +1,6 @@
 # CollisionObject.cpp
 
-`src/krusty2/collision/CollisionObject.cpp` with `CollisionObject.h`: the
+`src/krusty2/CollisionObject.cpp` with `CollisionObject.h`: the
 collision object and its shapes, the shape tests, the broad-phase query and the
 debug overlay. The unit's `__FILE__` evidence and bracket are in
 [ORIGINAL_UNITS.md](ORIGINAL_UNITS.md#physics-unit-evidence), its `.col`
@@ -13,7 +13,7 @@ evidence, the status and the forms tried. Scores are strict, relocations
 resolved, as [NEAR_MISS_INDEX.md](NEAR_MISS_INDEX.md) measured them. Reproduce:
 
 ```bash
-python tools/run_physics_samples.py --strict --root src/krusty2/collision \
+python tools/run_physics_samples.py --strict --source src/krusty2/CollisionObject.cpp \
   --vc6-root "$VC6_ROOT" --exe "$MCM2_EXE"
 ```
 

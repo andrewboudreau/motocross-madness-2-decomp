@@ -22,7 +22,7 @@ the complete decoded body, and both emitted and retail slot destinations.
 
 ## Functional build review
 
-The complete candidate is in `src/reconstructed/gameui.cpp` at its retail
+The complete candidate is in `src/krusty2/gameui.cpp` at its retail
 position, marked `Not exact` (until 2026-11-28 in `samples/ui/`, included by the aggregate `samples/ui/GameUiNearMisses.cpp`; the move kept every score and resolved digest); the native test compiles an extract of it. It remains **nonexact: 342 bytes, 320 matching positions** under
 VC6 SP3 `/O2 /GR /GX /MT`. The original candidate had the same size and
 322 matching positions, but a demonstrated observable behavior difference.

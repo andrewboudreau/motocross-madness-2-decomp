@@ -8,7 +8,7 @@
 #include <stddef.h>
 #include "TrackOverlay.h"
 #include "TrackGame.h"
-#include "../krusty2/vehicle/KrustyBikeCore.h"
+#include "KrustyBikeCore.h"
 TrackGame* g_TrackGame;
 extern int s_UnknownGlobal68a444;
 extern "C" int __cdecl _output();

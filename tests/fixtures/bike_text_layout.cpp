@@ -1,8 +1,8 @@
 #include <new>
 #include <stddef.h>
-#include "vehicle/KrustyBike.h"
-#include "../../src/reconstructed/EventManager.h"
-#include "../../src/reconstructed/TrackGame.h"
+#include "KrustyBike.h"
+#include "../../src/krusty2/EventManager.h"
+#include "../../src/krusty2/TrackGame.h"
 #define CHECK(n,x) typedef char n[(x)?1:-1]
 CHECK(message_storage,sizeof(KbMessage)==sizeof(TextQueueMessage));
 // KbMessage was opaque byte storage. These callers allocate it separately;

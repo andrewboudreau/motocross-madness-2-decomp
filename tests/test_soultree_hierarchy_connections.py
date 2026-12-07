@@ -20,8 +20,8 @@ from tools.match import compare
 from tools.run_calibration import CASES
 
 ROOT = Path(__file__).resolve().parents[1]
-MODEL = 'src/reconstructed/D3DIMSoulTree.cpp'
-NODE = 'src/krusty2/soultree/soultree.cpp'
+MODEL = 'src/krusty2/D3DIMSoulTree.cpp'
+NODE = 'src/krusty2/soultree.cpp'
 METHODS = (
     ('LoadHierarchy', 2, 0x4fdc00, 433, 0x43f950, 1257),
     ('LoadHierarchyFromParameters', 3, 0x4fddc0, 605, 0x43fe40, 543),

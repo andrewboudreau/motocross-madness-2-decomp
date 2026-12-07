@@ -25,9 +25,9 @@ from follow_camera_unit import write_unit
 ROOT=Path(__file__).resolve().parents[1]
 # LoadCameraFile lives in FollowCam.cpp (retail FollowCam.cpp); the test's
 # candidate is a validation unit holding only it (write_unit).
-AGGREGATE=ROOT/'src/reconstructed/FollowCam.cpp'
-BINDINGS=ROOT/'src/reconstructed/FollowCam.bindings.json'
-PIN='follow_camera_load_file:src/reconstructed/FollowCam.cpp'  # tests/pins.json key prefix
+AGGREGATE=ROOT/'src/krusty2/FollowCam.cpp'
+BINDINGS=ROOT/'src/krusty2/FollowCam.bindings.json'
+PIN='follow_camera_load_file:src/krusty2/FollowCam.cpp'  # tests/pins.json key prefix
 SYMBOL='?LoadCameraFile@FollowCamera@@QAEXPBD@Z'
 DIRECT={0x46510f:0x4a3010,0x465131:0x460d10,0x46515f:0x460f50,
         0x46518a:0x461aa0,0x4651a2:0x5476f0,0x4651c3:0x461aa0,
@@ -152,7 +152,7 @@ class FollowCameraLoadFileTests(unittest.TestCase):
                 path=out/(name+'.obj')
                 command=[sys.executable,str(TOOL_ROOT/'tools/compile.py'),str(source),'-o',str(path),
                          '--vc6-root',str(compiler),'--profile','vc6_o2_mt']
-                if includes:command+=['--include',str(ROOT/'src/reconstructed'),'--include',str(ROOT/'src/krusty2')]
+                if includes:command+=['--include',str(ROOT/'src/krusty2')]
                 if fixture:command+=['--extra','/Od']
                 run=subprocess.run(command,cwd=TOOL_ROOT,capture_output=True,text=True,encoding='latin1',env={**os.environ,'PYTHONPATH':str(TOOL_ROOT)})
                 self.assertEqual(run.returncode,0,run.stdout+run.stderr)
@@ -166,9 +166,9 @@ class FollowCameraLoadFileTests(unittest.TestCase):
             self.assertEqual((report['candidate_size'],report['strict_match']['matching_positions'],report['strict_exact']),(980,429,False))
             self.assertEqual({s.name for s in candidate.symbols if s.section_number>0 and s.storage_class==2 and s.type==32},{SYMBOL,'??_H@YGXPAXIHP6EX0@Z@Z'})
             self.assertEqual(signature(candidate,'??_H@YGXPAXIHP6EX0@Z@Z'),signature(aggregate,'??_H@YGXPAXIHP6EX0@Z@Z'))
-            canonical={unit:compile_source(ROOT/f'src/reconstructed/{unit}.cpp',unit)[1]
+            canonical={unit:compile_source(ROOT/f'src/krusty2/{unit}.cpp',unit)[1]
                        for unit in ('FileStream','ResourceManager','EcoSystem','Math3D','CrossProduct','FastMath','KrustyBikeCamera')}
-            stream=(ROOT/'src/reconstructed/FileStream.cpp').read_text()
+            stream=(ROOT/'src/krusty2/FileStream.cpp').read_text()
             head=stream[stream.index('#include'):stream.index('static inline FileStream* InnermostStream(')]
             prefixes=['FileStream::FileStream(','FileStream::~FileStream(',
                       'FileStream* FileStream::FindArchive(','static inline int HeaderMatches(',
@@ -179,15 +179,15 @@ class FollowCameraLoadFileTests(unittest.TestCase):
                 # Validation extraction only; each full emitted body is dual-strict.
                 parts.append('#pragma inline_depth(0)\n'+extract(stream,prefix)+'\n#pragma inline_depth()')
             helper_sources={'stream':head+'\n'.join(parts),
-                'normalize':'#include "math/Vec3.h"\nfloat FastInvSqrt(float);\n'+extract((ROOT/'src/reconstructed/Math3D.cpp').read_text(),'Vec3 Vec3Normalize('),
-                'cross':'#include "math/Vec3.h"\n'+extract((ROOT/'src/reconstructed/CrossProduct.cpp').read_text(),'Vec3 CrossProductCall('),
-                'finditem':'#include <string.h>\n#include "TextureMap.h"\n#include "ResourceManager.h"\n'+extract((ROOT/'src/reconstructed/ResourceManager.cpp').read_text(),'ResourceItem* ResourceManager::FindItem('),
-                'readxor':'#include <stdio.h>\n'+extract((ROOT/'src/reconstructed/EcoSystem.cpp').read_text(),'int ReadXorDecoded(')}
+                'normalize':'#include "Vec3.h"\nfloat FastInvSqrt(float);\n'+extract((ROOT/'src/krusty2/Math3D.cpp').read_text(),'Vec3 Vec3Normalize('),
+                'cross':'#include "Vec3.h"\n'+extract((ROOT/'src/krusty2/CrossProduct.cpp').read_text(),'Vec3 CrossProductCall('),
+                'finditem':'#include <string.h>\n#include "TextureMap.h"\n#include "ResourceManager.h"\n'+extract((ROOT/'src/krusty2/ResourceManager.cpp').read_text(),'ResourceItem* ResourceManager::FindItem('),
+                'readxor':'#include <stdio.h>\n'+extract((ROOT/'src/krusty2/EcoSystem.cpp').read_text(),'int ReadXorDecoded(')}
             helper_sources['stream_candidates']='#include <stdio.h>\n#include "FileStream.h"\nint ReadXorDecoded(unsigned char*,int,int,FILE*,unsigned char*);\n'+'\n'.join(extract(stream,p)for p in ['static inline FILE* FileOf(','int FileStream::Seek('])
             helpers={};helper_paths=[]
             for name,text in helper_sources.items():
                 path=out/(name+'.cpp');path.write_text(text+'\n');obj,o=compile_source(path,name);helpers[name]=o;helper_paths.append(obj)
-            fast_path,fast=compile_source(ROOT/'src/reconstructed/FastMath.cpp','fast_native');helper_paths.append(fast_path)
+            fast_path,fast=compile_source(ROOT/'src/krusty2/FastMath.cpp','fast_native');helper_paths.append(fast_path)
             empty=out/'empty.json';empty.write_text('{}')
             strict=0
             for case in CASES:
@@ -203,10 +203,10 @@ class FollowCameraLoadFileTests(unittest.TestCase):
                 self.assertTrue(proof['strict_exact'],proof);strict+=1
                 if unit!='KrustyBikeCamera':self.assertEqual(signature(selected,case['symbol']),signature(canonical[unit],case['symbol']))
             for name,unit,symbol,va,size,bindings in [
-                ('normalize','Math3D','?Vec3Normalize@@',0x5087b0,150,ROOT/'src/reconstructed/Math3D.bindings.json'),
+                ('normalize','Math3D','?Vec3Normalize@@',0x5087b0,150,ROOT/'src/krusty2/Math3D.bindings.json'),
                 ('cross','CrossProduct','?CrossProductCall@@',0x515600,91,empty),
-                ('fast','FastMath','?FastInvSqrt@@',0x460c00,107,ROOT/'src/reconstructed/FastMath.bindings.json'),
-                ('fast','FastMath','?InitFastInvSqrtTable@@',0x460bb0,74,ROOT/'src/reconstructed/FastMath.bindings.json')]:
+                ('fast','FastMath','?FastInvSqrt@@',0x460c00,107,ROOT/'src/krusty2/FastMath.bindings.json'),
+                ('fast','FastMath','?InitFastInvSqrtTable@@',0x460bb0,74,ROOT/'src/krusty2/FastMath.bindings.json')]:
                 selected=fast if name=='fast' else helpers[name]
                 proof=compare(image,selected,symbol,va,size,bindings);self.assertTrue(proof['strict_exact'],proof);strict+=1
                 self.assertEqual(signature(selected,symbol),signature(canonical[unit],symbol))

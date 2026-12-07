@@ -203,10 +203,10 @@ says how its values are computed. Tests compare with
 key and the command that repins it.
 
 ```bash
-PYTHONPATH=. python tools/pins.py --list --for src/reconstructed/SceneManager.h  # keys a change reaches
-PYTHONPATH=. python tools/pins.py --check --for src/reconstructed/SceneManager.cpp
-PYTHONPATH=. python tools/pins.py --update --for src/reconstructed/SceneManager.cpp  # key: old -> new
-PYTHONPATH=. python tools/pins.py --update 'resolved:src/krusty2/vehicle/Bike.cpp:*'
+PYTHONPATH=. python tools/pins.py --list --for src/krusty2/SceneManager.h  # keys a change reaches
+PYTHONPATH=. python tools/pins.py --check --for src/krusty2/SceneManager.cpp
+PYTHONPATH=. python tools/pins.py --update --for src/krusty2/SceneManager.cpp  # key: old -> new
+PYTHONPATH=. python tools/pins.py --update 'resolved:src/krusty2/Bike.cpp:*'
 ```
 
 `--for` follows includes, so a header selects its includers' pins. `--check`

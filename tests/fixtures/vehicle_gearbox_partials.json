@@ -2,133 +2,133 @@
   "baseline": "10b30382fa90ad5abfad91fb14df9e29c7907bb5 plus the verified InlineShock connection documented in docs/INLINE_SHOCK_AXIS.md. Complete prior Bike sections and LoadBike bytes are preserved; exactly one external UpdateAxis destination now names the primary InlineShock implementation. All other partial fingerprints are unchanged. Local labels retain stable section identities and exact offsets; anonymous destinations retain ordinal, payload and relocation identity.",
   "partials": [
     [
-      "src/krusty2/vehicle/Bike.cpp",
+      "src/krusty2/Bike.cpp",
       "ApplyCollisionEvent@Bike",
       4215184,
       2874
     ],
     [
-      "src/krusty2/vehicle/Bike.cpp",
+      "src/krusty2/Bike.cpp",
       "DistributeContactForce@Bike",
       4219072,
       1678
     ],
     [
-      "src/krusty2/vehicle/Bike.cpp",
+      "src/krusty2/Bike.cpp",
       "SelectRiderPose@Bike",
       4221664,
       2396
     ],
     [
-      "src/krusty2/vehicle/Bike.cpp",
+      "src/krusty2/Bike.cpp",
       "UpdateRiderPose@Bike",
       4224064,
       485
     ],
     [
-      "src/krusty2/vehicle/Bike.cpp",
+      "src/krusty2/Bike.cpp",
       "ComputeSlideAngle@Bike",
       4243456,
       1015
     ],
     [
-      "src/krusty2/vehicle/Vehicle.cpp",
+      "src/krusty2/Vehicle.cpp",
       "??0Vehicle@@QAE@H@Z",
       5396384,
       745
     ],
     [
-      "src/krusty2/vehicle/Vehicle.cpp",
+      "src/krusty2/Vehicle.cpp",
       "ApplyBodyContactImpulse@Vehicle",
       5400016,
       555
     ],
     [
-      "src/krusty2/vehicle/Vehicle.cpp",
+      "src/krusty2/Vehicle.cpp",
       "UpdateLeanFromNormal@Vehicle",
       5408416,
       784
     ],
     [
-      "src/krusty2/vehicle/Vehicle.cpp",
+      "src/krusty2/Vehicle.cpp",
       "SimulateFrame@Vehicle",
       5417280,
       3254
     ],
     [
-      "src/krusty2/vehicle/Vehicle.cpp",
+      "src/krusty2/Vehicle.cpp",
       "?ApplyWheelDriveAndFriction@Vehicle@@QAEXPAMPAUVec3@@1@Z",
       5405216,
       870
     ],
     [
-      "src/krusty2/vehicle/Bike.cpp",
+      "src/krusty2/Bike.cpp",
       "IntegrateSteerTorque@Bike",
       4236576,
       2272
     ],
     [
-      "src/krusty2/vehicle/Bike.cpp",
+      "src/krusty2/Bike.cpp",
       "LoadBike@Bike",
       4225472,
       6745
     ],
     [
-      "src/krusty2/vehicle/BikeAI.cpp",
+      "src/krusty2/BikeAI.cpp",
       "QuerySegmentObstacles",
       4281920,
       6112
     ],
     [
-      "src/krusty2/vehicle/BikeAI.cpp",
+      "src/krusty2/BikeAI.cpp",
       "SimulateLookAhead",
       4254880,
       17585
     ],
     [
-      "src/krusty2/vehicle/BikeAI.cpp",
+      "src/krusty2/BikeAI.cpp",
       "?SimulateAIFrame@KrustyBike@@",
       4272640,
       4112
     ],
     [
-      "src/krusty2/vehicle/BikeAI.cpp",
+      "src/krusty2/BikeAI.cpp",
       "?UpdateAIRacingLine@KrustyBike@@",
       4277104,
       4802
     ],
     [
-      "src/krusty2/vehicle/KrustyBike.cpp",
+      "src/krusty2/KrustyBike.cpp",
       "IsSpeedGainBelowLimit@KrustyBike",
       4790688,
       229
     ],
     [
-      "src/krusty2/vehicle/KrustyBike.cpp",
+      "src/krusty2/KrustyBike.cpp",
       "FindPlacement@KrustyBike",
       4791568,
       1296
     ],
     [
-      "src/krusty2/vehicle/KrustyBike.cpp",
+      "src/krusty2/KrustyBike.cpp",
       "SendStateDelta@KrustyBike",
       4795088,
       2315
     ],
     [
-      "src/krusty2/vehicle/KrustyBike.cpp",
+      "src/krusty2/KrustyBike.cpp",
       "InterpolateNetworkState@KrustyBike",
       4798048,
       8545
     ],
     [
-      "src/krusty2/vehicle/KrustyBike.cpp",
+      "src/krusty2/KrustyBike.cpp",
       "UpdateRiderPose@KrustyBike",
       4779680,
       2920
     ],
     [
-      "src/krusty2/vehicle/KrustyBike.cpp",
+      "src/krusty2/KrustyBike.cpp",
       "SelectRiderPose@KrustyBike",
       4776928,
       2744

@@ -12,7 +12,7 @@ from tools.match import compare
 from tools.build_game import ROOT as TOOL_ROOT
 import test_eco_quadtree_connections as views
 ROOT=Path(__file__).resolve().parents[1]
-SOUL='src/krusty2/soultree/SoulTreePhysics.cpp'
+SOUL='src/krusty2/SoulTreePhysics.cpp'
 PROVIDERS=(0x43f950,0x43fe40,0x4440a0,0x444140,0x4450c0,0x444560,0x444b60)
 
 @unittest.skipUnless(os.name=='nt' and os.environ.get('VC6_ROOT') and os.environ.get('MCM2_EXE'),'requires authentic VC6 and private retail')
@@ -39,7 +39,7 @@ class D3dimVtableConnections(unittest.TestCase):
    def compile_source(source,key=None,flag=None):
     key=key or source
     if key in compiled:return compiled[key]
-    obj=out/('%d.obj'%len(compiled));cmd=[sys.executable,str(TOOL_ROOT/'tools/compile.py'),str(ROOT/source),'-o',str(obj),'--vc6-root',str(vc),'--profile','vc6_o2_mt','--include',str(ROOT/'src/krusty2'),'--include',str(ROOT/'src/reconstructed')]
+    obj=out/('%d.obj'%len(compiled));cmd=[sys.executable,str(TOOL_ROOT/'tools/compile.py'),str(ROOT/source),'-o',str(obj),'--vc6-root',str(vc),'--profile','vc6_o2_mt','--include',str(ROOT/'src/krusty2')]
     if flag:cmd+=['--extra',flag]
     r=subprocess.run(cmd,capture_output=True,text=True,encoding='latin1',env={**os.environ,'PYTHONPATH':str(TOOL_ROOT)})
     self.assertEqual(r.returncode,0,r.stdout+r.stderr);compiled[key]=CoffObject(obj);paths[key]=obj;return compiled[key]

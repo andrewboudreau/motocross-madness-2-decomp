@@ -22,27 +22,27 @@ DOT = '?Vec3DotCall@@YAMPBUVec3@@0@Z'
 SCALE = '?Vec3ScaleCall@@YAPAUVec3@@PAU1@PBU1@M@Z'
 SUBTRACT = '?Vec3SubtractCall@@YAPAUVec3@@PAU1@PBU1@1@Z'
 SOURCES = (
-    'src/reconstructed/Camera.cpp', 'src/reconstructed/FollowCam.cpp',
-    'src/reconstructed/MatrixUtil.cpp', 'src/reconstructed/wrecker.cpp',
-    'src/krusty2/vehicle/Bike.cpp', 'src/krusty2/bvh/BoundingBoxTreeQuery.cpp',
+    'src/krusty2/Camera.cpp', 'src/krusty2/FollowCam.cpp',
+    'src/krusty2/MatrixUtil.cpp', 'src/krusty2/wrecker.cpp',
+    'src/krusty2/Bike.cpp', 'src/krusty2/BoundingBoxTreeQuery.cpp',
 )
 # Complete relocation-resolved candidates captured before the connections, pinned in
 # tests/pins.json as resolved:SOURCE:0xVA. These protect existing partial functions;
 # they are not retail-match claims.
 PARTIAL = [
-    ('src/krusty2/vehicle/Bike.cpp', 'ApplyCollisionEvent@Bike', 4215184, 2874),
-    ('src/krusty2/vehicle/Bike.cpp', 'DistributeContactForce@Bike', 4219072, 1678),
-    ('src/krusty2/vehicle/Bike.cpp', 'SelectRiderPose@Bike', 4221664, 2396),
-    ('src/krusty2/vehicle/Bike.cpp', 'UpdateRiderPose@Bike', 4224064, 485),
-    ('src/krusty2/vehicle/Bike.cpp', 'ComputeSlideAngle@Bike', 4243456, 1015),
-    ('src/krusty2/vehicle/Bike.cpp', 'IntegrateSteerTorque@Bike', 4236576, 2272),
-    ('src/krusty2/vehicle/Bike.cpp', 'LoadBike@Bike', 4225472, 6745),
-    ('src/reconstructed/wrecker.cpp', '?PushProbesOutOfBox@Wrecker@@', 5450208, 1312),
-    ('src/krusty2/bvh/BoundingBoxTreeQuery.cpp', '?BoxCapsuleOverlap@@', 4348160, 4314),
-    ('src/krusty2/bvh/BoundingBoxTreeQuery.cpp', '?BoxTriangleQuery@@', 4352992, 2576),
-    ('src/krusty2/bvh/BoundingBoxTreeQuery.cpp', '?SegmentTriangleQuery@@', 4357136, 1101),
-    ('src/krusty2/bvh/BoundingBoxTreeQuery.cpp', '?TreeTreeQueryNodes@@', 4358368, 2160),
-    ('src/krusty2/bvh/BoundingBoxTreeQuery.cpp', '?SegmentSegmentDistance@@', 4367936, 1471),
+    ('src/krusty2/Bike.cpp', 'ApplyCollisionEvent@Bike', 4215184, 2874),
+    ('src/krusty2/Bike.cpp', 'DistributeContactForce@Bike', 4219072, 1678),
+    ('src/krusty2/Bike.cpp', 'SelectRiderPose@Bike', 4221664, 2396),
+    ('src/krusty2/Bike.cpp', 'UpdateRiderPose@Bike', 4224064, 485),
+    ('src/krusty2/Bike.cpp', 'ComputeSlideAngle@Bike', 4243456, 1015),
+    ('src/krusty2/Bike.cpp', 'IntegrateSteerTorque@Bike', 4236576, 2272),
+    ('src/krusty2/Bike.cpp', 'LoadBike@Bike', 4225472, 6745),
+    ('src/krusty2/wrecker.cpp', '?PushProbesOutOfBox@Wrecker@@', 5450208, 1312),
+    ('src/krusty2/BoundingBoxTreeQuery.cpp', '?BoxCapsuleOverlap@@', 4348160, 4314),
+    ('src/krusty2/BoundingBoxTreeQuery.cpp', '?BoxTriangleQuery@@', 4352992, 2576),
+    ('src/krusty2/BoundingBoxTreeQuery.cpp', '?SegmentTriangleQuery@@', 4357136, 1101),
+    ('src/krusty2/BoundingBoxTreeQuery.cpp', '?TreeTreeQueryNodes@@', 4358368, 2160),
+    ('src/krusty2/BoundingBoxTreeQuery.cpp', '?SegmentSegmentDistance@@', 4367936, 1471),
 ]
 
 
@@ -54,7 +54,7 @@ class MathCallConnectionsTests(unittest.TestCase):
         expected = json.loads((ROOT / 'config/private_bundle_expected.json').read_text())
         self.assertEqual(hashlib.sha256(retail_path.read_bytes()).hexdigest(), expected['mcm2_sha256'])
         retail = PEImage(retail_path)
-        sources = (*SOURCES, 'src/reconstructed/VectorCalls.cpp', 'tests/fixtures/camera_wrecker_math_layout.cpp')
+        sources = (*SOURCES, 'src/krusty2/VectorCalls.cpp', 'tests/fixtures/camera_wrecker_math_layout.cpp')
         with tempfile.TemporaryDirectory(prefix='mcm2-math-call-connections-') as directory:
             objects = {}
             for source in sources:
@@ -68,7 +68,7 @@ class MathCallConnectionsTests(unittest.TestCase):
                 self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
                 objects[source] = CoffObject(path)
 
-            provider = objects['src/reconstructed/VectorCalls.cpp']
+            provider = objects['src/krusty2/VectorCalls.cpp']
             for symbol, va, size in ((DOT, 0x40ae30, 29), (SCALE, 0x5015b0, 69),
                                      (SUBTRACT, 0x421d00, 69)):
                 entry = provider.find_symbol(symbol)

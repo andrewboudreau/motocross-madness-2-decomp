@@ -7,7 +7,7 @@ including complete extent/provider proof and native COM-chain/FP tests.
 RTTI: `TextureMapManager : GameObject` (vtable `0x0055848c`, 0x7c bytes).
 Its code cites `D:\aardvark\VC\krusty2\TextureMapManager.cpp` through
 `__FILE__` (`0x00574f00`). Canonical source:
-`src/reconstructed/TextureMapManager.h` / `TextureMapManager.cpp`. Names are
+`src/krusty2/TextureMapManager.h` / `TextureMapManager.cpp`. Names are
 provisional.
 
 Layout (from the constructor and the methods below):
@@ -62,7 +62,7 @@ Exact (25 calibration cases, every function in the file's range):
 RTTI: `ManagedTexture : PCTextureMap` (vtable `0x00558430`, 0xbc bytes; it
 overrides slots 0, 7, 8, 11 and 19). Its code sits between
 TextureMapManager.cpp's functions (`0x00510500`–`0x005109bc`). Canonical
-source: `src/reconstructed/ManagedTexture.h` / `ManagedTexture.cpp`.
+source: `src/krusty2/ManagedTexture.h` / `ManagedTexture.cpp`.
 
 A ManagedTextureGroup (+0x90) owns each ManagedTexture. While one is placed
 on a CacheTexture page (+0x80, RTTI `CacheTexture : PCTextureMap`, vtable
@@ -93,7 +93,7 @@ Fields, from the same behaviour (each keeps its `// +0xNN`): `page`
 
 RTTI: `ManagedTextureGroup : BaseObject` (vtable `0x005583c0`, 0x258 bytes).
 Its code cites `D:\aardvark\VC\krusty2\TextureCache.cpp` (`0x00574b84`).
-Canonical source: `src/reconstructed/TextureCache.cpp` (declared in
+Canonical source: `src/krusty2/TextureCache.cpp` (declared in
 `TextureMapManager.h`).
 
 A group holds ManagedTextures of one pixel format (+0x0c; address modes at
@@ -237,7 +237,7 @@ a declaration-count effect (docs/VC6_OPERAND_ORDER.md section 2).
 RTTI `CacheTexture : PCTextureMap` (vtable `0x005583d8`, 0x190 bytes) is
 the page a ManagedTextureGroup packs its ManagedTextures onto. Its code
 (`0x0050f6a0`-`0x005104fb`) sits between ManagedTextureGroup's and
-ManagedTexture's. Canonical source: `src/reconstructed/CacheTexture.h` /
+ManagedTexture's. Canonical source: `src/krusty2/CacheTexture.h` /
 `CacheTexture.cpp`; 15 functions are exact.
 
 The page is a quadtree of 0x30-byte regions taken from the manager's

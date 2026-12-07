@@ -41,7 +41,7 @@ view names alone are not evidence of complete class equivalence. Constructor
 calls and the primary hierarchy are independently decoded from the pinned
 retail image in the regression.
 
-All providers are in `src/krusty2/motion/Motnctrl.cpp`:
+All providers are in `src/krusty2/Motnctrl.cpp`:
 
 - FindMotion forwards the name and integer argument to the global MotionManager.
 - MotionManager::Find (`0x004a6290`, 63 strict bytes) searches its stored entries

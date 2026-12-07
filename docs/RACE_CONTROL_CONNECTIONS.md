@@ -12,7 +12,7 @@ retired, and FindRaceView now returns `BikeRace*`, so the calls need no cast.
 | `SaveReplay(char*, char*)` | `0x00420b00` | 207 | EventManager |
 | `ResetStartCountdown()` | `0x00421050` | 158 | DlgProcs |
 
-All five providers already reside in `src/reconstructed/bikerace.cpp` and
+All five providers already reside in `src/krusty2/bikerace.cpp` and
 match their complete retail extents with relocations resolved. Their emitted
 COFF function extents agree with the retail extents. This slice adds no
 implementations, forwarding wrappers, linker aliases or candidate admissions.

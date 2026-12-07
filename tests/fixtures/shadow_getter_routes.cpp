@@ -3,8 +3,8 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include "math/Math3D.h"
-#include "shadow/D3DIMSoultreeShadow.h"
+#include "Math3D.h"
+#include "D3DIMSoultreeShadow.h"
 
 typedef char VecBytes[(sizeof(Vec3)==12 && sizeof(ShadowVec3)==12)?1:-1];
 typedef char VecOffsets[(offsetof(ShadowVec3,x)==0 && offsetof(ShadowVec3,y)==4 && offsetof(ShadowVec3,z)==8)?1:-1];

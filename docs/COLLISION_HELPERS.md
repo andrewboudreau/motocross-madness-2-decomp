@@ -1,7 +1,7 @@
 # Collision query and vector providers
 
-`src/reconstructed/CollisionQueries.cpp` and
-`src/reconstructed/CollisionVectorHelpers.cpp` supply four complete functions
+`src/krusty2/CollisionQueries.cpp` and
+`src/krusty2/CollisionVectorHelpers.cpp` supply four complete functions
 previously kept in samples. All four remain strict exact under VC6 SP3
 `/O2 /GR /GX /MT /Z7`, with complete compiler-reported extents and every
 relocation resolved. Function bodies, calling conventions and caller

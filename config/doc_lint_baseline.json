@@ -1,6 +1,7 @@
 {
   "notes": "Ratchet baseline for tools/doc_lint.py: per tracked Markdown file, the number of dead path and dead anchor references it holds. static_check fails when a count rises above its entry; a file or rule not listed allows none. Lower the counts with `python tools/doc_lint.py --update`; raising one needs --allow-increase (the rules are in the tool's docstring).",
   "files": {
+    "README.md": {"dead-path": 3},
     "docs/BIKEAI.md": {"dead-path": 2},
     "docs/BOUNDINGBOXTREE.md": {"dead-path": 2},
     "docs/BOUNDINGBOXTREEQUERY.md": {"dead-path": 1},
@@ -20,7 +21,7 @@
     "docs/GAME_TICK.md": {"dead-path": 1},
     "docs/GRIDDRAW.md": {"dead-path": 2},
     "docs/GUIMANAGER.md": {"dead-path": 1},
-    "docs/HANDOFF.md": {"dead-path": 1},
+    "docs/HANDOFF.md": {"dead-path": 2},
     "docs/INITIALIZERS.md": {"dead-path": 1},
     "docs/INLINE_ASM_FLOATTOINT.md": {"dead-path": 4},
     "docs/INLINE_SHOCK_AXIS.md": {"dead-path": 1},
@@ -37,7 +38,7 @@
     "docs/PHYSICS_VALIDATION.md": {"dead-path": 6},
     "docs/PROCIRCUIT.md": {"dead-path": 1},
     "docs/QUARRYSTUNTEVENT.md": {"dead-path": 1},
-    "docs/ROADMAP.md": {"dead-path": 5},
+    "docs/ROADMAP.md": {"dead-path": 7},
     "docs/SCENEMANAGER.md": {"dead-path": 2},
     "docs/SOULTREE_SCALE.md": {"dead-path": 2},
     "docs/TEXTSERVICE.md": {"dead-path": 2},

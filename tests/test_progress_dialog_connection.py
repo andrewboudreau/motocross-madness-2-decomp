@@ -45,7 +45,7 @@ class ProgressDialogConnectionTests(unittest.TestCase):
 
         with tempfile.TemporaryDirectory(prefix='mcm2-progress-dialog-') as directory:
             objects = {}
-            sources = ['src/reconstructed/' + name + '.cpp' for name in SOURCES]
+            sources = ['src/krusty2/' + name + '.cpp' for name in SOURCES]
             sources.append('tests/fixtures/progress_dialog_layout.cpp')
             for index, source in enumerate(sources):
                 obj = Path(directory) / (str(index) + '.obj')

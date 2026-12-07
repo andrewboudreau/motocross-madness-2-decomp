@@ -70,7 +70,7 @@ class ResourceArchiveBehaviorTests(unittest.TestCase):
             # validation unit of the same name holding only that definition
             # (tools/unit_source.py), so its __FILE__ names retail's file.
             unit = output / 'ResourceManager.cpp'
-            unit.write_text(standalone_source(ROOT / 'src/reconstructed/ResourceManager.cpp',
+            unit.write_text(standalone_source(ROOT / 'src/krusty2/ResourceManager.cpp',
                                               ['ResourceManager::AddArchive']), encoding='latin-1')
             objects = []
             for source in (str(unit), 'tests/fixtures/resource_archive_compare.cpp'):

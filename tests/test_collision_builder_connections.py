@@ -15,11 +15,11 @@ from mcm2tool.pe import PEImage
 from tools.match import compare
 
 ROOT = Path(__file__).resolve().parents[1]
-COLLISION = 'src/krusty2/collision/CollisionObject.cpp'
-TREE = 'src/reconstructed/BoundingBoxTreeBuild.cpp'
-MATRIX = 'src/reconstructed/MatrixUtil.cpp'
-MODEL = 'src/reconstructed/D3DIMSoulTree.cpp'
-SCENE = 'src/krusty2/soultree/soultree.cpp'
+COLLISION = 'src/krusty2/CollisionObject.cpp'
+TREE = 'src/krusty2/BoundingBoxTreeBuild.cpp'
+MATRIX = 'src/krusty2/MatrixUtil.cpp'
+MODEL = 'src/krusty2/D3DIMSoulTree.cpp'
+SCENE = 'src/krusty2/soultree.cpp'
 PROVIDERS = (
     (MATRIX, '?IdentityMatrix@@YA?AUMatrix4@@XZ', 0x4a1410, 71),
     (TREE, '?BuildModelTriangleTree@@YAXPAUBoxTreeNode@@PAUTreeMatrix4@@PAVTreeModelSource@@PAPAUTreeVec3@@PAVSoultreeObject@@H@Z', 0x42c8c0, 928),

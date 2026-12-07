@@ -1,7 +1,7 @@
 """UIListBox::ButtonDown 0x00477e90, slot 55 (also UIDDLListBox's), mouse selection of a row
 (tools/emu_diff.py case).
 
-The linked body is in src/reconstructed/gameui.cpp (320/342: &rect is formed before the point
+The linked body is in src/krusty2/gameui.cpp (320/342: &rect is formed before the point
 loads). Offsets from the retail body (tier 1): list box +0x2c screen rectangle, +0xb8 owner
 dialog (+0x34 GUI user, its +0x1d8 the hover control), +0x1f0 first visible row, +0x200
 visible row count, +0x214 row table (0x38-byte rows, flags +0x04 bit 0 disabled), +0x224
@@ -17,7 +17,7 @@ import struct
 
 RETAIL_VA = 0x00477e90
 SYMBOL = '?ButtonDown@UIListBox@@UAEHHH@Z'
-SOURCE = 'src/reconstructed/gameui.cpp'
+SOURCE = 'src/krusty2/gameui.cpp'
 PTINRECT_IAT = 0x005502d4
 BINDINGS = {'__imp__PtInRect@12': PTINRECT_IAT}
 PROBES = {0x00477ec5: 'left button', 0x00477f0b: 'row loop', 0x00477f40: 'hit row', 0x00477f55: 'next row top',

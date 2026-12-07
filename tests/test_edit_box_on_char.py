@@ -75,7 +75,7 @@ def complete_object(obj):
             section = obj.section(symbol.section_number)
             data = obj.data[section.raw_ptr+symbol.value:section.raw_ptr+section.raw_size]
             path = data.rstrip(b'\0').decode('latin1').replace('\\','/')
-            for tail in ('src/reconstructed/gameui.cpp','src/reconstructed/ContainerList.h','src/reconstructed/UIDialogTick.cpp'):
+            for tail in ('src/krusty2/gameui.cpp','src/krusty2/ContainerList.h','src/krusty2/UIDialogTick.cpp'):
                 if path.endswith('/'+tail):
                     files[symbol.section_number] = ('filename',tail)
     keys = {s.index:files.get(s.index,tuple(sorted(t.name for t in obj.symbols if t.section_number==s.index and t.storage_class==2)) or ('section',s.index)) for s in obj.sections}
@@ -145,7 +145,7 @@ class EditBoxOnCharBehaviorTests(unittest.TestCase):
             output=Path(directory)
             def compile_source(source,name,fixture=False):
                 obj=output/(name+'.obj')
-                result=subprocess.run([sys.executable,str(ROOT/'tools/compile.py'),str(source),'-o',str(obj),'--vc6-root',str(compiler),'--profile','vc6_o2_mt','--include',str(ROOT/'src/reconstructed'),'--include',str(ROOT/'src/krusty2'),*(['--extra','/Od'] if fixture else [])],cwd=ROOT,capture_output=True,text=True,encoding='latin1',env={**os.environ,'PYTHONPATH':str(ROOT)})
+                result=subprocess.run([sys.executable,str(ROOT/'tools/compile.py'),str(source),'-o',str(obj),'--vc6-root',str(compiler),'--profile','vc6_o2_mt','--include',str(ROOT/'src/krusty2'),*(['--extra','/Od'] if fixture else [])],cwd=ROOT,capture_output=True,text=True,encoding='latin1',env={**os.environ,'PYTHONPATH':str(ROOT)})
                 self.assertEqual(result.returncode,0,result.stdout+result.stderr)
                 return obj,CoffObject(obj)
             # The near miss is in the canonical unit; the candidate links it alone.
@@ -154,7 +154,7 @@ class EditBoxOnCharBehaviorTests(unittest.TestCase):
             _,aggregate=compile_source(UNIT,'aggregate')
             self.assertEqual(signature(candidate,SYMBOL),signature(aggregate,SYMBOL))
             view=complete_object(aggregate)
-            check_pin(self,'edit_box_on_char:src/reconstructed/gameui.cpp',{'sections':len(view),'relocations':sum(len(row[-1]) for row in view),
+            check_pin(self,'edit_box_on_char:src/krusty2/gameui.cpp',{'sections':len(view),'relocations':sum(len(row[-1]) for row in view),
                       'sha256':hashlib.sha256(json.dumps(view,separators=(',',':')).encode()).hexdigest()})
             entry=candidate.find_symbol(SYMBOL)
             self.assertEqual((entry.function_size,entry.extent_source),(1044,'coff_function_aux'))
@@ -168,7 +168,7 @@ class EditBoxOnCharBehaviorTests(unittest.TestCase):
             table=aggregate.find_symbol('??_7UIEditBox@@6B@')
             routes={r.virtual_address-table.value:aggregate.symbol_by_index[r.symbol_index].name for r in aggregate.relocations if r.section_number==table.section_number}
             self.assertEqual(routes[20*4],SYMBOL)
-            ui=(ROOT/'src/reconstructed/gameui.cpp').read_text();audio=(ROOT/'src/reconstructed/PCAudio.cpp').read_text();game=(ROOT/'src/reconstructed/gameobj.cpp').read_text()
+            ui=(ROOT/'src/krusty2/gameui.cpp').read_text();audio=(ROOT/'src/krusty2/PCAudio.cpp').read_text();game=(ROOT/'src/krusty2/gameobj.cpp').read_text()
             helpers='#include <string.h>\n#include "GameUi.h"\n#include "DialogProc.h"\n#include "PCAudio.h"\n#include "SoundInterface.h"\n#include "TrackGame.h"\n#include "DebugAlloc.h"\n#define SoundSystem() ((PCSoundInterface*)g_TrackGame->soundInterface)\n'
             # PCAudio.cpp's own dsound.h values (it declares DirectSound itself).
             helpers+=''.join(line+'\n' for line in audio.splitlines() if line.startswith('#define DS'))
@@ -180,12 +180,12 @@ class EditBoxOnCharBehaviorTests(unittest.TestCase):
             canonical={}
             canonical['gameui']=aggregate
             for name in ('PCAudio','gameobj'):
-                _,canonical[name]=compile_source(ROOT/f'src/reconstructed/{name}.cpp',name)
+                _,canonical[name]=compile_source(ROOT/f'src/krusty2/{name}.cpp',name)
             strict=0
             for name,symbol,va,size in HELPERS:
                 for obj in (helper,canonical[name]):
                     self.assertEqual(obj.symbol_extent(obj.find_symbol(symbol))[1],size)
-                    result=compare(image,obj,symbol,va,size,ROOT/f'src/reconstructed/{name}.bindings.json')
+                    result=compare(image,obj,symbol,va,size,ROOT/f'src/krusty2/{name}.bindings.json')
                     self.assertTrue(result['strict_exact'],result);strict+=1
                 self.assertEqual(signature(helper,symbol),signature(canonical[name],symbol))
             # The complete real PlayWithOptions body includes unvisited streaming

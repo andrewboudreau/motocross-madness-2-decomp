@@ -4,7 +4,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include "motion/Motnctrl.h"
+#include "Motnctrl.h"
 extern "C" double __cdecl _CIacos();
 static unsigned char referenceSpace[0x800000];
 int AdvanceClamped(Motion*,MotionPoseList**,MotionPoseList**,MotionPoseList**,float*,float*) { ExitProcess(91); return 0; }

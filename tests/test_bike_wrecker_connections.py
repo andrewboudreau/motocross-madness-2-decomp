@@ -51,9 +51,9 @@ class BikeWreckerConnectionTests(unittest.TestCase):
         base = next(b for b in classes['Tire'].bases if b.name == 'CollisionObject')
         self.assertEqual((base.mdisp, base.pdisp), (0, -1))
         sources = {
-            'Bike': 'src/krusty2/vehicle/Bike.cpp',
-            'KrustyBike': 'src/krusty2/vehicle/KrustyBike.cpp',
-            'Wrecker': 'src/reconstructed/wrecker.cpp',
+            'Bike': 'src/krusty2/Bike.cpp',
+            'KrustyBike': 'src/krusty2/KrustyBike.cpp',
+            'Wrecker': 'src/krusty2/wrecker.cpp',
             'layout': 'tests/fixtures/bike_wrecker_connections.cpp',
         }
         with tempfile.TemporaryDirectory(prefix='mcm2-bike-wrecker-') as directory:
@@ -64,7 +64,6 @@ class BikeWreckerConnectionTests(unittest.TestCase):
                     sys.executable, str(ROOT / 'tools/compile.py'), str(ROOT / source),
                     '-o', str(path), '--vc6-root', os.environ['VC6_ROOT'],
                     '--profile', 'vc6_o2_mt', '--include', str(ROOT / 'src/krusty2'),
-                    '--include', str(ROOT / 'src/reconstructed'),
                 ], cwd=ROOT, capture_output=True, text=True, encoding='latin-1',
                     env={**os.environ, 'PYTHONPATH': str(ROOT)})
                 self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
@@ -84,7 +83,7 @@ class BikeWreckerConnectionTests(unittest.TestCase):
                 symbol = entries[0].name
                 self.assertIn(symbol, callers)
                 proof = compare(retail, provider, symbol, address, size,
-                                ROOT / 'src/reconstructed/wrecker.bindings.json')
+                                ROOT / 'src/krusty2/wrecker.bindings.json')
                 self.assertTrue(proof['strict_exact'], proof)
             for name, symbol, address, size in (
                 ('Bike', '?CreateWrecker@Bike@@UAEXXZ', 0x409420, 1516),
@@ -92,7 +91,7 @@ class BikeWreckerConnectionTests(unittest.TestCase):
                 ('KrustyBike', '?CreateWrecker@KrustyBike@@UAEXXZ', 0x4912d0, 624),
             ):
                 proof = compare(retail, objects[name], symbol, address, size,
-                                ROOT / f'src/krusty2/vehicle/{name}.bindings.json')
+                                ROOT / f'src/krusty2/{name}.bindings.json')
                 self.assertTrue(proof['strict_exact'], proof)
             obj = objects['layout']
             symbol = next(s for s in obj.symbols

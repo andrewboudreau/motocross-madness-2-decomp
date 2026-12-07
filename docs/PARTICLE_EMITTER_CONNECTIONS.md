@@ -24,7 +24,7 @@ Dust's 58-byte position and 31-byte color setters, Steam's 49/18/19/30/34-byte
 position/restart/burst/stop/color methods, and Spark's 49-byte position setter
 also match completely: 28 complete methods in the four canonical source files.
 The unchanged DirtSpray header consumer has five further complete strict bodies
-(promoted since to `src/reconstructed/ParticleEmitter.cpp`, unchanged).
+(promoted since to `src/krusty2/ParticleEmitter.cpp`, unchanged).
 
 ## Construction and receiver boundaries
 
@@ -105,7 +105,7 @@ inherited vtable entries, four direct game helpers and the extracted setter.
 Repeated inherited entries are comparisons, not 100 distinct functions.
 The test also pins seven whole objects and all seven changed direct calls.
 
-The four cpp/binding pairs are promoted to src/reconstructed, rather than
+The four cpp/binding pairs are promoted to src/krusty2, rather than
 classified as reviewed nonexact samples. All 28 existing exact physics targets
 follow those canonical paths. There is no additional calibration target and
 no inferred original translation-unit assignment. Existing name-bearing caller

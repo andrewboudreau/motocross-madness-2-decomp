@@ -18,10 +18,10 @@ from tools.run_calibration import CASES
 from test_edit_box_on_char import extract
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCES = ('src/reconstructed/Pixtrans.cpp',)
+SOURCES = ('src/krusty2/Pixtrans.cpp',)
 FILENAMES = SOURCES
-PROOFS = ('src/reconstructed/Quantize.cpp', 'src/reconstructed/Palette8.cpp',
-          'src/reconstructed/Texmap.cpp', 'src/reconstructed/PCTexMap.cpp')
+PROOFS = ('src/krusty2/Quantize.cpp', 'src/krusty2/Palette8.cpp',
+          'src/krusty2/Texmap.cpp', 'src/krusty2/PCTexMap.cpp')
 RENAMES = {'?GetIndexFrom%s@TextureColorMapperView@@QAEPAEXZ' % n:
            '?GetIndexFrom%s@ColorMapper@@QAEPAEXZ' % n for n in ('555', '565')}
 NATIVE = ((SOURCES[0], 'int Convert24To8(', '?Convert24To8@@', 0x4d0aa0, 232),
@@ -154,7 +154,7 @@ class PaletteGetterConnections(unittest.TestCase):
                 path=output/(stem+'.obj')
                 command=[sys.executable,str(ROOT/'tools/compile.py'),str(source),'-o',str(path),
                          '--vc6-root',str(compiler),'--profile','vc6_o2_mt']
-                if fixture:command+=['--include',str(ROOT/'src/reconstructed')]
+                if fixture:command+=['--include',str(ROOT/'src/krusty2')]
                 result=subprocess.run(command,cwd=ROOT,capture_output=True,text=True,encoding='latin1',
                                       env={**os.environ,'PYTHONPATH':str(ROOT)})
                 self.assertEqual(result.returncode,0,result.stdout+result.stderr)

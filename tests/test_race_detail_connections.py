@@ -22,10 +22,10 @@ from test_garage_shadow_connections import function_text
 import test_eco_quadtree_connections as whole
 
 ROOT=Path(__file__).resolve().parents[1]
-CALLER='src/reconstructed/QuarryStuntEvent.cpp'
-RACE='src/reconstructed/bikerace.cpp'
-MODEL='src/reconstructed/D3DIMSoulTree.cpp'
-STATE='src/reconstructed/GraphicsState.cpp'
+CALLER='src/krusty2/QuarryStuntEvent.cpp'
+RACE='src/krusty2/bikerace.cpp'
+MODEL='src/krusty2/D3DIMSoulTree.cpp'
+STATE='src/krusty2/GraphicsState.cpp'
 OLD='?SetDetailLevel@EventBikeRaceView@@QAEXH@Z'
 NEW='?SetDetailLevel@BikeRace@@QAEXH@Z'
 PROVIDERS=((RACE,NEW,0x423790,240,'void BikeRace::SetDetailLevel('),
@@ -76,7 +76,7 @@ class RaceDetailConnections(unittest.TestCase):
    def compile(source,label,includes=True):
     source=Path(source);source=source if source.is_absolute()else ROOT/source
     dest=out/(label+'.obj');args=[sys.executable,str(TOOL_ROOT/'tools/compile.py'),str(source),'-o',str(dest),'--vc6-root',os.environ['VC6_ROOT'],'--profile','vc6_o2_mt']
-    if includes:args+=['--include',str(ROOT/'src/krusty2'),'--include',str(ROOT/'src/reconstructed')]
+    if includes:args+=['--include',str(ROOT/'src/krusty2')]
     run=subprocess.run(args,cwd=TOOL_ROOT,capture_output=True,text=True,env={**os.environ,'PYTHONPATH':str(TOOL_ROOT)})
     self.assertEqual(run.returncode,0,run.stdout+run.stderr);objects[label]=CoffObject(dest);paths[label]=dest;return objects[label]
    for source in (CALLER,RACE,MODEL,STATE):compile(source,source.replace('/','_'))
@@ -92,7 +92,7 @@ class RaceDetailConnections(unittest.TestCase):
    # Complete extraction is byte/relocation identical before native execution.
    for label,source in (('race',RACE),('model',MODEL)):
     path=out/(label+'.cpp')
-    prefix='#include "'+(ROOT/'src/reconstructed/BikeRace.h').as_posix()+'"\n#include "'+(ROOT/'src/reconstructed/D3DIMSoulTree.h').as_posix()+'"\n'+'#include "'+(ROOT/'src/krusty2/vehicle/KrustyBikeCore.h').as_posix()+'"\n'+'#include "'+(ROOT/'src/reconstructed/RaceMode.h').as_posix()+'"\n'
+    prefix='#include "'+(ROOT/'src/krusty2/BikeRace.h').as_posix()+'"\n#include "'+(ROOT/'src/krusty2/D3DIMSoulTree.h').as_posix()+'"\n'+'#include "'+(ROOT/'src/krusty2/KrustyBikeCore.h').as_posix()+'"\n'+'#include "'+(ROOT/'src/krusty2/RaceMode.h').as_posix()+'"\n'
     path.write_text(prefix+'\n'.join(function_text((ROOT/source).read_text(),signature)for src,_,_,_,signature in PROVIDERS if src==source)+'\n')
     compile(path,label)
    for source,symbol,va,size,_ in PROVIDERS:

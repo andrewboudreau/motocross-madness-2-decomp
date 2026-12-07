@@ -18,7 +18,7 @@ from tools.build_game import compile_source as game_compile
 
 ROOT = Path(__file__).resolve().parents[1]
 # ReadBits lives in GR_BitString.cpp, last in retail order.
-CANONICAL = 'src/reconstructed/GR_BitString.cpp'
+CANONICAL = 'src/krusty2/GR_BitString.cpp'
 SOURCE = CANONICAL
 SYMBOL = '?ReadBits@GR_BitString@@QAEIH@Z'
 GLOBALS = {'?g_LowBitMaskTable@@3PAIA','?g_BitReaderWord@@3IA',
@@ -91,7 +91,7 @@ class BitStringReadTests(unittest.TestCase):
         with tempfile.TemporaryDirectory(prefix='mcm2-bitstring-read-') as directory:
             output=Path(directory);objects={};paths={}
             sources=(CANONICAL,
-                     'src/reconstructed/Lzw.cpp','src/reconstructed/MemTag.cpp',
+                     'src/krusty2/Lzw.cpp','src/krusty2/MemTag.cpp',
                      'tests/fixtures/bitstring_read_compare.cpp','tests/fixtures/lzw_source_decode.cpp')
             for index,source in enumerate(sources):
                 obj=output/('unit%d.obj'%index)
@@ -107,12 +107,12 @@ class BitStringReadTests(unittest.TestCase):
             body,size,relocs=candidate.symbol_extent(entry)
             self.assertEqual(size,125)
             self.assertEqual({candidate.symbol_by_index[r.symbol_index].name for r in relocs},GLOBALS)
-            report=compare(retail,candidate,SYMBOL,0x423ef0,125,ROOT/'src/reconstructed/GR_BitString.bindings.json')
+            report=compare(retail,candidate,SYMBOL,0x423ef0,125,ROOT/'src/krusty2/GR_BitString.bindings.json')
             self.assertTrue(report['strict_exact'],report)
             self.assertEqual(report['strict_match']['matching_positions'],125)
             self.assertFalse(any(s.name.startswith('.CRT') for s in candidate.sections))
             strict=0
-            for source in (CANONICAL,'src/reconstructed/Lzw.cpp','src/reconstructed/MemTag.cpp'):
+            for source in (CANONICAL,'src/krusty2/Lzw.cpp','src/krusty2/MemTag.cpp'):
                 for case in CASES:
                     if case['source']!=source:continue
                     report=compare(retail,objects[source],case['symbol'],int(case['target_va'],16),
@@ -146,7 +146,7 @@ class BitStringReadTests(unittest.TestCase):
             libraries=find_child_ci(infer_vc98_root(vc6),'lib')
             for fixture,extra,expected in (
                 ('tests/fixtures/bitstring_read_compare.cpp',[], 'BitStringRead: 205632 scenarios PASS'),
-                ('tests/fixtures/lzw_source_decode.cpp',['src/reconstructed/Lzw.cpp','src/reconstructed/MemTag.cpp'],
+                ('tests/fixtures/lzw_source_decode.cpp',['src/krusty2/Lzw.cpp','src/krusty2/MemTag.cpp'],
                  'LzwSourceDecode: 2051 packed-stream, dictionary, allocation and reader-state cases PASS')):
                 executable=output/(Path(fixture).stem+'.exe')
                 units=[CANONICAL,fixture]+extra

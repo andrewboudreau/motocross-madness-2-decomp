@@ -13,7 +13,7 @@ from tools.emu_cases.resolve_contact_impulse import build_node, node_case, norma
 
 RETAIL_VA = 0x00501e90
 SYMBOL = '?AccumulateContactForces@SoultreePhysicsBaseObject@@UAEXPAUVec3@@0M@Z'
-SOURCE = 'src/krusty2/soultree/SoulTreePhysics.cpp'
+SOURCE = 'src/krusty2/SoulTreePhysics.cpp'
 PROBES = {0x00501f1d: 'pushing (magnitude >= 0)', 0x00501f55: 'pulling', 0x0050202c: 'state 2'}
 
 

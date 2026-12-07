@@ -2,7 +2,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include "vehicle/Vehicle.h"
+#include "Vehicle.h"
 
 union VehicleStorage { double align; unsigned char bytes[sizeof(Vehicle)+32]; };
 union NodeStorage { double align; unsigned char bytes[sizeof(SoultreeObject)+32]; };

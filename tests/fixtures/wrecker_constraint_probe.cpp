@@ -4,9 +4,9 @@
 #include <string.h>
 #include <stddef.h>
 #include <malloc.h>
-#include "../../src/reconstructed/Wrecker.h"
-#include "../../src/krusty2/constraint/ConstraintMethodCollisionModel.h"
-#include "../../src/reconstructed/MemTag.h"
+#include "../../src/krusty2/Wrecker.h"
+#include "../../src/krusty2/ConstraintMethodCollisionModel.h"
+#include "../../src/krusty2/MemTag.h"
 
 extern int g_UnclaimedBytes;
 typedef char Layout[(sizeof(Wrecker)==0x53c && sizeof(ConstraintMethodCollisionModel)==0x10c &&

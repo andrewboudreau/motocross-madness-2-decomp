@@ -1,6 +1,6 @@
 # recorder.cpp
 
-`src/reconstructed/Recorder.h` / `recorder.cpp`. Evidence: the `__FILE__`
+`src/krusty2/Recorder.h` / `recorder.cpp`. Evidence: the `__FILE__`
 literal `D:\aardvark\VC\krusty2\recorder.cpp` (`0x00572b04`; lines 442,
 477, 535), RTTI `VCRInterface : GameObject` (vtable `0x0055778c`,
 overriding slots 0 and 10) and `KrustyVCR : VCRInterface` (`0x00550e9c`),

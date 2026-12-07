@@ -20,9 +20,9 @@ from tools.run_calibration import CASES
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCES = (
-    'src/reconstructed/EventManager.cpp', 'src/reconstructed/InGameProcs.cpp',
-    'src/reconstructed/dlgprocs.cpp', 'src/reconstructed/QuarryStuntEvent.cpp',
-    'src/reconstructed/bikerace.cpp',
+    'src/krusty2/EventManager.cpp', 'src/krusty2/InGameProcs.cpp',
+    'src/krusty2/dlgprocs.cpp', 'src/krusty2/QuarryStuntEvent.cpp',
+    'src/krusty2/bikerace.cpp',
 )
 PROVIDERS = {
     '?HandlePlayerLeft@BikeRace@@QAEXH@Z': (0x420590, 189),
@@ -39,7 +39,7 @@ PROVIDERS = {
 # rotation-angle casts), and SPRaceInfoDlg/MPRaceInfoDlg::HandleEvent
 # 0x4507a0/0x4513a0 when they did (the loop-scoped time and best buffers);
 # their strict cases are in run_calibration.py. The hashes are pinned in
-# tests/pins.json as resolved:src/reconstructed/dlgprocs.cpp:0xVA.
+# tests/pins.json as resolved:src/krusty2/dlgprocs.cpp:0xVA.
 PARTIAL = (
     ('?HandleEvent@MainDlg@@UAEXPAUDialogEvent@@@Z', 0x44b200, 5232),
 )
@@ -92,7 +92,7 @@ class RaceControlConnectionsTests(unittest.TestCase):
         with tempfile.TemporaryDirectory(prefix='mcm2-race-controls-') as directory:
             output = Path(directory)
             extracted = output / 'routes.cpp'
-            pieces = ['#include "' + (ROOT / 'src/reconstructed' / h).as_posix() + '"\n'
+            pieces = ['#include "' + (ROOT / 'src/krusty2' / h).as_posix() + '"\n'
                       for h in ('BikeRaceCore.h', 'EventManager.h', 'TrackGame.h')]
             for source, declaration in (
                 (SOURCES[0], 'BikeRace* EventManager::FindRaceView() {'),
@@ -110,8 +110,8 @@ class RaceControlConnectionsTests(unittest.TestCase):
                 # No extra physics include path except for the quarry unit,
                 # whose loader includes krusty2 headers (its calibration
                 # cases and the game build pass both directories).
-                includes = (['--include', str(ROOT / 'src/krusty2'), '--include', str(ROOT / 'src/reconstructed')]
-                            if source == 'src/reconstructed/QuarryStuntEvent.cpp' else [])
+                includes = (['--include', str(ROOT / 'src/krusty2')]
+                            if source == 'src/krusty2/QuarryStuntEvent.cpp' else [])
                 result = subprocess.run([sys.executable, str(ROOT / 'tools/compile.py'), str(ROOT / source),
                     '-o', str(path), '--vc6-root', os.environ['VC6_ROOT'], '--profile', 'vc6_o2_mt', *includes],
                     cwd=ROOT, capture_output=True, text=True, encoding='latin-1',
@@ -123,12 +123,12 @@ class RaceControlConnectionsTests(unittest.TestCase):
                 entry = provider.find_symbol(symbol)
                 self.assertEqual((entry.function_size, entry.extent_source), (size, 'coff_function_aux'))
                 self.assertTrue(compare(retail, provider, symbol, va, size,
-                                       ROOT / 'src/reconstructed/bikerace.bindings.json')['strict_exact'])
+                                       ROOT / 'src/krusty2/bikerace.bindings.json')['strict_exact'])
             for symbol, va, size, bindings in (
                 ('?FindRaceView@EventManager@@QAEPAVBikeRace@@XZ', 0x45d2f0, 78,
-                 'src/reconstructed/EventManager.bindings.json'),
+                 'src/krusty2/EventManager.bindings.json'),
                 ('?ToggleReplayPause@BikeRace@@QAEXH@Z', 0x41f550, 60,
-                 'src/reconstructed/bikerace.bindings.json'),
+                 'src/krusty2/bikerace.bindings.json'),
             ):
                 obj = objects[str(extracted)]
                 self.assertEqual(obj.find_symbol(symbol).function_size, size)
@@ -154,7 +154,7 @@ class RaceControlConnectionsTests(unittest.TestCase):
             # EventManager::CreatePodiumScene (210 -> 211), then the SP and MP
             # race-info dialogs' HandleEvent (211 -> 213).
             self.assertEqual(len(cases), 213)
-            bindings_path = ROOT / 'src/reconstructed/dlgprocs.bindings.json'
+            bindings_path = ROOT / 'src/krusty2/dlgprocs.bindings.json'
             bindings = {key: int(value, 0) for key, value in json.loads(bindings_path.read_text()).items()}
             obj = objects[SOURCES[2]]
             for symbol, va, size in PARTIAL:

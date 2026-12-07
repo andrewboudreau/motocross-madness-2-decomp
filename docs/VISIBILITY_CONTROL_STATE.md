@@ -1,6 +1,6 @@
 # Visibility control storage
 
-`src/reconstructed/VisibilityControlState.cpp` supplies three missing mutable
+`src/krusty2/VisibilityControlState.cpp` supplies three missing mutable
 four-byte cells used by the existing visibility implementation. Their retail
 addresses lie entirely in the writable `.data` section's zero-filled virtual
 tail; none has file-backed initial bytes.

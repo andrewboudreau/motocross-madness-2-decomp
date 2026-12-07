@@ -3,7 +3,7 @@
 ## Functional build review
 
 The two sub-word shifts used by `GR_BitString`'s whole-word wrappers sit in
-[GR_BitString.cpp](../src/reconstructed/GR_BitString.cpp) between those wrappers
+[GR_BitString.cpp](../src/krusty2/GR_BitString.cpp) between those wrappers
 and the constructor, in retail order. They are not exact. Names are
 provisional; the unit's file name is not recovered (no `__FILE__`).
 
@@ -83,7 +83,7 @@ first return would omit a fill branch. Neither body has calls or an EH handler.
 
 The only undefined symbol in the standalone candidate is
 `?g_WordHighBitMasks@@3PAIA`, already supplied by canonical
-`src/reconstructed/GR_BitString.cpp`. Its complete 33-DWORD table at
+`src/krusty2/GR_BitString.cpp`. Its complete 33-DWORD table at
 `0x00568098` matches retail and a separate big-endian mask oracle. Its emitted
 section is writable initialized data; no new storage or CRT initializer is
 introduced by the standalone source.

@@ -1,6 +1,6 @@
 # Collision transform providers
 
-`src/reconstructed/CollisionTransforms.cpp` supplies two complete readable
+`src/krusty2/CollisionTransforms.cpp` supplies two complete readable
 C++ bodies, grouped by their use in collision queries. This filename does
 not claim original translation-unit identity.
 
@@ -55,7 +55,7 @@ non-rigid diagnostic input. No retail code is loaded by that executable.
 $env:VC6_ROOT = (Resolve-Path work/vc6sp3-disc).Path
 $env:MCM2_EXE = (Resolve-Path work/game/mcm2.exe).Path
 python -m unittest discover -s tests -p test_collision_transform_providers.py -v
-python tools/run_physics_samples.py --compiler vc6 --vc6-root work/vc6sp3-disc --profile vc6_o2_mt --source src/reconstructed/CollisionTransforms.cpp --source src/krusty2/collision/CollisionObject.cpp --source src/krusty2/bvh/BoundingBoxTreeQuery.cpp --strict
+python tools/run_physics_samples.py --compiler vc6 --vc6-root work/vc6sp3-disc --profile vc6_o2_mt --source src/krusty2/CollisionTransforms.cpp --source src/krusty2/CollisionObject.cpp --source src/krusty2/BoundingBoxTreeQuery.cpp --strict
 ```
 
 These proofs supply collision helpers; they do not establish a linked game or

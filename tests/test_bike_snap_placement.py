@@ -20,8 +20,8 @@ from tools.match import compare
 from test_garage_shadow_connections import function_text
 
 ROOT = Path(__file__).resolve().parents[1]
-BIKE = 'src/krusty2/vehicle/Bike.cpp'
-COLLISION = 'src/krusty2/collision/CollisionObject.cpp'
+BIKE = 'src/krusty2/Bike.cpp'
+COLLISION = 'src/krusty2/CollisionObject.cpp'
 SNAP = '?SnapPlacement@CollisionObject@@QAEXXZ'
 UPDATE = '?UpdatePlacement@CollisionObject@@QAEXXZ'
 # Bike near misses, pinned in tests/pins.json as resolved:SOURCE:0xVA.
@@ -67,12 +67,12 @@ class BikeSnapPlacementTests(unittest.TestCase):
             output = Path(directory)
             pair = output / 'pair.cpp'
             text = (ROOT / COLLISION).read_text()
-            pair.write_text('#include "collision/CollisionObject.h"\n#include "broadphase/Quadtree.h"\n' +
+            pair.write_text('#include "CollisionObject.h"\n#include "Quadtree.h"\n' +
                 '\n'.join(function_text(text, signature) for signature in
                           ('void CollisionObject::UpdatePlacement(', 'void CollisionObject::SnapPlacement(')) + '\n')
             objects, paths = {}, {}
-            wrecker = 'src/reconstructed/wrecker.cpp'
-            constraint = 'src/krusty2/constraint/ConstraintMethodCollisionModel.cpp'
+            wrecker = 'src/krusty2/wrecker.cpp'
+            constraint = 'src/krusty2/ConstraintMethodCollisionModel.cpp'
             fixture = 'tests/fixtures/bike_snap_placement.cpp'
             for index, source in enumerate((BIKE, COLLISION, wrecker, constraint, str(pair), fixture)):
                 obj = output / ('unit%d.obj' % index)

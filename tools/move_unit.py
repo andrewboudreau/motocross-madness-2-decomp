@@ -185,7 +185,7 @@ def include_dirs(root: Path) -> list[str]:
     try:
         return list(json.loads((root / 'config/game_build.json').read_text(encoding='utf-8'))['includes'])
     except (OSError, ValueError, KeyError):
-        return ['src/krusty2', 'src/reconstructed']
+        return ['src/krusty2', 'src/sdk']
 
 
 def build_units(root: Path, files: list[str]) -> list[str]:

@@ -40,8 +40,8 @@ class GarageLightConnectionTests(unittest.TestCase):
             base = next(b for b in cls.bases if b.name == 'GameObject')
             self.assertEqual((base.mdisp, base.pdisp), (0, -1))
         sources = {
-            'KrustyUI': 'src/reconstructed/krustyui.cpp',
-            'LightEmitter': 'src/reconstructed/LightEmitter.cpp',
+            'KrustyUI': 'src/krusty2/krustyui.cpp',
+            'LightEmitter': 'src/krusty2/LightEmitter.cpp',
             'layout': 'tests/fixtures/garage_light_connections.cpp',
         }
         with tempfile.TemporaryDirectory(prefix='mcm2-garage-lights-') as directory:
@@ -52,7 +52,6 @@ class GarageLightConnectionTests(unittest.TestCase):
                     sys.executable, str(ROOT / 'tools/compile.py'), str(ROOT / source),
                     '-o', str(path), '--vc6-root', os.environ['VC6_ROOT'],
                     '--profile', 'vc6_o2_mt', '--include', str(ROOT / 'src/krusty2'),
-                    '--include', str(ROOT / 'src/reconstructed'),
                 ], cwd=ROOT, capture_output=True, text=True, encoding='latin-1',
                     env={**os.environ, 'PYTHONPATH': str(ROOT)})
                 self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
@@ -63,11 +62,11 @@ class GarageLightConnectionTests(unittest.TestCase):
             self.assertTrue(set(PROVIDERS) <= imports)
             self.assertFalse(any('UnknownKrustyUILight' in s.name for s in caller.symbols))
             proof = compare(retail, caller, '?BuildGarageScene@KrustyUI@@QAEXH@Z',
-                            0x498cf0, 3114, ROOT / 'src/reconstructed/krustyui.bindings.json')
+                            0x498cf0, 3114, ROOT / 'src/krusty2/krustyui.bindings.json')
             self.assertTrue(proof['strict_exact'], proof)
             for symbol, (address, size) in PROVIDERS.items():
                 proof = compare(retail, objects['LightEmitter'], symbol, address, size,
-                                ROOT / 'src/reconstructed/LightEmitter.bindings.json')
+                                ROOT / 'src/krusty2/LightEmitter.bindings.json')
                 self.assertTrue(proof['strict_exact'], proof)
             # Native base conversions must preserve both null and nonnull addresses.
             for symbol in ('?GarageEmitterBase@@YAPAVGameObject@@PAVLightEmitter@@@Z',

@@ -9,7 +9,7 @@ import struct
 
 RETAIL_VA = 0x004d0d40
 SYMBOL = '?Convert555To8Fast@@YAXPAX0HHHPAE@Z'
-SOURCE = 'src/reconstructed/Pixtrans.cpp'
+SOURCE = 'src/krusty2/Pixtrans.cpp'
 FPCWS = (0x027f,)   # integer only
 
 

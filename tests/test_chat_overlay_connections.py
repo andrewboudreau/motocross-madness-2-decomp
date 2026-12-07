@@ -53,15 +53,14 @@ ChatOverlay* RaceChat(BikeRace* race) { return race->chatOverlay; }
             objects = {}
             for name, source in (
                     ('layout', fixture),
-                    ('race', ROOT / 'src/reconstructed/bikerace.cpp'),
-                    ('overlay', ROOT / 'src/reconstructed/TrackOverlay.cpp')):
+                    ('race', ROOT / 'src/krusty2/bikerace.cpp'),
+                    ('overlay', ROOT / 'src/krusty2/TrackOverlay.cpp')):
                 output = directory / (name + '.obj')
                 result = subprocess.run([
                     sys.executable, str(ROOT / 'tools/compile.py'), str(source),
                     '-o', str(output), '--vc6-root', os.environ['VC6_ROOT'],
                     '--profile', 'vc6_o2_mt',
                     '--include', str(ROOT / 'src/krusty2'),
-                    '--include', str(ROOT / 'src/reconstructed'),
                 ], cwd=ROOT, capture_output=True, text=True, encoding='latin-1',
                     env={**os.environ, 'PYTHONPATH': str(ROOT)})
                 self.assertEqual(result.returncode, 0, result.stdout + result.stderr)

@@ -4,7 +4,7 @@
 #include <string.h>
 #include <stddef.h>
 #include <float.h>
-#include "../../src/reconstructed/EcoSystem.h"
+#include "../../src/krusty2/EcoSystem.h"
 static BYTE referenceSpace[0x800000]={1};
 static int MapReference(const char* path) {
     BYTE* mapped=(BYTE*)0x400000;DWORD old;

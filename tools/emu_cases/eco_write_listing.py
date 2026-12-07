@@ -1,6 +1,6 @@
 """EcoSystem::WriteListing 0x00458da0, the placed objects as a .txt listing (tools/emu_diff.py case).
 
-The linked body is src/reconstructed/EcoSystem.cpp. The path (the .esb the writer saved) is cut at
+The linked body is src/krusty2/EcoSystem.cpp. The path (the .esb the writer saved) is cut at
 0x103 characters and its last '.' becomes ".txt": short paths, a dot only in the directory, a dot
 at the start, and paths of 0x100..0x110 characters with the last dot inside the cut near its end
 or a later dot beyond the cut. The name buffer ends at the top of the 0x11c-byte frame, so ".txt"
@@ -29,7 +29,7 @@ import struct
 
 RETAIL_VA = 0x00458da0
 SYMBOL = '?WriteListing@EcoSystem@@QAEXPBD@Z'
-SOURCE = 'src/reconstructed/EcoSystem.cpp'
+SOURCE = 'src/krusty2/EcoSystem.cpp'
 PROBES = {0x00458dcd: 'name fits', 0x00458e30: 'opened', 0x00458e5b: 'objects listed',
           0x00458f57: 'last object', 0x00458f5b: 'fclose'}
 

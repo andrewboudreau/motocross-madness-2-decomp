@@ -1,7 +1,7 @@
 # CDAudio and ClipRectangle
 
-Canonical reconstruction: `src/reconstructed/CDAudio.*` and
-`src/reconstructed/ClipRectangle.*`. Neither unit has RTTI, a vtable or a
+Canonical reconstruction: `src/krusty2/CDAudio.*` and
+`src/krusty2/ClipRectangle.*`. Neither unit has RTTI, a vtable or a
 `__FILE__` literal. Both file names, all class names and all member names are
 ours (tier 3).
 
@@ -88,6 +88,6 @@ Source forms that mattered:
 ## Reproduce
 
 ```bash
-python3 tools/compile.py --compiler vc6 --vc6-root "$VC6_ROOT" src/reconstructed/ClipRectangle.cpp -o work/ClipRectangle.obj
+python3 tools/compile.py --compiler vc6 --vc6-root "$VC6_ROOT" src/krusty2/ClipRectangle.cpp -o work/ClipRectangle.obj
 python3 tools/run_calibration.py --exe "$MCM2_EXE" --compiler vc6 --vc6-root "$VC6_ROOT"
 ```

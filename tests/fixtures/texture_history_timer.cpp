@@ -5,7 +5,7 @@
 #include <string.h>
 #include <stddef.h>
 #include <new>
-#include "../../src/reconstructed/TextureMapManager.h"
+#include "../../src/krusty2/TextureMapManager.h"
 typedef char Layout[(sizeof(ManagedTextureGroup)==0x258 && sizeof(PeakHold)==12 && offsetof(PeakHold,peakTime)==0 &&
     offsetof(PeakHold,peak)==4 && offsetof(PeakHold,holdTime)==8 &&
     offsetof(ManagedTextureGroup,texelsBlittedHistory)==0x1d4 &&

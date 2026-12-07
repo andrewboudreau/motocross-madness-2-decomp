@@ -5,8 +5,8 @@
 #include <string.h>
 #include <stddef.h>
 #include <float.h>
-#include "math/Math3D.h"
-#include "motion/SteeringControl.h"
+#include "Math3D.h"
+#include "SteeringControl.h"
 static BYTE referenceSpace[0x800000];
 struct World { BYTE nodes[4][0x1a4+32]; BYTE steering[24+32]; };
 static World world,initial;

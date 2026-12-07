@@ -6,7 +6,7 @@
  * with logging wrappers; the originals are kept per vtable, since Blade's
  * software objects and the system DirectDraw objects have different ones.
  * Slot numbers follow the DirectX 7 SDK declaration order (see
- * src/reconstructed/RenderInterfaces.h).
+ * src/krusty2/RenderInterfaces.h).
  */
 #include <windows.h>
 #include <stdio.h>

@@ -1,6 +1,6 @@
 """TrackGameViewOwner::PickFollowedRacer 0x004a9d20, the host's followed racer (tools/emu_diff.py case).
 
-The candidate is src/reconstructed/FollowRacer.cpp. Offsets from the retail body: owner
+The candidate is src/krusty2/FollowRacer.cpp. Offsets from the retail body: owner
 +0x34 race view (+0x38 local racer, +0x3c racer slots, +0x158 racer count, +0x1a0 replay VCR),
 +0xa8 followed racer; racer +0x4a0 outOfRace (0, 1 and 2: only 1 is skipped by the slot walk,
 anything nonzero by the count), +0x11bc network player id; g_TrackGame +0x08 network (+0x0c
@@ -13,7 +13,7 @@ uninitialised in retail).
 """
 RETAIL_VA = 0x004a9d20
 SYMBOL = '?PickFollowedRacer@TrackGameViewOwner@@QAEXXZ'
-SOURCE = 'src/reconstructed/FollowRacer.cpp'
+SOURCE = 'src/krusty2/FollowRacer.cpp'
 TRACK_GAME = 0x0056e26c
 PROBES = {0x004a9d7d: 'none racing', 0x004a9d90: 'one racing', 0x004a9da5: 'random pick', 0x004a9dd8: 'skip slot',
           0x004a9e69: 'record', 0x004a9e6e: 'exit'}

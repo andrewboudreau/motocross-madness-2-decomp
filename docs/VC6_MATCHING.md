@@ -131,14 +131,14 @@ ignored.
 
 ```bash
 export MSYS_NO_PATHCONV=1   # Git Bash: keep / flags
-python tools/unit_flag_matrix.py src/reconstructed/FileStream.cpp --flags "/Oa" --flags "/Ow"
+python tools/unit_flag_matrix.py src/krusty2/FileStream.cpp --flags "/Oa" --flags "/Ow"
 python tools/unit_flag_matrix.py --all --json work/unit-flags.json
 MCM2_EXTRA_FLAGS=/Oa python tools/rank_near_misses.py --json work/rank-oa.json --work work/rank-oa
 ```
 
 ## BaseObject
 
-Canonical source is `src/reconstructed/BaseObject.cpp` and `.h`. All six bodies
+Canonical source is `src/krusty2/BaseObject.cpp` and `.h`. All six bodies
 match under `vc6_o2_ml`, with zero ignored bytes:
 
 | Body | Retail VA | Bytes | Relocations |
@@ -156,7 +156,7 @@ store order. Release saves the decremented result across virtual deletion and
 returns zero for an already-zero count. Semantic names, signedness and original
 translation-unit ownership remain provisional.
 
-`src/reconstructed/BaseObject.bindings.json` records destinations supported by
+`src/krusty2/BaseObject.bindings.json` records destinations supported by
 RTTI, decoded vptr writes and deleting-wrapper evidence. `0x004a30c0` includes
 [application allocation accounting](ALLOCATION.md). Wrong bindings fail comparison.
 
@@ -514,9 +514,9 @@ unresolved relocations fail strict matching.
 After [setup](TOOLCHAIN.md), in PowerShell:
 
 ```powershell
-python tools/compile.py src/reconstructed/BaseObject.cpp -o work/base.obj --vc6-root $env:VC6_ROOT --profile vc6_o2_ml
-python tools/match.py --exe $env:MCM2_EXE --target-va 0x00405130 --target-size 30 --obj work/base.obj --symbol '??_GBaseObject' --bindings src/reconstructed/BaseObject.bindings.json --json
-python tools/match.py --exe $env:MCM2_EXE --target-va 0x00405170 --target-size 32 --obj work/base.obj --symbol 'Release@BaseObject' --bindings src/reconstructed/BaseObject.bindings.json --json
+python tools/compile.py src/krusty2/BaseObject.cpp -o work/base.obj --vc6-root $env:VC6_ROOT --profile vc6_o2_ml
+python tools/match.py --exe $env:MCM2_EXE --target-va 0x00405130 --target-size 30 --obj work/base.obj --symbol '??_GBaseObject' --bindings src/krusty2/BaseObject.bindings.json --json
+python tools/match.py --exe $env:MCM2_EXE --target-va 0x00405170 --target-size 32 --obj work/base.obj --symbol 'Release@BaseObject' --bindings src/krusty2/BaseObject.bindings.json --json
 python tools/vc6_profile_matrix.py --exe $env:MCM2_EXE --vc6-root $env:VC6_ROOT
 ```
 
@@ -531,7 +531,7 @@ ignored template under `work/sweep/`, mark the choice points (`//@perm`,
 combination with VC6 and rank them by strict bytes and aligned instructions:
 
 ```powershell
-python tools/sweep_variants.py work/sweep/t.cpp --target 0x00472e30:82 --bindings src/reconstructed/gameui.bindings.json --exe $env:MCM2_EXE --vc6-root $env:VC6_ROOT --jobs 12
+python tools/sweep_variants.py work/sweep/t.cpp --target 0x00472e30:82 --bindings src/krusty2/gameui.bindings.json --exe $env:MCM2_EXE --vc6-root $env:VC6_ROOT --jobs 12
 ```
 
 A function with `new` expressions, destructible locals or try blocks under

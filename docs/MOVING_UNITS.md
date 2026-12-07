@@ -10,7 +10,7 @@ unit with its retail name, evidence, plan and order baselines.
 
 ```bash
 # Dry run (the default): every edit grouped by kind, then what it cannot classify.
-PYTHONPATH=. python tools/move_unit.py src/reconstructed/Old.cpp src/krusty2/New.cpp
+PYTHONPATH=. python tools/move_unit.py src/krusty2/Old.cpp src/krusty2/New.cpp
 PYTHONPATH=. python tools/move_unit.py SRC DST --list          # every edit, not the first 40 per kind
 PYTHONPATH=. python tools/move_unit.py SRC DST --json          # the plan as JSON
 PYTHONPATH=. python tools/move_unit.py --batch moves.json      # [[old, new], ...] planned together
@@ -121,14 +121,15 @@ from or extra in the manifest, or a name that is not a retail spelling.
   TextureCache unit changes link position, into retail order (today's link
   count falls from 35 to 34); 19 pins to rerun; `--ratchet` then turns 13
   plans from rename to move. Headers keep their names until U6.
-- **U2, flatten into `src/krusty2`.** A folder's own name is rewritten
-  (`dir-prefix`) only when every file in it moves, so move whole folders in
-  one batch: flattening the vehicle folder (17 files) plans 1149 edits and
-  reports one line, a stale `??_C@` key of a build path. 17 folders have
-  a `targets.json` and only one can become `src/krusty2/targets.json` (two
-  moves to one destination, or onto an existing file, are refused): merge
-  them first. Then drop the emptied `/I` folders from config/game_build.json
-  and respell the includes that relied on them.
+- **U2, flatten into `src/krusty2`** (done 2026-12-07). A folder's own name
+  is rewritten (`dir-prefix`) only when every file in it moves, so the 17
+  folders and src/reconstructed moved in one batch: 683 files, 14566 edits,
+  4 lines reported (class names and a synthetic include). Two moves to one
+  destination are refused, so the folder manifests were merged into
+  `src/krusty2/targets.json` first. One reference went unseen: a test held
+  `#include "../math/FloatToIntFistp.h"` as a Python string, relative to the
+  unit it reads, which resolves through no folder the tool knows. Only the
+  whole suite with the private inputs found it.
 - **U3, merges** are not automated. Per merge, in one commit: move each
   definition to its retail position in the target (`tools/unit_source.py`
   finds definitions), union the bindings (`tools/audit_bindings.py`), point

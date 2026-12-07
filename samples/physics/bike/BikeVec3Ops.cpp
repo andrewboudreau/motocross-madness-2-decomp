@@ -4,7 +4,7 @@
 // unproven: they are probably out-of-line copies of shared inline vector operators.
 
 // Stays a sample: both bodies are pick-any COMDAT copies (the scale is also
-// src/reconstructed/VectorScaleAssign.cpp, the dot product VectorCalls.cpp's
+// src/krusty2/VectorScaleAssign.cpp, the dot product VectorCalls.cpp's
 // Vec3DotCall), and lying inside Bike.cpp's bracket is position only.
 
 // Out-of-line vector helpers (retail 0x40ae00 / 0x40ae30). The scale helper is

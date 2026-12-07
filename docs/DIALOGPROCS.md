@@ -2,7 +2,7 @@
 
 These files hold dialog procedures. Each one is a slot-29 override of a
 UIDialog subclass named by RTTI, plus a few helpers. The sources are
-`src/reconstructed/InGameProcs.*` and `NetProcs.*`; `DialogProc.h` declares
+`src/krusty2/InGameProcs.*` and `NetProcs.*`; `DialogProc.h` declares
 what both use. That covers the slot-29 event record, the dlgprocs.cpp calls
 `0x004526b0`/`0x00452930`/`0x00453090`, and the inline-constructed
 ChoiceDlg (vtable `0x00551cb0`, "messbox2.dtm") and SessionDlg
@@ -41,7 +41,7 @@ has the session join `0x004ae460` and the network drop and ensure
 functions `0x004aef40`/`0x004aefa0`. The serial helpers at
 `0x004ae2f0..0x004ae454` map baud, parity and other settings. Their original TU
 ownership remains unproven. The complete strict group now
-lives in `src/reconstructed/SerialAddress.cpp`; see [serial conversion](SERIAL_ADDRESS.md).
+lives in `src/krusty2/SerialAddress.cpp`; see [serial conversion](SERIAL_ADDRESS.md).
 
 Exact: all 16 functions (6 and 10). Source forms needed:
 - `_stricmp` calls take the literal first.
@@ -131,7 +131,7 @@ $env:PYTHONPATH = '.'
 python -m unittest discover -s tests -p test_dialog_sync_inheritance.py -v
 ```
 
-**dlgprocs.cpp** (`0x0044b0a0..0x00455d9f`, `src/reconstructed/DlgProcs.*`).
+**dlgprocs.cpp** (`0x0044b0a0..0x00455d9f`, `src/krusty2/DlgProcs.*`).
 Evidence:
 - **`__FILE__`:** the literal at `0x0056963c`, xrefs `0x0044b317..0x00455151`.
 - **Literals and RTTI:** its literals run from "LstProfiles" (`0x00569300`)
@@ -167,7 +167,7 @@ creation `0x00451b80`; race start `0x004536e0`. Source forms needed:
 - The bike view distance is `(x*x + y*y) + z*z`.
 - `0x004536e0`'s switch cases are written in the order 3, 5, 0, 4, 1, 2.
 
-Near misses (in `src/reconstructed/dlgprocs.cpp`, retail order, each with a
+Near misses (in `src/krusty2/dlgprocs.cpp`, retail order, each with a
 `// Not exact` status comment; forms tried are at the end of this file):
 - MainDlg slot 29 `0x0044b200`: retail shares one frame slot between its two
   ConnectionInfoType[5] arrays; VC6 here does not (frame 0xc64 vs 0x6c4).
@@ -184,7 +184,7 @@ Near misses (in `src/reconstructed/dlgprocs.cpp`, retail order, each with a
   racers still in the race (MP). The notes below record how.
 
 The shared bike-class engine-size table now has a canonical source definition
-in `src/reconstructed/BikeClassData.cpp`: five 32-bit integers
+in `src/krusty2/BikeClassData.cpp`: five 32-bit integers
 `125, 250, 400, 500, 600` at retail `0x0056cb6c`. Its existing declaration and
 six consuming translation units are unchanged. `tests/test_graphics_state.py`
 checks all 20 retail bytes, writable COFF data storage, the exported symbol

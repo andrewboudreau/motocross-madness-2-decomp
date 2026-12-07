@@ -26,11 +26,11 @@ class PhysicsMathProviderTests(unittest.TestCase):
         self.assertEqual(sha256_file(EXE),
                          '31fde4cc686a5ee89ef9095b90235325b195596867ecacefe511263e1509b874')
         retail = PEImage(EXE)
-        sources = {name: f'src/reconstructed/{name}.cpp' for name in PROVIDERS}
+        sources = {name: f'src/krusty2/{name}.cpp' for name in PROVIDERS}
         sources.update({
-            'Vehicle': 'src/krusty2/vehicle/Vehicle.cpp',
-            'KrustyBike': 'src/krusty2/vehicle/KrustyBike.cpp',
-            'FastMath': 'src/reconstructed/FastMath.cpp',
+            'Vehicle': 'src/krusty2/Vehicle.cpp',
+            'KrustyBike': 'src/krusty2/KrustyBike.cpp',
+            'FastMath': 'src/krusty2/FastMath.cpp',
         })
         with tempfile.TemporaryDirectory(prefix='mcm2-physics-math-') as directory:
             objects = {}
@@ -53,7 +53,7 @@ class PhysicsMathProviderTests(unittest.TestCase):
                 path = ROOT / f'samples/physics/{manifest}/targets.json'
                 for target in json.loads(path.read_text()):
                     source = (path.parent / target['source']).resolve()
-                    if source.parent != ROOT / 'src/reconstructed' or source.stem not in PROVIDERS:
+                    if source.parent != ROOT / 'src/krusty2' or source.stem not in PROVIDERS:
                         continue
                     bindings = (path.parent / target['bindings']
                                 if target.get('bindings') else empty_bindings)

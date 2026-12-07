@@ -33,22 +33,21 @@ class HiResMeterStorageTests(unittest.TestCase):
                             for r in meter.vtable_records))
         base = next(b for b in meter.bases if b.name == 'GameObject')
         self.assertEqual((base.mdisp, base.pdisp), (0, -1))
-        bindings = json.loads((ROOT / 'src/reconstructed/HiResMeterStorage.bindings.json').read_text())
+        bindings = json.loads((ROOT / 'src/krusty2/HiResMeterStorage.bindings.json').read_text())
         self.assertEqual(bindings, {POINTER: '0x0056c470', INSTANCE: '0x0067b468'})
         self.assertEqual(struct.unpack('<I', retail.bytes_at_va(0x56c470, 4))[0], 0x67b468)
         with tempfile.TemporaryDirectory(prefix='mcm2-hires-storage-') as directory:
             objects = {}
             for name, source in {
-                'storage': 'src/reconstructed/HiResMeterStorage.cpp',
+                'storage': 'src/krusty2/HiResMeterStorage.cpp',
                 'layout': 'tests/fixtures/hires_meter_storage.cpp',
-                'instance': 'src/reconstructed/GUIManager.cpp',
+                'instance': 'src/krusty2/GUIManager.cpp',
             }.items():
                 path = Path(directory) / (name + '.obj')
                 result = subprocess.run([
                     sys.executable, str(ROOT / 'tools/compile.py'), str(ROOT / source),
                     '-o', str(path), '--vc6-root', os.environ['VC6_ROOT'],
                     '--profile', 'vc6_o2_mt', '--include', str(ROOT / 'src/krusty2'),
-                    '--include', str(ROOT / 'src/reconstructed'),
                 ], cwd=ROOT, capture_output=True, text=True, encoding='latin-1',
                     env={**os.environ, 'PYTHONPATH': str(ROOT)})
                 self.assertEqual(result.returncode, 0, result.stdout + result.stderr)

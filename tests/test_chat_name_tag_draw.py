@@ -1,6 +1,6 @@
 """Complete name-tag drawing and a shared existing scalar, with finite GDI contracts.
 
-ChatOverlay::DrawNameTag is in src/reconstructed/TrackOverlay.cpp. The behaviour
+ChatOverlay::DrawNameTag is in src/krusty2/TrackOverlay.cpp. The behaviour
 run links a validation unit sliced from it (tests/track_overlay_unit.py): the
 unit's includes, the GDI imports, the 0x0068a444 flag definition and the body.
 """
@@ -27,7 +27,7 @@ from test_edit_box_draw import signature
 from track_overlay_unit import write_unit
 
 ROOT = Path(__file__).resolve().parents[1]
-CANONICAL = ROOT/'src/reconstructed/TrackOverlay.cpp'
+CANONICAL = ROOT/'src/krusty2/TrackOverlay.cpp'
 SYMBOL = '?DrawNameTag@ChatOverlay@@QAEXPAXH@Z'
 FLAG = '?s_UnknownGlobal68a444@@3HA'
 DIRECT = {0x51e439:0x534aaf, 0x51e568:0x534aaf, 0x51e5a1:0x534aaf}
@@ -40,7 +40,7 @@ def object_view(obj, portable=False):
     """All nondebug contents; ``portable`` names TrackOverlay.cpp literals by path."""
     files = {}
     if portable:
-        allowed = {'src/reconstructed/TrackOverlay.cpp'}
+        allowed = {'src/krusty2/TrackOverlay.cpp'}
         for symbol in obj.symbols:
             if symbol.name.startswith('??_C@') and symbol.section_number > 0:
                 section = obj.section(symbol.section_number)
@@ -169,7 +169,7 @@ class ChatNameTagTests(unittest.TestCase):
                 path=output/(name+'.obj')
                 command=[sys.executable,str(ROOT/'tools/compile.py'),str(source),'-o',str(path),
                          '--vc6-root',str(compiler),'--profile','vc6_o2_mt']
-                if fixture:command+=['--include',str(ROOT/'src/reconstructed'),'--include',str(ROOT/'src/krusty2'),'--extra','/Od']
+                if fixture:command+=['--include',str(ROOT/'src/krusty2'),'--extra','/Od']
                 result=subprocess.run(command,cwd=ROOT,capture_output=True,text=True,encoding='latin1',env={**os.environ,'PYTHONPATH':str(ROOT)})
                 self.assertEqual(result.returncode,0,result.stdout+result.stderr)
                 return path,CoffObject(path)
@@ -190,7 +190,7 @@ class ChatNameTagTests(unittest.TestCase):
             result=compare(image,candidate,SYMBOL,0x51e3f0,974,CANONICAL.with_suffix('.bindings.json'))
             self.assertEqual((result['candidate_size'],result['strict_match']['matching_positions'],result['strict_exact']),(974,974,True))
             view=object_view(canonical,portable=True)
-            check_pin(self,'chat_name_tag:src/reconstructed/TrackOverlay.cpp',
+            check_pin(self,'chat_name_tag:src/krusty2/TrackOverlay.cpp',
                       {'sections':len(view),'relocations':sum(len(r[3]) for r in view),
                        'sha256':hashlib.sha256(json.dumps(view,separators=(',',':')).encode()).hexdigest()})
             self.assertEqual(signature(candidate,SYMBOL),signature(canonical,SYMBOL))
@@ -208,7 +208,7 @@ class ChatNameTagTests(unittest.TestCase):
                                       ('.data',5,0xc0301040),('.data',3,0xc0301040)])
             strict=0
             for case in CASES:
-                if case['source']!='src/reconstructed/TrackOverlay.cpp':continue
+                if case['source']!='src/krusty2/TrackOverlay.cpp':continue
                 proof=compare(image,canonical,case['symbol'],int(case['target_va'],0),case['target_size'],ROOT/case['bindings'])
                 self.assertTrue(proof['strict_exact'],proof);strict+=1
             for symbol,va,n in [('??0ChatOverlay@@',0x51cda0,282),('??0NameOverlay@@',0x518d80,117),
@@ -216,7 +216,7 @@ class ChatNameTagTests(unittest.TestCase):
                                 ('?CycleNameTagShade@ChatOverlay@@',0x51e7c0,50)]:
                 self.assertTrue(compare(image,canonical,symbol,va,n,CANONICAL.with_suffix('.bindings.json'))['strict_exact'])
             layout=output/'layout.cpp'
-            text='#include "'+(ROOT/'src/reconstructed/TrackOverlay.h').as_posix()+'"\n#include "'+(ROOT/'src/reconstructed/TrackGame.h').as_posix()+'"\n#include "'+(ROOT/'src/krusty2/vehicle/KrustyBikeCore.h').as_posix()+'"\n#include <stddef.h>\n'
+            text='#include "'+(ROOT/'src/krusty2/TrackOverlay.h').as_posix()+'"\n#include "'+(ROOT/'src/krusty2/TrackGame.h').as_posix()+'"\n#include "'+(ROOT/'src/krusty2/KrustyBikeCore.h').as_posix()+'"\n#include <stddef.h>\n'
             fields={'ChatOverlay':{'nameTagFont':0x124,'racers':0x16c,'racerCount':0x198,'cueRacerName':0x1d4,'nameTags':0x2d8,'nameTagRects':0x30c},
                     'NameOverlay':{'sourceRect':0xf8,'sourceWidth':0x120,'drawWidth':0x124},
                     'KrustyBike':{'driveForceScale':0x4a4,'riderName':0x5e0,'finishPosition':0x784}}

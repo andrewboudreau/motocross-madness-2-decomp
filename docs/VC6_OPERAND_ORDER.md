@@ -542,8 +542,8 @@ float t5(V* v, V* w)        { return v->z*w->z + (v->x*w->x + v->y*w->y); } // y
 TrackGame slot 1 window (needs `$VC6_ROOT`, `$MCM2_EXE`):
 
 ```bash
-python3 tools/decl_shift_scan.py src/reconstructed/trkgame.cpp \
-    src/reconstructed/trkgame.bindings.json --include src/reconstructed \
+python3 tools/decl_shift_scan.py src/krusty2/trkgame.cpp \
+    src/krusty2/trkgame.bindings.json --include src/krusty2 \
     --fn 0x520ab0:Startup@TrackGame --kmax 63
 # 0x520ab0 ...: exact only at some k (scheduling tie-break); scores [245, 584]; exact windows [(0, 4), (13, 63)]
 ```
@@ -551,8 +551,8 @@ python3 tools/decl_shift_scan.py src/reconstructed/trkgame.cpp \
 A near miss (no window, same score at every k):
 
 ```bash
-python3 tools/decl_shift_scan.py src/reconstructed/MatrixUtil.cpp \
-    src/reconstructed/MatrixUtil.bindings.json --include src/reconstructed \
+python3 tools/decl_shift_scan.py src/krusty2/MatrixUtil.cpp \
+    src/krusty2/MatrixUtil.bindings.json --include src/krusty2 \
     --fn 0x4a1a50:ProjectPoints
 ```
 
@@ -983,7 +983,7 @@ try on similar code. None is a rule.
   between the two calls (no code) gives retail's schedule exactly; `{}`,
   `if (1)`, `do {} while (0)`, `switch`, an empty inline call and dead copies
   do not split the block. The label is not used in source (it is a
-  matching-only form); see the status comment in src/reconstructed/dlgprocs.cpp.
+  matching-only form); see the status comment in src/krusty2/dlgprocs.cpp.
 - **The matrix operand's spelling sets an inlined rotation's sum order.**
   CollisionObject HullVsHull (`0x00436720`, 66 to 932) and HullVsHullSwept
   (`0x00436af0`, 715 to 809) inline the same `out->x = v.x*m[0][0] + ...` helper

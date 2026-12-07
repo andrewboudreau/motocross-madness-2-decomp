@@ -15,7 +15,7 @@ OUTPUT = ROOT / "docs" / "DECOMPILATION_PROGRESS.md"
 
 
 def repository_counts(root: Path) -> dict[str, int]:
-    source_roots = [root / "src" / "reconstructed", root / "src" / "krusty2"]
+    source_roots = [root / "src" / "krusty2"]
     cpp_files = sorted(p for source_root in source_roots for p in source_root.rglob("*.cpp"))
     header_files = sorted(p for source_root in source_roots for p in source_root.rglob("*.h"))
     source_lines = sum(
@@ -54,7 +54,7 @@ complete function inventory has not been established.
 | Indicator | Current value | What it means |
 |---|---:|---|
 | Strict VC6 exact targets | **{exact} / {selected} ({exact_percent:.1f}%)** | Unique retail address/extent pairs in the reviewed calibration run |
-| Canonical reconstructed implementation files | **{counts['cpp_files']}** | `.cpp` files under `src/reconstructed/` and `src/krusty2/`; may include incomplete candidates |
+| Canonical reconstructed implementation files | **{counts['cpp_files']}** | `.cpp` files under `src/krusty2/`; may include incomplete candidates |
 | Canonical reconstructed headers | **{counts['header_files']}** | Layout and interface declarations, including support-only headers |
 | Canonical C++ source lines | **{counts['source_lines']:,}** | Physical lines in the canonical `.cpp` and `.h` files; not a completion percentage |
 | Retail source-path strings | **{config['retail_source_paths']}** | Navigation evidence; reconstructed files are not one-to-one with original TUs |

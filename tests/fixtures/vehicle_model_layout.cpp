@@ -1,12 +1,12 @@
 #include <stddef.h>
-#include "../../src/reconstructed/D3DIMSoulTree.h"
-#include "../../src/reconstructed/BikeCamera.h"
-#include "../../src/reconstructed/AuralScape.h"
-#include "../../src/reconstructed/RaceView.h"
-#include "../../src/krusty2/vehicle/KrustyBikeCore.h"
-#include "../../src/reconstructed/CarProcedural.h"
-#include "../../src/krusty2/motion/CollisionCharacter.h"
-#include "../../src/krusty2/math/Vec3.h"
+#include "../../src/krusty2/D3DIMSoulTree.h"
+#include "../../src/krusty2/BikeCamera.h"
+#include "../../src/krusty2/AuralScape.h"
+#include "../../src/krusty2/RaceView.h"
+#include "../../src/krusty2/KrustyBikeCore.h"
+#include "../../src/krusty2/CarProcedural.h"
+#include "../../src/krusty2/CollisionCharacter.h"
+#include "../../src/krusty2/Vec3.h"
 
 // The caller's Vector3 buffers cross the existing Vec3 pointer interface.
 typedef char vector_size[sizeof(Vector3) == 12 && sizeof(Vec3) == 12 ? 1 : -1];

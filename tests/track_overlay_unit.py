@@ -1,4 +1,4 @@
-"""Validation units for single bodies of src/reconstructed/TrackOverlay.cpp.
+"""Validation units for single bodies of src/krusty2/TrackOverlay.cpp.
 
 The native behaviour tests link one TrackOverlay.cpp function at a time. Each
 unit is the canonical file's includes, the file-scope declarations that
@@ -11,7 +11,7 @@ from pathlib import Path
 from tools.unit_source import source_lines, standalone_source
 
 ROOT = Path(__file__).resolve().parents[1]
-UNIT = ROOT / 'src/reconstructed/TrackOverlay.cpp'
+UNIT = ROOT / 'src/krusty2/TrackOverlay.cpp'
 UNIT_NAME = 'TrackOverlay.cpp'
 
 

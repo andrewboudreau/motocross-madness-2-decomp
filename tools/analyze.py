@@ -61,7 +61,7 @@ def main():
     (out/'source_paths.txt').write_text('\n'.join(source_paths)+'\n')
     source_manifest=[]
     root=Path(args.skeleton_root); root.mkdir(parents=True,exist_ok=True)
-    # promoted translation units may live in area subfolders (e.g. broadphase/Quadtree.cpp);
+    # promoted translation units may live in area subfolders (e.g. Quadtree.cpp);
     # don't recreate a flat skeleton next to them
     existing={f.name.lower() for f in root.rglob('*') if f.is_file()}
     for p in source_paths:

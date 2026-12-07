@@ -10,7 +10,7 @@ from tools.emu_cases.soultree_set_matrix_in import LOCAL, PARENT, VALID, WORLD, 
 
 RETAIL_VA = 0x00500220
 SYMBOL = '?ResolveContactImpulse@@YAXMMPAVSoultreeObject@@PBUVec3@@11PAU2@122PAMH@Z'
-SOURCE = 'src/krusty2/soultree/SoulTreePhysics.cpp'
+SOURCE = 'src/krusty2/SoulTreePhysics.cpp'
 PROBES = {0x005002b5: 'approaching', 0x00500386: 'scaled impulse', 0x005003bc: 'unscaled impulse'}
 
 

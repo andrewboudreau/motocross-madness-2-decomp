@@ -1,52 +1,52 @@
 {
-  "baseline": "Complete body bytes and relocation target identities, with physical source-path suffix normalization and defined compiler-local $L/$T labels represented by COFF section and offset. OnNetworkMessage changes only the verified external decoder name; CreateRacers has the separately proved seven-byte independent-instruction schedule exception described in BIKE_RACE_STATE_CONNECTIONS.md. Extents remain complete. The DlgProcs sample rows now fingerprint src/reconstructed/dlgprocs.cpp, which holds the four former sample bodies in retail order. The BikeRaceNearMisses aggregate sample was retired when its bodies moved into bikerace.cpp; its rows were dropped.",
+  "baseline": "Complete body bytes and relocation target identities, with physical source-path suffix normalization and defined compiler-local $L/$T labels represented by COFF section and offset. OnNetworkMessage changes only the verified external decoder name; CreateRacers has the separately proved seven-byte independent-instruction schedule exception described in BIKE_RACE_STATE_CONNECTIONS.md. Extents remain complete. The DlgProcs sample rows now fingerprint src/krusty2/dlgprocs.cpp, which holds the four former sample bodies in retail order. The BikeRaceNearMisses aggregate sample was retired when its bodies moved into bikerace.cpp; its rows were dropped.",
   "partials": [
     [
-      "src/reconstructed/QuarryStuntEvent.cpp",
+      "src/krusty2/QuarryStuntEvent.cpp",
       "?OnActivate@BaseQuarryEvent@@UAEHXZ"
     ],
     [
-      "src/reconstructed/QuarryStuntEvent.cpp",
+      "src/krusty2/QuarryStuntEvent.cpp",
       "?UnknownVirtualSlot28@BaseQuarryEvent@@UAEXXZ"
     ],
     [
-      "src/reconstructed/QuarryStuntEvent.cpp",
+      "src/krusty2/QuarryStuntEvent.cpp",
       "?CreateEventCollision@BaseQuarryEvent@@UAEHXZ"
     ],
     [
-      "src/reconstructed/QuarryStuntEvent.cpp",
+      "src/krusty2/QuarryStuntEvent.cpp",
       "?OnRaceViewAttached@BaseQuarryEvent@@UAEXH@Z"
     ],
     [
-      "src/reconstructed/QuarryStuntEvent.cpp",
+      "src/krusty2/QuarryStuntEvent.cpp",
       "?CreateRacer3DObjects@BaseQuarryEvent@@UAEXH@Z"
     ],
     [
-      "src/reconstructed/QuarryStuntEvent.cpp",
+      "src/krusty2/QuarryStuntEvent.cpp",
       "?PrepareEvent3DObjects@BaseQuarryEvent@@UAEHXZ"
     ],
     [
-      "src/reconstructed/dlgprocs.cpp",
+      "src/krusty2/dlgprocs.cpp",
       "?PaintPlateNumber@SPBikeRiderDlg@@QAEXH@Z"
     ],
     [
-      "src/reconstructed/dlgprocs.cpp",
+      "src/krusty2/dlgprocs.cpp",
       "?CreateProfile@@YAXPAUDialogEvent@@@Z"
     ],
     [
-      "src/reconstructed/dlgprocs.cpp",
+      "src/krusty2/dlgprocs.cpp",
       "?LeaveMenusForRace@@YAXXZ"
     ],
     [
-      "src/reconstructed/dlgprocs.cpp",
+      "src/krusty2/dlgprocs.cpp",
       "?HandleEvent@MainDlg@@UAEXPAUDialogEvent@@@Z"
     ],
     [
-      "src/reconstructed/dlgprocs.cpp",
+      "src/krusty2/dlgprocs.cpp",
       "?Tick@SPBikeRiderDlg@@UAEHM@Z"
     ],
     [
-      "src/reconstructed/racesnd.cpp",
+      "src/krusty2/racesnd.cpp",
       "?RefillStream@RaceSound@@QAEXXZ"
     ]
   ]

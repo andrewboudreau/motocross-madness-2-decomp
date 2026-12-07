@@ -12,10 +12,10 @@ from mcm2tool.toolchain import find_child_ci, find_vc6_bin, infer_vc98_root, sha
 from tools.match import compare
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCE = 'src/reconstructed/VehicleReset.cpp'
+SOURCE = 'src/krusty2/VehicleReset.cpp'
 SYMBOL = '?ResetBodyOrientation@Vehicle@@UAEXXZ'
-TREE = 'src/krusty2/soultree/soultree.cpp'
-STEERING = 'src/krusty2/motion/SteeringControl.cpp'
+TREE = 'src/krusty2/soultree.cpp'
+STEERING = 'src/krusty2/SteeringControl.cpp'
 PROVIDERS = (
     (TREE, '?SetPosition@SoultreeObject@@QAEXABUVec3@@@Z', 0x4fc660, 38),
     (TREE, '?SetAxesPtr@SoultreeObject@@QAEXPBUVec3@@0HH@Z', 0x4fbd70, 733),
@@ -40,7 +40,7 @@ class VehicleResetTests(unittest.TestCase):
         self.assertEqual((code[-1].mnemonic, code[-1].op_str), ('ret', ''))
         compiler = Path(os.environ['VC6_ROOT'])
         fixture = 'tests/fixtures/vehicle_reset.cpp'
-        callers = {name: 'src/krusty2/vehicle/' + name + '.cpp' for name in ('Vehicle', 'Bike', 'KrustyBike')}
+        callers = {name: 'src/krusty2/' + name + '.cpp' for name in ('Vehicle', 'Bike', 'KrustyBike')}
         with tempfile.TemporaryDirectory(prefix='mcm2-vehicle-reset-') as directory:
             output = Path(directory)
             objects, paths = {}, {}
@@ -66,7 +66,7 @@ class VehicleResetTests(unittest.TestCase):
                 self.assertEqual(constant.storage_class, 3)
                 self.assertGreater(constant.section_number, 0)
                 self.assertTrue(compare(retail, reset, initializer, va, 60,
-                    ROOT / 'src/reconstructed/VehicleReset.bindings.json')['strict_exact'])
+                    ROOT / 'src/krusty2/VehicleReset.bindings.json')['strict_exact'])
             body, _, relocs = reset.symbol_extent(reset.find_symbol(SYMBOL))
             for _, symbol, _, _ in PROVIDERS:
                 self.assertEqual(sum(reset.symbol_by_index[r.symbol_index].name == symbol for r in relocs), 1)

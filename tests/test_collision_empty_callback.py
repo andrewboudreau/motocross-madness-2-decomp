@@ -65,10 +65,10 @@ class CollisionEmptyCallbackTests(unittest.TestCase):
                 self.assertEqual(result.returncode, 0, result.stdout+result.stderr)
                 return CoffObject(path)
             targets = (
-                ('src/reconstructed/CollisionCallbacks', SYMBOL, 0x464e90, 1),
-                ('src/krusty2/constraint/ConstraintMethodCollisionModel',
+                ('src/krusty2/CollisionCallbacks', SYMBOL, 0x464e90, 1),
+                ('src/krusty2/ConstraintMethodCollisionModel',
                  'SetRenderContext@ConstraintMethodCollisionModel', 0x43b9a0, 59),
-                ('src/krusty2/collision/CollisionObject', 'QueryCollisions@CollisionObject', 0x438e70, 1102))
+                ('src/krusty2/CollisionObject', 'QueryCollisions@CollisionObject', 0x438e70, 1102))
             for index, (source, symbol, va, size) in enumerate(targets):
                 obj = compile_source(ROOT/(source+'.cpp'), str(index))
                 result = compare(retail, obj, symbol, va, size, ROOT/(source+'.bindings.json'))
@@ -86,7 +86,7 @@ class CollisionEmptyCallbackTests(unittest.TestCase):
                                       if s.storage_class == 2 and s.section_number > 0], [(SYMBOL, 0)])
                     self.assertFalse([s for s in obj.symbols if s.storage_class == 2 and s.section_number == 0])
             layout = out/'layout.cpp'
-            layout.write_text('#include "collision/CollisionObject.h"\n#include <stddef.h>\n'+
+            layout.write_text('#include "CollisionObject.h"\n#include <stddef.h>\n'+
                 '\n'.join('typedef char Check%d[(%s)?1:-1];' % (i, expression)
                     for i, expression in enumerate(('sizeof(CollisionObject)==0xb8',
                         'offsetof(CollisionObject,onHitCallback)==0x88',

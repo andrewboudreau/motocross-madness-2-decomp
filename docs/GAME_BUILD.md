@@ -34,12 +34,12 @@ The default profile is `vc6_o2_mt`. A reviewed candidate may explicitly request
 blend and four-pose candidates, the ProjectedShadow near-miss file
 ([below](#projectedshadow-near-miss-bodies)), the fistp samples further down and
 `samples/render/LightManagerLighting.cpp` (for LightVertices, the last; now in
-`src/reconstructed/LightEmitter.cpp`) used to. Bring-up units under `src/bringup/` could take `/QIfist` (and
+`src/krusty2/LightEmitter.cpp`) used to. Bring-up units under `src/bringup/` could take `/QIfist` (and
 no other flag) through a `bringup_flags` entry with a reason; the list is
 empty and `src/bringup/` is gone (2026-12-07; see
 [Bring-up fistp units](#bring-up-fistp-units)). Retail's fistp sites and
 their EBP frames now come from the reconstructed inline-asm helper
-`src/krusty2/math/FloatToIntFistp.h`, not a flag
+`src/krusty2/FloatToIntFistp.h`, not a flag
 ([INLINE_ASM_FLOATTOINT.md](INLINE_ASM_FLOATTOINT.md)), and no unit keeps
 `/QIfist` or a frame pragma for it ([Frame-pointer units](#frame-pointer-units)).
 Every actual per-source command is recorded in the report. Other source
@@ -55,8 +55,8 @@ Measured on 2026-12-07 after the shadow fill moved out of `src/bringup` (build
 `build-y24iior9`; the gates and
 how to reproduce them are in [HANDOFF.md](HANDOFF.md)):
 
-- All 222 translation units compile and link: 191 in `src/reconstructed` and
-  31 in `src/krusty2`. No sample is linked, and `src/bringup` is gone.
+- All 222 translation units compile and link, all from `src/krusty2`.
+  No sample is linked, and `src/bringup` is gone.
   Two more sources compile inside the units that include them
   (`included_sources`).
 - The linked census (`tools/linked_accuracy.py --strict`) finds 2675 of 2839
@@ -167,7 +167,7 @@ left. Each entry's `reason` names its cases and runs.
   case.
 - **Promoted.** `DrawableCube::BuildFaceGeometry` (0x0043dc60) had been strict
   exact (1104 of 1104 bytes with its switch table) since its shape was found.
-  It moved into `src/reconstructed/cubedraw.cpp` with a calibration case;
+  It moved into `src/krusty2/cubedraw.cpp` with a calibration case;
   `CubeDrawNearMisses.cpp` is gone.
 - **Instruction review.** `BaseQuarryEvent::PrepareGeometry` (0x004e14a0, the
   debug Atmosphere page) has no case. Decoded against retail, 506 of 529
@@ -226,13 +226,13 @@ stand-ins. These were inline-arithmetic rewrites that compiled, but their
 linked bodies scored poorly against retail. The game build now links the
 near-miss bodies from `samples/` instead:
 
-- `src/krusty2/bvh/BoundingBoxTreeQuery.cpp` holds the five BVH near-miss bodies in
+- `src/krusty2/BoundingBoxTreeQuery.cpp` holds the five BVH near-miss bodies in
   retail order, next to the file statics they read (the vertex array, relative frames,
   motion matrix and axis scratch) and the never-written 0x00579668 flag. The bring-up
   copy `Group0_BvhQuery.cpp` was deleted.
 - ContactSolveImpulse (0x005004a0) moved from its sample into its retail
-  position in `src/krusty2/soultree/SoulTreePhysics.cpp`. ApplyContactImpulse, once a second candidate, now sits in its retail
-  position in `src/krusty2/constraint/ConstraintMethodCollisionModel.cpp`.
+  position in `src/krusty2/SoulTreePhysics.cpp`. ApplyContactImpulse, once a second candidate, now sits in its retail
+  position in `src/krusty2/ConstraintMethodCollisionModel.cpp`.
 - `Group0_ContactImpulse.cpp` and `Group3_ConstraintCollision.cpp` were
   deleted.
 - The bodies call retail's out-of-line vector helpers under view-specific
@@ -321,11 +321,11 @@ clearly more faithful, the game now links the sample's text:
 
 - Scene::ReadStaticModels and ReadAnimations, first linked from their
   near-miss sample, now sit in their retail positions in
-  `src/reconstructed/SceneManager.cpp`. Grid1's three now sit in their retail positions in
-  `src/reconstructed/Grid1.cpp`. The two Wrecker near misses that were
+  `src/krusty2/SceneManager.cpp`. Grid1's three now sit in their retail positions in
+  `src/krusty2/Grid1.cpp`. The two Wrecker near misses that were
   linked the same way now sit in their
-  retail positions in `src/reconstructed/wrecker.cpp`, and VisualCue::Tick in
-  `src/reconstructed/Krusty3DObjects.cpp` (docs/ORIGINAL_UNITS.md).
+  retail positions in `src/krusty2/wrecker.cpp`, and VisualCue::Tick in
+  `src/krusty2/Krusty3DObjects.cpp` (docs/ORIGINAL_UNITS.md).
 - The following bring-up files were deleted:
   - `Group4_SceneRead.cpp`, `Group4_SceneBridges.cpp` and
     `Group4_SceneEmitters.cpp`
@@ -343,7 +343,7 @@ clearly more faithful, the game now links the sample's text:
     shadow forwarders are link aliases (the `link_aliases` table below).
     `Group5_ShadowBridges.cpp` kept only `ShadowFillTriangle` 0x00461e60
     and its edge set-up until 2026-12-07; both are in
-    `src/reconstructed/ShadowFill.cpp` now.
+    `src/krusty2/ShadowFill.cpp` now.
   - `Group3_FollowedRacer.cpp` (`SetFollowedRacer` is in `FollowRacer.cpp`)
   - `Group2_UIDialogResource.cpp` (`ReadDialogResource` and `LayoutParts`
     are in `gameui.cpp`)
@@ -363,9 +363,9 @@ clearly more faithful, the game now links the sample's text:
   - The eight `/QIfist` bring-up files (2026-11-28) are now candidate
     samples, because no canonical unit defines their bodies and each body
     needs the flag ([Bring-up fistp units](#bring-up-fistp-units)):
-    `Group1_ParticleRender.cpp` (now in `src/krusty2/effects/Particles.cpp`),
+    `Group1_ParticleRender.cpp` (now in `src/krusty2/Particles.cpp`),
     `Group3_TerrainPrepareGeometry.cpp`
-    (now in `src/krusty2/broadphase/Terrain.cpp`),
+    (now in `src/krusty2/Terrain.cpp`),
     `Group4_GridLighting.cpp` and `Group4_GridLightColor.cpp`
     (`samples/render/LightManagerLighting.cpp`, `LightColorByte.cpp`, now in LightEmitter.cpp),
     `Group4_DropTextOverlayTick.cpp` (`samples/track/DropTextOverlayTick.cpp`, now in TrackOverlay.cpp),
@@ -384,7 +384,7 @@ clearly more faithful, the game now links the sample's text:
   `NextCameraTarget`, `WriteRelativePositions`) are in `bikerace.cpp`. Their
   bring-up copies and the BikeRaceNearMisses aggregate sample were removed.
 - The exact `OrientationAxesFromAngles` (0x004b5d00) is now
-  `src/reconstructed/OrientationAxes.cpp`; the Scene readers and `KrustyBike`
+  `src/krusty2/OrientationAxes.cpp`; the Scene readers and `KrustyBike`
   link it in place of private copies. Which unit owns it is still unsettled
   (tier 3); the file is named for the function.
 - `Character::ApplyFourMotionBlendAtPhase`, the four-pose blend that `UpdateRiderPose`
@@ -455,7 +455,7 @@ Not switched, and why:
   see [Shadow slot 30 rounding](#shadow-slot-30-rounding).
 - ProjectedShadow is now linked from its unit with the near misses; see
   [ProjectedShadow near-miss bodies](#projectedshadow-near-miss-bodies).
-- `KrustyBikeCamera::Tick` now sits in `src/reconstructed/KrustyBikeCamera.cpp`
+- `KrustyBikeCamera::Tick` now sits in `src/krusty2/KrustyBikeCamera.cpp`
   and passes the unit's own y axis (0x0067c3e8) to slot 46; the bring-up copy
   and the sample are gone.
 - The Recorder worker (0x004e6f80): the sample scores below the linked body.
@@ -538,7 +538,7 @@ body was unregistered:
   - bodies in files covered by other work:
     - `TextureCache.cpp` (`ContainerList::Reserve`; its histories
       are `PeakHold` since 2026-11-28 and call PeakHold.cpp directly);
-    - the `Vec3` call views of `src/krusty2/vehicle/BikeAI.cpp` (linked to the
+    - the `Vec3` call views of `src/krusty2/BikeAI.cpp` (linked to the
       Math3D definitions through aliases).
 
 ## Low-scoring linked bodies audited against retail
@@ -563,7 +563,7 @@ masked scores from `linked_accuracy.py`, before and after.
   not set `changed`.
 - **SetFollowedRacer.** The race view at +0x34 is reread at every use, as retail
   does, and the best run is compared through locals. Only the known
-  `fstp` scheduling difference is left. The body is in src/reconstructed/FollowRacer.cpp; the forms tried are listed in docs/FOLLOWRACER.md.
+  `fstp` scheduling difference is left. The body is in src/krusty2/FollowRacer.cpp; the forms tried are listed in docs/FOLLOWRACER.md.
 - **Convert555To8Fast.** No behaviour difference was found. The source reads
   two pixels per dword, as retail does. ReadBits and TransformPoints, audited
   here at 0.505 and 0.336, are now strict exact as inline assembly
@@ -571,7 +571,7 @@ masked scores from `linked_accuracy.py`, before and after.
 - **BuildFaceGeometry.** Every switch case, call, string and format was
   checked; they agree with retail. It has since become strict exact and moved
   into cubedraw.cpp.
-- **AddChatLine** is now strict exact in `src/reconstructed/SelectGamePicProcs.cpp`:
+- **AddChatLine** is now strict exact in `src/krusty2/SelectGamePicProcs.cpp`:
   the name lookup is its own early return ahead of the system/player split,
   which gives VC6 retail's flow graph before jump threading.
 - **Halve555/Halve565** (0.715/0.709) were not changed. An earlier audit
@@ -593,7 +593,7 @@ link or round like retail:
 
 The near-miss bodies were a reviewed candidate sample that included the
 canonical unit; they now sit in retail order in
-`src/krusty2/shadow/ProjectedShadow.cpp`, which the game build compiles
+`src/krusty2/ProjectedShadow.cpp`, which the game build compiles
 itself, and the bring-up file was deleted. The unit also provides
 `ProjectedShadow::Init` (0x004da7b0), which KrustyUI's garage and
 QuarryStuntEvent call.
@@ -696,15 +696,15 @@ Two more bring-up bodies that rounded with `X87FloatToInt` moved into
 
 | VA | Function | Sample | Before | Now linked |
 |---|---|---|---|---|
-| 0x0048d780 | `KrustyBike::PickTrick` (AI trick pick) | `samples/physics/bikeai/KrustyBikeTrickPick.cpp` (now `src/krusty2/vehicle/KrustyBike.cpp`) | 0.474 | 0.773 |
-| 0x0051af00 | `DropTextOverlay::Setup` | `samples/track/DropTextOverlaySetup.cpp` (now `src/reconstructed/TrackOverlay.cpp`) | 0.501 | 0.632 |
+| 0x0048d780 | `KrustyBike::PickTrick` (AI trick pick) | `samples/physics/bikeai/KrustyBikeTrickPick.cpp` (now `src/krusty2/KrustyBike.cpp`) | 0.474 | 0.773 |
+| 0x0051af00 | `DropTextOverlay::Setup` | `samples/track/DropTextOverlaySetup.cpp` (now `src/krusty2/TrackOverlay.cpp`) | 0.501 | 0.632 |
 
 The bodies were removed from the former `src/bringup/Group3_KrustyBikeAISupport.cpp`
 and the former `src/bringup/Group4_Overlay.cpp`. `DropTextOverlay::Tick` (0x0051b070)
 stayed a bring-up body at first, because `dropSeconds` near zero could push its
 drop outside `int`, where the 64-bit store would differ from retail's. It
 rounds through the range-checked helper ([below](#bring-up-fistp-units)) and
-became the candidate sample `samples/track/DropTextOverlayTick.cpp`, since moved into `src/reconstructed/TrackOverlay.cpp`
+became the candidate sample `samples/track/DropTextOverlayTick.cpp`, since moved into `src/krusty2/TrackOverlay.cpp`
 ([Frame-pointer units](#frame-pointer-units)).
 
 Both were checked against the retail disassembly. The trick pick keeps the
@@ -757,12 +757,12 @@ were moved out, not converted:
 - The `LightManager` workers' light colours (`(int)(colour * 255)`, retail
   `__ftol` at 0x0049e7b1 and the other worker sites) live in
   `LightingColorByte`, an out-of-line helper next to the workers in
-  `src/reconstructed/LightEmitter.cpp` (both came from samples).
+  `src/krusty2/LightEmitter.cpp` (both came from samples).
   They were already called out of line before the split.
 - `Character::ApplyFourMotionBlendAtPhase` left the KrustyBike bring-up (it is now a
-  near miss in `src/krusty2/motion/Motnctrl.cpp`, described under [Four-pose motion blend](#four-pose-motion-blend)).
+  near miss in `src/krusty2/Motnctrl.cpp`, described under [Four-pose motion blend](#four-pose-motion-blend)).
   The 15 and 3 `__ftol` truncations of 0x00492ad0 and 0x00493660, which retail also
-  makes, are now in `src/krusty2/vehicle/KrustyBike.cpp`, compiled without the flag.
+  makes, are now in `src/krusty2/KrustyBike.cpp`, compiled without the flag.
 
 `/QIfist` stores 64 bits, so a site is safe when its value stays inside `int`
 or when only its low bits are kept. `FistpFloatToIntChecked` casts to
@@ -772,17 +772,17 @@ or when only its low bits are kept. `FistpFloatToIntChecked` casts to
 
 | VA | Function | File | Helper and range | Before | Now linked |
 |---|---|---|---|---|---|
-| 0x0048d1e0 | `BonusObjectManager::ShowValue` | `src/reconstructed/Krusty3DObjects.cpp` (was a sample) | plain; small scores | 0.485 | 0.681 |
-| 0x0049e4a0 | `LightManager::LightVertices` | `src/reconstructed/LightEmitter.cpp` (was a sample) | plain; colour bytes times facing values | 0.458 | 0.745 |
+| 0x0048d1e0 | `BonusObjectManager::ShowValue` | `src/krusty2/Krusty3DObjects.cpp` (was a sample) | plain; small scores | 0.485 | 0.681 |
+| 0x0049e4a0 | `LightManager::LightVertices` | `src/krusty2/LightEmitter.cpp` (was a sample) | plain; colour bytes times facing values | 0.458 | 0.745 |
 | 0x0049e6b0 | `LightAny` worker | same | same | 0.209 | 0.774 |
 | 0x0049f1c0 | `LightOne` worker | same | same | 0.168 | 0.705 |
 | 0x0049f8d0 | `LightAmbientPlusOne` worker | same | same | 0.206 | 0.714 |
-| 0x004a9050 | `Character::ApplyFourMotionBlendAtPhase` | `src/krusty2/motion/Motnctrl.cpp` (was a sample) | plain; frame index | 0.103 | 0.727 |
-| 0x004bac60 | `ParticleManager::Render3D` | `src/krusty2/effects/Particles.cpp` (was a sample) | plain; only the low byte is kept | 0.608 | 0.675 |
-| 0x004eab00 | `Scene::Tick` | `src/reconstructed/SceneManager.cpp` (was a sample) | plain; [-0.5, count - 0.5) | 0.637 | 0.686 |
-| 0x00507610 | `Terrain::PrepareGeometry` | `src/krusty2/broadphase/Terrain.cpp` (was a sample) | plain; focal length in pixels | 0.781 | 0.929 |
-| 0x0051b070 | `DropTextOverlay::Tick` | `src/reconstructed/TrackOverlay.cpp` (was a sample) | checked; `dropSeconds` may be near zero | 0.315 | 0.607 |
-| 0x0052f570 | `VisibilityClipper::TestBox` | `src/krusty2/visibility/VisibilityQuadTree.cpp` (was a sample) | checked; a corner near the eye plane | 0.485 | 0.689 |
+| 0x004a9050 | `Character::ApplyFourMotionBlendAtPhase` | `src/krusty2/Motnctrl.cpp` (was a sample) | plain; frame index | 0.103 | 0.727 |
+| 0x004bac60 | `ParticleManager::Render3D` | `src/krusty2/Particles.cpp` (was a sample) | plain; only the low byte is kept | 0.608 | 0.675 |
+| 0x004eab00 | `Scene::Tick` | `src/krusty2/SceneManager.cpp` (was a sample) | plain; [-0.5, count - 0.5) | 0.637 | 0.686 |
+| 0x00507610 | `Terrain::PrepareGeometry` | `src/krusty2/Terrain.cpp` (was a sample) | plain; focal length in pixels | 0.781 | 0.929 |
+| 0x0051b070 | `DropTextOverlay::Tick` | `src/krusty2/TrackOverlay.cpp` (was a sample) | checked; `dropSeconds` may be near zero | 0.315 | 0.607 |
+| 0x0052f570 | `VisibilityClipper::TestBox` | `src/krusty2/VisibilityQuadTree.cpp` (was a sample) | checked; a corner near the eye plane | 0.485 | 0.689 |
 
 Scores are masked linked-body scores with `/QIfist` alone; the
 [Frame-pointer units](#frame-pointer-units) table gives them with the frame
@@ -950,7 +950,7 @@ nothing about the callees.
 | 0x0052a940 | `Vehicle::SimulateFrame` (slot 49) | `vehicle_simulate_frame` | 100 | 0 |
 | 0x00413200 | `KrustyBike::SimulateAIFrame` (AI physics step) | `kb_ai_step` | 300 | 0 after the fix below (20 of 100 at 53-bit before) |
 | 0x00493660 | `KrustyBike::InterpolateNetworkState` (remote state interpolation) | `kb_net_interpolate` | 200 | 0 |
-| 0x004685d0 | `Game::Tick` (src/reconstructed/Game.cpp, strict exact) | `game_tick` | 400 | 0 |
+| 0x004685d0 | `Game::Tick` (src/krusty2/Game.cpp, strict exact) | `game_tick` | 400 | 0 |
 | 0x0040eca0 | `SimulateLookAhead` (AI two-wheel look-ahead) | `kb_look_ahead` | 200 | 0, exact at both control words after the fixes below (139 of 200 at 24-bit before) |
 | 0x004a3c80 | `MorphBastardModifier::ControllerAngles` | `morph_controller_angles` | 500 | 0 after the two fixes below (1 and 8 of 40 at 53/24-bit before) |
 | 0x004a4c60 | `MorphBastardModifier::ModifyMesh` (slot 27) | `morph_modify_mesh` | 200 | 0 |
@@ -1026,7 +1026,7 @@ With both fixes `morph_controller_angles` agrees in 1000 of 1000 runs. Both
 pre-fix shapes are negative controls in `tests/test_emu_diff.py`. The
 `match_one` alignment drops from 812 to 803 of 896, with 84 to 93 differing
 instructions; the function was not exact before. The unit
-(`src/reconstructed/MorphBastardModifier.cpp`) now carries both fixes.
+(`src/krusty2/MorphBastardModifier.cpp`) now carries both fixes.
 
 `ModifyMesh` replays CopyMesh 0x004a5290, whose effect allocates the copy
 with its own vertices, and UpdateChannels 0x004a4bb0, so the channel values
@@ -1070,8 +1070,8 @@ Perturbation controls all differ:
 - the `Game::Tick` frame clamp 0.2 to 0.25 (96).
 
 The candidate-sample twins follow the linked fixes where the score allows:
-`src/krusty2/vehicle/BikeAI.cpp` (formerly the BikeAI sample) takes the trick-delay union
-(588 -> 589 bytes), and `src/krusty2/vehicle/KrustyBike.cpp` (formerly the
+`src/krusty2/BikeAI.cpp` (formerly the BikeAI sample) takes the trick-delay union
+(588 -> 589 bytes), and `src/krusty2/KrustyBike.cpp` (formerly the
 KrustyBike sample and bring-up) takes `FindPlacement`'s explicit
 `return *(int*)&outPosition->z` (548 of 1296 strict; the sample's
 fall-off-the-end copy path scored 526 and leaves other bits in eax).
@@ -1459,7 +1459,7 @@ needed a fix. The emu counts below are at 0x007f with seed 11.
   with no arithmetic of their own.
 - `Camera::SetFrame` 0x0042e9b0 (ProjectedShadow now calls it on its `ShadowCamera`). The inline normalise
   at 0x0042e9e1..0x0042ea03 sums (x\*x + y\*y) + z\*z and compares the unrounded sum with 1.0,
-  as src/reconstructed/Camera.cpp writes it. `FastInvSqrt` is bound to 0x00460c00. Case
+  as src/krusty2/Camera.cpp writes it. `FastInvSqrt` is bound to 0x00460c00. Case
   `shadow_camera_set_look_at`: 0 of 1500 differ. A reassociated x\*x + (y\*y + z\*z) differs in
   112 of 1500, so the case sees the order.
 - `TransformPoints` 0x004a1b00: every row is ((x + y) + z) + t (0x004a1b43..0x004a1bb0).
@@ -1493,7 +1493,7 @@ needed a fix. The emu counts below are at 0x007f with seed 11.
 
 ### Grid lighting workers
 
-The three workers in `src/reconstructed/LightEmitter.cpp` (then
+The three workers in `src/krusty2/LightEmitter.cpp` (then
 `samples/render/LightManagerLighting.cpp`, before that
 `src/bringup/Group4_GridLighting.cpp`) were rewritten from the
 retail disassembly on 2026-11-11 (masked linked scores 0.236, 0.240 and
@@ -1611,7 +1611,7 @@ configured flags.
 | `KrustyBikeSelectRiderPose.cpp` (sample, now KrustyBike.cpp) | SelectRiderPose 0x0048e3e0 | pragma; then clamp polarity, folded product, per-arm stores | 0.682 -> 0.729 -> 0.789 | 0.652 -> 0.686 -> 0.744 | 0 / 600 (third sweep) |
 | `CharacterMotionStart.cpp` (sample, now Motnctrl.cpp) | ApplyMotionAtPhase | pragma | 0.633 -> 0.667 | 0.200 -> 0.381 | 0 / 2000 |
 | `CharacterMotionBlend.cpp` (sample, now Motnctrl.cpp) | ApplyMotionBlendAtPhase | pragma | 0.793 -> 0.879 | 0.348 -> 0.618 | 0 / 2000 |
-| `TerrainShadow.cpp` (sample, now src/reconstructed/TerrainShadow.cpp) | slot 30 0x00509aa0 | pragma; then per-use reloads instead of cached locals | 0.718 -> 0.736 -> 0.875 | 0.442 -> 0.450 -> 0.702 | 0 / 2000 |
+| `TerrainShadow.cpp` (sample, now src/krusty2/TerrainShadow.cpp) | slot 30 0x00509aa0 | pragma; then per-use reloads instead of cached locals | 0.718 -> 0.736 -> 0.875 | 0.442 -> 0.450 -> 0.702 | 0 / 2000 |
 | `D3DIMSoultreeShadowNearMisses.cpp` (sample, now D3DIMSoultreeShadow.cpp) | slot 30 0x00446f40 | pragma | 0.862 -> 0.891 | 0.598 -> 0.665 | 0 / 2000 |
 | `ProjectedShadowNearMisses.cpp` (sample, now ProjectedShadow.cpp) | TintCasterVertices 0x004dc2b0 | pragma | 0.759 -> 0.774 | 0.330 -> 0.346 | 0 / 2000 |
 | `GridNode.cpp` (was `GridNodeNearMisses.cpp`) | GridNode::IntersectSegment 0x00483d40 (no `/QIfist`: retail keeps four truncating `__ftol` casts) | pragma; then the leaf cell as an index and out->y stored before out->z | 0.832 -> 0.903 -> 0.916 | 0.449 -> 0.493 -> 0.520 | 0 / 3000 (three round-to-nearest control words; at -n 2000 one input faults in both bodies, as before) |
@@ -1636,7 +1636,7 @@ for example `TerrainShadow` slots 27 and 28 (0.984 / 0.979, 0.986 / 0.950),
 `ComputeBounds` and `Init` (0.837 / 0.438, 0.985 / 0.689, 0.992 / 0.841).
 `DropTextOverlay::Tick` was split from `Group4_Overlay.cpp` for its unit-wide
 flags. ChatOverlay::Setup, the other function in that unit, now matches in
-`src/reconstructed/TrackOverlay.cpp`, so the unit was removed.
+`src/krusty2/TrackOverlay.cpp`, so the unit was removed.
 
 terrain_prepare_geometry differs in 0 runs with in-range focal lengths only.
 With its out-of-`int` values (every 25th case) it differs in 56 of 2000 runs,
@@ -1650,12 +1650,12 @@ where retail does not. Retail rounds the pose index three times with its
 inline fistp helper (0x0048e61f, 0x0048e6f0, 0x0048e7c5). The canonical body
 emulated that with `KbFloatToInt`, a round-to-nearest-even built on `__ftol`.
 
-Canonical `src/krusty2/vehicle/KrustyBike.cpp` cannot take `/QIfist`. It
+Canonical `src/krusty2/KrustyBike.cpp` cannot take `/QIfist`. It
 truncates through `__ftol` in five other functions, as retail does:
 0x00492670 (3 casts), 0x00495c00 (4), 0x00495ff0 (2), InitForceFeedback (1)
 and UpdateForceFeedback (1). So the body moved to
 `samples/physics/krustybike/KrustyBikeSelectRiderPose.cpp`, compiled with
-`/QIfist`. It is back in `src/krusty2/vehicle/KrustyBike.cpp`, in retail
+`/QIfist`. It is back in `src/krusty2/KrustyBike.cpp`, in retail
 order, since it rounds with the inline-asm helper `FloatToIntFistp`
 (retail's own `fld; fistp`, [INLINE_ASM_FLOATTOINT.md](INLINE_ASM_FLOATTOINT.md)),
 which needs no flag. The argument is
@@ -1736,7 +1736,7 @@ shape there (`expect: partial`).
 
 `Character::ApplyFourMotionBlendAtPhase` (thiscall, `ret 0x1c`, 2138 bytes) is the
 blend that `KrustyBike::UpdateRiderPose` (0x0048eea0) calls on the rider and
-on the bike. It sits in `src/krusty2/motion/Motnctrl.cpp` after
+on the bike. It sits in `src/krusty2/Motnctrl.cpp` after
 ApplyMotionBlendAtPhase (moved from its sample; not exact), and rounds with
 the inline-asm `FloatToIntFistp` helper. The bring-up reimplementation was
 removed.

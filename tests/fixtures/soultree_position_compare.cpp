@@ -5,8 +5,8 @@
 #include <string.h>
 #include <float.h>
 #include <stddef.h>
-#include "math/Math3D.h"
-#include "core/SoultreeObject.h"
+#include "Math3D.h"
+#include "SoultreeObject.h"
 // Compiled separately with the actual rendering declaration, avoiding a second
 // declaration of SoultreeObject in this validation translation unit.
 extern "C" void RenderingPositionBoundary(void*,const void*);

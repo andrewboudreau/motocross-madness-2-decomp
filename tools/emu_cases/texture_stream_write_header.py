@@ -1,7 +1,7 @@
 """FileStream::WriteHeader 0x00461b90, the "FAOE" header and the name key
 (tools/emu_diff.py case).
 
-The linked body is src/reconstructed/FileStream.cpp. The stream follows 0..2 inner streams (+0x1c) to
+The linked body is src/krusty2/FileStream.cpp. The stream follows 0..2 inner streams (+0x1c) to
 the innermost one, writes the four header bytes through WriteByte 0x00461a60 (a stub answering
 the byte or, scripted, -1 at any of the four), then sets fileEncoded (+0x08) and headerSize
 (+0x10) and seeds the running key (+0x01, copied to +0x03) from the file name plus extension:
@@ -11,7 +11,7 @@ memory.
 """
 RETAIL_VA = 0x00461b90
 SYMBOL = '?WriteHeader@FileStream@@QAEHPBD@Z'
-SOURCE = 'src/reconstructed/FileStream.cpp'
+SOURCE = 'src/krusty2/FileStream.cpp'
 PROBES = {0x00461bf8: 'header written', 0x00461c67: 'key loop'}
 
 

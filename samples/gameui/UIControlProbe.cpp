@@ -1,7 +1,7 @@
 // RTTI confirms UIControl and its derived UI classes. These virtuals are shared
 // by the UIControl family and have unambiguous retail bodies.
 //
-// The method names are the canonical ones from src/reconstructed/GameUi.h, where
+// The method names are the canonical ones from src/krusty2/GameUi.h, where
 // the same slots (34-37, 50, 52, 54, 61, 62) are reconstructed with named members.
 // The probe keeps byte offsets rather than members.
 class UIControl {

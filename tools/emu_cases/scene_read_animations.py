@@ -1,7 +1,7 @@
 """Scene::ReadAnimations 0x004edfe0, the scene file's animations and random sets (tools/emu_diff.py
 case, call-record/replay mode).
 
-The linked body is src/reconstructed/SceneManager.cpp. The scene's ParameterBlock (+0xdc) is a
+The linked body is src/krusty2/SceneManager.cpp. The scene's ParameterBlock (+0xdc) is a
 model of the section-table path of SelectSection 0x004b78f0 / GetString 0x004b7ec0 / GetInt
 0x004b7f10 / GetFloat 0x004b7f40 over the case's sections: keys match case-insensitively, the
 first line wins, one pair of quotes is stripped, a bounded copy is strncpy's (padded) plus the
@@ -64,7 +64,7 @@ import struct
 
 RETAIL_VA = 0x004edfe0
 SYMBOL = '?ReadAnimations@Scene@@QAEHPAVLightManager@@PAVTextureMapManager@@PBUTextureContext@@P6AXH@ZH@Z'
-SOURCE = 'src/reconstructed/SceneManager.cpp'
+SOURCE = 'src/krusty2/SceneManager.cpp'
 PROBES = {
     0x004ef46a: 'no animations data', 0x004ee047: 'NumberOfAnimations missing',
     0x004ef457: 'fewer than one animation', 0x004ee122: 'progress',

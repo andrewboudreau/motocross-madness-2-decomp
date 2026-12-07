@@ -1,7 +1,7 @@
 #include <stddef.h>
-#include "../../src/reconstructed/FollowCamera.h"
-#include "../../src/reconstructed/Wrecker.h"
-#include "../../src/krusty2/math/Vec3.h"
+#include "../../src/krusty2/FollowCamera.h"
+#include "../../src/krusty2/Wrecker.h"
+#include "../../src/krusty2/Vec3.h"
 
 // FollowCamera's existing Vector3 inputs cross the shared Vec3 reference ABI.
 // Both constructors and the complete callers also prove the scalar stores.

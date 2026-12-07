@@ -8,13 +8,13 @@ their original C++ identity or original translation-unit ownership.
 
 | Existing type | Definition location |
 |---|---|
-| `CollisionVec3` | `src/reconstructed/CollisionVectorConstructor.cpp` |
-| `BikeVec3Call` | `src/krusty2/vehicle/Bike.cpp` |
-| `CameraVec3Call` | `src/reconstructed/Camera.cpp` |
-| `CollisionVec3Call` | `src/krusty2/collision/CollisionObject.cpp` |
-| `SoultreeOolVec3` | `src/krusty2/soultree/soultree.cpp` |
-| `Vec3Call` | `src/krusty2/bvh/BoundingBoxTreeQuery.cpp` |
-| `VehVec3Call` | `src/krusty2/vehicle/Vehicle.cpp` |
+| `CollisionVec3` | `src/krusty2/CollisionVectorConstructor.cpp` |
+| `BikeVec3Call` | `src/krusty2/Bike.cpp` |
+| `CameraVec3Call` | `src/krusty2/Camera.cpp` |
+| `CollisionVec3Call` | `src/krusty2/CollisionObject.cpp` |
+| `SoultreeOolVec3` | `src/krusty2/soultree.cpp` |
+| `Vec3Call` | `src/krusty2/BoundingBoxTreeQuery.cpp` |
+| `VehVec3Call` | `src/krusty2/Vehicle.cpp` |
 
 Six definitions sit beside the callers' existing declarations. CollisionObject
 and CollisionPoint share the actual `CollisionVec3` declaration in

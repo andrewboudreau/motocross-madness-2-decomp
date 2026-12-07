@@ -1,7 +1,7 @@
 #include <stddef.h>
-#include "../../src/reconstructed/CarProcedural.h"
-#include "../../src/reconstructed/FileStream.h"
-#include "../../src/reconstructed/SceneArchiveFinder.h"
+#include "../../src/krusty2/CarProcedural.h"
+#include "../../src/krusty2/FileStream.h"
+#include "../../src/krusty2/SceneArchiveFinder.h"
 
 // Independently observed retail sizes and offsets, including the secondary
 // GraphicsTest/GameObject base. No game implementation is replaced here.

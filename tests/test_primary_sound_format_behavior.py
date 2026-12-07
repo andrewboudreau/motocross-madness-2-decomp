@@ -48,7 +48,7 @@ class PrimarySoundFormatBehaviorTests(unittest.TestCase):
             # SetPrimaryFormat lives in PCAudio.cpp; link a validation unit
             # holding only its definition (tools/unit_source.py).
             unit = output / 'primary_format_unit.cpp'
-            unit.write_text(standalone_source(ROOT / 'src/reconstructed/PCAudio.cpp',
+            unit.write_text(standalone_source(ROOT / 'src/krusty2/PCAudio.cpp',
                                               ['PCSoundInterface::SetPrimaryFormat']), encoding='latin-1')
             for source in (str(unit), 'tests/fixtures/primary_sound_format_compare.cpp'):
                 obj = output / (Path(source).stem + '.obj')
@@ -66,7 +66,7 @@ class PrimarySoundFormatBehaviorTests(unittest.TestCase):
                     self.assertEqual(entry.extent_source, 'coff_function_aux')
                     self.assertEqual(entry.function_size, 158)
                     report = compare(retail, candidate, SYMBOL, 0x4be910, 158,
-                                     ROOT / 'src/reconstructed/PCAudio.bindings.json')
+                                     ROOT / 'src/krusty2/PCAudio.bindings.json')
                     self.assertEqual(report['strict_match']['matching_positions'], 108)
             executable = output / 'format.exe'
             result = subprocess.run([str(linker), '/nologo', '/subsystem:console', '/base:0x100000',

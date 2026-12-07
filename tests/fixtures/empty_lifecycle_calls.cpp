@@ -1,6 +1,6 @@
 // Compile-only call-boundary probes. No unconstructed object is executed.
-#include "../../src/reconstructed/GUIManagerCore.h"
-#include "../../src/reconstructed/SceneArchiveFinder.h"
+#include "../../src/krusty2/GUIManagerCore.h"
+#include "../../src/krusty2/SceneArchiveFinder.h"
 #include <stddef.h>
 
 typedef char PaletteChangedOffset[offsetof(GUIManager, paletteChanged) == 0x1f0 ? 1 : -1];

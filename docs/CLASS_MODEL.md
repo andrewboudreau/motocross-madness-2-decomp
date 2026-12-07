@@ -43,7 +43,7 @@ VC6 matrix; see [matching status](VC6_MATCHING.md).
 - The 107 observed cpp and four header names are embedded-name evidence, not
   a complete original project. Nearby source references do not prove TU ranges.
 
-BaseObject's matched declaration is under `src/reconstructed/`. UIControl,
+BaseObject's matched declaration is under `src/krusty2/`. UIControl,
 UIMultiState, physics and camera candidates retain offset-based names in
 `samples/` until stronger type/ownership evidence exists. Filename skeletons
 are generated under `generated/`, never counted as completed source.

@@ -22,9 +22,9 @@ RETIRED={'?ApplyMotionAtPhase@BikeA5C4@@QAEXHM@Z','?ApplyMotionAtPhase@KbA5C4@@Q
 # tests/pins.json as rider_motion_start:SOURCE.
 SOURCES={
  # Emitter joins preserve every prior byte/target under the verified constructor and Spark setter names.
- 'src/krusty2/vehicle/Bike.cpp':3,
+ 'src/krusty2/Bike.cpp':3,
  # Verified collision/debug-overlay connections change only three external names.
- 'src/krusty2/vehicle/KrustyBike.cpp':8,
+ 'src/krusty2/KrustyBike.cpp':8,
 }
 
 def view(obj, normalize_paths=()):
@@ -128,7 +128,7 @@ class RiderMotionStartConnectionsTests(unittest.TestCase):
                 calls=[r for r in obj.relocations if not obj.sections[r.section_number-1].name.startswith('.debug')
                        and obj.symbol_by_index[r.symbol_index].name==START]
                 self.assertEqual(len(calls),count);self.assertTrue(all(r.type==20 for r in calls))
-                if source!='src/krusty2/vehicle/Bike.cpp':
+                if source!='src/krusty2/Bike.cpp':
                     self.assertTrue(compare(retail,obj,'LookBackAtNearestRival',0x48e280,339,
                         ROOT/Path(source).with_suffix('.bindings.json'))['strict_exact'])
             print('One strict 339-byte caller; two complete objects, 514 sections, 2548 relocations; primary rider imports preserved')

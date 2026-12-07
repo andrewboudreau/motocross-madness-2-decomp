@@ -1,6 +1,6 @@
 """Bike::LoadBike 0x004079c0, the bike loader (tools/emu_diff.py case, call-record/replay mode).
 
-The case compiles Bike::LoadBike in src/krusty2/vehicle/Bike.cpp, which KrustyBike::Load calls
+The case compiles Bike::LoadBike in src/krusty2/Bike.cpp, which KrustyBike::Load calls
 directly (the bring-up KbBikeLoader forwarder that once stood at this VA is retired). Every callee is replayed: LoadVehicle 0x00525e20, the rider
 character (D3DIMSoultreeCharacter ctor 0x004455b0 and its load slot), FindByName/FindMotion
 (synthetic nodes and motions, sometimes null), the shocks, wheels, tire, steering control,
@@ -18,9 +18,9 @@ import struct
 RETAIL_VA = 0x004079c0
 SYMBOL = ('?LoadBike@Bike@@QAEPAVGameObject@@HPBD00PBVLightManager@@PBUTextureContext@@UVec3@@33PAXPAU'
           'VehicleInputMap@@0HHPAHHHHMMMMMMHH44PAUVehicleAxis@@77PAVScene@@MH@Z')
-SOURCE = 'src/krusty2/vehicle/Bike.cpp'
+SOURCE = 'src/krusty2/Bike.cpp'
 # Math3D.h's axis constants are per-unit statics (bound to many VAs repo-wide); these are Bike.cpp's
-# (src/krusty2/vehicle/Bike.bindings.json). setup gives them their initialized values.
+# (src/krusty2/Bike.bindings.json). setup gives them their initialized values.
 AXES = {'_kVec3XAxis': (0x005778b8, (1.0, 0.0, 0.0)), '_kVec3YAxis': (0x005778c8, (0.0, 1.0, 0.0)),
         '_kVec3ZAxis': (0x00577898, (0.0, 0.0, 1.0)), '_kVec3Zero': (0x005778a8, (0.0, 0.0, 0.0))}
 BINDINGS = {name: va for name, (va, _) in AXES.items()}

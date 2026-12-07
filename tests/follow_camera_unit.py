@@ -1,4 +1,4 @@
-"""Validation units for the FollowCamera bodies in src/reconstructed/FollowCam.cpp.
+"""Validation units for the FollowCamera bodies in src/krusty2/FollowCam.cpp.
 
 The native behaviour tests link one FollowCam.cpp function at a time. Each
 unit is the canonical file's includes, the file-scope declarations that
@@ -11,7 +11,7 @@ from pathlib import Path
 from tools.unit_source import definition_at, function_definition, source_lines, standalone_source
 
 ROOT = Path(__file__).resolve().parents[1]
-UNIT = ROOT / 'src/reconstructed/FollowCam.cpp'
+UNIT = ROOT / 'src/krusty2/FollowCam.cpp'
 UNIT_NAME = 'FollowCam.cpp'
 
 

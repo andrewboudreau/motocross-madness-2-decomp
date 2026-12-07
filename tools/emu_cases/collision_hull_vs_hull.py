@@ -14,7 +14,7 @@ import struct
 
 RETAIL_VA = 0x00436720
 SYMBOL = '?HullVsHull@CollisionObject@@QAEHPAUCollisionHullBody@@0PAUCollisionSweepQuery@@@Z'
-SOURCE = 'src/krusty2/collision/CollisionObject.cpp'
+SOURCE = 'src/krusty2/CollisionObject.cpp'
 PROBES = {0x0043674b: "non-swept body", 0x00436741: "swept forward"}
 
 SCRATCH_COUNT = 0x00579014

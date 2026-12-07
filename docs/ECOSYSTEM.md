@@ -3,7 +3,7 @@
 Source: `D:\aardvark\VC\krusty2\EcoSystem.cpp` (literal `0x0056a130`; 35
 `.text` xrefs `0x00455ee6..0x0045c509` and nine in the unit's EH funclets
 `0x0054a880..0x0054aa32`). Canonical reconstruction:
-`src/reconstructed/EcoSystem.h` / `EcoSystem.cpp` /
+`src/krusty2/EcoSystem.h` / `EcoSystem.cpp` /
 `EcoSystem.bindings.json`. The near misses sit in the unit in retail order,
 each with a `// Not exact` status comment (`0x004570a0`
 `Vegetation::GetCollisionObject` included). Names are provisional unless a
@@ -431,7 +431,7 @@ declaration-count effect (docs/VC6_OPERAND_ORDER.md section 2).
   `MemTagStack::GetBytes("EcoSystem")`.
 - The generator weighs slope and altitude with the tabulated bell curve
   `0x0056ece0` (`NormalDistribution::Lookup(value, mean, sigma)`,
-  `0x004b0070`; src/krusty2/effects), reads the "EcoGen" registry integer
+  `0x004b0070`; src/krusty2), reads the "EcoGen" registry integer
   through Game slot 20 (5 and 6 select the 5x5 / 6x6 rings), and samples
   the probability TGAs' green channel (bits 5..9 of a 16-bit pixel).
 
@@ -448,7 +448,7 @@ declaration-count effect (docs/VC6_OPERAND_ORDER.md section 2).
 ## Reproduce
 
 ```bash
-python3 tools/compile.py --compiler vc6 --vc6-root "$VC6_ROOT" src/reconstructed/EcoSystem.cpp -o work/EcoSystem.obj
+python3 tools/compile.py --compiler vc6 --vc6-root "$VC6_ROOT" src/krusty2/EcoSystem.cpp -o work/EcoSystem.obj
 python3 tools/run_calibration.py --exe "$MCM2_EXE" --compiler vc6 --vc6-root "$VC6_ROOT"
 ```
 

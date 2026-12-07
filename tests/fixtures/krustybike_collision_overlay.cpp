@@ -5,8 +5,8 @@
 #include <string.h>
 #include <stddef.h>
 #include <float.h>
-#include "collision/CollisionShapeTests.h"
-#include "../../src/reconstructed/DebugOverlay.h"
+#include "CollisionShapeTests.h"
+#include "../../src/krusty2/DebugOverlay.h"
 extern "C" void* QueryFrame();
 extern "C" void* QueryAxes();
 static BYTE referenceSpace[0x800000];

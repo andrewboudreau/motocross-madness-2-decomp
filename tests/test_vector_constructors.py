@@ -19,51 +19,51 @@ from tools.run_calibration import CASES
 
 ROOT = Path(__file__).resolve().parents[1]
 VIEWS = (
-    ('CollisionVec3', 'src/reconstructed/CollisionVectorConstructor.cpp', 'src/krusty2/collision/CollisionTypes.h'),
-    ('BikeVec3Call', 'src/krusty2/vehicle/Bike.cpp', 'src/krusty2/vehicle/Bike.cpp'),
-    ('CameraVec3Call', 'src/reconstructed/Camera.cpp', 'src/reconstructed/Camera.cpp'),
-    ('CollisionVec3Call', 'src/krusty2/collision/CollisionObject.cpp', 'src/krusty2/collision/CollisionObject.cpp'),
-    ('SoultreeOolVec3', 'src/krusty2/soultree/soultree.cpp', 'src/krusty2/soultree/soultree.cpp'),
-    ('Vec3Call', 'src/krusty2/bvh/BoundingBoxTreeQuery.cpp', 'src/krusty2/bvh/BoundingBoxTreeQuery.h'),
-    ('VehVec3Call', 'src/krusty2/vehicle/Vehicle.cpp', 'src/krusty2/vehicle/Vehicle.cpp'),
+    ('CollisionVec3', 'src/krusty2/CollisionVectorConstructor.cpp', 'src/krusty2/CollisionTypes.h'),
+    ('BikeVec3Call', 'src/krusty2/Bike.cpp', 'src/krusty2/Bike.cpp'),
+    ('CameraVec3Call', 'src/krusty2/Camera.cpp', 'src/krusty2/Camera.cpp'),
+    ('CollisionVec3Call', 'src/krusty2/CollisionObject.cpp', 'src/krusty2/CollisionObject.cpp'),
+    ('SoultreeOolVec3', 'src/krusty2/soultree.cpp', 'src/krusty2/soultree.cpp'),
+    ('Vec3Call', 'src/krusty2/BoundingBoxTreeQuery.cpp', 'src/krusty2/BoundingBoxTreeQuery.h'),
+    ('VehVec3Call', 'src/krusty2/Vehicle.cpp', 'src/krusty2/Vehicle.cpp'),
 )
 SOURCES = tuple(v[1] for v in VIEWS) + (
-    'src/krusty2/collision/CollisionPoint.cpp',
+    'src/krusty2/CollisionPoint.cpp',
 )
 # Complete resolved fingerprints captured before adding any constructor bodies, pinned
 # in tests/pins.json as resolved:SOURCE:0xVA.
 # These preserve the existing partial candidates without asserting retail identity.
 PARTIAL = [
-    ('src/krusty2/vehicle/Bike.cpp', 'ApplyCollisionEvent@Bike', 4215184, 2874),
-    ('src/krusty2/vehicle/Bike.cpp', 'DistributeContactForce@Bike', 4219072, 1678),
-    ('src/krusty2/vehicle/Bike.cpp', 'SelectRiderPose@Bike', 4221664, 2396),
-    ('src/krusty2/vehicle/Bike.cpp', 'UpdateRiderPose@Bike', 4224064, 485),
-    ('src/krusty2/vehicle/Bike.cpp', 'ComputeSlideAngle@Bike', 4243456, 1015),
-    ('src/krusty2/vehicle/Bike.cpp', 'IntegrateSteerTorque@Bike', 4236576, 2272),
-    ('src/krusty2/vehicle/Bike.cpp', 'LoadBike@Bike', 4225472, 6745),
-    ('src/krusty2/collision/CollisionObject.cpp', 'CollisionRelativeFrame', 4399712, 458),
-    ('src/krusty2/collision/CollisionObject.cpp', 'HullVsHullSwept', 4418288, 852),
-    ('src/krusty2/collision/CollisionObject.cpp', 'HullVsModel@', 4419152, 2205),
-    ('src/krusty2/collision/CollisionObject.cpp', 'HullVsModelSwept', 4421360, 707),
-    ('src/krusty2/collision/CollisionObject.cpp', 'ModelVsHull@', 4422688, 716),
-    ('src/krusty2/collision/CollisionObject.cpp', 'ModelVsHullSwept', 4423408, 906),
-    ('src/krusty2/collision/CollisionObject.cpp', 'ModelVsModel@', 4424320, 710),
-    ('src/krusty2/collision/CollisionObject.cpp', 'ModelVsModelSwept', 4425040, 783),
-    ('src/krusty2/collision/CollisionObject.cpp', 'UpdateModelBounds@CollisionObject', 4411056, 1885),
-    ('src/krusty2/collision/CollisionObject.cpp', 'SetTransform@CollisionObject', 4413488, 1676),
-    ('src/krusty2/collision/CollisionObject.cpp', 'SegmentTouchesObject', 4429856, 1493),
-    ('src/krusty2/vehicle/Vehicle.cpp', '??0Vehicle@@QAE@H@Z', 5396384, 745),
-    ('src/krusty2/vehicle/Vehicle.cpp', 'ApplyBodyContactImpulse@Vehicle', 5400016, 555),
-    ('src/krusty2/vehicle/Vehicle.cpp', 'UpdateLeanFromNormal@Vehicle', 5408416, 784),
-    ('src/krusty2/vehicle/Vehicle.cpp', 'SimulateFrame@Vehicle', 5417280, 3254),
-    ('src/krusty2/vehicle/Vehicle.cpp', '?ApplyWheelDriveAndFriction@Vehicle@@QAEXPAMPAUVec3@@1@Z', 5405216, 870),
-    ('src/krusty2/bvh/BoundingBoxTreeQuery.cpp', '?BoxCapsuleOverlap@@', 4348160, 4314),
-    ('src/krusty2/bvh/BoundingBoxTreeQuery.cpp', '?BoxTriangleQuery@@', 4352992, 2576),
-    ('src/krusty2/bvh/BoundingBoxTreeQuery.cpp', '?SegmentTriangleQuery@@', 4357136, 1101),
-    ('src/krusty2/bvh/BoundingBoxTreeQuery.cpp', '?TreeTreeQueryNodes@@', 4358368, 2160),
-    ('src/krusty2/bvh/BoundingBoxTreeQuery.cpp', '?SegmentSegmentDistance@@', 4367936, 1471),
-    ('src/krusty2/soultree/soultree.cpp', 'SetMatrixIn', 5224640, 1096),
-    ('src/krusty2/soultree/soultree.cpp', '?Scale@SoultreeObject', 5231424, 630),
+    ('src/krusty2/Bike.cpp', 'ApplyCollisionEvent@Bike', 4215184, 2874),
+    ('src/krusty2/Bike.cpp', 'DistributeContactForce@Bike', 4219072, 1678),
+    ('src/krusty2/Bike.cpp', 'SelectRiderPose@Bike', 4221664, 2396),
+    ('src/krusty2/Bike.cpp', 'UpdateRiderPose@Bike', 4224064, 485),
+    ('src/krusty2/Bike.cpp', 'ComputeSlideAngle@Bike', 4243456, 1015),
+    ('src/krusty2/Bike.cpp', 'IntegrateSteerTorque@Bike', 4236576, 2272),
+    ('src/krusty2/Bike.cpp', 'LoadBike@Bike', 4225472, 6745),
+    ('src/krusty2/CollisionObject.cpp', 'CollisionRelativeFrame', 4399712, 458),
+    ('src/krusty2/CollisionObject.cpp', 'HullVsHullSwept', 4418288, 852),
+    ('src/krusty2/CollisionObject.cpp', 'HullVsModel@', 4419152, 2205),
+    ('src/krusty2/CollisionObject.cpp', 'HullVsModelSwept', 4421360, 707),
+    ('src/krusty2/CollisionObject.cpp', 'ModelVsHull@', 4422688, 716),
+    ('src/krusty2/CollisionObject.cpp', 'ModelVsHullSwept', 4423408, 906),
+    ('src/krusty2/CollisionObject.cpp', 'ModelVsModel@', 4424320, 710),
+    ('src/krusty2/CollisionObject.cpp', 'ModelVsModelSwept', 4425040, 783),
+    ('src/krusty2/CollisionObject.cpp', 'UpdateModelBounds@CollisionObject', 4411056, 1885),
+    ('src/krusty2/CollisionObject.cpp', 'SetTransform@CollisionObject', 4413488, 1676),
+    ('src/krusty2/CollisionObject.cpp', 'SegmentTouchesObject', 4429856, 1493),
+    ('src/krusty2/Vehicle.cpp', '??0Vehicle@@QAE@H@Z', 5396384, 745),
+    ('src/krusty2/Vehicle.cpp', 'ApplyBodyContactImpulse@Vehicle', 5400016, 555),
+    ('src/krusty2/Vehicle.cpp', 'UpdateLeanFromNormal@Vehicle', 5408416, 784),
+    ('src/krusty2/Vehicle.cpp', 'SimulateFrame@Vehicle', 5417280, 3254),
+    ('src/krusty2/Vehicle.cpp', '?ApplyWheelDriveAndFriction@Vehicle@@QAEXPAMPAUVec3@@1@Z', 5405216, 870),
+    ('src/krusty2/BoundingBoxTreeQuery.cpp', '?BoxCapsuleOverlap@@', 4348160, 4314),
+    ('src/krusty2/BoundingBoxTreeQuery.cpp', '?BoxTriangleQuery@@', 4352992, 2576),
+    ('src/krusty2/BoundingBoxTreeQuery.cpp', '?SegmentTriangleQuery@@', 4357136, 1101),
+    ('src/krusty2/BoundingBoxTreeQuery.cpp', '?TreeTreeQueryNodes@@', 4358368, 2160),
+    ('src/krusty2/BoundingBoxTreeQuery.cpp', '?SegmentSegmentDistance@@', 4367936, 1471),
+    ('src/krusty2/soultree.cpp', 'SetMatrixIn', 5224640, 1096),
+    ('src/krusty2/soultree.cpp', '?Scale@SoultreeObject', 5231424, 630),
 ]
 
 
@@ -86,8 +86,8 @@ class VectorConstructorTests(unittest.TestCase):
         with tempfile.TemporaryDirectory(prefix='mcm2-vector-constructors-') as directory:
             output = Path(directory)
             declarations = ['#include "' + (ROOT / path).as_posix() + '"\n' for path in (
-                'src/krusty2/math/Vec3.h', 'src/reconstructed/MatrixUtil.h',
-                'src/krusty2/collision/CollisionTypes.h')]
+                'src/krusty2/Vec3.h', 'src/krusty2/MatrixUtil.h',
+                'src/krusty2/CollisionTypes.h')]
             implementations = ['#include "vector_constructor_views.h"\n']
             for name, source, declaration_source in VIEWS[1:]:
                 text = (ROOT / declaration_source).read_text()
@@ -138,7 +138,7 @@ class VectorConstructorTests(unittest.TestCase):
                              {'??0CollisionVec3@@QAE@MMM@Z'})
             self.assertEqual({s.name for s in shared.symbols if s.storage_class == 2 and s.section_number == 0},
                              {'__fltused'})  # compiler marker, no code relocation or game dependency
-            for source in ('src/krusty2/collision/CollisionObject.cpp', 'src/krusty2/collision/CollisionPoint.cpp'):
+            for source in ('src/krusty2/CollisionObject.cpp', 'src/krusty2/CollisionPoint.cpp'):
                 self.assertIn('??0CollisionVec3@@QAE@MMM@Z',
                               {s.name for s in objects[source].symbols if s.section_number == 0})
             cases = [(c['source'], c['symbol'], int(c['target_va'], 0), c['target_size'], ROOT / c['bindings'])

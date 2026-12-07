@@ -18,12 +18,12 @@ from tools.match import compare
 from tools.build_game import compile_source as build_compile_source
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCE = 'src/reconstructed/VehicleWheelAttachment.cpp'
-SAMPLE = 'src/krusty2/tire/Tire.cpp'
-CANONICAL = 'src/krusty2/vehicle/Bike.cpp'
-TREE = 'src/krusty2/soultree/soultree.cpp'
-MATRIX = 'src/krusty2/bvh/BoundingBoxTreeQuery.cpp'
-POSITION = 'src/reconstructed/SoultreePositionValue.cpp'
+SOURCE = 'src/krusty2/VehicleWheelAttachment.cpp'
+SAMPLE = 'src/krusty2/Tire.cpp'
+CANONICAL = 'src/krusty2/Bike.cpp'
+TREE = 'src/krusty2/soultree.cpp'
+MATRIX = 'src/krusty2/BoundingBoxTreeQuery.cpp'
+POSITION = 'src/krusty2/SoultreePositionValue.cpp'
 SYMBOL = '?UpdateAttachment@VehicleWheel@@QAEXXZ'
 HELPERS = (('InvalidateWorldMatrix',0x4fb850,45),('InvalidateSiblingChain',0x4fb880,50),
            ('MarkSubtreeDirty',0x4fdab0,38),('SetLocalMatrix',0x4fca30,33),('Rotate',0x4fceb0,465))
@@ -134,20 +134,20 @@ class WheelAttachmentTests(unittest.TestCase):
             output=Path(directory)
             text=(ROOT/TREE).read_text();helper=output/'helpers.cpp'
             starts=['static inline void AxisAngleMatrix(']+['void SoultreeObject::'+name+'(' for name,_,_ in HELPERS]
-            helper.write_text('#include "math/Math3D.h"\n#include <math.h>\n'+'\n'.join(definition(text,s)for s in starts)+'\n')
-            matrix=output/'matrix.cpp';matrix.write_text('#include "math/Math3D.h"\n'+definition((ROOT/MATRIX).read_text(),'void MatrixMultiply(')+'\n')
-            layout=output/'layout.cpp';layout.write_text('#include <stddef.h>\n#include "Suspension.h"\n#include "vehicle/Vehicle.h"\n'
+            helper.write_text('#include "Math3D.h"\n#include <math.h>\n'+'\n'.join(definition(text,s)for s in starts)+'\n')
+            matrix=output/'matrix.cpp';matrix.write_text('#include "Math3D.h"\n'+definition((ROOT/MATRIX).read_text(),'void MatrixMultiply(')+'\n')
+            layout=output/'layout.cpp';layout.write_text('#include <stddef.h>\n#include "Suspension.h"\n#include "Vehicle.h"\n'
                 'typedef char Layout[(sizeof(VehicleWheel)==0x2c0 && offsetof(VehicleWheel,inlineShock)==0x2b0 && offsetof(VehicleWheel,rotatingShock)==0x2ac && '
                 'sizeof(ShockVec3)==sizeof(Vec3) && offsetof(InlineShock,node)==0x44 && '
                 'offsetof(InlineShock,length)==0x98 && offsetof(InlineShock,axis)==0xc0 && offsetof(RotatingShock,matrix)==4 && '
                 'offsetof(RotatingShock,node)==0x44 && offsetof(RotatingShock,length)==0x98 && offsetof(RotatingShock,armLength)==0xc8 && offsetof(RotatingShock,rotationAxis)==0xd4)?1:-1];\n')
-            jobs=[(s,ROOT/s)for s in (SOURCE,SAMPLE,CANONICAL,TREE,MATRIX,POSITION,'src/krusty2/vehicle/Vehicle.cpp','tests/fixtures/wheel_attachment_compare.cpp')]
+            jobs=[(s,ROOT/s)for s in (SOURCE,SAMPLE,CANONICAL,TREE,MATRIX,POSITION,'src/krusty2/Vehicle.cpp','tests/fixtures/wheel_attachment_compare.cpp')]
             jobs += [('helpers',helper),('matrix',matrix),('layout',layout)]
             paths={};objects={}
             for number,(key,source) in enumerate(jobs):
                 path=output/('unit%d.obj'%number)
                 r=subprocess.run([sys.executable,str(ROOT/'tools/compile.py'),str(source),'-o',str(path),
-                    '--vc6-root',str(compiler),'--profile','vc6_o2_mt','--include',str(ROOT/'src/krusty2'),'--include',str(ROOT/'src/reconstructed')],
+                    '--vc6-root',str(compiler),'--profile','vc6_o2_mt','--include',str(ROOT/'src/krusty2')],
                     cwd=ROOT,capture_output=True,text=True,encoding='latin1',env={**os.environ,'PYTHONPATH':str(ROOT)})
                 self.assertEqual(r.returncode,0,r.stdout+r.stderr);paths[key]=path;objects[key]=CoffObject(path)
             for source in (SAMPLE,CANONICAL):
@@ -162,7 +162,7 @@ class WheelAttachmentTests(unittest.TestCase):
             strict=0
             for source,symbol,va,size,bindings in ((SOURCE,SYMBOL,0x515660,195,(ROOT/SOURCE).with_suffix('.bindings.json')),
                 (CANONICAL,'?EndMotion@Bike@@',0x40cbd0,486,(ROOT/CANONICAL).with_suffix('.bindings.json')),
-                ('src/krusty2/vehicle/Vehicle.cpp','?AddWheel@Vehicle@@',0x525d30,160,ROOT/'src/krusty2/vehicle/Vehicle.bindings.json'),
+                ('src/krusty2/Vehicle.cpp','?AddWheel@Vehicle@@',0x525d30,160,ROOT/'src/krusty2/Vehicle.bindings.json'),
                 (POSITION,'?SetPositionVec3@SoultreeObject@@',0x4fc630,38,(ROOT/POSITION).with_suffix('.bindings.json'))):
                 result=compare(pe,objects[source],symbol,va,size,bindings);self.assertTrue(result['strict_exact'],result);strict+=1
             manifest=ROOT/'src/krusty2/targets.json'

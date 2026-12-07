@@ -34,7 +34,7 @@ class ResourceConnectionTests(unittest.TestCase):
         expected = json.loads((ROOT / 'config/private_bundle_expected.json').read_text())
         self.assertEqual(hashlib.sha256(EXE.read_bytes()).hexdigest(), expected['mcm2_sha256'])
         retail = PEImage(EXE)
-        sources = {name: f'src/reconstructed/{name}.cpp' for name in (
+        sources = {name: f'src/krusty2/{name}.cpp' for name in (
             'ResourceManager', 'SceneManager', 'Texmap', 'PCAudio',
             'Palette8', 'Quantize', 'gameui', 'EcoSystem', 'krustyui')}
         sources['layout'] = 'tests/fixtures/resource_connections.cpp'
@@ -46,7 +46,6 @@ class ResourceConnectionTests(unittest.TestCase):
                     sys.executable, str(ROOT / 'tools/compile.py'), str(ROOT / source),
                     '-o', str(obj), '--vc6-root', os.environ['VC6_ROOT'],
                     '--profile', 'vc6_o2_mt', '--include', str(ROOT / 'src/krusty2'),
-                    '--include', str(ROOT / 'src/reconstructed'),
                 ], cwd=ROOT, capture_output=True, text=True, encoding='latin-1',
                     env={**os.environ, 'PYTHONPATH': str(ROOT)})
                 self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
@@ -59,7 +58,7 @@ class ResourceConnectionTests(unittest.TestCase):
             self.assertTrue(set(PROVIDERS) <= callers)
             for symbol, (address, size) in PROVIDERS.items():
                 proof = compare(retail, objects['ResourceManager'], symbol, address, size,
-                                ROOT / 'src/reconstructed/ResourceManager.bindings.json')
+                                ROOT / 'src/krusty2/ResourceManager.bindings.json')
                 self.assertTrue(proof['strict_exact'], proof)
             scene = imports(objects['SceneManager'])
             self.assertTrue(set(list(PROVIDERS)[:2]) <= scene)

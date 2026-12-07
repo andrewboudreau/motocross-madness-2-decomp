@@ -5,7 +5,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <stddef.h>
-#include "../../src/reconstructed/GR_BitString.h"
+#include "../../src/krusty2/GR_BitString.h"
 struct View {DWORD vptr;int bits;BYTE* data;DWORD cursor;DWORD mask;int used;int fill;int borrowed;};
 typedef char Layout[sizeof(View)==32&&sizeof(GR_BitString)==32&&offsetof(View,fill)==24?1:-1];
 static BYTE referenceSpace[0x800000]={1};

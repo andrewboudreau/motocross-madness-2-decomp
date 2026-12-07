@@ -4,7 +4,7 @@ RTTI: `KrustyUI : GameObject : BaseObject` (vtable `0x0055488c`; 0x1364
 bytes, the size TrackGame slot 4 allocates). Its `DebugFree` calls
 pass `D:\aardvark\VC\krusty2\krustyui.cpp` as `__FILE__` (`0x0056d67c`),
 which confirms the original translation unit's name. Canonical source:
-`src/reconstructed/KrustyUI.h` / `krustyui.cpp`. A few methods are named
+`src/krusty2/KrustyUI.h` / `krustyui.cpp`. A few methods are named
 after their bodies (`ShowScene`, `HideScene`, `OpenExitDialog`, `Shutdown`,
 `LoadGarageTables`); the rest are provisional.
 TrackGame keeps it at +0x56c (`ui`).
@@ -49,7 +49,7 @@ ends with the shared dialog deleting destructor and its vector set:
 ## Menu ids
 
 `OpenMenu` stores its argument at +0x3c and constructs one dialog per id;
-`src/reconstructed/MenuId.h` names each id after that dialog's RTTI class
+`src/krusty2/MenuId.h` names each id after that dialog's RTTI class
 (`kMenuMain` 100 = `MainDlg`, `kMenuExit` 0x191 = `ExitDlg`, ...). Ids that
 share a dialog (0x85c/0x85d, 0x866-0x868, 0x910/0x911, 0xbb9-0xbbb) keep
 their number as a suffix, as does 0x88e, which opens one of four dialogs.
@@ -158,7 +158,7 @@ also exact in `krustyui.cpp` (916 bytes; calibration case
 `KrustyUI random AI bikes and riders 0x49b0d0`).
 
 The GUI page and control classes are declared in
-`src/reconstructed/GameUi.h`, not `KrustyUI.h`. Declaring them in a header
+`src/krusty2/GameUi.h`, not `KrustyUI.h`. Declaring them in a header
 that trkgame.cpp includes disturbs TrackGame slot 1 (see
 [TrackGame](TRACKGAME.md)). The +0x48/+0x50/+0x58 list entries are views
 local to krustyui.cpp for the same reason.

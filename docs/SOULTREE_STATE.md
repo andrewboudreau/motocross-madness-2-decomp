@@ -1,6 +1,6 @@
 # Soultree instance counter storage
 
-`src/reconstructed/SoultreeState.cpp` supplies the existing
+`src/krusty2/SoultreeState.cpp` supplies the existing
 `g_SoultreeInstanceCounter` import as one writable, zero-initialized `int`.
 Retail address `0x00689f14` lies wholly in the zero-filled virtual tail of the
 writable `.data` section. It has no file-backed initial bytes. The decoded

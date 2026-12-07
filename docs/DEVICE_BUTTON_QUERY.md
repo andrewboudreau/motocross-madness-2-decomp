@@ -30,7 +30,7 @@ The canonical source vtables select the same existing query implementations.
 
 ## Source and strict match
 
-The body lives in canonical [PCControl.cpp](../src/reconstructed/PCControl.cpp)
+The body lives in canonical [PCControl.cpp](../src/krusty2/PCControl.cpp)
 between `SetDevicesAcquired` (`0x004bf490`) and `IsControlDown` (`0x004bf560`),
 the gap its address occupies among that unit's other PCControlInterface
 methods; the placement is by address. Compiled there under authentic VC6 SP3

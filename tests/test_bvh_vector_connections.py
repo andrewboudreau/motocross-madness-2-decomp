@@ -17,11 +17,11 @@ from mcm2tool.toolchain import find_child_ci, find_vc6_bin, infer_vc98_root
 from tools.match import compare
 
 ROOT = Path(__file__).resolve().parents[1]
-QUERY = 'src/krusty2/bvh/BoundingBoxTreeQuery.cpp'
-VECTOR = 'src/reconstructed/VectorCalls.cpp'
-LEFT = 'src/reconstructed/VectorScaleLeft.cpp'
-COLLISION = 'src/krusty2/collision/CollisionObject.cpp'
-FAST = 'src/reconstructed/FastMath.cpp'
+QUERY = 'src/krusty2/BoundingBoxTreeQuery.cpp'
+VECTOR = 'src/krusty2/VectorCalls.cpp'
+LEFT = 'src/krusty2/VectorScaleLeft.cpp'
+COLLISION = 'src/krusty2/CollisionObject.cpp'
+FAST = 'src/krusty2/FastMath.cpp'
 FIXTURE = 'tests/fixtures/bvh_vector_compare.cpp'
 RENAMES = {
     '?Vec3Add@@YA?AUVec3@@ABU1@0@Z': '?Vec3AddCall@@YAPAUVec3@@PAU1@PBU1@1@Z',
@@ -77,9 +77,9 @@ class BvhVectorConnectionsTests(unittest.TestCase):
             output = Path(directory)
             query_text = (ROOT/QUERY).read_text()
             extracted = {
-                'capsule': '#include "bvh/BoundingBoxTreeQuery.h"\n#include "collision/CollisionPoint.h"\nstatic Vec3* s_vertices;\n' +
+                'capsule': '#include "BoundingBoxTreeQuery.h"\n#include "CollisionPoint.h"\nstatic Vec3* s_vertices;\n' +
                     definition(query_text, 'Vec3Call::Vec3Call') + '\n' + definition(query_text, 'CapsuleTreeQuery'),
-                'length': '#include "collision/CollisionPoint.h"\n' +
+                'length': '#include "CollisionPoint.h"\n' +
                     definition((ROOT/COLLISION).read_text(), 'CollisionLength'),
             }
             paths, objects = {}, {}

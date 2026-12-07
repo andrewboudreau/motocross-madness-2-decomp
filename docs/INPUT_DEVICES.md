@@ -2,7 +2,7 @@
 
 RTTI: `InputDevice` → `PCInputDevice` → `JoystickDevice` / `KeyboardDevice` /
 `MouseDevice` → `PCJoystickDevice` / `PCKeyboardDevice` / `PCMouseDevice`.
-Canonical source is `src/reconstructed/InputDevice`, `PCInputDevice`,
+Canonical source is `src/krusty2/InputDevice`, `PCInputDevice`,
 `ControlInterface`,
 `KeyboardDevice`, `MouseDevice`, `JoystickDevice`, `PCKeyboardDevice`,
 `PCMouseDevice`, `PCJoystickDevice` (`.h`/`.cpp` and bindings)
@@ -254,7 +254,7 @@ established.
 
 RTTI PCControlInterface : ControlInterface. Its functions pass the literal
 `__FILE__` `PCControl.cpp`, so the TU is named, and canonical source is
-`src/reconstructed/PCControl.cpp`. It adds the DirectInput object at
+`src/krusty2/PCControl.cpp`. It adds the DirectInput object at
 +0xcc0 (`DirectInputCreateEx`, version 0x700, IID_IDirectInput7A) and an
 acquired flag at +0xcc4.
 

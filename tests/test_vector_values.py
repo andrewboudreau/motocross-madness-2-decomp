@@ -14,7 +14,7 @@ from mcm2tool.toolchain import find_child_ci, find_vc6_bin, infer_vc98_root
 from tools.match import compare
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCE = 'src/reconstructed/VectorValueArithmetic.cpp'
+SOURCE = 'src/krusty2/VectorValueArithmetic.cpp'
 FIXTURE = 'tests/fixtures/vector_values_compare.cpp'
 PROVIDERS = (
     ('?SegmentAdd@@YA?AUVec3@@ABU1@0@Z', 0x421cb0),
@@ -22,10 +22,10 @@ PROVIDERS = (
     ('?WreckerSubtractValue@@YA?AUVector3@@ABU1@0@Z', 0x421d00),
 )
 CALLERS = (
-    ('src/krusty2/collision/CollisionObject.cpp', '?SegmentTouchesObject@@YAHPBUCollisionVec3@@PAVCollisionObject@@PAU1@2@Z', 0x439820, 1493, 1309,
+    ('src/krusty2/CollisionObject.cpp', '?SegmentTouchesObject@@YAHPBUCollisionVec3@@PAVCollisionObject@@PAU1@2@Z', 0x439820, 1493, 1309,
      [(0x33, 1), (0x56, 1), (0xf7, 0), (0x106, 1), (0x30a, 0)],
      [(0x43984f, 0x421d00), (0x439872, 0x421d00), (0x439916, 0x421cb0), (0x439925, 0x421d00), (0x439b29, 0x421cb0)]),
-    ('src/reconstructed/wrecker.cpp', '?Tick@Wrecker@@UAEHM@Z', 0x5306e0, 4178, 4178,
+    ('src/krusty2/wrecker.cpp', '?Tick@Wrecker@@UAEHM@Z', 0x5306e0, 4178, 4178,
      [(0xff8, 2)], [(0x5316d7, 0x421d00)]),
 )
 

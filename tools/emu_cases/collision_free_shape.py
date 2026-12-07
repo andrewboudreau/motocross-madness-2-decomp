@@ -1,6 +1,6 @@
 """CollisionObject::FreeShape 0x00432430 (tools/emu_diff.py case).
 
-The linked body is canonical src/krusty2/collision/CollisionObject.cpp. With a shape (+0x54)
+The linked body is canonical src/krusty2/CollisionObject.cpp. With a shape (+0x54)
 the shape type (+0x50, jump table 0x00432494) picks the release: 0 frees the hull's arrays
 and then the hull, 1 and 2 hand the shape to the model/mesh free, 3 and 4 delete it, other
 types leak it. The contact record (+0x5c) is deleted when present and both pointers are
@@ -12,7 +12,7 @@ logged), so the call order is compared.
 """
 RETAIL_VA = 0x00432430
 SYMBOL = '?FreeShape@CollisionObject@@QAEXXZ'
-SOURCE = 'src/krusty2/collision/CollisionObject.cpp'
+SOURCE = 'src/krusty2/CollisionObject.cpp'
 PROBES = {0x0043244c: 'hull', 0x00432460: 'model', 0x00432468: 'mesh', 0x00432470: 'delete',
           0x00432480: 'record'}
 

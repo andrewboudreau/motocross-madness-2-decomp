@@ -3,7 +3,7 @@
 #define main CharacterMotionCases
 #include "character_motion_routes.cpp"
 #undef main
-#include "vehicle/KrustyBike.h"
+#include "KrustyBike.h"
 
 extern "C" const Vec3* BikeLocalZero();
 Vec3 Bike::ComputeDriveTorque(const Vec3*,const Vec3*) {

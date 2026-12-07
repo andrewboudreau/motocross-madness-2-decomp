@@ -4,9 +4,9 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include "../../src/reconstructed/MediaControl.h"
-#include "../../src/reconstructed/PCVideoCard.h"
-#include "../../src/reconstructed/PCRenderTarget.h"
+#include "../../src/krusty2/MediaControl.h"
+#include "../../src/krusty2/PCVideoCard.h"
+#include "../../src/krusty2/PCRenderTarget.h"
 extern "C" const Guid CLSID_AMMultiMediaStream,IID_IAMMultiMediaStream,MSPID_PrimaryVideo,MSPID_PrimaryAudio,IID_IDirectDrawMediaStream,IID_IDirectDraw,IID_IDirectDrawSurface4;
 static const Guid* guids[]={&CLSID_AMMultiMediaStream,&IID_IAMMultiMediaStream,&MSPID_PrimaryVideo,&MSPID_PrimaryAudio,&IID_IDirectDrawMediaStream,&IID_IDirectDraw,&IID_IDirectDrawSurface4};
 static DWORD guidAddresses[]={0x558ec0,0x558ed0,0x558eb0,0x558ea0,0x558e90,0x556080,0x5560f0};

@@ -1,7 +1,7 @@
 # AgeManager.cpp, ArcadeObject.cpp and Arrow.cpp
 
 The first three translation units of the image, `0x00401000..0x00401a2a`.
-The sources are `src/reconstructed/AgeManager.*`, `ArcadeObject.*` and
+The sources are `src/krusty2/AgeManager.*`, `ArcadeObject.*` and
 `Arrow.*`. Names are provisional unless RTTI gives them.
 
 **AgeManager.cpp** (`0x00401000..0x0040125a`). Evidence: the `__FILE__`

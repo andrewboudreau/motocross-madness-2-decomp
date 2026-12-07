@@ -18,10 +18,10 @@ from tools.run_calibration import CASES
 from test_edit_box_on_char import extract
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCES = ('src/reconstructed/FileStream.cpp',
-           'src/reconstructed/TextureCache.cpp',
-           'src/reconstructed/EcoSystem.cpp')
-FILENAMES = SOURCES + ('src/reconstructed/ContainerList.h',)
+SOURCES = ('src/krusty2/FileStream.cpp',
+           'src/krusty2/TextureCache.cpp',
+           'src/krusty2/EcoSystem.cpp')
+FILENAMES = SOURCES + ('src/krusty2/ContainerList.h',)
 PROVIDER = '?FilePrintf@@YAHPAU_iobuf@@PBDZZ'
 RETIRED = '?FilePrintf@@YAXPAU_iobuf@@PBDZZ'
 
@@ -132,7 +132,7 @@ class FilePrintfConnectionTests(unittest.TestCase):
                 command = [sys.executable, str(ROOT/'tools/compile.py'), str(source),
                            '-o', str(path), '--vc6-root', str(compiler), '--profile', 'vc6_o2_mt']
                 if fixture:
-                    command += ['--include', str(ROOT/'src/reconstructed')]
+                    command += ['--include', str(ROOT/'src/krusty2')]
                 result = subprocess.run(command, cwd=ROOT, capture_output=True, text=True,
                                         encoding='latin1', env={**os.environ, 'PYTHONPATH':str(ROOT)})
                 self.assertEqual(result.returncode, 0, result.stdout+result.stderr)
@@ -161,7 +161,7 @@ class FilePrintfConnectionTests(unittest.TestCase):
                                   if obj.symbol_by_index[r.symbol_index].name == PROVIDER],
                                  [(site + 1 - va, 20) for site in sites])
             partial = compare(image, objects[SOURCES[2]], '?WriteListing@EcoSystem@@', 0x458da0, 461,
-                              ROOT/'src/reconstructed/EcoSystem.bindings.json')
+                              ROOT/'src/krusty2/EcoSystem.bindings.json')
             self.assertEqual((partial['candidate_size'], partial['strict_match']['matching_positions']), (461, 457))
             self.assertFalse(partial['strict_exact'])
 
@@ -184,7 +184,7 @@ class FilePrintfConnectionTests(unittest.TestCase):
             self.assertFalse(any(s.raw_size and (s.name.startswith('.CRT') or s.characteristics & 0xc0)
                                  for s in provider.sections if not s.name.startswith('.debug')))
             self.assertTrue(compare(image, provider, PROVIDER, 0x461d40, 24,
-                                    ROOT/'src/reconstructed/FileStream.bindings.json')['strict_exact'])
+                                    ROOT/'src/krusty2/FileStream.bindings.json')['strict_exact'])
             strict += 1
             executable = output/'calls.exe'
             result = subprocess.run([str(find_child_ci(find_vc6_bin(compiler), 'link.exe')),

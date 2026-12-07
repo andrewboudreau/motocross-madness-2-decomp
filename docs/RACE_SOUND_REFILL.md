@@ -1,7 +1,7 @@
 # RaceSound stream refill
 
 `RaceSound::RefillStream` (`0x004e4d10`) is defined in its original unit,
-`src/reconstructed/racesnd.cpp`, between `StartStream` and `ReadSample` as in
+`src/krusty2/racesnd.cpp`, between `StartStream` and `ReadSample` as in
 retail. It fills the engine stream's previously played half from the current
 sample, looping that sample or choosing the next idle, power-band or sputter
 sample. Ownership is confirmed by layout: the function lies between
@@ -60,7 +60,7 @@ former near-miss aggregate's). The unit object has **107 nondebug sections and
 
 The retained regression pins that complete unit object. For portability, its
 fingerprint replaces only the checkout prefix of the recognized
-`src/reconstructed/racesnd.cpp` filename literal; it does not normalize code or
+`src/krusty2/racesnd.cpp` filename literal; it does not normalize code or
 other payload. All 26 calibration functions are checked strict in it. A compile
 through `tools.build_game.compile_source`, using the game profile and include
 inventory, must produce the same nondebug sections.

@@ -13,7 +13,7 @@ retain their layouts. No provider body, virtual slot or object allocation change
 | AdvanceLooping | `0x004a56d0` | 121 bytes |
 
 All four complete source bodies match retail strictly. RestartEntry calls the
-providers in `src/krusty2/motion/Motnctrl.cpp` directly on the entry's
+providers in `src/krusty2/Motnctrl.cpp` directly on the entry's
 `CollisionCharacter`; no aliases or additional provider definitions are
 introduced.
 

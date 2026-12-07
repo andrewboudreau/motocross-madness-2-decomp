@@ -1,6 +1,6 @@
 # ExceptionHandler (crash reporter)
 
-Canonical reconstruction: `src/reconstructed/ExceptionHandler.*`. The unit
+Canonical reconstruction: `src/krusty2/ExceptionHandler.*`. The unit
 has no RTTI and no `__FILE__` literal.
 
 ## Extent and identity
@@ -46,7 +46,7 @@ Notes:
 
 FastMath's `InitFastMath` (`0x00460ad0`, 15 bytes) and its square root table
 builder (`0x00460ae0`, 97 bytes) close the same gap. They match in
-`src/reconstructed/FastMath.cpp`.
+`src/krusty2/FastMath.cpp`.
 
 ## RecordExceptionInfo and its inline assembly
 
@@ -92,7 +92,7 @@ Validation:
 ## Reproduce
 
 ```bash
-PYTHONPATH=. python tools/match_one.py src/reconstructed/ExceptionHandler.cpp 0x45ff80 1290 '?RecordExceptionInfo@@YAHPAU_EXCEPTION_POINTERS@@PBD@Z' -q
+PYTHONPATH=. python tools/match_one.py src/krusty2/ExceptionHandler.cpp 0x45ff80 1290 '?RecordExceptionInfo@@YAHPAU_EXCEPTION_POINTERS@@PBD@Z' -q
 python3 tools/run_calibration.py --exe "$MCM2_EXE" --compiler vc6 --vc6-root "$VC6_ROOT"
 PYTHONPATH=. python tools/emu_diff.py record_exception_info --compile -n 400
 python -m unittest discover -s tests -p 'test_exception_report*.py' -v

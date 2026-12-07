@@ -1,7 +1,7 @@
 # BoundingBoxTreeBuild.cpp and GR_BitString
 
 **BoundingBoxTreeBuild.cpp** (`0x0042ad30..0x0042e2a3`,
-`src/reconstructed/BoundingBoxTreeBuild.*`; [evidence and layouts](#box-tree-builder-evidence-and-layouts)
+`src/krusty2/BoundingBoxTreeBuild.*`; [evidence and layouts](#box-tree-builder-evidence-and-layouts)
 below). It moved from `samples/physics/bvh`; the old
 sample copies were removed. Exact: 28 calibration cases. These are the six
 split and bounds helpers, the three split choosers, the triangle, point
@@ -21,10 +21,10 @@ The code before `0x0042ad30` is a separate, unattested unit. It has its
 own kVec3 `$E` set (`0x00429400`), its own bss, and the five empty `$E`
 pairs at `0x00424690`. The `.CRT$XCU` order is bikerace.cpp, `0x00429400`,
 `0x00424690`, then `0x0042d250`. That unit is now
-`src/krusty2/bvh/BoundingBoxTreeQuery.cpp` (its name is ours); see
+`src/krusty2/BoundingBoxTreeQuery.cpp` (its name is ours); see
 [PHYSICS_VALIDATION](PHYSICS_VALIDATION.md).
 
-**GR_BitString** (`0x004238c0..0x00423f6d`, `src/reconstructed/GR_BitString.cpp`;
+**GR_BitString** (`0x004238c0..0x00423f6d`, `src/krusty2/GR_BitString.cpp`;
 file name not recovered). This is a separate unit (strong inference):
 - It has no `__FILE__` and no `$E`.
 - Its `.data` block (`0x00567f90..0x00568227`) holds byte masks, the
@@ -54,7 +54,7 @@ and [INLINE_ASM.md](INLINE_ASM.md).
   this file calls them.
 - No RTTI: the file has no classes, only free functions over plain structs.
 - Layouts (decoded accesses, names tier 3; the `// +0xNN` comments in
-  `src/reconstructed/BoundingBoxTreeBuild.h`): an interior node is 0x24 bytes,
+  `src/krusty2/BoundingBoxTreeBuild.h`): an interior node is 0x24 bytes,
   `{volume, center, halfExtents, child[2]}`, and `volume >= 0` marks it. Leaves
   start with the marker -1.0f: triangle 0x1c (`ushort vertex[3]`, normal,
   planeOffset), box 0x1c, point 0x10. A build record is 0x2c bytes, sorted with

@@ -1,6 +1,6 @@
 // Execute unchanged, independently strict-checked Character/MotionManager bodies.
 // Raw storage avoids constructing an unrelated scene or starting resource I/O.
-#include "motion/Motnctrl.h"
+#include "Motnctrl.h"
 #include <windows.h>
 #include <stddef.h>
 #include <stdio.h>

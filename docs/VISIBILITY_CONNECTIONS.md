@@ -1,7 +1,7 @@
 # Visibility call connections
 
 Five existing method imports now use `VisibilityClipper`, whose implementation
-was already present in `src/krusty2/visibility/VisibilityQuadTree.cpp`. This joins
+was already present in `src/krusty2/VisibilityQuadTree.cpp`. This joins
 cube-face visibility, follow-camera projection and racer-name projection to the
 same source methods. It does not supply the still-missing clipper global storage
 or establish that the game can render a frame.

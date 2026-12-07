@@ -2,7 +2,7 @@
 scene, quadtree, lights, shadow, sky, terrain, ecosystem, race, collision ignore lists, podium,
 overlays) (tools/emu_diff.py case, call-record/replay mode).
 
-The linked body is src/reconstructed/QuarryStuntEvent.cpp. Memory is "universal" (as
+The linked body is src/krusty2/QuarryStuntEvent.cpp. Memory is "universal" (as
 tools/emu_cases/bike_race_create.py): the replay arena is 16-byte cells of the generic fake vptr
 and three cell pointers, and the objects the body walks have that vptr and cell pointers
 everywhere else. The event itself has its own fake vtable (its slots 27..35 take other arguments
@@ -28,7 +28,7 @@ import struct
 
 RETAIL_VA = 0x004de590
 SYMBOL = '?LoadEventObjects@BaseQuarryEvent@@QAEHP6AXPAH@Z@Z'
-SOURCE = 'src/reconstructed/QuarryStuntEvent.cpp'
+SOURCE = 'src/krusty2/QuarryStuntEvent.cpp'
 PROBES = {0x004de768: 'blade budget', 0x004de7e0: 'video memory budget', 0x004de910: 'AGP',
           0x004de9b1: 'AGP unforced', 0x004deaf1: 'registry margins', 0x004ded6c: 'cached groups',
           0x004df01f: 'camera created', 0x004df3f3: 'sky', 0x004dfb4f: 'physics caster',

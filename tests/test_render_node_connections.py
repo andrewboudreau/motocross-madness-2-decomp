@@ -40,8 +40,8 @@ class RenderNodeConnections(unittest.TestCase):
             self.assertEqual((relation.mdisp, relation.pdisp), (offset, -1))
         self.assertEqual({r.object_offset for r in cls.vtable_records}, {0, 12})
 
-        sources = {name: 'src/reconstructed/' + name + '.cpp' for name in CALLERS}
-        sources.update({'soultree': 'src/krusty2/soultree/soultree.cpp',
+        sources = {name: 'src/krusty2/' + name + '.cpp' for name in CALLERS}
+        sources.update({'soultree': 'src/krusty2/soultree.cpp',
                         'layout': 'tests/fixtures/render_node_layout.cpp'})
         with tempfile.TemporaryDirectory(prefix='mcm2-render-node-') as temp:
             objects = {}
@@ -73,7 +73,7 @@ class RenderNodeConnections(unittest.TestCase):
             self.assertTrue(set(PROVIDERS) <= definitions)
             for symbol, (va, size) in PROVIDERS.items():
                 result = compare(retail, objects['soultree'], symbol, va, size,
-                                 ROOT / 'src/krusty2/soultree/soultree.bindings.json')
+                                 ROOT / 'src/krusty2/soultree.bindings.json')
                 self.assertTrue(result['strict_exact'], result)
 
             by_source = {source: name for name, source in sources.items()}

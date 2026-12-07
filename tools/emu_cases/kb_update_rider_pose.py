@@ -1,6 +1,6 @@
 """KrustyBike::UpdateRiderPose 0x0048eea0, slot 102 (tools/emu_diff.py case).
 
-The linked body is in src/krusty2/vehicle/KrustyBike.cpp. Five starting states: crashed (the steer pose),
+The linked body is in src/krusty2/KrustyBike.cpp. Five starting states: crashed (the steer pose),
 a trick clip (start, the held / AI hold-window arms, remote and local release, the chain
 switch for every trick % 8 and input), the head turn towards the nearest rival (turning back,
 turning towards it on both sides with the re-aim near the target, holding), the finish pose,
@@ -21,7 +21,7 @@ import struct
 
 RETAIL_VA = 0x0048eea0
 SYMBOL = '?UpdateRiderPose@KrustyBike@@UAEXM@Z'
-SOURCE = 'src/krusty2/vehicle/KrustyBike.cpp'
+SOURCE = 'src/krusty2/KrustyBike.cpp'
 PREFER_OBJECT = {'_s_kbTrickFrame', '_s_kbTrickLength'}
 TRACK_GAME = 0x0056e26c
 PROBES = {0x0048f968: 'crash steer pose', 0x0048eee9: 'trick start', 0x0048efda: 'trick remote',

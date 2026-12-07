@@ -9,7 +9,7 @@
 //     base offset) must match retail byte for byte.
 //
 // Vehicle, Bike and KrustyBike are reduced probe classes here: only their member-block
-// sizes (read from vehicle/Vehicle.h, vehicle/Bike.h and vehicle/KrustyBike.h, corrected
+// sizes (read from Vehicle.h, Bike.h and KrustyBike.h, corrected
 // for the vtordisp) and the GameObject virtuals they override (from the vbase vtables)
 // are modelled.  The full reconstructions live in those directories.
 //
@@ -17,7 +17,7 @@
 // make VC6 emit the vtables, ??_G and thunks; they are not reconstructions of the
 // retail constructors.
 #include <stddef.h>
-#include "soultree/SoultreePhysicsCharacter.h"
+#include "SoultreePhysicsCharacter.h"
 
 #define HIER_CHECK(name, cond) typedef char hier_check_##name[(cond) ? 1 : -1]
 
@@ -95,4 +95,4 @@ D3DIMSoultreeCharacter* LayoutProbe_SpcToD3DIM(SoultreePhysicsCharacter* p)
 
 // The SoultreePhysicsCharacter constructor (0x00503c70), destructor (0x00503d40), Tick
 // (0x00504210) and the deleting destructor and thunks VC6 emits with its vtables are
-// reconstructed in their retail TU, src/krusty2/soultree/SoulTreePhysics.cpp.
+// reconstructed in their retail TU, src/krusty2/SoulTreePhysics.cpp.

@@ -45,7 +45,7 @@ class KrustyBikeStateTests(unittest.TestCase):
         self.assertEqual(sha256_file(reference),
                          '31fde4cc686a5ee89ef9095b90235325b195596867ecacefe511263e1509b874')
         retail = PEImage(reference)
-        bindings = json.loads((ROOT / 'src/reconstructed/KrustyBikeState.bindings.json').read_text())
+        bindings = json.loads((ROOT / 'src/krusty2/KrustyBikeState.bindings.json').read_text())
         expected = {'?g_kb' + n + '@@3' + ('M' if t == 'f' else 'H') + 'A': va
                     for n, va, t, value, access, mnemonic in VALUES}
         self.assertEqual({k: int(v, 0) for k, v in bindings.items()}, expected)
@@ -54,8 +54,8 @@ class KrustyBikeStateTests(unittest.TestCase):
         with tempfile.TemporaryDirectory(prefix='mcm2-bike-state-') as directory:
             objects = {}
             for name, source in (
-                ('state', 'src/reconstructed/KrustyBikeState.cpp'),
-                ('caller', 'src/krusty2/vehicle/KrustyBike.cpp'),
+                ('state', 'src/krusty2/KrustyBikeState.cpp'),
+                ('caller', 'src/krusty2/KrustyBike.cpp'),
             ):
                 obj = Path(directory) / (name + '.obj')
                 result = subprocess.run([sys.executable, str(ROOT / 'tools/compile.py'), str(ROOT / source),
@@ -111,7 +111,7 @@ class KrustyBikeStateTests(unittest.TestCase):
             self.assertTrue(set(expected) <= imports)
             manifest = ROOT / 'src/krusty2/targets.json'
             targets = [t for t in json.loads(manifest.read_text())
-                       if (manifest.parent / t['source']).resolve() == ROOT / 'src/krusty2/vehicle/KrustyBike.cpp'
+                       if (manifest.parent / t['source']).resolve() == ROOT / 'src/krusty2/KrustyBike.cpp'
                        and t.get('expect') != 'partial']
             self.assertEqual(len(targets), 78)  # PickTrick 0x0048d780 now exact
             for target in targets:

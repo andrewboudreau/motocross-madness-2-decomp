@@ -4,7 +4,7 @@
 // These two independently compiled views avoid importing another TU's vector
 // constants. Both are checked against the same decoded storage boundaries.
 #ifdef PHYSICS_VIEW
-#include "../../src/krusty2/collision/CollisionShapeTests.h"
+#include "../../src/krusty2/CollisionShapeTests.h"
 CHECK(vector_size, sizeof(CollisionVec3) == 12);
 CHECK(matrix_size, sizeof(Matrix4) == 64);
 CHECK(matrix_translation, offsetof(Matrix4, _41) == 48);
@@ -19,7 +19,7 @@ CHECK(hull_triangle, offsetof(CollisionHullBody, triangleTree) == 0x188);
 CHECK(hull_points, offsetof(CollisionHullBody, pointTree) == 0x18c);
 CHECK(hull_vertices, offsetof(CollisionHullBody, vertices) == 0x190);
 #else
-#include "../../src/reconstructed/BoundingBoxTreeBuild.h"
+#include "../../src/krusty2/BoundingBoxTreeBuild.h"
 CHECK(vector_size, sizeof(TreeVec3) == 12);
 CHECK(matrix_size, sizeof(TreeMatrix4) == 64);
 CHECK(matrix_translation, offsetof(TreeMatrix4, _41) == 48);

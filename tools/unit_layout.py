@@ -44,7 +44,7 @@ function, ``.text$x`` on the first bound ``$ehhandler`` stub, ``.xdata$x`` on
 the FuncInfo operand of that stub's retail ``mov eax, imm32``. The anchors are
 reported; everything else is predicted.
 
-    python tools/unit_layout.py --source src/reconstructed/ArcadeObject.cpp \
+    python tools/unit_layout.py --source src/krusty2/ArcadeObject.cpp \
         --start auto --text-x-start auto --xdata-start auto
 
 Without VC6, pass a prebuilt ``--obj`` (``--source`` then only selects bindings).

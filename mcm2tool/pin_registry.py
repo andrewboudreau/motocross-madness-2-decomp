@@ -274,7 +274,7 @@ def keys_for_paths(data: dict, paths: Iterable[str], root: Path = ROOT,
         try:
             include_dirs = json.loads((root / 'config/game_build.json').read_text(encoding='utf-8'))['includes']
         except (OSError, ValueError, KeyError):
-            include_dirs = ['src/krusty2', 'src/reconstructed']
+            include_dirs = ['src/krusty2', 'src/sdk']
     covers = sorted({c for entry in data['pins'].values() for c in entry.get('covers', [])})
     graph = IncludeGraph(root, include_dirs)
     lowered = {w.lower(): w for w in wanted}

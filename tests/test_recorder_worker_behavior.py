@@ -15,9 +15,9 @@ from tools.match import compare
 from tools.unit_source import standalone_source
 
 ROOT = Path(__file__).resolve().parents[1]
-# The body lives in its original unit, recorder.cpp (src/reconstructed/recorder.cpp);
+# The body lives in its original unit, recorder.cpp (src/krusty2/recorder.cpp);
 # the native oracle links a validation unit holding only its definition.
-CANONICAL = 'src/reconstructed/recorder.cpp'
+CANONICAL = 'src/krusty2/recorder.cpp'
 SYMBOL = '?RecorderWorkerThread@@YGIPAX@Z'
 HELPERS = {
     '?HasSlotToWrite@VCR@@QAEHXZ': 0x524350,
@@ -107,7 +107,7 @@ class RecorderWorkerBehaviorTests(unittest.TestCase):
         compiler = Path(os.environ['VC6_ROOT']).resolve()
         linker = find_child_ci(find_vc6_bin(compiler), 'link.exe')
         libraries = find_child_ci(infer_vc98_root(compiler), 'lib')
-        binding_path = ROOT / 'src/reconstructed/recorder.bindings.json'
+        binding_path = ROOT / 'src/krusty2/recorder.bindings.json'
         bindings = json.loads(binding_path.read_text())
         with tempfile.TemporaryDirectory(prefix='mcm2-recorder-worker-') as directory:
             output = Path(directory)
@@ -175,7 +175,7 @@ class RecorderWorkerBehaviorTests(unittest.TestCase):
                     self.assertEqual((r.type, body[offset-1]), (20, 0xe8))
                     patches.append(struct.pack('<III', 2, offset, 0))
             self.assertEqual(len(patches), 103)
-            for source in ('src/reconstructed/VCR.cpp', 'src/reconstructed/VCRfile.cpp'):
+            for source in ('src/krusty2/VCR.cpp', 'src/krusty2/VCRfile.cpp'):
                 _, provider = compile_source(source)
                 provider_bindings = json.loads((ROOT / source).with_suffix('.bindings.json').read_text())
                 for name, address in HELPERS.items():
@@ -185,10 +185,10 @@ class RecorderWorkerBehaviorTests(unittest.TestCase):
                         proof = compare(image, provider, name, address, provider.find_symbol(name).function_size,
                                         (ROOT / source).with_suffix('.bindings.json'))
                         self.assertTrue(proof['strict_exact'], name)
-            _, caller = compile_source('src/reconstructed/recorder.cpp')
+            _, caller = compile_source('src/krusty2/recorder.cpp')
             start = '?Start@VCRInterface@@QAEHHHHHHIPAVVCRFile@@@Z'
             self.assertTrue(compare(image, caller, start, 0x4e7a90, 716,
-                                    ROOT / 'src/reconstructed/recorder.bindings.json')['strict_exact'])
+                                    ROOT / 'src/krusty2/recorder.bindings.json')['strict_exact'])
             self.assertEqual(image.bytes_at_va(0x4e7c55, 5), b'\x68' + struct.pack('<I', 0x4e6f80))
             self.assertEqual(image.bytes_at_va(0x4e7c5e, 5), b'\xe8' + struct.pack('<i', 0x537b98-0x4e7c63))
             fixture_path, _ = compile_source('tests/fixtures/recorder_worker_compare.cpp')

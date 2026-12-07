@@ -2,13 +2,13 @@
   "baseline": "799f6e9daca7b8af7057ad9a6b61d57c0552a898",
   "functions": [
     [
-      "src/reconstructed/D3DIMSoulTree.cpp",
+      "src/krusty2/D3DIMSoulTree.cpp",
       "?PrepareGeometry@D3DIMSoultreeObject@@UAEHXZ",
       4471456,
       832
     ],
     [
-      "src/reconstructed/D3DIMSoulTree.cpp",
+      "src/krusty2/D3DIMSoulTree.cpp",
       "?DrawCurrentLod@D3DIMSoultreeObject@@QAEXXZ",
       4460336,
       7848

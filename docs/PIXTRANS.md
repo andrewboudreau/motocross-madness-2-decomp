@@ -1,6 +1,6 @@
 # Pixtrans.cpp pixel converters
 
-`src/reconstructed/Pixtrans.h` / `Pixtrans.cpp`: cdecl helpers after
+`src/krusty2/Pixtrans.h` / `Pixtrans.cpp`: cdecl helpers after
 PCVideoCard.cpp's code (literal `0x004d06e9`). PCTextureMap and
 ManagedTextureGroup call them. Strides are in pixels; names are
 provisional.
@@ -153,7 +153,7 @@ near miss in the unit (534 of 566
 instructions aligned, 276 of 1759 strict: the abs() intrinsic, quantized
 levels stored at once and row pointers derived from y give retail's
 registers and frame; the ebp push and the y loop's setup order differ). The table getters
-`0x004de280`/`0x004de290` are exact in `src/reconstructed/Quantize.cpp`.
+`0x004de280`/`0x004de290` are exact in `src/krusty2/Quantize.cpp`.
 `0x004cf162` and `0x004d0000` are not function
 starts: the first is mid-instruction inside the palette halver
 `0x004cee30` (which runs to `0x004cf29c`), the second inside `0x004cfe70`.

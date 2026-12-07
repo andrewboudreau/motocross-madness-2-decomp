@@ -18,8 +18,8 @@ from mcm2tool.toolchain import find_child_ci, find_vc6_bin, infer_vc98_root
 from tools.match import compare
 
 ROOT = Path(__file__).resolve().parents[1]
-BIKE = 'src/krusty2/vehicle/Bike.cpp'
-POINT = 'src/krusty2/collision/CollisionPoint.cpp'
+BIKE = 'src/krusty2/Bike.cpp'
+POINT = 'src/krusty2/CollisionPoint.cpp'
 ADD = '?AddCollisionPoint@@YAPAVCollisionPoint@@HPAPAV1@PBUCollisionVec3@@PAVCollisionContactOwner@@MPAHMH@Z'
 REMOVE = '?RemoveCollisionPoint@@YAXPAPAVCollisionPoint@@PAV1@PAH@Z'
 # Whole resolved baseline bodies, including the nonexact loader, pinned in

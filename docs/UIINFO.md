@@ -1,6 +1,6 @@
 # uiinfo.cpp (TrackGameMode)
 
-`src/reconstructed/uiinfo.cpp`, with the classes in `TrackGame.h`. Names
+`src/krusty2/uiinfo.cpp`, with the classes in `TrackGame.h`. Names
 are provisional.
 
 Evidence: the `__FILE__` literal at `0x00575780`, xrefs at `0x00522134`

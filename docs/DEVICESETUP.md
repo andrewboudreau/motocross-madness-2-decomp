@@ -1,7 +1,7 @@
 # DeviceSetup (DirectX probe and control layout)
 
-Canonical reconstruction: `src/reconstructed/DeviceSetup.*` (control
-layout) and `src/reconstructed/DirectXVersion.*` (the DirectX probe). Both
+Canonical reconstruction: `src/krusty2/DeviceSetup.*` (control
+layout) and `src/krusty2/DirectXVersion.*` (the DirectX probe). Both
 file names are ours.
 
 The unit has no RTTI and no `__FILE__` literal, so the following names are
@@ -127,7 +127,7 @@ ownership.
 
 `tests/test_device_setup_behavior.py` compiles a native VC6 differential
 harness (`tests/fixtures/device_setup_compare.cpp`, which includes
-`src/reconstructed/DirectXVersion.cpp` with the four APIs redirected) and reads the private hash-pinned executable. Four needed retail PE
+`src/krusty2/DirectXVersion.cpp` with the four APIs redirected) and reads the private hash-pinned executable. Four needed retail PE
 pages are placed at their original addresses inside test-only reserved
 storage; the four API IAT slots are redirected to deterministic mocks. It
 compares retail with the candidate source compiled against the same API
@@ -153,7 +153,7 @@ definition in `Main.cpp`: an initialized `.data` DWORD of 0x700, matching
 retail `0x0056e270`. Its original defining TU remains unproven. All five
 existing Main functions still pass strict relocation-resolved matching.
 
-`src/reconstructed/DirectXGuids.cpp` supplies nine identifiers missing from
+`src/krusty2/DirectXGuids.cpp` supplies nine identifiers missing from
 the bundled SDK libraries, including the probe's DirectDraw7 and Surface4
 IDs. Each has a confirmed 16-byte retail value and readonly storage, verified
 by `tests/test_directx_guids.py`. Existing C-linkage callers bind to these
@@ -177,9 +177,9 @@ storage; current-Windows keyboard behavior still needs the runnable game.
 ## Reproduce
 
 ```bash
-python3 tools/compile.py --compiler vc6 --vc6-root "$VC6_ROOT" src/reconstructed/DeviceSetup.cpp -o work/DeviceSetup.obj
+python3 tools/compile.py --compiler vc6 --vc6-root "$VC6_ROOT" src/krusty2/DeviceSetup.cpp -o work/DeviceSetup.obj
 python3 tools/run_calibration.py --exe "$MCM2_EXE" --compiler vc6 --vc6-root "$VC6_ROOT"
-python3 tools/match_one.py src/reconstructed/DirectXVersion.cpp 0x00448560 1011 '?GetDXVersion@@YAXPAK00@Z' -q
+python3 tools/match_one.py src/krusty2/DirectXVersion.cpp 0x00448560 1011 '?GetDXVersion@@YAXPAK00@Z' -q
 python3 -m unittest discover -s tests -p test_device_setup_behavior.py -v
 ```
 

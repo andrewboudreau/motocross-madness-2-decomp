@@ -5,7 +5,7 @@ locks the display's render surface (else the primary), copies `rect` (or the who
 surface) into a DebugMalloc buffer, optionally dims it (1 byte: every other pixel
 cleared in a checkerboard; 2 bytes: halved under the 555/565 mask; 3 and 4 bytes: the
 first three channels halved), and builds a PCTextureMap from it. The linked body is in
-src/reconstructed/GUIManager.cpp.
+src/krusty2/GUIManager.cpp.
 
 Modelled: PixelFormatBytesPerPixel (0x00511970, case-chosen 1..4), the surface's Lock
 (+0x64, COM: height, width, pitch and real pixels) and Unlock (+0x80), DebugMalloc (a
@@ -15,7 +15,7 @@ name strings for Disable/EnableByClassName (0x00468dd0, 0x00468f10) and the sour
 names are literals at different addresses in the two images, so those calls are noted
 by text. Allocation never fails here: both bodies write through the results unchecked.
 
-Layout (src/reconstructed/GUIManager.h, TrackGame.h): GUIManager +0x3c background,
+Layout (src/krusty2/GUIManager.h, TrackGame.h): GUIManager +0x3c background,
 +0xd8 the GUI texture manager; g_TrackGame +0x0c display (+0x19c primary, +0x1a8 render
 surface), +0x10 render target (+0x28 pixel format), +0x34 child root, vtable +0x20
 RenderFrame and +0x24 PresentFrame.
@@ -26,7 +26,7 @@ from tools.emu_cases import bike_race_create as base
 
 RETAIL_VA = 0x00486170
 SYMBOL = '?CopyScreenToTexture@GUIManager@@'
-SOURCE = 'src/reconstructed/GUIManager.cpp'
+SOURCE = 'src/krusty2/GUIManager.cpp'
 BYTES_PER_PIXEL, RELEASE_DC, DISABLE, ENABLE, ADVANCE = 0x00511970, 0x00404c80, 0x00468dd0, 0x00468f10, 0x004e8cc0
 MALLOC, FREE, NEW, TEXTURE_CTOR = 0x004a2e20, 0x004a2e60, 0x004a3010, 0x004c5f00
 TRACK_GAME = 0x0056e26c

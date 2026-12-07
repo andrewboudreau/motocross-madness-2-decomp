@@ -44,7 +44,7 @@ misplaced function does not cascade. Output (ignored): ``work/unit-layout-sweep/
 report.json`` and ``report.md``.
 
     python tools/unit_layout_sweep.py --vc6-root "$VC6_ROOT" --exe "$MCM2_EXE"
-    python tools/unit_layout_sweep.py --source src/reconstructed/AgeManager.cpp
+    python tools/unit_layout_sweep.py --source src/krusty2/AgeManager.cpp
 """
 from __future__ import annotations
 

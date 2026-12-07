@@ -1,6 +1,6 @@
 # Scalar-first vector scale
 
-`src/reconstructed/VectorScaleLeft.cpp` supplies the previously missing
+`src/krusty2/VectorScaleLeft.cpp` supplies the previously missing
 `Vec3ScaleLeft(float, const Vec3&)` implementation. Authentic VC6 SP3 emits all
 **69 retail bytes** at `0x428090` exactly, with no relocations to mask. This is
 an ordinary C++ definition using the shared 12-byte Vec3 type. Its name and

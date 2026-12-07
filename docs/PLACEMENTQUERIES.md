@@ -1,6 +1,6 @@
 # Placement area queries (ObjectPicker..ObjectPlacement gap)
 
-Canonical reconstruction: `src/reconstructed/PlacementQueries.cpp`. The gap
+Canonical reconstruction: `src/krusty2/PlacementQueries.cpp`. The gap
 is `0x004b08ec..0x004b0df0`, after ObjectPicker.cpp's last function and
 before ObjectPlacement.cpp's first `__FILE__` reference (`0x004b0fca`).
 `0x004b08ec..0x004b08ef` is padding after the preceding `ret`. No literal
@@ -31,7 +31,7 @@ a caller at `0x00491dc6`.
   deliberately, so it is declared `void`. ObjectPlacement does not return
   its result: after the call it falls off the end with eax unset.
 
-The canonical `src/krusty2/contact/ObjectPlacement.cpp` (strict exact) calls
+The canonical `src/krusty2/ObjectPlacement.cpp` (strict exact) calls
 the three under these names, through local declarations.
 
 Source forms that mattered:
@@ -50,7 +50,7 @@ Source forms that mattered:
 ## Reproduce
 
 ```bash
-python3 tools/compile.py --compiler vc6 --vc6-root "$VC6_ROOT" src/reconstructed/PlacementQueries.cpp -o work/PlacementQueries.obj
-python3 tools/match.py --exe "$MCM2_EXE" --target-va 0x004b0b80 --target-size 619 --obj work/PlacementQueries.obj --symbol '?ClampToPlacementSquare@@YAXPAVCollisionObject@@PAVTerrain@@PBUCollisionVec3@@MHHH2PAU3@3@Z' --bindings src/reconstructed/PlacementQueries.bindings.json
+python3 tools/compile.py --compiler vc6 --vc6-root "$VC6_ROOT" src/krusty2/PlacementQueries.cpp -o work/PlacementQueries.obj
+python3 tools/match.py --exe "$MCM2_EXE" --target-va 0x004b0b80 --target-size 619 --obj work/PlacementQueries.obj --symbol '?ClampToPlacementSquare@@YAXPAVCollisionObject@@PAVTerrain@@PBUCollisionVec3@@MHHH2PAU3@3@Z' --bindings src/krusty2/PlacementQueries.bindings.json
 python3 tools/run_calibration.py --exe "$MCM2_EXE" --compiler vc6 --vc6-root "$VC6_ROOT"
 ```

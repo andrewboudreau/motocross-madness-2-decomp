@@ -4,8 +4,8 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include "../../src/reconstructed/GhostMod.h"
-#include "../../src/reconstructed/MorphBastardModifier.h"
+#include "../../src/krusty2/GhostMod.h"
+#include "../../src/krusty2/MorphBastardModifier.h"
 
 typedef char GhostSize[(sizeof(GhostMod1) == 0x48) ? 1 : -1];
 typedef char MorphSize[(sizeof(MorphBastardModifier) == 0x58) ? 1 : -1];

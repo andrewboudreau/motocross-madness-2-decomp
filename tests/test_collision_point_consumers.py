@@ -20,16 +20,16 @@ from mcm2tool.toolchain import find_child_ci, find_vc6_bin, infer_vc98_root
 from tools.match import compare
 
 ROOT = Path(__file__).resolve().parents[1]
-SOUL = 'src/krusty2/soultree/SoulTreePhysics.cpp'
-VEHICLE = 'src/krusty2/vehicle/Vehicle.cpp'
-POINT = 'src/krusty2/collision/CollisionPoint.cpp'
-COLLISION = 'src/krusty2/collision/CollisionObject.cpp'
-NODE = 'src/krusty2/soultree/soultree.cpp'
-VECTOR = 'src/reconstructed/VectorCalls.cpp'
-MATH = 'src/reconstructed/Math3D.cpp'
-FAST = 'src/reconstructed/FastMath.cpp'
-DIVIDE = 'src/reconstructed/CollisionVectorHelpers.cpp'
-CTOR = 'src/reconstructed/CollisionVectorConstructor.cpp'
+SOUL = 'src/krusty2/SoulTreePhysics.cpp'
+VEHICLE = 'src/krusty2/Vehicle.cpp'
+POINT = 'src/krusty2/CollisionPoint.cpp'
+COLLISION = 'src/krusty2/CollisionObject.cpp'
+NODE = 'src/krusty2/soultree.cpp'
+VECTOR = 'src/krusty2/VectorCalls.cpp'
+MATH = 'src/krusty2/Math3D.cpp'
+FAST = 'src/krusty2/FastMath.cpp'
+DIVIDE = 'src/krusty2/CollisionVectorHelpers.cpp'
+CTOR = 'src/krusty2/CollisionVectorConstructor.cpp'
 FIXTURE = 'tests/fixtures/collision_point_consumers.cpp'
 SLOT = '?UpdateContactStates@SoultreePhysicsBaseObject@@UAEXXZ'
 RELATIVE = '?UpdateRelativeMotion@CollisionPoint@@QAEXPBUCollisionVec3@@000M@Z'
@@ -162,9 +162,9 @@ class CollisionPointConsumersTests(unittest.TestCase):
         with tempfile.TemporaryDirectory(prefix='mcm2-contact-consumers-') as directory:
             output = Path(directory)
             extracted = {
-                'slot': '#include "soultree/SoultreePhysicsBaseObject.h"\n#include "soultree/SoultreePhysicsContact.h"\n#include "collision/CollisionPoint.h"\n' + definition((ROOT/SOUL).read_text(), 'SoultreePhysicsBaseObject::UpdateContactStates'),
-                'length': '#include "collision/CollisionPoint.h"\n' + definition((ROOT/COLLISION).read_text(), 'CollisionLength'),
-                'scene': '#include "math/Vec3.h"\n#include "' + (ROOT/'src/reconstructed/Matrix4.h').as_posix() + '"\n#include "core/SoultreeObject.h"\n' + '\n'.join(definition((ROOT/NODE).read_text(), n) for n in ('MatrixProduct', 'SoultreeObject::UpdateWorldMatrix', 'SoultreeObject::LocalToWorldPoint')),
+                'slot': '#include "SoultreePhysicsBaseObject.h"\n#include "SoultreePhysicsContact.h"\n#include "CollisionPoint.h"\n' + definition((ROOT/SOUL).read_text(), 'SoultreePhysicsBaseObject::UpdateContactStates'),
+                'length': '#include "CollisionPoint.h"\n' + definition((ROOT/COLLISION).read_text(), 'CollisionLength'),
+                'scene': '#include "Vec3.h"\n#include "' + (ROOT/'src/krusty2/Matrix4.h').as_posix() + '"\n#include "SoultreeObject.h"\n' + '\n'.join(definition((ROOT/NODE).read_text(), n) for n in ('MatrixProduct', 'SoultreeObject::UpdateWorldMatrix', 'SoultreeObject::LocalToWorldPoint')),
             }
             sources = {}
             for key, text in extracted.items():

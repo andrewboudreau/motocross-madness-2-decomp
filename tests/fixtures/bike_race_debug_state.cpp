@@ -1,5 +1,5 @@
 // Link the actual provider; main observes storage after normal CRT startup.
-#include "../../src/reconstructed/BikeRace.h"
+#include "../../src/krusty2/BikeRace.h"
 #include <stddef.h>
 #include <stdio.h>
 #include <string.h>

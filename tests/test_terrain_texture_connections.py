@@ -15,9 +15,9 @@ from tools.match import compare
 from tools.run_calibration import CASES
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCES = ('src/krusty2/broadphase/Terrain.cpp', 'src/reconstructed/TerrainSupport.cpp',
-           'src/reconstructed/PCTexMap.cpp', 'src/reconstructed/ManagedTexture.cpp',
-           'src/reconstructed/TextureCache.cpp')
+SOURCES = ('src/krusty2/Terrain.cpp', 'src/krusty2/TerrainSupport.cpp',
+           'src/krusty2/PCTexMap.cpp', 'src/krusty2/ManagedTexture.cpp',
+           'src/krusty2/TextureCache.cpp')
 PROVIDERS = (
     ('??0PCTextureMap@@QAE@PAVTextureMapManager@@H@Z', 0x4c5f00, 46, SOURCES[2]),
     ('??0ManagedTexture@@QAE@PAVTextureMapManager@@@Z', 0x510500, 123, SOURCES[3]),
@@ -74,7 +74,7 @@ class TerrainTextureConnectionsTests(unittest.TestCase):
             output = Path(directory)
             layout = output / 'layout.cpp'
             layout.write_text('\n'.join('#include "' + (ROOT / path).as_posix() + '"' for path in (
-                'src/krusty2/broadphase/Terrain.h', 'src/reconstructed/ManagedTexture.h'))
+                'src/krusty2/Terrain.h', 'src/krusty2/ManagedTexture.h'))
                 + '\n#include <stddef.h>\n' + '\n'.join('typedef char Check%d[(%s) ? 1 : -1];' % (n, condition)
                 for n, condition in enumerate((
                     'sizeof(PCTextureMap) == 0x80 && sizeof(TerrainSurfaceBase) == 0x80',

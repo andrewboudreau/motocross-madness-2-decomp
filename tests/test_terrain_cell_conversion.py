@@ -39,7 +39,7 @@ class TerrainCellConversionTests(unittest.TestCase):
         self.assertEqual(image.bytes_at_va(0x50879a, 9), bytes.fromhex('5f5e5b8be55dc21000'))
         self.assertEqual(struct.unpack('<f', image.bytes_at_va(0x5507f4, 4))[0], .5)
         compiler = Path(os.environ['VC6_ROOT']).resolve()
-        source = ROOT / 'src/krusty2/broadphase/Terrain.cpp'
+        source = ROOT / 'src/krusty2/Terrain.cpp'
         with tempfile.TemporaryDirectory(prefix='mcm2-terrain-cell-') as directory:
             output = Path(directory)
             # The original TU imports unfinished game code. Extract the entire
@@ -49,14 +49,14 @@ class TerrainCellConversionTests(unittest.TestCase):
             first = text.index('static const Vec3 kVec3Zero')
             query = function_definition(text, 'Terrain::QueryGround')
             last = text.index(query, first) + len(query)
-            helper = '#include "../math/FloatToIntFistp.h"'
+            helper = '#include "FloatToIntFistp.h"'
             self.assertIn(helper, text[first:last])
-            text = text[first:last].replace(helper, '#include "' + (ROOT / 'src/krusty2/math/FloatToIntFistp.h').as_posix() + '"') + '\n'
+            text = text[first:last].replace(helper, '#include "' + (ROOT / 'src/krusty2/FloatToIntFistp.h').as_posix() + '"') + '\n'
             extracted = output / 'query.cpp'
-            extracted.write_text('#include "' + (ROOT / 'src/krusty2/broadphase/Terrain.h').as_posix()
-                                 + '"\n#include "' + (ROOT / 'src/krusty2/math/Vec3Ops.h').as_posix()
-                                 + '"\n#include "' + (ROOT / 'src/reconstructed/Griddraw.h').as_posix()
-                                 + '"\n#include "' + (ROOT / 'src/reconstructed/MatrixUtil.h').as_posix()
+            extracted.write_text('#include "' + (ROOT / 'src/krusty2/Terrain.h').as_posix()
+                                 + '"\n#include "' + (ROOT / 'src/krusty2/Vec3Ops.h').as_posix()
+                                 + '"\n#include "' + (ROOT / 'src/krusty2/Griddraw.h').as_posix()
+                                 + '"\n#include "' + (ROOT / 'src/krusty2/MatrixUtil.h').as_posix()
                                  + '"\nstruct Vec3; float Vec3DotCall(const Vec3*, const Vec3*);\n'
                                  + '#include <float.h>\n#include <string.h>\n' + text)
             objects = []

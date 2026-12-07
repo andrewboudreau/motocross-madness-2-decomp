@@ -1,7 +1,7 @@
 # KrustyBike scalar state
 
-`src/reconstructed/KrustyBikeState.cpp` supplies twelve writable scalars already
-used by canonical `vehicle/KrustyBike.cpp`. This data-only grouping does not
+`src/krusty2/KrustyBikeState.cpp` supplies twelve writable scalars already
+used by canonical `KrustyBike.cpp`. This data-only grouping does not
 claim original translation-unit ownership. The existing declarations in
 `KrustyBikeTypes.h` are unchanged. The provider needs only built-in scalar types;
 including that class header would introduce unrelated per-TU vector constants
@@ -43,7 +43,7 @@ replaces those existing runtime configuration reads. Slot 94 at `0x4963f0`
 
 The former `g_kbZeroVec` (0x0067c348) is KrustyBike.cpp's own `kVec3Zero`.
 `g_kbStallThreshold` 0x0056cb64 (1.0) and `g_kbStallHoldSec` 0x0056cb68 (3.0)
-are now defined in `src/reconstructed/KrustyBikeState.cpp` after the network
+are now defined in `src/krusty2/KrustyBikeState.cpp` after the network
 controls, in `.data` order; that is a data grouping, not an ownership claim.
 
 ## Verification

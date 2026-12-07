@@ -4,10 +4,10 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include "shadow/D3DIMSoultreeShadow.h"
-#include "../../src/reconstructed/MatrixUtil.h"
-#include "../../src/reconstructed/ShadowCamera.h"
-#include "../../src/reconstructed/D3DIMSoulTree.h"
+#include "D3DIMSoultreeShadow.h"
+#include "../../src/krusty2/MatrixUtil.h"
+#include "../../src/krusty2/ShadowCamera.h"
+#include "../../src/krusty2/D3DIMSoulTree.h"
 
 typedef char ShadowSize[(sizeof(ProjectedShadow) == 0x134) ? 1 : -1];
 typedef char LinkSize[(sizeof(D3DIMSoultreeShadow) == 0x48) ? 1 : -1];

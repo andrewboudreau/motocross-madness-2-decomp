@@ -1,7 +1,7 @@
 # Replay recorder worker
 
 The complete readable worker is the first function of
-`src/reconstructed/recorder.cpp` (retail `recorder.cpp`, which starts at
+`src/krusty2/recorder.cpp` (retail `recorder.cpp`, which starts at
 `0x004e6f80`); it moved in unchanged from its sample. Its semantic name
 remains provisional. `tests/test_recorder_worker_behavior.py` compiles a
 validation unit holding only its definition (`tools/unit_source.py`).

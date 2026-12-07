@@ -11,7 +11,7 @@ nonpositive time scale, loads on both sides of zero and *speed above and below t
 """
 RETAIL_VA = 0x00527a20
 SYMBOL = '?ApplyWheelDriveAndFriction@Vehicle@@QAEXPAMPAUVec3@@1@Z'
-SOURCE = 'src/krusty2/vehicle/Vehicle.cpp'
+SOURCE = 'src/krusty2/Vehicle.cpp'
 PROBES = {0x00527ac9: 'drive', 0x00527b46: 'load >= 0', 0x00527ba1: 'load < 0',
           0x00527c73: 'scaled impulse', 0x00527cb7: 'unscaled impulse'}
 

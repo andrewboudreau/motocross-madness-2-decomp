@@ -17,11 +17,11 @@ from tools.run_calibration import CASES
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCES = (
-    'src/krusty2/broadphase/Terrain.cpp', 'src/reconstructed/TerrainSupport.cpp',
-    'src/reconstructed/Griddraw.cpp', 'src/reconstructed/Grid1.cpp',
-    'src/reconstructed/TerrainShadow.cpp',
-    'src/reconstructed/AgeManager.cpp',
-    'src/reconstructed/EcoSystem.cpp',
+    'src/krusty2/Terrain.cpp', 'src/krusty2/TerrainSupport.cpp',
+    'src/krusty2/Griddraw.cpp', 'src/krusty2/Grid1.cpp',
+    'src/krusty2/TerrainShadow.cpp',
+    'src/krusty2/AgeManager.cpp',
+    'src/krusty2/EcoSystem.cpp',
 )
 REGISTER = '?Register@AgeManager@@QAEXPAUAgeEntry@@P6AHPAXH@Z1HH@Z'
 UNREGISTER = '?Unregister@AgeManager@@QAEXPAUAgeEntry@@@Z'
@@ -43,7 +43,7 @@ class AgeManagerConnectionsTests(unittest.TestCase):
             layout = output / 'layout.cpp'
             layout.write_text('\n'.join([
                 '#include "' + (ROOT / path).as_posix() + '"' for path in (
-                    'src/krusty2/broadphase/Terrain.h', 'src/reconstructed/Grid1.h')
+                    'src/krusty2/Terrain.h', 'src/krusty2/Grid1.h')
             ]) + '\n#include <stddef.h>\n' + '\n'.join(
                 'typedef char Check%d[(%s) ? 1 : -1];' % (n, condition)
                 for n, condition in enumerate((

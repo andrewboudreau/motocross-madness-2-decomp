@@ -98,13 +98,13 @@ class GraphicsStateTests(unittest.TestCase):
     def assert_data_provider(self, stem, sizes):
         self.assertEqual(sha256_file(EXE),
                          '31fde4cc686a5ee89ef9095b90235325b195596867ecacefe511263e1509b874')
-        bindings = json.loads((ROOT / f'src/reconstructed/{stem}.bindings.json').read_text())
+        bindings = json.loads((ROOT / f'src/krusty2/{stem}.bindings.json').read_text())
         retail = PEImage(EXE)
         with tempfile.TemporaryDirectory(prefix='mcm2-graphics-') as tmp:
             path = Path(tmp) / f'{stem}.obj'
             result = subprocess.run([
                 sys.executable, str(ROOT / 'tools/compile.py'),
-                str(ROOT / f'src/reconstructed/{stem}.cpp'), '-o', str(path),
+                str(ROOT / f'src/krusty2/{stem}.cpp'), '-o', str(path),
                 '--vc6-root', os.environ['VC6_ROOT'], '--profile', 'vc6_o2_mt',
             ], cwd=ROOT, capture_output=True, text=True, encoding='latin-1',
                 env={**os.environ, 'PYTHONPATH': str(ROOT)})

@@ -1,6 +1,6 @@
 #include <stdio.h>
 #include <string.h>
-#include "vehicle/KrustyBike.h"
+#include "KrustyBike.h"
 
 #define CHECK(name, condition) typedef char name[(condition) ? 1 : -1]
 CHECK(vehicle_size, sizeof(Vehicle) == 0x5ec);

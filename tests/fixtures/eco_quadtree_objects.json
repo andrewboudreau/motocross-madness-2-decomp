@@ -10,210 +10,210 @@
   },
   "inventory": [
     [
-      "src/reconstructed/EcoSystem.cpp",
+      "src/krusty2/EcoSystem.cpp",
       "?ComputeQuadTreeCode@Vegetation@@UAEIPAVQuadTree@@@Z",
       "?ComputeCode@QuadTree@@QAEIMMMM@Z",
       108,
       20
     ],
     [
-      "src/reconstructed/EcoSystem.cpp",
+      "src/krusty2/EcoSystem.cpp",
       "?Create@EcoSystem@@QAEPAV1@PAXPAVTextureMapManager@@PAVTerrain@@PAVLightManager@@PADPAVFileStream@@HHH@Z",
       "?g_collisionQuadTree@@3PAVQuadTree@@A",
       119,
       6
     ],
     [
-      "src/reconstructed/EcoSystem.cpp",
+      "src/krusty2/EcoSystem.cpp",
       "?GenerateObjects@EcoSystem@@QAEHH@Z",
       "?ComputeCode@QuadTree@@QAEIMMMM@Z",
       1604,
       20
     ],
     [
-      "src/reconstructed/EcoSystem.cpp",
+      "src/krusty2/EcoSystem.cpp",
       "?GenerateObjects@EcoSystem@@QAEHH@Z",
       "?ComputeCode@QuadTree@@QAEIMMMM@Z",
       3008,
       20
     ],
     [
-      "src/reconstructed/EcoSystem.cpp",
+      "src/krusty2/EcoSystem.cpp",
       "?GenerateObjects@EcoSystem@@QAEHH@Z",
       "?Insert@QuadTree@@QAEXPAVQuadTreeObject@@IMM@Z",
       3130,
       20
     ],
     [
-      "src/reconstructed/EcoSystem.cpp",
+      "src/krusty2/EcoSystem.cpp",
       "?GenerateObjects@EcoSystem@@QAEHH@Z",
       "?IsValidCode@QuadTree@@QAEHI@Z",
       1627,
       20
     ],
     [
-      "src/reconstructed/EcoSystem.cpp",
+      "src/krusty2/EcoSystem.cpp",
       "?GenerateObjects@EcoSystem@@QAEHH@Z",
       "?g_collisionQuadTree@@3PAVQuadTree@@A",
       286,
       6
     ],
     [
-      "src/reconstructed/EcoSystem.cpp",
+      "src/krusty2/EcoSystem.cpp",
       "?GenerateObjects@EcoSystem@@QAEHH@Z",
       "?g_collisionQuadTree@@3PAVQuadTree@@A",
       1596,
       6
     ],
     [
-      "src/reconstructed/EcoSystem.cpp",
+      "src/krusty2/EcoSystem.cpp",
       "?GenerateObjects@EcoSystem@@QAEHH@Z",
       "?g_collisionQuadTree@@3PAVQuadTree@@A",
       1621,
       6
     ],
     [
-      "src/reconstructed/EcoSystem.cpp",
+      "src/krusty2/EcoSystem.cpp",
       "?GenerateObjects@EcoSystem@@QAEHH@Z",
       "?g_collisionQuadTree@@3PAVQuadTree@@A",
       1681,
       6
     ],
     [
-      "src/reconstructed/EcoSystem.cpp",
+      "src/krusty2/EcoSystem.cpp",
       "?GenerateObjects@EcoSystem@@QAEHH@Z",
       "?g_collisionQuadTree@@3PAVQuadTree@@A",
       1711,
       6
     ],
     [
-      "src/reconstructed/EcoSystem.cpp",
+      "src/krusty2/EcoSystem.cpp",
       "?GenerateObjects@EcoSystem@@QAEHH@Z",
       "?g_collisionQuadTree@@3PAVQuadTree@@A",
       1925,
       6
     ],
     [
-      "src/reconstructed/EcoSystem.cpp",
+      "src/krusty2/EcoSystem.cpp",
       "?GenerateObjects@EcoSystem@@QAEHH@Z",
       "?g_collisionQuadTree@@3PAVQuadTree@@A",
       1956,
       6
     ],
     [
-      "src/reconstructed/EcoSystem.cpp",
+      "src/krusty2/EcoSystem.cpp",
       "?GenerateObjects@EcoSystem@@QAEHH@Z",
       "?g_collisionQuadTree@@3PAVQuadTree@@A",
       2460,
       6
     ],
     [
-      "src/reconstructed/EcoSystem.cpp",
+      "src/krusty2/EcoSystem.cpp",
       "?GenerateObjects@EcoSystem@@QAEHH@Z",
       "?g_collisionQuadTree@@3PAVQuadTree@@A",
       2491,
       6
     ],
     [
-      "src/reconstructed/EcoSystem.cpp",
+      "src/krusty2/EcoSystem.cpp",
       "?GenerateObjects@EcoSystem@@QAEHH@Z",
       "?g_collisionQuadTree@@3PAVQuadTree@@A",
       2630,
       6
     ],
     [
-      "src/reconstructed/EcoSystem.cpp",
+      "src/krusty2/EcoSystem.cpp",
       "?GenerateObjects@EcoSystem@@QAEHH@Z",
       "?g_collisionQuadTree@@3PAVQuadTree@@A",
       2660,
       6
     ],
     [
-      "src/reconstructed/EcoSystem.cpp",
+      "src/krusty2/EcoSystem.cpp",
       "?GenerateObjects@EcoSystem@@QAEHH@Z",
       "?g_collisionQuadTree@@3PAVQuadTree@@A",
       3000,
       6
     ],
     [
-      "src/reconstructed/EcoSystem.cpp",
+      "src/krusty2/EcoSystem.cpp",
       "?GenerateObjects@EcoSystem@@QAEHH@Z",
       "?g_collisionQuadTree@@3PAVQuadTree@@A",
       3124,
       6
     ],
     [
-      "src/reconstructed/EcoSystem.cpp",
+      "src/krusty2/EcoSystem.cpp",
       "?PlaceAuthoredObjects@EcoSystem@@QAEHXZ",
       "?g_collisionQuadTree@@3PAVQuadTree@@A",
       59,
       6
     ],
     [
-      "src/reconstructed/EcoSystem.cpp",
+      "src/krusty2/EcoSystem.cpp",
       "?PlaceStoredObjects@EcoSystem@@QAEHXZ",
       "?ComputeCode@QuadTree@@QAEIMMMM@Z",
       297,
       20
     ],
     [
-      "src/reconstructed/EcoSystem.cpp",
+      "src/krusty2/EcoSystem.cpp",
       "?PlaceStoredObjects@EcoSystem@@QAEHXZ",
       "?Insert@QuadTree@@QAEXPAVQuadTreeObject@@IMM@Z",
       350,
       20
     ],
     [
-      "src/reconstructed/EcoSystem.cpp",
+      "src/krusty2/EcoSystem.cpp",
       "?PlaceStoredObjects@EcoSystem@@QAEHXZ",
       "?g_collisionQuadTree@@3PAVQuadTree@@A",
       285,
       6
     ],
     [
-      "src/reconstructed/EcoSystem.cpp",
+      "src/krusty2/EcoSystem.cpp",
       "?PlaceStoredObjects@EcoSystem@@QAEHXZ",
       "?g_collisionQuadTree@@3PAVQuadTree@@A",
       345,
       6
     ],
     [
-      "src/reconstructed/EcoSystem.cpp",
+      "src/krusty2/EcoSystem.cpp",
       "?PrepareGeometry@EcoSystem@@UAEHXZ",
       "?NextObjectSorted@QuadTree@@QAEPAVQuadTreeObject@@XZ",
       230,
       20
     ],
     [
-      "src/reconstructed/EcoSystem.cpp",
+      "src/krusty2/EcoSystem.cpp",
       "?PrepareGeometry@EcoSystem@@UAEHXZ",
       "?NextObjectSorted@QuadTree@@QAEPAVQuadTreeObject@@XZ",
       712,
       20
     ],
     [
-      "src/reconstructed/EcoSystem.cpp",
+      "src/krusty2/EcoSystem.cpp",
       "?PrepareGeometry@EcoSystem@@UAEHXZ",
       "?RestartQuery@QuadTree@@QAEXXZ",
       219,
       20
     ],
     [
-      "src/reconstructed/EcoSystem.cpp",
+      "src/krusty2/EcoSystem.cpp",
       "?PrepareGeometry@EcoSystem@@UAEHXZ",
       "?g_collisionQuadTree@@3PAVQuadTree@@A",
       214,
       6
     ],
     [
-      "src/reconstructed/EcoSystem.cpp",
+      "src/krusty2/EcoSystem.cpp",
       "?PrepareGeometry@EcoSystem@@UAEHXZ",
       "?g_collisionQuadTree@@3PAVQuadTree@@A",
       225,
       6
     ],
     [
-      "src/reconstructed/EcoSystem.cpp",
+      "src/krusty2/EcoSystem.cpp",
       "?PrepareGeometry@EcoSystem@@UAEHXZ",
       "?g_collisionQuadTree@@3PAVQuadTree@@A",
       707,
