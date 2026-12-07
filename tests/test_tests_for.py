@@ -48,6 +48,11 @@ FILES = {
     'mcm2tool/base.py': 'X = 1\n',
     'mcm2tool/user.py': 'from .base import X\n',
     'tests/test_m.py': 'from mcm2tool.user import X\n',
+    'src/x/Stem.cpp': 'int stem;\n',
+    'src/x/Other.cpp': 'int other;\n',
+    'tests/test_n.py': "UNITS = (('Stem', 0x1000),)\nSOURCES = ['src/x/' + u[0] + '.cpp' for u in UNITS]\n",
+    'tests/test_o.py': 'NAME = "Other"\npath = ROOT / f\'src/x/{NAME}.cpp\'\n',
+    'tests/test_p.py': "CLASS = 'Stem'  # quoted, but this text joins no suffix to a name\n",
 }
 
 
@@ -78,6 +83,12 @@ class SyntheticRepositoryTests(unittest.TestCase):
     def test_whole_file_names_only(self):
         self.assertNotIn('tests/test_a.py', self.select('src/x/MyFoo.cpp'))
         self.assertEqual(list(self.select('src/x/MyFoo.cpp')), ['tests/test_unrelated.py'])
+
+    def test_quoted_stem_joined_to_a_suffix_names_the_file(self):
+        # tests/test_startup_default_methods.py builds 'src/krusty2/' + p[0] + '.cpp'
+        # from a table of unit stems such as 'ZoneInterfaceLifetime'.
+        self.assertEqual(self.select('src/x/Stem.cpp'), {'tests/test_n.py': ['names src/x/Stem.cpp']})
+        self.assertEqual(self.select('src/x/Other.cpp'), {'tests/test_o.py': ['names src/x/Other.cpp']})
 
     def test_header_reaches_includers_and_fixture_sources(self):
         got = self.select('src/x/Common.h')

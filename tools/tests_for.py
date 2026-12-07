@@ -10,7 +10,10 @@ A test module (tests/test_*.py) is selected when its text names an affected
 file: a changed file, or a C/C++ file under src/, samples/ or tests/fixtures/
 whose include closure (mcm2tool/include_graph.py, with the game build's /I
 directories) reaches a changed file. A file is named by its file name, in any
-directory and any letter case. A plain grep misses some indirections, which are
+directory and any letter case. A text that joins a suffix to a name
+(`'src/x/' + name + '.cpp'`, `f'src/x/{name}.cpp'`) also names each quoted
+identifier in it with that suffix: tests that build unit paths from a table of
+stems name the units that way. A plain grep misses some indirections, which are
 followed too:
 
 - tests/pins.json: a pin whose covered sources are affected selects the tests
@@ -52,6 +55,10 @@ EMU_TEST = 'tests/test_emu_diff.py'
 REGISTRY = 'tests/pins.json'
 # A run of file-name characters; a path's components are separate runs.
 NAME_RUN = re.compile(r'[A-Za-z0-9_$.\-]+')
+# A suffix joined to a name: 'src/x/' + name + '.cpp', f'src/x/{name}.cpp', '%s.cpp' % name,
+# (ROOT / 'src/x' / name).with_suffix('.cpp').
+SUFFIX_JOIN = re.compile(r'''(?:\+\s*['"]|\}|%s|with_suffix\(\s*['"])(\.[A-Za-z]\w*(?:\.\w+)*)['"]''')
+QUOTED_NAME = re.compile(r'''(['"])([A-Za-z_][\w$\-]*)\1''')
 TEMPLATE = re.compile(r'fixtures/([\w.-]*)\{')
 FROM_IMPORT = re.compile(r'^[ \t]*from[ \t]+([\w.]+)[ \t]+import[ \t]+(\([^)]*\)|[^\n#;]+)', re.M)
 PLAIN_IMPORT = re.compile(r'^[ \t]*import[ \t]+([^\n#;]+)', re.M)
@@ -119,8 +126,17 @@ class Text:
 
     @cached_property
     def names(self) -> set[str]:
-        """Lower-cased runs of file-name characters (path components, trailing dots dropped)."""
-        return {run.rstrip('.').lower() for run in NAME_RUN.findall(self.text)}
+        """Lower-cased runs of file-name characters (path components, trailing dots dropped).
+
+        A text that joins a suffix to a name (`'src/x/' + name + '.cpp'`) names each of its
+        quoted identifiers with each such suffix as well, so a table of unit stems counts.
+        """
+        names = {run.rstrip('.').lower() for run in NAME_RUN.findall(self.text)}
+        suffixes = {suffix.lower() for suffix in SUFFIX_JOIN.findall(self.text)}
+        if suffixes:
+            stems = {m.group(2).lower() for m in QUOTED_NAME.finditer(self.text)}
+            names |= {stem + suffix for stem in stems for suffix in suffixes}
+        return names
 
     @cached_property
     def imports(self) -> set[str]:
