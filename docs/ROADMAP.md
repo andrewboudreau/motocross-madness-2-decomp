@@ -52,7 +52,7 @@ and has all of these:
 | Source | 467 files, 136,275 lines; 74% of comment lines are decompilation artifacts (addresses, offsets, match status) |
 | Units | 103 of the 107 confirmed unit entries carry their retail name in exact case (U1; the other four are U3 merges); 3220/3244 functions in retail order; 118/174 units identical in layout |
 | Placeholders | 325 `field_0x`, 134 padding members, 8 `UnknownVirtualSlotN`, 678 `reinterpret_cast`s, 76 link aliases |
-| Docs | 279 tracked Markdown files; 132 dead paths in 46 of them, none rising past the doc lint's baseline (`tools/doc_lint.py`); the notes saying the game does not link were rewritten as history (2026-12-07) |
+| Docs | 303 tracked Markdown files; 114 dead paths in 37 of them, none rising past the doc lint's baseline (`tools/doc_lint.py`); the notes saying the game does not link were rewritten as history (2026-12-07) |
 
 ## Workstreams
 
@@ -207,9 +207,9 @@ tag per definition:
 |---|---|---|
 | S1 | Done 2026-12-07: address comments where a binding or calibration case holds the address (4,940 comments in 340 files) | token_equiv; objproof 222 IDENTICAL |
 | S2 | Done 2026-12-07: offset, slot and size annotations the compiler's layout confirms (4,003 comments in 185 files) | token_equiv 185 files; objproof 198 units IDENTICAL; kept-text check |
-| S3 | Prose to unit docs, file headers rewritten, tags added, worst files first. Pilot done 2026-12-07: TrackGame.h and CollisionObject (736 flagged lines to 170; 52 `//!` tags; the evidence in TRACKGAME.md, UIINFO.md, NAMING.md and the new COLLISIONOBJECT.md); the rules are [SOURCE_STYLE.md](SOURCE_STYLE.md). Done 2026-12-07, ten batches, 70 files, 5,151 flagged lines to 2, 482 tags: Vehicle, Bike, Motnctrl, the D3DIM character pair, Terrain, FollowCam, BikeRace.h, gameui; the physics bodies, Tire, BikeAI; the shadows, D3DIMSoulTree, SceneManager.h, Camera.h, SceneCallbacks.cpp; SoulTreePhysics, soultree and the SoultreePhysics headers; the UI and dialog units; the engine core; KrustyBike; Griddraw, SoultreeObject.h, CollisionPoint, the input devices and RenderTarget. Next: the long tail, nine themed batches over about 340 files, after S4 | token_equiv per commit; objproof IDENTICAL |
+| S3 | Prose to unit docs, file headers rewritten, tags added, worst files first. Pilot done 2026-12-07: TrackGame.h and CollisionObject (736 flagged lines to 170; 52 `//!` tags; the evidence in TRACKGAME.md, UIINFO.md, NAMING.md and the new COLLISIONOBJECT.md); the rules are [SOURCE_STYLE.md](SOURCE_STYLE.md). Done 2026-12-07, ten batches, 70 files, 5,151 flagged lines to 2, 482 tags: Vehicle, Bike, Motnctrl, the D3DIM character pair, Terrain, FollowCam, BikeRace.h, gameui; the physics bodies, Tire, BikeAI; the shadows, D3DIMSoulTree, SceneManager.h, Camera.h, SceneCallbacks.cpp; SoulTreePhysics, soultree and the SoultreePhysics headers; the UI and dialog units; the engine core; KrustyBike; Griddraw, SoultreeObject.h, CollisionPoint, the input devices and RenderTarget. The long tail done 2026-12-07: nine themed batches, 337 files, 3,673 address, offset and status comments to 44, 412 tags; SOURCE_STYLE.md now states the rules the batches settled | token_equiv per commit; objproof IDENTICAL |
 | S4 | Done 2026-12-07: function braces on their own line (2,043 in 118 files) and `#ifndef NAME_H` guards (174 added, 31 respelt), by `tools/brace_own_line.py` and `tools/include_guards.py`; U3 round 2's 11 sources follow when it lands. DebugAlloc.h, MemTag.h and GameObject.h keep `#pragma once` while their `core/` twins exist (U6) | token_equiv on every brace; objproof 204 IDENTICAL, 6 COMDAT-ORDER (RTTI record order only); `cl /E` of 14 units differs only in guard lines |
-| S5 | Decimal line numbers, `NULL`, SDK spellings in one compat header, `min`/`max` | token_equiv `--values`, then objproof IDENTICAL |
+| S5 | Decimal line numbers, `NULL`, SDK spellings in one compat header, `min`/`max`. The three rewriting tools are in (2026-12-07): `tools/decimal_line_numbers.py` (548 literals in 38 files), `tools/null_pointer_constants.py` (3,351 zeros in 152 files, found by clang-tidy) and `tools/min_max_macros.py` (110 macro-order forms, 118 more swapped); they run after the SDK pass | token_equiv `--values`, then objproof IDENTICAL |
 | S6 | Identifier casing and names from retail strings (`LpGame`, `LpNetworkInterface`, DDERR names) | objproof NAME-ONLY, sentinels |
 | S7 | Layout asserts to a test-only file; scaffolding (`*Call` views, per-unit vector helpers, `volatile`) onto real declarations | `accuracy_diff` 0 regressions, emu cases; keep with `//! codegen` where a sentinel flips |
 
@@ -324,7 +324,11 @@ attempts.
 ### W8. Docs, tests and the finish (L)
 
 - One function registry: calibration cases, `targets.json`, near-miss rows and
-  doc-quoted extents become data under `config/`; no tool parses docs.
+  doc-quoted extents become data under `config/`; no tool parses docs. Slice 1
+  done 2026-12-07: `config/functions.json` holds the near-miss rows and the
+  quoted extents, `tools/function_registry.py` checks it in static_check and
+  against the census in prepush, and [NONEXACT.md](NONEXACT.md) is its page.
+  Calibration cases and `targets.json` are slice 2.
 - Tests: a shared compile cache, the pin registry, no hard-coded count asserts
   (done 2026-12-07: 120 measurements of our build in 87 modules moved into the
   registry), the 66 connection modules folded into about 12 per-subsystem

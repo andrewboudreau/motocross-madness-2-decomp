@@ -4,7 +4,7 @@ This is where matching and readability work stands. It gives the current gates,
 how to reproduce them and the hazards. The destination, the definition of done
 and the ordered workstreams are in [ROADMAP.md](ROADMAP.md). The standing rules
 are in [AGENTS.md](../AGENTS.md). Status per function is in
-[NEAR_MISS_INDEX.md](NEAR_MISS_INDEX.md), [FAR_MISS_TRIAGE.md](FAR_MISS_TRIAGE.md)
+[NONEXACT.md](NONEXACT.md) (the function registry's page), [NEAR_MISS_INDEX.md](NEAR_MISS_INDEX.md), [FAR_MISS_TRIAGE.md](FAR_MISS_TRIAGE.md)
 and [REBUILD_GAPS.md](REBUILD_GAPS.md). Source-shape levers are in
 [VC6_MATCHING.md](VC6_MATCHING.md#source-shape-levers). Git history holds the
 chronology. Replace this file when the state changes; don't append to it.
@@ -15,15 +15,16 @@ chronology. Replace this file when the state changes; don't append to it.
 |---|---|
 | Calibration (`config/decompilation_progress.json`) | 3062/3063 exact pairs, 3114 cases, 3107 strict rows, 3099 distinct. The one nonexact pair is SetFollowedRacer 0x4a9e80. |
 | Linked census `python tools/linked_accuracy.py --strict` | 2678/2839 bound bodies of 32 bytes or more strict exact, 867,982 of 1,184,871 bytes (73.3%); 161 nonexact, 16 of them masked-exact. All sizes: 3361/3522, 73.6%. |
+| Function registry `python tools/function_registry.py --check` | 185 rows in `config/functions.json`: the 161 nonexact linked bodies and 24 doc-quoted extents. static_check checks the rows and their doc citations; prepush compares the measured fields with the census. Its page is [NONEXACT.md](NONEXACT.md) ([TOOLCHAIN.md](TOOLCHAIN.md#function-registry)) |
 | Physics runner `python tools/run_physics_samples.py --strict` | 1095/1155 strict exact |
 | Game build `python tools/build_game.py` | 220/220 TUs compile and link; no sample or bring-up code is linked. Last live run 2026-11-05; see ROADMAP W2. |
 | `tools/audit_bindings.py` | 225 files, 14373 bindings, 0 findings; `tools/stale_bindings.py` finds no key that no built object names |
-| Full pytest suite (with private inputs) | 1022 passed, 11 skipped (2026-12-07, after S4; three shards, `test_emu_diff` alone 28 min); `test_emu_diff` needs a game build in the checkout, or `vehicle_simulate_frame` faults on the retail side |
-| `make test` (no private inputs) | 988 tests OK, 219 skipped |
+| Full pytest suite (with private inputs) | 1066 passed, 11 skipped (2026-12-07, after S3's long tail; three shards, `test_emu_diff` about 22 min); `test_emu_diff` needs a game build in the checkout, or `vehicle_simulate_frame` faults on the retail side |
+| `make test` (no private inputs) | 1077 tests OK, 220 skipped |
 | Pin registry `python tools/pins.py --check` | 344 pins in 60 groups in `tests/pins.json`, all current. Candidate sizes, strict scores, case counts and relocation inventories of our build live there too: `tools/pins.py --update --for UNIT` repins them after a matching change ([TOOLCHAIN.md](TOOLCHAIN.md)) |
 | Nonexact behaviour proof `python tools/nonexact_proof.py` | All 161 nonexact rows proven, 316,889 of 316,889 bytes: no difference from retail at fpcw 0x27f and 0x7f, every probe reached, every planted mutation caught. 155 rows on d02ab4cb (build-vpacsd87, 71 min at `-j 4`); the six rows W7 round 7 changed again on its build (build-34ybsfi6, 212 s at `-j 4`). ReadAnimations runs without retail's own sltPath overflow ([NONEXACT_PROOF.md](NONEXACT_PROOF.md#writelisting-and-readanimations)). |
-| Doc lint `python tools/doc_lint.py --summary` | 118 dead paths in 39 of 291 tracked docs, no dead anchor; static_check fails on any rise above `config/doc_lint_baseline.json` ([TOOLCHAIN.md](TOOLCHAIN.md#doc-lint)) |
-| Style lint `python tools/style_lint.py --summary` | 5,367 flagged lines in 413 of 463 files; static_check fails on any rise above `config/style_baseline.json` ([STYLE_LINT.md](STYLE_LINT.md)) |
+| Doc lint `python tools/doc_lint.py --summary` | 114 dead paths in 37 of 303 tracked docs, no dead anchor; static_check fails on any rise above `config/doc_lint_baseline.json` ([TOOLCHAIN.md](TOOLCHAIN.md#doc-lint)) |
+| Style lint `python tools/style_lint.py --summary` | 1,738 flagged lines in 216 of 463 files; static_check fails on any rise above `config/style_baseline.json` ([STYLE_LINT.md](STYLE_LINT.md)) |
 
 Every nonexact body has a differential emulation case in `tools/emu_cases/`,
 and [NONEXACT_PROOF.md](NONEXACT_PROOF.md) proves each of them: 800 inputs at
@@ -41,6 +42,7 @@ re-read of the bytes and 5 unmeasured (ROADMAP W7).
 
 | Commit | Change |
 |---|---|
+| a683def8..bab97c14 | W5 S3, the long tail: nine themed batches (race and events; the other vehicles; UI and shell; textures; 3D objects; ecosystem, cameras and scene; physics and collision; net, recorder, audio and input; game shell and system) rewrite the comments of 337 source files in the developers' voice. Address, offset and status comments go from 3,673 to 44 (31 in the files U3 round 2 merges, 11 in the SDK stand-ins, 2 elsewhere), `//!` tags from 535 to 947, and the evidence moves to 11 new unit docs and the existing ones; [SOURCE_STYLE.md](SOURCE_STYLE.md) states the rules the batches settled. token_equiv on every file; census unchanged. W8: the function registry (`config/functions.json`, `tools/function_registry.py`, [NONEXACT.md](NONEXACT.md)) holds the nonexact rows and the quoted extents; static_check checks it and prepush compares it with the census. S5's rewriting tools (`tools/decimal_line_numbers.py`, `tools/null_pointer_constants.py`, `tools/min_max_macros.py`) are in; they run after the SDK pass. |
 | b8d0b4a4..3a28a501 | W5 S4: function braces on their own line and `#ifndef NAME_H` include guards, done by two tools that can run again on files other work holds (`tools/brace_own_line.py`, `tools/include_guards.py`, 43 tests). 2,043 braces in 118 files, 174 guards added and 31 respelt; U3 round 2's 11 sources follow when it lands. DebugAlloc.h, MemTag.h and GameObject.h keep `#pragma once`: their `core/` twins would share the guard. token_equiv on every brace; objproof 204 IDENTICAL, 6 COMDAT-ORDER: the COMDAT-ORDER units differ only in the order of their RTTI records, which follows the source text ([VC6_OPERAND_ORDER.md](VC6_OPERAND_ORDER.md)); `cl /E` of 14 units differs only in the guard lines. |
 | 33f210f9..5eb87460 | W5 S3, four batches: 34 files read like the developers' source. The UI and dialog units (EventManager, DlgProcs.h, SelectGamePicProcs, TrackOverlay, OptionProcs.h, Game.h), the engine core (GameObject.h, Math3D.h, FileStream.cpp, the two particle headers, LightEmitter.cpp, VisibilityQuadTree, BoundingBoxTreeQuery), KrustyBike (KrustyBike.cpp, KrustyBikeCore.h, KrustyBikeTypes.h), and Griddraw, SoultreeObject.h, CollisionPoint, the input devices and RenderTarget. 1,932 flagged comment lines go (two false positives stay in KrustyBikeTypes.h), 171 `//!` tags come in, and the evidence moves to four new unit docs (PARTICLES, VISIBILITYQUADTREE, KRUSTYBIKE, COLLISIONPOINT) and the existing ones. Comments the code contradicts were corrected (KbBikeDeltaMessage's pose bytes scale by 255, Math3D's product is b * a, CompareRankings' order is time, laps, gates, distance). The BoxTriangleQuery index row and the light colour-cast notes are current. token_equiv on every file; census unchanged. |
 | d0796d75..f12bb03b | W4 U3 round 1: PCKeyboardDevice.cpp and PCMouseDevice.cpp merged into PCJoystickDevice.cpp, renamed to retail's PCInputDeviceType.cpp (confirmed: one `__FILE__` string, three contiguous spans); Vehicle slots 78 and 79 moved from VehicleMethods.cpp into KrustyBike.cpp (strong: between KrustyBike.cpp's `__FILE__` loads); the planned RenderTarget-into-Griddraw merge rejected, as its only evidence was an identical-code fold ([MOVING_UNITS.md](MOVING_UNITS.md)). Census unchanged, accuracy_diff 0 regressions, 220 TUs. W5 S3: SoulTreePhysics.cpp, soultree.cpp and the three SoultreePhysics headers read like the developers' source (520 flagged lines to 0, 34 tags; the new SOULTREEPHYSICS.md and SOULTREE.md). |
@@ -83,27 +85,31 @@ Pass a symbol substring that includes the class to `match_one.py`. For example,
 
 ### Pre-push routine
 
-`make prepush` (`PYTHONPATH=. python tools/prepush.py`) runs steps 1 to 5 in
+`make prepush` (`PYTHONPATH=. python tools/prepush.py`) runs steps 1 to 8 in
 order and stops at the first failure ([TOOLCHAIN.md](TOOLCHAIN.md)). A fresh
 worktree needs `work/vc6-crt-atlas/atlas.json` copied in first, or the audit
 reports false data mismatches, and a game build (`build_game.py`) before the
 pytest suite, or `test_emu_diff` fails on retail-side faults.
 
-1. `PYTHONPATH=. python tools/static_check.py` (includes the style lint). Without PYTHONPATH it errors,
-   and a pipe can hide the error.
-2. `build_game.py` prints `Linked`.
-3. `audit_bindings` reports 0 findings.
-4. `PYTHONPATH=. python tools/sentinels.py` exits 0: Terrain::Render3D,
+1. `PYTHONPATH=. python tools/static_check.py` (the style and doc lints and the function
+   registry's check). Without PYTHONPATH it errors, and a pipe can hide the error.
+2. `tools/decompilation_progress.py --check`: the progress page is current.
+3. `build_game.py` prints `Linked`.
+4. The strict linked census of that build (`tools/linked_accuracy.py --strict`, written to
+   `work/linked-accuracy/`), and `tools/function_registry.py --check-census` on it: the
+   registry's measured fields equal the census. A matching change runs `--update` first.
+5. `audit_bindings` reports 0 findings.
+6. `PYTHONPATH=. python tools/sentinels.py` exits 0: Terrain::Render3D,
    FillFileList, PCStartupDlg::AddCircuitRow, BikeRace::CreateRacers
    (13400/13428), Scene::ReadLight and ManagedTextureGroup::DrawSelection keep
    their strict scores. Each guards a declaration-count or layout window; the
    table, with the window each one guards, is `config/sentinels.json`.
-5. `env -u MCM2_EXE -u VC6_ROOT PYTHONPATH=. python -m unittest discover -s tests`.
+7. `env -u MCM2_EXE -u VC6_ROOT PYTHONPATH=. python -m unittest discover -s tests`.
    This is what CI runs. It catches a test that only skips correctly when the
    private inputs are present.
-6. Commit. Run the full pytest suite with the environment exported:
+8. Commit. Run the full pytest suite with the environment exported:
    `python -m pytest -q -p no:cacheprovider -rf tests`.
-7. Fetch, check `git log main..origin/main`, push, then check `gh run list`.
+9. Fetch, check `git log main..origin/main`, push, then check `gh run list`.
 
 For an edit meant to change no code (renames, comments, header tidying):
 
@@ -173,11 +179,16 @@ sweeps ended in a register-allocation diagnosis.
 - **Line endings.** Tracked sources are CRLF. `sed -i` and
   `tools/decompilation_progress.py` can leave LF behind, so check
   `git diff --stat` for whole-file churn.
-- **Agent worktrees.** Agents work in `.claude/worktrees/` and deliver
-  `git diff HEAD` patches. Apply each one with `git apply -3`, then regenerate
-  `docs/DECOMPILATION_PROGRESS.md` instead of merging it. One worktree ended up
-  with two headers reverted to old placeholder names from an unknown source, so
-  check `git status` before taking a patch.
+- **Agent worktrees.** Agents work in `.claude/worktrees/` and commit on their
+  own branches. Cherry-pick their commits with `merge.conflictStyle=diff3`;
+  regenerate `docs/DECOMPILATION_PROGRESS.md` and the two lint baselines
+  (`--update`) instead of merging them, and check that every picked source file
+  equals the agent's branch. One worktree ended up with two headers reverted to
+  old placeholder names from an unknown source, so check `git status` before
+  taking work.
+- **Git Bash and `//`.** MSYS rewrites a command-line argument that starts
+  with `//` or `/c/` as a path: a source comment passed to a tool that way
+  gained a slash. Pass such text through a file, or set `MSYS_NO_PATHCONV=1`.
 - **Ignored helpers.** The sentinel, test-selection and object-proof scripts
   under `work/tmp-audit/` and `work/naming/` are superseded by the tracked
   tools above. The wave rename and repin scripts in `work/naming/` are still
