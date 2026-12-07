@@ -1,16 +1,9 @@
-// GR_BitString's translation unit (the file name is not recovered; the code
-// has no __FILE__ reference). Extent 0x004238c0..0x00423f6d, strong
-// inference: it follows bikerace.cpp's last function (0x004238bb) and
-// precedes BlockAllocator.cpp (0x00423f70); its .data (0x00567f90..
-// 0x00568227, then the GR_PixelString/GR_BitString type descriptors) sits
-// between bikerace.cpp's and BlockAllocator.cpp's literals, and its .bss
-// (0x00578e90..0x00578e9b) is referenced only from this range. No `$E`
-// initializers: every table is statically initialized.
+// GR_BitString.cpp
 //
-// Every function of the range is here in retail order. The two sub-word
-// shifts and the reader 0x00423ef0 are not exact; the reader's retail EBP
-// frame, BSWAP and local-return sequence suggest an original inline-assembly
-// body, but that source attribution remains inference.
+// Bit strings stored big-endian in 32-bit words: shifting by any number of
+// bits, reversing the bit and byte order, inverting, and the sequential
+// reader the LZW decoder pulls its codes through. The tables are all
+// statically initialised.
 
 #include "GR_BitString.h"
 
@@ -24,7 +17,7 @@
 // Reverses the byte order of a 32-bit value.
 #define UNKNOWN_SWAP_BYTES(x) (((x) >> 24) | (((x) >> 8) & 0xff00) | (((x) << 8) & 0xff0000) | ((x) << 24))
 
-// Byte masks of the top 1..8 bits (no reference found).
+// Byte masks of the top 1..8 bits (nothing uses them).
 unsigned char g_ByteHighBitMasks[8] = {0x80, 0xc0, 0xe0, 0xf0, 0xf8, 0xfc, 0xfe, 0xff};
 
 // Each byte with its bit order reversed.
@@ -56,8 +49,8 @@ unsigned int g_WordHighBitMasks[33] = {
     0xffffffff,
 };
 
-// Bit 0..31 of a big-endian word, as stored in memory, then 0
-// (no reference found).
+// Bit 0..31 of a big-endian word, as stored in memory, then 0 (nothing uses
+// them).
 unsigned int g_WordBitMasks[33] = {
     0x00000080, 0x00000040, 0x00000020, 0x00000010, 0x00000008, 0x00000004, 0x00000002, 0x00000001,
     0x00008000, 0x00004000, 0x00002000, 0x00001000, 0x00000800, 0x00000400, 0x00000200, 0x00000100,
@@ -78,8 +71,8 @@ unsigned int g_LowBitMasks[33] = {
 // The table ReadBits reads its masks through.
 unsigned int* g_LowBitMaskTable = g_LowBitMasks;
 
-// The sequential reader's state (0x00578e90..0x00578e9b): the current word in
-// host order, the bits of it consumed, and the word's address.
+// The sequential reader's state: the current word in host order, the bits of
+// it consumed, and the word's address.
 unsigned int g_BitReaderWord;
 int g_BitReaderBitsUsed;
 unsigned int* g_BitReaderCursor;
@@ -153,8 +146,7 @@ void GR_BitString::ShiftTowardBack(int count)
 
 // Shifts the words toward the front by 1..31 bits (the caller
 // moves whole words); zero and all-ones words take short paths.
-// Not exact (343 of 420 bytes: retail keeps `this` in ebp and `count` in ebx
-// and computes `32 - count` first; docs/BITSTRING_SHIFTS.md lists the forms tried).
+//! nonmatching -> BITSTRING_SHIFTS.md#shiftbitstowardfront
 void GR_BitString::ShiftBitsTowardFront(int count)
 {
     unsigned int* dst = (unsigned int*)data;
@@ -193,8 +185,7 @@ void GR_BitString::ShiftBitsTowardFront(int count)
 }
 
 // Shifts the words toward the back by 1..31 bits, last word first.
-// Not exact (387 of 442 bytes: retail keeps `src` in esi and `dst` in edx and
-// leaves the `src = dst - 1` step unfolded; docs/BITSTRING_SHIFTS.md).
+//! nonmatching -> BITSTRING_SHIFTS.md#shiftbitstowardback
 void GR_BitString::ShiftBitsTowardBack(int count)
 {
     int words = (bitCount + 31) / 32;
@@ -309,12 +300,9 @@ void GR_BitString::Invert()
 }
 
 // Reads the next `count` (0..32) bits of the sequential reader,
-// eagerly loading the next word when the current one runs out.
-// The body is inline assembly in the original (docs/INLINE_ASM.md): retail
-// saves ebx/esi/edi in an ebp frame, byte-swaps the next word with bswap,
-// tests the leftover bit count with `cmp eax, 0` (VC6 tests a register with
-// `test`) and stores the result to a local that the compiled `return`
-// reloads. The member never reads `this`.
+// eagerly loading the next word when the current one runs out. It never
+// reads `this`.
+//! asm -> INLINE_ASM.md#gr_bitstringreadbits-0x00423ef0
 unsigned int GR_BitString::ReadBits(int count)
 {
     unsigned int result;

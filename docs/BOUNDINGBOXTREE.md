@@ -29,8 +29,12 @@ file name not recovered). This is a separate unit (strong inference):
 - It has no `__FILE__` and no `$E`.
 - Its `.data` block (`0x00567f90..0x00568227`) holds byte masks, the
   bit-reverse table and mask tables used only by this code, followed by the
-  GR_PixelString and GR_BitString type descriptors.
+  GR_PixelString and GR_BitString type descriptors. It sits between
+  bikerace.cpp's and BlockAllocator.cpp's literals.
 - Its `.bss` is used only here.
+
+GR_PixelString, the base, has no vtable or constructor in retail; only its
+four virtual functions are known, which GR_BitString overrides.
 
 BlockAllocator.cpp and bmpfile.cpp, which follow it, were already fully
 matched.

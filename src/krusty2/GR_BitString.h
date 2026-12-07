@@ -1,16 +1,11 @@
-// GR_BitString: RTTI-confirmed (`.?AVGR_BitString@@`, COL 0x0055ae08,
-// primary vtable 0x00550f50 at object offset 0, single base GR_PixelString).
-// The class's code is 0x004238c0..0x00423f6d (GR_BitString.cpp; see the
-// TU notes there). Member names are provisional. GR_PixelString has no
-// vtable or constructor in retail; only its four slots are known.
+// GR_BitString.h
 //
-// Layout (from the constructor 0x00423d50, 0x20 bytes):
-//   +0x04 bit count, +0x08 buffer, +0x0c read cursor, +0x10 mask byte (0x80),
-//   +0x14 bits consumed in the current word, +0x18 constructor flag (0/-1),
-//   +0x1c 1: the buffer is not owned (the destructor frees it when 0).
+// A string of bits kept big-endian in 32-bit words, over a buffer it may or
+// may not own, and the sequential bit reader the LZW decoder uses.
 #ifndef GR_BIT_STRING_H
 #define GR_BIT_STRING_H
 
+// The base: only its four virtual functions are known.
 class GR_PixelString {
 public:
     virtual void Reverse();
@@ -24,7 +19,6 @@ public:
     // Wraps `bits` bits at `buffer`; byte-swaps the first word
     // into the reader's globals.
     GR_BitString(const void* buffer, int bits, int flag);
-    // 0x00423dd0 (slot 4's scalar deleting destructor 0x00423d30 calls it).
     virtual ~GR_BitString();
     // Reverses the bit order, then drops the padding.
     virtual void Reverse();
@@ -35,8 +29,8 @@ public:
     virtual void Shift(int value);
     // Inverts every 32-bit word.
     virtual void Invert();
-    // 0x004238c0 / 0x00423940: shift by `count` bits toward the front / the
-    // back, whole words first, then 0x004239c0 / 0x00423b70 for the rest.
+    // Shift by `count` bits toward the front / the back: whole words first,
+    // then ShiftBitsTowardFront / ShiftBitsTowardBack for the rest.
     void ShiftTowardFront(int count);
     void ShiftTowardBack(int count);
     void ShiftBitsTowardFront(int count);           // count < 32
@@ -44,13 +38,13 @@ public:
     // Reads the next `count` bits, most significant first.
     unsigned int ReadBits(int count);
 
-    int bitCount;
+    int bitCount;                                   // the length in bits
     void* data;                                     // the words
-    void* field_0x0c;                               // buffer (constructor)
-    unsigned char field_0x10;                       // 0x80 (constructor)
-    int field_0x14;                                 // 0 (constructor)
-    int fillWord;                                   // 0 or -1: shifted in by the shifts
-    int borrowedBuffer;                             // the destructor frees data when 0
+    void* field_0x0c;                               // a read cursor: the buffer (constructor)
+    unsigned char field_0x10;                       // a mask byte: 0x80 (constructor)
+    int field_0x14;                                 // bits consumed in the current word: 0 (constructor)
+    int fillWord;                                   // 0 or -1 (the constructor's flag): shifted in by the shifts
+    int borrowedBuffer;                             // 1: the buffer is not ours; the destructor frees data when 0
 };
 
 #endif

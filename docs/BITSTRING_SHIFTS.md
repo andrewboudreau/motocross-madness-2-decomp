@@ -19,7 +19,9 @@ pins the two complete nonexact scores.
 
 ## Forms tried
 
-### ShiftBitsTowardFront (`0x004239c0`)
+GR_BitString.cpp tags both `//! nonmatching`.
+
+### ShiftBitsTowardFront
 
 0x004239c0 (343/420): retail keeps `this` in ebp and `count` in ebx and
 computes `32 - count` into edi before the first word; VC6 here swaps the
@@ -35,7 +37,7 @@ src step in the for header, swap-macro spellings (operands and `+`), a
 for any subset of the carryShift uses (worse), and 0..8 dead initialised
 locals.
 
-### ShiftBitsTowardBack (`0x00423b70`)
+### ShiftBitsTowardBack
 
 0x00423b70 (387/442): retail computes `src = dst - 1` (lea esi, [edx - 4]),
 steps it forward with `dst` after the last word (add esi, 4) and
@@ -54,7 +56,7 @@ Also 387: 0..8 dead initialised locals, `i != 0`/`--i` and `for (i =
 words; --i;)` loops, `--src`, `!*src`, a split `dst--` in the 0xffffffff
 arm and the head's `dst++`/`src++` in either order. `i > 0` is 386, `dst--`
 hoisted ahead of the value test 155 and ahead of the fill arms 343.
-Wave 32: whenever VC6 folds `src = dst - 1; src++` away (src defined after
+Whenever VC6 folds `src = dst - 1; src++` away (src defined after
 `dst++`, `src++` ahead of the store, `src = data + words - 2; dst = src +
 1`) src gets esi and dst edx as retail and the loop matches (149-151 of 158
 instructions, 437-439 bytes), but the head then lacks retail's unfolded
