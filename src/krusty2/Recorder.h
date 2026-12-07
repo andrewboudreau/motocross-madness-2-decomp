@@ -1,4 +1,5 @@
-#pragma once
+#ifndef RECORDER_H
+#define RECORDER_H
 
 #include <windows.h>
 
@@ -106,3 +107,5 @@ public:
     float pendingSceneTime;               // seconds
     int recordTimeMs;                       // record time in ms (worker event 5, slot 10)
 };
+
+#endif

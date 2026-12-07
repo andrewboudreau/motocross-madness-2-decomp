@@ -1,4 +1,5 @@
-#pragma once
+#ifndef VEGETATION_H
+#define VEGETATION_H
 
 #include "QuadTreeObject.h"
 #include "EcoCoordinates.h"
@@ -40,3 +41,5 @@ public:
     unsigned char isBillboard : 1;            // drawn as a billboard
     void* geometryBlock;                      // geometry block (vertices, indices, AgeEntry)
 };
+
+#endif

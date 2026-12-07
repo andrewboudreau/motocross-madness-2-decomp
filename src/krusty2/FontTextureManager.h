@@ -1,4 +1,5 @@
-#pragma once
+#ifndef FONT_TEXTURE_MANAGER_H
+#define FONT_TEXTURE_MANAGER_H
 
 class FontTexture;
 
@@ -48,3 +49,5 @@ class LoadedFontTextureManager : public FontTextureManager {
 public:
     LoadedFontTextureManager();
 };
+
+#endif

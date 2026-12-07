@@ -1,4 +1,5 @@
-#pragma once
+#ifndef GAME_CURSOR_H
+#define GAME_CURSOR_H
 
 #include "GameObject.h"
 
@@ -59,3 +60,5 @@ public:
     int cursorX;                              // position, clamped to the target
     int cursorY;
 };
+
+#endif

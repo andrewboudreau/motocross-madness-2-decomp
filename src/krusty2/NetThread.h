@@ -1,8 +1,8 @@
-#pragma once
-
 // NetThread.h -- functions of D:\aardvark\VC\krusty2\NetThread.cpp
 // (0x004af680..0x004aff73). Every name is provisional (tier 3); the calling
 // conventions and argument order are decoded from retail call sites.
+#ifndef NET_THREAD_H
+#define NET_THREAD_H
 
 // NetworkInterface+0x78 read under the +0x60 lock.
 int IsKeepAliveRunning(NetworkInterface* net);
@@ -21,3 +21,5 @@ int IsSameMessage(void* data, unsigned int size, int from, int type, void* other
 // Routes or handles one received message.
 void HandleReceivedMessage(unsigned char* data, unsigned int size, int from, int to,
                            unsigned int time);
+
+#endif

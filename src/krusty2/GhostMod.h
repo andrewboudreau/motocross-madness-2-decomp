@@ -1,5 +1,3 @@
-#pragma once
-
 // GhostMod.h -- RTTI .?AVGhostMod1@@ (COL 0x0055c9e8, vtable 0x00553d70):
 // GhostMod1 : D3DIMSoultreeModifier : GraphicsTest : GameObject :
 // BaseObject, all single non-virtual at mdisp 0 (tier 1). It overrides slot
@@ -15,7 +13,11 @@
 // seconds (0: none, both fields FLT_MAX); slot 10 counts timeRemaining down by
 // the frame time and slot 27 sets the alpha byte of every vertex colour to
 // 200 - 100 * remaining / duration while time remains.
+#ifndef GHOST_MOD_H
+#define GHOST_MOD_H
 
 #include "D3DIMSoultreeModifier.h"
 
 #include "GhostModCore.h"
+
+#endif

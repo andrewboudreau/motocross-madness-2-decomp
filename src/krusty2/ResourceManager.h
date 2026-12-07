@@ -1,9 +1,9 @@
-#pragma once
-
 // D:\aardvark\VC\krusty2\ResourceManager.cpp (__FILE__ 0x00572b64).
 // Names are provisional except ResourceItem (RTTI).
 //
 // Shared declaration for resource and scene consumers.
+#ifndef RESOURCE_MANAGER_H
+#define RESOURCE_MANAGER_H
 
 #include "BaseObject.h"
 
@@ -75,3 +75,5 @@ public:
 
 extern ResourceManager g_GlobalResourceManager;
 extern ResourceManager* g_ResourceManager;
+
+#endif

@@ -8,8 +8,8 @@
 //  * Attach 0x00508b80 mirrors D3DIMSoultreeShadow::Attach 0x004468b0 (stores +0x2c/+0x30, calls
 //    ProjectedShadow::AddReceiver 0x004daba0).
 // Member names are field_0xNN or camelCase with the evidence (tier 3).
-#ifndef BROADPHASE_TERRAINSHADOW_H
-#define BROADPHASE_TERRAINSHADOW_H
+#ifndef TERRAIN_SHADOW_H
+#define TERRAIN_SHADOW_H
 
 #include "ProjectedShadow.h"
 #include "Terrain.h"

@@ -1,4 +1,5 @@
-#pragma once
+#ifndef TEXTURE_MAP_MANAGER_H
+#define TEXTURE_MAP_MANAGER_H
 
 #include "BlockAllocator.h"
 
@@ -146,3 +147,5 @@ public:
     int frameCount;                           // frame count (slot 10)
     int field_0x78;
 };
+
+#endif

@@ -1,5 +1,3 @@
-#pragma once
-
 // FollowCamera::cameraState (+0x244) and the saved/resume copies and state
 // list beside it. The fields stay int; like DialogEventKind.h, only the units
 // that spell the values include this file. The names are the
@@ -17,6 +15,9 @@
 // 0x38) and calls ApplyReverseViewPreset, and enters 7 while
 // IsTargetViewHeld (slot 56, key 0x2a) and calls LookAtTargetPoint; both
 // restore the saved state on release.
+#ifndef CAMERA_STATE_H
+#define CAMERA_STATE_H
+
 enum CameraState {
     kCameraChase = 0,
     kCameraSlot = 1,
@@ -27,3 +28,5 @@ enum CameraState {
     kCameraLookBack = 6,
     kCameraLookAtTarget = 7
 };
+
+#endif

@@ -1,4 +1,5 @@
-#pragma once
+#ifndef BIKE_NUMBER_PAINTER_CORE_H
+#define BIKE_NUMBER_PAINTER_CORE_H
 
 class PCTextureMap;
 class TextureMapManager;
@@ -26,3 +27,5 @@ public:
     PCTextureMap* sheet;  // BikeNumbers128.tga
     int digitWidths[10];
 };
+
+#endif

@@ -1,8 +1,8 @@
-#pragma once
-
 // DeviceSetup.cpp (provisional name): the control-layout unit
 // 0x00448960..0x00449e60 (ControlSetup's methods, declared in
 // TrackGame.h, and the key-name helpers after them). See docs/DEVICESETUP.md.
+#ifndef DEVICE_SETUP_H
+#define DEVICE_SETUP_H
 
 // The DirectX SDK GetDXVersion sample with a "Blade.dll" probe
 // (exact: src/krusty2/DirectXVersion.cpp). Called from the startup
@@ -33,3 +33,5 @@ int IsWindowsNTPlatform();
 int GetJapaneseKeyboardSubtype();
 // `value`, or 0 with the NEC PC-98 keyboard on Windows 9x.
 int ValueUnlessPc98(int code, int value);
+
+#endif

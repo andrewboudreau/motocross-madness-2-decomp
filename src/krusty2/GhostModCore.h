@@ -1,6 +1,7 @@
-#pragma once
-
 // Shared complete declaration; GhostMod.h documents its provenance.
+#ifndef GHOST_MOD_CORE_H
+#define GHOST_MOD_CORE_H
+
 #include "D3DIMSoultreeModifierCore.h"
 
 class GhostMod1 : public D3DIMSoultreeModifier {
@@ -16,3 +17,5 @@ public:
     float timeRemaining;                       // time remaining
     float totalDuration;                       // duration
 };
+
+#endif

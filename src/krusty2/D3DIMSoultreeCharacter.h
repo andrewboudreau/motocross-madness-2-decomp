@@ -3,8 +3,8 @@
 // Character, which plays motions on the nodes of a model, and
 // D3DIMSoultreeCharacter, whose model is a D3DIM scene model loaded from a .slt
 // resource.
-#ifndef SOULTREE_D3DIM_SOULTREE_CHARACTER_H
-#define SOULTREE_D3DIM_SOULTREE_CHARACTER_H
+#ifndef D3DIM_SOULTREE_CHARACTER_H
+#define D3DIM_SOULTREE_CHARACTER_H
 
 #include "core/GameObject.h"
 

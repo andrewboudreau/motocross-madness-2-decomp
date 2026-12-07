@@ -1,6 +1,7 @@
-#pragma once
-
 // Shared complete declaration; MorphBastardModifier.h documents its provenance.
+#ifndef MORPH_BASTARD_MODIFIER_CORE_H
+#define MORPH_BASTARD_MODIFIER_CORE_H
+
 #include "D3DIMSoultreeModifierCore.h"
 struct MorphBastardChannel;
 struct MorphBastardObject;
@@ -36,3 +37,5 @@ public:
     Vector3* deltaMinimums;           // smallest delta per vertex
     Vector3* deltaMaximums;           // largest delta per vertex
 };
+
+#endif

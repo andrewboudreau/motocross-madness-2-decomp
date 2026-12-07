@@ -1,8 +1,9 @@
-#pragma once
-
 // Nonpolymorphic 40-byte fixed-size pool attributed by the retail
 // BlockAllocator.cpp literal. The descriptive member names are inferred from
 // repeated accesses; they are not recovered original identifiers.
+#ifndef BLOCK_ALLOCATOR_H
+#define BLOCK_ALLOCATOR_H
+
 class BlockAllocator {
 public:
     BlockAllocator(unsigned int elementSize, unsigned int blockSize);
@@ -32,3 +33,5 @@ private:
     unsigned int reservedBytes;       // blockSize charged per new block
     unsigned int allocatedBytes;      // elementSize charged per Alloc
 };
+
+#endif

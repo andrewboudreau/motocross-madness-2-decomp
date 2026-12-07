@@ -1,8 +1,8 @@
-#pragma once
-
 // PCVideoCard.cpp (literal __FILE__ "D:\\aardvark\\VC\\krusty2\\PCVideoCard.cpp",
 // 0x005714f4). Retail code 0x004c94a0..0x004cb667. Names other than the
 // RTTI classes are provisional.
+#ifndef PC_VIDEO_CARD_H
+#define PC_VIDEO_CARD_H
 
 #include "DisplayMode.h"
 #include "Guid.h"
@@ -153,3 +153,5 @@ float MeanTextureChannelDifference(TextureMap* first, TextureMap* second);
 int TestPartialTextureUpload(PCRenderTarget* target, Win32Rect* area, PCTextureMap* image,
     PCTextureMap* expected, PCTextureMap* rendered, PCVideoCard* display,
     int present);
+
+#endif

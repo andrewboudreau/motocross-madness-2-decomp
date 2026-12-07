@@ -1,9 +1,9 @@
-#pragma once
-
 // KrustyBikeCamera::StartFollowing, inline three times in BikeRace::AimCamera
 // (0x0041eb20) and once in the quarry loader (0x004de590): follows `racer`,
 // showing the previous racer's model again and hiding the new one's. Both
 // units include this after their other headers.
+#ifndef KRUSTY_BIKE_CAMERA_FOLLOW_H
+#define KRUSTY_BIKE_CAMERA_FOLLOW_H
 
 #include "KrustyBikeCamera.h"
 #include "BikeRaceCore.h"
@@ -38,3 +38,5 @@ inline void KrustyBikeCamera::StartFollowing(KrustyBike* racer)
     }
     isSettled = 0;
 }
+
+#endif

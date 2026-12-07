@@ -1,4 +1,5 @@
-#pragma once
+#ifndef HI_RES_METER_H
+#define HI_RES_METER_H
 
 #include "GameObject.h"
 
@@ -40,3 +41,5 @@ public:
     int overlayPage;                          // debug overlay page, -1 until assigned
     HiResMeterTimer timers[50];
 };
+
+#endif

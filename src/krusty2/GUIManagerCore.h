@@ -1,4 +1,5 @@
-#pragma once
+#ifndef GUI_MANAGER_CORE_H
+#define GUI_MANAGER_CORE_H
 
 #include "GameObject.h"
 #include "ContainerList.h"
@@ -166,3 +167,5 @@ public:
     int toolTipItalic;                        // italic
     GuiDirectDrawClipper* windowClipper;
 };
+
+#endif

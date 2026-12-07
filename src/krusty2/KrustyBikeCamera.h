@@ -1,4 +1,5 @@
-#pragma once
+#ifndef KRUSTY_BIKE_CAMERA_H
+#define KRUSTY_BIKE_CAMERA_H
 
 #include "GameObject.h"
 
@@ -47,3 +48,5 @@ public:
     KrustyBike* krustyBike;          // the followed racer
     BikeRace* raceView;
 };
+
+#endif

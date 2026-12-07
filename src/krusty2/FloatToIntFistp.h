@@ -19,8 +19,8 @@
 // float, and VC6 homes inlined arguments right to left; with (result, value) the homes come out
 // in the other order (Bike::SelectRiderPose strict 664 -> 827 of 2396 when the order was
 // swapped, the other pilot functions unchanged).
-#ifndef MCM2_FLOAT_TO_INT_FISTP_H
-#define MCM2_FLOAT_TO_INT_FISTP_H
+#ifndef FLOAT_TO_INT_FISTP_H
+#define FLOAT_TO_INT_FISTP_H
 
 inline void FloatToIntFistp(float value, int* result)
 {

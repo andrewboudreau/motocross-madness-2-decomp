@@ -1,4 +1,5 @@
-#pragma once
+#ifndef OVERLAY_ICON_SERVICE_H
+#define OVERLAY_ICON_SERVICE_H
 
 #include "ContainerList.h"
 #include "DebugAlloc.h"
@@ -26,3 +27,5 @@ inline OverlayIconService* CreateOverlayIconService()
 {
     return new(__FILE__, 90) OverlayIconService(10);
 }
+
+#endif

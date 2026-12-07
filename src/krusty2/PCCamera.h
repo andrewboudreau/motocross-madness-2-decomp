@@ -1,4 +1,5 @@
-#pragma once
+#ifndef PC_CAMERA_H
+#define PC_CAMERA_H
 
 #include "Camera.h"
 #include "PCRenderTarget.h"
@@ -26,3 +27,5 @@ public:
     // The owner of a PCCamera is a PCRenderTarget.
     PCRenderTarget* PCOwner() const { return static_cast<PCRenderTarget*>(Owner()); }
 };
+
+#endif

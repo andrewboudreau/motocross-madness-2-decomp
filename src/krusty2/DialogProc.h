@@ -1,4 +1,5 @@
-#pragma once
+#ifndef DIALOG_PROC_H
+#define DIALOG_PROC_H
 
 #include "GameUi.h"
 #include "GUIManager.h"
@@ -86,3 +87,5 @@ public:
     SessionDlg() : UIDialog(1, "messbox1.dtm") {}
     void HandleEvent(DialogEvent* event);
 };
+
+#endif

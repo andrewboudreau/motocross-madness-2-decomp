@@ -1,8 +1,8 @@
 // Motion.h -- one motion of the MotionManager cache (Motnctrl.cpp). Split from Motnctrl.h
 // so readers of a character's current motion (wrecker.cpp) need not include Math3D.h,
 // whose per-TU vector constants would add dynamic initializers to their unit.
-#ifndef KRUSTY2_MOTION_MOTION_H
-#define KRUSTY2_MOTION_MOTION_H
+#ifndef MOTION_H
+#define MOTION_H
 
 struct MotionPoseList;  // D3DIMSoultreeCharacter.h
 

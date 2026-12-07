@@ -1,4 +1,5 @@
-#pragma once
+#ifndef TGAFILE_H
+#define TGAFILE_H
 
 struct DDPixelFormat;
 
@@ -97,3 +98,5 @@ void FillTgaHeader32(TgaFile* file, void* bits, int width, int height);
 int WriteTga16(void* bits, int width, int height, unsigned int stride, int greenMask, const char* path,
                           int descriptor);
 void FillTgaHeader16(TgaFile* file, void* bits, int width, int height);
+
+#endif

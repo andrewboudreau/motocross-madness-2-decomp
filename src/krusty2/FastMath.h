@@ -2,8 +2,8 @@
 // src/krusty2/FastMath.cpp; original TU ownership is unknown).  Kept apart from Math3D.h so translation units that model
 // their vectors with their own types (and must not pick up Math3D.h's per-TU static
 // Vec3 constants and their $E initializers) can still share these declarations.
-#ifndef MCM2_PHYSICS_COMMON_FASTMATH_H
-#define MCM2_PHYSICS_COMMON_FASTMATH_H
+#ifndef FAST_MATH_H
+#define FAST_MATH_H
 
 // 0x00460b50, 85 bytes, __cdecl, float result in st(0). Table-driven square root:
 // returns 0 for x == 0, otherwise builds the result from the halved exponent and a

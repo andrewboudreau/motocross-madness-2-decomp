@@ -1,5 +1,3 @@
-#pragma once
-
 // MorphBastardModifier.h -- the reconstructed D:\aardvark\VC\krusty2\
 // MorphBastardModifier.cpp (literal __FILE__ at 0x0056df3c, xrefs
 // 0x004a3215..0x004a5447; code 0x004a3150..0x004a562b, after the debug
@@ -21,6 +19,8 @@
 // the target value); each target carries per-vertex deltas
 // ("... Deltas" rows: vertex index and x/y/z). Slot 27 copies the mesh it
 // is given once (0x004a5290) and blends the deltas into the copy.
+#ifndef MORPH_BASTARD_MODIFIER_H
+#define MORPH_BASTARD_MODIFIER_H
 
 #include "D3DIMSoultreeModifier.h"
 #include "MatrixUtil.h"
@@ -100,3 +100,5 @@ struct MorphBastardObject {
 int CompareTargets(const void* a, const void* b);
 // The angle between two unit vectors (0 at 1, pi/2 at 0, else acos).
 float AngleBetween(Vector3 a, Vector3 b);
+
+#endif

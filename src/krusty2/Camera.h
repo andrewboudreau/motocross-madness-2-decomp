@@ -1,4 +1,5 @@
-#pragma once
+#ifndef CAMERA_H
+#define CAMERA_H
 
 #include "ControlInterface.h"
 #include "GameObject.h"
@@ -119,3 +120,5 @@ public:
     Vector3 previousEyePosition;              // eyePosition last frame (Tick)
     Vector3 previousViewDirection;            // viewDirection last frame (Tick)
 };
+
+#endif

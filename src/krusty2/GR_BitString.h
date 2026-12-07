@@ -1,5 +1,3 @@
-#pragma once
-
 // GR_BitString: RTTI-confirmed (`.?AVGR_BitString@@`, COL 0x0055ae08,
 // primary vtable 0x00550f50 at object offset 0, single base GR_PixelString).
 // The class's code is 0x004238c0..0x00423f6d (GR_BitString.cpp; see the
@@ -10,6 +8,9 @@
 //   +0x04 bit count, +0x08 buffer, +0x0c read cursor, +0x10 mask byte (0x80),
 //   +0x14 bits consumed in the current word, +0x18 constructor flag (0/-1),
 //   +0x1c 1: the buffer is not owned (the destructor frees it when 0).
+#ifndef GR_BIT_STRING_H
+#define GR_BIT_STRING_H
+
 class GR_PixelString {
 public:
     virtual void Reverse();
@@ -51,3 +52,5 @@ public:
     int fillWord;                                   // 0 or -1: shifted in by the shifts
     int borrowedBuffer;                             // the destructor frees data when 0
 };
+
+#endif

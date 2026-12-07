@@ -1,5 +1,3 @@
-#pragma once
-
 // Menu ids taken by KrustyUI::OpenMenu (0x00499b20) and kept in KrustyUI+0x3c.
 // Each name is the dialog class (RTTI) that OpenMenu constructs for the id
 // (tier 2); OpenMenu passes the id on to ShowDialog, and dlgprocs.cpp's button
@@ -11,6 +9,9 @@
 // SelectGamePicProcs.cpp does not include it: declaring the enum there (at
 // any include position, even unused) changes VC6's code for FillFileList
 // (0x004f17a0).
+#ifndef MENU_ID_H
+#define MENU_ID_H
+
 enum KrustyMenuId {
     kMenuMain = 100,              // MainDlg
     kMenuSinglePlayer = 101,      // SinglePlayerDlg
@@ -38,3 +39,5 @@ enum KrustyMenuId {
     kMenuUserNameBba = 0xbba,     // UserNameDlg
     kMenuUserNameBbb = 0xbbb      // UserNameDlg
 };
+
+#endif

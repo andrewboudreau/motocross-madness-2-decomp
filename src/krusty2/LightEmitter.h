@@ -1,4 +1,5 @@
-#pragma once
+#ifndef LIGHT_EMITTER_H
+#define LIGHT_EMITTER_H
 
 #include "GameObject.h"
 #include "MatrixUtil.h"
@@ -117,3 +118,5 @@ public:
 
 // 0x0049f180 (cdecl): out-of-line negation, also called from the terrain.
 Vector3 operator-(const Vector3& v);
+
+#endif

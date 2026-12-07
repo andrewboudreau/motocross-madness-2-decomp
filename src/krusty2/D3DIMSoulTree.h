@@ -1,10 +1,10 @@
-#pragma once
-
 // D3DIMSoulTree.h
 //
 // The Direct3D soultree model: a soultree node hierarchy with levels of
 // detail, each a set of surfaces of lit vertices drawn with the model's
 // materials.
+#ifndef D3DIM_SOUL_TREE_H
+#define D3DIM_SOUL_TREE_H
 
 #include "GameObject.h"
 #include "MatrixUtil.h"
@@ -190,3 +190,5 @@ public:
     int showBounds;                            // Render3D outlines screenRect and draws bounds and axes (debug)
     int visible;                               // 1 after construction; PrepareGeometry sets it from the clipper test, Render3D skips drawing when 0
 };
+
+#endif

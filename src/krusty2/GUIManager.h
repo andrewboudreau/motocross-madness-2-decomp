@@ -1,4 +1,5 @@
-#pragma once
+#ifndef GUI_MANAGER_H
+#define GUI_MANAGER_H
 
 #include <windows.h>
 
@@ -191,3 +192,5 @@ public:
 #include "GUIManagerCore.h"
 
 #include "HiResMeter.h"
+
+#endif

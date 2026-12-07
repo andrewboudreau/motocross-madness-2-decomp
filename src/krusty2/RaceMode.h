@@ -1,9 +1,9 @@
-#pragma once
-
 // RaceSettings::raceMode (+0x00) and RaceSettings::eventType (+0x04). The
 // fields stay int (RaceSettings.h is included almost everywhere); like
 // DialogEventKind.h, only the units that spell the values include this file.
 // The names are the reconstruction's (docs/NAMING.md).
+#ifndef RACE_MODE_H
+#define RACE_MODE_H
 
 // RaceSettings::raceMode. Tier 1: SPEventDlg's and MPEventDlg's
 // "RaceModeDropDown" rows (SPEventDlg::HandleEvent 0x0044d950,
@@ -35,3 +35,5 @@ enum EventType {
     kEventTag = 4,
     kEventEnduro = 5
 };
+
+#endif

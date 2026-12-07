@@ -1,4 +1,5 @@
-#pragma once
+#ifndef GAME_OBJECT_ITERATOR_H
+#define GAME_OBJECT_ITERATOR_H
 
 #include "GameObject.h"
 
@@ -21,3 +22,5 @@ private:
     int filterLength;          // compared length (the filter without the comma)
     int exhausted;             // set when the walk ran out (the global was released)
 };
+
+#endif

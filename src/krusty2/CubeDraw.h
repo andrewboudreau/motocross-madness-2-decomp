@@ -1,5 +1,3 @@
-#pragma once
-
 // CubeDraw.h -- types of D:\aardvark\VC\krusty2\cubedraw.cpp (__FILE__
 // literal at 0x005688cc, xrefs 0x0043da8f, 0x0043db82 and 0x0043e2ca).
 //
@@ -23,6 +21,8 @@
 // A DrawableCube is a sky box: six faces of a 4x4 grid of textured cells
 // around the camera, drawn through the owner's RenderTarget. Names are
 // provisional (tier 3).
+#ifndef CUBE_DRAW_H
+#define CUBE_DRAW_H
 
 #include "GameObject.h"
 #include "MatrixUtil.h"
@@ -82,3 +82,5 @@ public:
     int field_0x3c;
     int field_0x40;
 };
+
+#endif

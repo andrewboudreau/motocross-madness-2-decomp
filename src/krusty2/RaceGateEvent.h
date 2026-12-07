@@ -1,4 +1,5 @@
-#pragma once
+#ifndef RACE_GATE_EVENT_H
+#define RACE_GATE_EVENT_H
 
 #include "MatrixUtil.h"
 
@@ -46,3 +47,5 @@ struct RaceGateEvent {
     RaceGatePose gateSources[0x23];  // BuildNodeList hands the records to AppendNode (center/direction per gate)
     RaceGateObject* gateEntries[1];  // BuildNodeList reads entry i's width and value
 };
+
+#endif

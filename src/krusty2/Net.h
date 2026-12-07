@@ -1,10 +1,10 @@
-#pragma once
-
 // Net.h -- types of D:\aardvark\VC\krusty2\Net.cpp (0x004aab00..0x004ae2e7).
 // See docs/NET.md. NetworkInterface, InfoType, PlayerInfoType,
 // ConnectionInfoType and SessionInfoType are RTTI names (tier 1); every other
 // type and member name is provisional. This header does not include
 // <windows.h> because Game.h includes it.
+#ifndef NET_H
+#define NET_H
 
 #include "ContainerList.h"
 
@@ -432,3 +432,5 @@ public:
     ContainerList<NetIncomingMessage*> heldMessages;
     ContainerList<NetFile*> files;
 };
+
+#endif

@@ -14,8 +14,8 @@
 //    node count starts at +0x34, followed by statsId at +0x38 (tier 2).
 //  * Field names are tier 3: they come from the debug-overlay labels slot 14 prints
 //    ("Total Objects in scene", "Objects Visible", "Objects in list").
-#ifndef SOULTREE_QUADTREE_RENDERER_H
-#define SOULTREE_QUADTREE_RENDERER_H
+#ifndef SOULTREE_QUAD_TREE_RENDERER_H
+#define SOULTREE_QUAD_TREE_RENDERER_H
 
 #include "GraphicsTest.h"
 

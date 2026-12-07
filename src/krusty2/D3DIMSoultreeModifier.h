@@ -1,5 +1,3 @@
-#pragma once
-
 // D3DIMSoultreeModifier.h -- the reconstructed D:\aardvark\VC\krusty2\
 // D3DIMSoultreeModifier.cpp (literal __FILE__ at 0x00568b24, xrefs
 // 0x004452fa..0x0044544a; code 0x00445240..0x00445460, after
@@ -17,8 +15,12 @@
 // The modifier keeps the D3DIMSoultreeObjects it is attached to; the objects
 // call AddObject / RemoveObject when a modifier is added
 // to or removed from one of their two modifier lists (+0x264 / +0x26c).
+#ifndef D3DIM_SOULTREE_MODIFIER_H
+#define D3DIM_SOULTREE_MODIFIER_H
 
 #include "Wrecker.h"       // GraphicsTest
 #include "LightEmitter.h"  // D3DIMSoultreeObject
 
 #include "D3DIMSoultreeModifierCore.h"
+
+#endif

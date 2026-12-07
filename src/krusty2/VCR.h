@@ -1,5 +1,3 @@
-#pragma once
-
 // Nonpolymorphic 0x101c-byte object whose code is attributed by the retail
 // D:\aardvark\VC\krusty2\VCR.cpp literal (0x00575848). recorder.cpp code
 // allocates it with operator new(0x101c) and constructs it at 0x004e7ad9,
@@ -13,6 +11,9 @@
 // writes to the VCRtape file; playback has the thread read records from the
 // file into slots that the game takes. Slot states: 0 free, 1 filled, 2 end
 // of the file reached forward, 3 no earlier position (reverse playback).
+#ifndef VCR_H
+#define VCR_H
+
 struct VCRSlot {
     void* data;                 // DebugMalloc'd buffer
     unsigned int size;          // capacity recorded for data
@@ -63,3 +64,5 @@ public:
     int positionBlock;                  // current block number
     int firstPosition;
 };
+
+#endif

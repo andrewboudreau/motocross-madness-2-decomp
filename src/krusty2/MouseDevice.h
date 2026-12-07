@@ -1,4 +1,5 @@
-#pragma once
+#ifndef MOUSE_DEVICE_H
+#define MOUSE_DEVICE_H
 
 #include "ContainerList.h"
 #include "ControlInterface.h"
@@ -31,3 +32,5 @@ protected:
     InputButtonState buttonStates[4];
     ContainerList<ControlBinding*> axisBindings[2]; // bindings per axis
 };
+
+#endif

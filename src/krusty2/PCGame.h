@@ -1,4 +1,5 @@
-#pragma once
+#ifndef PC_GAME_H
+#define PC_GAME_H
 
 #include "Game.h"
 #include "PCRenderTarget.h"
@@ -90,3 +91,5 @@ public:
     int minFilter;                            // D3DTSS_MINFILTER
     int mipFilter;                            // D3DTSS_MIPFILTER
 };
+
+#endif

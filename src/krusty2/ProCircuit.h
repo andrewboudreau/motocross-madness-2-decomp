@@ -1,5 +1,3 @@
-#pragma once
-
 // ProCircuit.cpp (D:\aardvark\VC\krusty2\ProCircuit.cpp): the pro circuit
 // career at TrackGame+0x3444. No RTTI names the object; its size (0x12e5
 // bytes, ProCircuitProcs.cpp allocates it at 0x004d50ed) and the odd
@@ -7,6 +5,8 @@
 // byte-packed layout. The first 0x1225 bytes are the saved career (0x004d4100
 // reads them, 0x004d4150 writes them); the rest come from PCTables.pb,
 // PCSched.pb and ui\PCNames.txt. Names are provisional.
+#ifndef PRO_CIRCUIT_H
+#define PRO_CIRCUIT_H
 
 class ParameterBlock;
 
@@ -98,3 +98,5 @@ public:
 };
 
 #pragma pack(pop)
+
+#endif

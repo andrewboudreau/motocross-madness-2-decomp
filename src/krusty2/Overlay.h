@@ -1,4 +1,5 @@
-#pragma once
+#ifndef OVERLAY_H
+#define OVERLAY_H
 
 #include "GameObject.h"
 #include "OverlayIconService.h"
@@ -64,3 +65,5 @@ public:
     float overlayDepth;                       // depth
     int layOutOnRender;                       // constructor argument; Render3D (0x004b61a0) calls LayOutQuad first when set. Tier 3
 };
+
+#endif

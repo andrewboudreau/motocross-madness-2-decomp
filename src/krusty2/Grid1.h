@@ -1,5 +1,3 @@
-#pragma once
-
 // Grid1.h -- the reconstructed part of D:\aardvark\VC\krusty2\Grid1.cpp
 // (code 0x0047c880..0x0047db5f). See docs/GRIDDRAW.md for the neighbouring
 // Gridbase.cpp and Griddraw.cpp.
@@ -12,6 +10,8 @@
 // 4 (0x0047d160), 6 (0x0047d310), 7 (0x0047d370) and 8 (0x0047d420); slot 5
 // is the shared stub 0x00464e80. Slot 2 allocates 0x5c bytes, so the class
 // adds no fields. Member, method and type names are provisional (tier 3).
+#ifndef GRID1_H
+#define GRID1_H
 
 #include "Griddraw.h"
 #include "ManagedTexture.h"
@@ -114,3 +114,5 @@ int EvictBlockTexture(void* owner, int block);
 extern int g_gridTextureCount;
 extern ManagedTexture* g_gridTextures[];
 extern int g_gridTextureSizes[];
+
+#endif

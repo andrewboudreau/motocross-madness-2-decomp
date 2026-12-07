@@ -1,4 +1,5 @@
-#pragma once
+#ifndef BIKE_RACE_NODE_H
+#define BIKE_RACE_NODE_H
 
 #include "Track.h"
 
@@ -19,3 +20,5 @@ struct RaceGate {
     TrackPos trackPos;                        // position along the track (DistanceAlong/PlaceNear operand, 0x004e6a50)
     RaceGate* nextGate;                       // next gate
 };
+
+#endif

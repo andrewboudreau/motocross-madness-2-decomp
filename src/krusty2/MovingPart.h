@@ -1,5 +1,3 @@
-#pragma once
-
 // MovingPart.h -- the two functions between the Math3D vector set (XCU
 // 179-182, 0x004a2210..0x004a2340) and MediaControl (0x004a23d0):
 // 0x004a2350, a matrix row getter, and 0x004a23a0, the MovingPart
@@ -11,6 +9,8 @@
 // MovingPart is the non-polymorphic base the Tire (RTTI base array mdisp
 // 0x17c) and the Shock family (mdisp 4) carry: see
 // src/krusty2/Tire.h and src/krusty2/Suspension.h.
+#ifndef MOVING_PART_H
+#define MOVING_PART_H
 
 #include "MatrixUtil.h"
 
@@ -34,3 +34,5 @@ public:
     int ownerRef;            // constructor argument (Tire.h, Suspension.h: ownerRef)
     int field_0x48;          // 0
 };
+
+#endif

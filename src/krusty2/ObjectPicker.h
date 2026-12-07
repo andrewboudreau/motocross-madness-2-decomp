@@ -1,4 +1,5 @@
-#pragma once
+#ifndef OBJECT_PICKER_H
+#define OBJECT_PICKER_H
 
 #include "GameObject.h"
 #include "MatrixUtil.h"
@@ -41,3 +42,5 @@ public:
     ControlBinding* cursorBindingX;    // cursor x binding
     ControlBinding* cursorBindingY;    // cursor y binding
 };
+
+#endif

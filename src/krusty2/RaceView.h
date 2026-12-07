@@ -1,4 +1,5 @@
-#pragma once
+#ifndef RACE_VIEW_H
+#define RACE_VIEW_H
 
 #include "GameObject.h"
 #include "MatrixUtil.h"
@@ -74,3 +75,5 @@ struct RaceStatusNode {
     TrackPos progressPos;                     // PlaceNear's search start; advances only forward to placedPos (0x004e6a50)
     RaceStatusNode* next;              // next
 };
+
+#endif

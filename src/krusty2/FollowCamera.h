@@ -3,7 +3,8 @@
 // The race camera that follows a subject. It chases or orbits the target,
 // looks back or at the target while a key is held, and plays recorded flyby
 // paths. VehicleCamera, BikeCamera and KrustyBikeCamera build on it.
-#pragma once
+#ifndef FOLLOW_CAMERA_H
+#define FOLLOW_CAMERA_H
 
 #include <float.h>
 
@@ -274,3 +275,5 @@ public:
     float frameTime;                 // playback clock (PlayRecordedFrame)
     Matrix4 orientation;             // built by BuildOrientationBasis
 };
+
+#endif

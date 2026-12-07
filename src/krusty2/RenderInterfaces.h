@@ -1,5 +1,3 @@
-#pragma once
-
 // COM-style interfaces used through PCRenderTarget (`this` is passed on the
 // stack, __stdcall). Method indices are decoded from retail call sites. The
 // game imports DirectDrawCreateEx and carries IID_IDirectDraw7 and
@@ -8,6 +6,8 @@
 // (IUnknown's 0-2, then the methods in declaration order), so the methods
 // carry those names (strong inference; the VC98 headers only go to DirectX
 // 5). Slot indices are noted on each method.
+#ifndef RENDER_INTERFACES_H
+#define RENDER_INTERFACES_H
 
 struct Matrix4;
 struct SurfaceMaterial;
@@ -260,3 +260,5 @@ struct DirectDrawGammaControl {
     virtual long __stdcall GetGammaRamp();
     virtual long __stdcall SetGammaRamp(unsigned long flags, void* ramp);       // 4
 };
+
+#endif

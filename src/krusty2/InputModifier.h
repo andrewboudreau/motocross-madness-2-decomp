@@ -1,5 +1,3 @@
-#pragma once
-
 // The `modifier` argument of the input queries (TestInputEvent 0x0043caa0,
 // ControlInterface::IsControlDown/IsDeviceButtonDown/ModifierHolds, the
 // devices' IsControlDown/IsButtonDown), all of which end in
@@ -9,6 +7,9 @@
 // keys PCKeyboardDevice::RefreshModifierState (0x004c4830) tests
 // (DIK_LSHIFT .. DIK_RMENU, DIK_GRAVE); the special values are ModifierHolds'
 // own tests. The names are the reconstruction's.
+#ifndef INPUT_MODIFIER_H
+#define INPUT_MODIFIER_H
+
 enum InputModifier {
     kModifierLShift = 0x01,
     kModifierRShift = 0x02,
@@ -23,3 +24,5 @@ enum InputModifier {
     kModifierDebug = 0x80,          // the grave key, honoured only when testKey is set
     kModifierNone = (int)0x80000000 // no modifier key is held
 };
+
+#endif

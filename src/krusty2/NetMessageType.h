@@ -1,5 +1,3 @@
-#pragma once
-
 // The type byte of the game's own network messages: the `type` argument of
 // NetworkInterface::Send (0x004ac830) and SendRaw (0x004ad280), which stores
 // it in the message's first byte, and the `type` that Game slot 17 passes to
@@ -14,6 +12,9 @@
 // gets a sequence number at +0x02 and HandleReceivedMessage (0x004afa90)
 // answers with kNetAcknowledge. SendRaw sets bit 0x20 when it appends a
 // routing trailer, which StripMessageTrailer (0x004abd40) clears.
+#ifndef NET_MESSAGE_TYPE_H
+#define NET_MESSAGE_TYPE_H
+
 enum NetMessageType {
     kNetRacerState = 0x01,       // RacerStateMessage: KrustyBike::SendFullState (0x00492670); BikeRace::OnNetworkMessage (0x00420040) stores it
     kNetPlayerState = 0x02,      // PlayerStateMessage: the lobby player's bike, rider and ready flag (MultiPlayerDlg::HandleEvent 0x004f4520); MultiPlayerDlg::OnNetworkMessage stores it
@@ -37,3 +38,5 @@ enum NetMessageType {
     kNetFileChunk = 0xcf,        // NetFileChunk: NetFile::SendNextChunk (0x004ab1b0); ReceiveChunk
     kNetGuaranteed = 0x80        // type bit: sent with SendGuaranteed and acknowledged
 };
+
+#endif

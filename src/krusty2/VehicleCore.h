@@ -1,10 +1,11 @@
-#pragma once
-
 // VehicleCore.h
 //
 // The vehicle: a physics character on wheels, with an engine, steering, the
 // player's controls and the crash and respawn state. Units that only need the
 // class include this file; Vehicle.h adds the types the vehicle's own code uses.
+#ifndef VEHICLE_CORE_H
+#define VEHICLE_CORE_H
+
 #include <stddef.h>
 #include "SoultreePhysicsCharacterCore.h"
 #define VEH_CHECK_OFFSET(cls, member, off) \
@@ -301,3 +302,5 @@ VEH_CHECK_OFFSET(Vehicle, sparkEmitter, 0x5AC);
 VEH_CHECK_OFFSET(Vehicle, prevThrottleFraction, 0x5B0);
 VEH_CHECK_OFFSET(Vehicle, prevCrashState, 0x5B4);
 typedef char veh_assert_sizeof[(sizeof(Vehicle) == 0x5ec) ? 1 : -1];
+
+#endif

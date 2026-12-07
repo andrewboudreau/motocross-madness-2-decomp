@@ -1,10 +1,11 @@
-#pragma once
-
 // RTTI: InputDevice (root) -> PCInputDevice -> Joystick/Keyboard/MouseDevice
 // -> PCJoystick/PCKeyboard/PCMouseDevice. InputDevice's slot 0 is _purecall and
 // slot 1 its destructor, so a pure virtual is declared before the destructor.
 // Its code sits near ContainerList.h references; the TU is not established.
 // Names are provisional.
+#ifndef INPUT_DEVICE_H
+#define INPUT_DEVICE_H
+
 class InputDevice {
 public:
     explicit InputDevice(int id);
@@ -32,3 +33,5 @@ protected:
     unsigned char hasRyAxis : 1;
     unsigned char hasRzAxis : 1;
 };
+
+#endif

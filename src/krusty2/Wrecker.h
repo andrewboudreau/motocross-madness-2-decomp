@@ -1,4 +1,5 @@
-#pragma once
+#ifndef WRECKER_H
+#define WRECKER_H
 
 #include "GameObject.h"
 #include "MatrixUtil.h"
@@ -170,3 +171,5 @@ public:
 };
 
 typedef char wrecker_assert_sizeof[(sizeof(Wrecker) == 0x53c) ? 1 : -1];
+
+#endif

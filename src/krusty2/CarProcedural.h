@@ -1,5 +1,3 @@
-#pragma once
-
 // CarProcedural.h -- the reconstructed part of
 // D:\aardvark\VC\krusty2\CarProcedural.cpp (code 0x0042f390..0x00430feb).
 //
@@ -18,6 +16,8 @@
 // moves the car along that path each frame (0x00430b10 evaluates the path,
 // 0x004308e0 searches it for a point at a given distance). All member and
 // method names are provisional.
+#ifndef CAR_PROCEDURAL_H
+#define CAR_PROCEDURAL_H
 
 #include "MatrixUtil.h"
 #include "Wrecker.h"   // GraphicsTest
@@ -124,3 +124,5 @@ public:
     Vector3 bodyContactPoint;                 // slot 10 copies the body collider's contact record +0x18 (not read in this unit)
     Vector3 bodyContactNormal;                // slot 10 copies the body collider's contact record +0x0c (not read in this unit)
 };
+
+#endif

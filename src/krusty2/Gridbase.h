@@ -1,7 +1,7 @@
-#pragma once
-
 // Gridbase.h -- the part of D:\aardvark\VC\krusty2\Gridbase.cpp that is
 // reconstructed (0x0047db60..0x0047dd9b). See docs/GRIDDRAW.md.
+#ifndef GRIDBASE_H
+#define GRIDBASE_H
 
 class FileStream;
 
@@ -36,3 +36,5 @@ void BuildCurveTables();
 
 extern unsigned short g_gridBaseCurve[256];
 extern unsigned char g_gridBaseCurveInverse[0x10000];
+
+#endif

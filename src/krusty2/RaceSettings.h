@@ -1,8 +1,9 @@
-#pragma once
-
 // Eight of these at +0x14c in each RaceSettings. TrackGameMode's
 // constructor (0x00522060) clears all three arrays with inline loops, which
 // gives this record an inline constructor.
+#ifndef RACE_SETTINGS_H
+#define RACE_SETTINGS_H
+
 struct GridEntry {
     GridEntry()
     {
@@ -46,3 +47,5 @@ struct RaceSettings {
     GridEntry gridOrder[8];  // start grid entries, qsorted by championship points (SelectGamePicProcs); reset by 0x00522cd0
     unsigned char lobbySlots[0x1ec - 0x18c];
 };
+
+#endif

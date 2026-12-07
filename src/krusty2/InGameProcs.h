@@ -1,4 +1,5 @@
-#pragma once
+#ifndef IN_GAME_PROCS_H
+#define IN_GAME_PROCS_H
 
 #include "DialogProc.h"
 
@@ -38,3 +39,5 @@ public:
 
     int leftForMenu;                          // set when the replay is left for kMenuMain; kDialogClose then keeps the cursors shown. Tier 2
 };
+
+#endif

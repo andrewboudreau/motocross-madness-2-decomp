@@ -1,4 +1,5 @@
-#pragma once
+#ifndef KRUSTY_VCR_H
+#define KRUSTY_VCR_H
 
 #include "KrustyVCRHeader.h"
 #include "Recorder.h"
@@ -42,3 +43,5 @@ public:
     // recorder as one 0xeb0-byte block.
     KrustyVCRHeader header;
 };
+
+#endif

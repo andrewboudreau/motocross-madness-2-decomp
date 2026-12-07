@@ -1,4 +1,5 @@
-#pragma once
+#ifndef TRACK_RECORD_DLG_H
+#define TRACK_RECORD_DLG_H
 
 #include "DialogProc.h"
 #include "DirectoryList.h"
@@ -36,3 +37,5 @@ public:
     TrackRecordRow** rows;             // the listed tracks (FreeRows)
     int rowCount;                             // row count
 };
+
+#endif

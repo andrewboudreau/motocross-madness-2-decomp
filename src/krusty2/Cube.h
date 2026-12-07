@@ -1,5 +1,3 @@
-#pragma once
-
 // Cube.h -- types of D:\aardvark\VC\krusty2\cube.cpp (__FILE__ literal at
 // 0x0056888c, xrefs 0x0043d4ff and 0x0043d55c in 0x0043d460, lines 0x2c3 and
 // 0x2c8).
@@ -21,6 +19,8 @@
 //
 // A Cube is six faces (0xf8 bytes each) of up to sixteen textures read from
 // a stream. Names below are provisional (tier 3).
+#ifndef CUBE_H
+#define CUBE_H
 
 #include "BaseObject.h"
 #include "MatrixUtil.h"
@@ -85,3 +85,5 @@ public:
     int alignmentBase;                          // alignment base
     ManagedTextureGroup* textureGroup;          // Load's group; textures are not managed without one
 };
+
+#endif

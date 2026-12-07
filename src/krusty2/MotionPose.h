@@ -1,6 +1,6 @@
 // Pose records used by D3DIMSoultreeMotnctrl.cpp.
-#ifndef KRUSTY2_MOTION_MOTIONPOSE_H
-#define KRUSTY2_MOTION_MOTIONPOSE_H
+#ifndef MOTION_POSE_H
+#define MOTION_POSE_H
 
 #include "Math3D.h"
 

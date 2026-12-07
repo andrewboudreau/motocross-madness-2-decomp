@@ -1,4 +1,5 @@
-#pragma once
+#ifndef PRO_CIRCUIT_PROCS_H
+#define PRO_CIRCUIT_PROCS_H
 
 #include "DialogProc.h"
 #include "MatrixUtil.h"
@@ -209,3 +210,5 @@ public:
     ChoiceDlg* deleteRunningChoice;           // delete confirmation (running careers)
     ChoiceDlg* deleteFinishedChoice;          // delete confirmation (finished careers)
 };
+
+#endif

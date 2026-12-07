@@ -1,5 +1,3 @@
-#pragma once
-
 // First promoted class reconstruction for MCM2.
 //
 // Confirmed by retail MSVC RTTI:
@@ -9,6 +7,9 @@
 // Confirmed layout:
 //   +0x00 vptr
 //   +0x04 32-bit reference-count-like field
+#ifndef BASE_OBJECT_H
+#define BASE_OBJECT_H
+
 class BaseObject {
 public:
     BaseObject();
@@ -21,3 +22,5 @@ public:
 protected:
     int refCount; // offset/width confirmed; original member name unknown
 };
+
+#endif

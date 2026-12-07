@@ -15,8 +15,8 @@
 //
 // Semantics are tier 2/3; names other than field_0xNN / UnknownVirtualSlotN are tier 3
 // and justified in the .cpp.
-#ifndef BROADPHASE_QUADTREE_H
-#define BROADPHASE_QUADTREE_H
+#ifndef QUADTREE_H
+#define QUADTREE_H
 
 #include "CollisionObject.h"   // QuadTreeObject (canonical)
 

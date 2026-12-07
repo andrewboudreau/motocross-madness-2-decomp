@@ -1,6 +1,6 @@
 // SteeringControl.h -- layout of the SteeringControl helper (SteeringControl.cpp).
-#ifndef KRUSTY2_MOTION_STEERINGCONTROL_H
-#define KRUSTY2_MOTION_STEERINGCONTROL_H
+#ifndef STEERING_CONTROL_H
+#define STEERING_CONTROL_H
 
 // No RTTI and no vptr; the only __FILE__ reference is the constructor (line 0x17).
 class SteeringControl {

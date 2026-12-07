@@ -1,11 +1,11 @@
-#pragma once
-
 // GameUiHelpers.cpp (provisional name): the six cdecl helpers at
 // 0x0047b670..0x0047bb20, after gameui.cpp's vcall thunks (0x0047b66f) and
 // before GhostMod.cpp (0x0047bb20). No literal __FILE__, RTTI or source
 // reference reaches the range; the ownership tier is 3. The same functions
 // are also declared where their callers live (RaceStatus.h, EcoSystem.h,
 // DeviceSetup.h).
+#ifndef GAME_UI_HELPERS_H
+#define GAME_UI_HELPERS_H
 
 #include "MatrixUtil.h"
 
@@ -37,3 +37,5 @@ int ReadIniInt(const char* section, const char* key, int defaultValue,
                           const char* file);
 void WriteIniString(const char* section, const char* key, const char* value,
                            const char* file);
+
+#endif

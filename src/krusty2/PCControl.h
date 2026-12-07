@@ -1,4 +1,5 @@
-#pragma once
+#ifndef PC_CONTROL_H
+#define PC_CONTROL_H
 
 #include "ControlInterface.h"
 
@@ -25,3 +26,5 @@ public:
 
     int devicesAcquired;                       // acquired; 1 initially
 };
+
+#endif

@@ -1,7 +1,8 @@
-#pragma once
-
 // The kinds gameui.cpp's senders store in DialogEvent+0x08 (DialogProc.h) (named after the
 // sender; kinds 3, 9, 11, 12 and 14-17 are left numeric).
+#ifndef DIALOG_EVENT_KIND_H
+#define DIALOG_EVENT_KIND_H
+
 enum DialogEventKind {
     kDialogCommand = 1,          // a button or check box was clicked (+0x04 names it)
     kDialogListSelect = 2,       // UIListBox slot 66: a row was clicked
@@ -17,3 +18,5 @@ enum DialogEventKind {
 
 // Kept out of DialogProc.h: declaring it there changes VC6's register
 // choice in BikeRace::CreateRacers (0x00419970).
+
+#endif

@@ -1,4 +1,5 @@
-#pragma once
+#ifndef KEYBOARD_DEVICE_H
+#define KEYBOARD_DEVICE_H
 
 #include "ContainerList.h"
 #include "ControlInterface.h"
@@ -35,3 +36,5 @@ protected:
     ContainerList<ControlBinding*> axisBindings[6];
     int modifierState;             // current modifier state
 };
+
+#endif

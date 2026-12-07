@@ -1,4 +1,5 @@
-#pragma once
+#ifndef RACE_SOUND_H
+#define RACE_SOUND_H
 
 #include "GameObject.h"
 #include "MatrixUtil.h"
@@ -188,3 +189,5 @@ public:
     float applauseClock;                      // seconds since applause01/02
     float stuntApplauseClock;                 // seconds since 0x004e57d0's applause
 };
+
+#endif

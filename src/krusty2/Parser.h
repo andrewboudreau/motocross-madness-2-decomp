@@ -1,4 +1,5 @@
-#pragma once
+#ifndef PARSER_H
+#define PARSER_H
 
 #include <windows.h>
 
@@ -44,3 +45,5 @@ public:
     int pairCount;                    // pairs parsed
     ParserList pairs;
 };
+
+#endif

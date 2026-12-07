@@ -1,4 +1,5 @@
-#pragma once
+#ifndef BASE_QUARRY_EVENT_H
+#define BASE_QUARRY_EVENT_H
 
 #include "GameObject.h"
 
@@ -114,3 +115,5 @@ public:
     AuralScape* auralScape;
     int auralScapeListener;                           // AuralScape listener
 };
+
+#endif

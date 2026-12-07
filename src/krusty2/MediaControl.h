@@ -1,5 +1,3 @@
-#pragma once
-
 // MediaControl.h -- RTTI .?AVMediaControl@@ (vtable 0x005551c0): MediaControl
 // : GameObject : BaseObject, single non-virtual at mdisp 0 (tier 1). It
 // overrides slots 0 (deleting destructor 0x004a2470), 4..7, 10, 16, 17 and 18.
@@ -19,6 +17,8 @@
 // (0x005560f0) (tier 1 by value). The interface method indices below follow
 // the amstream.h / mmstream.h layouts; the interfaces are declared here by
 // slot because the VC98 headers predate them.
+#ifndef MEDIA_CONTROL_H
+#define MEDIA_CONTROL_H
 
 #include "GameObject.h"
 #include "Guid.h"
@@ -151,3 +151,5 @@ public:
     UIDialog* doneOwner;
     unsigned char resumeAfterPause : 1;       // bit 0: was running when slot 16 paused it
 };
+
+#endif

@@ -1,4 +1,5 @@
-#pragma once
+#ifndef VEHICLE_CAMERA_H
+#define VEHICLE_CAMERA_H
 
 #include "FollowCamera.h"
 #include "VehicleCore.h"
@@ -114,3 +115,5 @@ public:
     Vector3 cachedTargetHeading;         // slot 33's value
     Vector3 cachedTargetPoint;           // TargetPoint's value
 };
+
+#endif

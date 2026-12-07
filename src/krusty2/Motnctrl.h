@@ -1,7 +1,7 @@
 // Motnctrl.h -- the types of Motnctrl.cpp (the motion cache and its file readers), shared by
 // src/krusty2/Motnctrl.cpp and the motion samples in samples/physics/motion.
-#ifndef KRUSTY2_MOTION_MOTNCTRL_H
-#define KRUSTY2_MOTION_MOTNCTRL_H
+#ifndef MOTNCTRL_H
+#define MOTNCTRL_H
 
 #include "Math3D.h"
 #include "D3DIMSoultreeCharacter.h"

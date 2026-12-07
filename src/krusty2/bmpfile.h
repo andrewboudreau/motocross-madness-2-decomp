@@ -1,5 +1,3 @@
-#pragma once
-
 // bmpfile.cpp (literal __FILE__ "D:\aardvark\VC\krusty2\bmpfile.cpp",
 // 0x00568290): cdecl helpers that read and write uncompressed .bmp files.
 // The record (0x4bc bytes: DebugMalloc'd at line 35) holds the file header,
@@ -7,6 +5,8 @@
 // offsets and the values 0x4245f0 stores ("BM", 0x28, 0x436) agree with the
 // Windows BITMAPFILEHEADER / BITMAPINFOHEADER / RGBQUAD layout, an inference
 // the names below follow. Function names are provisional.
+#ifndef BMPFILE_H
+#define BMPFILE_H
 
 #pragma pack(push, 2)
 // BITMAPFILEHEADER-shaped (14 bytes).
@@ -54,3 +54,5 @@ void FreeBitmap(BitmapFile* bitmap);
 // 256-entry RGB palette.
 void DescribeBitmap8(BitmapFile* bitmap, void* bits, unsigned char (*palette)[3], int width,
                      int height);
+
+#endif

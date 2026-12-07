@@ -1,4 +1,5 @@
-#pragma once
+#ifndef GEAR_RATIOS_H
+#define GEAR_RATIOS_H
 
 #include "MatrixUtil.h"
 
@@ -92,3 +93,5 @@ public:
     float throttleRiseRate;                   // ctor riseRate
     float throttleFallRate;                   // ctor fallRate; off the throttle it falls by dt * it * 0.6 (0.2 while shifting)
 };
+
+#endif

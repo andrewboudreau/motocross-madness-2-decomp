@@ -1,5 +1,3 @@
-#pragma once
-
 // D3D-style matrix and vector types and the free matrix helpers at
 // 0x004a13e0-0x004a18db. No source string attributes these functions (the
 // nearest references are Lzw.cpp before and MorphBastardModifier.cpp after),
@@ -8,6 +6,8 @@
 // ProjectionMatrix, ViewMatrix, RotateZMatrix, MatrixMult); that is outside
 // context for the names, not proof. Retail's projection takes an aspect ratio
 // and its MatrixMult takes both matrices by value, unlike the SDK.
+#ifndef MATRIX_UTIL_H
+#define MATRIX_UTIL_H
 
 // 4x4 float matrix (D3DMATRIX layout, m[row][column]) with D3DMATRIX's
 // D3D_OVERLOADS members. Both matter to codegen: the empty user-declared
@@ -72,3 +72,5 @@ Matrix4 MatrixInverse(Matrix4 m);
 // operand pair).
 void ProjectPoints(void* target, const void* source, const Matrix4* matrix, int count,
                    int targetStride, int sourceStride);
+
+#endif

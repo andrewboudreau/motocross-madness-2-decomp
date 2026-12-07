@@ -1,4 +1,5 @@
-#pragma once
+#ifndef PALETTE8_H
+#define PALETTE8_H
 
 #include "BaseObject.h"
 
@@ -36,3 +37,5 @@ public:
     int firstEntry;                           // first entry; 10 keeps the system colours
     int entryCount;                           // number of entries
 };
+
+#endif

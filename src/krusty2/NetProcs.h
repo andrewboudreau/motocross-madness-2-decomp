@@ -1,4 +1,5 @@
-#pragma once
+#ifndef NET_PROCS_H
+#define NET_PROCS_H
 
 #include "DialogProc.h"
 
@@ -76,3 +77,5 @@ public:
     PlayerRemovedDlg() : UIDialog(1, "messbox2.dtm") {} // inline (KrustyUI 0x00499b20)
     void HandleEvent(DialogEvent* event);
 };
+
+#endif

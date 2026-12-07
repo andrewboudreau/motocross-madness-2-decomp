@@ -1,4 +1,5 @@
-#pragma once
+#ifndef TEXT_SERVICE_H
+#define TEXT_SERVICE_H
 
 #include "OverlayRect.h"
 #include "Rectangle2D.h"
@@ -78,3 +79,5 @@ public:
     Rectangle2D bounds;                       // (x, y)-(x + width, y + height) from the constructor
     TLVertex vertices[24 * 6];                // LayoutText fills and returns them
 };
+
+#endif

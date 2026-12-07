@@ -1,9 +1,10 @@
-#pragma once
-
 // 36-byte display-mode record. Tables of these sit at +0x10 of the display
 // object, with the current index at +0x0c: Camera 0x0042e550 reads the
 // current mode's size through RenderTarget+0x04, and Game slot 8 prints
 // "%d x %d %d bit" from the object at Game+0x0c.
+#ifndef DISPLAY_MODE_H
+#define DISPLAY_MODE_H
+
 struct DisplayMode {
     int width;
     int height;
@@ -15,3 +16,5 @@ struct DisplayMode {
     int textureMemory;        // PCGame slot 31 copies it to Display textureMemory (+0x58)
     int nonLocalTextureMemory; // +0x20 and this to nonLocalTextureMemory (+0x5c)
 };
+
+#endif

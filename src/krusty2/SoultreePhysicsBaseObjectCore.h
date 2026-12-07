@@ -2,8 +2,8 @@
 // forces in fixed sub-steps, keeps the body's ground contact points and its
 // collision object, bounces it off what it hits, puts it to sleep when it comes
 // to rest and runs the effects attached to it.
-#ifndef SOULTREE_PHYSICS_BASE_OBJECT_H_CORE
-#define SOULTREE_PHYSICS_BASE_OBJECT_H_CORE
+#ifndef SOULTREE_PHYSICS_BASE_OBJECT_CORE_H
+#define SOULTREE_PHYSICS_BASE_OBJECT_CORE_H
 
 #include "Vec3.h"
 #include "Matrix4.h"

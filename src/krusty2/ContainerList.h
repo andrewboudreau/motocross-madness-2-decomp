@@ -1,4 +1,5 @@
-#pragma once
+#ifndef CONTAINER_LIST_H
+#define CONTAINER_LIST_H
 
 #include <string.h>
 
@@ -137,3 +138,5 @@ public:
     int m_capacity;
     unsigned char m_allocated : 1;
 };
+
+#endif

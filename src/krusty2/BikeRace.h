@@ -4,7 +4,8 @@
 // replay recorder: the network messages and replay records, the Tag event's
 // ball, KrustyUI's bike records, the AI's debug lines and the recorder's
 // callback. The BikeRace class itself is in BikeRaceCore.h.
-#pragma once
+#ifndef BIKE_RACE_H
+#define BIKE_RACE_H
 
 #include <float.h>
 
@@ -263,3 +264,5 @@ int RecorderCallback(int kind, void* data, int flag, int recorderId, int* keep, 
                      int* milliseconds);
 // Sorts `keys` in descending order, moving `values` along with them.
 void SortDescending(int* keys, int* values, int count);
+
+#endif

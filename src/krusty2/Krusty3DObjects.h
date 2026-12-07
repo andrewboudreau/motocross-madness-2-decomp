@@ -1,5 +1,3 @@
-#pragma once
-
 // Krusty3DObjects.h -- reconstruction of part of
 // D:\aardvark\VC\krusty2\Krusty3DObjects.cpp (literal __FILE__ at
 // 0x0056c98c). Evidence, extent and the per-function table are in
@@ -15,6 +13,8 @@
 // src/krusty2/QuarryEvent.h keeps QuarryStuntEvent.cpp's own partial
 // view of VisualCue (it reads the cue's +0x48/+0x4c as floats); the two
 // headers are never included together.
+#ifndef KRUSTY3D_OBJECTS_H
+#define KRUSTY3D_OBJECTS_H
 
 #include "TrackGameGlobal.h"
 #include "ArcadeObject.h"
@@ -171,3 +171,5 @@ public:
     float cameraDistance;  // slot 10: Length(position - camera eyePosition) when the frame is re-sized
     int isResizePending;  // slot 10 recomputes sizeFactor when set (then clears it); ctor 0
 };
+
+#endif

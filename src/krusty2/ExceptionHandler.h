@@ -1,5 +1,3 @@
-#pragma once
-
 // The crash reporter at 0x0045ff80..0x00460acb (no __FILE__, no RTTI). Its
 // literals ("errorlog.txt", "Error creating exception report", the
 // "a Control-C".."a Microsoft C++ Exception" table, " - file date is ")
@@ -8,6 +6,9 @@
 // function; the file name is borrowed from it (it also fits the link-order
 // bracket EventManager.cpp .. FollowCam.cpp). The names are that listing's,
 // which makes them external context, not retail evidence.
+#ifndef EXCEPTION_HANDLER_H
+#define EXCEPTION_HANDLER_H
+
 #include <windows.h>
 
 // The __except filter of the program's thread wrappers
@@ -22,3 +23,5 @@ void PrintTime(char* output, FILETIME TimeToPrint);
 void RecordSystemInformation(HANDLE LogFile);
 const char* GetExceptionDescription(DWORD ExceptionCode);
 char* GetFilePart(char* source);
+
+#endif

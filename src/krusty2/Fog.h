@@ -1,5 +1,3 @@
-#pragma once
-
 // Fog.h -- the fog objects of the quarry sky. Confirmed (tier 1): RTTI
 // .?AVFog@@ (COL 0x0055c058, vtable 0x005526dc), .?AVFogOff@@ (COL
 // 0x0055c0a8, vtable 0x0055274c) and .?AVFogOn@@ (COL 0x0055c0f8, vtable
@@ -15,6 +13,8 @@
 // the Fog draws a full-screen backdrop and sets the device fog for the
 // scenery, FogOff restores the camera range and turns the fog off, and FogOn
 // redraws through its Fog.
+#ifndef FOG_H
+#define FOG_H
 
 #include "GameObject.h"
 
@@ -72,3 +72,5 @@ public:
 
     Fog* fog;                                 // the Fog it redraws
 };
+
+#endif

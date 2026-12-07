@@ -1,4 +1,5 @@
-#pragma once
+#ifndef QUANTIZE_H
+#define QUANTIZE_H
 
 #include "BaseObject.h"
 
@@ -32,3 +33,5 @@ public:
     unsigned char indexFrom565[0x10000]; // 565 colour -> palette index
     unsigned char field_0x18710[0x400];  // allocation is 0x18b10 bytes; not touched here
 };
+
+#endif

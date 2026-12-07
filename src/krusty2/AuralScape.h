@@ -1,5 +1,3 @@
-#pragma once
-
 // AuralScape.h -- the reconstructed D:\aardvark\VC\krusty2\AuralScape.cpp
 // (literal __FILE__ at 0x005667e8, lines 130 and 717). Code
 // 0x00401a30..0x00403d4b, between Arrow.cpp and BackgroundImage.cpp; see
@@ -13,6 +11,8 @@
 // SoundInterface in SoundInterface.h. Allocation sizes: SoundEmitter 0x1a4
 // and SoultreeSoundEmitter 0x1ac (SceneManager.cpp). Member and method names
 // are provisional (tier 3); DirectSound roles follow the interface slots.
+#ifndef AURAL_SCAPE_H
+#define AURAL_SCAPE_H
 
 #include "GameObject.h"
 #include "MatrixUtil.h"
@@ -154,3 +154,5 @@ public:
 // listener: 0 inside `minDistance`, -2500 at `maxDistance` and beyond.
 void VolumeForDistance(Vector3* listener, Vector3* position, float distance, float minDistance,
                            float maxDistance, long* volume, long* pan);
+
+#endif

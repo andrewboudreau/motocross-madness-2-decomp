@@ -3,8 +3,8 @@
 // A shadow cast by a light. Its casters are rendered into a small texture
 // from the light's point of view, and its receivers (soultree models and the
 // terrain) draw that texture over themselves.
-#ifndef SHADOW_PROJECTEDSHADOW_H
-#define SHADOW_PROJECTEDSHADOW_H
+#ifndef PROJECTED_SHADOW_H
+#define PROJECTED_SHADOW_H
 
 #include "TrackGameGlobal.h"
 #include "core/GameObject.h"

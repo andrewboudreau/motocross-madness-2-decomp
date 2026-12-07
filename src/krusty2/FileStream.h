@@ -1,4 +1,5 @@
-#pragma once
+#ifndef FILE_STREAM_H
+#define FILE_STREAM_H
 
 #include <stdio.h>
 
@@ -94,3 +95,5 @@ public:
     ResourceManager* archives;         // the archives (constructor argument)
     int sliceOffset;                          // start offset in the inner stream
 };
+
+#endif

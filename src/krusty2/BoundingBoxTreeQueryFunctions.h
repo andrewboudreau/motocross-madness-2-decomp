@@ -1,7 +1,8 @@
-#pragma once
-
 // Query entry points, shared without importing the query TU's
 // inline arithmetic helpers or per-TU vector constants into collision callers.
+#ifndef BOUNDING_BOX_TREE_QUERY_FUNCTIONS_H
+#define BOUNDING_BOX_TREE_QUERY_FUNCTIONS_H
+
 struct QueryTreeNode;
 struct Vec3;
 struct Matrix4;
@@ -36,3 +37,5 @@ void Vec3TransformPoint(Vec3* out, Vec3 v, const Matrix4* m);
 
 int SegmentTreeQueryWithVertices(const Vec3* ends, QueryTreeNode* node, const Matrix4* xf,
                                  Vec3* vertices);
+
+#endif

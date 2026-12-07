@@ -10,8 +10,8 @@
 //    28 0x00446bf0, 29 0x00446c30, 30 0x00446f40.  Slot 8 is ShadowReceiver's 0x00447780.
 //  * ProjectedShadow::AddReceiver (0x004daba0) is called from Attach 0x004468b0 with this.
 // Member names are tier 3 with the evidence on each declaration.
-#ifndef SHADOW_D3DIMSOULTREESHADOW_H
-#define SHADOW_D3DIMSOULTREESHADOW_H
+#ifndef D3DIM_SOULTREE_SHADOW_H
+#define D3DIM_SOULTREE_SHADOW_H
 
 #include "ProjectedShadow.h"
 

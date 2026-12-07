@@ -1,4 +1,5 @@
-#pragma once
+#ifndef DEBUG_OVERLAY_H
+#define DEBUG_OVERLAY_H
 
 #include "GameObject.h"
 
@@ -90,3 +91,5 @@ public:
     PCTextureMap* fontTexture;                // font texture
     int drawTime;                             // ReadClock() ticks slot 14 took; Game slot 8: "[this overlay %d]"
 };
+
+#endif

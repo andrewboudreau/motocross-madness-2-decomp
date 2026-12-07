@@ -1,9 +1,9 @@
-#pragma once
-
 // Parameterblocks.cpp (D:\aardvark\VC\krusty2\Parameterblocks.cpp): an
 // INI-style reader. A file holds `[section]` headers followed by lines of
 // `key=value` or comma-separated rows; ';' starts a comment line. Names are
 // provisional (tier 3); behaviour and layout come from 0x004b6f30..0x004b8465.
+#ifndef PARAMETERBLOCKS_H
+#define PARAMETERBLOCKS_H
 
 #include "Tokenizer.h"
 
@@ -85,3 +85,5 @@ public:
     int valueCount;                           // value count
     ParameterValue rowValues[16];
 };
+
+#endif

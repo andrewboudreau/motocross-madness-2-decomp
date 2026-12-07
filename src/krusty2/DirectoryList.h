@@ -1,9 +1,9 @@
-#pragma once
-
 // Reconstruction of D:\aardvark\VC\krusty2\dirlist.cpp (literal __FILE__ at
 // 0x00569204; code 0x00449e60..0x0044b09f). Evidence and the per-function
 // table are in docs/DIRLIST.md. Field roles follow the Win32 calls that fill
 // them; method names are provisional.
+#ifndef DIRECTORY_LIST_H
+#define DIRECTORY_LIST_H
 
 // One logical drive: its root ("%c:\\"), GetDriveTypeA's
 // result and, for fixed (3) and CD-ROM (5) drives, GetVolumeInformationA's
@@ -98,3 +98,5 @@ public:
     char firstDirectory[0x104];                            // listed first
     char secondDirectory[0x104];                           // merged into the first
 };
+
+#endif

@@ -1,5 +1,3 @@
-#pragma once
-
 // ArcadeObject.h -- the reconstructed D:\aardvark\VC\krusty2\ArcadeObject.cpp
 // (literal __FILE__ at 0x00566644, xrefs 0x00401338..0x00401646; code
 // 0x00401260..0x00401944, after AgeManager.cpp and before Arrow.cpp).
@@ -10,6 +8,8 @@
 // (deleting destructor 0x004012e0), slot 10 (0x00401800) and slot 14
 // (0x00401920). 0x00401940 (slot 3) is BaseObject::GetRefCount, emitted here.
 // Member and method names are provisional (tier 3).
+#ifndef ARCADE_OBJECT_H
+#define ARCADE_OBJECT_H
 
 #include "GameObject.h"
 #include "MatrixUtil.h"
@@ -77,3 +77,5 @@ public:
     float spinAngle;                          // spin angle
     float spinSpeed;                          // spin speed (radians)
 };
+
+#endif

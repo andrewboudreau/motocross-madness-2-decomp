@@ -1,9 +1,10 @@
-#pragma once
-
 // RTTI: Point2D (no bases; vtable 0x00556f78, one slot: the deleting
 // destructor 0x004d28d0, which calls 0x004d2910). 0xc bytes: two floats.
 // The out-of-line methods sit at 0x004d28b0..0x004d2936 (Point2D.cpp).
 // Names are provisional.
+#ifndef RECTANGLE2D_H
+#define RECTANGLE2D_H
+
 class Point2D {
 public:
     Point2D(float x, float y);
@@ -47,3 +48,5 @@ extern int g_UnknownGlobal57972c;
 extern int g_UnknownGlobal568468;
 extern int g_UnknownGlobal56846c;
 extern int g_UnknownGlobal568470;
+
+#endif

@@ -1,4 +1,5 @@
-#pragma once
+#ifndef DEMO_DLG_H
+#define DEMO_DLG_H
 
 #include "DlgProcs.h"
 
@@ -8,3 +9,5 @@
 // 0x00550e18 (0x00419329). Kept apart from DlgProcs.h only because an inline
 // body there changes the code of another file's function (see DlgProcs.h).
 inline DemoDlg::DemoDlg() : UIDialog(1, "credits.dtm") {}
+
+#endif

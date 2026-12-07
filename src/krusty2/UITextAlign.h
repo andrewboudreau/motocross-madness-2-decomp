@@ -1,8 +1,8 @@
-#pragma once
-
 // UIControl::SetTextAlign values, for the dialog procedures that pass them.
 // Kept out of GameUi.h (the API's header) for the same reason as
 // UIControlType.h. The names are the reconstruction's (docs/NAMING.md).
+#ifndef UI_TEXT_ALIGN_H
+#define UI_TEXT_ALIGN_H
 
 // UIControl::SetTextAlign (0x00470da0) bits, stored in textAlign (+0xd8).
 // Tier 1: the resource parser (0x0046a920) maps "TextAlignV" "TOP" to 8,
@@ -19,3 +19,5 @@ enum UITextAlign {
     kTextAlignMiddle = 0x10,   // "TextAlignV" default
     kTextAlignBottom = 0x20    // "BOTTOM"
 };
+
+#endif

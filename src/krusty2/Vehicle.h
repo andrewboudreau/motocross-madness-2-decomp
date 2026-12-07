@@ -3,8 +3,8 @@
 // The types the vehicle's code uses beside the class (VehicleCore.h): views of the input
 // map and its devices, of the contacts, wheels and effect emitters it touches, the smoother
 // and the vector helpers.
-#ifndef MCM2_PHYSICS_VEHICLE_H
-#define MCM2_PHYSICS_VEHICLE_H
+#ifndef VEHICLE_H
+#define VEHICLE_H
 
 #include <stddef.h>
 #include "SoultreePhysicsCharacter.h"

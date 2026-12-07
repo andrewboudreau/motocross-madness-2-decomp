@@ -1,4 +1,5 @@
-#pragma once
+#ifndef SCENE_MANAGER_H
+#define SCENE_MANAGER_H
 
 #include <stdio.h>
 
@@ -282,3 +283,5 @@ int FindKeyword(int* out, const char* name, const SceneKeyword* table);
 // Counts the texture by width (256, 128, 64 or 32) in counts[0..3];
 // "PROCEDURAL" textures count as 64.
 int CountTexture(SceneTextureRecord* texture, int* counts);
+
+#endif

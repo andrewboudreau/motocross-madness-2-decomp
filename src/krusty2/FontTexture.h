@@ -1,4 +1,5 @@
-#pragma once
+#ifndef FONT_TEXTURE_H
+#define FONT_TEXTURE_H
 
 #include "EArray.h"
 #include "FontTextureManager.h"
@@ -57,3 +58,5 @@ public:
     EArray<CharacterCell*>* cells;            // cells
     TextureMap* texture;
 };
+
+#endif

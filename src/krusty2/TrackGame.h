@@ -1,4 +1,5 @@
-#pragma once
+#ifndef TRACK_GAME_H
+#define TRACK_GAME_H
 
 #include "CDAudio.h"
 #include "ControlInterface.h"
@@ -560,3 +561,5 @@ public:
 };
 
 extern TrackGame* g_TrackGame;   // the one TrackGame
+
+#endif

@@ -1,4 +1,5 @@
-#pragma once
+#ifndef KRUSTY_BIKE_RECORDS_H
+#define KRUSTY_BIKE_RECORDS_H
 #include "Vec3.h"
 
 // Value records embedded in the canonical KrustyBike class.
@@ -68,3 +69,5 @@ struct KbBikeState {
     float yawError;
     float timer;                         // seconds since the last full message
 };
+
+#endif

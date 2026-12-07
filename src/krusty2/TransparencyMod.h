@@ -1,5 +1,3 @@
-#pragma once
-
 // TransparencyMod.h -- RTTI .?AVTransparencyMod@@ (COL 0x0055f890, vtable
 // 0x005588c4, 28 slots): TransparencyMod : D3DIMSoultreeModifier :
 // GraphicsTest : GameObject : BaseObject, all single non-virtual at mdisp 0
@@ -16,6 +14,8 @@
 // isTransparent into appliedState. Each surface gets the alpha byte in its
 // vertex colours when isTransparent is set, opaque colours
 // otherwise, and the object's materials get the matching alpha flag.
+#ifndef TRANSPARENCY_MOD_H
+#define TRANSPARENCY_MOD_H
 
 #include "D3DIMSoultreeModifier.h"
 
@@ -31,3 +31,5 @@ public:
     unsigned char alpha;                       // 0x80 by default; ArcadeObject 0x00401310 stores its `alpha`
     unsigned char surfacesDrawn;               // surfaces drawn since isTransparent changed
 };
+
+#endif

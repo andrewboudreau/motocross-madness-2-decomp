@@ -1,4 +1,5 @@
-#pragma once
+#ifndef VIDEO_CARD_H
+#define VIDEO_CARD_H
 
 #include "DisplayMode.h"
 
@@ -68,3 +69,5 @@ public:
 // 0x0052d120 (cdecl qsort comparator): orders modes by depth, height,
 // width, bufferCount, then refresh rate.
 int CompareDisplayModes(const void* first, const void* second);
+
+#endif

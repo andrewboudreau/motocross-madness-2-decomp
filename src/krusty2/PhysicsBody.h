@@ -3,8 +3,8 @@
 // The physics bodies. PhysicsBody holds what every body has: mass, inertia,
 // velocities, the force and torque accumulators and the scene node it moves.
 // PhysicsRigidBody integrates them as a rigid body.
-#ifndef MCM2_PHYSICS_RIGIDBODY_PHYSICSBODY_H
-#define MCM2_PHYSICS_RIGIDBODY_PHYSICSBODY_H
+#ifndef PHYSICS_BODY_H
+#define PHYSICS_BODY_H
 
 // Math3D.h is left to the .cpp files: its constant vectors would clash with the
 // set that wrecker.cpp, which includes this header through Wrecker.h, defines

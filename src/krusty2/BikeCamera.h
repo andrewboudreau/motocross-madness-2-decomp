@@ -1,4 +1,5 @@
-#pragma once
+#ifndef BIKE_CAMERA_H
+#define BIKE_CAMERA_H
 
 #include "VehicleCamera.h"
 
@@ -29,3 +30,5 @@ public:
 
     Bike* bike; // the followed bike
 };
+
+#endif

@@ -1,4 +1,5 @@
-#pragma once
+#ifndef SOUND_INTERFACE_H
+#define SOUND_INTERFACE_H
 
 #include "ContainerList.h"
 #include "Guid.h"
@@ -214,3 +215,5 @@ public:
     SoundGroup* eaxProbeGroup;
     Sound* eaxProbeSound;                      // EAX probe sound
 };
+
+#endif

@@ -1,4 +1,5 @@
-#pragma once
+#ifndef KRUSTY_UI_H
+#define KRUSTY_UI_H
 
 #include "GameObject.h"
 #include "KrustyVCRHeader.h"
@@ -128,3 +129,5 @@ public:
     // TrackGame+0x2d70 for a ghost race.
     KrustyVCRHeader ghostHeader;
 };
+
+#endif

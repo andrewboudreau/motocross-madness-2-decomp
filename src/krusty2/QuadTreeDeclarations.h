@@ -1,5 +1,5 @@
-#ifndef QUADTREE_DECLARATIONS_H
-#define QUADTREE_DECLARATIONS_H
+#ifndef QUAD_TREE_DECLARATIONS_H
+#define QUAD_TREE_DECLARATIONS_H
 class QuadTreeObject;
 class BlockAllocator;
 class QuadTreeNode;

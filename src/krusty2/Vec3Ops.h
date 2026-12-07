@@ -1,5 +1,3 @@
-#pragma once
-
 // Vec3Ops.h -- the free Vec3 operators, shared by Math3D.h and the terrain code, which
 // does not include Math3D.h (its per-unit constants would add $E initializers that
 // Terrain.cpp does not have).
@@ -10,6 +8,9 @@
 // fdiv s; three fmul), which stock d3dvec.inl does not.  Each body calls the constructor
 // directly, one inline level below the call site (Terrain::CastSegment's prologue keeps
 // it inlined, as retail does).
+#ifndef VEC3_OPS_H
+#define VEC3_OPS_H
+
 #include "Vec3.h"
 
 inline Vec3 operator-(const Vec3& v) { return Vec3(-v.x, -v.y, -v.z); }
@@ -22,3 +23,5 @@ inline Vec3 operator/(const Vec3& v, float s)
     float inv = 1.0f / s;
     return Vec3(inv * v.x, inv * v.y, inv * v.z);
 }
+
+#endif

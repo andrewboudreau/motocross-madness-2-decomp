@@ -1,4 +1,5 @@
-#pragma once
+#ifndef GRAPHICS_STATE_H
+#define GRAPHICS_STATE_H
 
 #include "Guid.h"
 
@@ -17,3 +18,5 @@ extern DirectDrawSurface* g_SharedMipTextureSurfaces[10];
 extern DirectDrawSurface* g_SharedTextureSurfaces[10];
 extern PCVideoCard* g_Displays[4];
 extern int g_DisplayCount;
+
+#endif

@@ -1,5 +1,3 @@
-#pragma once
-
 // SoultreeMaterial.cpp (literal __FILE__ "D:\aardvark\VC\krusty2\SoultreeMaterial.cpp",
 // 0x005740d8): a scene material that loads its texture and sets the render
 // target's blend and texture-stage states.
@@ -11,6 +9,8 @@
 // SoulTreePhysics.cpp's first function (0x00500220). The material keys come
 // from the parser's literals ("TextureMap", "MappingType", "SourceBlend", ...).
 // Field and member names are provisional; offsets are decoded.
+#ifndef SOULTREE_MATERIAL_H
+#define SOULTREE_MATERIAL_H
 
 #include "GameObject.h"
 #include "ManagedTexture.h"
@@ -65,3 +65,5 @@ public:
     int texelRatio;                           // float bits: the largest edge/UV ratio over the texture height
                                               // (D3DIMSoulTree 0x00440810); SelectLod scales the texture size by it
 };
+
+#endif

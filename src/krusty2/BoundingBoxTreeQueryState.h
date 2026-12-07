@@ -1,4 +1,5 @@
-#pragma once
+#ifndef BOUNDING_BOX_TREE_QUERY_STATE_H
+#define BOUNDING_BOX_TREE_QUERY_STATE_H
 
 #include "Vec3.h"
 
@@ -14,3 +15,5 @@ struct QueryHit {
 // Shared query state; the existing definitions remain in BoundingBoxTreeQuery.cpp.
 extern int g_CollisionScratchCount;
 extern QueryHit* g_CollisionBoxResult;    // 0x00579058, mutable hit-record pointer
+
+#endif

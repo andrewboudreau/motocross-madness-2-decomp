@@ -1,4 +1,5 @@
-#pragma once
+#ifndef JOYSTICK_DEVICE_H
+#define JOYSTICK_DEVICE_H
 
 #include "ContainerList.h"
 #include "ControlInterface.h"
@@ -58,3 +59,5 @@ protected:
     ContainerList<ControlBinding*> axisBindings[6]; // bindings per axis
     unsigned char directionFlipped : 1;  // "JoyDirectionFlipped" setting
 };
+
+#endif

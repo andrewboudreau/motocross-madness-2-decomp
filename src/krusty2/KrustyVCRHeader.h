@@ -1,4 +1,5 @@
-#pragma once
+#ifndef KRUSTY_VCR_HEADER_H
+#define KRUSTY_VCR_HEADER_H
 
 #include "RaceSettings.h"
 
@@ -32,3 +33,5 @@ struct KrustyVCRHeader {
     int racerCount;                           // racers recorded (the loader)
     KrustyVcrRacerRecord racers[11];          // SetRacer 0x0049c070 / GetRacer 0x0049c1e0; the menus show racers[0]'s name, engine size and four-stroke flag
 };
+
+#endif

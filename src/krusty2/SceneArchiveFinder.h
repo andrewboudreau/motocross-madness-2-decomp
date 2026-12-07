@@ -1,4 +1,5 @@
-#pragma once
+#ifndef SCENE_ARCHIVE_FINDER_H
+#define SCENE_ARCHIVE_FINDER_H
 
 class FileStream;
 
@@ -40,3 +41,5 @@ public:
     int sceneNamed;                           // 0 when SelectScene read "NO NAME"
     int waypointRaceCount;                    // SceneInfo "NumberOfWaypointRaces"
 };
+
+#endif

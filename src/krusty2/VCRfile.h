@@ -1,4 +1,5 @@
-#pragma once
+#ifndef VCR_FILE_H
+#define VCR_FILE_H
 
 #include <stdio.h>
 
@@ -45,3 +46,5 @@ public:
     int memory;
     FILE* files[2];
 };
+
+#endif

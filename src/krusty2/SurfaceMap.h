@@ -1,4 +1,5 @@
-#pragma once
+#ifndef SURFACE_MAP_H
+#define SURFACE_MAP_H
 
 #include "BaseObject.h"
 
@@ -30,3 +31,5 @@ public:
     // The observed SurfaceMap methods do not read or initialize this tail.
     unsigned char field_0x50[0x70 - 0x50];
 };
+
+#endif

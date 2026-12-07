@@ -1,4 +1,5 @@
-#pragma once
+#ifndef PIXTRANS_H
+#define PIXTRANS_H
 
 #include "RenderInterfaces.h"
 
@@ -192,3 +193,5 @@ int ConvertPixels(void* destination, void* source, int width, int height, int de
                           ColorMapper* palette, int alphaThreshold, unsigned int key);
 int AverageColor(void* bits, int width, int height, int stride, int format,
                           ColorMapper* palette);
+
+#endif

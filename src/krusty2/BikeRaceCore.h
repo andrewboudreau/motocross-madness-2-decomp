@@ -1,6 +1,7 @@
-#pragma once
-
 // Complete canonical BikeRace declaration; helper classes remain in BikeRace.h.
+#ifndef BIKE_RACE_CORE_H
+#define BIKE_RACE_CORE_H
+
 #include "GraphicsTest.h"
 #include "BikeRaceNode.h"
 
@@ -185,3 +186,5 @@ public:
     unsigned char isRecording;                // recording (0x00420650)
     unsigned char drawChildren;               // 1 by the constructor, toggled by control 6 (slot 22): slot 14 runs GameObject's draw only when set
 };
+
+#endif

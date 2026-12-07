@@ -1,4 +1,5 @@
-#pragma once
+#ifndef TRACK_H
+#define TRACK_H
 
 #include "MatrixUtil.h"
 #include "Vec3.h"
@@ -107,3 +108,5 @@ public:
 void FormatMinutesSeconds(char* text, float seconds);
 // Formats a lap time as "m:ss.ss", or "--:--.--" when unset.
 void FormatLapTime(char* text, float seconds);
+
+#endif

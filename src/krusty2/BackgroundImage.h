@@ -1,4 +1,5 @@
-#pragma once
+#ifndef BACKGROUND_IMAGE_H
+#define BACKGROUND_IMAGE_H
 
 #include "GameObject.h"
 #include "PCRenderTarget.h"
@@ -76,3 +77,5 @@ public:
     DirectDrawSurface* heldDcSurface; // surface whose DC is held
     void* heldDc;                          // the DC
 };
+
+#endif

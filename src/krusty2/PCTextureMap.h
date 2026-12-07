@@ -1,4 +1,5 @@
-#pragma once
+#ifndef PC_TEXTURE_MAP_H
+#define PC_TEXTURE_MAP_H
 
 #include "MemTag.h"
 #include "RenderInterfaces.h"
@@ -90,3 +91,5 @@ public:
     void* texturePalette;                      // palette for 8-bit textures
     VfwDecompressor* videoDecoder;
 };
+
+#endif

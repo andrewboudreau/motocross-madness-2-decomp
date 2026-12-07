@@ -1,4 +1,5 @@
-#pragma once
+#ifndef QUARRY_EVENT_H
+#define QUARRY_EVENT_H
 
 #include "GameObject.h"
 #include "MatrixUtil.h"
@@ -51,3 +52,5 @@ public:
     DropTextOverlay* finishText;              // the finish text (string 0x913)
     int finishTextShown;                           // finish text shown
 };
+
+#endif

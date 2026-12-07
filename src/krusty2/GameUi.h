@@ -4,7 +4,8 @@
 // multi-state and radio buttons, drop-down lists, the movie and progress
 // controls, and the animated images and timers they use. gameui.cpp
 // implements them.
-#pragma once
+#ifndef GAME_UI_H
+#define GAME_UI_H
 
 #include "GameObject.h"
 #include "MediaControl.h"
@@ -717,3 +718,5 @@ public:
     int showPercentage;
     int ownsBarTexture;                       // owns barTexture
 };
+
+#endif

@@ -1,4 +1,5 @@
-#pragma once
+#ifndef TEXTURE_LOADER_H
+#define TEXTURE_LOADER_H
 
 class TextureMap;
 class TextureMapManager;
@@ -30,3 +31,5 @@ TextureMap* TerrainLoadTexture(TextureMapManager* manager, const char* name, int
                               Palette8* palette, int flags, int srcBlend, int destBlend,
                               TextureContext* choice, int alphaThreshold,
                               unsigned int key, int addRef, int fromArchive);
+
+#endif

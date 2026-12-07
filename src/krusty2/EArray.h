@@ -1,4 +1,5 @@
-#pragma once
+#ifndef E_ARRAY_H
+#define E_ARRAY_H
 
 #include "DebugAlloc.h"
 
@@ -41,3 +42,5 @@ public:
     unsigned int m_base;
     unsigned int m_count;
 };
+
+#endif

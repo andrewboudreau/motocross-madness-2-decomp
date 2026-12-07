@@ -1,5 +1,3 @@
-#pragma once
-
 // EcoSystem.h -- the reconstructed D:\aardvark\VC\krusty2\EcoSystem.cpp
 // (literal __FILE__ at 0x0056a130, 35 .text xrefs 0x00455ee6..0x0045c509;
 // code 0x00455da0..0x0045c830 between EventManager.cpp's neighbours; the
@@ -11,6 +9,8 @@
 // class has no RTTI; its 0x210-byte layout comes from the constructor
 // 0x00455de0 and the loaders. Member names are provisional (tier 3) unless
 // a literal names them ("NumberOfLOD", "MeanHeight", ...).
+#ifndef ECO_SYSTEM_H
+#define ECO_SYSTEM_H
 
 #include <stdio.h>
 #include <float.h>
@@ -278,3 +278,5 @@ void FreeBitmap(BitmapFile* bitmap);
 TgaFile* LoadFile(const char* path, TgaFile* into, int resources);
 void FreeFile(TgaFile* tga);
 int IsFormat4444Or8888(int format);
+
+#endif

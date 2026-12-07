@@ -1,4 +1,5 @@
-#pragma once
+#ifndef PC_RENDER_TARGET_H
+#define PC_RENDER_TARGET_H
 
 #include "Guid.h"
 #include "RenderInterfaces.h"
@@ -85,3 +86,5 @@ public:
     DDPixelFormat* zbufferFormats;  // EnumZBufferFormats results (DebugRealloc'd; freed by the destructor)
     CachedRenderState renderStates[300]; // SetRenderState cache (slot 8)
 };
+
+#endif

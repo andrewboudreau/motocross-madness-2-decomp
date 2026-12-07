@@ -1,4 +1,5 @@
-#pragma once
+#ifndef RACE_STATUS_H
+#define RACE_STATUS_H
 
 #include "RaceView.h"
 
@@ -71,3 +72,5 @@ int UpdateLapRace(RaceStatusNode** list, Track* track, float frameTime, RaceGate
 // has finished, and orders the list.
 int UpdateGateRace(RaceStatusNode** list, RaceGate* firstGate, float frameTime, int lapLimit,
                           int unlimited);
+
+#endif

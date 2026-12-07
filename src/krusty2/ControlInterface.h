@@ -1,4 +1,5 @@
-#pragma once
+#ifndef CONTROL_INTERFACE_H
+#define CONTROL_INTERFACE_H
 
 class InputDevice;
 class KeyboardDevice;
@@ -109,3 +110,5 @@ public:
     ControlMapping* mapping;
     struct DirectInput7* directInput;
 };
+
+#endif

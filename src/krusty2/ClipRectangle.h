@@ -1,5 +1,3 @@
-#pragma once
-
 // An axis-aligned clip rectangle in the x/y plane with an outcode
 // (Cohen-Sutherland) segment clipper and a polygon clipper that walks the
 // rectangle's corners when the polygon wraps around it. No RTTI, vtable or
@@ -9,6 +7,8 @@
 // (0x00509b0d, 0x00509e86), both through the pointer at 0x0056852c, which is
 // initialised to the static instance at 0x00579730. The class, member and
 // file names are provisional.
+#ifndef CLIP_RECTANGLE_H
+#define CLIP_RECTANGLE_H
 
 // A plain x/y/z point: retail constructs the corner array without a vector
 // constructor iterator, so the element type has no constructor.
@@ -47,3 +47,5 @@ public:
 };
 
 extern ClipRectangle* g_clipRectangle;  // 0x0056852c = &0x00579730
+
+#endif

@@ -1,4 +1,5 @@
-#pragma once
+#ifndef TEXTURE_MAP_H
+#define TEXTURE_MAP_H
 
 #include <stdio.h>
 
@@ -77,3 +78,5 @@ public:
     int mapFlags;                             // bit 0: a ManagedTexture
     int halvings;                             // the format choice's halvings (slot 5)
 };
+
+#endif

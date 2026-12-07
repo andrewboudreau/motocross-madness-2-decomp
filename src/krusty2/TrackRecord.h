@@ -1,7 +1,7 @@
-#pragma once
-
 // TrackRecord.cpp (literal __FILE__ "D:\aardvark\VC\krusty2\TrackRecord.cpp",
 // 0x0057536c). Names are provisional (docs/TRACKRECORD.md).
+#ifndef TRACK_RECORD_H
+#define TRACK_RECORD_H
 
 class DirectoryList;
 
@@ -40,3 +40,5 @@ public:
     int recordCount;                          // record count
     int series;                               // the file's first word; RecordHighScoreTable's Write passes GetSelectedSeries()
 };
+
+#endif

@@ -1,8 +1,9 @@
-#pragma once
-
 // Shared value type: retail helpers read x/y/z at +0/+4/+8 and return its
 // 12 bytes through a hidden result pointer. The name remains provisional.
 // Math3D.h supplies the free operators and per-unit constants separately.
+#ifndef VEC3_H
+#define VEC3_H
+
 struct Vec3 {
     float x, y, z;
 
@@ -20,3 +21,5 @@ struct Vec3 {
     Vec3& operator*=(float s) { x *= s; y *= s; z *= s; return *this; }
     Vec3& operator/=(float s) { x /= s; y /= s; z /= s; return *this; }
 };
+
+#endif

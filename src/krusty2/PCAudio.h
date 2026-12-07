@@ -1,4 +1,5 @@
-#pragma once
+#ifndef PC_AUDIO_H
+#define PC_AUDIO_H
 
 #include <windows.h>
 
@@ -284,3 +285,5 @@ public:
     ContainerList<Sound*> queuedSounds;
     ContainerList<Sound*> loadedSounds;
 };
+
+#endif

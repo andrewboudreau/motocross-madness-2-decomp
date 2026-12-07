@@ -1,4 +1,5 @@
-#pragma once
+#ifndef SHADOW_CAMERA_H
+#define SHADOW_CAMERA_H
 
 #include "PCCamera.h"
 
@@ -17,3 +18,5 @@ public:
     virtual int OnInputEvent(int value);
     virtual int OnControlRelease(ControlEvent* event, InputButtonState* entry);
 };
+
+#endif

@@ -8,8 +8,8 @@
 // passes the collision quadtree) stays stack-balanced. Slot 0 is defined in
 // Quadtree.cpp; slot 1 is the inline body below. Declared on its own so the
 // soultree headers can name the base without the collision declarations.
-#ifndef BROADPHASE_QUADTREE_OBJECT_H
-#define BROADPHASE_QUADTREE_OBJECT_H
+#ifndef QUAD_TREE_OBJECT_H
+#define QUAD_TREE_OBJECT_H
 
 class QuadTree;               // Quadtree.h
 
