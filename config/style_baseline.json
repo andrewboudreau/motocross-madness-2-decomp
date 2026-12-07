@@ -250,7 +250,7 @@
     "src/krusty2/VfwDeco.h": {"addr-comment": 2, "offset-comment": 1, "placeholder-name": 4},
     "src/krusty2/VideoCard.cpp": {"placeholder-name": 4},
     "src/krusty2/VideoCard.h": {"placeholder-name": 7},
-    "src/krusty2/VisibilityClipper.h": {"addr-comment": 4, "offset-comment": 1, "placeholder-name": 1},
+    "src/krusty2/VisibilityClipper.h": {"placeholder-name": 1},
     "src/krusty2/VisibilityQuadTree.cpp": {"placeholder-name": 5},
     "src/krusty2/VisibilityQuadTree.h": {"placeholder-name": 2},
     "src/krusty2/bikerace.cpp": {"placeholder-name": 2, "reinterpret-cast": 37},

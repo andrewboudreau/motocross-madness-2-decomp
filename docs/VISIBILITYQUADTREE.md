@@ -57,6 +57,12 @@ the address of a `.bss` object no method reads fields from
 guess: that object is the second empty static (its initializer `0x0052f080`
 is a bare return), a VisibilityClipper. The class has no constructor, so the
 source's VisibilityClipper static does not reproduce that initializer.
+Every caller loads ecx from the pointer and the methods are thiscall;
+CullQuad keeps ecx intact to pass it on to CullPolygon. The methods lie
+between that initializer and the Math3D.h vector initializers (`0x0052fdc0`), so
+they are this unit's (strong inference from the code range). TestBox's matrix
+is camera+0xec; its seventh argument is never read, but its callers pass an
+address there (`lea` at `0x00443d74` and `0x004822f2`), so it is a pointer.
 
 ### VisibilityClipPoint
 
