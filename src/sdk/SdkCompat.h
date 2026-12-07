@@ -42,6 +42,13 @@
 #define MB_SYSTEMMODAL 0x00001000L
 #define IDCANCEL 2
 #endif
+// winuser.h defines these two only for Windows 98 and NT 4 targets
+// (_WIN32_WINDOWS above 0x0400 or _WIN32_WINNT from 0x0400), so they stand
+// aside only where it has defined them.
+#ifndef SPI_GETSHOWIMEUI
+#define SPI_GETSHOWIMEUI 110
+#define SPI_SETSHOWIMEUI 111
+#endif
 
 // winreg.h
 #ifndef _WINREG_

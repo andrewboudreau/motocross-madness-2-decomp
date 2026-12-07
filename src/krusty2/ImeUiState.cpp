@@ -6,11 +6,7 @@
 // activated; both only when the IME library is loaded.
 #include <windows.h>
 
-// winuser.h defines these only for Windows 98 and NT 4 targets.
-#ifndef SPI_GETSHOWIMEUI
-#define SPI_GETSHOWIMEUI 0x006E
-#define SPI_SETSHOWIMEUI 0x006F
-#endif
+#include "SdkCompat.h"
 
 static BOOL g_savedShowImeUi;
 static int g_showImeUiSaved;
