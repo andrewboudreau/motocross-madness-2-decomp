@@ -404,7 +404,7 @@ Diagnosed: R 50, S 92, not yet 19.
 | VA | function | score | size | diagnosis | reason | search record |
 |---|---|---:|---:|---|---|---|
 | `0x004fb8c0` | SoultreeObject::SetMatrixIn | 0.990 | 1096 | R | scheduling only: 4 of 293 instructions differ with registers and frame offsets masked, each basic block holding the same instructions in another order | [SOULTREE.md#setmatrixin](SOULTREE.md#setmatrixin) |
-| `0x004fd340` | SoultreeObject::Scale | 0.937 | 630 | S | x87 operand order: the products of the two local matrices read their factors the other way round (ours `fld [esp + 0x54]; fmul [esp + 0x2c]`, retail `fld [esp + 0x2c]; fmul [esp + 0x54]`, at +0x33, +0x5e, +0x8a and +0xb6), and one row's sum adds its second and third products the other way round (+0x166..+0x174): the 10 operands that read other values than retail's; the rest is frame slots (14 of 175 instructions differ, none once frame offsets are masked) | [SOULTREE.md#scale](SOULTREE.md#scale) |
+| `0x004fd340` | SoultreeObject::Scale | 0.937 | 630 | S | x87 operand order: the products of the two local matrices read their factors the other way round (ours `fld [esp + 0x54]; fmul [esp + 0x2c]`, retail `fld [esp + 0x2c]; fmul [esp + 0x54]`, at +0x33, +0x5e, +0x8a and +0xb6), and the sum stored at +0x187 adds its second and third products the other way round (+0x166..+0x174): the 10 operands that read other values than retail's; the rest is frame slots (14 of 175 instructions differ, none once frame offsets are masked) | [SOULTREE.md#scale](SOULTREE.md#scale) |
 
 ## SoulTreePhysics.cpp
 
@@ -427,7 +427,7 @@ Diagnosed: R 50, S 92, not yet 19.
 | VA | function | score | size | diagnosis | reason | search record |
 |---|---|---:|---:|---|---|---|
 | `0x00508bc0` | TerrainShadow::IsShadowVisible | 0.979 | 3087 | S | x87 operand order: five cross products multiply in the other operand order (+0xd7, +0xe3, +0xfd, +0x565, +0x573) and the mode 2 sums add in the other order (+0x207, +0x217); retail also forms the look vector's address once (`add eax, 0x17c` +0xacd, then [eax + 8]/[eax + 4]/[eax]) where ours reads each component through the full offset (+0x184/+0x180/+0x17c), which the doc ties to a scale helper taking const TerrainShadowVec& | [TERRAINSHADOW.md#isshadowvisible](TERRAINSHADOW.md#isshadowvisible) |
-| `0x00509aa0` | TerrainShadow::BuildShadowVertices | 0.990 | 1788 | S | operand order: the three-way AND of the local table's words reads them in another order (ours `t[edx] & t[ecx]` tested against `t[eax]`, retail `t[ecx] & t[eax]` against `t[edx]`, the same three indices, +0x31e..+0x32c) and one product takes its two differences the other way round (+0x3a6..+0x3b2): the 7 operands that read other values than retail's; the rest is registers and frame slots (7 of 518 instructions differ, none once both are masked) | [TERRAINSHADOW.md#buildshadowvertices](TERRAINSHADOW.md#buildshadowvertices) |
+| `0x00509aa0` | TerrainShadow::BuildShadowVertices | 0.990 | 1788 | S | operand order: the trivial-reject test ANDs outcodes[c0] & outcodes[c1] and tests outcodes[c2] in ours, where retail ANDs outcodes[c1] & outcodes[c2] and tests outcodes[c0] (+0x31e..+0x32c), and one product takes its two differences the other way round (+0x3a6..+0x3b2): the 7 operands that read other values than retail's; the rest is registers and frame slots (7 of 518 instructions differ, none once both are masked) | [TERRAINSHADOW.md#buildshadowvertices](TERRAINSHADOW.md#buildshadowvertices) |
 
 ## TextService.cpp
 
