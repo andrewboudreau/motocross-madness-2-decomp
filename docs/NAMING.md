@@ -3391,7 +3391,7 @@ tools/static_check.py passes.
 | `UnknownRecorderOwner` | `RecorderVCRFileView` -> `VCRFile` | 2 | VCRInterface+0xac: the worker calls VCRFile methods on it and +0x23c is VCRFile memory (Recorder.h) |
 | `UnknownRecorderThread` | `RecorderWorkerThread` | 2 | 0x004e6f80 is the _beginthreadex start routine of VCRInterface 0x004e7a90 (docs/RECORDER.md worker thread) |
 | `UnknownRegionStep` | `CacheRegionWalkStep` | 2 | CacheTexture.cpp: {region, index} step of CacheTexture::ReserveRegions 0x0050f9b0's depth-first walk |
-| `UnknownRenderStateEntry` | `CachedRenderState` | 2 | PCRenderTarget.h: {state, value} of the 300-entry SetRenderState cache at +0x264 (PCRenderTarget.cpp:279 compares value) |
+| `UnknownRenderStateEntry` | `CachedRenderState` | 2 | PCRenderTarget.h: {state, value} of the 300-entry SetRenderState cache at +0x264 (PCRenderTarget.cpp:275 compares value) |
 | `UnknownRenderStatePair` | `TextureRenderState` | 2 | TextureMap.h: {state, value} pairs at +0x48 applied through RenderTarget::SetRenderState (ManagedTexture.cpp:130, PCTexMap.cpp:299) |
 | `UnknownReplayTapeHeader` | `ReplayTapeHeader` -> `KrustyVCRHeader` | 2 | "VCRtape.dat" header, 0xeb0 bytes, RaceSettings at +0x34 |
 | `UnknownScoreBoard` | `EventKbScoreBoardView` | 2 | EventBikeRaceView+0xbc; ShowValue 0x0048d1e0 is BonusObjectManager::ShowValue (Krusty3DObjects.h) |

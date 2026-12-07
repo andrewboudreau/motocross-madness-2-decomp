@@ -1,3 +1,8 @@
+// PCRenderTarget.cpp
+//
+// The PC render target: creating the device and reading its caps, the render
+// state cache, clears, primitive draws with their counters, the texture
+// memory probe and screenshots.
 #include <windows.h>
 #include <stdio.h>
 #include <string.h>
@@ -205,9 +210,8 @@ int PCRenderTarget::SetViewport(void* viewport)
 
 // Resets the primitive counters and clears `rect`, else the
 // current camera's viewport, else the whole target. Flags 0 clear the Z
-// buffer, plus the target in wireframe or when clearTarget is set. The shared
-// `failed` exit and the left/right/top/bottom store order give retail's
-// layout (three Clear calls, two of them sharing one result test).
+// buffer, plus the target in wireframe or when clearTarget is set.
+//! codegen: the shared `failed` exit and the left, right, top, bottom store order -> RENDER_TARGET.md#pcrendertarget
 int PCRenderTarget::Clear(const CameraRect* rect, int flags)
 {
     verticesDrawn = 0;
@@ -385,8 +389,8 @@ int PCRenderTarget::MeasureTextureMemory(int* value)
     return 1;
 }
 
-// DrawIndexedPrimitive, counting vertices of the two lit formats
-// (+0x38) and points (+0x3c), lines (+0x40) and triangles (+0x44) by type.
+// DrawIndexedPrimitive, counting the vertices of the two lit formats and
+// the points, lines and triangles by type.
 int PCRenderTarget::DrawIndexedPrimitive(int type, int vertexFormat, int vertices, int vertexCount,
                                           int indices, int indexCount, int flags)
 {
