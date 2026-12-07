@@ -16,10 +16,10 @@
 #include "TrackGame.h"
 #include "InputModifier.h"
 #include "DIKeyCodes.h"
+#include "SdkCompat.h"
 
 #define TARGET() ((PCRenderTarget*)renderContext)
 #define VIEWPORT(i) (TARGET()->currentCamera->viewport[i])
-#define VER_PLATFORM_WIN32_NT 2   // winbase.h (OSVERSIONINFO dwPlatformId)
 
 Fog::Fog(int flags)
     : GameObject(flags)
