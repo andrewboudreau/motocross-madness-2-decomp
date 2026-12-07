@@ -1,4 +1,6 @@
-// Writable zero-filled DWORD at 0x00689f14. The complete initializer at
-// 0x00500c50 reads it into the instance phase, increments it, and resets it
-// after five. The name and original translation-unit ownership are provisional.
+// SoultreeState.cpp
+//
+// The phase the next physics body takes: InitializePhysics gives each body the
+// count, 0 to 5 in turn, so that the bodies probe their shadows in different
+// frames of six.
 int g_SoultreeInstanceCounter;
