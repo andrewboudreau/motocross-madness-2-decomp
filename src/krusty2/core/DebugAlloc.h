@@ -1,25 +1,26 @@
-// DebugAlloc.h -- the retail debug allocator entry points (all cdecl).  One shared set of
-// declarations; the addresses are the call targets (tier 1), the names are tier 3.
+// DebugAlloc.h
+//
+// The debug allocator's entry points for the core headers: krusty2's
+// DebugAlloc.h declares the same ones and DebugCalloc.
 #ifndef DEBUG_ALLOC_H
 #define DEBUG_ALLOC_H
 
-// malloc(size, file, line) with category accounting; the plain-array sibling of
-// operator new (same name as src/krusty2/DebugAlloc.h).
+// Like malloc, with the caller's file and line; the plain-array sibling of
+// operator new.
 void* DebugMalloc(unsigned int size, const char* file, int line);
 
-// free(ptr, file, line) with category accounting; the target of every explicit
-// (pointer, __FILE__, __LINE__) free.
+// Like free, with the caller's file and line; every explicit free that
+// names a file and line comes here.
 void DebugFree(void* p, const char* file, int line);
 
-// operator new(size, __FILE__, __LINE__).  The (size, file, line) push order
-// is confirmed at 0x0043a344.
+// The operator new that takes the caller's file and line.
 void* operator new(unsigned int size, const char* file, int line);
 
-// The matching placement delete; only the compiler-generated unwind funclets
-// of `new(__FILE__, __LINE__)` expressions call it.
+// The matching placement delete; only the compiler-generated unwind code
+// of a file-and-line `new` whose constructor throws calls it.
 void operator delete(void* p, const char* file, int line);
 
-// realloc(ptr, size, __FILE__, __LINE__).
+// Like realloc, with the caller's file and line.
 void* DebugRealloc(void* p, unsigned int size, const char* file, int line);
 
 #endif

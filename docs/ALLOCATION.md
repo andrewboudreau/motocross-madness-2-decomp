@@ -160,7 +160,19 @@ takes the explicit `(pointer, file, line)` calls. Source writes those as
 binds `?DebugFree@@YAXPAXPBDH@Z` to `0x004a2e60`; bindings keep
 `??3@YAXPAXPBDH@Z` only for the compiler-emitted funclet references, bound to
 `0x004a3060` (all 501 funclet calls in `0x005495f8..0x0054f168` go there). The file name is ours (the
-unit has no `__FILE__` literal); the extent is tier 2.
+unit has no `__FILE__` literal); the extent and the class layout are tier 2.
+
+Push `0x004a2d00` and Pop `0x004a2d90` are thiscall with one stack argument
+(`ret 4`), and the eax result of Push is what the caller later passes to
+Pop (tier 1). Callers bracket allocations with them and a category name
+("Terrain", "Collision", ...): for example Terrain's destructor
+`0x005079f0`, SoultreePhysicsBaseObject slot 2 and CollisionCharacter's
+constructor `0x004318d0`. The class and method names are tier 3.
+
+The entry points' targets and argument order are decoded from retail call
+sites; operator new's (size, file, line) push order is confirmed at
+`0x0043a344`. Their line arguments are the original `__LINE__` values, so
+callers pass the retail line number as a literal.
 
 ### Application accounting probes
 
