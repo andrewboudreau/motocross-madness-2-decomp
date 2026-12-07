@@ -1,10 +1,12 @@
-// Complete explicit-output call views of the retail vector operators.
-// The names and this reconstruction grouping are provisional, not recovered
-// retail exports or translation-unit ownership. See docs/VECTOR_CALLS.md.
+// VectorCalls.cpp
+//
+// The out-of-line vector operators and dot product, with the result through
+// an explicit output pointer, for the callers that call them rather than
+// expand them.
 #include "Vec3.h"
 
-// 0x00421cb0, 69 bytes. The temporary also preserves overlapping input/output
-// behavior: each component is computed before the corresponding output copy.
+// *out = a + b. Each component is computed before it is copied out, so out may
+// be a or b.
 Vec3* Vec3AddCall(Vec3* out, const Vec3* a, const Vec3* b)
 {
     Vec3 value(a->x + b->x, a->y + b->y, a->z + b->z);
@@ -12,7 +14,7 @@ Vec3* Vec3AddCall(Vec3* out, const Vec3* a, const Vec3* b)
     return out;
 }
 
-// 0x00421d00, 69 bytes; cdecl, explicit output followed by both input pointers.
+// *out = a - b.
 Vec3* Vec3SubtractCall(Vec3* out, const Vec3* a, const Vec3* b)
 {
     Vec3 value(a->x - b->x, a->y - b->y, a->z - b->z);
@@ -20,8 +22,8 @@ Vec3* Vec3SubtractCall(Vec3* out, const Vec3* a, const Vec3* b)
     return out;
 }
 
-// 0x005015b0, 69 bytes. Each scalar product is rounded into the local vector
-// before its bits are copied to the output, matching the out-of-line operator.
+// *out = v * s. Each product is rounded into the local vector before it is
+// copied out.
 Vec3* Vec3ScaleCall(Vec3* out, const Vec3* v, float s)
 {
     Vec3 value(s * v->x, s * v->y, s * v->z);
@@ -29,9 +31,9 @@ Vec3* Vec3ScaleCall(Vec3* out, const Vec3* v, float s)
     return out;
 }
 
-// 0x0040ae30, 29 bytes. Retail sums the y and x products, then adds z.
-// Parentheses preserve that grouping under VC6 /O2 without rounding the
-// intermediate x87 result to a float. Math3D.h's inline DotProduct is separate.
+// a . b: the x and y products summed, then z. Math3D.h's inline DotProduct
+// sums in another order.
+//! codegen: the x and y products bracketed -> VECTOR_CALLS.md#explicit-output-vector-providers
 float Vec3DotCall(const Vec3* a, const Vec3* b)
 {
     return a->z * b->z + (a->x * b->x + a->y * b->y);
