@@ -104,23 +104,5 @@ none. Its admission and the later vector-provider integration preserved all
 prior strict matches; both near-miss comparisons reported zero drops. The
 current composition is in [GAME_BUILD.md](GAME_BUILD.md#current-state).
 
-## AdvanceMotion 0x004a6bb0: the smoothstep form
-
-AdvanceMotion is exact. Retail keeps the smoothstep input on the FPU stack
-(`fld st0`, then `fmul st1` twice) after a memory-homed clamp; the comment at
-`SmoothStep` in `src/krusty2/Motnctrl.cpp` explains why. Every plain
-float spelling reloads the input for each multiply. Every double-typed use
-keeps it on the stack through the clamp as well: a double parameter,
-`double d = x`, a `(double)` cast, a `const float&` read into a double, a
-pointer or reference helper, and long double. Only a float copy through a
-double expression that VC6 folds away reproduces retail:
-`float t = (float)(x * 1.0);`, or `(float)(x + 0.0)`.
-
-## RotatePose 0x004a7dc0: forms tried (2026-11-28)
-
-Still 476/523. Retail puts all three return temporaries (two Vec3Normalize,
-one cross product) at frame 0x64; the candidate shares the Vec3Normalize
-temporaries with `axisX` at frame 0 and schedules the fld of `position.x`
-earlier. A pointer API `Vec3* Vec3Normalize(Vec3*, const Vec3*)` (bound to
-0x005087b0 for the trial) gives 448 with one named out local, 111 with two,
-476 with two bare blocks, 448 with the local at the top; it was not kept.
+The status, the source shapes and the forms tried of each function, among them
+SmoothStep's float copy and RotatePose's forms, are in [MOTNCTRL.md](MOTNCTRL.md).

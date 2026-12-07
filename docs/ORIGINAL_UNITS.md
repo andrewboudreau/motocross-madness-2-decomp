@@ -263,9 +263,9 @@ sets and [UNATTRIBUTED.md](UNATTRIBUTED.md) the gap rows.
 - **Motnctrl.cpp** (confirmed): xrefs from `0x004a5659` (the MotionManager
   initializer, line 9) to `0x004a9a87` (FreeMotion, line `0x5a7`), the line
   numbers rising with the address; bracket MorphBastardModifier.cpp
-  `0x004a5447` .. MSZoneInterface.cpp `0x004aa36c`. A function that pushes
-  the string carries `// owner: Motnctrl.cpp (__FILE__ 0x56e034)`; one that
-  lies between them without the string carries `// owner: bracket only`.
+  `0x004a5447` .. MSZoneInterface.cpp `0x004aa36c`. The functions that use
+  `__FILE__` push the string; the others lie between them
+  ([MOTNCTRL.md](MOTNCTRL.md)).
 - **NormalDistribution.cpp, Nulls.cpp** (confirmed). NormalDistribution.cpp:
   string `0x0056ece4`, xrefs `0x004affcb` (the constructor's DebugMalloc,
   line `0x11`) and `0x004b0059` (the destructor's debug free, line `0x1e`);

@@ -207,7 +207,7 @@
     "src/krusty2/MorphBastardModifierCore.h": {"addr-comment": 9, "offset-comment": 2, "pragma-once": 1, "include-guard": 1},
     "src/krusty2/Motion.h": {"addr-comment": 2, "offset-comment": 2, "include-guard": 1},
     "src/krusty2/MotionPose.h": {"offset-comment": 2, "include-guard": 1},
-    "src/krusty2/Motnctrl.cpp": {"addr-comment": 64, "offset-comment": 27, "status-comment": 48, "placeholder-name": 24, "reinterpret-cast": 7},
+    "src/krusty2/Motnctrl.cpp": {"placeholder-name": 24, "reinterpret-cast": 7},
     "src/krusty2/Motnctrl.h": {"addr-comment": 1, "offset-comment": 1, "placeholder-name": 3, "include-guard": 1},
     "src/krusty2/MouseDevice.cpp": {"brace-same-line": 4},
     "src/krusty2/MouseDevice.h": {"addr-comment": 2, "offset-comment": 1, "pragma-once": 1, "include-guard": 1},

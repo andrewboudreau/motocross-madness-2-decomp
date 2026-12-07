@@ -1,23 +1,9 @@
-// Motnctrl.cpp -- reconstruction of D:\aardvark\VC\krusty2\Motnctrl.cpp (motion control: the global
-// motion manager, the .VUE/.MOT motion loaders and Character's motion playback).
+// Motnctrl.cpp
 //
-// The retail __FILE__ string 'D:\aardvark\VC\krusty2\Motnctrl.cpp' is at 0x0056e034; its xrefs run
-// from 0x004a5659 (the manager initialiser, line 9) to 0x004a9a87 (FreeMotion, line 0x5a7) with the
-// line numbers rising with the address.  Character's shape comes from
-// src/krusty2/D3DIMSoultreeCharacter.h, which is included, not redeclared.  See
-// docs/ORIGINAL_UNITS.md for the evidence summary.
-//
-// The unit is 0x004a5630..0x004a9a9f: the manager initialiser (.CRT$XCU 192, line 9) first, the
-// Math3D.h vector set (.CRT$XCU 188-191, 0x004a8940..0x004a8a7b, globals 0x00685120..0x00685158)
-// mid-file and FreeMotion (line 0x5a7) last.  Functions are in retail order and strict exact
-// with all relocations resolved (Motnctrl.bindings.json) unless marked `Not exact`: the text
-// .VUE loader 0x004a5e40, slot 7 0x004a70c0 and its helper RotatePose 0x004a7dc0.  Slot 7's
-// other helper PoseRotation 0x004a7fd0, the out-of-line ClampFloat
-// 0x004a8440 and the CharacterPose constructor 0x004a8930 (the implicit inline constructor, which
-// VC6 emits out of line where pose temporaries lose the inline budget; 15 retail calls, all in
-// this unit) are exact.
-// The three phase samplers 0x004a8bf0 (exact), 0x004a8c50 and 0x004a9050 (not exact) round with
-// the inline-asm fistp helper.
+// Motion control: the motion manager, which loads each .VUE or .MOT motion once
+// and shares it between characters, and the character's motion playback. A
+// character plays its motion frame by frame and blends from one motion into the
+// next, or is posed at a phase of one, two or four motions.
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
@@ -25,17 +11,15 @@
 #include <math.h>
 #include "Math3D.h"
 #include "D3DIMSoultreeCharacter.h"
-#include "MotionPose.h"   // Math3D.h: the four per-TU Vec3 initialisers (.CRT$XCU 188-191)
+#include "MotionPose.h"
 #include "Motnctrl.h"
 #include "FloatToIntFistp.h"
 
-extern "C" char* _strupr(char*);   // 0x00535d3d
+extern "C" char* _strupr(char*);
 
-// owner: Motnctrl.cpp (__FILE__ 0x56e034)
-// $E initialiser at 0x004a5640 (jmp thunk 0x004a5630): line 9, result stored at 0x0068512c.
+// The one motion manager; every character loads its motions through it.
 MotionManager* g_pMotionManager = new(__FILE__, 9) MotionManager();
 
-// owner: bracket only (qsort callback of 0x004a6b10)
 // Orders pose records by descending node index.
 int ComparePoses(const void* a, const void* b)
 {
@@ -46,7 +30,6 @@ int ComparePoses(const void* a, const void* b)
     return pa->nodeIndex < pb->nodeIndex;
 }
 
-// owner: bracket only (between the manager initialiser and the manager methods)
 // Advances a looping motion's frame cursor by the whole frames in *time and keeps the
 // remainder in *time.  Returns 0 when the cursor wrapped past the last frame.
 int AdvanceLooping(Motion* motion, MotionPoseList** cursor, float* time)
@@ -65,7 +48,6 @@ int AdvanceLooping(Motion* motion, MotionPoseList** cursor, float* time)
     return 1;
 }
 
-// owner: bracket only
 // Non-looping variant; also returns the two frames to blend and the blend weight.
 // At the end of the motion it stops on the last frame (weight 1) and returns 0.
 int AdvanceClamped(Motion* motion, MotionPoseList** cursor, MotionPoseList** from, MotionPoseList** to,
@@ -88,7 +70,6 @@ int AdvanceClamped(Motion* motion, MotionPoseList** cursor, MotionPoseList** fro
     return 1;
 }
 
-// owner: Motnctrl.cpp (__FILE__ 0x56e034): the class's Release/Load reference it
 MotionManager::MotionManager()
 {
     count = 0;
@@ -99,7 +80,6 @@ MotionManager::MotionManager()
     keepLoaded = 0;
 }
 
-// owner: Motnctrl.cpp (__FILE__ 0x56e034, line 0x12a)
 // Drops one reference; the last one frees the motion and removes it from the table.
 void MotionManager::Release(Motion* motion)
 {
@@ -120,7 +100,6 @@ void MotionManager::Release(Motion* motion)
     motions = (Motion**)DebugRealloc(motions, count * 4, __FILE__, 0x12a);
 }
 
-// owner: Motnctrl.cpp (__FILE__ 0x56e034, lines 0x159, 0x18c, 0x18e)
 // Returns the motion described by the character's .slt section 'section', loading it
 // (.VUE or .MOT) when no motion of that name is cached.
 Motion* MotionManager::Load(Character* character, const char* section)
@@ -185,9 +164,8 @@ Motion* MotionManager::Load(Character* character, const char* section)
     return 0;
 }
 
-// owner: Motnctrl.cpp (__FILE__ 0x56e034, lines 0x19e, 0x1b2, 0x1b6)
-// Binary .MOT file: frame count, poses per frame, then per pose a node index byte and
-// the two axes and the position (0x24 bytes).
+// Reads a binary .MOT file: the frame count and the poses per frame, then for
+// each pose its node index byte, the two axes and the position.
 int MotionManager::LoadMot(Character* character, const char* path, Motion* motion)
 {
     FileStream* file = new(__FILE__, 0x19e) FileStream(g_ResourceManager);
@@ -219,12 +197,11 @@ int MotionManager::LoadMot(Character* character, const char* path, Motion* motio
     delete file;
     return 1;
 }
-// owner: Motnctrl.cpp (__FILE__ 0x56e034, lines 0x1c9, 0x1ec, 0x1f9, 0x22a)
-// Text .VUE file.  A first pass counts the TRANSFORM lines of the first frame (and those
-// naming a node of this character); the second pass reads one frame per line group, swapping y and z.
-// Not exact (505/1090): retail keeps the file in ebx and poses (sharing the zero constant) in ebp, the
-// candidate swaps ebx/ebp and esi/edi.  poses initialised first and the frame index stored before the
-// count move it from 498; declaration/assignment orders do not change the permutation (targets.json).
+
+// Reads a text .VUE file. A first pass counts the TRANSFORM lines of the first
+// frame (and those naming a node of this character); the second pass reads one
+// frame per line group, swapping y and z.
+//! nonmatching -> MOTNCTRL.md#loadvue
 int MotionManager::LoadVue(Character* character, const char* path, Motion* motion)
 {
     char line[0x100];
@@ -296,7 +273,6 @@ int MotionManager::LoadVue(Character* character, const char* path, Motion* motio
     return 1;
 }
 
-// owner: bracket only (MotionManager method between Motnctrl.cpp xrefs)
 // Case-insensitive name lookup; the second argument is unused.
 Motion* MotionManager::Find(const char* name, int unused)
 {
@@ -307,9 +283,9 @@ Motion* MotionManager::Find(const char* name, int unused)
     return 0;
 }
 
-// owner: Motnctrl.cpp (__FILE__ 0x56e034, line 0x26b)
-// 0x004a62d0 (LoadVUT, tier 3): reads the .VUT node table once: per line a node name, its display
-// name and an optional flag ('T' enables the position).
+// Reads the .VUT node table once. Each line names a node, the name to give it
+// and an optional flag: the motions turn the listed nodes, and move the ones
+// flagged 'T' as well.
 void Character::LoadVut()
 {
     char line[0x100];
@@ -346,8 +322,7 @@ void Character::LoadVut()
     vutLoaded = 1;
 }
 
-// owner: Motnctrl.cpp (__FILE__ 0x56e034, lines 0x29d, 0x2ab)
-// 0x004a6500 (LoadMIR, tier 3): reads the .MIR file of node pairs into the symmetric mirror map.
+// Reads the .MIR file of node pairs into the mirror map, each pair both ways.
 void Character::LoadMir()
 {
     char line[0x100];
@@ -372,7 +347,6 @@ void Character::LoadMir()
     delete file;
 }
 
-// owner: Motnctrl.cpp (__FILE__ 0x56e034, line 0x2d2)
 // Loads the .slt sections "MOTION 1".."MOTION n" through the manager.
 int Character::LoadMotions()
 {
@@ -396,8 +370,6 @@ int Character::LoadMotions()
     return 1;
 }
 
-// owner: bracket only (Character method contiguous with its Motnctrl.cpp methods)
-// 0x004a6780 (ret 8: the argument plus the hidden most-derived flag).
 Character::Character(int flags)
     : GameObject(flags)
 {
@@ -426,15 +398,14 @@ Character::Character(int flags)
     keepMotions = 1;
 }
 
-// owner: bracket only
-// GameObject slot 8's body on the virtual base; the second argument is unused.
+// Passes the render context on to GameObject; the second argument is unused.
 void Character::SetCharacterRenderContext(int renderContext, int unused)
 {
     GameObject::SetRenderContext((void*)renderContext);
 }
 
-// owner: bracket only (Character slot 1, contiguous with the Motnctrl.cpp methods)
-// slot 1 (0x004a6930): reads the "General info" keys, builds the node tables and loads the motions.
+// Reads the "General info" keys of the .slt file, builds the node tables and
+// loads the motions.
 void Character::LoadFromSlt()
 {
     sltFile->SelectSection("General info");
@@ -448,8 +419,7 @@ void Character::LoadFromSlt()
     ApplyRestPose();
 }
 
-// owner: Motnctrl.cpp (__FILE__ 0x56e034, lines 0x337, 0x343)
-// Destructor core 0x004a69d0 (retail passes the GameObject virtual base as 'this').
+// Frees the rest pose and gives the motions back to the manager.
 Character::~Character()
 {
     currentMotion = 0;
@@ -463,8 +433,8 @@ Character::~Character()
     }
 }
 
-// owner: bracket only
-// Stores the current node pose of every frame of 'motion' (slot 3 per frame).
+// Stores the current node pose of every frame of 'motion', one CaptureFramePoses
+// call per frame.
 void Character::CaptureMotion(Motion* motion)
 {
     ApplyRestPose();
@@ -473,7 +443,6 @@ void Character::CaptureMotion(Motion* motion)
         CaptureFramePoses(&motion->frames[i]);
 }
 
-// owner: bracket only
 // Sorts the pose records of every frame of 'motion'.
 void Character::SortMotion(Motion* motion)
 {
@@ -482,7 +451,6 @@ void Character::SortMotion(Motion* motion)
     motion->sorted = 1;
 }
 
-// owner: bracket only
 // Sorts a pose list by descending node index.
 void Character::SortPoseList(void* poseList)
 {
@@ -490,14 +458,12 @@ void Character::SortPoseList(void* poseList)
     qsort(list->poses, list->count, sizeof(CharacterPose), ComparePoses);
 }
 
-// owner: bracket only
 // Looks a motion up by name in the global manager.
 Motion* Character::FindMotion(const char* name, int unused)
 {
     return g_pMotionManager->Find(name, unused);
 }
 
-// owner: bracket only
 // Row of the node called 'name' (case-insensitive), 0xff when there is none.
 unsigned char Character::FindNode(const char* name)
 {
@@ -508,8 +474,7 @@ unsigned char Character::FindNode(const char* name)
     return 0xff;
 }
 
-// owner: bracket only
-// slots 4, 5 and 6 (0x004a6ba0, one body after identical-COMDAT folding): empty in Character.
+// Empty in Character: D3DIMSoultreeCharacter applies the poses to its nodes.
 void Character::ApplyPose(const CharacterPose* pose, const int* rowMask)
 {
 }
@@ -522,8 +487,7 @@ void Character::ApplyFullPose(const CharacterPose* pose, const int* rowMask)
 {
 }
 
-// Inline helper of the playback methods: clamps *value to [low, high].  The out-of-line copy VC6
-// emits for it is 0x004a8440 (exact; PoseRotation calls it once).
+// Clamps *value to [low, high].
 inline void ClampFloat(float low, float high, float* value)
 {
     if (*value < low) {
@@ -534,23 +498,17 @@ inline void ClampFloat(float low, float high, float* value)
         *value = high;
 }
 
-// The cubic ease 3x^2 - 2x^3 of the blend weight.  Retail (0x004a6cd3, and slot 7 at 0x004a7711)
-// loads the memory-homed weight once and keeps a copy on the FPU stack (fld st0; fadd st0,st0;
-// fsubr 3.0f; fmul st1; fmul st1; fstp w; fstp st0).  A float spelling of the ease reloads the
-// weight for every use, and any double-typed use of the weight makes VC6 keep it on the stack
-// through the preceding clamp as well (retail reloads it there).  The float copy made through a
-// double expression that folds away gives both: VC6 drops the `* 1.0` but keeps the conversion
-// nodes, so the copy is a register temporary distinct from the weight in memory.
+// The cubic ease 3x^2 - 2x^3 of a blend weight.
+//! codegen: the float copy through a double expression -> MOTNCTRL.md#smoothstep
 inline float SmoothStep(float x)
 {
     float t = (float)(x * 1.0);
     return (3.0f - (t + t)) * t * t;
 }
 
-// The inlined form of InterpolatePose (0x004a8470) as AdvanceMotion expands it: VC6 inlines the
-// operators of the first term (calling Vec3::Vec3 0x404e60 for their results) and calls the
-// out-of-line copies (0x421d00, 0x5015b0, 0x421cb0, 0x515600) for the rest, which the call views
-// of Math3D.h reproduce.  The three weighted sums at the end are never used.
+// AdvanceMotion's pose blend, the steps of InterpolatePose. The weighted sums at
+// the end are never used.
+//! retail-quirk: the unused weighted sums -> MOTNCTRL.md#blendpose
 inline void BlendPose(CharacterPose* a, CharacterPose* b, CharacterPose* out, float t)
 {
     ClampFloat(0.0f, 1.0f, &t);
@@ -574,12 +532,11 @@ inline void BlendPose(CharacterPose* a, CharacterPose* b, CharacterPose* out, fl
     Vec3AddCall(&blendedPosition, Vec3ScaleCall(&weightedPA, &a->position, s), Vec3ScaleCall(&weightedPB, &b->position, t));
 }
 
-// owner: bracket only (Character method contiguous with its Motnctrl.cpp methods)
-// 0x004a6bb0 (ret 0xc; callers 0x49945f, 0x499627, 0x4997b1, 0x4ead18, 0x4eae78, 0x4eb108):
-// per-frame playback.  Advances the current motion by dt (a finished non-looping motion sets
-// motionStopped and returns 0), then applies every pose of the current frame through slot 4
-// (mirror == 0) or slot 5.  While a blend is active each pose is interpolated from the frame
-// applied last with a smoothstep weight over blendDuration.  Returns the frame number.
+// Per-frame playback. Advances the current motion by dt (a finished motion that
+// does not loop sets motionStopped and returns 0), then applies every pose of the
+// current frame through ApplyPose, or ApplyMirroredPose when mirror is set. While
+// a blend is active each pose is blended from the frame applied last, with a
+// smoothstep weight over blendDuration. Returns the frame number.
 int Character::AdvanceMotion(float dt, int mirror, const int* rowMask)
 {
     if (motionStopped)
@@ -622,26 +579,21 @@ int Character::AdvanceMotion(float dt, int mirror, const int* rowMask)
     return currentFrame->frameIndex;
 }
 
-// Unit vector through the inline Vec3 helpers (DotProduct, operator*).  0x004a7fd0 expands it six
-// times; VC6 calls the out-of-line copies of DotProduct (0x0040ae30), operator* (0x005015b0) and
-// Vec3::Vec3 (0x00404e60) at some of the sites.
-// Retail stores the inverse length to a stack temp before scaling; the named local reproduces it.
-// The squared length through its own inline (DotProduct nested one level deeper) and the scaling in
-// an else block set VC6's inline budget like retail in 0x004a7fd0: in the axisY path DotProduct is
-// called and operator* expanded (calling the constructor) for the first two unit vectors, the outer
-// DotProduct and ClampFloat are expanded; in the axisZ path all of them are called.
-// The called dots go to retail's 0x0040ae30 ((y + x) + z) through Vec3DotCall: DotProduct's own
-// out-of-line COMDAT copy sums (z + y) + x, which rounds differently at 24-bit precision.
+// The dot product, squared length and unit vector of PoseRotation.
+//! codegen: the out-of-line dot product, (y + x) + z -> MOTNCTRL.md#unitvector
 inline float PoseDot(const Vec3& a, const Vec3& b)
 {
     return Vec3DotCall(&a, &b);
 }
 
+//! codegen: one inline level more -> MOTNCTRL.md#unitvector
 inline float PoseLengthSquared(const Vec3& v)
 {
     return PoseDot(v, v);
 }
 
+// A vector of length 1 comes back as it is.
+//! codegen: the named inverse length and the else block -> MOTNCTRL.md#unitvector
 inline Vec3 UnitVector(const Vec3& v)
 {
     float lengthSquared = PoseLengthSquared(v);
@@ -653,22 +605,14 @@ inline Vec3 UnitVector(const Vec3& v)
     }
 }
 
-// 0x0042de90 (BoundingBoxTreeBuild.cpp): rotation of 'angle' radians about (x, y, z), row-vector
-// convention, no translation.
+// Rotation of 'angle' radians about (x, y, z), for row vectors, with no
+// translation (BoundingBoxTreeBuild.cpp).
 void AxisAngleMatrix(Matrix4* m, float x, float y, float z, float angle);
 
 
-// Slot 7's expansions of the pose blend (the same inline that AdvanceMotion, strict exact in
-// src/krusty2/Motnctrl.cpp, expands with the first term's operators inlined).  In slot 7
-// retail calls the out-of-line copies of every operator (0x421d00, 0x5015b0, 0x421cb0, 0x515600),
-// which the plain operators reproduce once the inline budget runs out, and also calls
-// CharacterPose's generated default constructor (0x004a8930, `mov eax,ecx`) for pose temporaries
-// that are never used otherwise: twice in the first expansion and four times in the second.  One
-// inline expanded in both loops always gives counts n and n - 1, so the playback loop and the
-// blend loop use two inlines with the same body and different numbers of unused poses (strong
-// inference from the constructor calls; the local counts themselves are not observable).  Three and
-// five give retail's 2/4 split and the best alignment (aligned instructions 342 -> 675 together with
-// the extrapolation helper below); the earlier single inline with four gave 3/2.
+// AdvanceMotionInterpolated's pose blend in the playback loop, the steps of
+// InterpolatePose. The three poses and the weighted sums are never used.
+//! retail-quirk: the unused poses and weighted sums -> MOTNCTRL.md#blendpose7
 inline void BlendPose7(CharacterPose* a, CharacterPose* b, CharacterPose* out, float t)
 {
     ClampFloat(0.0f, 1.0f, &t);
@@ -687,7 +631,8 @@ inline void BlendPose7(CharacterPose* a, CharacterPose* b, CharacterPose* out, f
     unused = a->position * s + b->position * t;
 }
 
-// The blend loop's copy of BlendPose7 (see above).
+// The blend loop's copy of BlendPose7, with five unused poses.
+//! retail-quirk: the unused poses and weighted sums -> MOTNCTRL.md#blendpose7b
 inline void BlendPose7B(CharacterPose* a, CharacterPose* b, CharacterPose* out, float t)
 {
     ClampFloat(0.0f, 1.0f, &t);
@@ -707,18 +652,15 @@ inline void BlendPose7B(CharacterPose* a, CharacterPose* b, CharacterPose* out, 
 }
 
 
-// 0x004a7dc0, 0x004a7fd0 and 0x004a8470 follow slot 7 in retail order; slot 7 calls them.
+// Pose helpers, defined after AdvanceMotionInterpolated.
 void RotatePose(CharacterPose* src, CharacterPose* dst, Vec3 axis, float angle);
 void PoseRotation(CharacterPose* a, CharacterPose* b, Vec3* axis, float* angle);
 void InterpolatePose(CharacterPose* a, CharacterPose* b, CharacterPose* out, float t);
 
-// Pose b extrapolated past the last frame pair (a, b) by t seconds at fps: the rotation from a to b
-// scaled to the elapsed frames, and (when the node applies translation) the frame delta likewise.
-// As an inline helper of the playback loop VC6 calls PoseRotation, RotatePose, Vec3::Vec3 for the
-// delta and the operator*/operator+ COMDATs in retail's order (one more unused pose here also
-// matches their placement, aligned 705, but that local would be padding).  The blend loop writes
-// the same steps out: retail expands them there with operator- called too, and the helper would be
-// called out of line once the budget is spent.
+// Pose b carried on past the last frame pair (a, b) by t seconds at fps: the
+// rotation from a to b scaled to the elapsed frames and, when the node applies
+// translation, the frame's movement likewise.
+//! codegen: the playback loop's extrapolation as an inline helper -> MOTNCTRL.md#extrapolatepose7
 inline void ExtrapolatePose7(CharacterPose* a, CharacterPose* b, CharacterPose* out, int flag, float t, int fps)
 {
     Vec3 axis;
@@ -726,8 +668,7 @@ inline void ExtrapolatePose7(CharacterPose* a, CharacterPose* b, CharacterPose* 
     PoseRotation(a, b, &axis, &angle);
     float ffps = (float)fps;
     out->hasPose = a->hasPose;
-    // Retail keeps FILD's integer value in x87 for rotation, while the
-    // translation operators below receive the separately rounded float fps.
+    // the rotation takes fps at full precision, the translation ffps
     angle = (double)fps * angle * t;
     out->nodeIndex = a->nodeIndex;
     if (angle != 0.0f) {
@@ -746,25 +687,16 @@ inline void ExtrapolatePose7(CharacterPose* a, CharacterPose* b, CharacterPose* 
 }
 
 
-// owner: bracket only (Character method contiguous with its Motnctrl.cpp methods)
-// 0x004a70c0 (ret 0xc; Character slot 7, inherited by D3DIMSoultreeCharacter): per-frame playback of
-// a non-looping motion with sub-frame interpolation.  The current motion is advanced by AdvanceClamped;
-// every pose is interpolated between the two frames around the cursor (or, past the last frame,
-// extrapolated by the rotation and translation of the last frame pair) and applied through slot 4
-// (mirror == 0) or slot 5.  While a blend is active the blend-from motion is advanced the same way and
-// the two poses are interpolated with a smoothstep weight over blendDuration; nodes flagged in the
-// name table keep the blend-from pose.  Past the last frame a looping motion is restarted through
-// BlendToMotion, a non-looping one sets motionStopped.  Returns the frame number, or 0.
-// Not exact (307/3333 strict; 3333 emitted bytes versus retail's 3327).
-// See docs/MOTION_PLAYBACK.md for native differential coverage and dependency boundaries.
-// With the two blend inlines
-// (BlendPose7/BlendPose7B) the constructor calls split 2/4 as in retail, and the playback loop's
-// extrapolation through ExtrapolatePose7 calls Vec3::Vec3 and the operator COMDATs in retail's
-// order.  Left: this pointer in edi (retail esi) in the prologue, with &currentFrame in esi
-// (retail edi) and motionStopped compared in memory (retail loads it into eax first; `!= 0`,
-// `== 1`, a named copy and the time-add spellings do not change either), and the blend loop's
-// unused sums and cross/normalise calls. Its extrapolation uses the explicit vector-call
-// declarations to retain retail's rounding between subtraction, two scales and addition.
+// Per-frame playback with sub-frame interpolation. AdvanceClamped advances the
+// current motion; every pose is interpolated between the two frames around the
+// cursor (or, past the last frame, carried on by the rotation and movement of
+// the last frame pair) and applied through ApplyPose, or ApplyMirroredPose when
+// mirror is set. While a blend is active the blend-from motion is advanced the
+// same way and the two poses are blended with a smoothstep weight over
+// blendDuration; nodes that apply translation keep the blend-from pose. At the
+// end a looping motion starts again through BlendToMotion, and one that does not
+// loop sets motionStopped. Returns the frame number, or 0.
+//! nonmatching -> MOTNCTRL.md#advancemotioninterpolated
 int Character::AdvanceMotionInterpolated(float time, int mirror, const int* rowMask)
 {
     MotionPoseList* from;
@@ -853,9 +785,7 @@ int Character::AdvanceMotionInterpolated(float time, int mirror, const int* rowM
                     pose2.axisY = toPose->axisY;
                 }
                 if (flag) {
-                    // Retail calls each vector operator separately. Preserve the float
-                    // result of each call before the next operation: an inlined chain
-                    // retains x87 precision and changes the applied translation.
+                    // each step rounded to float before the next
                     Vec3 delta, velocity, step;
                     Vec3SubtractCall(&delta, &toPose->position, &fromPose->position);
                     Vec3ScaleCall(&velocity, &delta, ffps);
@@ -894,28 +824,10 @@ int Character::AdvanceMotionInterpolated(float time, int mirror, const int* rowM
 }
 
 
-// owner: bracket only
-// 0x004a7dc0 (cdecl, called twice by slot 7 when the angle is nonzero): *dst = *src rotated by
-// 'angle' about 'axis'.  The pose's axes and position form a matrix (row 0 the cross of axisY and
-// axisZ), which is multiplied by the rotation; the position is copied unchanged.
-// Not exact (476/523 strict); 0..15 dead initialised int locals at the top of the function change nothing.
-// Swept (tools/sweep_variants.py): every declaration order of pose/rotation/position/axisX/axisZ
-// (hoisted or not) leaves 456 masked; normalising axisZ first gives 448; initialising from
-// Vec3Normalize(src->...), via copies, named or scoped temporaries, and `Vec3 position =
-// src->position` are all worse (55..193). The position block written as chained
-// assignments or interleaved per component gives 205; storing pose._44 before the position copies leaves 476, as do
-// an assigned or direct-initialised axisX, a const Vec3& of src->position and a float copy of its x
-// (the fld of position.x still schedules above the axisX copies).  Frame diagnosis (session 14):
-// the two Vec3Normalize return temporaries share axisX's slot at +0 here where retail gives
-// them a dedicated slot at +0x64; hoisting the pose locals does not separate them.  The one
-// remaining code difference is the fld of src->position.x scheduled right after the cross
-// product call (retail: four moves later); every order of the three axis rows and the position
-// block, and the position copied first or as chained assignments, keep it (452..476).
-// Session 20 (476 unless noted): block scopes around the normalisations, around
-// normalisation plus cross, around all three axes or around each normalisation alone;
-// rotation declared first in an axes block; position or axisX at function top or in a
-// block (position in a block 378); one local reused for axisX and position (457); and
-// every move of one to three lines among the body statements (179 variants, 468..476).
+// *dst = *src rotated by 'angle' about 'axis'. The pose's axes and position form
+// a matrix (row 0 the cross product of axisY and axisZ), which is multiplied by
+// the rotation; the position is copied unchanged.
+//! nonmatching -> MOTNCTRL.md#rotatepose
 void RotatePose(CharacterPose* src, CharacterPose* dst, Vec3 axis, float angle)
 {
     Matrix4 pose;
@@ -962,33 +874,10 @@ void RotatePose(CharacterPose* src, CharacterPose* dst, Vec3 axis, float angle)
 }
 
 
-// owner: bracket only
-// 0x004a7fd0 (cdecl, called twice by slot 7): the rotation taking pose a's axes to pose b's, as
-// an axis and an angle.  It rotates axisY onto axisY when they differ, otherwise axisZ onto axisZ;
+// The rotation taking pose a's axes to pose b's, as an axis and an angle. It
+// turns a's axisY onto b's when they differ, otherwise a's axisZ onto b's;
 // identical axes give the axis (0, 0, 1) and the angle 0.
-// Strict exact (1121/1121).  Two things decide the axisZ cross product, whose operand loads were
-// the only difference (b's component first in each product, retail a's):
-//  - `from`/`to` references to the two axisZ vectors, declared in the axisZ block and used by the
-//    cross and both unit vectors, fix the y and z rows;
-//  - the number of initialised locals defined at function level before those references fixes
-//    the x row: VC6 needs five (mod 8).  They count whether used or dead and whether int, float,
-//    pointer or const; uninitialised, static and typedef declarations, empty blocks, locals of
-//    the helpers or of other functions and file-scope declarations do not (file-scope typedef
-//    scan k = 0..17 is flat).  Five locals inside the axisY block, between the two tests or at
-//    the head of the axisZ block count the same; after the references they do not (1105).
-//    The count runs 1089, 1089, 1087, 1097, 1113, 1121, 1113, 1097 for 0..7 extra locals.
-// Confirmed: the count.  Provisional: which locals retail had.  The named clamp bounds and
-// identity-axis components below are every literal of the function and all are used; the two
-// bounds with a named zero and one (Vec3(zero, zero, high)) plus any other two locals, or pose
-// pointer copies with the bounds and one more, match equally.  The axisY path must keep the
-// member spellings: references there cost 1095 at best for any count.
-// Ruled out before the count was found: a local cross helper with or without parentheses or
-// with swapped operands, a named cross local, swapped comparison operands, swapped DotProduct
-// arguments (1099, esi/edi exchanged), a Vec3 copy (188..198), an inline PoseAxisDiffers test
-// (23..130), reordered or swapped axisZ comparisons (1004..1006), a PoseAxisRotation inline
-// (326..334 differing lines), a cross wrapper (173), `else if` chaining and `*&` operands
-// (inert), top-declared references or pointers for both axes (108..139, size 1128), a bool
-// for the axisY test (61) and `-one` as the lower bound (1113 at best).
+//! codegen: the named constants and the axisZ references -> MOTNCTRL.md#poserotation
 void PoseRotation(CharacterPose* a, CharacterPose* b, Vec3* axis, float* angle)
 {
     const float minCosine = -1.0f;
@@ -1017,20 +906,14 @@ void PoseRotation(CharacterPose* a, CharacterPose* b, Vec3* axis, float* angle)
 }
 
 
-// owner: bracket only
-// 0x004a8470 (cdecl, called by slot 7 and 0x004a9050): *out = the blend of poses a and b at t,
-// clamped to [0, 1]: the axes and the position are interpolated linearly (the axes renormalised),
-// then axisY is made orthogonal to axisZ again.  The three weighted sums at the end are
-// computed into a temporary and never used (retail calls operator* and operator+ for them).
-// This is the out-of-line copy of the blend that AdvanceMotion expands as BlendPose above; the
-// two spellings are separate reconstructions of one retail operation (tier 3), not yet one
-// inline.  The two unused pose locals reproduce the inline budget of this body (retail emits no
-// CharacterPose constructor calls here); their original declaration is unproven.
+// The squared length and unit vector of InterpolatePose.
+//! codegen: the out-of-line dot product, (y + x) + z -> MOTNCTRL.md#interpolatepose
 inline float InterpolatedLengthSquared(const Vec3& v)
 {
     return Vec3DotCall(&v, &v);
 }
 
+//! codegen: UnitVector one inline level shallower -> MOTNCTRL.md#interpolatepose
 inline Vec3 InterpolatedUnitVector(const Vec3& v)
 {
     float lengthSquared = InterpolatedLengthSquared(v);
@@ -1042,6 +925,10 @@ inline Vec3 InterpolatedUnitVector(const Vec3& v)
     }
 }
 
+// *out = the blend of poses a and b at t, clamped to [0, 1]: the axes and the
+// position are interpolated linearly (the axes renormalised), then axisY is made
+// orthogonal to axisZ again. The weighted sums at the end are never used.
+//! retail-quirk: the unused weighted sums -> MOTNCTRL.md#interpolatepose
 void InterpolatePose(CharacterPose* a, CharacterPose* b, CharacterPose* out, float t)
 {
     ClampFloat(0.0f, 1.0f, &t);
@@ -1060,37 +947,32 @@ void InterpolatePose(CharacterPose* a, CharacterPose* b, CharacterPose* out, flo
     unused = a->position * s + b->position * t;
 }
 
-// owner: bracket only
-// Passes every record of 'list' to slot 4.
+// Applies every pose of 'list' through ApplyPose.
 void Character::ApplyPoseList(MotionPoseList* list, const int* rowMask)
 {
     for (int i = 0; i < list->count; i++)
         ApplyPose(&list->poses[i], rowMask);
 }
 
-// owner: bracket only
-// Passes every record of 'list' to slot 6.
+// Applies every pose of 'list' through ApplyFullPose.
 void Character::ApplyFullPoseList(MotionPoseList* list, const int* rowMask)
 {
     for (int i = 0; i < list->count; i++)
         ApplyFullPose(&list->poses[i], rowMask);
 }
 
-// owner: bracket only
 // Applies the rest pose list.
 void Character::ApplyRestPose()
 {
     ApplyFullPoseList(&poseList, 0);
 }
 
-// owner: bracket only
 // Switches to the motion called 'name'.
 void Character::SetMotionByName(const char* name)
 {
     SetMotion(g_pMotionManager->Find(name, 1));
 }
 
-// owner: bracket only
 // Switches to 'motion' at its first frame without blending.
 void Character::SetMotion(Motion* motion)
 {
@@ -1100,14 +982,12 @@ void Character::SetMotion(Motion* motion)
     blendActive = 0;
 }
 
-// owner: bracket only
 // Blends to 'motion' over its own transition time.
 void Character::BlendToMotion(Motion* motion)
 {
     BlendToMotion(motion, motion->transitionTime);
 }
 
-// owner: bracket only
 // Blends from the current motion to 'motion' over 'time' when blending is enabled and
 // both motions have the same number of poses per frame; otherwise switches directly.
 void Character::BlendToMotion(Motion* motion, float time)
@@ -1125,16 +1005,8 @@ void Character::BlendToMotion(Motion* motion, float time)
     }
 }
 
-// owner: bracket only
 // Samples 'handle' (a Motion*) at 'phase' and applies that frame's pose list.
-// The frame is rounded with retail's inline-asm fistp helper (FloatToIntFistp.h;
-// docs/INLINE_ASM_FLOATTOINT.md), which also gives the function its ebp frame.  Strict exact
-// (81/81): the position is the helper's argument expression and `frame` is only its
-// destination, so VC6 takes `&frame` first (retail's `lea eax, [ebp + 8]` ahead of the count
-// load).  A named `frame = count - 1` rounded in place (the sibling 0x004a8c50's form, which
-// reads it again) and a `phase = ...` assignment both give 65/81.  The count-minus-one
-// conversion temporary shares frame's slot, so an unmasked invalid conversion still leaves
-// that value in place, as retail.
+//! codegen: frame only receives the rounded position -> MOTNCTRL.md#applymotionatphase
 void Character::ApplyMotionAtPhase(int handle, float phase)
 {
     Motion* motion = reinterpret_cast<Motion*>(handle);
@@ -1145,19 +1017,10 @@ void Character::ApplyMotionAtPhase(int handle, float phase)
     ApplyPoseList(currentFrame, 0);
 }
 
-// 0x004a8c50's first interpolation (a clamped normalised lerp of the axes, re-orthogonalised,
-// lerped position) expands through these out-of-line value operations, inline in the method
-// body (retail has no out-of-line copy; `inline` gives the same 22 calls in place).  0x004a9050
-// expands the same retail inline twice; its copy BlendFirst4 below differs only in the pose
-// locals and kept sums that reproduce retail's constructor calls there, so the two cannot be
-// one definition without changing one caller's bytes. Audited 2026-11-11: no behavioural difference.
-// Each unused weighted sum has its own three temporaries, as retail gives every operator result
-// of the sums its own slot (0x004a8f31..0x004a8fc2: nine distinct addresses).
-// Left: retail's two CharacterPose constructor calls (0x004a8930).  They are budget evidence,
-// not an out-of-line constructor: retail's first interpolation here is the inline expansion of
-// InterpolatePose itself (the first of its three call sites expands, the other two call
-// 0x004a8470; 0x004a9050 likewise expands two of seven and slot 7 two of five), and the
-// expansion's own pose locals lose the inline budget.  See docs/CHARACTER_MOTION_BLEND.md.
+// ApplyMotionBlendAtPhase's interpolation of the first motion, the steps of
+// InterpolatePose through the vector calls. The weighted sums at the end are
+// never used.
+//! retail-quirk: the unused weighted sums -> MOTNCTRL.md#blendfirst
 static inline void BlendFirst(CharacterPose* a, CharacterPose* b, CharacterPose* out, float t)
 {
     if (t < 0.0f) t = 0.0f;
@@ -1180,11 +1043,9 @@ static inline void BlendFirst(CharacterPose* a, CharacterPose* b, CharacterPose*
     Vec3AddCall(&sump, Vec3ScaleCall(&wap, &a->position, s), Vec3ScaleCall(&wbp, &b->position, t));
 }
 
-// owner: bracket only
-// Not exact (strict 112/1011, 988 compiled; docs/CHARACTER_MOTION_BLEND.md): 0x004a8c50 blends
-// two motions sampled at 'phase'.  Both frame indices are rounded with retail's inline-asm fistp
-// helper (FloatToIntFistp.h; docs/INLINE_ASM_FLOATTOINT.md), which also gives the method
-// its ebp frame.
+// Blends two motions sampled at 'phase', giving the first one 'weight'. The
+// first motion becomes the current one.
+//! nonmatching -> MOTNCTRL.md#applymotionblendatphase
 void Character::ApplyMotionBlendAtPhase(int firstHandle, int secondHandle, float phase, float weight)
 {
     Motion* first = reinterpret_cast<Motion*>(firstHandle);
@@ -1200,7 +1061,6 @@ void Character::ApplyMotionBlendAtPhase(int firstHandle, int secondHandle, float
         ? firstFrame : &first->frames[frameIndex + 1];
 
     position = (second->frameCount - 1) * phase;
-    // The second retail conversion reuses the first conversion's destination.
     FloatToIntFistp(position - 0.5f, &frameIndex);
     float secondWeight = position - frameIndex;
     MotionPoseList* secondFrame = &second->frames[frameIndex];
@@ -1217,9 +1077,9 @@ void Character::ApplyMotionBlendAtPhase(int firstHandle, int secondHandle, float
     }
 }
 
-// The clamped first-motion interpolation that 0x004a8c50 also expands (BlendFirst above),
-// written with the explicit out-of-line vector views retail calls (0x00421d00, 0x005015b0,
-// 0x00421cb0, 0x005087b0, 0x00515600).
+// BlendFirst for ApplyFourMotionBlendAtPhase, which expands it for its first two
+// motions. The poses and the weighted sums are never used.
+//! retail-quirk: the unused poses and weighted sums -> MOTNCTRL.md#blendfirst4
 static __forceinline void BlendFirst4(CharacterPose* a, CharacterPose* b, CharacterPose* out, float t)
 {
     if (t < 0.0f) t = 0.0f;
@@ -1237,27 +1097,17 @@ static __forceinline void BlendFirst4(CharacterPose* a, CharacterPose* b, Charac
         Vec3ScaleCall(&sp, Vec3SubtractCall(&dp, &b->position, &a->position), t));
     Vec3 axisX = CrossProductCall(out->axisZ, out->axisY);
     out->axisY = CrossProductCall(axisX, out->axisZ);
-    // Unused weighted sums (retail computes them; nothing reads linear afterwards).  Retail's two
-    // expansions give each operator result its own slot (0x004a9437..0x004a94ce and
-    // 0x004a96d8..0x004a97a3, nine distinct addresses each), but nine temporaries here measured
-    // strict 109 (aligned 504/677) against 146 (aligned 472/677) for these three, so they stay.
+    // weighted sums that nothing reads
     Vec3 wa, wb, sum;
     linear.axisZ = *Vec3AddCall(&sum, Vec3ScaleCall(&wa, &a->axisZ, s), Vec3ScaleCall(&wb, &b->axisZ, t));
     linear.axisY = *Vec3AddCall(&sum, Vec3ScaleCall(&wa, &a->axisY, s), Vec3ScaleCall(&wb, &b->axisY, t));
     linear.position = *Vec3AddCall(&sum, Vec3ScaleCall(&wa, &a->position, s), Vec3ScaleCall(&wb, &b->position, t));
 }
 
-// owner: bracket only
-// Not exact (strict 146/2138, 1980 compiled; docs/GAME_BUILD.md#four-pose-motion-blend):
-// 0x004a9050 blends four motions sampled at one phase (KrustyBike::UpdateRiderPose 0x0048eea0
-// calls it on the rider and the bike).  Each frame index rounds with the inline-asm fistp
-// helper, which also gives the method its ebp frame.  Retail expands BlendFirst4 at both call
-// sites; plain `inline` gets only the first expansion within VC6's inline budget, so it is
-// __forceinline.  Retail calls CharacterPose's constructor (0x004a8930) for the inline's pose
-// locals three times in the first expansion and four in the second (strong inference: four
-// declared poses; retail's second expansion stores the sums into the one at ebp-0x13c, +8/+0x14/
-// +0x20); here every constructor inlines.  Retail's two expansions are of InterpolatePose
-// itself, whose last five sites call 0x004a8470 (docs/CHARACTER_MOTION_BLEND.md).
+// Blends four motions sampled at one phase, for the rider's and the bike's
+// poses: a with b and c with d, giving a and c 'weight', then the two pairs,
+// giving the first 'lean'. The first motion becomes the current one.
+//! nonmatching -> MOTNCTRL.md#applyfourmotionblendatphase
 void Character::ApplyFourMotionBlendAtPhase(int aHandle, int bHandle, int cHandle, int dHandle,
                                   float phase, float weight, float lean)
 {
@@ -1312,9 +1162,8 @@ void Character::ApplyFourMotionBlendAtPhase(int aHandle, int bHandle, int cHandl
     }
 }
 
-// owner: Motnctrl.cpp (__FILE__ 0x56e034, line 0x585)
-// slot 8 (0x004a98b0): copies the motion state, the file names, the node model (slot 9) and the rest
-// pose list of another character.
+// Copies another character's motion state, file names, node model
+// (CopyModelFrom) and rest pose list.
 void Character::CopyStateFrom(int other)
 {
     Character* source = (Character*)other;
@@ -1341,7 +1190,6 @@ void Character::CopyStateFrom(int other)
     ApplyRestPose();
 }
 
-// owner: Motnctrl.cpp (__FILE__ 0x56e034, lines 0x5a5, 0x5a7)
 // Frees a motion's frames and the motion.
 void FreeMotion(Motion* motion)
 {
