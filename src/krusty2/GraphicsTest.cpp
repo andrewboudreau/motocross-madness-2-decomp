@@ -1,11 +1,7 @@
-// GraphicsTest.cpp -- GraphicsTest : GameObject (see GraphicsTest.h), the debug drawing base of
-// CollisionObject, PhysicsBody, the soultree modifiers and SoultreeQuadTreeRenderer.
+// GraphicsTest.cpp
 //
-// Code 0x0047bc70..0x0047c87c: the constructor, the destructor, the line/circle/sphere/box
-// drawing helpers, then the Math3D.h vector set (.CRT$XCU 132-135, globals 0x0065b620..
-// 0x0065b658, no readers) that closes the unit.  It sits after the GhostMod1 code and before
-// Grid1.cpp (first xref 0x0047c97a).  No __FILE__ literal: the file name is ours (tier 3);
-// the class is RTTI-confirmed (tier 1) and the helpers are tier 2 by position and callers.
+// The debug drawing base: circles, spheres, boxes, lines and markers drawn as
+// line lists in the draw colour.
 #include <math.h>
 
 #include "GraphicsTest.h"
@@ -25,18 +21,17 @@ struct GraphicsTestVertex {
     float tv;
 };
 
-// The render target at GameObject::renderContext (RTTI PCRenderTarget; the
-// src/krusty2 RenderTarget.h slot numbers).  Local view, tier 3.
+// The render target behind renderContext, as far as the drawing helpers use
+// it, in RenderTarget.h's order.
 class GraphicsTestRenderer {
 public:
     virtual void Slot0(); virtual void Slot1(); virtual void Slot2(); virtual void Slot3();
     virtual void Slot4(); virtual void Slot5(); virtual void Slot6();
-    virtual long SetTextureStageState(int stage, int type, int value);  // slot 7
-    virtual void SetRenderState(int state, int value, int force);       // slot 8
+    virtual long SetTextureStageState(int stage, int type, int value);
+    virtual void SetRenderState(int state, int value, int force);
     virtual void Slot9(); virtual void Slot10();
-    virtual long SetTexture(int stage);                                  // slot 11
+    virtual long SetTexture(int stage);
     virtual void Slot12(); virtual void Slot13(); virtual void Slot14(); virtual void Slot15();
-    // slot 16: (primitive type, FVF, vertices, vertex count, flags).
     virtual int DrawPrimitive(int type, int fvf, void* vertices, int vertexCount, int flags);
 };
 
@@ -58,15 +53,13 @@ GraphicsTest::GraphicsTest(int flags)
     specularColor = 0;
 }
 
-// 0x0047bd00 (deleting wrapper 0x0047bce0)
 GraphicsTest::~GraphicsTest()
 {
 }
 
 // A circle of `segments` line segments (at most 64) around `axis` (the circle's
 // normal; null draws it in the xz plane).
-// Not exact (885 of 917 bytes: the operand order of the second cross product and
-// of the x centre sum; docs/GRAPHICSTEST.md).
+//! nonmatching -> GRAPHICSTEST.md#drawcircle
 void GraphicsTest::DrawCircle(const Vec3* center, float radius, const Vec3* axis, int segments)
 {
     Matrix4 basis;
@@ -85,8 +78,7 @@ void GraphicsTest::DrawCircle(const Vec3* center, float radius, const Vec3* axis
         n = Vec3Normalize(n);
         u = Vec3Normalize(u);
         v = CrossProductCall(n, u);
-        // Written through Matrix4's (row, column) accessor, as CarProcedural's
-        // frame is (inferred from the transform's load order).
+        // v, n and u are the basis rows; no translation.
         basis(0, 0) = v.x;
         basis(0, 1) = v.y;
         basis(0, 2) = v.z;
@@ -155,6 +147,7 @@ void GraphicsTest::DrawSphere(const Vec3* center, float radius, int segments)
 
 // A wire box of half extents `halfExtents` about `center`, optionally transformed
 // by `xf` (12 edges of the 8 corners).
+//! codegen: a corner pointer for the centre sum -> GRAPHICSTEST.md#drawbox
 void GraphicsTest::DrawBox(const Vec3* center, const Vec3* halfExtents, const Matrix4* xf)
 {
     unsigned short edges[12][2] = {
@@ -190,8 +183,6 @@ void GraphicsTest::DrawBox(const Vec3* center, const Vec3* halfExtents, const Ma
     corners[7].y = -halfExtents->y;
     corners[7].z = -halfExtents->z;
     for (i = 0; i < 8; i++) {
-        // the corner pointer local gives retail's center-first z sum
-        // (corners[i] += *center loads corner.z first, 622/626)
         Vec3* corner = &corners[i];
         *corner += *center;
         if (xf) {

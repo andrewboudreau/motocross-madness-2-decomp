@@ -1,16 +1,43 @@
 # GraphicsTest (debug drawing base)
 
+## Unit
+
 `src/krusty2/GraphicsTest.cpp` holds retail `0x0047bc70..0x0047c87c`:
 the constructor, the destructor, the line, circle, sphere, box and marker
-helpers, the colour setters and the four Math3D.h vector initializers. The
-class name comes from RTTI (tier 1); there is no `__FILE__` literal, so the
-file name is ours (tier 3). The file's 18 functions in
+helpers, the colour setters and the four Math3D.h vector initializers
+(`.CRT$XCU` 132-135, globals `0x0065b620..0x0065b658`, no readers) that close
+the unit. It sits after the GhostMod1 code and before Grid1.cpp (first xref
+`0x0047c97a`). The class name comes from RTTI (tier 1); there is no
+`__FILE__` literal, so the file name is ours (tier 3), and the helpers are
+tier 2 by position and callers. The file's 18 functions in
 `src/krusty2/targets.json` are exact. `DrawCircle` is the near miss.
 
-## DrawCircle `0x0047bd10` (917 bytes)
+## Class
 
-885 of 917 bytes in place, 269 of 273 instructions aligned (836 and 268
-before 2026-12-07). Two operand orders remain (confirmed from the listing):
+`.?AVGraphicsTest@@` has a plain (non-virtual) base GameObject (BCD mdisp 0,
+pdisp -1) and the vtable `0x00553de4`, 27 slots. It differs from GameObject's
+`0x00552a2c` only in slot 0 (the scalar deleting destructor `0x0047bce0`,
+core `0x0047bd00`): tier 1 (analysis/vtables.json). The constructor
+`0x0047bc70` (thiscall, `ret 4`) calls GameObject's with its own argument,
+installs the vtable, calls SetDrawColor(0xff, 0xff, 0xff) (`0x0047c690`,
+which packs into +0x2c) and zeroes `specularColor`: tier 1, decoded.
+CollisionObject passes 1; PhysicsBody forwards its own constructor argument.
+
+Size 0x34 (tier 2): the constructor initializes only +0x2c/+0x30;
+CarProcedural and Wrecker store their first pointers at +0x34, the renderer
+keeps its node count there, and CollisionObject's bounds start at +0x40 after
+the +0xc secondary-base offset. Derived +0x34 stores do not establish another
+base field. CollisionObject slot 14 pushes DrawSphere's radius as a float;
+DrawBox's callers pass CollisionBoxBounds-style centre and half-extent pairs.
+The helper names are tier 3.
+
+## Functions
+
+### DrawCircle
+
+`0x0047bd10`, 917 bytes. Near miss: 885 of 917 bytes in place, 269 of 273
+instructions aligned (836 and 268 before 2026-12-07). Two operand orders
+remain (confirmed from the listing):
 
 - The second inline cross product, `v = CrossProduct(n, u)` at
   `0x0047bda4..0x0047bde4`. Retail loads n's component first in all three
@@ -20,7 +47,7 @@ before 2026-12-07). Two operand orders remain (confirmed from the listing):
   first (`fld [ecx]; fadd [edx]`), VC6 here the centre. The y and z
   components match.
 
-### Basis stores (adopted 2026-12-07)
+#### Basis stores (adopted 2026-12-07)
 
 The basis rows are written through Matrix4's `(row, column)` accessor
 (`basis(0, 0) = v.x`). In retail's transform, each row loads the matrix
@@ -46,7 +73,7 @@ Two earlier forms still give retail's code with the accessor stores:
 - Passing `points[i]` rather than `*point` as the transform's by-value
   argument. `*point` gives 881.
 
-### Second cross product
+#### Second cross product
 
 Retail copies `*axis` into `[esp + 0x24]`, and that slot later receives n
 from `CrossProductCall`. v takes the first product's slot (`[esp + 0x18]`).
@@ -77,14 +104,14 @@ into the copy's slot and n into the first product's slot, which is the
 reverse of retail. Four declaration orders and scopes left that packing
 unchanged. Neither form reads naturally, so neither is adopted.
 
-### Centre sum
+#### Centre sum
 
 With the accessor stores, `*point += *center`, `points[i] += *center` and
 a component-wise sum compile the same (885). Storing x, z or y through
 `point->` gives 885, 881 and 838. Declaring the pointer before the stores,
 or `0.0f` for the y store, changes nothing.
 
-### Forms before 2026-12-07
+#### Forms before 2026-12-07
 
 These were scored with member stores, and all gave 836 unless noted:
 
@@ -111,6 +138,13 @@ These scored lower:
 | the pointer local also used for the cos and sin stores | 799 |
 
 The last of these is the pointer local that made DrawBox exact.
+
+### DrawBox
+
+`0x0047c270`, exact. The corners are moved through a pointer local
+(`Vec3* corner = &corners[i]; *corner += *center;`), which gives retail's
+centre-first z sum; `corners[i] += *center` loads the corner's z first
+(622/626).
 
 ## Checks
 
