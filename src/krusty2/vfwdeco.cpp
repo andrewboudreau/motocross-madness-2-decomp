@@ -1,3 +1,7 @@
+// vfwdeco.cpp
+//
+// The Video for Windows decompressor that PCTextureMap holds. Only its
+// destructor is in the game.
 #include "VfwDeco.h"
 
 #include <windows.h>
@@ -5,11 +9,9 @@
 
 #include "DebugAlloc.h"
 
-// vfwdeco.cpp: retail code 0x0052d050..0x0052d0c0, between Vehicle.cpp's
-// VehicleCamera code and VideoCard.cpp (0x0052d0d0).
-
-// Closes the compressor, then sends ICM_DECOMPRESSEX_END to the
-// (already closed) handle, in that retail order, then frees three buffers.
+// Closes the compressor and ends its decompression, then frees the three
+// buffers.
+//! retail-quirk: the decompression is ended on the closed handle -> VFWDECO.md#destructor
 VfwDecompressor::~VfwDecompressor()
 {
     if (compressor) {

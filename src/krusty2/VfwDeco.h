@@ -1,6 +1,7 @@
-// vfwdeco.cpp (literal __FILE__ at 0x005759cc, three xrefs inside
-// 0x0052d050). The retail TU contributes only the destructor below; the
-// object lives at PCTextureMap+0x7c. Names and field types are provisional.
+// VfwDeco.h
+//
+// The Video for Windows decompressor of vfwdeco.cpp, which PCTextureMap
+// holds.
 #ifndef VFW_DECO_H
 #define VFW_DECO_H
 
