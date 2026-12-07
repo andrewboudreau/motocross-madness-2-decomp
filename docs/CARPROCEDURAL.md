@@ -2,69 +2,95 @@
 
 `src/krusty2/CarProcedural.*` and `Grid1.*`. Names are provisional
 unless RTTI gives them. Model and grid-terrain boundary views remain local.
-CarProcedural's two owned colliders use the shared `CollisionObject`
-declaration: size `0xb8`, with the GraphicsTest/GameObject base at `+0xc`.
-The constructor, setup, shape, placement and ignore-list calls consequently
-use the existing collision implementations. Shape/contact payload casts
-retain their observed offsets without claiming their complete original types.
 
-**CarProcedural.cpp** (`0x0042f390..0x00430feb`). Evidence: the `__FILE__`
-literal at `0x005683e4` (xrefs `0x0042f657..0x0042fb52`) and RTTI
-`CarProcedural : GraphicsTest : GameObject` (vtable `0x00551000`, 28
-slots; overrides 0 and 10 and adds 27). Its four kVec3 `$E` pairs at
-`0x00430eb0..0x00430feb` are listed in `.CRT$XCU` right after Camera.cpp's.
-Camera.cpp ends at `0x0042f38b` (its last functions are exact; see
-[OVERLAY.md](OVERLAY.md)). `0x00430ff0` is the TextureMap.h inline copy,
-which is already covered.
+## CarProcedural.cpp
+
+A scene vehicle that drives itself along a keyframed path
+(`0x0042f390..0x00430feb`). Evidence: the `__FILE__` literal at `0x005683e4`
+(xrefs `0x0042f657..0x0042fb52`: Create's four allocations and ReadPath's
+two) and RTTI `CarProcedural : GraphicsTest : GameObject` (vtable
+`0x00551000`, 28 slots; overrides 0 and 10 and adds 27). Its four kVec3 `$E`
+pairs at `0x00430eb0..0x00430feb`, the per-file vector constants of
+[LZW.md](LZW.md), are listed in `.CRT$XCU` (`0x005660d8..0x005660e4`) right
+after Camera.cpp's. Camera.cpp ends at `0x0042f38b` (its last functions are
+exact; see [OVERLAY.md](OVERLAY.md)). `0x00430ff0` is the TextureMap.h inline
+copy, which is already covered.
 
 Exact (15): the constructor, the destructor and its deleting wrapper,
 slot 27 (1020 bytes), the path-file parser `0x0042fa00`, the path distance
-search `0x004308e0`, the Hermite weights `0x00430e60` (`HermiteWeights`) and the eight `$E`.
+search `0x004308e0`, the Hermite weights `0x00430e60` (`HermiteWeights`)
+and the eight `$E`.
 Source forms needed:
 - Slot 27 looks up "Body" through a named local, and its clamp is written
   `n > 0xff ? 0xff : n`.
 - The parser keeps its sscanf buffers block-scoped.
-- The distance search writes `z*z + (x*x + y*y)`.
+- The distance search writes `z*z + (x*x + y*y)` ([Helpers](#helpers)).
 
-Near misses (in the unit in retail order, each with a `// Not exact` status
-comment; they moved in from a sample and a bring-up copy): the path evaluation
-`0x00430b10` (671/843, 257 of 266 instructions aligned; 299 before
-2026-12-07). Retail inlines all 14 vector operators (the chord included),
-but VC6 runs out of inline budget ([VC6_INLINE_BUDGET](VC6_INLINE_BUDGET.md)).
-Retail's final sum evaluates `t1 * time` first, then `t0 * h2`, `h1 * b`,
-`h0 * a` (VC6's right-to-left argument order through the nested
-`operator+`). Inferred from the code (2026-12-07, 299 -> 671):
-- The chord is an inlined `operator-` with reference parameters: retail
-  loads `to.x` from `[edi + edx + 4]`, keeps `lea ecx, [edi + edx + 4]` and
-  reads `to.y`/`to.z` and every later `toKey->position` through it. Within
-  VC6's budget here the same code comes from the chord per component
-  through references (`const Vector3& to = toKey->position`). Per component
-  through `toKey->position.y` keeps the base plus index, which gives that web
-  two more uses and moves `this` from esi to edi.
-- The second tangent's spacing and chord index `pathKeys[next + 1]`: retail
-  computes `inc ebx; shl ebx, 4` for the time, so `next` stays live into that
-  block and `pop ebx` moves to the final block.
-- `operator+` was the constructor form (`return Vector3(a.x + b.x, ...)`, as
-  `operator-` is written): with it the function compiles exact (843/843)
-  once VC6 expands every operator, which takes twelve dead `if (0)
-  field_0x68 = k;` statements with `Vector3 chord = toKey->position -
-  fromKey->position;` (eight are not enough), or two with the chord per
-  component through references. So the original caller was larger in
-  front-end nodes than this source, or its helpers cheaper.
-Natural additions do not get there: expanded compound assignments (`t = t *
-pathSpeed`), a named weight argument, an `else` around `return kVec3Zero`,
-named tangent chords, a separate fourth weight `h3`, and `pathKeys` and
-`pathKeyCount` read in place of `keys` and `count` reach at most 571/844
-(the last `operator+` calls the constructor out of line), alone or
-together; braces on `t += period` and a `(float)` on `fmod` change nothing.
-No padded source is kept. The source keeps the chord per component through
-references and the named `operator+` (671/843 without padding, against
-605/890 with the constructor form, which gives Tick `0x0042fd80` 2 bytes,
-2842/2909). Left (9 instructions): the last `operator+` loads `t1 * time`
-before the other sum for y and z, and the four pops are scheduled into the
-final products instead of after the last stores. Slot 10 `0x0042fd80` (2909 bytes) is the
-other (2840/2909 strict, 2909 bytes compiled, 771 of 782 instructions aligned,
-frame 0xdc and every slot as retail's): the first update sets
+The two near misses, slot 10 [Tick](#carproceduraltick) and the path
+evaluation [PositionAtTime](#carproceduralpositionattime), are in the unit in
+retail order, tagged `//! nonmatching`.
+
+The path-file parser `0x0042fa00` is named `ReadPath` and the bisection
+search `0x004308e0` `FindOffsetAtDistance` (the position at a time,
+`0x00430b10`, is `PositionAtTime`), from the behaviour their comments
+record (provisional names).
+
+## CarProcedural class
+
+- CarProcedural's two owned colliders use the shared `CollisionObject`
+  declaration: size `0xb8`, with the GraphicsTest/GameObject base at `+0xc`.
+  The constructor, setup, shape, placement and ignore-list calls consequently
+  use the existing collision implementations. Shape/contact payload casts
+  retain their observed offsets without claiming their complete original
+  types: CarProceduralBody views the body collider's hull payload,
+  CarProceduralContact a collider's contact record (CollisionObject's
+  `contactRecord`, a `void*`) and CarProceduralSensorContact the sensor
+  collider's. Tick reads the body collider's push-out at the record's +0 and,
+  from the sensor collider, the float at +0 and the normal at +0x08. These
+  roles are tier 3, and so are the ones CarProcedural.h's comments give the
+  members, unless [NAMING.md](NAMING.md) gives another tier.
+- Create's `a11` is unused. Scene's loader passes it 1.0f (`push 0x3f800000`
+  at `0x004ee7a9`), so it is a float.
+
+## CarProcedural functions
+
+In source order. Exact unless the entry says otherwise.
+
+### Helpers
+
+The file's inline vector helpers. CarProcedural.cpp tags each `//! codegen`.
+
+- `operator-` is written in the constructor form and `Length` sums
+  `z*z + (x*x + y*y)`: the inlined shapes in FindOffsetAtDistance
+  (`0x004308e0`), whose instruction order they reproduce (tier 2).
+- `operator+` writes the three sums into a named local; see
+  [PositionAtTime](#carproceduralpositionattime).
+- `CarCrossCall` and `CarNormalizeCall` are declared, not defined: the
+  orthonormalisation of the sensor collider's frame in Tick calls the
+  out-of-line cross product `0x00515600` and normalisation `0x005087b0`, as
+  retail does ([VC6_INLINE_BUDGET.md](VC6_INLINE_BUDGET.md)), and the
+  bindings map them to the retail copies.
+- `CarCross` is d3dvec.inl's CrossProduct spelling (components through
+  `operator[]`), as ObjectPlacement.cpp's PlacementCross: with the axis
+  globals VC6 then loads Z.x before Y.z and Y.y in the y and z components, as
+  retail does at `0x0042fd80` + 0x5e4 and + 0x629; the member-name spelling
+  loads Y first.
+- `CarLength` is |v| as `0x005087b0` reads its components (y, x, z), exact
+  for unit vectors. The squared length goes through `CarDot`: with named
+  component copies VC6 squares y before x in Tick (retail squares x first).
+- `CarMin` and `CarMax` give the steering clamp of [Tick](#carproceduraltick),
+  `CarMin(CarMax(angle, lo), hi)`, inferred from the bytes: the inner result
+  is homed in memory (`fst`, then `fld`; `fld` for the outer compare) and the
+  lower-bound arm is cross-jumped out of line (`0x0042fd80` + 0x873, `fld lo;
+  jmp`). A single `v > lo ? (v < hi ? v : hi) : lo` keeps v on the x87 stack
+  instead.
+
+### CarProcedural::Tick
+
+Slot 10 `0x0042fd80` (2909 bytes), near miss: 2840/2909 strict, 2909 bytes
+compiled, 771 of 782 instructions aligned, 11 instruction differences
+(re-measured 2026-12-07), frame 0xdc and every slot as retail's.
+CarProcedural.cpp tags it `//! nonmatching`. The first update sets
 a two-point mesh on the sensor collider and the wheel height; each frame it
 wraps `pathTime` with `fmod`, evaluates the path at the look-ahead
 (result named before the subtraction), behind (`-1.0f`) and steering
@@ -95,12 +121,15 @@ Source forms the bytes single out (2026-12-02, 604 -> 2840):
   alone. A separate `flat` local or block-scoped wheel axes give other slot
   groups (strict 238..639).
 - The sensor frame is written out in a block, as ObjectPlacement.cpp
-  writes the same basis (forward = Z, up = Y with its dead store, side =
-  Y x Z from the globals), with that unit's d3dvec.inl `operator[]` cross
-  spelling (Z.x loaded before Y.z/Y.y as retail). The by-value inline helper
-  scheduled the axis copies one to three instructions early (2692 -> 2838).
+  (FindObjectPlacement `0x004b0df0`) writes the same basis (forward = Z,
+  up = Y with its dead store, side = Y x Z from the globals), with that
+  unit's d3dvec.inl `operator[]` cross spelling (Z.x loaded before Y.z/Y.y as
+  retail). The block lets its vectors share the slots of the earlier
+  temporaries, as retail's do. The by-value inline helper scheduled the axis
+  copies one to three instructions early (2692 -> 2838).
 - `target` per component (retail moves `ground.y` through an integer
   register) and `CarLength` through `CarDot(v, v)`.
+
 Left (11 instructions, all positional): operand order of the `back`
 normalisation's x*x/y*y and x product, the blend's y product and the flat
 axis dot's x product, one store of the `back` copy and the `placement` copy
@@ -110,6 +139,7 @@ the squared-sum order, a pointer or `*=` normalise, the blend's operand
 order and 0..19 unused locals are flat (a 0..63 typedef prefix was flat at
 2692); writing the y product first gains one byte but computes the products
 out of retail's order, so it is not kept.
+
 W7 round 7 (2026-12-07, about 30 forms, none kept; strict / aligned of 782 /
 instruction diffs, start 2840 / 771 / 11): the squared length as `CarDot(v, v)`,
 as ObjectPlacement's `z*z + (x*x + y*y)` or as `x*x + y*y + z*z` (2840..2841,
@@ -124,6 +154,51 @@ declared before its assignment, a named `spin = -wheelSpinAngle` in the wheel
 loop or an unused `int` local at the top (dead code), each far from or
 unrelated to the dot, while a named weight in the normal blend or a named lift
 leave it. The bytes single out none of them, so none is kept.
+
+### CarProcedural::PositionAtTime
+
+`0x00430b10`, near miss: 671/843 strict, 843 bytes compiled, 257 of 266
+instructions aligned, 9 instruction differences (re-measured 2026-12-07).
+CarProcedural.cpp tags it `//! nonmatching`.
+Retail inlines all 14 vector operators (the chord included),
+but VC6 runs out of inline budget ([VC6_INLINE_BUDGET](VC6_INLINE_BUDGET.md)).
+Retail's final sum evaluates `t1 * time` first, then `t0 * h2`, `h1 * b`,
+`h0 * a` (VC6's right-to-left argument order through the nested
+`operator+`). Inferred from the code (2026-12-07, 299 -> 671):
+- The chord is an inlined `operator-` with reference parameters: retail
+  loads `to.x` from `[edi + edx + 4]`, keeps `lea ecx, [edi + edx + 4]` and
+  reads `to.y`/`to.z` and every later `toKey->position` through it. Within
+  VC6's budget here the same code comes from the chord per component
+  through references (`const Vector3& to = toKey->position`). Per component
+  through `toKey->position.y` keeps the base plus index, which gives that web
+  two more uses and moves `this` from esi to edi.
+- The second tangent's spacing and chord index `pathKeys[next + 1]`: retail
+  computes `inc ebx; shl ebx, 4` for the time, so `next` stays live into that
+  block and `pop ebx` moves to the final block.
+- `operator+` was the constructor form (`return Vector3(a.x + b.x, ...)`, as
+  `operator-` is written): in that form this function calls the Vector3
+  constructor out of line, and it compiles exact (843/843)
+  once VC6 expands every operator, which takes twelve dead `if (0)
+  field_0x68 = k;` statements with `Vector3 chord = toKey->position -
+  fromKey->position;` (eight are not enough), or two with the chord per
+  component through references. So the original caller was larger in
+  front-end nodes than this source, or its helpers cheaper.
+
+Natural additions do not get there: expanded compound assignments (`t = t *
+pathSpeed`), a named weight argument, an `else` around `return kVec3Zero`,
+named tangent chords, a separate fourth weight `h3`, and `pathKeys` and
+`pathKeyCount` read in place of `keys` and `count` reach at most 571/844
+(the last `operator+` calls the constructor out of line), alone or
+together; braces on `t += period` and a `(float)` on `fmod` change nothing.
+No padded source is kept. The source keeps the chord per component through
+references and the named `operator+` (671/843 without padding, against
+605/890 with the constructor form, which gives Tick `0x0042fd80` 2 bytes,
+2842/2909); CarProcedural.cpp tags that `operator+` `//! codegen`. Left (9
+instructions): the last `operator+` loads `t1 * time` before the other sum
+for y and z, and the four pops are scheduled into the final products instead
+of after the last stores.
+
+## Grid1.cpp
 
 **Grid1.cpp** (`0x0047c880..0x0047db5f`). Evidence: the `__FILE__` literal
 at `0x0056c0a0` (xrefs `0x0047c97a`, `0x0047d49b`) and RTTI
@@ -143,11 +218,3 @@ switch with retries) and the block texture fill `0x0047d780`. Both keep
 retail's control flow and calls and differ in register allocation. Slot 3
 gets retail's ebp arrangement only when `block` is left uninitialised;
 that source is rejected.
-
-TextureMap.h gained `FileStream::ReadLine`, which
-reads a line.
-
-The path-file parser `0x0042fa00` is named `ReadPath` and the bisection
-search `0x004308e0` `FindOffsetAtDistance` (the position at a time,
-`0x00430b10`, is `PositionAtTime`), from the behaviour their comments
-record (provisional names).

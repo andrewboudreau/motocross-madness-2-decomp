@@ -1,5 +1,8 @@
-// CarProcedural.cpp -- reconstruction of part of
-// D:\aardvark\VC\krusty2\CarProcedural.cpp. See CarProcedural.h.
+// CarProcedural.cpp
+//
+// A scene vehicle that drives itself along a keyframed path: its setup, the
+// reader of its path file, the drive along the path each frame and the
+// path's Hermite interpolation.
 
 #include "CarProcedural.h"
 
@@ -14,24 +17,20 @@
 #include "D3DIMSoulTree.h"
 #include "Terrain.h"
 
-// Per-TU vector constants (the shape documented in docs/LZW.md): four
-// dynamic initializers (0x00430eb0..0x00430feb, .CRT$XCU 0x005660d8..
-// 0x005660e4) build (0,0,0), (1,0,0), (0,1,0) and (0,0,1) into 0x00579700,
-// 0x00579710, 0x00579720 and 0x005796f0.
+// The zero vector and the three unit axes.
 static const Vector3 kVec3Zero = Vector3(0.0f, 0.0f, 0.0f);
 static const Vector3 kVec3XAxis = Vector3(1.0f, 0.0f, 0.0f);
 static const Vector3 kVec3YAxis = Vector3(0.0f, 1.0f, 0.0f);
 static const Vector3 kVec3ZAxis = Vector3(0.0f, 0.0f, 1.0f);
 
-// Inline vector helpers (tier 2: the inlined shapes in 0x004308e0; the
-// constructor form of operator- and the (x*x + y*y) grouping are what
-// reproduce retail's instruction order).
+// The difference of two vectors.
+//! codegen: the constructor form -> CARPROCEDURAL.md#helpers
 static inline Vector3 operator-(const Vector3& a, const Vector3& b)
 {
     return Vector3(a.x - b.x, a.y - b.y, a.z - b.z);
 }
-// The sum without the constructor: in the constructor form (as operator-
-// above) PositionAtTime calls the Vector3 constructor out of line.
+// The sum of two vectors.
+//! codegen: a named sum: the constructor form is called out of line -> CARPROCEDURAL.md#carproceduralpositionattime
 static inline Vector3 operator+(const Vector3& a, const Vector3& b)
 {
     Vector3 r;
@@ -41,6 +40,7 @@ static inline Vector3 operator+(const Vector3& a, const Vector3& b)
     return r;
 }
 // |v|, exact for unit vectors.
+//! codegen: z*z + (x*x + y*y) -> CARPROCEDURAL.md#helpers
 static inline float Length(Vector3 v)
 {
     float squared = v.z * v.z + (v.x * v.x + v.y * v.y);
@@ -90,7 +90,6 @@ CarProcedural::CarProcedural(int flags) : GraphicsTest(flags)
     skipSmoothing = 1;
 }
 
-// 0x0042f590 (scalar deleting wrapper 0x0042f570)
 CarProcedural::~CarProcedural()
 {
     if (wheelNodes)
@@ -221,21 +220,20 @@ void CarProcedural::ReadPath(const char* pathFile, const char* name)
     delete stream;
 }
 
-// Slot 10's helpers and views (0x0042fd80 below).
+// Tick's helpers.
 
-// 0x004b5d00 (cdecl, OrientationAxes.cpp): the look and up vectors of a
-// heading, pitch and roll.
+// The look and up vectors of a heading, pitch and roll (OrientationAxes.cpp).
 int OrientationAxesFromAngles(Vector3* look, Vector3* up, float heading, float pitch, float roll);
 
-// Out-of-line call views (docs/VC6_INLINE_BUDGET.md): the orthonormalisation
-// of the collider frame calls the COMDAT cross product and normalisation.
+// The cross product and the normalisation that the orthonormalisation of the
+// sensor collider's frame calls.
+//! codegen: these two declared only: retail calls the out-of-line copies -> CARPROCEDURAL.md#helpers
 Vector3 CarCrossCall(const Vector3& a, const Vector3& b);
 Vector3 CarNormalizeCall(const Vector3& v);
 
-// d3dvec.inl's CrossProduct spelling (components through operator[]), as in
-// ObjectPlacement.cpp's PlacementCross: with the axis globals VC6 then loads
-// Z.x before Y.z and Y.y in the y and z components, as retail does at
-// 0x0042fd80 + 0x5e4 and + 0x629; the member-name spelling loads Y first.
+// a x b in d3dvec.inl's CrossProduct spelling (components through operator[]),
+// as ObjectPlacement.cpp's PlacementCross.
+//! codegen: the operator[] spelling loads Z.x before Y.z and Y.y -> CARPROCEDURAL.md#helpers
 static inline Vector3 CarCross(const Vector3& a, const Vector3& b)
 {
     Vector3 r;
@@ -248,9 +246,8 @@ static inline float CarDot(const Vector3& a, const Vector3& b)
 {
     return a.z * b.z + (a.x * b.x + a.y * b.y);
 }
-// |v| as 0x005087b0 reads its components (y, x, z), exact for unit vectors.
-// The squared length through CarDot: with named component copies VC6
-// squares y before x in Tick (retail squares x first).
+// |v|, exact for unit vectors.
+//! codegen: the squared length through CarDot -> CARPROCEDURAL.md#helpers
 static inline float CarLength(const Vector3& v)
 {
     float squared = CarDot(v, v);
@@ -279,19 +276,17 @@ static inline Vector3& operator-=(Vector3& a, const Vector3& b)
     return a;
 }
 
-// The sensor collider's contact record: the penetration depth at +0 and
-// the surface normal at +0x08 (tier 3 roles).
+// The sensor collider's contact record, a CollisionBoxResult: where along the
+// sensor it hit, and the surface normal there.
 struct CarProceduralSensorContact {
-    float fraction;   // +0x00 CollisionBoxResult fraction
-    float point;      // +0x04 CollisionBoxResult point
+    float fraction;   // CollisionBoxResult's fraction
+    float point;      // CollisionBoxResult's point
     Vector3 normal;
 };
 
-// The steering clamp is Min(Max(v, lo), hi), inferred from the bytes: the
-// inner result is homed in memory (fst, then fld; fld for the outer compare)
-// and the lower-bound arm is cross-jumped out of line (0x0042fd80 + 0x873,
-// fld lo; jmp). A single v > lo ? (v < hi ? v : hi) : lo keeps v on the x87
-// stack instead.
+// The smaller and the larger of two floats; Tick clamps the steering angle
+// with them.
+//! codegen: these two: the clamp is the min of a max -> CARPROCEDURAL.md#helpers
 static inline float CarMin(float a, float b)
 {
     return a < b ? a : b;
@@ -301,25 +296,22 @@ static inline float CarMax(float a, float b)
     return a > b ? a : b;
 }
 
-// The per-frame update along the path.
-// Not exact (2840 of 2909 bytes in place, 2909 compiled, 771 of 782
-// instructions aligned, frame 0xdc as retail). Left: x87 operand order in the
-// `back` normalisation (x*x/y*y, the x product) and blend (the y product)
-// and the flat axis dot (x), one store of the `back` copy and the
-// `placement` copy scheduled earlier than retail; docs/CARPROCEDURAL.md.
+// The per-frame update along the path: the car follows the path at its trail
+// distance and turns along it, sits on the ground or on what the sensor
+// collider finds, steers its front wheels, spins its wheels with its speed
+// and is pushed out of what its body hits.
+//! nonmatching -> CARPROCEDURAL.md#carproceduraltick
 int CarProcedural::Tick(float frameTime)
 {
     // The look (z) and up (y) axes handed to SetAxesPtr, for the body and then
-    // for each wheel. One pair of variables is inferred from the frame: retail
-    // keeps the body's look axis and the wheels' in one slot and the wheels'
-    // up axis in a slot of its own.
+    // for each wheel.
     Vector3 axisZ, axisY;
     int result = GameObject::Tick(frameTime);
     if (frameTime <= 0.0)
         return result;
     if (!started) {
-        // First update: a two-point mesh for the sensor collider, and the
-        // wheels' height from the first wheel above the origin.
+        // First update: a two-point mesh for the sensor collider, and
+        // frontWheelZ from the wheels ahead of the origin.
         Vector3 box[2];
         box[0] = kVec3Zero;
         box[0].y += sensorHalfHeight;
@@ -373,10 +365,8 @@ int CarProcedural::Tick(float frameTime)
     Vector3 normal;
     ((Terrain*)groundProvider)->QueryGround(reinterpret_cast<Vec3*>(&ground),
                                            reinterpret_cast<Vec3*>(&normal), 0, 0);
-    // The sensor collider's frame: the world axes orthonormalised, written out
-    // in place as in ObjectPlacement.cpp (0x004b0df0). The dead first upAxis
-    // store is retail's; the block lets its vectors share the slots of the
-    // earlier temporaries, as retail's do.
+    // The sensor collider's frame: the world axes orthonormalised, as
+    // FindObjectPlacement builds them.
     {
         Matrix4 transform;
         Vector3 forwardAxis = kVec3ZAxis;
@@ -419,7 +409,6 @@ int CarProcedural::Tick(float frameTime)
         smoothedNormal = smoothedNormal * normalBlend + normal * (1.0f - normalBlend);
     axisZ = smoothedBack - smoothedNormal * CarDot(smoothedBack, smoothedNormal);
     carModel->SetAxesPtr(reinterpret_cast<const Vec3*>(&axisZ), reinterpret_cast<const Vec3*>(&smoothedNormal), 0, 1);
-    // Built per component: retail copies ground.y through an integer register.
     Vector3 target;
     target.x = pathOffset.x + pathPosition.x;
     target.y = ground.y;
@@ -495,8 +484,7 @@ float CarProcedural::FindOffsetAtDistance(float time, float distance)
 // The path position at `time` (wrapped to the path's period):
 // a cubic Hermite segment between the keys around it, whose tangents are
 // the neighbouring chords scaled by the key spacing.
-// Not exact (671 of 843 bytes in place: the last sum's operand order and
-// the pops; docs/CARPROCEDURAL.md).
+//! nonmatching -> CARPROCEDURAL.md#carproceduralpositionattime
 Vector3 CarProcedural::PositionAtTime(float time)
 {
     unsigned int count = pathKeyCount;
