@@ -1,41 +1,30 @@
+// Wrecker.h
+//
+// The rider's wreck. When the rider crashes the wrecker plays a wreck
+// animation, or lets a rigid body tumble with the rider's pose, until it is
+// ended. Probe points on the rider's bones find what the body hits; the
+// wrecker keeps them out of the bike's box and sprays particles where they
+// slide.
 #ifndef WRECKER_H
 #define WRECKER_H
 
 #include "GameObject.h"
 #include "MatrixUtil.h"
 
-// Reconstruction of part of D:\aardvark\VC\krusty2\wrecker.cpp. Evidence and
-// the per-function table are in docs/WRECKER.md.
-//
-// Confirmed (RTTI): Wrecker : GraphicsTest : GameObject : BaseObject, all
-// single non-virtual inheritance; primary vtable 0x00558e24 (27 slots,
-// COL 0x0055fb70). Wrecker overrides slot 0 (deleting dtor 0x005300a0),
-// slot 10 (0x005306e0), slot 14 (0x004de400) and slot 23 (0x00532890).
-// Allocation size 0x53c (Bike slot 97, `new(bike.cpp) Wrecker(1)`).
-
-// Shared debug-drawing base and collision layout. GraphicsTest ends at +0x34;
-// the fields following it belong to each derived object.
+// GraphicsTest, the debug-drawing base, and the collision objects.
 #include "CollisionObject.h"
 
 class SoultreeObject;
 
-// Object at Wrecker+0x38: RTTI ConstraintMethodCollisionModel (new 0x10c at
-// line 0x68, constructor 0x0043b8d0 writes vtables 0x00551260 at +0 and
-// 0x005511f0 at +0xc, COLs 0x0055b0f8 and 0x0055b098). Its CollisionObject
-// base keeps GraphicsTest/GameObject at +0xc, so Wrecker's GameObject calls
-// (slot 8, slot 11, AppendChild) go through that subobject. Wrecker reads
-// manualStep (+0xe8), the probes (+0x100/+0x104, 32-byte ConstraintProbe
-// records) and sets the damping and impulse limits (+0xf0..+0xf8).
+// The collision model, which holds the probe points.
 #include "ConstraintMethodCollisionModel.h"
 
-// Global collision quadtree (0x0068aba4, VisibilityQuadTree's constructor
-// installs it). 0x004dcf20 (thiscall, ret 8) removes an object from a cell.
+// The collision quadtree, which VisibilityQuadTree's constructor installs.
 #include "Quadtree.h"
 extern QuadTree* g_collisionQuadTree;
 
-// A 4x4 transform read as four Vector3 rows (right, up, forward,
-// position). Retail copies these rows with integer moves, which is how VC6
-// copies a Vector3 struct (a Matrix4 element-wise copy would use the FPU).
+// A 4x4 transform read as four rows: right, up, forward and position.
+//! codegen: rows as Vector3, which VC6 copies with integer moves -> WRECKER.md#helpers
 struct WreckerPoseFrame {
     Vector3 right;
     float rightW;                             // fourth column of the right row (the 4x4's _14)
@@ -48,9 +37,8 @@ struct WreckerPoseFrame {
 };
 
 // A 4x4 transform with D3DMATRIX element names (row-vector convention,
-// translation in row 4). Slot 10 keeps three of these as locals; the
-// element names (not m[r][c] indexing) give retail's operand order in the
-// inlined inverse and products.
+// translation in row 4). Tick keeps three of these as locals.
+//! codegen: the element names, not m[r][c] indexing -> WRECKER.md#helpers
 struct WreckerD3DMatrix {
     WreckerD3DMatrix() {}
     float _11, _12, _13, _14;
@@ -59,56 +47,43 @@ struct WreckerD3DMatrix {
     float _41, _42, _43, _44;
 };
 
-// Vector storage shared with the scene-node helpers. The complete scene-node
-// declaration is needed only by wrecker.cpp; other consumers use pointer types.
+// The vector of the scene-node calls.
 #include "Vec3.h"
 
-// Rider is the primary Character/D3DIM subobject; its GameObject base remains virtual.
+// The rider's character.
 #include "D3DIMSoultreeCharacter.h"
 
-// Object at Wrecker+0x40: RTTI PhysicsRigidBody (new 0x2a8 at line 0x5f,
-// constructor 0x004cc120 writes vtable 0x00556ec0, COL 0x0055e558). Wrecker
-// calls it through slots 8, 28, 29, 33, 34 and 44 and reads mass (+0x178) for
-// the box inertia 0x00532150 scales by 1/12.
+// The rigid body that tumbles with the rider; its mass sets the box inertia.
 #include "PhysicsBody.h"
 
-// Object at Wrecker+0x3c: RTTI SelectiveGravityModel (new 0x3c at line
-// 0x5b, constructor 0x004f9760). Wrecker adds the rigid body through slot 27
-// and sets manualStep (+0x38) so slot 10 leaves the stepping to Wrecker.
+// The gravity model. Wrecker adds the rigid body to it and steps it itself.
 #include "SelectiveGravityModel.h"
 
-// Particle system at Wrecker+0x11c: Bike's loader hands over the
-// ParticleManager its emitters use (src/krusty2/ParticleManager.h).
-// 0x00531da0 adds particles through AddParticle 0x004baa50; 0x00531740
-// fills the next free Particle of the table itself (activeCount +0x2c,
-// particles +0x40, gravity +0x1f98).
+// The particle system that Bike's loader hands over, the one its emitters
+// use. EmitProbeTrail adds particles through AddParticle;
+// SprayContactParticles fills the next free particle of the table itself.
 class ParticleManager;
 
-// 0x00460b50 (cdecl): table-driven square root (FollowCamera.h declares the
-// same function).
+// Table-driven square root (FollowCamera.h declares the same function).
 float FastSqrt(float value);
-// 0x00460c00 (cdecl): the matching reciprocal square root.
+// The matching reciprocal square root.
 float FastInvSqrt(float value);
 
-// 0x005015b0 (cdecl): the out-of-line copy of a vector scale (see
-// src/krusty2/Math3D.h, Vec3ScaleCall).
+// The out-of-line copy of the vector scale (Math3D.h's Vec3ScaleCall).
 Vec3* Vec3ScaleCall(Vec3* out, const Vec3* v, float scale);
 
 
 class Wrecker : public GraphicsTest {
 public:
     explicit Wrecker(int flags);
-    virtual ~Wrecker();                                // 0x005300a0 / 0x005300c0
-    // Slot 10, 0x005306e0 (4178 bytes): the per-frame wreck update
-    // (wrecker.cpp).
+    virtual ~Wrecker();
+    // The per-frame wreck update.
     virtual int Tick(float frameTime);
-    // `jmp GameObject slot 14`. The linker folded
-    // this body with identical ones of other classes, so the copy that
-    // survives lies outside wrecker.cpp's code.
     virtual int Render3D();
     virtual int OnControlPress(ControlEvent* event, InputButtonState* entry);
 
-    // Slot 8 on the owner, then 0x005301c0; returns this.
+    // Takes the owner as the render context, then builds the bodies; returns
+    // this.
     Wrecker* SetupWrecker(void* owner, D3DIMSoultreeCharacter* rider, const char* name);
     void CreateBodies(D3DIMSoultreeCharacter* rider, const char* name); // gravity, rigid body, collision
     void AddContactAnimation(int value);             // appends to contactAnimations
@@ -117,7 +92,7 @@ public:
     void AddIgnoredObject(CollisionObject* object); // appends to ignoreObjects
     void EndWreck();                  // back to state 0, the pose reset
     void SetPushBox(SoultreeObject* frame, Vector3 center, Vector3 halfExtents); // boxFrame/boxCenter/boxHalfExtents
-    void PushProbesOutOfBox(float frameTime); // pushImpulse (near miss)
+    void PushProbesOutOfBox(float frameTime); // the push out of the box, into pushImpulse
     void AddProbe(Vector3 offset, int bone); // a probe point and its position/hit slots
     void SprayContactParticles(Vector3 a, Vector3 b, Vector3 normal, float frameTime);
     void EmitProbeTrail(Vector3 from, Vector3 to, float frameTime);
@@ -125,7 +100,7 @@ public:
     void UpdateInertia();             // box inertia from the skeleton's bounds
     void StartAnimatedWreck(int index); // state 1, indexed animation, body disabled
     void StartTumble();               // state 2, random animation, body moving with the pose steps
-    void ContinueAsTumble();          // state 1 -> 2 halfway through the animation (slot 10)
+    void ContinueAsTumble();          // state 1 -> 2 half a second before the animation ends (Tick)
     void RebuildPoseSteps();
 
     D3DIMSoultreeCharacter* character;
@@ -145,7 +120,7 @@ public:
     WreckerPoseFrame lastPose; // last pose of poseNode
     int hadContact;
     int contactThisFrame;
-    int carryRiderPose;        // slot 10 carries the rider's root over by poseNode's motion
+    int carryRiderPose;        // Tick carries the rider's root over by poseNode's motion
     SoultreeObject* poseNode;
     Vector3 linearStep;
     Vector3 angularStep;
@@ -164,9 +139,9 @@ public:
     int sprayFrame;
     float randomTable[256];    // random values in [0, 1)
     int randomIndex;
-    int skipProbeEffects;      // set by EndWreck: slot 10 skips one EmitProbeEffects
-    int blendStarted;          // a wreck blend is under way; slot 10 sets carryRiderPose once the character's blend ends
-    int poseStepsPending;      // slot 10 rebuilds the pose steps once carryRiderPose is set
+    int skipProbeEffects;      // set by EndWreck: Tick skips one EmitProbeEffects
+    int blendStarted;          // a wreck blend is under way; Tick sets carryRiderPose once the character's blend ends
+    int poseStepsPending;      // Tick rebuilds the pose steps once carryRiderPose is set
     int tumbleStarted;         // set by StartTumble; cleared when a second blend starts
 };
 

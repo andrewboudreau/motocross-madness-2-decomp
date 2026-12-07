@@ -3,8 +3,9 @@
 `src/krusty2/Wrecker.h` / `wrecker.cpp` / `wrecker.bindings.json`
 reconstruct `D:\aardvark\VC\krusty2\wrecker.cpp` in retail order: 31 functions
 are strict exact under `vc6_o2_mt` (VC6 SP3 `/O2 /GR /GX /MT`), with every
-relocation resolved by the bindings. The one near miss, `PushProbesOutOfBox`
-(`0x005329e0`), sits in its retail position with a status comment.
+relocation resolved by the bindings. The one near miss,
+[PushProbesOutOfBox](#pushprobesoutofbox) (`0x005329e0`), sits in its retail
+position, tagged `//! nonmatching`.
 
 ## Evidence
 
@@ -29,7 +30,7 @@ relocation resolved by the bindings. The one near miss, `PushProbesOutOfBox`
   `WreckerStepModel` (the collision model, whose `Step` resolves to the `+0xc`
   subobject without a null check); their parameters are part of the
   local-symbol count that orders slot 10's last carry-over product (see
-  below), so neither is written as a direct call.
+  [Tick](#tick)), so neither is written as a direct call.
 - Confirmed: Bike slot 97 (`0x00409420`) allocates 0x53c bytes and calls the
   constructor `0x0052ff90` with 1, then `0x00530190` with "rider.col"
   (`src/krusty2/Bike.cpp`, now using the canonical Wrecker class;
@@ -62,6 +63,18 @@ relocation resolved by the bindings. The one near miss, `PushProbesOutOfBox`
   calls `0x004fc690`..`0x004fe850` are the SoultreeObject helpers documented
   in `src/krusty2/SoultreeObject.h`. `UnknownWreckerSkeleton` now aliases
   that shared class instead of declaring separate methods.
+- How Wrecker uses them: its GameObject calls on the collision model (slots
+  8 and 11, AppendChild) go through the model's `+0xc` subobject; it reads
+  the model's `manualStep` and probes (32-byte ConstraintProbe records) and
+  sets its damping and impulse limits. It calls the rigid body through slots
+  8, 28, 29, 33, 34 and 44 and reads its mass for the box inertia, which
+  `0x00532150` scales by 1/12. It adds the rigid body to the gravity model
+  through slot 27 and sets the model's `manualStep`, so the model's slot 10
+  leaves the stepping to Wrecker. `0x00531da0` adds particles through
+  AddParticle; `0x00531740` fills the next free particle of the manager's
+  table itself. EndWreck takes the collision model out of its cell of the
+  collision quadtree (`g_collisionQuadTree`, which VisibilityQuadTree's
+  constructor installs) through `0x004dcf20`.
 
 ## Shared model and motion calls
 
@@ -174,7 +187,7 @@ python -m unittest discover -s tests -p test_wrecker_model_connections.py -v
 | `0x0052ff90` | 261 | constructor | integer members first, then the two `Vector3` members (copy-assigned temporaries); `RANDOM_UNIT()` macro |
 | `0x005300a0` | 30 | scalar deleting destructor | compiler generated |
 | `0x005300c0` | 195 | destructor | `DebugFree(p, __FILE__, line)` per array |
-| `0x00530190` | 36 | setup | qualified `GameObject::UnknownVirtualSlot8`, returns `this` |
+| `0x00530190` | 36 | setup | qualified `GameObject::SetRenderContext`, returns `this` |
 | `0x005301c0` | 995 | builds the physics objects | `boxCenter`, `boxHalfExtents`, then `boxFrame = 0` |
 | `0x005305b0`, `0x005305f0`, `0x00530630`, `0x00530680` | 60-82 | appends | `DebugRealloc(p, n * 4 + 4, ...)`; `0x00530630` returns `count - 1` |
 | `0x00531da0` | 634 | probe trail particles | `step = delta / (float)count` through an inline `operator/` returning `v * (1.0f / s)`; the squared length `(y*y + x*x) + z*z` |
@@ -182,93 +195,226 @@ python -m unittest discover -s tests -p test_wrecker_model_connections.py -v
 | `0x00532150` | 193 | box inertia | `y*y + z*z`, `x*x + z*z`, `x*x + y*y` |
 | `0x00532220`, `0x00532310`, `0x00532490` | 230-372 | wreck state changes | `RANDOM_UNIT() * count` |
 | `0x005327c0` | 193 | ends the wreck | ignore-list loop, then resets |
-| `0x004de400` | 5 | slot 14 | `return GameObject::UnknownVirtualSlot14();` (folded copy) |
-| `0x00532890` | 18 | slot 23 | `return GameObject::UnknownVirtualSlot23(...);` (folded with VCRDlg slot 23) |
+| `0x004de400` | 5 | slot 14 | `return GameObject::Render3D();` (folded copy) |
+| `0x00532890` | 18 | slot 23 | `return GameObject::OnControlPress(...);` (folded with VCRDlg slot 23) |
 | `0x005328b0` | 73 | stores the box | three by-value arguments |
 | `0x00532900` | 210 | adds a probe | two `DebugRealloc` growths |
 | `0x00532f00`..`0x0053303b` | 4 x (5 + 60) | per-TU vectors | `static const Vector3 k = Vector3(...)` |
 
-## Source details retail needs
+## Function notes
 
-- The random factor is a macro. As an inline function, VC6 moves the
-  constant `1/32768` behind the caller's multiply (and once even negates it).
-  Retail multiplies `rand()` by the constant first.
-- `0x00531da0` divides the probe delta by the particle count through an
-  inline `operator/` that multiplies by `1.0f / s`. Inlined, it keeps the
+In source order. wrecker.cpp tags the helpers and functions these entries
+explain. `GameObject.h` declares `friend class Wrecker`: the wreck state
+changes and EndWreck clear and set the rigid body's `isEnabled`, bit 0 of
+its `+0x25` byte (bitfield code: `and cl, 0xfe` and `or cl, bl`).
+
+### Helpers
+
+- The random factor `RANDOM_UNIT` is a macro. As an inline function, VC6
+  moves the constant `1/32768` behind the caller's multiply (and once even
+  negates it). Retail multiplies `rand()` by the constant first.
+- Two groups are declared only ([VC6_INLINE_BUDGET.md](VC6_INLINE_BUDGET.md)):
+  the sites where retail calls the COMDAT copy of a header inline instead of
+  expanding it. `WreckerSubtractValue`, `Vec3Normalize` and
+  `CrossProductCall` serve Tick's carry-over (the last two are the shared
+  definitions of [Shared model and motion calls](#shared-model-and-motion-calls));
+  `Vec3ScaleCall`, `WreckerVec3Call`, `WreckerDotCall` and `WreckerAddCall`
+  serve SprayContactParticles and PushProbesOutOfBox. The bindings map them
+  to the retail copies.
+- `WreckerScaleCtorCall` and `WreckerAddCtorCall` expand the scale and the
+  sum around the out-of-line constructor. `WreckerNormalizeFirst` and
+  `WreckerNormalizeTail` are v / |v| as `0x005087b0` computes it, with the
+  dot product called out of line: SprayContactParticles' first site expands
+  the scale around the out-of-line constructor, the second calls the scale.
+- `WreckerCopy` copies a vector member by member into a returned local:
+  retail copies the old position (and the forward row) through a stack
+  temporary this way, in Tick and RebuildPoseSteps.
+- `WreckerPoseFrame` (Wrecker.h) reads a 4x4 transform as four `Vector3`
+  rows: retail copies these rows with integer moves, which is how VC6 copies
+  a Vector3 struct (a Matrix4 element-wise copy would use the FPU).
+  `WreckerD3DMatrix` keeps the D3DMATRIX element names: they, not `m[r][c]`
+  indexing, give retail's operand order in Tick's inlined inverse and
+  products.
+- `WreckerCross` parenthesises the first product of the y and z components,
+  which puts each `fsubp` between the load and the store of the previous
+  component's copy, as retail does
+  ([VC6_OPERAND_ORDER.md](VC6_OPERAND_ORDER.md) section 3).
+- `WreckerStep`, `WreckerStepModel`, `WreckerInvertRigid` and
+  `WreckerMatrixProduct` shape Tick's rider carry-over; see [Tick](#tick).
+
+### Wrecker
+
+In the constructor the integer members are zeroed before the two vector
+members. Assigning `hitCenter` first makes VC6 build the temporary with
+immediates instead of the zero register.
+
+### SetupWrecker
+
+`0x00530190` is `SetupWrecker`: GameObject's slot 8 (`SetRenderContext`)
+with the owner, then CreateBodies. The krusty2 names `SetBody` (`0x0043b9e0`),
+`AddProbePoint` (`0x0043c7f0`), `FindMotion`/`SetMotion`/`AdvanceMotion`/
+`SetMotionByName` (`0x004a6b30`/`0x004a8b40`/`0x004a6bb0`/`0x004a8b10`)
+replace the address names in the lane's views.
+
+### CreateBodies
+
+`0x005301c0` stores `boxCenter`, then `boxHalfExtents`, then `boxFrame`.
+The other order makes VC6 address `boxHalfExtents` through `ebx`. It passes
+the literal "Fall02" (`0x0056d418`) to `0x004a8b10`.
+
+### Tick
+
+Slot 10 `0x005306e0` (4178 bytes), exact (calibration case "Wrecker slot 10
+tick 0x5306e0"). wrecker.cpp tags it and the helpers that shape it
+`//! codegen`.
+
+- Retail's frame (0x128) and order come from the rider carry-over written
+  with inline helpers: the inverse's translation, the by-value product
+  operands and the axis rebuild's locals live in sibling inline scopes that
+  share slots (the inverse's `t` with the rebuild's `forward`). The old
+  position is copied through `WreckerCopy` from a pointer to the member pose
+  (the dead temporary at frame 0, the y/z loads through the `rep movsd`
+  source); the subtract is called by value (its result a temporary). Retail
+  rebuilds up as forward x right (`WreckerOrthonormalize`).
+- `WreckerMatrixProduct` is MatrixMultiply's text (`0x0042a1a0`) with both
+  operands by value, `*out = b * a` in the row-vector convention. Inlined,
+  VC6 copies only the operands that can change under it: the member pose
+  (`a`, `rep movsd`) in the first product and the output itself (`b`) in the
+  second; an unmodified local is read in place.
+- `WreckerStep` and `WreckerStepModel` are the inline calls of slot 11 (see
+  [Evidence](#evidence)); the model's goes to its GameObject subobject at
+  `+0xc` (`lea ecx,[eax+0xc]`, no null check). Their parameters are local
+  symbols of Tick that the term order below counts; written as direct calls,
+  Tick differs (4156).
+- The rigid inverse `WreckerInvertRigid` reads the translation into scalars
+  first (`float x = m->_41, y = m->_42, z = m->_43;`, as soultree.cpp's
+  InvertRigid); without them the last term pair of the first carry-over
+  product (`relative._23` adds `a._23 * b._22` before `a._33 * b._23`) sums
+  the other way (4174/4178). VC6 orders those equal terms by the count of
+  local symbols created before the product (modulo 8,
+  [VC6_OPERAND_ORDER.md](VC6_OPERAND_ORDER.md)); the copies emit no code.
+  Inferred from the bytes. Same bytes: `z, y, x` declaration order, the
+  copies plus a TransposeRotation-style helper, two dead ints in the inverse,
+  or a `GameObject* stepped = object;` copy in `WreckerStep` (one per
+  expansion; dead, not applied). Worse: the translation as a `Vector3 t(...)`
+  constructor (4089), three scalar results instead of `t` (879), three named
+  swap temporaries (925), one to eight dead ints in the body of Tick (4163,
+  4167, then 3466: two give the term order but move the hitCenter loop's
+  `anyProbeHit` store), direct `->Step` calls (4156).
+
+### SprayContactParticles
+
+`0x00531740` (1624 bytes) is exact (2026-11-28; calibration case `Wrecker
+contact particle spray 0x531740`). The loop reads the free-slot index into a
+local (`int slot = particles->activeCount`), tests it against 1000 and
+indexes the age store with it; the later stores re-read the field through
+the manager after each call. Testing the local is what puts the age store's
+particle pointer in edx as retail, so the first constructor call's
+`push ecx` comes before its load. With the field tested directly the age
+store's particle pointer reused the dead ecx where retail allocates edx,
+which moved that `push ecx` after the load and shifted the second call's
+copies (1606). A `ParticleManager* manager = particles` local read by the
+test and the age store gives the same exact bytes, so the spelling is
+provisional. Unchanged (1606): the local declared inside the `if`, a
+manager local used only for the index or declared inside the `if`, a
+particle pointer local, `!(count == 1000)`; the local through the whole
+loop via the macro: 416 (manager) or 471 (index); `activeCount = slot + 1`
+909; a manager local hoisted above the loop 63. The gravity drift per
+particle is nested scales: the inner temporary shares the particle drift's
+slot as retail's does.
+
+Before the free-slot local: frame, slot order and every instruction but two
+match with the normalisations written as nested expressions (their
+temporaries share slots as retail's do) and the per-particle gravity drift
+built from the nested out-of-line scale. The argument push of two
+out-of-line constructor calls in the loop came one load earlier (`push ecx`
+before the particle-pointer load, and before the copy of `along`'s y), which
+also changed two registers. Tried without a change: a float copy of the
+index, a particle pointer local, `along` declared at loop or function scope
+or assigned, reusing `delta`/`step` for `along`, by-value or derived-type
+returning helpers, `from + along`; prepending 0..63 typedefs
+(tools/decl_shift_scan.py) never changes it.
+
+Also (2026-11): the next-particle macro as inline accessors (pointer,
+reference, index or count forms) exhausts the inline budget (303-318);
+nested Add(Scale()) 441; the position through a named Vector3 917; a
+`Vector3* at` 1535; the age store after `along` 943; the constructor
+written out for `along` 1533 or for the position 1572; assign after
+declare 917; a comma-expression age store and a float index local 1606.
+
+Also (2026-11-28): a dead-store ruler (one to six probe stores at the loop
+test, the age store and along each argument load) never gives retail's
+push order (835-919); dead ints inside the add helper (one or two 1606,
+then 441) or the scale helper (441, then 288: inline budget), and one to
+eight in the body or the loop (1606). `(float)` casts on the helper
+arguments: the sum's components 1606, the product's x 1590, z 1573, all
+three 435; on `frameTime * 200.0f` 1589.
+
+### EmitProbeTrail
+
+`0x00531da0` (634 bytes).
+
+- It divides the probe delta by the particle count through an inline
+  `operator/` that multiplies by `1.0f / s`. Inlined, it keeps the
   reciprocal on the stack for the first component (`fld st(0); fmul
   [delta.x]`); the same product written in the body (`delta * (1.0f /
   count)`, a `scale` local, free or member `operator*`, per-component
   constructors) loads `delta.x` first.
-- In the constructor the integer members are zeroed before the two vector
-  members. Assigning `hitCenter` first makes VC6 build the temporary with
-  immediates instead of the zero register.
-- `0x005301c0` stores `boxCenter`, then `boxHalfExtents`, then `boxFrame`.
-  The other order makes VC6 address `boxHalfExtents` through `ebx`.
-- `0x00532580` (the linear and angular step) needs two references: `target`
-  for the new forward row in the equality tests (its components become newer
-  leaves than the copied old forward, so each cross product loads them first)
-  and `up` for the old up row, which gives the schedule of the step's last
-  store and the forward copy around the up-row loads.
-- Slot 10 (`0x005306e0`, the per-frame update) comes from the rider
-  carry-over written with inline helpers: the rigid inverse
-  (`WreckerInvertRigid`, its `t` sharing a slot with the axis rebuild's
-  `forward`), two products with both operands by value (MatrixMultiply's
-  text; inlined, VC6 copies only the member pose in the first and the output
-  operand in the second), the axis rebuild `WreckerOrthonormalize` (up =
-  forward x right), the old position copied through `WreckerCopy` from a
-  pointer to `lastPose` and the subtract called by value. Slot 10 is exact
-  (calibration case "Wrecker slot 10 tick 0x5306e0") with the rigid inverse
-  reading the translation into scalars first (`float x = m->_41, y = m->_42,
-  z = m->_43;`, as soultree.cpp's InvertRigid); without them the last term pair
-  (`relative._23` adds `a._23 * b._22` before `a._33 * b._23`) sums the other way
-  (4174/4178). VC6 orders those equal terms by the count of local symbols created
-  before the product; the copies emit no code. Inferred from the bytes. Same
-  bytes: `z, y, x` declaration order, the copies plus a TransposeRotation-style
-  helper, two dead ints in the inverse, or a `GameObject* stepped = object;` copy
-  in `WreckerStep` (one per expansion; dead, not applied). Worse: the
-  translation as a `Vector3 t(...)` constructor (4089), three scalar results
-  instead of `t` (879), three named swap temporaries (925), one to eight dead
-  ints in the body of Tick (4163, 4167, then 3466: two give the term order but
-  move the hitCenter loop's `anyProbeHit` store), direct `->Step` calls (4156).
-- `0x00530190` is `SetupWrecker`. The krusty2 names `SetBody` (`0x0043b9e0`),
-  `AddProbePoint` (`0x0043c7f0`), `FindMotion`/`SetMotion`/`AdvanceMotion`/
-  `SetMotionByName` (`0x004a6b30`/`0x004a8b40`/`0x004a6bb0`/`0x004a8b10`)
-  replace the address names in the lane's views.
-- `0x005301c0` passes the literal "Fall02" (`0x0056d418`) to `0x004a8b10`.
-- `GameObject.h` gains `friend class Wrecker`: Wrecker clears and sets
-  bit 0 of its rigid body's `+0x25` byte (bitfield code: `and cl, 0xfe` and
-  `or cl, bl`).
+- The squared length is written `(y*y + x*x) + z*z` (or
+  `z*z + (x*x + y*y)`); `x*x + y*y + z*z` reuses `delta.z` from the FPU
+  stack.
 
-## Near misses (in `src/krusty2/wrecker.cpp`)
+### RebuildPoseSteps
 
-| VA | Size | Score | Remaining difference |
-|---|---:|---|---|
-| `0x005329e0` | 1312 | 1200/1312 | compiled inside wrecker.cpp; frame 0x94 (retail's) with the scaled temporary passed straight to the out-of-line scale `0x005015b0`; the clip sums written `out = out + (extent - p)` (with `+=` the probe-array address is formed base first) and the mean through the unit's inline `operator/` give every retail instruction. Only the slot order differs (retail: `push`, the y and x extent copies, `p`, the z extent copy, `previousPush`, `sum`) |
+`0x00532580` (the linear and angular step) needs two references
+([VC6_OPERAND_ORDER.md](VC6_OPERAND_ORDER.md) section 1.2). `target` for the
+new forward row in the equality tests makes its components newer leaves
+than the copied old forward, so each cross product loads them first as
+retail does (511 -> 523 of 562; through the reference only in the cross
+product it stays 511). `up` for the old up row gives retail's schedule of
+the step's last store and the forward copy around the up-row loads (a
+pointer, a reference to `linearStep` for the subtract or the reference for
+`up.x` alone do the same); the old up row stays on the FPU stack in float
+locals. The final scale writes an explicit output declared in a block,
+which gives it the lifetime of a returned temporary.
 
-### Forms tried
+### Render3D and OnControlPress
 
-The two near misses keep a short status comment in the unit; the search
-history is here. Scores are bytes in place of 1312 and 1624.
+Slot 14 (`0x004de400`, 5 bytes) and slot 23 (`0x00532890`, 18 bytes) only
+pass on to GameObject's. Slot 14 is a `jmp` to GameObject's slot 14: the
+linker folded the body with identical ones of other classes, so the copy
+that survives lies outside wrecker.cpp's code. Slot 23 is folded with
+VCRDlg's slot 23. wrecker.cpp tags them `//! retail-quirk`.
 
-PushProbesOutOfBox (0x005329e0, 1312 bytes; 1200/1312 inside
-wrecker.cpp): pushes probes back out of the box boxCenter/boxHalfExtents
-and turns the mean push into the impulse pushImpulse. Every block matches
-in shape, including the per-axis clip (an inline helper with by-value
-parameters, which explains the local copies of the extent and the
-previous position) and the retail use of the previous position's y for
-the x axis. Retail runs out of inline budget at the end
-(docs/VC6_INLINE_BUDGET.md): it expands `sum * pushScale` but calls the
-Vector3 constructor inside it (0x00404e60), then calls the out-of-line
-`operator*` (0x005015b0) for `* frameTime`; the scaled temporary is
-passed straight through, which gives retail's 0x94 frame. The clip sums
-written `out = out + (extent - p)` and the mean through the inline
-`operator/` give retail's instructions. Compiled inside wrecker.cpp every
-instruction is equal (compiled on its own with copies of the unit's
-helpers, VC6 merged the z clip's two `outPrevious` updates and scored
-763). Left: the slot order (retail, nearest esp first: push, the y and x
-extent copies, p, the z extent copy, previousPush, sum, a zero temporary,
-hits, the three previous copies, previousSum; here p, previousPush, sum,
-push, a zero temporary, then the six copies and hits as one group).
+### PushProbesOutOfBox
+
+`0x005329e0` (1312 bytes), near miss: 1200/1312 strict inside wrecker.cpp,
+1312 bytes compiled, 360 of 360 instructions aligned, no instruction
+differences (re-measured 2026-12-07). wrecker.cpp tags it
+`//! nonmatching`. It pushes the probes back out of the box
+boxCenter/boxHalfExtents and turns the mean push into the impulse
+pushImpulse. Every block matches in shape, including the per-axis clip
+(`WreckerClipAxis`, an inline helper with by-value parameters, which
+explains the local copies of the extent and the previous position) and the
+retail use of the previous position's y for the x axis. Retail runs out of
+inline budget at the end ([VC6_INLINE_BUDGET.md](VC6_INLINE_BUDGET.md)): it
+expands `sum * pushScale` but calls the Vector3 constructor inside it
+(`0x00404e60`), then calls the out-of-line `operator*` (`0x005015b0`) for
+`* frameTime`; the scaled temporary is passed straight through, which gives
+retail's 0x94 frame. The clip sums written `out = out + (extent - p)` and
+the mean through the inline `operator/` give retail's instructions: with
+`+=` VC6 computes the probe-array address base first (`mov ecx,
+[esi+0x104]; add ecx, edi`) where retail adds the base to the index
+register (240 against 763, compiled on its own). Compiled inside
+wrecker.cpp every instruction is equal (compiled on its own with copies of
+the unit's helpers, VC6 merged the z clip's two `outPrevious` updates and
+scored 763).
+
+Left: the slot order (retail, nearest esp first: push, the y and x extent
+copies, p, the z extent copy, previousPush, sum, a zero temporary, hits,
+the three previous copies, previousSum; here p, previousPush, sum, push, a
+zero temporary, then the six copies and hits as one group).
+
 Tried without a change: every order of the clip's five parameters (120),
 `else if`, an early return, the clip returning `out` by value, pointer
 outputs, a macro with block locals, the clip written out with named
@@ -288,48 +434,6 @@ Also unchanged (s18, 1200): `const` by-value clip parameters, a
 non-static `inline` clip, push and previousPush in one declaration. Worse:
 a `const Vector3& previous = probePositions[i]` alias for the previous
 reads (391).
-
-SprayContactParticles (0x00531740, 1624 bytes) is exact (2026-11-28;
-calibration case `Wrecker contact particle spray 0x531740`). The loop reads
-the free-slot index into a local (`int slot = particles->activeCount`),
-tests it against 1000 and indexes the age store with it; the later stores
-re-read the field. With the field tested directly the age store's particle
-pointer reused the dead ecx where retail allocates edx, which moved the
-first constructor call's `push ecx` after the load and shifted the second
-call's copies (1606). A `ParticleManager* manager = particles` local read by
-the test and the age store gives the same exact bytes, so the spelling is
-provisional. Unchanged (1606): the local declared inside the `if`, a
-manager local used only for the index or declared inside the `if`, a
-particle pointer local, `!(count == 1000)`; the local through the whole
-loop via the macro: 416 (manager) or 471 (index); `activeCount = slot + 1`
-909; a manager local hoisted above the loop 63.
-
-The history before the fix: Frame, slot order and every instruction but two match
-with the normalisations written as nested expressions (their temporaries
-share slots as retail's do) and the per-particle gravity drift built
-from the nested out-of-line scale. Left: the argument push of two
-out-of-line constructor calls in the loop comes one load earlier here
-(`push ecx` before the particle-pointer load, and before the copy of
-`along`'s y), which also changes two registers. Tried without a change:
-a float copy of the index, a particle pointer local, `along` declared
-at loop or function scope or assigned, reusing `delta`/`step` for
-`along`, by-value or derived-type returning helpers, `from + along`;
-prepending 0..63 typedefs (tools/decl_shift_scan.py) never changes it.
-
-Also (2026-11): the next-particle macro as inline accessors (pointer,
-reference, index or count forms) exhausts the inline budget (303-318);
-nested Add(Scale()) 441; the position through a named Vector3 917; a
-`Vector3* at` 1535; the age store after `along` 943; the constructor
-written out for `along` 1533 or for the position 1572; assign after
-declare 917; a comma-expression age store and a float index local 1606.
-
-Also (2026-11-28): a dead-store ruler (one to six probe stores at the loop
-test, the age store and along each argument load) never gives retail's
-push order (835-919); dead ints inside the add helper (one or two 1606,
-then 441) or the scale helper (441, then 288: inline budget), and one to
-eight in the body or the loop (1606). `(float)` casts on the helper
-arguments: the sum's components 1606, the product's x 1590, z 1573, all
-three 435; on `frameTime * 200.0f` 1589.
 
 ## Naming
 

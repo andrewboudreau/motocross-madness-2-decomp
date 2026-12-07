@@ -1,5 +1,8 @@
-// wrecker.cpp -- reconstruction of D:\aardvark\VC\krusty2\wrecker.cpp, in retail order.
-// See Wrecker.h and docs/WRECKER.md.
+// wrecker.cpp
+//
+// The rider's wreck: the wreck animations and the tumbling rigid body, the
+// probe points that keep the rider out of the bike's box, and the particles
+// the probes throw up as they slide.
 
 #include "Wrecker.h"
 #include "SoultreeObject.h"
@@ -11,19 +14,14 @@
 
 #include "DebugAlloc.h"
 
-// Per-TU vector constants (tier 2, the shape documented in docs/LZW.md and
-// src/krusty2/Math3D.h): wrecker.cpp's four dynamic initializers
-// (.CRT$XCU 0x00566574..0x00566580, code 0x00532f00..0x0053303b) build
-// (0,0,0), (1,0,0), (0,1,0) and (0,0,1) into 0x0068ad00, 0x0068ad10,
-// 0x0068ad20 and 0x0068acf0. Slot 10 (0x00530739) reads the zero vector.
+// The zero vector and the three unit axes.
 static const Vector3 kVec3Zero = Vector3(0.0f, 0.0f, 0.0f);
 static const Vector3 kVec3XAxis = Vector3(1.0f, 0.0f, 0.0f);
 static const Vector3 kVec3YAxis = Vector3(0.0f, 1.0f, 0.0f);
 static const Vector3 kVec3ZAxis = Vector3(0.0f, 0.0f, 1.0f);
 
-// A random value in [0, 1). A macro: as an inline function, VC6 moves the
-// constant factor behind the caller's multiply (retail keeps rand * 1/32768
-// first, then the scale).
+// A random value in [0, 1).
+//! codegen: a macro, not an inline function -> WRECKER.md#helpers
 #define RANDOM_UNIT() (rand() * (1.0f / 32768))
 
 Wrecker::Wrecker(int flags) : GraphicsTest(flags)
@@ -151,8 +149,8 @@ void Wrecker::AddIgnoredObject(CollisionObject* object)
     object->AddIgnoredOwner(collisionModel);
 }
 
-// Vector helpers in the d3dvec.inl style (MatrixUtil.h's Vector3 has only
-// the scale and += operators).
+// The sum and difference of two vectors, as d3dvec.inl writes them
+// (MatrixUtil.h's Vector3 has only the scale and += operators).
 inline Vector3 operator+(const Vector3& a, const Vector3& b)
 {
     return Vector3(a.x + b.x, a.y + b.y, a.z + b.z);
@@ -161,17 +159,15 @@ inline Vector3 operator-(const Vector3& a, const Vector3& b)
 {
     return Vector3(a.x - b.x, a.y - b.y, a.z - b.z);
 }
-// ---------------------------------------------------------------------------
-// Out-of-line call views (docs/VC6_INLINE_BUDGET.md): the sites where retail
-// calls the COMDAT copy of a header inline instead of expanding it. Declared
-// only; the bindings map them to the retail copies.
-// ---------------------------------------------------------------------------
+// The difference, normalisation and cross product that Tick's carry-over of
+// the rider's pose calls.
+//! codegen: these three declared only: retail calls the out-of-line copies -> WRECKER.md#helpers
 Vector3 WreckerSubtractValue(const Vector3& a, const Vector3& b);
 Vec3 Vec3Normalize(const Vec3& v);
 Vec3 CrossProductCall(const Vec3& a, const Vec3& b);
 
-// Copies a vector member by member into a returned local: retail copies
-// the old position (and forward row) through a stack temporary this way.
+// A copy of a vector, member by member.
+//! codegen: the stack temporary of the old position and forward row -> WRECKER.md#helpers
 static inline Vector3 WreckerCopy(const Vector3& v)
 {
     Vector3 r;
@@ -190,29 +186,23 @@ static inline Vector3& operator*=(Vector3& v, float s)
     return v;
 }
 
-// Per-step update of a GameObject (slot 11, Step).
+// One physics step of a game object.
+//! codegen: these two: inline calls, not direct ones -> WRECKER.md#tick
 static inline void WreckerStep(GameObject* object, float step)
 {
     object->Step(step);
 }
 
-// Slot 11 of the collision model, called on its GameObject subobject at +0xc
-// (`lea ecx,[eax+0xc]`, no null check). An inline call, like WreckerStep: its
-// two parameters are local symbols of slot 10 that WreckerInvertRigid's
-// comment counts (written as a direct call, slot 10 differs).
+// One physics step of the collision model.
 static inline void WreckerStepModel(ConstraintMethodCollisionModel* model, float step)
 {
     model->Step(step);
 }
 
-// In-place inverse of a rigid transform (the InvertRigid helper of
-// src/krusty2/BoundingBoxTreeQuery.h on a Matrix4), with the translation
-// read into scalars first as soultree.cpp's InvertRigid does. The scalars emit
-// nothing extra; without them the first carry-over product of slot 10 sums
-// relative._23 as a._33 * b._23 first (4174/4178). VC6 SP3 orders those equal
-// terms by the count of local symbols (modulo 8, docs/VC6_OPERAND_ORDER.md):
-// the copies supply three, as would a pointer copy in WreckerStep or two dead
-// ints here (not applied). Inferred from the bytes.
+// Inverts a rigid transform in place (BoundingBoxTreeQuery.h's InvertRigid),
+// reading the translation into scalars first as soultree.cpp's InvertRigid
+// does.
+//! codegen: the translation scalars -> WRECKER.md#tick
 static inline void WreckerInvertRigid(WreckerD3DMatrix* m)
 {
     float swap;
@@ -251,12 +241,8 @@ static inline void WreckerOrthonormalize(WreckerD3DMatrix* m)
     m->_34 = 0.0f;
 }
 
-// The 4x4 product expanded inline: MatrixMultiply (0x0042a1a0,
-// src/krusty2/Math3D.h) with both operands by value, *out = b * a in
-// the row-vector convention. Inlined, VC6 copies only the operands that
-// can change under it: the member pose (a, rep movsd) in the first product
-// of slot 10 and the output itself (b) in the second; an unmodified local
-// is read in place.
+// *out = b * a in the row-vector convention, MatrixMultiply's text (Math3D.h).
+//! codegen: both operands by value -> WRECKER.md#tick
 static inline void WreckerMatrixProduct(WreckerD3DMatrix* out, WreckerD3DMatrix a, WreckerD3DMatrix b)
 {
     out->_11 = a._11 * b._11 + a._21 * b._12 + a._31 * b._13 + a._41 * b._14;
@@ -277,15 +263,14 @@ static inline void WreckerMatrixProduct(WreckerD3DMatrix* out, WreckerD3DMatrix 
     out->_44 = a._14 * b._41 + a._24 * b._42 + a._34 * b._43 + a._44 * b._44;
 }
 
-// Slot 10, 0x005306e0 (4178 bytes): the per-frame update. Retail's frame
-// (0x128) and order come from the rider carry-over written with inline
-// helpers: the inverse's translation, the by-value product operands and the
-// axis rebuild's locals live in sibling inline scopes that share slots (the
-// inverse's t with the rebuild's forward); the old position is copied
-// through WreckerCopy from a pointer to the member pose (the dead temporary
-// at frame 0, the y/z loads through the rep movsd source); the subtract is
-// called by value (its result a temporary). Retail rebuilds up as
-// forward x right. See WreckerInvertRigid for the last term order.
+// The per-frame update. Out of a wreck the probes ride along with the rider,
+// and the pose's linear and angular speed is kept for the start of a
+// tumble. In a wreck the gravity
+// model, the rigid body and the collision model run in steps of 0.02 seconds
+// or a third of the frame; a tumble that hits something blends to a contact
+// animation, an animated wreck turns into a tumble half a second before its
+// animation ends, and the rider's root follows the wreck node.
+//! codegen: the carry-over through inline helpers, the old position through a pointer -> WRECKER.md#tick
 int Wrecker::Tick(float frameTime)
 {
     GameObject::Tick(frameTime);
@@ -415,9 +400,8 @@ int Wrecker::Tick(float frameTime)
     return 1;
 }
 
-// The parenthesised first product puts each fsubp between the load and the
-// store of the previous component's copy, as retail does
-// (docs/VC6_OPERAND_ORDER.md section 3).
+// a x b.
+//! codegen: the first product parenthesised -> WRECKER.md#helpers
 inline Vector3 WreckerCross(const Vector3& a, const Vector3& b)
 {
     Vector3 r;
@@ -427,12 +411,9 @@ inline Vector3 WreckerCross(const Vector3& a, const Vector3& b)
     return r;
 }
 
-// ---------------------------------------------------------------------------
-// Out-of-line call views (docs/VC6_INLINE_BUDGET.md) used by
-// SprayContactParticles and PushProbesOutOfBox: the sites where retail calls
-// the COMDAT copy of a header inline instead of expanding it. Declared only;
-// the bindings map them to the retail copies.
-// ---------------------------------------------------------------------------
+// The scale, constructor, dot product and sum that SprayContactParticles and
+// PushProbesOutOfBox call.
+//! codegen: these four declared only: retail calls the out-of-line copies -> WRECKER.md#helpers
 Vector3 Vec3ScaleCall(const Vector3& v, float scale);
 struct WreckerVec3Call : Vector3 {
     WreckerVec3Call(float x_, float y_, float z_);
@@ -440,7 +421,7 @@ struct WreckerVec3Call : Vector3 {
 float WreckerDotCall(const Vector3* a, const Vector3* b);
 Vector3* WreckerAddCall(Vector3* out, const Vector3* a, const Vector3* b);
 
-// |v|, exact for unit vectors (the same helper CarProcedural.cpp expands).
+// |v|, exact for unit vectors.
 static inline float WreckerLength(Vector3 v)
 {
     float squared = v.z * v.z + (v.x * v.x + v.y * v.y);
@@ -449,15 +430,16 @@ static inline float WreckerLength(Vector3 v)
     return FastSqrt(squared);
 }
 
-// The scale with the constructor called out of line.
+// v * s.
+//! codegen: the constructor called out of line -> WRECKER.md#helpers
 static inline Vector3 WreckerScaleCtorCall(const Vector3& v, float s)
 {
     return WreckerVec3Call(v.x * s, v.y * s, v.z * s);
 }
 
-// v / |v| as 0x005087b0 computes it (unchanged for a unit vector), with the
-// dot product called out of line. The first site of 0x00531740 expands the
-// scale around the out-of-line constructor; the second calls the scale.
+// v / |v|, unchanged for a unit vector: the first scales in place, the
+// second calls the scale.
+//! codegen: these two: the dot product called out of line -> WRECKER.md#helpers
 static inline Vector3 WreckerNormalizeFirst(const Vector3& v)
 {
     float squared = WreckerDotCall(&v, &v);
@@ -474,28 +456,24 @@ static inline Vector3 WreckerNormalizeTail(const Vector3& v)
     return Vec3ScaleCall(v, inv);
 }
 
+// a + b.
+//! codegen: the constructor called out of line -> WRECKER.md#helpers
 static inline Vector3 WreckerAddCtorCall(const Vector3& a, const Vector3& b)
 {
     return WreckerVec3Call(a.x + b.x, a.y + b.y, a.z + b.z);
 }
 
-// The particle the next free entry of the manager's table.
+// The next free particle of the manager's table.
 #define WRECKER_NEXT_PARTICLE() (particles->particles[particles->activeCount])
 // The current entry of the random table, and the advance that wraps at 256.
 #define WRECKER_RANDOM_TABLE() (randomTable[randomIndex])
 #define WRECKER_ADVANCE_RANDOM() if (++randomIndex == 256) randomIndex = 0
 
-// 0x00531740 (1624 bytes): sprays contact particles along a probe's slide
-// from `from` to `to`. Their velocity is the wreck's (or the rigid body's)
-// velocity plus a sideways jitter, plus the remaining gravity drift of the
-// frame; frameTime * 200 particles are emitted per frame.
-// Exact (1624/1624). The free-slot index is read into a local before the capacity
-// test and indexes the first store (the age); the later stores re-read it through
-// the manager after each call. Testing a local instead of the field is what puts
-// the age store's particle pointer in edx as retail, so the first constructor
-// call's `push ecx` comes before its load. A manager pointer local read by the
-// test and the age store gives the same bytes, so which one the original used
-// is open (docs/WRECKER.md).
+// Sprays contact particles along a probe's slide from `from` to `to`. Their
+// velocity is the wreck's (or the rigid body's) velocity plus a sideways
+// jitter, plus the remaining gravity drift of the frame; frameTime * 200
+// particles are emitted per frame.
+//! codegen: the free-slot index read into a local -> WRECKER.md#spraycontactparticles
 void Wrecker::SprayContactParticles(Vector3 from, Vector3 to, Vector3 normal, float frameTime)
 {
     Vector3 delta = to - from;
@@ -513,8 +491,7 @@ void Wrecker::SprayContactParticles(Vector3 from, Vector3 to, Vector3 normal, fl
     float count = frameTime * 200.0f;
     float inv = 1.0f / count;
     Vector3 step = delta * inv;                           // the step per particle
-    // The gravity drift per particle; nested, the inner temporary shares the
-    // particle drift's slot as retail's does.
+    // The gravity drift per particle.
     Vector3 dirStep = WreckerScaleCtorCall(WreckerScaleCtorCall(reinterpret_cast<const Vector3&>(particles->gravity), frameTime), inv);
     for (int i = 0; i < count; i++) {
         int slot = particles->activeCount;
@@ -543,18 +520,15 @@ void Wrecker::SprayContactParticles(Vector3 from, Vector3 to, Vector3 normal, fl
 }
 
 
-// Division by a scalar through the reciprocal. Inlined, it gives retail's
-// `fld st(0); fmul [delta.x]` for the first component of the step in
-// 0x00531da0; the same reciprocal product written in the caller
-// (`delta * (1.0f / count)`, or a `scale` local) loads delta.x first.
+// Division by a scalar through the reciprocal.
+//! codegen: the reciprocal product inside the operator -> WRECKER.md#emitprobetrail
 inline Vector3 operator/(const Vector3& v, float s)
 {
     return v * (1.0f / s);
 }
 
-// Emits a trail of particles along a probe's movement. Retail
-// needs the squared length written `(y*y + x*x) + z*z` (or
-// `z*z + (x*x + y*y)`); `x*x + y*y + z*z` reuses delta.z from the FPU stack.
+// Emits a trail of particles along a probe's movement.
+//! codegen: the squared length as (y*y + x*x) + z*z -> WRECKER.md#emitprobetrail
 void Wrecker::EmitProbeTrail(Vector3 from, Vector3 to, float frameTime)
 {
     Vector3 delta = to - from;
@@ -680,14 +654,8 @@ void Wrecker::ContinueAsTumble()
 }
 
 // Rebuilds the wreck pose's linear (linearStep) and angular
-// (angularStep) step from the node's frame. Two references fix the leaf ages
-// (docs/VC6_OPERAND_ORDER.md section 1.2): `target` for the new forward row
-// in the equality tests makes its components newer than the copied old
-// forward, so the cross product loads them first as retail does (511 -> 523
-// of 562; through the reference only in the cross product it stays 511), and
-// `up` for the old up row gives retail's schedule of the step's last store
-// and the forward copy around the up-row loads (a pointer, a reference to
-// linearStep for the subtract or the reference for up.x alone do the same).
+// (angularStep) step from the node's frame.
+//! codegen: the references target and up -> WRECKER.md#rebuildposesteps
 void Wrecker::RebuildPoseSteps()
 {
     WreckerPoseFrame pose;
@@ -696,7 +664,6 @@ void Wrecker::RebuildPoseSteps()
     linearStep = pose.position - linearStep;
     Vector3 forward = WreckerCopy(lastPose.forward);
     const Vector3& target = pose.forward;
-    // The old up row stays on the FPU stack: float locals.
     const Vector3& up = lastPose.up;
     float upX = up.x;
     float upY = up.y;
@@ -710,7 +677,6 @@ void Wrecker::RebuildPoseSteps()
         angularStep = WreckerCross(Vector3(upX, upY, upZ), pose.up);
     }
     {
-        // The explicit output has the former returned temporary's lifetime.
         Vector3 scaled;
         angularStep = *reinterpret_cast<Vector3*>(Vec3ScaleCall(reinterpret_cast<Vec3*>(&scaled),
             reinterpret_cast<const Vec3*>(&angularStep), 1.0f));
@@ -740,6 +706,8 @@ void Wrecker::EndWreck()
     }
 }
 
+// Draws and takes key presses as any game object does.
+//! retail-quirk: these two: overrides that only pass on to GameObject -> WRECKER.md#render3d-and-oncontrolpress
 int Wrecker::Render3D()
 {
     return GameObject::Render3D();
@@ -766,10 +734,8 @@ void Wrecker::AddProbe(Vector3 offset, int bone)
     probeHits[collisionModel->probeCount - 1] = 0;
 }
 
-// Per-axis clip of a probe against the box (inlined three times). The sums are
-// written `out = out + (extent - p)`: with `+=` VC6 computes the probe-array
-// address base first (`mov ecx, [esi+0x104]; add ecx, edi`) where retail adds
-// the base to the index register, and scores 240 instead of 763.
+// Clips a probe against the box along one axis.
+//! codegen: the sums written out = out + (extent - p) -> WRECKER.md#pushprobesoutofbox
 static inline void WreckerClipAxis(float p, float extent, float previous, float& out, float& outPrevious)
 {
     if (p >= 0.0f) {
@@ -787,13 +753,10 @@ static inline void WreckerClipAxis(float p, float extent, float previous, float&
     }
 }
 
-// 0x005329e0 (1312 bytes): pushes the probes back out of the box
-// boxCenter/boxHalfExtents and turns the mean push into pushImpulse. The
-// x-axis clip reads the previous position's y, as retail does. Retail runs out
-// of inline budget at the end: it expands `sum * pushScale` around the
-// out-of-line constructor, then calls the out-of-line scale for `* frameTime`.
-// Not exact (1200 of 1312 bytes in place; docs/WRECKER.md). Every instruction
-// matches; only the stack slot order of the locals differs.
+// Pushes the probes back out of the box boxCenter/boxHalfExtents and turns
+// the mean push into pushImpulse. The x-axis clip reads the previous
+// position's y.
+//! nonmatching -> WRECKER.md#pushprobesoutofbox
 void Wrecker::PushProbesOutOfBox(float frameTime)
 {
     Vector3 previousSum = Vector3(0.0f, 0.0f, 0.0f);
