@@ -217,6 +217,27 @@ existed during register allocation and was folded later (inference). Also
 tried: the view declared first, the local racer read into a local before
 its loop (594), `i >= row + 1` (314/992) and a `same` flag in the loop
 condition (516/1005).
+Round 8 (2026-12-07), none taken:
+
+- The test inside the loop, `for (i = 0; ; i++) { if (i > row) return 1;
+  if (strcmp(...) != 0) break; }`: 540/1012, 23 differing instructions
+  and 320 of 342 aligned. VC6 rotates it into retail's pre-test and bottom
+  test, the break lands on the draw and the top of the function matches
+  (`this` in edi, the view in ebp). The loop index, though, lives in a
+  frame slot (`[esp + 0x14]`, read, incremented and stored back each
+  pass), `this` moves to `[esp + 0x18]` and stays in edi through the loop
+  where retail keeps the index in edx and the row pointer in edi.
+  tools/decl_shift_scan.py gives 540 at every k = 0..63, so the spilled
+  index is not the symbol-arena tie-break.
+- The same with `row < i`: 365/1004.
+- A `while (1)` loop with that test at the top and `i++` at the bottom:
+  320/1002.
+- A `same` flag cleared at the break: 540/1012, the same body as the
+  `changed` flag.
+- `if (strcmp(...))` without `!= 0`, with `i > row` after the loop: 605
+  (unchanged).
+- `if (i == row) return 1;` after the strcmp inside the loop: 321/1002.
+  It would also draw for a negative `row`, where retail returns 1.
 
 ### StatsOverlay::DrawViewModePanel
 
