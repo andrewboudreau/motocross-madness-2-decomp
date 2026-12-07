@@ -65,8 +65,6 @@
     "src/krusty2/ConstraintMethodCollisionModel.h": {"addr-comment": 14, "offset-comment": 8, "status-comment": 1, "placeholder-name": 5},
     "src/krusty2/ContactImpulse.h": {"addr-comment": 4, "offset-comment": 3},
     "src/krusty2/ContainerList.h": {"addr-comment": 5},
-    "src/krusty2/ControlInterface.cpp": {"offset-comment": 1, "status-comment": 1},
-    "src/krusty2/ControlInterface.h": {"addr-comment": 12, "offset-comment": 12},
     "src/krusty2/CrossProduct.cpp": {"status-comment": 1},
     "src/krusty2/Cube.h": {"addr-comment": 17, "offset-comment": 5, "placeholder-name": 11},
     "src/krusty2/CubeDraw.h": {"addr-comment": 19, "offset-comment": 3, "placeholder-name": 3},

@@ -298,7 +298,9 @@ before it (`0x0043cc40`–`0x0043cde0`). They cover the default and full
 constructors, reset, and a value mapper with a dead zone and min/max clamp.
 The clamp matches only as inline helper functions, and the mapper unbinds
 through the device's slot 0. All 12 are strict exact. The TU is not
-established.
+established. JoystickDevice's AttachAxisBinding (`0x00489a20`) stores the
+device in a binding's `owner` (+0x00). ControlInterface.cpp tags the two
+clamp helpers and the update `//! codegen`.
 
 ## PCControlInterface (PCControl.cpp)
 

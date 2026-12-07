@@ -1,3 +1,8 @@
+// ControlInterface.cpp
+//
+// The control bindings, the control mapping table and the interface that
+// reads the input devices and passes their events to the game.
+
 #include "ControlInterface.h"
 #include "InputDevice.h"
 #include "JoystickDevice.h"
@@ -5,13 +10,14 @@
 #include "MouseDevice.h"
 #include "TrackGame.h"
 
-// Two-value helpers; inline functions keep their operands as spilled
-// arguments, as retail does.
+// Two-value helpers for the binding's clamp.
+//! codegen: an inline function, which keeps its operands as spilled arguments -> INPUT_DEVICES.md#controlinterface
 static inline float BindingMax(float a, float b)
 {
     return a > b ? a : b;
 }
 
+//! codegen: an inline function, which keeps its operands as spilled arguments -> INPUT_DEVICES.md#controlinterface
 static inline float BindingMin(float a, float b)
 {
     return a < b ? a : b;
@@ -183,12 +189,10 @@ int ControlInterface::SetMapping(ControlMapping* newMapping)
     return 1;
 }
 
-// Writable zero-filled storage, shared by every interface.
-// The original name and translation unit ownership are not established.
+// The last binding id handed out, shared by every interface.
 int g_LastBindingId;
 
-// Callers supply their ControlInterface in ecx, but this body
-// accesses only the global counter and returns its incremented value.
+// A member, though it uses only the shared counter.
 int ControlInterface::NextBindingId()
 {
     return ++g_LastBindingId;
@@ -206,8 +210,9 @@ void ControlInterface::QueueEvent(int control, int kind, int pressed, int device
 
 // Has the keyboard, mouse and joysticks read their input, then
 // passes each queued event, stamped with the keyboard's modifier state, to
-// the global object (slot 13 for releases, 14 for presses) with the
-// device's entry for that control.
+// the game (OnControlRelease or OnControlPress) with the device's entry for
+// that control.
+//! codegen: the keyboard pointer itself is the zero modifier state without a keyboard -> INPUT_DEVICES.md#controlinterface
 int ControlInterface::DispatchInput(int value)
 {
     queuedEventCount = 0;
@@ -221,10 +226,8 @@ int ControlInterface::DispatchInput(int value)
     }
     for (int j = 0; j < queuedEventCount; j++) {
         ControlEvent* event = &events[j];
-        // Retail stores the null keyboard pointer itself as the modifier
-        // state: the pointer is tested as the int that then receives the
-        // state. `keyboard ? keyboard->modifierState : 0` and every other
-        // zero-constant form emit a separate `xor eax, eax` instead.
+        // The keyboard's modifier state; without a keyboard, its null
+        // pointer is the 0.
         int modifiers = (int)keyboard;
         if (modifiers)
             modifiers = keyboard->modifierState;
