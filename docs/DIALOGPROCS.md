@@ -227,6 +227,16 @@ changes VC6's code for SelectGamePicProcs.cpp's FillFileList `0x004f17a0`
 the implicit one, folded: the scalar deleting destructor `0x0049bdb0`, which
 TransDlg's binding shares.
 
+## InGameProcs.h
+
+The header declares InGameProcs.cpp's dialogs with their constructors
+inline, as retail has them: KrustyUI::OpenMenu (`0x00499b20`) constructs
+ExitDlg and ContinueDlg in place, and BikeRace's `new VCRDlg` expands
+VCRDlg's (RestartRace `0x00420650`, bikerace.cpp line 0x1073; for Create,
+line 0x2ff, see [BIKERACE.md](BIKERACE.md)). Besides VCRDlg, FormatTime's
+callers are dlgprocs.cpp's GhostFilesDlg::AddGhostFile (`0x00454919`) and
+ReplayFilesDlg::AddReplayFile (`0x00455427`).
+
 ## Loading-progress dialog connection
 
 `KrustyUI::progressDialog` at +0x490 now has type `UIDialog*`. LoadingDlg's
@@ -252,8 +262,9 @@ the loading-progress receiver; it does not establish working menus or startup.
 
 ## Functions
 
-dlgprocs.cpp's tagged definitions, in retail order. Scores are matching bytes
-under `vc6_o2_mt` with relocations resolved.
+The tagged definitions of dlgprocs.cpp, then InGameProcs.cpp, in retail
+order. Scores are matching bytes under `vc6_o2_mt` with relocations
+resolved.
 
 ### COPY_TEXT
 
@@ -397,3 +408,12 @@ ecx`, which a volatile load does not allow.
 Exact the same way as [SPRaceInfoDlg::HandleEvent](#spraceinfodlghandleevent),
 whose entry covers both: here `time` and `best` are declared in the block of
 racers still in the race.
+
+### VCRDlg::OnControlPress
+
+It calls GameObject's OnControlPress directly, skipping the overrides of
+UIDialog (`0x0046a780`) and UIControl (`0x00471fd0`). Its body is
+`0x00532890`, among Wrecker's code: the linker folded it with Wrecker's
+identical override ([WRECKER.md](WRECKER.md)), so its place in
+InGameProcs.cpp is unknown
+([definition order](ORIGINAL_UNITS.md#definition-order)).

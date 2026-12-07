@@ -1,3 +1,8 @@
+// InGameProcs.cpp
+//
+// The dialogs shown during a race: the exit menu, the pause box and the
+// replay controls.
+
 #include "BikeRaceCore.h"
 #include "KrustyVCR.h"
 #include "InGameProcs.h"
@@ -21,8 +26,8 @@
 #include "CameraState.h"
 #include "NetMessageType.h"
 
-// The 0x14-byte message 0x89 that a network player sends when it leaves
-// (EventManager slot 24 marks the sender done).
+// What a network player sends (kNetLeaveRace) when it leaves the race;
+// the event manager marks the sender done.
 struct LeaveRaceMessage {
     int header;
     char playerName[16];
@@ -282,7 +287,7 @@ void VCRDlg::HandleEvent(DialogEvent* event)
     }
 }
 
-// 0x00532890 (folded with Wrecker::OnControlPress)
+//! retail-quirk: calls GameObject's version, skipping UIDialog's -> DIALOGPROCS.md#vcrdlgoncontrolpress
 int VCRDlg::OnControlPress(ControlEvent* event, InputButtonState* entry)
 {
     return GameObject::OnControlPress(event, entry);
