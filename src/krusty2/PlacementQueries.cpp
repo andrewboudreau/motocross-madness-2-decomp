@@ -133,7 +133,7 @@ int PointInPlacementSquare(const CollisionVec3* point, float x, float z, float s
 }
 
 // Does nothing unless `clamp` is set and `position` lies outside
-// the square PointInPlacementSquare(position, 1, 1, 1, scale) reports. Then
+// the square PointInPlacementSquare gives for x, z and size 1 at `scale`. Then
 // each of x and z is set to `scale` * 1.2333 inside the square's edge when
 // `center` lies closer to that edge than that margin. Within `scale` * 10 of
 // an edge the ground is probed, and where its normal's y is below 0.707
