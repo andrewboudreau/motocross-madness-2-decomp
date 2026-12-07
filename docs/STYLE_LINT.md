@@ -58,8 +58,10 @@ file's findings with what fired.
   false positives were prose in the same words, such as `exact triple product`,
   `exact component-wise equality`, `exact either way since 1/256 is a power of
   two` and `Retail ignores the argument: it scales the game's own frame time`
-  (a game frame, not a stack frame). `exact` does not count after `the` or
-  `an`, or before `for`, `when`, `ties`, `integers` or `match`.
+  (a game frame, not a stack frame). A game value written as a fraction counts
+  as a score when its denominator is 50 or more: the network deltas' scale
+  `x 15/64` is one. `exact` does not count after `the` or `an`, or before
+  `for`, `when`, `ties`, `integers` or `match`.
 - `placeholder-name`: `reserved` does not count, because Win32 and DirectX
   structures use it. `padding_width`, `unusedCount`, `SlotCount` and
   `isUnknown` do not count.
