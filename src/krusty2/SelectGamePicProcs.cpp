@@ -384,9 +384,9 @@ void MultiPlayerDlg::SendStartMessage(short start)
     if (g_TrackGame->mode.maxOpponents < g_TrackGame->mode.raceSettings.multiplayerAiRacerCount)
         g_TrackGame->mode.raceSettings.multiplayerAiRacerCount = g_TrackGame->mode.maxOpponents;
     if (start) {
-        int* bikes = (int*)DebugCalloc(total, 4, __FILE__, 0x1f4);
-        int* riders = (int*)DebugCalloc(total, 4, __FILE__, 0x1f5);
-        const char** names = (const char**)DebugMalloc(total * 4, __FILE__, 0x1f6);
+        int* bikes = (int*)DebugCalloc(total, 4, __FILE__, 500);
+        int* riders = (int*)DebugCalloc(total, 4, __FILE__, 501);
+        const char** names = (const char**)DebugMalloc(total * 4, __FILE__, 502);
         g_TrackGame->ui->PickRandomRacers(bikes, total, riders);
         g_TrackGame->ui->MakeRandomNames(names, total);
         for (i = 0; i < g_TrackGame->playerCount - 1; i++) {
@@ -450,7 +450,7 @@ void MultiPlayerDlg::SendStartMessage(short start)
         }
         // bikes and riders are never freed.
         if (names)
-            DebugFree(names, __FILE__, 0x23e);
+            DebugFree(names, __FILE__, 574);
     }
     LobbyStartMessage message;
     message.start = start;
@@ -970,7 +970,7 @@ int MultiPlayerDlg::OnNetworkMessage(int type, void* data, int from, int to, int
                 return 1;
             }
             EndDialog(0);
-            g_TrackGame->ui->gui->ShowDialog(new(__FILE__, 0x537) MainDlg, 0x64, 2, 0, 0, 0x63,
+            g_TrackGame->ui->gui->ShowDialog(new(__FILE__, 1335) MainDlg, 0x64, 2, 0, 0, 0x63,
                                                                          0, 1);
             return 1;
         }
@@ -1212,7 +1212,7 @@ void MultiPlayerDlg::HandleEvent(DialogEvent* event)
                 if (eventPage)
                     eventPage->UpdateBoundValues(1);
                 if (g_TrackGame->mode.raceSettings.series == -1) {
-                    ChoiceDlg* dialog = new(__FILE__, 0x6a4) ChoiceDlg;
+                    ChoiceDlg* dialog = new(__FILE__, 1700) ChoiceDlg;
                     guiManager->ShowDialog(dialog, 0, 4, 0, this, 0, 0, 1);
                     strcpy(prompt, "You must choose one of the following trial version tracks:\n"
                                    "Stunt Event: Donner Pass, or\n"
@@ -1247,10 +1247,10 @@ void MultiPlayerDlg::HandleEvent(DialogEvent* event)
         } else if (!_stricmp("ButRdyPlayer8", event->controlName)) {
             RemoveLobbyPlayer(6);
         } else if (!_stricmp("Options", event->controlName)) {
-            OptionsDlg* dialog = new(__FILE__, 0x6d5) OptionsDlg;
+            OptionsDlg* dialog = new(__FILE__, 1749) OptionsDlg;
             guiManager->ShowDialog(dialog, 0, 2, 0, this, 0, 0, 1);
         } else if (!_stricmp("Joystick", event->controlName)) {
-            OptionsDlg* dialog = new(__FILE__, 0x6d8) OptionsDlg;
+            OptionsDlg* dialog = new(__FILE__, 1752) OptionsDlg;
             guiManager->ShowDialog(dialog, 0, 2, 0, this, 1, 0, 1);
         } else if (!_stricmp("Help", event->controlName)) {
             g_TrackGame->mode.OpenHelp("MCM2HELP", 0);
@@ -1418,28 +1418,28 @@ void MultiPlayerDlg::ShowPage(int page)
     switch (page) {
     case 0:
         if (!eventPage) {
-            eventPage = new(__FILE__, 0x7a4) MPEventDlg;
+            eventPage = new(__FILE__, 1956) MPEventDlg;
             g_TrackGame->ui->gui->ShowDialog(eventPage, 0, 1, &area, this,
                                                                          0, 0, 1);
         }
         break;
     case 1:
         if (!bikeRiderPage) {
-            bikeRiderPage = new(__FILE__, 0x7aa) MPBikeRiderDlg;
+            bikeRiderPage = new(__FILE__, 1962) MPBikeRiderDlg;
             g_TrackGame->ui->gui->ShowDialog(bikeRiderPage, 0, 1, &area, this,
                                                                          0, 0, 1);
         }
         break;
     case 2:
         if (!raceInfoPage) {
-            raceInfoPage = new(__FILE__, 0x7b0) MPRaceInfoDlg;
+            raceInfoPage = new(__FILE__, 1968) MPRaceInfoDlg;
             g_TrackGame->ui->gui->ShowDialog(raceInfoPage, 0, 1, &area, this,
                                                                          0, 0, 1);
         }
         break;
     case 3:
         if (!optionsPage) {
-            optionsPage = new(__FILE__, 0x7b6) MPOptionsDlg;
+            optionsPage = new(__FILE__, 1974) MPOptionsDlg;
             g_TrackGame->ui->gui->ShowDialog(optionsPage, 0, 1, &area, this,
                                                                          0, 0, 1);
         }
@@ -1926,7 +1926,7 @@ void MPEventDlg::LoadTrackPicture(UIControl* picture, const char* directory, con
         static_cast<UIListBox*>(picture)->AddImageFileRow(file, 0, 1, 0);
         return;
     }
-    FileStream* stream = new(__FILE__, 0xa72) FileStream(g_ResourceManager);
+    FileStream* stream = new(__FILE__, 2674) FileStream(g_ResourceManager);
     if (g_TrackGame->mode.raceSettings.eventType == kEventBaja || g_TrackGame->mode.raceSettings.eventType == kEventEnduro)
         sprintf(file, "%s%02ds.tga", name, g_TrackGame->mode.raceSettings.trackNumber);
     else if (g_TrackGame->mode.GetSelectedSeries() == 1 || g_TrackGame->mode.GetSelectedSeries() == 5)
@@ -2056,7 +2056,7 @@ void MPBikeRiderDlg::HandleEvent(DialogEvent* event)
             list->SelectRow((list->GetSelectedRow() + 1) % rows);
             list->ReportClick(0);
         } else if (!_stricmp("ButWrench", event->controlName)) {
-            OptionsDlg* dialog = new(__FILE__, 0xb19) OptionsDlg;
+            OptionsDlg* dialog = new(__FILE__, 2841) OptionsDlg;
             guiManager->ShowDialog(dialog, 0, 2, 0, parentDialog, 2, 0, 1);
         }
         break;

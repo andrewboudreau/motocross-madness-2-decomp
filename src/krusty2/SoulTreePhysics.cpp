@@ -291,13 +291,13 @@ GameObject* SoultreePhysicsBaseObject::InitializePhysics(int renderContext, int 
         terrainScale = ((Terrain*)terrainProbe)->gridCellSize;
     collisionPointCapacity = contactCapacity;
     if (contactCapacity > 0) {
-        collisionPoints = new(SP_FILE, 0x202) SoultreeContact*[contactCapacity];
+        collisionPoints = new(SP_FILE, 514) SoultreeContact*[contactCapacity];
         for (int i = 0; i < collisionPointCapacity; i++)
             collisionPoints[i] = 0;
     }
     attachmentCapacity = attachmentSlots;
     if (attachmentSlots > 0)
-        attachments = new(SP_FILE, 0x20d) SoultreeAttachment[attachmentSlots];
+        attachments = new(SP_FILE, 525) SoultreeAttachment[attachmentSlots];
     staggerPhase = g_SoultreeInstanceCounter;
     staggerCounter = 0;
     if (++g_SoultreeInstanceCounter > 5)
@@ -345,7 +345,7 @@ GameObject* SoultreePhysicsBaseObject::InitializePhysics(int renderContext, int 
 
     int prevTag = g_MemTagStack->Push("Collision");
     if (createCollision) {
-        collisionObject = new(SP_FILE, 0x245) CollisionObject(1);
+        collisionObject = new(SP_FILE, 581) CollisionObject(1);
         InstallCollisionCallbacks();
         collisionObject->Configure((void*)renderContext, 0, 1, 1);
     } else {
@@ -371,7 +371,7 @@ GameObject* SoultreePhysicsBaseObject::InitializePhysics(int renderContext, int 
     savedCosPitch = bodyCosPitch;
     savedSinPitch = bodySinPitch;
     if (createCenterNode) {
-        centerNode = new(SP_FILE, 0x266) SoultreeObject(1);
+        centerNode = new(SP_FILE, 614) SoultreeObject(1);
         sceneNode->AddChild(centerNode);
         centerNode->SetPosition(center);
         centerNode->GetPositionIn(0, &centerOfMass);
@@ -1354,7 +1354,7 @@ GameObject* SoultreePhysicsObject::LoadPhysicsModel(int renderContext, const cha
     name[copyLength] = 0;
     strcpy(strrchr(name, '.'), ".col");
 
-    FileStream* file = new(SP_FILE, 0x84e) FileStream(g_ResourceManager);
+    FileStream* file = new(SP_FILE, 2126) FileStream(g_ResourceManager);
     if (!g_TrackGame->sceneObject->OpenArchiveFile(file, name, "rb", (int)colPath)) {
         colPath[0] = 0;
     }
@@ -1422,7 +1422,7 @@ GameObject* SoultreePhysicsCharacter::LoadPhysicsModel(int renderContext, int cr
     name[copyLength] = 0;
     strcpy(strrchr(name, '.'), ".col");
 
-    FileStream* file = new(SP_FILE, 0x8cd) FileStream(g_ResourceManager);
+    FileStream* file = new(SP_FILE, 2253) FileStream(g_ResourceManager);
     if (!g_TrackGame->sceneObject->OpenArchiveFile(file, name, "rb", (int)colPath)) {
         colPath[0] = 0;
     }
