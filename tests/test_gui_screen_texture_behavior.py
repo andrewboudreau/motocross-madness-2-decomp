@@ -8,6 +8,7 @@ import tempfile
 import unittest
 from mcm2tool.coff import CoffObject
 from mcm2tool.pe import PEImage
+from mcm2tool.pin_registry import check_pin, key as pin_key
 from mcm2tool.toolchain import find_child_ci, find_vc6_bin, infer_vc98_root, sha256_file
 from tools.match import compare
 from tools.unit_source import standalone_source
@@ -61,13 +62,14 @@ class GuiScreenTextureBehaviorTests(unittest.TestCase):
    candidate_path,candidate=compile_source(str(unit),'candidate')
    fixture_path,_=compile_source('tests/fixtures/gui_screen_texture_compare.cpp','fixture')
    _,aggregate=compile_source('src/krusty2/GUIManager.cpp','aggregate')
-   self.assertEqual(candidate.find_symbol(SYMBOL).function_size,888)
    self.assertEqual({s.name for s in candidate.symbols if s.storage_class==2 and s.section_number>0 and s.type==0x20},{SYMBOL})
    self.assertEqual({s.name for s in candidate.symbols if s.storage_class==2 and s.section_number==0},IMPORTS)
    self.assertFalse(any(s.name.startswith('.CRT') for s in candidate.sections))
    for coff in (candidate,aggregate):
     report=compare(image,coff,SYMBOL,0x486170,896,ROOT/'src/krusty2/GUIManager.bindings.json')
-    self.assertFalse(report['strict_exact']);self.assertEqual(report['strict_match']['matching_positions'],284)
+    self.assertFalse(report['strict_exact'])
+    check_pin(self,pin_key('score','src/krusty2/GUIManager.cpp',0x486170),
+              {'size':candidate.find_symbol(SYMBOL).function_size,'strict':report['strict_match']['matching_positions']})
    def normalized(coff):
     symbol=coff.find_symbol(SYMBOL);body,size,relocs=coff.symbol_extent(symbol);rows=[]
     for r in relocs:

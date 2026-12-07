@@ -7,6 +7,7 @@ import tempfile
 import unittest
 from mcm2tool.coff import CoffObject
 from mcm2tool.pe import PEImage
+from mcm2tool.pin_registry import check_pin, key as pin_key
 from mcm2tool.toolchain import find_child_ci, find_vc6_bin, infer_vc98_root, sha256_file
 from tools.match import compare
 from tools.unit_source import standalone_source
@@ -72,7 +73,6 @@ class TextureRectCopyBehaviorTests(unittest.TestCase):
                             encoding='latin-1')
             candidate_path, candidate = compile_source(unit, 'candidate')
             fixture_path, _ = compile_source(ROOT / 'tests/fixtures/texture_rect_copy_compare.cpp', 'fixture', True)
-            self.assertEqual(candidate.find_symbol(SYMBOL).function_size, 746)
             self.assertEqual({s.name for s in candidate.symbols if s.storage_class == 2 and s.section_number > 0 and s.type == 0x20}, {SYMBOL})
             self.assertEqual({s.name for s in candidate.symbols if s.storage_class == 2 and s.section_number == 0}, set())
             self.assertFalse(any(s.name.startswith(('.CRT', '.text$x', '.xdata')) for s in candidate.sections))
@@ -80,7 +80,9 @@ class TextureRectCopyBehaviorTests(unittest.TestCase):
             self.assertFalse(relocations)
             report = compare(image, candidate, SYMBOL, 0x4c7b40, 750, ROOT / 'src/krusty2/PCTexMap.bindings.json')
             self.assertFalse(report['strict_exact'])
-            self.assertEqual(report['strict_match']['matching_positions'], 402)
+            check_pin(self, pin_key('score', 'src/krusty2/PCTexMap.cpp', 0x4c7b40),
+                      {'size': candidate.find_symbol(SYMBOL).function_size,
+                       'strict': report['strict_match']['matching_positions']})
             _, aggregate = compile_source(ROOT / 'src/krusty2/PCTexMap.cpp', 'aggregate')
             self.assertEqual(aggregate.symbol_extent(aggregate.find_symbol(SYMBOL))[:2], (body, size))
             self.assertFalse(aggregate.symbol_extent(aggregate.find_symbol(SYMBOL))[2])

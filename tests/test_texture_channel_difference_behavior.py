@@ -8,6 +8,7 @@ import unittest
 
 from mcm2tool.coff import CoffObject
 from mcm2tool.pe import PEImage
+from mcm2tool.pin_registry import check_pin, key as pin_key
 from mcm2tool.toolchain import find_child_ci, find_vc6_bin, infer_vc98_root, sha256_file
 from tools.match import compare
 from tools.unit_source import source_lines, standalone_source
@@ -80,10 +81,10 @@ class TextureChannelDifferenceBehaviorTests(unittest.TestCase):
                                       if s.storage_class == 2 and s.section_number > 0 and s.type == 0x20}, {SYMBOL})
                     entry = candidate.find_symbol(SYMBOL)
                     self.assertEqual(entry.extent_source, 'coff_function_aux')
-                    self.assertEqual(entry.function_size, 629)
                     report = compare(retail, candidate, SYMBOL, 0x4cb330, 629,
                                      ROOT / 'src/krusty2/PCVideoCard.bindings.json')
-                    self.assertEqual(report['strict_match']['matching_positions'], 561)
+                    check_pin(self, pin_key('score', 'src/krusty2/PCVideoCard.cpp', 0x4cb330),
+                              {'size': entry.function_size, 'strict': report['strict_match']['matching_positions']})
             executable = output / 'channels.exe'
             result = subprocess.run([str(linker), '/nologo', '/subsystem:console', '/base:0x100000',
                 '/fixed', '/opt:ref', f'/out:{executable}', f'/libpath:{libraries}',

@@ -10,6 +10,7 @@ import unittest
 
 from mcm2tool.coff import CoffObject
 from mcm2tool.pe import PEImage
+from mcm2tool.pin_registry import check_pin, key as pin_key
 from mcm2tool.toolchain import find_child_ci, find_vc6_bin, infer_vc98_root
 from tools.match import compare
 from tools.unit_source import standalone_source
@@ -127,7 +128,6 @@ class NonLocalTextureMemoryBehaviorTests(unittest.TestCase):
                     self.assertFalse(any(section.name.startswith('.CRT') for section in candidate.sections))
                     entry = candidate.find_symbol(SYMBOL)
                     self.assertEqual(entry.extent_source, 'coff_function_aux')
-                    self.assertEqual(entry.function_size, 490)
                     def relocated(section, offset):
                         matches = [r for r in candidate.relocations
                                    if r.section_number == section and r.virtual_address == offset]
@@ -151,7 +151,8 @@ class NonLocalTextureMemoryBehaviorTests(unittest.TestCase):
                     report = compare(image, candidate, SYMBOL, 0x4ca5a0, 486,
                                      ROOT / 'src/krusty2/PCVideoCard.bindings.json')
                     self.assertFalse(report['strict_match']['strict_exact'])
-                    self.assertEqual(report['strict_match']['matching_positions'], 66)
+                    check_pin(self, pin_key('score', 'src/krusty2/PCVideoCard.cpp', 0x4ca5a0),
+                              {'size': entry.function_size, 'strict': report['strict_match']['matching_positions']})
             patch_file = output / 'calls.bin'
             patch_file.write_bytes(b''.join(patches))
             executable = output / 'nonlocal.exe'

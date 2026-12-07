@@ -36,6 +36,7 @@
     "resolved_body": {"how": "One function: its COFF function size and the sha256 of its body with every relocation resolved through the unit's bindings (mcm2tool.resolved_match.match_object with compare_bytes replaced by a digest). Item: source:0xVA of the retail function.", "note": "These guard preservation of nonexact bodies, not retail fidelity."},
     "rider_motion_start": {"how": "tests/test_rider_motion_start_connections.py view(obj, (ROOT,)): every nondebug section with its flags, bytes and relocation targets, the SOURCES' __FILE__ literals by repository path; section and relocation counts and the sha256 of its JSON."},
     "scene_motion": {"how": "tests/test_scene_motion_connections.py object_fingerprint(obj, ROOT): every nondebug section with its flags, bytes and relocation targets; section and relocation counts and the sha256 of its JSON.", "note": "21934bae; complete same-path old/current objects agree under exactly the two Scene motion symbol joins. Only complete __FILE__ prefixes are checkout-relative."},
+    "score": {"how": "One near-miss function as its test measures it: an object with the fields the test asserts. size: the candidate's COFF function size (tools.match.compare()'s candidate_size); strict: compare()'s strict matching positions against the retail extent; mismatches: the strict mismatch offsets ([offset, retail byte, candidate byte] where the test lists the bytes). Item: source:0xVA of the retail function, the source being the unit that holds the body; #name names another candidate of the body that the test compiles.", "note": "Measurements of our candidates, repinned by a matching round. Retail extents, instruction text and exactness claims stay literal in the tests."},
     "serial_address": {"how": "tests/test_serial_address.py test_steering_axis_from_points.complete_object(obj): every nondebug section with its flags, bytes and relocation targets; section and relocation counts and the sha256 of its JSON."},
     "soultree_attachment_emitters": {"how": "tests/test_soultree_attachment_emitters.py test_eco_quadtree_connections.whole_object(obj) with FILENAMES = the pinned sources and src/krusty2/ContainerList.h: every nondebug section with its flags, bytes and relocation targets, those files' __FILE__ literals by repository path; section and relocation counts and the sha256 of its JSON.", "note": "The SoulTreePhysics table slots 2..8 now name the seven existing rendering providers; all section bytes and relocation destinations are preserved under only those names. DustParticleEmitter.cpp was merged with the other three emitter files into src/krusty2/ParticleEmitter.cpp; the Dust methods are byte-identical and the object record is refreshed. Renames and cases: tests/fixtures/soultree_attachment_emitters_objects.json."},
     "soultree_drag": {"how": "tests/test_soultree_drag_behavior.py complete(obj, symbol): one function's bytes (CoffObject.symbol_extent). Items (source:0xVA): SoultreePhysicsMethods.cpp slot 36 (ResetBodyOrientation), its extent and the sha256 of its bytes; SoultreeDrag.cpp ApplyDrag, the sha256 of its bytes."},
@@ -903,6 +904,56 @@
       "covers": ["src/krusty2/SceneManager.cpp"],
       "tests": ["tests/test_scene_motion_connections.py"],
       "value": {"sections": 338, "relocations": 1769, "sha256": "4527727523da14747a226c0a3e296184b16f5abdbe87dcc99f7d68a4399eead0"}
+    },
+    "score:src/krusty2/CacheTexture.cpp:0x5102d0": {
+      "covers": ["src/krusty2/CacheTexture.cpp"],
+      "tests": ["tests/test_cache_texture_mips_behavior.py"],
+      "value": {"size": 557, "strict": 466}
+    },
+    "score:src/krusty2/GUIManager.cpp:0x486170": {
+      "covers": ["src/krusty2/GUIManager.cpp"],
+      "tests": ["tests/test_gui_screen_texture_behavior.py"],
+      "value": {"size": 888, "strict": 284}
+    },
+    "score:src/krusty2/PCTexMap.cpp:0x4c69c0": {
+      "covers": ["src/krusty2/PCTexMap.cpp"],
+      "tests": ["tests/test_texture_surface_create_behavior.py"],
+      "value": {"size": 2036, "strict": 455}
+    },
+    "score:src/krusty2/PCTexMap.cpp:0x4c71c0": {
+      "covers": ["src/krusty2/PCTexMap.cpp"],
+      "tests": ["tests/test_texture_clone_behavior.py"],
+      "value": {"size": 590, "strict": 333}
+    },
+    "score:src/krusty2/PCTexMap.cpp:0x4c7b40": {
+      "covers": ["src/krusty2/PCTexMap.cpp"],
+      "tests": ["tests/test_texture_rect_copy_behavior.py"],
+      "value": {"size": 746, "strict": 402}
+    },
+    "score:src/krusty2/PCVideoCard.cpp:0x4ca520": {
+      "covers": ["src/krusty2/PCVideoCard.cpp"],
+      "tests": ["tests/test_mode_surfaces_behavior.py"],
+      "value": {"size": 124, "strict": 26}
+    },
+    "score:src/krusty2/PCVideoCard.cpp:0x4ca5a0": {
+      "covers": ["src/krusty2/PCVideoCard.cpp"],
+      "tests": ["tests/test_nonlocal_texture_memory_behavior.py"],
+      "value": {"size": 490, "strict": 66}
+    },
+    "score:src/krusty2/PCVideoCard.cpp:0x4cab00": {
+      "covers": ["src/krusty2/PCVideoCard.cpp"],
+      "tests": ["tests/test_partial_texture_uploads.py"],
+      "value": {"size": 1120, "strict": 425}
+    },
+    "score:src/krusty2/PCVideoCard.cpp:0x4cb330": {
+      "covers": ["src/krusty2/PCVideoCard.cpp"],
+      "tests": ["tests/test_texture_channel_difference_behavior.py"],
+      "value": {"size": 629, "strict": 561}
+    },
+    "score:src/krusty2/gameui.cpp:0x47b490": {
+      "covers": ["src/krusty2/gameui.cpp"],
+      "tests": ["tests/test_texture_has_color_behavior.py"],
+      "value": {"size": 220, "strict": 119}
     },
     "serial_address:src/krusty2/SerialAddress.cpp": {
       "covers": ["src/krusty2/SerialAddress.cpp"],

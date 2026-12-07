@@ -10,6 +10,7 @@ import unittest
 
 from mcm2tool.coff import CoffObject
 from mcm2tool.pe import PEImage
+from mcm2tool.pin_registry import check_pin, key as pin_key
 from mcm2tool.toolchain import find_child_ci, find_vc6_bin, infer_vc98_root
 from tools.eh_funcinfo import candidate, retail, shape
 from tools.match import compare
@@ -89,13 +90,13 @@ class PartialTextureUploadsTests(unittest.TestCase):
                     self.assertEqual(methods, {SYMBOL})
                     entry = compiled.find_symbol(SYMBOL)
                     self.assertEqual(entry.extent_source, 'coff_function_aux')
-                    self.assertEqual(entry.function_size, 1120)
                     eh = shape(retail(0x4cab00, image))
                     self.assertEqual(eh['max_state'], 4)
                     self.assertEqual(shape(candidate(obj, SYMBOL)), eh)
                     report = compare(image, compiled, SYMBOL, 0x4cab00, 1129,
                                      ROOT / 'src/krusty2/PCVideoCard.bindings.json')
-                    self.assertEqual(report['strict_match']['matching_positions'], 425)
+                    check_pin(self, pin_key('score', 'src/krusty2/PCVideoCard.cpp', 0x4cab00),
+                              {'size': entry.function_size, 'strict': report['strict_match']['matching_positions']})
             patch_file = output / 'calls.bin'
             patch_file.write_bytes(b''.join(patches))
             executable = output / 'partial.exe'
