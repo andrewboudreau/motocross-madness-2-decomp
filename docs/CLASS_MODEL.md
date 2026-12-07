@@ -54,3 +54,41 @@ python3 tools/discover_easy_targets.py --class UIControl
 python3 tools/nearest_source.py 0x4703c0
 make class-evidence msvc-artifacts manifest
 ```
+
+## Type census
+
+`tools/type_census.py` counts the descriptors in
+`analysis/rtti_type_descriptors.json` and finds their definitions in `src/`.
+It sorts every other class, struct or union by shape and evidence, not by
+name; the first rule that applies wins:
+
+| Category | Rule |
+|---|---|
+| com | at least half of its virtuals are `__stdcall`, or a COM type is a base |
+| matrix | sixteen floats (`float[4][4]`, `float[16]` or a union of them) |
+| vector | three floats, or an empty type derived from a vector |
+| view | evidence ties it to an RTTI class, it or a base has virtuals, or its first field is a vptr |
+| plain | anything else |
+
+View evidence names the class: an RTTI base (`rtti_base`), virtuals named
+like that class's slots at the same indices (`slot_names`), a member bound at
+one of its slot functions (`slot_va`), a key bound at the same address as its
+member, or naming the type where the other key names the class (`same_code`),
+the same in a `link_aliases` pair (`link_alias`), or a pointer cast from it
+(`cast`). Functions of 16 bytes or less and addresses shared by several
+classes are skipped as linker folds. A tie is strong inference at best: the
+type stands for that class (or a base of it), not member by member.
+
+Current counts: 252 descriptors, 249 with a complete object locator
+(GR_PixelString, GroundFogableObject and MovingPart only as bases). 247 are
+defined in `src/`: NullManager and SphereManager only in a `.cpp`;
+CollisionObject, D3DIMSoultreeObject and SoultreeObject twice. The five CRT
+classes (`type_info`, `exception`, `bad_cast`, `bad_typeid`,
+`__non_rtti_object`) are not. The 534 other names (540 definitions) are
+41 views (37 tied to 25 RTTI classes; BikeBodyObj, HitOwner, ShadowSettings
+and TerrainHost to none yet), 31 COM, 42 vector, 9 matrix and 411 plain
+records. Fifty plain records are named or commented like views: a hint only.
+
+```bash
+PYTHONPATH=. python tools/type_census.py [--json work/inventory/types.json]
+```

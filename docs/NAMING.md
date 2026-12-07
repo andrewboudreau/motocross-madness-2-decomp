@@ -28,11 +28,13 @@ backwards. `tests/test_check_signatures.py` runs the check when `MCM2_EXE` is
 set.
 
 `tools/source_inventory.py` and `tools/type_census.py` measure what is still
-unnamed: offset-named members, stand-in view types (no RTTI, named `*View`,
-`Unknown*`, `<Class>A<hex>`, ...), `reinterpret_cast`s, raw byte-offset
-pointer arithmetic, classes declared in more than one file, and RTTI classes
-without a definition. They are regex scans, so use them to track the trend
-and to pick the next file, not as exact counts.
+unnamed: offset-named members, stand-in view types (`source_inventory.py`
+by name: `*View`, `Unknown*`, `<Class>A<hex>`, ...; `type_census.py` by
+structure, see [the type census](CLASS_MODEL.md#type-census)),
+`reinterpret_cast`s, raw byte-offset pointer arithmetic, classes declared in
+more than one file, and RTTI classes without a definition. They scan source
+text, not a parsed program, so use them to track the trend and to pick the
+next file, not as exact counts.
 
 ## Wave 1
 
