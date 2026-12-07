@@ -1,5 +1,7 @@
-// cubedraw.cpp -- reconstruction of D:\aardvark\VC\krusty2\cubedraw.cpp.
-// See CubeDraw.h for the TU extent and the class.
+// cubedraw.cpp
+//
+// The sky box: building the faces' cells, loading their textures, marking the
+// cells on screen and drawing them around the camera.
 
 #include <string.h>
 
@@ -18,9 +20,7 @@
 #include "TextureMap.h"
 #include "Tgafile.h"
 
-// The four vector constants that open many retail files. Strong inference:
-// this file's copies are 0x00579920, 0x00579a60, 0x0057a200 and 0x005798a8,
-// built by 0x0043e870..0x0043e9ab (see CubeDraw.h).
+// The zero vector and the three unit axes.
 static const Vector3 kVec3Zero = Vector3(0.0f, 0.0f, 0.0f);
 static const Vector3 kVec3XAxis = Vector3(1.0f, 0.0f, 0.0f);
 static const Vector3 kVec3YAxis = Vector3(0.0f, 1.0f, 0.0f);
@@ -36,11 +36,11 @@ Vector3 s_facePoints[6][25];
 CubeLitVertex s_cellVertices[6][16][6];
 CubeCellMapping s_cellMappings[6][16];
 // The cell arrays viewed flat: cell = face * 16 + i, whose first vertex is
-// cell * 6. Slot 14 indexes them this way (retail recomputes the addresses
-// from the cell and its first vertex instead of stepping pointers).
+// cell * 6.
+//! codegen: these two: Render3D indexes the cells flat -> CUBE.md#drawablecuberender3d
 #define CELL_VERTEX(n) ((&s_cellVertices[0][0][0])[n])
 #define CELL_MAPPING(n) ((&s_cellMappings[0][0])[n])
-// 0x0057ee94 / 0x0057ee98: released by the destructor (line 0x192).
+// Freed and cleared by the destructor.
 static void* s_UnknownGlobal57ee94;
 static int s_UnknownGlobal57ee98;
 
@@ -116,12 +116,8 @@ fail:
 }
 
 // Each face's 5x5 grid of points, its normal and the two
-// triangles of each of its 16 cells. Shape notes (docs/CUBE.md): one column
-// local `x` with `-x` for the mirrored faces gives retail's order of the two
-// induction-variable spills; a flat grid walked by one running `point`, a
-// separate corner index `first` and a cell index `index` that is not reset
-// per row give retail's pointers; case 5 stores its normal after its
-// position, so VC6 does not cross-jump the other cases' tails into it.
+// triangles of each of its 16 cells.
+//! codegen: one column x with -x for the mirrored faces, running indices, case 5's normal last -> CUBE.md#drawablecubebuildfacegeometry
 int DrawableCube::BuildFaceGeometry()
 {
     CubeLitVertex grid[25];
@@ -223,8 +219,8 @@ int DrawableCube::BuildFaceGeometry()
 }
 
 // Loads the cube's textures and sets each cell's texture
-// coordinates, inset half a texel (1/32 for mipmapped files, else by the
-// cell's decoded texture size).
+// coordinates, inset by 1/32 for mipmapped files, else by one texel of the
+// cell's decoded texture size.
 int DrawableCube::LoadTexturesAndCoords(Cube* cube, TextureContext* context)
 {
     cubeObject = cube;
@@ -303,9 +299,8 @@ DrawableCube::~DrawableCube()
 }
 
 // Flags the cells of each camera-facing face whose quads are on
-// screen. The camera is read through the cast each time (the Target()
-// accessor's expansion swaps eax/ecx), and the eye reference is bound before
-// the cube centre, which is the order retail loads them in.
+// screen.
+//! codegen: the camera read through the cast each time, the eye bound before the cube centre -> CUBE.md#drawablecubemarkvisiblecells
 void DrawableCube::MarkVisibleCells()
 {
     Vector3 forward;
@@ -345,8 +340,7 @@ void DrawableCube::MarkVisibleCells()
 // Draws the cube around the camera (scaled by 2, centred on the
 // cube's position, depth off): the textured cells, then the bare cells of
 // the four side faces' lower halves in the target's colour. Returns 0 when a
-// draw fails. The static matrix is built once from IdentityMatrix; its
-// atexit thunk is 0x0043e840.
+// draw fails. The static matrix is built once from IdentityMatrix.
 int DrawableCube::Render3D()
 {
     static Matrix4 s_world = IdentityMatrix();
@@ -426,7 +420,7 @@ int DrawableCube::PrepareGeometry()
     return 1;
 }
 
-// 0x00467ae0 (shared `return 1` body)
+// Nothing to do before the 3D pass.
 int DrawableCube::RenderPre3D()
 {
     return 1;

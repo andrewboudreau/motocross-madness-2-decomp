@@ -1,26 +1,8 @@
-// CubeDraw.h -- types of D:\aardvark\VC\krusty2\cubedraw.cpp (__FILE__
-// literal at 0x005688cc, xrefs 0x0043da8f, 0x0043db82 and 0x0043e2ca).
+// CubeDraw.h
 //
-// Confirmed (tier 1): RTTI .?AVDrawableCube@@ : GameObject : BaseObject
-// (COL 0x0055b1e0), vtable 0x0055129c written by the constructor 0x0043d910
-// and the destructor 0x0043e290. It overrides slot 0 (deleting destructor
-// 0x0043d960), slot 12 (0x0043e850), slot 13 (the shared `return 1` body
-// 0x00467ae0) and slot 14 (0x0043e4c0).
-//
-// Extent (strong inference): 0x0043d890..0x0043e9ff. The four empty
-// initializers 0x0043d890..0x0043d900 open it; their .CRT$XCU entries
-// (0x0056613c..0x00566148) follow those of the vector initializers
-// 0x0043e870..0x0043e9ab (0x0056612c..0x00566138) with no other file's
-// between them, and cube.cpp's entries (0x0056611c..0x00566128) come just
-// before. So 0x0043e870..0x0043e9ab are most likely this file's header
-// constants emitted after its functions (Griddraw.cpp shows the same late
-// placement, 0x004807c0), and the out-of-line Parameterblocks.h copies
-// 0x0043e9b0 and 0x0043e9e0 are first called from 0x0043d980 here. cursor.cpp
-// would then start with the GameCursor constructor 0x0043ea00.
-//
-// A DrawableCube is a sky box: six faces of a 4x4 grid of textured cells
-// around the camera, drawn through the owner's RenderTarget. Names are
-// provisional (tier 3).
+// The sky box: a cube's six faces, each a 4 x 4 grid of textured cells, drawn
+// around the camera through the owner's render target. Each frame it marks the
+// cells on screen and records their textures' use, then draws them.
 #ifndef CUBE_DRAW_H
 #define CUBE_DRAW_H
 
@@ -46,22 +28,22 @@ struct CubeLitVertex {
     float tv;
 };
 
-// Per-cell ManagedTexture coordinate state (0x0057ea10, 96 entries): the
-// scale and u/v offsets 0x00510910 maps the cell's vertices from.
+// A cell's texture coordinate state: the scale and u/v offsets
+// RemapTexCoordsIfMoved maps the cell's vertices from.
 struct CubeCellMapping {
     float scale;
     float offsetU;
     float offsetV;
 };
 
-#include "VisibilityClipperGlobal.h"   // 0x00575a98 (VisibilityClipper, src/krusty2)
+#include "VisibilityClipperGlobal.h"
 
 class DrawableCube : public GameObject {
 public:
     explicit DrawableCube(int flags);
-    virtual ~DrawableCube();                  // 0x0043e290 (deleting wrapper 0x0043d960)
+    virtual ~DrawableCube();
     virtual int PrepareGeometry();            // visibility, then texture use
-    virtual int RenderPre3D();                // 0x00467ae0 (shared `return 1` body)
+    virtual int RenderPre3D();                // nothing to do
     virtual int Render3D();       // draws the visible cells
 
     // Reads the palettes and cubes listed in `stream`.
@@ -75,7 +57,7 @@ public:
 
     RenderTarget* Target() const { return (RenderTarget*)renderContext; }
 
-    Cube* cubeObject;                         // the loaded cube (cubedraw.cpp line 0x6d)
+    Cube* cubeObject;                         // the loaded cube
     ColorMapper* loadPalette;                 // palette while loading
     ManagedTextureGroup* textureGroup;        // the context's group
     int field_0x38;
