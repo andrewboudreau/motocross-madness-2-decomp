@@ -1,3 +1,7 @@
+// gameobj.cpp
+//
+// GameObject, the node of the tree of everything the game updates and
+// draws, and the iterator over that tree.
 #include "GameObject.h"
 #include "GameObjectIterator.h"
 #include "DebugAlloc.h"
@@ -9,12 +13,12 @@
 #include <string.h>
 #include <typeinfo.h>
 
-// Zero-filled retail storage. Every active iterator increments this
-// count, and exhaustion/Stop decrements it; mutation methods test it before work.
+// Every active iterator increments this count, and exhaustion/Stop
+// decrements it; mutation methods test it before work.
 int g_ActiveGameObjectIterators;
 
-// Methods from gameobj.cpp, in retail address order. Child walks visit
-// firstChild then each sibling's nextSibling; pendingRelease skips a child.
+// Child walks visit firstChild then each sibling's nextSibling;
+// pendingRelease skips a child.
 
 // A fresh object is unlinked, gets an empty name string, and
 // then appends its own class name to it.
@@ -37,14 +41,13 @@ GameObject::GameObject(int flags)
     AppendClassName(this);
 }
 
-// 0x00468d60 (scalar deleting wrapper 0x00468d40)
 GameObject::~GameObject()
 {
     if (classNames)
         DebugFree(classNames, __FILE__, 40);
 }
 
-// Calls slot 4 on every descendant (skipping bit 3) whose name
+// Calls Disable on every descendant not pending release whose name
 // list or RTTI class name starts with or contains "<name>,".
 void GameObject::DisableByClassName(const char* name)
 {
@@ -70,7 +73,7 @@ void GameObject::DisableByClassName(const char* name)
     }
 }
 
-// The same walk calling slot 5.
+// The same walk calling Enable.
 void GameObject::EnableByClassName(const char* name)
 {
     char className[128];
@@ -111,7 +114,7 @@ void GameObject::OnEnable()
     }
 }
 
-// Clears bits 0 and 1, then slot 6.
+// Clears both enable flags, then calls OnDisable.
 void GameObject::Disable()
 {
     isEnabled = 0;
@@ -119,7 +122,7 @@ void GameObject::Disable()
     OnDisable();
 }
 
-// Sets bits 0 and 1, then slot 7.
+// Sets both enable flags, then calls OnEnable.
 void GameObject::Enable()
 {
     isEnabled = 1;
@@ -424,8 +427,8 @@ int GameObject::ReleaseSiblings()
 }
 
 // Refuses while the global is set; otherwise lets the first child
-// run 0x00469680, unlinks this object from its siblings and parent, then
-// releases the reference.
+// run ReleaseSiblings, unlinks this object from its siblings and parent,
+// then releases the reference.
 int GameObject::Release()
 {
     if (g_ActiveGameObjectIterators)
@@ -642,7 +645,8 @@ GameObject* GameObjectIterator::Next()
     return found;
 }
 
-// Unlike slots 19/22/23, not gated by childFlags.
+// Unlike OnInputEvent, OnControlRelease and OnControlPress, not gated by
+// childFlags.
 int GameObject::OnChar(int character)
 {
     for (GameObject* child = firstChild; child; child = child->nextSibling) {
@@ -654,7 +658,7 @@ int GameObject::OnChar(int character)
     return 0;
 }
 
-// Like slot 20, not gated by childFlags.
+// Like OnChar, not gated by childFlags.
 int GameObject::OnKeyDown(int key)
 {
     for (GameObject* child = firstChild; child; child = child->nextSibling) {
@@ -685,7 +689,7 @@ void GameObject::ReleaseDetached()
 }
 
 // Appends the RTTI name of `object`, without its "class " prefix,
-// and a comma to classNames (+0x28). The constructor passes `this`, so each
+// and a comma to classNames. The constructor passes `this`, so each
 // constructor in a hierarchy contributes its own class name.
 void GameObject::AppendClassName(GameObject* object)
 {
@@ -704,6 +708,7 @@ void GameObject::AppendClassName(GameObject* object)
 }
 
 // Shared by many classes (identical-code folding).
+//! order: an identical-code fold, so its place is unknown -> ORIGINAL_UNITS.md#definition-order
 int GameObject::Step(float)
 {
     return 1;
