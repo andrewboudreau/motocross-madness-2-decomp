@@ -212,7 +212,7 @@ the function were wrong, not a finding that it is.
 | 8 | `0x00463a30` | FollowCamera::ProcessCameraInput | src/krusty2/FollowCam.cpp | 4058/4058 exact (2026-12-04; was 927/4058) | R | low, emu 0/800 differ (`follow_camera_process_input`, fpcw 0x27f and 0x7f) | yes, same file | 0 | Solved: the eight extra instructions were per-arm `return moved` epilogues (inline `xor al, al` / `mov al, bl` copies) against retail's three joystick reloads. The pov `x`/`y` are declared inside each joystick block, which gives retail's reload after the null test; the arms fall through to one `return moved` and the joystick early exits `goto done`; the override arm restates `moved = false`, without which `moved` loses ebx to the 1.55 clamp constant (status comment). |
 | 9 | `0x00413200` | KrustyBike::SimulateAIFrame | src/krusty2/BikeAI.cpp | 4073/4112 (was 2044; 2153 before the frame-layout pass) | R | low, emu kb_ai_step/kb_simulate_frame 0 mismatches | yes, same file (0.991) | 207 | 1121/1120 insns (1115 aligned), frame and slots equal, same size, 6 instruction diffs: ground lean clamp kept on the x87 stack (0x488), scalar-first loads of the angular-velocity cross's y/z scale (0x5a9), the rear lever's x row operand order (0x6e0). |
 | 10 | `0x00425900` | BoxCapsuleOverlap | src/krusty2/BoundingBoxTreeQuery.cpp:264 | 2450/4321 | R | low | yes, same file (0.995) | 187 | 1301/1300 insns, 8 masked diffs: retail calls DotProduct (0x40ae30) in the seventh normalisation where the candidate expands it (26 vs 27 calls), two fxch, and a permuted frame that accounts for most of the byte gap. Round 7 (2026-12-07): the inline budget; retail spent at least about ten never-taken statements' worth more before the seventh normalisation. A named-result projection dot reproduces the calls with all 1300 instructions aligned (2448) but breaks PointSegmentDistance in the shared QueryDot; not kept. |
-| 11 | `0x00459ce0` | EcoSystem::GenerateObjects | src/krusty2/EcoSystem.cpp:1366 | 521/3257 (was 366; aligned 648 -> 742 of 904) | R | low, emu 0/1200 differ | yes, src/krusty2/EcoSystem.cpp (0.914) | 179 | Fixed: the cluster test branches in place in every TGA format (72 conditional jumps as retail; `EcoTgaIsSet` returns 1 inside each branch). Left: 3266 vs 3257 B, scalar slot order and register choice, VC6 threading the `mode` arms past the `if (mode)` test retail repeats, the cluster loop entered without retail's rotation. |
+| 11 | `0x00459ce0` | EcoSystem::GenerateObjects | src/krusty2/EcoSystem.cpp:1348 | 524/3257 (2026-12-07; was 521, 366 before; aligned 648 -> 742 -> 745 of 904) | R | low, emu 0/1200 differ | yes, src/krusty2/EcoSystem.cpp (0.914) | 179 | Fixed: the cluster test branches in place in every TGA format (72 conditional jumps as retail; `EcoTgaIsSet` returns 1 inside each branch). Left: 3266 vs 3257 B, scalar slot order and register choice, VC6 threading the `mode` arms past the `if (mode)` test retail repeats, the cluster loop entered without retail's rotation. |
 | 12 | `0x00514550` | UpdateSuspensionProbe | src/krusty2/Tire.cpp:642 | 2566/4258 | R | med | yes, same file (Vehicle.cpp calls it directly) | 169 | 1215/1215 insns, frame 0xc0 equal, same calls and stores; 16 masked diffs: four call/ctor temporaries in `rolled`'s slot, the owner branch's late pointer load, lateral cross load order. |
 | 13 | `0x00414370` | KrustyBike::UpdateAIRacingLine | src/krusty2/BikeAI.cpp | 792/4802 (2026-12-07; was 782, 645 before) | S | low | yes, same file (0.951) | 166 | Unit body (the former bring-up's) 1294/1302 insns, 53 masked hunks: retail reloads `statusNode->nextGate` at 0x4149e2 where VC6 keeps it in edi, and schedules the vector copies and setup stores in another order. Stores and calls agree. Round 7: roam target stored x, z, y and a direct count store in the run-up arm (aligned 1190 -> 1192 of 1302, match_one); the first size difference is VC6's terrain reload after the roam x store, a whole-function register-pressure effect (docs/BIKEAI.md). |
 | 14 | `0x0046a920` | UIDialog::ReadDialogResource | src/krusty2/gameui.cpp | 1615/16130 (the sample form, without the Set_Default FontName fix, was 1627) | S | low | yes, same file (0.967) | 145 | True extent is 16120 B (the index row says 2323). 4415/4418 insns, same 417 calls; frame 0x9bf4 vs 0x9c74. Header: retail has an unreferenced 0x80-byte local no source form reproduces, and keeps the control in ebx. |
@@ -487,14 +487,16 @@ would plausibly write, singled out by the bytes).
     shared QueryDot (PointSegmentDistance loses its exact match). Next: an
     original-looking difference in this function's helpers or body of that size.
 
-11. **0x00459ce0 EcoSystem::GenerateObjects** (521/3257, was 366).
+11. **0x00459ce0 EcoSystem::GenerateObjects** (524/3257, was 521 and 366).
     Done: `EcoTgaIsSet` returns 1 from inside each TGA format branch, so VC6
     branches in place on every format (72 conditional jumps, as retail) instead
     of materialising `!= 0` / `& 0x3e0` as 0/1; the placement loop tests
     `clusterCount != 1` first (retail lays out the cluster copy first). Emu
-    0/1200 differ. Next: the scalar slot grouping and VC6 threading the
-    `mode == 5/6` arms past the `if (mode)` test retail repeats (sequential ifs
-    are inert).
+    0/1200 differ. 2026-12-07: a named `offset = spacing * 2.0f` in the mode-5
+    third arm gives retail's x87 and its shared `fstp` tail (524, 3255 bytes);
+    `while` and guarded do-while cluster loops are the same code as the `for`.
+    Next: the scalar slot grouping and VC6 threading the `mode == 5/6` arms
+    past the `if (mode)` test retail repeats (sequential ifs are inert).
 
 12. **0x00514550 UpdateSuspensionProbe** (2566/4258, medium risk).
     Confirmed: 1215/1215 instructions, frame 0xc0 equal, 16 masked diffs: four
