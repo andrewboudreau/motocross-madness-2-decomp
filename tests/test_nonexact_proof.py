@@ -30,6 +30,7 @@ SOURCE = 'src/reconstructed/Fake.cpp'
 PREFER_OBJECT = {'?Helper@@YAHH@Z'}
 FPCWS = (0x027f,)   # integer only
 PROBES = {0x00401010: 'loop'}
+MAX_INSNS = 60_000_000
 
 
 def cases(rng, n):
@@ -105,6 +106,7 @@ class CaseIndexTests(unittest.TestCase):
         self.assertEqual(fake.prefer_object, ('?Helper@@YAHH@Z',))
         self.assertEqual((fake.fpcws, fake.fpcw_note), ((0x027f,), 'integer only'))
         self.assertEqual(fake.probes, {0x00401010: 'loop'})
+        self.assertEqual(fake.max_insns, 60_000_000)
         self.assertIn('bad', cases['broken_case'].error)
 
     def test_every_repository_case_module_loads(self):
@@ -141,6 +143,21 @@ class MappingTests(unittest.TestCase):
         got = proof.map_rows(self.rows, self.cases)
         self.assertEqual(got['0x00402000'], [])
         self.assertEqual([c.case for c in got['0x00401000']], ['entry_case', 'second_case'])
+
+    def test_long_running_cases_start_first(self):
+        slow = info('slow', 0x402000, '?B@@YAXXZ', source='src/x/B.cpp')
+        slow.max_insns = 60_000_000
+        cases = {'big': info('big', 0x401000, '?A@@YAXXZ', source='src/x/A.cpp'), 'slow': slow}
+        rows = [row(0x401000, '?A@@YAXXZ', obj='A.obj', size=5000), row(0x402000, '?B@@YAXXZ', obj='B.obj', size=100)]
+        coverage = {'0x00401000': [proof.Coverage('big', 'entry', '?A@@YAXXZ')],
+                    '0x00402000': [proof.Coverage('slow', 'entry', '?B@@YAXXZ')]}
+        with tempfile.TemporaryDirectory() as tmp:
+            (Path(tmp) / 'src' / 'x').mkdir(parents=True)
+            for name in ('A', 'B'):
+                (Path(tmp) / 'src' / 'x' / f'{name}.obj').write_bytes(b'')
+            jobs, errors = proof.build_jobs(rows, coverage, cases, Path(tmp), Path('retail.exe'), {'seed': 1},
+                                            {}, {}, {})
+        self.assertEqual(([j['case'] for j in jobs], errors), (['slow', 'big'], {}))
 
     def test_build_jobs_group_rows_by_case_and_check_objects(self):
         cases = {'a': info('a', 0x401000, '?A@@YAXXZ', source='src/x/A.cpp'),
@@ -339,10 +356,18 @@ def fault_outcome(eax, esp, calls=(('Alloc', 0, (8,)),), writes=((0x500000, '01'
             ('calls', calls), ('writes', writes))
 
 
+def limit_outcome(eax, calls):
+    return ('limit', ('eax', eax), ('esp', 0xffffff00), ('calls', calls), ('writes', ((0x500000, '%02x' % eax),)))
+
+
+QUERY = ('Query', 0, (1,))
+
+
 class FakeEmulator:
     """Retail returns 2 * case. The candidate agrees except on case 7; on case 5 both fault, the
-    candidate 4 bytes deeper (ESP and EAX, an address in its frame). Patching the entry byte to
-    1 adds 1 from case 3 on, patching it to 2 changes nothing."""
+    candidate 4 bytes deeper (ESP and EAX, an address in its frame); on case 9 both stop at the
+    instruction limit, the candidate one call further. Patching the entry byte to 1 adds 1 from
+    case 3 on, patching it to 2 changes nothing."""
 
     def __init__(self, pe, placement, max_insns=1000):
         self.placement = placement
@@ -354,6 +379,9 @@ class FakeEmulator:
         if case == 5:
             return emu_diff.RunResult(fault_outcome(0x7fffefd0, 0xffffffd0) if retail
                                       else fault_outcome(0x7fffefcc, 0xffffffcc), hits)
+        if case == 9:
+            return emu_diff.RunResult(limit_outcome(1, (QUERY,) * 2) if retail
+                                      else limit_outcome(2, (QUERY,) * 3), hits)
         value = 2 * case
         if not retail:
             mark = self.placement.blob[0]
@@ -382,13 +410,15 @@ class RunnerTests(unittest.TestCase):
     def test_prove_counts_runs_mismatches_and_probe_hits(self):
         r = self.runner()
         got = r.prove([0x401010])
-        self.assertEqual(got['fpcws'][0x027f],
-                         {'runs': 10, 'mismatches': 1, 'within_ulps': 0, 'worst_ulps': 0, 'fault_frame': 1})
+        self.assertEqual(got['fpcws'][0x027f], {'runs': 10, 'mismatches': 1, 'within_ulps': 0, 'worst_ulps': 0,
+                                                'fault_frame': 1, 'limit_prefix': 1})
         self.assertEqual(got['hits'], {0x401010: 10})            # five even cases at each control word
         self.assertEqual(got['examples'][0]['case'], 7)
         self.assertEqual(got['fault_frame_examples'][0]['case'], 5)
+        self.assertEqual(got['limit_prefix_examples'][0]['case'], 9)
         self.assertEqual(r.status[(0x007f, 7)], 'mismatch')
         self.assertEqual(r.status[(0x007f, 5)], 'fault-frame')
+        self.assertEqual(r.status[(0x007f, 9)], 'limit-prefix')
 
     def test_without_a_frame_delta_the_fault_is_a_mismatch(self):
         got = self.runner(frames=(0x24, 0x24)).prove([])
@@ -404,7 +434,30 @@ class RunnerTests(unittest.TestCase):
             missed = r.mutant(proof.Site(BASE, 'int', ((BASE, 2),), 'x'))
         self.assertEqual((caught['caught'], caught['fpcw'], caught['case'], caught['runs']), (True, '0x27f', 3, 4))
         self.assertEqual(r.placement.blob[0], 0)                  # the proof's image is untouched
-        self.assertEqual((missed['caught'], missed['runs']), (False, 16))   # cases 5 and 7 are skipped
+        self.assertEqual((missed['caught'], missed['runs']), (False, 14))   # cases 5, 7 and 9 are skipped
+
+
+class LimitPrefixTests(unittest.TestCase):
+    """Both runs stop at the instruction limit with the same calls up to the cut-off."""
+
+    def test_a_longer_log_with_the_same_start_agrees(self):
+        retail, candidate = limit_outcome(1, (QUERY,) * 2), limit_outcome(2, (QUERY,) * 3)
+        self.assertTrue(proof.limit_prefix_agrees(retail, candidate))
+        self.assertTrue(proof.limit_prefix_agrees(candidate, retail))           # either body may be ahead
+        self.assertEqual(proof.classify(retail, candidate, (0, 0.0)), ('limit-prefix', 0))
+
+    def test_anything_else_is_a_mismatch(self):
+        other = ('Query', 0, (2,))
+        retail = limit_outcome(1, (QUERY,) * 2)
+        cases = {'calls diverge': limit_outcome(2, (QUERY, other, QUERY)),
+                 'no calls to compare': limit_outcome(2, ()),
+                 'candidate returns': ('ret', ('eax', 2), ('esp', 0xffffff00), ('calls', (QUERY,) * 3),
+                                       ('writes', ()))}
+        for name, candidate in cases.items():
+            with self.subTest(name):
+                self.assertFalse(proof.limit_prefix_agrees(retail, candidate))
+                self.assertEqual(proof.classify(retail, candidate, (0, 0.0))[0], 'mismatch')
+        self.assertFalse(proof.limit_prefix_agrees(limit_outcome(1, ()), limit_outcome(2, ())))
 
 
 class FaultFrameTests(unittest.TestCase):
@@ -498,6 +551,14 @@ class VerdictTests(unittest.TestCase):
         self.assertIn('2 runs at 0x27f agree; both fault, frame-relative registers differ by the frame delta +0x4 '
                       '(locals: retail 0x20, candidate 0x24', notes[1])
 
+    def test_limit_prefix_runs_agree_with_a_note(self):
+        runs = {'0x27f': {'runs': 800, 'mismatches': 0, 'limit_prefix': 1}, '0x7f': {'runs': 800, 'mismatches': 0}}
+        verdict, _, failed, notes = self.verdict(fpcws=runs, max_insns=20_000_000)
+        self.assertEqual((verdict, failed), ('proof', []))
+        self.assertEqual(notes, ['1 runs at 0x27f agree up to the cut-off; both bodies run past 20,000,000 '
+                                 'instructions, and the calls agree up to the shorter log (registers and writes at '
+                                 'the cut-off not compared)'])
+
     def test_notes_do_not_fail(self):
         runs = {'0x27f': {'runs': 800, 'mismatches': 0, 'within_ulps': 3, 'worst_ulps': 1},
                 '0x7f': {'runs': 800, 'mismatches': 0}}
@@ -551,11 +612,14 @@ class ReportTests(unittest.TestCase):
         self.assertIn('## Without a case', text)
         json.dumps(report)
 
-    def test_fault_frame_runs_show_in_the_table_and_summary(self):
-        case = {'fpcws': {'0x27f': {'runs': 800, 'mismatches': 0, 'fault_frame': 3}}}
+    def test_fault_frame_and_limit_runs_show_in_the_table_and_summary(self):
+        case = {'fpcws': {'0x27f': {'runs': 800, 'mismatches': 0, 'fault_frame': 3},
+                          '0x7f': {'runs': 800, 'mismatches': 0, 'fault_frame': 1, 'limit_prefix': 2}}}
         self.assertEqual(proof._fpcw_cell(case, 0x027f), '800/0 (3 ff)')
-        self.assertEqual(proof._fpcw_cell(case, 0x007f), '-')
-        self.assertEqual(proof.summarize([{'size': 1, 'verdict': 'proof', 'cases': [case]}])['fault_frame_rows'], 1)
+        self.assertEqual(proof._fpcw_cell(case, 0x007f), '800/0 (1 ff, 2 lp)')
+        self.assertEqual(proof._fpcw_cell(case, 0x037f), '-')
+        summary = proof.summarize([{'size': 1, 'verdict': 'proof', 'cases': [case]}])
+        self.assertEqual((summary['fault_frame_rows'], summary['limit_prefix_rows']), (1, 1))
 
 
 @unittest.skipUnless(os.name == 'nt' and os.environ.get('VC6_ROOT') and os.environ.get('MCM2_EXE')

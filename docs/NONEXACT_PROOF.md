@@ -117,7 +117,22 @@ writes, and ESP and EAX differ by 4, the candidate's 0x24 bytes of locals
 against retail's 0x20. Only the entry body's prologue is read: when the frames
 also differ elsewhere (a callee row's body, a register save), the ESP
 difference is not the locals delta and the run stays a mismatch.
-`tools/emu_diff.py` itself still reports these runs as differences.
+
+**Runs past the instruction limit.** When an input keeps both bodies running
+past the case's instruction limit (`MAX_INSNS`, 20M by default), each stops at
+another point of its loop, because the two compilations take different numbers
+of instructions per iteration. Such a run counts as agreement (`lp`, with a
+note) when both runs stop at the limit and the shorter call log, which must be
+nonempty, is a prefix of the longer one: the same calls with the same arguments
+and pointees, up to the cut-off. Registers and written memory at the cut-off
+are not compared, so a difference that never reaches a call goes unseen on
+that input. A body that returns where the other runs on, or calls that diverge
+before the cut-off, stay a mismatch. SimulateLookAhead is the example: one
+input at 0x27f (kb_look_ahead case 482) keeps both bodies looping. At 20M
+instructions retail has made 48713 calls and the candidate 48753; at 200M,
+488027 and 488389. Each time retail's log is a prefix of the candidate's.
+
+`tools/emu_diff.py` itself still reports both kinds of run as differences.
 
 ## Planted mutation
 

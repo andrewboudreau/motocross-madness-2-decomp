@@ -20,7 +20,8 @@ the gap passes only when neither the retail body nor the candidate body has an x
 Every declared PROBES address must be reached by a retail run; a callee row also needs its retail
 entry reached and every row needs the candidate's copy of the body executed. A run where both
 bodies fault the same way (same calls and writes) and only ESP, EAX or EDX differ, by exactly the
-difference of the entry prologues' locals, counts as agreement and is noted (``ff``).
+difference of the entry prologues' locals, counts as agreement and is noted (``ff``); so does a run
+where both bodies run past the instruction limit with the same calls up to the cut-off (``lp``).
 
 Mutation: the candidate's copy of the body is patched in the placed image, one machine-code site
 at a time (a conditional jump inverted, an x87 add/mul, sub/subr or div/divr swapped, an integer
@@ -127,6 +128,7 @@ class CaseInfo:
     fpcw_note: str = ''             # the comment on the FPCWS line ("integer only")
     probes: dict = field(default_factory=dict)
     error: str = ''
+    max_insns: int | None = None    # a case's own MAX_INSNS (it runs long)
 
     @property
     def object_name(self) -> str:
@@ -142,7 +144,7 @@ def case_info(path: Path) -> CaseInfo:
         return CaseInfo(path.stem, str(path), int(module.RETAIL_VA), str(module.SYMBOL), str(module.SOURCE),
                         tuple(sorted(getattr(module, 'PREFER_OBJECT', ()))),
                         tuple(fpcws) if fpcws else None, note.group(1) if note else '',
-                        dict(getattr(module, 'PROBES', {})))
+                        dict(getattr(module, 'PROBES', {})), max_insns=getattr(module, 'MAX_INSNS', None))
     except Exception as e:  # a broken module is reported, not fatal
         return CaseInfo(path.stem, str(path), -1, '', '', error=f'{type(e).__name__}: {e}')
 
@@ -235,10 +237,33 @@ def fault_frame_agrees(a: tuple, b: tuple, delta: int) -> bool:
     return esp
 
 
+def limit_prefix_agrees(a: tuple, b: tuple) -> bool:
+    """Both runs stop at the instruction limit, and the shorter call log is a nonempty prefix of
+    the longer: the bodies made the same calls (targets, arguments, pointees) up to the cut-off,
+    which lands at another point of the loop in each because their instruction counts differ.
+    Registers and written memory at the cut-off are not compared."""
+    if a[0] != 'limit' or b[0] != 'limit':
+        return False
+    ca, cb = _call_log(a), _call_log(b)
+    if ca is None or cb is None:
+        return False
+    short, long_ = (ca, cb) if len(ca) <= len(cb) else (cb, ca)
+    return bool(short) and tuple(long_[:len(short)]) == tuple(short)
+
+
+def _call_log(outcome: tuple):
+    for x in outcome[1:]:
+        if isinstance(x, tuple) and len(x) == 2 and x[0] == 'calls':
+            return x[1]
+    return None
+
+
 def classify(a: tuple, b: tuple, tol: tuple, delta: int = 0) -> tuple[str, int]:
     """'agree', 'within' (the case's FLOAT_ULPS tolerance), 'fault-frame' (both fault; registers
-    differ only by the entry frame-size ``delta``, see fault_frame_agrees) or 'mismatch'. The
-    first two are emu_diff.run_diff's agreement; emu_diff counts 'fault-frame' as a mismatch."""
+    differ only by the entry frame-size ``delta``, see fault_frame_agrees), 'limit-prefix' (both
+    stop at the instruction limit with the same calls up to the cut-off, see limit_prefix_agrees)
+    or 'mismatch'. The first two are emu_diff.run_diff's agreement; emu_diff counts the other
+    two as mismatches."""
     if a == b:
         return 'agree', 0
     close = emu_diff.outcomes_within_ulps(a, b, *tol)
@@ -246,6 +271,8 @@ def classify(a: tuple, b: tuple, tol: tuple, delta: int = 0) -> tuple[str, int]:
         return 'within', close
     if fault_frame_agrees(a, b, delta):
         return 'fault-frame', 0
+    if limit_prefix_agrees(a, b):
+        return 'limit-prefix', 0
     return 'mismatch', 0
 
 
@@ -583,10 +610,12 @@ class CaseRunner:
     def prove(self, probes, show: int = 3) -> dict:
         """Retail and candidate on every case at every declared control word (emu_diff.run_diff)."""
         hits = {va: 0 for va in probes}
-        per, examples, fault_frame, faults = {}, [], [], 0
+        per, faults = {}, 0
+        shown = {'mismatch': [], 'fault-frame': [], 'limit-prefix': []}
+        counter = {'mismatch': 'mismatches', 'fault-frame': 'fault_frame', 'limit-prefix': 'limit_prefix'}
         for fpcw in self.fpcws:
             tol = emu_diff.tolerance_for(self.module, fpcw)
-            row = dict(runs=0, mismatches=0, within_ulps=0, worst_ulps=0, fault_frame=0)
+            row = dict(runs=0, mismatches=0, within_ulps=0, worst_ulps=0, fault_frame=0, limit_prefix=0)
             for index in range(len(self.cases)):
                 r = self.retail(fpcw, index, probes)
                 c = self.candidate(fpcw, index)
@@ -600,15 +629,15 @@ class CaseRunner:
                 if status == 'within':
                     row['within_ulps'] += 1
                     row['worst_ulps'] = max(row['worst_ulps'], ulps)
-                elif status in ('mismatch', 'fault-frame'):
-                    row['mismatches' if status == 'mismatch' else 'fault_frame'] += 1
-                    shown = examples if status == 'mismatch' else fault_frame
-                    if len(shown) < show:
-                        shown.append({'fpcw': hex(fpcw), 'case': index, 'input': repr(self.cases[index])[:200],
-                                      'differences': emu_diff.describe_difference(r.outcome, c.outcome)[:4]})
+                elif status in counter:
+                    row[counter[status]] += 1
+                    if len(shown[status]) < show:
+                        shown[status].append({'fpcw': hex(fpcw), 'case': index,
+                                              'input': repr(self.cases[index])[:200],
+                                              'differences': emu_diff.describe_difference(r.outcome, c.outcome)[:4]})
             per[fpcw] = row
-        return {'fpcws': per, 'hits': hits, 'retail_faults': faults, 'examples': examples,
-                'fault_frame_examples': fault_frame}
+        return {'fpcws': per, 'hits': hits, 'retail_faults': faults, 'examples': shown['mismatch'],
+                'fault_frame_examples': shown['fault-frame'], 'limit_prefix_examples': shown['limit-prefix']}
 
     def trace(self, body: Body, sites: list[Site], count: int) -> Trace:
         """Candidate runs on the first ``count`` cases (up to 4x more until the body runs)."""
@@ -679,6 +708,8 @@ def prove_job(job: dict) -> dict:
                        'unreached': [f'{va:#x} {declared[va]}' for va in sorted(declared) if not proof['hits'][va]]},
             'examples': proof['examples'],
             'fault_frame_examples': proof['fault_frame_examples'],
+            'limit_prefix_examples': proof['limit_prefix_examples'],
+            'max_insns': runner.emu.max_insns,
             'frames': {'retail': runner.frames[0], 'candidate': runner.frames[1]},
             'fpcw_note': job.get('fpcw_note', ''),
             'attributes': job.get('attributes') or {},
@@ -785,6 +816,11 @@ def coverage_verdict(result: dict, min_cases: int = MIN_CASES,
             notes.append(f'{row["fault_frame"]} runs at {fpcw:#x} agree; both fault, frame-relative registers differ '
                          f'by the frame delta {c - r:+#x} (locals: retail {r:#x}, candidate {c:#x}; same fault, '
                          'calls and writes)')
+        if row.get('limit_prefix'):
+            budget = f'{result["max_insns"]:,}' if result.get('max_insns') else 'the'
+            notes.append(f'{row["limit_prefix"]} runs at {fpcw:#x} agree up to the cut-off; both bodies run past '
+                         f'{budget} instructions, and the calls agree up to the shorter log (registers and writes '
+                         'at the cut-off not compared)')
     probes = result.get('probes', {})
     if probes.get('unreached'):
         fail('probes', 'probes never reached: ' + ', '.join(probes['unreached']))
@@ -849,10 +885,12 @@ def build_jobs(rows: list[dict], coverage: dict[str, list[Coverage]], cases: dic
             job = jobs.setdefault(cov.case, {
                 'case': cov.case, 'path': info.path, 'object': str(obj), 'retail': str(retail),
                 'attributes': case_config.get(cov.case, {}).get('attributes', {}),
-                'fpcw_note': info.fpcw_note, 'rows': [], **settings})
+                'fpcw_note': info.fpcw_note, 'max_insns': info.max_insns, 'rows': [], **settings})
             job['rows'].append({'key': key, 'how': cov.how, 'body': cov.body, 'size': row['retail_bytes'],
                                 'aliases': row_aliases.get(key, [])})
-    ordered = sorted(jobs.values(), key=lambda j: -max(r['size'] for r in j['rows']))
+    # Cases that raise MAX_INSNS run longest (overlay_draw_text*: about 3000 s at -n 800), so they
+    # start first; then the largest bodies.
+    ordered = sorted(jobs.values(), key=lambda j: (-(j['max_insns'] or 0), -max(r['size'] for r in j['rows'])))
     return ordered, errors
 
 
@@ -883,6 +921,7 @@ def progress_line(k: int, total: int, res: dict) -> str:
     parts = []
     for key, row in sorted(res['rows'].items()):
         fp = ' '.join(f'{f}:{v["runs"]}/{v["mismatches"]}' + (f'+{v["fault_frame"]}ff' if v.get('fault_frame') else '')
+                      + (f'+{v["limit_prefix"]}lp' if v.get('limit_prefix') else '')
                       for f, v in row.get('fpcws', {}).items())
         mut = row.get('mutation', {}).get('caught')
         parts.append(f'{key} {fp} mutation={mut} {row.get("error", "")}'.strip())
@@ -933,9 +972,10 @@ def summarize(records: list[dict]) -> dict:
                                 for check in CHECKS}
     counts['bytes'] = {'nonexact': sum(r['size'] for r in records),
                        'proof': sum(r['size'] for r in records if r['verdict'] == 'proof')}
-    # Rows with runs that agree only under the fault-frame rule (fault_frame_agrees).
-    counts['fault_frame_rows'] = sum(1 for r in records if any(
-        v.get('fault_frame') for c in r['cases'] for v in c.get('fpcws', {}).values()))
+    # Rows with runs that agree only under the fault-frame or the limit-prefix rule.
+    for key in ('fault_frame', 'limit_prefix'):
+        counts[f'{key}_rows'] = sum(1 for r in records if any(
+            v.get(key) for c in r['cases'] for v in c.get('fpcws', {}).values()))
     return counts
 
 
@@ -943,7 +983,8 @@ def _fpcw_cell(case: dict, fpcw: int) -> str:
     row = case.get('fpcws', {}).get(hex(fpcw))
     if row is None:
         return '-'
-    return f'{row["runs"]}/{row["mismatches"]}' + (f' ({row["fault_frame"]} ff)' if row.get('fault_frame') else '')
+    marks = [f'{row[key]} {mark}' for key, mark in (('fault_frame', 'ff'), ('limit_prefix', 'lp')) if row.get(key)]
+    return f'{row["runs"]}/{row["mismatches"]}' + (f' ({", ".join(marks)})' if marks else '')
 
 
 def _mutation_cell(case: dict) -> str:
@@ -971,8 +1012,9 @@ def render_markdown(report: dict) -> str:
              f"Proven bytes {s['bytes']['proof']} of {s['bytes']['nonexact']}.", '',
              'Failing checks (rows): ' + ', '.join(f'{k} {v}' for k, v in s['failing_checks'].items()) + '.', '',
              f"`ff`: runs where both bodies fault the same way and only ESP (EAX, EDX) differ, by the entry "
-             f"frame-size delta; they count as agreement and are listed in the notes "
-             f"({s.get('fault_frame_rows', 0)} rows).", '',
+             f"frame-size delta ({s.get('fault_frame_rows', 0)} rows). `lp`: runs where both bodies run past the "
+             f"instruction limit with the same calls up to the cut-off ({s.get('limit_prefix_rows', 0)} rows). "
+             'Both count as agreement and are listed in the notes.', '',
              '| VA | function | bytes | strict | case | 0x27f runs/diff | 0x7f runs/diff | retail faults | probes | '
              'mutation | verdict |',
              '|---|---|---:|---:|---|---|---|---:|---|---|---|']
