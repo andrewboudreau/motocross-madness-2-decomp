@@ -1,8 +1,12 @@
+// EcoSystem.cpp
+//
+// The ecosystem: the trees and bushes of a track. The .est file defines each
+// kind of vegetation and how the objects are placed, from a placement bitmap
+// or generated over the terrain; the placed objects are saved to a .esb file
+// beside it, which later loads read instead. Near the camera an object is
+// drawn as its model, further away as a billboard, and each kind can carry
+// collision objects.
 #include "Terrain.h"
-// EcoSystem.cpp -- D:\aardvark\VC\krusty2\EcoSystem.cpp, 0x00455da0..0x0045c830.
-// See EcoSystem.h for the class evidence and docs/ECOSYSTEM.md for the
-// match state. Line numbers in the allocation calls are the retail
-// __LINE__ values.
 
 #include "TrackGame.h"
 #include <float.h>
@@ -26,18 +30,17 @@
 #include "InputModifier.h"
 #include "DIKeyCodes.h"
 
-// The four vector constants that open about 73 retail files
-// (0x0059aea0, 0x0059aeb0, 0x0059aed8, 0x0059ae90; $E 0x00459830..0x00459b3b).
+// The zero vector and the three unit axes.
 static const Vector3 kVec3Zero = Vector3(0.0f, 0.0f, 0.0f);
 static const Vector3 kVec3XAxis = Vector3(1.0f, 0.0f, 0.0f);
 static const Vector3 kVec3YAxis = Vector3(0.0f, 1.0f, 0.0f);
 static const Vector3 kVec3ZAxis = Vector3(0.0f, 0.0f, 1.0f);
 
 EcoSystem* g_EcoSystem;
-static int s_geometryRenderTicks;            // slot 14 geometry draw ticks ("Render %d(3d:%d)")
-static PeakHold s_prepareGeometryPeak(5000); // 0x0059aef0 ($E 0x00455db0, XCU 103): "PrepareGeometry %d %d" peak
-static PeakHold s_renderPeak(5000);   // 0x0059aec8 ($E 0x00455dd0, XCU 104): "Render" peak
-static int s_renderTicks;                    // slot 14 draw ticks ("Render %d")
+static int s_geometryRenderTicks;            // Render3D's geometry draw ticks ("Render %d(3d:%d)")
+static PeakHold s_prepareGeometryPeak(5000); // the "PrepareGeometry %d %d" peak
+static PeakHold s_renderPeak(5000);   // the "Render" peak
+static int s_renderTicks;                    // Render3D's draw ticks ("Render %d")
 static int s_prepareGeometryTicks;           // classification ticks ("PrepareGeometry %d")
 static int g_UnknownGlobal59aefc;             // textures were preloaded
 static Matrix4* g_UnknownGlobal59af00;        // the view matrix
@@ -47,8 +50,8 @@ static int g_UnknownGlobal59af0c;             // geometry blocks alive
 int g_UnknownGlobal59af10;                    // textures preloaded (BaseQuarryEvent::LoadEventObjects reads it)
 EcoDetailLevel* g_UnknownGlobal59af14; // the detail band table (Render3D and TestDistance read it)
 
-// The detail bands, by level: 0x0056a600 for the 1555 (software) path,
-// 0x0056a740 for 4444.
+// The detail levels' settings, by level: one table for the 1555 (software)
+// path, one for 4444.
 static EcoDetailLevel s_softwareDetailLevels[10] = {
     {0, 0, 1555, 256, 0, 0, 0, 0},   {0, 0, 1555, 256, 0, 0, 0, 0},   {0, 0, 1555, 256, 0, 0, 0, 0},
     {10, 10, 1555, 384, 0, 0, 0, 0}, {20, 20, 1555, 384, 0, 1, 0, 0}, {20, 20, 1555, 448, 0, 1, 1, 0},
@@ -63,17 +66,16 @@ static EcoDetailLevel s_hardwareDetailLevels[10] = {
 };
 
 static int s_debugPage = -1;                 // the "Ecosystem:%d objects" debug-overlay page
-static int s_drawEnabled = 1;                // drawing enabled (slot 23 toggles it)
+static int s_drawEnabled = 1;                // drawing enabled (OnControlPress toggles it)
 
-// Inline helper (shape only; the retail header is not attested): the
-// squared length, summed as z + (x + y) (the only order VC6 compiles to
-// the retail load sequence).
+// The squared length, summed as z + (x + y).
+//! codegen: the grouping gives the load order the length needs -> ECOSYSTEM.md#helpers
 static inline float EcoSquareMagnitude(const Vector3* v)
 {
     return v->z * v->z + (v->x * v->x + v->y * v->y);
 }
 
-// The view (RenderTarget.h) the object was attached to, GameObject+0x18.
+// The render target the ecosystem draws to (its renderContext).
 
 #define ECO_VIEW ((RenderTarget*)renderContext)
 
@@ -307,11 +309,8 @@ void Vegetation::PlaceQuantized(TextureMapManager* textures, unsigned char defin
     isBillboard = 1;
 }
 
-// By-value component reads. Retail's 0x004567e0 multiplies with the
-// position component loaded first (`fld [position]; fmul [scale]`); VC6 SP3
-// produces that order only when the component is read through a by-value
-// accessor like these. A plain `position->x` operand is loaded second
-// whichever way the product is written.
+// A vector's components, read by value.
+//! codegen: these three load the position before the scale in Place -> ECOSYSTEM.md#vegetationplace
 static inline float VectorX(const Vector3& v) { return v.x; }
 static inline float VectorY(const Vector3& v) { return v.y; }
 static inline float VectorZ(const Vector3& v) { return v.z; }
@@ -343,7 +342,7 @@ float FastSqrt(float value);
 
 // Whether the object is beyond the detail band's 3D distance
 // (then `fade` is 255), else the fade between the band's two distances.
-// Not exact (356 of 369 bytes in place; docs/ECOSYSTEM.md).
+//! nonmatching -> ECOSYSTEM.md#vegetationtestdistance
 void Vegetation::TestDistance(int* billboard, int* fade)
 {
     VegetationDefinition* definition = g_EcoSystem->definitionTable[definitionIndex];
@@ -378,7 +377,8 @@ void Vegetation::TestDistance(int* billboard, int* fade)
 // billboard when it is past the LOD count) at the quantized position, rotated
 // to face the camera's horizontal direction. The vertex block (vertices, the
 // 4-byte-padded indices, then the AgeEntry) is registered with the
-// AgeManager for eviction. The min/max of x are computed but unused.
+// AgeManager for eviction.
+//! retail-quirk: the minimum and maximum x are computed and never used -> ECOSYSTEM.md#vegetationsetbillboard
 void Vegetation::SetBillboard(int billboard, int fade)
 {
     VegetationDefinition* definition = g_EcoSystem->definitionTable[definitionIndex];
@@ -413,8 +413,6 @@ void Vegetation::SetBillboard(int billboard, int fade)
             c = radiusScale;
             s = 0.0f;
         }
-        // Six scalars, not two Vector3s: retail interleaves the colour and
-        // ambient components with the other scalar slots of the frame.
         float colorR = g_EcoSystem->lightColor.x;
         float colorG = g_EcoSystem->lightColor.y;
         float colorB = g_EcoSystem->lightColor.z;
@@ -425,10 +423,6 @@ void Vegetation::SetBillboard(int billboard, int fade)
                                              (int)(ambientB * 255.0f), 255);
         EcoModelVertex* source = definition->modelVertices[billboard];
         int i;
-        // Retail indexes the output vertex off `geometryBlock` and re-reads
-        // the member before every store (the void* member aliases the
-        // stores); a walking `EcoLitVertex*` local compiles a different
-        // loop with a 0x4c frame.
 #define VERTEX ((EcoLitVertex*)geometryBlock)[i]
         for (i = 0; i < vertexCount; i++) {
             int unlit = 0;
@@ -443,8 +437,7 @@ void Vegetation::SetBillboard(int billboard, int fade)
                     unlit = 1;
                 } else {
                     // The planar normal is the rotated model position (its
-                    // radial direction), not the model normal; the explicit
-                    // `unlit = 0` here reproduces retail's branch bodies.
+                    // radial direction), not the model normal.
                     float length;
                     unlit = 0;
                     normal.x = c * source->position.x - s * source->position.z;
@@ -528,9 +521,9 @@ int Vegetation::GetCollisionCount()
 #define ECO_CAPSULE ((EcoCapsuleShape*)object->shape)
 #define ECO_HULL ((EcoHullShape*)object->shape)
 
-// Not exact (103 of 386 bytes, 384 compiled; docs/VEGETATION_COLLISION_OBJECT.md):
-// retail keeps the definition-table entry in edi across the position
-// conversions.
+// The definition's collision object `index`, its shape scaled to this
+// object's radius and height and moved to its position.
+//! nonmatching -> ECOSYSTEM.md#vegetationgetcollisionobject
 CollisionObject* Vegetation::GetCollisionObject(int index)
 {
     int table = definitionIndex;
@@ -621,8 +614,8 @@ EcoSystem::~EcoSystem()
     g_UnknownGlobal59aefc = 0;
 }
 
-// The identity matrix as the collision builders store it (inline shape
-// only; the out-of-line IdentityMatrix 0x004a1410 is not what retail calls).
+// Sets `m` to the identity: cleared, then the diagonal from the bottom up.
+//! codegen: the stores written out, not a call to IdentityMatrix -> ECOSYSTEM.md#ecosystembuildcollisionobjects
 static inline void EcoSetIdentity(Matrix4* m)
 {
     memset(m, 0, sizeof(Matrix4));
@@ -632,23 +625,22 @@ static inline void EcoSetIdentity(Matrix4* m)
     (*m)(0, 0) = 1.0f;
 }
 
-// By-value component read: it makes VC6 load the other operand first
-// (0x004567e0, now exact in the src unit, needs the same).
+// A vector's z, read by value.
+//! codegen: the by-value read loads the other operand first -> ECOSYSTEM.md#ecosystembuildcollisionobjects
 static inline float EcoComponentZ(const Vector3& v)
 {
     return v.z;
 }
 
-// The vector sum as 0x00458246 computes it (a value-returning inline in
-// operator+ form). Retail sums z vertex-first (`fld [vertex.z]; fadd
-// [start.z]`); only the by-value read of the vertex's z gives that order.
+// a + b, returned by value; b's z is read through EcoComponentZ.
+//! codegen: an operator+ shaped sum, which adds z vertex-first -> ECOSYSTEM.md#ecosystembuildcollisionobjects
 static inline Vector3 EcoSum(const Vector3& a, const Vector3& b)
 {
     return Vector3(a.x + b.x, a.y + b.y, a.z + EcoComponentZ(b));
 }
 
 // Reads the .est placement file.
-// Not exact (561 of 2629 bytes in place, 2626 compiled; docs/ECOSYSTEM.md).
+//! nonmatching -> ECOSYSTEM.md#ecosystemreadest
 int EcoSystem::ReadEst(char* path, FileStream* stream)
 {
     char name[0x104];
@@ -699,8 +691,8 @@ int EcoSystem::ReadEst(char* path, FileStream* stream)
                 definitionTable[i]->uLeft = ReadIniFloat(section, "ULeft", 0.0, path) * (1.0f / 256.0f);
                 definitionTable[i]->uRight = ReadIniFloat(section, "URight", 1.0, path) * (1.0f / 256.0f);
                 definitionTable[i]->vBottom = ReadIniFloat(section, "VBottom", 0.0, path) * (1.0f / 256.0f);
-                // Retail crosses these two keys: "VTop" lands in the field the
-                // ctor and WriteEsb treat as uCenter, "UCenter" in vTop.
+                // These two keys are crossed: "VTop" goes into the field the
+                // constructor and WriteEsb treat as uCenter, "UCenter" into vTop.
                 definitionTable[i]->uCenter = ReadIniFloat(section, "VTop", 1.0, path) * (1.0f / 256.0f);
                 definitionTable[i]->vTop = ReadIniFloat(section, "UCenter", 1.0, path) * (1.0f / 256.0f);
                 definitionTable[i]->usePlanarLighting = GetPrivateProfileInt(section, "UsePlanarLighting", 1, path) != 0;
@@ -772,7 +764,7 @@ int EcoSystem::ReadEst(char* path, FileStream* stream)
 }
 
 // Builds the definition's collision objects as children.
-// Not exact (1105 of 1153 bytes in place; docs/ECOSYSTEM.md).
+//! nonmatching -> ECOSYSTEM.md#ecosystembuildcollisionobjects
 void EcoSystem::BuildCollisionObjects(VegetationDefinition* definition)
 {
     Vector3 vertices[32];
@@ -842,9 +834,9 @@ void EcoSystem::BuildCollisionObjects(VegetationDefinition* definition)
     g_MemTagStack->Pop(category);
 }
 
-// Reads a definition's "CollisionObject%i" entries. The keys
-// count from 1 over a zero-based loop (`i + 1`), and the profile defaults
-// are the empty string (the shared "" literal 0x00577738), not "NONE".
+// Reads a definition's "CollisionObject%i" entries, numbered from 1. The
+// profile defaults are the empty string, not "NONE".
+//! codegen: a zero-based loop with i + 1 in the keys -> ECOSYSTEM.md#ecosystemreadcollisionobjects
 void EcoSystem::ReadCollisionObjects(const char* path, int index, VegetationDefinition* definition)
 {
     char key[0x80];
@@ -1005,7 +997,7 @@ int EcoSystem::WriteEsb(const char* path)
 }
 
 // Writes the placed objects as text next to the .est.
-// Not exact (457 of 461 bytes in place; docs/ECOSYSTEM.md).
+//! nonmatching -> ECOSYSTEM.md#ecosystemwritelisting
 void EcoSystem::WriteListing(const char* path)
 {
     char name[0x104];
@@ -1204,9 +1196,8 @@ EcoSystem* EcoSystem::Create(void* view, TextureMapManager* textures, Terrain* t
     return this;
 }
 
-// Places the objects the .esb lists. The definition byte is
-// widened to `int` right after its read (that hoists the zero-extension
-// into a register and spills the loop counter as retail does).
+// Places the objects the .esb lists.
+//! codegen: the definition byte widened to int as soon as it is read -> ECOSYSTEM.md#ecosystemplacestoredobjects
 int EcoSystem::PlaceStoredObjects()
 {
     FileStream* stream = esbStream;
@@ -1241,10 +1232,8 @@ int EcoSystem::PlaceStoredObjects()
 }
 
 // Places the objects the PlacementBmp paints (one pixel per
-// terrain cell, the palette index selecting the definition). The cell
-// sizes are `extent; /= width` (that gives retail's `fld; fidiv` over the
-// shared conversion slot), the pixel pointer is taken before them, and the
-// loop bounds re-read the bitmap header each iteration.
+// terrain cell, the palette index selecting the definition).
+//! codegen: the cell sizes divided in place, the pixel pointer first, the bounds re-read -> ECOSYSTEM.md#ecosystemplaceauthoredobjects
 int EcoSystem::PlaceAuthoredObjects()
 {
     if (!placementBmp[0])
@@ -1283,8 +1272,8 @@ done:
     return 1;
 }
 
-// A random number in 0..1 (inline shape only: the helper boundary is what
-// keeps VC6 from folding the scale into the generator's other constants).
+// A random number in 0..1.
+//! codegen: the helper keeps the scale from folding into the generator's other constants -> ECOSYSTEM.md#ecosystemgenerateobjects
 static inline float EcoRandomUnit()
 {
     return rand() * (1.0f / 32768.0f);
@@ -1292,8 +1281,8 @@ static inline float EcoRandomUnit()
 
 // The value a probability TGA holds at the terrain position (`x`, `z`):
 // the green channel of a 32- or 24-bit image, the green field of a 16-bit
-// one, scaled to 0..1. Inline shape only (the three branches are expanded
-// at every sample site of the generator).
+// one, scaled to 0..1.
+//! codegen: inline, so every sample site expands the three branches -> ECOSYSTEM.md#ecosystemgenerateobjects
 static inline float SampleEcoProbabilityTga(TgaFile* tga, float x, float z)
 {
     float worldX = g_collisionQuadTree->extentX;
@@ -1314,9 +1303,9 @@ static inline float SampleEcoProbabilityTga(TgaFile* tga, float x, float z)
     return ((((unsigned short*)tga->bits)[index] >> 5) & 0x1f) * (1.0f / 31.0f);
 }
 
-// SampleEcoProbabilityTga times `weight`, multiplied in retail's order: the
-// channel times the weight first, then the 1/255 (1/31) scale. At 24-bit
-// precision this rounds differently from scaling the channel first.
+// SampleEcoProbabilityTga times `weight`: the channel times the weight
+// first, then the 1/255 (1/31) scale. At 24-bit precision this rounds
+// differently from scaling the channel first.
 static inline float SampleEcoProbabilityTgaWeighted(TgaFile* tga, float x, float z, float weight)
 {
     float worldX = g_collisionQuadTree->extentX;
@@ -1338,6 +1327,7 @@ static inline float SampleEcoProbabilityTgaWeighted(TgaFile* tga, float x, float
 }
 
 // Whether the probability TGA is nonzero at the terrain position.
+//! codegen: returns 1 inside each format's branch -> ECOSYSTEM.md#ecosystemgenerateobjects
 static inline int EcoTgaIsSet(TgaFile* tga, float x, float z)
 {
     float worldX = g_collisionQuadTree->extentX;
@@ -1367,23 +1357,9 @@ static inline int EcoTgaIsSet(TgaFile* tga, float x, float z)
 // for them) until TotalObjects are placed or 10000 draws in a row failed.
 // A draw picks a definition from the PercentBias table and must pass the
 // probability TGAs, the slope and altitude bell curves and, with
-// `checkCodes`, the QuadTree code test.
-// Audited against retail (2026-11-11): rings, cluster pick, ComputeCode
-// argument order, threshold, TGA clamps, slope/altitude terms, placement and
-// free loops agree. Retail weights the definition TGA as
-// (channel * probability) * 1/255 inside each format branch; the old source did
-// (channel * 1/255) * probability. At 53-bit precision the first product is
-// exact either way (8-bit channel times a 24-bit float), so both round the same
-// exact triple product once and give identical floats. At 24-bit precision each
-// product rounds: 20333 of the 65025 channel/probability pairs then differ by
-// one ulp (exhaustive check, third emu_diff sweep); whether that ever flips a
-// placement draw is open. The definition TGA is therefore weighted in retail's
-// order (SampleEcoProbabilityTgaWeighted), at a small cost in linked score (VC6
-// reallocates ebx/ebp across the body): behaviour over code shape.
-// The cluster test returns 1 inside each TGA format branch, so every format
-// branches in place as retail does (`return bits[..] != 0` materialised 0/1).
-// Not exact (524 of 3257 bytes in place; scalar slots, the repeated `if (mode)`
-// test and the cluster loop rotation differ; docs/ECOSYSTEM.md).
+// `checkCodes`, the QuadTree code test. The definition's own TGA is
+// weighted by its probability before the scale.
+//! nonmatching -> ECOSYSTEM.md#ecosystemgenerateobjects
 int EcoSystem::GenerateObjects(int checkCodes)
 {
     TgaFile* tgas[256];
@@ -1513,7 +1489,6 @@ int EcoSystem::GenerateObjects(int checkCodes)
                                                              radius + position.x, radius + position.z);
         if (checkCodes && !g_collisionQuadTree->IsValidCode(code))
             continue;
-        // The named local keeps VC6 from folding the two scales into one.
         float random = EcoRandomUnit();
         float threshold = random * 3.0f;
         float probability;
@@ -1692,6 +1667,7 @@ int EcoSystem::PrepareGeometry()
 }
 
 // The render and texture-stage states for `format`.
+//! retail-quirk: both arms of the unlit 4444 test set the same states -> ECOSYSTEM.md#ecosystemsetrenderstates
 void EcoSystem::SetRenderStates(int format)
 {
     float alphaReference;
@@ -1729,8 +1705,6 @@ void EcoSystem::SetRenderStates(int format)
         ECO_VIEW->SetTextureStageState(0, D3DTSS_COLOROP, D3DTOP_SELECTARG1);
         ECO_VIEW->SetTextureStageState(0, D3DTSS_COLORARG1, D3DTA_TEXTURE);
         ECO_VIEW->SetRenderState(D3DRENDERSTATE_SHADEMODE, D3DSHADE_FLAT, 0);
-        // Both arms are the same in retail (the second is reached by jump
-        // threading from the format test below).
         if (format == 4444) {
             ECO_VIEW->SetTextureStageState(0, D3DTSS_ALPHAOP, D3DTOP_SELECTARG1);
             ECO_VIEW->SetTextureStageState(0, D3DTSS_ALPHAARG1, D3DTA_TEXTURE);
@@ -1760,7 +1734,8 @@ void EcoSystem::SetRenderStates(int format)
 }
 
 // An xz direction normalised in place (the y component is cleared), zero
-// when it has no length. Inline shape only.
+// when it has no length.
+//! codegen: an inline helper of Render3D's -> ECOSYSTEM.md#ecosystemrender3d
 static inline void EcoNormalizeXZ(Vector3* v)
 {
     float length = v->x * v->x + v->z * v->z;
@@ -1774,12 +1749,14 @@ static inline void EcoNormalizeXZ(Vector3* v)
     }
 }
 
-// The lit colour (no alpha) of a billboard face whose normal has the light
-// intensity `intensity`. Inline shape only.
+// `v`, at most 1.
+//! codegen: these two are inline helpers of Render3D's -> ECOSYSTEM.md#ecosystemrender3d
 static inline float EcoMinOne(float v)
 {
     return v < 1.0f ? v : 1.0f;
 }
+// The lit colour (no alpha) of a billboard face whose normal has the light
+// intensity `intensity`.
 static inline unsigned int EcoLitColor(const EcoSystem* eco, float intensity)
 {
     float r = EcoMinOne(intensity * eco->lightColor.x + eco->ambientLight.x);
@@ -1789,10 +1766,8 @@ static inline unsigned int EcoLitColor(const EcoSystem* eco, float intensity)
 }
 
 // The xz part of `v` scaled, returned by value (y is left unset; the
-// normalise below clears it). Inline shape only: retail's lean keeps the
-// x product on the x87 stack and spills the z product to a by-value
-// temporary that is copied once more, which is what a returned vector
-// passed by value to EcoLean produces.
+// normalise clears it).
+//! codegen: returned by value and passed by value to EcoLean, for the lean's temporaries -> ECOSYSTEM.md#ecosystemrender3d
 static inline Vector3 EcoScaleXZ(const Vector3& v, float s)
 {
     Vector3 r;
@@ -1801,15 +1776,17 @@ static inline Vector3 EcoScaleXZ(const Vector3& v, float s)
     return r;
 }
 
-// `v` moved back by `lean` in the xz plane. Inline shape only.
+// `v` moved back by `lean` in the xz plane.
+//! codegen: an inline helper of Render3D's, taking the lean by value -> ECOSYSTEM.md#ecosystemrender3d
 static inline void EcoLean(Vector3* v, Vector3 lean)
 {
     v->x = v->x - lean.x;
     v->z = v->z - lean.z;
 }
 
-// The light falling on a face with normal `n` (the dot product is summed
-// as z + (x + y), the order VC6 emits for retail; see EcoSquareMagnitude).
+// The light falling on a face with normal `n`; the dot product is summed
+// as z + (x + y).
+//! codegen: the grouping gives the load order, as in EcoSquareMagnitude -> ECOSYSTEM.md#ecosystemrender3d
 static inline float EcoLightIntensity(const EcoSystem* eco, const Vector3* n)
 {
     return -(n->z * eco->lightDirection.z + (n->x * eco->lightDirection.x + n->y * eco->lightDirection.y));
@@ -1820,7 +1797,7 @@ static inline float EcoLightIntensity(const EcoSystem* eco, const Vector3* n)
 // view-aligned quads (or, when the band lights them, as three lit faces
 // folded towards the camera) and drawn in one call. The timings and counts
 // go to the "EcoSystem" debug overlay page.
-// Not exact (3728 of 3967 bytes in place; docs/ECOSYSTEM.md).
+//! nonmatching -> ECOSYSTEM.md#ecosystemrender3d
 int EcoSystem::Render3D()
 {
     Matrix4 identity;
@@ -2077,13 +2054,10 @@ int EcoSystem::OnControlPress(ControlEvent* event, InputButtonState* entry)
     return 0;
 }
 
-// 0x0045c040 (cdecl): loads every texture the .esb names before the
-// ecosystem itself is created (the loader then finds them in the manager).
-// `path` is rewritten to the .esb name when one exists next to the .est.
-// The index read is its own block: `collisionCount` must not be live in the
-// probe block (its slot holds the probe's `new` temporary) while it is live
-// across the stream's `new` (which takes `ownsStream`'s dead slot) and the
-// second loop (whose induction spill gets a slot of its own).
+// Loads every texture the .esb names before the ecosystem itself is
+// created (the loader then finds them in the manager). `path` is rewritten
+// to the .esb name when one exists next to the .est.
+//! codegen: the index read is a block of its own, for collisionCount's lifetime -> ECOSYSTEM.md#preloadecosystem
 int PreloadEcosystem(TextureMapManager* textures, char* path, FileStream* stream, int modelFlags)
 {
     char names[256][0x80];
@@ -2198,10 +2172,9 @@ int PreloadEcosystem(TextureMapManager* textures, char* path, FileStream* stream
     return 1;
 }
 
-// 0x0045c6a0 (cdecl): fwrite through a running xor key, 1 KB at a time.
-// The byte is read, then xored with the key; the key accumulates the
-// encoded byte. The block count is the loop bound expression (it stays in
-// a frame slot) and the tail loop counts down.
+// fwrite through a running xor key, 1 KB at a time: each byte is xored
+// with the key, and the key accumulates the encoded byte.
+//! codegen: the block count as the loop bound, the byte read before the key, a count-down tail -> ECOSYSTEM.md#writexorencoded
 int WriteXorEncoded(const unsigned char* data, int size, int count, FILE* file, unsigned char* key)
 {
     unsigned char buffer[0x400];
@@ -2232,9 +2205,9 @@ int WriteXorEncoded(const unsigned char* data, int size, int count, FILE* file, 
     return fwrite(buffer, total, 1, file) == 1;
 }
 
-// 0x0045c7b0 (cdecl): fread through the running xor key. A short read is
-// fatal on error, and on EOF only the bytes read are decoded. The decoded
-// byte is computed before the key accumulates the encoded byte.
+// fread through the running xor key. A short read fails on an error; at
+// the end of the file only the bytes read are decoded.
+//! codegen: the decoded byte computed before the key accumulates -> ECOSYSTEM.md#readxordecoded
 int ReadXorDecoded(unsigned char* data, int size, int count, FILE* file, unsigned char* key)
 {
     int total = size * count;

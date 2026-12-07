@@ -3,9 +3,9 @@
 Source: `D:\aardvark\VC\krusty2\EcoSystem.cpp` (literal `0x0056a130`; 35
 `.text` xrefs `0x00455ee6..0x0045c509` and nine in the unit's EH funclets
 `0x0054a880..0x0054aa32`). Canonical reconstruction:
-`src/krusty2/EcoSystem.h` / `EcoSystem.cpp` /
+`src/krusty2/EcoSystem.h` / `Vegetation.h` / `EcoSystem.cpp` /
 `EcoSystem.bindings.json`. The near misses sit in the unit in retail order,
-each with a `// Not exact` status comment (`0x004570a0`
+each tagged `//! nonmatching` (`0x004570a0`
 `Vegetation::GetCollisionObject` included). Names are provisional unless a
 literal names them (the .est keys: `NumberOfLOD`, `MeanHeight`, ... ).
 
@@ -103,371 +103,567 @@ preload `0x0045c040` (1619 bytes: the `.est` to `.esb` probe, the archive
 entry or a new owned stream, the 256-entry index skim, the per-name
 billboard and `.slt` texture loads with the "KeyColorTrees" format).
 
-Source forms that mattered:
-- `0x00456050`: the path buffer must not shadow the `name` member (the
-  shadowing local was the 163/1513 near miss); the extremes are initialised
-  in the order maxX, minX, maxY, minY; every vertex field is addressed as
-  `modelVertices[lod][i].field` (retail re-reads the LOD pointer per
-  access); and the three face ints are declared at the LOD-loop scope, not
-  inside the face loop. At face-loop scope VC6 hoists the three 16-bit
-  loads above the first `*index++` store; at LOD-loop scope it keeps
-  retail's load / store / load / add order (the address-taken ints then
-  outlive the stores, so the stores are treated as possible aliases). The
-  manifest's 1513 bytes stop before the `add esp; ret 8` epilogue; the
-  function is 1522 bytes.
-- `0x004567e0` loads each position component before the scale
-  (`fld [position]; fmul [scale]`) only when the components are read
-  through by-value accessors (`VectorX(*position)`); with `position->x` VC6
-  loads the scale first in either written order. KrustyBikeCamera and
-  BikeCamera slot 34 need the same accessor for one dot-product term
-  ([FOLLOW_CAMERA](FOLLOW_CAMERA.md)).
-- The squared length in `0x0045a9a0` only compiles to retail's load order
-  as `z*z + (x*x + y*y)` (`EcoSquareMagnitude`).
-- `0x00456a10`: the light colour and ambient are six float locals (two
-  `Vector3`s are placed as aggregates at the top of the frame; retail
-  interleaves their components with the other scalar slots); the planar
-  length is `x*x` then `+= z*z`; the quantized x goes through a float local
-  (that is what orders the zero register before the global reload); the 3D
-  length is `EcoSquareMagnitude` and the light dot product sums as
-  `z + (x + y)`; the output vertex is indexed off the re-read
-  `geometryBlock` member.
-- `0x0045ade0`: the alpha reference for the colour-keyed format is
-  `software ? 0 : 0xc0` (VC6 encodes `and ecx, 0xffffff40` as `and cl, 0x40`);
-  the stage states repeat the identical pair in both arms of an
-  `if (format == 0x115c)` so that jump threading reaches the format tail.
-- `0x004587b0`: `strlen` once into a local and `n > 0x103 ? 0x103 : n`; the
-  per-object definition byte goes through a local before `fwrite`.
-- `0x00458f70`: the stream selection is `if (!stream) { if (!entry) new +
-  open else entry stream, flag } else flag`.
-- `0x0045c040`: the index read (stream selection, the 256-entry skim,
-  the texture loads) is a block of its own in which `collisionCount` is
-  declared. VC6 gives an address-taken local the lifetime of its scope, so
-  a function-scope `collisionCount` can share nothing, while the block
-  keeps it dead in the probe block (its slot then holds the probe `new`'s
-  EH temporary, `[esp+0x20]`) and live across the stream's `new` (whose
-  temporary takes `ownsStream`'s dead slot) and the second loop (whose
-  induction spill gets its own slot). Declaring it mid-function at
-  function scope changes nothing: only block scope shortens the lifetime.
-- `0x004594d0`: the band table is a conditional expression; the index
-  buffer is filled through a running index; `unitsPerCoordinate = size *
-  (1.0f / 65536.0f)`.
-- `0x00458360`: the loop is zero-based with `i + 1` in every `sprintf`
-  (retail keeps a separate `i + 1` induction register next to the index);
-  the five `GetPrivateProfileString` defaults inside the loop are the
-  shared `""` literal `0x00577738`, not the "NONE" the .est reader uses
-  (binding `??_C@_00A@?$AA@`). The retail extent is 1101 bytes plus three
-  `nop`s of padding.
-- `0x004598d0`: the definition byte is widened to `int` right after its read
-  (`int definition = definitionByte;` hoists the zero-extension into a
-  register and spills the loop counter as retail does), and the
-  `ComputeCode` arguments carry redundant parentheses
-  (`ComputeCode((x - radius), (z - radius), (x + radius), (z + radius))`):
-  with at least three of the four parenthesised (any three, or all four)
-  VC6 issues the `mov ecx, [g_collisionQuadTree]` between the last
-  argument's `fsub` and `fstp`; with none, one or two it comes before the
-  `fsub` (445/455). A `tree` local for the QuadTree scores 373/455.
-- `0x00459b40`: `float cellX = extent; cellX /= bitmap->infoHeader.width;`
-  gives retail's `fld [extent]; fidiv [slot]` (the `a / b` spelling
-  converts first and emits `fild; fdivr`); both conversions share one slot
-  that the row counter then reuses. The pixel pointer is read before the
-  divisions, and both loop bounds re-read the bitmap header (a local copy
-  would be spilled to its own slot).
-- `0x0045c6a0`: the block loop's bound is the expression `block < total /
-  0x400` (the quotient stays in a frame slot), the body is a pointer walk
-  `c = *data++; c ^= *key; *key += c; *out++ = c;` (the data byte is
-  loaded before the key), and the tail loop counts down from the remainder.
-- `0x0045c7b0`: the decoded byte is computed into a temporary before the
-  key accumulates the encoded byte (`v = *data; x = *key ^ v; *key += v;
-  *data = x;`): that is what gives `mov cl, al; add al, dl; xor cl, dl`
-  with the key pointer in `ebx`.
+The source forms that mattered are under [Functions](#functions).
 
 ## Near misses
 
 Scores are matching / compared bytes with every relocation bound (the
-unit's bindings file; `$ehhandler` keys for the EH prologues). All but
-`0x004570a0` are compiled inside `EcoSystem.cpp`, so the game build links
-the same bodies these scores describe.
+unit's bindings file; `$ehhandler` keys for the EH prologues). All seven are
+compiled inside `EcoSystem.cpp`, so the game build links the same bodies
+these scores describe. Each entry under [Functions](#functions) holds the
+diagnosis and the forms tried.
 
-| VA | Function | State |
-|---|---|---|
-| `0x00456890` | fade / distance band | 356/369: retail schedules the camera pointer load and the z store before the first `fmul`. The block is scheduling-invariant: eighteen data-flow-equivalent spellings (locals before or after the camera load, no camera local, the view in a local, one declaration per statement, a position reference, the products computed before the camera, `-=`, int locals and casts, a `Vector3` position, z first, a delta vector) give the same bytes, and every statement reordering scores lower. Helper boundaries do not move it either: inline and static accessors for the eye and the scaled coordinate, pointer, reference and by-value helpers, a struct copy and the difference as a `Vector3` all give the identical 356 or less, and `/G6` scores 267. Both products' operand orders, a `(float)` cast and `-(product) + camera` differences (36 forms) give 356 as well. Block-length ruler (2026-11-28): 1..16 dead `g_probe[i] = i;` stores after the definition load all make it worse (14 differing instructions after normalisation against 2), so retail's block is not longer there. |
-| `0x004570a0` | collision object placement | 103/386: retail loads the definition-table entry once into `edi` before the position conversions and keeps it (the candidate re-reads the table per use), and picks other registers for the three shape store blocks. Writing the shape stores through per-statement casts of `object->shapeData` (`ECO_SPHERE->...`) reproduces retail's re-read of the shape pointer for every store, and the hull copy stores y before x. |
-| `0x00457480` | .est reader (2629 bytes) | 561/2629 compiled in the unit (587/2648 in the sample, whose out-of-unit definition constructor adds an EH state the unit does not need), three instructions short of exact: VC6 keeps the constant 1 of `method = 1` and `i = 1` in `edi` where retail stores both immediates. The probe stream lives in `esi` as well as its EH slot only with a plain `delete probe;` (the `if (probe)` guard keeps it in memory), which also puts `total`, `i` and the loop pointer in retail's slots; the "VTop" key is read into the field the constructor and `WriteEsb` call `uCenter` and "UCenter" into `vTop` (retail's order). Forms that leave the constant register: `total` / `i` at function or block scope, `i = 1` before or after `total = 0.0f`, `for (int i = 1 ...)`, `float total = 0.0f` at the declaration, an `if / else { }` method chain, `? 1 : 0` flag conversions, nested `if`s and named temporaries for the `strstr` / `_stricmp` / open results; also `unsigned int method` in the class, `long i` / `unsigned int i`, `method = true`, an `else { if (...) return 0; method = 2; }` chain and a separate `int j` for the first loop (all 561/2629 with the same three instructions; the `j` loop scores lower). The constant's registerization is not driven by the variables' types or the statement shape. The manifest's 2646 bytes include eleven `nop`s of padding. |
-| `0x00457ed0` | collision objects (1150 bytes) | 1105/1153: the cylinder height load `mov edx, [edi+0x20]` is scheduled before the cosine in retail (every placement of the `.y` store scores lower). The offset is `operator+` shaped (`Vector3(a.x + b.x, ...)`, `EcoSum(shape->start, vertices[j])`; the named-result form scores less); its z component is summed vertex-first as in retail only when the vertex's z is read through a by-value accessor. Retail reads the height right after the `fild` of the angle and `fmul`s the step constant after the `cmp ecx, 0x10`, but stores it through an integer register after the sine; here the load sits right before its store. Local-array store order follows statement order: the `.y` store first (816/1156), `vertices[j + 16].y = 0.0f` first (817/1156), between x and z (1103/1153), and a `float height = shape->height` local (840/1163, goes through the FPU) all score lower. |
-| `0x00458da0` | .txt listing | 457/461: four SIB operands are `[esi + eax]` instead of retail's `[eax + esi]` (array base / induction order); no source form found yet (`i[vegetation]`, an `int index = i` copy and `(vegetation + i)->` compile to the same bytes; a `Vegetation* object = &vegetation[i]` local scores 145/461). |
-| `0x00459ce0` | Auto-method generator (3257 bytes) | 524/3257 in the unit (aligned 745 of 904 instructions, 3255 bytes; was 521/742 at 3266 bytes, 366 and 648 before that; the mode-5 third arm adds a named `offset = spacing * 2.0f` to both coordinates, which gives retail's `fld st(0); fadd [x]` and lets its `fstp [z]` share the mode-6 arms' tail, 2026-12-07; `attempt = 0` declared before the GetHeightRange call: 508 -> 521 strict, aligned 741 -> 742; emu eco_generate_objects 0/600). The cluster test's `EcoTgaIsSet` returns 1 from inside each format branch (`if (bits[...]) return 1; ... return 0;`): returning `bits[...] != 0` made VC6 materialise each format's result as 0/1 (`setne`, `neg/sbb/neg` for the 16-bit mask) and test it after the join, 68 conditional jumps against retail's 72; now every format branches in place as in retail (`test dl, dl ; je`, `test word ptr [..], 0x3e0 ; je`). `if (!x) return 0; ... return 1;` gives the same branches (aligned 748 but strict 307: the scalar slots move). The placement loop tests `clusterCount != 1` first, as retail lays out the cluster copy before the `probe = position` copy (+3). Unchanged by sequential `mode == 5` / `mode == 6` ifs: VC6 still threads both arms past the `if (mode)` test that retail repeats. tools/emu_cases/eco_generate_objects.py: 0 of 1200 differ. The definition TGA is weighted in retail's order, `(channel * probability) * 1/255` (see the source comment: at 24-bit precision the other order differs by one ulp for 20333 of 65025 pairs); the earlier sample form, with the other order, scored 323/3300. The control flow and every expression match; the frame (0xe14) is the same size and the arrays (`tgas`, `cumulative`, the rings) sit at retail's offsets, but the scalar slots differ. Retail's slot order by use count is reproduced except for how VC6's slot sharing groups the temporaries: retail shares the int-to-float conversion temporaries (`fild [esp+0x10]`) with the first loops' 256 count-down and the placement loop's `j` (34 uses at `[esp+0x10]`), `i` of the ring loops with `probability` (28 uses at `+0x14`), and the `fimul` products with their `(int)` results (`+0x28`, 12 uses); here the conversion temporaries share with the `fimul` products (36 uses), `i` with `clusterCount` (27) and `probability` stands alone (11), so `tga`, `heightParameter`, `radius` / `threshold` and the four-use scalars shift by one or two slots. Source forms that mattered: the two `rand()` scales stay separate only through a named local (`random = EcoRandomUnit(); threshold = random * 3.0f`); the draw is `rand() * (100.0f / 32767.0f)` (RAND_MAX), the position `rand() * (1 / 32768.0f) * range`; the TGA sampler divides by a local copy of the QuadTree extent (`x / worldX * width` gives retail's `fld; fdivr`); the ring tables are `Vector3(i * spacing, 0, (mode - 1) * spacing)` constructor temporaries; `tga = 0` precedes the `memset`; the registry query is Game slot 20, not slot 22. |
-| `0x0045b060` | slot 14, the draw (3967 bytes) | 3728/3967, same size and frame size (1033/1045 instructions aligned; 3714/1024 before 2026-12-07). Logic fix: the billboard width scale is `(radius + radius) / (uRight - uLeft)` (retail's `fdivp st(1), st` divides the doubled radius by the span); the earlier sample divided the other way and drew near-zero-width billboards. Shape levers: `vTop` / `uLeft` / `uRight` read into locals in that order (vertex count in `ebp`, `definition` in memory, `edi` / `ebp` / `ebx` popped before the overlay rows as retail does); the alpha test as `isBillboard >= lodCount`; `next++` in the for increment; the page store through a local (`int page = overlay->nextPage++; s_debugPage = page;`); and the lean as `EcoLean(&side, EcoScaleXZ(back, 0.1f))` per side, a returned vector passed by value, which reproduces retail's duplicated x product, the twice-copied z temporary and the 0xf0 frame (a named `Vector3` lean, `back * 0.1f`, float or reference helpers and `-=` keep the lean in registers). The clamps are conditional expressions, the intensities three floats, the dot products `z + (x + y)`. The batch latch advances `offset0` first and the batch's zero locals are declared `offset0`, `indexCount`, `vertexCount` (retail's add and `xor` orders, 2026-12-07). Left: the frame slots (141 instructions differ only in their `esp` displacement; retail homes the three lights with `offset1` / `offset3` / `offset2` and gives `x` and `depth` slots of their own), the first loop guard (`cmp ecx, edi` against the zero register, with the offset stores after it), x87 scheduling in the lit-face block (`+0x8d4`..`+0x931`) and the alpha / backColor load order of the four-vertex arm at `+0xc1c`. |
+| VA | Function | Score | What differs |
+|---|---|---|---|
+| `0x00456890` | [`Vegetation::TestDistance`](#vegetationtestdistance), fade / distance band | 356/369 | retail schedules the camera pointer load and the z store before the first `fmul` |
+| `0x004570a0` | [`Vegetation::GetCollisionObject`](#vegetationgetcollisionobject), collision object placement | 103/386 | retail keeps the definition-table entry in `edi`; the shape stores' registers follow |
+| `0x00457480` | [`EcoSystem::ReadEst`](#ecosystemreadest), .est reader (2629 bytes) | 561/2629 | VC6 keeps the constant 1 of `method = 1` and `i = 1` in `edi` |
+| `0x00457ed0` | [`EcoSystem::BuildCollisionObjects`](#ecosystembuildcollisionobjects), collision objects (1150 bytes) | 1105/1153 | retail loads the cylinder height before the cosine |
+| `0x00458da0` | [`EcoSystem::WriteListing`](#ecosystemwritelisting), .txt listing | 457/461 | four SIB operands `[esi + eax]` for retail's `[eax + esi]` |
+| `0x00459ce0` | [`EcoSystem::GenerateObjects`](#ecosystemgenerateobjects), Auto-method generator (3257 bytes) | 524/3257 | the scalar frame slots, the repeated `if (mode)` test, the cluster loop rotation |
+| `0x0045b060` | [`EcoSystem::Render3D`](#ecosystemrender3d), slot 14, the draw (3967 bytes) | 3728/3967 | the frame slots, the first loop guard, x87 scheduling in the lit-face block |
 
 With the three large functions decoded there are no unattempted functions
-left in the unit.
-
-### Forms tried
-
-The list kept with the near misses while they lived in a separate sample
-(Git history has the file). Session numbers refer to earlier matching rounds.
-
-```text
-  0x00456890  the camera pointer and the z store are scheduled before the
-              first fmul in retail (13 bytes); the block compiles the same
-              under every data-flow-equivalent spelling tried (locals
-              before/after the camera load, no camera local, the view as
-              a local, one declaration per statement, a position
-              reference, the products before the camera, `-=`, int
-              locals/casts, a Vector3 for the position, z first, a delta
-              vector), and every statement reordering only moves further
-              away; helper boundaries do not move it either (inline and
-              static accessors for the eye and the scaled coordinate,
-              pointer/reference/by-value helpers, a struct copy, the
-              difference as a Vector3: identical bytes or worse), and
-              /G6 scores lower (267); redundant parentheses on the
-              differences, the products and the detail-band casts (225
-              combinations) do not move it either (356/369)
-              nor 1..33 prepended typedefs (session 14, all 356);
-              session 17: all 40 valid orders of the definition, camera,
-              dx, dz and `*billboard = 0` statements, a render-target
-              local, `-(q * u) + eye` and `this->` reads stay at 356 or below
-  0x004570a0  retail loads the definition-table entry once into edi before
-              the position conversions and picks other registers for the
-              shape store blocks (103/386); retail reloads the index
-              byte at +0x12 for the definition while keeping the global
-              in eax, VC6 here reuses the first table entry. A `table`
-              local, direct reads, `(int)` casts, a `first` definition
-              local and an inline definition accessor for either read
-              (12 forms) all compile to one load
-  0x00457480  three instructions: VC6 keeps the constant 1 of `method = 1`
-              and `i = 1` in edi where retail stores immediates (561/2629
-              compiled inside the unit; the sample TU adds an EH state for
-              the definition `new` because the ctor is out of unit).
-              `delete probe;` without the `if` keeps the probe in esi as
-              retail does; "VTop" is read into uCenter and "UCenter" into
-              vTop (retail's order); scope/order/if-shape variants of
-              total, i and method did not move the constant, nor did
-              unsigned/long types, `true`, a nested else chain or a
-              separate loop variable, nor did `for (i = 0; ++i < 256;)`
-              or a `while` loop (s14)
-  0x00457ed0  one scheduled load (the cylinder height) in the vertex loop
-              (1105/1153): retail reads it right after the fild, before
-              the `j` spill store; parentheses on the angle, the cos/sin
-              casts and products and the height (216 combinations), a
-              `(float)j`, every order of the five loop statements and
-              split cos/sin locals give 1105 or (mostly much) worse.
-              s22: retail holds the height in edx from the top of the
-              body to the store after the z stores, so it is read early
-              and carried in an integer register. A float local read at
-              the top of the body (block or function scope, register,
-              const, a one-member struct, a Vector3 member or a
-              one-element array) is carried on the x87 stack instead
-              (`fld` before the fild, `fstp` for the store; same size);
-              read after the angle it spills the angle (10 bytes
-              longer). Inline helpers do the same or worse: a y setter
-              (reference or pointer), a top/bottom y setter, a rim
-              helper taking the angle, the radius or the shape and the
-              height by value in every parameter order (48 forms), one
-              taking x, y and z by value in every order (24 forms; the
-              height then goes through an integer register and a frame
-              slot, 10 to 22 bytes longer), Vector3 constructor forms
-              (62 bytes longer) and a height accessor. An int-typed
-              carrier (evidence only) reproduces this loop but flips
-              `start.x + vertices[j].x` in the next loop, so the two
-              loops are coupled through the age of their leaves.
-              2026-11-14: that flip is a local-definition count. The
-              int carrier (`int h = *(int*)&shape->height;` first in
-              the body, `*(int*)&vertices[j].y = h;` for the store)
-              with k more dead initialised int locals at function
-              scope is byte exact for k = 2..7 and has the flipped
-              x sum for k = 0, 1 and 8; the spelling of the sum (EcoSum
-              either way round, a plain constructor sum in four operand
-              orders) does not matter under the carrier. So retail's
-              body has the height in an integer temporary before the
-              angle and at least two more local definitions than this
-              source. Evidence only, not applied: no readable form
-              gives the integer temporary. Also measured: the y store
-              written first or second (the store is not sunk and the
-              induction pointer changes base, 3 bytes longer), a
-              `const float&` height, a Vector3 local's y, a double
-              angle with a float height (x87 carry again), two Vector3
-              locals copied out (46 bytes longer). Stores placed before
-              the loop do not move the schedule (the loop body is its
-              own block), so this is not the scheduling-window effect
-              of the CollisionObject family.
-  0x00458da0  four `[eax + esi]` operands come out as `[esi + eax]`
-              (457/461). Also unchanged: inline helpers for the
-              terminator, the clamped copy, the length clamp or the
-              extension; the name head in its own block; `file` and `i`
-              declared at the top or at first use (a single reassigned
-              `length` local gives 442).
-              The `name[length] = 0` byte store decides it:
-              without it (or without the whole name head) the loop gets
-              retail's `[veg + i]` order, and each further byte store at
-              a variable index toggles it back (parity-like; int/short/
-              float stores, constant-index stores and loads do not).
-              No code-neutral form moved it (~60 tried): loop shapes
-              (for/while, pre-increment, unsigned i: 455), `this->`,
-              dead/top/loop-scope locals, parentheses on the coordinate
-              products (27 combinations) and on the zero store's index,
-              array and value, `'\0'`/`(char)0`/`*(name + length)`/
-              `length[name]`/end-pointer spellings, clamp spellings
-              (if/ternary, <, <=, >=), `sizeof`, pointer arithmetic, a
-              reference, split file/strrchr forms, and 0..40 prepended
-              typedefs (no arena window). Also unchanged: a `char*`
-              alias of `name` in any subset of the four head uses
-              and `(vegetation + i)->`; an element pointer/reference
-              (180), a vegetation base local (205) and index or
-              byte-offset element helpers (257) are far worse. Session
-              15, also 457: the discarded RadiusForParameter call (or
-              both discarded calls) as a bare statement instead of a
-              named local, and `i` declared in the for statement
-              Session 18: the toggle is per function, not per TU
-              (one to three variable-index byte stores in a function
-              placed before this one: 457). A variable-index byte read
-              that is used (`if (name[length]) return;`) flips the
-              order like a store; discarded reads (`(void)name[length]`,
-              a dead char local, `if (0) name[length] = 1;`) are
-              optimized away and stay 457, as do an `unsigned char`/
-              `signed char` cast on the store, an unsigned `length`, a
-              dead `name[length] = 1;` before the store and an
-              end-pointer spelling. `name[0x103] = 0;` after the
-              extension copy (73-129) and memcpy for strncpy (41) lose.
-              Round 10: the toggle is not the byte access. Any test of
-              a non-const local holding a known value, written before
-              the loop, gives retail's 461/461: VC6 folds it late
-              (constant propagation in the optimiser) and emits the
-              same instructions with the address sums the other way
-              round. `if (name[length]) return;` after the store is
-              one such test (store forwarded, test folded). Others, all
-              461: `int flag = 1; if (!flag) return;` at the top, after
-              the name head, after the fopen guard or after the count
-              line; `if (!file || !flag) return;`; `if (flag)
-              FilePrintf(count)`; `fopen(name, flag ? "a" : "w")` with
-              flag 0; `i = 0; if (i == 0) FilePrintf(count)`; an error
-              flag set from `!file`. None is applied: each is dead code
-              with no evidence for its wording, so the row stays 457
-              until retail's actual test is identified. Tests the front
-              end folds do not flip (457): literal `if (1)`, const or
-              enum flags at file or function scope, a constant argument
-              of an inline head helper (`if (size <= 0) return;`), an
-              inline helper returning 1, a repeated `if (!file)`,
-              `if (file)` wrappers, `do {} while (0)`, empty ifs, a
-              `max` local in the clamp. A folded test inside or after
-              the loop does not flip either, and one that emits code
-              (`if (!path) return;`, `if (placedCount > 0)` around the
-              loop: 452) flips the order but changes bytes. Also 457:
-              `i = 0` or `file = 0` early (five places each), a `type`
-              local for the definition index, `while`/`do` loops;
-              `int length = 0x103; if (pathLength <= length) ..` is 47.
-  0x00459ce0  the frame slots: same size, the locals and temporaries
-              are assigned in a different order (323/3300); retail
-              keeps the first sample's TGA in ebx and reloads
-              g_collisionQuadTree after its first __ftol, where VC6
-              here caches the tree in ebx (the s15 reference diff's
-              missing load)
-              Big-gap pass, first divergences in order (not applied:
-              this object is pinned by six fixtures and the gains are
-              small):
-              0xaa  retail zeroes `attempt` (frame slot 0x6c, the
-                    loop's `inc edi`) between the argument pushes of
-                    GetHeightRange, so `attempt = 0` precedes that
-                    call in the source; moved there the store is
-                    retail's (331 strict, 696 aligned; `failures`
-                    moved instead scores the same but is slot 0x54,
-                    zeroed after the call in retail; total first 267).
-              0x173 retail's mode 5 block ends `jmp` to the
-                    `test ebx, ebx` of `if (mode)` and the mode 6
-                    block falls into it; VC6 here threads both past
-                    the test (one extra jmp, so the equal size is a
-                    coincidence). A switch (sub/dec dispatch, 888
-                    strict only by position), two separate ifs,
-                    `!= 0`, `> 0`, a goto around the ring block, k
-                    declared or zeroed earlier and kept zeroed inside
-                    do not stop it; `int k = 0` hoisted out of the if
-                    does (712 aligned, 366 strict, 3298 bytes) but
-                    emits its xor before the test, where retail has
-                    it after.
-              0x3ef retail keeps attempt in edi and clusterCount in
-                    eax across the draw; here both live in the frame.
-                    Six orders of the clusterCount/cluster/position.y
-                    initialisations: 310-381 strict, 684-696 aligned.
-              2026-12-07 (strict / aligned of 904; was 521/742):
-                    0x4e0 the mode-5 third arm: with a named `float
-                    offset = spacing * 2.0f;` added to x and z the arm
-                    is retail's (`fld st(0); fadd [x]; fstp [x];
-                    fadd [z]`, the final store shared with the mode-6
-                    arms), 524/745 and 3255 bytes; `spacing * 2.0f +
-                    x`, `+=`, `x + 2s`, `s + s`, `2.0f * s`, either
-                    parenthesised, the stores after the sums or
-                    interleaved all compile to the old code (521).
-                    The cluster loop as `while` or as `if (j <
-                    clusterCount) do .. while (++j < clusterCount)`
-                    is the same code as the `for` (no rotation).
-  0x0045b060  3728/3967, same size and frame size (1033/1045 aligned;
-              3714/1024 before 2026-12-07). Logic
-              fix (session 16): the billboard width scale is
-              2r / (uRight - uLeft); the sample had the quotient upside
-              down (retail's fdivp st(1),st divides the doubled radius
-              by the span), which drew near-zero-width billboards.
-              Shape levers found the same session: vTop/uLeft/uRight
-              read into locals in that order (flips the allocation:
-              vertexCount in ebp, `definition` in memory, edi/ebp/ebx
-              popped before the overlay rows as in retail); the alpha
-              test as `isBillboard >= lodCount` (0xff000000 first);
-              `next++` in the for increment; verticesBefore, camera,
-              trianglesBefore declaration order; the page store through
-              a local; and the lean as EcoLean(&side,
-              EcoScaleXZ(back, 0.1f)) per side, a returned
-              vector passed by value, which gives retail's duplicated
-              x product and the twice-copied z temporary (and the
-              0xf0 frame). Remaining: the first loop guard compares
-              `remaining` with the zero register before the offset
-              stores (ours tests it after them: `i = 0` before or after
-              the zero locals, `i = vertexCount`, a chained zeroing,
-              `remaining > i` and `if (i >= 120) break` do not move it),
-              x87 scheduling in the lit-face block (+0x8d4..+0x931) and
-              the alpha|backColor load order at +0xc1c. Ruled out for
-              the lean: float/reference helpers, a named Vector3 lean
-              (with or without a copy), `back * 0.1f`, `-=`, `0.1f * x`
-              and a double factor. Other permutations of the three
-              field locals, dropping uRight or vTop and removing the
-              offset1/2/3/5 locals are all worse.
-              2026-12-07 (strict / aligned of 1045): the latch as
-              `offset0 += stride` first, the others in numeric order,
-              is retail's add order (3726/1031; any order with offset0
-              first, e.g. 0,3,1,2,5, gives the same; offset0 last as
-              before 3714/1024). The zero locals declared offset0,
-              indexCount, vertexCount give retail's `xor edi; xor ebx;
-              xor ebp` (3728/1033; the other five orders 3725/3726).
-              Same code: the offset initialisations before the zero
-              locals or in numeric order, `i = 0; while (i < remaining
-              && i < 120)`, `if (i >= 120) break`, `i` scoped in the
-              geometry block, the billboard block, the while body or
-              the `for` (5 forms), `alpha` declared before or between
-              the colour locals, and the four-vertex arm's colour as
-              `backColor | alpha` or a named `color` (at the arm's top
-              or before its store). Worse: the offsets in the for-init
-              (aligned 1029/1030), `next++, i++` (3716),
-              `i < 120 && i < remaining` (1911), per-billboard
-              `offsetN = offset0 + k` locals (243) and every
-              `VERTEX(offset0 + k)` through the named offsets (1965;
-              VC6 does not merge the offset induction variables).
-              Frame: 141 instructions differ only in their esp
-              displacement. Retail's slots (frame offsets): 0x0 uScale,
-              z and the int-to-float temporaries, 0x4 rightLight and
-              offset1, 0x8 leftLight and offset3, 0xc backLight and
-              offset2, 0x10 backColor, 0x14 object and alpha, 0x18
-              right, 0x24 left, 0x30 offset5, 0x34 back, 0x40 i, 0x44
-              x, 0x48 depth, 0x4c uLeftWidth, then as ours. Ours shares
-              the lights with x, z, depth and uScale and puts the
-              offsets after i. A probe read of each offset moves them
-              up but not into the lights' slots. Retail storing the
-              offsets after the loop guard (in the pre-header) looks
-              like the spill stores of register candidates, ours like
-              stores at their definitions (inference); the lit-face
-              x87 scheduling differences sit next to the reshuffled
-              slots and may follow from them.
-k-scan (s22): compiled behind 0..63 prepended typedefs, 0x00456890,
-0x004570a0, 0x00457480, 0x00457ed0, 0x00458da0, 0x00459ce0, 0x0045b060
-have the same code at every count, so their differences are not a
+left in the unit. Compiled behind 0..63 prepended typedefs, all seven have
+the same code at every count, so their differences are not a
 declaration-count effect (docs/VC6_OPERAND_ORDER.md section 2).
-```
+
+## Functions
+
+In retail order. The forms tried of the near misses come from the list kept
+with them while they lived in a separate sample (Git history has the file)
+and from later rounds.
+
+### Helpers
+
+The file-local inline helpers are there for the code they give; which header
+retail's came from is not known. EcoSystem.cpp tags each `//! codegen`. Those
+that serve one function link its entry: VectorX, VectorY and VectorZ
+([Place](#vegetationplace)); EcoSetIdentity, EcoComponentZ and EcoSum
+([BuildCollisionObjects](#ecosystembuildcollisionobjects)); EcoRandomUnit,
+SampleEcoProbabilityTga and EcoTgaIsSet
+([GenerateObjects](#ecosystemgenerateobjects)); EcoNormalizeXZ, EcoMinOne
+and EcoLitColor, EcoScaleXZ, EcoLean and EcoLightIntensity
+([Render3D](#ecosystemrender3d)).
+
+- `EcoSquareMagnitude`: the squared length as `z*z + (x*x + y*y)`, the only
+  grouping VC6 compiles to retail's load sequence. SetBillboard's 3D length
+  and LightingChanged's light direction use it.
+
+### VegetationDefinition::LoadModel
+
+`0x00456050`, exact (1522 bytes). The path buffer must not shadow the `name`
+member (the shadowing local was the 163/1513 near miss); the extremes are
+initialised in the order maxX, minX, maxY, minY; every vertex field is
+addressed as `modelVertices[lod][i].field` (retail re-reads the LOD pointer
+per access); and the three face ints are declared at the LOD-loop scope, not
+inside the face loop. At face-loop scope VC6 hoists the three 16-bit loads
+above the first `*index++` store; at LOD-loop scope it keeps retail's load /
+store / load / add order (the address-taken ints then outlive the stores, so
+the stores are treated as possible aliases). The manifest's 1513 bytes stop
+before the `add esp; ret 8` epilogue; the function is 1522 bytes.
+
+### Vegetation::Place
+
+`0x004567e0`, exact. It loads each position component before the scale
+(`fld [position]; fmul [scale]`) only when the components are read through
+by-value accessors (`VectorX(*position)`); with `position->x` VC6 loads the
+scale first in either written order. EcoSystem.cpp tags the three accessors
+`//! codegen`. KrustyBikeCamera and BikeCamera slot 34 need the same accessor
+for one dot-product term ([FOLLOW_CAMERA](FOLLOW_CAMERA.md)).
+
+### Vegetation::TestDistance
+
+`0x00456890`, near miss: 356 of 369 bytes (13 differ). EcoSystem.cpp tags it
+`//! nonmatching`. Retail schedules the camera pointer load and the z store
+before the first `fmul`: its `fmul [eax+0x5a8]` comes after the camera-chain
+loads and the z spill.
+
+The block is scheduling-invariant. Eighteen data-flow-equivalent spellings
+(locals before or after the camera load, no camera local, the view in a
+local, one declaration per statement, a position reference, the products
+computed before the camera, `-=`, int locals and casts, a `Vector3`
+position, z first, a delta vector) give the same bytes, and every statement
+reordering scores lower; all 40 valid orders of the definition, camera, dx,
+dz and `*billboard = 0` statements, a render-target local, `-(q * u) + eye`
+and `this->` reads stay at 356 or below. Helper boundaries do not move it
+either: inline and static accessors for the eye and the scaled coordinate,
+pointer, reference and by-value helpers, a struct copy and the difference as
+a `Vector3` all give the identical 356 or less, and `/G6` scores 267. Both
+products' operand orders, a `(float)` cast and `-(product) + camera`
+differences (36 forms), redundant parentheses on the differences, the
+products and the detail-band casts (225 combinations) and 1..33 prepended
+typedefs give 356 as well. Block-length ruler (2026-11-28): 1..16 dead
+`g_probe[i] = i;` stores after the definition load all make it worse (14
+differing instructions after normalisation against 2), so retail's block is
+not longer there. No form tried on 2026-11-28 moved it.
+
+### Vegetation::SetBillboard
+
+`0x00456a10`, exact (1512 bytes). It computes the minimum and maximum x of
+the vertices it builds and never uses them, as retail does; EcoSystem.cpp
+tags it `//! retail-quirk`. Its shapes:
+
+- The light colour and ambient are six float locals: two `Vector3`s are
+  placed as aggregates at the top of the frame, while retail interleaves
+  their components with the other scalar slots.
+- The planar length is `x*x` then `+= z*z`; the quantized x goes through a
+  float local (that is what orders the zero register before the global
+  reload); the 3D length is `EcoSquareMagnitude` and the light dot product
+  sums as `z + (x + y)`.
+- The output vertex is indexed off the `geometryBlock` member (the `VERTEX`
+  macro), re-read before every store as in retail, because the void* member
+  aliases the stores. A walking `EcoLitVertex*` local compiles a different
+  loop with a 0x4c frame.
+- The planar branch sets `unlit = 0` explicitly, which gives retail's branch
+  bodies.
+
+### Vegetation::GetCollisionObject
+
+`0x004570a0`, near miss: 103 of 386 bytes, 384 compiled. EcoSystem.cpp tags
+it `//! nonmatching`. Retail loads the definition-table entry into `edi`
+(again after the object lookup, `mov edi, [eax + ecx*4 + 0x58]`) and keeps
+it across the position conversions, and picks other registers for the three
+shape store blocks; VC6 merges the two lookups in every spelling tried.
+Writing the shape stores through per-statement casts of `object->shape`
+(`ECO_SPHERE->...`) reproduces retail's re-read of the shape pointer for
+every store, and the hull copy stores y before x.
+[VEGETATION_COLLISION_OBJECT.md](VEGETATION_COLLISION_OBJECT.md) has the
+extraction, the SetTransform repair and the forms tried since 2026-11-29
+([Forms tried](VEGETATION_COLLISION_OBJECT.md#forms-tried)).
+
+Forms tried in the sample: retail reloads the index byte for the definition
+while keeping the global in eax, where VC6 reuses the first table entry. A
+`table` local, direct reads, `(int)` casts, a `first` definition local and
+an inline definition accessor for either read (12 forms) all compile to one
+load.
+
+### EcoSystem::ReadEst
+
+`0x00457480`, near miss: 561 of 2629 bytes in the unit, 2626 compiled
+(587/2648 in the sample, whose out-of-unit definition constructor adds an EH
+state the unit does not need). EcoSystem.cpp tags it
+`//! nonmatching`. Three instructions short of exact: VC6 keeps the constant
+1 of `method = 1` and `i = 1` in `edi` where retail stores both immediates
+([FAR_MISS_TRIAGE](FAR_MISS_TRIAGE.md) row 39: VC6's zero/one-register
+over-cache, [VC6_ZERO_REGISTER.md](VC6_ZERO_REGISTER.md); a fix would be
+compiler-only). The manifest's 2646 bytes include eleven `nop`s of padding.
+
+What the current form keeps: the probe stream lives in `esi` as well as its
+EH slot only with a plain `delete probe;` (the `if (probe)` guard keeps it in
+memory), which also puts `total`, `i` and the loop pointer in retail's
+slots. The "VTop" key is read into the field the constructor and `WriteEsb`
+call `uCenter` and "UCenter" into `vTop`, as retail crosses them (the source
+says so where it reads them).
+
+Forms that leave the constant register: `total` / `i` at function or block
+scope, `i = 1` before or after `total = 0.0f`, `for (int i = 1 ...)`,
+`float total = 0.0f` at the declaration, an `if / else { }` method chain,
+`? 1 : 0` flag conversions, nested `if`s and named temporaries for the
+`strstr` / `_stricmp` / open results; also `unsigned int method` in the
+class, `long i` / `unsigned int i`, `method = true`, an
+`else { if (...) return 0; method = 2; }` chain, a separate `int j` for the
+first loop, `for (i = 0; ++i < 256;)` and a `while` loop (all 561/2629 with
+the same three instructions; the `j` loop scores lower). The constant's
+registerization is not driven by the variables' types or the statement
+shape.
+
+### EcoSystem::BuildCollisionObjects
+
+`0x00457ed0`, near miss: 1105 of 1153 bytes. EcoSystem.cpp tags it
+`//! nonmatching`. One scheduled load in the vertex loop: retail reads the
+cylinder height (`mov edx, [edi+0x20]`) right after the `fild` of the angle,
+before the `j` spill store and before the cosine, `fmul`s the step constant
+after the `cmp ecx, 0x10`, holds the height in edx from the top of the body
+and stores it through that integer register after the sine and the x/z
+stores; here the load sits right before its store.
+
+What the current form keeps: the offset is `operator+` shaped
+(`Vector3(a.x + b.x, ...)`, `EcoSum(shape->start, vertices[j])`; the
+named-result form scores less), and its z component is summed vertex-first
+as in retail (`fld [vertex.z]; fadd [start.z]`) only when the vertex's z is
+read through a by-value accessor (EcoComponentZ, the same lever as
+[Place](#vegetationplace)). The identity matrices are stored by the inline
+EcoSetIdentity: retail does not call the out-of-line IdentityMatrix
+(`0x004a1410`). EcoSystem.cpp tags the three helpers `//! codegen`.
+
+Forms tried:
+
+- Local-array store order follows statement order: the `.y` store first
+  (816/1156), `vertices[j + 16].y = 0.0f` first (817/1156), between x and z
+  (1103/1153), and a `float height = shape->height` local (840/1163, through
+  the FPU) all score lower; every placement of the `.y` store scores lower.
+- Parentheses on the angle, the cos/sin casts and products and the height
+  (216 combinations), a `(float)j`, every order of the five loop statements
+  and split cos/sin locals give 1105 or (mostly much) worse.
+- A float local read at the top of the body (block or function scope,
+  register, const, a one-member struct, a Vector3 member or a one-element
+  array) is carried on the x87 stack instead (`fld` before the fild, `fstp`
+  for the store; same size); read after the angle it spills the angle (10
+  bytes longer). Inline helpers do the same or worse: a y setter (reference
+  or pointer), a top/bottom y setter, a rim helper taking the angle, the
+  radius or the shape and the height by value in every parameter order (48
+  forms), one taking x, y and z by value in every order (24 forms; the height
+  then goes through an integer register and a frame slot, 10 to 22 bytes
+  longer), Vector3 constructor forms (62 bytes longer) and a height accessor.
+- An int-typed carrier (evidence only) reproduces this loop but flips
+  `start.x + vertices[j].x` in the next loop, so the two loops are coupled
+  through the age of their leaves. 2026-11-14: that flip is a
+  local-definition count. The int carrier (`int h = *(int*)&shape->height;`
+  first in the body, `*(int*)&vertices[j].y = h;` for the store) with k more
+  dead initialised int locals at function scope is byte exact for k = 2..7
+  and has the flipped x sum for k = 0, 1 and 8; the spelling of the sum
+  (EcoSum either way round, a plain constructor sum in four operand orders)
+  does not matter under the carrier. So retail's body has the height in an
+  integer temporary before the angle and at least two more local definitions
+  than this source. Evidence only, not applied: no readable form gives the
+  integer temporary.
+- Also measured: the y store written first or second (the store is not sunk
+  and the induction pointer changes base, 3 bytes longer), a `const float&`
+  height, a Vector3 local's y, a double angle with a float height (x87 carry
+  again), two Vector3 locals copied out (46 bytes longer). Stores placed
+  before the loop do not move the schedule (the loop body is its own block),
+  so this is not the scheduling-window effect of the CollisionObject family.
+- 2026-11-28: an inline ring helper taking the height as a float parameter
+  gets the early load (1123) but through fld/fstp rather than an integer
+  register, and it flips the EcoSum loop order; pointer or reference
+  parameters give 840, computing the angle inside the helper 841. Without the
+  sum loop 830, a hand-written sum 846, a pointer loop with an inline sum
+  1105.
+
+### EcoSystem::ReadCollisionObjects
+
+`0x00458360`, exact (1101 bytes plus three `nop`s of padding). The loop is
+zero-based with `i + 1` in every `sprintf`: retail keeps a separate `i + 1`
+induction register next to the index. EcoSystem.cpp tags it `//! codegen`.
+The five `GetPrivateProfileString` defaults inside the loop are the shared
+`""` literal `0x00577738`, not the "NONE" the .est reader uses (binding
+`??_C@_00A@?$AA@`).
+
+### EcoSystem::WriteEsb
+
+`0x004587b0`, exact (1513 bytes): `strlen` once into a local and
+`n > 0x103 ? 0x103 : n`; the per-object definition byte goes through a local
+before `fwrite`.
+
+### EcoSystem::WriteListing
+
+`0x00458da0`, near miss: 457 of 461 bytes. EcoSystem.cpp tags it
+`//! nonmatching`. Four SIB operands are `[esi + eax]` instead of retail's
+`[eax + esi]` (array base / induction order). No source form found yet:
+`i[vegetation]`, an `int index = i` copy and `(vegetation + i)->` compile to
+the same bytes; a `Vegetation* object = &vegetation[i]` local scores 145/461.
+
+Forms tried:
+
+- Unchanged: inline helpers for the terminator, the clamped copy, the length
+  clamp or the extension; the name head in its own block; `file` and `i`
+  declared at the top or at first use (a single reassigned `length` local
+  gives 442).
+- The `name[length] = 0` byte store decides it: without it (or without the
+  whole name head) the loop gets retail's `[veg + i]` order, and each further
+  byte store at a variable index toggles it back (parity-like; int/short/float
+  stores, constant-index stores and loads do not).
+- No code-neutral form moved it (about 60 tried): loop shapes (for/while,
+  pre-increment, unsigned i: 455), `this->`, dead/top/loop-scope locals,
+  parentheses on the coordinate products (27 combinations) and on the zero
+  store's index, array and value, `'\0'`/`(char)0`/`*(name + length)`/
+  `length[name]`/end-pointer spellings, clamp spellings (if/ternary, <, <=,
+  >=), `sizeof`, pointer arithmetic, a reference, split file/strrchr forms,
+  and 0..40 prepended typedefs (no arena window). Also unchanged: a `char*`
+  alias of `name` in any subset of the four head uses and
+  `(vegetation + i)->`; an element pointer/reference (180), a vegetation base
+  local (205) and index or byte-offset element helpers (257) are far worse.
+  Also 457: the discarded RadiusForParameter call (or both discarded calls)
+  as a bare statement instead of a named local, and `i` declared in the for
+  statement.
+- The toggle is per function, not per TU (one to three variable-index byte
+  stores in a function placed before this one: 457). A variable-index byte
+  read that is used (`if (name[length]) return;`) flips the order like a
+  store; discarded reads (`(void)name[length]`, a dead char local,
+  `if (0) name[length] = 1;`) are optimized away and stay 457, as do an
+  `unsigned char`/`signed char` cast on the store, an unsigned `length`, a
+  dead `name[length] = 1;` before the store and an end-pointer spelling.
+  `name[0x103] = 0;` after the extension copy (73-129) and memcpy for strncpy
+  (41) lose.
+- The toggle is not the byte access. Any test of a non-const local holding a
+  known value, written before the loop, gives retail's 461/461: VC6 folds it
+  late (constant propagation in the optimiser) and emits the same
+  instructions with the address sums the other way round.
+  `if (name[length]) return;` after the store is one such test (store
+  forwarded, test folded). Others, all 461: `int flag = 1; if (!flag) return;`
+  at the top, after the name head, after the fopen guard or after the count
+  line; `if (!file || !flag) return;`; `if (flag) FilePrintf(count)`;
+  `fopen(name, flag ? "a" : "w")` with flag 0; `i = 0; if (i == 0)
+  FilePrintf(count)`; an error flag set from `!file`. None is applied: each
+  is dead code with no evidence for its wording, so the row stays 457 until
+  retail's actual test is identified. Tests the front end folds do not flip
+  (457): literal `if (1)`, const or enum flags at file or function scope, a
+  constant argument of an inline head helper (`if (size <= 0) return;`), an
+  inline helper returning 1, a repeated `if (!file)`, `if (file)` wrappers,
+  `do {} while (0)`, empty ifs, a `max` local in the clamp. A folded test
+  inside or after the loop does not flip either, and one that emits code
+  (`if (!path) return;`, `if (placedCount > 0)` around the loop: 452) flips
+  the order but changes bytes. Also 457: `i = 0` or `file = 0` early (five
+  places each), a `type` local for the definition index, `while`/`do` loops;
+  `int length = 0x103; if (pathLength <= length) ..` is 47.
+
+### EcoSystem::ReadEsb
+
+`0x00458f70`, exact (1351 bytes): the stream selection is `if (!stream) { if
+(!entry) new + open else entry stream, flag } else flag`.
+
+### EcoSystem::Create
+
+`0x004594d0`, exact (859 bytes): the band table is a conditional
+expression; the index buffer is filled through a running index;
+`unitsPerCoordinate = size * (1.0f / 65536.0f)`.
+
+### EcoSystem::PlaceStoredObjects
+
+`0x004598d0`, exact. The definition byte is widened to `int` right after its
+read (`int definition = definitionByte;` hoists the zero-extension into a
+register and spills the loop counter as retail does); EcoSystem.cpp tags it
+`//! codegen`. The `ComputeCode` arguments carry redundant parentheses
+(`ComputeCode((x - radius), (z - radius), (x + radius), (z + radius))`): with
+at least three of the four parenthesised (any three, or all four) VC6 issues
+the `mov ecx, [g_collisionQuadTree]` between the last argument's `fsub` and
+`fstp`; with none, one or two it comes before the `fsub` (445/455). A `tree`
+local for the QuadTree scores 373/455.
+
+### EcoSystem::PlaceAuthoredObjects
+
+`0x00459b40`, exact. `float cellX = extent; cellX /= bitmap->infoHeader.width;`
+gives retail's `fld [extent]; fidiv [slot]` (the `a / b` spelling converts
+first and emits `fild; fdivr`); both conversions share one slot that the row
+counter then reuses. The pixel pointer is read before the divisions, and both
+loop bounds re-read the bitmap header (a local copy would be spilled to its
+own slot). EcoSystem.cpp tags it `//! codegen`.
+
+### EcoSystem::GenerateObjects
+
+`0x00459ce0`, near miss: 524 of 3257 bytes in the unit (aligned 745 of 904
+instructions, 3255 bytes compiled; was 521/742 at 3266 bytes, 366 and 648
+before that; emu `eco_generate_objects` 0/600, and
+`tools/emu_cases/eco_generate_objects.py`: 0 of 1200 differ). EcoSystem.cpp
+tags it `//! nonmatching`. The control flow and every expression match; the
+frame (0xe14) is the same size and the arrays (`tgas`, `cumulative`, the
+rings) sit at retail's offsets, but the scalar slots differ, as do the
+repeated `if (mode)` test and the cluster loop's rotation.
+
+Audited against retail (2026-11-11): the rings, the cluster pick, the
+ComputeCode argument order, the threshold, the TGA clamps, the slope and
+altitude terms and the placement and free loops agree.
+
+The definition's own TGA is weighted in retail's order, `(channel *
+probability) * 1/255` inside each format branch
+(SampleEcoProbabilityTgaWeighted); the earlier source did `(channel * 1/255)
+* probability`, and the sample form with that order scored 323/3300. At
+53-bit precision the first product is exact either way (an 8-bit channel
+times a 24-bit float), so both round the same exact triple product once and
+give identical floats. At 24-bit precision each product rounds: 20333 of the
+65025 channel/probability pairs then differ by one ulp (an exhaustive check,
+the third emu_diff sweep); whether that ever flips a placement draw is open.
+Retail's order costs a little linked score (VC6 reallocates ebx/ebp across
+the body): behaviour over code shape.
+
+Source forms that matter:
+
+- The cluster test's EcoTgaIsSet returns 1 from inside each format branch
+  (`if (bits[...]) return 1; ... return 0;`): returning `bits[...] != 0` made
+  VC6 materialise each format's result as 0/1 (`setne`, `neg/sbb/neg` for the
+  16-bit mask) and test it after the join, 68 conditional jumps against
+  retail's 72; now every format branches in place as in retail
+  (`test dl, dl ; je`, `test word ptr [..], 0x3e0 ; je`).
+  `if (!x) return 0; ... return 1;` gives the same branches (aligned 748 but
+  strict 307: the scalar slots move).
+- SampleEcoProbabilityTga is inline, so the three format branches are
+  expanded at every sample site.
+- The two `rand()` scales stay separate only through a named local
+  (`random = EcoRandomUnit(); threshold = random * 3.0f`); EcoRandomUnit's
+  own boundary keeps VC6 from folding its scale into the generator's other
+  constants. The draw is `rand() * (100.0f / 32767.0f)` (RAND_MAX), the
+  position `rand() * (1 / 32768.0f) * range`.
+- The TGA sampler divides by a local copy of the QuadTree extent
+  (`x / worldX * width` gives retail's `fld; fdivr`).
+- The ring tables are `Vector3(i * spacing, 0, (mode - 1) * spacing)`
+  constructor temporaries; `tga = 0` precedes the `memset`; the registry query
+  is Game slot 20, not slot 22.
+- The placement loop tests `clusterCount != 1` first, as retail lays out the
+  cluster copy before the `probe = position` copy (+3).
+- `attempt = 0` is declared before the GetHeightRange call (508 -> 521
+  strict, aligned 741 -> 742).
+- The mode-5 third arm adds a named `offset = spacing * 2.0f` to both
+  coordinates, which gives retail's `fld st(0); fadd [x]` and lets its
+  `fstp [z]` share the mode-6 arms' tail (2026-12-07, 3255 bytes).
+
+What differs: unchanged by sequential `mode == 5` / `mode == 6` ifs, VC6
+still threads both arms past the `if (mode)` test that retail repeats.
+Retail's slot order by use count is reproduced except for how VC6's slot
+sharing groups the temporaries: retail shares the int-to-float conversion
+temporaries (`fild [esp+0x10]`) with the first loops' 256 count-down and the
+placement loop's `j` (34 uses at `[esp+0x10]`), `i` of the ring loops with
+`probability` (28 uses at `+0x14`), and the `fimul` products with their
+`(int)` results (`+0x28`, 12 uses); here the conversion temporaries share
+with the `fimul` products (36 uses), `i` with `clusterCount` (27) and
+`probability` stands alone (11), so `tga`, `heightParameter`, `radius` /
+`threshold` and the four-use scalars shift by one or two slots.
+
+Forms tried in the sample: the frame slots were the same size, with the
+locals and temporaries assigned in a different order (323/3300); retail
+keeps the first sample's TGA in ebx and reloads g_collisionQuadTree after its
+first __ftol, where VC6 there cached the tree in ebx (the reference diff's
+missing load). A big-gap pass then took the first divergences in order (not
+applied at the time: the object is pinned by six fixtures and the gains were
+small; the first one has since been applied, above):
+
+- `0xaa`: retail zeroes `attempt` (frame slot 0x6c, the loop's `inc edi`)
+  between the argument pushes of GetHeightRange, so `attempt = 0` precedes
+  that call in the source; moved there the store is retail's (331 strict, 696
+  aligned; `failures` moved instead scores the same but is slot 0x54, zeroed
+  after the call in retail; total first 267).
+- `0x173`: retail's mode 5 block ends `jmp` to the `test ebx, ebx` of
+  `if (mode)` and the mode 6 block falls into it; VC6 threads both past the
+  test (one extra jmp, so the equal size is a coincidence). A switch
+  (sub/dec dispatch, 888 strict only by position), two separate ifs, `!= 0`,
+  `> 0`, a goto around the ring block, k declared or zeroed earlier and kept
+  zeroed inside do not stop it; `int k = 0` hoisted out of the if does (712
+  aligned, 366 strict, 3298 bytes) but emits its xor before the test, where
+  retail has it after.
+- `0x3ef`: retail keeps attempt in edi and clusterCount in eax across the
+  draw; here both live in the frame. Six orders of the
+  clusterCount/cluster/position.y initialisations: 310-381 strict, 684-696
+  aligned.
+
+2026-12-07 (strict / aligned of 904; was 521/742): at `0x4e0`, the mode-5
+third arm with a named `float offset = spacing * 2.0f;` added to x and z is
+retail's (`fld st(0); fadd [x]; fstp [x]; fadd [z]`, the final store shared
+with the mode-6 arms), 524/745 and 3255 bytes; `spacing * 2.0f + x`, `+=`,
+`x + 2s`, `s + s`, `2.0f * s`, either parenthesised, the stores after the
+sums or interleaved all compile to the old code (521). The cluster loop as
+`while` or as `if (j < clusterCount) do .. while (++j < clusterCount)` is
+the same code as the `for` (no rotation).
+
+### EcoSystem::LightingChanged
+
+`0x0045a9a0`, exact. The squared length of the light direction only compiles
+to retail's load order as `z*z + (x*x + y*y)` (`EcoSquareMagnitude`,
+[Helpers](#helpers)).
+
+### EcoSystem::SetRenderStates
+
+`0x0045ade0`, exact. With the stage lighting off, both arms of the
+`format == 4444` test set the same alpha states, as retail does: the stage
+states repeat the identical pair in both arms of the `if (format == 0x115c)`,
+and the second arm is reached by jump threading from the format test that
+follows. EcoSystem.cpp tags it `//! retail-quirk`. The alpha reference for
+the colour-keyed format is `software ? 0 : 0xc0` (VC6 encodes
+`and ecx, 0xffffff40` as `and cl, 0x40`).
+
+### EcoSystem::Render3D
+
+`0x0045b060`, slot 14, near miss: 3728 of 3967 bytes, same size and frame
+size (1033/1045 instructions aligned; 3714/1024 before 2026-12-07).
+EcoSystem.cpp tags it `//! nonmatching`. Left: the frame slots (141
+instructions differ only in their `esp` displacement; retail homes the three
+lights with `offset1` / `offset3` / `offset2` and gives `x` and `depth` slots
+of their own), the first loop guard (`cmp ecx, edi` against the zero
+register, with the offset stores after it), x87 scheduling in the lit-face
+block (`+0x8d4`..`+0x931`) and the alpha / backColor load order of the
+four-vertex arm at `+0xc1c`.
+
+Logic fix: the billboard width scale is `(radius + radius) / (uRight -
+uLeft)` (retail's `fdivp st(1), st` divides the doubled radius by the span);
+the earlier sample divided the other way and drew near-zero-width billboards.
+
+Shape levers:
+
+- `vTop` / `uLeft` / `uRight` read into locals in that order (vertex count
+  in `ebp`, `definition` in memory, `edi` / `ebp` / `ebx` popped before the
+  overlay rows as retail does); the alpha test as `isBillboard >= lodCount`
+  (0xff000000 first); `next++` in the for increment; the verticesBefore,
+  camera, trianglesBefore declaration order; the page store through a local
+  (`int page = overlay->nextPage++; s_debugPage = page;`).
+- The lean is `EcoLean(&side, EcoScaleXZ(back, 0.1f))` per side, a returned
+  vector passed by value, which reproduces retail's duplicated x product, the
+  x product kept on the x87 stack, the z product spilled to a by-value
+  temporary that is copied once more, and the 0xf0 frame (a named `Vector3`
+  lean, `back * 0.1f`, float or reference helpers and `-=` keep the lean in
+  registers). EcoSystem.cpp tags EcoScaleXZ and EcoLean `//! codegen`, and
+  the other inline helpers of the draw (EcoNormalizeXZ, EcoMinOne and
+  EcoLitColor, EcoLightIntensity) too.
+- The clamps are conditional expressions, the intensities three floats, the
+  dot products `z + (x + y)` (EcoLightIntensity, as
+  [EcoSquareMagnitude](#helpers)).
+- The batch latch advances `offset0` first and the batch's zero locals are
+  declared `offset0`, `indexCount`, `vertexCount` (retail's add and `xor`
+  orders, 2026-12-07).
+
+Forms tried:
+
+- The first loop guard compares `remaining` with the zero register before
+  the offset stores (ours tests it after them): `i = 0` before or after the
+  zero locals, `i = vertexCount`, a chained zeroing, `remaining > i` and
+  `if (i >= 120) break` do not move it.
+- Ruled out for the lean: float/reference helpers, a named Vector3 lean
+  (with or without a copy), `back * 0.1f`, `-=`, `0.1f * x` and a double
+  factor. Other permutations of the three field locals, dropping uRight or
+  vTop and removing the offset1/2/3/5 locals are all worse.
+- 2026-12-07 (strict / aligned of 1045): the latch as `offset0 += stride`
+  first, the others in numeric order, is retail's add order (3726/1031; any
+  order with offset0 first, e.g. 0,3,1,2,5, gives the same; offset0 last as
+  before 3714/1024). The zero locals declared offset0, indexCount,
+  vertexCount give retail's `xor edi; xor ebx; xor ebp` (3728/1033; the other
+  five orders 3725/3726). Same code: the offset initialisations before the
+  zero locals or in numeric order, `i = 0; while (i < remaining && i < 120)`,
+  `if (i >= 120) break`, `i` scoped in the geometry block, the billboard
+  block, the while body or the `for` (5 forms), `alpha` declared before or
+  between the colour locals, and the four-vertex arm's colour as
+  `backColor | alpha` or a named `color` (at the arm's top or before its
+  store). Worse: the offsets in the for-init (aligned 1029/1030),
+  `next++, i++` (3716), `i < 120 && i < remaining` (1911), per-billboard
+  `offsetN = offset0 + k` locals (243) and every `VERTEX(offset0 + k)`
+  through the named offsets (1965; VC6 does not merge the offset induction
+  variables).
+- Frame: retail's slots (frame offsets) are 0x0 uScale, z and the
+  int-to-float temporaries, 0x4 rightLight and offset1, 0x8 leftLight and
+  offset3, 0xc backLight and offset2, 0x10 backColor, 0x14 object and alpha,
+  0x18 right, 0x24 left, 0x30 offset5, 0x34 back, 0x40 i, 0x44 x, 0x48
+  depth, 0x4c uLeftWidth, then as ours. Ours shares the lights with x, z,
+  depth and uScale and puts the offsets after i. A probe read of each offset
+  moves them up but not into the lights' slots. Retail storing the offsets
+  after the loop guard (in the pre-header) looks like the spill stores of
+  register candidates, ours like stores at their definitions (inference);
+  the lit-face x87 scheduling differences sit next to the reshuffled slots
+  and may follow from them.
+
+### PreloadEcosystem
+
+`0x0045c040`, exact (1619 bytes). The index read (stream selection, the
+256-entry skim, the texture loads) is a block of its own in which
+`collisionCount` is declared; EcoSystem.cpp tags it `//! codegen`. VC6 gives
+an address-taken local the lifetime of its scope, so a function-scope
+`collisionCount` can share nothing, while the block keeps it dead in the
+probe block (its slot then holds the probe `new`'s EH temporary,
+`[esp+0x20]`) and live across the stream's `new` (whose temporary takes
+`ownsStream`'s dead slot) and the second loop (whose induction spill gets
+its own slot). Declaring it mid-function at function scope changes nothing:
+only block scope shortens the lifetime.
+
+### WriteXorEncoded
+
+`0x0045c6a0`, exact. The block loop's bound is the expression
+`block < total / 0x400` (the quotient stays in a frame slot), the body is a
+pointer walk `c = *data++; c ^= *key; *key += c; *out++ = c;` (the data byte
+is loaded before the key), and the tail loop counts down from the remainder.
+EcoSystem.cpp tags it `//! codegen`.
+
+### ReadXorDecoded
+
+`0x0045c7b0`, exact. The decoded byte is computed into a temporary before
+the key accumulates the encoded byte (`v = *data; x = *key ^ v; *key += v;
+*data = x;`): that is what gives `mov cl, al; add al, dl; xor cl, dl` with
+the key pointer in `ebx`. EcoSystem.cpp tags it `//! codegen`.
 
 ## Evidence notes
 
@@ -532,15 +728,3 @@ replace are in Git history. Tier 3 unless the entry says otherwise.
 - `0x0045ade0` `SetRenderStates`
 - `0x0045b060` slot 14 (the draw; `Render3D`)
 - `0x0045c040` `PreloadEcosystem` (the texture preload, cdecl)
-
-## BuildCollisionObjects 0x00457ed0 and TestDistance 0x00456890: forms tried (2026-11-28)
-
-BuildCollisionObjects stays 1105/1153. Retail loads the cylinder height
-(`mov edx,[edi+0x20]`) right after the fild of `j` and stores it after the
-x/z stores. An inline ring helper taking the height as a float parameter
-gets the early load (1123) but through fld/fstp rather than an integer
-register, and it flips the EcoSum loop order; pointer or reference
-parameters give 840, computing the angle inside the helper 841. Without
-the sum loop 830, a hand-written sum 846, a pointer loop with an inline
-sum 1105. TestDistance stays 356/369: retail schedules `fmul [eax+0x5a8]`
-after the camera-chain loads and the z spill; no new form moved it.

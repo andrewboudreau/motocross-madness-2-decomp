@@ -4,7 +4,8 @@
 places its sphere, capsule or hull shape at the quantized vegetation position.
 The complete retail method is **0x4570a0, 386 bytes**. The unchanged readable
 candidate emits **384 bytes with 103 resolved matching positions** and remains
-in `src/krusty2/EcoSystem.cpp` with a `// Not exact` status comment.
+in `src/krusty2/EcoSystem.cpp`, tagged `//! nonmatching`
+([ECOSYSTEM.md](ECOSYSTEM.md#vegetationgetcollisionobject)).
 It lies between the unit's `__FILE__` loads at 0x456aa8 and 0x4573a8 (strong
 inference of EcoSystem.cpp ownership). Original source types and semantic
 field names are not established by this extraction.

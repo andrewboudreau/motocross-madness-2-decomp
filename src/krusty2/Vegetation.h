@@ -1,3 +1,8 @@
+// Vegetation.h
+//
+// One placed tree or bush of the ecosystem: its quantised position, its kind
+// and size parameters, and the geometry built for it while it is near enough
+// to be drawn as a model. EcoSystem.cpp defines it.
 #ifndef VEGETATION_H
 #define VEGETATION_H
 
@@ -15,8 +20,8 @@ public:
     virtual short ComputeSortKey();          // view depth as a sort key
     virtual unsigned int ComputeQuadTreeCode(QuadTree* tree);        // cell code
 
-    // 0x004567a0 / 0x004567e0: place the object (quantised or world
-    // coordinates); the first argument (EcoSystem::textureManager) is not used.
+    // Place the object (quantised or world coordinates); the first argument
+    // (EcoSystem::textureManager) is not used.
     void PlaceQuantized(TextureMapManager* textures, unsigned char definition,
                                const EcoQuantizedPosition* coordinates, unsigned char heightParameter,
                                unsigned char radiusParameter);
