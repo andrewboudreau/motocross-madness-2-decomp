@@ -1,10 +1,10 @@
-// Complete local-position setter for the existing rendering-model call view.
-// The primary SoultreeObject base has offset zero; the value argument is twelve bytes.
-// Original overload spelling and TU ownership are unproven.
+// D3DIMPositionValue.cpp
+//
+// Moves a model node: the position setter that takes the position as one
+// Vector3, as the lights and the character poses pass it.
 #include "D3DIMSoulTree.h"
 
-// 0x004fc630, 38 bytes, thiscall ret12. Retain the by-value copy boundary
-// used by LightEmitter and share the actual hierarchy-cache implementation.
+// Sets the node's local position and marks its world matrix stale.
 void SoultreeObject::SetPositionVec3(Vector3 position)
 {
     localMatrix._41 = position.x;
