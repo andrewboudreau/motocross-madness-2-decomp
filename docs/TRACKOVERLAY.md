@@ -315,6 +315,20 @@ gives retail's `return 1` after the loop and edi/ebp (23 differing
 instructions) but spills the index and keeps `this` in edi (540, 1012
 bytes), whichever of the three loops own the variable. `i == row + 1`
 gives a 1002-byte body with 98 differing instructions.
+2026-12-07: the current form is retail's code with `this` and the view
+swapped between edi and ebp, plus the compare: `this` goes to edi, is
+spilled, and edi then carries the row pointer of the strcmp loop; the view,
+the local racer and `row` share ebp. The compare is one more use of `row`,
+which ranks that chain above `this` here (inference). Every compare-free
+form (goto, a `changed` flag set at the break, `diff = strcmp(...)` tested
+after the loop) compiles to the same 540/1012 body: the draw path then
+follows the loop without a join, `this` stays in edi through the loop and
+the index is spilled. Retail's break goes straight to the draw path and
+reloads `this` there (`0x00519c9a`), so its after-loop test probably
+existed during register allocation and was folded later (inference). Also
+tried: the view declared first, the local racer read into a local before
+its loop (594), `i >= row + 1` (314/992) and a `same` flag in the loop
+condition (516/1005).
 
 ### DrawTrackOutline `0x0051c720`
 
