@@ -18,11 +18,11 @@ chronology. Replace this file when the state changes; don't append to it.
 | Physics runner `python tools/run_physics_samples.py --strict` | 1095/1155 strict exact |
 | Game build `python tools/build_game.py` | 222/222 TUs compile and link; no sample or bring-up code is linked. Last live run 2026-11-05; see ROADMAP W2. |
 | `tools/audit_bindings.py` | 227 files, 14394 bindings, 0 findings; `tools/stale_bindings.py` finds no key that no built object names |
-| Full pytest suite (with private inputs) | 935 passed, 12 skipped, about 25 min (2026-12-07, 1fd6f8f6); `test_emu_diff` needs a game build in the checkout, or `vehicle_simulate_frame` faults on the retail side |
+| Full pytest suite (with private inputs) | 977 passed, 11 skipped (2026-12-07, U2's flat tree; three shards, `test_emu_diff` alone 28.5 min); `test_emu_diff` needs a game build in the checkout, or `vehicle_simulate_frame` faults on the retail side |
 | `make test` (no private inputs) | 988 tests OK, 219 skipped |
 | Pin registry `python tools/pins.py --check` | 224 pins in `tests/pins.json`, all current |
 | Nonexact behaviour proof `python tools/nonexact_proof.py` | All 161 nonexact rows of d02ab4cb (build-vpacsd87) proven, 316,889 of 316,889 bytes: no difference from retail at fpcw 0x27f and 0x7f, every probe reached, every planted mutation caught (71 min at `-j 4`). ReadAnimations runs without retail's own sltPath overflow ([NONEXACT_PROOF.md](NONEXACT_PROOF.md#writelisting-and-readanimations)). |
-| Doc lint `python tools/doc_lint.py --summary` | 131 dead paths in 45 of 282 tracked docs, no dead anchor; static_check fails on any rise above `config/doc_lint_baseline.json` ([TOOLCHAIN.md](TOOLCHAIN.md#doc-lint)) |
+| Doc lint `python tools/doc_lint.py --summary` | 123 dead paths in 42 of 273 tracked docs, no dead anchor; static_check fails on any rise above `config/doc_lint_baseline.json` ([TOOLCHAIN.md](TOOLCHAIN.md#doc-lint)) |
 | Style lint `python tools/style_lint.py --summary` | 12,959 flagged lines in 452 of 465 files; static_check fails on any rise above `config/style_baseline.json` ([STYLE_LINT.md](STYLE_LINT.md)) |
 
 Every nonexact body has a differential emulation case in `tools/emu_cases/`,
@@ -41,6 +41,7 @@ re-read of the bytes and 5 unmeasured (ROADMAP W7).
 
 | Commit | Change |
 |---|---|
+| a7a54130..2ef8e9c4 | W4 U2: every unit and header in one flat `src/krusty2` (683 files moved with `tools/move_unit.py --batch`, 14,566 references rewritten), the SDK stand-ins in `src/sdk`, one physics manifest `src/krusty2/targets.json`, the READMEs folded into the docs. token_equiv 659 files; objproof 212 IDENTICAL and 10 COMDAT-ORDER with each folder as its own root; calibration, physics, census and pins unchanged but for object digests. `core/`'s three forwarding headers stay: the number of included files is a compiler input. |
 | 5e250387..6ed336cf, b6a79bc9, fb1577bc | W7 round 6: BuildNodeTexture, ModifyMesh and PayOutRace exact; PositionAtTime, DrawCircle, CopyRectTo and TextureHasColor closer (census 2678/2839, `accuracy_diff` 0 regressions). W1: emulation cases for WriteListing and ReadAnimations; ReadAnimations differs only through retail's own sltPath overflow. |
 | 77fb46f2..682996e9 | W5 S3 pilot: TrackGame.h and CollisionObject rewritten in the developers' voice, with `//!` tags and the evidence moved to unit docs; the rules are [SOURCE_STYLE.md](SOURCE_STYLE.md). token_equiv, and objproof 105 units IDENTICAL. |
 | 82c38d5a, 4fe607e4 | W8: `tools/doc_lint.py` checks every path and anchor a tracked doc cites, with a ratchet in static_check; 11 dead references fixed (143 to 132). |
@@ -51,10 +52,10 @@ re-read of the bytes and 5 unmeasured (ROADMAP W7).
 | 4d95c41e | W3: `mcm2.rc`, built with VC6 RC; the linked `.rsrc` equals retail's but for its section address. |
 | 13c1823a..1bdc7549 | W7: RadarOverlay::DrawTrackOutline 0x51c720 and the SP and MP race-info `HandleEvent` 0x4507a0 and 0x4513a0 are exact (block-scoped buffers make VC6 reload through the address kept from the loop test; both extents are now registered in full). LoadEventObjects 0x4de590 rose from 5876 to 6140 of 7952 and WriteTga 0x512990 from 418 to 570 of 1074 ([TGAFILE](TGAFILE.md) records that its census score fell). [PRECOMPILED_HEADERS](PRECOMPILED_HEADERS.md): retail's set-bearing units were `/YX` creators; a blanket PCH build costs 2 exact functions, so the build has none. SegmentSegmentDistance 73 -> 613/1471 is on a branch, not merged: it moves expected values in two test files. |
 | 510fc421, 31bc7b94 | W5 S1: 4,940 address comments that a binding or calibration case holds are gone (`tools/strip_address_comments.py`; token_equiv 340 files, objproof 222 IDENTICAL). Kept text is capitalised as a sentence unless it starts with a code word. The style lint has a ratchet baseline and `make prepush` runs the pre-push checks. |
-| (W3 shadow slice) | The shadow fill left `src/bringup` for `src/reconstructed/ShadowFill.cpp`. The edge set-up 0x461d60 is a constructor (retail returns `this` in eax) and strict exact with a named initial numerator; the rasteriser 0x461e60 follows Hecker's TextureMapTriangle, returns 1 and is 653/1636. `X87FloatToInt.h` is deleted and AutoRaceTick left the game for the runtime's port, so no bring-up code is linked. |
+| (W3 shadow slice) | The shadow fill left the bring-up folder for `src/krusty2/ShadowFill.cpp`. The edge set-up 0x461d60 is a constructor (retail returns `this` in eax) and strict exact with a named initial numerator; the rasteriser 0x461e60 follows Hecker's TextureMapTriangle, returns 1 and is 653/1636. `X87FloatToInt.h` is deleted and AutoRaceTick left the game for the runtime's port, so no bring-up code is linked. |
 | f9939d5d, f7a2a536, 5275cb2e | PickFollowedRacer 0x4a9d20 (the retry counter declared in the random-pick branch) and CreatePodiumScene 0x45d480 (x*x held in a double) are exact; the picker moved into FollowRacer.cpp and no sample is linked. |
 | 88eed16b, 5891643e | The gearbox views VehicleSpeedState and TireAux are folded into EngineGearbox, and its destructor is the shared 0x464e90. VehicleWheelAux stays a view, because dropping its forward declaration costs CreateRacers 6 bytes. SoultreePhysicsBaseObject +0xfc is a Vec3. KbSink loses its phantom slots. Terrain +0xbe8 is 3 in all 51 retail tracks. See NAMING.md. |
-| 4b957d0c, d8b4e20e | TerrainVec3 is folded into Vec3. The free operators are in `math/Vec3Ops.h`, and Terrain.cpp emits `Vec3::operator*=` itself. SimulateLookAhead goes 1742 -> 1763. CollisionVec3 is not a name-only fold: its constructor is declared only. See NAMING.md. |
+| 4b957d0c, d8b4e20e | TerrainVec3 is folded into Vec3. The free operators are in `src/krusty2/Vec3Ops.h`, and Terrain.cpp emits `Vec3::operator*=` itself. SimulateLookAhead goes 1742 -> 1763. CollisionVec3 is not a name-only fold: its constructor is declared only. See NAMING.md. |
 
 ## Reproduce
 

@@ -16,7 +16,7 @@ functions still differ.
 
 | Measure | Value |
 |---|---|
-| Source build | 222/222 translation units compile and link: 191 in `src/reconstructed` and 31 in `src/krusty2`; no bring-up or sample code |
+| Source build | 222/222 translation units compile and link, all from `src/krusty2`; no bring-up or sample code |
 | Linked census | 2678 of 2839 bound functions of 32 bytes or more are strict exact: 867,982 of 1,184,871 bytes (73.3%); 161 differ |
 | Calibration | 3062 of 3063 selected targets strict exact, in 3114 cases |
 | Live runs | A source build last ran on 2026-11-05: boot, menus, a race on the Donner Pass stunt quarry (rider, standings, radar and speedometer drawn), back to the menu, exit (640x480x16, hardware Direct3D under the runtime shim). The current build has not been run live since, and gameplay beyond that run is unverified. |
@@ -39,8 +39,8 @@ Details: [runtime/README.md](runtime/README.md).
 
 | Directory | Purpose |
 |---|---|
-| `src/reconstructed/` | Matched class source and retail address bindings |
-| `src/krusty2/` | Units promoted under their retail file names |
+| `src/krusty2/` | The game's units in one flat folder, as retail's `krusty2` tree was, with each unit's retail address bindings beside it. `core/` keeps three forwarding headers: removing them changes code |
+| `src/sdk/` | SDK header stand-ins (DirectX constants, DirectInput key codes, DirectPlay messages, EAX, GUIDs); not original source |
 | `samples/` | Unfinished candidates and compiler/behavior probes |
 | `mcm2tool/`, `tools/` | Binary analysis, compiler invocation and matching |
 | `config/` | Reviewed ranges, hashes and compiler profiles |
@@ -50,7 +50,7 @@ Details: [runtime/README.md](runtime/README.md).
 | `docs/` | Current findings and usage |
 | `analysis/`, `generated/`, `work/` | Ignored evidence, filename skeletons and build output |
 
-Start with [BaseObject.cpp](src/reconstructed/BaseObject.cpp). All six emitted
+Start with [BaseObject.cpp](src/krusty2/BaseObject.cpp). All six emitted
 bodies match VC6 SP3 `/O2` without `/G6`, with relocations resolved. Unproven
 semantic names and original source ownership remain explicit.
 

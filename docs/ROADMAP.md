@@ -14,7 +14,7 @@ and library identity are separate claims).
 
 | # | Claim | Check |
 |---|---|---|
-| 1 | **Complete.** Every retail game function and game data object has canonical source in its original unit. Nothing links from `samples/` or `src/bringup/`, and there are no link aliases. | `rebuild_coverage` unattributed 0; `config/game_build.json` has no `candidate_sources`, bring-up units or `link_aliases`; `.CRT$XCU` 351 entries in retail order; `.rsrc` built; bound data 0 differing bytes |
+| 1 | **Complete.** Every retail game function and game data object has canonical source in its original unit. Nothing links from `samples/` or a bring-up folder, and there are no link aliases. | `rebuild_coverage` unattributed 0; `config/game_build.json` has no `candidate_sources`, bring-up units or `link_aliases`; `.CRT$XCU` 351 entries in retail order; `.rsrc` built; bound data 0 differing bytes |
 | 2 | **Faithful.** Every function is strict-exact or an *accepted near miss* (defined below). | linked census: every nonexact body has a registry row with diagnosis R or S, a search record and a passing behaviour proof; calibration, physics, audit and sentinels green |
 | 3 | **Working.** The source-built game plays like retail. | both trial tracks state-identical to retail under the fixed clock (`runtime/d3drm/replay.c`); 20 race-to-menu round trips without a fault; #36 closed |
 | 4 | **Reads like the original.** One flat `krusty2` folder of retail-named units in retail link order, period C++ in the developers' voice, names from evidence. | style lint baseline 0; unit manifest checks (exact names, link order, function order); no view types or vector puns except rows the bytes block, each with a `//! codegen` tag and a doc row |
@@ -68,7 +68,7 @@ each batch must pass before it is pushed.
     bound (strict 586/783). Its per-frame reset now clears Grid1's own-texture
     count 0x66529c, as retail does, instead of a private static (a behaviour fix).
   - The LightManager workers are registered at their full extents in
-    `src/reconstructed/targets.json` (LightAny 2764, LightOne 1808,
+    `src/krusty2/targets.json` (LightAny 2764, LightOne 1808,
     LightAmbientPlusOne 2235) and strictly measured. The light-colour cast is
     inline as in retail, which removes a build-only function.
   - The VCRInterface::Tick extent (2412, with its jump table) is registered.
@@ -77,7 +77,7 @@ each batch must pass before it is pushed.
 - The public false claims are fixed (README, VC6_MATCHING intro, GAME_BUILD
   "Current gaps", BUILD_TO_RACE, UNIT_LAYOUT figures, HANDOFF gates, and 89
   slice docs that said the game does not link).
-- The shadow edge set-up 0x461d60 and fill 0x461e60 left `src/bringup` with W3.
+- The shadow edge set-up 0x461d60 and fill 0x461e60 left the bring-up folder with W3.
 - Proof: calibration, `audit_bindings`, `progress --check`, `make test`.
 
 ### W1. Safety tooling (M, before the bulk refactors)
@@ -141,11 +141,11 @@ accepts the demo EULA.
 
 ### W3. Completeness (M)
 
-- Shadow fill: done 2026-12-07. `src/reconstructed/ShadowFill.cpp` holds the
+- Shadow fill: done 2026-12-07. `src/krusty2/ShadowFill.cpp` holds the
   edge constructor 0x461d60 (strict exact: a constructor around the inline-asm
   FloorDivMod) and the rasteriser 0x461e60 (compiled C, near miss 653/1636).
   `X87FloatToInt.h` is deleted, and AutoRaceTick left the game for the
-  runtime's port, so `src/bringup` is gone.
+  runtime's port, so the bring-up folder is gone.
 - FollowRacer pair: done 2026-12-07. PickFollowedRacer matched and moved into
   FollowRacer.cpp with SetFollowedRacer; `candidate_sources` is empty and no
   sample is linked.
@@ -180,7 +180,7 @@ Retail compiled 107 named units (plus about 90 unnamed) from one flat folder,
 |---|---|---|
 | U0 | Done 2026-12-07: `tools/move_unit.py` (dry run by default; rewrites cases, targets, tests, fixtures, docs, config, includes and `__FILE__:` binding keys, and reports what it will not rewrite) and `config/units.json` from `tools/unit_manifest.py` (222 units, all 107 retail names; link-order ratchet 35 today, 30 planned). [MOVING_UNITS](MOVING_UNITS.md) has the recipe. The U1 dry run plans 2,114 edits in 221 files, 74 findings for a person (68 stems that are also class names) and 19 pins to re-run | none |
 | U1 | Done 2026-12-07: 13 renames to retail names; every confirmed unit name is now spelled as retail spells it except the four U3 merges | objproof 99 units IDENTICAL, the 10 case-only renames differ only in their `__FILE__` literal and the 3 respelt units compile IDENTICAL under their old names; 21 pins repinned (digests only); census unchanged, `accuracy_diff` 0 regressions |
-| U2 | Flatten `src/reconstructed` and `src/krusty2/*` into `src/krusty2`; SDK stand-ins to `src/sdk`; one DebugAlloc.h | touches 3064 cases and 131 pins; needs a freeze window |
+| U2 | Done 2026-12-07: every unit and header in one flat `src/krusty2` (683 files, 14,566 references rewritten), SDK stand-ins in `src/sdk`, one physics manifest `src/krusty2/targets.json`, the READMEs folded into the docs. Not taken: one DebugAlloc.h. Dropping `core/`'s forwarding headers changes AddCircuitRow, CreateRacers and three fixtures, because the number of included files is a compiler input | token_equiv 659 files; objproof 212 IDENTICAL and 10 COMDAT-ORDER (RTTI record order) with each folder as its own root; calibration, physics and census unchanged; full suite 977 passed |
 | U3 | Merges with strong evidence: FollowCam, PCTexMap, TextureCache, PCInputDeviceType, Terrain's support files, CollisionPoint, KrustyBike data | two sentinels sit in merge targets; one merge per commit, `accuracy_diff` 0 regressions |
 | U4 | Rename the 22 files whose names cannot sort where retail links them | link position, kept COMDAT copies |
 | U5 | Fold the 36 files with no unit evidence into their owners | which object emits each body |
