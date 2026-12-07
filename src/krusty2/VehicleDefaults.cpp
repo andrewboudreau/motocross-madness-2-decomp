@@ -1,6 +1,9 @@
-// Independently identified Vehicle defaults. Both entries are RET at 0x00464e90
-// in Vehicle's primary vtable 0x00558a84; shared bytes do not imply a shared
-// method identity. This grouping does not establish original TU ownership.
+// VehicleDefaults.cpp
+//
+// Two of Vehicle's virtual methods that do nothing unless a vehicle
+// overrides them: the control a crashed vehicle takes each step, and the
+// force feedback.
+
 #include "Vehicle.h"
 
 void Vehicle::ApplyCrashedControl()
