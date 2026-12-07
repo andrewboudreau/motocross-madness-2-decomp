@@ -1,3 +1,8 @@
+// recorder.cpp
+//
+// The replay recorder: VCRInterface, which the game drives, and the worker
+// thread that reads and writes the VCR file for it.
+
 #include <process.h>
 #include <string.h>
 #include <windows.h>
@@ -16,12 +21,10 @@
         handle = 0;                   \
     }
 
-// The worker thread. It records queued ring records to the VCR
-// file, plays them back into the ring and seeks, driven by the eleven events;
-// `message` keeps the last status text (the retail literals) but is not
-// otherwise used.
-// Not exact (2100 of 2148 bytes: case 2's tail cross-jumps into case 4 and
-// `name`/`headerSize` trade a register and a slot; docs/RECORDER_WORKER.md).
+// The worker thread. It records queued ring records to the VCR file, plays
+// them back into the ring and seeks, driven by the eleven events; `message`
+// keeps the last status text but nothing reads it.
+//! nonmatching -> RECORDER.md#recorderworkerthread
 unsigned __stdcall RecorderWorkerThread(void* parameters)
 {
     RecorderThreadParameters* params = (RecorderThreadParameters*)parameters;
@@ -436,12 +439,10 @@ int VCRInterface::Start(int callback, int header, int headerSize, int mode, int 
     return 1;
 }
 
-// Per-frame playback step (mode 1); KrustyVCR shares it. Takes
-// queued records from the ring and hands them to the callback at +0x80.
-// Always returns 1.
-// Not exact (276 of 2412 bytes in place, 2448 compiled: retail keeps 0 and 1
-// in registers through the loops and assigns other stack slots;
-// docs/RECORDER_TICK.md).
+// The per-frame playback step (mode 1); KrustyVCR keeps it. Takes queued
+// records from the ring and hands them to the record callback. Always
+// returns 1.
+//! nonmatching -> RECORDER.md#vcrinterfacetick
 int VCRInterface::Tick(float frameTime)
 {
     int keep;

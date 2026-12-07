@@ -19,23 +19,26 @@ events, and `0x004e7a00` waits for the worker's acknowledgement. The event
 and helper names (Recorder.h) follow the worker case each event selects.
 
 Exact: 12 calibration cases (the constructor and destructors and every
-method above). Near misses, in the unit in retail order with `// Not exact` comments (they
-moved in from their samples; [Forms tried](#forms-tried) keeps the samples'
-notes): the worker thread `0x004e6f80` (an 11-way
-`WaitForMultipleObjects` switch over the VCR file), first in the unit. Its
+method above). The two near misses moved in from their samples and sit in
+the unit in retail order, tagged `//! nonmatching`: the worker thread,
+first in the unit, and Tick. Their entries below give the scores, what
+differs and the forms tried.
+
+## Functions
+
+### RecorderWorkerThread
+
+`0x004e6f80`, an 11-way `WaitForMultipleObjects` switch over the VCR file.
+Near miss: strict 2100 of 2148 bytes (code and its 11-entry jump table),
+612 of 639 instructions aligned (re-measured 2026-12-07). Case 2's tail
+cross-jumps into case 4, and `name` and `headerSize` trade a register and a
+slot. Its
 [functional build review](RECORDER_WORKER.md#functional-build-review)
 records the full code/table extent, the nonexact code shape and finite native
 boundary evidence.
-Also slot 10 `0x004e7d60`, which
-KrustyVCR shares; its control flow and callback switch order are
-reconstructed, but register and stack-slot assignment differ. It sits between
-`0x004e7a90` and `0x004e86d0`. Its [functional build review](RECORDER_TICK.md#functional-build-review)
-records the complete extent, native differential evidence and remaining limits.
 
-## Forms tried
-
-The notes the aggregate near-miss sample carried before both bodies moved
-into the unit (scores are aligned instructions or bytes of their time):
+Forms tried, from the notes of the aggregate sample the body moved in from
+(the scores are aligned instructions or bytes of their time):
 
 ```text
 0x004e6f80 (2148 bytes with its jump table, the worker thread): the stack
@@ -54,13 +57,15 @@ above the stores), and with one `name` use fewer `name` and `headerSize`
 trade stack slots (0x08/0x10; declaration order does not move them).
 break/continue mixes, braces, a comma store and store orders did not
 change the case 2 merge.
-Session 10: retail keeps `name` in edi from case 2's Open to the shared
+
+Retail keeps `name` in edi from case 2's Open to the shared
 strcpy and reloads headerSize into eax for the Seek; VC6 here gives edi
 to headerSize and reloads `name` at the join. Unchanged (652): the
 opened critical section as an inline helper, a lock pointer local, the
 two stores as a comma or chained assignment, `register` on name, an
 unsigned headerSize, name declared first or at its assignment.
-Session 14: with case 1 given its own copy of the tail (516), case 2 is
+
+With case 1 given its own copy of the tail (516), case 2 is
 retail's instruction for instruction (name in edi from its Open to the
 strcpy, headerSize reloaded for the Seek), so the goto is what costs case
 2 its registers. Case 1's copy then starts its block with `lea edx,
@@ -68,13 +73,31 @@ message`, which VC6 hoists above the header-write `je` (retail's case 1
 strcpy is scheduled like case 2's, `lea edx` after `sub edi, ecx`, and
 cross-jumps into it at `or ecx, -1`). The success path inline before the
 error path and a block-local copy of name give the same 516.
+
 Lead: case 2's two stores written workerAcknowledged-first stop the
 cross-jump into case 4 (VC6 then schedules `push esi` above them, as
 retail does) and give 2096 strict, but the stores come out in that
 order (retail: isStopped first) and case 1's Open/Write block moves
 after case 2's; aligned 586 -> 590, 13 hunks either way, so not kept.
 `continue` for case 2's or case 4's break changes nothing (652).
+```
 
+### VCRInterface::Tick
+
+`0x004e7d60`, slot 10, which KrustyVCR does not override; it sits between
+`0x004e7a90` and `0x004e86d0` and hands records to the callback at
+VCRInterface+0x80. Near miss: strict 276 of 2448 compiled bytes (retail's
+extent is 2412), 710 of 808 instructions aligned (re-measured 2026-12-07).
+Its control flow and callback switch order are reconstructed, but retail
+keeps 0 and 1 in registers through the loops and assigns other stack slots.
+Its [functional build review](RECORDER_TICK.md#functional-build-review)
+records the complete extent, native differential evidence and remaining
+limits, and [RECORDER_TICK.md](RECORDER_TICK.md#forms-tried) the forms
+tried on 2026-11-29.
+
+Forms tried in the same sample:
+
+```text
 0x004e7d60 (2412 bytes with its jump table, VCRInterface slot 10; KrustyVCR
 shares it): control flow, call arguments and the callback switch order
 (5, 3, 11, 12, 2, 1, 7) are reconstructed, but many blocks differ: retail
@@ -91,4 +114,3 @@ retail does, but rotates the scratch registers of the switch cases
 readingReverse test and `while (1)` for the reverse loop do not give
 retail's `xor eax, eax ; cmp ecx, eax` zero there.
 ```
-
