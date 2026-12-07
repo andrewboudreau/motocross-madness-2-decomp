@@ -1,5 +1,7 @@
-// Vehicle.cpp - reconstruction of the retail Vehicle translation unit
-// (__FILE__ xrefs near 0x00525e98). See Vehicle.h for the evidence/provisional notes.
+// Vehicle.cpp
+//
+// The vehicle: wheels, suspension, engine and steering on the physics character, the
+// player's controls, crashes and respawns, and the frame's simulation step.
 #include "Vehicle.h"
 #include "GearRatios.h"
 #include "InputDevice.h"
@@ -25,18 +27,16 @@ void Vehicle::UpdateMass(float extraWeight)
     suspensionMass = (suspensionWeightScale * baseWeight + extraWeight) * 0.0310558993f;   // 1/32.2
 }
 
-// Mean of a sum over n entries.  VC6 keeps the x87 order of the retail products (`fld st(0);
-// fmul [sum.x]`) only when the reciprocal is a local of the inlined helper: a caller-side
-// `k = 1.0f / n; sum * k` loads sum.x first.
+// Mean of a sum over n entries.
+//! codegen: the reciprocal is the helper's own local -> VEHICLE.md#getaveragegroundnormal
 static inline Vec3 VehMean(const Vec3& sum, int n)
 {
     float k = 1.0f / n;
     return Vec3(k * sum.x, k * sum.y, k * sum.z);
 }
 
-// Normalise with the fast inverse square root; |v|^2 == 1 returns v as is.  The by-value
-// parameter is what gives retail's `fld st(0); fmul [v.x]` scaling (a const reference loads
-// v.x first); the squared terms must be grouped (x*x + y*y) + z*z.
+// Normalise with the fast inverse square root; a unit vector is returned as it is.
+//! codegen: v by value, and (x*x + y*y) + z*z -> VEHICLE.md#getaveragegroundnormal
 static inline Vec3 VehNormalizedV(Vec3 v)
 {
     float len2 = (v.x * v.x + v.y * v.y) + v.z * v.z;
@@ -46,10 +46,10 @@ static inline Vec3 VehNormalizedV(Vec3 v)
     return Vec3(v.x * inv, v.y * inv, v.z * inv);
 }
 
-// Tier 3 reading: resets the vehicle state after the base reset.  The contact flags and the
-// state counters are cleared exactly as in slot 67, the lean/steer/wheel members get their
-// defaults, and the speed state at +0x480 is re-seeded with a random start value
-// (rand() / 32768 scaled by a table entry).
+// Resets the vehicle after the base reset. The contacts and the crash state are
+// cleared as ClearCrashState clears them, the lean, steering and wheel members get
+// their defaults, and the gearbox goes back to its first gear with a random up-shift
+// point in that gear's shift window (rand() / 32768).
 void Vehicle::ResetDynamicState(float extraWeight)
 {
     SoultreePhysicsCharacter::ResetDynamicState(extraWeight);
@@ -100,9 +100,11 @@ void Vehicle::ResetDynamicState(float extraWeight)
     ResetWheelContacts();
 }
 
-// Provisional: snapshot respawnPosition and a horizontal respawnHeading (savedForward
-// with y forced to 0), normalised with FastInvSqrt; zero vector if degenerate.
+//! codegen: (x*x + y*y) + z*z -> VEHICLE.md#vector-helpers
 static inline float VehLen2(const Vec3& v) { return (v.x * v.x + v.y * v.y) + v.z * v.z; }
+
+// Keeps the respawn point: the position and the horizontal heading (savedForward with
+// y = 0), normalised; a zero vector when the heading is vertical.
 void Vehicle::SnapshotRespawnPose()
 {
     respawnPosition = position;
@@ -119,27 +121,7 @@ void Vehicle::SnapshotRespawnPose()
     respawnHeading.z *= inv;
 }
 
-// owner: Vehicle.cpp (__FILE__ 0x005257a0 region), PARTIAL 734/745.  VC6 fills the load
-// delay of the weightForce copy with two later stores (as in KrustyBike's constructor
-// 0x0048fa60), so leanCos and wheelForwardAlignment are written after throttleAxis and land
-// in the copy as in retail.  Left: the 0.025f constant load (`mov eax, 0x3ccccccd`) is placed
-// one store early, before leanAxis' store.
-// Measured 2026-11-14 (about 900 orderings):
-// - The pair is not picked by position.  leanCos then wheelForwardAlignment anywhere from
-//   after throttleAxis to before stepTime, together or apart, compiles to these same bytes
-//   (66 placements), and one extra store anywhere in the block leaves the pair alone.
-// - The constant load is not distance-limited.  It always follows the last remaining store
-//   of 1.0f from eax (driveForceScale): an extra store before or after leanAxis is passed
-//   too, and removing one to four earlier stores does not move it.  Retail keeps it below
-//   leanAxis' store, so something there still holds eax; none of the forms below does.
-// - 741/745 but a different pair of instructions: leanAxis before driveForceScale (the
-//   load is in retail's place, the two stores are swapped), and wheelForwardAlignment,
-//   throttleAxis, leanAxis, leanCos (wheelForwardAlignment stays where leanAxis should be).
-// - No better: all 120 orders of driveForceScale/leanAxis/throttleAxis/leanCos/
-//   wheelForwardAlignment, the pair at every two slots from attachmentCapacity to
-//   prevThrottleFraction in both orders, a second store of any 1.0f/0.025f/zero member at
-//   every slot (VC6 emits one of the two), and chained assignments of the three axes or the
-//   three 1.0f members.
+//! nonmatching -> VEHICLE.md#constructor
 Vehicle::Vehicle(int flags) : GameObject(1), SoultreePhysicsCharacter(flags)
 {
     inverseLoadMass = 1.0f;
@@ -250,7 +232,7 @@ void Vehicle::ResetWheelContacts()
     }
 }
 
-// Runs virtual slot 0 (Shock::Reset) of every object in the two owned arrays.
+// Resets every ticker (the shocks), the early ones first.
 void Vehicle::RunTickers()
 {
     for (int i = 0; i < earlyTickerCount; i++)
@@ -279,11 +261,10 @@ int Vehicle::AddLateTicker(VehicleTicker* t)
     return 0;
 }
 
-// Appends a wheel (with its shock, an InlineShock or a RotatingShock, and optional aux
-// object) and registers its collision point (wheel + 0xb8) with the owner's contact array, with
-// contactThreshold as its penetration threshold (Bike passes 0).  The shocks stay int parameters:
-// typing them needs two forward declarations in VehicleCore.h, which moves BikeRace::CreateRacers
-// (13400 -> 13394 strict bytes, the declaration-count window; measured 2026-11-30).
+// Appends a wheel with its shocks (an InlineShock or a RotatingShock) and its engine, and
+// registers its contact point with the vehicle's contacts, with contactThreshold as its
+// penetration threshold (Bike passes 0).
+//! codegen: the shocks are ints; typed, they add two declarations to VehicleCore.h -> VEHICLE.md#addwheel
 int Vehicle::AddWheel(VehicleWheel* wheel, int contactThreshold, int inlineShock, int rotatingShock,
                       VehicleWheelAux* engine)
 {
@@ -302,13 +283,8 @@ int Vehicle::AddWheel(VehicleWheel* wheel, int contactThreshold, int inlineShock
     return 0;
 }
 
-// ---- hit callbacks installed by Vehicle's init 0x00525e20 (tier 2 contiguity) ----
-// 0x00525dd0 / 0x00525e00 are stored at CollisionObject +0x88 (onHitCallback) and +0x8c
-// (onHitByCallback) by 0x00525e20 (stores at 0x0052632b / 0x0052633b).  owner: Vehicle.cpp
-// by contiguity (its own __FILE__ xrefs start at 0x00525e98) -- tier 2.
-// The owner behind CollisionObject::ownerObject (+0x60) is NOT shown to be a Vehicle: its
-// vtable slot 52 takes (int, CollisionObject*) and slot 38 one int, unlike Vehicle's own
-// slots 52 and 38, so only the used slots are declared (provisional view; hitTag +0x134).
+// The vehicle's collision object calls these on a hit. The owner records the other
+// object's tag and handles the hit; HitOwner declares only what they use.
 struct HitOwner {
     virtual void s0(); virtual void s1(); virtual void s2(); virtual void s3(); virtual void s4(); virtual void s5(); virtual void s6(); virtual void s7(); virtual void s8(); virtual void s9();
     virtual void s10(); virtual void s11(); virtual void s12(); virtual void s13(); virtual void s14(); virtual void s15(); virtual void s16(); virtual void s17(); virtual void s18(); virtual void s19();
@@ -334,11 +310,11 @@ void VehicleHitBy(CollisionObject* self, CollisionObject* other)
     VehicleHit(self, other);
 }
 
-// The vehicle loader (`ret 0x94`; Bike's loader 0x004079c0 calls it directly).  Allocates the wheel and
-// ticker arrays and the two acceleration smoothers, builds the gearbox (0x004d2940) from
-// the caller's tables or with zeros, runs the base loader, then the spark emitter
-// (0x004b9830, registered as a child through its slot 27) and the steering control
-// (0x00504b60) aligned with the negated third axis, and installs the hit callbacks.
+// The vehicle loader, called by the bike's. Allocates the wheel and ticker arrays and the
+// two acceleration smoothers, builds the gearbox from the caller's tables or with zeros,
+// runs the physics character's loader, then builds the spark emitter (a child object) and
+// the steering control, aligned with the downward axis (startUp negated), and installs the
+// hit callbacks.
 GameObject* Vehicle::LoadVehicle(int context, const char* engineName, const char* modelPath,
                                  const LightManager* lights, const TextureContext* textures, Vec3 startPosition, Vec3 startForward,
                                  Vec3 startUp, void* terrainProbe, VehicleInputMap* map, void* linkedObject,
@@ -385,8 +361,7 @@ GameObject* Vehicle::LoadVehicle(int context, const char* engineName, const char
     verticalAccelSmoother = new(__FILE__, 0x19d) VehicleSmoother(0.14f);
     forwardAccelSmoother = new(__FILE__, 0x1a0) VehicleSmoother(0.5f);
     InitControlResponses();
-    // The provisional float gearArg is passed as an unchanged DWORD in retail;
-    // the canonical constructor stores it at +0x1d8 without numeric conversion.
+    // the gearbox stores gearArg's bits as they are
     if (defaultEngine)
         engineState = new(__FILE__, 0x1aa) EngineGearbox(
             engineName, 0.02f, 0, 0, 0, 0, reinterpret_cast<const int&>(gearArg),
@@ -418,11 +393,9 @@ GameObject* Vehicle::LoadVehicle(int context, const char* engineName, const char
     return this;
 }
 
-// 0x00526380, ~Vehicle's body (entered through the vbase-adjusted deleting destructor
-// 0x0052b630, like ~Bike 0x00409a10).  The smoothers are plain structs; the engine and steer
-// states have out-of-line destructors (0x00464e90 is the shared empty one); the three owned
-// arrays are freed and cleared; the input map's value source is told to detach (slots 15/16).
-// ~SoultreePhysicsCharacter (0x00503d40) follows implicitly.
+// The smoothers are plain structs; the engine and the steering have destructors of their
+// own. The three arrays are freed and cleared, and the input map's value source releases
+// its effects and resets the force feedback.
 Vehicle::~Vehicle()
 {
     if (verticalAccelSmoother)
@@ -451,8 +424,9 @@ Vehicle::~Vehicle()
     }
 }
 
-// Length helper in the shape SoultreePhysicsBaseObject uses: x*x accumulated, 1.0f for a unit
-// squared length, otherwise the square root.
+// Length with SoultreePhysicsBaseObject's sum: x*x, then y*y and z*z added; a unit squared
+// length gives 1.0f without the square root.
+//! codegen: written as SoultreePhysicsBaseObject's -> VEHICLE.md#applystaticcontactimpulse
 static inline float VehLengthAcc(const Vec3& v)
 {
     float lenSq = v.x * v.x;
@@ -463,9 +437,9 @@ static inline float VehLengthAcc(const Vec3& v)
     return (float)sqrt(lenSq);
 }
 
-// Same solver call as SoultreePhysicsBaseObject slot 3, but while crashState is set it uses a
-// fixed 0.1 restitution, shapeInvInertia (+0xf0) and a zero scale (tier 3 reading).  The
-// world-space copy of the angular velocity (+0xcc) is skipped for the event code 0x67.
+// SoultreePhysicsBaseObject's contact impulse, except that while crashed it uses a 0.1
+// restitution, shapeInvInertia and a zero scale. The world angular velocity is not
+// refreshed for event 0x67.
 void Vehicle::ApplyStaticContactImpulse(const Vec3* normal, const Vec3* relVel, const Vec3* arm,
                                   const Vec3* angScale, int eventKind, int scaleBits, float* impulseOut)
 {
@@ -480,23 +454,17 @@ void Vehicle::ApplyStaticContactImpulse(const Vec3* normal, const Vec3* relVel, 
         worldAngularVelocity = modelNode->LocalToWorldDirection(angularVelocity);
 }
 
-// ---- slot 4 / slot 46 ----
-// Cross product in the Vec3(x, y, z) constructor form with every product parenthesised
-// (provisional spelling; the grouping, not the operand order, sets VC6's product loads).
+// a x b.
+//! codegen: each product parenthesised, inside the constructor -> VEHICLE.md#applybodycontactimpulse
 static inline Vec3 VehCrossCtor(const Vec3& a, const Vec3& b)
 {
     return Vec3((a.y * b.z) - (a.z * b.y), (a.z * b.x) - (a.x * b.z), (a.x * b.y) - (a.y * b.x));
 }
 
-// Builds each body's velocity at its contact arm (velA + worldAngVelA x armA, likewise
-// for B), each scaled by `scale`, and hands them with the frame data to ContactSolveImpulse
-// 0x5004a0.  Afterwards it caches |*velA| in linearSpeed and worldAngularVelocity = the frame
-// transform of angularVelocity (tier 3).  The offsets are Math3D operator
-// expressions (retail stores each sum and product through its own temporary); the crosses
-// go through VehCrossCtor, which gives retail's product loads.  The solver call is written
-// out once per crashState arm, as ApplyStaticContactImpulse does: VC6 merges the two calls
-// around the inertia choice (test first, the shared pushes, then the branch between the two
-// addresses), which is retail's code.  A ?: argument is evaluated ahead of the pushes.
+// Each body's velocity at its contact arm (velA + worldAngVelA x armA, likewise for B),
+// scaled by `scale`, goes with the frame data to ContactSolveImpulse. Then linearSpeed is
+// |*velA| and worldAngularVelocity the angular velocity in world space.
+//! codegen: one solver call per crashState arm -> VEHICLE.md#applybodycontactimpulse
 void Vehicle::ApplyBodyContactImpulse(const Vec3* normal, Vec3* velA, const Vec3* worldAngVelA,
                                   const Vec3* armA, int eventKind, float invMassB, int nodeB,
                                   const Vec3* velB, const Vec3* worldAngVelB, const Vec3* armB,
@@ -520,16 +488,17 @@ void Vehicle::ApplyBodyContactImpulse(const Vec3* normal, Vec3* velA, const Vec3
     worldAngularVelocity = modelNode->LocalToWorldDirection(angularVelocity);
 }
 
-// True when the speed change this step (linearSpeed - prevSpeed) is below dt * speedGainLimit;
-// Bike slot 99 passes its clamped step time and treats a true answer as crash reason 4.
+// True when the speed change this step (linearSpeed - prevSpeed) is below
+// dt * speedGainLimit; Bike's crash test passes its clamped step time and treats a true
+// answer as crash reason 4.
 int Vehicle::IsSpeedGainBelowLimit(float dt)
 {
     return linearSpeed - prevSpeed < dt * speedGainLimit;
 }
 
-// Asks the shared stub 0x00478fe0 (always zero here) whether the vehicle crashed; when it
-// did, the control state is cleared and the horizontal heading is recorded (tier 3 reading;
-// the result goes to crashState, see Bike slot 99).
+// Asks DetectCrash, which a plain vehicle answers with 0, whether the vehicle crashed, and
+// stores the answer in crashState. On a crash the motion stops, the horizontal heading, the
+// yaw and whether the vehicle lies upside down are recorded, and a wreck is requested.
 int Vehicle::CheckCrash()
 {
     int crashed = DetectCrash();
@@ -556,12 +525,6 @@ static inline Vec3 VehOffset(const Vec3& a, const Vec3& b)
     return r;
 }
 
-// ---- slot 38: collision response dispatch (tier 3 names) ----
-// Called with an event code and the other party of a collision. Builds the relative contact
-// geometry (contact point minus each centre of mass, the other body's velocity, angular state
-// and inverse inertia) and hands it to the impulse solver in slot 4 (other body present) or
-// slot 3 (static/no body). Afterwards kills residual creep velocity and, if `notify` is set,
-// runs CheckCrash.
 static inline Vec3 VehOnes()
 {
     Vec3 r;
@@ -570,19 +533,27 @@ static inline Vec3 VehOnes()
     r.z = 1.0f;
     return r;
 }
+
+// The collision object's contact and the event's other body, as ApplyCollisionEvent
+// reads them.
 struct VehicleContactSet {
     char pad_0x00[0xA0];
-    Vec3 contactPoint;            // +0xa0 contact point
-    Vec3 contactNormal;            // +0xac contact normal
+    Vec3 contactPoint;
+    Vec3 contactNormal;
 };
-struct VehicleCollisionEvent {     // 'c' argument (provisional)
+struct VehicleCollisionEvent {
     char pad_0x00[0x60];
-    Vehicle* otherBody;           // +0x60 other body
+    Vehicle* otherBody;
 };
 
+// The response to a collision of the given kind with another party. Builds the contact
+// geometry (the contact point relative to each centre of mass, the other body's velocity,
+// angular state and inverse inertia) and hands it to the impulse solver:
+// ApplyBodyContactImpulse when there is another body, else ApplyStaticContactImpulse.
+// Then it stops a residual creep and, if `notify` is set, runs CheckCrash.
 void Vehicle::ApplyCollisionEvent(int notify, int eventKind, void* event)
 {
-    float otherInvMass;         // the other body's invMass or 0; then slot 3/4's impulse result
+    float otherInvMass;         // the other body's invMass or 0; then the solver's impulse
     int otherVelOrNull;         // the other body's velocity, or 0 for static parties
     Vec3 angScale;              // per-axis angular response scale (1,1,1)
     Vec3 otherInvInertia;       // the other body's inverse inertia diagonal
@@ -682,8 +653,9 @@ void Vehicle::ApplyCollisionEvent(int notify, int eventKind, void* event)
         CheckCrash();
 }
 
-// Tier 3: with the 0x109 flag the saved position is restored; otherwise slot 68 supplies a
-// code that the key table at input-map+0x34 must accept before slot 67 runs again.
+// With respawnPending set, clears the crash state and puts the vehicle back at the respawn
+// position (1). Otherwise, when GetRespawnKey names a key and it is down, clears the crash
+// state (2). Returns 0 when neither happens.
 int Vehicle::ApplyPendingRespawn(float dt)
 {
     int code;
@@ -701,17 +673,6 @@ int Vehicle::ApplyPendingRespawn(float dt)
     return 0;
 }
 
-// ---- heavy dynamics ----
-
-// Distributes the vector *arg (a force/impulse, tier 3) over the active contacts (or wheels).
-// One active contact takes all of it; several share it by inverse-distance blending:
-// weight = 1 - dist_i / sum(dist), so the nearest contact takes the biggest share.
-// Wheel mode: motionActive gives every wheel its stored weight (+0x294); otherwise the same
-// blending as for contacts using the wheels' contact points, or a single lead wheel.
-// Retail leaves `last` uninitialised (its slot is the squared-distance temporary), declares
-// the running total before the share temporary, and the single-wheel branch zeroes the share
-// temporary in the loop with the single-value constructor `Vec3(0.0f)` (dead stores z, y, x)
-// instead of copying kVec3Zero like the no-contact branch.
 static inline Vec3 VehScale(const Vec3& v, float k)
 {
     Vec3 r;
@@ -732,6 +693,11 @@ static inline float VehDistance(const Vec3& a, const Vec3& b)
     return FastSqrt(d2);
 }
 
+// Spreads a force over the active contacts, or over the wheels. One contact takes all of
+// it; several share it by distance, weight = 1 - dist_i / sum(dist), so the nearest takes
+// the biggest share. While a motion runs each wheel takes its stored weight; otherwise the
+// wheels share it as contacts do, or the lead wheel takes it.
+//! retail-quirk: last is never initialised, and one wheel makes a dead zero vector -> VEHICLE.md#distributecontactforce
 void Vehicle::DistributeContactForce(const Vec3* force)
 {
     float total;
@@ -815,10 +781,11 @@ void Vehicle::DistributeContactForce(const Vec3* force)
     }
 }
 
-// Tier 3 reading: places the vehicle at newPosition (with its y forced to -1000 unless
-// keepPlacement), takes newForward/newUp, settles the wheels twice via slot 58 (which with
-// keepPlacement keeps the height and takes settleUp as the up axis, else the ground normal),
-// refreshes the wheel and body node positions and finishes with slot 50 (flag, slot 45 value, 0).
+// Places the vehicle at newPosition (its y at -1000 unless keepPlacement) with the new
+// axes and settles it on its wheels twice (with keepPlacement SettleBodyToWheels keeps the
+// height and takes settleUp as the up axis, else the ground normal). Then the wheel and
+// body node positions are refreshed and the spawn protection starts, unless its duration
+// is 0.
 int Vehicle::ResetToPlacement(const Vec3* newPosition, const Vec3* newForward, const Vec3* newUp, const Vec3* settleUp,
                                   int keepPlacement, float extraWeight)
 {
@@ -855,9 +822,8 @@ int Vehicle::ResetToPlacement(const Vec3* newPosition, const Vec3* newForward, c
     return 0;
 }
 
-// Tier 3 reading: classifies the (controlInput.y, steerInput) input pair into one of eight
-// directions: -1 inside the dead zone (magnitudeSq <= 0.25), else the sector of the pair
-// relative to the band +-0.52057 * |v| (0..7).
+// Sorts the stick (controlInput.y, steerInput) into eight directions, 0 to 7, by the band
+// +-0.52057 * |v| around each axis; -1 inside the dead zone (|v|^2 <= 0.25).
 int Vehicle::ClassifyInputDirection()
 {
     float magnitudeSq = steerInput * steerInput + controlInput.y * controlInput.y;
@@ -890,14 +856,11 @@ void Vehicle::SelectRiderPose(float frame)
     IsRiderPoseLocked();
 }
 
-// The point the follow/aim logic looks at, relative to the vehicle position: toward the
-// lead wheel (or the midpoint of two wheels when only the aux one is not yet fully settled),
-// rotated by the frame transform; falls back to rotationPivot when disabled or > 2 wheels.
-// Each branch converts through its own WorldToLocalDirection call (retail has three) and VC6
-// merges the `*out = ` copies; the midpoint goes through three temporaries (difference, half,
-// sum) as retail's 0x24 frame shows.  The Math3D operators (constructor-return temporaries)
-// give retail's store and return-pointer schedule; VehOffset's member-wise temporaries
-// store the last component one instruction late.
+// The point the body turns about, from the position in body axes: the wheel in contact;
+// with two, the undriven one, or their midpoint once the driven wheel takes 0.9 of the
+// drive (rotationPivot when neither is driven). In the air, with body contacts or with more
+// than two wheels down it is rotationPivot.
+//! codegen: a transform per branch, and the midpoint through three temporaries -> VEHICLE.md#computerotationpivot
 Vec3* Vehicle::ComputeRotationPivot(Vec3* out, float slideAngle)
 {
     if (!airborne && !pointsTouching && wheelsInContact <= 2) {
@@ -940,59 +903,25 @@ static inline float VehDotG(const Vec3& a, const Vec3& b)
     return (a.x * b.x + a.y * b.y) + a.z * b.z;
 }
 
-// 0x00527a20 (PARTIAL, 840/870 strict, full length): one store is scheduled differently,
-// retail writes normalLoad = 0 between the second and third zero-temporary loads.
-// Retail copies Vec3 values into and out of the wheel with direct [wheel+disp] moves.
-// VC6 forms the address of a struct assignment (or memcpy) in a register (lea), and
-// memberwise float copies let it fold a constant temporary into immediates.  A
-// dword-wise copy (VehCopyBits) keeps retail's stack temporary with direct moves for the
-// (0,0,0) store; the friction copy matches only as dword moves too, and the scaled
-// impulse matches when it is named, *speed is updated, and then it is assigned.  The
-// helper's long-typed view is provisional: it reproduces the code shape, but the
-// original copy form is not known.
-// Session 17, no gain for the normalLoad store: before the copy (4), a named zero
-// temporary before or after it (2/4), the copy written out or through long locals with
-// the store between the y and z words (4), `load = 0` then the store, a long-typed store,
-// a helper that copies the vector and stores the magnitude (3/4), a zero-copy helper, a
-// reference to the destination and the inverted branch (25).  SoulTreePhysics 0x00501e90
-// has the same store written before its copy and misses the same way.
-// Session 20, also no gain: a by-value VehCopyBits (568), a pointer-destination helper,
-// `load * 0.0f`, `-0.0f`, VehicleWheel& and Vec3& aliases, a store between member
-// initialisers (all 840-841), long* writes with the store before the z word (846, still
-// one moved store), long locals with the store at each of positions 0-6 (833/835), a
-// named zero built by constructor, members, chain or copy-init with the store first, in
-// the middle or last (837-841) and a function-scope zero Vec3 (537).
-// Round 10, also no gain: `wheel->normalLoad = 0.0f` written as the x, y or z argument
-// of the zero vector's constructor (841 each), `Vec3(0.0f)` (837), `wheel->normalLoad =
-// load = 0.0f` (840) and a plain struct assignment with the store on either side (336,
-// lea again).
-// Round 15, also no gain: the SoulTreePhysics 0x00501e90 lever (the dot product kept in
-// wheel->normalLoad with the test, negation and scale reading the member, no `load` local)
-// gives 841 with the zero store first (store after the third temporary load, fstp st(0)
-// two early) and 840 with it last; a `load` local for the test only 841, for the negation
-// only 322; the inverted branch 374.  Every struct-assignment spelling of the zero copy
-// (plain, reference/by-value/wheel helpers, a named zero, a zero-returning inline) gives
-// the same 336 (lea edx, [esi + 0x120]).  Ruler: k stores to an extern int array at the
-// head of the arm sink below all three temporary pairs with the zero store for k = 1..6;
-// at k = 7 the whole function's register allocation changes, and there the store does
-// sit between the y load and the z store as in retail, so the placement is a distance
-// effect of the block, not a statement-order one.
-// Wheel drive and contact impulse pass (tier 3 reading).  Counts the in-contact
-// wheels with a nonzero +0x2a0 and, unless crashed, lets each wheel apply its share of the
-// drive (0x00514170).  Then for every wheel in contact: the load pushing into the ground
-// (-(appliedShare . groundNormal), floored at 0) is stored with its vector, the contact
-// point's friction update runs, and while the wheel's time scale and its load budget
-// (tangentSpeed + spinSpeed) are positive an impulse limited by min(*speed, budget) is taken
-// from *speed: the wheel's frictionForce scaled by (mass/dt * taken) / timeScale, or unscaled
-// when the time scale is the smaller, is added to *force and its moment about
-// relativePosition to *worldTorque.
+//! codegen: member copies, stored through the wheel -> VEHICLE.md#applywheeldriveandfriction
 static inline void VehSetV(Vec3& d, const Vec3& s) { d.x = s.x; d.y = s.y; d.z = s.z; }
+//! codegen: dword copies keep the zero temporary -> VEHICLE.md#applywheeldriveandfriction
 static inline void VehCopyBits(Vec3& d, const Vec3& s)
 {
     ((long*)&d)[0] = ((const long*)&s)[0];
     ((long*)&d)[1] = ((const long*)&s)[1];
     ((long*)&d)[2] = ((const long*)&s)[2];
 }
+
+// Unless crashed, every wheel applies its share of the drive: 1 / the number of wheels in
+// contact that have a driveStrength. Then for every wheel in contact the load pressing it
+// into the ground, -(appliedShare . groundNormal) and at least 0, is stored with its vector
+// and the contact point's friction force is updated. When frictionMagnitude is positive
+// and the budget (spinSpeed + tangentSpeed) is not 0, the friction takes up to
+// min(*speed, budget) of *speed: frictionForce, scaled by (mass / dt * taken) /
+// frictionMagnitude when that is below 1, goes into *force and its moment about
+// relativePosition into *worldTorque.
+//! nonmatching -> VEHICLE.md#applywheeldriveandfriction
 void Vehicle::ApplyWheelDriveAndFriction(float* speed, Vec3* worldTorque, Vec3* force)
 {
     int i;
@@ -1077,24 +1006,17 @@ static inline Vec3 VehNormalized(const Vec3& v)
     return r;
 }
 
-// Smaller of two values; slot 72's load clamp and the scrape clamps go through it (the
-// by-value copy is what keeps each component on the x87 stack across its compare, as
-// retail does).
+// The smaller of a and b.
+//! codegen: by value, so each component stays on the x87 stack -> VEHICLE.md#vector-helpers
 static inline float VehMinF(float a, float b) { return (a < b) ? a : b; }
 
-// Tier 3 reading: accumulates per-wheel ground normals and suspension loads into one
-// support normal and a lean/steer response (via slot 74).  Wheels are averaged, so more than
-// one contact normalises the sum.
-// Sums the contact normals (and, for wheels with ownerRef set, their rollDirection vectors) of the
-// wheels and pushes the vehicle along the resulting cross direction (tier 3). *out receives the
-// summed normal (normalised when more than one contact); turnAngle/turnRate receive the result
-// of slot 74 (deflection angle and angle*dt) using the last flagged wheel's point (+0x23c).
-// Retail keeps the argument wheel (tested from its stack slot, also in the reset test) apart
-// from the last flagged wheel (edi, initialised from the argument): flagged wheels are read
-// through that pointer, plain wheels through the loop's element, so the two branches do not
-// share a tail.  Load is declared first (frame slot 0), then the three counters ahead of the
-// two zero copies (retail's esi copy temp, the dead `out` slot reused for len2), and the
-// average divides by a float count (fild/fdivp, not fidiv).
+// Sums the ground normals and the loads of the wheels in contact (of every wheel when
+// `wheel` is given) and the roll directions of the steered ones; with more than one wheel
+// in contact the normal is normalised and the load averaged. With steered and unsteered
+// wheels together, or a given wheel, the velocity is deflected along roll direction x
+// normal: turnAngle is DeflectVelocity's angle at the last steered wheel and turnRate that
+// angle per second. Otherwise both are 0. Nothing changes while crashed.
+//! codegen: the last steered wheel kept apart from the argument -> VEHICLE.md#computegroundnormalandturn
 void Vehicle::ComputeGroundNormalAndTurn(Vec3* out, VehicleWheel* wheel)
 {
     if (crashState != 0)
@@ -1158,7 +1080,7 @@ void Vehicle::ComputeGroundNormalAndTurn(Vec3* out, VehicleWheel* wheel)
     turnRate = turnAngle * invStepTime;
 }
 
-// Provisional: wheelBase / sin(steer angle), zero when the angle is zero.
+// wheelBase / sin(steer angle), the turn radius; 0 with the wheel straight.
 float Vehicle::GetTurnRadius(const Vec3* point, const Vec3* dir)
 {
     VehicleSteerState* steer = steerState;
@@ -1177,14 +1099,7 @@ static inline float VehAbs(float x)
     return x;
 }
 
-// Snaps the body pose to the wheel contact state (tier 3): with one wheel only the height
-// (position.y) follows that wheel; with several the body basis is rebuilt from the wheel
-// normal (or the supplied settleUp), the highest wheel sets the height, and a two-wheel
-// bike additionally re-aims the frame by the lean angle (leanAngle). Finally the 7-float
-// orientation block is rebuilt from the basis vectors and the previous copy is refreshed.
 static inline float VehAbsT(float x) { return x < 0.0f ? -x : x; }
-
-// (x*x + y*y) + z*z grouping: VC6 then loads the y, x, z products in retail's order.
 
 static inline Vec3 VehSum(const Vec3& a, const Vec3& b)
 {
@@ -1195,24 +1110,12 @@ static inline Vec3 VehSum(const Vec3& a, const Vec3& b)
     return r;
 }
 
-// Tier 3 reading: an impulse-style velocity deflection.  k is an effective-mass term along dir,
-// r = -m^2/k * dt is the impulse magnitude, and the deflected velocity is v' = v + min(1.5c,1) * r * dir,
-// rescaled to keep the old speed (a pure turn); the returned value is the signed angle between
-// v and v' (acos of the normalised dot product).
-// Deflects the velocity by an impulse applied at `point` along `dir` (tier 3).
-// k = slot73(effective mass/stiffness) * d; the change is dir * (-(m*m)/k * dt) scaled by
-// min(1.5*c, 1); the new velocity is renormalised to the old speed (linearSpeed) and the signed
-// deflection angle is returned (0 when the change is negligible or not finite).  The angle is
-// its own local: written back into `sign`, its home moved to the d argument slot and len/sign
-// traded the point/dir slots (retail: sign, len, angle in point, dir, c).  The Math3D
-// operator sum (`u + velocity`) schedules scratchVector's y store as retail (512 -> 523/539).
-// Clamping s inside the first product (`u.x = t.x * (s = ...)`) gives retail's dup form
-// (fld st(0); fmul [t.x]) for u.x only (523 -> 528/539).
-// The product is stored straight into scaledTurnRadius and the member is what the abs test reads;
-// k is copied from it inside the branch.  Then VC6 stores the member before the abs compare
-// (fst; fld st(0); fcom) as retail does (528 -> 539/539).  With a local k stored to the
-// member, k copied from the member before the test, or `!= 0.0f`, the fcom moves ahead of
-// the store.
+// Deflects the velocity by an impulse along `dir`. k = GetTurnRadius * d, the impulse is
+// r = -m^2 / k * dt with m the forward speed, and the change dir * r is scaled by
+// min(1.5 * c, 1); the new velocity keeps the old speed, so it is a pure turn. Returns the
+// signed angle between the old and the new velocity (negated when moving backwards); 0
+// with the wheel straight, a new velocity near zero or an angle that is not finite.
+//! codegen: the product stored straight into scaledTurnRadius -> VEHICLE.md#deflectvelocity
 float Vehicle::DeflectVelocity(Vec3* point, Vec3* dir, float c, float d)
 {
     scaledTurnRadius = GetTurnRadius(point, dir) * d;
@@ -1253,8 +1156,6 @@ float Vehicle::DeflectVelocity(Vec3* point, Vec3* dir, float c, float d)
     return 0.0f;
 }
 
-// ---- wave 2 ----
-
 void Vehicle::RemoveFromRace()
 {
     outOfRace = 1;
@@ -1262,7 +1163,7 @@ void Vehicle::RemoveFromRace()
     reinterpret_cast<D3DIMSoultreeObject*>(modelNode)->ClearScreenRects();
 }
 
-// Average of the wheels' contact normals (+0xe4), normalised (tier 3 reading).
+// The normalised average of the wheels' ground normals.
 Vec3* Vehicle::GetAverageGroundNormal(Vec3* out)
 {
     Vec3 sum = wheelList[0]->groundNormal;
@@ -1274,8 +1175,8 @@ Vec3* Vehicle::GetAverageGroundNormal(Vec3* out)
     return out;
 }
 
-// Same average restricted to the wheels in contact (+0x260), divided by the contact count
-// wheelsInContact; with no contacts the first wheel's normal is returned unchanged.
+// The same for the wheels in contact (wheelsInContact of them); with none, the first
+// wheel's normal as it is.
 Vec3* Vehicle::GetContactGroundNormal(Vec3* out)
 {
     int count = wheelsInContact;
@@ -1301,21 +1202,6 @@ Vec3* Vehicle::GetContactGroundNormal(Vec3* out)
     return out;
 }
 
-// Tilt/lean angle of the body about the given axis (tier 3 names). The reference normal
-// (arg c, or the average wheel contact normal) is projected perpendicular to the axis and
-// normalised; the angle is asin(|axis-perp-normal x right-vector-side|) signed by the
-// handedness, stored in leanAngle; its cosine goes to leanCos when b is set.
-// 0x005286a0 PARTIAL (762/784): two products of the side cross load their multiplicands in
-// the other order (retail x row side.y * forward.z, y row forward.x * side.z).  Session 17:
-// pointer parameters to VehCross56 are inert; a reference or pointer to sideAxis or
-// *forward, the VehV3 Cross/CrossB members (15) and the cross written out with or without
-// a component alias (44..50, size 765) are worse.
-// The four named intermediates (facing, root, sine, cosine) are worth 754 -> 762.  What the
-// bytes show is their number, not which values are named: the score follows the count of
-// initialised locals with period 8 (0..7 extra: 754 750 758 758 762 762 762 746), the same
-// for dead locals at every statement position and for any four of seven named values or
-// constants tried, and no count fixes the last two products (all 64 operand orders and
-// parenthesisations of the cross are inert at this count too).
 static inline float VehDotI(const Vec3* a, const Vec3* b)
 {
     return a->y * b->y + a->x * b->x + a->z * b->z;
@@ -1342,6 +1228,13 @@ static inline Vec3 VehCross56(const Vec3& u, const Vec3& v)
     r.z = v.y * u.x - v.x * u.y;
     return r;
 }
+
+// The lean of the body about the forward axis: the reference normal (up, or the average
+// wheel normal) projected off the axis, against the body's up axis (sideAxis x forward).
+// leanAngle is the asin of the length of their cross product, signed by the side it falls
+// on, and its cosine goes to leanCos when updateLeanCos is set. Without wheels, or with
+// the normal along the axis, the saved roll is used.
+//! nonmatching -> VEHICLE.md#updateleanfromnormal
 void Vehicle::UpdateLeanFromNormal(Vec3* forward, int updateLeanCos, Vec3* up)
 {
     if (wheelCount == 0) {
@@ -1390,6 +1283,10 @@ void Vehicle::UpdateLeanFromNormal(Vec3* forward, int updateLeanCos, Vec3* up)
 
 float Vehicle::GetLeanAngle() { return leanAngle; }
 
+// Settles the body on the wheels: with one wheel only the height follows that wheel; with
+// more, the body axes are rebuilt from the wheel normal (or settleUp), the highest wheel
+// sets the height, and a two-wheeler is turned by its lean angle. The orientation block is
+// then rebuilt from the axes and its previous copy refreshed.
 void Vehicle::SettleBodyToWheels(Vec3* settleUp, int keepPlacement)
 {
     if (wheelCount < 1)
@@ -1460,9 +1357,9 @@ void Vehicle::SettleBodyToWheels(Vec3* settleUp, int keepPlacement)
     savedSinPitch = bodySinPitch;
 }
 
-// Tier 3 reading: latches the throttle-like axis (+0x500) into throttleInput (dead zone 0.2,
-// -1 when there is no control), mirrors the two other axes into the steer/lean members and
-// writes the 0x504 vector (cubed lean for axis kinds 2 and 3).
+// Reads the controls: the throttle axis into throttleInput (0 inside the 0.2 dead zone, -1
+// without a device), the lean and steering axes negated into controlInput.y and
+// steerInput, and the steering into controlInput.x (cubed for axis kinds 2 and 3).
 void Vehicle::ReadControlAxes(float dt)
 {
     if (inputDevice && throttleAxis) {
@@ -1477,8 +1374,6 @@ void Vehicle::ReadControlAxes(float dt)
     controlInput.y = -leanAxis->axisValue;
     steerInput = -steerAxis->axisValue;
     VehicleAxisSource* src = steerAxis->axisSource;
-    // Retail never sets eax on any path, so the slot returns void (KrustyBike's override
-    // likewise only calls through).
     if (src && !reinterpret_cast<InputDevice*>(src)->IsDeviceSubtype(4)
         && (steerAxis->axisSource->kindCode == 2 || steerAxis->axisSource->kindCode == 3)) {
         float steer = steerInput;
@@ -1502,12 +1397,12 @@ void Vehicle::UpdateControlInput(float dt)
     throttleInput = 0.0f;
 }
 
-// Wheel placement pass.  Each wheel's shock is retracted by a quarter of the last
-// step and the wheel is probed against the ground; a wheel that is not in contact is retracted
-// by three quarters and probed again, one in contact has its shock forces cleared.  The second
-// loop counts the wheels in contact (primary/secondary wheel = first/second), counts those with
-// ownerRef into ownedWheelsInContact and flags (reportContactOutputs) the first in-contact wheel without it,
-// else wheel 0.
+// Places the wheels. Each wheel's shock is retracted by a quarter of the last step and the
+// wheel probed against the ground; a wheel not in contact is retracted by three quarters
+// and probed again, one in contact has its shock forces cleared. The second loop counts
+// the wheels in contact (the first two become primaryWheel and secondaryWheel) and those
+// with an owner, and sets reportContactOutputs on the first wheel in contact without one,
+// else on wheel 0.
 void Vehicle::PlaceWheels()
 {
     int i;
@@ -1572,7 +1467,8 @@ int Vehicle::IsClutchRequested()
     return inputMap->IsDeviceButtonDown(DIK_LCONTROL, 0, kModifierAny, 0) != 0;
 }
 
-// Input-map driven state test (provisional): the 0x46c/0x470 pair short-circuits to "true".
+// The throttle: the throttle axis past a third, a device's throttle button (unless the hat
+// is pressed with the throttle closed) or the up key.
 int Vehicle::IsThrottleRequested()
 {
     if ((inputDevice && throttleInput > 0.33f)
@@ -1590,12 +1486,9 @@ int Vehicle::IsBrakeRequested(VehicleWheel* wheel)
     return inputMap->IsDeviceButtonDown(DIK_DOWN, 0, kModifierAny, 0) != 0;
 }
 
-// Asks the active joystick (inputMap+0x0c) for POV hat 0's angle, written back into the
-// argument slot; true when arg is set and the hat is not centred (-1).
-// Tier 2: retail tests the argument as an int (callers pass a bool/flag) and then reuses
-// that same stack slot as the float out-buffer.  Retyping it as float (tried) changes the
-// test to an FPU compare and the callers' pushes, and loses the exact match of slots
-// 77-83, so it stays int with the (float*)&arg pun.
+// True when arg is set and the joystick's first POV hat is not centred. The hat's angle
+// is read into arg itself.
+//! codegen: arg stays an int, and holds the angle -> VEHICLE.md#ispovhatpressed
 int Vehicle::IsPovHatPressed(int arg)
 {
     if (arg && inputMap->valueSource
@@ -1612,8 +1505,8 @@ int Vehicle::QueryControlInput(int control, int modifier)
 
 void Vehicle::InitForceFeedback() { forceFeedbackGain = 0.5f; }
 
-// Asks every wheel (slot 83) and ramps its +0x29c level toward 1 when the answer is
-// non-zero, toward 0 otherwise. Returns the first non-zero answer.
+// Ramps each wheel's rampLevel toward 1 while its brake is requested and toward 0
+// otherwise. Returns the first nonzero request.
 int Vehicle::UpdateWheelRampLevels()
 {
     int first = 0;
@@ -1650,8 +1543,8 @@ void Vehicle::UpdateWheelRolls()
         wheelList[i]->UpdateRoll(stepTime, distanceScale, noContact, allWheelsInContact, crashState, invMass);
 }
 
-// For every flagged wheel, its shock (primary, else secondary) applies the
-// wheel load weight to the speed (0x004f9d30).
+// For every wheel with an engaged shock, the shock (the inline one, else the rotating one)
+// damps the speed by the wheel's load.
 void Vehicle::ApplyShockDamping(float* speed)
 {
     for (int i = 0; i < wheelCount; i++) {
@@ -1664,8 +1557,8 @@ void Vehicle::ApplyShockDamping(float* speed)
     }
 }
 
-// Exact component-wise equality of two vectors. It stays before its caller
-// ApplyShockForces (0x00529450), which needs its declaration.
+// True when the two vectors are equal component by component.
+//! order: before ApplyShockForces, which needs the declaration -> ORIGINAL_UNITS.md#definition-order
 int __cdecl VehVec3Equal(const Vec3* a, const Vec3* b)
 {
     if (a->x == b->x && a->y == b->y && a->z == b->z)
@@ -1673,15 +1566,13 @@ int __cdecl VehVec3Equal(const Vec3* a, const Vec3* b)
     return 0;
 }
 
-// Out-of-line call views for ApplyShockForces (see Math3D.h): the retail function has
-// used up its inline budget by its second helper site, so the Vec3 constructor
-// (0x00404e60), operator+= (0x00428060), DotProduct (0x0040ae30), operator*(Vec3, float)
-// (0x005015b0) and the equality 0x005299e0 are called at the sites marked below.
+// A Vec3 built by the out-of-line constructor, as ApplyShockForces builds them.
+//! codegen: constructs through the out-of-line constructor -> VEHICLE.md#applyshockforces
 struct VehVec3Call : Vec3 {
     VehVec3Call(float x_, float y_, float z_);
 };
 
-// Complete 0x00404e60 constructor behavior for this provisional call view.
+// The constructor's out-of-line body.
 VehVec3Call::VehVec3Call(float x_, float y_, float z_)
 {
     x = x_;
@@ -1689,21 +1580,23 @@ VehVec3Call::VehVec3Call(float x_, float y_, float z_)
     z = z_;
 }
 
-// operator*(const Vec3&, float) expanded around the out-of-line constructor (the nested
-// expansion is the first one VC6 gives up).
+// v * s around the out-of-line constructor.
+//! codegen: the nested expansion is the first the budget drops -> VEHICLE.md#applyshockforces
 static inline Vec3 VehScaleCtorCall(const Vec3& v, float s)
 {
     return VehVec3Call(s * v.x, s * v.y, s * v.z);
 }
-// The equality 0x005299e0 as retail expands it at the first site of ApplyShockForces.
+// VehVec3Equal written out.
+//! codegen: expanded, for the first use in ApplyShockForces -> VEHICLE.md#applyshockforces
 static inline int VehVec3EqualInline(const Vec3* a, const Vec3* b)
 {
     if (a->x == b->x && a->y == b->y && a->z == b->z)
         return 1;
     return 0;
 }
-// Projection of v on `onto` (zero when `onto` is the zero vector): the dot products and
-// the scale are called out of line at every site.
+// The projection of v on `onto` (zero when `onto` is zero), with the dot products and the
+// scale called out of line.
+//! codegen: the calls made out of line -> VEHICLE.md#applyshockforces
 static inline Vec3 VehProjectTail(const Vec3& v, const Vec3& onto)
 {
     if (VehVec3Equal(&onto, &kVec3Zero))
@@ -1711,6 +1604,7 @@ static inline Vec3 VehProjectTail(const Vec3& v, const Vec3& onto)
     Vec3 r;
     return *Vec3ScaleCall(&r, &onto, Vec3DotCall(&v, &onto) / Vec3DotCall(&onto, &onto));
 }
+//! codegen: expands the equality, for the first projection -> VEHICLE.md#applyshockforces
 static inline Vec3 VehProjectFirst(const Vec3& v, const Vec3& onto)
 {
     if (VehVec3EqualInline(&onto, &kVec3Zero))
@@ -1719,25 +1613,25 @@ static inline Vec3 VehProjectFirst(const Vec3& v, const Vec3& onto)
     return *Vec3ScaleCall(&r, &onto, Vec3DotCall(&v, &onto) / Vec3DotCall(&onto, &onto));
 }
 
-// The three Shock fields ApplyShockForces reads (Suspension.h names and offsets).  Read through
-// InlineShock/RotatingShock (or Shock), the body grows past VC6's inline budget and calls
-// VehVec3EqualInline out of line instead of expanding it as retail does; a plain struct
-// keeps it exact.  Folding ShockVec3 into Vec3 does not change that (measured 2026-11-30).
+// The three Shock members ApplyShockForces reads.
+//! codegen: a plain struct, not the shock classes, for the inline budget -> VEHICLE.md#applyshockforces
 struct ShockForceView {
     char pad_0x00[0x58];
-    Vec3 spring;          // +0x58 Shock::spring
+    Vec3 spring;          // Shock::spring
     char pad_0x64[0x10];
-    Vec3 displacement;    // +0x74 Shock::displacement
+    Vec3 displacement;    // Shock::displacement
     char pad_0x80[0x14];
-    float impulseScale;   // +0x94 Shock::impulseScale
+    float impulseScale;   // Shock::impulseScale
 };
 
-// Folds each wheel's shock forces into the accumulators.  For a wheel with a
-// shock (primary first, else the rotating one) the spring force projected on the ground
-// normal, scaled by leanCos, becomes scratchVector; a pending displacement impulse
-// (impulseScale * displacement, projected on the Y axis and scaled the same way) is added to
-// *force and consumed.  Then scratchVector is added to the wheel's applied share and to
-// *force, and its moment about relativePosition (in body space, x only) to *localTorque.
+// Folds each wheel's shock forces into the accumulators. For a wheel with an engaged
+// shock (the inline one, else the rotating one) and no point contact, the spring force
+// projected on the ground normal, scaled by leanCos, becomes scratchVector; a pending
+// displacement impulse (impulseScale * displacement, projected on the Y axis and scaled
+// the same way) is added to *force and consumed. Then scratchVector is added to the
+// wheel's applied share and to *force, and its moment about relativePosition (in body
+// space, x only) to *localTorque.
+//! codegen: the impulse added through a reference -> VEHICLE.md#applyshockforces
 void Vehicle::ApplyShockForces(Vec3* force, Vec3* localTorque)
 {
     for (int i = 0; i < wheelCount; i++) {
@@ -1766,7 +1660,7 @@ void Vehicle::ApplyShockForces(Vec3* force, Vec3* localTorque)
                 Vec3 verticalImpulse = VehProjectTail(shockImpulse, kVec3YAxis);
                 Vec3& impulse = scratchVector2;
                 impulse = VehScaleCtorCall(verticalImpulse, leanCos);
-                *force += impulse;   // through the reference: loads impulse.x first (byte-exact)
+                *force += impulse;
                 ((ShockForceView*)wheel->rotatingShock)->impulseScale = 0.0f;
             }
         }
@@ -1780,7 +1674,8 @@ void Vehicle::ApplyShockForces(Vec3* force, Vec3* localTorque)
     }
 }
 
-// Updates every wheel in contact against the body, otherwise resets its aux ramp.
+// Updates the contact patch and the shock of every wheel in contact; a wheel off the
+// ground has its shock's previous length reset.
 void Vehicle::UpdateWheelsInContact()
 {
     int i = 0;
@@ -1869,7 +1764,8 @@ void Vehicle::ClampSubStepsOnCrash(int* steps, float frame)
         SelectRiderPose(frame);
 }
 
-// ---- impact handlers (slots 18..20) ----
+// The impact, slide and scrape effects of the wheels and contacts.
+
 // Commit an impact to a sink: latch the current vector into the previous one, mark it dirty.
 static inline void VehCommitImpact(VehicleImpactEvent* ev, VehicleImpactSink** sink)
 {
@@ -1879,10 +1775,9 @@ static inline void VehCommitImpact(VehicleImpactEvent* ev, VehicleImpactSink** s
     ev->resetTrail = 0;
 }
 
-// Posts a one-shot impact for the first wheel (aux-driven first, then any) or contact whose
-// surface material is flagged in the material table and which has not yet reported one.
-// Slots 18 and 19 scan with guarded do-while loops (retail's unrotated `jge exit; jmp top`
-// back edges), slot 20 with for loops (rotated `jl top`).
+// Posts a one-shot impact for the first wheel (driven wheels first, then any) or contact
+// whose surface material is flagged in the material table and which has not posted one.
+//! codegen: the scans are guarded do-while loops -> VEHICLE.md#updatecontacteffect
 void Vehicle::UpdateContactEffect(SoultreeAttachment* attachment)
 {
     VehicleImpactEvent* ev = (VehicleImpactEvent*)attachment;
@@ -1922,8 +1817,10 @@ void Vehicle::UpdateContactEffect(SoultreeAttachment* attachment)
     } while (++i < collisionPointCount);
 }
 
-// Slide/scrape impact: like slot 18 but posts a clamped scrape vector (wheel normal-ish frame
-// scaled by the wheel's 0x290 gain and dt) into the sink's +0x74 vector.
+// The slide effect, posted like the impact; a driven wheel also posts a clamped scrape
+// vector (from its tangent frame, scaled by driveDistance / dt) into the sink's
+// scrapeVector.
+//! codegen: the scans are guarded do-while loops -> VEHICLE.md#updatecontacteffect
 void Vehicle::UpdateSlideEffect(SoultreeAttachment* attachment)
 {
     VehicleImpactEvent* ev = (VehicleImpactEvent*)attachment;
@@ -1964,8 +1861,9 @@ void Vehicle::UpdateSlideEffect(SoultreeAttachment* attachment)
     } while (++i < wheelCount);
 }
 
-// Second scrape channel: like slot 19 (sink at event+0x0c, no per-material table gate) but posts a clamped scrape vector (wheel normal-ish frame
-// scaled by the wheel's 0x290 gain and dt) into the sink's +0x74 vector.
+// The scrape effect: as the slide effect, without the material gate and into the scrape
+// sink.
+//! codegen: the scans are for loops -> VEHICLE.md#updatecontacteffect
 void Vehicle::UpdateScrapeEffect(SoultreeAttachment* attachment)
 {
     VehicleImpactEvent* ev = (VehicleImpactEvent*)attachment;
@@ -2034,9 +1932,7 @@ void Vehicle::ComputeSteerRate(float steerAxis, float maxAngle, int steps)
 
 float Vehicle::ComputeSlideAngle(float threshold) { return 0.0f; }
 
-// Slots 65 and 91 do nothing here (Bike overrides both). The linker folded them
-// (/OPT:ICF) into the shared empty stubs 0x00464e80 (`ret 4`) and 0x00464e90 (`ret`),
-// so their places in this unit are not known.
+// The bike's launch and air control; a plain vehicle has neither.
 void Vehicle::ApplyLaunchImpulse(float) {}
 void Vehicle::ApplyAirControl() {}
 
@@ -2045,9 +1941,8 @@ int Vehicle::ClassifyGroundContact(float slideAngle)
     return anyWheelInContact && crashState == 0;
 }
 
-// Tier 3 reading: re-seats the collision object (0x00435fb0 before and after), removes the
-// contact offset from the position when one is recorded (a crash that starts there leaves
-// one remaining sub-step), then runs slot 27 when wreckPending is set and clears it.
+// Re-places the collision object and queries it; a contact backs the position out of it
+// (a crash that starts there leaves one sub-step). Then a pending wreck starts.
 int Vehicle::ResolveSubstepCollisions(int steps)
 {
     collisionObject->UpdatePlacement();
@@ -2069,7 +1964,7 @@ int Vehicle::ResolveSubstepCollisions(int steps)
     return steps;
 }
 
-// Both helpers load y, x, z first and sum z*z + (x*x + y*y), as retail's x87 sequence shows.
+//! codegen: y, x and z read first, and z*z + (x*x + y*y) -> VEHICLE.md#rotatebyangularvelocity
 static inline float VehSqLength(const Vec3& v)
 {
     float y = v.y, x = v.x, z = v.z;
@@ -2086,9 +1981,9 @@ static inline float VehMagnitude(const Vec3& v)
     return 1.0f / FastInvSqrt(sq);
 }
 
-// Tier 3 reading: turns the scene node about rotationPivot by |angularVelocity| * stepTime,
-// around the angular velocity's direction (kept in scratchVector), when that angle is finite
-// and at least 1e-4.
+// Turns the scene node about rotationPivot by |angularVelocity| * stepTime, around the
+// angular velocity's direction (kept in scratchVector), when that angle is finite and at
+// least 1e-4.
 void Vehicle::RotateByAngularVelocity()
 {
     float angle = VehMagnitude(angularVelocity) * stepTime;
@@ -2107,19 +2002,15 @@ void Vehicle::RotateByAngularVelocity()
     }
 }
 
-// ---- wave 3: non-virtual helpers ----
-
-// 0x00478fe0 (folded with other `xor eax, eax; ret` bodies, so its place here is not
-// known): the base vehicle never reports a crash of its own.
+// A plain vehicle never reports a crash of its own.
 int Vehicle::DetectCrash()
 {
     return 0;
 }
 
-// 0x0052a830 (GameObject slot 10 via the vtordisp thunk 0x0052b690): when the current
-// motion is finished (slot 42) motionActive is cleared and motionCompleted set, then the per-frame step
-// (slot 49) runs and GameObject's own slot 10 is called directly, bypassing
-// SoultreePhysicsCharacter's version (0x00504210).
+// When the current motion is finished, motionActive is cleared and motionCompleted set;
+// then the frame's simulation runs and GameObject's Tick is called directly, skipping the
+// physics character's.
 int Vehicle::Tick(float dt)
 {
     if (CheckMotionComplete()) {
@@ -2130,15 +2021,14 @@ int Vehicle::Tick(float dt)
     return GameObject::Tick(dt);
 }
 
-// Vec3 operators as a view over Vec3 (stand-in for common/Math3D.h).
+// Member-wise Vec3 operators for AdvancePosition.
 struct VehVecOps : Vec3
 {
     Vec3 operator*(float s) const { Vec3 r; r.x = x * s; r.y = y * s; r.z = z * s; return r; }
     Vec3 operator-(const Vec3& o) const { Vec3 r; r.x = x - o.x; r.y = y - o.y; r.z = z - o.z; return r; }
 };
 
-// Provisional: position += dt * (3*v - v_prev) / 2   (2-step Adams-Bashforth style advance:
-// v = velocity, v_prev = prevVelocity, advancing position).
+// A second-order Adams-Bashforth step: position += dt * (3 * velocity - prevVelocity) / 2.
 void Vehicle::AdvancePosition()
 {
     Vec3 tripled = ((VehVecOps&)velocity) * 3.0f;
@@ -2151,33 +2041,25 @@ void Vehicle::AdvancePosition()
     position.z += displacement.z;
 }
 
-// ---- slot 49: per-frame vehicle step ----
-// Slot 49 is the per-frame step of the vehicle (tier 3 phase names, from the slot calls):
-//   A. setup      - slot 9 fixed-timestep accumulator gives the substep count; slots 30/64/60/65
-//                   refresh per-frame inputs; an initial contact query (VehContactsA) when more
-//                   than one substep is pending.
-//   B. per substep, in order:
-//        1. input/state  - decay the speed-state timer, poll slots 80-82 (input flags), and
-//                          the spawnProtectTimer countdown (slot 50 clears it);
-//        2. ground query - contact query, then slots 8/6/7 (position sample, drag, weighting
-//                          of contact reactions) and slots 71/72/86 (support normal, wheel loads);
-//        3. dynamics     - slots 13/14 (force/torque accumulation), Methods 00527A20/005293E0/
-//                          00529450/00529C20 (wheel forces), VehSmooth (exponential smoothers);
-//        4. integrate    - slots 26/48/85/87-95 (integration, lean/pose), write the position
-//                          back into the transform node, slot 28 advances the substep counter;
-//        5. bookkeeping  - slot 34, basis block refresh, previous velocity, slot 29.
-//   C. epilogue   - slot 21 attachments refresh, final smoothers.
-// Runs the substep loop of the vehicle simulation (tier 3 names). Each pass: pulls the substep
-// count, updates the smoothed speed/lean state, gathers contact reactions, integrates the
-// frame transform from the wheels/contacts, and refreshes the cached basis block.
-// Exponential smoother (tier 3 reading): x += (target - x) * a with a = min(dt, tau) / tau,
-// where tau is timeConstant, a is blendFactor and x is smoothedValue.
+// Exponential smoothing: x += (target - x) * a with a = min(dt, tau) / tau, where tau is
+// timeConstant, a is blendFactor and x is smoothedValue.
 static inline float VehSmooth(VehicleSmoother* s, float target, float dt)
 {
     s->blendFactor = VehMinF(dt, s->timeConstant) / s->timeConstant;
     return s->smoothedValue = (target - s->smoothedValue) * s->blendFactor + s->smoothedValue;
 }
 
+// One frame of the vehicle. ComputeFrameSteps turns the frame time into fixed sub-steps;
+// the controls, the steering rate and the launch impulse are updated once, and the
+// contacts are queried ahead when more than one step is due. Each step feeds the brake,
+// reverse, clutch and throttle requests to the engine and handles a pending respawn;
+// places the wheels, counts the spawn protection down and queries the contacts; spreads
+// the weight, finds the ground normal and the wheel drive and answers a contact with an
+// impulse; adds the wheel drive, friction and shock forces and integrates; then moves,
+// turns and leans the body, resolves the step's collisions and keeps the body axes and the
+// velocity for the next step. The attachments' effects and the smoothed forward
+// acceleration come last.
+//! nonmatching -> VEHICLE.md#simulateframe
 void Vehicle::SimulateFrame(float frame)
 {
     int steps;
@@ -2206,7 +2088,7 @@ void Vehicle::SimulateFrame(float frame)
     if (steps > 0) do {
         engineState->TickShiftTimer(stepTime);
         Vec3 worldTorque = kVec3Zero;
-        Vec3 mergedNormal;  // VehContactsB's merged normal (loop scope, as in RunSteps)
+        Vec3 mergedNormal;  // VehContactsB's merged normal
         if (crashState == 0) {
             if (UpdateWheelRampLevels())
                 engineState->driveCut = 1;
@@ -2414,7 +2296,7 @@ int Vehicle::CheckMotionComplete()
     return crashState == 0 && motionIndex >= 0 && motionActive;
 }
 
-// Clears contactActive (+0xa4) on every contact that has an owner node, then resets state.
+// Clears contactActive on every contact that has an owner node, then the crash state.
 void Vehicle::ClearCrashState()
 {
     for (int i = 0; i < collisionPointCount; i++) {
@@ -2427,15 +2309,15 @@ void Vehicle::ClearCrashState()
     prevCrashState = 0;
 }
 
-// Tier 3 reading: sums the +0x230 vectors of the wheels without the +0x1c0 flag, normalises
-// the sum when more than one wheel contributed (zero stays zero) and returns |sum . savedForward|;
-// 1.0 when no wheel contributed.
-// z*z + (x*x + y*y) through a reference: the grouping and the helper give retail's x87 order.
+//! codegen: z*z + (x*x + y*y) through a reference -> VEHICLE.md#computewheelforwardalignment
 static inline float VehLenSqZ(const Vec3& v)
 {
     return v.z * v.z + (v.x * v.x + v.y * v.y);
 }
 
+// The roll directions of the unsteered wheels, summed and normalised when more than one
+// contributed (a zero sum stays zero), against savedForward: |sum . savedForward|, or 1.0
+// with no such wheel.
 float Vehicle::ComputeWheelForwardAlignment()
 {
     Vec3 sum = kVec3Zero;

@@ -890,8 +890,8 @@ Tire unit's exact targets (promoted from `samples/physics/tire/`):
   are; removing one statement after that position (an int, byte or float store, or a
   whole Vec3 copy, each counts one) moves the pick one statement down, and removing one
   between the copy and the pair does not. Vehicle's constructor `0x005257a0` (734/745)
-  does not follow that rule: its pair lands in the copy from 66 positions (status
-  comment in Vehicle.cpp). Measure before relying on the count: move the pair, or drop a
+  does not follow that rule: its pair lands in the copy from 66 positions
+  ([VEHICLE.md](VEHICLE.md#constructor)). Measure before relying on the count: move the pair, or drop a
   late statement, and see which two stores sit inside the copy. `0x0048d780` rounds
   with the inline-asm `fistp` helper `FloatToIntFistp` ([INLINE_ASM_FLOATTOINT](INLINE_ASM_FLOATTOINT.md)) and is compiled from its sample.
   Exact as well: GameObject slot 10 `0x004977a0`
