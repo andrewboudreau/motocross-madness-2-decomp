@@ -93,7 +93,7 @@ void ReadIniString(const char* section, const char* key, const char* defaultValu
     char path[260];
 
     if (!strstr(file, "\\")) {
-        GetCurrentDirectoryA(260, directory);
+        GetCurrentDirectoryA(MAX_PATH, directory);
         sprintf(path, "%s\\%s", directory, file);
     } else {
         strcpy(path, file);
@@ -108,7 +108,7 @@ int ReadIniInt(const char* section, const char* key, int defaultValue,
     char path[260];
 
     if (!strstr(file, "\\")) {
-        GetCurrentDirectoryA(260, directory);
+        GetCurrentDirectoryA(MAX_PATH, directory);
         sprintf(path, "%s\\%s", directory, file);
     } else {
         strcpy(path, file);
@@ -123,7 +123,7 @@ void WriteIniString(const char* section, const char* key, const char* value,
     char path[260];
 
     if (!strstr(file, "\\")) {
-        GetCurrentDirectoryA(260, directory);
+        GetCurrentDirectoryA(MAX_PATH, directory);
         sprintf(path, "%s\\%s", directory, file);
     } else {
         strcpy(path, file);
