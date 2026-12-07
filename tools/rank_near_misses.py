@@ -18,10 +18,12 @@ This tool recompiles each row's candidate(s) with the calibrated profile
   compared through the object's closest function of similar size (reported
   with `by_marker`). When several candidates exist, the one with the fewest
   differing instructions is reported.
-- The retail extent comes from the targets.json entry, else from
-  analysis/function_manifest.json when present, else it runs to the next
-  known function start (any bound or targeted VA), cut at a jump table the
-  function indexes and stripped of trailing nop/int3 padding.
+- The retail extent is the census's (the registry's measured size) and the
+  retail body is the census's (tools/linked_accuracy.py's body(): cut at its
+  first table, trailing padding stripped). A row without one takes the
+  targets.json entry's extent, else analysis/function_manifest.json's, else
+  it runs to the next known function start (any bound or targeted VA), cut at
+  a jump table the function indexes and stripped of trailing nop/int3 padding.
 - Relocated fields are masked on both sides (the candidate's relocation bytes
   are replaced by a sentinel address; any 6+ hex-digit value is an address),
   direct call and jump targets are masked, indirect calls keep their slot.
@@ -31,10 +33,14 @@ This tool recompiles each row's candidate(s) with the calibrated profile
 Per row the report gives the differing instructions and hunks of the aligned
 diff (frame displacements and registers kept), the same count with frame
 displacements masked, with registers masked, and with both, the mnemonic-only
-count, candidate and retail sizes, instruction counts and frame sizes, and a
-kind: identical (equal once relocations are masked), frame-only, reg-only,
-frame+reg, or structural. "register only" means equal once general register
-names are masked; this is a proxy for a renaming, not a proof of one.
+count, candidate and retail sizes, instruction counts and frame sizes (compare()),
+and the kind, calls and misreads of shape() below, as the strict census takes
+them: the candidate's direct calls name symbols, which its bindings (or a
+targets.json `candidate_symbol_contains`) map to retail VAs, and its own jump
+tables give its case labels. A row's kind is so the registry's measured kind
+unless the candidate's code is not what the census measured (a source changed
+since, or another candidate than the build links); the Markdown then names the
+census's kind beside it.
 
 Frame displacements are those off esp, and off ebp only in a body that sets up
 an ebp frame (`mov ebp, esp` in its prologue): elsewhere VC6 allocates ebp as
@@ -95,7 +101,8 @@ def add_registry_option(ap: argparse.ArgumentParser) -> None:
 
 def registry_rows(path: str | Path = REGISTRY, root: Path = ROOT) -> list[dict]:
     """One row per nonexact row of the function registry, by VA: tu (the unit), va, score (the
-    strict census score) and lane (`?` when the registry gives the unit none)."""
+    strict census score), lane (`?` when the registry gives the unit none), size (the census's
+    retail extent) and census_kind (the kind of its measured shape)."""
     from tools.function_registry import RegistryError, near_miss_rows
     path = Path(path)
     if path.suffix.lower() == '.md':
@@ -105,7 +112,8 @@ def registry_rows(path: str | Path = REGISTRY, root: Path = ROOT) -> list[dict]:
         rows = near_miss_rows(root, path if path.is_absolute() else root / path)
     except RegistryError as exc:
         raise SystemExit(f'error: {exc}') from None
-    return [dict(tu=r['unit'] or '?', va=r['va'], score='%.3f' % r['score'], lane=r['lane'] or '?') for r in rows]
+    return [dict(tu=r['unit'] or '?', va=r['va'], score='%.3f' % r['score'], lane=r['lane'] or '?', size=r['size'],
+                 census_kind=(r['shape'] or {}).get('kind')) for r in rows]
 
 
 def lane_for(tu: str) -> str:
@@ -1089,20 +1097,32 @@ def function_symbols(obj_path: Path) -> list:
     return out
 
 
+def _own_tables(o, sym, raw: bytes, rel: list) -> dict[int, int]:
+    """The section offsets of a function's own jump tables, by the address of the jump through
+    each: where the relocation inside its `jmp [reg*4 + table]` points in the function's section."""
+    from tools.frame_layout import disassemble
+    base = sym.value
+    out = {}
+    for x in disassemble(raw, base):
+        if x.mnemonic != 'jmp' or '*4' not in x.op_str:
+            continue
+        for r in rel:
+            target = o.symbol_by_index.get(r.symbol_index)
+            if target is not None and target.section_number == sym.section_number and \
+                    x.address <= r.virtual_address < x.address + x.size:
+                at = r.virtual_address - base
+                out[x.address] = target.value + int.from_bytes(raw[at:at + 4], 'little')
+    return out
+
+
 def symbol_insns(o, sym):
     from tools.frame_layout import disassemble
     raw, _, rel = o.symbol_extent(sym)
     base = sym.value
-    jumps = [x for x in disassemble(raw, base) if x.mnemonic == 'jmp' and '*4' in x.op_str]
     cut = len(raw)
-    for r in rel:                       # cut the candidate's own jump tables, as for retail
-        target = o.symbol_by_index.get(r.symbol_index)
-        if target is None or target.section_number != sym.section_number:
-            continue
-        if any(x.address <= r.virtual_address < x.address + x.size for x in jumps):
-            off = target.value + int.from_bytes(raw[r.virtual_address - base:r.virtual_address - base + 4], 'little')
-            if base < off < base + cut:
-                cut = off - base
+    for off in _own_tables(o, sym, raw, rel).values():     # cut the candidate's own jump tables, as for retail
+        if base < off < base + cut:
+            cut = off - base
     raw = raw[:cut]
     rel = [r for r in rel if r.virtual_address - base < cut]
     code = bytearray(raw)
@@ -1114,6 +1134,90 @@ def symbol_insns(o, sym):
         if r.type in (0x0006, 0x0007) and 0 <= off <= len(code) - 4:      # DIR32 / DIR32NB
             code[off:off + 4] = SENTINEL.to_bytes(4, 'little')
     return disassemble(bytes(code), base), len(raw)
+
+
+def symbol_body(o, sym) -> dict:
+    """A function of an object as shape() compares it with retail's: `insns` and `size` as
+    symbol_insns() gives them, `calls` the symbols its direct calls name, in order (a call no
+    relocation names keeps its target), and `tables` the case labels of each jump through a table,
+    by the jump's address, as tools/linked_accuracy.py's jump_tables() reads retail's: the table's
+    entries while they are relocated addresses of the function's code, up to the next table."""
+    insns, size = symbol_insns(o, sym)
+    raw, _, rel = o.symbol_extent(sym)
+    base = sym.value
+    try:                                # a table can lie past the extent the symbol declares
+        sec = o.section(sym.section_number)
+        data, start = o.data[sec.raw_ptr:sec.raw_ptr + sec.raw_size], 0
+        relocs = [r for r in o.relocations if r.section_number == sec.index]
+    except AttributeError:              # an object that gives the symbol's extent only
+        data, start, relocs = raw, base, rel
+    at = {r.virtual_address: r for r in relocs}
+
+    def named(x, types):
+        r = at.get(x)
+        return o.symbol_by_index.get(r.symbol_index) if r is not None and r.type in types else None
+
+    calls = []
+    for x in insns:
+        if x.mnemonic == 'call' and x.op_str.startswith('0x'):
+            target = named(x.address + 1, (0x0014,))                       # REL32
+            calls.append(target.name if target is not None else x.op_str)
+    own = _own_tables(o, sym, raw, rel)
+    tables = {}
+    for jump, table in own.items():
+        stop = min([t for t in own.values() if t > table] + [table + 4 * 1024])
+        labels = []
+        for entry in range(table, stop, 4):
+            target = named(entry, (0x0006, 0x0007))                         # DIR32 / DIR32NB
+            if target is None or target.section_number != sym.section_number or entry - start + 4 > len(data):
+                break
+            label = target.value + int.from_bytes(data[entry - start:entry - start + 4], 'little')
+            if not base <= label < base + size:
+                break
+            labels.append(label)
+        tables[jump] = labels
+    return {'insns': insns, 'size': size, 'calls': calls, 'tables': tables}
+
+
+def candidate_body(obj_path: Path, symbol: str, exact: bool) -> dict | None:
+    """symbol_body() of the symbol candidate_insns() picks."""
+    from mcm2tool.coff import CoffObject
+    o = CoffObject(obj_path)
+    syms = [s for s in o.symbols if s.section_number > 0 and s.name == symbol]
+    if not syms and not exact and symbol:
+        syms = [s for s in o.symbols if s.section_number > 0 and symbol in s.name and not s.name.startswith('$')]
+    return symbol_body(o, syms[0]) if syms else None
+
+
+def measure(body: dict, retail, retail_tables: dict, same_calls: bool) -> dict:
+    """compare()'s counts of a candidate body (symbol_body()) against retail's, with the kind, calls
+    and misreads of shape() as the strict census takes them, so that this ranking and the registry's
+    measured shape name one kind; `same_calls` says whether the body calls retail's functions in
+    retail's order (tools/linked_accuracy.py's same_calls())."""
+    got = shape(body['insns'], retail, same_calls, (body['tables'], retail_tables))
+    return dict(compare(body['insns'], retail), kind=got['kind'], calls=got['calls'], misreads=got['misreads'])
+
+
+def retail_of(bindings: dict[str, set[int]], root: Path = ROOT):
+    """A candidate's call target, a symbol, -> the retail VAs it stands for: its bindings, else the
+    VA of the one targets.json entry whose `candidate_symbol_contains` it contains (as
+    tools/linked_accuracy.py's target_symbols() binds such entries in a linked build)."""
+    contains = []
+    for path in sorted(p for base in ('samples', 'src') for p in (root / base).rglob('targets.json')):
+        try:
+            data = json.loads(path.read_text(encoding='utf-8'))
+        except ValueError:
+            continue
+        for t in data if isinstance(data, list) else []:
+            if isinstance(t, dict) and t.get('candidate_symbol_contains') and t.get('target_va'):
+                contains.append((t['candidate_symbol_contains'], int(t['target_va'], 16)))
+
+    def to_retail(name: str) -> set[int]:
+        if bindings.get(name):
+            return bindings[name]
+        hits = {va for sub, va in contains if sub in name}
+        return hits if len(hits) == 1 else set()
+    return to_retail
 
 
 def main(argv=None) -> int:
@@ -1134,7 +1238,8 @@ def main(argv=None) -> int:
         ap.error('--vc6-root (or VC6_ROOT) is required')
     sys.path.insert(0, str(ROOT))
     from mcm2tool.pe import PEImage
-    from tools.frame_layout import disassemble
+    from tools import linked_accuracy as la        # it imports this module, so not at the top
+    from tools.audit_game_vtables import load_bindings
 
     rows = registry_rows(a.registry)
     if a.lane:
@@ -1156,10 +1261,14 @@ def main(argv=None) -> int:
         errors = dict(zip(cpps, pool.map(lambda c: compile_one(ROOT, a.vc6_root, c, objs[c]), cpps)))
     pe = PEImage(str(ROOT / a.exe) if not os.path.isabs(a.exe) else a.exe)
     starts = sorted(set(by_va) | set(sizes) | set(manifest) | {r['va'] for r in rows})
+    to_retail = retail_of(load_bindings(ROOT))
     out = []
     for r in rows:
-        size = sizes.get(r['va']) or manifest.get(r['va']) or retail_extent(pe, r['va'], starts)
+        # the census's extent and body, so that shape() measures what the registry's shape measured
+        size = r.get('size') or sizes.get(r['va']) or manifest.get(r['va']) or retail_extent(pe, r['va'], starts)
         r['retail_size'] = size
+        retail = la.body(pe, r['va'], size)
+        retail_tables, retail_calls = la.jump_tables(pe, retail), la.call_targets(retail)
         best, tried = None, []
         for cpp, sym, exact in by_va.get(r['va'], []):
             cpp = cpp.resolve()
@@ -1167,7 +1276,6 @@ def main(argv=None) -> int:
             if errors.get(cpp):
                 tried.append(dict(source=src, symbol=sym, error=errors[cpp]))
                 continue
-            retail = disassemble(pe.bytes_at_va(r['va'], size), r['va'])
             if sym is None:
                 # `// 0xVA` marker without a binding: the object's closest function
                 if best is not None:
@@ -1175,23 +1283,24 @@ def main(argv=None) -> int:
                 pool = []
                 for o, s in function_symbols(objs[cpp]):
                     try:
-                        pool.append((s.name, symbol_insns(o, s)))
+                        pool.append((s.name, symbol_body(o, s)))
                     except Exception:
                         continue
-                pool = [p for p in pool if abs(p[1][1] - size) <= max(16, size // 4)]
+                pool = [p for p in pool if abs(p[1]['size'] - size) <= max(16, size // 4)]
                 if not pool:
                     tried.append(dict(source=src, symbol=None, error='no marker candidate'))
                     continue
-                scored = [(compare(c, retail), name, c_size) for name, (c, c_size) in pool]
+                scored = [(measure(body, retail, retail_tables, la.same_calls(body['calls'], retail_calls, to_retail)),
+                           name, body['size']) for name, body in pool]
                 cm, name, cand_size = min(scored, key=lambda t: t[0]['diffs'])
                 m = dict(source=src, symbol=name, cand_size=cand_size, by_marker=True, **cm)
             else:
-                got = candidate_insns(objs[cpp], sym, exact)
+                got = candidate_body(objs[cpp], sym, exact)
                 if got is None:
                     tried.append(dict(source=src, symbol=sym, error='symbol not in object'))
                     continue
-                cand, cand_size = got
-                m = dict(source=src, symbol=sym, cand_size=cand_size, **compare(cand, retail))
+                m = dict(source=src, symbol=sym, cand_size=got['size'],
+                         **measure(got, retail, retail_tables, la.same_calls(got['calls'], retail_calls, to_retail)))
             tried.append(dict(source=src, symbol=m['symbol'], diffs=m['diffs']))
             if best is None or m['diffs'] < best['diffs']:
                 best = m
@@ -1211,23 +1320,29 @@ def main(argv=None) -> int:
     return 0
 
 
-REGISTER_KINDS = ('reg-only', 'frame+reg')
-
-
 def sort_key(r: dict):
     return (r.get('diffs') is None, r.get('diffs') or 0, r.get('hunks') or 0, r['va'])
+
+
+def kind_cell(r: dict) -> str:
+    """A row's kind, with the census's where the registry measured another (a source changed since
+    the census, or a candidate that is not what the build links)."""
+    census = r.get('census_kind')
+    return r['kind'] if census in (None, r['kind']) else '%s (census: %s)' % (r['kind'], census)
 
 
 def render_md(rows: list[dict], top: int) -> str:
     lines = ['# Near misses ranked by differing instructions', '',
              'Aligned instruction diff against retail, relocations masked (tools/rank_near_misses.py).',
              'diffs/hunks keep frame displacements and registers; F, R and FR mask frame, registers, both;',
-             'M compares mnemonics only. Frames are the prologue `sub esp`.', '']
+             'M compares mnemonics only. Frames are the prologue `sub esp`. The kind is shape() as the strict',
+             'census measures it (R-shaped: identical, frame-only, reg-only, frame+reg, scheduling, spill;',
+             'ranked `(R)`), with the registry\'s measured kind where it differs.', '']
     lanes = sorted({r['lane'] for r in rows})
-    lines += ['| lane | rows | register-only | identical | unmeasured |', '|---|---|---|---|---|']
+    lines += ['| lane | rows | R-shaped | identical | unmeasured |', '|---|---|---|---|---|']
     for ln in lanes:
         lr = [r for r in rows if r['lane'] == ln]
-        lines.append('| %s | %d | %d | %d | %d |' % (ln, len(lr), sum(r['kind'] in REGISTER_KINDS for r in lr),
+        lines.append('| %s | %d | %d | %d | %d |' % (ln, len(lr), sum(r['kind'] in R_KINDS for r in lr),
                                                     sum(r['kind'] == 'identical' for r in lr),
                                                     sum(r['kind'] == 'unmeasured' for r in lr)))
     for ln in lanes:
@@ -1241,9 +1356,9 @@ def render_md(rows: list[dict], top: int) -> str:
                 lines.append('| - | %s | `0x%08x` | unmeasured | | | | | | | | | | %s |' % (r['tu'], r['va'], r['score']))
                 continue
             k += 1
-            rank = str(k) if r['kind'] not in REGISTER_KINDS else '(reg)'
+            rank = str(k) if r['kind'] not in R_KINDS else '(R)'
             lines.append('| %s | %s | `0x%08x` | %s | %d | %d | %d | %d | %d | %d | %d/%d | %d/%d | 0x%x/0x%x | %s |' % (
-                rank, r['tu'], r['va'], r['kind'], r['diffs'], r['hunks'], r['diffs_frame_masked'],
+                rank, r['tu'], r['va'], kind_cell(r), r['diffs'], r['hunks'], r['diffs_frame_masked'],
                 r['diffs_reg_masked'], r['diffs_frame_reg_masked'], r['mnemonic_diffs'], r['cand_size'],
                 r['retail_size'] or 0, r['cand_insns'], r['retail_insns'], r['cand_frame'], r['retail_frame'], r['score']))
     return '\n'.join(lines) + '\n'

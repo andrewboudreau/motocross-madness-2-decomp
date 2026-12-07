@@ -431,13 +431,15 @@ def lane_of(data: dict, unit: str | None) -> str | None:
 
 
 def near_miss_rows(root: Path = ROOT, path: Path | None = None) -> list[dict]:
-    """The nonexact rows as the ranking tools read them: VA, unit, lane, score, size, symbol, object."""
+    """The nonexact rows as the ranking tools read them: VA, unit, lane, score, size, symbol, object
+    and the census's shape."""
     data = load(root, path)
     rows = []
     for va, row in measured_rows(data):
         m = row['measured']
         rows.append({'va': va, 'unit': row.get('unit'), 'lane': lane_of(data, row.get('unit')),
-                     'score': m['score'], 'size': m['size'], 'symbol': m['symbol'], 'object': m['object']})
+                     'score': m['score'], 'size': m['size'], 'symbol': m['symbol'], 'object': m['object'],
+                     'shape': m['shape']})
     return rows
 
 

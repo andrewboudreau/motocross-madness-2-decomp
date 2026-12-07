@@ -7,8 +7,10 @@ from pathlib import Path
 
 from tools.frame_layout import Insn
 from mcm2tool.coff import CoffRelocation, CoffSymbol
-from tools.rank_near_misses import (add_registry_option, blocks, compare, diff_counts, frame_size, is_spill, lane_for,
-                                    norm, registry_rows, reload_skips, retail_extent, shape, symbol_insns)
+from tools.frame_layout import disassemble
+from tools.rank_near_misses import (add_registry_option, blocks, compare, diff_counts, frame_size, is_spill, kind_cell,
+                                    lane_for, measure, norm, registry_rows, reload_skips, retail_extent, shape,
+                                    symbol_body, symbol_insns)
 
 
 def insns(*lines):
@@ -58,8 +60,10 @@ class RankNearMissesTests(unittest.TestCase):
                                         'lanes': {'src/krusty2/ResourceManager.cpp': 'render'},
                                         'functions': functions}), encoding='utf-8')
             self.assertEqual(registry_rows(path), [
-                dict(tu='src/krusty2/Other.cpp', va=0x401000, score='0.761', lane='?'),
-                dict(tu='src/krusty2/ResourceManager.cpp', va=0x4e9030, score='0.761', lane='render')])
+                dict(tu='src/krusty2/Other.cpp', va=0x401000, score='0.761', lane='?', size=802,
+                     census_kind='structural'),
+                dict(tu='src/krusty2/ResourceManager.cpp', va=0x4e9030, score='0.761', lane='render', size=802,
+                     census_kind='structural')])
             with self.assertRaises(SystemExit):     # the near-miss index is no longer read
                 registry_rows(Path(tmp) / 'NEAR_MISS_INDEX.md')
 
@@ -136,6 +140,30 @@ class RankNearMissesTests(unittest.TestCase):
         got, size = symbol_insns(FakeObject(code, relocs, [func, seh, glob]), func)
         self.assertEqual(size, len(code))
         self.assertEqual(norm(got), ['mov eax, dword ptr fs:[0]', 'mov eax, dword ptr [G]', 'ret '])
+
+    # cmp eax, 1; ja default; jmp [eax*4 + table]; call ?g@@YAXXZ; ret; default: xor eax, eax; ret; padding;
+    # the table (cases at 0xc and 0x12)
+    SWITCH = bytes.fromhex('83f801' '770d' 'ff248518000000' 'e800000000' 'c3' '33c0' 'c3' '909090' '0c000000' '12000000')
+
+    def test_symbol_body_names_calls_and_reads_its_tables(self):
+        func, callee = symbol(0, '?f@@YAHH@Z', 1), symbol(1, '?g@@YAXXZ', 0)
+        relocs = [CoffRelocation(1, 8, 0, 6), CoffRelocation(1, 13, 1, 0x14),
+                  CoffRelocation(1, 24, 0, 6), CoffRelocation(1, 28, 0, 6)]
+        body = symbol_body(FakeObject(self.SWITCH, relocs, [func, callee]), func)
+        self.assertEqual((body['size'], body['calls'], body['tables']), (24, ['?g@@YAXXZ'], {5: [0xc, 0x12]}))
+        # retail's copy at 0x401000, its table at 0x401018 and its callee at 0x402000
+        retail = disassemble(self.SWITCH[:5] + bytes.fromhex('ff248518104000' 'e8ef0f0000') + self.SWITCH[17:24],
+                             0x401000)
+        tables = {0x401005: [0x40100c, 0x401012]}
+        self.assertEqual(measure(body, retail, tables, True)['kind'], 'identical')
+        # the census's kinds: no R shape calls other functions
+        got = measure(body, retail, tables, False)
+        self.assertEqual((got['kind'], got['calls'], got['diffs']), ('structural', False, 0))
+
+    def test_a_kind_the_census_did_not_measure_names_the_census(self):
+        self.assertEqual(kind_cell({'kind': 'spill', 'census_kind': 'spill'}), 'spill')
+        self.assertEqual(kind_cell({'kind': 'spill', 'census_kind': 'structural'}), 'spill (census: structural)')
+        self.assertEqual(kind_cell({'kind': 'reg-only'}), 'reg-only')
 
 
 class ShapeTests(unittest.TestCase):
