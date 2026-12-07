@@ -83,7 +83,7 @@ int PCJoystickDevice::OpenDevice(const DIDeviceInstance* instance)
     range.headerSize = 0x10;
     range.how = DIPH_BYOFFSET;
     if (hasXAxis) {
-        range.object = 0;
+        range.object = DIJOFS_X;
         if (device->GetProperty(DIPROP_RANGE, &range) < 0)
             goto failed;
         axisMaximums[0] = (float)range.maximum;
@@ -91,7 +91,7 @@ int PCJoystickDevice::OpenDevice(const DIDeviceInstance* instance)
         deadZoneScales[0] = half / (half - half * 0.05f);
     }
     if (hasYAxis) {
-        range.object = 4;
+        range.object = DIJOFS_Y;
         if (device->GetProperty(DIPROP_RANGE, &range) < 0)
             goto failed;
         axisMaximums[1] = (float)range.maximum;
@@ -99,7 +99,7 @@ int PCJoystickDevice::OpenDevice(const DIDeviceInstance* instance)
         deadZoneScales[1] = half / (half - half * 0.05f);
     }
     if (hasZAxis) {
-        range.object = 8;
+        range.object = DIJOFS_Z;
         if (device->GetProperty(DIPROP_RANGE, &range) < 0)
             goto failed;
         axisMaximums[2] = (float)range.maximum;
@@ -107,7 +107,7 @@ int PCJoystickDevice::OpenDevice(const DIDeviceInstance* instance)
         deadZoneScales[2] = half / (half - half * 0.05f);
     }
     if (hasRxAxis) {
-        range.object = 12;
+        range.object = DIJOFS_RX;
         if (device->GetProperty(DIPROP_RANGE, &range) < 0)
             goto failed;
         axisMaximums[3] = (float)range.maximum;
@@ -115,7 +115,7 @@ int PCJoystickDevice::OpenDevice(const DIDeviceInstance* instance)
         deadZoneScales[3] = half / (half - half * 0.05f);
     }
     if (hasRyAxis) {
-        range.object = 16;
+        range.object = DIJOFS_RY;
         if (device->GetProperty(DIPROP_RANGE, &range) < 0)
             goto failed;
         axisMaximums[4] = (float)range.maximum;
@@ -123,7 +123,7 @@ int PCJoystickDevice::OpenDevice(const DIDeviceInstance* instance)
         deadZoneScales[4] = half / (half - half * 0.05f);
     }
     if (hasRzAxis) {
-        range.object = 20;
+        range.object = DIJOFS_RZ;
         if (device->GetProperty(DIPROP_RANGE, &range) < 0)
             goto failed;
         axisMaximums[5] = (float)range.maximum;
@@ -162,7 +162,7 @@ int __stdcall PCJoystickDevice::EnumAxisObjectsCallback(const DIDeviceObjectInst
         if (!memcmp(&object->guidType, &GUID_RzAxis, sizeof(Guid)))
             device->hasRzAxis = 1;
     }
-    return 1;
+    return DIENUM_CONTINUE;
 }
 
 // Like KeyboardDevice's RepeatKeys, with the axis below 16384
@@ -815,7 +815,7 @@ static int __stdcall EnumEffectsCallback(const DIEffectInfo* info, void* context
 {
     DIEffectInfo* effects = (DIEffectInfo*)context;
     if (!effects)
-        return 0;
+        return DIENUM_STOP;
     effects[s_UnknownEffectCount] = *info;
     char typeName[260];
     GetForceFeedbackEffectName(effects[s_UnknownEffectCount].guid, typeName);
@@ -918,7 +918,7 @@ int PCKeyboardDevice::IsButtonDown(int key, int modifier, InputButtonState* entr
 }
 
 // Reads the keyboard. A lost device is re-acquired; NumLock
-// (0x45) is taken from the immediate state, every other key from the
+// (DIK_NUMLOCK) is taken from the immediate state, every other key from the
 // buffered events, which are queued on the ControlInterface. Then the key
 // repeat runs for the six lists and the modifiers are refreshed.
 int PCKeyboardDevice::Update(int value)
@@ -929,7 +929,7 @@ int PCKeyboardDevice::Update(int value)
     if (!device)
         return 0;
     RefreshModifierState();
-    count = -1;
+    count = INFINITE;
     long result = device->GetDeviceState(sizeof(keys), keys);
     if (result < 0) {
         if (result == DIERR_INPUTLOST) {
@@ -1130,9 +1130,9 @@ int PCMouseDevice::IsControlDown(int control, int modifier, InputButtonState* en
     return IsButtonDown(control, modifier, entry);
 }
 
-// Reads the buffered button events (offsets 12-15, re-acquiring
-// a lost device) and queues them on the ControlInterface, then reads the
-// mouse state into movement and feeds x and y to the bindings.
+// Reads the buffered button events (DIMOFS_BUTTON0 to DIMOFS_BUTTON3,
+// re-acquiring a lost device) and queues them on the ControlInterface, then
+// reads the mouse state into movement and feeds x and y to the bindings.
 int PCMouseDevice::Update(int value)
 {
     DIDeviceObjectData events[16];
@@ -1140,7 +1140,7 @@ int PCMouseDevice::Update(int value)
     int i;
     if (!device)
         return 0;
-    count = -1;
+    count = INFINITE;
     long result;
     result = device->GetDeviceData(sizeof(DIDeviceObjectData), 0, &count, DIGDD_PEEK);
     if (result == DIERR_INPUTLOST || result == DIERR_NOTACQUIRED) {
@@ -1157,16 +1157,16 @@ int PCMouseDevice::Update(int value)
     for (i = 0; i < count; i++) {
         int button;
         switch (events[i].offset) {
-        case 12:
+        case DIMOFS_BUTTON0:
             button = 0;
             break;
-        case 13:
+        case DIMOFS_BUTTON1:
             button = 1;
             break;
-        case 14:
+        case DIMOFS_BUTTON2:
             button = 2;
             break;
-        case 15:
+        case DIMOFS_BUTTON3:
             button = 3;
             break;
         default:
