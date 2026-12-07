@@ -1,3 +1,8 @@
+// DialogProc.h
+//
+// What the dialog procedures share: the event a dialog's procedure receives,
+// the bike-class garage loader, the menus' button handlers and the message
+// boxes.
 #ifndef DIALOG_PROC_H
 #define DIALOG_PROC_H
 
@@ -5,12 +10,8 @@
 #include "GUIManager.h"
 #include "UIDialog.h"
 
-// Declarations shared by the dialog procedure files (InGameProcs.cpp,
-// NetProcs.cpp). A dialog's message procedure is its vtable slot 29 (ret 4,
-// one argument). Names are provisional.
-
-// The message a dialog procedure receives. Kind 9 is a notification whose
-// code is +0x00 (UIDialog::NotifyParent).
+// The event a dialog's procedure receives. Kind 9 is a notification from a
+// child dialog (UIDialog::NotifyParent), with its code in `code`.
 struct DialogEvent {
     int code;                                 // notification code
     const char* controlName;                  // the control a command comes from
@@ -18,24 +19,23 @@ struct DialogEvent {
     UIDialog* dialog;                         // the dialog the message is for
     GUIManager* gui;                          // (OptionsDlg opens its sub-dialogs on it)
     UIControl* control;            // the sending control (VCRDlg)
-    int param;                                // message argument.  kDialogInit: UIDialog slot 28's value
+    int param;                                // message argument.  kDialogInit: SendInitEvent's argument
                                               // (ProfileExistsDlg/RemoveProfileDlg print it as a name, OptionsDlg
                                               // picks a page from it, MainDlg tests 0x63).  Kinds 11/12: the
                                               // control sends 1; a handler that clears it (OptControlsDlg)
                                               // skips the control's default key handling.
-    int key;                                  // kind 11: the WM_CHAR character (UIControl::OnChar 0x00472320); kind 12: the WM_KEYDOWN virtual-key code (OnKeyDown 0x004723d0)
+    int key;                                  // kind 11: the WM_CHAR character (UIControl::OnChar); kind 12: the WM_KEYDOWN virtual-key code (OnKeyDown)
     int handled;                              // set to 1 once handled
 };
 
-// The garage settings at TrackGame+0x1550 (TrackGame.h declares the
-// block as bytes).
+// The current garage settings, which the game mode keeps as bytes.
 #define UNKNOWN_GARAGE_SETTINGS ((TrackGameGarageOptions*)g_TrackGame->mode.garageOptions)
 
 // Loads bike class `bikeClass`'s garage defaults (KrustyUI's tables) and its
 // chosen power curve into the garage settings, counting the bands with
 // `band`. The bike dialogs of dlgprocs.cpp, SelectGamePicProcs.cpp and
-// ProCircuitProcs.cpp repeat this block; retail's code reuses the caller's
-// loop counter, so it is a macro. Needs TrackGame.h and OptionProcs.h.
+// ProCircuitProcs.cpp use it. Needs TrackGame.h and OptionProcs.h.
+//! codegen: a macro, so that the bands are counted with the caller's loop counter -> DIALOGPROCS.md#dialogproch
 #define UNKNOWN_APPLY_BIKE_CLASS(bikeClass, band)                                                     \
     {                                                                                                 \
         UNKNOWN_GARAGE_SETTINGS->firstBand = g_TrackGame->ui->rpmLowerLimit[bikeClass];      \
@@ -53,17 +53,13 @@ struct DialogEvent {
         }                                                                                             \
     }
 
-// cdecl entry points in dlgprocs.cpp's code that the procedures pass a menu
-// id and their message to (0x004526b0 near dlgprocs.cpp's line references at
-// 0x00452b8e; 0x00453090 near 0x004531dc).
+// The menus' button handlers, in dlgprocs.cpp; a procedure passes them its
+// menu and the event.
 void HandleMenuCancel(int menu, DialogEvent* event); // Cancel button / Esc for `menu`
 void HandleMenuOk(int menu, DialogEvent* event);     // OK button / Enter for `menu`
 void HandleMenuMiddle(int menu, DialogEvent* event); // ContinueDlg's "ButMiddle" for `menu` (its only caller)
 
-// RTTI: ChoiceDlg : UIDialog (vtable 0x00551cb0; slot 29 is 0x004555b0 in
-// dlgprocs.cpp). ExitDlg's procedure allocates 0x7f58 bytes for it and
-// writes the vtable after UIDialog's constructor, so its constructor is
-// inline.
+// A message box: a title, a message and up to three buttons (messbox2.dtm).
 class ChoiceDlg : public UIDialog {
 public:
     ChoiceDlg() : UIDialog(1, "messbox2.dtm") {}
@@ -79,9 +75,8 @@ public:
     void HandleEvent(DialogEvent* event);
 };
 
-// RTTI: SessionDlg : UIDialog (vtable 0x00555408; type descriptor 0x0056eb10
-// in NetProcs.cpp's data). HostJoinDlg and WaitOrCallDlg allocate 0x7f58
-// bytes for it; its constructor is inline.
+// Asks for the name of the network session to host (messbox1.dtm); the
+// host-or-join and wait-or-call dialogs open it.
 class SessionDlg : public UIDialog {
 public:
     SessionDlg() : UIDialog(1, "messbox1.dtm") {}

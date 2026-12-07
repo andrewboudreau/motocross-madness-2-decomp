@@ -200,6 +200,23 @@ checks all 20 retail bytes, writable COFF data storage, the exported symbol
 and absence of dynamic initialization. The file groups reconstructed storage;
 it does not assert original translation-unit ownership.
 
+## DialogProc.h
+
+The header declares what the dialog procedures share.
+
+- `UNKNOWN_APPLY_BIKE_CLASS` is a macro because retail's code counts the
+  bands with the caller's own loop counter. The bike dialogs of
+  dlgprocs.cpp, SelectGamePicProcs.cpp and ProCircuitProcs.cpp each repeat
+  the block.
+- HandleMenuCancel `0x004526b0`, HandleMenuOk `0x00452930` and
+  HandleMenuMiddle `0x00453090` are cdecl functions in dlgprocs.cpp's code,
+  near its line references at `0x00452b8e` and `0x004531dc`.
+- ChoiceDlg's constructor is inline: ExitDlg's procedure allocates 0x7f58
+  bytes for it and writes the vtable after UIDialog's constructor. Its
+  HandleEvent is `0x004555b0`, in dlgprocs.cpp.
+- SessionDlg's is inline too: HostJoinDlg and WaitOrCallDlg allocate 0x7f58
+  bytes for it. Its type descriptor `0x0056eb10` is in NetProcs.cpp's data.
+
 ## DlgProcs.h
 
 The header declares dlgprocs.cpp's dialogs with their constructors inline,

@@ -77,7 +77,7 @@
     "src/krusty2/DebugAlloc.h": {"pragma-once": 1, "include-guard": 1},
     "src/krusty2/DebugOverlay.h": {"placeholder-name": 1},
     "src/krusty2/DemoDlg.h": {"addr-comment": 3, "offset-comment": 1},
-    "src/krusty2/DialogProc.h": {"addr-comment": 5, "offset-comment": 6, "placeholder-name": 8},
+    "src/krusty2/DialogProc.h": {"placeholder-name": 8},
     "src/krusty2/DirectoryList.h": {"placeholder-name": 2},
     "src/krusty2/DisplayMode.h": {"addr-comment": 3, "offset-comment": 7},
     "src/krusty2/DlgProcs.h": {"placeholder-name": 1},
