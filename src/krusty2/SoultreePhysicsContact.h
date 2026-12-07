@@ -1,85 +1,76 @@
-// PROVISIONAL layout of the objects the SoultreePhysicsBaseObject arrays point to.
-// Only offsets that decoded accesses in SoulTreePhysics.cpp touch are declared.
+// The objects a physics body's contact and attachment arrays point to, with
+// what the physics step uses of them.
 #ifndef SOULTREE_PHYSICS_CONTACT_H
 #define SOULTREE_PHYSICS_CONTACT_H
 
 #include "SoultreePhysicsTypes.h"
 #include "CollisionObject.h"
 
-// Element of SoultreePhysicsBaseObject::collisionPoints (count in collisionPointCount).
-// Has a vfptr at +0 (slot 1 is called with no arguments by slot 13).  Tier 3 names.
-// Slot 0 is the deleting destructor: the SoultreePhysicsBaseObject destructor 0x00501260
-// deletes each element with `push 1; call [vptr]` (tier 1).  This is a stand-in view of
-// CollisionPoint.h's CollisionPoint (vtable 0x005511d8, slot 0 = 0x0043b300).
+// A point where the body meets the ground: an entry of collisionPoints. The
+// entries are CollisionPoints.
 class SoultreeContact {
 public:
     virtual ~SoultreeContact();
     virtual void ComputeFrictionForce();
-    void* ownerNode;  // slot 31 skips points whose ownerNode is null (contactState = 0); the destructor 0x00501260 deletes only points with a non-null ownerNode
+    void* ownerNode;  // null for a wheel's point, which the body neither updates nor deletes
     char field_0x08[0x0c];
-    Vec3 worldPosition;  // slot 7 weights each touching point by |centerOfMass - worldPosition|; 0x0043a640 recomputes the lever arm from it
-    Vec3 surfacePosition;  // CollisionPoint surfacePosition (same object, the view of CollisionPoint); slot 18 places the contact effect there
-    Vec3 contactNormal;  // slot 13: d = dot(loadShare * force, contactNormal); normalForce = contactNormal * -d when d < 0
-    Vec3 leverArm;  // 0x0043a640 (slot 31 passes &leverArm) sets it relative to centerOfMass; slot 13 adds cross(leverArm, frictionForce) to the torque
-    Vec3 forceShare;  // slot 7: forceShare = force * loadShare for touching points (the whole force for a lone point), zero otherwise
+    Vec3 worldPosition;
+    Vec3 surfacePosition;  // the ground under the point; contact dust starts there
+    Vec3 contactNormal;  // the ground's normal there
+    Vec3 leverArm;  // from the centre of mass to the point
+    Vec3 forceShare;  // the point's share of the body force
     char field_0x50[0x18];
-    Vec3 normalForce;  // slot 13: normalForce = contactNormal * -d when the load pushes into the surface, else zero
-    float normalForceMagnitude;  // slot 13: normalForceMagnitude = -d (or 0); read by the point's slot 1 friction update
-    Vec3 frictionForce;  // produced by the point's slot 1 (called from slot 13); slot 13 adds it to the force and cross(leverArm, frictionForce) to the torque
+    Vec3 normalForce;  // the ground pushing back against the load
+    float normalForceMagnitude;  // its size, which the friction scales with
+    Vec3 frictionForce;  // from ComputeFrictionForce
     char field_0x84[0x14];
-    float penetration;  // CollisionPoint penetration; slot 31 updates only points with penetration >= 0
+    float penetration;  // how far the point is below the ground; negative above it
     char field_0x9c[4];
-    float loadShare;  // slot 7: 1 - dist/sumDist per touching point (1.0 for a lone point, 0 when not touching); slot 13 scales the body force by it
-    int touching;  // slots 7 and 18 only use points with touching set; set by the Vehicle contact query
-    int effectSpawned;  // slot 18 sets it when it places the type-1 attachment at this point and skips points already set; slot 30 clears it every step
-    int slidePosted;  // CollisionPoint slidePosted (Vehicle slot 19 sets it); slot 30 clears it every step
-    int scrapePosted;  // CollisionPoint scrapePosted (Vehicle slot 20 sets it); slot 30 clears it every step
-    int contactState;  // slot 31: 0 = no contact, 1 = in contact (left at 2 when already 2); slot 13 skips 0 and, for 2, scales the torque by a3 and resets it to 0
+    float loadShare;  // the fraction of the body force the point carries
+    int touching;  // the contact query sets it while the point is on the ground
+    int effectSpawned;  // contact dust was placed here this step
+    int slidePosted;  // a slide effect was posted here this step
+    int scrapePosted;  // a scrape effect was posted here this step
+    int contactState;  // 0 none, 1 touching; Bike sets 2 to scale the contact torque once
     char field_0xb8[4];
-    char materialId;  // slot 18 indexes the track's per-material byte table (+0x400) with (unsigned char)materialId
+    char materialId;  // the ground's material: it decides whether the contact raises dust
 
-    // 0x0043a640, thiscall, callee pops 5 args
     void UpdateRelativeMotion(Vec3* center, Vec3* angularVelocity, Vec3* velocity, Vec3* leverArm, float speed);
 };
 
-// The object at SoultreePhysicsBaseObject::collisionObject (+0x128) is a CollisionObject
-// (0xb8 bytes, ctor 0x00431e70; tier 1) -- see CollisionObject.h (src/krusty2).  Its
-// hitPoint (+0xa0) and hitNormal (+0xac) are CollisionVec3 there, which slots 28/38 view
-// as Vec3 until the collision vector type is unified with Vec3.
-
-// Object at SoultreeAttachment::contactEmitter (slot 18: position at +0x44/+0x50).
+// The dust emitter of a contact attachment, which follows the touching point.
 class SoultreeAttachedObject {
 public:
     char field_0x00[0x44];
-    Vec3 currentPosition;  // written by 0x004b8d90 (slot 18); copied to previousPosition on a trail reset
-    Vec3 previousPosition;  // slot 18: previousPosition = currentPosition when the attachment's resetTrail is set
-    int pad_0x5c;     // placeholder so +0x60 below lines up
-    int activeThisFrame;  // slot 21 clears it every frame; slot 18 sets it to 1 when the emitter is placed at a contact
+    Vec3 currentPosition;  // where it is
+    Vec3 previousPosition;  // where it was last frame
+    int pad_0x5c;
+    int activeThisFrame;  // placed at a contact this frame
     char field_0x64[0x10];
-    int particleFlags;                        // DustParticleEmitter::particleFlags, passed to each new particle (slot 21 sets/clears bit 0x800)
-    void SetPosition(Vec3 v, int a);   // 0x004b8d90 emitter position setter (ParticleEmitters.h: float intensity); thiscall, callee pops 0x10
-    void SetColor(int r, int g, int b);      // 0x004b8dd0 DustParticleEmitter::SetColor (ParticleEmitters.h): +0x7c = (r << 16) | (g << 8) | (b & 0xff); slot 21 tints 0x40/0xff
+    int particleFlags;  // given to each new particle
+    void SetPosition(Vec3 v, int a);
+    void SetColor(int r, int g, int b);
 };
 
-// Object at SoultreeAttachment::anchor (slot 17 sums its Vec3 at +0x20).
+// What an attachment follows: one of the body's collision points.
 class SoultreeAttachTarget {
 public:
     char field_0x00[0x20];
-    Vec3 anchorPosition;  // slot 17 sums anchorPosition over the attachments' anchors and divides by their count
+    Vec3 anchorPosition;  // the point on the ground; the shadow probe starts from their mean
 };
 
-// 40-byte record of SoultreePhysicsBaseObject::attachments (slot 37 builds them).
-// type 1..4 selects which of field_0x04/08/0c/14 receives the argument.
+// An effect attached to the body: an entry of attachments, added by
+// AddAttachment. Its type says which emitter it holds.
 class SoultreeAttachment {
 public:
     int type;
-    SoultreeAttachedObject* contactEmitter;  // type-1 target (slot 37); slot 18 places it at a touching contact (0x004b8d90) whose material allows it and marks it active (+0x60); slot 21 tints it (0x004b8dd0) and toggles its flag 0x800
-    void* slideEmitter;   // type-2 target (slot 37); slot 21 clears its +0x60 and calls slot 19, which Vehicle reads as VehicleImpactEvent::slideSink
-    void* scrapeEmitter;  // type-3 target (slot 37); slot 21 clears its +0x60 and calls slot 20 (Vehicle: VehicleImpactEvent::scrapeSink)
-    SoultreeAttachTarget* anchor;  // slot 37's a3; slot 17 averages the anchors' +0x20 positions (non-type-4 records) as the shadow probe origin
-    void* pointEmitter;  // type-4 target (slot 37); slot 21 moves it to the world point of localOffset (0x004ba2c0), starts/stops it (0x004ba300/0x004ba320) and tints it (0x004ba360)
-    Vec3 localOffset;  // type 4: node-local point given to slot 37; slot 21 maps it with LocalToWorldPoint each frame
-    char resetTrail;  // slot 21: resetTrail |= justReset; when set, slots 18/21 copy the target's current position over its previous one, then clear it
+    SoultreeAttachedObject* contactEmitter;  // type 1: dust placed at a touching point whose ground allows it
+    void* slideEmitter;   // type 2: handed to UpdateSlideEffect
+    void* scrapeEmitter;  // type 3: handed to UpdateScrapeEffect
+    SoultreeAttachTarget* anchor;  // the point it follows; none for type 4
+    void* pointEmitter;  // type 4: steam fixed to the body at localOffset
+    Vec3 localOffset;  // type 4: where, in the body's frame
+    char resetTrail;  // after a reset: the next placement starts a new trail
 };
 
 #endif
