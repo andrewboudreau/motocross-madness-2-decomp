@@ -149,9 +149,7 @@ class BikeModifierConnectionsTests(unittest.TestCase):
                         resolved = match_object(objects[source], symbol, va, b'',
                             {k: int(v, 0) for k, v in json.loads((ROOT / binding).read_text()).items()})
                     check_pin(self, pin_key('resolved', source, va), near_miss(result, resolved['digest'])); preserved += 1
-            # PickTrick and SelectRiderPose moved into KrustyBike.cpp as near misses (5 -> 7);
-            # PickTrick is now strict exact (7 -> 6).
-            self.assertEqual(preserved, 6)
+            check_pin(self, 'case_count:tests/test_bike_modifier_connections.py', preserved)
             compiler = Path(os.environ['VC6_ROOT'])
             linker = find_child_ci(find_vc6_bin(compiler), 'link.exe')
             libraries = find_child_ci(infer_vc98_root(compiler), 'lib')
@@ -164,8 +162,8 @@ class BikeModifierConnectionsTests(unittest.TestCase):
             result = subprocess.run([str(executable)], capture_output=True, text=True, timeout=30)
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
             self.assertIn('Bike modifiers: 3712 attachment, removal and fade boundary cases passed', result.stdout)
-            print('%d strict checks, six complete partial fingerprints, 14 dual-strict body checks; %s' %
-                  (strict, result.stdout.strip()))
+            print('%d strict checks, %d complete partial fingerprints, 14 dual-strict body checks; %s' %
+                  (strict, preserved, result.stdout.strip()))
 
 
 if __name__ == '__main__':

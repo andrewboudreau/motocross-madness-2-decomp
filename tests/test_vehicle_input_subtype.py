@@ -65,7 +65,7 @@ class VehicleInputSubtypeTests(unittest.TestCase):
                 self.assertTrue(compare(pe, compile_source(row['source']), row['symbol'],
                     int(row['va'], 16), row['extent'], ROOT/row['bindings'])['strict_exact'], row)
                 strict += 1
-            self.assertEqual(strict, 233)
+            check_pin(self, 'case_count:tests/test_vehicle_input_subtype.py', strict)
             caller = compiled[VEHICLE]
             self.assertFalse(any(s.name == OLD for s in caller.symbols))
             call = caller.find_symbol('?ReadControlAxes@Vehicle@@')
@@ -168,7 +168,7 @@ class VehicleInputSubtypeTests(unittest.TestCase):
             run = subprocess.run([str(exe),str(image)],capture_output=True,text=True,timeout=30)
             self.assertEqual(run.returncode,0,run.stdout+run.stderr)
             self.assertEqual(run.stdout.strip(),'Input subtype: 11264 cases, 3072 modeled read faults')
-        print('233 strict checks; ten complete objects; one caller join; '+run.stdout.strip())
+        print(f'{strict} strict checks; ten complete objects; one caller join; '+run.stdout.strip())
 
 
 if __name__ == '__main__':

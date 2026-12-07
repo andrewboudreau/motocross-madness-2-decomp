@@ -114,5 +114,5 @@ class FollowedRacerCollisionTests(unittest.TestCase):
    fixture,_=compile(ROOT/'tests/fixtures/followed_racer_collisions.cpp','fixture');compiler=Path(os.environ['VC6_ROOT']);exe=out/'native.exe'
    r=subprocess.run([str(find_child_ci(find_vc6_bin(compiler),'link.exe')),'/nologo','/subsystem:console','/opt:ref','/out:'+str(exe),'/libpath:'+str(find_child_ci(infer_vc98_root(compiler),'lib')),*map(str,links),str(fixture),'kernel32.lib'],capture_output=True,text=True,encoding='latin1');self.assertEqual(r.returncode,0,r.stdout+r.stderr)
    r=subprocess.run([str(exe)],capture_output=True,text=True,timeout=60);self.assertEqual(r.returncode,0,r.stdout+r.stderr);self.assertEqual(r.stdout.strip(),'20432 actual notification cases, 10960 independently modeled AVs')
-   self.assertEqual(strict,18);print('Followed-racer collisions:',strict,'strict; one whole object; one unchanged partial;',r.stdout.strip())
+   check_pin(self,'case_count:tests/test_followed_racer_collisions.py',strict);print('Followed-racer collisions:',strict,'strict; one whole object; one unchanged partial;',r.stdout.strip())
 if __name__=='__main__':unittest.main()

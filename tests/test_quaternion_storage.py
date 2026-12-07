@@ -150,7 +150,7 @@ class QuaternionStorageTests(unittest.TestCase):
             compile_source(control,'wrong-identity',False)
             negative=execute(paths['wrong-identity'],'wrong-identity')
             self.assertEqual(negative.returncode,2,negative.stdout+negative.stderr)
-            self.assertEqual(strict,14)
-            print('14 strict checks; unchanged complete consumers; 11134 native cases; conventional-identity control rejected')
+            check_pin(self,'case_count:tests/test_quaternion_storage.py',strict)
+            print(f'{strict} strict checks; unchanged complete consumers; 11134 native cases; conventional-identity control rejected')
 
 if __name__=='__main__':unittest.main()

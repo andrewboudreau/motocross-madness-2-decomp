@@ -12,6 +12,7 @@ import unittest
 
 from mcm2tool.coff import CoffObject
 from mcm2tool.pe import PEImage
+from mcm2tool.pin_registry import check_pin
 from mcm2tool.toolchain import find_child_ci, find_vc6_bin, infer_vc98_root, sha256_file
 from tools.match import compare
 from tools.run_calibration import CASES
@@ -64,7 +65,7 @@ class SurfaceMapProviderTests(unittest.TestCase):
                 objects[name] = CoffObject(obj)
             path = ROOT / 'samples/physics/motion/targets.json'
             cases = [row for row in json.loads(path.read_text()) if row.get('class') == 'SurfaceMap']
-            self.assertEqual(len(cases), 6)
+            check_pin(self, 'case_count:tests/test_surface_map_provider.py#provider', len(cases))
             for row in cases:
                 self.assertEqual((path.parent / row['source']).resolve(), ROOT / sources['SurfaceMap'])
                 result = compare(pe, objects['SurfaceMap'], row['candidate_symbol_contains'],
@@ -72,7 +73,7 @@ class SurfaceMapProviderTests(unittest.TestCase):
                 self.assertTrue(result['strict_exact'], result)
                 self.assertEqual(result['candidate_size'], row['target_size'])
             consumer_cases = [case for case in CASES if case['source'] == sources['SoultreeMaterial']]
-            self.assertEqual(len(consumer_cases), 11)
+            check_pin(self, 'case_count:tests/test_surface_map_provider.py#consumer', len(consumer_cases))
             for case in consumer_cases:
                 result = compare(pe, objects['SoultreeMaterial'], case['symbol'],
                                  int(case['target_va'], 0), case['target_size'], ROOT / case['bindings'])

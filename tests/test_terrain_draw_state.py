@@ -10,6 +10,7 @@ import unittest
 
 from mcm2tool.coff import CoffObject
 from mcm2tool.pe import PEImage
+from mcm2tool.pin_registry import check_pin
 from mcm2tool.toolchain import sha256_file
 from tools.match import compare
 
@@ -115,7 +116,7 @@ class TerrainDrawStateTests(unittest.TestCase):
                        and t.get('expect', 'exact') == 'exact']
             cases.extend((objects['terrain'], t['candidate_symbol_contains'], int(t['target_va'], 0),
                           t['target_size'], manifest.parent / t['bindings']) for t in targets)
-            self.assertEqual(len(cases), 82)
+            check_pin(self, 'case_count:tests/test_terrain_draw_state.py', len(cases))
             for caller, symbol, va, size, bindings in cases:
                 proof = compare(retail, caller, symbol, va, size, bindings)
                 self.assertTrue(proof['strict_exact'], (symbol, proof))

@@ -162,8 +162,8 @@ class CollisionObjectZeroTests(unittest.TestCase):
                     'offsetof(CollisionVec3,x)==0','offsetof(CollisionVec3,y)==4','offsetof(CollisionVec3,z)==8',
                     'offsetof(CollisionObject,hitPoint)==0xa0','offsetof(CollisionObject,hitNormal)==0xac')))+'\n')
             compile_source(layout,'layout')
-        self.assertEqual(strict,9)
-        print('CollisionObject zero:9 strict checks; full object; existing private BSS and CRT; nine references')
+        check_pin(self,'case_count:tests/test_collision_object_zero.py',strict)
+        print(f'CollisionObject zero:{strict} strict checks; full object; existing private BSS and CRT; nine references')
 
 
 if __name__ == '__main__':

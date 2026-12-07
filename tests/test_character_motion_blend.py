@@ -215,7 +215,7 @@ class CharacterMotionBlendTests(unittest.TestCase):
                 report = compare(pe, objects[name], symbol, va, extent, ROOT/(binding or BINDINGS))
                 self.assertTrue(report.get('strict_exact'), report)
                 strict += 1
-            self.assertEqual(strict, 14)
+            check_pin(self, 'case_count:tests/test_character_motion_blend.py', strict)
             # Header-injected constants/CRT functions are real emitted overhead, not retail TU ownership.
             for symbol in ('_$E2', '_$E1', '_$E5', '_$E4', '_$E8', '_$E7', '_$E11', '_$E10'):
                 self.assertEqual(complete(candidate, symbol), complete(objects['math'], symbol))
@@ -264,7 +264,7 @@ class CharacterMotionBlendTests(unittest.TestCase):
             control = execute('backend-control', 'old-backend')
             self.assertEqual(control.returncode, 3, control.stdout+control.stderr)
             self.assertIn('Mismatch seed0 ca1 cb3 phase5 w0', control.stdout)
-            print('14 strict helpers; three whole-object pins; '+run.stdout.strip()+'; three required negative controls fail')
+            print(f'{strict} strict helpers; three whole-object pins; '+run.stdout.strip()+'; three required negative controls fail')
 
 
 if __name__ == '__main__':

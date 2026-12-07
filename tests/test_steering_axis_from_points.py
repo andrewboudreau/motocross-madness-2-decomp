@@ -184,7 +184,7 @@ class SteeringAxisFromPointsTests(unittest.TestCase):
             manifest = ROOT/'src/krusty2/targets.json'
             targets = json.loads(manifest.read_text())
             selected = [t for t in targets if (manifest.parent/t['source']).resolve()==ROOT/CANONICAL and t['expect']=='exact']
-            self.assertEqual(len(selected),22)
+            check_pin(self,'case_count:tests/test_steering_axis_from_points.py',len(selected))
             for target in selected:
                 result = compare(retail,canonical,target['candidate_symbol_contains'],int(target['target_va'],0),
                                  target['target_size'],manifest.parent/target['bindings'])

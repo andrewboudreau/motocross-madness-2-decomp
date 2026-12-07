@@ -99,7 +99,7 @@ class BikeSnapPlacementTests(unittest.TestCase):
                     check_pin(self, pin_key('resolved', BIKE, va), near_miss(result, resolved['digest']))
                     partial.add(va)
             self.assertEqual(partial, set(PARTIALS))
-            self.assertEqual(strict, 52)
+            check_pin(self, 'case_count:tests/test_bike_snap_placement.py', strict)
             for source, symbol, va, size in (
                 (COLLISION, SNAP, 0x435fe0, 17), (COLLISION, UPDATE, 0x435fb0, 36),
                 (str(pair), SNAP, 0x435fe0, 17), (str(pair), UPDATE, 0x435fb0, 36),
@@ -121,7 +121,7 @@ class BikeSnapPlacementTests(unittest.TestCase):
             result = subprocess.run([str(executable)], capture_output=True, text=True, timeout=30)
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
             self.assertEqual(result.stdout.strip(), 'Bike snap placement: 10240 two-pass, mutation and exception cases passed')
-            print('52 strict Bike rows, seven complete partial fingerprints, six producer/helper checks; ' + result.stdout.strip())
+            print(f'{strict} strict Bike rows, seven complete partial fingerprints, six producer/helper checks; ' + result.stdout.strip())
 
 
 if __name__ == '__main__':

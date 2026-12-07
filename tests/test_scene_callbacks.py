@@ -11,6 +11,7 @@ import unittest
 
 from mcm2tool.coff import CoffObject
 from mcm2tool.pe import PEImage
+from mcm2tool.pin_registry import check_pin
 from mcm2tool.rtti import parse_rtti
 from mcm2tool.toolchain import find_child_ci, find_vc6_bin, infer_vc98_root
 from tools.match import compare
@@ -144,7 +145,8 @@ class SceneCallbacksTests(unittest.TestCase):
                         retail_counts[int(instruction.op_str, 0)] += 1
             self.assertEqual(counts, Counter({name: count for name, (_, count) in METHODS.items()}))
             self.assertEqual(retail_counts, Counter({0x4de580: 49, 0x464e80: 29}))
-            self.assertEqual((callers, strict), (11, 53))
+            self.assertEqual(callers, 11)
+            check_pin(self, 'case_count:tests/test_scene_callbacks.py', strict)
             compiler = Path(os.environ['VC6_ROOT'])
             executable = output/'callbacks.exe'
             result = subprocess.run([str(find_child_ci(find_vc6_bin(compiler), 'link.exe')), '/nologo',
@@ -156,7 +158,7 @@ class SceneCallbacksTests(unittest.TestCase):
             result = subprocess.run([str(executable)], capture_output=True, text=True, timeout=30)
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
             self.assertEqual(result.stdout.strip(), 'Scene callbacks: 36864 complete-storage calls passed')
-            print('59 strict bodies, 78 direct calls in eleven readers; ' + result.stdout.strip())
+            print(f'{strict + len(METHODS)} strict bodies, 78 direct calls in eleven readers; ' + result.stdout.strip())
 
 
 if __name__ == '__main__':

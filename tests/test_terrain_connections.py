@@ -215,17 +215,7 @@ class TerrainConnectionsTests(unittest.TestCase):
             for source, symbol, va, size, bindings in dict.fromkeys(cases):
                 self.assertTrue(compare(retail, objects[source], symbol, va, size, bindings)['strict_exact'],
                                 (source, symbol))
-            # TrackOverlay.cpp gained CollectRacers and DrawNameTag (95 -> 97 cases),
-            # IntersectLineCircle (98) and NameOverlay::Tick, exact with the inline-asm
-            # FloatToIntFistp helper (99).
-            # DropTextOverlay::Tick moved into TrackOverlay.cpp from its sample (198).
-            # DropTextOverlay::Setup became exact (199).
-            # Terrain.cpp emits Vec3::operator*= (0x0040ae00) itself after the
-            # TerrainVec3 -> Vec3 fold (200).
-            # BaseQuarryEvent::PrepareGeometry became exact (201).
-            # RadarOverlay::DrawTrackOutline became exact (202).
-            # DrawableGridNodeSharedTextures::BuildNodeTexture became exact (203).
-            self.assertEqual(len(dict.fromkeys(cases)), 203)
+            check_pin(self, 'case_count:tests/test_terrain_connections.py', len(dict.fromkeys(cases)))
             # Load remains nonexact; keep its complete candidate instruction
             # bytes, while joining only the three evidenced stream calls.
             entry = provider.find_symbol('?Load@Terrain@@')

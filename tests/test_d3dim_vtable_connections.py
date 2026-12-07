@@ -55,7 +55,7 @@ class D3dimVtableConnections(unittest.TestCase):
     if int(row['target_va'],16)in PROVIDERS:
      slot=PROVIDERS.index(int(row['target_va'],16));returns=[i.op_str for i in md.disasm(pe.bytes_at_va(int(row['target_va'],16),row['target_size']),int(row['target_va'],16))if i.mnemonic=='ret']
      self.assertEqual(returns,[['4'],[''],['4'],[''],[''],['4','4'],['8']][slot])
-   self.assertEqual(strict,59)
+   check_pin(self,'case_count:tests/test_d3dim_vtable_connections.py',strict)
    for source,symbol,va,extent in pins['partials']:
     binding=ROOT/source.replace('.cpp','.bindings.json');obj=compiled[source];r=compare(pe,obj,symbol,va,extent,binding)
     with patch('mcm2tool.resolved_match.compare_bytes',lambda a,b:{'digest':hashlib.sha256(b).hexdigest()}):resolved=match_object(obj,symbol,va,b'',{k:int(v,0)for k,v in json.loads(binding.read_text()).items()})
@@ -77,5 +77,5 @@ class D3dimVtableConnections(unittest.TestCase):
    self.assertEqual(r.returncode,0,r.stdout+r.stderr)
    r=subprocess.run([str(exe)],capture_output=True,text=True,timeout=30);self.assertEqual(r.returncode,0,r.stdout+r.stderr)
    self.assertEqual(r.stdout.strip(),'896 cross-view dispatch cases preserve primary receiver and argument bits')
-   print('59 strict checks; seven complete objects; two unchanged partials; seven table entries; '+r.stdout.strip())
+   print(f'{strict} strict checks; seven complete objects; two unchanged partials; seven table entries; '+r.stdout.strip())
 if __name__=='__main__':unittest.main()

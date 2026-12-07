@@ -37,7 +37,7 @@ class SoultreeAttachmentEmitters(unittest.TestCase):
    strict=0
    for row in pins['strict']:
     self.assertTrue(compare(pe,compiled[row['source']],row['symbol'],int(row['va'],16),row['extent'],ROOT/row['source'].replace('.cpp','.bindings.json'))['strict_exact'],row);strict+=1
-   self.assertEqual(strict,59)
+   check_pin(self,'case_count:tests/test_soultree_attachment_emitters.py#strict',strict)
    for source,symbol,va,extent in pins['partials']:
     binding=ROOT/source.replace('.cpp','.bindings.json')
     result=compare(pe,compiled[source],symbol,va,extent,binding)
@@ -86,7 +86,7 @@ class SoultreeAttachmentEmitters(unittest.TestCase):
    self.assertEqual(result.returncode,0,result.stdout+result.stderr)
    result=subprocess.run([str(exe),str(image)],capture_output=True,text=True,timeout=60)
    self.assertEqual(result.returncode,0,result.stdout+result.stderr)
-   self.assertEqual(strict,66)
+   check_pin(self,'case_count:tests/test_soultree_attachment_emitters.py',strict)
    self.assertEqual(result.stdout.strip(),'Attachment emitters: 130816 cases, 30080 modeled access faults')
    print('%d strict checks; five complete objects; two partials; nine calls; %s'%(strict,result.stdout.strip()))
 if __name__=='__main__':unittest.main()

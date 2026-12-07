@@ -11,6 +11,7 @@ import unittest
 
 from mcm2tool.coff import CoffObject
 from mcm2tool.pe import PEImage
+from mcm2tool.pin_registry import check_pin
 from mcm2tool.toolchain import find_child_ci, find_vc6_bin, infer_vc98_root
 from tools.match import compare
 from tools.run_calibration import CASES
@@ -87,7 +88,7 @@ class AgeManagerConnectionsTests(unittest.TestCase):
             self.assertGreaterEqual(len(cases), 170)
             provider = objects[SOURCES[5]]
             provider_cases = [c for c in CASES if c['source'] == SOURCES[5]]
-            self.assertEqual(len(provider_cases), 9)
+            check_pin(self, 'case_count:tests/test_age_manager_connections.py', len(provider_cases))
             for case in provider_cases:
                 entry = provider.find_symbol(case['symbol'])
                 self.assertIn(entry.extent_source, ('coff_function_aux', 'codeview_proc'))

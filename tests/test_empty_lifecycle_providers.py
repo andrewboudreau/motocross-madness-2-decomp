@@ -9,6 +9,7 @@ import unittest
 
 from mcm2tool.coff import CoffObject
 from mcm2tool.pe import PEImage
+from mcm2tool.pin_registry import check_pin
 from mcm2tool.toolchain import sha256_file
 from tools.match import compare
 from tools.run_calibration import CASES
@@ -102,8 +103,7 @@ class EmptyLifecycleProviderTests(unittest.TestCase):
                                 case['target_size'], ROOT / case['bindings'])
                 self.assertTrue(proof['strict_exact'], (case['source'], case['symbol'], proof))
                 checked.append(case)
-            # Scene::Tick's calibration case (SceneManager.cpp) makes 513.
-            self.assertEqual(len(checked), 513)
+            check_pin(self, 'case_count:tests/test_empty_lifecycle_providers.py', len(checked))
             self.assertTrue(any(c['symbol'] == '??0SceneArchiveFinder@@QAE@XZ' for c in checked))
 
 

@@ -150,10 +150,7 @@ class RaceControlConnectionsTests(unittest.TestCase):
             for case in cases:
                 self.assertTrue(compare(retail, objects[case['source']], case['symbol'],
                     int(case['target_va'], 0), case['target_size'], ROOT / case['bindings'])['strict_exact'], case)
-            # BaseQuarryEvent::PrepareGeometry became exact (209 -> 210), then
-            # EventManager::CreatePodiumScene (210 -> 211), then the SP and MP
-            # race-info dialogs' HandleEvent (211 -> 213).
-            self.assertEqual(len(cases), 213)
+            check_pin(self, 'case_count:tests/test_race_control_connections.py', len(cases))
             bindings_path = ROOT / 'src/krusty2/dlgprocs.bindings.json'
             bindings = {key: int(value, 0) for key, value in json.loads(bindings_path.read_text()).items()}
             obj = objects[SOURCES[2]]
@@ -174,7 +171,7 @@ class RaceControlConnectionsTests(unittest.TestCase):
             result = subprocess.run([str(executable)], capture_output=True, text=True, timeout=30)
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
             self.assertIn('Race control: 993 exact-provider route and pause cases passed', result.stdout)
-            print('213 strict comparisons and one complete partial fingerprint preserved; ' + result.stdout.strip())
+            print(f'{len(cases)} strict comparisons and one complete partial fingerprint preserved; ' + result.stdout.strip())
 
 
 if __name__ == '__main__':

@@ -152,7 +152,7 @@ class TerrainQualityStateTests(unittest.TestCase):
             self.assertEqual(run.returncode, 0, run.stdout+run.stderr)
             self.assertEqual(run.stdout.strip(),
                 'Terrain quality: 5130 cases, 8 independently modeled access faults')
-            self.assertEqual(strict, 24)
+            check_pin(self, 'case_count:tests/test_terrain_quality_state.py', strict)
             print('%d strict checks; complete unchanged Terrain object; %s' % (strict, run.stdout.strip()))
 
 

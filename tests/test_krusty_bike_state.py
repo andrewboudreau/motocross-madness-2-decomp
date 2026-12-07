@@ -10,6 +10,7 @@ import unittest
 
 from mcm2tool.coff import CoffObject
 from mcm2tool.pe import PEImage
+from mcm2tool.pin_registry import check_pin
 from mcm2tool.toolchain import sha256_file
 from tools.match import compare
 
@@ -113,7 +114,7 @@ class KrustyBikeStateTests(unittest.TestCase):
             targets = [t for t in json.loads(manifest.read_text())
                        if (manifest.parent / t['source']).resolve() == ROOT / 'src/krusty2/KrustyBike.cpp'
                        and t.get('expect') != 'partial']
-            self.assertEqual(len(targets), 78)  # PickTrick 0x0048d780 now exact
+            check_pin(self, 'case_count:tests/test_krusty_bike_state.py', len(targets))
             for target in targets:
                 proof = compare(retail, caller, target['candidate_symbol_contains'],
                     int(target['target_va'], 0), target['target_size'], manifest.parent / target['bindings'])

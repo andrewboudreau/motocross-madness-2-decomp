@@ -66,7 +66,7 @@ class SerialAddressTests(unittest.TestCase):
                       'sha256':hashlib.sha256(json.dumps(rows).encode()).hexdigest()})
             self.assertFalse(any(s.name in ('.bss','.data','.CRT$XCU')for s in provider.sections))
             selected = [c for c in CASES if c['source']==SOURCE]
-            self.assertEqual(len(selected),5)
+            check_pin(self,'case_count:tests/test_serial_address.py',len(selected))
             self.assertEqual({s.name for s in provider.symbols if s.type==32 and s.section_number>0},
                              {c['symbol']for c in selected})
             strict = 0

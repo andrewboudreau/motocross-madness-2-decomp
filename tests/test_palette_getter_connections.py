@@ -205,7 +205,7 @@ class PaletteGetterConnections(unittest.TestCase):
             result=subprocess.run([str(executable),str(image_path)],capture_output=True,text=True,timeout=90)
             self.assertEqual(result.returncode,0,result.stdout+result.stderr)
             self.assertEqual(result.stdout.strip(),'Palette getters: 8139 cases, 22 access faults, scalar buffers and aliases match')
-            self.assertEqual(strict, 104)
+            check_pin(self, 'case_count:tests/test_palette_getter_connections.py', strict)
             print('%d strict checks; one complete object; six calls; '%strict+result.stdout.strip())
 
 

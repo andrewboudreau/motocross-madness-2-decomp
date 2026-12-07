@@ -11,7 +11,7 @@ import unittest
 
 from mcm2tool.coff import CoffObject
 from mcm2tool.pe import PEImage
-from mcm2tool.pin_registry import check_pin, pinned
+from mcm2tool.pin_registry import check_pin
 from tools.match import compare
 from tools.run_calibration import CASES
 
@@ -136,6 +136,7 @@ class ClipperGlobalConnectionsTests(unittest.TestCase):
         self.assertEqual(pe.directories[5], (0, 0))
         compiler = Path(os.environ['VC6_ROOT']).resolve()
         strict = 0
+        totals = dict(sections=0, relocations=0)
         with tempfile.TemporaryDirectory(prefix='mcm2-clipper-global-') as directory:
             objects = {}
             for index, source in enumerate(SOURCES):
@@ -150,6 +151,8 @@ class ClipperGlobalConnectionsTests(unittest.TestCase):
                 actual = dict(sections=len(rows), relocations=sum(len(row[3]) for row in rows),
                               sha256=hashlib.sha256(json.dumps(rows).encode()).hexdigest())
                 check_pin(self, 'clipper_global:' + source, actual)
+                for name in totals:
+                    totals[name] += actual[name]
                 self.assertTrue(all(suffix in FILENAMES for _, suffix in filenames))
                 self.assertFalse(set(pins['renames']) & {symbol.name for symbol in obj.symbols})
                 occurrences = [symbol for symbol in obj.symbols if symbol.name == CANONICAL]
@@ -181,65 +184,7 @@ class ClipperGlobalConnectionsTests(unittest.TestCase):
                 report = compare(pe, objects[source], symbol, va, size, bindings)
                 self.assertTrue(report['strict_exact'], (source, symbol, report))
                 strict += 1
-            # The actual frozen PCCamera emits one strict implicit destructor COMDAT.
-            # QueryGround's retail dead smooth-normal store adds one Terrain section
-            # and twelve relocations.
-            # ChatOverlay::Setup moves from the TrackOverlay sample into the canonical
-            # object (five sections into it, ten out of the sample).
-            # BuildFaceGeometry's promotion moves its function and two float constants
-            # into cubedraw.cpp (three sections) and drops the sample's five.
-            # The EcoSystem near misses move from their sample (98 sections, 444
-            # relocations) into the canonical object (75 sections, 423 relocations).
-            # The FollowCamera near misses move from their sample (66 sections, 337
-            # relocations) into FollowCam.cpp (98 -> 120 sections, 250 -> 469
-            # relocations); the sample's duplicate COMDATs disappear.
-            # The TrackOverlay near misses move from their sample (27 sections, 111
-            # relocations) into TrackOverlay.cpp (215 -> 231 sections, 920 -> 1031
-            # relocations); eleven duplicate COMDATs disappear.
-            # The Griddraw near misses move from their sample (16 sections, 112
-            # relocations) into Griddraw.cpp (89 -> 99 sections, 503 -> 615
-            # relocations); six duplicate COMDATs disappear.
-            # Traverse moves from its sample (2 sections, 52 relocations) into
-            # VisibilityQuadTree.cpp (88 -> 89 sections, 342 -> 395 relocations): the
-            # sample's duplicate directive section disappears, and the exact Traverse
-            # keeps one recursive call that the sample's cross-jump had merged.
-            # VisibilityQuadTree.cpp then took the pointer's definition from the
-            # Group1_Globals bring-up: one .data section and its relocation (89 -> 90,
-            # 395 -> 396). EcoSystem.cpp gained Vegetation::GetCollisionObject
-            # 0x004570a0 from its sample: one code section (207 -> 208).
-            # Terrain.cpp's out-of-line FloatToInt repair gave way to the inline-asm
-            # FloatToIntFistp helper: one code section (87 -> 86).
-            # DropTextOverlay Setup and Tick moved into TrackOverlay.cpp (231 -> 235) and
-            # VisibilityClipper::TestBox into VisibilityQuadTree.cpp (90 -> 91) (941 -> 946).
-            # D3DIMSoultreeShadow slots 29/30 moved in from their sample (7 sections out;
-            # 47 -> 51 in the unit, the sample's duplicate COMDATs disappear) and
-            # Terrain::PrepareGeometry from its sample (86 -> 87) (946 -> 944).
-            # Terrain.cpp emits Vec3::operator*= itself after the TerrainVec3 -> Vec3
-            # fold: one code section (87 -> 88) (944 -> 945).
-            # QueryGround's inline TerrainLengthSq leaves an out-of-line TerrainDotInline
-            # COMDAT in Terrain.cpp (88 -> 89) (945 -> 946).
-            self.assertEqual(sum(pinned('clipper_global:' + source)['sections'] for source in SOURCES), 946)
-            # The corrected camera loader adds its explicit first-cross call relocation.
-            # QueryGround's emulation-found normal/height repairs drop one Terrain relocation.
-            # The D3DIMSoultreeShadow slot 30 frame pragma takes ebp, so the shadow-point
-            # pointer is reloaded at two more sites, as retail does.
-            # LoadTexturesAndCoords' promotion moves its COMDAT from the sample to cubedraw.cpp
-            # and the rewritten BuildFaceGeometry differs: three more relocations.
-            # BuildFaceGeometry's own promotion keeps all 41 of its relocations.
-            # Vegetation::GetCollisionObject brings its five relocations into EcoSystem.cpp.
-            # GenerateObjects' in-place cluster test reloads g_collisionQuadTree once more
-            # (13 references, as retail).
-            # FloatToIntFistp drops Terrain's two FloatToInt call relocations and
-            # NameOverlay::Tick's __ftol call in TrackOverlay.cpp.
-            # DropTextOverlay Setup/Tick (+13 in TrackOverlay.cpp) and VisibilityClipper::TestBox
-            # (+25 in VisibilityQuadTree.cpp) moved in from their samples (4588 -> 4626).
-            # D3DIMSoultreeShadow slots 29/30 (47 out of the sample; 132 -> 179 in the unit)
-            # and Terrain::PrepareGeometry (526 -> 575) moved in (4626 -> 4675).
-            # QueryGround's retail call shapes (a second GetCellCorners call, one fewer
-            # expanded constructor in the flat branches) leave Terrain.cpp 574 (4674).
-            # QueryGround's if/else flat branches and TerrainLengthSq leave Terrain.cpp
-            # 572 (4672).
-            self.assertEqual(sum(pinned('clipper_global:' + source)['relocations'] for source in SOURCES), 4672)
+            check_pin(self, 'object_totals:tests/test_clipper_global_connections.py', totals)
         print('Clipper global:', strict, 'strict checks; 8 whole objects; 46 retail pointer loads; storage remains unresolved')
 
 

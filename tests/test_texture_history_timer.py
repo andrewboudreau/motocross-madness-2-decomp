@@ -59,7 +59,7 @@ class TextureHistoryTimerTests(unittest.TestCase):
    result=subprocess.run([str(linker),'/nologo','/subsystem:console','/out:'+str(exe),'/libpath:'+str(lib),str(P/'peak-native.obj'),str(P/'clock-native.obj'),str(P/'fixture-native.obj'),'kernel32.lib','winmm.lib'],capture_output=True,text=True,encoding='latin1',env={**os.environ,'PYTHONPATH':str(ROOT)});assert result.returncode==0,result.stdout+result.stderr
    result=subprocess.run([str(exe)],capture_output=True,text=True,timeout=30);print(result.stdout+result.stderr);assert result.returncode==0,result.returncode;assert result.stdout.strip()=='Texture timer: 3072 actual clock cases, 1024 exact write AV; 128 platform boundary cases, 96 throws'
 
-   self.assertEqual(len(proofs),7)
+   check_pin(self,'case_count:tests/test_texture_history_timer.py',len(proofs))
    self.assertEqual([(r.virtual_address-objects['managed'].find_symbol('??0ManagedTextureGroup').value,r.type) for r in objects['managed'].symbol_extent(objects['managed'].find_symbol('??0ManagedTextureGroup'))[2] if objects['managed'].symbol_by_index[r.symbol_index].name=='??0PeakHold@@QAE@I@Z'],[(392,20),(408,20),(424,20)])
    for index,source in enumerate(OBJECTS):
     objpath=P/('whole%d.obj'%index)
@@ -68,6 +68,6 @@ class TextureHistoryTimerTests(unittest.TestCase):
     with patch.object(views,'FILENAMES',FILENAMES):rows=views.whole_object(CoffObject(objpath),(ROOT,))
     actual=dict(sections=len(rows),relocations=sum(len(z[-1])for z in rows),sha256=hashlib.sha256(json.dumps(rows,separators=(',',':')).encode()).hexdigest())
     check_pin(self,'texture_history_timer:'+source,actual)
-   print('7 complete strict checks; three old objects; real WinMM and controlled platform boundaries')
+   print(f'{len(proofs)} complete strict checks; three old objects; real WinMM and controlled platform boundaries')
 
 if __name__=="__main__":unittest.main()

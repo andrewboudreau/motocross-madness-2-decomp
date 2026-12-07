@@ -168,7 +168,8 @@ class VectorConstructorTests(unittest.TestCase):
                         resolved = match_object(obj, symbol, va, b'', bindings)
                     check_pin(self, pin_key('resolved', source, va), near_miss(result, resolved['digest']))
                     partial_count += 1
-            self.assertEqual((strict_count, partial_count), (365, 30))
+            check_pin(self, 'case_count:tests/test_vector_constructors.py#strict', strict_count)
+            check_pin(self, 'case_count:tests/test_vector_constructors.py#partial', partial_count)
             compiler = Path(os.environ['VC6_ROOT'])
             linker = find_child_ci(find_vc6_bin(compiler), 'link.exe')
             libraries = find_child_ci(infer_vc98_root(compiler), 'lib')
@@ -180,7 +181,7 @@ class VectorConstructorTests(unittest.TestCase):
             result = subprocess.run([str(executable)], capture_output=True, text=True, timeout=30)
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
             self.assertIn('Vector constructors: 72240 raw-bit, placement and overlap cases passed', result.stdout)
-            print('363 strict checks and 28 complete partial fingerprints; ' + result.stdout.strip())
+            print(f'{strict_count} strict checks and {partial_count} complete partial fingerprints; ' + result.stdout.strip())
 
 
 if __name__ == '__main__':

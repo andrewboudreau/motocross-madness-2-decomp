@@ -11,6 +11,7 @@ import unittest
 
 from mcm2tool.coff import CoffObject
 from mcm2tool.pe import PEImage
+from mcm2tool.pin_registry import check_pin
 from tools.match import compare
 from tools.run_calibration import CASES
 
@@ -122,8 +123,7 @@ class TerrainTextureConnectionsTests(unittest.TestCase):
             for source, symbol, va, size, bindings in dict.fromkeys(cases):
                 self.assertTrue(compare(retail, objects[source], symbol, va, size, bindings)['strict_exact'],
                                 (source, symbol))
-            # 107 since Terrain.cpp emits Vec3::operator*= (0x0040ae00) itself (TerrainVec3 fold).
-            self.assertEqual(len(dict.fromkeys(cases)), 107)
+            check_pin(self, 'case_count:tests/test_terrain_texture_connections.py', len(dict.fromkeys(cases)))
             print('%d strict terrain texture caller/provider comparisons preserved' % len(dict.fromkeys(cases)))
 
 

@@ -187,8 +187,8 @@ class CollisionQueryConnectionsTests(unittest.TestCase):
                         resolved = match_object(objects[source], symbol, va, b'',
                             {k: int(v, 0) for k, v in json.loads(binding.read_text()).items()})
                     check_pin(self, pin_key('resolved', source, va), near_miss(result, resolved['digest'])); preserved += 1
-            self.assertEqual(preserved, 16)
-            self.assertEqual(len(checked_callers), 18)
+            check_pin(self, 'case_count:tests/test_collision_query_connections.py#preserved', preserved)
+            check_pin(self, 'case_count:tests/test_collision_query_connections.py#checked_callers', len(checked_callers))
             compiler = Path(os.environ['VC6_ROOT'])
             linker = find_child_ci(find_vc6_bin(compiler), 'link.exe')
             libraries = find_child_ci(infer_vc98_root(compiler), 'lib')
@@ -200,8 +200,8 @@ class CollisionQueryConnectionsTests(unittest.TestCase):
             result = subprocess.run([str(executable)], capture_output=True, text=True, timeout=30)
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
             self.assertIn('Collision query boundaries: 10535 native cases passed', result.stdout)
-            print('%d strict cases, 16 complete partial fingerprints, 11 supplied providers, 38 call sites; %s' %
-                  (strict, result.stdout.strip()))
+            print('%d strict cases, %d complete partial fingerprints, 11 supplied providers, 38 call sites; %s' %
+                  (strict, preserved, result.stdout.strip()))
 
 
 if __name__ == '__main__':

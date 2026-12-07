@@ -118,7 +118,7 @@ class BitStringReadTests(unittest.TestCase):
                     report=compare(retail,objects[source],case['symbol'],int(case['target_va'],16),
                                    case['target_size'],ROOT/case['bindings'])
                     self.assertTrue(report['strict_exact'],report);strict+=1
-            self.assertEqual(strict,43)
+            check_pin(self,'case_count:tests/test_bitstring_read.py',strict)
             canonical=objects[CANONICAL]
             rows=complete_object(canonical)
             check_pin(self,'bitstring_read:'+CANONICAL,{'sections':len(rows),'relocations':sum(len(r[4])for r in rows),

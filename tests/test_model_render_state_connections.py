@@ -153,10 +153,7 @@ class ModelRenderStateConnectionsTests(unittest.TestCase):
                         resolved = match_object(objects[source], symbol, va, b'',
                             {k: int(v, 0) for k, v in json.loads(binding.read_text()).items()})
                     check_pin(self, pin_key('resolved', source, va), near_miss(result, resolved['digest'])); preserved += 1
-            # PickTrick and SelectRiderPose moved into KrustyBike.cpp as near misses (23 -> 25);
-            # PickTrick is now strict exact (25 -> 24). ContactSolveImpulse, SetMatrixIn and Scale
-            # moved in from samples as near misses (24 -> 27).
-            self.assertEqual(preserved, 27)
+            check_pin(self, 'case_count:tests/test_model_render_state_connections.py', preserved)
             for source, symbol, va in evidence['additional_functions']:
                 bindings = {k: int(v, 0) for k, v in json.loads((ROOT / source).with_suffix('.bindings.json').read_text()).items()}
                 with patch('mcm2tool.resolved_match.compare_bytes',

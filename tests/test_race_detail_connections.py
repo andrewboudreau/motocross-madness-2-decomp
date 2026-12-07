@@ -114,7 +114,7 @@ class RaceDetailConnections(unittest.TestCase):
    self.assertEqual(run.returncode,0,run.stdout+run.stderr)
    run=subprocess.run([str(binary)],capture_output=True,text=True,timeout=30);self.assertEqual(run.returncode,0,run.stdout+run.stderr)
    self.assertEqual(run.stdout.strip(),'Race detail: 4520 cases, 200 independently modeled write faults')
-   self.assertEqual(strict,36)  # 35 -> 36: BaseQuarryEvent::PrepareGeometry became exact
+   check_pin(self,'case_count:tests/test_race_detail_connections.py',strict)
    print('%d strict checks; one whole object; %s'%(strict,run.stdout.strip()))
 
 if __name__=='__main__':unittest.main()

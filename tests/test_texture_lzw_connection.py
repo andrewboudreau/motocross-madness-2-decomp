@@ -130,8 +130,8 @@ class TextureLzwConnectionTests(unittest.TestCase):
             provider = objects['src/krusty2/Lzw.cpp'].find_symbol(PROVIDER)
             self.assertGreater(provider.section_number, 0)
             self.assertEqual(provider.function_size, 522)
-        self.assertEqual(strict, 38)
-        print('38 strict checks; 498 complete sections including the transitive menu consumer; both texture paths import the real LZW provider')
+        check_pin(self, 'case_count:tests/test_texture_lzw_connection.py', strict)
+        print(f'{strict} strict checks; 498 complete sections including the transitive menu consumer; both texture paths import the real LZW provider')
 
 
 if __name__ == '__main__':

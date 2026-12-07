@@ -124,7 +124,7 @@ class BikeContactConnectionsTests(unittest.TestCase):
                     else:
                         self.assertTrue(result['strict_exact'], (source, symbol))
                         strict_count += 1
-            self.assertEqual(partial_count, 7)
+            check_pin(self, 'case_count:tests/test_bike_contact_connections.py', partial_count)
             compiler = Path(os.environ['VC6_ROOT'])
             linker = find_child_ci(find_vc6_bin(compiler), 'link.exe')
             libraries = find_child_ci(infer_vc98_root(compiler), 'lib')

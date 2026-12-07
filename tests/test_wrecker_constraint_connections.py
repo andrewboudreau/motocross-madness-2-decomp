@@ -213,7 +213,7 @@ class WreckerConstraintConnections(unittest.TestCase):
             run=subprocess.run([str(binary)],capture_output=True,text=True,timeout=30)
             self.assertEqual(run.returncode,0,run.stdout+run.stderr)
             self.assertEqual(run.stdout.strip(),'Wrecker probes: 2568 cases, 8 independently modeled access faults')
-            self.assertEqual(strict,59)
+            check_pin(self,'case_count:tests/test_wrecker_constraint_connections.py',strict)
             print('%d strict checks; two complete objects and partials; %s'%(strict,run.stdout.strip()))
 
 

@@ -153,8 +153,8 @@ class EcoLightConnections(unittest.TestCase):
             result = subprocess.run([str(executable),str(image)],capture_output=True,text=True,timeout=30)
             self.assertEqual(result.returncode,0,result.stdout+result.stderr)
             self.assertEqual(result.stdout.strip(),'Eco light: 4480 cases, 192 independently modeled AV')
-            self.assertEqual(strict,75)
-        print('75 strict checks; %d complete objects; three calls; ' % len(pins['objects'])+result.stdout.strip())
+            check_pin(self,'case_count:tests/test_eco_light_connections.py',strict)
+        print('%d strict checks; %d complete objects; three calls; ' % (strict, len(pins['objects']))+result.stdout.strip())
 
 
 if __name__=='__main__':

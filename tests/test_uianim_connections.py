@@ -185,8 +185,8 @@ class UIAnimConnectionsTests(unittest.TestCase):
                 self.assertEqual([(r.virtual_address-entry.value, r.type) for r in calls
                                   if obj.symbol_by_index[r.symbol_index].name == wanted],
                                  [(11 if cursor else 416, 20)])
-            # HiResMeter::SetRenderContext moved into GUIManager.cpp from samples/game/GameTick.cpp.
-            self.assertEqual((strict, sections, relocations), (198, 767, 5031))
+            check_pin(self, 'object_totals:tests/test_uianim_connections.py',
+                      dict(sections=sections, relocations=relocations))
             _, provider = compile_source(ROOT/'src/krusty2/gameui.cpp', 'provider')
             for symbol, address, size in (
                 ('??0UIAnim@@QAE@PAX0@Z', 0x472e30, 82),
@@ -221,8 +221,8 @@ class UIAnimConnectionsTests(unittest.TestCase):
             self.assertEqual(result.returncode, 0, result.stdout+result.stderr)
             self.assertEqual(result.stdout.strip(),
                 'UIAnim GetCurrentTexture: 3067 cases, 41 independently checked AV; no storage writes')
-            self.assertEqual(strict, 204)
-        print('201 strict checks; three whole objects; two retail calls; '+result.stdout.strip())
+            check_pin(self, 'case_count:tests/test_uianim_connections.py', strict)
+        print(f'{strict} strict checks; three whole objects; two retail calls; '+result.stdout.strip())
 
 
 if __name__ == '__main__':

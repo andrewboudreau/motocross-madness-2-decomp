@@ -93,7 +93,7 @@ class CollisionPointStorageTests(unittest.TestCase):
         manifest=ROOT/'src/krusty2/targets.json'
         targets=[t for t in json.loads(manifest.read_text())
                  if (manifest.parent/t['source']).resolve()==ROOT/POINT]
-        self.assertEqual(len(targets),18)
+        check_pin(self,'case_count:tests/test_collision_point_storage.py',len(targets))
         with tempfile.TemporaryDirectory(prefix='mcm2-contact-storage-') as directory:
             for index,source in enumerate((POINT,)):
                 output=Path(directory)/('unit%d.obj'%index)
@@ -134,7 +134,7 @@ class CollisionPointStorageTests(unittest.TestCase):
                     proof=compare(retail,obj,target['candidate_symbol_contains'],int(target['target_va'],0),
                                   target['target_size'],(ROOT/POINT).with_suffix('.bindings.json'))
                     self.assertTrue(proof['strict_exact'],proof)
-            print('18 strict checks; one complete object,32 sections,128 relocations; actual shared BSS/CRT preserved')
+            print(f'{len(targets)} strict checks; one complete object,32 sections,128 relocations; actual shared BSS/CRT preserved')
 
 
 if __name__=='__main__':

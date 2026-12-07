@@ -40,13 +40,13 @@ class ParticleEmitterConnections(unittest.TestCase):
     if source not in pins['objects']:continue
     self.assertTrue(compare(pe,compiled[source],row['candidate_symbol_contains'],int(row['target_va'],16),row['target_size'],ROOT/'samples/physics/effects'/row['bindings'])['strict_exact'],row)
     strict+=1
-   # Four admitted classes plus unchanged DirtSpray header consumer (33), and the eight vector
-   # constants that moved in with EmitterVec3Constants.cpp (41).
-   self.assertEqual(strict,41)
+   # Four admitted classes plus the unchanged DirtSpray header consumer, and the eight vector
+   # constants that moved in with EmitterVec3Constants.cpp.
+   check_pin(self,'case_count:tests/test_particle_emitter_connections.py#targets',strict)
    for row in pins['caller_strict']:
     self.assertTrue(compare(pe,compiled[row['source']],row['symbol'],int(row['target_va'],16),row['target_size'],ROOT/row['bindings'])['strict_exact'],row)
     strict+=1
-   self.assertEqual(len(pins['caller_strict']),130)
+   check_pin(self,'case_count:tests/test_particle_emitter_connections.py#caller_strict',len(pins['caller_strict']))
    classes={c.name:c for c in parse_rtti(pe)}
    for row in pins['rtti']:
     table=int(row['vtable'],16);col=int(row['col'],16)
@@ -122,6 +122,6 @@ class ParticleEmitterConnections(unittest.TestCase):
    result=subprocess.run([str(exe),os.environ['MCM2_EXE']],capture_output=True,text=True,timeout=30)
    self.assertEqual(result.returncode,0,result.stdout+result.stderr)
    self.assertEqual(result.stdout.strip(),'Emitter position: 3200 cases, 1024 modeled access faults')
-   self.assertEqual(strict,276)
-  print('276 strict comparisons; four whole objects; seven joined calls; '+result.stdout.strip())
+   check_pin(self,'case_count:tests/test_particle_emitter_connections.py',strict)
+  print(f'{strict} strict comparisons; four whole objects; seven joined calls; '+result.stdout.strip())
 if __name__=='__main__':unittest.main()
