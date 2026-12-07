@@ -1,7 +1,7 @@
-// Exact primary-vtable methods of SoultreePhysicsBaseObject.
-// Vtable 0x00557d90 has object offset 0; slots are verified independently.
-// This is a reconstruction grouping, not a claim about original TU ownership.
-// Names and semantic field roles remain provisional.
+// SoultreePhysicsMethods.cpp
+//
+// The small virtuals of SoultreePhysicsBaseObject: tests of the body's state,
+// the hooks the derived bodies fill in, and the body-axis helpers.
 #include <math.h>
 #include <string.h>
 #include "SoultreePhysicsBaseObject.h"
@@ -28,7 +28,7 @@ void SoultreePhysicsBaseObject::OnPhysicsStep()
 {
 }
 
-// slot 5 (0x004aa150): shared with Vehicle/Character, compares its argument with zero.
+// Compares its argument with zero.
 int SoultreePhysicsBaseObject::ShouldRefreshContacts(int value)
 {
     return value == 0;
@@ -56,18 +56,16 @@ void SoultreePhysicsBaseObject::LoadBodyAxes()
     sceneNode->GetAxesIn(0, &bodyForward, &bodyUp);
 }
 
-// slot 35 (0x004aa1e0)
+// Stores the body axes in the scene node.
 void SoultreePhysicsBaseObject::StoreBodyAxes(int orthogonalize, int keepZ)
 {
     sceneNode->SetAxesIn(0, &bodyForward, &bodyUp, orthogonalize, keepZ);
 }
 
-// slot 36 (0x004aa210): when the forward axis is vertical it becomes -/+ the up axis; the up
-// axis is reset to Math3D.h's kVec3YAxis, forward is flattened, slots 35 and 34 re-derive the
-// axes, then the pose angles and their saved copies are reset.  Retail's copy reads
-// MSZoneInterface.cpp's kVec3YAxis (0x00685190) and sits in that unit's code range
-// (0x004aa150..0x004aa340), so it looks like a header inline the linker kept from that unit
-// (inference); this grouping's own kVec3YAxis holds the same (0, 1, 0).
+// Sets the body upright: a forward axis that points straight up or down turns
+// into the up axis (reversed), up becomes the world's up, forward is
+// flattened, and StoreBodyAxes and LoadBodyAxes square the axes up again. The
+// pose angles and their saved copies start over.
 void SoultreePhysicsBaseObject::ResetBodyOrientation()
 {
     if (bodyForward.x == 0.0f && bodyForward.z == 0.0f) {
