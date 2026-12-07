@@ -26,16 +26,24 @@ PhysicsRigidBody (`0x004cc6c4`, `0x004cc960`, `0x004cc98f`) calls the
 three quaternion functions. The names and the `Quat` layout (scalar first)
 are inferred from the arithmetic, not from symbols.
 
-Source forms that mattered:
+Source forms that mattered, besides the type ([Types](#types)):
 
-- `Quat` is a POD with no constructors. With constructors, QuatNormalize's
-  result components land in other registers.
 - QuatNormalize uses one `result` local assigned by fields. Separate
   `return` statements split the epilogue.
 - In QuatToMatrix the products are declared in the order `w*`, then the
   cross terms (`xy`, `xz`, `yz`), then the squares. Declaring the squares
   before the cross terms gives the same instructions with different stack
   slots.
+
+## Types
+
+`Quat` is `{w, x, y, z}`, the scalar part first (tier 2): QuatDerivative
+(`0x004a1f90`) computes `result[+0] = -0.5 * (q[+4]*w.x + q[+8]*w.y +
+q[+12]*w.z)`, which is the scalar part of `0.5 * q (x) (0, w)` only when +0 is
+the scalar and +4..+12 the vector, and QuatToMatrix (`0x004a1e10`) needs the
+same order to produce a rotation. It is a POD with no constructors: with
+constructors, QuatNormalize's result components land in other registers.
+Quat.h tags it `//! codegen`.
 
 ## Reproduce
 

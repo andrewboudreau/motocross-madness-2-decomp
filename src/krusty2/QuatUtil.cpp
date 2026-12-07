@@ -1,24 +1,22 @@
-// The quaternion helpers after MatrixUtil (0x004a1d10..0x004a2350). The
-// unit ends with its own copy of the four-vector constant set (XCU entries
-// 179-182, globals 0x00685070..0x006850ac), the same set MatrixUtil.cpp
-// defines from the shared header. Nothing reads these copies. No __FILE__
-// literal or RTTI reaches the range, so the file name is ours (tier 3).
-// 0x004a1d10 and 0x004a1f90 are matched in src/krusty2/Math3D.cpp.
-// PhysicsRigidBody (0x004cc6c4, 0x004cc960, 0x004cc98f) calls the three below.
+// QuatUtil.cpp
+//
+// The quaternion helpers the rigid body uses: normalising a quaternion, and
+// turning one into a rotation matrix and back.
 
 #include <math.h>
 #include "MatrixUtil.h"
 
-static const Vector3 kVec3Zero = Vector3(0.0f, 0.0f, 0.0f);   // 0x00685080, $E 0x004a2210
-static const Vector3 kVec3XAxis = Vector3(1.0f, 0.0f, 0.0f);  // 0x00685090, $E 0x004a2260
-static const Vector3 kVec3YAxis = Vector3(0.0f, 1.0f, 0.0f);  // 0x006850a0, $E 0x004a22b0
-static const Vector3 kVec3ZAxis = Vector3(0.0f, 0.0f, 1.0f);  // 0x00685070, $E 0x004a2300
+// The file's own copy of the vector constants (zero and the three axes), as
+// MatrixUtil.cpp has them; nothing here reads them.
+static const Vector3 kVec3Zero = Vector3(0.0f, 0.0f, 0.0f);
+static const Vector3 kVec3XAxis = Vector3(1.0f, 0.0f, 0.0f);
+static const Vector3 kVec3YAxis = Vector3(0.0f, 1.0f, 0.0f);
+static const Vector3 kVec3ZAxis = Vector3(0.0f, 0.0f, 1.0f);
 
-// Scalar part first (krusty2 Quat.h). It has no constructors: with
-// them, QuatNormalize's result components land in other registers.
+// The quaternion, scalar part first.
 #include "Quat.h"
 
-extern Quat g_QuatIdentity;   // loader-zero fallback; legacy name
+extern Quat g_QuatIdentity;   // the fallback for a zero quaternion (zero, despite the name)
 
 // q / |q|, or the shared fallback for a zero quaternion.
 Quat QuatNormalize(const Quat& q)
