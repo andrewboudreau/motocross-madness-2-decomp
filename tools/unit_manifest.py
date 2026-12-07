@@ -6,10 +6,13 @@ usage:
   PYTHONPATH=. python tools/unit_manifest.py                # counts against the baselines
   PYTHONPATH=. python tools/unit_manifest.py --unit GameUi  # one entry and its line order
   PYTHONPATH=. python tools/unit_manifest.py --write        # regenerate (needs analysis/)
-  PYTHONPATH=. python tools/unit_manifest.py --ratchet      # lower the baselines to today
+  PYTHONPATH=. python tools/unit_manifest.py --ratchet      # after a move; lower the baselines
 
 ``--write`` keeps each baseline at the lower of the old and the new count and
 exits 1 when a count rose; ``--write --accept-rises`` records the rise.
+tools/move_unit.py rewrites a moved unit's ``path`` and nothing else:
+``--ratchet`` (no analysis/ needed) then re-derives its ``plan`` and lowers
+any count that fell; the check fails while a plan is out of date.
 
 ``--write`` derives every field from data, never from names: the retail
 ``__FILE__`` strings and their loads (analysis/source_xrefs.json), the
@@ -49,6 +52,7 @@ from __future__ import annotations
 
 import argparse
 import bisect
+import copy
 import json
 import re
 import sys
@@ -351,6 +355,7 @@ def plan_entries(entries: list[dict]) -> None:
                                     -e['counts'].get('anchor', 0), e['path']))
         primary[name] = members[0]['path']
     for e in entries:
+        e.pop('merge_into', None)
         name = e['retail_name']
         if name:
             stem = name.rsplit('.', 1)[0]
@@ -370,6 +375,15 @@ def plan_entries(entries: list[dict]) -> None:
             e['plan'] = 'move'
         else:
             e['plan'] = 'rename'
+
+
+def stale_plans(entries: list[dict]) -> list[str]:
+    """Entries whose planned path or plan no longer follows from their path: a move or
+    a rename since the last --write or --ratchet."""
+    fresh = copy.deepcopy(entries)
+    plan_entries(fresh)
+    return [f"{e['path']}: {e['plan']} -> {f['plan']}" for e, f in zip(entries, fresh)
+            if any(e.get(k) != f.get(k) for k in ('planned', 'plan', 'merge_into'))]
 
 
 # ---------------------------------------------------------------- measures
@@ -516,7 +530,9 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split('\n')[0],
                                  formatter_class=argparse.RawDescriptionHelpFormatter, epilog=__doc__)
     ap.add_argument('--write', action='store_true', help='regenerate config/units.json (needs analysis/)')
-    ap.add_argument('--ratchet', action='store_true', help='lower the baselines to the counts of today')
+    ap.add_argument('--ratchet', action='store_true',
+                    help='after a move: refresh the plans from the paths, and lower the baselines '
+                         'to the counts of today')
     ap.add_argument('--accept-rises', action='store_true',
                     help="with --write: take today's counts as the baselines even where they rose")
     ap.add_argument('--unit', help='show the entries whose path contains this text, with line order')
@@ -556,6 +572,9 @@ def main(argv=None) -> int:
         return 0
     now = measure(root, manifest)
     if args.ratchet:
+        for line in stale_plans(manifest['units']):
+            print('plan refreshed:', line)
+        plan_entries(manifest['units'])
         manifest['baseline'] = ratchet(manifest['baseline'], now)
         write(root, manifest)
         print('baseline:', json.dumps(manifest['baseline']))
@@ -568,7 +587,10 @@ def main(argv=None) -> int:
     bad = regressions(manifest['baseline'], now)
     for line in bad:
         print('regression:', line)
-    return 1 if bad else 0
+    stale = stale_plans(manifest['units'])
+    for line in stale:
+        print('plan out of date (--ratchet refreshes it):', line)
+    return 1 if bad or stale else 0
 
 
 if __name__ == '__main__':

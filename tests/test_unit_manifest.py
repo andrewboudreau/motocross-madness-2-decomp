@@ -74,6 +74,8 @@ class ManifestTest(unittest.TestCase):
         self.assertEqual(um.regressions(self.manifest['baseline'], now), [])
 
     def test_plans(self):
+        self.assertEqual(um.stale_plans(self.manifest['units']), [],
+                         'a unit moved: PYTHONPATH=. python tools/unit_manifest.py --ratchet')
         for e in self.manifest['units']:
             with self.subTest(e['path']):
                 if e['plan'] == 'merge':
@@ -139,6 +141,24 @@ class HelperTest(unittest.TestCase):
         self.assertEqual(um.ratchet(base, better)['link_order'], {'current': 4, 'planned': 4})
         self.assertEqual(len(um.regressions(base, worse)), 3)
         self.assertEqual(um.ratchet(base, worse), base)   # c.cpp is new: it stays at 0
+
+    def test_a_move_leaves_a_plan_that_ratchet_refreshes(self):
+        entries = [
+            {'path': 'src/old/Big.cpp', 'retail_name': 'big.cpp', 'evidence': 'confirmed',
+             'counts': {'anchor': 2}},
+            {'path': 'src/old/BigToo.cpp', 'retail_name': 'big.cpp', 'evidence': 'confirmed',
+             'counts': {'between': 1}},
+        ]
+        um.plan_entries(entries)
+        self.assertEqual([e['plan'] for e in entries], ['rename', 'merge'])
+        self.assertEqual(um.stale_plans(entries), [])
+        # tools/move_unit.py rewrites the paths, not the plans
+        entries[0]['path'] = entries[1]['merge_into'] = 'src/old/big.cpp'
+        self.assertEqual(um.stale_plans(entries), ['src/old/big.cpp: rename -> move'])
+        um.plan_entries(entries)
+        self.assertEqual([e['plan'] for e in entries], ['move', 'merge'])
+        self.assertEqual(entries[1]['merge_into'], 'src/old/big.cpp')
+        self.assertEqual(um.stale_plans(entries), [])
 
     def test_longest_ascending(self):
         values = [3, 1, 2, 5, 4, 6]

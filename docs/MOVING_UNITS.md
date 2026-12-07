@@ -66,8 +66,10 @@ After `--apply`:
    source path: rerun them, and repin only a change of the `__FILE__` name
    (`??_C@` symbol). Never repin the SceneManager pin from a worktree
    ([HANDOFF.md](HANDOFF.md)).
-3. `PYTHONPATH=. python tools/unit_manifest.py` (and `--ratchet` when a count
-   fell). A unit that changes link position needs a source build,
+3. `PYTHONPATH=. python tools/unit_manifest.py --ratchet`: the move rewrote
+   the unit's `path`; this re-derives its `plan` (the check and
+   `tests/test_unit_manifest.py` fail while a plan is out of date) and lowers
+   any count that fell. A unit that changes link position needs a source build,
    `linked_accuracy` and `accuracy_diff` with 0 regressions
    ([ORIGINAL_UNITS.md](ORIGINAL_UNITS.md)).
 
@@ -77,7 +79,7 @@ After `--apply`:
 PYTHONPATH=. python tools/unit_manifest.py                 # counts against the baselines; exit 1 on a rise
 PYTHONPATH=. python tools/unit_manifest.py --unit Camera   # one entry and its definition order
 PYTHONPATH=. python tools/unit_manifest.py --write         # regenerate from analysis/ (make analyze)
-PYTHONPATH=. python tools/unit_manifest.py --ratchet       # lower the baselines to today's counts
+PYTHONPATH=. python tools/unit_manifest.py --ratchet       # after a move: refresh plans, lower baselines
 ```
 
 `--write` keeps every baseline at the lower of the old and new count and
@@ -116,8 +118,9 @@ from or extra in the manifest, or a name that is not a retail spelling.
   manifest 2, file-key 1) and reports 74 lines: 68 stems that are also class
   names, 3 history lines and 2 prose path tails in NAMING.md, and the
   lower-cased `__FILE__` check of the FollowCamera tick test. Only the
-  TextureCache unit changes link position; 19 pins to rerun. Headers keep
-  their names until U6.
+  TextureCache unit changes link position, into retail order (today's link
+  count falls from 35 to 34); 19 pins to rerun; `--ratchet` then turns 13
+  plans from rename to move. Headers keep their names until U6.
 - **U2, flatten into `src/krusty2`.** A folder's own name is rewritten
   (`dir-prefix`) only when every file in it moves, so move whole folders in
   one batch: flattening the vehicle folder (17 files) plans 1149 edits and
