@@ -50,8 +50,8 @@ unsigned __stdcall SoundRefillNotifier::RefillThreadProc(void* context)
     events[2] = sound->notifier->stopEvent;
     while ((result = WaitForMultipleObjects(3, events, FALSE, INFINITE)) != WAIT_FAILED) {
         switch (result) {
-        case 0:
-        case 1:
+        case WAIT_OBJECT_0:
+        case WAIT_OBJECT_0 + 1:
             if (sound && sound->dsBuffer) {
                 if (!sound->notifier->skipNotification) {
                     unsigned long play;
@@ -71,7 +71,7 @@ unsigned __stdcall SoundRefillNotifier::RefillThreadProc(void* context)
                 }
             }
             break;
-        case 2:
+        case WAIT_OBJECT_0 + 2:
             goto stopped;
         }
     }
@@ -1159,7 +1159,7 @@ unsigned __stdcall SoundMemoryManager::LoaderThreadProc(void* context)
     events[1] = audio->stopEvent;
     while ((result = WaitForMultipleObjects(2, events, FALSE, INFINITE)) != WAIT_FAILED) {
         switch (result) {
-        case 0:
+        case WAIT_OBJECT_0:
             while (1) {
                 EnterCriticalSection(&audio->queueLock);
                 if (audio->queuedSounds.m_count <= 0) {
@@ -1204,7 +1204,7 @@ unsigned __stdcall SoundMemoryManager::LoaderThreadProc(void* context)
                 }
             }
             break;
-        case 1:
+        case WAIT_OBJECT_0 + 1:
             goto stopped;
         }
     }
