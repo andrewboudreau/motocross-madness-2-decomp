@@ -202,6 +202,15 @@ says how its values are computed. Tests compare with
 `mcm2tool.pin_registry.check_pin(self, key, value)`, whose failure names the
 key and the command that repins it.
 
+The registry also holds the other measurements of our build that tests used to
+write as literals, so a matching round repins them instead of editing tests:
+near-miss scores (`score`: candidate size, strict matching positions, mismatch
+offsets), a near miss's validation-object sections (`candidate_sections`), how
+many cases a module checks (`case_count`), relocation sites inside our
+functions (`inventory`) and a module's object section and relocation totals
+(`object_totals`). Retail facts (addresses, extents, instruction text, RTTI,
+vtables, the executable's hash) and exactness claims stay literal in the tests.
+
 ```bash
 PYTHONPATH=. python tools/pins.py --list --for src/krusty2/SceneManager.h  # keys a change reaches
 PYTHONPATH=. python tools/pins.py --check --for src/krusty2/SceneManager.cpp
