@@ -179,10 +179,12 @@ list is written before it is read, and the candidate's Create is handed the
 opened VUE name. With seed 1, 75 of the 800 cases differ at each control
 word, each first at that Create; the probes are reached and the first mutant
 is caught, so the row fails only on the difference. With the case attribute
-`LONG_SLT = False` (no SLT name near 0x100 characters, set through `--config`)
-the row passes every check: none of the 800 cases differs at either control
-word. `tests/test_emu_diff.py` runs the case that way and checks that the long
-names still differ.
+`LONG_SLT = False` (no SLT name near 0x100 characters), which
+`config/nonexact_proof.json` sets with that reason, the row passes every
+check: none of the 800 cases differs at either control word. The difference
+is the frame-slot order of a near miss (diagnosis R), seen only through
+retail's own overflow. `tests/test_emu_diff.py` runs the case that way and
+checks that the long names still differ, so it fails once the frames agree.
 
 ## Planted mutation
 

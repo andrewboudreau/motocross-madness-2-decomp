@@ -1,0 +1,8 @@
+{
+  "cases": {
+    "scene_read_animations": {
+      "attributes": {"LONG_SLT": false},
+      "note": "no SLT name of 0x100 characters or more: such a name overflows retail's own 0x104-byte sltPath, and the two frames differ in which buffer follows it (docs/NONEXACT_PROOF.md, WriteListing and ReadAnimations)"
+    }
+  }
+}
