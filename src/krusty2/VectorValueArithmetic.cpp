@@ -1,6 +1,7 @@
-// Existing collision and wrecker call views of the complete vector-value
-// operators at 0x00421cb0 and 0x00421d00. Names and original TU are provisional;
-// the three-float layouts, hidden output, and complete bodies are verified.
+// VectorValueArithmetic.cpp
+//
+// The out-of-line vector + and -, under the names the collision and wrecker
+// code call them by.
 #include "Vec3.h"
 #include "MatrixUtil.h"
 
