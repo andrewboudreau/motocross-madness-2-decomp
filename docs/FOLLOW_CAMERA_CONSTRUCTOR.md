@@ -1,7 +1,8 @@
 # FollowCamera construction
 
 `FollowCamera::FollowCamera(int)` is the first function of [FollowCam.cpp](../src/krusty2/FollowCam.cpp) (retail `FollowCam.cpp`),
-with a `// Not exact` status comment. It preserves the existing class
+with a `//! nonmatching` tag ([FOLLOW_CAMERA.md](FOLLOW_CAMERA.md#followcamera-constructor)).
+It preserves the existing class
 declaration and fixes an observable partial-write ordering discrepancy.
 
 ## Identity, extent and source status

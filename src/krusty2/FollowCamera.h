@@ -1,43 +1,37 @@
+// FollowCamera.h
+//
+// The race camera that follows a subject. It chases or orbits the target,
+// looks back or at the target while a key is held, and plays recorded flyby
+// paths. VehicleCamera, BikeCamera and KrustyBikeCamera build on it.
 #pragma once
 
 #include <float.h>
 
 #include "PCCamera.h"
 
-// RTTI: FollowCamera : PCCamera. FollowCamera introduces primary slots 33-75;
-// VehicleCamera, BikeCamera and KrustyBikeCamera inherit many of them. Slots
-// 33, 35, 39, 41, 42, 50, 51, 57 and 74 are _purecall (0x00534cfe) in
-// FollowCamera's vtable, so they are pure here. FollowCam.cpp spans
-// 0x00462ee0..0x004670fb: 0x00463140, 0x004650e0 and 0x00465c20 pass its
-// __FILE__, and its per-file vector set (0x00466f10.., .CRT$XCU 113-116) closes
-// it; Fog code precedes it and FontTexture.cpp's initializer follows. The
-// slot 75 body at 0x00404fc0 is an inline copy emitted elsewhere. Names are
-// provisional.
-
-
-// cdecl float(float) at 0x00460b50: returns 0 for 0, otherwise an
-// exponent-halving table approximation (square-root-like). Name provisional.
+// Table-driven square root; 0 gives 0.
 float FastSqrt(float value);
 
-// Inline minimum; slot 73 and FollowCameraEase::Update need the
-// function form (a ternary reloads the chosen operand).
+// The smaller of two floats.
+//! codegen: a function, not a ternary -> FOLLOW_CAMERA.md#followcameramin
 inline float FollowCameraMin(float a, float b) {
     return (a < b) ? a : b;
 }
 
-// Inline absolute value (fcom 0 / fchs, not the fabs intrinsic).
+// Absolute value.
+//! codegen: a test and a negation, not fabs -> FOLLOW_CAMERA.md#followcameraabs
 inline float FollowCameraAbs(float value) {
     if (value < 0.0f)
         value = -value;
     return value;
 }
 
-// 20-byte object allocated by 0x00463140 (FollowCam.cpp lines 0x78 onward).
-// Set() is inlined by slots 43 and 44: the value always changes, the rate (and
-// a 1.0 scale) only when one is given.
+// A value that eases toward a target at its own rate. The camera keeps one
+// for each axis of its target and of its position, one for the field of view
+// and one for the distance.
 struct FollowCameraEase {
-    // Inlined by 0x00463140 and slot 10: scale 1, open [-FLT_MAX, FLT_MAX]
-    // limits. Slot 10 stores the members in this order.
+    // Starts at the value, with open limits and a scale of 1.
+    //! codegen: the stores in this order -> FOLLOW_CAMERA.md#followcameraease
     FollowCameraEase(float initialValue, float initialRate) {
         value = initialValue;
         rate = initialRate;
@@ -46,6 +40,8 @@ struct FollowCameraEase {
         scale = 1.0f;
     }
 
+    // The value always changes; the rate (and a scale of 1) only when one is
+    // given.
     void Set(float newValue, float newRate) {
         value = newValue;
         if (newRate != FLT_MAX) {
@@ -54,7 +50,7 @@ struct FollowCameraEase {
         }
     }
 
-    // Inlined by slot 73: eases value toward target by min(dt, rate) / rate.
+    // Eases the value toward `target` by min(dt, rate) / rate.
     float Update(float target, float dt) {
         scale = FollowCameraMin(dt, rate) / rate;
         value = (target - value) * scale + value;
@@ -68,108 +64,92 @@ struct FollowCameraEase {
     float minimum;  // -FLT_MAX
 };
 
-// 44-byte record in the table at FollowCamera+0x2e4 (count at +0x2e0,
-// capacity at +0x2dc), written by 0x00463450 and 0x00463520. 0x00463140
-// resets both vectors to the zero vector; slot 38 compares +0x28 (the z of
-// screenPoint). The Vector3 members give the record an empty constructor, which
-// leaves a dead loop counter in 0x00463140's `new[]`.
+// A point the camera keeps on screen, with the rates at which the camera
+// moves while the point is off screen. The codes are the clip codes
+// ProjectPoint gives for it.
+//! codegen: Vector3 members, for new[]'s constructor loop -> FOLLOW_CAMERA.md#followcamerapoint
 struct FollowCameraPoint {
     Vector3 position;
-    float distanceRate;  // slot 38: followDistance += dt * it for an off-screen point
-    float raiseRate;  // slot 38 code 4: followHeight += dt * it
-    float lowerRate;  // slot 38 code 8: followHeight -= dt * it
-    float tiltRate;  // slot 38 code 4: followPitch tilted by dt * it
-    float yawRate;  // slot 38 codes 1/2: followYaw turned by -/+ dt * it
-    Vector3 screenPoint;  // slot 38: ProjectPoint writes the screen point; nearest two by z go to slot 73
+    float distanceRate;  // off screen: followDistance grows by dt times this
+    float raiseRate;  // code 4: followHeight rises by dt times this
+    float lowerRate;  // code 8: followHeight drops by dt times this
+    float tiltRate;  // code 4: followPitch tilts by dt times this
+    float yawRate;  // codes 1 and 2: followYaw turns by dt times this, one way or the other
+    Vector3 screenPoint;  // where the point projects; the nearest two (by depth) go to UpdateFollowDistance
 };
 
-// FollowCamera+0x240 is the Terrain (Terrain.h): SetSubject copies its
-// gridCellSize, slots 43/44 test its +0xbe8 and the ground queries call
-// Terrain::QueryGround 0x00507c10.
+// The camera's subject is the track's Terrain: SetSubject copies its cell
+// size, the eases take their rate from its header flag and the camera keeps
+// above its ground.
 class Terrain;
-// FollowCamera's view of ControlInterface's active joystick (+0x0c): slot 45
-// 0x00463a30 tests only the low byte of slot 4's result (`test al,al` at
-// 0x00463d1b, 0x004641dc, 0x004647a6), while PCJoystickDevice::GetPovDirection
-// 0x004c3ba0 returns a full int (mov eax,1 / xor eax,eax) and JoystickDevice.h
-// declares int for it. No caller expression on an int result tests `al`, so
-// FollowCam.cpp saw a one-byte declaration (tier 2). Slot 4 reads stick
-// `index` into *x/*y.
+// The game's active joystick, as this camera declares it.
+//! codegen: GetPovDirection returns bool -> FOLLOW_CAMERA.md#followcamerajoystickdeviceview
 class FollowCameraJoystickDeviceView {
 public:
     virtual void RemoveBindings();
-    virtual void DeletingDestructor();  // ~JoystickDevice (0x00489900; PCJoystickDevice 0x004c28b0)
+    virtual void DeletingDestructor();  // ~JoystickDevice
     virtual void IsButtonDown();
     virtual void GetPovAngle();
+    // Reads the direction of hat `index` into *x and *y.
     virtual bool GetPovDirection(int index, float* x, float* y);
 };
 
-// The visibility clipper 0x00575a98 (VisibilityClipper.h). Slot 38 switches on
-// the code ProjectPoint 0x0052f340 writes when it returns 0 (meaning provisional).
-#include "VisibilityClipperGlobal.h"   // 0x00575a98 (VisibilityClipper, src/krusty2)
+// The visibility clipper. SteerToKeepPointsOnScreen switches on the clip code
+// its ProjectPoint gives for a point off screen.
+#include "VisibilityClipperGlobal.h"
 
-// d3drm.dll's D3DRMVectorRotate (import thunk 0x0053304c, the module's only
-// d3drm import): rotates `vector` about `axis` by `theta`. The SDK types are
+// d3drm.dll: rotates `vector` about `axis` by `theta`. The SDK types are
 // LPD3DVECTOR; Vector3 has the same layout.
 extern "C" Vector3* __stdcall D3DRMVectorRotate(Vector3* result, Vector3* vector, Vector3* axis,
                                                 float theta);
 
 class FollowCamera : public PCCamera {
 public:
-    explicit FollowCamera(int flags); // 0x00462ee0 (near miss)
-    virtual ~FollowCamera();          // destructor core 0x00463350
+    explicit FollowCamera(int flags);
+    virtual ~FollowCamera();
 
-    virtual int Tick(float frameTime);                 // 0x00465c20 (near miss)
-    virtual int OnControlPress(ControlEvent* event, InputButtonState* entry);       // 0x00466ad0, not reconstructed
+    virtual int Tick(float frameTime);
+    virtual int OnControlPress(ControlEvent* event, InputButtonState* entry);
 
     virtual Vector3 GetTargetVelocity() = 0;
-    // Slots 34, 35 and 48 take the frame time as a float: slot 10 pushes its
-    // dt as slot 48's last argument, which slot 48 forwards to slot 34 and
-    // (with `a`) to slot 35; BikeCamera's and KrustyBikeCamera's slot 34 load
-    // it with fld/fmul. VehicleCamera's slot 35 (0x0052c510) never reads it.
+    // The point the bird's-eye view follows.
     virtual Vector3 GetStateFiveFollowPoint(float dt);
-    // VehicleCamera's override tests `a` as a byte (slot 48 passes its int).
-    // provisional name: VehicleCamera returns targetPoint + rotated followHeading * distance *
-    // lookAheadDistance; used while following.
+    // The point ahead of the subject that the camera follows.
     virtual Vector3 ComputeLookAheadPoint(unsigned char a, float dt) = 0;
     virtual bool TrySettleOnPoint(const Vector3& point, bool enable, bool force);
     virtual Vector3 GetTargetPoint();
     virtual void SteerToKeepPointsOnScreen(float dt, bool blend, bool pitch);
     virtual float GetCrashYaw() = 0;
     virtual void SteerToKeepTargetOnScreen(float dt);
-    // Slot 10 stores the returned vector at +0x29c.
+    // Tick stores the result in followHeading.
     virtual Vector3 ComputeFollowHeading() = 0;
     virtual void UpdateTurnYaw(bool flag) = 0;
     virtual void EaseTargetToward(const Vector3& value);
     virtual void EasePositionToward(const Vector3& value);
     // Keyboard/joystick camera controls; returns whether it moved.
     virtual bool ProcessCameraInput(bool active, float dt);
-    // Builds the +0x344 orientation from a forward and an up vector.
+    // Builds orientation from a forward and an up vector.
     virtual void BuildOrientationBasis(Vector3* forward, Vector3* up);
     // Plays back the loaded CAMERA records.
     virtual bool PlayRecordedFrame(float dt, const Vector3* offset);
     virtual Vector3 SelectFollowPoint(int a, bool flag, float dt);
     // The camera position for this frame.
     virtual Vector3 ComputeCameraPosition(bool orbit, const Vector3& base, float dt);
-    // Slot 50 (tier 2): ComputeCameraPosition's state 3 (the head view, see below) eye point;
-    // BikeCamera returns the rider's "Head" node, VehicleCamera the vehicle raised by 5.
+    // The eye of the rider view: BikeCamera gives the rider's head,
+    // VehicleCamera the vehicle raised by 5.
     virtual Vector3 GetOnboardEyePosition() = 0;
     virtual float GetRoll() = 0;
     virtual void ClampPositionAboveGround(Vector3* point);
-    // provisional names: BikeCamera hides / shows the bike and rider models; the tick hides
-    // them for the head view (state 3).
+    // BikeCamera hides and shows the bike and rider; Tick hides them in the
+    // rider view.
     virtual void HideSubject();
     virtual void ShowSubject();
-    // One-byte results: slot 10 tests `al`, and KrustyBikeCamera's slot 55 and
-    // FollowCamera's slot 56 return an int (ControlInterface slot 2,
-    // KeyboardDevice slot 5) with no conversion code, which a bool return
-    // would add (neg/sbb/neg); both slots are typed alike (tier 3: any
-    // non-bool byte type gives these bytes).  Slot 55 (tier 2): while held, Tick switches to
-    // state 6 and ApplyReverseViewPreset; slot 56 (tier 3): while held, state 7 and
-    // LookAtTargetPoint, restoring the saved state on release.
+    // While one of these is held, Tick looks back (the reverse preset) or
+    // looks at the target, and goes back to the saved view on release.
+    //! codegen: these two return a byte, not bool -> FOLLOW_CAMERA.md#followcameraislookbackheld-and-istargetviewheld
     virtual unsigned char IsLookBackHeld();
     virtual unsigned char IsTargetViewHeld();
-    // The argument is a float: FollowCamera slot 10 passes its frame time and
-    // VehicleCamera's override caps it at 0.2.
+    // The target point led by the subject's velocity over `dt`.
     virtual Vector3 GetLeadTargetPoint(float dt) = 0;
     virtual void ShowCameraStateName();
     virtual void SaveCameraPreset();
@@ -180,76 +160,72 @@ public:
     virtual void ApplyState2Preset();
     virtual void ApplyState1Preset();
     virtual void ApplyState0Preset();
-    // provisional name: applied on entering state 6 (LAlt held, slot 55), yaw pi; MCM2HELP
-    // indexes a reverse cam.
+    // The look-back view, turned round.
     virtual void ApplyReverseViewPreset();
     virtual void LookAtTargetPoint();
     virtual void RefreshCachedTarget();
-    // The flag is a byte: slot 23 passes the low byte of the game's +0x1c4.
+    // Turns the free camera on or off; OnControlPress passes the paused flag.
     virtual void SetOverrideActive(unsigned char value);
     virtual void SetCameraState(int value);
     virtual void SelectNextCameraState();
     virtual void UpdateFollowDistance(const Vector3& from, const Vector3& to, float dt);
-    // provisional names: VehicleCamera slot 74 is vehicleMode && crashState (crash view); slot
-    // 75 gives the `following` flag passed to SelectFollowPoint and ComputeCameraPosition.
+    // Whether the subject has crashed (the crash view), and Tick's
+    // `following` flag for SelectFollowPoint and ComputeCameraPosition.
     virtual bool IsSubjectCrashed() = 0;
-    // Inline: retail's copy sits at 0x00404fc0, far from FollowCam.cpp, and
-    // VehicleCamera slot 75 inlines the same test.
+    //! codegen: inline in the class -> FOLLOW_CAMERA.md#followcamerashouldfollowsubject
     virtual bool ShouldFollowSubject() { return cameraState == 5 || cameraState == 2; }
 
-    // Writes entry `index` of the +0x2e4 table; each non-null
-    // pointer supplies one field. Returns false when index >= +0x2e0.
+    // Writes entry `index` of points; each non-null pointer supplies one
+    // field. Returns false when index is not below pointCount.
     bool SetTableEntry(int index, const Vector3* position, const float* distanceRate,
                        const float* raiseRate, const float* lowerRate, const float* tiltRate,
                        const float* yawRate);
 
-    // 0x00463140 (VehicleCamera's constructor caller 0x0052ba12): Camera slot 8,
-    // then the +0x294/+0x298 values (FollowCam.cpp lines 0x78/0x79), presets,
-    // the point table (line 0x88) and the state list; states 5-7 and values
-    // outside 0..7 are dropped. Releases itself and returns 0 when no state
-    // is left.
+    // Sets the render context, the field-of-view and distance eases, the
+    // look-ahead, follow height and yaw offset, the point table and the state
+    // list; states 5-7 and values outside 0..7 are dropped. Releases itself
+    // and returns 0 when no state is left.
     FollowCamera* SetupFollowCamera(void* context, float fieldOfViewEaseRate, float distanceEaseRate,
                                         float initialLookAhead, float initialFollowHeight, float initialYawOffset,
                                         int capacity, int count, const int* list);
-    // 0x004650e0 (KrustyBikeCamera's constructor): loads the "CAMERA" records
-    // of the text file `path` into frames/field_0x33c (FollowCam.cpp lines
-    // 0x3c7, 0x3e1, 0x3e2).
+    // Loads a flyby path: the "CAMERA" records of the text file `path`, one
+    // matrix and one value each.
     void LoadCameraFile(const char* path);
     // Appends a table entry while below capacity.
     bool AppendTableEntry(const Vector3& position, float distanceRate, float raiseRate,
                           float lowerRate, float tiltRate, float yawRate);
-    // Stores the subject and copies its +0x40.
+    // Stores the subject and copies its cell size.
     void SetSubject(Terrain* subject);
 
     // The camera data is public: BikeRace, the quarry loader, the overlays,
     // the race sound and VCRDlg (InGameProcs.cpp) read and write it directly.
-    // Layout from the constructor (0x00462ee0) and destructor (0x00463350).
-    float followDistance;                     // distance behind the target (slot 49 scales the direction by -it); presets in slots 63-67
-    float initialDistance;                    // copy of followDistance (constructor)
-    float lookAheadDistance;  // 27.0 / SetupFollowCamera value228; slot 10 aims at followHeading * it + targetPoint
-    float followPitch;                        // pitch slot 49 rotates the view direction by; presets in slots 63-67
-    float initialPitch;                       // copy of followPitch
-    float followYaw;                          // yaw slot 49 adds to +0x308 / +0x23c; presets in slots 63-67
-    float initialYaw;                         // copy of followYaw
-    float worldYaw;  // slot 49 non-orbit: rotates world Z by followYaw + it; re-based from the orbit yaw, slot 39 added
-    Terrain* subject;      // (0x00463600 SetSubject)
-    int cameraState;                 // current state (slots 70-72, 75)
-    int savedCameraState;            // saved state (slot 70)
-    float savedFieldOfView;          // saved targetFieldOfView (slot 70)
-    int resumeState;                 // state to return to when state 7 ends (slot 10)
-    float resumeFieldOfView;         // targetFieldOfView on entering state 7
-    float targetFieldOfView;         // eased into fieldOfView through +0x294 (slot 10); clamped to [10, 70] by slot 68
-    Vector3 resumeEyePosition;       // eyePosition on entering state 7
-    int overrideActive;              // slot 70 input byte
-    int isMovingTarget;  // slot 23 toggles it (control 0x10) in override; slot 45 then moves cachedTarget with the keys
-    float recordsPerSecond;  // 15.0; slot 47 playback: record index = frameTime * it, period = frameCount * it
-    bool isSettled;  // slot 10 stores slot 36's settled result; when set the eased position is skipped (smoothed = position)
-    unsigned char isPlaced;  // slot 10 places the camera once (SetFrame from the target) while clear, then sets it
-    unsigned char isCrashView;  // set by slot 10 when slot 74 (vehicle crashState) holds; Bike/KrustyBike slot 34 follow the wrecker then
-    bool settleChecked;  // slot 36 sets it when it ran with enable (the existing 'records that the check ran')
-    unsigned char wasWide;  // slot 10 stores `wide` (
-    unsigned char isBlending;  // set when the yaw turns wide; slot 10 blends position by blendClock until done, then clears it
-    // Owned easing values (allocated by 0x00463140 and slot 10, deleted by the destructor).
+    float followDistance;                     // how far behind the target the camera sits; the presets set it
+    float initialDistance;                    // followDistance, kept while a held view is on
+    float lookAheadDistance;  // how far ahead along followHeading the camera looks (27 until SetupFollowCamera)
+    float followPitch;                        // the view's pitch about the target; the presets set it
+    float initialPitch;                       // followPitch, kept while a held view is on
+    float followYaw;                          // yaw about the target, added to turnYaw or worldYaw; the presets set it
+    float initialYaw;                         // followYaw, kept while a held view is on
+    float worldYaw;  // not orbiting: world z turns by followYaw plus this; rebased (with GetCrashYaw) after an orbit
+    Terrain* subject;      // the terrain the camera stays above (SetSubject)
+    int cameraState;                 // the current view (CameraState.h)
+    int savedCameraState;            // the view to go back to (free camera, bird's-eye view, look back)
+    float savedFieldOfView;          // targetFieldOfView, saved with it
+    int resumeState;                 // the view to go back to when the target view ends
+    float resumeFieldOfView;         // targetFieldOfView on entering the target view
+    float targetFieldOfView;         // eased into fieldOfView through fieldOfViewEase; LookAtTargetPoint clamps it to [10, 70]
+    Vector3 resumeEyePosition;       // eyePosition on entering the target view
+    int overrideActive;              // the free camera (SetOverrideActive)
+    int isMovingTarget;  // Ctrl+Q in the free camera: the keys move cachedTarget instead of the camera
+    float recordsPerSecond;  // CAMERA playback rate: PlayRecordedFrame's record index is frameTime times this
+    bool isSettled;  // TrySettleOnPoint's result; while set, Tick takes the position without easing
+    unsigned char isPlaced;  // Tick places the camera on its first frame, then sets this
+    unsigned char isCrashView;  // set by Tick while the subject is crashed; the bike cameras then follow the wrecker
+    bool settleChecked;  // TrySettleOnPoint ran with enable set
+    unsigned char wasWide;  // last frame's `wide` (followYaw beyond 2 either way)
+    unsigned char isBlending;  // set when the yaw turns wide; Tick blends the position in over blendClock, then clears it
+    // Owned eases: SetupFollowCamera and Tick create them, the destructor
+    // deletes them.
     FollowCameraEase* targetEaseX;    // target x
     FollowCameraEase* targetEaseY;    // target y
     FollowCameraEase* targetEaseZ;    // target z
@@ -258,37 +234,38 @@ public:
     FollowCameraEase* positionEaseZ;  // position z
     FollowCameraEase* fieldOfViewEase; // targetFieldOfView
     FollowCameraEase* distanceEase;   // followDistance
-    Vector3 followHeading;  // slot 10 stores slot 41's result ('the heading the camera follows', VehicleCamera.cpp)
-    Vector3 cachedTarget;             // cached slot 57 result (slot 69)
-    Vector3 targetPoint;              // target point (slots 34, 37, 68)
-    float targetDistance;                     // state 5 sets FastSqrt(dz*dz + dx*dx + dy) from eye to targetPoint (dy unsquared as in retail); slot 45 needs it above 0 or 6.5 to move closer; maps to the FOV
-    float savedDistance;                      // snapshot of followDistance (slots 49 and 71)
+    Vector3 followHeading;  // the heading the camera follows (ComputeFollowHeading, each Tick)
+    Vector3 cachedTarget;             // the eased point the camera looks at; RefreshCachedTarget resets it
+    Vector3 targetPoint;              // this frame's target (GetLeadTargetPoint, or cachedTarget in the free camera)
+    float targetDistance;                     // bird's-eye distance from the eye to targetPoint (dy is not squared); picks the field of view and limits how close the keys move
+    float savedDistance;                      // followDistance snapshot (ComputeCameraPosition, SetCameraState)
     float savedPitch;                         // snapshot of followPitch
     float savedYaw;                           // snapshot of followYaw
-    float defaultFollowHeight;  // set with followHeight by 0x00463140; restored when the view resets
-    float followHeight;         // 7.0f; height above the target the camera sits (points 4/8 raise and lower it)
-    float lift;                      // lift eased by VehicleCamera slot 35
-    int pointCapacity;               // capacity of points (0x00463140)
+    float defaultFollowHeight;  // set with followHeight by SetupFollowCamera; restored when the view resets
+    float followHeight;         // 7.0f; height above the target the camera sits (clip codes 4 and 8 raise and lower it)
+    float lift;                      // eased by VehicleCamera's chase position
+    int pointCapacity;               // capacity of points
     int pointCount;                  // number of entries in points
     FollowCameraPoint* points; // owned table
-    float yawOffset;                 // yaw offset (0x00463140, slot 49)
-    float subjectCellSize;                    // ctor 3.0f; SetSubject copies the Terrain's gridCellSize here. No reader found in retail
-    float state4FieldOfView;         // state-4 saved targetFieldOfView (slot 71)
-    // State 5 maps targetDistance (+0x2c0) linearly from +0x300 .. +0x2f8 onto
-    // +0x2fc .. +0x2f4: the FOV narrows to 10 at distance 280 and widens to 70
-    // at distance 20, clamped to that range.
+    float yawOffset;                 // worldYaw's base when it is rebased (SetupFollowCamera)
+    float subjectCellSize;                    // the terrain's cell size (SetSubject); nothing reads it
+    float state4FieldOfView;         // targetFieldOfView, saved for the user view and restored for the rider view
+    // The bird's-eye view maps targetDistance linearly from
+    // distanceForMaximumFov .. distanceForMinimumFov onto distanceFovMaximum ..
+    // distanceFovMinimum: the field of view narrows to 10 at distance 280 and
+    // widens to 70 at distance 20, clamped to that range.
     float distanceFovMinimum;          // 10.0f
     float distanceForMinimumFov;       // 280.0f
     float distanceFovMaximum;          // 70.0f
     float distanceForMaximumFov;       // 20.0f
-    float blendClock;                // blend clock, advanced by slot 10 up to 1
-    float turnYaw;  // slot 42 = fov ratio * vehicle turnRate * k; slot 49 adds it to followYaw
-    int stateIndex;                  // cyclic index into states (slot 72)
+    float blendClock;                // advanced by Tick up to 1 while blending
+    float turnYaw;  // UpdateTurnYaw: the field-of-view ratio times the vehicle's turn rate; added to followYaw when orbiting
+    int stateIndex;                  // cyclic index into states (SelectNextCameraState)
     int stateCount;                  // number of entries in states
-    int states[8];                   // state table (slot 72); only 0-4 are kept
-    unsigned int frameCount;         // CAMERA records loaded by 0x004650e0
-    Matrix4* frames;                 // one matrix per record (FollowCam.cpp line 0x3e1)
-    float* field_0x33c;              // one value per record (line 0x3e2)
-    float frameTime;                 // playback clock (slot 47)
-    Matrix4 orientation;             // orientation built by slot 46
+    int states[8];                   // the views SelectNextCameraState cycles through; only 0-4 are kept
+    unsigned int frameCount;         // CAMERA records LoadCameraFile read
+    Matrix4* frames;                 // one matrix per record
+    float* field_0x33c;              // one value per record
+    float frameTime;                 // playback clock (PlayRecordedFrame)
+    Matrix4 orientation;             // built by BuildOrientationBasis
 };

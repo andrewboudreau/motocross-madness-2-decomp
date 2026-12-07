@@ -9,7 +9,7 @@ destructor, cites `D:\aardvark\VC\krusty2\FollowCam.cpp` through `__FILE__`
 when it allocates the +0x27c values. That is literal evidence for the file
 name of this region.
 
-Canonical source: `src/krusty2/FollowCamera.h` and `.cpp`, built on
+Canonical source: `src/krusty2/FollowCamera.h` and `FollowCam.cpp`, built on
 `PCCamera`, `Camera` and `GameObject` in the same directory.
 
 | Slot | Retail VA | Bytes | VC6 SP3 status / behavior |
@@ -28,7 +28,7 @@ Canonical source: `src/krusty2/FollowCamera.h` and `.cpp`, built on
 | 37 | `0x00464a10` | 37 | Exact; returns +0x2b4 (named local copy) |
 | 52 | `0x00464e80` | 3 | Exact empty body (`ret 4`) |
 | 53, 54, 58–62 | `0x00464e90` | 1 | Exact shared empty body |
-| 55, 56 | `0x00464ea0`, `0x00464ec0` | 23 each | Exact; slot 5 of the interface at (`0x0056e26c` object)->+0x14->+0x34 with 0x38 / 0x2a; slot 55 returns `unsigned char`, slot 56 `bool` |
+| 55, 56 | `0x00464ea0`, `0x00464ec0` | 23 each | Exact; slot 5 of the interface at (`0x0056e26c` object)->+0x14->+0x34 with 0x38 / 0x2a; both return `unsigned char` |
 | 75 | `0x00404fc0` | 25 | Exact; `bool`, state +0x244 is 5 or 2 |
 
 | 40 | `0x004639f0` | 60 | Exact; with a non-empty +0x2e4 table, entry 0 takes the target, then slot 38 |
@@ -50,73 +50,17 @@ names: `cameraState` and its saved copy, the target/cache vectors, the owned
 point table, and the cyclic state list. `VehicleCamera`, `BikeCamera`, and
 `KrustyBikeCamera` likewise name their repeatedly dereferenced vehicle, bike,
 and view pointers. These names describe observed use; they do not establish the
-original source identifiers or the pointed-to runtime classes.
+original source identifiers or the pointed-to runtime classes. Enum names
+remain provisional.
 
-Slot 36 (`0x00465000`, 209 bytes) is exact. Its result is one `bool`
-variable joined at a single `return`: only then does the disabled path store
-the zero from al (`xor al, al; mov [esi+0x277], al`). With
-`settleChecked = false; return false;` (or `return settleChecked = false`,
-storing `enable`, a named local) VC6 propagates the constant and stores the
-immediate.
-
-Three bodies are still near misses (slot 45 `0x00463a30` is exact since
-2026-12-04). They sit in
-`src/krusty2/FollowCam.cpp` (retail FollowCam.cpp) in retail order,
-each with a `Not exact` status comment; the source forms tried are listed in
-[Near misses: forms tried](#near-misses-forms-tried). The per-frame Tick's
-nonexact build review, initializer proof and native behavioral boundary are
-documented in [FOLLOW_CAMERA_TICK.md](FOLLOW_CAMERA_TICK.md#functional-build-review).
-
-- The constructor (`0x00462ee0`, 564 bytes) has every value and offset right,
-  and its virtual call to slot 71 binds statically to `0x00466e50`. Copying
-  the saved state and parameter before +0x224 gives retail's second +0x16c
-  load (511 of 564). Left: VC6 schedules the +0x274/+0x2dc zero stores into
-  a load-delay slot where retail used +0x2e4/+0x276. Moving those statements
-  (or the +0x29c copy) does not fix it.
-
-The initializer `0x00463140` (`SetupFollowCamera`; the text-file loader
-`0x004650e0` is `LoadCameraFile`) (520 bytes) is exact: it allocates the
-+0x294/+0x298 values (lines 0x78/0x79) and the point table (line 0x88).
-It matched once the value constructor stores `value, rate, maximum,
-minimum, scale` in that order, which slot 10's six inlined constructions
-also show.
-
-Two shapes are evidence for helper functions in the original. The 20-byte
-values at +0x27c..+0x298 have an inline `Set` (the rate is skipped when it is
-FLT_MAX) and an inline `Update` that eases toward a target by
-min(dt, rate) / rate. Slot 73 and `Update` also need a minimum written as an
-inline function: a ternary or a `__min`-style macro reloads the chosen operand,
-whereas retail keeps it on the FPU stack. Enum names remain provisional.
-
-## Notes on slots 68, 69 and 71
-
-Slot 68 copies the 12-byte float triple at +0x2b4, adds 3.0 to its second
-component, takes the absolute differences between +0x170/+0x178 and the
-triple's first/third components, and calls `0x00460b50` (a cdecl
-`float(float)` that returns 0 for 0 and otherwise approximates a square root
-by halving the exponent and looking up a table) on the sum of their squares.
-+0x258 becomes `((200 - r) / 180) * 60 + 10`, clamped to [10, 70], and the
-triple is passed by value to slot 29. `src/krusty2/FollowCam.bindings.json`
-binds each VC6 float literal to a retail constant whose value was checked
-against the literal, plus the direct call. Names, the triple's type and the
-helper's identity remain provisional. Writing `/ 180.0f * 60.0f` without the
-inner parentheses lets VC6 fold the two constants into one multiply, which
-retail does not do.
-
-Slot 69 calls virtual slot 57 with a hidden stack return buffer for a
-`Vector3`, copies three dwords into +0x2a8/+0x2ac/+0x2b0, then passes the cache
-to slot 43. Retail forms the cache address before the call and copies straight
-from the returned buffer, so the candidate assigns the call result directly
-(`cachedTarget = GetLeadTargetPoint(0);`, slot 57); a named temporary kept the copy in
-extra registers.
-
-Slot 71 stores the input at +0x244, calls slot 58, dispatches states 0–4 to
-slots 66/65/64/63/60, then snapshots +0x220/+0x22c/+0x234 into
-+0x2c4/+0x2c8/+0x2cc before slot 61. State 3 restores +0x258 from +0x2f0;
-state 4 saves it. The code already matched; the function's extent includes one
-alignment NOP and the 5-entry jump table. Retail has the same layout: all five
-entries (`0x00466e77`–`0x00466eb3`) and the table reference resolve to the
-retail addresses when each label is placed at its function offset.
+Three bodies are near misses: the constructor, LoadCameraFile and Tick
+(slot 45 `0x00463a30` is exact since 2026-12-04). They sit in
+`src/krusty2/FollowCam.cpp` (retail FollowCam.cpp) in retail order, each
+with a `//! nonmatching` tag that links its entry under
+[FollowCamera functions](#followcamera-functions), where the forms tried are
+listed. The per-frame Tick's nonexact build review, initializer proof and
+native behavioral boundary are documented in
+[FOLLOW_CAMERA_TICK.md](FOLLOW_CAMERA_TICK.md#functional-build-review).
 
 ## Field behavior
 
@@ -443,6 +387,8 @@ FollowCam.cpp runs from `0x00462ee0` to `0x004670fb`, and every FollowCam.cpp
 `__FILE__` xref falls inside it. The code before it is FastMath, the text
 stream and Fog/FogOff/FogOn, with its own vector set (`.CRT$XCU` 109-112).
 FontTexture.cpp's `$E` follows at `0x00467100`.
+`SetupFollowCamera` (`0x00463140`), `LoadCameraFile` (`0x004650e0`) and
+`Tick` (`0x00465c20`) pass its `__FILE__`.
 
 The unit's own kVec3 set (`.CRT$XCU` 113-116, `0x00466f10..0x004670fb`) is
 interleaved with slots 72 and 70. Its vectors `0x0065b438..0x0065b468` are
@@ -458,71 +404,97 @@ Slot 40 takes a float, because slot 38 loads its argument as one. So the
 FollowCamera and BikeCamera slot 40 cases now use the `@@UAEXM@Z` names.
 The 0x344 matrix belongs to FollowCamera, not VehicleCamera.
 
-Slot 46 now calls the shared `CrossProductCall(const Vec3&, const Vec3&)`
-definition in `src/krusty2/CrossProduct.cpp`. Its existing `Vector3`
-inputs cross that reference boundary through explicit casts; both types store
-three floats at offsets 0/4/8 and occupy 12 bytes. The returned `Vec3` supplies
-the same rotation-row stores. The complete 576-byte caller and 91-byte provider
-remain strict exact; this removes one missing link name without adding an alias
-body. The type names and original math-header ownership remain provisional.
-`tests/test_camera_wrecker_math_connections.py` checks the native layouts, real
-call relocation and all 38 FollowCamera calibration cases. This slice did not
-connect the dot and scale call views in the normalisation path.
-
-Slot 47 (`0x00465720`, 1267 bytes) is exact. It plays the recorded path:
-the record matrix times +0x344 becomes the view, and rows 2, 1 and 3 become
-the forward, up and position vectors. The products are written `b * a`
-(+0x344 element first). With `a * b`, VC6 loads +0x344's element first in
-the (0, 0) sum, where retail hoists a(0, 3) above the second matrix copy.
-The rows are copied x, y, z through `m[][]` in forward, up, position order.
-That gives retail's interleaved eax/ecx/edx copies; operator() or other
-orders serialise them.
-
-Near misses (in `src/krusty2/FollowCam.cpp`):
-- The constructor, already known.
-- Slot 10 `0x00465c20` (3672 bytes, the per-frame update): 13 bytes differ,
-  with no member-pointer or reference-cast workarounds. The remaining bytes
-  are two scheduling choices: the second D3DRMVectorRotate's `&direction` is
-  formed before `&position` is pushed, and in state 5 the 0x00460b50
-  argument slot is reserved after the two squares. Neither changes with
-  `/G3`-`/G5`, `/Ob2`, separate locals, inline wrappers, term order or a
-  separate variable for the second rotation. The push sits in the first
-  x87 stall slot of its block; retail's slot is that of a block starting at
-  `fld st(0)` (sample header lists the forms tried). The state-5 distance is
-  `dz*dz + dx*dx + dy` (the y delta is not squared in retail).
-- The CAMERA-file loader `0x004650e0`: retail keeps cross products in memory;
-  normalising the second one straight from the call gives its frame 0x18c.
-- Slot 45 `0x00463a30`: the full retail extent is 4,058 bytes, including
-  `ret 8` at `0x00464a07`. The old 4,055-byte estimate omitted that return.
-  It is strict exact since 2026-12-04 (was 4,046 bytes, 927 positions). Its
-  complete behavioral and extraction evidence is recorded in
-  [FOLLOW_CAMERA_CONTROLS.md](FOLLOW_CAMERA_CONTROLS.md#functional-build-review).
-
 `FollowCamera.h` also types slot 41 as returning `Vector3` (slot 10 stores
 it at +0x29c) and +0x304 as a float (slot 10's blend clock, clamped to 1).
 Slot 57 takes a float (slot 10 passes `dt`; VehicleCamera caps it at 0.2).
+Slot 70 takes a byte: slot 23 passes the low byte of the game's +0x1c4
+(`paused`).
 
-Return types of slots 55 and 75. Slot 10 uses the `al` of both calls, so
-both return one byte. Slot 75 is `bool`; FollowCamera's, VehicleCamera's and
-BikeCamera's bodies emit `mov eax, 1` / `xor eax, eax`, which VC6 produces for
-a returned `bool` expression (BikeCamera's is one `||` expression; separate
-`return 1`/`return 0` statements emit `mov al, 1`). Slot 55 is
-`unsigned char`: KrustyBikeCamera's override returns ControlInterface slot 2's
-`int` (tested as full eax in KrustyBikeCamera slot 56) with no conversion
-code, while a `bool` return adds `neg`/`sbb`/`neg`. The exact type name is
-provisional; `bool` is ruled out by that override.
+## FollowCamera functions
 
-## Near misses: forms tried
+The tagged definitions of `FollowCamera.h` and `FollowCam.cpp`, in source
+order. Matching positions are against the complete retail extents.
 
-Carried over from the header of the former `samples/camera` aggregate when
-its four bodies moved into FollowCam.cpp. Matching positions are
-against the complete retail extents.
+### FollowCameraMin
 
-### Constructor `0x00462ee0`
+Slot 73 (`UpdateFollowDistance`) and `FollowCameraEase::Update` need the
+minimum written as an inline function: a ternary or a `__min`-style macro
+reloads the chosen operand, whereas retail keeps it on the FPU stack.
 
-The plain store list (564 bytes; 511 of 564; the canonical body keeps the
-volatile fault-order model instead, see FOLLOW_CAMERA_CONSTRUCTOR.md): every
-store value, offset and the static slot-71 call are right. Storing the
+### FollowCameraAbs
+
+Retail takes these absolute values with an `fcom` against 0 and an `fchs`,
+which the test-and-negate helper gives; the `fabs` intrinsic would emit
+`fabs`.
+
+### FollowCameraEase
+
+The inline `Set` and `Update` of the 20-byte values at +0x27c..+0x298 are
+evidence for helper functions in the original. The initializer `0x00463140`
+(`SetupFollowCamera`, 520 bytes) is exact: it allocates the +0x294/+0x298 values (FollowCam.cpp lines 0x78/0x79)
+and the point table (line 0x88); Tick allocates the other six. `Set`, inlined
+by slots 43 and 44, always changes the value and skips the rate (and the
+scale reset) when it is FLT_MAX; `Update` eases toward a target by
+min(dt, rate) / rate. The initializer matched once the value constructor
+stores `value, rate, maximum, minimum, scale` in that order, which slot 10's
+six inlined constructions also show.
+
+### FollowCameraPoint
+
+The 44-byte records of the +0x2e4 point table (count +0x2e0, capacity
++0x2dc), written by `SetTableEntry` (`0x00463450`) and `AppendTableEntry`
+(`0x00463520`). `SetupFollowCamera` resets both vectors to the zero vector;
+slot 38 compares +0x28 (the z of `screenPoint`). The `Vector3` members give
+the record an empty constructor, which leaves the dead loop counter that
+retail's `new[]` in `SetupFollowCamera` has.
+
+Slot 38 switches on the code that ProjectPoint (`0x0052f340`) writes when it
+returns 0, that is, for a point off screen: 1 and 2 turn the yaw one way and
+the other, 4 raises the camera (and tilts it when `pitch` is set) and 8
+lowers it. Which screen edge each code stands for is not established.
+
+### FollowCameraJoystickDeviceView
+
+FollowCam.cpp's view of the active joystick (ControlInterface +0x0c). Slot 45
+tests only the low byte of its slot 4, `GetPovDirection` (`test al, al` at
+`0x00463d1b`, `0x004641dc` and `0x004647a6`), while
+`PCJoystickDevice::GetPovDirection` (`0x004c3ba0`) returns a full int
+(`mov eax, 1` / `xor eax, eax`), as JoystickDevice.h declares it. No caller
+expression on an int result tests `al`, so the unit saw a one-byte
+declaration;
+[NAMING.md](NAMING.md#remaining-views-and-aliases-rechecked-d-e-and-t1-t6-retired-2026-11-28)
+keeps the view for that reason.
+
+### FollowCamera::IsLookBackHeld and IsTargetViewHeld
+
+Slots 55 and 56 return one byte: slot 10 uses the `al` of both calls.
+KrustyBikeCamera's slot 55 returns ControlInterface slot 2's `int` (tested as
+full eax in KrustyBikeCamera slot 56) and FollowCamera's slot 56 returns
+KeyboardDevice slot 5's `int`, both with no conversion code, while a `bool`
+return adds `neg`/`sbb`/`neg`. So `bool` is ruled out; any other byte type
+gives these bytes, and the exact type name is provisional. Both slots are
+typed alike.
+
+### FollowCamera::ShouldFollowSubject
+
+Slot 75 is inline in the class: both overrides inline its body, and its
+out-of-line copy sits far from FollowCam.cpp, at `0x00404fc0` (see
+[VehicleCamera and BikeCamera](#vehiclecamera-and-bikecamera)). It returns
+`bool`: FollowCamera's, VehicleCamera's and BikeCamera's bodies emit
+`mov eax, 1` / `xor eax, eax`, which VC6 produces for a returned `bool`
+expression (BikeCamera's is one `||` expression; separate `return 1`/`return 0`
+statements emit `mov al, 1`). Slot 10 uses its `al`.
+
+### FollowCamera constructor
+
+Nonmatching: 100 of 564 bytes (569 compiled). The canonical body keeps
+volatile accesses that model retail's decoded write order before a guarded
+destination faults ([FOLLOW_CAMERA_CONSTRUCTOR.md](FOLLOW_CAMERA_CONSTRUCTOR.md));
+the plain store list reaches 511 of 564 but writes later fields first.
+
+Forms tried with the plain store list (564 bytes): every store value, offset
+and the slot-71 call, which binds statically to `0x00466e50` as in any
+constructor, are right. Storing the
 saved state and parameter before the +0x224 copy (120 orders of the five
 post-call copies) gives retail's second +0x16c load for +0x254 (418 ->
 511). Left: VC6 schedules two zero stores (+0x274, +0x2dc) into the
@@ -536,41 +508,25 @@ non-retail fill (526 at best, with more diffs); 0..33 dead int locals
 change nothing. s21: `isSettled` as unsigned char instead of bool in
 FollowCamera.h (probe only) changes nothing.
 
-### Slot 10 Tick `0x00465c20`
+### FollowCameraTurn and FollowCameraTilt
 
-FollowCamera::Tick (0x00465c20, 3672 bytes): the per-frame
-update. Slots 75 (bool) and 55 (unsigned char) return one byte, as retail
-uses their al. The body matches except 13 bytes: retail computes the second
-D3DRMVectorRotate call's `&direction` before pushing `&position`, and in
-state 5 reserves the 0x00460b50 argument slot (`push ecx`) after the two
-squares, not before. Unchanged by /G3-/G5, /Ob2, separate locals, inline
-wrappers (for the call, the sum or the rotation), term order, a distinct
-variable for the second rotation, or extern/non-static axis vectors.
-Source shapes it needs: one function-scope `position`/`target` pair shared
-with the first-frame block, `if/else` (not ?:) for +0x2b4, the state 5
-deltas as member arithmetic, Set(targetFieldOfView, FLT_MAX) for every +0x294
-write, and the store orders below (found by permutation).
-The state 5 `push ecx` is placed in the first x87 stall slot of its block
-(after the third `fsub`, before `fld st(0)`); retail's slot (after the
-two squares) is where VC6 puts it when the block starts at `fld st(0)`,
-as in state 7 after its `je` and at every other retail site of the
-pattern. No source form moves it: dx/dy/dz as locals (any order, const,
-register, function scope), a Vector3 delta, macro or inline squares,
-inline subtractions, every association/parenthesisation, a named sum,
-an inline call wrapper, double, a switch, a block; /G6 moves it the
-other way (before the subtractions). For the rotation, a scoped or
-separate result variable, the call's return value, D3DVECTOR casts and
-`position = direction * k + target` are all worse.
-0..15 dead initialised int locals at the top of the function change nothing.
+Slots 38 and 45 turn the yaw (wrapped to [-pi, pi]) and tilt the pitch
+(clamped to +-1.55) through these inline helpers, which keep the sum on the
+FPU stack. Retail negates a step before adding it, which a negated argument
+to the adding helper reproduces and `-=` does not. Slot 45's reverse keys
+subtract instead (`fsubr`), through FollowCameraTurnBack and
+FollowCameraTiltBack.
 
-### Slot 45 ProcessCameraInput `0x00463a30`
+### FollowCamera::ProcessCameraInput
 
-FollowCamera::ProcessCameraInput (0x00463a30, 4058 complete bytes):
-the previous 4055-byte estimate omitted the final three-byte ret 8.
-Strict exact since 2026-12-04 (4058/4058; was 927). Confirmed from retail:
-every exit returns `moved` from bl (`mov al, bl`), the early exits jump to
-the shared exit 0x004649fe, and each joystick test reads a copy
-(`mov edx, [ecx+0xc]`) and reloads the pointer for the call
+Slot 45 (`0x00463a30`) is strict exact since 2026-12-04 (4058/4058; was
+4,046 bytes and 927 positions). Its full retail extent is 4,058 bytes,
+including the final `ret 8` at `0x00464a07`; the old 4,055-byte estimate
+omitted that return. Its complete behavioral and extraction evidence is in
+[FOLLOW_CAMERA_CONTROLS.md](FOLLOW_CAMERA_CONTROLS.md#functional-build-review).
+Confirmed from retail: every exit returns `moved` from bl (`mov al, bl`), the
+early exits jump to the shared exit 0x004649fe, and each joystick test reads a
+copy (`mov edx, [ecx+0xc]`) and reloads the pointer for the call
 (`mov edx, ecx; mov ecx, [edx+0xc]`). Three forms, each inferred from the
 bytes and each required:
 
@@ -596,9 +552,126 @@ queries are macros (with inline helpers VC6 runs out of inline budget and
 calls the Vector3 constructor). `unsigned char` (854) and `int` (350) for
 `moved` were worse in the old shape.
 
-### LoadCameraFile `0x004650e0`
+### FollowCamera::ComputeCameraPosition
 
-FollowCamera::LoadCameraFile (0x004650e0, complete 1014 bytes) keeps the
-access-order model. Native evidence corrects first-cross float rounding
-and progressive matrix-store faults; see docs/FOLLOW_CAMERA_LOAD_FILE.md.
-It remains nonexact. The previous candidate was 952 bytes / 519 positions.
+Slot 49 (exact) needs the file's vector operators: scaling in place (`*=`,
+an `fmul` into the same vector) and a sum built through the constructor
+(`+`). MatrixUtil.h's `Vector3` has neither, so FollowCam.cpp defines them,
+as bikerace.cpp and RaceStatus.cpp do.
+
+### FollowCamera::TrySettleOnPoint
+
+Slot 36 (`0x00465000`, 209 bytes) is exact. Its result is one `bool`
+variable joined at a single `return`: only then does the disabled path store
+the zero from al (`xor al, al; mov [esi+0x277], al`). With
+`settleChecked = false; return false;` (or `return settleChecked = false`,
+storing `enable`, a named local) VC6 propagates the constant and stores the
+immediate.
+
+### FollowCamera::LoadCameraFile
+
+Nonmatching: 429 of 1014 bytes (980 compiled). It keeps the access-order
+model: the matrix stores follow retail's interleaved order through a volatile
+view. Native evidence corrects first-cross float rounding and progressive
+matrix-store faults; see [FOLLOW_CAMERA_LOAD_FILE.md](FOLLOW_CAMERA_LOAD_FILE.md),
+which also lists every inline spelling tried. The previous candidate was 952
+bytes / 519 positions. Retail keeps the cross products' components in memory;
+normalising the second one straight from the call gives its frame 0x18c.
+Before it, `Vec3Normalize` (`0x005087b0`) normalises a copy out of line, and
+one cross product is written inline; where retail's inline boundary lies is
+the open question ([FAR_MISS_TRIAGE.md](FAR_MISS_TRIAGE.md), row 73).
+
+### FollowCamera::BuildOrientationBasis
+
+Slot 46 (`0x004654e0`) expands the two cross products of its up vector
+inline, with the first products bracketed: that puts each `fsubp` between
+the load and the store of the previous component's copy, as retail does
+([VC6_OPERAND_ORDER.md](VC6_OPERAND_ORDER.md) section 3). Its normalisation
+calls the out-of-line dot product and scale helpers (Math3D.h's call views
+describe the same addresses); retail does not expand them there.
+
+Slot 46 now calls the shared `CrossProductCall(const Vec3&, const Vec3&)`
+definition in `src/krusty2/CrossProduct.cpp`. Its existing `Vector3`
+inputs cross that reference boundary through explicit casts; both types store
+three floats at offsets 0/4/8 and occupy 12 bytes. The returned `Vec3` supplies
+the same rotation-row stores. The complete 576-byte caller and 91-byte provider
+remain strict exact; this removes one missing link name without adding an alias
+body. The type names and original math-header ownership remain provisional.
+`tests/test_camera_wrecker_math_connections.py` checks the native layouts, real
+call relocation and all 38 FollowCamera calibration cases. This slice did not
+connect the dot and scale call views in the normalisation path.
+
+### FollowCamera::PlayRecordedFrame
+
+Slot 47 (`0x00465720`, 1267 bytes) is exact. It plays the recorded path:
+the record matrix times +0x344 becomes the view, and rows 2, 1 and 3 become
+the forward, up and position vectors. The products are written `b * a`
+(+0x344 element first). With `a * b`, VC6 loads +0x344's element first in
+the (0, 0) sum, where retail hoists a(0, 3) above the second matrix copy.
+The rows are copied x, y, z through `m[][]` in forward, up, position order.
+That gives retail's interleaved eax/ecx/edx copies; operator() or other
+orders serialise them.
+
+### FollowCamera::LookAtTargetPoint
+
+Slot 68 copies the 12-byte float triple at +0x2b4, adds 3.0 to its second
+component, takes the absolute differences between +0x170/+0x178 and the
+triple's first/third components, and calls `0x00460b50` (a cdecl
+`float(float)` that returns 0 for 0 and otherwise approximates a square root
+by halving the exponent and looking up a table) on the sum of their squares.
++0x258 becomes `((200 - r) / 180) * 60 + 10`, clamped to [10, 70], and the
+triple is passed by value to slot 29. `src/krusty2/FollowCam.bindings.json`
+binds each VC6 float literal to a retail constant whose value was checked
+against the literal, plus the direct call. Names, the triple's type and the
+helper's identity remain provisional. Writing `/ 180.0f * 60.0f` without the
+inner parentheses lets VC6 fold the two constants into one multiply, which
+retail does not do.
+
+### FollowCamera::Tick
+
+Nonmatching: 3659 of 3672 bytes (`0x00465c20`, the per-frame update).
+Slots 75 (bool) and 55 (unsigned char) return one byte, as retail uses
+their al. The body matches except 13 bytes: retail computes the second
+D3DRMVectorRotate call's `&direction` before pushing `&position`, and in
+state 5 reserves the 0x00460b50 argument slot (`push ecx`) after the two
+squares, not before. Unchanged by /G3-/G5, /Ob2, separate locals, inline
+wrappers (for the call, the sum or the rotation), term order, a distinct
+variable for the second rotation, or extern/non-static axis vectors.
+Source shapes it needs: one function-scope `position`/`target` pair shared
+with the first-frame block, `if/else` (not ?:) for +0x2b4, the state 5
+deltas as member arithmetic, Set(targetFieldOfView, FLT_MAX) for every +0x294
+write, and the store orders below (found by permutation).
+The state 5 `push ecx` is placed in the first x87 stall slot of its block
+(after the third `fsub`, before `fld st(0)`); retail's slot (after the
+two squares) is where VC6 puts it when the block starts at `fld st(0)`,
+as in state 7 after its `je` and at every other retail site of the
+pattern. No source form moves it: dx/dy/dz as locals (any order, const,
+register, function scope), a Vector3 delta, macro or inline squares,
+inline subtractions, every association/parenthesisation, a named sum,
+an inline call wrapper, double, a switch, a block; /G6 moves it the
+other way (before the subtractions). For the rotation, a scoped or
+separate result variable, the call's return value, D3DVECTOR casts and
+`position = direction * k + target` are all worse.
+0..15 dead initialised int locals at the top of the function change nothing.
+The canonical body needs no member-pointer or reference-cast workarounds.
+The state-5 distance is `dz*dz + dx*dx + dy`: the y delta is not squared in
+retail.
+
+### FollowCamera::RefreshCachedTarget
+
+Slot 69 calls virtual slot 57 with a hidden stack return buffer for a
+`Vector3`, copies three dwords into +0x2a8/+0x2ac/+0x2b0, then passes the cache
+to slot 43. Retail forms the cache address before the call and copies straight
+from the returned buffer, so the candidate assigns the call result directly
+(`cachedTarget = GetLeadTargetPoint(0);`, slot 57); a named temporary kept the copy in
+extra registers.
+
+### FollowCamera::SetCameraState
+
+Slot 71 stores the input at +0x244, calls slot 58, dispatches states 0–4 to
+slots 66/65/64/63/60, then snapshots +0x220/+0x22c/+0x234 into
++0x2c4/+0x2c8/+0x2cc before slot 61. State 3 restores +0x258 from +0x2f0;
+state 4 saves it. The code already matched; the function's extent includes one
+alignment NOP and the 5-entry jump table. Retail has the same layout: all five
+entries (`0x00466e77`–`0x00466eb3`) and the table reference resolve to the
+retail addresses when each label is placed at its function offset.

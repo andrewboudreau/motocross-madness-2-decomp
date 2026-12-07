@@ -1,3 +1,7 @@
+// FollowCam.cpp
+//
+// The follow camera (FollowCamera.h): its setup, the on-screen point table,
+// the keyboard and joystick controls, the views and the per-frame update.
 #include "VisibilityClipper.h"
 #include "Terrain.h"
 #include "FollowCamera.h"
@@ -13,19 +17,15 @@
 #include "CameraState.h"
 #include "DIKeyCodes.h"
 
-// FollowCam.cpp's per-file vector constants: 0x0065b448, 0x0065b458,
-// 0x0065b468 and 0x0065b438, initialised by 0x00466f10..0x004670fb
-// (.CRT$XCU entries 113-116). Only FollowCam.cpp code reads them. Not const:
-// slot 49 passes them to D3DRMVectorRotate, which takes LPD3DVECTOR.
+// The axes. Not const: D3DRMVectorRotate takes them as LPD3DVECTOR.
 static Vector3 kVec3Zero = Vector3(0.0f, 0.0f, 0.0f);
 static Vector3 kVec3XAxis = Vector3(1.0f, 0.0f, 0.0f);
 static Vector3 kVec3YAxis = Vector3(0.0f, 1.0f, 0.0f);
 static Vector3 kVec3ZAxis = Vector3(0.0f, 0.0f, 1.0f);
 
-// D3D_OVERLOADS-style D3DVECTOR operators that MatrixUtil.h's Vector3 lacks
-// (file-local, as in bikerace.cpp and RaceStatus.cpp).
-// Slot 49 needs both: scaling in place (fmul into the same vector) and a sum
-// built through the constructor.
+// D3D_OVERLOADS-style operators that Vector3 lacks; bikerace.cpp and
+// RaceStatus.cpp define their own too.
+//! codegen: scales in place -> FOLLOW_CAMERA.md#followcameracomputecameraposition
 static inline Vector3& operator*=(Vector3& v, float scale) {
     v.x *= scale;
     v.y *= scale;
@@ -33,11 +33,11 @@ static inline Vector3& operator*=(Vector3& v, float scale) {
     return v;
 }
 
+//! codegen: the sum through the constructor -> FOLLOW_CAMERA.md#followcameracomputecameraposition
 static inline Vector3 operator+(const Vector3& a, const Vector3& b) {
     return Vector3(a.x + b.x, a.y + b.y, a.z + b.z);
 }
 
-// Slots 45 and 50 also subtract.
 static inline Vector3& operator-=(Vector3& v, const Vector3& other) {
     v.x -= other.x;
     v.y -= other.y;
@@ -49,19 +49,14 @@ static inline Vector3 operator-(const Vector3& a, const Vector3& b) {
     return Vector3(a.x - b.x, a.y - b.y, a.z - b.z);
 }
 
-// Not exact (100 of 564 bytes, 569 compiled: the volatile accesses
-// model retail's decoded write order before a guarded destination faults;
-// the plain store list reaches 511/564 but writes later fields first.
-// docs/FOLLOW_CAMERA_CONSTRUCTOR.md, docs/FOLLOW_CAMERA.md forms tried)
-// Virtual calls in a constructor bind statically, so slot 71 is a direct call.
+// Defaults for every member; SetupFollowCamera finishes the setup.
+//! nonmatching -> FOLLOW_CAMERA.md#followcamera-constructor
 FollowCamera::FollowCamera(int flags) : PCCamera(flags) {
     isPlaced = 0;
     targetPoint = kVec3Zero;
     cachedTarget = kVec3Zero;
     worldYaw = 0;
     targetDistance = 0;
-    // These explicit accesses preserve the observed writes before a guarded
-    // destination faults. They do not establish original volatile member types.
     volatile FollowCamera* ordered = this;
     ordered->followHeading.x = kVec3ZAxis.x;
     ordered->followHeading.y = kVec3ZAxis.y;
@@ -115,9 +110,8 @@ FollowCamera::FollowCamera(int flags) : PCCamera(flags) {
     distanceForMaximumFov = 20.0f;
 }
 
-// Camera slot 8, then the +0x294/+0x298 values, presets, the
-// point table and the state list (states 5-7 and values outside 0..7 are
-// dropped); releases itself when no state is left.
+// The render context, then the eases, the presets, the point table and the
+// state list.
 FollowCamera* FollowCamera::SetupFollowCamera(void* context, float fieldOfViewEaseRate, float distanceEaseRate,
                                                   float initialLookAhead, float initialFollowHeight, float initialYawOffset,
                                                   int capacity, int count, const int* list) {
@@ -158,8 +152,7 @@ FollowCamera* FollowCamera::SetupFollowCamera(void* context, float fieldOfViewEa
     return this;
 }
 
-// 0x00463350 (scalar deleting wrapper 0x00463120): frees the owned values,
-// then the Camera destructor (PCCamera's is implicit).
+// Frees the owned eases and points; PCCamera's destructor is implicit.
 FollowCamera::~FollowCamera() {
     if (points)
         delete[] points;
@@ -222,9 +215,9 @@ void FollowCamera::SetSubject(Terrain* newSubject) {
     subjectCellSize = newSubject->gridCellSize;
 }
 
-// Only while the two points are within a tenth of Camera's
-// +0x1c4/+0x1c8 in x and y, eases +0x220 toward a target that shrinks with
-// the source height (capped at 335), keeping it at 20 or more.
+// Only while the two points are within a tenth of targetWidth and
+// targetHeight in x and y, eases followDistance toward a target that shrinks
+// with `from`'s height (capped at 335), keeping it at 20 or more.
 void FollowCamera::UpdateFollowDistance(const Vector3& from, const Vector3& to, float dt) {
     if (to.x - from.x < targetWidth * 0.1f && to.y - from.y < targetHeight * 0.1f) {
         float height = FollowCameraMin(from.z, 335.0f);
@@ -235,9 +228,9 @@ void FollowCamera::UpdateFollowDistance(const Vector3& from, const Vector3& to, 
     }
 }
 
-// Inlined by slot 38: the yaw turns and wraps to [-pi, pi]; the pitch tilts
-// and is clamped to +-1.55. Retail negates the step before adding it, which
-// an argument expression reproduces and `-=` does not.
+// The yaw turns and wraps to [-pi, pi]; the pitch tilts and is clamped to
+// +-1.55.
+//! codegen: these two add a step the caller negates -> FOLLOW_CAMERA.md#followcameraturn-and-followcameratilt
 inline void FollowCameraTurn(float& angle, float step) {
     angle += step;
     if (angle > 3.1415927f)
@@ -254,12 +247,12 @@ inline void FollowCameraTilt(float& angle, float step) {
         angle = -1.55f;
 }
 
-// Projects every table entry. The first one off screen (0x0052f340
-// returns 0) steers the camera: +0x220 grows by its +0x0c rate and eases
-// through the +0x298 value, then the returned code turns the yaw at +0x234
-// (codes 1/2, wrapped to [-pi, pi]), changes +0x2d4 (codes 4/8) and, when
-// `pitch` is set, the pitch at +0x22c (code 4, clamped to +-1.55). With every
-// entry on screen, the two nearest screen points (by depth) go to slot 73.
+// Projects every point. The first one off screen steers the camera:
+// followDistance grows by its distance rate and eases through distanceEase,
+// then the clip code turns followYaw (codes 1 and 2, wrapped to [-pi, pi]),
+// moves followHeight (codes 4 and 8) and, when `pitch` is set, tilts
+// followPitch (code 4, clamped to +-1.55). With every point on screen, the
+// two nearest (by depth) go to UpdateFollowDistance.
 void FollowCamera::SteerToKeepPointsOnScreen(float dt, bool blend, bool pitch) {
     if (pointCount == 0)
         return;
@@ -306,7 +299,7 @@ void FollowCamera::SteerToKeepPointsOnScreen(float dt, bool blend, bool pitch) {
 }
 
 // With a non-empty table, entry 0 takes the target point before
-// slot 38 runs.
+// SteerToKeepPointsOnScreen runs.
 void FollowCamera::SteerToKeepTargetOnScreen(float dt) {
     if (pointCount > 0) {
         SetTableEntry(0, &targetPoint, 0, 0, 0, 0, 0);
@@ -314,16 +307,16 @@ void FollowCamera::SteerToKeepTargetOnScreen(float dt) {
     }
 }
 
-// Slot 45's input queries go through the game's ControlInterface each time.
-// Macros, not inline functions: with inline helpers VC6 runs out of inline
-// budget in slot 45 and calls the Vector3 constructor out of line.
+// ProcessCameraInput asks the game's ControlInterface afresh for each key.
+//! codegen: macros, not inline functions -> FOLLOW_CAMERA.md#followcameraprocesscamerainput
 #define FOLLOWCAMERA_CONTROLS() (g_TrackGame->controlInterface)
 static inline FollowCameraJoystickDeviceView* FollowCameraJoystick(ControlInterface* controls) {
     return (FollowCameraJoystickDeviceView*)controls->activeJoystick;
 }
 #define FOLLOWCAMERA_KEY(control) (FOLLOWCAMERA_CONTROLS()->IsDeviceButtonDown((control), 0, kModifierAny, 0))
 
-// Slot 45's reverse keys subtract the step instead (fsubr).
+// The reverse keys subtract the step instead.
+//! codegen: these two subtract, for the reverse keys -> FOLLOW_CAMERA.md#followcameraturn-and-followcameratilt
 inline void FollowCameraTurnBack(float& angle, float step) {
     angle -= step;
     if (angle > 3.1415927f)
@@ -340,23 +333,14 @@ inline void FollowCameraTiltBack(float& angle, float step) {
         angle = -1.55f;
 }
 
-// Inactive: clears +0x274. With the override on and +0x26c set
-// (slot 23), the keys and the joystick move the cached target (+0x2a8);
-// otherwise, outside states 3, 6 and 7, state 5 moves the camera position
-// (+0x170) and the other states turn the pitch (+0x22c, +-1.55), the yaw
-// (+0x234, wrapped to +-pi) and the distance (+0x220, at least 7). Steps are
-// 300 or 30 units per second; below distance 50 the turn rate grows by
-// 3 - 0.04 * distance. Returns whether the camera moved.
-// Confirmed: every exit, the override arm's included, returns `moved` from
-// bl (`mov al, bl`), and the early exits jump to the shared exit 0x004649fe;
-// after testing the joystick retail reloads it for the call (mov edx, ecx;
-// mov ecx, [edx+0xc]). Inferred from VC6 SP3: the arms fall through to one
-// `return moved` and a nonzero joystick axis leaves through `done` (a
-// `return` in the override arm folds to xor al, al); the pov values are
-// declared inside each joystick block (wider scope reuses the tested
-// register); and the override arm restates `moved = false` (moving the
-// target is not a camera move): without that second definition `moved`
-// loses ebx to the 1.55 clamp constant and goes to a frame slot.
+// Inactive, it clears isSettled. In the free camera with isMovingTarget set,
+// the keys and the joystick move cachedTarget (moving the target is not a
+// camera move). Otherwise the rider and held views only set isSettled; the
+// bird's-eye view moves the eye, and the other views turn followPitch
+// (+-1.55), followYaw (wrapped to +-pi) and followDistance (at least 7).
+// Steps are 300 or 30 units per second; below distance 50 the turn rate
+// grows by 3 - 0.04 * distance. Returns whether the camera moved.
+//! codegen: one return, hat values per block, moved restated -> FOLLOW_CAMERA.md#followcameraprocesscamerainput
 bool FollowCamera::ProcessCameraInput(bool active, float dt) {
     bool moved = false;
     if (active) {
@@ -529,7 +513,8 @@ done:
     return moved;
 }
 
-// Strong semantic reconstruction, but not a clang smoke target.
+// On (outside the bird's-eye view) it saves the view and switches to the
+// bird's-eye view; off, it restores the view.
 void FollowCamera::SetOverrideActive(unsigned char value) {
     overrideActive = value;
 
@@ -555,7 +540,7 @@ Vector3 FollowCamera::GetTargetPoint() {
     return result;
 }
 
-// The target point raised by 3 (as slot 68 uses it).
+// The target point raised by 3 (as LookAtTargetPoint uses it).
 Vector3 FollowCamera::GetStateFiveFollowPoint(float) {
     Vector3 result = targetPoint;
     result.y += 3.0f;
@@ -581,13 +566,15 @@ Vector3 FollowCamera::SelectFollowPoint(int a, bool flag, float dt) {
     return result;
 }
 
-// In states 5 and 7 the camera keeps its position. Orbiting, the
-// +0x29c direction is pitched about its horizontal normal (by +0x22c, scaled
-// by its y and at least 0.8) and turned about y by +0x234 + +0x308, then
-// pushed +0x220 back from the target point (state 3 takes slot 50 instead);
-// outside state 6 that also snapshots the presets and +0x23c. Otherwise
-// +0x23c is re-based when it dropped below -8, then slot 40 runs and the camera
-// sits +0x220 behind `base` at yaw +0x234 + +0x23c, raised by +0x2d4.
+// In the bird's-eye and target views the camera keeps its position.
+// Orbiting, followHeading is pitched about its horizontal normal (by
+// followPitch, scaled by its y and at least 0.8) and turned about y by
+// followYaw + turnYaw, then pushed followDistance back from the target point
+// (the rider view takes GetOnboardEyePosition instead); outside look-back and
+// the crash view that also snapshots the presets and worldYaw. Otherwise
+// worldYaw is rebased when it dropped below -8, then SteerToKeepTargetOnScreen
+// runs and the camera sits followDistance behind `base` at yaw followYaw +
+// worldYaw, raised by followHeight.
 Vector3 FollowCamera::ComputeCameraPosition(bool orbit, const Vector3& base, float dt) {
     Vector3 result;
     if (cameraState == kCameraBirdsEye || cameraState == kCameraLookAtTarget) {
@@ -656,7 +643,7 @@ Vector3 FollowCamera::ComputeCameraPosition(bool orbit, const Vector3& base, flo
     return result;
 }
 
-// 0x00464e80 and 0x00464e90 (slots 53, 54 and 58-62 share the empty body).
+// Hooks for the derived cameras; empty here.
 void FollowCamera::ClampPositionAboveGround(Vector3*) {}
 
 void FollowCamera::HideSubject() {}
@@ -667,8 +654,7 @@ void FollowCamera::RestoreCameraPreset() {}
 void FollowCamera::SaveCameraState() {}
 void FollowCamera::RestoreCameraState() {}
 
-// 0x00464ea0 and 0x00464ec0: slot 5 of the interface behind the 0x0056e26c
-// object, with codes 0x38 and 0x2a.
+// The held views: left Alt looks back, left Shift looks at the target.
 unsigned char FollowCamera::IsLookBackHeld() {
     return g_TrackGame->controlInterface->keyboard->IsButtonDown(DIK_LMENU, kModifierAny, 0);
 }
@@ -677,8 +663,8 @@ unsigned char FollowCamera::IsTargetViewHeld() {
     return g_TrackGame->controlInterface->keyboard->IsButtonDown(DIK_LSHIFT, kModifierAny, 0);
 }
 
-// 0x00464ee0 and 0x00464f70: feed a vector into the +0x27c..+0x284 and
-// +0x288..+0x290 values with a rate chosen by the subject's +0xbe8.
+// Feed a vector into the target or the position eases, at rate 0.25 when the
+// terrain's header flag is 1 and 0.3 otherwise.
 void FollowCamera::EaseTargetToward(const Vector3& value) {
     float rate = (subject->field_0xbe8 == 1) ? 0.25f : 0.3f;
     targetEaseX->Set(value.x, rate);
@@ -693,12 +679,10 @@ void FollowCamera::EasePositionToward(const Vector3& value) {
     positionEaseZ->Set(value.z, rate);
 }
 
-// When enabled and not forced, a point the +0x288..+0x290 values
-// already sit on (within 0.01) is fed through slot 44 and reported as
-// settled; +0x277 records that the check ran. The result is one variable
-// joined at a single return: retail's disabled exit stores the zero from al
-// (`xor al, al; mov [esi+0x277], al`), which `settleChecked = false;
-// return false;` does not give (VC6 stores the immediate).
+// When enabled and not forced, a point the position eases already sit on
+// (within 0.01) goes through EasePositionToward and counts as settled;
+// settleChecked records that the check ran.
+//! codegen: one result, joined at a single return -> FOLLOW_CAMERA.md#followcameratrysettleonpoint
 bool FollowCamera::TrySettleOnPoint(const Vector3& point, bool enable, bool force) {
     bool result;
     if (enable) {
@@ -720,9 +704,8 @@ bool FollowCamera::TrySettleOnPoint(const Vector3& point, bool enable, bool forc
     return result;
 }
 
-// Out-of-line vector helpers that slot 46's inline normalisation calls (VC6
-// did not expand them there). See src/krusty2/Math3D.h, whose call views
-// describe the same addresses; names here are provisional.
+// The out-of-line vector helpers (Math3D.h declares them too) that
+// BuildOrientationBasis's normalisation calls.
 float FastInvSqrt(float value);                          // 1/sqrt approximation
 struct Vec3;
 float Vec3DotCall(const Vec3* a, const Vec3* b);   // dot product
@@ -730,9 +713,8 @@ Vec3* Vec3ScaleCall(Vec3* out, const Vec3* v, float scale);      // v * scale
 #include "Vec3.h"
 Vec3 CrossProductCall(const Vec3& a, const Vec3& b); // shared cross product
 
-// Inline cross product (expanded by slot 46). The parenthesised first
-// products put each fsubp between the load and the store of the previous component's copy,
-// as retail does (docs/VC6_OPERAND_ORDER.md section 3).
+// Cross product, for BuildOrientationBasis.
+//! codegen: written inline, first products bracketed -> FOLLOW_CAMERA.md#followcamerabuildorientationbasis
 inline Vector3 FollowCameraCross(const Vector3& a, const Vector3& b) {
     return Vector3((a.y * b.z) - a.z * b.y, (a.z * b.x) - a.x * b.z, (a.x * b.y) - a.y * b.x);
 }
@@ -748,19 +730,19 @@ inline Vector3 FollowCameraNormalize(const Vector3& v) {
         reinterpret_cast<const Vec3*>(&v), scale));
 }
 
-// LoadCameraFile's vector helpers: 0x005087b0 normalises a copy; the cross
-// product of the first frame is expanded inline.
+// LoadCameraFile's vector helpers: Vec3Normalize normalises a copy out of
+// line, and one cross product is written inline.
 Vec3 Vec3Normalize(const Vec3&);
+//! codegen: written inline, first products bracketed -> FOLLOW_CAMERA.md#followcameraloadcamerafile
 inline Vec3 FollowCameraCross(const Vec3& a, const Vec3& b) {
     return Vec3((a.y * b.z) - a.z * b.y, (a.z * b.x) - a.x * b.z, (a.x * b.y) - a.y * b.x);
 }
 
-// Not exact (429 of 1014 bytes, 980 compiled: the matrix
-// stores model retail's interleaved order; docs/FOLLOW_CAMERA_LOAD_FILE.md)
 // Each "CAMERA" line holds two skipped words, three skipped numbers, a
 // direction, an up hint and a position (each stored x, z, y) and one more
 // value. The frame matrix gets the side, the corrected up and the direction
 // as rows 0-2 and the position as row 3.
+//! nonmatching -> FOLLOW_CAMERA.md#followcameraloadcamerafile
 void FollowCamera::LoadCameraFile(const char* path) {
     FileStream* stream =
         new(__FILE__, 0x3c7) FileStream(g_ResourceManager);
@@ -792,9 +774,6 @@ void FollowCamera::LoadCameraFile(const char* path) {
             Vec3 up = Vec3Normalize(FollowCameraCross(direction, side));
             forward = Vec3Normalize(forward);
             side = CrossProductCall(up, forward);
-            // Reconstructed access-order model: retail interleaves these stores.
-            // Preserve progressive access faults; this does not assert that the
-            // original matrix type was volatile.
             volatile Matrix4* output = frame;
             output->m[0][0] = side.x;
             output->m[0][1] = side.y;
@@ -818,9 +797,9 @@ void FollowCamera::LoadCameraFile(const char* path) {
     delete stream;
 }
 
-// An orthonormal basis from `forward` and `up` (up is made
-// perpendicular to forward, both are normalised) stored with the side vector
-// as rows 0-2 of the +0x344 matrix.
+// An orthonormal basis from `forward` and `up` (up is made perpendicular to
+// forward, both are normalised), stored with the side vector as rows 0-2 of
+// orientation.
 void FollowCamera::BuildOrientationBasis(Vector3* forward, Vector3* up) {
     Vector3 z = *forward;
     Vector3 y = *up;
@@ -846,14 +825,11 @@ void FollowCamera::BuildOrientationBasis(Vector3* forward, Vector3* up) {
     orientation.m[3][3] = 1.0f;
 }
 
-// While this is the owner's active camera, advances the clock,
-// wraps it to the loaded records and takes the record's matrix times +0x344 as
-// the view; the position (row 3, moved by `offset`) is kept 3.5 above the
-// subject's ground. Otherwise slot 54 runs. Always returns true. The products
-// are written b * a and the rows read through m[][]: with a * b VC6 loads
-// orientation's element first in the (0, 0) sum (retail hoists a(0, 3) above
-// the second copy), and operator() or other copy orders lose the interleaved
-// row copies.
+// While this is the owner's active camera, advances the clock, wraps it to
+// the loaded records and takes the record's matrix times orientation as the
+// view; the position (row 3, moved by `offset`) is kept 3.5 above the
+// ground. Otherwise ShowSubject runs. Always returns true.
+//! codegen: the products written b * a, the rows read through m[][] -> FOLLOW_CAMERA.md#followcameraplayrecordedframe
 bool FollowCamera::PlayRecordedFrame(float dt, const Vector3* offset) {
     if (Owner()->currentCamera == this) {
         frameTime += dt;
@@ -928,11 +904,9 @@ void FollowCamera::ApplyReverseViewPreset() {
     targetFieldOfView = 85.0f;
 }
 
-// Copies the +0x2B4 triple, raises its second component by 3, derives +0x258
-// from the horizontal (x/z) distance between Camera's +0x170 and that triple,
-// clamps it to [10, 70] and passes the triple by value to slot 29. The
-// parenthesized division matters: VC6 folds `/ 180.0f * 60.0f` into one
-// multiply, while retail multiplies by 1/180 and then by 60.
+// Looks at the target point raised by 3, with targetFieldOfView from the
+// horizontal distance between the eye and that point, clamped to [10, 70].
+//! codegen: the division bracketed -> FOLLOW_CAMERA.md#followcameralookattargetpoint
 void FollowCamera::LookAtTargetPoint() {
     Vector3 target = targetPoint;
     target.y += 3.0f;
@@ -946,10 +920,9 @@ void FollowCamera::LookAtTargetPoint() {
     LookAt(target);
 }
 
-// Not exact (3659 of 3672 bytes: retail computes the second
-// rotation's &direction before pushing &position, and places state 5's
-// argument slot after the two squares; docs/FOLLOW_CAMERA_TICK.md,
-// docs/FOLLOW_CAMERA.md forms tried)
+// The per-frame update: places the camera on its first frame, follows and
+// eases toward the target, and handles the held views and the zoom keys.
+//! nonmatching -> FOLLOW_CAMERA.md#followcameratick
 int FollowCamera::Tick(float dt) {
     Vector3 position;
     Vector3 target;
@@ -1153,21 +1126,19 @@ int FollowCamera::Tick(float dt) {
     return 1;
 }
 
-// Strong ABI reconstruction: slot 57 returns a 12-byte aggregate by value.
-// MSVC uses a hidden return buffer and returns that buffer in EAX; retail then
-// copies three dwords into this+0x2A8 and passes the cache to virtual slot 43.
-// Retail forms the cache address before the call and copies straight from the
-// returned buffer, i.e. the call result is assigned directly to the cache.
+// Takes a fresh lead target and eases toward it.
+//! codegen: the call's result assigned straight to cachedTarget -> FOLLOW_CAMERA.md#followcamerarefreshcachedtarget
 void FollowCamera::RefreshCachedTarget() {
     cachedTarget = GetLeadTargetPoint(0);
     EaseTargetToward(cachedTarget);
 }
 
-// Camera's controls first; then, with the game's +0x2d4 bit 0,
-// Ctrl+F toggles the override (slot 70) and, while it is on, Ctrl+Q flips
-// +0x26c and calls slot 69. Outside states 6 and 7 the raw keys numpad 0 and
-// numpad 5 leave or enter state 5 (numpad 5 otherwise advances, slot 72) and
-// numpad * calls slot 59 below state 5.
+// Camera's controls first; then, with allowFreezeCamera, Ctrl+F (not in
+// look-back) turns the free camera on while the game is paused and off
+// otherwise, and while it is on Ctrl+Q flips isMovingTarget (refreshing
+// cachedTarget when it turns on). Outside the held views numpad 0 enters or
+// leaves the bird's-eye view, numpad 5 leaves it or moves to the next view,
+// and numpad * saves the preset in views 0-4.
 int FollowCamera::OnControlPress(ControlEvent* event, InputButtonState* entry) {
     if (Camera::OnControlPress(event, entry) || event->kind)
         return 0;
@@ -1218,16 +1189,14 @@ int FollowCamera::OnControlPress(ControlEvent* event, InputButtonState* entry) {
     return 0;
 }
 
-// Semantically strong but compiler-sensitive: retail VC6 zeros EAX once and
-// reuses it. Modern clang emits immediate-zero stores instead.
+// The rider view: no pitch, yaw or distance.
 void FollowCamera::ApplyState3Preset() {
     followPitch = 0.0f;
     followYaw = 0.0f;
     followDistance = 0.0f;
 }
 
-// Slots 64-67 load fixed presets (retail stores the float bit patterns as
-// immediates).
+// Fixed presets for the sky, slot and chase views.
 void FollowCamera::ApplyState2Preset() {
     followPitch = 0.9648179f;
     followYaw = -0.25621432f;
@@ -1247,9 +1216,8 @@ void FollowCamera::ApplyState0Preset() {
     targetFieldOfView = 85.0f;
 }
 
-// State dispatcher reconstructed from retail 0x00466E50.
-// States 0-4 dispatch through FollowCamera virtuals, then snapshot the exact
-// preset triplet before a final update virtual.
+// Shows the view's name and applies its preset (the user view restores the
+// saved one), then snapshots the preset and saves the state.
 void FollowCamera::SetCameraState(int value) {
     cameraState = value;
     ShowCameraStateName();
@@ -1281,10 +1249,7 @@ void FollowCamera::SetCameraState(int value) {
     SaveCameraState();
 }
 
-// Retail behavior strongly matches a simple cyclic state-list advance.
-// VC6 keeps the increment/store/compare/wrap sequence explicit; modern clang
-// folds the wrap through CMOV on P6+ CPU targets, making this another useful
-// historical compiler/profile calibration target.
+// Moves to the next view in the state list, wrapping round.
 void FollowCamera::SelectNextCameraState() {
     stateIndex = stateIndex + 1;
     if (stateIndex >= stateCount)

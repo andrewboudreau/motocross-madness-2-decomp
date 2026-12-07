@@ -5948,6 +5948,10 @@ Naming evidence that sat in source comments and that no row above records
 | Terrain.h | `Terrain::ComputeRatios` | 3 | `0x00507bb0` (thiscall, no arguments) derives the four floats at 0x74..0x80 from appliedDrawDistance (a) and cameraFocalLength (b): a / b, (a * a) / (b * b), and the inverses of those two. |
 | Terrain.h, Terrain.cpp | `Terrain::RetireOwnedObject`, `ownedObjectArray`, `ownedObjectArrayCount`, `createdSurfaceCount` | 3 | RetireOwnedObject `0x005057d0` (ret 4) swaps its object with the last live entry of ownedObjectArray, shrinks the live count and parks the object just behind it. AcquireOwnedObject `0x00505600` takes the parked entry at the live count, or creates a 256x256 surface and counts it in createdSurfaceCount. Grid1.cpp takes and returns the node textures through them. |
 | Terrain.h | `TerrainTriangleNormal` `planeD` | 3 | `0x004a11e0` (cdecl) writes the triangle's unit normal; when the fifth argument is not null the tail stores `-dot(n, a)` through it, the plane offset. |
+| FollowCamera.h | `ComputeLookAheadPoint` | 3 | Slot 35, pure in FollowCamera. VehicleCamera's override (`0x0052c510`) returns the target point plus the turned followHeading scaled by the distance and lookAheadDistance; SelectFollowPoint takes it while following. |
+| FollowCamera.h | `HideSubject`, `ShowSubject` | 3 | Slots 53 and 54, empty in FollowCamera. BikeCamera's overrides (`0x004172e0`, `0x00417310`) hide and show the bike and rider models; Tick hides them in the rider view (state 3). |
+| FollowCamera.h | `ApplyReverseViewPreset` | 3 | Slot 67: Tick applies it on entering state 6 (left Alt held, IsLookBackHeld); it turns the yaw to pi. MCM2HELP indexes a reverse cam. |
+| FollowCamera.h | `IsSubjectCrashed`, `ShouldFollowSubject` | 3 | Slots 74 and 75. VehicleCamera's slot 74 is vehicleMode && crashState (Tick then sets isCrashView, the crash view); slot 75 gives Tick's `following` flag, which it passes to SelectFollowPoint and ComputeCameraPosition. |
 
 ## TrackGame options named after their dialog controls (2026-12-07)
 

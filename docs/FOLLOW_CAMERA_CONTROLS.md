@@ -1,8 +1,9 @@
 # FollowCamera control handler
 
 `FollowCamera::ProcessCameraInput(bool, float)` (slot 45) is in [FollowCam.cpp](../src/krusty2/FollowCam.cpp) (retail `FollowCam.cpp`),
-in retail order. It is strict exact (4,058/4,058) since 2026-12-04; its status
-comment lists the inferred forms. The input macros
+in retail order. It is strict exact (4,058/4,058) since 2026-12-04; its
+`//! codegen` tag links the inferred forms
+([FOLLOW_CAMERA.md](FOLLOW_CAMERA.md#followcameraprocesscamerainput)). The input macros
 (`FOLLOWCAMERA_KEY`, `FOLLOWCAMERA_CONTROLS`) and the turn/tilt angle helpers
 sit just above it. The slot name remains provisional.
 
