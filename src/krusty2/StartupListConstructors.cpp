@@ -1,15 +1,17 @@
-// Startup list constructors identified through their actual callers.
-// Original TU ownership and the Unknown* class names remain provisional.
+// StartupListConstructors.cpp
+//
+// The constructors of two lists built at startup: a Parser's pair list and
+// the drive list.
 #include "Parser.h"
 #include "DirectoryList.h"
 
-// The parser member at +4; no arguments.
+// The list a Parser keeps its pairs in; no arguments.
 ParserList::ParserList()
 {
     head = 0;
 }
 
-// The eight-byte drive-list allocation in TrackGameMode.
+// The drive list TrackGameMode's constructor allocates.
 DriveList::DriveList()
 {
     drives = 0;
