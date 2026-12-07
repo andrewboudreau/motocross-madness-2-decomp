@@ -15,6 +15,7 @@
 #include "PCKeyboardDevice.h"
 #include "PCMouseDevice.h"
 #include "TrackGame.h"
+#include "SdkCompat.h"
 
 // The effect GUID's name in `name` (empty and 0 when unknown).
 int GetForceFeedbackEffectName(Guid guid, char* name)
@@ -185,43 +186,6 @@ PCControlInterface::~PCControlInterface()
         directInput = 0;
     }
 }
-
-// DirectInput results, with the values DINPUT.H gives them.
-// DIERR_INPUTLOST and DIERR_NOTACQUIRED come from PCInputDevice.h;
-// E_PENDING is WINERROR.H's.
-#define E_PENDING                     ((long)0x8000000a)
-#define DIERR_UNSUPPORTED             ((long)0x80004001)
-#define DIERR_NOINTERFACE             ((long)0x80004002)
-#define DIERR_GENERIC                 ((long)0x80004005)
-#define DIERR_NOAGGREGATION           ((long)0x80040110)
-#define DIERR_DEVICEFULL              ((long)0x80040201)
-#define DIERR_INSUFFICIENTPRIVS       ((long)0x80040200)
-#define DIERR_DEVICENOTREG            ((long)0x80040154)
-#define DIERR_MOREDATA                ((long)0x80040202)
-#define DIERR_NOTDOWNLOADED           ((long)0x80040203)
-#define DIERR_HASEFFECTS              ((long)0x80040204)
-#define DIERR_NOTEXCLUSIVEACQUIRED    ((long)0x80040205)
-#define DIERR_INCOMPLETEEFFECT        ((long)0x80040206)
-#define DIERR_NOTBUFFERED             ((long)0x80040207)
-#define DIERR_EFFECTPLAYING           ((long)0x80040208)
-#define DIERR_UNPLUGGED               ((long)0x80040209)
-#define DIERR_REPORTFULL              ((long)0x8004020a)
-#define DIERR_OBJECTNOTFOUND          ((long)0x80070002)
-#define DIERR_BADDRIVERVER            ((long)0x80070077)
-#define DIERR_INVALIDPARAM            ((long)0x80070057)
-#define DIERR_OUTOFMEMORY             ((long)0x8007000e)
-#define DIERR_NOTINITIALIZED          ((long)0x80070015)
-#define DIERR_ACQUIRED                ((long)0x800700aa)
-#define DIERR_OTHERAPPHASPRIO         ((long)0x80070005)
-#define DIERR_OLDDIRECTINPUTVERSION   ((long)0x8007047e)
-#define DIERR_ALREADYINITIALIZED      ((long)0x800704df)
-#define DIERR_BETADIRECTINPUTVERSION  ((long)0x80070481)
-#define DI_NOTATTACHED                1
-#define DI_POLLEDDEVICE               2
-#define DI_DOWNLOADSKIPPED            3
-#define DI_TRUNCATEDANDRESTARTED      12
-#define DI_TRUNCATED                  8
-#define DI_EFFECTRESTARTED            4
 
 // Formats a DirectInput result's name with the caller's __FILE__ and
 // __LINE__.

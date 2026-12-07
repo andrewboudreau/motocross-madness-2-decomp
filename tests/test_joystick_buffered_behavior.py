@@ -137,12 +137,11 @@ class JoystickBufferedBehaviorTests(unittest.TestCase):
             joystick = (ROOT / 'src/krusty2/JoystickDevice.cpp').read_text()
             control = (ROOT / 'src/krusty2/ControlInterface.cpp').read_text()
             helper_file = output / 'helpers.cpp'
-            helper_file.write_text('#include <stdio.h>\n#include <windows.h>\n#include \"PCJoystickDevice.h\"\n#include "JoystickDevice.h"\n#include "ControlInterface.h"\n'
+            helper_file.write_text('#include <stdio.h>\n#include <windows.h>\n#include \"PCJoystickDevice.h\"\n#include "JoystickDevice.h"\n#include "ControlInterface.h"\n#include "SdkCompat.h"\n'
                 'class ActualPCJoystickDevice:public PCJoystickDevice {public:int ButtonIndexFromOffset(int);int ApplyAxisDeadZone(int,int);};\n'
                 'class ActualJoystickDevice:public JoystickDevice {public:void FeedAxis(int,float,float);};\n'
                 'class ActualControlInterface:public ControlInterface {public:void QueueEvent(int,int,int,int);};\n' +
                 define_lines(CANONICAL) +
-                define_lines(ROOT / 'src/krusty2/PCControl.cpp', skip=('E_PENDING',)) +
                 extract(pc_source, 'static inline float AxisMax(') + '\n' + extract(pc_source, 'static inline float AxisMin(') + '\n' +
                 extract(pc_source, 'int PCJoystickDevice::ButtonIndexFromOffset(').replace('PCJoystickDevice::ButtonIndexFromOffset','ActualPCJoystickDevice::ButtonIndexFromOffset') + '\n' +
                 extract(pc_source, 'int PCJoystickDevice::ApplyAxisDeadZone(').replace('PCJoystickDevice::ApplyAxisDeadZone','ActualPCJoystickDevice::ApplyAxisDeadZone') + '\n' +
