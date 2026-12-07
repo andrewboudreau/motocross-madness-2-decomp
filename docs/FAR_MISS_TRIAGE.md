@@ -379,8 +379,9 @@ would plausibly write, singled out by the bytes).
    declaration orders of the girl block's vectors and 0..12 prepended
    typedefs leave it unchanged or worse.
    The podium's lengths (EventManager 0x0045d480) have the same retail
-   pattern, but there the components are CSE'd into registers; the same
-   helper shape grows that candidate by 17 bytes, so it needs its own work.
+   pattern with the components CSE'd into registers; there the helper
+   shape with x*x held in a double is exact (EVENTMANAGER.md), and here
+   it gives the same code as the float form.
 
 6. **0x004db0d0 ProjectedShadow::ComputeBounds** (227/2020; 211 at triage).
    Done: `tools/frame_layout.py` plus an aligned slot map showed retail

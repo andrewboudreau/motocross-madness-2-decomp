@@ -242,6 +242,11 @@ x87 operand and term order:
   partial sum (`float xy = xx + yy; float s = xy + zz;`). Summed in one
   expression, VC6 reassociates the stacked values instead of spilling
   (BikeRace::Create `0x00417ed0`, 2805 -> 6758/6768, [BIKERACE](BIKERACE.md)).
+  Where the components themselves sit on the x87 stack (`fld; fld st(0);
+  fmulp`), the all-float form keeps y*y live across the x + y add (`fxch;
+  fadd st(1); fxch; fstp st(0)` for retail's `faddp`); x*x held in a
+  double, the other squares float, gives retail's code (EventManager::
+  CreatePodiumScene `0x0045d480`, 4198 -> 4247/4247, [EVENTMANAGER](EVENTMANAGER.md)).
 - Equal-cost sum terms: sweep the twelve shapes (orders x groupings) per row;
   grouping all rows alike can miss (SoultreeObject::GetWorldBounds
   `0x004fe8a0`).

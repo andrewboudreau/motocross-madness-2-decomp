@@ -151,8 +151,9 @@ class RaceControlConnectionsTests(unittest.TestCase):
             for case in cases:
                 self.assertTrue(compare(retail, objects[case['source']], case['symbol'],
                     int(case['target_va'], 0), case['target_size'], ROOT / case['bindings'])['strict_exact'], case)
-            # BaseQuarryEvent::PrepareGeometry became exact (209 -> 210).
-            self.assertEqual(len(cases), 210)
+            # BaseQuarryEvent::PrepareGeometry became exact (209 -> 210), then
+            # EventManager::CreatePodiumScene (210 -> 211).
+            self.assertEqual(len(cases), 211)
             bindings_path = ROOT / 'src/reconstructed/DlgProcs.bindings.json'
             bindings = {key: int(value, 0) for key, value in json.loads(bindings_path.read_text()).items()}
             obj = objects[SOURCES[2]]

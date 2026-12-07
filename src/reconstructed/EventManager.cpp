@@ -425,14 +425,21 @@ int CompareStandings(const void* a, const void* b) {
 extern "C" Vector3* __stdcall D3DRMVectorRotate(Vector3* result, Vector3* vector, Vector3* axis,
                                                 float theta);
 
-// |v|, exact for unit vectors. Sums in retail's order, (x*x + y*y) + z*z;
-// retail rounds z*z to a float temporary (0x0045dc05), which at /O2
-// without /Op VC6 keeps on the x87 stack, so the two agree at 24-bit
-// precision.
+// |v|, exact for unit vectors: BikeRace.cpp's VectorLength with x*x held in
+// a double. Retail squares x, y and z in that order, rounds z*z to a stack
+// temporary and adds it to x*x + y*y (0x0045dc05, 0x0045dc99). The double is
+// inferred from the bytes: of the 32 float/double typings of the five locals
+// only a double xx with float y, z squares and a float result matches (the
+// partial sum's type and cast are free). All float, VC6 keeps y*y live
+// across the x + y add (4264 bytes); without the named squares and partial
+// sum it keeps z*z on the x87 stack (4198). BikeRace::Create 0x00417ed0
+// gives the same code with this shape.
 static inline float PodiumLength(const Vector3& v) {
-    float xx = v.x * v.x;
+    double xx = v.x * v.x;
     float yy = v.y * v.y;
-    float squared = xx + yy + v.z * v.z;
+    float zz = v.z * v.z;
+    float xy = (float)(xx + yy);
+    float squared = xy + zz;
     if (squared == 1.0f)
         return 1.0f;
     return (float)sqrt(squared);
@@ -463,9 +470,8 @@ static inline int PodiumIsLastRace(ProCircuit* circuit) {
     return circuit->raceIndex == last;
 }
 
-// 0x0045d480. Not exact (4198 of 4247 bytes: retail spills the z square
-// to a temporary where VC6 keeps it on the x87 stack, so the scalar homes
-// at +0x1c/+0x20 swap; docs/EVENTMANAGER.md forms tried)
+// 0x0045d480. Exact (4247 bytes; the z-square spill comes from
+// PodiumLength's shape, docs/EVENTMANAGER.md).
 // Builds the podium scene: the podium, a Winner.mcf character for each of
 // the first three places, the crowd loop and the camera.
 int EventManager::CreatePodiumScene() {

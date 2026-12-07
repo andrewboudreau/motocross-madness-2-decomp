@@ -23,7 +23,7 @@ later change moved the score, the "what differs" note can describe the
 earlier build; the status comment next to the definition and the unit doc
 are current.
 
-Counts: a 2, b 91, c 72, total 165.
+Counts: a 3, b 82, c 73, total 158 (recounted from the rows, 2026-12-07).
 
 When a row closes, delete it and update the counts; its lesson goes to the
 unit doc and, if it generalises, to the
@@ -51,7 +51,6 @@ code really differs; `tools/rebuild_coverage.py` and
 | game/BikeRace | `0x00419970` | 13400/13428 | b | CreateRacers, in the unit: every scalar slot is retail's (XOR EDI/MOV EBX at +538 depend on a TU-wide declaration count, currently in retail's order, BIKE_RACE_STATE_CONNECTIONS.md) and one function-scope recorded bike/rider pair serves both replay blocks; left are a prologue store slot, two early register choices, one load/store order, one SIB order and the own-texture 0x40-byte pair swapped (a use-count tie) |
 | game/BikeRace | `0x0041f1d0` | 313/887 | c | NextCameraTarget, in the unit: retail keeps 0 in edx from the first instruction (`cmp [edi + 0x3430], edx`, `xor edx, edx` after calls) and has three 0x0041eb20 call copies; the objects scan's found path calls and returns (second copy) and the racer-slot helper re-reads the player count (887 bytes, linked 0.829) |
 | game/BikeRace | `0x004210f0` | 466/2981 | b | WriteRelativePositions, in the unit: retail's call sequence through the out-of-line Vector3 constructor (0x00404e60), dot (0x0040ae30), scale (0x005015b0) and operator+/- (0x00421cb0/0x00421d00); register choice and scheduling differ (2960 bytes, linked 0.981) |
-| game/EventManager | `0x0045d480` | 4198/4247 | b | frame size 0x460 and extent match; the squared lengths square each component as retail with `xx`/`yy` locals, but retail spills the z square to [esp+0x1c] (so the +0x1c/+0x20 homes swap); that swap is the only diff left |
 | game/PCGame | `0x004c0d10` | 1776/1790 | c | retail stores the surface description's size right after the memset, VC6 after pushing the 0x005119c0 arguments ; helpers, a derived-struct constructor, pointer/format locals and sizeof spellings do not move it (retail stores it after the pushes in the matched 0x004c5950) |
 | game/QuarryStuntEvent | `0x004de590` | 5876/7952 | b | the loader, in src/reconstructed/QuarryStuntEvent.cpp: 2207/2209 insns, same size, frame 0x650 equal, identical up to the animation loop but for slot homes; left: spilled-scalar homes below 0x1c, the animation loop's entry-table reloads and jmp entry, esi/edi in the key-framed arm (docs/QUARRYSTUNTEVENT.md) |
 | game/UiInfo | `0x00522440` | 383/427 | c | 2 diffs: retail schedules the +0x2828 store after `mov edx, 2` and places the second 0x1ec-byte rep movsd after the +0x196c store; ~21,000 store-order/copy-form/zeroing variants swept |

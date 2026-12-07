@@ -3544,6 +3544,16 @@ CASES = [
         'reason': 'GetDate/TimeFormatA names; racer slot 4 through the virtual GameObject base',
     },
     {
+        'name': 'EventManager podium scene 0x45d480',
+        'bindings': 'src/reconstructed/EventManager.bindings.json',
+        'source': 'src/reconstructed/EventManager.cpp',
+        'symbol': '?CreatePodiumScene@EventManager@@QAEHXZ',
+        'target_va': '0x0045d480',
+        'target_size': 4247,
+        'reason': 'Winner.mcf characters, CrowdLoop.wav and the podium camera; PodiumLength holds x*x in a double, '
+                  'which gives retail\'s z*z spill at 0x0045dc05/0x0045dc99',
+    },
+    {
         'name': 'KrustyUI constructor',
         'bindings': 'src/reconstructed/KrustyUI.bindings.json',
         'source': 'src/reconstructed/KrustyUI.cpp',

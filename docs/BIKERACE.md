@@ -110,7 +110,8 @@ against retail, 600 runs with 0 mismatches):
     `[esp+0x30]`) and adds it to x*x + y*y (`fstp [t]; faddp; fadd [t]` at
     `0x004188d8` and `0x00418a1c`). The only other copies in the binary are
     EventManager `0x0045d480`'s two squared lengths at `0x0045dc05` and
-    `0x0045dc99`. `VectorLength` names the three squares and the x + y
+    `0x0045dc99` (exact with this helper and x*x held in a double, see
+    EVENTMANAGER.md). `VectorLength` names the three squares and the x + y
     partial sum (`float xy = xx + yy; float lengthSquared = xy + zz;`). With
     the squares as x87 register locals and the sum in one expression, VC6
     reassociates it, `(y*y + z*z) + x*x` (`fadd st(1); faddp st(2)`) or an

@@ -32,7 +32,7 @@ with +0x4a0 set), `finished` (+0x20, racer +0x7a4) and `name` (+0x40, racer
 
 ## Status
 
-Exact (31 calibration cases):
+Exact (32 calibration cases):
 - the constructor (11 0x50-byte entries at +0x50; -1000 in each component
   of +0x3c4) and both destructors;
 - slot 8, which reads "KeepAliveTimeout" (default 20) into +0x2c. With
@@ -133,7 +133,7 @@ That is inference from their use (slots 4 and 5, the +0x25 flag bits), and
 it fits KrustyBike's primary base chain for the views. Their classes are not
 established; `src/reconstructed/RaceView.h` declares them.
 
-Near miss:
+The podium scene (exact since 2026-12-07):
 - `0x0045d480` (4247 bytes): the podium scene. It calls `0x0045cdc0(1)`,
   creates a `PCCamera` (constructor `0x004bed80`) at +0x3d4 and, for places
   1 to min(+0x4c, 3), a `D3DIMSoultreeCharacter` (0x240 bytes, constructor
@@ -141,10 +141,9 @@ Near miss:
   "Podium3/4/5_%02d" motion kept at +0x430; it also uses "CrowdLoop.wav"
   and clears the podium area with `0x0045fce0` / `0x0045fdc0`. A nonzero
   result makes `0x0045e600` block UI interaction for slot 10. It sits in
-  EventManager.cpp in retail order with a `// Not exact` status comment
-  (4198 of 4247 bytes; the 0x460 frame, extent, control flow, calls and
-  EH states match; only retail's spilled z square still differs, see
-  BIKERACE.md and [CreatePodiumScene: forms tried](#createpodiumscene-forms-tried)).
+  EventManager.cpp in retail order and is exact (4247 bytes, a calibration
+  case): PodiumLength holds x*x in a double, which gives retail's spilled
+  z square (see [CreatePodiumScene: forms](#createpodiumscene-forms)).
   The game build linked an older copy (4139 bytes) from
   `src/bringup/Group1_PodiumScene.cpp`, now removed. Retail's buffers are a 0x80-byte name, a 0x104-byte path, a
   0x184-byte message and a separate 0x80-byte buffer for the CrowdLoop
@@ -192,7 +191,27 @@ constants are shared in `src/reconstructed/DirectPlayMessages.h`.
 The view's +0x38 and +0x3c are racers (`KrustyBike`, in
 `krusty2/vehicle/KrustyBikeCore.h`); TrackGame's 0xf8-byte racer records start at +0x215c, after their count.
 
-## CreatePodiumScene: forms tried
+## CreatePodiumScene: forms
+
+Closed 2026-12-07 (4198 -> 4247/4247). PodiumLength is BikeRace.cpp's
+VectorLength (the three squares and the x + y partial sum named) with x*x
+in a double: `double xx = v.x * v.x; float yy = ...; float zz = ...;
+float xy = (float)(xx + yy); float squared = xy + zz;`. With every local a
+float the z square spills as retail's, but VC6 keeps y*y live across the
+x + y add (`fxch; fadd st(1); fxch; fstp st(0)` for retail's `faddp`, 4264
+bytes, and a later operand order flips). Of the 32 float/double typings of
+xx, yy, zz, the partial sum and the result, only a double xx with float y
+and z squares and a float result matches; the partial sum's type and its
+cast are free (4 equivalent spellings). `xx + yy + zz` in one expression
+with a double xx scores 2065, a double y or z square 2031/2058, a double
+result 1827..3687, and component locals, `+=` accumulation, `xy` declared
+before `zz` and `(xx + yy) + zz` 2032..3056. BikeRace::Create gives the same
+code (6758) with this helper, so one helper shape fits both retail sites;
+BikeRace.cpp keeps its float form because the double moves CreateRacers
+(13400 -> 13394) through that unit's declaration window.
+
+The rest of this section is the record from before the fix.
+
 
 Carried over from the header of the former `samples/game` near-miss file:
 
