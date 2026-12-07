@@ -19,9 +19,10 @@ flag.
   toggles `UseLastController` (`0x00571658`) and saves it with
   `TrackGame::SetRegistryFlag`.
 - `0x004ccd60` (1743 bytes) chooses the display. It returns the single
-  usable display without asking (unless `PCGame+0x544` forces the dialog) or
-  the `"UseVideoCardIdx"` one when `useLast` is set. Otherwise it builds the
-  `"VideoCardClass"` window with `STATIC`/`BUTTON`/`LISTBOX` children, lists
+  usable display without asking (unless `PCGame+0x544`, `bladeLoaded`, forces
+  the dialog) or the `"UseVideoCardIdx"` one when `useLast` is set.
+  Otherwise it builds the `"VideoCardClass"` window with
+  `STATIC`/`BUTTON`/`LISTBOX` children, lists
   the Blade entry (string 0x1463, item data -1) and every usable display's
   description (`DriverInfo\<guid>\DisabledFullScreen`/`DisabledHardware`/
   `DisabledSoftware` flags), pumps `PeekMessage` and saves

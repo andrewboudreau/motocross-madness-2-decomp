@@ -1,9 +1,10 @@
-// The display and controller selection windows (0x004ccbd0..0x004cde20).
-// PCGame calls 0x004ccd60 to choose the display and 0x004cd610 to choose
-// the joystick. Each one registers a window class ("VideoCardClass",
-// "InputDeviceClass"), fills a list box and pumps messages until a window
-// procedure below sets its done flag. No __FILE__ literal or RTTI reaches
-// the range, so the file name is ours (tier 3).
+// PickDevice.cpp
+//
+// The display and controller selection windows: PCGame calls ChooseDisplay
+// to choose the display and ChooseJoystick to choose the joystick. Each one
+// registers a window class ("VideoCardClass", "InputDeviceClass"), fills a
+// list box and pumps messages until a window procedure below sets its done
+// flag.
 
 #include <windows.h>
 #include <stdio.h>
@@ -16,7 +17,7 @@
 #include "JoystickDevice.h"
 #include "PCVideoCard.h"
 
-// The display window (0x00689a2c..0x00689a48).
+// The display window.
 HWND g_DisplayWindow;
 HWND g_DisplayOkButton;
 HWND g_DisplayCancelButton;
@@ -26,7 +27,7 @@ int g_DisplayChoice;           // the chosen item's data
 int g_DisplayDone;
 int g_DisplayCancelled;
 
-// The controller window (0x00689a4c..0x00689a68).
+// The controller window.
 HWND g_ControllerWindow;
 HWND g_ControllerOkButton;
 HWND g_ControllerCancelButton;
@@ -102,8 +103,8 @@ LRESULT CALLBACK DisplayWindowProc(HWND window, UINT message, WPARAM wParam, LPA
     return DefWindowProc(window, message, wParam, lParam);
 }
 
-// Chooses the display. Returns the single usable display
-// without asking (unless PCGame+0x544 forces the dialog), the display
+// Chooses the display. Returns the single usable display without asking
+// (unless Blade is loaded, which forces the dialog), the display
 // "UseVideoCardIdx" names when `useLast` is set, or the dialog's choice;
 // `blade` is set when the software (Blade) entry was chosen.
 PCVideoCard* ChooseDisplay(int flag, int useLast, int* blade)
