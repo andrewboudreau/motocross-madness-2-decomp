@@ -1,8 +1,9 @@
-// The Zone lobby reporting methods of the TrackGame+0x3410 object
-// (0x0049c2f0..0x0049dd30). No __FILE__ literal or RTTI reaches this range,
-// so the file name is ours (tier 3). The range lies between KrustyVCR and
-// LightEmitter.cpp. It is separate from MSZoneInterface.cpp
-// (0x004aa350..), which holds the COM calls these methods use.
+// ZoneReport.cpp
+//
+// What a game the MSN Gaming Zone launched takes from the lobby and gives
+// back: the race preset and the player's rank before the race, the results
+// after it, and the conversion between the lobby's bike and track numbering
+// and the game's. MSZoneInterface.cpp makes the lobby calls.
 
 #include <stdio.h>
 #include <string.h>
@@ -13,13 +14,11 @@
 
 unsigned int ReadClock();   // milliseconds
 
-// Reads the lobby preset (0x004aa360) and applies it to the
-// race settings. `*flags` gets a bit per tag found (1 event type, 2
-// location, 4 manufacturer, 8 bike type), cleared again when 0x0049ca60
-// cannot map them. The parser's implicit destructor is emitted out of line
-// at 0x0049c5f0 for the unwind funclets; the normal paths inline it.
-// Writing the body inside `if (...) { ... return 1; } return 0;` gives
-// retail's explicit `xor eax, eax` on the failure path.
+// Reads the lobby preset (GetLobbyPreset) and applies it to the race
+// settings. `*flags` gets a bit per tag found (1 event type, 2 location, 4
+// manufacturer, 8 bike type), cleared again when ConvertLobbyNumbering cannot
+// map them.
+//! codegen: the body inside `if (...) { ... return 1; } return 0;` -> ZONEREPORT.md#mszoneinterfacereadlobbypreset
 int MSZoneInterface::ReadLobbyPreset(int* flags)
 {
     char response[0x800];
@@ -89,11 +88,11 @@ int MSZoneInterface::ReadLobbyPreset(int* flags)
     return 0;
 }
 
-// Polls the lobby's rank property (0x004aa4e0) for up to 20
-// seconds. The value keyed by the player's name is "%d,%d,%d,%d"; the first
-// number is stored in TrackGameMode+0x1bd0. -1 means not ready yet; it
-// returns 0 on failure, -1 or -2. The `else return 0` inside the loop keeps
-// one shared epilogue; an early `if (!...) return 0;` duplicates it.
+// Polls the lobby's rank property (GetLobbyRank) for up to 20 seconds. The
+// value keyed by the player's name is "%d,%d,%d,%d"; the first number is the
+// player's lobbyRank. -1 means not ready yet; it returns 0 on failure, -1 or
+// -2.
+//! codegen: `else return 0` inside the loop, for one shared epilogue -> ZONEREPORT.md#mszoneinterfacewaitforlobbyrank
 int MSZoneInterface::WaitForLobbyRank()
 {
     int value;
@@ -124,10 +123,10 @@ int MSZoneInterface::WaitForLobbyRank()
     return value != -2;
 }
 
-// 0x0049c770 (EventManager 0x0045e550): fills the race status from the
-// event entries and sends it to the Zone (0x004aa670). Returns 1 without
-// a lobby connection. Indexing raceStatus.records[i] directly (not
-// through a record pointer) gives retail's induction register.
+// Fills the race status from the event results and sends it to the Zone
+// (SubmitScores); EventManager calls it. Returns 1 without a lobby
+// connection.
+//! codegen: raceStatus.records[i] indexed directly, for the induction register -> ZONEREPORT.md#mszoneinterfacereportracetozone
 int MSZoneInterface::ReportRaceToZone()
 {
     int longest;
@@ -178,7 +177,7 @@ int MSZoneInterface::ReportRaceToZone()
     return 1;
 }
 
-// 0x0056db00 (in the unit's .data): bike types per manufacturer.
+// The number of bike types per manufacturer.
 static int kBikeTypeCounts[7] = {3, 3, 5, 4, 5, 5, 5};
 
 // One track of an event type: its name and variant.
@@ -192,14 +191,12 @@ struct LobbyTrackList {
     LobbyTrackEntry* entries;
 };
 
-// Converts between the lobby's numbering and the game's.
-// Direction 1: bike manufacturer/type to bike index (+0x2a0) and event
-// type/location to track name and variant; direction 2: the reverse, and
-// +0x2a5 gets the track's entry number (1-based; 0 when not found).
-// The six tables are separate arrays initialised quarry, baja, national,
-// supercross, tag, stunt; VC6's frame rule then lays them out as retail.
-// Direction 2 computes the 1-based type into its own local in each branch
-// (retail folds the +1 into the >= 30 branch as `add ebx, -0x1a`).
+// Converts between the lobby's numbering and the game's. Direction 1: bike
+// manufacturer and type to bikeIndex, and event type and location to the
+// track's name and variant; direction 2: the reverse, and
+// raceStatus.trackEntry gets the track's entry number (1-based; 0 when not
+// found).
+//! codegen: six separate tables in this order; the 1-based type in its own local -> ZONEREPORT.md#mszoneinterfaceconvertlobbynumbering
 void MSZoneInterface::ConvertLobbyNumbering(int direction)
 {
     LobbyTrackEntry quarry[5] = {
