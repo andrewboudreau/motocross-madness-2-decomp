@@ -219,8 +219,8 @@ Facts the two loaders establish:
 
 Field names in `BikeRace.h` come from the evidence each declaration's
 comment records (literal keys such as "RPMLowerLimit" and "Weight", the
-callers' data flow, network message fields); every renamed field keeps its
-`// +0xNN` offset. The renames changed no calibration bytes. The tag ball's
+callers' data flow, network message fields). The renames changed no
+calibration bytes. The tag ball's
 state record and fields FollowRacer.cpp (race lane) shares (`timeStep`,
 `position`, `runningTime`), the racer's `startPosition` and
 `receivedStates` (+0x11c8, each a received `state`) and the ball's

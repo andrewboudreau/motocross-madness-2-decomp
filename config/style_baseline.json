@@ -27,7 +27,7 @@
     "src/krusty2/BikeNumberPainter.cpp": {"addr-comment": 1, "offset-comment": 1, "status-comment": 1, "brace-same-line": 4},
     "src/krusty2/BikeNumberPainter.h": {"pragma-once": 1, "include-guard": 1},
     "src/krusty2/BikeNumberPainterCore.h": {"addr-comment": 5, "offset-comment": 3, "pragma-once": 1, "include-guard": 1},
-    "src/krusty2/BikeRace.h": {"addr-comment": 43, "offset-comment": 63, "status-comment": 4, "placeholder-name": 11, "brace-same-line": 1, "pragma-once": 1, "include-guard": 1},
+    "src/krusty2/BikeRace.h": {"placeholder-name": 11, "brace-same-line": 1, "pragma-once": 1, "include-guard": 1},
     "src/krusty2/BikeRaceCore.h": {"addr-comment": 13, "offset-comment": 17, "placeholder-name": 3, "pragma-once": 1, "include-guard": 1},
     "src/krusty2/BikeRaceDebugState.cpp": {"addr-comment": 1, "offset-comment": 1, "status-comment": 2},
     "src/krusty2/BikeRaceNode.h": {"addr-comment": 4, "offset-comment": 6, "pragma-once": 1, "include-guard": 1},

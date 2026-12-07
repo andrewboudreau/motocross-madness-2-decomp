@@ -3961,7 +3961,7 @@ decision rather than more evidence:
   it as `float`, but retail SoultreeObject::SetAxes takes an int there
   (orthogonalize). That needs a type fix, or the unused view declaration
   removed, not a rename.
-- BikeRaceBikeRecord `bikeName` (+0x48, BikeRace.h:810). KrustyUIBikeRecord
+- BikeRaceBikeRecord `bikeName` (+0x48, BikeRace.h:211). KrustyUIBikeRecord
   fills that offset from "BikeTexture_%02d" (`texture`), so the existing name
   looks wrong. Its size (0x44) also differs from `texture` (0x40).
 - Terrain `field_0xbe8`. The level file supplies it, and every reader compares
@@ -4009,7 +4009,7 @@ Multi-member pads that need a declaration split, not a rename:
   - VehicleCameraVehicleView `field_0x070`, `field_0x094` and `field_0x0c0`;
   - EventManagerNearMisses.cpp:110 and Group1_PodiumScene.cpp:79
     `field_0x5c8[0x784 - 0x5c8]`;
-  - the `field_0x10a[2]` racer/tag-ball view at BikeRace.h:410 (asleep and
+  - the `field_0x10a[2]` racer/tag-ball view at BikeRace.h:181 (asleep and
     +0x10b).
 - Camera views:
   - ArcadeCameraView, BonusCameraView and PickerCameraView `field_0x17c`
@@ -5952,6 +5952,8 @@ Naming evidence that sat in source comments and that no row above records
 | FollowCamera.h | `HideSubject`, `ShowSubject` | 3 | Slots 53 and 54, empty in FollowCamera. BikeCamera's overrides (`0x004172e0`, `0x00417310`) hide and show the bike and rider models; Tick hides them in the rider view (state 3). |
 | FollowCamera.h | `ApplyReverseViewPreset` | 3 | Slot 67: Tick applies it on entering state 6 (left Alt held, IsLookBackHeld); it turns the yaw to pi. MCM2HELP indexes a reverse cam. |
 | FollowCamera.h | `IsSubjectCrashed`, `ShouldFollowSubject` | 3 | Slots 74 and 75. VehicleCamera's slot 74 is vehicleMode && crashState (Tick then sets isCrashView, the crash view); slot 75 gives Tick's `following` flag, which it passes to SelectFollowPoint and ComputeCameraPosition. |
+| BikeRace.h | TagBallState `roll`, `pitch`, `yaw`, `angularVelocity` | 3 | Record kind 0x10's deltas add `angles[0..2]` and `angularVelocity` at pi/64 per unit, as KrustyBike::ApplyStateDelta (`0x004933e0`) adds message 13's to the racer's deltaBaseRoll, deltaBasePitch, deltaBaseYaw and deltaBaseAngularVelocity. The record holds roll, pitch and yaw at +0x10..+0x18 and angularVelocity at +0x1c. |
+| BikeRace.h | TagBall `roll`, `pitch`, `yaw`, `angularVelocity` | 3 | The ball's copies of the TagBallState fields of those names: its +0x5f8..+0x600 and +0x5ec mirror the record's +0x10..+0x18 and +0x1c. |
 
 ## TrackGame options named after their dialog controls (2026-12-07)
 
