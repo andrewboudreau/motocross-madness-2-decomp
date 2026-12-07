@@ -1,5 +1,7 @@
-// Main.cpp (provisional name): WinMain and the main window,
-// 0x004a05e0..0x004a10d5. See Main.h and docs/MAIN.md.
+// Main.cpp
+//
+// The program entry: WinMain, the start-up checks, the main window and its
+// window procedure.
 #include <windows.h>
 #include <locale.h>
 #include <stdio.h>
@@ -17,9 +19,7 @@
 int g_AppActive = 1;
 HWND g_MainWindow;
 int g_MainWindowShown;
-// Confirmed initialized DWORD at 0x0056e270, read by WinMainBody. Its
-// original defining translation unit is unproven; keep the source provider
-// beside the startup check rather than infer ownership from data adjacency.
+// DirectX 7, the lowest version the start-up check accepts.
 unsigned long g_RequiredDXVersion = 0x700;
 
 // Copies at most 127 characters of `src` into the 128-byte `dst` and ends it.
