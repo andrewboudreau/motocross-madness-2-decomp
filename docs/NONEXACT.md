@@ -13,7 +13,7 @@ which `--check` holds it to. Until a row has a reason, the reason column gives i
 what differs as the near-miss index said it.
 Census: build-osw5wfj0 at 3a28a501, bodies of 32 bytes or more.
 
-161 nonexact functions in 64 units, 316,889 retail bytes, 92 with a search record.
+161 nonexact functions in 64 units, 316,889 retail bytes, 119 with a search record.
 
 Diagnosed: R 57, S 104, not yet 0.
 
@@ -49,8 +49,8 @@ Diagnosed: R 57, S 104, not yet 0.
 |---|---|---:|---:|---|---|---|
 | `0x00417ed0` | BikeRace::Create | 0.999 | 6745 | R | scheduling only: 2 of 1812 instructions differ with registers and frame offsets masked, each basic block holding the same instructions in another order |  |
 | `0x00419970` | BikeRace::CreateRacers | 0.995 | 13428 | R | scheduling only: 2 of 3557 instructions differ with registers and frame offsets masked, each basic block holding the same instructions in another order |  |
-| `0x0041f1d0` | BikeRace::NextCameraTarget | 0.633 | 881 | S | block layout: retail gives the racers loop's exit its own `AimCamera(caster); return` copy (+0x165..+0x175) where ours jumps into the shared tail call (+0x15b), and lays out the objects scan's flag tests with inverted branches (+0x223..+0x2b1); zero register: retail keeps 0 in edx from the entry (`xor edx, edx` +0xa) where ours tests with `test reg, reg` |  |
-| `0x004210f0` | BikeRace::WriteRelativePositions | 0.972 | 2981 | S | calling convention: at the four Scale sites (retail +0x15a, +0x43a, +0x6ce, +0x9c3) ours passes the 0x460c00 result in that call's spent argument slot (`fstp [esp]`) where retail spills, reloads and pushes it, two instructions more per site; retail also keeps the quotient on the x87 stack for `fcomp st(1)` (+0x7d3) and stores it in the arm: together the 875/885 gap |  |
+| `0x0041f1d0` | BikeRace::NextCameraTarget | 0.633 | 881 | S | block layout: retail gives the racers loop's exit its own `AimCamera(caster); return` copy (+0x165..+0x175) where ours jumps into the shared tail call (+0x15b), and lays out the objects scan's flag tests with inverted branches (+0x223..+0x2b1); zero register: retail keeps 0 in edx from the entry (`xor edx, edx` +0xa) where ours tests with `test reg, reg` | [BIKERACE.md#nextcameratarget](BIKERACE.md#nextcameratarget) |
+| `0x004210f0` | BikeRace::WriteRelativePositions | 0.972 | 2981 | S | calling convention: at the four Scale sites (retail +0x15a, +0x43a, +0x6ce, +0x9c3) ours passes the 0x460c00 result in that call's spent argument slot (`fstp [esp]`) where retail spills, reloads and pushes it, two instructions more per site; retail also keeps the quotient on the x87 stack for `fcomp st(1)` (+0x7d3) and stores it in the arm: together the 875/885 gap | [BIKERACE.md#writerelativepositions](BIKERACE.md#writerelativepositions) |
 
 ## BoundingBoxTreeBuild.cpp
 
@@ -78,8 +78,8 @@ Diagnosed: R 57, S 104, not yet 0.
 
 | VA | function | score | size | diagnosis | reason | search record |
 |---|---|---:|---:|---|---|---|
-| `0x0042fd80` | CarProcedural::Tick | 0.983 | 2909 | S | x87 operand form: after the 0x460c00 call ours takes the dup form (`fld st(0); fmul [esp + 0x20]` +0x3bb) where retail loads (`fld [esp + 0x20]; fmul st(1)`), the other way round at +0x421, and the flat-axis dot's x product takes its two operands the other way round (+0x900); the rest is the back normalisation's x*x/y*y order (+0x35d) and copies stored early (+0x371, +0x9ca..+0x9fa) |  |
-| `0x00430b10` | CarProcedural::PositionAtTime | 0.778 | 843 | S | x87 operand order: the last `operator+` loads `t1 * time` first for y and z (ours `fld [esp + 0x40]; fadd [esp + 0x34]` +0x2f2, +0x300; retail the same slots the other way round, +0x2ee, +0x2fc); ours also schedules the four pops into the final products (+0x23f..+0x24e) where retail pops after the last stores, which shifts ours' later esp displacements by 0x10 |  |
+| `0x0042fd80` | CarProcedural::Tick | 0.983 | 2909 | S | x87 operand form: after the 0x460c00 call ours takes the dup form (`fld st(0); fmul [esp + 0x20]` +0x3bb) where retail loads (`fld [esp + 0x20]; fmul st(1)`), the other way round at +0x421, and the flat-axis dot's x product takes its two operands the other way round (+0x900); the rest is the back normalisation's x*x/y*y order (+0x35d) and copies stored early (+0x371, +0x9ca..+0x9fa) | [CARPROCEDURAL.md#carproceduraltick](CARPROCEDURAL.md#carproceduraltick) |
+| `0x00430b10` | CarProcedural::PositionAtTime | 0.778 | 843 | S | x87 operand order: the last `operator+` loads `t1 * time` first for y and z (ours `fld [esp + 0x40]; fadd [esp + 0x34]` +0x2f2, +0x300; retail the same slots the other way round, +0x2ee, +0x2fc); ours also schedules the four pops into the final products (+0x23f..+0x24e) where retail pops after the last stores, which shifts ours' later esp displacements by 0x10 | [CARPROCEDURAL.md#carproceduralpositionattime](CARPROCEDURAL.md#carproceduralpositionattime) |
 
 ## CollisionObject.cpp
 
@@ -120,19 +120,19 @@ Diagnosed: R 57, S 104, not yet 0.
 
 | VA | function | score | size | diagnosis | reason | search record |
 |---|---|---:|---:|---|---|---|
-| `0x0044b200` | MainDlg::HandleEvent | 0.956 | 5249 | S | frame: retail shares one slot between the two ConnectionInfoType[5] arrays (both at [ebp - 0x5ac], frame 0x6c4) where VC6 here gives each its own (0xc64), so every later frame offset differs; constant register: in the MenuMulti block retail keeps 1 in edi (`mov edi, 1` +0x24d, six `push edi`) where ours pushes and stores the immediate |  |
+| `0x0044b200` | MainDlg::HandleEvent | 0.956 | 5249 | S | frame: retail shares one slot between the two ConnectionInfoType[5] arrays (both at [ebp - 0x5ac], frame 0x6c4) where VC6 here gives each its own (0xc64), so every later frame offset differs; constant register: in the MenuMulti block retail keeps 1 in edi (`mov edi, 1` +0x24d, six `push edi`) where ours pushes and stores the immediate | [DIALOGPROCS.md#maindlghandleevent](DIALOGPROCS.md#maindlghandleevent) |
 
 ## EcoSystem.cpp
 
 | VA | function | score | size | diagnosis | reason | search record |
 |---|---|---:|---:|---|---|---|
 | `0x00456890` | Vegetation::TestDistance | 0.991 | 369 | R | scheduling only: 2 of 106 instructions differ with registers and frame offsets masked, each basic block holding the same instructions in another order |  |
-| `0x004570a0` | Vegetation::GetCollisionObject | 0.581 | 386 | S | expression shape: retail looks `definitionTable[definitionIndex]` up twice, for the object table (+0x14) and again from a reloaded index into edi (+0x43..+0x55), where VC6 merges the two loads into one (+0x14) in every spelling tried: 120 instructions against 121; the rest is register choice in the shape stores and the tail |  |
+| `0x004570a0` | Vegetation::GetCollisionObject | 0.581 | 386 | S | expression shape: retail looks `definitionTable[definitionIndex]` up twice, for the object table (+0x14) and again from a reloaded index into edi (+0x43..+0x55), where VC6 merges the two loads into one (+0x14) in every spelling tried: 120 instructions against 121; the rest is register choice in the shape stores and the tail | [ECOSYSTEM.md#vegetationgetcollisionobject](ECOSYSTEM.md#vegetationgetcollisionobject) |
 | `0x00457480` | EcoSystem::ReadEst | 0.997 | 2629 | S | constant register: VC6 caches 1 in edi (`mov edi, 1` +0x1fe) for `method = 1` and `i = 1` where retail stores the immediates (+0x206, +0x25b); two counted stores with edi already pushed meet VC6's threshold (VC6_ZERO_REGISTER, reproduced by a probe) | [VC6_ZERO_REGISTER.md](VC6_ZERO_REGISTER.md) |
 | `0x00457ed0` | EcoSystem::BuildCollisionObjects | 0.994 | 1153 | R | scheduling only: 4 of 334 instructions differ with registers and frame offsets masked, each basic block holding the same instructions in another order |  |
 | `0x00458da0` | EcoSystem::WriteListing | 0.973 | 461 | R | registers only: 4 of 149 instructions differ, none once registers are masked |  |
-| `0x00459ce0` | EcoSystem::GenerateObjects | 0.635 | 3257 | S | block layout: VC6 threads the mode 5 and 6 arms past the `if (mode)` test that retail repeats (ours `jmp` +0x154 and +0x176; retail's arms reach `test ebx, ebx` at +0x176), and retail enters the cluster loop rotated (`jmp` +0x949) where ours falls in; ours also keeps 1 in edi and 0 in ebp before the placement test (+0x465..+0x478) and scales each random coordinate by its range before 1/32768 (+0x47c, +0x49a) where retail scales after |  |
-| `0x0045b060` | EcoSystem::Render3D | 0.851 | 3967 | S | code placement: retail stores the four row offsets (0xa0, 0x40, 0x20, 0x60) below the first loop guard (+0x76a..+0x782, after the `jle` at +0x764) where ours stores them above it (+0x75e..+0x778); zero register: retail compares `remaining` with the zero register (`cmp ecx, edi` +0x75e) where ours tests it (+0x766); the rest is frame slots, x87 scheduling (+0x8d4..+0x934) and a load order (+0xc19) |  |
+| `0x00459ce0` | EcoSystem::GenerateObjects | 0.635 | 3257 | S | block layout: VC6 threads the mode 5 and 6 arms past the `if (mode)` test that retail repeats (ours `jmp` +0x154 and +0x176; retail's arms reach `test ebx, ebx` at +0x176), and retail enters the cluster loop rotated (`jmp` +0x949) where ours falls in; ours also keeps 1 in edi and 0 in ebp before the placement test (+0x465..+0x478) and scales each random coordinate by its range before 1/32768 (+0x47c, +0x49a) where retail scales after | [ECOSYSTEM.md#ecosystemgenerateobjects](ECOSYSTEM.md#ecosystemgenerateobjects) |
+| `0x0045b060` | EcoSystem::Render3D | 0.851 | 3967 | S | code placement: retail stores the four row offsets (0xa0, 0x40, 0x20, 0x60) below the first loop guard (+0x76a..+0x782, after the `jle` at +0x764) where ours stores them above it (+0x75e..+0x778); zero register: retail compares `remaining` with the zero register (`cmp ecx, edi` +0x75e) where ours tests it (+0x766); the rest is frame slots, x87 scheduling (+0x8d4..+0x934) and a load order (+0xc19) | [ECOSYSTEM.md#ecosystemrender3d](ECOSYSTEM.md#ecosystemrender3d) |
 
 ## FileStream.cpp
 
@@ -173,21 +173,21 @@ Diagnosed: R 57, S 104, not yet 0.
 
 | VA | function | score | size | diagnosis | reason | search record |
 |---|---|---:|---:|---|---|---|
-| `0x004239c0` | GR_BitString::ShiftBitsTowardFront | 0.893 | 420 | R | scheduling only: 8 of 150 instructions differ with registers and frame offsets masked, each basic block holding the same instructions in another order |  |
+| `0x004239c0` | GR_BitString::ShiftBitsTowardFront | 0.893 | 420 | R | scheduling only: 8 of 150 instructions differ with registers and frame offsets masked, each basic block holding the same instructions in another order | [BITSTRING_SHIFTS.md#shiftbitstowardfront](BITSTRING_SHIFTS.md#shiftbitstowardfront) |
 | `0x00423b70` | GR_BitString::ShiftBitsTowardBack | 0.741 | 442 | R | scheduling only: 8 of 158 instructions differ with registers and frame offsets masked, each basic block holding the same instructions in another order |  |
 
 ## GraphicsTest.cpp
 
 | VA | function | score | size | diagnosis | reason | search record |
 |---|---|---:|---:|---|---|---|
-| `0x0047bd10` | GraphicsTest::DrawCircle | 0.949 | 917 | S | x87 operand order: the cross product's six products read their factors the other way round (ours `fld [esp + 0x20]; fmul [esp + 0x28]` at +0x86, retail `fld [esp + 0x28]; fmul [esp + 0x20]` at +0x94; likewise +0x9c..+0xd4), the 12 operands that read other values than retail's; otherwise each block holds retail's instructions in another order (4 of 273 differ with registers and frame offsets masked) |  |
+| `0x0047bd10` | GraphicsTest::DrawCircle | 0.949 | 917 | S | x87 operand order: the cross product's six products read their factors the other way round (ours `fld [esp + 0x20]; fmul [esp + 0x28]` at +0x86, retail `fld [esp + 0x28]; fmul [esp + 0x20]` at +0x94; likewise +0x9c..+0xd4), the 12 operands that read other values than retail's; otherwise each block holds retail's instructions in another order (4 of 273 differ with registers and frame offsets masked) | [GRAPHICSTEST.md#drawcircle](GRAPHICSTEST.md#drawcircle) |
 
 ## Grid1.cpp
 
 | VA | function | score | size | diagnosis | reason | search record |
 |---|---|---:|---:|---|---|---|
-| `0x0047caa0` | DrawableGridNodeSharedTextures::SelectTexture | 0.910 | 1712 | S | dead code: retail keeps a fourth stage-ladder compare that nothing reads after a speculative `stage = 3` (+0xbc): `fld [0x56c034]; fmul [0x550800]` (+0xb0) and `fcomp [esp + 0x10]; fnstsw; test ah, 1` (+0xc4..+0xca), which VC6 folds out of our source; with it retail lays the stage-2 arm out as `je; mov 2; jmp` (+0xa4..+0xae) where ours hoists the store over a jne (+0x9f, +0xac) |  |
-| `0x0047d780` | DrawableGridNodeSharedTextures::BuildBlockTexture | 0.524 | 977 | S | code placement: retail's else arm forms the head source pointer `column * bpp + row * tileStride + tile` before `test edx, edx` (+0x1e0..+0x1fa), spills the row offset (+0x1fc) and adds the tile for `line` after the head copy (+0x258..+0x266), where ours forms the pointer inside the arm (+0x20a..+0x21c) and enters the head copy loop with a jmp past an ecx reload (+0x237): 4 jmps against 3 |  |
+| `0x0047caa0` | DrawableGridNodeSharedTextures::SelectTexture | 0.910 | 1712 | S | dead code: retail keeps a fourth stage-ladder compare that nothing reads after a speculative `stage = 3` (+0xbc): `fld [0x56c034]; fmul [0x550800]` (+0xb0) and `fcomp [esp + 0x10]; fnstsw; test ah, 1` (+0xc4..+0xca), which VC6 folds out of our source; with it retail lays the stage-2 arm out as `je; mov 2; jmp` (+0xa4..+0xae) where ours hoists the store over a jne (+0x9f, +0xac) | [GRID1.md#selecttexture](GRID1.md#selecttexture) |
+| `0x0047d780` | DrawableGridNodeSharedTextures::BuildBlockTexture | 0.524 | 977 | S | code placement: retail's else arm forms the head source pointer `column * bpp + row * tileStride + tile` before `test edx, edx` (+0x1e0..+0x1fa), spills the row offset (+0x1fc) and adds the tile for `line` after the head copy (+0x258..+0x266), where ours forms the pointer inside the arm (+0x20a..+0x21c) and enters the head copy loop with a jmp past an ecx reload (+0x237): 4 jmps against 3 | [GRID1.md#buildblocktexture](GRID1.md#buildblocktexture) |
 
 ## Griddraw.cpp
 
@@ -202,14 +202,14 @@ Diagnosed: R 57, S 104, not yet 0.
 
 | VA | function | score | size | diagnosis | reason | search record |
 |---|---|---:|---:|---|---|---|
-| `0x00483d40` | GridNode::IntersectSegment | 0.691 | 4140 | S | x87 operand form: at each axis's first-crossing test ours compares with `fcom [edi]` (+0x109, +0x2d2) where retail reloads p1 and compares a copy (`mov edx, [ebp + 0xc]; fld st(0); fcomp [edx]`, +0x105, +0x2ca), and retail's next test starts with that reload, which its compare path jumps over (+0x113, +0x2d9), one more jmp; the rest is allocation |  |
+| `0x00483d40` | GridNode::IntersectSegment | 0.691 | 4140 | S | x87 operand form: at each axis's first-crossing test ours compares with `fcom [edi]` (+0x109, +0x2d2) where retail reloads p1 and compares a copy (`mov edx, [ebp + 0xc]; fld st(0); fcomp [edx]`, +0x105, +0x2ca), and retail's next test starts with that reload, which its compare path jumps over (+0x113, +0x2d9), one more jmp; the rest is allocation | [GRIDDRAW.md#gridnodeintersectsegment](GRIDDRAW.md#gridnodeintersectsegment) |
 
 ## GUIManager.cpp
 
 | VA | function | score | size | diagnosis | reason | search record |
 |---|---|---:|---:|---|---|---|
-| `0x00486170` | GUIManager::CopyScreenToTexture | 0.702 | 896 | S | zero register and frame: VC6 caches 0 in ebx from +0x2c for three `cmp ecx, ebx` null tests (+0x41, +0xe0, +0x118), the Lock call's two `push ebx` and a zero store, where retail tests with `test ecx, ecx`, pushes 0 and keeps that zero in edi (+0x139); retail's frame is 0xb0 against our 0xa4: it takes the row-stride products from memory and spills them (+0x182..+0x18c), and recomputes each row's end (+0x20c..+0x21a) where ours steps it (+0x233) |  |
-| `0x00488120` | GUIUser::SetPointerDevice | 0.889 | 52 | S | block layout: retail tests the materialised `device ? owner : 0` for zero first (`test edx, edx; je`, +0x12) and then compares it with this (+0x16), where VC6 threads the ternary's null arm and compares with this first, testing zero after |  |
+| `0x00486170` | GUIManager::CopyScreenToTexture | 0.702 | 896 | S | zero register and frame: VC6 caches 0 in ebx from +0x2c for three `cmp ecx, ebx` null tests (+0x41, +0xe0, +0x118), the Lock call's two `push ebx` and a zero store, where retail tests with `test ecx, ecx`, pushes 0 and keeps that zero in edi (+0x139); retail's frame is 0xb0 against our 0xa4: it takes the row-stride products from memory and spills them (+0x182..+0x18c), and recomputes each row's end (+0x20c..+0x21a) where ours steps it (+0x233) | [GUIMANAGER.md#guimanagercopyscreentotexture](GUIMANAGER.md#guimanagercopyscreentotexture) |
+| `0x00488120` | GUIUser::SetPointerDevice | 0.889 | 52 | S | block layout: retail tests the materialised `device ? owner : 0` for zero first (`test edx, edx; je`, +0x12) and then compares it with this (+0x16), where VC6 threads the ternary's null arm and compares with this first, testing zero after | [GUIMANAGER.md#guiusersetpointerdevice](GUIMANAGER.md#guiusersetpointerdevice) |
 
 ## Krusty3DObjects.cpp
 
@@ -246,14 +246,14 @@ Diagnosed: R 57, S 104, not yet 0.
 
 | VA | function | score | size | diagnosis | reason | search record |
 |---|---|---:|---:|---|---|---|
-| `0x004a1a50` | ProjectPoints | 0.971 | 175 | S | x87 operand order: in the last row's z term ours loads the point's word and multiplies by m[2][2] (`fld [ecx + 4]; fmul [eax + 0x28]`) where retail loads m[2][2] first (+0x93, +0x96); of two indirect words VC6 fixes the order whatever the written order |  |
+| `0x004a1a50` | ProjectPoints | 0.971 | 175 | S | x87 operand order: in the last row's z term ours loads the point's word and multiplies by m[2][2] (`fld [ecx + 4]; fmul [eax + 0x28]`) where retail loads m[2][2] first (+0x93, +0x96); of two indirect words VC6 fixes the order whatever the written order | [MATRIX_UTIL.md#projectpoints](MATRIX_UTIL.md#projectpoints) |
 
 ## MorphBastardModifier.cpp
 
 | VA | function | score | size | diagnosis | reason | search record |
 |---|---|---:|---:|---|---|---|
-| `0x004a33b0` | MorphBastardModifier::LoadParameterFile | 0.893 | 2046 | S | x87 operand order: the channel inverse's two m[3][0] products load [esi + 0x30] first in ours (+0x48d, +0x4a3) where retail loads [esi] and [esi + 4] first; of two indirect words VC6 fixes the order whatever the written order; the rest is spill homes and in-block store scheduling |  |
-| `0x004a3c80` | MorphBastardModifier::ControllerAngles | 0.948 | 3878 | S | x87 operand form: retail stores the x block's t*y and t*z temporaries with `fstp` and multiplies them as memory operands (+0x715, +0x740, +0x792, +0x7ce) where ours keeps them with `fst`, multiplies the stack copies (`fmul st(3)`, `fmul st(2)`, +0x71b..+0x7db) and pops one more value |  |
+| `0x004a33b0` | MorphBastardModifier::LoadParameterFile | 0.893 | 2046 | S | x87 operand order: the channel inverse's two m[3][0] products load [esi + 0x30] first in ours (+0x48d, +0x4a3) where retail loads [esi] and [esi + 4] first; of two indirect words VC6 fixes the order whatever the written order; the rest is spill homes and in-block store scheduling | [MORPHBASTARDMODIFIER.md#loadparameterfile](MORPHBASTARDMODIFIER.md#loadparameterfile) |
+| `0x004a3c80` | MorphBastardModifier::ControllerAngles | 0.948 | 3878 | S | x87 operand form: retail stores the x block's t*y and t*z temporaries with `fstp` and multiplies them as memory operands (+0x715, +0x740, +0x792, +0x7ce) where ours keeps them with `fst`, multiplies the stack copies (`fmul st(3)`, `fmul st(2)`, +0x71b..+0x7db) and pops one more value | [MORPHBASTARDMODIFIER.md#controllerangles](MORPHBASTARDMODIFIER.md#controllerangles) |
 
 ## Motnctrl.cpp
 
@@ -269,7 +269,7 @@ Diagnosed: R 57, S 104, not yet 0.
 
 | VA | function | score | size | diagnosis | reason | search record |
 |---|---|---:|---:|---|---|---|
-| `0x004aced0` | NetworkInterface::DispatchMessages | 0.961 | 370 | S | instruction selection: ours tests `message->from` through the pointer, so VC6 forms the pointer first (`mov ebx, edi; add ebx, ecx` +0xea) and reads `[ebx + 4]` (+0xee), where retail reads `from` at the slot address (`mov eax, [edx + edi + 4]` +0xea) and only then forms the pointer (`lea ebx, [edx + edi]` +0xee); NET.md gets retail's load and lea by testing `MessageAt(messages, offset).from` and taking the pointer inside the `if` |  |
+| `0x004aced0` | NetworkInterface::DispatchMessages | 0.961 | 370 | S | instruction selection: ours tests `message->from` through the pointer, so VC6 forms the pointer first (`mov ebx, edi; add ebx, ecx` +0xea) and reads `[ebx + 4]` (+0xee), where retail reads `from` at the slot address (`mov eax, [edx + edi + 4]` +0xea) and only then forms the pointer (`lea ebx, [edx + edi]` +0xee); NET.md gets retail's load and lea by testing `MessageAt(messages, offset).from` and taking the pointer inside the `if` | [NET.md#networkinterfacedispatchmessages](NET.md#networkinterfacedispatchmessages) |
 
 ## overlay.cpp
 
@@ -307,7 +307,7 @@ Diagnosed: R 57, S 104, not yet 0.
 
 | VA | function | score | size | diagnosis | reason | search record |
 |---|---|---:|---:|---|---|---|
-| `0x004c69c0` | PCTextureMap::CreateSurface | 0.952 | 2033 | S | block layout: the non-mip fallback chain's tail merges are mirrored: ours keeps the 4444 (0x115c) and 1555 (0x613) cases whole (+0x1c6..+0x20d) and jumps 555 (+0x26d) and 565 (+0x294) into the 4444 case, where retail keeps 555 and 565 whole (+0x237..+0x28e) and jumps 1555 (+0x1ee) and 4444 (+0x1c6) into the 565 case |  |
+| `0x004c69c0` | PCTextureMap::CreateSurface | 0.952 | 2033 | S | block layout: the non-mip fallback chain's tail merges are mirrored: ours keeps the 4444 (0x115c) and 1555 (0x613) cases whole (+0x1c6..+0x20d) and jumps 555 (+0x26d) and 565 (+0x294) into the 4444 case, where retail keeps 555 and 565 whole (+0x237..+0x28e) and jumps 1555 (+0x1ee) and 4444 (+0x1c6) into the 565 case | [PCTEXTUREMAP.md#createsurface](PCTEXTUREMAP.md#createsurface) |
 | `0x004c71c0` | PCTextureMap::Clone | 0.799 | 600 | R | spills only: 8 of 197 instructions differ with registers and frame offsets masked, each basic block holding retail's instructions, in its order or another, but for the moves, saves and reload jumps of another register allocation |  |
 | `0x004c7b40` | PCTextureMap::CopyRectTo | 0.861 | 750 | S | code placement: ours forms the 8-bit row pointer `line = from - left` (+0x18c) above the inner loop's `cmp ebp, edx; jg` guard (+0x190), where retail forms it after the guard with `left - to` (+0x192..+0x198), spills it, and enters the loop past its reload with an extra jmp (+0x19e) |  |
 
@@ -315,19 +315,19 @@ Diagnosed: R 57, S 104, not yet 0.
 
 | VA | function | score | size | diagnosis | reason | search record |
 |---|---|---:|---:|---|---|---|
-| `0x004ca520` | PCVideoCard::CreateModeSurfaces | 0.547 | 116 | S | code placement: retail loads the mode fields and the budget above the fullScreen test (+0xb, +0x14, +0x1e, before the je at +0x25) where ours loads them after it (+0x21, +0x36); expression shape: retail forms width*height once and reuses it (`imul eax, edi; mov edi, eax`) where ours recomputes it; block layout: retail shares one return-1 epilogue (+0x69) where ours duplicates it |  |
-| `0x004ca5a0` | PCVideoCard::ProbeNonLocalTextureMemory | 0.646 | 486 | S | constant register: retail pushes ebp (+0x20) to keep the second argument in it (+0x21, reloaded in a block of its own at +0xe3) and, in the display-mode search, the height 0x1e0 (`mov ebp, 0x1e0` +0x4b; `cmp [eax + 4], ebp` +0x5d), where ours compares the immediate (+0x57) and reloads the argument from its slot (+0x24, +0x18f); every frame offset after the push is 4 higher in retail |  |
-| `0x004cab00` | PCVideoCard::ProbePartialTextureUploads | 0.786 | 1129 | S | block layout: retail places the cleanup and the `ret 4` epilogue (+0x342..+0x3ae) before the CreateTextureSurface success arm (+0x3b1) and jumps back to them (+0x457), where ours places the success arm first and the cleanup last (+0x3e5..+0x450); zero register: ours caches the first texture in ebx (+0x194), so it pushes three immediate 0s and tests the cleanup pointers with `test`, where retail keeps ebx as its zero register (+0x34c..+0x366) |  |
+| `0x004ca520` | PCVideoCard::CreateModeSurfaces | 0.547 | 116 | S | code placement: retail loads the mode fields and the budget above the fullScreen test (+0xb, +0x14, +0x1e, before the je at +0x25) where ours loads them after it (+0x21, +0x36); expression shape: retail forms width*height once and reuses it (`imul eax, edi; mov edi, eax`) where ours recomputes it; block layout: retail shares one return-1 epilogue (+0x69) where ours duplicates it | [PCVIDEOCARD.md#pcvideocardcreatemodesurfaces](PCVIDEOCARD.md#pcvideocardcreatemodesurfaces) |
+| `0x004ca5a0` | PCVideoCard::ProbeNonLocalTextureMemory | 0.646 | 486 | S | constant register: retail pushes ebp (+0x20) to keep the second argument in it (+0x21, reloaded in a block of its own at +0xe3) and, in the display-mode search, the height 0x1e0 (`mov ebp, 0x1e0` +0x4b; `cmp [eax + 4], ebp` +0x5d), where ours compares the immediate (+0x57) and reloads the argument from its slot (+0x24, +0x18f); every frame offset after the push is 4 higher in retail | [PCVIDEOCARD.md#pcvideocardprobenonlocaltexturememory](PCVIDEOCARD.md#pcvideocardprobenonlocaltexturememory) |
+| `0x004cab00` | PCVideoCard::ProbePartialTextureUploads | 0.786 | 1129 | S | block layout: retail places the cleanup and the `ret 4` epilogue (+0x342..+0x3ae) before the CreateTextureSurface success arm (+0x3b1) and jumps back to them (+0x457), where ours places the success arm first and the cleanup last (+0x3e5..+0x450); zero register: ours caches the first texture in ebx (+0x194), so it pushes three immediate 0s and tests the cleanup pointers with `test`, where retail keeps ebx as its zero register (+0x34c..+0x366) | [PCVIDEOCARD.md#pcvideocardprobepartialtextureuploads](PCVIDEOCARD.md#pcvideocardprobepartialtextureuploads) |
 | `0x004cb330` | MeanTextureChannelDifference | 0.868 | 629 | R | scheduling only: 21 of 205 instructions differ with registers and frame offsets masked, each basic block holding the same instructions in another order |  |
 
 ## Pixtrans.cpp
 
 | VA | function | score | size | diagnosis | reason | search record |
 |---|---|---:|---:|---|---|---|
-| `0x004cdf10` | Halve8888 | 0.923 | 615 | S | instruction selection: VC6 strength-reduces the lower row to `top + sourceStride` (`lea edx, [ecx + ebp*4]` +0x48) and reads both lower alphas off the biased upper pointer (+0xca, +0x113), where retail biases its lower pointer to the alpha byte (+3) and reads both alphas and the lower-left red through its spilled copy (+0xcb, +0x117, +0xdf) |  |
+| `0x004cdf10` | Halve8888 | 0.923 | 615 | S | instruction selection: VC6 strength-reduces the lower row to `top + sourceStride` (`lea edx, [ecx + ebp*4]` +0x48) and reads both lower alphas off the biased upper pointer (+0xca, +0x113), where retail biases its lower pointer to the alpha byte (+3) and reads both alphas and the lower-left red through its spilled copy (+0xcb, +0x117, +0xdf) | [PIXTRANS.md#halve8888](PIXTRANS.md#halve8888) |
 | `0x004ce420` | Halve1555 | 0.746 | 456 | R | spills only: 9 of 143 instructions differ with registers and frame offsets masked, each basic block holding retail's instructions, in its order or another, but for the moves, saves and reload jumps of another register allocation |  |
-| `0x004ce5f0` | Halve555 | 0.569 | 1055 | S | instruction selection at three sites: the plain path's `unsigned int` pixels are zero-extended at the load in ours (`xor r, r; mov r16, [m]`, four, +0x300..+0x314) where retail masks its word loads later with `and r, 0xffff` (+0x309..+0x344), VC6's form for `unsigned short` locals; VC6 folds the pack's red term into a masked shift (`and esi, 0xfc00` +0x393) where retail shifts step by step (+0x3a9..+0x3c4); and the keyed path loads the key as a dword where retail reloads a word (`mov bx, [ebp + 0x24]`, +0x190, +0x1f2, +0x225, +0x258) |  |
-| `0x004cea10` | Halve565 | 0.569 | 1055 | S | instruction selection, as in Halve555 (0x004ce5f0): the plain path's `unsigned int` pixels are zero-extended at the load (+0x300..+0x314) where retail masks its word loads later with `and r, 0xffff` (+0x309..+0x344); VC6 folds the pack's red term into a masked shift (`and esi, 0xf800` +0x393) where retail shifts step by step (+0x3a9..+0x3c4); and the keyed path loads the key as a dword where retail reloads a word (+0x190, +0x1f2, +0x225, +0x258) |  |
+| `0x004ce5f0` | Halve555 | 0.569 | 1055 | S | instruction selection at three sites: the plain path's `unsigned int` pixels are zero-extended at the load in ours (`xor r, r; mov r16, [m]`, four, +0x300..+0x314) where retail masks its word loads later with `and r, 0xffff` (+0x309..+0x344), VC6's form for `unsigned short` locals; VC6 folds the pack's red term into a masked shift (`and esi, 0xfc00` +0x393) where retail shifts step by step (+0x3a9..+0x3c4); and the keyed path loads the key as a dword where retail reloads a word (`mov bx, [ebp + 0x24]`, +0x190, +0x1f2, +0x225, +0x258) | [PIXTRANS.md#halve555](PIXTRANS.md#halve555) |
+| `0x004cea10` | Halve565 | 0.569 | 1055 | S | instruction selection, as in Halve555 (0x004ce5f0): the plain path's `unsigned int` pixels are zero-extended at the load (+0x300..+0x314) where retail masks its word loads later with `and r, 0xffff` (+0x309..+0x344); VC6 folds the pack's red term into a masked shift (`and esi, 0xf800` +0x393) where retail shifts step by step (+0x3a9..+0x3c4); and the keyed path loads the key as a dword where retail reloads a word (+0x190, +0x1f2, +0x225, +0x258) | [PIXTRANS.md#halve565](PIXTRANS.md#halve565) |
 | `0x004cee30` | Halve8 | 0.997 | 1133 | R | registers and frame slots only: 2 of 342 instructions differ, none once both are masked |  |
 | `0x004cf2a0` | DitherConvert | 0.887 | 1759 | S | loop carry: retail forms the next source row in place (`add ebx, esi` +0x114) and keeps it in a slot ([esp + 0x14], +0x123), and carries `output565 - output555` in edx (+0x121, reloaded past the `jmp` at +0x133), where ours forms the row into another register (`lea edx, [ebx + esi]` +0x106) and carries it; at the row step retail doubles a reloaded argument (`lea eax, [edx + edx]` +0x6af) where ours doubles eax in place (+0x697) |  |
 
@@ -496,4 +496,4 @@ Diagnosed: R 57, S 104, not yet 0.
 
 | VA | function | score | size | diagnosis | reason | search record |
 |---|---|---:|---:|---|---|---|
-| `0x005329e0` | Wrecker::PushProbesOutOfBox | 0.650 | 1312 | S | block layout: the tests at +0x326 and +0x364 jump into the duplicated `fld; fsub; fadd; jmp` tail at its second copy (+0x376) in ours and at its first (+0x338) in retail; the rest is frame slots only (188 of 360 instructions differ, none once frame offsets are masked) |  |
+| `0x005329e0` | Wrecker::PushProbesOutOfBox | 0.650 | 1312 | S | block layout: the tests at +0x326 and +0x364 jump into the duplicated `fld; fsub; fadd; jmp` tail at its second copy (+0x376) in ours and at its first (+0x338) in retail; the rest is frame slots only (188 of 360 instructions differ, none once frame offsets are masked) | [WRECKER.md#pushprobesoutofbox](WRECKER.md#pushprobesoutofbox) |
