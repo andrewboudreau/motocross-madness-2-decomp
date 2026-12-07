@@ -1,0 +1,497 @@
+# CollisionObject.cpp
+
+`src/krusty2/collision/CollisionObject.cpp` with `CollisionObject.h`: the
+collision object and its shapes, the shape tests, the broad-phase query and the
+debug overlay. The unit's `__FILE__` evidence and bracket are in
+[src/krusty2/README.md](../src/krusty2/README.md#evidence-collisionobjectcpp-vehiclecpp-bikecpp-soultreephysicscpp-wave-6),
+its caller, resource and quadtree connections in the
+[collision README](../src/krusty2/collision/README.md). The definitions follow
+retail order ([ORIGINAL_UNITS.md](ORIGINAL_UNITS.md#definition-order)).
+
+The `//!` tags in the source point at the entries below, which hold the
+evidence, the status and the forms tried. Scores are strict, relocations
+resolved, as [NEAR_MISS_INDEX.md](NEAR_MISS_INDEX.md) measured them. Reproduce:
+
+```bash
+python tools/run_physics_samples.py --strict --root src/krusty2/collision \
+  --vc6-root "$VC6_ROOT" --exe "$MCM2_EXE"
+```
+
+## Class layout
+
+- RTTI, vtables and vptr writes: `python3 tools/find_class.py CollisionObject`.
+- `sizeof(CollisionObject)` is 0xb8 (confirmed): CollisionCharacter.cpp
+  allocates one with `operator new(0xb8, "CollisionCharacter.cpp", 27)` at
+  `0x00431a1d`. The header asserts the size.
+- Overrides in the secondary (GraphicsTest) vtable are compiled with `this` at
+  the GraphicsTest subobject. VC6 does that for any override of a second base
+  (checked with a scratch class with two bases), so the plain declarations give
+  retail's code.
+- The payload sizes are the setters' allocation sizes (confirmed): hull 0x198,
+  model 0x120, static mesh 0x48, capsule 0x68, sphere 0x5c. Several payloads
+  have more than one view; [NAMING.md](NAMING.md) records how the views agree.
+- Member names are provisional (tier 3) unless NAMING.md gives another tier. The
+  name evidence that sat in the source is in
+  [NAMING.md](NAMING.md#name-evidence-from-source-comments).
+
+## How a query runs (tier 3)
+
+From the call graph and the decoded bodies.
+
+- Shape types (`shapeType`): 0 hull (an oriented box tree over triangles),
+  1 model (an array of hulls with shared bounds), 2 static mesh (a polyline
+  tree), 3 capsule, 4 sphere.
+- QueryCollisions `0x00438e70` collects candidates from the collision quadtree
+  or from the game-object tree. TestAgainst `0x00436430` filters each one and
+  calls TestHullAgainst `0x00438b90`, TestModelAgainst `0x00438c10` or
+  TestMeshAgainst `0x00438c90`. The first two jump (tables `0x00438bf0` and
+  `0x00438c70`: 0 hull, 1 model, 2 none, 3 capsule, 4 sphere) to HullVsHull
+  `0x00436720`, HullVsModel `0x00436e50`, HullVsSphere `0x004379c0` and
+  HullVsCapsule `0x00437aa0`, or ModelVsHull `0x00437c20`, ModelVsModel
+  `0x00438280`, ModelVsSphere `0x00438860` and ModelVsCapsule `0x004389b0`.
+  The swept flag picks HullVsHullSwept `0x00436af0`, HullVsModelSwept
+  `0x004376f0`, ModelVsHullSwept `0x00437ef0` or ModelVsModelSwept
+  `0x00438550`.
+- The hull tests move the query into the other body's frame, call the box test
+  TreeTreeQuery `0x00428950` (SphereTreeQuery `0x00429570` and
+  CapsuleTreeQueryWithVertices `0x00429890` for spheres and capsules), average
+  the contacts and move them back. GetWorldBounds `0x00436100` is Arvo's
+  transformed box.
+- SoultreePhysics passes its contacts on to CollisionPoint.cpp.
+  CollisionPoint::UpdateRelativeMotion `0x0043a640` builds a contact from the
+  position delta, the separating direction and a tangent frame (cross
+  products), normalises it (`0x005087b0`), computes the penetration and length
+  and registers the points with AddCollisionPoint `0x0043a330`.
+  SoultreeMergeContacts `0x0043aa30` merges the penetrating contacts (mean
+  position, summed and normalised normal, deepest penetration, response terms)
+  and `0x0043ad80` refreshes them. The broad-phase helpers SphereContainsPointXZ
+  `0x0043a1e0` (a point in a circle in XZ) and BoundingSpheresOverlap
+  `0x0043a270`, and the vector helpers CollisionRejectFrom `0x0043b190` (a minus
+  its projection on b), CollisionLength `0x00435ec0` and CollisionDivide
+  `0x0043c890`, serve both units.
+
+## Debug drawing
+
+Render3D (slot 14) draws a hull's or a model's trees in the view
+`debugDrawMode` picks; DrawHull `0x00432d30` and DrawModel `0x00432b30`
+dispatch on it. Evidence, confirmed unless noted:
+
+- The draw functions are thiscall members of CollisionObject. Every draw call
+  goes through `lea reg, [ecx+0xc]`, the GraphicsTest base.
+- A tree node is 0x24 bytes: a float at +0 compared with 0.0f (0 or more: an
+  interior node; negative: a leaf), a centre and half extents at +4 and +0x10
+  (passed to the box draw `0x0047c270`), and two children at +0x1c and +0x20,
+  both recursed into. A triangle leaf has three unsigned short vertex indices at
+  +4, +6 and +8 into a 12-byte vertex array and a normal at +0xc. A point leaf
+  keeps its point at +4, a polyline leaf its two end points at +4 and +0x10.
+- The trees are CollisionHullBody::triangleTree and pointTree
+  (CollisionShapeTests.h), so CollisionBoxBounds is the node's box view, and
+  CollisionTreeTriangle is the BVH's BoxTreeTriangleLeaf seen from here. The
+  type and member names are provisional (tier 3).
+- Retail turns each draw's second recursive call into a loop (VC6's
+  tail-recursion elimination); the source recurses into both children.
+- The draws use the Math3D Vec3, whose constructor and operator+ are the
+  out-of-line COMDATs `0x00404e60` and `0x00421cb0` that DrawTreeNormals calls.
+  CollisionVec3 has no operator that constructs through that constructor.
+
+## Functions
+
+In source order. Exact unless the entry says otherwise.
+
+### CollisionHullElement
+
+A model's elements are allocated with array new. Retail's code keeps the
+leftover count of the construction loop, which only a class with a constructor
+produces, so the element type has an empty constructor.
+
+### CollisionModelShape_Free
+
+Indexing through the `model` reference instead of `shapeData->hulls[i]` makes
+VC6 rebuild each hull address as ebx + edx from a fresh `hulls` load, as retail
+does.
+
+### Destructor
+
+FreeShape clears `shape`, so the shape switch after it never runs. Retail has
+the switch: the destructor only matches with it.
+
+### CollisionRelativeFrame
+
+`0x00432260`. Not exact: 441/458. t1 = m1 * inverse(m2) and t2 = m1 *
+inverse(m3); the result is t2 * inverse(t1) from CollisionRelativeTransform
+`0x00432180`. Which temporary is the "from" side is read from the push order of
+that last call (tier 2); what the frames mean geometrically is tier 3. Retail
+expands the first two relative transforms (two copies of the inverse, then
+CollisionMatrixMultiply `0x00436500`) and calls CollisionRelativeTransform only
+for the last, so the first two are written out.
+
+Left: one store (`mov [esp+0x30], eax`) of the second inverse copy is scheduled
+later. No gain from an inline CollisionRelativeTransform (it inlines all three),
+three calls, swapped inverse variants, two inverse locals, block scopes,
+declaration orders, t2 first or reordered rows in the second copy; nor (18
+forms) from a separate helper for the second copy with reversed or reordered
+swaps, split swap temporaries, a `Matrix4&` alias, scalar or direct translation
+stores, or a by-value return.
+
+### DrawHull
+
+Mode 4 draws the triangle tree under localTransform * prevBodyTransform.
+Retail's term order comes out only with that product written in DrawHull,
+through reference locals declared after `m`; an inline helper, or `m` declared
+last, gives another x87 order.
+
+### DebugTransformPoint
+
+v * m plus the translation, with the signature and result of the out-of-line
+copy at `0x0042a510` (out, v by value, m). DrawTreeNormals calls that copy for
+its fourth transform: the inline budget runs out there
+([VC6_INLINE_BUDGET.md](VC6_INLINE_BUDGET.md)). The `_RC` member names matter:
+`m[r][c]` costs more of the budget, and then DrawTreeNormals' later
+`operator*` is not inlined either.
+
+### DrawTreeMotion
+
+DebugTransformPointQ reads the components into scalars and brackets the z row's
+last two products, which gives retail's operand order in every row of
+q[0..2]. Reading `v.x`, `v.y`, `v.z` directly with the same bracketing leaves
+q[0].z x first (1120/1130). It takes `v` by reference because q reads p in
+place, with no stack copy. The general lever (components read into scalars) is
+in [VC6_OPERAND_ORDER.md](VC6_OPERAND_ORDER.md#source-form-levers-measured-on-the-2026-10-11-near-miss-pass).
+
+### DrawPointTree
+
+The first transform reads the leaf's point in place, with no stack copy, so it
+goes through DebugTransformPointRef (v by reference); the others take v by
+value.
+
+### DrawTreeNormals
+
+The tip of the normal line is stored back into `normal`: retail reuses the
+normal's stack slot for it. It also needs DebugTransformPoint's `_RC` names.
+
+### Render3D
+
+- The capsule's end points go through two transforms with different x87
+  operand orders. The start point's rows load the x, y, z products as written
+  (read through reference locals); the far end's y and z rows are bracketed
+  x + (y + z) and its source comes in by pointer (with it by reference, the x
+  row's `m->_11` loads after `p1.x`). One transform shared by both ends stays
+  at 1054 to 1058.
+- DebugNormalized sums (y*y + x*x) + z*z, returns a unit vector as it is, and
+  builds its result through CollisionVec3's out-of-line constructor
+  `0x00404e60`.
+- The ring step is `span / 10.0f`. VC6 turns it into a multiply by the
+  reciprocal constant `0x005511cc`, a pool entry separate from the literal 0.1f
+  at `0x005507d0`, so `* 0.1f` changes the constant.
+
+### StoreHitResult
+
+StoreHitNormal shares both shapes. ContactNormalized reads the components into
+scalars y, x, z (retail's load order) and sums z*z + (x*x + y*y), which gives
+retail's x, y, z multiply order; the plain `v.x*v.x + v.y*v.y + v.z*v.z` loads
+z, y, x. A length of exactly 1.0f skips the reciprocal square root. The scratch
+normals are summed with Vec3's `+=`, which gives retail's p.x + sum.x and
+p.y + sum.y but sum.z + p.z.
+
+### CollisionVec3Min
+
+CollisionVec3Min `0x00435610` and CollisionVec3Max are cdecl and return the
+vector through the hidden first argument. Their result type,
+CollisionInlineVec3, has an inline constructor: retail evaluates the arguments
+z, y, x and stores x, y, z, so the values stay on the x87 stack until the
+stores. Max is written `a > b` (retail's `test ah, 0x41` form). Both sit before
+UpdateModelBounds, which calls them out of line and needs their declarations;
+retail has them after it. They lie in the unit's bracket without a `__FILE__`
+reference of their own.
+
+### Inline copies
+
+Some helpers are written-out copies of functions that also exist out of line.
+Retail expands them at some call sites and calls them at others, as the inline
+budget allows ([VC6_INLINE_BUDGET.md](VC6_INLINE_BUDGET.md)).
+
+- CollisionInvertRigidInPlace: UpdateModelBounds and SegmentTouchesObject's
+  hull case expand the rigid inverse on a stack copy (the transpose, then the
+  negated translation dot products in CollisionInvertRigidRelFrame's order).
+  SegmentTouchesObject's model case calls the out-of-line InvertRigidTransform
+  `0x0042e2b0` (cdecl, one argument).
+- CollisionRotateInline and DebugTransformPoint: the bounds refit's v * m and
+  v * m plus translation; `0x0042a510` is the out-of-line point form.
+- CollisionRotateRowsTo, CollisionRotateColsTo and CollisionTransformPointTo:
+  the hull tests expand the helpers whose out-of-line copies are `0x0042a4b0`
+  (m * v), `0x0042a450` (v * m) and `0x0042a510` (v * m plus translation),
+  written as BoundingBoxTreeQuery.cpp writes them.
+- CollisionMatrixMultiplyInline, CollisionTransformPointInline and
+  CollisionLengthInline: [SetTransform](#settransform).
+- MatrixMultiplyInline: [HullVsModel](#hullvsmodel).
+
+### UpdateModelBounds
+
+`0x00434eb0`. Not exact: 1666/1885. The call pattern, size and frame match:
+retail expands the Min argument's `operator-` but calls its Vec3 constructor
+(`0x00404e60`), and calls `operator+` (`0x00421cb0`) for the Max argument,
+because the inline budget runs out there. The named `lo`, the `continue`, the
+`toModel` pointer and the guarded do-while spend retail's budget; the
+measurements are in
+[VC6_INLINE_BUDGET.md](VC6_INLINE_BUDGET.md#how-to-read-a-near-miss).
+
+Left: retail clears i before the loop guard, which a for loop gives, but a for
+loop compiles its entry test as `cmp [ebx], 0` where retail loads the count.
+NEAR_MISS_INDEX lists the slot differences.
+
+### SetTransform
+
+`0x00435830`. Not exact: 890/1684; row 56 of
+[FAR_MISS_TRIAGE.md](FAR_MISS_TRIAGE.md) has the emulation check.
+
+- Only the hull case expands the point transform (CollisionTransformPointInline)
+  and the length (CollisionLengthInline, whose dot product `0x0040ae30` is a
+  call at both expanded sites). The other cases call `0x0042a510` and
+  CollisionLength `0x00435ec0`: the inline budget.
+- The hull case writes its 4x4 product out (CollisionMatrixMultiplyInline)
+  where the model case calls CollisionMatrixMultiply `0x00436500`. The
+  bracketing is the decoded addition order: flat sums let VC6 reassociate
+  terms, which changes finite results (a retained native control differs by
+  one ULP). The parentheses model the arithmetic, not a recovered spelling.
+  The per-element load order still differs (retail 3,2,1,4 / 1,3,4,2 / ...;
+  [VC6_OPERAND_ORDER.md](VC6_OPERAND_ORDER.md#32-effects-on-operand-order-and-other-instructions)).
+  The term-order dead end (about 40 forms): retail's rows 1-3 share one
+  per-element order and row 0 has its own, consistent with leaf ages fixed in
+  row 0. Element pointers (float views of out, a and b), references, swapped
+  operands or terms, direct expansion in SetTransform, a hull-body helper,
+  reassigned row pointers and the five bracketings with or without
+  parenthesised products leave every row different; `m[i][j]` indexing or
+  per-row pointers are dearer and make the point transform a call (per-row
+  pointers reproduce row 1 only).
+- The hull case names the previous and current body matrices (`prev`, `body`):
+  retail keeps `&prev` in edx across the product for CollisionRelativeTransform's
+  argument and spills `&body` (163 to 902 when they were named).
+- The model loop (about 25 forms): retail holds `model` in ebx at the loop head
+  (copied in the latch, so the empty-loop exit needs no copy). Reading
+  `model->elements` into a block local first gives the ebx base and the
+  stack-kept 0x198 offset, but enters the loop with a jmp and copies after it
+  (863, d192; `e = model->elements; e += i` 882, d180). `e++`, char* or
+  byte-offset strides, while and do forms and named prev and body element
+  pointers score lower.
+
+### CollisionLength
+
+`0x00435ec0`. The squares are written out, `(x*x + y*y) + z*z`, instead of
+CollisionDot of v with itself: the inline dot schedules z*z first. A length of
+exactly 1 skips the square root.
+
+### GetWorldBounds
+
+`0x00436100`. For a shape type other than 0, 1 or 2 retail falls through with
+uninitialised locals; the source leaves c, h and m unset the same way. Two
+shapes give retail's code:
+
+- diag(half) is three Vec3 row assignments from Math3D temporaries
+  ([VC6_OPERAND_ORDER.md](VC6_OPERAND_ORDER.md#levers-from-session-14));
+  element-wise stores trade two of the zero temporaries' stack slots
+  (798/804), and inside an inline helper the assignments give a longer body.
+- The centre is one sum per component, written x, y, z, translation
+  (CollisionTransformPoint), which VC6 emits z product first
+  ([VC6_OPERAND_ORDER.md](VC6_OPERAND_ORDER.md#source-shapes-measured-on-the-physics-class-c-near-misses));
+  one term per statement schedules the diagonal's zero stores and the
+  `pop edi/esi` pair elsewhere (727).
+
+### TestAgainst
+
+`0x00436430`. The filter, decoded: `other` must be another object with
+`collidable` set and bit 0 of the byte at +0x31 (`isEnabled`). Then each side's
+ignore list (pointer array +0x78, count +0x7c, mode +0x74) is consulted: a
+listed partner is rejected when the mode is 1, an unlisted one when it is 0.
+The survivor dispatches on `shapeType`. The list pointer is read inside the
+loop (retail loads +0x78 after the count test), and a found flag rather than an
+index test decides the mode check.
+
+### HullVsHull
+
+`0x00436720` (962 bytes). All three forward rotations are the one inline
+CollisionRotateRowsTo reading `&b->worldTransform` directly. The named copy of
+the contact normal decides the product orders (retail z, y, x for the two query
+vectors and x, z, y in the scratch loop): passing `q->contactNormal` straight
+to the by-value parameter sums the x row x, z, y (436/962), and a written-out
+rotation through an `xf` pointer with a grouped loop helper stopped at 936
+(stores through edi instead of retail's ebx, the loop's x and z products
+swapped). With the copy named, VC6 keeps `&q->contactNormal` in ebx and starts
+the copy before the first rotation's stores, as retail does
+([VC6_OPERAND_ORDER.md](VC6_OPERAND_ORDER.md#levers-from-the-second-2026-10-11-pass)).
+
+CollisionScaledProducts makes the three products before it fills the result;
+VC6 then spills the z product and stores x and y after it, as retail does
+([VC6_OPERAND_ORDER.md 1.3](VC6_OPERAND_ORDER.md#13-a-scalar-on-the-x87-stack-times-a-vector)).
+
+### HullVsHullSwept
+
+`0x00436af0`. Not exact: 844/852, with retail's size, frame (0x18) and
+registers. As in HullVsHull, each rotation's product order follows whether it
+reads the matrix through `xf` or directly. `contactCount` is cleared before the
+relative-frame call; VC6 then puts the store between the call's pushes and the
+call, as retail does, but only with the grouped rows of
+CollisionRotateRowsNegated
+([VC6_OPERAND_ORDER.md](VC6_OPERAND_ORDER.md#levers-from-the-second-2026-10-11-pass)).
+Without the grouping the store is hoisted above the push setup (805), and
+clearing it after the call gives 809. A `(float)` cast or outer parentheses on
+each row also give 844; the grouping is used because the inverse helpers in
+this file are written that way. It only helps on both helper uses (rows
+grouped on one use only: 825). The negations and the scale go through
+`operator-` and CollisionScaled, whose results come from CollisionVec3's
+out-of-line constructor `0x00404e60`, as in retail.
+
+Left (2 instructions): retail stores `zero.z` after the first rotation's x-row
+`faddp`, the candidate one instruction before it. Inert at 844: all six orders
+of the zero member stores at four positions, chained
+`zero.x = zero.y = zero.z = 0.0f`, a Vec3 temporary or constructor, double, int
+or `(float)` zero literals, a pointer to `q->contact`, the `xf` local removed or
+not const, reference parameters or swapped parameter order for the helper, and
+per-row grouping and cast combinations (64 for both uses, 64 for the first use
+only). Dead probe stores after `xf`, either rotation, the call or
+`contactCount` (k = 1..10) never align.
+
+### HullVsModel
+
+`0x00436e50`. Not exact: 2109/2205, with retail's instructions. rel is b's body
+transform times the inverse of a's, through MatrixMultiplyInline:
+MatrixMultiply `0x0042a1a0` expanded with its by-value operands, the operand
+that aliases the output copied first. After the bounding boxes, each enabled
+element of b gets HullVsHull's steps through the out-of-line vector helpers
+(`0x0042a4b0` in, `0x0042a510` contact back, `0x0042a450` vectors back,
+`0x0043c890` divide, `0x00428060` accumulate). Retail makes the node-position
+calls (`0x004fc9a0`) and never reads their results.
+
+Scheduling probe (2026-11-14, scratch only): the candidate differs from retail
+in 11 instruction positions, all in where the integer call setup of
+SweptBoxOverlap is interleaved with the last x87 terms of the product (retail
+starts it six x87 instructions later). k stores of distinct constants to an
+external int array, placed after `int hit = 0;`, move that interleave step by
+step, and k = 80 gives the k = 0 pattern again; k = 74..78 give retail's
+F/int/push pattern for the 70 instructions before the call (those counts also
+grow the frame, so the function is still not exact). `x++` and `x = y * z` on
+the array count about three each; stores before `if (a->swept)` do nothing. So
+the interleave depends on how many instructions the block holds before the
+tail, modulo 80, and retail's block behaves as if it held two to six fewer than
+this source produces before scheduling. No source form with fewer was found:
+`hit = 0` or the tree read at every other position (11..22), three swap
+temporaries or a swap helper (26/237), float or constructor translation
+temporaries (241/15), the inverse written out in the body (486), the product
+taking references or a pointer (218..384), a named inverse (233/303), a
+wrapper inline for both steps (521), block scopes (11), `/Zd`, `/Z7` or `/Zi`
+(the same).
+
+### HullVsModelSwept
+
+`0x004376f0`. Not exact: 695/707; NEAR_MISS_INDEX has the diagnosis. rel is
+the inverse of a's body transform times b's. The bounding boxes (a's box tree
+root against the model bounds) come first, then HullVsHullSwept for every
+enabled element of b, the contacts averaged into `q->contact`. Retail makes the
+node-position call (`0x004fc9a0`) and never reads its result.
+
+### ModelVsHull
+
+`0x00437c20`. Not exact: 712/716 (the push schedule of `add eax, 4` only). The
+mean is written per component with the scale assigned inside the x product:
+retail loads the scale first for x (`fld st(0); fmul sum.x`) and the component
+first for y and z, while `sum * (1.0f / count)`, a Vec3 constructor, member
+operators and a by-value helper all load the component first for x too
+([VC6_OPERAND_ORDER.md](VC6_OPERAND_ORDER.md#source-form-levers-measured-on-the-2026-10-11-near-miss-pass)).
+
+Session 19 (712 kept): a tree local before the call, `(const Vec3*)` casts and
+an int overlap local give 712; the tree local at the top of the function 144.
+2026-11-28, also 712: all 256 cast spellings of the SweptBoxOverlap arguments,
+the hit and rel declaration orders, rel copy-initialised or assigned and then
+inverted in place; worse: the element count read at the top (82), hit declared
+late (204). This one, ModelVsModel, HullVsModelSwept and CollisionRelativeFrame
+are each one scheduled instruction off and do not share a cause.
+
+### ModelVsHullSwept
+
+`0x00437ef0`. Not exact: 857/906; NEAR_MISS_INDEX has the diagnosis. Like
+ModelVsHull, but rel uses the hull's body transform, a copy of the model box
+(centre, half extents) is grown in place by GrowBoxByTransformedBox
+`0x004290d0` and kept in sweptCenter and sweptHalfExtents, and each enabled
+element is tested with HullVsHullSwept.
+
+### ModelVsModel
+
+`0x00438280`. Not exact: 705/710; NEAR_MISS_INDEX has the diagnosis. rel is the
+inverse of a's body transform times b's; after the two model bounds, every
+element of b is tested against the whole model a with ModelVsHull.
+
+### ModelVsModelSwept
+
+`0x00438550`. Not exact: 734/783; NEAR_MISS_INDEX has the diagnosis. As
+ModelVsModel with a's swept bounds (GrowBoxByTransformedBox) and
+ModelVsHullSwept for each element of b, but the result is the last hit's
+contact (copied out on each hit and back at the end), not the mean. Its rigid
+inverse is expanded with its own term order (CollisionInvertRigidModel): the x
+translation term pairs differ from CollisionInvertRigid, and y follows
+CollisionInvertRigidRelFrame.
+
+### TestMeshAgainst
+
+`0x00438c90`. The mesh's box tree (+4) and matrix (+8) go through
+TreeTreeQuery with mode 1; on a hit the normal in the box result is turned by
+the hull's world transform (v * m). For a model, TestMeshBounds `0x004392c0`
+rejects first and every enabled element is tested. Retail forms the element
+address before it reads the enabled flag. CollisionRotateColsInPlace: retail
+copies the vector to the stack before the three rows, and emits the x row's
+terms x, y, z.
+
+### QueryCollisions
+
+`0x00438e70`. Two things look like mistakes and stay. In the vegetation branch
+retail calls GetRadius twice and drops the first result (the source keeps the
+unused `radius`). In the game-object branch retail null-checks Next's result as
+a CollisionObject* and then as a GameObject* again (three tests per step),
+which the round trip through the derived pointer type gives.
+
+### TestMeshBounds
+
+`0x004392c0`. The second model case sets `boundsB` before it reads
+`other->shape`; reading the shape first swaps ecx and eax for `other` and its
+shape type across the second switch.
+
+### SphereTouchesObject
+
+`0x004394f0` (cdecl; ObjectPicker.cpp calls it at `0x004b0a46`). Shape 2 and
+any other shape report no contact, but retail keeps an empty case 2 in the
+dispatch (the second `dec ecx`), so the source does too.
+
+### CapsuleTouchesObject
+
+`0x00439600` (cdecl, 532 bytes; BikeAI.cpp calls it at `0x00416105`,
+`0x00416a9c` and `0x00416ccf`). The segment-parameter numerator and the
+distance go through CapsuleSegmentDot, a by-reference inline dot grouped
+(x + y) + z: retail multiplies v.y*d.y and v.x*d.x before v.z*d.z and consumes
+v.z in place. The same grouping written in the expression
+((v.y*d.y + v.x*d.x) + v.z*d.z, with or without parenthesised products) keeps
+v.z on the x87 stack and pops it after the divide (four bytes longer); the
+flat sum in any order, CollisionDot and by-value helpers emit v.z*d.z first
+([VC6_OPERAND_ORDER.md](VC6_OPERAND_ORDER.md#source-form-levers-measured-on-the-2026-10-11-near-miss-pass)).
+The denominator stays written out as (d.y*d.y + d.x*d.x) + d.z*d.z: the helper
+with d twice is 2 bytes shorter.
+
+### SegmentTouchesObject
+
+`0x00439820` (cdecl). Not exact: 1309/1493, with retail's size and
+instructions; NEAR_MISS_INDEX has the diagnosis.
+
+- The closest-point pre-test is the inline helper SegmentPointDistance.
+  Retail's frame (0xa8, each operator result in its own slot) comes from that
+  helper being inlined. Binding each returned temporary to a const reference
+  keeps it alive through the full expression while the dot product and the
+  length go to the out-of-line Vec3DotCall and CollisionLength.
+- The operators the pre-test calls are by-value views of the out-of-line Vec3
+  operators: subtract `0x00421d00`, add `0x00421cb0`, dot `0x0040ae30`, length
+  `0x00435ec0`. The arithmetic after a hit goes through CollisionVec3Call, a
+  Vec3 whose constructor is the out-of-line `0x00404e60`, because retail calls
+  that constructor inside the expanded operators.
+- The hull case expands the rigid inverse (CollisionInvertRigidInPlace); the
+  model case calls InvertRigidTransform `0x0042e2b0`, the bounds test
+  SegmentBoxOverlap `0x004253b0` and, for each element, SegmentTreeQueryWithVertices
+  `0x00429e60`. The model case tests every element; it does not read
+  elementEnabled.
+- The empty case 2 stays: retail tests it (the lone `dec eax`) and falls into
+  the return 0.

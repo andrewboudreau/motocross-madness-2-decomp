@@ -1,11 +1,9 @@
-// CollisionObject.cpp -- retail TU D:\aardvark\VC\krusty2\CollisionObject.cpp (see README.md).
+// CollisionObject.cpp
 //
-// Ownership: every function here lies between the first and last CollisionObject.cpp
-// __FILE__ references (0x00431dd8..0x0043a124) in link order, and the allocations of the
-// shape setters pass that string.  The sections below were separate sample files during
-// matching; the section banners keep their original notes.  The definitions now follow
-// retail order (ascending address), so a banner's notes describe its former file's
-// functions wherever they now sit.  Helpers and declarations sit before their first user.
+// Collision objects. Each one holds a shape (a hull, a model made of hulls, a
+// static mesh, a capsule or a sphere) placed in the world and kept in the
+// collision quadtree. QueryCollisions tests an object against the objects near
+// it; each hit sets hitPoint and hitNormal and calls both objects' hit callbacks.
 #include "../../reconstructed/TrackGameGlobal.h"
 #include "../../reconstructed/TrackGame.h"
 #include "../../reconstructed/ControlInterface.h"
@@ -20,53 +18,29 @@
 #include "../../reconstructed/D3DConstants.h"
 #include "../../reconstructed/InputModifier.h"
 
-// ==============================================================================================
-// Section: CollisionObject
-// ==============================================================================================
-// Collision pipeline as understood (tier 3, from call graph + decoded bodies):
-//   SoultreePhysics contacts -> CollisionPoint::UpdateRelativeMotion (0x43a640): builds a
-//     contact from position delta, separating direction and tangent frame via
-//     cross products; normalizes (0x5087b0), computes penetration/length, and
-//     registers points with AddCollisionPoint (0x43a330).
-//   0x43aa30 merges the penetrating contacts (mean position, summed+normalised normal,
-//     deepest penetration, response terms); 0x43ad80 refreshes contacts (both CollisionPoint.cpp).
-//   Broadphase helpers: SphereContainsPointXZ (0x43a1e0, point-in-circle in XZ),
-//     BoundingSpheresOverlap (0x43a270). Vector helpers: CollisionRejectFrom
-//     (0x43b190, a - proj_b a), CollisionLength (0x435ec0), CollisionDivide (0x43c890).
-//   Narrow phase (CollisionShapeTests.cpp, tier 3 names; shape type = shapeType:
-//     0 hull/oriented box, 1 model = array of hulls, 2 static mesh, 3 capsule, 4 sphere):
-//     TestAgainst 0x436430 filters and picks TestHull/Model/MeshAgainst (0x438b90/0x438c10/0x438c90);
-//     the first two jump-table into HullVs{Hull 0x436720, Model 0x436e50, Capsule 0x437aa0,
-//     Sphere 0x4379c0} and ModelVs{Hull 0x437c20, Model 0x438280, Capsule 0x4389b0, Sphere 0x438860};
-//     swept variants 0x436af0 / 0x4376f0 / 0x437ef0 / 0x438550 are chosen by the hull swept flag.
-//     Hull tests bring the query into the other body's frame, call the box test 0x428950
-//     (or 0x429570/0x429890 for sphere/capsule), average contacts and transform them back.
-//     GetWorldBounds 0x436100 is an Arvo transformed AABB.
-//   CollisionObject owns shapes (ctor 0x431e70, FreeShape 0x432430).
-
-// Retail helpers reached by direct call (addresses are the call targets).
 void CollisionHullShape_Free(CollisionHullShape* s);
-// Element type of a model's hull array.  Retail allocates it with array new, whose empty
-// constructor loop survives as a leftover count in the code, so the class needs a constructor.
+// A model's hull, as its element array holds it.
 struct CollisionHullElement : CollisionHullBody {
+    //! codegen: an empty constructor, for array new -> COLLISIONOBJECT.md#collisionhullelement
     CollisionHullElement() {}
 };
-struct CollisionModelShapeData {   // type 1: count + array of CollisionHullShape (stride 0x198)
+// The model payload (shape type 1), as the free function sees it.
+struct CollisionModelShapeData {
     int hullCount;
     void* elementEnabled;
     void* elementHighlight;
     char field_0x0c[8];
-    CollisionHullElement* hulls;   // hull elements, 0x198 bytes each
+    CollisionHullElement* hulls;
 };
-struct CollisionMeshShapeData {    // type 2
+// The static mesh payload (shape type 2), as the free function sees it.
+struct CollisionMeshShapeData {
     int sceneNode;
-    void* boxTree;                 // tree root (see CollisionMeshShapeBlock)
+    void* boxTree;
 };
 void CollisionModelShape_Free(void* s);
 void CollisionMeshShape_Free(void* s);
 
-// 0x004a30c0 is the plain operator delete(void*) (the target of `delete shape` below as well).
-
+// Frees a hull's trees and vertices; the caller frees the hull itself.
 void CollisionHullShape_Free(CollisionHullShape* s) {
     if (s->triangleTree)
         FreeBoxTree(static_cast<QueryTreeNode*>(s->triangleTree));
@@ -76,10 +50,10 @@ void CollisionHullShape_Free(CollisionHullShape* s) {
         DebugFree(s->vertices, __FILE__, 36);
 }
 
+// Frees a model payload: its elements' trees, the element arrays and the payload.
+//! codegen: the hulls indexed through a reference -> COLLISIONOBJECT.md#collisionmodelshape_free
 void CollisionModelShape_Free(void* shape) {
     CollisionModelShapeData* shapeData = (CollisionModelShapeData*)shape;
-    // Indexing through the reference (not shapeData->hulls[i]) makes VC6 rebuild each
-    // hull address as ebx + edx from a fresh hulls load, as retail does.
     CollisionModelShapeData& model = *shapeData;
     for (int i = 0; i < model.hullCount; i++)
         CollisionHullShape_Free((CollisionHullShape*)&model.hulls[i]);
@@ -89,6 +63,7 @@ void CollisionModelShape_Free(void* shape) {
     operator delete(shapeData);
 }
 
+// Frees a static mesh payload and its box tree.
 void CollisionMeshShape_Free(void* shape) {
     CollisionMeshShapeData* shapeData = (CollisionMeshShapeData*)shape;
     if (shapeData->boxTree)
@@ -96,9 +71,10 @@ void CollisionMeshShape_Free(void* shape) {
     operator delete(shapeData);
 }
 
-// Type-id registry (TypeRegistry.cpp): 0x00521ea0 looks a type name up and returns its id.
-#include "../../reconstructed/TypeRegistry.h"   // g_TypeRegistry 0x00575744
+#include "../../reconstructed/TypeRegistry.h"
 
+// The type ids that tell collision objects and vegetation patches apart in the
+// quadtree, looked up by the first constructor call.
 static char g_CollisionObjectTypeId = (char)0xff;
 static char g_VegetationTypeId = (char)0xff;
 
@@ -130,13 +106,12 @@ CollisionObject::CollisionObject(int flags)
     ownerType = 0;
     queryTouched = 0;
     hitObject = 0;
-    // Both retail reads use this TU's initialized kVec3Zero at 0x5797b0.
-    // CollisionVec3 is the 12-byte field view; this does not unify the types.
     hitPoint = reinterpret_cast<const CollisionVec3&>(kVec3Zero);
     hitNormal = reinterpret_cast<const CollisionVec3&>(kVec3Zero);
 }
 
-// 0x00431fd0 (deleting) -> 0x00432000 (core)
+// Takes the object out of the quadtree and frees its shape and ignore list.
+//! retail-quirk: FreeShape has cleared shape, so the switch below never runs -> COLLISIONOBJECT.md#destructor
 CollisionObject::~CollisionObject()
 {
     if (g_collisionQuadTree && useBroadphase)
@@ -164,9 +139,8 @@ CollisionObject::~CollisionObject()
     }
 }
 
-// Three collision flags followed by a nonvirtual call to
-// GameObject::SetRenderContext on the secondary base at +0xc. The context
-// is passed through unchanged; its pointed-to type remains opaque.
+// Sets the three collision switches and passes the render context on to
+// GameObject.
 void CollisionObject::Configure(void* context, int broadphase, int enabled, int collidableValue)
 {
     useBroadphase = broadphase;
@@ -175,27 +149,15 @@ void CollisionObject::Configure(void* context, int broadphase, int enabled, int 
     GameObject::SetRenderContext(context);
 }
 
-// 0x00428db0 (cdecl, 3 args): moves the box (center, half extents) by the second
-// matrix in place.  The motion draw calls it between two DrawBox calls.  Tier 3 name.
 #include "../../reconstructed/CollisionTransforms.h"
 #include "../../reconstructed/DIKeyCodes.h"
 
-#include "../../reconstructed/GameObjectIterator.h"   // gameobj.cpp's iterator (0x94 bytes)
+#include "../../reconstructed/GameObjectIterator.h"
 
 #include "../../reconstructed/Vegetation.h"
 #include "../../reconstructed/EcoSystemGlobal.h"
 
-// The .col loader uses the shared 0x134-byte archive stream: constructor
-// 0x00460d10 stores this resource-manager pointer at +0x12c, Open returns
-// an int at 0x00460f50 (ignored here), and Read uses fread argument order.
 #include "../../reconstructed/FileStream.h"
-
-// ==============================================================================================
-// Section: CollisionObjectMethods
-// ==============================================================================================
-// CollisionObjectMethods.cpp -- small CollisionObject members (CollisionObject.cpp TU, tier 3 names).
-// Shape setters free the old shape (FreeShape 0x00432430), allocate the payload with the debug
-// allocator at CollisionObject.cpp lines 0x15b / 0x16e / 0x183 / 0x18a, then set field_0x50/0x54.
 
 extern "C" void* memset(void* dest, int c, unsigned int count);
 
@@ -223,8 +185,7 @@ void CollisionObject::SetUseBroadphase(int requested)
     }
 }
 
-// 0x00432180 (cdecl): out = to * inverse(from) for rigid transforms (retail inlines the
-// transpose-and-negate inverse on a stack copy and then calls 0x00436500).
+// out = to * inverse(from), for rigid transforms.
 void CollisionRelativeTransform(Matrix4* out, const Matrix4* from, const Matrix4* to)
 {
     Matrix4 inv;
@@ -232,18 +193,9 @@ void CollisionRelativeTransform(Matrix4* out, const Matrix4* from, const Matrix4
     CollisionMatrixMultiply(out, &inv, to);
 }
 
-// 0x00432260 (cdecl): relative frame of m1 between two other frames.  Expresses m1 in the
-// frames m2 and m3 (t = m1 * inverse(frame)) and returns the transform between those two
-// results.  Which of the two temporaries is the "from" side is read from the push order of
-// the final 0x00432180 call and is tier 2; the geometric meaning is tier 3.
-// Retail inlines the first two relative transforms (two copies of the inverse, then
-// 0x00436500) and calls 0x00432180 only for the last one, so they are written out here.
-// Near miss (441/458): one store (mov [esp+0x30], eax) of the second inverse copy is
-// scheduled later.  No gain from an inline CollisionRelativeTransform (inlines all three),
-// three calls, swapped inverse variants, two inverse locals, block scopes, declaration
-// orders, t2 first or reordered rows in the second copy.  Also no gain (18 forms) from a
-// separate helper for the second copy with reversed or reordered swaps, split swap temps,
-// a Matrix4& alias, scalar or direct translation stores, or a by-value return.
+// Expresses m1 in frame m2 and in frame m3 and returns the transform that takes
+// the first result to the second.
+//! nonmatching -> COLLISIONOBJECT.md#collisionrelativeframe
 void CollisionRelativeFrame(Matrix4* out, const Matrix4* m1, const Matrix4* m2, const Matrix4* m3)
 {
     Matrix4 inv;
@@ -281,21 +233,20 @@ void CollisionObject::FreeShape() {
     contactRecord = 0;
 }
 
-// Box-tree readers use the shared BVH pointer types at this boundary.
+// The node and vertex types of the tree builders and readers.
 struct BoxTreeNode;
 struct TreeVec3;
 
-// Scene-graph node as the shape setup sees it (the same SoultreeObject the other areas model;
-// local stand-in with just the calls used here, all thiscall).
+// A scene node, as the model setup and reader see it.
 class CollisionSourceNode {
 public:
     char field_0x00[0x13c];
-    CollisionSourceNode* parent;   // 0x0043a050 climbs it to the root before collecting
+    CollisionSourceNode* parent;   // climbed to the root before the nodes are collected
 };
 
-// 0x004324b0 (ret 0x14): model shape = one hull per accepted node of the scene subtree.
-// arg 2 builds the point trees too, arg 3 is the model's swept flag, arg 4 is the filter passed
-// to the node predicate, arg 5 is only forwarded to the triangle-tree builder.
+// Model shape: one hull for each node of the scene subtree that NodeMovesVertices
+// accepts with `filter`. buildPointTrees adds the point trees; d only goes on to
+// the triangle-tree builder.
 void CollisionObject::SetModelShape(void* nodeArg, int buildPointTrees, int swept, int filter, int d)
 {
     CollisionSourceNode* node = (CollisionSourceNode*)nodeArg;
@@ -344,16 +295,8 @@ void CollisionObject::SetModelShape(void* nodeArg, int buildPointTrees, int swep
     }
 }
 
-// ==============================================================================================
-// Section: CollisionShapeSetup
-// ==============================================================================================
-// CollisionShapeSetup.cpp -- CollisionObject shape setters that build a payload from a scene
-// node, mesh arrays or a .col stream (wave 5).  Names tier 3; offsets/sizes tier 1 (target bytes).
-// owner: CollisionObject.cpp (__FILE__ strings at every allocation, lines 0xd8..0x14f / 0x9e8..0x9f0).
-
-// 0x00432720 (ret 0x14): hull shape for a scene node.  `buildPointTree` (arg 2, the only one
-// that is tested) adds the point tree; arg 3 is the hull's swept flag; args 4 and 5 are unused
-// except that arg 5 is forwarded to the triangle-tree builder.
+// Hull shape for a scene node. buildPointTree adds the point tree; c is not used
+// and d only goes on to the triangle-tree builder.
 void CollisionObject::SetHullShape(void* node, int buildPointTree, int swept, int c, int d)
 {
     FreeShape();
@@ -380,8 +323,7 @@ void CollisionObject::SetHullShape(void* node, int buildPointTree, int swept, in
 
 extern ResourceManager* g_ResourceManager;
 
-// 0x00432800 (ret 8): shape from a .col file.  Opens the file in "rb" mode and lets
-// ReadShape read it; the file object is heap-allocated at line 0x12f.
+// Shape from a .col file.
 void CollisionObject::LoadShape(void* node, const char* path)
 {
     CollisionFileStream* file = new(__FILE__, 0x12f) CollisionFileStream(g_ResourceManager);
@@ -390,9 +332,8 @@ void CollisionObject::LoadShape(void* node, const char* path)
     delete file;
 }
 
-// 0x004328b0 (ret 0x10): static-mesh hull from vertex/index arrays.  The vertices are copied
-// into a block of the object's own (DebugMalloc 12 bytes each, line 0x149), then the triangle
-// tree is built from the copy.  The hull's swept flag is 0 and it has no point tree.
+// Hull shape from vertex and index arrays. The hull keeps its own copy of the
+// vertices; it is never swept and has no point tree.
 void CollisionObject::SetTriangleMeshHullShape(const CollisionVec3* verts, const int* indices, int triCount,
                                   int vertCount)
 {
@@ -451,10 +392,11 @@ void CollisionObject::SetCapsuleShape(CollisionVec3 p0, CollisionVec3 p1, float 
     SetIdentity(&capsule->transform);
 }
 
-struct CollisionMeshShapeBlock {                 // type 2, 0x48 bytes
+// The static mesh payload (shape type 2), as SetMeshShape builds it.
+struct CollisionMeshShapeBlock {
     int sceneNode;
-    void* boxTree;                               // 0x24-byte root, filled by 0x0042dc90
-    CollisionMatrix4 bodyTransform;              // identity; CollisionMeshBody's view
+    void* boxTree;
+    CollisionMatrix4 bodyTransform;              // the identity
 };
 
 void CollisionObject::SetMeshShape(int count, void* points)
@@ -471,43 +413,18 @@ void CollisionObject::SetMeshShape(int count, void* points)
                       reinterpret_cast<TreeVec3*>(points), count);
 }
 
-// ==============================================================================================
-// Section: CollisionDebugDraw
-// ==============================================================================================
-// CollisionDebugDraw.cpp -- debug drawing of the collision bounding-volume trees.
-//
-// TU ownership: tier 2.  These functions sit together (0x00432b30-0x004341a5) inside the
-// CollisionObject.cpp address range.  They are kept in their own sample file only for
-// readability.  DrawModel (0x00432b30) and DrawHull (0x00432d30) pick one of the tree
-// draws by a mode number.
-//
-// Evidence (tier 1 unless noted):
-//  * All are thiscall members of CollisionObject.  Every draw call goes through
-//    `lea reg,[ecx+0xc]`, i.e. the GraphicsTest base (CollisionObject.h).
-//  * The tree node is 0x24 bytes: a float at +0 compared with 0.0f (>= 0 means an
-//    interior node, < 0 a leaf), a center/half-extent pair at +4/+0x10 (passed to the box
-//    draw 0x0047c270), and two children at +0x1c/+0x20, both recursed into.  A triangle
-//    leaf has three ushort vertex indices at +4/+6/+8 into a 12-byte vertex array and a
-//    normal at +0xc.  A point-tree leaf keeps its point at +4.
-//  * The trees are CollisionHullBody::triangleTree / pointTree (CollisionShapeTests.h),
-//    so CollisionBoxBounds is this node's box view.
-//  * Retail turns the second recursive call into a loop (VC6 tail-recursion
-//    elimination).  The source recurses into both children.
-//
-// Vector math: these functions use the Math3D Vec3.  Its constructor and operator+ are
-// the out-of-line COMDATs 0x00404e60 and 0x00421cb0 that DrawTreeNormals calls.
-// CollisionVec3 has no operator that constructs through the Vec3 constructor.
-
-// Tree node.  Names are tier 3; offsets are tier 1 (see above).
+// A node of a hull's triangle or point tree, or of a static mesh's polyline
+// tree: a box with two children or, with a negative volume, a leaf.
 struct CollisionTreeNode {
-    float volume;                  // >= 0: interior node (box valid); < 0: leaf (BoxTreeNode)
-    Vec3 center;                   // box center (a point leaf: the point)
+    float volume;                  // negative for a leaf
+    Vec3 center;                   // a point leaf's point
     Vec3 halfExtents;
     CollisionTreeNode* child[2];
 };
 
-// 0x00432b30 (ret 0xc).  Draws a model's bounds in green, then each element hull.  Mode 1
-// draws each element's point-tree box, colored by the two per-element flag arrays.
+// Draws a model's bounds in green, then each element in the view `mode` picks.
+// Mode 1 draws each element's point-tree box: blue, red when the element is
+// disabled, green when it is highlighted.
 void CollisionObject::DrawModel(CollisionModelBody* model, int depth, int mode)
 {
     SetDrawColor(0, 0xff, 0);
@@ -553,8 +470,9 @@ void CollisionObject::DrawModel(CollisionModelBody* model, int depth, int mode)
     }
 }
 
-// 0x00432d30 (ret 0xc).  Draws one hull's trees; `mode` (1..7) picks the view.  Mode 4
-// also draws the tree under localTransform * prevBodyTransform (+0x88 * +0x108).
+// Draws a hull's trees in the view `mode` (1 to 7) picks. Mode 4 also draws the
+// triangle tree where the hull was the frame before.
+//! codegen: mode 4's product written out through references -> COLLISIONOBJECT.md#drawhull
 void CollisionObject::DrawHull(CollisionHullBody* hull, int depth, int mode)
 {
     if (mode == 1) {
@@ -570,10 +488,6 @@ void CollisionObject::DrawHull(CollisionHullBody* hull, int depth, int mode)
     } else if (mode == 4) {
         DrawTreeMotion((CollisionTreeNode*)hull->triangleTree, depth, &hull->worldTransform,
                        &hull->motionTransform, (const Vec3*)hull->vertices);
-        // m = localTransform * prevBodyTransform (row vectors), written out here.  Retail's term
-        // order comes out only with the product in this function through local
-        // references declared after m; an inline helper, or m declared last, gives a
-        // different FPU order.
         Matrix4 m;
         const Matrix4& a = hull->localTransform;
         const Matrix4& b = hull->prevBodyTransform;
@@ -611,18 +525,15 @@ void CollisionObject::DrawHull(CollisionHullBody* hull, int depth, int mode)
     }
 }
 
-// Triangle leaf view of the same node (volume < 0).
+// A triangle leaf of the same tree.
 struct CollisionTreeTriangle {
-    float marker;                  // -1.0f (BoxTreeTriangleLeaf)
-    unsigned short vertex[3];      // indices into the vertex array
+    float marker;                  // -1.0f
+    unsigned short vertex[3];      // indices into the hull's vertices
     Vec3 normal;
 };
 
-// v * M + translation row.  This has the same signature and result as the out-of-line
-// 0x0042a510 (out, v by value, m).  DrawTreeNormals calls that copy for its fourth
-// transform, because VC6 stops inlining there (inline budget).  The _RC member names
-// matter: the m[r][c] form costs more inline budget, and then the later operator* is
-// not inlined either.
+// v * m, plus m's translation.
+//! codegen: the _RC names, for the inline budget -> COLLISIONOBJECT.md#debugtransformpoint
 inline void DebugTransformPoint(Vec3* out, Vec3 v, const Matrix4* m)
 {
     out->x = v.x * m->_11 + v.y * m->_21 + v.z * m->_31 + m->_41;
@@ -630,8 +541,8 @@ inline void DebugTransformPoint(Vec3* out, Vec3 v, const Matrix4* m)
     out->z = v.x * m->_13 + v.y * m->_23 + v.z * m->_33 + m->_43;
 }
 
-// 0x00433240 (ret 0x10).  Draws the tree `depth` levels down: at depth 0 a box node is
-// drawn red and a triangle leaf blue.  Leaves above that depth are skipped.
+// Draws the tree `depth` levels down: a box node in red, a triangle leaf in blue.
+// Leaves above that depth are not drawn.
 void CollisionObject::DrawTree(CollisionTreeNode* node, int depth, const Matrix4* xf,
                                const Vec3* verts)
 {
@@ -656,9 +567,8 @@ void CollisionObject::DrawTree(CollisionTreeNode* node, int depth, const Matrix4
     }
 }
 
-// DrawTreeMotion's motion transform: the components read into scalars and the z row's last
-// two products parenthesised give retail's operand order in every row of q[0..2] (with
-// v.x/v.y/v.z read directly the same bracketing leaves q[0].z x-first, 1120/1130).
+// DebugTransformPoint for DrawTreeMotion's moved corners.
+//! codegen: scalar copies and a bracketed z row -> COLLISIONOBJECT.md#drawtreemotion
 inline void DebugTransformPointQ(Vec3* out, const Vec3& v, const Matrix4* m)
 {
     float x = v.x, y = v.y, z = v.z;
@@ -667,9 +577,9 @@ inline void DebugTransformPointQ(Vec3* out, const Vec3& v, const Matrix4* m)
     out->z = x * m->_13 + (y * m->_23 + z * m->_33) + m->_43;
 }
 
-// 0x004334c0 (ret 0x14).  Like DrawTree, but also shows where `motion` moves each node.
-// A box is drawn, moved by 0x00428db0 and drawn again.  A triangle is drawn and each
-// corner is joined (in red) to its image under `motion`.
+// Like DrawTree, but also shows where `motion` moves each node: a box is drawn,
+// moved by MoveBox and drawn again, and each corner of a triangle is joined in
+// red to where `motion` takes it.
 void CollisionObject::DrawTreeMotion(CollisionTreeNode* node, int depth, const Matrix4* xf,
                                      const Matrix4* motion, const Vec3* verts)
 {
@@ -693,7 +603,6 @@ void CollisionObject::DrawTreeMotion(CollisionTreeNode* node, int depth, const M
             DebugTransformPoint(&p[0], verts[tri->vertex[0]], xf);
             DebugTransformPoint(&p[1], verts[tri->vertex[1]], xf);
             DebugTransformPoint(&p[2], verts[tri->vertex[2]], xf);
-            // q reads p in place (no stack copy), hence the by-reference transform.
             DebugTransformPointQ(&q[0], p[0], motion);
             DebugTransformPointQ(&q[1], p[1], motion);
             DebugTransformPointQ(&q[2], p[2], motion);
@@ -711,8 +620,8 @@ void CollisionObject::DrawTreeMotion(CollisionTreeNode* node, int depth, const M
     }
 }
 
-// The same transform with v by reference: retail reads the source vector in place,
-// with no stack copy, in DrawPointTree's first transform.
+// DebugTransformPoint with v by reference.
+//! codegen: by reference, for DrawPointTree -> COLLISIONOBJECT.md#drawpointtree
 inline void DebugTransformPointRef(Vec3* out, const Vec3& v, const Matrix4* m)
 {
     out->x = v.x * m->_11 + v.y * m->_21 + v.z * m->_31 + m->_41;
@@ -720,8 +629,8 @@ inline void DebugTransformPointRef(Vec3* out, const Vec3& v, const Matrix4* m)
     out->z = v.x * m->_13 + v.y * m->_23 + v.z * m->_33 + m->_43;
 }
 
-// 0x00433930 (ret 0xc).  Draws every leaf point of a point tree in green.  With a motion
-// matrix, each point is drawn with its moved image and a line between them.
+// Draws every leaf point of a point tree in green. With a motion matrix each point
+// is drawn with where `motion` takes it, and a line joins the two.
 void CollisionObject::DrawPointTree(CollisionTreeNode* node, const Matrix4* xf,
                                     const Matrix4* motion)
 {
@@ -747,7 +656,7 @@ void CollisionObject::DrawPointTree(CollisionTreeNode* node, const Matrix4* xf,
     }
 }
 
-// v * M3x3 (no translation), like 0x0042a450.
+// v * m, without the translation.
 inline void DebugRotateVector(Vec3* out, Vec3 v, const Matrix4* m)
 {
     out->x = v.x * m->_11 + v.y * m->_21 + v.z * m->_31;
@@ -755,8 +664,9 @@ inline void DebugRotateVector(Vec3* out, Vec3 v, const Matrix4* m)
     out->z = v.x * m->_13 + v.y * m->_23 + v.z * m->_33;
 }
 
-// 0x00433be0 (ret 0xc).  For every triangle leaf: its corners as green markers, its edges
-// in blue, and a red line of length 0.1 from its centroid along its normal.
+// For every triangle leaf: its corners as green markers, its edges in blue, and a
+// red line of length 0.1 from its centroid along its normal.
+//! codegen: the line's tip reuses normal -> COLLISIONOBJECT.md#drawtreenormals
 void CollisionObject::DrawTreeNormals(CollisionTreeNode* node, const Vec3* verts,
                                       const Matrix4* xf)
 {
@@ -776,7 +686,7 @@ void CollisionObject::DrawTreeNormals(CollisionTreeNode* node, const Vec3* verts
         DebugTransformPoint(&corner1, corner1, xf);
         DebugTransformPoint(&corner2, corner2, xf);
         DebugTransformPoint(&center, center, xf);
-        normal = center + normal * 0.1f;   // retail reuses the normal's stack slot for the tip
+        normal = center + normal * 0.1f;   // the tip of the normal line
         DrawMarker(&corner0, 0.1f);
         DrawMarker(&corner1, 0.1f);
         DrawMarker(&corner2, 0.1f);
@@ -789,8 +699,8 @@ void CollisionObject::DrawTreeNormals(CollisionTreeNode* node, const Vec3* verts
     }
 }
 
-// 0x00434040 (ret 0xc).  Like DrawTree, for a point tree: at depth 0 a box node is drawn
-// red and a leaf point as a magenta marker.
+// Like DrawTree, for a point tree: at depth 0 a box node is drawn in red and a
+// leaf point as a magenta marker.
 void CollisionObject::DrawBoxTree(CollisionTreeNode* node, int depth, const Matrix4* xf)
 {
     if (depth == 0) {
@@ -813,15 +723,14 @@ void CollisionObject::DrawBoxTree(CollisionTreeNode* node, int depth, const Matr
     }
 }
 
-// Segment leaf view (polyline trees, volume < 0): the two end points.
+// A segment leaf of a polyline tree.
 struct CollisionTreeSegment {
     float marker;
-    Vec3 end[2];                   // +0x04, +0x10
+    Vec3 end[2];
 };
 
-// 0x004341b0 (ret 8).  Draws every leaf of a polyline (type 2) tree: a leaf holds a segment
-// (its two end points at +0x04 / +0x10), drawn as two magenta markers joined by a green line.
-// VC6 turns the second recursive call into the loop retail shows.
+// Draws every segment of a polyline tree as two magenta markers joined by a
+// green line.
 void CollisionObject::DrawSegmentTree(CollisionTreeNode* node, const Matrix4* xf)
 {
     if (node->volume >= 0.0f) {
@@ -840,10 +749,8 @@ void CollisionObject::DrawSegmentTree(CollisionTreeNode* node, const Matrix4* xf
     }
 }
 
-// The capsule's two end points (0x00434540).  Retail orders the x87 operands of the two
-// transforms differently: the start point's rows load x, y, z products as written (read
-// through reference locals), the far end's y and z rows are bracketed x + (y + z) and its
-// source comes in by pointer (with it by reference the x row's m->_11 loads after p1.x).
+// The capsule's end points in world space, for Render3D.
+//! codegen: reference locals -> COLLISIONOBJECT.md#render3d
 inline void DebugTransformCapsuleStart(Vec3* out, const Vec3& v, const Matrix4* m)
 {
     const float& x = v.x;
@@ -854,6 +761,7 @@ inline void DebugTransformCapsuleStart(Vec3* out, const Vec3& v, const Matrix4* 
     out->z = x * m->_13 + y * m->_23 + z * m->_33 + m->_43;
 }
 
+//! codegen: the source by pointer, y and z rows bracketed -> COLLISIONOBJECT.md#render3d
 inline void DebugTransformCapsuleEnd(Vec3* out, const Vec3* p, const Matrix4* m)
 {
     const Vec3& v = *p;
@@ -865,8 +773,8 @@ inline void DebugTransformCapsuleEnd(Vec3* out, const Vec3* p, const Matrix4* m)
     out->z = x * m->_13 + (y * m->_23 + z * m->_33) + m->_43;
 }
 
-// Normalise as slot 14 emits it: |v|^2 summed (y*y + x*x) + z*z, exactly 1.0f returns v,
-// and the result goes through the out-of-line constructor 0x00404e60 (CollisionVec3's).
+// v normalised; a unit vector comes back as it is.
+//! codegen: the sum order and CollisionVec3's constructor -> COLLISIONOBJECT.md#render3d
 inline CollisionVec3 DebugNormalized(const CollisionVec3& v)
 {
     float lengthSquared = v.z * v.z + (v.y * v.y + v.x * v.x);
@@ -876,26 +784,23 @@ inline CollisionVec3 DebugNormalized(const CollisionVec3& v)
     return CollisionVec3(v.x * inverseLength, v.y * inverseLength, v.z * inverseLength);
 }
 
-// Device behind GameObject::renderContext as slot 14 drives it; tier 3 stand-in, only the
-// slots used here.  The slot order and arguments match RenderTarget (src/reconstructed/
-// RenderTarget.h): 7 SetTextureStageState(0, D3DTSS_COLOROP, D3DTOP_DISABLE), 8
-// SetRenderState(D3DRENDERSTATE_ALPHABLENDENABLE, 0, 0) and 10 SetTextureBlend(D3DTBLEND_COPY, 0).
+// The render target behind renderContext, as far as Render3D uses it.
 class CollisionDebugDevice {
 public:
-    virtual void DeletingDestructor();  // ~RenderTarget's slot (deleting wrapper 0x004e8c80)
+    virtual void DeletingDestructor();
     virtual void BeginScene();
     virtual void EndScene();
     virtual void Blit();
     virtual void LockSurface();
     virtual void UnlockSurface();
     virtual void GetTextureStageState();
-    virtual void SetTextureStageState(int stage, int type, int value);   // +0x1c
-    virtual void SetRenderState(int state, int value, int force);  // +0x20
+    virtual void SetTextureStageState(int stage, int type, int value);
+    virtual void SetRenderState(int state, int value, int force);
     virtual void GetRenderState();
-    virtual void SetTextureBlend(int mode, int flag);              // +0x28
+    virtual void SetTextureBlend(int mode, int flag);
 };
 
-// 0x00434340 (ret 0xc).  DrawBoxTree for a polyline tree: at depth 0 a box node is drawn red
+// Like DrawBoxTree, for a polyline tree: at depth 0 a box node is drawn in red
 // and a segment leaf as in DrawSegmentTree.
 void CollisionObject::DrawSegmentTreeLevel(CollisionTreeNode* node, int depth, const Matrix4* xf)
 {
@@ -924,14 +829,11 @@ void CollisionObject::DrawSegmentTreeLevel(CollisionTreeNode* node, int depth, c
     }
 }
 
-// 0x00434540 (slot 14 of the GraphicsTest table, this = the GraphicsTest subobject): the
-// collision debug overlay.  debugDrawMode 0 draws nothing, 5 adds the translucent bounding
-// sphere; hulls and models draw their trees, a polyline its segment tree, a sphere a wire
-// sphere and a capsule its two end spheres joined by ten rings along the axis.
-// The capsule's end points go through DebugTransformCapsuleStart/End (see there); with one
-// shared transform for both ends retail's operand orders are out of reach (1054-1058).
-// The ring step is d / 10.0f: VC6 turns it into a multiply by the reciprocal constant
-// 0x005511cc, a separate pool entry from the literal 0.1f at 0x005507d0.
+// The collision debug overlay. debugDrawMode 0 draws nothing and 5 adds the
+// translucent bounding sphere. A hull or a model draws its trees, a static mesh
+// its polyline tree, a sphere a wire sphere, and a capsule its two end spheres
+// joined by ten rings along its axis.
+//! codegen: the ring step divides by 10.0f -> COLLISIONOBJECT.md#render3d
 int CollisionObject::Render3D()
 {
     ((CollisionDebugDevice*)renderContext)->SetRenderState(D3DRENDERSTATE_ALPHABLENDENABLE, 0, 0);
@@ -988,7 +890,8 @@ int CollisionObject::Render3D()
     return GameObject::Render3D();
 }
 
-// 0x00434970: debug-key handling for the collision-tree overlay, then the GameObject base.
+// The overlay's debug keys: 9 and 0 step the tree depth down and up, C cycles the
+// draw mode.
 int CollisionObject::OnControlPress(ControlEvent* a, InputButtonState* b)
 {
     if (TestInputEvent(DIK_9, 0, a, kModifierDebug)) {
@@ -1006,11 +909,12 @@ int CollisionObject::OnControlPress(ControlEvent* a, InputButtonState* b)
     return GameObject::OnControlPress(a, b);
 }
 
-// 0x00434a10: clears the hit state and (re)initialises the per-object query record that the
-// shape tests fill (allocated lazily at contactRecord; 0x2c bytes for hulls/models, 0x14 for meshes).
-int g_CollisionScratchHits;                      // 0x00579060 (cleared here, tier 3 meaning)
-void SetCollisionBoxResult(CollisionBoxResult* record);    // sets g_CollisionBoxResult
+// The first scratch entry the next StoreHitResult sums.
+int g_CollisionScratchHits;
+void SetCollisionBoxResult(CollisionBoxResult* record);
 
+// Clears the hit state and readies the contact record the shape tests fill. The
+// record is allocated on first use.
 void CollisionObject::ResetHitState()
 {
     hasContact = 0;
@@ -1051,12 +955,8 @@ void CollisionObject::ResetHitState()
     }
 }
 
-// 0x00434bb0: after a hull/model test, publishes the hit point (record contact) and the summed,
-// normalised scratch contact normals from this test's scratch entries.
-// Inline normalise as retail emits it: lengths of exactly 1.0f skip the reciprocal square root.
-// The components are read into scalars y, x, z (retail's load order) and the square sum is
-// z*z + (x*x + y*y), which gives retail's x, y, z multiply order; the plain
-// v.x*v.x + v.y*v.y + v.z*v.z loads z, y, x.
+// v normalised; a unit vector comes back as it is.
+//! codegen: y, x and z read first, and the bracketed sum -> COLLISIONOBJECT.md#storehitresult
 static inline Vec3 ContactNormalized(const Vec3& v)
 {
     float y = v.y, x = v.x, z = v.z;
@@ -1067,6 +967,10 @@ static inline Vec3 ContactNormalized(const Vec3& v)
     return Vec3(inverseLength * v.x, inverseLength * v.y, inverseLength * v.z);
 }
 
+// After a hull or model test: sets hitPoint from the contact record, and sets
+// hitNormal and the record's normal to the normalised sum of the scratch normals
+// this test added.
+//! codegen: the sum through Vec3's += -> COLLISIONOBJECT.md#storehitresult
 void CollisionObject::StoreHitResult()
 {
     if ((unsigned int)shapeType > 1)
@@ -1075,7 +979,6 @@ void CollisionObject::StoreHitResult()
     hitPoint = record->contact;
     Vec3* sum = (Vec3*)&record->contactNormal;
     *sum = Vec3(0.0f, 0.0f, 0.0f);
-    // Vec3::operator+= gives retail's p.x + sum.x, p.y + sum.y but sum.z + p.z
     for (int i = g_CollisionScratchHits; i < g_CollisionScratchCount; i++) {
         *sum += *(Vec3*)&g_CollisionScratchPoints[i];
     }
@@ -1085,8 +988,9 @@ void CollisionObject::StoreHitResult()
     g_CollisionScratchHits = g_CollisionScratchCount;
 }
 
-// Like StoreHitResult for the record only: normalises the summed scratch normals into
-// the record, then pushes the record's contact offset out along its own direction by 0.075.
+// Like StoreHitResult for the record only: normalises the summed scratch normals
+// into the record, then pushes the record's contact offset out along its own
+// direction by 0.075.
 void CollisionObject::StoreHitNormal()
 {
     if ((unsigned int)shapeType > 1)
@@ -1108,39 +1012,29 @@ void CollisionObject::StoreHitNormal()
     offset->z += push.z;
 }
 
-// ==============================================================================================
-// Section: small helpers
-// ==============================================================================================
-// Vec3 with an inline constructor (retail builds the result with the arguments evaluated
-// z, y, x and stored x, y, z, so the values stay on the x87 stack until the stores).
+// A vector with an inline constructor, for the minimum and maximum below.
+//! codegen: the inline constructor -> COLLISIONOBJECT.md#collisionvec3min
 struct CollisionInlineVec3 {
     float x, y, z;
     CollisionInlineVec3(float x_, float y_, float z_) : x(x_), y(y_), z(z_) {}
 };
 
-// 0x00435610 (cdecl, returns the vector through the hidden first argument): componentwise
-// minimum of a and b.  Called from the bounds code at 0x00435499 (inside SetTransform) with
-// the result fed to the Vec3 operator+.
-// owner: bracket only.  This pair stays before its caller UpdateModelBounds (0x00434eb0),
-// which needs their declarations.
+// Componentwise minimum.
+//! order: before UpdateModelBounds, which needs the declaration -> ORIGINAL_UNITS.md#definition-order
 CollisionInlineVec3 CollisionVec3Min(const CollisionVec3& a, const CollisionVec3& b)
 {
     return CollisionInlineVec3(a.x < b.x ? a.x : b.x, a.y < b.y ? a.y : b.y, a.z < b.z ? a.z : b.z);
 }
 
-// Componentwise maximum (retail's test ah,0x41 form is `a > b`).
-// owner: bracket only.
+// Componentwise maximum.
+//! order: before UpdateModelBounds, which needs the declaration -> ORIGINAL_UNITS.md#definition-order
 CollisionInlineVec3 CollisionVec3Max(const CollisionVec3& a, const CollisionVec3& b)
 {
     return CollisionInlineVec3(a.x > b.x ? a.x : b.x, a.y > b.y ? a.y : b.y, a.z > b.z ? a.z : b.z);
 }
 
-// ==============================================================================================
-// Section: transforms and the segment query (0x00434eb0, 0x00435830, 0x00439820)
-// ==============================================================================================
-// In-place rigid inverse as 0x00434eb0 and 0x00439820 expand it on a stack copy (transpose,
-// then the negated translation dot products in the order of CollisionInvertRigidRelFrame).
-// 0x0042e2b0 is the out-of-line copy that 0x00439820's model case calls (cdecl, one argument).
+// Inverts a rigid transform in place.
+//! codegen: InvertRigidTransform written inline -> COLLISIONOBJECT.md#inline-copies
 static inline void CollisionInvertRigidInPlace(Matrix4* m)
 {
     float t;
@@ -1156,8 +1050,7 @@ static inline void CollisionInvertRigidInPlace(Matrix4* m)
     m->_43 = p.z;
 }
 
-// Vector by value times the 3x3 block / the full transform (row-vector convention), as the
-// bounds code expands them; 0x0042a510 is the out-of-line copy of the point form.
+// v * m, without the translation, for the bounds refit.
 static inline void CollisionRotateInline(Vec3* out, Vec3 v, const Matrix4* m)
 {
     out->x = v.x * m->_11 + v.y * m->_21 + v.z * m->_31;
@@ -1165,15 +1058,12 @@ static inline void CollisionRotateInline(Vec3* out, Vec3 v, const Matrix4* m)
     out->z = v.x * m->_13 + v.y * m->_23 + v.z * m->_33;
 }
 
-// Refit the model bounds.  Every enabled element's box (tree root: center and
-// half extents) is rotated into the model frame; the half extents go axis by axis so the
-// projected extent is the sum of the absolute components.  The first element starts the
-// running min/max, the others extend it (CollisionVec3Min/Max out of line).  Retail expands the
-// Min argument's operator- but calls its Vec3 constructor (0x00404e60), and calls operator+
-// (0x00421cb0) for the Max argument: the inline budget runs out there.  The named `lo`, the
-// `continue`, the toModel pointer and the guarded do-while spend retail's budget
-// (VC6_INLINE_BUDGET).  Retail clears i before the loop guard, which a for loop gives, but a
-// for loop compiles its entry test as `cmp [ebx], 0` where retail loads the count.
+// Refits the model's bounds around its enabled elements, in the model's frame,
+// after keeping the old bounds in prevCenter and prevHalfExtents. Each element's
+// box is turned into the model frame axis by axis, so its extent is the sum of
+// the absolute components. The first element starts the running minimum and
+// maximum, and the others extend them.
+//! nonmatching -> COLLISIONOBJECT.md#updatemodelbounds
 void CollisionObject::UpdateModelBounds()
 {
     CollisionModelBody* model = (CollisionModelBody*)shape;
@@ -1220,10 +1110,8 @@ void CollisionObject::UpdateModelBounds()
     *(Vec3*)&model->halfExtents = (maxBound - minBound) * 0.5f;
 }
 
-// The hull case expands this product instead of calling CollisionMatrixMultiply.
-// Preserve the decoded addition order: flat sums allow VC6 to reassociate terms,
-// which changes finite results (a retained native control differs by one ULP).
-// Parentheses model the observed arithmetic, not recovered original source spelling.
+// out = b * a, as CollisionMatrixMultiply, for SetTransform's hull case.
+//! codegen: the bracketing is the addition order -> COLLISIONOBJECT.md#settransform
 static inline void CollisionMatrixMultiplyInline(Matrix4* out, const Matrix4* a, const Matrix4* b)
 {
     out->_11 = (a->_41 * b->_14) + ((b->_11 * a->_11) + ((b->_12 * a->_21) + (b->_13 * a->_31)));
@@ -1244,8 +1132,9 @@ static inline void CollisionMatrixMultiplyInline(Matrix4* out, const Matrix4* a,
     out->_44 = (b->_42 * a->_24) + ((b->_43 * a->_34) + ((b->_44 * a->_44) + (b->_41 * a->_14)));
 }
 
-// v * M + translation as the hull case of 0x00435830 expands it (the sum of the three
-// products first, then the translation).
+// v * m plus the translation, the products summed first, for SetTransform's hull
+// case.
+//! codegen: written out where the other cases call -> COLLISIONOBJECT.md#settransform
 static inline void CollisionTransformPointInline(Vec3* out, const Vec3& v, const Matrix4* m)
 {
     out->x = (v.x * m->_11 + v.y * m->_21 + v.z * m->_31) + m->_41;
@@ -1253,38 +1142,31 @@ static inline void CollisionTransformPointInline(Vec3* out, const Vec3& v, const
     out->z = (v.x * m->_13 + v.y * m->_23 + v.z * m->_33) + m->_43;
 }
 
-// Length of a vector as 0x00435830 expands it: the dot product is called out of line
-// (0x0040ae30) at both expanded sites; 0x00435ec0 (CollisionLength) is the mesh case's call.
+// Length of v; a unit vector skips the square root.
+//! codegen: written out around the dot product call -> COLLISIONOBJECT.md#settransform
 static inline float CollisionLengthInline(const Vec3& v)
 {
     float s = Vec3DotCall(&v, &v);
     return s == 1.0f ? 1.0f : FastSqrt(s);
 }
 
-// 0x00435830 (thiscall, ret 4): places the shape with the new body matrix m.
-//   hull:   the previous body matrix is kept, worldTransform = localTransform * m (inline
-//           product), motionTransform = prev * inverse(m); the bounding sphere is the tree
-//           root's box moved by the motion and transformed by the body matrix.
-//   model:  prevBodyTransform keeps the old matrix, motionTransform = old * inverse(m); every element
-//           gets its scene node's world matrix and the same three matrices; then the
-//           bounds are refitted (UpdateModelBounds) and the sphere comes from them.
-//   mesh:   the matrix is stored; the sphere is the tree root box.
-//   sphere: the sphere is the shape's own centre and radius through its transform.
+// Places the shape with the body transform m.
+//   hull:    the old body transform goes to prevBodyTransform, worldTransform is
+//            localTransform * m and motionTransform is prev * inverse(m). The
+//            bounding sphere is the tree's box moved by the motion and then by m.
+//   model:   the same for the model and, with the body transforms of their scene
+//            nodes, for every element; then the bounds are refitted and the
+//            sphere comes from them.
+//   mesh:    m is stored; the sphere is the tree's box.
+//   sphere:  the sphere's own centre and radius, through its transform.
 //   capsule: nothing.
-// Only the hull case expands the point transform; the other cases call 0x0042a510 (inline budget).
-// The hull case names the previous and current body matrices: retail keeps &prev in edx across
-// the product for the CollisionRelativeTransform argument and spills &body (163 -> 902).
-// Model loop (about 25 forms): retail holds model in ebx at the loop head (copied in the latch,
-// so the empty-loop exit needs no copy).  Reading model->elements into a block-local first
-// gives the ebx base and the stack-kept 0x198 offset but enters the loop with a jmp and copies
-// after it (863, d192; `e = model->elements; e += i` 882, d180); e++, char* or byte-offset
-// strides, while/do forms and named prev/body element pointers score lower.
+//! nonmatching -> COLLISIONOBJECT.md#settransform
 void CollisionObject::SetTransform(const Matrix4* m)
 {
     switch (shapeType) {
     case 0: {
         CollisionHullBody* hull = (CollisionHullBody*)shape;
-        CollisionVec3* boundCenter = &this->boundCenter;   // +0x40, the bounding-sphere centre
+        CollisionVec3* boundCenter = &this->boundCenter;
         Matrix4* prev = &hull->prevBodyTransform;
         Matrix4* body = &hull->bodyTransform;
         *prev = *body;
@@ -1346,16 +1228,15 @@ void CollisionObject::SetTransform(const Matrix4* m)
     }
 }
 
-// 0x00435ec0 (cdecl, owner: CollisionObject.cpp bracket): vector length; returns 1.0f without a square root when |v|^2 == 1.
+// Length of v; a unit vector skips the square root.
+//! codegen: the squares written out -> COLLISIONOBJECT.md#collisionlength
 float CollisionLength(const CollisionVec3* v)
 {
-    // Written out rather than CollisionDot(*v, *v): the inline form schedules z*z first.
     float s = (v->x * v->x + v->y * v->y) + v->z * v->z;
     return s == 1.0f ? 1.0f : FastSqrt(s);
 }
 
-// Takes the body transform from the payload's scene node
-// (GetMatrixIn = 0x004fca80).
+// SetTransform with the body transform of the shape's scene node.
 void CollisionObject::SyncTransformFromNode()
 {
     Matrix4 m;
@@ -1385,9 +1266,9 @@ void CollisionObject::UpdatePlacement()
         UpdateQuadtreeCell();
 }
 
-// UpdatePlacement twice. SetTransform moves the current body
-// transform into the previous one, so the second pass leaves no motion
-// between them (callers use it after teleporting a body).
+// UpdatePlacement twice. SetTransform moves the current body transform into the
+// previous one, so the second pass leaves no motion between them (callers use it
+// after teleporting a body).
 void CollisionObject::SnapPlacement()
 {
     UpdatePlacement();
@@ -1438,7 +1319,7 @@ void CollisionObject::UpdateQuadtreeCell()
     }
 }
 
-// r = d * M (upper 3x3), fully unrolled.
+// r = d * m for the 3x3 blocks.
 inline void CollisionMul3x3(float r[3][3], const float d[3][3], const Matrix4& m)
 {
     r[0][0] = d[0][0] * m.m[0][0] + d[0][1] * m.m[1][0] + d[0][2] * m.m[2][0];
@@ -1452,18 +1333,10 @@ inline void CollisionMul3x3(float r[3][3], const float d[3][3], const Matrix4& m
     r[2][2] = d[2][0] * m.m[0][2] + d[2][1] * m.m[1][2] + d[2][2] * m.m[2][2];
 }
 
-// World-space axis-aligned bounds of this object's local box (Arvo transformed
-// AABB): center' = center * M + T, extent_j = sum_i |M[i][j]| * half_i, output min = center'
-// - extent and max = center' + extent.  The box and matrix come from the shape payload:
-// hull (0): +0x48 and bounds object +0x188; model (1): +0x88 with center/half at +0x18/+0x24;
-// mesh (2): +0x08 with bounds object +0x04.  For any other shape type retail falls through
-// with uninitialised locals; that is reproduced (locals left unset).
-// Retail forms diag(half) as a 3x3 with its zeros as stack temporaries and multiplies it
-// by M fully unrolled.  The center is one sum per component written x, y, z, translation
-// (CollisionTransformPoint); VC6 emits the z product first.  Accumulating it one term per
-// statement gives the same products but schedules the diagonal's zero stores and the pop
-// edi/esi pair elsewhere (727).  Element-wise diagonal stores trade two of the zero
-// temporaries' stack slots (798/804); Vec3 row assignments give retail's slots.
+// The world box around this object's box (Arvo's transformed box): the centre is
+// moved by m, and each half extent of the result is the sum of the box's half
+// extents times the absolute matrix entries.
+//! retail-quirk: other shape types leave c, h and m unset -> COLLISIONOBJECT.md#getworldbounds
 void CollisionObject::GetWorldBounds(CollisionVec3* outMin, CollisionVec3* outMax)
 {
     Matrix4 m;
@@ -1492,8 +1365,7 @@ void CollisionObject::GetWorldBounds(CollisionVec3* outMin, CollisionVec3* outMa
         break;
     }
     }
-    // diag(half), each row assigned from a Math3D Vec3 temporary (in a helper VC6 emits
-    // a longer body).
+    // diag(half), a row at a time
     float hm[3][3];
     Vec3* rows = reinterpret_cast<Vec3*>(hm);
     rows[0] = Vec3(h->x, 0.0f, 0.0f);
@@ -1513,11 +1385,11 @@ void CollisionObject::GetWorldBounds(CollisionVec3* outMin, CollisionVec3* outMa
     outMax->z = center.z + ez;
 }
 
-// Can this object collide with `other`, and if so run the shape test.
-// Filter logic (decoded): other must be a different object with +0x70 set and bit 0 of the
-// byte at +0x31; then each side's list (ptr array +0x78, count +0x7c, mode +0x74) is
-// consulted: a listed partner is rejected when mode == 1, an unlisted partner is rejected
-// when mode == 0.  The survivor dispatches on this->shapeType to 0x438b90/0x438c10/0x438c90.
+// Runs the shape test against `other` if the two may collide. `other` must be
+// another object, collidable and enabled, and each side's ignore list must let
+// the other through: with ignoreListMode 1 the list names the objects to ignore,
+// with 0 the only objects to collide with.
+//! codegen: a found flag, and the list read inside the loop -> COLLISIONOBJECT.md#testagainst
 int CollisionObject::TestAgainst(CollisionObject* other)
 {
     if (other == this)
@@ -1527,8 +1399,6 @@ int CollisionObject::TestAgainst(CollisionObject* other)
     if ((other->isEnabled) == 0)
         return 0;
 
-    // The partner list is re-read inside the loop (retail loads +0x78 after the count
-    // test), and a found flag rather than an index test decides the mode check.
     if (ignoreCount > 0) {
         int found = 0;
         for (int i = 0; i < ignoreCount; i++) {
@@ -1571,18 +1441,7 @@ int CollisionObject::TestAgainst(CollisionObject* other)
     return 0;
 }
 
-// ==============================================================================================
-// Section: CollisionShapeTests
-// ==============================================================================================
-// CollisionShapeTests.cpp -- narrow-phase shape tests between CollisionObject payloads.
-//
-// Translation-unit ownership is PROVISIONAL (tier 3): the file split is chosen for
-// readability.  Retail has no source string in 0x00436100-0x004389b0 (nearest __FILE__ is
-// CollisionPoint.cpp at 0x0043a346), so these functions may belong to
-// CollisionObject.cpp, CollisionCharacter.cpp or a separate shape-test unit.
-
-// 0x00436500 (cdecl, void): out = b * a in the row-vector convention, i.e.
-// out[i][j] = sum_k b[i][k] * a[k][j].  Operand naming is tier 3.
+// out = b * a for row vectors: out[i][j] is the sum of b[i][k] * a[k][j].
 void CollisionMatrixMultiply(Matrix4* out, const Matrix4* a, const Matrix4* b)
 {
     out->m[0][0] = b->m[0][0] * a->m[0][0] + b->m[0][1] * a->m[1][0] +
@@ -1620,14 +1479,12 @@ void CollisionMatrixMultiply(Matrix4* out, const Matrix4* a, const Matrix4* b)
 }
 
 // ---------------------------------------------------------------------------
-// Hull vs hull.  Both call the oriented-box test 0x00428950, which leaves contact points in
-// the global scratch list (g_CollisionScratchPoints[0 .. g_CollisionScratchCount)) and a hit
-// count in query->contactCount, then bring the results back into world space.
+// Hull tests. TreeTreeQuery leaves its contact points in g_CollisionScratchPoints
+// and counts its hits in the query's contactCount; the tests then bring the
+// results back into world space.
 // ---------------------------------------------------------------------------
 
-// Inline forms of the out-of-line helpers 0x0042a4b0 (M3x3 * v), 0x0042a450 (v * M3x3) and
-// 0x0042a510 (v * M + T),
-// written as BoundingBoxTreeQuery.cpp writes them; the hull tests expand them in place.
+// m * v, v * m and v * m plus the translation, for row-vector matrices.
 inline void CollisionRotateRowsTo(CollisionVec3* out, CollisionVec3 v, const Matrix4* m)
 {
     out->x = v.x * m->m[0][0] + v.y * m->m[0][1] + v.z * m->m[0][2];
@@ -1649,8 +1506,8 @@ inline void CollisionTransformPointTo(CollisionVec3* out, CollisionVec3 v, const
     out->z = v.x * m->m[0][2] + v.y * m->m[1][2] + v.z * m->m[2][2] + m->m[3][2];
 }
 
-// v * s with the three products computed before the result is filled; VC6 then spills the
-// z product and stores x and y after it, as retail does (docs/VC6_OPERAND_ORDER.md 1.3).
+// v * s, the three products made before the result is filled.
+//! codegen: the products before the stores -> COLLISIONOBJECT.md#hullvshull
 inline CollisionVec3 CollisionScaledProducts(const CollisionVec3& v, float s)
 {
     float x = v.x * s;
@@ -1663,18 +1520,11 @@ inline CollisionVec3 CollisionScaledProducts(const CollisionVec3& v, float s)
     return r;
 }
 
-// Hull A vs hull B, non-swept.  Forwards to HullVsHullSwept when a->swept is
-// set.  The query vectors and the scratch points are first rotated into B's frame, the
-// box test runs with mode 2, and on a hit the contact point is averaged over contactCount
-// and transformed back; the vectors/points are always rotated back afterwards.
-// Strict exact (962/962).  All three forward rotations are the one inline helper reading
-// &b->worldTransform directly; what decides the product orders (retail z, y, x for the two
-// query vectors and x, z, y in the scratch loop) is the named copy of the contact normal:
-// passing `q->contactNormal` straight to the by-value parameter sums the x row x, z, y
-// (436/962), and a written-out rotation through an `xf` pointer with a grouped loop helper
-// stopped at 936 (stores through edi instead of retail's ebx, loop x and z products
-// swapped).  With the copy named, VC6 keeps &q->contactNormal in ebx and starts the copy
-// before the first rotation's stores, as retail does.
+// Hull a against hull b; a swept hull goes to HullVsHullSwept. The query vectors
+// and the scratch points are turned into b's frame and the box test runs; a hit's
+// contact point is averaged over contactCount and moved back. The vectors and the
+// points always go back.
+//! codegen: the named copy of the contact normal -> COLLISIONOBJECT.md#hullvshull
 int CollisionObject::HullVsHull(CollisionHullBody* a, CollisionHullBody* b, CollisionSweepQuery* q)
 {
     if (a->swept)
@@ -1708,7 +1558,7 @@ int CollisionObject::HullVsHull(CollisionHullBody* a, CollisionHullBody* b, Coll
     return hit;
 }
 
-// Negation and scaling through the out-of-line constructor 0x00404e60, as retail calls it.
+// -v and v * s, through CollisionVec3's constructor.
 inline CollisionVec3 operator-(const CollisionVec3& v)
 {
     return CollisionVec3(-v.x, -v.y, -v.z);
@@ -1719,10 +1569,8 @@ inline CollisionVec3 CollisionScaled(const CollisionVec3& v, float s)
     return CollisionVec3(v.x * s, v.y * s, v.z * s);
 }
 
-// M3x3 * -v in place; the negated components stay on the x87 stack (no constructor call).
-// The first two terms of each row are grouped as CollisionInvertRigid groups its
-// translation terms.  The grouping does not change the x87 code, but HullVsHullSwept needs it
-// to place the contactCount store as retail does (see there).
+// m * -v, in place.
+//! codegen: grouped rows, for HullVsHullSwept -> COLLISIONOBJECT.md#hullvshullswept
 inline void CollisionRotateRowsNegated(CollisionVec3* v, const Matrix4* m)
 {
     float x = -v->x;
@@ -1733,26 +1581,12 @@ inline void CollisionRotateRowsNegated(CollisionVec3* v, const Matrix4* m)
     v->z = (z * m->m[2][2] + y * m->m[2][1]) + x * m->m[2][0];
 }
 
-// Swept hull test (a is the moving hull).  The stale scratch points are rotated
-// by a's matrix, the query vectors are negated and rotated into a's frame, the relative
-// frame of b over a's two history matrices is built with 0x00432260 into b+0x148, and the
-// box test runs with b as the first shape.  On a hit the contact is averaged and moved by
-// a's matrix; the query vectors and scratch points are always rotated back.
-// Near miss (844/852, same size, frame 0x18 and registers as retail).  As in HullVsHull the
-// rotations' product orders follow whether they read the matrix through xf or directly.
-// contactCount is cleared before the relative-frame call.  VC6 then puts the store between
-// the call's pushes and the call, as retail does, but only with the grouped rows in
-// CollisionRotateRowsNegated.  Without the grouping the same statement is hoisted above the
-// push setup (805), and clearing it after the call gives 809.  A (float) cast or outer
-// parentheses on each row also give 844; the grouping is used because the inverse helpers
-// in this file are written that way.  The grouping only helps on both helper uses (rows on
-// one use only, 825).  Left (2 instructions): retail stores zero.z after the first rotation's
-// x-row faddp, the candidate one instruction before it.  Inert at 844: all six orders of the
-// zero member stores at four positions, chained `zero.x = zero.y = zero.z = 0.0f`, a Vec3 temporary
-// or constructor, double/int/(float) zero literals, a pointer to q->contact, the xf local
-// removed or not const, reference parameters or swapped parameter order for the helper,
-// per-row grouping/cast combinations (64 for both uses, 64 for the first use only).
-// Dead probe stores after xf, either rotation, the call or contactCount (k = 1..10) never align.
+// Swept hull test; a is the moving hull. The scratch points left from the last
+// test are turned by a's transform, the query vectors are negated and turned into
+// a's frame, b's frame relative to a's current and previous body transforms goes
+// into b's relativeFrame, and the box test runs with b first. A hit's contact is
+// averaged and moved by a's transform; the vectors and the points always go back.
+//! nonmatching -> COLLISIONOBJECT.md#hullvshullswept
 int CollisionObject::HullVsHullSwept(CollisionHullBody* a, CollisionHullBody* b, CollisionSweepQuery* q)
 {
     for (int i = 0; i < g_CollisionScratchCount; i++)
@@ -1789,9 +1623,8 @@ int CollisionObject::HullVsHullSwept(CollisionHullBody* a, CollisionHullBody* b,
     return hit;
 }
 
-// The 4x4 product of MatrixMultiply (0x0042a1a0) expanded inline with its by-value
-// operands (same text as the out-of-line body; *out = b * a in the row-vector convention).
-// HullVsModel (0x00436e50) inlines it; the operand aliasing the output is copied first.
+// MatrixMultiply written out, with its operands by value: *out = b * a.
+//! codegen: written out where the other tests call -> COLLISIONOBJECT.md#hullvsmodel
 static inline void MatrixMultiplyInline(Matrix4* out, Matrix4 a, Matrix4 b)
 {
     out->_11 = a._11 * b._11 + a._21 * b._12 + a._31 * b._13 + a._41 * b._14;
@@ -1812,27 +1645,11 @@ static inline void MatrixMultiplyInline(Matrix4* out, Matrix4 a, Matrix4 b)
     out->_44 = a._14 * b._41 + a._24 * b._42 + a._34 * b._43 + a._44 * b._44;
 }
 
-// Hull A vs model B, non-swept.  Forwards to HullVsModelSwept when a->swept
-// is set.  rel = b+0x88 * inverse(a+0xc8) (inlined 4x4 product in retail), broad phase on the
-// box bounds, then each enabled element of b gets the same rotate-into-frame / box test /
-// average / rotate-back sequence as HullVsHull, using the out-of-line vector helpers
-// (0x0042a4b0 in, 0x0042a510 contact back, 0x0042a450 vectors back, 0x0043c890 divide,
-// 0x00428060 accumulate).  The element-node position call 0x004fc9a0 stores to a dead local.
-// Scheduling probe (2026-11-14, scratch only): the candidate differs from retail in 11
-// instruction positions, all in where the integer call set-up of SweptBoxOverlap is
-// interleaved with the last x87 terms of the product (retail starts it six x87
-// instructions later).  k stores of distinct constants to an external int array, placed
-// after `int hit = 0;`, move that interleave step by step and k = 80 gives the k = 0
-// pattern again; k = 74..78 give retail's F/int/push pattern for the 70 instructions before
-// the call (those counts also grow the frame, so the function is not exact).  `x++` and
-// `x = y * z` on the array count about three each; stores before `if (a->swept)` do nothing.
-// So the interleave depends on how many instructions the block holds before the tail,
-// modulo 80, and retail's block behaves as if it held two to six fewer than this source
-// produces before scheduling.  No source form with fewer was found: hit = 0 or the tree
-// read at every other position (11..22), three swap temporaries or a swap helper (26/237),
-// float or constructor translation temporaries (241/15), the inverse written out in the
-// body (486), the product taking references or a pointer (218..384), a named inverse
-// (233/303), a wrapper inline for both steps (521), block scopes (11), /Zd /Z7 /Zi (same).
+// Hull a against model b; a swept hull goes to HullVsModelSwept. b's body
+// transform is expressed in a's frame, the bounding boxes are tested, and each
+// enabled element of b gets the same steps as in HullVsHull. The contact is the
+// mean of the hits.
+//! nonmatching -> COLLISIONOBJECT.md#hullvsmodel
 int CollisionObject::HullVsModel(CollisionHullBody* a, CollisionModelBody* b, CollisionSweepQuery* q)
 {
     if (a->swept)
@@ -1849,11 +1666,11 @@ int CollisionObject::HullVsModel(CollisionHullBody* a, CollisionModelBody* b, Co
         Vec3 sum = Vec3(0.0f, 0.0f, 0.0f);
         CollisionVec3 nodePos;
         int count = 0;
-        // Retail makes this call (0x004fc9a0); nodePos is never read.
+        // nodePos is not used.
         reinterpret_cast<SoultreeObject*>(a->sceneNode)->GetPositionIn(
             0, reinterpret_cast<Vec3*>(&nodePos));
         for (int i = 0; i < b->elementCount; i++) {
-            // Retail makes this call too, for each element; the result is not read.
+            // Nor is elementPos.
             CollisionVec3 elementPos;
             reinterpret_cast<SoultreeObject*>(b->elements[i].sceneNode)->GetPositionIn(
             0, reinterpret_cast<Vec3*>(&elementPos));
@@ -1892,23 +1709,20 @@ int CollisionObject::HullVsModel(CollisionHullBody* a, CollisionModelBody* b, Co
 }
 
 // ---------------------------------------------------------------------------
-// Model families.  A "model" is an array of hulls with shared bounds; the four functions
-// below share one skeleton: (optionally forward to the swept variant), move A's frame into
-// B's, reject with the broad-phase box test 0x00424730, then loop the enabled elements
-// and average the contact positions the element tests wrote to query->contact.
+// Model tests. A model is an array of hulls with shared bounds. The tests move
+// a's frame into b's, reject on the bounding boxes (SweptBoxOverlap), then test
+// the enabled elements and average the contact points they leave in the query.
 // ---------------------------------------------------------------------------
 
-// The query's contact position as a Math3D Vec3 (inline constructor and operators; the
-// model tests below accumulate and average it with them).
+// The query's contact point as a Vec3, for the model tests' sums.
 static inline Vec3& QueryContact(CollisionSweepQuery* q)
 {
     return *(Vec3*)&q->contact;
 }
 
-// Swept hull A vs model B.  rel = inverse(a+0xc8) * b+0x88, broad phase between
-// a's box bounds (a+0x188) and the model bounds, then every enabled element of b is tested
-// with HullVsHullSwept(a, element, q) and the contacts are averaged into q->contact.
-// The call to 0x004fc9a0 (node position, result stored to a dead local) is kept as decoded.
+// Swept hull a against model b: the bounding boxes first, then every enabled
+// element of b with HullVsHullSwept. The contact is the mean of the hits.
+//! nonmatching -> COLLISIONOBJECT.md#hullvsmodelswept
 int CollisionObject::HullVsModelSwept(CollisionHullBody* a, CollisionModelBody* b, CollisionSweepQuery* q)
 {
     int hit = 0;
@@ -1922,7 +1736,7 @@ int CollisionObject::HullVsModelSwept(CollisionHullBody* a, CollisionModelBody* 
         sum = Vec3(0.0f, 0.0f, 0.0f);
         CollisionVec3 nodePos;
         int count = 0;
-        // Retail makes this call (0x004fc9a0); nodePos is never read.
+        // nodePos is not used.
         reinterpret_cast<SoultreeObject*>(a->sceneNode)->GetPositionIn(
             0, reinterpret_cast<Vec3*>(&nodePos));
         for (int i = 0; i < b->elementCount; i++) {
@@ -1948,9 +1762,9 @@ int CollisionObject::HullVsModelSwept(CollisionHullBody* a, CollisionModelBody* 
     return 0;
 }
 
-// Hull vs sphere.  The sphere center is scaled by sphere->centerScale and moved
-// to world space by the sphere's own matrix (+0x1c); the effective radius is
-// radiusScale * radius.  The contact generator 0x00429570 does the rest.
+// Hull against sphere. The sphere's centre is scaled by centerScale and moved by
+// its transform and its radius is scaled by radiusScale; SphereTreeQuery does the
+// rest.
 int CollisionObject::HullVsSphere(CollisionHullBody* hull, CollisionSphereShape* sphere)
 {
     CollisionVec3 localCenter = sphere->center * sphere->centerScale;
@@ -1965,9 +1779,9 @@ int CollisionObject::HullVsSphere(CollisionHullBody* hull, CollisionSphereShape*
         reinterpret_cast<QueryTreeNode*>(hull->pointTree), &hull->worldTransform, 0);
 }
 
-// Hull vs capsule.  Both capsule endpoints are scaled by capsule->endpointScale and
-// moved to world space by the capsule matrix (+0x28); effective radius is
-// radiusScale * radius.  The contact generator 0x00429890 does the rest.
+// Hull against capsule. Both end points are scaled by endpointScale and moved by
+// the capsule's transform and its radius is scaled by radiusScale;
+// CapsuleTreeQueryWithVertices does the rest.
 int CollisionObject::HullVsCapsule(CollisionHullBody* hull, CollisionCapsuleShape* capsule)
 {
     CollisionVec3 ends[2];
@@ -1989,16 +1803,10 @@ int CollisionObject::HullVsCapsule(CollisionHullBody* hull, CollisionCapsuleShap
         reinterpret_cast<Vec3*>(hull->vertices));
 }
 
-// Model vs hull.  Forwards to ModelVsHullSwept when model->swept is set;
-// otherwise rel = inverse(model+0x88) * hull+0x48 and each enabled element is tested
-// against the hull with the box-box test 0x00436720; the contact is the mean of the hits.
-// Session 19 (712 of 716 kept, push scheduling of `add eax,4` only): a tree local before
-// the call, `(const Vec3*)` casts and an int overlap local give 712; the tree local at the
-// top of the function 144.  2026-11-28, also 712: all 256 cast spellings of the
-// SweptBoxOverlap arguments, hit/rel declaration orders, rel copy-initialised or assigned
-// and then inverted in place; worse: the element count read at the top 82, hit declared
-// late 204.  The four collision near misses (0x00437c20, 0x00438280, 0x004376f0,
-// 0x00432260) are each one scheduled instruction and do not share a cause.
+// Model a against hull b; a swept model goes to ModelVsHullSwept. Each enabled
+// element is tested against the hull with HullVsHull, and the contact is the
+// mean of the hits.
+//! nonmatching -> COLLISIONOBJECT.md#modelvshull
 int CollisionObject::ModelVsHull(CollisionModelBody* a, CollisionHullBody* b, CollisionSweepQuery* q)
 {
     if (a->swept)
@@ -2031,21 +1839,16 @@ int CollisionObject::ModelVsHull(CollisionModelBody* a, CollisionHullBody* b, Co
             mean.y = sum.y * invCount;
             mean.z = sum.z * invCount;
             QueryContact(q) = mean;
-            // Retail scales x as fld st(0); fmul sum.x and y/z component
-            // first: invCount assigned inside the x product gives that order
-            // (sum * (1.0f / count), a Vec3 ctor, member operators and a
-            // by-value helper all scale x component first).  The copy
-            // registers (retail eax/ecx/edx) still differ.
         }
         return hit;
     }
     return 0;
 }
 
-// Swept model vs hull.  Like ModelVsHull, but the relative frame uses the hull's
-// +0xc8 matrix, a copy of the model box (centre, half extents) is grown in place by
-// 0x004290d0 and cached in the model at +0x108/+0x114, and each enabled element is tested
-// with the swept hull test 0x00436af0.
+// Swept model a against hull b: like ModelVsHull, but against the hull's body
+// transform, with the model's box first grown to cover its motion and kept in
+// sweptCenter and sweptHalfExtents, and with HullVsHullSwept for the elements.
+//! nonmatching -> COLLISIONOBJECT.md#modelvshullswept
 int CollisionObject::ModelVsHullSwept(CollisionModelBody* a, CollisionHullBody* b, CollisionSweepQuery* q)
 {
     int hit = 0;
@@ -2088,9 +1891,10 @@ int CollisionObject::ModelVsHullSwept(CollisionModelBody* a, CollisionHullBody* 
     return 0;
 }
 
-// Model vs model.  Forwards to ModelVsModelSwept when a->swept; otherwise
-// rel = inverse(a+0x88) * b+0x88, broad phase on the two model bounds, then every element
-// of b is tested against the whole model a with ModelVsHull.
+// Model a against model b; a swept model goes to ModelVsModelSwept. After the
+// bounding boxes, every element of b is tested against the whole of a with
+// ModelVsHull.
+//! nonmatching -> COLLISIONOBJECT.md#modelvsmodel
 int CollisionObject::ModelVsModel(CollisionModelBody* a, CollisionModelBody* b, CollisionSweepQuery* q)
 {
     if (a->swept)
@@ -2127,11 +1931,8 @@ int CollisionObject::ModelVsModel(CollisionModelBody* a, CollisionModelBody* b, 
     return 0;
 }
 
-// 0x00438550: swept model vs model: as ModelVsModel with a's swept bounds (0x004290d0) and
-// ModelVsHullSwept per element of b, except that the result is the last element's contact
-// (copied out on each hit and back at the end), not the mean.
-// The rigid inverse as ModelVsModelSwept (0x00438550) expands it: the x translation term
-// pairs differ from CollisionInvertRigid, y follows CollisionInvertRigidRelFrame.
+// The rigid inverse for ModelVsModelSwept.
+//! codegen: its own translation term order -> COLLISIONOBJECT.md#modelvsmodelswept
 static inline void CollisionInvertRigidModel(Matrix4* out, const Matrix4* src)
 {
     *out = *src;
@@ -2147,6 +1948,11 @@ static inline void CollisionInvertRigidModel(Matrix4* out, const Matrix4* src)
     out->m[3][1] = p.y;
     out->m[3][2] = p.z;
 }
+
+// Swept model a against model b: as ModelVsModel, with a's swept bounds and
+// ModelVsHullSwept for each element of b. The contact is the last hit's, not the
+// mean.
+//! nonmatching -> COLLISIONOBJECT.md#modelvsmodelswept
 int CollisionObject::ModelVsModelSwept(CollisionModelBody* a, CollisionModelBody* b, CollisionSweepQuery* q)
 {
     int hit = 0;
@@ -2179,9 +1985,8 @@ int CollisionObject::ModelVsModelSwept(CollisionModelBody* a, CollisionModelBody
     return 0;
 }
 
-// Model vs sphere.  Same world-space sphere as HullVsSphere; the model's bounds
-// (+0x18/+0x24, frame +0x88) reject first (0x00425750), then each element hull is tested
-// with 0x00429570 until one reports a contact.
+// Model against sphere, the sphere as in HullVsSphere. The model's bounds are
+// tested first, then each element until one touches.
 int CollisionObject::ModelVsSphere(CollisionModelBody* model, CollisionSphereShape* sphere)
 {
     CollisionVec3 localCenter = sphere->center * sphere->centerScale;
@@ -2206,8 +2011,7 @@ int CollisionObject::ModelVsSphere(CollisionModelBody* model, CollisionSphereSha
     return 0;
 }
 
-// Model vs capsule; as ModelVsSphere with two endpoints (0x00425900 bounds
-// test, then 0x00429890 per element).
+// Model against capsule: as ModelVsSphere, with the capsule's two end points.
 int CollisionObject::ModelVsCapsule(CollisionModelBody* model, CollisionCapsuleShape* capsule)
 {
     CollisionVec3 ends[2];
@@ -2236,8 +2040,7 @@ int CollisionObject::ModelVsCapsule(CollisionModelBody* model, CollisionCapsuleS
     return 0;
 }
 
-// This is a hull; pick the test by the other object's shape type
-// (jump table 0x00438bf0: 0 hull, 1 model, 2 none, 3 capsule, 4 sphere).
+// This object is a hull: picks the test by the other object's shape type.
 int CollisionObject::TestHullAgainst(CollisionObject* other)
 {
     CollisionHullBody* mine = (CollisionHullBody*)shape;
@@ -2254,8 +2057,7 @@ int CollisionObject::TestHullAgainst(CollisionObject* other)
     return 0;
 }
 
-// This is a model (array of hulls); same dispatch shape as above
-// (jump table 0x00438c70).
+// This object is a model: picks the test by the other object's shape type.
 int CollisionObject::TestModelAgainst(CollisionObject* other)
 {
     CollisionModelBody* mine = (CollisionModelBody*)shape;
@@ -2272,8 +2074,8 @@ int CollisionObject::TestModelAgainst(CollisionObject* other)
     return 0;
 }
 
-// v * M3x3 written back through `out` from a by-value copy of v (retail copies the vector to
-// the stack before the three rows; the x row's terms are emitted x, y, z).
+// v * m, written back through out.
+//! codegen: v by value, the y and z rows from z -> COLLISIONOBJECT.md#testmeshagainst
 inline void CollisionRotateColsInPlace(CollisionVec3* out, CollisionVec3 v, const Matrix4* m)
 {
     out->x = v.x * m->m[0][0] + v.y * m->m[1][0] + v.z * m->m[2][0];
@@ -2281,11 +2083,10 @@ inline void CollisionRotateColsInPlace(CollisionVec3* out, CollisionVec3 v, cons
     out->z = v.z * m->m[2][2] + v.y * m->m[1][2] + v.x * m->m[0][2];
 }
 
-// This is a static mesh (type 2); test it against a hull (0) or a model (1).
-// The mesh's convex geometry (+4) and matrix (+8) go through the box test 0x00428950 with
-// mode 1; on a hit the result vec3 at globalResult+8 is rotated by the hull matrix (v * M).
-// For a model, 0x004392c0 rejects first and every enabled element is tested.  Retail forms
-// the element address before reading its enabled flag.
+// This object is a static mesh: tests it against a hull or a model with the box
+// test, and turns a hit's normal by the hull's transform. A model is first
+// checked on its bounds (TestMeshBounds), then element by element.
+//! codegen: the element pointer before the enabled test -> COLLISIONOBJECT.md#testmeshagainst
 int CollisionObject::TestMeshAgainst(CollisionObject* other)
 {
     CollisionMeshBody* mesh = (CollisionMeshBody*)shape;
@@ -2327,27 +2128,26 @@ int CollisionObject::TestMeshAgainst(CollisionObject* other)
 
 struct CollisionBoundingSphere;
 
-// Collision queries over the broad phase (0x00438e70).
-// Vegetation patch as 0x00438e70 sees a quadtree object whose objectTypeId is Vegetation's:
-// cell coordinates at +0x0c / +0x10 and thiscall accessors (tier 3 stand-in).
+// A vegetation patch, as QueryCollisions finds it in the quadtree.
 class CollisionVegetation : public QuadTreeObject {
 public:
     float GetRadius();
-    int GetObjectCount();                     // 0x00457080
-    CollisionObject* GetObject(int index);    // 0x004570a0 (ret 4)
+    int GetObjectCount();
+    CollisionObject* GetObject(int index);
     unsigned short cellX;
     unsigned short cellY;
     unsigned short cellZ;
 };
-struct CollisionVegetationGrid {   // object at *0x0059aebc (tier 3): a view of EcoSystem (g_EcoSystem)
+// The ecosystem, as QueryCollisions reads it.
+struct CollisionVegetationGrid {
     char field_0x00[0x5a8];
-    float cellSize;                // +0x5a8 world size of one vegetation cell
+    float cellSize;                // world size of a vegetation cell
 };
 
 int SphereContainsPointXZ(const CollisionBoundingSphere* sphere, const Vec3* p, float r);
 int BoundingSpheresOverlap(const CollisionBoundingSphere* a, const CollisionBoundingSphere* b);
 
-// The hit bookkeeping 0x00438e70 repeats after every successful TestAgainst(hitObject).
+// Records a hit on hitObject and calls both objects' hit callbacks.
 inline void CollisionObject::ReportHit()
 {
     hasContact = 1;
@@ -2360,11 +2160,12 @@ inline void CollisionObject::ReportHit()
         hitObject->onHitByCallback(hitObject, this);
 }
 
-// Tests this object against everything near it.  With the global collision
-// quadtree (and useBroadphase) the candidates are the quadtree objects overlapping the world
-// bounds: collision objects (bounding spheres first) and vegetation patches (their objects,
-// after an XZ circle test); without it every CollisionObject of the game-object tree.
-// Returns hasContact.
+// Tests this object against everything near it. With the collision quadtree
+// (and useBroadphase) the candidates are the quadtree objects overlapping the
+// world bounds: collision objects, bounding spheres first, and vegetation
+// patches, whose objects are tested after a circle test in XZ. Without it every
+// CollisionObject in the game-object tree is a candidate. Returns hasContact.
+//! retail-quirk: an unused GetRadius call, and Next's result cast twice -> COLLISIONOBJECT.md#querycollisions
 int CollisionObject::QueryCollisions()
 {
     if (!collisionEnabled) {
@@ -2390,7 +2191,7 @@ int CollisionObject::QueryCollisions()
                 Vec3 center;
                 center.x = vegetation->cellX * reinterpret_cast<CollisionVegetationGrid*>(g_EcoSystem)->cellSize;
                 center.z = vegetation->cellZ * reinterpret_cast<CollisionVegetationGrid*>(g_EcoSystem)->cellSize;
-                float radius = reinterpret_cast<Vegetation*>(vegetation)->GetRadius();   // unused: retail calls it and pops the result
+                float radius = reinterpret_cast<Vegetation*>(vegetation)->GetRadius();   // not used
                 if (SphereContainsPointXZ((CollisionBoundingSphere*)this, &center, reinterpret_cast<Vegetation*>(vegetation)->GetRadius())) {
                     for (int i = 0; i < reinterpret_cast<Vegetation*>(vegetation)->GetCollisionCount(); i++) {
                         hitObject = reinterpret_cast<Vegetation*>(vegetation)->GetCollisionObject(i);
@@ -2405,8 +2206,6 @@ int CollisionObject::QueryCollisions()
     } else {
         queryTouched = 1;
         GameObjectIterator* it = new(__FILE__, 0x7da) GameObjectIterator(g_TrackGame->childRoot, 1, "");
-        // Retail null-checks the CollisionObject* and then the GameObject* again (three tests
-        // per step), which is this round trip through the derived pointer type.
         GameObject* object;
         while ((object = (CollisionObject*)it->Next()) != 0) {
             hitObject = dynamic_cast<CollisionObject*>(object);
@@ -2423,9 +2222,8 @@ int CollisionObject::QueryCollisions()
     return hasContact;
 }
 
-// Bounds-only overlap of this object against `other` (used by TestMeshAgainst).
-// The second model case sets `boundsB` before it reads `other->shape`; reading the shape
-// first swaps ecx and eax for `other` and its shape type across the second switch.
+// Do the bounding boxes of this object and `other` overlap?
+//! codegen: the second model case sets boundsB before reading the shape -> COLLISIONOBJECT.md#testmeshbounds
 int CollisionObject::TestMeshBounds(CollisionObject* other)
 {
     CollisionBoxBounds modelBoundsA;
@@ -2522,30 +2320,23 @@ void CollisionObject::SetOwner(void* owner, int tag)
     ownerType = tag;
 }
 
-// 0x00439600 (532 bytes; cdecl, called from BikeAI.cpp 0x00416105, 0x00416a9c, 0x00416ccf),
-// strict exact.  The segment-parameter numerator and the distance go through a by-reference
-// inline dot whose body is grouped (x + y) + z: retail multiplies v.y*d.y and v.x*d.x before
-// v.z*d.z and consumes v.z in place.  The same grouping written inline in the expression
-// ((v.y*d.y + v.x*d.x) + v.z*d.z, with or without parenthesised products) keeps v.z alive on
-// the x87 stack and pops it after the divide (four bytes longer); the flat sum in any order,
-// CollisionDot and by-value helpers emit v.z*d.z first.  The denominator must stay written out
-// as (d.y*d.y + d.x*d.x) + d.z*d.z: the helper with d twice is 2 bytes shorter.
-// Dot product grouped (x + y) + z, by reference (see CapsuleTouchesObject below).
+// Dot product, by reference.
+//! codegen: grouped (x + y) + z -> COLLISIONOBJECT.md#capsuletouchesobject
 inline float CapsuleSegmentDot(const CollisionVec3& a, const CollisionVec3& b)
 {
     return (a.x * b.x + a.y * b.y) + a.z * b.z;
 }
 
-// Call views (see math/Math3D.h): the Vec3 constructor 0x00404e60 inside the expanded
-// operators of 0x00439820.
+// A Vec3 whose constructor is out of line.
+//! codegen: the segment query's arithmetic calls the constructor -> COLLISIONOBJECT.md#segmenttouchesobject
 struct CollisionVec3Call : Vec3 {
     CollisionVec3Call(float x_, float y_, float z_);
 };
 
-// 0x004394f0 (cdecl; ObjectPicker.cpp 0x004b0a46): whether a sphere (world centre, r, r*r)
-// touches an enabled object's triangles: a hull directly, a model after its bounds test,
-// element by element.  Shape 2 (and any other) reports no contact; retail keeps an empty
-// case 2 in the dispatch (the second `dec ecx`).
+// Does a sphere (world centre, radius and its square) touch an enabled object's
+// triangles? A hull is tested directly, a model on its bounds and then element by
+// element. Other shapes never touch.
+//! codegen: keep the empty case 2 -> COLLISIONOBJECT.md#spheretouchesobject
 int SphereTouchesObject(const CollisionVec3* center, float radius, float radiusSq, CollisionObject* object)
 {
     if (!(object->isEnabled))
@@ -2578,9 +2369,10 @@ int SphereTouchesObject(const CollisionVec3* center, float radius, float radiusS
     return 0;
 }
 
-// 0x00439600 (cdecl; BikeAI.cpp 0x00416105, 0x00416a9c, 0x00416ccf): the capsule version of
-// 0x004394f0.  The point of the segment closest to the object's bounding-sphere centre
-// (+0x40) must lie within radius + boundRadius before the hull / model tests run.
+// The capsule version of SphereTouchesObject. The point of the segment nearest
+// the object's bounding-sphere centre must lie within radius + boundRadius before
+// the hull or model tests run.
+//! codegen: the denominator written out -> COLLISIONOBJECT.md#capsuletouchesobject
 int CapsuleTouchesObject(CollisionVec3* ends, float radius, float radiusSq, CollisionObject* object)
 {
     if (object->isEnabled) {
@@ -2625,7 +2417,6 @@ int CapsuleTouchesObject(CollisionVec3* ends, float radius, float radiusSq, Coll
     return 0;
 }
 
-// Complete 0x00404e60 constructor behavior for this provisional call view.
 CollisionVec3Call::CollisionVec3Call(float x_, float y_, float z_)
 {
     x = x_;
@@ -2633,19 +2424,11 @@ CollisionVec3Call::CollisionVec3Call(float x_, float y_, float z_)
     z = z_;
 }
 
-// 0x00439820 (cdecl; the segment version of SphereTouchesObject 0x004394f0): the segment
-// ends[0]..ends[1] against the object.  Rejects when the closest point of the segment to
-// the bounding-sphere centre lies outside the sphere; otherwise runs the segment tree query
-// (0x00429e60) on the hull, or on every enabled element of the model after the model bounds
-// test (0x004253b0), with the hit record installed as the box result.  On a hit *outPoint
-// is the point at the hit fraction and *outNormal the record's normal rotated into world.
-// By-value views of the out-of-line Vec3 operators the pre-test calls (each result is a
-// compiler temporary): subtract 0x00421d00, add 0x00421cb0, dot 0x0040ae30, length 0x00435ec0.
+// Vec3 subtraction and addition, out of line.
 Vec3 SegmentSubtract(const Vec3& a, const Vec3& b);
 Vec3 SegmentAdd(const Vec3& a, const Vec3& b);
 
-// BoundingBoxTreeQuery.cpp entry points the segment query uses (bvh/BoundingBoxTreeQuery.h
-// declares them on its own node types; the tree pointer is opaque here).
+// From BoundingBoxTreeQuery.cpp.
 int SegmentBoxOverlap(const Vec3* center, const Vec3* halfExtents, Vec3 p0, Vec3 p1,
                       const Matrix4* m);
 
@@ -2662,10 +2445,8 @@ static inline Vec3 ScaleCtorCall(const Vec3& v, float s)
     return CollisionVec3Call(v.x * s, v.y * s, v.z * s);
 }
 
-// Distance from center to the closest point of the segment p[0]..p[1].  Retail's frame
-// (0xa8, each operator result in its own slot) comes from this helper being inlined.
-// Taking the const reference address retains each returned temporary through the
-// full expression while joining the existing pointer-view dot/length providers.
+// Distance from center to the nearest point of the segment p[0]..p[1].
+//! codegen: inline, each temporary bound to a reference -> COLLISIONOBJECT.md#segmenttouchesobject
 static inline float SegmentPointDistance(const Vec3* p, const Vec3& center)
 {
     Vec3 d = SegmentSubtract(p[1], p[0]);
@@ -2677,6 +2458,14 @@ static inline float SegmentPointDistance(const Vec3* p, const Vec3& center)
     Vec3 scaled = CollisionVec3Call(d.x * t, d.y * t, d.z * t);
     return CollisionLength(reinterpret_cast<const CollisionVec3*>(&static_cast<const Vec3&>(SegmentSubtract(center, SegmentAdd(scaled, p[0])))));
 }
+
+// The segment version of SphereTouchesObject: the segment ends[0]..ends[1]
+// against the object. The segment must pass within the bounding sphere; then the
+// segment tree query runs on the hull, or on each element of the model after the
+// model's bounds test, with a local hit record as the box result. On a hit
+// *outPoint is the point at the hit fraction and *outNormal the hit normal in
+// world space.
+//! nonmatching -> COLLISIONOBJECT.md#segmenttouchesobject
 int SegmentTouchesObject(const CollisionVec3* ends, CollisionObject* object, CollisionVec3* outPoint,
                          CollisionVec3* outNormal)
 {
@@ -2733,7 +2522,7 @@ int SegmentTouchesObject(const CollisionVec3* ends, CollisionObject* object, Col
                 }
                 return 0;
             }
-            case 2:   // retail tests it (the lone dec eax) and falls into the return 0
+            case 2:   // a static mesh: no test
                 return 0;
             }
         }
@@ -2741,16 +2530,13 @@ int SegmentTouchesObject(const CollisionVec3* ends, CollisionObject* object, Col
     return 0;
 }
 
-// 0x00439e00 (cdecl): installs the scratch result record the box tests write into
-// (g_CollisionBoxResult, 0x00579058, read by HullVsModel and friends).
-// owner: bracket only (between the 0x00439xxx shape tests and the __FILE__ xrefs of CollisionObject.cpp).
+// Installs the record the box tests write their result into.
 void SetCollisionBoxResult(CollisionBoxResult* result)
 {
     g_CollisionBoxResult = reinterpret_cast<QueryHit*>(result);
 }
 
-// 0x00439e10 (ret 8): reads the shape type from the stream and builds that payload
-// (0: hull 0x198 bytes, 1: model 0x120 bytes), then lets the matching loader fill it.
+// Reads the shape type from a .col stream, then a hull or model payload.
 void CollisionObject::ReadShape(void* node, CollisionFileStream* stream)
 {
     FreeShape();
@@ -2777,9 +2563,9 @@ void CollisionObject::ReadShape(void* node, CollisionFileStream* stream)
 void ReadTriangleMesh(BoxTreeNode** tree, TreeVec3** vertices, CollisionFileStream* stream);
 void ReadPointNode(BoxTreeNode** tree, CollisionFileStream* stream);
 
-// 0x00439ed0 (ret 8): reads one hull payload: the 3x4 local transform (the w column is set
-// to 0,0,0,1 here), the swept flag, then the triangle tree with its vertices and the point
-// tree, each behind a presence flag.
+// Reads one hull payload: the 3x4 local transform (the w column is set to
+// 0, 0, 0, 1 here), the swept flag, then the triangle tree with its vertices and
+// the point tree, each behind a presence flag.
 void CollisionObject::ReadHullShape(CollisionFileStream* stream, CollisionHullBody* hull)
 {
     stream->Read(&hull->localTransform.m[0][0], 4, 1);
@@ -2810,8 +2596,8 @@ void CollisionObject::ReadHullShape(CollisionFileStream* stream, CollisionHullBo
         ReadPointNode((BoxTreeNode**)&hull->pointTree, stream);
 }
 
-// 0x0043a050 (ret 0xc): reads a model payload.  The node's root (followed through +0x13c) is
-// expanded into a node list; each element record names its scene node by index into it.
+// Reads a model payload. Each element names its scene node by its index in the
+// list of the scene tree's nodes.
 void CollisionObject::ReadModelShape(void* nodeArg, CollisionFileStream* stream, CollisionModelBody* model)
 {
     CollisionSourceNode* node = (CollisionSourceNode*)nodeArg;

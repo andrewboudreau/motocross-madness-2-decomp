@@ -169,7 +169,7 @@ followed them; the mid-file includes in `D3DIMSoultreeMotnctrl.cpp`
 moved up for that reason. Each reorder left every function's bytes and
 relocations unchanged in the object (`percmp`: 0 differences). A few
 definitions stay before a caller that needs their declaration; each one
-has a comment saying so (`CollisionVec3Min`/`Max`, `VehVec3Equal`,
+has a comment or an `//! order` tag saying so (`CollisionVec3Min`/`Max`, `VehVec3Equal`,
 `InitFastSqrtTable`, `GuiProgressCallback`). Identical-code folds
 (`ConstraintMethodCollisionModel` slot 2, `Terrain::OnControlRelease`,
 `dirlist` `GetCount`, `Griddraw` `OnMaskCleared`, `Overlay::Tick`, three
