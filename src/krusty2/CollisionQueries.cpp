@@ -1,5 +1,6 @@
-// CollisionQueries.cpp -- overlap tests near CollisionPoint.cpp (0x0043a1e0-0x0043a330).
-// TU ownership is tier 3 (proximity to CollisionPoint.cpp's __FILE__ at 0x0043a346).
+// CollisionQueries.cpp
+//
+// The quick overlap tests on bounding spheres.
 #include "CollisionQueries.h"
 
 int SphereContainsPointXZ(const CollisionBoundingSphere* sphere, const Vec3* p, float r)
