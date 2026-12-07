@@ -1,24 +1,11 @@
-// MorphBastardModifier.h -- the reconstructed D:\aardvark\VC\krusty2\
-// MorphBastardModifier.cpp (literal __FILE__ at 0x0056df3c, xrefs
-// 0x004a3215..0x004a5447; code 0x004a3150..0x004a562b, after the debug
-// allocator's 0x004a3120 helper and before Motnctrl.cpp's first dynamic
-// initializer 0x004a5630).
+// MorphBastardModifier.h
 //
-// Confirmed (tier 1): RTTI .?AVMorphBastardModifier@@ (COL 0x0055d788),
-// MorphBastardModifier : D3DIMSoultreeModifier : GraphicsTest : GameObject :
-// BaseObject, all single non-virtual at mdisp 0; vtable 0x00555230 (28
-// slots). It overrides slot 0 (deleting destructor 0x004a3180) and slot 27
-// (0x004a4c60). The constructor 0x004a3150 (called from KrustyBike.cpp
-// 0x004910de after operator new(0x58)) and the destructor 0x004a31a0 write
-// the vptr. Member and method names are provisional (tier 3).
-//
-// What the code does (tier 3): 0x004a33b0 reads a parameter file
-// ("RiderMorph.mbf") of "MorphBastard %i" sections. Each morph object names a
-// node ("ObjectName") and targets ("MorphBastard %i Target %i") driven by a
-// controller node's rotation about one axis ("XAxis"/"YAxis"/"ZAxis" give
-// the target value); each target carries per-vertex deltas
-// ("... Deltas" rows: vertex index and x/y/z). Slot 27 copies the mesh it
-// is given once (0x004a5290) and blends the deltas into the copy.
+// The morph modifier bends a model's mesh with the rotation of its joints; the
+// bike gives its rider one, loaded from "RiderMorph.mbf". Each morph object is a
+// node of the model whose vertices follow controller nodes: for each controller
+// and axis the parameter file lists target angles, each with a set of vertex
+// deltas, and the modifier blends the deltas of the two targets around the
+// current angle into a copy of the mesh.
 #ifndef MORPH_BASTARD_MODIFIER_H
 #define MORPH_BASTARD_MODIFIER_H
 
@@ -52,44 +39,42 @@ inline void MorphBastardInvertRigid(Matrix4& m)
     m.m[3][2] = t.z;
 }
 
-// Tier 2 from the matrix call sites: morph models/controllers use complete
-// SoultreeObject node pointers, at offset zero.
-// Use the shared declaration reached through D3DIMSoultreeModifier.h; the
-// local name describes their role, not a distinct retail class.
+// The model's nodes, as the morph objects and their controllers use them.
 typedef SoultreeObject MorphBastardNode;
 
-// One delta set (0x14 bytes, sorted by value with qsort 0x4a3bb0).
+// One target: the controller angle it belongs to and its vertex deltas. A
+// channel keeps its targets sorted by angle.
 struct MorphBastardTarget {
-    float value;                      // controller value of the target
+    float value;                      // controller angle of the target
     int deltaCount;                   // delta count
-    int* vertexIndices;               // vertex indices (line 0xd9)
-    Vector3* deltas;                  // deltas (line 0xda)
-    float* lastWeights;               // last weight per delta (line 0xdb)
+    int* vertexIndices;               // the vertex each delta moves
+    Vector3* deltas;                  // deltas
+    float* lastWeights;               // last weight per delta
 };
 
-// One controller channel: a controller node and axis that
-// drives a list of targets of its morph object.
+// One channel: a controller node turning about one axis, and the targets it
+// drives on its morph object.
 struct MorphBastardChannel {
     int axis;                         // axis 0..2
     Matrix4 inverseRestMatrix;        // inverse rest matrix of the controller
     MorphBastardNode* controller;     // controller
-    int* targetNumbers;               // target numbers; [0] is -1
+    int* targetNumbers;               // target numbers; [0] is -1, the rest pose
     int targetCount;                  // their count
-    MorphBastardTarget* targets;      // one per target number (line 0xb2)
+    MorphBastardTarget* targets;      // one per target number
     float minimumValue;               // smallest target value
     float maximumValue;               // largest target value
     int field_0x5c;                   // -1
-    float currentValue;               // current value per axis (0x004a3c80)
+    float currentValue;               // current angle for axes 0, 1 and 2: the negated x, z and y angles
     float currentValue1;
     float currentValue2;
 };
 
-// One morph object. The empty constructor (from Matrix4's)
-// leaves only the count-down of the inlined construction loop at 0x004a34d5.
+// One morph object: a node of the model and the channels that move its vertices.
 struct MorphBastardObject {
+    //! codegen: the empty constructor leaves new[] only its count-down loop -> MORPHBASTARDMODIFIER.md#loadparameterfile
     MorphBastardObject() {}
     int channelCount;                 // channel count
-    MorphBastardChannel* channels;    // channels (realloc'd, lines 0x8f/0x98)
+    MorphBastardChannel* channels;    // channels
     MorphBastardNode* node;           // the morphed node
     Matrix4 inverseRestMatrix;        // its inverse rest matrix
 };

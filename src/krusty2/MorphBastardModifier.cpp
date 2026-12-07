@@ -1,4 +1,8 @@
-// MorphBastardModifier.cpp -- see MorphBastardModifier.h for the evidence.
+// MorphBastardModifier.cpp
+//
+// The morph modifier: reads the morph parameter file, measures the controller
+// joints' angles each frame and blends the matching vertex deltas into a copy of
+// the mesh.
 
 #include <math.h>
 #include <stdio.h>
@@ -13,40 +17,29 @@
 #include "TextureMap.h"
 #include "ResourceEntry.h"
 
-// The four vector constants that open about 73 retail files (see
-// src/krusty2/Math3D.h): 0x006850f0, 0x00685100, 0x00685110 and
-// 0x006850e0, initialised by 0x004a54f0..0x004a562b.
+// The zero vector and the three unit axes; this file uses the zero vector.
 static const Vector3 kVec3Zero = Vector3(0.0f, 0.0f, 0.0f);
 static const Vector3 kVec3XAxis = Vector3(1.0f, 0.0f, 0.0f);
 static const Vector3 kVec3YAxis = Vector3(0.0f, 1.0f, 0.0f);
 static const Vector3 kVec3ZAxis = Vector3(0.0f, 0.0f, 1.0f);
 
-// ControllerAngles helpers: the out-of-line helpers retail calls from its second and
-// third axis blocks, declared with retail's pointer signatures.
-// (Their first uses, in the x axis block, are expanded inline in retail;
-// ControllerAngles writes that block out the same way.)  The defined providers are
-// VectorCalls.cpp's Vec3DotCall, CrossProduct.cpp's CrossProductCall,
-// MovingPart.cpp's GetMatrixRow, BoundingBoxTreeBuild.cpp's AxisAngleMatrix and
-// CollisionObject.cpp's CollisionMatrixMultiply;
-// config/game_build.json's link_aliases bind the names whose types differ (same cdecl
-// ABI: a reference and a pointer are both one address, and the Vector3/Vec3 views are
-// both three floats returned through a hidden pointer).
-float FastInvSqrt(float x);                                          // 0x00460c00 (FastMath.cpp)
+// The vector and matrix helpers that the y and z blocks of ControllerAngles call;
+// its x block writes them out with the inline copies below.
+float FastInvSqrt(float x);                                          // 1 / sqrt(x) (FastMath.cpp)
 float Vec3Dot(const Vector3* a, const Vector3* b);                   // a.b
 Vector3 CrossProduct(const Vector3* a, const Vector3* b);            // a x b
 Vector3 GetMatrixRow(const Matrix4* m, int row);                     // row of m
 void AxisAngleMatrix(Matrix4* out, float x, float y, float z, float angle);
 void CollisionMatrixMultiply(Matrix4* out, const Matrix4* a, const Matrix4* b);
 
-// The out-of-line Vector3 constructor.
+// Vector3's constructor, out of line.
+//! codegen: the constructor called, not expanded -> MORPHBASTARDMODIFIER.md#controllerangles
 struct MbVector3Call : Vector3 {
     MbVector3Call(float x, float y, float z);
 };
 
-// *out = b * a with both operands by value: the text of MatrixMultiply 0x0042a1a0
-// (BoundingBoxTreeQuery.cpp), expanded inline.  Retail copies only the operand that
-// aliases the output (the rep movsd at 0x004a3d1a), as VC6 does for by-value parameters
-// of an inlined function, and its sums keep this row-by-row term order.
+// *out = b * a: MatrixMultiply written out inline, both operands by value.
+//! codegen: by value, so only the operand that is also the output gets copied -> MORPHBASTARDMODIFIER.md#controllerangles
 static inline void MbMultiply(Matrix4* out, Matrix4 a, Matrix4 b)
 {
     out->_11 = a._11 * b._11 + a._21 * b._12 + a._31 * b._13 + a._41 * b._14;
@@ -67,7 +60,8 @@ static inline void MbMultiply(Matrix4* out, Matrix4 a, Matrix4 b)
     out->_44 = a._14 * b._41 + a._24 * b._42 + a._34 * b._43 + a._44 * b._44;
 }
 
-// Row `row` of m, the body of 0x004a2350 (MovingPart.cpp), expanded inline.
+// Row `row` of m: GetMatrixRow written out inline.
+//! codegen: these two: the x block's copies of helpers the y and z blocks call -> MORPHBASTARDMODIFIER.md#controllerangles
 static inline Vector3 MbRow(const Matrix4* m, int row)
 {
     Vector3 v;
@@ -77,7 +71,7 @@ static inline Vector3 MbRow(const Matrix4* m, int row)
     return v;
 }
 
-// a x b, the body of 0x00515600 (CrossProduct.cpp), expanded inline.
+// a x b: CrossProduct written out inline.
 static inline Vector3 MbCross(const Vector3& a, const Vector3& b)
 {
     Vector3 r;
@@ -87,8 +81,7 @@ static inline Vector3 MbCross(const Vector3& a, const Vector3& b)
     return r;
 }
 
-// Normalise, or zero when the length is zero (inline in retail around calls to
-// 0x0040ae30 and 0x00460c00).
+// Normalises v, or zeroes it when its length is zero.
 static inline void MbNormalizeOrZero(Vector3& v)
 {
     float squared = Vec3Dot(&v, &v);
@@ -143,14 +136,9 @@ MorphBastardModifier::~MorphBastardModifier()
     }
 }
 
-// The channel's rigid inverse (0x004a33b0's second expansion): the same
-// transpose and negated translation as MorphBastardInvertRigid, through a
-// pointer and with the x term summed last. Retail's two expansions in
-// 0x004a33b0 order their products differently, which suggests two source
-// forms; this one gives retail's term order for the channel. The y term is
-// (m31*m11 + m32*m21) + m30*m01 as at 0x004a3846..0x004a3859: summing the x
-// product into the first pair instead rounds differently at 24-bit precision
-// (tools/emu_cases/morph_load_parameter_file.py).
+// The channel's rigid inverse: MorphBastardInvertRigid's transpose and negated
+// translation, through a pointer, with the x term summed last in x and y.
+//! codegen: a second copy, for the channel's term order and rounding -> MORPHBASTARDMODIFIER.md#loadparameterfile
 inline void MorphBastardInvertRigidInPlace(Matrix4* m)
 {
     float t;
@@ -165,9 +153,10 @@ inline void MorphBastardInvertRigidInPlace(Matrix4* m)
     m->m[3][2] = p.z;
 }
 
-// Reads the .mbf parameter file (KrustyBike.cpp loads "RiderMorph.mbf").
-// Not exact (1950 of 2046 bytes in place: the spilled scalars' stack homes and
-// the operand order of the channel inverse's products; docs/MORPHBASTARDMODIFIER.md).
+// Sets the render context, then reads the morph objects, their channels and their
+// targets from the .mbf parameter file at `path` (the bike loads "RiderMorph.mbf"),
+// finding the nodes by name in `model`.
+//! nonmatching -> MORPHBASTARDMODIFIER.md#loadparameterfile
 MorphBastardModifier* MorphBastardModifier::LoadParameterFile(void* renderContext, const char* path,
                                                                  MorphBastardNode* model)
 {
@@ -327,19 +316,13 @@ float AngleBetween(Vector3 a, Vector3 b)
     return (float)acos(dot);
 }
 
-// 0x004a3c80 (ret 0x44): the rotation of the channel's controller relative to its rest
-// pose (`inverse`), as three angles in degrees.  For each axis the identity's axis is
-// rotated onto the controller's (cross product, 0x004a3be0 angle, normalise or fall back
-// to the unit axis, axis-angle matrix, 0x00436500); the angle left between the next rows
-// is the rotation about it, signed by the cross product.  Stores -x, -z, -y at
-// +0x60/+0x64/+0x68.  The x axis block is written with the inline helpers above (row,
-// cross product) and its own axis-angle expansion; the y and z blocks call the
-// out-of-line helpers.  Each block has its own from/to/cross/axis set and angle, as
-// retail's frame does.  The z block's dot product of the two x rows is in retail too;
-// its result is unused.
-// Not exact (3137 of 3878 bytes in place, same size, frame 0x1fc and call sequence as
-// retail): the term order of four product sums, the scheduling of two cross-product
-// copies, and how the x block reloads t*y and t*z (docs/MORPHBASTARDMODIFIER.md).
+// The rotation of the channel's controller from its rest pose (`inverse`), as three
+// angles in degrees. For each axis, the identity's axis is turned onto the
+// controller's (about their cross product, by the angle between them); the angle
+// left between the next rows is the rotation about that axis, signed by the cross
+// product. Stores the negated x, z and y angles. The x block writes the helpers out
+// inline, with its own axis-angle matrix; the y and z blocks call them.
+//! nonmatching -> MORPHBASTARDMODIFIER.md#controllerangles
 void MorphBastardModifier::ControllerAngles(MorphBastardChannel* channel, Matrix4 inverse)
 {
     Matrix4 identity;
@@ -375,8 +358,6 @@ void MorphBastardModifier::ControllerAngles(MorphBastardChannel* channel, Matrix
     float c = (float)cos(angle);
     float s = (float)sin(angle);
     float t = 1.0f - c;
-    // Unlike AxisAngleMatrix 0x0042de90 (t * x * y), retail's x block multiplies by t*y and
-    // t*z computed once (0x004a4395, 0x004a43c0), so the products are grouped that way.
     rotation._11 = x * (t * x) + c;
     rotation._12 = x * (t * y) + s * z;
     rotation._13 = x * (t * z) - s * y;
@@ -391,9 +372,7 @@ void MorphBastardModifier::ControllerAngles(MorphBastardChannel* channel, Matrix
     CollisionMatrixMultiply(&aligned, &identity, &rotation);
     Vector3 cross = MbCross(MbRow(&aligned, 1), MbRow(&controller, 1));
     float angleX = AngleBetween(MbRow(&aligned, 1), MbRow(&controller, 1)) * 57.2957764f;
-    // Retail adds the z product to y + x last ((cy*ty + cx*tx) + cz*tz, 0x004a4573..0x004a4596);
-    // the flat sum compiled to (cz*tz + cx*tx) + cy*ty, so the sign test could differ at
-    // 24-bit precision.
+    // y + x first, then z: another order rounds differently and can flip the sign.
     float crossDotXY = cross.y * to.y + cross.x * to.x;
     if (crossDotXY + cross.z * to.z < 0.0f)
         angleX = -angleX;
@@ -427,6 +406,7 @@ void MorphBastardModifier::ControllerAngles(MorphBastardChannel* channel, Matrix
     AxisAngleMatrix(&rotation, axisZ.x, axisZ.y, axisZ.z, angleOfZ);
     CollisionMatrixMultiply(&aligned, &identity, &rotation);
     Vector3 crossZ = CrossProduct(&GetMatrixRow(&aligned, 0), &GetMatrixRow(&controller, 0));
+    // Unused.
     Vec3Dot(&GetMatrixRow(&aligned, 0), &GetMatrixRow(&controller, 0));
     float angleZ = AngleBetween(GetMatrixRow(&aligned, 0), GetMatrixRow(&controller, 0)) *
                    57.2957764f;
@@ -448,8 +428,10 @@ void MorphBastardModifier::UpdateChannels(MorphBastardObject* object)
         ControllerAngles(&object->channels[i], m);
 }
 
-// 0x004a4c60 (slot 27, ret 0xc): blends the target deltas of every channel into the
-// copied mesh.
+// Blends the target deltas of every channel into the copy of the mesh and hands
+// the copy back to be drawn; at any level of detail but the first the mesh is
+// drawn unchanged.
+//! retail-quirk: group stays unset when the mesh has no group for the object's node -> MORPHBASTARDMODIFIER.md#modifymesh
 void MorphBastardModifier::ModifyMesh(D3DIMSoultreeObject* object, SoultreeSurface* mesh,
                                       SoultreeSurface** out)
 {
@@ -465,11 +447,9 @@ void MorphBastardModifier::ModifyMesh(D3DIMSoultreeObject* object, SoultreeSurfa
     int j;
     for (int i = 0; i < objectCount; i++) {
         UpdateChannels(&morphObjects[i]);
-        // The shared empty `ret 4` stub 0x00464e80, called with i (retail 0x004a4ce9);
-        // link_aliases bind it to the defined copy of that stub.
+        // An empty hook, given the object's index.
         OnChannelsUpdated(i);
-        // As in retail, group is not initialised: a mesh without this object's node
-        // leaves it undefined (retail then reads whatever its stack slot holds).
+        // Left unset when the mesh has no group for this object's node.
         SoultreeVertexGroup* group;
         for (int g = 0; g < mesh->groupCount; g++) {
             if (mesh->groups[g].node == morphObjects[i].node)
@@ -573,6 +553,8 @@ void MorphBastardModifier::ModifyMesh(D3DIMSoultreeObject* object, SoultreeSurfa
     *out = meshCopy;
 }
 
+// Makes meshCopy a copy of the mesh, sharing its materials.
+//! retail-quirk: only the first half of the texture coordinates is copied -> MORPHBASTARDMODIFIER.md#copymesh
 void MorphBastardModifier::CopyMesh(SoultreeSurface* mesh)
 {
     meshCopy = new (__FILE__, 854) SoultreeSurface;
@@ -589,8 +571,7 @@ void MorphBastardModifier::CopyMesh(SoultreeSurface* mesh)
     memcpy(meshCopy->localVertices, mesh->localVertices, meshCopy->vertexCount * sizeof(SoultreeVertex));
     memcpy(meshCopy->normals, mesh->normals, meshCopy->vertexCount * sizeof(Vector3));
     memcpy(meshCopy->indices, mesh->indices, meshCopy->faceCount * 3 * sizeof(unsigned short));
-    // As in retail (0x004a53fb), only vertexCount floats: the first half of the
-    // texture coordinates.
+    // Only vertexCount floats: the first half of the texture coordinates.
     memcpy(meshCopy->uvs, mesh->uvs, meshCopy->vertexCount * sizeof(float));
     meshCopy->groups = new (__FILE__, 871) SoultreeVertexGroup[meshCopy->groupCount];
     int offset = 0;
