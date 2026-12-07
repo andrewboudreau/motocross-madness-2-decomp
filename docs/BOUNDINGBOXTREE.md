@@ -2,8 +2,7 @@
 
 **BoundingBoxTreeBuild.cpp** (`0x0042ad30..0x0042e2a3`,
 `src/krusty2/BoundingBoxTreeBuild.*`; [evidence and layouts](#box-tree-builder-evidence-and-layouts)
-below). It moved from `samples/physics/bvh`; the old
-sample copies were removed. Exact: 28 calibration cases. These are the six
+below). Exact: 28 calibration cases. These are the six
 split and bounds helpers, the three split choosers, the triangle, point
 and box node and tree builders, BuildModelPointTree `0x0042d390`, AxisAngleMatrix, the three readers and
 the eight `$E`. Its bindings were read back from the retail relocation
@@ -180,15 +179,15 @@ first/end/inside/numTaken, a while loop, keep declared before remap, `!= 0`, `*(
 `corners[k][keep]`, `*&keep[...]` and an `int* slot = &keep[corners[k]]` local are all 1626;
 `== 1` is 1624, `> 0` 1625, the negated test 1609, `n = remap[...]; if (!keep[...]) n =
 remap[n];` 1481, a ternary 1472 and a descending loop 1378.
-The older sessions below were measured without `remap = 0;`.
-Session 14: for the remap read, *(keep + c), corners[k][keep], != 0, a corner local (t, n, i
+The earlier passes below were measured without `remap = 0;`.
+For the remap read, *(keep + c), corners[k][keep], != 0, a corner local (t, n, i
 or first), a ternary and the negated test leave [offset + keep] or reshape the pass (57+ lines).
 For the reload order, numCorners set just before the 0x348 allocation (from numTris, n or
 numTaken) or numTris * 3 as the size reshape the function (300+); declaration order does not
 matter.  Both spots look like register-allocation choices with no source lever found.
-Session 15: walking the corners with a pointer local (`int* corner = corners; ...
+Walking the corners with a pointer local (`int* corner = corners; ...
 keep[*corner]`) in the remap pass keeps [offset + keep] and reshapes the pass (1370/1623).
-Session 22: `numCorners = numTris * 3` moved after the corners, remap or positions allocation or
+Moving `numCorners = numTris * 3` after the corners, remap or positions allocation or
 after `n = 0` is worse (1591, 1568, 1523, 401).
 Remap-pass index casts ((unsigned), (unsigned long), (long), (int)) and keep/remap declared as
 unsigned int*, long* or unsigned long* are inert (1622); (unsigned short) is 1467.  An inline

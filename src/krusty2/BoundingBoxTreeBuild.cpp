@@ -800,8 +800,8 @@ const TreeVec3 kVec3ZAxis = TreeVec3(0.0f, 0.0f, 1.0f);
 
 // Builds a point tree over a render model's vertices: all vertices of the current
 // LOD when `frame` is null, otherwise only the vertex ranges that belong to `frame`.  Each point
-// goes through the inverse of the model's (or the frame's) GetMatrixIn(0) matrix, then all of
-// them through the inverse of `m`.  Without a frame `total` keeps the summed vertex count;
+// goes through the inverse of the model's (or the frame's) matrix in the root frame (its
+// GetMatrixIn with no frame), then all of them through the inverse of `m`.  Without a frame `total` keeps the summed vertex count;
 // the frame branch sets it to the number of points it gathered.
 //! codegen: a point local in both vertex loops -> BOUNDINGBOXTREE.md#buildmodelpointtree
 void BuildModelPointTree(BoxTreeNode* root, TreeMatrix4* m, TreeModelSource* model,

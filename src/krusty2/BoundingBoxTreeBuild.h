@@ -164,7 +164,7 @@ struct TreeModelLod {
 class TreeModelSource : public SoultreeObject {
 public:
     int useLighting;            // GatherModelTriangles clears it around
-                                // TransformVertexGroups(-1) and restores it
+                                // a TransformVertexGroups call with -1 and restores it
     char pad_0x1a8[0x27c - 0x1a8];
     int currentLod;             // index into lods (TransformVertexGroups stores its argument here)
     char pad_0x280[0x28c - 0x280];
