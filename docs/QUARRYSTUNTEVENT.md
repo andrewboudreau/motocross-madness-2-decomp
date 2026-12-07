@@ -126,6 +126,16 @@ Inert in the animation loop: `for` against `while`, `i` reused from the
 light loop, the racer declaration moved, the character or car declared
 before the test, an inline key-framed helper.
 
+W7 round 7 (2026-12-07, none kept, 6140 and 49 instruction diffs
+throughout): the round's leads (the entry table through the member path in
+both arms, the jmp entry, the homes) were already in. Inert: the `needed`
+sum with the three estimates parenthesised, split into `needed = ... +
+EstimateRaceBytes(); needed += ...;`, the estimates or the constant first;
+`terrainBytes`, `forced` or `needed` initialised at their declarations
+(`textureBytes` initialised gives 1085, with `terrainBytes` 1155); the car
+arm's entry pointer declared at the arm's top. A table local for the car
+arm's inner loop gives 5760 (it drops the per-pass reloads).
+
 `tools/emu_cases/quarry_load_event_objects.py` replays it against retail:
 0 of 1600 runs differ (2026-12-07, fpcw 0x27f and 0x7f).
 
