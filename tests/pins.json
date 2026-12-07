@@ -86,7 +86,7 @@
     "chat_name_tag:src/reconstructed/TrackOverlay.cpp": {
       "covers": ["src/reconstructed/TrackOverlay.cpp"],
       "tests": ["tests/test_chat_name_tag_draw.py"],
-      "value": {"sections": 235, "relocations": 1043, "sha256": "5d2ee13988abc9d0bf218be64d80c685f8c726bd884293250eba077c294adf32"}
+      "value": {"sections": 235, "relocations": 1043, "sha256": "79f29b0f7f290beef3eb764fa1d9a9933e96a640939e958dcc700e019baa5b77"}
     },
     "clipper_global:src/krusty2/broadphase/Terrain.cpp": {
       "covers": ["src/krusty2/broadphase/Terrain.cpp"],
@@ -126,7 +126,7 @@
     "clipper_global:src/reconstructed/TrackOverlay.cpp": {
       "covers": ["src/reconstructed/TrackOverlay.cpp"],
       "tests": ["tests/test_clipper_global_connections.py"],
-      "value": {"sections": 235, "relocations": 1043, "sha256": "1d991a7fa8bc8fcbff4628e944e0842592b94311b3ffa7cf8014890ccab5d2c2"}
+      "value": {"sections": 235, "relocations": 1043, "sha256": "3e633a1d528a5d9dfcd1827c8f30e05d4c8b2423285afa765e2cb97eb58c519f"}
     },
     "collision_object_zero:src/krusty2/collision/CollisionObject.cpp": {
       "covers": ["src/krusty2/collision/CollisionObject.cpp"],
@@ -196,7 +196,7 @@
     "eco_light:src/reconstructed/QuarryStuntEvent.cpp": {
       "covers": ["src/reconstructed/QuarryStuntEvent.cpp"],
       "tests": ["tests/test_eco_light_connections.py"],
-      "value": {"sections": 145, "relocations": 923, "sha256": "f50f2100fcb3f5727fd5bf9f495a31069117cd3b87d04a9cc6d248cfcb0f1d43"}
+      "value": {"sections": 145, "relocations": 923, "sha256": "6d841f82a227fcff68a10c46bf7191304652242ad1daeb66a3a88ca5ae9bcdd2"}
     },
     "eco_light:src/reconstructed/SceneManager.cpp": {
       "covers": ["src/reconstructed/SceneManager.cpp"],
@@ -331,7 +331,7 @@
     "garage_material:src/reconstructed/DlgProcs.cpp": {
       "covers": ["src/reconstructed/DlgProcs.cpp"],
       "tests": ["tests/test_garage_material_connections.py"],
-      "value": {"sections": 557, "relocations": 4155, "sha256": "ccfea4c0921a3a9b7571e070983cffea668e319cc844a36c10fbca3ddf9205d6"}
+      "value": {"sections": 557, "relocations": 4155, "sha256": "a48dd61f168f8f23be3e72e69d8d6a0fd36d650d847a507d57f90c2a806d2b46"}
     },
     "garage_material:src/reconstructed/ProCircuitProcs.cpp": {
       "covers": ["src/reconstructed/ProCircuitProcs.cpp"],
@@ -522,7 +522,7 @@
     "race_detail:src/reconstructed/QuarryStuntEvent.cpp": {
       "covers": ["src/reconstructed/QuarryStuntEvent.cpp"],
       "tests": ["tests/test_race_detail_connections.py"],
-      "value": {"sections": 145, "relocations": 923, "sha256": "f50f2100fcb3f5727fd5bf9f495a31069117cd3b87d04a9cc6d248cfcb0f1d43"}
+      "value": {"sections": 145, "relocations": 923, "sha256": "6d841f82a227fcff68a10c46bf7191304652242ad1daeb66a3a88ca5ae9bcdd2"}
     },
     "race_event:src/reconstructed/DlgProcs.cpp:?CreateProfile@@YAXPAUDialogEvent@@@Z": {
       "covers": ["src/reconstructed/DlgProcs.cpp"],
@@ -987,7 +987,7 @@
     "stats_standings:src/reconstructed/TrackOverlay.cpp": {
       "covers": ["src/reconstructed/TrackOverlay.cpp"],
       "tests": ["tests/test_stats_standings_draw.py"],
-      "value": {"sections": 235, "relocations": 1043, "sha256": "5d2ee13988abc9d0bf218be64d80c685f8c726bd884293250eba077c294adf32"}
+      "value": {"sections": 235, "relocations": 1043, "sha256": "79f29b0f7f290beef3eb764fa1d9a9933e96a640939e958dcc700e019baa5b77"}
     },
     "stats_standings:src/reconstructed/TrackOverlay.cpp#candidate": {
       "covers": ["src/reconstructed/TrackOverlay.cpp"],
@@ -1057,7 +1057,7 @@
     "uianim:src/reconstructed/DlgProcs.cpp": {
       "covers": ["src/reconstructed/DlgProcs.cpp"],
       "tests": ["tests/test_uianim_connections.py"],
-      "value": {"sections": 557, "relocations": 4155, "sha256": "ccfea4c0921a3a9b7571e070983cffea668e319cc844a36c10fbca3ddf9205d6"}
+      "value": {"sections": 557, "relocations": 4155, "sha256": "a48dd61f168f8f23be3e72e69d8d6a0fd36d650d847a507d57f90c2a806d2b46"}
     },
     "uianim:src/reconstructed/GUIManager.cpp": {
       "covers": ["src/reconstructed/GUIManager.cpp"],
@@ -1162,7 +1162,7 @@
     "visibility:src/reconstructed/TrackOverlay.cpp": {
       "covers": ["src/reconstructed/TrackOverlay.cpp"],
       "tests": ["tests/test_visibility_connections.py"],
-      "value": {"sections": 235, "relocations": 1043, "sha256": "1d991a7fa8bc8fcbff4628e944e0842592b94311b3ffa7cf8014890ccab5d2c2"}
+      "value": {"sections": 235, "relocations": 1043, "sha256": "3e633a1d528a5d9dfcd1827c8f30e05d4c8b2423285afa765e2cb97eb58c519f"}
     },
     "wheel_attachment:src/krusty2/tire/Tire.cpp": {
       "covers": ["src/krusty2/tire/Tire.cpp"],
