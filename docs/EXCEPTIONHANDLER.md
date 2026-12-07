@@ -46,7 +46,11 @@ Notes:
 
 FastMath's `InitFastMath` (`0x00460ad0`, 15 bytes) and its square root table
 builder (`0x00460ae0`, 97 bytes) close the same gap. They match in
-`src/krusty2/FastMath.cpp`.
+`src/krusty2/FastMath.cpp`. The rest of FastMath runs to `0x00460d06`, just
+before FileStream's code at `0x00460d10` ([FILESTREAM.md](FILESTREAM.md)); its
+seven functions all work on the same tables, which puts them in one unit
+(tier 2, by position). The tables are uninitialised globals, in `.data`'s
+zero-fill beyond its raw bytes.
 
 ## RecordExceptionInfo and its inline assembly
 

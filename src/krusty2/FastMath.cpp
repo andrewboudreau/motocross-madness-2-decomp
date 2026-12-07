@@ -1,18 +1,15 @@
-// FastMath.cpp -- table-driven float helpers at 0x00460ad0..0x00460d06.
-// Names and original translation-unit ownership remain provisional. The decoded
-// table accesses and initialization loops establish the storage extents below.
+// FastMath.cpp
+//
+// Fast, low-precision square roots and reciprocal square roots from small
+// tables, and the sine, cosine and tangent tables. InitFastMath builds them all
+// when the game starts.
 #include "FastMath.h"
 
-// Both arrays are in retail .data zero-fill, beyond its initialized raw bytes.
-// InitFastMath fills them before Game creates the physics and rendering objects.
+// The square root tables. InitFastMath fills them before the game creates its
+// physics and rendering objects.
 unsigned long g_FastSqrtTable[256];
 unsigned char g_FastInvSqrtTable[128];
 
-// The same unit (tier 2 by position: inside 0x00460ad0..0x00460d06, before the stream
-// code at 0x00460d10, all on the same tables) also builds the tables and has an estimate-only variant.
-// Names tier 3. The definitions follow retail order, except that InitFastSqrtTable
-// (0x00460ae0) stays before its caller InitFastMath (0x00460ad0), which needs its
-// declaration.
 #include <math.h>
 
 float g_TrigTableScale;          // table entries per radian
@@ -21,8 +18,9 @@ float g_CosTable[0x10000];
 float g_TanTable[0x10000];
 
 // Fills the 256-entry square root mantissa table from sqrt over
-// two exponent octaves ([1,2) at i, [2,4) at i + 0x80), keeping the result's
-// top 7 mantissa bits in place.
+// two exponent octaves ([1,2) in the first half, [2,4) in the second), keeping
+// the result's top 7 mantissa bits in place.
+//! order: before InitFastMath, which needs the declaration -> ORIGINAL_UNITS.md#definition-order
 void InitFastSqrtTable()
 {
     for (unsigned int i = 0; i < 0x80; i++) {
@@ -39,7 +37,7 @@ void InitFastSqrtTable()
 void InitFastInvSqrtTable();
 void InitTrigTables();
 
-// Builds all three tables; called once from 0x0046799c.
+// Builds all three tables; Game's constructor calls it.
 void InitFastMath()
 {
     InitFastSqrtTable();
