@@ -399,18 +399,18 @@ int DrawableGridNodeSharedTextures::GetBlockTextureSize(int block)
 // just before Gridbase.cpp's tables).
 static unsigned char* g_grid1TextureBuffer;
 
-// Not exact (313 of 786 bytes: retail keeps the row in eax and the run line
-// pointer in ebx; VC6 spills the line pointer; docs/GRID1.md forms tried).
 // Fills the node-wide texture from the node's runs. Each run is
 // a (tile, length - 1) byte pair; a run copies `length` pixels of one row of
 // a 16 x 16 tile texture, tiled across the 256 x 256 node. A smaller texture
-// gets the result downsampled.
+// gets the result downsampled. Inferred from the bytes (docs/GRID1.md): y is
+// cleared before x, a newly locked tile goes through its own variable, and
+// `line` is formed before `rest`.
 int DrawableGridNodeSharedTextures::BuildNodeTexture(ManagedTexture* texture)
 {
     int tiles[256];
     unsigned char* tileBits[256];
-    int x = 0;
     int y = 0;
+    int x = 0;
     int count = 0;
     unsigned char* tile;
 
@@ -438,8 +438,9 @@ int DrawableGridNodeSharedTextures::BuildNodeTexture(ManagedTexture* texture)
         }
         if (i == count) {
             tiles[count] = id;
-            tile = (unsigned char*)Terrain()->textures[id]->LockLevel(16);
-            tileBits[count] = tile;
+            unsigned char* locked = (unsigned char*)Terrain()->textures[id]->LockLevel(16);
+            tileBits[count] = locked;
+            tile = locked;
             count++;
         }
         int row = y & 15;
@@ -453,8 +454,8 @@ int DrawableGridNodeSharedTextures::BuildNodeTexture(ManagedTexture* texture)
                 memcpy(out, tile + (x & 15) * bpp + row * tileStride, first * bpp);
                 out += first * bpp;
             }
-            int rest = length - first;
             unsigned char* line = tile + row * tileStride;
+            int rest = length - first;
             while (rest > 16) {
                 memcpy(out, line, tileStride);
                 out += tileStride;

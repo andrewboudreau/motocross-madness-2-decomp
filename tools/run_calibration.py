@@ -11755,6 +11755,16 @@ CASES = [
         'reason': 'slot 8 of 0x00553e54',
     },
     {
+        'name': 'Grid1.cpp DrawableGridNodeSharedTextures node texture fill',
+        'bindings': 'src/reconstructed/Grid1.bindings.json',
+        'source': 'src/reconstructed/Grid1.cpp',
+        'symbol': '?BuildNodeTexture@DrawableGridNodeSharedTextures@@QAEHPAVManagedTexture@@@Z',
+        'target_va': '0x0047d470',
+        'target_size': 783,
+        'reason': 'pushes Grid1.cpp line 0x23d; the newly locked tile in its own variable (frame 0x834), '
+                  '`line` before `rest`, y cleared before x',
+    },
+    {
         'name': 'SoultreeMaterial.cpp SoultreeMaterial ctor',
         'bindings': 'src/reconstructed/SoultreeMaterial.bindings.json',
         'source': 'src/reconstructed/SoultreeMaterial.cpp',

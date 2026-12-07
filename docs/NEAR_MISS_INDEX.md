@@ -24,7 +24,7 @@ later change moved the score, the "what differs" note can describe the
 earlier build; the status comment or `//! nonmatching` tag next to the
 definition and the unit doc are current.
 
-Counts: a 3, b 83, c 71, total 157 (recounted from the rows, 2026-12-07).
+Counts: a 3, b 82, c 71, total 156 (recounted from the rows, 2026-12-07).
 
 When a row closes, delete it and update the counts; its lesson goes to the
 unit doc and, if it generalises, to the
@@ -138,7 +138,6 @@ code really differs; `tools/rebuild_coverage.py` and
 | render/GR_BitString | `0x004239c0` | 343/420 | c | `this` and `count` swap ebx/ebp (retail: this in ebp, count in ebx) and VC6 computes `32 - count` later; re-reading `data` for `src` fixes the allocation but adds a load (148/423, 7 differing instructions) (src/reconstructed/GR_BitString.cpp) |
 | render/GR_BitString | `0x00423b70` | 387/442 | c | same size and block layout; `dst` and `src` swap esi/edx (retail keeps `src` in esi) and two swap-macro ORs end in the other register (src/reconstructed/GR_BitString.cpp) |
 | render/Grid1 | `0x0047caa0` | 213/1728 | b | slot 3 texture stage switch; with the terrain/extra casts 63 instructions differ, mostly after the stage ladder, whose fourth compare VC6 folds (20 bytes short) |
-| render/Grid1 | `0x0047d470` | 313/786 | b | `rest` before `line`; line pointer still spilled (frame 0x838 vs 0x834), first/row in ebx/edx where retail has edx/eax |
 | render/Grid1 | `0x0047d780` | 228/1010 | b | 50 code diffs: `je @321 ; mov esi, [esp + N]` vs `je @315`; `mov eax, [esi]` vs `mov edi, [esp + N]`; slot order differs |
 | render/GridNode | `0x00483d40` | 165/4140 | b | slot 1: rounds its four cell indices with retail's inline-asm fistp helper, called through its reconstruction (math/FloatToIntFistp.h, docs/INLINE_ASM_FLOATTOINT.md), which also gives the ebp frame (aligned 1218/1387); `__ftol` stays for the other four casts, as retail; retail keeps p1 in its argument slot and nx/ny in ebx/edi |
 | render/Griddraw | `0x0047de90` | 1069/1194 | c | 30 code diffs: retail lacks `mov esi, [esp + N]`; `mov edi, [ebp*N + N]` vs `mov edi, [esp + N]` |

@@ -351,7 +351,11 @@ Register choice:
   register priority split of VC6_OPERAND_ORDER. In Scene::Tick `0x004eab00`
   ([SCENEMANAGER](SCENEMANAGER.md)) it closed the function together with one
   function-scope counter shared by two loops, which gives retail's single
-  counter slot; neither alone was enough.
+  counter slot; neither alone was enough. It also applies when a loop-carried
+  pointer is assigned a call result in one arm: BuildNodeTexture `0x0047d470`
+  ([GRID1](GRID1.md)) stores the locked tile through a `locked` local and then
+  `tile = locked`, which frees a frame slot (0x838 -> 0x834) and keeps the run
+  line pointer in ebx (313 -> 456 alone, 783/783 with two more forms).
 - Induction pointers retail sets up after the loop guard (`test; jle` and
   then the `lea`s): write the loop indexed (`outcodes[n]`, `points[n]`) and
   VC6 strength-reduces it as retail; walking pointers are set up before the

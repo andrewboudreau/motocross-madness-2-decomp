@@ -2,14 +2,39 @@
 
 Unit: [`src/reconstructed/Grid1.cpp`](../src/reconstructed/Grid1.cpp)
 (`D:\aardvark\VC\krusty2\Grid1.cpp`, `__FILE__` `0x0056c0a0`). The extent,
-RTTI and the ten exact functions are in [CARPROCEDURAL.md](CARPROCEDURAL.md).
-Slot 3 `SelectTexture` (`0x0047caa0`) and the two run-length texture fills
-`BuildNodeTexture` (`0x0047d470`) and `BuildBlockTexture` (`0x0047d780`) sit
-in the unit in retail order with `// Not exact` status comments. All three
-keep retail's control flow and calls and differ in register allocation.
-Scores are matching bytes under `vc6_o2_mt` with relocations resolved (213 of
-1728, 313 of 786, 228 of 1010). Emu cases: `grid_select_texture`,
-`grid_build_node_texture`, `grid_build_block_texture`.
+RTTI and the exact functions are in [CARPROCEDURAL.md](CARPROCEDURAL.md).
+The node texture fill `BuildNodeTexture` (`0x0047d470`) is exact (below).
+Slot 3 `SelectTexture` (`0x0047caa0`) and the block texture fill
+`BuildBlockTexture` (`0x0047d780`) sit in the unit in retail order with
+`// Not exact` status comments. Both keep retail's control flow and calls and
+differ in register allocation. Scores are matching bytes under `vc6_o2_mt`
+with relocations resolved (213 of 1728, 227 of 1010). Emu cases:
+`grid_select_texture`, `grid_build_node_texture`, `grid_build_block_texture`.
+
+## BuildNodeTexture (0x0047d470, exact)
+
+783 bytes, a calibration case since 2026-12-07 (before: 313 of 786; the 786
+ran past the body into the alignment nop and two bytes of BuildBlockTexture).
+Three forms, inferred from the bytes:
+
+- A newly locked tile goes through its own variable (`locked`, stored to
+  `tileBits[count]` and then copied to `tile`). Retail keeps the row
+  (`y & 15`) in eax, the head length in edx and the run line pointer in ebx
+  with a 0x834 frame; assigning the lock result to `tile` directly makes VC6
+  spill the line pointer (frame 0x838). Alone 456 of 789; it is the
+  copy-back lever of [VC6_MATCHING.md](VC6_MATCHING.md#source-shape-levers).
+- `line` is formed before `rest` (`line = tile + row * tileStride;` then
+  `rest = length - first;`). With the copy-back the two give 781 of 783;
+  alone it is worse (309).
+- `y` is cleared before `x`: retail stores y (`[esp + 0x1c]`, 0x0047d487)
+  before x (`[esp + 0x18]`, 0x0047d48b). BuildBlockTexture stores y first
+  too (0x0047d793, 0x0047d799); its source keeps x first because the order
+  changes none of its bytes yet.
+
+The tile-span test stays a subtraction (`last - first == 0`), which gives
+retail's `sub ecx, edx`; the equality form becomes xor/test. Emu
+`grid_build_node_texture`: 1600 runs at fpcw 0x27f and 0x7f, 0
+mismatches, 0 retail faults.
 
 ## Near misses: forms tried
 
@@ -42,24 +67,6 @@ entirely: an empty `if`, `?:` with equal arms, a clamp of a stage 4, `block =
 0`, an inline helper returning the stage (with or without the final else), a
 reversed fourth compare and a local holding 3 (s15 reference diff: the missing
 g*4.0f loads and `test ah, 1` are this compare).
-
-0x0047d470 (783 bytes; 313 of 786): identical control flow and calls; retail
-keeps the row (y & 15) in eax, the head length in edx and the run line pointer
-in ebx (frame 0x834), VC6 here uses edx/ebx and spills the line pointer (frame
-0x838). Writing the tile-span test as a subtraction (`last - first == 0`) is
-required for retail's `sub ecx,edx`; the equality form becomes xor/test.
-Computing `rest` before `line` gives retail's tail-loop shape (313 of 786; 149
--> 113 differing instructions, 124 -> 90 with stack offsets masked); `line` is
-still spilled and `first`/`row` sit in ebx/edx where retail has edx/eax.
-Inline row terms, unsigned x/y, a `tile += row * tileStride` reuse, `16 * bpp`
-in the tail loop, a ternary `first`, `rest -= first` in the head, a `column`
-local, a `last`/`span` local and `line` declared at the block start were tried
-without closing the gap.
-2026-11-28 (frame still 0x838): `line` computed first 309, a for loop for
-the tail 309, `16 * bpp` 306, `rest > 0` 313, the `tile +=` reuse in the
-head 187. Reusing `length` (`length -= first`) frees the slot (324, 793
-bytes) but advances x by the reduced length, a behaviour change, so it is
-not a candidate.
 
 0x0047d780 (977 bytes; 227 of 1010): the per-block variant (4 x 4 pixel cells,
 width / 4 tiles, four rows per run, a dead `done` accumulator that retail
