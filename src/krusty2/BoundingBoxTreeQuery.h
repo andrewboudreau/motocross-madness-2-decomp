@@ -1,20 +1,16 @@
-// BoundingBoxTreeQuery.h -- the run-time box-tree query unit (0x00424690..0x0042ad2f).
+// BoundingBoxTreeQuery.h
 //
-// The unit has no __FILE__ string and no RTTI, so its file name is not attested; the
-// header and source names are ours (tier 3).  Extent and evidence: see the top of
-// BoundingBoxTreeQuery.cpp.
-//
-// The node layouts are the ones BoundingBoxTreeBuild.h documents for the builder (the same
-// 0x24-byte interior node, 0x1c-byte triangle and segment ("box") leaves and 0x10-byte point
-// leaf).  This unit is written against the Math3D Vec3/Matrix4 and has its own per-unit
-// kVec3 set (Math3D.h), so it cannot include BoundingBoxTreeBuild.h, which declares the
-// builder's kVec3 constants extern.  All names are tier 3.
+// The queries against the collision models' bounding-box trees. The nodes and
+// leaves are the ones the builder makes (BoundingBoxTreeBuild.h). This unit
+// works on Math3D.h's Vec3 and Matrix4 and has its own vector constants, so it
+// cannot include the builder's header, which declares the builder's constants
+// extern; it declares the nodes again here.
 #ifndef BOUNDING_BOX_TREE_QUERY_H
 #define BOUNDING_BOX_TREE_QUERY_H
 
 #include "Math3D.h"
 
-// Interior node, 0x24 bytes.  volume >= 0 marks an interior node; a leaf stores -1.0f there.
+// An interior node. volume >= 0 marks one; a leaf stores -1.0f there.
 struct QueryTreeNode {
     float volume;
     Vec3 center;                // box centre
@@ -22,27 +18,28 @@ struct QueryTreeNode {
     QueryTreeNode* child[2];
 };
 
-// Triangle of a triangle leaf (the leaf from +0x04): what the triangle helpers receive.
+// The triangle of a triangle leaf, after its marker: what the triangle
+// helpers receive.
 struct QueryTriangle {
-    unsigned short vertex[3];   // indices into the query's vertex array (0x00578f4c)
+    unsigned short vertex[3];   // indices into the query's vertex array (s_vertices)
     Vec3 normal;                // face normal
     float planeOffset;
 };
 
-// Triangle leaf, 0x1c bytes.
+// A triangle leaf.
 struct QueryTriangleLeaf {
     float marker;               // -1.0f
     QueryTriangle tri;
 };
 
-// Point leaf, 0x10 bytes.
+// A point leaf.
 struct QueryPointLeaf {
-    float marker;               // +0x00 -1.0f
-    Vec3 point;                 // +0x04
+    float marker;               // -1.0f
+    Vec3 point;
 };
 
-// Segment leaf of a model tree, 0x1c bytes (BoundingBoxTreeBuild.h's box leaf: two corners,
-// used by the leaf tests as the two ends of a segment).
+// The segment leaf of a model tree: BoundingBoxTreeBuild.h's box leaf, whose
+// two corners the leaf tests use as the two ends of a segment.
 struct QuerySegmentLeaf {
     float marker;               // -1.0f
     Vec3 end[2];
@@ -54,23 +51,21 @@ struct QuerySegmentLeaf {
 // Inline helpers as this unit's code expands them.
 // ---------------------------------------------------------------------------------------
 
-// Dot product and squared length: VC6 emits (y + x) + z for this grouping (tier 2:
-// PointSegmentDistance 0x0042ac00 and SegmentBoxOverlap 0x004253b0 are exact only with it;
-// the out-of-line DotProduct copy 0x0040ae30 sums in the same order, and so does
-// Vec3Normalize 0x005087b0, see Math3D.h).  The parentheses around a.y * b.y make
-// PointInTriangle 0x004278d0 store a copied component after the inner faddp, as retail does
-// (docs/VC6_OPERAND_ORDER.md section 3); the other users keep their bytes.
+// Dot product and squared length.
+//! codegen: these two grouped so the sum comes out (y + x) + z -> BOUNDINGBOXTREEQUERY.md#helpers
 inline float QueryDot(const Vec3& a, const Vec3& b) { return a.z * b.z + (a.x * b.x + (a.y * b.y)); }
 inline float QuerySquareMagnitude(const Vec3& v) { return v.z * v.z + (v.x * v.x + v.y * v.y); }
 
-// fabs as compare-and-negate (constant 0x00550484), and the min/max the box tests use.
+// The absolute value, as a compare and a negation.
+//! codegen: not fabs -> BOUNDINGBOXTREEQUERY.md#helpers
 inline float QueryAbs(float v) { return v < 0.0f ? -v : v; }
+// The min and max the box tests use.
 inline float QueryMin(float a, float b) { return a < b ? a : b; }
 inline float QueryMax(float a, float b) { return a > b ? a : b; }
 
-// p * inverse(m) for a rigid m: subtract the translation row, then dot with each rotation row.
-// The by-value point is modified in place: that is what makes VC6 copy it at the call site
-// (BoxSphereOverlap 0x00425750).  Same arithmetic as the out-of-line InverseTransformPoint
+// p times the inverse of a rigid m: subtract the translation row, then dot with
+// each rotation row. The same arithmetic as the out-of-line InverseTransformPoint.
+//! codegen: the point by value, changed in place, so the call site copies it -> BOUNDINGBOXTREEQUERY.md#helpers
 inline void InverseTransformPointInline(Vec3* out, Vec3 p, const Matrix4* m)
 {
     p.x -= m->_41;
@@ -113,30 +108,31 @@ inline void InvertRigid(Matrix4* m)
 }
 
 // ---------------------------------------------------------------------------------------
-// Out-of-line call views (see Math3D.h): sites where retail calls the non-inlined
-// COMDAT copy of a Vec3 helper instead of expanding it (VC6 inline budget).  Declared only;
-// the bindings map them to the retail copies.
+// Out-of-line call views (see Math3D.h): where the code calls the out-of-line
+// copy of a Vec3 helper instead of expanding it, once the inline budget runs
+// low. Declared only; the game build links each to its copy.
 // ---------------------------------------------------------------------------------------
 
-// Vec3::Vec3(float, float, float), 0x00404e60 (thiscall, ret 0xc).
+// Vec3's constructor, out of line.
+//! codegen: the constructor called, not expanded -> BOUNDINGBOXTREEQUERY.md#helpers
 struct Vec3Call : Vec3 {
     Vec3Call(float x_, float y_, float z_);
 };
 
-// Vec3::operator+=, 0x00428060 (thiscall, ret 4).
+// Vec3's operator+=, out of line.
 #include "VectorAddAssign.h"
 
 // By-value views of the out-of-line operators (same ABI: hidden result pointer first).
-Vec3 Vec3Sub(const Vec3& a, const Vec3& b);     // 0x00421d00 operator-
-Vec3 Vec3Add(const Vec3& a, const Vec3& b);     // 0x00421cb0 operator+
-Vec3 Vec3Scale(const Vec3& v, float s);         // 0x005015b0 operator*(const Vec3&, float)
-float Vec3Dot(const Vec3& a, const Vec3& b);    // 0x0040ae30 DotProduct
-Vec3 Vec3ScaleLeft(float s, const Vec3& v);     // 0x00428090 operator*(float, const Vec3&)
-float Vec3LengthCall(const Vec3* v);            // 0x00435ec0 length (CollisionLength)
-float Vec3Length(const Vec3& v);                // 0x00435ec0 length, by reference
+Vec3 Vec3Sub(const Vec3& a, const Vec3& b);     // operator-
+Vec3 Vec3Add(const Vec3& a, const Vec3& b);     // operator+
+Vec3 Vec3Scale(const Vec3& v, float s);         // vector times float
+float Vec3Dot(const Vec3& a, const Vec3& b);    // DotProduct
+Vec3 Vec3ScaleLeft(float s, const Vec3& v);     // float times vector
+float Vec3LengthCall(const Vec3* v);            // length (CollisionLength)
+float Vec3Length(const Vec3& v);                // the same length, by reference
 
-// The operators expanded inline while their constructor is called out of line (the nested
-// expansion is the first one VC6 gives up when the budget runs low).
+// The operators expanded inline while their constructor is called out of line.
+//! codegen: these three: the nested constructor is the first expansion a low budget drops -> BOUNDINGBOXTREEQUERY.md#helpers
 inline Vec3 SubtractCtorCall(const Vec3& a, const Vec3& b)
 {
     return Vec3Call(a.x - b.x, a.y - b.y, a.z - b.z);
@@ -168,7 +164,6 @@ int BoxTriangleQuery(const Vec3* center, const Vec3* halfExtents, const QueryTri
 int LeafPairQuery(QuerySegmentLeaf* a, QueryTriangleLeaf* b);
 int PointInTriangle(const Vec3* p, const QueryTriangle* tri);
 int SegmentTriangleQuery(const QueryTriangle* tri, const Vec3* segment, const Matrix4* m);
-                                                                                   // 0x00427c10
 int TreeTreeQueryNodes(QueryTreeNode* a, QueryTreeNode* b, int useMotion);
 #include "CollisionTransforms.h"
 int CapsuleTreeQuery(const Vec3* ends, float radius, float radiusSq, QueryTreeNode* node,
@@ -179,8 +174,7 @@ void Vec3TransformNormalTranspose(Vec3* out, Vec3 v, const Matrix4* m);
 void TransformPointPtr(Vec3* out, const Vec3* v, const Matrix4* m);
 void InverseTransformPoint(Vec3* out, Vec3 p, const Matrix4* m);
 // A distance between the segments p0 + s*d0 and p1 + t*d1 (0 when d0 x d1 is
-// zero); CapsuleTreeQuery reports a hit when it exceeds the radius.  Near miss
-// (docs/BOUNDINGBOXTREEQUERY.md).
+// zero); CapsuleTreeQuery reports a hit when it exceeds the radius.
 float SegmentSegmentDistance(const Vec3* p0, const Vec3* d0, const Vec3* p1, const Vec3* d1);
 float PointSegmentDistance(const Vec3* p, const Vec3* a, const Vec3* b);
 

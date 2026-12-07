@@ -847,7 +847,7 @@ Strict exact with the units' existing sources (registration pending):
   capsule's end points go through two transforms (registration notes in
   `src/krusty2/targets.json`).
 - BoundingBoxTreeQuery.cpp: SegmentTreeQuery `0x00429e90`, LeafNodeQuery `0x004269e0` and
-  LeafPairQuery `0x004275f0` (see [BOUNDINGBOXTREEQUERY.md](BOUNDINGBOXTREEQUERY.md#exact-forms)).
+  LeafPairQuery `0x004275f0` (see [BOUNDINGBOXTREEQUERY.md](BOUNDINGBOXTREEQUERY.md#functions)).
 - VisibilityQuadTree.cpp: the unit's 18 initializer functions (see the
   [wave-4 binding evidence](#wave-4-binding-evidence)) and the
   five VisibilityClipper helpers 0x0052f0a0, 0x0052f140, 0x0052f340, 0x0052f4d0,
