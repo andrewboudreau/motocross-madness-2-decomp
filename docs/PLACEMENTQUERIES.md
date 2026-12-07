@@ -35,7 +35,7 @@ The canonical `src/krusty2/ObjectPlacement.cpp` (strict exact,
 [OBJECTPLACEMENT.md](OBJECTPLACEMENT.md)) calls
 the three under these names, through local declarations.
 
-Source forms that mattered:
+## Source forms that mattered
 
 - The type ids are `unsigned char`. Retail sets the sentinel with
   `mov bl, 0xff`. A signed `char` -1 gives `or bl, 0xff`.

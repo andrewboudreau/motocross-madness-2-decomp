@@ -1,13 +1,14 @@
+// PlacementQueries.cpp
+//
+// The placement area queries FindObjectPlacement runs on its probes: whether a
+// sphere touches a collision object or vegetation, whether a point lies in a
+// placement square, and the clamp of a position into that square.
 #include "Terrain.h"
-// Placement area queries (0x004b08f0..0x004b0df0). The code sits after
-// ObjectPicker.cpp's last function and before ObjectPlacement.cpp's first
-// __FILE__ reference, and ObjectPlacement (0x004b0df0) is the main caller.
-// No literal ties it to either file, so the file name is ours (tier 3).
 
 // The quadtree of collision objects (BeginQuery/NextObject/EndQuery, g_collisionQuadTree).
 #include "QuadTreeDeclarations.h"
 
-#include "TypeRegistry.h"                                    // g_TypeRegistry 0x00575744
+#include "TypeRegistry.h"                                    // g_TypeRegistry
 
 struct CollisionVec3 {
     float x;
@@ -25,7 +26,8 @@ inline CollisionVec3 operator-(const CollisionVec3& a, const CollisionVec3& b)
 }
 
 // The members of CollisionObject (krusty2 CollisionObject.h) read
-// here. A quadtree entry is the CollisionObject itself (QuadTreeObject at +0).
+// here. A quadtree entry is the CollisionObject itself (its QuadTreeObject
+// comes first).
 class CollisionObject {
 public:
     char field_0x00[8];
@@ -38,12 +40,12 @@ public:
     int ignoreCount;
 };
 
-// 0x004394f0 (CollisionObject.cpp): whether the sphere touches the object.
+// From CollisionObject.cpp: whether the sphere touches the object.
 int SphereTouchesObject(const CollisionVec3* center, float radius, float radiusSq, CollisionObject* object);
 
-// The type ids are compared as unsigned bytes: retail loads 0xff with
-// `mov bl, 0xff`, where a signed char -1 gives `or bl, 0xff`.
+// The cached type ids, compared as unsigned bytes.
 static char s_typeIdsReady;
+//! codegen: these two unsigned, for retail's load of the 0xff sentinel -> PLACEMENTQUERIES.md#source-forms-that-mattered
 static unsigned char s_collisionObjectTypeId = 0xff;
 static unsigned char s_vegetationTypeId = 0xff;
 
