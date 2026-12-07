@@ -54,6 +54,21 @@ Character is declared in `D3DIMSoultreeCharacter.h` with D3DIMSoultreeCharacter
   gives another tier; the evidence that sat in the header is in
   [NAMING.md](NAMING.md#name-evidence-from-source-comments).
 
+### Motion and pose records
+
+`Motion.h` and `MotionPose.h` hold the two records the motion code shares.
+
+- Motion is 0xcc bytes; MotionManager::Load allocates it (line 0x159). Its
+  offsets are tier 1 (Load, LoadMot, LoadVue, FreeMotion and the playback
+  code), its names tier 3. Motion.h is split from Motnctrl.h so that readers
+  of a character's current motion (wrecker.cpp) need not include Math3D.h,
+  whose per-file vector constants would add dynamic initializers to their
+  unit; Motion.h tags the struct `//! codegen`.
+- CharacterPose is the 0x2c-byte pose record (names tier 3). Its
+  `nodeIndex` is a row of the name table (`<< 6` in the address
+  arithmetic); D3DIMSoultreeCharacter's slot 3 sets `hasPose` after
+  capturing and its slot 6 tests it.
+
 ## Functions
 
 In source order. Exact unless the entry says otherwise.

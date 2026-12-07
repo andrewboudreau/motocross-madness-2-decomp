@@ -172,8 +172,6 @@
     "src/krusty2/MorphBastardModifier.cpp": {"addr-comment": 20, "offset-comment": 2, "status-comment": 10, "placeholder-name": 1},
     "src/krusty2/MorphBastardModifier.h": {"addr-comment": 14, "offset-comment": 3, "placeholder-name": 1},
     "src/krusty2/MorphBastardModifierCore.h": {"addr-comment": 9, "offset-comment": 2},
-    "src/krusty2/Motion.h": {"addr-comment": 2, "offset-comment": 2},
-    "src/krusty2/MotionPose.h": {"offset-comment": 2},
     "src/krusty2/Motnctrl.cpp": {"placeholder-name": 24, "reinterpret-cast": 7},
     "src/krusty2/Motnctrl.h": {"addr-comment": 1, "offset-comment": 1, "placeholder-name": 3},
     "src/krusty2/MovingPart.cpp": {"status-comment": 1, "placeholder-name": 1},

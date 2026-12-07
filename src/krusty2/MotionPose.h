@@ -1,19 +1,22 @@
-// Pose records used by D3DIMSoultreeMotnctrl.cpp.
+// MotionPose.h
+//
+// The pose of one node of a character: which node, and its axes and
+// position.
 #ifndef MOTION_POSE_H
 #define MOTION_POSE_H
 
 #include "Math3D.h"
 
-// One 0x2c-byte pose record (names tier 3): the node it targets (row index into the character's
-// node table), a flag selecting between the two apply paths and the node pose.
+// One pose record: the node it targets (a row of the character's node
+// table), a flag selecting between the two apply paths and the node's pose.
 struct CharacterPose {
-    unsigned char nodeIndex;  // row in the name table (<< 6 in the address arithmetic)
-    int hasPose;              // slot 3 stores 1 after capturing; slot 6 tests it
+    unsigned char nodeIndex;  // row in the name table
+    int hasPose;              // 1 once the pose is captured; the Apply methods test it
     Vec3 axisZ;               // passed as axisZ to SetAxesPtr/SetAxesIn
     Vec3 axisY;               // passed as axisY
     Vec3 position;            // passed to SetPosition/TranslateIn
 };
 
 // MotionPoseList (the {int, records, count} list) is declared with Character in
-// src/krusty2/D3DIMSoultreeCharacter.h.
+// D3DIMSoultreeCharacter.h.
 #endif
