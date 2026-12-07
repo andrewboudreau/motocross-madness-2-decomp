@@ -1,12 +1,7 @@
-// First promoted class reconstruction for MCM2.
+// BaseObject.h
 //
-// Confirmed by retail MSVC RTTI:
-//   class name: BaseObject
-//   primary vtable: 0x005507c0
-//
-// Confirmed layout:
-//   +0x00 vptr
-//   +0x04 32-bit reference-count-like field
+// The reference-counted base of the game's objects: it starts with one
+// reference and deletes itself when the last one is released.
 #ifndef BASE_OBJECT_H
 #define BASE_OBJECT_H
 
@@ -20,7 +15,7 @@ public:
     virtual int GetRefCount();
 
 protected:
-    int refCount; // offset/width confirmed; original member name unknown
+    int refCount;
 };
 
 #endif

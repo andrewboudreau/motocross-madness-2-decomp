@@ -14,7 +14,6 @@
     "src/krusty2/BackgroundImage.cpp": {"addr-comment": 10, "offset-comment": 3, "status-comment": 2, "placeholder-name": 5},
     "src/krusty2/BackgroundImage.h": {"addr-comment": 6, "offset-comment": 6, "status-comment": 1, "placeholder-name": 2},
     "src/krusty2/BackgroundImageHooks.cpp": {"addr-comment": 2, "offset-comment": 1},
-    "src/krusty2/BaseObject.h": {"addr-comment": 1, "offset-comment": 2},
     "src/krusty2/BaseQuarryEvent.h": {"addr-comment": 16, "offset-comment": 6, "status-comment": 1, "placeholder-name": 4},
     "src/krusty2/Bike.cpp": {"placeholder-name": 19, "reinterpret-cast": 18},
     "src/krusty2/Bike.h": {"addr-comment": 5, "offset-comment": 5},
