@@ -1,24 +1,11 @@
-// BikeAI.cpp -- reconstruction of D:\aardvark\VC\krusty2\BikeAI.cpp (string 0x005678d4).
+// BikeAI.cpp
 //
-// Extent (strong inference): 0x0040d070..0x00416e1f.
-//  * Bike.cpp's last function is Bike vtable slot 96 at 0x0040d030 (ends 0x0040d063);
-//    bikerace.cpp's first xref is 0x0041807d.  No other source path sorts between
-//    Bike.cpp and BikeAI.cpp.
-//  * BikeAI's own __FILE__ xrefs: 0x00414847 and 0x0041486f (debug new in 0x00414370)
-//    and 0x00416c36 (in 0x00415640); EH funclet 0x00549916.
-//  * The file-static filter at 0x00577ac0 initialised by 0x0040d080 is read and
-//    written only by 0x00413200, a KrustyBike method called from KrustyBike.cpp
-//    (0x00496c27).  So the $E group at 0x0040d070 opens this TU.
-//  * One Math3D.h constant set (0x00414210..0x0041435b) sits in the range; the
-//    next set (0x00417350) belongs to the TU that holds BikeCamera, so BikeCamera
-//    (0x00416e20..) is outside this file.
-// The free functions below are cdecl helpers used by the AI path code
-// (0x0040d200, 0x0040e510, 0x0040eca0) and the path motion prediction 0x0040d200
-// itself.  All names are provisional.  The functions run in retail order.  The steering
-// direction 0x0040e510 is exact; the look-ahead simulation 0x0040eca0, the KrustyBike
-// members 0x00413200 and 0x00414370 that sit in this unit (class layout:
-// KrustyBike.h) and the obstacle query 0x00415640 are near misses, each with a
-// status comment (docs/BIKEAI.md has the forms tried).
+// How a computer rider drives. UpdateAIRacingLine lays out the racing line for the
+// frame: a path along the track, a line through the next gates or a free-roam
+// target. PredictPathMotion and PathSteeringDirection read the line ahead of the
+// bike, QuerySegmentObstacles finds what is in the way, and SimulateLookAhead moves
+// the bike as two wheel points. SimulateAIFrame, the AI bike's physics step, and
+// UpdateAIRacingLine are KrustyBike members (KrustyBike.h).
 #include "TrackGame.h"
 #include "Math3D.h"
 #include "Terrain.h"
@@ -38,22 +25,17 @@
 #include <stdlib.h>
 #include <string.h>
 
-// 0x00577ac0, 20 bytes: a VehicleSmoother used by 0x00413200. Its
-// initializer stores the five fields in VehicleSmoother's constructor order,
-// and the step below is Vehicle.cpp's VehSmooth:
-// alpha = min(dt / timeConstant, 1); value += (target - value) * alpha.
+// Eases the AI rider's lean in the air (SimulateAIFrame). Its step is Vehicle.cpp's
+// VehSmooth: alpha = min(dt / timeConstant, 1); value += (target - value) * alpha.
 VehicleSmoother g_BikeAIFilter_00577ac0(0.5f, 0.0f, 1.0f, -1.0f);
 
-// Statics with an empty constructor: their $E initializers are a jmp to a bare ret
-// (0x0040d0c0, 0x0040d0e0, 0x0040d100 here, 0x0040d1e0 after 0x0040d120 and
-// 0x00414350 after the Math3D set).  Their addresses never appear in the code, so
-// type and identity are unknown; Vec3 (empty user constructor) reproduces the shape.
+// File statics that nothing reads; only their empty initializers are left.
+//! codegen: unused; these three give retail's empty initializers -> BIKEAI.md#file-statics
 static Vec3 s_BikeAIUnknownStatic_0;
 static Vec3 s_BikeAIUnknownStatic_1;
 static Vec3 s_BikeAIUnknownStatic_2;
 
-// 0x0040d120, 182 bytes, cdecl, hidden result pointer: returns v unchanged when it is
-// the zero vector, otherwise v * FastInvSqrt(|v|^2).
+// v scaled to unit length; the zero vector comes back unchanged.
 Vec3 SafeNormalize(Vec3 v)
 {
     if (v.x == 0.0f && v.y == 0.0f && v.z == 0.0f)
@@ -62,11 +44,12 @@ Vec3 SafeNormalize(Vec3 v)
     return Vec3(v.x * invLen, v.y * invLen, v.z * invLen);
 }
 
+//! codegen: unused; these two give retail's empty initializers -> BIKEAI.md#file-statics
 static Vec3 s_BikeAIUnknownStatic_3;
 static Vec3 s_BikeAIUnknownStatic_4;
 
-// Inline length helper: same body as the out-of-line 0x00413190 (inlined in 0x0040e510
-// and 0x00413200).
+// |v|, with 0 and 1 returned exactly.
+//! codegen: Vec3Magnitude written inline -> BIKEAI.md#vec3magnitude
 inline float BikeAILength(const Vec3& v)
 {
     float lenSq = (v.x * v.x + v.y * v.y) + v.z * v.z;
@@ -77,15 +60,8 @@ inline float BikeAILength(const Vec3& v)
     return 1.0f / FastInvSqrt(lenSq);
 }
 
-// Length of a path segment, in 0x0040d200 (seg.y is 0 there, so VC6 folds the y*y
-// term) and at 0x0040e510's walk.  Same result as BikeAILength; the redundant
-// parentheses around x*x and y*y are a source-form difference
-// (docs/VC6_OPERAND_ORDER.md section 3): with the x*x pair VC6 emits the preceding
-// store (`seg.y = 0` in 0x0040d200, the named copy's z in 0x0040e510) after the x*x
-// product, as retail does at all four segment sites, and with the y*y pair 0x0040e510's
-// walk loads the y product before the x product, as retail does at both of its sites
-// (inert in 0x0040d200).  The takeoff-speed and nearest-point sites (BikeAILength) need
-// the plain form.
+// The length of a path segment.
+//! codegen: x*x and y*y bracketed -> BIKEAI.md#predictpathmotion
 inline float BikeAISegmentLength(const Vec3& v)
 {
     float lenSq = ((v.x * v.x) + (v.y * v.y)) + v.z * v.z;
@@ -96,29 +72,9 @@ inline float BikeAISegmentLength(const Vec3& v)
     return 1.0f / FastInvSqrt(lenSq);
 }
 
-// Matching notes for 0x0040d200 (PredictPathMotion below), which is strict exact.  Its
-// frame needed `normal` at function scope (inside the loop body VC6 packs it into dir's
-// slot) and the done-block flat speed reusing `flatSpeed`.  Three source forms place the last instructions
-// (docs/VC6_OPERAND_ORDER.md section 3):
-//  * the segment length is BikeAISegmentLength, whose `(x*x)` parentheses put the
-//    `seg.y = 0` store between the x*x and z*z products (BikeAILength's plain form
-//    is needed at the takeoff-speed site; one helper for all sites loses the frame
-//    slot of that site);
-//  * BikeAIDotZ parenthesises y*y, which puts the ground-branch
-//    `simPos.y = ground.y` store after the z*z product;
-//  * before the loop the segment (single-point path) and the direction are taken
-//    from `simPos` rather than from `pos` (the loop does the same), which gives
-//    simPos.z an earlier leaf so `simPos += dt * simVel` loads the product's z first
-//    (`fld t.z; fadd simPos.z`).
-// Tried without effect on those spots: the parentheses on BikeAILength at the other
-// sites, by-value/pointer helpers with the plain body, the declaration and
-// constructor forms of simPos, ground and target, and 96 forms of `simPos += dt *
-// simVel; simPos.y += gravity * halfDtSq; simVel.y += gravity * dt` (operator order,
-// parentheses, written-out sums).
-
-// Debug line endpoints at 0x00578dc0 drawn by BikeRace (BikeRace.h and
-// BikeRaceDebugState.cpp define them as Vector3, MatrixUtil.h).  BikeAI writes them as
-// Vec3: the same three floats, copied as one 12-byte struct.
+// The line from the bike to its path target that BikeRace's debug overlay draws.
+// BikeRace.h and BikeRaceDebugState.cpp declare it as Vector3 (MatrixUtil.h); BikeAI
+// writes it as Vec3, the same three floats, copied whole.
 extern Vector3 g_PathTargetDebugLine[2];
 
 inline Vec3* PathTargetDebugLine()
@@ -126,21 +82,21 @@ inline Vec3* PathTargetDebugLine()
     return reinterpret_cast<Vec3*>(g_PathTargetDebugLine);
 }
 
-// Dot product in the operand order retail 0x0040d200 evaluates: (y + x) + z.  The
-// parentheses around y*y place the ground-branch `simPos.y = ground.y` store after
-// the z*z product (retail); without them it is issued before the first faddp.
+// The dot product PredictPathMotion uses, summed (y + x) + z.
+//! codegen: y*y bracketed -> BIKEAI.md#predictpathmotion
 inline float BikeAIDotZ(const Vec3& a, const Vec3& b)
 {
     return a.z * b.z + (a.x * b.x + (a.y * b.y));
 }
 
-// Call view of the out-of-line Vec3 constructor 0x00404e60 (see Math3D.h).
+// A Vec3 built by Vec3's out-of-line constructor (Math3D.h).
+//! codegen: the constructor called, not expanded -> BIKEAI.md#call-views
 struct BikeAIVec3Call : Vec3 {
     BikeAIVec3Call(float x_, float y_, float z_);
 };
 
-// Inline normalize with the same body as Vec3Normalize (0x005087b0); in 0x0040d200 the
-// dot product (0x0040ae30) and the constructor (0x00404e60) are out-of-line calls.
+// v normalised; returned as it is when |v|^2 is exactly 1.
+//! codegen: Vec3Normalize written inline -> BIKEAI.md#call-views
 inline Vec3 BikeAINormalize(const Vec3& v)
 {
     float lenSq = Vec3DotCall(&v, &v);
@@ -150,7 +106,7 @@ inline Vec3 BikeAINormalize(const Vec3& v)
     return BikeAIVec3Call(v.x * invLen, v.y * invLen, v.z * invLen);
 }
 
-// 0x0040d200, 4464 bytes, cdecl: predicts the bike's motion along the AI path.
+// Predicts the bike's motion along the AI path.
 // Starting at 'pos' with the flat speed of 'vel', it steps by 'dt' (gravity -32 when
 // more than 0.5 above the ground under it, ground contact removes the velocity into
 // the ground normal), advances the path parameter and steers towards the path point
@@ -163,9 +119,9 @@ inline Vec3 BikeAINormalize(const Vec3& v)
 // Writes the reached segment/parameter to the path, the flat direction to the
 // target in *outDir and the takeoff velocity in *outVel when the takeoff came
 // within 0.5 s, and the takeoff time (10 when none) in *outTakeoffTime.  Always
-// sets the debug line 0x00578dc0 (pos and target raised by 3).  Returns 0 for a
+// sets the path-target debug line (pos and target raised by 3).  Returns 0 for a
 // missing path/terrain, an index outside the path or dt <= 0, else 1.
-// Callers: 0x0040f2c9 and 0x00412654.  Arithmetic tier 1, names tier 3.
+//! retail-quirk: sinA and secA can be read unset -> BIKEAI.md#predictpathmotion
 int PredictPathMotion(Vec3 pos, Vec3 vel, BikeAIRacingLine* path, Vec3* outDir,
                           float maxTime, float dt, Terrain* terrain, float side,
                           float* outTakeoffTime, Vec3* outVel)
@@ -296,7 +252,7 @@ int PredictPathMotion(Vec3 pos, Vec3 vel, BikeAIRacingLine* path, Vec3* outDir,
         float dist = FastSqrt(toLanding.x * toLanding.x + toLanding.z * toLanding.z);
         flatSpeed = FastSqrt(takeoffVel.x * takeoffVel.x + takeoffVel.z * takeoffVel.z);
         if (dist > 20.0f) {
-            float sinA, secA;   // left unset when the takeoff has no flat speed (as retail)
+            float sinA, secA;   // left unset when the takeoff has no flat speed
             if (flatSpeed > 0.0f) {
                 float spd = BikeAILength(takeoffVel);
                 sinA = takeoffVel.y / spd;
@@ -331,11 +287,10 @@ int PredictPathMotion(Vec3 pos, Vec3 vel, BikeAIRacingLine* path, Vec3* outDir,
 }
 
 
-// 0x0040e370, 416 bytes, cdecl: ballistic landing prediction.  Steps a point from
-// 'start' with velocity 'velocity' in 0.1 s steps (gravity 32: y += vy*dt - 0.16,
-// vy -= 3.2) until it is no longer 6 units above the ground under it.  Writes the
-// elapsed time, the displacement and the last ground normal; always returns 1.
-// Tier 1 arithmetic; tier 3 names.  Callers: 0x004134f6 and 0x00415544.
+// Ballistic landing prediction.  Steps a point from 'start' with velocity
+// 'velocity' in 0.1 s steps (gravity 32: y += vy*dt - 0.16, vy -= 3.2) until it is
+// no longer 6 units above the ground under it.  Writes the elapsed time, the
+// displacement and the last ground normal; always returns 1.
 int PredictLanding(Vec3 start, Vec3 velocity, float* outTime, Vec3* outDelta,
                           Vec3* outNormal, Terrain* terrain)
 {
@@ -363,22 +318,21 @@ int PredictLanding(Vec3 start, Vec3 velocity, float* outTime, Vec3* outDelta,
 }
 
 
-// The AI racing line BikeAIRacingLine is declared in KrustyBikeTypes.h
-// (KrustyBike+0x838 holds one).
+// The AI racing line BikeAIRacingLine is declared in KrustyBikeTypes.h; each
+// KrustyBike holds one, aiPath.
 
-// 0x0047b800 (cdecl, after gameui.cpp): 2D (x, z) intersection of the line a + s*da
-// with the line b + u*db; writes s and u, returns 0 when they do not intersect
-// (tier 2 from the callers; name tier 3).
+// 2D (x, z) intersection of the line a + s*da with the line b + u*db; writes s and
+// u, returns 0 when they do not intersect.
 int IntersectLines(float ax, float az, float dax, float daz, float bx, float bz,
                           float dbx, float dbz, float* s, float* u);
 
-// 0x0040e510, 1935 bytes (+1 nop of alignment), cdecl: steering direction along an AI path.  The fourth
-// argument is the bike's speed (0x0040eca0 pushes it as a float); it is not read.  Finds the
-// path point nearest to 'pos', refines the segment by intersecting the perpendicular
-// through 'pos' with the neighbouring segments, walks 'lookAhead' (+ |offset| in race
-// kinds 2 and 3) along the path, and returns in *outDir the flat unit direction from
-// 'pos' to that point shifted sideways by 'side'.  Stores the reached segment/parameter
-// in the path.  Callers: 0x0040f1ef and 0x0041256c.  Names tier 3.
+// Steering direction along an AI path.  Finds the path point nearest to 'pos',
+// refines the segment by intersecting the perpendicular through 'pos' with the
+// neighbouring segments, walks 'lookAhead' (+ |offset| in race kinds 2 and 3) along
+// the path, and returns in *outDir the flat unit direction from 'pos' to that point
+// shifted sideways by 'side'.  Stores the reached segment/parameter in the path.
+// 'speed', the bike's speed, is not read.
+//! codegen: one seg for the whole function, and its dead y stores -> BIKEAI.md#pathsteeringdirection
 int PathSteeringDirection(Vec3* outDir, Vec3 pos, BikeAIRacingLine* path, float speed,
                           float side)
 {
@@ -488,21 +442,20 @@ int PathSteeringDirection(Vec3* outDir, Vec3 pos, BikeAIRacingLine* path, float 
 }
 
 // ---------------------------------------------------------------------------
-// 0x00415640 and its helpers.
+// The helpers of QuerySegmentObstacles, the last function in the file.
 // ---------------------------------------------------------------------------
 
-#include "TypeRegistry.h"   // g_TypeRegistry 0x00575744
+#include "TypeRegistry.h"   // g_TypeRegistry
 
-#include "GameObjectIterator.h"   // gameobj.cpp's iterator (0x94 bytes)
+#include "GameObjectIterator.h"   // gameobj.cpp's iterator
 
-// CollisionObject.cpp: 0x00439820 (segment) and 0x00439600 (capsule) object tests, both in
-// src/krusty2/CollisionObject.cpp.
+// CollisionObject.cpp's segment and capsule tests against one object.
 int SegmentTouchesObject(const CollisionVec3* ends, CollisionObject* object, CollisionVec3* outPoint,
                          CollisionVec3* outNormal);
 int CapsuleTouchesObject(CollisionVec3* ends, float radius, float radiusSq, CollisionObject* object);
 
-// Length / normalize shapes of 0x00415640 and 0x0040eca0 (see the file header): the dot
-// product 0x0040ae30 and, in the normalizes, the constructor 0x00404e60 are out-of-line.
+// |v| and v normalised, for SimulateLookAhead and QuerySegmentObstacles.
+//! codegen: the dot product called -> BIKEAI.md#call-views
 inline float BikeAILengthCall(const Vec3& v)
 {
     float lenSq = Vec3DotCall(&v, &v);
@@ -512,6 +465,7 @@ inline float BikeAILengthCall(const Vec3& v)
         return 1.0f;
     return 1.0f / FastInvSqrt(lenSq);
 }
+//! codegen: the dot product and constructor called -> BIKEAI.md#call-views
 inline Vec3 BikeAINormalizeSV(const Vec3& v)
 {
     float lenSq = Vec3DotCall(&v, &v);
@@ -521,35 +475,37 @@ inline Vec3 BikeAINormalizeSV(const Vec3& v)
     return BikeAIVec3Call(invLen * v.x, invLen * v.y, invLen * v.z);
 }
 
-// Squared distance and dot product of the owner branches of 0x00415640, grouped
-// z + ((x) + y): retail sums (x + y) + z and issues the dot-call argument pushes after
-// the z*z term.  Math3D's flat SquareMagnitude / DotProduct give (x + z) + y with the
-// pushes before it (72 bytes).  Both helpers need the parenthesised x product.
+// Squared length and dot product, summed (x + y) + z.
+//! codegen: grouped z + ((x) + y) -> BIKEAI.md#querysegmentobstacles
 inline float BikeAISquareMagnitude(const Vec3& v)
 {
     return v.z * v.z + ((v.x * v.x) + v.y * v.y);
 }
 
+//! codegen: grouped z + ((x) + y) -> BIKEAI.md#querysegmentobstacles
 inline float BikeAIDot3(const Vec3& a, const Vec3& b)
 {
     return a.z * b.z + ((a.x * b.x) + a.y * b.y);
 }
 
-// Max / min with by-value arguments.  Retail's four bounds of the query box need the two
-// comparison spellings (0x00415c8f..0x00415cb5); the arguments are swapped in the call.
+// Max and min for the bounds of the query box.
+//! codegen: by value -> BIKEAI.md#querysegmentobstacles
 inline float BikeAIMax(float a, float b)
 {
     return a > b ? a : b;
 }
+//! codegen: by value, the compare reversed -> BIKEAI.md#querysegmentobstacles
 inline float BikeAIMaxR(float a, float b)
 {
     return b > a ? b : a;
 }
+//! codegen: by value, the compare reversed -> BIKEAI.md#querysegmentobstacles
 inline float BikeAIMinR(float a, float b)
 {
     return b < a ? b : a;
 }
 
+//! codegen: the dot product and constructor called -> BIKEAI.md#call-views
 inline Vec3 BikeAINormalizeVS(const Vec3& v)
 {
     float lenSq = Vec3DotCall(&v, &v);
@@ -558,8 +514,10 @@ inline Vec3 BikeAINormalizeVS(const Vec3& v)
     float invLen = FastInvSqrt(lenSq);
     return BikeAIVec3Call(v.x * invLen, v.y * invLen, v.z * invLen);
 }
-// By-value view of operator*(const Vec3&, float) 0x005015b0.
+// Vec3's out-of-line product with a float, returning by value.
+//! codegen: the product called, not expanded -> BIKEAI.md#call-views
 Vec3 BikeAIVec3Scale(const Vec3& v, float s);
+//! codegen: the dot product and the product called -> BIKEAI.md#call-views
 inline Vec3 BikeAINormalizeScaleCall(const Vec3& v)
 {
     float lenSq = Vec3DotCall(&v, &v);
@@ -569,9 +527,9 @@ inline Vec3 BikeAINormalizeScaleCall(const Vec3& v)
     return BikeAIVec3Scale(v, invLen);
 }
 
-// Owners of the obstacle collision objects (CollisionObject::ownerObject) by ownerType:
-// 0x64 / 0x65 a segment (start +0x0c, direction +0x64), 0x69 a direction at +0x40.
-// Offsets tier 1 (0x00415db6, 0x00416732), roles tier 3.
+// Owners of the obstacle collision objects (CollisionObject::ownerObject), by
+// ownerType: 0x64 and 0x65 are segments with a start and a direction, 0x69 a
+// direction.
 struct BikeAISegmentObstacle {
     char pad_0x00[0x0c];
     Vec3 start;
@@ -583,11 +541,14 @@ struct BikeAIDirectionObstacle {
     Vec3 dir;
 };
 
-// Cached type ids (.data, initialised to 0xff), compared as unsigned bytes.
+// The type ids of CollisionObject and Vegetation, looked up on first use (0xff
+// until then).
+//! codegen: these two unsigned char -> BIKEAI.md#querysegmentobstacles
 static unsigned char s_BikeAICollisionObjectTypeId = 0xff;
 static unsigned char s_BikeAIVegetationTypeId = 0xff;
 
-// Debug segments and hit flags drawn by BikeRace slot 14 (BikeRace.h declares them).
+// The debug segments and hit flags BikeRace's debug overlay draws (BikeRace.h
+// declares them).
 extern int g_ObstacleDebugUpperHit;
 extern int g_ObstacleDebugHit;
 extern int g_ObstacleDebugLowerHit;
@@ -604,50 +565,39 @@ int QuerySegmentObstacles(Vec3* seg, float radius, int skipVegetation, int ignor
                           CollisionObject** ignoreList, float push, Vec3* outPush,
                           Vec3* outPoint, float* outDist, int nearOnly);
 
-// 0x00413190 follows 0x0040eca0 in retail; 0x0040eca0 calls it.
+// Defined after SimulateLookAhead, which calls it.
 float Vec3Magnitude(const Vec3* v);
 
-// SimulateLookAhead's dot products.  Retail sums x*x' + y*y' first and then adds z*z'
-// (sideDotF 0x0040fc3f, the penetration 0x0040fcf0, vn 0x0040fd22, the lateral dots
-// 0x0041116c).  Math3D's flat DotProduct comes out (x + z) + y and the former
-// BikeAIDotYZ x + (y + z); both round differently when every add rounds to 24 bits
-// (tools/emu_cases/kb_look_ahead.py at 0x007f: 139 of 200 runs differed).  Where a dot
-// is itself a term of a sum, VC6 merges the helper's top-level add into that sum; the
-// call site parenthesises the dot (lateralAccel).
+// SimulateLookAhead's dot product, summed (x + y) + z.
+//! codegen: z*z added last -> BIKEAI.md#simulatelookahead
 inline float BikeAILookDot(const Vec3& a, const Vec3& b)
 {
     return a.z * b.z + (a.x * b.x + a.y * b.y);
 }
 
-// dir2's double cross in the Vec3(x, y, z) constructor form with every product
-// parenthesised (provisional spelling): 1479 strict and aligned 3740 against 1432/3731
-// for Math3D CrossProduct at both levels; either level alone gives 1472/3665.
+// a x b, for SimulateLookAhead's start-up side axis and dir2's double cross.
+//! codegen: the constructor form, every product bracketed -> BIKEAI.md#simulatelookahead
 static inline Vec3 BikeAICrossCtor(const Vec3& a, const Vec3& b)
 {
     return Vec3((a.y * b.z) - (a.z * b.y), (a.z * b.x) - (a.x * b.z), (a.x * b.y) - (a.y * b.x));
 }
 
 // ---------------------------------------------------------------------------
-// 0x0040eca0.
+// SimulateLookAhead.
 // ---------------------------------------------------------------------------
 
-// Not exact (1763 of 17585 bytes, 17467 compiled, 131 calls against retail's
-// 132, in retail's order except two sites where VC6 calls an operator retail expands: VC6
-// exhausts the function's inline budget at other points than retail, and the frame is
-// 0x948 against 0x93c, so most offsets differ; docs/BIKEAI.md forms tried).
-// 0x0040eca0, 17585 bytes, cdecl, 22 arguments: simulates the bike as two wheel points
-// (front = center + fwd * 3.5, back = center - fwd * 3.5) for maxTime seconds in steps of
-// dt (at most 0.05).  Per step: terrain and probe-object ground under each wheel, spring
-// (k = 90) and damper on the suspension travel, velocity reflection on contact, AI aim
-// along the path (0x0040e510 / 0x0040d200) or the steering input, obstacle avoidance
-// through 0x00415640, target speed from path->targetSpeed and the speed table, sharing
-// of the longitudinal acceleration (0.65 / 0.35), integration, and the side axis leaning
-// towards the lateral acceleration.  Writes back center, forward, side, both wheel
-// velocities, their mean and its length, the suspension values, the contact flags, the
-// airborne flag and the largest impact.  Returns 0 when the jump prediction fails, else
-// 1.  Caller: KrustyBike 0x00413a0c.  Arithmetic tier 1 (decoded), names tier 3.
-// Both 0x0040d200 calls pass 0.05f as the sixth argument (retail pushes 0x3d4ccccd at
-// +0x5cd and +0x3951; an earlier 0.1f was a semantic slip).
+// Simulates the bike as two wheel points (front = center + fwd * 3.5, back = center
+// - fwd * 3.5) for maxTime seconds in steps of dt (at most 0.05).  Per step: terrain
+// and probe-object ground under each wheel, spring (k = 90) and damper on the
+// suspension travel, velocity reflection on contact, AI aim along the path
+// (PathSteeringDirection, PredictPathMotion) or the steering input, obstacle
+// avoidance through QuerySegmentObstacles, target speed from path->targetSpeed and
+// the speed table, sharing of the longitudinal acceleration (0.65 / 0.35),
+// integration, and the side axis leaning towards the lateral acceleration.  Writes
+// back center, forward, side, both wheel velocities, their mean and its length, the
+// suspension values, the contact flags, the airborne flag and the largest impact.
+// Returns 0 when the jump prediction fails, else 1.
+//! nonmatching -> BIKEAI.md#simulatelookahead
 int SimulateLookAhead(Vec3* steer, Vec3* frontVel, Vec3* rearVel, Vec3* outVel, float* outSpeed,
                           Vec3* center, Vec3* forward, Vec3* side, float maxTime, float dt,
                           Terrain* terrain, unsigned char* outAirborne, float* outImpact, CollisionObject* probe,
@@ -677,8 +627,8 @@ int SimulateLookAhead(Vec3* steer, Vec3* frontVel, Vec3* rearVel, Vec3* outVel, 
     Vec3 fwd = *forward;
     Vec3 sideV;
     if (!side) {
-        // With no side axis given, the up vector made perpendicular to fwd (0x0040ee7c: a
-        // second cross product with fwd before the SafeNormalize call).
+        // With no side axis given, the up vector made perpendicular to fwd: a second
+        // cross product with fwd before the normalise.
         Vec3 up;
         up = Vec3(0.0f, 0.0f, 0.0f);
         up.y = 1.0f;
@@ -761,7 +711,7 @@ int SimulateLookAhead(Vec3* steer, Vec3* frontVel, Vec3* rearVel, Vec3* outVel, 
     int airborne;
     // One rear ground point and both normals for the steps and the final placement:
     // the final rear query starts from the last step's point (QueryGround sets only y)
-    // and an empty terrain leaves the last step's normals, as in retail.
+    // and an empty terrain leaves the last step's normals.
     Vec3 groundR;
     Vec3 normalF;
     Vec3 normalR;
@@ -771,10 +721,7 @@ int SimulateLookAhead(Vec3* steer, Vec3* frontVel, Vec3* rearVel, Vec3* outVel, 
         Vec3 frontForce;
         frontForce.x = frontForce.y = frontForce.z = 0.0f;
         rearForce.x = rearForce.y = rearForce.z = 0.0f;
-        // The wheel drag coefficient (name provisional) is zero in this build.  Retail still subtracts
-        // v * drag at the loop head (0x0040f5fb: fld 0.0 ; fld force.x ; fsub, and
-        // -32 - [zero] for y): VC6 folds the zero products late, so the subtractions
-        // stay, where a literal 0.0f or a zero Vec3 folds them away.
+        // The wheel drag coefficient, zero in this build.
         float drag = 0.0f;
         do {
             sideF = sideV;
@@ -1122,7 +1069,6 @@ int SimulateLookAhead(Vec3* steer, Vec3* frontVel, Vec3* rearVel, Vec3* outVel, 
             acc.y += 512.0;
             acc = SafeNormalize(acc);
             acc = acc * dt;
-            // Retail scales component-wise with the unrounded reciprocal (0x00412aa1).
             Vec3 lean = acc + sideV * 4.0f * maxTime;
             float k = 1.0f / (maxTime * 4.0f + dt);
             sideV = Vec3(lean.x * k, lean.y * k, lean.z * k);
@@ -1216,7 +1162,7 @@ int SimulateLookAhead(Vec3* steer, Vec3* frontVel, Vec3* rearVel, Vec3* outVel, 
 }
 
 
-// 0x00413190, 106 bytes, cdecl: |v|, with 0 and 1 returned exactly.
+// |v|, with 0 and 1 returned exactly.
 float Vec3Magnitude(const Vec3* v)
 {
     float lenSq = (v->x * v->x + v->y * v->y) + v->z * v->z;
@@ -1228,78 +1174,15 @@ float Vec3Magnitude(const Vec3* v)
 }
 
 // ---------------------------------------------------------------------------
-// KrustyBike methods emitted in BikeAI.cpp: 0x00413200 and 0x00414370.
+// KrustyBike's AI members: the physics step and the racing line.
 // ---------------------------------------------------------------------------
-// Both are KrustyBike members (thiscall, ret 4, `this` in esi; KrustyBike.cpp's slot 49
-// 0x00496c27 and slot 63 0x004924c0 call them) that the linker placed inside BikeAI.cpp's
-// code: 0x00413200 reads and writes BikeAI's file-static filter 0x00577ac0, 0x00414370 holds
-// BikeAI.cpp's own __FILE__ xrefs (0x00414847, 0x0041486f), and they bracket the unit's
-// Math3D vector set 0x00414210.  The class layout is src/krusty2/KrustyBike.h
-// (aiPath at +0x838 and the AI fields +0x7e0..+0x834, +0x11b0, +0x11b4 are typed there).
-//
-// 0x00413200 (4112 bytes): every call, constant, branch and the instruction count (1120)
-// match.  Differences: (1) stack slots; the 0x74 frame is reached with two of slot 11's three
-// out-vectors at function scope, but VC6 places them above the steering vector where
-// retail has them in the middle of the frame (659 of 4122 strict bytes); with all three
-// in the hit block the frame is 0x5c, all three at function scope 0x80; (2) operand order
-// in the angular-velocity block: retail loads the forward vector's components first in
-// CrossProduct(forward, up) and mixes the order in CrossProduct(w, forward) (the leaf-age
-// rule of docs/VC6_OPERAND_ORDER.md; pointer locals for forward/up/w fixed half of it);
-// (3) the ground-branch lean clamp: retail stores the lean and reloads it for the -1 test,
-// the candidate keeps it on the FPU stack (a reference clamp helper does not change it).
-// Shapes that mattered: the gearbox timer as an inline taking dt (fld dt; fsubr), the
-// filter step as `step = tc; if (dt < step) step = dt` (tc loaded first),
-// the gearbox's one-byte drive-cut argument (retail pushes eax unmasked; the canonical
-// unsigned-char declaration preserves the former bool call's complete emission),
-// the x/y-grouped dot product, dot(normal, forward) in both AI branches, and
-// `(controlInput.y + 1) + 1` through a named temporary (one expression folds to + 2.0).
-// Not kept: `Vec3(0.0f)` zero temporaries (2033 strict but 27 differing instructions
-// against 17).
-//
-// 0x00414370 (4802 bytes): block order, calls and constants match (1291 vs 1302
-// instructions linked; strict 644/4802, aligned 1094 of 1302).  Retail's race-kind test lays out the default (free-roam) block first,
-// then kinds 1/5, then 2/3, which the nested `kind != 3 && kind != 2` form reproduces (a
-// switch builds a jump table).  Differences: frame 0x74 vs 0x78 (retail keeps the
-// difficulty in a stack slot, which the uninitialised trick delay of the other kinds
-// shares; the candidate gives it edi); in the kind 1/5 branch retail emits the gate
-// distance test right after the track loop and jumps back to it from the single-point and
-// no-track paths (the candidate places it after them); the random free-roam target scales
-// through a stored temporary.  The trick search needs the `for` form (a do/while is
-// rotated with the first division folded to * 0.2).  Declaring difficulty with the
-// other locals, or kind as well, or splitting kind's declaration leaves edi and 394
-// strict; reading difficulty after kind gives 237; a switch for the free-roam trick delay
-// loses 2 aligned instructions and the edi piece stays.  roamTarget is a Vec3: retail copies it
-// into the racing line with one struct copy and builds `roamTarget - position` as a vector
-// temporary (component-wise floats: 1052 aligned, Vec3: 1076).  The random roam target is written x, z,
-// then y (retail's zero store follows the second rand call; 1049 -> 1052 aligned of 1302).
-// The roam offset is the function-scope `dir` that the finished-bike branch later fills
-// through SegmentDirection: retail keeps the offset's stores because that slot (esp+0x34)
-// is address-taken (505 -> 662 strict, 1076 -> 1082 aligned; a separate roamOffset at
-// function scope 505, reusing a 629, c 624).  Retail keeps `invLen * dir.y` in the
-// inline normalize (dir.y is the zero register's value) while VC6 folds it here;
-// by-value, `v * invLen` and operand-order helper forms do not change that.
-// The off-track (kinds 2/3) loop measures aiPath.points[0], not points[i] (retail reads
-// the fixed +0x844/+0x848/+0x84c fields; the loop runs once, so behaviour is the same),
-// with BikeAISquareMagnitude's (x + y) + z, and is written `i = 0; while (1)` like the
-// other two loops (a `for (i = 0;;)` lets VC6 drop the first count test): 662 -> 644
-// strict (frame-slot shift), 1082 -> 1094 aligned.  Its body now matches retail; left
-// there: retail holds the count constant 1 in ebp (`mov ebp, 1; push ebp; mov [count],
-// ebp`) and 40.0f in ebx, the candidate uses immediates and another register for i.
-// Ruled out: do/while loops with the t test as the condition (rotated, the count test
-// moves to the bottom: 691 strict but 1078 aligned), swapping or replacing the gate-tail
-// dot helper (inert or 223 strict), and declaring difficulty/kind elsewhere (inert).
-// The local declaration order is inert.  Writing the gate tail after the loop with gotos
-// compiles to identical code: the block order comes from the flow graph, and retail's has
-// an extra `xor ebp, ebp` re-zero edge after the loop (its tail stores avoidNearOnly from
-// the zero register, the candidate an immediate). Both builds give the loop
-// counter ebp (`xor ebp, ebp ; ... inc ebp`); retail then restores the zero web
-// in ebp for the tail, the candidate ends the zero web at the loop.
-// Look-ahead distance of the race-kind 2/3 path samples (100.0f).  The same
-// .data float is RaceStatus.cpp's g_TrackSearchAhead (Track::PlaceNear's ahead distance).
+
+// The look-ahead distance of the race-kind 2/3 path samples (100).  It is
+// RaceStatus.cpp's g_TrackSearchAhead, Track::PlaceNear's ahead distance.
 extern float g_TrackSearchAhead;
 
-// Target speed along the racing line, 200 entries per AI class (KrustyBike+0x79c).
-// Tier 1 data: the three initialised rows copied from retail .data (only 0x00413200 reads it).
+// Target speeds along the racing line, 200 entries per engine class; only
+// SimulateAIFrame uses them.
 float g_BikeAISpeedTable_00566f74[3][200] = {
     {
         39.4245491f, 44.388916f, 29.1987095f, 31.4544601f, 33.5318718f, 34.4197083f, 35.3968506f, 35.9044495f,
@@ -1384,7 +1267,8 @@ float g_BikeAISpeedTable_00566f74[3][200] = {
     },
 };
 
-// One step of the filter at 0x00577ac0 towards `target`; returns the new value.
+// One step of the lean filter towards `target`; returns the new value.
+//! codegen: the step clamped with an if, the time constant read first -> BIKEAI.md#simulateaiframe
 inline float BikeAIFilterStep(VehicleSmoother* f, float dt, float target)
 {
     float step = f->timeConstant;
@@ -1396,11 +1280,8 @@ inline float BikeAIFilterStep(VehicleSmoother* f, float dt, float target)
 }
 
 // The same step on a Vehicle smoother (Vehicle.cpp's VehSmooth), returning the new
-// value. Retail reads the time constant before the step is clamped and stores the
-// result straight from the smoother. Target before dt, as VehSmooth: retail loads dt
-// first and spills the target to a float slot, so at 53-bit precision the target is
-// rounded to float. The (dt, target) order kept it in a register, one ulp off
-// smoothedForwardAccel (tools/emu_cases/kb_ai_step.py: 20 of 100 cases at 0x027f).
+// value.  The target comes before dt, as in VehSmooth.
+//! codegen: the time constant read first, the result returned from the smoother -> BIKEAI.md#simulateaiframe
 inline float BikeAISmoothValue(VehicleSmoother* s, float target, float dt)
 {
     float timeConstant = s->timeConstant;
@@ -1408,13 +1289,15 @@ inline float BikeAISmoothValue(VehicleSmoother* s, float target, float dt)
     return s->smoothedValue = (target - s->smoothedValue) * s->blendFactor + s->smoothedValue;
 }
 
-// Dot product with the x/y pair grouped (retail sums y*y' + x*x' first, then z*z').
+// Dot product, summed (x + y) + z.
+//! codegen: the x/y pair grouped -> BIKEAI.md#simulateaiframe
 inline float BikeAIDot(const Vec3& a, const Vec3& b)
 {
     return (a.x * b.x + a.y * b.y) + a.z * b.z;
 }
 
 // Counts the gearbox's shift timer down by dt, stopping at zero.
+//! codegen: an inline taking dt -> BIKEAI.md#simulateaiframe
 inline void BikeAITickGearTimer(EngineGearbox* gearbox, float dt)
 {
     if (gearbox->shiftTimer != 0.0f) {
@@ -1435,59 +1318,12 @@ inline void BikeAIClampUnit(float& v)
 
 #define BIKEAI_ABS(x) ((x) < 0.0f ? -(x) : (x))
 
-// Not exact (4073 of 4112 bytes, same size; instructions aligned 1115 of
-// 1120: the ground-branch lean clamp and the operand order of two products differ).
-// 0x00413200, 4112 bytes (ret 4): KrustyBike's AI physics step, run by slot 49 instead of
-// the Vehicle step while the race context's +0x18a flag is set.  Steering comes from the
-// controls (player) or from the landing prediction and the racing line (AI, +0x734); the
-// bike is then advanced by the look-ahead model 0x0040eca0 as two wheel points, and the
-// angular velocity, speed, suspension, wheel roll, crash test and orientation are derived
-// from the result.  Names tier 3.
-// Retail shapes reproduced (654 -> 2044 strict, candidate size 4114): the crash flag
-// +0x464 as a `?:` (retail `mov eax, 1` / `xor eax, eax` and one store), airborneOut as an
-// unsigned char (retail zero-extends it with `and ecx, 0xff` for slot 71), the travel
-// argument written as `-lookAheadFrontTravel` twice (retail keeps the negated value with `fst` and
-// scales with `fld st(0); fmul mem`), `if (!airborne)` first for +0x5a4 (retail's branch
-// layout), the ground-branch lean clamp written on the assignment `(aiInput.y = pitch) > 1.0f`,
-// `float height = position.y;` before BIKEAI_ABS (retail loads it once and fchs's it) and
-// the value-returning smoother BikeAISmoothValue.  `up` is assigned before `fwd` and the
-// lever cross products name one operand as the member and one through the pointer: VC6
-// loads the newer leaf first (docs/VC6_OPERAND_ORDER.md 1.2).
-// Frame layout (2153 -> 4073, all inferred from the bytes):
-// - The lean is the y of a Vec3 (aiInput) that the AI branch zeroes and copies into steer:
-//   retail stores the lean at +4 of the 12-byte slot whose zeros are copied into steer, so
-//   it is most likely not a lone float.  aiInput = Vec3(0.0f) (retail copies z, y, x) with the two
-//   landing dot products as BikeAIDot(bodyForward, predictedLandingNormal) (2321 / 4045).
-// - The suspension scale is a named ShockVec3 passed to ClampAndStep (retail builds it in
-//   its own 12-byte slot; the temporary went elsewhere), and the hit block declares all
-//   three placement vectors with `Vec3 start = position;` at function scope.  These remove
-//   the disp32 of the old slot-11 address that shifted everything from +0x167 (3990).
-// - `Vec3 moved; moved = position - start;` (3928 -> 3990 with the previous item) and the
-//   rear lever's cross as Math3D CrossProduct (BikeAICrossPlain is gone; 4031), member
-//   operands bodyForward/bodyUp in the angular-velocity sum (4039).
-// - ClampSubStepsOnCrash written in both non-crashed arms (VC6 tail-merges the two calls,
-//   no code change): the extra use of `steps` gives retail's scalar slot order steps,
-//   impact, steerDiff, airborneOut (4045 -> 4073).  A probe showed exactly one more
-//   static use of `steps` is needed; `steps = ResolveSubstepCollisions(steps)` (the
-//   Vehicle step's form) also fixes the order but stores the result (3297).
-// Remaining: the ground-branch clamp still keeps the lean on the FPU stack (`fld st(0)`
-// ... `fstp st(0)`; retail reloads it from its slot), the angular-velocity sum scales the
-// cross's y and z rows with the scalar loaded second (retail first), and the rear lever's
-// x row loads [edi+8] first (retail [ebp+4]).
-// Ruled out at 4039..4073: other clamp spellings (`aiInput.y = pitch;` then an if-chain,
-// BikeAIClampUnit, the assignment in both tests, no `else`: 1245..4073, the size changes
-// to 4110 for most; also a braced else, `!(aiInput.y >= -1.0f)` and `aiInput[1]` in the
-// tests 4073, `aiInput[1]` in the assignment 3983, a `float&` or `float*` alias of the
-// lean 3973, `-1.0f > aiInput.y` 1293, `pitch > 1.0f` 1245, `double pitch` worse); the
-// 256 pointer/member combinations of the four crosses and the 64 product groupings at
-// each (max reached); a named side vector, `-=`, a named roll scalar,
-// `angularVelocity.x * Cross` or `+ Cross(up, fwd)` for the sum (286..4039); the aiInput
-// zero as component stores, chained or `steer = aiInput = ...` (3908..3961); travel or
-// moved at the top, `float travel = -lookAheadFrontTravel` (3911..3918); end forms
-// `+= position - start` and `start = position - start` (3108, 3635); `int steps = 0;`
-// early clears, `if (steps > 0)` around the collision call (574..4039); declaration
-// order of steps, impact, start, the placement vectors and airborneOut (no change);
-// testing `airborne` instead of airborneOut after the store (no change).
+// KrustyBike's AI physics step, which SimulateFrame runs in place of the Vehicle step
+// for an AI bike, or when the race asks for it.  Steering comes from the controls
+// (player) or from the landing prediction and the racing line (AI); the bike is then
+// advanced by SimulateLookAhead as two wheel points, and the angular velocity, speed,
+// suspension, wheel roll, crash test and orientation are derived from the result.
+//! nonmatching -> BIKEAI.md#simulateaiframe
 int KrustyBike::SimulateAIFrame(float dt)
 {
     float impact = 0.0f;
@@ -1682,7 +1518,7 @@ int KrustyBike::SimulateAIFrame(float dt)
     } else if (airborneOut) {
         ApplyAirControl();
         ClampSubStepsOnCrash(&steps, dt);
-    } else {  // the call in both arms is inferred from the frame slots (see above)
+    } else {
         ClampSubStepsOnCrash(&steps, dt);
     }
     ResolveSubstepCollisions(steps);
@@ -1727,15 +1563,15 @@ int KrustyBike::SimulateAIFrame(float dt)
     return 1;
 }
 
-// rand() scaled to [0, 1).  A float-returning inline keeps a later scale factor from being
-// folded into the 1/32768 (KrustyBike.cpp's KbRandUnit has the same body).
+// A random number in [0, 1).
+//! codegen: a float result, so a later scale stays separate -> BIKEAI.md#updateairacingline
 inline float BikeAIRandUnit()
 {
     float r = rand() * (1.0f / 32768.0f);
     return r;
 }
 
-// 0x0040d120's normalise without the zero test: v unchanged when |v|^2 is exactly 1.
+// SafeNormalize without the zero test: v unchanged when |v|^2 is exactly 1.
 inline Vec3 BikeAINormalizeInline(const Vec3& v)
 {
     float lenSq = SquareMagnitude(v);
@@ -1754,22 +1590,18 @@ static inline const Vec3& GateDirection(const RaceGate* gate) {
     return *reinterpret_cast<const Vec3*>(&gate->direction);
 }
 
-// Not exact (792 of 4802 bytes, 4765 compiled: VC6 reloads the terrain after the roam
-// target's x store and keeps statusNode->nextGate in edi where retail reloads it;
-// docs/BIKEAI.md forms tried).
-// 0x00414370, 4802 bytes (ret 4): rebuilds the AI racing line aiPath for this frame and
-// returns 1 (0 when a track query fails).  By race kind (game +0x2d74):
+// Rebuilds the AI racing line aiPath for this frame and returns 1 (0 when a track
+// query fails).  By race kind:
 //  * 2 and 3 (track races): the shortest track path from the bike's progress position to
 //    the race's target position, sampled every 0.1 of the speed (100 points) or ahead of
-//    the bike; off the track for 5 s the bike is respawned through slots 11/33;
+//    the bike; a bike off the track for 5 s is put back on it;
 //  * 1 and 5: a short line along the gates of statusNode->nextGate (3 points around the gate,
-//    or the gate itself), or the start-gate run-up while +0x7a4 is set;
+//    or the gate itself), or the start run-up while hasFinished is set;
 //  * otherwise: one random free-roam target 444 units (scaled by the terrain) away.
-// The racing line's target speed (40 near a gate, else 1000) and the AI class's speed scale
-// (+0x7c4..+0x7cc by game difficulty +0x60c) follow; a local bike may then start a trick
-// while airborne (0x0048d780 picks it, 0x0048d910 plays it).  Names tier 3.
-// The point loops are `for (t = T0, i = 0; t <= T1; t += 0.1f)` with a leading count break
-// (retail `cmp ebp, count; jge exit` heads and the `t` test as the back edge).
+// The racing line's target speed (40 near a gate, else 1000) and the AI class's speed
+// scale for the game difficulty follow; a local bike may then pick a trick and start it
+// while airborne.
+//! nonmatching -> BIKEAI.md#updateairacingline
 int KrustyBike::UpdateAIRacingLine(float dt)
 {
     TrackListItem* list;
@@ -1778,23 +1610,19 @@ int KrustyBike::UpdateAIRacingLine(float dt)
     TrackPos pathPos;
     RaceGate* gate;
     Vec3 a, b, c;
-    Vec3 dir;  // the roam offset, later the strip direction (one slot in retail)
+    Vec3 dir;  // the roam offset, later the strip direction
     float distance;
     float right, left;
     float gateAhead, bikeAhead;
     float speed, t, divisor, lenSq, dx, dz;
-    // Only the free-roam branch sets the trick delay (for difficulty 1..3); the other kinds
-    // leave it uninitialised.  VC6 gives it the frame slot of the game difficulty, so retail
-    // reads that int's bits (fld [esp+0x20]): 0.0 for difficulty 0, else a denormal just
-    // above 0, which keeps a trick timer of exactly 0 counting up for a frame.  The
-    // rebuilt code shares the slot the same way; tools/emu_cases/kb_ai_racing_line.py.
+    // Only the free-roam branch sets the trick delay (for difficulty 1..3); the other
+    // race kinds read it unset.
     int difficulty;
     float trickDelay;
     int dummy;
     int count;
     int i;
-    // The kind 1/5 gate lines store the count through a pointer: retail reloads statusNode
-    // after those stores as after an indirect store (aligned 1181 -> 1188 of 1302).
+    // The kind 1/5 gate lines store the count through this pointer.
     BikeAIRacingLine* path = &aiPath;
 
     memset(&aiPath, 0, sizeof(aiPath));
@@ -1988,7 +1816,7 @@ int KrustyBike::UpdateAIRacingLine(float dt)
                     if (!race->raceTrack->PointAt(pathPos, &aiPath.points[i]))
                         return 0;
                     aiPath.points[i].y = position.y + 2.0f;
-                    lenSq = BikeAISquareMagnitude(aiPath.points[0] - position);
+                    lenSq = BikeAISquareMagnitude(aiPath.points[0] - position);  // points[0]: the loop runs once
                     if (lenSq == 1.0f || FastSqrt(lenSq) < 100.0f)
                         aiPath.targetSpeed = 40.0f;
                     i++;
@@ -2064,20 +1892,18 @@ int KrustyBike::UpdateAIRacingLine(float dt)
     return 1;
 }
 
-// Not exact (6063 of 6112 bytes: the one-use operator temporaries
-// above +0x100 sit in another order in the frame; docs/BIKEAI.md forms tried).
-// 0x00415640, 6112 bytes, cdecl, EH frame (debug new of the iterator, line 0xb24):
-// obstacle query along the segment seg[0]..seg[1] with the given radius.  Records the
+// Obstacle query along the segment seg[0]..seg[1] with the given radius.  Records the
 // debug segments (raised by 3, lowered by 1.5, shifted sideways by +-3) for BikeRace's
 // overlay.  With the collision quadtree it visits the CollisionObjects in the box around
 // the segment (skipping ignoreList): segment owners (0x64/0x65) and direction owners
-// (0x69) steer `acc` (starts at dir * push) away by the 2D crossing test 0x0047b800;
-// other objects run the capsule test 0x00439600 and the five segment tests, keeping the
-// nearest hit within 10 (or any hit unless nearOnly) and adding it to *outPush.
-// Vegetation patches add a quarter of the offset to the patch object.  Without the
-// quadtree it only runs the capsule test over all CollisionObjects.  Outputs: *outDist
-// (nearest hit, 1000 when none), *outPush normalised (zero when flat), *outPoint = acc -
-// dir * push.  Returns whether anything was hit.  Caller: 0x00410a43.  Names tier 3.
+// (0x69) steer `acc` (starts at dir * push) away by the 2D crossing test IntersectLines;
+// other objects run the capsule test and the five segment tests, keeping the nearest
+// hit within 10 (or any hit unless nearOnly) and adding it to *outPush.  Vegetation
+// patches add a quarter of the offset to the patch object.  Without the quadtree it
+// only runs the capsule test over all CollisionObjects.  Outputs: *outDist (nearest
+// hit, 1000 when none), *outPush normalised (zero when flat), *outPoint = acc - dir *
+// push.  Returns whether anything was hit.
+//! nonmatching -> BIKEAI.md#querysegmentobstacles
 int QuerySegmentObstacles(Vec3* seg, float radius, int skipVegetation, int ignoreCount,
                           CollisionObject** ignoreList, float push, Vec3* outPush,
                           Vec3* outPoint, float* outDist, int nearOnly)

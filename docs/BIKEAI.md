@@ -2,8 +2,21 @@
 
 `src/krusty2/BikeAI.cpp` reconstructs `D:\aardvark\VC\krusty2\BikeAI.cpp`
 (`__FILE__` string `0x005678d4`; xrefs `0x00414847`, `0x0041486f`, `0x00416c36`).
-Extent (strong inference): `0x0040d070..0x00416e1f`; the unit's header comment gives
-the evidence. Every function sits in retail order.
+Every function sits in retail order. Extent (strong inference):
+`0x0040d070..0x00416e1f`, with the bounds summarised in
+[PHYSICS_VALIDATION.md](PHYSICS_VALIDATION.md#wave-9-bikeai-slice):
+
+* Bike.cpp's last function is Bike's slot 96 at `0x0040d030` (it ends at
+  `0x0040d063`), and bikerace.cpp's first xref is `0x0041807d`. No other source
+  path sorts between Bike.cpp and BikeAI.cpp.
+* The `__FILE__` xrefs are the two `DebugCalloc` calls in `0x00414370` and the
+  iterator's debug `new` in `0x00415640`, whose EH funclet is `0x00549916`.
+* The file-static filter `0x00577ac0`, initialised by `0x0040d080`, is read and
+  written only by `0x00413200`, a KrustyBike method that KrustyBike.cpp calls
+  (`0x00496c27`). So the `$E` group at `0x0040d070` opens this unit.
+* One Math3D.h constant set (`0x00414210..0x0041435b`) sits in the range. The next
+  set (`0x00417350`) belongs to the unit that holds BikeCamera, so BikeCamera
+  (`0x00416e20..`) is outside this file.
 
 | Address | Function | Status |
 | --- | --- | --- |
@@ -21,7 +34,10 @@ the evidence. Every function sits in retail order.
 
 `0x00413200` and `0x00414370` are KrustyBike members placed in this unit's code:
 the first reads and writes the file-static filter `0x00577ac0`, the second holds the
-unit's `__FILE__` xrefs. Names are provisional (tier 3).
+unit's `__FILE__` xrefs, and the two bracket the unit's Math3D vector set.
+KrustyBike.cpp calls them from slot 49 (`0x00496c27`) and slot 63 (`0x004924c0`).
+Names are provisional (tier 3); the arithmetic of PredictPathMotion, PredictLanding
+and SimulateLookAhead is decoded from the bytes (tier 1).
 
 ## Behaviour before bytes
 
@@ -40,7 +56,8 @@ takes the linked copy's forms where the two disagreed in behaviour:
   constant first, so the target is spilled to a float slot as retail does. With
   `(dt, target)` it stayed in a register and `smoothedForwardAccel` was one ulp off
   (`tools/emu_cases/kb_ai_step.py`: 20 of 100 cases at `0x027f`). This form also scores
-  higher (2153 against 2044). The frame-layout forms in its status comment (the lean
+  higher (2153 against 2044). The frame-layout forms under
+  [SimulateAIFrame](#simulateaiframe) (the lean
   as `aiInput.y`, the named suspension scale, the placement vectors in the hit block,
   `ClampSubStepsOnCrash` in both arms) take it to 4073.
 * `0x00414370`: the linked copy's body. It declares the trick delay as a plain
@@ -69,12 +86,66 @@ which retail itself faults (the former bring-up gave the same).
 python tools/run_physics_samples.py --strict   --source src/krusty2/BikeAI.cpp   --vc6-root "$VC6_ROOT" --exe "$MCM2_EXE"
 ```
 
-## Forms tried
+## Functions
 
-### 0x0040e510 (exact)
+### File statics
+
+Five statics with an empty constructor: their `$E` initializers are a jmp to a
+bare ret (`0x0040d0c0`, `0x0040d0e0` and `0x0040d100` before SafeNormalize,
+`0x0040d1e0` after it, and `0x00414350` after the Math3D set). Their addresses never
+appear in the code, so their type and identity are unknown; `Vec3`, whose user
+constructor is empty, gives the same initializers. The speed table
+`g_BikeAISpeedTable_00566f74` holds the three initialised rows of retail's .data
+(tier 1).
+
+### PredictPathMotion
+
+`0x0040d200` (4464 bytes) is exact. Its frame needed `normal` at function scope
+(inside the loop body VC6 packs it into `dir`'s slot) and the done-block flat speed
+reusing `flatSpeed`. Three source forms place the last instructions
+([VC6_OPERAND_ORDER.md](VC6_OPERAND_ORDER.md#3-redundant-parentheses-around-a-product)):
+
+* BikeAISegmentLength brackets x*x and y*y. With the x*x pair VC6 emits the store
+  before the length (`seg.y = 0` here, the named copy's z in PathSteeringDirection)
+  after the x*x product, as retail does at all four segment sites. The y*y pair is
+  for PathSteeringDirection's walk (below); here seg.y is 0 and VC6 folds the y*y
+  term. The takeoff-speed and nearest-point sites need BikeAILength's plain form;
+  one helper for all sites loses the frame slot of the takeoff-speed site.
+* BikeAIDotZ sums (y + x) + z with y*y bracketed, which puts the ground-branch
+  `simPos.y = ground.y` store after the z*z product, as retail does; without the
+  bracket the store is issued before the first faddp.
+* Before the loop the segment (single-point path) and the direction are taken from
+  `simPos` rather than from `pos` (the loop does the same), which gives simPos.z an
+  earlier leaf so `simPos += dt * simVel` loads the product's z first
+  (`fld t.z; fadd simPos.z`).
+
+Tried without effect on those spots: the parentheses on BikeAILength at the other
+sites, by-value/pointer helpers with the plain body, the declaration and
+constructor forms of simPos, ground and target, and 96 forms of `simPos += dt *
+simVel; simPos.y += gravity * halfDtSq; simVel.y += gravity * dt` (operator order,
+parentheses, written-out sums).
+
+When the takeoff has no flat speed, `sinA` and `secA` stay unset and the jump's
+target speed is computed from them anyway, as in retail.
+
+### Call views
+
+`BikeAIVec3Call` and `BikeAIVec3Scale` are declared, not defined (see
+[Behaviour before bytes](#behaviour-before-bytes)), so VC6 calls the out-of-line
+constructor `0x00404e60` and `operator*` `0x005015b0` where retail does. The inline
+length and normalise helpers call them, and the dot product `0x0040ae30`
+(`Vec3DotCall`), the same way: `BikeAINormalize` (Vec3Normalize `0x005087b0` written
+inline) in PredictPathMotion, `BikeAILengthCall` in SimulateLookAhead and
+QuerySegmentObstacles, and `BikeAINormalizeSV`, `BikeAINormalizeVS` and
+`BikeAINormalizeScaleCall` in QuerySegmentObstacles. The SV and VS forms differ
+only in the order of the products (`invLen * v.x`, `v.x * invLen`).
+
+### PathSteeringDirection
 
 0x0040e510 (AI path steering direction): EXACT, 1935/1935 code bytes.  Retail's
 1936th byte (0x0040ec9f) is the nop that aligns 0x0040eca0, not part of the function.
+The fourth argument is the bike's speed, which SimulateLookAhead pushes as a float;
+the function never reads it.
 What it took, in the order found:
  * The walk along the path uses its own index (`index = best`): with one variable
    for the nearest search and the walk, VC6 swaps esi/edi against retail (path in
@@ -125,54 +196,7 @@ bytes; the single-point tail written first lays the code out differently (120).
 swaps its operands (1888 before the reuse).  Declaring bestT before best fixed the
 immediate store of bestT = 0.
 
-The inline length helper used here has the same body as the out-of-line copy at
-0x00413190 (matched in the canonical file as a plain function).  Retail's
-0x00413190 sits after 0x0040eca0, which is where VC6 emitted the COMDAT when that
-17 KB function ran out of inline budget, so in the original source it is very
-likely one inline function used in both places.
-
-### 0x00415640
-
-0x00415640 (6111 bytes plus one byte of nop padding, obstacle query along a
-segment): 6063/6112 strict positions.  Control flow, calls, constants, every
-instruction's schedule and the 0x1ec frame size match.  Left: the order of the
-one-use operator temporaries above +0x100 in the frame (offset, the dn * k / dn * 10
-/ dn * push temporaries of both owner branches, the segment-length temporaries, the
-vegetation position and the outPoint temporary): retail keeps the vegetation `p`
-alone and lets the outPoint temporary share the step / normalise slots; here `p`
-shares the early normalise temporaries.  The start-up zero vectors are a local
-cleared with a chained `zero.x = zero.y = zero.z = 0.0f` (stores z, y, x like
-retail; 6059 -> 6063 over `Vec3(0, 0, 0)`, which stores x first).
-Tried without effect on those: `k * d` / `10.0f * d` / `push * d` in each of the
-six update statements (64 combinations, identical code), parenthesised, integer,
-named-local, per-block local and negated zero vectors; `p` and the outPoint
-temporary at function scope instead of block scope, a named `v` in the segment-
-length blocks and an inline `*outPush += BikeAIVec3Call(...)` instead of the named
-step (32-variant sweep: function-scope `p` 6051, function-scope outPoint
-temporary worse, the others identical).
-0..17 dead initialised int locals at the top change nothing; nor do the single-value
-`Vec3(0.0f)` zero (same z, y, x stores as the chained form) or block versus function
-scope for the `p` and the operator temporaries' named copies (session 14).
-Frame symbols (/FAs): retail orders the address-taken block locals `tmp`, `v`, `v`,
-`p` where VC6 gives `p`, `v`, `v`, `tmp`, and the six one-use `d * k`/`d * 10`/`d * push`
-results plus `offset` come out in another permutation.  One at a time (session 14,
-after RunSteps): `p` in the vegetation loop body, its hit block, the vegetation block,
-the quadtree block or before the object loop, the outPush step or one `zero` at
-function scope, and either `v` there, all leave 6063; both `v`s at function scope give
-5919, both `zero`s 5924, `tmp` at function or quadtree-block scope 6005.
-Seventh pass: `*outPoint = acc - offset` through the inline Math3D operator 5727
-(inline budget moves early code); a declared-only by-value `Vec3 BikeAIVec3Sub(const
-Vec3&, const Vec3&)` bound to 0x00421d00, with or without the block, gives identical
-bytes (6063): the outPoint temporary's slot is not a spelling effect of the call.
-Source forms that mattered: unsigned char type-id statics with an unsigned compare
-(`mov bl, 0xff`), the max/min helpers with by-value arguments (two spellings,
-see BikeAIMaxR), the squared distance and k dot product grouped z + ((x) + y)
-(BikeAISquareMagnitude, BikeAIDot3), SquareMagnitude for the unnormalised distance, hoisting s/u, d,
-distSq and normal out of the owner branches (shared slots), a named `step` for the
-vegetation push, and the call views below for the dot product, the constructor
-and operator*(Vec3, float) that retail calls even in this function's first lines.
-
-### 0x0040eca0
+### SimulateLookAhead
 
 0x0040eca0 (17585 bytes, look-ahead simulation of the two wheels): the whole
 function is reconstructed; 1763 strict, aligned 3613 of 3966, frame 0x948 vs 0x93c (see
@@ -252,7 +276,151 @@ locals still sort in a different use-count order (front +0x54 vs +0x50, normalF 
 vs +0x70, ...), so neither is kept.  A typedef-prefix scan (k = 0..63 extra
 declarations) is inert (3731 throughout).
 
-### 0x00414370
+Other details. Both PredictPathMotion calls pass 0.05f as the sixth argument
+(retail pushes `0x3d4ccccd` at +0x5cd and +0x3951). With no side axis given, the
+start-up side axis crosses with fwd a second time before SafeNormalize
+(`0x0040ee7c`). The side axis's lean scales component-wise with the unrounded
+reciprocal (`0x00412aa1`). The `(x + y) + z` dot sites are sideDotF (`0x0040fc3f`),
+the penetration (`0x0040fcf0`), vn (`0x0040fd22`) and the lateral dots
+(`0x0041116c`); where a dot is itself a term of a sum, VC6 merges BikeAILookDot's
+top-level add into that sum, so the call site brackets the dot (lateralAccel).
+dir2's double cross is BikeAICrossCtor at both levels, the `Vec3(x, y, z)`
+constructor form with every product bracketed: 1479 strict and aligned 3740
+against 1432 / 3731 for Math3D CrossProduct at both levels; either level alone
+gives 1472 / 3665.
+
+### Vec3Magnitude
+
+`0x00413190` (106 bytes) is exact, matched as a plain function. BikeAILength, used in
+PredictPathMotion, PathSteeringDirection, SimulateAIFrame and QuerySegmentObstacles,
+has the same body. Retail's `0x00413190` sits after `0x0040eca0`, which is where VC6
+emitted the COMDAT when that 17 KB function ran out of inline budget, so in the
+original source it is very likely one inline function used in both places.
+
+### SimulateAIFrame
+
+`0x00413200` (4112 bytes): 4073 strict and the same size, 1115 of 1120
+instructions aligned. Every call, constant and branch matches, and so do the 0x74
+frame and every slot. Left: the ground-branch lean clamp keeps the lean on the FPU
+stack (`fld st(0)` ... `fstp st(0)`) where retail stores it and reloads it for the
+-1 test; the angular-velocity sum scales the cross's y and z rows with the scalar
+loaded second (retail first); and the rear lever's x row loads `[edi+8]` first
+(retail `[ebp+4]`).
+
+Shapes that give retail's code (654 -> 2044 strict, with a 4114-byte candidate at
+the time):
+
+* the crash flag +0x464 as a `?:` (retail `mov eax, 1` / `xor eax, eax` and one
+  store);
+* airborneOut as an unsigned char (retail zero-extends it with `and ecx, 0xff` for
+  slot 71);
+* the travel argument written as `-lookAheadFrontTravel` twice (retail keeps the
+  negated value with `fst` and scales with `fld st(0); fmul mem`);
+* `if (!airborne)` first for +0x5a4 (retail's branch layout);
+* the ground-branch lean clamp written on the assignment `(aiInput.y = pitch) > 1.0f`;
+* `float height = position.y;` before BIKEAI_ABS (retail loads it once and fchs's
+  it);
+* the value-returning smoother BikeAISmoothValue: retail reads the time constant
+  before the step is clamped and stores the result straight from the smoother. With
+  the target before dt, retail loads dt first and spills the target to a float
+  slot, so at 53-bit precision the target is rounded to float
+  ([Behaviour before bytes](#behaviour-before-bytes));
+* `up` assigned before `fwd`, and the lever cross products naming one operand as the
+  member and one through the pointer: VC6 loads the newer leaf first
+  ([VC6_OPERAND_ORDER.md](VC6_OPERAND_ORDER.md#12-the-leaf-age-rule));
+* the gearbox timer as an inline taking dt (`fld dt; fsubr`, BikeAITickGearTimer);
+* the lean filter's step as `step = tc; if (dt < step) step = dt` (tc loaded first,
+  BikeAIFilterStep);
+* the gearbox's one-byte drive-cut argument (retail pushes eax unmasked; the
+  unsigned char declaration keeps the former bool call's complete emission);
+* BikeAIDot with the x/y pair grouped (retail sums y*y' + x*x' first, then z*z');
+* `(controlInput.y + 1) + 1` through a named temporary (one expression folds to
+  + 2.0).
+
+Frame layout (2153 -> 4073, all inferred from the bytes):
+
+* The lean is the y of a Vec3 (aiInput) that the AI branch zeroes and copies into
+  steer: retail stores the lean at +4 of the 12-byte slot whose zeros are copied
+  into steer, so it is most likely not a lone float. aiInput = Vec3(0.0f) (retail
+  copies z, y, x) with the two landing dot products as BikeAIDot(bodyForward,
+  predictedLandingNormal) (2321 / 4045).
+* The suspension scale is a named ShockVec3 passed to ClampAndStep (retail builds it
+  in its own 12-byte slot; the temporary went elsewhere), and the hit block declares
+  all three placement vectors with `Vec3 start = position;` at function scope.
+  These remove the disp32 of the old slot-11 address that shifted everything from
+  +0x167 (3990).
+* `Vec3 moved; moved = position - start;` (3928 -> 3990 with the previous item) and
+  the rear lever's cross as Math3D CrossProduct (4031), member operands
+  bodyForward/bodyUp in the angular-velocity sum (4039).
+* ClampSubStepsOnCrash written in both non-crashed arms (VC6 tail-merges the two
+  calls, no code change): the extra use of `steps` gives retail's scalar slot order
+  steps, impact, steerDiff, airborneOut (4045 -> 4073). A probe showed exactly one
+  more static use of `steps` is needed; `steps = ResolveSubstepCollisions(steps)`
+  (the Vehicle step's form) also fixes the order but stores the result (3297).
+
+Ruled out at 4039..4073: other clamp spellings (`aiInput.y = pitch;` then an
+if-chain, BikeAIClampUnit, the assignment in both tests, no `else`: 1245..4073, the
+size changes to 4110 for most; also a braced else, `!(aiInput.y >= -1.0f)` and
+`aiInput[1]` in the tests 4073, `aiInput[1]` in the assignment 3983, a `float&` or
+`float*` alias of the lean 3973, `-1.0f > aiInput.y` 1293, `pitch > 1.0f` 1245,
+`double pitch` worse); the 256 pointer/member combinations of the four crosses and
+the 64 product groupings at each (max reached); a named side vector, `-=`, a named
+roll scalar, `angularVelocity.x * Cross` or `+ Cross(up, fwd)` for the sum
+(286..4039); the aiInput zero as component stores, chained or
+`steer = aiInput = ...` (3908..3961); travel or moved at the top,
+`float travel = -lookAheadFrontTravel` (3911..3918); end forms
+`+= position - start` and `start = position - start` (3108, 3635); `int steps = 0;`
+early clears, `if (steps > 0)` around the collision call (574..4039); declaration
+order of steps, impact, start, the placement vectors and airborneOut (no change);
+testing `airborne` instead of airborneOut after the store (no change).
+
+### UpdateAIRacingLine
+
+`0x00414370` (4802 bytes): 792 strict, candidate 4765 bytes. VC6 reloads the
+terrain after the roam target's x store and keeps `statusNode->nextGate` in edi
+where retail reloads it; [NEAR_MISS_INDEX.md](NEAR_MISS_INDEX.md) lists the other
+differences.
+
+Shapes:
+
+* Retail's race-kind test lays out the default (free-roam) block first, then kinds
+  1/5, then 2/3, which the nested `kind != 3 && kind != 2` form reproduces (a switch
+  builds a jump table).
+* The trick search needs the `for` form (a do/while is rotated, with the first
+  division folded to `* 0.2`). BikeAIRandUnit returns a float so that a later scale
+  factor is not folded into the 1/32768 (KrustyBike.cpp's KbRandUnit has the same
+  body).
+* roamTarget is a Vec3: retail copies it into the racing line with one struct copy
+  and builds `roamTarget - position` as a vector temporary (component-wise floats:
+  1052 aligned, Vec3: 1076).
+* The random roam direction is written x, z, then y (retail's zero store follows the
+  second rand call; 1049 -> 1052 aligned of 1302).
+* The roam offset is the function-scope `dir` that the finished-bike branch later
+  fills through SegmentDirection: retail keeps the offset's stores because that slot
+  (esp+0x34) is address-taken (505 -> 662 strict, 1076 -> 1082 aligned; a separate
+  roamOffset at function scope 505, reusing `a` 629, `c` 624).
+* The off-track (kinds 2/3) loop measures `aiPath.points[0]`, not `points[i]`:
+  retail reads the fixed +0x844/+0x848/+0x84c fields, and the loop runs once, so the
+  behaviour is the same. The length is BikeAISquareMagnitude's (x + y) + z.
+* The trick delay that outside free roam is read unset holds the difficulty's bits
+  ([Behaviour before bytes](#behaviour-before-bytes)); retail loads them with
+  `fld [esp+0x20]`: 0.0 for difficulty 0, else a denormal just above 0, which keeps
+  a trick timer of exactly 0 counting up for a frame.
+
+Left besides the terrain reload: retail keeps `invLen * dir.y` in the inline
+normalise (dir.y is the zero register's value) where VC6 folds it; by-value,
+`v * invLen` and operand-order helper forms do not change that. Writing the gate
+tail after the loop with gotos compiles to identical code: the block order comes
+from the flow graph, and retail's has an extra `xor ebp, ebp` re-zero edge after
+the loop (its tail stores avoidNearOnly from the zero register, the candidate an
+immediate). Both builds give the loop counter ebp (`xor ebp, ebp ; ... inc ebp`);
+retail then restores the zero web in ebp for the tail, the candidate ends the zero
+web at the loop.
+
+Tried in earlier states: declaring difficulty with the other locals, or kind as
+well, or splitting kind's declaration leaves edi and 394 strict; reading difficulty
+after kind gives 237; a switch for the free-roam trick delay loses 2 aligned
+instructions and the edi piece stays.
 
 W7 round 7 (2026-12-07; `tools/match_one.py`: strict bytes, aligned instructions of
 1302, instruction diffs). Start 782 / 1190 / 112, now 792 / 1192 / 110 with two forms:
@@ -291,5 +459,54 @@ the kind 2/3 code or the kind 1/5 code alone keeps the reload; cutting both remo
 The reload is a whole-function register-pressure decision, not the roam block's
 spelling.
 
-The notes above `SimulateLookAhead`, `SimulateAIFrame` and `UpdateAIRacingLine` in the
-unit record the remaining per-site forms.
+### QuerySegmentObstacles
+
+0x00415640 (6111 bytes plus one byte of nop padding, obstacle query along a
+segment): 6063/6112 strict positions.  Control flow, calls, constants, every
+instruction's schedule and the 0x1ec frame size match.  Left: the order of the
+one-use operator temporaries above +0x100 in the frame (offset, the dn * k / dn * 10
+/ dn * push temporaries of both owner branches, the segment-length temporaries, the
+vegetation position and the outPoint temporary): retail keeps the vegetation `p`
+alone and lets the outPoint temporary share the step / normalise slots; here `p`
+shares the early normalise temporaries.  The start-up zero vectors are a local
+cleared with a chained `zero.x = zero.y = zero.z = 0.0f` (stores z, y, x like
+retail; 6059 -> 6063 over `Vec3(0, 0, 0)`, which stores x first).
+Tried without effect on those: `k * d` / `10.0f * d` / `push * d` in each of the
+six update statements (64 combinations, identical code), parenthesised, integer,
+named-local, per-block local and negated zero vectors; `p` and the outPoint
+temporary at function scope instead of block scope, a named `v` in the segment-
+length blocks and an inline `*outPush += BikeAIVec3Call(...)` instead of the named
+step (32-variant sweep: function-scope `p` 6051, function-scope outPoint
+temporary worse, the others identical).
+0..17 dead initialised int locals at the top change nothing; nor do the single-value
+`Vec3(0.0f)` zero (same z, y, x stores as the chained form) or block versus function
+scope for the `p` and the operator temporaries' named copies (session 14).
+Frame symbols (/FAs): retail orders the address-taken block locals `tmp`, `v`, `v`,
+`p` where VC6 gives `p`, `v`, `v`, `tmp`, and the six one-use `d * k`/`d * 10`/`d * push`
+results plus `offset` come out in another permutation.  One at a time (session 14,
+after RunSteps): `p` in the vegetation loop body, its hit block, the vegetation block,
+the quadtree block or before the object loop, the outPush step or one `zero` at
+function scope, and either `v` there, all leave 6063; both `v`s at function scope give
+5919, both `zero`s 5924, `tmp` at function or quadtree-block scope 6005.
+Seventh pass: `*outPoint = acc - offset` through the inline Math3D operator 5727
+(inline budget moves early code); a declared-only by-value `Vec3 BikeAIVec3Sub(const
+Vec3&, const Vec3&)` bound to 0x00421d00, with or without the block, gives identical
+bytes (6063): the outPoint temporary's slot is not a spelling effect of the call.
+Source forms that mattered: unsigned char type-id statics with an unsigned compare
+(`mov bl, 0xff`); the max/min helpers with by-value arguments, BikeAIMax and the
+reversed compares BikeAIMaxR and BikeAIMinR (retail's four bounds of the query box,
+`0x00415c8f..0x00415cb5`, need the two comparison spellings, with the arguments
+swapped in the call); the squared distance and k dot product grouped z + ((x) + y)
+(BikeAISquareMagnitude, BikeAIDot3: retail sums (x + y) + z and pushes the dot
+call's arguments after the z*z term, where Math3D's flat SquareMagnitude and
+DotProduct give (x + z) + y with the pushes before it, 72 bytes; both helpers need
+the bracketed x product); SquareMagnitude for the unnormalised distance; hoisting
+s/u, d, distSq and normal out of the owner branches (shared slots); a named `step`
+for the vegetation push; and the [call views](#call-views) for the dot product, the
+constructor and operator*(Vec3, float) that retail calls even in this function's
+first lines.
+
+The obstacle owners' members are read at `0x00415db6` and `0x00416732` (tier 1):
+BikeAISegmentObstacle's start (+0x0c) and direction (+0x64), and
+BikeAIDirectionObstacle's direction (+0x40). [NAMING.md](NAMING.md) has their
+roles (tier 3).

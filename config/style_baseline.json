@@ -19,7 +19,7 @@
     "src/krusty2/BaseQuarryEvent.h": {"addr-comment": 16, "offset-comment": 6, "status-comment": 1, "placeholder-name": 4, "pragma-once": 1, "include-guard": 1},
     "src/krusty2/Bike.cpp": {"placeholder-name": 19, "reinterpret-cast": 18},
     "src/krusty2/Bike.h": {"addr-comment": 5, "offset-comment": 5, "include-guard": 1},
-    "src/krusty2/BikeAI.cpp": {"addr-comment": 82, "offset-comment": 29, "status-comment": 71, "placeholder-name": 3, "reinterpret-cast": 4, "brace-same-line": 2},
+    "src/krusty2/BikeAI.cpp": {"placeholder-name": 3, "reinterpret-cast": 4, "brace-same-line": 2},
     "src/krusty2/BikeCamera.cpp": {"addr-comment": 2, "offset-comment": 8, "status-comment": 2, "reinterpret-cast": 6, "brace-same-line": 11},
     "src/krusty2/BikeCamera.h": {"addr-comment": 2, "offset-comment": 1, "pragma-once": 1, "include-guard": 1},
     "src/krusty2/BikeClassData.cpp": {"addr-comment": 1},
