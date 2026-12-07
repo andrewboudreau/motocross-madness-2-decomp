@@ -228,7 +228,7 @@
     "src/krusty2/SoultreeState.cpp": {"addr-comment": 2},
     "src/krusty2/Spheres.cpp": {"addr-comment": 7, "offset-comment": 2, "placeholder-name": 3},
     "src/krusty2/StartupListConstructors.cpp": {"offset-comment": 1},
-    "src/krusty2/SteamParticleEmitter.cpp": {"addr-comment": 1, "placeholder-name": 1},
+    "src/krusty2/SteamParticleEmitter.cpp": {"placeholder-name": 1},
     "src/krusty2/SteeringControl.cpp": {"addr-comment": 5, "status-comment": 5},
     "src/krusty2/SteeringControl.h": {"addr-comment": 2, "offset-comment": 2},
     "src/krusty2/SurfaceMap.cpp": {"reinterpret-cast": 3},

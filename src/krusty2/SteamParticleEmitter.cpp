@@ -1,4 +1,6 @@
-// SteamParticleEmitter.cpp -- ownership uncertain, see ParticleEmitters.h.
+// SteamParticleEmitter.cpp
+//
+// The steam emitter: pulses of puffs along the path the emitter moved.
 #include "TrackGameGlobal.h"
 #include "TrackGame.h"
 #include "ParticleEmitters.h"
@@ -49,7 +51,7 @@ int SteamParticleEmitter::Create(void* context, ParticleManager* m)
     return 0;
 }
 
-// 0x004ba070.  Emits a trail of puffs between the previous and the current position each tick.
+// Emits a trail of puffs between the previous and the current position each tick.
 int SteamParticleEmitter::Tick(float dt)
 {
     if (g_TrackGame->paused == 0 && emitting != 0 && pulseActive != 0) {
