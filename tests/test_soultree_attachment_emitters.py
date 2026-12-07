@@ -32,7 +32,7 @@ class SoultreeAttachmentEmitters(unittest.TestCase):
     compiled[source]=CoffObject(obj);paths[source]=obj;return compiled[source]
    for source in pins['objects']:
     obj=compile_source(source)
-    with patch.object(views,'FILENAMES',tuple(pins['objects'])):rows=views.whole_object(obj,(ROOT,))
+    with patch.object(views,'FILENAMES',tuple(pins['objects'])+('src/reconstructed/ContainerList.h',)):rows=views.whole_object(obj,(ROOT,))
     check_pin(self,'soultree_attachment_emitters:'+source,dict(sections=len(rows),relocations=sum(len(r[-1])for r in rows),sha256=hashlib.sha256(json.dumps(rows,separators=(',',':')).encode()).hexdigest()))
    strict=0
    for row in pins['strict']:
