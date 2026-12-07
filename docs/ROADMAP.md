@@ -297,7 +297,20 @@ re-read of the bytes, 5 unmeasured. The order:
    fallback case (557 of 579 aligned). Eight rows have their new forms
    recorded in their unit docs. ReadAnimations 0x4edfe0 lays out its frame
    differently: retail puts vuePath after sltPath.
-7. The large structural rows (SimulateLookAhead, DrawCurrentLod,
+7. Round 7, 2026-12-07: MeanTextureChannelDifference 0x4cb330 rose from 35
+   to 561 of 629 (the channel sums straight into the total, the lock
+   results kept `void*`), WriteTga 0x512990 from 570 to 581 of 1074 (the
+   descriptor parameter is the byte it fills), GenerateObjects 0x459ce0
+   from 521 to 524, EcoSystem::Render3D 0x45b060 from 3714 to 3728,
+   UpdateAIRacingLine 0x414370 from 782 to 792 and InterpolateNetworkState
+   0x493660 from 2349 to 2351. DitherConvert, NeedsShadowRender,
+   CarProcedural::Tick, ControllerAngles, LoadEventObjects and
+   BoxCapsuleOverlap record their forms without a change. A named result in
+   BoxCapsuleOverlap's projection dot gives retail's calls and all 1300
+   instructions aligned, but in the shared QueryDot it turns the exact
+   PointSegmentDistance into 89/289, and a second dot helper for one
+   function is not plausible source, so it is not taken.
+8. The large structural rows (SimulateLookAhead, DrawCurrentLod,
    IntersectSegment, the motion blends, ParticleManager::Render3D,
    WalkVisibilityQuadrants) after the tools below exist.
 
