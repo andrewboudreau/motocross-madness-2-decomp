@@ -864,17 +864,18 @@ header statics found by content). The report is `work/linked-data/report.md`
 (ignored). It lists differences with their int/float readings, size
 mismatches, unbound symbols, and retail game data that no bound symbol covers.
 
-Result for the 385-unit build:
+Result for the 223-unit build (2026-12-07):
 
 | Category | Symbols | Equal bytes (initialised) | Different | Unbound |
 |---|---:|---:|---:|---:|
-| game | 875 | 1,132,460 (10,470) | 0 | 175 (2,851 B, header statics; 3 nonzero) |
-| string literals | 2,188 | 30,942 | 0 | 150 (143 local `__FILE__` paths, 7 port-only) |
-| `__real` constants | 337 | 1,412 | 0 | 4 |
+| game | 751 | 1,131,741 (9,975) | 0 | 62 (961 B: 53 header-static copies, `Grid1.cpp`'s two row tables, 7 port-only AutoRace statics; 3 nonzero) |
+| string literals | 2,153 | 30,853 | 0 | 117 (112 local `__FILE__` paths, 5 port-only) |
+| `__real` constants | 334 | 1,412 | 0 | 1 |
 | GUIDs | 18 | 288 | 0 | 0 |
 
-Vtables, RTTI and EH tables are skipped. Binding evidence: 3,035 bindings,
-13 comment, 37 content, 2 name, 2 pointer. Every object symbol is placed.
+Vtables, RTTI and EH tables are skipped. Binding evidence: 3,064 bindings,
+11 content, 1 pointer. No symbol takes its VA from a name or a comment.
+Every object symbol is placed.
 
 - Fixed: `g_terrainQualityValue` (0x0057471c) starts at 1 in retail .data,
   so the detail pass is enabled until `SelectQuality` runs. Our build had 0 in
@@ -888,8 +889,8 @@ Vtables, RTTI and EH tables are skipped. Binding evidence: 3,035 bindings,
   is the documented chained-trick overread. No bound table
   is shorter than retail's extent, apart from `kbSecondsPerMillisecond`, whose
   tail is the next object.
-- Uncovered retail game data: 479 nonzero runs (7,686 B). Code refers to 198
-  of them (5,071 B), and 102 are text. (Type descriptors anchor these runs:
+- Uncovered retail game data: 483 nonzero runs (7,867 B). Code refers to 202
+  of them (5,252 B), and 106 are text. (Type descriptors anchor these runs:
   the `??_R0` key drops the decorated name's leading `.`; before that fix 239
   descriptors counted as uncovered data.)
   - Most of the referenced runs are `.rdata` constants our code does not
