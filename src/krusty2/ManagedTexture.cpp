@@ -4,7 +4,8 @@
 #include "PCRenderTarget.h"
 #include "TrackGame.h"
 
-ManagedTexture::ManagedTexture(TextureMapManager* manager) : PCTextureMap(manager, 0) {
+ManagedTexture::ManagedTexture(TextureMapManager* manager) : PCTextureMap(manager, 0)
+{
     page = 0;
     plannedLevel = -1;
     allocatedLevel = -1;
@@ -21,14 +22,16 @@ ManagedTexture::ManagedTexture(TextureMapManager* manager) : PCTextureMap(manage
     pageScale = 1.0f;
 }
 
-ManagedTexture::~ManagedTexture() {
+ManagedTexture::~ManagedTexture()
+{
     if (group)
         group->managedTextures.Remove(this);
     if (page)
         ReleasePage();
 }
 
-void ManagedTexture::UpdatePageCoords(int level) {
+void ManagedTexture::UpdatePageCoords(int level)
+{
     CacheTextureRegion* placed = region;
     if (placed && page) {
         pageScale = (placed->right - placed->left) / (1 << level);
@@ -38,7 +41,8 @@ void ManagedTexture::UpdatePageCoords(int level) {
     }
 }
 
-void ManagedTexture::Reregister() {
+void ManagedTexture::Reregister()
+{
     if (group)
         group->managedTextures.Remove(this);
     if (page)
@@ -58,7 +62,8 @@ void ManagedTexture::Reregister() {
     group->AddTexture(this);
 }
 
-void ManagedTexture::ReleasePage() {
+void ManagedTexture::ReleasePage()
+{
     if (page) {
         page->RemoveTexture(this);
         page = 0;
@@ -70,16 +75,19 @@ void ManagedTexture::ReleasePage() {
     }
 }
 
-int ManagedTexture::CreateTextureSurface(int upload, int asRenderTarget, int localVideo) {
+int ManagedTexture::CreateTextureSurface(int upload, int asRenderTarget, int localVideo)
+{
     return 0;
 }
 
-int ManagedTexture::CreateOwnSurface(int upload, int asRenderTarget, int localVideo) {
+int ManagedTexture::CreateOwnSurface(int upload, int asRenderTarget, int localVideo)
+{
     return PCTextureMap::CreateTextureSurface(upload, asRenderTarget, localVideo);
 }
 
 void ManagedTexture::RemapTexCoords(float* scale, float* offsetU, float* offsetV, float* u, float* v,
-                                           int count, unsigned int stride) {
+                                           int count, unsigned int stride)
+{
     unsigned int step = stride / sizeof(float);
     float ratio = pageScale / *scale;
     float du = pageOffsetU - ratio * *offsetU;
@@ -95,7 +103,8 @@ void ManagedTexture::RemapTexCoords(float* scale, float* offsetU, float* offsetV
     *offsetV = pageOffsetV;
 }
 
-void ManagedTexture::RecordUse(float value) {
+void ManagedTexture::RecordUse(float value)
+{
     if (value > 9.0f)
         value = 9.0f;
     if (value > largestUse)
@@ -106,7 +115,8 @@ void ManagedTexture::RecordUse(float value) {
 
 // With a page, applies the render states, the colour key and
 // the page; otherwise the PCTextureMap behaviour.
-void ManagedTexture::Bind() {
+void ManagedTexture::Bind()
+{
     if (page) {
         for (int i = 0; i < statePairCount; i++)
             g_TrackGame->renderTarget->SetRenderState(statePairs[i].state, statePairs[i].value, 0);
@@ -118,7 +128,8 @@ void ManagedTexture::Bind() {
     }
 }
 
-int ManagedTexture::SetAsTexture() {
+int ManagedTexture::SetAsTexture()
+{
     if (page)
         return page->SetAsTexture();
     if (textureSurface)
@@ -127,18 +138,21 @@ int ManagedTexture::SetAsTexture() {
 }
 
 int ManagedTexture::RemapTexCoordsIfMoved(float* scale, float* offsetU, float* offsetV, float* u, float* v,
-                                          int count, unsigned int stride) {
+                                          int count, unsigned int stride)
+{
     if (*scale == pageScale && *offsetU == pageOffsetU && *offsetV == pageOffsetV)
         return 0;
     RemapTexCoords(scale, offsetU, offsetV, u, v, count, stride);
     return 1;
 }
 
-int ManagedTexture::IsResident() {
+int ManagedTexture::IsResident()
+{
     return region != 0;
 }
 
-int ManagedTexture::SizeLevel() {
+int ManagedTexture::SizeLevel()
+{
     int size = textureWidth;
     int level = 0;
     if (size == 1)
@@ -151,6 +165,7 @@ int ManagedTexture::SizeLevel() {
     return level;
 }
 
-float ManagedTexture::Unhappiness() {
+float ManagedTexture::Unhappiness()
+{
     return largestUse - plannedLevel;
 }

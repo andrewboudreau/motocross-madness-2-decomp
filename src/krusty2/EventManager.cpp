@@ -82,12 +82,14 @@ struct RacerResultsMessage {
     float totalTagRun;
 };
 
-RacerResult::RacerResult() {
+RacerResult::RacerResult()
+{
     Reset();
 }
 
 // An empty entry in position 1.
-void RacerResult::Reset() {
+void RacerResult::Reset()
+{
     playerId = 0;
     position = 1;
     fastestLap = 0;
@@ -109,7 +111,8 @@ void RacerResult::Reset() {
 
 // The racer's results. A racer out of the race is listed in position 99
 // with nothing else; in stunt and tag events every racer counts as finished.
-void RacerResult::CopyFromRacer(KrustyBike* racer) {
+void RacerResult::CopyFromRacer(KrustyBike* racer)
+{
     playerId = racer->netId;
     int length = strlen(racer->riderName);
     int count = length > 15 ? 15 : length;
@@ -150,7 +153,8 @@ void RacerResult::CopyFromRacer(KrustyBike* racer) {
     }
 }
 
-EventManager::EventManager(int flags) : GameObject(flags) {
+EventManager::EventManager(int flags) : GameObject(flags)
+{
     waitingForRacers = 0;
     keepAliveStarted = 0;
     endNetworkGamePending = 0;
@@ -169,7 +173,8 @@ EventManager::EventManager(int flags) : GameObject(flags) {
 
 EventManager::~EventManager() {}
 
-GameObject* EventManager::SetRenderContext(void* context) {
+GameObject* EventManager::SetRenderContext(void* context)
+{
     GameObject::SetRenderContext(context);
     keepAliveTimeout = (float)g_TrackGame->GetRegistryInt("KeepAliveTimeout", 20);
     return this;
@@ -178,7 +183,8 @@ GameObject* EventManager::SetRenderContext(void* context) {
 // Adds *step to the progress dialog's "ProgressBar"; without a step it
 // steps the bar through KrustyUI.
 //! codegen: the game pointer read again at each use -> EVENTMANAGER.md#loadprogresscallback
-void LoadProgressCallback(int* step) {
+void LoadProgressCallback(int* step)
+{
     if (step) {
         if (g_TrackGame->ui->progressDialog) {
             UIControl* bar =
@@ -198,7 +204,8 @@ float g_EventTimeoutClock;
 // stunt event (BaseQuarryEvent) or a national (NationalRace), creates the
 // race object and adds it to the second root; 1 when a race-mode object
 // exists.
-int EventManager::LoadEvent() {
+int EventManager::LoadEvent()
+{
     char path[260];
     g_EventTimeoutClock = 0;
     endTimer = 0;
@@ -239,7 +246,8 @@ int EventManager::LoadEvent() {
 // replay (Record\\<scene>_<racer>_<date>_<time>.vcr, filtered to file-name
 // characters) and, in a ghost race, the ghost (.gho), then releases the
 // first race-mode object.
-void EventManager::CloseRace(int mode) {
+void EventManager::CloseRace(int mode)
+{
     char date[32];
     char scene[64];
     char name[260];
@@ -337,7 +345,8 @@ void EventManager::CloseRace(int mode) {
     }
 }
 
-void EventManager::EnableRaceObjects() {
+void EventManager::EnableRaceObjects()
+{
     TrackGameViewOwner* owner = FindRaceMode();
     if (!owner)
         return;
@@ -350,7 +359,8 @@ void EventManager::EnableRaceObjects() {
         target->Enable();
 }
 
-TrackGameViewOwner* EventManager::FindRaceMode() {
+TrackGameViewOwner* EventManager::FindRaceMode()
+{
     if (g_TrackGame->supercrossEvent)
         return g_TrackGame->supercrossEvent;
     if (g_TrackGame->quarryEvent)
@@ -362,7 +372,8 @@ TrackGameViewOwner* EventManager::FindRaceMode() {
     return g_TrackGame->tagEvent;
 }
 
-BikeRace* EventManager::FindRaceView() {
+BikeRace* EventManager::FindRaceView()
+{
     if (g_TrackGame->supercrossEvent)
         return g_TrackGame->supercrossEvent->raceView;
     if (g_TrackGame->quarryEvent)
@@ -376,7 +387,8 @@ BikeRace* EventManager::FindRaceView() {
     return 0;
 }
 
-TextQueueOverlay* EventManager::FindTextQueue() {
+TextQueueOverlay* EventManager::FindTextQueue()
+{
     if (g_TrackGame->supercrossEvent)
         return g_TrackGame->supercrossEvent->textQueue;
     if (g_TrackGame->quarryEvent)
@@ -390,7 +402,8 @@ TextQueueOverlay* EventManager::FindTextQueue() {
     return 0;
 }
 
-int EventManager::HasRaceMode() {
+int EventManager::HasRaceMode()
+{
     if (g_TrackGame->supercrossEvent || g_TrackGame->quarryEvent ||
         g_TrackGame->bajaEnduroEvent || g_TrackGame->nationalEvent ||
         g_TrackGame->tagEvent)
@@ -398,7 +411,8 @@ int EventManager::HasRaceMode() {
     return 0;
 }
 
-int CompareStandings(const void* a, const void* b) {
+int CompareStandings(const void* a, const void* b)
+{
     const RacerStanding* first = (const RacerStanding*)a;
     const RacerStanding* second = (const RacerStanding*)b;
     if (first->points > second->points)
@@ -421,7 +435,8 @@ extern "C" Vector3* __stdcall D3DRMVectorRotate(Vector3* result, Vector3* vector
 
 // |v|, exactly 1 for a unit vector: bikerace.cpp's VectorLength.
 //! codegen: x*x held in a double -> EVENTMANAGER.md#createpodiumscene
-static inline float PodiumLength(const Vector3& v) {
+static inline float PodiumLength(const Vector3& v)
+{
     double xx = v.x * v.x;
     float yy = v.y * v.y;
     float zz = v.z * v.z;
@@ -432,23 +447,27 @@ static inline float PodiumLength(const Vector3& v) {
     return (float)sqrt(squared);
 }
 
-static inline Vector3 operator+(const Vector3& a, const Vector3& b) {
+static inline Vector3 operator+(const Vector3& a, const Vector3& b)
+{
     return Vector3(a.x + b.x, a.y + b.y, a.z + b.z);
 }
-static inline Vector3 operator-(const Vector3& a, const Vector3& b) {
+static inline Vector3 operator-(const Vector3& a, const Vector3& b)
+{
     return Vector3(a.x - b.x, a.y - b.y, a.z - b.z);
 }
 
 #define PODIUM_MODEL(c) ((D3DIMSoultreeObject*)(c)->modelNode)
 
 // Whether v is the zero vector (the grid's "no podium direction").
-static inline int PodiumIsZero(const Vector3& v) {
+static inline int PodiumIsZero(const Vector3& v)
+{
     return v.x == 0.0f && v.y == 0.0f && v.z == 0.0f;
 }
 
 // Whether the career's current race is its series' last (the bonus track
 // is the last when there is one).
-static inline int PodiumIsLastRace(ProCircuit* circuit) {
+static inline int PodiumIsLastRace(ProCircuit* circuit)
+{
     int last;
     if (circuit->schedules[circuit->series].bonusTrack)
         last = circuit->schedules[circuit->series].bonusTrack - 1;
@@ -459,7 +478,8 @@ static inline int PodiumIsLastRace(ProCircuit* circuit) {
 
 // Builds the podium scene: the podium, a Winner.mcf character for each of
 // the first three places, the crowd loop and the camera.
-int EventManager::CreatePodiumScene() {
+int EventManager::CreatePodiumScene()
+{
     char name[0x80];
     char path[0x104];
     char message[0x184];
@@ -650,14 +670,16 @@ int EventManager::CreatePodiumScene() {
     return 1;
 }
 
-void EventManager::ResetEntries() {
+void EventManager::ResetEntries()
+{
     for (int i = 0; i < 11; i++)
         results[i].Reset();
     racesRun = 0;
     g_TrackGame->mode.raceSettings.races = 0;
 }
 
-void EventManager::WaitForRemoteRacers(float) {
+void EventManager::WaitForRemoteRacers(float)
+{
     if (!waitingForRacers)
         return;
     int ready = 1;
@@ -679,7 +701,8 @@ void EventManager::WaitForRemoteRacers(float) {
     }
 }
 
-void EventManager::EndRace() {
+void EventManager::EndRace()
+{
     if (g_TrackGame->network && waitingForRacers)
         return;
     if (!g_TrackGame->uiInteractionBlocked && !g_TrackGame->podiumFinished) {
@@ -711,14 +734,16 @@ void EventManager::EndRace() {
 
 // Turns the tool tips on or off.
 //! codegen: an inline setter, for LeaveRaceForMenu's registers -> EVENTMANAGER.md#leaveraceformenu
-static inline void EnableToolTips(ToolTip* tip, int enabled) {
+static inline void EnableToolTips(ToolTip* tip, int enabled)
+{
     tip->enabled = enabled;
 }
 
 // Leaves the race for `menu`: restores the UI, the window's
 // input context and 640x480x16, and shows the transition dialog.
 //! codegen: the tool tip option goes through EnableToolTips -> EVENTMANAGER.md#leaveraceformenu
-void EventManager::LeaveRaceForMenu(int menu) {
+void EventManager::LeaveRaceForMenu(int menu)
+{
     if (!g_TrackGame->ui)
         return;
     UIDialog* item = g_TrackGame->ui->gui->FindInputDialog();
@@ -750,7 +775,8 @@ void EventManager::LeaveRaceForMenu(int menu) {
     ((PCSoundInterface*)g_TrackGame->soundInterface)->SetPrimaryVolume(0);
 }
 
-int CompareRankings(const void* a, const void* b) {
+int CompareRankings(const void* a, const void* b)
+{
     const RacerTimeRank* first = (const RacerTimeRank*)a;
     const RacerTimeRank* second = (const RacerTimeRank*)b;
     if (first->value < second->value)
@@ -776,7 +802,8 @@ int CompareRankings(const void* a, const void* b) {
 // points; in a tournament it also orders the standings and copies each
 // racer's place to its player's entry.
 //! codegen: the tournament test is a one-case switch -> EVENTMANAGER.md#rankracers
-void EventManager::RankRacers() {
+void EventManager::RankRacers()
+{
     BikeRace* view = FindRaceView();
     switch (g_TrackGame->mode.raceSettings.raceMode) {
     case kRaceModeTournament:
@@ -920,7 +947,8 @@ void EventManager::RankRacers() {
 // game's frameTime is read instead). After 315 seconds without an open menu
 // item it always ends; otherwise by event type.
 //! codegen: the network branch's own finish calls, and the best run compared through locals -> EVENTMANAGER.md#checkraceover
-void EventManager::CheckRaceOver(float frameTime) {
+void EventManager::CheckRaceOver(float frameTime)
+{
     if (!g_TrackGame->ui->gui->FindInputDialog())
         g_EventTimeoutClock += g_TrackGame->frameTime;
     if (g_EventTimeoutClock >= 315.0f) {
@@ -996,7 +1024,8 @@ void EventManager::CheckRaceOver(float frameTime) {
     EndRace();
 }
 
-void EventManager::AddChampionshipPoints(KrustyBike* racer, int* points) {
+void EventManager::AddChampionshipPoints(KrustyBike* racer, int* points)
+{
     int table[10];
     table[0] = 20;
     table[1] = 17;
@@ -1015,7 +1044,8 @@ void EventManager::AddChampionshipPoints(KrustyBike* racer, int* points) {
 // Per-frame update. While UI interaction is blocked it advances
 // the block timer, ticks the podium characters and pans the camera; after 7
 // seconds it lifts the block.
-int EventManager::Tick(float frameTime) {
+int EventManager::Tick(float frameTime)
+{
     GameObject::Tick(frameTime);
     if (endNetworkGamePending) {
         EndNetworkGame();
@@ -1042,7 +1072,8 @@ int EventManager::Tick(float frameTime) {
     return 1;
 }
 
-int EventManager::OnControlRelease(ControlEvent* event, InputButtonState* entry) {
+int EventManager::OnControlRelease(ControlEvent* event, InputButtonState* entry)
+{
     if (GameObject::OnControlRelease(event, entry))
         return 1;
     if (g_TrackGame->uiInteractionBlocked && !g_TrackGame->network &&
@@ -1058,7 +1089,8 @@ int EventManager::OnControlRelease(ControlEvent* event, InputButtonState* entry)
     return 0;
 }
 
-int EventManager::OnControlPress(ControlEvent* event, InputButtonState* entry) {
+int EventManager::OnControlPress(ControlEvent* event, InputButtonState* entry)
+{
     if (GameObject::OnControlPress(event, entry))
         return 1;
     if (g_TrackGame->uiInteractionBlocked)
@@ -1071,7 +1103,8 @@ int EventManager::OnControlPress(ControlEvent* event, InputButtonState* entry) {
 // a remote racer, 0xcc reports a player leaving (NetProcs sends it for a
 // keep-alive timeout) and 0x8e the host ending the event.
 //! retail-quirk: a finish test that is never true -> EVENTMANAGER.md#onnetworkmessage
-int EventManager::OnNetworkMessage(int type, void* data, int from, int to, int flags) {
+int EventManager::OnNetworkMessage(int type, void* data, int from, int to, int flags)
+{
     if (GameObject::OnNetworkMessage(type, data, from, to, flags))
         return 1;
     UnknownEventPlayerMessage* message = (UnknownEventPlayerMessage*)data;
@@ -1183,7 +1216,8 @@ int EventManager::OnNetworkMessage(int type, void* data, int from, int to, int f
 
 // Once, sends the local racer's state and then each AI racer's
 // (type 0x86), and starts the network wait.
-void EventManager::SendRacerResults() {
+void EventManager::SendRacerResults()
+{
     if (!g_TrackGame->network || keepAliveStarted)
         return;
     BikeRace* view = FindRaceView();
@@ -1226,7 +1260,8 @@ void EventManager::SendRacerResults() {
     waitingForRacers = 1;
 }
 
-int CompareUnsigned(const void* a, const void* b) {
+int CompareUnsigned(const void* a, const void* b)
+{
     unsigned int first = *(const unsigned int*)a;
     unsigned int second = *(const unsigned int*)b;
     if (first < second)
@@ -1236,7 +1271,8 @@ int CompareUnsigned(const void* a, const void* b) {
 
 // Removes `player`, moving the last entry and record into its
 // place, then re-sorts the entries.
-void EventManager::RemovePlayer(int player) {
+void EventManager::RemovePlayer(int player)
+{
     if (g_TrackGame->playerCount < 2)
         return;
     for (int i = 0; i < g_TrackGame->mode.racerCount; i++) {
@@ -1259,7 +1295,8 @@ void EventManager::RemovePlayer(int player) {
 // Clearing the podium area: the vegetation and the collision objects in a
 // rectangle of the collision quadtree.
 
-void EventManager::RemoveVegetationInRect(float x0, float z0, float x1, float z1) {
+void EventManager::RemoveVegetationInRect(float x0, float z0, float x1, float z1)
+{
     struct {
         Vegetation* object;
         unsigned int code;
@@ -1282,7 +1319,8 @@ void EventManager::RemoveVegetationInRect(float x0, float z0, float x1, float z1
     }
 }
 
-void EventManager::DisableCollisionObjectsInRect(float x0, float z0, float x1, float z1) {
+void EventManager::DisableCollisionObjectsInRect(float x0, float z0, float x1, float z1)
+{
     if (g_collisionQuadTree && g_collisionQuadTree->BeginQuery(x0, z0, x1, z1)) {
         QuadTreeObject* object;
         while ((object = g_collisionQuadTree->NextObject()) != 0) {

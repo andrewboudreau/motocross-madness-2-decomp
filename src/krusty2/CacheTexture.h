@@ -9,7 +9,8 @@ class ManagedTexture;
 // leaf holds at most one ManagedTexture (ManagedTexture+0x94).
 struct CacheTextureRegion {
     // Inlined wherever a block is taken from the pool.
-    void Init(CacheTextureRegion* parent, int level) {
+    void Init(CacheTextureRegion* parent, int level)
+    {
         parentRegion = parent;
         occupant = 0;
         sizeLevel = level;

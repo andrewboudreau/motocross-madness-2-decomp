@@ -55,17 +55,20 @@ extern "C" Vector3* __stdcall D3DRMVectorRotate(Vector3* result, Vector3* vector
                                                 float theta);
 
 // Inline vector helpers of the bike views (as in dlgprocs.cpp).
-static inline Vector3 VectorDifference(const Vector3& a, const Vector3& b) {
+static inline Vector3 VectorDifference(const Vector3& a, const Vector3& b)
+{
     return Vector3(a.x - b.x, a.y - b.y, a.z - b.z);
 }
 
-static inline Vector3 VectorSum(const Vector3& a, const Vector3& b) {
+static inline Vector3 VectorSum(const Vector3& a, const Vector3& b)
+{
     return Vector3(a.x + b.x, a.y + b.y, a.z + b.z);
 }
 
 // The bike view's length; a unit vector skips the square root.
 //! codegen: the squares summed one statement at a time -> SELECTGAMEPICPROCS.md#vectorlength
-static inline float VectorLength(const Vector3& v) {
+static inline float VectorLength(const Vector3& v)
+{
     float lengthSquared = v.x * v.x;
     lengthSquared += v.y * v.y;
     lengthSquared += v.z * v.z;
@@ -74,7 +77,8 @@ static inline float VectorLength(const Vector3& v) {
     return FastSqrt(lengthSquared);
 }
 
-static inline Vector3& operator*=(Vector3& v, float scale) {
+static inline Vector3& operator*=(Vector3& v, float scale)
+{
     v.x *= scale;
     v.y *= scale;
     v.z *= scale;
@@ -134,7 +138,8 @@ struct LobbyStartMessage {
 
 int FillFileList(DirectoryList* directories, const char* directory, const char* pattern, const char* kind,
                  int largePictures, const char* picture, const char* listName, char* name, int* value,
-                 UIDialog* dialog, int b, int append) {
+                 UIDialog* dialog, int b, int append)
+{
     char first[260];
     char second[260];
     char fallback[260];
@@ -281,7 +286,8 @@ int FillFileList(DirectoryList* directories, const char* directory, const char* 
 }
 
 // qsort order of the grid entries, by the points, largest first.
-int CompareGridEntries(const void* a, const void* b) {
+int CompareGridEntries(const void* a, const void* b)
+{
     unsigned char x = ((const GridEntry*)a)->points;
     unsigned char y = ((const GridEntry*)b)->points;
     if (x > y)
@@ -290,7 +296,8 @@ int CompareGridEntries(const void* a, const void* b) {
 }
 
 // qsort order of the grid draws, by the key, largest first.
-int CompareGridDraws(const void* a, const void* b) {
+int CompareGridDraws(const void* a, const void* b)
+{
     const GridDrawKey* x = (const GridDrawKey*)a;
     const GridDrawKey* y = (const GridDrawKey*)b;
     if (x->key > y->key)
@@ -300,7 +307,8 @@ int CompareGridDraws(const void* a, const void* b) {
     return 1;
 }
 
-void MultiPlayerDlg::FillRacerSlots() {
+void MultiPlayerDlg::FillRacerSlots()
+{
     int player = g_TrackGame->network->localPlayer;
     g_TrackGame->playerCount = g_TrackGame->mode.raceSettings.networkPlayerCount;
     g_TrackGame->networkAiRacerCount = g_TrackGame->mode.raceSettings.multiplayerAiRacerCount;
@@ -355,14 +363,16 @@ void MultiPlayerDlg::FillRacerSlots() {
 }
 
 // A random value in [0, 1) (as in krustyui.cpp).
-static inline float RandomUnit() {
+static inline float RandomUnit()
+{
     return (float)(rand() * (1.0f / 32768));
 }
 
 // Sends the lobby start message; with `start` it first draws
 // the AI racers and the starting grid.
 //! nonmatching -> SELECTGAMEPICPROCS.md#multiplayerdlgsendstartmessage
-void MultiPlayerDlg::SendStartMessage(short start) {
+void MultiPlayerDlg::SendStartMessage(short start)
+{
     int i;
     g_TrackGame->mode.raceSettings.networkPlayerCount = g_LobbyRemotePlayerCount + 1;
     g_TrackGame->playerCount = g_TrackGame->mode.raceSettings.networkPlayerCount;
@@ -474,7 +484,8 @@ void MultiPlayerDlg::SendStartMessage(short start) {
 
 static int s_UnknownStatic573c0c = 2;
 
-void MultiPlayerDlg::SendSettings() {
+void MultiPlayerDlg::SendSettings()
+{
     LobbySlotTable* slots = &lobbySlots;
     g_TrackGame->mode.maxOpponents = slots->GrantRacers(g_LobbyRemotePlayerCount + 1, g_TrackGame->mode.raceSettings.multiplayerAiRacerCount);
     if (g_TrackGame->mode.maxOpponents < g_TrackGame->mode.raceSettings.multiplayerAiRacerCount)
@@ -533,13 +544,15 @@ void MultiPlayerDlg::SendSettings() {
     }
 }
 
-int MultiPlayerDlg::CreateLobbyPlayer() {
+int MultiPlayerDlg::CreateLobbyPlayer()
+{
     UIControl* button = FindControl("ButRdyUser", kControlButton);
     button->SetFontColor(0x808080);
     return g_TrackGame->network->CreateLocalPlayer(g_TrackGame->mode.profileName) != 0;
 }
 
-LobbySlotTable::LobbySlotTable() {
+LobbySlotTable::LobbySlotTable()
+{
     for (int i = 0; i < 8; i++) {
         slots[i].playerId = 0;
         slots[i].requestedRacers = 0;
@@ -547,7 +560,8 @@ LobbySlotTable::LobbySlotTable() {
     }
 }
 
-void LobbySlotTable::SetSlot(int id, int value) {
+void LobbySlotTable::SetSlot(int id, int value)
+{
     int i;
     for (i = 0; i < 8; i++) {
         if (slots[i].playerId == id) {
@@ -566,7 +580,8 @@ void LobbySlotTable::SetSlot(int id, int value) {
     }
 }
 
-void LobbySlotTable::FreeSlot(int id) {
+void LobbySlotTable::FreeSlot(int id)
+{
     for (int i = 0; i < 8; i++) {
         if (slots[i].playerId == id) {
             slots[i].playerId = 0;
@@ -578,7 +593,8 @@ void LobbySlotTable::FreeSlot(int id) {
 }
 
 // qsort order, by the request, smallest first.
-static int CompareRequestedRacers(const void* a, const void* b) {
+static int CompareRequestedRacers(const void* a, const void* b)
+{
     int x = ((const LobbySlot*)a)->requestedRacers;
     int y = ((const LobbySlot*)b)->requestedRacers;
     if (x < y)
@@ -588,7 +604,8 @@ static int CompareRequestedRacers(const void* a, const void* b) {
 
 // Grants the first `count` slots up to `limit` racers in
 // turn; returns the requested total, at most 8 - `count`.
-int LobbySlotTable::GrantRacers(int count, int limit) {
+int LobbySlotTable::GrantRacers(int count, int limit)
+{
     if (count >= 8)
         return 0;
     qsort(slots, count, sizeof(LobbySlot), CompareRequestedRacers);
@@ -618,7 +635,8 @@ int LobbySlotTable::GrantRacers(int count, int limit) {
     return total;
 }
 
-void FillTrackList(int largePictures, const char* picture, const char* listName, int* value, UIDialog* dialog, int append) {
+void FillTrackList(int largePictures, const char* picture, const char* listName, int* value, UIDialog* dialog, int append)
+{
     char name[0x80];
     if (!dialog)
         dialog = g_TrackGame->ui->gui->FindInputDialog();
@@ -649,7 +667,8 @@ void FillTrackList(int largePictures, const char* picture, const char* listName,
 }
 
 // Enables the controls for the ready state.
-void MultiPlayerDlg::EnableReadyControls() {
+void MultiPlayerDlg::EnableReadyControls()
+{
     if (g_TrackGame->network->isHost) {
         if (eventPage)
             eventPage->EnableChangeableControls();
@@ -701,7 +720,8 @@ void MultiPlayerDlg::EnableReadyControls() {
     }
 }
 
-void MultiPlayerDlg::ResetReadyButtons() {
+void MultiPlayerDlg::ResetReadyButtons()
+{
     char text[0x80];
     char name[0x80];
     if (g_TrackGame->network->isHost) {
@@ -725,7 +745,8 @@ void MultiPlayerDlg::ResetReadyButtons() {
 
 // Adds a chat line to "ListChat"; -1 is a system message.
 //! retail-quirk: a system message goes through the colour pass too -> SELECTGAMEPICPROCS.md#multiplayerdlgaddchatline
-void MultiPlayerDlg::AddChatLine(int player, const char* text) {
+void MultiPlayerDlg::AddChatLine(int player, const char* text)
+{
     char line[0x60];
     char name[0x80];
     char system[0x80];
@@ -760,7 +781,8 @@ void MultiPlayerDlg::AddChatLine(int player, const char* text) {
     list->ScrollToRow((short)rows, 1);
 }
 
-void MultiPlayerDlg::SendChatLine() {
+void MultiPlayerDlg::SendChatLine()
+{
     ChatMessage message;
     UIEditBox* edit = static_cast<UIEditBox*>(FindControl("EditChat", kControlEditBox));
     int length = strlen("");
@@ -778,7 +800,8 @@ void MultiPlayerDlg::SendChatLine() {
     guiUser->RequestFocus(edit, 0, 0);
 }
 
-void MultiPlayerDlg::SendSystemChatLine(const char* text) {
+void MultiPlayerDlg::SendSystemChatLine(const char* text)
+{
     ChatMessage message;
     int length = strlen(text);
     int count = length > 0x49 ? 0x49 : length;
@@ -790,7 +813,8 @@ void MultiPlayerDlg::SendSystemChatLine(const char* text) {
     guiUser->RequestFocus(FindControl("EditChat", kControlEditBox), 0, 0);
 }
 
-void MultiPlayerDlg::RemoveLobbyPlayer(int index) {
+void MultiPlayerDlg::RemoveLobbyPlayer(int index)
+{
     int player = g_LobbyRemotePlayers[index].id;
     if (player && player != g_TrackGame->network->localPlayer) {
         RemovePlayerMessage message;
@@ -803,7 +827,8 @@ void MultiPlayerDlg::RemoveLobbyPlayer(int index) {
 
 // The lobby's network messages.
 //! retail-quirk: the player-state loop reads eight records, one past the array -> SELECTGAMEPICPROCS.md#multiplayerdlgonnetworkmessage
-int MultiPlayerDlg::OnNetworkMessage(int type, void* data, int from, int to, int flags) {
+int MultiPlayerDlg::OnNetworkMessage(int type, void* data, int from, int to, int flags)
+{
     int i;
     if (from && type == kNetPlayerState) {
         PlayerStateMessage* state = (PlayerStateMessage*)data;
@@ -975,7 +1000,8 @@ int MultiPlayerDlg::OnNetworkMessage(int type, void* data, int from, int to, int
 int g_UnknownGlobal689e04;
 
 // The lobby's dialog procedure.
-void MultiPlayerDlg::HandleEvent(DialogEvent* event) {
+void MultiPlayerDlg::HandleEvent(DialogEvent* event)
+{
     char name[0x10];
     char text[0x80];
     PlayerStateMessage state;
@@ -1325,7 +1351,8 @@ void MultiPlayerDlg::HandleEvent(DialogEvent* event) {
 }
 
 // Reports why the ready state was cleared.
-void MultiPlayerDlg::ReportReadyCleared(int reason) {
+void MultiPlayerDlg::ReportReadyCleared(int reason)
+{
     char text[0x80];
     char value[0x80];
     char message[0x80];
@@ -1369,7 +1396,8 @@ void MultiPlayerDlg::ReportReadyCleared(int reason) {
     FindControl("ButRdyUser", kControlButton)->SetFontColor(0x808080);
 }
 
-void MultiPlayerDlg::ShowPage(int page) {
+void MultiPlayerDlg::ShowPage(int page)
+{
     CameraRect area = {0x11, 0x23, 0x1aa, 0x111};
     if (eventPage && page != 0) {
         eventPage->Release();
@@ -1419,7 +1447,8 @@ void MultiPlayerDlg::ShowPage(int page) {
     }
 }
 
-void MultiPlayerDlg::FollowTrackChange() {
+void MultiPlayerDlg::FollowTrackChange()
+{
     int value;
     int index;
     char scene[0x104];
@@ -1468,7 +1497,8 @@ void MultiPlayerDlg::FollowTrackChange() {
     }
 }
 
-int MPEventDlg::OnNetworkMessage(int type, void* data, int from, int to, int flags) {
+int MPEventDlg::OnNetworkMessage(int type, void* data, int from, int to, int flags)
+{
     char text[0x80];
     if (type == DPSYS_HOST) {
         int count = g_TrackGame->mode.raceSettings.multiplayerAiRacerCount;
@@ -1496,7 +1526,8 @@ int MPEventDlg::OnNetworkMessage(int type, void* data, int from, int to, int fla
     return 0;
 }
 
-void MPEventDlg::ShowHostSettings() {
+void MPEventDlg::ShowHostSettings()
+{
     char text[0x80];
     MultiPlayerDlg* parent = static_cast<MultiPlayerDlg*>(parentDialog);
     UIListBox* list = static_cast<UIDropDownList*>(FindControl("DDLTextBox", kControlDropDownList))->listPart;
@@ -1547,7 +1578,8 @@ void MPEventDlg::ShowHostSettings() {
         g_TrackGame->mode.plateNumber = g_TrackGame->mode.lobbyRank;
 }
 
-void MPEventDlg::HandleEvent(DialogEvent* event) {
+void MPEventDlg::HandleEvent(DialogEvent* event)
+{
     char text[0x80];
     char number[0x80];
     switch (event->kind) {
@@ -1655,7 +1687,8 @@ void MPEventDlg::HandleEvent(DialogEvent* event) {
 }
 
 // Enables the controls the player may change.
-void MPEventDlg::EnableChangeableControls() {
+void MPEventDlg::EnableChangeableControls()
+{
     char text[0x20];
     GameObjectIterator controls(controlContainer, 1, "UIControl");
     int enable = g_TrackGame->network->isHost && !(g_TrackGame->mode.lobbyPresetFlags & 1);
@@ -1737,7 +1770,8 @@ void MPEventDlg::EnableChangeableControls() {
     }
 }
 
-void MPEventDlg::ApplyEventType() {
+void MPEventDlg::ApplyEventType()
+{
     char text[0x100];
     if (g_TrackGame->network->isHost)
         g_LobbyReadyBlockReason = 0;
@@ -1806,7 +1840,8 @@ void MPEventDlg::ApplyEventType() {
     g_TrackGame->mode.SelectSeries(g_TrackGame->mode.raceSettings.series);
 }
 
-void MPEventDlg::SyncValues(int apply) {
+void MPEventDlg::SyncValues(int apply)
+{
     RaceSettings* settings = &g_TrackGame->mode.raceSettings;
     if (!g_TrackGame->network || !g_TrackGame->network->isHost)
         return;
@@ -1866,7 +1901,8 @@ void MPEventDlg::SyncValues(int apply) {
     }
 }
 
-void MPEventDlg::ShowTrackPicture() {
+void MPEventDlg::ShowTrackPicture()
+{
     char path[0x104];
     UIListBox* picture = static_cast<UIListBox*>(FindControl("PictureBox", kControlListBox));
     picture->RemoveAllRows();
@@ -1877,7 +1913,8 @@ void MPEventDlg::ShowTrackPicture() {
 
 // Loads the track's picture from `directory` (else the
 // "unarts.tga" placeholder).
-void MPEventDlg::LoadTrackPicture(UIControl* picture, const char* directory, const char* name) {
+void MPEventDlg::LoadTrackPicture(UIControl* picture, const char* directory, const char* name)
+{
     char file[0x104];
     char path[0x104];
     char found[0x104];
@@ -1910,7 +1947,8 @@ void MPEventDlg::LoadTrackPicture(UIControl* picture, const char* directory, con
         delete stream;
 }
 
-void MPBikeRiderDlg::HandleEvent(DialogEvent* event) {
+void MPBikeRiderDlg::HandleEvent(DialogEvent* event)
+{
     char plate[12];
     char typed[12];
     char text[0x80];
@@ -2061,7 +2099,8 @@ void MPBikeRiderDlg::HandleEvent(DialogEvent* event) {
 
 // Fills the bike and rider lists.
 //! nonmatching -> SELECTGAMEPICPROCS.md#mpbikeriderdlgfillbikeriderlists
-void MPBikeRiderDlg::FillBikeRiderLists() {
+void MPBikeRiderDlg::FillBikeRiderLists()
+{
     int bike = 0;
     int rider = 0;
     char text[0x80];
@@ -2124,14 +2163,16 @@ void MPBikeRiderDlg::FillBikeRiderLists() {
     list->SelectRowByData(rider);
 }
 
-void MPBikeRiderDlg::PaintPlateNumber(int number) {
+void MPBikeRiderDlg::PaintPlateNumber(int number)
+{
     BikeNumberPainter painter(g_TrackGame->textureContext);
     for (int i = 0; i < g_TrackGame->ui->manufacturerCount; i++)
         painter.PaintNumber(
             reinterpret_cast<D3DIMSoultreeObject*>(g_TrackGame->ui->manufacturers[i].uiModel->modelNode), number);
 }
 
-int MPBikeRiderDlg::OnNetworkMessage(int type, void* data, int from, int to, int flags) {
+int MPBikeRiderDlg::OnNetworkMessage(int type, void* data, int from, int to, int flags)
+{
     if (type == DPSYS_HOST) {
         EnableLargestOpponent();
     } else if (from && type == kNetLobbySettings) {
@@ -2141,7 +2182,8 @@ int MPBikeRiderDlg::OnNetworkMessage(int type, void* data, int from, int to, int
     return 0;
 }
 
-void MPBikeRiderDlg::ApplyLargestOpponentClass() {
+void MPBikeRiderDlg::ApplyLargestOpponentClass()
+{
     if (!g_TrackGame->network->isHost) {
         UIListBox* list = static_cast<UIDropDownList*>(FindControl("LargestOpponentDropDown", kControlDropDownList))->listPart;
         list->SelectRowByData(g_TrackGame->mode.raceSettings.maxBikeClass);
@@ -2152,7 +2194,8 @@ void MPBikeRiderDlg::ApplyLargestOpponentClass() {
     }
 }
 
-void MPBikeRiderDlg::EnableLargestOpponent() {
+void MPBikeRiderDlg::EnableLargestOpponent()
+{
     if (g_TrackGame->network->isHost) {
         FindControl("LargestOpponentDropDown", kControlAny)->SetEnabled(1);
         static_cast<UIDropDownList*>(FindControl("LargestOpponentDropDown", kControlDropDownList))->GetButtonPart()->Show(1, 1);
@@ -2162,7 +2205,8 @@ void MPBikeRiderDlg::EnableLargestOpponent() {
     }
 }
 
-int MPBikeRiderDlg::OnControlPress(ControlEvent* event, InputButtonState* entry) {
+int MPBikeRiderDlg::OnControlPress(ControlEvent* event, InputButtonState* entry)
+{
     if (event->kind == 1 && event->control == 0) {
         RECT area = previewArea;
         area.left += 0x32;
@@ -2180,7 +2224,8 @@ int MPBikeRiderDlg::OnControlPress(ControlEvent* event, InputButtonState* entry)
 
 // Turns the bike view, as SPBikeRiderDlg's Tick does.
 //! codegen: (float) casts on the rotation angles -> SELECTGAMEPICPROCS.md#mpbikeriderdlgtick
-int MPBikeRiderDlg::Tick(float frameTime) {
+int MPBikeRiderDlg::Tick(float frameTime)
+{
     if (dialogBackground)
         dialogBackground->MarkAllDirty();
     Vector3 offset;
@@ -2239,7 +2284,8 @@ int MPBikeRiderDlg::Tick(float frameTime) {
 }
 
 //! codegen: KrustyUI read again after each model is hidden -> SELECTGAMEPICPROCS.md#mpbikeriderdlgapplychosenbike
-void MPBikeRiderDlg::ApplyChosenBike() {
+void MPBikeRiderDlg::ApplyChosenBike()
+{
     char text[12];
     UIListBox* bikes = static_cast<UIDropDownList*>(FindControl("DDLBikes", kControlDropDownList))->listPart;
     KrustyUI* ui = g_TrackGame->ui;
@@ -2299,7 +2345,8 @@ void MPBikeRiderDlg::ApplyChosenBike() {
     plate->SetEditText(text);
 }
 
-void MPBikeRiderDlg::SyncValues(int apply) {
+void MPBikeRiderDlg::SyncValues(int apply)
+{
     if (!apply)
         return;
     {
@@ -2342,7 +2389,8 @@ void MPBikeRiderDlg::SyncValues(int apply) {
     }
 }
 
-void MPOptionsDlg::HandleEvent(DialogEvent* event) {
+void MPOptionsDlg::HandleEvent(DialogEvent* event)
+{
     char text[0x80];
     switch (event->kind) {
     case kDialogCommand:
@@ -2371,7 +2419,8 @@ void MPOptionsDlg::HandleEvent(DialogEvent* event) {
     }
 }
 
-int MPOptionsDlg::OnNetworkMessage(int type, void* data, int from, int to, int flags) {
+int MPOptionsDlg::OnNetworkMessage(int type, void* data, int from, int to, int flags)
+{
     if (from && type == kNetLobbySettings) {
         RefreshValues();
         EnableHostOptions();
@@ -2380,14 +2429,17 @@ int MPOptionsDlg::OnNetworkMessage(int type, void* data, int from, int to, int f
 }
 
 // Does nothing.
-void MPOptionsDlg::SyncValues(int) {
+void MPOptionsDlg::SyncValues(int)
+{
 }
 
-void MPOptionsDlg::RefreshValues() {
+void MPOptionsDlg::RefreshValues()
+{
     UpdateBoundValues(0);
 }
 
-void MPOptionsDlg::EnableHostOptions() {
+void MPOptionsDlg::EnableHostOptions()
+{
     EnableGroup(0x3f3, g_TrackGame->network->isHost &&
                                      !g_TrackGame->mode.lobbyPresetFlags);
     if (g_TrackGame->mode.raceSettings.eventType == kEventTag)
@@ -2398,14 +2450,16 @@ void MPOptionsDlg::EnableHostOptions() {
 
 // These four are the same as SPBikeRiderDlg's and PCCentralBikeRiderDlg's.
 
-int MPBikeRiderDlg::OnControlRelease(ControlEvent* event, InputButtonState* entry) {
+int MPBikeRiderDlg::OnControlRelease(ControlEvent* event, InputButtonState* entry)
+{
     if (event->kind == 1 && event->control == 0)
         previewDragging = 0;
     return UIDialog::OnControlRelease(event, entry);
 }
 
 // Marks the rider as changed.
-void MPBikeRiderDlg::ApplyChosenRider() {
+void MPBikeRiderDlg::ApplyChosenRider()
+{
     riderChanged = 1;
 }
 

@@ -19,7 +19,8 @@ extern "C" __declspec(dllimport) int __stdcall DeleteObject(void* object);
 #include "FilePrintf.h"
 
 // Texels of a square level-`level` texture (1 for level 0, none below).
-static inline int LevelArea(int level) {
+static inline int LevelArea(int level)
+{
     if (level == 0)
         return 1;
     if (level < 0)
@@ -30,11 +31,13 @@ static inline int LevelArea(int level) {
 
 // 0x00464e90 (one empty body the linker folds with others): called when a
 // texture finds no page space.
-void ManagedTextureGroup::OnOutOfPageSpace() {
+void ManagedTextureGroup::OnOutOfPageSpace()
+{
 }
 
 ManagedTextureGroup::ManagedTextureGroup(TextureMapManager* manager, int format, int srcBlend, int destBlend)
-    : texelsBlittedHistory(5000), blitTimeHistory(5000), texturesBlittedHistory(5000) {
+    : texelsBlittedHistory(5000), blitTimeHistory(5000), texturesBlittedHistory(5000)
+{
     groupSrcBlend = srcBlend;
     groupDestBlend = destBlend;
     groupManager = manager;
@@ -64,7 +67,8 @@ ManagedTextureGroup::ManagedTextureGroup(TextureMapManager* manager, int format,
 }
 
 // Leaves the manager and releases the textures and pages.
-ManagedTextureGroup::~ManagedTextureGroup() {
+ManagedTextureGroup::~ManagedTextureGroup()
+{
     groupManager->groups.Remove(this);
     TextureMap* texture;
     while ((texture = managedTextures.Last()) != 0) {
@@ -85,7 +89,8 @@ ManagedTextureGroup::~ManagedTextureGroup() {
 
 // Creates the shared 256x256 texture on first use, then adds
 // pages sharing its system surface or drops pages from the end.
-int ManagedTextureGroup::SetPageCount(int count) {
+int ManagedTextureGroup::SetPageCount(int count)
+{
     int pages = cachePages.m_count;
     int change = count - pages;
     if (count > 0 && !surfaceTexture) {
@@ -128,7 +133,8 @@ int ManagedTextureGroup::SetPageCount(int count) {
 
 // The first texture of an 8-bit group supplies the pages'
 // palette.
-void ManagedTextureGroup::AddTexture(ManagedTexture* texture) {
+void ManagedTextureGroup::AddTexture(ManagedTexture* texture)
+{
     if (groupFormat == 8 && !groupPalette) {
         groupPalette = texture->texturePalette;
         for (TextureMap* page = cachePages.First(); page; page = cachePages.Next()) {
@@ -144,14 +150,16 @@ void ManagedTextureGroup::AddTexture(ManagedTexture* texture) {
     texture->group = this;
 }
 
-void ManagedTextureGroup::ClearUseRecords() {
+void ManagedTextureGroup::ClearUseRecords()
+{
     for (TextureMap* texture = managedTextures.First(); texture; texture = managedTextures.Next()) {
         static_cast<ManagedTexture*>(texture)->useCount = 0;
         static_cast<ManagedTexture*>(texture)->largestUse = 0;
     }
 }
 
-void ManagedTextureGroup::RestoreLostPages() {
+void ManagedTextureGroup::RestoreLostPages()
+{
     for (TextureMap* page = cachePages.First(); page; page = cachePages.Next()) {
         CacheTexture* cache = static_cast<CacheTexture*>(page);
         if (cache->textureSurface && cache->textureSurface->IsLost()) {
@@ -162,7 +170,8 @@ void ManagedTextureGroup::RestoreLostPages() {
     }
 }
 
-void ManagedTextureGroup::WriteDebugReport() {
+void ManagedTextureGroup::WriteDebugReport()
+{
     FILE* file = fopen("C:\\temp\\TM_debug.txt", "a");
     if (file) {
         FilePrintf(file, "----------------------------------------------------------------------\n");
@@ -184,7 +193,8 @@ void ManagedTextureGroup::WriteDebugReport() {
 
 // Unless frozen by the debug key, empties the size lists and
 // repacks the pages (through 0x0050dad0 when partial texture blits are on).
-void ManagedTextureGroup::RepackPages() {
+void ManagedTextureGroup::RepackPages()
+{
     if (reinterpret_cast<Game*>(g_TrackGame)->testKey && noRepacking)
         return;
     usedTextures.Clear();
@@ -196,15 +206,18 @@ void ManagedTextureGroup::RepackPages() {
         RepackWithPartialBlits();
 }
 
-static inline void SortTextures(ContainerList<ManagedTexture*>* list, int (__cdecl* compare)(const void*, const void*)) {
+static inline void SortTextures(ContainerList<ManagedTexture*>* list, int (__cdecl* compare)(const void*, const void*))
+{
     qsort(list->m_data, list->m_count, sizeof(ManagedTexture*), compare);
 }
 
-static inline float TexelMegabytes(ManagedTextureGroup* group, const int& texels) {
+static inline float TexelMegabytes(ManagedTextureGroup* group, const int& texels)
+{
     return (float)PixelFormatBytesPerPixel(group->groupFormat) * texels * 1.2715658e-06f;
 }
 
-static inline CacheTexture* LeastWantedPage(TextureMapList* pages, int* lowest) {
+static inline CacheTexture* LeastWantedPage(TextureMapList* pages, int* lowest)
+{
     CacheTexture* best = 0;
     *lowest = 0x7fffffff;
     for (TextureMap* texture = pages->First(); texture; texture = pages->Next()) {
@@ -217,7 +230,8 @@ static inline CacheTexture* LeastWantedPage(TextureMapList* pages, int* lowest) 
     return best;
 }
 
-static inline float PageMegabytes(ManagedTextureGroup* group, const int& pages) {
+static inline float PageMegabytes(ManagedTextureGroup* group, const int& pages)
+{
     return (PixelFormatBytesPerPixel(group->groupFormat) * pages << 18) * 3.1789145e-07f;
 }
 
@@ -228,7 +242,8 @@ static inline float PageMegabytes(ManagedTextureGroup* group, const int& pages) 
 // refilled largest level first; the figures go to the debug overlay.
 // Not exact (136 of 3742 bytes in place, 3754 compiled: retail's frame is 8
 // bytes smaller and the scalars sit in other slots; docs/TEXTUREMAPMANAGER.md).
-void ManagedTextureGroup::RepackWholePages() {
+void ManagedTextureGroup::RepackWholePages()
+{
     texelsBlitted = 0;
     ReadClock();
     placePasses = 0;
@@ -419,7 +434,8 @@ void ManagedTextureGroup::RepackWholePages() {
 }
 
 // Where `texture` goes in `list`, kept in descending 0x005109b0 order.
-static inline int FindPosition(ContainerList<ManagedTexture*>* list, ManagedTexture* texture) {
+static inline int FindPosition(ContainerList<ManagedTexture*>* list, ManagedTexture* texture)
+{
     int position = 0;
     for (int j = list->m_count - 1; j >= 0; j--) {
         if (texture->Unhappiness() < list->Get(j)->Unhappiness()) {
@@ -433,7 +449,8 @@ static inline int FindPosition(ContainerList<ManagedTexture*>* list, ManagedText
 // Sorts `list` by 0x005109b0 and lowers the planned level (+0xac)
 // of the least needy texture until the planned texels fit `budget`; a
 // texture already at level 5 is dropped (level -1). Returns the texels.
-int FitTexturesToBudget(ContainerList<ManagedTexture*>* list, int budget) {
+int FitTexturesToBudget(ContainerList<ManagedTexture*>* list, int budget)
+{
     qsort(list->m_data, list->m_count, sizeof(ManagedTexture*), CompareTexturesByUnhappiness);
     int area = 0;
     for (int i = 0; i < list->m_count; i++)
@@ -469,7 +486,8 @@ int FitTexturesToBudget(ContainerList<ManagedTexture*>* list, int budget) {
 }
 
 // The last element of `list`, or 0 when empty.
-static inline ManagedTexture* LastOf(ContainerList<ManagedTexture*>* list) {
+static inline ManagedTexture* LastOf(ContainerList<ManagedTexture*>* list)
+{
     if (list->m_count == 0)
         return 0;
     return list->Get(list->m_count - 1);
@@ -486,7 +504,8 @@ static inline ManagedTexture* LastOf(ContainerList<ManagedTexture*>* list) {
 // texels; the figures go to the debug overlay.
 // Not exact (4913 of 5020 bytes in place: two of the 9-entry arrays are
 // swapped and a few overlay rows load in another order; docs/TEXTUREMAPMANAGER.md).
-void ManagedTextureGroup::RepackWithPartialBlits() {
+void ManagedTextureGroup::RepackWithPartialBlits()
+{
     texelsBlitted = 0;
     ReadClock();
     placePasses = 0;
@@ -803,7 +822,8 @@ void ManagedTextureGroup::RepackWithPartialBlits() {
 
 // qsort order of ManagedTexture pointers, by +0xac descending,
 // then by address.
-int CompareTexturesByPlannedLevel(const void* first, const void* second) {
+int CompareTexturesByPlannedLevel(const void* first, const void* second)
+{
     ManagedTexture* a = *(ManagedTexture**)first;
     ManagedTexture* b = *(ManagedTexture**)second;
     int difference = b->plannedLevel - a->plannedLevel;
@@ -813,7 +833,8 @@ int CompareTexturesByPlannedLevel(const void* first, const void* second) {
 }
 
 // By (+0xa8 - +0xac) descending, then by address.
-int CompareTexturesByLevelSurplus(const void* first, const void* second) {
+int CompareTexturesByLevelSurplus(const void* first, const void* second)
+{
     ManagedTexture* a = *(ManagedTexture**)first;
     ManagedTexture* b = *(ManagedTexture**)second;
     int difference = b->allocatedLevel - b->plannedLevel - a->allocatedLevel + a->plannedLevel;
@@ -823,7 +844,8 @@ int CompareTexturesByLevelSurplus(const void* first, const void* second) {
 }
 
 // By 0x005109b0 descending, then by address (descending).
-int CompareTexturesByUnhappiness(const void* first, const void* second) {
+int CompareTexturesByUnhappiness(const void* first, const void* second)
+{
     ManagedTexture* a = *(ManagedTexture**)first;
     ManagedTexture* b = *(ManagedTexture**)second;
     float difference = -(a->Unhappiness() - b->Unhappiness());
@@ -867,7 +889,8 @@ struct BltFillEffects {
 // outline copies the offsets and each axis's scale into locals: a fresh
 // local is the newer x87 leaf, so `width * u` loads `u` and multiplies by
 // st(1), and `uScale + pageOffsetU` loads the scale first.
-int ManagedTextureGroup::DrawSelection(PCRenderTarget* target) {
+int ManagedTextureGroup::DrawSelection(PCRenderTarget* target)
+{
     DirectDrawSurface* surface = target->renderSurface;
     if (groupManager->debugGroup != this)
         return 0;

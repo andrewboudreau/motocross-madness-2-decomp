@@ -23,15 +23,18 @@ static const Vector3 kVec3XAxis = Vector3(1.0f, 0.0f, 0.0f);
 static const Vector3 kVec3YAxis = Vector3(0.0f, 1.0f, 0.0f);
 static const Vector3 kVec3ZAxis = Vector3(0.0f, 0.0f, 1.0f);
 
-void UnknownLightEmitterTarget::SetRgbColor(unsigned int color) {
+void UnknownLightEmitterTarget::SetRgbColor(unsigned int color)
+{
     rgbColor = color & 0xffffff;
 }
 
-void UnknownLightEmitterTarget::SetPosition(const Vector3* position) {
+void UnknownLightEmitterTarget::SetPosition(const Vector3* position)
+{
     targetPosition = *position;
 }
 
-LightEmitter::LightEmitter(int flags) : GameObject(flags) {
+LightEmitter::LightEmitter(int flags) : GameObject(flags)
+{
     lightType = 0;
     debugSphere = 0;
     linkedTarget = 0;
@@ -62,20 +65,24 @@ LightEmitter::LightEmitter(int flags) : GameObject(flags) {
     lastColor = 0;
 }
 
-LightEmitter::~LightEmitter() {
+LightEmitter::~LightEmitter()
+{
 }
 
 // A light has no geometry to prepare.
-int LightEmitter::PrepareGeometry() {
+int LightEmitter::PrepareGeometry()
+{
     return 1;
 }
 
-unsigned int LightEmitter::PackedColor() {
+unsigned int LightEmitter::PackedColor()
+{
     return (((((int)(colorRGBA[3] * 255.0f) << 8) | (int)(colorRGBA[0] * 255.0f)) << 8 |
              (int)(colorRGBA[1] * 255.0f)) << 8) | (int)(colorRGBA[2] * 255.0f);
 }
 
-void LightEmitter::SetColor(unsigned int color) {
+void LightEmitter::SetColor(unsigned int color)
+{
     if (color == lastColor)
         return;
     colorRGBA[0] = (float)((color >> 16) & 0xff) * (1.0f / 255.0f);
@@ -96,7 +103,8 @@ void LightEmitter::SetColor(unsigned int color) {
         manager->MarkChanged();
 }
 
-void LightEmitter::SetRange(float range) {
+void LightEmitter::SetRange(float range)
+{
     if (range == 0.0f || range > (float)sqrt(FLT_MAX))
         range = (float)sqrt(FLT_MAX);
     if (range != lightRange) {
@@ -106,7 +114,8 @@ void LightEmitter::SetRange(float range) {
     }
 }
 
-void LightEmitter::SetPosition(const Vector3* position) {
+void LightEmitter::SetPosition(const Vector3* position)
+{
     if (position->x != lightPosition.x || position->y != lightPosition.y || position->z != lightPosition.z) {
         if (debugSphere)
             debugSphere->SetPositionVec3(*position);
@@ -118,7 +127,8 @@ void LightEmitter::SetPosition(const Vector3* position) {
     }
 }
 
-void LightEmitter::SetDirection(const Vector3* direction) {
+void LightEmitter::SetDirection(const Vector3* direction)
+{
     if (direction->x != lightDirection.x || direction->y != lightDirection.y || direction->z != lightDirection.z) {
         lightDirection = *direction;
         if (manager)
@@ -132,7 +142,8 @@ void LightEmitter::SetDirection(const Vector3* direction) {
 LightEmitter* LightEmitter::Create(void* context, int type, unsigned int color,
                                                   const Vector3* position, const Vector3* direction,
                                                   float range, int sphere, int a8, TextureMapManager* flareTextures, const char* flareName,
-                                                  int index) {
+                                                  int index)
+{
     GameObject::SetRenderContext(context);
     lightType = type;
     lightIndex = index;
@@ -171,7 +182,8 @@ LightEmitter* LightEmitter::Create(void* context, int type, unsigned int color,
     return this;
 }
 
-LightManager::LightManager(int flags) : GameObject(flags) {
+LightManager::LightManager(int flags) : GameObject(flags)
+{
     lightCount = 0;
     vertexCapacity = 0;
     vertexRed = 0;
@@ -183,24 +195,28 @@ LightManager::LightManager(int flags) : GameObject(flags) {
     changeCount = 0;
 }
 
-LightManager::~LightManager() {
+LightManager::~LightManager()
+{
     if (vertexRed)
         DebugFree(vertexRed, __FILE__, 271);
 }
 
 // Passes the context on to GameObject.
 //! retail-quirk: an override that only passes on to GameObject -> LIGHTEMITTER.md#lightmanagersetrendercontext
-GameObject* LightManager::SetRenderContext(void* context) {
+GameObject* LightManager::SetRenderContext(void* context)
+{
     return GameObject::SetRenderContext(context);
 }
 
-void LightManager::AddLight(LightEmitter* light) {
+void LightManager::AddLight(LightEmitter* light)
+{
     lights[lightCount] = light;
     light->manager = this;
     lightCount++;
 }
 
-void LightManager::MarkChanged() {
+void LightManager::MarkChanged()
+{
     changeCount++;
 }
 
@@ -240,43 +256,51 @@ struct Vector3Call : Vector3 {
 // A lit vertex is 32 bytes: its position first, its packed diffuse colour 16
 // bytes in. The normals come through their own pointer and stride (the
 // terrain's sit in the same vertices, after each position).
-static inline const Vector3* LightingVertexPosition(void* buffer, int i) {
+static inline const Vector3* LightingVertexPosition(void* buffer, int i)
+{
     return (const Vector3*)((char*)buffer + i * 0x20);
 }
-static inline unsigned int* LightingVertexDiffuse(void* buffer, int i) {
+static inline unsigned int* LightingVertexDiffuse(void* buffer, int i)
+{
     return (unsigned int*)((char*)buffer + i * 0x20 + 0x10);
 }
-static inline const Vector3* LightingVertexNormal(void* normals, int stride, int i) {
+static inline const Vector3* LightingVertexNormal(void* normals, int stride, int i)
+{
     return (const Vector3*)((char*)normals + i * stride);
 }
 
-static inline int LightingClamp255(int value) {
+static inline int LightingClamp255(int value)
+{
     return value < 0xff ? value : 0xff;
 }
 
 // Opaque packed colour; the red term is or-ed with 0xffffff00 first, so an
 // in-range red gives alpha 0xff.
-static inline unsigned int LightingPackOpaque(int r, int g, int b) {
+static inline unsigned int LightingPackOpaque(int r, int g, int b)
+{
     return (((r | 0xffffff00) << 8 | g) << 8) | b;
 }
 
 // a.b, summed as z + (x + y).
 //! codegen: __forceinline, as LightAny expands it at every site -> LIGHTEMITTER.md#helpers
-static __forceinline float LightingDot(const Vector3& a, const Vector3* b) {
+static __forceinline float LightingDot(const Vector3& a, const Vector3* b)
+{
     return a.z * b->z + (a.x * b->x + a.y * b->y);
 }
 
 // The facing value as a stored float: the colour multiplies read it rounded
 // to single precision.
 //! codegen: the memcpy stores and reloads the value -> LIGHTEMITTER.md#helpers
-static inline float LightingBinary32(float value) {
+static inline float LightingBinary32(float value)
+{
     float stored;
     memcpy(&stored, &value, sizeof(stored));
     return stored;
 }
 
 // Rounds in the current rounding mode, with the fistp helper.
-static inline int LightingRound(float value) {
+static inline int LightingRound(float value)
+{
     int result;
     FloatToIntFistp(value, &result);
     return result;
@@ -284,13 +308,15 @@ static inline int LightingRound(float value) {
 
 // One channel of a light's colour scaled to 0..255, truncated.
 //! codegen: inline, as the workers expand the cast -> LIGHTEMITTER.md#helpers
-inline int LightingColorByte(float channel) {
+inline int LightingColorByte(float channel)
+{
     return (int)(channel * 255.0f);
 }
 
 // Sets n ints to value, sixteen at a time, entering the first block through
 // a switch on the remainder (Duff's device).
-static inline void LightingFill(int* p, int value, int n) {
+static inline void LightingFill(int* p, int value, int n)
+{
     if (n > 0) {
         do {
             switch (n) {
@@ -322,7 +348,8 @@ static inline void LightingFill(int* p, int value, int n) {
 // translation rotated back, all three components computed before any is
 // stored. The second is LightOne's, which groups the sums its own way.
 //! codegen: these two group the sums as their workers do -> LIGHTEMITTER.md#helpers
-static inline void LightingInvertRigid(Matrix4& m) {
+static inline void LightingInvertRigid(Matrix4& m)
+{
     float t;
     t = m._12;
     m._12 = m._21;
@@ -340,7 +367,8 @@ static inline void LightingInvertRigid(Matrix4& m) {
     m._42 = y;
     m._43 = z;
 }
-static inline void LightingInvertRigidOne(Matrix4& m) {
+static inline void LightingInvertRigidOne(Matrix4& m)
+{
     float t;
     t = m._12;
     m._12 = m._21;
@@ -362,12 +390,14 @@ static inline void LightingInvertRigidOne(Matrix4& m) {
 // A point times the matrix, translation included. The first is LightAny's,
 // forced inline; the second the other workers'.
 //! codegen: these two: the point by value and the workers' groupings, the first forced inline -> LIGHTEMITTER.md#helpers
-static __forceinline void LightingTransformPointAny(Vector3* out, Vector3 v, const Matrix4& m) {
+static __forceinline void LightingTransformPointAny(Vector3* out, Vector3 v, const Matrix4& m)
+{
     out->x = ((v.z * m._31 + v.y * m._21) + v.x * m._11) + m._41;
     out->y = ((v.y * m._22 + v.z * m._32) + v.x * m._12) + m._42;
     out->z = ((v.z * m._33 + v.y * m._23) + v.x * m._13) + m._43;
 }
-static inline void LightingTransformPoint(Vector3* out, Vector3 v, const Matrix4& m) {
+static inline void LightingTransformPoint(Vector3* out, Vector3 v, const Matrix4& m)
+{
     out->x = ((v.z * m._31 + v.y * m._21) + v.x * m._11) + m._41;
     out->y = ((v.y * m._22 + v.x * m._12) + v.z * m._32) + m._42;
     out->z = ((v.z * m._33 + v.y * m._23) + v.x * m._13) + m._43;
@@ -377,13 +407,15 @@ static inline void LightingTransformPoint(Vector3* out, Vector3 v, const Matrix4
 // first scales through Vec3ScaleCall, the second through Vector3's
 // out-of-line constructor.
 //! codegen: these two, as the workers normalise both ways -> LIGHTEMITTER.md#helpers
-static inline Vector3 LightingNormalizedByScaleCall(const Vector3& v) {
+static inline Vector3 LightingNormalizedByScaleCall(const Vector3& v)
+{
     float lengthSquared = Vec3Dot(&v, &v);
     if (lengthSquared == 1.0f)
         return v;
     return Vec3ScaleCall(v, FastInvSqrt(lengthSquared));
 }
-static inline Vector3 LightingNormalizedByConstructor(const Vector3& v) {
+static inline Vector3 LightingNormalizedByConstructor(const Vector3& v)
+{
     float lengthSquared = Vec3Dot(&v, &v);
     if (lengthSquared == 1.0f)
         return v;
@@ -397,7 +429,8 @@ static inline Vector3 LightingNormalizedByConstructor(const Vector3& v) {
 // diffuse becomes that colour scaled by the per-vertex sums / 256.
 //! codegen: the flag set by if/else, each colour channel read and rounded on its own -> LIGHTEMITTER.md#lightmanagerlightvertices
 void LightManager::LightVertices(void* matrix, int count, void* vertices, void* buffer, int stride,
-                                 void* colors) {
+                                 void* colors)
+{
     LightManager* manager = this;
     if (colors)
         manager->storeVertexColors = 1;
@@ -447,7 +480,8 @@ void LightManager::LightVertices(void* matrix, int count, void* vertices, void* 
 // are clamped and packed.
 //! nonmatching -> LIGHTEMITTER.md#lightmanagerlightany
 void LightManager::LightAny(const Matrix4* matrix, int count, void* normals, void* buffer,
-                              int stride) {
+                              int stride)
+{
     LightManager* manager = this;
     Matrix4 inverse = *matrix;
     int i;
@@ -535,7 +569,8 @@ void LightManager::LightAny(const Matrix4* matrix, int count, void* normals, voi
     }
 }
 
-Vector3 operator-(const Vector3& v) {
+Vector3 operator-(const Vector3& v)
+{
     return Vector3(-v.x, -v.y, -v.z);
 }
 
@@ -545,7 +580,8 @@ Vector3 operator-(const Vector3& v) {
 // back-facing ones with negative terms, unclamped.
 //! nonmatching -> LIGHTEMITTER.md#lightmanagerlightone
 void LightManager::LightOne(const Matrix4* matrix, int count, void* normals, void* buffer,
-                              int stride) {
+                              int stride)
+{
     LightManager* manager = this;
     LightEmitter* emitter = manager->lights[0];
     int i;
@@ -626,7 +662,8 @@ void LightManager::LightOne(const Matrix4* matrix, int count, void* normals, voi
 static __forceinline void LightingOverAmbient(LightManager* manager, void* buffer, int i,
                                                     float dot, int r, int g, int b,
                                                     int ambientR, int ambientG, int ambientB,
-                                                    unsigned int ambientColor) {
+                                                    unsigned int ambientColor)
+{
     float facing = LightingBinary32(dot);
     if (dot > 0.0f) {
         int red = LightingRound((float)r * facing) + ambientR;
@@ -654,7 +691,8 @@ static __forceinline void LightingOverAmbient(LightManager* manager, void* buffe
 // light type then has its own vertex loop.
 //! nonmatching -> LIGHTEMITTER.md#lightmanagerlightambientplusone
 void LightManager::LightAmbientPlusOne(const Matrix4* matrix, int count, void* normals,
-                                         void* buffer, int stride) {
+                                         void* buffer, int stride)
+{
     LightManager* manager = this;
     Matrix4 inverse = *matrix;
     int i;
@@ -727,7 +765,8 @@ void LightManager::LightAmbientPlusOne(const Matrix4* matrix, int count, void* n
     }
 }
 
-LightEmitter* LightManager::FindLightOfType(int type) {
+LightEmitter* LightManager::FindLightOfType(int type)
+{
     int i;
 
     for (i = 0; i < lightCount; i++) {

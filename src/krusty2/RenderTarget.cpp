@@ -7,7 +7,8 @@
 #include "Camera.h"
 #include "TrackGame.h"
 
-RenderTarget::RenderTarget() {
+RenderTarget::RenderTarget()
+{
     targetDisplay = 0;
     currentCamera = 0;
     frameModulus = 0;
@@ -21,7 +22,8 @@ RenderTarget::RenderTarget() {
     trianglesDrawn = 0;
 }
 
-void RenderTarget::SetDisplay(PCVideoCard* display) {
+void RenderTarget::SetDisplay(PCVideoCard* display)
+{
     targetDisplay = display;
 }
 
@@ -29,7 +31,8 @@ RenderTarget::~RenderTarget() {}
 
 // Unless the game's display freezes it, the frame index advances modulo
 // frameModulus; the frame count always does.
-void RenderTarget::AdvanceFrame() {
+void RenderTarget::AdvanceFrame()
+{
     if (!g_TrackGame->display->freezeFrameIndex) {
         if (++frameIndex == frameModulus)
             frameIndex = 0;
@@ -39,7 +42,8 @@ void RenderTarget::AdvanceFrame() {
 
 // A camera whose cached size differs from this target's updates its
 // viewport.
-void RenderTarget::SetCamera(Camera* camera) {
+void RenderTarget::SetCamera(Camera* camera)
+{
     currentCamera = camera;
     if (camera && (targetWidth != camera->targetWidth || targetHeight != camera->targetHeight))
         camera->UpdateViewport();

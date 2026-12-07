@@ -8,7 +8,8 @@
 #include "TrackGame.h"
 
 // Texels of a square level-`level` region (1 for level 0, none below).
-static inline int LevelArea(int level) {
+static inline int LevelArea(int level)
+{
     if (level == 0)
         return 1;
     if (level < 0)
@@ -18,7 +19,8 @@ static inline int LevelArea(int level) {
 }
 
 CacheTexture::CacheTexture(TextureMapManager* manager, ManagedTextureGroup* group, int level)
-    : PCTextureMap(manager, 0) {
+    : PCTextureMap(manager, 0)
+{
     ownerGroup = group;
     texelCount = LevelArea(level);
     for (int i = 0; i < 9; i++) {
@@ -33,14 +35,16 @@ CacheTexture::CacheTexture(TextureMapManager* manager, ManagedTextureGroup* grou
     field_0x188 = 0;
 }
 
-int CacheTexture::ListTextures(ContainerList<ManagedTexture*>* textures) {
+int CacheTexture::ListTextures(ContainerList<ManagedTexture*>* textures)
+{
     textures->Clear();
     if (rootRegion)
         return CollectOccupants(textures, rootRegion);
     return 0;
 }
 
-int CacheTexture::CollectOccupants(ContainerList<ManagedTexture*>* textures, CacheTextureRegion* region) {
+int CacheTexture::CollectOccupants(ContainerList<ManagedTexture*>* textures, CacheTextureRegion* region)
+{
     if (region->quarters[0]) {
         int count = 0;
         for (int i = 0; i < 4; i++)
@@ -62,7 +66,8 @@ struct CacheRegionWalkStep {
 };
 
 // The largest level still wanted, taken off `wanted`; -1 when none is.
-static inline int TakeLargest(int* wanted) {
+static inline int TakeLargest(int* wanted)
+{
     for (int level = 8; level >= 0; level--) {
         if (wanted[level]) {
             wanted[level]--;
@@ -72,7 +77,8 @@ static inline int TakeLargest(int* wanted) {
     return -1;
 }
 
-int CacheTexture::ReserveRegions(int* levels, int count) {
+int CacheTexture::ReserveRegions(int* levels, int count)
+{
     int wanted[9];
     memset(wanted, 0, sizeof(wanted));
     int space = texelCount;
@@ -145,7 +151,8 @@ int CacheTexture::ReserveRegions(int* levels, int count) {
     return fitted;
 }
 
-void CacheTexture::EmptyPage() {
+void CacheTexture::EmptyPage()
+{
     CacheTextureRegion* root = rootRegion;
     if (root->quarters[0])
         FreeQuarters(root);
@@ -153,7 +160,8 @@ void CacheTexture::EmptyPage() {
         EvictRegion(root);
 }
 
-CacheTextureRegion* CacheTexture::FirstQuarter(CacheTextureRegion* region) {
+CacheTextureRegion* CacheTexture::FirstQuarter(CacheTextureRegion* region)
+{
     CacheTextureRegion* first = region->quarters[0];
     if (!first) {
         EvictRegion(region);
@@ -162,7 +170,8 @@ CacheTextureRegion* CacheTexture::FirstQuarter(CacheTextureRegion* region) {
     return first;
 }
 
-void CacheTexture::EvictRegion(CacheTextureRegion* region) {
+void CacheTexture::EvictRegion(CacheTextureRegion* region)
+{
     if (region->occupant) {
         region->occupant->page = 0;
         region->occupant->region = 0;
@@ -177,7 +186,8 @@ void CacheTexture::EvictRegion(CacheTextureRegion* region) {
     }
 }
 
-void CacheTexture::FreeQuarters(CacheTextureRegion* region) {
+void CacheTexture::FreeQuarters(CacheTextureRegion* region)
+{
     if (!region->quarters[0])
         return;
     for (int i = 0; i < 4; i++) {
@@ -194,7 +204,8 @@ void CacheTexture::FreeQuarters(CacheTextureRegion* region) {
 }
 
 int CacheTexture::PlaceTextures(ContainerList<ManagedTexture*>* textures,
-                                        ContainerList<ManagedTexture*>* placed) {
+                                        ContainerList<ManagedTexture*>* placed)
+{
     while (textures->m_count > 0) {
         ManagedTexture* texture = textures->Get(0);
         if (reservedLeaves[texture->plannedLevel].m_count == 0)
@@ -213,7 +224,8 @@ int CacheTexture::PlaceTextures(ContainerList<ManagedTexture*>* textures,
     return 1;
 }
 
-CacheTextureRegion* CacheTexture::SplitRegion(CacheTextureRegion* region) {
+CacheTextureRegion* CacheTexture::SplitRegion(CacheTextureRegion* region)
+{
     float left = region->left;
     float right = region->right;
     float top = region->top;
@@ -245,7 +257,8 @@ CacheTextureRegion* CacheTexture::SplitRegion(CacheTextureRegion* region) {
     return region->quarters[0];
 }
 
-void CacheTexture::ReleaseRegion(CacheTextureRegion* region, int merge) {
+void CacheTexture::ReleaseRegion(CacheTextureRegion* region, int merge)
+{
     if (region->occupant) {
         region->occupant->page = 0;
         region->occupant->region = 0;
@@ -274,7 +287,8 @@ void CacheTexture::ReleaseRegion(CacheTextureRegion* region, int merge) {
     }
 }
 
-int CacheTexture::PlaceTexture(ManagedTexture* texture, CacheTextureRegion* region) {
+int CacheTexture::PlaceTexture(ManagedTexture* texture, CacheTextureRegion* region)
+{
     region->occupant = texture;
     texture->region = region;
     region->occupant->page = this;
@@ -286,7 +300,8 @@ int CacheTexture::PlaceTexture(ManagedTexture* texture, CacheTextureRegion* regi
     return 1;
 }
 
-void CacheTexture::RemoveTexture(ManagedTexture* texture) {
+void CacheTexture::RemoveTexture(ManagedTexture* texture)
+{
     ReleaseRegion(texture->region, 1);
 }
 
@@ -297,7 +312,8 @@ void CacheTexture::RemoveTexture(ManagedTexture* texture) {
 // every instruction is retail's; left: retail places the shared `return 0`
 // block right after the second loop, whose latch is `jle; jmp top`, where VC6
 // places it among the epilogues; docs/CACHE_TEXTURE_MIPS.md lists the forms tried).
-int CacheTexture::CopyMipLevels(CacheTextureRegion* region, int level) {
+int CacheTexture::CopyMipLevels(CacheTextureRegion* region, int level)
+{
     region->occupant->UpdatePageCoords(level);
     float scale = 1.0f / (1 << level);
     int width = textureWidth;

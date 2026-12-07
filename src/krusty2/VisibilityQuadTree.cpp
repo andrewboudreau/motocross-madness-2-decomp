@@ -520,7 +520,8 @@ static VisibilityClipPoint s_boxCorners[8];
 // corners inside the frustum. The last argument is unused.
 //! nonmatching -> VISIBILITYQUADTREE.md#visibilityclippertestbox
 int VisibilityClipper::TestBox(Camera* camera, const float* matrix, const float* center,
-                               const float* extent, int* screenRect, int* cornersInside, int* unused) {
+                               const float* extent, int* screenRect, int* cornersInside, int* unused)
+{
     const float* m = matrix;
     unsigned int code = 0;
     int inside = 0;

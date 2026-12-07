@@ -18,7 +18,8 @@ float Vec3DotCall(const Vec3* a, const Vec3* b);
 
 CollisionPoint* AddCollisionPoint(int capacity, CollisionPoint** points, const CollisionVec3* position,
                                   CollisionContactOwner* owner, float threshold, int* count, float normalForce,
-                                  int surfaceOwner) {
+                                  int surfaceOwner)
+{
     if (*count < capacity) {
         points[*count] = new(__FILE__, 27) CollisionPoint(normalForce, surfaceOwner);
         CollisionPoint* added = points[*count];
@@ -35,7 +36,8 @@ CollisionPoint* AddCollisionPoint(int capacity, CollisionPoint** points, const C
 // AddCollisionPoint for a point the caller already owns (`point` may be null to reuse the
 // slot's current pointer): resets its position to zero and records the penetration threshold.
 CollisionPoint* AddExistingCollisionPoint(int capacity, CollisionPoint** points, float threshold, int* count,
-                                          CollisionPoint* point) {
+                                          CollisionPoint* point)
+{
     if (*count < capacity) {
         if (point)
             points[*count] = point;
@@ -51,7 +53,8 @@ CollisionPoint* AddExistingCollisionPoint(int capacity, CollisionPoint** points,
 }
 
 // Removes `point` from the pointer list by shifting the tail down; the vacated last slot is cleared.
-void RemoveCollisionPoint(CollisionPoint** points, CollisionPoint* point, int* count) {
+void RemoveCollisionPoint(CollisionPoint** points, CollisionPoint* point, int* count)
+{
     for (int i = 0; i < *count; i++) {
         if (points[i] == point) {
             for (int j = i; j < *count - 1; j++)
@@ -65,11 +68,13 @@ void RemoveCollisionPoint(CollisionPoint** points, CollisionPoint* point, int* c
 
 // Vector arithmetic for UpdateRelativeMotion, as the header's inline operators.
 //! codegen: these five, in the header inlines' shapes -> COLLISIONPOINT.md#updaterelativemotion
-static inline float CollisionPointDot(const CollisionVec3& a, const CollisionVec3& b) {
+static inline float CollisionPointDot(const CollisionVec3& a, const CollisionVec3& b)
+{
     return a.z * b.z + (a.x * b.x + (a.y * b.y));
 }
 
-static inline CollisionVec3 CollisionPointCross(const CollisionVec3& a, const CollisionVec3& b) {
+static inline CollisionVec3 CollisionPointCross(const CollisionVec3& a, const CollisionVec3& b)
+{
     CollisionVec3 r;
     r.x = (a.y * b.z) - (a.z * b.y);
     r.y = (a.z * b.x) - (a.x * b.z);
@@ -77,15 +82,18 @@ static inline CollisionVec3 CollisionPointCross(const CollisionVec3& a, const Co
     return r;
 }
 
-static inline CollisionVec3 ScaledVec3(const CollisionVec3& v, float s) {
+static inline CollisionVec3 ScaledVec3(const CollisionVec3& v, float s)
+{
     return CollisionVec3(v.x * s, v.y * s, v.z * s);
 }
 
-static inline CollisionVec3 SummedVec3(const CollisionVec3& a, const CollisionVec3& b) {
+static inline CollisionVec3 SummedVec3(const CollisionVec3& a, const CollisionVec3& b)
+{
     return CollisionVec3(a.x + b.x, a.y + b.y, a.z + b.z);
 }
 
-static inline CollisionVec3 DividedVec3(const CollisionVec3& v, float s) {
+static inline CollisionVec3 DividedVec3(const CollisionVec3& v, float s)
+{
     return ScaledVec3(v, 1.0f / s);
 }
 
@@ -179,22 +187,26 @@ struct CollisionPointVec3 : CollisionVec3 {
 
 // v * s.
 //! codegen: returned through the constructor, as Math3D.h's operator* -> COLLISIONPOINT.md#helpers
-static inline CollisionPointVec3 ScaleVec3(const CollisionVec3& v, float s) {
+static inline CollisionPointVec3 ScaleVec3(const CollisionVec3& v, float s)
+{
     return CollisionPointVec3(s * v.x, s * v.y, s * v.z);
 }
 
 // Vector arithmetic for the contact merge.
 //! codegen: these three, in the header inlines' shapes -> COLLISIONPOINT.md#helpers
 static inline float ClampNonNegative(float v) { return v > 0.0f ? v : 0.0f; }
-static inline CollisionPointVec3 InlineSum(const CollisionVec3& a, const CollisionVec3& b) {
+static inline CollisionPointVec3 InlineSum(const CollisionVec3& a, const CollisionVec3& b)
+{
     return CollisionPointVec3(a.x + b.x, a.y + b.y, a.z + b.z);
 }
-static inline CollisionPointVec3 InlineDifference(const CollisionVec3& a, const CollisionVec3& b) {
+static inline CollisionPointVec3 InlineDifference(const CollisionVec3& a, const CollisionVec3& b)
+{
     return CollisionPointVec3(a.x - b.x, a.y - b.y, a.z - b.z);
 }
 // a * b, component by component.
 //! codegen: a by value, copied before the product -> COLLISIONPOINT.md#helpers
-static inline CollisionVec3 ComponentProduct(CollisionVec3 a, const CollisionVec3& b) {
+static inline CollisionVec3 ComponentProduct(CollisionVec3 a, const CollisionVec3& b)
+{
     CollisionVec3 r;
     r.x = a.x * b.x;
     r.y = a.y * b.y;
@@ -203,7 +215,8 @@ static inline CollisionVec3 ComponentProduct(CollisionVec3 a, const CollisionVec
 }
 // a x b.
 //! codegen: each product bracketed -> COLLISIONPOINT.md#helpers
-static inline CollisionVec3 GroupedCross(const CollisionVec3& a, const CollisionVec3& b) {
+static inline CollisionVec3 GroupedCross(const CollisionVec3& a, const CollisionVec3& b)
+{
     CollisionVec3 r;
     r.x = (a.y * b.z) - (a.z * b.y);
     r.y = (a.z * b.x) - (a.x * b.z);
@@ -345,7 +358,8 @@ int SoultreeRefreshContacts(void* enabled, int* penetrating, int count, Collisio
 
 // Refreshes the world position (worldPosition) of every owned, active contact point from the
 // owner's transform of its local position (localPosition).
-void UpdateCollisionPointWorldPositions(int count, CollisionPoint** points) {
+void UpdateCollisionPointWorldPositions(int count, CollisionPoint** points)
+{
     for (int i = count; i > 0; i--, points++) {
         CollisionPoint* point = *points;
         if (point->ownerNode && point->inContact) {
@@ -386,7 +400,8 @@ CollisionVec3* CollisionRejectFrom(CollisionVec3* out, const CollisionVec3* a, c
 // <= 0.001) it is zero; otherwise its magnitude is
 // -normalForce * surfaceGrip * frictionCoefficient along frictionDirection, and the
 // stored magnitude is made non-negative.
-void CollisionPoint::ComputeFrictionForce() {
+void CollisionPoint::ComputeFrictionForce()
+{
     if (!(tangentSpeed > 0.001f) && !(spinSpeed > 0.001f)) {
         frictionMagnitude = 0.0f;
         frictionForce = (*reinterpret_cast<const CollisionVec3*>(&kCollisionPointZero));
