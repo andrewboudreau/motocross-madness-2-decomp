@@ -1,3 +1,7 @@
+// KeyboardDevice.h
+//
+// The keyboard: each key's state, the bindings its keys step, and the
+// modifier keys held.
 #ifndef KEYBOARD_DEVICE_H
 #define KEYBOARD_DEVICE_H
 
@@ -5,12 +9,9 @@
 #include "ControlInterface.h"
 #include "PCInputDevice.h"
 
-// RTTI: KeyboardDevice : PCInputDevice. It overrides slot 0; slots 2-6 are
-// _purecall here (PCKeyboardDevice implements them). TU not established.
+// The keyboard device; PCKeyboardDevice reads it through DirectInput.
 class KeyboardDevice : public PCInputDevice {
 public:
-    // No destructor is declared: retail's 0x00489f20 is compiler-generated
-    // (member and base destructors, no vptr store; wrapper 0x00489f00).
     KeyboardDevice();
 
     virtual void RemoveBindings(int id);
@@ -21,7 +22,7 @@ public:
     virtual int Update(int value) = 0;
 
     // Attaches `binding` to the keys `key` and `key2` with a
-    // repeat step and interval (DeviceSetup.cpp 0x00448d30).
+    // repeat step and interval (ControlSetup::BindAxis).
     int BindKeys(ControlBinding* binding, int key, int key2, float step,
                               float interval);
     // Key-repeat stepping for the bindings in list `list`.

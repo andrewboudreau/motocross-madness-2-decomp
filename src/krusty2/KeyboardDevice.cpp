@@ -1,3 +1,8 @@
+// KeyboardDevice.cpp
+//
+// The keyboard device: its key states, the bindings its keys step, and the
+// modifier test.
+
 #include "KeyboardDevice.h"
 
 #include "TrackGame.h"
@@ -44,7 +49,7 @@ void KeyboardDevice::RemoveBindings(int id)
     }
 }
 
-// While key +0x0c (or +0x10) is held, its timer advances by
+// While a binding's firstKey (or secondKey) is held, its timer advances by
 // the frame time and every elapsed interval steps the binding down (or up);
 // with neither key held the binding recentres.
 void KeyboardDevice::RepeatKeys(int list, int value)
@@ -79,9 +84,10 @@ void KeyboardDevice::RepeatKeys(int list, int value)
     }
 }
 
-// 0x3f always holds; with bit 2 of the global's +0x2d4 clear,
-// states with bit 7 never do. 0x80 also holds while DIK_GRAVE is down,
-// 0x80000000 means no modifier, and bit 6 asks for an exact match.
+// kModifierAny always holds. Without the game's testKey, a state with
+// kModifierDebug never does; with it, kModifierDebug alone holds while
+// DIK_GRAVE is down. kModifierNone holds when no modifier key is held, and
+// kModifierExact asks for exactly the given keys.
 int KeyboardDevice::ModifierHolds(int modifier)
 {
     if (!g_TrackGame->testKey && (modifier & kModifierDebug))
