@@ -111,6 +111,32 @@ entirely: an empty `if`, `?:` with equal arms, a clamp of a stage 4, `block =
 reversed fourth compare and a local holding 3 (the reference diff: the missing
 g*4.0f loads and `test ah, 1` are this compare).
 
+Round 8 (2026-12-07), none taken (strict positions against the 213 in place):
+
+- `int stage = 3;` (or `stage = 3;`) before the chain, the chain ending in
+  `else if (g*4 >= detail) stage = 3;`: 142. VC6 sets ebx to 3 at the top,
+  stores ebp for stage 0 and keeps the fourth branch with a second store.
+- `else { stage = 3; if (g*4 >= detail) stage = 3; }`, or with `< detail`:
+  260. The compare stays but so do its `jne` and a second store, and the 3
+  goes through ecx.
+- The same with a stage 4 and a clamp: 260.
+- `else { stage = 3; if (g*4 >= detail) keep = 0; }`, and the old `else {
+  stage = 3; keep = 0; }`: 283 each, with the leftover `keep` store.
+- Folded entirely (213): the conditional store written before the
+  unconditional `stage = 3`, an empty body, a null statement, a goto to the
+  next statement, a dead `tooFar` flag (plain or `?:`), `stage = stage`, a
+  nested `?:` chain for the whole ladder, `int stage = 0;` or `int stage =
+  3;` over the present chain, the compare written `detail <= g*4.0f`, a
+  stage 4 before the compare and the chain ending in `else stage = 4;` with a
+  clamp.
+- A `do { ... } while (0)` that stores each stage before its compare and
+  breaks: 149.
+
+None reproduces retail's single store of 3 above a compare that has no
+branch, so the ladder keeps the folded form. tools/decl_shift_scan.py on
+the current form gives 213 at every k = 0..63, so neither the ladder nor
+the spilled `block` is the symbol-arena tie-break.
+
 ### BindBlockTexture
 
 Slot 7 `0x0047d370`, exact. The record's index and own bits share one word,
