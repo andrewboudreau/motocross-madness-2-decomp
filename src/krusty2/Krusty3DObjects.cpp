@@ -1,6 +1,8 @@
-// Krusty3DObjects.cpp -- reconstruction of part of
-// D:\aardvark\VC\krusty2\Krusty3DObjects.cpp. See Krusty3DObjects.h and
-// docs/KRUSTY3DOBJECTS.md.
+// Krusty3DObjects.cpp
+//
+// The race's 3D markers: the runway lights, the cue arrow, the count-down
+// digits and the bonus counter. Each is a game object that places its models
+// every frame from the racer, the track and the camera.
 
 #include "Terrain.h"
 #include "BikeRaceCore.h"
@@ -26,12 +28,8 @@
 #include "DIKeyCodes.h"
 #include "FloatToIntFistp.h"
 
-// Per-TU vector constants: Krusty3DObjects.cpp's four dynamic initializers
-// (.CRT$XCU 0x00566260..0x0056626c, code 0x0048d640..0x0048d77b) build
-// (0,0,0), (1,0,0), (0,1,0) and (0,0,1) into 0x0067c308, 0x0067c318,
-// 0x0067c328 and 0x0067c2f8. Only this file's code reads them (the zero
-// vector from 0x0048a986, 0x0048b837, 0x0048c97e, 0x0048d48e; the y axis
-// from 0x0048b3d7 .. 0x0048cf9b).
+// The zero vector and the three unit axes; this file uses the zero vector and
+// the y axis.
 static const Vector3 kVec3Zero = Vector3(0.0f, 0.0f, 0.0f);
 static const Vector3 kVec3XAxis = Vector3(1.0f, 0.0f, 0.0f);
 static const Vector3 kVec3YAxis = Vector3(0.0f, 1.0f, 0.0f);
@@ -264,10 +262,8 @@ int VisualCue::OnControlPress(ControlEvent* event, InputButtonState* entry)
 // Places the cue at its screen position in front of the camera, rebuilding
 // the screen offsets when the field of view changed. The view direction goes
 // into the caller's `direction`, which then holds the direction to the target;
-// the cue position is the caller's function-scope `position` (retail keeps it
-// in the frame slot below `direction`). The scalar-first `viewDistance *
-// direction` and `screenOffsetY * up` and the direct screenX/screenY reads are
-// read off the x87 operand order (fld t.y; fadd pos.y, faddp, fld 0.5; fsub).
+// the cue position goes into the caller's `position`.
+//! codegen: the caller's locals, the operand order and the direct screen reads -> KRUSTY3DOBJECTS.md#visualcuetick
 #define UNKNOWN_PLACE_CUE() \
     { \
     direction.x = arcadeView->viewMatrix.m[0][2]; \
@@ -289,15 +285,10 @@ int VisualCue::OnControlPress(ControlEvent* event, InputButtonState* entry)
     SetPosition(&position); \
     }
 
-// Not exact (268 of 2796 bytes, 2800 compiled), register
-// allocation only: VC6 caches 0 in ebx so it can test `hasFinished` with
-// `cmp byte ptr [..], bl`, where retail caches 0 in edi and tests through cl
-// (and uses ebp, not ebx, for the PointAt copy). Diagnostic: with that one
-// test replaced by `== 2` this body gives 2735 of 2796 bytes, retail's three
-// hide epilogues and its tail merges; docs/KRUSTY3DOBJECTS.md forms tried.
-// Places the cue in front of the camera by event type (TrackGame +0x2d74,
-// jump table 0x0048bbec) and turns it toward the followed racer, the next
-// gate, the selected racer or the free camera's target.
+// Places the cue in front of the camera by event type and turns it toward the
+// track, the next gate, the selected racer, the tag ball or the followed racer.
+// Without cycleCues the cue shows only on the own racer's camera.
+//! nonmatching -> KRUSTY3DOBJECTS.md#visualcuetick
 int VisualCue::Tick(float frameTime)
 {
     float scale;
@@ -670,9 +661,8 @@ void BonusObjectManager::NextKey()
     keyAxisChange = next - keyAxis;
 }
 
-// The camera's +0x198 value read by value: VC6 then multiplies
-// `fld [camera+0x198]; fmul [this+0x1e4]` as retail does (a plain
-// camera->focalLength loads this+0x1e4 first).
+// The camera's focal length.
+//! codegen: read through a function, so the zoom loads before frameWidth -> KRUSTY3DOBJECTS.md#bonusobjectmanagertick
 static inline float CameraZoom(const Camera* camera)
 {
     return camera->focalLength;
@@ -687,9 +677,10 @@ static inline float Length(Vector3 v)
     return FastSqrt(squared);
 }
 
-// Steps the bonus animation keys and places the frame. The
-// numerator is named and computed before the cameraDistance store, which
-// lets VC6 load the camera ahead of that store as retail does.
+// Steps the bonus animation keys and places, turns and sizes the frame above
+// the local racer. The frame is re-sized when the camera or its field of view
+// changes, or when ShowValue asks for it.
+//! codegen: the size numerator is named before the cameraDistance store -> KRUSTY3DOBJECTS.md#bonusobjectmanagertick
 int BonusObjectManager::Tick(float frameTime)
 {
     int digit;
@@ -751,36 +742,13 @@ int BonusObjectManager::Tick(float frameTime)
     return 1;
 }
 
-// 0x0048d1e0 (864 bytes to padding, ret 8): hides the old digits, shows `points` rounded to
-// the hundred (the two lowest places always 0, four places below 10000, else five), and when
-// `multiplier` is at least 1.05 the "x" and decimal point with its two digits (tenths).  Then
-// starts the key animation and points the frame from the camera eye at the local racer's
-// model node, flagging a re-size when that distance changed by more than 1.
-// Exact (864/864).  KrustyBike.cpp reaches the object at BikeRace+0xbc (BikeRace::scoreBoard).
-//
-// Retail rounds with its inline-asm fistp helper at 0x0048d221 and 0x0048d33a
-// (FloatToIntFistp.h, docs/INLINE_ASM_FLOATTOINT.md), which also gives ShowValue its ebp
-// frame.  Audited against the retail disassembly on 2026-11-11: no behavioural difference
-// (places, the -1 sentinels, the hundred rounding, the digit-model indexing, the 1.05
-// threshold, the multiplier*10 conversion, the fraction digits, NextKey, the eye distance
-// through FastSqrt and the scaling).  Differentially tested with
-// tools/emu_cases/scoreboard_show_value.py under 53- and 24-bit precision.
-// Range (inference from the callers): `points` is one trick sequence's score, which the caller
-// (KrustyBike 0x00495ff0) converts to int itself after multiplying it by the multiplier
-// (>= 1), and the multiplier is a trick count plus 0.5, so both results stay inside int.
-// Shape (inferred from the bytes):
-// - Retail stores the -1 for the fifth place only on the four-place path, and its five-place
-//   block (after the zero-vector return) jumps past that store: a `places < 5` test on the
-//   chosen count, which VC6 threads away.  A conditional -1 store inside an if/else, or an
-//   unconditional one, keeps the five-place block in line.
-// - Each model is shown through member reads at every use (retail computes the slot address
-//   once and reloads the model after each call).  For the two zero places retail loads the
-//   model before the shownDigits store; an inline helper taking the model by reference
-//   schedules the store first.
-// - eyeToFrame is assigned `position - camera->eyePosition` (the unit's inline operator-:
-//   retail forms &eyePosition once, stores the three differences and copies them), then
-//   squared in Normalize's order z*z + (x*x + y*y); the zero case copies kVec3Zero as
-//   Normalize does.  resize is declared at NextKey (retail zeroes ebx there).
+// Hides the old digits and shows `points` rounded to the hundred (the two
+// lowest places always 0; four places below 10000, else five) and, when
+// `multiplier` is at least 1.05, the "x" and the multiplier with one decimal.
+// Then starts the key animation and points the frame from the camera eye at the
+// local racer, asking for a re-size when that distance changed by more than 1.
+// Both roundings use the fistp helper, in the current rounding mode.
+//! codegen: the places test, member reads at each use and a late resize local -> KRUSTY3DOBJECTS.md#bonusobjectmanagershowvalue
 void BonusObjectManager::ShowValue(float points, float multiplier)
 {
     BonusObjectManager* self = this;
@@ -832,10 +800,9 @@ void BonusObjectManager::ShowValue(float points, float multiplier)
     self->raceView->localRacer->modelNode->GetPosition((Vec3*)&position);
     Vector3& v = self->eyeToFrame;
     v = position - self->camera->eyePosition;
-    // Krusty3DObjects.cpp's Normalize order (z first, then x and y).
+    // Normalize's order: z first, then x and y.
     float lengthSquared = v.z * v.z + (v.x * v.x + v.y * v.y);
     if (lengthSquared == 0.0f) {
-        // Retail copies Krusty3DObjects.cpp's zero vector (0x0067c308).
         v = kVec3Zero;
         self->cameraDistance = 0.0f;
         self->isResizePending = 0;

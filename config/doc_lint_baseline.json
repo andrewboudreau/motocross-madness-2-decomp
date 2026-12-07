@@ -21,7 +21,6 @@
     "docs/INLINE_ASM_FLOATTOINT.md": {"dead-path": 4},
     "docs/INLINE_SHOCK_AXIS.md": {"dead-path": 1},
     "docs/INPUT_DEVICES.md": {"dead-path": 1},
-    "docs/KRUSTY3DOBJECTS.md": {"dead-path": 2},
     "docs/LIGHTEMITTER.md": {"dead-path": 1},
     "docs/LIST_BOX_BUTTON_DOWN.md": {"dead-path": 2},
     "docs/MEDIACONTROL.md": {"dead-path": 1},
