@@ -11,6 +11,7 @@
 #include "TrackGame.h"
 
 #include "DebugAlloc.h"
+#include "SdkCompat.h"
 
 // The zero vector and the three unit axes, the set Math3D.h gives every unit
 // that includes it.
@@ -30,12 +31,7 @@ extern const GUID g_LobbyPresetPropertyGuid;  // GetLobbyPreset's
 extern const GUID g_LobbyRankPropertyGuid;    // GetLobbyRank's
 
 // Lobby system messages DPLMSG_GETPROPERTY and DPLMSG_GETPROPERTYRESPONSE
-// (dplobby.h layout). The message types and the SendLobbyMessage flag are
-// macros with DPLOBBY.H's values.
-#define DPLMSG_STANDARD            0x00000002
-#define DPLSYS_GETPROPERTY         0x00000007
-#define DPLSYS_GETPROPERTYRESPONSE 0x00000008
-
+// (dplobby.h layout).
 struct DPLMsgGetProperty {
     unsigned long type;
     unsigned long requestId;
