@@ -351,6 +351,11 @@ Register choice:
 - A by-value copy of an operand and one inline helper for every use change
   leaf age and the register base together (CollisionObject::HullVsHull
   `0x00436720`, VC6_OPERAND_ORDER).
+- A local matrix whose elements retail loads before the vector in every row
+  of a transform was written through the accessor (`basis(0, 0) = v.x;`):
+  member and `m[r][c]` stores make the elements older leaves
+  (GraphicsTest::DrawCircle `0x0047bd10`, 836 -> 885,
+  [GRAPHICSTEST](GRAPHICSTEST.md)).
 - Retail reads a struct member's later fields through one `lea` of its
   address (`fld [edi + edx + 4]`, `lea ecx, [edi + edx + 4]`, then
   `[ecx + 4]`): that is an inlined operator with reference parameters.

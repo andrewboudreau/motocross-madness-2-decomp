@@ -63,26 +63,10 @@ GraphicsTest::~GraphicsTest()
 {
 }
 
-// Not exact (836 of 917 bytes, 268 of 273 instructions: five x87
-// operand orders; the x component of the first inline cross product, the x row of
-// the transform, where retail loads the matrix element first, and the x centre sum,
-// where retail loads the point first. Rows y and z match).
 // A circle of `segments` line segments (at most 64) around `axis` (the circle's
-// normal; null draws it in the xz plane). Storing the point as x, z, y (the
-// constant y last) puts the `[eax - 4]` store where retail has it, and passing
-// `points[i]` rather than `*point` as the transform's by-value argument gives
-// retail's z centre sum.
-// Forms tried, all 836 unless noted: matrix by reference, the three other
-// parameter orders, a caller-side Vec3 copy, parenthesised or regrouped row sums,
-// matrix-first products in the source (`m->_11 * v.x`), a transform that copies
-// `*out` itself (pointer or reference), a component-wise centre sum. Worse:
-// `const Vec3* c = center; *point += *c` 834 (fixes the x sum, flips the y sum),
-// `const Vec3& in` copied inside the helper 834, float locals for the components
-// 832, a `const Matrix4* m = &basis` local 828, `points[i] += *center` 828,
-// `&points[i]` as the output argument 828, a Vec3-returning helper 528,
-// `*point = *point + *center` 500. Before: y stored second with `*point` as the
-// argument 818; the pointer local also used for the cos/sin stores 799 (the same
-// pointer local made DrawBox exact).
+// normal; null draws it in the xz plane).
+// Not exact (885 of 917 bytes: the operand order of the second cross product and
+// of the x centre sum; docs/GRAPHICSTEST.md).
 void GraphicsTest::DrawCircle(const Vec3* center, float radius, const Vec3* axis, int segments)
 {
     Matrix4 basis;
@@ -101,18 +85,20 @@ void GraphicsTest::DrawCircle(const Vec3* center, float radius, const Vec3* axis
         n = Vec3Normalize(n);
         u = Vec3Normalize(u);
         v = CrossProductCall(n, u);
-        basis._11 = v.x;
-        basis._12 = v.y;
-        basis._13 = v.z;
-        basis._21 = n.x;
-        basis._22 = n.y;
-        basis._23 = n.z;
-        basis._31 = u.x;
-        basis._32 = u.y;
-        basis._33 = u.z;
-        basis._41 = 0;
-        basis._42 = 0;
-        basis._43 = 0;
+        // Written through Matrix4's (row, column) accessor, as CarProcedural's
+        // frame is (inferred from the transform's load order).
+        basis(0, 0) = v.x;
+        basis(0, 1) = v.y;
+        basis(0, 2) = v.z;
+        basis(1, 0) = n.x;
+        basis(1, 1) = n.y;
+        basis(1, 2) = n.z;
+        basis(2, 0) = u.x;
+        basis(2, 1) = u.y;
+        basis(2, 2) = u.z;
+        basis(3, 0) = 0;
+        basis(3, 1) = 0;
+        basis(3, 2) = 0;
     }
     for (i = 0; i < segments; i++) {
         float angle = i * (6.2831855f / segments);

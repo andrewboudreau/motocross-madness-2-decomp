@@ -719,6 +719,16 @@ trying on other `[base+index]` / `add r, r` order near misses.
 - A vector built by a constructor with by-value parameters and then normalised gives
   x scalar-first and y/z component-first, with a final `fstp st(0)`; per-component
   stores into a named local give all three scalar-first. Track `0x518130`.
+- A store through an accessor creates no leaf: after `basis(0, 0) = v.x;` (Matrix4's
+  D3DMATRIX `operator()`) a later product loads the element first, after
+  `basis._11 = v.x` or `basis.m[0][0] = v.x` the other operand. GraphicsTest::DrawCircle
+  `0x0047bd10` (836 to 885, [GRAPHICSTEST](GRAPHICSTEST.md)): retail's transform loads
+  every matrix element first and hoists the first above the point's by-value copy.
+- A named copy of a vector made in the same block as an earlier inline product is older
+  than that product's result, wherever it is declared in the block: `Vec3 n = *axis;`
+  then `CrossProduct(n, u)` loads the propagated `u` first. The copy is the newer leaf as
+  the inline's by-value parameter or as a local of a nested block opened after the first
+  product (DrawCircle, 897 either way, but with two locals' frame slots swapped; open).
 
 ## Source-form levers measured on the 2026-10-11 near-miss pass
 
