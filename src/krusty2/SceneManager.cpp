@@ -23,13 +23,9 @@
 #include "FloatToIntFistp.h"
 #include "CarProcedural.h"
 #include "InputModifier.h"
+#include "SdkCompat.h"
 
 float FastInvSqrt(float x);
-
-// dsound.h's IDirectSoundBuffer::Play flag, which Sound::PlayWithOptions
-// passes on as dwFlags (PCAudio.cpp declares the DirectSound interfaces).
-#define DSBPLAY_LOOPING 0x00000001
-
 
 // Looks `name` up in a keyword table ended by an empty name. Only ReadLight
 // calls it.
