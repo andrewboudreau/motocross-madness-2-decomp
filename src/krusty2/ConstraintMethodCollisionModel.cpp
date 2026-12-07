@@ -1,40 +1,20 @@
-// With ConstraintMethodCollisionModel.bindings.json the 19 exact targets of this file
-// (src/krusty2/targets.json) pass `tools/run_physics_samples.py --strict`.
-// ConstraintMethodCollisionModel.cpp -- reconstruction of the retail translation unit
-// "ConstraintMethodCollisionModel.cpp" (__FILE__ xref at 0x0043c7f9). Unit extent
-// 0x0043b800..0x0043ca20 plus the out-of-line vector helpers 0x0043c890 / 0x0043ca20 it calls.
-// Functions are in retail order. ApplyContactImpulse (0x0043bdb0) is not exact; its
-// status comment says what differs, and docs/PHYSICS_VALIDATION.md lists the forms tried.
+// ConstraintMethodCollisionModel.cpp
 //
-// SOLVER OVERVIEW (semantic names are tier 3; instruction behaviour is tier 1)
-//   Method: single-contact IMPULSE (velocity-level rigid body response) plus a small
-//   PROJECTION step. There is no penalty force and no iterative solver in this file.
-//   Structure of one step (Step at 0x0043ba70, called every tick by slot 10):
-//     1. Save dt (+0xc0). If the model is active (+0xec) refresh the collision node
-//        (0x435fb0/0x435fe0); when the base reports an overlap (0x438e70) push the body
-//        back by the record's contact offset (+0x00) * 1.005 (projection) and refresh again.
-//     2. For every probe point (32-byte records, AddProbePoint 0x0043c7f0): transform the
-//        local point to world space, ask the ground query object (+0xe4, 0x507c10) for the
-//        surface height/normal below it. A probe whose world y is below the surface
-//        is "hit"; the deepest penetration, its normal and the surface point the query
-//        returned are kept (retail copies the queried point, not the probe position, at
-//        0x0043bc19).  A hit probe records the best normal so far; a missed probe only
-//        clears its hit flag.
-//     3. If any probe hit (and +0x108 is set): call ApplyContactImpulse once, with the
-//        deepest probe, offset = normal * -penetration, then project the body out of the
-//        surface by that offset (position -= offset * 1.005, 0x0043bd23) and mark +0x58
-//        dirty.  1.005f is a literal: the constant-pool operand order (fld v; fmul k)
-//        only matches with a literal.
-//   ApplyContactImpulse (0x0043bdb0) accumulates nothing across iterations; per call it
-//   computes  j = -(1+e) * (vA - vB).n / (1/mA + 1/mB + n.((Iinv (rA x n)) x rA) + ...),
-//   scales j by (1 - impulseLoss, +0xf4), clamps to maxImpulse (+0xf8, 0 = unlimited), updates ONLY body A's linear
-//   velocity (P' = m*v + j*n, damped by 1 - dt*damping) and angular momentum (L' = I*w + rA x J),
-//   and clamps the speed to maxSpeed (+0xfc). Body B (the other party, may be null) only
-//   contributes to the denominator and to the relative velocity (null -> zero vector 0x579830).
-//   Other content of this TU: the contact callback 0x43b800 and the four kVec3 initializer pairs
-//   0x43c8e0..0x43ca1b.  The pixel blend helpers just before it (0x43b320..0x43b7f9,
-//   src/krusty2/PixelBlend.cpp; 0x43b660 in its sample) have no literal tying them here.
+// A collision model that keeps a physics body out of the terrain and out of
+// other collision objects. Each step moves the body's collision shape and
+// pushes the body out of any overlap, then tests the probe points against the
+// terrain. A probe below the surface is a hit; the deepest hit gets one contact
+// impulse, and the body is projected out of the surface.
 //
+// The response is a single-contact impulse on the velocities plus a small
+// projection step: there is no penalty force and no iterative solver.
+// ApplyContactImpulse accumulates nothing between calls; it computes
+//     j = -(1+e) * (vA - vB).n / (1/mA + 1/mB + n.((Iinv (rA x n)) x rA) + ...),
+// scales j by (1 - impulseLoss), clamps it to maxImpulse (0: no limit), and
+// changes only this body's linear velocity (P' = m*v + j*n, damped by
+// 1 - dt*damping) and angular momentum (L' = I*w + rA x J), with the speed
+// clamped to maxSpeed. The other body, which may be null, only adds to the
+// denominator and to the relative velocity.
 #include "ConstraintMethodCollisionModel.h"
 #include "Vec3.h"
 #include "Matrix4.h"
@@ -43,43 +23,33 @@
 #include "Terrain.h"
 
 #include "core/DebugAlloc.h"   // DebugRealloc
-#include "VectorAddAssign.h"   // Vec3AddAssignCall (0x00428060)
+#include "VectorAddAssign.h"   // Vec3AddAssignCall
 
-// Out-of-line copies of the header inline vector operators that ApplyContactImpulse calls at
-// its late sites (VC6 inline budget, docs/VC6_INLINE_BUDGET.md). Declared, not defined, so the
-// calls stay calls; the bindings map them to the retail copies. This unit does not include
-// Math3D.h, which defines them inline.
+// The vector operators ApplyContactImpulse calls out of line.
+//! codegen: these operators declared, not defined -> CONSTRAINTMETHODCOLLISIONMODEL.md#out-of-line-operators
 Vec3 operator+(const Vec3& a, const Vec3& b);
 Vec3 operator*(const Vec3& v, float s);
 Vec3 operator*(float s, const Vec3& v);
-Vec3 operator/(const Vec3& v, float s);             // 0x0043c890 (v * (1/s))
+Vec3 operator/(const Vec3& v, float s);             // v * (1/s)
 Vec3 CrossProduct(const Vec3& a, const Vec3& b);
-float Magnitude(const Vec3& v);                     // 0x00435ec0 (1.0 if |v|^2 == 1 else FastSqrt)
-Vec3 Vec3Normalize(const Vec3& v);                  // 0x005087b0 (src/krusty2/Math3D.cpp)
+float Magnitude(const Vec3& v);                     // 1.0 if |v|^2 == 1, else FastSqrt
+Vec3 Vec3Normalize(const Vec3& v);                  // Math3D.cpp
 // Row vector times the upper 3x3 of m (x' = v.x*m00 + v.y*m10 + v.z*m20).
 Vec3 RotateVector(const Vec3& v, const Matrix4& m);
 
-// The two callbacks slot 8 installs (CollisionObject.h, CollisionCallback).
-void ConstraintContactCallback(CollisionObject* self, CollisionObject* other);  // 0x0043b800, below
-void CollisionEmptyCallback(CollisionObject* self, CollisionObject* other);     // 0x00464e90, shared empty function
+// The two hit callbacks SetRenderContext installs (CollisionObject.h's CollisionCallback).
+void ConstraintContactCallback(CollisionObject* self, CollisionObject* other);  // below
+void CollisionEmptyCallback(CollisionObject* self, CollisionObject* other);     // the shared empty callback
 
-// TU-private vector constants, .CRT$XCU entries 66-69: zero 0x00579830 (thunk 0x0043c8e0,
-// body 0x0043c8f0), x axis 0x00579840 (0x0043c930/0x0043c940), y axis 0x00579850
-// (0x0043c980/0x0043c990) and z axis 0x00579820 (0x0043c9d0/0x0043c9e0).  Each 60-byte body
-// builds the value in a stack temporary and copies it out, which is the shape VC6 gives
-// copy-initialization from a constructor call (direct initialization stores the floats
-// straight into the global).  Only the zero vector has a reader: ApplyContactImpulse copies it
-// as a whole Vec3 (three dword moves).
+// The file's vector constants. Only ApplyContactImpulse reads one, the zero.
+//! codegen: these four copy-initialised -> CONSTRAINTMETHODCOLLISIONMODEL.md#vector-constants
 static const Vec3 g_ConZero = Vec3(0.0f, 0.0f, 0.0f);
 static const Vec3 g_ConXAxis = Vec3(1.0f, 0.0f, 0.0f);
 static const Vec3 g_ConYAxis = Vec3(0.0f, 1.0f, 0.0f);
 static const Vec3 g_ConZAxis = Vec3(0.0f, 0.0f, 1.0f);
 
-// ---- Contact callback (0x0043b800) ----------------------------------------------
-// Stored into onHitCallback by slot 8 (with 0x464e90 in onHitByCallback). cdecl; self is the
-// constraint model, b the other collision object. The contact record at a->contactRecord
-// (+0x5c) is the CollisionSweepQuery of CollisionShapeTests.h viewed with a float fraction;
-// tier 3 semantics.
+// The contact record of the last hit, as the hit callback reads it: the
+// CollisionSweepQuery of the shape tests, with the fraction as a float.
 struct ConContactRecord {
     Vec3 contactOffset;  // passed as ApplyContactImpulse's offset
     Vec3 contactNormal;  // passed as the normal (last argument)
@@ -87,6 +57,8 @@ struct ConContactRecord {
     float t;                // time fraction
 };
 
+// The hit callback: answers the hit with a contact impulse. self is this model;
+// when the other object's kind is 0x3ea, its body takes part as well.
 void ConstraintContactCallback(CollisionObject* self, CollisionObject* other)
 {
     ConstraintMethodCollisionModel* model = (ConstraintMethodCollisionModel*)self;
@@ -98,10 +70,9 @@ void ConstraintContactCallback(CollisionObject* self, CollisionObject* other)
         model->ApplyContactImpulse(0, rec->t, rec->contactOffset, rec->contact, rec->contactNormal);
 }
 
+//! codegen: the member stores in a searched order -> CONSTRAINTMETHODCOLLISIONMODEL.md#constructor
 ConstraintMethodCollisionModel::ConstraintMethodCollisionModel(int flags) : CollisionObject(flags)
 {
-    // Statement order found by a placement search against the retail store schedule
-    // (0x0043b8d0); the order of these independent stores has no semantic meaning.
     field_0xbc = 0.9f;
     shapeCollisionEnabled = 1;
     restitution = 0;
@@ -151,14 +122,10 @@ int ConstraintMethodCollisionModel::Tick(float t)
     return CollisionObject::Tick(t);
 }
 
-// Slot 11 (0x0043ba70, ret 4; this == the subobject at +0xc): one solver step, see the overview
-// above.  Source shapes that retail's bytes require: the refresh and the overlap push-out are two
-// separate if statements (one block keeps the CollisionObject base pointer in ebx across both);
-// the loop's surfacePoint, probeY and surfaceNormal are declared in the ground-query block,
-// not in the loop body
-// (in the loop body they share frame slots with the push-out's locals, giving a different
-// frame); the offset products carry redundant parentheses (docs/VC6_OPERAND_ORDER.md section 3),
-// without which VC6 schedules the argument copies of the ApplyContactImpulse call differently.
+// One solver step (see the top of the file). The pushes out of an overlap and
+// out of the surface are 1.005 times the offset, a little more than the
+// penetration.
+//! codegen: two ifs, the probe locals in the terrain block, bracketed products -> CONSTRAINTMETHODCOLLISIONMODEL.md#step
 int ConstraintMethodCollisionModel::Step(float t)
 {
     dt = t;
@@ -236,12 +203,10 @@ int ConstraintMethodCollisionModel::Step(float t)
     return 1;
 }
 
-// ---- ApplyContactImpulse helpers ------------------------------------------------
-// Retail expands these at the early sites of 0x0043bdb0; the Vec3 constructor and the
-// operators declared above stay out of line (the late sites call them, which
-// is the VC6 inline-budget pattern of docs/VC6_INLINE_BUDGET.md).  ConSub builds a named
-// result (no constructor call: retail keeps vel - prev on the x87 stack); the other helpers
-// return through the out-of-line constructor 0x00404e60 as retail does.
+// The vector helpers of ApplyContactImpulse.
+
+// a - b.
+//! codegen: a named result, no constructor -> CONSTRAINTMETHODCOLLISIONMODEL.md#applycontactimpulse-helpers
 static inline Vec3 ConSub(const Vec3& a, const Vec3& b)
 {
     Vec3 r;
@@ -251,27 +216,35 @@ static inline Vec3 ConSub(const Vec3& a, const Vec3& b)
     return r;
 }
 
-// Constructor-built forms (the constructor itself is the out-of-line 0x00404e60).
-// Call view of that copy (thiscall, ret 0xc), declared only and bound to 0x00404e60.
+// A Vec3 built by Vec3's out-of-line constructor.
+//! codegen: the constructor called, not expanded -> CONSTRAINTMETHODCOLLISIONMODEL.md#applycontactimpulse-helpers
 struct ConstraintVec3Call : Vec3 {
     ConstraintVec3Call(float x_, float y_, float z_);
 };
 
+// a + b.
+//! codegen: built through ConstraintVec3Call -> CONSTRAINTMETHODCOLLISIONMODEL.md#applycontactimpulse-helpers
 static inline ConstraintVec3Call ConAdd(const Vec3& a, const Vec3& b)
 {
     return ConstraintVec3Call(a.x + b.x, a.y + b.y, a.z + b.z);
 }
 
+// a - b.
+//! codegen: built through ConstraintVec3Call -> CONSTRAINTMETHODCOLLISIONMODEL.md#applycontactimpulse-helpers
 static inline ConstraintVec3Call ConDiff(const Vec3& a, const Vec3& b)
 {
     return ConstraintVec3Call(a.x - b.x, a.y - b.y, a.z - b.z);
 }
 
+// v * s.
+//! codegen: built through ConstraintVec3Call -> CONSTRAINTMETHODCOLLISIONMODEL.md#applycontactimpulse-helpers
 static inline ConstraintVec3Call ConScale(const Vec3& v, float s)
 {
     return ConstraintVec3Call(v.x * s, v.y * s, v.z * s);
 }
 
+// a x b.
+//! codegen: CrossProduct written inline -> CONSTRAINTMETHODCOLLISIONMODEL.md#applycontactimpulse-helpers
 static inline Vec3 ConCross(const Vec3& a, const Vec3& b)
 {
     Vec3 r;
@@ -281,7 +254,8 @@ static inline Vec3 ConCross(const Vec3& a, const Vec3& b)
     return r;
 }
 
-// Row vector times the upper 3x3 (same formula as the out-of-line copy 0x0043ca20).
+// Row vector times the upper 3x3.
+//! codegen: RotateVector written inline -> CONSTRAINTMETHODCOLLISIONMODEL.md#applycontactimpulse-helpers
 static inline Vec3 ConRotate(const Vec3& v, const Matrix4& m)
 {
     Vec3 r;
@@ -307,13 +281,8 @@ static inline float ConDot(const Vec3& a, const Vec3& b)
 }
 
 // ConCross with every product parenthesised (d3dvec's CrossProduct spelling), for vA's
-// wA x rA and termA's rl x nl. At wA x rA the extra nodes move the copy of rl (the
-// WorldToLocalDirection result) ahead of the cross's subtractions and the vLin add, as retail
-// schedules vA = vLin + wA x rA (2471 -> 2499; the form with the z row's second product bare
-// gives the same bytes). At rl x nl they move the `test edi, edi` of `if (other)` up into
-// termA's rotation, three instructions from retail's position (2499 -> 2515); there every
-// form with four or six parenthesised products gives these bytes, none, one, two, three or
-// five give 2495..2511.
+// wA x rA and termA's rl x nl.
+//! codegen: every product bracketed -> CONSTRAINTMETHODCOLLISIONMODEL.md#applycontactimpulse-helpers
 static inline Vec3 ConCrossParen(const Vec3& a, const Vec3& b)
 {
     Vec3 r;
@@ -323,17 +292,17 @@ static inline Vec3 ConCrossParen(const Vec3& a, const Vec3& b)
     return r;
 }
 
-// ConDot with the y product parenthesised: the extra node makes VC6 accumulate termB's dot
-// in the register of the cross product's y, as retail does (fld c.y; fmulp st(2)).
+// ConDot with the y product parenthesised, for termB.
+//! codegen: the y product bracketed -> CONSTRAINTMETHODCOLLISIONMODEL.md#applycontactimpulse-helpers
 static inline float ConDotGroupedY(const Vec3& a, const Vec3& b)
 {
     return (a.x * b.x + (a.y * b.y)) + a.z * b.z;
 }
 
-// 0x0043bdb0 (ret 0x2c): impulse response of the body for one contact.  'offset' is
-// the penetration offset, 'point' the surface point (the contact point is point + offset),
-// 'normal' (n below) the contact normal, 't' the time fraction used to interpolate the
-// linear velocity, 'other' the other body or null.  Decoded steps (instruction behaviour tier 1, names tier 3):
+// The impulse response of the body to one contact. offset is the penetration
+// offset, point the surface point (the contact point is point + offset), normal
+// (n below) the contact normal, t the time fraction that interpolates the
+// linear velocity, and other the other body or null. The steps:
 //   vLin = prev + (vel - prev) * t; rA = (point + offset) - centre of mass (world);
 //   vA = vLin + wA x rA;  vB = other ? vB + wB x rB : 0;  vn = (vA - vB) . n;
 //   j = -(1 + e) vn / (1/mA + ((I_A^-1 (rl x nl)) x rl) . nl + 1/mB + ((M_B (rB x n)) x rB) . n)
@@ -341,26 +310,10 @@ static inline float ConDotGroupedY(const Vec3& a, const Vec3& b)
 //   inverse-inertia matrix), scaled by 1 - impulseLoss and clamped to maxImpulse;
 //   P = m vLin + j n; L = I w + rl x local(j n); v = P / m;
 //   velocity = v (1 - dt damping), clamped to maxSpeed; w = I^-1 L (1 - dt damping).
-// The last statement forms v + w' x local(rA) and discards it (retail computes and drops it).
-// Retail recomputes local(J) twice into the same local and converts rA to the local frame in
-// place (both written that way below); wA is reloaded from slot 43 at the end.
-//
-// Not exact (2515 of 2619 bytes in place, size exact, 11 differing runs).
-// The frame (0xb8) and its slot order match, as do the call sequence and every operand.
-// Session 14: termB's dot through ConDotGroupedY (y product parenthesised) makes VC6
-// accumulate it in the cross product's y register as retail does (removes the extra
-// fstp st(2), the old 2-byte size gap; 1570 -> 2471), and vA's cross through ConCrossParen
-// moves the rl copy ahead of the subtractions (2471 -> 2499). What still differs:
-//  - the copy of the LocalToWorldPoint result is interleaved with the point + offset adds
-//    differently (0x43beb4..0x43bf02);
-//  - the rl copy's last two dwords and one fsubp of the wA x rA cross (0x43bff5);
-//  - one dword move against an fld in the 'other' path (0x43c1ce);
-//  - the `test edi, edi` of `if (other)`: retail issues it inside the termA rotation, three
-//    instructions before the candidate (rl x nl through ConCrossParen; it was eight);
-//  - one fld/fmul st(2) pair of termB's cross that VC6 forms as fld st(1); fmul (0x43c3ea).
-// Kept: point = point + offset (offset's components load first), vn = normal . vRel, the
-// zero vector copied as a whole struct (needed for the frame: component copies put vB in the
-// wrong slot).
+// The last statement forms v + w' x local(rA) and does not use it. local(J) is
+// computed twice into the same local, and rA is turned into the local frame in
+// place.
+//! nonmatching -> CONSTRAINTMETHODCOLLISIONMODEL.md#applycontactimpulse
 void ConstraintMethodCollisionModel::ApplyContactImpulse(PhysicsBody* other, float t,
                                                          Vec3 offset, Vec3 point, Vec3 normal)
 {
@@ -405,7 +358,7 @@ void ConstraintMethodCollisionModel::ApplyContactImpulse(PhysicsBody* other, flo
     Vec3 J = ConScale(normal, j);
     Vec3 P = vLin * body->mass;
     Vec3 L = RotateVector(body->angularVelocity, body->inertia);
-    static_cast<Vec3AddAssignCall&>(P) += J;   // 0x00428060
+    static_cast<Vec3AddAssignCall&>(P) += J;
     rA = body->node->WorldToLocalDirection(rA);
     Vec3 Jl = body->node->WorldToLocalDirection(J);
     Jl = body->node->WorldToLocalDirection(J);

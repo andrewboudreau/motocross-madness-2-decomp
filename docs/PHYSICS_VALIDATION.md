@@ -267,7 +267,8 @@ This run reports `30/31 strict exact` with no required failures.
 
 ### ApplyContactImpulse `0x0043bdb0`: forms tried
 
-The status comment at the function says what still differs (2515/2619).
+[CONSTRAINTMETHODCOLLISIONMODEL.md](CONSTRAINTMETHODCOLLISIONMODEL.md#applycontactimpulse)
+says what still differs (2515/2619).
 
 - Seventh pass, none above 2515: ConCrossParen for rB x normal, axisB x rB or
   wB x rB (2511, flips the dt * damping operand order); a named cross local
