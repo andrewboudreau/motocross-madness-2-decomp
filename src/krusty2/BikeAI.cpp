@@ -1754,9 +1754,9 @@ static inline const Vec3& GateDirection(const RaceGate* gate) {
     return *reinterpret_cast<const Vec3*>(&gate->direction);
 }
 
-// Not exact (782 of 4802 bytes, 4765 compiled: retail reloads statusNode->nextGate
-// where VC6 keeps it in edi, and schedules the vector copies and setup stores in another
-// order; docs/BIKEAI.md forms tried).
+// Not exact (792 of 4802 bytes, 4765 compiled: VC6 reloads the terrain after the roam
+// target's x store and keeps statusNode->nextGate in edi where retail reloads it;
+// docs/BIKEAI.md forms tried).
 // 0x00414370, 4802 bytes (ret 4): rebuilds the AI racing line aiPath for this frame and
 // returns 1 (0 when a track query fails).  By race kind (game +0x2d74):
 //  * 2 and 3 (track races): the shortest track path from the bike's progress position to
@@ -1793,8 +1793,8 @@ int KrustyBike::UpdateAIRacingLine(float dt)
     int dummy;
     int count;
     int i;
-    // Kinds 1/5 store the point count through a pointer: retail reloads statusNode after
-    // those stores as after an indirect store (aligned 1181 -> 1188 of 1302).
+    // The kind 1/5 gate lines store the count through a pointer: retail reloads statusNode
+    // after those stores as after an indirect store (aligned 1181 -> 1188 of 1302).
     BikeAIRacingLine* path = &aiPath;
 
     memset(&aiPath, 0, sizeof(aiPath));
@@ -1813,8 +1813,8 @@ int KrustyBike::UpdateAIRacingLine(float dt)
                 dir.y = 0.0f;
                 dir = BikeAINormalizeInline(dir) * 444.0f * terrain->gridCellSize;
                 roamTarget.x = terrain->gridCellSize * 666.66f + dir.x;
-                roamTarget.y = 0.0f;
                 roamTarget.z = terrain->gridCellSize * 666.66f + dir.z;
+                roamTarget.y = 0.0f;
             } else {
                 aiPath.points[0] = roamTarget;
             }
@@ -1832,7 +1832,7 @@ int KrustyBike::UpdateAIRacingLine(float dt)
             if (hasFinished) {
                 startRunUpTime += dt;
                 if (startRunUpTime < 2.0f) {
-                    path->count = 1;
+                    aiPath.count = 1;
                     aiPath.points[0].y = 0.0f;
                     aiPath.points[0].x = bodyForward.z * 40.0f + position.x;
                     aiPath.points[0].z = position.z - bodyForward.x * 40.0f;

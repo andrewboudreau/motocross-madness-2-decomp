@@ -16,7 +16,7 @@ the evidence. Every function sits in retail order.
 | `0x00413190` | `Vec3Magnitude` | exact |
 | `0x00413200` | `KrustyBike::SimulateAIFrame` | 4073 of 4112 |
 | `0x00414210..0x00414360` | Math3D vector constants and their atexit stubs | exact |
-| `0x00414370` | `KrustyBike::UpdateAIRacingLine` | 782 of 4802 |
+| `0x00414370` | `KrustyBike::UpdateAIRacingLine` | 792 of 4802 |
 | `0x00415640` | `QuerySegmentObstacles` | 6063 of 6112 |
 
 `0x00413200` and `0x00414370` are KrustyBike members placed in this unit's code:
@@ -251,6 +251,45 @@ function scope, with identical code; neither gains a strict byte because the ~10
 locals still sort in a different use-count order (front +0x54 vs +0x50, normalF +0x80
 vs +0x70, ...), so neither is kept.  A typedef-prefix scan (k = 0..63 extra
 declarations) is inert (3731 throughout).
+
+### 0x00414370
+
+W7 round 7 (2026-12-07; `tools/match_one.py`: strict bytes, aligned instructions of
+1302, instruction diffs). Start 782 / 1190 / 112, now 792 / 1192 / 110 with two forms:
+
+* The re-picked roam target is stored x, z, then y = 0, the order the same branch
+  writes `dir` in (782 -> 792 strict). Retail's y store sits inside the z product.
+* The finished bike's run-up arm stores `aiPath.count = 1` directly, as the free-roam
+  arm does; the gate lines keep `path->count`. Through the pointer the store may alias
+  `bodyForward`, so VC6 loads it after the count and y stores; stored directly, the
+  load moves above them and the arm is retail's instruction for instruction
+  (1190 -> 1192 aligned).
+
+Not kept:
+
+* `Terrain* ground = terrain;` for the roam target: 1493 strict but 1179 aligned
+  (123 diffs). The strict gain is only the 6-byte reload below going away; VC6 loads
+  the terrain into edi at +0xe9 (retail: eax at +0x18b) and the gate tail's `gate`
+  then shares edi. `const float& cell = terrain->gridCellSize` 1416 / 1414 strict,
+  `float cell` 502 / 505 (either y order).
+* The gate tail's dot through `GateCenter(statusNode->nextGate)`: 706..710 strict,
+  about 1163 aligned (difficulty moves into ebp, zero into edi); with the
+  `path->points[0]` form below 330.
+* `path->points[0]` for the 3-point line's first point (both gate directions): 834
+  strict, 139 diffs.
+* A union of `difficulty` and `trickDelay`: 785 (inert or worse in every combination).
+* `aiPath.points[0].x = roamTarget.x; ...` for the kept roam target: 829 strict,
+  1182 aligned. Run-up arm stores in y, x, z, count order: 826 / 1191 (the count store
+  moves). A 384-variant sweep over the roam order, the kept-target copy, the run-up
+  order, the count spelling and the dot spelling found nothing above 1192 aligned.
+
+Diagnosis (strong inference): the first size difference is at +0x1f5, where the
+candidate reloads `terrain` (`mov eax, [esi+0x1f4]`) after the roam target's x store
+and retail keeps eax. Small probes with the same members, the inline normalise, the
+memset of `aiPath` and a `path` pointer all keep eax. In the function, cutting either
+the kind 2/3 code or the kind 1/5 code alone keeps the reload; cutting both removes it.
+The reload is a whole-function register-pressure decision, not the roam block's
+spelling.
 
 The notes above `SimulateLookAhead`, `SimulateAIFrame` and `UpdateAIRacingLine` in the
 unit record the remaining per-site forms.
