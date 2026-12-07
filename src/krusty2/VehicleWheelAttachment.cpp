@@ -1,6 +1,8 @@
-// Complete attachment update for the existing primary wheel call view.
-// The original Tire sample retains its separately declared view of this body;
-// this is one retail implementation, not two recovered functions. TU ownership is unproven.
+// VehicleWheelAttachment.cpp
+//
+// Poses the model node of the shock a wheel hangs on to match the shock's
+// length.
+
 #include "Suspension.h"
 #include "Vehicle.h"
 #include "Vec3.h"
@@ -8,8 +10,10 @@
 #include "SoultreeObject.h"
 #include <float.h>
 
-// 0x00515660, complete 195 bytes. The attachment is the wheel's InlineShock, else its
-// RotatingShock.
+// The attachment is the wheel's InlineShock, else its RotatingShock. The
+// inline shock's node moves back along its axis by the shock's length; the
+// rotating shock's node turns from its rest matrix by length / armLength,
+// when that angle is finite.
 void VehicleWheel::UpdateAttachment()
 {
     if (InlineShock* slider = inlineShock) {
