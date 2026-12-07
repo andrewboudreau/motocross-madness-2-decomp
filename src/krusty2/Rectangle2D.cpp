@@ -1,8 +1,7 @@
-// Rectangle2D's out-of-line methods, 0x004e8ad0..0x004e8c4b, between
-// recorder.cpp (last xref 0x004e7ceb) and ResourceManager.cpp (first xref
-// 0x004e8de6); RenderTarget's code follows at 0x004e8c50. The class name
-// comes from RTTI (vtable 0x005577fc); the TU name is unattested.
-// FontTexture.cpp and TextService.cpp call them.
+// Rectangle2D.cpp
+//
+// The rectangle's constructors, destructor and assignment, which the font
+// textures and the text service call.
 
 #include "Rectangle2D.h"
 

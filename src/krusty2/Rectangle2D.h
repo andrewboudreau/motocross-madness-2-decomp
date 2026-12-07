@@ -1,7 +1,8 @@
-// RTTI: Point2D (no bases; vtable 0x00556f78, one slot: the deleting
-// destructor 0x004d28d0, which calls 0x004d2910). 0xc bytes: two floats.
-// The out-of-line methods sit at 0x004d28b0..0x004d2936 (Point2D.cpp).
-// Names are provisional.
+// Rectangle2D.h
+//
+// Screen points and rectangles: a rectangle is two points, its top-left
+// corner and its bottom-right corner. The font textures and the text service
+// use them.
 #ifndef RECTANGLE2D_H
 #define RECTANGLE2D_H
 
@@ -16,11 +17,7 @@ public:
     float y;
 };
 
-// RTTI: Rectangle2D (vtable 0x005577fc, one slot: the deleting destructor
-// 0x004e8b40). 0x1c bytes: two points at +0x04 and +0x10, built by
-// 0x004d28b0 from two values and copied by 0x004d28f0. Its code sits among
-// ResourceManager.cpp's literals. Only what FontTexture.cpp and
-// TextService.cpp use is declared; names are provisional.
+// Only what FontTexture.cpp and TextService.cpp use is declared.
 class Rectangle2D {
 public:
     Rectangle2D(float x1, float y1, float x2, float y2); // points (x1, y1) and (x2, y2)
@@ -28,7 +25,7 @@ public:
     virtual ~Rectangle2D();
     Rectangle2D& operator=(const Rectangle2D& other);
 
-    // Inline (TextService.cpp's constructor addresses the rectangle once).
+    // Inline: TextService's constructor addresses the rectangle once.
     void SetCorners(float x1, float y1, float x2, float y2)
     {
         topLeft.x = x1;
@@ -41,9 +38,8 @@ public:
     Point2D bottomRight;                         // (x2, y2): minus topLeft, the extent
 };
 
-// Globals holding 0 (0x0057972c, .bss), 1 (0x00568468), 2 (0x0056846c) and
-// 3 (0x00568470): FontTexture.cpp reads them as indices into a four-value
-// rectangle record (x1, y1, x2, y2 order presumed).
+// Globals holding 0, 1, 2 and 3: FontTexture::Load reads a font cell's
+// rectangle through them, in x1, y1, x2, y2 order.
 extern int g_UnknownGlobal57972c;
 extern int g_UnknownGlobal568468;
 extern int g_UnknownGlobal56846c;

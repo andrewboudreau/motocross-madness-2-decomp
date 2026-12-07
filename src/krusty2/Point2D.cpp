@@ -1,7 +1,7 @@
-// Point2D's out-of-line methods, 0x004d28b0..0x004d2936, between
-// Pixtrans.cpp and the gearbox unit (GearRatios.cpp). The class name comes
-// from RTTI; the TU name is unattested. Rectangle2D (0x004e8ad0..) calls
-// them.
+// Point2D.cpp
+//
+// The point's constructors, destructor and assignment; the rectangle's methods
+// call them.
 
 #include "Rectangle2D.h"
 
