@@ -1,43 +1,41 @@
+// RaceGateEvent.h
+//
+// The gates of the Baja and Enduro events, as the race and the radar read
+// them from the event: BikeRace's Create hands the event that creates the
+// race to BuildNodeList, which appends one RaceGate per gate, and the
+// RadarOverlay draws the same records. These are views of the event, not the
+// race's RaceGate boxes; TrackGame.h's TrackGameViewOwner views the same
+// object.
 #ifndef RACE_GATE_EVENT_H
 #define RACE_GATE_EVENT_H
 
 #include "MatrixUtil.h"
 
-// The gate records of the Baja/Enduro event (TrackGame+0x560, event types 1
-// and 5; tier 3 names). BikeRace::Create (0x00417ed0) passes the event that
-// creates the race (BaseQuarryEvent::LoadEventObjects, 0x004de590, pushes
-// `this`) to BuildNodeList (0x0041d170), which appends one RaceGate per gate,
-// and RadarOverlay (0x0051a560) draws the same records. Only an event with
-// gates fills +0xac/+0xd8/+0x420: NationalRace's +0xac is its last member and
-// BaseQuarryEvent ends at +0xa4, and the demo never allocates the gate event.
-// TrackGame.h's TrackGameViewOwner views the same owner; these are views, not
-// the RaceGate boxes themselves.
-
-// The 0x18-byte gate placement records 0x0041d0d0 copies.
+// A gate's placement, which AppendNode copies.
 struct RaceGatePose {
     Vector3 center;  // AppendNode copies it into the node's center
     Vector3 direction;  // AppendNode copies it into the node's direction
 };
 
-// The object at a gate's +0x58. SelectLapGates (0x00404df0) raises its +0x44
-// flag on the two gates it leaves and clears it on the two it picks.
+// A gate's marker. SelectLapGates raises its flag on the two gates it
+// leaves and clears it on the two it picks.
 struct RaceGateMarker {
     unsigned char field_0x00[0x44];
     int field_0x44;
 };
 
-// The per-gate object at RaceGateEvent+0x420 (TrackGameViewOwner+0x420).
+// A gate's object (the event's gateEntries).
 struct RaceGateObject {
     unsigned char field_0x00[0x30];
     int drawEnabled;  // RadarOverlay skips the gate while it is 0
     unsigned char field_0x34[0x50 - 0x34];
     float width;  // BuildNodeList passes it as AppendNode's scale (the node's width); the radar draws it as a half width
     float height;  // BuildNodeList passes it as AppendNode's height (RaceGate::height, a float)
-    RaceGateMarker* marker;  // SelectLapGates (0x00404df0) flags it; skipped while null
+    RaceGateMarker* marker;  // SelectLapGates flags it; skipped while null
 };
 
-// The gate event as 0x0041d170 and the radar walk it: +0xac counts the
-// entries at +0x420, and +0xd8 holds the placements.
+// The gate event as BuildNodeList and the radar walk it: gateCount counts
+// the gateEntries, and gateSources holds the placements.
 struct RaceGateEvent {
     unsigned char field_0x000[0xac];
     int gateCount;  // BuildNodeList's loop bound (one gate node per entry)
