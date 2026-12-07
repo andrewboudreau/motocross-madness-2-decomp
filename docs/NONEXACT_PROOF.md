@@ -94,6 +94,31 @@ control words together). Retail runs that fault or hit the instruction limit
 are reported as notes: a fault that both bodies reproduce counts as agreement
 in emu_diff, and usually means the inputs were incomplete.
 
+**Faults at another frame depth.** When both bodies fault on an input, the
+registers emu_diff records at the fault still depend on the frame layout: ESP,
+and EAX or EDX when they hold an address in the frame, sit lower in the body
+with more locals. If the entry prologues reserve different locals (`sub esp, N`
+after an optional `push ebp; mov ebp, esp`, `mov eax, N; call __chkstk`, or
+`push ecx` for four bytes), such a run counts as agreement (`ff` in the table,
+with a note "agrees; both fault, frame-relative registers differ by the frame
+delta") only when all of these hold:
+
+- both runs fault with the same fault;
+- the call log, the written memory, the saved registers and the x87 top are
+  equal;
+- ESP differs by exactly the locals delta (candidate minus retail);
+- EAX and EDX are equal or differ by that same delta.
+
+Anything else stays a mismatch: a run that returns, another fault or side
+effect, or a register difference that is not the frame delta. Track::PlaceNear
+is the example ([FAR_MISS_TRIAGE.md](FAR_MISS_TRIAGE.md)): on the links input
+`[[1],[2,2],[]]` with `fail_at=8` both bodies fault after the same calls and
+writes, and ESP and EAX differ by 4, the candidate's 0x24 bytes of locals
+against retail's 0x20. Only the entry body's prologue is read: when the frames
+also differ elsewhere (a callee row's body, a register save), the ESP
+difference is not the locals delta and the run stays a mismatch.
+`tools/emu_diff.py` itself still reports these runs as differences.
+
 ## Planted mutation
 
 The mutation shows that the case can see a wrong answer from this body: its
@@ -111,9 +136,12 @@ of the body (never a relocated field), in place and at the same length:
 | `int` | integer `add` to `sub` (and back) | `00`-`05` to `28`-`2D`; `80`/`81`/`83` reg 0 to 5 |
 | `cmp` | a compare immediate's low bit flipped (`cmp eax, 5` to `cmp eax, 4`) | last immediate byte |
 | `store` | a store immediate's low bit flipped (`mov [esi+4], 1` to `0`) | last immediate byte |
+| `disp` | a memory operand moved one dword field (`[esi+0x20]` to `[esi+0x24]`) | 8-bit displacement, bit 2 |
 
 Instructions that use esp (stack adjustment) and, in an ebp-framed body, ebp
-are left alone, as are stores to the frame.
+are left alone, as are stores to the frame and stack-slot operands. `disp`
+comes last; it is there for bodies that only move data and call helpers
+(RotatePose 0x004a7dc0 has no site of the other classes).
 
 **Sites.** The unmutated candidate runs the first `--trace-cases` (32) cases at
 the case's first control word with a block hook over the body and a code hook
@@ -122,8 +150,8 @@ executed sites are eligible; a site that never runs cannot be caught and would
 only measure dead code. A branch seen both taken and not taken is `branch2`
 (an input-dependent decision), one seen one way is `branch1`. The plan takes
 the middle site (by address) of each class in the order `branch2`, `x87`,
-`int`, `cmp`, `branch1`, `store`, then further sites round robin, up to
-`--mutants` (3) attempts.
+`int`, `cmp`, `branch1`, `store`, `disp`, then further sites round robin, up
+to `--mutants` (3) attempts.
 
 **Catching.** A mutant replays the proof's inputs in the proof's order and
 stops at the first input whose outcome differs from retail under the case's

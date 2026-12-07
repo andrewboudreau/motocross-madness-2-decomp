@@ -182,7 +182,7 @@ SYNTHETIC = bytes.fromhex(
     'dee9'                  # 0x14 fsubp st(1)            x87
     'c7460401000000'        # 0x16 mov [esi+4], 1         store
     'c745f801000000'        # 0x1d mov [ebp-8], 1         (a local of the ebp frame: no site)
-    'c7460800000000'        # 0x24 mov [esi+8], offset    (relocated immediate: no site)
+    'c7460800000000'        # 0x24 mov [esi+8], offset    (relocated immediate: only the field moves)
     '0f8400000000'          # 0x2b je 0x31                branch
     '01e0'                  # 0x31 add eax, esp           (esp: no site)
     '83c408'                # 0x33 add esp, 8             (esp: no site)
@@ -205,7 +205,8 @@ class SiteTests(unittest.TestCase):
         sites = {s.address - BASE: s for s in proof.mutation_sites(body)}
         self.assertEqual({k: s.op for k, s in sites.items()},
                          {0x09: 'cmp', 0x0c: 'branch', 0x0e: 'int', 0x11: 'x87', 0x14: 'x87', 0x16: 'store',
-                          0x2b: 'branch'})
+                          0x24: 'disp', 0x2b: 'branch'})
+        self.assertEqual(sites[0x24].after, 'mov dword ptr [esi + 0xc], 0')
         self.assertEqual(sites[0x09].after, 'cmp eax, 4')
         self.assertEqual(sites[0x0c].after.split()[0], 'jge')
         self.assertEqual(sites[0x0c].cc, 0xc)
@@ -223,6 +224,32 @@ class SiteTests(unittest.TestCase):
                     3: SimpleNamespace(characteristics=0x60000020, raw_size=4)}     # code, not placed
         placement = SimpleNamespace(base=BASE, blob=bytearray(x87 + x87), section_at={1: BASE, 2: BASE + 4})
         self.assertEqual(proof.placed_code_x87(placement, SimpleNamespace(section=sections.get)), 2)
+
+    def test_locals_size_reads_the_prologue(self):
+        cases = {'83ec24': 0x24,                                   # sub esp, 0x24
+                 '81ec3c090000': 0x93c,                            # sub esp, 0x93c
+                 '558bec83ec10': 0x10,                             # push ebp; mov ebp, esp; sub esp, 0x10
+                 '51': 4,                                          # push ecx
+                 'b800200000e800000000': 0x2000,                   # mov eax, 0x2000; call __chkstk
+                 '8b442404c3': 0,                                  # mov eax, [esp + 4]; ret
+                 '568bf1': 0,                                      # push esi; mov esi, ecx
+                 'b801000000c3': 0}                                # mov eax, 1; ret
+        for code, size in cases.items():
+            with self.subTest(code=code):
+                self.assertEqual(proof.locals_size(proof.decode(bytes.fromhex(code), BASE)), size)
+
+    def test_displacement_moves_a_field_but_not_a_stack_slot(self):
+        code = bytes.fromhex('8b4608'           # 0x00 mov eax, [esi + 8]
+                             '8b442404'         # 0x03 mov eax, [esp + 4]      (stack: no site)
+                             '8b8608010000'     # 0x07 mov eax, [esi + 0x108]  (disp32: no site)
+                             '8d4e10'           # 0x0d lea ecx, [esi + 0x10]
+                             'ff7604'           # 0x10 push dword ptr [esi + 4]
+                             'c3')
+        sites = proof.mutation_sites(proof.body_from_code('?M@@YAXXZ', code, BASE))
+        self.assertEqual([(s.address - BASE, s.op, s.after) for s in sites],
+                         [(0x00, 'disp', 'mov eax, dword ptr [esi + 0xc]'),
+                          (0x0d, 'disp', 'lea ecx, [esi + 0x14]'),
+                          (0x10, 'disp', 'push dword ptr [esi]')])
 
     def test_without_a_frame_ebp_is_an_ordinary_register(self):
         code = bytes.fromhex('c745f801000000' '83c501' 'c3')     # mov [ebp-8], 1; add ebp, 1; ret
@@ -304,8 +331,17 @@ class FakePlacement:
         self.entry = BASE
 
 
+READ_FAULT = 'Invalid memory read (UC_ERR_READ_UNMAPPED)'
+
+
+def fault_outcome(eax, esp, calls=(('Alloc', 0, (8,)),), writes=((0x500000, '01'),), message=READ_FAULT):
+    return ('fault', message, ('eax', eax), ('esp', esp), ('saved', (True, True, True, True)), ('x87top', 0),
+            ('calls', calls), ('writes', writes))
+
+
 class FakeEmulator:
-    """Retail returns 2 * case. The candidate agrees except on case 7; patching the entry byte to
+    """Retail returns 2 * case. The candidate agrees except on case 7; on case 5 both fault, the
+    candidate 4 bytes deeper (ESP and EAX, an address in its frame). Patching the entry byte to
     1 adds 1 from case 3 on, patching it to 2 changes nothing."""
 
     def __init__(self, pe, placement, max_insns=1000):
@@ -313,18 +349,23 @@ class FakeEmulator:
         self.max_insns = max_insns
 
     def run(self, entry, setup, case, fpcw, seed, probes=(), replay=None):
+        hits = {va: int(case % 2 == 0) for va in probes}
+        retail = entry == FakeModule.RETAIL_VA
+        if case == 5:
+            return emu_diff.RunResult(fault_outcome(0x7fffefd0, 0xffffffd0) if retail
+                                      else fault_outcome(0x7fffefcc, 0xffffffcc), hits)
         value = 2 * case
-        if entry != FakeModule.RETAIL_VA:
+        if not retail:
             mark = self.placement.blob[0]
             if case == 7:
                 value = -1
             elif mark == 1 and case >= 3:
                 value += 1
-        return emu_diff.RunResult(('ret', ('eax', value)), {va: int(case % 2 == 0) for va in probes})
+        return emu_diff.RunResult(('ret', ('eax', value)), hits)
 
 
 class RunnerTests(unittest.TestCase):
-    def runner(self):
+    def runner(self, frames=(0x20, 0x24)):
         r = proof.CaseRunner.__new__(proof.CaseRunner)
         r.module = FakeModule
         r.pe = None
@@ -334,16 +375,26 @@ class RunnerTests(unittest.TestCase):
         r.seed = 1
         r.fpcws = (0x027f, 0x007f)
         r.cases = list(range(10))
+        r.frames = frames
         r.retail_digest, r.status = {}, {}
         return r
 
     def test_prove_counts_runs_mismatches_and_probe_hits(self):
         r = self.runner()
         got = r.prove([0x401010])
-        self.assertEqual(got['fpcws'][0x027f], {'runs': 10, 'mismatches': 1, 'within_ulps': 0, 'worst_ulps': 0})
+        self.assertEqual(got['fpcws'][0x027f],
+                         {'runs': 10, 'mismatches': 1, 'within_ulps': 0, 'worst_ulps': 0, 'fault_frame': 1})
         self.assertEqual(got['hits'], {0x401010: 10})            # five even cases at each control word
         self.assertEqual(got['examples'][0]['case'], 7)
+        self.assertEqual(got['fault_frame_examples'][0]['case'], 5)
         self.assertEqual(r.status[(0x007f, 7)], 'mismatch')
+        self.assertEqual(r.status[(0x007f, 5)], 'fault-frame')
+
+    def test_without_a_frame_delta_the_fault_is_a_mismatch(self):
+        got = self.runner(frames=(0x24, 0x24)).prove([])
+        self.assertEqual((got['fpcws'][0x007f]['mismatches'], got['fpcws'][0x007f]['fault_frame']), (2, 0))
+        got = self.runner(frames=(0x20, 0x28)).prove([])            # a delta of 8 does not explain 4
+        self.assertEqual((got['fpcws'][0x007f]['mismatches'], got['fpcws'][0x007f]['fault_frame']), (2, 0))
 
     def test_mutant_stops_at_the_first_difference_and_skips_differing_inputs(self):
         r = self.runner()
@@ -353,7 +404,44 @@ class RunnerTests(unittest.TestCase):
             missed = r.mutant(proof.Site(BASE, 'int', ((BASE, 2),), 'x'))
         self.assertEqual((caught['caught'], caught['fpcw'], caught['case'], caught['runs']), (True, '0x27f', 3, 4))
         self.assertEqual(r.placement.blob[0], 0)                  # the proof's image is untouched
-        self.assertEqual((missed['caught'], missed['runs']), (False, 18))
+        self.assertEqual((missed['caught'], missed['runs']), (False, 16))   # cases 5 and 7 are skipped
+
+
+class FaultFrameTests(unittest.TestCase):
+    """Both runs fault; registers differ only by the frame delta (docs/NONEXACT_PROOF.md)."""
+    retail = fault_outcome(0x7fffefd0, 0xffffffd0)
+
+    def agrees(self, candidate, delta=4):
+        return proof.fault_frame_agrees(self.retail, candidate, delta)
+
+    def test_esp_and_eax_shifted_by_the_frame_delta_agree(self):
+        self.assertTrue(self.agrees(fault_outcome(0x7fffefcc, 0xffffffcc)))
+        self.assertTrue(self.agrees(fault_outcome(0x7fffefd0, 0xffffffcc)))          # EAX equal
+        self.assertTrue(proof.fault_frame_agrees(fault_outcome(0x7fffefd0, 0xffffffd0),
+                                                 fault_outcome(0x7fffefe0, 0xffffffe0), -0x10))
+        self.assertEqual(proof.classify(self.retail, fault_outcome(0x7fffefcc, 0xffffffcc), (0, 0.0), 4),
+                         ('fault-frame', 0))
+
+    def test_anything_else_is_a_mismatch(self):
+        cases = {
+            'no frame delta': (fault_outcome(0x7fffefcc, 0xffffffcc), 0),
+            'other delta': (fault_outcome(0x7fffefcc, 0xffffffcc), 8),
+            'ESP equal': (fault_outcome(0x7fffefcc, 0xffffffd0), 4),
+            'EAX off by another amount': (fault_outcome(0x7fffefc8, 0xffffffcc), 4),
+            'other fault': (fault_outcome(0x7fffefcc, 0xffffffcc, message='Invalid memory write'), 4),
+            'other call': (fault_outcome(0x7fffefcc, 0xffffffcc, calls=(('Alloc', 0, (9,)),)), 4),
+            'other write': (fault_outcome(0x7fffefcc, 0xffffffcc, writes=((0x500000, '02'),)), 4),
+            'candidate returns': (('ret', ('eax', 0x7fffefcc), ('esp', 0xffffffcc)), 4),
+        }
+        for name, (candidate, delta) in cases.items():
+            with self.subTest(name):
+                self.assertFalse(self.agrees(candidate, delta))
+                self.assertEqual(proof.classify(self.retail, candidate, (0, 0.0), delta)[0], 'mismatch')
+        saved = list(fault_outcome(0x7fffefcc, 0xffffffcc))
+        saved[4] = ('saved', (True, False, True, True))
+        self.assertFalse(self.agrees(tuple(saved)))
+        ret = ('ret', ('eax', 1), ('esp', 0))
+        self.assertFalse(proof.fault_frame_agrees(ret, ('ret', ('eax', 1), ('esp', 0xfffffffc)), 4))
 
 
 class VerdictTests(unittest.TestCase):
@@ -401,6 +489,15 @@ class VerdictTests(unittest.TestCase):
         verdict, _, failed, _ = self.verdict(fpcws=only, x87={'retail': 0, 'candidate': 0, 'candidate_code': 4})
         self.assertEqual((verdict, failed), ('fails', ['fpcw']))
 
+    def test_fault_frame_runs_agree_with_a_note(self):
+        runs = {'0x27f': {'runs': 800, 'mismatches': 0, 'fault_frame': 2},
+                '0x7f': {'runs': 800, 'mismatches': 0, 'fault_frame': 2}}
+        verdict, _, failed, notes = self.verdict(fpcws=runs, frames={'retail': 0x20, 'candidate': 0x24})
+        self.assertEqual((verdict, failed), ('proof', []))
+        self.assertEqual(len(notes), 2)                           # one per control word, 0x7f first
+        self.assertIn('2 runs at 0x27f agree; both fault, frame-relative registers differ by the frame delta +0x4 '
+                      '(locals: retail 0x20, candidate 0x24', notes[1])
+
     def test_notes_do_not_fail(self):
         runs = {'0x27f': {'runs': 800, 'mismatches': 0, 'within_ulps': 3, 'worst_ulps': 1},
                 '0x7f': {'runs': 800, 'mismatches': 0}}
@@ -440,6 +537,7 @@ class ReportTests(unittest.TestCase):
         self.assertEqual(summary['failing_checks']['mismatch'], 1)
         self.assertEqual(summary['failing_checks']['error'], 1)
         self.assertEqual(summary['bytes'], {'nonexact': 1000, 'proof': 100})
+        self.assertEqual(summary['fault_frame_rows'], 0)
         report = {'meta': {'census': 'c.json', 'build': 'b', 'settings': {'seed': 1, 'n': 800, 'min_cases': 800,
                                                                          'mutants': 3, 'min_size': 32}},
                   'summary': summary, 'rows': records}
@@ -452,6 +550,12 @@ class ReportTests(unittest.TestCase):
         self.assertIn('## Failures', text)
         self.assertIn('## Without a case', text)
         json.dumps(report)
+
+    def test_fault_frame_runs_show_in_the_table_and_summary(self):
+        case = {'fpcws': {'0x27f': {'runs': 800, 'mismatches': 0, 'fault_frame': 3}}}
+        self.assertEqual(proof._fpcw_cell(case, 0x027f), '800/0 (3 ff)')
+        self.assertEqual(proof._fpcw_cell(case, 0x007f), '-')
+        self.assertEqual(proof.summarize([{'size': 1, 'verdict': 'proof', 'cases': [case]}])['fault_frame_rows'], 1)
 
 
 @unittest.skipUnless(os.name == 'nt' and os.environ.get('VC6_ROOT') and os.environ.get('MCM2_EXE')

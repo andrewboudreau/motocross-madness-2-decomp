@@ -18,11 +18,14 @@ Runs: each case runs as tools/emu_diff.py runs it (same seed, case list, stubs a
 every control word it declares. A case that leaves out 0x27f or 0x7f is respected and recorded;
 the gap passes only when neither the retail body nor the candidate body has an x87 instruction.
 Every declared PROBES address must be reached by a retail run; a callee row also needs its retail
-entry reached and every row needs the candidate's copy of the body executed.
+entry reached and every row needs the candidate's copy of the body executed. A run where both
+bodies fault the same way (same calls and writes) and only ESP, EAX or EDX differ, by exactly the
+difference of the entry prologues' locals, counts as agreement and is noted (``ff``).
 
 Mutation: the candidate's copy of the body is patched in the placed image, one machine-code site
 at a time (a conditional jump inverted, an x87 add/mul, sub/subr or div/divr swapped, an integer
-add/sub swapped, a compare or store immediate changed), chosen from the sites a traced run
+add/sub swapped, a compare or store immediate changed, a memory operand moved to the neighbouring
+dword field), chosen from the sites a traced run
 executed. The mutant replays the proof's inputs until one differs from retail; up to --mutants
 sites are tried. Agreement and a caught mutant are behavioural evidence for the inputs tried, not
 a proof of equivalence.
@@ -205,13 +208,44 @@ def digest(outcome) -> bytes:
     return hashlib.blake2b(repr(outcome).encode('utf-8', 'backslashreplace'), digest_size=16).digest()
 
 
-def classify(a: tuple, b: tuple, tol: tuple) -> tuple[str, int]:
-    """'agree', 'within' (the case's FLOAT_ULPS tolerance) or 'mismatch', as emu_diff.run_diff counts."""
+FRAME_REGISTERS = ('eax', 'edx', 'esp')
+
+
+def fault_frame_agrees(a: tuple, b: tuple, delta: int) -> bool:
+    """Retail outcome ``a`` and candidate outcome ``b`` fault the same way at the same depth of
+    frames that differ in size by ``delta`` (candidate locals minus retail locals, nonzero).
+
+    The status and fault, the call log, the written memory, the saved registers and the x87 top
+    are equal; ESP at the fault differs by exactly ``delta`` (the frame-size artefact), and EAX
+    and EDX are equal or differ by ``delta`` too (an address in the frame). Anything else, or a
+    run that returns, is not covered."""
+    if not delta or a[0] != 'fault' or b[0] != 'fault' or len(a) != len(b) or a[1] != b[1]:
+        return False
+    esp = False
+    for x, y in zip(a[2:], b[2:]):
+        if x == y:
+            continue
+        if not (isinstance(x, tuple) and isinstance(y, tuple) and len(x) == 2 and len(y) == 2
+                and x[0] == y[0] and x[0] in FRAME_REGISTERS
+                and isinstance(x[1], int) and isinstance(y[1], int)):
+            return False
+        if (x[1] - y[1]) & 0xffffffff != delta & 0xffffffff:
+            return False
+        esp |= x[0] == 'esp'
+    return esp
+
+
+def classify(a: tuple, b: tuple, tol: tuple, delta: int = 0) -> tuple[str, int]:
+    """'agree', 'within' (the case's FLOAT_ULPS tolerance), 'fault-frame' (both fault; registers
+    differ only by the entry frame-size ``delta``, see fault_frame_agrees) or 'mismatch'. The
+    first two are emu_diff.run_diff's agreement; emu_diff counts 'fault-frame' as a mismatch."""
     if a == b:
         return 'agree', 0
     close = emu_diff.outcomes_within_ulps(a, b, *tol)
     if close is not None:
         return 'within', close
+    if fault_frame_agrees(a, b, delta):
+        return 'fault-frame', 0
     return 'mismatch', 0
 
 
@@ -276,6 +310,29 @@ def locate_body(placement, obj, query: str) -> Body:
     return body_from_code(sym.name, code, start, relocation_mask(obj, sym, size, relocs))
 
 
+def locals_size(insns) -> int:
+    """Bytes a VC6 prologue reserves for locals: ``sub esp, N`` (after an optional ``push ebp;
+    mov ebp, esp``), ``mov eax, N; call __chkstk`` for large frames, or ``push ecx`` for four
+    bytes; 0 for any other start. Register saves are not counted (VC6 interleaves them with the
+    body), so bodies that save different registers get no frame delta."""
+    k = 2 if [(i.mnemonic, i.op_str) for i in insns[:2]] == [('push', 'ebp'), ('mov', 'ebp, esp')] else 0
+    if k >= len(insns):
+        return 0
+    ins = insns[k]
+    if (ins.mnemonic, ins.op_str) == ('push', 'ecx'):
+        return 4
+    size = ''
+    if ins.mnemonic == 'sub' and ins.op_str.startswith('esp, '):
+        size = ins.op_str[5:]
+    elif ins.mnemonic == 'mov' and ins.op_str.startswith('eax, ') and k + 1 < len(insns) \
+            and insns[k + 1].mnemonic == 'call':
+        size = ins.op_str[5:]
+    try:
+        return int(size, 0)
+    except ValueError:      # no size, or a register or memory operand
+        return 0
+
+
 def x87_count(insns) -> int:
     return sum(1 for i in insns if i.mnemonic.startswith('f'))
 
@@ -302,14 +359,15 @@ def placed_code_x87(placement, obj) -> int:
 
 JCC = ('jo', 'jno', 'jb', 'jae', 'je', 'jne', 'jbe', 'ja', 'js', 'jns', 'jp', 'jnp', 'jl', 'jge', 'jle', 'jg')
 # Operator classes in the order mutants are planned: a branch the traced runs took both ways,
-# x87 arithmetic, integer add/sub, a compare immediate, a branch taken one way, a store immediate.
-CLASS_ORDER = ('branch2', 'x87', 'int', 'cmp', 'branch1', 'store')
+# x87 arithmetic, integer add/sub, a compare immediate, a branch taken one way, a store immediate,
+# and last the field a memory operand addresses (for bodies that only move data and call).
+CLASS_ORDER = ('branch2', 'x87', 'int', 'cmp', 'branch1', 'store', 'disp')
 
 
 @dataclass
 class Site:
     address: int                   # instruction address in the placed candidate
-    op: str                        # branch, x87, int, cmp, store
+    op: str                        # branch, x87, int, cmp, store, disp
     patch: tuple                   # ((address, new byte), ...)
     before: str
     after: str = ''
@@ -330,6 +388,22 @@ def condition(cc: int, eflags: int) -> bool:
 def _frame_register(code: int, frame: bool) -> bool:
     """A ModRM register number that is esp (or ebp in an ebp-framed body)."""
     return code == 4 or (frame and code == 5)
+
+
+def _displacement_site(full, raw: bytes, body: Body):
+    """A memory operand ``[reg + disp8]`` moved one dword field (disp ^ 4), unless the base is esp
+    (or ebp in an ebp-framed body): a read or write of the wrong field."""
+    from capstone import x86
+    if full.disp_size != 1:
+        return None
+    mem = [o for o in full.operands if o.type == x86.X86_OP_MEM]
+    if len(mem) != 1 or mem[0].mem.base == x86.X86_REG_INVALID:
+        return None
+    base = full.reg_name(mem[0].mem.base)
+    pos = full.disp_offset
+    if base == 'esp' or (body.frame and base == 'ebp') or body.relocated(full.address + pos, 1):
+        return None
+    return 'disp', ((full.address + pos, raw[pos] ^ 4),), None
 
 
 def mutation_sites(body: Body) -> list[Site]:
@@ -381,6 +455,8 @@ def mutation_sites(body: Body) -> list[Site]:
             if base_name != 'esp' and not (body.frame and base_name == 'ebp') \
                     and not body.relocated(at + pos, size):
                 found = ('store', ((at + pos, raw[pos] ^ 1),), None)
+        if found is None:
+            found = _displacement_site(next(detail.disasm(raw, at, 1)), raw, body)
         if found is None:
             continue
         kind, patch, cc = found
@@ -480,8 +556,20 @@ class CaseRunner:
         self.seed = seed
         self.fpcws = tuple(getattr(module, 'FPCWS', emu_diff.DEFAULT_FPCWS))
         self.cases = list(module.cases(random.Random(seed), n))
+        self.frames = self.entry_frames()
         self.retail_digest: dict[tuple, bytes] = {}
         self.status: dict[tuple, str] = {}
+
+    def entry_frames(self) -> tuple[int, int]:
+        """Locals reserved by the retail entry's prologue and by the candidate entry's."""
+        va = self.module.RETAIL_VA
+        at = self.placement.entry - self.placement.base
+        return (locals_size(decode(self.pe.bytes_at_va(va, 24), va)),
+                locals_size(decode(bytes(self.placement.blob[at:at + 24]), self.placement.entry)))
+
+    @property
+    def frame_delta(self) -> int:
+        return self.frames[1] - self.frames[0]
 
     def retail(self, fpcw: int, index: int, probes=()):
         return self.emu.run(self.module.RETAIL_VA, self.module.setup, self.cases[index], fpcw,
@@ -495,10 +583,10 @@ class CaseRunner:
     def prove(self, probes, show: int = 3) -> dict:
         """Retail and candidate on every case at every declared control word (emu_diff.run_diff)."""
         hits = {va: 0 for va in probes}
-        per, examples, faults = {}, [], 0
+        per, examples, fault_frame, faults = {}, [], [], 0
         for fpcw in self.fpcws:
             tol = emu_diff.tolerance_for(self.module, fpcw)
-            row = dict(runs=0, mismatches=0, within_ulps=0, worst_ulps=0)
+            row = dict(runs=0, mismatches=0, within_ulps=0, worst_ulps=0, fault_frame=0)
             for index in range(len(self.cases)):
                 r = self.retail(fpcw, index, probes)
                 c = self.candidate(fpcw, index)
@@ -506,19 +594,21 @@ class CaseRunner:
                 for va, n in r.probes.items():
                     hits[va] += bool(n)
                 faults += r.faulted
-                status, ulps = classify(r.outcome, c.outcome, tol)
+                status, ulps = classify(r.outcome, c.outcome, tol, self.frame_delta)
                 self.retail_digest[(fpcw, index)] = digest(r.outcome)
                 self.status[(fpcw, index)] = status
                 if status == 'within':
                     row['within_ulps'] += 1
                     row['worst_ulps'] = max(row['worst_ulps'], ulps)
-                elif status == 'mismatch':
-                    row['mismatches'] += 1
-                    if len(examples) < show:
-                        examples.append({'fpcw': hex(fpcw), 'case': index, 'input': repr(self.cases[index])[:200],
-                                         'differences': emu_diff.describe_difference(r.outcome, c.outcome)[:4]})
+                elif status in ('mismatch', 'fault-frame'):
+                    row['mismatches' if status == 'mismatch' else 'fault_frame'] += 1
+                    shown = examples if status == 'mismatch' else fault_frame
+                    if len(shown) < show:
+                        shown.append({'fpcw': hex(fpcw), 'case': index, 'input': repr(self.cases[index])[:200],
+                                      'differences': emu_diff.describe_difference(r.outcome, c.outcome)[:4]})
             per[fpcw] = row
-        return {'fpcws': per, 'hits': hits, 'retail_faults': faults, 'examples': examples}
+        return {'fpcws': per, 'hits': hits, 'retail_faults': faults, 'examples': examples,
+                'fault_frame_examples': fault_frame}
 
     def trace(self, body: Body, sites: list[Site], count: int) -> Trace:
         """Candidate runs on the first ``count`` cases (up to 4x more until the body runs)."""
@@ -556,7 +646,7 @@ class CaseRunner:
                 if digest(m.outcome) == self.retail_digest[(fpcw, index)]:
                     continue
                 r = self.retail(fpcw, index)
-                if classify(r.outcome, m.outcome, tol)[0] == 'mismatch':
+                if classify(r.outcome, m.outcome, tol, self.frame_delta)[0] == 'mismatch':
                     return {'caught': True, 'fpcw': hex(fpcw), 'case': index, 'runs': runs,
                             'difference': emu_diff.describe_difference(r.outcome, m.outcome)[:2]}
         return {'caught': False, 'runs': runs}
@@ -588,6 +678,8 @@ def prove_job(job: dict) -> dict:
                        'reached': sum(1 for va in declared if proof['hits'][va]),
                        'unreached': [f'{va:#x} {declared[va]}' for va in sorted(declared) if not proof['hits'][va]]},
             'examples': proof['examples'],
+            'fault_frame_examples': proof['fault_frame_examples'],
+            'frames': {'retail': runner.frames[0], 'candidate': runner.frames[1]},
             'fpcw_note': job.get('fpcw_note', ''),
             'attributes': job.get('attributes') or {},
         }
@@ -687,6 +779,12 @@ def coverage_verdict(result: dict, min_cases: int = MIN_CASES,
             fail('mismatch', f'{row["mismatches"]} of {row["runs"]} runs differ at {fpcw:#x}')
         if row.get('within_ulps'):
             notes.append(f'{row["within_ulps"]} runs within FLOAT_ULPS at {fpcw:#x} (worst {row["worst_ulps"]})')
+        if row.get('fault_frame'):
+            frames = result.get('frames', {})
+            r, c = frames.get('retail', 0), frames.get('candidate', 0)
+            notes.append(f'{row["fault_frame"]} runs at {fpcw:#x} agree; both fault, frame-relative registers differ '
+                         f'by the frame delta {c - r:+#x} (locals: retail {r:#x}, candidate {c:#x}; same fault, '
+                         'calls and writes)')
     probes = result.get('probes', {})
     if probes.get('unreached'):
         fail('probes', 'probes never reached: ' + ', '.join(probes['unreached']))
@@ -784,7 +882,8 @@ def progress_line(k: int, total: int, res: dict) -> str:
         return f'[{k}/{total}] {res["case"]}: ERROR {res["error"]}'
     parts = []
     for key, row in sorted(res['rows'].items()):
-        fp = ' '.join(f'{f}:{v["runs"]}/{v["mismatches"]}' for f, v in row.get('fpcws', {}).items())
+        fp = ' '.join(f'{f}:{v["runs"]}/{v["mismatches"]}' + (f'+{v["fault_frame"]}ff' if v.get('fault_frame') else '')
+                      for f, v in row.get('fpcws', {}).items())
         mut = row.get('mutation', {}).get('caught')
         parts.append(f'{key} {fp} mutation={mut} {row.get("error", "")}'.strip())
     return f'[{k}/{total}] {res["case"]} ({res.get("seconds", 0)} s): ' + '; '.join(parts)
@@ -834,6 +933,9 @@ def summarize(records: list[dict]) -> dict:
                                 for check in CHECKS}
     counts['bytes'] = {'nonexact': sum(r['size'] for r in records),
                        'proof': sum(r['size'] for r in records if r['verdict'] == 'proof')}
+    # Rows with runs that agree only under the fault-frame rule (fault_frame_agrees).
+    counts['fault_frame_rows'] = sum(1 for r in records if any(
+        v.get('fault_frame') for c in r['cases'] for v in c.get('fpcws', {}).values()))
     return counts
 
 
@@ -841,7 +943,7 @@ def _fpcw_cell(case: dict, fpcw: int) -> str:
     row = case.get('fpcws', {}).get(hex(fpcw))
     if row is None:
         return '-'
-    return f'{row["runs"]}/{row["mismatches"]}'
+    return f'{row["runs"]}/{row["mismatches"]}' + (f' ({row["fault_frame"]} ff)' if row.get('fault_frame') else '')
 
 
 def _mutation_cell(case: dict) -> str:
@@ -868,6 +970,9 @@ def render_markdown(report: dict) -> str:
              f"{s['with_case']} with a case, {s['proof']} proven, {s['fails']} failing, {s['no_case']} without a case. "
              f"Proven bytes {s['bytes']['proof']} of {s['bytes']['nonexact']}.", '',
              'Failing checks (rows): ' + ', '.join(f'{k} {v}' for k, v in s['failing_checks'].items()) + '.', '',
+             f"`ff`: runs where both bodies fault the same way and only ESP (EAX, EDX) differ, by the entry "
+             f"frame-size delta; they count as agreement and are listed in the notes "
+             f"({s.get('fault_frame_rows', 0)} rows).", '',
              '| VA | function | bytes | strict | case | 0x27f runs/diff | 0x7f runs/diff | retail faults | probes | '
              'mutation | verdict |',
              '|---|---|---:|---:|---|---|---|---:|---|---|---|']
