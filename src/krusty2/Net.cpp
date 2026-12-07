@@ -797,9 +797,9 @@ int NetworkInterface::SetSessionJoinable(int value)
             goto failed;
     }
     if (value)
-        desc->flags &= ~1;
+        desc->flags &= ~DPSESSION_NEWPLAYERSDISABLED;
     else
-        desc->flags |= 1;
+        desc->flags |= DPSESSION_NEWPLAYERSDISABLED;
     if (directPlay->SetSessionDesc(desc, 0))
         goto failed;
     DebugFree(desc, __FILE__, 1274);
@@ -1126,14 +1126,16 @@ int __stdcall NetworkInterface::EnumGroupPlayersCallback(unsigned long id, unsig
 // DPSESSION flags for the connection mode.
 void NetworkInterface::GetSessionFlags(unsigned long* flags)
 {
-    *flags = 0xa040;
+    *flags = DPSESSION_KEEPALIVE | DPSESSION_DIRECTPLAYPROTOCOL | DPSESSION_OPTIMIZELATENCY;
     switch (connectionMode) {
     case 1:
     case 4:
-        *flags = 0xa044;
+        *flags = DPSESSION_MIGRATEHOST | DPSESSION_KEEPALIVE | DPSESSION_DIRECTPLAYPROTOCOL |
+                 DPSESSION_OPTIMIZELATENCY;
         break;
     case 2:
-        *flags = 0xb040;
+        *flags = DPSESSION_KEEPALIVE | DPSESSION_CLIENTSERVER | DPSESSION_DIRECTPLAYPROTOCOL |
+                 DPSESSION_OPTIMIZELATENCY;
         break;
     }
 }
@@ -1205,7 +1207,7 @@ void NetworkInterface::DispatchMessages(float elapsed)
                     int* system = (int*)message->data;
                     switch (message->type) {
                     case DPSYS_CREATEPLAYERORGROUP:
-                        if (system[2] && system[1] == 1) {
+                        if (system[2] && system[1] == DPPLAYERTYPE_PLAYER) {
                             GetPlayerName(system[2], systemName);
                             AddPlayer(system[2], systemName);
                         }
@@ -1340,7 +1342,7 @@ int DebugSocket::Connect(const char* address, int port)
     WSADATA data;
 
     socketPort = port;
-    WSAStartup(0x101, &data);
+    WSAStartup(MAKEWORD(1, 1), &data);
     socketHandle = socket(AF_INET, SOCK_STREAM, 0);
     hostent* host = gethostbyname(address);
     if (!host) {
@@ -1356,12 +1358,12 @@ int DebugSocket::Connect(const char* address, int port)
         socketAddress.sin_addr.S_un.S_un_b.s_b4 = host->h_addr_list[0][3];
     }
     isConnected = 0;
-    lastResult = -1;
+    lastResult = SOCKET_ERROR;
     int now = ReadClock();
     int start = now;
-    while (lastResult == -1) {
+    while (lastResult == SOCKET_ERROR) {
         lastResult = connect(socketHandle, (sockaddr*)&socketAddress, sizeof(socketAddress));
-        if (lastResult == -1)
+        if (lastResult == SOCKET_ERROR)
             now = ReadClock();
         if (now - start > 2000)
             return 1;
@@ -1370,14 +1372,14 @@ int DebugSocket::Connect(const char* address, int port)
     lastResult = ioctlsocket(socketHandle, FIONBIO, 0);
     nonBlocking = 1;
     lastResult = ioctlsocket(socketHandle, FIONBIO, &nonBlocking);
-    return lastResult == -1;
+    return lastResult == SOCKET_ERROR;
 }
 
 // Sends `length` bytes; 0 when all were sent.
 int DebugSocket::SendData(const char* data, int length)
 {
     lastResult = send(socketHandle, data, length, 0);
-    if (lastResult == -1) {
+    if (lastResult == SOCKET_ERROR) {
         lastResult = WSAGetLastError();
         return lastResult;
     }
@@ -1722,7 +1724,7 @@ long NetworkInterface::EnumSessions(SessionInfoType* sessions, int* count,
 int __stdcall EnumSessionsCallback(const NetSessionDesc* desc, unsigned long*,
                                     unsigned long flags, void* context)
 {
-    if (flags & 1)
+    if (flags & DPESC_TIMEDOUT)
         return 0;
     SessionInfoType* sessions = (SessionInfoType*)context;
     if (sessions) {
