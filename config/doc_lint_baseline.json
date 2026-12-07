@@ -25,7 +25,6 @@
     "docs/MEDIACONTROL.md": {"dead-path": 1},
     "docs/MOVING_UNITS.md": {"dead-path": 1},
     "docs/MULTI_STATE_DRAW.md": {"dead-path": 2},
-    "docs/NAMING.md": {"dead-path": 6},
     "docs/ORIGINAL_UNITS.md": {"dead-path": 26},
     "docs/PCVIDEOCARD.md": {"dead-path": 1},
     "docs/PHYSICS_VALIDATION.md": {"dead-path": 6},
