@@ -1,3 +1,9 @@
+// dirlist.cpp
+//
+// The drive list and the directory lists: finding the drives and their
+// volumes, listing, walking, searching and sorting a directory, merging two,
+// and deleting a directory tree.
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -7,8 +13,8 @@
 
 #include "DebugAlloc.h"
 
-// Copies at most MAX_PATH - 1 characters of `source` and terminates `dest`
-// (a macro: retail addresses `dest` at each use).
+// Copies at most MAX_PATH - 1 characters of `source` and terminates `dest`.
+//! codegen: a macro, not an inline function -> DIRLIST.md#copy_name
 #define COPY_NAME(dest, source)                                      \
     {                                                               \
         int length = strlen(source);                                \
@@ -17,7 +23,8 @@
         (dest)[copied] = 0;                                         \
     }
 
-// Inline; sets the entry's name (truncated) and attributes.
+// Sets the entry's name (truncated) and attributes.
+//! codegen: an inline method, not COPY_NAME at each copy -> DIRLIST.md#combineddirectorylistscan
 inline void DirectoryEntry::Set(const char* fileName, unsigned int fileAttributes)
 {
     COPY_NAME(name, fileName);
@@ -279,9 +286,7 @@ int DirectoryList::Contains(const char* name)
     return 0;
 }
 
-// The entry count. The linker folded this body (/OPT:ICF) into FontTexture.cpp's
-// identical `mov eax, [ecx + 4]; ret` at 0x004673b0, which SelectGamePicProcs.cpp
-// calls, so its place in dirlist.cpp is not known; it follows the class declaration.
+// The entry count.
 int DirectoryList::GetCount()
 {
     return count;

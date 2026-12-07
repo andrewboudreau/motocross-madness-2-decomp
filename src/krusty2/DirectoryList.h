@@ -1,7 +1,7 @@
-// Reconstruction of D:\aardvark\VC\krusty2\dirlist.cpp (literal __FILE__ at
-// 0x00569204; code 0x00449e60..0x0044b09f). Evidence and the per-function
-// table are in docs/DIRLIST.md. Field roles follow the Win32 calls that fill
-// them; method names are provisional.
+// DirectoryList.h
+//
+// The logical drives, and the files or subdirectories of one directory or
+// of two merged.
 #ifndef DIRECTORY_LIST_H
 #define DIRECTORY_LIST_H
 
@@ -14,12 +14,11 @@ struct DriveEntry {
     char volumeName[0x104];
 };
 
-// The logical drives. TrackGameMode allocates 8 bytes and calls the constructor
-// at 0x005221d2; 0x005221e7 calls Rescan. It looks for the CD-ROM whose
-// volume is "MCM2" (0x00523bf0).
+// The logical drives. TrackGameMode creates the list, and its FindCdDirectory
+// looks among them for the CD-ROM whose volume is "MCM2".
 class DriveList {
 public:
-    DriveList();                                   // called at 0x005221d2
+    DriveList();
     ~DriveList();
     int Rescan();                          // rescans
     // Lists the fixed and CD-ROM drives; 0 when out of memory.
@@ -49,14 +48,14 @@ struct DirectoryEntry {
     int field_0x108;
 };
 
-// RTTI: DirectoryList (root; CombinedDirectoryList derives from it; vtable
-// 0x005516e0; 0x21c bytes, the size TrackGame slot 4 allocates).
+// The files or subdirectories of a directory that match a pattern: an array
+// of entries to walk, sort and search.
 class DirectoryList {
 public:
     DirectoryList();
-    virtual ~DirectoryList();                              // 0x0044aae0 (deleting wrapper 0x0044a1b0)
+    virtual ~DirectoryList();
     // Lists `pattern` in `directory` (FindFirstFileA/FindNextFileA)
-    // into `entries`; 0 when nothing matches. Name tier 3 (decoded behaviour).
+    // into `entries`; 0 when nothing matches.
     virtual int Scan();
     void SetDirectory(const char* directory);
     void SetPattern(const char* pattern, int includeFiles);
@@ -70,8 +69,7 @@ public:
     // a directory unless `includeFiles` is set.
     int IsListed(const char* name, unsigned int attributes);
     int Contains(const char* name);           // whether `name` is listed
-    // The entry count (an out-of-line accessor that the linker
-    // folded with FontTexture's identical 0x004673b0).
+    // The entry count.
     int GetCount();
     // Deletes the directory `path` and everything below it.
     int DeleteTree(const char* path);
@@ -86,12 +84,11 @@ public:
     int includeFiles;
 };
 
-// RTTI: CombinedDirectoryList : DirectoryList (vtable 0x005516ec): lists
-// the union of two directories.
+// Lists the union of two directories.
 class CombinedDirectoryList : public DirectoryList {
 public:
     CombinedDirectoryList();
-    virtual ~CombinedDirectoryList();                      // 0x0044aba0 (deleting wrapper 0x0044ab80)
+    virtual ~CombinedDirectoryList();
     virtual int Scan();
     void SetDirectories(const char* first, const char* second);
 
