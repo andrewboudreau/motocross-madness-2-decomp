@@ -1,5 +1,7 @@
-// cursor.cpp -- reconstruction of D:\aardvark\VC\krusty2\cursor.cpp.
-// See GameCursor.h for the TU extent and the class.
+// cursor.cpp
+//
+// The mouse cursor: loads its image and draws it each frame at the mouse's
+// position in the game window, or where its control bindings put it.
 
 #include <windows.h>
 
@@ -110,10 +112,11 @@ failed:
     return 0;
 }
 
-// A branching absolute value (retail does not use the abs intrinsic here).
+// A branching absolute value.
+//! codegen: not the abs intrinsic -> GAMECURSOR.md#renderpost3d
 #define UNKNOWN_ABS(x) ((x) < 0 ? -(x) : (x))
 
-// Slot 15's drawing state (0x0057eea0..0x0057eed7).
+// RenderPost3D's drawing state.
 static RECT s_destination;
 static int s_bottom;
 static RECT s_source;
