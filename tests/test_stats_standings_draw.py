@@ -16,7 +16,7 @@ import unittest
 from mcm2tool.coff import CoffObject
 from mcm2tool.coff_archive import get_archive_member
 from mcm2tool.pe import PEImage
-from mcm2tool.pin_registry import check_pin
+from mcm2tool.pin_registry import check_pin, key as pin_key
 from mcm2tool.rtti import parse_rtti
 from mcm2tool.toolchain import find_child_ci, find_vc6_bin, infer_vc98_root
 from tools.match import compare
@@ -157,12 +157,13 @@ class StatsStandingsTests(unittest.TestCase):
             check_pin(self,'stats_standings:src/krusty2/TrackOverlay.cpp',record(canonical['TrackOverlay'],True))
             self.assertEqual(signature(candidate,SYMBOL),signature(canonical['TrackOverlay'],SYMBOL))
             result=compare(image,candidate,SYMBOL,0x519a20,1002,ROOT/'src/krusty2/TrackOverlay.bindings.json')
-            self.assertEqual((result['candidate_size'],result['strict_match']['matching_positions'],result['strict_exact']),
-                             (1004,605,False))
+            self.assertFalse(result['strict_exact'])
+            check_pin(self,pin_key('score','src/krusty2/TrackOverlay.cpp',0x519a20),
+                      {'size':result['candidate_size'],'strict':result['strict_match']['matching_positions']})
             entry=candidate.find_symbol(SYMBOL)
             _,_,relocs=candidate.symbol_extent(entry)
-            self.assertEqual([r.virtual_address-entry.value for r in relocs
-                              if candidate.symbol_by_index[r.symbol_index].name==ITERATOR],[172,220])
+            check_pin(self,pin_key('inventory','src/krusty2/TrackOverlay.cpp',0x519a20),
+                      [r.virtual_address-entry.value for r in relocs if candidate.symbol_by_index[r.symbol_index].name==ITERATOR])
             self.assertNotIn(OLD_ITERATOR,[s.name for s in candidate.symbols])
             # CollectRacers, in the same unit, now casts to BikeRace at its call too.
             self.assertNotIn('?NextBike@ChatBikeRaceView@@QAEPAUChatKrustyBikeView@@PAH@Z',
@@ -188,7 +189,8 @@ class StatsStandingsTests(unittest.TestCase):
             restore_path,restore=compile_source(restore_unit,'restore')
             report=compare(image,restore,'?RestoreRect@Overlay@@',0x4b6710,365,
                            ROOT/'src/krusty2/overlay.bindings.json')
-            self.assertEqual((report['candidate_size'],report['strict_match']['matching_positions']), (365,105))
+            check_pin(self,pin_key('score','src/krusty2/overlay.cpp',0x4b6710),
+                      {'size':report['candidate_size'],'strict':report['strict_match']['matching_positions']})
             # The source graph uses this already-reviewed nonexact helper. Both
             # whole-method runs share it; its own larger regression is separate.
             bindings=output/'crt.bindings.json'
@@ -237,7 +239,7 @@ class StatsStandingsTests(unittest.TestCase):
             result=subprocess.run([str(executable),str(image_path)],cwd=ROOT,capture_output=True,text=True,timeout=120)
             self.assertEqual(result.returncode,0,result.stdout+result.stderr)
             self.assertIn('Stats DrawStandings: 3228 cases match, 78 AV, 26 throws',result.stdout)
-            self.assertEqual(strict,30)
+            check_pin(self,'case_count:tests/test_stats_standings_draw.py',strict)
             print(f'Stats DrawStandings: {strict} strict game/CRT comparisons; full candidate and canonical pins; '+result.stdout.strip())
 
 

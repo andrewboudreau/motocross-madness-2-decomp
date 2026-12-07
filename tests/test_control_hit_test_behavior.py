@@ -8,13 +8,14 @@ import tempfile
 import unittest
 from mcm2tool.coff import CoffObject
 from mcm2tool.pe import PEImage
+from mcm2tool.pin_registry import check_pin, key as pin_key
 from mcm2tool.rtti import parse_rtti
 from mcm2tool.toolchain import find_child_ci, find_vc6_bin, infer_vc98_root, sha256_file
 from tools.match import compare
 from gameui_unit import BINDINGS, UNIT, write_candidate
 ROOT=Path(__file__).resolve().parents[1]
-CASES=[('UIButton',0x4734c0,354,328,256,0x552ce0,[0x4735ff,0x47360e,0x47361f]),
-       ('UIMultiState',0x478e10,329,303,231,0x553210,[0x478f36,0x478f45,0x478f56])]
+CASES=[('UIButton',0x4734c0,354,0x552ce0,[0x4735ff,0x47360e,0x47361f]),
+       ('UIMultiState',0x478e10,329,0x553210,[0x478f36,0x478f45,0x478f56])]
 DIRECT={0x47354d:0x534a88,0x473561:0x534a88,0x473597:0x511970,
         0x478e80:0x534a88,0x478e94:0x534a88,0x478ece:0x511970}
 INDIRECT={0x473512:'dword ptr [0x5502d4]',0x473576:'dword ptr [eax + 0xc0]',
@@ -33,7 +34,7 @@ class ControlHitTestBehaviorTests(unittest.TestCase):
         decoder=capstone.Cs(capstone.CS_ARCH_X86,capstone.CS_MODE_32);decoder.detail=True
         classes={c.name:c for c in parse_rtti(image)}
         direct,indirect={},{}
-        for name,va,size,_,_,table,returns in CASES:
+        for name,va,size,table,returns in CASES:
             code=list(decoder.disasm(image.bytes_at_va(va,size),va))
             self.assertEqual(sum(i.size for i in code),size)
             self.assertEqual([(i.address,bytes(i.bytes)) for i in code if i.mnemonic=='ret'],[(r,b'\xc2\x0c\0') for r in returns])
@@ -84,9 +85,8 @@ class ControlHitTestBehaviorTests(unittest.TestCase):
             def fingerprint(obj,symbol):
                 s=obj.find_symbol(symbol);body,size,relocations=obj.symbol_extent(s)
                 return body,size,[(r.virtual_address-s.value,r.type,obj.symbol_by_index[r.symbol_index].name) for r in relocations]
-            for name,va,size,emitted,score,_,_ in CASES:
+            for name,va,size,_,_ in CASES:
                 symbol=f'?ContainsPoint@{name}@@UAEHUtagPOINT@@H@Z'
-                self.assertEqual(candidate.symbol_extent(candidate.find_symbol(symbol))[1],emitted)
                 self.assertEqual(fingerprint(candidate,symbol),fingerprint(aggregate,symbol))
                 table=aggregate.find_symbol(f'??_7{name}@@6B@')
                 routes={r.virtual_address-table.value:aggregate.symbol_by_index[r.symbol_index].name
@@ -94,7 +94,9 @@ class ControlHitTestBehaviorTests(unittest.TestCase):
                 self.assertEqual(routes[28*4],symbol)
                 self.assertEqual(routes[48*4],f'?GetStateTexture@{"UIControl" if name=="UIButton" else name}@@UAEPAVTextureMap@@H@Z')
                 report=compare(image,candidate,symbol,va,size,BINDINGS)
-                self.assertFalse(report['strict_exact']);self.assertEqual(report['strict_match']['matching_positions'],score)
+                self.assertFalse(report['strict_exact'])
+                check_pin(self,pin_key('score','src/krusty2/gameui.cpp',va),
+                          {'size':candidate.symbol_extent(candidate.find_symbol(symbol))[1],'strict':report['strict_match']['matching_positions']})
             self.assertEqual({s.name for s in candidate.symbols if s.storage_class==2 and s.section_number>0 and s.type==0x20},
                 {f'?ContainsPoint@{n}@@UAEHUtagPOINT@@H@Z' for n,*_ in CASES})
             self.assertEqual({s.name for s in candidate.symbols if s.storage_class==2 and s.section_number==0},

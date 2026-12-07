@@ -8,6 +8,7 @@ import unittest
 
 from mcm2tool.coff import CoffObject
 from mcm2tool.pe import PEImage
+from mcm2tool.pin_registry import check_pin, key as pin_key
 from mcm2tool.toolchain import find_child_ci, find_vc6_bin, infer_vc98_root, sha256_file
 from tools.match import compare
 from tools.unit_source import standalone_source
@@ -15,8 +16,8 @@ from tools.unit_source import standalone_source
 ROOT = Path(__file__).resolve().parents[1]
 # Both bodies live in GUIManager.cpp (ShowControlToolTip exact, SetPointerDevice
 # not); the oracle links a validation unit holding only those two definitions.
-CASES = (('?ShowControlToolTip@ToolTip@@QAEXPAVUIControl@@@Z', 0x486b10, 106, 106),
-         ('?SetPointerDevice@GUIUser@@QAEHPAVGUIInputDevice@@@Z', 0x488120, 52, 46))
+CASES = (('?ShowControlToolTip@ToolTip@@QAEXPAVUIControl@@@Z', 0x486b10, 106, True),
+         ('?SetPointerDevice@GUIUser@@QAEHPAVGUIInputDevice@@@Z', 0x488120, 52, False))
 
 
 @unittest.skipUnless(os.name == 'nt' and os.environ.get('VC6_ROOT') and os.environ.get('MCM2_EXE'),
@@ -30,7 +31,7 @@ class GuiPointerHelpersTests(unittest.TestCase):
         retail = PEImage(reference)
         decoder = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_32)
         decoder.detail = True
-        for symbol, va, size, matching in CASES:
+        for symbol, va, size, _ in CASES:
             instructions = list(decoder.disasm(retail.bytes_at_va(va, size), va))
             self.assertEqual(sum(i.size for i in instructions), size)
             self.assertEqual(bytes(instructions[-1].bytes), bytes.fromhex('c20400'))
@@ -66,13 +67,17 @@ class GuiPointerHelpersTests(unittest.TestCase):
                     self.assertEqual({s.name for s in candidate.symbols
                                       if s.storage_class == 2 and s.section_number == 0},
                                      {'?ShowText@ToolTip@@QAEXPBDPAHM@Z', '__fltused'})
-                    for symbol, va, size, matching in CASES:
+                    for symbol, va, size, exact in CASES:
                         entry = candidate.find_symbol(symbol)
                         self.assertEqual(entry.extent_source, 'coff_function_aux')
-                        self.assertEqual(entry.function_size, size)
                         report = compare(retail, candidate, symbol, va, size,
                                          ROOT / 'src/krusty2/GUIManager.bindings.json')
-                        self.assertEqual(report['strict_match']['matching_positions'], matching)
+                        if exact:
+                            self.assertEqual(entry.function_size, size)
+                            self.assertEqual(report['strict_match']['matching_positions'], size)
+                        else:
+                            check_pin(self, pin_key('score', 'src/krusty2/GUIManager.cpp', va),
+                                      {'size': entry.function_size, 'strict': report['strict_match']['matching_positions']})
             # The canonical unit holds the same bodies; compare every byte and
             # relocation operand against the validation unit.
             aggregate = output / 'aggregate.obj'
@@ -93,7 +98,7 @@ class GuiPointerHelpersTests(unittest.TestCase):
                                for r in obj.relocations if r.section_number == entry.section_number
                                and entry.value <= r.virtual_address < entry.value + entry.function_size]
                 return raw, relocations
-            for symbol, va, size, matching in CASES:
+            for symbol, va, size, _ in CASES:
                 self.assertEqual(body(candidate, symbol), body(combined, symbol))
             executable = output / 'pointer.exe'
             result = subprocess.run([str(linker), '/nologo', '/subsystem:console', '/base:0x100000',

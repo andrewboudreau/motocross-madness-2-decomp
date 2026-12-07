@@ -11,7 +11,7 @@ import unittest
 
 from mcm2tool.coff import CoffObject
 from mcm2tool.pe import PEImage
-from mcm2tool.pin_registry import check_pin
+from mcm2tool.pin_registry import check_pin, key as pin_key
 from mcm2tool.rtti import parse_rtti
 from mcm2tool.toolchain import find_child_ci, find_vc6_bin, infer_vc98_root
 from tools.match import compare
@@ -108,9 +108,12 @@ class OverlayRestoreTests(unittest.TestCase):
             SOURCE.write_text(standalone_source(CANONICAL,['Overlay::RestoreRect']),encoding='latin1')
             candidate_path,candidate=compile_source(SOURCE,'candidate')
             result=compare(image,candidate,SYMBOL,0x4b6710,365,BINDINGS)
-            self.assertEqual((result['candidate_size'],result['strict_match']['matching_positions'],result['strict_exact']),(365,105,False))
+            self.assertFalse(result['strict_exact'])
+            check_pin(self,pin_key('score','src/krusty2/overlay.cpp',0x4b6710),
+                      {'size':result['candidate_size'],'strict':result['strict_match']['matching_positions']})
             check_pin(self,PIN+'#candidate',hashlib.sha256(signature(candidate,SYMBOL)[0]).hexdigest())
-            self.assertEqual([(s.name,s.raw_size,s.characteristics) for s in candidate.sections if not s.name.startswith('.debug')],[('.drectve',40,0x100a00),('.text',368,0x60501020)])
+            check_pin(self,pin_key('candidate_sections','src/krusty2/overlay.cpp',0x4b6710),
+                      [(s.name,s.raw_size,s.characteristics) for s in candidate.sections if not s.name.startswith('.debug')])
             self.assertEqual([s.name for s in candidate.symbols if s.storage_class==2 and s.section_number==0],['?PixelFormatBytesPerPixel@@YAHH@Z'])
             self.assertEqual([s.name for s in candidate.symbols if s.storage_class==2 and s.section_number>0],[SYMBOL])
             # Ordinary sequenced locals are optimized back into the old fault order.
@@ -118,7 +121,8 @@ class OverlayRestoreTests(unittest.TestCase):
             ordinary.write_text(SOURCE.read_text().replace('const volatile OverlayRect* view','const OverlayRect* view'))
             old_path,old=compile_source(ordinary,'ordinary')
             old_result=compare(image,old,SYMBOL,0x4b6710,365,BINDINGS)
-            self.assertEqual((old_result['candidate_size'],old_result['strict_match']['matching_positions']),(350,58))
+            check_pin(self,pin_key('score','src/krusty2/overlay.cpp',0x4b6710)+'#ordinary',
+                      {'size':old_result['candidate_size'],'strict':old_result['strict_match']['matching_positions']})
             check_pin(self,PIN+'#ordinary',hashlib.sha256(signature(old,SYMBOL)[0]).hexdigest())
             self.assertEqual([(r[0],r[1],r[2]) for r in signature(old,SYMBOL)[2]],[(49,20,'?PixelFormatBytesPerPixel@@YAHH@Z'),(80,20,'?PixelFormatBytesPerPixel@@YAHH@Z'),(218,20,'?PixelFormatBytesPerPixel@@YAHH@Z')])
             canonical={unit:compile_source(ROOT/f'src/krusty2/{unit}.cpp',unit)[1] for unit in ('PCTexMap','Tgafile','TrackOverlay','overlay')}
@@ -171,7 +175,7 @@ class OverlayRestoreTests(unittest.TestCase):
             self.assertEqual(failed.returncode,7,failed.stdout+failed.stderr)
             self.assertIn('Invalid rect=1: retail AV 0:1, candidate AV 0:9',failed.stdout)
             self.assertNotIn('cases match',failed.stdout)
-            self.assertEqual(strict,17)
+            check_pin(self,'case_count:tests/test_overlay_restore_rect.py',strict)
             print(f'Overlay RestoreRect: {strict} strict helper/producer/caller checks; eight calls; '+result.stdout.strip())
 
 

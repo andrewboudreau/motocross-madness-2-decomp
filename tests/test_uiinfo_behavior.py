@@ -10,14 +10,15 @@ import unittest
 
 from mcm2tool.coff import CoffObject
 from mcm2tool.pe import PEImage
+from mcm2tool.pin_registry import check_pin, key as pin_key
 from mcm2tool.toolchain import find_child_ci, find_vc6_bin, infer_vc98_root
 from tools.match import compare
 from tools.unit_source import standalone_source
 
 ROOT = Path(__file__).resolve().parents[1]
 METHODS = {
-    '?ResetDefaults@TrackGameMode@@QAEXXZ': (0x522440, 427, 427, 383),
-    '?FindDataFile@TrackGameMode@@QAEHPBDPAD@Z': (0x5238f0, 355, 357, 190),
+    '?ResetDefaults@TrackGameMode@@QAEXXZ': (0x522440, 427),
+    '?FindDataFile@TrackGameMode@@QAEHPBDPAD@Z': (0x5238f0, 355),
 }
 DEPENDENCIES = {0x522720, 0x522780, 0x5227d0, 0x522e20, 0x522800,
                 0x522840, 0x522cb0, 0x522cd0, 0x5476f0, 0x534aaf,
@@ -36,7 +37,7 @@ class UiInfoBehaviorTests(unittest.TestCase):
         decoder = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_32)
         decoder.detail = True
         patches, seen = [], set()
-        for start, size, _, _ in METHODS.values():
+        for start, size in METHODS.values():
             body = image.bytes_at_va(start, size)
             reached, pending = {}, [start]
             while pending:
@@ -97,13 +98,13 @@ class UiInfoBehaviorTests(unittest.TestCase):
                     methods = {s.name for s in compiled.symbols
                                if s.storage_class == 2 and s.section_number > 0 and s.type == 0x20}
                     self.assertEqual(methods, set(METHODS))
-                    for symbol, (va, size, compiled_size, matching) in METHODS.items():
+                    for symbol, (va, size) in METHODS.items():
                         entry = compiled.find_symbol(symbol)
                         self.assertEqual(entry.extent_source, 'coff_function_aux')
-                        self.assertEqual(entry.function_size, compiled_size)
                         report = compare(image, compiled, symbol, va, size,
                                          ROOT / 'src/krusty2/uiinfo.bindings.json')
-                        self.assertEqual(report['strict_match']['matching_positions'], matching)
+                        check_pin(self, pin_key('score', 'src/krusty2/uiinfo.cpp', va),
+                                  {'size': entry.function_size, 'strict': report['strict_match']['matching_positions']})
             patch_file = output / 'calls.bin'
             patch_file.write_bytes(b''.join(patches))
             for index, stem in ((1, 'scripted'), (2, 'native_files')):

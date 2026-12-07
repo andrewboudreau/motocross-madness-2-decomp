@@ -11,7 +11,7 @@ import unittest
 
 from mcm2tool.coff import CoffObject
 from mcm2tool.pe import PEImage
-from mcm2tool.pin_registry import check_pin
+from mcm2tool.pin_registry import check_pin, key as pin_key
 from mcm2tool.rtti import parse_rtti
 from mcm2tool.toolchain import find_child_ci, find_vc6_bin, infer_vc98_root
 from tools.match import compare
@@ -168,11 +168,12 @@ class EditBoxDrawTests(unittest.TestCase):
             _,aggregate=compile_source(UNIT,'aggregate')
             self.assertEqual(signature(candidate,SYMBOL),signature(aggregate,SYMBOL))
             report=compare(image,candidate,SYMBOL,0x4738a0,973,BINDINGS)
-            self.assertEqual(report['candidate_size'],968);self.assertFalse(report['strict_exact'])
-            self.assertEqual(report['strict_match']['matching_positions'],76)
+            self.assertFalse(report['strict_exact'])
+            check_pin(self,pin_key('score','src/krusty2/gameui.cpp',0x4738a0),
+                      {'size':report['candidate_size'],'strict':report['strict_match']['matching_positions']})
             self.assertEqual({s.name for s in candidate.symbols if s.storage_class==2 and s.section_number>0 and s.type==32},{SYMBOL})
-            self.assertEqual([(s.name,s.raw_size) for s in candidate.sections if not s.name.startswith('.debug')],
-                             [('.drectve',82),('.text',976),('.bss',1)])
+            check_pin(self,pin_key('candidate_sections','src/krusty2/gameui.cpp',0x4738a0),
+                      [(s.name,s.raw_size) for s in candidate.sections if not s.name.startswith('.debug')])
             empty=candidate.find_symbol('??_C@_00A@?$AA@')
             self.assertEqual((empty.value,candidate.section(empty.section_number).name),(0,'.bss'))
             self.assertFalse(any(s.name.startswith(('.CRT','.data','.xdata')) for s in candidate.sections))

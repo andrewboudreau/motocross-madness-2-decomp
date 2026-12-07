@@ -3,6 +3,8 @@
   "groups": {
     "bitstring_read": {"how": "tests/test_bitstring_read.py complete_object(obj): every nondebug section with its flags, bytes and relocation targets; section and relocation counts and the sha256 of its JSON."},
     "bvh_vector": {"how": "tests/test_bvh_vector_connections.py object_fingerprint(obj): every nondebug section with its flags, bytes and relocation targets; section and relocation counts and the sha256 of its JSON.", "note": "291e16b5; canonical build-3jal2tv5 plus unchanged same-path sample object. Complete nondebug bytes/flags and all relocation destinations preserved under only four external names; separate aggregate old calls remain unchanged."},
+    "candidate_sections": {"how": "The nondebug sections of a near miss's validation object as its test lists them: [name, raw size] or [name, raw size, characteristics], in section order. The .text raw size follows the candidate's size. Item: source:0xVA of the retail function."},
+    "case_count": {"how": "How many cases one test module checks, counted as the module counts them: strict-exact comparisons, the targets.json or calibration rows it selects, or the near misses it preserves. A row that becomes exact or is added changes it. Item: the test module; #name names one of several counts in it. Covers: the module, the function manifests it reads and the sources it compiles."},
     "character_motion_blend": {"how": "tests/test_character_motion_blend.py test_eco_quadtree_connections.whole_object(obj) with FILENAMES of the module: every nondebug section with its flags, bytes and relocation targets, the FILENAMES __FILE__ literals by repository path; section and relocation counts and the sha256 of its JSON.", "note": "Published a81fb378 with accepted emitter composition; unpublished at private capture. Complete before/after proof retains all sections except two explicit InterpolatePose callee names, and rider call joins. The Motnctrl.cpp aggregate pin was re-taken when InterpolatePose moved to src/krusty2/Motnctrl.cpp: its section left and slot 7's three calls became external relocations, every other section unchanged. The CharacterMotionStart.cpp pin was re-taken when its method gained the frame-pointer pragma: only the method section changed. It was re-taken again when ApplyMotionAtPhase became strict exact: only the method section changed. The Motnctrl.cpp pin was re-taken again when PoseRotation became strict exact: only its section changed. The aggregate became the canonical unit src/krusty2/Motnctrl.cpp when LoadVue, slot 7 and its helpers moved in from samples/physics/motion/Motnctrl.cpp: the pin is now the whole unit object. The phase samplers ApplyMotionAtPhase, ApplyMotionBlendAtPhase and ApplyFourMotionBlendAtPhase moved in from samples/physics/motion/CharacterMotion{Start,Blend,FourPose}.cpp: the Motnctrl.cpp pin was re-taken (every moved section byte-identical to its sample object, nothing else changed) and the CharacterMotionStart.cpp pin was dropped. (The retired fixture also kept unchecked \"before\" values of earlier objects; git history holds them.)"},
     "chat_name_tag": {"how": "test_chat_name_tag_draw.object_view(obj, portable=True): every nondebug section (keyed by its public or COMDAT labels), its flags, bytes and relocation targets; TrackOverlay.cpp __FILE__ literals named by their repository path; section and relocation counts and the sha256 of the compact JSON.", "note": "Complete TrackOverlay.cpp object after the TrackOverlay near misses (DrawStandings, DrawRacers, IntersectLineCircle, DrawTrackOutline, CollectRacers, DrawNameTag) moved into it in retail order; TrackOverlay.cpp literals named by path."},
     "clipper_global": {"how": "tests/test_clipper_global_connections.py view(obj, (ROOT,)): every nondebug section with its flags, bytes and relocation targets, known source paths by repository path; section and relocation counts and the sha256 of its JSON.", "note": "Provenance and the renames: tests/fixtures/clipper_global_objects.json. The module also checks that the pinned sections and relocations sum to its recorded totals."},
@@ -22,6 +24,7 @@
     "garage_material": {"how": "tests/test_garage_material_connections.py pin(material_object(obj)): every nondebug section with its flags, bytes and relocation targets, the enumerated caller paths' __FILE__ literals by repository path; section and relocation counts and the sha256 of its JSON.", "note": "Provenance and renames: tests/fixtures/garage_material_objects.json."},
     "gearbox": {"how": "One near-miss function, pin_registry.near_miss: tools.match.compare()'s candidate size and strict matching positions, and test_vehicle_gearbox_connections.fingerprint(obj, symbol): the body and its relocation targets, compiler-local labels by section identity, __FILE__ literals of the module's SOURCES by repository path. Item: source:0xVA.", "note": "Cases: tests/fixtures/vehicle_gearbox_partials.json (its baseline records the provenance)."},
     "inline_shock": {"how": "test_inline_shock_axis.fingerprint(obj, ROOT, renames): every nondebug section, flags, bytes and relocation targets; Bike.cpp and Shock.cpp __FILE__ literals named by their repository path; section and relocation counts and the sha256 of the JSON.", "note": "10b30382; complete same-path pre-change objects; one Bike UpdateAxis rename and two UpdateAxis GetPositionIn sites. No function bytes, constants, initializers, storage or other destinations changed."},
+    "inventory": {"how": "Relocation sites inside our compiled near-miss functions, as the test lists them: one function's offsets of its relocations to a named target, or a unit's rows of [source, function, target, offset within the function, relocation type]. Item: source:0xVA for one function, source for a unit."},
     "krustybike_collision_overlay": {"how": "tests/test_krustybike_collision_overlay.py view(obj, (ROOT,)): every nondebug section with its flags, bytes and relocation targets, the pinned sources' __FILE__ literals by repository path; section and relocation counts and the sha256 of its JSON.", "note": "Provenance and renames: tests/fixtures/krustybike_collision_overlay_objects.json."},
     "multi_state_draw": {"how": "tests/test_multi_state_draw.py: the sha256 of UIMultiState::Draw's raw bytes (signature(obj, SYMBOL)[0]). Item #candidate: its validation unit (gameui_unit.write_candidate, sliced from gameui.cpp).", "note": "The unit object itself is pinned as edit_box_draw:src/krusty2/gameui.cpp."},
     "overlay_restore_rect": {"how": "tests/test_overlay_restore_rect.py: the sha256 of RestoreRect's raw bytes (signature(obj, SYMBOL)[0]). Items: #candidate, compiled from its standalone validation unit; #ordinary, the same unit with the volatile view made ordinary."},
@@ -68,6 +71,41 @@
       "covers": ["src/krusty2/BoundingBoxTreeQuery.cpp"],
       "tests": ["tests/test_bvh_vector_connections.py"],
       "value": {"sections": 64, "relocations": 929, "sha256": "4b954be47a161e89d113253aa7179a136fd92965b51ca244013a277f9f9c57f8"}
+    },
+    "candidate_sections:src/krusty2/gameui.cpp:0x4738a0": {
+      "covers": ["src/krusty2/gameui.cpp"],
+      "tests": ["tests/test_edit_box_draw.py"],
+      "value": [[".drectve", 82], [".text", 976], [".bss", 1]]
+    },
+    "candidate_sections:src/krusty2/gameui.cpp:0x474150": {
+      "covers": ["src/krusty2/gameui.cpp"],
+      "tests": ["tests/test_edit_box_on_char.py"],
+      "value": [[".drectve", 82], [".text", 1056]]
+    },
+    "candidate_sections:src/krusty2/overlay.cpp:0x4b6710": {
+      "covers": ["src/krusty2/overlay.cpp"],
+      "tests": ["tests/test_overlay_restore_rect.py"],
+      "value": [[".drectve", 40, 1051136], [".text", 368, 1615859744]]
+    },
+    "case_count:tests/test_chat_name_tag_draw.py": {
+      "covers": ["src/krusty2/TrackOverlay.cpp", "tests/test_chat_name_tag_draw.py", "tools/run_calibration.py"],
+      "tests": ["tests/test_chat_name_tag_draw.py"],
+      "value": 102
+    },
+    "case_count:tests/test_multi_state_draw.py": {
+      "covers": ["src/krusty2/BackgroundImage.cpp", "src/krusty2/PCTexMap.cpp", "src/krusty2/gameui.cpp", "tests/test_multi_state_draw.py"],
+      "tests": ["tests/test_multi_state_draw.py"],
+      "value": 37
+    },
+    "case_count:tests/test_overlay_restore_rect.py": {
+      "covers": ["src/krusty2/PCTexMap.cpp", "src/krusty2/Tgafile.cpp", "src/krusty2/TrackOverlay.cpp", "src/krusty2/overlay.cpp", "tests/test_overlay_restore_rect.py"],
+      "tests": ["tests/test_overlay_restore_rect.py"],
+      "value": 17
+    },
+    "case_count:tests/test_stats_standings_draw.py": {
+      "covers": ["src/krusty2/PCTexMap.cpp", "src/krusty2/Tgafile.cpp", "src/krusty2/Track.cpp", "src/krusty2/TrackOverlay.cpp", "src/krusty2/bikerace.cpp", "src/krusty2/overlay.cpp", "src/krusty2/trkgame.cpp", "tests/test_stats_standings_draw.py"],
+      "tests": ["tests/test_stats_standings_draw.py"],
+      "value": 30
     },
     "character_motion_blend:src/krusty2/Bike.cpp": {
       "covers": ["src/krusty2/Bike.cpp"],
@@ -459,6 +497,11 @@
       "tests": ["tests/test_inline_shock_axis.py"],
       "value": {"sections": 56, "relocations": 219, "sha256": "80bd10e04d9f994b070a409c22770bd9a8f4b89f4d08f3cdc44256f9ac2e4dee"},
       "note": "computed with the RENAMES of test_inline_shock_axis"
+    },
+    "inventory:src/krusty2/TrackOverlay.cpp:0x519a20": {
+      "covers": ["src/krusty2/TrackOverlay.cpp"],
+      "tests": ["tests/test_stats_standings_draw.py"],
+      "value": [172, 220]
     },
     "krustybike_collision_overlay:src/krusty2/KrustyBike.cpp": {
       "covers": ["src/krusty2/KrustyBike.cpp"],
@@ -905,6 +948,11 @@
       "tests": ["tests/test_scene_motion_connections.py"],
       "value": {"sections": 338, "relocations": 1769, "sha256": "4527727523da14747a226c0a3e296184b16f5abdbe87dcc99f7d68a4399eead0"}
     },
+    "score:src/krusty2/BackgroundImage.cpp:0x4049d0": {
+      "covers": ["src/krusty2/BackgroundImage.cpp"],
+      "tests": ["tests/test_background_dc_behavior.py"],
+      "value": {"size": 678, "strict": 115}
+    },
     "score:src/krusty2/CacheTexture.cpp:0x5102d0": {
       "covers": ["src/krusty2/CacheTexture.cpp"],
       "tests": ["tests/test_cache_texture_mips_behavior.py"],
@@ -914,6 +962,11 @@
       "covers": ["src/krusty2/GUIManager.cpp"],
       "tests": ["tests/test_gui_screen_texture_behavior.py"],
       "value": {"size": 888, "strict": 284}
+    },
+    "score:src/krusty2/GUIManager.cpp:0x488120": {
+      "covers": ["src/krusty2/GUIManager.cpp"],
+      "tests": ["tests/test_gui_pointer_helpers.py"],
+      "value": {"size": 52, "strict": 46}
     },
     "score:src/krusty2/PCTexMap.cpp:0x4c69c0": {
       "covers": ["src/krusty2/PCTexMap.cpp"],
@@ -950,10 +1003,60 @@
       "tests": ["tests/test_texture_channel_difference_behavior.py"],
       "value": {"size": 629, "strict": 561}
     },
+    "score:src/krusty2/TrackOverlay.cpp:0x519a20": {
+      "covers": ["src/krusty2/TrackOverlay.cpp"],
+      "tests": ["tests/test_stats_standings_draw.py"],
+      "value": {"size": 1004, "strict": 605}
+    },
+    "score:src/krusty2/gameui.cpp:0x4734c0": {
+      "covers": ["src/krusty2/gameui.cpp"],
+      "tests": ["tests/test_control_hit_test_behavior.py"],
+      "value": {"size": 328, "strict": 256}
+    },
+    "score:src/krusty2/gameui.cpp:0x4738a0": {
+      "covers": ["src/krusty2/gameui.cpp"],
+      "tests": ["tests/test_edit_box_draw.py"],
+      "value": {"size": 968, "strict": 76}
+    },
+    "score:src/krusty2/gameui.cpp:0x474150": {
+      "covers": ["src/krusty2/gameui.cpp"],
+      "tests": ["tests/test_edit_box_on_char.py"],
+      "value": {"size": 1044, "strict": 1018}
+    },
+    "score:src/krusty2/gameui.cpp:0x477e90": {
+      "covers": ["src/krusty2/gameui.cpp"],
+      "tests": ["tests/test_list_box_button_down_behavior.py"],
+      "value": {"size": 342, "strict": 320}
+    },
+    "score:src/krusty2/gameui.cpp:0x478e10": {
+      "covers": ["src/krusty2/gameui.cpp"],
+      "tests": ["tests/test_control_hit_test_behavior.py"],
+      "value": {"size": 303, "strict": 231}
+    },
     "score:src/krusty2/gameui.cpp:0x47b490": {
       "covers": ["src/krusty2/gameui.cpp"],
       "tests": ["tests/test_texture_has_color_behavior.py"],
       "value": {"size": 220, "strict": 119}
+    },
+    "score:src/krusty2/overlay.cpp:0x4b6710": {
+      "covers": ["src/krusty2/overlay.cpp"],
+      "tests": ["tests/test_overlay_restore_rect.py", "tests/test_stats_standings_draw.py"],
+      "value": {"size": 365, "strict": 105}
+    },
+    "score:src/krusty2/overlay.cpp:0x4b6710#ordinary": {
+      "covers": ["src/krusty2/overlay.cpp"],
+      "tests": ["tests/test_overlay_restore_rect.py"],
+      "value": {"size": 350, "strict": 58}
+    },
+    "score:src/krusty2/uiinfo.cpp:0x522440": {
+      "covers": ["src/krusty2/uiinfo.cpp"],
+      "tests": ["tests/test_uiinfo_behavior.py"],
+      "value": {"size": 427, "strict": 383}
+    },
+    "score:src/krusty2/uiinfo.cpp:0x5238f0": {
+      "covers": ["src/krusty2/uiinfo.cpp"],
+      "tests": ["tests/test_uiinfo_behavior.py"],
+      "value": {"size": 357, "strict": 190}
     },
     "serial_address:src/krusty2/SerialAddress.cpp": {
       "covers": ["src/krusty2/SerialAddress.cpp"],

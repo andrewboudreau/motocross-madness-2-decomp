@@ -179,7 +179,7 @@ class MultiStateDrawTests(unittest.TestCase):
             result=subprocess.run([str(executable),str(image_path)],cwd=ROOT,capture_output=True,text=True,timeout=240)
             self.assertEqual(result.returncode,0,result.stdout+result.stderr)
             self.assertIn('MultiStateDraw: 16181 actual-helper scenarios match; reached 35 callback sites',result.stdout)
-            self.assertEqual(strict,37)
+            check_pin(self,'case_count:tests/test_multi_state_draw.py',strict)
             print(f'MultiStateDraw: {strict} strict;733 sections/3914 relocations; '+result.stdout.strip())
 
 

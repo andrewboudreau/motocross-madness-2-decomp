@@ -8,6 +8,7 @@ import tempfile
 import unittest
 from mcm2tool.coff import CoffObject
 from mcm2tool.pe import PEImage
+from mcm2tool.pin_registry import check_pin, key as pin_key
 from mcm2tool.toolchain import find_child_ci, find_vc6_bin, infer_vc98_root, sha256_file
 from tools.match import compare
 from tools.unit_source import standalone_source
@@ -62,9 +63,10 @@ class BackgroundDcBehaviorTests(unittest.TestCase):
             unit_file=output/'getdc.cpp';unit_file.write_text(standalone_source(ROOT/CANONICAL,['BackgroundImage::GetDc'],PRELUDE),encoding='latin1')
             candidate_path,candidate=compile_source(unit_file,'candidate')
             fixture_path,_=compile_source(ROOT/'tests/fixtures/background_dc_compare.cpp','fixture',True)
-            self.assertEqual(candidate.symbol_extent(candidate.find_symbol(SYMBOL))[1],678)
             report=compare(image,candidate,SYMBOL,0x4049d0,678,ROOT/'src/krusty2/BackgroundImage.bindings.json')
-            self.assertFalse(report['strict_exact']);self.assertEqual(report['strict_match']['matching_positions'],115)
+            self.assertFalse(report['strict_exact'])
+            check_pin(self,pin_key('score',CANONICAL,0x4049d0),
+                      {'size':candidate.symbol_extent(candidate.find_symbol(SYMBOL))[1],'strict':report['strict_match']['matching_positions']})
             self.assertEqual({s.name for s in candidate.symbols if s.storage_class==2 and s.section_number>0 and s.type==0x20},{SYMBOL})
             self.assertEqual({s.name for s in candidate.symbols if s.storage_class==2 and s.section_number==0},{s for s,_,_ in HELPERS})
             self.assertEqual({s.name for s in candidate.symbols if s.storage_class==2 and s.section_number>0},{SYMBOL,*GLOBALS})

@@ -8,6 +8,7 @@ import tempfile
 import unittest
 from mcm2tool.coff import CoffObject
 from mcm2tool.pe import PEImage
+from mcm2tool.pin_registry import check_pin, key as pin_key
 from mcm2tool.rtti import parse_rtti
 from mcm2tool.toolchain import find_child_ci, find_vc6_bin, infer_vc98_root, sha256_file
 from tools.match import compare
@@ -67,10 +68,11 @@ class ListBoxButtonDownBehaviorTests(unittest.TestCase):
             def fingerprint(obj,symbol):
                 s=obj.find_symbol(symbol);body,size,relocations=obj.symbol_extent(s)
                 return body,size,[(r.virtual_address-s.value,r.type,obj.symbol_by_index[r.symbol_index].name) for r in relocations]
-            self.assertEqual(candidate.symbol_extent(candidate.find_symbol(SYMBOL))[1],342)
             self.assertEqual(fingerprint(candidate,SYMBOL),fingerprint(aggregate,SYMBOL))
             report=compare(image,candidate,SYMBOL,0x477e90,342,BINDINGS)
-            self.assertFalse(report['strict_exact']);self.assertEqual(report['strict_match']['matching_positions'],320)
+            self.assertFalse(report['strict_exact'])
+            check_pin(self,pin_key('score','src/krusty2/gameui.cpp',0x477e90),
+                      {'size':candidate.symbol_extent(candidate.find_symbol(SYMBOL))[1],'strict':report['strict_match']['matching_positions']})
             self.assertEqual({s.name for s in candidate.symbols if s.storage_class==2 and s.section_number>0 and s.type==0x20},{SYMBOL})
             self.assertEqual({s.name for s in candidate.symbols if s.storage_class==2 and s.section_number==0},
                 {'?GetRowHeight@UIListBox@@QAEHH@Z','?SelectRow@UIListBox@@QAEHH@Z','?ButtonDown@UIControl@@UAEHHH@Z','__imp__PtInRect@12'})

@@ -10,7 +10,7 @@ import tempfile
 import unittest
 from mcm2tool.coff import CoffObject
 from mcm2tool.pe import PEImage
-from mcm2tool.pin_registry import check_pin
+from mcm2tool.pin_registry import check_pin, key as pin_key
 from mcm2tool.rtti import parse_rtti
 from mcm2tool.toolchain import find_child_ci, find_vc6_bin, infer_vc98_root, sha256_file
 from tools.match import compare
@@ -157,13 +157,16 @@ class EditBoxOnCharBehaviorTests(unittest.TestCase):
             check_pin(self,'edit_box_on_char:src/krusty2/gameui.cpp',{'sections':len(view),'relocations':sum(len(row[-1]) for row in view),
                       'sha256':hashlib.sha256(json.dumps(view,separators=(',',':')).encode()).hexdigest()})
             entry=candidate.find_symbol(SYMBOL)
-            self.assertEqual((entry.function_size,entry.extent_source),(1044,'coff_function_aux'))
+            self.assertEqual(entry.extent_source,'coff_function_aux')
             report=compare(image,candidate,SYMBOL,0x474150,1044,BINDINGS)
-            self.assertFalse(report['strict_exact']);self.assertEqual(report['strict_match']['matching_positions'],1018)
+            self.assertFalse(report['strict_exact'])
+            check_pin(self,pin_key('score','src/krusty2/gameui.cpp',0x474150),
+                      {'size':entry.function_size,'strict':report['strict_match']['matching_positions']})
             self.assertEqual({s.name for s in candidate.symbols if s.storage_class==2 and s.section_number>0 and s.type==32},{SYMBOL})
             self.assertEqual({s.name for s in candidate.symbols if s.storage_class==2 and s.section_number==0},
                 {'?OnChar@UIControl@@UAEHH@Z','?GetName@UIControl@@QAEPADXZ','?FilterCharacter@UIEditBox@@QAEDD@Z','?SetVolume@Sound@@QAEHJH@Z','?PlayWithOptions@Sound@@QAEHHKH@Z','_memmove','__imp__CharPrevA@8','__imp__IsDBCSLeadByte@4','__imp__SelectObject@8','__imp__GetTextExtentPoint32A@16'})
-            self.assertEqual([(s.name,s.raw_size) for s in candidate.sections if not s.name.startswith('.debug')],[('.drectve',82),('.text',1056)])
+            check_pin(self,pin_key('candidate_sections','src/krusty2/gameui.cpp',0x474150),
+                      [(s.name,s.raw_size) for s in candidate.sections if not s.name.startswith('.debug')])
             self.assertFalse(any(s.name.startswith(('.CRT','.data','.bss','.xdata')) for s in candidate.sections))
             table=aggregate.find_symbol('??_7UIEditBox@@6B@')
             routes={r.virtual_address-table.value:aggregate.symbol_by_index[r.symbol_index].name for r in aggregate.relocations if r.section_number==table.section_number}
