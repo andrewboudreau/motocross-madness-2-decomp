@@ -3,43 +3,15 @@
   "renames": {
     "?FindLightOfType@LightManager@@QAEPAVEcoLightEmitterView@@H@Z": "?FindLightOfType@LightManager@@QAEPAVLightEmitter@@H@Z"
   },
-  "objects": {
-    "src/reconstructed/EcoSystem.cpp": {
-      "sections": 208,
-      "relocations": 1149,
-      "sha256": "4578dc72b5462b66659b325c6ee7473a14f184a75a6e6ebfe3f1545d3b5c3940"
-    },
-    "src/reconstructed/LightEmitter.cpp": {
-      "sections": 65,
-      "relocations": 366,
-      "sha256": "21e71b8584c62811f43b0b31d40048a5735d69e58278ec0a5f2c6c210e4200d8"
-    },
-    "src/reconstructed/SceneManager.cpp": {
-      "sections": 338,
-      "relocations": 1769,
-      "sha256": "eb0d658342ba8fd4937aa907277e92c5bdab78924664d62336ab343f2bed3386"
-    },
-    "src/reconstructed/KrustyUI.cpp": {
-      "sections": 317,
-      "relocations": 1847,
-      "sha256": "9e849c20134b5e7f7cb5722fbd2a4242b6e3512c730a5a03566799511a42bf33"
-    },
-    "src/reconstructed/QuarryStuntEvent.cpp": {
-      "sections": 145,
-      "relocations": 923,
-      "sha256": "6d841f82a227fcff68a10c46bf7191304652242ad1daeb66a3a88ca5ae9bcdd2"
-    },
-    "src/reconstructed/ArcadeObject.cpp": {
-      "sections": 32,
-      "relocations": 127,
-      "sha256": "06a99f4005db2888caf76ea6b7765d58d30a60c45de7146cbd4a967bb9f238f9"
-    },
-    "src/reconstructed/D3DIMSoultreeModifier.cpp": {
-      "sections": 23,
-      "relocations": 75,
-      "sha256": "3d3614bdad7f7c924450165a51a79093713d327eeef9396063851e4bfdccb3d4"
-    }
-  },
+  "objects": [
+    "src/reconstructed/EcoSystem.cpp",
+    "src/reconstructed/LightEmitter.cpp",
+    "src/reconstructed/SceneManager.cpp",
+    "src/reconstructed/KrustyUI.cpp",
+    "src/reconstructed/QuarryStuntEvent.cpp",
+    "src/reconstructed/ArcadeObject.cpp",
+    "src/reconstructed/D3DIMSoultreeModifier.cpp"
+  ],
   "strict_cases": [
     {
       "source": "src/reconstructed/LightEmitter.cpp",

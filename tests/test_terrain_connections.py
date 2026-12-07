@@ -13,6 +13,7 @@ import unittest
 
 from mcm2tool.coff import CoffObject
 from mcm2tool.pe import PEImage
+from mcm2tool.pin_registry import check_pin, key as pin_key
 from tools.match import compare
 from tools.run_calibration import CASES
 
@@ -39,6 +40,8 @@ PROVIDERS = (
 # Preserve the existing incomplete functions too. Their COFF bodies plus named
 # relocation records are hashed because QueryGround still has unbound helpers.
 # This is deliberately not a successful retail comparison of either function.
+# Rows: (symbol, retail VA); each extent and hash is pinned in tests/pins.json as
+# terrain_connections:src/krusty2/broadphase/Terrain.cpp:0xVA.
 PARTIAL = (
     # Canonical ColorMapper, GridBaseBlock and shared-texture node calls.
     # Complete section bytes and relocation destinations are preserved;
@@ -90,7 +93,7 @@ PARTIAL = (
     # QueryGround's if/else flat branches and TerrainLengthSq renumber the EH
     # label once more ($L9373 -> $L9376); the body bytes and the other 64
     # relocation records are identical.
-    ('?Load@Terrain@@', 2117, '00eccd2ee035e3b702f9fd758d9570a1aebc78e6e40b01d90966bb8dfe055be8'),
+    ('?Load@Terrain@@', 0x5059d0),
     # Intentional cell-conversion repair, verified at the actual first-cell
     # boundary in test_terrain_cell_conversion; full interpolation remains partial.
     # The sampler, dot and triangle provider names are now canonical, with
@@ -111,7 +114,7 @@ PARTIAL = (
     # *normal = face;`) and TerrainNormalize's |v|^2 through an inline
     # TerrainLengthSq with a named result, which give retail's cross-jumps,
     # copy registers and inline budget: 3063 -> 2963 bytes (strict 2934).
-    ('QueryGround', 2963, 'd14b7ee3c241f13bdca387f543a6cadb34bce748c6cc4317ae4a084dc914b6bb'),
+    ('QueryGround', 0x507c10),
 )
 
 
@@ -226,9 +229,8 @@ class TerrainConnectionsTests(unittest.TestCase):
             # bytes, while joining only the three evidenced stream calls.
             entry = provider.find_symbol('?Load@Terrain@@')
             body, size, relocations = provider.symbol_extent(entry)
-            self.assertEqual(size, 2117)
-            self.assertEqual(hashlib.sha256(body).hexdigest(),
-                             'f3030667d51c69b26e4c62732b2f44b8ec88dc4170252f9e8b4adaca72ef4ac2')
+            check_pin(self, pin_key('terrain_connections', SOURCES[3], 0x5059d0) + '#raw',
+                      {'size': size, 'sha256': hashlib.sha256(body).hexdigest()})
             stream_calls = {'?Read@FileStream@@QAEHPAXHH@Z': (0x461640, 14),
                             '?Seek@FileStream@@QAEHHHH@Z': (0x461340, 3),
                             '?Tell@FileStream@@QAEHXZ': (0x461600, 1)}
@@ -266,14 +268,14 @@ class TerrainConnectionsTests(unittest.TestCase):
                                    and i.operands[0].type == capstone.x86.X86_OP_IMM)
             for va, count in stream_calls.values():
                 self.assertEqual(retail_calls[va], count)
-            for symbol, expected_size, digest in PARTIAL:
+            for symbol, va in PARTIAL:
                 entry = provider.find_symbol(symbol)
                 body, size, relocations = provider.symbol_extent(entry)
-                self.assertEqual(size, expected_size)
                 records = [(r.virtual_address - entry.value, r.type,
                             literal_name(provider, provider.symbol_by_index[r.symbol_index]))
                            for r in relocations]
-                self.assertEqual(hashlib.sha256(body + json.dumps(records).encode()).hexdigest(), digest)
+                check_pin(self, pin_key('terrain_connections', SOURCES[3], va),
+                          {'size': size, 'sha256': hashlib.sha256(body + json.dumps(records).encode()).hexdigest()})
 
 
 if __name__ == '__main__':

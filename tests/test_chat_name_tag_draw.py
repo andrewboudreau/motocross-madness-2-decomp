@@ -17,6 +17,7 @@ import unittest
 from mcm2tool.coff import CoffObject
 from mcm2tool.coff_archive import get_archive_member
 from mcm2tool.pe import PEImage
+from mcm2tool.pin_registry import check_pin
 from mcm2tool.rtti import parse_rtti
 from mcm2tool.toolchain import find_child_ci, find_vc6_bin, infer_vc98_root
 from tools.match import compare
@@ -188,10 +189,10 @@ class ChatNameTagTests(unittest.TestCase):
             _,canonical = compile_source(CANONICAL,'canonical')
             result=compare(image,candidate,SYMBOL,0x51e3f0,974,CANONICAL.with_suffix('.bindings.json'))
             self.assertEqual((result['candidate_size'],result['strict_match']['matching_positions'],result['strict_exact']),(974,974,True))
-            pin=json.loads((ROOT/'tests/fixtures/chat_name_tag_objects.json').read_text())
-            view=object_view(canonical,portable=True);record=pin['canonical']
-            self.assertEqual((len(view),sum(len(r[3]) for r in view)),(record['sections'],record['relocations']))
-            self.assertEqual(hashlib.sha256(json.dumps(view,separators=(',',':')).encode()).hexdigest(),record['sha256'])
+            view=object_view(canonical,portable=True)
+            check_pin(self,'chat_name_tag:src/reconstructed/TrackOverlay.cpp',
+                      {'sections':len(view),'relocations':sum(len(r[3]) for r in view),
+                       'sha256':hashlib.sha256(json.dumps(view,separators=(',',':')).encode()).hexdigest()})
             self.assertEqual(signature(candidate,SYMBOL),signature(canonical,SYMBOL))
             flag=canonical.find_symbol(FLAG);self.assertEqual((flag.storage_class,flag.value),(2,0x40))
             flags=canonical.section(flag.section_number)

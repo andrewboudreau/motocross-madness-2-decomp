@@ -3,17 +3,5 @@
   "renames": {
     "?ReplaceMaterialTexture@DialogSoultreeObjectView@@QAEXHPBDPAPAVTextureMapManager@@@Z": "?ReplaceMaterialTexture@D3DIMSoultreeObject@@QAEHHPBDPAUTextureContext@@@Z",
     "?ReplaceMaterialTexture@UnknownProCircuitSkinned@@QAEXHPBDPAPAVTextureMapManager@@@Z": "?ReplaceMaterialTexture@D3DIMSoultreeObject@@QAEHHPBDPAUTextureContext@@@Z"
-  },
-  "objects": {
-    "src/reconstructed/DlgProcs.cpp": {
-      "sections": 557,
-      "relocations": 4155,
-      "sha256": "a48dd61f168f8f23be3e72e69d8d6a0fd36d650d847a507d57f90c2a806d2b46"
-    },
-    "src/reconstructed/ProCircuitProcs.cpp": {
-      "sections": 365,
-      "relocations": 2327,
-      "sha256": "07a4d8317933c160a75bbfcf1f501eb0b0a968f8e3a00345ba20efaa9d0df85a"
-    }
   }
 }

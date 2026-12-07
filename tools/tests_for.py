@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""List the test modules a change can affect, fixture pins included.
+"""List the test modules a change can affect, pins included.
 
 usage:
   PYTHONPATH=. python tools/tests_for.py [PATH ...]     # default: git diff --name-only HEAD + untracked
@@ -10,13 +10,15 @@ A test module (tests/test_*.py) is selected when its text names an affected
 file: a changed file, or a C/C++ file under src/, samples/ or tests/fixtures/
 whose include closure (mcm2tool/include_graph.py, with the game build's /I
 directories) reaches a changed file. A file is named by its file name, in any
-directory and any letter case. A plain grep misses two indirections, which are
+directory and any letter case. A plain grep misses some indirections, which are
 followed too:
 
-- tests/fixtures: a fixture that names an affected file (an object-digest pin
-  keyed by source path, a partials list) or a fixture source that includes a
-  change selects every test that names the fixture (also through a
-  `fixtures/prefix_{...}` template);
+- tests/pins.json: a pin whose covered sources are affected selects the tests
+  its entry lists, and a change to tests/pins.json itself selects the tests of
+  the keys it changes against HEAD (every key without git);
+- tests/fixtures: a fixture that names an affected file (a partials list, a
+  case table) or a fixture source that includes a change selects every test
+  that names the fixture (also through a `fixtures/prefix_{...}` template);
 - helper modules in tests/ (gameui_unit.py, ...) select the tests that import
   them, and tools/emu_cases/*.py select tests/test_emu_diff.py (`--why` names
   the cases, which tools/emu_diff.py can run one by one).
@@ -26,7 +28,8 @@ others are imported for their compile helpers) is selected too. A changed
 Python module selects the tests that import it (as tools.x, from tools import
 x, or bare x), directly or through other modules of tests/, tools/ and
 mcm2tool/. With --regex the pattern is searched in the same texts instead of
-the affected file names: a grep over the tests, plus the indirections.
+the affected file names: a grep over the tests, plus the indirections (each
+tests/pins.json entry is searched with its key).
 """
 from __future__ import annotations
 
@@ -46,6 +49,7 @@ from mcm2tool.include_graph import IncludeGraph, is_source, reaching, tree_files
 SOURCE_ROOTS = ('src', 'samples', 'tests/fixtures')
 DEFAULT_INCLUDES = ('src/krusty2', 'src/reconstructed')
 EMU_TEST = 'tests/test_emu_diff.py'
+REGISTRY = 'tests/pins.json'
 # A run of file-name characters; a path's components are separate runs.
 NAME_RUN = re.compile(r'[A-Za-z0-9_$.\-]+')
 TEMPLATE = re.compile(r'fixtures/([\w.-]*)\{')
@@ -60,6 +64,36 @@ def git_changes(root: Path = ROOT) -> list[str]:
                               text=True, encoding='utf-8').stdout.split('\n')
     names = run('diff', '--name-only', '--no-renames', 'HEAD') + run('ls-files', '--others', '--exclude-standard')
     return sorted({n for n in names if n})
+
+
+def registry_pins(root: Path, text: str | None = None) -> dict:
+    """The pins of tests/pins.json at `root`, or of the registry `text`; {} without one."""
+    try:
+        if text is None:
+            text = (root / REGISTRY).read_text(encoding='utf-8')
+        pins = json.loads(text).get('pins', {})
+    except (OSError, ValueError, AttributeError):
+        return {}
+    return pins if isinstance(pins, dict) else {}
+
+
+def changed_pins(root: Path, before: str | None = None) -> dict[str, list[str]]:
+    """{key: its tests in either version} for the keys whose tests/pins.json entry differs from
+    `before` (default: the registry at HEAD; every key when git cannot show it)."""
+    if before is None:
+        try:
+            before = subprocess.run(['git', 'show', f'HEAD:{REGISTRY}'], cwd=root, check=True,
+                                    capture_output=True).stdout.decode('utf-8')
+        except (OSError, subprocess.CalledProcessError):
+            before = ''
+    now, then = registry_pins(root), registry_pins(root, before)
+    out = {}
+    for key in sorted(set(now) | set(then)):
+        if now.get(key) != then.get(key):
+            tests = [t for entry in (now.get(key), then.get(key)) if isinstance(entry, dict)
+                     for t in entry.get('tests', [])]
+            out[key] = sorted(set(tests))
+    return out
 
 
 def include_dirs(root: Path) -> list[str]:
@@ -116,6 +150,7 @@ class Texts:
     def __init__(self, root: Path):
         tests = root / 'tests'
         self.tests = [Text(p, root) for p in sorted(tests.glob('test_*.py'))]
+        self.paths = {t.path for t in self.tests}
         self.helpers = [Text(p, root) for p in sorted(tests.glob('*.py'))
                         if not p.name.startswith('test_') and p.name != 'conftest.py']
         self.fixtures = [Text(p, root) for p in sorted((tests / 'fixtures').rglob('*')) if p.is_file()]
@@ -216,6 +251,14 @@ def affected_files(changed: list[str], root: Path = ROOT) -> dict[str, frozenset
     return via
 
 
+def add_reason(reasons: dict[str, list[str]], texts: Texts, test: str, why: str) -> None:
+    """Add `why` for `test` if it is a test module of the tree."""
+    if test in texts.paths:
+        bucket = reasons.setdefault(test, [])
+        if why not in bucket:
+            bucket.append(why)
+
+
 def tests_for_paths(changed: list[str], root: Path = ROOT) -> dict[str, list[str]]:
     """{test module: [reasons]} for repository-relative changed paths."""
     changed = sorted({Path(c).as_posix() for c in changed})
@@ -223,7 +266,8 @@ def tests_for_paths(changed: list[str], root: Path = ROOT) -> dict[str, list[str
     via = affected_files(changed, root)
     by_name: dict[str, list[str]] = {}
     for path in sorted(via):
-        by_name.setdefault(Path(path).name.lower(), []).append(path)
+        if path != REGISTRY:            # selected by the keys it changes, below
+            by_name.setdefault(Path(path).name.lower(), []).append(path)
 
     def matcher(t: Text):
         return [path for name in sorted(t.names & by_name.keys()) for path in by_name[name]]
@@ -236,6 +280,16 @@ def tests_for_paths(changed: list[str], root: Path = ROOT) -> dict[str, list[str
         return '; '.join(parts) + (f' and {len(hits) - 3} more' if len(hits) > 3 else '')
 
     reasons = select(texts, matcher, describe)
+    affected = {path.lower(): path for path in via}
+    for key, entry in sorted(registry_pins(root).items()):
+        hits = [affected[c.lower()] for c in entry.get('covers', []) if c.lower() in affected]
+        if hits:
+            for test in entry.get('tests', []):
+                add_reason(reasons, texts, test, f'pin {key} covers {describe(hits)}')
+    if REGISTRY in changed:
+        for key, tests in changed_pins(root).items():
+            for test in tests:
+                add_reason(reasons, texts, test, f'{REGISTRY} changes pin {key}')
     for path in changed:
         if path.endswith('.py'):
             for test in texts.importers(path):
@@ -252,8 +306,14 @@ def tests_for_paths(changed: list[str], root: Path = ROOT) -> dict[str, list[str
 
 def tests_for_regex(regex: str, root: Path = ROOT) -> dict[str, list[str]]:
     pattern = re.compile(regex)
-    return dict(sorted(select(Texts(root), lambda t: pattern.search(t.text),
-                              lambda m: repr(m.group(0))).items()))
+    texts = Texts(root)
+    reasons = select(texts, lambda t: pattern.search(t.text), lambda m: repr(m.group(0)))
+    for key, entry in sorted(registry_pins(root).items()):
+        found = pattern.search(key + ' ' + json.dumps(entry, ensure_ascii=False))
+        if found:
+            for test in entry.get('tests', []):
+                add_reason(reasons, texts, test, f'pin {key} in {REGISTRY} matches {found.group(0)!r}')
+    return dict(sorted(with_importers(texts, reasons).items()))
 
 
 def main(argv=None) -> int:

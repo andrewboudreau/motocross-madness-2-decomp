@@ -11,6 +11,7 @@ import unittest
 from unittest.mock import patch
 from mcm2tool.coff import CoffObject
 from mcm2tool.pe import PEImage
+from mcm2tool.pin_registry import check_pin
 from mcm2tool.toolchain import find_child_ci, find_vc6_bin, infer_vc98_root
 from tools.build_game import ROOT as TOOL_ROOT
 from tools.match import compare
@@ -96,8 +97,7 @@ class TerrainQualityStateTests(unittest.TestCase):
                 return objects[label]
             state = compile_source(STATE, 'state')
             terrain = compile_source(TERRAIN, 'terrain')
-            recorded = json.loads((ROOT/'tests/fixtures/terrain_quality_objects.json').read_text())
-            self.assertEqual(pin(terrain), recorded['objects'][TERRAIN])
+            check_pin(self, 'terrain_quality:' + TERRAIN, pin(terrain))
             sections = [s for s in state.sections if not s.name.startswith('.debug')]
             self.assertEqual([(s.name, s.raw_size, s.characteristics) for s in sections],
                              [('.drectve', 40, 0x100a00), ('.data', 320, 0xc0400040)])

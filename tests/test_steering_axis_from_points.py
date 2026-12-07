@@ -12,6 +12,7 @@ import unittest
 
 from mcm2tool.coff import CoffObject
 from mcm2tool.pe import PEImage
+from mcm2tool.pin_registry import check_pin, key as pin_key
 from mcm2tool.toolchain import find_child_ci, find_vc6_bin, infer_vc98_root
 from tools.match import compare
 from tools.build_game import compile_source as build_compile_source
@@ -154,17 +155,14 @@ class SteeringAxisFromPointsTests(unittest.TestCase):
             _,tree = compile_source(ROOT/TREE,'tree')
             _,bike = compile_source(ROOT/'src/krusty2/vehicle/Bike.cpp','bike')
             caller_bytes,caller_size,caller_relocs = signature(bike,'?LoadBike@Bike@@')
-            self.assertEqual(caller_size,6745)
-            self.assertEqual(len(caller_relocs),219)
-            self.assertEqual(hashlib.sha256(caller_bytes).hexdigest(),
-                             '1dba68b1345a120c9f1ad806330cd4a2582f02905a47873db0063946f74a97e3')
             # The sole round50 change was $L7843 -> $L7844 at +22: the same
             # .text$x EH target at +208. Published and current complete objects
             # agree under the existing payload/destination-aware local identity.
             # Emitter construction joins preserve these bytes and exact targets;
             # only the three verified external constructor names change.
-            self.assertEqual(caller_fingerprint(bike, '?LoadBike@Bike@@'),
-                             '5c7a61d6117f68cdd60696f90bb88abb665605eaf5db9767fb5ffa5c229a8c11')
+            check_pin(self,pin_key('steering_axis','src/krusty2/vehicle/Bike.cpp',0x4079c0),
+                      {'size':caller_size,'relocations':len(caller_relocs),'raw_sha256':hashlib.sha256(caller_bytes).hexdigest(),
+                       'fingerprint':caller_fingerprint(bike,'?LoadBike@Bike@@')})
             self.assertEqual(sum(name==SYMBOL for _,_,name in caller_relocs),1)
             # The promoted body sits in the canonical unit between SetAxisFromDirection and SetAngle.
             entry = canonical.find_symbol(SYMBOL)
@@ -175,9 +173,8 @@ class SteeringAxisFromPointsTests(unittest.TestCase):
             # included candidate, 32 sections/90 relocations) only the SetAxisFromPoints
             # section changed; every other row, the source string included, is identical.
             rows = complete_object(canonical)
-            self.assertEqual((len(rows),sum(len(r[3]) for r in rows)),(32,90))
-            self.assertEqual(hashlib.sha256(json.dumps(rows).encode()).hexdigest(),
-                             'f15dccaafb12ce4e2f84740a516291c06c15cfe35e996b9cef66b2f0b4eb0954')
+            check_pin(self,'steering_axis:'+CANONICAL,{'sections':len(rows),'relocations':sum(len(r[3]) for r in rows),
+                      'sha256':hashlib.sha256(json.dumps(rows).encode()).hexdigest()})
             spec = json.loads((ROOT/'config/game_build.json').read_text())
             built = build_compile_source(ROOT/CANONICAL,output/'game-command',compiler,
                 [ROOT/p for p in spec['includes']],spec['profile'],{**os.environ,'PYTHONPATH':str(ROOT)})

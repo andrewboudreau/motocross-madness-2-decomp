@@ -6,6 +6,7 @@ from test_edit_box_on_char import extract
 import test_eco_quadtree_connections as views
 from mcm2tool.coff import CoffObject
 from mcm2tool.pe import PEImage
+from mcm2tool.pin_registry import check_pin
 from mcm2tool.toolchain import find_child_ci,find_vc6_bin,infer_vc98_root
 from tools.match import compare
 ROOT=Path(__file__).resolve().parents[1]
@@ -15,6 +16,7 @@ FILENAMES=(
  'src/reconstructed/ProCircuitProcs.cpp',
  'src/reconstructed/ContainerList.h',
 )
+OBJECTS=FILENAMES[:3]  # whole objects pinned in tests/pins.json as texture_history_timer:SOURCE
 @unittest.skipUnless(os.name=='nt' and os.environ.get('VC6_ROOT') and os.environ.get('MCM2_EXE'),'authentic VC6/private retail required')
 class TextureHistoryTimerTests(unittest.TestCase):
  def test_actual_constructor_clock_order_and_faults(self):
@@ -59,14 +61,13 @@ class TextureHistoryTimerTests(unittest.TestCase):
 
    self.assertEqual(len(proofs),7)
    self.assertEqual([(r.virtual_address-objects['managed'].find_symbol('??0ManagedTextureGroup').value,r.type) for r in objects['managed'].symbol_extent(objects['managed'].find_symbol('??0ManagedTextureGroup'))[2] if objects['managed'].symbol_by_index[r.symbol_index].name=='??0PeakHold@@QAE@I@Z'],[(392,20),(408,20),(424,20)])
-   pins=json.loads((ROOT/'tests/fixtures/texture_history_timer_objects.json').read_text())['objects']
-   for index,source in enumerate(pins):
+   for index,source in enumerate(OBJECTS):
     objpath=P/('whole%d.obj'%index)
     run=subprocess.run([sys.executable,str(ROOT/'tools/compile.py'),str(ROOT/source),'-o',str(objpath),'--vc6-root',str(VC),'--profile','vc6_o2_mt','--include',str(ROOT/'src/krusty2')],capture_output=True,text=True,encoding='latin1',env={**os.environ,'PYTHONPATH':str(ROOT)})
     self.assertEqual(run.returncode,0,run.stdout+run.stderr)
     with patch.object(views,'FILENAMES',FILENAMES):rows=views.whole_object(CoffObject(objpath),(ROOT,))
     actual=dict(sections=len(rows),relocations=sum(len(z[-1])for z in rows),sha256=hashlib.sha256(json.dumps(rows,separators=(',',':')).encode()).hexdigest())
-    self.assertEqual(actual,pins[source])
+    check_pin(self,'texture_history_timer:'+source,actual)
    print('7 complete strict checks; three old objects; real WinMM and controlled platform boundaries')
 
 if __name__=="__main__":unittest.main()

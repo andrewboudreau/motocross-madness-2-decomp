@@ -12,6 +12,7 @@ import unittest
 from unittest.mock import patch
 from mcm2tool.coff import CoffObject
 from mcm2tool.pe import PEImage
+from mcm2tool.pin_registry import check_pin
 from mcm2tool.toolchain import find_child_ci,find_vc6_bin,infer_vc98_root
 from tools.build_game import ROOT as TOOL_ROOT
 from tools.match import compare
@@ -116,10 +117,9 @@ class QuaternionStorageTests(unittest.TestCase):
             self.assertEqual([s.name for s in state.symbols if s.storage_class==2],[VALUE])
             self.assertFalse(any(s.type==32 for s in state.symbols))
             self.assertFalse(any(s.name.startswith('.CRT')for s in state.sections))
-            pins=json.loads((ROOT/'tests/fixtures/quaternion_storage_objects.json').read_text())
-            for source,pin in pins['objects'].items():
+            for source in FILENAMES:
                 obj=compile_source(ROOT/source,Path(source).stem)
-                self.assertEqual(fingerprint(whole(obj)),pin,source)
+                check_pin(self,'quaternion_storage:'+source,fingerprint(whole(obj)))
             full=objects['PhysicsRigidBody']
             original=(ROOT/RIGID).read_text();reset_source=out/'ResetState.cpp'
             reset_source.write_text('#include <string.h>\n#include "'+str(ROOT/'src/krusty2/rigidbody/PhysicsBody.h').replace('\\','/')+'"\n#include "'+str(ROOT/'src/krusty2/math/Math3D.h').replace('\\','/')+'"\n'+extract(original,'void PhysicsRigidBody::ResetState()')+'\n')

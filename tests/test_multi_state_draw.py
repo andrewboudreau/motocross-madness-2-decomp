@@ -11,6 +11,7 @@ import unittest
 
 from mcm2tool.coff import CoffObject
 from mcm2tool.pe import PEImage
+from mcm2tool.pin_registry import check_pin
 from mcm2tool.rtti import parse_rtti
 from mcm2tool.toolchain import find_child_ci, find_vc6_bin, infer_vc98_root
 from tools.match import compare
@@ -120,7 +121,7 @@ class MultiStateDrawTests(unittest.TestCase):
             self.assertEqual(signature(candidate,SYMBOL),signature(aggregate,SYMBOL))
             result=compare(image,candidate,SYMBOL,0x478570,672,BINDINGS)
             self.assertEqual((result['candidate_size'],result['strict_match']['matching_positions'],result['strict_exact']),(672,672,True))
-            self.assertEqual(hashlib.sha256(signature(candidate,SYMBOL)[0]).hexdigest(),'2f89cd3ccc428f1c69babf6667cf6e71f008126cd018f34884518318650b56d7')
+            check_pin(self,'multi_state_draw:src/reconstructed/GameUi.cpp#candidate',hashlib.sha256(signature(candidate,SYMBOL)[0]).hexdigest())
             # The unit's full header set adds two uuid.lib directives (82 bytes, not 40).
             self.assertEqual([(s.name,s.raw_size,s.characteristics) for s in candidate.sections if not s.name.startswith('.debug')],[('.drectve',82,0x100a00),('.text',672,0x60501020)])
             self.assertEqual([s.name for s in candidate.symbols if s.storage_class==2 and s.section_number>0],[SYMBOL])
@@ -130,9 +131,9 @@ class MultiStateDrawTests(unittest.TestCase):
                       '?GetCurrentFrame@UIAnim@@QAEPAVUIFrame@@XZ',
                       '?DrawImage@BackgroundImage@@QAEHPAVPCTextureMap@@PAUCameraRect@@PAXHHHPAHH@Z','__ftol','__fltused'}
             self.assertEqual({s.name for s in candidate.symbols if s.storage_class==2 and s.section_number==0},expected)
-            pin=json.loads((ROOT/'tests/fixtures/multi_state_draw_aggregate.json').read_text());view=complete_object(aggregate,True)
-            self.assertEqual((len(view),sum(len(r[-1])for r in view)),(733,3914))
-            self.assertEqual(hashlib.sha256(json.dumps(view,separators=(',',':')).encode()).hexdigest(),pin['sha256'])
+            view=complete_object(aggregate,True)
+            check_pin(self,'edit_box_draw:src/reconstructed/GameUi.cpp',{'sections':len(view),'relocations':sum(len(r[-1])for r in view),
+                      'sha256':hashlib.sha256(json.dumps(view,separators=(',',':')).encode()).hexdigest()})
             table=aggregate.find_symbol('??_7UIMultiState@@6B@')
             routes={r.virtual_address-table.value:aggregate.symbol_by_index[r.symbol_index].name for r in aggregate.relocations if r.section_number==table.section_number}
             self.assertEqual(routes[40*4],SYMBOL)

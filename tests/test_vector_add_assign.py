@@ -12,6 +12,7 @@ import unittest
 
 from mcm2tool.coff import CoffObject
 from mcm2tool.pe import PEImage
+from mcm2tool.pin_registry import check_pin
 from mcm2tool.toolchain import find_child_ci, find_vc6_bin, infer_vc98_root
 from tools.match import compare
 
@@ -89,7 +90,6 @@ class VectorAddAssignTests(unittest.TestCase):
             ('fld','dword ptr [ecx + 8]'), ('fadd','dword ptr [eax + 8]'), ('fstp','dword ptr [eax + 8]'),
             ('ret','4')])
         self.assertEqual(retail.bytes_at_va(0x428081,15), b'\x90'*15)
-        baseline = json.loads((ROOT/'tests/fixtures/vector_add_assign_objects.json').read_text())['objects']
         with tempfile.TemporaryDirectory(prefix='mcm2-add-assign-') as directory:
             output = Path(directory)
             # Taking the actual header member's address naturally emits its
@@ -109,7 +109,7 @@ class VectorAddAssignTests(unittest.TestCase):
                 self.assertEqual(result.returncode,0,result.stdout+result.stderr)
                 objects[key],paths[key]=CoffObject(obj),obj
             for source in (VEHICLE,QUERY,TRANSFORM):
-                self.assertEqual(fingerprint(objects[source],source),baseline[source],source)
+                check_pin(self,'vector_add_assign:'+source,fingerprint(objects[source],source))
             strict=0
             for source,symbol in ((SOURCE,VIEW),(VEHICLE,CANONICAL),(COLLISION,CANONICAL),('canonical',CANONICAL)):
                 obj=objects[source];entry=obj.find_symbol(symbol)

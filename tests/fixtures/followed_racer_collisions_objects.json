@@ -2,22 +2,11 @@
   "renames": {
     "?IgnoreCollisionsWith@EventKrustyBikeView@@QAEXPAU1@@Z": "?IgnoreCollisionsWith@KrustyBike@@QAEXPAV1@@Z"
   },
-  "objects": {
-    "src/reconstructed/FollowRacer.cpp": {
-      "sections": 11,
-      "relocations": 32,
-      "sha256": "c45a8d3f3f9eca72bb764379b0d65e78343d440dcc165b25d387d6b25e99464b"
-    }
-  },
   "partials": [
     {
       "symbol": "?SetFollowedRacer@TrackGameViewOwner@@QAEXPAVKrustyBike@@0H@Z",
       "va": 4890240,
-      "retail_size": 272,
-      "size": 272,
-      "score": 259,
-      "raw_sha256": "5cbe9db0685f5d30a286b558e2f22bd3188e6c9e7764b9d6a0c0ad579f6efed0",
-      "resolved_sha256": "6f7a0fdf97b1e244baeb6a3f3af7cf634acda08a0ea738fd1e3de094ccc7032d"
+      "retail_size": 272
     }
   ]
 }

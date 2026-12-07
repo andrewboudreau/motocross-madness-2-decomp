@@ -11,6 +11,7 @@ import unittest
 
 from mcm2tool.coff import CoffObject
 from mcm2tool.pe import PEImage
+from mcm2tool.pin_registry import check_pin, pinned
 from tools.match import compare
 from tools.run_calibration import CASES
 
@@ -148,7 +149,7 @@ class ClipperGlobalConnectionsTests(unittest.TestCase):
                 rows, filenames = view(obj, (ROOT,))
                 actual = dict(sections=len(rows), relocations=sum(len(row[3]) for row in rows),
                               sha256=hashlib.sha256(json.dumps(rows).encode()).hexdigest())
-                self.assertEqual(actual, pins['objects'][source])
+                check_pin(self, 'clipper_global:' + source, actual)
                 self.assertTrue(all(suffix in FILENAMES for _, suffix in filenames))
                 self.assertFalse(set(pins['renames']) & {symbol.name for symbol in obj.symbols})
                 occurrences = [symbol for symbol in obj.symbols if symbol.name == CANONICAL]
@@ -217,7 +218,7 @@ class ClipperGlobalConnectionsTests(unittest.TestCase):
             # fold: one code section (87 -> 88) (944 -> 945).
             # QueryGround's inline TerrainLengthSq leaves an out-of-line TerrainDotInline
             # COMDAT in Terrain.cpp (88 -> 89) (945 -> 946).
-            self.assertEqual(sum(row['sections'] for row in pins['objects'].values()), 946)
+            self.assertEqual(sum(pinned('clipper_global:' + source)['sections'] for source in SOURCES), 946)
             # The corrected camera loader adds its explicit first-cross call relocation.
             # QueryGround's emulation-found normal/height repairs drop one Terrain relocation.
             # The D3DIMSoultreeShadow slot 30 frame pragma takes ebp, so the shadow-point
@@ -238,7 +239,7 @@ class ClipperGlobalConnectionsTests(unittest.TestCase):
             # expanded constructor in the flat branches) leave Terrain.cpp 574 (4674).
             # QueryGround's if/else flat branches and TerrainLengthSq leave Terrain.cpp
             # 572 (4672).
-            self.assertEqual(sum(row['relocations'] for row in pins['objects'].values()), 4672)
+            self.assertEqual(sum(pinned('clipper_global:' + source)['relocations'] for source in SOURCES), 4672)
         print('Clipper global:', strict, 'strict checks; 8 whole objects; 46 retail pointer loads; storage remains unresolved')
 
 

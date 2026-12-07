@@ -11,6 +11,7 @@ import unittest
 from unittest.mock import patch
 from mcm2tool.coff import CoffObject
 from mcm2tool.pe import PEImage
+from mcm2tool.pin_registry import check_pin
 from mcm2tool.rtti import parse_rtti
 from mcm2tool.toolchain import find_child_ci, find_vc6_bin, infer_vc98_root
 from tools.match import compare
@@ -53,12 +54,12 @@ class VehicleInputSubtypeTests(unittest.TestCase):
                 compiled[source], paths[source] = CoffObject(obj), obj
                 return compiled[source]
 
-            for source, pin in pins['objects'].items():
+            for source in pins['filename_paths']:
                 obj = compile_source(source)
                 with patch.object(views, 'FILENAMES', tuple(pins['filename_paths'])):
                     rows = views.whole_object(obj, (ROOT,))
-                self.assertEqual(dict(sections=len(rows), relocations=sum(len(row[-1]) for row in rows),
-                    sha256=hashlib.sha256(json.dumps(rows, separators=(',', ':')).encode()).hexdigest()), pin, source)
+                check_pin(self, 'vehicle_input:' + source, dict(sections=len(rows), relocations=sum(len(row[-1]) for row in rows),
+                    sha256=hashlib.sha256(json.dumps(rows, separators=(',', ':')).encode()).hexdigest()))
             strict = 0
             for row in pins['strict_cases']:
                 self.assertTrue(compare(pe, compile_source(row['source']), row['symbol'],

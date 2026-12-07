@@ -16,6 +16,7 @@ import unittest
 from mcm2tool.coff import CoffObject
 from mcm2tool.coff_archive import get_archive_member
 from mcm2tool.pe import PEImage
+from mcm2tool.pin_registry import check_pin
 from mcm2tool.rtti import parse_rtti
 from mcm2tool.toolchain import find_child_ci, find_vc6_bin, infer_vc98_root
 from tools.match import compare
@@ -152,9 +153,8 @@ class StatsStandingsTests(unittest.TestCase):
             candidate_path,candidate=compile_source(write_unit(output/'unit','StatsOverlay::DrawStandings'),'candidate')
             units={unit for _,_,items in HELPER_GROUPS for unit,_,_,_ in items}
             canonical={unit:compile_source(ROOT/f'src/reconstructed/{unit}.cpp',unit)[1] for unit in units}
-            pins=json.loads((ROOT/'tests/fixtures/stats_standings_objects.json').read_text())
-            self.assertEqual(record(candidate),pins['candidate'])
-            self.assertEqual(record(canonical['TrackOverlay'],True),pins['canonical'])
+            check_pin(self,'stats_standings:src/reconstructed/TrackOverlay.cpp#candidate',record(candidate))
+            check_pin(self,'stats_standings:src/reconstructed/TrackOverlay.cpp',record(canonical['TrackOverlay'],True))
             self.assertEqual(signature(candidate,SYMBOL),signature(canonical['TrackOverlay'],SYMBOL))
             result=compare(image,candidate,SYMBOL,0x519a20,1002,ROOT/'src/reconstructed/TrackOverlay.bindings.json')
             self.assertEqual((result['candidate_size'],result['strict_match']['matching_positions'],result['strict_exact']),

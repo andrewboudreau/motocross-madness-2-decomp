@@ -13,6 +13,7 @@ import unittest
 
 from mcm2tool.coff import CoffObject
 from mcm2tool.pe import PEImage
+from mcm2tool.pin_registry import check_pin
 from mcm2tool.toolchain import find_child_ci, find_vc6_bin, infer_vc98_root
 from tools.match import compare
 from tools.build_game import compile_source as build_compile_source
@@ -23,8 +24,6 @@ ROOT = Path(__file__).resolve().parents[1]
 # native oracle links a validation unit holding only its definition.
 CANONICAL = 'src/reconstructed/racesnd.cpp'
 QUALIFIED = 'RaceSound::RefillStream'
-UNIT_ROWS = (107, 580)
-UNIT_DIGEST = 'dd02dabf7dd34cc14002261835a1de2ab79b4084c4167e540c426860ad35e9b4'
 SYMBOL = '?RefillStream@RaceSound@@QAEXXZ'
 HELPERS = (
     ('GetBufferPosition', '?GetBufferPosition@Sound@@QAEHPAK0@Z', 0x4bcd40, 57, 0x10),
@@ -171,8 +170,9 @@ class RaceSoundRefillTests(unittest.TestCase):
             self.assertFalse(report['strict_exact'])
             self.assertEqual(report['strict_match']['matching_positions'], 806)
             rows = complete_object(canonical)
-            self.assertEqual((len(rows), sum(len(row[3]) for row in rows)), UNIT_ROWS)
-            self.assertEqual(hashlib.sha256(json.dumps(rows).encode()).hexdigest(), UNIT_DIGEST)
+            check_pin(self, 'race_sound_refill:' + CANONICAL,
+                      {'sections': len(rows), 'relocations': sum(len(row[3]) for row in rows),
+                       'sha256': hashlib.sha256(json.dumps(rows).encode()).hexdigest()})
             cases = [c for c in CASES if c['source'] == CANONICAL]
             self.assertEqual(len(cases), 26)
             for case in cases:

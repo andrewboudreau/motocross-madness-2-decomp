@@ -12,6 +12,7 @@ from unittest.mock import patch
 
 from mcm2tool.coff import CoffObject
 from mcm2tool.pe import PEImage
+from mcm2tool.pin_registry import check_pin
 from mcm2tool.toolchain import find_child_ci, find_vc6_bin, infer_vc98_root
 from tools.match import compare
 from tools.run_calibration import CASES
@@ -89,14 +90,14 @@ class EcoLightConnections(unittest.TestCase):
                 paths[key] = path
                 compiled[key] = CoffObject(path)
                 return compiled[key]
-            for source, pin in pins['objects'].items():
+            for source in pins['objects']:
                 obj = compile_source(source, ROOT/source)
                 with patch.object(objects, 'FILENAMES',
                                   tuple(pins['objects']) + ('src/reconstructed/ContainerList.h',)):
                     rows = objects.whole_object(obj, (ROOT,))
                 actual = dict(sections=len(rows), relocations=sum(len(x[-1]) for x in rows),
                     sha256=hashlib.sha256(json.dumps(rows,separators=(',',':')).encode()).hexdigest())
-                self.assertEqual(actual, pin, source)
+                check_pin(self, 'eco_light:' + source, actual)
             strict = 0
             for case in pins['strict_cases']:
                 result = compare(pe, compiled[case['source']], case['symbol'], int(case['va'],0),

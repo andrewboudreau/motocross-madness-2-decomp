@@ -1,8 +1,0 @@
-{
-  "source": "src/reconstructed/GameUi.cpp",
-  "baseline": "5c439bb",
-  "sections": 733,
-  "relocations": 3914,
-  "sha256": "48583460c1efa585664a8f774aaff54bec4dd6dda374a76d9f7a7cf81c881f20",
-  "scope": "All nondebug sections, public offsets, flags, bytes, relocations and addends. Only three verified source filenames normalize checkout prefix/include path spelling for this portable pin; actual same-path before/after equality uses no exclusions."
-}

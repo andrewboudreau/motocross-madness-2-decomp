@@ -1,26 +1,10 @@
 {
-  "objects": {
-    "src/krusty2/vehicle/Bike.cpp": {
-      "sections": 243,
-      "relocations": 1098,
-      "sha256": "800e5a47f9012806d89e806c13f2569d33acaf8a8a384b76664e19bbf1ae54d2"
-    },
-    "src/krusty2/vehicle/Vehicle.cpp": {
-      "sections": 154,
-      "relocations": 720,
-      "sha256": "749167dccfd5e5a5a70e727a2ae2d62ab29e631e8cba0d823d7fd9a5d4478af0"
-    },
-    "src/reconstructed/ParticleEmitter.cpp": {
-      "sections": 80,
-      "relocations": 262,
-      "sha256": "9b39fe03b5ced674a67c4afff6e146bfc95e15cee2deb8b21d42d35701b59185"
-    },
-    "src/reconstructed/SteamParticleEmitter.cpp": {
-      "sections": 26,
-      "relocations": 61,
-      "sha256": "5016427fc94b809ed2e6f073308cb3034b3fc0d1927d22f02a20da3124e7789b"
-    }
-  },
+  "objects": [
+    "src/krusty2/vehicle/Bike.cpp",
+    "src/krusty2/vehicle/Vehicle.cpp",
+    "src/reconstructed/ParticleEmitter.cpp",
+    "src/reconstructed/SteamParticleEmitter.cpp"
+  ],
   "renames": {
     "??0BikeDustEmitter@@QAE@H@Z": "??0DustParticleEmitter@@QAE@H@Z",
     "??0BikeDirtChunkEmitter@@QAE@H@Z": "??0DirtChunkParticleEmitter@@QAE@H@Z",

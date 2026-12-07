@@ -11,6 +11,7 @@ import unittest
 
 from mcm2tool.coff import CoffObject
 from mcm2tool.pe import PEImage
+from mcm2tool.pin_registry import check_pin
 from mcm2tool.rtti import parse_rtti
 from mcm2tool.toolchain import find_child_ci, find_vc6_bin, infer_vc98_root
 from tools.match import compare
@@ -168,7 +169,7 @@ class VisibilityConnectionsTests(unittest.TestCase):
                     rows, filenames = view(obj, (ROOT,))
                     actual = dict(sections=len(rows), relocations=sum(len(r[3]) for r in rows),
                                   sha256=hashlib.sha256(json.dumps(rows).encode()).hexdigest())
-                    self.assertEqual(actual, pins['objects'][source])
+                    check_pin(self, 'visibility:' + source, actual)
                     self.assertTrue(all(suffix in FILENAMES for _, suffix in filenames))
             for case in CASES:
                 if case['source'] not in objects or case['source'] not in SOURCES[:3]:

@@ -12,6 +12,7 @@ import unittest
 from unittest.mock import patch
 from mcm2tool.coff import CoffObject
 from mcm2tool.pe import PEImage
+from mcm2tool.pin_registry import check_pin
 from mcm2tool.toolchain import find_child_ci, find_vc6_bin, infer_vc98_root
 from tools.match import compare
 from tools.build_game import ROOT as TOOL_ROOT, compile_source as game_compile
@@ -142,16 +143,14 @@ class FollowCameraConstructorTests(unittest.TestCase):
                 self.assertEqual((proof['candidate_size'], proof['strict_match']['matching_positions']), (size, matching))
                 self.assertFalse(proof['strict_exact'])
             self.assertEqual(function(candidate, SYMBOL), function(aggregate, SYMBOL))
-            pins = json.loads((ROOT/'tests/fixtures/follow_camera_constructor_objects.json').read_text())
             rows = whole(aggregate)
             actual = dict(sections=len(rows), relocations=sum(len(r[-1]) for r in rows),
                           sha256=hashlib.sha256(json.dumps(rows, separators=(',', ':')).encode()).hexdigest())
-            self.assertEqual(actual, pins['aggregate'])
+            check_pin(self, 'follow_camera_constructor:' + SOURCE, actual)
             candidate_rows = whole(candidate)
-            self.assertEqual(dict(sections=len(candidate_rows),
+            check_pin(self, 'follow_camera_constructor:' + SOURCE + '#candidate', dict(sections=len(candidate_rows),
                 relocations=sum(len(row[-1]) for row in candidate_rows),
-                sha256=hashlib.sha256(json.dumps(candidate_rows, separators=(',', ':')).encode()).hexdigest()),
-                pins['candidate'])
+                sha256=hashlib.sha256(json.dumps(candidate_rows, separators=(',', ':')).encode()).hexdigest()))
             spec = json.loads((TOOL_ROOT/'config/game_build.json').read_text())
             built = game_compile(ROOT/SOURCE, out/'game-command', vc6, [TOOL_ROOT/i for i in spec['includes']], spec['profile'], env)
             self.assertTrue(built['compiled'], built)

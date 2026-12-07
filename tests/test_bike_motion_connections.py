@@ -11,6 +11,7 @@ import unittest
 
 from mcm2tool.coff import CoffObject
 from mcm2tool.pe import PEImage
+from mcm2tool.pin_registry import check_pin, key as pin_key, near_miss
 from mcm2tool.rtti import parse_rtti
 from mcm2tool.toolchain import find_child_ci, find_vc6_bin, infer_vc98_root
 from tools.match import compare
@@ -45,7 +46,7 @@ class BikeMotionConnectionsTests(unittest.TestCase):
         # complete caller proofs retain its subsequent store and use at +5c4.
         loader = list(decoder.disasm(retail.bytes_at_va(0x4079c0, 6745), 0x4079c0))
         self.assertEqual(sum(i.mnemonic == 'call' and i.op_str == '0x4455b0' for i in loader), 1)
-        partials = {tuple(row[:4]): row[4:] for row in json.loads(
+        partials = {tuple(row) for row in json.loads(
             (ROOT / 'tests/fixtures/vehicle_gearbox_partials.json').read_text())['partials'] if row[0] in CALLERS}
         with tempfile.TemporaryDirectory(prefix='mcm2-bike-motion-') as directory:
             output = Path(directory)
@@ -110,9 +111,7 @@ class BikeMotionConnectionsTests(unittest.TestCase):
                 result = compare(retail, obj, symbol, va, size, ROOT / binding)
                 key = (source, symbol, va, size)
                 if key in partials:
-                    extent, positions, digest = partials[key]
-                    self.assertEqual((result['candidate_size'], result['strict_match'].get('matching_positions')), (extent, positions), key)
-                    self.assertEqual(fingerprint(obj, symbol), digest, key)
+                    check_pin(self, pin_key('gearbox', source, va), near_miss(result, fingerprint(obj, symbol)))
                     preserved += 1
                 else:
                     self.assertTrue(result['strict_exact'], key)

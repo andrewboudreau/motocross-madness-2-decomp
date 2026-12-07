@@ -1,31 +1,11 @@
 {
-  "objects": {
-    "src/krusty2/soultree/SoulTreePhysics.cpp": {
-      "sections": 164,
-      "relocations": 802,
-      "sha256": "c7f3108a2f500538a86296503805f6c07b9a0a0693021187353557efc74c816f"
-    },
-    "src/reconstructed/ParticleEmitter.cpp": {
-      "sections": 80,
-      "relocations": 262,
-      "sha256": "9b39fe03b5ced674a67c4afff6e146bfc95e15cee2deb8b21d42d35701b59185"
-    },
-    "src/reconstructed/SteamParticleEmitter.cpp": {
-      "sections": 26,
-      "relocations": 61,
-      "sha256": "5016427fc94b809ed2e6f073308cb3034b3fc0d1927d22f02a20da3124e7789b"
-    },
-    "src/krusty2/vehicle/Bike.cpp": {
-      "sections": 243,
-      "relocations": 1098,
-      "sha256": "800e5a47f9012806d89e806c13f2569d33acaf8a8a384b76664e19bbf1ae54d2"
-    },
-    "src/reconstructed/SceneManager.cpp": {
-      "sections": 338,
-      "relocations": 1769,
-      "sha256": "2af49564955256c8b580e25ba3c3d783a6791fe2b78f02429b419376512f4a2b"
-    }
-  },
+  "objects": [
+    "src/krusty2/soultree/SoulTreePhysics.cpp",
+    "src/reconstructed/ParticleEmitter.cpp",
+    "src/reconstructed/SteamParticleEmitter.cpp",
+    "src/krusty2/vehicle/Bike.cpp",
+    "src/reconstructed/SceneManager.cpp"
+  ],
   "renames": {
     "?SetPosition@SoultreeAttachedObject@@QAEXUVec3@@H@Z": "?SetPosition@DustParticleEmitter@@QAEXUParticleVec3@@M@Z",
     "?SetColor@SoultreeAttachedObject@@QAEXHHH@Z": "?SetColor@DustParticleEmitter@@QAEXEEH@Z",
@@ -2196,19 +2176,13 @@
       "src/krusty2/soultree/SoulTreePhysics.cpp",
       "?ResolveContactImpulse@@YAXMMPAVSoultreeObject@@",
       5243424,
-      639,
-      639,
-      578,
-      "f89efd7717ff1275f5812e08b1464a0614603efe025bac7e3ab06a1611870cfc"
+      639
     ],
     [
       "src/krusty2/soultree/SoulTreePhysics.cpp",
       "AccumulateContactForces@SoultreePhysicsBaseObject",
       5250704,
-      483,
-      483,
-      460,
-      "1f42c795868bdda26b0bc85564a6129a6f8907955a0509185dc6a35f2bc704cf"
+      483
     ]
   ],
   "baseline": " The SoulTreePhysics table slots 2..8 now name the seven existing rendering providers; all section bytes and relocation destinations are preserved under only those names. DustParticleEmitter.cpp was merged with the other three emitter files into src/reconstructed/ParticleEmitter.cpp; the Dust methods are byte-identical and the object record is refreshed."

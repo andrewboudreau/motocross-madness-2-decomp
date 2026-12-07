@@ -10,6 +10,7 @@ import tempfile
 import unittest
 from mcm2tool.coff import CoffObject
 from mcm2tool.pe import PEImage
+from mcm2tool.pin_registry import check_pin
 from mcm2tool.rtti import parse_rtti
 from mcm2tool.toolchain import find_child_ci,find_vc6_bin,infer_vc98_root
 from tools.match import compare
@@ -144,9 +145,9 @@ class EcoQuadTreeConnectionsTests(unittest.TestCase):
             for index,source in enumerate((*SOURCES,ALLOCATOR)):
                 paths[source],objects[source]=compile_source(ROOT/source,str(index))
                 if source in SOURCES:
-                    view=whole_object(objects[source]);pin=pins['objects'][source]
-                    self.assertEqual((len(view),sum(len(r[-1])for r in view)),(pin['sections'],pin['relocations']))
-                    self.assertEqual(hashlib.sha256(json.dumps(view,separators=(',',':')).encode()).hexdigest(),pin['sha256'],source)
+                    view=whole_object(objects[source])
+                    check_pin(self,'eco_quadtree:'+source,{'sections':len(view),'relocations':sum(len(r[-1])for r in view),
+                              'sha256':hashlib.sha256(json.dumps(view,separators=(',',':')).encode()).hexdigest()})
             cases=[(c['source'],c['symbol'],int(c['target_va'],0),c['target_size'],ROOT/c['bindings'])for c in CASES if c['source']in (*SOURCES,ALLOCATOR)]
             for parent in ('src/krusty2','samples/physics'):
                 for manifest in (ROOT/parent).rglob('targets.json'):

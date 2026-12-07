@@ -12,6 +12,7 @@ import unittest
 
 from mcm2tool.coff import CoffObject
 from mcm2tool.pe import PEImage
+from mcm2tool.pin_registry import check_pin
 from mcm2tool.rtti import parse_rtti
 from mcm2tool.toolchain import find_child_ci, find_vc6_bin, infer_vc98_root
 from tools.match import compare
@@ -163,7 +164,7 @@ class UIAnimConnectionsTests(unittest.TestCase):
             for n, source in enumerate(SOURCES):
                 _, obj = compile_source(ROOT/source, 'consumer'+str(n))
                 rows = whole_object(obj)
-                self.assertEqual(pin(rows), expected['objects'][source])
+                check_pin(self, 'uianim:' + source, pin(rows))
                 sections += len(rows)
                 relocations += sum(len(row[3]) for row in rows)
                 for case in CASES:

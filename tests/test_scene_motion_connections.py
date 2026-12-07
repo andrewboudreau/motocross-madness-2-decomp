@@ -12,6 +12,7 @@ import unittest
 
 from mcm2tool.coff import CoffObject
 from mcm2tool.pe import PEImage
+from mcm2tool.pin_registry import check_pin
 from mcm2tool.rtti import parse_rtti
 from mcm2tool.toolchain import find_child_ci, find_vc6_bin, infer_vc98_root
 from tools.match import compare
@@ -118,7 +119,6 @@ class SceneMotionConnectionsTests(unittest.TestCase):
             0x4eb117: ('mov', 'dword ptr [edx + esi + 0x18], eax'),
         }.items():
             self.assertEqual(caller[va], expected)
-        baseline = json.loads((ROOT/'tests/fixtures/scene_motion_objects.json').read_text())['objects']
         with tempfile.TemporaryDirectory(prefix='mcm2-scene-motion-') as directory:
             output = Path(directory)
             extracted = {
@@ -145,7 +145,7 @@ class SceneMotionConnectionsTests(unittest.TestCase):
                     env={**os.environ, 'PYTHONPATH': str(ROOT)})
                 self.assertEqual(result.returncode, 0, result.stdout+result.stderr)
                 paths[key], objects[key] = obj, CoffObject(obj)
-            self.assertEqual(object_fingerprint(objects[SCENE], ROOT), baseline[SCENE], SCENE)
+            check_pin(self, 'scene_motion:' + SCENE, object_fingerprint(objects[SCENE], ROOT))
             imports = {s.name for s in objects[SCENE].symbols if s.section_number == 0}
             self.assertTrue(set(CHARACTER_CALLS) <= imports)
             self.assertFalse([name for name in imports if 'SceneCollisionCharacterView' in name])

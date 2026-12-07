@@ -14,6 +14,7 @@ from unittest.mock import patch
 
 from mcm2tool.coff import CoffObject
 from mcm2tool.pe import PEImage
+from mcm2tool.pin_registry import check_pin, key as pin_key, near_miss
 from mcm2tool.resolved_match import match_object
 from mcm2tool.toolchain import find_child_ci, find_vc6_bin, infer_vc98_root
 from tools.match import compare
@@ -239,11 +240,10 @@ class CollisionPointConsumersTests(unittest.TestCase):
                                         for r in relocations if r.type==6), [0,4,8])
             result = compare(retail, objects[VEHICLE], '?SimulateFrame@Vehicle@@', 0x52a940, 3254,
                              (ROOT/VEHICLE).with_suffix('.bindings.json'))
-            self.assertEqual((result['candidate_size'], result['strict_match']['matching_positions']), (3254, 3229))
             with patch('mcm2tool.resolved_match.compare_bytes', lambda a,b: {'digest': hashlib.sha256(b).hexdigest()}):
                 resolved = match_object(objects[VEHICLE], '?SimulateFrame@Vehicle@@', 0x52a940, b'',
                     {k:int(v,0) for k,v in json.loads((ROOT/VEHICLE).with_suffix('.bindings.json').read_text()).items()})
-            self.assertEqual(resolved['digest'], '00b155aafdae0021e18ba64055e46609f5ad556b2eb37f6db07844362940ec7d')
+            check_pin(self, pin_key('resolved', VEHICLE, 0x52a940), near_miss(result, resolved['digest']))
             native_point = output/'point_native.obj'
             native_point_bindings(paths[POINT], native_point)
             compiler = Path(os.environ['VC6_ROOT'])

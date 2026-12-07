@@ -10,6 +10,7 @@ import unittest
 from unittest.mock import patch
 from mcm2tool.coff import CoffObject
 from mcm2tool.pe import PEImage
+from mcm2tool.pin_registry import check_pin, key as pin_key, near_miss
 from mcm2tool.rtti import parse_rtti
 from mcm2tool.resolved_match import match_object
 from mcm2tool.toolchain import find_child_ci, find_vc6_bin, infer_vc98_root
@@ -34,11 +35,10 @@ INLINE = ('static inline void SetIdentity(', 'static inline void MatrixProduct('
           'static inline float AbsValue(', 'static inline float MinValue(', 'static inline float MaxValue(',
           'static inline void FramePointTo(')
 # Slots 29 and 30 moved in from samples/physics/shadow/D3DIMSoultreeShadowNearMisses.cpp.
+# Their near-miss fingerprints are pinned in tests/pins.json as resolved:SHADOW:0xVA.
 PARTIALS = (
-    ('?NeedsShadowRender@D3DIMSoultreeShadow@@UAEHXZ', 0x446c30, 771, 771, 739,
-     '0729b138bf19a4c4639986ed91d8cc12df9c737bcc1808fe1a45276076c253cd'),
-    ('?BuildShadowVertices@D3DIMSoultreeShadow@@UAEXXZ', 0x446f40, 1524, 1524, 1524,
-     '07557b6206b60aef844d6d5c97c390b5f74e70214731399f213998b9d42fed22'))
+    ('?NeedsShadowRender@D3DIMSoultreeShadow@@UAEHXZ', 0x446c30, 771),
+    ('?BuildShadowVertices@D3DIMSoultreeShadow@@UAEXXZ', 0x446f40, 1524))
 
 
 @unittest.skipUnless(os.name == 'nt' and os.environ.get('VC6_ROOT') and os.environ.get('MCM2_EXE'),
@@ -125,14 +125,13 @@ class ShadowGetterConnectionsTests(unittest.TestCase):
                         int(target['target_va'], 0), target['target_size'], manifest.parent / target['bindings'])['strict_exact'], target)
                     strict += 1
             binding = (ROOT / SHADOW).with_suffix('.bindings.json')
-            for symbol, va, size, emitted, matching, digest in PARTIALS:
+            for symbol, va, size in PARTIALS:
                 result = compare(retail, objects[SHADOW], symbol, va, size, binding)
-                self.assertEqual((result['candidate_size'], result['strict_match']['matching_positions']), (emitted, matching))
                 with patch('mcm2tool.resolved_match.compare_bytes',
                            lambda original, candidate: {'digest': hashlib.sha256(candidate).hexdigest()}):
                     resolved = match_object(objects[SHADOW], symbol, va, b'',
                         {k: int(v, 0) for k, v in json.loads(binding.read_text()).items()})
-                self.assertEqual(resolved['digest'], digest)
+                check_pin(self, pin_key('resolved', SHADOW, va), near_miss(result, resolved['digest']))
             compiler = Path(os.environ['VC6_ROOT'])
             exe = output / 'shadow_getters.exe'
             result = subprocess.run([str(find_child_ci(find_vc6_bin(compiler), 'link.exe')), '/nologo', '/subsystem:console',

@@ -11,6 +11,7 @@ import unittest
 from types import SimpleNamespace
 from mcm2tool.coff import CoffObject
 from mcm2tool.pe import PEImage
+from mcm2tool.pin_registry import check_pin, key as pin_key
 from mcm2tool.rtti import parse_rtti
 from mcm2tool.toolchain import find_child_ci, find_vc6_bin, infer_vc98_root
 from tools.match import compare
@@ -149,9 +150,10 @@ class RaceEventConnectionsTests(unittest.TestCase):
                         self.assertEqual(original[addresses[name]], count, (source, symbol, name))
                     calls.update(connected)
             self.assertEqual(calls, Counter({PROVIDERS[0][0]: 4, PROVIDERS[1][0]: 2}))
-            for source, symbol, extent, digest in evidence['partials']:
-                self.assertEqual(objects[source].find_symbol(symbol).function_size, extent)
-                self.assertEqual(fingerprint(objects[source], symbol), digest, (source, symbol))
+            for source, symbol in evidence['partials']:
+                check_pin(self, pin_key('race_event', source, symbol),
+                          {'function_size': objects[source].find_symbol(symbol).function_size,
+                           'sha256': fingerprint(objects[source], symbol)})
             for source in SOURCES:
                 self.assertFalse(any(('ResetClock@TrackGameViewOwner' in s.name or
                                      'ShowOnOffMessage@TrackGameViewOwner' in s.name) for s in objects[source].symbols))

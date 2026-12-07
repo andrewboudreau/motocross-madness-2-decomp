@@ -11,6 +11,7 @@ from unittest.mock import patch
 
 from mcm2tool.coff import CoffObject
 from mcm2tool.pe import PEImage
+from mcm2tool.pin_registry import check_pin
 from mcm2tool.provenance import import_records
 from mcm2tool.toolchain import find_child_ci, find_vc6_bin, infer_vc98_root
 from tools.match import compare
@@ -83,7 +84,6 @@ class StartupListConstructorTests(unittest.TestCase):
                 self.assertNotIn(mnemonic, ('push', 'pop', 'call', 'ret'))
                 self.assertFalse(operand == 'esp' or operand.startswith('esp,'))
         self.assertEqual(0x14 - (0x18 - 8), 4)
-        pins = json.loads((ROOT/'tests/fixtures/startup_list_objects.json').read_text())['objects']
         with tempfile.TemporaryDirectory(prefix='mcm2-startup-list-') as directory:
             out = Path(directory)
             paths, compiled = {}, {}
@@ -121,7 +121,7 @@ class StartupListConstructorTests(unittest.TestCase):
                     rows = objects.whole_object(compiled[source], roots=(ROOT,))
                 actual = dict(sections=len(rows), relocations=sum(len(r[-1]) for r in rows),
                               sha256=hashlib.sha256(json.dumps(rows, separators=(',', ':')).encode()).hexdigest())
-                self.assertEqual(actual, pins[source], source)
+                check_pin(self, 'startup_list:' + source, actual)
             for case in CASES:
                 if case['source'] not in SOURCES or case.get('expect') == 'near_miss':
                     continue

@@ -12,6 +12,7 @@ import unittest
 
 from mcm2tool.coff import CoffObject
 from mcm2tool.pe import PEImage
+from mcm2tool.pin_registry import check_pin
 from mcm2tool.toolchain import find_child_ci, find_vc6_bin, infer_vc98_root
 from tools.match import compare
 from tools.build_game import compile_source as build_compile_source
@@ -149,11 +150,10 @@ class WheelAttachmentTests(unittest.TestCase):
                     '--vc6-root',str(compiler),'--profile','vc6_o2_mt','--include',str(ROOT/'src/krusty2'),'--include',str(ROOT/'src/reconstructed')],
                     cwd=ROOT,capture_output=True,text=True,encoding='latin1',env={**os.environ,'PYTHONPATH':str(ROOT)})
                 self.assertEqual(r.returncode,0,r.stdout+r.stderr);paths[key]=path;objects[key]=CoffObject(path)
-            baseline=json.loads((ROOT/'tests/fixtures/wheel_attachment_objects.json').read_text())
             for source in (SAMPLE,CANONICAL):
                 rows=complete_object(objects[source]);fingerprint={'sections':len(rows),'relocations':sum(len(r[3])for r in rows),
                     'sha256':hashlib.sha256(json.dumps(rows).encode()).hexdigest()}
-                self.assertEqual(fingerprint,baseline[source],source)
+                check_pin(self,'wheel_attachment:'+source,fingerprint)
             provider=objects[SOURCE];entry=provider.find_symbol(SYMBOL)
             self.assertEqual((entry.function_size,entry.extent_source),(195,'coff_function_aux'))
             self.assertEqual({s.name for s in provider.symbols if s.storage_class==2 and s.section_number==0},

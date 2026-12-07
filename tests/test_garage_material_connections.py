@@ -12,6 +12,7 @@ from unittest.mock import patch
 
 from mcm2tool.coff import CoffObject
 from mcm2tool.pe import PEImage
+from mcm2tool.pin_registry import check_pin
 from mcm2tool.rtti import parse_rtti
 from mcm2tool.toolchain import find_child_ci, find_vc6_bin, infer_vc98_root
 from tools.match import compare
@@ -145,7 +146,7 @@ class GarageMaterialConnectionsTests(unittest.TestCase):
             strict = 0
             for n, source in enumerate(SOURCES):
                 _, obj = compile_source(ROOT/source, 'consumer'+str(n))
-                self.assertEqual(pin(material_object(obj)), expected['objects'][source])
+                check_pin(self, 'garage_material:' + source, pin(material_object(obj)))
                 for case in CASES:
                     if case['source'] != source: continue
                     self.assertTrue(compare(image, obj, case['symbol'], int(case['target_va'], 0),

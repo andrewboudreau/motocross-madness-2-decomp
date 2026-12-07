@@ -4,6 +4,7 @@ from pathlib import Path
 from unittest.mock import patch
 from mcm2tool.coff import CoffObject
 from mcm2tool.pe import PEImage
+from mcm2tool.pin_registry import check_pin, key as pin_key
 from mcm2tool.rtti import parse_rtti
 from mcm2tool.resolved_match import match_object
 from mcm2tool.toolchain import find_child_ci,find_vc6_bin,infer_vc98_root
@@ -83,18 +84,19 @@ class FollowedRacerCollisionTests(unittest.TestCase):
     self.assertEqual(r.returncode,0,r.stdout+r.stderr);return path,CoffObject(path)
    for i,source in enumerate(SOURCES):
     _,obj=compile(ROOT/source,'caller'+str(i));objects[source]=obj;rows=whole_object(obj,())
-    self.assertEqual(dict(sections=len(rows),relocations=sum(len(r[-1])for r in rows),sha256=hashlib.sha256(json.dumps(rows).encode()).hexdigest()),pins['objects'][source])
+    check_pin(self,'followed_racer:'+source,dict(sections=len(rows),relocations=sum(len(r[-1])for r in rows),sha256=hashlib.sha256(json.dumps(rows).encode()).hexdigest()))
    partial={row['symbol']for row in pins['partials']}
    for row in CASES:
     if row['source']!=SOURCES[0] or row['symbol']in partial:continue
     r=compare(pe,objects[SOURCES[0]],row['symbol'],int(row['target_va'],0),row['target_size'],(ROOT/SOURCES[0]).with_suffix('.bindings.json'));self.assertTrue(r['strict_exact'],r);strict+=1
    for row in pins['partials']:
     obj=objects[SOURCES[0]];r=compare(pe,obj,row['symbol'],row['va'],row['retail_size'],(ROOT/SOURCES[0]).with_suffix('.bindings.json'))
-    body,size,_=obj.symbol_extent(obj.find_symbol(row['symbol']));self.assertEqual((size,r['strict_match']['matching_positions'],hashlib.sha256(body).hexdigest()),(row['size'],row['score'],row['raw_sha256']))
+    body,size,_=obj.symbol_extent(obj.find_symbol(row['symbol']))
     bindings={k:int(v,0)for k,v in json.loads((ROOT/SOURCES[0]).with_suffix('.bindings.json').read_text()).items()}
     with patch('mcm2tool.resolved_match.compare_bytes',side_effect=lambda expected,actual:{'digest':hashlib.sha256(actual).hexdigest()}):
      resolved=match_object(obj,row['symbol'],row['va'],b'',bindings)
-    self.assertEqual(resolved['digest'],row['resolved_sha256'])
+    check_pin(self,pin_key('followed_racer',SOURCES[0],row['va']),{'size':size,'matching_positions':r['strict_match']['matching_positions'],
+              'raw_sha256':hashlib.sha256(body).hexdigest(),'resolved_sha256':resolved['digest']})
    for name,(source,header,bodies)in GROUPS.items():
     if source not in objects:_,objects[source]=compile(ROOT/source,'full-'+name)
     extracted=out/Path(source).name;extracted.write_text(header+'\n'.join(definition((ROOT/source).read_text(),fn)for fn,*_ in bodies)+'\n')

@@ -13,6 +13,7 @@ from unittest.mock import patch
 
 from mcm2tool.coff import CoffObject
 from mcm2tool.pe import PEImage
+from mcm2tool.pin_registry import check_pin, key as pin_key
 from mcm2tool.resolved_match import match_object
 from mcm2tool.rtti import parse_rtti
 from tools.match import compare
@@ -117,15 +118,15 @@ class SoultreeHierarchyConnectionsTests(unittest.TestCase):
                 obj = objects[key]
                 self.assertEqual(obj.symbol_extent(obj.find_symbol('_HierarchyGameBase')),
                                  (bytes.fromhex('b80c000000c3'), 6, []))
-            for source, symbol, va, size, extent, digest in json.loads(
+            for source, symbol, va, size in json.loads(
                     (ROOT / 'tests/fixtures/soultree_hierarchy_partials.json').read_text())['functions']:
                 obj = objects[source]
-                self.assertEqual(obj.find_symbol(symbol).function_size, extent)
                 bindings = {k: int(v, 0) for k, v in json.loads((ROOT / source).with_suffix('.bindings.json').read_text()).items()}
                 with patch('mcm2tool.resolved_match.compare_bytes',
                            lambda original, candidate: {'digest': hashlib.sha256(candidate).hexdigest()}):
                     resolved = match_object(obj, symbol, va, b'', bindings)
-                self.assertEqual(resolved['digest'], digest, symbol)
+                check_pin(self, pin_key('resolved_body', source, va),
+                          {'function_size': obj.find_symbol(symbol).function_size, 'sha256': resolved['digest']})
             print('%d strict bodies; five base connections, eleven stream reads, five dual-view dispatch slots and two full partial fingerprints' % strict)
 
 

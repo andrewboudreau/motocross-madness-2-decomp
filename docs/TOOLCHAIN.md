@@ -171,3 +171,38 @@ which must report 0 findings; the sentinels; and the unit tests with
 `VC6_ROOT` or `MCM2_EXE` is skipped when it is unset. `--list` prints the steps,
 `--from STEP` resumes at one and `--verbose` streams each step's output; a
 failure prints the end of the step's output and the command that reruns it.
+
+## Pin registry
+
+Tests pin what VC6 compiles: whole objects (section and relocation counts and a
+sha256 of every nondebug byte, flag and relocation target) and nonexact
+functions (size, strict score, digests). Every pinned value lives in
+`tests/pins.json` under a key `group:item`: the item is the source path for an
+object, `path:0xVA` for a function, `#name` for a derived variant. An entry
+lists the sources it covers and the test modules that check it; each group
+says how its values are computed. Tests compare with
+`mcm2tool.pin_registry.check_pin(self, key, value)`, whose failure names the
+key and the command that repins it.
+
+```bash
+PYTHONPATH=. python tools/pins.py --list --for src/reconstructed/SceneManager.h  # keys a change reaches
+PYTHONPATH=. python tools/pins.py --check --for src/reconstructed/SceneManager.cpp
+PYTHONPATH=. python tools/pins.py --update --for src/reconstructed/SceneManager.cpp  # key: old -> new
+PYTHONPATH=. python tools/pins.py --update 'resolved:src/krusty2/vehicle/Bike.cpp:*'
+```
+
+`--for` follows includes, so a header selects its includers' pins. `--check`
+and `--update` need `VC6_ROOT`, and most modules also `MCM2_EXE` (a skipped
+module's keys are reported MISSING with the skip reason). They run the owning
+test modules, three at a time, with `MCM2_PIN_RECORD` set: `check_pin` then
+records each value instead of comparing it, so one run reports every changed
+key. `--update` refuses a key two modules compute differently (CONFLICT) and
+one whose value differs in a copy of the tree at another root (PATH); a key
+the registry lacks is added only for a module named with `--test`.
+
+Values do not depend on the checkout path: the views name the checkout's
+`__FILE__` literals by repository path and compare everything else. A worktree
+can therefore repin for main, and `--update`'s second root proves it for each
+value. `tools/tests_for.py` selects the tests of the pins whose covered sources
+a change reaches, and for an edit of `tests/pins.json` the tests of the keys
+it changes.

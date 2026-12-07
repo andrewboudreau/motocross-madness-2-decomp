@@ -13,6 +13,7 @@ from unittest.mock import patch
 
 from mcm2tool.coff import CoffObject
 from mcm2tool.pe import PEImage
+from mcm2tool.pin_registry import check_pin, key as pin_key, near_miss
 from mcm2tool.resolved_match import match_object
 from mcm2tool.rtti import parse_rtti
 from mcm2tool.toolchain import find_child_ci, find_vc6_bin, infer_vc98_root
@@ -137,8 +138,8 @@ class ModelRenderStateConnectionsTests(unittest.TestCase):
                         if source in SOURCES:
                             cases.append((source, target['candidate_symbol_contains'], int(target['target_va'], 0),
                                           target['target_size'], manifest.parent / target['bindings']))
-            partial = {tuple(row[:4]): row[4:] for row in evidence['partials']}
-            for source, symbol, va, size in partial:
+            partial = {tuple(row) for row in evidence['partials']}
+            for source, symbol, va, size in evidence['partials']:
                 cases.append((source, symbol, va, size, (ROOT / source).with_suffix('.bindings.json')))
             strict = preserved = 0
             for source, symbol, va, size, binding in dict.fromkeys(cases):
@@ -147,25 +148,22 @@ class ModelRenderStateConnectionsTests(unittest.TestCase):
                 if key not in partial:
                     self.assertTrue(result['strict_exact'], key); strict += 1
                 else:
-                    extent, positions, digest = partial[key]
-                    self.assertEqual((result['candidate_size'], result['strict_match']['matching_positions']),
-                                     (extent, positions), key)
                     with patch('mcm2tool.resolved_match.compare_bytes',
                                lambda original, candidate: {'digest': hashlib.sha256(candidate).hexdigest()}):
                         resolved = match_object(objects[source], symbol, va, b'',
                             {k: int(v, 0) for k, v in json.loads(binding.read_text()).items()})
-                    self.assertEqual(resolved['digest'], digest, key); preserved += 1
+                    check_pin(self, pin_key('resolved', source, va), near_miss(result, resolved['digest'])); preserved += 1
             # PickTrick and SelectRiderPose moved into KrustyBike.cpp as near misses (23 -> 25);
             # PickTrick is now strict exact (25 -> 24). ContactSolveImpulse, SetMatrixIn and Scale
             # moved in from samples as near misses (24 -> 27).
             self.assertEqual(preserved, 27)
-            for source, symbol, va, size, digest in evidence['additional_functions']:
-                self.assertEqual(objects[source].find_symbol(symbol).function_size, size)
+            for source, symbol, va in evidence['additional_functions']:
                 bindings = {k: int(v, 0) for k, v in json.loads((ROOT / source).with_suffix('.bindings.json').read_text()).items()}
                 with patch('mcm2tool.resolved_match.compare_bytes',
                            lambda original, candidate: {'digest': hashlib.sha256(candidate).hexdigest()}):
                     resolved = match_object(objects[source], symbol, va, b'', bindings)
-                self.assertEqual(resolved['digest'], digest, symbol)
+                check_pin(self, pin_key('resolved_body', source, va),
+                          {'function_size': objects[source].find_symbol(symbol).function_size, 'sha256': resolved['digest']})
             compiler = Path(os.environ['VC6_ROOT'])
             linker = find_child_ci(find_vc6_bin(compiler), 'link.exe')
             libraries = find_child_ci(infer_vc98_root(compiler), 'lib')

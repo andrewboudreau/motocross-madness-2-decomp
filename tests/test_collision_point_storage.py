@@ -11,6 +11,7 @@ import tempfile
 import unittest
 from mcm2tool.coff import CoffObject
 from mcm2tool.pe import PEImage
+from mcm2tool.pin_registry import check_pin
 from tools.match import compare
 
 ROOT=Path(__file__).resolve().parents[1]
@@ -92,7 +93,6 @@ class CollisionPointStorageTests(unittest.TestCase):
         targets=[t for t in json.loads((ROOT/'src/krusty2/collision/targets.json').read_text())
                  if t.get('source')=='CollisionPoint.cpp']
         self.assertEqual(len(targets),18)
-        baseline={POINT:(32,128,'65991f305c20e70f317d55cf6df8881b6d058c8bdf5cb98e32dc55205800b540')}
         with tempfile.TemporaryDirectory(prefix='mcm2-contact-storage-') as directory:
             for index,source in enumerate((POINT,)):
                 output=Path(directory)/('unit%d.obj'%index)
@@ -102,8 +102,8 @@ class CollisionPointStorageTests(unittest.TestCase):
                     env={**os.environ,'PYTHONPATH':str(ROOT)})
                 self.assertEqual(result.returncode,0,result.stdout+result.stderr)
                 obj=CoffObject(output);rows=object_rows(obj,ROOT)
-                self.assertEqual((len(rows),sum(len(x[3]) for x in rows),
-                                  hashlib.sha256(json.dumps(rows).encode()).hexdigest()),baseline[source])
+                check_pin(self,'collision_point_storage:'+source,{'sections':len(rows),'relocations':sum(len(x[3]) for x in rows),
+                          'sha256':hashlib.sha256(json.dumps(rows).encode()).hexdigest()})
                 self.assertFalse(any(s.name in (OLD_ZERO,OLD_AXIS) for s in obj.symbols))
                 self.assertTrue(any(s.name=='?Vec3Normalize@@YAPAUCollisionVec3@@PAU1@PBU1@@Z'
                                     and s.section_number==0 for s in obj.symbols))

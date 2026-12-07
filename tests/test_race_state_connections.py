@@ -11,6 +11,7 @@ import tempfile
 import unittest
 from mcm2tool.coff import CoffObject
 from mcm2tool.pe import PEImage
+from mcm2tool.pin_registry import check_pin, key as pin_key, near_miss
 from mcm2tool.toolchain import find_child_ci, find_vc6_bin, infer_vc98_root
 from tools.match import compare
 from tools.run_calibration import CASES
@@ -101,7 +102,7 @@ class RaceStateConnectionsTests(unittest.TestCase):
             (4335476, 0x4933e0), (4335747, 0x4933e0)):
             call = next(decoder.disasm(retail.bytes_at_va(address, 5), address))
             self.assertEqual((call.mnemonic, call.operands[0].imm), ('call', target))
-        partials = {tuple(row[:4]): row[4:] for row in json.loads(
+        partials = {tuple(row) for row in json.loads(
             (ROOT / 'tests/fixtures/race_state_partials.json').read_text())['partials']}
         with tempfile.TemporaryDirectory(prefix='mcm2-race-state-') as directory:
             output = Path(directory)
@@ -151,9 +152,9 @@ CHECK(record,sizeof(ReceivedRacerState)==0x60 && offsetof(ReceivedRacerState,sta
                 result = compare(retail, obj, symbol, va, size, ROOT / binding)
                 key = (source, symbol, va, size)
                 if key in partials:
-                    extent, positions, digest = partials[key]
-                    self.assertEqual((result['candidate_size'], result['strict_match'].get('matching_positions'),
-                                      fingerprint(obj, symbol)), (extent, positions, digest), key)
+                    # BikeRace bodies take the race-event fingerprint, KrustyBike ones the gearbox one.
+                    group = 'race_state' if '@BikeRace@@' in symbol else 'gearbox'
+                    check_pin(self, pin_key(group, source, va), near_miss(result, fingerprint(obj, symbol)))
                     preserved += 1
                 else:
                     self.assertTrue(result['strict_exact'], (key, result))

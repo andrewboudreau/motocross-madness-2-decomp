@@ -11,6 +11,7 @@ import unittest
 
 from mcm2tool.coff import CoffObject
 from mcm2tool.pe import PEImage
+from mcm2tool.pin_registry import check_pin
 from tools.match import compare
 from test_visibility_connections import view
 
@@ -58,7 +59,7 @@ class FrozenCameraConnectionsTests(unittest.TestCase):
             consumer, provider, layout = (objects[n] for n in ('consumer', 'provider', 'layout'))
             rows, filenames = view(consumer, normalize_paths=(ROOT,))
             self.assertEqual([name for _, name in filenames], [SOURCE])
-            self.assertEqual(pin(rows), expected['after'])
+            check_pin(self, 'frozen_camera:' + SOURCE, pin(rows))
             # VisibilityClipper::TestBox moved in from its sample: one section, 25 relocations.
             self.assertEqual((len(rows), sum(len(row[3]) for row in rows)), (91, 421))
             indexed = {row[0]: row for row in rows}
@@ -78,7 +79,7 @@ class FrozenCameraConnectionsTests(unittest.TestCase):
                 (6, 20, ('external', DTOR, 0, 0))],)
             del indexed[added]
             original = sorted(indexed.values(), key=lambda row: repr(row[0]))
-            self.assertEqual(pin(original), expected['before_joined'])
+            check_pin(self, 'frozen_camera:' + SOURCE + '#before_joined', pin(original))
             self.assertEqual((len(original), sum(len(row[3]) for row in original)), (90, 420))
             bindings = ROOT/Path(SOURCE).with_suffix('.bindings.json')
             targets = json.loads((ROOT/'src/krusty2/visibility/targets.json').read_text())

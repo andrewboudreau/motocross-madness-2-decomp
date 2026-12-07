@@ -12,6 +12,7 @@ import unittest
 
 from mcm2tool.coff import CoffObject
 from mcm2tool.pe import PEImage
+from mcm2tool.pin_registry import check_pin
 from tools.match import compare
 from tools.run_calibration import CASES
 
@@ -95,7 +96,6 @@ class TextureLzwConnectionTests(unittest.TestCase):
         }.items():
             self.assertEqual(code[va], expected)
         self.assertEqual(struct.unpack('<I', retail.bytes_at_va(0x555fec + 5*4, 4))[0], 0x4c6080)
-        pins = json.loads((ROOT/'tests/fixtures/texture_lzw_objects.json').read_text())
         strict = 0
         with tempfile.TemporaryDirectory(prefix='mcm2-texture-lzw-') as directory:
             objects = {}
@@ -110,9 +110,8 @@ class TextureLzwConnectionTests(unittest.TestCase):
                 objects[source] = coff = CoffObject(obj)
                 if source in SOURCES:
                     rows = whole_object(coff)
-                    self.assertEqual(len(rows), pins[source]['sections'])
-                    self.assertEqual(sum(len(r[3]) for r in rows), pins[source]['relocations'])
-                    self.assertEqual(hashlib.sha256(json.dumps(rows).encode()).hexdigest(), pins[source]['sha256'])
+                    check_pin(self, 'texture_lzw:' + source, {'sections': len(rows), 'relocations': sum(len(r[3]) for r in rows),
+                                                              'sha256': hashlib.sha256(json.dumps(rows).encode()).hexdigest()})
                 for case in CASES:
                     if case['source'] != source or source == SOURCES[1]:
                         continue

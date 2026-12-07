@@ -11,6 +11,7 @@ import unittest
 
 from mcm2tool.coff import CoffObject
 from mcm2tool.pe import PEImage
+from mcm2tool.pin_registry import check_pin
 from mcm2tool.toolchain import find_child_ci, find_vc6_bin, infer_vc98_root
 from tools.match import compare
 from tools.run_calibration import CASES
@@ -163,9 +164,8 @@ class PaletteGetterConnections(unittest.TestCase):
                 _,obj=compile_source(ROOT/source,'unit%d'%i);objects[source]=obj
                 if source in SOURCES:
                     rows=whole_object(obj)
-                    self.assertEqual((len(rows),sum(len(r[3])for r in rows)),
-                                     (pins['objects'][source]['sections'],pins['objects'][source]['relocations']))
-                    self.assertEqual(hashlib.sha256(json.dumps(rows).encode()).hexdigest(),pins['objects'][source]['sha256'])
+                    check_pin(self,'palette_getter:'+source,{'sections':len(rows),'relocations':sum(len(r[3])for r in rows),
+                              'sha256':hashlib.sha256(json.dumps(rows).encode()).hexdigest()})
                     self.assertFalse(any(s.name in RENAMES for s in obj.symbols))
                 for case in CASES:
                     if case['source']!=source:continue

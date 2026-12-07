@@ -11,6 +11,7 @@ import unittest
 
 from mcm2tool.coff import CoffObject
 from mcm2tool.pe import PEImage
+from mcm2tool.pin_registry import check_pin
 from mcm2tool.rtti import parse_rtti
 from mcm2tool.toolchain import find_child_ci, find_vc6_bin, infer_vc98_root
 from tools.match import compare
@@ -175,10 +176,9 @@ class EditBoxDrawTests(unittest.TestCase):
             empty=candidate.find_symbol('??_C@_00A@?$AA@')
             self.assertEqual((empty.value,candidate.section(empty.section_number).name),(0,'.bss'))
             self.assertFalse(any(s.name.startswith(('.CRT','.data','.xdata')) for s in candidate.sections))
-            baseline=json.loads((ROOT/'tests/fixtures/edit_box_draw_aggregate.json').read_text())
             view=complete_object(aggregate,True)
-            self.assertEqual((len(view),sum(len(row[-1]) for row in view)),(733,3914))
-            self.assertEqual(hashlib.sha256(json.dumps(view,separators=(',',':')).encode()).hexdigest(),baseline['sha256'])
+            check_pin(self,'edit_box_draw:'+SOURCE,{'sections':len(view),'relocations':sum(len(row[-1]) for row in view),
+                      'sha256':hashlib.sha256(json.dumps(view,separators=(',',':')).encode()).hexdigest()})
             table=aggregate.find_symbol('??_7UIEditBox@@6B@')
             routes={r.virtual_address-table.value:aggregate.symbol_by_index[r.symbol_index].name for r in aggregate.relocations if r.section_number==table.section_number}
             self.assertEqual(routes[40*4],SYMBOL)

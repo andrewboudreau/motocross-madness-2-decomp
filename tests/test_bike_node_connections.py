@@ -12,6 +12,7 @@ from unittest.mock import patch
 
 from mcm2tool.coff import CoffObject
 from mcm2tool.pe import PEImage
+from mcm2tool.pin_registry import check_pin, key as pin_key, near_miss
 from mcm2tool.resolved_match import match_object
 from tools.match import compare
 
@@ -21,22 +22,23 @@ SOURCES = ('src/krusty2/vehicle/Bike.cpp', 'src/krusty2/vehicle/KrustyBike.cpp',
 FIND = '?FindByName@SoultreeObject@@QAEPAV1@PBD@Z'
 BOUNDS = '?GetSubtreeBounds@SoultreeObject@@QAEXPAUVec3@@0@Z'
 MATRIX = '?SetMatrixIn@SoultreeObject@@QAEXPAV1@PAUMatrix4@@@Z'
-# Complete relocation-resolved hashes captured before connecting these callers.
-# They preserve existing nonexact bodies, not establish retail byte identity.
+# Complete relocation-resolved bodies captured before connecting these callers, pinned
+# in tests/pins.json as resolved:SOURCE:0xVA. They preserve existing nonexact
+# bodies, not establish retail byte identity.
 PARTIAL = [
-    ('src/krusty2/vehicle/Bike.cpp', 'ApplyCollisionEvent@Bike', 4215184, 2874, 2865, 1758, '2ee145a08a8327876d857cb620c7c7e00da6085641564e4882ba36aca63c9f30'),
-    ('src/krusty2/vehicle/Bike.cpp', 'DistributeContactForce@Bike', 4219072, 1678, 1678, 1677, 'aaa8295baf0865125e0a657a14607ee3f28d8ad2446b0dd2a609d03475342193'),
-    ('src/krusty2/vehicle/Bike.cpp', 'SelectRiderPose@Bike', 4221664, 2396, 2396, 2381, '338d3d3bcc6186d045edc57dc13b5caa9080f192abf4b93647400e24887499fb'),
-    ('src/krusty2/vehicle/Bike.cpp', 'UpdateRiderPose@Bike', 4224064, 485, 474, 188, 'b54d0bbdb1c68a8d8c58a2368d2f31f5f0df23c1f6d12380fa84191bd009289e'),
-    ('src/krusty2/vehicle/Bike.cpp', 'ComputeSlideAngle@Bike', 4243456, 1015, 1015, 1015, '8d9fc7c8ab8a5f14dd8878f4764f853caaded1c1828345663fc53b3a2acb53a3'),
-    ('src/krusty2/vehicle/Bike.cpp', 'IntegrateSteerTorque@Bike', 4236576, 2272, 2272, 2084, '3cf3ebbf965fecf2b9f005b5b4d620860be4b78c96f426345cc8b16ef5bb5036'),
-    ('src/krusty2/vehicle/Bike.cpp', 'LoadBike@Bike', 4225472, 6745, 6745, 6428, '9bcbfd9d8f540b6e0d5940830d4fc4450dd15d499a5018587c34c76ff10e393e'),
-    ('src/krusty2/soultree/soultree.cpp', 'SetMatrixIn', 5224640, 1096, 1096, 1075, '11b532382fb7effdf9149b82a67f3643d66de24ce121c1758356864be9180d1b'),
-    ('src/krusty2/vehicle/KrustyBike.cpp', 'IsSpeedGainBelowLimit@KrustyBike', 4790688, 229, 230, 151, '3124025ed125d088a9cf9d706154f76eb28d5e8661543863782a91d540c2e19f'),
-    ('src/krusty2/vehicle/KrustyBike.cpp', 'FindPlacement@KrustyBike', 4791568, 1296, 1296, 548, '177e575d9440c2edf215c83c48a6b94d43a5e3dbb3b1280061429e44149630a4'),
-    ('src/krusty2/vehicle/KrustyBike.cpp', 'SendStateDelta@KrustyBike', 4795088, 2315, 2312, 192, '1941ddbc72fdfd7b01b5ad4ea65fcace024e8e828a4019450c91e9f4d1fb6a95'),
-    ('src/krusty2/vehicle/KrustyBike.cpp', 'InterpolateNetworkState@KrustyBike', 4798048, 8545, 8551, 2349, 'a3f021bba665a8b7ca4976bc6be2dc851e9b840903bd099160e6e4f0867cc12d'),
-    ('src/krusty2/vehicle/KrustyBike.cpp', 'UpdateRiderPose@KrustyBike', 4779680, 2920, 2964, 609, 'cfe93dcb45da6ddbf6e0ef31d7a7f34c8193469384616bb789c6d1334bb84b2a'),
+    ('src/krusty2/vehicle/Bike.cpp', 'ApplyCollisionEvent@Bike', 4215184, 2874),
+    ('src/krusty2/vehicle/Bike.cpp', 'DistributeContactForce@Bike', 4219072, 1678),
+    ('src/krusty2/vehicle/Bike.cpp', 'SelectRiderPose@Bike', 4221664, 2396),
+    ('src/krusty2/vehicle/Bike.cpp', 'UpdateRiderPose@Bike', 4224064, 485),
+    ('src/krusty2/vehicle/Bike.cpp', 'ComputeSlideAngle@Bike', 4243456, 1015),
+    ('src/krusty2/vehicle/Bike.cpp', 'IntegrateSteerTorque@Bike', 4236576, 2272),
+    ('src/krusty2/vehicle/Bike.cpp', 'LoadBike@Bike', 4225472, 6745),
+    ('src/krusty2/soultree/soultree.cpp', 'SetMatrixIn', 5224640, 1096),
+    ('src/krusty2/vehicle/KrustyBike.cpp', 'IsSpeedGainBelowLimit@KrustyBike', 4790688, 229),
+    ('src/krusty2/vehicle/KrustyBike.cpp', 'FindPlacement@KrustyBike', 4791568, 1296),
+    ('src/krusty2/vehicle/KrustyBike.cpp', 'SendStateDelta@KrustyBike', 4795088, 2315),
+    ('src/krusty2/vehicle/KrustyBike.cpp', 'InterpolateNetworkState@KrustyBike', 4798048, 8545),
+    ('src/krusty2/vehicle/KrustyBike.cpp', 'UpdateRiderPose@KrustyBike', 4779680, 2920),
 ]
 
 
@@ -120,17 +122,15 @@ class BikeNodeConnectionsTests(unittest.TestCase):
                 self.assertTrue(compare(retail, objects[source], symbol, va, size, bindings)['strict_exact'],
                                 (source, symbol))
             self.assertGreaterEqual(len(dict.fromkeys(cases)), 189)
-            for source, symbol, va, size, candidate_size, positions, digest in PARTIAL:
+            for source, symbol, va, size in PARTIAL:
                 bindings_path = (ROOT / source).with_suffix('.bindings.json')
                 obj = objects[source]
                 result = compare(retail, obj, symbol, va, size, bindings_path)
-                self.assertEqual((result['candidate_size'], result['strict_match']['matching_positions']),
-                                 (candidate_size, positions))
                 bindings = {key: int(value, 0) for key, value in json.loads(bindings_path.read_text()).items()}
                 with patch('mcm2tool.resolved_match.compare_bytes',
                            lambda original, candidate: {'digest': hashlib.sha256(candidate).hexdigest()}):
                     resolved = match_object(obj, symbol, va, b'', bindings)
-                self.assertEqual(resolved['digest'], digest, (source, symbol))
+                check_pin(self, pin_key('resolved', source, va), near_miss(result, resolved['digest']))
 
 
 if __name__ == '__main__':

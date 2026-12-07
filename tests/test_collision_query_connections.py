@@ -14,6 +14,7 @@ from unittest.mock import patch
 
 from mcm2tool.coff import CoffObject
 from mcm2tool.pe import PEImage
+from mcm2tool.pin_registry import check_pin, key as pin_key, near_miss
 from mcm2tool.resolved_match import match_object
 from mcm2tool.toolchain import find_child_ci, find_vc6_bin, infer_vc98_root
 from tools.match import compare
@@ -154,7 +155,7 @@ class CollisionQueryConnectionsTests(unittest.TestCase):
                         if source in SOURCES:
                             cases.append((source, target['candidate_symbol_contains'], int(target['target_va'], 0),
                                           target['target_size'], manifest.parent / target['bindings']))
-            partials = {tuple(row[:4]): row[4:] for row in evidence['partials']}
+            partials = {tuple(row) for row in evidence['partials']}
             strict = preserved = 0
             checked_callers = set()
             addresses = {objects[NODE if name.startswith('GetPositionIn') else QUERY].find_symbol('?' + name + '@@').name: va
@@ -181,14 +182,11 @@ class CollisionQueryConnectionsTests(unittest.TestCase):
                 if key not in partials:
                     self.assertTrue(result['strict_exact'], key); strict += 1
                 else:
-                    extent, positions, digest = partials[key]
-                    self.assertEqual((result['candidate_size'], result['strict_match']['matching_positions']),
-                                     (extent, positions), key)
                     with patch('mcm2tool.resolved_match.compare_bytes',
                                lambda original, candidate: {'digest': hashlib.sha256(candidate).hexdigest()}):
                         resolved = match_object(objects[source], symbol, va, b'',
                             {k: int(v, 0) for k, v in json.loads(binding.read_text()).items()})
-                    self.assertEqual(resolved['digest'], digest, key); preserved += 1
+                    check_pin(self, pin_key('resolved', source, va), near_miss(result, resolved['digest'])); preserved += 1
             self.assertEqual(preserved, 16)
             self.assertEqual(len(checked_callers), 18)
             compiler = Path(os.environ['VC6_ROOT'])

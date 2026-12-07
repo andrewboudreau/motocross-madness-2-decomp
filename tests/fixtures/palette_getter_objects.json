@@ -4,13 +4,6 @@
     "?GetIndexFrom555@TextureColorMapperView@@QAEPAEXZ": "?GetIndexFrom555@ColorMapper@@QAEPAEXZ",
     "?GetIndexFrom565@TextureColorMapperView@@QAEPAEXZ": "?GetIndexFrom565@ColorMapper@@QAEPAEXZ"
   },
-  "objects": {
-    "src/reconstructed/Pixtrans.cpp": {
-      "sections": 57,
-      "relocations": 153,
-      "sha256": "401e9205c997e5b9b10a04054ec9e570f1ad4781bbad6718c15a51ae72e9cf2c"
-    }
-  },
   "getter_calls": {
     "src/reconstructed/Pixtrans.cpp": [
       {

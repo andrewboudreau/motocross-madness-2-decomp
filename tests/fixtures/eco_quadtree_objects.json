@@ -8,23 +8,6 @@
     "?IsValidCode@EcoQuadTreeView@@QAEHI@Z": "?IsValidCode@QuadTree@@QAEHI@Z",
     "?g_collisionQuadTree@@3PAVEcoQuadTreeView@@A": "?g_collisionQuadTree@@3PAVQuadTree@@A"
   },
-  "objects": {
-    "src/reconstructed/EcoSystem.cpp": {
-      "sections": 208,
-      "relocations": 1149,
-      "sha256": "4578dc72b5462b66659b325c6ee7473a14f184a75a6e6ebfe3f1545d3b5c3940"
-    },
-    "src/krusty2/broadphase/Quadtree.cpp": {
-      "sections": 51,
-      "relocations": 126,
-      "sha256": "ac0df5eaecbe5e62913861d6a285db0df5fe94c4ae62f03e8b2b52df3558ceaa"
-    },
-    "src/krusty2/visibility/VisibilityQuadTree.cpp": {
-      "sections": 91,
-      "relocations": 421,
-      "sha256": "5af0bd79b6645abb25902a01b0616c11bae5a87135419e53f803668516bc2a5c"
-    }
-  },
   "inventory": [
     [
       "src/reconstructed/EcoSystem.cpp",

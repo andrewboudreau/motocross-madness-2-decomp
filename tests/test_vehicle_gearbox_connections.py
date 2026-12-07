@@ -12,6 +12,7 @@ from types import SimpleNamespace
 
 from mcm2tool.coff import CoffObject
 from mcm2tool.pe import PEImage
+from mcm2tool.pin_registry import check_pin, key as pin_key, near_miss
 from mcm2tool.toolchain import find_child_ci, find_vc6_bin, infer_vc98_root
 from tools.match import compare
 from tools.run_calibration import CASES
@@ -180,7 +181,7 @@ class VehicleGearboxConnectionsTests(unittest.TestCase):
         retail = PEImage(image)
         decoder = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_32)
         decoder.detail = True
-        partials = {tuple(row[:4]): row[4:] for row in json.loads(
+        partials = {tuple(row) for row in json.loads(
             (ROOT / 'tests/fixtures/vehicle_gearbox_partials.json').read_text())['partials']}
         with tempfile.TemporaryDirectory(prefix='mcm2-gearbox-') as directory:
             output = Path(directory)
@@ -216,10 +217,7 @@ class VehicleGearboxConnectionsTests(unittest.TestCase):
                     self.assertTrue(result['strict_exact'], key)
                     strict += 1
                 else:
-                    extent, positions, digest = partials[key]
-                    self.assertEqual((result['candidate_size'], result['strict_match'].get('matching_positions')),
-                                     (extent, positions), key)
-                    self.assertEqual(fingerprint(obj, symbol), digest, key)
+                    check_pin(self, pin_key('gearbox', source, va), near_miss(result, fingerprint(obj, symbol)))
                     preserved += 1
                 entry = obj.find_symbol(symbol)
                 _, _, relocs = obj.symbol_extent(entry)

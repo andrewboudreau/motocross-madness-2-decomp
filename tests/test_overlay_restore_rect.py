@@ -11,6 +11,7 @@ import unittest
 
 from mcm2tool.coff import CoffObject
 from mcm2tool.pe import PEImage
+from mcm2tool.pin_registry import check_pin
 from mcm2tool.rtti import parse_rtti
 from mcm2tool.toolchain import find_child_ci, find_vc6_bin, infer_vc98_root
 from tools.match import compare
@@ -24,6 +25,7 @@ ROOT = Path(__file__).resolve().parents[1]
 # links a validation unit holding only its definition (tools/unit_source.py).
 CANONICAL = ROOT/'src/reconstructed/Overlay.cpp'
 BINDINGS = ROOT/'src/reconstructed/Overlay.bindings.json'
+PIN = 'overlay_restore_rect:src/reconstructed/Overlay.cpp'  # tests/pins.json key prefix
 SYMBOL = '?RestoreRect@Overlay@@QAEHPBUOverlayRect@@@Z'
 HELPERS = [('PCTextureMap','void* PCTextureMap::LockSurface(',0x4c79e0,99),
            ('PCTextureMap','int PCTextureMap::UnlockSurface(',0x4c7a50,25),
@@ -107,7 +109,7 @@ class OverlayRestoreTests(unittest.TestCase):
             candidate_path,candidate=compile_source(SOURCE,'candidate')
             result=compare(image,candidate,SYMBOL,0x4b6710,365,BINDINGS)
             self.assertEqual((result['candidate_size'],result['strict_match']['matching_positions'],result['strict_exact']),(365,105,False))
-            self.assertEqual(hashlib.sha256(signature(candidate,SYMBOL)[0]).hexdigest(),'4e1a5be860f09530e028f97f7612e950583d8d806ad7077c6f0f2bc96cdc221b')
+            check_pin(self,PIN+'#candidate',hashlib.sha256(signature(candidate,SYMBOL)[0]).hexdigest())
             self.assertEqual([(s.name,s.raw_size,s.characteristics) for s in candidate.sections if not s.name.startswith('.debug')],[('.drectve',40,0x100a00),('.text',368,0x60501020)])
             self.assertEqual([s.name for s in candidate.symbols if s.storage_class==2 and s.section_number==0],['?PixelFormatBytesPerPixel@@YAHH@Z'])
             self.assertEqual([s.name for s in candidate.symbols if s.storage_class==2 and s.section_number>0],[SYMBOL])
@@ -117,7 +119,7 @@ class OverlayRestoreTests(unittest.TestCase):
             old_path,old=compile_source(ordinary,'ordinary')
             old_result=compare(image,old,SYMBOL,0x4b6710,365,BINDINGS)
             self.assertEqual((old_result['candidate_size'],old_result['strict_match']['matching_positions']),(350,58))
-            self.assertEqual(hashlib.sha256(signature(old,SYMBOL)[0]).hexdigest(),'e8cbbc2537ccb3e743524165750725804db88b8bab7110e4cc6266274641d31e')
+            check_pin(self,PIN+'#ordinary',hashlib.sha256(signature(old,SYMBOL)[0]).hexdigest())
             self.assertEqual([(r[0],r[1],r[2]) for r in signature(old,SYMBOL)[2]],[(49,20,'?PixelFormatBytesPerPixel@@YAHH@Z'),(80,20,'?PixelFormatBytesPerPixel@@YAHH@Z'),(218,20,'?PixelFormatBytesPerPixel@@YAHH@Z')])
             canonical={unit:compile_source(ROOT/f'src/reconstructed/{unit}.cpp',unit)[1] for unit in ('PCTextureMap','Tgafile','TrackOverlay','Overlay')}
             helper_source=output/'helpers.cpp'

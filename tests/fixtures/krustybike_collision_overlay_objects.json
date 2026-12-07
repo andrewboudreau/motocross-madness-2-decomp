@@ -5,11 +5,7 @@
     "?Title@KbOverlay@@QAAXHPBDZZ": "?Title@DebugOverlay@@QAAXHPBDZZ",
     "?Print@KbOverlay@@QAAXHPBDZZ": "?Print@DebugOverlay@@QAAXHPBDZZ"
   },
-  "objects": {
-    "src/krusty2/vehicle/KrustyBike.cpp": {
-      "sections": 289,
-      "relocations": 1587,
-      "sha256": "64c81812a8c5ff2fe6af26b67a95487391a3c74244ac6f0c8b5fccda900027cb"
-    }
-  }
+  "objects": [
+    "src/krusty2/vehicle/KrustyBike.cpp"
+  ]
 }

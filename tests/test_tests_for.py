@@ -22,7 +22,7 @@ FILES = {
     'src/x/Bar.cpp': 'int bar;\n',
     'src/x/Baz.cpp': 'int baz;\n',
     'src/x/Qux.cpp': 'int qux;\n',
-    'tests/fixtures/b_objects.json': json.dumps({'objects': {'src/x/Bar.cpp': {'sha256': '0' * 64}}}),
+    'tests/fixtures/b_objects.json': json.dumps({'partials': [['src/x/Bar.cpp', '?bar@@3HA', 4096, 4]]}),
     'tests/fixtures/d_one.json': json.dumps({'source': 'src/x/Qux.cpp'}),
     'tests/fixtures/probe.cpp': '#include "Common.h"\nint probe;\n',
     'tests/conftest.py': 'SOURCE = "src/x/Bar.cpp"\n',
@@ -86,7 +86,7 @@ class SyntheticRepositoryTests(unittest.TestCase):
         self.assertIn('names src/x/Foo.cpp (includes src/x/Common.h)', got['tests/test_a.py'])
         self.assertIn('names tests/fixtures/probe.cpp (includes src/x/Common.h)', got['tests/test_e.py'])
 
-    def test_fixture_pin_selects_its_tests(self):
+    def test_fixture_that_names_a_source_selects_its_tests(self):
         self.assertEqual(self.select('src/x/Bar.cpp'),
                          {'tests/test_b.py': ['fixture tests/fixtures/b_objects.json names src/x/Bar.cpp']})
 
@@ -124,6 +124,73 @@ class SyntheticRepositoryTests(unittest.TestCase):
         self.assertEqual(got['tests/test_b.py'], ["fixture tests/fixtures/b_objects.json names 'Bar.cpp'"])
 
 
+REGISTRY = {'groups': {'demo': {'how': 'a synthetic value'}}, 'pins': {
+    'demo:src/x/Foo.cpp': {'covers': ['src/x/Foo.cpp'], 'tests': ['tests/test_a.py'], 'value': 1},
+    'demo:src/x/Bar.cpp': {'covers': ['src/x/Bar.cpp'], 'tests': ['tests/test_b.py', 'tests/test_gone.py'],
+                           'value': 2},
+}}
+PIN_FILES = {
+    'config/game_build.json': json.dumps({'includes': ['src/x']}),
+    'src/x/Common.h': 'int common;\n',
+    'src/x/Foo.cpp': '#include "Common.h"\nint foo;\n',
+    'src/x/Bar.cpp': 'int bar;\n',
+    'tests/pins.json': json.dumps(REGISTRY),
+    'tests/test_a.py': "check_pin(self, 'demo:' + SOURCE, value)\n",     # names no source
+    'tests/test_b.py': "check_pin(self, 'demo:' + SOURCE, value)\n",
+    'tests/test_c.py': 'import test_a\n',
+    'tests/test_d.py': '# a comment that names tests/pins.json\n',
+}
+
+
+class PinRegistryTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.td = tempfile.TemporaryDirectory()
+        cls.root = Path(cls.td.name)
+        for name, text in PIN_FILES.items():
+            path = cls.root / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(text, encoding='utf-8')
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.td.cleanup()
+
+    def select(self, *changed):
+        return tests_for.tests_for_paths(list(changed), self.root)
+
+    def test_covered_source_selects_the_pin_tests_and_their_importers(self):
+        self.assertEqual(self.select('src/x/Foo.cpp'),
+                         {'tests/test_a.py': ['pin demo:src/x/Foo.cpp covers src/x/Foo.cpp'],
+                          'tests/test_c.py': ['imports tests/test_a.py']})
+        # A listed module that is gone is not reported.
+        self.assertEqual(self.select('src/x/Bar.cpp'),
+                         {'tests/test_b.py': ['pin demo:src/x/Bar.cpp covers src/x/Bar.cpp']})
+
+    def test_header_selects_the_pins_of_its_includers(self):
+        got = self.select('src/x/Common.h')
+        self.assertEqual(got['tests/test_a.py'], ['pin demo:src/x/Foo.cpp covers src/x/Foo.cpp (includes src/x/Common.h)'])
+        self.assertNotIn('tests/test_b.py', got)
+
+    def test_registry_change_selects_the_tests_of_changed_keys(self):
+        before = json.loads(json.dumps(REGISTRY))
+        before['pins']['demo:src/x/Bar.cpp']['value'] = 3
+        before['pins']['demo:src/x/Old.cpp'] = {'covers': [], 'tests': ['tests/test_c.py'], 'value': 0}
+        self.assertEqual(tests_for.changed_pins(self.root, json.dumps(before)),
+                         {'demo:src/x/Bar.cpp': ['tests/test_b.py', 'tests/test_gone.py'],
+                          'demo:src/x/Old.cpp': ['tests/test_c.py']})
+        self.assertEqual(tests_for.changed_pins(self.root, json.dumps(REGISTRY)), {})
+        # This root has no git history: every key counts as changed. A test that only
+        # names tests/pins.json is not selected by the name.
+        got = self.select('tests/pins.json')
+        self.assertEqual(sorted(got), ['tests/test_a.py', 'tests/test_b.py', 'tests/test_c.py'])
+        self.assertEqual(got['tests/test_b.py'], ['tests/pins.json changes pin demo:src/x/Bar.cpp'])
+
+    def test_regex_searches_registry_entries(self):
+        got = tests_for.tests_for_regex(r'Bar\.cpp', self.root)
+        self.assertEqual(got, {'tests/test_b.py': ["pin demo:src/x/Bar.cpp in tests/pins.json matches 'Bar.cpp'"]})
+
+
 class IncludeGraphTests(unittest.TestCase):
     def test_quoted_includes_resolve_like_cl(self):
         files = {
@@ -149,21 +216,16 @@ class IncludeGraphTests(unittest.TestCase):
 
 
 class RepositoryTests(unittest.TestCase):
-    def test_every_object_pin_selects_the_tests_that_load_it(self):
-        pins = {}
-        for path in sorted((ROOT / 'tests/fixtures').glob('*_objects.json')):
-            sources = list(json.loads(path.read_text(encoding='utf-8')).get('objects', {}))
-            if sources:
-                pins[path.name] = sources
-        self.assertGreaterEqual(len(pins), 30)
-        changed = sorted({source for sources in pins.values() for source in sources})
+    def test_every_pin_selects_the_tests_that_check_it(self):
+        pins = tests_for.registry_pins(ROOT)
+        self.assertGreaterEqual(len(pins), 200)
+        changed = sorted({source for entry in pins.values() for source in entry['covers']})
         selected = tests_for.tests_for_paths(changed)
-        texts = tests_for.Texts(ROOT)
         checked = 0
-        for pin in pins:
-            for test in texts.fixture_users(f'tests/fixtures/{pin}'):
-                self.assertTrue(any(why.startswith(f'fixture tests/fixtures/{pin} ')
-                                    for why in selected.get(test, [])), (pin, test))
+        for key, entry in pins.items():
+            for test in entry['tests']:
+                self.assertTrue(any(why.startswith(f'pin {key} covers ') for why in selected.get(test, [])),
+                                (key, test))
                 checked += 1
         self.assertGreaterEqual(checked, len(pins))
 

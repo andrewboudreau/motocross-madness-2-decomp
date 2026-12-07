@@ -6,6 +6,7 @@ ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT))
 from mcm2tool.coff import CoffObject
 from mcm2tool.pe import PEImage
+from mcm2tool.pin_registry import check_pin
 from mcm2tool.rtti import parse_rtti
 from mcm2tool.toolchain import find_child_ci,find_vc6_bin,infer_vc98_root
 from tools.match import compare
@@ -80,7 +81,7 @@ class VegetationConnectionsTests(unittest.TestCase):
                 with patch.object(object_view,'FILENAMES',SOURCES):
                     view=object_view.whole_object(obj,(ROOT,))
                 pin={'sections':len(view),'relocations':sum(len(r[-1])for r in view),'sha256':hashlib.sha256(json.dumps(view,separators=(',',':')).encode()).hexdigest()}
-                self.assertEqual(pin,pins['objects'][source])
+                check_pin(self,'vegetation_connections:'+source,pin)
             cases=[(c['source'],c['symbol'],int(c['target_va'],0),c['target_size'],ROOT/c['bindings'])for c in CASES if c['source']in SOURCES]
             for parent in ('src/krusty2','samples/physics'):
                 for manifest in (ROOT/parent).rglob('targets.json'):

@@ -3,17 +3,5 @@
   "renames": {
     "?GetCurrentTexture@DialogUIAnimView@@QAEHXZ": "?GetCurrentTexture@UIAnim@@QAEPAVTextureMap@@XZ",
     "?AdvancePastSounds@CursorUIAnimView@@QAEHXZ": "?AdvancePastSounds@UIAnim@@QAEPAVTextureMap@@XZ"
-  },
-  "objects": {
-    "src/reconstructed/GUIManager.cpp": {
-      "sections": 210,
-      "relocations": 876,
-      "sha256": "7b8f9d0b5b3b27e400d5fc0897245a641e7c6e4d88e1606f65eaca2a94db2875"
-    },
-    "src/reconstructed/DlgProcs.cpp": {
-      "sections": 557,
-      "relocations": 4155,
-      "sha256": "a48dd61f168f8f23be3e72e69d8d6a0fd36d650d847a507d57f90c2a806d2b46"
-    }
   }
 }

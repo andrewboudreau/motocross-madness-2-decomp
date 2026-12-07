@@ -5,145 +5,97 @@
       "src/krusty2/collision/CollisionObject.cpp",
       "CollisionRelativeFrame",
       4399712,
-      458,
-      458,
-      441,
-      "13b2593df0c30c371064af085046e1a443542dd1c1e0ffd8a65d4d3206e34670"
+      458
     ],
     [
       "src/krusty2/collision/CollisionObject.cpp",
       "HullVsHullSwept",
       4418288,
-      852,
-      852,
-      844,
-      "320d39ad3d8c0d195933888a353ea57efcc66200c0738ac582f822d1fe0783f3"
+      852
     ],
     [
       "src/krusty2/collision/CollisionObject.cpp",
       "HullVsModel@",
       4419152,
-      2205,
-      2205,
-      2109,
-      "c4b9ed6ec90da1e5657a84fab522747d38934707f27e262cbbacf1aafce24444"
+      2205
     ],
     [
       "src/krusty2/collision/CollisionObject.cpp",
       "HullVsModelSwept",
       4421360,
-      707,
-      707,
-      695,
-      "2b3660dde5a5e2a4f5ba064b1b13c626b5b0cb9a98e9be861a12b45a95ce2240"
+      707
     ],
     [
       "src/krusty2/collision/CollisionObject.cpp",
       "ModelVsHull@",
       4422688,
-      716,
-      716,
-      712,
-      "d993b6c5c7d30e6f1e265114c539161fe72efec204003716f25930e036976033"
+      716
     ],
     [
       "src/krusty2/collision/CollisionObject.cpp",
       "ModelVsHullSwept",
       4423408,
-      906,
-      906,
-      857,
-      "2407ee32709171cbc61ade59c097784d46282c6eec3cad7cbe019bf9fb0be4f9"
+      906
     ],
     [
       "src/krusty2/collision/CollisionObject.cpp",
       "ModelVsModel@",
       4424320,
-      710,
-      710,
-      705,
-      "7f56a12b37d0099e2ea419dfaa50e4d6fc0deb9750bb9a57f18678c57e531c10"
+      710
     ],
     [
       "src/krusty2/collision/CollisionObject.cpp",
       "ModelVsModelSwept",
       4425040,
-      783,
-      783,
-      734,
-      "211d6cb7d1607d1b2adc4d8a4b809251304278d8e4d68a2e315b583e6727ba8c"
+      783
     ],
     [
       "src/krusty2/collision/CollisionObject.cpp",
       "UpdateModelBounds@CollisionObject",
       4411056,
-      1885,
-      1885,
-      1666,
-      "0eca7fc79b13ba16d007be417af6f90b092fd9a6219b832e228dfbb49a8a783c"
+      1885
     ],
     [
       "src/krusty2/collision/CollisionObject.cpp",
       "SetTransform@CollisionObject",
       4413488,
-      1676,
-      1684,
-      890,
-      "0918e17658ebe61094b489bfee74ae7e1d0e8c00c2c7af7231add76b5bbef9ce"
+      1676
     ],
     [
       "src/krusty2/collision/CollisionObject.cpp",
       "SegmentTouchesObject",
       4429856,
-      1493,
-      1493,
-      1309,
-      "8db8fbd9cb7fb347ea0fb8dfb7f08d40d200beb1d8feedfefea7cb8396770588"
+      1493
     ],
     [
       "src/krusty2/bvh/BoundingBoxTreeQuery.cpp",
       "?SegmentTriangleQuery@@",
       4357136,
-      1101,
-      1101,
-      943,
-      "5de3581065361701174e5a0f7e70da9b6eec360d3faae629d794943a52c98a8c"
+      1101
     ],
     [
       "src/krusty2/bvh/BoundingBoxTreeQuery.cpp",
       "?BoxCapsuleOverlap@@",
       4348160,
-      4314,
-      4321,
-      2450,
-      "66cf6c8ce2a8994891e514a09c704603d69b7e4b64fe1d3734f31acd2c35fa0c"
+      4314
     ],
     [
       "src/krusty2/bvh/BoundingBoxTreeQuery.cpp",
       "?BoxTriangleQuery@@",
       4352992,
-      2576,
-      2576,
-      1542,
-      "4ea1694c29bb23ab0c1c2f63077c7f893fd8957a3383ff3ea318d6a043f08e73"
+      2576
     ],
     [
       "src/krusty2/bvh/BoundingBoxTreeQuery.cpp",
       "?TreeTreeQueryNodes@@",
       4358368,
-      2160,
-      2228,
-      450,
-      "1e26dd53e8df823a4b811c57c97481bbf3c2f78ba973203b7d34b391b672fcbc"
+      2160
     ],
     [
       "src/krusty2/bvh/BoundingBoxTreeQuery.cpp",
       "?SegmentSegmentDistance@@",
       4367936,
-      1471,
-      1458,
-      73,
-      "f107e0b347373cf9b8e5ae6a8b97938d41b7a4bba291ae0adef3ffdf90302820"
+      1471
     ]
   ],
   "renames": {

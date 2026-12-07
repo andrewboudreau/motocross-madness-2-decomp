@@ -10,6 +10,7 @@ import tempfile
 import unittest
 from mcm2tool.coff import CoffObject
 from mcm2tool.pe import PEImage
+from mcm2tool.pin_registry import check_pin
 from mcm2tool.rtti import parse_rtti
 from tools.match import compare
 
@@ -17,11 +18,13 @@ ROOT=Path(__file__).resolve().parents[1]
 START='?ApplyMotionAtPhase@Character@@QAEXHM@Z'
 RETIRED={'?ApplyMotionAtPhase@BikeA5C4@@QAEXHM@Z','?ApplyMotionAtPhase@KbA5C4@@QAEXHM@Z'}
 # Both blend-call views preserve the complete objects under the proven Character destination.
+# Values: the number of direct START calls; the complete objects are pinned in
+# tests/pins.json as rider_motion_start:SOURCE.
 SOURCES={
  # Emitter joins preserve every prior byte/target under the verified constructor and Spark setter names.
- 'src/krusty2/vehicle/Bike.cpp':(243,1098,3,'5356b534c208ac26a678a539fe75057a475879805eb856fcc383a4ffa5f66f70'),
+ 'src/krusty2/vehicle/Bike.cpp':3,
  # Verified collision/debug-overlay connections change only three external names.
- 'src/krusty2/vehicle/KrustyBike.cpp':(289,1587,8,'64c81812a8c5ff2fe6af26b67a95487391a3c74244ac6f0c8b5fccda900027cb'),
+ 'src/krusty2/vehicle/KrustyBike.cpp':8,
 }
 
 def view(obj, normalize_paths=()):
@@ -110,7 +113,7 @@ class RiderMotionStartConnectionsTests(unittest.TestCase):
             0x48e3a5:('mov','ecx, dword ptr [esi + 0x5c4]'),0x48e3b5:('call','0x4a8bf0'),
         }.items():self.assertEqual(decoded[va],expected)
         with tempfile.TemporaryDirectory(prefix='mcm2-rider-start-') as directory:
-            for index,(source,expected) in enumerate(SOURCES.items()):
+            for index,(source,count) in enumerate(SOURCES.items()):
                 output=Path(directory)/('unit%d.obj'%index)
                 result=subprocess.run([sys.executable,str(ROOT/'tools/compile.py'),str(ROOT/source),'-o',str(output),
                     '--vc6-root',os.environ['VC6_ROOT'],'--profile','vc6_o2_mt','--include',str(ROOT/'src/krusty2')],
@@ -118,14 +121,13 @@ class RiderMotionStartConnectionsTests(unittest.TestCase):
                 self.assertEqual(result.returncode,0,result.stdout+result.stderr)
                 obj=CoffObject(output);rows,filenames=view(obj,(ROOT,))
                 self.assertTrue(all(suffix in SOURCES for _,suffix in filenames))
-                self.assertEqual((len(rows),sum(len(r[3])for r in rows),
-                                  hashlib.sha256(json.dumps(rows).encode()).hexdigest()),
-                                 (expected[0],expected[1],expected[3]),source)
+                check_pin(self,'rider_motion_start:'+source,{'sections':len(rows),'relocations':sum(len(r[3])for r in rows),
+                          'sha256':hashlib.sha256(json.dumps(rows).encode()).hexdigest()})
                 imports={s.name for s in obj.symbols if s.section_number==0}
                 self.assertIn(START,imports);self.assertFalse(imports&RETIRED)
                 calls=[r for r in obj.relocations if not obj.sections[r.section_number-1].name.startswith('.debug')
                        and obj.symbol_by_index[r.symbol_index].name==START]
-                self.assertEqual(len(calls),expected[2]);self.assertTrue(all(r.type==20 for r in calls))
+                self.assertEqual(len(calls),count);self.assertTrue(all(r.type==20 for r in calls))
                 if source!='src/krusty2/vehicle/Bike.cpp':
                     self.assertTrue(compare(retail,obj,'LookBackAtNearestRival',0x48e280,339,
                         ROOT/Path(source).with_suffix('.bindings.json'))['strict_exact'])

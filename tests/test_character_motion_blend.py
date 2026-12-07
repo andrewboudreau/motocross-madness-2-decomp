@@ -12,6 +12,7 @@ import unittest
 from unittest.mock import patch
 from mcm2tool.coff import CoffObject
 from mcm2tool.pe import PEImage
+from mcm2tool.pin_registry import check_pin
 from mcm2tool.toolchain import find_child_ci, find_vc6_bin, infer_vc98_root
 from tools.match import compare
 from tools.build_game import compile_source as game_compile
@@ -138,8 +139,6 @@ class CharacterMotionBlendTests(unittest.TestCase):
         self.assertEqual(loader[0x407c6c], ('call', '0x4455b0'))
         self.assertEqual(loader[0x407c84], ('mov', 'dword ptr [ebp + 0x5c4], eax'))
         compiler = Path(os.environ['VC6_ROOT']).resolve()
-        pins = json.loads((ROOT/'tests/fixtures/character_motion_blend_objects.json').read_text())
-        self.assertEqual(tuple(pins['filenames']), FILENAMES)
         with tempfile.TemporaryDirectory(prefix='mcm2-character-blend-') as temporary:
             output = Path(temporary)
             objects, paths = {}, {}
@@ -155,11 +154,11 @@ class CharacterMotionBlendTests(unittest.TestCase):
                 self.assertEqual(run.returncode, 0, run.stdout+run.stderr)
                 paths[name], objects[name] = obj, CoffObject(obj)
                 return objects[name]
-            for index, (source, pin) in enumerate(pins['objects'].items()):
+            for index, source in enumerate(FILENAMES):
                 obj = compile_file(source, 'old'+str(index))
                 with patch.object(views, 'FILENAMES', FILENAMES): rows = views.whole_object(obj, (ROOT,))
-                self.assertEqual(dict(sections=len(rows), relocations=sum(len(row[-1]) for row in rows),
-                    sha256=hashlib.sha256(json.dumps(rows, separators=(',', ':')).encode()).hexdigest()), pin, source)
+                check_pin(self, 'character_motion_blend:' + source, dict(sections=len(rows), relocations=sum(len(row[-1]) for row in rows),
+                    sha256=hashlib.sha256(json.dumps(rows, separators=(',', ':')).encode()).hexdigest()))
             blend = output/'blend.cpp'
             blend.write_text(blend_source())
             candidate = compile_file(blend, 'candidate')

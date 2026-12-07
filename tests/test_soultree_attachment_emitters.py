@@ -4,6 +4,7 @@ from pathlib import Path
 from unittest.mock import patch
 from mcm2tool.coff import CoffObject
 from mcm2tool.pe import PEImage
+from mcm2tool.pin_registry import check_pin, key as pin_key, near_miss
 from mcm2tool.rtti import parse_rtti
 from mcm2tool.resolved_match import match_object
 from mcm2tool.toolchain import find_child_ci,find_vc6_bin,infer_vc98_root
@@ -29,21 +30,20 @@ class SoultreeAttachmentEmitters(unittest.TestCase):
     result=subprocess.run([sys.executable,str(ROOT/'tools/compile.py'),str(path),'-o',str(obj),'--vc6-root',str(vc),'--profile','vc6_o2_mt','--include',str(ROOT/'src/krusty2'),'--include',str(ROOT/'src/reconstructed')],capture_output=True,text=True,encoding='latin1',env={**os.environ,'PYTHONPATH':str(ROOT)})
     self.assertEqual(result.returncode,0,result.stdout+result.stderr)
     compiled[source]=CoffObject(obj);paths[source]=obj;return compiled[source]
-   for source,pin in pins['objects'].items():
+   for source in pins['objects']:
     obj=compile_source(source)
     with patch.object(views,'FILENAMES',tuple(pins['objects'])):rows=views.whole_object(obj,(ROOT,))
-    self.assertEqual(dict(sections=len(rows),relocations=sum(len(r[-1])for r in rows),sha256=hashlib.sha256(json.dumps(rows,separators=(',',':')).encode()).hexdigest()),pin,source)
+    check_pin(self,'soultree_attachment_emitters:'+source,dict(sections=len(rows),relocations=sum(len(r[-1])for r in rows),sha256=hashlib.sha256(json.dumps(rows,separators=(',',':')).encode()).hexdigest()))
    strict=0
    for row in pins['strict']:
     self.assertTrue(compare(pe,compiled[row['source']],row['symbol'],int(row['va'],16),row['extent'],ROOT/row['source'].replace('.cpp','.bindings.json'))['strict_exact'],row);strict+=1
    self.assertEqual(strict,59)
-   for source,symbol,va,extent,size,score,digest in pins['partials']:
+   for source,symbol,va,extent in pins['partials']:
     binding=ROOT/source.replace('.cpp','.bindings.json')
     result=compare(pe,compiled[source],symbol,va,extent,binding)
-    self.assertEqual((result['candidate_size'],result['strict_match']['matching_positions']),(size,score))
     with patch('mcm2tool.resolved_match.compare_bytes',lambda a,b:{'digest':hashlib.sha256(b).hexdigest()}):
      resolved=match_object(compiled[source],symbol,va,b'',{k:int(v,0)for k,v in json.loads(binding.read_text()).items()})
-    self.assertEqual(resolved['digest'],digest)
+    check_pin(self,pin_key('resolved',source,va),near_miss(result,resolved['digest']))
    obj=compiled[SOUL]
    for old,new in pins['renames'].items():
     self.assertFalse(any(s.name==old for s in obj.symbols))

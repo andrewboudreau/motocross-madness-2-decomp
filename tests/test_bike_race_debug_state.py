@@ -10,6 +10,7 @@ import tempfile
 import unittest
 from mcm2tool.coff import CoffObject
 from mcm2tool.pe import PEImage
+from mcm2tool.pin_registry import check_pin, key as pin_key
 from mcm2tool.toolchain import find_child_ci, find_vc6_bin, infer_vc98_root
 from tools.match import compare
 from test_race_event_connections import cases, fingerprint
@@ -165,9 +166,10 @@ class BikeRaceDebugStateTests(unittest.TestCase):
                 self.assertTrue(compare(retail, objects[source], symbol, va, size, ROOT / binding)['strict_exact'],
                                 (source, symbol))
                 strict += 1
-            for source, symbol, extent, digest in partials:
-                self.assertEqual(objects[source].find_symbol(symbol).function_size, extent)
-                self.assertEqual(fingerprint(objects[source], symbol), digest, (source, symbol))
+            for source, symbol in partials:
+                check_pin(self, pin_key('race_event', source, symbol),
+                          {'function_size': objects[source].find_symbol(symbol).function_size,
+                           'sha256': fingerprint(objects[source], symbol)})
             compiler = Path(os.environ['VC6_ROOT'])
             executable = output / 'debug-state.exe'
             result = subprocess.run([str(find_child_ci(find_vc6_bin(compiler), 'link.exe')), '/nologo',

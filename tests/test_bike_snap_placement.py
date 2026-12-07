@@ -12,6 +12,7 @@ from unittest.mock import patch
 
 from mcm2tool.coff import CoffObject
 from mcm2tool.pe import PEImage
+from mcm2tool.pin_registry import check_pin, key as pin_key, near_miss
 from mcm2tool.resolved_match import match_object
 from mcm2tool.rtti import parse_rtti
 from mcm2tool.toolchain import find_child_ci, find_vc6_bin, infer_vc98_root, sha256_file
@@ -23,15 +24,8 @@ BIKE = 'src/krusty2/vehicle/Bike.cpp'
 COLLISION = 'src/krusty2/collision/CollisionObject.cpp'
 SNAP = '?SnapPlacement@CollisionObject@@QAEXXZ'
 UPDATE = '?UpdatePlacement@CollisionObject@@QAEXXZ'
-PARTIALS = {
-    0x405190: (2865, 1758, '2ee145a08a8327876d857cb620c7c7e00da6085641564e4882ba36aca63c9f30'),
-    0x4060c0: (1678, 1677, 'aaa8295baf0865125e0a657a14607ee3f28d8ad2446b0dd2a609d03475342193'),
-    0x406ae0: (2396, 2381, '338d3d3bcc6186d045edc57dc13b5caa9080f192abf4b93647400e24887499fb'),
-    0x407440: (474, 188, 'b54d0bbdb1c68a8d8c58a2368d2f31f5f0df23c1f6d12380fa84191bd009289e'),
-    0x40c000: (1015, 1015, '8d9fc7c8ab8a5f14dd8878f4764f853caaded1c1828345663fc53b3a2acb53a3'),
-    0x40a520: (2272, 2084, '3cf3ebbf965fecf2b9f005b5b4d620860be4b78c96f426345cc8b16ef5bb5036'),
-    0x4079c0: (6745, 6428, '9bcbfd9d8f540b6e0d5940830d4fc4450dd15d499a5018587c34c76ff10e393e'),
-}
+# Bike near misses, pinned in tests/pins.json as resolved:SOURCE:0xVA.
+PARTIALS = (0x405190, 0x4060c0, 0x406ae0, 0x407440, 0x40c000, 0x40a520, 0x4079c0)
 
 
 @unittest.skipUnless(os.name == 'nt' and os.environ.get('VC6_ROOT') and os.environ.get('MCM2_EXE'),
@@ -101,7 +95,7 @@ class BikeSnapPlacementTests(unittest.TestCase):
                     with patch('mcm2tool.resolved_match.compare_bytes', lambda a, b: {'digest': hashlib.sha256(b).hexdigest()}):
                         resolved = match_object(objects[BIKE], result['symbol'], va, b'',
                             {k: int(v, 0) for k, v in json.loads(binding.read_text()).items()})
-                    self.assertEqual((result['candidate_size'], result['strict_match']['matching_positions'], resolved['digest']), PARTIALS[va])
+                    check_pin(self, pin_key('resolved', BIKE, va), near_miss(result, resolved['digest']))
                     partial.add(va)
             self.assertEqual(partial, set(PARTIALS))
             self.assertEqual(strict, 52)

@@ -12,6 +12,7 @@ import unittest
 
 from mcm2tool.coff import CoffObject
 from mcm2tool.pe import PEImage
+from mcm2tool.pin_registry import check_pin
 from mcm2tool.toolchain import find_child_ci, find_vc6_bin, infer_vc98_root
 from tools.match import compare
 
@@ -72,7 +73,6 @@ class BvhVectorConnectionsTests(unittest.TestCase):
         retail = PEImage(image)
         decoder = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_32)
         decoder.detail = True
-        baseline = json.loads((ROOT/'tests/fixtures/bvh_vector_objects.json').read_text())['objects']
         with tempfile.TemporaryDirectory(prefix='mcm2-bvh-vectors-') as directory:
             output = Path(directory)
             query_text = (ROOT/QUERY).read_text()
@@ -96,7 +96,7 @@ class BvhVectorConnectionsTests(unittest.TestCase):
                     text=True, encoding='latin1', env={**os.environ, 'PYTHONPATH': str(ROOT)})
                 self.assertEqual(result.returncode, 0, result.stdout+result.stderr)
                 paths[key], objects[key] = obj, CoffObject(obj)
-            self.assertEqual(object_fingerprint(objects[QUERY]), baseline[QUERY], QUERY)
+            check_pin(self, 'bvh_vector:' + QUERY, object_fingerprint(objects[QUERY]))
             imports = {s.name for s in objects[QUERY].symbols if s.section_number == 0}
             self.assertTrue(set(RENAMES.values()) <= imports)
             # Only the near miss SegmentSegmentDistance 0x0042a640 keeps its by-value call

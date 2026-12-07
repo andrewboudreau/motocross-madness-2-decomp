@@ -16,38 +16,14 @@
     "?D3DIMObjectVirtualSlot7@D3DIMSoultreeObject@@UAEXXZ": "?CloneFrom@D3DIMSoultreeObject@@UAEXPAVSoultreeObject@@@Z",
     "?D3DIMObjectVirtualSlot8@D3DIMSoultreeObject@@UAEXXZ": "?CopySubtree@D3DIMSoultreeObject@@UAEXPAVSoultreeObject@@0@Z"
   },
-  "objects": {
-    "src/krusty2/soultree/SoulTreePhysics.cpp": {
-      "sections": 164,
-      "relocations": 802,
-      "sha256": "c7f3108a2f500538a86296503805f6c07b9a0a0693021187353557efc74c816f"
-    },
-    "src/krusty2/vehicle/Vehicle.cpp": {
-      "sections": 154,
-      "relocations": 720,
-      "sha256": "749167dccfd5e5a5a70e727a2ae2d62ab29e631e8cba0d823d7fd9a5d4478af0"
-    },
-    "src/krusty2/vehicle/Bike.cpp": {
-      "sections": 243,
-      "relocations": 1098,
-      "sha256": "800e5a47f9012806d89e806c13f2569d33acaf8a8a384b76664e19bbf1ae54d2"
-    },
-    "src/krusty2/vehicle/KrustyBike.cpp": {
-      "sections": 289,
-      "relocations": 1587,
-      "sha256": "aa6b33e3a0cabeb4106fd3eaf8cf53a07de220de8671c88d930e91fe908672a4"
-    },
-    "src/krusty2/collision/CollisionObject.cpp": {
-      "sections": 136,
-      "relocations": 732,
-      "sha256": "35c292ecc43ffe6bba07d22ba5a886d7c292d002edc15ed62474acf8eaedf5e5"
-    },
-    "src/krusty2/motion/D3DIMSoultreeMotnctrl.cpp": {
-      "sections": 62,
-      "relocations": 273,
-      "sha256": "afaeafc53e3ed92f6b45d435090ac83d5768db351f8d132e33eb122cf095cd38"
-    }
-  },
+  "objects": [
+    "src/krusty2/soultree/SoulTreePhysics.cpp",
+    "src/krusty2/vehicle/Vehicle.cpp",
+    "src/krusty2/vehicle/Bike.cpp",
+    "src/krusty2/vehicle/KrustyBike.cpp",
+    "src/krusty2/collision/CollisionObject.cpp",
+    "src/krusty2/motion/D3DIMSoultreeMotnctrl.cpp"
+  ],
   "strict": [
     {
       "source": "src/reconstructed/D3DIMSoulTree.cpp",
@@ -468,19 +444,13 @@
       "src/krusty2/soultree/SoulTreePhysics.cpp",
       "?ResolveContactImpulse@@YAXMMPAVSoultreeObject@@",
       5243424,
-      639,
-      639,
-      578,
-      "f89efd7717ff1275f5812e08b1464a0614603efe025bac7e3ab06a1611870cfc"
+      639
     ],
     [
       "src/krusty2/soultree/SoulTreePhysics.cpp",
       "AccumulateContactForces@SoultreePhysicsBaseObject",
       5250704,
-      483,
-      483,
-      460,
-      "1f42c795868bdda26b0bc85564a6129a6f8907955a0509185dc6a35f2bc704cf"
+      483
     ]
   ]
 }

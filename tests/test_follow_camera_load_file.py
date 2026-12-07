@@ -12,6 +12,7 @@ import unittest
 from mcm2tool.coff_archive import get_archive_member
 from mcm2tool.coff import CoffObject
 from mcm2tool.pe import PEImage
+from mcm2tool.pin_registry import check_pin
 from mcm2tool.rtti import parse_rtti
 from mcm2tool.toolchain import find_child_ci, find_vc6_bin, infer_vc98_root
 from tools.build_game import ROOT as TOOL_ROOT, compile_source as game_compile
@@ -26,6 +27,7 @@ ROOT=Path(__file__).resolve().parents[1]
 # candidate is a validation unit holding only it (write_unit).
 AGGREGATE=ROOT/'src/reconstructed/FollowCamera.cpp'
 BINDINGS=ROOT/'src/reconstructed/FollowCamera.bindings.json'
+PIN='follow_camera_load_file:src/reconstructed/FollowCamera.cpp'  # tests/pins.json key prefix
 SYMBOL='?LoadCameraFile@FollowCamera@@QAEXPBD@Z'
 DIRECT={0x46510f:0x4a3010,0x465131:0x460d10,0x46515f:0x460f50,
         0x46518a:0x461aa0,0x4651a2:0x5476f0,0x4651c3:0x461aa0,
@@ -158,8 +160,7 @@ class FollowCameraLoadFileTests(unittest.TestCase):
             (out/'unit').mkdir();SOURCE=write_unit(out/'unit','FollowCamera::LoadCameraFile')
             candidate_path,candidate=compile_source(SOURCE,'candidate')
             _,aggregate=compile_source(AGGREGATE,'aggregate')
-            pins=json.loads((ROOT/'tests/fixtures/follow_camera_load_file_objects.json').read_text())
-            self.assertEqual(record(candidate),pins['candidate']);self.assertEqual(record(aggregate),pins['aggregate'])
+            check_pin(self,PIN+'#candidate',record(candidate));check_pin(self,PIN,record(aggregate))
             self.assertEqual(loader_signature(candidate),loader_signature(aggregate))
             report=compare(image,candidate,SYMBOL,0x4650e0,1014,BINDINGS)
             self.assertEqual((report['candidate_size'],report['strict_match']['matching_positions'],report['strict_exact']),(980,429,False))
@@ -263,7 +264,7 @@ class FollowCameraLoadFileTests(unittest.TestCase):
                 self.assertEqual((proof['candidate_size'],proof['strict_match']['matching_positions']),(size,positions))
                 if name=='math_control':
                     raw,_,rels=loader_signature(o)
-                    self.assertEqual(hashlib.sha256(raw).hexdigest(),pins['original_loader_raw_sha256'])
+                    check_pin(self,PIN+'#original_loader',hashlib.sha256(raw).hexdigest())
                 negative=execute(obj,source,name)
                 self.assertEqual(negative.returncode,3,negative.stdout+negative.stderr)
                 self.assertIn(diagnostic,negative.stdout)

@@ -12,6 +12,7 @@ from unittest.mock import patch
 
 from mcm2tool.coff import CoffObject
 from mcm2tool.pe import PEImage
+from mcm2tool.pin_registry import check_pin, key as pin_key, near_miss
 from mcm2tool.resolved_match import match_object
 from mcm2tool.rtti import parse_rtti
 from mcm2tool.toolchain import find_child_ci, find_vc6_bin, infer_vc98_root
@@ -157,8 +158,7 @@ class WreckerConstraintConnections(unittest.TestCase):
                 # These callers also belong to standalone calibration, where
                 # their shared header must resolve without project include flags.
                 compile_source(source,label,include_project=label!='caller')
-            pins=json.loads((ROOT/'tests/fixtures/wrecker_constraint_objects.json').read_text())['objects']
-            self.assertEqual(pin(objects['caller']),pins[CALLER])
+            check_pin(self,'wrecker_constraint:'+CALLER,pin(objects['caller']))
             merged=(ROOT/CALLER).with_suffix('.bindings.json');binding=json.loads(merged.read_text())
             strict=0
             for case in CASES:
@@ -168,13 +168,11 @@ class WreckerConstraintConnections(unittest.TestCase):
             for case in json.loads((ROOT/'src/krusty2/constraint/targets.json').read_text()):
                 if case.get('expect')=='partial':continue
                 self.assertTrue(compare(image,objects['provider'],case['candidate_symbol_contains'],int(case['target_va'],0),case['target_size'],(ROOT/PROVIDER).with_suffix('.bindings.json'))['strict_exact'],case);strict+=1
-            for symbol,va,size,score,digest in (
-                ('?PushProbesOutOfBox@Wrecker@@',0x5329e0,1312,1200,'ee990cbeffbb403f2238ce88038c256717237b874c57444ad28b5ed7ff53e2cb'),):
+            for symbol,va,size in (('?PushProbesOutOfBox@Wrecker@@',0x5329e0,1312),):
                 result=compare(image,objects['caller'],symbol,va,size,merged)
-                self.assertEqual((result['candidate_size'],result['strict_match']['matching_positions']),(size,score))
                 with patch('mcm2tool.resolved_match.compare_bytes',lambda original,candidate:{'digest':hashlib.sha256(candidate).hexdigest()}):
                     value=match_object(objects['caller'],symbol,va,b'',{k:int(v,0) for k,v in binding.items()})
-                self.assertEqual(value['digest'],digest)
+                check_pin(self,pin_key('resolved',CALLER,va),near_miss(result,value['digest']))
             for label,symbol,va,size,binding_path in (
                 ('bike','?CreateWrecker@Bike@@',0x409420,1516,'src/krusty2/vehicle/Bike.bindings.json'),
                 ('rigid','??0PhysicsRigidBody@@',0x4cc120,160,'src/krusty2/rigidbody/PhysicsRigidBody.bindings.json'),

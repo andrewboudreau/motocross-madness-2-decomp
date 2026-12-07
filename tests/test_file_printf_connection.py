@@ -11,6 +11,7 @@ import unittest
 
 from mcm2tool.coff import CoffObject
 from mcm2tool.pe import PEImage
+from mcm2tool.pin_registry import check_pin
 from mcm2tool.toolchain import find_child_ci, find_vc6_bin, infer_vc98_root
 from tools.match import compare
 from tools.run_calibration import CASES
@@ -122,7 +123,6 @@ class FilePrintfConnectionTests(unittest.TestCase):
         ):
             self.assertEqual([(i.mnemonic, i.op_str) for i in decoder.disasm(image.bytes_at_va(va, count), va)], expected)
 
-        pins = json.loads((ROOT/'tests/fixtures/file_printf_objects.json').read_text())
         compiler = Path(os.environ['VC6_ROOT'])
         strict = 0
         with tempfile.TemporaryDirectory(prefix='mcm2-file-printf-') as directory:
@@ -142,9 +142,8 @@ class FilePrintfConnectionTests(unittest.TestCase):
                 _, obj = compile_source(ROOT/source, 'unit%d' % index)
                 objects[source] = obj
                 rows = whole_object(obj)
-                self.assertEqual((len(rows), sum(len(r[3]) for r in rows)),
-                                 (pins['objects'][source]['sections'], pins['objects'][source]['relocations']))
-                self.assertEqual(hashlib.sha256(json.dumps(rows).encode()).hexdigest(), pins['objects'][source]['sha256'])
+                check_pin(self, 'file_printf:' + source, {'sections': len(rows), 'relocations': sum(len(r[3]) for r in rows),
+                                                          'sha256': hashlib.sha256(json.dumps(rows).encode()).hexdigest()})
                 self.assertFalse(any(s.name == RETIRED for s in obj.symbols))
                 for case in CASES:
                     if case['source'] != source:

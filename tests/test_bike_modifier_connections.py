@@ -12,6 +12,7 @@ from unittest.mock import patch
 
 from mcm2tool.coff import CoffObject
 from mcm2tool.pe import PEImage
+from mcm2tool.pin_registry import check_pin, key as pin_key, near_miss
 from mcm2tool.resolved_match import match_object
 from mcm2tool.toolchain import find_child_ci, find_vc6_bin, infer_vc98_root
 from tools.match import compare
@@ -28,48 +29,15 @@ NATIVE = ((SOURCES[1], 'void GhostMod1::StartFade(', '?StartFade@GhostMod1@@', 0
           (SOURCES[4], 'void D3DIMSoultreeObject::RemoveModifier(', '?RemoveModifier@D3DIMSoultreeObject@@', 0x444de0, 145),
           (SOURCES[4], 'void D3DIMSoultreeObject::AddSecondModifier(', '?AddSecondModifier@D3DIMSoultreeObject@@', 0x444eb0, 84),
           (SOURCES[4], 'void D3DIMSoultreeObject::RemoveSecondModifier(', '?RemoveSecondModifier@D3DIMSoultreeObject@@', 0x444f10, 145))
-PARTIAL = [['src/krusty2/vehicle/KrustyBike.cpp',
-  'IsSpeedGainBelowLimit@KrustyBike',
-  4790688,
-  229,
-  230,
-  151,
-  '3124025ed125d088a9cf9d706154f76eb28d5e8661543863782a91d540c2e19f'],
- ['src/krusty2/vehicle/KrustyBike.cpp',
-  'FindPlacement@KrustyBike',
-  4791568,
-  1296,
-  1296,
-  548,
-  '177e575d9440c2edf215c83c48a6b94d43a5e3dbb3b1280061429e44149630a4'],
- ['src/krusty2/vehicle/KrustyBike.cpp',
-  'SendStateDelta@KrustyBike',
-  4795088,
-  2315,
-  2312,
-  192,
-  '1941ddbc72fdfd7b01b5ad4ea65fcace024e8e828a4019450c91e9f4d1fb6a95'],
- ['src/krusty2/vehicle/KrustyBike.cpp',
-  'InterpolateNetworkState@KrustyBike',
-  4798048,
-  8545,
-  8551,
-  2349,
-  'a3f021bba665a8b7ca4976bc6be2dc851e9b840903bd099160e6e4f0867cc12d'],
- ['src/krusty2/vehicle/KrustyBike.cpp',
-  'UpdateRiderPose@KrustyBike',
-  4779680,
-  2920,
-  2964,
-  609,
-  'cfe93dcb45da6ddbf6e0ef31d7a7f34c8193469384616bb789c6d1334bb84b2a'],
- ['src/krusty2/vehicle/KrustyBike.cpp',
-  'SelectRiderPose@KrustyBike',
-  4776928,
-  2744,
-  2744,
-  2729,
-  '976cea8999f906b96a5ed26be014062a60cddf136cecd7d689236ca34e8fe46f']]
+# Near misses pinned in tests/pins.json as resolved:SOURCE:0xVA.
+PARTIAL = [
+    ('src/krusty2/vehicle/KrustyBike.cpp', 'IsSpeedGainBelowLimit@KrustyBike', 4790688, 229),
+    ('src/krusty2/vehicle/KrustyBike.cpp', 'FindPlacement@KrustyBike', 4791568, 1296),
+    ('src/krusty2/vehicle/KrustyBike.cpp', 'SendStateDelta@KrustyBike', 4795088, 2315),
+    ('src/krusty2/vehicle/KrustyBike.cpp', 'InterpolateNetworkState@KrustyBike', 4798048, 8545),
+    ('src/krusty2/vehicle/KrustyBike.cpp', 'UpdateRiderPose@KrustyBike', 4779680, 2920),
+    ('src/krusty2/vehicle/KrustyBike.cpp', 'SelectRiderPose@KrustyBike', 4776928, 2744),
+]
 
 def function_text(text, signature):
     start = text.index(signature)
@@ -168,7 +136,7 @@ class BikeModifierConnectionsTests(unittest.TestCase):
                     if source in SOURCES:
                         cases.append((source, target['candidate_symbol_contains'], int(target['target_va'], 0),
                                       target['target_size'], (Path(manifest).parent / target['bindings']).as_posix()))
-            partial = {tuple(row[:4]): row[4:] for row in PARTIAL}
+            partial = set(PARTIAL)
             strict = preserved = 0
             for source, symbol, va, size, binding in dict.fromkeys(cases):
                 result = compare(retail, objects[source], symbol, va, size, ROOT / binding)
@@ -176,13 +144,11 @@ class BikeModifierConnectionsTests(unittest.TestCase):
                 if key not in partial:
                     self.assertTrue(result['strict_exact'], key); strict += 1
                 else:
-                    extent, positions, digest = partial[key]
-                    self.assertEqual((result['candidate_size'], result['strict_match']['matching_positions']), (extent, positions))
                     with patch('mcm2tool.resolved_match.compare_bytes',
                                lambda original, candidate: {'digest': hashlib.sha256(candidate).hexdigest()}):
                         resolved = match_object(objects[source], symbol, va, b'',
                             {k: int(v, 0) for k, v in json.loads((ROOT / binding).read_text()).items()})
-                    self.assertEqual(resolved['digest'], digest, key); preserved += 1
+                    check_pin(self, pin_key('resolved', source, va), near_miss(result, resolved['digest'])); preserved += 1
             # PickTrick and SelectRiderPose moved into KrustyBike.cpp as near misses (5 -> 7);
             # PickTrick is now strict exact (7 -> 6).
             self.assertEqual(preserved, 6)

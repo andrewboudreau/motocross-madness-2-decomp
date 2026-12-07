@@ -13,48 +13,6 @@
     "?g_visibilityClipper@@3PAVGridVisibilityClipper@@A": "?g_visibilityClipper@@3PAVVisibilityClipper@@A",
     "?g_UnknownGlobal575a98@@3PAVOverlayVisibilityClipperView@@A": "?g_visibilityClipper@@3PAVVisibilityClipper@@A"
   },
-  "objects": {
-    "src/reconstructed/CubeDraw.cpp": {
-      "sections": 52,
-      "relocations": 224,
-      "sha256": "0cd9752859c40847fa81626115aecf0b449c34708eb890498090d18352c2d88c"
-    },
-    "src/reconstructed/FollowCamera.cpp": {
-      "sections": 120,
-      "relocations": 469,
-      "sha256": "3459195b5efbe5522ac266621b5df876aa6d33e8cc581d66a9d25ca959a88971"
-    },
-    "src/reconstructed/TrackOverlay.cpp": {
-      "sections": 235,
-      "relocations": 1043,
-      "sha256": "3e633a1d528a5d9dfcd1827c8f30e05d4c8b2423285afa765e2cb97eb58c519f"
-    },
-    "src/reconstructed/EcoSystem.cpp": {
-      "sections": 208,
-      "relocations": 1149,
-      "sha256": "0663ec917a242156ac6eeb6360b3795e7184c6779d4525289bbf9dac3b3bc640"
-    },
-    "src/reconstructed/Griddraw.cpp": {
-      "sections": 100,
-      "relocations": 615,
-      "sha256": "0107bd42978669592f89f221a8a1cdf80a6d5c90c4734fa31172af30a17fd330"
-    },
-    "src/krusty2/shadow/D3DIMSoultreeShadow.cpp": {
-      "sections": 51,
-      "relocations": 179,
-      "sha256": "10570337fbeb2f4beda6c9ced883fbb719019d5cc5cad1d31db846fd01a8e863"
-    },
-    "src/krusty2/visibility/VisibilityQuadTree.cpp": {
-      "sections": 91,
-      "relocations": 421,
-      "sha256": "5059227455dbf58bef9232be3421f9d1573dea4122455c607b23c73505736f84"
-    },
-    "src/krusty2/broadphase/Terrain.cpp": {
-      "sections": 89,
-      "relocations": 572,
-      "sha256": "b54f3eeb47a2784e158a3afe8e39d2792025407e90bb7f3ea1836855e5d092ca"
-    }
-  },
   "pointer_imports": {
     "src/reconstructed/CubeDraw.cpp": 3,
     "src/reconstructed/FollowCamera.cpp": 1,

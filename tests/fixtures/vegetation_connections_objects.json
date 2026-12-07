@@ -4,17 +4,5 @@
     "?GetObjectCount@CollisionVegetation@@QAEHXZ": "?GetCollisionCount@Vegetation@@QAEHXZ",
     "?GetRadius@CollisionVegetation@@QAEMXZ": "?GetRadius@Vegetation@@QAEMXZ",
     "?g_vegetationGrid@@3PAUCollisionVegetationGrid@@A": "?g_EcoSystem@@3PAVEcoSystem@@A"
-  },
-  "objects": {
-    "src/krusty2/collision/CollisionObject.cpp": {
-      "sections": 136,
-      "relocations": 732,
-      "sha256": "35c292ecc43ffe6bba07d22ba5a886d7c292d002edc15ed62474acf8eaedf5e5"
-    },
-    "src/reconstructed/EcoSystem.cpp": {
-      "sections": 208,
-      "relocations": 1149,
-      "sha256": "4578dc72b5462b66659b325c6ee7473a14f184a75a6e6ebfe3f1545d3b5c3940"
-    }
   }
 }

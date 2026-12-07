@@ -11,6 +11,7 @@ import unittest
 
 from mcm2tool.coff import CoffObject
 from mcm2tool.pe import PEImage
+from mcm2tool.pin_registry import check_pin
 from tools.match import compare
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -110,7 +111,6 @@ class CollisionObjectZeroTests(unittest.TestCase):
             self.assertEqual(constructor[address], expected)
         self.assertEqual(retail.bytes_at_va(0x5660ec, 4), struct.pack('<I', 0x4356f0))
         self.assertEqual(retail.bytes_at_va(0x4356f0, 5), b'\xe9\x0b\0\0\0')
-        pins = json.loads((ROOT/'tests/fixtures/collision_object_zero_objects.json').read_text())
         targets = [('??0CollisionObject', 0x431e70, 346)]
         targets += [(symbol, va, n) for symbol, va, n in (
             ('_$E2',0x4356f0,5),('_$E1',0x435700,60),('_$E5',0x435740,5),('_$E4',0x435750,60),
@@ -130,7 +130,7 @@ class CollisionObjectZeroTests(unittest.TestCase):
                 rows = object_view(obj, ROOT)
                 actual = dict(sections=len(rows),relocations=sum(len(r[3]) for r in rows),
                               sha256=hashlib.sha256(json.dumps(rows).encode()).hexdigest())
-                self.assertEqual(actual, pins['objects'][source])
+                check_pin(self, 'collision_object_zero:' + source, actual)
                 self.assertFalse(any(s.name == OLD for s in obj.symbols))
                 zero = obj.find_symbol('_kVec3Zero'); bss = obj.section(zero.section_number)
                 self.assertEqual((zero.value,zero.storage_class,bss.name,bss.raw_size,bss.raw_ptr,bss.characteristics),

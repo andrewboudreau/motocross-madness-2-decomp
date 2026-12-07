@@ -12,6 +12,7 @@ import unittest
 
 from mcm2tool.coff import CoffObject
 from mcm2tool.pe import PEImage
+from mcm2tool.pin_registry import check_pin, key as pin_key, near_miss
 from mcm2tool.rtti import parse_rtti
 from mcm2tool.toolchain import find_child_ci, find_vc6_bin, infer_vc98_root
 from tools.match import compare
@@ -54,7 +55,7 @@ class BikeNetworkConnectionsTests(unittest.TestCase):
                               ('EventManager', 'GameObject'), ('NetworkInterface', 'NetworkInterface')):
             relation = next(b for b in classes[derived].bases if b.name == base)
             self.assertEqual((relation.mdisp, relation.pdisp, relation.vdisp), (0, -1, 0))
-        partials = {tuple(row[:4]): row[4:] for row in json.loads(
+        partials = {tuple(row) for row in json.loads(
             (ROOT / 'tests/fixtures/vehicle_gearbox_partials.json').read_text())['partials']
             if row[0] in CALLERS}
         with tempfile.TemporaryDirectory(prefix='mcm2-bike-network-') as directory:
@@ -110,10 +111,7 @@ class BikeNetworkConnectionsTests(unittest.TestCase):
                 result = compare(retail, obj, symbol, va, size, ROOT / binding)
                 key = (source, symbol, va, size)
                 if key in partials:
-                    extent, positions, digest = partials[key]
-                    self.assertEqual((result['candidate_size'], result['strict_match'].get('matching_positions')),
-                                     (extent, positions), key)
-                    self.assertEqual(fingerprint(obj, symbol), digest, key)
+                    check_pin(self, pin_key('gearbox', source, va), near_miss(result, fingerprint(obj, symbol)))
                     preserved += 1
                 else:
                     self.assertTrue(result['strict_exact'], key)

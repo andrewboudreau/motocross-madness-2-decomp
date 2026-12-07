@@ -5,17 +5,13 @@
       "src/reconstructed/D3DIMSoulTree.cpp",
       "?PrepareGeometry@D3DIMSoultreeObject@@UAEHXZ",
       4471456,
-      832,
-      832,
-      "41dcd401dc9883a7cf73c775c3500d6c361d2779e1749d770ba7d46b499cdc2a"
+      832
     ],
     [
       "src/reconstructed/D3DIMSoulTree.cpp",
       "?DrawCurrentLod@D3DIMSoultreeObject@@QAEXXZ",
       4460336,
-      7848,
-      7872,
-      "fb61dd586150348be8998ce75f1beaef0a3d1d14a905907e8a3019990e2ba2bc"
+      7848
     ]
   ],
   "note": "D3DIMSoulTree near-miss merge: both bodies now come from D3DIMSoulTree.cpp in the bring-up copy's linked form (VisibilityClipper declaration, Vec3DotCall, bracketed row 1, k = 0); fingerprints renewed, DrawCurrentLod 7848 -> 7856 bytes; per-component vertex copies 7856 -> 7872."

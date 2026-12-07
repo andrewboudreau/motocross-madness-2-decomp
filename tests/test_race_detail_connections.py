@@ -12,6 +12,7 @@ from unittest.mock import patch
 
 from mcm2tool.coff import CoffObject
 from mcm2tool.pe import PEImage
+from mcm2tool.pin_registry import check_pin
 from mcm2tool.rtti import parse_rtti
 from mcm2tool.toolchain import find_child_ci, find_vc6_bin, infer_vc98_root
 from tools.build_game import ROOT as TOOL_ROOT
@@ -80,8 +81,7 @@ class RaceDetailConnections(unittest.TestCase):
     self.assertEqual(run.returncode,0,run.stdout+run.stderr);objects[label]=CoffObject(dest);paths[label]=dest;return objects[label]
    for source in (CALLER,RACE,MODEL,STATE):compile(source,source.replace('/','_'))
    def obj(source):return objects[source.replace('/','_')]
-   pins=json.loads((ROOT/'tests/fixtures/race_detail_objects.json').read_text())['objects']
-   self.assertEqual(object_pin(obj(CALLER)),pins[CALLER])
+   check_pin(self,'race_detail:'+CALLER,object_pin(obj(CALLER)))
    strict=0
    for c in CASES:
     if c['source']!=CALLER:continue

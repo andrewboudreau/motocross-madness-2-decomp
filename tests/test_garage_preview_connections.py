@@ -12,6 +12,7 @@ from unittest.mock import patch
 
 from mcm2tool.coff import CoffObject
 from mcm2tool.pe import PEImage
+from mcm2tool.pin_registry import check_pin, key as pin_key, near_miss
 from mcm2tool.resolved_match import match_object
 from mcm2tool.toolchain import find_child_ci, find_vc6_bin, infer_vc98_root
 from tools.match import compare
@@ -30,66 +31,18 @@ PAINT = '?PaintNumber@BikeNumberPainter@@QAEXPAVD3DIMSoultreeObject@@H@Z'
 PROVIDERS = ((CHARACTER, 0x4455b0, 195, SOURCES[7]), (ADVANCE, 0x4a6bb0, 1293, SOURCES[8]),
              (PAINTER, 0x417500, 97, SOURCES[5]), (DESTROY, 0x417570, 7, SOURCES[5]),
              (PAINT, 0x417670, 1157, SOURCES[5]))
-# Complete pre-change resolved bodies; partial preservation is not source acceptance.
-PARTIAL = [['src/reconstructed/BikeRace.cpp',
-  '?NextCameraTarget@BikeRace@@',
-  4321744,
-  881,
-  887,
-  313,
-  'df3be110fb36de62c0df1f54eb38613db3d2bf0f99f72063d2b9f8509e71a43a'],
- ['src/reconstructed/BikeRace.cpp',
-  '?WriteRelativePositions@BikeRace@@',
-  4329712,
-  2940,
-  2960,
-  465,
-  '2502199a55c5d38e7ada21516e10d56bb8cf34f8cd04461e73d8e13283723f43'],
- ['src/reconstructed/BikeRace.cpp',
-  '?Create@BikeRace@@',
-  4292304,
-  6745,
-  6768,
-  6735,
-  'dcf796bb5705cc6c09064bd1801774910593a3dc53a95991429188b19211a42c'],
- # Nonexact score 13400: retail's XOR EDI/MOV EBX order at +538..545 (a TU-wide
- # declaration-count effect; 13394 with them swapped in the other window).
- # BIKE_RACE_STATE_CONNECTIONS.md.
- ['src/reconstructed/BikeRace.cpp',
-  '?CreateRacers@BikeRace@@',
-  4299120,
-  13428,
-  13428,
-  13400,
-  '2da850db52316df8731a83fbd44bed12c4aed598cba48e96e19bc22ce3f63d08'],
- ['src/krusty2/motion/Motnctrl.cpp',
-  '?LoadVue@MotionManager@@',
-  4873792,
-  1090,
-  1088,
-  505,
-  '760303ab51cc8edc4017162511d6972cb3417bb73089c9ba88e7cb91c78a3bf6'],
- ['src/krusty2/motion/Motnctrl.cpp',
-  '?AdvanceMotionInterpolated@Character@@UAEHMHPBH@Z',
-  4878528,
-  3327,
-  3333,
-  307,
-  'de8abe46115f696b556bc61525cac91f76733b2a5bdc855d534b7eecef876335'],
- ['src/krusty2/motion/Motnctrl.cpp',
-  '?RotatePose@@',
-  4881856,
-  523,
-  523,
-  476,
-  '76dc10a4e5deffaa70e9e777fdf7ffed8d6ba157993b681a32534d07f6ff81eb'],
- ['src/krusty2/motion/Motnctrl.cpp',
-  '?ApplyFourMotionBlendAtPhase@Character@@QAEXHHHHMMM@Z',
-  4886608,
-  2138,
-  1980,
-  146,
-  '4f4e486e875123d89784f4bdac1aa922fc5e9ff70f01dd7159b01a3474ade0de']]
+# Complete pre-change resolved bodies, pinned in tests/pins.json as resolved:SOURCE:0xVA;
+# partial preservation is not source acceptance.
+PARTIAL = [
+    ('src/reconstructed/BikeRace.cpp', '?NextCameraTarget@BikeRace@@', 4321744, 881),
+    ('src/reconstructed/BikeRace.cpp', '?WriteRelativePositions@BikeRace@@', 4329712, 2940),
+    ('src/reconstructed/BikeRace.cpp', '?Create@BikeRace@@', 4292304, 6745),
+    ('src/reconstructed/BikeRace.cpp', '?CreateRacers@BikeRace@@', 4299120, 13428),
+    ('src/krusty2/motion/Motnctrl.cpp', '?LoadVue@MotionManager@@', 4873792, 1090),
+    ('src/krusty2/motion/Motnctrl.cpp', '?AdvanceMotionInterpolated@Character@@UAEHMHPBH@Z', 4878528, 3327),
+    ('src/krusty2/motion/Motnctrl.cpp', '?RotatePose@@', 4881856, 523),
+    ('src/krusty2/motion/Motnctrl.cpp', '?ApplyFourMotionBlendAtPhase@Character@@QAEXHHHHMMM@Z', 4886608, 2138),
+]
 
 
 @unittest.skipUnless(os.name == 'nt' and os.environ.get('VC6_ROOT') and os.environ.get('MCM2_EXE'),
@@ -165,9 +118,9 @@ class GaragePreviewConnectionsTests(unittest.TestCase):
                         if source in SOURCES:
                             cases.append((source, target['candidate_symbol_contains'], int(target['target_va'], 0),
                                           target['target_size'], manifest.parent / target['bindings']))
-            partial = {tuple(row[:4]): row[4:] for row in PARTIAL}
+            partial = set(PARTIAL)
             cases += [(source, symbol, va, size, (ROOT / source).with_suffix('.bindings.json'))
-                      for source, symbol, va, size in partial]
+                      for source, symbol, va, size in PARTIAL]
             strict_count = partial_count = 0
             for source, symbol, va, size, bindings_path in dict.fromkeys(cases):
                 obj = objects[source]
@@ -177,14 +130,11 @@ class GaragePreviewConnectionsTests(unittest.TestCase):
                     self.assertTrue(result['strict_exact'], key)
                     strict_count += 1
                 else:
-                    extent, positions, digest = partial[key]
-                    self.assertEqual((result['candidate_size'], result['strict_match']['matching_positions']),
-                                     (extent, positions), key)
                     bindings = {k: int(v, 0) for k, v in json.loads(bindings_path.read_text()).items()}
                     with patch('mcm2tool.resolved_match.compare_bytes',
                                lambda original, candidate: {'digest': hashlib.sha256(candidate).hexdigest()}):
                         resolved = match_object(obj, symbol, va, b'', bindings)
-                    self.assertEqual(resolved['digest'], digest, key)
+                    check_pin(self, pin_key('resolved', source, va), near_miss(result, resolved['digest']))
                     partial_count += 1
             self.assertEqual((strict_count, partial_count), (372, 8))
             compiler = Path(os.environ['VC6_ROOT'])

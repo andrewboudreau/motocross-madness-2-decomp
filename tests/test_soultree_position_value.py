@@ -10,6 +10,7 @@ import tempfile
 import unittest
 from mcm2tool.coff import CoffObject
 from mcm2tool.pe import PEImage
+from mcm2tool.pin_registry import check_pin
 from mcm2tool.rtti import parse_rtti
 from mcm2tool.toolchain import find_child_ci, find_vc6_bin, infer_vc98_root
 from tools.match import compare
@@ -122,7 +123,6 @@ class SoultreePositionValueTests(unittest.TestCase):
             ('mov','dword ptr [ecx + 0xe8], eax'),('mov','eax, dword ptr [esp + 0xc]'),
             ('mov','dword ptr [ecx + 0xec], edx'),('mov','dword ptr [ecx + 0xf0], eax'),
             ('call','0x4fb850'),('ret','0xc')])
-        baseline = json.loads((ROOT/'tests/fixtures/soultree_position_objects.json').read_text())['objects']
         with tempfile.TemporaryDirectory(prefix='mcm2-node-position-') as directory:
             output = Path(directory)
             helper = output/'helpers.cpp'
@@ -149,7 +149,7 @@ class SoultreePositionValueTests(unittest.TestCase):
                 self.assertEqual(result.returncode,0,result.stdout+result.stderr)
                 paths[key],objects[key] = obj,CoffObject(obj)
             for source in (LIGHT,MOTION,SCENE):
-                self.assertEqual(fingerprint(objects[source],ROOT),baseline[source],source)
+                check_pin(self,'soultree_position:'+source,fingerprint(objects[source],ROOT))
             for source,symbol in ((SOURCE,VIEW),(RENDER_SOURCE,OLD)):
                 self.assertEqual({s.name for s in objects[source].symbols if s.storage_class==2 and s.section_number==0},
                                  {'__fltused','?InvalidateWorldMatrix@SoultreeObject@@QAEXXZ'})

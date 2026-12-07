@@ -13,6 +13,7 @@ from unittest.mock import patch
 
 from mcm2tool.coff import CoffObject
 from mcm2tool.pe import PEImage
+from mcm2tool.pin_registry import check_pin, key as pin_key
 from mcm2tool.resolved_match import match_object
 from mcm2tool.toolchain import find_child_ci, find_vc6_bin, infer_vc98_root
 from tools.match import compare
@@ -32,14 +33,13 @@ HELPERS = (
 )
 CONSTRUCTOR = '??0D3DIMSoultreeObject@@QAE@H@Z'
 # Complete candidate fingerprints of the unit's two nonexact bodies (renewed when
-# they moved in from the sample in the bring-up copy's linked form).
+# they moved in from the sample in the bring-up copy's linked form), pinned in
+# tests/pins.json as resolved_body:SOURCE:0xVA.
 # Same-path baseline/current object proof additionally checks all section bytes,
 # attributes and relocation destinations, including the jump table in DrawCurrentLod.
 PARTIALS = (
-    ('?PrepareGeometry@D3DIMSoultreeObject@@UAEHXZ', 0x443aa0, 832,
-     '41dcd401dc9883a7cf73c775c3500d6c361d2779e1749d770ba7d46b499cdc2a'),
-    ('?DrawCurrentLod@D3DIMSoultreeObject@@QAEXXZ', 0x440f30, 7872,
-     'fb61dd586150348be8998ce75f1beaef0a3d1d14a905907e8a3019990e2ba2bc'),
+    ('?PrepareGeometry@D3DIMSoultreeObject@@UAEHXZ', 0x443aa0),
+    ('?DrawCurrentLod@D3DIMSoultreeObject@@QAEXXZ', 0x440f30),
 )
 
 
@@ -156,12 +156,12 @@ class ModelConstructionConnectionsTests(unittest.TestCase):
                                 (source, symbol, va, size))
                 strict += 1
             bindings = {k: int(v, 0) for k, v in json.loads((ROOT / PARTIAL).with_suffix('.bindings.json').read_text()).items()}
-            for symbol, va, size, digest in PARTIALS:
-                self.assertEqual(objects[PARTIAL].find_symbol(symbol).function_size, size)
+            for symbol, va in PARTIALS:
                 with patch('mcm2tool.resolved_match.compare_bytes',
                            lambda original, candidate: {'digest': hashlib.sha256(candidate).hexdigest()}):
                     result = match_object(objects[PARTIAL], symbol, va, b'', bindings)
-                self.assertEqual(result['digest'], digest, symbol)
+                check_pin(self, pin_key('resolved_body', PARTIAL, va),
+                          {'function_size': objects[PARTIAL].find_symbol(symbol).function_size, 'sha256': result['digest']})
             compiler = Path(os.environ['VC6_ROOT'])
             linker = find_child_ci(find_vc6_bin(compiler), 'link.exe')
             libraries = find_child_ci(infer_vc98_root(compiler), 'lib')

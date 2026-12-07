@@ -383,7 +383,7 @@ PRE_FIX_SHAPES = [
     # per-component ring/lines copies and `direction = Normalized(around)` (296ffff7) the flat
     # form no longer differs in emulation (0 of 400, seeds 1..5), so the entry could not fail.
     # The grouping is still byte evidence (strict 2288 against 2285 flat) and the
-    # DrawCurrentLod digest pin in tests/fixtures/soultree_hierarchy_partials.json guards it.
+    # DrawCurrentLod digest pin in tests/pins.json guards it.
     ('soultree_draw_current_lod',
      [('float dz = target.z - position.z;\n', 'float dy = target.y - position.y;\n'
        '                        float dz = target.z - position.z;\n'),

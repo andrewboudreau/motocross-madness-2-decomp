@@ -12,6 +12,7 @@ from unittest.mock import patch
 
 from mcm2tool.coff import CoffObject
 from mcm2tool.pe import PEImage
+from mcm2tool.pin_registry import check_pin, key as pin_key, near_miss
 from mcm2tool.resolved_match import match_object
 from mcm2tool.toolchain import find_child_ci, find_vc6_bin, infer_vc98_root
 from tools.match import compare
@@ -21,16 +22,17 @@ BIKE = 'src/krusty2/vehicle/Bike.cpp'
 POINT = 'src/krusty2/collision/CollisionPoint.cpp'
 ADD = '?AddCollisionPoint@@YAPAVCollisionPoint@@HPAPAV1@PBUCollisionVec3@@PAVCollisionContactOwner@@MPAHMH@Z'
 REMOVE = '?RemoveCollisionPoint@@YAXPAPAVCollisionPoint@@PAV1@PAH@Z'
-# Whole resolved baseline bodies, including the nonexact loader. These guard
-# preservation, not retail fidelity or source acceptance of the partials.
+# Whole resolved baseline bodies, including the nonexact loader, pinned in
+# tests/pins.json as resolved:SOURCE:0xVA. These guard preservation, not retail
+# fidelity or source acceptance of the partials.
 PARTIAL = [
-    ('ApplyCollisionEvent@Bike', 4215184, 2874, 2865, 1758, '2ee145a08a8327876d857cb620c7c7e00da6085641564e4882ba36aca63c9f30'),
-    ('DistributeContactForce@Bike', 4219072, 1678, 1678, 1677, 'aaa8295baf0865125e0a657a14607ee3f28d8ad2446b0dd2a609d03475342193'),
-    ('SelectRiderPose@Bike', 4221664, 2396, 2396, 2381, '338d3d3bcc6186d045edc57dc13b5caa9080f192abf4b93647400e24887499fb'),
-    ('UpdateRiderPose@Bike', 4224064, 485, 474, 188, 'b54d0bbdb1c68a8d8c58a2368d2f31f5f0df23c1f6d12380fa84191bd009289e'),
-    ('ComputeSlideAngle@Bike', 4243456, 1015, 1015, 1015, '8d9fc7c8ab8a5f14dd8878f4764f853caaded1c1828345663fc53b3a2acb53a3'),
-    ('IntegrateSteerTorque@Bike', 4236576, 2272, 2272, 2084, '3cf3ebbf965fecf2b9f005b5b4d620860be4b78c96f426345cc8b16ef5bb5036'),
-    ('LoadBike@Bike', 4225472, 6745, 6745, 6428, '9bcbfd9d8f540b6e0d5940830d4fc4450dd15d499a5018587c34c76ff10e393e'),
+    ('ApplyCollisionEvent@Bike', 4215184, 2874),
+    ('DistributeContactForce@Bike', 4219072, 1678),
+    ('SelectRiderPose@Bike', 4221664, 2396),
+    ('UpdateRiderPose@Bike', 4224064, 485),
+    ('ComputeSlideAngle@Bike', 4243456, 1015),
+    ('IntegrateSteerTorque@Bike', 4236576, 2272),
+    ('LoadBike@Bike', 4225472, 6745),
 ]
 
 
@@ -99,7 +101,7 @@ class BikeContactConnectionsTests(unittest.TestCase):
                 _, _, relocs = objects[BIKE].symbol_extent(objects[BIKE].find_symbol(caller))
                 self.assertEqual(sum(r.type == 20 and objects[BIKE].symbol_by_index[r.symbol_index].name == symbol
                                      for r in relocs), count)
-            partial = {tuple(row[:3]): row[3:] for row in PARTIAL}
+            partial = set(PARTIAL)
             strict_count = partial_count = 0
             for manifest in ('src/krusty2/vehicle/targets.json', 'src/krusty2/collision/targets.json'):
                 for target in json.loads((ROOT / manifest).read_text()):
@@ -113,13 +115,11 @@ class BikeContactConnectionsTests(unittest.TestCase):
                     result = compare(retail, objects[source], symbol, address, size, bindings_path)
                     key = (symbol, address, size)
                     if source == BIKE and key in partial:
-                        extent, positions, digest = partial[key]
-                        self.assertEqual((result['candidate_size'], result['strict_match']['matching_positions']), (extent, positions))
                         with patch('mcm2tool.resolved_match.compare_bytes',
                                    lambda original, candidate: {'digest': hashlib.sha256(candidate).hexdigest()}):
                             resolved = match_object(objects[source], symbol, address, b'',
                                 {k: int(v, 0) for k, v in json.loads(bindings_path.read_text()).items()})
-                        self.assertEqual(resolved['digest'], digest)
+                        check_pin(self, pin_key('resolved', source, address), near_miss(result, resolved['digest']))
                         partial_count += 1
                     else:
                         self.assertTrue(result['strict_exact'], (source, symbol))

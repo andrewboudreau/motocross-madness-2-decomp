@@ -11,6 +11,7 @@ import unittest
 from unittest.mock import patch
 from mcm2tool.coff import CoffObject
 from mcm2tool.pe import PEImage
+from mcm2tool.pin_registry import check_pin
 from mcm2tool.toolchain import find_child_ci, find_vc6_bin, infer_vc98_root
 from tools.match import compare
 import test_eco_quadtree_connections as views
@@ -20,6 +21,12 @@ SOURCE = 'src/reconstructed/GameplayDefaults.cpp'
 PROVIDERS = (('??1MovingPart@@QAE@XZ', 0x464e90, 1),
              ('??1EngineGearbox@@QAE@XZ', 0x464e90, 1),
              ('?NotifyContactImpulse@RaceSound@@QAEXPAXMH@Z', 0x4de580, 3))
+# Whole objects pinned in tests/pins.json as gameplay_defaults:SOURCE; their
+# __FILE__ literals are named by repository path.
+OBJECTS = ('src/krusty2/vehicle/Bike.cpp', 'src/krusty2/vehicle/KrustyBike.cpp', 'src/krusty2/vehicle/Vehicle.cpp',
+           'src/reconstructed/VehicleDefaults.cpp', 'src/reconstructed/VehicleMethods.cpp',
+           'src/reconstructed/VehicleReset.cpp', 'src/reconstructed/VehicleWheelAttachment.cpp',
+           'src/krusty2/vehicle/BikeAI.cpp')
 
 
 @unittest.skipUnless(os.name == 'nt' and os.environ.get('VC6_ROOT') and os.environ.get('MCM2_EXE'),
@@ -85,7 +92,6 @@ class GameplayDefaultTests(unittest.TestCase):
         for address,row in expected.items():self.assertEqual(instructions[address],row,hex(address))
         self.assertEqual((0x738-0x12c,0x5c0-0x140),(0x60c,0x480))
         self.assertEqual(pe.bytes_at_va(0x566e38,11),b'Handlebars\0')
-        pins=json.loads((ROOT/'tests/fixtures/gameplay_defaults_objects.json').read_text())['objects']
         with tempfile.TemporaryDirectory(prefix='mcm2-gameplay-defaults-') as directory:
             out=Path(directory);compiled={};paths={}
             def compile_source(key,path,include=True,extra=()):
@@ -97,7 +103,7 @@ class GameplayDefaultTests(unittest.TestCase):
                                       env={**os.environ,'PYTHONPATH':str(ROOT)})
                 self.assertEqual(result.returncode,0,result.stdout+result.stderr)
                 paths[key]=obj;compiled[key]=CoffObject(obj);return compiled[key]
-            for source in pins:compile_source(source,ROOT/source)
+            for source in OBJECTS:compile_source(source,ROOT/source)
             obj=compile_source(SOURCE,ROOT/SOURCE,False)
             self.assertEqual([(s.name,s.raw_size,s.characteristics)for s in obj.sections if not s.name.startswith('.debug')],
                              [('.drectve',82,0x00100a00)]+[('.text',16,0x60501020)]*3)
@@ -109,10 +115,10 @@ class GameplayDefaultTests(unittest.TestCase):
                 entry=obj.find_symbol(symbol);raw,extent,rels=obj.symbol_extent(entry)
                 self.assertEqual((extent,entry.extent_source),(size,'coff_function_aux'))
                 self.assertEqual(raw,pe.bytes_at_va(address,size));self.assertFalse(rels);strict+=1
-            for source,pin in pins.items():
-                with patch.object(views,'FILENAMES',tuple(pins)):rows=views.whole_object(compiled[source],(ROOT,))
-                self.assertEqual({'sections':len(rows),'relocations':sum(len(x[-1])for x in rows),
-                    'sha256':hashlib.sha256(json.dumps(rows,separators=(',',':')).encode()).hexdigest()},pin,source)
+            for source in OBJECTS:
+                with patch.object(views,'FILENAMES',OBJECTS):rows=views.whole_object(compiled[source],(ROOT,))
+                check_pin(self,'gameplay_defaults:'+source,{'sections':len(rows),'relocations':sum(len(x[-1])for x in rows),
+                    'sha256':hashlib.sha256(json.dumps(rows,separators=(',',':')).encode()).hexdigest()})
             for target in json.loads((ROOT/'src/krusty2/vehicle/targets.json').read_text()):
                 if target.get('expect')!='exact' or not target.get('source'):continue
                 source='src/krusty2/vehicle/'+target['source']

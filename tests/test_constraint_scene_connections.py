@@ -12,6 +12,7 @@ import unittest
 from unittest.mock import patch
 from mcm2tool.coff import CoffObject
 from mcm2tool.pe import PEImage
+from mcm2tool.pin_registry import check_pin, key as pin_key, near_miss
 from mcm2tool.rtti import parse_rtti
 from mcm2tool.resolved_match import match_object
 from mcm2tool.toolchain import find_child_ci, find_vc6_bin, infer_vc98_root
@@ -140,12 +141,11 @@ class ConstraintSceneConnectionsTests(unittest.TestCase):
             binding = (ROOT / CALLER).with_suffix('.bindings.json')
             symbol = '?ApplyContactImpulse@ConstraintMethodCollisionModel@@QAEXPAVPhysicsBody@@MUVec3@@11@Z'
             result = compare(retail, objects[CALLER], symbol, 0x43bdb0, 2619, binding)
-            self.assertEqual((result['candidate_size'], result['strict_match']['matching_positions']), (2619, 2515))
             with patch('mcm2tool.resolved_match.compare_bytes',
                        lambda original, candidate: {'digest': hashlib.sha256(candidate).hexdigest()}):
                 resolved = match_object(objects[CALLER], symbol, 0x43bdb0, b'',
                     {k: int(v, 0) for k, v in json.loads(binding.read_text()).items()})
-            self.assertEqual(resolved['digest'], 'e327806177915bc7daeae9317786dbc3412127b9be00c3474b12a7c0e2629b06')
+            check_pin(self, pin_key('resolved', CALLER, 0x43bdb0), near_miss(result, resolved['digest']))
             compiler = Path(os.environ['VC6_ROOT'])
             executable = output / 'scene.exe'
             result = subprocess.run([str(find_child_ci(find_vc6_bin(compiler), 'link.exe')), '/nologo',

@@ -10,6 +10,7 @@ import tempfile
 import unittest
 from mcm2tool.coff import CoffObject
 from mcm2tool.pe import PEImage
+from mcm2tool.pin_registry import check_pin
 from mcm2tool.rtti import parse_rtti
 from mcm2tool.toolchain import find_child_ci, find_vc6_bin, infer_vc98_root, sha256_file
 from tools.match import compare
@@ -152,10 +153,9 @@ class EditBoxOnCharBehaviorTests(unittest.TestCase):
             fixture_path,_=compile_source(ROOT/'tests/fixtures/edit_box_on_char_compare.cpp','fixture',True)
             _,aggregate=compile_source(UNIT,'aggregate')
             self.assertEqual(signature(candidate,SYMBOL),signature(aggregate,SYMBOL))
-            baseline=json.loads((ROOT/'tests/fixtures/edit_box_on_char_aggregate.json').read_text())
             view=complete_object(aggregate)
-            self.assertEqual((len(view),sum(len(row[-1]) for row in view)),(733,3914))
-            self.assertEqual(hashlib.sha256(json.dumps(view,separators=(',',':')).encode()).hexdigest(),baseline['sha256'])
+            check_pin(self,'edit_box_on_char:src/reconstructed/GameUi.cpp',{'sections':len(view),'relocations':sum(len(row[-1]) for row in view),
+                      'sha256':hashlib.sha256(json.dumps(view,separators=(',',':')).encode()).hexdigest()})
             entry=candidate.find_symbol(SYMBOL)
             self.assertEqual((entry.function_size,entry.extent_source),(1044,'coff_function_aux'))
             report=compare(image,candidate,SYMBOL,0x474150,1044,BINDINGS)

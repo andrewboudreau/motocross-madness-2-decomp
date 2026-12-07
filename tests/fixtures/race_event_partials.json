@@ -3,75 +3,51 @@
   "partials": [
     [
       "src/reconstructed/QuarryStuntEvent.cpp",
-      "?OnActivate@BaseQuarryEvent@@UAEHXZ",
-      11,
-      "9dce557fcc9051324b42c0e511fdfed6fa3968b5257d20af630fc8d5f844ca5b"
+      "?OnActivate@BaseQuarryEvent@@UAEHXZ"
     ],
     [
       "src/reconstructed/QuarryStuntEvent.cpp",
-      "?UnknownVirtualSlot28@BaseQuarryEvent@@UAEXXZ",
-      1,
-      "863dc063be3ac741b24798d5886d202c8abff790fdbd3b286948c8f64cb87fbe"
+      "?UnknownVirtualSlot28@BaseQuarryEvent@@UAEXXZ"
     ],
     [
       "src/reconstructed/QuarryStuntEvent.cpp",
-      "?CreateEventCollision@BaseQuarryEvent@@UAEHXZ",
-      6,
-      "19e61053eb0aac4a10120261c29cfa8b46438e26a0dc689ce1bb60c8c53647ef"
+      "?CreateEventCollision@BaseQuarryEvent@@UAEHXZ"
     ],
     [
       "src/reconstructed/QuarryStuntEvent.cpp",
-      "?OnRaceViewAttached@BaseQuarryEvent@@UAEXH@Z",
-      3,
-      "38fe9af4770dbe85954444b4ba5dca24575f8edbf3bd17304f57cfd562a64417"
+      "?OnRaceViewAttached@BaseQuarryEvent@@UAEXH@Z"
     ],
     [
       "src/reconstructed/QuarryStuntEvent.cpp",
-      "?CreateRacer3DObjects@BaseQuarryEvent@@UAEXH@Z",
-      3,
-      "38fe9af4770dbe85954444b4ba5dca24575f8edbf3bd17304f57cfd562a64417"
+      "?CreateRacer3DObjects@BaseQuarryEvent@@UAEXH@Z"
     ],
     [
       "src/reconstructed/QuarryStuntEvent.cpp",
-      "?PrepareEvent3DObjects@BaseQuarryEvent@@UAEHXZ",
-      6,
-      "19e61053eb0aac4a10120261c29cfa8b46438e26a0dc689ce1bb60c8c53647ef"
+      "?PrepareEvent3DObjects@BaseQuarryEvent@@UAEHXZ"
     ],
     [
       "src/reconstructed/DlgProcs.cpp",
-      "?PaintPlateNumber@SPBikeRiderDlg@@QAEXH@Z",
-      161,
-      "f94efcaa6d2a51767fb5606c3db58c3cd3a662a10c0d2bbbf0956fb87d14a0cf"
+      "?PaintPlateNumber@SPBikeRiderDlg@@QAEXH@Z"
     ],
     [
       "src/reconstructed/DlgProcs.cpp",
-      "?CreateProfile@@YAXPAUDialogEvent@@@Z",
-      1130,
-      "53b4dad6a9836aa2ed8fedecadb946d4744acc7016df4462645bb48c9c527abb"
+      "?CreateProfile@@YAXPAUDialogEvent@@@Z"
     ],
     [
       "src/reconstructed/DlgProcs.cpp",
-      "?LeaveMenusForRace@@YAXXZ",
-      1076,
-      "cbcddd9baf71363f37b7f285bd2dcf8b2605f218657c84e9245804b5f14c32d8"
+      "?LeaveMenusForRace@@YAXXZ"
     ],
     [
       "src/reconstructed/DlgProcs.cpp",
-      "?HandleEvent@MainDlg@@UAEXPAUDialogEvent@@@Z",
-      5292,
-      "eed2702bac5c497638400a2932829a992a8b4ff71e43c2ae32e1ae0aad9b39dc"
+      "?HandleEvent@MainDlg@@UAEXPAUDialogEvent@@@Z"
     ],
     [
       "src/reconstructed/DlgProcs.cpp",
-      "?Tick@SPBikeRiderDlg@@UAEHM@Z",
-      1235,
-      "b25011ae1489c3f724f677d8df2147e6956cc35a4e331ced19d96e9f0ab762c1"
+      "?Tick@SPBikeRiderDlg@@UAEHM@Z"
     ],
     [
       "src/reconstructed/racesnd.cpp",
-      "?RefillStream@RaceSound@@QAEXXZ",
-      2038,
-      "a26b62e0398b5c1f0cbd56fe466fb2ce21d3e71326ee06815f6377c06398fedf"
+      "?RefillStream@RaceSound@@QAEXXZ"
     ]
   ]
 }

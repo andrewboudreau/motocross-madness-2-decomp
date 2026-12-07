@@ -12,6 +12,7 @@ from unittest.mock import patch
 
 from mcm2tool.coff import CoffObject
 from mcm2tool.pe import PEImage
+from mcm2tool.pin_registry import check_pin, key as pin_key, near_miss
 from mcm2tool.resolved_match import match_object
 from mcm2tool.toolchain import find_child_ci, find_vc6_bin, infer_vc98_root
 from tools.match import compare
@@ -37,10 +38,10 @@ PROVIDERS = {
 # SPBikeRiderDlg::Tick 0x44fae0 left this list when it became exact (the
 # rotation-angle casts), and SPRaceInfoDlg/MPRaceInfoDlg::HandleEvent
 # 0x4507a0/0x4513a0 when they did (the loop-scoped time and best buffers);
-# their strict cases are in run_calibration.py.
+# their strict cases are in run_calibration.py. The hashes are pinned in
+# tests/pins.json as resolved:src/reconstructed/DlgProcs.cpp:0xVA.
 PARTIAL = (
-    ('?HandleEvent@MainDlg@@UAEXPAUDialogEvent@@@Z', 0x44b200, 5232, 5292, 962,
-     '4f2334f0bd2edbfafdf8407310fa2ce13d0bb565421560f8fd89870f0ad5f509'),
+    ('?HandleEvent@MainDlg@@UAEXPAUDialogEvent@@@Z', 0x44b200, 5232),
 )
 
 
@@ -156,14 +157,12 @@ class RaceControlConnectionsTests(unittest.TestCase):
             bindings_path = ROOT / 'src/reconstructed/DlgProcs.bindings.json'
             bindings = {key: int(value, 0) for key, value in json.loads(bindings_path.read_text()).items()}
             obj = objects[SOURCES[2]]
-            for symbol, va, size, extent, positions, digest in PARTIAL:
+            for symbol, va, size in PARTIAL:
                 result = compare(retail, obj, symbol, va, size, bindings_path)
-                self.assertEqual((result['candidate_size'], result['strict_match']['matching_positions']),
-                                 (extent, positions))
                 with patch('mcm2tool.resolved_match.compare_bytes',
                            lambda original, candidate: {'digest': hashlib.sha256(candidate).hexdigest()}):
                     resolved = match_object(obj, symbol, va, b'', bindings)
-                self.assertEqual(resolved['digest'], digest, symbol)
+                check_pin(self, pin_key('resolved', SOURCES[2], va), near_miss(result, resolved['digest']))
             compiler = Path(os.environ['VC6_ROOT'])
             linker = find_child_ci(find_vc6_bin(compiler), 'link.exe')
             libraries = find_child_ci(infer_vc98_root(compiler), 'lib')

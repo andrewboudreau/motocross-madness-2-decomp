@@ -12,6 +12,7 @@ from unittest.mock import patch
 
 from mcm2tool.coff import CoffObject
 from mcm2tool.pe import PEImage
+from mcm2tool.pin_registry import check_pin, key as pin_key, near_miss
 from mcm2tool.resolved_match import match_object
 from tools.match import compare
 from tools.run_calibration import CASES
@@ -25,22 +26,23 @@ SOURCES = (
     'src/reconstructed/MatrixUtil.cpp', 'src/reconstructed/wrecker.cpp',
     'src/krusty2/vehicle/Bike.cpp', 'src/krusty2/bvh/BoundingBoxTreeQuery.cpp',
 )
-# Complete relocation-resolved candidate hashes captured before the connections.
-# These protect existing partial functions; they are not retail-match claims.
+# Complete relocation-resolved candidates captured before the connections, pinned in
+# tests/pins.json as resolved:SOURCE:0xVA. These protect existing partial functions;
+# they are not retail-match claims.
 PARTIAL = [
-    ('src/krusty2/vehicle/Bike.cpp', 'ApplyCollisionEvent@Bike', 4215184, 2874, 2865, 1758, '2ee145a08a8327876d857cb620c7c7e00da6085641564e4882ba36aca63c9f30'),
-    ('src/krusty2/vehicle/Bike.cpp', 'DistributeContactForce@Bike', 4219072, 1678, 1678, 1677, 'aaa8295baf0865125e0a657a14607ee3f28d8ad2446b0dd2a609d03475342193'),
-    ('src/krusty2/vehicle/Bike.cpp', 'SelectRiderPose@Bike', 4221664, 2396, 2396, 2381, '338d3d3bcc6186d045edc57dc13b5caa9080f192abf4b93647400e24887499fb'),
-    ('src/krusty2/vehicle/Bike.cpp', 'UpdateRiderPose@Bike', 4224064, 485, 474, 188, 'b54d0bbdb1c68a8d8c58a2368d2f31f5f0df23c1f6d12380fa84191bd009289e'),
-    ('src/krusty2/vehicle/Bike.cpp', 'ComputeSlideAngle@Bike', 4243456, 1015, 1015, 1015, '8d9fc7c8ab8a5f14dd8878f4764f853caaded1c1828345663fc53b3a2acb53a3'),
-    ('src/krusty2/vehicle/Bike.cpp', 'IntegrateSteerTorque@Bike', 4236576, 2272, 2272, 2084, '3cf3ebbf965fecf2b9f005b5b4d620860be4b78c96f426345cc8b16ef5bb5036'),
-    ('src/krusty2/vehicle/Bike.cpp', 'LoadBike@Bike', 4225472, 6745, 6745, 6428, '9bcbfd9d8f540b6e0d5940830d4fc4450dd15d499a5018587c34c76ff10e393e'),
-    ('src/reconstructed/wrecker.cpp', '?PushProbesOutOfBox@Wrecker@@', 5450208, 1312, 1312, 1200, 'ee990cbeffbb403f2238ce88038c256717237b874c57444ad28b5ed7ff53e2cb'),
-    ('src/krusty2/bvh/BoundingBoxTreeQuery.cpp', '?BoxCapsuleOverlap@@', 4348160, 4314, 4321, 2450, '66cf6c8ce2a8994891e514a09c704603d69b7e4b64fe1d3734f31acd2c35fa0c'),
-    ('src/krusty2/bvh/BoundingBoxTreeQuery.cpp', '?BoxTriangleQuery@@', 4352992, 2576, 2576, 1542, '4ea1694c29bb23ab0c1c2f63077c7f893fd8957a3383ff3ea318d6a043f08e73'),
-    ('src/krusty2/bvh/BoundingBoxTreeQuery.cpp', '?SegmentTriangleQuery@@', 4357136, 1101, 1101, 943, '5de3581065361701174e5a0f7e70da9b6eec360d3faae629d794943a52c98a8c'),
-    ('src/krusty2/bvh/BoundingBoxTreeQuery.cpp', '?TreeTreeQueryNodes@@', 4358368, 2160, 2228, 450, '1e26dd53e8df823a4b811c57c97481bbf3c2f78ba973203b7d34b391b672fcbc'),
-    ('src/krusty2/bvh/BoundingBoxTreeQuery.cpp', '?SegmentSegmentDistance@@', 4367936, 1471, 1458, 73, 'f107e0b347373cf9b8e5ae6a8b97938d41b7a4bba291ae0adef3ffdf90302820'),
+    ('src/krusty2/vehicle/Bike.cpp', 'ApplyCollisionEvent@Bike', 4215184, 2874),
+    ('src/krusty2/vehicle/Bike.cpp', 'DistributeContactForce@Bike', 4219072, 1678),
+    ('src/krusty2/vehicle/Bike.cpp', 'SelectRiderPose@Bike', 4221664, 2396),
+    ('src/krusty2/vehicle/Bike.cpp', 'UpdateRiderPose@Bike', 4224064, 485),
+    ('src/krusty2/vehicle/Bike.cpp', 'ComputeSlideAngle@Bike', 4243456, 1015),
+    ('src/krusty2/vehicle/Bike.cpp', 'IntegrateSteerTorque@Bike', 4236576, 2272),
+    ('src/krusty2/vehicle/Bike.cpp', 'LoadBike@Bike', 4225472, 6745),
+    ('src/reconstructed/wrecker.cpp', '?PushProbesOutOfBox@Wrecker@@', 5450208, 1312),
+    ('src/krusty2/bvh/BoundingBoxTreeQuery.cpp', '?BoxCapsuleOverlap@@', 4348160, 4314),
+    ('src/krusty2/bvh/BoundingBoxTreeQuery.cpp', '?BoxTriangleQuery@@', 4352992, 2576),
+    ('src/krusty2/bvh/BoundingBoxTreeQuery.cpp', '?SegmentTriangleQuery@@', 4357136, 1101),
+    ('src/krusty2/bvh/BoundingBoxTreeQuery.cpp', '?TreeTreeQueryNodes@@', 4358368, 2160),
+    ('src/krusty2/bvh/BoundingBoxTreeQuery.cpp', '?SegmentSegmentDistance@@', 4367936, 1471),
 ]
 
 
@@ -155,7 +157,7 @@ class MathCallConnectionsTests(unittest.TestCase):
                         cases.append((source, target['candidate_symbol_contains'],
                                       int(target['target_va'], 0), target['target_size'],
                                       manifest.parent / target['bindings']))
-            partial_keys = {(source, va) for source, symbol, va, size, candidate_size, positions, digest in PARTIAL}
+            partial_keys = {(source, va) for source, symbol, va, size in PARTIAL}
             strict = 0
             for source, symbol, va, size, bindings in dict.fromkeys(cases):
                 if (source, va) in partial_keys:
@@ -165,19 +167,17 @@ class MathCallConnectionsTests(unittest.TestCase):
                 strict += 1
             self.assertGreaterEqual(strict, 209)
 
-            for source, symbol, va, size, candidate_size, positions, digest in PARTIAL:
+            for source, symbol, va, size in PARTIAL:
                 bindings_path = (ROOT / source).with_suffix('.bindings.json')
                 obj = objects[source]
                 result = compare(retail, obj, symbol, va, size, bindings_path)
-                self.assertEqual(result['candidate_size'], candidate_size)
-                self.assertEqual(result['strict_match']['matching_positions'], positions)
                 bindings = {key: int(value, 0) for key, value in json.loads(bindings_path.read_text()).items()}
                 # Capture the complete resolved object body, using the same
                 # independently bound relocation machinery as the byte gate.
                 with patch('mcm2tool.resolved_match.compare_bytes',
                            lambda original, candidate: {'digest': hashlib.sha256(candidate).hexdigest()}):
                     resolved = match_object(obj, symbol, va, b'', bindings)
-                self.assertEqual(resolved['digest'], digest, (source, symbol))
+                check_pin(self, pin_key('resolved', source, va), near_miss(result, resolved['digest']))
 
 
 if __name__ == '__main__':

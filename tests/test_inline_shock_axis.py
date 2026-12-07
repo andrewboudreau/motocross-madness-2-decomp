@@ -10,6 +10,7 @@ import tempfile
 import unittest
 from mcm2tool.coff import CoffObject
 from mcm2tool.pe import PEImage
+from mcm2tool.pin_registry import check_pin
 from mcm2tool.rtti import parse_rtti
 from mcm2tool.toolchain import find_child_ci, find_vc6_bin, infer_vc98_root
 from tools.match import compare
@@ -148,11 +149,10 @@ class InlineShockAxisTests(unittest.TestCase):
             _,bike = compile_source(ROOT/BIKE,'bike')
             _,shock = compile_source(ROOT/SHOCK,'shock')
             _,tree = compile_source(ROOT/TREE,'tree')
-            pins = json.loads((ROOT/'tests/fixtures/inline_shock_objects.json').read_text())
-            self.assertEqual(fingerprint(bike,ROOT),pins['objects'][BIKE])
+            check_pin(self,'inline_shock:'+BIKE,fingerprint(bike,ROOT))
             # Other sample methods still use the provisional GetPositionIn name.
             # Canonicalize both sides' target spelling only; all addends/sites remain pinned.
-            self.assertEqual(fingerprint(shock,ROOT,RENAMES),pins['objects'][SHOCK])
+            check_pin(self,'inline_shock:'+SHOCK,fingerprint(shock,ROOT,RENAMES))
             self.assertEqual({s.name for s in provider.symbols if s.storage_class==2 and s.section_number==0},
                              {'__fltused',HELPERS[0][0]})
             self.assertEqual({s.name for s in provider.symbols if s.type==32 and s.section_number>0},{SYMBOL})

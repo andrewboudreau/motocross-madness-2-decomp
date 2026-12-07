@@ -11,6 +11,7 @@ import unittest
 
 from mcm2tool.coff import CoffObject
 from mcm2tool.pe import PEImage
+from mcm2tool.pin_registry import check_pin
 from mcm2tool.toolchain import find_child_ci, find_vc6_bin, infer_vc98_root
 from tools.match import compare
 from tools.build_game import compile_source as game_compile_source
@@ -62,9 +63,8 @@ class SerialAddressTests(unittest.TestCase):
             provider_path,provider = compile_source(ROOT/SOURCE,'provider')
             self.assertFalse([s.name for s in provider.symbols if s.section_number==0])
             rows = complete_object(provider)
-            self.assertEqual((len(rows),sum(len(r[3])for r in rows)),(6,26))
-            self.assertEqual(hashlib.sha256(json.dumps(rows).encode()).hexdigest(),
-                             '353de6e6677ee80041feb42594ea22ef33cfce3fadd95bdf1b4a517831f2d88b')
+            check_pin(self,'serial_address:'+SOURCE,{'sections':len(rows),'relocations':sum(len(r[3])for r in rows),
+                      'sha256':hashlib.sha256(json.dumps(rows).encode()).hexdigest()})
             self.assertFalse(any(s.name in ('.bss','.data','.CRT$XCU')for s in provider.sections))
             selected = [c for c in CASES if c['source']==SOURCE]
             self.assertEqual(len(selected),5)

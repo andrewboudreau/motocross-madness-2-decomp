@@ -12,6 +12,7 @@ from unittest.mock import patch
 
 from mcm2tool.coff import CoffObject
 from mcm2tool.pe import PEImage
+from mcm2tool.pin_registry import check_pin, key as pin_key, near_miss
 from mcm2tool.resolved_match import match_object
 from mcm2tool.toolchain import find_child_ci, find_vc6_bin, infer_vc98_root
 from tools.match import compare
@@ -25,18 +26,18 @@ SOURCES = (
     'src/reconstructed/TrackOverlay.cpp', 'src/reconstructed/Krusty3DObjects.cpp',
     'src/krusty2/vehicle/KrustyBike.cpp', 'src/reconstructed/BikeRace.cpp',
 )
-# Complete resolved candidate hashes captured before connecting the calls.
-# These preserve partial functions; they do not assert retail byte identity.
-# The picker (0x004a9d20) left this list when it matched and moved into
-# FollowRacer.cpp; its calibration case now checks it strictly
+# Complete resolved candidates captured before connecting the calls, pinned in
+# tests/pins.json as resolved:SOURCE:0xVA. These preserve partial functions; they do
+# not assert retail byte identity. The picker (0x004a9d20) left this list when it
+# matched and moved into FollowRacer.cpp; its calibration case now checks it strictly
 # (docs/FOLLOWED_RACER_PICKER.md). All other rows retain their prior hashes.
 PARTIAL = [
-    ('src/reconstructed/FollowRacer.cpp', '?SetFollowedRacer@TrackGameViewOwner@@QAEXPAVKrustyBike@@0H@Z', 4890240, 272, 272, 259, '6f7a0fdf97b1e244baeb6a3f3af7cf634acda08a0ea738fd1e3de094ccc7032d'),
-    ('src/krusty2/vehicle/KrustyBike.cpp', 'IsSpeedGainBelowLimit@KrustyBike', 4790688, 229, 230, 151, '3124025ed125d088a9cf9d706154f76eb28d5e8661543863782a91d540c2e19f'),
-    ('src/krusty2/vehicle/KrustyBike.cpp', 'FindPlacement@KrustyBike', 4791568, 1296, 1296, 548, '177e575d9440c2edf215c83c48a6b94d43a5e3dbb3b1280061429e44149630a4'),
-    ('src/krusty2/vehicle/KrustyBike.cpp', 'SendStateDelta@KrustyBike', 4795088, 2315, 2312, 192, '1941ddbc72fdfd7b01b5ad4ea65fcace024e8e828a4019450c91e9f4d1fb6a95'),
-    ('src/krusty2/vehicle/KrustyBike.cpp', 'InterpolateNetworkState@KrustyBike', 4798048, 8545, 8551, 2349, 'a3f021bba665a8b7ca4976bc6be2dc851e9b840903bd099160e6e4f0867cc12d'),
-    ('src/krusty2/vehicle/KrustyBike.cpp', 'UpdateRiderPose@KrustyBike', 4779680, 2920, 2964, 609, 'cfe93dcb45da6ddbf6e0ef31d7a7f34c8193469384616bb789c6d1334bb84b2a'),
+    ('src/reconstructed/FollowRacer.cpp', '?SetFollowedRacer@TrackGameViewOwner@@QAEXPAVKrustyBike@@0H@Z', 4890240, 272),
+    ('src/krusty2/vehicle/KrustyBike.cpp', 'IsSpeedGainBelowLimit@KrustyBike', 4790688, 229),
+    ('src/krusty2/vehicle/KrustyBike.cpp', 'FindPlacement@KrustyBike', 4791568, 1296),
+    ('src/krusty2/vehicle/KrustyBike.cpp', 'SendStateDelta@KrustyBike', 4795088, 2315),
+    ('src/krusty2/vehicle/KrustyBike.cpp', 'InterpolateNetworkState@KrustyBike', 4798048, 8545),
+    ('src/krusty2/vehicle/KrustyBike.cpp', 'UpdateRiderPose@KrustyBike', 4779680, 2920),
 ]
 
 
@@ -142,17 +143,15 @@ class NextBikeConnectionsTests(unittest.TestCase):
                 result = compare(retail, objects[source], symbol, va, size, bindings)
                 self.assertTrue(result['strict_exact'], (source, symbol, result))
             self.assertGreaterEqual(len(dict.fromkeys(cases)), 338)
-            for source, symbol, va, size, candidate_size, positions, digest in PARTIAL:
+            for source, symbol, va, size in PARTIAL:
                 bindings_path = (ROOT / source).with_suffix('.bindings.json')
                 obj = objects[source]
                 result = compare(retail, obj, symbol, va, size, bindings_path)
-                self.assertEqual(result['candidate_size'], candidate_size)
-                self.assertEqual(result['strict_match']['matching_positions'], positions)
                 bindings = {key: int(value, 0) for key, value in json.loads(bindings_path.read_text()).items()}
                 with patch('mcm2tool.resolved_match.compare_bytes',
                            lambda original, candidate: {'digest': hashlib.sha256(candidate).hexdigest()}):
                     resolved = match_object(obj, symbol, va, b'', bindings)
-                self.assertEqual(resolved['digest'], digest, (source, symbol))
+                check_pin(self, pin_key('resolved', source, va), near_miss(result, resolved['digest']))
 
             compiler_root = Path(os.environ['VC6_ROOT'])
             linker = find_child_ci(find_vc6_bin(compiler_root), 'link.exe')

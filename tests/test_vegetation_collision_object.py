@@ -12,6 +12,7 @@ import unittest
 
 from mcm2tool.coff import CoffObject
 from mcm2tool.pe import PEImage
+from mcm2tool.pin_registry import check_pin
 from mcm2tool.rtti import parse_rtti
 from mcm2tool.toolchain import find_child_ci, find_vc6_bin, infer_vc98_root
 from tools.build_game import compile_source as game_compile
@@ -169,11 +170,10 @@ class VegetationCollisionTests(unittest.TestCase):
                                                                source not in (CANDIDATE, ECO))
                 if source in pins['objects']:
                     rows, exceptions = view(objects[source], [ROOT])
-                    pin = pins['objects'][source]
-                    self.assertEqual(sorted(x[1] for x in exceptions), pin['filenames'])
-                    self.assertEqual((len(rows), sum(len(r[3]) for r in rows)),
-                                     (pin['sections'], pin['relocations']))
-                    self.assertEqual(hashlib.sha256(json.dumps(rows).encode()).hexdigest(), pin['sha256'])
+                    check_pin(self, 'vegetation_collision:' + source,
+                              {'sections': len(rows), 'relocations': sum(len(r[3]) for r in rows),
+                               'sha256': hashlib.sha256(json.dumps(rows).encode()).hexdigest(),
+                               'filenames': sorted(x[1] for x in exceptions)})
             query = objects[COLLISION].find_symbol('QueryCollisions@CollisionObject')
             _, _, query_relocations = objects[COLLISION].symbol_extent(query)
             self.assertEqual([(r.virtual_address-query.value, r.type) for r in query_relocations
@@ -300,8 +300,8 @@ class VegetationCollisionTests(unittest.TestCase):
             old.write_text(transform_text.replace(extract(transform_text, 'static inline void CollisionMatrixMultiplyInline'), pins['original_inline']))
             original_path, original_object = compile_source(old, 'original', True)
             original_raw, _ = function(original_object, 'SetTransform@CollisionObject')
-            self.assertEqual(len(original_raw), pins['original_transform_size'])
-            self.assertEqual(hashlib.sha256(original_raw).hexdigest(), pins['original_transform_raw_sha256'])
+            check_pin(self, 'vegetation_collision:' + COLLISION + '#original_transform',
+                      {'size': len(original_raw), 'sha256': hashlib.sha256(original_raw).hexdigest()})
             original_score = compare(image, original_object, 'SetTransform@CollisionObject', 0x435830, 1676,
                                      ROOT/Path(COLLISION).with_suffix('.bindings.json'))
             self.assertEqual(original_score['strict_match']['matching_positions'], 902)

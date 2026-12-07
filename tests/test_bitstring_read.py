@@ -10,6 +10,7 @@ import tempfile
 import unittest
 from mcm2tool.coff import CoffObject
 from mcm2tool.pe import PEImage
+from mcm2tool.pin_registry import check_pin
 from mcm2tool.toolchain import find_child_ci, find_vc6_bin, infer_vc98_root
 from tools.match import compare
 from tools.run_calibration import CASES
@@ -119,10 +120,9 @@ class BitStringReadTests(unittest.TestCase):
                     self.assertTrue(report['strict_exact'],report);strict+=1
             self.assertEqual(strict,43)
             canonical=objects[CANONICAL]
-            pin=json.loads((ROOT/'tests/fixtures/bitstring_read_canonical.json').read_text())
             rows=complete_object(canonical)
-            self.assertEqual({'sections':len(rows),'relocations':sum(len(r[4])for r in rows),
-                              'sha256':hashlib.sha256(json.dumps(rows).encode()).hexdigest()},pin)
+            check_pin(self,'bitstring_read:'+CANONICAL,{'sections':len(rows),'relocations':sum(len(r[4])for r in rows),
+                      'sha256':hashlib.sha256(json.dumps(rows).encode()).hexdigest()})
             for name in GLOBALS-{'?g_LowBitMaskTable@@3PAIA'}:
                 symbol=canonical.find_symbol(name);section=canonical.section(symbol.section_number)
                 self.assertTrue(section.characteristics&0x80000000)

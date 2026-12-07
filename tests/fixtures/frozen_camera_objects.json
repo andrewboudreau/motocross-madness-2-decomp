@@ -5,15 +5,5 @@
     "??0VisibilityCamera@@QAE@H@Z": "??0PCCamera@@QAE@H@Z",
     "??1VisibilityCamera@@QAE@XZ": "??1PCCamera@@UAE@XZ",
     "?g_frozenCamera@@3UVisibilityCamera@@A": "?g_frozenCamera@@3VPCCamera@@A"
-  },
-  "before_joined": {
-    "sections": 90,
-    "relocations": 420,
-    "sha256": "fd93dc7f49cd7b4eb48da46470c9b18bd6fa1b16e734c7c28b91c9f5b251c637"
-  },
-  "after": {
-    "sections": 91,
-    "relocations": 421,
-    "sha256": "5059227455dbf58bef9232be3421f9d1573dea4122455c607b23c73505736f84"
   }
 }

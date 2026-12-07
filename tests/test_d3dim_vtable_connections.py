@@ -4,6 +4,7 @@ from pathlib import Path
 from unittest.mock import patch
 from mcm2tool.coff import CoffObject
 from mcm2tool.pe import PEImage
+from mcm2tool.pin_registry import check_pin, key as pin_key, near_miss
 from mcm2tool.rtti import parse_rtti
 from mcm2tool.resolved_match import match_object
 from mcm2tool.toolchain import find_child_ci,find_vc6_bin,infer_vc98_root
@@ -42,11 +43,11 @@ class D3dimVtableConnections(unittest.TestCase):
     if flag:cmd+=['--extra',flag]
     r=subprocess.run(cmd,capture_output=True,text=True,encoding='latin1',env={**os.environ,'PYTHONPATH':str(TOOL_ROOT)})
     self.assertEqual(r.returncode,0,r.stdout+r.stderr);compiled[key]=CoffObject(obj);paths[key]=obj;return compiled[key]
-   for source,pin in pins['objects'].items():
+   for source in pins['objects']:
     obj=compile_source(source)
     with patch.object(views,'FILENAMES',tuple(pins['filenames'])):rows=views.whole_object(obj,(ROOT,))
     actual=dict(sections=len(rows),relocations=sum(len(r[-1])for r in rows),sha256=hashlib.sha256(json.dumps(rows,separators=(',',':')).encode()).hexdigest())
-    self.assertEqual(actual,pin,source)
+    check_pin(self,'d3dim_vtable:'+source,actual)
    strict=0
    for row in pins['strict']:
     obj=compile_source(row['source']);r=compare(pe,obj,row['symbol'],int(row['target_va'],16),row['target_size'],ROOT/row['bindings'])
@@ -55,11 +56,10 @@ class D3dimVtableConnections(unittest.TestCase):
      slot=PROVIDERS.index(int(row['target_va'],16));returns=[i.op_str for i in md.disasm(pe.bytes_at_va(int(row['target_va'],16),row['target_size']),int(row['target_va'],16))if i.mnemonic=='ret']
      self.assertEqual(returns,[['4'],[''],['4'],[''],[''],['4','4'],['8']][slot])
    self.assertEqual(strict,59)
-   for source,symbol,va,extent,size,score,digest in pins['partials']:
+   for source,symbol,va,extent in pins['partials']:
     binding=ROOT/source.replace('.cpp','.bindings.json');obj=compiled[source];r=compare(pe,obj,symbol,va,extent,binding)
-    self.assertEqual((r['candidate_size'],r['strict_match']['matching_positions']),(size,score))
     with patch('mcm2tool.resolved_match.compare_bytes',lambda a,b:{'digest':hashlib.sha256(b).hexdigest()}):resolved=match_object(obj,symbol,va,b'',{k:int(v,0)for k,v in json.loads(binding.read_text()).items()})
-    self.assertEqual(resolved['digest'],digest)
+    check_pin(self,pin_key('resolved',source,va),near_miss(r,resolved['digest']))
    obj=compiled[SOUL];table=obj.find_symbol('??_7SoultreePhysicsObject@@6BQuadTreeObject@@@')
    for slot,(old,new)in enumerate(pins['renames'].items(),2):
     self.assertFalse(any(s.name==old for s in obj.symbols))

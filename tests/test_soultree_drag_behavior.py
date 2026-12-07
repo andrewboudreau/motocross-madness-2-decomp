@@ -11,6 +11,7 @@ import unittest
 
 from mcm2tool.coff import CoffObject
 from mcm2tool.pe import PEImage
+from mcm2tool.pin_registry import check_pin, key as pin_key
 from mcm2tool.toolchain import find_child_ci, find_vc6_bin, infer_vc98_root
 from tools.match import compare
 
@@ -107,17 +108,14 @@ class SoultreeDragBehaviorTests(unittest.TestCase):
             # Slot 6 is provided only by SoultreeDrag.cpp, not the methods grouping.
             self.assertNotIn(SYMBOL,{s.name for s in objects['aggregate'].symbols})
             body, size, relocations = complete(objects['aggregate'],SLOT36)
-            self.assertEqual(size,305)
-            self.assertEqual(hashlib.sha256(body).hexdigest(),
-                             '9252482a15e869be2e3d671e145f1c5a9b1047f9fb1c62af77b9a486230c0d99')
+            check_pin(self,pin_key('soultree_drag',AGGREGATE,0x4aa210),{'size':size,'sha256':hashlib.sha256(body).hexdigest()})
             self.assertEqual(relocations,[(17,6,'__real@4@00000000000000000000'),
                 (42,6,'__real@4@00000000000000000000'),(61,6,'__real@4@00000000000000000000'),
                 (74,6,'__real@4@bfff8000000000000000'),(82,6,'__real@4@3fff8000000000000000'),
                 (143,6,'_kVec3YAxis'),
                 (164,6,'_kVec3YAxis'),
                 (172,6,'_kVec3YAxis')])
-            self.assertEqual(hashlib.sha256(complete(candidate,SYMBOL)[0]).hexdigest(),
-                             '1c8b1c9f1c06ca535327483d543370a1e1f764d59ccd4d6c2960d6fa4d63fc5c')
+            check_pin(self,pin_key('soultree_drag',SOURCE,0x40b410),hashlib.sha256(complete(candidate,SYMBOL)[0]).hexdigest())
             self.assertEqual({s.name for s in candidate.symbols if s.storage_class==2 and s.section_number==0},
                              {'__fltused','?FastSqrt@@YAMM@Z'})
             self.assertNotIn(SLOT36,{s.name for s in candidate.symbols})

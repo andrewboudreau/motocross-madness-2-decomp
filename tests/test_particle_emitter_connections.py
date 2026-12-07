@@ -4,6 +4,7 @@ from pathlib import Path
 from unittest.mock import patch
 from mcm2tool.coff import CoffObject
 from mcm2tool.pe import PEImage
+from mcm2tool.pin_registry import check_pin
 from mcm2tool.rtti import parse_rtti
 from mcm2tool.toolchain import find_child_ci,find_vc6_bin,infer_vc98_root
 from tools.match import compare
@@ -29,10 +30,10 @@ class ParticleEmitterConnections(unittest.TestCase):
     result=subprocess.run([sys.executable,str(ROOT/'tools/compile.py'),str(path),'-o',str(obj),'--vc6-root',str(vc),'--profile','vc6_o2_mt','--include',str(ROOT/'src/krusty2'),'--include',str(ROOT/'src/reconstructed')],capture_output=True,text=True,encoding='latin1',env={**os.environ,'PYTHONPATH':str(ROOT)})
     self.assertEqual(result.returncode,0,result.stdout+result.stderr)
     compiled[source]=CoffObject(obj);paths[source]=obj;return compiled[source]
-   for source,pin in pins['objects'].items():
+   for source in pins['objects']:
     o=compile_source(source)
     with patch.object(views,'FILENAMES',tuple(pins['objects'])):rows=views.whole_object(o,(ROOT,))
-    self.assertEqual(dict(sections=len(rows),relocations=sum(len(x[-1])for x in rows),sha256=hashlib.sha256(json.dumps(rows,separators=(',',':')).encode()).hexdigest()),pin,source)
+    check_pin(self,'particle_emitter:'+source,dict(sections=len(rows),relocations=sum(len(x[-1])for x in rows),sha256=hashlib.sha256(json.dumps(rows,separators=(',',':')).encode()).hexdigest()))
    strict=0
    for row in targets:
     source=str((ROOT/'samples/physics/effects'/row['source']).resolve().relative_to(ROOT)).replace('\\','/')
