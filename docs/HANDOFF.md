@@ -18,9 +18,9 @@ chronology. Replace this file when the state changes; don't append to it.
 | Physics runner `python tools/run_physics_samples.py --strict` | 1095/1155 strict exact |
 | Game build `python tools/build_game.py` | 222/222 TUs compile and link; no sample or bring-up code is linked. Last live run 2026-11-05; see ROADMAP W2. |
 | `tools/audit_bindings.py` | 227 files, 14449 bindings, 0 findings |
-| Full pytest suite (with private inputs) | 688 passed, 11 skipped, about 30 min (2026-11-29) |
-| `make test` (no private inputs) | 755 tests OK, 214 skipped |
-| Style lint `python tools/style_lint.py --summary` | 16,774 flagged lines in 452 of 465 files; static_check fails on any rise above `config/style_baseline.json` ([STYLE_LINT.md](STYLE_LINT.md)) |
+| Full pytest suite (with private inputs) | 792 passed, 11 skipped, about 40 min (2026-12-07, 510fc421) |
+| `make test` (no private inputs) | 804 tests OK, 214 skipped |
+| Style lint `python tools/style_lint.py --summary` | 16,771 flagged lines in 452 of 465 files; static_check fails on any rise above `config/style_baseline.json` ([STYLE_LINT.md](STYLE_LINT.md)) |
 
 Every linked nonexact body but six has a differential emulation case in
 `tools/emu_cases/`. The linked-build census in FAR_MISS_TRIAGE.md found no
@@ -34,6 +34,8 @@ register or scheduling only, 21 needing a re-read of the bytes and 5 unmeasured
 
 | Commit | Change |
 |---|---|
+| 13c1823a..1bdc7549 | W7: RadarOverlay::DrawTrackOutline 0x51c720 and the SP and MP race-info `HandleEvent` 0x4507a0 and 0x4513a0 are exact (block-scoped buffers make VC6 reload through the address kept from the loop test; both extents are now registered in full). LoadEventObjects 0x4de590 rose from 5876 to 6140 of 7952 and WriteTga 0x512990 from 418 to 570 of 1074 ([TGAFILE](TGAFILE.md) records that its census score fell). [PRECOMPILED_HEADERS](PRECOMPILED_HEADERS.md): retail's set-bearing units were `/YX` creators; a blanket PCH build costs 2 exact functions, so the build has none. SegmentSegmentDistance 73 -> 613/1471 is on a branch, not merged: it moves expected values in two test files. |
+| 510fc421, 31bc7b94 | W5 S1: 4,940 address comments that a binding or calibration case holds are gone (`tools/strip_address_comments.py`; token_equiv 340 files, objproof 222 IDENTICAL). Kept text is capitalised as a sentence unless it starts with a code word. The style lint has a ratchet baseline and `make prepush` runs the pre-push checks. |
 | (W3 shadow slice) | The shadow fill left `src/bringup` for `src/reconstructed/ShadowFill.cpp`. The edge set-up 0x461d60 is a constructor (retail returns `this` in eax) and strict exact with a named initial numerator; the rasteriser 0x461e60 follows Hecker's TextureMapTriangle, returns 1 and is 653/1636. `X87FloatToInt.h` is deleted and AutoRaceTick left the game for the runtime's port, so no bring-up code is linked. |
 | f9939d5d, f7a2a536, 5275cb2e | PickFollowedRacer 0x4a9d20 (the retry counter declared in the random-pick branch) and CreatePodiumScene 0x45d480 (x*x held in a double) are exact; the picker moved into FollowRacer.cpp and no sample is linked. |
 | 88eed16b, 5891643e | The gearbox views VehicleSpeedState and TireAux are folded into EngineGearbox, and its destructor is the shared 0x464e90. VehicleWheelAux stays a view, because dropping its forward declaration costs CreateRacers 6 bytes. SoultreePhysicsBaseObject +0xfc is a Vec3. KbSink loses its phantom slots. Terrain +0xbe8 is 3 in all 51 retail tracks. See NAMING.md. |
@@ -41,8 +43,6 @@ register or scheduling only, 21 needing a re-read of the bytes and 5 unmeasured
 | (measured, not committed) | Folding CollisionVec3 into Vec3 costs 14 functions and gains none (whole-build `linked_accuracy`, 885820 -> 868067 exact bytes). Both its out-of-line constructor and its member-store operators are needed. See NAMING.md "CollisionVec3 fold measured". |
 | Vehicle shock views retired | Bike/Vehicle use Suspension.h's InlineShock/RotatingShock; VehicleWheel `inlineShock`/`rotatingShock`. AddWheel keeps int parameters and ApplyShockForces a plain-struct view (both measured). The ShockVec3 -> Vec3 fold is blocked by the declaration window. See NAMING.md "Vehicle shock views retired". |
 | dc7096ff | D3DIMSoultreeShadow::BuildShadowVertices 0x446f40 is exact, 147 -> 1524/1524. It uses an indexed loop so the induction pointers are formed after the guard, reads mesh fields in place, and tests `k <= count - 3`. |
-| fe5a943b | Terrain::QueryGround 0x507c10 goes 319 -> 1634/2963. Changes: one GetCellCorners call per arm, one function-scope `face`, the flip stored back into `face`, and a named inverse. |
-| c64f21da | Five emu cases close the far-miss coverage gap. TerrainVec3 operator*, operator/, operator+ and TerrainNormalize are bound (0x5015b0, 0x43c890, 0x421cb0, 0x5087b0), which makes QueryGround measurable. |
 
 ## Reproduce
 
