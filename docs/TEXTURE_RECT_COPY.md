@@ -75,30 +75,60 @@ held; there is no invented cleanup or recovery. The final source unlock reads
 the texture's current `systemSurface` again, so callback pointer mutations
 remain observable. No AddRef or Release is introduced.
 
-## Access-order correction and preservation
+## Source form and access order
 
-The prior sample emitted **755 bytes / 257 matching resolved positions**. It
-loaded the source WORD before the destination WORD. An independent native case
-with source address 1 and destination address 2 observed a source fault at 1
-from the candidate versus a destination fault at 2 from retail. Ordinary
-separate local assignments did not constrain VC6's scheduling.
+Retail reads the destination WORD before the source WORD (`mov si, [eax]` at
+0x004c7d93, then `mov dx, [edi + eax]` at 0x004c7d96), so a destination fault
+comes first. With the source indexed by column (`from[column - left]`) VC6
+loads the source first (755 bytes, 257 positions): a native case with source
+address 1 and destination address 2 faulted at 1 where retail faults at 2.
+Until 2026-12-07 the source kept retail's order with two volatile WORD reads
+(775 bytes, 364 positions).
 
-The correction uses two explicit volatile WORD reads, destination first, to
-preserve the observed access/fault order. It does not change the object layout,
-pixel values, pointer arithmetic or subsequent low-address read. This is a
-behavioral requirement demonstrated by the failing case, not a stack-homing
-or byte-score technique. The candidate is now **775 bytes / 364 matching
-positions**, and remains nonexact. Its complete raw/resolved body hash changes
-from `6b429187dafd18f3021ce8f7027f8f7734e3ee7fdcb890768b1791777fbd925d` to
-`86776f81371b828a977dedfc5d00a1ad279e1c8a46e38623adfc6b8d65943596`.
+The 16-bit loop now walks its own source pointer beside `pixel`
+(`sourcePixel`). That is retail's loop: VC6 rewrites the source pointer as
+`pixel + (from - to)` (`sub edi, esi` at 0x004c7d8c, then `[edi + eax]`),
+counts the unused column down (`dec ecx`) and loads the destination first with
+ordinary reads. The 8-bit loop keeps its column: retail compares
+`pixel + (left - to)` with `right` on every pass (0x004c7d06) and computes
+`from - left` once per row (`mov edx, esi; sub edx, ebp` at 0x004c7cd2), a row
+pointer indexed by the absolute column. The source names that pointer
+(`line = from - left`, then `line[column]`). Every one-expression spelling
+(`from[column - left]`, `*(from + column - left)`, `*(from - left + column)`,
+`(from - left)[column]`) compiles to `from + (column - left)`, which reads
+`left` inside the loop; VC6 then also gives `left` edi instead of retail's
+ebp. Both forms are inferred from the bytes (strong inference), not from a
+source listing. Together they give 746 bytes and 402 of 750 positions (199 of
+232 instructions aligned, 33 differing); the walking pointer alone gave 262
+(738 bytes, 187 aligned).
 
-Retail zero-extends both WORD loads (`xor; mov si/dx`) with no `and 0xffff`,
-keeps the source row in ESI and the destination row in ECX (the candidate the
-other way round), spills `left` and enters each inner loop past its first
-reload. Non-volatile spellings (`from[column - left] << 8` with the byte read
-through `*pixel` inline, operands swapped, a `lookup` byte-pointer local, an
-ordinary `destinationPixel` local) all return to the 755-byte source-first
-body; `unsigned long` or `int` volatile locals emit the current 775 bytes.
+What is left: retail keeps `top` in ebx and `bottom` in edi, VC6 the reverse.
+In the 8-bit inner loop retail keeps `left - to` in edi and spills the row
+pointer (entering the loop past its reload); VC6 keeps the row pointer in edi,
+spills `left - to` and adds the two in the other order.
+
+Forms tried on 2026-12-07 (strict positions of 750 / aligned instructions of
+232). Volatile `int` locals or `& 0xffff`: 364/139 (775 bytes). A volatile
+destination read only: 274/156. A volatile byte read only: 357/153. Every
+non-volatile indexed spelling (the inline expression, operands swapped,
+`unsigned short` or `int` locals, the byte read first, four inline helper
+signatures): 257/150, source first. With the walking source pointer:
+post-increments in the store or a plain destination local, the same code; a
+volatile destination read 399/153; both reads volatile 377/171; a count-down
+column 242/175; the rect read in RECT order 250/185; the declarations as
+`top, bottom, left, right`, no change. In the 8-bit loop: a walking pointer
+too 298/135 (the loop becomes a count-down, retail's is not); the column from
+0 with `from[column]` 283/125; the destination indexed as `to[column - left]`
+383/193 (an indexed loop where retail walks `pixel`); `from` and `to`
+declared in the other order 250/177; `from` without `+ left`, indexed
+`from[column]`, 264/138; `pixel = to - left` indexed too 250/120. `line`
+declared before `pixel` or at block or function scope, `*(line + column)`,
+the operands swapped, and `row`/`column` at function scope do not change
+402/199.
+
+Behaviour: the emu case `texture_copy_rect_to` (1600 runs at fpcw 0x27f and
+0x7f) has 0 mismatches and 0 retail faults, and the native validation below
+(72,899 scenarios, all 65,536 destination WORD faults included) matches.
 
 ## Functional build review
 

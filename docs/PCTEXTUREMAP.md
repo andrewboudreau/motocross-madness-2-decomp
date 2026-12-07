@@ -108,9 +108,11 @@ Exact (25 calibration cases):
   parameter slots.
 
 Not exact, in PCTexMap.cpp in retail order (forms tried below):
-- `0x004c7b40` (750-byte retail / 775-byte candidate). The nonexact
-  [functional review](TEXTURE_RECT_COPY.md) preserves the non-8-bit low-address
-  read and the evidenced destination-before-source WORD access order.
+- `0x004c7b40` (750-byte retail / 746-byte candidate, 402 positions). The
+  nonexact [functional review](TEXTURE_RECT_COPY.md) preserves the non-8-bit
+  low-address read and retail's destination-before-source WORD access order:
+  the 16-bit loop walks a source pointer, the 8-bit loop indexes a row pointer
+  (`from - left`) by column, and neither needs volatile reads.
 - slot 6 (ratio 0.78 of 600 bytes), the copy. It makes a `ManagedTexture`
   (RTTI `ManagedTexture : PCTextureMap`, 0xbc bytes, registered with the
   source's +0x90 ManagedTextureGroup) when TextureMap+0x68 bit 0 is set,

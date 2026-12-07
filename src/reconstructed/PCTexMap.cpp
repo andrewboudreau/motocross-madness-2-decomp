@@ -753,9 +753,7 @@ int PCTextureMap::BlitTo(void* destinationRect, DirectDrawSurface* destination,
 // destination pixel becomes table[source << 8 | destination], clipped to
 // the destination. Every non-8-bit format follows the WORD path and reads
 // a byte through the destination WORD value, including its low-address fault.
-// Not exact (364 of 750 bytes, 775 compiled: the destination WORD is read
-// before the source one, as retail faults; register choice and loop entry
-// differ; docs/TEXTURE_RECT_COPY.md).
+// Not exact (402 of 750 bytes, 746 compiled; docs/TEXTURE_RECT_COPY.md).
 int PCTextureMap::CopyRectTo(unsigned long x, unsigned long y, DirectDrawSurface* destination,
                                         Win32Rect* rect, int flags, unsigned char* table) {
     DDSurfaceDesc2 source;
@@ -788,8 +786,9 @@ int PCTextureMap::CopyRectTo(unsigned long x, unsigned long y, DirectDrawSurface
             unsigned char* to = (unsigned char*)target.surface + target.pitch * y + x;
             for (long row = top; row <= bottom; row++) {
                 unsigned char* pixel = to;
+                unsigned char* line = from - left;
                 for (long column = left; column <= right; column++, pixel++)
-                    *pixel = table[(from[column - left] << 8) + *pixel];
+                    *pixel = table[(line[column] << 8) + *pixel];
                 from += source.pitch;
                 to += target.pitch;
             }
@@ -798,12 +797,9 @@ int PCTextureMap::CopyRectTo(unsigned long x, unsigned long y, DirectDrawSurface
             unsigned short* to = (unsigned short*)target.surface + target.pitch * y / 2 + x;
             for (long row = top; row <= bottom; row++) {
                 unsigned short* pixel = to;
-                for (long column = left; column <= right; column++, pixel++) {
-                    // Preserve the observed destination-before-source access/fault order.
-                    unsigned short destinationPixel = *(volatile unsigned short*)pixel;
-                    unsigned short sourcePixel = *(volatile unsigned short*)(from + column - left);
-                    *pixel = table[(sourcePixel << 8) + *(unsigned char*)destinationPixel];
-                }
+                unsigned short* sourcePixel = from;
+                for (long column = left; column <= right; column++, pixel++, sourcePixel++)
+                    *pixel = table[(*sourcePixel << 8) + *(unsigned char*)*pixel];
                 from += source.pitch / 2;
                 to += target.pitch / 2;
             }
