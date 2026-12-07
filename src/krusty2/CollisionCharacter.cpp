@@ -1,7 +1,7 @@
-// With CollisionCharacter.bindings.json all 11 targets of this file (src/krusty2/targets.json)
-// pass `tools/run_physics_samples.py --strict`.  They are every function of the unit's extent
-// 0x004318d0..0x00431da0 (the next function, 0x00431da0, belongs to CollisionObject.cpp).
-// CollisionCharacter.cpp -- see CollisionCharacter.h.
+// CollisionCharacter.cpp
+//
+// Characters with a collision object: loading the model and its collision
+// shape, and following the model's movement every frame.
 #include <stddef.h>
 #include "Math3D.h"
 #include "D3DIMSoultreeCharacter.h"
@@ -16,8 +16,7 @@
 
 typedef char cc_check_own[(offsetof(CollisionCharacter, field_0x260) == 0x260) ? 1 : -1];
 
-// 0x0043c890 (shared out-of-line copy, inlined here): v / s computed as one reciprocal and three
-// multiplies (same helper the Terrain code uses).
+// v / s, as one reciprocal and three multiplies.
 static inline Vec3 CharacterDivide(const Vec3& v, float s)
 {
     float inv = 1.0f / s;
@@ -33,12 +32,10 @@ CollisionCharacter::~CollisionCharacter()
 {
 }
 
-// 0x004319c0 (ret 0x1c).  Loads the character through the D3DIM base (slot 11 with context, name,
-// lights, textures, useOptions, unused), then creates the CollisionObject for it (new(0xb8, __FILE__, 27),
-// ctor 0x00431e70 with 1) and gives it a shape: from the .col file colPath when one was
-// supplied, otherwise from the scene node.  The character becomes the object's owner with
-// tag 0x2711.  Returns the result of GameObject slot 8 (stores context in renderContext and returns
-// the GameObject).  The 'Collision' allocation category is selected around the new.
+// Loads the character's model, then creates its collision object (charged to
+// the "Collision" memory tag) with the shape from the .col file colPath when
+// there is one, else from the model. The character becomes the object's owner.
+// Returns the character's GameObject, with context as its render context.
 GameObject* CollisionCharacter::Load(int context, const char* name, const char* colPath,
                                      const LightManager* lights, const TextureContext* textures, int useOptions, int unused)
 {
@@ -47,7 +44,7 @@ GameObject* CollisionCharacter::Load(int context, const char* name, const char* 
     collisionObject = new(CC_FILE, 27) CollisionObject(1);
     collisionObject->Configure((void*)context, 1, 0, 1);
     collisionObject->ignoreVegetation = 1;
-    // the model's first child is the scene node whose position slot 10 tracks (tier 3)
+    // the model's first child is the scene node whose position Tick follows
     sceneNode = modelNode->firstChild;
     GameObject::AppendChild((GraphicsTest*)collisionObject, -1);
     if (colPath && *colPath)
@@ -60,12 +57,10 @@ GameObject* CollisionCharacter::Load(int context, const char* name, const char* 
     return GameObject::SetRenderContext((void*)context);
 }
 
-// Slot 10 (0x00431b30, ret 4): per-frame update.  Tier 3 semantics:
-//  * velocity = (node position - previous position) / dt, and the position is remembered;
-//  * when the collision object has a contact record (QueryCollisions), the record's vector at +0
-//    scaled by 1.005 is subtracted from the translation row (+0xf8..+0x100) of the shape's
-//    matrix history (the hull's bodyTransform, +0xc8), for every hull of a model shape (type 1)
-//    or for the single payload otherwise.
+// Follows the scene node: the velocity is its movement over dt. When the
+// collision object touches something, the contact offset, 1.005 times over, is
+// taken off the translation of the shape's body transform: of every hull of a
+// model shape, else of the one hull.
 int CollisionCharacter::Tick(float dt)
 {
     if (collisionObject)
@@ -98,7 +93,6 @@ int CollisionCharacter::Tick(float dt)
     return GameObject::Tick(dt);
 }
 
-// Tail call to the base implementation (0x00469360).
 int CollisionCharacter::Render3D()
 {
     return GameObject::Render3D();
