@@ -207,6 +207,8 @@ class VegetationCollisionTests(unittest.TestCase):
                 if line.startswith('#include'):
                     relative = line.split('"')[1]
                     path = ROOT/'src/krusty2/collision'/relative if relative.startswith('..') else ROOT/'src/krusty2'/relative
+                    if not path.exists():
+                        path = ROOT/'src/sdk'/relative   # an SDK stand-in, found through /I src/sdk
                     headers.append('#include "'+str(path.resolve()).replace('\\','/')+'"')
                 elif line.strip() and not line.lstrip().startswith('//'):
                     break   # the unit's leading include block ends at its first declaration

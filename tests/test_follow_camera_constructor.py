@@ -130,7 +130,11 @@ class FollowCameraConstructorTests(unittest.TestCase):
                 self.assertEqual(run.returncode, 0, run.stdout+run.stderr)
                 return path, CoffObject(path)
             def includes(text, parent):
-                return re.sub(r'#include "([^"]+)"', lambda m: '#include "'+str((parent/m[1]).resolve()).replace('\\', '/')+'"', text)
+                # next to the unit, else an SDK stand-in (tools/compile.py searches src/sdk)
+                def spelled(m):
+                    path = parent/m[1] if (parent/m[1]).exists() else ROOT/'src/sdk'/m[1]
+                    return '#include "'+str(path.resolve()).replace('\\', '/')+'"'
+                return re.sub(r'#include "([^"]+)"', spelled, text)
             (out/'unit').mkdir()
             candidate_path, candidate = compile_source(write_unit(out/'unit', 'FollowCamera::FollowCamera'), 'candidate')
             aggregate_path, aggregate = compile_source(ROOT/SOURCE, 'aggregate')
