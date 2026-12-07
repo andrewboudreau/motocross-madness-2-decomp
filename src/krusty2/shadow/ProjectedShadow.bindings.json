@@ -26,7 +26,6 @@
   "?SetFrame@Camera@@QAEXPBUVector3@@00PBM1@Z": "0x0042e9b0",
   "?ShadowFillTriangle@@YAHHPAFFPAHH@Z": "0x00461e60",
   "?ShadowMatrixIdentity@@YA?AUShadowMatrix@@XZ": "0x004a1410",
-  "?ShadowMatrixMultiply@@YA?AUShadowMatrix@@U1@0@Z": "0x004a1860",
   "?TransformPoints@@YAXPAXPBXPBUMatrix4@@HHH@Z": "0x004a1b00",
   "?ProjectPoints@@YAXPAXPBXPBUMatrix4@@HHH@Z": "0x004a1a50",
   "?TintCasterVertices@ProjectedShadow@@QAEXXZ": "0x004dc2b0",
@@ -57,6 +56,5 @@
   "??2@YAPAXIPBDH@Z": "0x004a3010",
   "?Init@ProjectedShadow@@QAEPAV1@PAVPCRenderTarget@@PAVTextureMapManager@@@Z": "0x004da7b0",
   "?SetFieldOfView@Camera@@QAEXM@Z": "0x0042e930",
-  "?SetCamera@RenderTarget@@QAEXPAVCamera@@@Z": "0x004e8cf0",
-  "?SetRenderContext@GameObject@@UAEPAV1@H@Z": "0x004692f0"
+  "?SetCamera@RenderTarget@@QAEXPAVCamera@@@Z": "0x004e8cf0"
 }

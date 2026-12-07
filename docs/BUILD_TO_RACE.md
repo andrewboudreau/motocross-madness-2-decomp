@@ -15,6 +15,7 @@ export VC6_ROOT="$(pwd -W)/work/vc6sp3-disc" MCM2_EXE="$(pwd -W)/work/game/mcm2.
 python tools/build_game.py --vc6-root "$VC6_ROOT"   # work/game-build/build-*/mcm2.exe, mcm2.map
 python tools/linked_accuracy.py                     # work/linked-accuracy/report.{md,json}
 python tools/audit_bindings.py                      # work/binding-audit/report.md
+python tools/stale_bindings.py --retail "$MCM2_EXE" # keys no built object names, classified
 python tools/audit_game_vtables.py                  # work/vtable-audit/report.md
 python tools/linked_data_accuracy.py                # work/linked-data/report.md
 python tools/emu_diff.py <case> -n 30               # one case at a time
@@ -29,7 +30,7 @@ python tools/emu_diff.py <case> -n 30               # one case at a time
 | No linked body calls a function retail does not call. | C | `linked_accuracy.py`: 0. |
 | 2675 of 2839 bound functions of 32 bytes or more are strict exact in the linked exe: 864,745 of 1,184,871 bytes (73.0%), 2026-12-07. | C | `linked_accuracy.py --strict`; 167 bodies differ. At the audit, 803,572 of 1,129,714 scored bytes were masked-identical and 189 bodies (326,142 B) were not. |
 | Initialised game data, strings, reals and GUIDs equal retail where a symbol is bound. | C | `linked_data_accuracy.py`: 0 different. 479 nonzero retail runs (7,686 B, 198 code-referenced) are covered by no bound symbol. |
-| Bindings are consistent. | C | `audit_bindings.py` on 2026-12-07: 227 files, 14,449 bindings, 0 findings. At the audit: 19,383 bindings, 0 findings; 0 link aliases bound to a different VA. |
+| Bindings are consistent. | C | `audit_bindings.py` on 2026-12-07: 227 files, 14,394 bindings, 0 findings, after 55 keys that no built object names were removed; `stale_bindings.py` lists none now. At the audit: 19,383 bindings, 0 findings; 0 link aliases bound to a different VA. |
 | Imports equal retail (244 functions, 15 DLLs), names and hints included. | C | Build `build-qz1cs5ms` against `work/game/mcm2.exe` with `pefile`. `blade.dll` and `DINPUT.dll` are imported by undecorated name with retail's hints (2, 3 and 1): `build_game.py` turns VC6 LIB's ordinal entries from `config/game-imports/*.def` into SDK-style imports by name. |
 | Given a game copy, the build links retail's resources; its `.rsrc` equals retail's (2026-12-07). | C | Build `build-68cu5n9h`: `src/krusty2/mcm2.rc` compiled by VC6 RC with the icon rebuilt from `$MCM2_EXE`; 12,288 of 12,288 bytes equal with data RVAs taken relative to the section, which starts a page lower ([GAME_BUILD.md](GAME_BUILD.md#resources)). Retail carries 4 icons, a group icon and a version block (8,768 B), no dialogs or strings. A build without a game copy has no `.rsrc`. |
 | A source build booted to title, loaded a track, rendered a race and returned to the menu. | C | Run of 2026-11-05 20:55 in `work/run/srcbuild` (exe `090daf45...`), `MCM2_AUTORACE`: the Donner Pass stunt quarry (`Quarry01`) at 640x480x16 on the HAL device under the runtime shim; 24 frames, clean `ExitProcess` after 4 minutes. |

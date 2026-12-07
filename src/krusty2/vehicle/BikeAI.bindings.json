@@ -53,7 +53,6 @@
   "?BeginQuery@QuadTree@@QAEHMMMM@Z": "0x004dd270",
   "?BikeAIVec3Scale@@YA?AUVec3@@ABU1@M@Z": "0x005015b0",
   "?CrossProduct@@YA?AUVec3@@ABU1@0@Z": "0x00515600",
-  "?DotProduct@@YAMABUVec3@@0@Z": "0x0040ae30",
   "?EndQuery@QuadTree@@QAEXXZ": "0x004dd770",
   "?FindTypeId@TypeRegistry@@QAEDPBD@Z": "0x00521ea0",
   "?CapsuleTouchesObject@@YAHPAUCollisionVec3@@MMPAVCollisionObject@@@Z": "0x00439600",

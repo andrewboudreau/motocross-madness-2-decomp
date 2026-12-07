@@ -125,7 +125,6 @@
   "?ShowInputLine@ChatOverlay@@QAEXXZ": "0x0051dd10",
   "?AddMessage@ChatOverlay@@QAEXPBDHH@Z": "0x0051dd70",
   "?RedrawChat@ChatOverlay@@QAEHXZ": "0x0051de10",
-  "?RedrawChat@ChatOverlay@@QAEXXZ": "0x0051de10",
   "?DrawNameTag@ChatOverlay@@QAEXPAXH@Z": "0x0051e3f0",
   "?CycleNameTagShade@ChatOverlay@@QAEXXZ": "0x0051e7c0",
   "?RedrawNameLine@ChatOverlay@@QAEXXZ": "0x0051e800",

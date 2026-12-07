@@ -69,7 +69,7 @@
   "?FogVertices@GroundFogableObject@@QAEXPAUGroundFogVertex@@H@Z": "0x00484f10",
   "?LightVertices@LightManager@@QAEXPAXH00H0@Z": "0x0049e4a0",
   "?RemapTexCoordsIfMoved@ManagedTexture@@QAEHPAM0000HI@Z": "0x00510910",
-  "?IntersectSegment@GridNode@@UAEHPAX00HHH@Z": "0x00483d40",
+  "?IntersectSegment@GridNode@@UAEHPAUVec3@@00PAPAV1@PAH2@Z": "0x00483d40",
   "?CreateChildNode@DrawableGridNode@@UAEPAVGridNode@@PAVFileStream@@HPAV1@HHHHHPAX2@Z": "0x004806e0",
   "?SelectTexture@DrawableGridNode@@UAEXM@Z": "0x004806f0",
   "?g_gridBaseCurve@@3PAGA": "0x006752a4",

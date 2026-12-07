@@ -87,7 +87,6 @@
   "?LoadCameraFile@FollowCamera@@QAEXPBD@Z$ehhandler": "0x0054abba",
   "?g_ResourceManager@@3PAVResourceManager@@A": "0x00572b44",
   "__FILE__": "0x0056b220",
-  "__FILE__:followcameranearmisses.cpp": "0x0056b220",
   "__strnicmp": "0x005476f0",
   "_sscanf": "0x0053530b",
   "?LoadCameraFile@FollowCamera@@QAEXPBD@Z": "0x004650e0",
@@ -106,10 +105,7 @@
   "__real@4@3ffec000000000000000": "0x0055084c",
   "__real@4@40008000000000000000": "0x0055074c",
   "?Tick@FollowCamera@@UAEHM@Z": "0x00465c20",
-  "__FILE__:followcameratick.cpp": "0x0056b220",
   "?Vec3Dot@@YAMPBUVector3@@0@Z": "0x0040ae30",
   "?Vec3ScaleCall@@YA?AUVector3@@ABU1@M@Z": "0x005015b0",
-  "?Vec3Normalize@@YA?AUVector3@@ABU1@@Z": "0x005087b0",
-  "?CrossProduct@@YA?AUVector3@@ABU1@0@Z": "0x00515600",
   "??0FollowCamera@@QAE@H@Z": "0x00462ee0"
 }

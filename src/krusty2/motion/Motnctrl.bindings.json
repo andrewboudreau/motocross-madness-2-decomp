@@ -162,7 +162,6 @@
   "??_C@_09ECBO@TRANSFORM?$AA@": "0x0056e0a8",
   "?AxisAngleMatrix@@YAXPAUMatrix4@@MMMM@Z": "0x0042de90",
   "?ClampFloat@@YAXMMPAM@Z": "0x004a8440",
-  "?DotProduct@@YAMABUVec3@@0@Z": "0x0040ae30",
   "?MatrixMultiply@@YAXPAUMatrix4@@U1@1@Z": "0x0042a1a0",
   "?PoseRotation@@YAXPAUCharacterPose@@0PAUVec3@@PAM@Z": "0x004a7fd0",
   "?RotatePose@@YAXPAUCharacterPose@@0UVec3@@M@Z": "0x004a7dc0",

@@ -40,7 +40,6 @@
   "?HandleMenuCancel@@YAXHPAUDialogEvent@@@Z": "0x004526b0",
   "?HandleMenuOk@@YAXHPAUDialogEvent@@@Z": "0x00452930",
   "?HandleMenuMiddle@@YAXHPAUDialogEvent@@@Z": "0x00453090",
-  "?SetTextsOrResources@ChoiceDlg@@QAEXHHHHHHHHHH@Z": "0x00455700",
   "?SetTextsOrResources@ChoiceDlg@@QAEXPBDH0H0H0H0H@Z": "0x00455700",
   "?CloseRace@EventManager@@QAEXH@Z": "0x0045cdc0",
   "?FindRaceMode@EventManager@@QAEPAUTrackGameViewOwner@@XZ": "0x0045d2b0",

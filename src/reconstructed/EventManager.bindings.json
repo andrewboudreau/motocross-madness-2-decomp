@@ -207,7 +207,6 @@
   "?GetSelectedSeries@TrackGameMode@@QAEHXZ": "0x00524100",
   "?g_ResourceManager@@3PAVResourceManager@@A": "0x00572b44",
   "_D3DRMVectorRotate@16": "0x0053304c",
-  "__FILE__:eventmanagernearmisses.cpp": "0x0056a940",
   "__ftol": "0x00534a88",
   "__real@4@00000000000000000000": "0x00550484",
   "__real@4@3ff08000000000000000": "0x005505f0",
@@ -220,6 +219,5 @@
   "__real@4@40078000000000000000": "0x00550760",
   "__real@8@4000bde44d1000000000": "0x00552618",
   "__real@8@c000a78d34f000000000": "0x00552610",
-  "_rand": "0x00534c1b",
-  "__FILE__:leaveraceformenu.cpp": "0x0056a940"
+  "_rand": "0x00534c1b"
 }

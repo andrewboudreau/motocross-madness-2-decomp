@@ -137,7 +137,6 @@
   "?ReplaceColor8@@YAHPAXEEHHH@Z": "0x004d1b40",
   "?Downsample@@YAHPAX0HHHHHHPAVColorMapper@@H@Z": "0x004d1b90",
   "?ConvertPixels@@YAHPAX0HHHHHHHPAVColorMapper@@HI@Z": "0x004d1d20",
-  "?ConvertPixels@@YAXPAX0HHHHHHHPAVColorMapper@@HI@Z": "0x004d1d20",
   "?AverageColor@@YAHPAXHHHHPAVColorMapper@@@Z": "0x004d24d0",
   "?AddTexture@ManagedTextureGroup@@QAEXPAVManagedTexture@@@Z": "0x0050c6c0",
   "?GrowScratchBuffer@TextureMapManager@@QAEPAXI@Z": "0x00511310",

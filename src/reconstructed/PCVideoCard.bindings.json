@@ -89,6 +89,5 @@
   "_strncpy": "0x00534b10",
   "??_7VideoCard@@6B@": "0x00558d74",
   "?ProbeNonLocalTextureMemory@PCVideoCard@@QAEHPAHPAVRenderTarget@@@Z$ehhandler": "0x0054cdba",
-  "?ProbePartialTextureUploads@PCVideoCard@@QAEHPAVRenderTarget@@@Z$ehhandler": "0x0054ce2c",
-  "__FILE__:nonlocaltexturememory.cpp": "0x005714f4"
+  "?ProbePartialTextureUploads@PCVideoCard@@QAEHPAVRenderTarget@@@Z$ehhandler": "0x0054ce2c"
 }

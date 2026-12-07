@@ -50,6 +50,5 @@
   "?MarkSubtreeDirty@SoultreeObject@@QAEXXZ": "0x004fdab0",
   "?SetAxesIn@SoultreeObject@@QAEXPAV1@PBUVec3@@1HH@Z": "0x004fc050",
   "?SetMatrixIn@SoultreeObject@@QAEXPAV1@PAUMatrix4@@@Z": "0x004fb8c0",
-  "?SetPositionInFrame@SoultreeObject@@QAEXPAV1@PBUVec3@@@Z": "0x004fc740",
-  "?TriangleNormal@@YAXPBUTreeVec3@@00PAU1@PAM@Z": "0x004a11e0"
+  "?SetPositionInFrame@SoultreeObject@@QAEXPAV1@PBUVec3@@@Z": "0x004fc740"
 }

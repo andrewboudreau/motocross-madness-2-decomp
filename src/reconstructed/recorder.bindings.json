@@ -19,7 +19,6 @@
   "?CloseFile@VCRInterface@@QAEXHHH@Z": "0x004e86d0",
   "?QueueRecord@VCRInterface@@QAEHHHPBXI@Z": "0x004e8720",
   "?TakeRecord@VCRInterface@@QAEHPAH00PAXPAIH@Z": "0x004e8810",
-  "?TakeRecord@VCRInterface@@QAEHPAH0PAXPAI0H@Z": "0x004e8810",
   "?StopReading@VCRInterface@@QAEXXZ": "0x004e8990",
   "?RestartReverseRead@VCRInterface@@QAEXXZ": "0x004e89c0",
   "?Seek@VCRInterface@@QAEXI@Z": "0x004e8a20",
@@ -82,9 +81,5 @@
   "?Tick@VCRInterface@@UAEHM@Z": "0x004e7d60",
   "__real@4@4008fa00000000000000": "0x00550f44",
   "?SeekPosition@VCR@@QAEXH@Z": "0x00524870",
-  "__ftol": "0x00534a88",
-  "_s_UnknownVector689c00": "0x00689c00",
-  "_s_UnknownVector689c10": "0x00689c10",
-  "_s_UnknownVector689c20": "0x00689c20",
-  "_s_UnknownVector689c60": "0x00689c60"
+  "__ftol": "0x00534a88"
 }

@@ -26,6 +26,5 @@
   "_kCollisionPointXAxis": "0x00579800",
   "_kCollisionPointZAxis": "0x005797e0",
   "?Vec3DotCall@@YAMPBUVec3@@0@Z": "0x0040ae30",
-  "?LocalToWorldPoint@SoultreeObject@@QAE?AUVec3@@ABU2@@Z": "0x004fd660",
-  "?LocalToWorldPoint@CollisionContactOwner@@QAEPAUCollisionVec3@@PAU2@PBU2@@Z": "0x004fd660"
+  "?LocalToWorldPoint@SoultreeObject@@QAE?AUVec3@@ABU2@@Z": "0x004fd660"
 }

@@ -87,7 +87,6 @@
   "?InitializeSound@PCSoundInterface@@QAEJHHHHH@Z": "0x004be5a0",
   "?SetPrimaryVolume@PCSoundInterface@@QAEHJ@Z": "0x004be9b0",
   "?AddArchive@ResourceManager@@QAEPAVFileStream@@PBDH@Z": "0x004e9030",
-  "?SendDebugMessage@@YAXPBD@Z": "0x00520820",
   "?SendDebugMessage@@YAXPBDZZ": "0x00520820",
   "?SetMenuOpen@TrackGame@@QAEXHHH@Z": "0x00521860",
   "?LoadResourceString@TrackGame@@QAEHHPADH@Z": "0x00521970",
