@@ -77,7 +77,9 @@ Exact (43 functions, including the open-menu routine `OpenMenu` `0x00499b20`):
 - `0x0049b530`: tells the "ProgressBar" control of the +0x490 page 1;
 - `0x0049bb80`: frees +0x60 (line 1453) and clears it and +0x64;
 - the cdecl GUI progress callback `0x0049bda0`, which tail-calls the mode
-  object's `0x00523580`;
+  object's `0x00523580`. It is the unit's last function before the shared
+  dialog destructor; the source defines it before Create, which needs its
+  declaration;
 - the overrides of slots 4 and 5 (base tail calls), 10, 18 (returns 1),
   23 (clears +0x4a4), 24 (message 0x101 sets the network object's +0x10)
   and 25 (also forwards the value to the +0x464 scene);
@@ -85,8 +87,8 @@ Exact (43 functions, including the open-menu routine `OpenMenu` `0x00499b20`):
   set the owner render target's camera (+0x468, or none);
 - `0x00499b00` and `0x00499b10`, which call the GUI's `ShowCursors`
   `0x00486630` with 1 and 0;
-- `0x0049a4a0`, which turns "MediaControl" on, hides the GUI and opens
-  `Exit1Dlg` ("Exit1.dtm", line 836);
+- `0x0049a4a0`, which disables the "MediaControl" objects, hides the
+  cursors and opens `Exit1Dlg` ("Exit1.dtm", line 836);
 - `0x0049ba70`, which appends a 0x54-byte entry (five ints and a 64-char
   name) to the +0x60 list through gameui.cpp's resize helper `0x0047b570`.
   It returns `++count - 1`;
@@ -101,19 +103,8 @@ Exact (43 functions, including the open-menu routine `OpenMenu` `0x00499b20`):
 - `0x0049bbb0` / `0x0049bc50`: record the race in the high-score tables at
   TrackGame+0x3400 (table 0, then 1 and 2 by laps 5/10 or, in modes 0 and 4,
   by the +0x140 setting 5.0/10.0);
-- `0x00498cf0` (3114 bytes): builds the garage scene at +0x464 (`garageScene`) on the
-  first call with 1 or -1 (camera, light manager and three lights, the
-  "UIgarage.mcf" and "UIRider.mcf" characters, a ProjectedShadow and its
-  D3DIMSoultreeShadow) and with 2 or -1 later loads every bike model
-  ("Animations\UIbike\%s", "WaitB") with its plate number once. Its six
-  static vectors have an empty destructor (a `Vector3` subclass), which
-  gives the six empty exit handlers `0x00499920`–`0x00499970` (also exact,
-  `_$E14`..`_$E19`). Source shapes: one function-scope 260-byte buffer, the
-  render target read through a cast each time (a local adds a register
-  copy), and an inline helper for "add the light when there is one" —
-  written out three times, VC6 forms the bike loop's addresses as
-  [offset + list] instead of [list + offset]. The remaining character and
-  shadow views are local to `krustyui.cpp`; lights use `LightEmitter.h`;
+- the garage scene `0x00498cf0` and its six empty exit handlers
+  `0x00499920`–`0x00499970` ([BuildGarageScene](#krustyuibuildgaragescene));
 - `0x0049bdb0` and the eight `$E` thunks/bodies `0x0049bdd0..0x0049bed0`.
 
 The garage's `LightEmitter` and `LightManager` calls join the existing
@@ -131,18 +122,10 @@ conversions against the retail inheritance records. All 72 KrustyUI and
 LightEmitter calibration cases remain strict. These four connected symbols
 do not complete the garage's remaining character and shadow dependencies.
 
-The random helper `RandomUnit()` returns `(float)(rand() * (1.0f / 32768))`.
-The explicit cast is what keeps VC6 from folding the scale into a following
-constant (`* 36`) or reordering it after a variable factor (`* (count - 1)`).
-
-`0x0049a8b0` (1897 bytes, exact) loads `bikes.pb` and `riders.pb` into the
-+0x48/+0x50/+0x58 lists: only manufacturers 3 and 7, their bike 2, and riders
-42 and 44 are read. Each file's entry count is a local of its own `if` block;
-the two share one frame slot, which is what puts the manufacturer index at
-`[esp+0x1c]` below the bike count at `[esp+0x20]` as in retail (a single
-function-scope count swaps them; docs/VC6_FRAME_LAYOUT.md). The implicit
-`Exit1Dlg` destructor `0x00450fc0` (`jmp 0x0046a070`) is registered from the
-same file.
+The bike and rider loader `0x0049a8b0` and the AI racer picker `0x0049b0d0`
+are exact too ([LoadBikesAndRiders](#krustyuiloadbikesandriders),
+[PickRandomRacers](#krustyuipickrandomracers)). The implicit `Exit1Dlg`
+destructor `0x00450fc0` (`jmp 0x0046a070`) is registered from the same file.
 
 `0x004988a0` (`Create`, TrackGame slot 4's initialiser, 1104 bytes) is exact
 in `krustyui.cpp`. It loads 36 short strings (resources 5000–5035) into
@@ -153,18 +136,64 @@ SetUp takes ten arguments and -1 goes to AppendSibling separately (see
 [GUI connections](GUIMANAGER.md)). The register-choice levers, ruled-out forms
 and its native startup comparison are in [GUI startup](KRUSTYUI_CREATE.md).
 
-`0x0049b0d0`, which picks distinct random bikes and riders for the AI, is
-also exact in `krustyui.cpp` (916 bytes; calibration case
-`KrustyUI random AI bikes and riders 0x49b0d0`).
-
 The GUI page and control classes are declared in
 `src/krusty2/GameUi.h`, not `KrustyUI.h`. Declaring them in a header
 that trkgame.cpp includes disturbs TrackGame slot 1 (see
-[TrackGame](TRACKGAME.md)). The +0x48/+0x50/+0x58 list entries are views
-local to krustyui.cpp for the same reason.
+[TrackGame](TRACKGAME.md)). For the same reason the +0x48/+0x50/+0x58 list
+entries, `KrustyUIModelRecord` and `KrustyUIBikeRecord`, are defined in
+SelectGamePicProcs.h; KrustyUI.h only declares them.
 
 `0x00499b20` (2432 bytes, exact): opens menu `id` through a sparse switch
 that allocates 18 dialog classes (MainDlg, LoadingDlg, NetProcs/InGameProcs/
 ProCircuitProcs dialogs, ...). Their headers gained inline constructors
 (`UIDialog(1, "<name>.dtm")`); UIDialog.h declares the 0x7f58-byte layout
 they are allocated with.
+
+## Functions
+
+### RandomUnit
+
+`RandomUnit()` returns `(float)(rand() * (1.0f / 32768))`. The explicit cast
+is what keeps VC6 from folding the scale into a following constant (`* 36`)
+or reordering it after a variable factor (`* (count - 1)`).
+
+### KrustyUI::BuildGarageScene
+
+`0x00498cf0` (3114 bytes, exact) builds the garage scene at +0x464
+(`garageScene`) on the first call with 1 or -1 (camera, light manager and
+three lights, the "UIgarage.mcf" and "UIRider.mcf" characters, a
+ProjectedShadow and its D3DIMSoultreeShadow) and with 2 or -1 later loads
+every bike model ("Animations\UIbike\%s", "WaitB") with its plate number
+once. The characters and the shadow are their own classes; the lights use
+`LightEmitter.h`.
+
+Retail quirk: the shadow's SetLight takes the key light's vectors (`s488`,
+`s408`), not `s468` and `s478`, which are set just before it for nothing
+else.
+
+Its six static vectors have an empty destructor (`UnknownKrustyUIVector`, a
+`Vector3` subclass), which gives the six empty exit handlers
+`0x00499920`–`0x00499970` (also exact, `_$E14`..`_$E19`). The wrapper keeps
+a placeholder name: no string or symbol names it.
+
+Source shapes: one function-scope 260-byte buffer; the render target read
+through a cast each time (a local adds a register copy); and an inline
+helper, `KrustyUIAddLight`, for "add the light when there is one". Written
+out at its three sites, VC6 forms the bike loop's addresses as
+[offset + list] instead of [list + offset].
+
+### KrustyUI::LoadBikesAndRiders
+
+`0x0049a8b0` (1897 bytes, exact) loads `bikes.pb` and `riders.pb` into the
++0x48/+0x50/+0x58 lists: only manufacturers 3 and 7, their bike 2, and riders
+42 and 44 are read. Each file's entry count is a local of its own `if` block;
+the two share one frame slot, which is what puts the manufacturer index at
+`[esp+0x1c]` below the bike count at `[esp+0x20]` as in retail (a single
+function-scope count swaps them; docs/VC6_FRAME_LAYOUT.md).
+
+### KrustyUI::PickRandomRacers
+
+`0x0049b0d0` (916 bytes, exact; calibration case `KrustyUI random AI bikes
+and riders 0x49b0d0`) picks distinct random bikes and riders for the AI. The
+class 1/2 test is one `||` of two `&&` pairs; if/else, goto and ternary forms
+of it lay the second arm out before the probe loop, retail after it.

@@ -1,3 +1,8 @@
+// krustyui.cpp
+//
+// The menus: creating the GUI, opening each menu's dialog, the garage scene,
+// the bikes, riders and garage tables, the track list and the high-score
+// tables.
 #include "GUIManager.h"
 #include "D3DIMSoultreeShadow.h"
 #include "D3DIMSoultreeCharacter.h"
@@ -31,41 +36,33 @@
 #include "DialogShowFlags.h"
 #include "RaceMode.h"
 
-// The four per-file vector constants (see src/krusty2/Math3D.h):
-// 0x0067c418, 0x0067c428, 0x0067c458 and 0x0067c3f8, initialised by
-// 0x0049bdd0..0x0049bf0b. 0x00498cf0 reads kVec3Zero.
+// The zero vector and the three unit axes.
 static const Vector3 kVec3Zero = Vector3(0.0f, 0.0f, 0.0f);
 static const Vector3 kVec3XAxis = Vector3(1.0f, 0.0f, 0.0f);
 static const Vector3 kVec3YAxis = Vector3(0.0f, 1.0f, 0.0f);
 static const Vector3 kVec3ZAxis = Vector3(0.0f, 0.0f, 1.0f);
 
-// cdecl 0x0047b570 (gameui.cpp): resizes a DebugMalloc'd block.
+// Resizes a DebugMalloc'd block (gameui.cpp).
 void* ResizeDebugBlock(void* block, unsigned int size);
 
-// Global at 0x0068a498: 36 short strings loaded from string resources
-// 5000-5035 (KrustyUI 0x004988a0); MakeRandomNames picks from them.
+// 36 short strings that Create loads from string resources 5000 to 5035;
+// MakeRandomNames picks from them.
 char g_ResourceNames[36][16];
 
-// cdecl 0x005053b0 (KeyboardHook.cpp): 0 installs the Alt-Tab/Alt-Esc
-// keyboard hook, nonzero removes it. Called first on shutdown with 0.
+// KeyboardHook.cpp: 0 installs the Alt-Tab/Alt-Esc keyboard hook, nonzero
+// removes it. Shutdown calls it first, with 0.
 void SetTaskSwitchAllowed(int value);
 
-// 0x00498cf0 (the garage scene) builds the garage, the rider preview and one
-// bike per manufacturer as D3DIMSoultreeCharacter; only the shadow's Init
-// boundary below keeps a provisional view.
-
-// Adds `light` to `lights` when there is one. An inline helper: written out
-// at each of the three sites, VC6 here forms the bike loop's addresses as
-// [offset + list] instead of retail's [list + offset].
+// Adds `light` to `lights` when there is one.
+//! codegen: an inline helper; written out at its three sites, it changes the bike loop's addressing -> KRUSTYUI.md#krustyuibuildgaragescene
 static inline void KrustyUIAddLight(LightManager* lights, LightEmitter* light)
 {
     if (light)
         lights->AddLight(light);
 }
 
-// The garage scene's static vectors have an empty destructor: retail
-// registers six empty atexit handlers (0x00499920..0x00499970). Name kept:
-// no string or symbol names this wrapper.
+// The garage scene's static vectors, with an empty destructor.
+//! codegen: the empty destructor gives retail's six empty exit handlers -> KRUSTYUI.md#krustyuibuildgaragescene
 struct UnknownKrustyUIVector : public Vector3 {
     ~UnknownKrustyUIVector() {}
     UnknownKrustyUIVector& operator=(const Vector3& v)
@@ -80,12 +77,12 @@ inline Vector3 operator-(const Vector3& a, const Vector3& b)
     return Vector3(a.x - b.x, a.y - b.y, a.z - b.z);
 }
 
-// cdecl 0x00511970 (Tgafile.h): bytes per pixel of a pixel format.
+// Bytes per pixel of a pixel format (Tgafile.h).
 int PixelFormatBytesPerPixel(int format);
 
-// The +0x48 (manufacturer), +0x50 (bike) and +0x58 (rider) lists hold
-// SelectGamePicProcs.h's KrustyUIModelRecord and KrustyUIBikeRecord. A rider's
-// "File" may run past modelFile into uiModelFile (up to +0xc0).
+// The manufacturer, bike and rider lists hold SelectGamePicProcs.h's
+// KrustyUIModelRecord and KrustyUIBikeRecord. A rider's "File" may run past
+// modelFile into uiModelFile.
 
 // Copies at most size - 1 characters of `source` and terminates them.
 #define UNKNOWN_COPY_SIZED(destination, source, size)                       \
@@ -93,15 +90,14 @@ int PixelFormatBytesPerPixel(int format);
     destination[strlen(source) < size - 1 ? strlen(source) : size - 1] = 0;
 
 // A random value in [0, 1).
+//! codegen: the explicit cast keeps the scale where retail has it -> KRUSTYUI.md#randomunit
 static inline float RandomUnit()
 {
-    // The cast keeps VC6 from folding the scale into a following constant
-    // factor or reordering it after a variable one.
     return (float)(rand() * (1.0f / 32768));
 }
 
-// cdecl 0x0049bda0: the GUI's progress callback. Last in retail; it stays before
-// its user Create (0x004988a0), which needs its declaration.
+// The GUI's progress callback: saves the profile.
+//! order: before Create, which needs the declaration -> ORIGINAL_UNITS.md#definition-order
 void GuiProgressCallback()
 {
     g_TrackGame->mode.SaveProfile();
@@ -131,17 +127,14 @@ KrustyUI::KrustyUI(int flags) : GameObject(flags)
     entryCount = 0;
 }
 
-// Create writes three GUIManager fields through small inline setters (provisional
-// names). VC6 evaluates a setter's argument before loading `gui`, which
-// gives retail's register choice; plain member stores load `gui` first.
-// Kept file-local: declaring them in GUIManagerCore.h shifts the
-// declaration-count-sensitive PCStartupDlg::AddCircuitRow (0x004d59a0).
+// Create's three stores into the GUI manager.
+//! codegen: these three, inline setters, so that Create evaluates the value before loading `gui` -> KRUSTYUI_CREATE.md#complete-body-and-generated-support
 static inline void SetToolTipBold(GUIManager* gui, int bold)
 {
     gui->toolTipBold = bold;
 }
 
-// +0x3d0 holds a float (see GUIManagerCore.h).
+// fontSizeOffset holds a float (GUIManagerCore.h).
 static inline void SetFontSizeOffset(GUIManager* gui, float offset)
 {
     *(float*)&gui->fontSizeOffset = offset;
@@ -152,7 +145,7 @@ static inline void SetSoundVolume(GUIManager* gui, int volume)
     gui->soundVolume = volume;
 }
 
-// GameObject's slot 8, then loads the short strings and the GUI
+// Sets the render context, then loads the short strings and the GUI
 // settings, creates and sets up the GUI, restores the last profile and the
 // joystick filter, and (offline, when asked) opens the intro dialog.
 GameObject* KrustyUI::Create(RenderTarget* target, int showIntro)
@@ -230,15 +223,15 @@ GameObject* KrustyUI::Create(RenderTarget* target, int showIntro)
     return this;
 }
 
-// KrustyUI.h keeps riderPosition (+0x480) as bytes; 0x00498cf0 stores the
-// garage character at +0x470, the rider at +0x46c and the rider's position
-// (a Vector3) at +0x480.
+// riderPosition is a Vector3 (KrustyUI.h keeps it as bytes), and the render
+// target a PCRenderTarget.
 #define KRUSTYUI_RIDER_POSITION (*(Vector3*)riderPosition)
 #define KRUSTYUI_TARGET ((PCRenderTarget*)renderContext)
 
-// Builds the garage scene (+0x464) on the first call with 1 or
-// -1: camera, lights, the garage and rider models and their shadow; with 2
-// or -1 afterwards, loads each bike model with its plate number once.
+// Builds the garage scene on the first call with 1 or -1: camera, lights,
+// the garage and rider models and their shadow; with 2 or -1 afterwards,
+// loads each bike model with its plate number once.
+//! retail-quirk: the shadow's light takes the key light's vectors, not the two set just before -> KRUSTYUI.md#krustyuibuildgaragescene
 void KrustyUI::BuildGarageScene(int value)
 {
     static UnknownKrustyUIVector s408;
@@ -302,8 +295,8 @@ void KrustyUI::BuildGarageScene(int value)
         light = emitter->Create(renderContext, 1, 0x8c8c8c, &s488, &s408, 0, 0, 0, 0, 0, 0);
         garageScene->AppendChild(light, -1);
         KrustyUIAddLight(lights, light);
-        // Game+0x1c..+0x33 as the garage model's texture context; halvings is
-        // set to 1 below when little video memory is free.
+        // The game's texture context for the garage model; halvings is set to
+        // 1 below when little video memory is free.
         TextureContext context = *(TextureContext*)&g_TrackGame->textureContext;
         context.halvings = 0;
         if (!g_TrackGame->bladeRenderer) {
@@ -370,7 +363,7 @@ void KrustyUI::BuildGarageScene(int value)
             s468.y += 40.0f;
             s468.x += 15.0f;
             s478 = garageFocus - s468;
-            // Retail passes the key light's vectors here, not the two just set.
+            // The key light's vectors, not the two just set.
             shadow->SetLight(reinterpret_cast<const ShadowVec3*>(&s488), reinterpret_cast<const ShadowVec3*>(&s408), 3);
             shadow->SetShadowStrength(0x20);
             shadow->SetShadowGrey(0x20);
@@ -380,7 +373,7 @@ void KrustyUI::BuildGarageScene(int value)
     }
 }
 
-// Also hands the value to the +0x464 scene.
+// Also hands the context to the garage scene.
 int KrustyUI::AttachRenderContext(void* context)
 {
     GameObject::AttachRenderContext(context);
@@ -422,8 +415,8 @@ int KrustyUI::OnControlPress(ControlEvent* event, InputButtonState* entry)
     return GameObject::OnControlPress(event, entry) != 0;
 }
 
-// DPSYS_HOST (this player became the session host) sets the
-// network object's +0x10.
+// DPSYS_HOST (this player became the session host) sets the network's
+// isHost.
 int KrustyUI::OnNetworkMessage(int type, void* data, int from, int to, int flags)
 {
     if (GameObject::OnNetworkMessage(type, data, from, to, flags))
@@ -580,7 +573,8 @@ void KrustyUI::OpenMenu(int menu)
     }
 }
 
-// Turns "MediaControl" on, hides the GUI and opens Exit1Dlg.
+// Disables the "MediaControl" objects, hides the cursors and opens the exit
+// screen.
 void KrustyUI::OpenExitDialog()
 {
     DisableByClassName("MediaControl");
@@ -640,11 +634,10 @@ void KrustyUI::LoadGarageTables()
     delete stream;
 }
 
-// Reads the bike models and bikes (bikes.pb) and the riders
-// (riders.pb) into the +0x48, +0x50 and +0x58 lists. Only manufacturers 3
-// and 7, their second bike, and riders 42 and 44 are loaded. Each file's
-// entry count is a local of its own block: the two share one frame slot and
-// that puts the manufacturer index below the bike count, as retail has it.
+// Reads the bike models and bikes (bikes.pb) and the riders (riders.pb)
+// into the manufacturer, bike and rider lists. Only manufacturers 3 and 7,
+// their second bike, and riders 42 and 44 are loaded.
+//! codegen: each file's entry count is a local of its own block -> KRUSTYUI.md#krustyuiloadbikesandriders
 void KrustyUI::LoadBikesAndRiders()
 {
     char key[256];
@@ -784,9 +777,8 @@ void KrustyUI::MakeRandomNames(const char** names, int count)
 // availability 2 or 3 take part, and a bike must be in the player's class or
 // a neighbouring one (1 and 2, 3 and 4). A first pick of an unused bike
 // keeps class 1 four times in five and class 2 one time in five (any other
-// class always); otherwise the next unused bike after it is taken. The
-// class 1/2 test is one `||` of two `&&` pairs: if/else, goto and ternary
-// forms of it lay the second arm out before the probe loop, retail after it.
+// class always); otherwise the next unused bike after it is taken.
+//! codegen: the class 1/2 test is one `||` of two `&&` pairs -> KRUSTYUI.md#krustyuipickrandomracers
 void KrustyUI::PickRandomRacers(int* bikeChoices, int count, int* riderChoices)
 {
     int* usedBikes = (int*)DebugCalloc(bikeCount, sizeof(int), __FILE__, 1164);
@@ -878,7 +870,7 @@ KrustyUI::~KrustyUI()
         DebugFree(entries, __FILE__, 1309);
 }
 
-// Tells the "ProgressBar" control 1 (0x0047b370).
+// Steps the loading dialog's "ProgressBar" by 1.
 void KrustyUI::StepProgressBar()
 {
     if (progressDialog) {
