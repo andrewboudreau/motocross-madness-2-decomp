@@ -26,34 +26,57 @@ hidden result, and a `Vector3(x, y, z)` temporary goes through the x87.
 
 ## MediaControl (17 of 17 exact)
 
-RTTI `.?AVMediaControl@@` (vtable `0x005551c0`), a GameObject that plays a
-movie through DirectShow multimedia streams; see `MediaControl.h` for the
-GUIDs and interface slots. The COM methods carry their mmstream.h/amstream.h
-names (interface identity from the IIDs passed, method from the slot index).
+RTTI `.?AVMediaControl@@` (vtable `0x005551c0`): MediaControl : GameObject :
+BaseObject, single non-virtual inheritance at mdisp 0 (tier 1). It is a
+GameObject that plays a movie through DirectShow multimedia streams;
+UIVideoStatic (gameui.cpp, line 0x264d) creates it with a 0x80-byte `new`.
+Its code is `0x004a23d0..0x004a2abf`. The GUIDs it passes are, by value
+(tier 1): CLSID_FilterGraph / IID_IGraphBuilder (`0x00558ee0`/`0x00558ef0`,
+only to test that DirectShow is installed), CLSID_AMMultiMediaStream /
+IID_IAMMultiMediaStream (`0x00558ec0`/`0x00558ed0`), MSPID_PrimaryVideo /
+MSPID_PrimaryAudio (`0x00558eb0`/`0x00558ea0`), IID_IDirectDrawMediaStream
+(`0x00558e90`), IID_IDirectDraw (`0x00556080`) and IID_IDirectDrawSurface4
+(`0x005560f0`). MediaControl.h declares the interfaces by slot, in the
+amstream.h / mmstream.h layouts. The COM methods carry their
+mmstream.h/amstream.h names (interface identity from the IIDs passed,
+method from the slot index).
+
+Slots 4..7 (Disable, Enable, OnDisable, OnEnable) are folded with
+SoundGroup's identical bodies (`0x00401e20`, `0x00401e40`, `0x00401e60`,
+`0x00401e80`): GameObject's version, then SetPaused with 1 to disable and
+0 to enable.
 Member names are ours: `Open` (`0x004a2560`), `IsDirectShowInstalled`
 (`0x004a23d0`), `BlitFrame`
 (`0x004a2a90`), and fields such as `multiMediaStream` (+0x50),
 `videoStream` (+0x5c), `videoDrawStream` (+0x60), `videoSample` (+0x64),
 `pausedTime` (+0x68) and `doneCallback`/`doneOwner` (+0x70/+0x74).
 
-- `0x004a2900` `Restart` (50 bytes) matches with a `do { ... break; ... }
-  while (0)` body. That form places the shared `return 0` before `return 1`
-  (`jl` to it, then `jge` over it). The `&&`, nested-if, early-return,
-  `goto`, ternary and result-flag forms all put `return 1` first.
-- `0x004a2560` `Open` (646 bytes) is strict exact (it was 53/646, 656
-  bytes compiled). It follows the DirectShow SDK's multimedia-streaming open
-  sequence ([PUBLISHED_SOURCES](PUBLISHED_SOURCES.md)), and two forms
-  matter:
-  - every result is kept in `hr` (`hr = call; if (FAILED(hr))`, as the
-    SDK's `CHECK_ERROR` does). That gives retail's extra callee-saved
-    register (zero in `ebx`, `&videoDrawStream` in `ebp`); testing the calls
-    directly is the 53-byte form below;
-  - the frame descriptor's width is stored before its height (642/646 the
-    other way round).
-  Whether the zero tests (`!= S_OK`) also go through `hr` does not matter.
-  The [functional build review](MEDIA_CONTROL_OPEN.md#functional-build-review)
-  records the complete-body native COM/output/alias/failure comparison and
-  the remaining real-device and decoder limits.
+### MediaControl::Restart
+
+`0x004a2900` (50 bytes) matches with a `do { ... break; ... } while (0)`
+body. That form places the shared `return 0` before `return 1` (`jl` to
+it, then `jge` over it). The `&&`, nested-if, early-return, `goto`,
+ternary and result-flag forms all put `return 1` first. MediaControl.cpp
+tags it `//! codegen`.
+
+### MediaControl::Open
+
+`0x004a2560` (646 bytes) is strict exact (it was 53/646, 656 bytes
+compiled). It follows the DirectShow SDK's multimedia-streaming open
+sequence (ShowStrm's OpenMMStream and RenderStreamToSurface, recalled from
+memory: external context, see [PUBLISHED_SOURCES](PUBLISHED_SOURCES.md)),
+and two forms matter (MediaControl.cpp tags it `//! codegen`):
+- every result is kept in `hr` (`hr = call; if (FAILED(hr))`, as the
+  SDK's `CHECK_ERROR` does). That gives retail's extra callee-saved
+  register (zero in `ebx`, `&videoDrawStream` in `ebp`); testing the calls
+  directly is the 53-byte form below;
+- the frame descriptor's width is stored before its height (642/646 the
+  other way round).
+
+Whether the zero tests (`!= S_OK`) also go through `hr` does not matter.
+The [functional build review](MEDIA_CONTROL_OPEN.md#functional-build-review)
+records the complete-body native COM/output/alias/failure comparison and
+the remaining real-device and decoder limits.
 
 ## Open `0x004a2560`: forms tried before the match
 

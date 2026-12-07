@@ -1,4 +1,7 @@
-// MediaControl.cpp -- see MediaControl.h for the evidence.
+// MediaControl.cpp
+//
+// The movie player: opening a movie file as DirectShow multimedia streams,
+// running, pausing and seeking it, and drawing its frames.
 
 #include <windows.h>
 #include <string.h>
@@ -102,13 +105,10 @@ MediaControl::~MediaControl()
     }
 }
 
-// The DirectShow SDK's multimedia-streaming open sequence
-// (ShowStrm's OpenMMStream and RenderStreamToSurface, recalled from memory;
-// external context, see docs/PUBLISHED_SOURCES.md) with every result kept in
-// `hr`, as the SDK's CHECK_ERROR does. Holding the result in `hr` gives
-// retail's registers (zero in ebx, &videoDrawStream in ebp); testing the
-// calls directly scores 53 of 646 (656 bytes). The frame width is stored
-// before the height (642 of 646 the other way round).
+// The DirectShow SDK's multimedia-streaming open sequence: opens `file` as
+// multimedia streams with a video stream, and makes the frame surface and
+// its stream sample.
+//! codegen: every result kept in `hr`, as the SDK's CHECK_ERROR does; the width set before the height -> MEDIACONTROL.md#mediacontrolopen
 MediaControl* MediaControl::Open(void* target, const char* file,
                                                   void (*done)(UIDialog* dialog), UIDialog* owner)
 {
@@ -206,28 +206,24 @@ failed:
     return 0;
 }
 
-// 0x00401e20 (folded with SoundGroup::Disable)
 void MediaControl::Disable()
 {
     GameObject::Disable();
     SetPaused(1);
 }
 
-// 0x00401e40 (folded with SoundGroup::Enable)
 void MediaControl::Enable()
 {
     GameObject::Enable();
     SetPaused(0);
 }
 
-// 0x00401e60 (folded with SoundGroup::OnDisable)
 void MediaControl::OnDisable()
 {
     GameObject::OnDisable();
     SetPaused(1);
 }
 
-// 0x00401e80 (folded with SoundGroup::OnEnable)
 void MediaControl::OnEnable()
 {
     GameObject::OnEnable();
@@ -273,9 +269,8 @@ int MediaControl::OnActivate()
     return GameObject::OnActivate();
 }
 
-// The break-out-of-do form places the shared `return 0` before
-// `return 1`, as retail does (jl, then jge over it); the &&, nested-if,
-// early-return, goto and result-flag forms all put `return 1` first.
+// Runs the streams again and asks the sample for the next frame.
+//! codegen: `do`/`while (0)` with breaks, so the shared `return 0` comes before `return 1` -> MEDIACONTROL.md#mediacontrolrestart
 int MediaControl::Restart()
 {
     do {

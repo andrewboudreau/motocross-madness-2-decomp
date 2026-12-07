@@ -1,22 +1,9 @@
-// MediaControl.h -- RTTI .?AVMediaControl@@ (vtable 0x005551c0): MediaControl
-// : GameObject : BaseObject, single non-virtual at mdisp 0 (tier 1). It
-// overrides slots 0 (deleting destructor 0x004a2470), 4..7, 10, 16, 17 and 18.
-// UIVideoStatic (gameui.cpp line 0x264d) creates it with new 0x80.
+// MediaControl.h
 //
-// Code 0x004a23d0..0x004a2abf, after the Math3D helpers and their vector set
-// (XCU 179-182) and before the allocation accounting code (0x004a2ac0). No
-// __FILE__ literal: the file name 'MediaControl.cpp' and the member names
-// are ours (tier 3).
-//
-// It plays a movie through DirectShow's multimedia streams: the GUIDs it
-// passes are CLSID_FilterGraph / IID_IGraphBuilder (0x00558ee0/0x00558ef0,
-// only to test that DirectShow is installed), CLSID_AMMultiMediaStream /
-// IID_IAMMultiMediaStream (0x00558ec0/0x00558ed0), MSPID_PrimaryVideo /
-// MSPID_PrimaryAudio (0x00558eb0/0x00558ea0), IID_IDirectDrawMediaStream
-// (0x00558e90), IID_IDirectDraw (0x00556080) and IID_IDirectDrawSurface4
-// (0x005560f0) (tier 1 by value). The interface method indices below follow
-// the amstream.h / mmstream.h layouts; the interfaces are declared here by
-// slot because the VC98 headers predate them.
+// The movie player behind the menus' video control (UIVideoStatic):
+// MediaControl plays a movie file through DirectShow's multimedia streams
+// and draws its frames into a DirectDraw surface. The streaming interfaces
+// are declared here by slot, in the amstream.h and mmstream.h layouts.
 #ifndef MEDIA_CONTROL_H
 #define MEDIA_CONTROL_H
 
@@ -39,7 +26,7 @@ struct DDSurfaceDesc {
     unsigned long alphaBitDepth;              // dwAlphaBitDepth
     unsigned long reserved;                   // dwReserved
     void* surface;                            // lpSurface
-    unsigned char field_0x28[0x6c - 0x28];    // the four DDCOLORKEYs, ddpfPixelFormat (+0x48), ddsCaps (+0x68)
+    unsigned char field_0x28[0x6c - 0x28];    // the four DDCOLORKEYs, ddpfPixelFormat and ddsCaps
 };
 
 // IStreamSample / IDirectDrawStreamSample.
@@ -99,10 +86,9 @@ struct AMMultiMediaStream {
 class MediaControl : public GameObject {
 public:
     MediaControl(int flags);
-    virtual ~MediaControl();                  // 0x004a2490 (deleting wrapper 0x004a2470)
-    // Slots 4..7: retail folds these with SoundGroup's identical bodies
-    // (0x00401e20, 0x00401e40, 0x00401e60, 0x00401e80): the GameObject
-    // version, then SetPaused (slot 16) with 1 for disable, 0 for enable.
+    virtual ~MediaControl();
+    // Each calls GameObject's, then pauses (Disable, OnDisable) or resumes
+    // (Enable, OnEnable) the movie.
     virtual void Disable();
     virtual void Enable();
     virtual void OnDisable();
@@ -118,11 +104,11 @@ public:
     // at its end. Releases itself and returns 0 when it fails.
     MediaControl* Open(void* target, const char* file, void (*done)(UIDialog* dialog),
                                         UIDialog* owner);
-    int Restart();              // restarts the movie
-    void Stop();             // stops the movie
-    int Seek(__int64 time);  // seeks
-    int SeekToStart();              // seeks to the start
-    int IsRunning();              // 1 while running
+    int Restart();
+    void Stop();
+    int Seek(__int64 time);
+    int SeekToStart();
+    int IsRunning();
     int GetPosition(__int64* time);
     int GetDuration(__int64* duration);
     // Blits the frame into `destination`.
@@ -132,16 +118,16 @@ public:
     int frameWidth;                           // the video format's width
     int frameHeight;                          // and height
     DirectDrawSurface* sampleSurface;   // the sample's surface (IDirectDrawSurface4)
-    int frameRect[4];                         // the frame rectangle
+    int frameRect[4];
     DirectDrawSurface* field_0x4c;      // released by the destructor only
-    AMMultiMediaStream* multiMediaStream; // IAMMultiMediaStream
+    AMMultiMediaStream* multiMediaStream;
     DirectDraw* directDraw;   // IDirectDraw of the display's DirectDraw
     DirectDraw* displayDirectDraw; // the display's DirectDraw (not released)
     DirectDrawMediaStream* videoStream; // the primary video stream
     DirectDrawMediaStream* videoDrawStream; // its IDirectDrawMediaStream
-    DirectDrawStreamSample* videoSample; // the stream sample
+    DirectDrawStreamSample* videoSample;
     union {
-        __int64 pausedTime;                   // time saved by slot 16
+        __int64 pausedTime;                   // the time SetPaused saves
         struct {
             unsigned long pausedTimeLow;
             long pausedTimeHigh;
@@ -149,7 +135,7 @@ public:
     };
     void (*doneCallback)(UIDialog* dialog);   // called with doneOwner at the movie's end
     UIDialog* doneOwner;
-    unsigned char resumeAfterPause : 1;       // bit 0: was running when slot 16 paused it
+    unsigned char resumeAfterPause : 1;       // was running when SetPaused paused it
 };
 
 #endif
