@@ -27432,6 +27432,16 @@ CASES = [
         'reason': 'one scratch float holds the normal scale, the discriminant and its root (one frame slot), and the projection is ey*dy + ex*dx',
     },
     {
+        'name': 'TrackOverlay.cpp RadarOverlay track outline 0x51c720',
+        'bindings': 'src/reconstructed/TrackOverlay.bindings.json',
+        'source': 'src/reconstructed/TrackOverlay.cpp',
+        'symbol': '?DrawTrackOutline@RadarOverlay@@QAEXH@Z',
+        'target_va': '0x0051c720',
+        'target_size': 1016,
+        'reason': 'the node is read as current->node through a pointer to the list entry, which reloads it at the top of each '
+                  'child-link pass (a TrackNode*& reference reuses the loop test\'s load); clip points are float[3] (0x8c frame)',
+    },
+    {
         'name': 'GUIManager direct palette-related empty hook',
         'bindings': 'src/reconstructed/GUIManagerHooks.bindings.json',
         'source': 'src/reconstructed/GUIManagerHooks.cpp',

@@ -23,7 +23,7 @@ later change moved the score, the "what differs" note can describe the
 earlier build; the status comment next to the definition and the unit doc
 are current.
 
-Counts: a 3, b 82, c 75, total 160 (recounted from the rows, 2026-12-07).
+Counts: a 3, b 82, c 74, total 159 (recounted from the rows, 2026-12-07).
 
 When a row closes, delete it and update the counts; its lesson goes to the
 unit doc and, if it generalises, to the
@@ -175,7 +175,6 @@ code really differs; `tools/rebuild_coverage.py` and
 | track/Track | `0x00517340` | 102/1533 | b | 44 code diffs: retail lacks `mov [esp + N], 0`; `add esp, 0x24` vs `add esp, 0x20`; frame 0x24 vs 0x20 |
 | track/TrackOverlay | `0x00519a20` | 605/1004 | c | 31 code diffs: retail lacks `mov ebp, ecx`; retail adds `push edi ; mov edi, ecx ; xor ebx, ebx` |
 | track/TrackOverlay | `0x0051bed0` | 1129/1160 | b | 3 code diffs: retail lacks `add edx, 0x5e0 ; push edx ; push ecx`; retail adds `add edx, 0x5e0`; slots differ |
-| track/TrackOverlay | `0x0051c720` | 927/1016 | c | frame and slots match retail (clip points `float[3]`); the child-link loop reuses the loop test's node in eax where retail reloads `mov ecx, [edi]` and rotates registers one step earlier |
 | ui/DlgProcs | `0x0044b200` | 962/5292 | b | references match retail since ButModem returns from its loop (three array destructor calls); left: frame 0xc64 vs 0x6c4 (the two ConnectionInfoType[5] arrays get separate slots) and retail's `edi = 1` in the MenuMulti block |
 | ui/DlgProcs | `0x004507a0` | 589/1668 | c | 32 code diffs: retail computes `lea eax,[TrackGame+0x570]` in each loop test and reloads eventManager through it at the body top; VC6 here reuses the loaded pointer; a reference-returning accessor, `++i`, a reversed test, `(&em)[0]` and `field_0x50 + i` all compile the same; so do (2026-11-11, in the Group2 bring-up) inline `EventManager*&`/by-value manager, entry and count helpers in the test, the body or both, and a `while` loop |
 | ui/DlgProcs | `0x004513a0` | 595/2004 | c | first loop: retail reloads EventManager for the +0x04 sprintf arg, VC6 here reuses it; `continue`, `EventManager* const&` alias, entry reference/pointer, TrackGame local, `(int)` cast and `(field_0x50 + i)->` all give 595 |

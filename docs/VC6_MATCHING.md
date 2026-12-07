@@ -386,6 +386,14 @@ Register choice:
   game->debugOverlay)`) and keep the global path everywhere else. That made
   BaseQuarryEvent::PrepareGeometry `0x004e14a0` exact (166 -> 1760/1760,
   [QUARRYSTUNTEVENT](QUARRYSTUNTEVENT.md)).
+- A member pointer retail reloads at the top of each loop pass (`mov ecx,
+  [edi]` with edi = the member's address), where VC6 reuses the loop test's
+  load: read it through a pointer to the containing entry (`TrackListItem*
+  current = list; ... current->node->links[i]`) instead of a reference to
+  the member (`TrackNode*& node = list->node`). Both keep the member's
+  address in a register; only the entry pointer gives the reload
+  (RadarOverlay::DrawTrackOutline `0x0051c720`, 927 -> 1016/1016,
+  [TRACKOVERLAY](TRACKOVERLAY.md)).
 - Retail copies a pointer register to another before the first field read
   (`mov eax, esi; mov ecx, [eax + 0x28]`): the source repeats the cast member
   path (`((PCRenderTarget*)renderContext)->field`), and VC6 keeps that CSE in

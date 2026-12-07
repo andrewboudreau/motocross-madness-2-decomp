@@ -220,7 +220,8 @@ class TerrainConnectionsTests(unittest.TestCase):
             # Terrain.cpp emits Vec3::operator*= (0x0040ae00) itself after the
             # TerrainVec3 -> Vec3 fold (200).
             # BaseQuarryEvent::PrepareGeometry became exact (201).
-            self.assertEqual(len(dict.fromkeys(cases)), 201)
+            # RadarOverlay::DrawTrackOutline became exact (202).
+            self.assertEqual(len(dict.fromkeys(cases)), 202)
             # Load remains nonexact; keep its complete candidate instruction
             # bytes, while joining only the three evidenced stream calls.
             entry = provider.find_symbol('?Load@Terrain@@')

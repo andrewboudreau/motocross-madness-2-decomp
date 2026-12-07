@@ -21,7 +21,7 @@ something different from retail.
   cases that exist were not run in this pass.
 - Four rows are now within 256 bytes and so no longer far misses:
   `0x0050dad0` (4913/5020), `0x004e6f80` (2100/2148), `0x0052a940` (3229/3254),
-  `0x0051c720` (927/1016), `0x00509aa0` (1781/1788).
+  `0x0051c720` (strict exact since 2026-12-07), `0x00509aa0` (1781/1788).
   Row 40, `0x0052d610` (VisibilityQuadTreeNode::Traverse), is now strict exact in
   `src/krusty2/visibility/VisibilityQuadTree.cpp`; its sample is gone. Row 38,
   `0x00448560` (GetDXVersion), is now strict exact in
@@ -250,7 +250,7 @@ the function were wrong, not a finding that it is.
 | 48 | `0x004a2560` | MediaControl::Open | src/reconstructed/MediaControl.cpp (now exact) | 53/656 | R | low, no emu case | yes, same file (0.944) | 48 | 214/218 insns, same calls and stores; retail saves ebp and orders slots differently. Now exact (646/646): every result kept in `hr` as in the DirectShow SDK samples, and the width stored before the height ([PUBLISHED_SOURCES](PUBLISHED_SOURCES.md)). |
 | 49 | `0x004dbd30` | ProjectedShadow::Present | src/krusty2/shadow/ProjectedShadow.cpp:452 | 282/1432 | S | low | yes, same file (0.837) | 46 | Per-format row loops match in shape; register assignment of the clip fields differs and retail uses byte operations on field_0x94 for the format-9 constants. |
 | 50 | `0x004d8c40` | PCLastRaceDlg::PayOutRace | src/reconstructed/ProCircuitProcs.cpp | 427/886 | R | low | yes, src/reconstructed/ProCircuitProcs.cpp (0.967) | 46 | 261/260 insns, 14 masked diffs: two field loads retail does not make. |
-| 51 | `0x0051c720` | RadarOverlay::DrawTrackOutline | src/reconstructed/TrackOverlay.cpp:1677 | 927/1016 | R | low | yes, same file (0.972) | 46 | 299/300 insns, frame 0x74 vs 0x8c. Now 927/1016 (no longer a far miss): the clip points are `float[3]` like the circle, which gives retail's 0x8c frame, and the entering clip stores start then end; only the child-link loop's registers differ. |
+| 51 | `0x0051c720` | RadarOverlay::DrawTrackOutline | src/reconstructed/TrackOverlay.cpp:1776 | 1016/1016 exact (2026-12-07; was 927/1016) | R | low, emu 0/1600 differ (`radar_draw_track_outline`, fpcw 0x27f and 0x7f) | yes, same file | 0 | Solved: the clip points are `float[3]` like the circle, which gives retail's 0x8c frame, and the entering clip stores start then end. The child-link loop's reload of the node comes from reading `current->node` through a pointer to the list entry; a `TrackNode*& node` reference reuses the loop test's load. |
 | 52 | `0x0047caa0` | DrawableGridNodeSharedTextures::SelectTexture | src/reconstructed/Grid1.cpp:97 | 213/1712; index 213/1728 | R | low | yes, same file (0.981) | 45 | Retail keeps a fourth ladder compare (`g * 4.0f` against detail at 0x47cb50) whose result nothing reads; the source's version folds. Reproducing it needs a no-op form. |
 | 53 | `0x004f8220` | MPBikeRiderDlg::FillBikeRiderLists | src/reconstructed/SelectGamePicProcs.cpp:2111 | 110/840 | R | low | yes, src/reconstructed/SelectGamePicProcs.cpp (0.932) | 44 | 258/257 insns; zero register ebp vs edi, and `flags & 4` kept in a slot in retail. |
 | 54 | `0x00427c10` | SegmentTriangleQuery | src/krusty2/bvh/BoundingBoxTreeQuery.cpp:590 | 943/1101; index 943/1101 | R | low | yes, same file (0.959 at 424 strict) | 41 | 352/352 insns; shared `return 1` and a `found` flag gave retail's ebp constant; only the entry copy of segment[1] is scheduled differently. |

@@ -1733,10 +1733,13 @@ int RadarOverlay::IntersectLineCircle(const float* a, const float* b, const floa
     return 2;
 }
 
-// Not exact (927 of 1016 bytes, 1014 compiled). The clip points are
-// float[3] like `circle`, which gives retail's 0x8c frame; only the child-link
-// loop differs: retail reloads the node through the list reference at the top
-// of each pass and uses one register less (docs/TRACKOVERLAY.md forms tried).
+// The clip points are float[3] like `circle`, which gives
+// retail's 0x8c frame. The node is read as `current->node` through a pointer
+// to the list entry taken at the top of the pass (inferred from the bytes):
+// VC6 keeps the entry's node address in edi and reloads the node at the top
+// of each child-link pass, as retail does. A reference to the node
+// (`TrackNode*& node = list->node`) gives the same code except that the
+// child-link loop reuses the node its test loaded (927 of 1016 bytes).
 // Draws the track outline (mode 1: the +0x18 edge of every segment, 2: the
 // +0x0c edge), clipped to the map circle, walking every node once through a
 // work list.
@@ -1748,15 +1751,15 @@ void RadarOverlay::DrawTrackOutline(int mode)
     item->next = list;
     list = item;
     while (list) {
-        TrackNode*& node = list->node;
-        if (node->flags & 4) {
-            node->flags &= ~4;
+        TrackListItem* current = list;
+        if (current->node->flags & 4) {
+            current->node->flags &= ~4;
             item = list;
             list = list->next;
             DebugFree(item, __FILE__, 2001);
         } else {
-        node->flags |= 4;
-        TrackSegment* first = node->firstSegment;
+        current->node->flags |= 4;
+        TrackSegment* first = current->node->firstSegment;
         Vector3 point;
         if (mode == 1)
             point = *(Vector3*)&first->edgeB;
@@ -1827,16 +1830,16 @@ void RadarOverlay::DrawTrackOutline(int mode)
                 lineStart = lineEnd;
             }
             segment = segment->next;
-            if (segment == node->firstSegment) {
+            if (segment == current->node->firstSegment) {
                 lineEnd.sx = (float)startX;
                 lineEnd.sy = (float)startY;
                 break;
             }
         } while (segment);
-        for (int i = 0; i < node->linkCount; i++) {
-            if (!(node->links[i]->flags & 4)) {
+        for (int i = 0; i < current->node->linkCount; i++) {
+            if (!(current->node->links[i]->flags & 4)) {
                 item = (TrackListItem*)DebugCalloc(1, sizeof(TrackListItem), __FILE__, 2094);
-                item->node = node->links[i];
+                item->node = current->node->links[i];
                 item->next = list;
                 list = item;
             }

@@ -140,14 +140,13 @@ The near misses:
   keeps the row comparison index in edx and `this` in its spill slot. VC6
   here does that only when the index is read after the loop, which adds a
   redundant compare. See [STATS_STANDINGS_DRAW.md](STATS_STANDINGS_DRAW.md).
-- `0x0051c720` (track outline, 1016 bytes; candidate 1014, 927 match):
+- `0x0051c720` (track outline, 1016 bytes, strict exact since 2026-12-07):
   walks the track graph (`Track.h`: TrackNode, TrackSegment, TrackListItem;
   the view's +0x48 is the Track) and draws each node's segment edge clipped
-  to the map circle. Code and stores match with the node read through a
-  reference to the list entry, an if/else for visited nodes and a
+  to the map circle, with the node read as `current->node` through a
+  pointer to the list entry, an if/else for visited nodes and a
   `do ... while` segment walk. The clip points are `float[3]` like the
-  circle, which gives retail's 0x8c frame; only the child-link loop's
-  register use differs.
+  circle, which gives retail's 0x8c frame.
 
 All of them agree with retail under `tools/emu_diff.py` (`radar_draw_racers`,
 `stats_draw_standings`, `radar_line_circle`, `radar_draw_track_outline`;
@@ -319,12 +318,13 @@ gives a 1002-byte body with 98 differing instructions.
 
 ### DrawTrackOutline `0x0051c720`
 
-RadarOverlay::DrawTrackOutline (0x0051c720, 1016 bytes; candidate
-1014, 927 strict): draws the track outline through a TrackListItem work list. The
-control flow, the calls and the stores match once the node is read
-through a reference to the list entry (`TrackNode*& node`, retail keeps
-&list->node in edi), the visited/unvisited branches are an if/else
-and the segment walk is `if (segment) do ... while (segment)`.
+RadarOverlay::DrawTrackOutline (0x0051c720, 1016 bytes; strict exact
+since 2026-12-07, calibration case `TrackOverlay.cpp RadarOverlay track
+outline 0x51c720`): draws the track outline through a TrackListItem work
+list. The node is read as `current->node` through a pointer to the list
+entry (`TrackListItem* current = list`; retail keeps &current->node in
+edi), the visited/unvisited branches are an if/else and the segment walk
+is `if (segment) do ... while (segment)`.
 
 2026-11-29 (254 to 927): `rim`, `from`, `to` and `hit` are `float[3]`
 like `circle` (x, y and a third float). With 2-float arrays the frame is
@@ -333,15 +333,21 @@ branches do not share slots. The entering clip (`else if (wasOutside)`)
 stores `lineStart.sx`, `lineStart.sy`, then `lineEnd.sx`, `lineEnd.sy`, in
 that order.
 
-Left: the child-link loop. Retail reloads the node through the list
-reference (`mov ecx, [edi]`) at the top of each pass and uses ecx/edx/eax,
-then ecx/edx after DebugCalloc; VC6 here reuses eax from the loop test and
-rotates one register later. Unchanged at 927: `(flags & 4) == 0`, a
-`continue` form, a block-local item pointer, `i` at function scope or
-`int i = 0; for (; ...)`, a `TrackNode* link = node->links[i]` local, and
-`(*&node)->links[i]`. Storing `item->next` before `item->node` scores 931
-but reverses retail's store order (rejected); a BikeRace-style
-`item = list; item->node->...` walk with a `next` local gives 120.
+2026-12-07 (927 to 1016/1016): the child-link loop. Retail reloads the
+node (`mov ecx, [edi]`) at the top of each pass and uses ecx/edx/eax, then
+ecx/edx after DebugCalloc. With a reference to the member (`TrackNode*&
+node = list->node`) VC6 emits the same code everywhere else but reuses eax
+from the loop test there and rotates one register later; reading
+`current->node` through the entry pointer gives the reload. The rest of the
+function is unchanged by the switch. Unchanged at 927 with the reference:
+`(flags & 4) == 0`, a `continue` form, a block-local item pointer, `i` at
+function scope or `int i = 0; for (; ...)`, a `TrackNode* link =
+node->links[i]` local, and `(*&node)->links[i]`. Storing `item->next`
+before `item->node` scores 931 but reverses retail's store order
+(rejected). A BikeRace-style `item = list; item->node->...` walk with a
+`next` local gives 120, and so does the entry pointer in the free arm
+(`list = current->next; DebugFree(current, ...)`); retail frees through
+`item`.
 
 ### DrawRacers `0x0051bed0`
 
