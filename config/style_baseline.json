@@ -183,7 +183,7 @@
     "src/krusty2/KrustyVCR.cpp": {"addr-comment": 2},
     "src/krusty2/KrustyVCR.h": {"addr-comment": 5, "offset-comment": 4, "pragma-once": 1, "include-guard": 1},
     "src/krusty2/KrustyVCRHeader.h": {"addr-comment": 11, "offset-comment": 5, "pragma-once": 1, "include-guard": 1},
-    "src/krusty2/LightEmitter.cpp": {"addr-comment": 27, "offset-comment": 5, "status-comment": 21, "placeholder-name": 5, "brace-same-line": 39},
+    "src/krusty2/LightEmitter.cpp": {"placeholder-name": 5, "brace-same-line": 39},
     "src/krusty2/LightEmitter.h": {"addr-comment": 13, "offset-comment": 7, "status-comment": 2, "placeholder-name": 7, "pragma-once": 1, "include-guard": 1},
     "src/krusty2/Lzw.cpp": {"addr-comment": 5, "status-comment": 2},
     "src/krusty2/Lzw.h": {"pragma-once": 1, "include-guard": 1},
