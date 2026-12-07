@@ -1,26 +1,25 @@
-// SteeringControl.cpp -- reconstruction of D:\aardvark\VC\krusty2\SteeringControl.cpp.
-// owner: SteeringControl.cpp (retail __FILE__ 0x005745ac, the constructor's debug new at
-// line 0x17; code 0x00504b60..0x005051ec after Spheres.cpp). Strict exact under the physics
-// profile: the constructor, destructor, SetAxisFromDirection, SetAxisFromPoints, SetAngle,
-// AddAngle and the sixteen $E (two sets of four vectors).
+// SteeringControl.cpp
+//
+// The steering of a wheel: setting the steering axis from a direction or from
+// two points of the model, and turning the node about it.
 #include "core/GameObject.h"
 #include "core/DebugAlloc.h"
 #include "Math3D.h"
 #include "SteeringControl.h"
 #include <math.h>
 
-// Inline absolute value; the `v < 0 ? -v : v` form (not fabs) reproduces retail's fchs sequence.
+// Absolute value.
+//! codegen: compare and negate, not fabs -> STEERING_AXIS_FROM_POINTS.md#abs
 static inline float Abs(float v) { return v < 0.0f ? -v : v; }
 
-// Retail has two sets of the four per-TU vector initialisers here (0x00504f70..0x005051a0: bodies store
-// to 0x00689f70/80/90/60 and 0x00689fb0/c0/d0/a0).  Math3D.h supplies the first set; the second set
-// comes from another header that is included here too.  Tier 3 stand-in with the same copy-initialised shape.
+// A second set of the vector constants (zero and the three axes), besides
+// Math3D.h's; nothing here reads them.
 static const Vec3 kSecondVec3Zero = Vec3(0.0f, 0.0f, 0.0f);
 static const Vec3 kSecondVec3XAxis = Vec3(1.0f, 0.0f, 0.0f);
 static const Vec3 kSecondVec3YAxis = Vec3(0.0f, 1.0f, 0.0f);
 static const Vec3 kSecondVec3ZAxis = Vec3(0.0f, 0.0f, 1.0f);
 
-extern "C" int _finite(double);   // 0x00534d07
+extern "C" int _finite(double);
 
 SteeringControl::SteeringControl(float scale, float t, const Vec3* axisZ, const Vec3* axisY)
 {
@@ -58,14 +57,8 @@ int SteeringControl::SetAxisFromDirection(const Vec3* worldDir, SoultreeObject* 
     return 0;
 }
 
-// The difference is built per component and y/z are read through copies taken
-// after the inverse length: retail keeps d.x on the x87 stack across the scale
-// (`fld st(0); fmul st(3)`) and reads y and z back from their frame slots. Without the
-// copies VC6 reaches 145/234; copying before the length 137, only y 145, only z 226,
-// all three 145, `d = fromPos - toPos` with the copies 145, direct-initialised dir 109.
-// Not the declaration-count window (docs/VC6_OPERAND_ORDER.md section 2): the copies left
-// unread, or one to six dead int locals here or at the top, give 137 (as member-wise d
-// alone), and an extra dead local after the copies keeps the exact match.
+// The axis from `to` to `from`, in the frame's space.
+//! codegen: the difference per component, y and z through copies after the inverse length -> STEERING_AXIS_FROM_POINTS.md#source-helper-and-object-evidence
 int SteeringControl::SetAxisFromPoints(SoultreeObject* from, SoultreeObject* to, SoultreeObject* frame)
 {
     Vec3 fromPos;
