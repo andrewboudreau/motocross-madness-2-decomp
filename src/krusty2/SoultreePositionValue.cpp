@@ -1,11 +1,12 @@
-// Complete local-position setter for the existing by-value node call view.
-// The twelve-byte value argument preserves the observed callers' copy boundary.
-// Original overload spelling and TU ownership are unproven.
+// SoultreePositionValue.cpp
+//
+// Setting a scene node's position from a vector passed by value, as the
+// character pose and the light emitters do.
 #include "Math3D.h"
 #include "SoultreeObject.h"
 
-// 0x004fc630, 38 bytes, thiscall ret12. Copy all three argument words before
-// invalidating this node's world matrix and the dependent hierarchy caches.
+// Copies the position into the local matrix, then marks the node's world
+// matrix and the hierarchy's caches out of date.
 void SoultreeObject::SetPositionVec3(Vec3 position)
 {
     localMatrix._41 = position.x;
