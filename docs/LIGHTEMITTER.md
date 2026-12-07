@@ -168,7 +168,8 @@ cast and a frame pragma). LightEmitter.cpp tags it `//! codegen`.
 jump table, 584 of 867 instructions aligned, candidate 2752 bytes
 (re-measured 2026-12-07). LightEmitter.cpp tags it `//! nonmatching`. Its
 forced inlines, groupings and inline colour cast are under
-[Helpers](#helpers).
+[Helpers](#helpers). Its frame is 0x104 bytes against retail's 0xe8
+(`sub esp`, the linked build of 2026-12-07).
 
 ### LightManager::LightOne
 

@@ -143,11 +143,9 @@ the 20 was read in the disassembly.
   audit_bindings: 0 findings.
 - **LightManager workers** (LightAny 0x0049e6b0, LightOne 0x0049f1c0,
   LightAmbientPlusOne 0x0049f8d0, src/krusty2/LightEmitter.cpp): retail inlines `fld; fmul 255.0; call __ftol` where
-  the build calls LightingColorByte. grid_light_vertices agrees. Making the
-  helper `static inline` again (docs/INLINE_ASM_FLOATTOINT.md, Open) moves
-  the linked masked scores 0.900 -> 0.897, 0.774 -> 0.787 and
-  0.846 -> 0.873 (strict 0.582 -> 0.553, 0.466 -> 0.477, 0.284 -> 0.309);
-  LightAny still loses, so it stays out of line.
+  the build called LightingColorByte. grid_light_vertices agrees. Resolved
+  2026-12-07: the helper is inline again, and the workers are registered at
+  their full extents ([LIGHTEMITTER.md](LIGHTEMITTER.md#helpers)).
 - **Equivalent encodings:** GUIUser::SetPointerDevice
   0x00488120 tests `owner != 0` before comparing it with `this`, the build
   the other way round, equal because `this` is not null

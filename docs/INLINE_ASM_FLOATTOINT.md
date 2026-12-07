@@ -504,23 +504,14 @@ retail bytes x score over its 2834 rows, and exact means score 1.000):
   are byte-identical without `/QIfist`.
 - The `win4.sh` gate is unchanged.
 
-**Open:** `LightingColorByte` (the workers' truncating colour cast, once
-`samples/render/LightColorByte.cpp`, now an out-of-line helper in
-`src/krusty2/LightEmitter.cpp`) was split out only so that it could stay without
-`/QIfist`. Retail inlines that cast. Moving it back inline would change the
-workers' bytes. Tried 2026-11-29 as a `static inline` body
-(`return (int)(channel * 255.0f);`); the casts written in place give the same
-bytes. Each cast site then matches retail's `fld; fmul 255.0; call __ftol`,
-but with no cdecl call left the loop count moves into edi (`lea edx, [edi-1]`
-where retail has `dec edx`). match_one, masked and aligned, before -> after:
-
-- LightAny: 137/2296 -> 144/2272, but aligned 565 -> 545/867;
-- LightOne: masked 55/1680 -> 47/1668, but aligned 397 -> 404/590;
-- LightAmbientPlusOne: masked 188/2167 -> 244/2143, aligned 526 -> 544/697.
-
-LightVertices stays exact. Not kept, because two workers lose on one
-measure. LightAny is also far off for another reason (frame 0x104 against
-retail's 0xe8).
+**Resolved 2026-12-07:** `LightingColorByte` (the workers' truncating colour
+cast, once `samples/render/LightColorByte.cpp`) had been split out of line only
+so that it could stay without `/QIfist`. Retail inlines that cast. It is an
+`inline` helper in `src/krusty2/LightEmitter.cpp` again, and each cast site
+matches retail's `fld; fmul 255.0; call __ftol`. Measured at the workers' full
+extents, registered that day, the inline form brings all three closer
+([LIGHTEMITTER.md](LIGHTEMITTER.md#helpers)); a 2026-11-29 trial against the
+shorter extents had lost on one measure for two workers.
 
 ## AGENTS.md rule
 
