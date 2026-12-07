@@ -136,14 +136,14 @@ All of them agree with retail under `tools/emu_diff.py` (`radar_draw_racers`,
   (calibration target). `0x0051af00` (`DropTextOverlay::Setup`) is strict exact in
   the unit (calibration target). It clears the LOGFONT in StatsOverlay::LoadPanel's
   field order and copies the face name in each branch. Both
-  moved in from their `samples/track/` files, in retail order between
-  `~DropTextOverlay` `0x0051aee0` and `RenderPost3D` `0x0051b0f0`.
+  sit in retail order between `~DropTextOverlay` `0x0051aee0` and
+  `RenderPost3D` `0x0051b0f0`.
 - `0x00518c20` is not a function start (inside the InstrumentOverlay
   destructor `0x00518c00`).
 - `0x0051eae0` is a 3-byte `mov eax, ecx; ret`: ChatInput's line
   accessor `GetLine` (exact). Its only callers are `0x0051da30`'s two calls
   (`0x0051dae5`, `0x0051db09`), and no vtable lists it.
-- Every RadarOverlay function is now exact or a documented near miss.
+- Every RadarOverlay function is exact or a documented near miss.
 
 ## Codegen notes
 
@@ -509,9 +509,9 @@ QuarryStuntEvent.cpp reads).
 
 ## Near misses: forms tried
 
-Carried over from the header of the former `samples/track` aggregate when
-its bodies moved into TrackOverlay.cpp. The forms tried for each function
-are in its entry under [Functions](#functions).
+The notes from when these bodies were compiled apart from TrackOverlay.cpp.
+The forms tried for each function are in its entry under
+[Functions](#functions).
 
 k-scan: compiled behind 0..63 prepended typedefs, 0x00519a20,
 0x0051bed0, 0x0051c4f0, 0x0051c720, 0x0051d730, 0x0051e3f0 have the same

@@ -27,8 +27,7 @@ m_base;`): retail forms the offset in eax with the array in ecx, which the
 direct `m_data[index - m_base]` does not; no other EArray.h includer
 changes. Near misses, in TextService.cpp in retail order and tagged
 `//! nonmatching`: the three blitters (register and stack-slot assignment); see
-[Near misses: forms tried](#near-misses-forms-tried). The game build linked
-the same bodies from `src/bringup/Group2_OverlayText.cpp`, now removed.
+[Near misses: forms tried](#near-misses-forms-tried).
 
 ## Functions
 
@@ -104,12 +103,12 @@ replace are in Git history. Tier 3 unless the entry says otherwise.
 - `0x0050ae80` `Create`
 - `0x0050bd30` `DrawVertices`
 - `0x0050b080` `DrawTextInto` (dispatches to the 16-bit versions), `0x0050b400`
-  `DrawText4444`, `0x0050b700` `DrawText1555` (near-miss sample)
+  `DrawText4444`, `0x0050b700` `DrawText1555` (near misses)
 - `0x0050ba00` `TextService::LayoutText`
 
 ## Near misses: forms tried
 
-Carried over from the header of the former `samples/render` near-miss file:
+The notes from when the blitters were compiled on their own:
 
 DrawText4444 (0x0050b400, 758 bytes; 4444 texels),
 DrawText1555 (0x0050b700, 758 bytes; 1555 texels) and the 32-bit

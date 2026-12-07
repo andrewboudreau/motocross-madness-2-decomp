@@ -95,7 +95,8 @@ the remaining real-device and decoder limits.
 
 ## Open `0x004a2560`: forms tried before the match
 
-Carried over from the header of the former `samples/gameui/MediaControlNearMisses.cpp` when Open moved into MediaControl.cpp. None of these kept the HRESULT in a variable, which is what matched (above).
+The notes from before Open matched. None of these kept the HRESULT in a
+variable, which is what matched (above).
 
 ```text
 0x004a2560 (open, 646 bytes; 9% masked): every call, argument, GUID and

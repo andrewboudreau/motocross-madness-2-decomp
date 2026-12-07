@@ -15,9 +15,8 @@ Names are provisional.
   times with an inlined `__asm` helper (`fstp [tmp]; mov [p], eax; fld
   [tmp]; mov eax, [p]; fistp [eax]`, the value and the destination pointer
   homed in stack slots), which VC6 emits only for inline assembly. They are
-  written in this unit (`src/krusty2/LightEmitter.cpp`, moved in from
-  `samples/render/LightManagerLighting.cpp`) with the reconstructed
-  helper `FloatToIntFistp` ([INLINE_ASM_FLOATTOINT.md](INLINE_ASM_FLOATTOINT.md));
+  written in this unit (`src/krusty2/LightEmitter.cpp`) with the
+  reconstructed helper `FloatToIntFistp` ([INLINE_ASM_FLOATTOINT.md](INLINE_ASM_FLOATTOINT.md));
   LightVertices is strict exact (513/513, calibration case), and the workers are near misses. The shared bodies at slot 12
   (`0x00467ae0`) and slot 8 (`0x004452e0`) compile exact but are not
   counted, since the address alone does not prove ownership.
@@ -31,7 +30,7 @@ Names are provisional.
   the global TrackGame at `0x006851a0`. The definition of
   `g_TrackGame` is placed here because `0x0056e26c` follows this
   file's strings in .data (strong inference). `SendDebugMessage` is
-  now declared variadic (retail calls `_vsnprintf`). 16 cases, including
+  declared variadic (retail calls `_vsnprintf`). 16 cases, including
   the lobby queries `0x004aa360` and `0x004aa4e0`
   ([The lobby queries](#the-lobby-queries)). The per-file vectors are
   `0x00685170`, `0x00685180`, `0x00685190` and `0x00685160`, initialised by

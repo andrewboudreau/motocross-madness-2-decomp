@@ -9,10 +9,7 @@ floating-point operand ordering differs in twelve byte positions. No flags,
 link aliases, wrappers, or reference patches compensate for that difference.
 
 The body uses the thirteen-store matrix product `ScaleProduct`, a file-static
-inline in soultree.cpp next to `Scale`. Both moved in from
-`samples/render/D3DIMScale.cpp` and `samples/physics/helpers/SoultreeBounds.cpp`,
-which held two copies of the same body for the same retail address. The
-test cuts the method and its inline out of the unit into a standalone object
+inline in soultree.cpp next to `Scale`. The test cuts the method and its inline out of the unit into a standalone object
 for the console harness; that object's body and relocations equal the unit's.
 Original TU ownership and the semantic naming of shared layout fields remain
 inferred.

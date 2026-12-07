@@ -107,8 +107,7 @@ Solved 2026-11-28 by the label placement in
 `overlay_load_font` 600 runs, 0 mismatches). The notes below are the forms
 that did not do it.
 
-Carried over from the header of the former `samples/render` near-miss
-file, which compiled LoadFont alone (999 bytes):
+Earlier notes, from when LoadFont was compiled alone (999 bytes):
 
 DebugOverlay::LoadFont (0x00447a00, 980 bytes; ours 999):
 the GDI font builder. The glyph loop is a top-tested `while (c < 256)`

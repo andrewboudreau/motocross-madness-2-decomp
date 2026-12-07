@@ -76,9 +76,9 @@ Each miss comes down to one of:
 
 The control flow of each one is reconstructed. None is a strict byte match.
 Candidate extents above are measured from authentic VC6 SP3 COFF metadata with
-`vc6_o2_mt`. They moved from `samples/io/FileStream.cpp` into the unit in retail
-order with unchanged scores (every resolved digest identical); the scores are
-in this table and the function entries, re-measured on 2026-12-07.
+`vc6_o2_mt`. They are in the unit in retail order, tagged `//! nonmatching`;
+the scores are in this table and the function entries, re-measured on
+2026-12-07.
 
 ## Functions
 
@@ -329,13 +329,11 @@ inlines its outer steps and emits the 30-byte copy in Parameterblocks.cpp
 
 ## Functional build review
 
-The source build compiles the three reviewed nonexact methods with the
-exact ones in `src/krusty2/FileStream.cpp` (until 2026-11-28 they were
-the `reviewed-nonexact` candidate `samples/io/FileStream.cpp`).
-`CheckHeader` and `Write` were reviewed with them and are exact now.
-It supplies the missing `Read` and `Seek` bodies used throughout texture,
-scene, terrain and audio loading, plus the header checks and writes needed by
-`Open`. This is source linkage progress, not a successful game startup.
+The source build compiles the three nonexact methods (Seek, Read and the
+header write) with the exact ones in `src/krusty2/FileStream.cpp`; the review
+covered `CheckHeader` and `Write` as well. `Read` and `Seek` are used throughout texture,
+scene, terrain and audio loading, and `Open` needs the header checks and
+writes. The review does not establish a successful game startup.
 
 Review compared the complete decoded retail extents with the source, including
 branch predicates, signed arithmetic, field widths, dependency calls, return

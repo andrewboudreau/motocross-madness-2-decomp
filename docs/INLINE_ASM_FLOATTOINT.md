@@ -100,9 +100,8 @@ The 25 functions:
   - `ProjectedShadowFloatToInt`: a range-checked `__int64` cast under `/QIfist`;
   - `GridRoundToInt`: a call to the X87FloatToInt body.
 
-  Each stand-in has been removed from its file.
-  `samples/common/FistpFloatToInt.h` stayed while other samples still used it.
-  It was deleted with the last conversion ([Third round](#third-round-lightvertices)).
+  Each stand-in has been removed from its file; the shared stand-in header
+  went with the last conversion ([Third round](#third-round-lightvertices)).
 - **`ComputeSlideAngle`, two further source changes.** Both are inferred from
   the bytes, and both pay off only once the helper is in place:
   - The decay block is written as a static inline helper that is called on
@@ -456,9 +455,9 @@ known.
 
 ## Third round: LightVertices
 
-`LightManager::LightVertices` 0x0049e4a0 (then `samples/render/LightManagerLighting.cpp`,
-now `src/krusty2/LightEmitter.cpp`) was the last of the 25. Its three colour
-channels now call the helper the way the three workers in that file do. All 25 functions now use `FloatToIntFistp`.
+`LightManager::LightVertices` 0x0049e4a0 (`src/krusty2/LightEmitter.cpp`) was
+the last of the 25. Its three colour channels call the helper the way the three
+workers in that file do. All 25 functions use `FloatToIntFistp`.
 
 ```cpp
 FloatToIntFistp(((float)manager->vertexRed[i] * (1.0f / 256.0f)) *
@@ -471,7 +470,7 @@ FloatToIntFistp(((float)manager->vertexRed[i] * (1.0f / 256.0f)) *
     a fistp function had;
   - `/QIfist` from the unit's `config/game_build.json` entry. No game-build entry
     takes `/QIfist` now.
-  - `samples/common/FistpFloatToInt.h` itself, which had no caller left.
+  - the stand-in's header itself, which had no caller left.
 - **No lever was needed.** The bytes match with the helper alone. In retail, the
   pointer homes of `&r`, `&g` and `&b` are hoisted out of the loop, and the three
   values sit in the dead parameter slots. VC6 produces the same layout from the plain
@@ -505,7 +504,7 @@ retail bytes x score over its 2834 rows, and exact means score 1.000):
 - The `win4.sh` gate is unchanged.
 
 **Resolved 2026-12-07:** `LightingColorByte` (the workers' truncating colour
-cast, once `samples/render/LightColorByte.cpp`) had been split out of line only
+cast) had been split out of line only
 so that it could stay without `/QIfist`. Retail inlines that cast. It is an
 `inline` helper in `src/krusty2/LightEmitter.cpp` again, and each cast site
 matches retail's `fld; fmul 255.0; call __ftol`. Measured at the workers' full

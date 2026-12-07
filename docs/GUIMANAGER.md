@@ -44,22 +44,21 @@ object under the game's object root (Game+0x34) by its class name
 FogVertices reads.
 
 Exact: 100 calibration cases, among them `OpenDialogResource` `0x00485c80`
-(its `new` allocates the 0x7f58-byte UIDialog that UIDialog.h now declares),
+(its `new` allocates the 0x7f58-byte UIDialog that UIDialog.h declares),
 [SetUp](#guimanagersetup), the focus move `0x00487870`, whose IME switch is
 written as
 `if (a && !strcmp(a, "0123456789")) EnableImeInput(0); else EnableImeInput(1);`
 (retail has one call site per value), and the tool tip's
 [ShowControlToolTip](#tooltipshowcontroltooltip) and
 [ShowText](#tooltipshowtext).
-The dialog is a plain `UIDialog*` everywhere (the former `UnknownGuiDialog`
-view is gone; `FindSectionObject` returns the dialog's `Sound*`). Not exact, in
-retail order in GUIManager.cpp and tagged `//! nonmatching`: the screen grab
+The dialog is a plain `UIDialog*` everywhere; `FindSectionObject` returns the
+dialog's `Sound*`. Near misses, in retail order in GUIManager.cpp and tagged
+`//! nonmatching`: the screen grab
 [CopyScreenToTexture](#guimanagercopyscreentotexture) and
 [SetPointerDevice](#guiusersetpointerdevice). HiResMeter slot 8
 `0x00488440` uses `rdtsc` in retail. The unit reads the counter with inline
-assembly ([GAME_TICK.md](GAME_TICK.md)), and the body, moved in from
-`samples/game/GameTick.cpp` before ClearTickTimes `0x00488510`, is strict
-exact; GUIManager.cpp tags it `//! asm`.
+assembly ([GAME_TICK.md](GAME_TICK.md)), and the body, before ClearTickTimes
+`0x00488510`, is strict exact; GUIManager.cpp tags it `//! asm`.
 
 ## Functions
 

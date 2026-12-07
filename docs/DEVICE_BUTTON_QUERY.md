@@ -100,8 +100,7 @@ real DirectInput polling, concurrent callbacks or working gameplay. No cleanup
 is invented for thrown callbacks or faults. The game itself still needs
 runtime validation.
 
-The functional build compiles the body as part of PCControl.cpp; the former
-`samples/control` candidate and its aggregate were removed.
+The game build compiles the body as part of PCControl.cpp.
 
 ```powershell
 $env:PYTHONPATH='.'

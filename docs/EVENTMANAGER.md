@@ -170,22 +170,19 @@ at +0x430; it also uses "CrowdLoop.wav" and clears the podium area with
 `0x0045fce0` / `0x0045fdc0`. A nonzero result makes `0x0045e600` block UI
 interaction for slot 10. It sits in EventManager.cpp in retail order:
 PodiumLength holds x*x in a double, which gives retail's spilled z square
-(the forms below). The game build linked an older copy (4139 bytes) from
-`src/bringup/Group1_PodiumScene.cpp`, now removed. Retail's buffers are a
+(the forms below). Retail's buffers are a
 0x80-byte name, a 0x104-byte path, a 0x184-byte message and a separate
-0x80-byte buffer for the CrowdLoop error. `EventManager.h` now gives the
+0x80-byte buffer for the CrowdLoop error. `EventManager.h` gives the
 podium characters' slot 11 and motion calls, +0x3d0 as the podium
 `ArcadeObject` and +0x3f0 as the camera's look target. The podium calls
 `Terrain::QueryGround`, `SoultreeObject`, `ArcadeObject`,
-`D3DIMSoultreeObject` and `Sound` directly; the bring-up forwarders
-(`Group1_PodiumViews.cpp`) are retired. The race mode it reads is the
+`D3DIMSoultreeObject` and `Sound` directly. The race mode it reads is the
 `BaseQuarryEvent` (eventScene, raceView, lightManager, texture groups), the
 podium position, direction, environment and crowd sound group are `Scene`
 members, the race is a `BikeRace` (raceTerrain, startGate) and its racers
-`KrustyBike`s (finishPosition, riderCharacter); the local podium views are
-gone and the object is unchanged. EventManager.cpp includes `<windows.h>`
-and `<imm.h>` for its date, time and IME calls, so its `.drectve` names
-`uuid.lib`; its code bytes are unchanged.
+`KrustyBike`s (finishPosition, riderCharacter). EventManager.cpp includes
+`<windows.h>` and `<imm.h>` for its date, time and IME calls, so its
+`.drectve` names `uuid.lib`.
 
 PodiumLength (tagged `//! codegen`) returns 1.0 for a unit vector without a
 square root. Retail squares x, y and z in that order, rounds z*z to a stack
@@ -212,7 +209,7 @@ bikerace.cpp keeps its float form because the double moves CreateRacers
 The rest of this section is the record from before the fix.
 
 
-Carried over from the header of the former `samples/game` near-miss file:
+The notes from when the function was compiled on its own:
 
 EventManager::CreatePodiumScene (0x0045d480, 4247 bytes): the podium
 scene; 4198 of 4247 bytes (bindings: EventManagerNearMisses.bindings.json,

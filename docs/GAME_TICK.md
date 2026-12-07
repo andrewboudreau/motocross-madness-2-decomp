@@ -2,9 +2,8 @@
 
 `Game::Tick` (0x004685d0, 683 retail bytes) is in `src/krusty2/Game.cpp`
 and `HiResMeter::SetRenderContext` (0x00488440, 196 retail bytes) in
-`src/krusty2/GUIManager.cpp`, each at its retail position. Both moved in
-from the former `samples/game/GameTick.cpp` with their bytes unchanged. Both
-are strict exact under authentic VC6 SP3 `vc6_o2_mt`, with the retail RDTSC
+`src/krusty2/GUIManager.cpp`, each at its retail position. Both are strict
+exact under authentic VC6 SP3 `vc6_o2_mt`, with the retail RDTSC
 reads as inline assembly.
 
 ## Evidence and behavior
