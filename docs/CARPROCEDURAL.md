@@ -101,7 +101,7 @@ on the x87 stack, `fld t; fsub st(1)` ... `fstp st(0)`), spins the wheels
 ground (`0x00507c10`), builds the sensor collider's transform (`0x00435830`
 `SetTransform`, krusty2's CollisionObject name, as are `SetMeshShape`
 `0x00432ab0`, `UpdatePlacement` `0x00435fb0` and `QueryCollisions`
-`0x00438e70` in CarProcedural.h; the first
+`0x00438e70`, which CarProcedural.cpp calls; the first
 cross product expanded, the rest through `0x00515600`/`0x005087b0`),
 blends the surface normal (the sensor contact's normal is at +0x08,
 retail's `add ecx, 8`), orients the body (`0x004fbd70`) with a target
