@@ -1,3 +1,7 @@
+// VideoCard.cpp
+//
+// The display base class and the display list: freeing the displays, and
+// sorting and finding display modes.
 #include <stdlib.h>
 #include <string.h>
 
@@ -6,10 +10,6 @@
 #include "DebugAlloc.h"
 #include "PCVideoCard.h"
 #include "Game.h"
-
-// VideoCard.cpp (literal __FILE__ at 0x0052d22a). Retail code
-// 0x0052d0d0..0x0052d2bc; the vfwdeco.cpp code comes before it and the
-// next TU's initializers (0x0052d2e0..) after it. Names are provisional.
 
 void DeleteDisplays()
 {
@@ -39,9 +39,7 @@ int CompareDisplayModes(const void* first, const void* second)
     return 0;
 }
 
-// The bit field and +0x68 are cleared before the two
-// 0x7fffffff times: that order puts retail's `xor esi, esi` ahead of the
-// bit-2 mask.
+//! codegen: the flip flag and field_0x68 cleared before the two frame times -> PCVIDEOCARD.md#videocard-constructor
 VideoCard::VideoCard()
 {
     lastFlipFailed = 0;
