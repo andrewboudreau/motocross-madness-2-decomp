@@ -96,7 +96,7 @@
     "clipper_global:src/krusty2/EcoSystem.cpp": {
       "covers": ["src/krusty2/EcoSystem.cpp"],
       "tests": ["tests/test_clipper_global_connections.py"],
-      "value": {"sections": 208, "relocations": 1149, "sha256": "e7c8c5352c9c4981888a11d3168d31a05a5591330c4c254c8ff909a52c3d3c6c"}
+      "value": {"sections": 208, "relocations": 1149, "sha256": "10da02d141c63f325ba4f9df157a97a815caa92f3515462b3449ed37de99d3db"}
     },
     "clipper_global:src/krusty2/FollowCam.cpp": {
       "covers": ["src/krusty2/FollowCam.cpp"],
@@ -181,7 +181,7 @@
     "eco_light:src/krusty2/EcoSystem.cpp": {
       "covers": ["src/krusty2/EcoSystem.cpp"],
       "tests": ["tests/test_eco_light_connections.py"],
-      "value": {"sections": 208, "relocations": 1149, "sha256": "86a69df527fcf2d2b9a996f9eb3c70e9d3b35ce8c32618aeab0f262d83fde018"}
+      "value": {"sections": 208, "relocations": 1149, "sha256": "4da8449608e1ed059981c1ca09cc74030115b00965bf814ce13615a050c0e593"}
     },
     "eco_light:src/krusty2/LightEmitter.cpp": {
       "covers": ["src/krusty2/LightEmitter.cpp"],
@@ -206,7 +206,7 @@
     "eco_quadtree:src/krusty2/EcoSystem.cpp": {
       "covers": ["src/krusty2/EcoSystem.cpp"],
       "tests": ["tests/test_eco_quadtree_connections.py"],
-      "value": {"sections": 208, "relocations": 1149, "sha256": "86a69df527fcf2d2b9a996f9eb3c70e9d3b35ce8c32618aeab0f262d83fde018"}
+      "value": {"sections": 208, "relocations": 1149, "sha256": "4da8449608e1ed059981c1ca09cc74030115b00965bf814ce13615a050c0e593"}
     },
     "eco_quadtree:src/krusty2/Quadtree.cpp": {
       "covers": ["src/krusty2/Quadtree.cpp"],
@@ -231,7 +231,7 @@
     "file_printf:src/krusty2/EcoSystem.cpp": {
       "covers": ["src/krusty2/EcoSystem.cpp"],
       "tests": ["tests/test_file_printf_connection.py"],
-      "value": {"sections": 208, "relocations": 1149, "sha256": "e7c8c5352c9c4981888a11d3168d31a05a5591330c4c254c8ff909a52c3d3c6c"}
+      "value": {"sections": 208, "relocations": 1149, "sha256": "10da02d141c63f325ba4f9df157a97a815caa92f3515462b3449ed37de99d3db"}
     },
     "file_printf:src/krusty2/FileStream.cpp": {
       "covers": ["src/krusty2/FileStream.cpp"],
@@ -1097,7 +1097,7 @@
     "vegetation_connections:src/krusty2/EcoSystem.cpp": {
       "covers": ["src/krusty2/EcoSystem.cpp"],
       "tests": ["tests/test_vegetation_connections.py"],
-      "value": {"sections": 208, "relocations": 1149, "sha256": "86a69df527fcf2d2b9a996f9eb3c70e9d3b35ce8c32618aeab0f262d83fde018"}
+      "value": {"sections": 208, "relocations": 1149, "sha256": "4da8449608e1ed059981c1ca09cc74030115b00965bf814ce13615a050c0e593"}
     },
     "vehicle_input:src/krusty2/Bike.cpp": {
       "covers": ["src/krusty2/Bike.cpp"],

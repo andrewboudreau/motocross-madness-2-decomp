@@ -80,10 +80,10 @@ class TextureChannelDifferenceBehaviorTests(unittest.TestCase):
                                       if s.storage_class == 2 and s.section_number > 0 and s.type == 0x20}, {SYMBOL})
                     entry = candidate.find_symbol(SYMBOL)
                     self.assertEqual(entry.extent_source, 'coff_function_aux')
-                    self.assertEqual(entry.function_size, 620)
+                    self.assertEqual(entry.function_size, 629)
                     report = compare(retail, candidate, SYMBOL, 0x4cb330, 629,
                                      ROOT / 'src/krusty2/PCVideoCard.bindings.json')
-                    self.assertEqual(report['strict_match']['matching_positions'], 35)
+                    self.assertEqual(report['strict_match']['matching_positions'], 561)
             executable = output / 'channels.exe'
             result = subprocess.run([str(linker), '/nologo', '/subsystem:console', '/base:0x100000',
                 '/fixed', '/opt:ref', f'/out:{executable}', f'/libpath:{libraries}',
