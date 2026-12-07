@@ -243,6 +243,21 @@ product on m[][] (3145), swapped or D3D-order product text (same). Two extra dec
 before the product (a named radians-to-degrees constant plus a node
 pointer, or two dummy ints) give 3173-3190: a declaration-count
 tie-break, not adopted. Prepended typedefs (0..62) change nothing.
+W7 round 7 (2026-12-07, none kept; strict / instruction diffs, start 3137 /
+17): named `ty = t * y` and `tz = t * z` for the x block's products (the
+BikeRace::Create spill lever) at function scope or in a block around the
+rotation elements give 555 / 30 (the frame changes), declared at their first
+use 1535 / 18 with one byte more. Retail's fstp-and-reload is of VC6's own
+CSE temporaries (t*y in the angle's slot 0x1c, as in the candidate, which
+keeps it with fst). Uniform groupings of all sixteen MbMultiply sums lose
+the twelve entries that match: `(a + b) + (c + d)` 2599 / 58, `a + (b + (c
++ d))` 2803 / 40, `a + (b + c + d)` 2963 / 38, `d + (c + (b + a))` 2543 / 40.
+A per-entry grouping of only the four sums that differ was not tried as a
+fix: the flat text compiles retail's order in the other twelve entries and
+in MatrixMultiply `0x0042a1a0`, and two extra declarations move these four,
+so their order is a tie-break, and four hand-grouped entries of one matrix
+product are not a plausible source. The two cross-copy schedules and the
+`add esp` placement are integer set-up interleaved into x87 runs.
 ```
 
 ## Function names
