@@ -10,7 +10,7 @@ literal at `0x005718ac` (xrefs `0x004d34a1..0x004d45c2`); the unit closes
 with its kVec3 `$E` set `0x004d49e0..0x004d4b1b` (vectors
 `0x00689ab8..0x00689af7`, which no ProCircuit code reads). The object is the career at TrackGame+0x3444
 (0x12e5 bytes; ProCircuitProcs allocates that size). It is named `ProCircuit` after the unit (its constructor pushes that
-`__FILE__` literal), and TrackGame.h now includes
+`__FILE__` literal), and TrackGame.h includes
 ProCircuit.h. Its fields sit at odd offsets, so it is byte-packed. The
 first 0x1225 bytes are what the load and save functions read and write.
 Before it:
@@ -68,13 +68,10 @@ Source forms needed:
   five terms does not matter (all 120 orders with the members in place, four
   with the locals).
 
-Not exact: the slot 29 of PCBailoutDlg `0x004d8fc0` and PCBunnyDlg
-`0x004d9860`, whose prologue scheduling differs
+Near misses, tagged `//! nonmatching`: the slot 29 of PCBailoutDlg
+`0x004d8fc0` and PCBunnyDlg `0x004d9860`, whose prologue scheduling differs
 ([PCBailoutDlg::HandleEvent](#pcbailoutdlghandleevent),
-[PCBunnyDlg::HandleEvent](#pcbunnydlghandleevent)). With the race payout
-and PCCentralBikeRiderDlg::Tick they replaced the game build's four bring-up
-copies (`Group0_PCLastRaceDlg.cpp`, `Group5_PCBailoutDlg.cpp`,
-`Group4_DlgPCBunny.cpp`, `Group3_BikeRiderDlgPC.cpp`).
+[PCBunnyDlg::HandleEvent](#pcbunnydlghandleevent)).
 
 Exact in the unit but not registered: `0x004d59a0` (its reload order flips
 with unrelated declarations) and `0x004d6fc0`.
@@ -115,10 +112,7 @@ dialogs' sizes.
 Entries for ProCircuitProcs.cpp's tagged definitions, in retail order; the
 order tags of the two folded OnControl handlers point to
 [ORIGINAL_UNITS.md](ORIGINAL_UNITS.md#definition-order). Scores are
-matching bytes under `vc6_o2_mt` with relocations resolved. The near-miss
-notes came from the header of the former
-`samples/ui/ProCircuitProcsNearMisses.cpp` when its four bodies moved into
-ProCircuitProcs.cpp.
+matching bytes under `vc6_o2_mt` with relocations resolved.
 
 ### PCCentralBikeRiderDlg::Tick
 

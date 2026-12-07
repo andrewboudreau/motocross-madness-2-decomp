@@ -57,11 +57,10 @@ Exact: 34 calibration cases plus `0x00522720`, all of the unit except two near m
   pick, control-file load and save, profile save, the CD prompt and search,
   file paths, install type, help file, bonus tracks and series accessors.
 
-Three return types now follow retail: `0x00522d00` and `FindFileDirectory`
+Three return types follow retail: `0x00522d00` and `FindFileDirectory`
 `0x00523a60` return int, and `OpenHelp` `0x00523d30` returns int and takes
 ShellExecuteA's parameters. `CopySeriesDirectory` `0x00523bb0` copies the
 current series' directory name.
-Their binding keys were renamed in the files that call them.
 OpenHelp passes one empty literal both as FindFileDirectory's directory and
 to a strcmp against "", so the source names the help directory once, as a
 macro.
@@ -71,8 +70,9 @@ macro.
 retail does. `GarageCurveChoice::ClearCurveChoices` (TrackGame.h) clears the
 same five ints and has no caller.
 
-Not exact: [ResetDefaults](#trackgamemoderesetdefaults) and
-[FindDataFile](#trackgamemodefinddatafile), under Near misses.
+Near misses, tagged `//! nonmatching`:
+[ResetDefaults](#trackgamemoderesetdefaults) and
+[FindDataFile](#trackgamemodefinddatafile).
 
 ## Functional build review
 
@@ -86,10 +86,9 @@ The full decoded reset spans `0x00522440..0x005225ea` inclusive (427 bytes),
 ending in its return before five padding bytes. The full file lookup spans
 `0x005238f0..0x00523a52` inclusive (**355 bytes**). Its two complete `ret 8`
 instructions start at `0x00523a41` and `0x00523a50`; the latter is followed by
-13 padding bytes before the next function at `0x00523a60`. The older 353-byte
-extent truncated the final return operand by two bytes. The native test follows
-every branch and fallthrough and requires that the reached instruction bytes
-cover both complete extents. No source body was changed for this review.
+13 padding bytes before the next function at `0x00523a60`. The native test
+follows every branch and fallthrough and requires that the reached instruction
+bytes cover both complete extents.
 
 `ResetDefaults` calls ten helper boundaries, including three garage resets.
 The display chooser uses `g_TrackGame->mode` as its receiver while writing the
@@ -113,8 +112,9 @@ to the output and its file closed; a close error does not change the success
 result. These details follow decoded retail, including their unusual alias and
 empty-prefix behavior; no path normalization or new error handling is added.
 
-`tests/test_uiinfo_behavior.py` compiles the unchanged whole candidate TU and
-separate native fixtures with authentic VC6 SP3 `/O2 /GR /GX /MT`. It compares
+`tests/test_uiinfo_behavior.py` compiles that validation unit (the two bodies
+after uiinfo.cpp's includes) and the native fixture
+`tests/fixtures/uiinfo_compare.cpp` with authentic VC6 SP3 `/O2 /GR /GX /MT`. It compares
 both complete bodies with the hash-pinned private retail image. Only decoded
 direct dependency calls in those ranges are redirected inside the fixture;
 production does not map or dispatch to retail code.
@@ -149,9 +149,8 @@ The native proof is finite. Defaults helper internals are covered by their
 separate canonical byte matches, not reimplemented as production substitutes
 by this fixture. String cases stay within the retail 260-byte temporary buffer;
 they do not establish safety for overlong paths, arbitrary invalid pointers or
-all possible callback side effects. The candidate's measured 427/357-byte
-bodies remain distinct from a strict 427/355-byte reconstruction. Admission to
-the source build and successful startup remain separate checks.
+all possible callback side effects. The compiled bodies, 427 and 357 bytes
+against retail's 427 and 355, are not strict exact ([Near misses](#near-misses)).
 
 Reproduce in PowerShell with private inputs:
 
