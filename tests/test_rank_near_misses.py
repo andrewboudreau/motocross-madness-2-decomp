@@ -161,6 +161,16 @@ class ShapeTests(unittest.TestCase):
         sunk = insns('test eax, eax', 'je 0x401010', 'mov edx, 1', 'inc ecx', 'mov eax, ecx', 'ret')
         self.assertEqual(shape(sunk, retail)['kind'], 'structural')
 
+    def test_x87_instructions_keep_their_order(self):
+        # the stack makes their order the data flow: this computes b - a where retail computes a - b
+        retail = insns('fld dword ptr [ecx]', 'fld dword ptr [ecx + 4]', 'fsubp st(1)', 'fstp dword ptr [eax]', 'ret')
+        swapped = insns('fld dword ptr [ecx + 4]', 'fld dword ptr [ecx]', 'fsubp st(1)', 'fstp dword ptr [eax]', 'ret')
+        self.assertEqual(shape(swapped, retail)['kind'], 'structural')
+        # an integer instruction may still move among them
+        retail = insns('fld dword ptr [ecx]', 'mov eax, dword ptr [esp + 4]', 'fstp dword ptr [eax]', 'ret')
+        hoisted = insns('mov eax, dword ptr [esp + 4]', 'fld dword ptr [ecx]', 'fstp dword ptr [eax]', 'ret')
+        self.assertEqual(shape(hoisted, retail)['kind'], 'scheduling')
+
     def test_jumps_must_enter_the_same_blocks(self):
         # equal under every mask (norm() masks jump targets), but the two jumps trade targets
         retail = insns('test eax, eax', 'je 0x40100c', 'jmp 0x401010', 'inc ecx', 'dec ecx', 'ret')

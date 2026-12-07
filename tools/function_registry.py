@@ -554,12 +554,12 @@ def diagnosis_problems(key: str, row: dict) -> list[str]:
                 'structural difference is gone; set diagnosis and reason null and run --fill-r']
     if clause is None:
         if not shape['calls']:
-            why = 'the calls differ'
+            why = 'the calls are not retail\'s in retail\'s order'
         elif shape['diffs'][3] == 0 and shape['insns'][0] == shape['insns'][1]:
             why = 'the same instructions once masked, but jumps enter other blocks'
         else:
             why = (f'{shape["diffs"][3]} of {shape["insns"][1]} instructions differ with registers and frame '
-                   f'offsets masked, {shape["insns"][0]} built')
+                   f'offsets masked, {shape["insns"][0]} built, and not only in order inside each block')
         return [f'{key}: diagnosis R, but the census measures the body {shape["kind"]} ({why}): diagnose it S '
                 'or set diagnosis and reason null']
     if clause not in reason:

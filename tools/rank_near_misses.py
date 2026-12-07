@@ -40,8 +40,8 @@ names are masked; this is a proxy for a renaming, not a proof of one.
 every nonexact body (tools/linked_accuracy.py, the registry's measured
 `shape`): trailing filler left out, the call targets checked, and a further
 kind, scheduling, for a body whose basic blocks hold retail's instructions in
-another order. Its kinds but structural are the R diagnosis
-(tools/function_registry.py).
+another order, the x87 ones in retail's order. Its kinds but structural are
+the R diagnosis (tools/function_registry.py).
 
 A row's TU is its registry unit and its score the strict census score. Its
 lane is the registry's lane of that unit (`lanes`, render, shell, rider or
@@ -210,11 +210,13 @@ def jump_target(x) -> int | None:
 
 def blocks(insns, tables: dict[int, list[int]] | None = None) -> list[tuple] | None:
     """The basic blocks of a body in layout order, registers and frame displacements masked: per
-    block, whether a jump of the body enters it, its instructions sorted, and the jump or return
-    that ends it, a jump naming its targets by the target blocks' numbers. `tables` gives the case
-    labels of each jump through a table, by the jump's address, in table order
-    (tools/linked_accuracy.py reads them from the image). None for a body that jumps through a
-    register or a table `tables` does not give: its targets are not in the instructions."""
+    block, whether a jump of the body enters it, its instructions sorted, its x87 instructions in
+    order (the stack makes their order the data flow: `fld a; fld b; fsubp` is not
+    `fld b; fld a; fsubp`), and the jump or return that ends it, a jump naming its targets by the
+    target blocks' numbers. `tables` gives the case labels of each jump through a table, by the
+    jump's address, in table order (tools/linked_accuracy.py reads them from the image). None for a
+    body that jumps through a register or a table `tables` does not give: its targets are not in
+    the instructions."""
     tables = tables or {}
     if any(x.mnemonic == 'jmp' and not HEX.match(x.op_str) and x.address not in tables for x in insns):
         return None
@@ -235,7 +237,8 @@ def blocks(insns, tables: dict[int, list[int]] | None = None) -> list[tuple] | N
             else:
                 leave = texts[end - 1]
             end -= 1
-        out.append((insns[k].address in targets, tuple(sorted(texts[k:end])), leave))
+        x87 = tuple(texts[i] for i in range(k, end) if insns[i].mnemonic.startswith('f'))
+        out.append((insns[k].address in targets, tuple(sorted(texts[k:end])), x87, leave))
     return out
 
 
@@ -243,9 +246,10 @@ def shape(built, retail, same_calls: bool = True, tables: tuple[dict, dict] | No
     """The measurement behind an R diagnosis: compare()'s kind of a body against retail's, with
     trailing filler left out of both, `scheduling` for a body whose basic blocks (blocks(), with
     `tables`, the built and the retail case labels) hold the same instructions as retail's in
-    another order and end in the same jumps to the same blocks, and `structural` for every other
-    difference. `same_calls` says whether the body calls the same functions in the same order
-    (tools/linked_accuracy.py maps the targets); without it no body is R-shaped.
+    another order, the x87 ones in retail's order, and end in the same jumps to the same blocks,
+    and `structural` for every other difference. `same_calls` says whether the body calls the same
+    functions in the same order (tools/linked_accuracy.py maps the targets); without it no body is
+    R-shaped.
 
     {'kind', 'insns': [built, retail], 'diffs': [as is, frame masked, registers masked, both],
      'calls': same_calls}"""

@@ -422,8 +422,8 @@ class DiagnosisTests(RegistryTestCase):
         code, out = run(self.root, '--update', report)
         self.assertEqual(code, 0, out)
         self.assertIn('0x00401000: diagnosis R, but the census measures the body structural (2 of 11 instructions '
-                      'differ with registers and frame offsets masked, 10 built): diagnose it S or set diagnosis '
-                      'and reason null (--check fails until it is fixed)', out)
+                      'differ with registers and frame offsets masked, 10 built, and not only in order inside each '
+                      'block): diagnose it S or set diagnosis and reason null (--check fails until it is fixed)', out)
         self.assertFalse(FR.check(self.root).ok)
         self.assertEqual(run(self.root, '--check-census', report)[0], 0)      # measured fields are current
         self.assertEqual(self.errors(lambda f: f['0x00401000'].update(diagnosis=None, reason=None)), [])

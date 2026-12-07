@@ -398,19 +398,19 @@
     },
     "0x00443aa0": {
       "unit": "src/krusty2/D3DIMSoulTree.cpp",
-      "diagnosis": "R",
-      "reason": "scheduling only: 6 of 253 instructions differ with registers and frame offsets masked, each basic block holding the same instructions in another order",
+      "diagnosis": null,
+      "reason": null,
       "doc": "D3DIMSOULTREE.md#preparegeometry",
       "note": "11 code diffs: retail lacks `fmul [eax + 0x10] ; fld [esp + N]`; retail lacks `faddp st(1)`; [D3DIMSOULTREE.md](D3DIMSOULTREE.md#preparegeometry)",
-      "measured": {"symbol": "?PrepareGeometry@D3DIMSoultreeObject@@UAEHXZ", "object": "D3DIMSoulTree.obj", "score": 0.988, "size": 832, "first_divergence": {"offset": 305, "retail": "fld dword ptr [esp + 0x1c]", "built": null}, "shape": {"kind": "scheduling", "insns": [253, 253], "diffs": [6, 6, 6, 6], "calls": true}}
+      "measured": {"symbol": "?PrepareGeometry@D3DIMSoultreeObject@@UAEHXZ", "object": "D3DIMSoulTree.obj", "score": 0.988, "size": 832, "first_divergence": {"offset": 305, "retail": "fld dword ptr [esp + 0x1c]", "built": null}, "shape": {"kind": "structural", "insns": [253, 253], "diffs": [6, 6, 6, 6], "calls": true}}
     },
     "0x00446c30": {
       "unit": "src/krusty2/D3DIMSoultreeShadow.cpp",
-      "diagnosis": "R",
-      "reason": "scheduling only: 14 of 236 instructions differ with registers and frame offsets masked, each basic block holding the same instructions in another order",
+      "diagnosis": null,
+      "reason": null,
       "doc": "D3DIMSOULTREESHADOW.md#needsshadowrender",
       "note": "x87 term order of the inlined 4x4 product: the first term pair of _21 and _24 and where the box test's pushes fall in _41 ([D3DIMSOULTREESHADOW.md](D3DIMSOULTREESHADOW.md#needsshadowrender)); 739 with a `host` cast-pointer local; 2026-12-07: named row values (725..739), the product written in the body (703..719), retail-order bracketing of _21/_24 (708..739) and, as a diagnostic, dead top-local counts 1..26 with each of them all stay at or below 739; slot 27 stays exact with its own helper",
-      "measured": {"symbol": "?NeedsShadowRender@D3DIMSoultreeShadow@@UAEHXZ", "object": "D3DIMSoultreeShadow.obj", "score": 0.97, "size": 771, "first_divergence": {"offset": 242, "retail": "fld dword ptr [esp + 0x18]", "built": null}, "shape": {"kind": "scheduling", "insns": [236, 236], "diffs": [14, 14, 14, 14], "calls": true}}
+      "measured": {"symbol": "?NeedsShadowRender@D3DIMSoultreeShadow@@UAEHXZ", "object": "D3DIMSoultreeShadow.obj", "score": 0.97, "size": 771, "first_divergence": {"offset": 242, "retail": "fld dword ptr [esp + 0x18]", "built": null}, "shape": {"kind": "structural", "insns": [236, 236], "diffs": [14, 14, 14, 14], "calls": true}}
     },
     "0x0044b200": {
       "unit": "src/krusty2/dlgprocs.cpp",
@@ -1325,11 +1325,11 @@
     },
     "0x00514550": {
       "unit": "src/krusty2/Tire.cpp",
-      "diagnosis": "R",
-      "reason": "scheduling only: 16 of 1215 instructions differ with registers and frame offsets masked, each basic block holding the same instructions in another order",
+      "diagnosis": null,
+      "reason": null,
       "doc": "TIRE.md#updatesuspensionprobe",
       "note": "aligned 1176, frame 0xc0 matches (function-scope `rolled`); 0x53304c is stdcall D3DRMVectorRotate; the score as a statement before the n3 test gives retail's `fcom`; retail keeps four call/ctor temporaries in rolled's slot (disp32 leas, the whole 12-byte size gap; rolled is already first assigned at its single use, so this is slot order among tied 12-byte symbols, not liveness; block-scoping the frame matrix, moving rolled's declaration, copying through it or block-scoping it are inert or worse); left: owner branch loads the side pointer late (the reference forms that fix it commute the lateral cross instead), the lateral x products load b first, a few copy-store orders",
-      "measured": {"symbol": "?UpdateSuspensionProbe@Tire@@QAEXPAVTerrain@@PBUCollisionVec3@@MMM11PAVTireNode@@@Z", "object": "Tire.obj", "score": 0.985, "size": 4258, "first_divergence": {"offset": 133, "retail": "lea edi, [esi + 0x23c]", "built": null}, "shape": {"kind": "scheduling", "insns": [1215, 1215], "diffs": [22, 16, 22, 16], "calls": true}}
+      "measured": {"symbol": "?UpdateSuspensionProbe@Tire@@QAEXPAVTerrain@@PBUCollisionVec3@@MMM11PAVTireNode@@@Z", "object": "Tire.obj", "score": 0.985, "size": 4258, "first_divergence": {"offset": 133, "retail": "lea edi, [esi + 0x23c]", "built": null}, "shape": {"kind": "structural", "insns": [1215, 1215], "diffs": [22, 16, 22, 16], "calls": true}}
     },
     "0x00515660": {
       "extent": {"end": "0x00515722", "docs": ["WHEEL_ATTACHMENT.md#identity-receiver-and-complete-behavior"]}

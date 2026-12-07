@@ -318,8 +318,9 @@ whether the body calls retail's functions in retail's order (`calls`).
 Trailing filler (`nop`, `int3`, the `lea ecx, [ecx]` before a cut jump table)
 is left out of both sides. The kind is `identical`, `frame-only`, `reg-only`
 or `frame+reg` when that mask leaves no difference; `scheduling` when each
-basic block holds retail's masked instructions in another order; `structural`
-otherwise. Blocks split at every jump target, the case labels of a switch
+basic block holds retail's masked instructions in another order, its x87
+instructions in retail's order (the stack makes their order the data flow:
+`fld a; fld b; fsubp` is not `fld b; fld a; fsubp`); `structural` otherwise. Blocks split at every jump target, the case labels of a switch
 included (the census reads them from the jump tables), and every kind but
 `structural` needs the same calls and each jump entering the same block, which
 the masks alone miss because they mask jump targets.

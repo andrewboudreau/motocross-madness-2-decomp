@@ -15,7 +15,7 @@ Census: build-osw5wfj0 at 3a28a501, bodies of 32 bytes or more.
 
 161 nonexact functions in 64 units, 316,889 retail bytes, 92 with a search record.
 
-Diagnosed: R 57, S 0, not yet 104.
+Diagnosed: R 54, S 0, not yet 107.
 
 ## BackgroundImage.cpp
 
@@ -108,13 +108,13 @@ Diagnosed: R 57, S 0, not yet 104.
 | VA | function | score | size | diagnosis | reason | search record |
 |---|---|---:|---:|---|---|---|
 | `0x00440f30` | D3DIMSoultreeObject::DrawCurrentLod | 0.625 | 7851 |  | note: DrawCurrentLod: all relocations bound and linked from the same body (Group5 bring-up, Vector3Call aliased to Vec3Call); every float-constant operation in retail's order (mode 2 half as two float locals, the scroll step added after lastScrollPosition is stored, mode 3 light position copied by value); 317 differing insns in the linked metric (was 342); frame (0x9b4 vs 0x9e8), `this` in ebx for esi, x87-held vector temporaries (retail pops 21 stack values, here 11) and register allocation left; [D3DIMSOULTREE.md](D3DIMSOULTREE.md#drawcurrentlod) | [D3DIMSOULTREE.md#drawcurrentlod](D3DIMSOULTREE.md#drawcurrentlod) |
-| `0x00443aa0` | D3DIMSoultreeObject::PrepareGeometry | 0.988 | 832 | R | scheduling only: 6 of 253 instructions differ with registers and frame offsets masked, each basic block holding the same instructions in another order | [D3DIMSOULTREE.md#preparegeometry](D3DIMSOULTREE.md#preparegeometry) |
+| `0x00443aa0` | D3DIMSoultreeObject::PrepareGeometry | 0.988 | 832 |  | note: 11 code diffs: retail lacks `fmul [eax + 0x10] ; fld [esp + N]`; retail lacks `faddp st(1)`; [D3DIMSOULTREE.md](D3DIMSOULTREE.md#preparegeometry) | [D3DIMSOULTREE.md#preparegeometry](D3DIMSOULTREE.md#preparegeometry) |
 
 ## D3DIMSoultreeShadow.cpp
 
 | VA | function | score | size | diagnosis | reason | search record |
 |---|---|---:|---:|---|---|---|
-| `0x00446c30` | D3DIMSoultreeShadow::NeedsShadowRender | 0.970 | 771 | R | scheduling only: 14 of 236 instructions differ with registers and frame offsets masked, each basic block holding the same instructions in another order | [D3DIMSOULTREESHADOW.md#needsshadowrender](D3DIMSOULTREESHADOW.md#needsshadowrender) |
+| `0x00446c30` | D3DIMSoultreeShadow::NeedsShadowRender | 0.970 | 771 |  | note: x87 term order of the inlined 4x4 product: the first term pair of _21 and _24 and where the box test's pushes fall in _41 ([D3DIMSOULTREESHADOW.md](D3DIMSOULTREESHADOW.md#needsshadowrender)); 739 with a `host` cast-pointer local; 2026-12-07: named row values (725..739), the product written in the body (703..719), retail-order bracketing of _21/_24 (708..739) and, as a diagnostic, dead top-local counts 1..26 with each of them all stay at or below 739; slot 27 stays exact with its own helper | [D3DIMSOULTREESHADOW.md#needsshadowrender](D3DIMSOULTREESHADOW.md#needsshadowrender) |
 
 ## dlgprocs.cpp
 
@@ -455,7 +455,7 @@ Diagnosed: R 57, S 0, not yet 104.
 | VA | function | score | size | diagnosis | reason | search record |
 |---|---|---:|---:|---|---|---|
 | `0x005135f0` | Tire::UpdateContactPatch | 0.990 | 1664 | R | scheduling only: 6 of 492 instructions differ with registers and frame offsets masked, each basic block holding the same instructions in another order | [TIRE.md#updatecontactpatch](TIRE.md#updatecontactpatch) |
-| `0x00514550` | Tire::UpdateSuspensionProbe | 0.985 | 4258 | R | scheduling only: 16 of 1215 instructions differ with registers and frame offsets masked, each basic block holding the same instructions in another order | [TIRE.md#updatesuspensionprobe](TIRE.md#updatesuspensionprobe) |
+| `0x00514550` | Tire::UpdateSuspensionProbe | 0.985 | 4258 |  | note: aligned 1176, frame 0xc0 matches (function-scope `rolled`); 0x53304c is stdcall D3DRMVectorRotate; the score as a statement before the n3 test gives retail's `fcom`; retail keeps four call/ctor temporaries in rolled's slot (disp32 leas, the whole 12-byte size gap; rolled is already first assigned at its single use, so this is slot order among tied 12-byte symbols, not liveness; block-scoping the frame matrix, moving rolled's declaration, copying through it or block-scoping it are inert or worse); left: owner branch loads the side pointer late (the reference forms that fix it commute the lateral cross instead), the lateral x products load b first, a few copy-store orders | [TIRE.md#updatesuspensionprobe](TIRE.md#updatesuspensionprobe) |
 
 ## Track.cpp
 
