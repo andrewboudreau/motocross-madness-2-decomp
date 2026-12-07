@@ -1,0 +1,218 @@
+# ProjectedShadow.cpp
+
+`src/krusty2/ProjectedShadow.cpp` with `ProjectedShadow.h`: the projected
+shadow, which renders its casters into a small texture from the light and lets
+its receivers ([D3DIMSoultreeShadow](D3DIMSOULTREESHADOW.md),
+[TerrainShadow](TERRAINSHADOW.md)) draw that texture over themselves. The
+unit's `__FILE__` evidence, its extent and the slot-23 stub that identical-code
+folding shares with Terrain are in
+[ORIGINAL_UNITS.md](ORIGINAL_UNITS.md#physics-unit-evidence); its vector set is
+in [INITIALIZERS.md](INITIALIZERS.md); the shapes of the exact functions are in
+[PHYSICS_VALIDATION.md](PHYSICS_VALIDATION.md#collisionpoint-and-projectedshadow-source-shapes).
+RTTI, vtable and slots: `python3 tools/find_class.py ProjectedShadow`. The
+object is 0x134 bytes ([GARAGE_SHADOW_CONNECTIONS.md](GARAGE_SHADOW_CONNECTIONS.md)).
+The semantics in the source comments are tier 3, except where the code shows
+them.
+
+The `//!` tags in the source point at the entries below. Scores are strict,
+relocations resolved (`tools/match_one.py`, 2026-12-07). Reproduce:
+
+```bash
+python tools/run_physics_samples.py --strict --source src/krusty2/ProjectedShadow.cpp \
+  --vc6-root "$VC6_ROOT" --exe "$MCM2_EXE"
+```
+
+## Header
+
+### ShadowVec3
+
+ShadowVec3 stands in for Math3D.h's Vec3, which ProjectedShadow.h does not
+include: Math3D.h defines static const Vec3 objects with dynamic initializers,
+so every unit that included this header would emit their `$E` initializers.
+The unit's own vector constants are therefore its own type
+([the vector constants](#the-vector-constants)).
+
+### ShadowReceiver
+
+Every ShadowReceiver method is inline in the header, because retail has them as
+COMDAT code with their users: the deleting destructor `0x004477a0` over the
+destructor body `0x004477c0` (set the vptr, jump to GameObject's) and the
+SetRenderContext override `0x00447780` (GameObject's called directly, then
+return this) lie in D3DIMSoultreeShadow.cpp's range, TerrainShadow's range has
+a second copy of the destructor body (`0x00508b70`), and slots 14 and 27 to 30
+point at one-line stubs shared with other classes (return 1, return 0, `ret`). UpdateTexelSize
+returns int: the base stub is `xor eax, eax; ret`, and the D3DIM override
+returns 0 in eax. The slot names are in [NAMING.md](NAMING.md).
+
+## Functions
+
+Only the tagged definitions have an entry; the others are exact.
+
+### The vector constants
+
+`kVec3Zero`, `kVec3XAxis`, `kVec3YAxis` and `kVec3ZAxis`: the unit's four
+`.CRT$XCU` initializers build each vector in a temporary and copy it into the
+global, which copy-initialisation (`= ShadowConstVec3(...)`) gives; direct
+initialisation stores the floats straight into the global. Only the constructor
+reads one of them, the zero vector. In the original they come from a widely
+included header, as in the other units with the same set (tier 3);
+`ShadowConstVec3` is our type.
+
+### Init
+
+`0x004da7b0` (842 bytes). Not exact: 174/842 (the build is 841 bytes), 208 of
+239 instructions aligned. Behaviour: `tools/emu_cases/projected_shadow_init.py`.
+FAR_MISS_TRIAGE.md row 27 has the triage.
+
+The block layout, the frame and the tail match. The clip rectangle stored left,
+right, top, bottom reproduces retail's reload of the texture size. Nesting the
+texture and camera success path under one shared release-and-return-0 gives
+retail's two failure blocks; the surface-format failure keeps its own copy
+([VC6_OPERAND_ORDER.md](VC6_OPERAND_ORDER.md#levers-from-session-14)).
+
+Left: the register choice in the sprintf/QueryFlag argument set-up and in the
+saved render-target fields: retail keeps the width in ebx and the surface in
+ebp and spills the height, where VC6 here spills the width.
+
+### ShadowNormalize
+
+Math3D's Vec3Normalize (its COMDAT copy is `0x005087b0`) written inline for
+SetLight: the components are loaded y, x, z, the squared length is
+`z*z + (x*x + y*y)`, a unit vector comes back unchanged, and the
+constructor-built result goes through a stack temporary.
+
+### SetLight
+
+`0x004dae50`, exact. One `mode = newMode` store after the if/else chain keeps
+newMode in ebx for both stores, as retail does; with a store in each branch
+VC6 stores the constants 1 and 3. The callers push the mode first
+([PHYSICS_VALIDATION.md](PHYSICS_VALIDATION.md#collisionpoint-and-projectedshadow-source-shapes)).
+
+### ComputeBounds
+
+`0x004db0d0` (2020 bytes). Not exact: 227/2020, 556 of 560 instructions
+aligned; the build is 1984 bytes and its frame 0xa8 against retail's 0xc0, and
+131 of 189 frame accesses are at retail's offsets (24 before the product
+array). Behaviour: `tools/emu_cases/projected_shadow_bounds.py`, 0/800 differ.
+FAR_MISS_TRIAGE.md row 6 has the triage. Every exit returns 1: retail's shared
+epilogue sets eax to 1.
+
+The shape:
+- The extents and the centre are transformed through out-pointer helpers with
+  by-value inputs; center, halfExtents, the mode-3 eye and the mode-1 direction
+  are built through by-value temporaries; the mode-1 normalisation is written
+  out with the out-of-line constructor (`ShadowVec3Call`, the Vec3 constructor
+  COMDAT `0x00404e60`, thiscall, ret 0xc), which retail calls instead of
+  expanding.
+- Mode 1 sets the projection diagonal with one chained assignment: retail
+  stores m[1][1] first (`fst`) and m[0][0] second (`fstp`), which two
+  statements reverse.
+- Retail's frame has one 64-byte slot (0x64): the identity result, the
+  projection and the product's result all live there, because VC6 overlays
+  temporaries and block-scoped locals whose lifetimes only touch. A
+  function-scope `ShadowMatrix product` is live everywhere and costs 64 bytes
+  (frame 0xf4/0x100). With the product's buffer local to an inline helper
+  (`ShadowMatrixProduct`), or to a block around the call (the same bytes),
+  both modes share the tail. `ShadowMatrixMultiplyInto` is the product
+  `0x004a1860` with its hidden result pointer spelt out: ComputeBounds copies
+  straight from the returned pointer. The by-value
+  `lightMatrix = ShadowMatrixMultiply(...)` copies the result twice (to a
+  temporary, then to the member; 2055 bytes); passing `&projection` as the
+  result keeps a second 64-byte identity temporary (2021 bytes).
+- The nine row products of `ShadowTransformExtents` go into a float[3][3]
+  (strong inference from retail's homes): retail spills a[0][1]..a[2][2] to
+  0x68..0x84 in computation order, exactly a float[3][3] at 0x64 over the
+  block-scoped projection, and never stores a[0][0], which stays on the x87
+  stack. Nine named float products are homed one by one and land in shuffled
+  slots, two of them in the homes of fov and sq.
+- Retail copies the GetSubtreeBounds extents into three float slots before the
+  products. A constructor temporary as the by-value argument
+  (`ShadowConstVec3(ext.x, ext.y, ext.z)`, or `ShadowScale(ext, 1.0f)`, the
+  same code) keeps that copy. VC6 propagates every other spelling: float
+  locals or parameters, a const reference, `ShadowVec3 h = ext`, field-wise or
+  brace-initialised copies, a float h[3] array, a pointer to ext.
+
+Left, displacements only (`tools/frame_layout.py` and an aligned slot map).
+Retail, from esp: temporary T1 at 0 (lo, the scale temporaries), fov 0xc,
+temporary T2 at 0x10 (the sum and *1000 temporaries; the Vec3 constructor's
+temporary at 0x10), casterCenter 0x1c, boundsMin 0x28, boundsMax 0x34, ext
+0x40, the by-value centre copy 0x4c, hi 0x58, projection 0x64 (the products
+overlaid), the mode-3 eye 0xa4, sq 0xb0, and a 12-byte region at 0xb4 of
+which only the first word is used. The extent copy is split by field over
+three regions: x at 0xb4 (+0), y at 0xa8 (eye +4), z at 0x18 (T2 +8). Here
+the copy is one contiguous temporary at 0x58, hi shares T2, the eye shares the
+centre copy's 0x4c, sq is at 0xa4, boundsMin and boundsMax are swapped and the
+Vec3 constructor's temporary is in T1, so the frame is 24 bytes short. The
+other differing instruction is the load of `camera` for LookAt, one store
+late.
+
+Forms that leave the layout unchanged: lo, hi, casterCenter, ext, fov, unitDir
+or projection at function scope (the eye at function scope gets its own slot
+at the top but moves the copy, not hi); lo and hi written field by field or
+assigned after the declaration; min/max helpers by value or by pointer; the
+centre transform through a named copy or a const reference; the eye through a
+named *1000 vector; the mode-1 normalisation as an inline returning by value
+or in place (those change the instructions); the products written in the loop
+body.
+
+### RenderShadow
+
+`0x004db8c0` (1074 bytes of code and a jump table, 1136 in all). Not exact:
+159/1136, 197 of 375 instructions aligned. Behaviour:
+`tools/emu_cases/projected_shadow_render.py`. FAR_MISS_TRIAGE.md row 89 has
+the triage.
+
+Retail rounds with the inline-asm helper of FloatToIntFistp.h (the bare
+`fistp dword ptr [eax]` at `0x004dbb5c` and `0x004dbb8b`), which also gives the
+function its ebp frame ([INLINE_ASM_FLOATTOINT.md](INLINE_ASM_FLOATTOINT.md)).
+The 16-bit clear goes through FillShortsUnrolled, whose Duff's device is
+retail's 15-entry jump table, and the size matches. Left: the vertex helpers
+are inlined differently. The s15 reference diff's missing immediates
+(0xb980004d ...) are the jump table after the `ret` at `0x004dbcf1` read as
+code, a false positive.
+
+### Present
+
+`0x004dbd30` (1218 bytes of code and three 15-entry jump tables, 1400 in all).
+Not exact: 282/1432 (the build is 1432 bytes), 203 of 456 instructions
+aligned. Behaviour: `tools/emu_cases/projected_shadow_present.py`.
+FAR_MISS_TRIAGE.md row 49 has the triage.
+
+The block structure, the three expansions of the Duff's-device fill (the
+jump tables) and the counted inner loops match; retail has one row loop per
+format case. Left: the register assignment of the clip fields and of the
+format-9 constants (retail computes the nibble masks with byte operations on
+shadowPixel's low byte; the forms tried for those constants are in
+[PHYSICS_VALIDATION.md](PHYSICS_VALIDATION.md#collisionpoint-and-projectedshadow)).
+The s15 reference diff matches when masked; its missing immediates lie in the
+three jump tables after the `ret` at `0x004dc1f1`, read as code, a false
+positive.
+
+### TintCasterVertices
+
+`0x004dc2b0` (352 bytes). Not exact: 350/352, 119 of 121 instructions aligned.
+Behaviour: `tools/emu_cases/projected_shadow_tint.py`. FAR_MISS_TRIAGE.md
+row 91 has the triage.
+
+Retail rounds with the inline-asm helper of FloatToIntFistp.h (`0x004dc351`
+and `0x004dc36c`), which also gives the function its ebp frame. The two element
+loads take base and index in the other order: `fld [edx+eax]` for retail's
+`fld [eax+edx]`, the buffer base first in retail. These stay at 350:
+`[i + totalVertices]`, `(vertexBuffer + totalVertices)[i]`, a named index, a
+float* subscript, `(&element)->x`, a split `totalVertices = 0;` clear, `c` or
+`i` at function scope, x and y declared apart or outside the loop (348), count
+declared before vertices.
+
+A test the optimiser folds late gives 352/352 at any of several places
+(2026-11-29): `int ok = 1; if (!ok) return;` at the top, after the useLighting
+`continue`, after GetPart or at the loop top, or `if (totalVertices != 0)
+return;` after the clear; so the order is the known-value-test effect. No
+wording a programmer would plausibly have written was found: a plain
+`int ok = 1;`, `if (casterCount <= 0) return;`, the inside-flag spellings and
+`int i = 0; if (i < count) for ...` stay at 350; null tests of casters or
+vertexBuffer and a count guard around the loop lose 24 to 114.
+
+Retail's tests are as written: x and y may equal the texture width, one past
+the last texel (`cmp; jg`), and the texel, a signed short, is compared with
+the zero-extended colorKeyLow (`movsx` against `mov cx`), so with the 0xffff
+key no vertex is tinted.

@@ -1,20 +1,14 @@
-// ProjectedShadow.cpp -- reconstruction of D:\aardvark\VC\krusty2\ProjectedShadow.cpp
-// (__FILE__ string 0x00571fd8; xrefs 0x004da745..0x004dacbc in Init, AddCaster, AddReceiver
-// and ResizeVertexBuffer; tier 1).
+// ProjectedShadow.cpp
 //
-// Extent (strong inference): 0x004da570..0x004dc610.  ShadowCamera's methods
-// (0x004da520..0x004da560) precede it; RTTI ProjectedShadow : GameObject (vtable 0x005575c8,
-// slots 10, 12, 13 and 23); slot 23 is the `xor eax, eax; ret 8` stub 0x004dc4c0 that
-// identical-code folding shares with Terrain and StatsOverlay (registered with
-// src/krusty2/Terrain.cpp); the .CRT$XCU 244-247 vector set 0x004dc4d0..0x004dc60b
-// closes the file.  Every function is strict exact (src/krusty2/targets.json) except
-// Init, ComputeBounds, RenderShadow, Present and TintCasterVertices, which carry a "Not exact"
-// line (RenderShadow and TintCasterVertices round with the inline-asm fistp helper).
+// The projected shadow: its caster and receiver lists, the shadow texture and
+// the camera at the light, and the update that renders the casters into the
+// texture from the light, lets the receivers build their shadow geometry and
+// uploads the texels that changed.
 #include "TrackGameGlobal.h"
 #include "ProjectedShadow.h"
 #include "ShadowCamera.h"
 #include "PCTextureMap.h"
-#include "D3DIMSoulTree.h"   // TransformPoints 0x004a1b00; MatrixUtil.h ProjectPoints
+#include "D3DIMSoulTree.h"   // TransformPoints, and ProjectPoints through MatrixUtil.h
 #include "PCRenderTarget.h"
 #include "PCVideoCard.h"
 #include "FloatToIntFistp.h"
@@ -23,16 +17,11 @@
 #include <string.h>
 #include <math.h>
 
-// The four per-file vector constants (0x00689b48, 0x00689b58, 0x00689b68,
-// 0x00689b38). Their initializers 0x004dc4d0..0x004dc60b follow this file's
-// last function (slot 13, 0x004dc410) and the shared Terrain stub 0x004dc4c0;
-// only this file's code reads them (the constructor at 0x004da591 and
-// 0x004da65f reads the zero vector), and .CRT$XCU lists them right after
-// ProCircuitProcs.cpp's set (see docs/INITIALIZERS.md). In the original source
-// they come from a widely included header; the stand-in type is ours.
+// The zero vector and the three unit axes.
 struct ShadowConstVec3 : ShadowVec3 {
     ShadowConstVec3(float x_, float y_, float z_) { x = x_; y = y_; z = z_; }
 };
+//! codegen: these four copy-initialised, for retail's temporary-then-copy -> PROJECTEDSHADOW.md#the-vector-constants
 static const ShadowConstVec3 kVec3Zero = ShadowConstVec3(0.0f, 0.0f, 0.0f);
 static const ShadowConstVec3 kVec3XAxis = ShadowConstVec3(1.0f, 0.0f, 0.0f);
 static const ShadowConstVec3 kVec3YAxis = ShadowConstVec3(0.0f, 1.0f, 0.0f);
@@ -92,17 +81,13 @@ ProjectedShadow::~ProjectedShadow()
         DebugFree(receivers, __FILE__, 0x60);
 }
 
-// Binds the shadow to its render target, picks a surface format from the device
-// capabilities (and the DriverInfo\<driver>\DestColorShadow setting), creates the shadow
-// texture and camera and retargets the render target at the texture while the camera is built.
-// Returns this, or 0 after releasing the object when no usable format or allocation exists.
-// Near miss: block layout, frame and the tail match (the clip rectangle stored left, right,
-// top, bottom reproduces retail's reload of the texture size).  Nesting the texture and camera
-// success path under one shared release-and-return-0 gives retail's two failure blocks (the
-// surface-format failure keeps its own copy).  Left: register choice in the sprintf/QueryFlag
-// argument set-up and the saved render-target fields (retail keeps width in ebx, surface in
-// ebp and spills height; VC6 here spills width), 841 bytes against 842.
-// Not exact (strict 174/842).
+// Binds the shadow to its render target, picks the blend and the surface
+// format from the device capabilities (and the driver's DestColorShadow
+// setting), and creates the shadow texture and the camera at the light, with
+// the render target pointed at the texture while the camera is built.
+// Returns this, or 0 after releasing the object when no usable format or
+// allocation exists.
+//! nonmatching -> PROJECTEDSHADOW.md#init
 ProjectedShadow* ProjectedShadow::Init(PCRenderTarget* target, TextureMapManager* textures)
 {
     GameObject::SetRenderContext(target);
@@ -179,8 +164,8 @@ ProjectedShadow* ProjectedShadow::Init(PCRenderTarget* target, TextureMapManager
     return 0;
 }
 
-// Appends a caster, growing the pointer array by one entry at a time (debug
-// alloc at line 0xfe, realloc at 0x102), then resizes the vertex buffer.
+// Appends a caster, growing the array one entry at a time, then resizes the
+// vertex buffer.
 void ProjectedShadow::AddCaster(D3DIMSoultreeObject* caster)
 {
     if (!casters) {
@@ -200,7 +185,7 @@ void ProjectedShadow::ClearCasters()
     casterCount = 0;
 }
 
-// Same growth pattern for the receiver list (lines 0x115 / 0x119).
+// Appends a receiver, growing the array one entry at a time.
 void ProjectedShadow::AddReceiver(ShadowReceiver* receiver)
 {
     if (!receivers) {
@@ -214,8 +199,7 @@ void ProjectedShadow::AddReceiver(ShadowReceiver* receiver)
     receiverCount++;
 }
 
-// Sums the casters' vertex counts and (re)allocates the 12-byte-per-vertex buffer
-// (lines 0x131 / 0x134), growing only.
+// Makes room in the vertex buffer for every caster's vertices; it only grows.
 void ProjectedShadow::ResizeVertexBuffer()
 {
     int total = 0;
@@ -230,8 +214,8 @@ void ProjectedShadow::ResizeVertexBuffer()
     }
 }
 
-// 0x004dafc0 (slot 10): counts frames and flags every updatePeriod-th one, then forwards the
-// time step to the camera.
+// Counts frames and flags every updatePeriod-th one for an update, then ticks
+// the camera.
 int ProjectedShadow::Tick(float dt)
 {
     frameCounter++;
@@ -280,15 +264,14 @@ void ProjectedShadow::SetShadowStrength(int strength)
     }
 }
 
-// Grey level -> opaque 0xffvvvvvv colour.
+// Makes the shadow an opaque grey of `level`.
 void ProjectedShadow::SetShadowGrey(int level)
 {
     shadowColor = (((0xffffff00 | level) << 8 | level) << 8) | level;
 }
 
-// Inline normalisation with the shape of Math3D's Vec3Normalize (0x005087b0): the
-// components are loaded y, x, z, the squared length is z*z + (x*x + y*y), and a unit vector
-// is returned unchanged.  The constructor-built result goes through a stack temporary.
+// v / |v|; a unit vector comes back unchanged.
+//! codegen: Vec3Normalize written inline -> PROJECTEDSHADOW.md#shadownormalize
 static inline ShadowVec3 ShadowNormalize(const ShadowVec3& v)
 {
     float y = v.y, x = v.x, z = v.z;
@@ -299,10 +282,10 @@ static inline ShadowVec3 ShadowNormalize(const ShadowVec3& v)
     return ShadowConstVec3(v.x * inv, v.y * inv, v.z * inv);
 }
 
-// Mode 1 sets the normalised light direction and the position the camera looks
-// at, mode 3 only the direction; both record the mode and return 1.  Other modes return 0.
-// Retail keeps newMode in ebx for both `mode` stores, which comes from the single store
-// after the if/else chain (with a store per branch VC6 stores the constants 1 and 3).
+// Mode 1 sets the light's direction and position and moves the camera there;
+// mode 3 sets only the direction. Both record the mode and return 1; other
+// modes return 0.
+//! codegen: one mode store after the if/else chain -> PROJECTEDSHADOW.md#setlight
 int ProjectedShadow::SetLight(const ShadowVec3* pos, const ShadowVec3* dir, int newMode)
 {
     if (newMode == 1) {
@@ -318,9 +301,11 @@ int ProjectedShadow::SetLight(const ShadowVec3* pos, const ShadowVec3* dir, int 
     return 1;
 }
 
-// 0x004db000 (slot 12): per-frame update.  Recomputes the caster bounds, then on update frames
-// asks every receiver to prepare and report dirtiness; when any is dirty it renders the
-// shadow, finishes the receivers and presents.
+// The per-frame update. Fits the light to the casters; on update frames asks
+// each receiver in the light's view whether it needs the shadow, and when one
+// does, renders the casters, has every receiver build its shadow geometry,
+// tints the casters (only when the shadow updates every frame) and
+// downsamples the texture.
 int ProjectedShadow::PrepareGeometry()
 {
     ComputeBounds();
@@ -363,14 +348,15 @@ static inline void ShadowTransformCoord(ShadowVec3* r, ShadowVec3 v, const Shado
 static inline ShadowVec3 ShadowDifference(const ShadowVec3& a, const ShadowVec3& b) { return ShadowConstVec3(a.x - b.x, a.y - b.y, a.z - b.z); }
 static inline ShadowVec3 ShadowSum(const ShadowVec3& a, const ShadowVec3& b) { return ShadowConstVec3(a.x + b.x, a.y + b.y, a.z + b.z); }
 static inline ShadowVec3 ShadowScale(const ShadowVec3& a, float s) { return ShadowConstVec3(a.x * s, a.y * s, a.z * s); }
-// Out-of-line call views, declared only and bound to the retail copies: ShadowMatrixMultiply
-// 0x004a1860 with its hidden result pointer spelt out (ComputeBounds copies straight from the
-// returned pointer, so both modes share one tail), and the Vec3(float, float, float) COMDAT
-// constructor 0x00404e60 (thiscall, ret 0xc) that ComputeBounds calls instead of inlining.
+// The matrix product with its result pointer spelt out, and the vector
+// constructor ComputeBounds calls instead of expanding.
+//! codegen: these two declared out of line, as retail calls them -> PROJECTEDSHADOW.md#computebounds
 ShadowMatrix* ShadowMatrixMultiplyInto(ShadowMatrix* out, ShadowMatrix a, ShadowMatrix b);
 struct ShadowVec3Call : ShadowVec3 {
     ShadowVec3Call(float x_, float y_, float z_);
 };
+// *out = a * b, through a temporary.
+//! codegen: the product's buffer local to the helper -> PROJECTEDSHADOW.md#computebounds
 static inline void ShadowMatrixProduct(ShadowMatrix* out, const ShadowMatrix& a, const ShadowMatrix& b)
 {
     ShadowMatrix product;
@@ -378,11 +364,9 @@ static inline void ShadowMatrixProduct(ShadowMatrix* out, const ShadowMatrix& a,
 }
 static inline float AbsF(float v) { return v < 0.0f ? -v : v; }
 
-// The nine row products go into a 3x3 array (strong inference from retail's homes): retail
-// spills a[0][1]..a[2][2] to 0x68..0x84 in computation order, exactly a float[3][3] based at
-// 0x64 (overlaying the block-scoped projection), and never stores a[0][0], which stays on the
-// x87 stack.  Nine named float products are homed one by one and land in shuffled slots
-// (two of them in the homes of fov and sq).
+// The world-axis half extents of a box with half extents h in k's frame: each
+// is the sum of the absolute contributions of k's rows.
+//! codegen: the nine products in a float[3][3] -> PROJECTEDSHADOW.md#computebounds
 static inline void ShadowTransformExtents(ShadowVec3* out, ShadowVec3 h, const D3DIMSoultreeObject* k)
 {
     float a[3][3];
@@ -400,50 +384,14 @@ static inline void ShadowTransformExtents(ShadowVec3* out, ShadowVec3 h, const D
     out->z = AbsF(a[0][2]) + AbsF(a[1][2]) + AbsF(a[2][2]);
 }
 
-// 0x004db0d0 (2020 B): recomputes the light-space bounds of all casters and derives the shadow
-// camera set-up.  Each caster's local bounds (casterCenter, half extents ext) are carried through the
-// caster's world matrix at +0xf8 (extents by the sum of absolute row contributions, centre as a
-// row vector); the running min/max give this->center / this->halfExtents, and lensScale is the
-// length of halfExtents.  Mode 3 (directional) builds an orthographic matrix and looks along
-// -lightDir*1000; mode 1 (point light) derives lightDir from the centre, a field of view from
-// atan2(lensScale, distance) and normalises the direction.  The result, camera matrix times a
-// local scale/translate matrix, goes to lightMatrix (+0xd8).  Every exit returns 1 (retail's
-// shared epilogue sets eax = 1).  The extents and centre are transformed through out-pointer
-// helpers with by-value inputs, centre/halfExtents, the mode-3 eye and the mode-1 direction are
-// built through by-value temporaries, and the mode-1 normalisation is written out with the
-// out-of-line constructor.  Mode 1 sets the projection diagonal with one chained assignment:
-// retail stores m[1][1] first (fst) and m[0][0] second (fstp), which two statements reverse.
-// Not exact (227/2020 strict, 1984 B, 556 of 560 instructions aligned, frame 0xa8 against
-// 0xc0; 131 of 189 frame accesses at retail's offsets, 24 before the product array):
-// - Retail's frame has ONE 64-byte slot (0x64): the identity result, projection and the product's
-//   result all live there, because VC6 overlays temporaries and block-scoped locals whose
-//   lifetimes only touch.  A function-scope `ShadowMatrix product` is live everywhere and cost
-//   64 bytes (0xf4/0x100); with the product buffer local to an inline helper (or to a block
-//   around the call, same bytes) both modes share the tail.  The by-value
-//   `lightMatrix = ShadowMatrixMultiply(..)` copies the result twice (temporary, then the
-//   member; 2055 B); passing &projection as the result keeps a second 64-byte identity
-//   temporary (2021 B).
-// - Retail copies the GetBounds extents into three float slots before the products; a
-//   constructor temporary (`ShadowConstVec3(ext.x, ext.y, ext.z)`, or ShadowScale(ext, 1.0f),
-//   same code) as the by-value argument keeps that copy.  VC6 propagates every other spelling
-//   (float locals or parameters, a const reference, `ShadowVec3 h = ext`, field-wise or brace
-//   initialised copies, a float h[3] array, a pointer to ext).
-// Remaining gap, displacements only (confirmed by tools/frame_layout.py and an aligned slot
-// map).  Retail from esp: temporary T1 0 (lo, the scale temporaries), fov 0xc, temporary T2
-// 0x10 (the sum and *1000 temporaries, the Vec3 constructor temporary at 0x10), casterCenter
-// 0x1c, boundsMin 0x28, boundsMax 0x34, ext 0x40, the by-value centre copy 0x4c, hi 0x58,
-// projection 0x64 (products overlaid), the mode-3 eye 0xa4, sq 0xb0, a 12-byte region at 0xb4
-// of which only the first word is used.  The extent copy is split by field across three
-// regions: x at 0xb4 (+0), y at 0xa8 (eye +4), z at 0x18 (T2 +8).  Here the copy is one
-// contiguous temporary at 0x58, hi shares T2, the eye shares the centre copy's 0x4c, sq is at
-// 0xa4, boundsMin/boundsMax are swapped and the Vec3 constructor temporary is in T1, so the
-// frame is 24 bytes short.  Forms that leave the layout unchanged: lo/hi/casterCenter/ext/fov/
-// unitDir/projection at function scope (eye at function scope gets its own slot at the top but
-// moves the copy, not hi), lo/hi written field by field or assigned after declaration, min/max
-// helpers by value or pointer, the centre transform through a named copy or a const reference,
-// the eye through a named *1000 vector, the mode-1 normalisation as an inline returning by
-// value or in place (those change the instructions), and the products written in the loop
-// body.  The other differing instruction is the load of `camera` for LookAt, one store late.
+// Fits the light to the casters. Each caster's box is carried through its
+// world matrix, and the box around them all gives center, halfExtents and
+// lensScale, the radius of the sphere around it. A directional light (mode 3)
+// then looks at the centre from 1000 units back along lightDir through an
+// orthographic projection that fits the sphere to the texture; a point light
+// (mode 1) looks at it from its position with a field of view just wide
+// enough for the sphere. lightMatrix takes world points to texels. Returns 1.
+//! nonmatching -> PROJECTEDSHADOW.md#computebounds
 int ProjectedShadow::ComputeBounds()
 {
     if (!casters)
@@ -507,18 +455,6 @@ int ProjectedShadow::ComputeBounds()
     return 1;
 }
 
-// 0x004db8c0 (1074 B): renders the casters into the 16-bit height texture.  Locks the texture,
-// clears the previous dirty rectangle to colorKeyLow, resets the rectangle to "empty" and the
-// depth to FLT_MAX, then for every part of every caster transforms its vertices into
-// vertexBuffer (ortho for mode 3, projective otherwise), culls back-facing triangles by the
-// signed screen area, requires all three projected points to lie inside (1, size-1), grows
-// clipRect and minDepth, and rasterises the triangle with the height word shadowPixel.
-// Not exact (strict 159/1136): the 16-bit clear goes through FillShortsUnrolled (retail's 15-entry jump table) and
-// the size matches; the vertex helpers are inlined differently.  Retail 0x004dbb5c and
-// 0x004dbb8b are the inline-asm fistp helper (FloatToIntFistp.h), which
-// also gives the function its ebp frame.
-// s15 reference diff: the missing immediates
-// (0xb980004d ...) are the jump table after the ret at 0x004dbcf1 read as code (false positive).
 // Fills count shorts at p with value: one short to reach dword alignment, then dword pairs
 // (pair = value in both halves) unrolled 16 per pass with a Duff's device, then the last
 // odd short.
@@ -564,6 +500,12 @@ static inline void FillShortsUnrolled(short* p, int count, short value, unsigned
     }
 }
 
+// Draws the casters into the shadow texture as the light sees them. Clears
+// the area the last update drew to colorKeyLow, then projects every part of
+// every caster into vertexBuffer and fills each triangle that faces the light
+// and lies inside the texture's border with shadowPixel, growing clipRect
+// around it and keeping the nearest depth in minDepth.
+//! nonmatching -> PROJECTEDSHADOW.md#rendershadow
 void ProjectedShadow::RenderShadow()
 {
     int vertexBase = 0;
@@ -641,19 +583,12 @@ void ProjectedShadow::RenderShadow()
     texture->UnlockSurface(0);
 }
 
-// 0x004dbd30 (1218 B plus three 15-entry jump tables): after rendering, halves the dirty
-// rectangle and box-filters the 2x2 height blocks of the locked texture into it.  For
-// formatA == 9 the four-sample sum is matched against the exact sums of colorKeyLow /
-// shadowPixel combinations and mapped to a blended 4-bit-per-channel value (n*0x111 - ...),
-// otherwise the average (sum >> 2) is stored; retail has one row loop per case.  Each row's
-// tail and the rows the halved rectangle no longer covers are cleared to colorKeyLow with
-// the Duff's-device fill (its three expansions are the three jump tables).
-// Near miss: block structure, the fill expansions and the counted inner loops match; left:
-// register assignment of the clip fields and of the format-9 constants (retail computes the
-// nibble masks with byte operations on the low byte of shadowPixel).
-// s15 reference diff (masked match): its missing immediates lie in the three jump tables after
-// the ret at 0x004dc1f1, read as code (false positive).
-// Not exact (strict 282/1432).
+// Halves the shadow texture: box-filters each 2x2 block of the area the
+// casters cover to one texel at half its coordinates, and clears the rest of
+// the old area to colorKeyLow. When the shadow multiplies the screen
+// (formatA 9), the number of shadowed texels in a block picks one of five
+// grey levels; otherwise the block's texels are averaged.
+//! nonmatching -> PROJECTEDSHADOW.md#present
 void ProjectedShadow::Present()
 {
     if (surfaceFormat == 0x613)
@@ -739,22 +674,10 @@ void ProjectedShadow::Present()
     texture->UnlockSurface(0);
 }
 
-// 0x004dc2b0 (352 B): paints shadowColor into the colour word (+0x10 of 0x20-byte vertices) of
-// every caster vertex whose projected position lands on a height-map cell equal to colorKeyLow.
-// Retail 0x004dc351 and 0x004dc36c are the inline-asm fistp helper of FloatToIntFistp.h
-// (docs/INLINE_ASM_FLOATTOINT.md), which also gives the function its ebp frame.
-// Not exact (350/352): the two element loads take base and index in the other order
-// (fld [edx+eax] for retail's fld [eax+edx], buffer base first in retail). These stay at 350:
-// [i + totalVertices], (vertexBuffer + totalVertices)[i], a named index, a float* subscript,
-// (&element)->x, a split `totalVertices = 0;` clear, `c` or `i` at function scope, x/y
-// declared apart or outside the loop (348), count declared before vertices.
-// Probe (2026-11-29): a test the optimiser folds late gives 352/352 at any of several places
-// (`int ok = 1; if (!ok) return;` at the top, after the useLighting `continue`, after GetPart
-// or at the loop top; `if (totalVertices != 0) return;` after the clear), so the order is the
-// known-value-test effect. No wording a programmer would plausibly have written was found:
-// a plain `int ok = 1;`, `if (casterCount <= 0) return;`, the inside-flag spellings and
-// `int i = 0; if (i < count) for ...` stay at 350; null tests of casters or vertexBuffer and
-// a count guard around the loop lose 24-114. Kept as a near miss.
+// Shades the casters themselves: every vertex of a lit caster that lands on a
+// texel the casters left clear, which puts it on their side away from the
+// light, takes the shadow colour.
+//! nonmatching -> PROJECTEDSHADOW.md#tintcastervertices
 void ProjectedShadow::TintCasterVertices()
 {
     int totalVertices = 0;
@@ -780,15 +703,15 @@ void ProjectedShadow::TintCasterVertices()
     }
 }
 
-// 0x004dc4c0 (slot 23, folded with Terrain's slot 22 and StatsOverlay's slot 23).
+// The shadow takes no key presses.
 int ProjectedShadow::OnControlPress(ControlEvent*, InputButtonState*)
 {
     return 0;
 }
 
-// 0x004dc410 (slot 13): after a dirty update, uploads the union of the previous and current
-// dirty rectangles (previous 0x78..0x84, current clipRect) to the texture, then makes the
-// current one the previous one.
+// After an update that rendered the shadow, uploads to the texture the area
+// drawn last time together with the area drawn this time, then remembers this
+// time's area.
 int ProjectedShadow::RenderPre3D()
 {
     if (updateThisFrame && dirtyFlags) {
