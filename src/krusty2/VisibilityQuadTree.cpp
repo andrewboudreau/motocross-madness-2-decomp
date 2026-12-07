@@ -1,4 +1,8 @@
-// VisibilityQuadTree.cpp -- reconstruction of D:\aardvark\VC\krusty2\VisibilityQuadTree.cpp.
+// VisibilityQuadTree.cpp
+//
+// The scene's object tree and its visibility walk, the debug drawing and keys
+// that go with it, and the clipper's frustum tests and projections.
+
 #include "TrackGameGlobal.h"
 #include "TrackGame.h"
 #include "ControlInterface.h"
@@ -6,16 +10,19 @@
 #include "PCCamera.h"
 #include "D3DConstants.h"
 
-// The unit's file statics, in .CRT$XCU order (entries 340-347): an empty
-// static (0x0052d2c0), the frozen camera (0x0052d2e0) and the query timer
-// (0x0052d320), then Math3D.h's four vectors (0x0052fdc0..) and a second
-// empty static (0x0052f080). The empty statics' addresses never appear in the
-// code, so their types are unknown; an empty user constructor reproduces them.
+// The unit's file statics, in the order of their initializers: an empty
+// static, the frozen camera and the query timer, then Math3D.h's four vectors
+// and a second empty static. Nothing reads the empty statics, so their types
+// are unknown.
+//! codegen: an empty user constructor gives each empty static its initializers -> VISIBILITYQUADTREE.md#the-file-statics
 struct UnknownVisibilityStatic {
     UnknownVisibilityStatic() {}
 };
 static UnknownVisibilityStatic s_visibilityUnknownStatic0;
+// The camera F11 freezes: OnControlPress copies the whole current camera over
+// it.
 PCCamera g_frozenCamera(1);
+// Fed the query times; the debug overlay shows their peak.
 PeakHold g_visibilityTickStat(5000);
 
 #include "Math3D.h"
@@ -23,28 +30,23 @@ PeakHold g_visibilityTickStat(5000);
 #include "InputModifier.h"
 #include "DIKeyCodes.h"
 
-// 0x00575a98 (initialized .data) holds 0x0068acd4, the address of a .bss
-// object no method reads fields from (docs/CLIPPER_GLOBAL_CONNECTIONS.md).
-// Best guess: that object is the second empty static (its CRT initializer
-// 0x0052f080 is a bare return), a VisibilityClipper. The class has no
-// constructor, so this definition does not reproduce that initializer.
+// The clipper every visibility test goes through. No method reads the
+// object, so its type is a best guess.
 static VisibilityClipper s_visibilityClipperObject;
 VisibilityClipper* g_visibilityClipper = &s_visibilityClipperObject;
 
-// Installed for CollisionObject broad-phase queries; g_pQuadTree is the
-// separate active traversal context at 0x00689b78. Names are provisional.
+// The tree of collision objects, for the broad-phase queries; the constructor
+// installs it. g_pQuadTree is the separate context of the walk in progress.
 QuadTree* g_collisionQuadTree;
 
 // The debug box strip DrawBox emits (VisibilityQuadTree.h); the constructor
 // resets each vertex's colour to 0x2000ffff.
 VisibilityBoxVertex g_visibilityBoxVertices[16];
 
-// Debug toggles and the frozen camera snapshot (slot 23).  Names tier 3.
-extern int g_visibilityDebugDraw;          // 0x0068ab9c toggled by key 0x44 in slot 23; gates slot 14
-extern int g_visibilityFreeze;             // 0x0068aba0 toggled by key 0x57 in slot 23; selects g_frozenCamera in slot 12
-// g_frozenCamera (0x0068a968): the 0x220-byte copy of the camera record (defined above).
-extern int g_visibilityQueryTicks;         // 0x0068ab88 clock delta around Query in slot 12
-// g_visibilityTickStat (0x0068ab90): accumulator fed with the query ticks (defined above).
+// The debug toggles and the query time.
+extern int g_visibilityDebugDraw;          // F10: Render3D draws the visible nodes' boxes
+extern int g_visibilityFreeze;             // F11: PrepareGeometry queries through g_frozenCamera
+extern int g_visibilityQueryTicks;         // the clock ticks the last query took
 
 unsigned int ReadClock();
 
@@ -74,7 +76,6 @@ GameObject* VisibilityQuadTree::Setup(int parentArg, float x0, float z0, float x
     return this;
 }
 
-// 0x0052d4b0
 QuadTreeNode* VisibilityQuadTree::CreateNode()
 {
     return new(__FILE__, 0x4f) VisibilityQuadTreeNode;
@@ -211,7 +212,7 @@ void VisibilityQuadTreeNode::DrawBox(RenderTarget* renderer, const float* center
     renderer->DrawPrimitive(D3DPT_LINESTRIP, D3DFVF_LVERTEX, (int)strip, 16, 0);
 }
 
-// 0x0052e3b0
+// With the debug toggle on, draws the boxes of the nodes the camera sees.
 int VisibilityQuadTree::Render3D()
 {
     if (!g_visibilityDebugDraw)
@@ -290,7 +291,8 @@ void VisibilityQuadTreeNode::DebugDraw(int x, int z, int nodeX, int nodeZ, int s
     }
 }
 
-// 0x0052eec0
+// F10 toggles the box drawing; F11 freezes the camera the query uses, or
+// frees it.
 int VisibilityQuadTree::OnControlPress(ControlEvent* a, InputButtonState* b)
 {
     if (TestInputEvent(DIK_F10, 0, a, kModifierDebug)) {
@@ -306,7 +308,8 @@ int VisibilityQuadTree::OnControlPress(ControlEvent* a, InputButtonState* b)
     return 0;
 }
 
-// 0x0052ef50
+// Runs the frame's query from the camera, or the frozen one, and shows the
+// tree's memory and the query's time on the debug overlay.
 int VisibilityQuadTree::PrepareGeometry()
 {
     unsigned int start = ReadClock();
@@ -332,25 +335,24 @@ int VisibilityQuadTree::PrepareGeometry()
     return 1;
 }
 
-// 0x0052f050
+// Ends the frame's query.
 int VisibilityQuadTree::RenderPost3D()
 {
     EndQuery();
     return 1;
 }
 
-// 0x0052f080 / 0x0052f090: the second empty file static (see the top).
+// The second empty file static (see the first).
 static UnknownVisibilityStatic s_visibilityUnknownStatic1;
 
 // ==============================================================================================
-// VisibilityClipper (the object at 0x00575a98; see VisibilityQuadTree.h).  None of these
-// reads `this`.  Names are tier 3; the arithmetic is decoded.
+// VisibilityClipper: the frustum tests and projections. None of them reads
+// the object.
 // ==============================================================================================
 
-// 0x0052f0a0 (ret 0x10).  Rotates `count` vectors by the upper 3x3 of the matrix (row-vector
-// convention: x' = x*m[0][0] + y*m[1][0] + z*m[2][0]); the translation row is not applied.
-// Accumulating `t += ...` statements keep retail's x, z, y term order; a single sum expression
-// is re-ordered by VC6 (the term order of a + b + c does not follow the source).
+// Rotates `count` vectors by the upper 3x3 of the matrix (row vectors:
+// x' = x*m[0][0] + y*m[1][0] + z*m[2][0]); the translation row is not applied.
+//! codegen: each sum accumulated term by term -> VISIBILITYQUADTREE.md#visibilityclippertransformvectors
 void VisibilityClipper::TransformVectors(const VisibilityBoxVec* src, VisibilityBoxVec* dst,
                                          const VisibilityMatrix* m, int count)
 {
@@ -371,8 +373,8 @@ void VisibilityClipper::TransformVectors(const VisibilityBoxVec* src, Visibility
     }
 }
 
-// 0x0052f140 (ret 0xc).  Compares a dot product against a threshold derived from the
-// camera record's float at +0x16c (10.0f at 0x00550780 and 0.00461538f at 0x00558e14).
+// Compares a dot product with a threshold from the camera's field of view:
+// returns 0 when a.b > (fieldOfView - 10) * 0.00461538.
 int VisibilityClipper::TestDot(const Camera* camera, const VisibilityBoxVec* a,
                                const VisibilityBoxVec* b)
 {
@@ -384,13 +386,9 @@ int VisibilityClipper::TestDot(const Camera* camera, const VisibilityBoxVec* a,
     return 1;
 }
 
-// 0x0052f190 (ret 0x18).  ProjectPoint over `count` vertices (0x20-byte records): the
-// viewport-scaled projections go to `out`, the outcodes to `codes` when it is given.
-// The x87 operand order of the twelve products follows the age of their leaves
-// (docs/VC6_OPERAND_ORDER.md): `p`, a local copy of the vertex cursor, makes the vertex
-// components newer than the matrix parameter's elements; the parenthesised x sum and the
-// second matrix name used by the row-0 terms of y and z give retail's order in every
-// product.
+// Projects `count` vertices as ProjectPoint does: the viewport-scaled
+// projections go to `out`, the outcodes to `codes` when it is given.
+//! codegen: the vertex cursor copied, the x sum parenthesised, a second matrix name -> VISIBILITYQUADTREE.md#visibilityclipperprojectvertices
 void VisibilityClipper::ProjectVertices(const Camera* camera, const VisibilityMatrix* m,
                                         int count, const VisibilityVertex* v,
                                         VisibilityBoxVec* out, int* codes)
@@ -437,10 +435,10 @@ void VisibilityClipper::ProjectVertices(const Camera* camera, const VisibilityMa
     }
 }
 
-// 0x0052f340 (ret 0x14).  Projects a point with the matrix, writes the outcode (x: 1 / 2 for
-// x' < 0 / x' > w, y: 4 / 8, z: 0x10 / 0x20) and, when `screen` is given, the coordinates
-// scaled by the camera's viewport size (converted as unsigned values).  Returns 1 when the
-// point is inside.
+// Projects a point with the matrix, writes the outcode (x: 1 / 2 for x' < 0 /
+// x' > w, y: 4 / 8, z: 0x10 / 0x20) and, when `screen` is given, the
+// coordinates scaled by the camera's viewport size (converted as unsigned
+// values). Returns 1 when the point is inside.
 int VisibilityClipper::ProjectPoint(const Camera* camera, const VisibilityMatrix* m,
                                     const VisibilityBoxVec* p, VisibilityBoxVec* screen,
                                     unsigned int* outCode)
@@ -486,8 +484,8 @@ int VisibilityClipper::ProjectPoint(const Camera* camera, const VisibilityMatrix
     return code == 0;
 }
 
-// 0x0052f4d0 (ret 0x18).  Gathers four points by index (12-byte stride) into a 4-point
-// polygon and culls it with CullPolygon.
+// Gathers four of the points by index into a quadrilateral and culls it with
+// CullPolygon.
 int VisibilityClipper::CullQuad(const Camera* camera, const VisibilityBoxVec* points,
                                 int i0, int i1, int i2, int i3)
 {
@@ -507,43 +505,9 @@ int VisibilityClipper::CullQuad(const Camera* camera, const VisibilityBoxVec* po
     return CullPolygon(camera, quad, 4);
 }
 
-// ---- 0x0052f570 VisibilityClipper::TestBox ----
-// Not exact (strict 1000/1358, aligned 388/464; 1353 bytes compiled).  Retail rounds the
-// screen rectangle with its inline-asm fistp helper
-// (current rounding mode, round-to-nearest-even; 0x0052f92a .. 0x0052fa17;
-// FloatToIntFistp.h, docs/INLINE_ASM_FLOATTOINT.md), which also gives the body its ebp
-// frame.  A box corner near or behind the eye plane (small or negative w) projects outside
-// int, or to an infinity or NaN when w is 0, where the 32-bit store gives 0x80000000.
-// Compared with retail instruction by instruction: the outcodes, the trivial accepts, the
-// shared-bit reject, the projection, the clamp and the viewport offset agree.  With the split
-// arrays and the parenthesised x scale 0 of 6000 runs of tools/emu_cases/visibility_testbox.py
-// differ under 53- and 24-bit precision.  Griddraw.cpp and D3DIMSoultreeShadow.cpp call this
-// body directly, as retail has a single function.
-// Shape: the corner outcode written out in the loop on s_boxCorners[i] (an inline taking floats
-// by value copies w and x to temporaries; one taking the point keeps a corner pointer at .w,
-// retail indexes from .y), one `code` shared by the centre and corner tests (retail's frame
-// 0x68 and the zero in esi), and the camera's viewport size read per use with the clamp written
-// back into screenRect before the origin offset.  Reading the height per use lets VC6
-// reassociate the corner y scale to (h * inverse) * y, which differs under 24-bit precision
-// (86 of 1000 runs); the parenthesised (h * y) * inverse keeps retail's order.
-// What remains is in the screen-rectangle loop and the clamp. Retail steps a pointer at
-// s_boxCorners[i].x with a signed compare against 0x0068acc8. It copies each corner value into
-// the helper's argument through the FPU (fld; fstp), reusing the dead matrix and extent
-// argument slots. It compares as `r >= viewport` with the viewport size as the default, and
-// orders the px/py frame arrays the other way. Forms tried on 2026-11-29 (none kept):
-// - s_boxCorners[i] indexed directly in that loop: retail's .x base and signed compare;
-//   strict 999, aligned 440/464.
-// - The same, with the clamps written `viewport < r ? viewport : r`: aligned 444/464, but
-//   strict 998 (the code is 1 byte short, so the bytes after it shift). Still left: the four
-//   integer-move argument copies, the cmp operand order and the px/py frame-slot swap.
-// - A `for (corner = ...; corner < &s_boxCorners[8]; corner++)` loop: strict 1107/1361, but
-//   only by position. It compares with an unsigned jb, while retail's signed jl shows an int
-//   index, and it is 3 bytes longer.
-// - Locals for the projected x/y; an inline range-extend helper by value or reference; locals
-//   for the clamped edges. All of these are worse (strict 586 to 984).
-// The eight clip-space box corners (0x0068abc8, 8 x 0x20 bytes). TestBox
-// writes them and then turns the first two floats of each into screen
-// coordinates in place. Only TestBox touches them.
+// The eight clip-space box corners. TestBox writes them and then turns the
+// first two floats of each into screen coordinates in place; nothing else
+// touches them.
 static VisibilityClipPoint s_boxCorners[8];
 
 
@@ -554,6 +518,7 @@ static VisibilityClipPoint s_boxCorners[8];
 // accepts at once. Otherwise `screenRect` receives the clamped screen
 // bounds {left, top, right, bottom} and `cornersInside` the number of
 // corners inside the frustum. The last argument is unused.
+//! nonmatching -> VISIBILITYQUADTREE.md#visibilityclippertestbox
 int VisibilityClipper::TestBox(Camera* camera, const float* matrix, const float* center,
                                const float* extent, int* screenRect, int* cornersInside, int* unused) {
     const float* m = matrix;
@@ -561,8 +526,7 @@ int VisibilityClipper::TestBox(Camera* camera, const float* matrix, const float*
     int inside = 0;
     int i;
     if (!screenRect && !cornersInside) {
-        // Trivial accept when the centre is inside. Retail sums each row z term
-        // first and tests x, then y, then z on the unrounded sums.
+        // Trivial accept when the centre is inside.
         float w = m[11] * center[2] + m[3] * center[0] + m[7] * center[1] + m[15];
         float x = m[8] * center[2] + m[4] * center[1] + m[0] * center[0] + m[12];
         if (x < 0.0)
@@ -583,11 +547,9 @@ int VisibilityClipper::TestBox(Camera* camera, const float* matrix, const float*
             return 1;
     }
 
-    // Per-axis products of the low/high box faces with the matrix rows
-    // (pxK[low/high] for column K), in retail's straight-line order.
-    // Separate arrays rather than px[4][2]: with one array VC6 reassociates
-    // the corner sums as x+z+y, which rounds differently from retail's
-    // x+y+z under 24-bit precision (tools/emu_cases/visibility_testbox.py).
+    // Per-axis products of the low and high box faces with the matrix rows
+    // (pxK[low/high] for column K). Separate arrays, not one: one array adds
+    // the corner sums up in another order, which rounds differently.
     float lowX = center[0] - extent[0];
     float lowY = center[1] - extent[1];
     float lowZ = center[2] - extent[2];
@@ -628,7 +590,7 @@ int VisibilityClipper::TestBox(Camera* camera, const float* matrix, const float*
         int b = (i >> 1) & 1;
         int c = i >> 2;
         // Outcode against 0 <= x, y, z <= w: x 1/2, y 4/8, z 0x10/0x20 (below /
-        // above), y first, compared with the double 0.0 at 0x005507e8.
+        // above), y first.
         code = 0;
         s_boxCorners[i].w = px3[a] + py3[b] + pz3[c] + m[15];
         s_boxCorners[i].x = px0[a] + py0[b] + pz0[c] + m[12];
@@ -687,8 +649,7 @@ int VisibilityClipper::TestBox(Camera* camera, const float* matrix, const float*
             else if ((float)screenRect[3] < corner->y)
                 FloatToIntFistp(corner->y, &screenRect[3]);
         }
-        // Clamp to the viewport (signed compares, as retail) and offset by
-        // its origin.
+        // Clamp to the viewport (signed compares) and offset by its origin.
         screenRect[0] = screenRect[0] > 0 ? screenRect[0] : 0;
         screenRect[2] = screenRect[2] < (int)camera->viewport[2] ? screenRect[2] : (int)camera->viewport[2];
         screenRect[1] = screenRect[1] > 0 ? screenRect[1] : 0;
@@ -703,10 +664,11 @@ int VisibilityClipper::TestBox(Camera* camera, const float* matrix, const float*
     return 1;
 }
 
-// 0x0052fac0 (ret 0xc).  View-space polygon cull.  Returns 0 when every point has z below the
-// camera's +0x1bc, or when the points' outcodes (|y| against z * +0x1b8, |x| against z) share
-// a bit, i.e. the polygon is entirely outside one frustum side; the second test is skipped
-// when the camera's +0x16c (a field of view in degrees, compared with 90.0) is above 90.
+// View-space polygon cull. Returns 0 when every point lies nearer than the
+// camera's near plane, or when the points' outcodes (|y| against z times the
+// height-to-width ratio, |x| against z) share a bit, so the polygon is
+// entirely outside one side of the frustum; the second test is skipped when
+// the field of view is above 90 degrees.
 int VisibilityClipper::CullPolygon(const Camera* camera, VisibilityCullPoint* points,
                                    int count)
 {
@@ -743,13 +705,12 @@ int VisibilityClipper::CullPolygon(const Camera* camera, VisibilityCullPoint* po
     return 1;
 }
 
-// 0x0052fbb0 (ret 0x14).  Sphere against the view frustum.  The camera supplies the depth
-// axis (+0xb4/+0xc4/+0xd4/+0xe4, the view matrix's z column), the near/far limits (+0x1bc /
-// +0x1c0) and the side-plane scale (`side`: column 0 of screenMatrix[1]); `m` gives x', y' and w.  Returns 0
-// when the sphere is outside; `fullyInside`, when given, receives 1 only if the sphere crosses
-// no plane.  `side` is taken before the depth is computed: VC6 homes `depth` and `nearDepth`
-// in the dead camera/center argument slots in the order of the arguments' first use, and the
-// address of the side-plane column is the camera's first use (docs/VC6_FRAME_LAYOUT.md).
+// Sphere against the view frustum. The camera supplies the depth axis (the
+// view matrix's z column), the near and far planes and the side-plane scale
+// (`side`: column 0 of screenMatrix[1]); `m` gives x', y' and w. Returns 0
+// when the sphere is outside; `fullyInside`, when given, receives 1 only if
+// the sphere crosses no plane.
+//! codegen: side taken before the depth is computed -> VISIBILITYQUADTREE.md#visibilityclippersphereinfrustum
 int VisibilityClipper::SphereInFrustum(const Camera* camera, const VisibilityMatrix* m,
                                        const VisibilityBoxVec* center, float radius,
                                        int* fullyInside)

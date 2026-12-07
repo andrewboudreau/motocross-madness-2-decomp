@@ -436,8 +436,9 @@ sequence; no other hand-written asm was found in these bodies):
   0x004a77f1..0x004a7815 (four).
 - VisibilityClipper::TestBox (strict 1000/1358): in the screen-rectangle loop
   retail copies each corner value into the helper's argument through the FPU
-  (`fld; fstp`) where VC6 gives an integer move. The status comment in
-  `VisibilityQuadTree.cpp` lists the forms tried.
+  (`fld; fstp`) where VC6 gives an integer move.
+  [VISIBILITYQUADTREE.md](VISIBILITYQUADTREE.md#visibilityclippertestbox)
+  lists the forms tried.
 
 **Where `Terrain.cpp` includes the helper (open).** `PrepareGeometry` and
 `QueryGround` use the helper. The include sits after `Render3D` and
