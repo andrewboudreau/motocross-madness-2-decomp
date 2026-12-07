@@ -39,6 +39,12 @@ the three under these names, through local declarations.
 
 - The type ids are `unsigned char`. Retail sets the sentinel with
   `mov bl, 0xff`. A signed `char` -1 gives `or bl, 0xff`.
+- Retail compares an object's type id with the cached one byte for byte
+  (`cmp cl, dl` at `0x004b09e7`). QuadTreeObject's `objectTypeId` is a
+  `char`, so the two compares cast it to `unsigned char`, as BikeAI's
+  QuerySegmentObstacles does; compared as a `char` it is widened first (16
+  bytes longer). The ignore list is CollisionObject.h's `int`, read as the
+  object pointers it holds.
 - The query loop is a `for` over `NextObject()`. A `do`/`while` behind an
   `if` inverts the loop exit and moves the epilogues.
 - In `0x004b0ac0` the size term is written out twice

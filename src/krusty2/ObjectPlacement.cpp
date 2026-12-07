@@ -8,9 +8,8 @@
 #include "core/DebugAlloc.h"
 #include "Terrain.h"   // Terrain::QueryGround
 
-// The placement area queries in PlacementQueries.cpp, which has no header (it
-// declares its own partial CollisionObject view).  CollisionVec3 is three floats,
-// as Vec3.
+// The placement area queries in PlacementQueries.cpp, which has no header.
+// CollisionVec3 is three floats, as Vec3.
 int PlacementSphereBlocked(CollisionVec3* point, float radius, CollisionObject* self, int ownerA,
                            int ownerB, int testObjects, int testVegetation);
 int PointInPlacementSquare(const CollisionVec3* point, float x, float z, float size, float scale,

@@ -125,7 +125,7 @@
     "src/krusty2/PhysicsBody.h": {"placeholder-name": 6},
     "src/krusty2/PhysicsRigidBody.cpp": {"placeholder-name": 5},
     "src/krusty2/Pixtrans.cpp": {"placeholder-name": 7},
-    "src/krusty2/PlacementQueries.cpp": {"placeholder-name": 4, "reinterpret-cast": 4},
+    "src/krusty2/PlacementQueries.cpp": {"placeholder-name": 1, "reinterpret-cast": 4},
     "src/krusty2/ProCircuit.cpp": {"placeholder-name": 18},
     "src/krusty2/ProCircuitProcs.cpp": {"placeholder-name": 4, "reinterpret-cast": 5},
     "src/krusty2/ProjectedShadow.cpp": {"placeholder-name": 1, "reinterpret-cast": 3},

@@ -10,22 +10,7 @@
 
 #include "TypeRegistry.h"                                    // g_TypeRegistry
 
-#include "CollisionTypes.h"
-
-// The members of CollisionObject (krusty2 CollisionObject.h) read
-// here. A quadtree entry is the CollisionObject itself (its QuadTreeObject
-// comes first).
-class CollisionObject {
-public:
-    char field_0x00[8];
-    unsigned char objectTypeId;       // QuadTreeObject type id
-    char field_0x09[0x64 - 0x09];
-    int ownerType;
-    char field_0x68[0x74 - 0x68];
-    int ignoreListMode;               // 0: the list includes, else it excludes
-    CollisionObject** ignoreList;
-    int ignoreCount;
-};
+#include "CollisionObject.h"
 
 // From CollisionObject.cpp: whether the sphere touches the object.
 int SphereTouchesObject(const CollisionVec3* center, float radius, float radiusSq, CollisionObject* object);
@@ -58,7 +43,7 @@ int PlacementSphereBlocked(CollisionVec3* point, float radius, CollisionObject* 
             point->y += radius * 0.5f;
             for (CollisionObject* object = (CollisionObject*)g_collisionQuadTree->NextObject(); object;
                  object = (CollisionObject*)g_collisionQuadTree->NextObject()) {
-                if (testObjects && object->objectTypeId == s_collisionObjectTypeId) {
+                if (testObjects && (unsigned char)object->objectTypeId == s_collisionObjectTypeId) {
                     if (object != self && object->ownerType != ownerA && object->ownerType != ownerB) {
                         int test = 1;
                         if (object->ignoreCount && self) {
@@ -66,14 +51,14 @@ int PlacementSphereBlocked(CollisionVec3* point, float radius, CollisionObject* 
                             if (object->ignoreListMode == 0) {
                                 test = 0;
                                 for (i = 0; i < object->ignoreCount; i++) {
-                                    if (object->ignoreList[i] == self) {
+                                    if (((CollisionObject**)object->ignoreList)[i] == self) {
                                         test = 1;
                                         break;
                                     }
                                 }
                             } else {
                                 for (i = 0; i < object->ignoreCount; i++) {
-                                    if (object->ignoreList[i] == self) {
+                                    if (((CollisionObject**)object->ignoreList)[i] == self) {
                                         test = 0;
                                         break;
                                     }
@@ -85,7 +70,7 @@ int PlacementSphereBlocked(CollisionVec3* point, float radius, CollisionObject* 
                             return testObjects;
                         }
                     }
-                } else if (testVegetation && object->objectTypeId == s_vegetationTypeId) {
+                } else if (testVegetation && (unsigned char)object->objectTypeId == s_vegetationTypeId) {
                     g_collisionQuadTree->EndQuery();
                     return testVegetation;
                 }
