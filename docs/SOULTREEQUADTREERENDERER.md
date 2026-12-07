@@ -42,16 +42,15 @@ exact; the physics runner checks them
 
 ## Header
 
-The unit reads the scene nodes through SoultreeObject.h. RTTI
-`.?AVSoultreeObject@@` has the direct bases QuadTreeObject (+0) and
-GameObject (+12), as SoultreeObject.h declares them (tier 1), so
-`dynamic_cast` compiles to retail's `__RTDynamicCast` call and references the
-type descriptors `.?AVSoultreeObject@@` (`0x00568950`) and
-`.?AVD3DIMSoultreeObject@@` (`0x00568970`). `D3DIMSoultreeObject` derives
-from `SoultreeObject` with plain inheritance; the .cpp keeps a view of it with
-the members it reads. The view stays in the .cpp so that
-SoultreeQuadTreeRenderer.h can share a unit with the canonical
-D3DIMSoulTree.h and GameObjectIterator.h (QuarryStuntEvent.cpp includes it).
+The unit reads the scene nodes through D3DIMSoulTree.h, which includes
+SoultreeObject.h. RTTI `.?AVSoultreeObject@@` has the direct bases
+QuadTreeObject (+0) and GameObject (+12), and `.?AVD3DIMSoultreeObject@@`
+derives from it with plain inheritance, as the two headers declare them
+(tier 1). `dynamic_cast` compiles to retail's `__RTDynamicCast` call and
+references the type descriptors `.?AVSoultreeObject@@` (`0x00568950`) and
+`.?AVD3DIMSoultreeObject@@` (`0x00568970`). SoultreeQuadTreeRenderer.h
+declares only the renderer, so QuarryStuntEvent.cpp includes it beside
+D3DIMSoulTree.h and GameObjectIterator.h.
 
 The members the renderer reads: `hidden` (+0x14c), `subtreeDirty` (+0x18c),
 `drawsItself` (+0x190, tier 3), `inQuadtree` and `quadtreeCell`;

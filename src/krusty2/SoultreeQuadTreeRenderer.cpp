@@ -7,20 +7,8 @@
 #include "ControlInterface.h"
 #include "SoultreeQuadTreeRenderer.h"
 
-#include "SoultreeObject.h"
-
-struct Vector3;
-
-// D3DIMSoultreeObject as the renderer sees it.
-class D3DIMSoultreeObject : public SoultreeObject {
-public:
-    char pad_0x1a4[0x28c - 0x1a4];
-    int lodTable;                     // D3DIMSoulTree.h's SoultreeLod*; only models with one go in the quadtree
-    char pad_0x290[0x2d4 - 0x290];
-    int visible;                      // set by PrepareGeometry before it picks the level of detail
-    void TransformVertexGroups(int lod);
-    void SelectLod(Vector3* center, Vector3* extents);  // null bounds pick the node's own
-};
+// The models the renderer files in the quadtree, and their SoultreeObject base.
+#include "D3DIMSoulTree.h"
 
 // The walks go over the object tree with gameobj.cpp's iterator, from the debug
 // allocator.

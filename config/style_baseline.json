@@ -150,7 +150,7 @@
     "src/krusty2/SoultreeMaterial.h": {"placeholder-name": 1},
     "src/krusty2/SoultreePhysicsBaseObjectCore.h": {"placeholder-name": 2},
     "src/krusty2/SoultreePhysicsContact.h": {"placeholder-name": 9},
-    "src/krusty2/SoultreeQuadTreeRenderer.cpp": {"placeholder-name": 3},
+    "src/krusty2/SoultreeQuadTreeRenderer.cpp": {"placeholder-name": 1},
     "src/krusty2/SoultreeQuadTreeRenderer.h": {"placeholder-name": 1},
     "src/krusty2/Spheres.cpp": {"placeholder-name": 3},
     "src/krusty2/SteamParticleEmitter.cpp": {"placeholder-name": 1},
