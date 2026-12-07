@@ -18,7 +18,10 @@ TrackGameMode, named by their offset there (the TrackGame offset minus
 0x578). For example, the old `field_0x2d78` is now
 `mode.raceSettings.series`. Inside the mode:
 - **Three settings blocks** (`RaceSettings`, 0x1ec bytes)
-  at +0x27f8, +0x29e4 and +0x2bd0.
+  at +0x27f8, +0x29e4 and +0x2bd0. LoadProfile (`0x005231f0`) reads the
+  two copies whole and assigns the first to the current block (`rep movsd`,
+  0x7b dwords). The length of `trackName` (0x20 bytes here) is not
+  established.
 - **A session-list wrapper** at +0xa98 holding five SessionInfoType
   records. Both constructor unwind funclets call its implicit destructor
   `0x00522420`. The constructor builds the records with the eh vector

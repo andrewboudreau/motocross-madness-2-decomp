@@ -94,3 +94,12 @@ Three shapes in `TrackGame.h` are there for the bytes. Each has a
 - `SessionList` wraps TrackGameMode's five session records because retail
   has its implicit destructor `0x00522420` as a function of its own
   ([UIINFO](UIINFO.md)).
+
+RaceSettings.h, which TrackGame.h includes, has one more.
+
+### GridEntry
+
+The start grid entry has an inline constructor, tagged `//! codegen` in
+RaceSettings.h. TrackGameMode's constructor (`0x00522060`) clears the
+gridOrder of all three settings blocks with inline loops, the code an
+inline constructor of the element gives.

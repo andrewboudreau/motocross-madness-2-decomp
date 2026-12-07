@@ -1,10 +1,13 @@
-// Eight of these at +0x14c in each RaceSettings. TrackGameMode's
-// constructor (0x00522060) clears all three arrays with inline loops, which
-// gives this record an inline constructor.
+// RaceSettings.h
+//
+// A race's settings, as the event dialogs choose them and the race, the
+// event manager and the network game read them, with the start grid.
 #ifndef RACE_SETTINGS_H
 #define RACE_SETTINGS_H
 
+// A start grid entry; each RaceSettings holds eight (gridOrder).
 struct GridEntry {
+    //! codegen: inline, as TrackGameMode's constructor clears all three grids in inline loops -> TRACKGAME.md#gridentry
     GridEntry()
     {
         playerId = 0;
@@ -16,35 +19,35 @@ struct GridEntry {
     char racerIndex;  // racer index; BikeRace treats nonzero as an AI racer that player's host runs
 };
 
-// The 0x1ec-byte race settings block. TrackGameMode holds three: the current
-// settings (+0x27f8) and two saved copies (+0x29e4, +0x2bd0). 0x005231f0 reads
-// the copies whole and assigns +0x29e4 to +0x27f8 (rep movsd, 0x7b dwords).
+// A race's settings. TrackGameMode holds three: raceSettings and the saved
+// copies savedSettings and multiplayerSettings, which LoadProfile reads
+// whole before copying savedSettings into raceSettings.
 struct RaceSettings {
-    int raceMode;                             // EventManager 0x0045e600 compares it with 2
+    int raceMode;                             // EventManager::EndRace compares it with 2
     int eventType;                            // event type (SPEventDlg EventTypeDropDown; ZoneReport sends it plus one); picks the event object
-    int series;                               // series (SelectGamePicProcs.cpp; uiinfo.cpp 0x005240e0)
-    int races;                                // RacesListBox row data, shown as "%d/%d" with racesRun (DlgProcs 0x0044dfc0); cleared by EventManager 0x0045e520
+    int series;                               // series (SelectGamePicProcs.cpp; TrackGameMode::SelectSeries)
+    int races;                                // RacesListBox row data, shown as "%d/%d" with racesRun (SPEventDlg::ShowRaceModeControls); cleared by EventManager::ResetEntries
     int treeCollision;                        // tree collision (SelectGamePicProcs.cpp)
     int riderCollision;                       // rider collision (SelectGamePicProcs.cpp)
-    int shortTimeLimit;                       // selects a 30 (else 120) second limit (EventManager 0x0045eef0)
+    int shortTimeLimit;                       // selects a 30 (else 120) second limit (EventManager::CheckRaceOver)
     int maxBikeClass;                         // largest bike class allowed (SelectGamePicProcs.cpp)
     int lapCount;                             // laps (SelectGamePicProcs.cpp)
-    int aiRacerCount;                         // AI racer count (EventManager 0x0045f9a0)
-    int multiplayerAiRacerCount;              // MPEventDlg OpponentsListBox row data; multiplayer racer count is this plus playerCount (BikeRace 0x0041d2a0); cleared by NetProcs.cpp 0x004aef40
-    unsigned char randomGates;                // ChkRandomGates (DlgProcs 0x0044e6c0); cleared by TrackGameMode 0x00522440
-    unsigned char gateCount;                  // LstNumGates row data (DlgProcs 0x0044e6c0); 30 (TrackGameMode 0x00522440)
+    int aiRacerCount;                         // AI racer count (EventManager::SendRacerResults)
+    int multiplayerAiRacerCount;              // MPEventDlg OpponentsListBox row data; multiplayer racer count is this plus playerCount (BikeRace::SetSceneTime); cleared by EndNetworkGame (NetProcs.cpp)
+    unsigned char randomGates;                // ChkRandomGates (SPEventDlg::SyncValues); cleared by TrackGameMode::ResetDefaults
+    unsigned char gateCount;                  // LstNumGates row data (SPEventDlg::SyncValues); 30 (TrackGameMode::ResetDefaults)
     unsigned char field_0x2e[0x30 - 0x2e];
-    int gateSeed;                             // atoi of the seed text (DlgProcs 0x0044e6c0); 1 (TrackGameMode 0x00522440)
-    unsigned char trackNumber;                // the selected track entry's scene (DlgProcs 0x0044e6c0)
-    unsigned char networkPlayerCount;         // lobby message players; decremented when a player leaves (EventManager 0x0045fbd0)
-    char trackName[0x20];                     // track name (length not established)
+    int gateSeed;                             // atoi of the seed text (SPEventDlg::SyncValues); 1 (TrackGameMode::ResetDefaults)
+    unsigned char trackNumber;                // the selected track entry's scene (SPEventDlg::SyncValues)
+    unsigned char networkPlayerCount;         // lobby message players; decremented when a player leaves (EventManager::RemovePlayer)
+    char trackName[0x20];                     // track name
     unsigned char field_0x56[0x138 - 0x56];
     int trackFileTime;  // ReadSceneName's GetFileTimes: st_mtime of the track scene (ZoneReport, lobby message)
     int trackFileSize;  // GetFileTimes st_size of the scene; a client with another size reports status 3
-    float timeLimitMinutes;                   // "%dm" rows 2..5 (DlgProcs 0x0044e3e0), SelectGamePicProcs.cpp's minutes
+    float timeLimitMinutes;                   // "%dm" rows 2..5 (SPEventDlg::ApplyEventType), SelectGamePicProcs.cpp's minutes
     int tagBall;                              // tag ball (SelectGamePicProcs.cpp)
-    int stuntMode;                            // ChkStuntMode (MPEventDlg 0x004f6370); mode 4 ranks by score, else by tag run (EventManager 0x0045e9d0)
-    GridEntry gridOrder[8];  // start grid entries, qsorted by championship points (SelectGamePicProcs); reset by 0x00522cd0
+    int stuntMode;                            // ChkStuntMode (MPEventDlg::HandleEvent); mode 4 ranks by score, else by tag run (EventManager::RankRacers)
+    GridEntry gridOrder[8];  // start grid entries, qsorted by championship points (SelectGamePicProcs); reset by TrackGameMode::ResetSettingsEntries
     unsigned char lobbySlots[0x1ec - 0x18c];
 };
 
