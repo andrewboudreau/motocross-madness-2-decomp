@@ -90,8 +90,8 @@ public:
     virtual int AttachRenderTarget();
     virtual int FilterDisplayModes(PCVideoCard* display) = 0;   // filters display modes
 
-    // Creates the root objects, sound, textures and (with the
-    // "DebugOverlay" registry flag) the debug overlay.
+    // Creates the root objects, sound, textures and (with testKey set) the
+    // debug overlay.
     int CreateObjects(char* message);
     void ResetClock();             // restarts the frame clock
 
@@ -101,7 +101,7 @@ public:
     RenderTarget* renderTarget;               // a PCRenderTarget (PCGame's CreateRenderTarget)
     ControlInterface* controlInterface;       // a PCControlInterface (Initialize)
     int playerCount;                          // 1 initially; KrustyBikeCamera's UpdateTurnYaw tests > 1
-    // A texture context, laid out like TextureContext (TextureMap.h): the
+    // A texture context, laid out like TextureContext (TextureLoader.h): the
     // manager, two groups, two formats and the halvings. The UI painters and
     // ReplaceMaterialTexture take its address (krustyui.cpp copies all six).
     //! codegen: these six as members, not one TextureContext -> GAME.md#the-texture-context
@@ -112,7 +112,7 @@ public:
     int textureAlphaFormat;                   // TextureContext's alphaFormat: 0x115c, i.e. 4444
     int textureHalvings;                      // TextureContext's halvings; 0 after initialisation
     GameObject* childRoot;                    // second root object (CreateObjects)
-    DebugOverlay* debugOverlay;               // created with the "DebugOverlay" registry flag
+    DebugOverlay* debugOverlay;               // created by CreateObjects when testKey is set
     TextureMapManager* textureManager;
     char field_0x40[0x1c4 - 0x40];            // empty string initially
     int paused;                               // Ctrl+F toggles it (debug keys); BikeRace mirrors its replay pause here

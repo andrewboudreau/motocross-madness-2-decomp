@@ -182,7 +182,7 @@ has the scores and the 2026-11-28 recheck.
 ### The texture context
 
 Game's +0x1c..+0x30 is a texture context block laid out like TextureContext
-(TextureMap.h, fields +0x00..+0x14): the manager, two groups, two formats
+(TextureLoader.h, fields +0x00..+0x14): the manager, two groups, two formats
 and the halvings. It stays six members: one TextureContext member moves
 TrackGame::Startup and ManagedTextureGroup::DrawSelection (both exact) out
 of their declaration-count windows ([VC6_OPERAND_ORDER.md](VC6_OPERAND_ORDER.md)).
