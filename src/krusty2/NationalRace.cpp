@@ -1,3 +1,8 @@
+// NationalRace.cpp
+//
+// The Nationals event (QuarryEvent.h): the base event's world with the
+// runway lights, and the text it drops in once when the local racer starts
+// the last lap.
 #include <stdio.h>
 
 #include "QuarryEvent.h"
@@ -12,13 +17,6 @@
 #include "TrackOverlay.h"
 #include "Krusty3DObjects.h"   // RunwayLights
 #include "RaceMode.h"
-
-// Reconstruction of D:\aardvark\VC\krusty2\NationalRace.cpp (literal
-// __FILE__ at 0x0056e338, used by slots 27 and 29): NationalRace,
-// 0x004aa7f0..0x004aaaf2, between MSZoneInterface.cpp (last xref
-// 0x004aa64d) and Net.cpp (first xref 0x004aae60). RTTI confirms
-// NationalRace : BaseQuarryEvent (vtable 0x00555354) and the overridden
-// slots 0, 10, 27, 29 and 30. Member and function names are provisional.
 
 NationalRace::NationalRace(int flags) : BaseQuarryEvent(flags)
 {
