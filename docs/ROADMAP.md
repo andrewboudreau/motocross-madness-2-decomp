@@ -145,7 +145,11 @@ accepts the demo EULA.
   FollowRacer.cpp with SetFollowedRacer; `candidate_sources` is empty and no
   sample is linked.
 - The four reader-less `kVec3` initializer sets (32 functions, 1,040 B):
-  attribute them from initializer-table and `.bss` order.
+  attribute them from initializer-table and `.bss` order. The
+  precompiled-header model ([PRECOMPILED_HEADERS](PRECOMPILED_HEADERS.md):
+  retail's set-bearing units were `/YX` creators) narrows each set to its two
+  neighbours but decides none, and `.bss` does not decide either. A blanket
+  `/YX` build costs 2 exact functions, so the build stays without one.
 - Static initializers: 398 entries against retail's 351. Most come from
   `Math3D.h`'s `static const Vec3` globals in helper files retail does not
   have, so this mostly closes with W4.

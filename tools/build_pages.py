@@ -27,7 +27,7 @@ GROUPS = [
     ('Status', ['DECOMPILATION_PROGRESS', 'REBUILD_GAPS', 'VC6_MATCHING', 'NEAR_MISS_INDEX',
                 'UNATTRIBUTED', 'INITIALIZERS', 'PHYSICS_VALIDATION']),
     ('How VC6 SP3 compiles this code', ['VC6_FRAME_LAYOUT', 'VC6_OPERAND_ORDER',
-                                        'VC6_INLINE_BUDGET', 'VC6_CRT_ATLAS']),
+                                        'VC6_INLINE_BUDGET', 'VC6_CRT_ATLAS', 'PRECOMPILED_HEADERS']),
     ('Project', ['TOOLCHAIN', 'PROVENANCE', 'CATEGORIES', 'CATEGORY_PILOTS',
                  'CLASS_MODEL', 'REFERENCES', 'STYLE_LINT']),
 ]
