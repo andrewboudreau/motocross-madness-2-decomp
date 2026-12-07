@@ -215,3 +215,9 @@ assigned in the condition, `first`/`second` result locals, inline
 OpenText/CloseFile helpers, a `found` copy, `!= NULL`, an early `return 0`
 after the second fopen, six spellings of the found block, and 0..8 dead
 initialised locals.
+2026-12-07 (W7, 5 forms, none above 190): one `found` exit variable with
+the retry folded into one condition (161/359) or with the fopen assigned
+in the condition (159/370), `file == NULL` (190), the second fopen tested
+in its own branch with the found block written once after it (189/379),
+and `register FILE* file` (no change). Each keeps `file` in edx from the
+fopen on.
