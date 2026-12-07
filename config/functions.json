@@ -114,7 +114,7 @@
       "reason": "x87 stack order: in the rider and wheel inertia rows retail sums the earlier term and the square the other way round (`fld st(1); fadd st(1)` +0x145f, `fadd [esp + 0x14]` +0x14d5) and loads the other gain first in the last product (+0x14e9), where ours keeps the other value on the stack; the rest is spill homes, slot offsets and store scheduling",
       "doc": "BIKE.md#loadbike",
       "note": "wheel kind via an early-return lookup (esi), three named squares in the shock-arm distance, AddWheel as two merged calls, the wheel mass factor as a repeated subexpression; left: spill homes of the loop values, store scheduling of the local string tables and Vec3 constants, x87 stack homes of the rider/wheel inertia squares (operand orders, a box-gains helper and reusing the length square are inert or worse; see PHYSICS_VALIDATION.md)",
-      "measured": {"symbol": "?LoadBike@Bike@@QAEPAVGameObject@@HPBD00PBVLightManager@@PBUTextureContext@@UVec3@@33PAXPAUVehicleInputMap@@0HHPAHHHHMMMMMMHH44PAUVehicleAxis@@77PAVScene@@MH@Z", "object": "Bike.obj", "score": 0.955, "size": 6745, "first_divergence": {"offset": 1081, "retail": "mov dword ptr [esp + 0x1c], eax", "built": "mov dword ptr [esp + 0x20], eax"}, "shape": {"kind": "structural", "insns": [1633, 1633], "diffs": [89, 37, 88, 36], "calls": true, "misreads": null}}
+      "measured": {"symbol": "?LoadBike@Bike@@QAEPAVGameObject@@HPBD00PBVLightManager@@PBUTextureContext@@UVec3@@33PAXPAUVehicleInputMap@@0HHPAHHHHMMMMMMHH44PAUVehicleAxis@@77PAVScene@@MH@Z", "object": "Bike.obj", "score": 0.955, "size": 6745, "first_divergence": {"offset": 1081, "retail": "mov dword ptr [esp + 0x1c], eax", "built": "mov dword ptr [esp + 0x20], eax"}, "shape": {"kind": "structural", "insns": [1633, 1633], "diffs": [89, 31, 88, 30], "calls": true, "misreads": null}}
     },
     "0x0040a520": {
       "unit": "src/krusty2/Bike.cpp",
@@ -133,7 +133,7 @@
       "reason": "inline boundary: past VC6's inline budget retail builds two sums with the out-of-line Vec3 constructor 0x404e60 (+0x3dfc/+0x3e68, +0x4183/+0x41d9) where ours calls operator+ 0x421cb0 and operator* 0x5015b0: 131 calls against 132; retail also loads up.x/up.z through an integer copy of a zero temporary (+0x151..+0x1b7) that ours folds to 0.0f, and its frame is 0x93c against our 0x948",
       "doc": "BIKEAI.md#simulatelookahead",
       "note": "2026-11-30: the TerrainVec3 -> Vec3 fold moves it to 1763 (aligned 3613, 131 calls; see docs/BIKEAI.md). 2026-11-29: `accR -= vR * drag` with `float drag = 0.0f` reproduces retail's unfolded loop-head zero subtractions (1511), and `up` in the `!side` arm gives retail's call order up to the end site (1742, aligned 3655, frame 0x948 vs 0x93c); retail still loads up.x/up.z from a copy of the zero temporary (docs/BIKEAI.md). Older (2026-11-28): the unit form (1479) now has retail's 132 calls and frame 0x938 vs 0x93c with `vF += shared - fwd * aF`; reads the complete TrackGame (`g_TrackGame->mode.raceSettings.eventType`, `childRoot`, ...) with no cast: aligned 3731 of 3966, frame 0x968 vs 0x93c; dir2's double cross in the parenthesised Vec3-constructor form gives 1479 and aligned 3740, the y + z grouped penetration dots 1542 and aligned 3739 (candidate 17382 bytes). With the cast views of the shared pointer it was 1218 and aligned 3402; a pointer declared with the view type gave the 1561/3760 state below. Before that: aligned 3760 of 3966 instructions (206 diffs); `right` built in a named copy; prologue matches (frame/flag initialisations before the dt clamp); frame 0x968 vs retail 0x93c (re-read with the fixed frame_layout; function-scope ground/normal vectors reach 0x938 with retail's temporary regions but move the inline switch-over, a bare post-loop block reaches 0x92c/0x938 with identical code and no strict gain); the ~60 two-use operator temporaries are the same set in a different quicksort-tie order. Retail selects `side` by pointer and copies it to sideV and sideF at the merge (declaring sideF there: strict 1520 but aligned 3737 -> 3703, not kept)",
-      "measured": {"symbol": "?SimulateLookAhead@@YAHPAUVec3@@000PAM000MMPAVTerrain@@PAE1PAVCollisionObject@@11PAH5PAUBikeAIRacingLine@@1MH@Z", "object": "BikeAI.obj", "score": 0.522, "size": 17585, "first_divergence": {"offset": 0, "retail": "sub esp, 0x93c", "built": "sub esp, 0x948"}, "shape": {"kind": "structural", "insns": [3936, 3966], "diffs": [2654, 599, 2537, 367], "calls": false, "misreads": null}}
+      "measured": {"symbol": "?SimulateLookAhead@@YAHPAUVec3@@000PAM000MMPAVTerrain@@PAE1PAVCollisionObject@@11PAH5PAUBikeAIRacingLine@@1MH@Z", "object": "BikeAI.obj", "score": 0.522, "size": 17585, "first_divergence": {"offset": 0, "retail": "sub esp, 0x93c", "built": "sub esp, 0x948"}, "shape": {"kind": "structural", "insns": [3936, 3966], "diffs": [2654, 599, 2537, 365], "calls": false, "misreads": null}}
     },
     "0x00413200": {
       "unit": "src/krusty2/BikeAI.cpp",
@@ -192,15 +192,15 @@
       "reason": "calling convention: at the four Scale sites (retail +0x15a, +0x43a, +0x6ce, +0x9c3) ours passes the 0x460c00 result in that call's spent argument slot (`fstp [esp]`) where retail spills, reloads and pushes it, two instructions more per site; retail also keeps the quotient on the x87 stack for `fcomp st(1)` (+0x7d3) and stores it in the arm: together the 875/885 gap",
       "doc": null,
       "note": "WriteRelativePositions, in the unit: retail's call sequence through the out-of-line Vector3 constructor (0x00404e60), dot (0x0040ae30), scale (0x005015b0) and operator+/- (0x00421cb0/0x00421d00); register choice and scheduling differ (2960 bytes, linked 0.981)",
-      "measured": {"symbol": "?WriteRelativePositions@BikeRace@@QAEXPAUVector3@@0PAXH@Z", "object": "bikerace.obj", "score": 0.972, "size": 2981, "first_divergence": {"offset": 346, "retail": "fstp dword ptr [esp + 0x84]", "built": "fstp dword ptr [esp]"}, "shape": {"kind": "structural", "insns": [875, 885], "diffs": [31, 30, 24, 23], "calls": true, "misreads": null}}
+      "measured": {"symbol": "?WriteRelativePositions@BikeRace@@QAEXPAUVector3@@0PAXH@Z", "object": "bikerace.obj", "score": 0.972, "size": 2981, "first_divergence": {"offset": 346, "retail": "fstp dword ptr [esp + 0x84]", "built": "fstp dword ptr [esp]"}, "shape": {"kind": "structural", "insns": [875, 885], "diffs": [31, 26, 24, 19], "calls": true, "misreads": null}}
     },
     "0x004239c0": {
       "unit": "src/krusty2/GR_BitString.cpp",
-      "diagnosis": null,
-      "reason": null,
+      "diagnosis": "R",
+      "reason": "scheduling only: 8 of 150 instructions differ with registers and frame offsets masked, each basic block holding the same instructions in another order",
       "doc": null,
       "note": "`this` and `count` swap ebx/ebp (retail: this in ebp, count in ebx) and VC6 computes `32 - count` later; re-reading `data` for `src` fixes the allocation but adds a load (148/423, 7 differing instructions) (src/krusty2/GR_BitString.cpp)",
-      "measured": {"symbol": "?ShiftBitsTowardFront@GR_BitString@@QAEXH@Z", "object": "GR_BitString.obj", "score": 0.893, "size": 420, "first_divergence": {"offset": 4, "retail": null, "built": "mov ebx, ecx"}, "shape": {"kind": "structural", "insns": [150, 150], "diffs": [22, 30, 8, 11], "calls": true, "misreads": null}}
+      "measured": {"symbol": "?ShiftBitsTowardFront@GR_BitString@@QAEXH@Z", "object": "GR_BitString.obj", "score": 0.893, "size": 420, "first_divergence": {"offset": 4, "retail": null, "built": "mov ebx, ecx"}, "shape": {"kind": "scheduling", "insns": [150, 150], "diffs": [22, 30, 8, 8], "calls": true, "misreads": 0}}
     },
     "0x00423b70": {
       "unit": "src/krusty2/GR_BitString.cpp",
@@ -251,7 +251,7 @@
       "reason": "frame: retail homes the plane parameters, clamps and the first length in the dead d0/d1 argument slots ([esp + 0x78..0x88]) in a 0x60 frame where ours uses a 0x80 frame, and copies the 0x5015b0 product twice (+0x13a..+0x179) where ours copies it once; x87 stack order: retail sums the offset dot as (x + y) + z with z loaded first (+0x292), ours with z loaded last (+0x2ab)",
       "doc": "BOUNDINGBOXTREEQUERY.md#segmentsegmentdistance",
       "note": "retail homes floats in the dead d0/d1 argument slots (frame 0x60 vs 0x80); cross-product operand order of the x term ([BOUNDINGBOXTREEQUERY.md](BOUNDINGBOXTREEQUERY.md#segmentsegmentdistance))",
-      "measured": {"symbol": "?SegmentSegmentDistance@@YAMPBUVec3@@000@Z", "object": "BoundingBoxTreeQuery.obj", "score": 0.622, "size": 1471, "first_divergence": {"offset": 0, "retail": "sub esp, 0x60", "built": "sub esp, 0x80"}, "shape": {"kind": "structural", "insns": [462, 468], "diffs": [192, 55, 315, 43], "calls": true, "misreads": null}}
+      "measured": {"symbol": "?SegmentSegmentDistance@@YAMPBUVec3@@000@Z", "object": "BoundingBoxTreeQuery.obj", "score": 0.622, "size": 1471, "first_divergence": {"offset": 0, "retail": "sub esp, 0x60", "built": "sub esp, 0x80"}, "shape": {"kind": "structural", "insns": [462, 468], "diffs": [192, 55, 315, 206], "calls": true, "misreads": null}}
     },
     "0x0042c260": {
       "unit": "src/krusty2/BoundingBoxTreeBuild.cpp",
@@ -275,7 +275,7 @@
       "reason": "x87 operand order: the last `operator+` loads `t1 * time` first for y and z (ours `fld [esp + 0x40]; fadd [esp + 0x34]` +0x2f2, +0x300; retail the same slots the other way round, +0x2ee, +0x2fc); ours also schedules the four pops into the final products (+0x23f..+0x24e) where retail pops after the last stores, which shifts ours' later esp displacements by 0x10",
       "doc": null,
       "note": "9 code diffs (2026-12-07): the last `operator+` loads `t1 * time` first for y and z, and the four pops sit in the final products (the esp displacements after them shift); exact with the constructor-form `operator+` once the caller is larger (docs/CARPROCEDURAL.md)",
-      "measured": {"symbol": "?PositionAtTime@CarProcedural@@QAE?AUVector3@@M@Z", "object": "CarProcedural.obj", "score": 0.778, "size": 843, "first_divergence": {"offset": 575, "retail": "fstp dword ptr [esp + 0x50]", "built": null}, "shape": {"kind": "structural", "insns": [266, 266], "diffs": [117, 15, 120, 15], "calls": true, "misreads": null}}
+      "measured": {"symbol": "?PositionAtTime@CarProcedural@@QAE?AUVector3@@M@Z", "object": "CarProcedural.obj", "score": 0.778, "size": 843, "first_divergence": {"offset": 575, "retail": "fstp dword ptr [esp + 0x50]", "built": null}, "shape": {"kind": "structural", "insns": [266, 266], "diffs": [117, 12, 120, 12], "calls": true, "misreads": 8}}
     },
     "0x004318d0": {
       "extent": {"end": "0x00431da0", "docs": ["PHYSICS_VALIDATION.md#collisioncharacter-and-constraintmethodcollisionmodel"]}
@@ -394,7 +394,7 @@
       "reason": "frame and x87 stack use: retail's frame is 0x10 larger (0x9e8 against 0x9d8) and keeps more vector temporaries on the x87 stack (22 stack pops against 16): mode 2's facing multiplies worldNormal held there (+0xe22..+0xe45) where ours multiplies the stored words, dup and load forms swap at +0x12f3/+0x1301 and +0x170b, and mode 8 rereads localVertices per component (+0x808, +0x81a) where ours forms the address once (+0x804)",
       "doc": "D3DIMSOULTREE.md#drawcurrentlod",
       "note": "DrawCurrentLod: all relocations bound and linked from the same body (Group5 bring-up, Vector3Call aliased to Vec3Call); every float-constant operation in retail's order (mode 2 half as two float locals, the scroll step added after lastScrollPosition is stored, mode 3 light position copied by value); 317 differing insns in the linked metric (was 342); frame (0x9b4 vs 0x9e8), `this` in ebx for esi, x87-held vector temporaries (retail pops 21 stack values, here 11) and register allocation left; [D3DIMSOULTREE.md](D3DIMSOULTREE.md#drawcurrentlod)",
-      "measured": {"symbol": "?DrawCurrentLod@D3DIMSoultreeObject@@QAEXXZ", "object": "D3DIMSoulTree.obj", "score": 0.625, "size": 7851, "first_divergence": {"offset": 0, "retail": "sub esp, 0x9e8", "built": "sub esp, 0x9d8"}, "shape": {"kind": "structural", "insns": [1886, 1895], "diffs": [878, 240, 824, 115], "calls": true, "misreads": null}}
+      "measured": {"symbol": "?DrawCurrentLod@D3DIMSoultreeObject@@QAEXXZ", "object": "D3DIMSoulTree.obj", "score": 0.625, "size": 7851, "first_divergence": {"offset": 0, "retail": "sub esp, 0x9e8", "built": "sub esp, 0x9d8"}, "shape": {"kind": "structural", "insns": [1886, 1895], "diffs": [878, 242, 824, 110], "calls": true, "misreads": null}}
     },
     "0x00443aa0": {
       "unit": "src/krusty2/D3DIMSoulTree.cpp",
@@ -466,7 +466,7 @@
       "reason": "block layout: VC6 threads the mode 5 and 6 arms past the `if (mode)` test that retail repeats (ours `jmp` +0x154 and +0x176; retail's arms reach `test ebx, ebx` at +0x176), and retail enters the cluster loop rotated (`jmp` +0x949) where ours falls in; ours also keeps 1 in edi and 0 in ebp before the placement test (+0x465..+0x478) and scales each random coordinate by its range before 1/32768 (+0x47c, +0x49a) where retail scales after",
       "doc": null,
       "note": "aligned 745 of 904 (2026-12-07: a named `offset` in the mode-5 third arm gives retail's x87 and shared tail, 3255 bytes);  `attempt` declared before the GetHeightRange call (+13); the cluster test branches in place in each TGA format as retail (72 conditional jumps); left: scalar slot order, register choice, VC6 threads the `mode == 5/6` arms past `if (mode)` (retail repeats the test), cluster loop rotation",
-      "measured": {"symbol": "?GenerateObjects@EcoSystem@@QAEHH@Z", "object": "EcoSystem.obj", "score": 0.635, "size": 3257, "first_divergence": {"offset": 91, "retail": "mov dword ptr [esp + 0x10], 0x100", "built": "mov dword ptr [esp + 0x60], 0x100"}, "shape": {"kind": "structural", "insns": [903, 904], "diffs": [442, 200, 346, 58], "calls": true, "misreads": null}}
+      "measured": {"symbol": "?GenerateObjects@EcoSystem@@QAEHH@Z", "object": "EcoSystem.obj", "score": 0.635, "size": 3257, "first_divergence": {"offset": 91, "retail": "mov dword ptr [esp + 0x10], 0x100", "built": "mov dword ptr [esp + 0x60], 0x100"}, "shape": {"kind": "structural", "insns": [903, 904], "diffs": [442, 200, 346, 57], "calls": true, "misreads": null}}
     },
     "0x0045b060": {
       "unit": "src/krusty2/EcoSystem.cpp",
@@ -541,7 +541,7 @@
       "reason": "frame: retail's frame is 0x9c74 against our 0x9bf4 for its unreferenced 0x80-byte local (GAMEUI.md); VC6 also cross-jumps the three image/sound load sites the other way (retail's first site jumps forward into the second, +0x1419..+0x144c, and the third back, +0x14cd), counts the 10-entry loop up (+0xbd4) where retail counts a hidden copy down (+0xb99..+0xbe9), and caches 1 in ebx (+0x1e47, +0x2a0a) where retail pushes and stores immediates",
       "doc": "GAMEUI.md#uidialogreaddialogresource",
       "note": "17 code diffs: `mov eax, 0x64` vs `mov ecx, 0x64 ; mov eax, 1 ; mov [esp +~`; `mov eax, 1` vs `mov [esp + N], eax`; frame 0x9bf4 vs 0x9c74, slot order differs",
-      "measured": {"symbol": "?ReadDialogResource@UIDialog@@QAEHPAXH@Z", "object": "gameui.obj", "score": 0.837, "size": 16120, "first_divergence": {"offset": 14, "retail": "mov eax, 0x9c74", "built": "mov eax, 0x9bf4"}, "shape": {"kind": "structural", "insns": [4418, 4418], "diffs": [832, 375, 787, 243], "calls": false, "misreads": null}}
+      "measured": {"symbol": "?ReadDialogResource@UIDialog@@QAEHPAXH@Z", "object": "gameui.obj", "score": 0.837, "size": 16120, "first_divergence": {"offset": 14, "retail": "mov eax, 0x9c74", "built": "mov eax, 0x9bf4"}, "shape": {"kind": "structural", "insns": [4418, 4418], "diffs": [832, 374, 787, 245], "calls": false, "misreads": null}}
     },
     "0x004734c0": {
       "unit": "src/krusty2/gameui.cpp",
@@ -557,7 +557,7 @@
       "reason": "frame and code placement: retail's 0x40 frame keeps the width ([esp + 0x14]) and the saved redraw count ([esp + 0x20]) in memory where ours holds them in ebx/edi (0x38); retail stores `redrawFrames = redraw` in each texture arm (+0x94..+0x9c, +0xc5..+0xcb) where ours stores it once (+0xb8), and cross-jumps the centred arm's +0x200 store into the setg arm (+0x105 to +0x137)",
       "doc": "EDIT_BOX_DRAW.md#forms-tried",
       "note": "one `redrawFrames = redraw` after the texture block (linked 0.873, aligned 215/310; the per-arm stores gave 206/975 strict but 0.830 linked); retail keeps the width and the redraw count in memory; the caret store now writes the member (the old 440 stored through a self-initialised pointer)",
-      "measured": {"symbol": "?Draw@UIEditBox@@UAEHXZ", "object": "gameui.obj", "score": 0.643, "size": 973, "first_divergence": {"offset": 0, "retail": "sub esp, 0x40", "built": "sub esp, 0x38"}, "shape": {"kind": "structural", "insns": [306, 310], "diffs": [154, 141, 83, 61], "calls": true, "misreads": null}}
+      "measured": {"symbol": "?Draw@UIEditBox@@UAEHXZ", "object": "gameui.obj", "score": 0.643, "size": 973, "first_divergence": {"offset": 0, "retail": "sub esp, 0x40", "built": "sub esp, 0x38"}, "shape": {"kind": "structural", "insns": [306, 310], "diffs": [154, 141, 83, 60], "calls": true, "misreads": null}}
     },
     "0x00474150": {
       "unit": "src/krusty2/gameui.cpp",
@@ -653,7 +653,7 @@
       "reason": "block layout: retail lays the subdivision block out as the fall-through of the size <= 1 branch, so its four recursive calls (+0x24e..+0x33d) come right after the first UpdateLevelOfDetail, where ours places them after the general tests and the second UpdateLevelOfDetail (+0x328..+0x408); the `a7 != 0` exit moves with it (retail +0x4fc, ours +0x58e), and ours has one more jcc and two fewer jmp",
       "doc": "GRIDDRAW.md#drawablegridnodewalkvisibilityquadrants",
       "note": "register allocation (retail keeps `coarse` in ebx) and slots differ; session 25 set `coarse = 1` on the size-16 `b0` path and split the depth switch out of the visible branch (linked masked 0.663 -> 0.711); [GRIDDRAW.md](GRIDDRAW.md#drawablegridnodewalkvisibilityquadrants)",
-      "measured": {"symbol": "?WalkVisibilityQuadrants@DrawableGridNode@@QAEHPAX0PAM1HHHHHH@Z", "object": "Griddraw.obj", "score": 0.376, "size": 1750, "first_divergence": {"offset": 4, "retail": "mov ebx, dword ptr [esp + 0x74]", "built": null}, "shape": {"kind": "structural", "insns": [499, 500], "diffs": [544, 532, 371, 248], "calls": false, "misreads": null}}
+      "measured": {"symbol": "?WalkVisibilityQuadrants@DrawableGridNode@@QAEHPAX0PAM1HHHHHH@Z", "object": "Griddraw.obj", "score": 0.376, "size": 1750, "first_divergence": {"offset": 4, "retail": "mov ebx, dword ptr [esp + 0x74]", "built": null}, "shape": {"kind": "structural", "insns": [499, 500], "diffs": [544, 532, 371, 246], "calls": false, "misreads": null}}
     },
     "0x00483d40": {
       "unit": "src/krusty2/GridNode.cpp",
@@ -799,11 +799,11 @@
     },
     "0x004a5e40": {
       "unit": "src/krusty2/Motnctrl.cpp",
-      "diagnosis": null,
-      "reason": null,
+      "diagnosis": "R",
+      "reason": "spills only: 4 of 301 instructions differ with registers and frame offsets masked, each basic block holding retail's instructions, in its order or another, but for the moves, saves and reload jumps of another register allocation",
       "doc": "MOTNCTRL.md#loadvue",
       "note": "register permutation: retail file in ebx, poses and the zero constant in ebp, path in esi; the candidate swaps ebx/ebp and esi/edi",
-      "measured": {"symbol": "?LoadVue@MotionManager@@QAEHPAVCharacter@@PBDPAUMotion@@@Z", "object": "Motnctrl.obj", "score": 0.897, "size": 1090, "first_divergence": {"offset": 27, "retail": "push ebx", "built": null}, "shape": {"kind": "structural", "insns": [301, 301], "diffs": [37, 37, 4, 5], "calls": true, "misreads": null}}
+      "measured": {"symbol": "?LoadVue@MotionManager@@QAEHPAVCharacter@@PBDPAUMotion@@@Z", "object": "Motnctrl.obj", "score": 0.897, "size": 1090, "first_divergence": {"offset": 27, "retail": "push ebx", "built": null}, "shape": {"kind": "spill", "insns": [301, 301], "diffs": [37, 37, 4, 4], "calls": true, "misreads": 0}}
     },
     "0x004a70c0": {
       "unit": "src/krusty2/Motnctrl.cpp",
@@ -881,7 +881,7 @@
       "reason": null,
       "doc": null,
       "note": "retail extent 483; `while (1)` gives retail's top-tested queue loop (155 insns); left: retail ebp=audio, ebx=&cs then loaded, edi=&sound cs, ready/bytes spilled (frame 0xc vs 8)",
-      "measured": {"symbol": "?LoaderThreadProc@SoundMemoryManager@@SGIPAX@Z", "object": "PCAudio.obj", "score": 0.761, "size": 483, "first_divergence": {"offset": 68, "retail": null, "built": "mov ebp, dword ptr [esp + 0x20]"}, "shape": {"kind": "structural", "insns": [155, 155], "diffs": [50, 50, 34, 35], "calls": true, "misreads": null}}
+      "measured": {"symbol": "?LoaderThreadProc@SoundMemoryManager@@SGIPAX@Z", "object": "PCAudio.obj", "score": 0.761, "size": 483, "first_divergence": {"offset": 68, "retail": null, "built": "mov ebp, dword ptr [esp + 0x20]"}, "shape": {"kind": "structural", "insns": [155, 155], "diffs": [50, 50, 34, 34], "calls": true, "misreads": null}}
     },
     "0x004be910": {
       "unit": "src/krusty2/PCAudio.cpp",
@@ -925,11 +925,11 @@
     },
     "0x004c71c0": {
       "unit": "src/krusty2/PCTexMap.cpp",
-      "diagnosis": null,
-      "reason": null,
+      "diagnosis": "R",
+      "reason": "spills only: 8 of 197 instructions differ with registers and frame offsets masked, each basic block holding retail's instructions, in its order or another, but for the moves, saves and reload jumps of another register allocation",
       "doc": null,
       "note": "retail extent 600 (538 is the masked comparable count), candidate 590; 43 code diffs, all in the 8-bit colour-key block: retail builds the key in edx with ebx as the byte scratch and loads the vtable late; the ebx/ebp swap of the cached 1 and the pointer",
-      "measured": {"symbol": "?Clone@PCTextureMap@@UAEPAVTextureMap@@XZ", "object": "PCTexMap.obj", "score": 0.799, "size": 600, "first_divergence": {"offset": 32, "retail": "mov ebx, 1", "built": "mov ebp, 1"}, "shape": {"kind": "structural", "insns": [196, 197], "diffs": [40, 40, 8, 8], "calls": true, "misreads": null}}
+      "measured": {"symbol": "?Clone@PCTextureMap@@UAEPAVTextureMap@@XZ", "object": "PCTexMap.obj", "score": 0.799, "size": 600, "first_divergence": {"offset": 32, "retail": "mov ebx, 1", "built": "mov ebp, 1"}, "shape": {"kind": "spill", "insns": [196, 197], "diffs": [40, 40, 8, 8], "calls": true, "misreads": 0}}
     },
     "0x004c7b40": {
       "unit": "src/krusty2/PCTexMap.cpp",
@@ -969,7 +969,7 @@
       "reason": "scheduling only: 21 of 205 instructions differ with registers and frame offsets masked, each basic block holding the same instructions in another order",
       "doc": null,
       "note": "182/205 aligned, frame identical (2026-12-07; was 35/629): the three sums as `total += (float)fabs(...)` with the products parenthesised, untyped lock results walked by typed pointers and `textureWidth` read in place give retail's x87 sequence, frame and loops; the set-up block colours mapFormat, width and the two skips into other registers and the row latch reloads the skips into ecx/edx (retail edx/ebx). See DISPLAY_SURFACE_HELPERS.md.",
-      "measured": {"symbol": "?MeanTextureChannelDifference@@YAMPAVTextureMap@@0@Z", "object": "PCVideoCard.obj", "score": 0.868, "size": 629, "first_divergence": {"offset": 97, "retail": "mov edx, dword ptr [ebp + 0x20]", "built": "mov ecx, dword ptr [esp + 0x14]"}, "shape": {"kind": "scheduling", "insns": [205, 205], "diffs": [33, 32, 18, 21], "calls": true, "misreads": 0}}
+      "measured": {"symbol": "?MeanTextureChannelDifference@@YAMPAVTextureMap@@0@Z", "object": "PCVideoCard.obj", "score": 0.868, "size": 629, "first_divergence": {"offset": 97, "retail": "mov edx, dword ptr [ebp + 0x20]", "built": "mov ecx, dword ptr [esp + 0x14]"}, "shape": {"kind": "scheduling", "insns": [205, 205], "diffs": [33, 33, 18, 21], "calls": true, "misreads": 0}}
     },
     "0x004cde20": {
       "extent": {"end": "0x004d28b0", "docs": ["PIXTRANS.md#pixtranscpp-pixel-converters"]}
@@ -984,11 +984,11 @@
     },
     "0x004ce420": {
       "unit": "src/krusty2/Pixtrans.cpp",
-      "diagnosis": null,
-      "reason": null,
+      "diagnosis": "R",
+      "reason": "spills only: 9 of 143 instructions differ with registers and frame offsets masked, each basic block holding retail's instructions, in its order or another, but for the moves, saves and reload jumps of another register allocation",
       "doc": null,
       "note": "frame 0x10 and the x loop match; VC6 loads `source` into ebp at entry (ebp pushed before the height guard) and forms the next source row in ebp where retail uses eax and copies it at the row head; first pixel's zero extension in ecx (retail edi) (2026-12-07: 11 more row-pointer forms, none closer; PIXTRANS.md)",
-      "measured": {"symbol": "?Halve1555@@YAHPAX0HHHH@Z", "object": "Pixtrans.obj", "score": 0.746, "size": 456, "first_divergence": {"offset": 3, "retail": "mov edx, dword ptr [esp + 0x20]", "built": "mov ecx, dword ptr [esp + 0x20]"}, "shape": {"kind": "structural", "insns": [144, 143], "diffs": [42, 51, 10, 9], "calls": true, "misreads": null}}
+      "measured": {"symbol": "?Halve1555@@YAHPAX0HHHH@Z", "object": "Pixtrans.obj", "score": 0.746, "size": 456, "first_divergence": {"offset": 3, "retail": "mov edx, dword ptr [esp + 0x20]", "built": "mov ecx, dword ptr [esp + 0x20]"}, "shape": {"kind": "spill", "insns": [144, 143], "diffs": [42, 52, 10, 9], "calls": true, "misreads": 0}}
     },
     "0x004ce5f0": {
       "unit": "src/krusty2/Pixtrans.cpp",
@@ -1106,7 +1106,7 @@
       "reason": "expression shape: in the car arm's inner j loop retail forms the entry address from the full path each time (`lea eax, [ecx + ebx]` +0x17ed, `mov cl, [ecx + ebx]; test cl, 8` +0x17f0) where ours reads through the SceneAnimation* entry pointer formed once (`add eax, ebx; test byte ptr [eax], 8`); full paths give retail's shape here but cost elsewhere (QUARRYSTUNTEVENT.md); the rest is registers (+0x34c, from +0x1ad6)",
       "doc": null,
       "note": "the loader, in src/krusty2/QuarryStuntEvent.cpp: 2160/2209 insns align, 7947 bytes, frame 0x650 and spill homes equal since the key-framed arm declares its iterator at the top (2026-12-07); left: one register in the `needed` sum, the car arm's inner loop (an entry pointer, 4 bytes short of retail's full-path shape; full paths 6599 but 97 insn diffs), registers after the animation loop (docs/QUARRYSTUNTEVENT.md); round 7 (2026-12-07): `needed` sum spellings, initialised estimate locals and an arm-top entry pointer inert, a table local 5760, none kept",
-      "measured": {"symbol": "?LoadEventObjects@BaseQuarryEvent@@QAEHP6AXPAH@Z@Z", "object": "QuarryStuntEvent.obj", "score": 0.978, "size": 7951, "first_divergence": {"offset": 844, "retail": "add ecx, eax", "built": "add edx, eax"}, "shape": {"kind": "structural", "insns": [2207, 2208], "diffs": [60, 63, 15, 13], "calls": true, "misreads": null}}
+      "measured": {"symbol": "?LoadEventObjects@BaseQuarryEvent@@QAEHP6AXPAH@Z@Z", "object": "QuarryStuntEvent.obj", "score": 0.978, "size": 7951, "first_divergence": {"offset": 844, "retail": "add ecx, eax", "built": "add edx, eax"}, "shape": {"kind": "structural", "insns": [2207, 2208], "diffs": [60, 60, 15, 15], "calls": true, "misreads": null}}
     },
     "0x004e4d10": {
       "unit": "src/krusty2/racesnd.cpp",
@@ -1121,11 +1121,11 @@
     },
     "0x004e6f80": {
       "unit": "src/krusty2/recorder.cpp",
-      "diagnosis": null,
-      "reason": null,
+      "diagnosis": "R",
+      "reason": "spills only: 4 of 618 instructions differ with registers and frame offsets masked, each basic block holding retail's instructions, in its order or another, but for the moves, saves and reload jumps of another register allocation",
       "doc": null,
       "note": "case 1 `goto opened` reproduces retail's jmp into case 2's tail; left: case 2's `[0xc8]=1; Leave` suffix still cross-jumps into case 4 (retail keeps it), and `name`/`headerSize` slots swap (0x08/0x10); real extent 2148",
-      "measured": {"symbol": "?RecorderWorkerThread@@YGIPAX@Z", "object": "recorder.obj", "score": 0.968, "size": 2101, "first_divergence": {"offset": 76, "retail": "mov dword ptr [esp + 0x20], edx", "built": "mov dword ptr [esp + 0x28], edx"}, "shape": {"kind": "structural", "insns": [618, 618], "diffs": [23, 54, 14, 4], "calls": true, "misreads": null}}
+      "measured": {"symbol": "?RecorderWorkerThread@@YGIPAX@Z", "object": "recorder.obj", "score": 0.968, "size": 2101, "first_divergence": {"offset": 76, "retail": "mov dword ptr [esp + 0x20], edx", "built": "mov dword ptr [esp + 0x28], edx"}, "shape": {"kind": "spill", "insns": [618, 618], "diffs": [23, 54, 14, 4], "calls": true, "misreads": 0}}
     },
     "0x004e7d60": {
       "unit": "src/krusty2/recorder.cpp",
@@ -1137,11 +1137,11 @@
     },
     "0x004e9030": {
       "unit": "src/krusty2/ResourceManager.cpp",
-      "diagnosis": null,
-      "reason": null,
+      "diagnosis": "R",
+      "reason": "spills only: 5 of 266 instructions differ with registers and frame offsets masked, each basic block holding retail's instructions, in its order or another, but for the moves, saves and reload jumps of another register allocation",
       "doc": null,
       "note": "5 code diffs, all from retail homing `archive` in the `new` temporary's slot: `mov [esp+0x14], ebx` after the EH state reset and `mov eax, [esp+0x14]` for the success return (the 6 missing bytes)",
-      "measured": {"symbol": "?AddArchive@ResourceManager@@QAEPAVFileStream@@PBDH@Z", "object": "ResourceManager.obj", "score": 0.991, "size": 804, "first_divergence": {"offset": 100, "retail": "mov dword ptr [esp + 0x14], ebx", "built": null}, "shape": {"kind": "structural", "insns": [265, 266], "diffs": [5, 5, 5, 5], "calls": true, "misreads": null}}
+      "measured": {"symbol": "?AddArchive@ResourceManager@@QAEPAVFileStream@@PBDH@Z", "object": "ResourceManager.obj", "score": 0.991, "size": 804, "first_divergence": {"offset": 100, "retail": "mov dword ptr [esp + 0x14], ebx", "built": null}, "shape": {"kind": "spill", "insns": [265, 266], "diffs": [5, 5, 5, 5], "calls": true, "misreads": 0}}
     },
     "0x004edfe0": {
       "unit": "src/krusty2/SceneManager.cpp",
@@ -1168,7 +1168,7 @@
       "reason": null,
       "doc": "SELECTGAMEPICPROCS.md#mpbikeriderdlgfillbikeriderlists",
       "note": "57 code diffs: `xor ebp, ebp` vs `xor edi, edi`; `mov [esp + N], ebp ; mov [esp + N], ebp` vs `mov [esp + N], edi ; mov [esp + N], edi`; slot order differs",
-      "measured": {"symbol": "?FillBikeRiderLists@MPBikeRiderDlg@@QAEXXZ", "object": "SelectGamePicProcs.obj", "score": 0.784, "size": 833, "first_divergence": {"offset": 10, "retail": "xor edi, edi", "built": "xor ebp, ebp"}, "shape": {"kind": "structural", "insns": [258, 257], "diffs": [69, 61, 34, 25], "calls": true, "misreads": null}}
+      "measured": {"symbol": "?FillBikeRiderLists@MPBikeRiderDlg@@QAEXXZ", "object": "SelectGamePicProcs.obj", "score": 0.784, "size": 833, "first_divergence": {"offset": 10, "retail": "xor edi, edi", "built": "xor ebp, ebp"}, "shape": {"kind": "structural", "insns": [258, 257], "diffs": [69, 61, 34, 23], "calls": true, "misreads": null}}
     },
     "0x004f9a60": {
       "extent": {"end": "0x004fb1d8", "docs": ["ORIGINAL_UNITS.md#physics-unit-evidence"]}
@@ -1340,7 +1340,7 @@
       "reason": "frame and block layout: VC6 gives candidates a home slot (`sub esp, 0x24` against 0x20; stored +0x199, reloaded +0x242, +0x5b7) where retail keeps it in ebp throughout; ours closes the walk loop with je/jmp (+0x215, +0x217) and places the out-of-memory FreeWorkList exit right after it (+0x21c..+0x235), where retail closes it with jne (+0x20b) and places that exit after the acceptance tests (+0x262..+0x27b); the rest is the path loop's registers and the two strip products in the other order (+0x119..+0x128)",
       "doc": null,
       "note": "44 code diffs: retail lacks `mov [esp + N], 0`; `add esp, 0x24` vs `add esp, 0x20`; frame 0x24 vs 0x20",
-      "measured": {"symbol": "?PlaceNear@Track@@QAEHUVector3@@UTrackPos@@MMHPAU3@@Z", "object": "Track.obj", "score": 0.626, "size": 1509, "first_divergence": {"offset": 0, "retail": "sub esp, 0x20", "built": "sub esp, 0x24"}, "shape": {"kind": "structural", "insns": [501, 489], "diffs": [264, 208, 188, 134], "calls": true, "misreads": null}}
+      "measured": {"symbol": "?PlaceNear@Track@@QAEHUVector3@@UTrackPos@@MMHPAU3@@Z", "object": "Track.obj", "score": 0.626, "size": 1509, "first_divergence": {"offset": 0, "retail": "sub esp, 0x20", "built": "sub esp, 0x24"}, "shape": {"kind": "structural", "insns": [501, 489], "diffs": [264, 208, 188, 123], "calls": true, "misreads": null}}
     },
     "0x00519a20": {
       "unit": "src/krusty2/TrackOverlay.cpp",
@@ -1371,11 +1371,11 @@
     },
     "0x005238f0": {
       "unit": "src/krusty2/uiinfo.cpp",
-      "diagnosis": null,
-      "reason": null,
+      "diagnosis": "R",
+      "reason": "spills only: 5 of 129 instructions differ with registers and frame offsets masked, each basic block holding retail's instructions, in its order or another, but for the moves, saves and reload jumps of another register allocation",
       "doc": null,
       "note": "block layout and the single `return 0` tail are retail's; retail keeps fopen's result in eax until the found block (`mov edx, eax` there), VC6 here gives `file` edx after each fopen",
-      "measured": {"symbol": "?FindDataFile@TrackGameMode@@QAEHPBDPAD@Z", "object": "uiinfo.obj", "score": 0.958, "size": 355, "first_divergence": {"offset": 186, "retail": null, "built": "mov edx, eax"}, "shape": {"kind": "structural", "insns": [130, 129], "diffs": [10, 10, 5, 5], "calls": true, "misreads": null}}
+      "measured": {"symbol": "?FindDataFile@TrackGameMode@@QAEHPBDPAD@Z", "object": "uiinfo.obj", "score": 0.958, "size": 355, "first_divergence": {"offset": 186, "retail": null, "built": "mov edx, eax"}, "shape": {"kind": "spill", "insns": [130, 129], "diffs": [10, 10, 5, 5], "calls": true, "misreads": 0}}
     },
     "0x005257a0": {
       "unit": "src/krusty2/Vehicle.cpp",

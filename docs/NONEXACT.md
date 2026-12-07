@@ -15,7 +15,7 @@ Census: build-osw5wfj0 at 3a28a501, bodies of 32 bytes or more.
 
 161 nonexact functions in 64 units, 316,889 retail bytes, 92 with a search record.
 
-Diagnosed: R 50, S 92, not yet 19.
+Diagnosed: R 57, S 92, not yet 12.
 
 ## BackgroundImage.cpp
 
@@ -173,7 +173,7 @@ Diagnosed: R 50, S 92, not yet 19.
 
 | VA | function | score | size | diagnosis | reason | search record |
 |---|---|---:|---:|---|---|---|
-| `0x004239c0` | GR_BitString::ShiftBitsTowardFront | 0.893 | 420 |  | note: `this` and `count` swap ebx/ebp (retail: this in ebp, count in ebx) and VC6 computes `32 - count` later; re-reading `data` for `src` fixes the allocation but adds a load (148/423, 7 differing instructions) (src/krusty2/GR_BitString.cpp) |  |
+| `0x004239c0` | GR_BitString::ShiftBitsTowardFront | 0.893 | 420 | R | scheduling only: 8 of 150 instructions differ with registers and frame offsets masked, each basic block holding the same instructions in another order |  |
 | `0x00423b70` | GR_BitString::ShiftBitsTowardBack | 0.741 | 442 | R | scheduling only: 8 of 158 instructions differ with registers and frame offsets masked, each basic block holding the same instructions in another order |  |
 
 ## GraphicsTest.cpp
@@ -259,7 +259,7 @@ Diagnosed: R 50, S 92, not yet 19.
 
 | VA | function | score | size | diagnosis | reason | search record |
 |---|---|---:|---:|---|---|---|
-| `0x004a5e40` | MotionManager::LoadVue | 0.897 | 1090 |  | note: register permutation: retail file in ebx, poses and the zero constant in ebp, path in esi; the candidate swaps ebx/ebp and esi/edi | [MOTNCTRL.md#loadvue](MOTNCTRL.md#loadvue) |
+| `0x004a5e40` | MotionManager::LoadVue | 0.897 | 1090 | R | spills only: 4 of 301 instructions differ with registers and frame offsets masked, each basic block holding retail's instructions, in its order or another, but for the moves, saves and reload jumps of another register allocation | [MOTNCTRL.md#loadvue](MOTNCTRL.md#loadvue) |
 | `0x004a70c0` | Character::AdvanceMotionInterpolated | 0.532 | 3327 | S | inline boundary: retail calls operator* 0x5015b0 (+0x54c) for the playback extrapolation's `delta * ffps` where ours expands it through a Vec3 constructor call (+0x517..+0x554), and constructs two CharacterPose temporaries by call at the playback blend (+0x12f, +0x13b) where ours makes one; dead code: retail keeps the copies of the blend loop's three unused weighted sums after each operator+ (+0x942, +0x99a, +0x9ee), which VC6 drops from ours; frame 0x2d0 against 0x2dc | [MOTNCTRL.md#advancemotioninterpolated](MOTNCTRL.md#advancemotioninterpolated) |
 | `0x004a7dc0` | RotatePose | 0.964 | 523 | R | scheduling only: 4 of 137 instructions differ with registers and frame offsets masked, each basic block holding the same instructions in another order | [MOTNCTRL.md#rotatepose](MOTNCTRL.md#rotatepose) |
 | `0x004a8c50` | Character::ApplyMotionBlendAtPhase | 0.772 | 1011 | S | frame: retail keeps two otherwise unused CharacterPose temporaries, constructed by calls to 0x4a8930 at the top of the pose loop (+0x177, +0x182), where ours makes no call; their 2 x 0x2c bytes are the frame difference (0x1cc against 0x224) | [MOTNCTRL.md#applymotionblendatphase](MOTNCTRL.md#applymotionblendatphase) |
@@ -308,7 +308,7 @@ Diagnosed: R 50, S 92, not yet 19.
 | VA | function | score | size | diagnosis | reason | search record |
 |---|---|---:|---:|---|---|---|
 | `0x004c69c0` | PCTextureMap::CreateSurface | 0.952 | 2033 | S | block layout: the non-mip fallback chain's tail merges are mirrored: ours keeps the 4444 (0x115c) and 1555 (0x613) cases whole (+0x1c6..+0x20d) and jumps 555 (+0x26d) and 565 (+0x294) into the 4444 case, where retail keeps 555 and 565 whole (+0x237..+0x28e) and jumps 1555 (+0x1ee) and 4444 (+0x1c6) into the 565 case |  |
-| `0x004c71c0` | PCTextureMap::Clone | 0.799 | 600 |  | note: retail extent 600 (538 is the masked comparable count), candidate 590; 43 code diffs, all in the 8-bit colour-key block: retail builds the key in edx with ebx as the byte scratch and loads the vtable late; the ebx/ebp swap of the cached 1 and the pointer |  |
+| `0x004c71c0` | PCTextureMap::Clone | 0.799 | 600 | R | spills only: 8 of 197 instructions differ with registers and frame offsets masked, each basic block holding retail's instructions, in its order or another, but for the moves, saves and reload jumps of another register allocation |  |
 | `0x004c7b40` | PCTextureMap::CopyRectTo | 0.861 | 750 | S | code placement: ours forms the 8-bit row pointer `line = from - left` (+0x18c) above the inner loop's `cmp ebp, edx; jg` guard (+0x190), where retail forms it after the guard with `left - to` (+0x192..+0x198), spills it, and enters the loop past its reload with an extra jmp (+0x19e) |  |
 
 ## PCVideoCard.cpp
@@ -325,7 +325,7 @@ Diagnosed: R 50, S 92, not yet 19.
 | VA | function | score | size | diagnosis | reason | search record |
 |---|---|---:|---:|---|---|---|
 | `0x004cdf10` | Halve8888 | 0.923 | 615 | S | instruction selection: VC6 strength-reduces the lower row to `top + sourceStride` (`lea edx, [ecx + ebp*4]` +0x48) and reads both lower alphas off the biased upper pointer (+0xca, +0x113), where retail biases its lower pointer to the alpha byte (+3) and reads both alphas and the lower-left red through its spilled copy (+0xcb, +0x117, +0xdf) |  |
-| `0x004ce420` | Halve1555 | 0.746 | 456 |  | note: frame 0x10 and the x loop match; VC6 loads `source` into ebp at entry (ebp pushed before the height guard) and forms the next source row in ebp where retail uses eax and copies it at the row head; first pixel's zero extension in ecx (retail edi) (2026-12-07: 11 more row-pointer forms, none closer; PIXTRANS.md) |  |
+| `0x004ce420` | Halve1555 | 0.746 | 456 | R | spills only: 9 of 143 instructions differ with registers and frame offsets masked, each basic block holding retail's instructions, in its order or another, but for the moves, saves and reload jumps of another register allocation |  |
 | `0x004ce5f0` | Halve555 | 0.569 | 1055 | S | instruction selection at three sites: the plain path's `unsigned int` pixels are zero-extended at the load in ours (`xor r, r; mov r16, [m]`, four, +0x300..+0x314) where retail masks its word loads later with `and r, 0xffff` (+0x309..+0x344), VC6's form for `unsigned short` locals; VC6 folds the pack's red term into a masked shift (`and esi, 0xfc00` +0x393) where retail shifts step by step (+0x3a9..+0x3c4); and the keyed path loads the key as a dword where retail reloads a word (`mov bx, [ebp + 0x24]`, +0x190, +0x1f2, +0x225, +0x258) |  |
 | `0x004cea10` | Halve565 | 0.569 | 1055 | S | instruction selection, as in Halve555 (0x004ce5f0): the plain path's `unsigned int` pixels are zero-extended at the load (+0x300..+0x314) where retail masks its word loads later with `and r, 0xffff` (+0x309..+0x344); VC6 folds the pack's red term into a masked shift (`and esi, 0xf800` +0x393) where retail shifts step by step (+0x3a9..+0x3c4); and the keyed path loads the key as a dword where retail reloads a word (+0x190, +0x1f2, +0x225, +0x258) |  |
 | `0x004cee30` | Halve8 | 0.997 | 1133 | R | registers and frame slots only: 2 of 342 instructions differ, none once both are masked |  |
@@ -371,14 +371,14 @@ Diagnosed: R 50, S 92, not yet 19.
 
 | VA | function | score | size | diagnosis | reason | search record |
 |---|---|---:|---:|---|---|---|
-| `0x004e6f80` | RecorderWorkerThread | 0.968 | 2101 |  | note: case 1 `goto opened` reproduces retail's jmp into case 2's tail; left: case 2's `[0xc8]=1; Leave` suffix still cross-jumps into case 4 (retail keeps it), and `name`/`headerSize` slots swap (0x08/0x10); real extent 2148 |  |
+| `0x004e6f80` | RecorderWorkerThread | 0.968 | 2101 | R | spills only: 4 of 618 instructions differ with registers and frame offsets masked, each basic block holding retail's instructions, in its order or another, but for the moves, saves and reload jumps of another register allocation |  |
 | `0x004e7d60` | VCRInterface::Tick | 0.857 | 2412 | S | zero register: retail caches 0 in eax for the [esi + 0x88]/[esi + 0x84] tests and stores (+0x4d, +0x1c3, +0x1bf, +0x330) where ours tests and stores immediates (+0x1bd, +0x351), and constant 1 goes the other way (retail hoists `mov ebp, 1` above the je at +0x843 and stores ebp, where ours stores an immediate at +0x8e9); ours also cross-jumps later into the shared [esi + 0xd4] tail (+0x2d7 to +0x902; retail to +0x8d9) |  |
 
 ## ResourceManager.cpp
 
 | VA | function | score | size | diagnosis | reason | search record |
 |---|---|---:|---:|---|---|---|
-| `0x004e9030` | ResourceManager::AddArchive | 0.991 | 804 |  | note: 5 code diffs, all from retail homing `archive` in the `new` temporary's slot: `mov [esp+0x14], ebx` after the EH state reset and `mov eax, [esp+0x14]` for the success return (the 6 missing bytes) |  |
+| `0x004e9030` | ResourceManager::AddArchive | 0.991 | 804 | R | spills only: 5 of 266 instructions differ with registers and frame offsets masked, each basic block holding retail's instructions, in its order or another, but for the moves, saves and reload jumps of another register allocation |  |
 
 ## SceneManager.cpp
 
@@ -475,7 +475,7 @@ Diagnosed: R 50, S 92, not yet 19.
 | VA | function | score | size | diagnosis | reason | search record |
 |---|---|---:|---:|---|---|---|
 | `0x00522440` | TrackGameMode::ResetDefaults | 0.979 | 427 | R | scheduling only: 4 of 96 instructions differ with registers and frame offsets masked, each basic block holding the same instructions in another order |  |
-| `0x005238f0` | TrackGameMode::FindDataFile | 0.958 | 355 |  | note: block layout and the single `return 0` tail are retail's; retail keeps fopen's result in eax until the found block (`mov edx, eax` there), VC6 here gives `file` edx after each fopen |  |
+| `0x005238f0` | TrackGameMode::FindDataFile | 0.958 | 355 | R | spills only: 5 of 129 instructions differ with registers and frame offsets masked, each basic block holding retail's instructions, in its order or another, but for the moves, saves and reload jumps of another register allocation |  |
 
 ## Vehicle.cpp
 
