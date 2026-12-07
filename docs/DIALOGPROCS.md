@@ -191,6 +191,25 @@ checks all 20 retail bytes, writable COFF data storage, the exported symbol
 and absence of dynamic initialization. The file groups reconstructed storage;
 it does not assert original translation-unit ownership.
 
+## DlgProcs.h
+
+The header declares dlgprocs.cpp's dialogs with their constructors inline,
+as retail has them: KrustyUI::OpenMenu (`0x00499b20`) constructs MainDlg,
+UserNameDlg and RemoveProfileDlg in place, and it allocates MainDlg's 0x7f80
+bytes and SinglePlayerDlg's 0x7f64. SPBikeRiderDlg::MarkPendingRelease is
+`0x004d72a0`, among ProCircuitProcs.cpp's code: the linker folded it with
+PCCentralBikeRiderDlg's identical override.
+
+### DemoDlg
+
+DemoDlg's constructor is declared `inline` in DlgProcs.h and defined in
+DemoDlg.h, which bikerace.cpp includes ([BIKERACE.md](BIKERACE.md) has the
+construction evidence). Any inline body in DlgProcs.h, even an unused one,
+changes VC6's code for SelectGamePicProcs.cpp's FillFileList `0x004f17a0`
+(that file includes the header); a declaration does not. Its destructor is
+the implicit one, folded: the scalar deleting destructor `0x0049bdb0`, which
+TransDlg's binding shares.
+
 ## Loading-progress dialog connection
 
 `KrustyUI::progressDialog` at +0x490 now has type `UIDialog*`. LoadingDlg's

@@ -99,7 +99,7 @@
     "src/krusty2/DirectXVersion.cpp": {"addr-comment": 1, "status-comment": 4},
     "src/krusty2/DirectoryList.h": {"addr-comment": 9, "offset-comment": 1, "placeholder-name": 2, "brace-same-line": 1, "pragma-once": 1, "include-guard": 1},
     "src/krusty2/DisplayMode.h": {"addr-comment": 3, "offset-comment": 7, "pragma-once": 1, "include-guard": 1},
-    "src/krusty2/DlgProcs.h": {"addr-comment": 47, "offset-comment": 18, "status-comment": 2, "placeholder-name": 1, "pragma-once": 1, "include-guard": 1},
+    "src/krusty2/DlgProcs.h": {"placeholder-name": 1, "pragma-once": 1, "include-guard": 1},
     "src/krusty2/EArray.h": {"addr-comment": 3, "brace-same-line": 4, "pragma-once": 1, "include-guard": 1},
     "src/krusty2/EcoCoordinates.h": {"pragma-once": 1, "include-guard": 1},
     "src/krusty2/EcoSystem.cpp": {"addr-comment": 14, "offset-comment": 4, "status-comment": 27, "placeholder-name": 1, "reinterpret-cast": 5, "brace-same-line": 54},

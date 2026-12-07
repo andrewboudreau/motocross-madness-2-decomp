@@ -1,14 +1,16 @@
+// DlgProcs.h
+//
+// The front-end dialogs of dlgprocs.cpp: the main menu, the single player
+// pages, the profile, intro, credits and loading screens, the ghost and
+// replay files, and their message boxes. Each dialog handles its messages in
+// HandleEvent.
 #pragma once
 
 #include "DialogProc.h"
 #include "KrustyUI.h"
 
-// dlgprocs.cpp (__FILE__ 0x0056963c): the front-end dialogs' message
-// procedures (their vtable slot 29), a few other slots and their helpers.
-// Names are provisional; the dialog classes are RTTI names.
-
-// 0x0044b0a0 / 0x0044b0e0: qsort orders of list rows by the number in their
-// text (ascending / descending).
+// qsort orders of list rows by the number in their text (ascending,
+// descending).
 int CompareRowNumbersAscending(const void* a, const void* b);
 int CompareRowNumbersDescending(const void* a, const void* b);
 
@@ -19,23 +21,22 @@ int UseSelectedProfile(DialogEvent* event);
 // Closes `dialog` (CreditsVidDlg passes it as a callback).
 void CloseDialogCallback(UIDialog* dialog);
 
-// 0x0044c930 / 0x0044c9f0: label the four "ButStats" buttons from string
-// ids / with texts (a zero argument leaves the button).
+// Label the four "ButStats" buttons from string ids or with texts (a zero
+// argument leaves the button).
 void SetStatsButtonResources(DialogEvent* event, int resource1, int resource2, int resource3,
                              int resource4);
 void SetStatsButtonTexts(DialogEvent* event, const char* text1, const char* text2, const char* text3,
                          const char* text4);
-// Empties the four "LstStats" lists; 0x0044cae0 adds a row to
-// each (a zero argument skips the list).
+// Empties the four "LstStats" lists; AddStatsRows adds a row to each (a zero
+// argument skips the list).
 void ClearStatsLists(DialogEvent* event);
 void AddStatsRows(DialogEvent* event, const char* row1, const char* row2, const char* row3,
                   const char* row4);
 
-// RTTI: MainDlg : UIDialog (vtable 0x00554fb8; 0x7f80 bytes, the size
-// KrustyUI 0x00499b20 allocates).
+// The main menu.
 class MainDlg : public UIDialog {
 public:
-    MainDlg() : UIDialog(1, "mainmenu.dtm") {} // inline (KrustyUI 0x00499b20)
+    MainDlg() : UIDialog(1, "mainmenu.dtm") {}
     void HandleEvent(DialogEvent* event);
     virtual int Tick(float frameTime);
     void FillProfileList();             // fills "LstProfiles"
@@ -53,21 +54,21 @@ public:
     float movieRestartTime;                   // seconds counted towards the 4 s restart delay
 };
 
-// RTTI: ChooseTCPMethodDlg : UIDialog (vtable 0x00551884).
+// Asks for the kind of TCP/IP connection: LAN or Internet.
 class ChooseTCPMethodDlg : public UIDialog {
 public:
     ChooseTCPMethodDlg() : UIDialog(1, "messbox2.dtm") {}
     void HandleEvent(DialogEvent* event);
 };
 
-// RTTI: NewbieDlg : UIDialog (vtable 0x00551c2c; 0x7f58 bytes).
+// New user information: points a new player at the Bike & Rider page.
 class NewbieDlg : public UIDialog {
 public:
     NewbieDlg() : UIDialog(1, "messbox2.dtm") {}
     void HandleEvent(DialogEvent* event);
 };
 
-// RTTI: NoDelCurProfileDlg : UIDialog (vtable 0x0055198c).
+// Warns that the current profile cannot be deleted.
 class NoDelCurProfileDlg : public UIDialog {
 public:
     NoDelCurProfileDlg() : UIDialog(1, "messbox2.dtm") {}
@@ -79,8 +80,8 @@ class SPEventDlg;
 class SPBikeRiderDlg;
 class SPRaceInfoDlg;
 
-// RTTI: SinglePlayerDlg : UIDialog (vtable 0x00551a94; 0x7f64 bytes, the
-// size KrustyUI 0x00499b20 allocates). It hosts three pages.
+// The single player screen. It hosts three pages: Event, Bike & Rider and
+// Race Info.
 class SinglePlayerDlg : public UIDialog {
 public:
     SinglePlayerDlg() : UIDialog(1, "SPBase.dtm") {}
@@ -93,7 +94,7 @@ public:
 };
 
 
-// RTTI: SPEventDlg : UIDialog (vtable 0x00551d34; 0x7f68 bytes).
+// The single player Event page.
 class SPEventDlg : public UIDialog {
 public:
     SPEventDlg() : UIDialog(1, "SPEvent.dtm") {}
@@ -111,25 +112,22 @@ public:
     int ghostPathCount;                       // their count
 };
 
-// RTTI: SPBikeRiderDlg : UIDialog (vtable 0x00551db8; 0x7f9c bytes).
+// The single player Bike & Rider page.
 class SPBikeRiderDlg : public UIDialog {
 public:
     SPBikeRiderDlg() : UIDialog(1, "SPBikeR.dtm") {}
     void HandleEvent(DialogEvent* event);
-    // 0x0044fab0 / 0x0044fa00 (a near miss): MPBikeRiderDlg's and
-    // PCCentralBikeRiderDlg's slot 22 and PCCentralBikeRiderDlg's slot 23
-    // share these bodies.
+    // Dragging the bike preview turns it.
     virtual int OnControlRelease(ControlEvent* event, InputButtonState* entry);
     virtual int OnControlPress(ControlEvent* event, InputButtonState* entry);
     virtual int Tick(float frameTime);                 // turns the bike view
     virtual int RenderPre3D();                // names the chosen bike's and rider's textures
-    // 0x004d72a0, folded with PCCentralBikeRiderDlg::MarkPendingRelease.
+    // Hides KrustyUI's scene as the page goes.
     virtual void MarkPendingRelease();
     void SyncValues(int apply);     // stores the chosen bike and rider
-    void FillBikeRiderLists();             // fills the bike and rider lists (a near miss)
+    void FillBikeRiderLists();             // fills the bike and rider lists
     void PaintPlateNumber(int number);   // paints the plate number on every bike
-    // MPBikeRiderDlg's identical method is folded into it.
-    void ApplyChosenRider();
+    void ApplyChosenRider();                  // marks the rider changed; RenderPre3D retextures it
     void ApplyChosenBike();                   // shows the chosen bike and loads its class's garage defaults
 
     Vector3 viewEye;                          // the bike view's eye
@@ -144,14 +142,14 @@ public:
     CameraRect previewArea;                   // the bike preview's area
 };
 
-// RTTI: SPRaceInfoDlg : UIDialog (vtable 0x00551e3c; 0x7f58 bytes).
+// The single player Race Info page.
 class SPRaceInfoDlg : public UIDialog {
 public:
     SPRaceInfoDlg() : UIDialog(1, "SPRInfo.dtm") {}
     void HandleEvent(DialogEvent* event);
 };
 
-// RTTI: CreditsVidDlg : UIDialog (vtable 0x005516f8).
+// The credits movie.
 class CreditsVidDlg : public UIDialog {
 public:
     CreditsVidDlg() : UIDialog(1, "credits.dtm") {}
@@ -166,7 +164,7 @@ public:
 // main menu instead of Intro3Dlg, and both end before their 3 seconds.
 extern int g_IntroSkipped;
 
-// RTTI: Intro2Dlg : UIDialog (vtable 0x00552260; 0x7f64 bytes).
+// The second intro screen.
 class Intro2Dlg : public UIDialog {
 public:
     Intro2Dlg() : UIDialog(1, "intro2.dtm") {}
@@ -179,7 +177,7 @@ public:
     int frameRan;                             // set once a frame has run
 };
 
-// RTTI: Intro3Dlg : UIDialog (vtable 0x005522e4; 0x7f60 bytes).
+// The third intro screen.
 class Intro3Dlg : public UIDialog {
 public:
     Intro3Dlg() : UIDialog(1, "intro3.dtm") {}
@@ -191,7 +189,7 @@ public:
     int frameRan;                             // set once a frame has run
 };
 
-// RTTI: EditBoxDlg : UIDialog (vtable 0x00552470; 0x7f60 bytes).
+// A message box that edits one line of text.
 class EditBoxDlg : public UIDialog {
 public:
     EditBoxDlg() : UIDialog(1, "messbox1.dtm") {}
@@ -206,41 +204,34 @@ public:
     int editBufferSize;                       // its size
 };
 
-// RTTI: DemoDlg : UIDialog (vtable 0x00550e18; 0x7f58 bytes): the overlay
-// over a demo replay. BikeRace::Create (0x00417ed0, bikerace.cpp line 0x2fb)
-// allocates 0x7f58 bytes for it when it plays a replay with KrustyUI's
-// playingDemo set, calls UIDialog(1, "credits.dtm") and writes the vtable
-// (0x00419329), so its constructor is inline. Its destructor is the folded
-// implicit one (scalar deleting wrapper 0x0049bdb0).
+// The overlay over a demo replay. BikeRace::Create shows it when it plays a
+// replay with KrustyUI's playingDemo set.
 class DemoDlg : public UIDialog {
 public:
-    // Defined in DemoDlg.h: any inline body in this header, even unused,
-    // changes VC6's code for FillFileList 0x004f17a0 (SelectGamePicProcs.cpp
-    // includes this header); a declaration does not.
+    // Defined in DemoDlg.h, which bikerace.cpp includes.
+    //! codegen: declared only; an inline body here changes SelectGamePicProcs.cpp's code -> DIALOGPROCS.md#demodlg
     inline DemoDlg();
     void HandleEvent(DialogEvent* event);
     virtual int Tick(float frameTime);
     virtual int OnControlPress(ControlEvent* event, InputButtonState* entry);
 };
 
-// The loading dialog's timer events since EventManager::LoadEvent
-// succeeded (Tick then adds the timer, AddTimer(0, 100, 0); the dialog
-// ends at 10);
-// 0x0059ae84: set once LoadEvent succeeded (Tick loads on its third frame
-// while clear); 0x0059ae88: only cleared with them (no other reference).
+// The loading dialog's timer events since EventManager::LoadEvent succeeded
+// (Tick then starts the dialog's timer; the dialog ends at 10).
 extern int g_LoadingTimerTicks;
+// Set once LoadEvent succeeded; while it is clear Tick loads on its third
+// frame.
 extern int g_LoadingEventLoaded;
+// Only cleared with the other two; nothing else uses it.
 extern int g_UnknownGlobal59ae88;
 
-// The 8-byte message 0xcc a network player sends when its race fails to
-// load.
+// The message 0xcc a network player sends when its race fails to load.
 struct LoadFailedMessage {
-    int header;                               // SendRaw (0x004ad280) writes the type byte here and the sequence at +0x02
+    int header;                               // SendRaw writes the type byte and the sequence number here
     int playerId;                             // the sender's player id
 };
 
-// RTTI: LoadingDlg : UIDialog (vtable 0x00554f34; 0x7f5c bytes): loads the
-// race while it is shown.
+// Loads the race while it is shown.
 class LoadingDlg : public UIDialog {
 public:
     explicit LoadingDlg(int flags) : UIDialog(flags, "loading.dtm") {}
@@ -253,34 +244,34 @@ public:
 // The loading screens per event type; each only names its own resource.
 class LoadSupercrossDlg : public LoadingDlg {
 public:
-    explicit LoadSupercrossDlg(int flags);    // 0x00450e30 (vtable 0x00551ec4)
+    explicit LoadSupercrossDlg(int flags);
 };
 class LoadEnduroDlg : public LoadingDlg {
 public:
-    explicit LoadEnduroDlg(int flags);        // 0x00450e80 (vtable 0x00551f48)
+    explicit LoadEnduroDlg(int flags);
 };
 class LoadQuarryDlg : public LoadingDlg {
 public:
-    explicit LoadQuarryDlg(int flags);        // 0x00450ed0 (vtable 0x00551fcc)
+    explicit LoadQuarryDlg(int flags);
 };
 class LoadNationalsDlg : public LoadingDlg {
 public:
-    explicit LoadNationalsDlg(int flags);     // 0x00450f20 (vtable 0x00552050)
+    explicit LoadNationalsDlg(int flags);
 };
 class LoadTagDlg : public LoadingDlg {
 public:
-    explicit LoadTagDlg(int flags);           // 0x00450f70 (vtable 0x005520d4)
+    explicit LoadTagDlg(int flags);
 };
 class LoadBajaDlg : public LoadingDlg {
 public:
-    explicit LoadBajaDlg(int flags);          // 0x00450fd0 (vtable 0x00552158)
+    explicit LoadBajaDlg(int flags);
 };
 
 // dplobby.h's DPCOMPORTADDRESS (VC6's DPLOBBY.H predates it, so it is
-// declared here like Net.h's other DirectPlay records): CreateAddress
-// (0x004abf10) passes it as the DPAID_ComPort element with size 0x14.
-// BuildComPortAddress (0x004ae410, between Net.cpp and NetProcs.cpp) fills
-// it from SerialPopupDlg's selections before CreateAddress(DPSPGUID_SERIAL).
+// declared here like Net.h's other DirectPlay records): CreateAddress passes
+// it as the DPAID_ComPort element. BuildComPortAddress fills it from
+// SerialPopupDlg's selections before CreateAddress builds a DPSPGUID_SERIAL
+// address.
 struct NetComPortAddress {
     int port;                                 // port
     int baudRate;                             // baud rate
@@ -294,36 +285,35 @@ void BuildComPortAddress(struct SerialSettings* settings, NetComPortAddress* add
 // exists).
 void CreateProfile(DialogEvent* event);
 
-// RTTI: UserNameDlg : UIDialog (vtable 0x00554988): asks for the profile name.
+// Asks for the profile name.
 class UserNameDlg : public UIDialog {
 public:
-    UserNameDlg() : UIDialog(1, "messbox1.dtm") {} // inline (KrustyUI 0x00499b20)
+    UserNameDlg() : UIDialog(1, "messbox1.dtm") {}
     void HandleEvent(DialogEvent* event);
 };
 
-// RTTI: ProfileExistsDlg : UIDialog (vtable 0x005521dc; 0x7f58 bytes).
+// The profile already exists: load it, or create a new one.
 class ProfileExistsDlg : public UIDialog {
 public:
     ProfileExistsDlg() : UIDialog(1, "messbox2.dtm") {}
     void HandleEvent(DialogEvent* event);
 };
 
-// RTTI: RemoveProfileDlg : UIDialog (vtable 0x00551908).
+// Asks whether to remove the profile.
 class RemoveProfileDlg : public UIDialog {
 public:
-    RemoveProfileDlg() : UIDialog(1, "messbox2.dtm") {} // inline (KrustyUI 0x00499b20)
+    RemoveProfileDlg() : UIDialog(1, "messbox2.dtm") {}
     void HandleEvent(DialogEvent* event);
 };
 
-// cdecl 0x0047b570 (gameui.cpp): resizes a DebugMalloc'd block (also
-// declared in ProCircuitProcs.h).
+// gameui.cpp: resizes a DebugMalloc'd block (also declared in
+// ProCircuitProcs.h).
 void* ResizeDebugBlock(void* block, unsigned int size);
 
 class GhostFilesDlg;
 class ReplayFilesDlg;
 
-// RTTI: GhostReplayDlg : UIDialog (vtable 0x00551800): hosts the ghost and
-// replay file pages.
+// Hosts the ghost and replay file pages.
 class GhostReplayDlg : public UIDialog {
 public:
     GhostReplayDlg() : UIDialog(1, "GRBase.dtm") {}
@@ -334,7 +324,7 @@ public:
     ReplayFilesDlg* replayPage;               // ReplayFilesDlg page
 };
 
-// RTTI: GhostFilesDlg : UIDialog (vtable 0x00552368; 0x7f88 bytes).
+// The ghost files page.
 class GhostFilesDlg : public UIDialog {
 public:
     GhostFilesDlg() : UIDialog(1, "GhostFil.dtm") {}
@@ -350,7 +340,7 @@ public:
     char editedDescription[0x20];             // the description being edited
 };
 
-// RTTI: ReplayFilesDlg : UIDialog (vtable 0x005523ec; 0x7f88 bytes).
+// The replay files page.
 class ReplayFilesDlg : public UIDialog {
 public:
     ReplayFilesDlg() : UIDialog(1, "ReplyFil.dtm") {}
