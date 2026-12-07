@@ -193,7 +193,7 @@
     "src/krusty2/ManagedTexture.cpp": {"brace-same-line": 15},
     "src/krusty2/ManagedTexture.h": {"addr-comment": 5, "offset-comment": 9, "placeholder-name": 1, "pragma-once": 1, "include-guard": 1},
     "src/krusty2/Math3D.cpp": {"addr-comment": 5, "status-comment": 4},
-    "src/krusty2/Math3D.h": {"addr-comment": 31, "offset-comment": 3, "status-comment": 9, "include-guard": 1},
+    "src/krusty2/Math3D.h": {"include-guard": 1},
     "src/krusty2/Matrix4.h": {"pragma-once": 1, "include-guard": 1},
     "src/krusty2/MatrixUtil.cpp": {"addr-comment": 10, "status-comment": 4, "reinterpret-cast": 3, "brace-same-line": 15},
     "src/krusty2/MatrixUtil.h": {"addr-comment": 2, "status-comment": 1, "brace-same-line": 2, "pragma-once": 1, "include-guard": 1},

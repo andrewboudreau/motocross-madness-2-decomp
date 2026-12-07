@@ -78,3 +78,78 @@ This unit includes only `Vec3.h`, so it introduces no per-unit vector constants
 or dynamic initializers. [Vector call evidence](VECTOR_CALLS.md) records the
 explicit-output ABI, overlap behavior, dot-product grouping, source-ownership
 limits and the 31,873-case native comparison.
+
+## Math3D.h
+
+The header the physics and the scene share. Its name, the type names and its
+original ownership are ours (tier 3). Math3D.cpp, QuatUtil.cpp
+([QUATUTIL.md](QUATUTIL.md)), MatrixUtil.cpp ([MATRIX_UTIL.md](MATRIX_UTIL.md)),
+BoundingBoxTreeQuery.cpp (MatrixMultiply), VectorCalls.cpp, CrossProduct.cpp,
+OrientationAngles.cpp and AxisSettle.cpp define what it declares.
+
+### Types
+
+- `Vec3` is three consecutive floats, 12 bytes (tier 1): every helper reads
+  and writes x, y and z at +0, +4 and +8, and a 12-byte result always comes
+  back through a hidden result pointer (VC6 returns only 1-, 2-, 4- and
+  8-byte structs in registers).
+- `Matrix4` is a 4x4 float matrix, row-major. Its size and element offsets
+  are tier 1: copies are a `rep movsd` of 16 dwords, and SoultreeObject's
+  constructor sets elements 0, 5, 10 and 15 to 1.0f and the rest to 0. The
+  row-vector convention (v' = v * M, the translation in elements 12 to 14)
+  is tier 2: UpdateWorldMatrix (`0x004fb4f0`) computes world = local *
+  parent, and SetPosition writes elements 12 to 14 of the local matrix.
+- The layouts are D3DVECTOR's and D3DMATRIX's, and the inline operators
+  mirror d3dvec.inl (D3D_OVERLOADS). Whether the game used the SDK types is
+  tier 3; these helpers compile the same either way. Matrix4's empty
+  constructor matters to the code ([MATRIX_UTIL.md](MATRIX_UTIL.md)).
+
+### CrossProduct
+
+The components are d3dvec.inl's CrossProduct, and PhysicsRigidBody slot 36
+(`0x004cc230`) computes the same r.y*F.z - r.z*F.y, r.z*F.x - r.x*F.z and
+r.x*F.y - r.y*F.x (tier 2). Both products are bracketed, and Math3D.h tags
+the helper `//! codegen`. Around the first product the parentheses make VC6
+issue each `fsubp` between the load and the store of the previous
+component's copy, as retail does at every such copy (82 sites); without them
+it issues the store first. Around the second they place an integer
+instruction of PhysicsRigidBody slot 11 (`0x004cc630`, the `lea` of an
+argument address) before the torque term's `fsubr`, as retail does
+([VC6_OPERAND_ORDER.md](VC6_OPERAND_ORDER.md#3-redundant-parentheses-around-a-product)).
+
+### RotateVector
+
+v * M with the upper 3x3 only, inlined in the PhysicsRigidBody step for I*w
+and invInertia*tau. `v` is taken by value because retail copies the source
+vector to a stack local before the multiply (tier 2 shape; the name is tier
+3), and Math3D.h tags it `//! codegen`.
+
+### The vector constants
+
+`kVec3Zero`, `kVec3XAxis`, `kVec3YAxis` and `kVec3ZAxis`. 73 retail units
+(`0x00403c20` to `0x00533000`) have the same four VC6 dynamic initializers,
+which build (0,0,0), (1,0,0), (0,1,0) and (0,0,1) in a stack temporary and
+copy each into a 12-byte `.bss` global of the unit (tier 2). That is a
+namespace-scope `static const Vec3 name = Vec3(a, b, c);` in a widely
+included header: the user-declared constructor forces dynamic
+initialization, and copy-initialization gives the stack-temporary copy,
+where direct initialization (`name(a, b, c)`) stores the floats straight
+into the global. This was checked against ProjectedShadow.cpp's exact `$E`
+targets ([PROJECTEDSHADOW.md](PROJECTEDSHADOW.md#the-vector-constants)) and
+the constraint unit's `0x0043c8f0`. PhysicsBody reads its unit's zero
+(`0x006899c0`) and PhysicsRigidBody its own (`0x00689a00`). The names are
+tier 3. Math3D.h tags the four `//! codegen`;
+[INITIALIZERS.md](INITIALIZERS.md) places each unit's set.
+
+### The call views
+
+`Vec3DotCall`, `Vec3ScaleCall`, `Vec3AddCall`, `Vec3SubtractCall` and
+`CrossProductCall`. At some call sites retail calls the out-of-line COMDAT
+copy of an inline Vec3 helper instead of expanding it, where the caller ran
+out of inline budget ([VC6_INLINE_BUDGET.md](VC6_INLINE_BUDGET.md)). Those
+sites call these plain declarations, which VC6 cannot inline: one
+declaration per retail address, in the pointer or reference form its
+callers use (the ABI is the same). VectorCalls.cpp
+([VECTOR_CALLS.md](VECTOR_CALLS.md)) and CrossProduct.cpp define them; the
+names and their header and unit ownership are ours. The Vec3 constructor's
+out-of-line copy is `0x00404e60` ([VECTOR_CONSTRUCTORS.md](VECTOR_CONSTRUCTORS.md)).

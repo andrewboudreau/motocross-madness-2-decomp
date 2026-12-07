@@ -34,7 +34,10 @@ SDK where noted.
 Codegen evidence for the types (`Matrix4`, `Vector3`):
 
 - An empty user-declared `Matrix4` constructor makes VC6 copy a by-value
-  result straight from the returned pointer (the Camera constructor needs it).
+  result straight from the returned pointer (the Camera constructor needs it,
+  and so does PhysicsBody::SetInertia `0x004cbe40`). Without it, as a POD
+  struct, VC6 inserts an extra 64-byte copy. D3DMATRIX has one under
+  D3D_OVERLOADS.
 - `MatrixMult` matches only through D3DMATRIX's `operator()(row, column)`
   accessor; plain `m[i][j]` indexing swaps the `fld`/`fmul` operands
   whichever way the product is written.
