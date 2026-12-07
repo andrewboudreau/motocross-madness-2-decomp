@@ -584,7 +584,7 @@ int EventManager::CreatePodiumScene()
     if (owner->lightManager && owner->lightManager->isEnabled)
         podiumObject->arcadeModel->SetUseLighting(1);
     FileStream* stream = new(__FILE__, 757) FileStream(g_ResourceManager);
-    podiumCharacterCount = resultCount < 3 ? resultCount : 3;
+    podiumCharacterCount = min(resultCount, 3);
     float chance = rand() * (1.0f / 32768);
     for (int slot = 0; slot < podiumCharacterCount; slot++) {
         Vector3 position;

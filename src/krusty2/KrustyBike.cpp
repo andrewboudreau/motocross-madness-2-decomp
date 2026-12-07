@@ -537,7 +537,7 @@ void KrustyBike::LookBackAtNearestRival()
 //! codegen: these three; KbAtLeast tests x > lo, which branches to the shared lower-bound exit -> KRUSTYBIKE.md#selectriderpose
 static inline float KbAtLeast(float x, float lo)
 {
-    return x > lo ? x : lo;
+    return max(x, lo);
 }
 
 static inline float KbAtMost(float x, float hi)
@@ -780,8 +780,8 @@ static inline int KbTrickChains(int trick, int input)
 
 // The smaller and the larger of two values.
 //! codegen: these two, nested in the crash clamp so that t goes through memory -> KRUSTYBIKE.md#updateriderpose
-static inline float KbMinF(float a, float b) { return a < b ? a : b; }
-static inline float KbMaxF(float a, float b) { return a > b ? a : b; }
+static inline float KbMinF(float a, float b) { return min(a, b); }
+static inline float KbMaxF(float a, float b) { return max(a, b); }
 
 // Plays the rider's and the bike's poses. A crashed bike, or one in the fixed steer pose,
 // plays its steer pose (from the steering, unless it is remote or a replay). During a
@@ -1034,7 +1034,7 @@ void KrustyBike::UpdateRiderPose(float dt)
                     lean = -lean;
                 float minimum = dt * 0.55371f;
                 float rate = lean * dt * 0.55371f;
-                backUpPhaseRate = (rate > minimum) ? rate : minimum;
+                backUpPhaseRate = max(rate, minimum);
             }
             backUpPhase += backUpPhaseRate;
             if (backUpPhase > 1.0f)

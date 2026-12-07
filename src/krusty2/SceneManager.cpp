@@ -1312,7 +1312,7 @@ int Scene::ReadStaticModels(LightManager* lights, ParticleManager* particleManag
             staticModels->casters[i].model = object;
             AppendChild(object->LoadModel(renderContext, sltPath, lights, modelTextures, 1), -1);
             int length = strcspn(sltPath, ".");
-            count = length < 0x14 ? length : 0x14;
+            count = min(length, 0x14);
             strncpy(staticModels->casters[i].fileName, sltPath, count);
             staticModels->casters[i].fileName[count] = 0;
             staticModels->casters[i].model->SetPositionVec3(position);
@@ -1512,7 +1512,7 @@ int Scene::ReadAnimations(LightManager* lights, TextureMapManager* textureManage
         if (animationTable->entries[i].keyFramed)
             ResolveSltPath(file);
         int length = strcspn(file, ".");
-        int count = length < 0x14 ? length : 0x14;
+        int count = min(length, 0x14);
         strncpy(animationTable->entries[i].fileName, file, count);
         animationTable->entries[i].fileName[count] = 0;
         length = strlen(file);
@@ -2186,7 +2186,7 @@ int Scene::CountObjects(int* count)
         LogMessage(message);
     }
     *count += animations;
-    *count = *count > 1 ? *count : 1;
+    *count = max(*count, 1);
     return 1;
 }
 

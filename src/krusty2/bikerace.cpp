@@ -1441,7 +1441,7 @@ void BikeRace::SetSceneTime(float time)
 
 static inline float MaxFloat(float a, float b)
 {
-    return a > b ? a : b;
+    return max(a, b);
 }
 
 int BikeRace::Tick(float frameTime)

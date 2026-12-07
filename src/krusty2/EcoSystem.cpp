@@ -1753,7 +1753,7 @@ static inline void EcoNormalizeXZ(Vector3* v)
 //! codegen: these two are inline helpers of Render3D's -> ECOSYSTEM.md#ecosystemrender3d
 static inline float EcoMinOne(float v)
 {
-    return v < 1.0f ? v : 1.0f;
+    return min(v, 1.0f);
 }
 // The lit colour (no alpha) of a billboard face whose normal has the light
 // intensity `intensity`.
