@@ -143,6 +143,23 @@ EstimateRaceBytes(); needed += ...;`, the estimates or the constant first;
 arm's entry pointer declared at the arm's top. A table local for the car
 arm's inner loop gives 5760 (it drops the per-pass reloads).
 
+W7 round 8 (2026-12-07, none kept), measured with the census's strict
+instruction score as well (base 0.978, strict 6140, 2160 of 2208 aligned).
+Retail's inner loop forms the entry address (`lea eax, [ecx + ebx]`) before
+it loads the flags byte through the full path (`mov cl, [ecx + ebx]`), and
+its loop test and latch load the scene into eax; ours loads it into ecx at
+the loop entry only, and the latch already matches. Every form that gives
+retail's body moves the scratch registers one step (entries in edx, the
+arms in eax/ecx for retail's edx/eax) from the loop head to the end of the
+function:
+- full paths in the test and both arms: 0.956, strict 6599, aligned 2112;
+- the entry pointer or a `SceneAnimation&` with a full-path test: the same;
+- a typed local per arm (`CollisionCharacter* other`, `CarProcedural*
+  other`) with a full-path test: 0.963, 6490, 2132;
+- one `CollisionObject* owner` chosen in the arms and passed once: 0.936;
+- the car's `SetIgnoreListMode(1)` before the `groundProvider` store, with
+  the entry pointer or full paths: 0.977 and 0.955 (worse by a few bytes).
+
 `tools/emu_cases/quarry_load_event_objects.py` replays it against retail:
 0 of 1600 runs differ (2026-12-07, fpcw 0x27f and 0x7f).
 
