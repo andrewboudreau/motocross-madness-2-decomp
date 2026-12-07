@@ -99,11 +99,10 @@ refactors need. Each tool gets tests.
 Status 2026-12-07: all eight are in. The pin registry holds 224 pins in
 `tests/pins.json`; `tools/pins.py --check` recomputes them and `--update`
 repins at two roots ([TOOLCHAIN.md](TOOLCHAIN.md#pin-registry)).
-`tools/nonexact_proof.py` ([NONEXACT_PROOF.md](NONEXACT_PROOF.md)) proved
-every nonexact row with an emulation case on the 5275cb2e build: 165 of
-167 rows, 318,974 of 324,770 bytes, none differing from retail. The last
-two rows have cases now: EcoSystem::WriteListing proves, and
-Scene::ReadAnimations proves once retail's own sltPath overflow is left out
+`tools/nonexact_proof.py` ([NONEXACT_PROOF.md](NONEXACT_PROOF.md)) proves
+every nonexact row: on d02ab4cb (build-vpacsd87) all 161 rows, 316,889
+bytes, none differing from retail. Scene::ReadAnimations proves once
+retail's own sltPath overflow is left out of its inputs
 ([NONEXACT_PROOF.md](NONEXACT_PROOF.md#writelisting-and-readanimations)). The
 style lint stands at 12,959 flagged lines (`docs/STYLE_LINT.md`).
 
