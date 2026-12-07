@@ -49,9 +49,9 @@ unsigned int __stdcall ReceiveThreadProc(void* arg)
     events[2] = net->quitEvent;
     s_ReceiveBuffer = 0;
     DWORD signalled;
-    while ((signalled = WaitForMultipleObjects(3, events, FALSE, INFINITE)) != 2) {
+    while ((signalled = WaitForMultipleObjects(3, events, FALSE, INFINITE)) != WAIT_OBJECT_0 + 2) {
         switch (signalled) {
-        case 0: {
+        case WAIT_OBJECT_0: {
             long result = ReceiveMessages(ReadClock());
             if (result != 0) {
                 ReportDirectPlayError(result, __FILE__, 81);
@@ -59,7 +59,7 @@ unsigned int __stdcall ReceiveThreadProc(void* arg)
             }
             break;
         }
-        case 1:
+        case WAIT_OBJECT_0 + 1:
             index = 0;
             s_LastKeepAliveTime = s_KeepAliveTime = ReadClock();
             while (IsKeepAliveRunning(net)) {
