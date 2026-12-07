@@ -342,7 +342,7 @@ int PCJoystickDevice::ReadBufferedState(int)
             }
             continue;
         }
-        if (DEVICE_SUBTYPE(deviceInfo.deviceType) == DIDEVTYPEJOYSTICK_GAMEPAD) {
+        if (GET_DIDEVICE_SUBTYPE(deviceInfo.deviceType) == DIDEVTYPEJOYSTICK_GAMEPAD) {
             switch (events[i].offset) {
             case DIJOFS_X:
                 axisValues[0] = (float)events[i].data;
@@ -434,7 +434,7 @@ int PCJoystickDevice::ReadImmediateState(int value)
         return 0;
     if (device->GetDeviceState(sizeof(state), &state) < 0)
         return 0;
-    if (DEVICE_SUBTYPE(deviceInfo.deviceType) != DIDEVTYPEJOYSTICK_GAMEPAD) {
+    if (GET_DIDEVICE_SUBTYPE(deviceInfo.deviceType) != DIDEVTYPEJOYSTICK_GAMEPAD) {
         float axis;
         axis = (float)state.axes[0];
         axisValues[0] = axis;
@@ -509,7 +509,7 @@ int PCJoystickDevice::Update(int value)
         ReadBufferedState(value);
     else
         ReadImmediateState(value);
-    if (DEVICE_SUBTYPE(deviceInfo.deviceType) == DIDEVTYPEJOYSTICK_GAMEPAD && axisRepeatEnabled) {
+    if (GET_DIDEVICE_SUBTYPE(deviceInfo.deviceType) == DIDEVTYPEJOYSTICK_GAMEPAD && axisRepeatEnabled) {
         for (int i = 0; i < 6; i++)
             UpdateAxisRepeat(i, value);
     }
@@ -552,7 +552,7 @@ void PCJoystickDevice::SetJoystickFilter(unsigned char value)
 // in deviceSubtype.
 void PCJoystickDevice::DetectSubtype()
 {
-    int subtype = DEVICE_SUBTYPE(deviceInfo.deviceType);
+    int subtype = GET_DIDEVICE_SUBTYPE(deviceInfo.deviceType);
     if (subtype == DIDEVTYPEJOYSTICK_GAMEPAD)
         deviceSubtype = subtype;
     else if (subtype == DIDEVTYPEJOYSTICK_RUDDER)
@@ -1038,7 +1038,7 @@ failed:
 // in deviceSubtype.
 void PCMouseDevice::DetectSubtype()
 {
-    int subtype = DEVICE_SUBTYPE(deviceInfo.deviceType);
+    int subtype = GET_DIDEVICE_SUBTYPE(deviceInfo.deviceType);
     if (subtype == DIDEVTYPEMOUSE_FINGERSTICK)
         deviceSubtype = 0;
     else if (subtype == DIDEVTYPEMOUSE_TOUCHPAD)

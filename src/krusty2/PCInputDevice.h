@@ -103,10 +103,12 @@ struct DIDeviceInstance {
     unsigned short usage;
 };
 
-// A device's subtype: bits 8-15 of its type, spelled like Windows HIBYTE, as
-// DirectInput's GET_DIDEVICE_SUBTYPE is.
-//! codegen: the HIBYTE cast chain, for the byte load and the second mask -> INPUT_DEVICES.md#device_subtype
-#define DEVICE_SUBTYPE(type) ((unsigned char)(((unsigned short)(type) >> 8) & 0xff))
+// dinput.h's GET_DIDEVICE_SUBTYPE: bits 8-15 of a device type, with windef.h's
+// HIBYTE written out. Like the two DIERR values above, it stays in this header
+// rather than SdkCompat.h: without it here, KrustyUI.obj's and BikeRace.obj's
+// RTTI COMDATs come out in another order.
+//! codegen: the HIBYTE cast chain, for the byte load and the second mask -> INPUT_DEVICES.md#get_didevice_subtype
+#define GET_DIDEVICE_SUBTYPE(dwDevType) ((unsigned char)(((unsigned short)(dwDevType) >> 8) & 0xFF))
 
 // An effect's description, as EnumEffects' callback receives it:
 // DIEFFECTINFOA's layout.

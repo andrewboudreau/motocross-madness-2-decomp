@@ -31,7 +31,12 @@ The PC layer also names its acquisition/property helpers (`SetAcquired`,
 (`ReadBufferedState`, `ReadImmediateState`, `UpdateAxisRepeat`,
 `ApplyAxisDeadZone`), and keyboard modifier refresh (`RefreshModifierState`).
 DirectInput properties, cooperative flags, HRESULTs and modifier key codes
-use their SDK spellings without changing the decoded values. The joystick's
+use their SDK spellings without changing the decoded values. The macros among
+them come from `src/sdk/SdkCompat.h`, except the three that stay in
+`PCInputDevice.h` ([GET_DIDEVICE_SUBTYPE](#get_didevice_subtype)); the enums
+there are declarations and stay too. The units write data offsets,
+enumeration results and the buffer-peek count by name as well (`DIJOFS_*`,
+`DIMOFS_BUTTON0`..`3`, `DIENUM_*`, `INFINITE`). The joystick's
 effect, axis-range, dead-zone and POV members are named; their offsets are
 in the tables below.
 
@@ -186,7 +191,7 @@ zero-initialized storage.
   - Slot 20 uses the "BufferedJoystick" setting through `0x004c3a10`.
 
   Effect-related slots act only for device type 3 (+0x0c). Slot 19 reads the
-  subtype through [DEVICE_SUBTYPE](#device_subtype). The two `sprintf`
+  subtype through [GET_DIDEVICE_SUBTYPE](#get_didevice_subtype). The two `sprintf`
   lines of the effect enumeration are not used
   ([EnumEffectsCallback](#enumeffectscallback)).
 
@@ -234,13 +239,21 @@ objects, 80 bytes). PCInputDevice's own functions (`0x004c25f0`..`0x004c2710`)
 come just before the unit; PCInputDeviceType.cpp is the nearest source
 reference, but their unit is not established.
 
-### DEVICE_SUBTYPE
+### GET_DIDEVICE_SUBTYPE
 
-`PCInputDevice.h`'s macro for bits 8-15 of a device type. PCJoystickDevice's
-DetectSubtype (slot 19, `0x004c3af0`) matches only with the Windows `HIBYTE`
-cast chain that DirectInput's `GET_DIDEVICE_SUBTYPE` uses: it is what produces
-retail's byte load followed by a redundant `and eax, 0xff`. PCMouseDevice's
-DetectSubtype reads the subtype through the same macro.
+DirectInput's macro for bits 8-15 of a device type, defined in
+`PCInputDevice.h` with windef.h's `HIBYTE` written out (dinput.h defines it as
+`HIBYTE(dwDevType)`). PCJoystickDevice's DetectSubtype (slot 19, `0x004c3af0`)
+matches only with that `HIBYTE` cast chain: it is what produces retail's byte
+load followed by a redundant `and eax, 0xff`. PCMouseDevice's DetectSubtype
+reads the subtype through the same macro.
+
+The macro stays in `PCInputDevice.h`, with `DIERR_INPUTLOST` and
+`DIERR_NOTACQUIRED`, rather than in `src/sdk/SdkCompat.h`: taking it out of
+the header changes the order of the RTTI COMDATs in KrustyUI.obj and
+BikeRace.obj, and taking the two results out changes KrustyUI.obj's (objproof
+COMDAT-ORDER). Under its SDK name in this header, every includer's object is
+unchanged.
 
 ### PCJoystickDevice::ApplyAxisDeadZone
 
@@ -308,7 +321,7 @@ clamp helpers and the update `//! codegen`.
 RTTI PCControlInterface : ControlInterface. Its functions pass the literal
 `__FILE__` `PCControl.cpp`, so the TU is named, and canonical source is
 `src/krusty2/PCControl.cpp`. It adds the DirectInput object at
-+0xcc0 (`DirectInputCreateEx`, version 0x700, IID_IDirectInput7A) and an
++0xcc0 (`DirectInputCreateEx`, `DIRECTINPUT_VERSION` 0x0700, IID_IDirectInput7A) and an
 acquired flag at +0xcc4.
 
 | VA | Function |
