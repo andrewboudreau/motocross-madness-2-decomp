@@ -1,13 +1,13 @@
+// SkyCube.cpp
+//
+// The sky box that follows the camera.
 #include "SkyCube.h"
 
 #include "Camera.h"
 #include "Cube.h"
 #include "RenderTarget.h"
 
-// SkyCube, 0x004fb1e0..0x004fb2ab (see SkyCube.h). The destructor is
-// compiler-generated.
-
-// Slot 10 centres the cube on the current camera (RenderTarget +0x08).
+// The render target's current camera.
 #define CAMERA() (((RenderTarget*)renderContext)->currentCamera)
 
 SkyCube::SkyCube(int flags) : DrawableCube(flags)
@@ -24,6 +24,7 @@ SkyCube* SkyCube::Create(void* value, FileStream* stream, TextureContext* contex
     return 0;
 }
 
+// Centres the cube on the current camera, raised by centerHeight.
 int SkyCube::Tick(float frameTime)
 {
     Vector3 center;

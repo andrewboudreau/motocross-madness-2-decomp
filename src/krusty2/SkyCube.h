@@ -1,9 +1,7 @@
-// RTTI: SkyCube : DrawableCube : GameObject (COL 0x0055f1d8, vtable
-// 0x00557ba8, slots 0 and 10 overridden), 0x48 bytes: a DrawableCube kept
-// centred on the render target's camera. Its code sits at
-// 0x004fb1e0..0x004fb2ab, after the Shock family and before soultree.cpp
-// (first xref 0x004fdb7d); the TU name is unattested and the member names
-// are provisional. QuarryStuntEvent.cpp's loader creates it (line 744).
+// SkyCube.h
+//
+// The sky: a sky box kept centred on the camera, a set height above it. The
+// quarry event's loader creates it.
 #ifndef SKY_CUBE_H
 #define SKY_CUBE_H
 

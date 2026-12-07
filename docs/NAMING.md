@@ -3056,7 +3056,7 @@ tools/static_check.py passes.
 | GridRenderDevice (Griddraw.h) | `field_0x04` | `targetDisplay` | 2 | RenderTarget view (slots 7/8/15; +0x08 camera = currentCamera); RenderTarget.h declares PCVideoCard* targetDisplay at +0x04. No use; type void* kept. |
 | Grid1RenderHost (Grid1.h) | `field_0x04` | `targetDisplay` | 2 | View of the RenderTarget at Terrain+0x18 (+0x08 camera); RenderTarget.h +0x04 is targetDisplay. No use; type int kept. field_0x00 (vptr word) left. |
 | PCRenderTarget (was the TerrainShadow.cpp view TerrainShadowRenderTarget) | `field_0x1c8` | `triTextureBlendCaps` | 2 | SDK struct position: PCRenderTarget's D3DDEVICEDESC7 at +0x164 puts dpcTriCaps at +0x1a0 and dwTextureBlendCaps at +0x1c8; PCRenderTarget.h already names triRasterCaps 0x1a8, triTextureCaps 0x1c0, triTextureFilterCaps 0x1c4. Slot 14 0x0050a1a0 tests bit 4 (D3DPTBLENDCAPS_DECALALPHA) at 0x0050a214 before picking the stage-0 blend. |
-| Cube::SetVectors 0x0043d400 (Cube.h/cube.cpp) | `a` | `newCenter` | 2 | Parameter copied to the named member center when nonzero; SkyCube.cpp:43 calls SetVectors(&center, 0, 0). |
+| Cube::SetVectors 0x0043d400 (Cube.h/cube.cpp) | `a` | `newCenter` | 2 | Parameter copied to the named member center when nonzero; SkyCube.cpp:34 calls SetVectors(&center, 0, 0). |
 | DrawableGridNode::SelectTexture slot (Griddraw.h, Grid1.h) | `a` | `distance` | 2 | The override DrawableGridNodeSharedTextures::SelectTexture 0x0047caa0 (src/krusty2/Grid1.cpp:92) already names it distance and divides (16 << shift) * cameraFocalLength by it to get the on-screen detail; the caller passes ComputeViewerDetail 0x004815e0's viewer-to-bounds distance (local named detail at Griddraw.cpp:1161). |
 
 #### Exact-size padding members of the Wave 25 views
