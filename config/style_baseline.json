@@ -45,7 +45,7 @@
     "src/krusty2/CacheTexture.cpp": {"addr-comment": 2, "status-comment": 4, "placeholder-name": 2, "brace-same-line": 16},
     "src/krusty2/CacheTexture.h": {"addr-comment": 3, "offset-comment": 5, "placeholder-name": 1, "brace-same-line": 1, "pragma-once": 1, "include-guard": 1},
     "src/krusty2/Camera.cpp": {"addr-comment": 15, "offset-comment": 21, "status-comment": 7, "placeholder-name": 6, "reinterpret-cast": 1, "brace-same-line": 29},
-    "src/krusty2/Camera.h": {"addr-comment": 15, "offset-comment": 41, "status-comment": 1, "placeholder-name": 6, "pragma-once": 1, "include-guard": 1},
+    "src/krusty2/Camera.h": {"placeholder-name": 6, "pragma-once": 1, "include-guard": 1},
     "src/krusty2/CameraRect.h": {"pragma-once": 1, "include-guard": 1},
     "src/krusty2/CameraState.h": {"addr-comment": 3, "offset-comment": 3, "pragma-once": 1, "include-guard": 1},
     "src/krusty2/CarProcedural.cpp": {"addr-comment": 11, "offset-comment": 7, "status-comment": 10, "placeholder-name": 10, "reinterpret-cast": 13},

@@ -5,20 +5,15 @@
 #include "MatrixUtil.h"
 #include "RenderTarget.h"
 
-// RTTI: Camera : GameObject : BaseObject. Camera introduces primary slots 27-32
-// and overrides (among others) slots 5, 13 and 18. Names are provisional; the
-// member offsets are confirmed by the strict-exact constructor (0x0042e340)
-// and methods, and the class ends at +0x220 where FollowCamera's fields begin.
-
-
-// .rdata floats just before Camera's vtable: the constructor's near and far
-// planes, which ClampLimits also keeps as the closest near and farthest far
-// plane. Storage is supplied by GraphicsState.cpp.
-extern const float g_DefaultNearPlane; // 0x00550f6c 1.0f
-extern const float g_DefaultFarPlane;  // 0x00550f70 100000.0f
+// The constructor's near and far planes, which ClampLimits also keeps as
+// the closest near and farthest far plane. GraphicsState.cpp defines them.
+extern const float g_DefaultNearPlane; // 1.0f
+extern const float g_DefaultFarPlane;  // 100000.0f
 
 struct _iobuf; // FILE
 
+// The base 3D camera: where the eye is and where it looks, the viewport, and
+// the world, view and projection matrices built from them.
 class Camera : public GameObject {
 public:
     explicit Camera(int flags);
@@ -27,15 +22,14 @@ public:
     virtual void Disable();
     virtual void Enable();
     virtual GameObject* SetRenderContext(void* context);
-    // Per-frame update from the +0x170/+0x17c vectors (FollowCamera
-    // slots 10 and 47 call it directly).
+    // Per-frame update from the eye position and view direction.
     virtual int Tick(float frameTime);
     virtual int RenderPre3D();
     virtual int Render3D();
     virtual int OnActivate();
     virtual int OnControlPress(ControlEvent* event, InputButtonState* entry);
 
-    // Pure: Camera's vtable holds LIBCMT _purecall (0x00534cfe) in slot 27.
+    // Pure: PCCamera saves the screenshot.
     virtual void TakeScreenshot() = 0;
     virtual void UpdateMatrices();
     virtual int LookAt(Vector3 target);
@@ -43,75 +37,74 @@ public:
     virtual int SetViewMatrix(const Matrix4* value);
     virtual int SetProjectionMatrix(const Matrix4* value);
 
-    // 0x0042e8e0, called by slot 13: re-applies the default limits through
-    // 0x0042e960 and slot 28 when +0x1bc/+0x1c0 differ from them.
+    // Called by RenderPre3D: re-applies the default limits through
+    // ClampLimits and UpdateMatrices when nearPlane or farPlane differ from them.
     int ReapplyDefaultLimits();
-    // +0x1bc = max(minimum, g_DefaultNearPlane),
-    // +0x1c0 = min(maximum, g_DefaultFarPlane).
+    // nearPlane = max(minimum, g_DefaultNearPlane),
+    // farPlane = min(maximum, g_DefaultFarPlane).
     void ClampLimits(float minimum, float maximum);
-    int UpdateViewport(); // 0x0042e550, called by slot 8
-    // Stores a nonzero value in +0x16c and refreshes +0x1d0
-    // (FollowCamera slot 47 passes 66.0f).
+    int UpdateViewport(); // called by SetRenderContext
+    // Stores a nonzero field of view and refreshes projectionChangeFrames
+    // (the follow camera passes 66.0f).
     void SetFieldOfView(float value);
-    // 0x0042e9b0 (EventManager slot 10): sets each non-null part of the
-    // camera frame; the two directions are stored normalized.
+    // Sets each non-null part of the camera frame; the two directions are
+    // stored normalized.
     void SetFrame(const Vector3* position, const Vector3* forward, const Vector3* up,
                                const float* roll, const float* fov);
-    // Sets (absolute) or offsets the viewport x/width, derives the
-    // height from +0x1b8, centres it vertically in +0x1c8 and resubmits it.
+    // Sets (absolute) or offsets the viewport x/width, derives the height
+    // from heightWidthRatio, centres it vertically in targetHeight and
+    // resubmits it.
     int SetViewportWidth(int x, int width, int absolute);
-    // Stores the viewport, clamped to +0x1c4/+0x1c8, and resubmits it.
+    // Stores the viewport, clamped to targetWidth/targetHeight, and resubmits it.
     int SetViewport(int x, int y, int width, int height);
     // The viewport as left/top/right/bottom.
     void GetViewportRect(CameraRect* rect);
 
-    // renderContext (GameObject +0x18) holds the camera's RenderTarget.
+    // renderContext holds the camera's RenderTarget.
     RenderTarget* Owner() const { return static_cast<RenderTarget*>(renderContext); }
 
 protected:
     friend class RenderTarget;
-    friend class PCRenderTarget;    // PCRenderTarget.cpp slot 12 clears the viewport (+0x1a0)
-    friend class PCGame;           // slot 19 reattaches the camera (+0x18, +0x1a0)
-    friend class InstrumentOverlay; // TrackOverlay.cpp: slot 14 reads +0x1a0 and +0x1cc
-    friend class NameOverlay;       // TrackOverlay.cpp: reads +0x170
-    friend class KrustyUI;          // krustyui.cpp 0x00498cf0 clears +0x1d4/+0x1d8
-    friend class Fog;               // Fog.cpp: projection matrix (+0x6c) and viewport (+0x1a0)
-    friend class FogOff;            // Fog.cpp: projection matrix (+0x6c)
+    friend class PCRenderTarget;    // clears the camera's viewport
+    friend class PCGame;           // reattaches the camera (renderContext, viewport)
+    friend class InstrumentOverlay; // reads the viewport and viewportClearFrames
+    friend class NameOverlay;       // reads eyePosition
+    friend class KrustyUI;          // turns the garage camera's keys off
+    friend class Fog;               // projectionMatrix and viewport
+    friend class FogOff;            // projectionMatrix
 
 public:
     // The camera state is read directly by the 3D objects (ArcadeObject.cpp,
     // Krusty3DObjects.cpp: view matrix, eye, directions, focal length).
 
-    // Provisional Direct3D semantics: PCCamera submits these with transform
-    // kinds 1 (world), 3 (projection), and 2 (view), respectively.
-    Matrix4 worldMatrix;       // set by slot 30
-    Matrix4 projectionMatrix;  // set by slot 32
-    Matrix4 viewMatrix;        // set by slot 31
-    // Rebuilt by slot 28: [1] (+0x12c) is the projection times the viewport
-    // scale (0.5, -0.5, offset 0.5), [0] (+0xec) that times the view matrix.
+    // PCCamera submits these as the Direct3D world, projection and view
+    // transforms.
+    Matrix4 worldMatrix;       // set by SetWorldMatrix
+    Matrix4 projectionMatrix;  // set by SetProjectionMatrix
+    Matrix4 viewMatrix;        // set by SetViewMatrix
+    // Rebuilt by UpdateMatrices: [1] is the projection times the viewport
+    // scale (0.5, -0.5, offset 0.5), [0] that times the view matrix.
     Matrix4 screenMatrix[2];
-    float fieldOfView;                        // degrees, 77.0f (keys 0xc7/0xcf step it)
+    float fieldOfView;                        // degrees, 77.0f (the Home and End keys step it)
     Vector3 eyePosition;                      // (0, 0, 0); copied to previousEyePosition
     Vector3 viewDirection;                    // (0, 0, 1); copied to previousViewDirection
     Vector3 upDirection;                      // (0, 1, 0)
-    float roll;                               // roll, passed to the view matrix by slot 28
-    float focalLength;                        // half viewport width / tan(fov / 2) (slot 28)
-    float displayAspect;                      // display-mode width/height (0x0042e550)
-    // x, y, width, height, then min/max depth as floats (owner slot 14;
-    // the D3DVIEWPORT7 layout, whose first four members are DWORDs). Every
-    // reader converts, divides and compares the first four unsigned (fild
-    // with a zero high dword, shr, ja/jb); VisibilityClipper::TestBox
-    // 0x0052f570 alone clamps against the size with signed compares.
+    float roll;                               // roll, passed to the view matrix by UpdateMatrices
+    float focalLength;                        // half viewport width / tan(fov / 2) (UpdateMatrices)
+    float displayAspect;                      // display-mode width/height (UpdateViewport)
+    // x, y, width, height, then the depth range as floats: the D3DVIEWPORT7
+    // layout, which the owner submits. Unsigned, as the readers treat the
+    // first four.
     unsigned int viewport[6];
-    float heightWidthRatio;                   // height/width ratio (0x0042f0e0)
-    float nearPlane;                          // g_DefaultNearPlane (1.0f); slot 28 passes it to 0x004a1460
+    float heightWidthRatio;                   // height/width ratio (UpdateViewport, SetViewportWidth)
+    float nearPlane;                          // g_DefaultNearPlane (1.0f); UpdateMatrices passes it to ProjectionMatrix
     float farPlane;                           // g_DefaultFarPlane (100000.0f); likewise
-    int targetWidth;                          // owner width (0x0042e550)
-    int targetHeight;                         // owner height (0x0042e550)
-    int viewportClearFrames;                  // frames left in which slot 13 clears the viewport (owner slot 12)
-    int projectionChangeFrames;               // owner buffer count when the view changes, counted down by slot 10
-    int fovKeysEnabled;                       // field-of-view keys 0xc7/0xcf (slot 10)
-    int widthKeysEnabled;                     // viewport width keys 0xd2/0xd3 (slot 10)
+    int targetWidth;                          // owner width (UpdateViewport)
+    int targetHeight;                         // owner height (UpdateViewport)
+    int viewportClearFrames;                  // frames left in which RenderPre3D has the owner clear the viewport
+    int projectionChangeFrames;               // owner buffer count when the view changes, counted down by Tick
+    int fovKeysEnabled;                       // the field-of-view keys, Home and End (Tick)
+    int widthKeysEnabled;                     // the viewport width keys, Insert and Delete (Tick)
     float maxFieldOfView;                     // 109.0f
     float minFieldOfView;                     // 10.0f
     _iobuf* file;                             // FILE*, closed by the destructor
@@ -121,8 +114,8 @@ public:
     int field_0x1f4;
     int field_0x1f8;
     int field_0x1fc;
-    float lastMoveDistance;                   // distance moved last frame (slot 10)
-    float lastTurnAngle;                      // angle turned last frame (slot 10)
-    Vector3 previousEyePosition;              // eyePosition last frame (slot 10)
-    Vector3 previousViewDirection;            // viewDirection last frame (slot 10)
+    float lastMoveDistance;                   // distance moved last frame (Tick)
+    float lastTurnAngle;                      // angle turned last frame (Tick)
+    Vector3 previousEyePosition;              // eyePosition last frame (Tick)
+    Vector3 previousViewDirection;            // viewDirection last frame (Tick)
 };
