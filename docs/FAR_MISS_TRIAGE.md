@@ -201,7 +201,7 @@ the function were wrong, not a finding that it is.
 
 | # | VA | Function | Source | Score (strict) | Class | Risk | Linked by game build | EV | Diagnosis |
 |---|---|---|---|---|---|---|---|---|---|
-| 1 | `0x00493660` | KrustyBike::InterpolateNetworkState | src/krusty2/KrustyBike.cpp:2444 | 2349/8558 | R | low | yes, same file (0.989) | 625 | 2260/2260 insns, frame and slots exact, same 53 calls and 235 stores; 44 masked diffs (`c` widened through its stack home, `(len+50)^2` store order, fld/fmul order). |
+| 1 | `0x00493660` | KrustyBike::InterpolateNetworkState | src/krusty2/KrustyBike.cpp:2453 | 2351/8558 (2026-12-07; was 2349) | R | low | yes, same file (0.989) | 625 | 2260/2260 insns, frame and slots exact, same 53 calls and 235 stores; 44 masked diffs (`c` widened through its stack home, `(len+50)^2` store order, fld/fmul order). Round 7: the fld/fmul order was the wheel roll's squared speed, fixed by a z*z + (x*x + y*y) |v| helper (aligned 2203, 70 differing); the `(len+50)^2` store already precedes the test. |
 | 2 | `0x00492ad0` | KrustyBike::SendStateDelta | src/krusty2/KrustyBike.cpp:2181 | 192/2315 | R | low | yes, same file (0.992) | 531 | 640/642 insns, frame 0x34 exact, 5 hunks: the record-interval test is `je end` where retail has `jne deltas ; push 0 ; jmp end+1`, and the push order of the final call. |
 | 3 | `0x004e14a0` | BaseQuarryEvent::PrepareGeometry | src/krusty2/QuarryStuntEvent.cpp | 1760/1760 EXACT (was 166/1756) | R | low, emu case quarry_prepare_geometry agrees | yes, same file | 0 | Done 2026-12-04: the guard reads `TrackGame* game = g_TrackGame;`. Calibration case added at 1760 bytes (the 1756 extent dropped the jump table's last entry). |
 | 4 | `0x0040eca0` | SimulateLookAhead | src/krusty2/BikeAI.cpp | 1763/17585 (sample form 1542, emu-divergent) | S | med | yes, same file (0.957) | 481 | 17480 B compiled, frame 0x948 vs 0x93c, 132 calls in retail's order except the end site `contact = sideF * frontS + front` (calls 0x5015b0/0x421cb0 where retail inlines it with two ctor calls). The loop-head drag is `accR -= vR * drag` with `float drag = 0.0f` (retail's unfolded zero subtractions at 0x40f5fb) and `up` is set up in the `!side` arm. Left: retail loads up.x/up.z from a copy of the zero temporary (folded in the candidate), a few temporary/store orders, the frame. |
@@ -325,6 +325,18 @@ would plausibly write, singled out by the bytes).
    byte-local lerps (6 bytes each). Dropping a `to` local gives retail's
    widening but moves the 1/0 constant registers (aligned 2090-2178). The
    function's status comment lists the forms measured.
+   Round 7 (2026-12-07, 2349 -> 2351, aligned 2197 -> 2203, 70 differing):
+   the wheel roll computes |v| through `KbMagnitude`, which sums the squares
+   z*z + (x*x + y*y) as Vec3Normalize `0x005087b0` does; retail then loads y,
+   x, z (inferred from the bytes; `z*z + (y*y + x*x)` is the same code,
+   `y*y + (x*x + z*z)` 2201 and `x*x + (y*y + z*z)` 2202 aligned). Written
+   inline instead of through a reference helper, all twelve shapes and the
+   accumulated form lose 130 instructions (206 differing). Restating `to` at
+   the top of one arm of each byte lerp (VC6_MATCHING's bool-in-bl lever,
+   64 combinations) is inert in the latch arm and worse in the others
+   (2111-2198 aligned). The `(len + 50)^2` store already precedes the
+   AllowWarping test (KbWithinWarpBandOf); what is left there is where VC6
+   schedules the compare. Emu `kb_net_interpolate` 0/400 differ.
 
 2. **0x00492ad0 KrustyBike::SendStateDelta** (192/2315).
    Confirmed: frame 0x34 exact, 5 hunks. Retail's record-interval test is

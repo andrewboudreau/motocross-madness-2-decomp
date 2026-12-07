@@ -74,6 +74,15 @@ static inline float KbLength(const Vec3& v)
     return (float)sqrt(lengthSq);
 }
 
+// |v| through FastSqrt; the squares are summed z*z + (x*x + y*y), as in Vec3Normalize.
+static inline float KbMagnitude(const Vec3& v)
+{
+    float lengthSq = v.z * v.z + (v.x * v.x + v.y * v.y);
+    if (lengthSq == 1.0f)
+        return 1.0f;
+    return FastSqrt(lengthSq);
+}
+
 // File data, in retail .data order (0x0056cb88..0x0056d0a4).  The network and stall
 // controls just before it (0x0056cb3c..0x0056cb68) are in src/krusty2/KrustyBikeState.cpp.
 // .data 0x0056cb88: six trick records {id, name[32]}; slot 97 registers the clips by
@@ -2390,7 +2399,7 @@ static inline int KbWithinWarpBandOf(float dist2, float limitSq, float frame, fl
 // lap and crash flags of the state and runs the physics bookkeeping of a step.
 // `dt` is unused; `a` is set for the live game (lap and race fields are taken over).
 //
-// Partial (8545 bytes retail, candidate 8551; 2349 strict; aligned 2197 instructions, 76
+// Partial (8545 bytes retail, candidate 8551; 2351 strict; aligned 2203 instructions, 70
 // differing): the frame (0x58)
 // and stack slots match retail (tools/frame_layout.py). What fixed the shape so far: 4-byte
 // locals are declared at function scope in retail slot order (ratio, dist2, len, reset)
@@ -2434,13 +2443,13 @@ static inline int KbWithinWarpBandOf(float dist2, float limitSq, float frame, fl
 // either operand order do not move it), the velocity
 // AllowWarping load (`cmp mem` for retail's `mov eax`; a local, `!= 0` and an inline test
 // do not change it; an inline `KbShouldWarp(dist2, frame, warp)` helper unfolds the load
-// but evaluates the frame time before the test, 2419 strict but not retail's order), the velocity y/z `fld s; fmul` order, and retail recomputing `c - b`
+// but evaluates the frame time before the test, 2419 strict but not retail's order), and retail recomputing `c - b`
 // for the pose lerps while the candidate reuses `d`. The 100.0f here is 0x5505ec;
 // 0x492670/0x492ad0 scale the message-1 pose bytes by 255.0f (0x551420), which the
 // bindings used to give the 100.0f key.
-// Not exact (2349 of 8558 bytes, 8551 against retail's 8545; frame 0x58 and slots match, 76
-// of 2197 aligned instructions differ: `c` widened through its stack home, the
-// `(len + 50) * (len + 50)` store before the AllowWarping test, the velocity y/z load order).
+// Not exact (2351 of 8558 bytes, 8551 against retail's 8545; frame 0x58 and slots match, 70
+// of 2203 aligned instructions differ: `c` widened through its stack home, the velocity
+// AllowWarping load folded into its compare, the delta and position copy schedules).
 void KrustyBike::InterpolateNetworkState(float dt, int copyRaceProgress)
 {
     Vec3 step;
@@ -2681,15 +2690,9 @@ void KrustyBike::InterpolateNetworkState(float dt, int copyRaceProgress)
 
         // wheel roll from the horizontal speed
         if (!(this->race->replayPaused && this->race->lastRecordKind != -2)) {
-            float speedSq;
-            float roll;
             scratchVector = velocity;
             scratchVector.y = 0.0f;
-            speedSq = SquareMagnitude(scratchVector);
-            if (speedSq == 1.0f)
-                roll = 1.0f;
-            else
-                roll = FastSqrt(speedSq);
+            float roll = KbMagnitude(scratchVector);
             frontWheel->SetRollDistance(roll * g_TrackGame->frameTime);
             rearWheel->SetRollDistance(roll * g_TrackGame->frameTime);
         }
