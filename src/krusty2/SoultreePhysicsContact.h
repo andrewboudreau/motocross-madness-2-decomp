@@ -28,9 +28,9 @@ public:
     char field_0x9c[4];
     float loadShare;  // the fraction of the body force the point carries
     int touching;  // the contact query sets it while the point is on the ground
-    int effectSpawned;  // contact dust was placed here this step
-    int slidePosted;  // a slide effect was posted here this step
-    int scrapePosted;  // a scrape effect was posted here this step
+    int effectSpawned;  // contact dust was placed here this frame
+    int slidePosted;  // a slide effect was posted here this frame
+    int scrapePosted;  // a scrape effect was posted here this frame
     int contactState;  // 0 none, 1 touching; Bike sets 2 to scale the contact torque once
     char field_0xb8[4];
     char materialId;  // the ground's material: it decides whether the contact raises dust
