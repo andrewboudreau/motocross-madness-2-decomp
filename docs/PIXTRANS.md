@@ -240,6 +240,19 @@ first) but not the lower one. Ruled out: accumulator declaration orders,
 dropping the alpha1/alpha2 locals (same code), fully indexed `sourceRow[x * 2
 + k]` and `sourceRow[i + k]` forms, `bottom` declared in the loop, a
 count-down x loop.
+2026-12-07 (strict of 636 / aligned of 203; the canonical form is 110/182):
+a local for the fourth alpha, a `!= 0` test, the third alpha through a byte
+pointer and `top` at function scope give the same code. A `bottom` pointer
+(`top + sourceStride`) declared with `top` or after the upper pair, or `top
++= sourceStride` before the lower pair, 61/71-78 (648 bytes); a lower-row
+pointer per row (`lowerRow + x * 2`) 74/74; alpha added first in the
+lower-left block 112/180. The lower-left block's reads as green, red, blue
+157/138; blue, red, green 122/136; blue, green, red 372/178: 636 bytes, as
+retail, but it reads blue and green before red where retail reads red,
+green, blue, so the gain is positional. The lower-right block as green, red,
+blue 102/145. A diagnostic that reads red and the next alpha through a
+pointer to the lower-left alpha byte (`lowerAlpha[-3]`, `lowerAlpha[4]`,
+which is retail's addressing) gives 207/169; nobody would write it.
 
 Halve1555 (0x004ce420, 456 bytes; candidate 458, 280 strict): the 1555 halver
 behind 0x004d0170. The arithmetic, the >= 2 test and the packing match. Retail
