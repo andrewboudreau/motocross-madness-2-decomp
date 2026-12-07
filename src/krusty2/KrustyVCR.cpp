@@ -1,8 +1,8 @@
-// KrustyVCR.cpp -- KrustyVCR's out-of-line methods 0x0049bf10..0x0049c2e9
-// (RTTI KrustyVCR : VCRInterface, vtable 0x00550e9c; class in KrustyVCR.h).
-// The code sits after krustyui.cpp's and has no __FILE__ literal: the file
-// name is ours (tier 3), as are the member names. bikerace.cpp calls these
-// methods on its replay and ghost recorders.
+// KrustyVCR.cpp
+//
+// KrustyVCR's methods: they start a recording or playback, keep the
+// recording's length and description in its header, and store and read back
+// the racers it holds.
 
 #include <string.h>
 
@@ -11,9 +11,8 @@
 #include "TrackGame.h"
 
 // Copies at most sizeof(destination) - 1 characters of `source` into the
-// character array `destination` and terminates the copy. Retail addresses the
-// array afresh for the terminator (no shared destination pointer), which an
-// inline helper function does not reproduce.
+// character array `destination` and terminates the copy.
+//! codegen: a macro, so each copy addresses the array afresh -> KRUSTYVCR.md#copy_truncated
 #define COPY_TRUNCATED(destination, source)                                   \
     {                                                                         \
         int length = strlen(source);                                          \
