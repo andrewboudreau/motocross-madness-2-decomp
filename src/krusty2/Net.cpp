@@ -1,5 +1,10 @@
-// Net.cpp -- reconstruction of D:\aardvark\VC\krusty2\Net.cpp
-// (0x004aab00..0x004ae2e7). See Net.h and docs/NET.md.
+// Net.cpp
+//
+// The network game's DirectPlay layer: starting DirectPlay from a lobby or
+// the network dialogs, sessions, players and groups, the ring of received
+// messages, guaranteed delivery with acknowledgements, keep-alives, file
+// transfers and the enumerations the network dialogs list. It also holds the
+// WinSock client that sends debug messages.
 
 #include <windows.h>
 #include <stdio.h>
@@ -13,9 +18,8 @@
 
 #define NET_LOCK(cs) ((CRITICAL_SECTION*)&(cs))
 
-// Per-TU vector constants (tier 2): the four dynamic initialisers at
-// 0x004aab00..0x004aac3b, as in Lzw.cpp; they store 0x00688680, 0x00688690,
-// 0x006886a0 and 0x00688670. The names are tier 3.
+// The zero vector and the three unit axes. Nothing in this file reads them.
+//! codegen: unused; these four give retail's initializers -> NET.md#the-vector-constants
 struct NetConstVec3 {
     float x, y, z;
     NetConstVec3(float x_, float y_, float z_) { x = x_; y = y_; z = z_; }
@@ -25,12 +29,10 @@ static const NetConstVec3 kVec3XAxis = NetConstVec3(1.0f, 0.0f, 0.0f);
 static const NetConstVec3 kVec3YAxis = NetConstVec3(0.0f, 1.0f, 0.0f);
 static const NetConstVec3 kVec3ZAxis = NetConstVec3(0.0f, 0.0f, 1.0f);
 
-// DirectPlay HRESULTs, as macros like the SDK's. Each name is the string
-// ReportDirectPlayError (0x004ad5a0) prints for that value (tier 1), and
-// the definitions follow its switch. 57 of the values are those of VC98
-// DPLAY.H; the seven marked DX6 are newer than that DirectX 5 header.
-// DPERR_OUTOFMEMORY is DPLAY.H's second name for E_OUTOFMEMORY;
-// ConnectUsingLobby reports that string with it.
+// DirectPlay's result codes, named as ReportDirectPlayError prints them and
+// listed as its switch tests them. The seven marked DX6 came with DirectX 6,
+// after the DPLAY.H we build with. DPERR_OUTOFMEMORY is DPLAY.H's second
+// name for E_OUTOFMEMORY; ConnectUsingLobby reports that string with it.
 #define DPERR_UNSUPPORTED              0x80004001
 #define DPERR_PENDING                  0x8000000a
 #define DPERR_NOINTERFACE              0x80004002
@@ -97,9 +99,8 @@ static const NetConstVec3 kVec3ZAxis = NetConstVec3(0.0f, 0.0f, 1.0f);
 #define DPERR_LOGONDENIED              0x88770820
 #define DPERR_NOTLOGGEDIN              0x88770816
 
-// API flags, as macros like the SDK's. The values are those of VC98
-// DPLAY.H, except DPSEND_NOSENDCOMPLETEMSG, which that DirectX 5 header
-// predates (DirectX 6 dplay.h, value from memory: tier 2).
+// DirectPlay's API flags, valued as in the DPLAY.H we build with but for
+// DPSEND_NOSENDCOMPLETEMSG, which came with DirectX 6.
 #define DPGETCAPS_GUARANTEED     0x00000001
 #define DPOPEN_JOIN              0x00000001
 #define DPOPEN_CREATE            0x00000002
@@ -108,10 +109,10 @@ static const NetConstVec3 kVec3ZAxis = NetConstVec3(0.0f, 0.0f, 1.0f);
 #define DPSEND_ASYNC             0x00000200
 #define DPSEND_NOSENDCOMPLETEMSG 0x00000400
 
-// cdecl 0x004ad5a0: reports a DirectPlay error with its source position.
+// Reports a DirectPlay error with its source position.
 void ReportDirectPlayError(long result, const char* file, int line);
 
-// 0x004af6a0 (NetThread.cpp): the receive thread.
+// The receive thread (NetThread.cpp).
 unsigned int __stdcall ReceiveThreadProc(void* net);
 
 // dplay.h/dplobby.h GUIDs.
@@ -129,7 +130,7 @@ extern "C" const GUID DPAID_Phone;
 extern "C" const GUID DPAID_INetPort;
 extern "C" const GUID DPAID_ComPort;
 
-// DPCOMPOUNDADDRESSELEMENT.
+// One element of a DirectPlay address (DPCOMPOUNDADDRESSELEMENT).
 struct NetAddressElement {
     GUID type;
     unsigned long size;
@@ -214,7 +215,6 @@ int NetPendingMessage::SetPending(int messageType, short sequence, void* source,
     return 1;
 }
 
-// 0x004aae20 (identical-code folded with another TU's one-pointer constructor)
 NetPendingList::NetPendingList()
 {
     head = 0;
@@ -526,7 +526,7 @@ failed:
     return result;
 }
 
-// Import thunk (jmp [0x00550030]).
+// DirectPlay's lobby factory, imported from DPLAYX.DLL.
 extern "C" long __stdcall DirectPlayLobbyCreateA(GUID* provider,
                                                  DirectPlayLobby3A** lobby,
                                                  void* outer, void* data,
@@ -542,9 +542,7 @@ extern "C" long __stdcall DirectPlayLobbyCreateA(GUID* provider,
     }
 
 // Connects with the settings of a lobby that launched the game.
-// The size query fails on its own test (VC6 merges its error text with the
-// second query's), and the interfaces are declared in retail's zero-store
-// order.
+//! codegen: the size query's own failure test; the interfaces in retail's zero-store order -> NET.md#networkinterfaceconnectusinglobby
 long NetworkInterface::ConnectUsingLobby()
 {
     DirectPlay4A* baseDirectPlay = 0;
@@ -649,7 +647,8 @@ failed:
     return result;
 }
 
-// Strips the trailer DPlay appended to a received message.
+// Strips the routing trailer that SendRaw appends to a message the host is
+// to pass on.
 void NetworkInterface::StripMessageTrailer(unsigned char** data, unsigned long* size,
                                              int* guaranteed, int* sequence, int* target)
 {
@@ -720,11 +719,9 @@ long NetworkInterface::Shutdown()
     return 0;
 }
 
-// Builds a DirectPlay address for `provider`. The TCP/IP port
-// element points at a WORD port number. Retail never stores atoi's result
-// (VC6 gives the WORD the dead `port` parameter's slot and drops the store);
-// that keeps `port` unaliased, so the modem branch holds it in ebx across
-// lstrlenA. Taking the address of `port` itself costs the register (874/948).
+// Builds a DirectPlay address for `provider`. The TCP/IP port element points
+// at a WORD port number.
+//! codegen: the port number in a WORD local, which leaves `port` unaliased -> NET.md#networkinterfacecreateaddress
 int NetworkInterface::CreateAddress(GUID provider, char* address, char* port,
                                     void* comPort, void** result,
                                     unsigned long* resultSize)
@@ -1134,11 +1131,9 @@ void NetworkInterface::SendGuaranteed(int type, void* data, int size, int from)
 }
 
 // Resends pending messages; drops a player DirectPlay no longer knows.
-// Both callers push a float (Update's frame time, the receive thread's
-// seconds since the last keep-alive pass at 0x004af809). lostPlayer is set
-// only when a player is lost; VC6 keeps the uninitialised id in ebp and
-// seeds it with the argument dword (`mov ebp, [esp+0x14]`), which is all
-// that retail's load of the argument before the loop is.
+// `elapsed` is Update's frame time or the receive thread's seconds since its
+// last keep-alive pass. lostPlayer is set only when a player is lost.
+//! codegen: lostPlayer left uninitialised, for retail's load of the argument -> NET.md#networkinterfaceresendpending
 void NetworkInterface::ResendPending(float elapsed)
 {
     int lost = 0;
@@ -1242,18 +1237,15 @@ int NetworkInterface::Update(float elapsed)
     return 1;
 }
 
-// Ring slot at a byte offset into the received-message array. Addressing the
-// slot as messages + offset (offset = index * sizeof) gives retail's
-// [eax+edi+4] SIB order; messages[index] gives [edi+eax+4].
+// The ring slot at a byte offset into the received messages.
+//! codegen: the slot as messages plus a byte offset, for retail's address order -> NET.md#networkinterfacedispatchmessages
 static inline NetMessage& MessageAt(NetMessage* messages, int offset)
 {
     return *(NetMessage*)((char*)messages + offset);
 }
 
 // Dispatches the received messages in ring order.
-// Not exact (361 of 370 bytes: in the system-message block retail loads the
-// sender before forming the message pointer with `lea`, VC6 forms it first;
-// docs/NET.md lists the forms tried).
+//! nonmatching -> NET.md#networkinterfacedispatchmessages
 void NetworkInterface::DispatchMessages(float elapsed)
 {
     char name[16];
@@ -1401,13 +1393,12 @@ int NetworkInterface::SendRaw(int type, void* data, int size, short sequence,
     return 1;
 }
 
-// 0x006886ac, 0x006886b0, 0x006886b4: entries filled by the enumeration callbacks.
+// The number of entries the enumeration callbacks have filled.
 int g_EnumConnectionCount;
 int g_EnumSessionCount;
 int g_EnumPlayerCount;
 
-// 0x004ad3b0..0x004ad592: a WinSock stream client (TrackGame's global at
-// 0x0068a48c). Placement between Net.cpp functions is the ownership evidence.
+// A WinSock stream client for debug messages (g_DebugSocket, TrackGame.h).
 DebugSocket::DebugSocket()
 {
     socketHandle = 0;
@@ -1478,7 +1469,8 @@ int DebugSocket::SendText(const char* text)
     return SendData(text, strlen(text));
 }
 
-// Formats a DirectPlay error report; retail discards the text.
+// Formats a DirectPlay error report.
+//! retail-quirk: the report is formatted and never shown -> NET.md#reportdirectplayerror
 void ReportDirectPlayError(long result, const char* file, int line)
 {
     char name[256];
@@ -1695,14 +1687,14 @@ void SessionInfoType::Clear()
     }
 }
 
+//! codegen: out of line, as SelectGamePicProcs.cpp calls it -> NET.md#playerinfotypeclear
 void PlayerInfoType::Clear()
 {
     id = 0;
     name[0] = 0;
 }
 
-// 0x004add10 (out of line: code at 0x0044b634 and 0x0044c0f5 passes its
-// address to the vector constructor)
+//! codegen: out of line; the dialogs pass its address to the vector constructor -> NET.md#connectioninfotype-constructor
 ConnectionInfoType::ConnectionInfoType()
 {
     name[0] = 0;

@@ -3,10 +3,11 @@
 `src/krusty2/Net.cpp` reconstructs `D:\aardvark\VC\krusty2\Net.cpp`
 (`0x004aab00`..`0x004ae2e7`). 86 functions match strictly under the default
 VC6 profile and are registered as calibration cases; the near miss
-`DispatchMessages` `0x004aced0` is in the file in retail order with a
-`// Not exact` status comment. The RTTI names are `NetworkInterface`,
+`DispatchMessages` `0x004aced0` is in the file in retail order, tagged
+`//! nonmatching`. The RTTI names are `NetworkInterface`,
 `InfoType`, `PlayerInfoType`, `ConnectionInfoType` and `SessionInfoType`. All
-other type, member and function names are provisional.
+other type, member and function names are provisional. The `//!` tags in
+Net.cpp point at the entries under [Functions](#functions).
 
 ## Names
 
@@ -26,6 +27,12 @@ Function and member names in `Net.h` are provisional (tier 3) unless noted:
   interval, and EventManager passes its "KeepAliveTimeout" setting.
 - NetMessage's `type`/`from`/`to`/`flags`/`size`/`data` are the arguments
   `Set` (`0x004aacc0`) stores.
+- The `DPERR_*` macros in Net.cpp: each name is the string
+  ReportDirectPlayError prints for that value (tier 1), and the macros follow
+  its switch. 57 of the values are those of VC98 DPLAY.H; the seven marked
+  DX6 are newer than that DirectX 5 header. The API flags have VC98 DPLAY.H's
+  values, except DPSEND_NOSENDCOMPLETEMSG, which that header predates (the
+  DirectX 6 dplay.h value, recalled from memory: tier 2).
 
 ## Evidence
 
@@ -53,11 +60,17 @@ Function and member names in `Net.h` are provisional (tier 3) unless noted:
     destructor, exact from Net.cpp's inline `~InfoType`) and `0x0044d710`
     (the shared empty body, checked as RenderTarget slot 19). Both copies
     lie in dlgprocs.cpp's range, where the linker kept the COMDATs
-    (inference from their position).
+    (inference from their position). The destructor `0x00523c80` the four
+    classes share and SessionInfoType's inline constructor `0x00523b90` are
+    emitted in uiinfo.cpp's range ([UIINFO.md](UIINFO.md)). Net.cpp emits
+    the PlayerInfoType and ConnectionInfoType constructors and both derived
+    `Clear` slots.
+- NetPendingList's constructor is `0x004aae20`, the one-dword-zero body that
+  identical-code folding shares with other files' one-pointer constructors
+  (ParserList's and GroundFogableObject's;
+  [STARTUP_LIST_CONSTRUCTORS.md](STARTUP_LIST_CONSTRUCTORS.md)).
 - `Game.cpp` line 979 allocates the 0x128-byte NetworkInterface into
-  Game+0x08. `0x004add10` (ConnectionInfoType's constructor) is defined out
-  of line here, because code at `0x0044b634`/`0x0044c0f5` passes its address
-  to the vector constructor.
+  Game+0x08.
 - DirectPlay calls go through decoded vtable slot offsets on hand-declared
   `DirectPlay4A`/`DirectPlayLobby3A` interfaces, because VC6's
   DPLAY.H predates IDirectPlay4.
@@ -85,13 +98,141 @@ Function and member names in `Net.h` are provisional (tier 3) unless noted:
   pointers. The WinSock client gained its fields and `0x004ad530`/`0x004ad570`.
 - `EventManager.cpp`: `0x004ac800` now returns `NetPlayer*`.
 
-## Near miss
+## Functions
 
-| VA | Size | Match | Difference |
-|---|---:|---:|---|
-| `0x004aced0` | 370 | 361/370 | the system-message block: retail loads the sender before forming the message pointer with `lea`; VC6 forms it first and swaps ebx and ebp (forms tried below) |
+The definitions Net.cpp tags, in retail order.
+
+### The vector constants
+
+`kVec3Zero`, `kVec3XAxis`, `kVec3YAxis` and `kVec3ZAxis` are the four
+constants that open about 73 retail files ([LZW.md](LZW.md#evidence)). Their
+dynamic initializers `0x004aab00..0x004aac3b` open the unit and store
+`0x00688680`, `0x00688690`, `0x006886a0` and `0x00688670` (tier 2; the names
+are tier 3). Nothing in Net.cpp reads them. `NetConstVec3` is a file-local
+type with a constructor, like Lzw.cpp's `LzwConstVec3`.
+
+### NetworkInterface::ConnectUsingLobby
+
+`0x004ab960`: the size query fails on its own test (`result < 0 &&
+result != DPERR_BUFFERTOOSMALL`) instead of sharing the second query's.
+That gives retail's `cmp esi, ebx` tests, the cross-jumped error texts and
+the memory reload of `connection` in the failure block (149/1072 ->
+985/989). The four interface pointers are declared in retail's zero-store
+order (baseDirectPlay, directPlay4, baseLobby, connection) for the rest.
+
+### NetworkInterface::CreateAddress
+
+`0x004abf10`: the TCP/IP port element points at a `WORD` local assigned
+`atoi(port)`. VC6 puts the WORD in the dead `port` slot and emits no
+store of atoi's result (retail has none either). Because `port` is never
+address-taken, the modem branch keeps it in ebx across `lstrlenA`.
+Pointing the element at `port` itself (the earlier form) cost that
+register (874/948). The modem branch stores the phone size before its data.
+
+### NetworkInterface::ResendPending
+
+`0x004acc50`. Both callers push a float: Update its frame time, and the
+receive thread the seconds since its last keep-alive pass (the call at
+`0x004af809`); [NETTHREAD.md](NETTHREAD.md) has the evidence for the float
+parameter. `lostPlayer` is set only when a player is lost. VC6 keeps the
+uninitialised id in ebp and seeds it with the argument dword
+(`mov ebp, [esp+0x14]`), which is all that retail's load of the argument
+before the loop is.
+
+### NetworkInterface::DispatchMessages
+
+`0x004aced0`, 370 bytes: strict 361/370 (re-measured 2026-12-07), class c in
+[NEAR_MISS_INDEX.md](NEAR_MISS_INDEX.md). Every ring slot is addressed
+through `MessageAt`, a byte offset into the received messages: `messages +
+offset` (offset = index * sizeof) gives retail's `[eax+edi+4]` SIB order
+everywhere, where `messages[index]` gives `[edi+eax+4]` (355/370). What is
+left is in the system-message block: retail loads `[edx+edi+4]` (from) and
+then forms the message pointer with `lea ebx,[edx+edi]`; VC6 forms the
+pointer first (`mov ecx,[esi+0x34]; mov ebx,edi; add ebx,ecx`) and pushes
+system[2] from edx instead of eax.
+
+Forms tried. Taking the pointer only inside the `if (!from)` (through
+offset or index) gives retail's load+lea but swaps ebx and ebp for the index
+and the pointer (197/370); local declaration order, name buffer order,
+`last != index`, a split increment, removing the `system` local or the
+`message` pointer, per-case `system` locals and a loop-scope pointer
+declared outside the `if` do not change that swap. Using offset in the
+pointer itself (`&MessageAt(..)` or a cast) outside the `if` gives a
+368-byte form; a reference for the whole loop body is far worse. Sweeps of
+the in-`if` pointer form (144 combinations: pointer and test forms, the
+`system` local, the switch operand, increment forms and the `more` operand
+order) keep the ebx/ebp swap (best 197) and leave the original at 361.
+Also unchanged or worse: `value` reused as `last`, an inverted head test
+(326), a `NetMessage* base` local (83), `++index >= 0x100`, a split
+increment with `== 0x100` (360), an `== 0xff` reset (318/372), `last =
+nextMessage - 1` hoisted above the if/else (16), `last` assigned before
+`index` in both arms (18) and `offset` computed before `more` (190).
+
+`messages + index`, `&(messages[index])` and `(int*)(..)` spellings keep
+361. `&MessageAt(messages, offset)` for the pointer with `message->from` (or
+a reference) gives retail's ebx/ebp and the system pushes but forms the
+pointer with `mov; add` (368 bytes, 3 code diffs); testing
+`MessageAt(messages, offset).from` instead gives retail's load+lea with the
+ebx/ebp swap (197), with or without the system local. Testing
+`MessageAt(messages, offset).from` and taking the pointer inside the `if`
+(or using no pointer) is identical to retail once registers are masked (0
+hunks, 139 aligned): only the ebx/ebp swap is left, so VC6 here weights the
+index above the message web, where retail weights it below. Pointer scope,
+`register`, const, a reference, per-use MessageAt and a pointer shared with
+the 0x40 block do not change the weights.
+
+tools/decl_shift_scan.py on that 197 form (test through MessageAt,
+`&MessageAt(messages, offset)` taken inside the `if`) is 197 at every k =
+0..63, so the ebx/ebp swap is not the symbol-arena tie-break; retail keeps
+index in ebp and gives ebx to `last`'s loop-top reload, the vtable and the
+message pointer. /ML keeps 361; /G6 gives 72.
+
+On that 197 form, all of these keep the swap unless noted: a `from` local
+read through MessageAt before the pointer is taken, the pointer taken
+before the test, a `NetMessage&` (232, 368 bytes), an assignment inside the
+test (232), a `NetMessage* base = messages` local (83); the system block
+with or without the `system` local or the pointer (no pointer: 60), an
+`unsigned long*` view; `index++` then the test, a ternary or if/else
+increment (144), `more` after `offset` (190), `last != index` (198) or
+`index - last` (79); all six declaration orders of index/last/more before
+or after the name buffers, `value` reused as `last`, a `next` local,
+`offset` at function scope, `for (;;)` with a break, `while (more != 0)`,
+a `bool more` (76) and `last = index - 1` (57). Also 361, or the known
+232/197 families: six spellings of the `from` test times four pointer
+spellings with data/type read through MessageAt (96 forms), 0..7 dead
+initialised locals and a named player local for RemovePlayer.
+
+2026-11-28: the system-message block as a static inline
+`HandleSystemMessage(NetworkInterface*, NetMessage*, char*)` helper, with the
+pointer, the sender or both passed in, and the name buffer inside or outside
+it: 361, 232, 197 or 82; none moves the `from` load ahead of the `lea`.
+2026-11-28 ruler: one to four dead global probe stores after ResendPending,
+at the loop head, before `offset` or before the message pointer never come
+closer (6 differing instructions or more with the probe stores stripped).
+
+### ReportDirectPlayError
+
+`0x004ad5a0` formats the error's name, then the whole report ("ERROR:
+DirectPlay (%s) in file %s at line %d"), into local buffers that nothing
+reads: retail shows no report. The 65 `case`s with `sprintf` match exactly,
+including the three byte-indexed jump tables; the target size 1771 includes
+the tables.
+
+### PlayerInfoType::Clear
+
+`0x004add00`, slot 1, is defined in Net.cpp rather than inline in the
+class: SelectGamePicProcs.cpp calls it out of line (at `0x004f53c1`) on each
+lobby player record ([SELECTGAMEPICPROCS.md](SELECTGAMEPICPROCS.md)).
+
+### ConnectionInfoType constructor
+
+`0x004add10` is defined out of line in Net.cpp because dlgprocs.cpp's code
+at `0x0044b634` and `0x0044c0f5` passes its address to the vector
+constructor.
 
 ## Source shapes that mattered
+
+The exact functions' shapes that no tag marks.
 
 - `0x004aadc0` stores the sequence through a local `short*` into the data
   (`header[1] = sequence`); written as `*(short*)&data[2]` VC6 hoists the
@@ -108,27 +249,13 @@ Function and member names in `Net.h` are provisional (tier 3) unless noted:
 - VC6 overlays dead parameter slots with locals. In `0x004addc0` the
   address and its size live in the GUID and context argument slots, and
   in `0x004ad0f0` the size lives in the player slot.
-- `0x004abf10`: the TCP/IP port element points at a `WORD` local assigned
-  `atoi(port)`. VC6 puts the WORD in the dead `port` slot and emits no
-  store of atoi's result (retail has none either). Because `port` is never
-  address-taken, the modem branch keeps it in ebx across `lstrlenA`.
-  Pointing the element at `port` itself (the earlier form) cost that
-  register (874/948). The modem branch stores the phone size before its data.
 - `0x004ad3e0`: retail's `mov ebp,2` shared by `socket()` and `sin_family`
   appears only when `sin_family = AF_INET` is written in both branches of
   the gethostbyname test.
 - `0x004addc0`: the order of the two zero-initialized locals sets their
   frame slots.
-- `0x004ab960`: the size query fails on its own test (`result < 0 &&
-  result != DPERR_BUFFERTOOSMALL`) instead of sharing the second query's.
-  That gives retail's `cmp esi, ebx` tests, the cross-jumped error texts and
-  the memory reload of `connection` in the failure block (149/1072 ->
-  985/989). The four interface pointers are declared in retail's zero-store
-  order (baseDirectPlay, directPlay4, baseLobby, connection) for the rest.
 - `0x004ae100`: the early `return 1` paths must share one tail. Nest the
   work under `if (sessions)` and `if (instance)` rather than returning early.
-- `0x004ad5a0`: 65 `case`s with `sprintf` match exactly, including the
-  three byte-indexed jump tables; the target size 1771 includes the tables.
 - `0x004adff0`: write the retry as `result = Enum(); while (result ==
   DPERR_CONNECTING) result = Enum();`.
 - `0x004ac830`: an if/else-if chain with one final `return 1` keeps the
@@ -166,68 +293,3 @@ revision, library object or defining translation unit.
 python tools/run_calibration.py --compiler vc6 --profile vc6_o2_mt \
   --vc6-root "$VC6_ROOT" --exe work/game/mcm2.exe --jobs 8
 ```
-
-## Forms tried
-
-NetworkInterface::DispatchMessages (0x004aced0, 370 bytes): 361/370.
-Addressing the slot through a byte offset (MessageAt below) fixes the
-SIB base/index order everywhere (was 355/370 with messages[index]). The
-rest is in the system-message block: retail loads [edx+edi+4] (from) and
-then forms the pointer with `lea ebx,[edx+edi]`; VC6 here forms it first
-(`mov ecx,[esi+0x34]; mov ebx,edi; add ebx,ecx`) and pushes system[2]
-from edx instead of eax. Taking the pointer only inside the `if (!from)`
-(through offset or index) gives retail's load+lea but swaps ebx and ebp
-for the index and the pointer (197/370); local declaration order, name
-buffer order, `last != index`, a split increment, removing the `system`
-local or the `message` pointer, per-case `system` locals and a loop-scope
-pointer declared outside the `if` do not change that swap. Using offset in
-the pointer itself (`&MessageAt(..)` or a cast) outside the `if` gives a
-368-byte form; a reference for the whole loop body is far worse. Sweeps of
-the in-`if` pointer form (144 combinations: pointer and test forms, the
-`system` local, the switch operand, increment forms and the `more` operand
-order) keep the ebx/ebp swap (best 197) and leave the original at 361.
-Also unchanged or worse: `value` reused as `last`, an inverted head test
-(326), a `NetMessage* base` local (83), `++index >= 0x100`, a split
-increment with `== 0x100` (360) and an `== 0xff` reset (318/372).
-Session 15, worse: `last = nextMessage - 1` hoisted above the if/else (16),
-`last` assigned before `index` in both arms (18), `offset` computed before
-`more` (190).
-Session 14: `messages + index`, `&(messages[index])` and `(int*)(..)`
-spellings keep 361. `&MessageAt(messages, offset)` for the pointer with
-`message->from` (or a reference) gives retail's ebx/ebp and the system
-pushes but forms the pointer with `mov; add` (368 bytes, 3 code diffs);
-testing `MessageAt(messages, offset).from` instead gives retail's
-load+lea with the ebx/ebp swap (197), with or without the system local.
-Testing `MessageAt(messages, offset).from` and taking the pointer inside
-the `if` (or using no pointer) is identical to retail once registers are
-masked (0 hunks, 139 aligned): only the ebx/ebp swap is left, so VC6 here
-weights the index above the message web, where retail weights it below.
-Pointer scope, `register`, const, a reference, per-use MessageAt and a
-pointer shared with the 0x40 block do not change the weights.
-Session 21: tools/decl_shift_scan.py on that 197 form (test through
-MessageAt, `&MessageAt(messages, offset)` taken inside the `if`) is 197 at
-every k = 0..63, so the ebx/ebp swap is not the symbol-arena tie-break;
-retail keeps index in ebp and gives ebx to `last`'s loop-top reload, the
-vtable and the message pointer. /ML keeps 361; /G6 gives 72.
-Session 24, on that 197 form (all keep the swap unless noted): a `from`
-local read through MessageAt before the pointer is taken, the pointer taken
-before the test, a `NetMessage&` (232, 368 bytes), an assignment inside the
-test (232), a `NetMessage* base = messages` local (83); the system block
-with or without the `system` local or the pointer (no pointer: 60), an
-`unsigned long*` view; `index++` then the test, a ternary or if/else
-increment (144), `more` after `offset` (190), `last != index` (198) or
-`index - last` (79); all six declaration orders of index/last/more before
-or after the name buffers, `value` reused as `last`, a `next` local,
-`offset` at function scope, `for (;;)` with a break, `while (more != 0)`,
-a `bool more` (76) and `last = index - 1` (57).
-Session 25 for 0x004aced0 (all 361, or the known 232/197 families): six
-spellings of the `from` test times four pointer spellings with data/type
-read through MessageAt (96 forms), 0..7 dead initialised locals and a
-named player local for RemovePlayer.
-2026-11-28: the system-message block as a static inline
-`HandleSystemMessage(NetworkInterface*, NetMessage*, char*)` helper, with the
-pointer, the sender or both passed in, and the name buffer inside or outside
-it: 361, 232, 197 or 82; none moves the `from` load ahead of the `lea`.
-2026-11-28 ruler: one to four dead global probe stores after ResendPending,
-at the loop head, before `offset` or before the message pointer never come
-closer (6 differing instructions or more with the probe stores stripped).

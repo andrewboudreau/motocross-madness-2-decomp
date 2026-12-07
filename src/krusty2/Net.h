@@ -1,8 +1,9 @@
-// Net.h -- types of D:\aardvark\VC\krusty2\Net.cpp (0x004aab00..0x004ae2e7).
-// See docs/NET.md. NetworkInterface, InfoType, PlayerInfoType,
-// ConnectionInfoType and SessionInfoType are RTTI names (tier 1); every other
-// type and member name is provisional. This header does not include
-// <windows.h> because Game.h includes it.
+// Net.h
+//
+// The network game's DirectPlay layer: the DirectPlay interfaces and
+// structures it calls, the messages it receives and resends, the players and
+// files it keeps, the entries the network dialogs list, and NetworkInterface,
+// which ties them together. It relies on Game.h for <windows.h>.
 #ifndef NET_H
 #define NET_H
 
@@ -10,10 +11,8 @@
 
 struct _GUID;
 
-// DirectPlay COM interfaces, declared here because VC6's DPLAY.H predates
-// IDirectPlay4. The IIDs passed to CoCreateInstance/QueryInterface are the
-// SDK's IID_IDirectPlay4A and IID_IDirectPlayLobby3A (GUID bytes at
-// 0x005567b0 and 0x00556870); the slot offsets are decoded from the calls.
+// DirectPlay's IDirectPlay4A and IDirectPlayLobby3A, declared here because
+// VC6's DPLAY.H predates IDirectPlay4.
 struct DirectPlay4A {
     virtual long __stdcall QueryInterface(const _GUID& iid, void** result);
     virtual unsigned long __stdcall AddRef();
@@ -124,7 +123,7 @@ struct DirectPlayLobby3A {
                                                  void* address, unsigned long* addressSize);
 };
 
-// DPNAME.
+// A player's name (DPNAME).
 struct NetName {
     unsigned long size;
     unsigned long flags;
@@ -132,7 +131,7 @@ struct NetName {
     char* longName;
 };
 
-// DPCAPS.
+// The session's capabilities (DPCAPS).
 struct NetCaps {
     unsigned long size;
     unsigned long flags;
@@ -146,7 +145,7 @@ struct NetCaps {
     unsigned long timeout;
 };
 
-// DPSESSIONDESC2.
+// A session's description (DPSESSIONDESC2).
 struct NetSessionDesc {
     unsigned long size;
     unsigned long flags;
@@ -164,7 +163,8 @@ struct NetSessionDesc {
     unsigned long user4;
 };
 
-// DPLCONNECTION.
+// The connection settings of the lobby that launched the game
+// (DPLCONNECTION).
 struct NetConnection {
     unsigned long size;
     unsigned long flags;                                // 2: create the session
@@ -187,15 +187,14 @@ struct NetCriticalSection {
 
 #define NET_MAX_GENERIC_MSG_SIZE 0x8de
 
-// A received or queued message. Field use is decoded from
-// 0x004aacc0; for a DirectPlay system message (from == 0) the type is the
-// first dword of the data, otherwise its first byte.
+// A received or queued message. For a DirectPlay system message (from 0)
+// the type is the first dword of the data, otherwise its first byte.
 class NetMessage {
 public:
     NetMessage();
     void Set(void* source, unsigned int length, int sender, int receiver, int messageFlags);
 
-    int type;                                     // type
+    int type;
     int from;                                     // sender
     int to;                                     // receiver
     int flags;
@@ -203,16 +202,16 @@ public:
     unsigned char data[NET_MAX_GENERIC_MSG_SIZE];
 };
 
-// The 0x8f4-byte message NetThread.cpp's receive loop allocates (0x004afc10)
-// and appends to NetworkInterface+0x100.
+// A message the host of a routed session passes on: NetThread.cpp's receive
+// loop allocates it and appends it to NetworkInterface::heldMessages.
 class NetIncomingMessage : public NetMessage {
 public:
     NetIncomingMessage();
     void SetReceived(void* source, unsigned int length, int sender, int receiver);
 };
 
-// A guaranteed message awaiting acknowledgement: data[2..3]
-// carry the sequence number that 0x004aafe0 matches.
+// A guaranteed message awaiting acknowledgement: data[2..3] carry the
+// sequence number that NetPendingList::Acknowledge matches.
 class NetPendingMessage : public NetMessage {
 public:
     NetPendingMessage();
@@ -221,13 +220,13 @@ public:
 
     unsigned int sendSize;                           // data size
     float resendTimer;                                  // time since the last send
-    NetPendingMessage* next;                     // next
+    NetPendingMessage* next;
     int field_0x900;
 };
 
 class NetworkInterface;
 
-// Per-player list of NetPendingMessage (one pointer).
+// A player's guaranteed messages that are still awaiting acknowledgement.
 class NetPendingList {
 public:
     NetPendingList();
@@ -240,24 +239,24 @@ public:
     NetPendingMessage* head;
 };
 
-// A remote player (0x20 bytes, singly linked from NetworkInterface+0x30).
+// A player of the session, in NetworkInterface::players' singly linked list.
 class NetPlayer {
 public:
     NetPlayer(int playerId, const char* playerName);
     ~NetPlayer();
 
     int id;                                     // DirectPlay id
-    char name[16];                                // name
+    char name[16];
     NetPendingList* pending;
-    unsigned int lastKeepAliveTime;                            // time stamp (0x004ac8d0)
-    NetPlayer* next;                              // next
+    unsigned int lastKeepAliveTime;                            // StartKeepAlive and each keep-alive message stamp it
+    NetPlayer* next;
 };
 
-// The 0x8dc-byte file chunk message (type 0xcf).
+// A file chunk message (type 0xcf).
 struct NetFileChunk {
-    int header;                                       // SendRaw (0x004ad280) writes the type byte (0xcf) here
+    int header;                                       // SendRaw writes the type byte (0xcf) here
     char data[0x8ce];
-    int byteCount;                                    // byte count
+    int byteCount;
     int index;                                    // chunk index
 };
 
@@ -265,10 +264,10 @@ struct NetFileChunk {
 struct NetFileHeader {
     int messageHeader;                                // the message type byte (0xcd) and sequence
     char name[0x104];                             // file name
-    int size;                                    // size
+    int size;
 };
 
-// A file transferred in 0x8ce-byte chunks.
+// A file sent to another player or received from one, a chunk at a time.
 class NetFile {
 public:
     NetFile();
@@ -280,32 +279,30 @@ public:
     void Save();
 
     char* data;                                   // file data
-    int* chunkReceived;                                    // chunk received flags
+    int* chunkReceived;                                    // a flag per chunk
     int size;                                     // file size
     char name[0x104];                             // file name
     int sourceId;
     int destination;                                    // destination player
-    int chunkCount;                                    // chunk count
-    int chunksDone;                                    // chunks done
-    void (*onComplete)(void* context);                 // completion callback
-    void* onCompleteContext;                                  // callback context
-    unsigned char sending : 1;                 // sending
-    unsigned char receiving : 1;                 // receiving
-    unsigned char sent : 1;                 // sent
-    unsigned char received : 1;                 // received
+    int chunkCount;
+    int chunksDone;
+    void (*onComplete)(void* context);                 // called when the last chunk is sent
+    void* onCompleteContext;
+    unsigned char sending : 1;
+    unsigned char receiving : 1;
+    unsigned char sent : 1;
+    unsigned char received : 1;
 };
 
-// RTTI InfoType family. InfoType's own functions (0x00523c80 destructor,
-// 0x0044d720 deleting destructor, 0x0044d710 empty slot 1) come from another
-// TU; Net.cpp emits the derived constructors, PlayerInfoType's slot 1 and
-// SessionInfoType's slot 1.
+// An entry of a DirectPlay enumeration, as the network dialogs list them;
+// Clear empties it.
 class InfoType {
 public:
     virtual ~InfoType() {}
     virtual void Clear() {}
 };
 
-// NetworkInterface::Initialize builds seven of them.
+// A player of a session; NetworkInterface::Initialize builds seven of them.
 class PlayerInfoType : public InfoType {
 public:
     PlayerInfoType()
@@ -313,27 +310,26 @@ public:
         id = 0;
         name[0] = 0;
     }
-    // 0x004add00 (Net.cpp). Out of line: SelectGamePicProcs.cpp 0x004f53c1
-    // calls it on each 0x00689d08 record instead of inlining it.
     virtual void Clear();
 
     int id;                                     // DirectPlay id
-    char name[16];                                // name
+    char name[16];
 };
 
+// A service provider connection.
 class ConnectionInfoType : public InfoType {
 public:
     ConnectionInfoType();
 
     void Reset(NetworkInterface* networkInterface);
 
-    char name[0x104];                             // name
+    char name[0x104];
     unsigned long provider[4];                       // service provider GUID
     void* connection;                                  // DirectPlay connection data
-    NetworkInterface* owner;                      // owner
+    NetworkInterface* owner;
 };
 
-// Its constructor (0x00523b94) is emitted by another TU.
+// A session that can be joined.
 class SessionInfoType : public InfoType {
 public:
     SessionInfoType()
@@ -347,7 +343,9 @@ public:
     void* instance;
 };
 
-// Game+0x08 (0x128 bytes). RTTI NetworkInterface; one virtual slot.
+// The game's link to the other players (Game::network): DirectPlay and its
+// lobby, the players, the ring of received messages, guaranteed delivery,
+// keep-alives and file transfers.
 class NetworkInterface {
 public:
     NetworkInterface();
@@ -370,7 +368,7 @@ public:
     int DestroyLocalPlayer();
     int CreatePlayer(char* name, unsigned long* player);
     int DestroyPlayer(unsigned long player);
-    int GetPlayerName(int player, char* name);  // the player's name; 0 if none (0x004ac720)
+    int GetPlayerName(int player, char* name);  // the player's name; 0 if none
     NetPlayer* NextPlayer(int* index);
     int QueryPlayerName(int player, NetName** name);
     NetPlayer* FindPlayer(int player);
@@ -404,17 +402,17 @@ public:
     DirectPlay4A* directPlay;
     DirectPlayLobby3A* lobby;
     int localPlayer;                                     // local player id
-    int isHost;                                         // 1 after Open with DPOPEN_CREATE (0x004ac3c0) or DPSYS_HOST (KrustyUI slot 24); 0 after DPOPEN_JOIN
-    int lobbyConnected;                                     // connected (TrackGame slot 4)
+    int isHost;                                         // 1 after CreateSession or a DPSYS_HOST message (KrustyUI::OnNetworkMessage); 0 after JoinSession
+    int lobbyConnected;                                     // 1 once ConnectUsingLobby connects; TrackGame::CreateGameObjects reads it
     int connectionMode;                                     // connection mode 1..4
-    void* receiveThread;                                   // NetThread.cpp receive thread (0x004af6a0)
+    void* receiveThread;                                   // the receive thread (NetThread.cpp)
     unsigned int receiveThreadId;                            // its thread id
     void* receiveEvent;                                   // events
     void* quitEvent;
     void* keepAliveEvent;
     NetPlayer* players;
-    NetMessage* messages;                             // 0x100 received messages
-    int ringFull;                             // QueueMessage sets it when the ring wraps or has no free slot; DispatchMessages clears it; the receive thread then takes slot 0xff as the last
+    NetMessage* messages;                             // the ring of 256 received messages
+    int ringFull;                             // QueueMessage sets it when the ring wraps or has no free slot; DispatchMessages clears it; the receive thread then takes the ring's last slot as the newest
     int wrappedMessages;                      // 0x100 once QueueMessage's index wraps (DispatchMessages then starts at nextMessage); 0 after dispatch
     int nextMessage;
     unsigned short nextSequence;                          // guaranteed-message sequence
