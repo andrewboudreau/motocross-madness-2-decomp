@@ -1,13 +1,13 @@
+// SelectGamePicProcs.h
+//
+// The multiplayer lobby dialogs of SelectGamePicProcs.cpp. MultiPlayerDlg
+// hosts four pages: MPEventDlg, MPBikeRiderDlg, MPRaceInfoDlg and
+// MPOptionsDlg.
 #pragma once
 
 #include "DialogProc.h"
 #include "MatrixUtil.h"
 #include "OptionProcs.h"
-
-// SelectGamePicProcs.cpp (__FILE__ 0x00573c6c): the multiplayer lobby
-// dialogs. MultiPlayerDlg ("MPBase.dtm", built by KrustyUI 0x0049a0b0)
-// hosts four pages: MPEventDlg, MPBikeRiderDlg, MPRaceInfoDlg and
-// MPOptionsDlg. Names are provisional; the dialog classes are RTTI names.
 
 class BackgroundImage;
 class DirectoryList;
@@ -15,15 +15,13 @@ class TextureMapManager;
 class MultiPlayerDlg;
 class PlayerInfoType;
 
-// The seven remote player records at 0x00689d08 (+0x04 the DirectPlay id,
-// +0x08 the name): MultiPlayerDlg's timer refills them from the session's
-// players other than the local one and shows them as "NamePlayer2".. .
-// Defined in SelectGamePicProcs.cpp with its initializers
-// 0x004f1740..0x004f1793 (see docs/INITIALIZERS.md).
+// The seven remote players: MultiPlayerDlg's timer refills them from the
+// session's players other than the local one and shows them as
+// "NamePlayer2" on.
 extern PlayerInfoType g_LobbyRemotePlayers[7];
 
-// 0x00689dbc and 0x00689dd8: per remote player, ready ("ButRdyPlayer%d"
-// turns white) and whether the ready chat line (string 0x14d5) was shown.
+// Per remote player: ready ("ButRdyPlayer%d" turns white), and whether its
+// "%s selected %d cc." chat line was shown.
 extern int g_LobbyRemoteReady[7];
 extern int g_LobbyRemoteReadyAnnounced[7];
 
@@ -31,18 +29,19 @@ extern int g_LobbyRemoteReadyAnnounced[7];
 extern int g_LobbyLocalReady;
 
 // How many remote players the timer stored in
-// g_LobbyRemotePlayers. 0x00689dfc: 0 while the local player may toggle
-// "ButRdyUser"; 2 (no such track) and 3 (track file size differs) are the
-// track check's ReportReadyCleared reasons, and a client starts at 1.
+// g_LobbyRemotePlayers.
 extern int g_LobbyRemotePlayerCount;
+// 0 while the local player may toggle "ButRdyUser"; 2 (no such track) and 3
+// (the track file's size differs) are the track check's ReportReadyCleared
+// reasons, and a client starts at 1.
 extern int g_LobbyReadyBlockReason;
 
 // The millisecond clock.
 unsigned int ReadClock();
 
-// dlgprocs.cpp's code (0x004536e0).
+// dlgprocs.cpp: leaves the menus for the race.
 void LeaveMenusForRace();
-// Formats `value` into `text` (near dlgprocs.cpp's code).
+// dlgprocs.cpp: formats `value` into `text`.
 void FormatDecimal(int value, char* text);
 // Fills the list `listName` of `dialog` with the `pattern`
 // files under `directory` and shows the first one's picture. `largePictures`
@@ -55,10 +54,9 @@ int FillFileList(DirectoryList* directories, const char* directory, const char* 
 void FillTrackList(int largePictures, const char* picture, const char* listName, int* value, UIDialog* dialog,
                    int append);
 
-// KrustyUI+0x50's 0x94-byte bike records and the 0xc8-byte model records
-// at KrustyUI+0x48 and +0x58 (bikes and riders) they index.
-// A bike or rider model is a D3DIMSoultreeCharacter (KrustyUI constructs one per
-// manufacturer); the bike dialogs hide and show it with GameObject slots 4 and 5
+// KrustyUI's bike records and the manufacturer and rider records they
+// index. A bike or rider model is a D3DIMSoultreeCharacter (KrustyUI constructs one per
+// manufacturer); the bike dialogs hide and show it with Disable and Enable
 // and paint the plate number on its modelNode.
 class D3DIMSoultreeCharacter;
 
@@ -73,7 +71,7 @@ struct KrustyUIModelRecord {                // a KrustyUI manufacturer or rider 
 #include "BikeNumberPainterCore.h"
 
 struct KrustyUIBikeRecord {
-    int manufacturer;                         // index into KrustyUI+0x48 (the manufacturers)
+    int manufacturer;                         // index into KrustyUI's manufacturers
     char displayName[0x44];                   // "BikeName_%02d"
     char texture[0x40];                       // texture ("BikeTexture_%02d")
     int engineSizeSelectable;                 // when set the DDLEngineSize/TxtEngineSize controls pick the engine size; skipped by the random picks
@@ -81,15 +79,14 @@ struct KrustyUIBikeRecord {
     int fourStroke;                           // four-stroke ("BikeFourStroke_%02d")
 };
 
-// One lobby slot (MultiPlayerDlg+0x7f68 holds eight).
+// One lobby slot (MultiPlayerDlg's lobbySlots holds eight).
 struct LobbySlot {
     int playerId;                             // player id (0 when free)
     int requestedRacers;                      // requested racers
     int grantedRacers;                        // granted racers
 };
 
-// Its constructor 0x004f2f00 is out-of-line
-// (KrustyUI 0x0049a0c9 and 0x0049a21e call it).
+// The AI racers each lobby player asks for and is granted.
 class LobbySlotTable {
 public:
     LobbySlotTable();
@@ -100,32 +97,32 @@ public:
     LobbySlot slots[8];
 };
 
-// The lobby settings message (type 0xf, 0xb4 bytes) the host sends.
+// The lobby settings message (type 0xf) the host sends.
 struct LobbySettingsMessage {
-    int header;                               // SendRaw (0x004ad280) writes the type byte here and the sequence at +0x02
-    unsigned char minutes : 5;                // TrackGame+0x2eb0
-    unsigned char eventType : 3;              // +0x2d74
-    unsigned char raceMode : 3;               // +0x2d70
-    unsigned char laps : 5;                   // +0x2d90
-    unsigned char opponents : 4;              // +0x2d98
-    unsigned char players : 4;                // +0x2da5
-    unsigned char races : 3;                  // +0x2d7c
-    unsigned char series : 3;                 // +0x2d78
-    unsigned char treeCollision : 1;          // +0x2d80
-    unsigned char riderCollision : 1;         // +0x2d84
-    unsigned char fastFinishes : 1;           // +0x2d88
-    unsigned char bikeClass : 3;              // +0x2d8c
-    unsigned char tagBall : 1;                // +0x2eb4
-    unsigned char stuntMode : 1;              // +0x2eb8
-    unsigned char difficulty : 2;             // +0x60c
-    unsigned char trackNumber;                // track number (+0x2da4)
-    int trackFileTime;                        // the track scene's st_mtime (TrackGame+0x2ea8 raceSettings.trackFileTime) the host sends
-    int trackFileSize;                        // the track scene's st_size (TrackGame+0x2eac raceSettings.trackFileSize)
-    char trackName[0x40];                     // track name (+0x2da6)
-    LobbySlot slots[8];                // MultiPlayerDlg+0x7f68
+    int header;                               // SendRaw writes the type byte and the sequence number here
+    unsigned char minutes : 5;                // the time limit in minutes
+    unsigned char eventType : 3;
+    unsigned char raceMode : 3;
+    unsigned char laps : 5;
+    unsigned char opponents : 4;              // AI racers
+    unsigned char players : 4;                // network players
+    unsigned char races : 3;
+    unsigned char series : 3;
+    unsigned char treeCollision : 1;
+    unsigned char riderCollision : 1;
+    unsigned char fastFinishes : 1;           // the short time limit
+    unsigned char bikeClass : 3;              // the largest bike class
+    unsigned char tagBall : 1;
+    unsigned char stuntMode : 1;
+    unsigned char difficulty : 2;             // the game's difficulty
+    unsigned char trackNumber;                // track number
+    int trackFileTime;                        // the track scene's st_mtime (raceSettings.trackFileTime)
+    int trackFileSize;                        // the track scene's st_size (raceSettings.trackFileSize)
+    char trackName[0x40];                     // track name
+    LobbySlot slots[8];                // MultiPlayerDlg's lobby slots
 };
 
-// RTTI: MPEventDlg : UIDialog (vtable 0x00557a88; 0x7f5c bytes).
+// The lobby's Event page.
 class MPEventDlg : public UIDialog {
 public:
     MPEventDlg() : UIDialog(1, "MPEvent.dtm") {}
@@ -138,21 +135,17 @@ public:
     void ShowTrackPicture();             // shows the track picture
     void LoadTrackPicture(UIControl* picture, const char* directory, const char* name); // loads the track picture
 
-    int selectTrackByName;                    // 0 at init, 1 after slot 24 handles message 0x101; slot 31 then selects the track by name
+    int selectTrackByName;                    // 0 at init, 1 once OnNetworkMessage has handled DPSYS_HOST; SyncValues then selects the track by name
 };
 
-// RTTI: MPBikeRiderDlg : UIDialog (vtable 0x00557a04; 0x7f9c bytes).
+// The lobby's Bike & Rider page.
 class MPBikeRiderDlg : public UIDialog {
 public:
     MPBikeRiderDlg() : UIDialog(1, "MPBikeR.dtm") {}
     virtual int Tick(float frameTime);                 // turns the bike view
     virtual int OnControlPress(ControlEvent* event, InputButtonState* entry);
     virtual int OnNetworkMessage(int type, void* data, int from, int to, int flags);
-    // Slots 13, 22 and 26 hold bodies retail shares with the other bike
-    // pages (identical-code folding, so the owning TU is not known):
-    // 0x004d77d0 (= PCCentralBikeRiderDlg::RenderPre3D), 0x0044fab0
-    // (= SPBikeRiderDlg::OnControlRelease) and 0x004d72a0
-    // (= PCCentralBikeRiderDlg::MarkPendingRelease).
+    // As on the other bike pages (SPBikeRiderDlg, PCCentralBikeRiderDlg).
     virtual int RenderPre3D();
     virtual int OnControlRelease(ControlEvent* event, InputButtonState* entry);
     virtual void MarkPendingRelease();
@@ -163,7 +156,7 @@ public:
     void FillBikeRiderLists();             // fills the bike and rider lists
     void HandleEvent(DialogEvent* event);
     void ApplyChosenBike();             // applies the chosen bike
-    void ApplyChosenRider();             // 0x004500d0 (in dlgprocs.cpp's code): applies the chosen rider
+    void ApplyChosenRider();             // marks the rider changed; RenderPre3D retextures it
 
     Vector3 viewEye;                          // the bike view's eye
     Vector3 viewTarget;                       // and target
@@ -177,31 +170,30 @@ public:
     RECT previewArea;                         // the bike view
 };
 
-// RTTI: MPRaceInfoDlg : UIDialog (vtable 0x00557980; 0x7f58 bytes; its
-// procedure 0x004513a0 is in dlgprocs.cpp's code).
+// The lobby's Race Info page.
 class MPRaceInfoDlg : public UIDialog {
 public:
     MPRaceInfoDlg() : UIDialog(1, "MPRInfo.dtm") {}
-    void HandleEvent(DialogEvent* event); // 0x004513a0 (dlgprocs.cpp)
+    void HandleEvent(DialogEvent* event); // in dlgprocs.cpp
 };
 
-// RTTI: MPOptionsDlg : UIDialog (vtable 0x005578fc; 0x7f58 bytes).
+// The lobby's Options page.
 class MPOptionsDlg : public UIDialog {
 public:
     MPOptionsDlg() : UIDialog(1, "MPOpt.dtm") {}
     virtual int OnNetworkMessage(int type, void* data, int from, int to, int flags);
-    // The shared empty `ret 4` body 0x00464e80 (no syncProc call).
+    // Does nothing (it does not call syncProc).
     virtual void SyncValues(int apply);
     void HandleEvent(DialogEvent* event);
-    void RefreshValues();             // UpdateBoundValues(0)
+    void RefreshValues();             // shows the bound values again
     void EnableHostOptions();             // enables the host options and "ChkRecordRace"
 };
 
-// RTTI: MultiPlayerDlg : UIDialog (vtable 0x00554b14; 0x8110 bytes, the
-// size KrustyUI 0x0049a08b allocates).
+// The lobby. It hosts four pages: Event, Bike & Rider, Race Info and
+// Options.
 class MultiPlayerDlg : public UIDialog {
 public:
-    MultiPlayerDlg() : UIDialog(1, "MPBase.dtm") {} // inline (KrustyUI 0x00499b20)
+    MultiPlayerDlg() : UIDialog(1, "MPBase.dtm") {}
     virtual int OnNetworkMessage(int type, void* data, int from, int to, int flags);
     void HandleEvent(DialogEvent* event);
     void FillRacerSlots();             // fills the racer slots for the race
@@ -225,5 +217,5 @@ public:
     LobbySlotTable lobbySlots;
     char builtForTrack[0x104];                // track name the page was built for
     int builtForVariant;                      // track variant the page was built for
-    char sceneName[0x40];                     // scene name ("no name": resource 0x143b)
+    char sceneName[0x40];                     // scene name ("Not Available" for "no name")
 };

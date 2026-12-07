@@ -1,14 +1,9 @@
+// SelectGamePicProcs.cpp
+//
+// The multiplayer lobby: MultiPlayerDlg with its Event, Bike & Rider and
+// Options pages, the lobby's network messages, the racer slots and the
+// starting grid.
 #include "GUIManagerCore.h"
-// SelectGamePicProcs.cpp (__FILE__ 0x00573c6c): the multiplayer lobby
-// dialogs. Extent 0x004f1740..0x004f975b: the player-record initializers
-// 0x004f1740..0x004f1793 open it, the first __FILE__ user is
-// 0x004f17a0 (line 0xb4 at 0x004f19f3), the last allocation 0x004f8047;
-// MPEventDlg, MPBikeRiderDlg, MPOptionsDlg and MultiPlayerDlg's vtables
-// point into it, their type descriptors (0x00573e58...) sit in its .data
-// after the __FILE__ literal, and its unwind funclets are
-// 0x0054dfd6..0x0054e156. The vector initializers 0x004f9620..0x004f975b
-// close it; SelectiveGravityModel.cpp starts at 0x004f9760. Names are
-// provisional.
 
 #include "SelectGamePicProcs.h"
 #include "D3DIMSoultreeCharacter.h"
@@ -23,7 +18,7 @@
 #include "BackgroundImage.h"
 #include "Camera.h"
 #include "DebugAlloc.h"
-#include "DlgProcs.h" // MainDlg, built inline by slot 24 (0x004f43c1)
+#include "DlgProcs.h" // MainDlg, built inline by OnNetworkMessage
 #include "EventManager.h"
 #include "FastMath.h"
 #include "MatrixUtil.h"
@@ -45,24 +40,13 @@
         (dest)[copied] = 0;                                        \
     }
 
-// The four vector constants many retail files declare: 0x00689ce8,
-// 0x00689cf8, 0x00689db0 and 0x00689cd8. Their initializers
-// (0x004f9620..0x004f975b) follow this file's last function rather than
-// preceding its first; only this file's code (0x004f7c1f, 0x004f8940,
-// 0x004f8a90) reads them, so they are this file's copies.
+// The four vector constants many files declare.
 static const Vector3 kVec3Zero = Vector3(0.0f, 0.0f, 0.0f);
 static const Vector3 kVec3XAxis = Vector3(1.0f, 0.0f, 0.0f);
 static const Vector3 kVec3YAxis = Vector3(0.0f, 1.0f, 0.0f);
 static const Vector3 kVec3ZAxis = Vector3(0.0f, 0.0f, 1.0f);
 
-// Seven player records (0x18 bytes each, 0x00689d08). The constructor stub
-// 0x004f1740, its body 0x004f1750, the atexit thunk 0x004f1770 and the
-// destructor 0x004f1780 run the vector constructor/destructor iterators with
-// PlayerInfoType's constructor (0x004adcc0) and destructor (0x00523c80).
-// Ownership (docs/INITIALIZERS.md): .CRT$XCU lists 0x004f1740 right after
-// this file's vector initializers 0x004f9620..0x004f9710 and apart from
-// SceneManager.cpp's, the array lies inside this file's .bss block, and
-// only this file's code reads it.
+// The seven remote players' records.
 PlayerInfoType g_LobbyRemotePlayers[7];
 
 // d3drm.dll's D3DRMVectorRotate (declared as in FollowCamera.h): rotates
@@ -79,9 +63,8 @@ static inline Vector3 VectorSum(const Vector3& a, const Vector3& b) {
     return Vector3(a.x + b.x, a.y + b.y, a.z + b.z);
 }
 
-// The bike view's length: the squares are accumulated one statement at a
-// time (x first), and unit vectors skip the square root. A single
-// `x*x + y*y + z*z` expression squares z first (0x004f78a0).
+// The bike view's length; a unit vector skips the square root.
+//! codegen: the squares summed one statement at a time -> SELECTGAMEPICPROCS.md#vectorlength
 static inline float VectorLength(const Vector3& v) {
     float lengthSquared = v.x * v.x;
     lengthSquared += v.y * v.y;
@@ -104,48 +87,49 @@ int g_LobbyLocalReady;
 int g_LobbyRemotePlayerCount;
 int g_LobbyReadyBlockReason;
 
-// A player's state (type 2).
+// A player's state (type 2); OnNetworkMessage stores it in the sender's
+// racer slot.
 struct PlayerStateMessage {
-    unsigned char type;                       // SendRaw (0x004ad280) writes the type byte here
+    unsigned char type;                       // SendRaw writes the type byte here
     unsigned char ready;                      // ready
-    char bikeName[0x40];                      // bike name (racer slot +0x40)
-    char bikeModelName[0x40];                 // bike model name (racer slot +0x00)
-    char riderName[0x40];                     // rider name (racer slot +0x80)
-    unsigned char bikeIndex;                  // racer slot +0xc4
+    char bikeName[0x40];                      // bike name
+    char bikeModelName[0x40];                 // bike model name
+    char riderName[0x40];                     // rider name
+    unsigned char bikeIndex;                  // the racer's bikeIndex
     unsigned char requestedRacers;            // requested racers
     int sendTime;                             // send time
-    int engineSize;                           // engine size (racer slot +0xec)
-    unsigned char fourStroke;                 // four-stroke (racer slot +0xf0)
-    unsigned char hasMprSkin;                 // racer slot +0xf4
-    int plateNumber;                          // racer slot +0xc0
+    int engineSize;                           // engine size
+    unsigned char fourStroke;                 // four-stroke
+    unsigned char hasMprSkin;                 // the racer's hasMprSkin
+    int plateNumber;                          // plate number
 };
 
 // The player removal message (type 0x8e).
 struct RemovePlayerMessage {
-    int header;                               // SendRaw (0x004ad280) writes the type byte here and the sequence at +0x02
+    int header;                               // SendRaw writes the type byte and the sequence number here
     int playerId;                             // player id
 };
 
-// A racer's random grid key (12 bytes; 0x004f2340 sorts them).
+// A racer's random grid key (SendStartMessage sorts them).
 struct GridDrawKey {
     int playerId;                             // player id
     float key;                                // random key
     char racerIndex;                          // racer index
 };
 
-// The lobby start message (type 0x83, 0x8d8 bytes).
+// The lobby start message (type 0x83): the race settings and the racers.
 struct LobbyStartMessage {
-    int header;                               // SendRaw (0x004ad280) writes the type byte here and the sequence at +0x02
+    int header;                               // SendRaw writes the type byte and the sequence number here
     short start;                              // start
-    RaceSettings raceSettings; // TrackGame+0x2d70
-    int difficulty;                           // TrackGame+0x60c (mode.difficulty)
-    int plateNumbers[8];                      // racer slot +0xc0 (plate number)
-    char playerNames[8][0x10];                // racer slot +0xdc (name)
-    char bikeModelNames[8][0x40];             // racer slot +0x00 (bike model name)
-    char bikeNames[8][0x40];                  // racer slot +0x40 (bike name)
-    char riderNames[8][0x40];                 // racer slot +0x80 (rider name)
-    int engineSizes[8];                       // racer slot +0xec (engine size)
-    int fourStrokes[8];                       // racer slot +0xf0 (four-stroke)
+    RaceSettings raceSettings; // the race settings
+    int difficulty;                           // the game's difficulty
+    int plateNumbers[8];                      // per racer: plate number
+    char playerNames[8][0x10];                // name
+    char bikeModelNames[8][0x40];             // bike model name
+    char bikeNames[8][0x40];                  // bike name
+    char riderNames[8][0x40];                 // rider name
+    int engineSizes[8];                       // engine size
+    int fourStrokes[8];                       // four-stroke
 };
 
 int FillFileList(DirectoryList* directories, const char* directory, const char* pattern, const char* kind,
@@ -296,8 +280,7 @@ int FillFileList(DirectoryList* directories, const char* directory, const char* 
     return 1;
 }
 
-// qsort order of the grid entries, by +0x04, largest first
-// (0x004f2340, in the near-miss sample, sorts with it and 0x004f20a0).
+// qsort order of the grid entries, by the points, largest first.
 int CompareGridEntries(const void* a, const void* b) {
     unsigned char x = ((const GridEntry*)a)->points;
     unsigned char y = ((const GridEntry*)b)->points;
@@ -377,11 +360,8 @@ static inline float RandomUnit() {
 }
 
 // Sends the lobby start message; with `start` it first draws
-// the AI racers and the starting grid. Retail never frees `bikes` and
-// `riders` (only `names`), kept as is. The random grid key is drawn before
-// the id is read: retail loads the id after the rand() call.
-// Not exact (register allocation: retail keeps the racer total in memory;
-// docs/SELECTGAMEPICPROCS.md).
+// the AI racers and the starting grid.
+//! nonmatching -> SELECTGAMEPICPROCS.md#multiplayerdlgsendstartmessage
 void MultiPlayerDlg::SendStartMessage(short start) {
     int i;
     g_TrackGame->mode.raceSettings.networkPlayerCount = g_LobbyRemotePlayerCount + 1;
@@ -458,6 +438,7 @@ void MultiPlayerDlg::SendStartMessage(short start) {
                 g_TrackGame->mode.raceSettings.gridOrder[i] = entry;
             }
         }
+        // bikes and riders are never freed.
         if (names)
             DebugFree(names, __FILE__, 0x23e);
     }
@@ -743,11 +724,7 @@ void MultiPlayerDlg::ResetReadyButtons() {
 }
 
 // Adds a chat line to "ListChat"; -1 is a system message.
-// Retail falls into the colour pass for system messages too (the name buffer
-// is then unset, but only used if a lobby record has id -1). The name lookup
-// is its own early-return test before the player/system split; with the
-// lookup inside the player branch VC6 lays the system branch out before the
-// colour pass and keeps the merged sprintf tail there (docs/VC6_MATCHING.md).
+//! retail-quirk: a system message goes through the colour pass too -> SELECTGAMEPICPROCS.md#multiplayerdlgaddchatline
 void MultiPlayerDlg::AddChatLine(int player, const char* text) {
     char line[0x60];
     char name[0x80];
@@ -824,10 +801,8 @@ void MultiPlayerDlg::RemoveLobbyPlayer(int index) {
     }
 }
 
-// The lobby's network messages. The player-state loop walks
-// eight records (end pointer 0x00689dd0), one past g_LobbyRemotePlayers;
-// the arrival delay is one parenthesised expression (without the outer
-// parentheses VC6 loads TrackGame before the fild).
+// The lobby's network messages.
+//! retail-quirk: the player-state loop reads eight records, one past the array -> SELECTGAMEPICPROCS.md#multiplayerdlgonnetworkmessage
 int MultiPlayerDlg::OnNetworkMessage(int type, void* data, int from, int to, int flags) {
     int i;
     if (from && type == kNetPlayerState) {
@@ -996,7 +971,7 @@ int MultiPlayerDlg::OnNetworkMessage(int type, void* data, int from, int to, int
     return GameObject::OnNetworkMessage(type, data, from, to, flags);
 }
 
-// Only written (0x004f4520).
+// Only written (by HandleEvent).
 int g_UnknownGlobal689e04;
 
 // The lobby's dialog procedure.
@@ -1260,7 +1235,7 @@ void MultiPlayerDlg::HandleEvent(DialogEvent* event) {
     case kDialogEditDone:
         _stricmp("EditChat", event->controlName);
         break;
-    case 11: // UIControl::OnChar (0x00472320): event->key is the WM_CHAR character
+    case 11: // UIControl::OnChar: event->key is the WM_CHAR character
         if (event->key == '/') {
             UIControl* focus = guiUser->focusControl;
             if (focus != FindControl("EditChat", kControlAny))
@@ -2085,8 +2060,7 @@ void MPBikeRiderDlg::HandleEvent(DialogEvent* event) {
 }
 
 // Fills the bike and rider lists.
-// Not exact (register choice: retail keeps the bike index in edi and KrustyUI
-// in ebp; docs/SELECTGAMEPICPROCS.md).
+//! nonmatching -> SELECTGAMEPICPROCS.md#mpbikeriderdlgfillbikeriderlists
 void MPBikeRiderDlg::FillBikeRiderLists() {
     int bike = 0;
     int rider = 0;
@@ -2204,9 +2178,8 @@ int MPBikeRiderDlg::OnControlPress(ControlEvent* event, InputButtonState* entry)
 }
 
 
-// As SPBikeRiderDlg slot 10 (dlgprocs.cpp 0x0044fae0).
-// The (float) casts on the rotation angles emit nothing; without them each
-// LookAt copy's `mov edi, esp` is scheduled early (1214/1268); docs/SELECTGAMEPICPROCS.md.
+// Turns the bike view, as SPBikeRiderDlg's Tick does.
+//! codegen: (float) casts on the rotation angles -> SELECTGAMEPICPROCS.md#mpbikeriderdlgtick
 int MPBikeRiderDlg::Tick(float frameTime) {
     if (dialogBackground)
         dialogBackground->MarkAllDirty();
@@ -2265,6 +2238,7 @@ int MPBikeRiderDlg::Tick(float frameTime) {
     return UIDialog::Tick(frameTime);
 }
 
+//! codegen: KrustyUI read again after each model is hidden -> SELECTGAMEPICPROCS.md#mpbikeriderdlgapplychosenbike
 void MPBikeRiderDlg::ApplyChosenBike() {
     char text[12];
     UIListBox* bikes = static_cast<UIDropDownList*>(FindControl("DDLBikes", kControlDropDownList))->listPart;
@@ -2272,7 +2246,6 @@ void MPBikeRiderDlg::ApplyChosenBike() {
     KrustyUIBikeRecord* bike = &ui->bikes[bikes->GetRowData(-1)];
     KrustyUIModelRecord* model = &ui->manufacturers[bike->manufacturer];
     int i;
-    // Retail re-reads TrackGame's KrustyUI after each model is hidden.
     for (i = 0; i < ui->manufacturerCount; i++) {
         ui->manufacturers[i].uiModel->Disable();
         ui = g_TrackGame->ui;
@@ -2406,7 +2379,7 @@ int MPOptionsDlg::OnNetworkMessage(int type, void* data, int from, int to, int f
     return 0;
 }
 
-// The shared empty body.
+// Does nothing.
 void MPOptionsDlg::SyncValues(int) {
 }
 
@@ -2423,34 +2396,28 @@ void MPOptionsDlg::EnableHostOptions() {
         FindControl("ChkRecordRace", kControlAny)->SetEnabled(1);
 }
 
-// Retail's MPBikeRiderDlg vtable
-// points at bodies it shares with SPBikeRiderDlg and PCCentralBikeRiderDlg
-// (see SelectGamePicProcs.h). The source is the same as theirs.
+// These four are the same as SPBikeRiderDlg's and PCCentralBikeRiderDlg's.
 
-// 0x0044fab0 (folded with SPBikeRiderDlg::OnControlRelease)
 int MPBikeRiderDlg::OnControlRelease(ControlEvent* event, InputButtonState* entry) {
     if (event->kind == 1 && event->control == 0)
         previewDragging = 0;
     return UIDialog::OnControlRelease(event, entry);
 }
 
-// 0x004500d0 (folded with SPBikeRiderDlg::ApplyChosenRider): marks the
-// rider as changed.
+// Marks the rider as changed.
 void MPBikeRiderDlg::ApplyChosenRider() {
     riderChanged = 1;
 }
 
-// 0x004d72a0 (folded with PCCentralBikeRiderDlg::MarkPendingRelease)
 void MPBikeRiderDlg::MarkPendingRelease()
 {
     g_TrackGame->ui->HideScene();
     UIDialog::MarkPendingRelease();
 }
 
-// The material replacement below consumes the canonical model declaration.
+// D3DIMSoultreeObject, for RenderPre3D's texture replacement below.
 #include "D3DIMSoulTree.h"
 
-// 0x004d77d0 (folded with PCCentralBikeRiderDlg::RenderPre3D)
 int MPBikeRiderDlg::RenderPre3D()
 {
     if (bikeChanged) {
