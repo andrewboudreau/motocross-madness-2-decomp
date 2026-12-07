@@ -421,7 +421,7 @@ well, or splitting kind's declaration leaves edi and 394 strict; reading difficu
 after kind gives 237; a switch for the free-roam trick delay loses 2 aligned
 instructions and the edi piece stays.
 
-W7 round 7 (2026-12-07; `tools/match_one.py`: strict bytes, aligned instructions of
+2026-12-07 (`tools/match_one.py`: strict bytes, aligned instructions of
 1302, instruction diffs). Start 782 / 1190 / 112, now 792 / 1192 / 110 with two forms:
 
 * The re-picked roam target is stored x, z, then y = 0, the order the same branch
@@ -479,11 +479,11 @@ step (32-variant sweep: function-scope `p` 6051, function-scope outPoint
 temporary worse, the others identical).
 0..17 dead initialised int locals at the top change nothing; nor do the single-value
 `Vec3(0.0f)` zero (same z, y, x stores as the chained form) or block versus function
-scope for the `p` and the operator temporaries' named copies (session 14).
+scope for the `p` and the operator temporaries' named copies.
 Frame symbols (/FAs): retail orders the address-taken block locals `tmp`, `v`, `v`,
 `p` where VC6 gives `p`, `v`, `v`, `tmp`, and the six one-use `d * k`/`d * 10`/`d * push`
-results plus `offset` come out in another permutation.  One at a time (session 14,
-after RunSteps): `p` in the vegetation loop body, its hit block, the vegetation block,
+results plus `offset` come out in another permutation.  One at a time (after
+RunSteps): `p` in the vegetation loop body, its hit block, the vegetation block,
 the quadtree block or before the object loop, the outPush step or one `zero` at
 function scope, and either `v` there, all leave 6063; both `v`s at function scope give
 5919, both `zero`s 5924, `tmp` at function or quadtree-block scope 6005.

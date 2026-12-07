@@ -1887,7 +1887,7 @@ the body was run with `tools/emu_diff.py` under control words 0x027f and
 | 0x00459ce0 | `EcoSystem::GenerateObjects` | static | none | 0.918 |
 | 0x0048b100 | `VisualCue::Tick` | static | none | 0.932 |
 | 0x0042fd80 | `CarProcedural::Tick` | emulation, 400 cases (`car_procedural_tick`) | none | 0.941 |
-| 0x004cab00 | `PCVideoCard::ProbePartialTextureUploads` | static | none | 0.786 (0.826 after s21) |
+| 0x004cab00 | `PCVideoCard::ProbePartialTextureUploads` | static | none | 0.786 (0.826 with the single epilogue below) |
 
 - **CarProcedural::Tick.** Retail rounds the steering angle to a float slot
   (`fst [esp+0x28]`) and then compares that copy with ±π/6. The candidate
@@ -1913,7 +1913,7 @@ the body was run with `tools/emu_diff.py` under control words 0x027f and
   y products are rounded through the same stack slots in both.
 - **ProbePartialTextureUploads.** Retail shares one release-and-delete tail
   between the success path and the failure paths. The audited candidate
-  duplicated the epilogue; since s21 it returns `result` (as retail's eax
+  duplicated the epilogue; the body returns `result` (as retail's eax
   does) and has retail's single epilogue. The release order (image, rendered, expected),
   the `-2`/`-3`/`-4` results and the `CreateSurface` arguments agree.
 - **Track::PlaceNear** (0x00517340) was dropped from this pass. Another

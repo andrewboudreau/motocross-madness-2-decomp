@@ -7,7 +7,7 @@ callers in Overlay (`0x004b5f0a`, `0x004b6046`) and TrackOverlay. The TU
 runs from `0x0050ac30` to `0x0050bec9`; ManagedTextureGroup's constructor
 follows at `0x0050bed0`. The class has no RTTI; it is named after the
 unit, whose constructor pushes the literal and which holds every method
-(tier 2, docs/NAMING.md wave 7). Member names are provisional.
+(tier 2, docs/NAMING.md). Member names are provisional.
 
 The object (0x122c bytes) draws bitmap-font text: the selected
 FontTexture (+0), an `EArray<FontTexture*>` (+4), a vertex depth

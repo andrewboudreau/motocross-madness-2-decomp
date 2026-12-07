@@ -131,8 +131,8 @@ Inert in the animation loop: `for` against `while`, `i` reused from the
 light loop, the racer declaration moved, the character or car declared
 before the test, an inline key-framed helper.
 
-W7 round 7 (2026-12-07, none kept, 6140 and 49 instruction diffs
-throughout): the round's leads (the entry table through the member path in
+2026-12-07 (none kept, 6140 and 49 instruction diffs
+throughout): that day's leads (the entry table through the member path in
 both arms, the jmp entry, the homes) were already in. Inert: the `needed`
 sum with the three estimates parenthesised, split into `needed = ... +
 EstimateRaceBytes(); needed += ...;`, the estimates or the constant first;

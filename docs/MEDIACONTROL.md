@@ -115,7 +115,7 @@ bytes). But retail births the `xor ebx, ebx` inside the inlined memset
 after that QueryInterface and keeps &videoDrawStream in ebp and videoStream in
 ebx; VC6 hoists the xor to entry and swaps ebx/ebp, so the score stays.
 Zeroing `surface` both before the memset and after frameHeight gives 11%
-with two stores. Session 14: the initialiser in a block opened after the
+with two stores. The initialiser in a block opened after the
 videoDrawStream QueryInterface (later `surface = 0` kept) scores 73 of 646
 strict against 53, but VC6 still births the zero at entry (in ebp,
 &videoDrawStream in ebx) and adds a store, so it is not adopted. A bare
