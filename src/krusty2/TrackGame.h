@@ -99,7 +99,7 @@ struct TrackGameInterfaceOptions {
     int instrumentOverlayOn;
     int showRaceStatistics;
     int chatInputLine;                        // 1 shows the chat input line
-    int showNameTags;
+    int showOverview;
     int showRiderNames;                       // RiderNamesCheckBox
     int showRiderPositions;                   // RiderPositionCheckBox
     int showPodiums;                          // ChkPodiums
@@ -126,7 +126,7 @@ struct TrackGameSoundOptions {
     int field_0x0c;
     int soundHardware;                        // SoundHardwareCheckBox
     int eaxEnabled;                           // EAX on; LoadProfile passes it to allowEAXExtension
-    int positionSounds;                       // position sounds on
+    int waypointChime;                        // chime at each waypoint
     int uiVolume;                             // UserInterfaceVolumeSlider
     int soundVolume;                          // sound volume
     int field_0x24;
@@ -148,7 +148,7 @@ struct TrackGameGraphicsOptions {
 struct TrackGameControlOptions {
     int responseSliders[7];                   // Steering, Crossup, Pitch, PressThrottle, PressBrakes, ReleaseThrottle, ReleaseBrakes sliders; 50 by default
     int feedback;                             // FeedbackSlider
-    int joystickOn;                           // on by default
+    int forceFeedback;                        // on by default
     int gasGyro;                              // ChkGasGyro; off by default
     int brakeGyro;                            // ChkBrakeGyro; on by default
     int analogAxes;                           // ChkAnalogAxes
@@ -271,7 +271,7 @@ public:
     int instrumentOverlayOn;                  // instrument overlay on
     int showRaceStatistics;                   // shows the race statistics
     int chatInputLine;                        // 1 shows the chat input line
-    int showNameTags;                         // shows the racers' name tags
+    int showOverview;                         // shows the overview radar (F6)
     int showRiderNames;                       // RiderNamesCheckBox
     int showRiderPositions;                   // RiderPositionCheckBox
     int showPodiums;                          // ChkPodiums
@@ -291,7 +291,7 @@ public:
     int field_0xa2c;
     int soundHardware;                        // SoundHardwareCheckBox
     int eaxEnabled;                           // EAX on; CreateGameObjects hands it to the audio
-    int positionSounds;                       // position sounds on
+    int waypointChime;                        // chime at each waypoint
     int uiVolume;                             // UserInterfaceVolumeSlider
     int soundVolume;                          // sound volume
     unsigned char field_0xa44[0xa48 - 0xa44];
@@ -305,7 +305,7 @@ public:
     int detailLevel;                          // detail level 0..9
     int responseSliders[7];                   // Steering, Crossup, Pitch, PressThrottle, PressBrakes, ReleaseThrottle, ReleaseBrakes sliders
     int feedback;                             // FeedbackSlider
-    int joystickOn;                           // joystick input on
+    int forceFeedback;                        // force feedback on
     int gasGyro;                              // gas gyro on; G toggles it in a race, shown as "Gas Gyro" ON/OFF
     int brakeGyro;                            // brake gyro on; B toggles it in a race, shown as "Brake Gyro" ON/OFF
     int analogAxes;                           // ChkAnalogAxes

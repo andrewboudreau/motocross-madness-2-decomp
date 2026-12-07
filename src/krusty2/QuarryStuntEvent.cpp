@@ -935,12 +935,12 @@ int BaseQuarryEvent::OnControlPress(ControlEvent* event, InputButtonState* entry
         return 1;
     }
     if (TestInputEvent(DIK_F6, 0, event, kModifierNone)) {
-        if (g_TrackGame->mode.showNameTags)
+        if (g_TrackGame->mode.showOverview)
             DisableByClassName("RadarOverlay");
         else
             EnableByClassName("RadarOverlay");
-        g_TrackGame->mode.showNameTags = 1 - g_TrackGame->mode.showNameTags;
-        ShowOnOffMessage(0x1441, g_TrackGame->mode.showNameTags);
+        g_TrackGame->mode.showOverview = 1 - g_TrackGame->mode.showOverview;
+        ShowOnOffMessage(0x1441, g_TrackGame->mode.showOverview);
         return 1;
     }
     if (TestInputEvent(DIK_F7, 0, event, kModifierNone)) {

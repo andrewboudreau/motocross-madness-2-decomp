@@ -5884,3 +5884,16 @@ Naming evidence that sat in source comments and that no row above records
 | CollisionObject.cpp | `CollisionVegetationGrid`, `cellSize` | 3 | The object at `*0x0059aebc` (g_EcoSystem) as QueryCollisions reads it: the float at +0x5a8 scales a vegetation patch's cell coordinates to world units. |
 | CollisionObject.cpp | `CollisionMatrixMultiply` operands `a`, `b` | 3 | `0x00436500` (cdecl) computes out = b * a for row vectors (tier 1 body); which operand carries which name is not evidenced. |
 | CollisionTransforms.h | `MoveBox` | 3 | `0x00428db0` (cdecl, three arguments) moves a box (centre, half extents) by a matrix in place. DrawTreeMotion calls it with the motion matrix between two DrawBox calls. |
+
+## TrackGame options named after their dialog controls (2026-12-07)
+
+The option pages bind each check box to its field by the control's retail name
+(`FindControl(name, ...)->BindValue(&field)` in OptionProcs.cpp). Three fields
+had names their controls and their readers contradict. Each is declared twice
+in TrackGame.h: in its option page struct and in `TrackGame::mode`.
+
+| Old name | Name | Tier | Evidence |
+| --- | --- | --- | --- |
+| `showNameTags` | `showOverview` | 1 | Bound to `"OverviewCheckBox"` (game page). F6 flips it and enables or disables the `RadarOverlay` class with it (`ShowOnOffMessage(0x1441, ...)`, QuarryStuntEvent.cpp); `RadarOverlay::Render3D` draws only while it is set. |
+| `positionSounds` | `waypointChime` | 1 | Bound to `"ChkWaypointChime"` (sound page). racesnd.cpp plays `waypointSound` when the listener passes a new gate or lap, only while it is set. |
+| `joystickOn` | `forceFeedback` | 1 | Bound to `"ForceFeedCheck"` (control page). BikeRace's `SetAutoCenter`, `InitForceFeedback`, `PauseForceFeedback` and `UpdateForceFeedback` calls run only while it is set. |

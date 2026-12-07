@@ -590,9 +590,9 @@ BikeRace* BikeRace::Create(void* owner, ParticleManager* particles, LightManager
     // number of the casts above it are dropped.
     AppendChild((GameObject*)raceSound, -1);
     g_MemTagStack->Push("BikeRace");
-    if (g_TrackGame->mode.joystickOn) {
+    if (g_TrackGame->mode.forceFeedback) {
         g_TrackGame->controlInterface->activeJoystick->SetAcquired(0);
-        g_TrackGame->controlInterface->activeJoystick->SetAutoCenter(g_TrackGame->mode.joystickOn);
+        g_TrackGame->controlInterface->activeJoystick->SetAutoCenter(g_TrackGame->mode.forceFeedback);
         localRacer->InitForceFeedback();
         g_TrackGame->controlInterface->activeJoystick->SetAcquired(1);
     }
@@ -1415,7 +1415,7 @@ int BikeRace::UpdateTrackSeparation() {
 int BikeRace::SetPaused(int value) {
     GameObject::SetPaused(value);
     JoystickDevice* joystick = g_TrackGame->controlInterface->activeJoystick;
-    if (joystick != 0 && g_TrackGame->mode.joystickOn) {
+    if (joystick != 0 && g_TrackGame->mode.forceFeedback) {
         joystick->PauseForceFeedback(value);
     }
     return 1;
@@ -1436,7 +1436,7 @@ int BikeRace::Tick(float frameTime) {
             NextCameraTarget(0, 1, 0);
         }
         if (!g_TrackGame->paused) {
-            if (g_TrackGame->mode.joystickOn) {
+            if (g_TrackGame->mode.forceFeedback) {
                 localRacer->UpdateForceFeedback();
             }
             if (g_TrackGame->mode.raceSettings.raceMode == kRaceModeGhostRace) {

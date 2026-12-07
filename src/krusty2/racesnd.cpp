@@ -752,7 +752,7 @@ int RaceSound::UpdateRacerSounds(float frameTime) {
         RefillStream();
     }
 
-    if (g_TrackGame->mode.positionSounds &&
+    if (g_TrackGame->mode.waypointChime &&
         (listenerRacer->lapGate > lastListenerGate || listenerRacer->lapCount > lastListenerLap))
         PlayIfEnabled(waypointSound, 0, 0, 0, 0);
 

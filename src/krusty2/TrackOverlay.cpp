@@ -382,7 +382,7 @@ int NameOverlay::Render3D()
         return 1;
     if (!trackedRacer->isEnabled)
         return 1;
-    if ((radarAnchor.x != -1.0f || radarAnchor.y != -1.0f) && g_TrackGame->mode.showNameTags) {
+    if ((radarAnchor.x != -1.0f || radarAnchor.y != -1.0f) && g_TrackGame->mode.showOverview) {
         int left;
         int right;
         if (drawLeftOfAnchor) {
@@ -1494,7 +1494,7 @@ int RadarOverlay::Tick(float frameTime)
 
 int RadarOverlay::Render3D()
 {
-    if (g_TrackGame->mode.showNameTags) {
+    if (g_TrackGame->mode.showOverview) {
         Target()->SetTextureStageState(0, D3DTSS_MAGFILTER, D3DTFG_POINT);
         Target()->SetTextureStageState(0, D3DTSS_MINFILTER, D3DTFN_POINT);
         Overlay::Render3D();
@@ -1502,7 +1502,7 @@ int RadarOverlay::Render3D()
         Target()->SetTextureStageState(0, D3DTSS_ALPHAOP, D3DTOP_DISABLE);
         Target()->SetRenderState(D3DRENDERSTATE_COLORKEYENABLE, 0, 0);
         Target()->SetRenderState(D3DRENDERSTATE_ALPHABLENDENABLE, 0, 0);
-        if (g_TrackGame->mode.showNameTags) {
+        if (g_TrackGame->mode.showOverview) {
             DrawForViewMode();
             DrawFrameRate();
         }

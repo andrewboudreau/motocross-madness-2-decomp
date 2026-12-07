@@ -226,7 +226,7 @@ void TrackGameMode::ResetInterfaceOptions(TrackGameInterfaceOptions* options) {
     options->showRaceStatistics = 1;
     options->uiAnimations = 1;
     options->chatInputLine = 0;
-    options->showNameTags = 1;
+    options->showOverview = 1;
     options->showRiderNames = 1;
     options->showRiderPositions = 1;
     options->showPodiums = 1;
@@ -256,7 +256,7 @@ void TrackGameMode::ResetSoundOptions(TrackGameSoundOptions* options) {
     options->uiVolume = 100;
     options->eaxEnabled = 0;
     options->use16BitSound = 0;
-    options->positionSounds = 1;
+    options->waypointChime = 1;
 }
 
 // The defaults of +0xa4c..+0xa67: display mode 0, shadows,
@@ -273,7 +273,7 @@ void TrackGameMode::ResetGraphicsOptions(TrackGameGraphicsOptions* options) {
 void TrackGameMode::ResetControlOptions(TrackGameControlOptions* options) {
     options->responseSliders[0] = 50;
     options->feedback = 50;
-    options->joystickOn = 1;
+    options->forceFeedback = 1;
     options->responseSliders[1] = 50;
     options->responseSliders[2] = 50;
     options->responseSliders[3] = 50;

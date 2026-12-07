@@ -13,7 +13,7 @@ vbtable, +8 base vptr); the racer slots (+0x3c) carry the network player id and 
 index the multiplayer plates match against. On top of that the case sets what steers the body:
 g_TrackGame's event type (0..5 and 7), race mode (0..4), player count, AI and multiplayer AI
 counts (0..3), random gates, stunt mode, track name/number, playingReplay, useReplayTape, the
-ghost file's first byte, joystickOn, the player indicator, the plate number and the eight racer
+ghost file's first byte, forceFeedback, the player indicator, the plate number and the eight racer
 slots; KrustyUI's playingDemo; the scene's terrain file (with and without an extension, 0..254
 characters). Track::LoadTrack writes random start/finish probes (0x3c bytes each, a 5..60
 width at +0x24) and the has-start/has-finish flags; Scene::FindEntryByFileName answers null or

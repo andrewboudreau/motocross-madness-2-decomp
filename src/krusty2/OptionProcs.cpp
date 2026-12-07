@@ -47,7 +47,7 @@ void OptGameSettingsDlg::HandleEvent(DialogEvent* event)
         FindControl("RaceStatsCheckBox", kControlAny)->BindValue(&g_EditedGameSettings.showRaceStatistics);
         FindControl("GuagesCheckBox", kControlAny)->BindValue(&g_EditedGameSettings.instrumentOverlayOn);
         FindControl("ChkUIAnims", kControlAny)->BindValue(&g_EditedGameSettings.uiAnimations);
-        FindControl("OverviewCheckBox", kControlAny)->BindValue(&g_EditedGameSettings.showNameTags);
+        FindControl("OverviewCheckBox", kControlAny)->BindValue(&g_EditedGameSettings.showOverview);
         FindControl("RiderNamesCheckBox", kControlAny)->BindValue(&g_EditedGameSettings.showRiderNames);
         FindControl("ChkPodiums", kControlAny)->BindValue(&g_EditedGameSettings.showPodiums);
         FindControl("ChkIntroMovie", kControlAny)->BindValue(&g_EditedGameSettings.introMovieOn);
@@ -274,7 +274,7 @@ void OptSoundDlg::HandleEvent(DialogEvent* event)
         FindControl("SoundHardwareCheckBox", kControlAny)->BindValue(&g_EditedSoundSettings.soundHardware);
         FindControl("UserInterfaceSoundsCheckBox", kControlAny)->BindValue(&g_EditedSoundSettings.uiSounds);
         FindControl("ChkEAX", kControlAny)->BindValue(&g_EditedSoundSettings.eaxEnabled);
-        FindControl("ChkWaypointChime", kControlAny)->BindValue(&g_EditedSoundSettings.positionSounds);
+        FindControl("ChkWaypointChime", kControlAny)->BindValue(&g_EditedSoundSettings.waypointChime);
         FindControl("UserInterfaceVolumeSlider", kControlAny)->BindValue(&g_EditedSoundSettings.uiVolume);
         FindControl("InGameVolumeSlider", kControlAny)->BindValue(&g_EditedSoundSettings.soundVolume);
         FindControl("Rad16Bit", kControlRadioButton)->SetEnabled(0);
@@ -334,7 +334,7 @@ void OptControlsDlg::HandleEvent(DialogEvent* event)
         waitingForInput = 0;
         inputWaitPending = 0;
         joystickIsKind3 = 0;
-        FindControl("ForceFeedCheck", kControlAny)->BindValue(&g_EditedControlSettings.joystickOn);
+        FindControl("ForceFeedCheck", kControlAny)->BindValue(&g_EditedControlSettings.forceFeedback);
         FindControl("SteeringSlider", kControlAny)->BindValue(&g_EditedControlSettings.responseSliders[0]);
         FindControl("CrossupSlider", kControlAny)->BindValue(&g_EditedControlSettings.responseSliders[1]);
         FindControl("PitchSlider", kControlAny)->BindValue(&g_EditedControlSettings.responseSliders[2]);
