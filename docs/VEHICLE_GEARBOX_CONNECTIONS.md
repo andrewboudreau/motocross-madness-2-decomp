@@ -86,3 +86,20 @@ python tools/build_game.py -j6
 The isolated link report, from before the game linked, is
 `work/game-build/build-jujsjh2x/report.json`. These checks do not establish
 startup, menus or racing.
+
+## Functions
+
+GearRatios.h's inline functions, in the order of their first use.
+
+### The curve lookups
+
+TorqueAtCurrentRpm and PowerAtCurrentRpm interpolate the torque and power
+curves at currentRpm. They are inline in retail: the exact constructor and
+DriveForce expand them where they use them. GearRatios.h defines them in
+the class and tags them `//! codegen`.
+
+### TickShiftTimer
+
+Vehicle::SimulateFrame counts the shift timer down to zero with this
+inline. Retail loads dt before the timer, the order an inline function's
+parameter gives; GearRatios.h tags it `//! codegen`.

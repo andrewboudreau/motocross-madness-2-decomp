@@ -1,14 +1,15 @@
-// Engine gearbox and RPM curve (0x004d2940..0x004d347f). The TU name is
-// unattested; see GearRatios.h. The class name is descriptive.
+// GearRatios.cpp
+//
+// A vehicle engine's gearbox (GearRatios.h): it builds the rpm, torque and
+// power curves and the shift windows, follows the throttle, shifts
+// automatically and gives the drive force.
 
 #include <stdio.h>
 #include <stdlib.h>
 
 #include "GearRatios.h"
 
-// The four vector constants that close many retail files (see cube.cpp):
-// 0x00689a88, 0x00689a98, 0x00689aa8 and 0x00689a78, initialised by
-// 0x004d3340..0x004d347b after this unit's code. 0x004d31b0 reads the first.
+// The zero vector and the three unit axes; DriveForce reads the zero vector.
 static const Vector3 kVec3Zero = Vector3(0.0f, 0.0f, 0.0f);
 static const Vector3 kVec3XAxis = Vector3(1.0f, 0.0f, 0.0f);
 static const Vector3 kVec3YAxis = Vector3(0.0f, 1.0f, 0.0f);

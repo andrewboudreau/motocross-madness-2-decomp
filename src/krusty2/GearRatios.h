@@ -1,15 +1,13 @@
+// GearRatios.h
+//
+// A vehicle engine's gearbox and its rpm, torque and power curves.
+// Vehicle.cpp creates one for each vehicle.
 #ifndef GEAR_RATIOS_H
 #define GEAR_RATIOS_H
 
 #include "MatrixUtil.h"
 
-// Gearbox and RPM/torque curve of a vehicle engine (code
-// 0x004d2940..0x004d333f, followed by its kVec3 `$E` set
-// 0x004d3340..0x004d347b). No source string names the unit; GearRatios.cpp
-// is a descriptive file name, not an attested TU name. Vehicle.cpp allocates
-// 0x1e4 bytes and constructs it (0x005260df). Names are descriptive.
-
-// Shift window for one gear (+0x30 + 8 * gear).
+// The shift window of one gear (an entry of shiftRanges).
 struct GearShiftRange {
     float lowerRpm;                           // lower rpm
     float upperRpm;                           // upper rpm
@@ -22,15 +20,14 @@ public:
     // windows. `name` is only used by the debug messages.
     EngineGearbox(const char* name, float unused, int* torqueTable, int rpmLow, int rpmHigh,
                   int rpmStep, int arg6, float riseRate, float fallRate);
-    // The empty out-of-line destructor that `delete engineState` in ~Vehicle calls
-    // before freeing the object (a 1-byte ret shared with other empty destructors; see
-    // GameplayDefaults.cpp).
+    // Empty and out of line: ~Vehicle calls it on its engineState before
+    // freeing it. GameplayDefaults.cpp defines it.
     ~EngineGearbox();
 
     void UpdateThrottle(float dt, int engaged, unsigned char disengaged);
     void AutoShift(int throttleOn, float speed);
-    // Inline in Vehicle slot 49: counts the shift timer down to zero (retail loads dt before the
-    // timer, the inline-parameter order).
+    // Counts the shift timer down to zero (inline in Vehicle::SimulateFrame).
+    //! codegen: an inline taking dt, so dt loads before the timer -> VEHICLE_GEARBOX_CONNECTIONS.md#tickshifttimer
     void TickShiftTimer(float dt)
     {
         if (shiftTimer != 0.0f) {
@@ -43,7 +40,8 @@ public:
     void DriveForce(float speedRatio, const Vector3* direction, float scale, char reversing,
                                float reverseForce, Vector3* force, float* magnitude);
 
-    // Curve lookups at currentRpm (+0x04); inline in retail.
+    // The curve values at currentRpm.
+    //! codegen: these two inline, as in retail -> VEHICLE_GEARBOX_CONNECTIONS.md#the-curve-lookups
     float TorqueAtCurrentRpm() const
     {
         int i = 0;
@@ -63,7 +61,7 @@ public:
 
     float throttleFraction;                   // throttle fraction, clamped to [0, 1]
     float currentRpm;                         // current rpm
-    int driveCut;                             // set off the throttle and on a shift; else UpdateThrottle's third argument (Vehicle slot 49 passes its driveDisengaged flag +0x479); DriveForce gives no engine torque while set
+    int driveCut;                             // set off the throttle and on a shift; else UpdateThrottle's third argument (Vehicle::SimulateFrame passes its driveDisengaged flag); DriveForce gives no engine torque while set
     float shiftTimer;                         // shift timer
     unsigned char currentGear;                // current gear
     char pad_0x11[3];

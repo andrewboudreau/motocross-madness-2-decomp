@@ -4157,7 +4157,7 @@ layout puts at those offsets.
   secondaryAux/primaryAux pointers to `VehicleShock*` and copies
   clearedLength into prevLength. VehicleWheelAux keeps typing only the
   gearbox pointer at wheel+0x2a8. Its two members take the EngineGearbox
-  names throttleTimeScale and gearCount (GearRatios.h:65-66), which
+  names throttleTimeScale and gearCount (GearRatios.h:77-78), which
   tests/fixtures/vehicle_gearbox_boundaries.cpp already equated. The float
   copy instead of the old int copy compiles to the same bytes: Vehicle.cpp
   is IDENTICAL. VehicleWheel `secondaryAux`/`primaryAux` stay `int`;
