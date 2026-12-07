@@ -68,24 +68,31 @@ Pass a symbol substring that includes the class to `match_one.py`. For example,
    and a pipe can hide the error.
 2. `build_game.py` prints `Linked`.
 3. `audit_bindings` reports 0 findings.
-4. Sentinel functions are unchanged. Each one guards a known
-   declaration-count or layout window:
-
-   | Function | Source | VA | Size |
-   |---|---|---|---|
-   | Terrain::Render3D | `src/krusty2/broadphase/Terrain.cpp` | 0x00506220 | 3173/3173 |
-   | FillFileList | `src/reconstructed/SelectGamePicProcs.cpp` | 0x004f17a0 | 2258/2258 |
-   | PCStartupDlg::AddCircuitRow | `src/reconstructed/ProCircuitProcs.cpp` | 0x004d59a0 | 756/756 |
-   | BikeRace::CreateRacers | `src/reconstructed/BikeRace.cpp` | 0x00419970 | 13400/13428 |
-   | Scene::ReadLight | `src/reconstructed/SceneManager.cpp` | 0x004eb570 | 2102/2102 |
-   | ManagedTextureGroup::DrawSelection | `src/reconstructed/ManagedTextureGroup.cpp` | 0x0050ef70 | 1834/1834 |
-
+4. `PYTHONPATH=. python tools/sentinels.py` exits 0: Terrain::Render3D,
+   FillFileList, PCStartupDlg::AddCircuitRow, BikeRace::CreateRacers
+   (13400/13428), Scene::ReadLight and ManagedTextureGroup::DrawSelection keep
+   their strict scores. Each guards a declaration-count or layout window; the
+   table, with the window each one guards, is `config/sentinels.json`.
 5. `env -u MCM2_EXE -u VC6_ROOT PYTHONPATH=. python -m unittest discover -s tests`.
    This is what CI runs. It catches a test that only skips correctly when the
    private inputs are present.
 6. Commit. Run the full pytest suite with the environment exported:
    `python -m pytest -q -p no:cacheprovider -rf tests`.
 7. Fetch, check `git log main..origin/main`, push, then check `gh run list`.
+
+For an edit meant to change no code (renames, comments, header tidying):
+
+- `PYTHONPATH=. python tools/token_equiv.py` proves that the C/C++ files
+  changed since HEAD differ only in comments and whitespace; it names the first
+  differing token otherwise (`--values` equates 0x1c9 with 457).
+- `PYTHONPATH=. python tools/objproof.py` compiles every unit the change
+  reaches, at HEAD and in the working tree, and classifies each object
+  IDENTICAL, NAME-ONLY (with `--map OLD_TO_NEW.json` or `--infer-map`),
+  BSS-ORDER, COMDAT-ORDER or CHANGED (needs VC6_ROOT; trees, objects and
+  report in `work/objproof/`).
+- `PYTHONPATH=. python tools/tests_for.py --why` lists the tests the change can
+  reach, through includes, fixture pins and helper imports too, for a quick run
+  before step 5.
 
 ## Next targets
 
@@ -144,7 +151,7 @@ sweeps ended in a register-allocation diagnosis.
   `docs/DECOMPILATION_PROGRESS.md` instead of merging it. One worktree ended up
   with two headers reverted to old placeholder names from an unknown source, so
   check `git status` before taking a patch.
-- **Ignored helpers.** `work/tmp-audit/` holds untracked convenience scripts:
-  `win4.sh` runs the sentinel table above, `tests-for.sh` lists the tests that
-  touch a regex, and `objcmp.py`/`percmp.py` diff objects per COMDAT. They are
-  not part of the repo. The commands above are the tracked equivalents.
+- **Ignored helpers.** The sentinel, test-selection and object-proof scripts
+  under `work/tmp-audit/` and `work/naming/` are superseded by the tracked
+  tools above. The wave rename and repin scripts in `work/naming/` are still
+  untracked.

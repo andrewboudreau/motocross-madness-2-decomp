@@ -26,6 +26,38 @@ from mcm2tool.pe import PEImage  # noqa: E402
 from mcm2tool.resolved_match import match_object  # noqa: E402
 
 
+class CompileError(RuntimeError):
+    pass
+
+
+def score(src, va: int, size: int, sub: str | None = None, bnd: str | None = None, *,
+          vc6_root: str, pe, obj: Path, want_diff: bool = False):
+    """Compile SRC into OBJ with VC6 and score one function against retail.
+
+    Bindings default to SRC with a .bindings.json suffix. Returns the chosen
+    symbol, the score row (sweep_variants.score_target), the object and the
+    bindings; raises CompileError when VC6 fails.
+    """
+    if bnd is None:
+        p = Path(src).with_suffix('.bindings.json')
+        bnd = str(p) if p.exists() else None
+    obj.unlink(missing_ok=True)
+    err = R.compile_one(ROOT, vc6_root, Path(src).resolve(), obj)
+    if err:
+        raise CompileError(err)
+    o = CoffObject(obj)
+    b = None
+    if bnd:
+        b = {k: int(v, 0) if isinstance(v, str) else v
+             for k, v in json.loads(Path(bnd).read_text(encoding='utf-8')).items()}
+    if sub is None:
+        sub = S.symbol_for_va(b, va)
+    names = [s.name for s in o.symbols if s.section_number > 0 and s.type == 0x20]
+    sym = ([n for n in names if n == sub] or [n for n in names if sub in n])[0]
+    row = S.score_target(pe, o, S.Target(va, size, sym), b, want_diff=want_diff)
+    return sym, row, o, b
+
+
 def main(argv):
     args = [a for a in argv if not a.startswith('-')]
     bnd = argv[argv.index('--bnd') + 1] if '--bnd' in argv else None
@@ -36,25 +68,14 @@ def main(argv):
         return 2
     src, va, size = args[0], int(args[1], 16), int(args[2], 0)
     sub = args[3] if len(args) > 3 else None
-    if bnd is None:
-        p = Path(src).with_suffix('.bindings.json')
-        bnd = str(p) if p.exists() else None
     obj = Path(tempfile.gettempdir()) / f'match_one_{os.getpid()}.obj'
-    obj.unlink(missing_ok=True)
-    err = R.compile_one(ROOT, os.environ['VC6_ROOT'], Path(src).resolve(), obj)
-    if err:
-        print('COMPILE', err)
-        return 1
-    o = CoffObject(obj)
     pe = PEImage(os.environ['MCM2_EXE'])
-    b = None
-    if bnd:
-        b = {k: int(v, 0) if isinstance(v, str) else v for k, v in json.load(open(bnd)).items()}
-    if sub is None:
-        sub = S.symbol_for_va(b, va)
-    names = [s.name for s in o.symbols if s.section_number > 0 and s.type == 0x20]
-    sym = ([n for n in names if n == sub] or [n for n in names if sub in n])[0]
-    row = S.score_target(pe, o, S.Target(va, size, sym), b, want_diff='-q' not in argv)
+    try:
+        sym, row, o, b = score(src, va, size, sub, bnd, vc6_root=os.environ['VC6_ROOT'], pe=pe, obj=obj,
+                               want_diff='-q' not in argv)
+    except CompileError as exc:
+        print('COMPILE', exc)
+        return 1
     print(sym, row.get('mode'), row['matching'], '/', row.get('compared'),
           'EXACT' if row.get('exact') else '', 'aligned', row['aligned'], '/', row['retail_insns'],
           'cand', row['candidate_size'], 'insn_diffs', row['insn_diffs'], row.get('strict_error', ''))

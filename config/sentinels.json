@@ -1,0 +1,59 @@
+{
+  "notes": "Declaration-window sentinels for tools/sentinels.py. Each function's strict score moves when a header edit shifts a VC6 declaration-count or layout tie-break, so a change here flags an edit that is not codegen-neutral elsewhere. size is the retail extent compared; expected is [matching, compared] strict positions as tools/match_one.py reports them. Update a row only after the new window is accepted (see docs/HANDOFF.md).",
+  "sentinels": [
+    {
+      "name": "Terrain::Render3D",
+      "source": "src/krusty2/broadphase/Terrain.cpp",
+      "va": "0x00506220",
+      "size": 3173,
+      "symbol": "?Render3D@Terrain@@UAEHXZ",
+      "expected": [3173, 3173],
+      "window": "Declaration-count window (count modulo 64): outside it the two global loads before the Total sum swap (docs/VC6_OPERAND_ORDER.md section 2, src/krusty2/broadphase/targets.json). The 2026-11-25 UnknownTimer retry moved it out (docs/NAMING.md, UnknownTimer row)."
+    },
+    {
+      "name": "FillFileList",
+      "source": "src/reconstructed/SelectGamePicProcs.cpp",
+      "va": "0x004f17a0",
+      "size": 2258,
+      "symbol": "?FillFileList@@YAHPAVDirectoryList@@PBD11H11PADPAHPAVUIDialog@@HH@Z",
+      "expected": [2258, 2258],
+      "window": "Declaration-count window: retiring the two TrackOverlay.h chat views alone moved it to 2254 (docs/NAMING.md)."
+    },
+    {
+      "name": "PCStartupDlg::AddCircuitRow",
+      "source": "src/reconstructed/ProCircuitProcs.cpp",
+      "va": "0x004d59a0",
+      "size": 756,
+      "symbol": "?AddCircuitRow@PCStartupDlg@@QAEXPAVProCircuit@@H@Z",
+      "expected": [756, 756],
+      "window": "Declaration-count window: removing FollowCameraKeyboardDeviceView alone moved it to 747 (docs/NAMING.md)."
+    },
+    {
+      "name": "BikeRace::CreateRacers",
+      "source": "src/reconstructed/BikeRace.cpp",
+      "va": "0x00419970",
+      "size": 13428,
+      "symbol": "?CreateRacers@BikeRace@@QAEHPAXPAVLightManager@@PAUTextureContext@@PAVTerrain@@PAURaceGateEvent@@@Z",
+      "expected": [13400, 13428],
+      "window": "Nonexact either way: 13400 with retail's xor edi,edi / mov ebx,1 order at +538, 13394 in the swapped declaration-count window (docs/BIKERACE.md)."
+    },
+    {
+      "name": "Scene::ReadLight",
+      "source": "src/reconstructed/SceneManager.cpp",
+      "va": "0x004eb570",
+      "size": 2102,
+      "symbol": "?ReadLight@Scene@@QAEHH@Z",
+      "expected": [2102, 2102],
+      "window": "Declaration-count window: an UnknownTimer alias moved it to 2065 (docs/TEXTURE_HISTORY_TIMER.md)."
+    },
+    {
+      "name": "ManagedTextureGroup::DrawSelection",
+      "source": "src/reconstructed/ManagedTextureGroup.cpp",
+      "va": "0x0050ef70",
+      "size": 1834,
+      "symbol": "?DrawSelection@ManagedTextureGroup@@QAEHPAVPCRenderTarget@@@Z",
+      "expected": [1834, 1834],
+      "window": "Declaration-count window: retyping Game.h's HiResMeter global moved it to 1029, 1025 or 1828 (docs/NAMING.md, GameHiResMeterView row)."
+    }
+  ]
+}
