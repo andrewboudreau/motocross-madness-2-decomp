@@ -14,39 +14,7 @@
 
 #include "TrackGame.h"
 #include "InputModifier.h"
-
-// SendForceFeedbackCommand commands, with the values of VC98 DINPUT.H.
-#define DISFFC_RESET    0x00000001
-#define DISFFC_PAUSE    0x00000004
-#define DISFFC_CONTINUE 0x00000008
-
-// Joystick values with the definitions of VC98 DINPUT.H: data offsets in
-// DIJOYSTATE (the SDK spells them with FIELD_OFFSET), the gamepad subtype,
-// the force-feedback capability and effect flags.
-#define DIJOFS_X                    0x00
-#define DIJOFS_Y                    0x04
-#define DIJOFS_Z                    0x08
-#define DIJOFS_RX                   0x0c
-#define DIJOFS_RY                   0x10
-#define DIJOFS_RZ                   0x14
-#define DIJOFS_POV(n)               (0x20 + (n) * 4)
-#define DIJOFS_BUTTON(n)            (0x30 + (n))
-#define DIDEVTYPEJOYSTICK_GAMEPAD   4
-#define DIDEVTYPEJOYSTICK_RUDDER    5
-#define DIDEVTYPEJOYSTICK_WHEEL     6
-#define DIDEVTYPEJOYSTICK_HEADTRACKER 7
-#define DIDC_FORCEFEEDBACK          0x00000100
-#define DIEFF_OBJECTOFFSETS         0x00000002
-#define DIEFF_POLAR                 0x00000020
-#define DIEP_DIRECTION              0x00000040
-#define DIEP_TYPESPECIFICPARAMS     0x00000100
-#define DIEB_NOTRIGGER              0xFFFFFFFF
-#define DIEGES_PLAYING              0x00000001
-
-// Mouse subtypes, with the values of VC98 DINPUT.H.
-#define DIDEVTYPEMOUSE_FINGERSTICK 3
-#define DIDEVTYPEMOUSE_TOUCHPAD    4
-#define DIDEVTYPEMOUSE_TRACKBALL   5
+#include "SdkCompat.h"
 
 // Repeats JoystickDevice's initialisation with PCJoystickDevice's
 // own fields interleaved.
