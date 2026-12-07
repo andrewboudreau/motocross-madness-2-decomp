@@ -708,10 +708,11 @@ Strict exact under `vc6_o2_ml` with `SoulTreePhysics.bindings.json`:
   of `worldAngularVelocity` in place (`t.x *= s.x; ...`) before `CrossProduct(t, r)`;
   a by-value scaling helper consumes the scaled components in place (919 bytes, not 925).
 
-Still partial in SoulTreePhysics.cpp:
+Still partial in SoulTreePhysics.cpp: the three functions
+[SOULTREEPHYSICS.md](SOULTREEPHYSICS.md#status) counts. Slot 4 `0x005013d0` is exact
+with the bracketed cross product
+([VC6_OPERAND_ORDER.md](VC6_OPERAND_ORDER.md#31-the-cross-product-copy)).
 
-- Slot 4 `0x005013d0`: retail loads the a3 component first in all six products of the
-  first cross product; VC6 loads a4 first in the term it evaluates second (87.5%).
 - SteeringControl::SetAxisFromPoints `0x00504d30` is now strict exact in
   src/krusty2/SteeringControl.cpp: a per-component difference with y and z read
   through copies taken after the inverse length keeps `d.x` on the x87 stack across the

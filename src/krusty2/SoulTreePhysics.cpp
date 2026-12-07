@@ -1,7 +1,6 @@
-// SoulTreePhysics.cpp -- SoultreePhysicsBaseObject (D:\aardvark\VC\krusty2\SoulTreePhysics.cpp,
-// confirmed by __FILE__ xrefs at 0x00500d6c/0x00500dbd/0x00500fe2/0x0050117c).
-// Translation-unit ownership of the neighbouring functions is tier 2 (proximity
-// plus the same __FILE__ string).
+// The physics bodies: SoultreePhysicsBaseObject, which steps a body and bounces
+// it off what it touches, and the two bodies built on it here, the scene's
+// SoultreePhysicsObject and the characters' SoultreePhysicsCharacter.
 #include "TrackGameGlobal.h"
 #include "TrackGame.h"
 #include "ParticleEmitters.h"
@@ -17,44 +16,38 @@
 #include "SoultreePhysicsObject.h"
 #include "SoultreePhysicsCharacter.h"
 #include "CollisionPoint.h"
-#include "Terrain.h"      // Terrain::CastSegment 0x00506e90, gridCellSize +0x40
+#include "Terrain.h"
 
 #define g_Zero kVec3Zero
 
-// Dot product with the z term first, the shape the retail code uses.
+// The dot product with the z term added last.
+//! codegen: z + (x + y) -> SOULTREEPHYSICS.md#soultreedot
 static inline float SoultreeDot(const Vec3& a, const Vec3& b)
 {
     return a.z * b.z + (a.x * b.x + a.y * b.y);
 }
 
-// The same constructor form without the x component's parentheses: ResolveContactImpulse's
-// axis (578 strict against 570 for Math3D CrossProduct and fewer for SoultreeCrossCtor;
-// best of the 64 product groupings there, provisional spelling).
+// The cross product through the constructor, the y and z first products
+// bracketed.
+//! codegen: ResolveContactImpulse's axis -> SOULTREEPHYSICS.md#resolvecontactimpulse
 static inline Vec3 SoultreeCrossCtorYZ(const Vec3& a, const Vec3& b)
 {
     return Vec3(a.y * b.z - a.z * b.y, (a.z * b.x) - a.x * b.z, (a.x * b.y) - a.y * b.x);
 }
 
-// 0x00500220 (cdecl, called by slot 3): impulse response of one contact.  Tier 3 reading
-// (decoded arithmetic, tier 1): normal = contact normal, relVel = relative contact
-// velocity, arm = contact point relative to the centre of mass.  When the contact is
-// approaching (relVel . normal < 0) the impulse j = -(1 + restitution) * approach /
-// (invMass + n . ((I^-1 (arm x n)) x arm)) is written to *impulseOut, the linear velocity
-// gains n * j * invMass (j scaled first when the scale argument is non-zero), and the
-// body-space angular velocity gains I^-1 (arm x n) * j, scaled per axis by *angScale.
-// Slot 3 passes restitution, invMass, sceneNode, &invInertia (body-space inverse
-// inertia diagonal), &angularVelocity and &velocity.
-// Matching levers (578/639, size exact): the denominator dot is SoultreeDot (retail sums
-// (x + y) + z), `scaled` is assigned member-wise (the constructor form costs 4 bytes), and
-// the axis is SoultreeCrossCtorYZ (570 with Math3D's CrossProduct).  Left: the axis cross
-// loads the other operand first in two products (four with CrossProduct) (written operand order is inert), and
-// retail gives the WorldToLocal result the lower frame slot and `scaled` the higher one.
+// The impulse of one contact against something that does not move. normal is
+// the contact normal, relVel the point's velocity and arm its offset from the
+// centre of mass. While the point moves into the surface, the impulse
+// j = -(1 + restitution) * approach / (invMass + n . ((I^-1 (arm x n)) x arm))
+// goes to *impulseOut, the velocity gains n * j * invMass (j scaled first when
+// the scale is nonzero), and the spin gains I^-1 (arm x n) * j, scaled per axis
+// by *angScale.
+//! nonmatching -> SOULTREEPHYSICS.md#resolvecontactimpulse
 void ResolveContactImpulse(float restitution, float invMass, SoultreeObject* node, const Vec3* normal,
                const Vec3* relVel, const Vec3* arm, Vec3* invInertia, const Vec3* angScale,
                Vec3* angVel, Vec3* velocity, float* impulseOut, int scaleBits)
 {
-    // The last argument holds a float (fcomp/fmul as a single); slot 3 forwards it as
-    // its int a6, so it is reinterpreted here.
+    // The scale arrives as an int holding a float's bits.
     float scale = *(float*)&scaleBits;
     float approach = SoultreeDot(*relVel, *normal);
     if (approach < 0.0) {
@@ -82,67 +75,45 @@ void ResolveContactImpulse(float restitution, float invMass, SoultreeObject* nod
     }
 }
 
-// Vec3 whose (x, y, z) constructor and operator+= are kept out of line in retail
-// (0x00404e60 thiscall ret 0xc; 0x00428060 thiscall ret 4).  Declared only, so VC6 emits
-// the calls instead of expanding them.  Derives from Vec3 so that node helpers taking
-// or returning Vec3 work unchanged.
+// A Vec3 whose constructor and += are called, not expanded: they are declared
+// only.
+//! codegen: the out-of-line calls -> SOULTREEPHYSICS.md#contactvec3
 struct ContactVec3 : public Vec3 {
     ContactVec3() {}
     ContactVec3(float x_, float y_, float z_);
     ContactVec3& operator+=(const ContactVec3& v);
 };
 
-// Out-of-line Vec3 * float (0x005015b0) at the sites where retail calls it.
+// Vec3 * float called out of line, and a product and a sum built through the
+// called constructor.
+//! codegen: these three -> SOULTREEPHYSICS.md#contactvec3
 ContactVec3 ContactScaleCall(const Vec3& v, float s);
 inline ContactVec3 ContactScaled(const Vec3& v, float s) { return ContactVec3(v.x * s, v.y * s, v.z * s); }
 inline ContactVec3 ContactSum(const Vec3& a, const Vec3& b) { return ContactVec3(a.x + b.x, a.y + b.y, a.z + b.z); }
 
-// Torque B's cross in the Vec3(x, y, z) constructor form with the products parenthesised
-// except x's first one (931 strict against 874 for Math3D CrossProduct there).  Retail
-// spelling unknown (provisional): only the grouping moves VC6's frame slots; product
-// operand order is inert (all 64 forms measured).
+// The cross product through the constructor, every product bracketed but x's
+// first.
+//! codegen: torque B's cross -> SOULTREEPHYSICS.md#contactsolveimpulse
 static inline Vec3 ContactCrossCtor(const Vec3& a, const Vec3& b)
 {
     return Vec3(a.y * b.z - (a.z * b.y), (a.z * b.x) - (a.x * b.z), (a.x * b.y) - (a.y * b.x));
 }
 
-// uB's cross with every product parenthesised (940 strict against 931 for Math3D
-// CrossProduct and 933 for ContactCrossCtor there; provisional spelling).  The fully
-// parenthesised form at torque B as well gives 919, and either helper at uA loses.
+// The cross product through the constructor, every product bracketed.
+//! codegen: uB's cross -> SOULTREEPHYSICS.md#contactsolveimpulse
 static inline Vec3 ContactCrossParen(const Vec3& a, const Vec3& b)
 {
     return Vec3((a.y * b.z) - (a.z * b.y), (a.z * b.x) - (a.x * b.z), (a.x * b.y) - (a.y * b.x));
 }
 
-// 0x005004a0 (1062 bytes).  Impulse between two bodies A and B at a contact.
-//   restitution  first argument (SoultreePhysicsBaseObject::restitution)
-//   n            contact normal
-//   invMassA     inverse mass of A (invMass)
-//   nodeA/nodeB  scene-graph frames used to move directions between world and local space
-//   dispA/dispB  displacement of the contact point of A / B over the step
-//   rA/rB        lever arms from each body centre to the contact
-//   invInertiaA/B  diagonal inverse inertia (invInertia / slot 2's inertia vector)
-//   angVelA/velA velocity accumulators updated for A (angular in local space, linear)
-//   angVelB/velB same for B (only when velB != 0)
-//   outJ         receives the impulse magnitude j.
-// j = -(1 + e) * (dispA - dispB).n / (n.S + invMassA + invMassB) with
-// S = ((I^-1 (rA x n)) x rA) + ((I^-1 (rB x n)) x rB).  Names are tier 3.
-// Retail tail (decoded): J = *n * j through Vec3(x,y,z) 0x404e60 into a named copy,
-// *velA += J * invMassA inline, then the out-of-line operator*(Vec3,float) 0x5015b0 and
-// Vec3::operator+= 0x428060 for angVelA and the whole B branch (J = *n * -j), so retail had
-// spent its inline budget by then.  ContactScaleCall models those 0x5015b0 sites (bound in
-// the bindings, docs/VC6_INLINE_BUDGET.md); this tail lines up call for call (0.94 ratio).
-// The two torque blocks are written at function scope with distinct names; with
-// sibling { } scopes VC6 shares their slots and the frame shrinks to 0x54 (retail 0x60).
-// closingXY is written (y*y') + x*x' so the y product is loaded first, as retail does.
-// Not exact (strict 940/1062).  The denominator dot is SoultreeDot above.  Remaining: the torque cross products load r before n where retail
-// loads n first, and most temporaries sit in other frame slots.  The product order
-// follows leaf age, so neither operand order nor parentheses in the cross move it (all
-// 2^6 operand orders measured in the member-store and constructor forms, also written
-// as n x r with the subtraction swapped), nor do pointer/reference aliases of n, a Vec3 copy of n (worse), placing
-// the closing dot after the first cross, or naming the tail temporaries.  The
-// constructor helper at torque A as well scores 896 (910 at A alone).  The tail also
-// schedules `mov edi, [esp+0xb0]` before a push.
+// The impulse between two bodies A and B at a contact. n is the contact normal,
+// dispA and dispB each body's motion at the contact, rA and rB the lever arms,
+// invInertiaA and invInertiaB the inverse inertias and nodeA and nodeB the
+// frames the spin is turned in. With
+// S = ((I_A^-1 (rA x n)) x rA) + ((I_B^-1 (rB x n)) x rB), the impulse
+// j = -(1 + e) (dispA - dispB) . n / (n . S + invMassA + invMassB)
+// goes to *outJ and changes A's velocity and spin, and B's when velB is set.
+//! nonmatching -> SOULTREEPHYSICS.md#contactsolveimpulse
 void ContactSolveImpulse(float restitution, const Vec3* n, float invMassA, SoultreeObject* nodeA,
                          const Vec3* dispA, const Vec3* rA, const Vec3* invInertiaA,
                          Vec3* angVelA, Vec3* velA, float invMassB, SoultreeObject* nodeB,
@@ -186,7 +157,7 @@ void ContactSolveImpulse(float restitution, const Vec3* n, float invMassA, Soult
     }
 }
 
-// totalWeight = extraWeight + baseWeight (+0x150), then the weight force and mass.
+// The weight with the load, and the gravity force and mass that follow from it.
 void SoultreePhysicsBaseObject::UpdateMass(float extraWeight)
 {
     totalWeight = extraWeight + baseWeight;
@@ -195,7 +166,7 @@ void SoultreePhysicsBaseObject::UpdateMass(float extraWeight)
     invMass = 1.0f / bodyMass;
 }
 
-// Reset dynamic state.
+// Stops the body and sets its load: no motion, no contacts, no pending wreck.
 void SoultreePhysicsBaseObject::ResetDynamicState(float extraWeight)
 {
     UpdateMass(extraWeight);
@@ -228,9 +199,7 @@ void SoultreePhysicsBaseObject::ResetDynamicState(float extraWeight)
     wreckPending = 0;
 }
 
-// ---- constructor (0x00500aa0) / destructor (0x00501260) ---------------------------------
-// Defining them here also makes VC6 emit the vbase deleting destructor 0x00504290, its
-// vtordisp thunk 0x00504280 and the GameObject slot 10 vtordisp thunk 0x005042d0.
+// An empty body at rest; InitializePhysics sets it up.
 SoultreePhysicsBaseObject::SoultreePhysicsBaseObject(int flags)
     : GameObject(flags)
 {
@@ -264,13 +233,8 @@ SoultreePhysicsBaseObject::SoultreePhysicsBaseObject(int flags)
     ResetDynamicState(0.0f);
 }
 
-// ==== wave 3 (fork B): constructor, destructor, collision callbacks, frame step ====
-
-// ---- collision callbacks (0x00500c00, 0x00500c30) ----------------------------------------
-// Installed into the CollisionObject at collisionObject (+0x128) by InstallCollisionCallbacks (+0x88 / +0x8c).  The
-// collision object's ownerObject is its owner (this body) and the other object's ownerType
-// its type tag (0x68 = another physics body).  The tag is recorded in lastCollisionType and
-// forwarded to slot 38 together with the other collision object (tier 1 data flow).
+// The collision object's hit callbacks: they note what the body hit and hand
+// the other collision object to ApplyCollisionEvent.
 static void SoultreeCollisionCallback(CollisionObject* self, CollisionObject* other)
 {
     SoultreePhysicsBaseObject* body = (SoultreePhysicsBaseObject*)self->ownerObject;
@@ -279,28 +243,24 @@ static void SoultreeCollisionCallback(CollisionObject* self, CollisionObject* ot
     body->ApplyCollisionEvent(0, kind, other);
 }
 
-// Second callback: the same response, except for body-to-body contacts (tag 0x68).
+// The same when something else hits the body, unless it is a physics body,
+// whose own callback answers for both.
 static void SoultreeStaticCollisionCallback(CollisionObject* self, CollisionObject* other)
 {
     if (other->ownerType != 0x68)
         SoultreeCollisionCallback(self, other);
 }
 
-// ---- slot 2 (0x00500c50) --------------------------------------------------------------
-// Debug allocator (core/DebugAlloc.h, 0x004a3010: size, __FILE__, line); the retail source is
-// D:\aardvark\VC\krusty2\SoulTreePhysics.cpp, so the file argument is that literal.
+// The original source path, which the debug allocations record in place of
+// this build's __FILE__.
 #define SP_FILE "D:\\aardvark\\VC\\krusty2\\SoulTreePhysics.cpp"
 
 extern int g_SoultreeInstanceCounter;      // cycles 0..5 (staggerPhase takes the old value)
 
-// cdecl 0x004b5a60 is OrientationAnglesFromVectors (../common/Math3D.h).
-
-// Initializer (tier 3 reading): stores the construction parameters (start position, forward
-// and up, weight, contact and attachment capacities, sphere radius or box inertia mode, ...),
-// allocates the contact pointer array and attachment records, derives the inverse inertia
-// diagonal (sphere: 1/(0.4 m r^2), otherwise a box from the node extents with
-// m/12 (h^2 + d^2)), builds the collision body (createCollision) and orientation matrix, and
-// optionally creates a child node (createCenterNode).  Returns the GameObject virtual base (`this ? vbase : 0`).
+// Stores the set-up, allocates the contact and attachment arrays, derives the
+// inverse inertia from the shape, creates the collision object, and places and
+// orients the body. The answer is the body's GameObject.
+//! codegen: the null test of inertia -> SOULTREEPHYSICS.md#initializephysics
 GameObject* SoultreePhysicsBaseObject::InitializePhysics(int renderContext, int createCenterNode,
                                                            Vec3 startPosition, Vec3 startForward,
                                                            Vec3 startUp, void* terrainProbe,
@@ -354,13 +314,13 @@ GameObject* SoultreePhysicsBaseObject::InitializePhysics(int renderContext, int 
     Vec3 center;
     sceneNode->GetSubtreeBounds(&center, &extents);
     float mass = bodyMass;
-    Vec3* inertia = &shapeInvInertia;   // always non-null; the test only steers codegen
+    Vec3* inertia = &shapeInvInertia;
     float ident[9];
     memset(ident, 0, sizeof(ident));
     ident[0] = ident[4] = ident[8] = 1.0f;
-    // Inverse inertia diagonal (tier 3 names; the formulas are decoded).  Sphere mode
-    // (shapeMode == 1): I = 0.4 * m * r^2 (solid sphere), stored as 1/I on all three axes.  Otherwise a
-    // solid box of full sizes (sx,sy,sz) = 2 * extents: I_x = m/12 * (sy^2 + sz^2), etc.
+    // The inverse inertia: a solid sphere's, 1 / (0.4 m r^2) on every axis, in
+    // shape mode 1; otherwise a solid box's twice the extents in size, where
+    // I_x = m/12 (sy^2 + sz^2) and so on.
     if (inertia) {
         if (shapeMode == 1) {
             float inv = 1.0f / ((mass * 0.4f) * (radius * radius));
@@ -455,15 +415,12 @@ int SoultreePhysicsBaseObject::ShouldBurstSteamEffect()
     return 0;
 }
 
-// Slot 27 (StartWreck, tier 2 from KrustyBike, its only override): empty here.
+// A plain body has no wreck to start.
 void SoultreePhysicsBaseObject::StartWreck()
 {
 }
 
-// ==== chunks ====
-
-// Length with the same shape the retail code uses: 1.0f is returned for a unit
-// squared length, otherwise the square root.
+// The squared length, summed one term at a time.
 static inline float SquareMagnitudeAcc(const Vec3& v)
 {
     float s = v.x * v.x;
@@ -472,6 +429,7 @@ static inline float SquareMagnitudeAcc(const Vec3& v)
     return s;
 }
 
+// The length: exactly 1 when the squared length is 1.
 static inline float VecLength(const Vec3& v)
 {
     float s = SquareMagnitudeAcc(v);
@@ -480,8 +438,8 @@ static inline float VecLength(const Vec3& v)
     return (float)sqrt(s);
 }
 
-// slot 3 (0x00501310): static-contact impulse.  Runs the TU-local solver helper with this
-// body's state, then refreshes cached values.  Parameter names follow the helper's.
+// Bounces the body off something that does not move, then updates its speed
+// and its spin in world axes.
 void SoultreePhysicsBaseObject::ApplyStaticContactImpulse(const Vec3* normal, const Vec3* relVel,
                                                     const Vec3* arm, const Vec3* angScale,
                                                     int eventKind, int scaleBits, float* impulseOut)
@@ -492,16 +450,15 @@ void SoultreePhysicsBaseObject::ApplyStaticContactImpulse(const Vec3* normal, co
     worldAngularVelocity = sceneNode->LocalToWorldDirection(angularVelocity);
 }
 
-// Cross product built with the three-float constructor, each first product parenthesised:
-// slot 4 is exact with this form (the parentheses put each fsubp between the load and the
-// store of the previous component's copy; docs/VC6_OPERAND_ORDER.md section 3).
+// The cross product through the constructor, each first product bracketed.
+//! codegen: the bracketed first products -> VC6_OPERAND_ORDER.md#31-the-cross-product-copy
 static inline Vec3 SoultreeCrossCtor(const Vec3& a, const Vec3& b)
 {
     return Vec3((a.y * b.z) - a.z * b.y, (a.z * b.x) - a.x * b.z, (a.x * b.y) - a.y * b.x);
 }
 
-// slot 4 (0x005013d0): body-body contact impulse.  pointVelA/B are each body's velocity at
-// its contact arm (v + w x r, scaled); parameter names follow ContactSolveImpulse's A/B.
+// Bounces the body off another: each body's velocity at the contact is its
+// velocity plus its spin about the lever arm, times scale.
 void SoultreePhysicsBaseObject::ApplyBodyContactImpulse(const Vec3* normal, Vec3* velA,
                                                     const Vec3* worldAngVelA, const Vec3* armA,
                                                     int eventKind, float invMassB, int nodeB,
@@ -520,26 +477,16 @@ void SoultreePhysicsBaseObject::ApplyBodyContactImpulse(const Vec3* normal, Vec3
     worldAngularVelocity = sceneNode->LocalToWorldDirection(angularVelocity);
 }
 
-// Event record handed to slot 38 as `event`; +0x60 is the other body (tier 1, decoded).
+// The other body's collision object, as ApplyCollisionEvent reads it.
 struct SoultreeCollisionEvent {
     char pad_0x00[0x60];
     SoultreePhysicsBaseObject* other;
 };
 
-// slot 38 (0x00501600): collision response for one contact.  Tier 3 reading: eventKind is
-// the event/surface kind (0x68 = contact with another physics body, 0x66/0x6a/0x3e9 = static
-// or world contact, anything else ignored).  For a body contact the relative contact
-// positions and the other body's velocity/angular state are gathered and slot 4 (the impulse
-// solver) is run; the other body's speed and world angular velocity are then refreshed.  For
-// a static contact the lever arm = contact - centre of mass gives
-// scratchVector = (worldAngularVelocity * angScale) x arm, and slot 3 (the static solver) is
-// run with velocity + that term.  Finally a nearly resting body (small prevSpeed and speed)
-// is snapped to zero velocity.  `notify` is unused here.
-// eventKind's address is passed on as the float* impulse result to slots 3/4 (retail does that).
-// The static arm scales a local copy of the angular velocity in place (t.x *= angScale.x ...):
-// retail copies worldAngularVelocity to the frame, keeps the three scaled components on the x87
-// stack through the cross product and pops them afterwards.  A by-value Scale3 helper
-// returning a fresh vector consumes them in place instead (919 bytes, not 925).
+// The response to a hit, by what was hit: another physics body, or something
+// that does not move; other kinds are ignored, and notify is unused. A body
+// left nearly still stops.
+//! retail-quirk: eventKind's address receives the impulse -> SOULTREEPHYSICS.md#applycollisionevent
 void SoultreePhysicsBaseObject::ApplyCollisionEvent(int notify, int eventKind, void* event)
 {
     Vec3 angScale;
@@ -560,7 +507,7 @@ void SoultreePhysicsBaseObject::ApplyCollisionEvent(int notify, int eventKind, v
         otherVel = &other->velocity;
         otherArm = *(Vec3*)&collisionObject->hitPoint - other->centerOfMass;
         otherWorldAngVel = other->worldAngularVelocity;
-        event = &other->angularVelocity;    // retail reuses the argument's slot for it
+        event = &other->angularVelocity;  // from here on, the other body's spin
         otherInvInertia = other->invInertia;
         hasBody = 1;
         break;
@@ -601,7 +548,6 @@ void SoultreePhysicsBaseObject::ApplyCollisionEvent(int notify, int eventKind, v
     }
 }
 
-// slot 39 (0x005019a0)
 int SoultreePhysicsBaseObject::ApplyPendingRespawn(float dt)
 {
     if (respawnPending) {
@@ -612,8 +558,8 @@ int SoultreePhysicsBaseObject::ApplyPendingRespawn(float dt)
     return 0;
 }
 
-// Length as computed by the retail inline helper: 1.0f for a unit squared length,
-// otherwise the table-driven square root at 0x00460b50.
+// The length through the square-root table: exactly 1 when the squared length
+// is 1.
 static inline float VecLengthFast(const Vec3& v)
 {
     float lengthSq = v.z * v.z + (v.x * v.x + v.y * v.y);
@@ -622,10 +568,9 @@ static inline float VecLengthFast(const Vec3& v)
     return FastSqrt(lengthSq);
 }
 
-// slot 7 (0x005019e0): distributes the force *force over the contacts, weighting each
-// active contact by 1 - (its distance / summed distance).  Tier 3 reading.
-// This is an inverse-distance weighting: contacts closer to the body position get the larger
-// share (a lone active contact gets the whole vector, weight 1).  Vehicle slot 7 is a near copy.
+// Shares the force out among the touching points: each takes 1 less its
+// distance from the centre of mass over the sum of the distances, so nearer
+// points carry more, and a lone point carries it all.
 void SoultreePhysicsBaseObject::DistributeContactForce(const Vec3* force)
 {
     float dist[128];
@@ -670,13 +615,12 @@ void SoultreePhysicsBaseObject::DistributeContactForce(const Vec3* force)
     }
 }
 
-// slot 8 (0x00501bd0)
 void SoultreePhysicsBaseObject::UpdateLocalCenterOfMass()
 {
     rotationPivot = localCenterOfMass = sceneNode->WorldToLocalPoint(centerOfMass);
 }
 
-// slot 33 (0x00501c20)
+// Puts the body down at rest at a new place and heading.
 int SoultreePhysicsBaseObject::ResetToPlacement(const Vec3* newPosition, const Vec3* newForward,
                                                     const Vec3* newUp, const Vec3* settleUp,
                                                     int keepPlacement, float extraWeight)
@@ -699,11 +643,9 @@ int SoultreePhysicsBaseObject::ResetToPlacement(const Vec3* newPosition, const V
     return 0;
 }
 
-// slot 9 (0x00501ce0): fixed-timestep accumulator (tier 3 reading; the arithmetic is decoded).
-// fixedStepTime is the fixed step, stepRemainder the carried remainder, maxStepsPerFrame the cap on
-// steps per frame.  steps = floor((dt + remainder) / step), remainder' = leftover time; when
-// less than one step has elapsed the frame runs as a single variable-length step of dt (or
-// of one nominal step when dt is 0).  stepTime = step length used, invStepTime = 1/step.
+// Cuts the frame's time, with what the last frame left over, into whole fixed
+// steps, at most maxStepsPerFrame, and carries the rest. Less than a step's
+// time runs as one short step, or as one full step when dt is 0.
 void SoultreePhysicsBaseObject::ComputeFrameSteps(float dt, int* steps)
 {
     frameTime = dt + stepRemainder;
@@ -726,7 +668,6 @@ void SoultreePhysicsBaseObject::ComputeFrameSteps(float dt, int* steps)
     invStepTime = 1.0f / stepTime;
 }
 
-// slot 11 (0x00501da0)
 int SoultreePhysicsBaseObject::FindPlacement(int respawn, Vec3* outPosition, Vec3* outForward,
                                                     Vec3* outUp, int* outKeepPlacement)
 {
@@ -735,7 +676,7 @@ int SoultreePhysicsBaseObject::FindPlacement(int respawn, Vec3* outPosition, Vec
                      outPosition, outForward, outUp, outKeepPlacement);
 }
 
-// slot 31 (0x00501e10)
+// Marks the body's own points that touch the ground and updates their motion.
 void SoultreePhysicsBaseObject::UpdateContactStates()
 {
     for (int i = 0; i < collisionPointCount; i++) {
@@ -754,10 +695,8 @@ void SoultreePhysicsBaseObject::UpdateContactStates()
     }
 }
 
-// Dword-wise Vec3 copy: VC6 addresses a struct-assignment destination through a register
-// (lea) and folds memberwise float copies of a constant temporary; retail slot 13 keeps the
-// stack temporary and stores to [contact+disp] directly, which only this form reproduces.
-// The long-typed view is provisional (code shape, not a known original form).
+// Copies a vector as three dwords.
+//! codegen: the copy through long -> SOULTREEPHYSICS.md#soultreecopybits
 static inline void SoultreeCopyBits(Vec3& d, const Vec3& s)
 {
     ((long*)&d)[0] = ((const long*)&s)[0];
@@ -765,17 +704,10 @@ static inline void SoultreeCopyBits(Vec3& d, const Vec3& s)
     ((long*)&d)[2] = ((const long*)&s)[2];
 }
 
-// slot 13 (0x00501e90): per-contact response; accumulates into *force / *localTorque.
-// PARTIAL at full length (460/483): normalForceMagnitude = 0 is scheduled after the zero copy's
-// third temporary load (retail: between its second and third, as in Vehicle 0x00527a20), and
-// fstp st(0) comes before the y/z member stores instead of after them.  Keeping the dot
-// product in the member (no normalComponent local) moved 450 -> 456; naming the zero vector
-// (Vec3 zero, copied with SoultreeCopyBits) moved 456 -> 460 and puts every cross-term
-// load in retail's order (scratch controls: a dead int or Vec3 local in its place gives 456
-// and 452, so it is not the local-count window).  Forms tried on top of it: the magnitude
-// store after the copy 459, a memberwise zero 454, a struct assignment 168; before it: the
-// store after the copy 455, an operator* or constructor share 452/450, a torque or cross
-// local (longer or 399), k dead int locals k = 0..7: 456 456 452 444 454 458 454 456.
+// For each point in contact: the ground pushes back against the point's share
+// of the force, and the point's friction joins the force and turns the body.
+// A point that Bike marked scales the torque once.
+//! nonmatching -> SOULTREEPHYSICS.md#accumulatecontactforces
 void SoultreePhysicsBaseObject::AccumulateContactForces(Vec3* force, Vec3* localTorque, float torqueScale)
 {
     if (!touchingPointCount)
@@ -810,7 +742,7 @@ void SoultreePhysicsBaseObject::AccumulateContactForces(Vec3* force, Vec3* local
     }
 }
 
-// Integrates the accumulated force/torque estimates.
+// Integrates the step's force and torques into the motion.
 void SoultreePhysicsBaseObject::IntegrateMotion(Vec3* force, const Vec3* localTorque,
                                                      const Vec3* worldTorque)
 {
@@ -823,7 +755,6 @@ void SoultreePhysicsBaseObject::IntegrateMotion(Vec3* force, const Vec3* localTo
     linearSpeed = VecLength(velocity);
 }
 
-// slot 15 (0x00502200)
 void SoultreePhysicsBaseObject::ApplyWorldTorque(const Vec3* worldTorque, Vec3* angularAccel)
 {
     Vec3 localTorque = sceneNode->WorldToLocalDirection(*worldTorque);
@@ -840,7 +771,6 @@ void SoultreePhysicsBaseObject::ApplyWorldTorque(const Vec3* worldTorque, Vec3* 
     AddAccelerationWithoutReversal(&angularVelocity.x, &angularAccel->x, &localAccel.x, stepTime, 0);
 }
 
-// slot 16 (0x005022b0)
 Vec3 SoultreePhysicsBaseObject::LocalTorqueToAngularAcceleration(const Vec3* localTorque)
 {
     Vec3 accel;
@@ -856,16 +786,15 @@ Vec3 SoultreePhysicsBaseObject::LocalTorqueToAngularAcceleration(const Vec3* loc
     return accel;
 }
 
-// Division through the reciprocal. Inlined, it gives slot 17's mixed schedule (x as
-// `fld st0; fmul [sum.x]`, y as `fld [sum.y]; fmul st1`, z consuming the reciprocal);
-// the product written in the caller (`sum * (1.0f / count)`, per-component constructors, a
-// named reciprocal) or `(1.0f / s) * v` in the helper give other orders.
+// Division through the reciprocal.
+//! codegen: the reciprocal inside the helper -> SOULTREEPHYSICS.md#dividevec
 static inline Vec3 DivideVec(const Vec3& v, float s)
 {
     return v * (1.0f / s);
 }
 
-// slot 17 (0x00502330): average of the target positions of the non-type-4 attachments.
+// The mean of the anchors of the attachments that follow a point: all but
+// type 4.
 Vec3 SoultreePhysicsBaseObject::AverageAttachmentPosition()
 {
     Vec3 sum;
@@ -889,7 +818,8 @@ Vec3 SoultreePhysicsBaseObject::AverageAttachmentPosition()
     return g_Zero;
 }
 
-// slot 18 (0x00502420)
+// Puts the dust at the first touching point whose ground raises dust and that
+// has none yet this frame.
 void SoultreePhysicsBaseObject::UpdateContactEffect(SoultreeAttachment* attachment)
 {
     for (int i = 0; i < collisionPointCount; i++) {
@@ -908,56 +838,50 @@ void SoultreePhysicsBaseObject::UpdateContactEffect(SoultreeAttachment* attachme
     }
 }
 
-// ---- slot 21 (0x005024f0) -------------------------------------------------------------
-// Local views of objects reached through the attachment records / probe (tier 3 names,
-// offsets decoded from slot 21 only).
-// The model node's D3DIMSoultreeObject::lightManager (+0x1bc): count and items sit where
-// LightManager keeps lightCount (+0x2c) and lights (+0x30).
+// What UpdateAttachmentEffects uses of the model's lights and of the emitters
+// it drives.
+
+// The model's light manager: its lights.
 struct SoultreeLightList {
     char pad_0x00[0x2c];
     int count;
     struct SoultreeLight* items[1];
 };
-struct SoultreeLight {        // entries of the list above; tier 3: a light (kind 2 directional, 4 positional)
+struct SoultreeLight {  // one of them
     char pad_0x00[0x2c];
-    int kind;                      // 2 or 4 qualify as the tracked object (tier 3)
+    int kind;  // 2 directional, 4 positional: either can cast the shadow
     char pad_0x30[0x34];
-    Vec3 lightPosition;  // slot 21 probes toward it for kind 4 (positional)
-    float lightDirX, lightDirY, lightDirZ;  // slot 21, kind 2: probe target z = origin.z + lightDirZ * -3000
+    Vec3 lightPosition;  // a positional light's: the shadow probe aims at it
+    float lightDirX, lightDirY, lightDirZ;  // a directional light's: the probe runs 3000 units against it
 };
-struct SoultreePadObject {         // attachment slideEmitter / scrapeEmitter targets: only +0x60 is written
+struct SoultreePadObject {  // a slide or scrape emitter: only its active flag is used
     char pad_0x00[0x60];
-    int activeThisFrame;  // +0x60 slot 21 clears it every frame for type-2/3 targets, like SoultreeAttachedObject::activeThisFrame
+    int activeThisFrame;  // cleared every frame, like the dust's
 };
-struct SoultreeSinkObject {        // attachment pointEmitter target (type 4)
+struct SoultreeSinkObject {  // the steam emitter of a type-4 attachment
     char pad_0x00[0x48];
-    Vec3 currentPosition;  // set by 0x004ba2c0 in slot 21; copied to previousPosition on a trail reset
-    Vec3 previousPosition;  // slot 21: previousPosition = currentPosition when the attachment's resetTrail is set
-    // SteamParticleEmitter's setters (src/krusty2/ParticleEmitters.h); the decoded
-    // stores agree. Restart/Burst are that sample's provisional names.
-    void SetPosition(Vec3 v);  // 0x004ba2c0 thiscall, callee pops 0xc: previousPosition = +0x48, then +0x48 = v
-    void Restart();            // +0x60 = 1, +0x44 = +0x40, +0x6c = 1
-    void Burst();              // +0x44 = 0.0001, +0x6c = +0x70 = 1
-    void StopEmitting();       // +0x60 = 0, previousPosition = position
-    void SetColor(int r, int g, int b);  // +0x478 = (r << 16) | (g << 8) | (b & 0xff)
+    Vec3 currentPosition;  // where it is
+    Vec3 previousPosition;  // where it was; currentPosition when the trail restarts
+    // SteamParticleEmitter's setters (ParticleEmitters.h).
+    void SetPosition(Vec3 v);
+    void Restart();
+    void Burst();
+    void StopEmitting();
+    void SetColor(int r, int g, int b);
 };
 
-// The type-4 attachment target (pointEmitter).  Slot 21 reloads it at every use; caching it
-// in a local changes register allocation.
+// The steam emitter of a type-4 attachment.
+//! codegen: reloaded at every use -> SOULTREEPHYSICS.md#attachmentsink
 static inline SoultreeSinkObject* AttachmentSink(const SoultreeAttachment* a)
 {
     return (SoultreeSinkObject*)a->pointEmitter;
 }
 
-// Per-frame refresh of the attachment records (attachments, attachmentCount of them).  Tier 3
-// reading: (1) pick a tracked object from the node's list (kind 2 or 4); (2) on the
-// slot 22 cadence, probe from the body position (+1.5 up) along the tracked object's
-// velocity * -3000 (kind 2) or its own position, and when the probe result flips relative to
-// inShadow retint every type 1/4 attachment (0x40 vs 0xff) and toggle flag 0x800;
-// (3) advance the staggerCounter cadence counter (wraps after 5); (4) reset each attachment,
-// re-running the slot 18/19/20 updaters, or for type 4 moving the sink to the node-local
-// point and calling its 4ba300/4ba320 depending on slots 24/25; (5) finally clear field_0x60
-// of every attachment when attachmentResetPending was set.
+// The body's attached effects, every frame. On its turn, one frame in six, the
+// body probes toward the shadow light and darkens the dust and steam while it
+// is in shadow. The dust, slide and scrape effects run while the body moves;
+// the steam follows the body and restarts as the body settles. After a reset
+// every emitter stops once.
 void SoultreePhysicsBaseObject::UpdateAttachmentEffects()
 {
     if (!attachmentCount)
@@ -1071,7 +995,7 @@ void SoultreePhysicsBaseObject::UpdateAttachmentEffects()
     }
 }
 
-// slot 28 (0x00502950)
+// Pushes the body out of what it hit and starts a pending wreck.
 int SoultreePhysicsBaseObject::ResolveSubstepCollisions(int steps)
 {
     collisionObject->UpdatePlacement();
@@ -1088,7 +1012,6 @@ int SoultreePhysicsBaseObject::ResolveSubstepCollisions(int steps)
     return steps;
 }
 
-// slot 29 (0x005029d0)
 void SoultreePhysicsBaseObject::SaveBodyOrientation(int lastStep)
 {
     savedForward = bodyForward;
@@ -1102,7 +1025,7 @@ void SoultreePhysicsBaseObject::SaveBodyOrientation(int lastStep)
     savedSinPitch = bodySinPitch;
 }
 
-// slot 37 (0x00502a40): append an attachment record.
+// Attaches an effect to the body; none when the array is full or the type is 0.
 SoultreeAttachment* SoultreePhysicsBaseObject::AddAttachment(int type, void* target,
                                                                    SoultreeAttachTarget* anchor,
                                                                    const Vec3* v)
@@ -1138,14 +1061,6 @@ SoultreeAttachment* SoultreePhysicsBaseObject::AddAttachment(int type, void* tar
     return attachment;
 }
 
-// ---- rest / settle check (0x00502c40) ------------------------------------------------------
-// Called once per frame by RunSteps.  Tier 3 reading: when the body is slow (speed
-// linearSpeed < 2) and its angularVelocity is small on every axis, with at least
-// restContactThreshold - 1 active contacts (touchingPointCount), the timer restTimer runs; after 0.5 s,
-// on more than one contact or on a single near-flat one (normal y > 0.95), the body is put
-// to sleep: velocities zeroed and asleep set (GameObject slot 10 then skips the step).
-// A body slower than 5 with enough contacts is damped instead (angular 0.95 per frame, and
-// after 3 s angular 0.5 and linear 0.95).
 static inline float AbsF(float v)
 {
     if (v < 0.0f)
@@ -1153,6 +1068,10 @@ static inline float AbsF(float v)
     return v;
 }
 
+// Puts a slow, hardly turning body on the ground to sleep once it touches at
+// restContactThreshold points or has been still for half a second, if it has
+// more than one point or stands on level ground. A body still moving slowly is
+// damped instead, harder after three seconds.
 void SoultreePhysicsBaseObject::UpdateRestState()
 {
     int spinSlow;
@@ -1193,7 +1112,7 @@ void SoultreePhysicsBaseObject::UpdateRestState()
     }
 }
 
-// slot 30 (0x00502f10)
+// A new frame: no point has placed an effect yet.
 void SoultreePhysicsBaseObject::ClearContactEffectFlags()
 {
     for (int i = 0; i < collisionPointCount; i++) {
@@ -1203,24 +1122,20 @@ void SoultreePhysicsBaseObject::ClearContactEffectFlags()
     }
 }
 
-// ---- per-frame step loop (0x00502f60) ----------------------------------------------------
-// 0x0043aa30 (cdecl, CollisionObject.cpp area): merges the penetrating contacts
-// into one response (mean position, summed normal, deepest penetration); the three outputs
-// feed slot 3.  0x0043aff0 (cdecl) resets the contact records when the refresh did not run.
-// Parameter names tier 3; the Vehicle step 0x0052a940 calls the same three helpers.
+// The contact helpers of CollisionPoint.cpp. The merge makes one contact of the
+// touching points: their mean position, summed normal and deepest penetration.
 void SoultreeMergeContacts(int count, SoultreeContact** contacts, Vec3* scale, Vec3* angVel,
                            Vec3* vel, Vec3* center, Vec3* pos, Vec3* outArm, Vec3* outNormal,
                            Vec3* outVel);
 void SoultreeResetContacts(int count, SoultreeContact** contacts);
 
-// 0x0043ad80 (cdecl, exact in CollisionPoint.cpp): refreshes every contact point
-// from its owner node, counts the penetrating ones into *activeCount and returns nonzero
-// when it ran (first argument zero: nothing done).  Parameter names tier 3.
+// Refreshes the points from their owner nodes and counts the touching ones;
+// when not enabled it does nothing and answers 0.
 int SoultreeRefreshContacts(int enabled, int* activeCount, int count, SoultreeContact** contacts,
                             Terrain* terrain, Vec3* center, int mode, float radius);
 
-// Squared length with the components read into locals first (retail loads y, x, z; the
-// same shape as Vec3Normalize 0x005087b0).
+// The squared length.
+//! codegen: the components read into locals first -> SOULTREEPHYSICS.md#squaremagnitudeyxz
 static inline float SquareMagnitudeYXZ(const Vec3& v)
 {
     float y = v.y, x = v.x, z = v.z;
@@ -1239,22 +1154,14 @@ static inline float VecLengthRsq(const Vec3& v)
     return 1.0f / FastInvSqrt(sq);
 }
 
-// Runs `steps` fixed sub-steps (tier 3 reading, call structure tier 1).  Each step:
-// records the previous speed, gathers the contacts (refresh 0x0043ad80, slots 8/6/7/31),
-// merges the penetrating contacts into one impulse (slot 3) with a speed clamp, integrates
-// the forces (slots 13/14, rest check), advances the node position by the Adams-Bashforth
-// estimate (3v - v_prev)/2 * dt, rotates the node about the pivot by |w| * dt, then
-// refreshes the cached world state (slots 28/34/29, orientation angles).  A leftover
-// remainder after the last step is run as one extra short step.  `refreshed` is unused.
-// While slot 39 asks for a respawn (`respawn`), the placement search (slot 11) and reset (slot 33)
-// replace the step.
-// Exact once `mergedNormal` lives at loop scope.  The respawn block's locals then share
-// slots with its sibling blocks as in retail: keepPlacement with sq, placedForward with
-// mergedArm (-76), placedUp with mergedVelocity (-52), and placedPosition is left for the
-// integration result temporary (-136); mergedNormal gets its own slot next to impulse.
-// With all three outputs in the touching block, VC6 pairs placedPosition/mergedArm,
-// placedForward/mergedVelocity, placedUp/mergedNormal and the cold respawn block needs
-// disp32 displacements (1804/1930).
+// The frame's sub-steps. Each gathers the contacts and bounces the body off the
+// ground as one merged contact, with a clamp on the speed it can gain;
+// integrates the forces; moves the body by the Adams-Bashforth estimate
+// (3v - v_prev) / 2 * dt and turns it about its pivot; and then resolves
+// collisions. Time left over after the last step runs as one short step. While
+// a respawn is pending, the placement search and the reset replace the step.
+// refreshed is unused.
+//! codegen: mergedNormal at loop scope -> SOULTREEPHYSICS.md#runsteps
 void SoultreePhysicsBaseObject::RunSteps(int steps, int respawn, int refreshed)
 {
     Vec3 force;
@@ -1368,11 +1275,9 @@ void SoultreePhysicsBaseObject::RunSteps(int steps, int respawn, int refreshed)
     } while (steps > 0);
 }
 
-// ---- GameObject slot 10 override (0x005036f0, via vtordisp thunk 0x005042d0) ---------------
-// Per-frame update: skipped while asleep (asleep); otherwise slot 9 splits dt into
-// fixed steps, slot 30 clears the contact flags, slot 39 handles a pending reset, the
-// contacts are refreshed (pointsTouching = any contact active), RunSteps runs the steps and
-// slot 21 refreshes the attachments.  Tier 2 for the call structure.
+// The body's frame: nothing while it sleeps; otherwise the frame is cut into
+// steps, the points are refreshed unless a respawn is pending, and the steps
+// run, then the attached effects.
 int SoultreePhysicsBaseObject::Tick(float dt)
 {
     int steps;
@@ -1396,12 +1301,8 @@ int SoultreePhysicsBaseObject::Tick(float dt)
     return 1;
 }
 
-// ---- SoultreePhysicsObject (0x005037c0, 0x005038d0, 0x00503c50) -------------------------
-// The physics body that owns its own D3DIMSoultreeObject model node (the sibling of
-// SoultreePhysicsCharacter).  The constructor makes that node the scene node; the
-// destructor has no own cleanup (VC6 runs ~D3DIMSoultreeObject 0x0043f2b0 and
-// ~SoultreePhysicsBaseObject 0x00501260).  Defining them here also emits the deleting
-// destructor 0x00503890 and the vbase-vtable thunks 0x00504260/0x00504270.
+// SoultreePhysicsObject: a body that is its own model, which the scene loader
+// places. The model is the body's scene node.
 SoultreePhysicsObject::SoultreePhysicsObject(int flags)
     : GameObject(1), SoultreePhysicsBaseObject(flags), D3DIMSoultreeObject(flags)
 {
@@ -1412,25 +1313,20 @@ SoultreePhysicsObject::~SoultreePhysicsObject()
 {
 }
 
-// ---- slot 40 loaders (0x00503970 SoultreePhysicsObject, 0x00503de0 SoultreePhysicsCharacter) --
-// Both build "<name without extension>.col" and look it up with new(SP_FILE, line) of the
-// 0x134-byte file object; retail pushes this TU's __FILE__ string 0x00574320 at 0x00503b13 and
-// 0x00503f87 (tier 1), which places both functions here.
+// The loaders: each loads its model, sets the body up and takes the collision
+// shape from the model's ".col" file when there is one.
 
-// Shared archive stream and scene-file finder. The finder pointer is
-// TrackGame::sceneObject (+0x574).
+// The archive stream and the scene-file finder the loaders search with.
 #include "FileStream.h"
 #include "SceneArchiveFinder.h"
 #include "LightEmitter.h"
 
 class ResourceManager;
-extern ResourceManager* g_ResourceManager; // pointer stored at 0x00572b44
+extern ResourceManager* g_ResourceManager;
 
-// SoultreePhysicsObject slot 40 (0x00503970, `ret 0x70`).  Loads the model through the
-// D3DIM object base (slot 9) and runs the physics setup (slot 2).  If the ".col" file is
-// found it becomes the collision shape, otherwise the hull comes from the node (0x00432720).
-// SoultreePhysicsObject has two GameObjects, so sceneNode and the GameObject call are
-// qualified.
+// Loads the model and sets the body up. The ".col" file, when found, is the
+// collision shape; otherwise the hull comes from the model. The class has two
+// GameObjects, so sceneNode and the GameObject call are qualified.
 GameObject* SoultreePhysicsObject::LoadPhysicsModel(int renderContext, const char* modelPath,
                                                         const LightManager* lights, const TextureContext* textures,
                                                         Vec3 startPosition, Vec3 startForward,
@@ -1444,7 +1340,6 @@ GameObject* SoultreePhysicsObject::LoadPhysicsModel(int renderContext, const cha
     char name[0x104];
     char colPath[0x104];
 
-    // Slot 9 takes the five dwords unchanged; its third is this loader's light manager.
     D3DIMSoultreeObject::LoadModel((void*)renderContext, modelPath, lights, textures, 1);
     SoultreePhysicsBaseObject::InitializePhysics(renderContext, 1, startPosition, startForward, startUp, terrainProbe, linkedObject, weight, contactCapacity, attachmentSlots,
                                                    trackObject, fixedStep, maxSteps, drag, elasticity, radius, shapeMode, restThreshold,
@@ -1480,37 +1375,26 @@ GameObject* SoultreePhysicsObject::LoadPhysicsModel(int renderContext, const cha
     return static_cast<D3DIMSoultreeObject*>(this);
 }
 
-// GameObject slot 10: the physics update (0x005036f0), then the model node's own update
-// (D3DIMSoultreeObject's override 0x00443490) with the same frame time.
+// The physics, then the model's own frame, with the same frame time.
 int SoultreePhysicsObject::Tick(float dt)
 {
     SoultreePhysicsBaseObject::Tick(dt);
     return D3DIMSoultreeObject::Tick(dt);
 }
 
-// ---- SoultreePhysicsCharacter (0x00503c70..0x0050448c) ------------------------------------
-// The character's constructor, destructor, Tick and small virtuals sit around its slot 40
-// loader, between SoultreePhysicsObject's loader (0x00503970) and the step loop.
-
-// Constructor (0x00503c70): the virtual base is built with GameObject(1) (`push 1` before
-// 0x00468ca0), both non-virtual bases receive the caller's argument (0x00500aa0,
-// 0x004455b0), and the only own-member store is the node pointer.  The class layout is
-// proven by samples/physics/hierarchy/LayoutProbe.cpp.
+// SoultreePhysicsCharacter: a body that is an animated character.
 SoultreePhysicsCharacter::SoultreePhysicsCharacter(int flags)
     : GameObject(1), SoultreePhysicsBaseObject(flags), D3DIMSoultreeCharacter(flags)
 {
     poseNode = 0;
 }
 
-// Destructor core (0x00503d40): no own cleanup; VC6 restores the vptrs/vtordisp and runs
-// ~D3DIMSoultreeCharacter (0x004459a0) then ~SoultreePhysicsBaseObject (0x00501260).
 SoultreePhysicsCharacter::~SoultreePhysicsCharacter()
 {
 }
 
-// SoultreePhysicsCharacter slot 40 (0x00503de0, `ret 0x6c`).  The same loader for the
-// character: D3DIM character slot 11 instead of the object's slot 9, line 0x8cd, the pose
-// node set from the model node, and shape setup 0x004324b0 when no ".col" file exists.
+// The same for a character: its model node is also the pose node, and without
+// a ".col" file the shape comes from the model.
 GameObject* SoultreePhysicsCharacter::LoadPhysicsModel(int renderContext, int createCenterNode, const char* modelPath,
                                                            const LightManager* lights, const TextureContext* textures,
                                                            Vec3 startPosition, Vec3 startForward,
@@ -1559,10 +1443,7 @@ GameObject* SoultreePhysicsCharacter::LoadPhysicsModel(int renderContext, int cr
     return this;
 }
 
-// SoultreePhysicsCharacter small virtuals.  SoultreePhysicsBaseObject::collisionObject is the
-// CollisionObject that slot 2 creates (`new` of 0xb8 bytes, ctor 0x00431e70, tier 1).
-
-// Base slot 1 then clears four flag bytes.
+// Also clears the motion state.
 void SoultreePhysicsCharacter::ResetDynamicState(float extraWeight)
 {
     SoultreePhysicsBaseObject::ResetDynamicState(extraWeight);
@@ -1572,7 +1453,7 @@ void SoultreePhysicsCharacter::ResetDynamicState(float extraWeight)
     motionIndex = 0;
 }
 
-// slot 33 (0x005040f0), retail `ret 0x18`
+// As the base's, and the character returns to its rest pose.
 int SoultreePhysicsCharacter::ResetToPlacement(const Vec3* newPosition, const Vec3* newForward,
                                                    const Vec3* newUp, const Vec3* settleUp,
                                                    int keepPlacement, float extraWeight)
@@ -1596,16 +1477,14 @@ int SoultreePhysicsCharacter::ResetToPlacement(const Vec3* newPosition, const Ve
     return 0;
 }
 
-// slot 8 (0x005041c0)
+// As the base's, in the pose node's frame.
 void SoultreePhysicsCharacter::UpdateLocalCenterOfMass()
 {
     rotationPivot = localCenterOfMass = poseNode->WorldToLocalPoint(centerOfMass);
 }
 
-// GameObject slot 10 override (0x00504210, reached through the vtordisp thunk 0x00504350).
-// When slot 42 reports true, motionActive is cleared and motionCompleted set (both are cleared by
-// slot 1); then the physics update (SoultreePhysicsBaseObject, 0x005036f0) and the plain
-// GameObject update (0x004693d0) run with the same frame time.  Tier 1 control flow.
+// Marks a finished motion completed, then runs the physics and the object's own
+// frame.
 int SoultreePhysicsCharacter::Tick(float dt)
 {
     if (CheckMotionComplete()) {
@@ -1616,7 +1495,6 @@ int SoultreePhysicsCharacter::Tick(float dt)
     return GameObject::Tick(dt);
 }
 
-// slot 41 (0x00504360)
 void SoultreePhysicsCharacter::EndMotion()
 {
     poseNode->GetAxesIn(0, &savedForward, &savedUp);
@@ -1637,7 +1515,6 @@ void SoultreePhysicsCharacter::EndMotion()
     savedSinPitch = bodySinPitch;
 }
 
-// slot 42 (0x00504470)
 int SoultreePhysicsCharacter::CheckMotionComplete()
 {
     if (motionIndex >= 0 && motionActive) {
