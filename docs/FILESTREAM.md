@@ -1,7 +1,7 @@
 # File stream helpers
 
 Source: `src/krusty2/FileStream.cpp` (every method, in retail order; the
-three near misses are marked `Not exact`) and its bindings. The
+three near misses are tagged `//! nonmatching`) and its bindings. The
 class is `FileStream`, declared in `src/krusty2/FileStream.h`
 and included by `TextureMap.h`.
 
@@ -23,6 +23,10 @@ and included by `TextureMap.h`.
   - a file directly, or
   - a slice of an inner stream at `+0x1c`. The slice starts at `+0x130` and
     its length is at `+0x04`.
+- Every method first follows `+0x1c` to the innermost stream. Retail's walks
+  are what VC6 makes of tail recursion: GetFileTimes is written recursively
+  and compiles to the loop, while a tail-recursive Seek is not turned into one
+  (see [Seek](#seek)).
 - Encoded files start with "FAOE". Their bytes go through a running key at
   `+0x01`, seeded from the file name.
 
@@ -46,49 +50,12 @@ and included by `TextureMap.h`.
 | `0x00461d20` | 30 |
 | `0x00461d40` | 24 |
 
-Source forms that mattered:
-- **`0x00460d10`:** the constructor names the buffer pointer
-  (`char* buffer = field_0x21;`) after the header bytes and before the
-  argument store; only then does VC6 load the argument at entry (edx) and
-  keep the buffer address in ecx for both pointer stores.
-- **`0x00460db0`:** both `fseek` calls take the handle from a `FILE*` local
-  (see `0x004618e0`). The first `fclose` argument then lands in eax and the
-  second in edx, so VC6 cannot merge the two failure blocks: the first stays
-  inline with only its call cross-jumped, and the success path becomes a jump
-  target where `fileEncoded = 0` is stored as an immediate. With the member
-  passed straight to `fseek` both blocks used one register and merged (27/186).
-- **`0x00460e70`:** the NULL test guards the rest, so its message is
-  emitted last.
-- **`0x00460f50`:** three forms mattered.
-  - Each branch (read, write) declares its own message buffer. With one
-    buffer for the function, VC6 cross-jumps the write branch's
-    header-failure and "filename is NULL!" blocks into their read-branch
-    twins; retail keeps them apart.
-  - The key loop reads the byte into a `char` first
-    (`char c = *p++;`), as in `0x00461b90`.
-  - Retail clears only bytes 1..7 of the access string before strncpy
-    overwrites it (`memset(access + 1, 0, sizeof(access) - 1)`).
-- **`0x004618e0`:** the file handle goes through a `FILE*` local for
-  `ftell`, `fseek` and `fwrite` (`file = stream->fileHandle;` before each),
-  not for `fclose` or the encoded write. VC6 hands expression temporaries
-  eax, ecx and edx in turn, in source order; a value read into a named local
-  takes no turn. With the member written straight into those calls every
-  later scratch register was one step off retail's (136/152).
-- **`0x00461980`:** the decode reads the byte into a `char` temporary and
-  the key straight from the field: `c = *p; decoded = key ^ c; key += c;
-  *p = decoded;`. That is the one spelling under which VC6 loads the key
-  first and copies it, as retail does; naming the key in a temporary makes
-  it copy the byte instead.
-- **`0x00461aa0`:** two forms mattered.
-  - `#pragma inline_depth(0)` keeps the end-of-stream test `0x00430ff0` out
-    of line.
-  - `count < size - 1` replaces a decremented size.
-- **`0x00461cb0`:** returns `_fstat`'s result, not void. `TextureMap.h` and
-  `SceneManager.bindings.json` now use the `int` signature.
+The source forms that mattered are under [Functions](#functions).
 
 ## Near misses (3), `src/krusty2/FileStream.cpp`
 
-The notes are in the source header and above each function.
+Status, score and forms tried are under each function in
+[Functions](#functions).
 
 | VA | Retail bytes | Candidate bytes | Masked match | Function |
 |---|---|---|---|---|
@@ -111,7 +78,233 @@ The control flow of each one is reconstructed. None is a strict byte match.
 Candidate extents above are measured from authentic VC6 SP3 COFF metadata with
 `vc6_o2_mt`. They moved from `samples/io/FileStream.cpp` into the unit in retail
 order with unchanged scores (every resolved digest identical); the scores are
-pinned by the near-miss comments, this table and the stream tests.
+in this table and the function entries, re-measured on 2026-12-07.
+
+## Functions
+
+### Constructor
+
+`0x00460d10`, exact. The constructor names the buffer pointer
+(`char* buffer = readBuffer;`) after the header bytes and before the argument
+store; only then does VC6 load the argument at entry (edx) and keep the buffer
+address in ecx for both pointer stores, as retail does. FileStream.cpp tags it
+`//! codegen`.
+
+### CheckHeader
+
+`0x00460db0`, exact. Both `fseek` calls take the handle from a `FILE*` local,
+as [Write](#write) does: a named local takes no turn in VC6's eax/ecx/edx
+rotation of expression temporaries. The first `fclose` argument then lands in
+eax and the second in edx, so VC6 cannot merge the two failure blocks: the
+first stays inline with only its call cross-jumped, and the success path
+becomes a jump target where `fileEncoded = 0` is stored as an immediate. With
+the member passed straight to `fseek` both blocks used one register and merged
+(27/186).
+
+The header test is the inline `HeaderMatches`: written as an inline helper,
+the failure path of its four tests falls through, as in retail. FileStream.cpp
+tags both `//! codegen`.
+
+### IsValidFile
+
+`0x00460e70`, exact. The NULL test guards the rest, so its message is emitted
+last. FileStream.cpp tags it `//! codegen`. Its messages, like Open's, go to a
+local buffer.
+
+### Open
+
+`0x00460f50`, exact. The error messages are formatted into a local buffer
+that nothing shows, and `_splitpath` reuses the read branch's buffer for the
+name; FileStream.cpp tags it `//! retail-quirk`. Three source forms mattered:
+
+- Each branch (read, write) declares its own message buffer. With one buffer
+  for the function, VC6 cross-jumps the write branch's header-failure block
+  and the two "filename is NULL!" blocks into their read-branch twins; retail
+  keeps them apart.
+- The key loop reads the byte into a `char` first (`char ch = *cursor++;`), as
+  [WriteHeader](#writeheader) does.
+- Retail never stores `access[0]`, which strncpy overwrites: only bytes 1..7
+  of the access string are cleared (`memset(access + 1, 0, sizeof(access) - 1)`).
+
+### FileOf
+
+The file handle through an inline accessor; the name is ours, and retail has
+no out-of-line copy. Its result is a named value, so it takes no turn in VC6's
+eax/ecx/edx rotation of expression temporaries and can reuse the stream's own
+register when the stream is dead after it (`mov ebx, [ebx + 0x14]` in
+[Read](#read)). Seek reads the handle through it at its three decoded reads
+and Read at its four `fread` calls. FileStream.cpp tags it `//! codegen`.
+
+### Seek
+
+`0x00461340`, near miss: 644 of 702 bytes strict, 702 compiled (re-measured
+2026-12-07). FileStream.cpp tags it `//! nonmatching`. Left: `origin` and
+`offset` are in each other's registers (ebx/ebp), and the scratch registers of
+the fseek, fclose and decoded-read arguments are rotated.
+
+What the current form keeps:
+
+- The plain branch's key reset tests only `fileEncoded`, as retail does. That
+  branch is the else of `fileEncoded && flag`, so the dropped `&& !flag` was
+  always true there (342 of 702, 699 bytes with it; 343, 695 bytes without).
+  The head matches through the SEEK_CUR test.
+- ResetTextMode is an in-class inline (FileStream.h), so calling it on the
+  stream itself gives retail's one inlined level and the out-of-line
+  `0x00461d20` call; the old RestartKey helper, which called it on the inner
+  stream, inlined a second level (730 bytes, 132).
+- The SEEK_END tail written `if (feof(..)) return 0; return 1;` (also as
+  if/else-if/else) gives retail's `not al; movsx eax, al; and 0x10; shr 4`;
+  `!feof`, `feof == 0`, `?:`, `!= _IOEOF`, char casts of the flag or of feof,
+  and a `flags` local do not.
+- The three decoded reads take the handle through [FileOf](#fileof) (343 ->
+  644 of 702, 702 bytes): the fseek result then lives in edi and the position
+  in the register `offset` had, with `offset` reloaded from its home, as in
+  retail. A FILE* local at the two skip reads does the same (638); either skip
+  read without it falls back to 341/332.
+- The 0x418-byte buffer reproduces retail's 0x41c-byte frame; `result = 0`
+  inside the loop reproduces retail's store (the source was likely tail
+  recursion). Reading the decoded position (`keyStartOffset`) inside the
+  condition, with SEEK_CUR and a position not below `offset` sharing one
+  clear, gives retail's single load and its SEEK_CUR branch threaded into the
+  clear (705 -> 702 bytes, 41 -> 32 hunks).
+
+Forms tried:
+
+- With FileOf: FileOf at any subset of the two fseek, two fclose, ferror and
+  feof calls stays at 644 or drops to 342; a FILE* local or a `start` local at
+  either fseek drops to 313-332; the declaration order of
+  stream/buffer/result, `offset -= position`, the tail/blocks order,
+  `while (blocks--)` and counted loops, a function-scope position, swapped
+  `==` operands, `!origin` and a for-loop chain walk keep the swap (638 on the
+  local form) or are worse; a key accessor alone is 343.
+- Before the accessor, retail gave the fseek result edi and the position ebx
+  (offset reloaded from its home), VC6 the reverse. The declaration order of
+  stream/buffer/result, `if ((result = fseek(..)) != 0)`, `offset -= position`
+  or `position = offset - position` for the skip, a function-scope position, a
+  tail-recursive Seek (not turned into a loop: 732 bytes), the split
+  `return 1` tests and four other position forms did not move it; nor did
+  those skip forms or two position forms (an if/else and a `position = 0`
+  default) once the redundant test was gone.
+- Before the inline ResetTextMode (300 of 652 masked; same 702 bytes): the
+  inner loop matched, but retail keeps the next pointer and the zero in other
+  registers and swaps the origin/offset registers (ebp/ebx), so most
+  instructions differed by register. Retail puts the position in ebx, which
+  held `offset`, and reloads `offset`; VC6 used edi. The nested-if form (286),
+  the ternary (201), an if/else on the position, a `decoded` local (194), a
+  `next` pointer for the chain walk (194), if/else-if origin checks (196 to
+  208) and a goto past the decoded read (206) are worse.
+
+### Read
+
+`0x00461640`, near miss: 545 of 663 bytes strict, 663 compiled (re-measured
+2026-12-07); every instruction is retail's, but the decoded-read cross-jump
+runs the other way. FileStream.cpp tags it `//! nonmatching`.
+
+The four fread calls take the handle through [FileOf](#fileof), which gives
+retail's eax/ebx for it (edx before, 467) and keeps the two
+`(done + read) / size` failure returns apart; the two decoded reads read the
+member. Both decoded reads are `if (!...) return count - 1; return count;`, so
+VC6 cross-jumps them as retail does, but here the buffered read jumps forward
+into the empty-buffer one and retail's empty-buffer read jumps back. Its two
+buffer decodes go through the inline `DecodeBytes`, which spells the decode
+as [ReadByte](#readbyte) does (tagged `//! codegen`).
+
+Forms tried:
+
+- All 36 pairs of six spellings of the two returns (if/return either way
+  round, `?:` either way round, if/else, an `ok` local), an inline
+  encoded-read helper, a key accessor, an `items` local, the encoded read
+  sharing the final `return count`, an if/else of the two arms and the
+  empty-buffer arm first in the source do not turn the jump round; FileOf at
+  either decoded read stops the merge. All 127 subsets of FileOf over the
+  seven handle reads were compiled.
+- Before FileOf: a separate `out` pointer for the advanced buffer (202 when
+  `buffer` itself is advanced) gives retail's ecx copy homed in the dead
+  `buffer` slot. The empty-buffer encoded read then returned a `?:` (389 as
+  `if (!...) return count - 1; return count;`): the buffered encoded read
+  kept its own `return count` after its failure return, like retail, instead
+  of jumping to the later one. Left then: retail loads the file pointer
+  (`+0x14`) into eax or ebx where VC6 used edx, cross-jumps the empty-buffer
+  encoded call into the buffered one (VC6 kept both ReadXorDecoded calls) and
+  keeps the two `(done + read) / size` failure returns apart (VC6 merged them;
+  unsigned `read`, `(read + done)`, `done += read` first and a `goto failed`
+  for the block loop did not change that). A key pointer local (24) and
+  `left` computed before the encoded test (372) are worse.
+
+### Write
+
+`0x004618e0`, exact. The file handle goes through a `FILE*` local for
+`ftell`, `fseek` and `fwrite` (`file = stream->fileHandle;` before each), not
+for `fclose` or the encoded write. VC6 hands expression temporaries eax, ecx
+and edx in turn, in source order; a value read into a named local takes no
+turn. With the member written straight into those calls every later scratch
+register was one step off retail's (the fclose argument in edx for eax, and so
+on to the end; 136/152). FileStream.cpp tags it `//! codegen`.
+
+### ReadByte
+
+`0x00461980`, exact. The decode reads the byte into a `char` temporary and
+the key straight from the field: `c = *p; decoded = key ^ c; key += c;
+*p = decoded;`. That is the one spelling under which VC6 loads the key first
+and copies it, as retail does; naming the key in a temporary makes it copy the
+byte instead. `#pragma inline_depth(0)` keeps the `AtEnd` call (`0x00430ff0`)
+out of line, as retail has it. FileStream.cpp tags it `//! codegen`.
+
+### ReadLine
+
+`0x00461aa0`, exact. Two forms mattered:
+
+- `#pragma inline_depth(0)` keeps the end-of-stream test `AtEnd`
+  (`0x00430ff0`) out of line, as in [ReadByte](#readbyte).
+- `count < size - 1` replaces a decremented size.
+
+FileStream.cpp tags it `//! codegen`.
+
+### WriteHeader
+
+`0x00461b90`, near miss: 255 of 282 bytes strict, 282 compiled (re-measured
+2026-12-07); one instruction is out of place. Retail stores the 0xfa seed
+inside the inlined strcat, between `mov ecx,ebp` and `and ecx,3`, where VC6
+stores it before the loop. FileStream.cpp tags it `//! nonmatching`.
+
+The four header bytes go through the inline `PutHeader`: written as an inline
+helper, its failure path falls through, as in retail (tagged `//! codegen`).
+The loop body matches with the name byte in a temporary. Seeding the key
+after `p = name` sets up the name pointer right after strlen as retail does
+(seeding before strlen hoists the pointer into the strlen).
+
+Forms tried:
+
+- Seeding before strcat or before _splitpath moves the store to the start of
+  the strcat or ahead of the call; `name[i]`, a count-down loop and `length`
+  in the for-init are no closer.
+- The seed between strcat and strlen lands before the strlen's `repne scasb`
+  (257, two instructions out of place); before strcat it lands before the
+  strcat's first scan (248).
+- Also no closer (60 forms): `p` declared before strcat or taken from
+  strcat's result, `strlen(strcat(..))`, `strcpy(name + strlen(name), ..)`,
+  comma forms joining the seed and the strcat, a `char* key` local, the loop
+  indexed, with `p++` in the for-increment, as `while` or `do/while`, the xor
+  reading `*p++` directly, and an inline SeedKey(stream, name) helper with the
+  seed in three positions (with or without the strcat or the nameKey store
+  inside it). A scan over 0..63 leading typedefs is flat at 255.
+- Also no closer: the seed through a `char key` local (257), the length taken
+  in the for-init or as the loop bound `i < (int)strlen(name)` (257, 217), an
+  unsigned length and counter (208), and loops counting the length down (257).
+- 2026-11-28: the seed before `p`/strlen gives 257 strict but a worse
+  structure (pdiff 4); after strlen 255 (pdiff 3); `-6` or `250` literals
+  255; declaring `p` first or appending through `p` 225-230. Also 255:
+  `textMode += (textMode + 3) ^ c` and an uncast `0xfa`. Worse: the seed just
+  before the strcat (248), and the `headerSize` store (201) or the
+  `fileEncoded`/`headerSize` pair (192) moved after the seed.
+
+### GetFileTimes
+
+`0x00461cb0`, exact. It returns `_fstat`'s result, not void; `FileStream.h`
+and `SceneManager.bindings.json` use the `int` signature. Writing the `_fstat`
+call inline keeps the recursion a call; through the inline `FileTimes` VC6
+turns it into the loop retail has. FileStream.cpp tags `FileTimes`
+`//! codegen`.
 
 ## Functional build review
 
@@ -225,14 +418,3 @@ for complete caller-byte preservation and the remaining nonexact loader scope.
 ```bash
 PYTHONPATH=. python tools/run_calibration.py --compiler vc6 --vc6-root "$VC6_ROOT"
 ```
-
-## WriteHeader 0x00461b90: forms tried (2026-11-28)
-
-Still 255/282. Retail stores the 0xfa seed between `mov ecx,ebp` and
-`and ecx,3` inside the inlined strcat. The seed before `p`/strlen gives
-257 strict but a worse structure (pdiff 4); after strlen 255 (pdiff 3);
-`-6` or `250` literals 255; declaring `p` first or appending through `p`
-225-230.
-Also 255: `textMode += (textMode + 3) ^ c` and an uncast `0xfa`. Worse:
-the seed just before the strcat (248), and the `headerSize` store (201) or
-the `fileEncoded`/`headerSize` pair (192) moved after the seed.
