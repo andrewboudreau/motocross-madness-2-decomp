@@ -37,9 +37,16 @@
 
 // winuser.h
 #ifndef _WINUSER_
+#define SW_SHOWNORMAL 1
+#define WM_CLOSE 0x0010
+#define WM_SYSCOMMAND 0x0112
 #define MB_OKCANCEL 0x00000001L
+#define MB_RETRYCANCEL 0x00000005L
+#define MB_ICONHAND 0x00000010L
 #define MB_ICONASTERISK 0x00000040L
 #define MB_SYSTEMMODAL 0x00001000L
+#define SC_MINIMIZE 0xF020
+#define SC_RESTORE 0xF120
 #define IDCANCEL 2
 #endif
 // winuser.h defines these two only for Windows 98 and NT 4 targets

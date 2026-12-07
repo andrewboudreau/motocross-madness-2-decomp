@@ -17,6 +17,7 @@
 #include "ResourceEntry.h"
 #include "RaceMode.h"
 #include "CameraState.h"
+#include "SdkCompat.h"
 
 // USER32 and SHELL32 imports.
 extern "C" __declspec(dllimport) long __stdcall SendMessageA(void* window, unsigned int message,
@@ -30,16 +31,6 @@ extern "C" __declspec(dllimport) void* __stdcall ShellExecuteA(void* window, con
                                                               const char* file,
                                                               const char* parameters,
                                                               const char* directory, int show);
-
-// winuser.h values (this unit declares its USER32 and SHELL32 imports itself).
-#define WM_CLOSE 0x0010
-#define WM_SYSCOMMAND 0x0112
-#define SC_MINIMIZE 0xF020
-#define SC_RESTORE 0xF120
-#define MB_RETRYCANCEL 0x00000005L
-#define MB_ICONHAND 0x00000010L
-#define IDCANCEL 2
-#define SW_SHOWNORMAL 1
 
 // The help files' directory, which is empty: the help files sit at the top
 // of the data directory.
