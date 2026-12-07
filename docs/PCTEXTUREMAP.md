@@ -103,8 +103,8 @@ literals). Exact (13 calibration cases): the eight kVec3 `$E`
   `0x0050ab40`: releases the +0x28 object, unregisters from the manager
   (`0x00511300`) and removes the resource manager's (`0x00572b44`) entry
   for the texture (`0x004e93f0`, `0x004e9010`);
-- `0x0050abd0`, which rewrites the 0x13/0x14 address-mode render states of
-  an alpha texture;
+- `0x0050abd0`, which rewrites the 0x13/0x14 (SRCBLEND/DESTBLEND) render
+  states of an alpha texture;
 - `0x0050a590` (1442 bytes, cdecl), which looks a texture up through the
   resource manager (`0x004e9360`), returns its existing map or reads a
   header from the entry's stream and creates a PCTextureMap or

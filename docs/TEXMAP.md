@@ -6,8 +6,7 @@ is now fully matched: 13 functions. The unit opens with its four kVec3
 `__FILE__` literal at `0x00574b0c` has xrefs `0x0050a6bc..0x0050ab10`, and
 TextService.cpp starts at `0x0050ac30`. This change adds 9 calibration
 cases: the eight `$E` and the 1442-byte texture loader `0x0050a590`. The
-loader needs one `goto failed`, so that the header-read and realloc
-failures share retail's single `return 0`.
+loader needs one `goto failed` ([TerrainLoadTexture](#terrainloadtexture)).
 
 TextureMap.h changes:
 - `TextureContext` holds a TextureMapManager and two
@@ -22,3 +21,17 @@ except three near misses. They are the two repacks `0x0050c960` and
 and ManagedTexture (`0x00510500..0x005109bc`) belong to this unit too; a
 later unit move merges their files into TextureCache.cpp
 ([TEXTUREMAPMANAGER](TEXTUREMAPMANAGER.md#managedtexture)).
+
+## Fields
+
+TextureMap's `statePairs` holds four render-state pairs; that length is not
+established.
+
+## Functions
+
+### TerrainLoadTexture
+
+`0x0050a590` (1442 bytes), exact. The failed header reads and the failed
+palette-name allocation share retail's single `return 0` with the failed
+name read, which takes one `goto failed`. Texmap.cpp tags it
+`//! codegen`.

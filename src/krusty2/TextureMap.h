@@ -1,3 +1,6 @@
+// TextureMap.h
+//
+// TextureMap, the base of every texture (Texmap.cpp).
 #ifndef TEXTURE_MAP_H
 #define TEXTURE_MAP_H
 
@@ -7,28 +10,27 @@
 #include "TextureMapManager.h"
 #include "Tgafile.h"
 
-class ColorMapper;  // Quantize.h: the palette at TextureMap+0x2c
+class ColorMapper;  // Quantize.h: a texture's colorMapper
 
 // TextureContext, the loader's format choice, is declared with the loader.
 #include "TextureLoader.h"
 
 #include "FileStream.h"
 
-// A render state and its value (RenderTarget slot 8).
+// A render state and its value, for RenderTarget's SetRenderState.
 struct TextureRenderState {
     int state;
     int value;
 };
 
-// RTTI: TextureMap : BaseObject (vtable 0x00558354; its code sits among
-// Texmap.cpp's literals). Slots 4-20 are pure (`_purecall`); they are named after
-// PCTextureMap's overrides (DirectDraw/Direct3D calls in PCTexMap.cpp), and
-// slots 4/5/8/19 agree with the krusty2 TerrainSurfaceBase and shadow views.
+// The base of every texture: its size, pixel format, mip levels, palette and
+// colour key, the render states it sets and its links in the manager's
+// list. The surface methods are pure; PCTextureMap implements them.
 class TextureMap : public BaseObject {
 public:
-    // Registers with `manager` (0x005112f0) when `registered`.
+    // Registers with `manager` when `registered`.
     TextureMap(TextureMapManager* manager, int registered);
-    virtual ~TextureMap();                            // 0x0050ab40 (deleting wrapper 0x0050a570)
+    virtual ~TextureMap();
     virtual int CreateSurface(void* bits, int width, int height, int stride, int minimumSize,
                               int sourceFormat, int format, ColorMapper* palette,
                               int flags, void* surfacePalette, int checkMemory, int unused,
@@ -69,14 +71,14 @@ public:
     BaseObject* sourcePalette;                // released by the destructor
     ColorMapper* colorMapper;       // CreateSurface's palette; handed to the Pixtrans converters
     int usesColorKey;                         // has a colour key
-    int colorKeyValue;                        // colour key (DDCOLORKEY low; high +0x38)
+    int colorKeyValue;                        // colour key (DDCOLORKEY low; the high value follows)
     int colorKeyHighValue;
-    int averageColor;                         // Pixtrans AverageColor 0x004d24d0 (slot 4); Terrain.h's name
+    int averageColor;                         // set by CreateSurface from Pixtrans's AverageColor
     int field_0x40;
     int statePairCount;                       // render-state pair count
-    TextureRenderState statePairs[4];     // applied by slot 19 (length not established)
+    TextureRenderState statePairs[4];     // applied by Bind
     int mapFlags;                             // bit 0: a ManagedTexture
-    int halvings;                             // the format choice's halvings (slot 5)
+    int halvings;                             // the format choice's halvings (LoadSurface)
 };
 
 #endif

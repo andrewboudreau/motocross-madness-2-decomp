@@ -1,3 +1,7 @@
+// Texmap.cpp
+//
+// The texture base class, and the texture loader, which shares textures
+// through the resource manager.
 #include "TextureMap.h"
 
 #include "DebugAlloc.h"
@@ -9,9 +13,7 @@
 #include "Tgafile.h"
 #include "ResourceEntry.h"
 
-// The four vector constants that open about 73 retail files (see
-// src/krusty2/Math3D.h): 0x0068a340, 0x0068a350, 0x0068a360 and
-// 0x0068a330, initialised by 0x0050a3a0..0x0050a4db.
+// The unit's vector constants, which nothing here reads.
 static const Vector3 kVec3Zero = Vector3(0.0f, 0.0f, 0.0f);
 static const Vector3 kVec3XAxis = Vector3(1.0f, 0.0f, 0.0f);
 static const Vector3 kVec3YAxis = Vector3(0.0f, 1.0f, 0.0f);
@@ -36,7 +38,15 @@ TextureMap::TextureMap(TextureMapManager* manager, int registered)
     halvings = 0;
 }
 
-// See TextureMap.h.
+// The texture `name` in format `format`, shared through the resource
+// manager (AddRef on reuse when `addRef`). With an archive entry and
+// `fromArchive` it reads the file format, data size, width, height and a
+// palette name from the entry's stream and loads it with LoadSurface;
+// otherwise it loads the TGA file with LoadFile, halves it while wider
+// than 32 up to the choice's `halvings` times and loads it with
+// CreateSurface. A ManagedTexture when `choice` has a cache for the
+// format, else a PCTextureMap; 0 on failure.
+//! codegen: one `goto failed`, so the header reads share the name read's `return 0` -> TEXMAP.md#terrainloadtexture
 TextureMap* TerrainLoadTexture(TextureMapManager* manager, const char* name, int format,
                                   Palette8* palette, int flags, int srcBlend, int destBlend,
                                   TextureContext* choice, int alphaThreshold,
@@ -71,7 +81,7 @@ TextureMap* TerrainLoadTexture(TextureMapManager* manager, const char* name, int
             || entry->archive->Read(&height, 4, 1) != 1
             || entry->archive->Read(&nameSize, 4, 1) != 1
             || (paletteName = (char*)DebugRealloc(0, nameSize, __FILE__, 123)) == 0)
-            goto failed;    // retail shares one `return 0` with the failed name read
+            goto failed;
         if (entry->archive->Read(paletteName, nameSize, 1) == 1) {
             if (format == 8 && !palette && *paletteName) {
                 int position = entry->archive->Tell();
@@ -151,7 +161,7 @@ failed:
     return map;
 }
 
-// Releases +0x28, unregisters from the manager and drops the
+// Releases the source palette, unregisters from the manager and drops the
 // resource manager's entry for the texture.
 TextureMap::~TextureMap()
 {
