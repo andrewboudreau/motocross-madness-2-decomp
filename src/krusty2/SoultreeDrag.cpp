@@ -1,24 +1,16 @@
-// Exact primary slot 6 of SoultreePhysicsBaseObject (vtable 0x00557d90, object offset 0).
-// This is a reconstruction grouping, not a claim about original TU ownership: the slot
-// lies in Bike.cpp's address range, most likely an inline member kept from the first TU
-// that emitted it (docs/SOULTREE_DRAG.md).
+// SoultreeDrag.cpp
+//
+// The air drag on a physics body.
 #include <math.h>
 #include <string.h>
 #include "SoultreePhysicsBaseObject.h"
 #include "SoultreePhysicsCallees.h"
 #include "SoultreePhysicsContact.h"
 
-// Primary slot 6 at 0x0040b410 (complete retail extent 432 bytes).
-// The member names and drag/budget interpretation remain provisional. Retail first
-// stores squared magnitude, then overwrites that same float with FastSqrt's result.
-// Its clamp and budget charge therefore use magnitude, not squared magnitude.
-// The unscaled branch charges *speedBudget before reading scratchVector: aliases observe it.
-// Reading the magnitude through `s` gives retail's [esi] loads (the members directly give
-// [edi + 0x1b0]); `*speedBudget < charge` gives its fcom (`!(charge <= *speedBudget)` and
-// `charge > *speedBudget` add a dup and fcomp). The scaled branch builds the product in a
-// named temporary and copies it to `drag` after the budget charge: retail subtracts before
-// the copy's z load. Assigning the product to `drag` directly puts the fsub after it
-// (426/432); subtracting before the product is worse (164/434).
+// Adds the drag, against the velocity and growing with the square of the speed,
+// to *force. Within one step it may take away at most the speed left in
+// *speedBudget, which is charged with the speed it takes.
+//! codegen: the magnitude through s, den before num, the scaled product in a temporary -> SOULTREE_DRAG.md#applydrag
 void SoultreePhysicsBaseObject::ApplyDrag(Vec3* force, float* speedBudget)
 {
     if (prevSpeed <= 0.001f)
@@ -36,8 +28,6 @@ void SoultreePhysicsBaseObject::ApplyDrag(Vec3* force, float* speedBudget)
     }
     if (linearSpeed == 0.0f)
         return;
-    // Declared den first: retail loads bodyMass (0x158) before stepTime (0x13c), which this
-    // order reproduces (num first loads 0x13c first).
     float den = stepTime;
     float num = bodyMass;
     float charge = linearSpeed;

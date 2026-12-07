@@ -71,10 +71,27 @@ The repair deliberately changes a previously partial candidate:
 | Reference and clamp forms | 432 | 432 | 426 |
 | Current source | 432 | 432 | 432 (exact) |
 
-The source reads the magnitude through a `scratchVector` reference (retail's
-`[esi]` loads) and clamps with `*speedBudget < charge` (retail's `fcom`). The
-scaled branch builds its product in a named temporary, charges the budget and
-then assigns it to `drag`:
+The source shapes behind the last two rows are under
+[ApplyDrag](#applydrag). The complete extent is never trimmed. The source also
+now naturally stores and reloads the squared magnitude before testing equality
+with 1, as retail does. No unrelated method was changed to obtain this
+emission.
+
+## Functions
+
+### ApplyDrag
+
+Exact; tagged `//! codegen` for these shapes:
+
+- The magnitude is read through a `scratchVector` reference `s`, which gives
+  retail's `[esi]` loads; the members read directly give `[edi + 0x1b0]`.
+- The clamp is `*speedBudget < charge` (retail's `fcom`);
+  `!(charge <= *speedBudget)` and `charge > *speedBudget` add a dup and an
+  `fcomp`.
+- `den` is declared before `num`: retail loads bodyMass (+0x158) before
+  stepTime (+0x13c), and declaring `num` first loads stepTime first.
+- The scaled branch builds its product in a named temporary, charges the
+  budget and then assigns it to `drag`:
 
 ```cpp
 Vec3 scaled = scratchVector * (limit / length);
@@ -85,10 +102,6 @@ drag = scaled;
 VC6 then schedules the budget `fsub` before the copy's z load, as retail does.
 Assigning the product to `drag` directly leaves the `fsub` after it (426/432).
 Subtracting before computing the product is worse (164/434).
-
-The complete extent is never trimmed. The source also now naturally
-stores and reloads the squared magnitude before testing equality with 1, as
-retail does. No unrelated method was changed to obtain this emission.
 
 ## Native validation
 
