@@ -1,10 +1,11 @@
-// Complete in-place addition for the existing BVH call view.
-// The provisional view is retained to preserve its out-of-line caller boundary.
-// Original TU and class identity are unproven; see docs/VECTOR_ADD_ASSIGN.md.
+// VectorAddAssign.cpp
+//
+// The out-of-line vector +=, for the box tree query, which calls it rather than
+// expand it.
 #include "VectorAddAssign.h"
 
-// 0x00428060, 33 bytes, thiscall ret4. Each component is read and written
-// before reading the next component, including for overlapping vector storage.
+// Each component is read and written before the next is read, so the vectors
+// may overlap.
 Vec3AddAssignCall& Vec3AddAssignCall::operator+=(const Vec3& vector)
 {
     x += vector.x;
