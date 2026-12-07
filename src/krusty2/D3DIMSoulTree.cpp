@@ -16,6 +16,7 @@
 #include "ManagedTexture.h"
 #include "D3DConstants.h"
 #include "Camera.h"
+#include "VisibilityClipper.h"
 #include "LightEmitter.h"
 
 #include <math.h>
@@ -565,16 +566,6 @@ void D3DIMSoultreeObject::TransformVertexGroups(int lod)
     subtreeDirty = 0;
     currentLod = saved;
 }
-
-// The visibility clipper's box test: camera, view matrix, box centre and half
-// extent, screen rectangle, corner count, and an unused last argument, with
-// the names VisibilityClipper.h gives them.
-class VisibilityClipper {
-public:
-    int TestBox(Camera* camera, const float* matrix, const float* center,
-                const float* extent, int* screenRect, int* cornersInside, int* unused);
-};
-extern VisibilityClipper* g_visibilityClipper;
 
 struct SoultreeD3DMatrix {
     union {

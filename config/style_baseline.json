@@ -39,7 +39,7 @@
     "src/krusty2/ConstraintMethodCollisionModel.h": {"placeholder-name": 5},
     "src/krusty2/Cube.h": {"placeholder-name": 11},
     "src/krusty2/CubeDraw.h": {"placeholder-name": 3},
-    "src/krusty2/D3DIMSoulTree.cpp": {"placeholder-name": 14, "reinterpret-cast": 20},
+    "src/krusty2/D3DIMSoulTree.cpp": {"placeholder-name": 13, "reinterpret-cast": 20},
     "src/krusty2/D3DIMSoulTree.h": {"placeholder-name": 3},
     "src/krusty2/D3DIMSoultreeCharacter.h": {"placeholder-name": 5},
     "src/krusty2/D3DIMSoultreeMotnctrl.cpp": {"placeholder-name": 15, "reinterpret-cast": 4},
