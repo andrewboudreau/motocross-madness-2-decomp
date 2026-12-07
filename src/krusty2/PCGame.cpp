@@ -1,3 +1,8 @@
+// PCGame.cpp
+//
+// The game on Windows: start-up (the renderer, the displays and their
+// profiles, the joystick), activation and the cursor, the render states, the
+// display modes and the registry settings under the game's key.
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -79,7 +84,8 @@ extern "C" void* __stdcall ImmCreateContext();
 extern "C" void* __stdcall ImmAssociateContext(void* window, void* context);
 
 // Direct3D device GUIDs (their values are the DirectX IIDs of the same
-// names); 0x00556040 is the "Blade" renderer's, which is not a DirectX one.
+// names); g_BladeDeviceGuid is the "Blade" renderer's, which is not a
+// DirectX one.
 extern "C" const Guid IID_IDirect3DRampDevice;
 extern "C" const Guid IID_IDirect3DRGBDevice;
 extern "C" const Guid IID_IDirect3DHALDevice;
@@ -88,7 +94,7 @@ extern "C" const Guid IID_IDirect3DRefDevice;
 extern "C" const Guid IID_IDirect3DNullDevice;
 extern const Guid g_BladeDeviceGuid;   // storage in GraphicsState.cpp
 
-// Display set-up outside PCGame (cdecl; names provisional).
+// Display set-up outside PCGame.
 int EnumerateDisplays(void* window);                // enumerates the displays
 // Chooses the display (and whether the Blade renderer is used).
 PCVideoCard* ChooseDisplay(int flag, int useLast, int* blade);
@@ -96,9 +102,8 @@ int ChooseJoystick(int useLast);                 // chooses the joystick
 // Fills a pixel format for texture format `format`.
 void FillPixelFormat(int format, void* pixelFormat);
 
-// 0x00689940: a FILTERKEYS-sized structure (24 bytes) cleared by the
-// constructor. Name kept: no SystemParametersInfoA call uses it, and
-// SERIALKEYS is 24 bytes too, so FILTERKEYS is only a size match.
+// A FILTERKEYS-sized structure that the constructor clears and nothing else
+// uses.
 struct UnknownFilterKeys {
     unsigned int size;
     unsigned int flags;
@@ -109,9 +114,7 @@ struct UnknownFilterKeys {
 };
 UnknownFilterKeys g_FilterKeys;
 
-// The current time in milliseconds, read at 1 ms timer
-// resolution. It sits just before PCGame's constructor; its TU is inferred
-// from that position only.
+// The current time in milliseconds, read at 1 ms timer resolution.
 unsigned int ReadClock()
 {
     timeBeginPeriod(1);
@@ -250,8 +253,8 @@ int PCGame::Shutdown()
     return result;
 }
 
-// While the window is active, hides the cursor (full screen),
-// restores lost surfaces and runs the root object's slot 18.
+// While the window is active, hides the cursor (full screen), restores lost
+// surfaces and passes the activation down the object tree.
 int PCGame::OnActivate()
 {
     if (display && GetActiveWindow() == windowHandle) {
@@ -294,7 +297,7 @@ int PCGame::OnKeyDown(int key)
     return rootObject->OnKeyDown(key);
 }
 
-// Control 0xb7 released (kind 0) triggers the +0x10 object.
+// Releasing Print Screen saves a screenshot while no camera is current.
 int PCGame::OnControlRelease(ControlEvent* event, InputButtonState* entry)
 {
     if (Game::OnControlRelease(event, entry))
@@ -307,8 +310,8 @@ int PCGame::OnControlRelease(ControlEvent* event, InputButtonState* entry)
     return 0;
 }
 
-// With the debug bit, control 0x41 toggles the render target's
-// fill mode between solid and wireframe.
+// With testKey, Shift+F7 toggles the render target's fill mode between
+// solid and wireframe.
 int PCGame::OnControlPress(ControlEvent* event, InputButtonState* entry)
 {
     if (Game::OnControlPress(event, entry))
@@ -325,8 +328,8 @@ void PCGame::SetWindowRect(const Win32Rect* rect)
     windowRect = *rect;
 }
 
-// Switches to display mode `mode` (full screen) or back to
-// 640x480 (windowed), recreating the render target through slot 33, then
+// Switches to display mode `mode` (full screen) or back to 640x480
+// (windowed), recreating the render target through AttachRenderTarget, then
 // reattaches the camera.
 int PCGame::SwitchDisplayMode(int mode)
 {
@@ -420,10 +423,9 @@ int PCGame::LimitDisplayModes(PCVideoCard* display, int width, int height)
     return 1;
 }
 
-// Sets the render target's default render states and the
-// device's texture stage 0 states, choosing dithering, antialiasing and the
-// filters from the "DriverInfo\<driver>\Allow..." bits (+0x2d4) and the
-// device capabilities.
+// Sets the render target's default render states and the device's texture
+// stage 0 states, choosing dithering, antialiasing and the filters from the
+// "DriverInfo\<driver>\Allow..." flags and the device capabilities.
 int PCGame::SetRenderStates()
 {
     renderTarget->SetRenderState(D3DRENDERSTATE_DITHERENABLE,
@@ -476,8 +478,9 @@ int PCGame::SetRenderStates()
     return 1;
 }
 
-// Creates the PCRenderTarget on the display's surface and
-// records the display's two mode values (+0x58, +0x5c).
+// Creates the PCRenderTarget on the display's surface and records the
+// display's texture memory, local and non-local: the current mode's in full
+// screen, measured in a window.
 RenderTarget* PCGame::CreateRenderTarget()
 {
     int frames = display->renderSurface ? 1 : display->frameBufferCount;
@@ -523,8 +526,8 @@ int PCGame::CheckLobbyLaunch()
     return 1;
 }
 
-// Records the window rectangle, then sets 640x480x16 (hiding
-// the cursor in full screen) and runs slot 33.
+// Records the window rectangle, then sets 640x480x16 (hiding the cursor in
+// full screen) and attaches the render target.
 int PCGame::InitializeDisplay()
 {
     GetWindowRect(windowHandle, &windowRect);
@@ -558,9 +561,7 @@ int PCGame::InitializeDisplay()
 // list, whether windowed, full-screen, software and hardware rendering work,
 // its video memory, AGP, whether ten 256x256 textures fit and the partial
 // texture blit timing.
-// Not exact (1776 of 1790 bytes: retail stores the surface description's size
-// right after the memset, VC6 after pushing the 0x005119c0 arguments;
-// docs/PCGAME.md lists the forms tried).
+//! nonmatching -> PCGAME.md#profiledisplays
 int PCGame::ProfileDisplays()
 {
     int loaded = 0;
@@ -740,10 +741,11 @@ int PCGame::ProfileEveryDisplay()
     return 1;
 }
 
-// Loads the display's saved profile. Fails (0) unless the saved
-// mode list matches the display's; marks the display disabled (+0xb74 bit 1)
-// when the profile says so. The retail function returns without freeing the
-// saved modes on the two disabled paths.
+// Loads the display's saved profile. Fails (0) unless the saved mode list
+// matches the display's; when the profile says the display is disabled
+// (full screen or windowed, as the game runs, or in hardware), it keeps all
+// the display's modes.
+//! retail-quirk: the disabled paths return without freeing the saved modes -> PCGAME.md#loaddisplayprofile
 int PCGame::LoadDisplayProfile(PCVideoCard* display)
 {
     char name[256];
@@ -775,8 +777,6 @@ int PCGame::LoadDisplayProfile(PCVideoCard* display)
         DebugFree(saved, __FILE__, 1844);
         return 0;
     }
-    // The copy loop counts the remaining modes down: an ascending index
-    // swaps the base and index registers of its four stores.
     int remaining;
     for (remaining = count; remaining > 0; remaining--) {
         int index = count - remaining;
@@ -940,7 +940,7 @@ int PCGame::GetRegistryBinary(const char* name, void* data, unsigned long* size)
     return result;
 }
 
-// 0x004c2240 (slots 25-27 fold to this body): writes a DWORD setting.
+// Writes a DWORD setting; SetRegistryFloat and SetRegistryFlag are the same.
 int PCGame::SetRegistryInt(const char* name, int value)
 {
     int result = 1;

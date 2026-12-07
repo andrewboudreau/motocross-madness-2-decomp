@@ -72,22 +72,9 @@ The display's identifier (+0x5c0) is 0x430 bytes, the size of
 DDDEVICEIDENTIFIER2 (inference). Its description at +0x7c0 is what Game
 slot 8 prints.
 
-The profile loader `0x004c16f0` (771 bytes, exact) reads the cache limit,
-video memory and mode count, compares the saved mode list with the
-display's and copies the saved per-mode flags across, then the partial blit,
-8-bit texture, AGP and disabled settings. Its copy loop counts the remaining
-modes down with a named `count - remaining` index: an ascending index swaps
-the SIB base and index registers of the four stores (the same difference as
-EcoSystem's `0x00458da0`).
-
-Not exact, in PCGame.cpp in retail order: the profiling pass `0x004c0d10`
-(1790 bytes, 1776 of 1790 positions; it returns 1 from both exits). Only the
-scheduling of one surface-description store differs (forms tried below). The
-pass uses the display's DirectDraw-shaped interface (+0x190) for the
-following, which are inference:
-- SetDisplayMode (method 21);
-- GetAvailableVidMem (method 23);
-- CreateSurface (method 6), to test whether ten 256x256 textures fit.
+The profile loader `0x004c16f0` is exact; [its entry](#loaddisplayprofile)
+has its shape. Not exact, in PCGame.cpp in retail order: the profiling pass
+`0x004c0d10` ([ProfileDisplays](#profiledisplays)).
 
 ### Functional build review
 
@@ -191,10 +178,25 @@ Fields: `deviceGuid` (+0x2f8, "Renderer"), `companyName` (+0x320,
 TrackGame callers use these provisional names; the declarations retain
 the decoded offsets and layout.
 
-## Forms tried
+## Functions
 
-PCGame::ProfileDisplays (0x004c0d10, 1790 bytes, returns 1 from both
-exits): 1776 of 1790 positions match. The capability block is cleared
+The tagged definitions of PCGame.cpp, in retail order.
+
+### ProfileDisplays
+
+`0x004c0d10`, 1790 bytes, tagged `//! nonmatching`: 1776 of 1790
+positions match. It returns 1 from both exits. Only the scheduling of one
+surface-description store differs: retail stores the size (0x7c) right
+after the memset, VC6 here after pushing the arguments of FillPixelFormat
+(`0x005119c0`). The pass uses the display's DirectDraw-shaped interface
+(+0x190) for the following, which are inference:
+- SetDisplayMode (method 21);
+- GetAvailableVidMem (method 23);
+- CreateSurface (method 6), to test whether ten 256x256 textures fit.
+
+[Functional build review](#functional-build-review) has its behaviour test.
+
+Forms tried. The capability block is cleared
 with memset before its caps word is set (retail stores 0 then
 0x10000000 to +0x20); with four field stores the block ranked above the
 name buffer and every frame offset and register differed (208 of 1772).
@@ -212,19 +214,19 @@ after the clear), a format local after the size store, `(char*)&desc +
 the size through memset's return value is worse (1344). The canonical
 PCRenderTarget::MeasureTextureMemory (0x004c5950) has the same three
 statements and retail there does store the size after the pushes.
-Session 20: also unchanged (still 1776/1790, one instruction out of place): a
+Also unchanged (still 1776/1790, one instruction out of place): a
 `fmt = target->surfacePixelFormat` local, a PCRenderTarget cast for the
 format, and storing flags or width/height right after the size (both much
 worse, 1190 and 1197 masked). The candidate already walks `&surfaces[count]`
 as a running pointer like retail ([esp+0x10]/[esp+0x14] set before the
 clear), so the loop shape is not the difference; only the size store's
 scheduling relative to the 0x005119c0 pushes is.
-Session 21, flags: /ML, /Op, /GB and /G5 keep 1776; /Oa (674), /Ow (677)
+Flags: /ML, /Op, /GB and /G5 keep 1776; /Oa (674), /Ow (677)
 and /G6 (1288) are worse.
-Session 24, unchanged (1776): the format read through an `unsigned long`
+Unchanged (1776): the format read through an `unsigned long`
 view or an `unsigned long` local, the size stored through an `int` view or
 a `DDSurfaceDesc2*` local, and a PCRenderTarget cast.
-ProfileDisplays, unchanged at 1776 (2026-11): template inline accessors
+Unchanged at 1776 (2026-11): template inline accessors
 for the format (with and without a temporary) and for the pixel-format
 address (reference or pointer), inline clear helpers for the descriptor,
 an init helper returning the descriptor for the size store, and the
@@ -238,3 +240,19 @@ right after the clear, as retail does, and so do a constant or a global
 format; `count` (held in ebx) puts it after the pushes as `target` does.
 VC6 here delays the store only when the format comes off a register-held
 value; retail reads `[ebx+0x28]` and still stores first.
+
+### LoadDisplayProfile
+
+`0x004c16f0`, 771 bytes, exact. It reads the cache limit, video memory and
+mode count, compares the saved mode list with the display's and copies the
+saved per-mode flags across, then the partial blit, 8-bit texture, AGP and
+disabled settings. A disabled display (`DisabledFullScreen` or
+`DisabledWindowed`, as the game runs, or `DisabledHardware`) sets the
+display's `keepAllDisplayModes` bit and returns 1 without freeing the saved
+mode list; retail leaks it on both paths, and so does the source (tagged
+`//! retail-quirk`). Only the normal path frees it.
+
+Its copy loop counts the remaining modes down with a named
+`count - remaining` index: an ascending index swaps the SIB base and index
+registers of the four stores (the same difference as EcoSystem's
+`0x00458da0`).
