@@ -1,3 +1,9 @@
+// OptionProcs.cpp
+//
+// The options dialog and its pages (game settings, graphics and advanced
+// graphics, sound, controls, garage and chat messages), the global settings
+// and the restore confirmation.
+
 #include "GUIManagerCore.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -17,10 +23,7 @@
 #include "DebugAlloc.h"
 #include "InputModifier.h"
 
-// The four vector constants that open many retail files (see
-// LightEmitter.cpp): 0x00688788, 0x006887c8, 0x006887f8 and 0x00688778,
-// initialised by 0x004b1ec0..0x004b1ffb, just before this file's first
-// procedure.
+// The zero vector and the three unit axes.
 static const Vector3 kVec3Zero = Vector3(0.0f, 0.0f, 0.0f);
 static const Vector3 kVec3XAxis = Vector3(1.0f, 0.0f, 0.0f);
 static const Vector3 kVec3YAxis = Vector3(0.0f, 1.0f, 0.0f);
@@ -377,8 +380,8 @@ void OptControlsDlg::HandleEvent(DialogEvent* event)
         UpdateBoundValues(0);
         break;
     }
-    case 11: // UIControl::OnChar (0x00472320): event->key is the WM_CHAR character
-    case 12: // UIControl::OnKeyDown (0x004723d0): event->key is the WM_KEYDOWN virtual key
+    case 11: // UIControl::OnChar: event->key is the WM_CHAR character
+    case 12: // UIControl::OnKeyDown: event->key is the WM_KEYDOWN virtual key
         event->param = 0;
         break;
     case 3:
@@ -806,7 +809,7 @@ void OptionsDlg::HandleEvent(DialogEvent* event)
             int count = ui->bikeCount;
             for (int i = 0; i < count; i++) {
                 if (((OptionsBikeRecord*)ui->bikes)[i].engineSize == 0xfa) {
-                    g_TrackGame->mode.racerChoice.bikeIndex = i; // TrackGame+0x1fb0
+                    g_TrackGame->mode.racerChoice.bikeIndex = i;
                     break;
                 }
             }
