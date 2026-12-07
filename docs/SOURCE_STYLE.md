@@ -71,9 +71,51 @@ Decisions taken in the pilot (TrackGame.h, CollisionObject):
   out-of-line function, a by-reference variant) gets its own `codegen` tag.
 - A link names the doc as `<DOC>.md#<anchor>` (docs/ is implied); the anchor is
   the GitHub slug of a heading. A unit doc gives each tagged function a `###`
-  heading with its name, so the slug is the lowercased name.
+  heading with its name, so the slug is the lowercased name. A doc that covers
+  several classes uses the qualified name (`### UIDialog::NotifyParent`, slug
+  `uidialognotifyparent`).
 - No function name followed by `(` in a comment: tests find a definition by
-  its name and `(`, and a comment can match first.
+  its name and `(`, and a comment can match first. No comment contains
+  `#include` either: tests slice sources by it.
+
+Decisions taken in the first five S3 batches (2026-12-07; Vehicle, Bike,
+Motnctrl, Terrain, FollowCam, gameui, the physics bodies, Tire, BikeAI, the
+shadows, D3DIMSoulTree, Camera):
+
+- A nonexact function that had no status comment gets a `nonmatching` tag
+  too; its entry gets a freshly measured score.
+- `retail-quirk` also covers a result computed and never used and an override
+  that only calls its base, when retail has them. A quirk or a codegen shape
+  inside a nonmatching function goes under that function's entry.
+- A macro, global or file-scope helper kept for the bytes takes its tag on the
+  line before its definition (`#define` too); adjacent ones share one ("these
+  three"). A header inline defined after its class takes its tag there. A
+  member whose type is kept for the bytes takes a header tag (Camera's
+  `viewport`); a function that exists for the bytes takes it at its
+  definition (LogDefaultParameter). Other header declarations keep a short
+  description and no tag; the full description is at the definition. An
+  unused declaration that changes no code keeps a plain comment.
+- A helper that exists for one function's shape links that function's entry,
+  or a group entry ("Helpers", "The vector constants"), and keeps its own
+  tag; a helper with its own explanation gets its own heading.
+- A tag comes from what a source comment said; none is invented from the docs.
+  Its note stays under about 110 characters.
+- A source file starts with `// Name.cpp`, `//` and what the unit is for; a
+  header's comment goes above `#pragma once`. A comment far from what it
+  describes moves to it; one that covers a global and a function is split.
+- Codegen notes leave function bodies, nonmatching ones included. A short
+  "why" stays where the code looks wrong.
+- Comments keep game values (event and timer codes, transition types, `0x7fff`
+  for forever) and say sizes and keys in words ("at most 20 characters",
+  "Home and End"). Bit-position notes on bitfields go: the declaration order
+  holds the position. A comment may name the file that uses a member.
+- A unit doc has function-name `###` headings in retail order (a constructor
+  is `### Constructor`) and, as needed, `## Unit`, `## Data`, `## Header`,
+  `## Class`, `## Fields` and `## Functions` sections. One doc may cover a
+  header two units share (PHYSICSBODY.md). Entries keep dates but not session
+  or wave labels, and may point at a `targets.json` note or an existing
+  forms-tried section instead of copying it. A doc that said a function is
+  "marked `Not exact`" says it is tagged `//! nonmatching`.
 
 ## Where the evidence goes
 
