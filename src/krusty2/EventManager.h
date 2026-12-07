@@ -1,3 +1,8 @@
+// EventManager.h
+//
+// The event manager: it loads an event, decides when the race is over, ranks
+// the racers and keeps their results through a series, plays the podium
+// scene and takes the game back to the menus.
 #pragma once
 
 #include "GameObject.h"
@@ -9,88 +14,82 @@ class TextQueueOverlay;
 struct TrackGameViewOwner;
 class BikeRace;
 
-// 0x50-byte entry; EventManager keeps 11 at +0x50.
 class Camera;
 
-// 8-byte record sorted with 0x0045e930.
+// A racer and its race time, sorted with CompareRankings.
 struct RacerTimeRank {
     KrustyBike* racer;
     float value;
 };
 
-// 8-byte record sorted with TrackOverlay's 0x005199f0 (higher value first).
+// A racer and its score, sorted with CompareScoresDescending (higher score
+// first).
 struct RacerScoreRank {
     float value;
     KrustyBike* racer;
 };
-int CompareScoresDescending(const void* a, const void* b); // cdecl 0x005199f0
+int CompareScoresDescending(const void* a, const void* b); // TrackOverlay.cpp
 
-// 16-byte record sorted with 0x0045d3d0.
+// A racer's place in the series standings, sorted with CompareStandings.
 struct RacerStanding {
-    int points;                                    // the result's points (EventManager.cpp)
+    int points;                                    // the racer's championship points
     float field_0x04;
     float field_0x08;
-    KrustyBike* racer;                      // its +0x5e0 name breaks ties
+    KrustyBike* racer;                      // the rider's name breaks the last tie
 };
 
-// cdecl 0x0045d3d0: qsort order for standings (more points first, then
-// lower +0x04 and +0x08, then the racer's name).
+// qsort order for the standings: more points first, then the lower
+// field_0x04 and field_0x08, then the rider's name.
 int CompareStandings(const void* a, const void* b);
 
-// cdecl 0x0045e930: qsort order for rankings (higher value first, then
-// higher +0x7a0, +0x790 and +0x744->+0x0c).
+// qsort order for the race rankings: the shorter time first, then more laps,
+// more gates passed and the shorter distance to the next gate.
 int CompareRankings(const void* a, const void* b);
 
-// cdecl 0x0045cb20: progress callback that 0x0045cb70 and 0x0045cdc0 pass
-// by address.
+// The load progress callback LoadEvent gives the race-mode object.
 void LoadProgressCallback(int* step);
 
-// cdecl 0x0045fbb0: qsort order for unsigned values.
+// qsort order for unsigned values.
 int CompareUnsigned(const void* a, const void* b);
 
-// RTTI classes Character : virtual GameObject and D3DIMSoultreeCharacter :
-// Character, shared with the physics tree. 0x0045d480 constructs up to three
-// (0x240 bytes, constructor 0x004455b0) into EventManager+0x424; slot 10
-// calls their primary slot 7 (0x004a70c0, adds its time to +0x10).
+// The podium characters.
 #include "D3DIMSoultreeCharacter.h"
 
-// cdecl 0x004aef40: deletes TrackGame's NetworkInterface (+0x08), sets +0x18
-// to 1 and clears +0x3424, +0x2da5 and +0x2d98. EventManager slot 10 calls
-// it once when +0x3c is set.
+// NetProcs.cpp: deletes the network interface and goes back to one player
+// with no network racers. Tick calls it once endNetworkGamePending is set.
 void EndNetworkGame();
 
+// One racer's results; EventManager keeps one per racer.
 struct RacerResult {
-    RacerResult();                           // 0x0045c830 (resets through 0x0045c840)
-    void Reset();                  // reset
+    RacerResult();                           // calls Reset
+    void Reset();                  // an empty entry in position 1
 
-    // Copies the racer's id, name and the fields noted below
-    // (dword moves; int/float types are from other readers). With racer
-    // +0x4a0 set it clears them instead and sets position 99.
+    // Copies the racer's id, name and results. A racer out of the race gets
+    // position 99 and nothing else.
     void CopyFromRacer(KrustyBike* racer);
 
-    int playerId;                                  // network player id (racer +0x11bc)
-    int position;                                  // finishing position (99 when racer +0x4a0 is set)
-    float fastestLap;                              // racer +0x750 (ZoneReport "FastestLap"); TrackRecord.cpp 0x0051f3c0 loads it as a float
-    int largestStuntPoints;                        // racer +0x788 (ZoneReport "LargestSingleStuntPoints")
-    float totalTrickTime;                     // racer +0x758 totalTrickTime (copied, never converted)
-    float totalRunningTime;                        // racer +0x754 (ZoneReport "TotalrunningTime")
-    float bestTagRun;                              // racer +0x760 bestTagRun
-    float totalTagRun;                             // racer +0x764 totalTagRun
-    int finished;                                  // racer +0x7a4 (1 when TrackGame+0x2d74 is 0 or 4)
-    int outOfRace;                            // racer +0x4a0
+    int playerId;                                  // the racer's network player id
+    int position;                                  // finishing position (99 when out of the race)
+    float fastestLap;                              // ZoneReport's "FastestLap"; TrackRecord.cpp reads it as a float
+    int largestStuntPoints;                        // ZoneReport's "LargestSingleStuntPoints"
+    float totalTrickTime;
+    float totalRunningTime;                        // ZoneReport's "TotalrunningTime"
+    float bestTagRun;
+    float totalTagRun;
+    int finished;                                  // the racer has finished; always 1 in stunt and tag events
+    int outOfRace;
     int points;                                    // championship points (AddChampionshipPoints)
-    float score;                                   // racer +0x768 (score)
-    unsigned char aiIndex;                    // racer +0x11c0; counted in TrackGame+0x3424 (else Game+0x18)
+    float score;
+    unsigned char aiIndex;                    // the racer's loaderKind; RemovePlayer counts a nonzero one as a network AI racer
     unsigned char field_0x31[0x34 - 0x31];
-    float repairDamage;                       // racer +0x7ac; PayOutRace 0x004d8c40 charges it x 500 as repairs
-    float injuryDamage;                       // racer +0x7b0; charged x 250 as medical costs
-    float stuntEarnings;                      // racer +0x7b4; paid x 400 as stunt winnings
-    char name[16];                                 // racer name (racer +0x5e0)
+    float repairDamage;                       // PayOutRace charges it times 500 as repairs
+    float injuryDamage;                       // charged times 250 as medical costs
+    float stuntEarnings;                      // paid times 400 as stunt winnings
+    char name[16];                                 // the rider's name, at most 15 characters
 };
 
-// One 0xcc-byte record per AI racer, kept through a
-// series (mode 2) and reused while EventManager+0x48 is set. BikeRace::
-// CreateRacers reads and fills them; eleven fill the object to 0xd08.
+// One record per AI racer, kept through a tournament series and reused while
+// racesRun is nonzero. BikeRace::CreateRacers reads and fills them.
 struct EventAiRacerRecord {
     char riderTexture[0x40];                  // rider texture name
     char bikeTexture[0x40];                   // bike texture name
@@ -100,31 +99,28 @@ struct EventAiRacerRecord {
     float skill;                              // skill
 };
 
-// RTTI: EventManager : GameObject (vtable 0x0055259c; 0xd08 bytes, the size
-// TrackGame slot 4 allocates). Its constructor 0x0045c9e0 writes the vtable.
-// Only the members TrackGame and KrustyBikeCamera call are declared.
+// Runs an event: loads it, watches for the end of the race, ranks the racers
+// and keeps their results through a series, waits for the network players,
+// plays the podium scene and goes back to the menus. TrackGame owns it.
 class EventManager : public GameObject {
 public:
     explicit EventManager(int flags);
-    virtual ~EventManager();                       // 0x0045cae0 (deleting wrapper 0x0045cac0)
+    virtual ~EventManager();
     virtual GameObject* SetRenderContext(void* context);
     virtual int Tick(float frameTime);                     // per-frame update
-    // While UI interaction is blocked (TrackGame+0x3430), control 1,
-    // 0x1c or 0x39 (keyboard) or any joystick press resumes it.
+    // While the podium blocks the UI, Escape, Return or Space on the keyboard
+    // or any joystick button ends it.
     virtual int OnControlRelease(ControlEvent* event, InputButtonState* entry);
     virtual int OnControlPress(ControlEvent* event, InputButtonState* entry);
-    // Network messages. NetworkInterface 0x004aced0 (through Game
-    // slot 17) passes a NetMessage's +0x00, data (+0x14), +0x04, +0x08 and
-    // +0x0c, which 0x004aacc0 stores from its `from`, `to` and `flags`.
+    // Network messages: the type, data, sender, receiver and flags of each
+    // message the network interface dispatches through the game.
     virtual int OnNetworkMessage(int type, void* data, int from, int to, int flags);
 
-    // The first race-mode object of TrackGame+0x558..+0x568 present, its
-    // +0x34 view and its +0x6c target.
+    // The first race-mode object present, its race view and its text queue.
     TrackGameViewOwner* FindRaceMode();
     BikeRace* FindRaceView();
     TextQueueOverlay* FindTextQueue();
-    // Enable() on all three; LoadingDlg's timer (0x00451020)
-    // calls it as it ends the loading dialog.
+    // Enables all three; the loading dialog calls it as it closes.
     void EnableRaceObjects();
     int HasRaceMode();                   // whether any mode is present
     void ResetEntries();                  // resets the entries
@@ -136,9 +132,9 @@ public:
     // once it has run its course clears it and moves to the results.
     void EndRace();
     void CloseRace(int mode);
-    // Creates the camera (+0x3d4) and up to three characters
-    // (+0x424) from "%s\\Winner.mcf" with "Podium3/4/5_%02d" motions (also
-    // "CrowdLoop.wav"); nonzero when slot 10 should run that scene.
+    // Creates the podium camera and up to three characters from
+    // "%s\\Winner.mcf" with "Podium3/4/5_%02d" motions (and "CrowdLoop.wav");
+    // nonzero when Tick should run that scene.
     int CreatePodiumScene();
     void LeaveRaceForMenu(int menu);
     void RankRacers();
@@ -149,36 +145,36 @@ public:
     // Removes every Vegetation in the rectangle from the
     // collision quadtree (up to 1000).
     void RemoveVegetationInRect(float x0, float z0, float x1, float z1);
-    // Disable() (GameObject slot 4) on every CollisionObject in
-    // the rectangle of the collision quadtree.
+    // Disables every CollisionObject in the rectangle of the collision
+    // quadtree.
     void DisableCollisionObjectsInRect(float x0, float z0, float x1, float z1);
 
-    // Passed to NetworkInterface 0x004ac8d0 (+0x7c, +0x80). Its keep-alive
-    // thread 0x004af6a0 drops a player not heard from for +0x7c seconds and
-    // Sleeps +0x80 * 1000 ms between keep-alive (0x4b) sends.
-    float keepAliveTimeout;                        // "KeepAliveTimeout" (slot 8), default 20
+    // Passed to NetworkInterface's StartKeepAlive. Its keep-alive thread drops
+    // a player not heard from for keepAliveTimeout seconds and sends a
+    // keep-alive (message 0x4b) every keepAliveInterval seconds.
+    float keepAliveTimeout;                        // the "KeepAliveTimeout" registry value, 20 by default
     float keepAliveInterval;                       // 1.0
-    int waitingForRacers;                          // 0x0045e550 runs each frame (set once the keep-alive starts)
+    int waitingForRacers;                          // WaitForRemoteRacers runs each frame (set once the keep-alive starts)
     int keepAliveStarted;                          // NetworkInterface StartKeepAlive was called
-    int endNetworkGamePending;                     // slot 10 calls EndNetworkGame once
-    int anyRacerFinished;                          // a racer has +0x7a4 set (0x0045eef0)
-    int allRacersFinished;                         // every racer has +0x7a4 or +0x4a0 set (0x0045eef0)
-    unsigned char racesRun;                        // RankRacers counts mode-2 races; dialogs show it as "%d/%d"
-    int resultCount;                               // entries filled by 0x0045e9d0
+    int endNetworkGamePending;                     // Tick calls EndNetworkGame once
+    int anyRacerFinished;                          // a racer has finished (CheckRaceOver)
+    int allRacersFinished;                         // every racer has finished or is out of the race
+    unsigned char racesRun;                        // RankRacers counts tournament races; dialogs show it as "%d/%d"
+    int resultCount;                               // entries filled by RankRacers
     RacerResult results[11];                 // one per racer, copied by RankRacers
-    float endTimer;                                // seconds since a racer finished (0x0045eef0); the "End Timer" debug row (TrackOverlay.cpp)
-    Vector3 podiumPosition;                        // where 0x0045d480 places the podium; characters stand at offsets from it
-    ArcadeObject* podiumObject;                     // the podium (0x0045d480)
-    Camera* podiumCamera;                           // a PCCamera (0x0045d480; constructor 0x004bed80)
-    Vector3 podiumFocus;                           // podiumPosition + (0, 6, 0), or + (0, 6, -6) in the other layout; 0x0045d480 and slot 10 aim podiumCamera (slot 29) at it
-    Vector3 podiumCameraPosition;                           // podium camera position (0x0045d480)
+    float endTimer;                                // seconds since a racer finished; the "End Timer" debug row (TrackOverlay.cpp)
+    Vector3 podiumPosition;                        // where CreatePodiumScene places the podium; characters stand at offsets from it
+    ArcadeObject* podiumObject;                     // the podium
+    Camera* podiumCamera;                           // a PCCamera
+    Vector3 podiumFocus;                           // podiumPosition + (0, 6, 0), or + (0, 6, -6) in the other layout; the podium camera looks at it
+    Vector3 podiumCameraPosition;                           // where the podium camera is
     Vector3 podiumCameraTarget;                           // its look target
     unsigned char field_0x3fc[0x414 - 0x3fc];
     Vector3 podiumPanSpeed;                           // pan speed (per 7 seconds)
-    int podiumCharacterCount;                      // min(+0x4c, 3) (0x0045d480)
+    int podiumCharacterCount;                      // resultCount, at most 3
     D3DIMSoultreeCharacter* podiumCharacters[3];
     Motion* podiumMotions[3];                      // "Podium3/4/5_%02d", one per character
     int field_0x43c;
-    int resumeArmed;                               // armed by slot 23, consumed by slot 22
+    int resumeArmed;                               // armed by OnControlPress, consumed by OnControlRelease
     EventAiRacerRecord aiRacers[11];              // one per racer slot, as results
 };

@@ -15,6 +15,10 @@ scene reads the last two; the next TU starts at `0x0045ff80`). The eight
 `$E` bodies are exact.
 
 TrackGame keeps it at +0x570 (it was the placeholder `TrackGameList`).
+The `//!` tags in the source point at the entries under
+[Functions](#functions).
+
+## Fields
 
 Member names follow their only writers and readers: `waitingForRacers`
 (+0x34, set after `StartKeepAlive`, drives `WaitForRemoteRacers`),
@@ -24,11 +28,16 @@ Member names follow their only writers and readers: `waitingForRacers`
 consumes it). `RankRacers` names the result block: `racesRun` (+0x48, a
 byte it increments in mode 2; the dialogs show it as "%d/%d" against the
 series length), `resultCount` (+0x4c) and `results` (+0x50, the 11 entries it
-fills). +0x3c0 keeps its placeholder name because TrackOverlay.cpp (render
-lane) reads it. In each `results` entry (`RacerResult`), `CopyFromRacer`
+fills). +0x3c0 is `endTimer`, the "End Timer" row of TrackOverlay.cpp's
+debug overlay. In each `results` entry (`RacerResult`), `CopyFromRacer`
 names `playerId` (+0x00, racer +0x11bc), `position` (+0x04, 99 for a racer
 with +0x4a0 set), `finished` (+0x20, racer +0x7a4) and `name` (+0x40, racer
-+0x5e0); `points` (+0x28) is what `AddChampionshipPoints` adds to.
++0x5e0); `points` (+0x28) is what `AddChampionshipPoints` adds to. The copy
+moves every field as a dword, so the int and float types of the others come
+from other readers (`fastestLap`'s under Status below); `totalTrickTime` is
+copied and never converted. `aiIndex` (+0x30, racer +0x11c0) is nonzero for
+an AI racer: `RemovePlayer` counts such an entry in TrackGame+0x3424 rather
+than Game+0x18.
 
 ## Status
 
@@ -58,16 +67,8 @@ Exact (32 calibration cases):
   `blocked && !pending` early return between the two main branches; the
   source keeps it because the branch layout depends on it;
 - `0x0045f180`: awards points from a table by position;
-- slot 24, the network messages (`type`, `data`, `from`, `to`, `flags`: the
-  NetMessage fields NetworkInterface 0x004aced0 passes): type 5
-  (`DPSYS_DESTROYPLAYERORGROUP`, whose `dpId` is at +0x08) and 0x89 mark a
-  player done (and in mode 2 without a race-mode object
-  call `0x0045fbd0`); 0x86 copies a remote racer's state into the view's
-  racer array; 0xcc shows "<name> <text>" (string 0x13d7) and drops the
-  player; 0x8e, from the local player id, shows string 0x13d1 or resets the
-  entries. The buffers are function-scope (0x8e reuses the 260-byte one
-  with a 128-byte limit), and the best-lap update compares through two
-  float locals (`fld; fld; fcompp`);
+- slot 24, the network messages: see
+  [OnNetworkMessage](#onnetworkmessage);
 - `0x0045cb70`: resets the event, loads the track's "env" and "scn" data
   and creates the race object for mode 0 (`BaseQuarryEvent`, retail
   `__LINE__` 252) or 2 (`NationalRace`, line 270). It clears three character
@@ -75,12 +76,8 @@ Exact (32 calibration cases):
   returns whether a race-mode object exists;
 - `0x0045f9a0`: sends the local racer's state and each AI racer's (type
   0x86, 0x24 bytes), then starts the network wait;
-- `0x0045eef0`: the per-frame race-end check. It always finishes after 315
-  seconds (a float global at `0x0059af54` that advances while no GUI item is
-  open); otherwise it finishes by mode: the event object's +0x70 against
-  TrackGame+0x2eb0 (modes 0 and 4), all network racers done or a 30/120
-  second grace (1, 2, 3, 5 online), or the local racer's finish (offline).
-  The online branch's own finish calls are tail-merged with the shared ones;
+- `0x0045eef0`: the per-frame race-end check; see
+  [CheckRaceOver](#checkraceover);
 - `0x0045cdc0`: ends the race. With 1 it only calls slot 4 on the race
   objects and racers. Otherwise it saves the replay as
   `Record\<scene>_<racer>_<yyyyMMdd>_<HHmm>.vcr`, keeping only file-name
@@ -88,18 +85,15 @@ Exact (32 calibration cases):
   saves the `.gho` ghost through the view's `0x00524d00`. Then it releases
   the first race-mode object. The racers' slot 4 goes through their virtual
   GameObject base (vbptr at +0x04, matching KrustyBike's RTTI);
-- `0x0045e9d0`: ranks the racers into positions (+0x784), by +0x754 with
-  `0x0045e930` in modes 1, 2, 3 and 5 online, else by +0x768 or +0x764
-  with TrackOverlay's float comparator `0x005199f0`. It copies them into
-  the entries and awards points (`0x0045f180`). In mode 2 it also qsorts
-  the standings (`0x0045d3d0`) and stores each racer's place in its
-  player's entry. The block-scoped arrays share one frame slot. The `== 2`
-  test is a one-case switch (`sub eax, 2; jne`);
+- `0x0045e9d0`: ranks the racers; see [RankRacers](#rankracers);
 - `0x0045fbd0`: removes a player, moving the last entry (and, with a
   race-mode object, TrackGame's last 0xf8-byte record) into its place, then
   qsorts the entries with the unsigned comparator `0x0045fbb0`;
-- the cdecl comparators `0x0045e930` (standings) and `0x0045d3d0` (racer
-  names, through the inline `strcmp` intrinsic);
+- the cdecl comparators CompareRankings `0x0045e930` (race times: the
+  shorter time first, then more laps, more gates passed and the shorter
+  distance to the next gate) and CompareStandings `0x0045d3d0` (points, two
+  tie-break values and the racer names, through the inline `strcmp`
+  intrinsic);
 - `0x0045fce0` and `0x0045fdc0` (both called by the podium scene with a
   rectangle, `0x0045fce0` also by `0x00418d5e` through TrackGame+0x570):
   they query the collision quadtree (`0x0068aba4`). The first
@@ -108,8 +102,10 @@ Exact (32 calibration cases):
   array (`__chkstk`) and removes them after the query; the second calls
   GameObject slot 4 on the GraphicsTest base (+0xc) of each
   `CollisionObject`. They use the krusty2 `QuadTree`, `QuadTreeObject` and
-  `CollisionObject` (reached through ArcadeObject.h); only `Vegetation` is a
-  local class, because Vegetation.h derives it from EcoSystem's quadtree view;
+  `CollisionObject` (reached through ArcadeObject.h's Wrecker.h) and
+  Vegetation.h's `Vegetation` (RTTI `Vegetation : QuadTreeObject`, vtable
+  `0x005524f8`), whose `ComputeQuadTreeCode` override (`0x00456720`, ret 4)
+  gives the object's quadtree code;
 - `RacerResult`'s constructor `0x0045c830`, reset `0x0045c840`
   (position 1, empty name from the shared `""` literal `0x00577738`) and
   racer copy `0x0045c8b0` (id, name truncated to 15 characters, the fields
@@ -133,48 +129,6 @@ That is inference from their use (slots 4 and 5, the +0x25 flag bits), and
 it fits KrustyBike's primary base chain for the views. Their classes are not
 established; `src/krusty2/RaceView.h` declares them.
 
-The podium scene (exact since 2026-12-07):
-- `0x0045d480` (4247 bytes): the podium scene. It calls `0x0045cdc0(1)`,
-  creates a `PCCamera` (constructor `0x004bed80`) at +0x3d4 and, for places
-  1 to min(+0x4c, 3), a `D3DIMSoultreeCharacter` (0x240 bytes, constructor
-  `0x004455b0`) at +0x424 from "%s\Winner.mcf" (or "Winnerd.mcf") with a
-  "Podium3/4/5_%02d" motion kept at +0x430; it also uses "CrowdLoop.wav"
-  and clears the podium area with `0x0045fce0` / `0x0045fdc0`. A nonzero
-  result makes `0x0045e600` block UI interaction for slot 10. It sits in
-  EventManager.cpp in retail order and is exact (4247 bytes, a calibration
-  case): PodiumLength holds x*x in a double, which gives retail's spilled
-  z square (see [CreatePodiumScene: forms](#createpodiumscene-forms)).
-  The game build linked an older copy (4139 bytes) from
-  `src/bringup/Group1_PodiumScene.cpp`, now removed. Retail's buffers are a 0x80-byte name, a 0x104-byte path, a
-  0x184-byte message and a separate 0x80-byte buffer for the CrowdLoop
-  error. `EventManager.h` now gives
-  the podium characters' slot 11 and motion calls, +0x3d0 as the podium
-  `ArcadeObject` and +0x3f0 as the camera's look target. The podium calls
-  `Terrain::QueryGround`, `SoultreeObject`, `ArcadeObject`,
-  `D3DIMSoultreeObject` and `Sound` directly; the bring-up forwarders
-  (`Group1_PodiumViews.cpp`) are retired. The race mode it reads is the
-  `BaseQuarryEvent` (eventScene, raceView, lightManager, texture groups),
-  the podium position, direction, environment and crowd sound group are
-  `Scene` members, the race is a `BikeRace` (raceTerrain, startGate) and
-  its racers `KrustyBike`s (finishPosition, riderCharacter); the local
-  podium views are gone and the object is unchanged. EventManager.cpp includes
-  `<windows.h>` and `<imm.h>` for its date, time and IME calls, so its
-  `.drectve` names `uuid.lib`; its code bytes are unchanged.
-
-The cdecl progress callback `0x0045cb20` (67 bytes, exact) adds `*step` to
-the "ProgressBar" control of the page at KrustyUI+0x490, or resets the UI
-(`0x0049b530`) when called without a step. It reads the Game pointer at each
-use: holding the KrustyUI in a local swaps the two registers of its final
-add.
-
-`0x0045e710` (531 bytes, exact in `EventManager.cpp`) leaves the race for a
-menu: it restores the UI and 640x480x16 and shows a `TransDlg` ("Trans.dtm",
-retail line 1064). The tool tip option is stored through an inline setter;
-with a plain assignment every scratch register after it was one step off
-retail's (454 of 533 bytes). Its
-[functional build review](LEAVE_RACE_FOR_MENU.md#functional-build-review)
-records the full extent, constructor unwind proof and native comparisons.
-
 Slot 24's message layouts live in `EventManager.cpp`, and the GUI page and
 control classes in the near-miss sample. Declaring either in a shared
 header changed VC6's register choice in TrackGame slot 1 (an unrelated
@@ -191,9 +145,54 @@ constants are shared in `src/sdk/DirectPlayMessages.h`.
 The view's +0x38 and +0x3c are racers (`KrustyBike`, in
 `krusty2/KrustyBikeCore.h`); TrackGame's 0xf8-byte racer records start at +0x215c, after their count.
 
-## CreatePodiumScene: forms
+## Functions
 
-Closed 2026-12-07 (4198 -> 4247/4247). PodiumLength is bikerace.cpp's
+The functions with a `//!` tag, in retail order.
+
+### LoadProgressCallback
+
+The cdecl progress callback `0x0045cb20` (67 bytes, exact) adds `*step` to
+the "ProgressBar" control of the page at KrustyUI+0x490, or resets the UI
+(`0x0049b530`) when called without a step. LoadEvent passes it to the
+race-mode object's Create in both of its cases (`0x0045cca7` and
+`0x0045cd54`, the only references to it). It reads the Game pointer at each
+use: holding the KrustyUI in a local swaps the two registers of its final
+add.
+
+### CreatePodiumScene
+
+`0x0045d480` (4247 bytes, exact since 2026-12-07, a calibration case): the
+podium scene. It calls `0x0045cdc0(1)`, creates a `PCCamera` (constructor
+`0x004bed80`) at +0x3d4 and, for places 1 to min(+0x4c, 3), a
+`D3DIMSoultreeCharacter` (0x240 bytes, constructor `0x004455b0`) at +0x424
+from "%s\Winner.mcf" (or "Winnerd.mcf") with a "Podium3/4/5_%02d" motion kept
+at +0x430; it also uses "CrowdLoop.wav" and clears the podium area with
+`0x0045fce0` / `0x0045fdc0`. A nonzero result makes `0x0045e600` block UI
+interaction for slot 10. It sits in EventManager.cpp in retail order:
+PodiumLength holds x*x in a double, which gives retail's spilled z square
+(the forms below). The game build linked an older copy (4139 bytes) from
+`src/bringup/Group1_PodiumScene.cpp`, now removed. Retail's buffers are a
+0x80-byte name, a 0x104-byte path, a 0x184-byte message and a separate
+0x80-byte buffer for the CrowdLoop error. `EventManager.h` now gives the
+podium characters' slot 11 and motion calls, +0x3d0 as the podium
+`ArcadeObject` and +0x3f0 as the camera's look target. The podium calls
+`Terrain::QueryGround`, `SoultreeObject`, `ArcadeObject`,
+`D3DIMSoultreeObject` and `Sound` directly; the bring-up forwarders
+(`Group1_PodiumViews.cpp`) are retired. The race mode it reads is the
+`BaseQuarryEvent` (eventScene, raceView, lightManager, texture groups), the
+podium position, direction, environment and crowd sound group are `Scene`
+members, the race is a `BikeRace` (raceTerrain, startGate) and its racers
+`KrustyBike`s (finishPosition, riderCharacter); the local podium views are
+gone and the object is unchanged. EventManager.cpp includes `<windows.h>`
+and `<imm.h>` for its date, time and IME calls, so its `.drectve` names
+`uuid.lib`; its code bytes are unchanged.
+
+PodiumLength (tagged `//! codegen`) returns 1.0 for a unit vector without a
+square root. Retail squares x, y and z in that order, rounds z*z to a stack
+temporary and adds it to x*x + y*y (`0x0045dc05`, `0x0045dc99`); without the
+named squares and the partial sum VC6 keeps z*z on the x87 stack (4198).
+
+Forms. Closed 2026-12-07 (4198 -> 4247/4247). PodiumLength is bikerace.cpp's
 VectorLength (the three squares and the x + y partial sum named) with x*x
 in a double: `double xx = v.x * v.x; float yy = ...; float zz = ...;
 float xy = (float)(xx + yy); float squared = xy + zz;`. With every local a
@@ -260,3 +259,55 @@ function scope (3044) are no better. Earlier place-loop forms: ++place,
 place = place + 1, a while loop or the increment at the end of the body
 change nothing; reversed test operands 4165, place++ < count from 0 3666,
 place <= count 3256.
+
+### LeaveRaceForMenu
+
+`0x0045e710` (531 bytes, exact in `EventManager.cpp`) leaves the race for a
+menu: it restores the UI and 640x480x16 and shows a `TransDlg` ("Trans.dtm",
+retail line 1064). The tool tip option is stored through an inline setter,
+`EnableToolTips`, whose parameter is a named local, so the option read takes
+no turn in VC6's eax/ecx/edx rotation of expression temporaries. With a plain
+assignment the read lands in edx, and every scratch register after it was
+one step off retail's (454 of 533 bytes). Its
+[functional build review](LEAVE_RACE_FOR_MENU.md#functional-build-review)
+records the full extent, constructor unwind proof and native comparisons.
+
+### RankRacers
+
+`0x0045e9d0` ranks the racers into positions (+0x784), by +0x754 with
+`0x0045e930` in modes 1, 2, 3 and 5 online, else by +0x768 or +0x764
+with TrackOverlay's float comparator `0x005199f0`. It copies them into
+the entries and awards points (`0x0045f180`). In mode 2 it also qsorts
+the standings (`0x0045d3d0`) and stores each racer's place in its
+player's entry. The block-scoped arrays share one frame slot. The `== 2`
+test is a one-case switch (`sub eax, 2; jne`), and the source writes it as
+a `switch` with one case.
+
+### CheckRaceOver
+
+`0x0045eef0`, the per-frame race-end check. It always finishes after 315
+seconds (a float global at `0x0059af54` that advances while no GUI item is
+open); otherwise it finishes by mode: the event object's +0x70 against
+TrackGame+0x2eb0 (modes 0 and 4), all network racers done or a 30/120
+second grace (1, 2, 3, 5 online), or the local racer's finish (offline).
+The online branch ends the race with its own SendRacerResults and EndRace
+calls, which VC6 tail-merges with the shared pair after the switch. The tag
+branch compares the best run through two float locals, as OnNetworkMessage
+does. The frame time argument is unused: Game+0x2f0 is read instead.
+
+### OnNetworkMessage
+
+Slot 24, the network messages (`type`, `data`, `from`, `to`, `flags`: the
+NetMessage fields NetworkInterface 0x004aced0 passes): type 5
+(`DPSYS_DESTROYPLAYERORGROUP`, whose `dpId` is at +0x08) and 0x89 mark a
+player done (and in mode 2 without a race-mode object call `0x0045fbd0`);
+0x86 copies a remote racer's state into the view's racer array; 0xcc shows
+"<name> <text>" (string 0x13d7) and drops the player; 0x8e, from the local
+player id, shows string 0x13d1 or resets the entries. The buffers are
+function-scope (0x8e reuses the 260-byte one with a 128-byte limit), and the
+best-lap update compares through two float locals (`fld; fld; fcompp`).
+
+Retail quirk: for a racer whose 0x86 message says it has finished, the
+handler copies the running time and then stamps `finishTimeStamp` only if
+the racer has not finished, a test that is never true there. Retail keeps
+the test, and so does the source (the function is exact).

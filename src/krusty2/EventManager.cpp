@@ -1,3 +1,8 @@
+// EventManager.cpp
+//
+// The event manager (EventManager.h): loading an event, the end of the race,
+// the rankings and results, the network wait, the podium scene and the way
+// back to the menus.
 #include "BikeRaceCore.h"
 #include "GUIManager.h"
 #include "EventManager.h"
@@ -40,10 +45,8 @@
 #include "NetMessageType.h"
 #include "DIKeyCodes.h"
 
-// EventManager.cpp's per-file vector set (0x0059af28, 0x0059af38,
-// 0x0059af48 and 0x0059af18), initialised by 0x0045fe40..0x0045ff7b; the
-// podium scene 0x0045d480 reads the y and z axes. Not const: the podium
-// passes the y axis to D3DRMVectorRotate (LPD3DVECTOR).
+// The unit's vector constants; the podium scene uses the y and z axes. Not
+// const: the podium passes the y axis to D3DRMVectorRotate (LPD3DVECTOR).
 static Vector3 kVec3Zero = Vector3(0.0f, 0.0f, 0.0f);
 static Vector3 kVec3XAxis = Vector3(1.0f, 0.0f, 0.0f);
 static Vector3 kVec3YAxis = Vector3(0.0f, 1.0f, 0.0f);
@@ -56,26 +59,27 @@ static Vector3 kVec3ZAxis = Vector3(0.0f, 0.0f, 1.0f);
 // Characters kept in recording file names.
 #define FILE_NAME_CHARACTERS "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-()$#"
 
-// Network messages handled by slot 24 (the layout depends on the type).
-// For DPSYS_DESTROYPLAYERORGROUP the fields are DPMSG_DESTROYPLAYERORGROUP's
-// dwType, dwPlayerType and dpId. Name kept: one view over several DirectPlay
-// message types.
+// The network messages OnNetworkMessage reads a player from (the layout
+// depends on the type). For DPSYS_DESTROYPLAYERORGROUP the fields are
+// DPMSG_DESTROYPLAYERORGROUP's dwType, dwPlayerType and dpId.
 struct UnknownEventPlayerMessage {
     int header;                                    // type (DPMSG dwType for system messages)
     int player;                                    // player (types 0xcc and 0x8e)
     int dpId;                                      // DPSYS_DESTROYPLAYERORGROUP
 };
-struct RacerResultsMessage {                  // type 0x86
+// A racer's results as the network sends them (type 0x86); the fields copy
+// the racer's members of the same names.
+struct RacerResultsMessage {
     int header;                                    // type byte and sequence
     char racerIndex;                               // the sender's racer index
-    char finished;                                 // racer +0x7a4
-    float score;                                   // racer +0x768
-    float totalRunningTime;                        // racer +0x754
-    float fastestLap;                              // racer +0x750
-    int largestStuntPoints;                        // racer +0x788
-    float totalTrickTime;                          // racer +0x758
-    float bestTagRun;                              // racer bestTagRun
-    float totalTagRun;                             // racer totalTagRun
+    char finished;                                 // the racer's hasFinished
+    float score;
+    float totalRunningTime;
+    float fastestLap;
+    int largestStuntPoints;
+    float totalTrickTime;
+    float bestTagRun;
+    float totalTagRun;
 };
 
 RacerResult::RacerResult() {
@@ -103,9 +107,8 @@ void RacerResult::Reset() {
     stuntEarnings = 0;
 }
 
-// The racer's results. A racer with +0x4a0 set is listed in
-// position 99 with nothing else; in modes 0 and 4 every racer counts as
-// finished.
+// The racer's results. A racer out of the race is listed in position 99
+// with nothing else; in stunt and tag events every racer counts as finished.
 void RacerResult::CopyFromRacer(KrustyBike* racer) {
     playerId = racer->netId;
     int length = strlen(racer->riderName);
@@ -172,10 +175,9 @@ GameObject* EventManager::SetRenderContext(void* context) {
     return this;
 }
 
-// Adds *step to KrustyUI's "ProgressBar"; without a step it
-// calls KrustyUI 0x0049b530. The Game pointer is re-read at each use: a
-// KrustyUI local gives the same code but with the two registers of the
-// final add swapped.
+// Adds *step to the progress dialog's "ProgressBar"; without a step it
+// steps the bar through KrustyUI.
+//! codegen: the game pointer read again at each use -> EVENTMANAGER.md#loadprogresscallback
 void LoadProgressCallback(int* step) {
     if (step) {
         if (g_TrackGame->ui->progressDialog) {
@@ -189,12 +191,13 @@ void LoadProgressCallback(int* step) {
 }
 
 // Seconds the event has run with no input dialog open;
-// LoadEvent (0x0045cb70) clears it and CheckRaceOver ends the race at 315.
+// LoadEvent clears it and CheckRaceOver ends the race at 315.
 float g_EventTimeoutClock;
 
-// Resets the event, loads the track's environment and scene
-// and, for mode 0 (BaseQuarryEvent) or 2 (NationalRace), creates the race
-// object and adds it to the second root; 1 when a race-mode object exists.
+// Resets the event, loads the track's environment and scene and, for a
+// stunt event (BaseQuarryEvent) or a national (NationalRace), creates the
+// race object and adds it to the second root; 1 when a race-mode object
+// exists.
 int EventManager::LoadEvent() {
     char path[260];
     g_EventTimeoutClock = 0;
@@ -231,10 +234,11 @@ int EventManager::LoadEvent() {
     return FindRaceMode() != 0;
 }
 
-// Ends the race. With `mode` 1 (0x0045d480, before the podium
-// scene) it only calls slot 4 on the race objects and racers. Otherwise it saves the replay (Record\\<scene>_<racer>_
-// <date>_<time>.vcr, filtered to file-name characters) and, in mode 4, the
-// ghost (.gho), then releases the first race-mode object.
+// Ends the race. With `mode` 1 (CreatePodiumScene, before the podium scene)
+// it only disables the race objects and racers. Otherwise it saves the
+// replay (Record\\<scene>_<racer>_<date>_<time>.vcr, filtered to file-name
+// characters) and, in a ghost race, the ghost (.gho), then releases the
+// first race-mode object.
 void EventManager::CloseRace(int mode) {
     char date[32];
     char scene[64];
@@ -415,15 +419,8 @@ int CompareStandings(const void* a, const void* b) {
 extern "C" Vector3* __stdcall D3DRMVectorRotate(Vector3* result, Vector3* vector, Vector3* axis,
                                                 float theta);
 
-// |v|, exact for unit vectors: bikerace.cpp's VectorLength with x*x held in
-// a double. Retail squares x, y and z in that order, rounds z*z to a stack
-// temporary and adds it to x*x + y*y (0x0045dc05, 0x0045dc99). The double is
-// inferred from the bytes: of the 32 float/double typings of the five locals
-// only a double xx with float y, z squares and a float result matches (the
-// partial sum's type and cast are free). All float, VC6 keeps y*y live
-// across the x + y add (4264 bytes); without the named squares and partial
-// sum it keeps z*z on the x87 stack (4198). BikeRace::Create 0x00417ed0
-// gives the same code with this shape.
+// |v|, exactly 1 for a unit vector: bikerace.cpp's VectorLength.
+//! codegen: x*x held in a double -> EVENTMANAGER.md#createpodiumscene
 static inline float PodiumLength(const Vector3& v) {
     double xx = v.x * v.x;
     float yy = v.y * v.y;
@@ -460,8 +457,6 @@ static inline int PodiumIsLastRace(ProCircuit* circuit) {
     return circuit->raceIndex == last;
 }
 
-// Exact (4247 bytes; the z-square spill comes from
-// PodiumLength's shape, docs/EVENTMANAGER.md).
 // Builds the podium scene: the podium, a Winner.mcf character for each of
 // the first three places, the crowd loop and the camera.
 int EventManager::CreatePodiumScene() {
@@ -714,17 +709,15 @@ void EventManager::EndRace() {
     }
 }
 
-// The tool tip's on/off switch (ToolTip +0x5c).
+// Turns the tool tips on or off.
+//! codegen: an inline setter, for LeaveRaceForMenu's registers -> EVENTMANAGER.md#leaveraceformenu
 static inline void EnableToolTips(ToolTip* tip, int enabled) {
     tip->enabled = enabled;
 }
 
 // Leaves the race for `menu`: restores the UI, the window's
 // input context and 640x480x16, and shows the transition dialog.
-// The tool tip option goes through the inline setter: its parameter is a
-// named local, so the option read takes no turn in VC6's eax/ecx/edx rotation
-// of expression temporaries. Stored with a plain assignment the read lands in
-// edx and every later scratch register is one step off retail's.
+//! codegen: the tool tip option goes through EnableToolTips -> EVENTMANAGER.md#leaveraceformenu
 void EventManager::LeaveRaceForMenu(int menu) {
     if (!g_TrackGame->ui)
         return;
@@ -779,12 +772,13 @@ int CompareRankings(const void* a, const void* b) {
     return 1;
 }
 
-// Ranks the racers by mode, copies them into the entries and
-// awards points; in mode 2 it also orders the standings and copies each
+// Ranks the racers by event type, copies them into the entries and awards
+// points; in a tournament it also orders the standings and copies each
 // racer's place to its player's entry.
+//! codegen: the tournament test is a one-case switch -> EVENTMANAGER.md#rankracers
 void EventManager::RankRacers() {
     BikeRace* view = FindRaceView();
-    switch (g_TrackGame->mode.raceSettings.raceMode) { // a one-case switch: `sub eax, 2; jne`
+    switch (g_TrackGame->mode.raceSettings.raceMode) {
     case kRaceModeTournament:
         racesRun++;
     }
@@ -922,9 +916,10 @@ void EventManager::RankRacers() {
     }
 }
 
-// Decides when the race is over (the frame time argument is
-// unused; Game+0x2f0 is read instead). After 315 seconds without an open
-// menu item it always ends; otherwise by mode (TrackGame+0x2d74).
+// Decides when the race is over (the frame time argument is unused; the
+// game's frameTime is read instead). After 315 seconds without an open menu
+// item it always ends; otherwise by event type.
+//! codegen: the network branch's own finish calls, and the best run compared through locals -> EVENTMANAGER.md#checkraceover
 void EventManager::CheckRaceOver(float frameTime) {
     if (!g_TrackGame->ui->gui->FindInputDialog())
         g_EventTimeoutClock += g_TrackGame->frameTime;
@@ -957,7 +952,6 @@ void EventManager::CheckRaceOver(float frameTime) {
             }
             if (anyRacerFinished)
                 endTimer += g_TrackGame->frameTime;
-            // VC6 merges this call pair with the one after the switch.
             float limit = g_TrackGame->mode.raceSettings.shortTimeLimit ? 30.0f : 120.0f;
             if (allRacersFinished || limit < endTimer) {
                 SendRacerResults();
@@ -987,7 +981,7 @@ void EventManager::CheckRaceOver(float frameTime) {
             return;
         if (owner->followedRacer == owner->raceView->localRacer) {
             owner->followedRacer->totalTagRun += owner->followedRacer->tagRun;
-            // Compared through locals, kept as the best run.
+            // Keeps the longer run as the best.
             float best = owner->followedRacer->bestTagRun;
             float lap = owner->followedRacer->tagRun;
             owner->followedRacer->bestTagRun = best > lap ? owner->followedRacer->bestTagRun
@@ -1072,10 +1066,11 @@ int EventManager::OnControlPress(ControlEvent* event, InputButtonState* entry) {
     return 0;
 }
 
-// Network messages. DPSYS_DESTROYPLAYERORGROUP and 0x89 mark a
-// player done (and in mode 2 without a race-mode object remove it), 0x86
-// updates a remote racer, 0xcc reports a player leaving (NetProcs sends it
-// for a keep-alive timeout) and 0x8e the host ending the event.
+// Network messages. DPSYS_DESTROYPLAYERORGROUP and 0x89 mark a player done
+// (and in a tournament without a race-mode object remove it), 0x86 updates
+// a remote racer, 0xcc reports a player leaving (NetProcs sends it for a
+// keep-alive timeout) and 0x8e the host ending the event.
+//! retail-quirk: a finish test that is never true -> EVENTMANAGER.md#onnetworkmessage
 int EventManager::OnNetworkMessage(int type, void* data, int from, int to, int flags) {
     if (GameObject::OnNetworkMessage(type, data, from, to, flags))
         return 1;
@@ -1117,7 +1112,7 @@ int EventManager::OnNetworkMessage(int type, void* data, int from, int to, int f
                         view->racerSlots[i]->totalTagRun = update->totalTagRun;
                         if (view->racerSlots[i]->hasFinished) {
                             view->racerSlots[i]->totalRunningTime = update->totalRunningTime;
-                            // Always false here; retail still tests it.
+                            // Never true here.
                             if (!view->racerSlots[i]->hasFinished)
                                 view->racerSlots[i]->finishTimeStamp = ReadClock();
                         } else {
@@ -1133,7 +1128,7 @@ int EventManager::OnNetworkMessage(int type, void* data, int from, int to, int f
                 TrackGameViewOwner* owner = FindRaceMode();
                 if (owner->followedRacer == owner->raceView->localRacer) {
                     owner->followedRacer->totalTagRun += owner->followedRacer->tagRun;
-                    // Compared through locals, kept as the best run.
+                    // Keeps the longer run as the best.
                     float best = owner->followedRacer->bestTagRun;
                     float lap = owner->followedRacer->tagRun;
                     owner->followedRacer->bestTagRun = best > lap ? owner->followedRacer->bestTagRun
@@ -1261,11 +1256,8 @@ void EventManager::RemovePlayer(int player) {
         qsort(results, g_TrackGame->mode.racerCount - 1, sizeof(RacerResult), CompareUnsigned);
 }
 
-// The quadtree members 0x0045fce0 and 0x0045fdc0 use the krusty2 QuadTree,
-// QuadTreeObject and CollisionObject (through ArcadeObject.h's Wrecker.h).
-// RTTI: Vegetation : QuadTreeObject (vtable 0x005524f8, Vegetation.h); it
-// overrides ComputeQuadTreeCode (0x00456720, ret 4) with the object's
-// quadtree code.
+// Clearing the podium area: the vegetation and the collision objects in a
+// rectangle of the collision quadtree.
 
 void EventManager::RemoveVegetationInRect(float x0, float z0, float x1, float z1) {
     struct {
