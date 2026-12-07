@@ -5963,6 +5963,8 @@ Naming evidence that sat in source comments and that no row above records
 | CollisionShapeTests.h | CollisionBoxResult `fraction`, `point`, `normal` | 3 | The record of the last box test, behind the global pointer `0x00579058`. SegmentTouchesObject `0x00439820` starts fraction at 1.0 and point at 0; the mesh tests read the vector at +8 and turn it into world space (QueryHit::normal). |
 | CollisionShapeTests.h | CollisionSweepQuery `contactOffset`, `contactNormal`, `fraction` | 3 | HullVsHull `0x00436720` turns the first two into the other hull's frame as directions (each rotation row dotted with the vector). ConstraintContactCallback `0x0043b800` passes the record's +0, +0xc and +0x24 as ApplyContactImpulse's offset, normal and t (between the previous velocity and the velocity). |
 | PhysicsBody.h | `SyncActiveWithEnabled` | 3 | Slot 35 `0x004cc110` sets `active` from GameObject::isEnabled (bit 0 of +0x25) and ignores its argument (ret 4). Named from the body alone: no caller is known. |
+| Tire.h | `rollFriction`, `sideFriction`, `rollFrictionScale`, `sideFrictionScale` | 3 | Constructor arguments a3, a4, a8 and a9. ComputeFrictionForce (`0x00515b50`, CollisionPoint slot 1) takes rollFriction times rollFrictionScale in the cosine term of the tangent angle and sideFriction times sideFrictionScale in the sine term: the rolling and the sideways grip. |
+| Tire.h | UpdateShock `dt`, `pointsTouching`, `crashed`, `offset`, `velocity`, `axisB` | 3 | Its only caller, Vehicle.cpp `0x00529ad4`, passes +0x1e8, the byte +0x1d0, +0x444, +0xbc, &+0x64 and &+0xa0. pointsTouching and offset are not read. |
 
 ## TrackGame options named after their dialog controls (2026-12-07)
 

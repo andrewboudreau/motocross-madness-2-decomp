@@ -1,4 +1,7 @@
-// Tire.cpp -- Tire (CollisionObject + MovingPart + CollisionPoint), see Tire.h.
+// Tire.cpp
+//
+// The wheel (see Tire.h): its contact with the ground and with other objects,
+// its friction, its drive and roll, and the shock it hangs from.
 #include "Tire.h"
 #include "Terrain.h"
 #include "Suspension.h"
@@ -11,11 +14,9 @@
 
 #define TIRE_PI 3.14159265358979f
 
-// The four Math3D vector constants of this unit (.CRT$XCU 319-322, initialisers
-// 0x00515740..0x0051587b): 0x0068a3d0, 0x0068a3e0, 0x0068a3f0 and 0x0068a3c0.
-// The constructor, UpdateSuspensionProbe and CollisionPoint slot 1 read them.
-// CollisionVec3's (x, y, z) constructor is out of line, so the values go through
-// an inline helper; it gives the same initialiser code as Math3D.h's.
+// The file's four vector constants. The constructor, UpdateSuspensionProbe and
+// ComputeFrictionForce read them.
+//! codegen: the constants built without the out-of-line constructor -> TIRE.md#helpers
 static inline CollisionVec3 TireVec3(float x, float y, float z)
 {
     CollisionVec3 v;
@@ -29,14 +30,14 @@ static const CollisionVec3 kVec3XAxis = TireVec3(1.0f, 0.0f, 0.0f);
 static const CollisionVec3 kVec3YAxis = TireVec3(0.0f, 1.0f, 0.0f);
 static const CollisionVec3 kVec3ZAxis = TireVec3(0.0f, 0.0f, 1.0f);
 
-// Callback stored in CollisionObject::onHitCallback by slot 8 (0x00512e30).  self is the
-// tire's own CollisionObject (ownerObject = owner, the Tire), other is the object that was hit.
+// The hit callback SetRenderContext installs. self is the tire's own collision
+// object (its ownerObject is the Tire), other is the object that was hit.
 static void TireCollisionCallback(CollisionObject* self, CollisionObject* other)
 {
     Tire* tire = (Tire*)self->ownerObject;
     int tag = other->ownerType;
     if (tag == 0x64) {
-        // the other bike's owner (ownerType 100 is KrustyBike's tag); slot 51 (+0xcc)
+        // the other bike's owner (ownerType 100 is KrustyBike's tag)
         if (((Vehicle*)other->ownerObject)->IsSpawnProtected())
             return;
     } else if (tag == 0x65)
@@ -44,7 +45,8 @@ static void TireCollisionCallback(CollisionObject* self, CollisionObject* other)
     tire->HandleContact(1, tag, other);
 }
 
-// The only layout facts known about the other object's owner (tier 3): three Vec3 members.
+// The owner of the object hit, as HandleContact reads it: one velocity for each
+// kind of owner.
 struct TireContactOwner {
     char pad0[0x40];
     CollisionVec3 carPathVelocity;
@@ -54,13 +56,12 @@ struct TireContactOwner {
     CollisionVec3 characterVelocity;
 };
 
-// Records a contact vector taken from the other object's owner:
-// hasContactObjectVelocity and contactObjectVelocity.  The owner's tag picks the velocity
-// (0x64/0x68 physics body +0x64, 0x2711 CollisionCharacter +0x224, 0x69 car +0x40).
+// Records the velocity of the hit object's owner in contactObjectVelocity and
+// sets hasContactObjectVelocity. The owner's tag picks the velocity: 0x64 and
+// 0x68 a physics body's, 0x2711 a CollisionCharacter's, 0x69 a car's.
+//! codegen: a copy in each case -> TIRE.md#handlecontact
 void Tire::HandleContact(int unused, int tag, CollisionObject* other)
 {
-    // Each case copies its own vector (VC6 merges the three copies into one tail and keeps
-    // the source in edx); selecting a source pointer first gives a different register plan.
     switch (tag) {
     case 0x64:
     case 0x68:
@@ -82,11 +83,9 @@ void Tire::HandleContact(int unused, int tag, CollisionObject* other)
     hasContactObjectVelocity = 1;
 }
 
-// ---------------------------------------------------------------------------------------
-// Constructor 0x00512f10.  CollisionObject(1), MovingPart, then CollisionPoint whose constructor
-// is inlined here (it is only declared in CollisionPoint.h).  Same body as the one in
-// CollisionPoint.cpp but with this translation unit's zero/unit vector globals (tier 2:
-// the stores read 0x0068a3d0 / 0x0068a3f0, not the collision globals).
+// The CollisionPoint constructor, which CollisionPoint.h only declares: the body
+// of CollisionPoint.cpp's, with this file's vector constants.
+//! codegen: written here, with this file's constants -> TIRE.md#collisionpoint-constructor
 inline CollisionPoint::CollisionPoint(float force, int owner)
 {
     normalForce = force;
@@ -172,32 +171,32 @@ Tire::Tire(void* name, int root, float rollFriction_, float sideFriction_, int f
     normalLeverCross = kVec3Zero;
 }
 
-// Inline form of the dot product (the out-of-line dot is TireDot).
+// The dot product, inline.
+//! codegen: TireDot written inline -> TIRE.md#helpers
 static inline float TireDotInline(const CollisionVec3& a, const CollisionVec3& b)
 {
     return a.z * b.z + (a.x * b.x + a.y * b.y);
 }
 
-// 0x0040ae30 (cdecl, out of line): dot product of two vectors, result in st(0).
+// The dot product, out of line.
 float TireDot(const CollisionVec3* a, const CollisionVec3* b);
 
-// Record behind CollisionPoint::surfaceOwner (offset 0xa4 -> per-surface-kind tables).
+// The surface tables behind CollisionPoint::surfaceOwner: a grip scale and a
+// second scale for each surface kind.
 struct TireSurfaceTables {
     char pad[0x3a0];
     float gripScale[16];
     float secondScale[16];
 };
 
-// Bounds record behind CollisionObject::contactRecord: scale at +0, box pointer at +4 (min[3], max[3]),
-// and +8 a normal.
+// The two end points TireBoundsRef::box points at.
 struct TireBox {
     float min[3];
     float max[3];
 };
 
-// v * s with all three products computed before the result is stored: retail
-// stores the x component before the z product is spilled (0x00515b50, 0x005135f0),
-// where the CollisionTypes.h operator* stores x and y after it.
+// v * s with all three products computed before the result is stored.
+//! codegen: the products before the stores -> TIRE.md#helpers
 static inline CollisionVec3 TireScaled(const CollisionVec3& v, float s)
 {
     float x = v.x * s;
@@ -210,7 +209,7 @@ static inline CollisionVec3 TireScaled(const CollisionVec3& v, float s)
     return r;
 }
 
-// Length from a squared length, as inlined in 0x005135f0 (1.0 is special-cased).
+// The length from a squared length (1.0 is special-cased).
 static inline float TireLengthFromSq(float lenSq)
 {
     if (lenSq == 1.0f)
@@ -218,8 +217,8 @@ static inline float TireLengthFromSq(float lenSq)
     return FastSqrt(lenSq);
 }
 
-// v / len through the out-of-line constructor; the reciprocal is taken from the
-// loaded length (`fld len; fdivr 1.0`).
+// v / len, through the out-of-line constructor.
+//! codegen: the reciprocal taken first -> TIRE.md#helpers
 static inline CollisionVec3 TireDivide(const CollisionVec3& v, float len)
 {
     float inv = 1.0f / len;
@@ -238,6 +237,7 @@ static inline CollisionVec3 TireProjectOnto(const CollisionVec3& v, const Collis
 }
 
 // a + b, again with the sums computed before the stores.
+//! codegen: the sums before the stores -> TIRE.md#helpers
 static inline CollisionVec3 TireSum(const CollisionVec3& a, const CollisionVec3& b)
 {
     float x = a.x + b.x;
@@ -250,8 +250,8 @@ static inline CollisionVec3 TireSum(const CollisionVec3& a, const CollisionVec3&
     return r;
 }
 
-// v * s through local copies of v.x and v.y: the copies are newer leaves, so VC6
-// loads each component first and multiplies by the held s (`fld mem; fmul st(1)`).
+// v * s through local copies of v.x and v.y.
+//! codegen: copies of x and y -> TIRE.md#helpers
 static inline CollisionVec3 TireScaleCopy(const CollisionVec3& v, float s)
 {
     CollisionVec3 r;
@@ -263,24 +263,23 @@ static inline CollisionVec3 TireScaleCopy(const CollisionVec3& v, float s)
     return r;
 }
 
-// a x b as a Math3D Vec3 temporary built by its constructor, each first product grouped
-// (UpdateContactPatch: retail's frame slots and copy schedule for both crosses).
+// a x b as a Math3D Vec3 built by its constructor, each first product grouped.
+//! codegen: a Vec3 temporary -> TIRE.md#helpers
 static inline Vec3 TireCrossCtor(const CollisionVec3& a, const CollisionVec3& b)
 {
     return Vec3((a.y * b.z) - a.z * b.y, (a.z * b.x) - a.x * b.z, (a.x * b.y) - a.y * b.x);
 }
 
-// ---------------------------------------------------------------------------------------
-// 0x00514550: Tire::UpdateSuspensionProbe (4258 bytes).  Everything here is tier 3.
+// What UpdateSuspensionProbe calls.
 
-// Out-of-line 0x00515600 (cdecl, hidden result): a x b.
+// a x b, out of line.
 CollisionVec3 TireCross(const CollisionVec3& a, const CollisionVec3& b);
-// d3drm.dll's D3DRMVectorRotate (import thunk 0x0053304c, stdcall: the callee pops its
-// arguments): rotates `vector` about `axis` by `theta`. The SDK types are LPD3DVECTOR;
-// CollisionVec3 has the same layout.
+// d3drm.dll's D3DRMVectorRotate (stdcall: the callee pops its arguments): rotates
+// `vector` about `axis` by `theta`. The SDK types are LPD3DVECTOR; CollisionVec3
+// has the same layout.
 extern "C" CollisionVec3* __stdcall D3DRMVectorRotate(CollisionVec3* result, const CollisionVec3* vector,
                                                      const CollisionVec3* axis, float theta);
-// 0x0042a510 / 0x0042a580 (cdecl): transform a point / a direction by a matrix.
+// Transform a point and a direction by a matrix, out of line.
 void TireTransformPoint(CollisionVec3* out, CollisionVec3 v, const CollisionMatrix4* m);
 void TireTransformDirection(CollisionVec3* out, const CollisionVec3* v, const CollisionMatrix4* m);
 void TireBuildFrame(CollisionMatrix4* out, const CollisionVec3* pos, const CollisionVec3* zAxis,
@@ -296,22 +295,24 @@ struct TireSurfaceRef {
     TireSurfaceTables* tables;
 };
 
+// The contact record of the last hit, as the probe reads it: the fraction along
+// the segment hit, a pointer to the segment's two end points, and the normal.
 struct TireBoundsRef {
     float scale;
     TireBox* box;
     CollisionVec3 normal;
 };
 
-// The ground query's surface flags byte (CollisionPoint::surfaceType), as the
-// unsigned byte retail writes and indexes the per-surface tables with.
+// The ground query's surface flags byte (CollisionPoint::surfaceType): the probe
+// writes it and indexes the per-surface tables with it.
+//! codegen: surfaceType as an unsigned byte -> TIRE.md#helpers
 static inline unsigned char* TireSurfaceByte(Tire* tire)
 {
     return (unsigned char*)&tire->CollisionPoint::surfaceType;
 }
 
-// Scales v to unit length in place (the zero vector when it has none). The
-// components are read into locals y, x, z and summed z^2 + (x^2 + y^2): retail
-// loads them in that order and squares them from the x87 stack.
+// Scales v to unit length in place (the zero vector when it has none).
+//! codegen: the components read y, x, z -> TIRE.md#helpers
 static inline void TireNormalizeInPlace(CollisionVec3& v)
 {
     float y = v.y, x = v.x, z = v.z;
@@ -333,7 +334,8 @@ static inline CollisionVec3 TireScaledCtor(const CollisionVec3& v, float s)
 }
 
 // Normalised copy of v: an all-zero v yields the fallback, a zero squared length the zero
-// vector. The copy is scaled in place and returned once, as retail keeps the result in it.
+// vector.
+//! codegen: the copy scaled in place -> TIRE.md#helpers
 static inline CollisionVec3 TireNormalizeOr(CollisionVec3 v, const CollisionVec3& fallback)
 {
     if (v.x == 0.0f && v.y == 0.0f && v.z == 0.0f) {
@@ -352,20 +354,22 @@ static inline CollisionVec3 TireNormalizeOr(CollisionVec3 v, const CollisionVec3
     return v;
 }
 
-// Componentwise equality, compared in y, x, z order like retail.
+// Componentwise equality.
+//! codegen: compared y, x, z -> TIRE.md#helpers
 static inline int TireSameVec(const CollisionVec3& a, const CollisionVec3& b)
 {
     return a.y == b.y && a.x == b.x && a.z == b.z;
 }
 
-// TireSameVec against the tire's surface normal; going through the tire pointer keeps the
-// member addressed directly off esi instead of through a reference register.
+// TireSameVec against the tire's surface normal.
+//! codegen: through the tire pointer -> TIRE.md#helpers
 static inline int TireNormalSame(Tire* tire, const CollisionVec3& n)
 {
     return tire->CollisionPoint::surfaceNormal.y == n.y && tire->CollisionPoint::surfaceNormal.x == n.x && tire->CollisionPoint::surfaceNormal.z == n.z;
 }
 
-// Negates v in place (each component times -1, as retail multiplies).
+// Negates v in place.
+//! codegen: times -1 -> TIRE.md#helpers
 static inline void TireNegateInPlace(CollisionVec3& v)
 {
     v.x = v.x * -1.0f;
@@ -373,10 +377,8 @@ static inline void TireNegateInPlace(CollisionVec3& v)
     v.z = v.z * -1.0f;
 }
 
-// CollisionCross with the first product of the y and z components parenthesised:
-// the extra node places each fsubp between the load and the store of the previous
-// component's integer copy, as retail does in ApplyDrive's moment and in the
-// suspension probe's crosses.
+// CollisionCross with the first product of the y and z components parenthesised.
+//! codegen: the y and z first products bracketed -> TIRE.md#helpers
 static inline CollisionVec3 TireCrossGrouped(const CollisionVec3& a, const CollisionVec3& b)
 {
     CollisionVec3 r;
@@ -386,8 +388,8 @@ static inline CollisionVec3 TireCrossGrouped(const CollisionVec3& a, const Colli
     return r;
 }
 
-// TireCrossGrouped with the x component's first product parenthesised too: retail loads
-// a's component first in both x products of the lateral axis (the plain form commutes them).
+// TireCrossGrouped with the x component's first product parenthesised too.
+//! codegen: every first product bracketed -> TIRE.md#helpers
 static inline CollisionVec3 TireCrossGroupedXY(const CollisionVec3& a, const CollisionVec3& b)
 {
     CollisionVec3 r;
@@ -397,16 +399,15 @@ static inline CollisionVec3 TireCrossGroupedXY(const CollisionVec3& a, const Col
     return r;
 }
 
-// z^2-first dot with the last product parenthesised: the extra node holds the integer
-// copy of the cross's z into the destination until after the first faddp, as retail does
-// for the probe's sign and length tests.
+// The dot product, z first, with the last product parenthesised.
+//! codegen: the last product bracketed -> TIRE.md#helpers
 static inline float TireDotGroupedLast(const CollisionVec3& a, const CollisionVec3& b)
 {
     return a.z * b.z + (a.x * b.x + (a.y * b.y));
 }
 
-// a + b with the z sum parenthesised: the extra node stores z before the y copy, as
-// retail does for the first probe position.
+// a + b with the z sum parenthesised.
+//! codegen: the z sum bracketed -> TIRE.md#helpers
 static inline CollisionVec3 TireSumGroupedZ(const CollisionVec3& a, const CollisionVec3& b)
 {
     CollisionVec3 r;
@@ -416,9 +417,8 @@ static inline CollisionVec3 TireSumGroupedZ(const CollisionVec3& a, const Collis
     return r;
 }
 
-// TireScaledCtor through local copies of v.y and v.z: the constructor's arguments are
-// evaluated z, y, x, and the copies make VC6 load z and y first and multiply by the held s
-// (`fld mem; fmul st(1)`), with x as `fmul mem`, as retail does for the refined probe.
+// TireScaledCtor through local copies of v.y and v.z.
+//! codegen: copies of y and z -> TIRE.md#helpers
 static inline CollisionVec3 TireScaledCtorCopyYZ(const CollisionVec3& v, float s)
 {
     float y = v.y;
@@ -434,14 +434,13 @@ Tire::~Tire()
         delete rotatingShock;
 }
 
-// Slot 8 (base GameObject::slot 8 stores its argument in renderContext and returns this).
-// Tier 3 semantics: sets up the collision shape as a half-circle polyline of 8 points in
-// the wheel's y/z plane, radius wheelRadius (0x274 is the tire radius: the ctor stores the
-// y extent of the wheel node there), running from angle pi/2 to 3*pi/2:
+// Sets up the collision shape: a half-circle polyline of 8 points in the wheel's
+// y/z plane, radius wheelRadius, from angle pi/2 to 3*pi/2:
 //   angle = i/7 * pi + pi/2,  point = (0, -cos(angle)*r, sin(angle)*r)
-// Each element is 24 bytes: a zero vector followed by the point.  The shape is installed
-// with CollisionObject 0x00432ab0 (type 2), the owner pointer (ownerObject) is this tire
-// and onHitCallback/onHitByCallback get the contact callback and no second callback.
+// Each element is a zero vector followed by the point. The shape is a static
+// mesh; its owner (ownerObject) is this tire, and the hit callback is
+// TireCollisionCallback with no second callback.
+//! codegen: the zero vector from a Vec3 temporary -> TIRE.md#setrendercontext
 GameObject* Tire::SetRenderContext(void* context)
 {
     struct TirePoint {
@@ -451,8 +450,6 @@ GameObject* Tire::SetRenderContext(void* context)
     TirePoint pts[8];
 
     Configure(context, 1, 1, 1);
-    // The zero vector is assigned from a Math3D Vec3 temporary: VC6 keeps its three
-    // components in registers across the loop with retail's allocation (x edi, y edx, z ebx).
     int i = 0;
     Vec3 zero;
     zero = Vec3(0.0f, 0.0f, 0.0f);
@@ -484,39 +481,17 @@ void Tire::ApplyRollAngle()
         MovingPart::node->RotateAbout(1.0f, 0.0f, 0.0f, rollAngle);
 }
 
-// Semantics are tier 3.  `this` is the complete Tire; the CollisionPoint
-// members are addressed through the subobject (+0xb8).
+// The contact patch for this step. `this` is the complete Tire; the
+// CollisionPoint members are addressed through the subobject.
 //   relativePosition = contact position - *center, rotationalVelocity = angularVelocity x relativePosition;
 //   normalLeverCross = (n (angularVelocity . n)) x relativePosition with n = the contact normal surfaceNormal.
-// When speed > 0.001, `velocity` is rejected from the normal into `tangent` (0x0043b190)
+// When speed > 0.001, `velocity` is rejected from the normal into `tangent`
 // and renormalised, tangentSpeed = tangent . velocity and the slip vector slipVector =
 // tangentSpeed * tangent + normalLeverCross; otherwise (or when that dot is <= 0.001, which
 // also zeroes tangentSpeed) slipVector = normalLeverCross.
 // frictionDirection is slipVector normalised, spinSpeed its length, and the outputs report
 // |frictionDirection . rollDirection| scaled by that length in slipSpeed plus its sign.
-// Near miss, 1630 of 1664 bytes (strict, full length). `tangent` is a local so VC6 homes
-// it (and the projection) in the dead `angularVelocity` argument slot like retail; `(-c) * x` keeps
-// retail's fchs-then-fmul where `-c * x` lets VC6 hoist c * x above the branch. The slip
-// vector is scaled through TireScaleCopy (retail's `fld mem; fmul st(1)`) and summed
-// and normalised through TireSum/TireScaled (retail's copy-store schedule). Session 16:
-// both crosses as Math3D Vec3 constructor temporaries (TireCrossCtor) and the projection
-// as a named local give retail's cross frame slots and the rollCos operand order
-// (1588 -> 1630); the rotationalVelocity cross needs every first product grouped, the lever
-// cross is insensitive to grouping. Left: retail forms the lever's `lea edi` and loads
-// its first component during the z product (VC6: after it), and the second TireDot push
-// comes before the y product instead of after it.
-// The d-path dot is written `ref.z * tangent.z + ref.x * tangent.x + ref.y * tangent.y`:
-// VC6 emits a three-term chain in reverse source order with each product's operands
-// swapped, which gives retail's `t.y * ref.y`, `t.x * ref.x`, `t.z * ref.z` (1584 -> 1588).
-// Before Session 16 (CollisionVec3 crosses), no gain from a products-first cross or
-// projection for the lever (1571), a named lever or projection local (1575), a pointer or
-// reference alias of the lever member (767), a TireScaleCopy that copies all three
-// components or none (1548..1555), the d-path dot through a helper with copied or swapped
-// x operands (1575..1582), a named scaled vector or the TireSum operands swapped, or any
-// parenthesisation of the six products of either cross (64 forms each through a local
-// helper; only the unparenthesised form kept 1588). With the Vec3 crosses, the 64
-// groupings, an unnamed or Vec3-view copy and a Vec3 projection stay at 1623..1630.
-// Session 20: moving any body statement by one to three lines keeps 1630 at best.
+//! nonmatching -> TIRE.md#updatecontactpatch
 void Tire::UpdateContactPatch(const CollisionVec3* center, CollisionVec3 angularVelocity, CollisionVec3 velocity,
                               float speed, float* outSpeed, int* outForward)
 {
@@ -627,8 +602,9 @@ static inline CollisionVec3 TireTimes(float s, const CollisionVec3& v)
     return r;
 }
 
-// In-place component sum through references: the rotating shock path of 0x00513c70
-// adds the attachment's offset to the contact's world position with it.
+// w += d, through references. UpdateShock's rotating-shock path adds the shock's
+// offset to the contact's world position with it.
+//! codegen: an in-place sum through references -> TIRE.md#updateshock
 static inline void TireAddIn(CollisionVec3& w, const CollisionVec3& d)
 {
     w.x += d.x;
@@ -636,24 +612,10 @@ static inline void TireAddIn(CollisionVec3& w, const CollisionVec3& d)
     w.z += d.z;
 }
 
-// 0x00513c70 (797 bytes, strict exact): runs the attached shock against the
-// contact. The inline (+0x2b0) and rotating (+0x2ac) shocks are solved with
-// the same follow-up, written out twice as retail keeps two copies; the solve's
-// load and active flag become the contact's penetration and inContact. The
-// outputs live in the dead `dt` and `velocity` argument slots, as in retail.
-// Each attachment clears shockExtending and inContact on its own failure path
-// (VC6 merges the two tails into retail's single block); with the clears
-// written once after the if/else chain VC6 has too few zero stores to keep
-// retail's zero register (ebx) across the solve call and compiles every null
-// test as `test` (96 of 805 bytes). The surface position is summed through
-// TireSum (sums into float locals, then stored), which stages z in the dead y
-// slot like retail (769 -> 793). The inline path adds the attachment offset
-// component-wise in the body (attachment x loaded first, as retail); the
-// rotating path adds it through TireAddIn, after which the contact's x loads
-// first like retail (793 -> 797). Written in the body (`+=`, `w = w + d`,
-// `w = d + w`, the hinge local, a reference or copy of stepDisplacement, a reference
-// to worldPosition) the attachment's x loads first; TireAddIn in the inline
-// path as well costs 8 differing lines.
+// Runs the attached shock against the contact. The inline and the rotating shock
+// get the same follow-up, written out for each; the solve's load and active
+// flag become the contact's penetration and inContact.
+//! codegen: the follow-up and the clears written out per shock -> TIRE.md#updateshock
 void Tire::UpdateShock(float dt, int pointsTouching, int crashed, const CollisionVec3* offset,
                        const CollisionVec3* velocity, const CollisionVec3* axisB)
 {
@@ -733,12 +695,7 @@ static inline void TireScale(CollisionVec3& v, float s)
     v.z *= s;
 }
 
-// exact. Retail keeps `boost` in the dead argument slot. With a
-// single `&&` condition boost has one IR store fewer than `minimum` and loses the
-// slot; the nested if (outer test on savedForwardY, inner test on the product, a
-// `boost = 1.0f` store in each else) gives boost four references like minimum,
-// the tie goes to the earlier last reference, and VC6 tail-merges the duplicate
-// stores, so only the frame moves.
+//! codegen: boost set in nested ifs -> TIRE.md#updatedriveshare
 void Tire::UpdateDriveShare(TireVehicle* vehicle)
 {
     if (!engine)
@@ -791,10 +748,8 @@ static inline CollisionVec3 TireNegate(const CollisionVec3& v)
     return r;
 }
 
-// Scales v by numerator / denominator for ApplyDrive.  The x product uses the
-// quotient expression and y and z multiply copies of their components by a named
-// quotient: VC6 then keeps the fresh quotient for x (`fld st(0); fmul mem`) and
-// loads y and z first (`fld mem; fmul st(1)`), as retail does.
+// Scales v by numerator / denominator for ApplyDrive.
+//! codegen: the quotient written out for x, named for y and z -> TIRE.md#applydrive
 static inline CollisionVec3 TireRatioTimes(float numerator, float denominator,
                                            const CollisionVec3& v)
 {
@@ -808,13 +763,7 @@ static inline CollisionVec3 TireRatioTimes(float numerator, float denominator,
     return r;
 }
 
-// 0x00514170 (strict exact): clamping as `*speed < amount` gives retail's `fcom`,
-// and scaling the cross product component-wise through a local copy of +0x1d8
-// gives its moment. TireRatioTimes gives the scaled push's x87 operand order.
-// The scaled push is a named local copied into `push` after `*speed -= amount`,
-// which schedules the push.y copy after the speed store (assigned straight to
-// `push` VC6 copies y right after its product), and TireCrossGrouped places the
-// cross product's fsubp/mov pairs.
+//! codegen: the clamp, the named scaled push and the moment's scale copy -> TIRE.md#applydrive
 void Tire::ApplyDrive(float share, float stepTime, int forward, float mass, float* speed,
                       CollisionVec3* torque, CollisionVec3* force)
 {
@@ -886,6 +835,7 @@ void Tire::UpdateRoll(float dt, float distanceScale, int locked, int driven, int
     }
 }
 
+//! nonmatching -> TIRE.md#updatesuspensionprobe
 void Tire::UpdateSuspensionProbe(Terrain* terrain, const CollisionVec3* position, float pitch,
                                  float sinRoll, float yaw, const CollisionVec3* forward,
                                  const CollisionVec3* up, TireNode* node)
@@ -985,8 +935,7 @@ void Tire::UpdateSuspensionProbe(Terrain* terrain, const CollisionVec3* position
     CollisionVec3 probeLateral = TireCrossGrouped(probeRoll, sideAxis);
     CollisionVec3 lateral2 = probeLateral;
     if (probeLateral.z * n2.z + (probeLateral.y * n2.y + (probeLateral.x * n2.x)) > 0.0f) {
-        // retail reads x from probeLateral and negates y and z in lateral2 (an in-place negate
-        // helper gives the same reads but computes the scaled x argument early)
+        // lateral2 = -lateral2; x is read from probeLateral, which holds the same value
         lateral2.x = probeLateral.x * -1.0f;
         lateral2.y = lateral2.y * -1.0f;
         lateral2.z = lateral2.z * -1.0f;
@@ -997,10 +946,7 @@ void Tire::UpdateSuspensionProbe(Terrain* terrain, const CollisionVec3* position
     pt = rimPoint;
     CollisionVec3 n3;
     terrain->QueryGround(reinterpret_cast<Vec3*>(&pt), reinterpret_cast<Vec3*>(&n3), 0, &kind);
-    // delta is assigned inside the score expression: retail keeps it with `fst` and the
-    // score on the x87 stack for the penetration store.  The score is a statement before the
-    // test, which compares it with `fcom` as retail does (assigned inside the test, VC6
-    // copies it with `fld st(0)` and compares with `fcomp`).
+    // the depth along the normal at the refined probe; delta is kept for the n2 case
     float delta;
     float score = (delta = pt.y - rimPoint.y) * n3.y;
     if (score > this->CollisionPoint::penetration) {
@@ -1028,9 +974,9 @@ void Tire::UpdateSuspensionProbe(Terrain* terrain, const CollisionVec3* position
     }
 
     CollisionMatrix4 frame;
-    CollisionVec3 rolled;   // function scope: retail gives it its own slot (frame 0xc0)
+    CollisionVec3 rolled;
     TireBuildFrame(&frame, &origin, &wheelForwardAxis, &lateral, 1, 1);
-    SetTransform((const Matrix4*)&frame);   // CollisionObject 0x00435830
+    SetTransform((const Matrix4*)&frame);
     QueryCollisions();
 
     if (CollisionObject::hasContact) {
@@ -1084,8 +1030,9 @@ void Tire::UpdateAttachment()
     }
 }
 
-// Normalised copy of v (returned unchanged when |v|^2 is exactly 1); retail's y-axis path
-// (inline dot, out-of-line constructor).
+// Normalised copy of v (returned unchanged when |v|^2 is exactly 1), for
+// TireBuildFrame's y axis.
+//! codegen: the inline dot and the out-of-line constructor -> TIRE.md#tirebuildframe
 static inline CollisionVec3 TireNormalizeY(const CollisionVec3& v)
 {
     float lenSq = TireDotInline(v, v);
@@ -1095,7 +1042,9 @@ static inline CollisionVec3 TireNormalizeY(const CollisionVec3& v)
     return CollisionVec3(v.x * invLen, v.y * invLen, v.z * invLen);
 }
 
-// Normalised copy of v (returned unchanged when |v|^2 is exactly 1); retail's z-axis path.
+// Normalised copy of v (returned unchanged when |v|^2 is exactly 1), for
+// TireBuildFrame's z axis.
+//! codegen: TireDot and operator* -> TIRE.md#tirebuildframe
 static inline CollisionVec3 TireNormalizeZ(const CollisionVec3& v)
 {
     float lenSq = TireDot(&v, &v);
@@ -1104,18 +1053,12 @@ static inline CollisionVec3 TireNormalizeZ(const CollisionVec3& v)
     return v * FastInvSqrt(lenSq);
 }
 
-// 0x00515880 (cdecl, 703 bytes; single caller 0x00515376 inside 0x00514550).  Tier 3 name.
 // Builds a rotation frame (row-vector convention, translation in row 3) from two axes:
 //   row 2 = yAxis, row 3 = zAxis, row 1 = yAxis x zAxis, row 4 = pos, last column 0,0,0,1.
 // Both axes are normalised (skipped when |v|^2 is exactly 1).  When `orthogonalize` is set
 // the vectors are first made perpendicular using c = y x z:
 //   keepZ != 0 : y = z x c  (z is kept)      keepZ == 0 : z = c x y  (y is kept).
-// y's components are read into scalars before the cross c = y x z: their leaves are then
-// older than z's, and every c product loads its z operand first as retail does
-// (VC6_OPERAND_ORDER.md section 1). Without the copies the two y.z products load y.z
-// first (699/703); a dead read of y.z alone before c also gives 703, so it is the age of
-// the y leaves that matters (strong inference: the Vec3 arguments seem to be generated
-// right to left, which creates y.z after z.x and z.y).
+//! codegen: y read into scalars before the cross -> TIRE.md#tirebuildframe
 void TireBuildFrame(CollisionMatrix4* out, const CollisionVec3* pos, const CollisionVec3* zAxis,
                            const CollisionVec3* yAxis, int orthogonalize, int keepZ)
 {
@@ -1123,8 +1066,7 @@ void TireBuildFrame(CollisionMatrix4* out, const CollisionVec3* pos, const Colli
     CollisionVec3 y = *yAxis;
 
     if (orthogonalize) {
-        // c = y x z as a Math3D Vec3 temporary; the first product is grouped: retail tests
-        // keepZ after the second product.
+        // c = y x z
         float yx = y.x, yy = y.y, yz = y.z;
         Vec3 c((yy * z.z) - yz * z.y, yz * z.x - yx * z.z, yx * z.y - yy * z.x);
         CollisionVec3 perpendicular;
@@ -1167,12 +1109,10 @@ void TireBuildFrame(CollisionMatrix4* out, const CollisionVec3* pos, const Colli
     out->m[15] = 1.0f;
 }
 
-// CollisionPoint slot 1 override (0x00515b50, compiled with this = the CollisionPoint
-// subobject at +0xb8, hence the +0xb8 Tire offsets 0x230.. behind CollisionPoint-relative
-// disassembly displacements).  The base implementation (0x0043b240) computes the contact
-// force magnitude frictionMagnitude = -friction(normalForce) * surfaceGrip * frictionCoefficient and applies
+// CollisionPoint's friction computes the contact force magnitude
+// frictionMagnitude = -friction(normalForce) * surfaceGrip * frictionCoefficient and applies
 // it along the tangent frictionDirection.  The tire replaces the single friction coefficient by an
-// anisotropic one (tier 3 reading):
+// anisotropic one:
 //   cosA = |frictionDirection . rollDirection|      (tangent against the tire's rolling axis)
 //   sinA = sqrt(1 - cosA^2)
 //   force = -(mu_a*cosA + mu_b*sinA) * frictionCoefficient * surfaceGrip,  mu_a = rollFriction*rollFrictionScale,
@@ -1203,18 +1143,9 @@ void Tire::ComputeFrictionForce()
     }
 }
 
-// 0x00515c90 (exact, 292 bytes): the normalised cross product a x b; the
-// fallback when it is exactly zero (this is unused). Source shapes that give
-// retail's leaf ages (docs/VC6_OPERAND_ORDER.md section 1.2): the reference
-// `av` for a.y in the first product puts the y and z products' b components
-// first; assigning n after its declaration instead of initialising it gives
-// retail's esi/ecx/edx result registers; testing n's components for zero
-// makes y and z older than the FastInvSqrt result, so their scales load the
-// scalar first and the last one consumes it. The x scale reads its component
-// through a local stored after the call (`nx`), a leaf newer than the scalar,
-// so it loads the component first (`fld c.x; fmul st(1)`) like retail; every
-// spelling of `n.x * inv`, inline float helpers by value or reference and
-// helper-based zero tests kept `fld st(0); fmul c.x` (287).
+// The normalised cross product a x b, or *fallback when the cross product is
+// exactly zero. It does not read the tire.
+//! codegen: the av reference, n assigned late, the nx copy -> TIRE.md#normalizedcross
 CollisionVec3* Tire::NormalizedCross(CollisionVec3* out, const CollisionVec3* a, const CollisionVec3* b,
                                  const CollisionVec3* fallback)
 {
