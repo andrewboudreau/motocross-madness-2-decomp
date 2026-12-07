@@ -1,5 +1,7 @@
-// A screen rectangle as Overlay keeps it (+0xe8, +0xf8) and as
-// TextQueueOverlay keeps it (+0x30, +0x40).
+// OverlayRect.h
+//
+// A screen rectangle as the overlays keep it: Overlay's screen and source
+// rectangles, and TextQueueOverlay's.
 #ifndef OVERLAY_RECT_H
 #define OVERLAY_RECT_H
 

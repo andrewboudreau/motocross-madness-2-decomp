@@ -19,13 +19,15 @@ Exact: 10 calibration cases. These are the Overlay constructor, the
 destructor and its deleting wrapper, the setup `0x004b5f50`, slot 14
 (draw), the quad layout and clip `0x004b6380`, the colour-key texel copy
 `0x004b6880`, and OverlayIconService's constructor and destructors. Retail
-calls the OverlayIconService constructor out of line from this unit. Its
-own file is not attested, and the header says so.
+calls the OverlayIconService constructor out of line from this unit (the
+destructor `0x004b6b10` and its deleting wrapper `0x004b6af0` follow
+overlay.cpp's code too); whether it belongs to overlay.cpp or to a file of its
+own is not established, nor is the element type of its list (4 bytes).
 
 Source forms needed:
 - The constructor clears +0xf8 with `memset`.
 - The destructor tests `int count = Release(); if (count == 0)`.
-- The setup reads `((RenderTarget*)field_0x18)->field_0x28` directly.
+- The setup reads the render target directly ([Attach](#attach)).
 - The texel copy walks the rows with `s++`/`d++` pointers.
 
 Overlay.h changes:
@@ -35,8 +37,28 @@ Overlay.h changes:
 - `0x004b6880` takes its colour as `unsigned short`: ChatOverlay `0x0051e910`
   builds the 4444 grey in 16-bit registers and pushes it unextended.
 
-Not exact, in retail order in `overlay.cpp`: `0x004b6710`. Its
-instructions are the same, but the registers are allocated differently.
+### Tick
+
+Slot 10. Retail's copy of this body was folded (/OPT:ICF) into the
+identical 13-byte `0x00499ae0` in krustyui.cpp's code, so its place in
+overlay.cpp is not known. overlay.cpp defines it after the destructor, as
+the class declares it, and tags it `//! order`.
+
+### Attach
+
+The setup `0x004b5f50`, exact. It reads the pixel format through
+`((RenderTarget*)renderContext)->surfacePixelFormat` directly; through the
+`Target()` accessor VC6 allocates the registers differently. overlay.cpp
+tags it `//! codegen`.
+
+### RestoreRect
+
+`0x004b6710`, near miss: strict 105 of 365 bytes, 86 of 133 instructions
+aligned, equal size (re-measured 2026-12-07), in retail order in
+overlay.cpp and tagged `//! nonmatching`. Its instructions are the same, but
+the registers are allocated differently. The rectangle is read through a
+volatile view for retail's access order; the diagnosis and the forms tried
+are in [OVERLAY_RESTORE_RECT.md](OVERLAY_RESTORE_RECT.md#complete-target-and-access-order-repair).
 
 ## Camera.cpp, the remaining functions
 

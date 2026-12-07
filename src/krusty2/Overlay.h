@@ -1,3 +1,8 @@
+// Overlay.h
+//
+// The base of the screen overlays of overlay.cpp: a textured quad drawn over
+// the scene, laid out from a screen rectangle and an optional source
+// rectangle, with its fonts and icons.
 #ifndef OVERLAY_H
 #define OVERLAY_H
 
@@ -8,51 +13,46 @@
 #include "TextService.h"
 #include "TextureMap.h"
 
-// RTTI: Overlay : GameObject : BaseObject (vtable 0x00555a28). Its code cites
-// D:\aardvark\VC\krusty2\overlay.cpp (0x0056f758) and OverlayIconService.h;
-// overlay.cpp reconstructs overlay.cpp (0x004b5e20-0x004b6b20). Names are
-// provisional. Overlay introduces no slots: it
-// overrides the destructor, slot 10 (0x00499ae0) and slot 14 (0x004b61a0).
+// TLVertex and the overlay's text, TextService, are declared in
+// TextService.h.
 
-// TLVertex and the text renderer at Overlay+0x38
-// (TextService) are declared in TextService.h.
-
+// A textured quad over the scene. It adds no virtual methods.
 class Overlay : public GameObject {
 public:
-    // GameObject(flags); `value` is kept at +0x118.
+    // With `layOutOnRender` set, Render3D lays the quad out first.
     Overlay(int flags, int layOutOnRender);
-    virtual ~Overlay();                       // 0x004b5ec0 (deleting wrapper 0x004b5ea0)
+    virtual ~Overlay();                       // the last overlay to release the shared texture forgets it
     virtual int Tick(float frameTime);
     virtual int Render3D();       // draws the overlay quad
 
-    // Binds the render target (slot 8), the texture (+0x2c), the
-    // screen rectangle (+0xe8) and an optional source rectangle (+0xf8).
+    // Binds the render target, the overlay texture, the screen rectangle
+    // and an optional source rectangle; with `withText` it loads the fonts.
     Overlay* Attach(RenderTarget* target, TextureMap* texture,
                                    const OverlayRect* rect, int scaleRect,
                                    const OverlayRect* source, float depth,
                                    char withText, const char* textArchive, const char** fontNames,
                                    int fontCount, int textFormat, TextureContext* textures);
 
-    // Copies `rect` of the backing texture (+0x30) into the
-    // overlay texture (ChatOverlay calls it before redrawing a line); 0 when
-    // either texture does not lock.
+    // Copies `rect` of the backing texture into the overlay texture
+    // (ChatOverlay calls it before redrawing a line); 0 when either texture
+    // does not lock.
     int RestoreRect(const OverlayRect* rect);
 
     // Lays the four vertices of the overlay quad out from the
     // screen and source rectangles, clipped to the camera viewport.
     void LayOutQuad();
 
-    // For `count` rows from `row`, every texel of the shared
-    // texture (+0x34) whose low 15 bits are set is replaced by `color` in
-    // the overlay texture (16-bit formats 4444 and 1555 only) and cleared.
+    // For `count` rows from `row`, every texel of the shared texture whose
+    // low 15 bits are set is replaced by `color` in the overlay texture
+    // (16-bit formats 4444 and 1555 only) and cleared.
     int TintRows(int row, int count, unsigned short color);
 
     RenderTarget* Target() const { return (RenderTarget*)renderContext; }
 
     TextureMap* overlayTexture;               // released by derived destructors
-    TextureMap* backingTexture;               // copied back by 0x004b6710; RadarOverlay: the map
-    TextureMap* sharedTexture;                // shared 256x256 texture (0x00689110)
-    TextService* textService;          // fonts for the overlay (0x0050ae80), or 0
+    TextureMap* backingTexture;               // copied back by RestoreRect; RadarOverlay: the map
+    TextureMap* sharedTexture;                // the 256x256 texture all overlays share
+    TextService* textService;          // fonts for the overlay, or 0
     OverlayIconService* iconService;
     int pixelFormat;                          // Attach copies the target's surfacePixelFormat
     TLVertex quadVertices[5];     // cleared by the constructor
@@ -63,7 +63,7 @@ public:
     int overlayAlpha;                         // alpha, 0xff
     int alphaBlended;                         // alpha-blended
     float overlayDepth;                       // depth
-    int layOutOnRender;                       // constructor argument; Render3D (0x004b61a0) calls LayOutQuad first when set. Tier 3
+    int layOutOnRender;                       // constructor argument; Render3D calls LayOutQuad first when set
 };
 
 #endif

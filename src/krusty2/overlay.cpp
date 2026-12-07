@@ -1,3 +1,8 @@
+// overlay.cpp
+//
+// The base of the screen overlays: a textured quad laid out over the scene
+// and clipped to the camera's viewport, with its fonts, its icons and the
+// texture all overlays share.
 #include <string.h>
 
 #include "Overlay.h"
@@ -9,12 +14,8 @@
 #include "TrackGame.h"
 #include "D3DConstants.h"
 
-// overlay.cpp (literal __FILE__ "D:\aardvark\VC\krusty2\overlay.cpp" at
-// 0x0056f758): 0x004b5e20-0x004b6b20, followed by Palette8.cpp. Names are
-// provisional.
-
-// The 256x256 texture every Overlay shares at +0x34 (only overlay.cpp
-// references 0x00689110).
+// The 256x256 texture every overlay shares (sharedTexture); only this file
+// uses it.
 static TextureMap* g_UnknownOverlayTexture689110;
 
 Overlay::Overlay(int flags, int layOutOnRender) : GameObject(flags)
@@ -34,8 +35,7 @@ Overlay::Overlay(int flags, int layOutOnRender) : GameObject(flags)
     this->layOutOnRender = layOutOnRender;
 }
 
-// 0x004b5ec0 (scalar deleting wrapper 0x004b5ea0): the last Overlay to
-// release the shared texture forgets it.
+// The last overlay to release the shared texture forgets it.
 Overlay::~Overlay()
 {
     if (sharedTexture) {
@@ -53,15 +53,14 @@ Overlay::~Overlay()
     }
 }
 
-// Runs the GameObject update. Retail's copy of this body was folded
-// (/OPT:ICF) into the identical 13-byte 0x00499ae0 in krustyui.cpp's code, so
-// its place in overlay.cpp is not known; it follows the destructor, as in the
-// class declaration.
+// Runs the GameObject update.
+//! order: an identical-code fold, so its place is unknown; after the destructor, as declared -> ORIGINAL_UNITS.md#definition-order
 int Overlay::Tick(float frameTime)
 {
     return GameObject::Tick(frameTime);
 }
 
+//! codegen: the pixel format is read through renderContext, not Target() -> OVERLAY.md#attach
 Overlay* Overlay::Attach(RenderTarget* target, TextureMap* texture,
                                         const OverlayRect* rect, int scaleRect,
                                         const OverlayRect* source, float depth,
@@ -72,7 +71,6 @@ Overlay* Overlay::Attach(RenderTarget* target, TextureMap* texture,
     overlayDepth = depth;
     overlayTexture = texture;
     this->scaleRect = scaleRect;
-    // Through the Target() accessor VC6 allocates the registers differently.
     pixelFormat = ((RenderTarget*)renderContext)->surfacePixelFormat;
     screenRect = *rect;
     if (source) {
@@ -107,8 +105,8 @@ Overlay* Overlay::Attach(RenderTarget* target, TextureMap* texture,
     return this;
 }
 
-// Draws the quad with the overlay texture, saving and restoring
-// texture stage 0 state 0xc.
+// Draws the quad with the overlay texture, with texture stage 0 clamped
+// (restored afterwards).
 int Overlay::Render3D()
 {
     int saved;
@@ -159,7 +157,7 @@ int Overlay::Render3D()
     return 1;
 }
 
-// The screen rectangle is in 640x480 units when +0xe4 is set;
+// The screen rectangle is in 640x480 units when scaleRect is set;
 // the quad is clipped (with its texture coordinates) to the right and
 // bottom of the camera viewport and to the render target.
 void Overlay::LayOutQuad()
@@ -272,13 +270,9 @@ void Overlay::LayOutQuad()
 }
 
 // A rectangle as wide as the texture is copied in one block.
-// Not exact (105 of 365 bytes: the same instructions with other registers;
-// docs/OVERLAY_RESTORE_RECT.md).
+//! nonmatching -> OVERLAY.md#restorerect
 int Overlay::RestoreRect(const OverlayRect* rect)
 {
-    // Model the decoded left/top/right/bottom access order, including faults,
-    // and the two rereads after the lock callbacks. This qualification
-    // describes reconstructed behavior, not an original type.
     const volatile OverlayRect* view = rect;
     int left = view->left;
     int initialTop = view->top;
@@ -369,7 +363,7 @@ int Overlay::TintRows(int row, int count, unsigned short color)
     return 0;
 }
 
-// 0x004b6a70 (declared in OverlayIconService.h)
+// OverlayIconService's constructor, which the overlays call out of line.
 OverlayIconService::OverlayIconService(int capacity)
 {
     field_0x08.Init(capacity, capacity);
