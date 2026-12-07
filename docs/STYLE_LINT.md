@@ -54,13 +54,12 @@ file's findings with what fired.
 - `offset-comment`: no false positive found. It misses a hex offset in the
   middle of a sentence (`the field at 0x14`): a bare hex number counts only when
   it opens the comment.
-- `status-comment`: about 95% of sampled hits are status or codegen notes. The
-  false positives are prose in the same words: `exact triple product`
-  (EcoSystem.cpp), `exact component-wise equality` (Vehicle.cpp), `exact either
-  way since 1/256 is a power of two` (LightEmitter.cpp), and `Retail ignores
-  the argument: it scales the game's own frame time` (SceneManager.cpp, a game
-  frame, not a stack frame). `exact` does not count after `the` or `an`, or
-  before `for`, `when`, `ties`, `integers` or `match`.
+- `status-comment`: about 95% of sampled hits were status or codegen notes. The
+  false positives were prose in the same words, such as `exact triple product`,
+  `exact component-wise equality`, `exact either way since 1/256 is a power of
+  two` and `Retail ignores the argument: it scales the game's own frame time`
+  (a game frame, not a stack frame). `exact` does not count after `the` or
+  `an`, or before `for`, `when`, `ties`, `integers` or `match`.
 - `placeholder-name`: `reserved` does not count, because Win32 and DirectX
   structures use it. `padding_width`, `unusedCount`, `SlotCount` and
   `isUnknown` do not count.
