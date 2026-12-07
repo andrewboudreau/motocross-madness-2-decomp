@@ -131,6 +131,11 @@ before the cut-off, stay a mismatch. SimulateLookAhead is the example: one
 input at 0x27f (kb_look_ahead case 482) keeps both bodies looping. At 20M
 instructions retail has made 48713 calls and the candidate 48753; at 200M,
 488027 and 488389. Each time retail's log is a prefix of the candidate's.
+DrawText4444 and DrawText1555 have two inputs (cases 112 and 512 of
+overlay_draw_text_4444/_1555) that stop at the cases' 60M limit with
+identical call logs. Given 600M instructions they return, with outcomes
+identical to retail's (4444 case 512 and 1555 case 112, checked at 0x27f). A
+larger `MAX_INSNS` in those cases would compare them in full.
 
 `tools/emu_diff.py` itself still reports both kinds of run as differences.
 
