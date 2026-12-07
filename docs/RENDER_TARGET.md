@@ -25,7 +25,13 @@ the camera notes. Four facts connect them:
 
 The vtable holds the destructor, `_purecall` in slots 1–17, and empty bodies
 in slots 18 and 19. Those bodies are shared with other classes by
-identical-code folding. All functions below are strict exact.
+identical-code folding, so their place in the unit is unknown;
+`RenderTarget.cpp` defines them last. All functions below are strict exact.
+
+Slots 1–19 take the names of PCRenderTarget's overrides (below), most of
+which forward to the device or surface method of the same name; slots 18
+and 19 set the alpha-test render states (ALPHAREF, ALPHATESTENABLE,
+ALPHAFUNC).
 
 | Function | Retail VA | Bytes | Behavior |
 |---|---|---:|---|
@@ -88,7 +94,9 @@ Also strict exact (12 more functions, not yet calibration cases):
 
 RenderTarget fields: +0x20 Z depth, +0x24 memory caps (0x4000/0x800), +0x28
 pixel format, +0x2c Z clear value (float 1.0), +0x30 clear colour, +0x34
-stencil flag, +0x38..+0x44 per-frame primitive counters (reset by slot 12).
+clear-target flag (`clearTarget`), +0x38..+0x44 per-frame primitive counters
+(reset by slot 12). +0x14 `frameModulus` is the display's frame buffer count
+(PCVideoCard passes `frameBufferCount`, its back buffers plus one).
 
 Slot 12's source forms: each arm's failed Clear is `goto failed` to one
 `return 0` after `return 1` (with `return 0` in the arms VC6 cross-jumps the

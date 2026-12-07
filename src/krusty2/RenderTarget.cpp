@@ -1,3 +1,7 @@
+// RenderTarget.cpp
+//
+// The render target's base: its display, the current camera and the frame
+// counters.
 #include "RenderTarget.h"
 
 #include "Camera.h"
@@ -23,8 +27,8 @@ void RenderTarget::SetDisplay(PCVideoCard* display) {
 
 RenderTarget::~RenderTarget() {}
 
-// Unless the global's +0x0c object says otherwise, the frame index
-// advances modulo frameModulus; the frame count always does.
+// Unless the game's display freezes it, the frame index advances modulo
+// frameModulus; the frame count always does.
 void RenderTarget::AdvanceFrame() {
     if (!g_TrackGame->display->freezeFrameIndex) {
         if (++frameIndex == frameModulus)
@@ -33,15 +37,16 @@ void RenderTarget::AdvanceFrame() {
     frameCount++;
 }
 
-// A camera whose cached size differs from this target's is
-// refreshed through Camera 0x0042e550.
+// A camera whose cached size differs from this target's updates its
+// viewport.
 void RenderTarget::SetCamera(Camera* camera) {
     currentCamera = camera;
     if (camera && (targetWidth != camera->targetWidth || targetHeight != camera->targetHeight))
         camera->UpdateViewport();
 }
 
-// 0x004806f0 and 0x0044d710: empty bodies shared with other classes.
+// The base target has no alpha test.
+//! order: these two are identical-code folds, so their place is unknown -> ORIGINAL_UNITS.md#definition-order
 void RenderTarget::SetAlphaTest(int) {}
 
 void RenderTarget::DisableAlphaTest() {}
