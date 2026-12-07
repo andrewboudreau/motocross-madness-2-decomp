@@ -53,7 +53,8 @@ independently checks the counter's retail section bounds and compiled
 zero-initialized storage.
 
 - **InputDevice:** slot 0 is `_purecall` and slot 1 its destructor, so a pure
-  virtual precedes the destructor. Its constructor (`0x00489780`) takes an id,
+  virtual precedes the destructor (InputDevice.h tags it `//! codegen`). Its
+  code sits near ContainerList.h references; its unit is not established. Its constructor (`0x00489780`) takes an id,
   sets +0x10 to -1 and clears a six-bit bitfield at +0x14. The helper
   `0x004897e0` tests +0x10.
 - **PCInputDevice** (`0x004c25f0`, destructor `0x004c2650`): clears a

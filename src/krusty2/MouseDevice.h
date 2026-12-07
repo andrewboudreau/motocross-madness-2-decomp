@@ -1,3 +1,6 @@
+// MouseDevice.h
+//
+// The mouse: its buttons and the bindings its movement drives.
 #ifndef MOUSE_DEVICE_H
 #define MOUSE_DEVICE_H
 
@@ -5,12 +8,9 @@
 #include "ControlInterface.h"
 #include "PCInputDevice.h"
 
-// RTTI: MouseDevice : PCInputDevice. It overrides slot 0; slots 2-6 are _purecall here
-// (PCMouseDevice implements them). TU not established.
+// The mouse device; PCMouseDevice reads it through DirectInput.
 class MouseDevice : public PCInputDevice {
 public:
-    // No destructor is declared: retail's 0x0048a3c0 is compiler-generated
-    // (wrapper 0x0048a3a0).
     MouseDevice();
 
     virtual void RemoveBindings(int id);
