@@ -116,8 +116,8 @@ class ShadowGetterConnectionsTests(unittest.TestCase):
                 self.assertIn(BODIES[7][1], imports)
                 self.assertFalse(any('GetMatrixIn@D3DIMShadowCasterView' in s or 'GetBounds@D3DIMShadowCasterView' in s for s in imports))
             strict = 0
-            for area, source in (('shadow', SHADOW), ('soultree', TREE)):
-                manifest = ROOT / 'src/krusty2' / area / 'targets.json'
+            manifest = ROOT / 'src/krusty2/targets.json'
+            for source in (SHADOW, TREE):
                 for target in json.loads(manifest.read_text()):
                     if (manifest.parent / target['source']).resolve() != ROOT / source or target.get('expect') == 'partial':
                         continue

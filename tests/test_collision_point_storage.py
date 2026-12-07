@@ -90,8 +90,9 @@ class CollisionPointStorageTests(unittest.TestCase):
             self.assertTrue(section.characteristics&0x80000000)
             self.assertGreaterEqual(rva-section.virtual_address,section.raw_size)
             self.assertLessEqual(rva-section.virtual_address+12,section.virtual_size)
-        targets=[t for t in json.loads((ROOT/'src/krusty2/collision/targets.json').read_text())
-                 if t.get('source')=='CollisionPoint.cpp']
+        manifest=ROOT/'src/krusty2/targets.json'
+        targets=[t for t in json.loads(manifest.read_text())
+                 if (manifest.parent/t['source']).resolve()==ROOT/POINT]
         self.assertEqual(len(targets),18)
         with tempfile.TemporaryDirectory(prefix='mcm2-contact-storage-') as directory:
             for index,source in enumerate((POINT,)):

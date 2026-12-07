@@ -164,12 +164,18 @@ def default_binding_files(source: Path) -> list[Path]:
     files = [source.with_name(source.stem + '.bindings.json')]
     files += [ROOT / case['bindings'] for case in load_calibration_cases()
               if case.get('source') == rel and case.get('bindings')]
-    manifest = source.parent / 'targets.json'
-    if manifest.is_file():
-        data = json.loads(manifest.read_text())
-        files += [manifest.parent / entry['bindings']
-                  for entry in (data.get('targets', []) if isinstance(data, dict) else data)
-                  if entry.get('source') == source.name and entry.get('bindings')]
+    # the targets.json of the source's folder or of a folder above it (src/krusty2's one
+    # manifest); its source and bindings paths are relative to the manifest
+    for folder in source.resolve().parents:
+        manifest = folder / 'targets.json'
+        if manifest.is_file():
+            data = json.loads(manifest.read_text())
+            files += [manifest.parent / entry['bindings']
+                      for entry in (data.get('targets', []) if isinstance(data, dict) else data)
+                      if entry.get('source') and entry.get('bindings')
+                      and (manifest.parent / entry['source']).resolve() == source.resolve()]
+        if folder.name in ('src', 'samples'):
+            break
     unique = []
     for f in files:
         if f.is_file() and f.resolve() not in [u.resolve() for u in unique]:

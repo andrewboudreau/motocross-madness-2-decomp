@@ -72,7 +72,7 @@ class TextureLoaderConnections(unittest.TestCase):
                 ('SceneManager',0x4eb570)}<=matched)
             self.assertGreaterEqual(len(matched),236)
             physics_matches=set()
-            for target_file in ('src/krusty2/effects/targets.json','src/krusty2/broadphase/targets.json','src/krusty2/motion/targets.json'):
+            for target_file in ('src/krusty2/targets.json',):
                 path=ROOT/target_file
                 for case in json.loads(path.read_text()):
                     source=(path.parent/case['source']).resolve().relative_to(ROOT).as_posix()

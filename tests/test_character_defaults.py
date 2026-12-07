@@ -109,11 +109,11 @@ class CharacterDefaultsTests(unittest.TestCase):
                 section = obj.sections[locator.section_number - 1]
                 self.assertEqual(struct.unpack_from('<I', obj.data, section.raw_ptr + locator.value + 4)[0], 0)
             strict = 5
-            manifest = ROOT / 'src/krusty2/motion/targets.json'
+            manifest = ROOT / 'src/krusty2/targets.json'
             for target in json.loads(manifest.read_text()):
-                if target.get('source') not in ('Motnctrl.cpp', 'D3DIMSoultreeMotnctrl.cpp') or target.get('expect') != 'exact':
+                source = (manifest.parent / target['source']).resolve().relative_to(ROOT).as_posix()
+                if source not in (MOTION, DERIVED) or target.get('expect') != 'exact':
                     continue
-                source = 'src/krusty2/motion/' + target['source']
                 proof = compare(retail, objects[source], target['candidate_symbol_contains'],
                                 int(target['target_va'], 0), target['target_size'], manifest.parent / target['bindings'])
                 self.assertTrue(proof['strict_exact'], (source, target['candidate_symbol_contains'], proof))

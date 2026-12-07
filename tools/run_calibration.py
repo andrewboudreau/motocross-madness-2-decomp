@@ -27735,7 +27735,7 @@ CASES += [
         'bindings': 'src/reconstructed/TerrainShadow.bindings.json',
         'symbol': '?UpdateTexelSize@TerrainShadow@@UAEHXZ',
         'target_va': '0x005097d0', 'target_size': 486,
-        'reason': 'RTTI TerrainShadow (vtable 0x005582d4); owner TU unknown (bracket only). slot 28: texel size and light matrix (look-at times perspective or orthographic projection); also a physics row (src/krusty2/shadow/targets.json)',
+        'reason': 'RTTI TerrainShadow (vtable 0x005582d4); owner TU unknown (bracket only). slot 28: texel size and light matrix (look-at times perspective or orthographic projection); also a physics row (src/krusty2/targets.json)',
     },
     {
         'name': 'TerrainShadow slot 29 cell keys',

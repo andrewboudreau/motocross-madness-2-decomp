@@ -4,7 +4,7 @@ See [physics validation](../../../docs/PHYSICS_VALIDATION.md).
 
 # ConstraintMethodCollisionModel.cpp (constraint)
 
-Extent: `0x0043b800..0x0043caa0` (ControlInterface.cpp code follows). 19 targets of `src/krusty2/constraint/targets.json` pass strict
+Extent: `0x0043b800..0x0043caa0` (ControlInterface.cpp code follows). 19 constraint targets of `src/krusty2/targets.json` pass strict
 VC6 SP3 comparison with `ConstraintMethodCollisionModel.bindings.json`.
 
 Evidence

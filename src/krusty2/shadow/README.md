@@ -4,8 +4,8 @@ misses, are in `src/reconstructed/TerrainShadow.cpp` (owner TU unknown), in reta
 # ProjectedShadow.cpp (shadow)
 
 Extent: `0x004da570..0x004dc610` (ShadowCamera's methods `0x004da520..0x004da560` precede it; the
-`or ax, 0xffff` stub `0x004dc610` shared by seven other vtables follows). 21 targets of
-`src/krusty2/shadow/targets.json` pass strict VC6 SP3 comparison with `ProjectedShadow.bindings.json`.
+`or ax, 0xffff` stub `0x004dc610` shared by seven other vtables follows). 21 shadow targets of
+`src/krusty2/targets.json` pass strict VC6 SP3 comparison with `ProjectedShadow.bindings.json`.
 
 Evidence
 - `__FILE__` string "ProjectedShadow.cpp" at VA 0x571fd8; own xrefs 0x4da745..0x4dacbc

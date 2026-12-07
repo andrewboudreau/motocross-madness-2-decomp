@@ -165,8 +165,9 @@ class WreckerConstraintConnections(unittest.TestCase):
                 if case['source']!=CALLER:continue
                 self.assertTrue(compare(image,objects['caller'],case['symbol'],int(case['target_va'],0),case['target_size'],merged)['strict_exact'],case)
                 strict+=1
-            for case in json.loads((ROOT/'src/krusty2/constraint/targets.json').read_text()):
-                if case.get('expect')=='partial':continue
+            manifest=ROOT/'src/krusty2/targets.json'
+            for case in json.loads(manifest.read_text()):
+                if (manifest.parent/case['source']).resolve()!=ROOT/PROVIDER or case.get('expect')=='partial':continue
                 self.assertTrue(compare(image,objects['provider'],case['candidate_symbol_contains'],int(case['target_va'],0),case['target_size'],(ROOT/PROVIDER).with_suffix('.bindings.json'))['strict_exact'],case);strict+=1
             for symbol,va,size in (('?PushProbesOutOfBox@Wrecker@@',0x5329e0,1312),):
                 result=compare(image,objects['caller'],symbol,va,size,merged)

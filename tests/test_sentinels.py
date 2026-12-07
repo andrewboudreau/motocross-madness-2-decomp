@@ -20,7 +20,9 @@ ROW = {'name': 'F', 'source': 'src/x.cpp', 'va': '0x00401000', 'size': 16,
 
 class TableTests(unittest.TestCase):
     def test_every_row_agrees_with_the_recorded_target(self):
+        from tools.rebuild_coverage import load_targets
         from tools.run_calibration import CASES
+        targets = load_targets(ROOT)
         rows = sentinels.load_table()
         self.assertEqual(len(rows), 6)
         for row in rows:
@@ -34,12 +36,8 @@ class TableTests(unittest.TestCase):
                     evidence.append((int(bound, 16), None))
             evidence += [(int(case['target_va'], 16), case['target_size']) for case in CASES
                          if case['source'] == row['source'] and case['symbol'] == row['symbol']]
-            manifest = source.parent / 'targets.json'
-            if manifest.is_file():
-                evidence += [(int(t['target_va'], 16), t['target_size'])
-                             for t in json.loads(manifest.read_text(encoding='utf-8'))
-                             if t.get('source') == source.name
-                             and t.get('candidate_symbol_contains', '\0') in row['symbol']]
+            evidence += [(t['va'], t['size']) for t in targets
+                         if t['source'] == row['source'] and t['symbol'] and t['symbol'] in row['symbol']]
             self.assertTrue(evidence, row['name'])
             for va, size in evidence:
                 self.assertEqual(va, int(row['va'], 16), row['name'])

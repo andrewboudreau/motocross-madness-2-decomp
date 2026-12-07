@@ -178,11 +178,12 @@ class VisibilityConnectionsTests(unittest.TestCase):
                                  int(case['target_va'], 0), case['target_size'], ROOT/case['bindings'])
                 self.assertTrue(report['strict_exact'], report)
                 strict += 1
-            for target in json.loads((ROOT/'src/krusty2/visibility/targets.json').read_text()):
-                if target['expect'] != 'exact': continue
+            manifest = ROOT/'src/krusty2/targets.json'
+            for target in json.loads(manifest.read_text()):
+                if (manifest.parent/target['source']).resolve() != ROOT/PROVIDER or target['expect'] != 'exact': continue
                 report = compare(pe, objects[PROVIDER], target['candidate_symbol_contains'],
                                  int(target['target_va'], 0), target['target_size'],
-                                 ROOT/'src/krusty2/visibility'/target['bindings'])
+                                 manifest.parent/target['bindings'])
                 self.assertTrue(report['strict_exact'], report)
                 strict += 1
             for source, symbol, va, size in [

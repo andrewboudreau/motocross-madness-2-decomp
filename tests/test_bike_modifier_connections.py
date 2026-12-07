@@ -129,7 +129,7 @@ class BikeModifierConnectionsTests(unittest.TestCase):
                                  (bytes.fromhex('8b442404c3'), 5, []))
             cases = [(c['source'], c['symbol'], int(c['target_va'], 0), c['target_size'], c['bindings'])
                      for c in CASES if c['source'] in SOURCES]
-            for manifest in ('src/krusty2/vehicle/targets.json',):
+            for manifest in ('src/krusty2/targets.json',):
                 for target in json.loads((ROOT / manifest).read_text()):
                     if 'source' not in target or not target.get('bindings'): continue
                     source = (Path(manifest).parent / target['source']).as_posix()

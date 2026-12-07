@@ -136,7 +136,7 @@ class VectorAddAssignTests(unittest.TestCase):
             self.assertFalse(any(s.name==OLD for s in objects[VEHICLE].symbols))
             # Preserve every registered strict body too. Full-object hashes above
             # retain all unadmitted partial bytes/targets without score exceptions.
-            for base in ('src/krusty2/bvh','src/krusty2/vehicle','samples/physics/bvh'):
+            for base in ('src/krusty2','samples/physics/bvh'):
                 manifest=ROOT/base/'targets.json'
                 for target in json.loads(manifest.read_text()):
                     if not target.get('source') or target.get('expect')!='exact' or not target.get('bindings'):continue

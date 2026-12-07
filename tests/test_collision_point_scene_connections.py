@@ -116,8 +116,9 @@ class CollisionPointSceneConnectionsTests(unittest.TestCase):
                 self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
                 objects[source], paths[source] = CoffObject(path), path
             strict_count = 0
-            for target in json.loads((ROOT / 'src/krusty2/collision/targets.json').read_text()):
-                if target.get('source') != 'CollisionPoint.cpp':
+            manifest = ROOT / 'src/krusty2/targets.json'
+            for target in json.loads(manifest.read_text()):
+                if (manifest.parent / target['source']).resolve() != ROOT / POINT:
                     continue
                 symbol, va, size = target['candidate_symbol_contains'], int(target['target_va'], 0), target['target_size']
                 result = compare(retail, objects[POINT], symbol, va, size, (ROOT / POINT).with_suffix('.bindings.json'))

@@ -181,12 +181,13 @@ class SteeringAxisFromPointsTests(unittest.TestCase):
             self.assertTrue(built['compiled'],Path(built['log']).read_text())
             self.assertEqual(rows,complete_object(CoffObject(Path(built['object']))))
             strict = 0
-            targets = json.loads((ROOT/'src/krusty2/motion/targets.json').read_text())
-            selected = [t for t in targets if t['source']=='SteeringControl.cpp' and t['expect']=='exact']
+            manifest = ROOT/'src/krusty2/targets.json'
+            targets = json.loads(manifest.read_text())
+            selected = [t for t in targets if (manifest.parent/t['source']).resolve()==ROOT/CANONICAL and t['expect']=='exact']
             self.assertEqual(len(selected),22)
             for target in selected:
                 result = compare(retail,canonical,target['candidate_symbol_contains'],int(target['target_va'],0),
-                                 target['target_size'],ROOT/'src/krusty2/motion'/target['bindings'])
+                                 target['target_size'],manifest.parent/target['bindings'])
                 self.assertTrue(result['strict_exact'],result);strict += 1
             starts = ['static inline void MatrixProduct(', 'static inline void TransposeRotation(',
                 'static inline void InvertRigid(', 'static inline Vec3 RotateDirection(',

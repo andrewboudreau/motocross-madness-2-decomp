@@ -142,7 +142,7 @@ class ModelConstructionConnectionsTests(unittest.TestCase):
                                          and i.operands[0].imm == 0x2d8 for i in code), wanted[0][2])
             cases = [(c['source'], c['symbol'], int(c['target_va'], 0), c['target_size'], c['bindings'])
                      for c in CASES if c['source'] in SOURCES]
-            for manifest in ('src/krusty2/motion/targets.json', 'src/krusty2/soultree/targets.json'):
+            for manifest in ('src/krusty2/targets.json',):
                 for target in json.loads((ROOT / manifest).read_text()):
                     if 'source' not in target or not target.get('bindings') or target.get('expect') == 'partial':
                         continue

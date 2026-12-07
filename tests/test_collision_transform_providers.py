@@ -59,8 +59,7 @@ class CollisionTransformProviders(unittest.TestCase):
             self.assertEqual([(s.raw_size,s.reloc_count) for s in provider.sections
                               if s.name=='.CRT$XCU'],[(16,4)])
             matched=set()
-            for target_file in ('samples/physics/bvh/targets.json',
-                                'src/krusty2/bvh/targets.json','src/krusty2/collision/targets.json'):
+            for target_file in ('samples/physics/bvh/targets.json','src/krusty2/targets.json'):
                 path=ROOT/target_file
                 for target in json.loads(path.read_text()):
                     source=(path.parent/target['source']).resolve()

@@ -186,12 +186,13 @@ class SoultreePositionValueTests(unittest.TestCase):
             self.assertEqual([(r.virtual_address,r.type,provider.symbol_by_index[r.symbol_index].name)
                               for r in provider.relocations if r.section_number==crt.index],
                              [(4*i,6,row[0]) for i,row in enumerate(initializers)])
-            tree_targets = json.loads((ROOT/'src/krusty2/soultree/targets.json').read_text())
+            manifest = ROOT/'src/krusty2/targets.json'
+            tree_targets = json.loads(manifest.read_text())
             for thunk,body,vector,_ in initializers:
                 for name,size in ((thunk,5),(body,60)):
                     self.assertEqual(complete(provider,name),complete(objects[TREE],name))
                     self.assertEqual(complete(provider,name)[1],size)
-                    target = next(t for t in tree_targets if t.get('source')=='soultree.cpp' and
+                    target = next(t for t in tree_targets if (manifest.parent/t['source']).resolve()==ROOT/TREE and
                                   t.get('candidate_symbol_contains')==name)
                     proof = compare(retail,objects[TREE],name,int(target['target_va'],0),size,
                                     (ROOT/TREE).with_suffix('.bindings.json'))
@@ -211,10 +212,10 @@ class SoultreePositionValueTests(unittest.TestCase):
                 proof = compare(retail,objects[case['source']],case['symbol'],int(case['target_va'],0),
                                 case['target_size'],ROOT/case['bindings'])
                 self.assertTrue(proof['strict_exact'],proof);strict += 1
-            targets = json.loads((ROOT/'src/krusty2/motion/targets.json').read_text())
-            for target in (t for t in targets if t.get('source')=='D3DIMSoultreeMotnctrl.cpp' and t.get('expect')=='exact'):
+            targets = json.loads(manifest.read_text())
+            for target in (t for t in targets if (manifest.parent/t['source']).resolve()==ROOT/MOTION and t.get('expect')=='exact'):
                 proof = compare(retail,objects[MOTION],target['candidate_symbol_contains'],int(target['target_va'],0),
-                                target['target_size'],ROOT/'src/krusty2/motion'/target['bindings'])
+                                target['target_size'],manifest.parent/target['bindings'])
                 self.assertTrue(proof['strict_exact'],proof);strict += 1
             for source,symbol,va,size in ((SOURCE,VIEW,0x4fc630,38),
                 (RENDER_SOURCE,OLD,0x4fc630,38),

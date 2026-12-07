@@ -50,6 +50,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
 import struct
 import sys
@@ -402,14 +403,24 @@ def main() -> int:
             old.update(binds)
             path.write_text(json.dumps(dict(sorted(old.items())), indent=2) + '\n')
             print(f'wrote {path.relative_to(ROOT)} ({len(old)} bindings)')
-            tjson = path.parent / 'targets.json'
-            text = tjson.read_text()
-            targets = json.loads(text)
-            for t in targets:
-                if Path(t.get('source', '')).with_suffix('.bindings.json').name == path.name:
-                    t['bindings'] = path.name
-            second = text.splitlines()[1] if text.count('\n') > 1 else '  '
-            tjson.write_text(json.dumps(targets, indent=len(second) - len(second.lstrip()) or 2) + '\n')
+            # the manifest of the source's folder or of a folder above it (src/krusty2's
+            # one targets.json); source and bindings paths are relative to the manifest
+            source = path.with_name(path.name[:-len('.bindings.json')] + '.cpp').resolve()
+            for folder in path.resolve().parents:
+                tjson = folder / 'targets.json'
+                if tjson.is_file():
+                    text = tjson.read_text()
+                    targets = json.loads(text)
+                    binding = Path(os.path.relpath(path.resolve(), tjson.parent)).as_posix()
+                    mine = [t for t in targets
+                            if t.get('source') and (tjson.parent / t['source']).resolve() == source]
+                    if any(t.get('bindings') != binding for t in mine):
+                        for t in mine:
+                            t['bindings'] = binding
+                        second = text.splitlines()[1] if text.count('\n') > 1 else '  '
+                        tjson.write_text(json.dumps(targets, indent=len(second) - len(second.lstrip()) or 2) + '\n')
+                if folder.name in ('src', 'samples'):
+                    break
     return 0
 
 

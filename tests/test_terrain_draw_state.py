@@ -109,9 +109,10 @@ class TerrainDrawStateTests(unittest.TestCase):
             from tools.run_calibration import CASES
             cases = [(objects['grid'], c['symbol'], int(c['target_va'], 0), c['target_size'], ROOT / c['bindings'])
                      for c in CASES if c['source'] == 'src/reconstructed/Griddraw.cpp']
-            manifest = ROOT / 'src/krusty2/broadphase/targets.json'
+            manifest = ROOT / 'src/krusty2/targets.json'
             targets = [t for t in json.loads(manifest.read_text())
-                       if t['source'] == 'Terrain.cpp' and t.get('expect', 'exact') == 'exact']
+                       if (manifest.parent / t['source']).resolve() == ROOT / 'src/krusty2/broadphase/Terrain.cpp'
+                       and t.get('expect', 'exact') == 'exact']
             cases.extend((objects['terrain'], t['candidate_symbol_contains'], int(t['target_va'], 0),
                           t['target_size'], manifest.parent / t['bindings']) for t in targets)
             self.assertEqual(len(cases), 82)

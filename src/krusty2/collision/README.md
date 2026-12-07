@@ -71,7 +71,7 @@ byte-match status or establish a working full game.
 # CollisionPoint.cpp (collision)
 
 Extent: `0x0043a1e0..0x0043b320` (CollisionObject.cpp's last function `0x0043a050` precedes it,
-the pixel blend helpers at `0x0043b320` follow). 16 targets of `src/krusty2/collision/targets.json`
+the pixel blend helpers at `0x0043b320` follow). 16 collision targets of `src/krusty2/targets.json`
 pass strict VC6 SP3 comparison with `CollisionPoint.bindings.json`.
 
 Evidence

@@ -99,11 +99,13 @@ class BikeMotionConnectionsTests(unittest.TestCase):
                 self.assertTrue(compare(retail, obj, 'ComputeDriveTorque@KrustyBike', 0x491ca0, 103, binding)['strict_exact'])
             addresses = {symbol: va for _, symbol, va, _ in CONNECTED}
             rows = [r for r in gearbox_cases() if r[0] in CALLERS]
-            for target in json.loads((ROOT / 'src/krusty2/motion/targets.json').read_text()):
-                if (target.get('source') == 'Motnctrl.cpp' and target.get('bindings')
+            manifest = ROOT / 'src/krusty2/targets.json'
+            for target in json.loads(manifest.read_text()):
+                if ((manifest.parent / target['source']).resolve() == ROOT / MOTION and target.get('bindings')
                         and target.get('expect') == 'exact'):
                     rows.append((MOTION, target['candidate_symbol_contains'], int(target['target_va'], 0),
-                                 target['target_size'], 'src/krusty2/motion/' + target['bindings']))
+                                 target['target_size'],
+                                 (manifest.parent / target['bindings']).relative_to(ROOT).as_posix()))
             strict = preserved = 0
             calls = {}
             for source, symbol, va, size, binding in dict.fromkeys(rows):

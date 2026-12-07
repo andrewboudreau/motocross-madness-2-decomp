@@ -119,12 +119,13 @@ class GameplayDefaultTests(unittest.TestCase):
                 with patch.object(views,'FILENAMES',OBJECTS):rows=views.whole_object(compiled[source],(ROOT,))
                 check_pin(self,'gameplay_defaults:'+source,{'sections':len(rows),'relocations':sum(len(x[-1])for x in rows),
                     'sha256':hashlib.sha256(json.dumps(rows,separators=(',',':')).encode()).hexdigest()})
-            for target in json.loads((ROOT/'src/krusty2/vehicle/targets.json').read_text()):
+            manifest=ROOT/'src/krusty2/targets.json'
+            for target in json.loads(manifest.read_text()):
                 if target.get('expect')!='exact' or not target.get('source'):continue
-                source='src/krusty2/vehicle/'+target['source']
+                source=(manifest.parent/target['source']).resolve().relative_to(ROOT).as_posix()
                 if source not in compiled:continue
                 proof=compare(pe,compiled[source],target['candidate_symbol_contains'],int(target['target_va'],0),
-                              target['target_size'],ROOT/'src/krusty2/vehicle'/target['bindings'])
+                              target['target_size'],manifest.parent/target['bindings'])
                 self.assertTrue(proof['strict_exact'],(source,target,proof));strict+=1
             for source,symbol,address,size in (
                 ('src/reconstructed/MovingPart.cpp','??0MovingPart@@',0x4a23a0,48),

@@ -2,7 +2,7 @@
 
 This page lists every registered `$E` case and the unit it belongs to. That
 covers 580 cases: `_$E*` symbols in `tools/run_calibration.py`, and `$E`
-entries in the `targets.json` files under `src/krusty2` and `samples/physics`.
+entries in `src/krusty2/targets.json` and the `targets.json` files under `samples/physics`.
 Most of them are the per-file vector sets. Each set is four thunk/body pairs
 that build (0,0,0), (1,0,0), (0,1,0) and (0,0,1) into four 12-byte `.bss`
 globals. The rest initialize a unit's own statics.

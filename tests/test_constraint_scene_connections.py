@@ -107,9 +107,9 @@ class ConstraintSceneConnectionsTests(unittest.TestCase):
                 self.assertTrue(compare(retail, objects[source], '?CollisionMatrixMultiply@@', 0x436500, 532,
                                        (ROOT / MATRIX).with_suffix('.bindings.json'))['strict_exact'])
             strict = 0
-            manifest = ROOT / 'src/krusty2/constraint/targets.json'
+            manifest = ROOT / 'src/krusty2/targets.json'
             for target in json.loads(manifest.read_text()):
-                if target.get('expect') == 'partial':
+                if (manifest.parent / target['source']).resolve() != ROOT / CALLER or target.get('expect') == 'partial':
                     continue
                 binding = (ROOT / CALLER).with_suffix('.bindings.json')
                 self.assertTrue(compare(retail, objects[CALLER], target['candidate_symbol_contains'],

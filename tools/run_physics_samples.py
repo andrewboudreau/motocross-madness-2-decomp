@@ -6,10 +6,14 @@ __FILE__ and link-order evidence); experimental reconstructions stay under
 samples/physics/. Both trees are scanned by default, and src/krusty2 is on the
 include path so shared headers are included as e.g. "core/GameObject.h".
 
-Each subdirectory may hold a ``targets.json`` list. Every entry needs
-``source`` (path relative to that directory), ``candidate_symbol_contains``,
+The promoted units' targets are one list, ``src/krusty2/targets.json``; a
+samples/physics subdirectory may hold its own ``targets.json``. Every entry needs
+``source`` (path relative to the manifest's directory), ``candidate_symbol_contains``,
 ``target_va`` and ``target_size``. Sources are compiled once each with the
-chosen compiler profile; each target is matched with tools/match.py.
+chosen compiler profile; each target is matched with tools/match.py. Entries
+marked ``"gate": "linked"`` only register a game function's full retail extent
+for the linked census (tools/linked_accuracy.py measures them in the source-built
+game) and are skipped here.
 
 Exit status is nonzero when any entry with ``"expect": "exact"`` (the default)
 fails the relocation-masked diagnostic comparison. This is not strict proof.
@@ -104,7 +108,7 @@ def main() -> int:
     seen_sources = set()
     for tjson in tjsons:
         for t in json.loads(tjson.read_text()):
-            if 'source' not in t:
+            if 'source' not in t or t.get('gate') == 'linked':
                 continue
             src = (tjson.parent / t['source']).resolve()
             if selected_sources and src not in selected_sources:

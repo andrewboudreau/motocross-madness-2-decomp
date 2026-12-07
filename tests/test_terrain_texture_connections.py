@@ -111,7 +111,7 @@ class TerrainTextureConnectionsTests(unittest.TestCase):
                 self.assertFalse(any('@TerrainSurface' in name for name in imports))
             cases = [(c['source'], c['symbol'], int(c['target_va'], 0), c['target_size'], ROOT / c['bindings'])
                      for c in CASES if c['source'] in SOURCES]
-            manifest = ROOT / 'src/krusty2/broadphase/targets.json'
+            manifest = ROOT / 'src/krusty2/targets.json'
             for target in json.loads(manifest.read_text()):
                 if 'source' not in target or target.get('expect') == 'partial':
                     continue

@@ -82,8 +82,9 @@ class FrozenCameraConnectionsTests(unittest.TestCase):
             check_pin(self, 'frozen_camera:' + SOURCE + '#before_joined', pin(original))
             self.assertEqual((len(original), sum(len(row[3]) for row in original)), (90, 420))
             bindings = ROOT/Path(SOURCE).with_suffix('.bindings.json')
-            targets = json.loads((ROOT/'src/krusty2/visibility/targets.json').read_text())
-            selected = [target for target in targets if target.get('source') == 'VisibilityQuadTree.cpp']
+            manifest = ROOT/'src/krusty2/targets.json'
+            targets = json.loads(manifest.read_text())
+            selected = [target for target in targets if (manifest.parent/target['source']).resolve() == ROOT/SOURCE]
             self.assertEqual(len(selected), 42)
             strict = 0
             for target in selected:

@@ -8,7 +8,7 @@
       "size": 3173,
       "symbol": "?Render3D@Terrain@@UAEHXZ",
       "expected": [3173, 3173],
-      "window": "Declaration-count window (count modulo 64): outside it the two global loads before the Total sum swap (docs/VC6_OPERAND_ORDER.md section 2, src/krusty2/broadphase/targets.json). The 2026-11-25 UnknownTimer retry moved it out (docs/NAMING.md, UnknownTimer row)."
+      "window": "Declaration-count window (count modulo 64): outside it the two global loads before the Total sum swap (docs/VC6_OPERAND_ORDER.md section 2, src/krusty2/targets.json). The 2026-11-25 UnknownTimer retry moved it out (docs/NAMING.md, UnknownTimer row)."
     },
     {
       "name": "FillFileList",

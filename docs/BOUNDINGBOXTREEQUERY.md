@@ -14,7 +14,7 @@ evidence). The functions sit in retail order. The five near misses below moved i
 | `0x004280e0` | `TreeTreeQueryNodes` | 450 of 2160 (2228 compiled) |
 | `0x0042a640` | `SegmentSegmentDistance` | 73 of 1471 (1458 compiled) |
 
-The other 43 registered targets (`src/krusty2/bvh/targets.json`) are strict exact.
+The other 43 registered targets (`src/krusty2/targets.json`) are strict exact.
 
 The near misses call retail's out-of-line vector helpers through by-value views
 (`Vec3Add`, `Vec3Sub`, `Vec3Scale`, `Vec3LengthRef`, ...), where the exact functions

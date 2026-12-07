@@ -371,7 +371,7 @@ misses.
 | `0x00483d40` | 4140 (registered) | fistp x4 | scan + docs (`docs/GRIDDRAW.md`) | registered near miss | GUIManager.cpp |
 | `0x00488440` | 196 (to padding) | rdtsc x2 | scan + docs (`docs/GUIMANAGER.md`) | strict exact (calibration, src/reconstructed/GUIManager.cpp) | InGameProcs.cpp |
 | `0x0048d1e0` | 864 (to padding) | fistp x2 | scan | strict exact (calibration, src/reconstructed/Krusty3DObjects.cpp) | Krusty3DObjects.cpp |
-| `0x0048d780` | 291 (to padding) | fistp x1 | scan + docs (`docs/PHYSICS_VALIDATION.md`) | strict exact (`src/krusty2/vehicle/targets.json`, src/krusty2/vehicle/KrustyBike.cpp) | Krusty3DObjects.cpp |
+| `0x0048d780` | 291 (to padding) | fistp x1 | scan + docs (`docs/PHYSICS_VALIDATION.md`) | strict exact (`src/krusty2/targets.json`, src/krusty2/vehicle/KrustyBike.cpp) | Krusty3DObjects.cpp |
 | `0x0048e3e0` | 2744 (to padding) | fistp x3 | scan + docs (`docs/PHYSICS_VALIDATION.md`) | unregistered | KrustyBike.cpp |
 | `0x0049e4a0` | 513 (to padding) | fistp x3 | scan | unregistered | LightEmitter.cpp |
 | `0x0049e6b0` | 2764 (to padding) | fistp x9 | scan | unregistered | LightEmitter.cpp |
@@ -385,7 +385,7 @@ misses.
 | `0x004dc2b0` | 352 (registered) | fistp x2 | scan | registered near miss | Quadtree.cpp |
 | `0x004eab00` | 958 (to padding) | fistp x1 | scan | strict exact (calibration, src/reconstructed/SceneManager.cpp) | SceneManager.cpp |
 | `0x00507610` | 783 (to padding) | fistp x1 | scan | unregistered | Terrain.cpp |
-| `0x00507c10` | 2963 (registered) | fistp x2 | scan + docs (`src/krusty2/broadphase/targets.json`) | registered near miss | Terrain.cpp |
+| `0x00507c10` | 2963 (registered) | fistp x2 | scan + docs (`src/krusty2/targets.json`) | registered near miss | Terrain.cpp |
 | `0x00509aa0` | 1788 (registered) | fistp x6 | scan + docs (`docs/PHYSICS_VALIDATION.md`) | registered near miss | Texmap.cpp |
 | `0x00518f30` | 205 (to padding) | fistp x1 | scan + docs (`docs/TRACKOVERLAY.md`); behavioural body `NameOverlay::Tick` in `src/reconstructed/TrackOverlay.cpp` | unregistered | Track.cpp |
 | `0x0051af00` | 361 (to padding) | fistp x2 | scan | strict exact (calibration, src/reconstructed/TrackOverlay.cpp) | TrackOverlay.cpp |

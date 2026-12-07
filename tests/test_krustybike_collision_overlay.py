@@ -122,11 +122,12 @@ class KrustyBikeCollisionOverlayTests(unittest.TestCase):
                                   sha256=hashlib.sha256(json.dumps(rows).encode()).hexdigest())
                     check_pin(self, 'krustybike_collision_overlay:' + source, actual)
                     self.assertTrue(all(suffix in pins['objects'] for _, suffix in filenames))
-            targets = json.loads((ROOT/'src/krusty2/vehicle/targets.json').read_text())
+            manifest = ROOT/'src/krusty2/targets.json'
+            targets = json.loads(manifest.read_text())
             for t in targets:
-                if t['source'] != 'KrustyBike.cpp' or t['expect'] != 'exact': continue
+                if (manifest.parent/t['source']).resolve() != ROOT/BIKE or t['expect'] != 'exact': continue
                 report = compare(pe, objects[BIKE], t['candidate_symbol_contains'], int(t['target_va'], 0),
-                                 t['target_size'], ROOT/'src/krusty2/vehicle'/t['bindings'])
+                                 t['target_size'], manifest.parent/t['bindings'])
                 self.assertTrue(report['strict_exact'], report); strict += 1
             for source, symbol, va, size in [
                 (COLLISION, '??0CollisionObject', 0x431e70, 346),

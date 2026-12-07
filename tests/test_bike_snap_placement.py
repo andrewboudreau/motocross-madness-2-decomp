@@ -84,8 +84,9 @@ class BikeSnapPlacementTests(unittest.TestCase):
                 objects[source], paths[source] = CoffObject(obj), obj
             strict, partial = 0, set()
             binding = (ROOT / BIKE).with_suffix('.bindings.json')
-            for target in json.loads((ROOT / 'src/krusty2/vehicle/targets.json').read_text()):
-                if target['source'] != 'Bike.cpp':
+            manifest = ROOT / 'src/krusty2/targets.json'
+            for target in json.loads(manifest.read_text()):
+                if (manifest.parent / target['source']).resolve() != ROOT / BIKE:
                     continue
                 va = int(target['target_va'], 0)
                 result = compare(retail, objects[BIKE], target['candidate_symbol_contains'], va, target['target_size'], binding)

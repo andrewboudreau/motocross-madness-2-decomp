@@ -79,11 +79,11 @@ class WreckerModelConnections(unittest.TestCase):
             self.assertTrue(NONEXACT <= definitions)
 
             matched = set()
+            target_file = ROOT / 'src/krusty2/targets.json'
             for name in ('soultree', 'motion'):
-                target_file = ROOT / ('src/krusty2/' + name + '/targets.json')
                 for case in json.loads(target_file.read_text()):
                     va = int(case['target_va'], 0)
-                    if va not in PROVIDERS:
+                    if va not in PROVIDERS or (target_file.parent / case['source']).resolve() != ROOT / sources[name]:
                         continue
                     result = compare(image, objects[name], case['candidate_symbol_contains'],
                                      va, case['target_size'], target_file.parent / case['bindings'])

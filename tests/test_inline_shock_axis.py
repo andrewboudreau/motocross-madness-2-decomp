@@ -172,13 +172,14 @@ class InlineShockAxisTests(unittest.TestCase):
             for obj in (provider,shock):
                 report = compare(retail,obj,SYMBOL,0x4f9f90,250,(ROOT/SOURCE).with_suffix('.bindings.json'))
                 self.assertTrue(report['strict_exact'],report);strict += 1
-            for folder,source,obj in [('src/krusty2/suspension','Shock.cpp',shock),('src/krusty2/vehicle','Bike.cpp',bike)]:
-                targets = json.loads((ROOT/folder/'targets.json').read_text())
-                selected = [t for t in targets if t['source']==source and t['expect']=='exact']
-                self.assertEqual(len(selected),27 if source=='Shock.cpp' else 53)
+            manifest = ROOT/'src/krusty2/targets.json'
+            for source,obj in [(SHOCK,shock),(BIKE,bike)]:
+                targets = json.loads(manifest.read_text())
+                selected = [t for t in targets if (manifest.parent/t['source']).resolve()==ROOT/source and t['expect']=='exact']
+                self.assertEqual(len(selected),27 if source==SHOCK else 53)
                 for t in selected:
                     report = compare(retail,obj,t['candidate_symbol_contains'],int(t['target_va'],0),
-                                     t['target_size'],ROOT/folder/t['bindings'])
+                                     t['target_size'],manifest.parent/t['bindings'])
                     self.assertTrue(report['strict_exact'],report);strict += 1
             starts = ['static inline void MatrixProduct(', 'static inline void TransposeRotation(',
                 'static inline void InvertRigid(', 'static inline Vec3 RotateDirection(',

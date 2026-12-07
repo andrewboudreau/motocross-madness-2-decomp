@@ -110,7 +110,7 @@ class BvhVectorConnectionsTests(unittest.TestCase):
             self.assertEqual(users, {'?SegmentSegmentDistance@@YAMPBUVec3@@000@Z'})
             strict = 0
             targets = []
-            for base in ('src/krusty2/bvh', 'samples/physics/bvh'):
+            for base in ('src/krusty2', 'samples/physics/bvh'):
                 manifest = ROOT/base/'targets.json'
                 for target in json.loads(manifest.read_text()):
                     if not target.get('source') or not target.get('bindings'):

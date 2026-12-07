@@ -139,11 +139,12 @@ class GarageShadowConnectionsTests(unittest.TestCase):
                 self.assertEqual((body, size, relocs), (bytes.fromhex('8b442404c3'), 5, []))
             cases = [(c['source'], c['symbol'], int(c['target_va'], 0), c['target_size'], ROOT / c['bindings'])
                      for c in CASES if c['source'] in SOURCES]
-            for target in json.loads((ROOT / 'src/krusty2/shadow/targets.json').read_text()):
-                source = 'src/krusty2/shadow/' + target['source']
+            manifest = ROOT / 'src/krusty2/targets.json'
+            for target in json.loads(manifest.read_text()):
+                source = (manifest.parent / target['source']).resolve().relative_to(ROOT).as_posix()
                 if source in SOURCES and target.get('expect') != 'partial':
                     cases.append((source, target['candidate_symbol_contains'], int(target['target_va'], 0),
-                                  target['target_size'], ROOT / 'src/krusty2/shadow' / target['bindings']))
+                                  target['target_size'], manifest.parent / target['bindings']))
             strict = 0
             for source, symbol, address, size, binding in dict.fromkeys(cases):
                 self.assertTrue(compare(retail, objects[source], symbol, address, size, binding)['strict_exact'],

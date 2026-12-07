@@ -109,9 +109,10 @@ class KrustyBikeStateTests(unittest.TestCase):
             imports = {caller.symbol_by_index[r.symbol_index].name for r in caller.relocations
                        if caller.symbol_by_index[r.symbol_index].section_number == 0}
             self.assertTrue(set(expected) <= imports)
-            manifest = ROOT / 'src/krusty2/vehicle/targets.json'
+            manifest = ROOT / 'src/krusty2/targets.json'
             targets = [t for t in json.loads(manifest.read_text())
-                       if t['source'] == 'KrustyBike.cpp' and t.get('expect') != 'partial']
+                       if (manifest.parent / t['source']).resolve() == ROOT / 'src/krusty2/vehicle/KrustyBike.cpp'
+                       and t.get('expect') != 'partial']
             self.assertEqual(len(targets), 78)  # PickTrick 0x0048d780 now exact
             for target in targets:
                 proof = compare(retail, caller, target['candidate_symbol_contains'],

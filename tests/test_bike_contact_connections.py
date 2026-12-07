@@ -103,7 +103,7 @@ class BikeContactConnectionsTests(unittest.TestCase):
                                      for r in relocs), count)
             partial = set(PARTIAL)
             strict_count = partial_count = 0
-            for manifest in ('src/krusty2/vehicle/targets.json', 'src/krusty2/collision/targets.json'):
+            for manifest in ('src/krusty2/targets.json',):
                 for target in json.loads((ROOT / manifest).read_text()):
                     if 'source' not in target or not target.get('bindings'):
                         continue

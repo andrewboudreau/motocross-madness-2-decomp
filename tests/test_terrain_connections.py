@@ -204,7 +204,7 @@ class TerrainConnectionsTests(unittest.TestCase):
                 self.assertFalse(set(retired) & {s.name for s in obj.symbols})
             cases = [(c['source'], c['symbol'], int(c['target_va'], 0), c['target_size'], ROOT / c['bindings'])
                      for c in CASES if c['source'] in SOURCES]
-            manifest = ROOT / 'src/krusty2/broadphase/targets.json'
+            manifest = ROOT / 'src/krusty2/targets.json'
             for target in json.loads(manifest.read_text()):
                 if 'source' not in target:
                     continue

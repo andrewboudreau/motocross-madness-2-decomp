@@ -371,7 +371,7 @@ x87 operand order facts measured on these targets (they add to the list below):
   the in-place normalisation of `*out` goes through an inline helper, which resets the
   operand tracking for the following cross product.
 
-Large functions of the two units (all registered in `src/krusty2/vehicle/targets.json`):
+Large functions of the two units (all registered in `src/krusty2/targets.json`):
 
 - `Vehicle::ApplyShockForces` `0x00529450` (1415 bytes) is strict exact: the per-wheel shock
   pass projects the shock's spring force (+0x58) on the ground normal and a pending
@@ -637,7 +637,7 @@ Strict exact with the units' existing sources (registration pending):
   blocks are one inline `ReportHit`), and `0x00432800` once the CollisionFileStream
   constructor/destructor are bound. Slot 14 `0x00434540` (1068 bytes) is exact too: the
   capsule's end points go through two transforms (registration notes in
-  `src/krusty2/collision/targets.json`).
+  `src/krusty2/targets.json`).
 - BoundingBoxTreeQuery.cpp: SegmentTreeQuery `0x00429e90`, LeafNodeQuery `0x004269e0` and
   LeafPairQuery `0x004275f0` (see `src/krusty2/bvh/README.md`).
 - VisibilityQuadTree.cpp: the unit's 18 initializer functions (see its README) and the
@@ -651,7 +651,7 @@ Strict exact with the units' existing sources (registration pending):
 KrustyBike.cpp is promoted: its 78 exact targets and its 6 near misses are in
 `src/krusty2/vehicle/KrustyBike.cpp` in retail order, each near miss with a
 `// Not exact (...)` note (bindings `KrustyBike.bindings.json`, entries in
-`src/krusty2/vehicle/targets.json`). PickTrick `0x0048d780` (now exact) and slot 89
+`src/krusty2/targets.json`). PickTrick `0x0048d780` (now exact) and slot 89
 `0x0048e3e0` (a near miss) moved in from their samples and
 round with the inline-asm fistp helper, so the unit needs no `/QIfist`. `src/krusty2/tire/Tire.bindings.json` resolves every relocation of the
 Tire unit's exact targets (promoted from `samples/physics/tire/`):
@@ -709,7 +709,7 @@ Tire unit's exact targets (promoted from `samples/physics/tire/`):
   the trick-chain switch tails and one else block's placement differ. The loader `0x0048fc80` (5.4 KB, 31 argument
   dwords) is exact and the network update `0x00493660` (8.5 KB) is a partial.
 - TerrainShadow.cpp (`src/reconstructed/TerrainShadow.cpp`, every function in
-  retail order; its physics rows are in `src/krusty2/shadow/targets.json`): slot 14
+  retail order; its physics rows are in `src/krusty2/targets.json`): slot 14
   `0x0050a1a0` is exact (D3DIMSoultreeShadow slot 14's draw of the +0x34 vertices
   without the world matrix); it, the constructor, Attach, slot 28, slot 29 and the
   ~ShadowReceiver COMDAT are calibration cases. Slot 30 `0x00509aa0` rounds with inline-asm `fistp`; slot 27

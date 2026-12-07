@@ -65,12 +65,14 @@ class BikeMathConnectionTests(unittest.TestCase):
             for symbol, _, _ in VECTORS:
                 self.assertIn(symbol, calls)
             matched = 0
-            for target in json.loads((ROOT / 'src/krusty2/vehicle/targets.json').read_text()):
-                if target.get('source') != 'Bike.cpp' or target.get('expect', 'exact') != 'exact':
+            manifest = ROOT / 'src/krusty2/targets.json'
+            for target in json.loads(manifest.read_text()):
+                if ((manifest.parent / target['source']).resolve() != ROOT / sources[0]
+                        or target.get('expect', 'exact') != 'exact'):
                     continue
                 result = compare(retail, obj, target['candidate_symbol_contains'],
                                  int(target['target_va'], 0), target['target_size'],
-                                 ROOT / 'src/krusty2/vehicle' / target['bindings'])
+                                 manifest.parent / target['bindings'])
                 self.assertTrue(result['strict_exact'], result)
                 matched += 1
             self.assertGreaterEqual(matched, 51)

@@ -165,9 +165,10 @@ class WheelAttachmentTests(unittest.TestCase):
                 ('src/krusty2/vehicle/Vehicle.cpp','?AddWheel@Vehicle@@',0x525d30,160,ROOT/'src/krusty2/vehicle/Vehicle.bindings.json'),
                 (POSITION,'?SetPositionVec3@SoultreeObject@@',0x4fc630,38,(ROOT/POSITION).with_suffix('.bindings.json'))):
                 result=compare(pe,objects[source],symbol,va,size,bindings);self.assertTrue(result['strict_exact'],result);strict+=1
-            for t in json.loads((ROOT/'src/krusty2/tire/targets.json').read_text()):
-                if t['source']=='Tire.cpp' and t['expect']=='exact':
-                    result=compare(pe,objects[SAMPLE],t['candidate_symbol_contains'],int(t['target_va'],0),t['target_size'],ROOT/'src/krusty2/tire'/t.get('bindings','Tire.bindings.json'))
+            manifest=ROOT/'src/krusty2/targets.json'
+            for t in json.loads(manifest.read_text()):
+                if (manifest.parent/t['source']).resolve()==ROOT/SAMPLE and t['expect']=='exact':
+                    result=compare(pe,objects[SAMPLE],t['candidate_symbol_contains'],int(t['target_va'],0),t['target_size'],(ROOT/SAMPLE).with_suffix('.bindings.json'))
                     self.assertTrue(result['strict_exact'],result);strict+=1
             for name,va,size in HELPERS:
                 symbol='?'+name+'@SoultreeObject@@'
@@ -189,11 +190,11 @@ class WheelAttachmentTests(unittest.TestCase):
             self.assertEqual((crt.raw_size,crt.characteristics),(16,0xc0300040));self.assertEqual(provider.data[crt.raw_ptr:crt.raw_ptr+16],bytes(16))
             self.assertEqual([(r.virtual_address,r.type,provider.symbol_by_index[r.symbol_index].name)for r in provider.relocations if r.section_number==crt.index],
                              [(4*i,6,t[0])for i,t in enumerate(inits)])
-            tree_targets=json.loads((ROOT/'src/krusty2/soultree/targets.json').read_text())
+            tree_targets=json.loads(manifest.read_text())
             for thunk,body,_,_ in inits:
                 for name in (thunk,body):
                     self.assertEqual(signature(provider,name),signature(objects[TREE],name))
-                    target=next(t for t in tree_targets if t.get('source')=='soultree.cpp' and t['candidate_symbol_contains']==name)
+                    target=next(t for t in tree_targets if (manifest.parent/t['source']).resolve()==ROOT/TREE and t['candidate_symbol_contains']==name)
                     result=compare(pe,objects[TREE],name,int(target['target_va'],0),target['target_size'],(ROOT/TREE).with_suffix('.bindings.json'))
                     self.assertTrue(result['strict_exact'],result);strict+=1
             self.assertEqual({s.name for s in provider.symbols if s.type==32 and s.section_number>0},

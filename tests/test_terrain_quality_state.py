@@ -119,8 +119,9 @@ class TerrainQualityStateTests(unittest.TestCase):
                                      for r in terrain.relocations
                                      if not terrain.section(r.section_number).name.startswith('.debug')), 1)
             strict = 0
-            for case in json.loads((ROOT/'src/krusty2/broadphase/targets.json').read_text()):
-                if case['source'] != 'Terrain.cpp' or case.get('expect') != 'exact': continue
+            manifest = ROOT/'src/krusty2/targets.json'
+            for case in json.loads(manifest.read_text()):
+                if (manifest.parent/case['source']).resolve() != ROOT/TERRAIN or case.get('expect') != 'exact': continue
                 result = compare(pe, terrain, case['candidate_symbol_contains'],
                                  int(case['target_va'], 0), case['target_size'],
                                  (ROOT/TERRAIN).with_suffix('.bindings.json'))
