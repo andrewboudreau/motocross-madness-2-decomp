@@ -15,7 +15,8 @@ static const Vector3 kVec3ZAxis = Vector3(0.0f, 0.0f, 1.0f);
 
 float FastInvSqrt(float x);
 
-ObjectPicker::ObjectPicker(int flags) : GameObject(flags) {
+ObjectPicker::ObjectPicker(int flags) : GameObject(flags)
+{
     pickCursor = 0;
     lastPickX = 0;
     lastPickY = 0;
@@ -24,7 +25,8 @@ ObjectPicker::ObjectPicker(int flags) : GameObject(flags) {
 }
 
 ObjectPicker* ObjectPicker::Create(void* target, TextureMapManager* textures,
-                                                  CollisionCallback callback, GameCursor* cursor) {
+                                                  CollisionCallback callback, GameCursor* cursor)
+{
     Vector3 segment[2];
 
     GameObject::SetRenderContext(target);
@@ -60,13 +62,15 @@ ObjectPicker* ObjectPicker::Create(void* target, TextureMapManager* textures,
     return this;
 }
 
-int ObjectPicker::PickAtCursor() {
+int ObjectPicker::PickAtCursor()
+{
     CursorPixelPosition position = pickCursor->CursorPosition();
 
     return PickAt(position.x, ((RenderTarget*)renderContext)->targetHeight - position.y - 1);
 }
 
-int ObjectPicker::PickAt(int x, int y) {
+int ObjectPicker::PickAt(int x, int y)
+{
     Camera* camera;
     Vector3 direction;
     Vector3 position;
@@ -112,7 +116,8 @@ int ObjectPicker::PickAt(int x, int y) {
     return 0;
 }
 
-ObjectPicker::~ObjectPicker() {
+ObjectPicker::~ObjectPicker()
+{
     if (cursorBindingX)
         delete cursorBindingX;
     if (cursorBindingY)

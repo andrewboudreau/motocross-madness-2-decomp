@@ -49,7 +49,8 @@ extern "C" __declspec(dllimport) void* __stdcall ShellExecuteA(void* window, con
 // both as 0x00523a60's directory and to a strcmp against "".
 #define UNKNOWN_HELP_DIRECTORY ""
 
-RacerSlot::RacerSlot() {
+RacerSlot::RacerSlot()
+{
     int length;
     int count;
 
@@ -67,7 +68,8 @@ RacerSlot::RacerSlot() {
     hasMprSkin = 1;
 }
 
-void RacerSlot::SetBikeAndRiderNames(void* modelText, void* bikeText, void* riderText) {
+void RacerSlot::SetBikeAndRiderNames(void* modelText, void* bikeText, void* riderText)
+{
     int length = strlen((char*)modelText);
     int count = length > 0x3f ? 0x3f : length;
     strncpy(bikeModelName, (char*)modelText, count);
@@ -82,7 +84,8 @@ void RacerSlot::SetBikeAndRiderNames(void* modelText, void* bikeText, void* ride
     riderName[count] = 0;
 }
 
-void RacerSlot::ClearLeft() {
+void RacerSlot::ClearLeft()
+{
     hasLeft = 0;
 }
 
@@ -93,7 +96,8 @@ void RacerSlot::ClearLeft() {
     strncpy(seriesDirectories[index], name, count);                                      \
     seriesDirectories[index][count] = 0;
 
-TrackGameMode::TrackGameMode() {
+TrackGameMode::TrackGameMode()
+{
     int i;
     int length;
     int count;
@@ -146,7 +150,8 @@ TrackGameMode::TrackGameMode() {
 // Not exact (383 of 427 bytes: retail schedules the +0x2828 store after
 // `mov edx, 2` and the second rep movsd after the +0x196c store;
 // docs/UIINFO.md lists the forms tried).
-void TrackGameMode::ResetDefaults() {
+void TrackGameMode::ResetDefaults()
+{
     ResetInterfaceOptions((TrackGameInterfaceOptions*)&instrumentOverlayOn);
     ResetSoundOptions((TrackGameSoundOptions*)&cdAudioOn);
     ResetGraphicsOptions((TrackGameGraphicsOptions*)&displayModeIndex);
@@ -192,7 +197,8 @@ void TrackGameMode::ResetDefaults() {
     difficulty = 2;
 }
 
-TrackGameMode::~TrackGameMode() {
+TrackGameMode::~TrackGameMode()
+{
     if (highScoreDirectoryList)
         delete highScoreDirectoryList;
     if (trackDirectoryList)
@@ -202,7 +208,8 @@ TrackGameMode::~TrackGameMode() {
 }
 
 // 0x00522680 (TrackGame slot 4): clears the network race state.
-int TrackGameMode::ResetNetworkRace() {
+int TrackGameMode::ResetNetworkRace()
+{
     int i;
 
     field_0x6a4 = 0;
@@ -221,7 +228,8 @@ int TrackGameMode::ResetNetworkRace() {
 // The defaults of the TrackGameMode+0x6ac options (overlay,
 // name tags, intro movie; the name is inference); the last
 // 0x14 bytes are cleared with an inline memset.
-void TrackGameMode::ResetInterfaceOptions(TrackGameInterfaceOptions* options) {
+void TrackGameMode::ResetInterfaceOptions(TrackGameInterfaceOptions* options)
+{
     options->instrumentOverlayOn = 1;
     options->showRaceStatistics = 1;
     options->uiAnimations = 1;
@@ -245,7 +253,8 @@ void TrackGameMode::ResetInterfaceOptions(TrackGameInterfaceOptions* options) {
 
 // The defaults of +0xa20..+0xa4b, mostly sound settings (sound
 // on at +0xa28, volume 100 at +0xa40, 8-bit at +0xa48); the name is inference.
-void TrackGameMode::ResetSoundOptions(TrackGameSoundOptions* options) {
+void TrackGameMode::ResetSoundOptions(TrackGameSoundOptions* options)
+{
     options->cdAudioOn = 0;
     options->soundOn = 1;
     options->uiSounds = 1;
@@ -261,7 +270,8 @@ void TrackGameMode::ResetSoundOptions(TrackGameSoundOptions* options) {
 
 // The defaults of +0xa4c..+0xa67: display mode 0, shadows,
 // particles and sky cube on, detail level 6.
-void TrackGameMode::ResetGraphicsOptions(TrackGameGraphicsOptions* options) {
+void TrackGameMode::ResetGraphicsOptions(TrackGameGraphicsOptions* options)
+{
     options->displayMode = 0;
     options->shadows = 1;
     options->particles = 1;
@@ -270,7 +280,8 @@ void TrackGameMode::ResetGraphicsOptions(TrackGameGraphicsOptions* options) {
     options->detailLevel = 6;
 }
 
-void TrackGameMode::ResetControlOptions(TrackGameControlOptions* options) {
+void TrackGameMode::ResetControlOptions(TrackGameControlOptions* options)
+{
     options->responseSliders[0] = 50;
     options->feedback = 50;
     options->forceFeedback = 1;
@@ -294,7 +305,8 @@ void TrackGameMode::ResetControlOptions(TrackGameControlOptions* options) {
     strncpy(g_TrackGame->mode.resourceStrings[index], text, count);             \
     g_TrackGame->mode.resourceStrings[index][count] = 0;
 
-void TrackGameMode::ReloadResourceStrings(char (*names)[0x80]) {
+void TrackGameMode::ReloadResourceStrings(char (*names)[0x80])
+{
     char text[0x100];
     int length;
     int count;
@@ -314,7 +326,8 @@ void TrackGameMode::ReloadResourceStrings(char (*names)[0x80]) {
 #undef UNKNOWN_LOAD_NAME
 
 // The garage tables from KrustyUI (defaults when there is none).
-void TrackGameMode::CopyGarageTables(TrackGameGarageOptions* options) {
+void TrackGameMode::CopyGarageTables(TrackGameGarageOptions* options)
+{
     int i;
     int j;
     int k;
@@ -330,7 +343,8 @@ void TrackGameMode::CopyGarageTables(TrackGameGarageOptions* options) {
     }
 }
 
-void TrackGameMode::ResetSuspension(TrackGameGarageOptions* options) {
+void TrackGameMode::ResetSuspension(TrackGameGarageOptions* options)
+{
     options->suspension[0] = 0.5f;
     options->suspension[1] = 0.5f;
     options->suspension[2] = 0.5f;
@@ -339,18 +353,21 @@ void TrackGameMode::ResetSuspension(TrackGameGarageOptions* options) {
     options->suspension[5] = 0.5f;
 }
 
-void TrackGameMode::ResetEngineOptions(TrackGameGarageOptions* options) {
+void TrackGameMode::ResetEngineOptions(TrackGameGarageOptions* options)
+{
     options->engineSize = 250;
     options->fourStroke = 0;
     CopyGarageTables(options);
 }
 
-void TrackGameMode::ResetGarageOptions(TrackGameGarageOptions* options) {
+void TrackGameMode::ResetGarageOptions(TrackGameGarageOptions* options)
+{
     ResetSuspension(options);
     ResetEngineOptions(options);
 }
 
-void TrackGameMode::ResetSettingsEntries() {
+void TrackGameMode::ResetSettingsEntries()
+{
     int i;
 
     for (i = 0; i < 8; i++) {
@@ -362,7 +379,8 @@ void TrackGameMode::ResetSettingsEntries() {
 }
 
 
-int TrackGameMode::CreateDirectoryLists() {
+int TrackGameMode::CreateDirectoryLists()
+{
 
     ChooseDisplayMode(0, &displayModeIndex);
     highScoreDirectoryList = new(__FILE__, 383) DirectoryList;
@@ -373,7 +391,8 @@ int TrackGameMode::CreateDirectoryLists() {
     return 0;
 }
 
-void TrackGameMode::ChooseDisplayMode(const void* guid, int* mode) {
+void TrackGameMode::ChooseDisplayMode(const void* guid, int* mode)
+{
     TrackGame* game = g_TrackGame;
     int i;
 
@@ -427,7 +446,8 @@ void TrackGameMode::ChooseDisplayMode(const void* guid, int* mode) {
 }
 
 // Loads the profile's control file.
-void TrackGameMode::LoadControllerChoice() {
+void TrackGameMode::LoadControllerChoice()
+{
     unsigned long size;
     char controller[0x80];
     char last[0x80];
@@ -446,7 +466,8 @@ void TrackGameMode::LoadControllerChoice() {
 }
 
 // Saves the profile's control file.
-void TrackGameMode::SaveControllerChoice() {
+void TrackGameMode::SaveControllerChoice()
+{
     unsigned long size;
     char controller[0x80];
     char path[0x104];
@@ -465,7 +486,8 @@ void TrackGameMode::SaveControllerChoice() {
 // 0x005231f0 (TrackGame slot 4): loads the profile; 1 when it has a name.
 // Without a profile file the name is cleared and a default TrackGameMode is
 // built and destroyed on the stack.
-int TrackGameMode::LoadProfile() {
+int TrackGameMode::LoadProfile()
+{
     char path[0x104];
     FILE* file;
 
@@ -520,7 +542,8 @@ int TrackGameMode::LoadProfile() {
 }
 
 // Saves the profile.
-void TrackGameMode::SaveProfile() {
+void TrackGameMode::SaveProfile()
+{
     char path[0x104];
     FILE* file;
 
@@ -564,7 +587,8 @@ void TrackGameMode::SaveProfile() {
     SaveControllerChoice();
 }
 
-int TrackGameMode::WaitForCd() {
+int TrackGameMode::WaitForCd()
+{
     char text[0x80];
 
     SendMessageA(g_TrackGame->windowHandle, WM_SYSCOMMAND, SC_MINIMIZE, 0);
@@ -586,7 +610,8 @@ int TrackGameMode::WaitForCd() {
 // Not exact (190 of 355 bytes, 357 compiled: retail keeps fopen's result in
 // eax until the found block, VC6 gives `file` edx; docs/UIINFO.md lists the
 // forms tried).
-int TrackGameMode::FindDataFile(const char* name, char* path) {
+int TrackGameMode::FindDataFile(const char* name, char* path)
+{
     char buffer[0x104];
     int skip;
     FILE* file;
@@ -620,7 +645,8 @@ int TrackGameMode::FindDataFile(const char* name, char* path) {
     return 0;
 }
 
-int TrackGameMode::FindFileDirectory(int subdirectory, char* name, const char* kind, char* path) {
+int TrackGameMode::FindFileDirectory(int subdirectory, char* name, const char* kind, char* path)
+{
     char drive[4];
     char file[0x104];
     char directory[0x100];
@@ -643,17 +669,20 @@ int TrackGameMode::FindFileDirectory(int subdirectory, char* name, const char* k
     return result;
 }
 
-void TrackGameMode::CopyCurrentSeriesDirectory(char* name) {
+void TrackGameMode::CopyCurrentSeriesDirectory(char* name)
+{
     CopySeriesDirectory((short)raceSettings.eventType, (short)raceSettings.raceMode, name);
 }
 
-int TrackGameMode::CopySeriesDirectory(short a, short b, char* name) {
+int TrackGameMode::CopySeriesDirectory(short a, short b, char* name)
+{
     strcpy(name, seriesDirectories[raceSettings.series]);
     return 1;
 }
 
 // Looks for the "MCM2" CD.
-int TrackGameMode::FindCdDirectory() {
+int TrackGameMode::FindCdDirectory()
+{
     int index;
 
     if (installType != 2) {
@@ -670,7 +699,8 @@ int TrackGameMode::FindCdDirectory() {
 }
 
 // 0x00523c90 (TrackGame slot 1)
-int TrackGameMode::FindDataDirectory() {
+int TrackGameMode::FindDataDirectory()
+{
     unsigned long size;
     char text[0x104];
 
@@ -685,7 +715,8 @@ int TrackGameMode::FindDataDirectory() {
     return g_TrackGame->GetRegistryString("HardDriveRootPath", "", installDirectory, &size) != 0;
 }
 
-int TrackGameMode::OpenHelp(const char* topic, const char* parameters) {
+int TrackGameMode::OpenHelp(const char* topic, const char* parameters)
+{
     char name[0x104];
     char directory[0x104];
     char path[0x104];
@@ -705,7 +736,8 @@ int TrackGameMode::OpenHelp(const char* topic, const char* parameters) {
 }
 
 // 0x00523e50 (KrustyUI 0x004988a0): the bonus track names from PCSched.pb.
-void TrackGameMode::LoadBonusTrackNames() {
+void TrackGameMode::LoadBonusTrackNames()
+{
     ParameterBlock block;
     char key[0x100];
     FileStream* stream = new(__FILE__, 873) FileStream(g_ResourceManager);
@@ -740,11 +772,13 @@ void TrackGameMode::LoadBonusTrackNames() {
         delete stream;
 }
 
-void TrackGameMode::SelectSeries(int series) {
+void TrackGameMode::SelectSeries(int series)
+{
     raceSettings.series = series;
     currentSeriesDirectory = (int)seriesDirectories[series];
 }
 
-int TrackGameMode::GetSelectedSeries() {
+int TrackGameMode::GetSelectedSeries()
+{
     return raceSettings.series;
 }

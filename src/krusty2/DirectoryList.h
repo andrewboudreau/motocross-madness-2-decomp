@@ -36,7 +36,8 @@ public:
 // One directory entry: the found file's name and attributes
 // (FILE_ATTRIBUTE_NORMAL until set) and a tag CombinedDirectoryList uses.
 struct DirectoryEntry {
-    DirectoryEntry() {
+    DirectoryEntry()
+    {
         name[0] = 0;
         field_0x108 = 3;
         attributes = 0x80;                                 // FILE_ATTRIBUTE_NORMAL

@@ -14,13 +14,15 @@ float FastSqrt(float value);
 
 // The smaller of two floats.
 //! codegen: a function, not a ternary -> FOLLOW_CAMERA.md#followcameramin
-inline float FollowCameraMin(float a, float b) {
+inline float FollowCameraMin(float a, float b)
+{
     return (a < b) ? a : b;
 }
 
 // Absolute value.
 //! codegen: a test and a negation, not fabs -> FOLLOW_CAMERA.md#followcameraabs
-inline float FollowCameraAbs(float value) {
+inline float FollowCameraAbs(float value)
+{
     if (value < 0.0f)
         value = -value;
     return value;
@@ -32,7 +34,8 @@ inline float FollowCameraAbs(float value) {
 struct FollowCameraEase {
     // Starts at the value, with open limits and a scale of 1.
     //! codegen: the stores in this order -> FOLLOW_CAMERA.md#followcameraease
-    FollowCameraEase(float initialValue, float initialRate) {
+    FollowCameraEase(float initialValue, float initialRate)
+    {
         value = initialValue;
         rate = initialRate;
         maximum = FLT_MAX;
@@ -42,7 +45,8 @@ struct FollowCameraEase {
 
     // The value always changes; the rate (and a scale of 1) only when one is
     // given.
-    void Set(float newValue, float newRate) {
+    void Set(float newValue, float newRate)
+    {
         value = newValue;
         if (newRate != FLT_MAX) {
             rate = newRate;
@@ -51,7 +55,8 @@ struct FollowCameraEase {
     }
 
     // Eases the value toward `target` by min(dt, rate) / rate.
-    float Update(float target, float dt) {
+    float Update(float target, float dt)
+    {
         scale = FollowCameraMin(dt, rate) / rate;
         value = (target - value) * scale + value;
         return value;

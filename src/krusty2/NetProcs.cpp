@@ -36,7 +36,8 @@ static const char kSessionNameCharacters[] =
     "\xfd\xfe"
     "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-()$#";
 
-void JoinSelectedSession(DialogEvent* event) {
+void JoinSelectedSession(DialogEvent* event)
+{
     int selection = static_cast<UIListBox*>(event->dialog->FindControl("LstSessions", kControlAny))->GetSelectedRow();
     g_TrackGame->mode.selectedSession = selection;
     if (selection != -1 && event->dialog &&
@@ -51,7 +52,8 @@ void JoinSelectedSession(DialogEvent* event) {
     }
 }
 
-void HostJoinDlg::HandleEvent(DialogEvent* event) {
+void HostJoinDlg::HandleEvent(DialogEvent* event)
+{
     switch (event->kind) {
     case kDialogInit: {
         UIListBox* control = static_cast<UIListBox*>(FindControl("ButJoin", kControlAny));
@@ -173,7 +175,8 @@ void HostJoinDlg::HandleEvent(DialogEvent* event) {
     }
 }
 
-void SerialPopupDlg::HandleEvent(DialogEvent* event) {
+void SerialPopupDlg::HandleEvent(DialogEvent* event)
+{
     char text[128];
     switch (event->kind) {
     case kDialogCommand:
@@ -245,7 +248,8 @@ void SerialPopupDlg::HandleEvent(DialogEvent* event) {
     }
 }
 
-void TCPAddressDlg::HandleEvent(DialogEvent* event) {
+void TCPAddressDlg::HandleEvent(DialogEvent* event)
+{
     switch (event->kind) {
     case kDialogCommand:
         if (!_stricmp("CancelButton", event->controlName))
@@ -270,7 +274,8 @@ void TCPAddressDlg::HandleEvent(DialogEvent* event) {
     }
 }
 
-void EndNetworkGame() {
+void EndNetworkGame()
+{
     if (g_TrackGame->network) {
         delete g_TrackGame->network;
         g_TrackGame->network = 0;
@@ -281,7 +286,8 @@ void EndNetworkGame() {
     g_TrackGame->mode.raceSettings.multiplayerAiRacerCount = 0;
 }
 
-int EnsureNetworkInterface() {
+int EnsureNetworkInterface()
+{
     if (!g_TrackGame->network && !g_TrackGame->CreateNetworkInterface(1)) {
         EndNetworkGame();
         return 0;
@@ -289,7 +295,8 @@ int EnsureNetworkInterface() {
     return 1;
 }
 
-void SessionDlg::HandleEvent(DialogEvent* event) {
+void SessionDlg::HandleEvent(DialogEvent* event)
+{
     switch (event->kind) {
     case kDialogCommand:
         if (!_stricmp("CancelButton", event->controlName))
@@ -313,7 +320,8 @@ void SessionDlg::HandleEvent(DialogEvent* event) {
     }
 }
 
-void WaitOrCallDlg::HandleEvent(DialogEvent* event) {
+void WaitOrCallDlg::HandleEvent(DialogEvent* event)
+{
     switch (event->kind) {
     case kDialogCommand:
         if (!_stricmp("ButRight", event->controlName)) {
@@ -376,7 +384,8 @@ void WaitOrCallDlg::HandleEvent(DialogEvent* event) {
     }
 }
 
-void ConnectErrorDlg::HandleEvent(DialogEvent* event) {
+void ConnectErrorDlg::HandleEvent(DialogEvent* event)
+{
     switch (event->kind) {
     case kDialogCommand:
         if (!_stricmp("ButMiddle", event->controlName))
@@ -402,7 +411,8 @@ void ConnectErrorDlg::HandleEvent(DialogEvent* event) {
     }
 }
 
-void PlayerRemovedDlg::HandleEvent(DialogEvent* event) {
+void PlayerRemovedDlg::HandleEvent(DialogEvent* event)
+{
     switch (event->kind) {
     case kDialogCommand:
         if (!_stricmp("ButRight", event->controlName)) {

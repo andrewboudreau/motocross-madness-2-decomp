@@ -4,5 +4,6 @@
 // the cue index to the primary StatsOverlay pointer produced by CreateOverlays.
 // The method name, semantic purpose and original TU remain provisional;
 // sharing this empty address with other methods does not establish identity.
-void StatsOverlay::SetCueIndex(int) {
+void StatsOverlay::SetCueIndex(int)
+{
 }

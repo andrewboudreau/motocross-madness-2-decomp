@@ -28,7 +28,8 @@ public:
     Rectangle2D& operator=(const Rectangle2D& other);
 
     // Inline (TextService.cpp's constructor addresses the rectangle once).
-    void SetCorners(float x1, float y1, float x2, float y2) {
+    void SetCorners(float x1, float y1, float x2, float y2)
+    {
         topLeft.x = x1;
         topLeft.y = y1;
         bottomRight.x = x2;

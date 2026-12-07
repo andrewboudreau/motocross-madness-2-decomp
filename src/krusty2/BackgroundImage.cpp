@@ -30,7 +30,8 @@ CameraRect g_DrawImageRectDrawnRect;
 int g_GetDcRegionIndex;
 CameraRect g_GetDcClipRect;
 
-BackgroundImage::BackgroundImage(int flags) : GameObject(flags) {
+BackgroundImage::BackgroundImage(int flags) : GameObject(flags)
+{
     imageVisible = 1;
     copyValid = 0;
     currentImage = 0;
@@ -63,7 +64,8 @@ static inline int ModeWidth(PCVideoCard* display)
 // While the camera covers the whole screen the background is
 // restored from the off-screen copy region by region; otherwise (or while
 // frames are left to restore) the whole copy is restored.
-int BackgroundImage::RenderPre3D() {
+int BackgroundImage::RenderPre3D()
+{
     if (!fullRestoreFrames) {
         Camera* camera = Target()->currentCamera;
         if (!camera || !camera->isEnabled || !camera->projectionChangeFrames ||
@@ -93,7 +95,8 @@ int BackgroundImage::RenderPre3D() {
     return 1;
 }
 
-int BackgroundImage::RenderPost3D() {
+int BackgroundImage::RenderPost3D()
+{
     if (currentImage && imageVisible) {
         g_BackgroundImageRect.left = 0;
         g_BackgroundImageRect.top = 0;
@@ -108,7 +111,8 @@ int BackgroundImage::RenderPost3D() {
 
 // Creates the off-screen copy with the back buffer's size and
 // format and four regions; releases the object on failure.
-GameObject* BackgroundImage::SetRenderContext(void* context) {
+GameObject* BackgroundImage::SetRenderContext(void* context)
+{
     DDSurfaceDesc2 desc;
     int i;
 
@@ -134,7 +138,8 @@ failed:
     return 0;
 }
 
-BackgroundImage::~BackgroundImage() {
+BackgroundImage::~BackgroundImage()
+{
     if (heldDc && heldDcSurface)
         heldDcSurface->ReleaseDC(heldDc);
     if (offscreenCopy) {
@@ -149,7 +154,8 @@ BackgroundImage::~BackgroundImage() {
         DebugFree(regionTable, __FILE__, 230);
 }
 
-void BackgroundImage::SetImage(PCTextureMap* image) {
+void BackgroundImage::SetImage(PCTextureMap* image)
+{
     if (image) {
         if (!currentImage)
             imageRegion = AllocRegion(0);
@@ -161,7 +167,8 @@ void BackgroundImage::SetImage(PCTextureMap* image) {
 }
 
 // A free region, or four more.
-int BackgroundImage::AllocRegion(int owner) {
+int BackgroundImage::AllocRegion(int owner)
+{
     int i;
 
     if (regionCapacity > regionCount) {
@@ -193,7 +200,8 @@ int BackgroundImage::AllocRegion(int owner) {
     return -1;
 }
 
-void BackgroundImage::ReleaseRegion(int index) {
+void BackgroundImage::ReleaseRegion(int index)
+{
     if (regionTable && index < regionCapacity) {
         if (regionTable[index].framesLeft)
             regionTable[index].framesLeft--;
@@ -203,7 +211,8 @@ void BackgroundImage::ReleaseRegion(int index) {
 }
 
 // Records `rect` (clipped to the target) for the current frame.
-void BackgroundImage::SetRegionRect(int index, CameraRect* rect) {
+void BackgroundImage::SetRegionRect(int index, CameraRect* rect)
+{
     if (rect->bottom + rect->top && rect->right + rect->left) {
         if (regionTable[index].framesLeft) {
             regionTable[index].frameRects[Target()->frameIndex] = *rect;
@@ -217,7 +226,8 @@ void BackgroundImage::SetRegionRect(int index, CameraRect* rect) {
 
 // Copies each region's current-frame rectangle back from the
 // off-screen copy and ages the regions.
-int BackgroundImage::RestoreRegions() {
+int BackgroundImage::RestoreRegions()
+{
     if (regionCount) {
         for (int i = 0; i < regionCapacity; i++) {
             if (regionTable[i].framesLeft) {
@@ -237,7 +247,8 @@ int BackgroundImage::RestoreRegions() {
 
 // Clears the depth buffer under each region's previous-frame
 // rectangle.
-int BackgroundImage::ClearRegionDepth() {
+int BackgroundImage::ClearRegionDepth()
+{
     if (regionCount && Target()->currentCamera) {
         int frame = Target()->frameIndex - 1;
         if (frame < 0)
@@ -263,7 +274,8 @@ int BackgroundImage::ClearRegionDepth() {
 // surfaces); `frames` counts full redraws still owed. The region rectangle is
 // re-read for each use: the global stores could alias it.
 int BackgroundImage::DrawImage(PCTextureMap* image, CameraRect* rect, void* sourceRect, int flags,
-                                           int index, int dirty, int* frames, int skip) {
+                                           int index, int dirty, int* frames, int skip)
+{
     if (dirty) {
         if (copyValid) {
             if (*frames) {
@@ -317,7 +329,8 @@ int BackgroundImage::DrawImage(PCTextureMap* image, CameraRect* rect, void* sour
 // As 0x00404480, but copies `rect` of the image to (x, y)
 // through PCTextureMap 0x004c7b40.
 int BackgroundImage::DrawImageRect(PCTextureMap* image, int x, int y, CameraRect* rect, int flags, int index,
-                                           int dirty, int* frames, unsigned char* table) {
+                                           int dirty, int* frames, unsigned char* table)
+{
     if (dirty) {
         if (copyValid) {
             if (*frames) {
@@ -377,7 +390,8 @@ int BackgroundImage::DrawImageRect(PCTextureMap* image, int x, int y, CameraRect
 // Not exact (115 of 678 bytes, equal size: the zero register and the place of
 // the DC return block differ; docs/BACKGROUND_DC.md).
 int BackgroundImage::GetDc(void** dc, CameraRect* rect, int index, int dirty, int* frames, int* more,
-                           CameraRect* clip) {
+                           CameraRect* clip)
+{
     DirectDrawSurface* surface;
     *dc = 0;
     *more = 0;
@@ -456,7 +470,8 @@ int BackgroundImage::GetDc(void** dc, CameraRect* rect, int index, int dirty, in
     return 0;
 }
 
-int BackgroundImage::ReleaseDc() {
+int BackgroundImage::ReleaseDc()
+{
     if (heldDcSurface)
         heldDcSurface->ReleaseDC(heldDc);
     heldDcSurface = 0;
@@ -464,11 +479,13 @@ int BackgroundImage::ReleaseDc() {
     return 1;
 }
 
-void BackgroundImage::MarkRegionPending(int index) {
+void BackgroundImage::MarkRegionPending(int index)
+{
     regionTable[index].pendingFrame = Target()->frameIndex;
 }
 
-void BackgroundImage::ResetPendingRects() {
+void BackgroundImage::ResetPendingRects()
+{
     for (int i = 0; i < regionCapacity; i++) {
         if (regionTable[i].framesLeft > 0 && regionTable[i].pendingFrame != -1) {
             int frame = regionTable[i].pendingFrame;
@@ -481,7 +498,8 @@ void BackgroundImage::ResetPendingRects() {
     }
 }
 
-void BackgroundImage::ClearRegionRect(int index) {
+void BackgroundImage::ClearRegionRect(int index)
+{
     regionTable[index].pendingFrame = -1;
     regionTable[index].frameRects[Target()->frameIndex].top = 0;
     regionTable[index].frameRects[Target()->frameIndex].bottom = 0;
@@ -491,7 +509,8 @@ void BackgroundImage::ClearRegionRect(int index) {
 
 // Owes a full restore for every buffered frame (and asks the
 // camera to redraw).
-void BackgroundImage::MarkAllDirty() {
+void BackgroundImage::MarkAllDirty()
+{
     fullRestoreFrames = Target()->frameModulus + 1;
     Camera* camera = Target()->currentCamera;
     if (camera) {
@@ -501,7 +520,8 @@ void BackgroundImage::MarkAllDirty() {
     }
 }
 
-int BackgroundImage::OnActivate() {
+int BackgroundImage::OnActivate()
+{
     MarkAllDirty();
     return 1;
 }
@@ -510,7 +530,8 @@ int BackgroundImage::OnActivate() {
 // Vec3 constructor copy (0x00404e60); ownership by position only. Flags
 // the +0x58 objects of the two entries the owner currently picks, then
 // picks `a` and `b` and clears theirs.
-void TrackGameViewOwner::SelectLapGates(int gate, int nextGate, void* racer) {
+void TrackGameViewOwner::SelectLapGates(int gate, int nextGate, void* racer)
+{
     if (gates[lapGate]->marker) {
         gates[lapGate]->marker->field_0x44 = 1;
         gates[nextLapGate]->marker->field_0x44 = 1;

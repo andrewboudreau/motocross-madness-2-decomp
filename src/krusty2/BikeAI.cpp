@@ -1583,10 +1583,12 @@ inline Vec3 BikeAINormalizeInline(const Vec3& v)
 
 // A gate (RaceGate, BikeRaceNode.h) keeps its centre and direction as
 // Vector3s; the racing line's math is Vec3's (the same three floats).
-static inline const Vec3& GateCenter(const RaceGate* gate) {
+static inline const Vec3& GateCenter(const RaceGate* gate)
+{
     return *reinterpret_cast<const Vec3*>(&gate->center);
 }
-static inline const Vec3& GateDirection(const RaceGate* gate) {
+static inline const Vec3& GateDirection(const RaceGate* gate)
+{
     return *reinterpret_cast<const Vec3*>(&gate->direction);
 }
 

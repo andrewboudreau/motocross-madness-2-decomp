@@ -5,19 +5,23 @@
 #include "DebugAlloc.h"
 #include "FontTexture.h"
 
-LoadedFontTextureManager::LoadedFontTextureManager() {
+LoadedFontTextureManager::LoadedFontTextureManager()
+{
 }
 
-FontTextureManager::FontTextureManager() {
+FontTextureManager::FontTextureManager()
+{
     firstNode = 0;
     nodeCount = 0;
 }
 
-FontTextureManager::~FontTextureManager() {
+FontTextureManager::~FontTextureManager()
+{
     DeleteFonts();
 }
 
-void FontTextureManager::AddFont(FontTexture* font) {
+void FontTextureManager::AddFont(FontTexture* font)
+{
     FontTextureNode* last = 0;
     FontTextureNode* node;
 
@@ -34,7 +38,8 @@ void FontTextureManager::AddFont(FontTexture* font) {
 // the font. Each branch of the unlink ends in its own `delete node`; VC6
 // merges the two into one tail, which keeps the delete's stack cleanup
 // apart from the release call's (retail's two `add esp, 4`).
-void FontTextureManager::DeleteFont(FontTexture* font) {
+void FontTextureManager::DeleteFont(FontTexture* font)
+{
     FontTextureNode* previous = 0;
     FontTextureNode* node;
 
@@ -55,7 +60,8 @@ void FontTextureManager::DeleteFont(FontTexture* font) {
     }
 }
 
-void FontTextureManager::DeleteFonts() {
+void FontTextureManager::DeleteFonts()
+{
     FontTextureNode* node;
 
     while ((node = firstNode) != 0) {
@@ -69,7 +75,8 @@ void FontTextureManager::DeleteFonts() {
 // The node whose font is named `name`, or 0. Written as
 // `while (1)` with breaks, the `node != 0` test stays at the top of the
 // loop as in retail; a `while (node && ...)` condition is rotated.
-FontTextureNode* FontTextureManager::FindFont(const char* name) {
+FontTextureNode* FontTextureManager::FindFont(const char* name)
+{
     FontTextureNode* node = firstNode;
 
     while (1) {

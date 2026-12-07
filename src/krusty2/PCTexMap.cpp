@@ -10,7 +10,8 @@
 #include "D3DConstants.h"
 #include "Quantize.h"
 
-PCTextureMap::PCTextureMap(TextureMapManager* manager, int value) : TextureMap(manager, value) {
+PCTextureMap::PCTextureMap(TextureMapManager* manager, int value) : TextureMap(manager, value)
+{
     systemSurface = 0;
     textureSurface = 0;
     texturePalette = 0;
@@ -20,7 +21,8 @@ PCTextureMap::PCTextureMap(TextureMapManager* manager, int value) : TextureMap(m
 // Frees the decoder, takes the system-memory surface's size
 // (bytes per pixel x height x width, 4/3 more with mip levels) off the
 // DirectX memory count and releases it, then releases the texture surface.
-PCTextureMap::~PCTextureMap() {
+PCTextureMap::~PCTextureMap()
+{
     if (videoDecoder) {
         delete videoDecoder;
         videoDecoder = 0;
@@ -42,7 +44,8 @@ PCTextureMap::~PCTextureMap() {
     }
 }
 
-void PCTextureMap::RecreateIfLost() {
+void PCTextureMap::RecreateIfLost()
+{
     if (textureSurface && textureSurface->IsLost()) {
         ReleaseTextureSurface();
         CreateTextureSurface(1, 0, 0);
@@ -52,13 +55,15 @@ void PCTextureMap::RecreateIfLost() {
 }
 
 // The larger of two formats' pixel sizes (re-evaluated, max-macro style).
-static inline int LargerPixelSize(int first, int second) {
+static inline int LargerPixelSize(int first, int second)
+{
     return PixelFormatBytesPerPixel(first) > PixelFormatBytesPerPixel(second) ? PixelFormatBytesPerPixel(first)
                                                                          : PixelFormatBytesPerPixel(second);
 }
 
 // Reads `rows` rows of `rowSize` bytes; whether they were all read.
-static inline int ReadRows(FileStream* stream, void* bits, int rowSize, int rows) {
+static inline int ReadRows(FileStream* stream, void* bits, int rowSize, int rows)
+{
     return stream->Read(bits, rowSize, rows) == rows;
 }
 
@@ -72,7 +77,8 @@ static inline int ReadRows(FileStream* stream, void* bits, int rowSize, int rows
 int PCTextureMap::LoadSurface(FileStream* stream, int width, int height, int minimumSize,
                               int fileFormat, int dataSize, int format, ColorMapper* palette,
                               int flags, void* surfacePalette, int srcBlend, int destBlend,
-                              TextureContext* choice, int alphaThreshold, unsigned int key) {
+                              TextureContext* choice, int alphaThreshold, unsigned int key)
+{
     int offsets[12];
     DDSCaps2 caps;
     DDSurfaceDesc2 desc;
@@ -242,7 +248,8 @@ int PCTextureMap::LoadSurface(FileStream* stream, int width, int height, int min
 // creates +0x70 from `desc` in one the render target accepts (flag 4 skips
 // that check), then counts the surface (4/3 more with mip levels) in DirectX
 // memory.
-int PCTextureMap::CreateSystemSurface(DDSurfaceDesc2* desc, int flags, int* formats) {
+int PCTextureMap::CreateSystemSurface(DDSurfaceDesc2* desc, int flags, int* formats)
+{
     for (; *formats; formats++) {
         mapFormat = *formats;
         if (desc->flags & 0x1000)
@@ -261,7 +268,8 @@ int PCTextureMap::CreateSystemSurface(DDSurfaceDesc2* desc, int flags, int* form
 }
 
 // Appends a render-state pair for slot 19 to apply.
-static inline void AppendRenderStatePair(TextureMap* map, int state, int value) {
+static inline void AppendRenderStatePair(TextureMap* map, int state, int value)
+{
     map->statePairs[map->statePairCount].state = state;
     map->statePairs[map->statePairCount].value = value;
     map->statePairCount++;
@@ -277,7 +285,8 @@ int PCTextureMap::CreateSurface(void* bits, int width, int height, int stride, i
                                 int sourceFormat, int format, ColorMapper* palette,
                                 int flags, void* surfacePalette, int checkMemory, int unused,
                                 int srcBlend, int destBlend, TextureContext* choice,
-                                int alphaThreshold, unsigned int key) {
+                                int alphaThreshold, unsigned int key)
+{
     int mipmapped;
     DDSurfaceDesc2 desc;
     unsigned char pixelFormat[0x20];
@@ -473,7 +482,8 @@ failed:
 // Not exact (333 of 600 bytes, 590 compiled: VC6 keeps the constant 1 in ebp
 // and the copy in ebx, retail the other way round; docs/PCTEXTUREMAP.md lists
 // the forms tried and docs/TEXTURE_CLONE.md the behaviour review).
-TextureMap* PCTextureMap::Clone() {
+TextureMap* PCTextureMap::Clone()
+{
     TextureMap* copy;
     TextureMapManager* manager;
     int cached = (mapFlags & 1) != 0;
@@ -525,7 +535,8 @@ TextureMap* PCTextureMap::Clone() {
     return 0;
 }
 
-int PCTextureMap::RestoreTextureSurface() {
+int PCTextureMap::RestoreTextureSurface()
+{
     if (textureSurface && textureSurface->IsLost()) {
         textureSurface->Release();
         if (systemSurface == textureSurface)
@@ -536,7 +547,8 @@ int PCTextureMap::RestoreTextureSurface() {
     return 1;
 }
 
-int PCTextureMap::IsResident() {
+int PCTextureMap::IsResident()
+{
     return textureSurface != 0;
 }
 
@@ -544,7 +556,8 @@ int PCTextureMap::IsResident() {
 // it is already in non-local video memory and `localVideo` is clear, or
 // when Game+0x2d0 is set); `asRenderTarget` adds DDSCAPS_3DDEVICE and
 // `upload` then asks slot 9 to upload it.
-int PCTextureMap::CreateTextureSurface(int upload, int asRenderTarget, int localVideo) {
+int PCTextureMap::CreateTextureSurface(int upload, int asRenderTarget, int localVideo)
+{
     if (textureSurface)
         goto done;
     if (systemSurface) {
@@ -584,7 +597,8 @@ failed:
     return 0;
 }
 
-void PCTextureMap::ReleaseTextureSurface() {
+void PCTextureMap::ReleaseTextureSurface()
+{
     if (textureSurface) {
         textureSurface->Release();
         textureSurface = 0;
@@ -599,7 +613,8 @@ void PCTextureMap::ReleaseTextureSurface() {
 // applies the colour key. The level loop tests its two sizes in separate
 // `break`s: a `while (a && b)` condition is rotated to the bottom, retail
 // re-runs the test at the top of every pass.
-int PCTextureMap::Upload(Win32Rect* rect, int mode) {
+int PCTextureMap::Upload(Win32Rect* rect, int mode)
+{
     if (!systemSurface || !textureSurface)
         return 0;
     DirectDrawSurface* source = systemSurface;
@@ -649,7 +664,8 @@ int PCTextureMap::Upload(Win32Rect* rect, int mode) {
 }
 
 // Fills each mip level by downsampling the level above it.
-int PCTextureMap::BuildMipLevels(int filter) {
+int PCTextureMap::BuildMipLevels(int filter)
+{
     DirectDrawSurface* level;
     void* sourceBits;
     int bytesPerPixel;
@@ -694,20 +710,23 @@ failed:
     return 0;
 }
 
-int PCTextureMap::SetAsTexture() {
+int PCTextureMap::SetAsTexture()
+{
     if (textureSurface &&
         !((PCRenderTarget*)g_TrackGame->renderTarget)->device->SetTexture(0, textureSurface))
         return 1;
     return 0;
 }
 
-void PCTextureMap::Bind() {
+void PCTextureMap::Bind()
+{
     SetAsTexture();
     for (int i = 0; i < statePairCount; i++)
         g_TrackGame->renderTarget->SetRenderState(statePairs[i].state, statePairs[i].value, 0);
 }
 
-void* PCTextureMap::LockSurface(void* rect, long* pitch, int flags) {
+void* PCTextureMap::LockSurface(void* rect, long* pitch, int flags)
+{
     DDSurfaceDesc2 desc;
     memset(&desc, 0, sizeof(desc));
     desc.size = sizeof(desc);
@@ -718,11 +737,13 @@ void* PCTextureMap::LockSurface(void* rect, long* pitch, int flags) {
     return desc.surface;
 }
 
-int PCTextureMap::UnlockSurface(void* rect) {
+int PCTextureMap::UnlockSurface(void* rect)
+{
     return !systemSurface->Unlock(rect);
 }
 
-void* PCTextureMap::LockLevel(int level) {
+void* PCTextureMap::LockLevel(int level)
+{
     DirectDrawSurface* surface = FindMipLevel(level);
     if (surface) {
         DDSurfaceDesc2 desc;
@@ -734,7 +755,8 @@ void* PCTextureMap::LockLevel(int level) {
     return 0;
 }
 
-int PCTextureMap::UnlockLevel(int level) {
+int PCTextureMap::UnlockLevel(int level)
+{
     DirectDrawSurface* surface = FindMipLevel(level);
     if (surface && !surface->Unlock(0))
         return 1;
@@ -742,7 +764,8 @@ int PCTextureMap::UnlockLevel(int level) {
 }
 
 int PCTextureMap::BlitTo(void* destinationRect, DirectDrawSurface* destination,
-                                        void* sourceRect, int flags, int skip) {
+                                        void* sourceRect, int flags, int skip)
+{
     if (!skip)
         return !destination->Blt(destinationRect, systemSurface, sourceRect, flags, 0);
     return 0;
@@ -755,7 +778,8 @@ int PCTextureMap::BlitTo(void* destinationRect, DirectDrawSurface* destination,
 // a byte through the destination WORD value, including its low-address fault.
 // Not exact (402 of 750 bytes, 746 compiled; docs/TEXTURE_RECT_COPY.md).
 int PCTextureMap::CopyRectTo(unsigned long x, unsigned long y, DirectDrawSurface* destination,
-                                        Win32Rect* rect, int flags, unsigned char* table) {
+                                        Win32Rect* rect, int flags, unsigned char* table)
+{
     DDSurfaceDesc2 source;
     DDSurfaceDesc2 target;
     long left, top, right, bottom;
@@ -816,7 +840,8 @@ failed:
 
 // Sets render state `state` to `value` in the texture's list, appending it
 // when absent.
-static inline void SetRenderStatePair(TextureMap* map, int state, int value) {
+static inline void SetRenderStatePair(TextureMap* map, int state, int value)
+{
     int i;
     for (i = 0; i < map->statePairCount; i++) {
         if (map->statePairs[i].state == state)
@@ -833,7 +858,8 @@ static inline void SetRenderStatePair(TextureMap* map, int state, int value) {
 
 // Converts a 24-bit colour to the texture's format (555, 565 or
 // a palette index) and stores it as the colour key.
-void PCTextureMap::SetColorKey(unsigned int color) {
+void PCTextureMap::SetColorKey(unsigned int color)
+{
     int key;
     if (mapFormat == 555)
         key = Pack555(color);
@@ -850,7 +876,8 @@ void PCTextureMap::SetColorKey(unsigned int color) {
 // (converted to the texture's format) the colour key. Magenta itself only
 // sets the key, except in format 8888, where the key pixels also lose
 // their alpha.
-int PCTextureMap::ColorKeyLevel(DirectDrawSurface* surface, unsigned int color) {
+int PCTextureMap::ColorKeyLevel(DirectDrawSurface* surface, unsigned int color)
+{
     if (color == 0xff00ff && mapFormat != 8888) {
         SetColorKey(color);
         return 1;
@@ -911,7 +938,8 @@ failed:
 // For 555, 565, 24-bit and 1555 formats, applies colour `color` as the
 // key on every level (0x004c7ef0), re-uploads, sets the surfaces' colour key
 // and records render states 0x29 = 1 and 0x1b = 0.
-int PCTextureMap::ApplyColorKey(unsigned int color) {
+int PCTextureMap::ApplyColorKey(unsigned int color)
+{
     if (mapFormat != 555 && mapFormat != 565 && mapFormat != 888 && mapFormat != 1555)
         return 0;
     if (systemSurface) {
@@ -949,7 +977,8 @@ int PCTextureMap::ApplyColorKey(unsigned int color) {
 // Follows the attached mip surfaces, halving the width, until it
 // reaches `width`. (`next` shares the dead parameter's stack slot, as in
 // retail.)
-DirectDrawSurface* PCTextureMap::FindMipLevel(int width) {
+DirectDrawSurface* PCTextureMap::FindMipLevel(int width)
+{
     DDSCaps2 caps;
     memset(&caps, 0, sizeof(caps));
     int size = textureWidth;
@@ -972,7 +1001,8 @@ DirectDrawSurface* PCTextureMap::FindMipLevel(int width) {
 }
 
 // Dumps every mip level (0x004c84e0).
-int PCTextureMap::DumpAllLevels() {
+int PCTextureMap::DumpAllLevels()
+{
     if (systemSurface) {
         DumpLevel(systemSurface, 0);
         if (mipCount > 1) {
@@ -996,7 +1026,8 @@ int PCTextureMap::DumpAllLevels() {
 }
 
 // Locks a level and writes it to a file (0x004c8550).
-int PCTextureMap::DumpLevel(DirectDrawSurface* surface, const char* name) {
+int PCTextureMap::DumpLevel(DirectDrawSurface* surface, const char* name)
+{
     DDSurfaceDesc2 desc;
     memset(&desc, 0, sizeof(desc));
     desc.size = sizeof(desc);
@@ -1009,7 +1040,8 @@ int PCTextureMap::DumpLevel(DirectDrawSurface* surface, const char* name) {
 // Writes a locked level to C:\temp\<name><nnn>.bmp (8-bit) or
 // .tga (anything else, converted to 32-bit first), taking the first number
 // with no existing file. `name` defaults to "tex".
-void PCTextureMap::WriteLevel(DDSurfaceDesc2* desc, const char* name) {
+void PCTextureMap::WriteLevel(DDSurfaceDesc2* desc, const char* name)
+{
     char path[260];
     BitmapFile bitmap;
     const char* extension = desc->pixelFormat.bitCount == 8 ? ".bmp" : ".tga";
@@ -1047,7 +1079,8 @@ void PCTextureMap::WriteLevel(DDSurfaceDesc2* desc, const char* name) {
 // Formats the name of a DirectDraw result into a local buffer.
 // Nothing reads the text, `file` or `line` in retail (the output was
 // presumably compiled out). Cases are in retail's body order.
-void ReportDirectDrawError(long result, const char* file, int line) {
+void ReportDirectDrawError(long result, const char* file, int line)
+{
     char text[256];
     switch (result) {
     case 0x800401f0:

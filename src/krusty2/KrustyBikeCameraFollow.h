@@ -10,7 +10,8 @@
 #include "D3DIMSoulTree.h"
 #include "KrustyBikeCore.h"
 
-inline void KrustyBikeCamera::StartFollowing(KrustyBike* racer) {
+inline void KrustyBikeCamera::StartFollowing(KrustyBike* racer)
+{
     if (bike != 0 && !racer->race->forceHighLod) {
         ((D3DIMSoultreeObject*)bike->modelNode)->SetLowestLod(1);
         ((D3DIMSoultreeObject*)bike->riderCharacter->modelNode)->SetLowestLod(1);

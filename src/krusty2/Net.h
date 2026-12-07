@@ -308,7 +308,8 @@ public:
 // NetworkInterface::Initialize builds seven of them.
 class PlayerInfoType : public InfoType {
 public:
-    PlayerInfoType() {
+    PlayerInfoType()
+    {
         id = 0;
         name[0] = 0;
     }
@@ -335,7 +336,8 @@ public:
 // Its constructor (0x00523b94) is emitted by another TU.
 class SessionInfoType : public InfoType {
 public:
-    SessionInfoType() {
+    SessionInfoType()
+    {
         name[0] = 0;
         instance = 0;
     }

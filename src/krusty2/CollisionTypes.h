@@ -16,7 +16,8 @@ struct CollisionVec3 {
     CollisionVec3(float x_, float y_, float z_);
 };
 
-inline CollisionVec3 operator-(const CollisionVec3& a, const CollisionVec3& b) {
+inline CollisionVec3 operator-(const CollisionVec3& a, const CollisionVec3& b)
+{
     CollisionVec3 r;
     r.x = a.x - b.x;
     r.y = a.y - b.y;
@@ -24,7 +25,8 @@ inline CollisionVec3 operator-(const CollisionVec3& a, const CollisionVec3& b) {
     return r;
 }
 
-inline CollisionVec3 operator+(const CollisionVec3& a, const CollisionVec3& b) {
+inline CollisionVec3 operator+(const CollisionVec3& a, const CollisionVec3& b)
+{
     CollisionVec3 r;
     r.x = a.x + b.x;
     r.y = a.y + b.y;
@@ -32,12 +34,14 @@ inline CollisionVec3 operator+(const CollisionVec3& a, const CollisionVec3& b) {
     return r;
 }
 
-inline float CollisionDot(const CollisionVec3& a, const CollisionVec3& b) {
+inline float CollisionDot(const CollisionVec3& a, const CollisionVec3& b)
+{
     return a.x * b.x + a.y * b.y + a.z * b.z;
 }
 
 // Same component formula as CrossProduct in ../common/Math3D.h.
-inline CollisionVec3 CollisionCross(const CollisionVec3& a, const CollisionVec3& b) {
+inline CollisionVec3 CollisionCross(const CollisionVec3& a, const CollisionVec3& b)
+{
     CollisionVec3 r;
     r.x = a.y * b.z - a.z * b.y;
     r.y = a.z * b.x - a.x * b.z;
@@ -45,7 +49,8 @@ inline CollisionVec3 CollisionCross(const CollisionVec3& a, const CollisionVec3&
     return r;
 }
 
-inline CollisionVec3 operator*(const CollisionVec3& v, float s) {
+inline CollisionVec3 operator*(const CollisionVec3& v, float s)
+{
     CollisionVec3 r;
     r.x = v.x * s;
     r.y = v.y * s;

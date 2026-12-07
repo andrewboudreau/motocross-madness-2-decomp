@@ -84,7 +84,8 @@ unsigned int g_BitReaderWord;
 int g_BitReaderBitsUsed;
 unsigned int* g_BitReaderCursor;
 
-void GR_BitString::ShiftTowardFront(int count) {
+void GR_BitString::ShiftTowardFront(int count)
+{
     int remaining;
     int shiftWords;
     int words;
@@ -117,7 +118,8 @@ void GR_BitString::ShiftTowardFront(int count) {
         ShiftBitsTowardFront(count);
 }
 
-void GR_BitString::ShiftTowardBack(int count) {
+void GR_BitString::ShiftTowardBack(int count)
+{
     int words;
     int shiftWords;
     int remaining;
@@ -153,7 +155,8 @@ void GR_BitString::ShiftTowardBack(int count) {
 // moves whole words); zero and all-ones words take short paths.
 // Not exact (343 of 420 bytes: retail keeps `this` in ebp and `count` in ebx
 // and computes `32 - count` first; docs/BITSTRING_SHIFTS.md lists the forms tried).
-void GR_BitString::ShiftBitsTowardFront(int count) {
+void GR_BitString::ShiftBitsTowardFront(int count)
+{
     unsigned int* dst = (unsigned int*)data;
     unsigned int* src;
     int words = (bitCount + 31) / 32;
@@ -192,7 +195,8 @@ void GR_BitString::ShiftBitsTowardFront(int count) {
 // Shifts the words toward the back by 1..31 bits, last word first.
 // Not exact (387 of 442 bytes: retail keeps `src` in esi and `dst` in edx and
 // leaves the `src = dst - 1` step unfolded; docs/BITSTRING_SHIFTS.md).
-void GR_BitString::ShiftBitsTowardBack(int count) {
+void GR_BitString::ShiftBitsTowardBack(int count)
+{
     int words = (bitCount + 31) / 32;
     unsigned int* dst = (unsigned int*)data + words - 1;
     unsigned int* src = dst - 1;
@@ -229,7 +233,8 @@ void GR_BitString::ShiftBitsTowardBack(int count) {
         *--dst |= g_WordHighBitMasks[count];
 }
 
-GR_BitString::GR_BitString(const void* buffer, int bits, int flag) {
+GR_BitString::GR_BitString(const void* buffer, int bits, int flag)
+{
     bitCount = bits;
     fillWord = flag ? -1 : 0;
     data = (void*)buffer;
@@ -242,12 +247,14 @@ GR_BitString::GR_BitString(const void* buffer, int bits, int flag) {
     g_BitReaderWord = UNKNOWN_SWAP_BYTES(*g_BitReaderCursor);
 }
 
-GR_BitString::~GR_BitString() {
+GR_BitString::~GR_BitString()
+{
     if (!borrowedBuffer && data)
         delete data;
 }
 
-void GR_BitString::ReverseBytes(int* value) {
+void GR_BitString::ReverseBytes(int* value)
+{
     unsigned char* front;
     unsigned char* back;
     unsigned char c;
@@ -268,14 +275,16 @@ void GR_BitString::ReverseBytes(int* value) {
     }
 }
 
-void GR_BitString::Reverse() {
+void GR_BitString::Reverse()
+{
     int shift;
 
     ReverseBytes(&shift);
     Shift(shift);
 }
 
-void GR_BitString::Shift(int value) {
+void GR_BitString::Shift(int value)
+{
     if (data && bitCount) {
         if (value < 0)
             ShiftTowardFront(-value);
@@ -284,7 +293,8 @@ void GR_BitString::Shift(int value) {
     }
 }
 
-void GR_BitString::Invert() {
+void GR_BitString::Invert()
+{
     unsigned int* p;
     int words;
 

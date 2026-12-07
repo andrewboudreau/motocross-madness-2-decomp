@@ -57,7 +57,8 @@ void SetTaskSwitchAllowed(int value);
 // Adds `light` to `lights` when there is one. An inline helper: written out
 // at each of the three sites, VC6 here forms the bike loop's addresses as
 // [offset + list] instead of retail's [list + offset].
-static inline void KrustyUIAddLight(LightManager* lights, LightEmitter* light) {
+static inline void KrustyUIAddLight(LightManager* lights, LightEmitter* light)
+{
     if (light)
         lights->AddLight(light);
 }
@@ -67,13 +68,15 @@ static inline void KrustyUIAddLight(LightManager* lights, LightEmitter* light) {
 // no string or symbol names this wrapper.
 struct UnknownKrustyUIVector : public Vector3 {
     ~UnknownKrustyUIVector() {}
-    UnknownKrustyUIVector& operator=(const Vector3& v) {
+    UnknownKrustyUIVector& operator=(const Vector3& v)
+    {
         Vector3::operator=(v);
         return *this;
     }
 };
 
-inline Vector3 operator-(const Vector3& a, const Vector3& b) {
+inline Vector3 operator-(const Vector3& a, const Vector3& b)
+{
     return Vector3(a.x - b.x, a.y - b.y, a.z - b.z);
 }
 
@@ -90,7 +93,8 @@ int PixelFormatBytesPerPixel(int format);
     destination[strlen(source) < size - 1 ? strlen(source) : size - 1] = 0;
 
 // A random value in [0, 1).
-static inline float RandomUnit() {
+static inline float RandomUnit()
+{
     // The cast keeps VC6 from folding the scale into a following constant
     // factor or reordering it after a variable one.
     return (float)(rand() * (1.0f / 32768));
@@ -98,11 +102,13 @@ static inline float RandomUnit() {
 
 // cdecl 0x0049bda0: the GUI's progress callback. Last in retail; it stays before
 // its user Create (0x004988a0), which needs its declaration.
-void GuiProgressCallback() {
+void GuiProgressCallback()
+{
     g_TrackGame->mode.SaveProfile();
 }
 
-KrustyUI::KrustyUI(int flags) : GameObject(flags) {
+KrustyUI::KrustyUI(int flags) : GameObject(flags)
+{
     gui = 0;
     returnMenu = 0;
     previousMenu = 0;
@@ -130,23 +136,27 @@ KrustyUI::KrustyUI(int flags) : GameObject(flags) {
 // gives retail's register choice; plain member stores load `gui` first.
 // Kept file-local: declaring them in GUIManagerCore.h shifts the
 // declaration-count-sensitive PCStartupDlg::AddCircuitRow (0x004d59a0).
-static inline void SetToolTipBold(GUIManager* gui, int bold) {
+static inline void SetToolTipBold(GUIManager* gui, int bold)
+{
     gui->toolTipBold = bold;
 }
 
 // +0x3d0 holds a float (see GUIManagerCore.h).
-static inline void SetFontSizeOffset(GUIManager* gui, float offset) {
+static inline void SetFontSizeOffset(GUIManager* gui, float offset)
+{
     *(float*)&gui->fontSizeOffset = offset;
 }
 
-static inline void SetSoundVolume(GUIManager* gui, int volume) {
+static inline void SetSoundVolume(GUIManager* gui, int volume)
+{
     gui->soundVolume = volume;
 }
 
 // GameObject's slot 8, then loads the short strings and the GUI
 // settings, creates and sets up the GUI, restores the last profile and the
 // joystick filter, and (offline, when asked) opens the intro dialog.
-GameObject* KrustyUI::Create(RenderTarget* target, int showIntro) {
+GameObject* KrustyUI::Create(RenderTarget* target, int showIntro)
+{
     char font[128];
     char text[260];
     float scale;
@@ -229,7 +239,8 @@ GameObject* KrustyUI::Create(RenderTarget* target, int showIntro) {
 // Builds the garage scene (+0x464) on the first call with 1 or
 // -1: camera, lights, the garage and rider models and their shadow; with 2
 // or -1 afterwards, loads each bike model with its plate number once.
-void KrustyUI::BuildGarageScene(int value) {
+void KrustyUI::BuildGarageScene(int value)
+{
     static UnknownKrustyUIVector s408;
     static UnknownKrustyUIVector s438;
     static UnknownKrustyUIVector s448;
@@ -370,14 +381,16 @@ void KrustyUI::BuildGarageScene(int value) {
 }
 
 // Also hands the value to the +0x464 scene.
-int KrustyUI::AttachRenderContext(void* context) {
+int KrustyUI::AttachRenderContext(void* context)
+{
     GameObject::AttachRenderContext(context);
     if (garageScene)
         garageScene->AttachRenderContext(context);
     return 1;
 }
 
-void KrustyUI::Shutdown() {
+void KrustyUI::Shutdown()
+{
     SetTaskSwitchAllowed(0);
     if (!g_TrackGame->shuttingDown)
         gui->CloseDialogResource();
@@ -387,28 +400,32 @@ void KrustyUI::Shutdown() {
     }
 }
 
-void KrustyUI::ShowScene(GameObject* parent) {
+void KrustyUI::ShowScene(GameObject* parent)
+{
     if (garageScene) {
         parent->AppendChild(garageScene, -1);
         ((RenderTarget*)renderContext)->SetCamera(garageCamera);
     }
 }
 
-void KrustyUI::HideScene() {
+void KrustyUI::HideScene()
+{
     if (garageScene) {
         garageScene->Unlink();
         ((RenderTarget*)renderContext)->SetCamera(0);
     }
 }
 
-int KrustyUI::OnControlPress(ControlEvent* event, InputButtonState* entry) {
+int KrustyUI::OnControlPress(ControlEvent* event, InputButtonState* entry)
+{
     field_0x4a4 = 0;
     return GameObject::OnControlPress(event, entry) != 0;
 }
 
 // DPSYS_HOST (this player became the session host) sets the
 // network object's +0x10.
-int KrustyUI::OnNetworkMessage(int type, void* data, int from, int to, int flags) {
+int KrustyUI::OnNetworkMessage(int type, void* data, int from, int to, int flags)
+{
     if (GameObject::OnNetworkMessage(type, data, from, to, flags))
         return 1;
     if (type == DPSYS_HOST)
@@ -416,35 +433,42 @@ int KrustyUI::OnNetworkMessage(int type, void* data, int from, int to, int flags
     return 0;
 }
 
-void KrustyUI::Enable() {
+void KrustyUI::Enable()
+{
     GameObject::Enable();
 }
 
-void KrustyUI::Disable() {
+void KrustyUI::Disable()
+{
     GameObject::Disable();
 }
 
-int KrustyUI::Tick(float frameTime) {
+int KrustyUI::Tick(float frameTime)
+{
     return GameObject::Tick(frameTime);
 }
 
-int KrustyUI::OnActivate() {
+int KrustyUI::OnActivate()
+{
     GameObject::OnActivate();
     return 1;
 }
 
-void KrustyUI::ShowCursors() {
+void KrustyUI::ShowCursors()
+{
     if (gui)
         gui->ShowCursors(1);
 }
 
-void KrustyUI::HideCursors() {
+void KrustyUI::HideCursors()
+{
     if (gui)
         gui->ShowCursors(0);
 }
 
 // Opens menu `menu` (each id has its dialog class).
-void KrustyUI::OpenMenu(int menu) {
+void KrustyUI::OpenMenu(int menu)
+{
     UIDialog* dialog;
     if (menu == 0xd0)
         previousMenu = currentMenu;
@@ -557,14 +581,16 @@ void KrustyUI::OpenMenu(int menu) {
 }
 
 // Turns "MediaControl" on, hides the GUI and opens Exit1Dlg.
-void KrustyUI::OpenExitDialog() {
+void KrustyUI::OpenExitDialog()
+{
     DisableByClassName("MediaControl");
     gui->ShowCursors(0);
     gui->ShowDialog(new(__FILE__, 836) Exit1Dlg, 0, kShowModal, 0, 0, 0, 0, 1);
 }
 
 // Reads presets.pb's garage tables, or sets the defaults.
-void KrustyUI::LoadGarageTables() {
+void KrustyUI::LoadGarageTables()
+{
     char key[128];
     ParameterBlock block;
     FileStream* stream = new(__FILE__, 851) FileStream(g_ResourceManager);
@@ -619,7 +645,8 @@ void KrustyUI::LoadGarageTables() {
 // and 7, their second bike, and riders 42 and 44 are loaded. Each file's
 // entry count is a local of its own block: the two share one frame slot and
 // that puts the manufacturer index below the bike count, as retail has it.
-void KrustyUI::LoadBikesAndRiders() {
+void KrustyUI::LoadBikesAndRiders()
+{
     char key[256];
     ParameterBlock block;
     FileStream* stream = new(__FILE__, 913) FileStream(g_ResourceManager);
@@ -732,7 +759,8 @@ void KrustyUI::LoadBikesAndRiders() {
     delete stream;
 }
 
-void KrustyUI::MakeRandomNames(const char** names, int count) {
+void KrustyUI::MakeRandomNames(const char** names, int count)
+{
     int* used = (int*)DebugCalloc(36, sizeof(int), __FILE__, 1120);
     srand(ReadClock());
     for (int i = count; i > 0; i--) {
@@ -759,7 +787,8 @@ void KrustyUI::MakeRandomNames(const char** names, int count) {
 // class always); otherwise the next unused bike after it is taken. The
 // class 1/2 test is one `||` of two `&&` pairs: if/else, goto and ternary
 // forms of it lay the second arm out before the probe loop, retail after it.
-void KrustyUI::PickRandomRacers(int* bikeChoices, int count, int* riderChoices) {
+void KrustyUI::PickRandomRacers(int* bikeChoices, int count, int* riderChoices)
+{
     int* usedBikes = (int*)DebugCalloc(bikeCount, sizeof(int), __FILE__, 1164);
     int* usedRiders = (int*)DebugCalloc(riderCount, sizeof(int), __FILE__, 1165);
     int playerClass = BikeClassOf(
@@ -836,7 +865,8 @@ void KrustyUI::PickRandomRacers(int* bikeChoices, int count, int* riderChoices) 
     DebugFree(usedRiders, __FILE__, 1300);
 }
 
-KrustyUI::~KrustyUI() {
+KrustyUI::~KrustyUI()
+{
     Shutdown();
     if (manufacturers)
         DebugFree(manufacturers, __FILE__, 1306);
@@ -849,7 +879,8 @@ KrustyUI::~KrustyUI() {
 }
 
 // Tells the "ProgressBar" control 1 (0x0047b370).
-void KrustyUI::StepProgressBar() {
+void KrustyUI::StepProgressBar()
+{
     if (progressDialog) {
         UIProgressBar* bar = static_cast<UIProgressBar*>(progressDialog->FindControl("ProgressBar", kControlAny));
         if (bar)
@@ -857,7 +888,8 @@ void KrustyUI::StepProgressBar() {
     }
 }
 
-int KrustyUI::ResolveBikeFile(const char* name, char* text, int size) {
+int KrustyUI::ResolveBikeFile(const char* name, char* text, int size)
+{
     char path[128];
     UNKNOWN_COPY_SIZED(text, name, size);
     if (g_ResourceManager->FindItem(name, 1))
@@ -886,7 +918,8 @@ int KrustyUI::ResolveBikeFile(const char* name, char* text, int size) {
     return 0;
 }
 
-int KrustyUI::ResolveRiderFile(const char* name, char* text, int size) {
+int KrustyUI::ResolveRiderFile(const char* name, char* text, int size)
+{
     char path[128];
     UNKNOWN_COPY_SIZED(text, name, size);
     if (g_ResourceManager->FindItem(name, 1))
@@ -915,7 +948,8 @@ int KrustyUI::ResolveRiderFile(const char* name, char* text, int size) {
     return 0;
 }
 
-int KrustyUI::AddEntry(int directoryIndex, int scene, int series, const char* name, int fileTime, int fileSize) {
+int KrustyUI::AddEntry(int directoryIndex, int scene, int series, const char* name, int fileTime, int fileSize)
+{
     entries = (KrustyUITrackEntry*)ResizeDebugBlock(entries, (entryCount + 1) * sizeof(KrustyUITrackEntry));
     entries[entryCount].directoryIndex = directoryIndex;
     entries[entryCount].scene = scene;
@@ -929,14 +963,16 @@ int KrustyUI::AddEntry(int directoryIndex, int scene, int series, const char* na
     return ++entryCount - 1;
 }
 
-void KrustyUI::ClearEntries() {
+void KrustyUI::ClearEntries()
+{
     if (entries)
         DebugFree(entries, __FILE__, 1453);
     entries = 0;
     entryCount = 0;
 }
 
-void KrustyUI::RecordRaceResults() {
+void KrustyUI::RecordRaceResults()
+{
     RaceSettings* settings = &g_TrackGame->mode.raceSettings;
     if (settings->eventType == kEventBaja && settings->randomGates)
         return;
@@ -957,7 +993,8 @@ void KrustyUI::RecordRaceResults() {
 
 // Selects high-score table `table`, names it after the track
 // and adds the racers' results; saves it when one of them made the table.
-void KrustyUI::RecordHighScoreTable(int table) {
+void KrustyUI::RecordHighScoreTable(int table)
+{
     char name[128];
     if (!g_TrackGame->mode.raceSettings.treeCollision)
         return;

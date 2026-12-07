@@ -79,7 +79,8 @@ struct TrackGameViewOwner : public GameObject {
 // g_BikeClassEngineSizes (125, 250, 400, 500 and 600 cc); BikeClassOf(cc)
 // gives the index.
 struct GarageCurveChoice {
-    void ClearCurveChoices() {
+    void ClearCurveChoices()
+    {
         curve125cc = 0;
         curve250cc = 0;
         curve400cc = 0;

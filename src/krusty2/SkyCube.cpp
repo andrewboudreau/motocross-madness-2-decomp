@@ -10,11 +10,13 @@
 // Slot 10 centres the cube on the current camera (RenderTarget +0x08).
 #define CAMERA() (((RenderTarget*)renderContext)->currentCamera)
 
-SkyCube::SkyCube(int flags) : DrawableCube(flags) {
+SkyCube::SkyCube(int flags) : DrawableCube(flags)
+{
 }
 
 SkyCube* SkyCube::Create(void* value, FileStream* stream, TextureContext* context,
-                                        float height) {
+                                        float height)
+{
     if (DrawableCube::Load(value, stream, context)) {
         centerHeight = height;
         return this;
@@ -22,7 +24,8 @@ SkyCube* SkyCube::Create(void* value, FileStream* stream, TextureContext* contex
     return 0;
 }
 
-int SkyCube::Tick(float frameTime) {
+int SkyCube::Tick(float frameTime)
+{
     Vector3 center;
     center.x = CAMERA()->eyePosition.x;
     center.y = CAMERA()->eyePosition.y + centerHeight;

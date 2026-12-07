@@ -6,7 +6,8 @@
 
 // 0x00474b10, 144 bytes: report an unmodified release inside the pressed edit
 // control, then retain the base release behavior unless the event was handled.
-int UIEditBox::ButtonUp(int button, int* position) {
+int UIEditBox::ButtonUp(int button, int* position)
+{
     if (ownerDialog->guiUser->hoverControl == this && !button && currentState == 2) {
         DialogEvent event;
         event.handled = button;
@@ -24,7 +25,8 @@ int UIEditBox::ButtonUp(int button, int* position) {
 }
 
 // 0x00479100, 107 bytes: empty, hidden or obscured controls age redraw frames.
-void UIEditBox::UpdateNeedsRedraw() {
+void UIEditBox::UpdateNeedsRedraw()
+{
     int empty = 0;
     if (!controlText || !controlTextLength)
         empty = 1;

@@ -20,11 +20,13 @@ static const Vector3 kVec3XAxis = Vector3(1.0f, 0.0f, 0.0f);
 static const Vector3 kVec3YAxis = Vector3(0.0f, 1.0f, 0.0f);
 static const Vector3 kVec3ZAxis = Vector3(0.0f, 0.0f, 1.0f);
 
-static inline Vector3 operator+(const Vector3& a, const Vector3& b) {
+static inline Vector3 operator+(const Vector3& a, const Vector3& b)
+{
     return Vector3(a.x + b.x, a.y + b.y, a.z + b.z);
 }
 
-static inline Vector3 operator-(const Vector3& a, const Vector3& b) {
+static inline Vector3 operator-(const Vector3& a, const Vector3& b)
+{
     return Vector3(a.x - b.x, a.y - b.y, a.z - b.z);
 }
 
@@ -51,7 +53,8 @@ float g_TrackSearchBehind = 50.0f;
 // and then by the integer scale; a float scale lets VC6 fold the two.
 #define UNKNOWN_RANDOM_UNIT() (rand() * (1.0f / 32768))
 
-static inline Vector3& operator-=(Vector3& a, const Vector3& b) {
+static inline Vector3& operator-=(Vector3& a, const Vector3& b)
+{
     a.x -= b.x;
     a.y -= b.y;
     a.z -= b.z;
@@ -61,7 +64,8 @@ static inline Vector3& operator-=(Vector3& a, const Vector3& b) {
 int CountLap(Vector3* from, Vector3* to, unsigned short* laps, RaceGate* gate,
                           char* finished, int lapLimit, float* lapTime, float* lapTimes, float now,
                           float* lapStart, float* bestLap, int direction, int unlimited, int skipTest,
-                          int forced) {
+                          int forced)
+{
     if (!from || !to || !laps || !gate || !finished || !lapTime || !lapTimes || !bestLap)
         return 0;
     if (!skipTest) {
@@ -88,7 +92,8 @@ int CountLap(Vector3* from, Vector3* to, unsigned short* laps, RaceGate* gate,
 int AdvanceGate(Vector3* from, Vector3* to, RaceGate** current, RaceGate* first,
                           int* count, int* gateIndex, float* times, float now, int direction,
                           unsigned short* laps, float* lapTime, float* bestLap, float* lapStart, char* finished,
-                          int lapLimit, int unlimited, int skipTest, int forced) {
+                          int lapLimit, int unlimited, int skipTest, int forced)
+{
     if (!from || !to || !current || !*current || !count || !times || !gateIndex)
         return 0;
     if ((!skipTest && CrossesGate(from, to, *current, direction)) || (skipTest && forced)) {
@@ -121,7 +126,8 @@ int AdvanceGate(Vector3* from, Vector3* to, RaceGate** current, RaceGate* first,
     return 1;
 }
 
-int HasStatusNode(RaceStatusNode* list, KrustyBike* racer) {
+int HasStatusNode(RaceStatusNode* list, KrustyBike* racer)
+{
     for (; list; list = list->next) {
         if (list->racer == racer)
             return 1;
@@ -129,7 +135,8 @@ int HasStatusNode(RaceStatusNode* list, KrustyBike* racer) {
     return 0;
 }
 
-int PruneStatusList(RaceStatusNode** list) {
+int PruneStatusList(RaceStatusNode** list)
+{
     while (list && *list) {
         if (!(*list)->racer->isEnabled) {
             (*list)->racer->statusNode = 0;
@@ -149,7 +156,8 @@ int PruneStatusList(RaceStatusNode** list) {
 // is linked, just before the AI and slot loops; VC6 then keeps `index` in ebx
 // and reuses it for the later constant 1s, as retail does
 // (docs/RACESTATUS.md).
-int BuildStatusList(RaceStatusNode** list, BikeRace* view) {
+int BuildStatusList(RaceStatusNode** list, BikeRace* view)
+{
     RaceStatusNode* status;
     RaceStatusNode** tail;
     int index;
@@ -206,7 +214,8 @@ int BuildStatusList(RaceStatusNode** list, BikeRace* view) {
     return 1;
 }
 
-int FreeStatusList(RaceStatusNode* list) {
+int FreeStatusList(RaceStatusNode* list)
+{
     while (list) {
         RaceStatusNode* status = list;
         list = list->next;
@@ -215,7 +224,8 @@ int FreeStatusList(RaceStatusNode* list) {
     return 0;
 }
 
-int OrderByLapDistance(RaceStatusNode** list, Track* track, RaceGate* probe) {
+int OrderByLapDistance(RaceStatusNode** list, Track* track, RaceGate* probe)
+{
     RaceStatusNode* status;
     RaceStatusNode** at;
     RaceStatusNode** next;
@@ -260,7 +270,8 @@ int OrderByLapDistance(RaceStatusNode** list, Track* track, RaceGate* probe) {
     return 1;
 }
 
-int OrderByGates(RaceStatusNode** list) {
+int OrderByGates(RaceStatusNode** list)
+{
     RaceStatusNode* status;
     RaceStatusNode** at;
     RaceStatusNode** next;
@@ -301,7 +312,8 @@ int OrderByGates(RaceStatusNode** list) {
     return 1;
 }
 
-int ComputeTimeBehind(RaceStatusNode* list, int mode) {
+int ComputeTimeBehind(RaceStatusNode* list, int mode)
+{
     RaceStatusNode* status;
 
     for (status = list; status; status = status->next) {
@@ -321,7 +333,8 @@ int ComputeTimeBehind(RaceStatusNode* list, int mode) {
     return 1;
 }
 
-int RankByScore(int keepRacing) {
+int RankByScore(int keepRacing)
+{
     RacerScoreRank scores[11];
     int iterator;
     int count;
@@ -355,7 +368,8 @@ int RankByScore(int keepRacing) {
 }
 
 int UpdateLapRace(RaceStatusNode** list, Track* track, float frameTime, RaceGate* start,
-                          RaceGate* finish, int lapLimit, int unlimited) {
+                          RaceGate* finish, int lapLimit, int unlimited)
+{
     RaceStatusNode* previous = 0;
     RaceStatusNode* status;
     KrustyBike* racer;
@@ -453,7 +467,8 @@ int UpdateLapRace(RaceStatusNode** list, Track* track, float frameTime, RaceGate
 }
 
 // |v|, exact for unit vectors (as CarProcedural.cpp).
-static inline float Length(Vector3 v) {
+static inline float Length(Vector3 v)
+{
     float squared = v.z * v.z + (v.x * v.x + v.y * v.y);
     if (squared == 1.0f)
         return 1.0f;
@@ -466,7 +481,8 @@ static inline float Length(Vector3 v) {
 // for the `remaining >= 1` test; a `continue` there lays the lap-time
 // product out of line), the estimated one with `continue`.
 int UpdateGateRace(RaceStatusNode** list, RaceGate* firstGate, float frameTime, int lapLimit,
-                          int unlimited) {
+                          int unlimited)
+{
     RaceStatusNode* previous = 0;
     RaceStatusNode* status;
     KrustyBike* racer;

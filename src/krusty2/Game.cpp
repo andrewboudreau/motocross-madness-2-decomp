@@ -82,12 +82,14 @@ int g_UpdateScreenTime;
 int g_NetTime;
 static unsigned int s_LastFrameTime;
 
-static inline void DecodeString(char* text) {
+static inline void DecodeString(char* text)
+{
     for (; *text; text++)
         *text ^= 0x5b;
 }
 
-Game::Game() {
+Game::Game()
+{
     InitFastMath();
     useZBuffer = 1;
     testKey = 0;
@@ -127,20 +129,24 @@ Game::Game() {
 }
 
 // 0x00467ae0 (identical code for slots 5 and 6)
-int Game::Startup() {
+int Game::Startup()
+{
     return 1;
 }
 
-int Game::OnActivate() {
+int Game::OnActivate()
+{
     return 1;
 }
 
-int Game::OnDeactivate() {
+int Game::OnDeactivate()
+{
     return 1;
 }
 
 // Creates the PC control interface and sets it up (slot 1).
-int Game::Initialize() {
+int Game::Initialize()
+{
     controlInterface = new(__FILE__, 187) PCControlInterface;
     return controlInterface->CreateDevices() != 0;
 }
@@ -150,7 +156,8 @@ int Game::Initialize() {
 // value under HKEY_LOCAL_MACHINE\\SOFTWARE\\Rainbow Studios into bit 2 of
 // +0x2d4, then (when slot 32 allows) the texture manager, the debug overlay
 // (only with that bit) and the "AllowFreezeCamera" setting.
-int Game::CreateObjects(char*) {
+int Game::CreateObjects(char*)
+{
     rootObject = new(__FILE__, 222) GameObject(1);
     childRoot = new(__FILE__, 227) GameObject(1);
     rootObject->AppendChild(childRoot, -1);
@@ -199,7 +206,8 @@ int Game::CreateObjects(char*) {
 }
 
 // Slot 31's result is kept at +0x10 and handed to the interface.
-int Game::AttachRenderTarget() {
+int Game::AttachRenderTarget()
+{
     renderTarget = CreateRenderTarget();
     if (!renderTarget)
         return 0;
@@ -210,7 +218,8 @@ int Game::AttachRenderTarget() {
 
 // Renders a frame, timing each phase, and with bit 2 of +0x2d4
 // fills the debug overlay's profile and memory pages.
-int Game::RenderFrame() {
+int Game::RenderFrame()
+{
     if (display->lastFlipFailed)
         display->RetryFlip(0);
     unsigned int last = ReadClock();
@@ -339,7 +348,8 @@ int Game::RenderFrame() {
     return 1;
 }
 
-int Game::PresentFrame() {
+int Game::PresentFrame()
+{
     display->Present();
     return 1;
 }
@@ -361,7 +371,8 @@ int Game::PresentFrame() {
 static unsigned char gameTickTimerRegistered;
 static int gameTickTimer;
 
-static inline int RegisterHiResTimer(HiResMeter* meter, const char* name) {
+static inline int RegisterHiResTimer(HiResMeter* meter, const char* name)
+{
     int i;
     for (i = 0; i < meter->timerCount; ++i)
         if (!strcmp(meter->timers[i].name, name)) {
@@ -379,7 +390,8 @@ static inline int RegisterHiResTimer(HiResMeter* meter, const char* name) {
 // Inline profiling helpers. Their arguments (the meter and the timer index)
 // are loaded before the RDTSC, which is how VC6 expands an inline function
 // that contains __asm; the stamp is the raw 64-bit counter.
-static inline void StopHiResTimer(HiResMeter* meter, int timer) {
+static inline void StopHiResTimer(HiResMeter* meter, int timer)
+{
     __int64 stamp;
     __asm {
         rdtsc
@@ -396,7 +408,8 @@ static inline void StopHiResTimer(HiResMeter* meter, int timer) {
         entry->peakMs = (float)elapsed;
 }
 
-static inline void StartHiResTimer(HiResMeter* meter, int timer) {
+static inline void StartHiResTimer(HiResMeter* meter, int timer)
+{
     __int64 stamp;
     __asm {
         rdtsc
@@ -406,7 +419,8 @@ static inline void StartHiResTimer(HiResMeter* meter, int timer) {
     *(__int64*)&meter->timers[timer].startStampLow = stamp;
 }
 
-int Game::Tick() {
+int Game::Tick()
+{
     if (!(gameTickTimerRegistered & 1)) {
         gameTickTimerRegistered |= 1;
         gameTickTimer = RegisterHiResTimer((HiResMeter*)g_HiResMeter, "Game::Tick");
@@ -461,11 +475,13 @@ int Game::Tick() {
     return 1;
 }
 
-void Game::ResetClock() {
+void Game::ResetClock()
+{
     frameClock = previousFrameClock = ReadClock();
 }
 
-int Game::SetInputSuspended(int value) {
+int Game::SetInputSuspended(int value)
+{
     if (network)
         return 0;
     inputSuspended = value;
@@ -473,12 +489,14 @@ int Game::SetInputSuspended(int value) {
     return 1;
 }
 
-int Game::OnInputEvent(int value) {
+int Game::OnInputEvent(int value)
+{
     return rootObject->OnInputEvent(value) != 0;
 }
 
 // Releases go to the interface unless inputSuspended is set.
-int Game::OnControlRelease(ControlEvent* event, InputButtonState* entry) {
+int Game::OnControlRelease(ControlEvent* event, InputButtonState* entry)
+{
     if (inputSuspended)
         return 1;
     return rootObject->OnControlRelease(event, entry) != 0;
@@ -488,7 +506,8 @@ int Game::OnControlRelease(ControlEvent* event, InputButtonState* entry) {
 // Control 0x20 also drives the +0x38 object; with bit 0 of +0x2d4, Ctrl+F
 // (key 0x21 with modifier 0xc) toggles +0x1c4 and E (0x12) clears it,
 // setting +0x1c8.
-int Game::OnControlPress(ControlEvent* event, InputButtonState* entry) {
+int Game::OnControlPress(ControlEvent* event, InputButtonState* entry)
+{
     if (inputSuspended)
         return 1;
     if (testKey && debugOverlay && TestInputEvent(DIK_D, 0, event, kModifierDebug)) {
@@ -510,14 +529,16 @@ int Game::OnControlPress(ControlEvent* event, InputButtonState* entry) {
     return rootObject->OnControlPress(event, entry) != 0;
 }
 
-Game::~Game() {
+Game::~Game()
+{
     if (s_UnknownFile65b4ac)
         fclose(s_UnknownFile65b4ac);
 }
 
 // Tears down the interface, the network object, the owners and
 // the ControlInterface.
-int Game::Shutdown() {
+int Game::Shutdown()
+{
     shuttingDown = 1;
     if (g_HiResMeter && debugOverlay && g_HiResMeter->counterUsable)
         g_HiResMeter->Unlink();
@@ -547,7 +568,8 @@ int Game::Shutdown() {
     return 1;
 }
 
-int Game::CreateNetworkInterface(int value) {
+int Game::CreateNetworkInterface(int value)
+{
     network = new(__FILE__, 979) NetworkInterface;
     if (network && network->Initialize(value) < 0) {
         delete network;
@@ -558,28 +580,33 @@ int Game::CreateNetworkInterface(int value) {
 }
 
 // Hands a network message to the +0x2f4 object.
-int Game::OnNetworkMessage(int type, void* data, int from, int to, int flags) {
+int Game::OnNetworkMessage(int type, void* data, int from, int to, int flags)
+{
     return rootObject->OnNetworkMessage(type, data, from, to, flags) != 0;
 }
 
 // `path` = workingDirectory (+0x1cc), "\\" and `name`.
-int Game::FindDataFile(const char* name, char* path) {
+int Game::FindDataFile(const char* name, char* path)
+{
     strcpy(path, workingDirectory);
     strcat(path, "\\");
     strcat(path, name);
     return 1;
 }
 
-int Game::GetStringResource(int, char* text) {
+int Game::GetStringResource(int, char* text)
+{
     strcpy(text, "No Strings Available");
     return 0;
 }
 
 // 0x00468c90 (identical code for slot 4)
-int Game::OpenResources() {
+int Game::OpenResources()
+{
     return 1;
 }
 
-int Game::CreateGameObjects() {
+int Game::CreateGameObjects()
+{
     return 1;
 }

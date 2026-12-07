@@ -56,22 +56,26 @@ extern "C" Vector3* __stdcall D3DRMVectorRotate(Vector3* result, Vector3* vector
                                                 float theta);
 
 // Inline vector helpers of the bike views (D3D_OVERLOADS-style).
-static inline Vector3 VectorDifference(const Vector3& a, const Vector3& b) {
+static inline Vector3 VectorDifference(const Vector3& a, const Vector3& b)
+{
     return Vector3(a.x - b.x, a.y - b.y, a.z - b.z);
 }
 
-static inline Vector3 VectorSum(const Vector3& a, const Vector3& b) {
+static inline Vector3 VectorSum(const Vector3& a, const Vector3& b)
+{
     return Vector3(a.x + b.x, a.y + b.y, a.z + b.z);
 }
 
-static inline float VectorLength(const Vector3& v) {
+static inline float VectorLength(const Vector3& v)
+{
     float lengthSquared = (v.x * v.x + v.y * v.y) + v.z * v.z;
     if (lengthSquared == 1.0f)
         return 1.0f;
     return FastSqrt(lengthSquared);
 }
 
-static inline Vector3& operator*=(Vector3& v, float scale) {
+static inline Vector3& operator*=(Vector3& v, float scale)
+{
     v.x *= scale;
     v.y *= scale;
     v.z *= scale;
@@ -85,15 +89,18 @@ extern "C" const GUID DPSPGUID_SERIAL;
 extern "C" const GUID DPSPGUID_MODEM;
 
 // TrackGame's settings blocks (see OptionProcs.cpp).
-static inline TrackGameInterfaceOptions* InterfaceOptionsOf(TrackGame* game) {
+static inline TrackGameInterfaceOptions* InterfaceOptionsOf(TrackGame* game)
+{
     return (TrackGameInterfaceOptions*)&game->mode.instrumentOverlayOn;
 }
 
-static inline TrackGameSoundOptions* SoundOptionsOf(TrackGame* game) {
+static inline TrackGameSoundOptions* SoundOptionsOf(TrackGame* game)
+{
     return (TrackGameSoundOptions*)&game->mode.cdAudioOn;
 }
 
-static inline TrackGameGraphicsOptions* GraphicsOptionsOf(TrackGame* game) {
+static inline TrackGameGraphicsOptions* GraphicsOptionsOf(TrackGame* game)
+{
     return (TrackGameGraphicsOptions*)&game->mode.displayModeIndex;
 }
 
@@ -119,7 +126,8 @@ static const char kProfileNameCharacters[] =
     "\xfd\xfe"
     "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-()$#@";
 
-int CompareRowNumbersAscending(const void* a, const void* b) {
+int CompareRowNumbersAscending(const void* a, const void* b)
+{
     int first = atoi(((const UIListBoxRow*)a)->text);
     int second = atoi(((const UIListBoxRow*)b)->text);
     if (first < second)
@@ -127,7 +135,8 @@ int CompareRowNumbersAscending(const void* a, const void* b) {
     return first != second;
 }
 
-int CompareRowNumbersDescending(const void* a, const void* b) {
+int CompareRowNumbersDescending(const void* a, const void* b)
+{
     int first = atoi(((const UIListBoxRow*)a)->text);
     int second = atoi(((const UIListBoxRow*)b)->text);
     if (first > second)
@@ -135,7 +144,8 @@ int CompareRowNumbersDescending(const void* a, const void* b) {
     return first != second;
 }
 
-int UseSelectedProfile(DialogEvent* event) {
+int UseSelectedProfile(DialogEvent* event)
+{
     UIListBox* list = static_cast<UIListBox*>(event->dialog->FindControl("LstProfiles", 0));
     short selection = list->GetSelectedRow();
     if (selection != -1) {
@@ -148,7 +158,8 @@ int UseSelectedProfile(DialogEvent* event) {
     return 0;
 }
 
-void CloseDialogCallback(UIDialog* dialog) {
+void CloseDialogCallback(UIDialog* dialog)
+{
     dialog->EndDialog(0);
 }
 
@@ -157,7 +168,8 @@ void CloseDialogCallback(UIDialog* dialog) {
 // own, so every later frame offset differs; docs/DIALOGPROCS.md forms tried).
 // The main menu's events: the single, multiplayer and option buttons and
 // the connection set-up behind them.
-void MainDlg::HandleEvent(DialogEvent* event) {
+void MainDlg::HandleEvent(DialogEvent* event)
+{
     char name[16];
     char path[260];
     int count;
@@ -461,7 +473,8 @@ void MainDlg::HandleEvent(DialogEvent* event) {
     }
 }
 
-int MainDlg::Tick(float frameTime) {
+int MainDlg::Tick(float frameTime)
+{
     if (singleMenuOpen) {
         FindControl("ScreenOverCtl", 0)->RequestRedraw();
         if (singleMenuOpen && !menuSingleAnimation->transitionState && movieRestartPending) {
@@ -480,7 +493,8 @@ int MainDlg::Tick(float frameTime) {
     return UIDialog::Tick(frameTime);
 }
 
-void MainDlg::FillProfileList() {
+void MainDlg::FillProfileList()
+{
     char name[260];
     UIListBox* list = static_cast<UIListBox*>(FindControl("LstProfiles", 0));
     list->RemoveAllRows();
@@ -501,7 +515,8 @@ void MainDlg::FillProfileList() {
     list->SetSelectBoxColor(0xfeb97a);
 }
 
-void MainDlg::ShowCurrentProfile() {
+void MainDlg::ShowCurrentProfile()
+{
     char label[128];
     char text[128];
     UIControl* control = FindControl("TxtCurrentProfile", 12);
@@ -511,7 +526,8 @@ void MainDlg::ShowCurrentProfile() {
 }
 
 void SetStatsButtonResources(DialogEvent* event, int resource1, int resource2, int resource3,
-                             int resource4) {
+                             int resource4)
+{
     UIControl* button;
     if (resource1) {
         button = event->dialog->FindControl("ButStats1", 0);
@@ -532,7 +548,8 @@ void SetStatsButtonResources(DialogEvent* event, int resource1, int resource2, i
 }
 
 void SetStatsButtonTexts(DialogEvent* event, const char* text1, const char* text2, const char* text3,
-                         const char* text4) {
+                         const char* text4)
+{
     UIControl* button;
     if (text1) {
         button = event->dialog->FindControl("ButStats1", 0);
@@ -552,7 +569,8 @@ void SetStatsButtonTexts(DialogEvent* event, const char* text1, const char* text
     }
 }
 
-void ClearStatsLists(DialogEvent* event) {
+void ClearStatsLists(DialogEvent* event)
+{
     static_cast<UIListBox*>(event->dialog->FindControl("LstStats1", 0))->RemoveAllRows();
     static_cast<UIListBox*>(event->dialog->FindControl("LstStats2", 0))->RemoveAllRows();
     static_cast<UIListBox*>(event->dialog->FindControl("LstStats3", 0))->RemoveAllRows();
@@ -560,7 +578,8 @@ void ClearStatsLists(DialogEvent* event) {
 }
 
 void AddStatsRows(DialogEvent* event, const char* row1, const char* row2, const char* row3,
-                  const char* row4) {
+                  const char* row4)
+{
     UIListBox* list;
     if (row1) {
         list = static_cast<UIListBox*>(event->dialog->FindControl("LstStats1", 0));
@@ -580,7 +599,8 @@ void AddStatsRows(DialogEvent* event, const char* row1, const char* row2, const 
     }
 }
 
-void ChooseTCPMethodDlg::HandleEvent(DialogEvent* event) {
+void ChooseTCPMethodDlg::HandleEvent(DialogEvent* event)
+{
     switch (event->kind) {
     case kDialogInit: {
         UIControl* control = FindControl("ButLeft", 1);
@@ -611,7 +631,8 @@ void ChooseTCPMethodDlg::HandleEvent(DialogEvent* event) {
     }
 }
 
-void NewbieDlg::HandleEvent(DialogEvent* event) {
+void NewbieDlg::HandleEvent(DialogEvent* event)
+{
     switch (event->kind) {
     case kDialogInit: {
         UIControl* control = FindControl("ButLeft", 1);
@@ -637,7 +658,8 @@ void NewbieDlg::HandleEvent(DialogEvent* event) {
     }
 }
 
-void NoDelCurProfileDlg::HandleEvent(DialogEvent* event) {
+void NoDelCurProfileDlg::HandleEvent(DialogEvent* event)
+{
     switch (event->kind) {
     case kDialogInit: {
         UIControl* control = FindControl("ButLeft", 1);
@@ -661,7 +683,8 @@ void NoDelCurProfileDlg::HandleEvent(DialogEvent* event) {
     }
 }
 
-void SinglePlayerDlg::HandleEvent(DialogEvent* event) {
+void SinglePlayerDlg::HandleEvent(DialogEvent* event)
+{
     switch (event->kind) {
     case kDialogInit: {
         eventPage = 0;
@@ -807,7 +830,8 @@ void SinglePlayerDlg::HandleEvent(DialogEvent* event) {
     }
 }
 
-void SinglePlayerDlg::OpenPage(int page) {
+void SinglePlayerDlg::OpenPage(int page)
+{
     CameraRect area;
     area.left = 16;
     area.top = 41;
@@ -847,7 +871,8 @@ void SinglePlayerDlg::OpenPage(int page) {
     }
 }
 
-void SPEventDlg::HandleEvent(DialogEvent* event) {
+void SPEventDlg::HandleEvent(DialogEvent* event)
+{
     char text[128];
     switch (event->kind) {
     case kDialogInit: {
@@ -967,7 +992,8 @@ void SPEventDlg::HandleEvent(DialogEvent* event) {
 }
 
 // Shows the controls that apply to the chosen race mode.
-void SPEventDlg::ShowRaceModeControls() {
+void SPEventDlg::ShowRaceModeControls()
+{
     char text[32];
     UIControl* record = FindControl("ChkRecordRace", 0);
     UIListBox* modes = static_cast<UIDropDownList*>(FindControl("RaceModeDropDown", 6))->listPart;
@@ -1054,7 +1080,8 @@ void SPEventDlg::ShowRaceModeControls() {
 
 // Fills the race mode, opponent and lap lists for the chosen
 // event type and lists its tracks.
-void SPEventDlg::ApplyEventType() {
+void SPEventDlg::ApplyEventType()
+{
     char label[64];
     char text[256];
     UIListBox* types = static_cast<UIDropDownList*>(FindControl("EventTypeDropDown", 6))->listPart;
@@ -1116,7 +1143,8 @@ void SPEventDlg::ApplyEventType() {
     tracks->SelectRowByText(g_TrackGame->mode.trackNames[type]);
 }
 
-void SPEventDlg::SyncValues(int apply) {
+void SPEventDlg::SyncValues(int apply)
+{
     char seed[128];
     RaceSettings* settings = &g_TrackGame->mode.raceSettings;
     if (apply) {
@@ -1180,7 +1208,8 @@ void SPEventDlg::SyncValues(int apply) {
     }
 }
 
-void SPEventDlg::ListGhosts() {
+void SPEventDlg::ListGhosts()
+{
     char path[260];
     char label[128];
     WIN32_FIND_DATAA data;
@@ -1202,7 +1231,8 @@ void SPEventDlg::ListGhosts() {
     }
 }
 
-int SPEventDlg::AddGhost(const char* path) {
+int SPEventDlg::AddGhost(const char* path)
+{
     char label[128];
     char text[128];
     int added = 0;
@@ -1235,7 +1265,8 @@ int SPEventDlg::AddGhost(const char* path) {
     return added;
 }
 
-void SPEventDlg::ForgetGhosts() {
+void SPEventDlg::ForgetGhosts()
+{
     if (ghostHeaders)
         DebugFree(ghostHeaders, __FILE__, 2009);
     if (ghostPaths) {
@@ -1249,7 +1280,8 @@ void SPEventDlg::ForgetGhosts() {
     ghostHeaderCount = 0;
 }
 
-void SPBikeRiderDlg::HandleEvent(DialogEvent* event) {
+void SPBikeRiderDlg::HandleEvent(DialogEvent* event)
+{
     char plate[12];
     char typed[12];
     switch (event->kind) {
@@ -1370,7 +1402,8 @@ void SPBikeRiderDlg::HandleEvent(DialogEvent* event) {
     }
 }
 
-void SPBikeRiderDlg::FillBikeRiderLists() {
+void SPBikeRiderDlg::FillBikeRiderLists()
+{
     int bike = 0;
     int rider = 0;
     char text[0x80];
@@ -1409,7 +1442,8 @@ void SPBikeRiderDlg::FillBikeRiderLists() {
     list->SelectRowByData(rider);
 }
 
-void SPBikeRiderDlg::PaintPlateNumber(int number) {
+void SPBikeRiderDlg::PaintPlateNumber(int number)
+{
     BikeNumberPainter painter(g_TrackGame->textureContext);
     for (int i = 0; i < g_TrackGame->ui->manufacturerCount; i++)
         painter.PaintNumber(
@@ -1418,7 +1452,8 @@ void SPBikeRiderDlg::PaintPlateNumber(int number) {
 
 // A click inside the bike preview (inset by 50 and 30 pixels)
 // starts dragging it and turns automatic rotation off.
-int SPBikeRiderDlg::OnControlPress(ControlEvent* event, InputButtonState* entry) {
+int SPBikeRiderDlg::OnControlPress(ControlEvent* event, InputButtonState* entry)
+{
     if (event->kind == 1 && event->control == 0) {
         CameraRect area = previewArea;
         area.left += 50;
@@ -1434,7 +1469,8 @@ int SPBikeRiderDlg::OnControlPress(ControlEvent* event, InputButtonState* entry)
     return UIDialog::OnControlPress(event, entry);
 }
 
-int SPBikeRiderDlg::OnControlRelease(ControlEvent* event, InputButtonState* entry) {
+int SPBikeRiderDlg::OnControlRelease(ControlEvent* event, InputButtonState* entry)
+{
     if (event->kind == 1 && event->control == 0)
         previewDragging = 0;
     return UIDialog::OnControlRelease(event, entry);
@@ -1452,7 +1488,8 @@ void SPBikeRiderDlg::MarkPendingRelease()
 // the bytes, as ProCircuitProcs 0x004d72c0; docs/DIALOGPROCS.md.
 // Turns the bike view (dragged with the pointer, else slowly by
 // itself), animates the previews and now and then plays a rider idle motion.
-int SPBikeRiderDlg::Tick(float frameTime) {
+int SPBikeRiderDlg::Tick(float frameTime)
+{
     if (dialogBackground)
         dialogBackground->MarkAllDirty();
     Vector3 offset;
@@ -1510,7 +1547,8 @@ int SPBikeRiderDlg::Tick(float frameTime) {
     return UIDialog::Tick(frameTime);
 }
 
-int SPBikeRiderDlg::RenderPre3D() {
+int SPBikeRiderDlg::RenderPre3D()
+{
     int result = UIDialog::RenderPre3D();
     if (dialogBackground)
         dialogBackground->ReleaseDc();
@@ -1533,12 +1571,14 @@ int SPBikeRiderDlg::RenderPre3D() {
     return result;
 }
 
-void SPBikeRiderDlg::ApplyChosenRider() {
+void SPBikeRiderDlg::ApplyChosenRider()
+{
     riderChanged = 1;
 }
 
 // Shows the chosen bike and loads its class's garage defaults.
-void SPBikeRiderDlg::ApplyChosenBike() {
+void SPBikeRiderDlg::ApplyChosenBike()
+{
     char text[12];
     UIListBox* bikes = static_cast<UIDropDownList*>(FindControl("DDLBikes", 6))->listPart;
     KrustyUI* ui = g_TrackGame->ui;
@@ -1595,7 +1635,8 @@ void SPBikeRiderDlg::ApplyChosenBike() {
     plate->SetEditText(text);
 }
 
-void SPBikeRiderDlg::SyncValues(int apply) {
+void SPBikeRiderDlg::SyncValues(int apply)
+{
     if (!apply)
         return;
     strcpy(g_TrackGame->mode.racerChoice.bikeModel, "");
@@ -1643,7 +1684,8 @@ void SPBikeRiderDlg::SyncValues(int apply) {
 // this loop uses.
 // Fills the result lists (by event type) when the page opens;
 // "ButViewReplay" plays the last race's tape.
-void SPRaceInfoDlg::HandleEvent(DialogEvent* event) {
+void SPRaceInfoDlg::HandleEvent(DialogEvent* event)
+{
     char position[128];
     char score[128];
     char points[128];
@@ -1764,31 +1806,38 @@ void SPRaceInfoDlg::HandleEvent(DialogEvent* event) {
     }
 }
 
-LoadSupercrossDlg::LoadSupercrossDlg(int flags) : LoadingDlg(flags) {
+LoadSupercrossDlg::LoadSupercrossDlg(int flags) : LoadingDlg(flags)
+{
     strcpy(resourceName, "LoadSX.dtm");
 }
 
-LoadEnduroDlg::LoadEnduroDlg(int flags) : LoadingDlg(flags) {
+LoadEnduroDlg::LoadEnduroDlg(int flags) : LoadingDlg(flags)
+{
     strcpy(resourceName, "LoadEnd.dtm");
 }
 
-LoadQuarryDlg::LoadQuarryDlg(int flags) : LoadingDlg(flags) {
+LoadQuarryDlg::LoadQuarryDlg(int flags) : LoadingDlg(flags)
+{
     strcpy(resourceName, "LoadQuar.dtm");
 }
 
-LoadNationalsDlg::LoadNationalsDlg(int flags) : LoadingDlg(flags) {
+LoadNationalsDlg::LoadNationalsDlg(int flags) : LoadingDlg(flags)
+{
     strcpy(resourceName, "LoadNat.dtm");
 }
 
-LoadTagDlg::LoadTagDlg(int flags) : LoadingDlg(flags) {
+LoadTagDlg::LoadTagDlg(int flags) : LoadingDlg(flags)
+{
     strcpy(resourceName, "LoadTag.dtm");
 }
 
-LoadBajaDlg::LoadBajaDlg(int flags) : LoadingDlg(flags) {
+LoadBajaDlg::LoadBajaDlg(int flags) : LoadingDlg(flags)
+{
     strcpy(resourceName, "LoadBaja.dtm");
 }
 
-void LoadingDlg::HandleEvent(DialogEvent* event) {
+void LoadingDlg::HandleEvent(DialogEvent* event)
+{
     switch (event->kind) {
     case kDialogTimer:
         if (g_TrackGame->network) {
@@ -1846,7 +1895,8 @@ void LoadingDlg::HandleEvent(DialogEvent* event) {
     }
 }
 
-int LoadingDlg::Tick(float frameTime) {
+int LoadingDlg::Tick(float frameTime)
+{
     if (framesShown == 2 && !g_LoadingEventLoaded) {
         if (!g_TrackGame->eventManager->LoadEvent()) {
             EndDialog(0);
@@ -1872,7 +1922,8 @@ int LoadingDlg::Tick(float frameTime) {
     return UIDialog::Tick(frameTime);
 }
 
-void FormatDecimal(int value, char* text) {
+void FormatDecimal(int value, char* text)
+{
     _itoa(value, text, 10);
 }
 
@@ -1882,7 +1933,8 @@ void FormatDecimal(int value, char* text) {
 // eventManager and the position read reloads it; at function scope VC6
 // reuses it for both, 595 of 2012 bytes).
 // Fills the result lists (by event type) when the page opens.
-void MPRaceInfoDlg::HandleEvent(DialogEvent* event) {
+void MPRaceInfoDlg::HandleEvent(DialogEvent* event)
+{
     char position[128];
     char score[128];
     char points[128];
@@ -2030,7 +2082,8 @@ void MPRaceInfoDlg::HandleEvent(DialogEvent* event) {
     }
 }
 
-void CreateProfile(DialogEvent* event) {
+void CreateProfile(DialogEvent* event)
+{
     char name[128];
     char preset[260];
     char control[260];
@@ -2090,7 +2143,8 @@ void CreateProfile(DialogEvent* event) {
     event->handled = 1;
 }
 
-void UserNameDlg::HandleEvent(DialogEvent* event) {
+void UserNameDlg::HandleEvent(DialogEvent* event)
+{
     char playerName[16];
     char text[128];
     switch (event->kind) {
@@ -2159,7 +2213,8 @@ void UserNameDlg::HandleEvent(DialogEvent* event) {
     }
 }
 
-void ProfileExistsDlg::HandleEvent(DialogEvent* event) {
+void ProfileExistsDlg::HandleEvent(DialogEvent* event)
+{
     char label[128];
     char text[256];
     switch (event->kind) {
@@ -2193,7 +2248,8 @@ void ProfileExistsDlg::HandleEvent(DialogEvent* event) {
     }
 }
 
-void RemoveProfileDlg::HandleEvent(DialogEvent* event) {
+void RemoveProfileDlg::HandleEvent(DialogEvent* event)
+{
     char text[128];
     switch (event->kind) {
     case 11: // UIControl::OnChar (0x00472320): event->key is the WM_CHAR character
@@ -2229,7 +2285,8 @@ void RemoveProfileDlg::HandleEvent(DialogEvent* event) {
     }
 }
 
-void HandleMenuCancel(int menu, DialogEvent* event) {
+void HandleMenuCancel(int menu, DialogEvent* event)
+{
     switch (menu) {
     case 0xc9:
         g_TrackGame->ui->OpenMenu(kMenuOptions);
@@ -2316,7 +2373,8 @@ void HandleMenuCancel(int menu, DialogEvent* event) {
     }
 }
 
-void HandleMenuOk(int menu, DialogEvent* event) {
+void HandleMenuOk(int menu, DialogEvent* event)
+{
     void* address;
     unsigned long size;
     char text[128];
@@ -2458,7 +2516,8 @@ void HandleMenuOk(int menu, DialogEvent* event) {
     }
 }
 
-void HandleMenuMiddle(int menu, DialogEvent* event) {
+void HandleMenuMiddle(int menu, DialogEvent* event)
+{
     switch (menu) {
     case kMenuWaitOrCall:
         event->dialog->EndDialog(0xe);
@@ -2500,7 +2559,8 @@ void HandleMenuMiddle(int menu, DialogEvent* event) {
     }
 }
 
-void CreditsVidDlg::HandleEvent(DialogEvent* event) {
+void CreditsVidDlg::HandleEvent(DialogEvent* event)
+{
     switch (event->kind) {
     case kDialogClose:
         if (!g_TrackGame->shuttingDown)
@@ -2527,7 +2587,8 @@ void CreditsVidDlg::HandleEvent(DialogEvent* event) {
     }
 }
 
-void Intro1Dlg::HandleEvent(DialogEvent* event) {
+void Intro1Dlg::HandleEvent(DialogEvent* event)
+{
     switch (event->kind) {
     case kDialogClose:
         if (!g_TrackGame->shuttingDown) {
@@ -2543,7 +2604,8 @@ void Intro1Dlg::HandleEvent(DialogEvent* event) {
     }
 }
 
-int Intro1Dlg::Tick(float frameTime) {
+int Intro1Dlg::Tick(float frameTime)
+{
     if (++framesShown == 3) {
         g_TrackGame->ui->BuildGarageScene(1);
         EndDialog(0);
@@ -2551,11 +2613,13 @@ int Intro1Dlg::Tick(float frameTime) {
     return UIDialog::Tick(frameTime);
 }
 
-int Intro1Dlg::OnControlPress(ControlEvent* event, InputButtonState* entry) {
+int Intro1Dlg::OnControlPress(ControlEvent* event, InputButtonState* entry)
+{
     return g_IntroSkipped = 1;
 }
 
-void Intro2Dlg::HandleEvent(DialogEvent* event) {
+void Intro2Dlg::HandleEvent(DialogEvent* event)
+{
     switch (event->kind) {
     case kDialogClose:
         if (!g_TrackGame->shuttingDown) {
@@ -2577,7 +2641,8 @@ void Intro2Dlg::HandleEvent(DialogEvent* event) {
     }
 }
 
-int Intro2Dlg::Tick(float frameTime) {
+int Intro2Dlg::Tick(float frameTime)
+{
     if (++framesShown == 3)
         g_TrackGame->ui->BuildGarageScene(2);
     secondsShown = frameTime + secondsShown;
@@ -2587,13 +2652,15 @@ int Intro2Dlg::Tick(float frameTime) {
     return UIDialog::Tick(frameTime);
 }
 
-int Intro2Dlg::OnControlPress(ControlEvent* event, InputButtonState* entry) {
+int Intro2Dlg::OnControlPress(ControlEvent* event, InputButtonState* entry)
+{
     if (frameRan == 1)
         g_IntroSkipped = 1;
     return 1;
 }
 
-void Intro3Dlg::HandleEvent(DialogEvent* event) {
+void Intro3Dlg::HandleEvent(DialogEvent* event)
+{
     switch (event->kind) {
     case kDialogClose:
         if (!g_TrackGame->shuttingDown) {
@@ -2609,7 +2676,8 @@ void Intro3Dlg::HandleEvent(DialogEvent* event) {
     }
 }
 
-int Intro3Dlg::Tick(float frameTime) {
+int Intro3Dlg::Tick(float frameTime)
+{
     secondsShown = frameTime + secondsShown;
     frameRan = 1;
     if (g_IntroSkipped || secondsShown > 3.0f)
@@ -2617,7 +2685,8 @@ int Intro3Dlg::Tick(float frameTime) {
     return UIDialog::Tick(frameTime);
 }
 
-int Intro3Dlg::OnControlPress(ControlEvent* event, InputButtonState* entry) {
+int Intro3Dlg::OnControlPress(ControlEvent* event, InputButtonState* entry)
+{
     if (frameRan == 1)
         g_IntroSkipped = 1;
     return 1;
@@ -2625,7 +2694,8 @@ int Intro3Dlg::OnControlPress(ControlEvent* event, InputButtonState* entry) {
 
 // Leaves the menus for the race: keeps a copy of the settings and
 // opens the loading dialog of the event type.
-void LeaveMenusForRace() {
+void LeaveMenusForRace()
+{
     g_TrackGame->mode.saveReplay = 0;
     g_TrackGame->ui->field_0x4ac = 1;
     g_TrackGame->ui->playingDemo = 0;
@@ -2690,7 +2760,8 @@ void LeaveMenusForRace() {
     }
 }
 
-void GhostReplayDlg::HandleEvent(DialogEvent* event) {
+void GhostReplayDlg::HandleEvent(DialogEvent* event)
+{
     switch (event->kind) {
     case kDialogInit: {
         ghostPage = 0;
@@ -2737,7 +2808,8 @@ void GhostReplayDlg::HandleEvent(DialogEvent* event) {
     }
 }
 
-void GhostReplayDlg::OpenPage(int page) {
+void GhostReplayDlg::OpenPage(int page)
+{
     CameraRect area;
     area.left = 20;
     area.top = 35;
@@ -2767,7 +2839,8 @@ void GhostReplayDlg::OpenPage(int page) {
     }
 }
 
-void GhostFilesDlg::HandleEvent(DialogEvent* event) {
+void GhostFilesDlg::HandleEvent(DialogEvent* event)
+{
     char text[256];
     switch (event->kind) {
     case kDialogInit:
@@ -2833,7 +2906,8 @@ void GhostFilesDlg::HandleEvent(DialogEvent* event) {
     }
 }
 
-void GhostFilesDlg::ListGhostFiles() {
+void GhostFilesDlg::ListGhostFiles()
+{
     char path[260];
     WIN32_FIND_DATAA data;
     int count = 0;
@@ -2867,7 +2941,8 @@ void GhostFilesDlg::ListGhostFiles() {
     parentDialog->FindControl("Start", 0)->Show(count != 0, 1);
 }
 
-int GhostFilesDlg::AddGhostFile(const char* path) {
+int GhostFilesDlg::AddGhostFile(const char* path)
+{
     char name[128];
     char text[64];
     char env[260];
@@ -2908,7 +2983,8 @@ int GhostFilesDlg::AddGhostFile(const char* path) {
     return added;
 }
 
-void GhostFilesDlg::RaceSelectedGhost() {
+void GhostFilesDlg::RaceSelectedGhost()
+{
     UIListBox* list = static_cast<UIListBox*>(FindControl("LstTrack", 3));
     KrustyVCRHeader* header = &fileHeaders[list->GetRowData(-1)];
     memcpy(&g_TrackGame->mode.raceSettings, &header->raceSettings, sizeof(g_TrackGame->mode.savedSettings));
@@ -2918,7 +2994,8 @@ void GhostFilesDlg::RaceSelectedGhost() {
     LeaveMenusForRace();
 }
 
-void ReplayFilesDlg::HandleEvent(DialogEvent* event) {
+void ReplayFilesDlg::HandleEvent(DialogEvent* event)
+{
     char text[256];
     switch (event->kind) {
     case kDialogInit:
@@ -2982,7 +3059,8 @@ void ReplayFilesDlg::HandleEvent(DialogEvent* event) {
     }
 }
 
-void ReplayFilesDlg::ListReplayFiles() {
+void ReplayFilesDlg::ListReplayFiles()
+{
     char path[260];
     WIN32_FIND_DATAA data;
     int count = 0;
@@ -3017,7 +3095,8 @@ void ReplayFilesDlg::ListReplayFiles() {
     parentDialog->FindControl("Start", 0)->Show(count != 0, 1);
 }
 
-int ReplayFilesDlg::AddReplayFile(const char* path) {
+int ReplayFilesDlg::AddReplayFile(const char* path)
+{
     char name[128];
     char text[64];
     char env[260];
@@ -3081,7 +3160,8 @@ int ReplayFilesDlg::AddReplayFile(const char* path) {
     return added;
 }
 
-void ReplayFilesDlg::PlaySelectedReplay() {
+void ReplayFilesDlg::PlaySelectedReplay()
+{
     UIListBox* list = static_cast<UIListBox*>(FindControl("LstTrack", 3));
     KrustyVCRHeader* header = &fileHeaders[list->GetRowData(-1)];
     memcpy(&g_TrackGame->mode.raceSettings, &header->raceSettings, sizeof(g_TrackGame->mode.savedSettings));
@@ -3095,7 +3175,8 @@ void ReplayFilesDlg::PlaySelectedReplay() {
     LeaveMenusForRace();
 }
 
-void ChoiceDlg::HandleEvent(DialogEvent* event) {
+void ChoiceDlg::HandleEvent(DialogEvent* event)
+{
     switch (event->kind) {
     case kDialogCommand:
         if (!_stricmp("ButLeft", event->controlName))
@@ -3109,7 +3190,8 @@ void ChoiceDlg::HandleEvent(DialogEvent* event) {
 }
 
 void ChoiceDlg::SetTexts(const char* title, const char* prompt, const char* left,
-                         const char* middle, const char* right) {
+                         const char* middle, const char* right)
+{
     FindControl("TitleText", 0)->SetText(title);
     FindControl("TxtPrompt", 0)->SetText(prompt);
     UIControl* button = FindControl("ButLeft", 0);
@@ -3131,7 +3213,8 @@ void ChoiceDlg::SetTexts(const char* title, const char* prompt, const char* left
 
 void ChoiceDlg::SetTextsOrResources(const char* title, int titleId, const char* prompt, int promptId,
                                     const char* left, int leftId, const char* middle, int middleId,
-                                    const char* right, int rightId) {
+                                    const char* right, int rightId)
+{
     char middleText[128];
     char leftText[128];
     char titleText[128];
@@ -3152,7 +3235,8 @@ void ChoiceDlg::SetTextsOrResources(const char* title, int titleId, const char* 
              rightId ? rightText : right);
 }
 
-void EditBoxDlg::HandleEvent(DialogEvent* event) {
+void EditBoxDlg::HandleEvent(DialogEvent* event)
+{
     switch (event->kind) {
     case kDialogInit:
         editBuffer = 0;
@@ -3170,7 +3254,8 @@ void EditBoxDlg::HandleEvent(DialogEvent* event) {
     }
 }
 
-void EditBoxDlg::Edit(const char* title, const char* prompt, char* buffer, int size) {
+void EditBoxDlg::Edit(const char* title, const char* prompt, char* buffer, int size)
+{
     editBufferSize = size;
     editBuffer = buffer;
     FindControl("TitleText", 0)->SetText(title);
@@ -3181,7 +3266,8 @@ void EditBoxDlg::Edit(const char* title, const char* prompt, char* buffer, int s
 }
 
 void EditBoxDlg::EditWithResources(const char* title, int titleId, const char* prompt, int promptId,
-                                   char* buffer, int size) {
+                                   char* buffer, int size)
+{
     char titleText[128];
     char promptText[1024];
     if (titleId)
@@ -3191,7 +3277,8 @@ void EditBoxDlg::EditWithResources(const char* title, int titleId, const char* p
     Edit(titleId ? titleText : title, promptId ? promptText : prompt, buffer, size);
 }
 
-void DemoDlg::HandleEvent(DialogEvent* event) {
+void DemoDlg::HandleEvent(DialogEvent* event)
+{
     switch (event->kind) {
     case kDialogClose:
         if (!g_TrackGame->shuttingDown) {
@@ -3213,14 +3300,16 @@ void DemoDlg::HandleEvent(DialogEvent* event) {
     }
 }
 
-int DemoDlg::OnControlPress(ControlEvent* event, InputButtonState* entry) {
+int DemoDlg::OnControlPress(ControlEvent* event, InputButtonState* entry)
+{
     BikeRace* view = g_TrackGame->eventManager->FindRaceView();
     if (view && view->isRacing)
         EndDialog(0);
     return 1;
 }
 
-int DemoDlg::Tick(float frameTime) {
+int DemoDlg::Tick(float frameTime)
+{
     KrustyUI* ui = g_TrackGame->ui;
     if (ui->demoEnded) {
         ui->demoEnded = 0;
@@ -3230,7 +3319,8 @@ int DemoDlg::Tick(float frameTime) {
     return UIDialog::Tick(frameTime);
 }
 
-void TransDlg::HandleEvent(DialogEvent* event) {
+void TransDlg::HandleEvent(DialogEvent* event)
+{
     switch (event->kind) {
     case kDialogClose:
         if (!g_TrackGame->shuttingDown) {
@@ -3247,7 +3337,8 @@ void TransDlg::HandleEvent(DialogEvent* event) {
     }
 }
 
-int TransDlg::Tick(float frameTime) {
+int TransDlg::Tick(float frameTime)
+{
     secondsShown = frameTime + secondsShown;
     framesShown++;
     if (secondsShown > 5.0f && framesShown >= 3)
@@ -3257,11 +3348,13 @@ int TransDlg::Tick(float frameTime) {
     return UIDialog::Tick(frameTime);
 }
 
-void TransDlg::SetNextMenu(int menu) {
+void TransDlg::SetNextMenu(int menu)
+{
     nextMenu = menu;
 }
 
-void Exit1Dlg::HandleEvent(DialogEvent* event) {
+void Exit1Dlg::HandleEvent(DialogEvent* event)
+{
     switch (event->kind) {
     case kDialogClose:
         if (!g_TrackGame->shuttingDown)
@@ -3284,7 +3377,8 @@ void Exit1Dlg::HandleEvent(DialogEvent* event) {
     }
 }
 
-int Exit1Dlg::Tick(float frameTime) {
+int Exit1Dlg::Tick(float frameTime)
+{
     secondsShown = frameTime + secondsShown;
     framesShown++;
     frameRan = 1;
@@ -3293,7 +3387,8 @@ int Exit1Dlg::Tick(float frameTime) {
     return UIDialog::Tick(frameTime);
 }
 
-int Exit1Dlg::OnControlPress(ControlEvent* event, InputButtonState* entry) {
+int Exit1Dlg::OnControlPress(ControlEvent* event, InputButtonState* entry)
+{
     if (frameRan == 1 && !event->kind)
         closeRequested = 1;
     return UIDialog::OnControlPress(event, entry);

@@ -33,27 +33,32 @@ static const Vector3 kVec3XAxis = Vector3(1.0f, 0.0f, 0.0f);
 static const Vector3 kVec3YAxis = Vector3(0.0f, 1.0f, 0.0f);
 static const Vector3 kVec3ZAxis = Vector3(0.0f, 0.0f, 1.0f);
 
-SoundGroup::SoundGroup(int flags) : GameObject(flags) {
+SoundGroup::SoundGroup(int flags) : GameObject(flags)
+{
     playEnabled = 1;
     memberVolume = 0;
     members.Init(8, 16);
 }
 
-SoundGroup::~SoundGroup() {
+SoundGroup::~SoundGroup()
+{
     ReleaseMembers();
 }
 
-int SoundGroup::AddMember(Sound* sound) {
+int SoundGroup::AddMember(Sound* sound)
+{
     return members.Add(sound);
 }
 
-int SoundGroup::RemoveMember(Sound* sound) {
+int SoundGroup::RemoveMember(Sound* sound)
+{
     return members.Remove(sound);
 }
 
 // Releases the members through a copy of the list (a release
 // removes the sound from members).
-void SoundGroup::ReleaseMembers() {
+void SoundGroup::ReleaseMembers()
+{
     ContainerList<Sound*> sounds;
     sounds.Init(members.m_count, 16);
     int i;
@@ -64,56 +69,66 @@ void SoundGroup::ReleaseMembers() {
     members.Clear();
 }
 
-void SoundGroup::SetMemberVolume(long volume) {
+void SoundGroup::SetMemberVolume(long volume)
+{
     memberVolume = volume;
     for (int i = 0; i < members.m_count; i++)
         members.Get(i)->SetVolume(volume, 0);
 }
 
-void SoundGroup::Disable() {
+void SoundGroup::Disable()
+{
     GameObject::Disable();
     SetPaused(1);
 }
 
-void SoundGroup::Enable() {
+void SoundGroup::Enable()
+{
     GameObject::Enable();
     SetPaused(0);
 }
 
-void SoundGroup::OnDisable() {
+void SoundGroup::OnDisable()
+{
     GameObject::OnDisable();
     SetPaused(1);
 }
 
-void SoundGroup::OnEnable() {
+void SoundGroup::OnEnable()
+{
     GameObject::OnEnable();
     SetPaused(0);
 }
 
-int SoundGroup::OnActivate() {
+int SoundGroup::OnActivate()
+{
     for (int i = 0; i < members.m_count; i++)
         members.Get(i)->RestoreBuffer();
     return 1;
 }
 
-int SoundGroup::SetPaused(int value) {
+int SoundGroup::SetPaused(int value)
+{
     GameObject::SetPaused(value);
     for (int i = 0; i < members.m_count; i++)
         members.Get(i)->SetPaused(value);
     return 1;
 }
 
-int SoundGroup::Tick(float frameTime) {
+int SoundGroup::Tick(float frameTime)
+{
     for (int i = 0; i < members.m_count; i++)
         members.Get(i)->UpdateFade(frameTime);
     return GameObject::Tick(frameTime);
 }
 
-SoundInterface::SoundInterface() {
+SoundInterface::SoundInterface()
+{
     audioStarted = 0;
 }
 
-SoundInterface::~SoundInterface() {
+SoundInterface::~SoundInterface()
+{
 }
 
 // 0x005776f8 / 0x0057772c: each listener's position and its distance to
@@ -126,7 +141,8 @@ static float s_UnknownListenerDistances57772c[2];
 static int s_UnknownEmitterCount577734;
 
 void VolumeForDistance(Vector3* listener, Vector3* position, float distance, float minDistance,
-                           float maxDistance, long* volume, long* pan) {
+                           float maxDistance, long* volume, long* pan)
+{
     *volume = -2500;
     *pan = 0;
     if (distance < maxDistance) {
@@ -140,7 +156,8 @@ void VolumeForDistance(Vector3* listener, Vector3* position, float distance, flo
     }
 }
 
-SoundEmitter::SoundEmitter(AuralScape* scape, SoundGroup* group, int type, int flags) : GameObject(flags) {
+SoundEmitter::SoundEmitter(AuralScape* scape, SoundGroup* group, int type, int flags) : GameObject(flags)
+{
     ownerScape = scape;
     emitterGroup = group;
     loadedSound = 0;
@@ -161,7 +178,8 @@ SoundEmitter::SoundEmitter(AuralScape* scape, SoundGroup* group, int type, int f
     listenerDistance = 0;
 }
 
-SoundEmitter::~SoundEmitter() {
+SoundEmitter::~SoundEmitter()
+{
     if (ownerScape) {
         ownerScape->RemoveEmitter(this);
         ownerScape->Release();
@@ -170,7 +188,8 @@ SoundEmitter::~SoundEmitter() {
 
 SoundEmitter* SoundEmitter::Create(void* target, const char* name, DS3DBuffer params,
                                                   unsigned long flags, float oneShotDistance,
-                                                  float randomTriggerPercent, int is2D, int force2D) {
+                                                  float randomTriggerPercent, int is2D, int force2D)
+{
     char path[0x104];
     FileStream* stream = new (__FILE__, 130) FileStream(g_ResourceManager);
     int found = 0;
@@ -202,14 +221,16 @@ SoundEmitter* SoundEmitter::Create(void* target, const char* name, DS3DBuffer pa
     return this;
 }
 
-void SoundEmitter::SetSoundParameters(DS3DBuffer params) {
+void SoundEmitter::SetSoundParameters(DS3DBuffer params)
+{
     previousPosition = soundParameters.position;
     soundParameters = params;
     if (loadedSound)
         loadedSound->Set3DParameters(&params);
 }
 
-void SoundEmitter::SetPositionAndVelocity(Vector3* position, Vector3* velocity) {
+void SoundEmitter::SetPositionAndVelocity(Vector3* position, Vector3* velocity)
+{
     if (position) {
         previousPosition = soundParameters.position;
         soundParameters.position = *position;
@@ -222,7 +243,8 @@ void SoundEmitter::SetPositionAndVelocity(Vector3* position, Vector3* velocity) 
     }
 }
 
-void SoundEmitter::UpdateListenerDistance(int count, AuralScapeListener** listeners) {
+void SoundEmitter::UpdateListenerDistance(int count, AuralScapeListener** listeners)
+{
     listenerDistance = FLT_MAX;
     for (int i = 0; i < count; i++) {
         Vector3 position;
@@ -262,32 +284,37 @@ void SoundEmitter::UpdateListenerDistance(int count, AuralScapeListener** listen
     }
 }
 
-int SoundEmitter::IsPlaying() {
+int SoundEmitter::IsPlaying()
+{
     if (!loadedSound)
         return 0;
     return loadedSound->IsPlaying();
 }
 
-int SoundEmitter::SetVolume(long volume) {
+int SoundEmitter::SetVolume(long volume)
+{
     if (!loadedSound)
         return 0;
     return loadedSound->SetVolume(volume, 0);
 }
 
-int SoundEmitter::SetPan(long pan) {
+int SoundEmitter::SetPan(long pan)
+{
     if (!loadedSound)
         return 0;
     return loadedSound->SetPan(pan, 0);
 }
 
-int SoundEmitter::Stop() {
+int SoundEmitter::Stop()
+{
     started = 0;
     if (!loadedSound)
         return 0;
     return loadedSound->Stop(0);
 }
 
-int SoundEmitter::LoadSound(unsigned long flags) {
+int SoundEmitter::LoadSound(unsigned long flags)
+{
     if (loadedSound || oneShotFired)
         return 0;
     emitterFlags &= ~0x30;
@@ -310,14 +337,16 @@ int SoundEmitter::LoadSound(unsigned long flags) {
     return 1;
 }
 
-void SoundEmitter::ReleaseSound() {
+void SoundEmitter::ReleaseSound()
+{
     if (loadedSound) {
         loadedSound->Release();
         loadedSound = 0;
     }
 }
 
-int SoundEmitter::Play() {
+int SoundEmitter::Play()
+{
     if (!loadedSound)
         return 0;
     if ((emitterFlags & 1) && oneShotFired)
@@ -336,7 +365,8 @@ int SoundEmitter::Play() {
     return loadedSound->PlayWithOptions(0, loop, hardware);
 }
 
-int SoundEmitter::Tick(float frameTime) {
+int SoundEmitter::Tick(float frameTime)
+{
     if (loadedSound && !(emitterFlags & 2)) {
         Vector3 move;
         move.x = soundParameters.position.x - previousPosition.x;
@@ -349,7 +379,8 @@ int SoundEmitter::Tick(float frameTime) {
 }
 
 SoultreeSoundEmitter::SoultreeSoundEmitter(AuralScape* scape, SoundGroup* group, int type, int flags)
-    : SoundEmitter(scape, group, type, flags) {
+    : SoundEmitter(scape, group, type, flags)
+{
     followedPart = 0;
     childPart = 0;
 }
@@ -359,7 +390,8 @@ SoultreeSoundEmitter* SoultreeSoundEmitter::CreateFollowing(void* target, const 
                                                                   DS3DBuffer params,
                                                                   unsigned long flags, float oneShotDistance,
                                                                   float randomTriggerPercent, int is2D,
-                                                                  int force2D) {
+                                                                  int force2D)
+{
     if (!Create(target, name, params, flags, oneShotDistance, randomTriggerPercent, is2D, force2D))
         return 0;
     followedPart = part;
@@ -371,7 +403,8 @@ SoultreeSoundEmitter* SoultreeSoundEmitter::CreateFollowing(void* target, const 
     return this;
 }
 
-int SoultreeSoundEmitter::Tick(float frameTime) {
+int SoultreeSoundEmitter::Tick(float frameTime)
+{
     Vector3 position = kVec3Zero;
     if (childPart)
         childPart->GetPositionIn(0, reinterpret_cast<Vec3*>(&position));
@@ -384,19 +417,22 @@ int SoultreeSoundEmitter::Tick(float frameTime) {
     return SoundEmitter::Tick(frameTime);
 }
 
-AuralScapeListener::AuralScapeListener() {
+AuralScapeListener::AuralScapeListener()
+{
     ownerScape = 0;
     soundListener = 0;
 }
 
-AuralScapeListener::~AuralScapeListener() {
+AuralScapeListener::~AuralScapeListener()
+{
     if (soundListener) {
         soundListener->Release();
         soundListener = 0;
     }
 }
 
-int AuralScapeListener::Initialize(AuralScape* owner, float doppler, float rolloff) {
+int AuralScapeListener::Initialize(AuralScape* owner, float doppler, float rolloff)
+{
     if (!owner)
         return 0;
     ownerScape = owner;
@@ -412,56 +448,65 @@ int AuralScapeListener::Initialize(AuralScape* owner, float doppler, float rollo
     return CommitDeferredSettings() != 0;
 }
 
-int AuralScapeListener::CommitDeferredSettings() {
+int AuralScapeListener::CommitDeferredSettings()
+{
     if (!soundListener)
         return 0;
     return soundListener->CommitDeferredSettings() >= 0;
 }
 
-int AuralScapeListener::SetDistanceFactor(float factor) {
+int AuralScapeListener::SetDistanceFactor(float factor)
+{
     if (!soundListener)
         return 0;
     return soundListener->SetDistanceFactor(factor, 1) >= 0;
 }
 
-int AuralScapeListener::SetDopplerFactor(float factor) {
+int AuralScapeListener::SetDopplerFactor(float factor)
+{
     if (!soundListener)
         return 0;
     return soundListener->SetDopplerFactor(factor, 1) >= 0;
 }
 
-int AuralScapeListener::SetRolloffFactor(float factor) {
+int AuralScapeListener::SetRolloffFactor(float factor)
+{
     if (!soundListener)
         return 0;
     return soundListener->SetRolloffFactor(factor, 1) >= 0;
 }
 
-int AuralScapeListener::SetOrientation(Vector3 front, Vector3 top) {
+int AuralScapeListener::SetOrientation(Vector3 front, Vector3 top)
+{
     if (!soundListener)
         return 0;
     return soundListener->SetOrientation(front.x, front.y, front.z, top.x, top.y, top.z, 1) >= 0;
 }
 
-int AuralScapeListener::GetPosition(Vector3* position) {
+int AuralScapeListener::GetPosition(Vector3* position)
+{
     if (!soundListener)
         return 0;
     return soundListener->GetPosition(position) >= 0;
 }
 
-int AuralScapeListener::SetPosition(Vector3 position) {
+int AuralScapeListener::SetPosition(Vector3 position)
+{
     if (!soundListener)
         return 0;
     return soundListener->SetPosition(position.x, position.y, position.z, 1) >= 0;
 }
 
-int AuralScapeListener::SetVelocity(Vector3 velocity) {
+int AuralScapeListener::SetVelocity(Vector3 velocity)
+{
     if (!soundListener)
         return 0;
     return soundListener->SetVelocity(velocity.x, velocity.y, velocity.z, 1) >= 0;
 }
 
 // qsort order with bit 2 set first.
-static int CompareWaitingEmitters(const void* a, const void* b) {
+static int CompareWaitingEmitters(const void* a, const void* b)
+{
     SoundEmitter* first = *(SoundEmitter**)a;
     SoundEmitter* second = *(SoundEmitter**)b;
     if (second->field_0x1a0_bit2 < first->field_0x1a0_bit2)
@@ -470,7 +515,8 @@ static int CompareWaitingEmitters(const void* a, const void* b) {
 }
 
 // qsort order, farthest first.
-static int CompareEmittersFarthestFirst(const void* a, const void* b) {
+static int CompareEmittersFarthestFirst(const void* a, const void* b)
+{
     SoundEmitter* first = *(SoundEmitter**)a;
     SoundEmitter* second = *(SoundEmitter**)b;
     if (first->listenerDistance > second->listenerDistance)
@@ -478,7 +524,8 @@ static int CompareEmittersFarthestFirst(const void* a, const void* b) {
     return 1;
 }
 
-AuralScape::AuralScape(int flags) : GameObject(flags) {
+AuralScape::AuralScape(int flags) : GameObject(flags)
+{
     soundBudget = 0;
     soundsLoaded = 0;
     listenerCount = 0;
@@ -491,7 +538,8 @@ AuralScape::AuralScape(int flags) : GameObject(flags) {
     reverbEnabled = 1;
 }
 
-AuralScape* AuralScape::Create(void* target, int sounds) {
+AuralScape* AuralScape::Create(void* target, int sounds)
+{
     if (!GameObject::SetRenderContext(target))
         return 0;
     soundBudget = sounds;
@@ -503,11 +551,13 @@ AuralScape* AuralScape::Create(void* target, int sounds) {
     return this;
 }
 
-int AuralScape::NextListenerNumber() {
+int AuralScape::NextListenerNumber()
+{
     return ++listenerNumber - 1;
 }
 
-int AuralScape::AddListener(int index, float doppler, float rolloff) {
+int AuralScape::AddListener(int index, float doppler, float rolloff)
+{
     listeners[index] = new (__FILE__, 717) AuralScapeListener();
     if (listeners[index] && listeners[index]->Initialize(this, doppler, rolloff)) {
         listenerCount++;
@@ -519,7 +569,8 @@ int AuralScape::AddListener(int index, float doppler, float rolloff) {
 }
 
 void AuralScape::SetListener(int index, Vector3* position, Vector3* front, Vector3* top,
-                                       Vector3* velocity) {
+                                       Vector3* velocity)
+{
     if (listeners[index]) {
         if (position)
             listeners[index]->SetPosition(*position);
@@ -531,7 +582,8 @@ void AuralScape::SetListener(int index, Vector3* position, Vector3* front, Vecto
 }
 
 // The volume of `emitter` from its nearest listener (pan is always 0).
-static inline void ApplyNearestListenerVolume(const int& count, AuralScapeListener** listeners, SoundEmitter* emitter) {
+static inline void ApplyNearestListenerVolume(const int& count, AuralScapeListener** listeners, SoundEmitter* emitter)
+{
     int j;
     for (j = 0; j < count; j++) {
         listeners[j]->GetPosition(&s_UnknownListenerPositions5776f8[j]);
@@ -563,12 +615,14 @@ static inline void ApplyNearestListenerVolume(const int& count, AuralScapeListen
 // Inline in 0x00403150. With this helper and ApplyNearestListenerVolume VC6's
 // inline budget for 0x00403150 covers ContainerList::Reserve only in the
 // last Add, as in retail.
-inline void AuralScape::UpdateListenerDistances() {
+inline void AuralScape::UpdateListenerDistances()
+{
     for (int i = 0; i < allEmitters.m_count; i++)
         allEmitters.Get(i)->UpdateListenerDistance(listenerCount, listeners);
 }
 
-void AuralScape::PickEmittersToPlay() {
+void AuralScape::PickEmittersToPlay()
+{
     int i;
     SoundEmitter* emitter;
     int waiting3D = 0;
@@ -655,7 +709,8 @@ void AuralScape::PickEmittersToPlay() {
     }
 }
 
-int AuralScape::Tick(float frameTime) {
+int AuralScape::Tick(float frameTime)
+{
     PickEmittersToPlay();
 
     int zone = 0;
@@ -727,13 +782,15 @@ int AuralScape::Tick(float frameTime) {
     return GameObject::Tick(frameTime);
 }
 
-int AuralScape::AddEmitter(SoundEmitter* emitter) {
+int AuralScape::AddEmitter(SoundEmitter* emitter)
+{
     if (!emitter)
         return 0;
     return allEmitters.Add(emitter);
 }
 
-int AuralScape::RemoveEmitter(SoundEmitter* emitter) {
+int AuralScape::RemoveEmitter(SoundEmitter* emitter)
+{
     if (!emitter)
         return 0;
     return allEmitters.Remove(emitter);

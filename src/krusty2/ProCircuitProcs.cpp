@@ -27,22 +27,26 @@ extern "C" Vector3* __stdcall D3DRMVectorRotate(Vector3* result, Vector3* vector
                                                 float theta);
 
 // Inline vector helpers of the bike views (as in dlgprocs.cpp).
-static inline Vector3 VectorDifference(const Vector3& a, const Vector3& b) {
+static inline Vector3 VectorDifference(const Vector3& a, const Vector3& b)
+{
     return Vector3(a.x - b.x, a.y - b.y, a.z - b.z);
 }
 
-static inline Vector3 VectorSum(const Vector3& a, const Vector3& b) {
+static inline Vector3 VectorSum(const Vector3& a, const Vector3& b)
+{
     return Vector3(a.x + b.x, a.y + b.y, a.z + b.z);
 }
 
-static inline float VectorLength(const Vector3& v) {
+static inline float VectorLength(const Vector3& v)
+{
     float lengthSquared = (v.x * v.x + v.y * v.y) + v.z * v.z;
     if (lengthSquared == 1.0f)
         return 1.0f;
     return FastSqrt(lengthSquared);
 }
 
-static inline Vector3& operator*=(Vector3& v, float scale) {
+static inline Vector3& operator*=(Vector3& v, float scale)
+{
     v.x *= scale;
     v.y *= scale;
     v.z *= scale;
@@ -722,7 +726,8 @@ void PCCentralBikeRiderDlg::MarkPendingRelease()
 // 0x0044fa00 (folded with SPBikeRiderDlg::OnControlPress): a click inside
 // the bike preview (inset by 50 and 30 pixels) starts dragging it and turns
 // automatic rotation off.
-int PCCentralBikeRiderDlg::OnControlPress(ControlEvent* event, InputButtonState* entry) {
+int PCCentralBikeRiderDlg::OnControlPress(ControlEvent* event, InputButtonState* entry)
+{
     if (event->kind == 1 && event->control == 0) {
         RECT area = previewArea;
         area.left += 50;
@@ -739,7 +744,8 @@ int PCCentralBikeRiderDlg::OnControlPress(ControlEvent* event, InputButtonState*
 }
 
 // 0x0044fab0 (folded with SPBikeRiderDlg::OnControlRelease)
-int PCCentralBikeRiderDlg::OnControlRelease(ControlEvent* event, InputButtonState* entry) {
+int PCCentralBikeRiderDlg::OnControlRelease(ControlEvent* event, InputButtonState* entry)
+{
     if (event->kind == 1 && event->control == 0)
         previewDragging = 0;
     return UIDialog::OnControlRelease(event, entry);

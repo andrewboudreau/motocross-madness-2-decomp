@@ -10,7 +10,8 @@ PCCamera::PCCamera(int flags) : Camera(flags) {}
 
 
 // 0x004bedc0: stores and submits the world transform.
-int PCCamera::SetWorldMatrix(const Matrix4* world) {
+int PCCamera::SetWorldMatrix(const Matrix4* world)
+{
     Camera::SetWorldMatrix(world);
     Direct3DDevice* device = PCOwner()->device;
     if (device && device->SetTransform(D3DTRANSFORMSTATE_WORLD, world))
@@ -19,7 +20,8 @@ int PCCamera::SetWorldMatrix(const Matrix4* world) {
 }
 
 // 0x004bee00: stores and submits the view transform.
-int PCCamera::SetViewMatrix(const Matrix4* view) {
+int PCCamera::SetViewMatrix(const Matrix4* view)
+{
     Camera::SetViewMatrix(view);
     Direct3DDevice* device = PCOwner()->device;
     if (device && device->SetTransform(D3DTRANSFORMSTATE_VIEW, view))
@@ -28,7 +30,8 @@ int PCCamera::SetViewMatrix(const Matrix4* view) {
 }
 
 // 0x004bee40: stores and submits the projection transform.
-int PCCamera::SetProjectionMatrix(const Matrix4* projection) {
+int PCCamera::SetProjectionMatrix(const Matrix4* projection)
+{
     Camera::SetProjectionMatrix(projection);
     Direct3DDevice* device = PCOwner()->device;
     if (device && device->SetTransform(D3DTRANSFORMSTATE_PROJECTION, projection))
@@ -38,7 +41,8 @@ int PCCamera::SetProjectionMatrix(const Matrix4* projection) {
 
 // After the Camera version succeeds, re-sends the view and projection
 // matrices when the owner's +0x08 is this camera. No null check here.
-int PCCamera::RenderPre3D() {
+int PCCamera::RenderPre3D()
+{
     if (!Camera::RenderPre3D())
         return 0;
     if (Owner()->currentCamera == this) {
@@ -50,7 +54,8 @@ int PCCamera::RenderPre3D() {
 
 // Saves a screenshot of the owner (0x004c5d00), then a tail call
 // to 0x00468880 on the object at 0x0056e26c.
-void PCCamera::TakeScreenshot() {
+void PCCamera::TakeScreenshot()
+{
     PCOwner()->SaveScreenshot();
     g_TrackGame->ResetClock();
 }

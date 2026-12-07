@@ -7,7 +7,8 @@
 #include "SoultreeMaterial.h" // also declares the loader 0x0050a590
 
 // Retail stores the widths in this order (+0x08 last).
-BikeNumberPainter::BikeNumberPainter(TextureMapManager* textures) {
+BikeNumberPainter::BikeNumberPainter(TextureMapManager* textures)
+{
     sheet = (PCTextureMap*)TerrainLoadTexture(textures, "BikeNumbers128.tga", 0x115c, 0, 0, 5, 6,
                                                  0, 0x80, 0xff00ff, 1, 1);
     digitWidths[0] = 19;
@@ -22,11 +23,13 @@ BikeNumberPainter::BikeNumberPainter(TextureMapManager* textures) {
     digitWidths[1] = 13;
 }
 
-BikeNumberPainter::~BikeNumberPainter() {
+BikeNumberPainter::~BikeNumberPainter()
+{
     sheet->Release();
 }
 
-void BikeNumberPainter::PaintDigit(int digit, int x, PCTextureMap* target) {
+void BikeNumberPainter::PaintDigit(int digit, int x, PCTextureMap* target)
+{
     int row;
     if (digit < 4)
         row = 0;
@@ -65,7 +68,8 @@ void BikeNumberPainter::PaintDigit(int digit, int x, PCTextureMap* target) {
 // plate), scales and offsets the texture coordinates of the plate surfaces'
 // vertices with z >= -0.5 to fit them. `number` itself loses its hundreds
 // and tens as they are painted.
-void BikeNumberPainter::PaintNumber(D3DIMSoultreeObject* model, int number) {
+void BikeNumberPainter::PaintNumber(D3DIMSoultreeObject* model, int number)
+{
     int digits = 0;
     int plate = 0;
     int hundreds = 0;

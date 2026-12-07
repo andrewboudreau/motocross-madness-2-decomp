@@ -17,7 +17,8 @@
 // references 0x00689110).
 static TextureMap* g_UnknownOverlayTexture689110;
 
-Overlay::Overlay(int flags, int layOutOnRender) : GameObject(flags) {
+Overlay::Overlay(int flags, int layOutOnRender) : GameObject(flags)
+{
     overlayTexture = 0;
     backingTexture = 0;
     pixelFormat = 0;
@@ -35,7 +36,8 @@ Overlay::Overlay(int flags, int layOutOnRender) : GameObject(flags) {
 
 // 0x004b5ec0 (scalar deleting wrapper 0x004b5ea0): the last Overlay to
 // release the shared texture forgets it.
-Overlay::~Overlay() {
+Overlay::~Overlay()
+{
     if (sharedTexture) {
         int count = sharedTexture->Release();
         if (count == 0)
@@ -55,7 +57,8 @@ Overlay::~Overlay() {
 // (/OPT:ICF) into the identical 13-byte 0x00499ae0 in krustyui.cpp's code, so
 // its place in overlay.cpp is not known; it follows the destructor, as in the
 // class declaration.
-int Overlay::Tick(float frameTime) {
+int Overlay::Tick(float frameTime)
+{
     return GameObject::Tick(frameTime);
 }
 
@@ -63,7 +66,8 @@ Overlay* Overlay::Attach(RenderTarget* target, TextureMap* texture,
                                         const OverlayRect* rect, int scaleRect,
                                         const OverlayRect* source, float depth,
                                         char withText, const char* textArchive, const char** fontNames,
-                                        int fontCount, int textFormat, TextureContext* textures) {
+                                        int fontCount, int textFormat, TextureContext* textures)
+{
     GameObject::SetRenderContext(target);
     overlayDepth = depth;
     overlayTexture = texture;
@@ -105,7 +109,8 @@ Overlay* Overlay::Attach(RenderTarget* target, TextureMap* texture,
 
 // Draws the quad with the overlay texture, saving and restoring
 // texture stage 0 state 0xc.
-int Overlay::Render3D() {
+int Overlay::Render3D()
+{
     int saved;
 
     overlayTexture->Bind();
@@ -157,7 +162,8 @@ int Overlay::Render3D() {
 // The screen rectangle is in 640x480 units when +0xe4 is set;
 // the quad is clipped (with its texture coordinates) to the right and
 // bottom of the camera viewport and to the render target.
-void Overlay::LayOutQuad() {
+void Overlay::LayOutQuad()
+{
     float u0, v0, u1, v1;
     if (hasSourceRect) {
         float width = (float)overlayTexture->textureWidth;
@@ -268,7 +274,8 @@ void Overlay::LayOutQuad() {
 // A rectangle as wide as the texture is copied in one block.
 // Not exact (105 of 365 bytes: the same instructions with other registers;
 // docs/OVERLAY_RESTORE_RECT.md).
-int Overlay::RestoreRect(const OverlayRect* rect) {
+int Overlay::RestoreRect(const OverlayRect* rect)
+{
     // Model the decoded left/top/right/bottom access order, including faults,
     // and the two rereads after the lock callbacks. This qualification
     // describes reconstructed behavior, not an original type.
@@ -312,7 +319,8 @@ int Overlay::RestoreRect(const OverlayRect* rect) {
     return 1;
 }
 
-int Overlay::TintRows(int row, int count, unsigned short color) {
+int Overlay::TintRows(int row, int count, unsigned short color)
+{
     long sourcePitch, pitch;
     void* source = sharedTexture->LockSurface(0, &sourcePitch, DDLOCK_WAIT | DDLOCK_NOSYSLOCK);
     void* bits = overlayTexture->LockSurface(0, &pitch, DDLOCK_WAIT | DDLOCK_NOSYSLOCK);
@@ -362,6 +370,7 @@ int Overlay::TintRows(int row, int count, unsigned short color) {
 }
 
 // 0x004b6a70 (declared in OverlayIconService.h)
-OverlayIconService::OverlayIconService(int capacity) {
+OverlayIconService::OverlayIconService(int capacity)
+{
     field_0x08.Init(capacity, capacity);
 }

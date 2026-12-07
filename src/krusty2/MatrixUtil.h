@@ -31,7 +31,8 @@ struct Vector3 {
     float& operator[](int i) { return (&x)[i]; }
     const float& operator[](int i) const { return (&x)[i]; }
     Vector3 operator*(float scale) const { return Vector3(x * scale, y * scale, z * scale); }
-    Vector3& operator+=(const Vector3& other) {
+    Vector3& operator+=(const Vector3& other)
+    {
         x += other.x;
         y += other.y;
         z += other.z;
@@ -39,7 +40,8 @@ struct Vector3 {
     }
 };
 
-inline Vector3 operator*(float scale, const Vector3& v) {
+inline Vector3 operator*(float scale, const Vector3& v)
+{
     return Vector3(scale * v.x, scale * v.y, scale * v.z);
 }
 

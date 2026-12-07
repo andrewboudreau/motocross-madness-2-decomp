@@ -15,7 +15,8 @@ static const Vector3 kVec3XAxis = Vector3(1.0f, 0.0f, 0.0f);
 static const Vector3 kVec3YAxis = Vector3(0.0f, 1.0f, 0.0f);
 static const Vector3 kVec3ZAxis = Vector3(0.0f, 0.0f, 1.0f);
 
-VehicleCamera::VehicleCamera(int flags) : FollowCamera(flags) {
+VehicleCamera::VehicleCamera(int flags) : FollowCamera(flags)
+{
     vehicle = 0;
     vehicleMode = true;
     targetPointCached = 0;
@@ -32,7 +33,8 @@ VehicleCamera::~VehicleCamera() {}
 
 VehicleCamera* VehicleCamera::SetupVehicleCamera(void* context, float fieldOfViewEaseRate, float distanceEaseRate, float initialLookAhead,
                                                     float initialFollowHeight, float initialYawOffset, int capacity, int count,
-                                                    const int* list) {
+                                                    const int* list)
+{
     if (!SetupFollowCamera(context, fieldOfViewEaseRate, distanceEaseRate, initialLookAhead, initialFollowHeight, initialYawOffset, capacity, count, list))
         return 0;
     return this;
@@ -40,7 +42,8 @@ VehicleCamera* VehicleCamera::SetupVehicleCamera(void* context, float fieldOfVie
 
 // The tracked point: the vehicle's in vehicle mode, else the
 // first set target, else the global default.
-Vector3 VehicleCamera::GetTargetVelocity() {
+Vector3 VehicleCamera::GetTargetVelocity()
+{
     if (vehicleMode)
         return *reinterpret_cast<const Vector3*>(&vehicle->velocity);
     if (targetCharacter)
@@ -50,7 +53,8 @@ Vector3 VehicleCamera::GetTargetVelocity() {
     return kVec3Zero;
 }
 
-Vector3 VehicleCamera::CachedTargetHeading() {
+Vector3 VehicleCamera::CachedTargetHeading()
+{
     if (vehicleMode) {
         targetHeadingCached = 0;
         return *reinterpret_cast<const Vector3*>(&vehicle->takeoffVelocity);
@@ -65,7 +69,8 @@ Vector3 VehicleCamera::CachedTargetHeading() {
 // Part 0 of the vehicle's +0x3bc in vehicle mode; else the first
 // target's model (its +0x140 child when set), the second target's +0x34
 // translation, the +0x38c translation, or the global default.
-Vector3 VehicleCamera::TargetPoint() {
+Vector3 VehicleCamera::TargetPoint()
+{
     Vector3 position;
     if (vehicleMode) {
         vehicle->modelNode->GetPositionIn(0, reinterpret_cast<Vec3*>(&position));
@@ -90,11 +95,13 @@ Vector3 VehicleCamera::TargetPoint() {
     return kVec3Zero;
 }
 
-static inline Vector3 Add(const Vector3& a, const Vector3& b) {
+static inline Vector3 Add(const Vector3& a, const Vector3& b)
+{
     return Vector3(a.x + b.x, a.y + b.y, a.z + b.z);
 }
 
-Vector3 VehicleCamera::CachedTargetPoint() {
+Vector3 VehicleCamera::CachedTargetPoint()
+{
     if (vehicleMode) {
         targetPointCached = 0;
         return *reinterpret_cast<const Vector3*>(&vehicle->takeoffPosition);
@@ -113,7 +120,8 @@ Vector3 VehicleCamera::CachedTargetPoint() {
 // multiplies by 1/32.2 and 1.5 separately (VC6 folds the two constants of a
 // plain product, hence the float cast), and the 0.19 lift reuses the y of
 // heading * lead.
-void VehicleCamera::LookAtTargetPoint() {
+void VehicleCamera::LookAtTargetPoint()
+{
     Vector3 heading = CachedTargetHeading();
     Vector3 base = CachedTargetPoint();
     float lead = (float)(heading.y * 0.0310559f) * 1.5f;
@@ -145,7 +153,8 @@ void VehicleCamera::LookAtTargetPoint() {
 }
 
 // Preset; distance 17 in vehicle mode, else 60.
-void VehicleCamera::ApplyReverseViewPreset() {
+void VehicleCamera::ApplyReverseViewPreset()
+{
     followPitch = 0.75f;
     followYaw = 3.1415927f;
     followDistance = vehicleMode ? 17.0f : 60.0f;
@@ -154,7 +163,8 @@ void VehicleCamera::ApplyReverseViewPreset() {
 
 // Holds while the vehicle reports +0x444; otherwise cycles the
 // state list in vehicle mode or resets to state 0.
-void VehicleCamera::SelectNextCameraState() {
+void VehicleCamera::SelectNextCameraState()
+{
     if (vehicleMode && vehicle && vehicle->crashState)
         return;
     if (!vehicleMode) {
@@ -167,11 +177,13 @@ void VehicleCamera::SelectNextCameraState() {
 
 float FastInvSqrt(float value);
 
-static inline Vector3 Sub(const Vector3& a, const Vector3& b) {
+static inline Vector3 Sub(const Vector3& a, const Vector3& b)
+{
     return Vector3(a.x - b.x, a.y - b.y, a.z - b.z);
 }
 
-static inline float LengthSquared(const Vector3& v) {
+static inline float LengthSquared(const Vector3& v)
+{
     return v.z * v.z + ((v.x * v.x) + (v.y * v.y));
 }
 
@@ -182,7 +194,8 @@ static inline float LengthSquared(const Vector3& v) {
 // (or a squared length written in the body) turns into `fld st(0); fmul x`.
 // The lead weight is `/ 10.0f` (the reciprocal constant 0x005511cc, not the
 // literal 0.1f at 0x005507d0).
-Vector3 VehicleCamera::ComputeFollowHeading() {
+Vector3 VehicleCamera::ComputeFollowHeading()
+{
     Vector3 heading;
     if (vehicleMode) {
         if (FollowCameraAbs(vehicle->forwardSpeed) < 10.0f) {
@@ -262,7 +275,8 @@ Vector3 VehicleCamera::ComputeFollowHeading() {
 }
 
 // 1 - |angle| / (pi / 2), at least 0.
-static inline float AngleWeight(float angle) {
+static inline float AngleWeight(float angle)
+{
     float weight = 1.0f - FollowCameraAbs(angle) * 0.63661975f;
     if (0.0f > weight)
         weight = 0.0f;
@@ -270,7 +284,8 @@ static inline float AngleWeight(float angle) {
 }
 
 // |v|, exact when it is 1.
-static inline float Length(const Vector3& v) {
+static inline float Length(const Vector3& v)
+{
     float squared = (v.x * v.x) + v.y * v.y + v.z * v.z;
     if (squared == 1.0f)
         return 1.0f;
@@ -278,7 +293,8 @@ static inline float Length(const Vector3& v) {
 }
 
 // `value` scaled down while climbing or diving faster than 5.
-static inline float ClimbScale(float y, float length, float value) {
+static inline float ClimbScale(float y, float length, float value)
+{
     if (length != 0.0f) {
         if (y < -5.0f)
             return (y / length + 1.0f) * value;
@@ -291,7 +307,8 @@ static inline float ClimbScale(float y, float length, float value) {
 // Inlined by slot 35: the first wheel with an engine attached when the
 // vehicle has any (+0x56c), else the first wheel. The wheels are Tires
 // (Bike's loader reads them as `(Tire*)wheelList[i]`).
-static inline Tire* PickCameraWheel(Vehicle* vehicle) {
+static inline Tire* PickCameraWheel(Vehicle* vehicle)
+{
     if (vehicle->drivenWheelCount) {
         for (int i = 0; i < vehicle->wheelCount; i++) {
             if (((Tire*)vehicle->wheelList[i])->engine)
@@ -311,7 +328,8 @@ static inline Tire* PickCameraWheel(Vehicle* vehicle) {
 // range takes x with `fld st(0)` (docs/VC6_PATTERN_CORPUS.md section 6,
 // rules 5 and 6). The squared length is written `(x*x) + y*y + z*z` and
 // `a` is tested as a byte, as retail does.
-Vector3 VehicleCamera::ComputeLookAheadPoint(unsigned char a, float dt) {
+Vector3 VehicleCamera::ComputeLookAheadPoint(unsigned char a, float dt)
+{
     float distance;
     float offset;
     if (cameraState != kCameraRider) {
@@ -383,7 +401,8 @@ Vector3 VehicleCamera::ComputeLookAheadPoint(unsigned char a, float dt) {
 
 // 0x0052bb60's position, led by the tracked point (slot 33)
 // scaled by dt (at most 0.2) while the camera is free to follow.
-Vector3 VehicleCamera::GetLeadTargetPoint(float dt) {
+Vector3 VehicleCamera::GetLeadTargetPoint(float dt)
+{
     Vector3 result = TargetPoint();
     if (cameraState != kCameraLookAtTarget && !g_TrackGame->paused) {
         if (vehicleMode) {
@@ -400,7 +419,8 @@ Vector3 VehicleCamera::GetLeadTargetPoint(float dt) {
 }
 
 // The vehicle's position 0, raised by 5.
-Vector3 VehicleCamera::GetOnboardEyePosition() {
+Vector3 VehicleCamera::GetOnboardEyePosition()
+{
     Vector3 position;
     vehicle->modelNode->GetPositionIn(0, reinterpret_cast<Vec3*>(&position));
     position.y += 5.0f;
@@ -409,7 +429,8 @@ Vector3 VehicleCamera::GetOnboardEyePosition() {
 
 // The vehicle's +0x45c; also turns +0x23c by pi when the vehicle
 // flags +0x464.
-float VehicleCamera::GetCrashYaw() {
+float VehicleCamera::GetCrashYaw()
+{
     float value = vehicle->crashYaw;
     if (vehicle->crashedUpsideDown)
         worldYaw += 3.1415927f;
@@ -417,7 +438,8 @@ float VehicleCamera::GetCrashYaw() {
 }
 
 // +0x308 from the fov/zoom ratio and the vehicle's +0x43c.
-void VehicleCamera::UpdateTurnYaw(bool flag) {
+void VehicleCamera::UpdateTurnYaw(bool flag)
+{
     float ratio = fieldOfView / maxFieldOfView;
     if (cameraState != kCameraRider) {
         if (!flag && vehicleMode)
@@ -435,7 +457,8 @@ void VehicleCamera::UpdateTurnYaw(bool flag) {
 // shapes: a constant `return` gets an immediate +0x277 store and shares the
 // final `return false` tail, where retail materialises the 0 in al
 // (`xor al, al; mov [esi+0x277], al`) and keeps a separate final tail.
-bool VehicleCamera::TrySettleOnPoint(const Vector3& point, bool enable, bool force) {
+bool VehicleCamera::TrySettleOnPoint(const Vector3& point, bool enable, bool force)
+{
     if (cameraState == kCameraLookBack)
         return true;
     if (enable) {
@@ -486,10 +509,12 @@ bool VehicleCamera::TrySettleOnPoint(const Vector3& point, bool enable, bool for
     return false;
 }
 
-float VehicleCamera::GetRoll() {
+float VehicleCamera::GetRoll()
+{
     return vehicle->savedRoll;
 }
 
-bool VehicleCamera::ShouldFollowSubject() {
+bool VehicleCamera::ShouldFollowSubject()
+{
     return FollowCamera::ShouldFollowSubject() || IsSubjectUncrashed();
 }

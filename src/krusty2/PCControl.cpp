@@ -11,7 +11,8 @@
 
 // The effect GUID's name in `name` (empty and 0 when unknown).
 // Placed here by address only: it directly precedes PCControlInterface.
-int GetForceFeedbackEffectName(Guid guid, char* name) {
+int GetForceFeedbackEffectName(Guid guid, char* name)
+{
     strcpy(name, "");
     if (!memcmp(&GUID_ConstantForce, &guid, sizeof(guid))) {
         strcpy(name, "GUID_ConstantForce");
@@ -64,7 +65,8 @@ int GetForceFeedbackEffectName(Guid guid, char* name) {
     return 0;
 }
 
-PCControlInterface::PCControlInterface() {
+PCControlInterface::PCControlInterface()
+{
     directInput = 0;
     devicesAcquired = 1;
 }
@@ -72,7 +74,8 @@ PCControlInterface::PCControlInterface() {
 // Creates DirectInput (version 0x700), the keyboard and the
 // mouse, then the attached joysticks; without any joystick, one is created
 // anyway. The first joystick becomes the active one.
-int PCControlInterface::CreateDevices() {
+int PCControlInterface::CreateDevices()
+{
     if (DirectInputCreateEx(g_TrackGame->instanceHandle, 0x700, IID_IDirectInput7A,
                             (void**)&directInput, 0) < 0)
         return 0;
@@ -95,7 +98,8 @@ int PCControlInterface::CreateDevices() {
 // Opens each attached joystick, stopping at eight; a joystick
 // that fails to open is deleted.
 int __stdcall PCControlInterface::EnumJoystickCallback(const DIDeviceInstance* instance,
-    void* context) {
+    void* context)
+{
     PCControlInterface* control = (PCControlInterface*)context;
     control->joysticks[control->joystickCount] = new(__FILE__, 73) PCJoystickDevice(control->joystickCount);
     if (control->joysticks[control->joystickCount] &&
@@ -110,7 +114,8 @@ int __stdcall PCControlInterface::EnumJoystickCallback(const DIDeviceInstance* i
     return 1;
 }
 
-void PCControlInterface::SetDevicesAcquired(int acquire) {
+void PCControlInterface::SetDevicesAcquired(int acquire)
+{
     devicesAcquired = acquire;
     if (keyboard)
         keyboard->SetAcquired(devicesAcquired);
@@ -124,7 +129,8 @@ void PCControlInterface::SetDevicesAcquired(int acquire) {
 
 // `control` on one device: kind 0 the keyboard, 1 the mouse,
 // 2 and 3 joystick `device`; 0 when that device is missing.
-int PCControlInterface::IsDeviceButtonDown(int control, int kind, int modifier, int device) {
+int PCControlInterface::IsDeviceButtonDown(int control, int kind, int modifier, int device)
+{
     switch (kind) {
     case 0:
         if (keyboard)
@@ -144,7 +150,8 @@ int PCControlInterface::IsDeviceButtonDown(int control, int kind, int modifier, 
 }
 
 // `control` on the keyboard, the active joystick or the mouse.
-int PCControlInterface::IsControlDown(int control, int modifier) {
+int PCControlInterface::IsControlDown(int control, int modifier)
+{
     if (keyboard && keyboard->IsControlDown(control, modifier, 0))
         return 1;
     if (joysticks[activeJoystickIndex] && joysticks[activeJoystickIndex]->GetControlState(control, modifier, 0))
@@ -154,13 +161,15 @@ int PCControlInterface::IsControlDown(int control, int modifier) {
     return 0;
 }
 
-int PCControlInterface::ModifierHolds(int modifier) {
+int PCControlInterface::ModifierHolds(int modifier)
+{
     if (keyboard)
         return keyboard->ModifierHolds(modifier);
     return 0;
 }
 
-PCControlInterface::~PCControlInterface() {
+PCControlInterface::~PCControlInterface()
+{
     delete keyboard;
     for (int i = 0; i < 8; i++)
         delete joysticks[i];
@@ -211,7 +220,8 @@ PCControlInterface::~PCControlInterface() {
 
 // Formats "DirectInput Error %s in file %s at line %d\n" (0x0056fc84) with a
 // result's name, __FILE__ and __LINE__ (the text is not used further). Placed in PCControl.cpp by address only.
-void ReportDirectInputError(long result, const char* file, int line) {
+void ReportDirectInputError(long result, const char* file, int line)
+{
     char name[256];
     char text[1024];
     switch (result) {

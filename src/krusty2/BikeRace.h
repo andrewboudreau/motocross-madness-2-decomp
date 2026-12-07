@@ -221,7 +221,8 @@ extern int g_LodDebugSelectedRow;
 
 #include "BikeRaceCore.h"
 
-inline void BikeRace::FreeGateList() {
+inline void BikeRace::FreeGateList()
+{
     if (gateList != 0) {
         while (gateList != 0) {
             RaceGate* node = gateList;

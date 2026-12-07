@@ -3,7 +3,8 @@
 #include "TrackGame.h"
 #include "InputModifier.h"
 
-KeyboardDevice::KeyboardDevice() : PCInputDevice(0) {
+KeyboardDevice::KeyboardDevice() : PCInputDevice(0)
+{
     unsigned int stamp = ReadClock();
     buttonCount = 256;
     for (int i = 0; i < 256; i++) {
@@ -21,7 +22,8 @@ KeyboardDevice::KeyboardDevice() : PCInputDevice(0) {
 // Attaches `binding` to this device's list for its axis and
 // gives it the keys that step it down and up.
 int KeyboardDevice::BindKeys(ControlBinding* binding, int key, int key2,
-                                          float step, float interval) {
+                                          float step, float interval)
+{
     binding->owner = this;
     binding->repeatStep = step;
     binding->repeatInterval = interval;
@@ -31,7 +33,8 @@ int KeyboardDevice::BindKeys(ControlBinding* binding, int key, int key2,
 }
 
 // Drops every binding with id `id`.
-void KeyboardDevice::RemoveBindings(int id) {
+void KeyboardDevice::RemoveBindings(int id)
+{
     for (int list = 0; list < 6; list++) {
         for (int i = 0; i < axisBindings[list].m_count; i++) {
             ControlBinding* binding = axisBindings[list].Get(i);
@@ -44,7 +47,8 @@ void KeyboardDevice::RemoveBindings(int id) {
 // While key +0x0c (or +0x10) is held, its timer advances by
 // the frame time and every elapsed interval steps the binding down (or up);
 // with neither key held the binding recentres.
-void KeyboardDevice::RepeatKeys(int list, int value) {
+void KeyboardDevice::RepeatKeys(int list, int value)
+{
     for (int i = 0; i < axisBindings[list].m_count; i++) {
         ControlBinding* binding = axisBindings[list].Get(i);
         binding->secondKeyTimer += g_TrackGame->frameTime;
@@ -78,7 +82,8 @@ void KeyboardDevice::RepeatKeys(int list, int value) {
 // 0x3f always holds; with bit 2 of the global's +0x2d4 clear,
 // states with bit 7 never do. 0x80 also holds while DIK_GRAVE is down,
 // 0x80000000 means no modifier, and bit 6 asks for an exact match.
-int KeyboardDevice::ModifierHolds(int modifier) {
+int KeyboardDevice::ModifierHolds(int modifier)
+{
     if (!g_TrackGame->testKey && (modifier & kModifierDebug))
         return 0;
     if (modifier == kModifierAny)

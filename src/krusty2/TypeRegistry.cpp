@@ -17,17 +17,20 @@ static const Vector3 s_UnknownVector68a450 = Vector3(0.0f, 0.0f, 1.0f);
 TypeRegistry g_TypeRegistryInstance;
 TypeRegistry* g_TypeRegistry = &g_TypeRegistryInstance;
 
-TypeRegistry::TypeRegistry() {
+TypeRegistry::TypeRegistry()
+{
     count = 0;
     names = 0;
 }
 
-TypeRegistry::~TypeRegistry() {
+TypeRegistry::~TypeRegistry()
+{
     if (names)
         DebugFree(names, __FILE__, 19);
 }
 
-char TypeRegistry::FindTypeId(const char* name) {
+char TypeRegistry::FindTypeId(const char* name)
+{
     int i;
 
     for (i = 0; i < count; i++) {

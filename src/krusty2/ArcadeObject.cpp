@@ -11,7 +11,8 @@
 #include "TextureMap.h"
 #include "TrackGame.h"
 
-ArcadeObject::ArcadeObject(int flags) : GameObject(flags) {
+ArcadeObject::ArcadeObject(int flags) : GameObject(flags)
+{
     arcadeModel = 0;
     isVisible = 0;
     targetPixels = 0;
@@ -38,12 +39,14 @@ ArcadeObject::ArcadeObject(int flags) : GameObject(flags) {
     active = 1;
 }
 
-ArcadeObject::~ArcadeObject() {
+ArcadeObject::~ArcadeObject()
+{
 }
 
 ArcadeObject* ArcadeObject::Create(void* context, const LightManager* lights, const TextureContext* textures, const char* name,
                                                   Vector3 position, int pixels, Camera* view,
-                                                  float size, float screenXFraction, float screenYFraction, unsigned char alpha) {
+                                                  float size, float screenXFraction, float screenYFraction, unsigned char alpha)
+{
     Vector3 low;
     Vector3 extent;
 
@@ -81,19 +84,22 @@ ArcadeObject* ArcadeObject::Create(void* context, const LightManager* lights, co
     return this;
 }
 
-void ArcadeObject::SetPosition(const Vector3* position) {
+void ArcadeObject::SetPosition(const Vector3* position)
+{
     arcadeModel->SetPosition(*reinterpret_cast<const Vec3*>(position));
     if (collisionBuilt)
         collisionObject->SnapPlacement();
 }
 
-void ArcadeObject::SetAxes(const Vector3* axisZ, const Vector3* axisY, int orthogonalize, int keepZ) {
+void ArcadeObject::SetAxes(const Vector3* axisZ, const Vector3* axisY, int orthogonalize, int keepZ)
+{
     arcadeModel->SetAxesPtr(reinterpret_cast<const Vec3*>(axisZ), reinterpret_cast<const Vec3*>(axisY),
                             orthogonalize, keepZ);
 }
 
 int ArcadeObject::BuildCollision(const char* name, int value, CollisionCallback callback,
-                                        void* context, unsigned char a, unsigned char b) {
+                                        void* context, unsigned char a, unsigned char b)
+{
     char tag[0x80];
     char found[0x104];
     char path[0x104];
@@ -123,7 +129,8 @@ int ArcadeObject::BuildCollision(const char* name, int value, CollisionCallback 
     return 1;
 }
 
-void ArcadeObject::StartSpin(Vector3 axis, float speed) {
+void ArcadeObject::StartSpin(Vector3 axis, float speed)
+{
     spinning = 1;
     if (speed != 0.0f) {
         spinAxis = axis;
@@ -132,7 +139,8 @@ void ArcadeObject::StartSpin(Vector3 axis, float speed) {
     }
 }
 
-int ArcadeObject::Tick(float frameTime) {
+int ArcadeObject::Tick(float frameTime)
+{
     GameObject::Tick(frameTime);
     if (lifetimeEnabled) {
         if (elapsedLifetime > lifetime)
@@ -159,7 +167,8 @@ int ArcadeObject::Tick(float frameTime) {
     return 1;
 }
 
-int ArcadeObject::Render3D() {
+int ArcadeObject::Render3D()
+{
     if (active && isVisible)
         return GameObject::Render3D();
     return 1;

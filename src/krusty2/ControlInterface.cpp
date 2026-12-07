@@ -7,15 +7,18 @@
 
 // Two-value helpers; inline functions keep their operands as spilled
 // arguments, as retail does.
-static inline float BindingMax(float a, float b) {
+static inline float BindingMax(float a, float b)
+{
     return a > b ? a : b;
 }
 
-static inline float BindingMin(float a, float b) {
+static inline float BindingMin(float a, float b)
+{
     return a < b ? a : b;
 }
 
-int TestInputEvent(int control, int kind, const ControlEvent* event, int modifier) {
+int TestInputEvent(int control, int kind, const ControlEvent* event, int modifier)
+{
     if (event->control == control && event->kind == kind &&
         (!g_TrackGame->controlInterface->keyboard ||
          g_TrackGame->controlInterface->keyboard->ModifierHolds(modifier)))
@@ -23,11 +26,13 @@ int TestInputEvent(int control, int kind, const ControlEvent* event, int modifie
     return 0;
 }
 
-ControlMapping::ControlMapping() {
+ControlMapping::ControlMapping()
+{
     Clear();
 }
 
-void ControlMapping::Clear() {
+void ControlMapping::Clear()
+{
     for (int i = 0; i < 50; i++) {
         keys[i] = -1;
         for (int j = 0; j < 8; j++)
@@ -36,48 +41,56 @@ void ControlMapping::Clear() {
     }
 }
 
-void ControlMapping::SetKey(int control, int key) {
+void ControlMapping::SetKey(int control, int key)
+{
     if (control >= 0 && control < 50)
         keys[control] = key;
 }
 
-void ControlMapping::SetJoystickButton(int control, int button, int device) {
+void ControlMapping::SetJoystickButton(int control, int button, int device)
+{
     if (control >= 0 && control < 50 && device < 8)
         joystickButtons[device][control] = button;
 }
 
-void ControlMapping::SetMouseButton(int control, int button) {
+void ControlMapping::SetMouseButton(int control, int button)
+{
     if (control >= 0 && control < 50)
         mouseButtons[control] = button;
 }
 
-void ControlMapping::GetKey(int control, int* result) {
+void ControlMapping::GetKey(int control, int* result)
+{
     if (control >= 0 && control < 50)
         *result = keys[control];
     else
         *result = -1;
 }
 
-void ControlMapping::GetJoystickButton(int control, int* result, int device) {
+void ControlMapping::GetJoystickButton(int control, int* result, int device)
+{
     if (control >= 0 && control < 50 && device < 8)
         *result = joystickButtons[device][control];
     else
         *result = -1;
 }
 
-void ControlMapping::GetMouseButton(int control, int* result) {
+void ControlMapping::GetMouseButton(int control, int* result)
+{
     if (control >= 0 && control < 50)
         *result = mouseButtons[control];
     else
         *result = -1;
 }
 
-ControlBinding::ControlBinding() {
+ControlBinding::ControlBinding()
+{
     Reset();
 }
 
 ControlBinding::ControlBinding(float minimum, float maximum, float center,
-                                             int id, int axis, float deadZone) {
+                                             int id, int axis, float deadZone)
+{
     Reset();
     minValue = minimum;
     maxValue = maximum;
@@ -89,7 +102,8 @@ ControlBinding::ControlBinding(float minimum, float maximum, float center,
     deadZoneLow = center - deadZone;
 }
 
-void ControlBinding::Reset() {
+void ControlBinding::Reset()
+{
     currentValue = 0;
     centerValue = 0;
     minValue = 0;
@@ -107,40 +121,47 @@ void ControlBinding::Reset() {
     repeatInterval = 0;
 }
 
-void ControlBinding::SetKeys(int first, int second) {
+void ControlBinding::SetKeys(int first, int second)
+{
     firstKey = first;
     secondKey = second;
 }
 
-ControlBinding::~ControlBinding() {
+ControlBinding::~ControlBinding()
+{
     Unbind();
 }
 
-void ControlBinding::Recenter() {
+void ControlBinding::Recenter()
+{
     currentValue = centerValue;
 }
 
 // Maps value/range onto [min, max]; inside the dead zone the
 // value snaps to the centre.
-void ControlBinding::SetFromAxis(float value, float range) {
+void ControlBinding::SetFromAxis(float value, float range)
+{
     float mapped = (maxValue - minValue) * (value / range) + minValue;
     if (mapped < deadZoneHigh && mapped > deadZoneLow)
         mapped = centerValue;
     currentValue = BindingMin(BindingMax(mapped, minValue), maxValue);
 }
 
-void ControlBinding::Adjust(float delta) {
+void ControlBinding::Adjust(float delta)
+{
     currentValue += delta;
     currentValue = BindingMin(BindingMax(currentValue, minValue), maxValue);
 }
 
 // Asks the owning device to drop bindings with this id.
-void ControlBinding::Unbind() {
+void ControlBinding::Unbind()
+{
     if (g_TrackGame->controlInterface && owner)
         owner->RemoveBindings(bindingId);
 }
 
-ControlInterface::ControlInterface() {
+ControlInterface::ControlInterface()
+{
     joystickCount = 0;
     activeJoystickIndex = 0;
     activeJoystick = 0;
@@ -154,7 +175,8 @@ ControlInterface::ControlInterface() {
 
 ControlInterface::~ControlInterface() {}
 
-int ControlInterface::SetMapping(ControlMapping* newMapping) {
+int ControlInterface::SetMapping(ControlMapping* newMapping)
+{
     if (!newMapping)
         return 0;
     mapping = newMapping;
@@ -167,11 +189,13 @@ int g_LastBindingId;
 
 // Callers supply their ControlInterface in ecx, but this body
 // accesses only the global counter and returns its incremented value.
-int ControlInterface::NextBindingId() {
+int ControlInterface::NextBindingId()
+{
     return ++g_LastBindingId;
 }
 
-void ControlInterface::QueueEvent(int control, int kind, int pressed, int device) {
+void ControlInterface::QueueEvent(int control, int kind, int pressed, int device)
+{
     events[queuedEventCount].control = control;
     events[queuedEventCount].device = device;
     events[queuedEventCount].kind = kind;
@@ -184,7 +208,8 @@ void ControlInterface::QueueEvent(int control, int kind, int pressed, int device
 // passes each queued event, stamped with the keyboard's modifier state, to
 // the global object (slot 13 for releases, 14 for presses) with the
 // device's entry for that control.
-int ControlInterface::DispatchInput(int value) {
+int ControlInterface::DispatchInput(int value)
+{
     queuedEventCount = 0;
     if (keyboard)
         keyboard->Update(value);
@@ -235,7 +260,8 @@ int ControlInterface::DispatchInput(int value) {
     return 1;
 }
 
-int DecodeTextureSize(int bits, int index, int byteIndex) {
+int DecodeTextureSize(int bits, int index, int byteIndex)
+{
     switch (bits >> (index * 2) >> (byteIndex * 8) & 3) {
     case 0:
         return 0x200;

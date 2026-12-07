@@ -17,6 +17,7 @@ from mcm2tool.resolved_match import match_object
 from mcm2tool.toolchain import find_child_ci, find_vc6_bin, infer_vc98_root
 from tools.match import compare
 from tools.run_calibration import CASES
+from tools.unit_source import function_definition
 
 ROOT = Path(__file__).resolve().parents[1]
 SYMBOL = '?NextBike@BikeRace@@QAEPAVKrustyBike@@PAH@Z'
@@ -72,10 +73,9 @@ class NextBikeConnectionsTests(unittest.TestCase):
             # Extract the unchanged function, then independently prove both
             # this execution object and the full production TU against retail.
             text = (ROOT / SOURCES[-1]).read_text()
-            start = text.index('KrustyBike* BikeRace::NextBike(int* iterator) {')
-            end = text.index('\n}\n', start) + 3
             extracted = output / 'iterator.cpp'
-            extracted.write_text('#include "BikeRaceCore.h"\n#include "TrackGame.h"\n#include "RaceMode.h"\n' + text[start:end])
+            extracted.write_text('#include "BikeRaceCore.h"\n#include "TrackGame.h"\n#include "RaceMode.h"\n'
+                                 + function_definition(text, 'BikeRace::NextBike') + '\n')
             # Separate headers intentionally keep the partial views separate;
             # matching selected offsets does not assert complete type identity.
             layouts = []

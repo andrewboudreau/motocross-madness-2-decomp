@@ -11,7 +11,8 @@
 // The two trailing copies (+0x214 from +0x17c, +0x208 from +0x170)
 // are evidenced by retail reusing the registers that hold the first vectors'
 // components; constructing fresh vectors there emits extra stack temporaries.
-Camera::Camera(int flags) : GameObject(flags) {
+Camera::Camera(int flags) : GameObject(flags)
+{
     maxFieldOfView = 109.0f;
     minFieldOfView = 10.0f;
     fieldOfView = 77.0f;
@@ -43,7 +44,8 @@ Camera::Camera(int flags) : GameObject(flags) {
 // After the GameObject version, 0x0042e550 must succeed or the
 // camera releases itself and returns 0; otherwise slot 28 runs and, when
 // bit 0 is set, the owner is handed the camera.
-GameObject* Camera::SetRenderContext(void* context) {
+GameObject* Camera::SetRenderContext(void* context)
+{
     GameObject::SetRenderContext(context);
     if (!UpdateViewport()) {
         Release();
@@ -63,7 +65,8 @@ GameObject* Camera::SetRenderContext(void* context) {
 // index again for the height: the height goes through owner->targetDisplay,
 // which VC6 does not merge with the `display` index read for the width
 // (both reads through `display` share one index load).
-int Camera::UpdateViewport() {
+int Camera::UpdateViewport()
+{
     RenderTarget* owner = Owner();
     targetWidth = owner->targetWidth;
     targetHeight = owner->targetHeight;
@@ -87,7 +90,8 @@ int Camera::UpdateViewport() {
 
 // If +0x1cc is set, passes the rectangle at +0x1a0 (x, y, width, height) to
 // the owner's slot 12, then calls the non-virtual 0x0042e8e0.
-int Camera::RenderPre3D() {
+int Camera::RenderPre3D()
+{
     if (viewportClearFrames) {
         CameraRect rect;
         int x = viewport[0];
@@ -106,7 +110,8 @@ float FastSqrt(float value); // 0x00460b50 (FastSqrt)
 
 // Retail adds the z term last and multiplies b's components into a's; both
 // orders are visible in 0x0042e690.
-static inline float Dot(const Vector3& a, const Vector3& b) {
+static inline float Dot(const Vector3& a, const Vector3& b)
+{
     return a.z * b.z + (a.x * b.x + a.y * b.y);
 }
 
@@ -116,7 +121,8 @@ static inline float Dot(const Vector3& a, const Vector3& b) {
 // +0x1d0/+0x1cc, applies the field-of-view keys (0xc7/0xcf, when +0x1d4 is
 // set) and the viewport width keys (0xd2/0xd3, when +0x1d8 is set) and
 // rebuilds the projection through slot 28.
-int Camera::Tick(float frameTime) {
+int Camera::Tick(float frameTime)
+{
     Vector3 delta(eyePosition.x - previousEyePosition.x, eyePosition.y - previousEyePosition.y, eyePosition.z - previousEyePosition.z);
     lastMoveDistance = FastSqrt(Dot(delta, delta));
     previousEyePosition = eyePosition;
@@ -156,7 +162,8 @@ int Camera::Tick(float frameTime) {
     return 1;
 }
 
-int Camera::ReapplyDefaultLimits() {
+int Camera::ReapplyDefaultLimits()
+{
     if (farPlane != g_DefaultFarPlane || nearPlane != g_DefaultNearPlane) {
         ClampLimits(g_DefaultNearPlane, g_DefaultFarPlane);
         UpdateMatrices();
@@ -165,13 +172,15 @@ int Camera::ReapplyDefaultLimits() {
 }
 
 // A zero value keeps the current +0x16c.
-void Camera::SetFieldOfView(float value) {
+void Camera::SetFieldOfView(float value)
+{
     if (value != 0.0)
         fieldOfView = value;
     projectionChangeFrames = Owner()->frameModulus + 1;
 }
 
-void Camera::ClampLimits(float minimum, float maximum) {
+void Camera::ClampLimits(float minimum, float maximum)
+{
     nearPlane = (g_DefaultNearPlane > minimum) ? g_DefaultNearPlane : minimum;
     if (g_DefaultFarPlane < maximum)
         farPlane = g_DefaultFarPlane;
@@ -180,7 +189,8 @@ void Camera::ClampLimits(float minimum, float maximum) {
 }
 
 // 0x00467ae0 (shared return-1 body)
-int Camera::Render3D() {
+int Camera::Render3D()
+{
     return 1;
 }
 
@@ -204,7 +214,8 @@ CameraVec3Call::CameraVec3Call(float x_, float y_, float z_)
 float FastInvSqrt(float value);
 
 // v scaled to unit length (unchanged when it already is).
-static inline Vector3 Normalize(const Vector3& v) {
+static inline Vector3 Normalize(const Vector3& v)
+{
     float squared = v.z * v.z + (v.x * v.x + v.y * v.y);
     if (squared == 1.0f)
         return v;
@@ -212,7 +223,8 @@ static inline Vector3 Normalize(const Vector3& v) {
 }
 
 void Camera::SetFrame(const Vector3* position, const Vector3* forward, const Vector3* up,
-                                   const float* roll, const float* fov) {
+                                   const float* roll, const float* fov)
+{
     if (position)
         eyePosition = *position;
     if (forward)
@@ -226,7 +238,8 @@ void Camera::SetFrame(const Vector3* position, const Vector3* forward, const Vec
 }
 
 // v scaled to unit length through the out-of-line dot product.
-static inline Vector3 NormalizeCall(const Vector3& v) {
+static inline Vector3 NormalizeCall(const Vector3& v)
+{
     float squared = Vec3DotCall(reinterpret_cast<const Vec3*>(&v), reinterpret_cast<const Vec3*>(&v));
     if (squared == 1.0f)
         return v;
@@ -234,11 +247,13 @@ static inline Vector3 NormalizeCall(const Vector3& v) {
     return Vector3(v.x * scale, v.y * scale, v.z * scale);
 }
 
-static inline Vector3 Diff(const Vector3& a, const Vector3& b) {
+static inline Vector3 Diff(const Vector3& a, const Vector3& b)
+{
     return Vector3(a.x - b.x, a.y - b.y, a.z - b.z);
 }
 
-static inline Vector3 Cross(const Vector3& a, const Vector3& b) {
+static inline Vector3 Cross(const Vector3& a, const Vector3& b)
+{
     Vector3 r;
     r.x = a.y * b.z - a.z * b.y;
     r.y = a.z * b.x - a.x * b.z;
@@ -247,7 +262,8 @@ static inline Vector3 Cross(const Vector3& a, const Vector3& b) {
 }
 
 // v scaled to unit length through the constructor copy.
-static inline Vector3 NormalizeInline(const Vector3& v) {
+static inline Vector3 NormalizeInline(const Vector3& v)
+{
     float squared = v.z * v.z + (v.x * v.x + v.y * v.y);
     if (squared == 1.0f)
         return v;
@@ -263,7 +279,8 @@ static inline Vector3 NormalizeInline(const Vector3& v) {
 // (but not the z store) is what puts the cross product's fld/fmul operands
 // in retail order; with plain member access four pairs swap (659/690), with
 // the reference for all three stores 675/690.
-int Camera::LookAt(Vector3 target) {
+int Camera::LookAt(Vector3 target)
+{
     if (target.x == eyePosition.x && target.y == eyePosition.y && target.z == eyePosition.z)
         return 0;
     Vector3& up = upDirection;
@@ -284,30 +301,35 @@ int Camera::LookAt(Vector3 target) {
     return 1;
 }
 
-int Camera::SetWorldMatrix(const Matrix4* value) {
+int Camera::SetWorldMatrix(const Matrix4* value)
+{
     worldMatrix = *value;
     return 1;
 }
 
-int Camera::SetViewMatrix(const Matrix4* value) {
+int Camera::SetViewMatrix(const Matrix4* value)
+{
     viewMatrix = *value;
     return 1;
 }
 
-int Camera::SetProjectionMatrix(const Matrix4* value) {
+int Camera::SetProjectionMatrix(const Matrix4* value)
+{
     projectionMatrix = *value;
     return 1;
 }
 
 // Both call the GameObject version, then store owner(+0x18)->+0x14 plus one at
 // +0x1d0. Slot 5 first hands the camera to the owner's non-virtual 0x004e8cf0.
-void Camera::Enable() {
+void Camera::Enable()
+{
     GameObject::Enable();
     Owner()->SetCamera(this);
     projectionChangeFrames = Owner()->frameModulus + 1;
 }
 
-int Camera::OnActivate() {
+int Camera::OnActivate()
+{
     GameObject::OnActivate();
     projectionChangeFrames = Owner()->frameModulus + 1;
     return 1;
@@ -320,7 +342,8 @@ int Camera::OnActivate() {
 // The (float) cast on the radian field of view, as on the half angle below, emits
 // nothing; without it the first MatrixMult's `sub esp, 0x40` follows the projection
 // copy (487/492). Inferred from the bytes; docs/CAMERA_UPDATE.md.
-void Camera::UpdateMatrices() {
+void Camera::UpdateMatrices()
+{
     viewMatrix = ViewMatrix(eyePosition, viewDirection, upDirection, roll);
     projectionMatrix = ProjectionMatrix(nearPlane, farPlane, (float)(fieldOfView * 0.017453290f),
                                         (float)viewport[2] / viewport[3]);
@@ -337,20 +360,23 @@ void Camera::UpdateMatrices() {
 // Destructor core 0x0042f020: Camera vptr, close the +0x1e4 file if any, then
 // the GameObject destructor. VC6 also emits the scalar deleting wrapper
 // 0x0042e4e0 (Camera slot 0).
-Camera::~Camera() {
+Camera::~Camera()
+{
     if (file)
         fclose(file);
 }
 
 // 0x00499ad0 (an identical forwarding body in another class shares the
 // address).
-void Camera::Disable() {
+void Camera::Disable()
+{
     GameObject::Disable();
 }
 
 // Only when no child handled the GameObject search does it
 // consult 0x0043caa0; a nonzero answer runs slot 27.
-int Camera::OnControlPress(ControlEvent* event, InputButtonState* entry) {
+int Camera::OnControlPress(ControlEvent* event, InputButtonState* entry)
+{
     if (!GameObject::OnControlPress(event, entry)) {
         if (TestInputEvent(DIK_SYSRQ, 0, event, kModifierNone)) {
             TakeScreenshot();
@@ -362,7 +388,8 @@ int Camera::OnControlPress(ControlEvent* event, InputButtonState* entry) {
 
 // The width is converted as unsigned and the height compared
 // unsigned against +0x1c8.
-int Camera::SetViewportWidth(int x, int width, int absolute) {
+int Camera::SetViewportWidth(int x, int width, int absolute)
+{
     if (absolute) {
         viewport[0] = x;
         viewport[2] = width;
@@ -379,7 +406,8 @@ int Camera::SetViewportWidth(int x, int width, int absolute) {
 }
 
 // Retail stores the width before y.
-int Camera::SetViewport(int x, int y, int width, int height) {
+int Camera::SetViewport(int x, int y, int width, int height)
+{
     viewport[0] = x;
     viewport[2] = width;
     viewport[1] = y;
@@ -392,7 +420,8 @@ int Camera::SetViewport(int x, int y, int width, int height) {
     return Owner()->SetViewport(viewport) != 0;
 }
 
-void Camera::GetViewportRect(CameraRect* rect) {
+void Camera::GetViewportRect(CameraRect* rect)
+{
     rect->left = viewport[0];
     rect->right = viewport[0] + viewport[2];
     rect->top = viewport[1];

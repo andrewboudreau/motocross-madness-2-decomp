@@ -37,15 +37,18 @@ static const Vector3 kVec3XAxis = Vector3(1.0f, 0.0f, 0.0f);
 static const Vector3 kVec3YAxis = Vector3(0.0f, 1.0f, 0.0f);
 static const Vector3 kVec3ZAxis = Vector3(0.0f, 0.0f, 1.0f);
 
-static inline Vector3 operator-(const Vector3& a, const Vector3& b) {
+static inline Vector3 operator-(const Vector3& a, const Vector3& b)
+{
     return Vector3(a.x - b.x, a.y - b.y, a.z - b.z);
 }
 
-static inline Vector3 operator+(const Vector3& a, const Vector3& b) {
+static inline Vector3 operator+(const Vector3& a, const Vector3& b)
+{
     return Vector3(a.x + b.x, a.y + b.y, a.z + b.z);
 }
 
-static inline Vector3& operator*=(Vector3& v, float s) {
+static inline Vector3& operator*=(Vector3& v, float s)
+{
     v.x *= s;
     v.y *= s;
     v.z *= s;
@@ -53,7 +56,8 @@ static inline Vector3& operator*=(Vector3& v, float s) {
 }
 
 // Scales `v` to unit length; the zero vector stays zero.
-static inline void Normalize(Vector3& v) {
+static inline void Normalize(Vector3& v)
+{
     float squared = v.z * v.z + (v.x * v.x + v.y * v.y);
     if (squared == 0.0f)
         v = kVec3Zero;
@@ -63,7 +67,8 @@ static inline void Normalize(Vector3& v) {
 
 // ---------------------------------------------------------------- RunwayLights
 
-RunwayLights::RunwayLights(int flags) : GameObject(flags) {
+RunwayLights::RunwayLights(int flags) : GameObject(flags)
+{
     for (int i = 0; i < 5; i++)
         lightModels[i] = 0;
     trackedRacer = 0;
@@ -71,7 +76,8 @@ RunwayLights::RunwayLights(int flags) : GameObject(flags) {
 }
 
 RunwayLights* RunwayLights::SetupLights(void* context, const LightManager* lights, const TextureContext* textures,
-                                        Terrain* terrain) {
+                                        Terrain* terrain)
+{
     char name[0x104];
 
     GameObject::SetRenderContext(context);
@@ -91,7 +97,8 @@ RunwayLights* RunwayLights::SetupLights(void* context, const LightManager* light
     return this;
 }
 
-int RunwayLights::Tick(float frameTime) {
+int RunwayLights::Tick(float frameTime)
+{
     GameObject::Tick(frameTime);
     if (!trackedRacer)
         return 1;
@@ -163,13 +170,15 @@ int RunwayLights::Tick(float frameTime) {
     return 1;
 }
 
-void RunwayLights::SetRacer(KrustyBike* racer) {
+void RunwayLights::SetRacer(KrustyBike* racer)
+{
     trackedRacer = racer;
 }
 
 // ------------------------------------------------------------------- VisualCue
 
-VisualCue::VisualCue(int flags) : ArcadeObject(flags) {
+VisualCue::VisualCue(int flags) : ArcadeObject(flags)
+{
     cueView = 0;
     cycleCues = 0;
     skippedRacer = 0;
@@ -184,7 +193,8 @@ VisualCue::VisualCue(int flags) : ArcadeObject(flags) {
 VisualCue* VisualCue::LoadVisualCue(void* context, const LightManager* lights, const TextureContext* textures, Terrain* terrain,
                                     Vector3 position, BikeRace* view, int pixels,
                                     Camera* camera, float size, float screenXFraction,
-                                    float screenYFraction) {
+                                    float screenYFraction)
+{
     char name[0x104];
 
     if (pixels && camera && screenXFraction != 0.0f && screenYFraction != 0.0f) {
@@ -201,7 +211,8 @@ VisualCue* VisualCue::LoadVisualCue(void* context, const LightManager* lights, c
     return 0;
 }
 
-void VisualCue::CollectRacers(BikeRace* view) {
+void VisualCue::CollectRacers(BikeRace* view)
+{
     int iterator;
     KrustyBike* racer;
 
@@ -216,7 +227,8 @@ void VisualCue::CollectRacers(BikeRace* view) {
         currentRacer++;
 }
 
-int VisualCue::OnControlPress(ControlEvent* event, InputButtonState* entry) {
+int VisualCue::OnControlPress(ControlEvent* event, InputButtonState* entry)
+{
     int active = 0;
     for (int i = 0; i < cueRacerCount; i++)
         if (cueRacers[i]->isEnabled)
@@ -286,7 +298,8 @@ int VisualCue::OnControlPress(ControlEvent* event, InputButtonState* entry) {
 // Places the cue in front of the camera by event type (TrackGame +0x2d74,
 // jump table 0x0048bbec) and turns it toward the followed racer, the next
 // gate, the selected racer or the free camera's target.
-int VisualCue::Tick(float frameTime) {
+int VisualCue::Tick(float frameTime)
+{
     float scale;
     Vector3 direction;
     Vector3 position;
@@ -388,13 +401,15 @@ int VisualCue::Tick(float frameTime) {
     return 1;
 }
 
-int VisualCue::Render3D() {
+int VisualCue::Render3D()
+{
     if (isVisible)
         return ArcadeObject::Render3D();
     return 1;
 }
 
-int VisualCue::NextCueIndex() {
+int VisualCue::NextCueIndex()
+{
     if (reportedRacer != currentRacer) {
         reportedRacer = currentRacer;
         return currentRacer;
@@ -408,13 +423,15 @@ int VisualCue::NextCueIndex() {
     return -1;
 }
 
-int VisualCue::CanCycleCues() {
+int VisualCue::CanCycleCues()
+{
     return cycleCues && cueRacerCount > 1;
 }
 
 // --------------------------------------------------------- NumberObjectManager
 
-NumberObjectManager::NumberObjectManager(int flags) : GameObject(flags) {
+NumberObjectManager::NumberObjectManager(int flags) : GameObject(flags)
+{
     countdownRacer = 0;
     drawEnabled = 1;
     digitCamera = 0;
@@ -424,7 +441,8 @@ NumberObjectManager::NumberObjectManager(int flags) : GameObject(flags) {
 
 NumberObjectManager* NumberObjectManager::SetupDigits(void* context, const TextureContext* textures, BikeRace* racer,
                                                       int pixels, Camera* camera,
-                                                      float size) {
+                                                      float size)
+{
     char name[0x104];
 
     GameObject::SetRenderContext(context);
@@ -452,7 +470,8 @@ NumberObjectManager* NumberObjectManager::SetupDigits(void* context, const Textu
     return this;
 }
 
-int NumberObjectManager::Tick(float frameTime) {
+int NumberObjectManager::Tick(float frameTime)
+{
     GameObject::Tick(frameTime);
     for (int i = 0; i < 5; i++)
         if (digitModels[i])
@@ -492,7 +511,8 @@ int NumberObjectManager::Tick(float frameTime) {
     return 1;
 }
 
-int NumberObjectManager::Render3D() {
+int NumberObjectManager::Render3D()
+{
     if (drawEnabled)
         return GameObject::Render3D();
     return 1;
@@ -515,7 +535,8 @@ static const BonusAnimationKey g_BonusAnimationKeys[7] = {
 #define KEY_VECTOR(i, member) \
     Vector3(g_BonusAnimationKeys[i].member[0], g_BonusAnimationKeys[i].member[1], g_BonusAnimationKeys[i].member[2])
 
-BonusObjectManager::BonusObjectManager(int flags) : GameObject(flags) {
+BonusObjectManager::BonusObjectManager(int flags) : GameObject(flags)
+{
     elapsed = 0;
     camera = 0;
     placedFieldOfView = 0;
@@ -526,10 +547,12 @@ BonusObjectManager::BonusObjectManager(int flags) : GameObject(flags) {
     sizeFactor = 1.0f;
 }
 
-BonusObjectManager::~BonusObjectManager() {
+BonusObjectManager::~BonusObjectManager()
+{
 }
 
-int BonusObjectManager::LoadDigitModels(void* context, const LightManager* lights, const TextureContext* textures) {
+int BonusObjectManager::LoadDigitModels(void* context, const LightManager* lights, const TextureContext* textures)
+{
     char name[0x104];
     Vector3 position;
     int digit;
@@ -597,7 +620,8 @@ int BonusObjectManager::LoadDigitModels(void* context, const LightManager* light
     return 1;
 }
 
-int BonusObjectManager::CreateFrameNode(void* context, const LightManager* lights, const TextureContext* textures) {
+int BonusObjectManager::CreateFrameNode(void* context, const LightManager* lights, const TextureContext* textures)
+{
     baseFrame = new (__FILE__, 0x326) D3DIMSoultreeObject(1);
     if (!AppendChild(baseFrame->LoadModel(context, "", lights, textures, 1), -1))
         return 0;
@@ -613,7 +637,8 @@ int BonusObjectManager::CreateFrameNode(void* context, const LightManager* light
 }
 
 BonusObjectManager* BonusObjectManager::SetupCounter(void* context, const LightManager* lights, const TextureContext* textures,
-                                                     BikeRace* racer, Camera* camera) {
+                                                     BikeRace* racer, Camera* camera)
+{
     GameObject::SetRenderContext(context);
     raceView = racer;
     this->camera = camera;
@@ -628,7 +653,8 @@ BonusObjectManager* BonusObjectManager::SetupCounter(void* context, const LightM
     return this;
 }
 
-void BonusObjectManager::NextKey() {
+void BonusObjectManager::NextKey()
+{
     int i = ++currentKey;
     keyDuration = g_BonusAnimationKeys[i + 1].time - g_BonusAnimationKeys[i].time;
     keyAngle = g_BonusAnimationKeys[i].rotationAngle;
@@ -647,12 +673,14 @@ void BonusObjectManager::NextKey() {
 // The camera's +0x198 value read by value: VC6 then multiplies
 // `fld [camera+0x198]; fmul [this+0x1e4]` as retail does (a plain
 // camera->focalLength loads this+0x1e4 first).
-static inline float CameraZoom(const Camera* camera) {
+static inline float CameraZoom(const Camera* camera)
+{
     return camera->focalLength;
 }
 
 // |v|, exact for unit vectors.
-static inline float Length(Vector3 v) {
+static inline float Length(Vector3 v)
+{
     float squared = v.z * v.z + (v.y * v.y + v.x * v.x);
     if (squared == 1.0f)
         return 1.0f;
@@ -662,7 +690,8 @@ static inline float Length(Vector3 v) {
 // Steps the bonus animation keys and places the frame. The
 // numerator is named and computed before the cameraDistance store, which
 // lets VC6 load the camera ahead of that store as retail does.
-int BonusObjectManager::Tick(float frameTime) {
+int BonusObjectManager::Tick(float frameTime)
+{
     int digit;
     int place;
 
@@ -826,7 +855,8 @@ void BonusObjectManager::ShowValue(float points, float multiplier)
     self->eyeToFrame.z = inverse * self->eyeToFrame.z;
 }
 
-void BonusObjectManager::HideDigits() {
+void BonusObjectManager::HideDigits()
+{
     if (currentKey < 0)
         return;
     for (int i = 0; i < 5; i++) {
@@ -851,7 +881,8 @@ void BonusObjectManager::HideDigits() {
     currentKey = -1;
 }
 
-int BonusObjectManager::Render3D() {
+int BonusObjectManager::Render3D()
+{
     if (baseFrame->visible)
         return GameObject::Render3D();
     return 1;

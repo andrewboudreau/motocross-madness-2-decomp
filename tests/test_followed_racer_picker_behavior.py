@@ -11,6 +11,7 @@ from mcm2tool.coff import CoffObject
 from mcm2tool.pe import PEImage
 from mcm2tool.toolchain import find_child_ci, find_vc6_bin, infer_vc98_root, sha256_file
 from tools.match import compare
+from tools.unit_source import function_definition
 from test_collision_point_consumers import definition
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -101,12 +102,11 @@ class FollowedRacerPickerBehaviorTests(unittest.TestCase):
             # Execute the unchanged canonical iterator on an empty derived view
             # solely to allow the observing callback to keep its own symbol.
             source = (ROOT / 'src/krusty2/bikerace.cpp').read_text()
-            start = source.index('KrustyBike* BikeRace::NextBike(int* iterator) {')
-            end = source.index('\n}\n', start) + 3
+            iterator = function_definition(source, 'BikeRace::NextBike') + '\n'
             helper_file = output / 'iterator.cpp'
             helper_file.write_text('#include "BikeRaceCore.h"\n#include "TrackGame.h"\n#include "RaceMode.h"\n'
                 'class ActualBikeRace : public BikeRace {public:KrustyBike* NextBike(int*);};\n' +
-                source[start:end].replace('BikeRace::NextBike', 'ActualBikeRace::NextBike'))
+                iterator.replace('BikeRace::NextBike', 'ActualBikeRace::NextBike'))
             helper_path, helper = compile_source(helper_file, 'iterator')
             helper_symbol = '?NextBike@ActualBikeRace@@QAEPAVKrustyBike@@PAH@Z'
             self.assertEqual(helper.symbol_extent(helper.find_symbol(helper_symbol))[1], 162)

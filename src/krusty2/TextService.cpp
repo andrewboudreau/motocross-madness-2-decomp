@@ -29,17 +29,20 @@
 // helpers declared but unused change nothing). As Rectangle2D members they
 // give the same code here, but the extra declarations in Rectangle2D.h move
 // BikeRace::CreateRacers (0x00419970) in an unrelated unit.
-static inline float RectWidth(const Rectangle2D& r) {
+static inline float RectWidth(const Rectangle2D& r)
+{
     return r.bottomRight.x - r.topLeft.x;
 }
 
-static inline float RectHeight(const Rectangle2D& r) {
+static inline float RectHeight(const Rectangle2D& r)
+{
     return r.bottomRight.y - r.topLeft.y;
 }
 
 TextService::TextService(unsigned int count, float x, float y, float width, float height)
     : currentFont(0), fonts(new(__FILE__, 22) EArray<FontTexture*>(count)), field_0x08(0.2f),
-      vertexDepth(0.001f), bounds(0, 0, 0, 0) {
+      vertexDepth(0.001f), bounds(0, 0, 0, 0)
+{
     unsigned int i;
 
     bounds.SetCorners(x, y, x + width, y + height);
@@ -47,7 +50,8 @@ TextService::TextService(unsigned int count, float x, float y, float width, floa
         (*fonts)[i] = 0;
 }
 
-TextService::~TextService() {
+TextService::~TextService()
+{
     unsigned int count;
     unsigned int i;
 
@@ -64,7 +68,8 @@ TextService::~TextService() {
 
 // The count test and the match leave the loop by `return` and
 // `break` (a `for` or `while (i < count)` loop is rotated).
-void TextService::SelectFont(const char* font) {
+void TextService::SelectFont(const char* font)
+{
     unsigned int count;
     unsigned int i;
 
@@ -80,13 +85,15 @@ void TextService::SelectFont(const char* font) {
     currentFont = (*fonts)[i];
 }
 
-void TextService::SetFont(unsigned int index, FontTexture* font) {
+void TextService::SetFont(unsigned int index, FontTexture* font)
+{
     (*fonts)[index] = font;
 }
 
 TextService* TextService::Create(const char* archive, const char** names, int count,
                                                               int format, TextureMapManager* manager, float x,
-                                                              float y, float width, float height, TextureContext* textures) {
+                                                              float y, float width, float height, TextureContext* textures)
+{
     TextService* text;
     char path[80];
     char textureName[80];
@@ -112,7 +119,8 @@ TextService* TextService::Create(const char* archive, const char** names, int co
 // Not exact (530 of 890 bytes: same instructions as retail, but VC6 keeps
 // glyphWidth in a stack slot and srcY in esi where retail has the reverse;
 // docs/TEXTSERVICE.md forms tried)
-int TextService::DrawTextInto(TextureMap* texture, int x, int y, const char* text, int color) {
+int TextService::DrawTextInto(TextureMap* texture, int x, int y, const char* text, int color)
+{
     if (texture->mapFormat == 1555)
         return DrawText1555(texture, x, y, text, ConvertColorToFormat(color, texture->mapFormat));
     if (texture->mapFormat == 4444)
@@ -170,7 +178,8 @@ int TextService::DrawTextInto(TextureMap* texture, int x, int y, const char* tex
 // Not exact (398 of 758 bytes: the same glyphWidth/srcY register and
 // stack-slot swap as DrawTextInto;
 // docs/TEXTSERVICE.md forms tried)
-int TextService::DrawText4444(TextureMap* texture, int x, int y, const char* text, unsigned short color) {
+int TextService::DrawText4444(TextureMap* texture, int x, int y, const char* text, unsigned short color)
+{
     TextureMap* fontTexture = currentFont->GetTexture();
     unsigned int width = texture->textureWidth;
     long pitch = 0;
@@ -223,7 +232,8 @@ int TextService::DrawText4444(TextureMap* texture, int x, int y, const char* tex
 // Not exact (398 of 758 bytes: the same glyphWidth/srcY register and
 // stack-slot swap as DrawTextInto;
 // docs/TEXTSERVICE.md forms tried)
-int TextService::DrawText1555(TextureMap* texture, int x, int y, const char* text, unsigned short color) {
+int TextService::DrawText1555(TextureMap* texture, int x, int y, const char* text, unsigned short color)
+{
     TextureMap* fontTexture = currentFont->GetTexture();
     unsigned int width = texture->textureWidth;
     long pitch = 0;
@@ -276,7 +286,8 @@ int TextService::DrawText1555(TextureMap* texture, int x, int y, const char* tex
 // Cell rectangles are in texture coordinates of a 255-texel
 // font texture.
 void* TextService::LayoutText(const OverlayRect* rect, const char* text,
-                                     unsigned int color, int* count) {
+                                     unsigned int color, int* count)
+{
     Rectangle2D cell(0, 0, 0, 0);
     Rectangle2D size(0, 0, 0, 0);
     float x = rect->left > 0.0f ? (float)rect->left : 0.0f;
@@ -359,7 +370,8 @@ void* TextService::LayoutText(const OverlayRect* rect, const char* text,
 
 // Texture stage 0 colour (state 0xc, restored afterwards) and
 // alpha blending per texture format: 4444 and 8888 also modulate alpha.
-void TextService::DrawVertices(RenderTarget* target, void* vertices, int count) {
+void TextService::DrawVertices(RenderTarget* target, void* vertices, int count)
+{
     if (!currentFont || !vertices)
         return;
 

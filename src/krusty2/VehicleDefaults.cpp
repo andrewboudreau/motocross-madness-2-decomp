@@ -3,8 +3,10 @@
 // method identity. This grouping does not establish original TU ownership.
 #include "Vehicle.h"
 
-void Vehicle::ApplyCrashedControl() {
+void Vehicle::ApplyCrashedControl()
+{
 }
 
-void Vehicle::UpdateForceFeedback() {
+void Vehicle::UpdateForceFeedback()
+{
 }

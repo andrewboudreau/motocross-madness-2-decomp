@@ -61,7 +61,8 @@ static int s_DebugPage = -1;
 
 static int s_DebugRow;
 
-BaseQuarryEvent::BaseQuarryEvent(int flags) : GameObject(flags) {
+BaseQuarryEvent::BaseQuarryEvent(int flags) : GameObject(flags)
+{
     eventScene = 0;
     raceCamera = 0;
     raceView = 0;
@@ -92,7 +93,8 @@ BaseQuarryEvent::BaseQuarryEvent(int flags) : GameObject(flags) {
         return;
 }
 
-BaseQuarryEvent* BaseQuarryEvent::Create(RenderTarget* target, LoadProgressFn progress) {
+BaseQuarryEvent* BaseQuarryEvent::Create(RenderTarget* target, LoadProgressFn progress)
+{
     GameObject::SetRenderContext(target);
     g_MemTagStack->ReportTotals("entering BaseQuarryEvent::Create");
     if (!LoadEventObjects(progress)) {
@@ -103,11 +105,13 @@ BaseQuarryEvent* BaseQuarryEvent::Create(RenderTarget* target, LoadProgressFn pr
     return this;
 }
 
-int BaseQuarryEvent::Render3D() {
+int BaseQuarryEvent::Render3D()
+{
     return GameObject::Render3D();
 }
 
-int BaseQuarryEvent::Tick(float frameTime) {
+int BaseQuarryEvent::Tick(float frameTime)
+{
     GameObject::Tick(frameTime);
     if (auralScape)
         auralScape->SetListener(auralScapeListener, &raceCamera->eyePosition, &raceCamera->viewDirection,
@@ -139,7 +143,8 @@ int BaseQuarryEvent::Tick(float frameTime) {
     return 1;
 }
 
-void BaseQuarryEvent::UnknownVirtualSlot34(int a, int b, int c) {
+void BaseQuarryEvent::UnknownVirtualSlot34(int a, int b, int c)
+{
 }
 
 // The loader (0x004de590): its globals and the views of the objects it reads.
@@ -156,7 +161,8 @@ int PreloadEcosystem(TextureMapManager* manager, char* path, FileStream* stream,
 // arm declares the racer iterator at its top, which reloads the entry table
 // each pass as retail does (inferred from the bytes); docs/QUARRYSTUNTEVENT.md
 // has the forms tried and what is left.
-int BaseQuarryEvent::LoadEventObjects(LoadProgressFn progress) {
+int BaseQuarryEvent::LoadEventObjects(LoadProgressFn progress)
+{
     int terrainBytes;
     int textureBytes;
     int forced;
@@ -721,7 +727,8 @@ int BaseQuarryEvent::LoadEventObjects(LoadProgressFn progress) {
     return 1;
 }
 
-int BaseQuarryEvent::EstimateTerrainBytes(int width) {
+int BaseQuarryEvent::EstimateTerrainBytes(int width)
+{
     int size;
     if (width == 3)
         size = 35;
@@ -730,11 +737,13 @@ int BaseQuarryEvent::EstimateTerrainBytes(int width) {
     return size * 0x80000 / 3;
 }
 
-int BaseQuarryEvent::EstimateCubeBytes() {
+int BaseQuarryEvent::EstimateCubeBytes()
+{
     return 0x200000;
 }
 
-int BaseQuarryEvent::EstimateModelTextureBytes(int* counts) {
+int BaseQuarryEvent::EstimateModelTextureBytes(int* counts)
+{
     return counts[0] * 0x80000 / 3 + counts[1] * 0x20000 / 3 + counts[2] * 0x8000 / 3 + counts[3] * 0x2000 / 3;
 }
 
@@ -743,7 +752,8 @@ int BaseQuarryEvent::EstimateModelTextureBytes(int* counts) {
 // bajaEnduroEvent constant an if/else assignment: VC6 still emits the branchless
 // neg/sbb/and/add last, and with the ternary inside the return it keeps
 // g_TrackGame in a register across the first loop and spills a count (22/331).
-int BaseQuarryEvent::EstimateRaceBytes() {
+int BaseQuarryEvent::EstimateRaceBytes()
+{
     int players = 0;
     int opponents = 0;
     if (g_TrackGame->InProCircuitCareer()) {
@@ -780,7 +790,8 @@ int BaseQuarryEvent::EstimateRaceBytes() {
     return total + extra;
 }
 
-int BaseQuarryEvent::Create3DObjects(const TextureContext* textures) {
+int BaseQuarryEvent::Create3DObjects(const TextureContext* textures)
+{
     char message[388];
     visualCue = (new(__FILE__, 1369) VisualCue(g_TrackGame->mode.visualCuesOn))
                      ->LoadVisualCue(renderContext, lightManager, textures, eventTerrain,
@@ -793,7 +804,8 @@ int BaseQuarryEvent::Create3DObjects(const TextureContext* textures) {
     return 1;
 }
 
-void BaseQuarryEvent::CreateOverlays() {
+void BaseQuarryEvent::CreateOverlays()
+{
     char message[388];
     char name[0x40];
     OverlayRect screen;
@@ -868,7 +880,8 @@ void BaseQuarryEvent::CreateOverlays() {
     }
 }
 
-void BaseQuarryEvent::AttachOverlays() {
+void BaseQuarryEvent::AttachOverlays()
+{
     AppendChild(instrumentOverlay, -1);
     AppendChild(chatOverlay, -1);
     AppendChild(radarOverlay, -1);
@@ -876,7 +889,8 @@ void BaseQuarryEvent::AttachOverlays() {
     AppendChild(textQueue, -1);
 }
 
-void BaseQuarryEvent::ShowOnOffMessage(int id, int on) {
+void BaseQuarryEvent::ShowOnOffMessage(int id, int on)
+{
     char name[0x80];
     char state[0x80];
     char buffer[0x100];
@@ -891,7 +905,8 @@ void BaseQuarryEvent::ShowOnOffMessage(int id, int on) {
     textQueue->ReplaceHeadMessage(&message);
 }
 
-int BaseQuarryEvent::OnControlPress(ControlEvent* event, InputButtonState* entry) {
+int BaseQuarryEvent::OnControlPress(ControlEvent* event, InputButtonState* entry)
+{
     if (GameObject::OnControlPress(event, entry))
         return 1;
     if (TestInputEvent(DIK_N, 0, event, kModifierCtrl)) {
@@ -1062,7 +1077,8 @@ int BaseQuarryEvent::OnControlPress(ControlEvent* event, InputButtonState* entry
 // The guard reads the game through a local: retail's overlay
 // test value dies at the test (the page takes ecx and NewPage reloads the
 // overlay), which the plain `g_TrackGame->` guard does not give.
-int BaseQuarryEvent::PrepareGeometry() {
+int BaseQuarryEvent::PrepareGeometry()
+{
     GameObject::PrepareGeometry();
     TrackGame* game = g_TrackGame;
     if (game->testKey && game->debugOverlay) {
@@ -1259,7 +1275,8 @@ static const Vector3 kVec3XAxis = Vector3(1.0f, 0.0f, 0.0f);
 static const Vector3 kVec3YAxis = Vector3(0.0f, 1.0f, 0.0f);
 static const Vector3 kVec3ZAxis = Vector3(0.0f, 0.0f, 1.0f);
 
-int BaseQuarryEvent::OnNetworkMessage(int type, void* data, int from, int to, int flags) {
+int BaseQuarryEvent::OnNetworkMessage(int type, void* data, int from, int to, int flags)
+{
     if (GameObject::OnNetworkMessage(type, data, from, to, flags))
         return 1;
     if (g_TrackGame->uiInteractionBlocked)
@@ -1300,12 +1317,14 @@ int BaseQuarryEvent::OnNetworkMessage(int type, void* data, int from, int to, in
     return 0;
 }
 
-void BaseQuarryEvent::ResetClock() {
+void BaseQuarryEvent::ResetClock()
+{
     clockMinutes = 0.0f;
     clockSeconds = 0.0f;
 }
 
-BaseQuarryEvent::~BaseQuarryEvent() {
+BaseQuarryEvent::~BaseQuarryEvent()
+{
     delete terrainStream;
     Release();
     if (g_TrackGame->texturesCached) {
@@ -1319,24 +1338,30 @@ BaseQuarryEvent::~BaseQuarryEvent() {
 // elsewhere; the retail vtable 0x0055766c points at the surviving copies.
 
 // 0x00499af0 (KrustyUI's slot 18 is the same body)
-int BaseQuarryEvent::OnActivate() {
+int BaseQuarryEvent::OnActivate()
+{
     GameObject::OnActivate();
     return 1;
 }
 
-void BaseQuarryEvent::UnknownVirtualSlot28() {
+void BaseQuarryEvent::UnknownVirtualSlot28()
+{
 }
 
-int BaseQuarryEvent::CreateEventCollision() {
+int BaseQuarryEvent::CreateEventCollision()
+{
     return 1;
 }
 
-void BaseQuarryEvent::OnRaceViewAttached(int value) {
+void BaseQuarryEvent::OnRaceViewAttached(int value)
+{
 }
 
-void BaseQuarryEvent::CreateRacer3DObjects(int value) {
+void BaseQuarryEvent::CreateRacer3DObjects(int value)
+{
 }
 
-int BaseQuarryEvent::PrepareEvent3DObjects() {
+int BaseQuarryEvent::PrepareEvent3DObjects()
+{
     return 1;
 }

@@ -28,7 +28,8 @@ public:
 
     // Inline (PCVideoCard.cpp): time since the last present and the
     // shortest such time.
-    void RecordFrameTime() {
+    void RecordFrameTime()
+    {
         unsigned int now = ReadClock();
         lastFrameTime = now - lastPresentTime;
         lastPresentTime = now;

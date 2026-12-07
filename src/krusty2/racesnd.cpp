@@ -27,12 +27,14 @@
 #define SoundSystem() ((PCSoundInterface*)g_TrackGame->soundInterface)
 
 // 0x00499af0 (folded with KrustyUI::OnActivate)
-int RaceSound::OnActivate() {
+int RaceSound::OnActivate()
+{
     GameObject::OnActivate();
     return 1;
 }
 
-RaceSound::RaceSound(int flags) : GameObject(flags) {
+RaceSound::RaceSound(int flags) : GameObject(flags)
+{
     int i;
     int k;
 
@@ -91,7 +93,8 @@ RaceSound::RaceSound(int flags) : GameObject(flags) {
     }
 }
 
-RaceSound::~RaceSound() {
+RaceSound::~RaceSound()
+{
     int i;
     int k;
 
@@ -151,7 +154,8 @@ RaceSound::~RaceSound() {
 // audio_08.ini: the sample counts (divided down when several engines share
 // the race) and names of eight sample sets, and three engine speeds.
 RaceSound* RaceSound::Create(void* owner, BikeRace* view,
-                                            KrustyBikeCamera* camera, int racers) {
+                                            KrustyBikeCamera* camera, int racers)
+{
     int count;
     FileStream* stream;
     int iterator;
@@ -458,7 +462,8 @@ RaceSound* RaceSound::Create(void* owner, BikeRace* view,
     return this;
 }
 
-void RaceSound::AssignChannels() {
+void RaceSound::AssignChannels()
+{
     EaxReverbProperties environment;
     int iterator;
     int i;
@@ -556,7 +561,8 @@ void RaceSound::AssignChannels() {
 
 // Moves the listener and every racer's engine sound to their
 // bikes while sound is on and the race view is not paused.
-int RaceSound::Tick(float frameTime) {
+int RaceSound::Tick(float frameTime)
+{
     Vector3 position;
     int i;
 
@@ -598,7 +604,8 @@ int RaceSound::Tick(float frameTime) {
 // Sorts the channels by distance from the camera, gives the
 // nearest four racers the engine voices, steps each channel's engine sample
 // set from its throttle and speed, and plays the position and lap sounds.
-int RaceSound::UpdateRacerSounds(float frameTime) {
+int RaceSound::UpdateRacerSounds(float frameTime)
+{
     int i;
     int j;
 
@@ -814,7 +821,8 @@ int RaceSound::UpdateRacerSounds(float frameTime) {
 // Plays one of the six wreck sounds that is not playing (at most
 // ten random picks) at the racer's position; returns its index, 0 when
 // none was free.
-int RaceSound::PlayWreckSound(KrustyBike* racer) {
+int RaceSound::PlayWreckSound(KrustyBike* racer)
+{
     Vector3 position;
     int tries = 0;
     int index = rand() % 6;
@@ -833,7 +841,8 @@ int RaceSound::PlayWreckSound(KrustyBike* racer) {
 // Plays one of the six fall sounds that is not playing (at most
 // ten random picks) at the racer's position; returns its index, 0 when
 // none was free.
-int RaceSound::PlayFallSound(KrustyBike* racer) {
+int RaceSound::PlayFallSound(KrustyBike* racer)
+{
     Vector3 position;
     int tries = 0;
     int index = rand() % 6;
@@ -849,7 +858,8 @@ int RaceSound::PlayFallSound(KrustyBike* racer) {
     return index;
 }
 
-float RaceSound::GroundDistance(Vector3* a, Vector3* b) {
+float RaceSound::GroundDistance(Vector3* a, Vector3* b)
+{
     float dx = a->x - b->x;
     float dz;
 
@@ -865,7 +875,8 @@ float RaceSound::GroundDistance(Vector3* a, Vector3* b) {
 
 // Ctrl+V toggles the EAX environment, Ctrl+C cycles the music
 // volume (race mode 3 only) and Ctrl+S turns all sound on or off.
-int RaceSound::OnControlPress(ControlEvent* event, InputButtonState* entry) {
+int RaceSound::OnControlPress(ControlEvent* event, InputButtonState* entry)
+{
     EaxReverbProperties environment;
     char text[0x80];
     TrackGameViewOwner* owner;
@@ -967,7 +978,8 @@ int RaceSound::OnControlPress(ControlEvent* event, InputButtonState* entry) {
 
 // Fills the streamed channel's buffer from its sample, starting
 // behind the play cursor (the buffer holds one second, 22050 samples).
-void RaceSound::StartStream() {
+void RaceSound::StartStream()
+{
     void* first;
     unsigned long write;
     void* second;
@@ -1025,7 +1037,8 @@ void RaceSound::StartStream() {
 // Once the play cursor has crossed into the other half, refills
 // the half just played from the sample, looping it (nextSampleKind 0) or going
 // on to a random sample of the set nextSampleKind names.
-void RaceSound::RefillStream() {
+void RaceSound::RefillStream()
+{
     void* first;
     unsigned long write;
     void* second;
@@ -1171,7 +1184,8 @@ static const Vector3 s_UnknownVector689be0 = Vector3(1.0f, 0.0f, 0.0f);
 static const Vector3 s_UnknownVector689bf0 = Vector3(0.0f, 1.0f, 0.0f);
 static const Vector3 s_UnknownVector689bc0 = Vector3(0.0f, 0.0f, 1.0f);
 
-void RaceSound::ReadSample(const char* name, void** data, int* size) {
+void RaceSound::ReadSample(const char* name, void** data, int* size)
+{
     char message[0x184];
     FileStream* stream = new (__FILE__, 1630) FileStream(g_ResourceManager);
     int bytes;
@@ -1200,7 +1214,8 @@ void RaceSound::ReadSample(const char* name, void** data, int* size) {
         delete stream;
 }
 
-int RaceSound::LoadSound(Sound* sound, const char* name, int flags, int controls) {
+int RaceSound::LoadSound(Sound* sound, const char* name, int flags, int controls)
+{
     char message[0x184];
     FileStream* stream;
 
@@ -1223,7 +1238,8 @@ int RaceSound::LoadSound(Sound* sound, const char* name, int flags, int controls
     return 1;
 }
 
-void RaceSound::PlayIfEnabled(Sound* sound, int network, int stop, int loop, int unused) {
+void RaceSound::PlayIfEnabled(Sound* sound, int network, int stop, int loop, int unused)
+{
     if (g_TrackGame->mode.soundOn && (g_TrackGame->mode.networkGame || !network) && sound) {
         if (stop)
             sound->Stop(1);
@@ -1233,7 +1249,8 @@ void RaceSound::PlayIfEnabled(Sound* sound, int network, int stop, int loop, int
 
 // bonus.wav for the listener's scores of 10000 and more
 // (modes 0 and 4); applause01 in mode 3 at most every 15 seconds.
-void RaceSound::PlayScoreSounds(KrustyBike* racer, float score) {
+void RaceSound::PlayScoreSounds(KrustyBike* racer, float score)
+{
     if (listenerRacer == racer && score >= 10000.0f &&
         (!g_TrackGame->mode.raceSettings.eventType || g_TrackGame->mode.raceSettings.eventType == kEventTag))
         PlayIfEnabled(bonusSound, 0, 0, 0, 0);
@@ -1243,11 +1260,13 @@ void RaceSound::PlayScoreSounds(KrustyBike* racer, float score) {
     }
 }
 
-void RaceSound::PlayItSound() {
+void RaceSound::PlayItSound()
+{
     PlayIfEnabled(itSound, 0, 0, 0, 0);
 }
 
-int RaceSound::CompareChannels(const void* a, const void* b) {
+int RaceSound::CompareChannels(const void* a, const void* b)
+{
     int first = ((const EngineSoundChannel*)a)->cameraDistance;
     int second = ((const EngineSoundChannel*)b)->cameraDistance;
 

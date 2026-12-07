@@ -76,7 +76,8 @@ struct ZoneScoreInterface {
     virtual long __stdcall SendThroughLobby(DirectPlayLobby3A* lobby);
 };
 
-void MSZoneInterface::SetDirectPlay(DirectPlay4A* a, DirectPlayLobby3A* b) {
+void MSZoneInterface::SetDirectPlay(DirectPlay4A* a, DirectPlayLobby3A* b)
+{
     directPlay = a;
     lobby = b;
 }
@@ -86,7 +87,8 @@ void MSZoneInterface::SetDirectPlay(DirectPlay4A* a, DirectPlayLobby3A* b) {
 // another message arrives first). The response checks are separate `goto
 // failed` tests: that places the failure block right after the last test,
 // falling through from it as in retail; one `||` condition sinks it to the end.
-int MSZoneInterface::GetLobbyPreset(char* buffer, unsigned int size) {
+int MSZoneInterface::GetLobbyPreset(char* buffer, unsigned int size)
+{
     DPLMsgGetPropertyResponse* response;
     DPLMsgGetProperty request;
     unsigned long flags = 0;
@@ -130,7 +132,8 @@ failed:
 }
 
 // The same for the rank property.
-int MSZoneInterface::GetLobbyRank(char* buffer, unsigned int size) {
+int MSZoneInterface::GetLobbyRank(char* buffer, unsigned int size)
+{
     DPLMsgGetPropertyResponse* response;
     DPLMsgGetProperty request;
     unsigned long flags = 0;
@@ -175,7 +178,8 @@ failed:
 
 // Creates the score object, adds `count` players and sends the
 // result through the lobby.
-int MSZoneInterface::SubmitScores(unsigned int count, void* a, void* b) {
+int MSZoneInterface::SubmitScores(unsigned int count, void* a, void* b)
+{
     ZoneScoreInterface* score = 0;
     unsigned int i;
     int flags;

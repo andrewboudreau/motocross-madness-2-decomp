@@ -18,7 +18,8 @@ int g_ActiveGameObjectIterators;
 
 // A fresh object is unlinked, gets an empty name string, and
 // then appends its own class name to it.
-GameObject::GameObject(int flags) {
+GameObject::GameObject(int flags)
+{
     field_0x24 = 0xFF;
     prevSibling = 0;
     nextSibling = 0;
@@ -37,14 +38,16 @@ GameObject::GameObject(int flags) {
 }
 
 // 0x00468d60 (scalar deleting wrapper 0x00468d40)
-GameObject::~GameObject() {
+GameObject::~GameObject()
+{
     if (classNames)
         DebugFree(classNames, __FILE__, 40);
 }
 
 // Calls slot 4 on every descendant (skipping bit 3) whose name
 // list or RTTI class name starts with or contains "<name>,".
-void GameObject::DisableByClassName(const char* name) {
+void GameObject::DisableByClassName(const char* name)
+{
     char className[128];
     char pattern[128];
     GameObject* child = firstChild;
@@ -68,7 +71,8 @@ void GameObject::DisableByClassName(const char* name) {
 }
 
 // The same walk calling slot 5.
-void GameObject::EnableByClassName(const char* name) {
+void GameObject::EnableByClassName(const char* name)
+{
     char className[128];
     char pattern[128];
     GameObject* child = firstChild;
@@ -91,14 +95,16 @@ void GameObject::EnableByClassName(const char* name) {
     }
 }
 
-void GameObject::OnDisable() {
+void GameObject::OnDisable()
+{
     for (GameObject* child = firstChild; child; child = child->nextSibling) {
         if (!child->pendingRelease)
             child->OnDisable();
     }
 }
 
-void GameObject::OnEnable() {
+void GameObject::OnEnable()
+{
     for (GameObject* child = firstChild; child; child = child->nextSibling) {
         if (child->isEnabled && !child->pendingRelease)
             child->OnEnable();
@@ -106,20 +112,23 @@ void GameObject::OnEnable() {
 }
 
 // Clears bits 0 and 1, then slot 6.
-void GameObject::Disable() {
+void GameObject::Disable()
+{
     isEnabled = 0;
     receivesNetworkMessages = 0;
     OnDisable();
 }
 
 // Sets bits 0 and 1, then slot 7.
-void GameObject::Enable() {
+void GameObject::Enable()
+{
     isEnabled = 1;
     receivesNetworkMessages = 1;
     OnEnable();
 }
 
-void GameObject::AddFlags(unsigned int flags) {
+void GameObject::AddFlags(unsigned int flags)
+{
     GameObject* object = this;
     unsigned int combined = object->childFlags |= flags;
     while (object->parent) {
@@ -129,7 +138,8 @@ void GameObject::AddFlags(unsigned int flags) {
     }
 }
 
-unsigned int GameObject::RecomputeFlags() {
+unsigned int GameObject::RecomputeFlags()
+{
     unsigned int flags = 0;
     for (GameObject* child = firstChild; child; child = child->nextSibling)
         flags |= child->RecomputeFlags();
@@ -139,7 +149,8 @@ unsigned int GameObject::RecomputeFlags() {
 
 // Appends `object` (and its later siblings) after this object's
 // last sibling, under the same parent; returns `object`.
-int GameObject::AppendSibling(GameObject* object, int value) {
+int GameObject::AppendSibling(GameObject* object, int value)
+{
     if (g_ActiveGameObjectIterators)
         return 0;
     if (object) {
@@ -158,7 +169,8 @@ int GameObject::AppendSibling(GameObject* object, int value) {
 
 // Appends `child` (and its later siblings) to the children;
 // returns `child`.
-int GameObject::AppendChild(GameObject* child, int value) {
+int GameObject::AppendChild(GameObject* child, int value)
+{
     if (g_ActiveGameObjectIterators)
         return 0;
     if (child) {
@@ -180,7 +192,8 @@ int GameObject::AppendChild(GameObject* child, int value) {
     return (int)child;
 }
 
-int GameObject::Unlink() {
+int GameObject::Unlink()
+{
     if (g_ActiveGameObjectIterators)
         return 0;
     if (prevSibling)
@@ -200,7 +213,8 @@ int GameObject::Unlink() {
 }
 
 // Unlinks this object and inserts it before `next`.
-int GameObject::InsertBefore(GameObject* next, int value) {
+int GameObject::InsertBefore(GameObject* next, int value)
+{
     if (g_ActiveGameObjectIterators)
         return 0;
     Unlink();
@@ -217,18 +231,21 @@ int GameObject::InsertBefore(GameObject* next, int value) {
 }
 
 // Visits every child, then sets bit 3 on itself.
-void GameObject::MarkPendingRelease() {
+void GameObject::MarkPendingRelease()
+{
     for (GameObject* child = firstChild; child; child = child->nextSibling)
         child->MarkPendingRelease();
     pendingRelease = 1;
 }
 
-GameObject* GameObject::SetRenderContext(void* context) {
+GameObject* GameObject::SetRenderContext(void* context)
+{
     renderContext = context;
     return this;
 }
 
-int GameObject::PrepareGeometry() {
+int GameObject::PrepareGeometry()
+{
     if (childFlags & 0x1000) {
         for (GameObject* child = firstChild; child; child = child->nextSibling) {
             if (child->isEnabled && !child->pendingRelease)
@@ -238,7 +255,8 @@ int GameObject::PrepareGeometry() {
     return 1;
 }
 
-int GameObject::RenderPre3D() {
+int GameObject::RenderPre3D()
+{
     if (childFlags & 0x04) {
         for (GameObject* child = firstChild; child; child = child->nextSibling) {
             if (child->isEnabled && !child->pendingRelease)
@@ -249,7 +267,8 @@ int GameObject::RenderPre3D() {
 }
 
 // Stops at the first child that returns 0.
-int GameObject::Render3D() {
+int GameObject::Render3D()
+{
     if (childFlags & 0x08) {
         for (GameObject* child = firstChild; child; child = child->nextSibling) {
             if (child->isEnabled && !child->pendingRelease) {
@@ -261,7 +280,8 @@ int GameObject::Render3D() {
     return 1;
 }
 
-int GameObject::RenderPost3D() {
+int GameObject::RenderPost3D()
+{
     if (childFlags & 0x10) {
         for (GameObject* child = firstChild; child; child = child->nextSibling) {
             if (child->isEnabled && !child->pendingRelease)
@@ -271,7 +291,8 @@ int GameObject::RenderPost3D() {
     return 1;
 }
 
-int GameObject::Tick(float frameTime) {
+int GameObject::Tick(float frameTime)
+{
     if (childFlags & 0x02) {
         for (GameObject* child = firstChild; child; child = child->nextSibling) {
             if (child->isEnabled && !child->isPaused && !child->pendingRelease) {
@@ -288,7 +309,8 @@ int GameObject::Tick(float frameTime) {
     return 1;
 }
 
-int GameObject::PreTick(int value) {
+int GameObject::PreTick(int value)
+{
     if (childFlags & 0x01) {
         for (GameObject* child = firstChild; child; child = child->nextSibling) {
             if (child->isEnabled && !child->isPaused && !child->pendingRelease)
@@ -299,7 +321,8 @@ int GameObject::PreTick(int value) {
 }
 
 // Stores the argument's low bit in bit 2, then propagates.
-int GameObject::SetPaused(int value) {
+int GameObject::SetPaused(int value)
+{
     isPaused = value;
     if (childFlags & 0x20) {
         for (GameObject* child = firstChild; child; child = child->nextSibling) {
@@ -310,7 +333,8 @@ int GameObject::SetPaused(int value) {
     return 1;
 }
 
-int GameObject::OnActivate() {
+int GameObject::OnActivate()
+{
     if (childFlags & 0x80) {
         for (GameObject* child = firstChild; child; child = child->nextSibling) {
             if (!child->pendingRelease)
@@ -320,7 +344,8 @@ int GameObject::OnActivate() {
     return 1;
 }
 
-int GameObject::OnDeactivate() {
+int GameObject::OnDeactivate()
+{
     if (childFlags & 0x40) {
         for (GameObject* child = firstChild; child; child = child->nextSibling) {
             if (!child->pendingRelease)
@@ -331,7 +356,8 @@ int GameObject::OnDeactivate() {
 }
 
 // Returns 1 at the first child that returns nonzero.
-int GameObject::OnInputEvent(int value) {
+int GameObject::OnInputEvent(int value)
+{
     if (childFlags & 0x100) {
         for (GameObject* child = firstChild; child; child = child->nextSibling) {
             if (child->isEnabled && !child->pendingRelease) {
@@ -343,7 +369,8 @@ int GameObject::OnInputEvent(int value) {
     return 0;
 }
 
-int GameObject::OnControlRelease(ControlEvent* event, InputButtonState* entry) {
+int GameObject::OnControlRelease(ControlEvent* event, InputButtonState* entry)
+{
     if (childFlags & 0x200) {
         for (GameObject* child = firstChild; child; child = child->nextSibling) {
             if (child->isEnabled && !child->pendingRelease) {
@@ -355,7 +382,8 @@ int GameObject::OnControlRelease(ControlEvent* event, InputButtonState* entry) {
     return 0;
 }
 
-int GameObject::OnControlPress(ControlEvent* event, InputButtonState* entry) {
+int GameObject::OnControlPress(ControlEvent* event, InputButtonState* entry)
+{
     if (childFlags & 0x400) {
         for (GameObject* child = firstChild; child; child = child->nextSibling) {
             if (child->isEnabled && !child->pendingRelease) {
@@ -368,7 +396,8 @@ int GameObject::OnControlPress(ControlEvent* event, InputButtonState* entry) {
 }
 
 // Gated by flag 0x800 and child bit 1 (not bit 0).
-int GameObject::OnNetworkMessage(int type, void* data, int from, int to, int flags) {
+int GameObject::OnNetworkMessage(int type, void* data, int from, int to, int flags)
+{
     if (childFlags & 0x800) {
         for (GameObject* child = firstChild; child; child = child->nextSibling) {
             if (child->receivesNetworkMessages && !child->pendingRelease) {
@@ -382,7 +411,8 @@ int GameObject::OnNetworkMessage(int type, void* data, int from, int to, int fla
 
 // Recurses to the last sibling first, detaches each object from
 // its predecessor, then releases it.
-int GameObject::ReleaseSiblings() {
+int GameObject::ReleaseSiblings()
+{
     if (g_ActiveGameObjectIterators)
         return 0;
     if (nextSibling)
@@ -396,7 +426,8 @@ int GameObject::ReleaseSiblings() {
 // Refuses while the global is set; otherwise lets the first child
 // run 0x00469680, unlinks this object from its siblings and parent, then
 // releases the reference.
-int GameObject::Release() {
+int GameObject::Release()
+{
     if (g_ActiveGameObjectIterators)
         return 0;
     if (firstChild)
@@ -411,7 +442,8 @@ int GameObject::Release() {
 }
 
 // Hands the value to every child, then stores it in renderContext.
-int GameObject::AttachRenderContext(void* context) {
+int GameObject::AttachRenderContext(void* context)
+{
     GameObject* child = firstChild;
     while (child) {
         GameObject* next = child->nextSibling;
@@ -427,7 +459,8 @@ int GameObject::AttachRenderContext(void* context) {
 // "<name>," (any object when `name` is 0). Modes: 0 the children, 1 all
 // descendants (depth first), 2 the other siblings, 3 the parent, 4 the
 // ancestors.
-GameObject* GameObject::FindByClassName(int mode, const char* name) {
+GameObject* GameObject::FindByClassName(int mode, const char* name)
+{
     char className[128];
     char pattern[128];
     int length = 0;
@@ -494,7 +527,8 @@ GameObject* GameObject::FindByClassName(int mode, const char* name) {
     return 0;
 }
 
-GameObjectIterator::GameObjectIterator(GameObject* root, int mode, const char* filter) {
+GameObjectIterator::GameObjectIterator(GameObject* root, int mode, const char* filter)
+{
     rootObject = root;
     walkMode = mode;
     if (filter) {
@@ -527,19 +561,22 @@ GameObjectIterator::GameObjectIterator(GameObject* root, int mode, const char* f
     exhausted = 0;
 }
 
-void GameObjectIterator::Stop() {
+void GameObjectIterator::Stop()
+{
     if (!exhausted)
         g_ActiveGameObjectIterators--;
     currentObject = 0;
 }
 
-GameObjectIterator::~GameObjectIterator() {
+GameObjectIterator::~GameObjectIterator()
+{
     Stop();
 }
 
 // The next match, or 0 (releasing the global) once the walk
 // runs out.
-GameObject* GameObjectIterator::Next() {
+GameObject* GameObjectIterator::Next()
+{
     char className[128];
     if (!currentObject)
         return 0;
@@ -606,7 +643,8 @@ GameObject* GameObjectIterator::Next() {
 }
 
 // Unlike slots 19/22/23, not gated by childFlags.
-int GameObject::OnChar(int character) {
+int GameObject::OnChar(int character)
+{
     for (GameObject* child = firstChild; child; child = child->nextSibling) {
         if (child->isEnabled && !child->pendingRelease) {
             if (child->OnChar(character))
@@ -617,7 +655,8 @@ int GameObject::OnChar(int character) {
 }
 
 // Like slot 20, not gated by childFlags.
-int GameObject::OnKeyDown(int key) {
+int GameObject::OnKeyDown(int key)
+{
     for (GameObject* child = firstChild; child; child = child->nextSibling) {
         if (child->isEnabled && !child->pendingRelease) {
             if (child->OnKeyDown(key))
@@ -627,7 +666,8 @@ int GameObject::OnKeyDown(int key) {
     return 0;
 }
 
-void GameObject::ReleaseDetached() {
+void GameObject::ReleaseDetached()
+{
     GameObject* child = firstChild;
     while (child) {
         if (child->pendingRelease) {
@@ -647,7 +687,8 @@ void GameObject::ReleaseDetached() {
 // Appends the RTTI name of `object`, without its "class " prefix,
 // and a comma to classNames (+0x28). The constructor passes `this`, so each
 // constructor in a hierarchy contributes its own class name.
-void GameObject::AppendClassName(GameObject* object) {
+void GameObject::AppendClassName(GameObject* object)
+{
     const char* name = typeid(*object).name();
     int length = strlen(name);
     if (strstr(name, "class ") == name) {
@@ -663,6 +704,7 @@ void GameObject::AppendClassName(GameObject* object) {
 }
 
 // Shared by many classes (identical-code folding).
-int GameObject::Step(float) {
+int GameObject::Step(float)
+{
     return 1;
 }

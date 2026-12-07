@@ -104,7 +104,8 @@ class UIControl;
 // timer event when there is no control.
 class UITimer : public BaseObject {
 public:
-    UITimer(int id, int time, UIControl* control) {
+    UITimer(int id, int time, UIControl* control)
+    {
         timerId = id;
         periodTime = time;
         elapsedTime = 0;

@@ -52,7 +52,8 @@ public:
     virtual void LookAtTargetPoint();
     virtual void SelectNextCameraState();
     // Inline: retail's copy (0x00417490) is emitted next to BikeCamera code.
-    virtual bool IsSubjectCrashed() {
+    virtual bool IsSubjectCrashed()
+    {
         if (vehicleMode) {
             bool active = vehicle->crashState != 0;
             return active;
@@ -62,7 +63,8 @@ public:
     virtual bool ShouldFollowSubject();
 
     // Inlined by slot 75: no vehicle mode, or the vehicle's +0x444 is clear.
-    int IsSubjectUncrashed() {
+    int IsSubjectUncrashed()
+    {
         if (!vehicleMode)
             return 1;
         return vehicle->crashState == 0;
@@ -71,7 +73,8 @@ public:
     // Inline (BikeRace::AimCamera 0x0041eb20): the camera targets one scene
     // object instead of the racer. Each stores its own target first (the
     // store order is what makes AimCamera exact).
-    void TargetShadowCaster(SoultreeObject* caster) {
+    void TargetShadowCaster(SoultreeObject* caster)
+    {
         targetCaster = caster;
         isSettled = 0;
         targetPointCached = 0;
@@ -80,7 +83,8 @@ public:
         targetCharacter = 0;
         targetCar = 0;
     }
-    void TargetSceneCharacter(CollisionCharacter* character) {
+    void TargetSceneCharacter(CollisionCharacter* character)
+    {
         targetCharacter = character;
         isSettled = 0;
         targetPointCached = 0;
@@ -89,7 +93,8 @@ public:
         targetCar = 0;
         targetCaster = 0;
     }
-    void TargetSceneObject(CarProcedural* object) {
+    void TargetSceneObject(CarProcedural* object)
+    {
         targetCar = object;
         isSettled = 0;
         targetPointCached = 0;

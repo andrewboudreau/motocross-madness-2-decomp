@@ -3,11 +3,13 @@
 BaseObject::BaseObject() { refCount = 1; }
 BaseObject::~BaseObject() {}
 
-int BaseObject::AddRef() {
+int BaseObject::AddRef()
+{
     return ++refCount;
 }
 
-int BaseObject::Release() {
+int BaseObject::Release()
+{
     int remaining = refCount;
     if (remaining != 0) {
         remaining = --refCount;
@@ -17,6 +19,7 @@ int BaseObject::Release() {
     return remaining;
 }
 
-int BaseObject::GetRefCount() {
+int BaseObject::GetRefCount()
+{
     return refCount;
 }

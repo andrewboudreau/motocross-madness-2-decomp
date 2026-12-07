@@ -71,22 +71,26 @@ static const Vector3 kVec3ZAxis = Vector3(0.0f, 0.0f, 1.0f);
 // time (0x00421d50).
 static float s_UnknownStatic578e8c;
 
-static inline Vector3 operator+(const Vector3& a, const Vector3& b) {
+static inline Vector3 operator+(const Vector3& a, const Vector3& b)
+{
     return Vector3(a.x + b.x, a.y + b.y, a.z + b.z);
 }
 
-static inline Vector3 operator-(const Vector3& a, const Vector3& b) {
+static inline Vector3 operator-(const Vector3& a, const Vector3& b)
+{
     return Vector3(a.x - b.x, a.y - b.y, a.z - b.z);
 }
 
-void PickerHitCallback(CollisionObject* self, CollisionObject* other) {
+void PickerHitCallback(CollisionObject* self, CollisionObject* other)
+{
     BikeRace* race = g_TrackGame->eventManager->FindRaceView();
     if (race != 0 && race->objectPicker != 0) {
         race->objectPicker->pickedObject = (int)other;
     }
 }
 
-void SortDescending(int* keys, int* values, int count) {
+void SortDescending(int* keys, int* values, int count)
+{
     int swapped = 1;
     for (int pass = 0; pass <= count && swapped; pass++) {
         swapped = 0;
@@ -104,7 +108,8 @@ void SortDescending(int* keys, int* values, int count) {
     }
 }
 
-void BikeRace::RankByPoints(int* order) {
+void BikeRace::RankByPoints(int* order)
+{
     int points[11];
     for (int i = 0; i < racerCount; i++) {
         points[i] = g_TrackGame->eventManager->results[i].points;
@@ -113,7 +118,8 @@ void BikeRace::RankByPoints(int* order) {
     SortDescending(points, order, racerCount);
 }
 
-BikeRace::BikeRace(int flags) : GraphicsTest(flags) {
+BikeRace::BikeRace(int flags) : GraphicsTest(flags)
+{
     startProbe.nextGate = 0;
     finishProbe.nextGate = 0;
     ghostLap = 0;
@@ -199,7 +205,8 @@ BikeRace::BikeRace(int flags) : GraphicsTest(flags) {
 
 // Inline: the racers in the race, own and AI (a single player race) or
 // own and remote.
-static inline int CountRaceRacers() {
+static inline int CountRaceRacers()
+{
     if (g_TrackGame->playerCount == 1) {
         if (g_TrackGame->mode.raceSettings.raceMode == kRaceModeGhostRace) {
             return g_TrackGame->playerCount;
@@ -215,7 +222,8 @@ static inline int CountRaceRacers() {
 // x*x + y*y (0x004188d8, 0x00418a1c). With the three squares named, the named
 // x + y partial sum is what keeps that order: summed in one expression, VC6
 // reassociates the three stack values as (y*y + z*z) + x*x instead.
-static inline float VectorLength(const Vector3& v) {
+static inline float VectorLength(const Vector3& v)
+{
     float xx = v.x * v.x;
     float yy = v.y * v.y;
     float zz = v.z * v.z;
@@ -226,7 +234,8 @@ static inline float VectorLength(const Vector3& v) {
     return (float)sqrt(lengthSquared);
 }
 
-static inline Vector3 ScaledVector(const Vector3& v, float scale) {
+static inline Vector3 ScaledVector(const Vector3& v, float scale)
+{
     return Vector3(v.x * scale, v.y * scale, v.z * scale);
 }
 
@@ -239,7 +248,8 @@ BikeRace* BikeRace::Create(void* owner, ParticleManager* particles, LightManager
                                           TextureContext* textures,
                                           Terrain* terrain, KrustyBikeCamera* camera,
                                           Scene* scene, RaceGateEvent* event,
-                                          ProjectedShadow* shadow) {
+                                          ProjectedShadow* shadow)
+{
     char name[0x104];
     char path[0x104];
     char modelName[0x104];
@@ -632,7 +642,8 @@ BikeRace* BikeRace::Create(void* owner, ParticleManager* particles, LightManager
 
 // A racer's skill, written into `skill`: `base` moved up or down by at most
 // `range`, closer to `base` more often.
-static inline void RandomSkill(float& skill, const float& base, const float& range) {
+static inline void RandomSkill(float& skill, const float& base, const float& range)
+{
     float r = rand() * (1.0f / 32768.0f);
     skill = (float)((1.0 - exp(-r * r)) * range);
     if (rand() * (1.0f / 32768.0f) > 0.5f)
@@ -642,27 +653,32 @@ static inline void RandomSkill(float& skill, const float& base, const float& ran
 
 // Start grid entry i (a nonzero racerIndex marks an AI racer of that
 // player's host); the loader reads it through g_TrackGame each time.
-static inline GridEntry& GridPlayer(int i) {
+static inline GridEntry& GridPlayer(int i)
+{
     return g_TrackGame->mode.raceSettings.gridOrder[i];
 }
 
 // Event AI racer n's record in the event manager; read through g_TrackGame
 // each time (retail keeps only the byte offset n * 0x50 live).
-static inline EventAiRacerRecord& EventAi(int n) {
+static inline EventAiRacerRecord& EventAi(int n)
+{
     return g_TrackGame->eventManager->aiRacers[n];
 }
 
 // The front end's bike, manufacturer and rider tables, read through
 // g_TrackGame at each use as retail does.
-static inline BikeRaceBikeRecord& UiBike(int i) {
+static inline BikeRaceBikeRecord& UiBike(int i)
+{
     return ((BikeRaceBikeRecord*)g_TrackGame->ui->bikes)[i];
 }
 
-static inline BikeRaceManufacturerRecord& UiManufacturer(int i) {
+static inline BikeRaceManufacturerRecord& UiManufacturer(int i)
+{
     return ((BikeRaceManufacturerRecord*)g_TrackGame->ui->manufacturers)[i];
 }
 
-static inline BikeRaceManufacturerRecord& UiRider(int i) {
+static inline BikeRaceManufacturerRecord& UiRider(int i)
+{
     return ((BikeRaceManufacturerRecord*)g_TrackGame->ui->riders)[i];
 }
 
@@ -673,7 +689,8 @@ static inline BikeRaceManufacturerRecord& UiRider(int i) {
 // `mov ebx, 1` at +538 moves with the unit's declaration count
 // (docs/BIKERACE.md).
 int BikeRace::CreateRacers(void* owner, LightManager* lights, TextureContext* textures,
-                                    Terrain* terrain, RaceGateEvent* event) {
+                                    Terrain* terrain, RaceGateEvent* event)
+{
     const char* const resources = "Res";
     char path[0x104];
     char message[0x184];
@@ -1324,7 +1341,8 @@ int BikeRace::CreateRacers(void* owner, LightManager* lights, TextureContext* te
     return 1;
 }
 
-BikeRace::~BikeRace() {
+BikeRace::~BikeRace()
+{
     if (racerSlots != 0) {
         delete racerSlots;
         racerSlots = 0;
@@ -1367,7 +1385,8 @@ BikeRace::~BikeRace() {
 }
 
 int BikeRace::AppendNode(int index, RaceGatePose* source,
-                         RaceGate*** tail, float scale, float height) {
+                         RaceGate*** tail, float scale, float height)
+{
     RaceGate* node =
         (RaceGate*)DebugCalloc(1, sizeof(RaceGate), __FILE__, 0x840);
     if (node == 0) {
@@ -1390,7 +1409,8 @@ int BikeRace::AppendNode(int index, RaceGatePose* source,
     return 1;
 }
 
-int BikeRace::BuildNodeList(RaceGateEvent* owner) {
+int BikeRace::BuildNodeList(RaceGateEvent* owner)
+{
     int count = owner->gateCount;
     RaceGatePose* sources = owner->gateSources;
     RaceGate** tail = &gateList;
@@ -1403,7 +1423,8 @@ int BikeRace::BuildNodeList(RaceGateEvent* owner) {
     return 1;
 }
 
-int BikeRace::UpdateTrackSeparation() {
+int BikeRace::UpdateTrackSeparation()
+{
     if (raceTrack != 0 && raceTrack->DistanceAlong(finishProbe.trackPos, startProbe.trackPos) > 0.0f) {
         startBeforeFinish = 0;
     } else {
@@ -1412,7 +1433,8 @@ int BikeRace::UpdateTrackSeparation() {
     return startBeforeFinish;
 }
 
-int BikeRace::SetPaused(int value) {
+int BikeRace::SetPaused(int value)
+{
     GameObject::SetPaused(value);
     JoystickDevice* joystick = g_TrackGame->controlInterface->activeJoystick;
     if (joystick != 0 && g_TrackGame->mode.forceFeedback) {
@@ -1421,15 +1443,18 @@ int BikeRace::SetPaused(int value) {
     return 1;
 }
 
-void BikeRace::SetSceneTime(float time) {
+void BikeRace::SetSceneTime(float time)
+{
     raceScene->RestartAllEntries(time);
 }
 
-static inline float MaxFloat(float a, float b) {
+static inline float MaxFloat(float a, float b)
+{
     return a > b ? a : b;
 }
 
-int BikeRace::Tick(float frameTime) {
+int BikeRace::Tick(float frameTime)
+{
     if (!g_TrackGame->uiInteractionBlocked) {
         if (raceCamera->vehicleMode &&
             raceCamera->bike->outOfRace != 0) {
@@ -1925,7 +1950,8 @@ int BikeRace::Tick(float frameTime) {
     return 1;
 }
 
-int BikeRace::AnyRacerRemote() {
+int BikeRace::AnyRacerRemote()
+{
     if (g_TrackGame->playerCount > 1) {
         for (int i = 0; i < g_TrackGame->mode.racerCount; i++) {
             if (racerSlots[i]->ReceivedPositionChanged()) {
@@ -1936,7 +1962,8 @@ int BikeRace::AnyRacerRemote() {
     return 0;
 }
 
-void BikeRace::ReplaceMeshId(D3DIMSoultreeCharacter* character, int from, int to) {
+void BikeRace::ReplaceMeshId(D3DIMSoultreeCharacter* character, int from, int to)
+{
     for (int i = 0; i < reinterpret_cast<D3DIMSoultreeObject*>(character->modelNode)->lodCount; i++) {
         for (int j = 0; j < reinterpret_cast<D3DIMSoultreeObject*>(character->modelNode)->lodTable[i].surfaceCount; j++) {
             for (int k = 0; k < reinterpret_cast<D3DIMSoultreeObject*>(character->modelNode)->lodTable[i].surfaces[j].materials.count; k++) {
@@ -1948,7 +1975,8 @@ void BikeRace::ReplaceMeshId(D3DIMSoultreeCharacter* character, int from, int to
     }
 }
 
-int BikeRace::AimCamera(int caster) {
+int BikeRace::AimCamera(int caster)
+{
     if (raceCamera->vehicleMode) {
         targetKind = 0xff;
         targetIndex = 0;
@@ -2048,7 +2076,8 @@ int BikeRace::AimCamera(int caster) {
 // remote racers). The player count is read at each test: retail re-tests
 // `playerCount > 1` after the `index == 0` miss (`cmp ecx, 1` twice at
 // 0x0041f2f6/0x0041f304), which a `players` local lets VC6 thread away.
-inline KrustyBike* BikeRace::RacerAtIndex(int index) {
+inline KrustyBike* BikeRace::RacerAtIndex(int index)
+{
     if (g_TrackGame->playerCount == 1 && index == 0) {
         return localRacer;
     }
@@ -2062,7 +2091,8 @@ inline KrustyBike* BikeRace::RacerAtIndex(int index) {
 // retail keeps 0 in edx from the first instruction (re-zeroed after calls)
 // and has three copies of the AimCamera tail call; the branches and calls
 // are retail's (docs/BIKERACE.md).
-void BikeRace::NextCameraTarget(int forward, int racers, int objects) {
+void BikeRace::NextCameraTarget(int forward, int racers, int objects)
+{
     int caster;
     if (g_TrackGame->uiInteractionBlocked) {
         return;
@@ -2183,7 +2213,8 @@ void BikeRace::NextCameraTarget(int forward, int racers, int objects) {
     AimCamera(caster);
 }
 
-void BikeRace::ToggleReplayPause(int pauseOnly) {
+void BikeRace::ToggleReplayPause(int pauseOnly)
+{
     if (pauseOnly) {
         if (replayPaused) {
             return;
@@ -2195,7 +2226,8 @@ void BikeRace::ToggleReplayPause(int pauseOnly) {
     g_TrackGame->paused = replayPaused;
 }
 
-int BikeRace::OnChar(int character) {
+int BikeRace::OnChar(int character)
+{
     if (chatOpen && chatOverlay != 0 && chatOverlay->HandleChatKey(character, &character)) {
         if (character == 0) {
             chatHideTimer = 10.0f;
@@ -2205,7 +2237,8 @@ int BikeRace::OnChar(int character) {
     return 0;
 }
 
-int BikeRace::OnControlPress(ControlEvent* event, InputButtonState* entry) {
+int BikeRace::OnControlPress(ControlEvent* event, InputButtonState* entry)
+{
     int result;
     if (g_TrackGame->network != 0 && event->kind == 0) {
         g_TrackGame->controlInterface->keyboard->ModifierHolds(0xc);
@@ -2471,7 +2504,8 @@ int BikeRace::OnControlPress(ControlEvent* event, InputButtonState* entry) {
     return 0;
 }
 
-int BikeRace::OnNetworkMessage(int type, void* data, int from, int to, int flags) {
+int BikeRace::OnNetworkMessage(int type, void* data, int from, int to, int flags)
+{
     int count;
     if (GameObject::OnNetworkMessage(type, data, from, to, flags)) {
         return 1;
@@ -2576,7 +2610,8 @@ int BikeRace::OnNetworkMessage(int type, void* data, int from, int to, int flags
     return 0;
 }
 
-KrustyBike* BikeRace::NextBike(int* iterator) {
+KrustyBike* BikeRace::NextBike(int* iterator)
+{
     KrustyBike* racer = 0;
     if (g_TrackGame->uiInteractionBlocked) {
         return 0;
@@ -2608,7 +2643,8 @@ KrustyBike* BikeRace::NextBike(int* iterator) {
     return racer;
 }
 
-void BikeRace::HandlePlayerLeft(int player) {
+void BikeRace::HandlePlayerLeft(int player)
+{
     if (g_TrackGame->uiInteractionBlocked) {
         return;
     }
@@ -2629,7 +2665,8 @@ void BikeRace::HandlePlayerLeft(int player) {
     }
 }
 
-void BikeRace::RestartRace(int mode, char* path, char* description) {
+void BikeRace::RestartRace(int mode, char* path, char* description)
+{
     if (g_TrackGame->network != 0) {
         return;
     }
@@ -2737,7 +2774,8 @@ void BikeRace::RestartRace(int mode, char* path, char* description) {
     }
 }
 
-void BikeRace::SaveReplay(char* path, char* description) {
+void BikeRace::SaveReplay(char* path, char* description)
+{
     g_TrackGame->ui->replayAvailable = 0;
     if (replayVcr != 0) {
         char text[0x80];
@@ -2756,7 +2794,8 @@ void BikeRace::SaveReplay(char* path, char* description) {
     }
 }
 
-void BikeRace::RestartReplay() {
+void BikeRace::RestartReplay()
+{
     if (ghostVcr != 0) {
         ghostVcr->Unlink();
         ghostVcr->Release();
@@ -2830,7 +2869,8 @@ void BikeRace::RestartReplay() {
     AppendChild(ghostVcr, -1);
 }
 
-void BikeRace::ResetStartCountdown() {
+void BikeRace::ResetStartCountdown()
+{
     if (g_TrackGame->playingReplay) {
         startCountdown = 0.0f;
         return;
@@ -2852,24 +2892,28 @@ void BikeRace::ResetStartCountdown() {
     }
 }
 
-static inline float DotProduct(const Vector3& a, const Vector3& b) {
+static inline float DotProduct(const Vector3& a, const Vector3& b)
+{
     return a.x * b.x + a.y * b.y + a.z * b.z;
 }
 
 float FastInvSqrt(float x); // 0x00460c00 (FastMath)
 
-static inline Vector3& operator-=(Vector3& v, const Vector3& o) {
+static inline Vector3& operator-=(Vector3& v, const Vector3& o)
+{
     v.x -= o.x;
     v.y -= o.y;
     v.z -= o.z;
     return v;
 }
 
-static inline float SquareMagnitude(const Vector3& v) {
+static inline float SquareMagnitude(const Vector3& v)
+{
     return DotProduct(v, v);
 }
 
-static inline Vector3 Scale(const Vector3& v, float s) {
+static inline Vector3 Scale(const Vector3& v, float s)
+{
     return Vector3(s * v.x, s * v.y, s * v.z);
 }
 
@@ -2888,7 +2932,8 @@ struct Vector3Call : Vector3 {
 // summed (y + x) + z, and the inverse square root is rounded to float as the scale's
 // argument. The TU-local DotProduct sums (z + y) + x, and an inline Scale multiplies by
 // the unrounded FastInvSqrt result (emu_diff case bikerace_write_relative_positions).
-static inline Vector3 Normalize(const Vector3& v) {
+static inline Vector3 Normalize(const Vector3& v)
+{
     float length = Vec3Dot(&v, &v);
     if (length == 1.0f) {
         return v;
@@ -2898,15 +2943,18 @@ static inline Vector3 Normalize(const Vector3& v) {
 
 // The helpers at the sites where retail constructs through 0x00404e60. The
 // inline forms let VC6 keep a product in a register where retail rounds it.
-static inline Vector3 ScaleCall(const Vector3& v, float s) {
+static inline Vector3 ScaleCall(const Vector3& v, float s)
+{
     return Vector3Call(s * v.x, s * v.y, s * v.z);
 }
 
-static inline Vector3 AddCall(const Vector3& a, const Vector3& b) {
+static inline Vector3 AddCall(const Vector3& a, const Vector3& b)
+{
     return Vector3Call(a.x + b.x, a.y + b.y, a.z + b.z);
 }
 
-static inline Vector3 SubCall(const Vector3& a, const Vector3& b) {
+static inline Vector3 SubCall(const Vector3& a, const Vector3& b)
+{
     return Vector3Call(a.x - b.x, a.y - b.y, a.z - b.z);
 }
 
@@ -2919,7 +2967,8 @@ Vector3 BikeRaceSubtractCall(const Vector3& a, const Vector3& b);
 // 0.981): the call sequence is retail's (17 out-of-line Vector3
 // constructors, six scales, four dots and inverse square roots); register
 // choice and scheduling differ (docs/BIKERACE.md).
-void BikeRace::WriteRelativePositions(Vector3* a, Vector3* b, void* reference, int count) {
+void BikeRace::WriteRelativePositions(Vector3* a, Vector3* b, void* reference, int count)
+{
     if (gridReady && count != 0) {
         *a = Scale(gridSlotStep, (float)count) + gridFirstSlot;
         *b = gridDirection;
@@ -3031,11 +3080,13 @@ void BikeRace::WriteRelativePositions(Vector3* a, Vector3* b, void* reference, i
 }
 
 // Inline: TrackGame+0x568's tag ball, reloaded at each use.
-static inline TagBall* Ball() {
+static inline TagBall* Ball()
+{
     return g_TrackGame->tagEvent->ball;
 }
 
-int BikeRace::RecordFrame(int kind, void* data, int flag, int recorderId, int* keep, int time) {
+int BikeRace::RecordFrame(int kind, void* data, int flag, int recorderId, int* keep, int time)
+{
     *keep = 0;
     lastRecordKind = kind;
     if (replayPaused && kind == -1) {
@@ -3398,7 +3449,8 @@ int BikeRace::RecordFrame(int kind, void* data, int flag, int recorderId, int* k
     return 0;
 }
 
-void BikeRace::ClearRacerParts() {
+void BikeRace::ClearRacerParts()
+{
     KrustyBike* racer = localRacer;
     (Vector3&)racer->states[0]->position = kVec3Zero;
     (Vector3&)racer->states[1]->position = kVec3Zero;
@@ -3415,7 +3467,8 @@ void BikeRace::ClearRacerParts() {
     }
 }
 
-void BikeRace::ClearAiRacerParts(int index) {
+void BikeRace::ClearAiRacerParts(int index)
+{
     KrustyBike* racer = aiRacers[index];
     if (racer != 0) {
         (Vector3&)racer->states[0]->position = kVec3Zero;
@@ -3426,13 +3479,15 @@ void BikeRace::ClearAiRacerParts(int index) {
 }
 
 int RecorderCallback(int kind, void* data, int flag, int recorderId, int* keep, int time,
-                     int* milliseconds) {
+                     int* milliseconds)
+{
     BikeRace* race = g_TrackGame->eventManager->FindRaceView();
     *milliseconds = (int)(race->replayTime * 1000.0f);
     return race->RecordFrame(kind, data, flag, recorderId, keep, time);
 }
 
-void BikeRace::DrawTrack(Track* track) {
+void BikeRace::DrawTrack(Track* track)
+{
     TrackListItem* list = 0;
     TrackListItem* item =
         (TrackListItem*)DebugCalloc(1, sizeof(TrackListItem), __FILE__, 0x139d);
@@ -3498,7 +3553,8 @@ void BikeRace::DrawTrack(Track* track) {
     }
 }
 
-int BikeRace::Render3D() {
+int BikeRace::Render3D()
+{
     Vector3 a;
     Vector3 b;
     if (drawChildren) {
@@ -3566,7 +3622,8 @@ int BikeRace::Render3D() {
     return 1;
 }
 
-void BikeRace::SetDetailLevel(int level) {
+void BikeRace::SetDetailLevel(int level)
+{
     g_ActiveLodSettings = g_TrackGame->bladeRenderer ? g_BladeLodSettings : g_NonBladeLodSettings;
     ((D3DIMSoultreeObject*)localRacer->modelNode)->ApplyLodSettings(level);
     ((D3DIMSoultreeObject*)localRacer->riderCharacter->modelNode)->ApplyLodSettings(level);
@@ -3582,7 +3639,8 @@ void BikeRace::SetDetailLevel(int level) {
     }
 }
 
-int BikeRace::OnControlRelease(ControlEvent* event, InputButtonState* entry) {
+int BikeRace::OnControlRelease(ControlEvent* event, InputButtonState* entry)
+{
     if (TestInputEvent(DIK_5, 0, event, 0x80)) {
         drawChildren = 1 - drawChildren;
         return 1;

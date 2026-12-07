@@ -16,7 +16,8 @@
 
 // DirectDrawEnumerateA callback; `context` points at the window.
 static int __stdcall EnumDisplayCallback(Guid* guid, char* description, char* name,
-    void* context) {
+    void* context)
+{
     if (g_DisplayCount < 4) {
         PCVideoCard* display = new (__FILE__, 280) PCVideoCard;
         display = display->InitializeDisplay(guid, description, name, *(void**)context);
@@ -29,7 +30,8 @@ static int __stdcall EnumDisplayCallback(Guid* guid, char* description, char* na
 
 // DirectDrawEnumerateExA callback (the monitor is not used).
 static int __stdcall EnumDisplayExCallback(Guid* guid, char* description, char* name,
-    void* context, void* monitor) {
+    void* context, void* monitor)
+{
     if (g_DisplayCount < 4) {
         PCVideoCard* display = new (__FILE__, 307) PCVideoCard;
         display = display->InitializeDisplay(guid, description, name, *(void**)context);
@@ -44,7 +46,8 @@ typedef long(__stdcall* DirectDrawEnumerateExFunction)(
     int(__stdcall* callback)(Guid*, char*, char*, void*, void*), void* context,
     unsigned long flags);
 
-int EnumerateDisplays(void* window) {
+int EnumerateDisplays(void* window)
+{
     HMODULE library = LoadLibraryA("ddraw.dll");
     if (!library)
         return 0;
@@ -62,7 +65,8 @@ int EnumerateDisplays(void* window) {
 
 // EnumDisplayModes callback; appends the mode, growing the
 // table by 20 entries.
-static long __stdcall EnumDisplayModeCallback(DDSurfaceDesc2* desc, void* context) {
+static long __stdcall EnumDisplayModeCallback(DDSurfaceDesc2* desc, void* context)
+{
     PCVideoCard* display = (PCVideoCard*)context;
     if (display->displayModeCount >= display->displayModeCapacity - 1) {
         display->displayModeCapacity += 20;
@@ -88,7 +92,8 @@ static long __stdcall EnumDisplayModeCallback(DDSurfaceDesc2* desc, void* contex
     return 1;
 }
 
-PCVideoCard::PCVideoCard() {
+PCVideoCard::PCVideoCard()
+{
     memset(&driverGuid, 0, sizeof(driverGuid));
     memset(driverGuidText, 0, sizeof(driverGuidText));
     directDraw = 0;
@@ -110,7 +115,8 @@ PCVideoCard::PCVideoCard() {
 }
 
 PCVideoCard* PCVideoCard::InitializeDisplay(Guid* guid, char* description, char* name,
-    void* window) {
+    void* window)
+{
     DDSCaps2 caps;
     unsigned long total;
     unsigned long free;
@@ -171,7 +177,8 @@ failed:
 }
 
 // Re-reads the driver and emulation caps.
-void PCVideoCard::RefreshDriverCaps() {
+void PCVideoCard::RefreshDriverCaps()
+{
     memset(&driverCapsSize, 0, 0x17c);
     driverCapsSize = 0x17c;
     memset(&emulationCapsSize, 0, 0x17c);
@@ -179,7 +186,8 @@ void PCVideoCard::RefreshDriverCaps() {
     directDraw->GetCaps(&driverCapsSize, &emulationCapsSize);
 }
 
-void PCVideoCard::ReleaseResources() {
+void PCVideoCard::ReleaseResources()
+{
     ReleasePrimarySurface();
     if (renderSurface != backBuffer && renderSurface) {
         renderSurface->Release();
@@ -199,7 +207,8 @@ void PCVideoCard::ReleaseResources() {
 
 // Waits for the primary's blits, then releases it and the
 // gamma control.
-void PCVideoCard::ReleasePrimarySurface() {
+void PCVideoCard::ReleasePrimarySurface()
+{
     if (gammaControl) {
         gammaControl->Release();
         gammaControl = 0;
@@ -214,7 +223,8 @@ void PCVideoCard::ReleasePrimarySurface() {
     backBuffer = 0;
 }
 
-int PCVideoCard::SetFullscreenCooperativeLevel() {
+int PCVideoCard::SetFullscreenCooperativeLevel()
+{
     SetWindowLongA((HWND)windowHandle, GWL_STYLE,
                    GetWindowLongA((HWND)windowHandle, GWL_STYLE) & (WS_POPUP | WS_SYSMENU));
     ShowWindow((HWND)windowHandle, SW_SHOW);
@@ -232,7 +242,8 @@ int PCVideoCard::SetFullscreenCooperativeLevel() {
 
 // A window of the client size `width` x `height` at (x, y),
 // kept inside the work area; hidden when the size is 0 x 0.
-int PCVideoCard::SetWindowedCooperativeLevel(int x, int y, int width, int height) {
+int PCVideoCard::SetWindowedCooperativeLevel(int x, int y, int width, int height)
+{
     RECT rect;
     RECT workArea;
 
@@ -260,7 +271,8 @@ int PCVideoCard::SetWindowedCooperativeLevel(int x, int y, int width, int height
 }
 
 int PCVideoCard::SetDisplayMode(int width, int height, int bitDepth, int bufferCount, int refreshRate, int hardware,
-                                   int c) {
+                                   int c)
+{
     if (cooperativeLevel & DDSCL_NORMAL)
         return CreateWindowedSurfaces(width, height, hardware);
     int mode = FindDisplayMode(width, height, bitDepth, bufferCount, refreshRate);
@@ -271,7 +283,8 @@ int PCVideoCard::SetDisplayMode(int width, int height, int bitDepth, int bufferC
 
 // Creates the full-screen flipping chain with `backBuffers`
 // back buffers, clears and flips every buffer, then times ten flips.
-int PCVideoCard::CreateFlipChain(int backBuffers) {
+int PCVideoCard::CreateFlipChain(int backBuffers)
+{
     DDSCaps2 caps;
     RECT rect;
     DDSurfaceDesc2 desc;
@@ -330,7 +343,8 @@ failed:
 
 // The primary surface (with `backBuffers` back buffers, if any)
 // and a system-memory render surface of the current mode's size.
-int PCVideoCard::CreateSystemRenderSurface(int backBuffers) {
+int PCVideoCard::CreateSystemRenderSurface(int backBuffers)
+{
     DDSCaps2 caps;
     DDSurfaceDesc2 desc;
 
@@ -369,7 +383,8 @@ failed:
 
 // Flips (full screen) or blits the render surface to the
 // primary, and records the frame time.
-int PCVideoCard::Present() {
+int PCVideoCard::Present()
+{
     RECT rect;
     DirectDrawSurface* source;
     unsigned int now;
@@ -416,7 +431,8 @@ failed:
     return 0;
 }
 
-void PCVideoCard::RetryFlip(int value) {
+void PCVideoCard::RetryFlip(int value)
+{
     if (value)
         primarySurface->Flip(0, DDFLIP_WAIT);
     else
@@ -431,7 +447,8 @@ void PCVideoCard::RetryFlip(int value) {
 // Not exact (26 of 116 bytes, 124 compiled: retail loads every mode field and
 // the budget before the test and forms width * height once; VC6 sinks the
 // single-use locals; docs/DISPLAY_SURFACE_HELPERS.md lists the forms tried).
-int PCVideoCard::CreateModeSurfaces(int hardware) {
+int PCVideoCard::CreateModeSurfaces(int hardware)
+{
     int width = displayModes[currentDisplayMode].width;
     int height = displayModes[currentDisplayMode].height;
     int bitDepth = displayModes[currentDisplayMode].bitDepth;
@@ -451,7 +468,8 @@ int PCVideoCard::CreateModeSurfaces(int hardware) {
 // created (with a temporary 640 x 480 x 16 target when `target` is 0).
 // Not exact (66 of 486 bytes, 490 compiled: retail keeps `target` in ebp
 // outside the mode loop and 480 in it; docs/NONLOCAL_TEXTURE_MEMORY.md).
-int PCVideoCard::ProbeNonLocalTextureMemory(int* value, RenderTarget* target) {
+int PCVideoCard::ProbeNonLocalTextureMemory(int* value, RenderTarget* target)
+{
     RenderTarget* render = 0;
     DirectDrawSurface* surface;
     DDSCaps2 caps;
@@ -507,7 +525,8 @@ failed:
 // Windowed surfaces: a primary clipped to the window and a
 // `width` x `height` render surface, in video memory for `hardware`
 // rendering and in system memory for the software renderer.
-int PCVideoCard::CreateWindowedSurfaces(int width, int height, int hardware) {
+int PCVideoCard::CreateWindowedSurfaces(int width, int height, int hardware)
+{
     DDSurfaceDesc2 desc;
 
     ReleasePrimarySurface();
@@ -549,7 +568,8 @@ failed:
 
 // Switches to display mode `mode` (retrying without the
 // refresh rate) and creates its surfaces.
-int PCVideoCard::SetFullscreenDisplayMode(int mode, int hardware) {
+int PCVideoCard::SetFullscreenDisplayMode(int mode, int hardware)
+{
     DDSurfaceDesc2 desc;
 
     if (mode < 0 || mode >= displayModeCount)
@@ -573,7 +593,8 @@ int PCVideoCard::SetFullscreenDisplayMode(int mode, int hardware) {
     return 1;
 }
 
-int CopyRenderSurfaceToTexture(PCRenderTarget* target, TextureMap* texture) {
+int CopyRenderSurfaceToTexture(PCRenderTarget* target, TextureMap* texture)
+{
     DDSurfaceDesc2 desc;
     long pitch;
 
@@ -628,7 +649,8 @@ struct D3DViewport7 {
 // Not exact (425 of 1129 bytes, 1120 compiled: the same up to 0x004cac5c,
 // then retail's `this` and image frame slots are swapped and ebx stays the
 // zero register; docs/PARTIAL_TEXTURE_UPLOADS.md lists the forms tried).
-int PCVideoCard::ProbePartialTextureUploads(RenderTarget* target) {
+int PCVideoCard::ProbePartialTextureUploads(RenderTarget* target)
+{
     int result = 1;
     Win32Rect area;
     Win32Rect tile;
@@ -729,7 +751,8 @@ int PCVideoCard::ProbePartialTextureUploads(RenderTarget* target) {
 // device call failed, 3: a lock failed.
 int TestPartialTextureUpload(PCRenderTarget* target, Win32Rect* area, PCTextureMap* image,
     PCTextureMap* expected, PCTextureMap* rendered, PCVideoCard* display,
-    int present) {
+    int present)
+{
     D3DViewport7 viewport;
     Win32Rect clear;
     D3DTLVertex vertices[4];
@@ -828,7 +851,8 @@ int TestPartialTextureUpload(PCRenderTarget* target, Win32Rect* area, PCTextureM
 // 16-bit textures of `first`'s size, or -1 when one cannot be locked.
 // Not exact (561 of 629 bytes: registers of the set-up block and of the row
 // skips differ; docs/DISPLAY_SURFACE_HELPERS.md).
-float MeanTextureChannelDifference(TextureMap* first, TextureMap* second) {
+float MeanTextureChannelDifference(TextureMap* first, TextureMap* second)
+{
     long firstPitch;
     long secondPitch;
     void* firstBits = first->LockSurface(0, &firstPitch, DDLOCK_WAIT | DDLOCK_READONLY | DDLOCK_NOSYSLOCK);
@@ -875,7 +899,8 @@ float MeanTextureChannelDifference(TextureMap* first, TextureMap* second) {
 // With `enable`, flips until the GDI surface is the primary (at
 // most back buffers + 1 times), then sets +0x6c; 0 when a flip, the GDI
 // surface query or the flip budget fails.
-int PCVideoCard::SetGDISurfaceVisible(int enable) {
+int PCVideoCard::SetGDISurfaceVisible(int enable)
+{
     if (enable) {
         DirectDrawSurface* gdi = 0;
         directDraw->GetGDISurface(&gdi);

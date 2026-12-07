@@ -2,13 +2,15 @@
 
 #include "PCInputDevice.h"
 
-PCInputDevice::PCInputDevice(int id) : InputDevice(id) {
+PCInputDevice::PCInputDevice(int id) : InputDevice(id)
+{
     device = 0;
     memset(&deviceInfo, 0, sizeof(deviceInfo));
 }
 
 // Method 8, then a release of the device.
-PCInputDevice::~PCInputDevice() {
+PCInputDevice::~PCInputDevice()
+{
     if (device) {
         device->Unacquire();
         if (device) {
@@ -18,7 +20,8 @@ PCInputDevice::~PCInputDevice() {
     }
 }
 
-int PCInputDevice::SetAcquired(int acquire) {
+int PCInputDevice::SetAcquired(int acquire)
+{
     if (device) {
         if (acquire) {
             if (device->Acquire() >= 0)
@@ -32,7 +35,8 @@ int PCInputDevice::SetAcquired(int acquire) {
 }
 
 int PCInputDevice::SetDwordProperty(int property, unsigned long object, unsigned long how,
-    unsigned long data) {
+    unsigned long data)
+{
     if (!device)
         return 0;
     DIPropDword value;

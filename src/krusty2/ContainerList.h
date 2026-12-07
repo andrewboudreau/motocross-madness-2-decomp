@@ -16,7 +16,8 @@
 template <class T>
 class ContainerList {
 public:
-    ContainerList() {
+    ContainerList()
+    {
         m_data = 0;
         m_count = 0;
         m_growBy = 0;
@@ -24,12 +25,14 @@ public:
         m_allocated = 0;
     }
 
-    ~ContainerList() {
+    ~ContainerList()
+    {
         delete m_data;
     }
 
     // Whether the storage was allocated.
-    int Init(int capacity, int growBy) {
+    int Init(int capacity, int growBy)
+    {
         m_data = new(__FILE__, 59) T[capacity];
         m_growBy = growBy;
         m_capacity = capacity;
@@ -37,7 +40,8 @@ public:
         return m_data != 0;
     }
 
-    int Reserve(int capacity) {
+    int Reserve(int capacity)
+    {
         if (capacity <= m_capacity)
             return 0;
         T* data = new(__FILE__, 71) T[capacity];
@@ -52,13 +56,15 @@ public:
     }
 
     // Zeroes the elements and empties the list.
-    void Clear() {
+    void Clear()
+    {
         memset(m_data, 0, m_count * sizeof(T));
         m_count = 0;
     }
 
     // Whether `item` is in the list.
-    int Contains(T item) {
+    int Contains(T item)
+    {
         for (int i = 0; i < m_count; i++) {
             if (m_data[i] == item)
                 return 1;
@@ -67,14 +73,16 @@ public:
     }
 
     // Element `index`, or 0 when out of range.
-    T Get(int index) {
+    T Get(int index)
+    {
         if (m_count > 0 && m_data && index < m_count)
             return m_data[index];
         return 0;
     }
 
     // Appends, growing by m_growBy when full.
-    int Add(T item) {
+    int Add(T item)
+    {
         if (m_count >= m_capacity && !Reserve(m_growBy + m_count))
             return 0;
         m_data[m_count] = item;
@@ -83,7 +91,8 @@ public:
     }
 
     // Removes the first `item`, moving the last element into its place.
-    int Remove(T item) {
+    int Remove(T item)
+    {
         if (m_count > 0) {
             for (int i = 0; i < m_count; i++) {
                 if (m_data[i] == item) {
@@ -97,7 +106,8 @@ public:
     }
 
     // Removes the first `item`, keeping the order of the rest.
-    void RemoveOrdered(T item) {
+    void RemoveOrdered(T item)
+    {
         if (m_count > 0) {
             for (int i = 0; i < m_count; i++) {
                 if (m_data[i] == item) {
@@ -110,7 +120,8 @@ public:
     }
 
     // Inserts `item` before element `index`, growing when full.
-    int Insert(T item, int index) {
+    int Insert(T item, int index)
+    {
         if (m_count >= m_capacity && !Reserve(m_growBy + m_count))
             return 0;
         if (index != m_count)

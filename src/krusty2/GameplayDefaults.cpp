@@ -4,11 +4,14 @@
 #include "GearRatios.h"
 #include "RaceSound.h"
 
-MovingPart::~MovingPart() {
+MovingPart::~MovingPart()
+{
 }
 
-EngineGearbox::~EngineGearbox() {
+EngineGearbox::~EngineGearbox()
+{
 }
 
-void RaceSound::NotifyContactImpulse(void*, float, int) {
+void RaceSound::NotifyContactImpulse(void*, float, int)
+{
 }

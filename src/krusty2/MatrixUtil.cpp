@@ -23,7 +23,8 @@ float FastInvSqrt(float x);
 // loads in 0x004a10e0 and 0x004a11e0, and 0x004a11e0's offset dot loads
 // `normal` first only with the inner squares parenthesised
 // (docs/VC6_OPERAND_ORDER.md section 3).
-inline void NormalizeVector(Vector3* v) {
+inline void NormalizeVector(Vector3* v)
+{
     float lengthSquared = v->z * v->z + ((v->x * v->x) + (v->y * v->y));
     if (lengthSquared == 0.0f) {
         *v = kVec3Zero;
@@ -38,16 +39,19 @@ inline void NormalizeVector(Vector3* v) {
 // Dot product through the d3dvec.inl index accessor, summed as
 // z + (x + y). Both the accessor and the association are needed for
 // 0x004a1300's fld/fmul operand order (0x004a10e0 writes its dot inline).
-inline float DotProduct(const Vector3& a, const Vector3& b) {
+inline float DotProduct(const Vector3& a, const Vector3& b)
+{
     return a[2] * b[2] + (a[0] * b[0] + a[1] * b[1]);
 }
 
-inline Vector3 operator-(const Vector3& a, const Vector3& b) {
+inline Vector3 operator-(const Vector3& a, const Vector3& b)
+{
     return Vector3(a.x - b.x, a.y - b.y, a.z - b.z);
 }
 
 // out = normalize(v - 2 (v . n) n).
-void ReflectAndNormalize(const Vector3* v, const Vector3* n, Vector3* out) {
+void ReflectAndNormalize(const Vector3* v, const Vector3* n, Vector3* out)
+{
     float d = v->z * n->z + (v->x * n->x + v->y * n->y);
     Vector3 twice(n->x + n->x, n->y + n->y, n->z + n->z);
     Vector3 s = twice * d;
@@ -61,7 +65,8 @@ void ReflectAndNormalize(const Vector3* v, const Vector3* n, Vector3* out) {
 // products carry the parentheses is a tie-break: every form with four
 // parenthesised products matches, three or five do not (probe of all 64
 // forms; docs/VC6_OPERAND_ORDER.md section 3).
-void TriangleNormal(const Vector3* a, const Vector3* b, const Vector3* c, Vector3* normal, float* offset) {
+void TriangleNormal(const Vector3* a, const Vector3* b, const Vector3* c, Vector3* normal, float* offset)
+{
     Vector3 e2 = *c - *a;
     Vector3 e1 = *b - *a;
     *normal = Vector3((e1.y * e2.z) - e1.z * e2.y, (e1.z * e2.x) - e1.x * e2.z, (e1.x * e2.y) - (e1.y * e2.x));
@@ -74,7 +79,8 @@ void TriangleNormal(const Vector3* a, const Vector3* b, const Vector3* c, Vector
 // The triangle's plane (normal, offset) from TriangleNormal, then
 // from + (to - from) * t with t = -(normal . from + offset) / (normal . direction).
 void LinePlaneIntersection(const Vector3* from, const Vector3* to, const Vector3* a, const Vector3* b,
-                           const Vector3* c, Vector3* out) {
+                           const Vector3* c, Vector3* out)
+{
     Vector3 normal;
     float offset;
     TriangleNormal(a, b, c, &normal, &offset);
@@ -84,7 +90,8 @@ void LinePlaneIntersection(const Vector3* from, const Vector3* to, const Vector3
     *out = Vector3(step.x + from->x, step.y + from->y, step.z + from->z);
 }
 
-Matrix4 ZeroMatrix() {
+Matrix4 ZeroMatrix()
+{
     Matrix4 result;
     for (int row = 0; row < 4; row++) {
         for (int column = 0; column < 4; column++)
@@ -93,7 +100,8 @@ Matrix4 ZeroMatrix() {
     return result;
 }
 
-Matrix4 IdentityMatrix() {
+Matrix4 IdentityMatrix()
+{
     Matrix4 result;
     for (int row = 0; row < 4; row++) {
         for (int column = 0; column < 4; column++)
@@ -104,7 +112,8 @@ Matrix4 IdentityMatrix() {
 
 // cot(fov / 2) on the diagonal (row 1 scaled by aspect),
 // Q = 1 / (1 - near / far) in [2][2], -Q * near in [3][2] and 1 in [2][3].
-Matrix4 ProjectionMatrix(float nearPlane, float farPlane, float fov, float aspect) {
+Matrix4 ProjectionMatrix(float nearPlane, float farPlane, float fov, float aspect)
+{
     float c = (float)cos(fov * 0.5);
     float s = (float)sin(fov * 0.5);
     float cotangent = c / s;
@@ -126,7 +135,8 @@ Vec3* Vec3ScaleCall(Vec3* out, const Vec3* v, float scale);
 
 // v scaled to unit length (unchanged when it already is) through the
 // out-of-line dot product and scale.
-static inline Vector3 NormalizeCall(const Vector3& v) {
+static inline Vector3 NormalizeCall(const Vector3& v)
+{
     float squared = Vec3DotCall(reinterpret_cast<const Vec3*>(&v), reinterpret_cast<const Vec3*>(&v));
     if (squared == 1.0f)
         return v;
@@ -140,7 +150,8 @@ static inline Vector3 NormalizeCall(const Vector3& v) {
 // row-3 dots load y before x only with the y product parenthesised, and
 // the index-accessor DotProduct in that form breaks 0x004a1300
 // (docs/VC6_OPERAND_ORDER.md section 3).
-static inline float DotMembers(const Vector3& a, const Vector3& b) {
+static inline float DotMembers(const Vector3& a, const Vector3& b)
+{
     return a.z * b.z + (a.x * b.x + (a.y * b.y));
 }
 
@@ -150,7 +161,8 @@ static inline float DotMembers(const Vector3& a, const Vector3& b) {
 // stored member by member with both products of each component
 // parenthesised, which places retail's integer column copies between the
 // x87 instructions.
-Matrix4 ViewMatrix(Vector3 from, Vector3 direction, Vector3 up, float roll) {
+Matrix4 ViewMatrix(Vector3 from, Vector3 direction, Vector3 up, float roll)
+{
     Matrix4 view = IdentityMatrix();
     up = NormalizeCall(up);
     direction = NormalizeCall(direction);
@@ -175,7 +187,8 @@ Matrix4 ViewMatrix(Vector3 from, Vector3 direction, Vector3 up, float roll) {
     return view;
 }
 
-Matrix4 RotateZMatrix(float radians) {
+Matrix4 RotateZMatrix(float radians)
+{
     float cosine = (float)cos(radians);
     float sine = (float)sin(radians);
     Matrix4 result = IdentityMatrix();
@@ -187,7 +200,8 @@ Matrix4 RotateZMatrix(float radians) {
 }
 
 // result(i, j) = sum over k of a(k, j) * b(i, k), i.e. b * a.
-Matrix4 MatrixMult(Matrix4 a, Matrix4 b) {
+Matrix4 MatrixMult(Matrix4 a, Matrix4 b)
+{
     Matrix4 result = ZeroMatrix();
     for (int i = 0; i < 4; i++) {
         for (int j = 0; j < 4; j++) {
@@ -203,7 +217,8 @@ Matrix4 MatrixMult(Matrix4 a, Matrix4 b) {
 // repeated from the determinant and shared by the compiler). Named cofactor
 // locals keep c11 in a register and swap the determinant's fld/fmul; the
 // fourth row and column of the result are left unset.
-Matrix4 MatrixInverse(Matrix4 m) {
+Matrix4 MatrixInverse(Matrix4 m)
+{
     Matrix4 result;
     float determinant = m.m[0][0] * (m.m[1][1] * m.m[2][2] - m.m[2][1] * m.m[1][2])
                         - m.m[0][1] * (m.m[2][2] * m.m[1][0] - m.m[1][2] * m.m[2][0])

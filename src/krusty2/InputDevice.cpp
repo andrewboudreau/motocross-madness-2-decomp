@@ -1,6 +1,7 @@
 #include "InputDevice.h"
 
-InputDevice::InputDevice(int id) {
+InputDevice::InputDevice(int id)
+{
     hasXAxis = 0;
     hasYAxis = 0;
     hasZAxis = 0;
@@ -15,6 +16,7 @@ InputDevice::InputDevice(int id) {
 
 InputDevice::~InputDevice() {}
 
-int InputDevice::IsDeviceSubtype(int value) {
+int InputDevice::IsDeviceSubtype(int value)
+{
     return deviceSubtype == value;
 }

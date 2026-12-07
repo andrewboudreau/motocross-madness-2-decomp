@@ -12,7 +12,8 @@
 
 // Halves 24-bit pixels, averaging each 2x2 block.
 int Halve24(void* destination, void* source, int width, int height, int destinationStride,
-                          int sourceStride) {
+                          int sourceStride)
+{
     RgbPixel* sourceRow = (RgbPixel*)source;
     RgbPixel* row = (RgbPixel*)destination;
     for (int y = 0; y < height; y++) {
@@ -36,7 +37,8 @@ int Halve24(void* destination, void* source, int width, int height, int destinat
 // alpha is set; alpha is the block's sum / 4. (The fourth pixel adds the
 // third one's alpha, as in retail.)
 int Halve8888(void* destination, void* source, int width, int height, int destinationStride,
-                          int sourceStride) {
+                          int sourceStride)
+{
     RgbaPixel* sourceRow = (RgbaPixel*)source;
     RgbaPixel* row = (RgbaPixel*)destination;
     for (int y = 0; y < height; y++) {
@@ -122,7 +124,8 @@ int Halve8888(void* destination, void* source, int width, int height, int destin
 // spreads the nibbles to 0x0f0f0f0f and sums them together; as in retail, that
 // path counts pixels with `height` and never advances the source in a row.
 int Halve4444(void* destination, void* source, int width, int height, int destinationStride,
-                          int sourceStride, int value) {
+                          int sourceStride, int value)
+{
     if (value & 1) {
         unsigned short* sourceRow = (unsigned short*)source;
         unsigned short* row = (unsigned short*)destination;
@@ -172,7 +175,8 @@ int Halve4444(void* destination, void* source, int width, int height, int destin
 // Halves 1555 pixels; colour averages the opaque pixels of
 // each 2x2 block, which stays opaque when at least two of them are.
 int Halve1555(void* destination, void* source, int width, int height, int destinationStride,
-                          int sourceStride) {
+                          int sourceStride)
+{
     unsigned short* sourceRow = (unsigned short*)source;
     unsigned short* row = (unsigned short*)destination;
     for (int y = 0; y < height; y++) {
@@ -537,7 +541,8 @@ int Halve565(void* destination, void* source, int width, int height, int destina
 // palette holds magenta (255, 0, 255) that index is the key: key pixels are
 // left out of the average and a block with fewer than two others stays the key.
 int Halve8(void* destination, void* source, int width, int height, int destinationStride,
-                          int sourceStride, ColorMapper* palette) {
+                          int sourceStride, ColorMapper* palette)
+{
     unsigned char* sourceRow = (unsigned char*)source;
     unsigned char* row = (unsigned char*)destination;
     if (palette) {
@@ -776,7 +781,8 @@ int DitherConvert(void* source, int format, int width, int height, int sourceStr
 
 // Spreads 24-bit pixels into 16.16 channel triples (the
 // ditherer's row reader).
-void ReadRow24(RgbPixel* source, int* channels, int count) {
+void ReadRow24(RgbPixel* source, int* channels, int count)
+{
     do {
         channels[0] = source->red << 16;
         channels[1] = source->green << 16;
@@ -787,7 +793,8 @@ void ReadRow24(RgbPixel* source, int* channels, int count) {
 }
 
 // The 565 row reader.
-void ReadRow565(unsigned short* source, int* channels, int count) {
+void ReadRow565(unsigned short* source, int* channels, int count)
+{
     do {
         channels[0] = (*source & 0xf800) << 8;
         channels[1] = (*source & 0x7e0) << 13;
@@ -798,7 +805,8 @@ void ReadRow565(unsigned short* source, int* channels, int count) {
 }
 
 // The 555 row reader.
-void ReadRow555(unsigned short* source, int* channels, int count) {
+void ReadRow555(unsigned short* source, int* channels, int count)
+{
     do {
         channels[0] = (*source & 0x7c00) << 9;
         channels[1] = (*source & 0x3e0) << 14;
@@ -810,7 +818,8 @@ void ReadRow555(unsigned short* source, int* channels, int count) {
 
 // Converts 565 to 24-bit.
 int Convert565To24(void* destination, void* source, int width, int height, int destinationStride,
-                          int sourceStride) {
+                          int sourceStride)
+{
     unsigned short* sourceRow = (unsigned short*)source;
     RgbPixel* row = (RgbPixel*)destination;
     for (int y = 0; y < height; y++) {
@@ -831,7 +840,8 @@ int Convert565To24(void* destination, void* source, int width, int height, int d
 // height `destination` (0: a plain copy). Intermediate levels go through a
 // buffer of the first level's size.
 int Downsample24(void* destination, void* source, int width, int height, int destinationStride,
-                          int sourceStride, int levels) {
+                          int sourceStride, int levels)
+{
     if (levels == 0) {
         for (int y = 0; y < height; y++)
             memcpy((RgbPixel*)destination + y * destinationStride, (RgbPixel*)source + y * sourceStride,
@@ -859,7 +869,8 @@ int Downsample24(void* destination, void* source, int width, int height, int des
 // Shrinks 8888 `source` by `levels` halvings (0: a plain
 // copy), like 0x004cfaf0.
 int Downsample8888(void* destination, void* source, int width, int height, int destinationStride,
-                          int sourceStride, int levels) {
+                          int sourceStride, int levels)
+{
     if (levels == 0) {
         for (int y = 0; y < height; y++)
             memcpy((RgbaPixel*)destination + y * destinationStride, (RgbaPixel*)source + y * sourceStride,
@@ -889,7 +900,8 @@ int Downsample8888(void* destination, void* source, int width, int height, int d
 // Converts 24-bit to 8888; the 0xRRGGBB `key` becomes
 // transparent. Rows are addressed from the row index.
 void Convert24To8888(void* destination, void* source, int width, int height, int destinationStride,
-                           int sourceStride, unsigned int key) {
+                           int sourceStride, unsigned int key)
+{
     int keyColor[3];
     keyColor[0] = (key >> 16) & 0xff;
     keyColor[1] = (key >> 8) & 0xff;
@@ -914,7 +926,8 @@ void Convert24To8888(void* destination, void* source, int width, int height, int
 // Converts 24-bit to 8888 (0x004cfda0, keyed) at `levels`
 // times the size, then halves it down through 0x004cdf10.
 int Downsample24To8888(void* destination, void* source, int width, int height, int destinationStride,
-                          int sourceStride, int levels, unsigned int key) {
+                          int sourceStride, int levels, unsigned int key)
+{
     if (levels == 0) {
         Convert24To8888(destination, source, width, height, destinationStride, sourceStride, key);
         return 1;
@@ -950,7 +963,8 @@ int Downsample24To8888(void* destination, void* source, int width, int height, i
 
 // Shrinks 4444 `source` by `levels` halvings through 0x004ce190.
 int Downsample4444(void* destination, void* source, int width, int height, int destinationStride,
-                          int sourceStride, int levels) {
+                          int sourceStride, int levels)
+{
     if (levels == 0) {
         for (int y = 0; y < height; y++)
             memcpy((unsigned short*)destination + y * destinationStride, (unsigned short*)source + y * sourceStride,
@@ -977,7 +991,8 @@ int Downsample4444(void* destination, void* source, int width, int height, int d
 
 // Shrinks 1555 `source` by `levels` halvings through 0x004ce420.
 int Downsample1555(void* destination, void* source, int width, int height, int destinationStride,
-                          int sourceStride, int levels) {
+                          int sourceStride, int levels)
+{
     if (levels == 0) {
         for (int y = 0; y < height; y++)
             memcpy((unsigned short*)destination + y * destinationStride, (unsigned short*)source + y * sourceStride,
@@ -1005,7 +1020,8 @@ int Downsample1555(void* destination, void* source, int width, int height, int d
 // Shrinks 565 `source` by `levels` halvings through 0x004cea10
 // (magenta 0xf81f is the key).
 int Downsample565(void* destination, void* source, int width, int height, int destinationStride,
-                          int sourceStride, int levels, int filter) {
+                          int sourceStride, int levels, int filter)
+{
     if (levels == 0) {
         for (int y = 0; y < height; y++)
             memcpy((unsigned short*)destination + y * destinationStride, (unsigned short*)source + y * sourceStride,
@@ -1033,7 +1049,8 @@ int Downsample565(void* destination, void* source, int width, int height, int de
 // Shrinks 555 `source` by `levels` halvings through 0x004ce5f0
 // (magenta 0x7c1f is the key).
 int Downsample555(void* destination, void* source, int width, int height, int destinationStride,
-                          int sourceStride, int levels, int filter) {
+                          int sourceStride, int levels, int filter)
+{
     if (levels == 0) {
         for (int y = 0; y < height; y++)
             memcpy((unsigned short*)destination + y * destinationStride, (unsigned short*)source + y * sourceStride,
@@ -1061,7 +1078,8 @@ int Downsample555(void* destination, void* source, int width, int height, int de
 // Shrinks palette-index `source` by `levels` halvings through
 // 0x004cee30.
 int Downsample8(void* destination, void* source, int width, int height, int destinationStride,
-                          int sourceStride, int levels, ColorMapper* palette) {
+                          int sourceStride, int levels, ColorMapper* palette)
+{
     if (levels == 0) {
         for (int y = 0; y < height; y++)
             memcpy((unsigned char*)destination + y * destinationStride, (unsigned char*)source + y * sourceStride,
@@ -1088,7 +1106,8 @@ int Downsample8(void* destination, void* source, int width, int height, int dest
 
 // Converts 565 to 8888; the key colour becomes opaque magenta.
 int Convert565To8888(void* destination, void* source, int width, int height, int destinationStride,
-                          int sourceStride, unsigned int key) {
+                          int sourceStride, unsigned int key)
+{
     unsigned short* sourceRow = (unsigned short*)source;
     RgbaPixel* row = (RgbaPixel*)destination;
     unsigned short transparent = Pack565(key);
@@ -1116,7 +1135,8 @@ int Convert565To8888(void* destination, void* source, int width, int height, int
 
 // Converts 1555 to 8888.
 int Convert1555To8888(void* destination, void* source, int width, int height, int destinationStride,
-                          int sourceStride) {
+                          int sourceStride)
+{
     unsigned short* sourceRow = (unsigned short*)source;
     RgbaPixel* row = (RgbaPixel*)destination;
     for (int y = 0; y < height; y++) {
@@ -1139,7 +1159,8 @@ int Convert1555To8888(void* destination, void* source, int width, int height, in
 
 // Converts 4444 to 8888.
 int Convert4444To8888(void* destination, void* source, int width, int height, int destinationStride,
-                          int sourceStride) {
+                          int sourceStride)
+{
     unsigned short* sourceRow = (unsigned short*)source;
     RgbaPixel* row = (RgbaPixel*)destination;
     for (int y = 0; y < height; y++) {
@@ -1159,7 +1180,8 @@ int Convert4444To8888(void* destination, void* source, int width, int height, in
 
 // Converts 24-bit to 565, through the ditherer when asked.
 int Convert24To565(void* destination, void* source, int width, int height, int destinationStride,
-                          int sourceStride, int dither) {
+                          int sourceStride, int dither)
+{
     if (dither) {
         DitherConvert(source, 888, width, height, sourceStride, destinationStride, 0, destination,
                               0, 0, 0);
@@ -1180,7 +1202,8 @@ int Convert24To565(void* destination, void* source, int width, int height, int d
 
 // Converts 24-bit to 555, through the ditherer when asked.
 int Convert24To555(void* destination, void* source, int width, int height, int destinationStride,
-                          int sourceStride, int dither) {
+                          int sourceStride, int dither)
+{
     if (dither) {
         DitherConvert(source, 888, width, height, sourceStride, destinationStride, 0, 0,
                               destination, 0, 0);
@@ -1201,7 +1224,8 @@ int Convert24To555(void* destination, void* source, int width, int height, int d
 
 // Converts 24-bit to palette indices through the 555 table.
 int Convert24To8(void* destination, void* source, int width, int height, int destinationStride,
-                          int sourceStride, int dither, ColorMapper* palette) {
+                          int sourceStride, int dither, ColorMapper* palette)
+{
     if (dither && palette) {
         DitherConvert(source, 888, width, height, sourceStride, destinationStride, 0, 0, 0,
                               destination, palette);
@@ -1223,7 +1247,8 @@ int Convert24To8(void* destination, void* source, int width, int height, int des
 
 // Converts 565 to palette indices through the 565 table.
 int Convert565To8(void* destination, void* source, int width, int height, int destinationStride,
-                          int sourceStride, int dither, ColorMapper* palette) {
+                          int sourceStride, int dither, ColorMapper* palette)
+{
     if (dither && palette) {
         DitherConvert(source, 565, width, height, sourceStride, destinationStride, 0, 0, 0,
                               destination, palette);
@@ -1247,7 +1272,8 @@ int Convert565To8(void* destination, void* source, int width, int height, int de
 // the assembly 0x004d0d40 for unpadded rows of a multiple of eight pixels,
 // otherwise through the 555 table.
 int Convert555To8(void* destination, void* source, int width, int height, int destinationStride,
-                          int sourceStride, int dither, ColorMapper* palette) {
+                          int sourceStride, int dither, ColorMapper* palette)
+{
     if (dither && palette) {
         DitherConvert(source, 555, width, height, sourceStride, destinationStride, 0, 0, 0,
                               destination, palette);
@@ -1363,7 +1389,8 @@ void Convert555To8Fast(void* source, void* destination, int destinationStride, i
 
 // Converts 555 to 8888; the key colour becomes opaque magenta.
 int Convert555To8888(void* destination, void* source, int width, int height, int destinationStride,
-                          int sourceStride, unsigned int key) {
+                          int sourceStride, unsigned int key)
+{
     unsigned short* sourceRow = (unsigned short*)source;
     RgbaPixel* row = (RgbaPixel*)destination;
     unsigned short transparent = Pack555(key);
@@ -1390,7 +1417,8 @@ int Convert555To8888(void* destination, void* source, int width, int height, int
 
 // Converts 555 to 24-bit; 555 magenta stays exactly magenta.
 int Convert555To24(void* destination, void* source, int width, int height, int destinationStride,
-                          int sourceStride) {
+                          int sourceStride)
+{
     unsigned short* sourceRow = (unsigned short*)source;
     RgbPixel* row = (RgbPixel*)destination;
     for (int y = 0; y < height; y++) {
@@ -1415,7 +1443,8 @@ int Convert555To24(void* destination, void* source, int width, int height, int d
 
 // Converts 555 to 565.
 int Convert555To565(void* destination, void* source, int width, int height, int destinationStride,
-                          int sourceStride) {
+                          int sourceStride)
+{
     unsigned short* sourceRow = (unsigned short*)source;
     unsigned short* row = (unsigned short*)destination;
     for (int y = 0; y < height; y++) {
@@ -1432,7 +1461,8 @@ int Convert555To565(void* destination, void* source, int width, int height, int 
 
 // Converts 565 pixels to 555.
 int Convert565To555(void* destination, void* source, int width, int height, int destinationStride,
-                          int sourceStride) {
+                          int sourceStride)
+{
     unsigned short* sourceRow = (unsigned short*)source;
     unsigned short* row = (unsigned short*)destination;
     for (int y = 0; y < height; y++) {
@@ -1448,7 +1478,8 @@ int Convert565To555(void* destination, void* source, int width, int height, int 
 
 // Converts palette indices to 24-bit RGB.
 int Convert8To24(void* destination, void* source, int width, int height, int destinationStride,
-                          int sourceStride, ColorMapper* palette) {
+                          int sourceStride, ColorMapper* palette)
+{
     unsigned char* sourceRow = (unsigned char*)source;
     RgbPixel* row = (RgbPixel*)destination;
     for (int y = 0; y < height; y++) {
@@ -1467,7 +1498,8 @@ int Convert8To24(void* destination, void* source, int width, int height, int des
 
 // Converts palette indices to 565 through entries565 (+0x510).
 int Convert8To565(void* destination, void* source, int width, int height, int destinationStride,
-                          int sourceStride, ColorMapper* palette) {
+                          int sourceStride, ColorMapper* palette)
+{
     unsigned char* sourceRow = (unsigned char*)source;
     unsigned short* row = (unsigned short*)destination;
     for (int y = 0; y < height; y++) {
@@ -1483,7 +1515,8 @@ int Convert8To565(void* destination, void* source, int width, int height, int de
 
 // Converts palette indices to 555 through entries555 (+0x310).
 int Convert8To555(void* destination, void* source, int width, int height, int destinationStride,
-                          int sourceStride, ColorMapper* palette) {
+                          int sourceStride, ColorMapper* palette)
+{
     unsigned char* sourceRow = (unsigned char*)source;
     unsigned short* row = (unsigned short*)destination;
     for (int y = 0; y < height; y++) {
@@ -1499,7 +1532,8 @@ int Convert8To555(void* destination, void* source, int width, int height, int de
 
 // Converts 8888 to 4444.
 int Convert8888To4444(void* destination, void* source, int width, int height, int destinationStride,
-                          int sourceStride) {
+                          int sourceStride)
+{
     RgbaPixel* sourceRow = (RgbaPixel*)source;
     unsigned short* row = (unsigned short*)destination;
     for (int y = 0; y < height; y++) {
@@ -1516,7 +1550,8 @@ int Convert8888To4444(void* destination, void* source, int width, int height, in
 
 // Converts 8888 to 1555, opaque where alpha reaches the threshold.
 int Convert8888To1555(void* destination, void* source, int width, int height, int destinationStride,
-                          int sourceStride, int alphaThreshold) {
+                          int sourceStride, int alphaThreshold)
+{
     RgbaPixel* sourceRow = (RgbaPixel*)source;
     unsigned short* row = (unsigned short*)destination;
     for (int y = 0; y < height; y++) {
@@ -1536,7 +1571,8 @@ int Convert8888To1555(void* destination, void* source, int width, int height, in
 
 // Converts 24-bit to 1555; the key colour becomes transparent 0.
 int Convert24To1555(void* destination, void* source, int width, int height, int destinationStride,
-                          int sourceStride, int key) {
+                          int sourceStride, int key)
+{
     RgbPixel* sourceRow = (RgbPixel*)source;
     unsigned short* row = (unsigned short*)destination;
     unsigned char keyRed = key >> 16;
@@ -1558,7 +1594,8 @@ int Convert24To1555(void* destination, void* source, int width, int height, int 
 
 // Converts 4444 to 555; pixels below the alpha threshold become `color`.
 int Convert4444To555(void* destination, void* source, int width, int height, int destinationStride,
-                          int sourceStride, int alphaThreshold, unsigned int color) {
+                          int sourceStride, int alphaThreshold, unsigned int color)
+{
     alphaThreshold = (alphaThreshold >> 4) << 12;
     unsigned short background = Pack555(color);
     unsigned short* sourceRow = (unsigned short*)source;
@@ -1580,7 +1617,8 @@ int Convert4444To555(void* destination, void* source, int width, int height, int
 
 // Converts 4444 to 1555; pixels below the alpha threshold become 0.
 int Convert4444To1555(void* destination, void* source, int width, int height, int destinationStride,
-                          int sourceStride, int alphaThreshold) {
+                          int sourceStride, int alphaThreshold)
+{
     alphaThreshold = (alphaThreshold >> 4) << 12;
     unsigned short* sourceRow = (unsigned short*)source;
     unsigned short* row = (unsigned short*)destination;
@@ -1601,7 +1639,8 @@ int Convert4444To1555(void* destination, void* source, int width, int height, in
 
 // Converts 4444 to 565; pixels below the alpha threshold become `color`.
 int Convert4444To565(void* destination, void* source, int width, int height, int destinationStride,
-                          int sourceStride, int alphaThreshold, unsigned int color) {
+                          int sourceStride, int alphaThreshold, unsigned int color)
+{
     alphaThreshold = (alphaThreshold >> 4) << 12;
     unsigned short background = Pack565(color);
     unsigned short* sourceRow = (unsigned short*)source;
@@ -1623,7 +1662,8 @@ int Convert4444To565(void* destination, void* source, int width, int height, int
 
 // Converts 555 to 1555, transparent where the pixel is the key.
 int Convert555To1555(void* destination, void* source, int width, int height, int destinationStride,
-                          int sourceStride, unsigned int key) {
+                          int sourceStride, unsigned int key)
+{
     unsigned short transparent = Pack555(key);
     unsigned short* sourceRow = (unsigned short*)source;
     unsigned short* row = (unsigned short*)destination;
@@ -1646,7 +1686,8 @@ int Convert555To1555(void* destination, void* source, int width, int height, int
 // Converts 1555 to 555: transparent pixels become the key (opaque ones only lose
 // the alpha bit of what is already in `destination`, as in retail).
 int Convert1555To555(void* destination, void* source, int width, int height, int destinationStride,
-                          int sourceStride, unsigned int key) {
+                          int sourceStride, unsigned int key)
+{
     unsigned short transparent = Pack555(key);
     unsigned short* sourceRow = (unsigned short*)source;
     unsigned short* row = (unsigned short*)destination;
@@ -1667,7 +1708,8 @@ int Convert1555To555(void* destination, void* source, int width, int height, int
 
 // Converts 565 to 1555, transparent where the pixel is the key.
 int Convert565To1555(void* destination, void* source, int width, int height, int destinationStride,
-                          int sourceStride, unsigned int key) {
+                          int sourceStride, unsigned int key)
+{
     unsigned short transparent = Pack565(key);
     unsigned short* sourceRow = (unsigned short*)source;
     unsigned short* row = (unsigned short*)destination;
@@ -1688,7 +1730,8 @@ int Convert565To1555(void* destination, void* source, int width, int height, int
 
 // Converts 1555 to 565; transparent pixels become the key.
 int Convert1555To565(void* destination, void* source, int width, int height, int destinationStride,
-                          int sourceStride, unsigned int key) {
+                          int sourceStride, unsigned int key)
+{
     unsigned short transparent = Pack565(key);
     unsigned short* sourceRow = (unsigned short*)source;
     unsigned short* row = (unsigned short*)destination;
@@ -1709,7 +1752,8 @@ int Convert1555To565(void* destination, void* source, int width, int height, int
 
 // Replaces 32-bit `from` pixels with `to`; pixels already equal
 // to `to` get their blue byte nudged (255 down, otherwise up) first.
-int ReplaceColor32(void* bits, RgbaPixel from, RgbaPixel to, int width, int height, int stride) {
+int ReplaceColor32(void* bits, RgbaPixel from, RgbaPixel to, int width, int height, int stride)
+{
     RgbaPixel* row = (RgbaPixel*)bits;
     for (int y = 0; y < height; y++) {
         RgbaPixel* pixel = row;
@@ -1735,7 +1779,8 @@ int ReplaceColor32(void* bits, RgbaPixel from, RgbaPixel to, int width, int heig
 }
 
 // The 24-bit replacer.
-int ReplaceColor24(void* bits, RgbPixel from, RgbPixel to, int width, int height, int stride) {
+int ReplaceColor24(void* bits, RgbPixel from, RgbPixel to, int width, int height, int stride)
+{
     RgbPixel* row = (RgbPixel*)bits;
     for (int y = 0; y < height; y++) {
         RgbPixel* pixel = row;
@@ -1759,7 +1804,8 @@ int ReplaceColor24(void* bits, RgbPixel from, RgbPixel to, int width, int height
 
 // The 16-bit replacer; a pixel equal to `to` moves one step
 // (down when its low five bits are all set, otherwise up).
-int ReplaceColor16(void* bits, unsigned short from, unsigned short to, int width, int height, int stride) {
+int ReplaceColor16(void* bits, unsigned short from, unsigned short to, int width, int height, int stride)
+{
     unsigned short* row = (unsigned short*)bits;
     for (int y = 0; y < height; y++) {
         unsigned short* pixel = row;
@@ -1779,7 +1825,8 @@ int ReplaceColor16(void* bits, unsigned short from, unsigned short to, int width
 }
 
 // The 8-bit (palette index) replacer.
-int ReplaceColor8(void* bits, unsigned char from, unsigned char to, int width, int height, int stride) {
+int ReplaceColor8(void* bits, unsigned char from, unsigned char to, int width, int height, int stride)
+{
     unsigned char* row = (unsigned char*)bits;
     for (int y = 0; y < height; y++) {
         unsigned char* pixel = row;
@@ -1794,7 +1841,8 @@ int ReplaceColor8(void* bits, unsigned char from, unsigned char to, int width, i
 
 // Hands the downsampling to the helper for `format`.
 int Downsample(void* destination, void* source, int width, int height, int destinationStride,
-                          int sourceStride, int levels, int format, ColorMapper* palette, int filter) {
+                          int sourceStride, int levels, int format, ColorMapper* palette, int filter)
+{
     switch (format) {
     case 8:
         return Downsample8(destination, source, width, height, destinationStride, sourceStride, levels,
@@ -1822,7 +1870,8 @@ int Downsample(void* destination, void* source, int width, int height, int desti
 // go through the downsamplers with no halving. 0 for unsupported pairs.
 int ConvertPixels(void* destination, void* source, int width, int height, int destinationStride,
                            int sourceStride, int format, int sourceFormat, int dither,
-                           ColorMapper* palette, int alphaThreshold, unsigned int key) {
+                           ColorMapper* palette, int alphaThreshold, unsigned int key)
+{
     switch (sourceFormat) {
     case 565:
         switch (format) {
@@ -1945,7 +1994,8 @@ int ConvertPixels(void* destination, void* source, int width, int height, int de
 // into the palette case's, which is retail's layout; a shared return after
 // the switch lands after the 24-bit loop instead.
 int AverageColor(void* bits, int width, int height, int stride, int format,
-                          ColorMapper* palette) {
+                          ColorMapper* palette)
+{
     unsigned int alpha = 0;
     unsigned int red = 0;
     unsigned int green = 0;

@@ -2,7 +2,8 @@
 
 #include "DebugAlloc.h"
 
-BlockAllocator::BlockAllocator(unsigned int elementSize, unsigned int blockSize) {
+BlockAllocator::BlockAllocator(unsigned int elementSize, unsigned int blockSize)
+{
     elementsPerBlock = (blockSize - 4) / elementSize;
     firstBlock = 0;
     lastBlock = 0;
@@ -14,11 +15,13 @@ BlockAllocator::BlockAllocator(unsigned int elementSize, unsigned int blockSize)
     nextElementIndex = elementsPerBlock;
 }
 
-BlockAllocator::~BlockAllocator() {
+BlockAllocator::~BlockAllocator()
+{
     Clear();
 }
 
-void* BlockAllocator::Alloc() {
+void* BlockAllocator::Alloc()
+{
     void* result;
 
     // Prefer untouched space in the current block, then an individually freed
@@ -51,7 +54,8 @@ void* BlockAllocator::Alloc() {
     return result;
 }
 
-void BlockAllocator::Free(void* p) {
+void BlockAllocator::Free(void* p)
+{
     if (elementSize > 4) {
         FreeElement* element = static_cast<FreeElement*>(p);
         element->next = freeElements;
@@ -60,7 +64,8 @@ void BlockAllocator::Free(void* p) {
     }
 }
 
-int BlockAllocator::AllocateBlock() {
+int BlockAllocator::AllocateBlock()
+{
     Block* block = static_cast<Block*>(DebugMalloc(blockSize, __FILE__, 132));
     if (!block) return 0;
     if (!firstBlock) {
@@ -75,7 +80,8 @@ int BlockAllocator::AllocateBlock() {
     return 1;
 }
 
-void BlockAllocator::Clear() {
+void BlockAllocator::Clear()
+{
     Block* block = firstBlock;
     while (block) {
         Block* old = block;
@@ -90,7 +96,8 @@ void BlockAllocator::Clear() {
     allocatedBytes = 0;
 }
 
-void BlockAllocator::Reset() {
+void BlockAllocator::Reset()
+{
     if (spareBlocks && lastBlock) lastBlock->next = spareBlocks;
     spareBlocks = firstBlock;
     firstBlock = 0;

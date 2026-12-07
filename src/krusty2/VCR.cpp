@@ -4,7 +4,8 @@
 
 // recorder.cpp passes the slot payload size; each slot gets four extra bytes
 // for the size header written by 0x00524220.
-VCR::VCR(unsigned int size) {
+VCR::VCR(unsigned int size)
+{
     for (int i = 0; i < 256; i++) {
         void* data = DebugMalloc(size + 4, __FILE__, 29);
         if (data) {
@@ -25,7 +26,8 @@ VCR::VCR(unsigned int size) {
 }
 
 // Frees positionBlock blocks of the chain, as 0x00524640 does.
-VCR::~VCR() {
+VCR::~VCR()
+{
     for (int i = 0; i < 256; i++) {
         if (slots[i].data) DebugFree(slots[i].data, __FILE__, 54);
     }
@@ -42,7 +44,8 @@ VCR::~VCR() {
 
 // Claims the slot after the write cursor for a `size`-byte payload behind a
 // size header, unless that slot is still in state 1.
-int VCR::ClaimRecordSlot(unsigned int size, int* index, void** data) {
+int VCR::ClaimRecordSlot(unsigned int size, int* index, void** data)
+{
     if (slots[NextSlot(fillCursor)].state == 1) return 0;
     AdvanceFillCursor();
     unsigned int needed = size + 4;
@@ -61,13 +64,15 @@ int VCR::ClaimRecordSlot(unsigned int size, int* index, void** data) {
     return 1;
 }
 
-void VCR::CommitRecordSlot(int index) {
+void VCR::CommitRecordSlot(int index)
+{
     slots[index].inUse = 0;
     slots[index].state = 1;
 }
 
 // The size written back includes the four-byte header.
-void VCR::TakeSlotToWrite(void** data, int* size, int* index) {
+void VCR::TakeSlotToWrite(void** data, int* size, int* index)
+{
     AdvanceWriteCursor();
     slots[writeCursor].inUse = 1;
     *data = slots[writeCursor].data;
@@ -75,12 +80,14 @@ void VCR::TakeSlotToWrite(void** data, int* size, int* index) {
     *index = writeCursor;
 }
 
-int VCR::HasSlotToWrite() {
+int VCR::HasSlotToWrite()
+{
     if (writeCursor != fillCursor) return slots[NextSlot(writeCursor)].state == 1;
     return 0;
 }
 
-int VCR::ClaimReadSlot(unsigned int size, int* index, void** data) {
+int VCR::ClaimReadSlot(unsigned int size, int* index, void** data)
+{
     AdvanceFillCursor();
     if (size > slots[fillCursor].size || !slots[fillCursor].size) {
         if (slots[fillCursor].data) DebugFree(slots[fillCursor].data, __FILE__, 149);
@@ -94,13 +101,15 @@ int VCR::ClaimReadSlot(unsigned int size, int* index, void** data) {
     return 1;
 }
 
-void VCR::CommitReadSlot(int position, int index) {
+void VCR::CommitReadSlot(int position, int index)
+{
     slots[index].inUse = 0;
     slots[index].filePosition = position;
     slots[index].state = 1;
 }
 
-int VCR::TakePlaybackSlot(void** data, unsigned int* size, int* position, int* index) {
+int VCR::TakePlaybackSlot(void** data, unsigned int* size, int* position, int* index)
+{
     if (playCursor >= 0) {
         if (slots[playCursor].state == 2) return 1;
         if (slots[playCursor].state == 3) return 2;
@@ -118,15 +127,18 @@ int VCR::TakePlaybackSlot(void** data, unsigned int* size, int* position, int* i
     return 0;
 }
 
-void VCR::ReleaseSlot(int index) {
+void VCR::ReleaseSlot(int index)
+{
     slots[index].state = slots[index].inUse = 0;
 }
 
-int VCR::HasRoomToRead() {
+int VCR::HasRoomToRead()
+{
     return slots[NextSlot(NextSlot(fillCursor))].state != 1;
 }
 
-void VCR::AppendPosition(int position, int timeMs) {
+void VCR::AppendPosition(int position, int timeMs)
+{
     VCRPositionBlock* block = positionBlocks;
     int count = positionBlock;
     if (!block) return;
@@ -147,7 +159,8 @@ void VCR::AppendPosition(int position, int timeMs) {
     positionIndex++;
 }
 
-void VCR::ClearPositions() {
+void VCR::ClearPositions()
+{
     VCRPositionBlock* block = positionBlocks;
     if (block) {
         int count = positionBlock;
@@ -166,7 +179,8 @@ void VCR::ClearPositions() {
 // Steps the pair cursor back one pair and returns its position (the time
 // through `timeMs`). The null-chain case is the else branch so that its store shares
 // the final return.
-int VCR::StepPositionBack(int* timeMs) {
+int VCR::StepPositionBack(int* timeMs)
+{
     VCRPositionBlock* block = positionBlocks;
     VCRPositionBlock* previous;
     int count = positionBlock;
@@ -203,7 +217,8 @@ int VCR::StepPositionBack(int* timeMs) {
 
 // Returns the pair at the cursor, skipping one -1 marker. The tail is written
 // out in each branch; retail keeps three copies (one with index 0 folded).
-int VCR::PeekPosition(int* timeMs) {
+int VCR::PeekPosition(int* timeMs)
+{
     VCRPositionBlock* block = positionBlocks;
     int count = positionBlock;
     if (block) {
@@ -235,7 +250,8 @@ int VCR::PeekPosition(int* timeMs) {
 }
 
 // Advances the pair cursor until a pair's position equals `position`.
-void VCR::SeekPosition(int position) {
+void VCR::SeekPosition(int position)
+{
     VCRPositionBlock* block = positionBlocks;
     int count = positionBlock;
     if (!block) return;
@@ -254,15 +270,18 @@ void VCR::SeekPosition(int position) {
     } while (block->pairs[positionIndex][0] != position);
 }
 
-void VCR::SetFirstPosition(int position) {
+void VCR::SetFirstPosition(int position)
+{
     firstPosition = position;
 }
 
-int VCR::GetFirstPosition() {
+int VCR::GetFirstPosition()
+{
     return firstPosition;
 }
 
-void VCR::ResetSlots() {
+void VCR::ResetSlots()
+{
     for (int i = 0; i < 256; i++) {
         slots[i].inUse = 0;
         slots[i].state = 0;
@@ -272,36 +291,42 @@ void VCR::ResetSlots() {
     fillCursor = -1;
 }
 
-void VCR::MarkForwardEnd() {
+void VCR::MarkForwardEnd()
+{
     AdvanceFillCursor();
     if (slots[fillCursor].state != 2) slots[fillCursor].state = 2;
 }
 
-void VCR::MarkReverseEnd() {
+void VCR::MarkReverseEnd()
+{
     AdvanceFillCursor();
     if (slots[fillCursor].state != 3) slots[fillCursor].state = 3;
 }
 
-int VCR::AdvanceWriteCursor() {
+int VCR::AdvanceWriteCursor()
+{
     writeCursor++;
     if (writeCursor == 256) writeCursor = 0;
     return 1;
 }
 
-int VCR::AdvancePlayCursor() {
+int VCR::AdvancePlayCursor()
+{
     playCursor++;
     if (playCursor == 256) playCursor = 0;
     return 1;
 }
 
-int VCR::AdvanceFillCursor() {
+int VCR::AdvanceFillCursor()
+{
     fillCursor++;
     if (fillCursor == 256) fillCursor = 0;
     return 1;
 }
 
 // The ring successor of `index`.
-int VCR::NextSlot(int index) {
+int VCR::NextSlot(int index)
+{
     index++;
     if (index == 256) index = 0;
     return index;

@@ -17,6 +17,7 @@ from mcm2tool.resolved_match import match_object
 from mcm2tool.toolchain import find_child_ci, find_vc6_bin, infer_vc98_root
 from tools.match import compare
 from tools.run_calibration import CASES
+from tools.unit_source import function_definition
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCES = (
@@ -94,14 +95,11 @@ class RaceControlConnectionsTests(unittest.TestCase):
             extracted = output / 'routes.cpp'
             pieces = ['#include "' + (ROOT / 'src/krusty2' / h).as_posix() + '"\n'
                       for h in ('BikeRaceCore.h', 'EventManager.h', 'TrackGame.h')]
-            for source, declaration in (
-                (SOURCES[0], 'BikeRace* EventManager::FindRaceView() {'),
-                (SOURCES[4], 'void BikeRace::ToggleReplayPause(int pauseOnly) {'),
+            for source, name in (
+                (SOURCES[0], 'EventManager::FindRaceView'),
+                (SOURCES[4], 'BikeRace::ToggleReplayPause'),
             ):
-                text = (ROOT / source).read_text()
-                start = text.index(declaration)
-                end = text.index('\n}\n', start) + 3
-                pieces.append(text[start:end])
+                pieces.append(function_definition((ROOT / source).read_text(), name) + '\n')
             extracted.write_text(''.join(pieces))
             fixture = 'tests/fixtures/race_control_routes.cpp'
             objects, paths = {}, {}

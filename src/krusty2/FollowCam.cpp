@@ -26,7 +26,8 @@ static Vector3 kVec3ZAxis = Vector3(0.0f, 0.0f, 1.0f);
 // D3D_OVERLOADS-style operators that Vector3 lacks; bikerace.cpp and
 // RaceStatus.cpp define their own too.
 //! codegen: scales in place -> FOLLOW_CAMERA.md#followcameracomputecameraposition
-static inline Vector3& operator*=(Vector3& v, float scale) {
+static inline Vector3& operator*=(Vector3& v, float scale)
+{
     v.x *= scale;
     v.y *= scale;
     v.z *= scale;
@@ -34,24 +35,28 @@ static inline Vector3& operator*=(Vector3& v, float scale) {
 }
 
 //! codegen: the sum through the constructor -> FOLLOW_CAMERA.md#followcameracomputecameraposition
-static inline Vector3 operator+(const Vector3& a, const Vector3& b) {
+static inline Vector3 operator+(const Vector3& a, const Vector3& b)
+{
     return Vector3(a.x + b.x, a.y + b.y, a.z + b.z);
 }
 
-static inline Vector3& operator-=(Vector3& v, const Vector3& other) {
+static inline Vector3& operator-=(Vector3& v, const Vector3& other)
+{
     v.x -= other.x;
     v.y -= other.y;
     v.z -= other.z;
     return v;
 }
 
-static inline Vector3 operator-(const Vector3& a, const Vector3& b) {
+static inline Vector3 operator-(const Vector3& a, const Vector3& b)
+{
     return Vector3(a.x - b.x, a.y - b.y, a.z - b.z);
 }
 
 // Defaults for every member; SetupFollowCamera finishes the setup.
 //! nonmatching -> FOLLOW_CAMERA.md#followcamera-constructor
-FollowCamera::FollowCamera(int flags) : PCCamera(flags) {
+FollowCamera::FollowCamera(int flags) : PCCamera(flags)
+{
     isPlaced = 0;
     targetPoint = kVec3Zero;
     cachedTarget = kVec3Zero;
@@ -114,7 +119,8 @@ FollowCamera::FollowCamera(int flags) : PCCamera(flags) {
 // state list.
 FollowCamera* FollowCamera::SetupFollowCamera(void* context, float fieldOfViewEaseRate, float distanceEaseRate,
                                                   float initialLookAhead, float initialFollowHeight, float initialYawOffset,
-                                                  int capacity, int count, const int* list) {
+                                                  int capacity, int count, const int* list)
+{
     if (!Camera::SetRenderContext(context))
         return 0;
     fieldOfViewEase = new(__FILE__, 0x78) FollowCameraEase(fieldOfView, fieldOfViewEaseRate);
@@ -153,7 +159,8 @@ FollowCamera* FollowCamera::SetupFollowCamera(void* context, float fieldOfViewEa
 }
 
 // Frees the owned eases and points; PCCamera's destructor is implicit.
-FollowCamera::~FollowCamera() {
+FollowCamera::~FollowCamera()
+{
     if (points)
         delete[] points;
     if (targetEaseX)
@@ -176,7 +183,8 @@ FollowCamera::~FollowCamera() {
 
 bool FollowCamera::SetTableEntry(int index, const Vector3* position, const float* distanceRate,
                                  const float* raiseRate, const float* lowerRate, const float* tiltRate,
-                                 const float* yawRate) {
+                                 const float* yawRate)
+{
     if (index < pointCount) {
         if (position)
             points[index].position = *position;
@@ -196,7 +204,8 @@ bool FollowCamera::SetTableEntry(int index, const Vector3* position, const float
 }
 
 bool FollowCamera::AppendTableEntry(const Vector3& position, float distanceRate, float raiseRate,
-                                    float lowerRate, float tiltRate, float yawRate) {
+                                    float lowerRate, float tiltRate, float yawRate)
+{
     if (pointCount < pointCapacity) {
         points[pointCount].position = position;
         points[pointCount].distanceRate = distanceRate;
@@ -210,7 +219,8 @@ bool FollowCamera::AppendTableEntry(const Vector3& position, float distanceRate,
     return false;
 }
 
-void FollowCamera::SetSubject(Terrain* newSubject) {
+void FollowCamera::SetSubject(Terrain* newSubject)
+{
     subject = newSubject;
     subjectCellSize = newSubject->gridCellSize;
 }
@@ -218,7 +228,8 @@ void FollowCamera::SetSubject(Terrain* newSubject) {
 // Only while the two points are within a tenth of targetWidth and
 // targetHeight in x and y, eases followDistance toward a target that shrinks
 // with `from`'s height (capped at 335), keeping it at 20 or more.
-void FollowCamera::UpdateFollowDistance(const Vector3& from, const Vector3& to, float dt) {
+void FollowCamera::UpdateFollowDistance(const Vector3& from, const Vector3& to, float dt)
+{
     if (to.x - from.x < targetWidth * 0.1f && to.y - from.y < targetHeight * 0.1f) {
         float height = FollowCameraMin(from.z, 335.0f);
         float target = followDistance - (height - 15.0f) * dt * 0.028f;
@@ -231,7 +242,8 @@ void FollowCamera::UpdateFollowDistance(const Vector3& from, const Vector3& to, 
 // The yaw turns and wraps to [-pi, pi]; the pitch tilts and is clamped to
 // +-1.55.
 //! codegen: these two add a step the caller negates -> FOLLOW_CAMERA.md#followcameraturn-and-followcameratilt
-inline void FollowCameraTurn(float& angle, float step) {
+inline void FollowCameraTurn(float& angle, float step)
+{
     angle += step;
     if (angle > 3.1415927f)
         angle -= 6.2831855f;
@@ -239,7 +251,8 @@ inline void FollowCameraTurn(float& angle, float step) {
         angle += 6.2831855f;
 }
 
-inline void FollowCameraTilt(float& angle, float step) {
+inline void FollowCameraTilt(float& angle, float step)
+{
     angle += step;
     if (angle > 1.55f)
         angle = 1.55f;
@@ -253,7 +266,8 @@ inline void FollowCameraTilt(float& angle, float step) {
 // moves followHeight (codes 4 and 8) and, when `pitch` is set, tilts
 // followPitch (code 4, clamped to +-1.55). With every point on screen, the
 // two nearest (by depth) go to UpdateFollowDistance.
-void FollowCamera::SteerToKeepPointsOnScreen(float dt, bool blend, bool pitch) {
+void FollowCamera::SteerToKeepPointsOnScreen(float dt, bool blend, bool pitch)
+{
     if (pointCount == 0)
         return;
     Vector3 nearest = Vector3(0.0f, 0.0f, FLT_MAX);
@@ -300,7 +314,8 @@ void FollowCamera::SteerToKeepPointsOnScreen(float dt, bool blend, bool pitch) {
 
 // With a non-empty table, entry 0 takes the target point before
 // SteerToKeepPointsOnScreen runs.
-void FollowCamera::SteerToKeepTargetOnScreen(float dt) {
+void FollowCamera::SteerToKeepTargetOnScreen(float dt)
+{
     if (pointCount > 0) {
         SetTableEntry(0, &targetPoint, 0, 0, 0, 0, 0);
         SteerToKeepPointsOnScreen(dt, 0, 0);
@@ -310,14 +325,16 @@ void FollowCamera::SteerToKeepTargetOnScreen(float dt) {
 // ProcessCameraInput asks the game's ControlInterface afresh for each key.
 //! codegen: macros, not inline functions -> FOLLOW_CAMERA.md#followcameraprocesscamerainput
 #define FOLLOWCAMERA_CONTROLS() (g_TrackGame->controlInterface)
-static inline FollowCameraJoystickDeviceView* FollowCameraJoystick(ControlInterface* controls) {
+static inline FollowCameraJoystickDeviceView* FollowCameraJoystick(ControlInterface* controls)
+{
     return (FollowCameraJoystickDeviceView*)controls->activeJoystick;
 }
 #define FOLLOWCAMERA_KEY(control) (FOLLOWCAMERA_CONTROLS()->IsDeviceButtonDown((control), 0, kModifierAny, 0))
 
 // The reverse keys subtract the step instead.
 //! codegen: these two subtract, for the reverse keys -> FOLLOW_CAMERA.md#followcameraturn-and-followcameratilt
-inline void FollowCameraTurnBack(float& angle, float step) {
+inline void FollowCameraTurnBack(float& angle, float step)
+{
     angle -= step;
     if (angle > 3.1415927f)
         angle -= 6.2831855f;
@@ -325,7 +342,8 @@ inline void FollowCameraTurnBack(float& angle, float step) {
         angle += 6.2831855f;
 }
 
-inline void FollowCameraTiltBack(float& angle, float step) {
+inline void FollowCameraTiltBack(float& angle, float step)
+{
     angle -= step;
     if (angle > 1.55f)
         angle = 1.55f;
@@ -341,7 +359,8 @@ inline void FollowCameraTiltBack(float& angle, float step) {
 // Steps are 300 or 30 units per second; below distance 50 the turn rate
 // grows by 3 - 0.04 * distance. Returns whether the camera moved.
 //! codegen: one return, hat values per block, moved restated -> FOLLOW_CAMERA.md#followcameraprocesscamerainput
-bool FollowCamera::ProcessCameraInput(bool active, float dt) {
+bool FollowCamera::ProcessCameraInput(bool active, float dt)
+{
     bool moved = false;
     if (active) {
         if (overrideActive && isMovingTarget) {
@@ -515,7 +534,8 @@ done:
 
 // On (outside the bird's-eye view) it saves the view and switches to the
 // bird's-eye view; off, it restores the view.
-void FollowCamera::SetOverrideActive(unsigned char value) {
+void FollowCamera::SetOverrideActive(unsigned char value)
+{
     overrideActive = value;
 
     if (value) {
@@ -535,20 +555,23 @@ void FollowCamera::SetOverrideActive(unsigned char value) {
 }
 
 // The target point.
-Vector3 FollowCamera::GetTargetPoint() {
+Vector3 FollowCamera::GetTargetPoint()
+{
     Vector3 result = targetPoint;
     return result;
 }
 
 // The target point raised by 3 (as LookAtTargetPoint uses it).
-Vector3 FollowCamera::GetStateFiveFollowPoint(float) {
+Vector3 FollowCamera::GetStateFiveFollowPoint(float)
+{
     Vector3 result = targetPoint;
     result.y += 3.0f;
     return result;
 }
 
 // The point the camera follows, by state.
-Vector3 FollowCamera::SelectFollowPoint(int a, bool flag, float dt) {
+Vector3 FollowCamera::SelectFollowPoint(int a, bool flag, float dt)
+{
     Vector3 result;
     if (cameraState == kCameraBirdsEye) {
         if (overrideActive)
@@ -575,7 +598,8 @@ Vector3 FollowCamera::SelectFollowPoint(int a, bool flag, float dt) {
 // worldYaw is rebased when it dropped below -8, then SteerToKeepTargetOnScreen
 // runs and the camera sits followDistance behind `base` at yaw followYaw +
 // worldYaw, raised by followHeight.
-Vector3 FollowCamera::ComputeCameraPosition(bool orbit, const Vector3& base, float dt) {
+Vector3 FollowCamera::ComputeCameraPosition(bool orbit, const Vector3& base, float dt)
+{
     Vector3 result;
     if (cameraState == kCameraBirdsEye || cameraState == kCameraLookAtTarget) {
         result = eyePosition;
@@ -655,24 +679,28 @@ void FollowCamera::SaveCameraState() {}
 void FollowCamera::RestoreCameraState() {}
 
 // The held views: left Alt looks back, left Shift looks at the target.
-unsigned char FollowCamera::IsLookBackHeld() {
+unsigned char FollowCamera::IsLookBackHeld()
+{
     return g_TrackGame->controlInterface->keyboard->IsButtonDown(DIK_LMENU, kModifierAny, 0);
 }
 
-unsigned char FollowCamera::IsTargetViewHeld() {
+unsigned char FollowCamera::IsTargetViewHeld()
+{
     return g_TrackGame->controlInterface->keyboard->IsButtonDown(DIK_LSHIFT, kModifierAny, 0);
 }
 
 // Feed a vector into the target or the position eases, at rate 0.25 when the
 // terrain's header flag is 1 and 0.3 otherwise.
-void FollowCamera::EaseTargetToward(const Vector3& value) {
+void FollowCamera::EaseTargetToward(const Vector3& value)
+{
     float rate = (subject->field_0xbe8 == 1) ? 0.25f : 0.3f;
     targetEaseX->Set(value.x, rate);
     targetEaseY->Set(value.y, rate);
     targetEaseZ->Set(value.z, rate);
 }
 
-void FollowCamera::EasePositionToward(const Vector3& value) {
+void FollowCamera::EasePositionToward(const Vector3& value)
+{
     float rate = (subject->field_0xbe8 == 1) ? 0.25f : 0.3f;
     positionEaseX->Set(value.x, rate);
     positionEaseY->Set(value.y, rate);
@@ -683,7 +711,8 @@ void FollowCamera::EasePositionToward(const Vector3& value) {
 // (within 0.01) goes through EasePositionToward and counts as settled;
 // settleChecked records that the check ran.
 //! codegen: one result, joined at a single return -> FOLLOW_CAMERA.md#followcameratrysettleonpoint
-bool FollowCamera::TrySettleOnPoint(const Vector3& point, bool enable, bool force) {
+bool FollowCamera::TrySettleOnPoint(const Vector3& point, bool enable, bool force)
+{
     bool result;
     if (enable) {
         if (!force && !isSettled &&
@@ -715,12 +744,14 @@ Vec3 CrossProductCall(const Vec3& a, const Vec3& b); // shared cross product
 
 // Cross product, for BuildOrientationBasis.
 //! codegen: written inline, first products bracketed -> FOLLOW_CAMERA.md#followcamerabuildorientationbasis
-inline Vector3 FollowCameraCross(const Vector3& a, const Vector3& b) {
+inline Vector3 FollowCameraCross(const Vector3& a, const Vector3& b)
+{
     return Vector3((a.y * b.z) - a.z * b.y, (a.z * b.x) - a.x * b.z, (a.x * b.y) - a.y * b.x);
 }
 
 // Inline normalisation: unit-length vectors are returned unchanged.
-inline Vector3 FollowCameraNormalize(const Vector3& v) {
+inline Vector3 FollowCameraNormalize(const Vector3& v)
+{
     float lengthSquared = Vec3DotCall(reinterpret_cast<const Vec3*>(&v), reinterpret_cast<const Vec3*>(&v));
     if (lengthSquared == 1.0f)
         return v;
@@ -734,7 +765,8 @@ inline Vector3 FollowCameraNormalize(const Vector3& v) {
 // line, and one cross product is written inline.
 Vec3 Vec3Normalize(const Vec3&);
 //! codegen: written inline, first products bracketed -> FOLLOW_CAMERA.md#followcameraloadcamerafile
-inline Vec3 FollowCameraCross(const Vec3& a, const Vec3& b) {
+inline Vec3 FollowCameraCross(const Vec3& a, const Vec3& b)
+{
     return Vec3((a.y * b.z) - a.z * b.y, (a.z * b.x) - a.x * b.z, (a.x * b.y) - a.y * b.x);
 }
 
@@ -743,7 +775,8 @@ inline Vec3 FollowCameraCross(const Vec3& a, const Vec3& b) {
 // value. The frame matrix gets the side, the corrected up and the direction
 // as rows 0-2 and the position as row 3.
 //! nonmatching -> FOLLOW_CAMERA.md#followcameraloadcamerafile
-void FollowCamera::LoadCameraFile(const char* path) {
+void FollowCamera::LoadCameraFile(const char* path)
+{
     FileStream* stream =
         new(__FILE__, 0x3c7) FileStream(g_ResourceManager);
     if (!stream->Open(path, "rt", 0)) {
@@ -800,7 +833,8 @@ void FollowCamera::LoadCameraFile(const char* path) {
 // An orthonormal basis from `forward` and `up` (up is made perpendicular to
 // forward, both are normalised), stored with the side vector as rows 0-2 of
 // orientation.
-void FollowCamera::BuildOrientationBasis(Vector3* forward, Vector3* up) {
+void FollowCamera::BuildOrientationBasis(Vector3* forward, Vector3* up)
+{
     Vector3 z = *forward;
     Vector3 y = *up;
     y = FollowCameraCross(z, FollowCameraCross(y, z));
@@ -830,7 +864,8 @@ void FollowCamera::BuildOrientationBasis(Vector3* forward, Vector3* up) {
 // view; the position (row 3, moved by `offset`) is kept 3.5 above the
 // ground. Otherwise ShowSubject runs. Always returns true.
 //! codegen: the products written b * a, the rows read through m[][] -> FOLLOW_CAMERA.md#followcameraplayrecordedframe
-bool FollowCamera::PlayRecordedFrame(float dt, const Vector3* offset) {
+bool FollowCamera::PlayRecordedFrame(float dt, const Vector3* offset)
+{
     if (Owner()->currentCamera == this) {
         frameTime += dt;
         unsigned int count = frameCount;
@@ -897,7 +932,8 @@ bool FollowCamera::PlayRecordedFrame(float dt, const Vector3* offset) {
     return true;
 }
 
-void FollowCamera::ApplyReverseViewPreset() {
+void FollowCamera::ApplyReverseViewPreset()
+{
     followPitch = 0.7f;
     followYaw = 3.1415927f;
     followDistance = 15.0f;
@@ -907,7 +943,8 @@ void FollowCamera::ApplyReverseViewPreset() {
 // Looks at the target point raised by 3, with targetFieldOfView from the
 // horizontal distance between the eye and that point, clamped to [10, 70].
 //! codegen: the division bracketed -> FOLLOW_CAMERA.md#followcameralookattargetpoint
-void FollowCamera::LookAtTargetPoint() {
+void FollowCamera::LookAtTargetPoint()
+{
     Vector3 target = targetPoint;
     target.y += 3.0f;
     float dx = eyePosition.x - target.x;
@@ -923,7 +960,8 @@ void FollowCamera::LookAtTargetPoint() {
 // The per-frame update: places the camera on its first frame, follows and
 // eases toward the target, and handles the held views and the zoom keys.
 //! nonmatching -> FOLLOW_CAMERA.md#followcameratick
-int FollowCamera::Tick(float dt) {
+int FollowCamera::Tick(float dt)
+{
     Vector3 position;
     Vector3 target;
     Vector3 smoothed;
@@ -1128,7 +1166,8 @@ int FollowCamera::Tick(float dt) {
 
 // Takes a fresh lead target and eases toward it.
 //! codegen: the call's result assigned straight to cachedTarget -> FOLLOW_CAMERA.md#followcamerarefreshcachedtarget
-void FollowCamera::RefreshCachedTarget() {
+void FollowCamera::RefreshCachedTarget()
+{
     cachedTarget = GetLeadTargetPoint(0);
     EaseTargetToward(cachedTarget);
 }
@@ -1139,7 +1178,8 @@ void FollowCamera::RefreshCachedTarget() {
 // cachedTarget when it turns on). Outside the held views numpad 0 enters or
 // leaves the bird's-eye view, numpad 5 leaves it or moves to the next view,
 // and numpad * saves the preset in views 0-4.
-int FollowCamera::OnControlPress(ControlEvent* event, InputButtonState* entry) {
+int FollowCamera::OnControlPress(ControlEvent* event, InputButtonState* entry)
+{
     if (Camera::OnControlPress(event, entry) || event->kind)
         return 0;
     if (g_TrackGame->allowFreezeCamera) {
@@ -1190,26 +1230,30 @@ int FollowCamera::OnControlPress(ControlEvent* event, InputButtonState* entry) {
 }
 
 // The rider view: no pitch, yaw or distance.
-void FollowCamera::ApplyState3Preset() {
+void FollowCamera::ApplyState3Preset()
+{
     followPitch = 0.0f;
     followYaw = 0.0f;
     followDistance = 0.0f;
 }
 
 // Fixed presets for the sky, slot and chase views.
-void FollowCamera::ApplyState2Preset() {
+void FollowCamera::ApplyState2Preset()
+{
     followPitch = 0.9648179f;
     followYaw = -0.25621432f;
     followDistance = 75.98f;
 }
 
-void FollowCamera::ApplyState1Preset() {
+void FollowCamera::ApplyState1Preset()
+{
     followPitch = 0.6832963f;
     followYaw = -0.6098179f;
     followDistance = 22.68f;
 }
 
-void FollowCamera::ApplyState0Preset() {
+void FollowCamera::ApplyState0Preset()
+{
     followPitch = 1.0471975f;
     followYaw = 0.0f;
     followDistance = 11.72f;
@@ -1218,7 +1262,8 @@ void FollowCamera::ApplyState0Preset() {
 
 // Shows the view's name and applies its preset (the user view restores the
 // saved one), then snapshots the preset and saves the state.
-void FollowCamera::SetCameraState(int value) {
+void FollowCamera::SetCameraState(int value)
+{
     cameraState = value;
     ShowCameraStateName();
 
@@ -1250,7 +1295,8 @@ void FollowCamera::SetCameraState(int value) {
 }
 
 // Moves to the next view in the state list, wrapping round.
-void FollowCamera::SelectNextCameraState() {
+void FollowCamera::SelectNextCameraState()
+{
     stateIndex = stateIndex + 1;
     if (stateIndex >= stateCount)
         stateIndex = 0;

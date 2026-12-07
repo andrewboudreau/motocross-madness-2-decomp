@@ -10,14 +10,16 @@
 #include "InputModifier.h"
 #include "DIKeyCodes.h"
 
-TextureMapList::TextureMapList() {
+TextureMapList::TextureMapList()
+{
     m_cursor = 0;
     m_tail = 0;
     m_head = 0;
     m_count = 0;
 }
 
-TextureMapList::~TextureMapList() {
+TextureMapList::~TextureMapList()
+{
     for (m_cursor = m_head; m_cursor;) {
         TextureMap* next = m_cursor->nextTexture;
         m_cursor->nextTexture = 0;
@@ -26,27 +28,32 @@ TextureMapList::~TextureMapList() {
     }
 }
 
-TextureMap* TextureMapList::First() {
+TextureMap* TextureMapList::First()
+{
     return m_cursor = m_head;
 }
 
-TextureMap* TextureMapList::Last() {
+TextureMap* TextureMapList::Last()
+{
     return m_cursor = m_tail;
 }
 
-TextureMap* TextureMapList::Next() {
+TextureMap* TextureMapList::Next()
+{
     if (m_cursor)
         m_cursor = m_cursor->nextTexture;
     return m_cursor;
 }
 
-TextureMap* TextureMapList::Previous() {
+TextureMap* TextureMapList::Previous()
+{
     if (m_cursor)
         m_cursor = m_cursor->previousTexture;
     return m_cursor;
 }
 
-void TextureMapList::Append(TextureMap* texture) {
+void TextureMapList::Append(TextureMap* texture)
+{
     if (!m_head) {
         m_tail = texture;
         m_head = texture;
@@ -62,7 +69,8 @@ void TextureMapList::Append(TextureMap* texture) {
     }
 }
 
-void TextureMapList::Remove(TextureMap* texture) {
+void TextureMapList::Remove(TextureMap* texture)
+{
     if (texture->previousTexture)
         texture->previousTexture->nextTexture = texture->nextTexture;
     if (texture->nextTexture)
@@ -74,7 +82,8 @@ void TextureMapList::Remove(TextureMap* texture) {
     m_count--;
 }
 
-void TextureMapList::AppendList(TextureMapList* other) {
+void TextureMapList::AppendList(TextureMapList* other)
+{
     TextureMap* head = other->First();
     if (head) {
         TextureMap* tail = other->Last();
@@ -94,7 +103,8 @@ void TextureMapList::AppendList(TextureMapList* other) {
     }
 }
 
-TextureMapManager::TextureMapManager() : GameObject(1) {
+TextureMapManager::TextureMapManager() : GameObject(1)
+{
     debugKeyMode = 0;
     scratchBuffer = 0;
     scratchBufferSize = 0;
@@ -112,7 +122,8 @@ TextureMapManager::TextureMapManager() : GameObject(1) {
 
 // Frees the scratch buffers and the block pool and releases the
 // shared texture surfaces.
-TextureMapManager::~TextureMapManager() {
+TextureMapManager::~TextureMapManager()
+{
     if (scratchBuffer)
         DebugFree(scratchBuffer, __FILE__, 143);
     if (secondScratchBuffer)
@@ -127,12 +138,14 @@ TextureMapManager::~TextureMapManager() {
     }
 }
 
-int TextureMapManager::Tick(float frameTime) {
+int TextureMapManager::Tick(float frameTime)
+{
     frameCount++;
     return GameObject::Tick(frameTime);
 }
 
-int TextureMapManager::PrepareGeometry() {
+int TextureMapManager::PrepareGeometry()
+{
     for (int i = 0; i < groups.m_count; i++) {
         ManagedTextureGroup* cache = groups.Get(i);
         if (cache)
@@ -142,7 +155,8 @@ int TextureMapManager::PrepareGeometry() {
 }
 
 // Nothing to do with AGP textures.
-int TextureMapManager::RenderPre3D() {
+int TextureMapManager::RenderPre3D()
+{
     if (g_TrackGame->display->isAGP)
         return 1;
     for (int i = 0; i < groups.m_count; i++) {
@@ -153,7 +167,8 @@ int TextureMapManager::RenderPre3D() {
     return GameObject::RenderPre3D();
 }
 
-int TextureMapManager::RenderPost3D() {
+int TextureMapManager::RenderPost3D()
+{
     if (g_TrackGame->testKey) {
         for (int i = 0; i < groups.m_count; i++) {
             ManagedTextureGroup* cache = groups.Get(i);
@@ -168,7 +183,8 @@ int TextureMapManager::RenderPost3D() {
 // 0x21 toggles the selected cache's +0x08, 0x1b / 0x1a step forwards /
 // backwards (through the cache's +0x1c8 or +0x1c4 entries, or through the
 // caches) and 0x15 runs the cache's 0x0050c7e0.
-int TextureMapManager::OnControlPress(ControlEvent* event, InputButtonState* entry) {
+int TextureMapManager::OnControlPress(ControlEvent* event, InputButtonState* entry)
+{
     int handled = 0;
     if (GameObject::OnControlPress(event, entry))
         return 1;
@@ -217,7 +233,8 @@ int TextureMapManager::OnControlPress(ControlEvent* event, InputButtonState* ent
     return handled;
 }
 
-ManagedTextureGroup* TextureMapManager::CreateGroup(int format, int pages, int srcBlend, int destBlend) {
+ManagedTextureGroup* TextureMapManager::CreateGroup(int format, int pages, int srcBlend, int destBlend)
+{
     ManagedTextureGroup* cache = new(__FILE__, 431) ManagedTextureGroup(this, format, srcBlend, destBlend);
     cache->SetPageCount(pages);
     groups.Add(cache);
@@ -226,7 +243,8 @@ ManagedTextureGroup* TextureMapManager::CreateGroup(int format, int pages, int s
     return cache;
 }
 
-int TextureMapManager::OnActivate() {
+int TextureMapManager::OnActivate()
+{
     for (TextureMap* texture = allTextures.First(); texture; texture = allTextures.Next())
         texture->RecreateIfLost();
     for (int i = 0; i < groups.m_count; i++) {
@@ -237,15 +255,18 @@ int TextureMapManager::OnActivate() {
     return GameObject::OnActivate();
 }
 
-void TextureMapManager::RegisterTexture(TextureMap* texture) {
+void TextureMapManager::RegisterTexture(TextureMap* texture)
+{
     allTextures.Append(texture);
 }
 
-void TextureMapManager::UnregisterTexture(TextureMap* texture) {
+void TextureMapManager::UnregisterTexture(TextureMap* texture)
+{
     allTextures.Remove(texture);
 }
 
-void* TextureMapManager::GrowScratchBuffer(unsigned int bytes) {
+void* TextureMapManager::GrowScratchBuffer(unsigned int bytes)
+{
     if (scratchBufferSize < bytes) {
         if (scratchBuffer) {
             DebugFree(scratchBuffer, __FILE__, 497);
@@ -259,7 +280,8 @@ void* TextureMapManager::GrowScratchBuffer(unsigned int bytes) {
     return scratchBuffer;
 }
 
-void* TextureMapManager::GrowSecondScratchBuffer(unsigned int bytes) {
+void* TextureMapManager::GrowSecondScratchBuffer(unsigned int bytes)
+{
     if (secondScratchBufferSize < bytes) {
         if (secondScratchBuffer) {
             DebugFree(secondScratchBuffer, __FILE__, 512);
@@ -276,7 +298,8 @@ void* TextureMapManager::GrowSecondScratchBuffer(unsigned int bytes) {
 // On AGP displays, restores every grouped texture; otherwise
 // hands out the "TextureCacheLimit" in 0x2aaaa-byte steps, each to the group
 // with the fewest steps for its texture count.
-int TextureMapManager::ShareCacheLimit() {
+int TextureMapManager::ShareCacheLimit()
+{
     int count = groups.m_count;
     int* steps = new(__FILE__, 531) int[count];
     int* sizes = new(__FILE__, 532) int[count];
@@ -324,7 +347,8 @@ int TextureMapManager::ShareCacheLimit() {
 // Counts the 32-256 pixel textures and their bytes (with mip
 // levels), and the display's figure for each kind of texture, and formats
 // them and the card's reported texture memory (the text is not output).
-void TextureMapManager::CountTextureMemory() {
+void TextureMapManager::CountTextureMemory()
+{
     char text[128];
     DDSCaps2 caps;
     unsigned long totalMemory;

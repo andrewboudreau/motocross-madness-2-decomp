@@ -43,14 +43,16 @@ public:
                                float reverseForce, Vector3* force, float* magnitude);
 
     // Curve lookups at currentRpm (+0x04); inline in retail.
-    float TorqueAtCurrentRpm() const {
+    float TorqueAtCurrentRpm() const
+    {
         int i = 0;
         while (i < curvePointCount && curveRpm[i] < currentRpm) {
             i++;
         }
         return (currentRpm - curveRpm[i]) * torqueSlope[i] + curveTorque[i];
     }
-    float PowerAtCurrentRpm() const {
+    float PowerAtCurrentRpm() const
+    {
         int i = 0;
         while (i < curvePointCount && curveRpm[i] < currentRpm) {
             i++;

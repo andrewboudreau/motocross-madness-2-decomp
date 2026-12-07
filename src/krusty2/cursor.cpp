@@ -16,7 +16,8 @@
 #include "TrackGame.h"
 #include "ResourceEntry.h"
 
-GameCursor::GameCursor(int flags) : GameObject(flags) {
+GameCursor::GameCursor(int flags) : GameObject(flags)
+{
     bindingX = 0;
     bindingY = 0;
     cursorTexture = 0;
@@ -31,7 +32,8 @@ GameCursor::GameCursor(int flags) : GameObject(flags) {
 
 GameObject* GameCursor::CreateBound(void* target, ControlBinding* x, ControlBinding* y,
                                               const char* image, TextureMapManager* textures,
-                                              BackgroundImage* background, void* palette, Palette8* palette8) {
+                                              BackgroundImage* background, void* palette, Palette8* palette8)
+{
     GameObject::SetRenderContext(target);
     hotSpotX = 1;
     hotSpotY = 1;
@@ -48,7 +50,8 @@ GameObject* GameCursor::CreateBound(void* target, ControlBinding* x, ControlBind
 }
 
 GameObject* GameCursor::Create(void* target, const char* image, TextureMapManager* textures,
-                                              BackgroundImage* background, void* palette, Palette8* palette8) {
+                                              BackgroundImage* background, void* palette, Palette8* palette8)
+{
     GameObject::SetRenderContext(target);
     bindingX = 0;
     bindingY = 0;
@@ -64,7 +67,8 @@ GameObject* GameCursor::Create(void* target, const char* image, TextureMapManage
     return 0;
 }
 
-GameCursor::~GameCursor() {
+GameCursor::~GameCursor()
+{
     if (cursorTexture)
         cursorTexture->Release();
     if (backgroundImage)
@@ -72,7 +76,8 @@ GameCursor::~GameCursor() {
 }
 
 int GameCursor::LoadCursorTexture(const char* image, TextureMapManager* textures, void* palette,
-                                      Palette8* palette8) {
+                                      Palette8* palette8)
+{
     TgaFile* file = LoadFile(image, 0, (int)g_ResourceManager);
     if (!file)
         return 0;
@@ -115,7 +120,8 @@ static RECT s_source;
 static int s_right;
 static POINT s_mouse;
 
-int GameCursor::RenderPost3D() {
+int GameCursor::RenderPost3D()
+{
     GameObject::RenderPost3D();
 
     int outside = 0;
@@ -207,7 +213,8 @@ failed:
     return 0;
 }
 
-CursorPixelPosition GameCursor::CursorPosition() {
+CursorPixelPosition GameCursor::CursorPosition()
+{
     POINT point;
     CursorPixelPosition position;
 

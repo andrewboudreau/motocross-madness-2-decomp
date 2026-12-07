@@ -104,7 +104,8 @@ void SendDebugMessage(const char* format, ...)
     }
 }
 
-TrackGame::TrackGame() {
+TrackGame::TrackGame()
+{
     sceneObject = 0;
     supercrossEvent = 0;
     quarryEvent = 0;
@@ -154,7 +155,8 @@ TrackGame::TrackGame() {
 // second, retried until it passes or is cancelled (0x13b5), a warning below
 // 64 MB of available memory (0x14bb), then the EULA through EBUEula.dll.
 // On NT it also turns the screen saver off, remembering the setting.
-int TrackGame::Startup() {
+int TrackGame::Startup()
+{
     MemoryStatus status;
     char text[128];
     if (!mode.FindDataDirectory() &&
@@ -214,11 +216,13 @@ int TrackGame::Startup() {
         return 0;                                                    \
     g_ResourceManager->AddArchive(path, 0);
 
-int TrackGame::Initialize() {
+int TrackGame::Initialize()
+{
     return PCGame::Initialize();
 }
 
-int TrackGame::OpenResources() {
+int TrackGame::OpenResources()
+{
     char name[260];
     char path[260];
     ADD_RESOURCE_ARCHIVE("Bike.res")
@@ -238,7 +242,8 @@ int TrackGame::OpenResources() {
 // with a message when the sound device is unavailable), collision, input
 // mapping, KrustyUI and EventManager objects, and for network games the
 // debug connection and the race set-up.
-int TrackGame::CreateGameObjects() {
+int TrackGame::CreateGameObjects()
+{
     int category = g_MemTagStack->Push("Scene");
     sceneObject = new(__FILE__, 305) SceneArchiveFinder;
     g_MemTagStack->Push("UI");
@@ -318,14 +323,16 @@ int TrackGame::CreateGameObjects() {
     return 1;
 }
 
-int TrackGame::Tick() {
+int TrackGame::Tick()
+{
     return Game::Tick() != 0;
 }
 
 // Input presses. With an IME open nothing happens. Control 0x1d
 // with modifier 0x45 or control 0x3d/0xc5 toggles menu 0x190, and control 1
 // opens menu 0x191 (in-game).
-int TrackGame::OnControlPress(ControlEvent* event, InputButtonState* entry) {
+int TrackGame::OnControlPress(ControlEvent* event, InputButtonState* entry)
+{
     if (event->kind == 0) {
         void* context = ImmGetContext(windowHandle);
         if (context) {
@@ -380,11 +387,13 @@ handled:
     return 0;
 }
 
-int TrackGame::OnControlRelease(ControlEvent* event, InputButtonState* entry) {
+int TrackGame::OnControlRelease(ControlEvent* event, InputButtonState* entry)
+{
     return PCGame::OnControlRelease(event, entry);
 }
 
-void TrackGame::SetMenuOpen(int open, int id, int sound) {
+void TrackGame::SetMenuOpen(int open, int id, int sound)
+{
     GameObject* menu = eventManager->FindRaceMode();
     if (!ui || !menu || uiInteractionBlocked)
         return;
@@ -417,7 +426,8 @@ void TrackGame::SetMenuOpen(int open, int id, int sound) {
     }
 }
 
-int TrackGame::LoadResourceString(int id, char* buffer, int size) {
+int TrackGame::LoadResourceString(int id, char* buffer, int size)
+{
     if (!resourceInstance) {
         strcpy(buffer, "Resource String Unavailable");
         return 0;
@@ -431,16 +441,19 @@ int TrackGame::LoadResourceString(int id, char* buffer, int size) {
     return 1;
 }
 
-void TrackGame::MuteSound() {
+void TrackGame::MuteSound()
+{
     ((PCSoundInterface*)soundInterface)->SetPrimaryVolume(0);
 }
 
-void TrackGame::StopCDAudio() {
+void TrackGame::StopCDAudio()
+{
     if (cdAudio)
         cdAudio->Stop();
 }
 
-int TrackGame::OnActivate() {
+int TrackGame::OnActivate()
+{
     PCGame::OnActivate();
     if (quarryEvent)
         ResetClock();
@@ -449,7 +462,8 @@ int TrackGame::OnActivate() {
 
 // Deletes the +0x574 object, shuts down, then restores the
 // decimal separator saved at +0x3404.
-int TrackGame::Shutdown() {
+int TrackGame::Shutdown()
+{
     if (sceneObject) {
         delete sceneObject;
         sceneObject = 0;
@@ -464,7 +478,8 @@ int TrackGame::Shutdown() {
 
 // Opens the requested web pages, deletes the owned objects,
 // releases lang.dll and (on Windows NT) re-enables the screen saver.
-TrackGame::~TrackGame() {
+TrackGame::~TrackGame()
+{
     if (openStorePageOnExit)
         ShellExecuteA(0, 0,
                       "http://shop.microsoft.com/store/referral/selector.asp?siteid=10425&furl=2&"
@@ -490,11 +505,13 @@ TrackGame::~TrackGame() {
         SystemParametersInfoA(SPI_SETSCREENSAVEACTIVE, 1, 0, SPIF_SENDWININICHANGE);
 }
 
-int TrackGame::FindDataFile(const char* name, char* path) {
+int TrackGame::FindDataFile(const char* name, char* path)
+{
     return mode.FindDataFile(name, path);
 }
 
-int TrackGame::InProCircuitCareer() {
+int TrackGame::InProCircuitCareer()
+{
     if (proCircuit)
         return ui->playingDemo == 0;
     return 0;

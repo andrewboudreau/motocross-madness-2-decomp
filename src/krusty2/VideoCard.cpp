@@ -11,7 +11,8 @@
 // 0x0052d0d0..0x0052d2bc; the vfwdeco.cpp code comes before it and the
 // next TU's initializers (0x0052d2e0..) after it. Names are provisional.
 
-void DeleteDisplays() {
+void DeleteDisplays()
+{
     for (int i = 0; i < g_DisplayCount; i++) {
         if (g_Displays[i]) {
             delete g_Displays[i];
@@ -21,7 +22,8 @@ void DeleteDisplays() {
     g_DisplayCount = 0;
 }
 
-int CompareDisplayModes(const void* first, const void* second) {
+int CompareDisplayModes(const void* first, const void* second)
+{
     const DisplayMode* a = (const DisplayMode*)first;
     const DisplayMode* b = (const DisplayMode*)second;
     if (a->bitDepth != b->bitDepth)
@@ -40,7 +42,8 @@ int CompareDisplayModes(const void* first, const void* second) {
 // The bit field and +0x68 are cleared before the two
 // 0x7fffffff times: that order puts retail's `xor esi, esi` ahead of the
 // bit-2 mask.
-VideoCard::VideoCard() {
+VideoCard::VideoCard()
+{
     lastFlipFailed = 0;
     field_0x68 = 0;
     lastFrameTime = 0x7fffffff;
@@ -61,16 +64,19 @@ VideoCard::VideoCard() {
     totalVideoMemory = 0;
 }
 
-void VideoCard::ReleaseResources() {
+void VideoCard::ReleaseResources()
+{
     if (displayModes)
         DebugFree(displayModes, __FILE__, 63);
 }
 
-VideoCard::~VideoCard() {
+VideoCard::~VideoCard()
+{
     ReleaseResources();
 }
 
-int VideoCard::FindDisplayMode(int width, int height, int bitDepth, int bufferCount, int refreshRate) {
+int VideoCard::FindDisplayMode(int width, int height, int bitDepth, int bufferCount, int refreshRate)
+{
     qsort(displayModes, displayModeCount, sizeof(DisplayMode), CompareDisplayModes);
     for (int i = 0; i < displayModeCount; i++) {
         DisplayMode* mode = &displayModes[i];

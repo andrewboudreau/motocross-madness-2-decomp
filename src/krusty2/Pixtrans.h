@@ -6,11 +6,13 @@ class ColorMapper;
 
 // A 24-bit 0xRRGGBB colour as a 555 or 565 pixel (blue first, cast as a
 // whole: VC6 then keeps retail's per-component shifts).
-inline unsigned short Pack555(unsigned int color) {
+inline unsigned short Pack555(unsigned int color)
+{
     return (unsigned short)(((color >> 3) & 0x1f) | ((color >> 6) & 0x3e0) | ((color >> 9) & 0x7c00));
 }
 
-inline unsigned short Pack565(unsigned int color) {
+inline unsigned short Pack565(unsigned int color)
+{
     return (unsigned short)(((color >> 3) & 0x1f) | ((color >> 5) & 0x7e0) | ((color >> 8) & 0xf800));
 }
 

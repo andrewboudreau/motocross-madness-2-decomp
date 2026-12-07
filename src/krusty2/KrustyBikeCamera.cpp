@@ -25,13 +25,15 @@ static Vector3 kVec3ZAxis = Vector3(0.0f, 0.0f, 1.0f);
 static inline float VectorX(const Vector3& v) { return v.x; }
 
 // The inline dot product slot 34 uses; the grouping gives retail's y, x, z order.
-static inline float KrustyCameraDot(const Vector3& a, const Vector3& b) {
+static inline float KrustyCameraDot(const Vector3& a, const Vector3& b)
+{
     return a.z * b.z + (VectorX(a) * b.x + a.y * b.y);
 }
 
 // Restores the saved state (slot 62) and applies it; virtual
 // calls in a constructor bind statically.
-KrustyBikeCamera::KrustyBikeCamera(int flags) : BikeCamera(flags) {
+KrustyBikeCamera::KrustyBikeCamera(int flags) : BikeCamera(flags)
+{
     RestoreCameraState();
     SetCameraState(cameraState);
     krustyBike = 0;
@@ -48,7 +50,8 @@ KrustyBikeCamera::~KrustyBikeCamera() {}
 
 KrustyBikeCamera* KrustyBikeCamera::SetupFlyby(void* context, float fieldOfViewEaseRate, float distanceEaseRate,
                                                           float initialLookAhead, float initialFollowHeight, float initialYawOffset,
-                                                          int capacity, int count, const int* list) {
+                                                          int capacity, int count, const int* list)
+{
     if (!SetupBikeCamera(context, fieldOfViewEaseRate, distanceEaseRate, initialLookAhead, initialFollowHeight, initialYawOffset, capacity, count, list))
         return 0;
     LoadCameraFile("FlybyCam.vue");
@@ -56,7 +59,8 @@ KrustyBikeCamera* KrustyBikeCamera::SetupFlyby(void* context, float fieldOfViewE
 }
 
 // The FollowCamera search, unless the global +0x3430 blocks it.
-int KrustyBikeCamera::OnControlPress(ControlEvent* event, InputButtonState* entry) {
+int KrustyBikeCamera::OnControlPress(ControlEvent* event, InputButtonState* entry)
+{
     if (g_TrackGame->uiInteractionBlocked)
         return 0;
     return BikeCamera::OnControlPress(event, entry);
@@ -75,7 +79,8 @@ static bool s_networkStartViewActive;
 // tail). A virtual view of the first call fixes every later register, so retail has
 // exactly one more live temporary at that direct call. The forms tried are listed in
 // docs/FOLLOW_CAMERA.md.
-int KrustyBikeCamera::Tick(float frameTime) {
+int KrustyBikeCamera::Tick(float frameTime)
+{
     if (!raceView) {
         switch (g_TrackGame->mode.raceSettings.eventType) {
             case kEventNationals:
@@ -120,7 +125,8 @@ int KrustyBikeCamera::Tick(float frameTime) {
 
 // Keeps the point at least 3.5 above the subject's ground height
 // (easing +0x22c when it lifts it), and in modes 3 and 4 no higher than 400.
-void KrustyBikeCamera::ClampPositionAboveGround(Vector3* point) {
+void KrustyBikeCamera::ClampPositionAboveGround(Vector3* point)
+{
     bool capped = g_TrackGame->mode.GetSelectedSeries() == 3 ||
                   g_TrackGame->mode.GetSelectedSeries() == 4;
     Vector3 ground = *point;
@@ -135,14 +141,16 @@ void KrustyBikeCamera::ClampPositionAboveGround(Vector3* point) {
     }
 }
 
-unsigned char KrustyBikeCamera::IsLookBackHeld() {
+unsigned char KrustyBikeCamera::IsLookBackHeld()
+{
     return g_TrackGame->controlInterface->IsControlDown(0x0B, kModifierAny);
 }
 
 // Input 0x0a (unless +0x38c) clears +0x391/+0x392 when absent;
 // outside state 7 it also needs the bike's +0x108, its axis below -2 and no
 // +0x735 in vehicle mode.
-unsigned char KrustyBikeCamera::IsTargetViewHeld() {
+unsigned char KrustyBikeCamera::IsTargetViewHeld()
+{
     bool pressed;
     if (!targetCaster && g_TrackGame->controlInterface->IsControlDown(0x0A, kModifierAny)) {
         pressed = true;
@@ -161,7 +169,8 @@ unsigned char KrustyBikeCamera::IsTargetViewHeld() {
 }
 
 // +0x308 from the fov/zoom ratio and the bike's +0x43c.
-void KrustyBikeCamera::UpdateTurnYaw(bool flag) {
+void KrustyBikeCamera::UpdateTurnYaw(bool flag)
+{
     float ratio = fieldOfView / maxFieldOfView;
     if (cameraState != kCameraRider) {
         if (vehicleMode && !flag &&
@@ -175,7 +184,8 @@ void KrustyBikeCamera::UpdateTurnYaw(bool flag) {
 }
 
 // Saves the presets while in vehicle mode with the bike idle.
-void KrustyBikeCamera::SaveCameraPreset() {
+void KrustyBikeCamera::SaveCameraPreset()
+{
     if (vehicleMode && !bike->crashState) {
         g_TrackGame->mode.savedCameraPitch = followPitch;
         g_TrackGame->mode.savedCameraYaw = followYaw;
@@ -185,7 +195,8 @@ void KrustyBikeCamera::SaveCameraPreset() {
 }
 
 // Restores the saved presets.
-void KrustyBikeCamera::RestoreCameraPreset() {
+void KrustyBikeCamera::RestoreCameraPreset()
+{
     followPitch = g_TrackGame->mode.savedCameraPitch;
     followYaw = g_TrackGame->mode.savedCameraYaw;
     followDistance = g_TrackGame->mode.savedCameraDistance;
@@ -193,18 +204,21 @@ void KrustyBikeCamera::RestoreCameraPreset() {
 }
 
 // Restores the saved state.
-void KrustyBikeCamera::RestoreCameraState() {
+void KrustyBikeCamera::RestoreCameraState()
+{
     cameraState = g_TrackGame->mode.savedCameraState;
 }
 
 // Saves the state.
-void KrustyBikeCamera::SaveCameraState() {
+void KrustyBikeCamera::SaveCameraState()
+{
     g_TrackGame->mode.savedCameraState = cameraState;
 }
 
 // Shows the state's name (string 0x13b9 + state) for 1.5 s,
 // except in state 6.
-void KrustyBikeCamera::ShowCameraStateName() {
+void KrustyBikeCamera::ShowCameraStateName()
+{
     TextQueueOverlay* target = g_TrackGame->eventManager->FindTextQueue();
     if (target && cameraState != kCameraLookBack) {
         char text[260];
@@ -216,7 +230,8 @@ void KrustyBikeCamera::ShowCameraStateName() {
 
 // BikeCamera slot 34 (0x00417050) with a raw-target case while
 // the +0x3b8 view's +0x3f8 flag is set.
-Vector3 KrustyBikeCamera::GetStateFiveFollowPoint(float dt) {
+Vector3 KrustyBikeCamera::GetStateFiveFollowPoint(float dt)
+{
     Vector3 result;
     if (isCrashView) {
         bike->riderCharacter->modelNode->GetPositionIn(0, reinterpret_cast<Vec3*>(&result));
@@ -245,7 +260,8 @@ Vector3 KrustyBikeCamera::GetStateFiveFollowPoint(float dt) {
 
 // FollowCamera slot 48 plus a raw-target case while the +0x3b8
 // view flags are set.
-Vector3 KrustyBikeCamera::SelectFollowPoint(int a, bool flag, float dt) {
+Vector3 KrustyBikeCamera::SelectFollowPoint(int a, bool flag, float dt)
+{
     Vector3 result;
     if (cameraState == kCameraBirdsEye) {
         if (overrideActive)

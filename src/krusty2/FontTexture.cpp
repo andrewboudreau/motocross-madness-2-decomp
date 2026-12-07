@@ -10,7 +10,8 @@
 LoadedFontTextureManager FontTexture::s_loadedFonts;
 
 FontTexture::FontTexture(unsigned int count, const char* name)
-    : fontName(0), cells(new(__FILE__, 22) EArray<CharacterCell*>(count)), texture(0) {
+    : fontName(0), cells(new(__FILE__, 22) EArray<CharacterCell*>(count)), texture(0)
+{
     int length;
     unsigned int i;
 
@@ -21,12 +22,14 @@ FontTexture::FontTexture(unsigned int count, const char* name)
         (*cells)[i] = 0;
 }
 
-void FontTexture::Destroy(FontTexture* font) {
+void FontTexture::Destroy(FontTexture* font)
+{
     if (font)
         delete font;
 }
 
-FontTexture::~FontTexture() {
+FontTexture::~FontTexture()
+{
     unsigned int count;
     unsigned int i;
 
@@ -52,7 +55,8 @@ FontTexture::~FontTexture() {
 // The cell with character code `code`, or 0. The test stays
 // at the top of the loop only as `while (1)` with a `break`; a `for` or
 // `while (i < count)` loop is rotated to test at the bottom.
-CharacterCell* FontTexture::FindCell(int code) {
+CharacterCell* FontTexture::FindCell(int code)
+{
     unsigned int i = 0;
 
     while (1) {
@@ -65,19 +69,23 @@ CharacterCell* FontTexture::FindCell(int code) {
     return 0;
 }
 
-void FontTexture::SetCell(unsigned int index, CharacterCell* cell) {
+void FontTexture::SetCell(unsigned int index, CharacterCell* cell)
+{
     (*cells)[index] = cell;
 }
 
-void FontTexture::SetTexture(TextureMap* newTexture) {
+void FontTexture::SetTexture(TextureMap* newTexture)
+{
     texture = newTexture;
 }
 
-const char* FontTexture::GetFontName() {
+const char* FontTexture::GetFontName()
+{
     return fontName;
 }
 
-TextureMap* FontTexture::GetTexture() {
+TextureMap* FontTexture::GetTexture()
+{
     return texture;
 }
 
@@ -86,7 +94,8 @@ TextureMap* FontTexture::GetTexture() {
 // return: an early `return node->font;` lets VC6 delay the esi/edi saves past
 // it, and a block around the cell loop's locals moves their stack slots.
 FontTexture* FontTexture::Load(const char* name, const char* path, const char* textureName,
-                                                int format, TextureMapManager* manager, TextureContext* textures) {
+                                                int format, TextureMapManager* manager, TextureContext* textures)
+{
     FontTextureNode* node;
     FileStream* stream;
     unsigned int count;

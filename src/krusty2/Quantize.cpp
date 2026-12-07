@@ -5,7 +5,8 @@
 #include "TextureMap.h"
 #include "ResourceEntry.h"
 
-ColorMapper* ColorMapper::LoadShared(const char* name) {
+ColorMapper* ColorMapper::LoadShared(const char* name)
+{
     ResourceItem* entry = g_ResourceManager->FindItem(name, 0);
     ColorMapper* mapper;
 
@@ -21,7 +22,8 @@ ColorMapper* ColorMapper::LoadShared(const char* name) {
     return mapper;
 }
 
-void ColorMapper::Build16BitTables() {
+void ColorMapper::Build16BitTables()
+{
     int i;
 
     for (i = 0; i < 256; i++) {
@@ -33,7 +35,8 @@ void ColorMapper::Build16BitTables() {
 // Reads the palette and the two lookup tables, each stored raw
 // or LZW-compressed, then reserves one more entry for magenta (the colour
 // key) when the palette is not full.
-ColorMapper::ColorMapper(FileStream* stream) {
+ColorMapper::ColorMapper(FileStream* stream)
+{
     int compressed;
 
     if (stream->Read(&firstIndex, 4, 1) != 1)
@@ -98,20 +101,24 @@ ColorMapper::ColorMapper(FileStream* stream) {
     Build16BitTables();
 }
 
-ColorMapper::~ColorMapper() {
+ColorMapper::~ColorMapper()
+{
     void* entry = g_ResourceManager->FindItemByObject(this);
     if (entry)
         g_ResourceManager->SetItemObject(entry, 0);
 }
 
-unsigned char* ColorMapper::GetColors() {
+unsigned char* ColorMapper::GetColors()
+{
     return entries[0];
 }
 
-unsigned char* ColorMapper::GetIndexFrom555() {
+unsigned char* ColorMapper::GetIndexFrom555()
+{
     return indexFrom555;
 }
 
-unsigned char* ColorMapper::GetIndexFrom565() {
+unsigned char* ColorMapper::GetIndexFrom565()
+{
     return indexFrom565;
 }

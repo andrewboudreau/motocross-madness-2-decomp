@@ -19,11 +19,13 @@ static const Vector3 kVec3ZAxis = Vector3(0.0f, 0.0f, 1.0f);
 static inline float VectorX(const Vector3& v) { return v.x; }
 
 // The inline dot product slot 34 uses; the grouping gives retail's y, x, z order.
-static inline float BikeCameraDot(const Vector3& a, const Vector3& b) {
+static inline float BikeCameraDot(const Vector3& a, const Vector3& b)
+{
     return a.z * b.z + (VectorX(a) * b.x + a.y * b.y);
 }
 
-BikeCamera::BikeCamera(int flags) : VehicleCamera(flags) {
+BikeCamera::BikeCamera(int flags) : VehicleCamera(flags)
+{
     bike = 0;
 }
 
@@ -32,7 +34,8 @@ BikeCamera::~BikeCamera() {}
 
 BikeCamera* BikeCamera::SetupBikeCamera(void* context, float fieldOfViewEaseRate, float distanceEaseRate, float initialLookAhead,
                                               float initialFollowHeight, float initialYawOffset, int capacity, int count,
-                                              const int* list) {
+                                              const int* list)
+{
     if (!SetupVehicleCamera(context, fieldOfViewEaseRate, distanceEaseRate, initialLookAhead, initialFollowHeight, initialYawOffset, capacity, count, list))
         return 0;
     return this;
@@ -40,7 +43,8 @@ BikeCamera* BikeCamera::SetupBikeCamera(void* context, float fieldOfViewEaseRate
 
 // Table entries 0 (rider's head) and 1 (target point) with two
 // values that depend on bike state 6, then slot 38.
-void BikeCamera::SteerToKeepTargetOnScreen(float dt) {
+void BikeCamera::SteerToKeepTargetOnScreen(float dt)
+{
     bool special = bike->crashReason == 6;
     float raiseRate;
     float lowerRate;
@@ -60,7 +64,8 @@ void BikeCamera::SteerToKeepTargetOnScreen(float dt) {
 }
 
 // 38% of the way from the rider's head to the target point.
-Vector3 BikeCamera::GetTargetPoint() {
+Vector3 BikeCamera::GetTargetPoint()
+{
     SoultreeObject* headPart = bike->riderCharacter->modelNode->FindByName("Head");
     Vector3 head;
     headPart->GetPositionIn(0, reinterpret_cast<Vec3*>(&head));
@@ -76,7 +81,8 @@ Vector3 BikeCamera::GetTargetPoint() {
 // 4 - 0.006 * height below height 500); otherwise the target point plus the
 // +0x29c direction times a distance built from the dot product with slot
 // 33, the fov/zoom ratio and vehicle +0x438. Raised by 3.
-Vector3 BikeCamera::GetStateFiveFollowPoint(float dt) {
+Vector3 BikeCamera::GetStateFiveFollowPoint(float dt)
+{
     Vector3 result;
     if (isCrashView) {
         bike->riderCharacter->modelNode->GetPositionIn(0, reinterpret_cast<Vec3*>(&result));
@@ -102,28 +108,33 @@ Vector3 BikeCamera::GetStateFiveFollowPoint(float dt) {
 }
 
 // The rider's head position.
-Vector3 BikeCamera::GetOnboardEyePosition() {
+Vector3 BikeCamera::GetOnboardEyePosition()
+{
     SoultreeObject* headPart = bike->riderCharacter->modelNode->FindByName("Head");
     Vector3 head;
     headPart->GetPositionIn(0, reinterpret_cast<Vec3*>(&head));
     return head;
 }
 
-void BikeCamera::HideSubject() {
+void BikeCamera::HideSubject()
+{
     static_cast<D3DIMSoultreeObject*>(bike->modelNode)->ClearScreenRects();
     static_cast<D3DIMSoultreeObject*>(bike->riderCharacter->modelNode)->ClearScreenRects();
 }
 
-void BikeCamera::ShowSubject() {
+void BikeCamera::ShowSubject()
+{
     bike->modelNode->ClearFlag14c();
     bike->riderCharacter->modelNode->ClearFlag14c();
 }
 
-float BikeCamera::GetRoll() {
+float BikeCamera::GetRoll()
+{
     return bike->savedCosRoll * bike->savedRoll;
 }
 
-bool BikeCamera::ShouldFollowSubject() {
+bool BikeCamera::ShouldFollowSubject()
+{
     return FollowCamera::ShouldFollowSubject() || !vehicleMode || !bike->crashState ||
            (bike->crashReason == 6 && bike->wrecker->wreckState != 3);
 }

@@ -5,5 +5,6 @@
 // QueryCollisions dispatch sites pass (hitObject, this) and pop both arguments.
 // The semantic name and original TU are provisional. Other users of this
 // shared empty address do not establish method or class identity.
-void CollisionEmptyCallback(CollisionObject*, CollisionObject*) {
+void CollisionEmptyCallback(CollisionObject*, CollisionObject*)
+{
 }

@@ -17,7 +17,8 @@ static const Vector3 kVec3XAxis = Vector3(1.0f, 0.0f, 0.0f);
 static const Vector3 kVec3YAxis = Vector3(0.0f, 1.0f, 0.0f);
 static const Vector3 kVec3ZAxis = Vector3(0.0f, 0.0f, 1.0f);
 
-TextureMap::TextureMap(TextureMapManager* manager, int registered) {
+TextureMap::TextureMap(TextureMapManager* manager, int registered)
+{
     nextTexture = 0;
     previousTexture = 0;
     ownerManager = manager;
@@ -152,7 +153,8 @@ failed:
 
 // Releases +0x28, unregisters from the manager and drops the
 // resource manager's entry for the texture.
-TextureMap::~TextureMap() {
+TextureMap::~TextureMap()
+{
     if (sourcePalette)
         sourcePalette->Release();
     if (ownerManager)
@@ -162,7 +164,8 @@ TextureMap::~TextureMap() {
         g_ResourceManager->SetItemObject(entry, 0);
 }
 
-int TextureMap::SetBlendModes(int srcBlend, int destBlend) {
+int TextureMap::SetBlendModes(int srcBlend, int destBlend)
+{
     if (IsFormat4444Or8888(mapFormat)) {
         for (int i = 0; i < statePairCount; i++) {
             if (statePairs[i].state == D3DRENDERSTATE_SRCBLEND)

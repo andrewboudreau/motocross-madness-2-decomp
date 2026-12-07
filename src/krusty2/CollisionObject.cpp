@@ -41,7 +41,8 @@ void CollisionModelShape_Free(void* s);
 void CollisionMeshShape_Free(void* s);
 
 // Frees a hull's trees and vertices; the caller frees the hull itself.
-void CollisionHullShape_Free(CollisionHullShape* s) {
+void CollisionHullShape_Free(CollisionHullShape* s)
+{
     if (s->triangleTree)
         FreeBoxTree(static_cast<QueryTreeNode*>(s->triangleTree));
     if (s->pointTree)
@@ -52,7 +53,8 @@ void CollisionHullShape_Free(CollisionHullShape* s) {
 
 // Frees a model payload: its elements' trees, the element arrays and the payload.
 //! codegen: the hulls indexed through a reference -> COLLISIONOBJECT.md#collisionmodelshape_free
-void CollisionModelShape_Free(void* shape) {
+void CollisionModelShape_Free(void* shape)
+{
     CollisionModelShapeData* shapeData = (CollisionModelShapeData*)shape;
     CollisionModelShapeData& model = *shapeData;
     for (int i = 0; i < model.hullCount; i++)
@@ -64,7 +66,8 @@ void CollisionModelShape_Free(void* shape) {
 }
 
 // Frees a static mesh payload and its box tree.
-void CollisionMeshShape_Free(void* shape) {
+void CollisionMeshShape_Free(void* shape)
+{
     CollisionMeshShapeData* shapeData = (CollisionMeshShapeData*)shape;
     if (shapeData->boxTree)
         FreeBoxTree(static_cast<QueryTreeNode*>(shapeData->boxTree));
@@ -208,7 +211,8 @@ void CollisionRelativeFrame(Matrix4* out, const Matrix4* m1, const Matrix4* m2, 
     CollisionRelativeTransform(out, &t1, &t2);
 }
 
-void CollisionObject::FreeShape() {
+void CollisionObject::FreeShape()
+{
     if (shape != 0) {
         switch (shapeType) {
         case 0:

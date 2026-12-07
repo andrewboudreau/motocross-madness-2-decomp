@@ -4,6 +4,7 @@
 // ownership or equate this method with other classes' forwarding methods.
 #include "CollisionObject.h"
 
-int CollisionObject::Tick(float frameTime) {
+int CollisionObject::Tick(float frameTime)
+{
     return GameObject::Tick(frameTime);
 }

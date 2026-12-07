@@ -11,25 +11,29 @@
 template <class T>
 class EArray {
 public:
-    EArray(unsigned int count) {
+    EArray(unsigned int count)
+    {
         m_data = new(__FILE__, 53) T[count];
         m_base = 0;
         m_count = count;
     }
 
-    ~EArray() {
+    ~EArray()
+    {
         delete m_data;
         m_data = 0;
     }
 
     // The offset is named: retail's SelectFont (0x0050ade0) forms it in
     // eax with the array in ecx, as a direct `m_data[index - m_base]` does not.
-    T& operator[](unsigned int index) {
+    T& operator[](unsigned int index)
+    {
         unsigned int offset = index - m_base;
         return m_data[offset];
     }
 
-    unsigned int Count() {
+    unsigned int Count()
+    {
         return m_count;
     }
 

@@ -28,7 +28,8 @@ struct LeaveRaceMessage {
     char playerName[16];
 };
 
-void ExitDlg::HandleEvent(DialogEvent* event) {
+void ExitDlg::HandleEvent(DialogEvent* event)
+{
     switch (event->kind) {
     case kDialogCommand:
         if (!_stricmp("ButMiddle", event->controlName)) {
@@ -102,7 +103,8 @@ void ExitDlg::HandleEvent(DialogEvent* event) {
     }
 }
 
-void ContinueDlg::HandleEvent(DialogEvent* event) {
+void ContinueDlg::HandleEvent(DialogEvent* event)
+{
     switch (event->kind) {
     case kDialogCommand:
         if (!_stricmp("ButMiddle", event->controlName)) {
@@ -126,7 +128,8 @@ void ContinueDlg::HandleEvent(DialogEvent* event) {
     }
 }
 
-void FormatTime(char* text, float seconds) {
+void FormatTime(char* text, float seconds)
+{
     if (seconds == 0.0f || seconds == FLT_MAX) {
         strcpy(text, "00:00:00.00");
         return;
@@ -136,7 +139,8 @@ void FormatTime(char* text, float seconds) {
     sprintf(text, "%02d:%02d:%05.2f", hours, minutes, seconds - hours * 3600 - minutes * 60);
 }
 
-void VCRDlg::HandleEvent(DialogEvent* event) {
+void VCRDlg::HandleEvent(DialogEvent* event)
+{
     BikeRace* view = g_TrackGame->eventManager->FindRaceView();
     switch (event->kind) {
     case kDialogInit:
@@ -279,11 +283,13 @@ void VCRDlg::HandleEvent(DialogEvent* event) {
 }
 
 // 0x00532890 (folded with Wrecker::OnControlPress)
-int VCRDlg::OnControlPress(ControlEvent* event, InputButtonState* entry) {
+int VCRDlg::OnControlPress(ControlEvent* event, InputButtonState* entry)
+{
     return GameObject::OnControlPress(event, entry);
 }
 
-int VCRDlg::Tick(float frameTime) {
+int VCRDlg::Tick(float frameTime)
+{
     char text[32];
     guiManager->ShowCursors(1);
     UIScrollBar* slider = static_cast<UIScrollBar*>(FindControl("SliderTime", kControlHScrollBar));
@@ -301,7 +307,8 @@ int VCRDlg::Tick(float frameTime) {
     return UIDialog::Tick(frameTime);
 }
 
-void VCRDlg::ShowReplayMode() {
+void VCRDlg::ShowReplayMode()
+{
     BikeRace* view = g_TrackGame->eventManager->FindRaceView();
     UIMultiState* play = static_cast<UIMultiState*>(FindControl("TogPlay", kControlMultiState));
     UIMultiState* pause = static_cast<UIMultiState*>(FindControl("TogPause", kControlMultiState));

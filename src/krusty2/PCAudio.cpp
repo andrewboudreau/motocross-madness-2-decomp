@@ -65,7 +65,8 @@ int g_EnumeratedSoundDeviceCount;
 
 // Waits for the half-played events and refills the half that
 // just finished playing, until the stop event.
-unsigned __stdcall SoundRefillNotifier::RefillThreadProc(void* context) {
+unsigned __stdcall SoundRefillNotifier::RefillThreadProc(void* context)
+{
     Sound* sound = (Sound*)context;
     HANDLE events[3];
     unsigned long result;
@@ -105,7 +106,8 @@ stopped:
     return 0;
 }
 
-SoundRefillNotifier::SoundRefillNotifier() {
+SoundRefillNotifier::SoundRefillNotifier()
+{
     ownerSound = 0;
     notify = 0;
     firstHalfEvent = 0;
@@ -117,7 +119,8 @@ SoundRefillNotifier::SoundRefillNotifier() {
 
 // Creates the events and thread and asks for notifications at
 // the start of each half of the buffer.
-int SoundRefillNotifier::StartRefillThread(Sound* sound) {
+int SoundRefillNotifier::StartRefillThread(Sound* sound)
+{
     DSBPositionNotify positions[2];
     unsigned threadId;
 
@@ -139,7 +142,8 @@ int SoundRefillNotifier::StartRefillThread(Sound* sound) {
 }
 
 // Stops the thread and closes the handles.
-SoundRefillNotifier::~SoundRefillNotifier() {
+SoundRefillNotifier::~SoundRefillNotifier()
+{
     if (ownerSound) {
         if (refillThread) {
             SetEvent(stopEvent);
@@ -176,7 +180,8 @@ SoundRefillNotifier::~SoundRefillNotifier() {
 // out inside the last branch; the two early failures keep their own
 // epilogues.
 Sound* LoadEntrySound(SoundGroup* group, const char* name, int flags, int controls, int duplicates,
-                      int streamBytes) {
+                      int streamBytes)
+{
     ResourceItem* entry = g_ResourceManager->FindItem(name, 0);
     if (!entry)
         return 0;
@@ -207,7 +212,8 @@ failed:
 }
 
 // An empty sound of `type` in `group`.
-Sound::Sound(SoundGroup* group, int type) {
+Sound::Sound(SoundGroup* group, int type)
+{
     soundGroup = group;
     group->AddMember(this);
     dsBuffer = 0;
@@ -251,7 +257,8 @@ Sound::Sound(SoundGroup* group, int type) {
 }
 
 // Unloads the sound and unregisters it everywhere.
-Sound::~Sound() {
+Sound::~Sound()
+{
     if (notifier)
         delete notifier;
     if (sourceStream && !sourceStream->innerStream)
@@ -278,7 +285,8 @@ Sound::~Sound() {
 
 // Plays the sound (with its play flags; DSBPLAY_LOCHARDWARE
 // asks for a hardware voice, retried in software).
-int Sound::Play() {
+int Sound::Play()
+{
     if (SoundSystem()->audioStarted && dsBuffer) {
         lastPlayTime = ReadClock();
         ApplyCachedSettings();
@@ -302,7 +310,8 @@ failed:
 }
 
 // Applies the cached frequency, volume, pan and 3D settings.
-int Sound::ApplyCachedSettings() {
+int Sound::ApplyCachedSettings()
+{
     if ((controlsSet & DSBCAPS_CTRLFREQUENCY) && !SetFrequency(currentFrequency, 1))
         return 0;
     if ((controlsSet & DSBCAPS_CTRLVOLUME) && !SetVolume(currentVolume, 1))
@@ -329,7 +338,8 @@ int Sound::ApplyCachedSettings() {
 // of `streamBytes` (default 128000); deferred ones (flag 4) stop after the
 // header.
 int Sound::LoadWave(FileStream* stream, unsigned long flags, unsigned long controls,
-    int duplicates, int streamBytes) {
+    int duplicates, int streamBytes)
+{
     if (!stream || !SoundSystem() || !SoundSystem()->audioStarted)
         return 0;
     int is3D = (flags >> 3) & 1;
@@ -411,7 +421,8 @@ failed:
 // Static sounds (flags 1 and 4) are read completely; streamed sounds
 // (flag 2) keep the stream.
 int Sound::Load(const char* name, FileStream* stream, int flags, int controls, int duplicates,
-                int streamBytes) {
+                int streamBytes)
+{
     FileStream* file;
 
     if (!SoundSystem() || !SoundSystem()->audioStarted)
@@ -446,7 +457,8 @@ failed:
 
 // Buffer control flags for sound flags 1 (volume), 2 (pan) and
 // 4 (frequency).
-unsigned long Sound::GetBufferControlFlags(unsigned long flags) {
+unsigned long Sound::GetBufferControlFlags(unsigned long flags)
+{
     unsigned long controls = 0;
     if (flags & 1)
         controls = DSBCAPS_CTRLVOLUME;
@@ -458,7 +470,8 @@ unsigned long Sound::GetBufferControlFlags(unsigned long flags) {
 }
 
 // Shares `source`'s buffer.
-int Sound::DuplicateFrom(Sound* source) {
+int Sound::DuplicateFrom(Sound* source)
+{
     if (!source || !SoundSystem() || !SoundSystem()->audioStarted)
         return 0;
     ReleaseBuffers();
@@ -486,7 +499,8 @@ int Sound::DuplicateFrom(Sound* source) {
 
 // Whether the buffer's property set supports `support` for
 // property `id` of `set`.
-int Sound::SupportsProperty(const Guid* set, unsigned long id, unsigned long support) {
+int Sound::SupportsProperty(const Guid* set, unsigned long id, unsigned long support)
+{
     unsigned long supported;
     if ((propertySet || QueryPropertySet()) && propertySet->QuerySupport(set, id, &supported) >= 0 &&
         (supported & support) == support)
@@ -496,7 +510,8 @@ int Sound::SupportsProperty(const Guid* set, unsigned long id, unsigned long sup
 
 // Sets a property through the buffer's property set.
 int Sound::SetProperty(const Guid* set, unsigned long id, void* instance,
-    unsigned long instanceSize, void* data, unsigned long dataSize) {
+    unsigned long instanceSize, void* data, unsigned long dataSize)
+{
     if (!SoundSystem() || !SoundSystem()->audioStarted)
         return 0;
     if (!propertySet && !QueryPropertySet())
@@ -509,7 +524,8 @@ int Sound::SetProperty(const Guid* set, unsigned long id, void* instance,
 // play directly, streamed ones get a new notifier first; deferred ones are
 // queued for the loader. Failures after the lock leave the critical section
 // held (retail behaviour).
-int Sound::PlayWithOptions(int restart, unsigned long playFlags, int preferHardware) {
+int Sound::PlayWithOptions(int restart, unsigned long playFlags, int preferHardware)
+{
     if (!SoundSystem()->audioStarted || !soundGroup || !soundGroup->playEnabled ||
         soundGroup->isPaused)
         return 1;
@@ -590,7 +606,8 @@ failed:
 
 // Stops a playing sound (a streamed one is refilled from its
 // start); `rewind` also moves the play position back to 0.
-int Sound::Stop(int rewind) {
+int Sound::Stop(int rewind)
+{
     if (!SoundSystem()->audioStarted)
         return 1;
     if (dsBuffer && bufferReady) {
@@ -626,7 +643,8 @@ failed:
 }
 
 // Whether the sound is playing (or, streamed, waiting to).
-int Sound::IsPlaying() {
+int Sound::IsPlaying()
+{
     if (!SoundSystem()->audioStarted)
         return 0;
     if (soundFlags & 4) {
@@ -651,7 +669,8 @@ int Sound::IsPlaying() {
 
 // Sets the frequency (100..100000 Hz) of the sound and its
 // duplicates; unless `force`, only while playing and when it changes.
-int Sound::SetFrequency(unsigned long frequency, int force) {
+int Sound::SetFrequency(unsigned long frequency, int force)
+{
     if (!SoundSystem()->audioStarted)
         return 1;
     if (dsBuffer && bufferReady &&
@@ -676,7 +695,8 @@ failed:
 }
 
 // Sets the volume (-10000..0) of a 2D sound and its duplicates.
-int Sound::SetVolume(long volume, int force) {
+int Sound::SetVolume(long volume, int force)
+{
     if (!SoundSystem()->audioStarted)
         return 1;
     if (dsBuffer && !dsBuffer3D && bufferReady &&
@@ -705,7 +725,8 @@ failed:
 }
 
 // Sets the pan of a 2D sound and its duplicates.
-int Sound::SetPan(long pan, int force) {
+int Sound::SetPan(long pan, int force)
+{
     if (!SoundSystem()->audioStarted)
         return 1;
     if (dsBuffer && !dsBuffer3D && bufferReady &&
@@ -727,20 +748,23 @@ failed:
     return 0;
 }
 
-int Sound::GetBufferPosition(unsigned long* play, unsigned long* write) {
+int Sound::GetBufferPosition(unsigned long* play, unsigned long* write)
+{
     if (!SoundSystem()->audioStarted || !dsBuffer)
         return 1;
     return dsBuffer->GetCurrentPosition(play, write) >= 0;
 }
 
-int Sound::SetBufferPosition(unsigned long position) {
+int Sound::SetBufferPosition(unsigned long position)
+{
     if (!SoundSystem()->audioStarted || !dsBuffer)
         return 1;
     return dsBuffer->SetCurrentPosition(position) >= 0;
 }
 
 // Restores a lost buffer and refills a static or archived one.
-int Sound::RestoreBuffer() {
+int Sound::RestoreBuffer()
+{
     unsigned long status;
     if (dsBuffer) {
         dsBuffer->GetStatus(&status);
@@ -755,7 +779,8 @@ int Sound::RestoreBuffer() {
 }
 
 // Pauses (stopping a playing sound) or resumes it.
-int Sound::SetPaused(int paused) {
+int Sound::SetPaused(int paused)
+{
     if (paused) {
         if (!isPaused) {
             pausedWhilePlaying = IsPlaying();
@@ -772,7 +797,8 @@ int Sound::SetPaused(int paused) {
 
 // Advances a fade by `elapsed` seconds; a fade-out stops the
 // sound at its target volume, a fade-in ends at full volume.
-int Sound::UpdateFade(float elapsed) {
+int Sound::UpdateFade(float elapsed)
+{
     if (isFading) {
         int step = 0;
         if (fade.length)
@@ -798,7 +824,8 @@ int Sound::UpdateFade(float elapsed) {
 
 // Releases the buffers. A streamed sound being filled spins
 // until the fill ends (retail reads the flag once, so it never ends).
-void Sound::ReleaseBuffers() {
+void Sound::ReleaseBuffers()
+{
     EnterCriticalSection(&bufferLock);
     if (soundFlags & 4) {
         while (isFilling) {
@@ -835,7 +862,8 @@ void Sound::ReleaseBuffers() {
 // Locks part of the buffer.
 int Sound::LockBuffer(unsigned long offset, unsigned long bytes, void** first,
     unsigned long* firstBytes, void** second, unsigned long* secondBytes,
-    unsigned long flags) {
+    unsigned long flags)
+{
     if (!dsBuffer) {
         *first = 0;
         *second = 0;
@@ -844,7 +872,8 @@ int Sound::LockBuffer(unsigned long offset, unsigned long bytes, void** first,
     return dsBuffer->Lock(offset, bytes, first, firstBytes, second, secondBytes, flags) >= 0;
 }
 
-int Sound::UnlockBuffer(void* first, unsigned long firstBytes, void* second, unsigned long secondBytes) {
+int Sound::UnlockBuffer(void* first, unsigned long firstBytes, void* second, unsigned long secondBytes)
+{
     if (dsBuffer && first)
         return dsBuffer->Unlock(first, firstBytes, second, secondBytes) >= 0;
     return 0;
@@ -854,7 +883,8 @@ int Sound::UnlockBuffer(void* first, unsigned long firstBytes, void* second, uns
 // skipping the 44-byte header. Both branches end at one `return 1`, which
 // retail places after the file branch's delete, so the archive branch's
 // success jumps there; each file failure deletes the stream on its own path.
-int Sound::FillBufferFromFile(DirectSoundBuffer** buffer) {
+int Sound::FillBufferFromFile(DirectSoundBuffer** buffer)
+{
     if (!buffer)
         return 0;
     if (isPacked) {
@@ -893,7 +923,8 @@ int Sound::FillBufferFromFile(DirectSoundBuffer** buffer) {
 // end of the data a looping sound rewinds to the data start; any other is
 // silenced and stopped.
 int Sound::FillBufferFromStream(DirectSoundBuffer** buffer, FileStream* stream, unsigned long offset,
-    unsigned long bytes) {
+    unsigned long bytes)
+{
     void* first;
     unsigned long firstBytes;
     void* second;
@@ -938,7 +969,8 @@ int Sound::FillBufferFromStream(DirectSoundBuffer** buffer, FileStream* stream, 
 }
 
 // Creates the buffer a streamed sound is loaded into.
-int Sound::CreatePendingBuffer() {
+int Sound::CreatePendingBuffer()
+{
     ReleaseBuffers();
     int stereo = waveHeader.channels > 1;
     int is3D = (soundFlags >> 3) & 1;
@@ -956,7 +988,8 @@ failed:
 // hardware or deferred, 3D ones with the 3D algorithm.
 int Sound::CreateBuffer(DirectSoundBuffer** buffer, unsigned long bytes, unsigned long rate,
     int bits, int blockAlign, int stereo, int is3D,
-    int isStatic, unsigned long flags, int hardware) {
+    int isStatic, unsigned long flags, int hardware)
+{
     PcmWaveFormat format;
     DirectSoundBufferDesc desc;
 
@@ -992,13 +1025,15 @@ int Sound::CreateBuffer(DirectSoundBuffer** buffer, unsigned long bytes, unsigne
     return 1;
 }
 
-int Sound::DuplicateBuffer(DirectSoundBuffer** duplicate, Sound* source) {
+int Sound::DuplicateBuffer(DirectSoundBuffer** duplicate, Sound* source)
+{
     if (!source || !source->dsBuffer)
         return 0;
     return SoundSystem()->directSound->DuplicateSoundBuffer(source->dsBuffer, duplicate) >= 0;
 }
 
-int Sound::Query3DBuffer(DirectSoundBuffer* buffer, DirectSound3DBuffer** buffer3D) {
+int Sound::Query3DBuffer(DirectSoundBuffer* buffer, DirectSound3DBuffer** buffer3D)
+{
     if (!buffer)
         goto failed;
     if (buffer->QueryInterface(IID_IDirectSound3DBuffer, (void**)buffer3D) < 0)
@@ -1008,7 +1043,8 @@ failed:
     return 0;
 }
 
-int Sound::QueryPropertySet() {
+int Sound::QueryPropertySet()
+{
     if (!dsBuffer)
         return 0;
     if (dsBuffer->QueryInterface(IID_IKsPropertySet, (void**)&propertySet) < 0)
@@ -1016,7 +1052,8 @@ int Sound::QueryPropertySet() {
     return propertySet != 0;
 }
 
-int Sound::Set3DParameters(DS3DBuffer* parameters) {
+int Sound::Set3DParameters(DS3DBuffer* parameters)
+{
     if (SoundSystem()->audioStarted && dsBuffer && dsBuffer3D && bufferReady) {
         parameters->size = sizeof(*parameters);
         if (dsBuffer3D->SetAllParameters(parameters, DS3D_DEFERRED) < 0)
@@ -1025,7 +1062,8 @@ int Sound::Set3DParameters(DS3DBuffer* parameters) {
     return 1;
 }
 
-int Sound::Set3DMode(unsigned long mode) {
+int Sound::Set3DMode(unsigned long mode)
+{
     if (SoundSystem()->audioStarted && dsBuffer && dsBuffer3D && bufferReady) {
         if (dsBuffer3D->SetMode(mode, DS3D_DEFERRED) < 0)
             return 0;
@@ -1035,7 +1073,8 @@ int Sound::Set3DMode(unsigned long mode) {
 
 // 0x004bd7e0-0x004bdb60: cache a 3D setting and, when forced or changed
 // while playing, apply it (deferred).
-int Sound::Set3DPosition(Vector3 position, int force) {
+int Sound::Set3DPosition(Vector3 position, int force)
+{
     if (SoundSystem()->audioStarted) {
         if (dsBuffer && dsBuffer3D && bufferReady &&
             (force || ((parameters3D.position.x != position.x || parameters3D.position.y != position.y ||
@@ -1049,7 +1088,8 @@ int Sound::Set3DPosition(Vector3 position, int force) {
     return 1;
 }
 
-int Sound::Set3DVelocity(Vector3 velocity, int force) {
+int Sound::Set3DVelocity(Vector3 velocity, int force)
+{
     if (SoundSystem()->audioStarted) {
         if (dsBuffer && dsBuffer3D && bufferReady &&
             (force || ((parameters3D.velocity.x != velocity.x || parameters3D.velocity.y != velocity.y ||
@@ -1063,7 +1103,8 @@ int Sound::Set3DVelocity(Vector3 velocity, int force) {
     return 1;
 }
 
-int Sound::Set3DDistanceRange(float minDistance, float maxDistance, int force) {
+int Sound::Set3DDistanceRange(float minDistance, float maxDistance, int force)
+{
     if (SoundSystem()->audioStarted) {
         if (dsBuffer && dsBuffer3D && bufferReady &&
             (force || ((parameters3D.minDistance != minDistance || parameters3D.maxDistance != maxDistance) &&
@@ -1077,7 +1118,8 @@ int Sound::Set3DDistanceRange(float minDistance, float maxDistance, int force) {
     return 1;
 }
 
-int Sound::Set3DConeAngles(unsigned long insideConeAngle, unsigned long outsideConeAngle, int force) {
+int Sound::Set3DConeAngles(unsigned long insideConeAngle, unsigned long outsideConeAngle, int force)
+{
     if (SoundSystem()->audioStarted) {
         if (dsBuffer && dsBuffer3D && bufferReady &&
             (force || ((parameters3D.insideConeAngle != insideConeAngle ||
@@ -1092,7 +1134,8 @@ int Sound::Set3DConeAngles(unsigned long insideConeAngle, unsigned long outsideC
     return 1;
 }
 
-int Sound::Set3DConeOrientation(Vector3 orientation, int force) {
+int Sound::Set3DConeOrientation(Vector3 orientation, int force)
+{
     if (SoundSystem()->audioStarted) {
         if (dsBuffer && dsBuffer3D && bufferReady &&
             (force || ((parameters3D.coneOrientation.x != orientation.x ||
@@ -1107,7 +1150,8 @@ int Sound::Set3DConeOrientation(Vector3 orientation, int force) {
     return 1;
 }
 
-int Sound::Set3DConeOutsideVolume(long volume, int force) {
+int Sound::Set3DConeOutsideVolume(long volume, int force)
+{
     if (SoundSystem()->audioStarted) {
         if (dsBuffer && dsBuffer3D && bufferReady &&
             (force || (parameters3D.coneOutsideVolume != volume && IsPlaying()))) {
@@ -1120,7 +1164,8 @@ int Sound::Set3DConeOutsideVolume(long volume, int force) {
 }
 
 // qsort order of sounds, least recently played first.
-static int __cdecl CompareSounds(const void* a, const void* b) {
+static int __cdecl CompareSounds(const void* a, const void* b)
+{
     Sound* first = *(Sound**)a;
     Sound* second = *(Sound**)b;
     if (first->lastPlayTime < second->lastPlayTime)
@@ -1133,7 +1178,8 @@ static int __cdecl CompareSounds(const void* a, const void* b) {
 // unless it was stopped meanwhile.
 // Not exact (91 of 483 bytes, 478 compiled: retail keeps `audio` in ebp and
 // the queue lock then `loaded` in ebx; docs/AUDIO_LOADER_THREAD.md).
-unsigned __stdcall SoundMemoryManager::LoaderThreadProc(void* context) {
+unsigned __stdcall SoundMemoryManager::LoaderThreadProc(void* context)
+{
     SoundMemoryManager* audio = (SoundMemoryManager*)context;
     HANDLE events[2];
     unsigned long result;
@@ -1196,7 +1242,8 @@ stopped:
     return 0;
 }
 
-SoundMemoryManager::SoundMemoryManager() {
+SoundMemoryManager::SoundMemoryManager()
+{
     loaderThread = 0;
     stopEvent = 0;
     queuedEvent = 0;
@@ -1206,7 +1253,8 @@ SoundMemoryManager::SoundMemoryManager() {
 }
 
 // Signals the thread to stop and waits for it.
-SoundMemoryManager::~SoundMemoryManager() {
+SoundMemoryManager::~SoundMemoryManager()
+{
     if (loaderThread) {
         SetEvent(stopEvent);
         WaitForSingleObject(loaderThread, INFINITE);
@@ -1227,7 +1275,8 @@ SoundMemoryManager::~SoundMemoryManager() {
 }
 
 // Starts the loader thread with a budget of `budget` bytes.
-int SoundMemoryManager::StartLoaderThread(int budget) {
+int SoundMemoryManager::StartLoaderThread(int budget)
+{
     unsigned threadId;
 
     byteBudget = budget;
@@ -1243,7 +1292,8 @@ int SoundMemoryManager::StartLoaderThread(int budget) {
 }
 
 // Queues a streamed sound whose buffer is not ready.
-void SoundMemoryManager::QueueSoundLoad(Sound* sound) {
+void SoundMemoryManager::QueueSoundLoad(Sound* sound)
+{
     if (sound && (sound->soundFlags & 4)) {
         EnterCriticalSection(&sound->bufferLock);
         int ready = sound->bufferReady;
@@ -1257,14 +1307,16 @@ void SoundMemoryManager::QueueSoundLoad(Sound* sound) {
     }
 }
 
-void SoundMemoryManager::RecordLoadedSound(Sound* sound, int bytes) {
+void SoundMemoryManager::RecordLoadedSound(Sound* sound, int bytes)
+{
     loadedBytes += bytes;
     loadedSounds.Add(sound);
 }
 
 // Unloads the least recently played idle sounds until `bytes`
 // more fit in the budget.
-void SoundMemoryManager::MakeRoomForSound(int bytes) {
+void SoundMemoryManager::MakeRoomForSound(int bytes)
+{
     unsigned long total = loadedBytes + bytes;
     if (total < byteBudget)
         return;
@@ -1289,7 +1341,8 @@ void SoundMemoryManager::MakeRoomForSound(int bytes) {
 }
 
 // Releases a sound's buffers and forgets it.
-void SoundMemoryManager::UnloadSound(Sound* sound) {
+void SoundMemoryManager::UnloadSound(Sound* sound)
+{
     sound->IsPlaying();
     sound->ReleaseBuffers();
     loadedBytes -= sound->bufferBytes;
@@ -1297,7 +1350,8 @@ void SoundMemoryManager::UnloadSound(Sound* sound) {
 }
 
 // An empty device record.
-SoundDeviceRecord::SoundDeviceRecord() {
+SoundDeviceRecord::SoundDeviceRecord()
+{
     memset(&guid, 0, sizeof(guid));
     strcpy(description, "");
     memset(&caps, 0, sizeof(caps));
@@ -1305,7 +1359,8 @@ SoundDeviceRecord::SoundDeviceRecord() {
 
 // Records the device and its caps. The probe object is only
 // released on success (retail behaviour).
-int SoundDeviceRecord::ProbeSoundDevice(Guid* deviceGuid, const char* text) {
+int SoundDeviceRecord::ProbeSoundDevice(Guid* deviceGuid, const char* text)
+{
     if (!deviceGuid)
         return 0;
     guid = *deviceGuid;
@@ -1325,7 +1380,8 @@ failed:
 
 // Reads the sound options; the bitfield stores are VC6's
 // bitfield code shape.
-PCSoundInterface::PCSoundInterface() {
+PCSoundInterface::PCSoundInterface()
+{
     allowSoundHardware = g_TrackGame->GetRegistryFlag("AllowSoundHardware", 1);
     allowSoundEnumeration = g_TrackGame->GetRegistryFlag("AllowSoundEnumeration", 1);
     soundDeviceCount = 0;
@@ -1344,7 +1400,8 @@ PCSoundInterface::PCSoundInterface() {
 
 // Releases the helpers and DirectSound objects, restoring the
 // primary buffer's start-up volume first.
-PCSoundInterface::~PCSoundInterface() {
+PCSoundInterface::~PCSoundInterface()
+{
     if (soundMemoryManager)
         delete soundMemoryManager;
     if (eaxProbeSound) {
@@ -1376,7 +1433,8 @@ PCSoundInterface::~PCSoundInterface() {
 // that option first, so it never is), the primary buffer and the helper,
 // sets the format and queries the listener. 0x8878000a is returned when
 // already started or without a primary buffer.
-long PCSoundInterface::InitializeSound(int rate, int stereo, int bits, int budget, int allowEax) {
+long PCSoundInterface::InitializeSound(int rate, int stereo, int bits, int budget, int allowEax)
+{
     long result;
 
     if (audioStarted)
@@ -1425,7 +1483,8 @@ done:
 
 // DirectSoundEnumerate callback; `context` is the interface.
 int __stdcall PCSoundInterface::EnumSoundDeviceCallback(Guid* guid, const char* description,
-    const char* module, void* context) {
+    const char* module, void* context)
+{
     if (g_EnumeratedSoundDeviceCount >= 4)
         return 0;
     PCSoundInterface* sound = (PCSoundInterface*)context;
@@ -1435,7 +1494,8 @@ int __stdcall PCSoundInterface::EnumSoundDeviceCallback(Guid* guid, const char* 
 }
 
 // A new listener interface from the primary buffer, or 0.
-DirectSound3DListener* PCSoundInterface::QueryListener() {
+DirectSound3DListener* PCSoundInterface::QueryListener()
+{
     if (!audioStarted && !primaryBuffer)
         return 0;
     DirectSound3DListener* listener = 0;
@@ -1443,12 +1503,14 @@ DirectSound3DListener* PCSoundInterface::QueryListener() {
     return result < 0 ? 0 : listener;
 }
 
-int PCSoundInterface::RefreshSoundCaps() {
+int PCSoundInterface::RefreshSoundCaps()
+{
     return GetSoundCaps(&soundCaps);
 }
 
 // Fills `caps` from DirectSound.
-int PCSoundInterface::GetSoundCaps(DirectSoundCaps* caps) {
+int PCSoundInterface::GetSoundCaps(DirectSoundCaps* caps)
+{
     if (!audioStarted)
         return 0;
     if (caps && directSound) {
@@ -1461,7 +1523,8 @@ int PCSoundInterface::GetSoundCaps(DirectSoundCaps* caps) {
 
 // Formats the free hardware resources into a local buffer that
 // is never output.
-void PCSoundInterface::FormatSoundCapsReport() {
+void PCSoundInterface::FormatSoundCapsReport()
+{
     DirectSoundCaps caps;
     char text[512];
 
@@ -1481,7 +1544,8 @@ void PCSoundInterface::FormatSoundCapsReport() {
 // Sets the primary buffer's PCM format.
 // Not exact (108 of 158 bytes: retail keeps `rate` in esi from the entry and
 // loads `stereo` late into edx; docs/PCAUDIO.md lists the forms tried).
-int PCSoundInterface::SetPrimaryFormat(int rate, int stereo, int bits) {
+int PCSoundInterface::SetPrimaryFormat(int rate, int stereo, int bits)
+{
     if (!audioStarted)
         return 0;
     WaveFormatEx format;
@@ -1496,7 +1560,8 @@ int PCSoundInterface::SetPrimaryFormat(int rate, int stereo, int bits) {
 }
 
 // Sets the primary buffer's volume.
-int PCSoundInterface::SetPrimaryVolume(long volume) {
+int PCSoundInterface::SetPrimaryVolume(long volume)
+{
     if (audioStarted && primaryBuffer)
         return primaryBuffer->SetVolume(volume) >= 0;
     return 0;
@@ -1505,7 +1570,8 @@ int PCSoundInterface::SetPrimaryVolume(long volume) {
 // Creates a sound group and a probe sound; with hardware sound
 // allowed and mixing buffers available, a small 3D buffer that supports the
 // EAX listener properties enables them with the arena environment.
-void PCSoundInterface::ProbeEAXSupport() {
+void PCSoundInterface::ProbeEAXSupport()
+{
     if (!audioStarted)
         return;
     eaxProbeGroup = new (__FILE__, 2574) SoundGroup(1);
@@ -1520,7 +1586,8 @@ void PCSoundInterface::ProbeEAXSupport() {
 }
 
 // Creates the primary buffer (3D and volume control), or 0.
-DirectSoundBuffer* PCSoundInterface::CreatePrimaryBuffer() {
+DirectSoundBuffer* PCSoundInterface::CreatePrimaryBuffer()
+{
     DirectSoundBuffer* buffer = 0;
     DirectSoundBufferDesc desc = {0};
 
@@ -1534,43 +1601,50 @@ DirectSoundBuffer* PCSoundInterface::CreatePrimaryBuffer() {
 
 // 0x004beb80-0x004becd0: listener settings, deferred (flag 1) until
 // 0x004beb80 commits them.
-int PCSoundInterface::CommitListenerSettings() {
+int PCSoundInterface::CommitListenerSettings()
+{
     if (!audioStarted)
         return 0;
     return listener->CommitDeferredSettings() >= 0;
 }
 
-int PCSoundInterface::SetListenerDistanceFactor(float factor) {
+int PCSoundInterface::SetListenerDistanceFactor(float factor)
+{
     if (!audioStarted)
         return 0;
     return listener->SetDistanceFactor(factor, DS3D_DEFERRED) >= 0;
 }
 
-int PCSoundInterface::SetListenerDopplerFactor(float factor) {
+int PCSoundInterface::SetListenerDopplerFactor(float factor)
+{
     if (!audioStarted)
         return 0;
     return listener->SetDopplerFactor(factor, DS3D_DEFERRED) >= 0;
 }
 
-int PCSoundInterface::SetListenerOrientation(Vector3 front, Vector3 top) {
+int PCSoundInterface::SetListenerOrientation(Vector3 front, Vector3 top)
+{
     if (!audioStarted)
         return 0;
     return listener->SetOrientation(front.x, front.y, front.z, top.x, top.y, top.z, DS3D_DEFERRED) >= 0;
 }
 
-int PCSoundInterface::SetListenerPosition(Vector3 position) {
+int PCSoundInterface::SetListenerPosition(Vector3 position)
+{
     if (!audioStarted)
         return 0;
     return listener->SetPosition(position.x, position.y, position.z, DS3D_DEFERRED) >= 0;
 }
 
-int PCSoundInterface::SetListenerVelocity(Vector3 velocity) {
+int PCSoundInterface::SetListenerVelocity(Vector3 velocity)
+{
     if (!audioStarted)
         return 0;
     return listener->SetVelocity(velocity.x, velocity.y, velocity.z, DS3D_DEFERRED) >= 0;
 }
 
-int PCSoundInterface::SetListenerRolloffFactor(float factor) {
+int PCSoundInterface::SetListenerRolloffFactor(float factor)
+{
     if (!audioStarted)
         return 0;
     return listener->SetRolloffFactor(factor, DS3D_DEFERRED) >= 0;
@@ -1578,7 +1652,8 @@ int PCSoundInterface::SetListenerRolloffFactor(float factor) {
 
 // Sets the EAX listener environment when EAX is available and
 // allowed.
-int PCSoundInterface::SetEAXEnvironment(unsigned long value) {
+int PCSoundInterface::SetEAXEnvironment(unsigned long value)
+{
     if (audioStarted && eaxAvailable && eaxProbeSound && allowEAXExtension)
         return eaxProbeSound->SetProperty(&DSPROPSETID_EAX_ListenerProperties, DSPROPERTY_EAX_ENVIRONMENT,
                                           0, 0, &value, sizeof(value));
@@ -1586,7 +1661,8 @@ int PCSoundInterface::SetEAXEnvironment(unsigned long value) {
 }
 
 // Sets all four EAX listener values (16 bytes) at once.
-int PCSoundInterface::SetEAXListenerParameters(void* parameters) {
+int PCSoundInterface::SetEAXListenerParameters(void* parameters)
+{
     if (audioStarted && eaxAvailable && eaxProbeSound && allowEAXExtension)
         return eaxProbeSound->SetProperty(&DSPROPSETID_EAX_ListenerProperties, DSPROPERTY_EAX_ALL, 0, 0,
                                           parameters, 16);

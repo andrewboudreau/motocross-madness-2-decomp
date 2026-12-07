@@ -4,12 +4,14 @@
 #include "DirectoryList.h"
 
 // The parser member at +4; no arguments.
-ParserList::ParserList() {
+ParserList::ParserList()
+{
     head = 0;
 }
 
 // The eight-byte drive-list allocation in TrackGameMode.
-DriveList::DriveList() {
+DriveList::DriveList()
+{
     drives = 0;
     count = 0;
 }

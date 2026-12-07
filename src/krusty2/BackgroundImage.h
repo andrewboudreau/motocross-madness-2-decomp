@@ -47,7 +47,8 @@ public:
     int GetDc(void** dc, CameraRect* rect, int index, int dirty, int* frames, int* more,
                               CameraRect* clip);
     // Region `index`'s rectangle for the target's current frame.
-    CameraRect& CurrentRegionRect(int index) {
+    CameraRect& CurrentRegionRect(int index)
+    {
         return regionTable[index].frameRects[((PCRenderTarget*)renderContext)->frameIndex];
     }
     int ReleaseDc();                        // releases the DC

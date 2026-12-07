@@ -22,7 +22,8 @@
 // otherwise used.
 // Not exact (2100 of 2148 bytes: case 2's tail cross-jumps into case 4 and
 // `name`/`headerSize` trade a register and a slot; docs/RECORDER_WORKER.md).
-unsigned __stdcall RecorderWorkerThread(void* parameters) {
+unsigned __stdcall RecorderWorkerThread(void* parameters)
+{
     RecorderThreadParameters* params = (RecorderThreadParameters*)parameters;
     VCRInterface* vcr;
     VCRFile* file;
@@ -306,7 +307,8 @@ done:
     return 0;
 }
 
-VCRInterface::VCRInterface() : GameObject(1) {
+VCRInterface::VCRInterface() : GameObject(1)
+{
     workerThread = 0;
     writeEvent = 0;
     createFileEvent = 0;
@@ -336,7 +338,8 @@ VCRInterface::VCRInterface() : GameObject(1) {
     workerAcknowledged = 1;
 }
 
-VCRInterface::~VCRInterface() {
+VCRInterface::~VCRInterface()
+{
     if (workerThread) {
         SetEvent(stopEvent);
         WaitForSingleObject(workerThread, INFINITE);
@@ -360,7 +363,8 @@ VCRInterface::~VCRInterface() {
         DebugFree(recordBuffer, __FILE__, 442);
 }
 
-void VCRInterface::SignalAndWait(HANDLE event, DWORD interval) {
+void VCRInterface::SignalAndWait(HANDLE event, DWORD interval)
+{
     int waiting;
 
     EnterCriticalSection(&lock);
@@ -380,7 +384,8 @@ void VCRInterface::SignalAndWait(HANDLE event, DWORD interval) {
 }
 
 int VCRInterface::Start(int callback, int header, int headerSize, int mode, int fileName,
-                        unsigned int size, VCRFile* owner) {
+                        unsigned int size, VCRFile* owner)
+{
     DWORD interval;
 
     frameRing = new (__FILE__, 477) VCR(size);
@@ -437,7 +442,8 @@ int VCRInterface::Start(int callback, int header, int headerSize, int mode, int 
 // Not exact (276 of 2412 bytes in place, 2448 compiled: retail keeps 0 and 1
 // in registers through the loops and assigns other stack slots;
 // docs/RECORDER_TICK.md).
-int VCRInterface::Tick(float frameTime) {
+int VCRInterface::Tick(float frameTime)
+{
     int keep;
     int milliseconds;
     int value;
@@ -706,7 +712,8 @@ int VCRInterface::Tick(float frameTime) {
     return 1;
 }
 
-void VCRInterface::CloseFile(int header, int headerSize, int wait) {
+void VCRInterface::CloseFile(int header, int headerSize, int wait)
+{
     int fast = vcrFile->memory;
 
     threadParameters.header = header;
@@ -717,7 +724,8 @@ void VCRInterface::CloseFile(int header, int headerSize, int wait) {
         SetEvent(closeFileEvent);
 }
 
-int VCRInterface::QueueRecord(int type, int id, const void* data, unsigned int size) {
+int VCRInterface::QueueRecord(int type, int id, const void* data, unsigned int size)
+{
     void* block;
     int* record;
     int index;
@@ -748,7 +756,8 @@ int VCRInterface::QueueRecord(int type, int id, const void* data, unsigned int s
     return 1;
 }
 
-int VCRInterface::TakeRecord(int* type, int* id, int* position, void* data, unsigned int* size, int signal) {
+int VCRInterface::TakeRecord(int* type, int* id, int* position, void* data, unsigned int* size, int signal)
+{
     void* block;
     int* record;
     int index;
@@ -799,7 +808,8 @@ int VCRInterface::TakeRecord(int* type, int* id, int* position, void* data, unsi
     return 4;
 }
 
-void VCRInterface::StopReading() {
+void VCRInterface::StopReading()
+{
     EnterCriticalSection(&lock);
     readsReset = 0;
     fileReady = 0;
@@ -807,7 +817,8 @@ void VCRInterface::StopReading() {
     SetEvent(stopReadingEvent);
 }
 
-void VCRInterface::RestartReverseRead() {
+void VCRInterface::RestartReverseRead()
+{
     if (frameRing) {
         EnterCriticalSection(&lock);
         isBusy = 1;
@@ -820,7 +831,8 @@ void VCRInterface::RestartReverseRead() {
     }
 }
 
-void VCRInterface::Seek(unsigned int milliseconds) {
+void VCRInterface::Seek(unsigned int milliseconds)
+{
     if (frameRing) {
         SetEvent(seekEvent);
         sceneTimePending = 1;
@@ -828,7 +840,8 @@ void VCRInterface::Seek(unsigned int milliseconds) {
     }
 }
 
-void VCRInterface::Rewind() {
+void VCRInterface::Rewind()
+{
     if (frameRing) {
         EnterCriticalSection(&lock);
         sceneTimePending = 1;

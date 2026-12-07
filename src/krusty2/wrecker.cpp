@@ -26,7 +26,8 @@ static const Vector3 kVec3ZAxis = Vector3(0.0f, 0.0f, 1.0f);
 // first, then the scale).
 #define RANDOM_UNIT() (rand() * (1.0f / 32768))
 
-Wrecker::Wrecker(int flags) : GraphicsTest(flags) {
+Wrecker::Wrecker(int flags) : GraphicsTest(flags)
+{
     indexedAnimations = 0;
     indexedAnimationCount = 0;
     randomAnimations = 0;
@@ -57,7 +58,8 @@ Wrecker::Wrecker(int flags) : GraphicsTest(flags) {
     tumbleStarted = 0;
 }
 
-Wrecker::~Wrecker() {
+Wrecker::~Wrecker()
+{
     if (probePositions) DebugFree(probePositions, __FILE__, 0x3e);
     if (probeHits) DebugFree(probeHits, __FILE__, 0x40);
     if (contactAnimations) DebugFree(contactAnimations, __FILE__, 0x43);
@@ -65,13 +67,15 @@ Wrecker::~Wrecker() {
     if (indexedAnimations) DebugFree(indexedAnimations, __FILE__, 0x47);
 }
 
-Wrecker* Wrecker::SetupWrecker(void* owner, D3DIMSoultreeCharacter* rider, const char* name) {
+Wrecker* Wrecker::SetupWrecker(void* owner, D3DIMSoultreeCharacter* rider, const char* name)
+{
     GameObject::SetRenderContext(owner);
     CreateBodies(rider, name);
     return this;
 }
 
-void Wrecker::CreateBodies(D3DIMSoultreeCharacter* rider, const char* name) {
+void Wrecker::CreateBodies(D3DIMSoultreeCharacter* rider, const char* name)
+{
     character = rider;
     rider->modelNode->TranslateIn(0, Vec3(0.0f, 120.0f, 0.0f));
     gravityModel = new (__FILE__, 0x5b) SelectiveGravityModel(1);
@@ -116,26 +120,30 @@ void Wrecker::CreateBodies(D3DIMSoultreeCharacter* rider, const char* name) {
     boxFrame = 0;
 }
 
-void Wrecker::AddContactAnimation(int value) {
+void Wrecker::AddContactAnimation(int value)
+{
     contactAnimations = (int*)DebugRealloc(contactAnimations, contactAnimationCount * 4 + 4, __FILE__, 0x9d);
     contactAnimations[contactAnimationCount] = value;
     contactAnimationCount++;
 }
 
-void Wrecker::AddRandomAnimation(int value) {
+void Wrecker::AddRandomAnimation(int value)
+{
     randomAnimations = (int*)DebugRealloc(randomAnimations, randomAnimationCount * 4 + 4, __FILE__, 0xa4);
     randomAnimations[randomAnimationCount] = value;
     randomAnimationCount++;
 }
 
-int Wrecker::AddIndexedAnimation(int value) {
+int Wrecker::AddIndexedAnimation(int value)
+{
     indexedAnimations = (int*)DebugRealloc(indexedAnimations, indexedAnimationCount * 4 + 4, __FILE__, 0xac);
     indexedAnimations[indexedAnimationCount] = value;
     indexedAnimationCount++;
     return indexedAnimationCount - 1;
 }
 
-void Wrecker::AddIgnoredObject(CollisionObject* object) {
+void Wrecker::AddIgnoredObject(CollisionObject* object)
+{
     ignoreObjects = (CollisionObject**)DebugRealloc(ignoreObjects, ignoreObjectCount * 4 + 4, __FILE__, 0xb4);
     ignoreObjects[ignoreObjectCount] = object;
     ignoreObjectCount++;
@@ -145,10 +153,12 @@ void Wrecker::AddIgnoredObject(CollisionObject* object) {
 
 // Vector helpers in the d3dvec.inl style (MatrixUtil.h's Vector3 has only
 // the scale and += operators).
-inline Vector3 operator+(const Vector3& a, const Vector3& b) {
+inline Vector3 operator+(const Vector3& a, const Vector3& b)
+{
     return Vector3(a.x + b.x, a.y + b.y, a.z + b.z);
 }
-inline Vector3 operator-(const Vector3& a, const Vector3& b) {
+inline Vector3 operator-(const Vector3& a, const Vector3& b)
+{
     return Vector3(a.x - b.x, a.y - b.y, a.z - b.z);
 }
 // ---------------------------------------------------------------------------
@@ -162,7 +172,8 @@ Vec3 CrossProductCall(const Vec3& a, const Vec3& b);
 
 // Copies a vector member by member into a returned local: retail copies
 // the old position (and forward row) through a stack temporary this way.
-static inline Vector3 WreckerCopy(const Vector3& v) {
+static inline Vector3 WreckerCopy(const Vector3& v)
+{
     Vector3 r;
     r.x = v.x;
     r.y = v.y;
@@ -171,7 +182,8 @@ static inline Vector3 WreckerCopy(const Vector3& v) {
 }
 
 
-static inline Vector3& operator*=(Vector3& v, float s) {
+static inline Vector3& operator*=(Vector3& v, float s)
+{
     v.x *= s;
     v.y *= s;
     v.z *= s;
@@ -179,7 +191,8 @@ static inline Vector3& operator*=(Vector3& v, float s) {
 }
 
 // Per-step update of a GameObject (slot 11, Step).
-static inline void WreckerStep(GameObject* object, float step) {
+static inline void WreckerStep(GameObject* object, float step)
+{
     object->Step(step);
 }
 
@@ -187,7 +200,8 @@ static inline void WreckerStep(GameObject* object, float step) {
 // (`lea ecx,[eax+0xc]`, no null check). An inline call, like WreckerStep: its
 // two parameters are local symbols of slot 10 that WreckerInvertRigid's
 // comment counts (written as a direct call, slot 10 differs).
-static inline void WreckerStepModel(ConstraintMethodCollisionModel* model, float step) {
+static inline void WreckerStepModel(ConstraintMethodCollisionModel* model, float step)
+{
     model->Step(step);
 }
 
@@ -199,7 +213,8 @@ static inline void WreckerStepModel(ConstraintMethodCollisionModel* model, float
 // terms by the count of local symbols (modulo 8, docs/VC6_OPERAND_ORDER.md):
 // the copies supply three, as would a pointer copy in WreckerStep or two dead
 // ints here (not applied). Inferred from the bytes.
-static inline void WreckerInvertRigid(WreckerD3DMatrix* m) {
+static inline void WreckerInvertRigid(WreckerD3DMatrix* m)
+{
     float swap;
     swap = m->_12; m->_12 = m->_21; m->_21 = swap;
     swap = m->_13; m->_13 = m->_31; m->_31 = swap;
@@ -215,7 +230,8 @@ static inline void WreckerInvertRigid(WreckerD3DMatrix* m) {
 }
 
 // Rebuilds the rotation rows of a pose from its up and forward rows.
-static inline void WreckerOrthonormalize(WreckerD3DMatrix* m) {
+static inline void WreckerOrthonormalize(WreckerD3DMatrix* m)
+{
     Vec3 up = Vec3(m->_21, m->_22, m->_23);
     Vec3 forward = Vec3(m->_31, m->_32, m->_33);
     forward = Vec3Normalize(forward);
@@ -241,7 +257,8 @@ static inline void WreckerOrthonormalize(WreckerD3DMatrix* m) {
 // can change under it: the member pose (a, rep movsd) in the first product
 // of slot 10 and the output itself (b) in the second; an unmodified local
 // is read in place.
-static inline void WreckerMatrixProduct(WreckerD3DMatrix* out, WreckerD3DMatrix a, WreckerD3DMatrix b) {
+static inline void WreckerMatrixProduct(WreckerD3DMatrix* out, WreckerD3DMatrix a, WreckerD3DMatrix b)
+{
     out->_11 = a._11 * b._11 + a._21 * b._12 + a._31 * b._13 + a._41 * b._14;
     out->_12 = a._12 * b._11 + a._22 * b._12 + a._32 * b._13 + a._42 * b._14;
     out->_13 = a._13 * b._11 + a._23 * b._12 + a._33 * b._13 + a._43 * b._14;
@@ -269,7 +286,8 @@ static inline void WreckerMatrixProduct(WreckerD3DMatrix* out, WreckerD3DMatrix 
 // at frame 0, the y/z loads through the rep movsd source); the subtract is
 // called by value (its result a temporary). Retail rebuilds up as
 // forward x right. See WreckerInvertRigid for the last term order.
-int Wrecker::Tick(float frameTime) {
+int Wrecker::Tick(float frameTime)
+{
     GameObject::Tick(frameTime);
     if (wreckState == 0) {
         WreckerStepModel(collisionModel, frameTime);
@@ -400,7 +418,8 @@ int Wrecker::Tick(float frameTime) {
 // The parenthesised first product puts each fsubp between the load and the
 // store of the previous component's copy, as retail does
 // (docs/VC6_OPERAND_ORDER.md section 3).
-inline Vector3 WreckerCross(const Vector3& a, const Vector3& b) {
+inline Vector3 WreckerCross(const Vector3& a, const Vector3& b)
+{
     Vector3 r;
     r.x = (a.y * b.z) - (a.z * b.y);
     r.y = (a.z * b.x) - a.x * b.z;
@@ -422,7 +441,8 @@ float WreckerDotCall(const Vector3* a, const Vector3* b);
 Vector3* WreckerAddCall(Vector3* out, const Vector3* a, const Vector3* b);
 
 // |v|, exact for unit vectors (the same helper CarProcedural.cpp expands).
-static inline float WreckerLength(Vector3 v) {
+static inline float WreckerLength(Vector3 v)
+{
     float squared = v.z * v.z + (v.x * v.x + v.y * v.y);
     if (squared == 1.0f)
         return 1.0f;
@@ -430,20 +450,23 @@ static inline float WreckerLength(Vector3 v) {
 }
 
 // The scale with the constructor called out of line.
-static inline Vector3 WreckerScaleCtorCall(const Vector3& v, float s) {
+static inline Vector3 WreckerScaleCtorCall(const Vector3& v, float s)
+{
     return WreckerVec3Call(v.x * s, v.y * s, v.z * s);
 }
 
 // v / |v| as 0x005087b0 computes it (unchanged for a unit vector), with the
 // dot product called out of line. The first site of 0x00531740 expands the
 // scale around the out-of-line constructor; the second calls the scale.
-static inline Vector3 WreckerNormalizeFirst(const Vector3& v) {
+static inline Vector3 WreckerNormalizeFirst(const Vector3& v)
+{
     float squared = WreckerDotCall(&v, &v);
     if (squared == 1.0f)
         return v;
     return WreckerScaleCtorCall(v, FastInvSqrt(squared));
 }
-static inline Vector3 WreckerNormalizeTail(const Vector3& v) {
+static inline Vector3 WreckerNormalizeTail(const Vector3& v)
+{
     float squared = WreckerDotCall(&v, &v);
     if (squared == 1.0f)
         return v;
@@ -451,7 +474,8 @@ static inline Vector3 WreckerNormalizeTail(const Vector3& v) {
     return Vec3ScaleCall(v, inv);
 }
 
-static inline Vector3 WreckerAddCtorCall(const Vector3& a, const Vector3& b) {
+static inline Vector3 WreckerAddCtorCall(const Vector3& a, const Vector3& b)
+{
     return WreckerVec3Call(a.x + b.x, a.y + b.y, a.z + b.z);
 }
 
@@ -472,7 +496,8 @@ static inline Vector3 WreckerAddCtorCall(const Vector3& a, const Vector3& b) {
 // call's `push ecx` comes before its load. A manager pointer local read by the
 // test and the age store gives the same bytes, so which one the original used
 // is open (docs/WRECKER.md).
-void Wrecker::SprayContactParticles(Vector3 from, Vector3 to, Vector3 normal, float frameTime) {
+void Wrecker::SprayContactParticles(Vector3 from, Vector3 to, Vector3 normal, float frameTime)
+{
     Vector3 delta = to - from;
     Vector3 velocity;
     if (wreckState == 0)
@@ -522,14 +547,16 @@ void Wrecker::SprayContactParticles(Vector3 from, Vector3 to, Vector3 normal, fl
 // `fld st(0); fmul [delta.x]` for the first component of the step in
 // 0x00531da0; the same reciprocal product written in the caller
 // (`delta * (1.0f / count)`, or a `scale` local) loads delta.x first.
-inline Vector3 operator/(const Vector3& v, float s) {
+inline Vector3 operator/(const Vector3& v, float s)
+{
     return v * (1.0f / s);
 }
 
 // Emits a trail of particles along a probe's movement. Retail
 // needs the squared length written `(y*y + x*x) + z*z` (or
 // `z*z + (x*x + y*y)`); `x*x + y*y + z*z` reuses delta.z from the FPU stack.
-void Wrecker::EmitProbeTrail(Vector3 from, Vector3 to, float frameTime) {
+void Wrecker::EmitProbeTrail(Vector3 from, Vector3 to, float frameTime)
+{
     Vector3 delta = to - from;
     float lengthSq = (delta.y * delta.y + delta.x * delta.x) + delta.z * delta.z;
     float length = lengthSq == 1.0f ? 1.0f : FastSqrt(lengthSq);
@@ -567,7 +594,8 @@ void Wrecker::EmitProbeTrail(Vector3 from, Vector3 to, float frameTime) {
     }
 }
 
-void Wrecker::EmitProbeEffects(float frameTime) {
+void Wrecker::EmitProbeEffects(float frameTime)
+{
     for (int i = 0; i < collisionModel->probeCount; i++) {
         if (collisionModel->probes[i].hit) {
             Vector3 point = reinterpret_cast<const Vector3&>(reinterpret_cast<SoultreeObject*>(collisionModel->probes[i].node)->LocalToWorldPoint(
@@ -578,7 +606,8 @@ void Wrecker::EmitProbeEffects(float frameTime) {
     }
 }
 
-void Wrecker::UpdateInertia() {
+void Wrecker::UpdateInertia()
+{
     Vector3 size;
     character->modelNode->GetSubtreeBounds(&rigidBody->centerOfMass, reinterpret_cast<Vec3*>(&size));
     rigidBody->inertia(0, 0) = (size.y * size.y + size.z * size.z) * inertiaFactor;
@@ -589,7 +618,8 @@ void Wrecker::UpdateInertia() {
     rigidBody->invInertia(2, 2) = 1.0f / rigidBody->inertia(2, 2);
 }
 
-void Wrecker::StartAnimatedWreck(int index) {
+void Wrecker::StartAnimatedWreck(int index)
+{
     collisionModel->shapeCollisionEnabled = 1;
     collisionModel->SnapPlacement();
     collisionModel->Enable();
@@ -605,7 +635,8 @@ void Wrecker::StartAnimatedWreck(int index) {
     hadContact = 0;
 }
 
-void Wrecker::StartTumble() {
+void Wrecker::StartTumble()
+{
     collisionModel->shapeCollisionEnabled = 1;
     collisionModel->SnapPlacement();
     collisionModel->Enable();
@@ -627,7 +658,8 @@ void Wrecker::StartTumble() {
     tumbleStarted = 1;
 }
 
-void Wrecker::ContinueAsTumble() {
+void Wrecker::ContinueAsTumble()
+{
     wreckState = 2;
     pendingAnimation = randomAnimations[(int)(RANDOM_UNIT() * randomAnimationCount)];
     if (!character->blendActive) {
@@ -656,7 +688,8 @@ void Wrecker::ContinueAsTumble() {
 // `up` for the old up row gives retail's schedule of the step's last store
 // and the forward copy around the up-row loads (a pointer, a reference to
 // linearStep for the subtract or the reference for up.x alone do the same).
-void Wrecker::RebuildPoseSteps() {
+void Wrecker::RebuildPoseSteps()
+{
     WreckerPoseFrame pose;
     linearStep = WreckerCopy(lastPose.position);
     poseNode->GetMatrixIn(0, reinterpret_cast<Matrix4*>(&pose));
@@ -684,7 +717,8 @@ void Wrecker::RebuildPoseSteps() {
     }
 }
 
-void Wrecker::EndWreck() {
+void Wrecker::EndWreck()
+{
     if (wreckState) {
         for (int i = 0; i < ignoreObjectCount; i++) {
             collisionModel->AddIgnoredOwner(ignoreObjects[i]);
@@ -706,21 +740,25 @@ void Wrecker::EndWreck() {
     }
 }
 
-int Wrecker::Render3D() {
+int Wrecker::Render3D()
+{
     return GameObject::Render3D();
 }
 
-int Wrecker::OnControlPress(ControlEvent* event, InputButtonState* entry) {
+int Wrecker::OnControlPress(ControlEvent* event, InputButtonState* entry)
+{
     return GameObject::OnControlPress(event, entry);
 }
 
-void Wrecker::SetPushBox(SoultreeObject* frame, Vector3 center, Vector3 halfExtents) {
+void Wrecker::SetPushBox(SoultreeObject* frame, Vector3 center, Vector3 halfExtents)
+{
     boxCenter = center;
     boxHalfExtents = halfExtents;
     boxFrame = frame;
 }
 
-void Wrecker::AddProbe(Vector3 offset, int bone) {
+void Wrecker::AddProbe(Vector3 offset, int bone)
+{
     collisionModel->AddProbePoint(reinterpret_cast<const Vec3&>(offset), reinterpret_cast<SoultreeObject*>(bone));
     probePositions = (Vector3*)DebugRealloc(probePositions, collisionModel->probeCount * sizeof(Vector3), __FILE__, 0x308);
     probePositions[collisionModel->probeCount - 1] = Vector3(0.0f, 0.0f, 0.0f);
@@ -732,7 +770,8 @@ void Wrecker::AddProbe(Vector3 offset, int bone) {
 // written `out = out + (extent - p)`: with `+=` VC6 computes the probe-array
 // address base first (`mov ecx, [esi+0x104]; add ecx, edi`) where retail adds
 // the base to the index register, and scores 240 instead of 763.
-static inline void WreckerClipAxis(float p, float extent, float previous, float& out, float& outPrevious) {
+static inline void WreckerClipAxis(float p, float extent, float previous, float& out, float& outPrevious)
+{
     if (p >= 0.0f) {
         if (p < extent) {
             if (p < previous)
@@ -755,7 +794,8 @@ static inline void WreckerClipAxis(float p, float extent, float previous, float&
 // out-of-line constructor, then calls the out-of-line scale for `* frameTime`.
 // Not exact (1200 of 1312 bytes in place; docs/WRECKER.md). Every instruction
 // matches; only the stack slot order of the locals differs.
-void Wrecker::PushProbesOutOfBox(float frameTime) {
+void Wrecker::PushProbesOutOfBox(float frameTime)
+{
     Vector3 previousSum = Vector3(0.0f, 0.0f, 0.0f);
     Vector3 sum = Vector3(0.0f, 0.0f, 0.0f);
     int hits = 0;

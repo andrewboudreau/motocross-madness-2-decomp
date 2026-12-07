@@ -5,7 +5,8 @@
 
 #include "DebugAlloc.h"
 
-BitmapFile* ReadBitmap(const char* name, BitmapFile* bitmap) {
+BitmapFile* ReadBitmap(const char* name, BitmapFile* bitmap)
+{
     FILE* file;
     int stride;
     unsigned char* bits;
@@ -73,7 +74,8 @@ BitmapFile* ReadBitmap(const char* name, BitmapFile* bitmap) {
     return 0;
 }
 
-int WriteBitmap(BitmapFile* bitmap) {
+int WriteBitmap(BitmapFile* bitmap)
+{
     FILE* file;
     int stride;
     int x;
@@ -122,7 +124,8 @@ int WriteBitmap(BitmapFile* bitmap) {
     return 0;
 }
 
-void FreeBitmap(BitmapFile* bitmap) {
+void FreeBitmap(BitmapFile* bitmap)
+{
     if (bitmap) {
         if (bitmap->bits)
             DebugFree(bitmap->bits, __FILE__, 200);
@@ -131,7 +134,8 @@ void FreeBitmap(BitmapFile* bitmap) {
 }
 
 void DescribeBitmap8(BitmapFile* bitmap, void* bits, unsigned char (*palette)[3], int width,
-                     int height) {
+                     int height)
+{
     int i;
 
     bitmap->fileHeader.type = *(unsigned short*)"BM";

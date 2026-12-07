@@ -20,13 +20,15 @@
 // NationalRace : BaseQuarryEvent (vtable 0x00555354) and the overridden
 // slots 0, 10, 27, 29 and 30. Member and function names are provisional.
 
-NationalRace::NationalRace(int flags) : BaseQuarryEvent(flags) {
+NationalRace::NationalRace(int flags) : BaseQuarryEvent(flags)
+{
     runwayLights = 0;
     finishTextShown = 0;
     finishText = 0;
 }
 
-NationalRace* NationalRace::Create(RenderTarget* target, LoadProgressFn progress) {
+NationalRace* NationalRace::Create(RenderTarget* target, LoadProgressFn progress)
+{
     if (!BaseQuarryEvent::Create(target, progress))
         return 0;
     if (runwayLights)
@@ -34,7 +36,8 @@ NationalRace* NationalRace::Create(RenderTarget* target, LoadProgressFn progress
     return this;
 }
 
-int NationalRace::Create3DObjects(const TextureContext* textures) {
+int NationalRace::Create3DObjects(const TextureContext* textures)
+{
     char message[0x104];
 
     if (!BaseQuarryEvent::Create3DObjects(textures))
@@ -48,7 +51,8 @@ int NationalRace::Create3DObjects(const TextureContext* textures) {
     return 1;
 }
 
-void NationalRace::CreateOverlays() {
+void NationalRace::CreateOverlays()
+{
     char name[128];
     char message[128];
 
@@ -60,12 +64,14 @@ void NationalRace::CreateOverlays() {
         sprintf(message, "Drop Text Overlay not created.\n");
 }
 
-void NationalRace::AttachOverlays() {
+void NationalRace::AttachOverlays()
+{
     BaseQuarryEvent::AttachOverlays();
     AppendChild(finishText, -1);
 }
 
-int NationalRace::Tick(float frameTime) {
+int NationalRace::Tick(float frameTime)
+{
     BaseQuarryEvent::Tick(frameTime);
     if (g_TrackGame->mode.raceSettings.raceMode && g_TrackGame->mode.raceSettings.raceMode != kRaceModeGhostRace &&
         !g_TrackGame->uiInteractionBlocked && !finishTextShown) {

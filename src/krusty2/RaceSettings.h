@@ -4,7 +4,8 @@
 // constructor (0x00522060) clears all three arrays with inline loops, which
 // gives this record an inline constructor.
 struct GridEntry {
-    GridEntry() {
+    GridEntry()
+    {
         playerId = 0;
         points = 0;
     }

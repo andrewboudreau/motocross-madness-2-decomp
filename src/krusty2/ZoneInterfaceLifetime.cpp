@@ -3,7 +3,8 @@
 // unrelated constructors; it does not establish a shared class or original TU.
 #include "TrackGame.h"
 
-MSZoneInterfaceBase::MSZoneInterfaceBase() {
+MSZoneInterfaceBase::MSZoneInterfaceBase()
+{
     directPlay = 0;
     lobby = 0;
 }
