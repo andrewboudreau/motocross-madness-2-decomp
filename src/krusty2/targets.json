@@ -8755,7 +8755,7 @@
     "target_va": "0x0040eca0",
     "target_size": 17585,
     "expect": "partial",
-    "notes": "Near miss in the unit, 1763 of 17585 strict (candidate 17467); see BIKEAI.md#simulatelookahead.",
+    "notes": "Near miss in the unit, 1751 of 17585 strict (candidate 17480); since the lean step (2026-12-07) all 132 calls are in retail's order; see BIKEAI.md#simulatelookahead.",
     "bindings": "BikeAI.bindings.json"
   },
   {

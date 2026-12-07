@@ -1068,8 +1068,8 @@ int SimulateLookAhead(Vec3* steer, Vec3* frontVel, Vec3* rearVel, Vec3* outVel, 
             acc = right * BikeAILookDot(acc, right);
             acc.y += 512.0;
             acc = SafeNormalize(acc);
-            acc = acc * dt;
-            Vec3 lean = acc + sideV * 4.0f * maxTime;
+            Vec3 step = acc * dt;
+            Vec3 lean = sideV * 4.0f * maxTime + step;
             float k = 1.0f / (maxTime * 4.0f + dt);
             sideV = Vec3(lean.x * k, lean.y * k, lean.z * k);
             sideV = SafeNormalize(CrossProduct(fwd, CrossProduct(sideV, fwd)));
