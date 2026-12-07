@@ -6,8 +6,10 @@
 GUICursor : GameCursor, GUIManager, UIDlgContainer, ToolTip,
 GUIInputDevice, GUIUser and HiResMeter. The TU runs from `0x00484dd0` to
 `0x004886df` (strong inference: its `.CRT$XCU` initializer entries
-`0x0056623c..0x0056624c`, its `.data` from "GroundFog" `0x0056c338` to the
-HiResMeter strings, and InGameProcs.cpp starting at `0x004886e0`). Methods
+`0x0056623c..0x0056624c`, the four vector constants' and the HiResMeter
+global's (`0x00488340`), its `.data` from "GroundFog" `0x0056c338` to the
+HiResMeter strings (`0x0056c540`), and InGameProcs.cpp starting at
+`0x004886e0`). Methods
 whose bodies are unambiguous are named for them (`OpenDialogResource`,
 `GrabBackground`, `CreateFilledTexture`, `CreateCursor`, `AcceptDevice`,
 `ToolTip::ShowText`, ...). Methods that other files call through
@@ -34,30 +36,78 @@ points to it); its timer fields are named after the overlay's column header
 GUIManager / GUIUser. Their unchanged canonical class declarations live in
 `GUIManagerCore.h`; Windows drawing types remain in `GUIManager.h`.
 KrustyUI.h only forward-declares the shared classes, so unrelated TrackGame
-consumers do not acquire additional GUI definitions.
+consumers do not acquire additional GUI definitions. The unit's first
+function, GroundFogableObject's FogVertices `0x00484f10`, finds the fog
+object under the game's object root (Game+0x34) by its class name
+"GroundFog": FindByClassName matches the class list GameObject keeps at
++0x28. GroundFog has no RTTI, so GUIManager.h declares only the members
+FogVertices reads.
 
 Exact: 100 calibration cases, among them `OpenDialogResource` `0x00485c80`
-(its `new` allocates the 0x7f58-byte UIDialog that UIDialog.h now declares)
-and `SetUp` `0x004853b0` (its font-size parameter is a `short`: the slot of a
-sub-int parameter is freed at entry, which is where retail homes the
-ControlInterface pointer; docs/VC6_FRAME_LAYOUT.md) and the focus move
-`0x00487870`, whose IME switch is written as
+(its `new` allocates the 0x7f58-byte UIDialog that UIDialog.h now declares),
+[SetUp](#guimanagersetup), the focus move `0x00487870`, whose IME switch is
+written as
 `if (a && !strcmp(a, "0123456789")) EnableImeInput(0); else EnableImeInput(1);`
-(retail has one call site per value), and the tool-tip `ShowText`
-`0x00486b80`: the width limit is a named local
-(`int limit = target->targetWidth - 2;`, retail's `sub eax, 2`; the repeated
-expression is CSE'd as `add eax, -2`) and the padded width and height are
-written back into the `SIZE` (`size.cx = width; size.cy += 2;`), two dead
-stores retail keeps.
+(retail has one call site per value), and the tool tip's
+[ShowControlToolTip](#tooltipshowcontroltooltip) and
+[ShowText](#tooltipshowtext).
 The dialog is a plain `UIDialog*` everywhere (the former `UnknownGuiDialog`
 view is gone; `FindSectionObject` returns the dialog's `Sound*`). Not exact, in
-retail order in GUIManager.cpp: the screen grab `0x00486170`
-([GUI_SCREEN_TEXTURE.md](GUI_SCREEN_TEXTURE.md)) and `0x00488120`
-([GUI_POINTER_HELPERS.md](GUI_POINTER_HELPERS.md)). The tool-tip placement `0x00486b10` is exact: its pointer branch is a
-`POINT` copy followed by `position.y += 16`. HiResMeter slot 8
+retail order in GUIManager.cpp and tagged `//! nonmatching`: the screen grab
+[CopyScreenToTexture](#guimanagercopyscreentotexture) and
+[SetPointerDevice](#guiusersetpointerdevice). HiResMeter slot 8
 `0x00488440` uses `rdtsc` in retail. The unit reads the counter with inline
 assembly ([GAME_TICK.md](GAME_TICK.md)), and the body, moved in from
-`samples/game/GameTick.cpp` before ClearTickTimes `0x00488510`, is strict exact.
+`samples/game/GameTick.cpp` before ClearTickTimes `0x00488510`, is strict
+exact; GUIManager.cpp tags it `//! asm`.
+
+## Functions
+
+### GUIManager::SetUp
+
+`0x004853b0`, exact. Its font-size parameter is a `short`. VC6 copies a
+sub-int parameter at entry, so its argument slot is the second dead slot
+handed out (after `target`'s), and the ControlInterface pointer is homed
+there, as in retail; with an `int` parameter the slot frees only at the
+font-size store and the pointer takes `target`'s slot
+([VC6_FRAME_LAYOUT.md](VC6_FRAME_LAYOUT.md)). GUIManager.cpp tags it
+`//! codegen`.
+
+### GUIManager::CopyScreenToTexture
+
+`0x00486170`, near miss: strict 284 of 896 bytes, 219 of 286 instructions
+aligned, 888 bytes compiled (re-measured 2026-12-07), tagged
+`//! nonmatching`. Retail keeps three more stack locals and returns the new
+texture from edi. The extent, the behaviour review and the forms tried are
+in [GUI_SCREEN_TEXTURE.md](GUI_SCREEN_TEXTURE.md#forms-tried).
+
+### ToolTip::ShowControlToolTip
+
+`0x00486b10`, exact. The pointer branch copies the device's `POINT` and
+then moves it down (`position.y += 16`). VC6 expands the copy into two
+loads and folds the `+= 16` into the second, and the copy takes no turn in
+its scratch-register rotation: the control's bottom then loads into eax
+after the x store, and the call gets the text in eax and `&position` in
+edx, as in retail. Component assignments (ternaries or if/else) hoist the
+bottom load into edx and swap the two (89/106;
+[GUI_POINTER_HELPERS.md](GUI_POINTER_HELPERS.md#retail-and-source-evidence)).
+GUIManager.cpp tags it `//! codegen`.
+
+### ToolTip::ShowText
+
+`0x00486b80`, exact. The padded width and height are written back into the
+`SIZE` (`size.cx = width; size.cy += 2;`), two dead stores retail keeps;
+GUIManager.cpp tags it `//! retail-quirk`. The width limit is a named local
+(`int limit = target->targetWidth - 2;`, retail's `sub eax, 2`; the
+repeated expression is CSE'd as `add eax, -2`).
+
+### GUIUser::SetPointerDevice
+
+`0x00488120`, near miss: strict 46 of 52 bytes, 16 of 18 instructions
+aligned, equal size (re-measured 2026-12-07), tagged `//! nonmatching`.
+Retail materialises `device ? owner : 0` before the zero test; VC6 threads
+the ternary's null arm into it. The forms tried are in
+[GUI_POINTER_HELPERS.md](GUI_POINTER_HELPERS.md#forms-tried).
 
 ## Shared caller connections
 

@@ -1,3 +1,8 @@
+// GUIManager.h
+//
+// The menu system: the GUI manager and its users (GUIManagerCore.h), their
+// cursors, tool tips and input devices, the dialog container, and the
+// DirectDraw and fog types the GUI draws with.
 #ifndef GUI_MANAGER_H
 #define GUI_MANAGER_H
 
@@ -12,16 +17,6 @@
 #include "RenderTarget.h"
 #include "UIDialog.h"
 
-// GUIManager.cpp (literal __FILE__ "D:\aardvark\VC\krusty2\GUIManager.cpp"
-// at 0x0056c3cc). Strong inference, the TU is 0x00484dd0..0x004886df: its
-// .CRT$XCU entries are 0x0056623c..0x0056624c (the four per-TU vector
-// initializers and the HiResMeter global's initializer 0x00488340), its
-// .data runs from "GroundFog" (0x0056c338) to the HiResMeter strings
-// (0x0056c540), and InGameProcs.cpp's code starts at 0x004886e0. RTTI
-// classes whose vtables point into it: GUICursor : GameCursor, GUIManager,
-// UIDlgContainer, ToolTip, GUIInputDevice, GUIUser and HiResMeter (all
-// GameObjects). Member names are provisional.
-
 class BackgroundImage;
 class DebugOverlay;
 class GUIInputDevice;
@@ -33,8 +28,8 @@ class PCTextureMap;
 class SoundGroup;
 class TextureMapManager;
 
-// IDirectDrawClipper-shaped interface at GUIManager+0x3dc (created through
-// Display+0x190's method 4, handed to Display+0x19c's method 28).
+// The window clipper, IDirectDrawClipper as the GUI calls it: DirectDraw's
+// CreateClipper makes it and the primary surface's SetClipper takes it.
 struct GuiDirectDrawClipper {
     virtual long __stdcall QueryInterface();
     virtual long __stdcall AddRef();
@@ -47,8 +42,9 @@ struct GuiDirectDrawClipper {
     virtual long __stdcall SetHWnd(unsigned long flags, void* window);   // SetHWnd
 };
 
-// The two methods 0x004868b0 calls on Display+0x190 and Display+0x19c
-// (RenderInterfaces.h keeps their slots argument-less).
+// DirectDraw and the primary surface, with the two methods
+// EnableWindowClipper calls on them (RenderInterfaces.h declares those
+// without arguments).
 struct GuiDirectDraw {
     virtual long __stdcall QueryInterface();
     virtual long __stdcall AddRef();
@@ -90,13 +86,12 @@ struct GuiDirectDrawSurface {
     virtual long __stdcall SetClipper(GuiDirectDrawClipper* clipper); // SetClipper
 };
 
-// The fog object 0x00484f10 finds under Game+0x34 by its class name
-// "GroundFog" (FindByClassName matches the class list at +0x28; there is
-// no RTTI for it). A GameObject (+0x18 is the render target); only the
-// members FogVertices reads are declared.
+// The ground fog, which FogVertices finds among the game's objects by its
+// class name "GroundFog". It is a GameObject; only the members FogVertices
+// reads are declared.
 struct GroundFog {
     unsigned char field_0x00[0x18];
-    RenderTarget* renderContext;              // GameObject+0x18
+    RenderTarget* renderContext;              // GameObject's render target
     unsigned char field_0x1c[0x30 - 0x1c];
     float planeHeight;                        // fog plane height (compared with each vertex's y)
     float depthLimit;
@@ -105,7 +100,7 @@ struct GroundFog {
     float density;
 };
 
-// A 0x20-byte lit vertex (D3DLVERTEX layout): position, colour, specular.
+// A lit vertex (the D3DLVERTEX layout): position, colour, specular.
 struct GroundFogVertex {
     float x;
     float y;
@@ -117,32 +112,30 @@ struct GroundFogVertex {
     float tv;
 };
 
-// RTTI: GUICursor : GameCursor (vtable 0x00553ed0; 0x60 bytes, the size
-// 0x00487dd0 allocates).
+// A user's cursor, which can play an animation.
 class GUICursor : public GameCursor {
 public:
     explicit GUICursor(int flags);
-    virtual ~GUICursor();                     // 0x00485140 (deleting wrapper 0x00485120)
+    virtual ~GUICursor();
     virtual int RenderPost3D();
     void SetAnimation(UIAnim* animation);
 
-    UIAnim* cursorAnimation;  // SetAnimation; advanced by slot 15
+    UIAnim* cursorAnimation;  // SetAnimation; advanced by RenderPost3D
 };
 
-// RTTI: UIDlgContainer : GameObject (vtable 0x00553fb0; 0x2c bytes, the
-// size 0x004853b0 allocates; inline constructor).
+// The parent of the shown dialogs.
 class UIDlgContainer : public GameObject {
 public:
     UIDlgContainer() : GameObject(1) {}
-    virtual ~UIDlgContainer();                // 0x00488110 (deleting wrapper 0x004880f0)
+    virtual ~UIDlgContainer();
 };
 
-// RTTI: ToolTip : GameObject (vtable 0x00554020; 0x68 bytes, the size
-// 0x00487680 allocates).
+// A user's tool tip: text rendered into a texture and shown near the
+// pointer after a delay.
 class ToolTip : public GameObject {
 public:
     explicit ToolTip(int flags);
-    virtual ~ToolTip();                       // 0x00486a30 (deleting wrapper 0x004869f0)
+    virtual ~ToolTip();
     virtual int Tick(float frameTime);
     virtual int RenderPost3D();
 
@@ -162,13 +155,12 @@ public:
     int shown;
 };
 
-// RTTI: GUIInputDevice : GameObject (vtable 0x00554090; 0xc4 bytes).
 // Binds a pointer position to an input device through two control
 // bindings.
 class GUIInputDevice : public GameObject {
 public:
     GUIInputDevice();
-    virtual ~GUIInputDevice();                // 0x00486f20 (deleting wrapper 0x00486f00)
+    virtual ~GUIInputDevice();
     virtual int Tick(float frameTime);
     virtual int AttachRenderContext(void* context);
 

@@ -1,3 +1,8 @@
+// GUIManagerCore.h
+//
+// The GUI manager and its users, the part of the menu system the rest of
+// the game uses; GUIManager.h adds the cursors, tool tips, input devices
+// and drawing types.
 #ifndef GUI_MANAGER_CORE_H
 #define GUI_MANAGER_CORE_H
 
@@ -17,25 +22,25 @@ class PCTextureMap;
 class UIAnim;
 struct GuiDirectDrawClipper;
 
-// RTTI: GUIUser : GameObject (vtable 0x00554100; 0x1f4 bytes). One of
-// GUIManager's four users: a cursor, a tool tip and the input devices it accepts.
+// One of GUIManager's four users: a cursor, a tool tip and the input
+// devices it accepts.
 class GUIUser : public GameObject {
 public:
     GUIUser();
-    virtual ~GUIUser();                       // 0x00487540 (deleting wrapper 0x00487520)
+    virtual ~GUIUser();
     virtual int Tick(float frameTime);
     virtual int RenderPost3D();
 
-    void UpdateFocus(int force);              // applies the pending focus (+0x1d0) or hover (+0x1cc)
+    void UpdateFocus(int force);              // applies the pending focus or hover
     GUIUser* Create(void* target, GUIManager* gui); // base create, GUI and tool tip
     void CreateToolTip(void* target, GUIManager* gui); // new tool tip
     void ReleaseToolTip();                    // releases the tool tip
-    // 0x00487730 / 0x00487790: make `control` the pending hover (focus also
-    // sets hover), unless the pending one is a drop-down list ("UIDDL");
-    // `update` applies it at once through 0x004875c0.
+    // Make `control` the pending hover (focus also sets hover), unless the
+    // pending one is a drop-down list ("UIDDL"); `update` applies it at once
+    // through UpdateFocus.
     int RequestHover(UIControl* control, UIControl** previous, int update);
     int RequestFocus(UIControl* control, UIControl** previous, int update);
-    int SetHoverControl(UIControl* control, UIControl** previous); // +0x1d8
+    int SetHoverControl(UIControl* control, UIControl** previous); // sets hoverControl
     int MoveFocus(UIControl* control, UIControl** previous); // moves the focus
     void EnableImeInput(int enable);   // input method editor on/off
     int ClearFocus(UIControl** previous); // drops the focus, returning it
@@ -55,38 +60,39 @@ public:
 
     GUIInputDevice* pointerDevice;            // pointer device
     GUICursor* userCursor;
-    int pointerX;                             // pointer position, copied from the pointer device (0x00487620)
+    int pointerX;                             // pointer position, copied from the pointer device by RenderPost3D
     int pointerY;
-    int controlDown[32];                      // UIDialog slot 23 sets a control's flag, slot 22 clears it
+    int controlDown[32];                      // UIDialog's OnControlPress sets a control's flag, OnControlRelease clears it
     GUIManager* userGui;
     ToolTip* userToolTip;
-    int keepAnimationPhase;                   // SetCursorAnimation (0x00487fb0) carries the frame, direction and step time over to the new animation when set; the constructor clears it; no other writer is known. Tier 3
+    int keepAnimationPhase;                   // SetCursorAnimation carries the frame, direction and step time over to the new animation when set; the constructor clears it
     char cursorImage[0x80];                   // cursor image ("cursor.tga")
     char waitImage[0x80];                     // wait image ("wait.tga")
     UIAnim* cursorAnimation;
-    UIControl* pendingHoverControl;   // set by 0x00487730/0x00487790; UpdateFocus passes it to SetHoverControl
-    UIControl* pendingFocusControl;   // set by 0x00487790; UpdateFocus passes it to MoveFocus
+    UIControl* pendingHoverControl;   // set by RequestHover and RequestFocus; UpdateFocus passes it to SetHoverControl
+    UIControl* pendingFocusControl;   // set by RequestFocus; UpdateFocus passes it to MoveFocus
     UIControl* focusControl;          // focus
     UIControl* hoverControl;          // set by SetHoverControl and MoveFocus
     int field_0x1dc;
     ContainerList<GUIInputDevice*> acceptedDevices; // accepted devices
 };
 
-// RTTI: GUIManager : GameObject (vtable 0x00553f40; 0x3e0 bytes). KrustyUI
-// keeps one at +0x2c. The compatibility names in KrustyUI.h alias this type.
+// The menu system: the dialogs, the background and screen grab, the tool
+// tip font, the cursors and up to four users. KrustyUI keeps one (gui); the
+// compatibility names in KrustyUI.h alias this type.
 class GUIManager : public GameObject {
 public:
     explicit GUIManager(int flags);
-    virtual ~GUIManager();                    // 0x00485320 (deleting wrapper 0x00485300)
+    virtual ~GUIManager();
     virtual int Tick(float frameTime);
     virtual int RenderPre3D();
     virtual int RenderPost3D();
     virtual int OnControlRelease(ControlEvent* event, InputButtonState* entry);
     virtual int OnControlPress(ControlEvent* event, InputButtonState* entry);
 
-    // Sets the GUI up (KrustyUI 0x004988a0 passes its target,
-    // Display+0x64 palette, the textures, 0, 0, 0, "Arial", 15, "ui\\cursor.tga"
-    // and a callback).
+    // Sets the GUI up (KrustyUI::Create passes its target, the display's
+    // palette, the textures, 0, 0, 0, "Arial", 15, "ui\\cursor.tga" and a
+    // callback).
     GUIManager* SetUp(void* target, Palette8* palette, TextureMapManager* textures,
                       BackgroundImage* background, int startSound, SoundGroup* sound,
                       const char* font, short fontSize, const char* cursor,
@@ -101,7 +107,7 @@ public:
     void SetDialogDirectory(const char* directory);
     UIDialog* FindInputDialog();      // the dialog taking input
     Sound* FindSectionObject(const char* name); // the opened dialog's section object
-    int SwapModalDialog(int dialog);     // sets +0x2c, returns the old value
+    int SwapModalDialog(int dialog);     // sets modalDialog, returns the old value
     void CreateBackground();                  // creates the background
     void ReleaseBackground();             // releases it
     void GrabBackground(int dim);      // grabs the screen as the background
@@ -116,7 +122,7 @@ public:
     void SetWaitCursorImage(const char* image);
     void CreateCursors(const char* image, int visible);
     void RecreateCursors(const char* image, int redraw);
-    void ShowCursors(int show);               // each user's cursor slot 5 (show) or 4
+    void ShowCursors(int show);               // enables or disables each user's cursor
     void ReleaseCursors();             // releases the cursors
     void SetToolTipFont(const char* font);
     // A `width` x `height` texture filled with `color`.
@@ -124,17 +130,17 @@ public:
     // Creates (CreateClipper) and attaches (SetClipper, SetHWnd
     // with the game window) or detaches the primary surface's clipper.
     int EnableWindowClipper(int enable);
-    void OnPaletteChanged();             // 0x00464e90 (shared empty body)
+    void OnPaletteChanged();             // does nothing
 
     int modalDialog;                          // the newest modal UIDialog (SwapModalDialog)
-    UIDialog* openedDialog;           // dialog opened by 0x00485c80
+    UIDialog* openedDialog;           // dialog opened by OpenDialogResource
     Palette8* guiPalette;
     Palette8* setupPalette;                   // SetUp's palette
     BackgroundImage* guiBackground;
-    BackgroundImage* redrawBackground;        // redrawn when +0x1f4 runs out
+    BackgroundImage* redrawBackground;        // redrawn when waitFrames runs out
     SoundGroup* guiSoundGroup;
-    int ownsBackground;                       // owns +0x3c
-    int ownsSoundGroup;                       // owns +0x44
+    int ownsBackground;                       // owns guiBackground
+    int ownsSoundGroup;                       // owns guiSoundGroup
     char dialogFontName[0x80];                // dialog font
     short dialogFontSize;                     // dialog font size
     int setupCallback;                        // SetUp's last argument
@@ -143,9 +149,9 @@ public:
     int drawGrabFirst;                        // draw the grab before the children
     int grabRegion;
     int grabCopyFrames;                       // the screen grab's full-copy frames left (BackgroundImage::DrawImage `frames`)
-    int uiAnimations;                         // ChkUIAnims (OptionProcs.cpp); from TrackGame+0xc40 (KrustyUI 0x004988a0); handed to each dialog's animatesControls
+    int uiAnimations;                         // ChkUIAnims (OptionProcs.cpp); KrustyUI::Create copies TrackGame's mode.uiAnimations; handed to each dialog's animatesControls
     char dialogDirectory[0x100];              // dialog directory
-    int paletteChanged;                       // set by 0x00486150; slot 10 clears it
+    int paletteChanged;                       // set by SetGuiPalette; Tick clears it
     int waitFrames;                           // frames to wait
     int paletteLocked;                        // set, 8-bit dialogs keep the GUI palette (no PaletteFile, no restore)
     void* toolTipFont;                        // tool tip font (HFONT)
@@ -162,7 +168,7 @@ public:
     void* languageModule;                     // "uilang.dll" module
     int soundVolume;                          // the UI sounds' volume: (uiVolume - 100) * 25 - 200, or -10200 with UI sounds off (OptionProcs.cpp)
     char toolTipFontFace[0x80];               // tool tip font face
-    int fontSizeOffset;                       // a float added to the dialog and control font heights (0x0046a920); string 0xfed (KrustyUI)
+    int fontSizeOffset;                       // a float added to the dialog and control font heights (UIDialog::ReadDialogResource); string 0xfed (KrustyUI)
     int toolTipBold;                          // bold
     int toolTipItalic;                        // italic
     GuiDirectDrawClipper* windowClipper;

@@ -1,6 +1,8 @@
-// GUIManager.cpp -- reconstruction of D:\aardvark\VC\krusty2\GUIManager.cpp.
-// See GUIManager.h for the TU extent and the classes.
-
+// GUIManager.cpp
+//
+// The menu system: the GUI manager and its users, their cursors, tool tips
+// and input devices, the dialog container, the ground fog's vertex fogging
+// and the MS Timers overlay.
 #include <windows.h>
 #include <imm.h>
 #include <stdlib.h>
@@ -25,17 +27,16 @@
 #include "Tgafile.h"
 #include "TrackGame.h"
 
-// The four vector constants that open many retail files: 0x0067b438,
-// 0x0067b448, 0x0067b458 and 0x0067b428, built by 0x00484dd0..0x00484f0b.
+// The zero vector and the three unit axes.
 static const Vector3 kVec3Zero = Vector3(0.0f, 0.0f, 0.0f);
 static const Vector3 kVec3XAxis = Vector3(1.0f, 0.0f, 0.0f);
 static const Vector3 kVec3YAxis = Vector3(0.0f, 1.0f, 0.0f);
 static const Vector3 kVec3ZAxis = Vector3(0.0f, 0.0f, 1.0f);
 
-// Milliseconds of the previous game tick (0x0065b534; HiResMeter prints it).
+// Milliseconds of the previous game tick; HiResMeter prints it.
 extern int g_TickTime;
 
-// cdecl 0x00460b50: table-driven square root (FollowCamera.h).
+// Table-driven square root.
 float FastSqrt(float value);
 
 #define SoundSystem() ((PCSoundInterface*)g_TrackGame->soundInterface)
@@ -192,10 +193,7 @@ GUIManager::~GUIManager()
         windowClipper->Release();
 }
 
-// `fontSize` is a short: VC6 copies a sub-int parameter at entry, so its
-// slot is the second dead argument slot handed out (after `target`'s) and the
-// ControlInterface pointer lands there; with an int parameter the slot frees only at
-// the font-size store and the pointer takes `target`'s slot (docs/VC6_FRAME_LAYOUT.md).
+//! codegen: `fontSize` is a short -> GUIMANAGER.md#guimanagersetup
 GUIManager* GUIManager::SetUp(void* target, Palette8* palette, TextureMapManager* textures,
                               BackgroundImage* background, int startSound, SoundGroup* sound,
                               const char* font, short fontSize, const char* cursor,
@@ -407,8 +405,8 @@ void GUIManager::AttachDialog(UIDialog* dialog, int initParam, int wait)
     dialog->SetShown(visible);
 }
 
-// Opens `resource` as a plain UIDialog (0x7f58 bytes) with the
-// GUI's sound group, textures and directory, in Arial 14.
+// Opens `resource` as a plain UIDialog with the GUI's sound group,
+// textures and directory, in Arial 14.
 int GUIManager::OpenDialogResource(const char* resource)
 {
     CloseDialogResource();
@@ -535,9 +533,7 @@ void GUIManager::SetGuiPalette(Palette8* palette)
 
 // Copies the screen (or `rect` of it) into a new texture,
 // dimmed when `dim` is set.
-// Not exact (284 of 896 bytes, 888 compiled: retail keeps three more stack
-// locals and returns the new texture from edi; docs/GUI_SCREEN_TEXTURE.md
-// lists the forms tried).
+//! nonmatching -> GUIMANAGER.md#guimanagercopyscreentotexture
 PCTextureMap* GUIManager::CopyScreenToTexture(int dim, CameraRect* rect)
 {
     DDSurfaceDesc2 desc;
@@ -720,7 +716,7 @@ void GUIManager::SetToolTipFont(const char* font)
                               CLIP_DEFAULT_PRECIS, PROOF_QUALITY, VARIABLE_PITCH, font);
 }
 
-// A pixel of 0x00486740's 24-bit fill.
+// A pixel of CreateFilledTexture's 24-bit fill.
 struct FilledTexturePixel {
     unsigned char red;
     unsigned char green;
@@ -824,12 +820,7 @@ int ToolTip::Tick(float frameTime)
 
 // Shows the control's tool tip 16 pixels below the pointer, or
 // centred under the control when its user has no pointer device.
-// The pointer branch copies the device's POINT and then moves it down. VC6
-// expands the copy into two loads and folds the `+= 16` into the second, and
-// the copy takes no turn in its scratch-register rotation: the control's
-// bottom then loads into eax after the x store and the call gets the text in
-// eax and &position in edx, as in retail. Component assignments (ternaries or
-// if/else) hoist the bottom load into edx and swap the two (89/106).
+//! codegen: the pointer branch copies the POINT, then moves it down -> GUIMANAGER.md#tooltipshowcontroltooltip
 void ToolTip::ShowControlToolTip(UIControl* control)
 {
     POINT position;
@@ -845,10 +836,9 @@ void ToolTip::ShowControlToolTip(UIControl* control)
     ShowText(control->toolTipText, (int*)&position, 1.0f);
 }
 
-// Shows `text` at `position` for `time` seconds. The padded
-// width (clamped two pixels inside the target) and height are written back
-// into `size`; retail keeps those two dead stores, and the named limit gives
-// its `sub eax, 2`.
+// Shows `text` at `position` for `time` seconds. The padded width is
+// clamped two pixels inside the target.
+//! retail-quirk: the padded width and height are written back into `size`, and never read -> GUIMANAGER.md#tooltipshowtext
 void ToolTip::ShowText(const char* text, int* position, float time)
 {
     PCRenderTarget* target;
@@ -1393,9 +1383,7 @@ UIDlgContainer::~UIDlgContainer()
 }
 
 // Hands the pointer to `device` unless another user owns it.
-// Not exact (46 of 52 bytes: retail materialises `device ? owner : 0` before
-// the zero test, VC6 threads its null arm; docs/GUI_POINTER_HELPERS.md lists
-// the forms tried).
+//! nonmatching -> GUIMANAGER.md#guiusersetpointerdevice
 int GUIUser::SetPointerDevice(GUIInputDevice* device)
 {
     GUIUser* owner = device ? device->ownerUser : 0;
@@ -1467,8 +1455,7 @@ GUIInputDevice* GUIUser::GetAcceptedDevice(int index)
     return acceptedDevices.Get(index);
 }
 
-// 0x0067b468 (initializer 0x00488340; Game.h's g_HiResMeter points
-// at it).
+// The MS Timers overlay; Game.h's g_HiResMeter points at it.
 HiResMeter g_HiResMeterInstance(0);
 
 HiResMeter::HiResMeter(int flags) : GameObject(flags)
@@ -1488,8 +1475,8 @@ HiResMeter::~HiResMeter()
 
 // Waits one second of QueryPerformanceCounter time (the accumulated
 // interval is compared signed against the frequency) and scales the time-stamp counter
-// cycles that passed meanwhile to milliseconds per cycle.  Both RDTSC reads are inline
-// assembly, as in retail (docs/GAME_TICK.md).
+// cycles that passed meanwhile to milliseconds per cycle.
+//! asm: the two RDTSC reads -> GAME_TICK.md#inline-assembly-and-validation
 GameObject* HiResMeter::SetRenderContext(void* context)
 {
     GameObject::SetRenderContext(context);

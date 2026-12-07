@@ -2,7 +2,8 @@
 
 `ToolTip::ShowControlToolTip` is exact in `src/krusty2/GUIManager.cpp`;
 `GUIUser::SetPointerDevice` `0x00488120` sits in the same unit between
-`0x00488110` and `0x00488160`, with a `// Not exact` status comment. The test
+`0x00488110` and `0x00488160`, tagged `//! nonmatching`
+([GUIMANAGER.md](GUIMANAGER.md#guiusersetpointerdevice)). The test
 links a validation unit holding only these two definitions.
 
 ## Retail and source evidence
@@ -21,7 +22,7 @@ relocation-resolved matching positions respectively. The tooltip is exact with
 the pointer branch written as a `POINT` copy followed by `position.y += 16`;
 component-wise stores scheduled the bottom load early and swapped the call
 registers (89). Ownership differences reorder the owner-null and owner-this
-checks; that method remains a nonexact candidate in samples.
+checks; that method remains nonexact.
 The object the test compiles (the candidate plus the canonical tooltip body)
 defines only those two public methods and imports
 only canonical `ToolTip::ShowText` plus CRT `__fltused`. No new game dependency
