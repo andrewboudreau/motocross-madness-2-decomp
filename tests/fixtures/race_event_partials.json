@@ -68,18 +68,6 @@
       "b25011ae1489c3f724f677d8df2147e6956cc35a4e331ced19d96e9f0ab762c1"
     ],
     [
-      "src/reconstructed/DlgProcs.cpp",
-      "?HandleEvent@SPRaceInfoDlg@@UAEXPAUDialogEvent@@@Z",
-      1652,
-      "0870edbff2c65e4ffb952fbeb6d5aa5d1c5d82c0bae1319ba0ec8b7c0078e367"
-    ],
-    [
-      "src/reconstructed/DlgProcs.cpp",
-      "?HandleEvent@MPRaceInfoDlg@@UAEXPAUDialogEvent@@@Z",
-      2004,
-      "e31b4f06bcaeda2371026d974da79af4f6f990c237c0e0371a7cc5764b3297e3"
-    ],
-    [
       "src/reconstructed/racesnd.cpp",
       "?RefillStream@RaceSound@@QAEXXZ",
       2038,

@@ -394,6 +394,15 @@ Register choice:
   address in a register; only the entry pointer gives the reload
   (RadarOverlay::DrawTrackOutline `0x0051c720`, 927 -> 1016/1016,
   [TRACKOVERLAY](TRACKOVERLAY.md)).
+- A field retail reloads at the top of a loop body through the address it
+  keeps from the loop test (`lea eax, [g_TrackGame + 0x570]` in the test,
+  `mov edx, [eax]` in the body), where VC6 reuses the test's load: declare a
+  local array the body uses inside the body, or inside the block whose first
+  read retail reloads. An array declared in a block makes VC6 reload the
+  field there; the frame does not change. A plain scalar, inline helpers and
+  nested blocks do not; the out-parameter locals above are the same family
+  (SPRaceInfoDlg/MPRaceInfoDlg::HandleEvent `0x004507a0`/`0x004513a0`, 589
+  -> 1668/1668 and 595 -> 2012/2012, [DIALOGPROCS](DIALOGPROCS.md)).
 - Retail copies a pointer register to another before the first field read
   (`mov eax, esi; mov ecx, [eax + 0x28]`): the source repeats the cast member
   path (`((PCRenderTarget*)renderContext)->field`), and VC6 keeps that CSE in

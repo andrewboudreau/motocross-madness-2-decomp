@@ -1634,8 +1634,13 @@ void SPBikeRiderDlg::SyncValues(int apply) {
     g_TrackGame->mode.SaveProfile();
 }
 
-// Not exact (589 of 1668 bytes, 1652 compiled: inside the per-racer loops
-// retail reloads TrackGame/EventManager where VC6 keeps them live; docs/DIALOGPROCS.md forms tried).
+// The race-time loop declares its `time` and `best` buffers in
+// the loop body (inferred from the bytes: an array declared there makes VC6
+// reload eventManager for the position read through the address it keeps
+// from the loop test, as retail does; with every buffer at function scope
+// the loop test's eventManager is reused, 589 of 1668 bytes). Which arrays
+// the body declared is not visible in the bytes; these two are the ones only
+// this loop uses.
 // Fills the result lists (by event type) when the page opens;
 // "ButViewReplay" plays the last race's tape.
 void SPRaceInfoDlg::HandleEvent(DialogEvent* event) {
@@ -1643,10 +1648,8 @@ void SPRaceInfoDlg::HandleEvent(DialogEvent* event) {
     char score[128];
     char points[128];
     char title[128];
-    char best[128];
     char suffix[128];
     char label[128];
-    char time[128];
     switch (event->kind) {
     case kDialogInit: {
         if (g_TrackGame->ui->replayAvailable)
@@ -1685,6 +1688,8 @@ void SPRaceInfoDlg::HandleEvent(DialogEvent* event) {
             UIControl* button = FindControl("ButStats3", 0);
             button->SetText(title);
             for (i = 0; i < g_TrackGame->eventManager->resultCount; i++) {
+                char time[128];
+                char best[128];
                 sprintf(position, "%d", g_TrackGame->eventManager->results[i].position);
                 FormatLapTime(time, g_TrackGame->eventManager->results[i].fastestLap);
                 if (g_TrackGame->eventManager->results[i].finished)
@@ -1871,18 +1876,19 @@ void FormatDecimal(int value, char* text) {
     _itoa(value, text, 10);
 }
 
-// Not exact (595 of 2004 bytes: inside the per-racer loops retail reloads
-// TrackGame/EventManager where VC6 keeps them live; docs/DIALOGPROCS.md forms tried).
+// As in SPRaceInfoDlg::HandleEvent, the race-time loop declares
+// `time` and `best` in its body, here in the block of racers still in the
+// race (inferred from the bytes: the outOfRace test reuses the loop test's
+// eventManager and the position read reloads it; at function scope VC6
+// reuses it for both, 595 of 2012 bytes).
 // Fills the result lists (by event type) when the page opens.
 void MPRaceInfoDlg::HandleEvent(DialogEvent* event) {
     char position[128];
     char score[128];
     char points[128];
     char title[128];
-    char best[128];
     char suffix[128];
     char label[128];
-    char time[128];
     if (event->kind != kDialogInit)
         return;
     if (g_TrackGame->mode.raceSettings.raceMode == kRaceModeTournament) {
@@ -1918,6 +1924,8 @@ void MPRaceInfoDlg::HandleEvent(DialogEvent* event) {
         button->SetText(title);
         for (i = 0; i < g_TrackGame->eventManager->resultCount; i++) {
             if (!g_TrackGame->eventManager->results[i].outOfRace) {
+                char time[128];
+                char best[128];
                 sprintf(position, "%d", g_TrackGame->eventManager->results[i].position);
                 FormatLapTime(time, g_TrackGame->eventManager->results[i].fastestLap);
                 if (g_TrackGame->eventManager->results[i].finished)

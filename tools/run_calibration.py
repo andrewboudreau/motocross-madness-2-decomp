@@ -27177,6 +27177,26 @@ CASES = [
         'reason': 'SPBikeRiderDlg vtable slot 23; ChkAutoRotate string; preview area copied into a local and inset in place',
     },
     {
+        'name': 'DlgProcs.cpp SPRaceInfoDlg slot 29 result lists',
+        'bindings': 'src/reconstructed/DlgProcs.bindings.json',
+        'source': 'src/reconstructed/DlgProcs.cpp',
+        'symbol': '?HandleEvent@SPRaceInfoDlg@@UAEXPAUDialogEvent@@@Z',
+        'target_va': '0x004507a0',
+        'target_size': 1668,
+        'reason': 'the race-time loop declares its time and best buffers in its body, which makes VC6 reload eventManager '
+                  'for the position read through the address kept from the loop test',
+    },
+    {
+        'name': 'DlgProcs.cpp MPRaceInfoDlg slot 29 result lists',
+        'bindings': 'src/reconstructed/DlgProcs.bindings.json',
+        'source': 'src/reconstructed/DlgProcs.cpp',
+        'symbol': '?HandleEvent@MPRaceInfoDlg@@UAEXPAUDialogEvent@@@Z',
+        'target_va': '0x004513a0',
+        'target_size': 2012,
+        'reason': 'time and best are declared in the block of racers still in the race: the outOfRace test reuses the loop '
+                  'test\'s eventManager and the position read reloads it',
+    },
+    {
         'name': 'FollowCamera slot46 orthonormal basis 0x4654e0',
         'bindings': 'src/reconstructed/FollowCamera.bindings.json',
         'source': 'src/reconstructed/FollowCamera.cpp',

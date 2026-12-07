@@ -178,8 +178,10 @@ Near misses (in `src/reconstructed/DlgProcs.cpp`, retail order, each with a
   2026-11-28: a `(float)` cast on each D3DRMVectorRotate angle (no code; one
   IL unit per arm) places each LookAt copy's `mov edi, esp` late as in retail.
   The notes below record the forms tried before.
-- SPRaceInfoDlg and MPRaceInfoDlg slot 29 (`0x004507a0`, `0x004513a0`):
-  register use inside the per-racer loops differs.
+- SPRaceInfoDlg and MPRaceInfoDlg slot 29 (`0x004507a0`, `0x004513a0`) are
+  exact (1668/1668 and 2012/2012) since 2026-12-07: the race-time loop
+  declares its `time` and `best` buffers in its body (SP) or in the block of
+  racers still in the race (MP). The notes below record how.
 
 The shared bike-class engine-size table now has a canonical source definition
 in `src/reconstructed/BikeClassData.cpp`: five 32-bit integers
@@ -305,27 +307,32 @@ scale as an inline helper taking a value or pointer (a `const float&`
 parameter 376) or through a `float distance` local. None changes the slot-29
 schedule.
 
-SPRaceInfoDlg::HandleEvent (0x004507a0, 1652 bytes) and
+SPRaceInfoDlg::HandleEvent (0x004507a0, 1668 bytes with its jump tables)
+and MPRaceInfoDlg::HandleEvent (0x004513a0, 2012 bytes): the same calls,
+strings and list columns. In the race-time loop retail computes `lea
+[TrackGame+0x570]` in the loop test and reloads eventManager through that
+address at the top of the body (SP) or for the position read after the
+outOfRace test (MP); with every buffer at function scope VC6 reuses the
+pointer the test loaded (589/1668 and 595/2012), and the loops after it
+differ from there on.
 
-MPRaceInfoDlg::HandleEvent (0x004513a0, 2004 bytes): the same calls, strings
-and list columns; inside the per-racer loops retail reloads
-TrackGame/EventManager into other registers (VC6 here keeps them live across
-the loop), so the loop bodies differ from the first loop on. In 0x004513a0's
-first loop (595/2004) retail reloads the EventManager for the +0x04 sprintf
-argument while VC6 here reuses it. Unchanged (2026-10-11): `continue` on the
-+0x24 test, an `EventManager* const&` alias, an entry reference or pointer, a
-TrackGame local, an `(int)` cast and `(results + i)->`. Probe (2026-10-12):
-reading the first loop's position through `(EventManager*
-volatile&)g_TrackGame->eventManager` gives 1659/1668 for 0x004507a0 (every
-later loop then matches); only the load's place differs (retail schedules it
-after `lea ecx`, which a volatile load does not allow), so retail's load is an
-ordinary one that VC6 did not carry across the branch. Not adopted. Casts
-through int, char* + 0x570, `const&`, `void**` and `results + i` stay at 589.
-An inline `Events(TrackGame*)` accessor at all or any group of the
-EventManager reads of 0x004513a0 changes nothing (583, 2026-11-13).
-0x004507a0's first loop again (wave 26, all 589): an `EventManager**` local
-assigned in the loop test (inside the comparison or before a comma) and
-dereferenced in the body, which is retail's `lea` and `mov edx, [eax]` written
-out, is forwarded away; so are `(*&eventManager)->`, `(&results[0])[i]`, the
-comparison reversed, an `(int)` cast and an unsigned comparison. A TrackGame
-local assigned in the test is kept and is far worse (142 of 1672).
+Exact since 2026-12-07 (inferred from the bytes): the loop declares its
+`time` and `best` buffers in its body, in MP in the block of racers still in
+the race. An array declared in a block makes VC6 reload a field read through
+a pointer at the block's first read while it keeps the field's address from
+the test; the frame does not change. Which arrays the original declared
+there is not visible in the bytes; `time` and `best` are the two only this
+loop uses, and their declaration order does not matter. MP's arrays in the
+loop body rather than the block give 1686/2012 (the outOfRace test then
+reloads too). A plain `int` declared there does not do it, and neither do
+inline helpers, nested blocks or a `while` loop.
+
+Forms that compiled the same before (589 and 595): `continue` on the +0x24
+test, an `EventManager* const&` or `EventManager**` alias (forwarded away), an
+entry reference or pointer, a TrackGame local, `(int)` casts, `(results +
+i)->`, `(&results[0])[i]`, `(*&eventManager)->`, a reversed or unsigned
+comparison and an inline `Events(TrackGame*)` accessor. A TrackGame local
+assigned in the loop test is far worse (142 of 1672). Reading the position
+through `(EventManager* volatile&)g_TrackGame->eventManager` gave 1659/1668
+for SP (2026-10-12): retail's load is an ordinary one, scheduled after `lea
+ecx`, which a volatile load does not allow.

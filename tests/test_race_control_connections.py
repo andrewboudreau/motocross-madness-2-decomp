@@ -35,14 +35,12 @@ PROVIDERS = {
 # with ONLY that required UIDialog* correction, before changing race calls.
 # They are not a claim that the unmodified old aggregate compiled.
 # SPBikeRiderDlg::Tick 0x44fae0 left this list when it became exact (the
-# rotation-angle casts); its strict case is in run_calibration.py.
+# rotation-angle casts), and SPRaceInfoDlg/MPRaceInfoDlg::HandleEvent
+# 0x4507a0/0x4513a0 when they did (the loop-scoped time and best buffers);
+# their strict cases are in run_calibration.py.
 PARTIAL = (
     ('?HandleEvent@MainDlg@@UAEXPAUDialogEvent@@@Z', 0x44b200, 5232, 5292, 962,
      '4f2334f0bd2edbfafdf8407310fa2ce13d0bb565421560f8fd89870f0ad5f509'),
-    ('?HandleEvent@SPRaceInfoDlg@@UAEXPAUDialogEvent@@@Z', 0x4507a0, 1652, 1652, 589,
-     'febd987a86806c1f4273fcf7ecee9ac54bd1b30f8702a3b5052c685f7ba21745'),
-    ('?HandleEvent@MPRaceInfoDlg@@UAEXPAUDialogEvent@@@Z', 0x4513a0, 2004, 2004, 595,
-     'f3657ad6a9b0e4f2b3eb5cc2e1e6142e27325af8b7f4f7f342c906df043dcfe6'),
 )
 
 
@@ -152,8 +150,9 @@ class RaceControlConnectionsTests(unittest.TestCase):
                 self.assertTrue(compare(retail, objects[case['source']], case['symbol'],
                     int(case['target_va'], 0), case['target_size'], ROOT / case['bindings'])['strict_exact'], case)
             # BaseQuarryEvent::PrepareGeometry became exact (209 -> 210), then
-            # EventManager::CreatePodiumScene (210 -> 211).
-            self.assertEqual(len(cases), 211)
+            # EventManager::CreatePodiumScene (210 -> 211), then the SP and MP
+            # race-info dialogs' HandleEvent (211 -> 213).
+            self.assertEqual(len(cases), 213)
             bindings_path = ROOT / 'src/reconstructed/DlgProcs.bindings.json'
             bindings = {key: int(value, 0) for key, value in json.loads(bindings_path.read_text()).items()}
             obj = objects[SOURCES[2]]
@@ -176,7 +175,7 @@ class RaceControlConnectionsTests(unittest.TestCase):
             result = subprocess.run([str(executable)], capture_output=True, text=True, timeout=30)
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
             self.assertIn('Race control: 993 exact-provider route and pause cases passed', result.stdout)
-            print('210 strict comparisons and three complete partial fingerprints preserved; ' + result.stdout.strip())
+            print('213 strict comparisons and one complete partial fingerprint preserved; ' + result.stdout.strip())
 
 
 if __name__ == '__main__':
