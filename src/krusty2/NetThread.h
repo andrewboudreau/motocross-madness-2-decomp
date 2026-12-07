@@ -1,14 +1,15 @@
-// NetThread.h -- functions of D:\aardvark\VC\krusty2\NetThread.cpp
-// (0x004af680..0x004aff73). Every name is provisional (tier 3); the calling
-// conventions and argument order are decoded from retail call sites.
+// NetThread.h
+//
+// The network receive thread: it reads DirectPlay's messages into the
+// NetworkInterface's ring as they arrive and runs the keep-alive pass.
 #ifndef NET_THREAD_H
 #define NET_THREAD_H
 
-// NetworkInterface+0x78 read under the +0x60 lock.
+// NetworkInterface::keepAliveRunning, read under keepAliveLock.
 int IsKeepAliveRunning(NetworkInterface* net);
 
-// The receive thread NetworkInterface::Initialize
-// starts with _beginthreadex; it waits on the three events at +0x24/+0x2c/+0x28.
+// The receive thread NetworkInterface::Initialize starts with
+// _beginthreadex; it waits on the receive, keep-alive and quit events.
 unsigned int __stdcall ReceiveThreadProc(void* net);
 
 // Drains the DirectPlay receive queue; returns an HRESULT.

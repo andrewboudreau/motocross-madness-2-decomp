@@ -1,5 +1,9 @@
-// NetThread.cpp -- reconstruction of D:\aardvark\VC\krusty2\NetThread.cpp
-// (0x004af680..0x004aff73). See NetThread.h, Net.h and docs/NET.md.
+// NetThread.cpp
+//
+// The network receive thread. It drains DirectPlay's receive queue into the
+// NetworkInterface's ring, passes on or acknowledges messages and receives
+// files; on the keep-alive event it sends keep-alives, resends unacknowledged
+// messages and, on the host, drops players that have gone quiet.
 
 #include <windows.h>
 #include <stdio.h>
@@ -14,24 +18,23 @@
 
 #define NET_LOCK(cs) ((CRITICAL_SECTION*)&(cs))
 // DirectPlay values, named as ReportDirectPlayError (Net.cpp) prints them
-// and valued as in VC98 DPLAY.H.
+// and valued as in DPLAY.H.
 #define DPERR_INVALIDPARAM       0x80070057
 #define DPERR_BUFFERTOOSMALL     0x8877001e
 #define DPRECEIVE_ALL            0x00000001
 #define DPERR_OUTOFMEMORY        0x8007000e
 
-// cdecl 0x004ad5a0 (Net.cpp): reports a DirectPlay error with its source position.
+// Reports a DirectPlay error with its source position (Net.cpp).
 void ReportDirectPlayError(long result, const char* file, int line);
 
-// File statics (tier 2: 0x006886d0..0x006886e4 are referenced only from
-// 0x004af680..0x004aff73); 0x006886dc (the buffer's size) is used only by
-// ReceiveMessages.
+// The keep-alive pass's clock, the receive buffer and the duplicate filter.
 static unsigned int s_LastKeepAliveTime;              // time of the previous keep-alive pass
 static unsigned int s_KeepAliveTime;              // time of the current pass
-static unsigned char* s_ReceiveBuffer;            // receive buffer
-static unsigned int s_ReceiveBufferSize;          // its size
-static int s_DuplicateToggle;                       // duplicate toggle
-static int g_UnknownGlobal6886e4;                       // duplicate filter enabled (never written)
+static unsigned char* s_ReceiveBuffer;
+static unsigned int s_ReceiveBufferSize;          // its size; only ReceiveMessages uses it
+static int s_DuplicateToggle;                       // flips on each repeat, so every other copy is dropped
+//! retail-quirk: never written, so the duplicate filter never drops a message
+static int g_UnknownGlobal6886e4;                       // the duplicate filter's switch
 
 int IsKeepAliveRunning(NetworkInterface* net)
 {
@@ -107,15 +110,11 @@ done:
     return 0;
 }
 
-// Drains DirectPlay's receive queue into HandleReceivedMessage,
-// growing the receive buffer when a message does not fit.
-// The loops are the DirectX SDK DirectPlay samples' ReceiveMessages (Duel,
-// DPChat; from memory): an inner do/while retries Receive while the buffer
-// is too small, a failed allocation becomes DPERR_OUTOFMEMORY, and the outer
-// do/while runs while the result succeeds. Retail differs from the sample in
-// keeping the buffer and its size in file statics, in its NULL checks and in
-// handing every message of 4 or more bytes to one dispatcher. VC6 threads the
-// constant results of this shape into retail's jumps (docs/NETTHREAD.md).
+// Drains DirectPlay's receive queue into HandleReceivedMessage, growing the
+// receive buffer when a message does not fit: the inner loop retries Receive
+// while the buffer is too small, and the outer one runs while Receive
+// succeeds.
+//! codegen: the nested do/while loops of the SDK's DirectPlay samples -> NETTHREAD.md#receivemessages
 long ReceiveMessages(unsigned int time)
 {
     char text[256];
@@ -170,20 +169,12 @@ int IsSameMessage(void* data, unsigned int size, int from, int type, void* other
 }
 
 
-// One received message. Drops every other copy of a repeated
-// message while the duplicate filter is on, lets the host of a routed session
-// hold messages addressed to other players, acknowledges guaranteed messages
-// (0x80), and handles keep-alives (0x4b), removals (0xcc) and file transfers
+// One received message. Drops every other copy of a repeated message while
+// the duplicate filter is on, lets the host of a routed session hold
+// messages addressed to other players, acknowledges guaranteed messages
+// (0x80), and handles keep-alives (0x4b), time-outs (0xcc) and file transfers
 // (0xcd..0xcf) before queueing the message for the game.
-// Shapes that matter: the duplicated `to = target` in both arms, the if/else
-// `deliver`, the `routed` copy of data after 0x004abd40 and typed locals for
-// the 0xcd/0xcf payloads. Two locals set VC6's eax/ecx/edx rotation of
-// expression temporaries: the acknowledgement reads the local player into
-// `sender` before the SendRaw call (written in the argument list it takes a
-// turn, and data lands in eax with the sequence in dx/ax instead of edx and
-// ax/dx), and the keep-alive holds data in `message` across
-// EnterCriticalSection (esi). With only the second, every later block was one
-// register off.
+//! codegen: the duplicated `to = target`, the if/else `deliver` and the shaping locals -> NETTHREAD.md#handlereceivedmessage
 void HandleReceivedMessage(unsigned char* data, unsigned int size, int from, int to,
                            unsigned int time)
 {

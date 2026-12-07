@@ -200,8 +200,6 @@
     "src/krusty2/Net.cpp": {"placeholder-name": 2},
     "src/krusty2/Net.h": {"placeholder-name": 2},
     "src/krusty2/NetProcs.h": {"addr-comment": 23, "offset-comment": 3},
-    "src/krusty2/NetThread.cpp": {"addr-comment": 5, "status-comment": 2},
-    "src/krusty2/NetThread.h": {"addr-comment": 1, "offset-comment": 2, "status-comment": 1},
     "src/krusty2/NormalDistribution.cpp": {"addr-comment": 2},
     "src/krusty2/NormalDistribution.h": {"addr-comment": 1},
     "src/krusty2/Nulls.cpp": {"addr-comment": 9, "offset-comment": 4, "placeholder-name": 3},
