@@ -65,6 +65,19 @@ python tools/run_physics_samples.py --strict --source src/krusty2/Vehicle.cpp \
   answer in it as a byte with no `setne`, and DriveForce's reversing
   parameter is a `char` too (SimulateFrame's `targets.json` note).
 
+## Data and views
+
+- Vehicle.cpp's `kVec3Zero`, Math3D.h's zero vector of which each unit has
+  its own copy, is `0x0068a6e8`. The unit's dynamic initializer `0x005278f0`
+  writes it, and the methods on both sides of that body read it.
+- VehicleSmoother is 0x14 bytes. LoadVehicle allocates the two acceleration
+  smoothers with `new(__FILE__, 0x19d)` and `new(__FILE__, 0x1a0)` and fills
+  all five fields inline with no EH state, so the constructor is inline and
+  calls nothing. Reset stores the blend factor only on the branch where the
+  time constant is not FLT_MAX, as LoadBike does (`0x00409334`). BikeAI.cpp's
+  smoother is in
+  [NAMING.md](NAMING.md#types-of-statics-and-globals-named-2026-11-28).
+
 ## Functions
 
 In source order. Exact unless the entry says otherwise.
@@ -80,6 +93,14 @@ In source order. Exact unless the entry says otherwise.
   x87 stack across its compare, as retail does. ComputeGroundNormalAndTurn's
   load clamp, the scrape clamps of UpdateSlideEffect and UpdateScrapeEffect and
   VehSmooth's clamp go through it.
+- VehV3::Cross, in Vehicle.h, is a member function of a Vec3 view: VC6 keeps
+  a member's written multiplicand order, where the free-function form
+  canonicalises it. ComputeGroundNormalAndTurn and UpdateLeanFromNormal use
+  it.
+- VehV3::CrossB parenthesises each first product: the parentheses put each
+  `fsubp` between the load and the store of the previous component's copy,
+  as retail does in LoadBodyAxes and StoreBodyAxes (VehicleMethods.cpp;
+  [VC6_OPERAND_ORDER.md](VC6_OPERAND_ORDER.md#31-the-cross-product-copy)).
 
 ### Constructor
 

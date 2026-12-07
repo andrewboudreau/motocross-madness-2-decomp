@@ -3946,7 +3946,7 @@ The full lists, with a reason for each line, are work/naming/w30/leftA.txt
 collision) and leftD.txt (game, events, views). These open points need a
 decision rather than more evidence:
 
-- VehicleWheelAux `field_0x8c`/`field_0x90` (Vehicle.h:283-284). Retail
+- VehicleWheelAux `field_0x8c`/`field_0x90` (Vehicle.h). Retail
   `0x00529a20` copies +0x90 into +0x8c on the shock pointers at wheel+0x2b0
   and +0x2ac. Shock names those offsets prevLength and clearedLength. The same
   struct also types the gearbox pointer at wheel+0x2a8, and
@@ -5926,6 +5926,10 @@ Naming evidence that sat in source comments and that no row above records
 | VehicleCore.h | `primaryWheel`, `secondaryWheel`, `ownedWheelsInContact` | 3 | PlaceWheels sets the first two wheels in contact and counts those whose ownerRef is set (no reader of the count is decoded). DistributeContactForce (single contact) and SettleBodyToWheels (single wheel) use primaryWheel as the lead wheel; ComputeRotationPivot pairs the two. |
 | VehicleCore.h | `sparkEmitter` | 3 | The SparkParticleEmitter LoadVehicle builds (Vehicle.cpp line 0x1dc); the impact handlers cast it to VehicleImpactSink. |
 | VehicleCore.h | `prevThrottleFraction` | 3 | UpdateAttachmentEffects (slot 21) copies engineState's throttleFraction there; KrustyBike's tests compare it with the current throttle fraction (rising or falling). |
+| Vehicle.h | `VehicleInputMap`, `valueSource`, `keyTable` | 2 | The vehicle's inputMap is the game's ControlInterface: BikeRace::CreateRacers passes a ControlInterface* to KrustyBike::Load (`0x0048fc80`) in that argument's place, and +0x0c and +0x34 are its activeJoystick and keyboard. The three views take their method and argument names from ControlInterface, JoystickDevice and KeyboardDevice. |
+| Vehicle.h | `VehContactsA`, `VehContactsB` parameters | 3 | The two are SoultreeRefreshContacts `0x0043ad80` and SoultreeMergeContacts `0x0043aa30`; the parameters take those declarations' names. |
+| Vehicle.h | `VehicleMaterialSet`, `environment` | 2 | The vehicle's track is the Scene (SceneManager.h). Scene+0xa4 is environment, the "Environment" section (SceneEnvironment), whose generateDust (+0x400) and generateDirt (+0x408) bytes UpdateContactEffect and UpdateSlideEffect index by surface material. |
+| Vehicle.h | `VehicleWheel` members | 2 | The wheel is a Tire: Bike's loader allocates 0x2c0 bytes with `new(__FILE__, 0x6b8)` and calls Tire::Tire `0x00512f10` (`ret 0x3c`). The CollisionPoint base sits at +0xb8, so relativePosition, frictionDirection, rotationalVelocity, normalLoadVector, normalLoad (the base's frictionCoefficient, +0x74), frictionForce, frictionMagnitude, tangentSpeed, spinSpeed, penetration, pointInContact (the base's inContact, +0xa4; Tire's own inContact is at +0x260) and contactState are the base's members from +0x38 to +0xb4. sceneNode and ownerRef are the MovingPart base's node (+0x40) and ownerRef (+0x44). The other named members and UpdateShock take Tire.h's names. |
 
 ## TrackGame options named after their dialog controls (2026-12-07)
 
