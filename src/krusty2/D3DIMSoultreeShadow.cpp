@@ -1,6 +1,10 @@
-// D3DIMSoultreeShadow.cpp -- reconstruction of D:\aardvark\VC\krusty2\D3DIMSoultreeShadow.cpp.
-// owner: D3DIMSoultreeShadow.cpp. Slot 30 (0x446f40) pushes this file's __FILE__ 0x568cac, and the
-// other methods are contiguous members of the same class (bracket 0x445feb..0x447a67).
+// D3DIMSoultreeShadow.cpp
+//
+// A projected shadow falling on a soultree model. While the model is in the
+// shadow's light view, its triangles are projected into light space each
+// update: the ones nearer the light than every caster clear their area of the
+// shadow texture, and the others, when the model is also on screen, become
+// shadow-textured triangles that Render3D draws over it.
 #include <string.h>
 
 #include "D3DIMSoultreeShadow.h"
@@ -16,22 +20,18 @@
 #include "ClipRectangle.h"
 #include "FloatToIntFistp.h"
 
-// Per-TU vector constants (tier 2): 0x004477d0..0x004478d0 are the four VC6 dynamic initializers
-// that many retail TUs have, as in ProjectedShadow.cpp: jmp thunks $E2/$E5/$E8/$E11 into bodies
-// $E1/$E4/$E7/$E10 that build (0,0,0), (1,0,0), (0,1,0), (0,0,1) in a temporary and copy it into
-// private globals (0x0057efa8, 0x0057efb8, 0x0057efc8, 0x0057ef98).  Copy-initialisation gives
-// the temporary-then-copy shape.
+// The zero vector and the three unit axes.
 struct ShadowConstVec3 {
     float x, y, z;
     ShadowConstVec3(float x_, float y_, float z_) { x = x_; y = y_; z = z_; }
 };
+//! codegen: these four copy-initialised, for retail's temporary-then-copy -> D3DIMSOULTREESHADOW.md#the-vector-constants
 static const ShadowConstVec3 kVec3Zero = ShadowConstVec3(0.0f, 0.0f, 0.0f);
 static const ShadowConstVec3 kVec3XAxis = ShadowConstVec3(1.0f, 0.0f, 0.0f);
 static const ShadowConstVec3 kVec3YAxis = ShadowConstVec3(0.0f, 1.0f, 0.0f);
 static const ShadowConstVec3 kVec3ZAxis = ShadowConstVec3(0.0f, 0.0f, 1.0f);
 
-// 0x005995b8..0x0059ad28: 3000 shorts filled with their index by the ctor (tier 2: the loop
-// `mov [eax],cx; add eax,2; inc ecx; cmp eax,0x59ad28`).  PROVISIONAL name.
+// The indices 0 to 2999, for drawing the shadow vertices as a triangle list.
 short g_d3dimShadowIndexTable[3000];
 
 D3DIMSoultreeShadow::D3DIMSoultreeShadow(int flags)
@@ -48,7 +48,8 @@ D3DIMSoultreeShadow::D3DIMSoultreeShadow(int flags)
         g_d3dimShadowIndexTable[i] = (short)i;
 }
 
-// 0x004468b0 (ret 0xc).
+// Puts the shadow `s` on model `c`, drawn through the render target `host`.
+// Returns this, or 0 without a shadow.
 D3DIMSoultreeShadow* D3DIMSoultreeShadow::Attach(int host, D3DIMSoultreeObject* c, ProjectedShadow* s)
 {
     if (s) {
@@ -63,8 +64,7 @@ D3DIMSoultreeShadow* D3DIMSoultreeShadow::Attach(int host, D3DIMSoultreeObject* 
     return 0;
 }
 
-// Row-major 4x4 matrix with the D3DMATRIX member names and the index view (Math3D.h's
-// Matrix4 shape; this TU's ShadowMatrix only has m[4][4]).  Local view, tier 3.
+// A row-major 4x4 matrix, by D3DMATRIX's element names or by index.
 struct D3DIMShadowMatrix4 {
     D3DIMShadowMatrix4() {}
     union {
@@ -78,14 +78,13 @@ struct D3DIMShadowMatrix4 {
     };
 };
 
-#include "VisibilityClipper.h"   // g_visibilityClipper 0x00575a98
+#include "VisibilityClipper.h"   // g_visibilityClipper
 
+// out = a * b.
+//! codegen: b read through a second name in _24 -> D3DIMSOULTREESHADOW.md#d3dimshadowmatrixproduct
 static inline void D3DIMShadowMatrixProduct(D3DIMShadowMatrix4* out, const D3DIMShadowMatrix4& a,
                                             const D3DIMShadowMatrix4& b)
 {
-    // Reading b through a second name in _24 only makes VC6 order the row-2 sums as retail
-    // does in slot 27 (docs/VC6_OPERAND_ORDER.md section 1.2: the alias gives b's row-2
-    // column leaves a different age).
     const D3DIMShadowMatrix4& right = b;
     out->_11 = a._11 * b._11 + a._12 * b._21 + a._13 * b._31 + a._14 * b._41;
     out->_12 = a._11 * b._12 + a._12 * b._22 + a._13 * b._32 + a._14 * b._42;
@@ -105,9 +104,9 @@ static inline void D3DIMShadowMatrixProduct(D3DIMShadowMatrix4* out, const D3DIM
     out->_44 = a._41 * b._14 + a._42 * b._24 + a._43 * b._34 + a._44 * b._44;
 }
 
-// Clears inCameraView and inShadowView, then sets inShadowView when the caster's
-// bounds pass the shadow camera's box test; returns inShadowView.  Slot 29
-// (0x00446c30, the same test with the render target's camera) follows below.
+// Whether the model is in the shadow's light view: sets inShadowView when its
+// bounds pass the box test against the light camera, and returns it. Clears
+// inCameraView for NeedsShadowRender.
 int D3DIMSoultreeShadow::IsShadowVisible()
 {
     D3DIMSoultreeObject* model = caster;
@@ -128,9 +127,10 @@ int D3DIMSoultreeShadow::IsShadowVisible()
     return inShadowView;
 }
 
-// 0x00446bf0: texel size of the shadow texture (0.5 / size when the +0x98 flag is set, else
-// 1.0 / size), kept in a file-scope float; returns 0.
+// The size of a shadow texel in texture coordinates.
 float g_d3dimShadowTexel;
+// Sets the texel size: 0.5 / size when the shadow texture is downsampled on
+// Present, else 1 / size. Returns 0.
 int D3DIMSoultreeShadow::UpdateTexelSize()
 {
     ProjectedShadow* projected = shadow;
@@ -143,20 +143,11 @@ int D3DIMSoultreeShadow::UpdateTexelSize()
     return 0;
 }
 
-// Slot 29's expansion of the matrix product (caster matrix times the render target's camera
-// matrix): the same sums as D3DIMShadowMatrixProduct above, except _22 and _23, whose
-// bracketing follows slot 29's retail sum order.  Slot 27 is exact only with the flat form,
-// so the two expansions keep separate inlines (neither has an out-of-line copy in retail).
+// out = a * b, for the view camera's test.
+//! codegen: _22 and _23 bracketed in retail's sum order -> D3DIMSOULTREESHADOW.md#d3dimcameramatrixproduct
 static inline void D3DIMCameraMatrixProduct(D3DIMShadowMatrix4* out, const D3DIMShadowMatrix4& a,
                                             const D3DIMShadowMatrix4& b)
 {
-    // Reading b through a second name in _24 only makes VC6 order the row-2 sums as retail
-    // does in slot 27 (docs/VC6_OPERAND_ORDER.md section 1.2: the alias gives b's row-2
-    // column leaves a different age).
-    // _22 and _23 are bracketed in retail's sum order (0x00446d43..0x00446d8f in slot 29); the
-    // flat sums gave VC6's own order, which rounds differently at 24-bit precision
-    // (tools/emu_cases/d3dim_shadow_slot29.py). Bracketing the other elements costs more code
-    // shape than it fixes: their flat orders differ from retail only by commuting one addition.
     const D3DIMShadowMatrix4& right = b;
     out->_11 = a._11 * b._11 + a._12 * b._21 + a._13 * b._31 + a._14 * b._41;
     out->_12 = a._11 * b._12 + a._12 * b._22 + a._13 * b._32 + a._14 * b._42;
@@ -176,8 +167,9 @@ static inline void D3DIMCameraMatrixProduct(D3DIMShadowMatrix4* out, const D3DIM
     out->_44 = a._41 * b._14 + a._42 * b._24 + a._43 * b._34 + a._44 * b._44;
 }
 
-// With inShadowView set, the same test against the render target's camera
-// decides inCameraView (the flag slot 14 draws with); returns inCameraView.
+// Whether the shadowed model is also on screen: with inShadowView set, the
+// same test against the view camera sets inCameraView, which Render3D needs.
+// Returns it.
 //! nonmatching -> D3DIMSOULTREESHADOW.md#needsshadowrender
 int D3DIMSoultreeShadow::NeedsShadowRender()
 {
@@ -200,35 +192,19 @@ int D3DIMSoultreeShadow::NeedsShadowRender()
     return inCameraView;
 }
 
-// Slot 30 scratch (tier 2 from the code): the light-space positions of the current mesh, grown
-// on demand (DebugMalloc line 0xad, DebugFree line 0xaa; capacity 0x0059ad28, buffer 0x0059ad2c),
-// and the per-vertex outcodes (0x0057efd4).  The outcode array's size is inferred: no retail
-// instruction or data word refers to 0x0057efd8..0x00581eb4, so it runs up to the receiver
-// vertex array at 0x00581eb8 (0x2ee4 bytes); 3000 entries (the vertex limit) plus 4 bytes of
-// alignment is the best guess.  Retail does not bound the per-vertex loop either.  (It was a
-// one-entry placeholder that any mesh overran.)  PROVISIONAL names.
+// BuildShadowVertices' scratch: the light-space positions of the current
+// mesh, grown as needed, and their clip outcodes.
 static int s_shadowPointCapacity;
 static ShadowVec3* s_shadowPoints;
 int g_d3dimShadowOutcodes[3000];
 
-// When the shadow is visible (inShadowView), rasterises the caster's
-// triangles that lie in front of the shadow's depth into the shadow texture (update frames
-// only) and turns the others, when inCameraView is set, into textured vertices of the receiver
-// (vertexCount of at most 3000).
-// Exact (1524/1524, 2026-11-29).  The shape follows retail's loads: the outcode loop indexes
-// g_d3dimShadowOutcodes[n] and s_shadowPoints[n] (VC6 strength-reduces both after the loop
-// guard, as retail; walking pointers set them up before it), the corners are read as
-// mesh->indices[t * 3 + c] and used in place as (unsigned short)corner[c] (named i0..i2 locals
-// reverse the index registers), each vertex component re-reads mesh->vertices[idx] (retail
-// reloads +0x10 three times; a `src` pointer spilled the mesh), and the fill loop runs
-// `k <= count - 3` (retail's `lea eax, [edx - 3]; jl` and trip count + 1).
-// Slot 30 (0x00446f40, 1524 B) builds the receiver's shadow vertices from the caster's current
-// LOD meshes (TerrainShadow slot 30 0x00509aa0 is its terrain twin).  Retail rounds the
-// clipped points with the inline-asm helper of FloatToIntFistp.h (float temp at ebp-8 /
-// ebp-0x14, pointer at ebp-0x10, `fld; mov eax,[ptr]; fistp [eax]`), which also gives it its ebp
-// frame (docs/INLINE_ASM_FLOATTOINT.md; this file needs neither /QIfist nor a frame pragma with
-// it).  The same frame explains the two s_shadowPoints loads: with ebp taken retail
-// reloads the pointer per triangle copy, and so does VC6 here.
+// While the model is in the light view, projects the triangles of its current
+// level of detail into light space and drops those outside the shadow's clip
+// rectangle (doubled on frames without an update) or facing away. A triangle
+// nearer the light than every caster clears its area of the shadow texture on
+// update frames; any other, while the model is on screen, becomes three
+// vertices with the shadow colour and shadow texture coordinates, up to 3000.
+//! codegen: the outcodes, corners and vertices read in place -> D3DIMSOULTREESHADOW.md#buildshadowvertices
 void D3DIMSoultreeShadow::BuildShadowVertices()
 {
     if (!inShadowView)
@@ -338,19 +314,13 @@ done:
     shadow->texture->UnlockSurface(0);
 }
 
-// 0x00581eb8..0x005995b8: 3000 32-byte lit vertices (FVF 0x1e2, the D3DLVERTEX layout) that
-// slot 14 draws with g_d3dimShadowIndexTable (tier 2: the slot 14 draw call and the extent up
-// to the index table).  PROVISIONAL name.  D3DIMShadowVertex's empty constructor (D3DIMSoultreeShadow.h; d3dtypes.h gives
-// D3DLVERTEX one under D3D_OVERLOADS) makes the array dynamically initialized: .CRT$XCU
-// entry 94, after this file's vector set, is the thunk 0x00446820 to the bare `ret` body
-// 0x00446830 (strong inference: the entry follows the set with no gap and the array is the
-// only class-typed static left in the file).
+// The shadow triangles BuildShadowVertices makes, as lit vertices.
 D3DIMShadowVertex g_d3dimShadowVertices[3000];
 
-// Slot 14 (0x00447540): draws the receiver's shadow triangles (vertexCount vertices and indices)
-// with the shadow texture, an identity world matrix and modulating texture stages; the address
-// mode and render state 4 are restored afterwards.  Format 0x613 textures also switch render
-// state 0x21 on around the draw.
+// Draws the shadow triangles with the shadow texture, an identity world
+// matrix and modulating texture stages, without writing depth, then restores
+// the texture address mode and perspective correction. With the 0x613
+// surface format, stippled alpha is on around the draw.
 int D3DIMSoultreeShadow::Render3D()
 {
     if (inCameraView && inShadowView && vertexCount) {

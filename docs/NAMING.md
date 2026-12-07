@@ -5966,6 +5966,9 @@ Naming evidence that sat in source comments and that no row above records
 | Tire.h | `rollFriction`, `sideFriction`, `rollFrictionScale`, `sideFrictionScale` | 3 | Constructor arguments a3, a4, a8 and a9. ComputeFrictionForce (`0x00515b50`, CollisionPoint slot 1) takes rollFriction times rollFrictionScale in the cosine term of the tangent angle and sideFriction times sideFrictionScale in the sine term: the rolling and the sideways grip. |
 | Tire.h | UpdateShock `dt`, `pointsTouching`, `crashed`, `offset`, `velocity`, `axisB` | 3 | Its only caller, Vehicle.cpp `0x00529ad4`, passes +0x1e8, the byte +0x1d0, +0x444, +0xbc, &+0x64 and &+0xa0. pointsTouching and offset are not read. |
 | BikeAI.cpp | `IntersectLines` | 3 | `0x0047b800` (cdecl) lies in the code after gameui.cpp's. What it computes (the crossing of two lines in x and z, s and u written, 0 when they do not cross) is tier 2, read from its callers PathSteeringDirection and QuerySegmentObstacles. |
+| D3DIMSoultreeShadow.cpp | `g_d3dimShadowIndexTable` | 3 | 3000 shorts the constructor fills with their own index; Render3D passes them as the index list of DrawIndexedPrimitive ([D3DIMSOULTREESHADOW.md](D3DIMSOULTREESHADOW.md#data)). |
+| D3DIMSoultreeShadow.cpp | `g_d3dimShadowVertices` | 3 | The 3000 lit vertices BuildShadowVertices fills and Render3D draws (the role is tier 2: the draw call and the extent). |
+| D3DIMSoultreeShadow.cpp | `s_shadowPoints`, `s_shadowPointCapacity`, `g_d3dimShadowOutcodes` | 3 | BuildShadowVertices' scratch: the light-space positions it projects each mesh into, grown to the mesh's vertex count, and one clip outcode per position (the roles are tier 2, from the code). |
 
 ## TrackGame options named after their dialog controls (2026-12-07)
 

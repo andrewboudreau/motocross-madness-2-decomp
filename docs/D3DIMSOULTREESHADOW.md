@@ -1,9 +1,13 @@
 # D3DIMSoultreeShadow.cpp
 
-`src/krusty2/D3DIMSoultreeShadow.cpp` with `D3DIMSoultreeShadow.h`. The
-unit's `__FILE__` evidence and bracket are in
-[ORIGINAL_UNITS.md](ORIGINAL_UNITS.md#physics-unit-evidence), its RTTI and
-binding evidence in
+`src/krusty2/D3DIMSoultreeShadow.cpp` with `D3DIMSoultreeShadow.h`: the
+receiver that puts a ProjectedShadow on a soultree model. The unit's
+`__FILE__` evidence is in
+[ORIGINAL_UNITS.md](ORIGINAL_UNITS.md#physics-unit-evidence): slot 30
+`0x00446f40` pushes the string `0x00568cac`, and the other methods are
+contiguous members of the same class, inside the bracket from
+D3DIMSoultreeMotnctrl.cpp's last xref `0x00445feb` to DebugOverlay.cpp's first,
+`0x00447a67`. Its RTTI and binding evidence are in
 [PHYSICS_VALIDATION.md](PHYSICS_VALIDATION.md#d3dimsoultreeshadow-binding-evidence),
 and the scene getters its visibility slots call in
 [SHADOW_SCENE_GETTER_CONNECTIONS.md](SHADOW_SCENE_GETTER_CONNECTIONS.md).
@@ -16,9 +20,68 @@ python tools/run_physics_samples.py --strict --source src/krusty2/D3DIMSoultreeS
   --vc6-root "$VC6_ROOT" --exe "$MCM2_EXE"
 ```
 
+## Data
+
+- `g_d3dimShadowIndexTable` (`0x005995b8..0x0059ad28`, 3000 shorts): the
+  constructor fills it with 0..2999 (the loop is quoted in
+  PHYSICS_VALIDATION.md), and Render3D passes it as the index list of its
+  DrawIndexedPrimitive.
+- `g_d3dimShadowVertices` (`0x00581eb8..0x005995b8`): 3000 32-byte lit
+  vertices (FVF 0x1e2, the D3DLVERTEX layout) that Render3D draws with the
+  index table (tier 2: the draw call, and the extent up to the index table).
+  D3DIMShadowVertex's empty constructor (D3DIMSoultreeShadow.h; d3dtypes.h
+  gives D3DLVERTEX one under D3D_OVERLOADS) makes the array dynamically
+  initialized: `.CRT$XCU` entry 94, after the unit's vector set, is the thunk
+  `0x00446820` to the bare `ret` body `0x00446830`
+  ([INITIALIZERS.md](INITIALIZERS.md)). That is a strong inference: the
+  entry follows the set with no gap, and the array is the only class-typed
+  static left in the file.
+- BuildShadowVertices' scratch (tier 2 from the code): `s_shadowPoints`, the
+  light-space positions of the current mesh, grows on demand (DebugFree at
+  line 0xaa, DebugMalloc at line 0xad) with `s_shadowPointCapacity`;
+  `g_d3dimShadowOutcodes` (`0x0057efd4`) holds one clip outcode per vertex.
+  The outcode array's size is inferred: no retail instruction or data word
+  refers to `0x0057efd8..0x00581eb4`, so it runs up to the vertex array
+  (0x2ee4 bytes), and 3000 entries (the vertex limit) plus 4 bytes of
+  alignment is the best guess. Retail does not bound the per-vertex loop
+  either, so a mesh of more than 3000 vertices would overrun it.
+
 ## Functions
 
-Only the tagged functions have an entry; the others are exact.
+Only the tagged definitions have an entry; the others are exact.
+
+### The vector constants
+
+`kVec3Zero`, `kVec3XAxis`, `kVec3YAxis` and `kVec3ZAxis` (tier 2):
+`0x004477d0..0x004478d0` are the four VC6 dynamic initializers (`.CRT$XCU`
+90-93) that many retail units have, as ProjectedShadow.cpp does. The `jmp`
+thunks `$E2`, `$E5`, `$E8` and `$E11` lead to the bodies `$E1`, `$E4`, `$E7`
+and `$E10`, which build (0,0,0), (1,0,0), (0,1,0) and (0,0,1) in a temporary
+and copy it into the unit's own globals (their addresses are in
+PHYSICS_VALIDATION.md). Copy-initialisation (`= ShadowConstVec3(...)`) gives
+the temporary-then-copy shape. The unit defines them with its own three-float
+type, `ShadowConstVec3`.
+
+### D3DIMShadowMatrixProduct
+
+IsShadowVisible's product (slot 27, exact): the model's matrix times the
+light camera's `screenMatrix[0]`. Reading `b` through a second name (`right`)
+in `_24` only makes VC6 order the row-2 sums as retail does in slot 27: the
+alias gives b's row-2 column leaves a different age
+([VC6_OPERAND_ORDER.md](VC6_OPERAND_ORDER.md#12-the-leaf-age-rule)). The
+other forms measured for slot 27 are under NeedsShadowRender.
+
+### D3DIMCameraMatrixProduct
+
+NeedsShadowRender's product: the model's matrix times the view camera's
+`screenMatrix[0]`. It has the same sums and the same `right` alias as
+D3DIMShadowMatrixProduct, except `_22` and `_23`, which are bracketed in
+retail's sum order (`0x00446d43..0x00446d8f` in slot 29). The flat sums give
+VC6's own order, which rounds differently at 24-bit precision
+(`tools/emu_cases/d3dim_shadow_slot29.py`). Bracketing the other elements
+costs more code shape than it fixes: their flat orders differ from retail only
+by commuting one addition. Slot 27 is exact only with the flat form, so the two
+products are separate inlines; retail has no out-of-line copy of either.
 
 ### NeedsShadowRender
 
@@ -68,3 +131,29 @@ written in the function body without a helper 703 (with or without a `right`
 alias), 719 with row 2 named; no `host` local 721 (685..693 in the body forms);
 `_21` bracketed in retail's sum order 723..727, `_24` bracketed 739 (no change),
 both 708..711.
+
+### BuildShadowVertices
+
+Slot 30 `0x00446f40` (1524 bytes). Exact since 2026-11-29 (was 147/1524);
+FAR_MISS_TRIAGE.md row 85 and `tools/emu_cases/d3dim_shadow_slot30.py`
+(0/800 differ). TerrainShadow's BuildShadowVertices is its terrain twin.
+
+The shape follows retail's loads:
+- The outcode loop indexes `g_d3dimShadowOutcodes[n]` and `s_shadowPoints[n]`:
+  VC6 strength-reduces both after the loop guard, as retail does; walking
+  pointers set them up before it.
+- The corners are read as `mesh->indices[t * 3 + c]` and used in place as
+  `(unsigned short)corner[c]`; named `i0..i2` locals reverse the index
+  registers.
+- Each vertex component re-reads `mesh->vertices[idx]`, as retail reloads
+  the vertex pointer three times; a `src` pointer spilled the mesh.
+- The fill loop runs `k <= count - 3`, retail's `lea eax, [edx - 3]; jl` with
+  the trip count plus one.
+
+Retail rounds the clipped points with the inline-asm helper of
+FloatToIntFistp.h (float temporaries at ebp-8 and ebp-0x14, the pointer at
+ebp-0x10, `fld; mov eax, [ptr]; fistp [eax]`), which also gives the function
+its ebp frame ([INLINE_ASM_FLOATTOINT.md](INLINE_ASM_FLOATTOINT.md)); the unit
+needs neither /QIfist nor a frame pragma with it. The same frame explains the
+two `s_shadowPoints` loads: with ebp taken, retail reloads the pointer for
+each triangle's copy, and so does VC6 here.
