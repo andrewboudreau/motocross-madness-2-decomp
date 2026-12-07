@@ -624,7 +624,7 @@ Large functions of the two units (all registered in `src/krusty2/targets.json`):
   `GameObject::AppendChild` answers 0, which is why that method now returns int), the
   handlebar part `MovingPart("Handlebars", modelNode, steerState)` (line 0x660) and the two
   wheels: per wheel a local name table (`"Inline"`/`"InlineRear"`), a `{name[20], kind}`
-  table of four kinds matched with the library `strcmp` (`#pragma function(strcmp)`), a
+  table of four kinds matched case-insensitively with the CRT `_stricmp` (`0x00536070`), a
   rotating shock (`0x004fa700`, line 0x683, `AddLateTicker`) for the rear wheel or an inline
   shock (`0x004f9ee0`, line 0x696, `AddEarlyTicker`) for the front, the tire (`0x00512f10`,
   line 0x6b8, registered through its GameObject subobject at +0xc and `AddWheel`), the wheel

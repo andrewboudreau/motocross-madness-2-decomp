@@ -404,7 +404,7 @@ sequence; no other hand-written asm was found in these bodies):
   - idx` then closes two of the three one-instruction scheduling slips: retail
   issues `fisub [idx]` straight after the fmul. The third is the same in both:
   retail loads the smoother pointer and 1.0f between `fld poseSmoothTime` and
-  `fcom FLT_MAX` in the smoother reset. Bike.cpp's status comment lists the
+  `fcom FLT_MAX` in the smoother reset. [BIKE.md](BIKE.md#selectriderpose) lists the
   reset forms tried. Emu `kb_select_rider_pose` and `bike_select_rider_pose`
   each give 0 of 800 at 0x27f/0x7f and 0 of 800 at 0x67f/0xe7f, with 0 retail
   faults.

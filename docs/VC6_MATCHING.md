@@ -290,7 +290,7 @@ Scheduling:
   them only when the compare waits on a second x87 op. Retail's `fld; mov; mov;
   fcom` in the shared smoother reset (BikeA644::Reset, Bike/KrustyBike
   SelectRiderPose `0x00406ae0`/`0x0048e3e0`) did not move with member helpers,
-  /G3-/G6 or dead-store rulers. The forms are in Bike.cpp's status comment.
+  /G3-/G6 or dead-store rulers. The forms are in [BIKE.md](BIKE.md#selectriderpose).
 - The load delay of a struct copy is filled with stores a fixed number of
   statements before the end of the block in KrustyBike's constructor
   `0x0048fa60`, but not in Vehicle's `0x005257a0`; measure before relying on

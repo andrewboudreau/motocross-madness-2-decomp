@@ -1,4 +1,8 @@
-// Bike.cpp: reconstruction of the motorcycle physics layer (see Bike.h).
+// Bike.cpp
+//
+// The motorbike on the vehicle: its collision response and crash tests, the rider's poses,
+// the loader that builds the bike, the rider and the wheels, and the bike's own steering,
+// air control and lean correction.
 #include "TrackGameGlobal.h"
 #include <float.h>
 #include <math.h>
@@ -19,14 +23,13 @@
 #include "FloatToIntFistp.h"
 #include "GearRatios.h"
 
-// Out-of-line call views for IntegrateSteerTorque (see Math3D.h): the Vec3 constructor
-// 0x00404e60 and operator*= 0x0040ae00 (Bike.cpp's own COMDAT copy) are called at the
-// marked sites.
+// A Vec3 built by the out-of-line constructor, at three of IntegrateSteerTorque's zero
+// pushes and for the integrator's step.
+//! codegen: the constructor is called, not expanded -> BIKE.md#integratesteertorque
 struct BikeVec3Call : Vec3 {
     BikeVec3Call(float x_, float y_, float z_);
 };
 
-// Complete 0x00404e60 constructor behavior for this provisional call view.
 BikeVec3Call::BikeVec3Call(float x_, float y_, float z_)
 {
     x = x_;
@@ -34,23 +37,18 @@ BikeVec3Call::BikeVec3Call(float x_, float y_, float z_)
     z = z_;
 }
 
-// ---- slot 38: collision-response dispatch (tier 3 names) ----
-// Bike's version of Vehicle slot 38 (0x005268d0).  `eventKind` is the collision kind, `event`
-// the event record whose +0x60 member is the other party.  The kind selects what the other party looks
-// like (another vehicle, a static body, a terrain node) and how the contact is described; the
-// tail then hands the contact to the impulse solver (slot 4 with a body, slot 3 without) and
-// optionally notifies via slot 100.  Kind 0x67 and unknown kinds return immediately.
-struct BikeContactSet {         // collisionObject: CollisionObject +0xa0 hitPoint, +0xac hitNormal
+// What ApplyCollisionEvent reads of the collision object, the event and the other party.
+struct BikeContactSet {         // the bike's collision object after a hit
     char pad_0x00[0xA0];
-    Vec3 hitPoint;              // +0xa0 contact point
-    Vec3 hitNormal;             // +0xac contact normal
+    Vec3 hitPoint;              // where the hit is
+    Vec3 hitNormal;             // the surface normal there
 };
 struct BikeCollisionEvent {
     char pad_0x00[0x60];
-    Vehicle* otherBody;         // +0x60 other party
+    Vehicle* otherBody;         // the other party
 };
-// Polymorphic body reached through the other party's +0xc4 (kind 0x3ea); slot 43 (+0xac)
-// returns a velocity vector.  The placeholder slots only exist to number it.
+// The body of a kind 0x3ea party. The placeholders only give GetWorldAngularVelocity its
+// place in the table.
 struct BikeBodyObj {
     virtual void S0(); virtual void S1(); virtual void S2(); virtual void S3();
     virtual void S4(); virtual void S5(); virtual void S6(); virtual void S7();
@@ -67,11 +65,11 @@ struct BikeBodyObj {
     char pad_0x004[0x150];
     Vec3 currentPoint;
     char pad_0x160[0x0c];
-    Vec3 angularVelocity;       // slot 38's otherAngVel
+    Vec3 angularVelocity;       // ApplyCollisionEvent's otherAngVel
     float mass;                 // PhysicsBody mass
     float invMass;
     char pad_0x180[0x50];
-    float invInertiaXX;         // the inverse inertia diagonal, 0x14 apart
+    float invInertiaXX;         // the inverse inertia's diagonal
     char pad_0x1d4[0x10];
     float invInertiaYY;
     char pad_0x1e8[0x10];
@@ -82,9 +80,9 @@ struct BikeBodyObj {
     char pad_0x238[4];
     Vec3 previousPoint;
 };
-struct BikeKindInfo {           // reached through the other party's +0x5c
+struct BikeKindInfo {           // the kind 0x3ea party's contact record
     char pad_0x00[0x24];
-    float fraction;             // CollisionSweepQuery fraction (the contact record)
+    float fraction;             // how far the contact lies from previousPoint toward currentPoint
 };
 struct BikeKindParty {          // other party of kind 0x3ea
     char pad_0x00[0x5c];
@@ -93,12 +91,22 @@ struct BikeKindParty {          // other party of kind 0x3ea
     BikeBodyObj* body;
 };
 
+// The bike's response to a collision. eventKind says what the other party is: another
+// bike (100), a physics object (0x68), a car (0x69), a constraint body (0x3ea), a character
+// (0x2711) or a static body (the rest); unknown kinds are ignored, and 0x3e8 only takes
+// the static impulse. A party with a body goes to the body solver, which also wakes another
+// bike or object and updates its speed; the rest go to the static solver, and a bike that
+// has all but stopped then stops. Against another bike the impulse is scaled by the
+// contact's angle from the heading, and when one is more than 1.5 above the other the
+// lower one is linked to it for the crash test. Kinds 100, 0, 1, 0x66 and 0x6a throw
+// sparks. Then the bikes test for a crash.
+//! nonmatching -> BIKE.md#applycollisionevent
 void Bike::ApplyCollisionEvent(int notify, int eventKind, void* event)
 {
-    float impulse;              // slot 3/4 impulse result, forwarded to slot 100
+    float impulse;              // the solver's impulse, for UpdateCrashState
     Vec3 angScale;              // per-axis angular response scale (1,1,1 for static parties)
     Vec3 otherWorldAngVel;      // other party's world angular velocity
-    Vec3 otherInvInertia;       // other party's inverse inertia diagonal (+0xe4, or +0xf0 when crashed)
+    Vec3 otherInvInertia;       // other party's inverse inertia diagonal (its shape's while crashed)
     Vec3 otherArm;              // contact point relative to the other party
     Vec3 arm;                   // contact point relative to our centre of mass
     Vec3 blend;                 // kind 0x3ea: other point interpolated by its kind info
@@ -109,9 +117,9 @@ void Bike::ApplyCollisionEvent(int notify, int eventKind, void* event)
     float impulseScale = 1.0f;  // angle-based response scale (kind 100)
     Vehicle* other = 0;
     int otherNode;              // other party's scene node, passed as an int
-    Vec3* otherVel;             // provisional: left uninitialised as retail reads it (no-body join reloads it)
+    Vec3* otherVel;             // other party's velocity
     Vec3* otherAngVel;          // other party's body-frame angular velocity, or 0
-    Vec3 staticArm;             // kind 0x3e8 arm; at function scope it keeps its own slot (frame 0xac)
+    Vec3 staticArm;             // kind 0x3e8's contact arm
 
     switch (eventKind) {
     case 100: {
@@ -206,8 +214,8 @@ void Bike::ApplyCollisionEvent(int notify, int eventKind, void* event)
         otherWorldAngVel = *other->body->GetWorldAngularVelocity(&tmp);
         otherVel = &blend;
         otherAngVel = &other->body->angularVelocity;
-        // other point: interpolate body->previousPoint toward body->currentPoint by kind->fraction; retail
-        // adds a struct copy of previousPoint (int moves into the low temporaries) as a named copy does
+        // the other party's point, between its previous and current point by the contact's
+        // fraction
         {
             Vec3 prev = other->body->previousPoint;
             blend = (other->body->currentPoint - prev) * kind->fraction + prev;
@@ -239,8 +247,7 @@ void Bike::ApplyCollisionEvent(int notify, int eventKind, void* event)
 
     arm = ((BikeContactSet*)collisionObject)->hitPoint - centerOfMass;
     if (hasBody) {
-        // retail stores otherVel first and overwrites it with an immediate 0; with the
-        // uninitialised otherVel this keeps the entry zero in ebx as retail does
+        // the solver does not push a car, a constraint body or a character
         int otherVelOrNull = (int)otherVel;
         if (eventKind == 0x2711 || eventKind == 0x69 || eventKind == 0x3ea)
             otherVelOrNull = 0;
@@ -255,8 +262,7 @@ void Bike::ApplyCollisionEvent(int notify, int eventKind, void* event)
             other->worldAngularVelocity = other->sceneNode->LocalToWorldDirection(*otherAngVel);
         }
     } else {
-        // retail crosses a copy of the angular velocity and passes the sum through the
-        // same stack slot, so both reuse the function-scope tmp (frame 0xac)
+        // the velocity of the contact point
         tmp = worldAngularVelocity;
         scratchVector = CrossProduct(tmp, arm);
         tmp = velocity + scratchVector;
@@ -275,16 +281,15 @@ void Bike::ApplyCollisionEvent(int notify, int eventKind, void* event)
         ((Bike*)other)->UpdateCrashState(((Bike*)other)->fixedStepTime, 1, impulse);
 }
 
-// ---- the loader (0x004079c0) --------------------------------------------------------------
-// The loader uses the shared CollisionPoint allocation helper. Its final
-// argument retains the 32-bit track/surface-owner address.
+// The bike's hit callbacks, which LoadBike installs on its collision object: the first
+// when the bike hits something, the second when something hits it. The first records the
+// other party's kind and passes the hit to ApplyCollisionEvent, with a crash test when the
+// bike can crash and the kind is not 0x3e8. A spawn-protected bike only takes kinds 0x66,
+// 0x3e9 and 0x6a; kind 0x65 and a spawn-protected bike's hit (0x64) are ignored. The second
+// passes the rest on to the first, except kinds 0x64, 0x65 and 0x68 and any hit on a
+// spawn-protected bike.
 void BikeCollisionCallback(CollisionObject* self, CollisionObject* other);
 
-// ---- collision callbacks (0x00405cd0, 0x00405d70) -------------------------------------
-// The bike's version of SoulTreePhysics.cpp's pair: 0x004079c0 stores them at the collision
-// object's +0x88 / +0x8c (0x004092c0, 0x004092d0).  The other object's type tag is recorded
-// and forwarded to slot 38; slot 38's first argument is slot 52's answer unless the tag is
-// 0x3e8.  Tags 0x64/0x65 (and 0x68 for the second) are filtered as below (tier 1 data flow).
 void BikeCollisionCallback(CollisionObject* self, CollisionObject* other)
 {
     Vehicle* vehicle = (Vehicle*)self->ownerObject;
@@ -311,8 +316,8 @@ void BikeStaticCollisionCallback(CollisionObject* self, CollisionObject* other)
         BikeCollisionCallback(self, other);
 }
 
-// Callers pass operator temporaries (a - b, (a + b) * 0.5f): only then are the vector's
-// components newer than the scale factor, so every scaling loads the component first.
+// v at unit length (v itself when it already is).
+//! codegen: the ground-normal and pivot callers pass operator temporaries -> BIKE.md#vector-helpers
 static inline Vec3 BikeNormalized(const Vec3& v)
 {
     float lenSq = v.y * v.y + v.x * v.x;
@@ -323,10 +328,8 @@ static inline Vec3 BikeNormalized(const Vec3& v)
     return v * invLen;
 }
 
-// *v scaled to unit length in place (the zero vector when it has none).  Slot 72 needs it as
-// an inline helper: the cross product that follows loads *out's components as fresh leaves
-// (retail's operand order, docs/VC6_OPERAND_ORDER.md) only when the normalisation went
-// through the helper's own pointer.
+// *v scaled to unit length in place (the zero vector when it has none).
+//! codegen: normalising through the helper's pointer -> BIKE.md#computegroundnormalandturn
 static inline void BikeNormalizeInPlace(Vec3* v)
 {
     float lenSq = v->y * v->y + v->x * v->x;
@@ -399,10 +402,6 @@ static inline float BikeDot(const Vec3* a, const Vec3* b)
     return d;
 }
 
-// ---------------------------------------------------------------------------
-// Second pass: larger dynamics functions (all provisional, tier 3 semantics).
-// ---------------------------------------------------------------------------
-
 // Length of a vector from its squared length; FastInvSqrt is 1/sqrt.
 static inline float BikeLength(float lenSq)
 {
@@ -413,17 +412,6 @@ static inline float BikeLength(float lenSq)
     return 1.0f / FastInvSqrt(lenSq);
 }
 
-// Slot 7: distributes an applied force/direction over the tyre contacts.
-// Mode pointsTouching: weights the active contact elements by distance.
-// Otherwise splits the force between front and rear wheel.
-// 0x004060c0 PARTIAL (1677/1678, one SIB order; docs/NEAR_MISS_INDEX.md).  Session 17:
-// BikeContactDistance for one or both wheel distances (3/5) and BikeWheelDistance in the
-// contact loop (55/79) are worse.
-// Round 15, all 1677 unless noted: i, active or total cleared early (function top or after
-// contactTotal, 12 combinations); `active = 0` before `total = 0.0f` 1676; `last`
-// initialised 71-184; an inline element accessor over (list, i), (i, list), (this, i),
-// (i, this) or a byte offset, in the first, the second or both loops; a list local in
-// the second loop.
 static inline void BikeSteerToward(VehicleSmoother* p, float target, float dt)
 {
     float step = BikeMin(dt, p->timeConstant);
@@ -444,6 +432,12 @@ static inline float BikeContactDistance(const Vec3& a, const Vec3& b)
     return BikeLength((dy * dy + dx * dx) + dz * dz);
 }
 
+// Spreads a force over the body's contacts as Vehicle's does, or over the two wheels: while
+// a motion plays each takes its rest share; with both down each takes the other's distance
+// from the centre of mass over the sum; with one down it takes all. Except with body
+// contacts it also steps the rider's fore-aft lean toward the lean input, or back to the
+// middle while a motion plays.
+//! nonmatching -> BIKE.md#distributecontactforce
 void Bike::DistributeContactForce(const Vec3* force)
 {
     float total;
@@ -537,6 +531,10 @@ void Bike::UpdateLocalCenterOfMass()
     frontWheelLifted = (wheelsInContact > 0 && frontWheel->penetration < -2.5f);
 }
 
+// The vehicle's drive torque for the bike: none when it is slower than 10, pitched past
+// 50 degrees and on its front wheel; a fifth while angularVelocity.x is below -1; else
+// scaled by (1.4 - |pitch|) * 1.6 and by how far the lean input is below -0.125.
+//! codegen: v.x scaled by the assignment that computes the factor -> BIKE.md#computedrivetorque
 Vec3 Bike::ComputeDriveTorque(const Vec3* arm, const Vec3* force)
 {
     Vec3 v = Vehicle::ComputeDriveTorque(arm, force);
@@ -553,9 +551,6 @@ Vec3 Bike::ComputeDriveTorque(const Vec3* arm, const Vec3* force)
         lean = BikeMin(lean, 1.0f);
         float k = -(controlInput.y + 0.125f);
         k = (0.0f > k) ? 0.0f : k;
-        // Retail multiplies v.x by the freshly computed scale (fld st(0); fmul [v.x]) and
-        // v.y/v.z by the stored copy; only the assignment-expression form reproduces that
-        // (arm named `s` first, then `v *= s` or per-component scaling, loads v.x first: 389/395).
         float s;
         v.x *= (s = (1.4f - lean) * k * 1.6f);
         v.y *= s;
@@ -595,64 +590,8 @@ int Bike::ResetToPlacement(const Vec3* newPosition, const Vec3* newForward, cons
     return result;
 }
 
-// Slot 61's decay step count and slot 89's pose index are rounded with retail's inline-asm
-// fistp helper (FloatToIntFistp.h, docs/INLINE_ASM_FLOATTOINT.md).  It
-// rounds under the x87 control word, round-to-nearest-even by default, so the callers'
-// fistp(v - 0.5f) is floor(v) except that an integral v (an exact tie) goes to the even
-// neighbour; the asm block also gives both callers retail's ebp frame.
-
-// ---- slot 89: rider pose blend (tier 3 names) ----
-// Reached from slot 90 (and Vehicle's per-frame code) with the frame time.  Derives a lean
-// value from the wheel state, picks a pose pair (poseIndex/poseState) with a blend weight
-// (poseBlend/poseLeanBlend) from the animation parameter at steerAxis, then advances a
-// smoothed value (poseSmoother) toward controlInput and maps it through a small 5-state machine
-// (steerPoseState) to poseParam.  The pose index is rounded with the fistp helper
-// (round-to-nearest after the -0.5; a plain (int) truncated it, one index too low with
-// poseBlend above 1 for half the steer range).
-// The clamps are small inline helpers: retail copies each memory limit into a frame temp
-// and keeps each clamped value in memory, the shape of a by-value inline argument, and it
-// rereads controlInput.x at every use rather than caching it.
-//
-// Not exact: strict 2381/2396 (2359 bytes of code, one pad byte and the 4- and 5-entry jump
-// tables at 0x00407418/0x00407428; the extent matches).  The shape is KrustyBike's override
-// (0x0048e3e0, KrustyBike.cpp), which retail compiles the same way:
-//  - every clamp takes its expression straight (`poseParam = BikeRange(EXPR, lo, hi)`):
-//    retail repeats each clamp arm (its own `fst [ebp+8]` and lower-bound test, then a jump
-//    into the shared upper test), and one shared `x = EXPR; BikeRange(x, ...)` let VC6
-//    cross-jump the arms (candidate 2168 bytes, 827/2396); steer case 1 has the state
-//    store inside each arm, as retail lays it out;
-//  - BikeAtLeast as `x > lo ? x : lo` (retail's `test ah,0x41; jne` to the shared
-//    lower-bound exit; `x <= lo ? lo : x` gave an inline exit per arm);
-//  - the smoother step through BikeAtMost (`fld time; fld t; fcomp st(1)`), the crossover
-//    case 1 storing poseParam before the state, and `(t * -0.25f) + 1.0f` (retail's
-//    `fmul -0.25; fadd 1.0`; unparenthesised VC6 folds it to `fmul 0.25; fsubr 1.0`);
-//  - one function-scope `idx` (retail's single [ebp-4]) and the steer lead named before
-//    the pose stores, where retail reloads smoothedValue;
-//  - `(lead * 3.99f) - idx`: unparenthesised, VC6 schedules the crossoverPose test (site 1)
-//    and the poseState store (site 3) between the fmul and the fisub (2367).
-// What remains (one instruction): in the smoother reset retail loads esi+0x644 and 1.0f
-// between `fld poseSmoothTime` and `fcom FLT_MAX`; VC6 issues the fcom first.  Tried
-// without effect: a reset helper `(BikeA644*, float)` and `(BikeA644*, tc, rise, fall)`,
-// the two declarations swapped, `!(initialTime == FLT_MAX)`, the int store
-// `smoothedValue = 0`; worse: the zero store before the time read (VC6 then loads after
-// the store, 2373), reading poseSmoothTime twice (reload, 252), `FLT_MAX != initialTime`
-// (303).  The reset is now BikeA644::Reset(tc, rise, fall) (Bike.h), the expansion this
-// function, KrustyBike's override and ResetDynamicState (exact) share: same bytes.
-// Member-helper forms after FollowCameraEase::Set and VehicleSmoother::Reset, all identical
-// (2381 here, 2729 in KrustyBike): Reset(tc, rise, fall); Set(0.0f, tc) with the limits
-// stored after; Set(value, tc, rise, fall); a chained Reset(tc).SetLimits(1, -1); a
-// `BikeA644&` local; the field typed float; an `== FLT_MAX` empty arm; a `one` local for
-// 1.0f.  Set then SetLimits through poseSmoother reloads it after the stores (890 in
-// KrustyBike); a double tc compares against a qword constant.  Diagnosis: VC6 SP3 keeps
-// `fld m32` and its `fcom m32` adjacent in every spelling tried: the x87 forms of a
-// 40-form standalone reduction of this block (this in esi; a `const float&` tc or a
-// reread member compares as an integer instead), /G3../G6, /Op, /Oa, /Ow and /Ob2 all
-// give the candidate's order, and 1..8 dead `g_probe[i] = i` stores at nine positions of
-// KrustyBike's copy (the block, the function top, the fistp sites) never move the fcom.  The integer work lands between
-// them only when the compare waits on a second x87 op (`FLT_MAX != t` gives `fld; fld;
-// mov; mov; fcomp st(1)`).  Retail's order is the only instance of `fld m32; mov; mov;
-// fcom m32` in the executable (both copies); EcoSystem's TestDistance 0x00456890 has the
-// same kind of residue (integer loads ahead of an fmul).  Emu case bike_select_rider_pose.
+// The pose code's clamps.
+//! codegen: these three, by value, so each limit and result goes through memory -> BIKE.md#selectriderpose
 static inline float BikeAtLeast(float x, float lo)
 {
     return x > lo ? x : lo;
@@ -668,6 +607,13 @@ static inline float BikeRange(float x, float lo, float hi)
     return BikeAtMost(BikeAtLeast(x, lo), hi);
 }
 
+// Picks the rider's pose pair and blend from the wheels and the stick. In the air with the
+// front wheel more than 2 up and the rear more than 1, the crossover poses follow the
+// rider's lean; on the ground a lifted front wheel blends in the wheelie (all of it past
+// leanPoseMax); otherwise the lean picks a turn pose, by the rear wheel's slip. The steering
+// then moves poseParam through a five-state machine (steerPoseState), smoothed during a
+// crossover.
+//! nonmatching -> BIKE.md#selectriderpose
 void Bike::SelectRiderPose(float t)
 {
     if (IsRiderPoseLocked())
@@ -841,6 +787,11 @@ void Bike::SelectRiderPose(float t)
 
 static inline float BikeMaxF(float a, float b) { return a > b ? a : b; }
 
+// Plays the rider's and the bike's poses: poseIndex blended with the next pose at
+// poseParam, with the turn poses' lean blend set from the vertical acceleration; the rider's
+// model follows the bike's while wreckState is 0 or 1. A crashed bike only plays its own
+// pose at the steering angle, and nothing plays while a motion runs.
+//! nonmatching -> BIKE.md#updateriderpose
 void Bike::UpdateRiderPose(float)
 {
     if (crashState) {
@@ -912,9 +863,7 @@ void Bike::ResetDynamicState(float extraWeight)
     frontWheelLifted = 0;
 }
 
-// owner: Bike.cpp (neighbour of slot 1 0x00407630; Bike's __FILE__ xrefs start at 0x00407c3a)
-// 0x00407700, ret 8 = flags + the hidden most-derived flag.  Retail passes the flags to
-// Vehicle's ctor 0x005257a0 as (flags, 0) and runs GameObject(1) first when most-derived.
+// A bike with nothing loaded: LoadBike builds the wheels, the rider and the rest.
 Bike::Bike(int flags) : GameObject(1), Vehicle(flags)
 {
     frontWheel = 0;
@@ -956,10 +905,8 @@ struct BikeWheelKind {
         (dest)[copied] = 0;                                        \
     }
 
-// Distance between two points with the three squares kept in named temporaries (the
-// shock-arm length: retail stores dx*dx and dy*dy and keeps dz*dz on the stack before the
-// sum; with dz*dz inline VC6 folds dy*dy into it), and the plain accumulated form (the wheel
-// base); both treat a unit squared length as 1 (the shape every Vehicle/Bike length helper has).
+// The distance between two points: the shock arm's length, and the wheel base.
+//! codegen: these two, the first with each square named -> BIKE.md#loadbike
 static inline float BikeDistance(const Vec3& a, const Vec3& b)
 {
     float dz = a.z - b.z;
@@ -983,21 +930,20 @@ static inline float BikeDistanceAcc(const Vec3& a, const Vec3& b)
         return 1.0f;
     return (float)sqrt(len2);
 }
-// The wheel as the GameObject tree sees it: Tire derives from CollisionObject (a
-// QuadTreeObject head of 12 bytes) and then GameObject, so the GameObject subobject sits at
-// +0xc (Tire.h base offsets).  Only used to convert the new wheel.
+
+// A new wheel as the scene tree sees it: Tire is a CollisionObject, whose QuadTreeObject
+// head comes first, and then a GameObject.
 struct BikeQuadTreeHead {
-    virtual void ComputeSortKey();  // QuadTreeObject slot 0 (Tire's +0 vtable 0x00558578 holds 0x004dc610)
-    short queryStamp;          // QuadTreeObject queryStamp
-    short sortKey;              // QuadTreeObject sortKey
-    int objectTypeId;           // QuadTreeObject objectTypeId (a char there)
+    virtual void ComputeSortKey();
+    short queryStamp;
+    short sortKey;
+    int objectTypeId;
 };
 struct BikeTireObject : BikeQuadTreeHead, GameObject {
 };
 
-// Wheel kind of a named wheel (0 when the name is not in the table); the CRT _stricmp at
-// 0x00536070 compares the names case-insensitively. The early return keeps
-// the kind in a register: retail zeroes esi on the loop's exit and loads the match out of line.
+// The kind of a named wheel, matched case-insensitively; 0 when it is not in the table.
+//! codegen: the early return keeps the kind in a register -> BIKE.md#loadbike
 static inline int BikeFindWheelKind(const char* name, const BikeWheelKind* kinds)
 {
     for (int k = 0; k < 4; k++) {
@@ -1007,6 +953,7 @@ static inline int BikeFindWheelKind(const char* name, const BikeWheelKind* kinds
     return 0;
 }
 
+//! nonmatching -> BIKE.md#loadbike
 GameObject* Bike::LoadBike(int context, const char* engineName, const char* modelPath, const char* riderModel,
                            const LightManager* lights, const TextureContext* textures, Vec3 startPosition,
                            Vec3 forward, Vec3 up, void* terrainProbe, VehicleInputMap* map,
@@ -1078,8 +1025,8 @@ GameObject* Bike::LoadBike(int context, const char* engineName, const char* mode
     handlebars = new(__FILE__, 0x660) MovingPart("Handlebars", modelNode, (int)steerState);
     wheelPos = (Vec3*)new(__FILE__, 0x664) char[2 * sizeof(Vec3)];
 
-    // Per-wheel configuration: front, rear (tier 3 names; the defaults apply with the
-    // default engine, otherwise the caller's six values scale them).
+    // Per-wheel settings, front then rear: the defaults with the default engine, else the
+    // caller's six values scale them.
     int rotating[2] = { 0, 1 };
     float damper[2] = { 800.0f, 400.0f };
     float spring[2] = { 1700.0f, 1000.0f };
@@ -1133,7 +1080,7 @@ GameObject* Bike::LoadBike(int context, const char* engineName, const char* mode
         tire->SetRenderContext(GameObject::renderContext);
         GameObject::AppendChild(tire, -1);
         if (rotating[i]) {
-            // two calls (VC6 merges their common tail): retail pushes the aux argument in each arm
+            // a driven wheel gets the engine
             if (driven[i])
                 AddWheel(wheel, 0, 0, (int)rotShock, (VehicleWheelAux*)engineState);
             else
@@ -1230,8 +1177,8 @@ GameObject* Bike::LoadBike(int context, const char* engineName, const char* mode
     frontWheel->restLoadWeight = 1.0f - rearWheel->restLoadWeight;
     UpdateLocalCenterOfMass();
 
-    // Box inertia of the bike (length from the model, width/height from the rider), of the
-    // rider and of the steering integrator gains (tier 3 reading).
+    // Box inertia of the bike (length from the model, width and height from the rider), of
+    // the rider and of the steering integrator's gains.
     modelNode->GetSubtreeBounds(&bikeCenter, &bikeExtents);
     float length = bikeExtents.z * 2.0f;
     riderCharacter->modelNode->GetSubtreeBounds(&riderCenter, &riderExtents);
@@ -1330,11 +1277,8 @@ static inline float BikeMagnitude(const Vec3& v)
     return 1.0f / FastInvSqrt(lenSq);
 }
 
-// Slot 97: builds the rider ragdoll ("rider.col") and attaches the 15 body
-// bones by name (Pelvis, UprTorso, Head, arms, legs, feet) with local offsets.
-// BikeAttachBone is __forceinline because retail expands the same sequence at each of the 15
-// call sites; the original was probably a macro or an inline member (tier 3), and a plain
-// call does not reproduce the bytes.
+// Puts one of the wrecker's probes on the rider's named bone, at an offset from it.
+//! codegen: __forceinline, expanded at all fifteen bones -> BIKE.md#createwrecker
 static __forceinline void BikeAttachBone(Bike* self, const char* name, float x, float y, float z)
 {
     Vector3 offset;
@@ -1345,6 +1289,8 @@ static __forceinline void BikeAttachBone(Bike* self, const char* name, float x, 
     self->wrecker->AddProbe(offset, bone);
 }
 
+// Builds the wrecker from the rider and "rider.col", on the bike's track, with fifteen
+// probes on his pelvis, torso, head, arms, hands, legs and feet.
 void Bike::CreateWrecker()
 {
     wrecker = new(__FILE__, 2023) Wrecker(1);
@@ -1371,11 +1317,8 @@ void Bike::CreateWrecker()
     }
 }
 
-// Retail 0x00409a10 is ~Bike's body (reached through the vbase-adjusted deleting destructor
-// 0x0040ca40); ~Vehicle (0x00526380) runs after it.  0x0043a5e0 is CollisionPoint.cpp's
-// RemoveCollisionPoint removes the embedded wheel contact from the pointer list.
-// owner: bracket only (not xref-anchored)
-
+// Frees the smoothers and the handlebars and takes the wheels out of the contact list;
+// ~Vehicle does the rest.
 Bike::~Bike()
 {
     if (steerAxis)
@@ -1392,13 +1335,15 @@ Bike::~Bike()
                              rearWheel, &collisionPointCount);
 }
 
-// Crash test.  Classifies the current impact/attitude and, if the
-// rider is thrown, records the crash direction (crashDirection: 1..5) and the
-// reason code (crashReason) and returns 1.
+// Whether the rider is thrown off: a probe hit high on his body, a nose-over, the bike
+// standing on end or rolled past 110 degrees, the rear wheel sliding sideways while the
+// bike leans past 45 degrees, a sudden stop, a hard impact, or a vehicle that hit him from
+// above. Records the direction (crashDirection, 1 to 5) and the reason (crashReason) and
+// answers 1; a spawn-protected bike skips the last three. An already crashed bike answers
+// its crash state.
+//! codegen: the clamped step is its own local -> BIKE.md#evaluatecrash
 int Bike::EvaluateCrash(float dt, float noseOverLimit, int impact, float impulse)
 {
-    // Retail returns the nonzero state itself (the branch reaches the epilogue with
-    // the loaded crashState still in eax).
     if (crashState != 0)
         return crashState;
     Wrecker* rider = wrecker;
@@ -1435,7 +1380,7 @@ int Bike::EvaluateCrash(float dt, float noseOverLimit, int impact, float impulse
         forwardVertical = -forwardVertical;
     float lieLimit = sideLieThreshold;
     if (forwardVertical > lieLimit) {
-        // bike is lying on its side
+        // standing on its nose or its tail
         if (savedForward.y > 0.0f) {
             crashDirection = 3;
             crashReason = 8;
@@ -1469,8 +1414,7 @@ int Bike::EvaluateCrash(float dt, float noseOverLimit, int impact, float impulse
         crashReason = 13;
         return 1;
     }
-    // The clamped step is its own local (sharing dt's slot): retail copies dt into it on
-    // both pass-through paths.
+    // dt, but at least 0.8 of a fixed step
     float step;
     if (dt < fixedStepTime) {
         float minStep = fixedStepTime * 0.8f;
@@ -1614,7 +1558,7 @@ void Bike::UpdateLeanFromNormal(Vec3* forward, int updateLeanCos, Vec3* up)
     }
 }
 
-static inline float BikeAbs(float x);   // defined below (slot 99 region)
+static inline float BikeAbs(float x);
 
 static inline float BikeAbs(float x)
 {
@@ -1659,47 +1603,21 @@ void Bike::RemoveFromRace()
     ((D3DIMSoultreeObject*)riderCharacter->modelNode)->ClearScreenRects();
 }
 
-// Dot product in the operand order retail 0x0040a520 evaluates (y and x terms, then z).
+// a . b, summed z + (x + y).
+//! codegen: the operand order IntegrateSteerTorque needs -> BIKE.md#integratesteertorque
 static inline float BikeDotZ(const Vec3& a, const Vec3& b)
 {
     return a.z * b.z + (a.x * b.x + a.y * b.y);
 }
 
-// The out-of-line subtraction (0x00421d00) and scale (0x005015b0)
-// calls use the explicit-output providers in Math3D.h. Scoped result
-// storage preserves each former returned temporary and its subsequent copy.
-
-// 0x0040a520 (tier 3 reading).  Builds a world-space steering torque `torque`: a quarter of
-// the force accumulator weightForce, turned by the front wheel's contact (offset x normalLoadVector) and by each
-// active +0x5f8/+0x5fc contact (offset x the contact's axis scaled by the negative
-// projection), or by wheelRadius * wheelForwardAxis while airborne.  Its body-space direction
-// (projected on the wheel frame's axis, normalised) scales the per-axis gains into the
-// integrator steerTorque; the integrator's length, signed by that axis, is the angle fed to
-// the steer state unless the limit (0.785 rad) is reached, in which case the angle is
-// clamped and the integrator reversed.  Returns the normalised projection.
-// Near miss (1671/2272 strict). Retail keeps each contact's axis address in edi for the dot
-// and the scale (the `axis` references) and lays out the zero arm first (`if (d >= 0)`:
-// `test ah, 1; jne <scale>`), 447 -> 1667; base initialised where it is declared, 1671.
-// The gain products are float locals gx/gy/gz, which VC6 keeps on the x87 stack while it
-// scales each by the stored k, and the increment is a named `delta` (retail's copy through
-// a temporary before the adds); `(len * stepTime) * sign` keeps retail's left-to-right
-// product. 1671 -> 2080 and retail's 2272 bytes. In the left-contact-only arm `driven = 1`
-// comes before the subtraction (retail sets ebx ahead of the call), 2112.
-// Behaviour (tools/emu_cases/bike_steer_torque.py): both left-contact arms store
-// point - wheelCenter into `offset` (frame +0x20) and dot `base` (+0x38), like the right
-// arms; the earlier `torque = ...; dot(torque)` reading differed in 140/600 runs. The row goes
-// 92.50% -> 91.15% (match_one 2084/2272): the push/offset frame slots swap (declaration order inert).
-// Left: the return temporary of the out-of-line operators and base swap slots (retail base
-// 0x38, temporary 0x44), every cross product loads the multiplicand stored first (spin.x,
-// push.x) second where VC6 loads it first (all 64 operand orders and all 64
-// parenthesisations of a local cross helper compile the same), and the `test al, al` of the airborne test is scheduled earlier.
-// Inert: the declaration order of push/base/torque/offset and len/result; push declared
-// per branch (1555); spin, d or lenSq at function scope.
-// Per component (session 14f, against VC6_PATTERN_CORPUS section 6): in the airborne
-// cross retail loads spin.y before torque.z and torque.x but spin.x after torque.z and
-// torque.y, so only spin.x acts like a directly stored frame word (rule 6). A
-// component-wise or constructed spin gives 269, `torque = weightForce * 0.25f` 238, and
-// `axis * radius` the base bytes.
+// Turns the steering by the torque the ground puts on the front wheel and the handlebars:
+// the front wheel's contact (offset x normalLoadVector) and a touching handlebar end (offset
+// x its push against the surface, from a quarter of weightForce). Each step adds that
+// torque, in the bike's axes, times steerTorqueGains and its share along the steering axis,
+// to steerTorque, whose length turns the steering; steerTorque decays by 0.99 a step. At
+// 0.785 rad the steering stops and steerTorque reverses, harder when no contact drives it.
+// Returns the share, 0 in the air or when nothing touches.
+//! nonmatching -> BIKE.md#integratesteertorque
 float Bike::IntegrateSteerTorque()
 {
     Vec3 push;
@@ -1853,9 +1771,13 @@ void Bike::ClampSubStepsOnCrash(int* steps, float frame)
     }
 }
 
-// Per-step drive/lateral force.  Builds a force from throttle and
-// wheel state, turns the velocity toward the heading, applies the force
-// through the transform, then decays the accumulated lean terms.
+// The rider's control of the bike's attitude: the lean input pitches it and the steering
+// turns it, about rotationPivot (half the pitch and no turn while a motion plays). In a
+// crossover with the rear wheel more than 2 up, the brake gyro pitches it by the brake
+// level and the gas gyro the other way by the throttle, and a velocity 10 to 57 degrees off
+// the bike's heading is steered toward the lean plane. Then the angular velocity decays,
+// and the wobble sets the roll rate from bodyRoll, capped by the cube of wobbleTime.
+//! codegen: component copies, the force normalised in place, operator*= -> BIKE.md#applyaircontrol
 void Bike::ApplyAirControl()
 {
     float dt = stepTime * 0.83f;
@@ -1883,7 +1805,7 @@ void Bike::ApplyAirControl()
             float deflection = side * (misalignment * linearSpeed * 0.075f) * stepTime;
             velocity += scratchVector2 * deflection;
             velocity *= linearSpeed / (deflection + linearSpeed);
-            // Component copies: retail loads y, x and z once and squares the registers.
+            // the new speed
             float y = velocity.y;
             float x = velocity.x;
             float z = velocity.z;
@@ -1894,9 +1816,7 @@ void Bike::ApplyAirControl()
     }
     float mag = BikeMagnitude(force);
     if (_finite(mag) && ((mag < 0.0f) ? -mag : mag) >= 0.0001f) {
-        // force is normalized in place (retail writes the unit vector back into its
-        // slot; an inline helper taking Vec3& flips the operand order of the
-        // heading dot above) and the pivot is read through a reference
+        // the force becomes the unit axis of the turn
         float lenSq = BikeDot(&force, &force);
         if (lenSq == 0.0f) {
             force = kVec3Zero;
@@ -1907,9 +1827,8 @@ void Bike::ApplyAirControl()
         const Vec3& pivot = rotationPivot;
         modelNode->RotateAboutPoint(pivot, force, mag);
     }
-    // operator*= keeps the wobbleStage load below the decay stores
     angularVelocity *= 0.9f;
-    // wobble: ramps a short-lived oscillation on angularVelocity.z (cnt 1..2)
+    // the wobble: angularVelocity.z swings with the roll while wobbleStage is 1 or 2
     float elapsed = wobbleTime + stepTime;
     int cnt = wobbleStage;
     wobbleTime = elapsed;
@@ -1934,6 +1853,8 @@ void Bike::ApplyAirControl()
     }
 }
 
+// a - b, a + b and v / 2, as Vec3 temporaries.
+//! codegen: these three, so the constructor runs out of line -> BIKE.md#computerotationpivot
 static inline Vec3 BikeOolSub(const Vec3& a, const Vec3& b)
 {
     return Vec3(a.x - b.x, a.y - b.y, a.z - b.z);
@@ -1947,10 +1868,11 @@ static inline Vec3 BikeOolHalf(const Vec3& v)
     return Vec3(v.x * 0.5f, v.y * 0.5f, v.z * 0.5f);
 }
 
-// Focus/anchor point of the bike in local space.  Airborne or flagged
-// bikes return the stored anchor (rotationPivot); otherwise it is the front
-// wheel position (slideAngle != 0) or a blend toward the rear wheel, relative to the
-// body, mapped through the transform.
+// The point the bike turns about, in body axes: rotationPivot in the air or with body
+// contacts. With both wheels down it is the front wheel while the bike slides, else a point
+// from the front wheel toward the rear one by the rear wheel's drive share past 0.4, or
+// their midpoint once that share reaches 0.9. Otherwise it is the midpoint.
+//! codegen: scratchVector on its own, and the out-of-line operators -> BIKE.md#computerotationpivot
 Vec3* Bike::ComputeRotationPivot(Vec3* out, float slideAngle)
 {
     if (airborne || pointsTouching) {
@@ -1970,19 +1892,14 @@ Vec3* Bike::ComputeRotationPivot(Vec3* out, float slideAngle)
             *out = modelNode->WorldToLocalDirection(scratchVector = anchor - position);
             return out;
         } else {
-            // the midpoint chain goes through the out-of-line Vec3 constructor;
-            // a separate statement lets the transform's result reuse a dead
-            // temporary slot
+            // the midpoint
             scratchVector = BikeOolSub(BikeOolAdd(BikeOolHalf(
                 BikeOolSub((const Vec3&)rearWheel->worldPosition, (const Vec3&)frontWheel->worldPosition)), (const Vec3&)frontWheel->worldPosition), position);
             *out = modelNode->WorldToLocalDirection(scratchVector);
             return out;
         }
     } else {
-        // named rear/front references give retail's register pair for the
-        // wheel positions; the half vector is built with the out-of-line
-        // constructor and the sum/difference go through the out-of-line
-        // operators, all as temporaries of one statement
+        // the midpoint
         const Vec3& rear = (const Vec3&)rearWheel->worldPosition;
         const Vec3& front = (const Vec3&)frontWheel->worldPosition;
         scratchVector = (const Vec3&)frontWheel->worldPosition + BikeOolHalf(BikeOolSub(rear, front)) - position;
@@ -1991,7 +1908,8 @@ Vec3* Bike::ComputeRotationPivot(Vec3* out, float slideAngle)
     }
 }
 
-// Moves a stored value toward zero by 1.5 * delta without crossing zero.
+// Moves *value toward zero by 1.5 * delta when delta opposes it, without crossing zero.
+//! codegen: delta by reference -> BIKE.md#applyleancorrection
 static inline void BikeCancelToward(float* value, const float& delta)
 {
     if (delta > 0.0f) {
@@ -2009,7 +1927,8 @@ static inline void BikeCancelToward(float* value, const float& delta)
     }
 }
 
-// Scales a vector by k (slot 92 scales the local axis by the lean error, then by 1/dt).
+// v * k, component by component.
+//! codegen: by value, for ApplyLeanCorrection's scales -> BIKE.md#applyleancorrection
 static inline Vec3 BikeScale92(const Vec3& v, float k)
 {
     Vec3 r;
@@ -2019,15 +1938,13 @@ static inline Vec3 BikeScale92(const Vec3& v, float k)
     return r;
 }
 
-// Steering-torque limiter.  Derives a target steering angle from
-// speed/lean terms, clamps it (rider lean, maxLeanAngle), computes the residual
-// vs the current angle (slot 57) and applies a corrective force through the
-// transform, then bleeds off the accumulated lean impulses.
-// RotateAboutPoint takes the pivot (*point) first and the local axis second, as retail
-// passes them.  Retail reads each cancel delta from scratchVector2 in place (by reference).
-// Byte-exact: the error goes through a float local (retail stores leanError before reserving
-// _finite's argument), the cancel clamp is written `0.0f > n`, and both scales go through
-// BikeScale92.  Tried: BikeAbsRef in the condition, az/ay/ax locals, explicit t/r scale.
+// Leans the bike toward the lean its steering and turn rate ask for: the target is
+// (steer angle * 0.05 + turnRate * 0.2) * wheelForwardAlignment, at least 0.087 rad toward
+// the drive slide while it lasts and at most maxLeanAngle. The error from GetLeanAngle,
+// limited to maxLeanRate (0.8 of it when the error has the roll's sign), turns the bike
+// about *point while a wheel touches, and angular velocity against that turn is cut by 1.5
+// times its rate.
+//! codegen: the error through a local, the pivot first, the scales by value -> BIKE.md#applyleancorrection
 void Bike::ApplyLeanCorrection(const Vec3* worldDir, const Vec3* point)
 {
     float target = (steerState->angle * 0.05f + turnRate * 0.2f) * wheelForwardAlignment;
@@ -2099,14 +2016,9 @@ void Bike::SaveBodyOrientation(int)
     }
 }
 
-// Steps the drive slide angle back toward zero.  Retail expands this twice in slot 61,
-// once per decay path (inferred from the bytes: the two copies are identical).  It takes
-// the bike and reads the members in place, counts the step down before the sign test and
-// adds the step in each arm: VC6 hoists the shared add above the branch, and only this
-// form schedules the decrement between the add and the status save as retail does.  The
-// reference-parameter helper and the forms that decrement inside the arms either keep
-// the old angle on the stack or move the decrement between `test ah, 1` and its `jne`,
-// where it clobbers the flags (a VC6 scheduling miscompile, never acceptable).
+// Steps the drive slide toward zero; it ends at zero once it would cross it or its steps run
+// out.
+//! codegen: takes the bike, counts down first, adds in each arm -> BIKE.md#computeslideangle
 static inline void BikeDecayDriveSlide(Bike* bike)
 {
     --bike->driveSlideStepsLeft;
@@ -2121,6 +2033,10 @@ static inline void BikeDecayDriveSlide(Bike* bike)
     }
 }
 
+// The bike's slide angle. With both wheels down it is the rear wheel's slip angle while that
+// wheel slides sideways (at most stepTime * 0.8, and 0 below threshold); the drive slide,
+// which starts under power while the bike leans and decays over 0.75 s, takes precedence.
+//! codegen: parenthesised products, copies and an if/else, as written -> BIKE.md#computeslideangle
 float Bike::ComputeSlideAngle(float threshold)
 {
     float result = 0.0f;
@@ -2128,9 +2044,7 @@ float Bike::ComputeSlideAngle(float threshold)
         Tire* rear = rearWheel;
         if (rear->tangentSpeed > 7.0f && rear->tangentSin >= 0.0001f && frontWheel->tangentSin < 0.5f) {
             Vec3 slipAxis;
-            // Parenthesised products as in Math3D CrossProduct, and the square magnitude in
-            // QuerySquareMagnitude's z + (x + y) shape: retail's operand order (inferred
-            // from the bytes; each of the four ComputeSlideAngle forms below is required).
+            // the rear wheel's slip axis: rollDirection x frictionDirection
             slipAxis.x = (rear->frictionDirection.z * rear->rollDirection.y)
                          - (rear->frictionDirection.y * rear->rollDirection.z);
             slipAxis.y = (rear->frictionDirection.x * rear->rollDirection.z)
@@ -2138,7 +2052,7 @@ float Bike::ComputeSlideAngle(float threshold)
             slipAxis.z = (rear->frictionDirection.y * rear->rollDirection.x)
                          - (rear->frictionDirection.x * rear->rollDirection.y);
             scratchVector = slipAxis;
-            Vec3& v = scratchVector;   // retail reads the copy back through its address
+            Vec3& v = scratchVector;
             float lenSq = v.z * v.z + (v.x * v.x + v.y * v.y);
             if (lenSq != 1.0f) {
                 float len = (float)sqrt(lenSq);
@@ -2148,10 +2062,6 @@ float Bike::ComputeSlideAngle(float threshold)
                         float sign = (scratchVector.y < 0.0f) ? -1.0f : 1.0f;
                         float cap = stepTime * 0.8f;
                         float clamped = (len < cap) ? len : cap;
-                        // Sign first, then scaled: retail keeps the clamped length on the
-                        // stack under the sign (`fxch; fmul st(1)`), which `sign * clamped`,
-                        // BikeMin, an if-clamp of len and the ternary sign stored straight to
-                        // result (12 spellings) do not give (inferred from the bytes).
                         result = sign;
                         result *= clamped;
                         float mag = (result < 0.0f) ? -result : result;
@@ -2165,15 +2075,9 @@ float Bike::ComputeSlideAngle(float threshold)
     if (allWheelsInContact) {
         Tire* rear = rearWheel;
         if (rear->driveShare < 0.9f && rear->driveMagnitude > 0.0f) {
-            // The parentheses are VC6 /O2 reassociation barriers: without them it factors
-            // hw + hw*c into hw*(c + 1) and reorders both products, and the drive slide and its
-            // step differ from retail by an ulp at 24-bit (emu case bike_compute_slide_angle).
-            // Retail's body evaluates in this source order.
             float halfWheelBase = wheelBase * 0.5f;
             float slide = halfWheelBase + (halfWheelBase * rear->driveShareComplement);
             slide = (((slide * invInertia.y) * stepTime) * rear->driveShareComplement) * rear->driveMagnitude;
-            // A copy, then the conditional negate: retail homes |lean| after the fchs, not
-            // before it (inferred from the bytes; the in-place negate and BikeAbs store early).
             float lean = leanAngle;
             float absLean = lean < 0.0f ? -lean : lean;
             if (absLean > 0.005f) {
@@ -2182,9 +2086,6 @@ float Bike::ComputeSlideAngle(float threshold)
                 float leanFactor = absLean * 5.0f;
                 leanFactor = BikeMin(leanFactor, 1.5f);
                 slide = (slide * stepTime) * leanFactor;
-                // An if/else rather than a ternary: retail rereads driveSlideAngle from memory for
-                // the step (inferred from the bytes; the ternary kept the 80-bit value and
-                // differed from retail at 53-bit precision).
                 if (leanAngle < 0.0f)
                     driveSlideAngle = -slide;
                 else
@@ -2383,7 +2284,7 @@ float Bike::ApplySteerRate()
     return 1.0f - IntegrateSteerTorque();
 }
 
-// 0x00464e90, the shared empty body.
+// Leaves the force-feedback gain alone.
 void Bike::InitForceFeedback()
 {
 }
