@@ -1401,14 +1401,14 @@ PCSoundInterface::~PCSoundInterface()
 // Creates DirectSound (on the enumerated device with the most
 // hardware mixing buffers when enumeration is allowed; the start-up clears
 // that option first, so it never is), the primary buffer and the helper,
-// sets the format and queries the listener. 0x8878000a is returned when
-// already started or without a primary buffer.
+// sets the format and queries the listener. DSERR_ALLOCATED is returned
+// when already started or without a primary buffer.
 long PCSoundInterface::InitializeSound(int rate, int stereo, int bits, int budget, int allowEax)
 {
     long result;
 
     if (audioStarted)
-        return 0x8878000a;
+        return DSERR_ALLOCATED;
     audioStarted = 0;
     allowSoundEnumeration = 0;
     allowEAXExtension = allowEax;
@@ -1434,7 +1434,7 @@ long PCSoundInterface::InitializeSound(int rate, int stereo, int bits, int budge
         goto done;
     primaryBuffer = CreatePrimaryBuffer();
     if (!primaryBuffer)
-        return 0x8878000a;
+        return DSERR_ALLOCATED;
     soundMemoryManager = new (__FILE__, 2367) SoundMemoryManager;
     if (!soundMemoryManager || !soundMemoryManager->StartLoaderThread(budget))
         return 0;
@@ -1546,7 +1546,7 @@ void PCSoundInterface::ProbeEAXSupport()
     eaxProbeGroup = new (__FILE__, 2574) SoundGroup(1);
     eaxProbeSound = new (__FILE__, 2575) Sound(eaxProbeGroup, 1);
     if (eaxProbeGroup && eaxProbeSound && allowSoundHardware && soundCaps.maxHwMixingAllBuffers >= 1 &&
-        eaxProbeSound->CreateBuffer(&eaxProbeSound->dsBuffer, 0x400, 11025, 16, 2, 0, 1, 1, 16, 1) &&
+        eaxProbeSound->CreateBuffer(&eaxProbeSound->dsBuffer, 0x400, 11025, 16, 2, 0, 1, 1, DSBCAPS_CTRL3D, 1) &&
         eaxProbeSound->SupportsProperty(&DSPROPSETID_EAX_ListenerProperties, DSPROPERTY_EAX_ALL,
                                         KSPROPERTY_SUPPORT_GET | KSPROPERTY_SUPPORT_SET)) {
         eaxAvailable = 1;
