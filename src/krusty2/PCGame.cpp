@@ -123,7 +123,7 @@ PCGame::PCGame()
     strcpy(companyName, "Rainbow Studios");
     strcpy(applicationName, "Rainbow Demo");
     strcpy(registryKey, "SOFTWARE\\Rainbow Studios\\Demo");
-    GetCurrentDirectoryA(0x104, workingDirectory);
+    GetCurrentDirectoryA(MAX_PATH, workingDirectory);
     resourceInstance = 0;
     imeLibrary = LoadLibraryA("IMM32.DLL");
     inputContext = ImmCreateContext();
@@ -289,7 +289,7 @@ int PCGame::OnControlRelease(ControlEvent* event, InputButtonState* entry)
 {
     if (Game::OnControlRelease(event, entry))
         return 1;
-    if (event->kind == 0 && event->control == 0xb7) {
+    if (event->kind == 0 && event->control == DIK_SYSRQ) {
         if (renderTarget && !renderTarget->currentCamera)
             PCTarget()->SaveScreenshot();
         return 1;
@@ -418,9 +418,9 @@ int PCGame::SetRenderStates()
     renderTarget->SetRenderState(D3DRENDERSTATE_DITHERENABLE,
                                     allowDither && (PCTarget()->triRasterCaps & D3DPRASTERCAPS_DITHER), 1);
     renderTarget->SetRenderState(D3DRENDERSTATE_EDGEANTIALIAS, 0, 1);
-    renderTarget->SetRenderState(D3DRENDERSTATE_ANTIALIAS, 0, 1);
+    renderTarget->SetRenderState(D3DRENDERSTATE_ANTIALIAS, D3DANTIALIAS_NONE, 1);
     if (allowSortIndependentAntialiasing && (PCTarget()->triRasterCaps & D3DPRASTERCAPS_ANTIALIASSORTINDEPENDENT))
-        renderTarget->SetRenderState(D3DRENDERSTATE_ANTIALIAS, 2, 1);      // D3DANTIALIAS_SORTINDEPENDENT
+        renderTarget->SetRenderState(D3DRENDERSTATE_ANTIALIAS, D3DANTIALIAS_SORTINDEPENDENT, 1);
     renderTarget->SetRenderState(D3DRENDERSTATE_FOGENABLE, 0, 1);
     renderTarget->SetRenderState(D3DRENDERSTATE_RANGEFOGENABLE, 0, 1);
     renderTarget->SetRenderState(D3DRENDERSTATE_FILLMODE, PCTarget()->fillMode, 1);
