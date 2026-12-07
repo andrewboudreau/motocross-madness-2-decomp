@@ -205,3 +205,11 @@ keeps VC6 from reassociating it to `(z*z + x*x) + y*y`
 ([VC6_OPERAND_ORDER.md](VC6_OPERAND_ORDER.md#11-written-order-and-reassociation)),
 and declaring the locals in the order y, x, z gives the load order. Math3D.cpp
 tags it `//! codegen`.
+
+### CrossProductCall
+
+`0x00515600`, the out-of-line copy of the cross product
+([the call views](#the-call-views)). Each component is computed in two
+statements (`r.x = a.y * b.z; r.x -= a.z * b.y;`), which gives retail's
+operand order; the single expression of Math3D.h's CrossProduct swaps the
+second product's operands. CrossProduct.cpp tags it `//! codegen`.
