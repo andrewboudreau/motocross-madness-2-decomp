@@ -19,10 +19,10 @@ something different from retail.
   not score are in `Bike.obj` (0x00405190, 0x00406ae0, 0x00407440, 0x0040c000).
 - 14 of the 92 have no differential emulation case (19 at triage time) (listed at the end). The
   cases that exist were not run in this pass.
-- Six rows are now within 256 bytes and so no longer far misses:
+- Seven rows are now within 256 bytes and so no longer far misses:
   `0x0050dad0` (4913/5020), `0x004e6f80` (2100/2148), `0x0052a940` (3229/3254),
   `0x0051c720` (strict exact since 2026-12-07), `0x00509aa0` (1781/1788),
-  `0x004cb330` (561/629, 2026-12-07).
+  `0x004cb330` (561/629, 2026-12-07), `0x00406ae0` (2381/2396).
   Row 40, `0x0052d610` (VisibilityQuadTreeNode::Traverse), is now strict exact in
   `src/krusty2/VisibilityQuadTree.cpp`; its sample is gone. Row 38,
   `0x00448560` (GetDXVersion), is now strict exact in
@@ -280,7 +280,7 @@ the function were wrong, not a finding that it is.
 | 76 | `0x004e5d00` | BuildStatusList | src/krusty2/RaceStatus.cpp | 519/519 exact (2026-11-28; was 168/519) | S | low, emu 0/1000 differ (`build_status_list`) | yes, same file | 0 | Solved: the local racer's node stores the literal 1 as its creation order and `index = 1` comes after that node is linked, just before the loops; VC6 then keeps the index in ebx and reuses it for the later constant 1s (docs/RACESTATUS.md). |
 | 77 | `0x00478570` | UIMultiState::Draw | src/krusty2/gameui.cpp | 672/672 exact (2026-11-28; was 139/672) | R | low, actual-helper differential (`test_multi_state_draw.py`) | yes, src/krusty2/gameui.cpp | 0 | Solved: the text rectangle adds the frame width and the margin as two `+=` statements and adjusts the fields in CameraRect order (left, top, right, bottom); `dc` and `more` are function-scope locals as in UIListBox::Draw (docs/MULTI_STATE_DRAW.md). |
 | 78 | `0x004ca5a0` | PCVideoCard::ProbeNonLocalTextureMemory | src/krusty2/PCVideoCard.cpp:461 | 66/490; index 66/486 (candidate 490) | R | low, no emu case | yes (0.932) | 25 | 146/148 insns; retail holds 480 in ebp. |
-| 79 | `0x00406ae0` | SelectRiderPose @Bike | src/krusty2/Bike.cpp | 107/2436 | S | med, emu case bike_select_rider_pose (clean for in-table steer) | yes, Bike.obj (not scored) | 23 | Retail has an ebp frame and three inline-asm `fistp`, and repeats each clamp per branch (59 vs 68 jcc, 2 vs 5 calls, +0x65c stores 16 vs 20). Now rounds with the inline-asm helper `FloatToIntFistp` ([INLINE_ASM_FLOATTOINT](INLINE_ASM_FLOATTOINT.md)): 827/2396, aligned 405/607; linked 0.712 / 0.694. The repeated clamps remain. |
+| 79 | `0x00406ae0` | SelectRiderPose @Bike | src/krusty2/Bike.cpp | 2381/2396 (was 107/2436) | S | med, emu case bike_select_rider_pose (clean for in-table steer) | yes, Bike.obj (not scored) | 23 | Retail has an ebp frame and three inline-asm `fistp`, and repeats each clamp per branch (59 vs 68 jcc, 2 vs 5 calls, +0x65c stores 16 vs 20). Now rounds with the inline-asm helper `FloatToIntFistp` ([INLINE_ASM_FLOATTOINT](INLINE_ASM_FLOATTOINT.md)): 827/2396, aligned 405/607; linked 0.712 / 0.694. Since then 2381/2396, the repeated clamps included ([BIKE.md](BIKE.md#selectriderpose)). |
 | 80 | `0x0041f1d0` | BikeRace::NextCameraTarget | src/krusty2/bikerace.cpp | 313/887 strict | S | low, emu 0/600 differ | yes, the unit (0.829) | 23 | Retail has three expanded copies of the 0x0041eb20 call path (4 calls vs 3) and keeps 0 in edx from the first instruction. |
 | 81 | `0x004570a0` | Vegetation::GetCollisionObject | src/krusty2/EcoSystem.cpp | 103/386 | R | low | yes, same file (0.896) | 23 | 120/121 insns, same calls and stores; retail reloads the definition-table entry into edi after the object lookup, VC6 merges the two lookups in every spelling tried (13 more on 2026-12-07, docs/VEGETATION_COLLISION_OBJECT.md). |
 | 82 | `0x004049d0` | BackgroundImage::GetDc | src/krusty2/BackgroundImage.cpp:384 | 115/678 | R | low, emu case background_get_dc agrees | yes, same file (0.943) | 23 | 222/219 insns; VC6 caches 0 in edi where retail stores immediates (docs/VC6_ZERO_REGISTER.md). |
