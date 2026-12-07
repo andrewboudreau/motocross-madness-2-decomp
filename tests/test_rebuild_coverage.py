@@ -69,13 +69,31 @@ class PaddingTests(unittest.TestCase):
 
 
 class ParserTests(unittest.TestCase):
-    def test_near_miss_rows(self):
-        text = ('| TU | VA | score | class | what differs |\n|---|---|---|---|---|\n'
-                '| camera/Camera | `0x0042eb10` | 659/690 | c | operand order |\n'
-                '| audio/PCAudio | `0x004bb890` | 35/272 (masked) | b | frame |\n')
-        rows = MODULE.parse_near_miss_index(text)
-        self.assertEqual([(r['va'], r['class'], r['score_compared']) for r in rows],
-                         [(0x42eb10, 'c', 690), (0x4bb890, 'b', 272)])
+    def test_near_misses_and_quoted_extents_come_from_the_registry(self):
+        measured = {'symbol': '?Tick@Camera@@UAEHM@Z', 'object': 'Camera.obj', 'score': 0.955, 'size': 690,
+                    'first_divergence': {'offset': 3, 'retail': 'push esi', 'built': 'push edi'}}
+        registry = {
+            'census': {'label': 'build-x', 'min_size': 32},
+            'lanes': {},
+            'functions': {
+                '0x0042eb10': {'unit': 'src/krusty2/Camera.cpp', 'diagnosis': 'R', 'measured': measured,
+                               'extent': {'end': '0x0042ee00', 'docs': ['CAMERA.md#tick']}},
+                '0x00430000': {'extent': {'end': '0x00431000',
+                                          'docs': ['CAMERA.md#unit', '../src/krusty2/README.md#camera']}},
+            },
+        }
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / 'functions.json'
+            path.write_text(json.dumps(registry), encoding='utf-8')
+            rows = MODULE.near_miss_rows(path)
+            extents = MODULE.registry_extents(path)
+        self.assertEqual([(r['va'], r['unit'], r['score'], r['size']) for r in rows],
+                         [(0x42eb10, 'src/krusty2/Camera.cpp', 0.955, 690)])
+        self.assertEqual(extents, [
+            {'start': 0x42eb10, 'end': 0x42ee00, 'doc': 'docs/CAMERA.md#tick'},
+            {'start': 0x430000, 'end': 0x431000, 'doc': 'docs/CAMERA.md#unit'},
+            {'start': 0x430000, 'end': 0x431000, 'doc': 'src/krusty2/README.md#camera'},
+        ])
 
     def test_class_definitions_ignore_forward_declarations(self):
         text = ('class Forward;\nclass UIControl : public UIBase {\n};\n'

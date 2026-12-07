@@ -21,7 +21,8 @@ from compiled source plus the original libraries:
                               FuncInfo unwind maps name
   inline_asm_excluded         functions whose retail body needs ``__asm``
                               (binary scan + documented cases), not exact
-  near_miss                   registered partials / near misses
+  near_miss                   registered partials and the nonexact rows of the
+                              function registry (config/functions.json)
   library_span_unlabeled      bytes inside the LIBCMT span nothing explains
   library_unknown             bytes between the CRT span and the EH tail (the
                               x87 span loops; no VC6 library provides them)
@@ -31,7 +32,8 @@ from compiled source plus the original libraries:
 Verdicts come from the VC6 result files written by ``--run-vc6`` (calibration
 and physics runners). Without them the declared ``expect`` labels are used and
 the report says so. Inputs: the hash-pinned retail EXE, ``analysis/*.json``,
-the CRT atlas (``make vc6-crt-atlas``) and the repository tree. Output goes to
+the CRT atlas (``make vc6-crt-atlas``), the function registry (its nonexact
+rows and the extents docs quote) and the repository tree. Output goes to
 ``work/rebuild-coverage/`` (ignored).
 
     python3 tools/with_private_env.py -- python3 tools/rebuild_coverage.py --run-vc6
@@ -43,6 +45,7 @@ import ast
 import bisect
 import json
 import os
+import posixpath
 import re
 import struct
 import subprocess
@@ -140,46 +143,23 @@ def load_targets(root: Path = ROOT) -> list[dict]:
     return rows
 
 
-NEAR_MISS_ROW = re.compile(
-    r'^\|\s*(?P<tu>[^|]+?)\s*\|\s*`(?P<va>0x[0-9a-fA-F]+)`\s*\|\s*(?P<score>[^|]*?)\s*\|'
-    r'\s*(?P<cls>[abc])\s*\|')
+REGISTRY = ROOT / 'config' / 'functions.json'
+REGISTRY_ORIGIN = 'config/functions.json'
 
 
-def parse_near_miss_index(text: str) -> list[dict]:
-    rows = []
-    for line in text.splitlines():
-        m = NEAR_MISS_ROW.match(line)
-        if not m:
-            continue
-        score = re.match(r'\s*(\d+)\s*/\s*(\d+)', m['score'])
-        rows.append({
-            'tu': m['tu'], 'va': int(m['va'], 16), 'class': m['cls'],
-            'score_matching': int(score[1]) if score else None,
-            'score_compared': int(score[2]) if score else None,
-        })
-    return rows
+def near_miss_rows(registry: Path = REGISTRY) -> list[dict]:
+    """The nonexact rows of the function registry (tools/function_registry.py): VA, unit, strict
+    census score and size."""
+    from tools.function_registry import near_miss_rows as registry_rows
+    return registry_rows(path=registry)
 
 
-DOC_EXTENT = re.compile(r'extent[^`\n]{0,4}`(0x[0-9a-fA-F]+)\.\.(0x[0-9a-fA-F]+)`', re.I)
-
-
-def parse_doc_extents(root: Path = ROOT) -> list[dict]:
-    """`Extent: `a..b`` statements in docs/*.md and src/krusty2 READMEs."""
-    rows = []
-    files = sorted((root / 'docs').glob('*.md')) + sorted((root / 'src').rglob('README.md'))
-    for path in files:
-        if path.name == 'REBUILD_GAPS.md':
-            continue
-        for lineno, line in enumerate(path.read_text(encoding='utf-8').splitlines(), 1):
-            for m in DOC_EXTENT.finditer(line):
-                start, end = int(m[1], 16), int(m[2], 16)
-                if end <= start:
-                    continue
-                if end & 1:  # inclusive end such as ..0x004238bb
-                    end += 1
-                rows.append({'doc': f'{path.relative_to(root).as_posix()}:{lineno}',
-                             'start': start, 'end': end})
-    return rows
+def registry_extents(registry: Path = REGISTRY) -> list[dict]:
+    """The retail extents docs quote, as the function registry records them: start, end
+    (exclusive) and the heading that quotes each, as docs/X.md#anchor."""
+    from tools.function_registry import load, quoted_extents
+    return [dict(e, doc=posixpath.normpath(posixpath.join('docs', e['doc'])))
+            for e in quoted_extents(load(path=registry))]
 
 
 CLASS_DEF = re.compile(r'^\s*(?:template\s*<[^>]*>\s*)?(?:class|struct)\s+(?:__declspec\([^)]*\)\s*)?'
@@ -566,21 +546,20 @@ def build(args) -> dict:
     for f in functions:
         sizes_by_va.setdefault(f['va'], f['size'])
 
-    nm_rows = parse_near_miss_index((ROOT / 'docs' / 'NEAR_MISS_INDEX.md').read_text(encoding='utf-8'))
-    for row in nm_rows:
+    for row in near_miss_rows(args.registry):
         va = row['va']
         if va in sizes_by_va:
             size, src = sizes_by_va[va], 'registered'
         else:
             # Extent: from the VA to the first alignment padding, bounded by the
-            # next registered start; the score denominator is kept for review.
+            # next registered start; the census score is kept for review.
             k = bisect.bisect_right(registered_starts, va)
             limit = min(registered_starts[k] if k < len(registered_starts) else t_end, va + 0x10000)
             pads = [a for a, _ in padding_runs(data, t_start, va, limit, decode) if a > va]
             size, src = (pads[0] if pads else limit) - va, 'padding_delimited'
-        functions.append({'va': va, 'size': size, 'source': row['tu'], 'origin': 'docs/NEAR_MISS_INDEX.md',
-                          'symbol': '', 'category': 'near_miss', 'size_source': src,
-                          'score_compared': row['score_compared']})
+        functions.append({'va': va, 'size': size, 'source': row['unit'] or '', 'origin': REGISTRY_ORIGIN,
+                          'symbol': row['symbol'], 'category': 'near_miss', 'size_source': src,
+                          'score': row['score']})
 
     # --- library / compiler-generated regions
     atlas = []
@@ -758,7 +737,7 @@ def build(args) -> dict:
         'counts': {k: counts.get(k, 0) for k in CATEGORIES},
         'unattributed_ranges': unattributed,
         'inline_asm': inline_asm,
-        'translation_units': translation_units(functions, xrefs, game_end),
+        'translation_units': translation_units(functions, xrefs, game_end, registry_extents(args.registry)),
         'classes': classes_report(exact_starts, category_at),
     }
     return report
@@ -815,7 +794,9 @@ def library_layout(thunks, lib_data, atlas, crt_span, eh_start, t_end, tail_stub
     }
 
 
-def translation_units(functions, xrefs, game_end):
+def translation_units(functions, xrefs, game_end, doc_extents):
+    """Retail source paths in address order, with the repository files whose registered
+    functions and the extents docs quote (`doc_extents`, from registry_extents) place there."""
     paths = [p.strip() for p in (ROOT / 'analysis' / 'source_paths.txt').read_text().splitlines() if p.strip()]
     spans, tail_xrefs = defaultdict(list), Counter()
     for va, p in xrefs:
@@ -829,9 +810,10 @@ def translation_units(functions, xrefs, game_end):
             repo_files[f.name.lower()][top].append(f.relative_to(ROOT).as_posix())
     fn_by_file = defaultdict(list)
     for f in functions:
-        if f['source'].endswith('.cpp'):
+        # Registry rows are no file attributions here: some repeat a calibration case or a
+        # targets.json entry at the same VA, the rest have only a padding-delimited extent.
+        if f['source'].endswith('.cpp') and f['origin'] != REGISTRY_ORIGIN:
             fn_by_file[f['source']].append((f['va'], f['va'] + f['size'], f['category']))
-    doc_extents = parse_doc_extents()
 
     rows = []
     for p in paths:
@@ -996,6 +978,8 @@ def main(argv=None) -> int:
     ap.add_argument('--physics-json', type=Path)
     ap.add_argument('--crt-atlas', type=Path, default=ROOT / 'work/vc6-crt-atlas/atlas.json')
     ap.add_argument('--data-libs', nargs='*', default=['DINPUT.LIB'])
+    ap.add_argument('--registry', type=Path, default=REGISTRY,
+                    help='the function registry: near misses and quoted extents (default config/functions.json)')
     ap.add_argument('--run-vc6', action='store_true', help='rerun calibration and physics targets first')
     args = ap.parse_args(argv)
     args.calibration_json = args.calibration_json or args.out / 'calibration.json'
