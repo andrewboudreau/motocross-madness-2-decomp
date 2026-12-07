@@ -43,7 +43,6 @@
     "src/krusty2/CollisionVectorHelpers.cpp": {"addr-comment": 5, "status-comment": 1},
     "src/krusty2/ConstraintMethodCollisionModel.cpp": {"placeholder-name": 2},
     "src/krusty2/ConstraintMethodCollisionModel.h": {"placeholder-name": 5},
-    "src/krusty2/ContactImpulse.h": {"addr-comment": 4, "offset-comment": 3},
     "src/krusty2/ContainerList.h": {"addr-comment": 5},
     "src/krusty2/Cube.h": {"placeholder-name": 11},
     "src/krusty2/CubeDraw.h": {"placeholder-name": 3},

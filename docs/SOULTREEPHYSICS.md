@@ -89,6 +89,10 @@ passes and stores them (strong inference); the names are tier 3.
   passes its result to GameObject::AppendChild. Both loaders hand their model
   arguments unchanged to the model loader (D3DIMSoultreeObject's LoadModel,
   D3DIMSoultreeCharacter's LoadCharacter), whose third is the light manager.
+- ContactSolveImpulse (17 dwords, cdecl: the callers clean up; tier 1):
+  nodeA and nodeB are scene nodes, the `this` of the thiscalls `0x004fd710`
+  and `0x004fd5c0`, and velB is tested for null before B is updated (both
+  tier 1).
 - ApplyStaticContactImpulse (7 dwords): Vehicle's ApplyCollisionEvent and
   SimulateFrame pass Vec3 addresses for normal to angScale, and eventKind is
   the event code KrustyBike's override (`0x0048dbf0`) compares with 1000 and
