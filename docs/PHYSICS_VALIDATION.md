@@ -309,7 +309,7 @@ says what still differs (2515/2619).
 Both units moved from `samples/physics/` to `src/krusty2/`; every function of their
 extents is exact, a near miss or excluded:
 
-- `src/krusty2/CollisionPoint.cpp` (with `CollisionPointCtor.h`, extent
+- `src/krusty2/CollisionPoint.cpp` ([COLLISIONPOINT.md](COLLISIONPOINT.md); with `CollisionPointCtor.h`, extent
   `0x43a1e0..0x43b320`) passes 17 targets. New: UpdateRelativeMotion `0x43a640`
   (header-shaped inline helpers whose constructor calls go out of line under the
   inline budget), CollisionRejectFrom `0x43b190` (moved from

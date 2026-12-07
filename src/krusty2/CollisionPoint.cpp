@@ -1,15 +1,8 @@
-// CollisionPoint.cpp -- reconstruction of D:\aardvark\VC\krusty2\CollisionPoint.cpp
-// (__FILE__ string 0x00568730, pushed by AddCollisionPoint's debug allocation at 0x0043a346; tier 1).
+// CollisionPoint.cpp
 //
-// Extent (strong inference): 0x0043a1e0..0x0043b320, between CollisionObject.cpp's last
-// function 0x0043a050 and the constraint helpers at 0x0043b320.  RTTI CollisionPoint
-// (vtable 0x005511d8: deleting destructor 0x0043b300, slot 1 0x0043b240) and the
-// .CRT$XCU 62-65 vector set 0x0043b050..0x0043b18b sit inside it.  The functions here
-// are the unit's strict exact ones (src/krusty2/targets.json).  The other
-// functions of the extent: the
-// two sphere tests 0x0043a1e0/0x0043a270 are exact in
-// src/krusty2/CollisionQueries.cpp (whether they open this unit or close
-// CollisionObject.cpp is open).
+// The contact points of the physics bodies: adding and removing them, placing
+// them on the ground under their owners, merging the touching ones into one
+// push and working out each point's friction.
 #include "CollisionPoint.h"
 
 #include "CollisionPointCtor.h"
@@ -19,7 +12,8 @@
 #include "Terrain.h"
 #include "SceneManager.h"
 
-// Same canonical dot declaration as Math3D.h, without its per-unit vector initializers.
+// Math3D.h's dot product.
+//! codegen: declared here; Math3D.h would add its vector constants -> COLLISIONPOINT.md#the-vector-constants
 float Vec3DotCall(const Vec3* a, const Vec3* b);
 
 CollisionPoint* AddCollisionPoint(int capacity, CollisionPoint** points, const CollisionVec3* position,
@@ -38,7 +32,7 @@ CollisionPoint* AddCollisionPoint(int capacity, CollisionPoint** points, const C
     return 0;
 }
 
-// 0x0043a570: AddCollisionPoint for a point the caller already owns (`point` may be null to reuse the
+// AddCollisionPoint for a point the caller already owns (`point` may be null to reuse the
 // slot's current pointer): resets its position to zero and records the penetration threshold.
 CollisionPoint* AddExistingCollisionPoint(int capacity, CollisionPoint** points, float threshold, int* count,
                                           CollisionPoint* point) {
@@ -69,15 +63,8 @@ void RemoveCollisionPoint(CollisionPoint** points, CollisionPoint* point, int* c
     }
 }
 
-// Inline vector helpers of UpdateRelativeMotion.  Their shapes are those of the header
-// inlines the original used (Math3D.h has the same operators): results returned through
-// the three-float constructor, the cross product with parenthesised first products, and
-// a dot product grouped z + (x + (y)), which is the term and operand order retail emits
-// at both expanded dot sites.  UpdateRelativeMotion exhausts VC6's inline budget, so
-// retail calls the out-of-line constructor 0x00404e60 inside the expanded operators
-// (CollisionVec3's declared-only constructor stands for it) and the out-of-line dot
-// 0x0040ae30, length 0x00435ec0 and division 0x0043c890 at the later sites (the call
-// views Vec3DotCall, CollisionLength and CollisionDivide).  Tier 3 names.
+// Vector arithmetic for UpdateRelativeMotion, as the header's inline operators.
+//! codegen: these five, in the header inlines' shapes -> COLLISIONPOINT.md#updaterelativemotion
 static inline float CollisionPointDot(const CollisionVec3& a, const CollisionVec3& b) {
     return a.z * b.z + (a.x * b.x + (a.y * b.y));
 }
@@ -102,17 +89,18 @@ static inline CollisionVec3 DividedVec3(const CollisionVec3& v, float s) {
     return ScaledVec3(v, 1.0f / s);
 }
 
-// 0x0043a640 (thiscall, ret 0x14).  Tier 3 semantics.  With the contact normal n:
+// With the contact normal n:
 //   relativePosition = worldPosition - center
 //   spin = (n * (n . angularVelocity)) x leverArm   (the spin about the normal at the lever arm)
 //   speed > 0.001: tangent = velocity with its component along n removed, normalised;
 //               tangentSpeed = tangent . velocity;
-//               if that is above 0.001 the direction is normalise(spin + tangent * tangentSpeed)
-//               and spinSpeed = |spin|; otherwise tangentSpeed = 0 and the direction is
-//               normalise(spin) with spinSpeed = |spin|
-//   otherwise:  tangentSpeed = 0, direction normalise(spin), spinSpeed = |spin|
+//               if that is above 0.001 the direction is spin + tangent * tangentSpeed,
+//               normalised, and spinSpeed = |spin|; otherwise tangentSpeed = 0 and the
+//               direction is spin normalised, with spinSpeed = |spin|
+//   otherwise:  tangentSpeed = 0, the direction spin normalised, spinSpeed = |spin|
 // The direction goes to frictionDirection; a degenerate one (|spin| <= 0.001) is zero with
 // spinSpeed 0.
+//! codegen: the later dot, length and division as calls -> COLLISIONPOINT.md#updaterelativemotion
 void CollisionPoint::UpdateRelativeMotion(const CollisionVec3* center, const CollisionVec3* angularVelocity,
                                           const CollisionVec3* velocity, const CollisionVec3* leverArm, float speed)
 {
@@ -183,23 +171,20 @@ void CollisionPoint::UpdateRelativeMotion(const CollisionVec3* center, const Col
     }
 }
 
-// The original vector type's three-float constructor and operators are inline in a
-// header (retail calls their out-of-line copies, e.g. the constructor 0x00404e60, only
-// where a function exhausts VC6's inline budget, docs/VC6_INLINE_BUDGET.md).
-// CollisionTypes.h declares CollisionVec3's constructor out of line for the sites that
-// call it, so this unit builds inline results through a local derived type (tier 3).
+// A vector whose three-float constructor is inline, for the results below.
+//! codegen: CollisionVec3's constructor is the out-of-line one -> COLLISIONPOINT.md#helpers
 struct CollisionPointVec3 : CollisionVec3 {
     CollisionPointVec3(float x_, float y_, float z_) { x = x_; y = y_; z = z_; }
 };
 
-// v * s returned through the constructor, as Math3D.h's operator* (retail builds the
-// three products in a stack temporary, then copies it out).
+// v * s.
+//! codegen: returned through the constructor, as Math3D.h's operator* -> COLLISIONPOINT.md#helpers
 static inline CollisionPointVec3 ScaleVec3(const CollisionVec3& v, float s) {
     return CollisionPointVec3(s * v.x, s * v.y, s * v.z);
 }
 
-// Helpers of the contact merge 0x0043aa30, in the header-inline shapes the rest of the unit
-// uses (results through the inline constructor of CollisionPointVec3).  Tier 3 names.
+// Vector arithmetic for the contact merge.
+//! codegen: these three, in the header inlines' shapes -> COLLISIONPOINT.md#helpers
 static inline float ClampNonNegative(float v) { return v > 0.0f ? v : 0.0f; }
 static inline CollisionPointVec3 InlineSum(const CollisionVec3& a, const CollisionVec3& b) {
     return CollisionPointVec3(a.x + b.x, a.y + b.y, a.z + b.z);
@@ -207,8 +192,8 @@ static inline CollisionPointVec3 InlineSum(const CollisionVec3& a, const Collisi
 static inline CollisionPointVec3 InlineDifference(const CollisionVec3& a, const CollisionVec3& b) {
     return CollisionPointVec3(a.x - b.x, a.y - b.y, a.z - b.z);
 }
-// a is taken by value: retail copies *scaleB to a stack temporary before the product
-// (the output may alias it).
+// a * b, component by component.
+//! codegen: a by value, copied before the product -> COLLISIONPOINT.md#helpers
 static inline CollisionVec3 ComponentProduct(CollisionVec3 a, const CollisionVec3& b) {
     CollisionVec3 r;
     r.x = a.x * b.x;
@@ -216,8 +201,8 @@ static inline CollisionVec3 ComponentProduct(CollisionVec3 a, const CollisionVec
     r.z = a.z * b.z;
     return r;
 }
-// CollisionCross with each product parenthesised: retail's operand order for the angular
-// term of 0x0043aa30 (the shared helper's bare form schedules the products differently).
+// a x b.
+//! codegen: each product bracketed -> COLLISIONPOINT.md#helpers
 static inline CollisionVec3 GroupedCross(const CollisionVec3& a, const CollisionVec3& b) {
     CollisionVec3 r;
     r.x = (a.y * b.z) - (a.z * b.y);
@@ -226,20 +211,11 @@ static inline CollisionVec3 GroupedCross(const CollisionVec3& a, const Collision
     return r;
 }
 
-// 0x0043aa30 (cdecl, provisional signature).  Merges the penetrating contacts of a manifold
-// (tier 3 semantics): mean position, summed and normalised normal, deepest penetration, and
-// the resulting linear (linA/origin) and angular response terms.  Returns the merged count.
-// The deepest penetration is homed in the dead `points` argument slot and the normal's
-// squared length in the `normal` slot, as in retail.  The first-contact clamp is by value
-// (the value stays on the x87 stack across the compare), the loop loads the penetration
-// once, the normal's squared length is accumulated y, then x, then z (retail squares y in
-// place), and the angular term crosses through GroupedCross.
-// The loop adds the contact's y into the sum through a pointer to it.  sum.y is then never
-// stored directly, so in sum * (1/merged) VC6 multiplies it component-first
-// (`fld sum.y; fmul st(1)`) while x and z, stored directly, are scalar-first, as in retail
-// (docs/VC6_PATTERN_CORPUS.md section 6).  Accumulating all three through the pointer gives
-// the component-first form for all three; direct accumulation, every scale helper shape and
-// CollisionObject's mean idiom give it for none.
+// Merges the touching contacts into one: their mean position, their normal (summed and
+// normalised) and the deepest penetration. The push along that normal is added to linA
+// and origin; delta gets the mean's offset from origin and angular the turning term.
+// Returns how many points touched.
+//! codegen: the clamp by value, y summed through a pointer, y squared first -> COLLISIONPOINT.md#soultreemergecontacts
 int SoultreeMergeContacts(int count, CollisionPoint** points, const CollisionVec3* scaleA, const CollisionVec3* scaleB,
                           const CollisionVec3* bias, CollisionVec3* origin, CollisionVec3* linA,
                           CollisionVec3* delta, CollisionVec3* normal, CollisionVec3* angular)
@@ -305,8 +281,9 @@ int SoultreeMergeContacts(int count, CollisionPoint** points, const CollisionVec
     return 0;
 }
 
-// Recomputes the contact position/penetration and tallies the penetrating contacts; expanded
-// in both paths of 0x0043ad80 (retail repeats it, including the grip store and return).
+// Drops p onto the ground and works out its depth, whether it touches and its grip;
+// counts it in *penetrating when it touches.
+//! codegen: inline, as retail repeats it in both paths -> COLLISIONPOINT.md#soultreerefreshcontacts
 static inline void CollisionRefreshContact(CollisionPoint* p, Terrain* terrain, int* penetrating)
 {
     terrain->QueryGround(reinterpret_cast<Vec3*>(&p->surfacePosition),
@@ -326,18 +303,10 @@ static inline void CollisionRefreshContact(CollisionPoint* p, Terrain* terrain, 
     }
 }
 
-// 0x0043ad80 (cdecl, provisional signature).  Refreshes every owned contact's world and
-// surface position on the Terrain's ground (Terrain::QueryGround 0x00507c10) (a single contact in mode 1 is placed at offset - k * normal instead) and
-// its penetration, flag and grip.  The two paths are an if/else with one trailing
-// `return 1`: with a return inside the single-contact path VC6 pushes ebx/ebp/esi/edi at
-// entry, with a single exit after the null-enabled return it delays them past it as retail does.
-// The loop walks a pointer local `pp` copied from points after an `if (count > 0)` guard:
-// then VC6 loads points before terrain and homes the loop counter in points' dead argument
-// slot, as retail does.  The single contact's position is summed through InlineSum (the
-// sum returned through the three-float constructor): with the member-store operator+ VC6
-// stores its y before the fstp of z, retail after.  The owner's transform is the canonical
-// SoultreeObject::LocalToWorldPoint, its returned temporary bound to a const reference, so
-// both copies read the result through the returned pointer as in retail.
+// Places every contact point that has an owner: in the world, on the ground under it
+// (Terrain::QueryGround), with its depth, contact flag and grip. In mode 1 a single
+// contact goes to offset - k * normal instead. Returns 0 when enabled is null, else 1.
+//! codegen: one exit, the pointer walk behind a count test, the sum through InlineSum -> COLLISIONPOINT.md#soultreerefreshcontacts
 int SoultreeRefreshContacts(void* enabled, int* penetrating, int count, CollisionPoint** points,
                             Terrain* terrain, CollisionVec3* offset, int mode, float k)
 {
@@ -376,8 +345,6 @@ int SoultreeRefreshContacts(void* enabled, int* penetrating, int count, Collisio
 
 // Refreshes the world position (worldPosition) of every owned, active contact point from the
 // owner's transform of its local position (localPosition).
-// Bike passes primary scene nodes to AddCollisionPoint; the canonical Vec3
-// return uses the same hidden 12-byte result buffer as the old call view.
 void UpdateCollisionPointWorldPositions(int count, CollisionPoint** points) {
     for (int i = count; i > 0; i--, points++) {
         CollisionPoint* point = *points;
@@ -389,28 +356,23 @@ void UpdateCollisionPointWorldPositions(int count, CollisionPoint** points) {
     }
 }
 
-// The file's four dynamically initialized vector constants, .CRT$XCU entries 62-65: thunks
-// 0x0043b050/0x0043b0a0/0x0043b0f0/0x0043b140 jump to 60-byte bodies that build the value in a
-// stack temporary and copy it out (copy-initialization from a constructor call, as for
-// ConstraintMethodCollisionModel.cpp's 0x00579830).  The zero vector 0x005797f0 and the y axis
-// 0x00579810 are the existing objects read through explicit CollisionVec3 views.
-// They have external linkage so all consumers use this storage and its original
-// initialization. The x/z axes remain local. This constructor-bearing type is a
-// provisional view of the unrecovered header vector
-// (CollisionVec3's three-float constructor is out of line, 0x00404e60).
+// Three floats with an inline constructor, for the constants below.
+//! codegen: a constructor, so each constant is built in a temporary and copied -> COLLISIONPOINT.md#the-vector-constants
 struct CollisionPointConstVec3 {
     float x, y, z;
     CollisionPointConstVec3(float a, float b, float c) : x(a), y(b), z(c) {}
 };
+// The zero vector and the three unit axes. Other files read the zero vector and the
+// y axis; nothing reads the other two.
+//! codegen: these four copy-initialised, for retail's initializers -> COLLISIONPOINT.md#the-vector-constants
 const CollisionPointConstVec3 kCollisionPointZero = CollisionPointConstVec3(0.0f, 0.0f, 0.0f);
 static const CollisionPointConstVec3 kCollisionPointXAxis = CollisionPointConstVec3(1.0f, 0.0f, 0.0f);
 const CollisionPointConstVec3 kCollisionPointYAxis = CollisionPointConstVec3(0.0f, 1.0f, 0.0f);
 static const CollisionPointConstVec3 kCollisionPointZAxis = CollisionPointConstVec3(0.0f, 0.0f, 1.0f);
 
-// 0x0043b190 (cdecl): out = a - b * (a . b), the part of a perpendicular to the (unit)
-// vector b; returns 0 when the result is exactly the zero vector, else out.  Retail
-// emits the dot product's y term first with b's component loaded first; the
-// parenthesised middle product gives that order (docs/VC6_OPERAND_ORDER.md section 3).
+// out = a - b * (a . b), the part of a perpendicular to the (unit) vector b; returns 0
+// when the result is exactly the zero vector, else out.
+//! codegen: the middle product bracketed -> COLLISIONPOINT.md#collisionrejectfrom
 CollisionVec3* CollisionRejectFrom(CollisionVec3* out, const CollisionVec3* a, const CollisionVec3* b)
 {
     float d = a->x * b->x + (a->y * b->y) + a->z * b->z;
@@ -420,8 +382,8 @@ CollisionVec3* CollisionRejectFrom(CollisionVec3* out, const CollisionVec3* a, c
     return out;
 }
 
-// 0x0043b240 (slot 1): the friction force of the contact.  Without tangential or
-// rotational slip (both <= 0.001) it is zero; otherwise its magnitude is
+// The friction force of the contact. Without tangential or rotational slip (both
+// <= 0.001) it is zero; otherwise its magnitude is
 // -normalForce * surfaceGrip * frictionCoefficient along frictionDirection, and the
 // stored magnitude is made non-negative.
 void CollisionPoint::ComputeFrictionForce() {
