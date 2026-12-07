@@ -165,7 +165,7 @@
     "src/krusty2/KrustyBikeCamera.h": {"addr-comment": 7, "offset-comment": 1, "status-comment": 1},
     "src/krusty2/KrustyBikeCameraFollow.h": {"addr-comment": 1},
     "src/krusty2/KrustyBikeCore.h": {"placeholder-name": 13},
-    "src/krusty2/KrustyBikeRecords.h": {"addr-comment": 12, "offset-comment": 14, "placeholder-name": 3},
+    "src/krusty2/KrustyBikeRecords.h": {"placeholder-name": 3},
     "src/krusty2/KrustyBikeTypes.h": {"status-comment": 2, "placeholder-name": 13},
     "src/krusty2/KrustyUI.h": {"addr-comment": 18, "offset-comment": 20, "placeholder-name": 4},
     "src/krusty2/KrustyVCR.cpp": {"addr-comment": 2},
