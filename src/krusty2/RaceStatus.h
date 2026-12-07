@@ -1,26 +1,24 @@
+// RaceStatus.h
+//
+// The per-racer status list (RaceStatusNode nodes) that a race view builds
+// for its racers, the gate and lap counting behind it, and the race order.
 #ifndef RACE_STATUS_H
 #define RACE_STATUS_H
 
 #include "RaceView.h"
 
-// RaceStatus.cpp (literal __FILE__ at 0x00572990): the per-racer status list
-// (RaceStatusNode nodes, 0x54 bytes, DebugCalloc'd) that a race view
-// builds for its racers, the gate and lap counting behind it, and the race
-// order. All cdecl; names are provisional. See docs/RACESTATUS.md.
-
 class Track;
 
-// 0x00689c30 and 0x00689c48: debug lines of the next gate (BikeRace.h
-// declares them for its slot 14), set by 0x004e59c0: the diagonal of its
-// box (center - halfExtents to + 2 * halfExtents) and its direction
-// (center to + 10 * direction), both raised by 3.
+// The next gate's debug lines, which the race's Render3D draws (BikeRace.h
+// declares them too), set by AdvanceGate: the diagonal of its box (center -
+// halfExtents to + 2 * halfExtents) and its direction (center to + 10 *
+// direction), both raised by 3.
 extern Vector3 g_GateDebugBoxLine[2], g_GateDebugDirectionLine[2];
 // Cleared when the list is built; set once the view's own racer
 // has finished.
 extern int g_ViewRacerFinished;
 
-// 0x0047b670 (gameui.cpp): whether moving from `from` to `to` crosses
-// `gate`.
+// Whether moving from `from` to `to` crosses `gate` (gameui.cpp).
 int CrossesGate(Vector3* from, Vector3* to, RaceGate* gate, int direction);
 
 // Counts a lap when `from`..`to` crosses the finish `gate`
@@ -40,8 +38,8 @@ int AdvanceGate(Vector3* from, Vector3* to, RaceGate** current, RaceGate* first,
                           int lapLimit, int unlimited, int skipTest, int forced);
 // Whether `list` has a node for `racer`.
 int HasStatusNode(RaceStatusNode* list, KrustyBike* racer);
-// Frees the nodes of racers whose GameObject +0x25 bit 0 is
-// clear, detaching them from their racers.
+// Frees the nodes of racers that are not enabled, detaching them
+// from their racers.
 int PruneStatusList(RaceStatusNode** list);
 // Builds `*list` for `view`: its own racer, then (in some race
 // modes) the AI racers, then the other racers.
@@ -57,7 +55,7 @@ int OrderByGates(RaceStatusNode** list);
 // Each racer's time behind the leader, from gate times (`mode`
 // 1) or lap times.
 int ComputeTimeBehind(RaceStatusNode* list, int mode);
-// Ranks the view's racers by score (+0x768) and, unless
+// Ranks the view's racers by score and, unless
 // `keepRacing`, finishes them all when the time limit is up.
 int RankByScore(int keepRacing);
 // Per frame for a lap race: places each unfinished racer on the

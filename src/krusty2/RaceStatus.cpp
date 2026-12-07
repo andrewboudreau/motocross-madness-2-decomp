@@ -1,3 +1,8 @@
+// RaceStatus.cpp
+//
+// The race status (RaceStatus.h): the per-racer status list a race view
+// builds, the lap and gate counting behind it, the race order and each
+// racer's time behind the leader.
 #include "RaceStatus.h"
 
 #include <stdlib.h>
@@ -11,10 +16,8 @@
 #include "TrackGame.h"
 #include "RaceMode.h"
 
-// The four vector constants of src/krusty2/Math3D.h: 0x00689c10,
-// 0x00689c20, 0x00689c60 and 0x00689c00. Their initialisers
-// (0x004e6e40..0x004e6f7b) follow this file's functions and come first in
-// .CRT$XCU, ahead of the arrays' empty one (0x004e58a0).
+// The zero vector and the three unit axes.
+//! codegen: these four before the debug arrays; their initialisers come first in .CRT$XCU -> RACESTATUS.md#the-vector-constants
 static const Vector3 kVec3Zero = Vector3(0.0f, 0.0f, 0.0f);
 static const Vector3 kVec3XAxis = Vector3(1.0f, 0.0f, 0.0f);
 static const Vector3 kVec3YAxis = Vector3(0.0f, 1.0f, 0.0f);
@@ -30,18 +33,19 @@ static inline Vector3 operator-(const Vector3& a, const Vector3& b)
     return Vector3(a.x - b.x, a.y - b.y, a.z - b.z);
 }
 
-// One declaration: retail has a single empty initializer for both arrays.
+// The next gate's debug lines (RaceStatus.h).
+//! codegen: both arrays in one declaration, for their one empty initializer -> RACESTATUS.md#the-debug-line-arrays
 Vector3 g_GateDebugBoxLine[2], g_GateDebugDirectionLine[2];
 int g_ViewRacerFinished;
 
-// 0x00572988 and 0x0057298c (.data, before this file's __FILE__): how far
-// ahead of and behind a racer's progress Track::PlaceNear accepts a
-// position (0x004e63e0). The ahead distance also bounds the lap-line test
-// and each progress step; BikeAI (0x00415091) scales it.
+// How far ahead of and behind a racer's progress Track::PlaceNear accepts a
+// position (UpdateLapRace). The ahead distance also bounds the lap-line test
+// and each progress step; BikeAI scales it.
 float g_TrackSearchAhead = 100.0f;
 float g_TrackSearchBehind = 50.0f;
 
-// Field-by-field TrackPos copy (retail loads all three before storing).
+// Copies a TrackPos field by field.
+//! codegen: field by field, so all three load before the stores -> RACESTATUS.md#updatelaprace
 #define COPY_TRACK_POS(to, from)          \
     {                                     \
         (to).node = (from).node;          \
@@ -49,8 +53,8 @@ float g_TrackSearchBehind = 50.0f;
         (to).t = (from).t;                \
     }
 
-// rand() scaled to [0, 1), as ProCircuit.cpp. Retail multiplies by 1/32768
-// and then by the integer scale; a float scale lets VC6 fold the two.
+// The C library's random number scaled to [0, 1), as in ProCircuit.cpp.
+//! codegen: callers scale it by an integer; a float scale folds the two constants -> RACESTATUS.md#updatelaprace
 #define UNKNOWN_RANDOM_UNIT() (rand() * (1.0f / 32768))
 
 static inline Vector3& operator-=(Vector3& a, const Vector3& b)
@@ -151,11 +155,7 @@ int PruneStatusList(RaceStatusNode** list)
 }
 
 // Builds a view's status list.
-// Exact (519 of 519 bytes). The local racer's node takes the constant 1 for
-// its creation order, and `index` only starts counting (at 1) once that node
-// is linked, just before the AI and slot loops; VC6 then keeps `index` in ebx
-// and reuses it for the later constant 1s, as retail does
-// (docs/RACESTATUS.md).
+//! codegen: the local racer's node takes a literal 1; `index` starts once it is linked -> RACESTATUS.md#buildstatuslist
 int BuildStatusList(RaceStatusNode** list, BikeRace* view)
 {
     RaceStatusNode* status;
@@ -466,7 +466,7 @@ int UpdateLapRace(RaceStatusNode** list, Track* track, float frameTime, RaceGate
     return ComputeTimeBehind(*list, 0) != 0;
 }
 
-// |v|, exact for unit vectors (as CarProcedural.cpp).
+// The length of v; a unit vector's is exactly 1 (as in CarProcedural.cpp).
 static inline float Length(Vector3 v)
 {
     float squared = v.z * v.z + (v.x * v.x + v.y * v.y);
@@ -476,10 +476,8 @@ static inline float Length(Vector3 v)
 }
 
 // The gate-race update. Once the local racer has finished in
-// a single-player race, the others get an estimated time. A finished racer
-// leaves that block with `goto next` (retail's block layout and registers
-// for the `remaining >= 1` test; a `continue` there lays the lap-time
-// product out of line), the estimated one with `continue`.
+// a single-player race, the others get an estimated time.
+//! codegen: a finished racer leaves the estimate block by `goto next`, an estimated one by `continue` -> RACESTATUS.md#updategaterace
 int UpdateGateRace(RaceStatusNode** list, RaceGate* firstGate, float frameTime, int lapLimit,
                           int unlimited)
 {

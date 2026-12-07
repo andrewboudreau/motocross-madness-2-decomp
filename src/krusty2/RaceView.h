@@ -1,3 +1,7 @@
+// RaceView.h
+//
+// The race's queued text lines and the overlay that shows them
+// (TrackOverlay.cpp), and the per-racer race status node (RaceStatus.cpp).
 #ifndef RACE_VIEW_H
 #define RACE_VIEW_H
 
@@ -7,9 +11,8 @@
 #include "Track.h"
 #include "VCRfile.h"
 
-// A queued text line (0x8c bytes, TrackOverlay.cpp). Callers build one on
-// the stack (constructor 0x0051b200, no destructor) and hand it to
-// TextQueueOverlay, which keeps heap copies (copy constructor 0x0051b250).
+// A queued text line. Callers build one on the stack (it has no
+// destructor) and hand it to TextQueueOverlay, which keeps heap copies.
 class TextQueueMessage {
 public:
     TextQueueMessage(const char* text, float duration);
@@ -21,14 +24,12 @@ public:
     TextQueueMessage* next;                     // next queued line
 };
 
-// RTTI: TextQueueOverlay : GameObject (vtable 0x00558760), 0x58 bytes
-// (TrackOverlay.cpp): draws the head of a queue of TextQueueMessage lines with
-// GDI, then drops it after its duration. EventManager 0x0045d270 calls its
-// slot 5. Member names are provisional.
+// Draws the head of a queue of TextQueueMessage lines with GDI, then drops
+// it after its duration. EventManager::EnableRaceObjects enables it.
 class TextQueueOverlay : public GameObject {
 public:
     explicit TextQueueOverlay(int flags);
-    virtual ~TextQueueOverlay();              // 0x0051b300 (deleting wrapper 0x0051b2e0)
+    virtual ~TextQueueOverlay();
     virtual int Tick(float frameTime);
     virtual int RenderPost3D();
 
@@ -40,7 +41,7 @@ public:
     void DropHeadMessage();             // drops the head
 
     void* textFont;                           // font (DeleteObject)
-    OverlayRect textRect;              // text rectangle (+0x40 less one)
+    OverlayRect textRect;              // text rectangle: shadowRect moved up and left by one
     OverlayRect shadowRect;            // shadow rectangle
     TextQueueMessage* queueHead;                // queue head
     unsigned int textColor;                   // text colour, 0xff00
@@ -55,24 +56,25 @@ class D3DIMSoultreeCharacter;
 class Wrecker;
 class SoultreeObject;
 
-// Race status node (RaceStatus.cpp, DebugCalloc'd): one per
-// racer, chained through +0x50; the racer points back at it from +0x744.
-// +0x1c/+0x28 are the racer's previous and current (leading) positions and
-// +0x34 the next gate (a view's +0xc8 list, BikeRace.h) they are tested
-// against; +0x38/+0x44 are track positions.
+// A race status node (RaceStatus.cpp): one per racer, chained through
+// `next`; the racer points back at it from its statusNode.
+// previousPosition and currentPosition are the racer's previous and current
+// (leading) positions and nextGate the next gate (from the view's gateList,
+// BikeRace.h) they are tested against; placedPos and progressPos are track
+// positions.
 struct RaceStatusNode {
     int creationOrder;                        // 1-based order of creation
     KrustyBike* racer;                 // racer
-    float goalDistance;                       // progressPos to the finish probe (track races) or to the next gate's centre (gate races), 0x004e6a50
+    float goalDistance;                       // progressPos to the finish probe (track races) or to the next gate's centre (gate races, UpdateGateRace)
     float gateDistance;                       // distance to the next gate (sort key)
-    float progressStep;                       // progressPos..placedPos distance this frame (0x004e6a50)
+    float progressStep;                       // progressPos..placedPos distance this frame (UpdateLapRace)
     float progressTotal;                      // sum of accepted progress steps (gate races: of gate approach)
-    int lapOffset;                            // added to the lap count when ordering (0x004e5f40): -1 when the placedPos..progressPos distance passes the probe gate
+    int lapOffset;                            // added to the lap count when ordering (OrderByLapDistance): -1 when the placedPos..progressPos distance passes the probe gate
     Vector3 previousPosition;                 // previous position
     Vector3 currentPosition;                  // current position
     RaceGate* nextGate;                       // next gate
     TrackPos placedPos;                       // Track::PlaceNear's (or ClosestPointOnTrack's) placement of previousPosition
-    TrackPos progressPos;                     // PlaceNear's search start; advances only forward to placedPos (0x004e6a50)
+    TrackPos progressPos;                     // PlaceNear's search start; advances only forward to placedPos (UpdateLapRace)
     RaceStatusNode* next;              // next
 };
 
