@@ -16,6 +16,7 @@
 #include "TrackGame.h"
 #include "InputModifier.h"
 #include "DIKeyCodes.h"
+#include "SdkCompat.h"
 
 // USER32, KERNEL32, OLE32 and WINMM imports.
 extern "C" __declspec(dllimport) long __stdcall CoInitialize(void* reserved);
@@ -64,20 +65,6 @@ extern "C" __declspec(dllimport) long __stdcall RegSetValueExA(void* key, const 
                                                               unsigned long type,
                                                               const unsigned char* data,
                                                               unsigned long size);
-
-// The SDK's values (winreg.h, winnt.h, winuser.h); this unit declares its
-// imports itself.
-#define HKEY_LOCAL_MACHINE ((void*)0x80000002)
-#define KEY_READ 0x20019
-#define KEY_ALL_ACCESS 0xf003f
-#define REG_SZ 1
-#define REG_BINARY 3
-#define REG_DWORD 4
-#define MB_OKCANCEL 0x00000001L
-#define MB_ICONASTERISK 0x00000040L
-#define MB_SYSTEMMODAL 0x00001000L
-#define IDCANCEL 2
-#define VER_PLATFORM_WIN32_NT 2
 
 // IMM32, called through the linker's import thunks.
 extern "C" void* __stdcall ImmCreateContext();
