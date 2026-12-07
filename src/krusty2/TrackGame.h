@@ -77,8 +77,8 @@ struct TrackGameViewOwner : public GameObject {
 // own helper.
 
 // The garage curve chosen for each bike class, in the order of
-// g_BikeClassEngineSizes (125, 250, 400, 500 and 600 cc); BikeClassOf(cc)
-// gives the index.
+// g_BikeClassEngineSizes (125, 250, 400, 500 and 600 cc); BikeClassOf
+// gives an engine size's index.
 struct GarageCurveChoice {
     void ClearCurveChoices()
     {
@@ -416,7 +416,7 @@ struct ZoneRaceRecord {
 // The race status ReportRaceToZone sends with SubmitScores.
 struct ZoneRaceStatus {
     unsigned char eventType;                  // event type index plus one
-    unsigned char trackEntry;                 // the track's 1-based entry (ConvertLobbyNumbering(2)), 0 when not found
+    unsigned char trackEntry;                 // the track's 1-based entry (ConvertLobbyNumbering, direction 2), 0 when not found
     unsigned char laps;                       // laps
     unsigned char pad_0x03;                  // never written
     int longestRunningTime;                   // the longest total running time
@@ -442,7 +442,7 @@ public:
     char trackName[0x40];                     // track name copied when eventTypeLocation is set
     int bikeManufacturer;                     // the lobby's bike model; "BikeManufacturer"
     int bikeType;                             // "BikeType"
-    int bikeIndex;                            // tested after ConvertLobbyNumbering(1)
+    int bikeIndex;                            // the game's bike index (ConvertLobbyNumbering); -1 when the lobby's bike maps to none
     ZoneRaceStatus raceStatus;         // sent through SubmitScores by ReportRaceToZone
 };
 

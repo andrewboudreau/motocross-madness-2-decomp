@@ -78,7 +78,7 @@ public:
     int field_0x180;
     Vec3 field_0x184;
     Matrix4 inertia;                  // body-frame inertia tensor (I w in the step)
-    Matrix4 invInertia;               // MatrixInverse(inertia) (SetInertia)
+    Matrix4 invInertia;               // the inverse of inertia (SetInertia)
     Vec3 force;                       // world-frame force accumulator
     Vec3 torque;                      // body-frame torque accumulator
     Vec3 centerOfMass;                // node-local; torque arm r = p - centerOfMass
@@ -112,7 +112,7 @@ public:
 
     Vec3 dPosition[2];                // d(position)/dt = velocity
     Vec3 dVelocity[2];                // d(velocity)/dt = force * invMass
-    Quat dOrientation[2];             // QuatDerivative(orientation, angularVelocity)
+    Quat dOrientation[2];             // QuatDerivative of orientation and angularVelocity
     Vec3 dAngularVelocity[2];         // invInertia * (torque - w x (I w))
     int stepDisabled;                  // nonzero: Tick skips the step
 };

@@ -233,7 +233,7 @@ public:
     TerrainSurfaceDesc surfaceDesc;  // Load: copy of *desc; its manager/registry create surfaces, its address goes to LoadSurface
     float invGridCellSize;                                          // ctor 1.0f
     int hasLightManager;  // Load: 1 when the lightManager argument is set; Griddraw copies bit 0 to the node flag gating lighting
-    int fileStartOffset;  // Load: stream Tell() before the "TRN" tag; Griddraw seeks to it plus child table offsets
+    int fileStartOffset;  // Load: the stream position before the "TRN" tag; Griddraw seeks to it plus child table offsets
     TerrainSurfaceBase* detailTexture;  // the detail texture (textureName, by default testnoise.tga)
     int lightManager;  // Griddraw lights the vertices through it
     TerrainMatrix transform;                                  // the terrain's world matrix

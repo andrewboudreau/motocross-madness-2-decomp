@@ -10,7 +10,7 @@ enum KrustyMenuId {
     kMenuMain = 100,              // MainDlg
     kMenuSinglePlayer = 101,      // SinglePlayerDlg
     kMenuOptions = 102,           // OptionsDlg
-    kMenuLoading = 104,           // LoadingDlg(1)
+    kMenuLoading = 104,           // LoadingDlg, with flags 1
     kMenuSerialPopup = 0xd8,      // SerialPopupDlg
     kMenuTCPAddress = 0xd9,       // TCPAddressDlg
     kMenuWaitOrCall = 0xfc,       // WaitOrCallDlg

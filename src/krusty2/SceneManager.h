@@ -186,7 +186,7 @@ public:
     CollisionCharacter* FindEntryByFileName(const char* path, int* index);
     void EnableAutomaticSequence(int index);  // sets entry `index`'s automaticSequence
     void SetDetailLevel(int level);           // applies a level of detail to every model
-    void RestartAllEntries(float time);       // RestartEntry(i, time, 1, 0) for every entry
+    void RestartAllEntries(float time);       // restarts every entry at `time`, stopped or not, from its sequence's first motion
     int RestartEntry(int index, float time, int force, int motion);
     // These three read "x,y,z", "r,g,b" and a Y/T/1 flag list from `block`
     // (by default the scene file, parameters).
