@@ -4,31 +4,12 @@
   },
   "objects": {
     "src/reconstructed/FollowRacer.cpp": {
-      "sections": 9,
-      "relocations": 22,
-      "sha256": "40c900a41118c5ced58297a0edd8d7a7cd28662276851a8c617e7426a2a274af"
-    },
-    "samples/race/FollowRacerNearMisses.cpp": {
       "sections": 11,
       "relocations": 32,
-      "sha256": "2e326b376c02989a86c32cc30e489ba905e82f63c2fa7bd368c5266e4ba2b7d2"
-    },
-    "samples/race/FollowedRacerPicker.cpp": {
-      "sections": 4,
-      "relocations": 10,
-      "sha256": "11683e4a7902160537eb622c446e51728a1fca1ff65fed791949df4d08da9259"
+      "sha256": "c45a8d3f3f9eca72bb764379b0d65e78343d440dcc165b25d387d6b25e99464b"
     }
   },
   "partials": [
-    {
-      "symbol": "?PickFollowedRacer@TrackGameViewOwner@@QAEXXZ",
-      "va": 4889888,
-      "retail_size": 340,
-      "size": 342,
-      "score": 67,
-      "raw_sha256": "611f2e5870390a8cb83be11a1407b24d7fd3ebf097dc17690107e2c0964d51a3",
-      "resolved_sha256": "458488750e4bac7e802c4cfedbd485c6a2abb98a503c88e044ab31a9f57a78fc"
-    },
     {
       "symbol": "?SetFollowedRacer@TrackGameViewOwner@@QAEXPAVKrustyBike@@0H@Z",
       "va": 4890240,

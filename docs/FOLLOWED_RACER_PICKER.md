@@ -1,10 +1,11 @@
 # Followed-racer selection
 
 `TrackGameViewOwner::PickFollowedRacer` selects the host's followed racer and
-sends the selection to the network and optional replay recorder. Its complete
-candidate is in [FollowedRacerPicker.cpp](../samples/race/FollowedRacerPicker.cpp),
-included at the original position by `FollowRacerNearMisses.cpp`. Original TU
-ownership and the semantic class/method names remain provisional.
+sends the selection to the network and optional replay recorder. It is strict
+exact and lives in its unit,
+[FollowRacer.cpp](../src/reconstructed/FollowRacer.cpp), between `0x004a9d10`
+and `0x004a9e80` as in retail. Original TU ownership and the semantic
+class/method names remain provisional.
 
 ## Retail extent and callers
 
@@ -87,9 +88,9 @@ the correction script verifies the current source against the original baseline.
 
 ## Functional build review
 
-The standalone is admitted as `reviewed-nonexact` in `config/game_build.json`;
-that entry predates the exact match and goes away when the picker moves into
-its unit. Before the game linked, the isolated authentic source link in
+Until it matched, the picker was a standalone sample admitted as
+`reviewed-nonexact` in `config/game_build.json`; it now builds in its unit, and
+the entry is gone. Before the game linked, the isolated authentic source link in
 `build-w50v7g1v` compiled 217/217 translation units and reduced unresolved
 names from 373 to 372: the picker name disappeared with no new missing symbol.
 All 216 previously included production objects preserved their bytes and

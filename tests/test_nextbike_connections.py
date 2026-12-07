@@ -27,15 +27,11 @@ SOURCES = (
 )
 # Complete resolved candidate hashes captured before connecting the calls.
 # These preserve partial functions; they do not assert retail byte identity.
-# Picker exception: the saved-view correction is independently demonstrated by
-# the native rand-boundary mutation test. Old 346B/69-position hash was
-# a9d4a6f4f3770e957a5efa00ca26dcaffe88bbd5dd8cf8011f1f50d942f0f303, the
-# corrected 342B/67-position one 458488750e4bac7e802c4cfedbd485c6a2abb98a503c88e044ab31a9f57a78fc;
-# the picker is now exact, so its row holds retail's own bytes.
-# See docs/FOLLOWED_RACER_PICKER.md; all other rows retain their prior hashes.
+# The picker (0x004a9d20) left this list when it matched and moved into
+# FollowRacer.cpp; its calibration case now checks it strictly
+# (docs/FOLLOWED_RACER_PICKER.md). All other rows retain their prior hashes.
 PARTIAL = [
-    ('samples/race/FollowRacerNearMisses.cpp', '?PickFollowedRacer@TrackGameViewOwner@@QAEXXZ', 4889888, 340, 340, 340, '5c70a9181f293a0ff004748827a8f0a7adc07755374b4ec3e812573fadb3efe2'),
-    ('samples/race/FollowRacerNearMisses.cpp', '?SetFollowedRacer@TrackGameViewOwner@@QAEXPAVKrustyBike@@0H@Z', 4890240, 272, 272, 259, '6f7a0fdf97b1e244baeb6a3f3af7cf634acda08a0ea738fd1e3de094ccc7032d'),
+    ('src/reconstructed/FollowRacer.cpp', '?SetFollowedRacer@TrackGameViewOwner@@QAEXPAVKrustyBike@@0H@Z', 4890240, 272, 272, 259, '6f7a0fdf97b1e244baeb6a3f3af7cf634acda08a0ea738fd1e3de094ccc7032d'),
     ('src/krusty2/vehicle/KrustyBike.cpp', 'IsSpeedGainBelowLimit@KrustyBike', 4790688, 229, 230, 151, '3124025ed125d088a9cf9d706154f76eb28d5e8661543863782a91d540c2e19f'),
     ('src/krusty2/vehicle/KrustyBike.cpp', 'FindPlacement@KrustyBike', 4791568, 1296, 1296, 548, '177e575d9440c2edf215c83c48a6b94d43a5e3dbb3b1280061429e44149630a4'),
     ('src/krusty2/vehicle/KrustyBike.cpp', 'SendStateDelta@KrustyBike', 4795088, 2315, 2312, 192, '1941ddbc72fdfd7b01b5ad4ea65fcace024e8e828a4019450c91e9f4d1fb6a95'),
@@ -91,7 +87,7 @@ class NextBikeConnectionsTests(unittest.TestCase):
                 layout = output / (name + '_layout.cpp')
                 layout.write_text(f'#include "{header}"\n#include <stddef.h>\ntypedef char Layout[({assertions}) ? 1 : -1];\n')
                 layouts.append(str(layout))
-            sources = (*SOURCES, *dict.fromkeys(row[0] for row in PARTIAL),
+            sources = tuple(dict.fromkeys((*SOURCES, *(row[0] for row in PARTIAL)))) + (
                        'tests/fixtures/nextbike_iterator.cpp', str(extracted), *layouts)
             objects = {}
             paths = {}
@@ -131,8 +127,9 @@ class NextBikeConnectionsTests(unittest.TestCase):
                 self.assertFalse(retired & imports, source)
                 self.assertIn(SYMBOL, {obj.symbol_by_index[r.symbol_index].name
                                       for r in obj.relocations if r.type == 0x14})
+            partial = {row[1] for row in PARTIAL}
             cases = [(c['source'], c['symbol'], int(c['target_va'], 0), c['target_size'], ROOT / c['bindings'])
-                     for c in CASES if c['source'] in SOURCES]
+                     for c in CASES if c['source'] in SOURCES and c['symbol'] not in partial]
             for manifest in (ROOT / 'src/krusty2').rglob('targets.json'):
                 for target in json.loads(manifest.read_text()):
                     if 'source' not in target or target.get('expect') == 'partial':

@@ -1,9 +1,8 @@
 # FollowRacer (followed-racer and tag ball helpers)
 
-Canonical reconstruction: `src/reconstructed/FollowRacer.*` (3 exact, and
-the switch `0x004a9e80` as a near miss). The picker `0x004a9d20` is exact
-and still in `samples/race/FollowRacerNearMisses.*` until it moves into the
-unit. The unit has no RTTI, vtable or
+Canonical reconstruction: `src/reconstructed/FollowRacer.*`: all five
+functions in retail order, four exact and the switch `0x004a9e80` a near
+miss. The unit has no RTTI, vtable or
 `__FILE__` literal; the file name and every function name are ours (tier 3).
 
 ## Extent
@@ -16,8 +15,8 @@ functions, all `thiscall`:
 | --- | --- | --- | --- |
 | `0x004a9aa0` | 617 | tag ball (TrackGameViewOwner+0xdc) | exact |
 | `0x004a9d10` | 13 | tag ball | exact |
-| `0x004a9d20` | 340 | TrackGameViewOwner | exact (samples/race) |
-| `0x004a9e80` | 272 | TrackGameViewOwner | near miss, 95% (FollowRacer.cpp) |
+| `0x004a9d20` | 340 | TrackGameViewOwner | exact |
+| `0x004a9e80` | 272 | TrackGameViewOwner | near miss, 259/272 |
 | `0x004a9f90` | 113 | TrackGameViewOwner | exact |
 
 Callers (confirmed xrefs): BikeRace.cpp `0x00422dec` applies replay deltas
@@ -64,25 +63,48 @@ provisional (proximity only).
   accumulation reads it back from the part.
 - `0x004a9f90` is a `for` loop whose increment is the iterator call, with a
   `continue` for the new racer itself.
-- `0x004a9d20` (exact, 340/340, in
-  [FollowedRacerPicker.cpp](../samples/race/FollowedRacerPicker.cpp)):
-  `tries` is declared at the top of the random-pick branch, ahead of
+- `0x004a9d20` (exact, 340/340): `tries` is declared at the top of the random-pick branch, ahead of
   `rand()`. Declared at the top of the function with the other counters, VC6
   coalesces `last` with the zero register instead of `tries` (67/342, with
   `mov ecx, [eax + 0x4a0]; test ecx, ecx` in the count loop); initialised
   after the index computation it scores 147. The 0x87 record stores its id
-  before its request byte (329/340 the other way round). It uses the
+  before its request byte (329/340 the other way round). The random index
+  is `(int)((rand() * (1.0f / 32768.0f)) * count)`: with the parentheses VC6
+  applies the 1/32768 scale first, as retail does at `0x004a9db2`; without
+  them it multiplies by the count first (330/340). The sample spelled this as
+  a macro whose expansion carried the parentheses. It uses the
   canonical iterator and keeps the race view across `rand()`, as retail
   does ([the picker review](FOLLOWED_RACER_PICKER.md)).
 
 ## Near misses
 
-- `0x004a9e80` (272 B, 95%, in FollowRacer.cpp): one scheduling difference. Retail pushes the
+- `0x004a9e80` (259/272): one scheduling difference. Retail pushes the
   three arguments of the first slot-50 call before the `fstp` into +0x760;
-  VC6 here stores after the first push. The if/else, max-helper,
-  local-result, int-zero, double-literal and statement-order forms move the
-  compare or the stores instead. The best-of compare is the EventManager.cpp
-  idiom (two locals compared, the fields in the ternary arms).
+  VC6 here stores after the first push. The best-of compare is the
+  EventManager.cpp idiom (two locals compared, the fields in the ternary
+  arms). Forms tried, all leaving the `fstp` after the first push or moving
+  the compare or the stores instead:
+  - if/else, max-helper, local-result, int-zero, double-literal and
+    statement-order forms; const-reference and by-value inline max helpers;
+    the ternary on the locals, on const-reference aliases of the fields, or
+    on the fields read directly; a `keep` local for the selected value;
+    block-scoping the two locals; the /G6 and /ML profiles.
+  - An inline StartRole wrapper, a slots pointer local, a by-pointer BankRun
+    helper, a reference alias of the racer, the zero store folded into an
+    argument or as an int store, and bool/char/short/pointer/float types for
+    the slot 50 arguments.
+  - Not a count effect: 64 extra file-scope typedefs, and 0..39 extra
+    statements (diagnostic only) at the top, before the best-run locals,
+    after the announcement or as dead locals. Statements between the call and
+    the ball test, or removing the zero store, the ball test or the tail, move
+    `previous` to another register.
+  - 2026-12-07: 1..11 dead stores in the join block (before or after the zero
+    store) put the `fstp` first and every push after it, the wrong direction;
+    216 spellings (the total as `+=` or either sum order, both local orders,
+    four compare/arm spellings, zero as 0.0f/0/0.0, duration as 5.0f/5/5.0)
+    stay at 259 or lower.
+  - Moving the picker into the unit (2026-12-07) left it at 259 with the same
+    resolved digest.
 
 ## Reproduction
 
@@ -90,8 +112,7 @@ provisional (proximity only).
 PYTHONPATH=. python tools/run_calibration.py --exe work/game/mcm2.exe --compiler vc6 --vc6-root "$VC6_ROOT"
 ```
 
-The five cases are the `FollowRacer.cpp` and `FollowRacerNearMisses.cpp`
-entries. Shared headers touched for this unit: `RaceView.h`
+The five cases are the `FollowRacer.cpp` entries. Shared headers touched for this unit: `RaceView.h`
 (`SendFollowedRacer`/`IgnoreCollisionsWith`, `EventKbScoreBoardView` (since
 retired for `BonusObjectManager`), race
 view +0xbc), `TrackGame.h` (ball fields +0x10a/+0x708, the method

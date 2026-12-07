@@ -40,12 +40,12 @@ and has all of these:
 
 | Measure | Value |
 |---|---|
-| Game build | 224/224 TUs compile and link (190 reconstructed, 31 krusty2, 2 bring-up, 1 sample) |
-| Linked census, bodies of 32 bytes or more | 2669/2838 strict exact; 855,211 of 1,184,520 bytes (72.2%); 169 nonexact, 16 of them masked-exact |
-| Linked census, all sizes | 3352/3520 strict exact; 868,425 of 1,196,565 bytes (72.6%) |
-| Calibration | 3053/3055 pairs, 3106 cases (FollowRacer pair only) |
+| Game build | 223/223 TUs compile and link (190 reconstructed, 31 krusty2, 2 bring-up; no sample) |
+| Linked census, bodies of 32 bytes or more | 2671/2838 strict exact; 859,798 of 1,184,568 bytes (72.6%); 167 nonexact, 16 of them masked-exact |
+| Linked census, all sizes | 3354/3521 strict exact (72.9% of bytes) |
+| Calibration | 3055/3056 pairs, 3107 cases (SetFollowedRacer only) |
 | Physics `--strict` | 1095/1154 |
-| `audit_bindings` | 228 files, 14434 bindings, 0 findings |
+| `audit_bindings` | 226 files, 14444 bindings, 0 findings |
 | Vtable audit | 7315/7317 slots ok, 2 informational |
 | Whole-image coverage | every byte of 0x401000..0x533040 attributed but 0x463a30 (now registered); no game code from retail bytes; nothing stubbed |
 | Live runs | last source-build run 2026-11-05; 529 commits to `src/` since |
@@ -135,8 +135,9 @@ accepts the demo EULA.
   hand asm where the bytes show it, match, and move them out of `src/bringup`.
   Delete the unused `X87FloatToInt.h`. AutoRaceTick moves out of the game
   sources, into a test-only unit or the shim.
-- FollowRacer pair: match or accept PickFollowedRacer (init-order sweep), then
-  move both into their unit; empty `candidate_sources`.
+- FollowRacer pair: done 2026-12-07. PickFollowedRacer matched and moved into
+  FollowRacer.cpp with SetFollowedRacer; `candidate_sources` is empty and no
+  sample is linked.
 - The four reader-less `kVec3` initializer sets (32 functions, 1,040 B):
   attribute them from initializer-table and `.bss` order.
 - Static initializers: 398 entries against retail's 351. Most come from
@@ -216,21 +217,24 @@ objproof, rekey bindings, aliases and fixtures, then build, census, vtable audit
 
 ### W7. Matching (L, runs alongside)
 
-170 nonexact rows (the 168 linked bodies plus 0x461d60 and 0x507610): 48
+170 nonexact rows on 2026-12-07 (the 168 linked bodies then, plus 0x461d60 and 0x507610): 48
 closable with a known lever, 96 register or scheduling only, 21 needing a
 re-read of the bytes, 5 unmeasured. The order:
 
-1. PickFollowedRacer 0x4a9d20 (the calibration pair).
-2. CreatePodiumScene 0x45d480 (named-squares spill lever).
-3. ProCircuit dialogs 0x4d8fc0 and 0x4d9860 (read the event kind first).
-4. KrustyBikeCamera::Tick 0x497e20 and FollowCamera::Tick 0x465c20 (block-scoped
-   locals, as in ProcessCameraInput).
-5. The reload and guard-local levers on IsSpeedGainBelowLimit, the race-info
+1. Done 2026-12-07: PickFollowedRacer 0x4a9d20 (the retry counter in the
+   random-pick branch) and CreatePodiumScene 0x45d480 (x*x held in a double)
+   are exact.
+2. Probed 2026-12-07 without a match: SetFollowedRacer 0x4a9e80 (216
+   spellings), the ProCircuit dialogs 0x4d8fc0 and 0x4d9860 (25 kind/fee
+   forms; retail keeps the TrackGame temporary in eax across the kind load)
+   and the camera ticks 0x497e20 and 0x465c20. The forms are in FOLLOWRACER.md,
+   the ProCircuit unit doc and the camera docs; each needs a new idea.
+3. The reload and guard-local levers on IsSpeedGainBelowLimit, the race-info
    dialogs, DrawTrackOutline and LoadEventObjects.
-6. CopyMipLevels and SendStateDelta (which arm holds the merged tail).
-7. ProjectPoints, SimulateAIFrame, the ContainsPoint pair, SegmentSegmentDistance
+4. CopyMipLevels and SendStateDelta (which arm holds the merged tail).
+5. ProjectPoints, SimulateAIFrame, the ContainsPoint pair, SegmentSegmentDistance
    and WriteTga.
-8. The large structural rows (SimulateLookAhead, DrawCurrentLod,
+6. The large structural rows (SimulateLookAhead, DrawCurrentLod,
    IntersectSegment, the motion blends, ParticleManager::Render3D,
    WalkVisibilityQuadrants) after the tools below exist.
 

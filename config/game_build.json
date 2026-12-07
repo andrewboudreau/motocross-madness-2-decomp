@@ -93,14 +93,7 @@
       "reason": "UIDialog::Tick 0x0046ef00 (strict exact) belongs to GameUi.cpp; GameUi.cpp includes the body, which also stays a standalone calibration case and native-test provider (docs/GAMEUI.md)."
     }
   ],
-  "candidate_sources": [
-    {
-      "path": "samples/race/FollowedRacerPicker.cpp",
-      "status": "reviewed-nonexact",
-      "reason": "Complete host racer selection passes 4270 native selection, iterator, packet, callback, floating-point and fault scenarios with the real strict iterator and VC6 conversion. An evidenced cached-view correction changes the old 346-byte/69-position partial to 342 bytes/67 positions against 340 retail bytes. Only five packet bytes are initialized by retail; the test preserves that boundary. Random values, network send and replay queue are scripted; live networking, replay files and racing remain untested.",
-      "evidence": "docs/FOLLOWED_RACER_PICKER.md#functional-build-review"
-    }
-  ],
+  "candidate_sources": [],
   "bringup_flags": [],
   "includes": [
     "src/krusty2",

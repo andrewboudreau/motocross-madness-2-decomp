@@ -5,8 +5,9 @@
 // TrackGameViewOwner+0xdc (BikeRace.cpp 0x00422dec applies replay deltas
 // through 0x004a9aa0; 0x00420a91 hands it the recorder) and the owner itself
 // (DlgProcs.cpp 0x0042062a/0x004527ef pick the followed racer; KrustyBike.cpp
-// 0x0048db13/0x00497986 switch it). The picker 0x004a9d20 is a near miss in
-// samples/race/FollowRacerNearMisses.cpp; the switch 0x004a9e80 is here.
+// 0x0048db13/0x00497986 switch it).
+
+#include <stdlib.h>
 
 #include "BikeRace.h"
 #include "TrackGame.h"
@@ -55,6 +56,58 @@ void TagBall::SetRecorder(KrustyVCR* vcr)
     recorder = vcr;
 }
 
+// 0x004a9d20: the host picks the racer to follow: the only one still racing
+// (+0x4a0 clear), or a random still-racing one, or its own racer when none
+// is; then tells the players (message 0x87) and the replay recorder.
+// `tries` is declared in the random-pick branch, ahead of rand(): with it at
+// the top VC6 coalesces `last` instead of `tries` with the zero register
+// (67/342); after the index computation it scores 147. The record's id is
+// stored before its request byte (329 the other way round). Both are
+// inferred from the bytes (docs/FOLLOWRACER.md).
+void TrackGameViewOwner::PickFollowedRacer()
+{
+    if (!g_TrackGame->network || !g_TrackGame->network->isHost)
+        return;
+    int racing = 0;
+    int iterator = 0;
+    KrustyBike* last = 0;
+    KrustyBike* racer = raceView->NextBike(&iterator);
+    while (racer) {
+        if (racer->outOfRace == 0) {
+            last = racer;
+            racing++;
+        }
+        racer = raceView->NextBike(&iterator);
+    }
+    if (racing == 0) {
+        followedRacer = raceView->localRacer;
+    } else if (racing == 1) {
+        followedRacer = last;
+    } else {
+        int tries = 0;
+        // Retail keeps this view across rand(), then reads its slot array.
+        BikeRace* selectionView = raceView;
+        int count = selectionView->racerCount;
+        // Parenthesised, the 1/32768 scale is applied before the count, as in
+        // retail (0x004a9db2); without the parentheses VC6 multiplies by the
+        // count first (330/340). Inferred from the bytes.
+        int index = (int)((rand() * (1.0f / 32768.0f)) * count);
+        while (selectionView->racerSlots[index]->outOfRace == 1 && tries < count) {
+            index++;
+            if (index >= count)
+                index = 0;
+            tries++;
+        }
+        followedRacer = selectionView->racerSlots[index];
+    }
+    VcrFollowRecord follow;
+    follow.followedRacerId = followedRacer->netId;
+    follow.request = 0;
+    g_TrackGame->network->Send(0x87, &follow, sizeof(follow), g_TrackGame->network->localPlayer, 0);
+    if (raceView->replayVcr && g_TrackGame->mode.saveReplay && !g_TrackGame->playingReplay)
+        raceView->replayVcr->QueueRecord(0x87, followedRacer->netId, &follow, 1);
+}
+
 // 0x004a9e80: switches the followed racer from `previous` to `racer`. The
 // previous racer banks its run (tagRun into totalTagRun, the best into
 // bestTagRun), both racers get their spawn protection for five seconds and
@@ -62,7 +115,7 @@ void TagBall::SetRecorder(KrustyVCR* vcr)
 // Status: near miss (259/272, 77/78 instructions). After the best-run ternary
 // retail pushes the three arguments of the virtual call before the `fstp`
 // into +0x760; VC6 here stores after the first push. The forms tried are
-// listed in samples/race/FollowRacerNearMisses.cpp.
+// listed in docs/FOLLOWRACER.md.
 void TrackGameViewOwner::SetFollowedRacer(KrustyBike* racer, KrustyBike* previous, int tell)
 {
     if (previous) {

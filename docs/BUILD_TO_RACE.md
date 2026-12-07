@@ -24,12 +24,12 @@ python tools/emu_diff.py <case> -n 30               # one case at a time
 
 | Claim | Tier | Evidence |
 |---|---|---|
-| The build compiles 224/224 units and links with no unresolved externals (2026-12-07). | C | 190 units in `src/reconstructed`, 31 in `src/krusty2`, 2 bring-up, 1 sample; build `build-scxy4ya3` ([ROADMAP.md](ROADMAP.md)). The audit build `build-dms49u5e` had 380 units. |
+| The build compiles 223/223 units and links with no unresolved externals (2026-12-07). | C | 190 units in `src/reconstructed`, 31 in `src/krusty2`, 2 bring-up, no sample; build `build-7d5uyf0w` ([ROADMAP.md](ROADMAP.md)). The audit build `build-dms49u5e` had 380 units. |
 | Every retail function has a linked body. | S | 2,698 bound functions scored; vtable audit 7,315 slots ok, no missing override, purecall or stub; the 7 non-vtable call targets my scan could not bind are present in source. |
 | No linked body calls a function retail does not call. | C | `linked_accuracy.py`: 0. |
-| 2669 of 2837 bound functions of 32 bytes or more are strict exact in the linked exe: 855,211 of 1,183,351 bytes (72.3%), 2026-12-07. | C | `linked_accuracy.py --strict`; 168 bodies differ. At the audit, 803,572 of 1,129,714 scored bytes were masked-identical and 189 bodies (326,142 B) were not. |
+| 2671 of 2838 bound functions of 32 bytes or more are strict exact in the linked exe: 859,798 of 1,184,568 bytes (72.6%), 2026-12-07. | C | `linked_accuracy.py --strict`; 167 bodies differ. At the audit, 803,572 of 1,129,714 scored bytes were masked-identical and 189 bodies (326,142 B) were not. |
 | Initialised game data, strings, reals and GUIDs equal retail where a symbol is bound. | C | `linked_data_accuracy.py`: 0 different. 479 nonzero retail runs (7,686 B, 198 code-referenced) are covered by no bound symbol. |
-| Bindings are consistent. | C | `audit_bindings.py` on 2026-12-07: 228 files, 14,434 bindings, 0 findings. At the audit: 19,383 bindings, 0 findings; 0 link aliases bound to a different VA. |
+| Bindings are consistent. | C | `audit_bindings.py` on 2026-12-07: 226 files, 14,444 bindings, 0 findings. At the audit: 19,383 bindings, 0 findings; 0 link aliases bound to a different VA. |
 | Imports equal retail (244 functions, 15 DLLs), names and hints included. | C | Build `build-qz1cs5ms` against `work/game/mcm2.exe` with `pefile`. `blade.dll` and `DINPUT.dll` are imported by undecorated name with retail's hints (2, 3 and 1): `build_game.py` turns VC6 LIB's ordinal entries from `config/game-imports/*.def` into SDK-style imports by name. |
 | The exe has no `.rsrc` section. | C | Retail carries 4 icons, a group icon and a version block (8,768 B). No dialogs or strings live in the retail exe. |
 | A source build booted to title, loaded a track, rendered a race and returned to the menu. | C | Run of 2026-11-05 20:55 in `work/run/srcbuild` (exe `090daf45...`), `MCM2_AUTORACE`: the Donner Pass stunt quarry (`Quarry01`) at 640x480x16 on the HAL device under the runtime shim; 24 frames, clean `ExitProcess` after 4 minutes. |

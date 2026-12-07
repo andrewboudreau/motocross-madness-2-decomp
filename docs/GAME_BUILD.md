@@ -54,16 +54,16 @@ addresses and never forces unresolved references into an executable.
 Measured on 2026-12-07 at `848543b1` (build `build-scxy4ya3`; the gates and
 how to reproduce them are in [HANDOFF.md](HANDOFF.md)):
 
-- All 224 translation units compile and link: 190 in `src/reconstructed`, 31
-  in `src/krusty2`, 2 bring-up units in `src/bringup` and one reviewed-nonexact
-  candidate, `samples/race/FollowedRacerPicker.cpp`. Two more sources compile
-  inside the units that include them (`included_sources`).
-- The linked census (`tools/linked_accuracy.py --strict`) finds 2669 of 2837
-  bound functions of 32 bytes or more strict exact: 855,211 of 1,183,351 bytes
-  (72.3%). 168 bodies differ.
+- All 223 translation units compile and link: 190 in `src/reconstructed`, 31
+  in `src/krusty2` and 2 bring-up units in `src/bringup`; no sample is linked.
+  Two more sources compile inside the units that include them
+  (`included_sources`).
+- The linked census (`tools/linked_accuracy.py --strict`) finds 2671 of 2838
+  bound functions of 32 bytes or more strict exact: 859,798 of 1,184,568 bytes
+  (72.6%). 167 bodies differ.
 - Still open ([ROADMAP.md](ROADMAP.md) W3): the shadow edge set-up and fill
   stand-ins (0x461d60, 0x461e60) and the auto-race test hook in `src/bringup`,
-  the FollowRacer candidate, 76 link aliases, 398 static initializers
+  76 link aliases, 398 static initializers
   (`.CRT$XCU` entries) against retail's 351, and no `.rsrc` section.
 - A source build last ran live on 2026-11-05
   ([Source-built run status](#source-built-run-status)). The current build has
@@ -493,7 +493,7 @@ masked scores from `linked_accuracy.py`, before and after.
   not set `changed`.
 - **SetFollowedRacer.** The race view at +0x34 is reread at every use, as retail
   does, and the best run is compared through locals. Only the known
-  `fstp` scheduling difference is left. The body is in src/reconstructed/FollowRacer.cpp; the forms tried are listed in samples/race/FollowRacerNearMisses.cpp.
+  `fstp` scheduling difference is left. The body is in src/reconstructed/FollowRacer.cpp; the forms tried are listed in docs/FOLLOWRACER.md.
 - **Convert555To8Fast.** No behaviour difference was found. The source reads
   two pixels per dword, as retail does. ReadBits and TransformPoints, audited
   here at 0.505 and 0.336, are now strict exact as inline assembly
@@ -1933,7 +1933,7 @@ buffer under an incomplete 3D scene. It is not the dialog close.
 
 ## Source-built run status
 
-All 224 translation units link (2026-12-07). A source build last ran live on
+All 223 translation units link (2026-12-07). A source build last ran live on
 2026-11-05: boot, menus, a race on the Donner Pass stunt quarry (`Quarry01`
 in the run's `autorace.bin`; rider, standings, radar and speedometer drawn),
 back to the menu, exit. It ran at 640x480x16 (emulated) on the hardware

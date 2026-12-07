@@ -23,7 +23,7 @@ later change moved the score, the "what differs" note can describe the
 earlier build; the status comment next to the definition and the unit doc
 are current.
 
-Counts: a 3, b 82, c 73, total 158 (recounted from the rows, 2026-12-07).
+Counts: a 3, b 82, c 74, total 159 (recounted from the rows, 2026-12-07).
 
 When a row closes, delete it and update the counts; its lesson goes to the
 unit doc and, if it generalises, to the
@@ -124,6 +124,7 @@ code really differs; `tools/rebuild_coverage.py` and
 | physics/tire/Tire | `0x00514550` | 2566/4258 | b | aligned 1176, frame 0xc0 matches (function-scope `rolled`); 0x53304c is stdcall D3DRMVectorRotate; the score as a statement before the n3 test gives retail's `fcom`; retail keeps four call/ctor temporaries in rolled's slot (disp32 leas, the whole 12-byte size gap; rolled is already first assigned at its single use, so this is slot order among tied 12-byte symbols, not liveness; block-scoping the frame matrix, moving rolled's declaration, copying through it or block-scoping it are inert or worse); left: owner branch loads the side pointer late (the reference forms that fix it commute the lateral cross instead), the lateral x products load b first, a few copy-store orders |
 | race/CarProcedural | `0x0042fd80` | 2840/2909 | b | slot 10, linked by the game: frame and slots as retail (one look/up axis pair for the body and the wheels), min(max()) steering clamp, the sensor frame written out with the operator[] cross, `target` per component (604 -> 2840, 2909 B, 771 of 782 insns aligned); left: x87 operand order in the `back` normalisation/blend and the flat-axis dot, two copy stores scheduled early (docs/CARPROCEDURAL.md) |
 | race/CarProcedural | `0x00430b10` | 299/843 | b | 45 code diffs: retail adds `mov esi, ecx`; `mov edi, ecx ; mov esi, [edi + 0x6c] ; ~` vs `mov edi, [esi + 0x6c] ; mov ebp, [esi +~`; slots differ |
+| race/FollowRacer | `0x004a9e80` | 259/272 | c | retail pushes the three slot-50 arguments before the `fstp` into +0x760; VC6 stores after the first push (forms tried: docs/FOLLOWRACER.md) |
 | race/Krusty3DObjects | `0x0048b100` | 268/2816 | b | the field-of-view conversion keeps retail's two multiplies (0.5 then 0.01745329) through a parenthesised macro; one function-scope `direction` reused by the placement block and every mode gives retail's integer-move copy of the camera column; a function-scope `position`, scalar-first `+=` products and direct screenX/screenY reads give retail's frame and x87 order; left is register allocation: the build caches 0 in ebx for `cmp byte, bl` (retail edi, `finished` tested through cl, ebp for the PointAt copy); with that test as `== 2` (diagnostic) 2735/2796 |
 | race/RaceSound | `0x004e4d10` | 806/2038 | c | two blocks: retail reloads the remainder for the first half's `field_0x18 = rest` (cross-jumped); the second half's looping path keeps half in ebp and the remainder in edx |
 | race/Recorder | `0x004e6f80` | 2100/2148 | c | case 1 `goto opened` reproduces retail's jmp into case 2's tail; left: case 2's `[0xc8]=1; Leave` suffix still cross-jumps into case 4 (retail keeps it), and `name`/`headerSize` slots swap (0x08/0x10); real extent 2148 |

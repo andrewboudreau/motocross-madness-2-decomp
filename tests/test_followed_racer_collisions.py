@@ -12,7 +12,7 @@ from tools.run_calibration import CASES
 from test_collision_point_consumers import definition
 from test_eco_quadtree_connections import whole_object
 ROOT=Path(__file__).resolve().parents[1]
-SOURCES=('src/reconstructed/FollowRacer.cpp','samples/race/FollowRacerNearMisses.cpp','samples/race/FollowedRacerPicker.cpp')
+SOURCES=('src/reconstructed/FollowRacer.cpp',)
 GROUPS={
  'bike':('src/krusty2/vehicle/KrustyBike.cpp','#include "vehicle/KrustyBikeCore.h"\n#include "collision/CollisionObject.h"\n#include "Wrecker.h"\n',
          [('KrustyBike::IgnoreCollisionsWith','?IgnoreCollisionsWith@KrustyBike',0x496f90,981)]),
@@ -84,14 +84,14 @@ class FollowedRacerCollisionTests(unittest.TestCase):
    for i,source in enumerate(SOURCES):
     _,obj=compile(ROOT/source,'caller'+str(i));objects[source]=obj;rows=whole_object(obj,())
     self.assertEqual(dict(sections=len(rows),relocations=sum(len(r[-1])for r in rows),sha256=hashlib.sha256(json.dumps(rows).encode()).hexdigest()),pins['objects'][source])
-   for source in SOURCES[:2]:
-    for row in CASES:
-     if row['source']!=SOURCES[0]:continue
-     r=compare(pe,objects[source],row['symbol'],int(row['target_va'],0),row['target_size'],(ROOT/source).with_suffix('.bindings.json'));self.assertTrue(r['strict_exact'],r);strict+=1
+   partial={row['symbol']for row in pins['partials']}
+   for row in CASES:
+    if row['source']!=SOURCES[0] or row['symbol']in partial:continue
+    r=compare(pe,objects[SOURCES[0]],row['symbol'],int(row['target_va'],0),row['target_size'],(ROOT/SOURCES[0]).with_suffix('.bindings.json'));self.assertTrue(r['strict_exact'],r);strict+=1
    for row in pins['partials']:
-    obj=objects[SOURCES[1]];r=compare(pe,obj,row['symbol'],row['va'],row['retail_size'],(ROOT/SOURCES[1]).with_suffix('.bindings.json'))
+    obj=objects[SOURCES[0]];r=compare(pe,obj,row['symbol'],row['va'],row['retail_size'],(ROOT/SOURCES[0]).with_suffix('.bindings.json'))
     body,size,_=obj.symbol_extent(obj.find_symbol(row['symbol']));self.assertEqual((size,r['strict_match']['matching_positions'],hashlib.sha256(body).hexdigest()),(row['size'],row['score'],row['raw_sha256']))
-    bindings={k:int(v,0)for k,v in json.loads((ROOT/SOURCES[1]).with_suffix('.bindings.json').read_text()).items()}
+    bindings={k:int(v,0)for k,v in json.loads((ROOT/SOURCES[0]).with_suffix('.bindings.json').read_text()).items()}
     with patch('mcm2tool.resolved_match.compare_bytes',side_effect=lambda expected,actual:{'digest':hashlib.sha256(actual).hexdigest()}):
      resolved=match_object(obj,row['symbol'],row['va'],b'',bindings)
     self.assertEqual(resolved['digest'],row['resolved_sha256'])
@@ -106,11 +106,11 @@ class FollowedRacerCollisionTests(unittest.TestCase):
    for symbol,va,size in [('?ResolveSubstepCollisions@KrustyBike',0x48da50,416),('?Tick@KrustyBike@@UAEHM@Z',0x4977a0,1153)]:
     source=GROUPS['bike'][0];r=compare(pe,objects[source],symbol,va,size,(ROOT/source).with_suffix('.bindings.json'));self.assertTrue(r['strict_exact'],r);strict+=1
    joined=next(iter(pins['renames'].values()))
-   for source in SOURCES[:2]:
+   for source in SOURCES:
     obj=objects[source];self.assertEqual(sum(r.type==20 and obj.symbol_by_index[r.symbol_index].name==joined for r in obj.relocations),3)
     self.assertFalse(any(s.name in pins['renames']for s in obj.symbols))
    fixture,_=compile(ROOT/'tests/fixtures/followed_racer_collisions.cpp','fixture');compiler=Path(os.environ['VC6_ROOT']);exe=out/'native.exe'
    r=subprocess.run([str(find_child_ci(find_vc6_bin(compiler),'link.exe')),'/nologo','/subsystem:console','/opt:ref','/out:'+str(exe),'/libpath:'+str(find_child_ci(infer_vc98_root(compiler),'lib')),*map(str,links),str(fixture),'kernel32.lib'],capture_output=True,text=True,encoding='latin1');self.assertEqual(r.returncode,0,r.stdout+r.stderr)
    r=subprocess.run([str(exe)],capture_output=True,text=True,timeout=60);self.assertEqual(r.returncode,0,r.stdout+r.stderr);self.assertEqual(r.stdout.strip(),'20432 actual notification cases, 10960 independently modeled AVs')
-   self.assertEqual(strict,20);print('Followed-racer collisions:',strict,'strict; three whole objects; two unchanged partials;',r.stdout.strip())
+   self.assertEqual(strict,18);print('Followed-racer collisions:',strict,'strict; one whole object; one unchanged partial;',r.stdout.strip())
 if __name__=='__main__':unittest.main()

@@ -11,6 +11,7 @@ from mcm2tool.coff import CoffObject
 from mcm2tool.pe import PEImage
 from mcm2tool.toolchain import find_child_ci, find_vc6_bin, infer_vc98_root, sha256_file
 from tools.match import compare
+from test_collision_point_consumers import definition
 
 ROOT = Path(__file__).resolve().parents[1]
 SYMBOL = '?PickFollowedRacer@TrackGameViewOwner@@QAEXXZ'
@@ -73,7 +74,13 @@ class FollowedRacerPickerBehaviorTests(unittest.TestCase):
                 self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
                 return obj, CoffObject(obj)
 
-            candidate_path, candidate = compile_source(ROOT / 'samples/race/FollowedRacerPicker.cpp', 'candidate')
+            # The picker alone, as it is defined in its unit, so the validation
+            # executable links no other FollowRacer.cpp function.
+            unit = ROOT / 'src/reconstructed/FollowRacer.cpp'
+            picker_file = output / 'picker.cpp'
+            picker_file.write_text('#include <stdlib.h>\n#include "BikeRace.h"\n#include "TrackGame.h"\n'
+                '#include "vehicle/KrustyBikeCore.h"\n\n' + definition(unit.read_text(), 'TrackGameViewOwner::PickFollowedRacer') + '\n')
+            candidate_path, candidate = compile_source(picker_file, 'candidate')
             fixture_path, _ = compile_source(ROOT / 'tests/fixtures/followed_racer_picker_compare.cpp', 'fixture', True)
             self.assertEqual(candidate.find_symbol(SYMBOL).function_size, 340)
             self.assertEqual({s.name for s in candidate.symbols if s.storage_class == 2 and s.section_number > 0 and s.type == 0x20}, {SYMBOL, '??_H@YGXPAXIHP6EX0@Z@Z'})
@@ -81,10 +88,10 @@ class FollowedRacerPickerBehaviorTests(unittest.TestCase):
                 {NEXT, '?Send@NetworkInterface@@QAEHHPAXHHH@Z', '?QueueRecord@VCRInterface@@QAEHHHPBXI@Z',
                  '?g_TrackGame@@3PAVTrackGame@@A', '_rand', '__ftol', '__fltused'})
             self.assertFalse(any(s.name.startswith(('.CRT', '.text$x', '.xdata')) for s in candidate.sections))
-            report = compare(image, candidate, SYMBOL, 0x4a9d20, 340, ROOT / 'samples/race/FollowedRacerPicker.bindings.json')
+            report = compare(image, candidate, SYMBOL, 0x4a9d20, 340, unit.with_suffix('.bindings.json'))
             self.assertTrue(report['strict_exact'])
             self.assertEqual(report['strict_match']['matching_positions'], 340)
-            _, aggregate = compile_source(ROOT / 'samples/race/FollowRacerNearMisses.cpp', 'aggregate')
+            _, aggregate = compile_source(unit, 'aggregate')
 
             def fingerprint(obj):
                 symbol = obj.find_symbol(SYMBOL)

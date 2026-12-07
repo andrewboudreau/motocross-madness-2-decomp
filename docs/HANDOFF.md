@@ -13,11 +13,11 @@ chronology. Replace this file when the state changes; don't append to it.
 
 | Gate | Value |
 |---|---|
-| Calibration (`config/decompilation_progress.json`) | 3053/3055 exact pairs, 3106 cases, 3099 strict rows, 3084 distinct. The two nonexact pairs are FollowRacer 0x4a9d20 and 0x4a9e80. |
-| Linked census `python tools/linked_accuracy.py --strict` | 2669/2838 bound bodies of 32 bytes or more strict exact, 855,211 of 1,184,520 bytes (72.2%); 169 nonexact, 16 of them masked-exact. All sizes: 3352/3521, 72.5%. |
-| Physics runner `python tools/run_physics_samples.py --strict` | 1095/1154 strict exact |
-| Game build `python tools/build_game.py` | 224/224 TUs compile and link. Last live run 2026-11-05; see ROADMAP W2. |
-| `tools/audit_bindings.py` | 228 files, 14434 bindings, 0 findings |
+| Calibration (`config/decompilation_progress.json`) | 3055/3056 exact pairs, 3107 cases, 3100 strict rows, 3092 distinct. The one nonexact pair is SetFollowedRacer 0x4a9e80. |
+| Linked census `python tools/linked_accuracy.py --strict` | 2671/2838 bound bodies of 32 bytes or more strict exact, 859,798 of 1,184,568 bytes (72.6%); 167 nonexact, 16 of them masked-exact. All sizes: 3354/3521, 72.9%. |
+| Physics runner `python tools/run_physics_samples.py --strict` | 1095/1155 strict exact |
+| Game build `python tools/build_game.py` | 223/223 TUs compile and link; no sample is linked. Last live run 2026-11-05; see ROADMAP W2. |
+| `tools/audit_bindings.py` | 226 files, 14444 bindings, 0 findings |
 | Full pytest suite (with private inputs) | 688 passed, 11 skipped, about 30 min (2026-11-29) |
 | `make test` (no private inputs) | 699 tests OK, 213 skipped |
 
@@ -89,10 +89,11 @@ Pass a symbol substring that includes the class to `match_one.py`. For example,
 
 ## Next targets
 
-ROADMAP W7 gives the order, starting with the calibration pair
-(PickFollowedRacer 0x4a9d20), CreatePodiumScene 0x45d480, the ProCircuit
-dialogs 0x4d8fc0/0x4d9860 and the two camera ticks 0x497e20/0x465c20. For each
-target, read the full `match_one` diff and fix the first divergence. The largest
+ROADMAP W7 gives the order. PickFollowedRacer 0x4a9d20 and CreatePodiumScene
+0x45d480 became exact on 2026-12-07; SetFollowedRacer 0x4a9e80, the ProCircuit
+dialogs 0x4d8fc0/0x4d9860 and the camera ticks 0x497e20/0x465c20 were probed
+the same day without a match. Next come the reload and guard-local levers
+(ROADMAP W7 item 3). For each target, read the full `match_one` diff and fix the first divergence. The largest
 shift-recoverable gaps in the 2026-12-07 census (masked minus strict, difflib
 ratios times bytes; `match_one` byte counts are lower) are:
 
