@@ -1,6 +1,7 @@
-// DebugOverlay.cpp -- see DebugOverlay.h for the evidence. Every
-// function of the unit is exact (docs/DEBUGOVERLAY.md).
-
+// DebugOverlay.cpp
+//
+// The debug overlay: pages of text rows drawn over the scene with a font
+// loaded from DebugOverlayText.tga or built from Courier with GDI.
 #include <windows.h>
 #include <stdarg.h>
 #include <stdio.h>
@@ -28,12 +29,8 @@ struct DebugOverlayVertex {
     float tv;
 };
 
-// 0x00447910 (cdecl): stores the main window handle (the caller 0x004a0d30
-// passes CreateWindowExA's result) in 0x0059ada4. Ownership is a bracket
-// inference only (tier 3): it follows D3DIMSoultreeShadow.cpp's dynamic
-// initialisers, which end that file as they end D3DIMSoultreeMotnctrl.cpp,
-// and its global sits after D3DIMSoultreeShadow.cpp's data and before the
-// keyboard-layout globals that precede dirlist.cpp's.
+// The game's main window, as CreateWindowExA made it; nothing reads it
+// back.
 void* g_StoredMainWindow;
 
 void StoreMainWindow(void* window)
@@ -61,14 +58,10 @@ DebugOverlay::~DebugOverlay()
     }
 }
 
-// Exact once the GetDC/ReleaseDC `failed` label sits inside
-// the CreateTextureSurface failure arm, before `return 1`: VC6 then keeps
-// the CreateFontIndirect failure as its own block and lays the shared
-// epilogue out after the success return, as retail does
-// (docs/DEBUGOVERLAY.md).
 // Loads DebugOverlayText.tga, or builds the font texture with GDI: draws
 // the 256 characters in Courier row by row into the system surface and
 // records each glyph's texture rectangle.
+//! codegen: the `failed` label sits in the last failure arm -> DEBUGOVERLAY.md#debugoverlayloadfont
 int DebugOverlay::LoadFont()
 {
     int c = 0;
@@ -162,9 +155,7 @@ failed:
     return 1;
 }
 
-// `i` is set before `y` takes `top`, so the two cannot share
-// a register: `top` stays in ebx until the loop, which then holds the row
-// colour there, and edi is saved only on the success path.
+//! codegen: `i` is set before `y` takes `top` -> DEBUGOVERLAY.md#debugoverlaysetup
 DebugOverlay* DebugOverlay::Setup(RenderTarget* target, TextureMapManager* textures,
                                   int height, int left, int top)
 {

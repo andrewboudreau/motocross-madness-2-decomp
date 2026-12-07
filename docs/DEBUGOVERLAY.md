@@ -22,30 +22,43 @@ same body that LightManager's vtable uses.
 **DebugOverlay.cpp.** Evidence: the `__FILE__` literal at `0x00568d04`
 (line 59) and RTTI `DebugOverlay : GameObject` (vtable `0x0055166c`), whose
 overridden slots 0, 14 and 25 lie in this range. The overlay holds pages of
-0x98-byte text rows. It draws them as textured quads from a glyph table
-(+0x26d0) that `0x00447a00` builds with GDI. Exact: all 13 functions,
-including the 980-byte font builder `0x00447a00`, the 748-byte text drawer
-`0x00448200` and slot 14.
+0x98-byte text rows (Setup, SetRowText and Render3D give their stride and
+fields). It draws them as textured quads from a glyph table (+0x26d0) that
+`0x00447a00` builds with GDI. Exact: all 13 functions, including the
+980-byte font builder `0x00447a00`, the 748-byte text drawer `0x00448200`
+and slot 14. Member and method names are provisional (tier 3).
 
 `StoreMainWindow` (`0x00447910`) stores the window handle (the CreateWindowExA result, caller
 `0x004a0d30`) in `0x0059ada4`. It is placed here by adjacency only (tier
-3): Shadow's `$E` pairs end the previous unit, and its global follows
-Shadow's data.
+3): Shadow's `$E` pairs end the previous unit, as Motnctrl's end
+D3DIMSoultreeMotnctrl.cpp, and its global follows Shadow's data, before the
+keyboard-layout globals that precede dirlist.cpp's.
 
-LoadFont (`0x00447a00`) is exact: the GetDC/ReleaseDC `goto failed`
-label sits inside the CreateTextureSurface failure arm, so the source
-reads `if (CreateTextureSurface(1, 0, 0) == 0) { failed: return 0; }
-return 1;`. With the label after `return 1` (the earlier form, 463 of 980)
-VC6 merged the CreateFontIndirect failure's `xor eax, eax` with `failed`
-and laid the shared epilogue out behind that first return; retail keeps the
-two failure blocks apart and the epilogue after `mov eax, 1`. The
-`if ... else` spelling of the same arm compiles identically. See
-[LoadFont: forms tried](#loadfont-forms-tried). The set-up `0x00447de0`
-matches once `i` is initialised before `y = e`.
+Not attributed: `0x00448560..0x00449e5f` has no source literal and no RTTI,
+and all its callers are outside DebugOverlay.cpp. It includes the
+TrackGame+0x33fc constructor `0x00448960` and the keyboard-layout code
+before dirlist.cpp.
 
-Not attributed: `0x00448560..0x00449e5f` has no source literal and no RTTI.
-It includes the TrackGame+0x33fc constructor `0x00448960` and the
-keyboard-layout code before dirlist.cpp.
+## Functions
+
+### DebugOverlay::LoadFont
+
+`0x00447a00`, exact. The GetDC/ReleaseDC `goto failed` label sits inside
+the CreateTextureSurface failure arm, so the source reads
+`if (CreateTextureSurface(1, 0, 0) == 0) { failed: return 0; } return 1;`,
+and DebugOverlay.cpp tags it `//! codegen`. With the label after
+`return 1` (the earlier form, 463 of 980) VC6 merged the CreateFontIndirect
+failure's `xor eax, eax` with `failed` and laid the shared epilogue out
+behind that first return; retail keeps the two failure blocks apart and the
+epilogue after `mov eax, 1`. The `if ... else` spelling of the same arm
+compiles identically. See [LoadFont: forms tried](#loadfont-forms-tried).
+
+### DebugOverlay::Setup
+
+`0x00447de0`, exact once `i` is initialised before `y` takes `top`: the two
+then cannot share a register, so `top` stays in ebx until the loop, which
+then holds the row colour there, and edi is saved only on the success
+path. DebugOverlay.cpp tags it `//! codegen`.
 
 ## Function names
 
@@ -89,7 +102,8 @@ scene rendering or a linked game.
 
 ## LoadFont: forms tried
 
-Solved 2026-11-28 by the label placement above (strict 463 -> 980/980,
+Solved 2026-11-28 by the label placement in
+[DebugOverlay::LoadFont](#debugoverlayloadfont) (strict 463 -> 980/980,
 `overlay_load_font` 600 runs, 0 mismatches). The notes below are the forms
 that did not do it.
 
@@ -119,11 +133,11 @@ goto` tail (retail's block order, three copies), `?:`, `!= 0`, Release
 via goto, `return (int)handle`, an else arm for the Release block, the
 GDI section in its own scope or behind `if (handle)`. A returned
 variable (not a constant) keeps one epilogue but loads it from a register.
-Early-failure forms (s14, the ConnectUsingLobby lever): the GetDC and
+Early-failure forms (the ConnectUsingLobby lever): the GetDC and
 ReleaseDC failures as their own `return 0` with the tail written
 `if (!Create) return 0; return 1;`, `if (Create) return 1; return 0;` or
 `?:` give 33, and also testing a loaded texture first gives 43.
 
-k-scan (s22): compiled behind 0..63 prepended typedefs, 0x00447a00 has the
+k-scan: compiled behind 0..63 prepended typedefs, 0x00447a00 has the
 same code at every count, so its difference is not a declaration-count
 effect (docs/VC6_OPERAND_ORDER.md section 2).
