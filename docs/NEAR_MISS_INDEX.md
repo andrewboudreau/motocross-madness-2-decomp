@@ -24,7 +24,7 @@ later change moved the score, the "what differs" note can describe the
 earlier build; the status comment or `//! nonmatching` tag next to the
 definition and the unit doc are current.
 
-Counts: a 3, b 82, c 71, total 156 (recounted from the rows, 2026-12-07).
+Counts: a 3, b 83, c 70, total 156 (recounted from the rows, 2026-12-07).
 
 When a row closes, delete it and update the counts; its lesson goes to the
 unit doc and, if it generalises, to the
@@ -152,7 +152,6 @@ code really differs; `tools/rebuild_coverage.py` and
 | render/MatrixUtil | `0x004a1a50` | 171/175 | c | 1 code diffs: `fld [ecx + 4] ; fmul [eax + 0x28]` vs `fld [eax + 0x28] ; fmul [ecx + 4]` ; operator()/operator[] accessors give no gain either |
 | render/MorphBastardModifier | `0x004a33b0` | 1950/2046 | b | spill homes of the loop scalars and the two inverse temporaries; store scheduling at the end of the object's inverse; operand order of the m[3][0] products in the channel inverse |
 | render/MorphBastardModifier | `0x004a3c80` | 3137/3878 | b | retail extent is 3878 bytes; size, frame 0x1fc and call sequence now retail's (the product as MatrixMultiply's by-value text, inline row/cross helpers in the x block, per-block angles, `x * (t * y)` products). Left: term order of four product sums, two cross-copy schedules, the x block's t*y/t*z reloads, one `add esp` before `fcomp` (MORPHBASTARDMODIFIER.md) |
-| render/MorphBastardModifier | `0x004a4c60` | 185/1571 | c | object/channel loop registers: retail keeps the object offset in esi, reloads the index from +0x28 and keeps the channel in ebp |
 | render/Overlay | `0x004b6710` | 105/365 | b | retail keeps `whole` and the byte count on the stack (6 slots), the destination in ebp and the row count in eax; VC6 keeps `whole` in edi, the byte count in ebp and the destination and row count on the stack |
 | render/PCTextureMap | `0x004c69c0` | 455/2033 | c | 557/579 insns aligned (2036 compiled); a format list per fallback case gives retail's mip chain; the non-mip chain cross-jumps into its 4444 case where retail keeps the 565 case (PCTEXTUREMAP.md) |
 | render/PCTextureMap | `0x004c71c0` | 333/600 | c | retail extent 600 (538 is the masked comparable count), candidate 590; 43 code diffs, all in the 8-bit colour-key block: retail builds the key in edx with ebx as the byte scratch and loads the vtable late; the ebx/ebp swap of the cached 1 and the pointer |

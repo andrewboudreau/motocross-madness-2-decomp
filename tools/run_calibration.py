@@ -12620,6 +12620,18 @@ CASES = [
         'reason': 'called from slot 27 0x004a4cdd; calls 0x004a3c80 per channel',
     },
     {
+        'name': 'MorphBastardModifier.cpp MorphBastardModifier slot 27 ModifyMesh',
+        'bindings': 'src/reconstructed/MorphBastardModifier.bindings.json',
+        'source': 'src/reconstructed/MorphBastardModifier.cpp',
+        'symbol': '?ModifyMesh@MorphBastardModifier@@UAEXPAVD3DIMSoultreeObject@@PAUSoultreeSurface@@PAPAU3@@Z',
+        'target_va': '0x004a4c60',
+        'target_size': 1571,
+        'reason': 'vtable 0x00555230 slot 27; both delta loops read the vertex index before the lastWeights store '
+                  '(retail loads it first; VC6 never hoists a load above a store) and the upper loop also forms the '
+                  'delta first; the weight loop is nested in `if (lo != -1)` (retail\'s lo test jumps to the upper '
+                  'test) and one counter serves the channel and vertex loops (one retail slot)',
+    },
+    {
         'name': 'MorphBastardModifier.cpp MorphBastardModifier 0x4a5290 mesh copy',
         'bindings': 'src/reconstructed/MorphBastardModifier.bindings.json',
         'source': 'src/reconstructed/MorphBastardModifier.cpp',

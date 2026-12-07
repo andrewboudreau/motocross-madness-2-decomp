@@ -271,6 +271,11 @@ Scheduling:
   temporary, [SOULTREE_DRAG](SOULTREE_DRAG.md)). For a compare retail places
   after a store, store into the member and test the member (Vehicle
   DeflectVelocity `0x005281b0`, [PHYSICS_VALIDATION](PHYSICS_VALIDATION.md)).
+  Check this order first when registers differ through a whole loop nest:
+  in MorphBastardModifier::ModifyMesh `0x004a4c60` (185 -> 1571/1571,
+  [MORPHBASTARDMODIFIER](MORPHBASTARDMODIFIER.md)) every register of the
+  object and channel loops followed from the delta loops reading the vertex
+  index after the `lastWeights[d]` store where retail reads it before.
 - A scheduling-only difference that a dead-store ruler sizes at k IL units
   (k dead stores to an extern int array): look for no-op casts and
   conversions first, then for accessors the original probably called.
@@ -448,6 +453,10 @@ Control flow:
 - Retail has one copy of a call that both branches make: write it in each
   branch and VC6 merges it (the face-name `strcpy` of DropTextOverlay::Setup
   `0x0051af00`).
+- A skip test whose retail jump lands on a later test instead of the loop
+  latch: nest the block it skips under the inverse test and leave the later
+  block after it (`if (lo != -1) { ... }` before `if (upper != 0.0f)` for
+  `if (lo == -1) continue;`, MorphBastardModifier::ModifyMesh `0x004a4c60`).
 - Every exit of a bool function returns the result register (`mov al, bl`)
   and jumps to one shared exit: let the arms fall through to one
   `return result` and route mid-arm exits through `goto done`. A `return`

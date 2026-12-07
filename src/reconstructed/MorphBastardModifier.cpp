@@ -450,8 +450,6 @@ void MorphBastardModifier::UpdateChannels(MorphBastardObject* object)
 
 // 0x004a4c60 (slot 27, ret 0xc): blends the target deltas of every channel into the
 // copied mesh.
-// Not exact (185 of 1571 bytes in place: the object and channel loops' registers;
-// docs/MORPHBASTARDMODIFIER.md).
 void MorphBastardModifier::ModifyMesh(D3DIMSoultreeObject* object, SoultreeSurface* mesh,
                                       SoultreeSurface** out)
 {
@@ -464,6 +462,7 @@ void MorphBastardModifier::ModifyMesh(D3DIMSoultreeObject* object, SoultreeSurfa
     memcpy(meshCopy->localVertices, mesh->localVertices, meshCopy->vertexCount * sizeof(SoultreeVertex));
 
     float value;
+    int j;
     for (int i = 0; i < objectCount; i++) {
         UpdateChannels(&morphObjects[i]);
         // The shared empty `ret 4` stub 0x00464e80, called with i (retail 0x004a4ce9);
@@ -486,7 +485,7 @@ void MorphBastardModifier::ModifyMesh(D3DIMSoultreeObject* object, SoultreeSurfa
         memset(deltaMinimums, 0, group->vertexCount * sizeof(Vector3));
         memset(deltaMaximums, 0, group->vertexCount * sizeof(Vector3));
 
-        for (int j = 0; j < morphObjects[i].channelCount; j++) {
+        for (j = 0; j < morphObjects[i].channelCount; j++) {
             MorphBastardChannel* channel = &morphObjects[i].channels[j];
             if (channel->axis == 0)
                 value = channel->currentValue;
@@ -517,36 +516,36 @@ void MorphBastardModifier::ModifyMesh(D3DIMSoultreeObject* object, SoultreeSurfa
                     }
                 }
             }
-            if (lo == -1)
-                continue;
-            if (hi == -1)
-                upper = 0.0f;
+            if (lo != -1) {
+                if (hi == -1)
+                    upper = 0.0f;
 
-            if (weight != 0.0f) {
-                for (int d = 0; d < channel->targets[lo].deltaCount; d++) {
-                    channel->targets[lo].lastWeights[d] = weight;
-                    int index = channel->targets[lo].vertexIndices[d] - base;
-                    Vector3 delta = weight * channel->targets[lo].deltas[d];
-                    deltaSums[index] += delta;
-                    if (delta.x < deltaMinimums[index].x)
-                        deltaMinimums[index].x = delta.x;
-                    else if (delta.x > deltaMaximums[index].x)
-                        deltaMaximums[index].x = delta.x;
-                    if (delta.y < deltaMinimums[index].y)
-                        deltaMinimums[index].y = delta.y;
-                    else if (delta.y > deltaMaximums[index].y)
-                        deltaMaximums[index].y = delta.y;
-                    if (delta.z < deltaMinimums[index].z)
-                        deltaMinimums[index].z = delta.z;
-                    else if (delta.z > deltaMaximums[index].z)
-                        deltaMaximums[index].z = delta.z;
+                if (weight != 0.0f) {
+                    for (int d = 0; d < channel->targets[lo].deltaCount; d++) {
+                        int index = channel->targets[lo].vertexIndices[d] - base;
+                        channel->targets[lo].lastWeights[d] = weight;
+                        Vector3 delta = weight * channel->targets[lo].deltas[d];
+                        deltaSums[index] += delta;
+                        if (delta.x < deltaMinimums[index].x)
+                            deltaMinimums[index].x = delta.x;
+                        else if (delta.x > deltaMaximums[index].x)
+                            deltaMaximums[index].x = delta.x;
+                        if (delta.y < deltaMinimums[index].y)
+                            deltaMinimums[index].y = delta.y;
+                        else if (delta.y > deltaMaximums[index].y)
+                            deltaMaximums[index].y = delta.y;
+                        if (delta.z < deltaMinimums[index].z)
+                            deltaMinimums[index].z = delta.z;
+                        else if (delta.z > deltaMaximums[index].z)
+                            deltaMaximums[index].z = delta.z;
+                    }
                 }
             }
             if (upper != 0.0f) {
                 for (int d = 0; d < channel->targets[hi].deltaCount; d++) {
-                    channel->targets[hi].lastWeights[d] = upper;
                     int index = channel->targets[hi].vertexIndices[d] - base;
                     Vector3 delta = upper * channel->targets[hi].deltas[d];
+                    channel->targets[hi].lastWeights[d] = upper;
                     deltaSums[index] += delta;
                     if (delta.x < deltaMinimums[index].x)
                         deltaMinimums[index].x = delta.x;
@@ -564,11 +563,11 @@ void MorphBastardModifier::ModifyMesh(D3DIMSoultreeObject* object, SoultreeSurfa
             }
         }
 
-        for (int v = 0; v < group->vertexCount; v++) {
-            Vector3 offset = deltaSums[v];
-            meshCopy->localVertices[base + v].position.x = offset.x + mesh->localVertices[base + v].position.x;
-            meshCopy->localVertices[base + v].position.y = offset.y + mesh->localVertices[base + v].position.y;
-            meshCopy->localVertices[base + v].position.z = offset.z + mesh->localVertices[base + v].position.z;
+        for (j = 0; j < group->vertexCount; j++) {
+            Vector3 offset = deltaSums[j];
+            meshCopy->localVertices[base + j].position.x = offset.x + mesh->localVertices[base + j].position.x;
+            meshCopy->localVertices[base + j].position.y = offset.y + mesh->localVertices[base + j].position.y;
+            meshCopy->localVertices[base + j].position.z = offset.z + mesh->localVertices[base + j].position.z;
         }
     }
     *out = meshCopy;

@@ -18,14 +18,16 @@ Extent: `0x004a3150..0x004a562b`.
 - The unit ends with its four kVec3 `$E` pairs.
 - Motnctrl.cpp starts at `0x004a5630`.
 
-Exact: 15 calibration cases. These are the constructor, the destructor and
+Exact: 16 calibration cases. These are the constructor, the destructor and
 its deleting wrapper, the qsort comparator `0x004a3bb0`, the vector angle
-`0x004a3be0`, the per-object channel update `0x004a4bb0`, the mesh copy
-`0x004a5290` and the eight `$E`. Source forms needed:
+`0x004a3be0`, the per-object channel update `0x004a4bb0`, slot 27
+`ModifyMesh` `0x004a4c60`, the mesh copy `0x004a5290` and the eight `$E`.
+Source forms needed:
 - The dot product in `0x004a3be0` is written `a.z*b.z + a.x*b.x + a.y*b.y`.
 - MorphBastardObject has an empty constructor, which gives retail's
   inlined `new[]` countdown.
 - The mesh's +0x20/+0x24 pair is one 8-byte struct.
+- Slot 27 (2026-12-07, 185 -> 1571/1571): see "ModifyMesh" below.
 
 Near misses (in the unit in retail order, each with a `// Not exact` status
 comment; they moved in from a sample and two bring-up copies, and
@@ -33,12 +35,36 @@ KrustyBike.cpp calls the loader directly):
 - The 2046-byte parameter-file loader `LoadParameterFile` `0x004a33b0` (1950 of 2046): an
   existing channel records the target index `j`; the stack homes of the loop
   scalars and the operand order of the channel inverse's products differ.
-- Slot 27 `0x004a4c60` (185 of 1571).
 - The controller-angle solver `ControllerAngles` `0x004a3c80..0x004a4ba5` (3878 bytes, not
   2340; 3137 of 3878): same size, frame (0x1fc) and call sequence as retail; scheduling
   and sum-order differences remain (see the dated note at the end of Forms tried).
 
-Slot 27 differs in stack-slot and register assignment.
+### ModifyMesh
+
+Slot 27 `0x004a4c60` (1571 bytes, `ret 0xc`) is strict exact since
+2026-12-07 (was 185 of 1571, every instruction aligned but 178 differing in
+registers and slots). The earlier diagnosis (object and channel loop
+registers) described the symptom; the cause was statement order in the two
+delta loops, which retail's bytes fix (tier 1, decoded instruction order;
+the source forms are inferred from it):
+- Both delta loops load `vertexIndices[d]` before the `lastWeights[d]`
+  store (`0x004a4f55` before `0x004a4f58`; `0x004a509c` before
+  `0x004a50cd`). VC6 never hoists a load above an earlier store through a
+  pointer, so the index is computed first in the source.
+- The upper loop also forms the delta (`fmul` of `deltas[d]`) before that
+  store, so its `lastWeights[d] = upper` follows the delta; the weight loop
+  stores right after the index.
+- Retail's `lo == -1` test (`0x004a4f07`) jumps to the join before the
+  `upper != 0` test, not to the loop latch: the weight block is nested in
+  `if (lo != -1) { if (hi == -1) upper = 0.0f; if (weight != 0.0f) ... }`
+  and the upper block follows it. With `lo == -1` `upper` is still 0, so
+  this is the same behaviour as a `continue`.
+- One counter `j` serves the channel and vertex loops: retail keeps both in
+  one slot (`[esp+0x14]`); separate counters give the channel counter its
+  own slot (1536 of 1571 with everything else in place).
+The statement order alone gives 1569 (one jump target left), and the shared
+counter on its own changes nothing. Emu case `morph_modify_mesh`: 0 of 800
+differ at fpcw 0x27f and 0x7f, every probe reached.
 
 `MorphBastardNode` is an alias of the existing `SoultreeObject` declaration.
 The matrix calls in `UpdateChannels` use the complete node pointer at offset
@@ -114,12 +140,6 @@ copied into float locals before the Vector3 (retail loads them before
 m[3][0] in the x and y sums) cost a 5-byte spill each and move the frame
 (masked 1146-1175 of 1743, base 1638 of 1738); m[3][0] in a local 910-930.
 
-MorphBastardModifier::ModifyMesh (0x004a4c60, 1568 bytes): blends
-the target deltas of every channel into the copied mesh. The control flow,
-calls and the signed /32 vertex base match; register allocation of the
-object/channel loops differs (retail keeps the object offset in esi and
-reloads the index from +0x28, the channel in ebp).
-
 MorphBastardModifier::ControllerAngles (0x004a3c80..0x004a4ba5,
 3878 bytes, ret 0x44): the controller angles. Controller matrix times
 the rest inverse (inline, through a copy), then per axis: rotate the
@@ -160,14 +180,9 @@ no better: the x block's rotation stores in AxisAngleMatrix's order
 (0.942), an inline axis-angle helper for the x block (0.936, either
 sqrt sum order), `t*y*x` product spellings (0.942). Left: channel in
 ebx, frame 0x1b4 vs 0x1fc, retail's t*y/t*z CSE in the x block.
-ModifyMesh there now calls the 0x00464e80 stub with i (retail
-0x004a4ce9) and leaves group uninitialised like retail: the missing
-callee is gone, masked 0.909 -> 0.908; group at function scope is the
-same score.
-k-scan (s22): compiled behind 0..63 prepended typedefs, 0x004a33b0,
-0x004a3c80, 0x004a4c60 have the same code at every count, so their
-differences are not a declaration-count effect (docs/VC6_OPERAND_ORDER.md
-section 2).
+k-scan (s22): compiled behind 0..63 prepended typedefs, 0x004a33b0 and
+0x004a3c80 have the same code at every count, so their differences are
+not a declaration-count effect (docs/VC6_OPERAND_ORDER.md section 2).
 Seventh pass on 0x004a33b0 (retail shares targetCount's 0x30 slot with the
 `new` temporaries): targetCount declared in the object loop, at its top or
 just before GetInt all stay 1950; all 48 orders and directions of the three
