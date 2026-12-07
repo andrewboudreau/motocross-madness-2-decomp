@@ -517,6 +517,32 @@ Still different:
 - Retail recomputes `c - b` for the pose lerps where the candidate reuses
   `d`.
 
+W7 round 8 (2026-12-07, none kept), the poseBlend lerp (base: census score
+0.972, strict 2351, 2203 of 2260 aligned). Retail keeps `to` in ecx past the
+test (`mov eax, ecx; sub eax, edi; jns; neg eax`) and recomputes `to - from`
+in the arm (`sub ecx, edi` at `+0x17d7`, then the `[esp+0x20]` conversion
+slot). Ours computes the difference once, keeps it in `[esp+0x18]` and
+converts it from there (`fild [esp+0x18]` at `+0x17e3`). Every form with
+`to - from` in both places keeps the CSE: the difference made absolute in
+place (`delta = KB_ABS(delta)` or `if (delta < 0) delta = -delta`), `delta`
+declared first, the float locals first, `from +` first, a named difference
+in the arm, the member read in `delta`, and `interpTarget->poseBlend` in the
+arm all give the base bytes. Forms that recompute move registers:
+- `to - interpSource->poseBlend` in the arm (the other lerps' spelling):
+  retail's recompute, but the member read stays in edx beside `from` in edi
+  (`sub ecx, edx`); 0.968, 2292, 2194. The same with `delta` declared first,
+  the float locals first, `+ interpSource->poseBlend` as well (0.970, 2316,
+  2199), `to` declared first (0.969), the absolute value in place (0.968),
+  both members in the arm (0.968) or in `delta` (0.969);
+- no `delta` (`KB_ABS(to - from)`): retail's `mov eax, ecx; sub eax, edi`,
+  but the macro's negative arm becomes `mov eax, edi; sub eax, ecx` and the
+  difference still goes to `[esp+0x18]`; 0.973, strict 2261, aligned 2206.
+  The census and alignment gains come from the two instructions it shares
+  with retail, not from retail's form; not adopted. With the member read
+  in the arm: 0.971;
+- `unsigned char to`, as the other lerps: 0.969 (0.968 with the member
+  read); `unsigned char from`: 0.971; `to` declared first: 0.969.
+
 Without effect: writing the rider placement in both orientation-save
 branches, extra `= 1` stores before PlaceWheels, moving `movingForward = 1`
 or an int `nowAirborne`. A probe third SetAxesPtr call removes the middle zero
