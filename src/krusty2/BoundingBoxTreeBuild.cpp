@@ -1,23 +1,10 @@
-// BoundingBoxTreeBuild.cpp -- D:\aardvark\VC\krusty2\BoundingBoxTreeBuild.cpp (string 0x005682bc).
+// BoundingBoxTreeBuild.cpp
 //
-// Builds and loads the collision bounding-box trees: a binary tree of axis-aligned boxes over
-// triangles (mesh payload), over points, or over element boxes (model tree).  Function names
-// are ours.  Promoted from samples/physics/bvh (BoundingBoxTreeSplit.cpp, BoundingBoxTreeBuild.cpp).
-//
-// Extent 0x0042ad30..0x0042e2a3 (strong inference):
-// - The file's own __FILE__ xrefs span 0x0042b75e..0x0042e257 (DebugMalloc / debug-delete line
-//   numbers 0x24d..0x59e).
-// - 0x0042ad30..0x0042b5eb: partition and bounds helpers without __FILE__; every direct call
-//   to them comes from this file's functions and none from elsewhere.
-// - The code before 0x0042ad30 is another TU: it has its own kVec3 `$E` set (0x00429400..
-//   0x0042953b; .CRT$XCU lists it before the trivial `$E` group 0x00424690..0x0042472f, which
-//   therefore belongs to the same TU) and its .bss (0x00578ea0..0x00579070) is referenced from
-//   0x00424df8..0x0042a0ae; 0x0042a640 and 0x0042ac00 are called from it.
-// - After 0x0042e2a3: the out-of-line rigid inverse 0x0042e2b0 (called only from
-//   CollisionObject; supplied by src/krusty2/CollisionTransforms.cpp), then Camera.cpp 0x0042e340.
-// The four kVec3 `$E` pairs 0x0042d250..0x0042d38b sit mid-file.
-//
-// Near miss, in retail order with a status comment: GatherModelTriangles 0x0042c260.
+// Builds and loads the collision bounding-box trees: binary trees of
+// axis-aligned boxes over the triangles of a mesh, over points, or over the
+// element boxes of a model. The triangle and box trees cut each set where the
+// two halves' boxes have the least volume, the point tree at the middle of the
+// largest extent. The readers load the trees of a collision file.
 #include <math.h>
 #include <string.h>
 
@@ -197,9 +184,8 @@ float PointBoundsVolume(const TreeVec3* points, int count)
 
 // Split plane for a triangle set.  Starts from the axis with the largest centroid
 // extent, cut at 4/20 of it, then tries 18 cuts (1/20 .. 18/20 of the extent) on each axis and
-// keeps the one whose two halves have the smallest summed box volume.  VC6 note: the grouping
-// (extent / 20) * (step + 1) is what keeps retail's fmul 0.05 / fimul order; without it the
-// compiler reassociates the product (and folds 0.05 * 4 in the first cut).
+// keeps the one whose two halves have the smallest summed box volume.
+//! codegen: the cut written (extent / 20) * (step + 1) -> BOUNDINGBOXTREE.md#choosetrianglesplit
 void ChooseTriangleSplit(const TreeBuildTriangle* tris, int count, const TreeVec3* verts,
                          float* split, int* axis)
 {
@@ -484,12 +470,10 @@ void BuildTriangleNode(BoxTreeNode* node, TreeBuildTriangle* tris, int count,
 // Collects the triangles of `model`'s current LOD for the triangle tree.  The model
 // is put at the origin with identity axes first (and its matrix restored at the end), so the
 // positions come out in model space.  With a `frame`, only triangles whose three corners lie
-// in that frame's vertex range are taken, with positions from the mesh's +0x14 array.  Every
+// in that frame's vertex range are taken, with positions from the mesh's localVertices.  Every
 // corner gets its own position, then equal positions are merged: the result is *verts
 // (*vertCount unique positions) and *indices (three per triangle, *triCount triangles).
-// Not exact (1626 of 1627 bytes: one SIB byte, the remap pass reads keep[corners[k]] as
-// [keep + offset] where VC6 gives [offset + keep]; `remap = 0;` at the top gives retail's
-// reload order before the 0x348 allocation; docs/BOUNDINGBOXTREE.md forms tried)
+//! nonmatching -> BOUNDINGBOXTREE.md#gathermodeltriangles
 void GatherModelTriangles(TreeModelSource* model, SoultreeObject* frame, int* triCount,
                           int* vertCount, int** indices, TreeVec3** verts)
 {
@@ -707,9 +691,10 @@ void BuildModelTriangleTree(BoxTreeNode* root, TreeMatrix4* m, TreeModelSource* 
 
 // Builds a mesh's triangle tree.  `indices` holds three vertex indices per
 // triangle.  The build records get the indices, the face normal and plane offset; then `m` is
-// reset to identity, and the vertices and normals go through its inverse (a no-op left from
-// the model-space path in BuildModelBoxTree).  The centroids follow, then the tree.  The
-// seventh argument (0 at the only call, 0x0043297f) is never read.
+// reset to identity, and the vertices and normals go through its inverse, which leaves them
+// as they are.  The centroids follow, then the tree.  The seventh argument is never read
+// (the one caller passes 0).
+//! retail-quirk: transforms by the inverse of an identity
 void BuildTriangleMeshTree(BoxTreeNode* root, TreeMatrix4* m, TreeVec3* verts,
                            const int* indices, int triCount, int vertCount, int unused)
 {
@@ -804,15 +789,10 @@ void BuildPointNode(BoxTreeNode* node, TreeVec3* points, int count)
     BuildPointNode(node->child[1], points + leftCount, rightCount);
 }
 
-// Vector constants: the four VC6 dynamic initializers at 0x0042d250..0x0042d38b ($E jmp thunk +
-// body each) build (0,0,0), (1,0,0), (0,1,0) and (0,0,1) in a stack temporary and copy them into
-// 12-byte globals 0x00579680, 0x00579690, 0x005796a0 and 0x00579670 (the shape that opens about
-// 73 other retail TUs; see Quadtree.cpp).  Here the initializers sit in the middle of
-// the file: after BuildPointNode (last line 0x43a) and before 0x0042d390 (first line 0x44f),
-// and VC6 emits $E code where the object is defined.  GatherModelTriangles (0x0042c260, line
-// 0x2fc) already uses three of them, so they are declared earlier: we take an extern
-// declaration in BoundingBoxTreeBuild.h, which makes these definitions external (tier 3; the
-// retail image cannot show linkage).  Names are ours.
+// The zero vector and the three unit axes, built when the program starts.
+// GatherModelTriangles uses them before this point, so BoundingBoxTreeBuild.h
+// declares them.
+//! codegen: these four copy-initialised here, midway through the file -> BOUNDINGBOXTREE.md#the-vector-constants
 const TreeVec3 kVec3Zero = TreeVec3(0.0f, 0.0f, 0.0f);
 const TreeVec3 kVec3XAxis = TreeVec3(1.0f, 0.0f, 0.0f);
 const TreeVec3 kVec3YAxis = TreeVec3(0.0f, 1.0f, 0.0f);
@@ -821,12 +801,9 @@ const TreeVec3 kVec3ZAxis = TreeVec3(0.0f, 0.0f, 1.0f);
 // Builds a point tree over a render model's vertices: all vertices of the current
 // LOD when `frame` is null, otherwise only the vertex ranges that belong to `frame`.  Each point
 // goes through the inverse of the model's (or the frame's) GetMatrixIn(0) matrix, then all of
-// them through the inverse of `m`.  Only the frame branch reassigns `total` (retail keeps the
-// summed count in the frame==0 branch and copies the gathered count in the other one).
-// The `TreeVec3* p = &points[count]` locals of both vertex loops give retail's operand order
-// (written as points[count] the frame==0 loop's y row comes out z-term first and the frame
-// loop reads [vertices+offset] for retail's [offset+vertices]: 1601/1608; the local in only
-// one loop gives 1604 or 1601).
+// them through the inverse of `m`.  Without a frame `total` keeps the summed vertex count;
+// the frame branch sets it to the number of points it gathered.
+//! codegen: a point local in both vertex loops -> BOUNDINGBOXTREE.md#buildmodelpointtree
 void BuildModelPointTree(BoxTreeNode* root, TreeMatrix4* m, TreeModelSource* model,
                          SoultreeObject* frame)
 {
@@ -897,10 +874,10 @@ void BuildModelPointTree(BoxTreeNode* root, TreeMatrix4* m, TreeModelSource* mod
 }
 
 // BuildTriangleNode for a model (box) tree: element i is the box boxes[2*i],
-// boxes[2*i+1] with centre centers[i]; a leaf holds one box.  Retail copies only the
-// partitioned centres back, not the box corners, and reads the right-hand centres from index
-// leftCount on, so below the root the subtrees work on boxes that were never reordered (both
-// kept as decoded).
+// boxes[2*i+1] with centre centers[i]; a leaf holds one box.  Only the partitioned centres
+// are copied back, not the box corners, and the right-hand centres from index leftCount on,
+// so below the root the subtrees work on boxes that were never reordered.
+//! retail-quirk: copies back only the centres, the right half's from leftCount on -> BOUNDINGBOXTREE.md#buildboxnode
 void BuildBoxNode(BoxTreeNode* node, TreeVec3* boxes, TreeVec3* centers, int count)
 {
     float split;
@@ -1016,8 +993,8 @@ void AxisAngleMatrix(Matrix4* m, float x, float y, float z, float angle)
 
 // ---------------------------------------------------------------------------------------------
 // Loading.  A node record is one float (>= 0: interior, the value is the box volume; < 0: leaf)
-// followed by the node's fields, each read with its own 0x00461640 read; interior nodes are
-// followed by their two subtrees.
+// followed by the node's fields, each read on its own; interior nodes are followed by their
+// two subtrees.
 
 // Reads a triangle-tree node and its subtrees.
 void ReadTriangleNode(BoxTreeNode** out, FileStream* file)

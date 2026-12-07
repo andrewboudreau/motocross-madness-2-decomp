@@ -9,13 +9,11 @@ and box node and tree builders, BuildModelPointTree `0x0042d390`, AxisAngleMatri
 the eight `$E`. Its bindings were read back from the retail relocation
 sites after a masked match. Each float constant was checked against its
 stored value, and the kVec3 addresses against the `$E` bodies. The stream
-stand-in is now the shared `FileStream`. BuildModelPointTree
-needs a `TreeVec3* p = &points[count]` local in both vertex loops for
-retail's operand order. Near miss, in the unit in retail order with a
-`// Not exact` status comment: GatherModelTriangles `0x0042c260`
-(1626/1627; [forms tried](#gathermodeltriangles-0x0042c260-forms-tried)).
-It replaced the game build's bring-up copy
-(`src/bringup/Group0_GatherModelTriangles.cpp`).
+stand-in is now the shared `FileStream`. Near miss, in the unit in retail
+order and tagged `//! nonmatching`: GatherModelTriangles `0x0042c260`
+([its entry](#gathermodeltriangles)). It replaced the game build's bring-up
+copy. The source's other `//!` tags point at the entries under
+[Functions](#functions); the header's at [Header](#header).
 
 The code before `0x0042ad30` is a separate, unattested unit. It has its
 own kVec3 `$E` set (`0x00429400`), its own bss, and the five empty `$E`
@@ -54,30 +52,118 @@ and [INLINE_ASM.md](INLINE_ASM.md).
 - Its `__FILE__` string is at `0x005682bc` (confirmed). The xrefs
   `0x0042b75e..0x0042e257` are DebugMalloc and debug-delete calls with lines
   `0x24d..0x59e`.
-- The partition and bounds helpers `0x0042ad30..0x0042b5eb` open the unit; only
-  this file calls them.
-- No RTTI: the file has no classes, only free functions over plain structs.
-- Layouts (decoded accesses, names tier 3; the `// +0xNN` comments in
-  `src/krusty2/BoundingBoxTreeBuild.h`): an interior node is 0x24 bytes,
-  `{volume, center, halfExtents, child[2]}`, and `volume >= 0` marks it. Leaves
-  start with the marker -1.0f: triangle 0x1c (`ushort vertex[3]`, normal,
-  planeOffset), box 0x1c, point 0x10. A build record is 0x2c bytes, sorted with
-  `rep movsd` (ecx = 0xb). The render-model LOD, mesh, part and vertex stand-ins
-  have strides 8, 0x38, 0x14 and 0x20, from the model-gathering functions.
-- The four vector `$E` initializers `0x0042d250..0x0042d38b` build zero
-  `0x00579680`, X `0x00579690`, Y `0x005796a0` and Z `0x00579670`. Their line
-  numbers put them in the middle of the file, but GatherModelTriangles uses them
-  earlier, so the header declares them `extern` and the file defines them midway
-  (tier 3; the image does not show linkage).
-- BuildBoxNode `0x0042d9e0` keeps a retail bug: the right half's centres are
-  copied back from `rightCenters[leftCount + i]`.
-- The matrix code matches only through pointer-taking inline helpers
-  (`InvertRigid(&m)`, `TransformPoint(&out, v, &m)`); the same statements on a
-  local matrix make VC6 order the x87 operands differently.
+- The partition and bounds helpers `0x0042ad30..0x0042b5eb` open the unit
+  (strong inference): they push no `__FILE__`, and every direct call to them
+  comes from this file's functions.
+- After `0x0042e2a3` come the out-of-line rigid inverse `0x0042e2b0`
+  ([COLLISION_TRANSFORMS.md](COLLISION_TRANSFORMS.md)) and then Camera.cpp
+  `0x0042e340`; the code before the unit is BoundingBoxTreeQuery.cpp (above).
+- No RTTI: the file has no classes, only free functions over plain structs,
+  so its names are ours ([NAMING.md](NAMING.md#name-evidence-from-source-comments)).
+- Layouts (decoded accesses, names tier 3; `tools/layout_report.py` gives the
+  compiled ones): an interior node is 0x24 bytes,
+  `{volume, center, halfExtents, child[2]}`, and `volume >= 0` marks it
+  (DebugMalloc(0x24) at lines 0x24f, 0x255, 0x4cc, 0x4d2, 0x52c and 0x582).
+  Leaves start with the marker -1.0f: triangle 0x1c (`ushort vertex[3]`,
+  normal, planeOffset; lines 0x24d, 0x253 and 0x548), box 0x1c (lines 0x4ca
+  and 0x4d0), point 0x10 (line 0x59e). A build record is 0x2c bytes, sorted
+  with `rep movsd` (ecx = 0xb); the leaf copies its normal (+0x0c) and
+  planeOffset (+0x28). The render-model types are in [Header](#header).
+- The readers read every field with its own FileStream::Read `0x00461640`
+  call (buffer, size, count: the fread order).
+
+## Header
+
+`BoundingBoxTreeBuild.h` declares the builder's own vector and matrix, the
+nodes and the render-model types the builder reads.
+
+- TreeVec3 is three floats; a copy is three dword moves. Its operators are
+  d3dvec.inl's, like Math3D.h's Vec3, and the bounds helpers' centre and
+  half-size code goes through by-value temporaries. It is a type of its own
+  because Math3D.h's Vec3 brings that header's four per-file vector constants,
+  whose `$E` initializers would open the unit; this unit has its own four,
+  midway ([the vector constants](#the-vector-constants)). The header tags it
+  `//! codegen`.
+- TreeMatrix4 is row-major for row vectors (v' = v * M, translation in row 3),
+  tier 2 from ComputePointBounds `0x0042aff0`: x' = x*_11 + y*_21 + z*_31 + _41.
+- The model types are the builder's views of the render model
+  ([NAMING.md](NAMING.md#terrain-collision-soultree-and-shadow-group-b2)): TreeModelSource
+  is a D3DIMSoultreeObject (its SoultreeObject part is 0x1a4 bytes),
+  TreeModelLod (8 bytes) one level of detail, TreeModelMesh (0x38) a
+  SoultreeSurface, TreeModelPart (0x14) a SoultreeVertexGroup, TreeModelTriangle
+  three 16-bit indices (6 bytes) and TreeModelVertex a D3DVERTEX (0x20): the
+  parts' vertex ranges are byte offsets divided by its size. The strides are
+  BuildModelPointTree's `0x0042d390` and GatherModelTriangles' `0x0042c260`;
+  TransformVertexGroups `0x00440d40` stores its argument in currentLod.
+- The header's TriangleNormal for TreeVec3 is not called: the builder calls
+  MatrixUtil.h's `0x004a11e0` (cdecl, outside this unit) through Vector3
+  casts.
+
+## Functions
+
+In retail order. The forms below reproduce retail; the original text is
+unknown (tier 3).
+
+### Helpers
+
+TransformPoint and InvertRigid (BoundingBoxTreeBuild.h). The matrix code
+matches only through these pointer-taking inline helpers (`InvertRigid(&m)`,
+`TransformPoint(&out, v, &m)`): the same statements written on the local
+matrix make VC6 order the x87 operands differently. TransformPoint is
+Vec3TransformPoint `0x0042a510` written out inline, with the same signature.
+BuildModelBoxTree `0x0042dc90` inlines exactly InvertRigid's body; the
+out-of-line copy `0x0042e2b0` is CollisionTransforms.cpp's
+InvertRigidTransform. The header tags both `//! codegen`.
+
+### ChooseTriangleSplit
+
+Exact. Each cut is written `(extent / 20) * (step + 1)`: that grouping keeps
+retail's `fmul 0.05` / `fimul` order; without it VC6 reassociates the product
+(and folds `0.05 * 4` in the first cut). Tagged `//! codegen`.
+
+### GatherModelTriangles
+
+Not exact: 1626/1627, aligned 494/495 (re-measured 2026-12-07 with
+`tools/match_one.py`, unchanged). One SIB byte: in the remap pass retail
+addresses `keep[corners[k]]` as `[offset + keep]` (`cmp [eax + esi], 0`, eax
+the scaled corner) and VC6 as `[keep + offset]`; the record below names the
+two the other way round. `remap = 0;` at the top of the function gives
+retail's reload order before the 0x348 allocation; the cleared value is never
+read. The forms tried are [below](#gathermodeltriangles-0x0042c260-forms-tried).
+
+### The vector constants
+
+The four `$E` initializers `0x0042d250..0x0042d38b` (a jmp thunk and a body
+each) build (0,0,0), (1,0,0), (0,1,0) and (0,0,1) in a stack temporary and copy
+them into the 12-byte globals zero `0x00579680`, X `0x00579690`, Y
+`0x005796a0` and Z `0x00579670`: the copy-initialised shape that opens about 73
+other retail units ([PHYSICS_MATH.md](PHYSICS_MATH.md#the-vector-constants)).
+Here they sit in the middle of the file, after BuildPointNode (last line
+0x43a) and before BuildModelPointTree (first line 0x44f), and VC6 emits `$E`
+code where the object is defined. GatherModelTriangles (line 0x2fc) uses three
+of them earlier, so BoundingBoxTreeBuild.h declares them `extern`, which makes
+these definitions external (tier 3; the image does not show linkage). The
+names are ours. The four definitions share one `//! codegen` tag.
+
+### BuildModelPointTree
+
+Exact. The `TreeVec3* point = &points[count]` locals of both vertex loops give
+retail's operand order: written as `points[count]`, the frame==0 loop's y row
+comes out z-term first and the frame loop reads `[vertices+offset]` for
+retail's `[offset+vertices]` (1601/1608); the local in only one loop gives
+1604 or 1601. Tagged `//! codegen`.
+
+### BuildBoxNode
+
+Exact. Retail copies only the partitioned centres back, not the box corners,
+and reads the right half's centres from `rightCenters[leftCount + i]`, so below
+the root the subtrees work on boxes that were never reordered. Both are kept as
+decoded; tagged `//! retail-quirk`.
 
 ## GatherModelTriangles `0x0042c260`: forms tried
 
-Carried over from the header of the former `samples/physics/bvh/BoundingBoxTreeBuildNearMisses.cpp` when the body moved into BoundingBoxTreeBuild.cpp.
+Carried over from the header of the former near-miss sample when the body
+moved into BoundingBoxTreeBuild.cpp.
 
 ```text
 PARTIAL 1626/1627: same size and instructions apart from one ModRM/SIB byte: the remap pass

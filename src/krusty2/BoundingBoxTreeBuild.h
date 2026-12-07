@@ -1,13 +1,11 @@
-// BoundingBoxTreeBuild.h -- types shared by the bounding-box tree builder
-// (D:\aardvark\VC\krusty2\BoundingBoxTreeBuild.cpp, src/krusty2/BoundingBoxTreeBuild.cpp).
-// Header name and all type names are ours (tier 3); the layouts come from the decoded accesses
-// noted on each member.  The scene-graph and model types are local stand-ins seen from this
-// file only.
+// BoundingBoxTreeBuild.h
 //
-// The trees are the ones CollisionObject's hull/model/mesh payloads hang off (+0x188 triangle
-// tree, +0x18c point tree; see CollisionObject.h and the collision samples'
-// CollisionTreeNode).  Every node starts with a float: >= 0 marks an interior node and holds
-// the volume of its box; -1.0f marks a leaf.
+// The types the bounding-box tree builder shares with the collision code. A
+// tree is a binary tree of axis-aligned boxes over triangles, over points or
+// over the element boxes of a model; a collision hull keeps a triangle tree and
+// a point tree, a static mesh a box tree. Every node starts with a float: an
+// interior node keeps the volume of its box there (never negative), a leaf
+// -1.0f. The builder reads the render model through the model types below.
 #ifndef BOUNDING_BOX_TREE_BUILD_H
 #define BOUNDING_BOX_TREE_BUILD_H
 
@@ -15,10 +13,10 @@
 #include "BoundingBoxTreeFunctions.h"
 #include "SoultreeObject.h"
 
-// Three consecutive floats; copies are three dword moves (tier 1).  A local type, because
-// this TU has none of the per-TU $E vector-constant initialisers that common/Math3D.h adds;
-// the inline operators mirror d3dvec.inl like common/Math3D.h's Vec3 (the centre/half-size
-// code in the bounds helpers goes through by-value temporaries).
+// The builder's vector, three floats, with d3dvec.inl's operators. Math3D.h's
+// Vec3 would bring the four vector constants that header gives every file; this
+// file defines its own, midway.
+//! codegen: the builder's own vector type -> BOUNDINGBOXTREE.md#header
 struct TreeVec3 {
     float x, y, z;
 
@@ -30,8 +28,8 @@ inline TreeVec3 operator+(const TreeVec3& a, const TreeVec3& b) { return TreeVec
 inline TreeVec3 operator-(const TreeVec3& a, const TreeVec3& b) { return TreeVec3(a.x - b.x, a.y - b.y, a.z - b.z); }
 inline TreeVec3 operator*(const TreeVec3& v, float s) { return TreeVec3(s * v.x, s * v.y, s * v.z); }
 
-// 4x4 row-major matrix, row-vector convention (v' = v * M, translation in row 3); tier 2 from
-// the point transform in ComputePointBounds (0x0042aff0): x' = x*_11 + y*_21 + z*_31 + _41.
+// A 4x4 matrix, row-major, for row vectors (v' = v * M), with the translation
+// in the last row.
 struct TreeMatrix4 {
     float _11, _12, _13, _14;
     float _21, _22, _23, _24;
@@ -39,7 +37,7 @@ struct TreeMatrix4 {
     float _41, _42, _43, _44;
 };
 
-// out = v * m without the translation row (directions: the face normals in 0x0042cc60).
+// out = v * m without the translation row: a direction, such as a face normal.
 inline void RotateVector(TreeVec3* out, TreeVec3 v, const TreeMatrix4* m)
 {
     out->x = v.x * m->_11 + v.y * m->_21 + v.z * m->_31;
@@ -47,8 +45,8 @@ inline void RotateVector(TreeVec3* out, TreeVec3 v, const TreeMatrix4* m)
     out->z = v.x * m->_13 + v.y * m->_23 + v.z * m->_33;
 }
 
-// out = v * m with the translation row added: the inline form of Vec3TransformPoint
-// (0x0042a510, same signature).
+// out = v * m with the translation row added: a point.
+//! codegen: Vec3TransformPoint written out inline -> BOUNDINGBOXTREE.md#helpers
 inline void TransformPoint(TreeVec3* out, TreeVec3 v, const TreeMatrix4* m)
 {
     out->x = v.x * m->_11 + v.y * m->_21 + v.z * m->_31 + m->_41;
@@ -56,10 +54,10 @@ inline void TransformPoint(TreeVec3* out, TreeVec3 v, const TreeMatrix4* m)
     out->z = v.x * m->_13 + v.y * m->_23 + v.z * m->_33 + m->_43;
 }
 
-// In-place inverse of a rigid transform: transpose the rotation block, then rotate the
-// translation back and negate it.  BuildModelBoxTree (0x0042dc90) inlines exactly this body
-// (it must go through the pointer: the same statements written on the local matrix directly
-// make VC6 order the x87 operands differently); the out-of-line copy at 0x0042e2b0 has the same body (src/krusty2/CollisionTransforms.cpp).
+// Inverts a rigid transform in place: transposes the rotation, then rotates the
+// translation back and negates it. CollisionTransforms.cpp's InvertRigidTransform
+// is the out-of-line copy.
+//! codegen: through the pointer, not on the caller's matrix -> BOUNDINGBOXTREE.md#helpers
 inline void InvertRigid(TreeMatrix4* m)
 {
     float swap;
@@ -75,7 +73,7 @@ inline void InvertRigid(TreeMatrix4* m)
     m->_43 = t.z;
 }
 
-// Interior node, 0x24 bytes (DebugMalloc(0x24) at lines 0x24f/0x255/0x4cc/0x4d2/0x52c/0x582).
+// An interior node.
 struct BoxTreeNode {
     float volume;               // box volume (output of the bounds helpers); >= 0 = interior
     TreeVec3 center;            // box centre
@@ -83,101 +81,98 @@ struct BoxTreeNode {
     BoxTreeNode* child[2];
 };
 
-// Triangle leaf, 0x1c bytes (DebugMalloc(0x1c) at lines 0x24d/0x253/0x548).
+// A triangle leaf.
 struct BoxTreeTriangleLeaf {
     float marker;               // -1.0f
     unsigned short vertex[3];   // vertex indices (narrowed from the build records' ints)
-    TreeVec3 normal;            // face normal (copied from the build record's +0x0c)
-    float planeOffset;          // copied from the build record's planeOffset (+0x28)
+    TreeVec3 normal;            // face normal, from the build record
+    float planeOffset;          // from the build record
 };
 
-// Box leaf of a model tree, 0x1c bytes (DebugMalloc(0x1c) at lines 0x4ca/0x4d0).
+// A box leaf of a model tree.
 struct BoxTreeBoxLeaf {
     float marker;               // -1.0f
     TreeVec3 corner[2];         // the two corners of the element box
 };
 
-// Point leaf, 0x10 bytes (DebugMalloc(0x10) at line 0x59e).
+// A point leaf.
 struct BoxTreePointLeaf {
     float marker;               // -1.0f
     TreeVec3 point;
 };
 
-// Triangle record the builder sorts, 0x2c bytes (rep movsd ecx=0xb).
+// The triangle record the builder sorts.
 struct TreeBuildTriangle {
     int vertex[3];              // indices into the vertex array
     TreeVec3 normal;            // copied into the leaf
     TreeVec3 centroid;          // the split tests compare it with the split plane
     int field_0x24;
-    float planeOffset;          // TriangleNormal's fifth (plane offset) output in
-                                // BuildTriangleMeshTree (0x0042cc60); copied into the leaf
+    float planeOffset;          // TriangleNormal's plane offset; copied into the leaf
 };
 
-// The resource stream (TextureMap.h); ReadTriangleMesh/ReadTriangleNode/ReadPointNode read
-// through 0x00461640 (buffer, size, count), the fread order.
+// The resource stream the readers read the trees from.
 class FileStream;
 
-// 0x004a11e0 (cdecl, outside this file): unit normal of the triangle (a, b, c); the fifth
-// argument receives the plane offset (same declaration as Terrain.h's
-// TerrainTriangleNormal, local stand-in type).
+// The unit normal of the triangle (a, b, c) and its plane's offset. The builder
+// calls MatrixUtil.h's declaration, for Vector3; Terrain.h declares the same
+// function as TerrainTriangleNormal.
 void TriangleNormal(const TreeVec3* a, const TreeVec3* b, const TreeVec3* c, TreeVec3* normal,
                     float* planeOffset);
 
-// Vertex of a render mesh, 0x20 bytes (D3DVERTEX-sized: part ranges are byte offsets divided by
-// sizeof); only the position is read here.
+// A vertex of a render mesh, a D3DVERTEX; only the position is read here.
 struct TreeModelVertex {
-    TreeVec3 position;          // copied into the point list by 0x0042d390
+    TreeVec3 position;          // copied into the point list by BuildModelPointTree
     float field_0x0c[5];
 };
 
-// Vertex range of a mesh that belongs to one frame, 0x14 bytes (stride in 0x0042d390).
+// The vertex range of a mesh that belongs to one frame.
 struct TreeModelPart {
-    SoultreeObject* frame;      // compared with the frame argument of 0x0042d390/0x0042c260
+    SoultreeObject* frame;      // compared with the frame argument of the gatherers
     int vertexCount;            // length of the range
     TreeModelVertex* firstVertex;  // start of the range inside the mesh's vertices
     int localVertices;
     int normals;
 };
 
-// Triangle of a render mesh: three 16-bit vertex indices, 6 bytes (stride in 0x0042c260).
+// A triangle of a render mesh: three vertex indices.
 struct TreeModelTriangle {
     unsigned short vertex[3];   // indices into the mesh's vertices
 };
 
-// Mesh of a render model LOD, 0x38 bytes (stride in 0x0042d390 and 0x0042c260).
+// A mesh of one level of detail of a render model.
 struct TreeModelMesh {
     int partCount;              // entries in parts
     TreeModelPart* parts;
     int vertexCount;            // summed for the point list size; loop bound over vertices
-    int triangleCount;          // summed by 0x0042c260; loop bound over triangles
+    int triangleCount;          // summed by GatherModelTriangles; loop bound over triangles
     TreeModelVertex* vertices;  // base of the parts' firstVertex ranges
-    TreeModelVertex* localVertices;  // 0x0042c260 reads node-space positions from here
-                                     // instead of +0x10 when it gathers a single frame's triangles
+    TreeModelVertex* localVertices;  // node-space positions: GatherModelTriangles reads them
+                                     // instead of vertices for one frame's triangles
     int normals;
-    TreeModelTriangle* triangles;  // read by 0x0042c260
+    TreeModelTriangle* triangles;  // read by GatherModelTriangles
     char pad_0x20[0x38 - 0x20];
 };
 
-// LOD entry of a render model, 8 bytes: the meshes of that level.
+// One level of detail of a render model: its meshes.
 struct TreeModelLod {
     int meshCount;
     TreeModelMesh* meshes;
 };
 
-// Render model: the D3DIMSoultreeObject (D3DIMSoulTree.CPP) seen from this file.  The scene node
-// part is the real SoultreeObject (0x1a4 bytes); the LOD tables are the views above.
+// The render model, a D3DIMSoultreeObject (D3DIMSoulTree.h), as the builder reads
+// it: a SoultreeObject scene node with the level-of-detail tables above.
 class TreeModelSource : public SoultreeObject {
 public:
-    int useLighting;            // saved, cleared around TransformVertexGroups(-1) and restored by
-                                // 0x0042c260
+    int useLighting;            // GatherModelTriangles clears it around
+                                // TransformVertexGroups(-1) and restores it
     char pad_0x1a8[0x27c - 0x1a8];
-    int currentLod;             // index into lods (0x00440d40 stores its argument here)
+    int currentLod;             // index into lods (TransformVertexGroups stores its argument here)
     char pad_0x280[0x28c - 0x280];
     TreeModelLod* lods;         // indexed by currentLod
 };
 
-// Vector constants defined midway through BoundingBoxTreeBuild.cpp (0x00579680 zero,
-// 0x00579690 x, 0x005796a0 y, 0x00579670 z; $E initializers 0x0042d250..).  Names tier 3.
+// The zero vector and the three unit axes, defined midway through
+// BoundingBoxTreeBuild.cpp; GatherModelTriangles, earlier in the file, uses them.
 extern const TreeVec3 kVec3Zero;
 extern const TreeVec3 kVec3XAxis;
 extern const TreeVec3 kVec3YAxis;
@@ -189,7 +184,7 @@ extern const TreeVec3 kVec3ZAxis;
 void GatherModelTriangles(TreeModelSource* model, SoultreeObject* frame, int* triCount,
                           int* vertCount, int** indices, TreeVec3** verts);
 
-// Partition and bounds helpers (0x0042ad30..0x0042b5eb), the first functions of this file.
+// The partition and bounds helpers, the first functions of BoundingBoxTreeBuild.cpp.
 int SplitTriangles(const TreeBuildTriangle* tris, TreeBuildTriangle* left,
                    TreeBuildTriangle* right, int count, int* leftCount, int* rightCount,
                    float split, int axis);

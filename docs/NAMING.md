@@ -6029,6 +6029,7 @@ Naming evidence that sat in source comments and that no row above records
 | GhostModCore.h | `timeRemaining`, `totalDuration` | 3 | Ours; only the class name is retail's (RTTI). StartFade sets both to `duration` (FLT_MAX for none); Tick counts timeRemaining down by the game's frame time, and ModifyMesh sets the vertex alpha from their ratio. |
 | TransparencyMod.h | `appliedState`, `isTransparent`, `alpha`, `surfacesDrawn` | 3 | Ours; only the class name is retail's (RTTI). ModifyMesh latches isTransparent into appliedState after a whole level of detail, counting the surfaces drawn meanwhile, and writes `alpha` into the vertex colours while isTransparent is set; ArcadeObject's loader stores its own `alpha` there. |
 | Quantize.h | ColorMapper's members | 3 | Ours; only the class name is retail's (RTTI). The `TextureColorMapperView` rows above give the getters' offsets. |
+| BoundingBoxTreeBuild.h, BoundingBoxTreeBuild.cpp | `TreeVec3`, `TreeMatrix4`, the node, leaf, build-record and render-model types and their members; the builder's functions; `kVec3Zero`, `kVec3XAxis`, `kVec3YAxis`, `kVec3ZAxis` | 3 | Named for what the decoded code does. The unit has its `__FILE__` string but no RTTI, so no other name is attested ([BOUNDINGBOXTREE.md](BOUNDINGBOXTREE.md#box-tree-builder-evidence-and-layouts)). The render-model types are views of D3DIMSoultreeObject and its surfaces (Wave 27 rows). |
 
 ## TrackGame options named after their dialog controls (2026-12-07)
 
