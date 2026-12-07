@@ -199,7 +199,6 @@
     "src/krusty2/NationalRace.cpp": {"addr-comment": 4, "offset-comment": 2},
     "src/krusty2/Net.cpp": {"placeholder-name": 2},
     "src/krusty2/Net.h": {"placeholder-name": 2},
-    "src/krusty2/NetMessageType.h": {"addr-comment": 15, "offset-comment": 5},
     "src/krusty2/NetProcs.h": {"addr-comment": 23, "offset-comment": 3},
     "src/krusty2/NetThread.cpp": {"addr-comment": 5, "status-comment": 2},
     "src/krusty2/NetThread.h": {"addr-comment": 1, "offset-comment": 2, "status-comment": 1},
