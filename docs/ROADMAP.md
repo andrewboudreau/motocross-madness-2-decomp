@@ -41,9 +41,9 @@ and has all of these:
 | Measure | Value |
 |---|---|
 | Game build | 222/222 TUs compile and link (191 reconstructed, 31 krusty2; no bring-up, no sample) |
-| Linked census, bodies of 32 bytes or more | 2675/2839 strict exact; 864,745 of 1,184,871 bytes (73.0%); 164 nonexact, 16 of them masked-exact |
-| Linked census, all sizes | 3358/3522 strict exact (73.3% of bytes) |
-| Calibration | 3059/3060 pairs, 3111 cases (SetFollowedRacer only) |
+| Linked census, bodies of 32 bytes or more | 2678/2839 strict exact; 867,982 of 1,184,871 bytes (73.3%); 161 nonexact, 16 of them masked-exact |
+| Linked census, all sizes | 3361/3522 strict exact (73.6% of bytes) |
+| Calibration | 3062/3063 pairs, 3114 cases (SetFollowedRacer only) |
 | Physics `--strict` | 1095/1154 |
 | `audit_bindings` | 227 files, 14394 bindings, 0 findings; `stale_bindings` 0 keys that no built object names |
 | Vtable audit | 7315/7317 slots ok, 2 informational |
@@ -101,9 +101,11 @@ Status 2026-12-07: all eight are in. The pin registry holds 224 pins in
 repins at two roots ([TOOLCHAIN.md](TOOLCHAIN.md#pin-registry)).
 `tools/nonexact_proof.py` ([NONEXACT_PROOF.md](NONEXACT_PROOF.md)) proved
 every nonexact row with an emulation case on the 5275cb2e build: 165 of
-167 rows, 318,974 of 324,770 bytes, none differing from retail.
-Scene::ReadAnimations and EcoSystem::WriteListing have no case yet. The
-style lint stands at 13,547 flagged lines after S2 (`docs/STYLE_LINT.md`).
+167 rows, 318,974 of 324,770 bytes, none differing from retail. The last
+two rows have cases now: EcoSystem::WriteListing proves, and
+Scene::ReadAnimations proves once retail's own sltPath overflow is left out
+([NONEXACT_PROOF.md](NONEXACT_PROOF.md#writelisting-and-readanimations)). The
+style lint stands at 12,959 flagged lines (`docs/STYLE_LINT.md`).
 
 ### W2. Live validation and #36 (M, needs the user's console session)
 
@@ -206,7 +208,7 @@ tag per definition:
 |---|---|---|
 | S1 | Done 2026-12-07: address comments where a binding or calibration case holds the address (4,940 comments in 340 files) | token_equiv; objproof 222 IDENTICAL |
 | S2 | Done 2026-12-07: offset, slot and size annotations the compiler's layout confirms (4,003 comments in 185 files) | token_equiv 185 files; objproof 198 units IDENTICAL; kept-text check |
-| S3 | Prose to unit docs, file headers rewritten, tags added, worst files first (GameUi, TrackGame.h, CollisionObject, KrustyBike, Griddraw.h) | token_equiv per commit |
+| S3 | Prose to unit docs, file headers rewritten, tags added, worst files first. Pilot done 2026-12-07: TrackGame.h and CollisionObject (736 flagged lines to 170; 52 `//!` tags; the evidence in TRACKGAME.md, UIINFO.md, NAMING.md and the new COLLISIONOBJECT.md); the rules are [SOURCE_STYLE.md](SOURCE_STYLE.md). Next: GameUi, KrustyBike, Griddraw.h | token_equiv per commit; objproof IDENTICAL |
 | S4 | Function braces on their own line; `#ifndef NAME_H` guards | token_equiv; preprocessor diff for guards |
 | S5 | Decimal line numbers, `NULL`, SDK spellings in one compat header, `min`/`max` | token_equiv `--values`, then objproof IDENTICAL |
 | S6 | Identifier casing and names from retail strings (`LpGame`, `LpNetworkInterface`, DDERR names) | objproof NAME-ONLY, sentinels |
@@ -288,7 +290,15 @@ re-read of the bytes, 5 unmeasured. The order:
    not merged yet: it moves expected values in two test files. ProjectPoints
    and the ContainsPoint pair were not re-attempted; their docs already list
    the forms, and there is no new idea.
-6. The large structural rows (SimulateLookAhead, DrawCurrentLod,
+6. Round 6, 2026-12-07: BuildNodeTexture 0x47d470, ModifyMesh 0x4a4c60 and
+   PayOutRace 0x4d8c40 are exact. PositionAtTime rose from 299 to 671 of
+   843, DrawCircle from 836 to 885 of 917 and CopyRectTo from 364 to 402 of
+   750; TextureHasColor's row loop is retail's (75 of 84 instructions
+   aligned, from 49) and CreateSurface keeps retail's format list per
+   fallback case (557 of 579 aligned). Eight rows have their new forms
+   recorded in their unit docs. ReadAnimations 0x4edfe0 lays out its frame
+   differently: retail puts vuePath after sltPath.
+7. The large structural rows (SimulateLookAhead, DrawCurrentLod,
    IntersectSegment, the motion blends, ParticleManager::Render3D,
    WalkVisibilityQuadrants) after the tools below exist.
 

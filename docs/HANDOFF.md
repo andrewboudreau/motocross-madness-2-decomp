@@ -13,24 +13,25 @@ chronology. Replace this file when the state changes; don't append to it.
 
 | Gate | Value |
 |---|---|
-| Calibration (`config/decompilation_progress.json`) | 3059/3060 exact pairs, 3111 cases, 3104 strict rows, 3096 distinct. The one nonexact pair is SetFollowedRacer 0x4a9e80. |
-| Linked census `python tools/linked_accuracy.py --strict` | 2675/2839 bound bodies of 32 bytes or more strict exact, 864,745 of 1,184,871 bytes (73.0%); 164 nonexact, 16 of them masked-exact. All sizes: 3358/3522, 73.3%. |
+| Calibration (`config/decompilation_progress.json`) | 3062/3063 exact pairs, 3114 cases, 3107 strict rows, 3099 distinct. The one nonexact pair is SetFollowedRacer 0x4a9e80. |
+| Linked census `python tools/linked_accuracy.py --strict` | 2678/2839 bound bodies of 32 bytes or more strict exact, 867,982 of 1,184,871 bytes (73.3%); 161 nonexact, 16 of them masked-exact. All sizes: 3361/3522, 73.6%. |
 | Physics runner `python tools/run_physics_samples.py --strict` | 1095/1155 strict exact |
 | Game build `python tools/build_game.py` | 222/222 TUs compile and link; no sample or bring-up code is linked. Last live run 2026-11-05; see ROADMAP W2. |
 | `tools/audit_bindings.py` | 227 files, 14394 bindings, 0 findings; `tools/stale_bindings.py` finds no key that no built object names |
 | Full pytest suite (with private inputs) | 935 passed, 12 skipped, about 25 min (2026-12-07, 1fd6f8f6); `test_emu_diff` needs a game build in the checkout, or `vehicle_simulate_frame` faults on the retail side |
-| `make test` (no private inputs) | 987 tests OK, 218 skipped |
+| `make test` (no private inputs) | 988 tests OK, 219 skipped |
 | Pin registry `python tools/pins.py --check` | 224 pins in `tests/pins.json`, all current |
-| Nonexact behaviour proof `python tools/nonexact_proof.py` | 165 of the 167 nonexact rows of 5275cb2e proven: no difference from retail at fpcw 0x27f and 0x7f, every probe reached, every planted mutation caught; 2 rows have no case |
-| Doc lint `python tools/doc_lint.py --summary` | 132 dead paths in 46 of 279 tracked docs, no dead anchor; static_check fails on any rise above `config/doc_lint_baseline.json` ([TOOLCHAIN.md](TOOLCHAIN.md#doc-lint)) |
-| Style lint `python tools/style_lint.py --summary` | 13,547 flagged lines in 452 of 465 files; static_check fails on any rise above `config/style_baseline.json` ([STYLE_LINT.md](STYLE_LINT.md)) |
+| Nonexact behaviour proof `python tools/nonexact_proof.py` | 165 of the 167 nonexact rows of 5275cb2e proven: no difference from retail at fpcw 0x27f and 0x7f, every probe reached, every planted mutation caught. The other 2 rows have cases since: WriteListing proves, ReadAnimations proves without retail's own sltPath overflow ([NONEXACT_PROOF.md](NONEXACT_PROOF.md#writelisting-and-readanimations)). The five rows round 6 changed (CreateSurface, CopyRectTo, TextureHasColor, PositionAtTime, DrawCircle) prove again on build-vpacsd87. |
+| Doc lint `python tools/doc_lint.py --summary` | 131 dead paths in 45 of 282 tracked docs, no dead anchor; static_check fails on any rise above `config/doc_lint_baseline.json` ([TOOLCHAIN.md](TOOLCHAIN.md#doc-lint)) |
+| Style lint `python tools/style_lint.py --summary` | 12,959 flagged lines in 452 of 465 files; static_check fails on any rise above `config/style_baseline.json` ([STYLE_LINT.md](STYLE_LINT.md)) |
 
-Every nonexact body but two has a differential emulation case in
-`tools/emu_cases/`, and [NONEXACT_PROOF.md](NONEXACT_PROOF.md) proves each of
-them: 800 inputs at both control words, every probe reached, a planted
-mutation caught. No case differs from retail. Five rows agree only through a
-named harness artefact (a fault at another frame depth, or both runs stopping
-at the instruction limit with the same calls). The remaining misses are
+Every nonexact body has a differential emulation case in `tools/emu_cases/`,
+and [NONEXACT_PROOF.md](NONEXACT_PROOF.md) proves each of them: 800 inputs at
+both control words, every probe reached, a planted mutation caught. No case
+differs from retail. Five rows agree only through a named harness artefact (a
+fault at another frame depth, or both runs stopping at the instruction limit
+with the same calls), and Scene::ReadAnimations only once retail's own
+sltPath overflow is left out of its inputs. The remaining misses are
 therefore scheduling, register-allocation or layout differences, not
 gameplay bugs. The 2026-12-07 audit classed the 170 nonexact rows as 48
 closable with a known lever, 96 register or scheduling only, 21 needing a
@@ -40,6 +41,8 @@ re-read of the bytes and 5 unmeasured (ROADMAP W7).
 
 | Commit | Change |
 |---|---|
+| 5e250387..6ed336cf, b6a79bc9, fb1577bc | W7 round 6: BuildNodeTexture, ModifyMesh and PayOutRace exact; PositionAtTime, DrawCircle, CopyRectTo and TextureHasColor closer (census 2678/2839, `accuracy_diff` 0 regressions). W1: emulation cases for WriteListing and ReadAnimations; ReadAnimations differs only through retail's own sltPath overflow. |
+| 77fb46f2..682996e9 | W5 S3 pilot: TrackGame.h and CollisionObject rewritten in the developers' voice, with `//!` tags and the evidence moved to unit docs; the rules are [SOURCE_STYLE.md](SOURCE_STYLE.md). token_equiv, and objproof 105 units IDENTICAL. |
 | 82c38d5a, 4fe607e4 | W8: `tools/doc_lint.py` checks every path and anchor a tracked doc cites, with a ratchet in static_check; 11 dead references fixed (143 to 132). |
 | cd4dd8a7, 0f794b97 | W6 T0: `tools/type_census.py` sorts every type by shape and evidence ([CLASS_MODEL.md](CLASS_MODEL.md#type-census)); `tools/stale_bindings.py` removed 55 binding entries no built object names and rekeyed one (census rows, data accuracy and the vtable audit unchanged). |
 | b9e8aecb | W4 U1: 13 units take their retail names (`bikerace.cpp`, `FollowCam.cpp`, `PCTexMap.cpp`, `TextureCache.cpp`, ...). objproof 99 units IDENTICAL, the renamed ones differ only in their `__FILE__` literal; census unchanged; TextureCache now links in retail order. |

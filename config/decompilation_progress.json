@@ -4,10 +4,10 @@
   "retail_text_bytes": 1368518,
   "retail_source_paths": 111,
   "rtti_types": 252,
-  "vc6_selected_targets": 3060,
-  "vc6_exact_targets": 3059,
-  "notes": "3059 of 3060 unique retail address/extent pairs passed strict comparison in 3111 calibration cases using authentic VC6 SP3 (Windows, native CL.EXE). There are 3104 strict rows and 3096 distinct source/address/extent cases among them; multiple source definitions may share a retail address. Every strict comparison resolves all relocations or has no relocation bytes. The one nonexact pair is the FollowRacer.cpp near miss SetFollowedRacer (0x4a9e80). The seven bindings-free CompilerShapeProbe rows have no strict comparison; they remain deliberate regression probes. The separately reviewed physics runner has 1095 strict exact results among 1155 comparisons; those results are not included in this calibration percentage. Neither suite is a census of retail functions. The whole-game figure is the linked-build census: 2675 of 2839 bound functions of at least 32 bytes (864,745 of 1,184,871 bytes, 73.0%) compare strict exact in the source-built game (2026-12-07). RTTI/source-path and .text figures retain their hash-pinned executable provenance.",
-  "vc6_case_count": 3111,
+  "vc6_selected_targets": 3063,
+  "vc6_exact_targets": 3062,
+  "notes": "3062 of 3063 unique retail address/extent pairs passed strict comparison in 3114 calibration cases using authentic VC6 SP3 (Windows, native CL.EXE). There are 3107 strict rows and 3099 distinct source/address/extent cases among them; multiple source definitions may share a retail address. Every strict comparison resolves all relocations or has no relocation bytes. The one nonexact pair is the FollowRacer.cpp near miss SetFollowedRacer (0x4a9e80). The seven bindings-free CompilerShapeProbe rows have no strict comparison; they remain deliberate regression probes. The separately reviewed physics runner has 1095 strict exact results among 1155 comparisons; those results are not included in this calibration percentage. Neither suite is a census of retail functions. The whole-game figure is the linked-build census: 2678 of 2839 bound functions of at least 32 bytes (867,982 of 1,184,871 bytes, 73.3%) compare strict exact in the source-built game (2026-12-07). RTTI/source-path and .text figures retain their hash-pinned executable provenance.",
+  "vc6_case_count": 3114,
   "vc6_profile": "vc6_o2_mt",
-  "reviewed_commit": "calibration rerun after the W7 matching batch (RadarOverlay::DrawTrackOutline and the SP and MP race-info HandleEvent exact), 2026-12-07"
+  "reviewed_commit": "calibration rerun after W7 round 6 (BuildNodeTexture, ModifyMesh and PayOutRace exact), 2026-12-07"
 }
