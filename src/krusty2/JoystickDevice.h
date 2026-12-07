@@ -1,3 +1,7 @@
+// JoystickDevice.h
+//
+// A joystick or gamepad: its buttons, its six axes and the bindings they
+// feed, and the force-feedback calls PCJoystickDevice implements.
 #ifndef JOYSTICK_DEVICE_H
 #define JOYSTICK_DEVICE_H
 
@@ -5,16 +9,14 @@
 #include "ControlInterface.h"
 #include "PCInputDevice.h"
 
-// RTTI: JoystickDevice : PCInputDevice. It overrides slot 0, introduces
-// slot 2 (0x00489980) and pure slots 3-20 that PCJoystickDevice implements.
-// Signatures of slots not yet reconstructed are placeholders. TU not
-// established.
+// The joystick device; PCJoystickDevice reads it through DirectInput and
+// drives its force feedback.
 class JoystickDevice : public PCInputDevice {
 public:
     explicit JoystickDevice(int index);
 
     virtual void RemoveBindings(int id);
-    virtual ~JoystickDevice();          // 0x00489920 (deleting wrapper 0x00489900)
+    virtual ~JoystickDevice();
     // Copies the state of a pressed button into `entry`.
     virtual int IsButtonDown(int button, int modifier, InputButtonState* entry);
     virtual int GetPovAngle(int index, float* angle) = 0;
@@ -48,14 +50,14 @@ public:
     void FeedAxis(int axis, float value, float range);
     // State of `control` (negative: an axis direction).
     int GetControlState(int control, int modifier, InputButtonState* entry);
-    float GetAxisValue(int axis);    // axis value (OptionProcs.cpp)
+    float GetAxisValue(int axis);
 
     friend class ControlInterface; // reads the input entries
 
 protected:
     int joystickIndex;                     // constructor argument
     InputButtonState buttonStates[32];
-    float axisValues[6];                // axis values
+    float axisValues[6];
     ContainerList<ControlBinding*> axisBindings[6]; // bindings per axis
     unsigned char directionFlipped : 1;  // "JoyDirectionFlipped" setting
 };

@@ -1,3 +1,8 @@
+// JoystickDevice.cpp
+//
+// The joystick device: its button and control queries and the bindings its
+// axes feed.
+
 #include "JoystickDevice.h"
 
 #include "KeyboardDevice.h"
@@ -17,9 +22,6 @@ JoystickDevice::JoystickDevice(int index) : PCInputDevice(2)
 
 JoystickDevice::~JoystickDevice() {}
 
-// Modifier test shared by the button queries: through the keyboard when
-// there is one, else only "none" (0, 0x80000000 or 0x3f) holds. Inline: it
-// has no retail body of its own.
 // With a keyboard, `modifier` must hold on it; without one,
 // only "none" (0, 0x80000000 or 0x3f) is accepted.
 int JoystickDevice::IsButtonDown(int button, int modifier, InputButtonState* entry)
@@ -91,7 +93,8 @@ void JoystickDevice::FeedAxis(int axis, float value, float range)
 }
 
 // Controls -2 to -13 are axis directions (below 16384 or above
-// 49152, for enabled axes); others go through the control mapping to slot 2.
+// 49152, for enabled axes); others go through the control mapping to
+// IsButtonDown.
 int JoystickDevice::GetControlState(int control, int modifier, InputButtonState* entry)
 {
     if (control < 0) {
@@ -157,8 +160,8 @@ int JoystickDevice::GetControlState(int control, int modifier, InputButtonState*
 }
 
 // The current value of `axis`. Only OptionProcs.cpp's controls
-// dialog calls it out of line (0x004b331d, 0x004b57b9), to compare the axes
-// before and after waiting for a moved one.
+// dialog calls it out of line, to compare the axes before and after waiting
+// for a moved one.
 float JoystickDevice::GetAxisValue(int axis)
 {
     return axisValues[axis];
