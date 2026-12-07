@@ -48,6 +48,7 @@
 #include "SceneManager.h"
 #include "CarProcedural.h"
 #include "InputModifier.h"
+#include "DIKeyCodes.h"
 #include "RaceMode.h"
 #include "CameraState.h"
 #include "NetMessageType.h"
@@ -1954,6 +1955,20 @@ int KrustyBike::FindPlacement(int respawn, Vec3* outPosition, Vec3* outForward, 
     }
     // Retail leaves eax holding outForward (nonzero) on this path.
     return (int)outForward;
+}
+
+int Vehicle::UnknownVirtualSlot78()
+{
+    if (inputMap->IsDeviceButtonDown(3, 2, kModifierAny, 0) && !IsPovHatPressed(1))
+        return 1;
+    return inputMap->IsDeviceButtonDown(DIK_S, 0, kModifierAny, 0) != 0;
+}
+
+int Vehicle::UnknownVirtualSlot79()
+{
+    if (inputMap->IsDeviceButtonDown(4, 2, kModifierAny, 0) && !IsPovHatPressed(1))
+        return 1;
+    return inputMap->IsDeviceButtonDown(DIK_X, 0, kModifierAny, 0) != 0;
 }
 
 int KrustyBike::IsThrottleRequested()

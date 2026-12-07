@@ -1,7 +1,8 @@
 # Vehicle primary-vtable methods
 
-`src/krusty2/VehicleMethods.cpp` supplies thirteen exact method bodies;
-`src/krusty2/VehicleReset.cpp` supplies the complete slot 36 reset.
+`src/krusty2/VehicleMethods.cpp` supplies eleven exact method bodies,
+`src/krusty2/KrustyBike.cpp` slots 78 and 79, and
+`src/krusty2/VehicleReset.cpp` the complete slot 36 reset.
 All fourteen now have canonical providers for the production Vehicle, Bike
 and KrustyBike tables. Semantic names and original source grouping remain
 inferred; matching does not establish a complete working vehicle.
@@ -30,11 +31,20 @@ containing `.?AVVehicle@@`. The separate tables at offsets `0x21c` and
 body is admitted through its own table entry, not by assuming that shared
 tiny addresses identify the same C++ method.
 
-These bodies lie outside the Vehicle.cpp range: most occur among Bike.cpp
-methods, slots 78/79 in the KrustyBike.cpp range, and slot 92 in the
-Motnctrl.cpp range. Inline member COMDAT selection explains the distribution
-as a strong inference. Both files are reconstruction groupings, not recovered
-original translation units. Semantic field names remain provisional.
+These bodies lie outside the Vehicle.cpp range: ten among Bike.cpp's
+methods (`0x0040c4c0..0x0040cb9b`), slots 78/79 in the KrustyBike.cpp range
+and slot 92 in the Motnctrl.cpp range. Inline member COMDAT selection does not
+explain slots 78/79: the Bike and KrustyBike tables hold them too, and an
+inline copy from a header would go to the first object in link order that
+emits one, Bike.obj. They lie between KrustyBike.cpp's `__FILE__` loads, so
+they are that unit's definitions (strong inference) and live there since the
+U3 merge ([MOVING_UNITS.md](MOVING_UNITS.md)). The ten among Bike.cpp's
+methods fit either an inline copy or a Bike.cpp definition and stay here
+until that unit is worked; slot 92 is a `ret 8` that Character's table
+shares, an identical-code fold whose place proves no owner.
+VehicleMethods.cpp and VehicleReset.cpp are reconstruction groupings, not
+recovered original translation units. Semantic field names remain
+provisional.
 
 The [slot 36 reset](VEHICLE_RESET.md) uses the existing ordinary header-local
 zero and Y-axis vectors, plus the canonical SetPosition, SetAxesPtr and

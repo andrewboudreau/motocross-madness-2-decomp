@@ -1576,18 +1576,18 @@
       "bindings": "src/krusty2/VehicleMethods.bindings.json"
     },
     {
-      "source": "src/krusty2/VehicleMethods.cpp",
+      "source": "src/krusty2/KrustyBike.cpp",
       "symbol": "UnknownVirtualSlot78@Vehicle",
       "va": "0x492220",
       "extent": 76,
-      "bindings": "src/krusty2/VehicleMethods.bindings.json"
+      "bindings": "src/krusty2/KrustyBike.bindings.json"
     },
     {
-      "source": "src/krusty2/VehicleMethods.cpp",
+      "source": "src/krusty2/KrustyBike.cpp",
       "symbol": "UnknownVirtualSlot79@Vehicle",
       "va": "0x492270",
       "extent": 76,
-      "bindings": "src/krusty2/VehicleMethods.bindings.json"
+      "bindings": "src/krusty2/KrustyBike.bindings.json"
     },
     {
       "source": "src/krusty2/VehicleMethods.cpp",

@@ -290,10 +290,11 @@ on 2026-11-28: `LoadFont` (`0x00447a00`) is strict exact and the sweep lays
 the unit out identical.
 
 In the other 24 units with `gap_missing`, the only strict-exact owners in a
-gap are the `BikeRace` vector helpers and `Vehicle` slots 78 and 79
-(`src/krusty2/VehicleMethods.cpp`, at `0x00492220`/`0x00492270` inside
-`KrustyBike.cpp`). `KrustyBike.cpp` also has near-miss gaps, `order` and
-`unregistered` findings, so moving the two slots would not make it identical.
+gap were the `BikeRace` vector helpers and `Vehicle` slots 78 and 79 (at
+`0x00492220`/`0x00492270` inside `KrustyBike.cpp`). The two slots moved into
+`src/krusty2/KrustyBike.cpp` with U3 ([VEHICLE_METHODS.md](VEHICLE_METHODS.md));
+`KrustyBike.cpp` also has near-miss gaps, `order` and `unregistered`
+findings, so it is still not identical.
 
 Deleting-destructor placement. These points are confirmed with VC6 SP3 `/O2`
 probes using the `config/game_build.json` profile:

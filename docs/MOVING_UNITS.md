@@ -151,3 +151,16 @@ from or extra in the manifest, or a name that is not a retail spelling.
     does not reach. `PCInputDevice.cpp` (`0x004c25f0..0x004c276a`, no
     `__FILE__` load) sits just before the unit and may belong to it
     ([UNATTRIBUTED.md](UNATTRIBUTED.md)); the manifest lists it as unnamed.
+  - VehicleMethods into KrustyBike (part, done 2026-12-07): only Vehicle
+    slots 78 and 79 moved, to their retail place between FindPlacement and
+    IsThrottleRequested ([VEHICLE_METHODS.md](VEHICLE_METHODS.md)). The
+    plan's whole-file merge rested on those two of the file's twelve
+    counted functions. Ten lie among Bike.cpp's functions after its last
+    `__FILE__` load (`0x0040c4c0..0x0040cb9b`) and wait for Bike.cpp; slot
+    92 is an identical-code fold in Motnctrl.cpp's range. KrustyBike.cpp
+    gains `DIKeyCodes.h` (macros only) and VehicleMethods.cpp loses it and
+    `InputModifier.h`; the two objects' sections are unchanged. Six whole-object
+    pins of KrustyBike.cpp and two of VehicleMethods.cpp were repinned (two
+    sections more or fewer, relocations unchanged). VehicleMethods.cpp is now
+    unnamed, and its code sorting as `V` in Bike.cpp's range raises the
+    planned link-order count from 30 to 31 (`--write --accept-rises`).

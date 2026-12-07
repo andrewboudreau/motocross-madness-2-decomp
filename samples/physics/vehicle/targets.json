@@ -102,26 +102,6 @@
  {
   "class": "Vehicle",
   "source": "../../../src/krusty2/VehicleMethods.cpp",
-  "candidate_symbol_contains": "UnknownVirtualSlot78@Vehicle",
-  "target_va": "0x00492220",
-  "target_size": 76,
-  "expect": "exact",
-  "notes": "slot 78 (introduced); exact under vc6_o2_ml (no /G6)",
-  "bindings": "../../../src/krusty2/VehicleMethods.bindings.json"
- },
- {
-  "class": "Vehicle",
-  "source": "../../../src/krusty2/VehicleMethods.cpp",
-  "candidate_symbol_contains": "UnknownVirtualSlot79@Vehicle",
-  "target_va": "0x00492270",
-  "target_size": 76,
-  "expect": "exact",
-  "notes": "slot 79 (introduced); exact under vc6_o2_ml (no /G6)",
-  "bindings": "../../../src/krusty2/VehicleMethods.bindings.json"
- },
- {
-  "class": "Vehicle",
-  "source": "../../../src/krusty2/VehicleMethods.cpp",
   "candidate_symbol_contains": "ApplyLeanCorrection@Vehicle",
   "target_va": "0x004a6ba0",
   "target_size": 3,

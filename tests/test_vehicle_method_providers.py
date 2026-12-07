@@ -33,8 +33,12 @@ class VehicleMethodProviderTests(unittest.TestCase):
         name = b'.?AVVehicle@@\0'
         self.assertEqual(retail.bytes_at_va(0x566ca0, len(name)), name)
         slots = {23, 24, 25, 34, 35, 36, 45, 51, 52, 68, 69, 78, 79, 92}
+        # The unit that defines each slot: VehicleReset.cpp slot 36, KrustyBike.cpp the
+        # two input queries that lie in its retail code, VehicleMethods.cpp the rest.
+        provider = lambda slot: 'reset' if slot == 36 else 'krusty' if slot in (78, 79) else 'methods'
         sources = {
             'methods': 'src/krusty2/VehicleMethods.cpp',
+            'krusty': 'src/krusty2/KrustyBike.cpp',
             'owner': 'src/krusty2/Vehicle.cpp',
             'bike': 'src/krusty2/Bike.cpp',
             'reset': 'src/krusty2/VehicleReset.cpp',
@@ -58,13 +62,16 @@ class VehicleMethodProviderTests(unittest.TestCase):
             table_refs = {r.virtual_address - table.value:
                           owner.symbol_by_index[r.symbol_index].name
                           for r in owner.relocations if r.section_number == table.section_number}
-            definitions = {s.name for key in ('methods', 'reset') for s in objects[key].symbols
+            definitions = {s.name for key in ('methods', 'reset', 'krusty') for s in objects[key].symbols
                            if s.storage_class == 2 and s.section_number > 0}
-            path = ROOT / 'samples/physics/vehicle/targets.json'
+            providers = {ROOT / sources[key]: key for key in ('methods', 'reset', 'krusty')}
+            manifests = (ROOT / 'samples/physics/vehicle/targets.json', ROOT / 'src/krusty2/targets.json')
+            rows = [(path, target) for path in manifests
+                    for target in json.loads(path.read_text(encoding='utf-8'))]
             checked = set()
-            for target in json.loads(path.read_text()):
+            for path, target in rows:
                 source = (path.parent / target['source']).resolve()
-                if source not in {ROOT / sources['methods'], ROOT / sources['reset']}:
+                if source not in providers or not target['candidate_symbol_contains'].endswith('@Vehicle'):
                     continue
                 symbol = target['candidate_symbol_contains']
                 slot = (int(re.search(r'Slot(\d+)@', symbol)[1]) if 'Slot' in symbol
@@ -78,8 +85,8 @@ class VehicleMethodProviderTests(unittest.TestCase):
                               'GetRespawnKey': 68, 'ResetCrashTimer': 69,
                               'ApplyLeanCorrection': 92}[symbol.split('@')[0]])
                 promoted = slot in slots
-                self.assertEqual(source, ROOT / sources['reset' if slot == 36 else 'methods'])
-                obj = objects['reset' if slot == 36 else 'methods']
+                self.assertEqual(providers[source], provider(slot))
+                obj = objects[provider(slot)]
                 result = compare(retail, obj, target['candidate_symbol_contains'],
                                  int(target['target_va'], 0), target['target_size'],
                                  path.parent / target['bindings'])

@@ -211,7 +211,7 @@
     "case_count:tests/test_gameplay_defaults.py": {
       "covers": ["src/krusty2/Bike.cpp", "src/krusty2/BikeAI.cpp", "src/krusty2/GameplayDefaults.cpp", "src/krusty2/GearRatios.cpp", "src/krusty2/KrustyBike.cpp", "src/krusty2/MovingPart.cpp", "src/krusty2/Vehicle.cpp", "src/krusty2/VehicleDefaults.cpp", "src/krusty2/VehicleMethods.cpp", "src/krusty2/VehicleReset.cpp", "src/krusty2/VehicleWheelAttachment.cpp", "src/krusty2/targets.json", "tests/test_gameplay_defaults.py"],
       "tests": ["tests/test_gameplay_defaults.py"],
-      "value": 242
+      "value": 244
     },
     "case_count:tests/test_garage_material_connections.py": {
       "covers": ["src/krusty2/D3DIMSoulTree.cpp", "src/krusty2/D3DIMSoultreeMotnctrl.cpp", "src/krusty2/ProCircuitProcs.cpp", "src/krusty2/SoultreeMaterial.cpp", "src/krusty2/dlgprocs.cpp", "src/krusty2/krustyui.cpp", "tests/test_garage_material_connections.py", "tools/run_calibration.py"],
@@ -231,7 +231,7 @@
     "case_count:tests/test_krusty_bike_state.py": {
       "covers": ["src/krusty2/KrustyBike.cpp", "src/krusty2/targets.json", "tests/test_krusty_bike_state.py"],
       "tests": ["tests/test_krusty_bike_state.py"],
-      "value": 78
+      "value": 80
     },
     "case_count:tests/test_model_render_state_connections.py": {
       "covers": ["src/krusty2/Bike.cpp", "src/krusty2/KrustyBike.cpp", "src/krusty2/SoulTreePhysics.cpp", "src/krusty2/Vehicle.cpp", "src/krusty2/bikerace.cpp", "src/krusty2/soultree.cpp", "src/krusty2/targets.json", "tests/fixtures/model_render_state_partials.json", "tests/test_model_render_state_connections.py", "tools/run_calibration.py"],
@@ -411,7 +411,7 @@
     "character_motion_blend:src/krusty2/KrustyBike.cpp": {
       "covers": ["src/krusty2/KrustyBike.cpp"],
       "tests": ["tests/test_character_motion_blend.py"],
-      "value": {"sections": 289, "relocations": 1587, "sha256": "23784f69dcb0eff775a73c2c0eac254676c4abde33a1bfae6fe741d70c47942f"}
+      "value": {"sections": 291, "relocations": 1587, "sha256": "126d5a4077789ae90c3a6ad1a80d38fdcb2d1e999c390cd987a62a812ed0bfc9"}
     },
     "character_motion_blend:src/krusty2/Motnctrl.cpp": {
       "covers": ["src/krusty2/Motnctrl.cpp"],
@@ -491,7 +491,7 @@
     "d3dim_vtable:src/krusty2/KrustyBike.cpp": {
       "covers": ["src/krusty2/KrustyBike.cpp"],
       "tests": ["tests/test_d3dim_vtable_connections.py"],
-      "value": {"sections": 289, "relocations": 1587, "sha256": "23784f69dcb0eff775a73c2c0eac254676c4abde33a1bfae6fe741d70c47942f"}
+      "value": {"sections": 291, "relocations": 1587, "sha256": "126d5a4077789ae90c3a6ad1a80d38fdcb2d1e999c390cd987a62a812ed0bfc9"}
     },
     "d3dim_vtable:src/krusty2/SoulTreePhysics.cpp": {
       "covers": ["src/krusty2/SoulTreePhysics.cpp"],
@@ -636,7 +636,7 @@
     "gameplay_defaults:src/krusty2/KrustyBike.cpp": {
       "covers": ["src/krusty2/KrustyBike.cpp"],
       "tests": ["tests/test_gameplay_defaults.py"],
-      "value": {"sections": 289, "relocations": 1587, "sha256": "23784f69dcb0eff775a73c2c0eac254676c4abde33a1bfae6fe741d70c47942f"}
+      "value": {"sections": 291, "relocations": 1587, "sha256": "126d5a4077789ae90c3a6ad1a80d38fdcb2d1e999c390cd987a62a812ed0bfc9"}
     },
     "gameplay_defaults:src/krusty2/Vehicle.cpp": {
       "covers": ["src/krusty2/Vehicle.cpp"],
@@ -651,7 +651,7 @@
     "gameplay_defaults:src/krusty2/VehicleMethods.cpp": {
       "covers": ["src/krusty2/VehicleMethods.cpp"],
       "tests": ["tests/test_gameplay_defaults.py"],
-      "value": {"sections": 27, "relocations": 26, "sha256": "e52066b15fdded7edcec7ea064d37b7f28657ac5f38e235492f7bf97ac1c23cf"}
+      "value": {"sections": 25, "relocations": 26, "sha256": "7dd74a7e1157c04c76c04ab95302169db3fc1a7eceb1c41e2b67301fd55e11ec"}
     },
     "gameplay_defaults:src/krusty2/VehicleReset.cpp": {
       "covers": ["src/krusty2/VehicleReset.cpp"],
@@ -812,7 +812,7 @@
     "krustybike_collision_overlay:src/krusty2/KrustyBike.cpp": {
       "covers": ["src/krusty2/KrustyBike.cpp"],
       "tests": ["tests/test_krustybike_collision_overlay.py"],
-      "value": {"sections": 289, "relocations": 1587, "sha256": "a857874df0ee668b4aeccc14472da3f05317dc2ff40b82d8e3dfa9341961f905"}
+      "value": {"sections": 291, "relocations": 1587, "sha256": "6553cfdd37f20b5c926eed3cf3f4ab846b83da575982879b36b3b1916afa2a7e"}
     },
     "multi_state_draw:src/krusty2/gameui.cpp#candidate": {
       "covers": ["src/krusty2/gameui.cpp"],
@@ -1257,7 +1257,7 @@
     "rider_motion_start:src/krusty2/KrustyBike.cpp": {
       "covers": ["src/krusty2/KrustyBike.cpp"],
       "tests": ["tests/test_rider_motion_start_connections.py"],
-      "value": {"sections": 289, "relocations": 1587, "sha256": "a857874df0ee668b4aeccc14472da3f05317dc2ff40b82d8e3dfa9341961f905"}
+      "value": {"sections": 291, "relocations": 1587, "sha256": "6553cfdd37f20b5c926eed3cf3f4ab846b83da575982879b36b3b1916afa2a7e"}
     },
     "scene_motion:src/krusty2/SceneManager.cpp": {
       "covers": ["src/krusty2/SceneManager.cpp"],
@@ -1722,7 +1722,7 @@
     "vehicle_input:src/krusty2/KrustyBike.cpp": {
       "covers": ["src/krusty2/KrustyBike.cpp"],
       "tests": ["tests/test_vehicle_input_subtype.py"],
-      "value": {"sections": 289, "relocations": 1587, "sha256": "23784f69dcb0eff775a73c2c0eac254676c4abde33a1bfae6fe741d70c47942f"}
+      "value": {"sections": 291, "relocations": 1587, "sha256": "126d5a4077789ae90c3a6ad1a80d38fdcb2d1e999c390cd987a62a812ed0bfc9"}
     },
     "vehicle_input:src/krusty2/Vehicle.cpp": {
       "covers": ["src/krusty2/Vehicle.cpp"],
@@ -1737,7 +1737,7 @@
     "vehicle_input:src/krusty2/VehicleMethods.cpp": {
       "covers": ["src/krusty2/VehicleMethods.cpp"],
       "tests": ["tests/test_vehicle_input_subtype.py"],
-      "value": {"sections": 27, "relocations": 26, "sha256": "e52066b15fdded7edcec7ea064d37b7f28657ac5f38e235492f7bf97ac1c23cf"}
+      "value": {"sections": 25, "relocations": 26, "sha256": "7dd74a7e1157c04c76c04ab95302169db3fc1a7eceb1c41e2b67301fd55e11ec"}
     },
     "vehicle_input:src/krusty2/VehicleReset.cpp": {
       "covers": ["src/krusty2/VehicleReset.cpp"],
