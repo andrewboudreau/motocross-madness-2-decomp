@@ -1,3 +1,8 @@
+// PCVideoCard.cpp
+//
+// The DirectDraw display: enumerating the devices and their modes, setting the
+// cooperative level and the display mode, building the surfaces, presenting
+// frames and probing what the driver really supports.
 #include <windows.h>
 #include <math.h>
 #include <stdio.h>
@@ -444,9 +449,7 @@ void PCVideoCard::RetryFlip(int value)
 // The surfaces for the current mode: a flip chain for hardware
 // rendering, which needs the whole chain plus two 16-bit frames' worth of
 // video memory, else the system-memory render surface.
-// Not exact (26 of 116 bytes, 124 compiled: retail loads every mode field and
-// the budget before the test and forms width * height once; VC6 sinks the
-// single-use locals; docs/DISPLAY_SURFACE_HELPERS.md lists the forms tried).
+//! nonmatching -> PCVIDEOCARD.md#pcvideocardcreatemodesurfaces
 int PCVideoCard::CreateModeSurfaces(int hardware)
 {
     int width = displayModes[currentDisplayMode].width;
@@ -466,8 +469,7 @@ int PCVideoCard::CreateModeSurfaces(int hardware)
 
 // Whether a 128 x 128 texture of the target's format can be
 // created (with a temporary 640 x 480 x 16 target when `target` is 0).
-// Not exact (66 of 486 bytes, 490 compiled: retail keeps `target` in ebp
-// outside the mode loop and 480 in it; docs/NONLOCAL_TEXTURE_MEMORY.md).
+//! nonmatching -> PCVIDEOCARD.md#pcvideocardprobenonlocaltexturememory
 int PCVideoCard::ProbeNonLocalTextureMemory(int* value, RenderTarget* target)
 {
     RenderTarget* render = 0;
@@ -642,13 +644,11 @@ struct D3DViewport7 {
     float maxZ;
 };
 
-// The "PartialTexBlt" test (+0x5bc): uploads 64 x 64 tiles of
-// partblt.tga through a texture and compares the drawn result. 1: works;
-// 0: wrong; -1: the full upload failed; -2: no image or texture; -3: no
-// 640 x 480 x 16 target; -4: no texture surface.
-// Not exact (425 of 1129 bytes, 1120 compiled: the same up to 0x004cac5c,
-// then retail's `this` and image frame slots are swapped and ebx stays the
-// zero register; docs/PARTIAL_TEXTURE_UPLOADS.md lists the forms tried).
+// The "PartialTexBlt" test, kept in partialTextureUploadResult: uploads 64 x 64
+// tiles of partblt.tga through a texture and compares the drawn result.
+// 1: works; 0: wrong; -1: the full upload failed; -2: no image or texture;
+// -3: no 640 x 480 x 16 target; -4: no texture surface.
+//! nonmatching -> PCVIDEOCARD.md#pcvideocardprobepartialtextureuploads
 int PCVideoCard::ProbePartialTextureUploads(RenderTarget* target)
 {
     int result = 1;
@@ -745,7 +745,7 @@ int PCVideoCard::ProbePartialTextureUploads(RenderTarget* target)
 }
 
 // One partial-upload test: clears `rendered` and `expected`,
-// uploads `area` of `image` into `rendered`'s texture (slot 9) and blits
+// uploads `area` of `image` into `rendered`'s texture and blits
 // the same area into `expected`, draws `rendered` full screen and reads
 // the frame back into it, then compares. 0: different, 1: same, 2: a
 // device call failed, 3: a lock failed.
@@ -849,8 +849,7 @@ int TestPartialTextureUpload(PCRenderTarget* target, Win32Rect* area, PCTextureM
 
 // The mean absolute channel difference (1/256 units) of two
 // 16-bit textures of `first`'s size, or -1 when one cannot be locked.
-// Not exact (561 of 629 bytes: registers of the set-up block and of the row
-// skips differ; docs/DISPLAY_SURFACE_HELPERS.md).
+//! nonmatching -> PCVIDEOCARD.md#meantexturechanneldifference
 float MeanTextureChannelDifference(TextureMap* first, TextureMap* second)
 {
     long firstPitch;
@@ -897,7 +896,7 @@ float MeanTextureChannelDifference(TextureMap* first, TextureMap* second)
 }
 
 // With `enable`, flips until the GDI surface is the primary (at
-// most back buffers + 1 times), then sets +0x6c; 0 when a flip, the GDI
+// most back buffers + 1 times), then sets freezeFrameIndex; 0 when a flip, the GDI
 // surface query or the flip budget fails.
 int PCVideoCard::SetGDISurfaceVisible(int enable)
 {
