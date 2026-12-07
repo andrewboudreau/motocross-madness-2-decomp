@@ -33,7 +33,7 @@
     "src/krusty2/BoundingBoxTreeQueryState.h": {"addr-comment": 2, "offset-comment": 1},
     "src/krusty2/CacheTexture.cpp": {"addr-comment": 2, "status-comment": 4, "placeholder-name": 2},
     "src/krusty2/CacheTexture.h": {"addr-comment": 3, "offset-comment": 5, "placeholder-name": 1},
-    "src/krusty2/Camera.cpp": {"addr-comment": 15, "offset-comment": 21, "status-comment": 7, "placeholder-name": 6, "reinterpret-cast": 1},
+    "src/krusty2/Camera.cpp": {"placeholder-name": 6, "reinterpret-cast": 1},
     "src/krusty2/Camera.h": {"placeholder-name": 6},
     "src/krusty2/CameraState.h": {"addr-comment": 3, "offset-comment": 3},
     "src/krusty2/CarProcedural.cpp": {"placeholder-name": 10, "reinterpret-cast": 13},

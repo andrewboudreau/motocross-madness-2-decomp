@@ -1,3 +1,10 @@
+// Camera.cpp
+//
+// The base camera: where the eye is and where it looks, the viewport and the
+// field of view, and the view and projection matrices built from them. The
+// Home and End keys change the field of view and Insert and Delete the
+// viewport width; Print Screen takes a screenshot.
+
 #include <stdio.h>
 #include <string.h>
 
@@ -8,9 +15,7 @@
 #include "InputModifier.h"
 #include "DIKeyCodes.h"
 
-// The two trailing copies (+0x214 from +0x17c, +0x208 from +0x170)
-// are evidenced by retail reusing the registers that hold the first vectors'
-// components; constructing fresh vectors there emits extra stack temporaries.
+//! codegen: the last two copy the vectors just stored -> CAMERA.md#constructor
 Camera::Camera(int flags) : GameObject(flags)
 {
     maxFieldOfView = 109.0f;
@@ -41,9 +46,9 @@ Camera::Camera(int flags) : GameObject(flags)
     previousEyePosition = eyePosition;
 }
 
-// After the GameObject version, 0x0042e550 must succeed or the
-// camera releases itself and returns 0; otherwise slot 28 runs and, when
-// bit 0 is set, the owner is handed the camera.
+// After the GameObject version, the viewport must be set up or the camera
+// releases itself and returns 0; otherwise the matrices are rebuilt and an
+// enabled camera becomes the owner's camera.
 GameObject* Camera::SetRenderContext(void* context)
 {
     GameObject::SetRenderContext(context);
@@ -57,14 +62,11 @@ GameObject* Camera::SetRenderContext(void* context)
     return this;
 }
 
-// Takes the owner's size, the current display mode's aspect
-// ratio and a full-target viewport (+0x1a0: x, y, width, height and the
-// minimum/maximum depth 0.0f/1.0f), submits the viewport through the
-// owner's slot 14 and derives the height/width ratio from it.
-// Retail keeps the display-mode table in a register but reads the current
-// index again for the height: the height goes through owner->targetDisplay,
-// which VC6 does not merge with the `display` index read for the width
-// (both reads through `display` share one index load).
+// Takes the owner's size, the current display mode's aspect ratio and a
+// viewport covering the whole target (x, y, width, height and the depth range
+// 0 to 1), submits the viewport to the owner and derives the height/width
+// ratio from it.
+//! codegen: the height reads the display mode through the owner again -> CAMERA.md#updateviewport
 int Camera::UpdateViewport()
 {
     RenderTarget* owner = Owner();
@@ -88,8 +90,8 @@ int Camera::UpdateViewport()
     return 1;
 }
 
-// If +0x1cc is set, passes the rectangle at +0x1a0 (x, y, width, height) to
-// the owner's slot 12, then calls the non-virtual 0x0042e8e0.
+// While viewportClearFrames runs, has the owner clear the viewport; then
+// puts the default near and far planes back.
 int Camera::RenderPre3D()
 {
     if (viewportClearFrames) {
@@ -106,21 +108,20 @@ int Camera::RenderPre3D()
     return 1;
 }
 
-float FastSqrt(float value); // 0x00460b50 (FastSqrt)
+float FastSqrt(float value);
 
-// Retail adds the z term last and multiplies b's components into a's; both
-// orders are visible in 0x0042e690.
+// The dot product of a and b.
+//! codegen: z term last, b's components into a's -> CAMERA.md#tick
 static inline float Dot(const Vector3& a, const Vector3& b)
 {
     return a.z * b.z + (a.x * b.x + a.y * b.y);
 }
 
-// +0x200 is how far the position moved and +0x204 the angle the
-// forward direction turned since the last frame (+0x208/+0x214 keep the
-// previous values). Unless bit 2 of +0x25 is set it then counts down
-// +0x1d0/+0x1cc, applies the field-of-view keys (0xc7/0xcf, when +0x1d4 is
-// set) and the viewport width keys (0xd2/0xd3, when +0x1d8 is set) and
-// rebuilds the projection through slot 28.
+// Records how far the eye moved and how far the view turned since the last
+// frame. Unless the game is paused it then counts down the projection and
+// viewport-clear frames, applies the field-of-view keys (Home and End) and
+// the viewport width keys (Insert and Delete), each pair when enabled, and
+// rebuilds the matrices.
 int Camera::Tick(float frameTime)
 {
     Vector3 delta(eyePosition.x - previousEyePosition.x, eyePosition.y - previousEyePosition.y, eyePosition.z - previousEyePosition.z);
@@ -171,7 +172,7 @@ int Camera::ReapplyDefaultLimits()
     return 1;
 }
 
-// A zero value keeps the current +0x16c.
+// A zero value keeps the current field of view.
 void Camera::SetFieldOfView(float value)
 {
     if (value != 0.0)
@@ -188,22 +189,24 @@ void Camera::ClampLimits(float minimum, float maximum)
         farPlane = maximum;
 }
 
-// 0x00467ae0 (shared return-1 body)
+// The camera draws nothing itself.
+//! order: an identical-code fold, so its place is unknown -> ORIGINAL_UNITS.md#definition-order
 int Camera::Render3D()
 {
     return 1;
 }
 
-// 0x0040ae30 (cdecl): out-of-line dot product.
+// Vec3's out-of-line dot product.
 struct Vec3;
 float Vec3DotCall(const Vec3* a, const Vec3* b);
 
-// Vector3 seen through the out-of-line (x, y, z) constructor copy 0x00404e60.
+// A Vector3 built by the out-of-line (x, y, z) constructor.
+//! codegen: the constructor called, not expanded -> CAMERA.md#lookat
 struct CameraVec3Call : Vector3 {
     CameraVec3Call(float x_, float y_, float z_);
 };
 
-// Complete 0x00404e60 constructor behavior for this provisional call view.
+// The constructor's out-of-line body.
 CameraVec3Call::CameraVec3Call(float x_, float y_, float z_)
 {
     x = x_;
@@ -275,10 +278,8 @@ static inline Vector3 NormalizeInline(const Vector3& v)
 // camera position; otherwise the forward direction becomes the unit vector to
 // the target, the up vector is rebuilt from (0, 1, 0) through the right
 // vector (the x axis when looking straight up or down) and the projection is
-// marked for refresh. The `up` reference used for x, y and the first cross
-// (but not the z store) is what puts the cross product's fld/fmul operands
-// in retail order; with plain member access four pairs swap (659/690), with
-// the reference for all three stores 675/690.
+// marked for refresh.
+//! codegen: up through a reference for x, y and the first cross product -> CAMERA.md#lookat
 int Camera::LookAt(Vector3 target)
 {
     if (target.x == eyePosition.x && target.y == eyePosition.y && target.z == eyePosition.z)
@@ -319,8 +320,8 @@ int Camera::SetProjectionMatrix(const Matrix4* value)
     return 1;
 }
 
-// Both call the GameObject version, then store owner(+0x18)->+0x14 plus one at
-// +0x1d0. Slot 5 first hands the camera to the owner's non-virtual 0x004e8cf0.
+// Both call the GameObject version and mark the projection for refresh;
+// Enable first makes this the owner's camera.
 void Camera::Enable()
 {
     GameObject::Enable();
@@ -335,13 +336,11 @@ int Camera::OnActivate()
     return 1;
 }
 
-// Rebuilds the view and projection matrices from the camera
-// frame, the field of view (degrees) and the viewport, the viewport-scaled
-// projection (+0x12c), its product with the view (+0xec) and the projection
-// scale +0x198.
-// The (float) cast on the radian field of view, as on the half angle below, emits
-// nothing; without it the first MatrixMult's `sub esp, 0x40` follows the projection
-// copy (487/492). Inferred from the bytes; docs/CAMERA_UPDATE.md.
+// Rebuilds the view and projection matrices from the camera frame, the field
+// of view (in degrees) and the viewport, then the screen matrices (the
+// viewport-scaled projection and its product with the view) and the focal
+// length.
+//! codegen: the radian field of view cast to float -> CAMERA.md#updatematrices
 void Camera::UpdateMatrices()
 {
     viewMatrix = ViewMatrix(eyePosition, viewDirection, upDirection, roll);
@@ -357,24 +356,20 @@ void Camera::UpdateMatrices()
     focalLength = (float)viewport[2] * 0.5f / (float)tan((float)(fieldOfView * 0.5f) * 0.017453290f);
 }
 
-// Destructor core 0x0042f020: Camera vptr, close the +0x1e4 file if any, then
-// the GameObject destructor. VC6 also emits the scalar deleting wrapper
-// 0x0042e4e0 (Camera slot 0).
+// Closes the camera's file, if it has one.
 Camera::~Camera()
 {
     if (file)
         fclose(file);
 }
 
-// 0x00499ad0 (an identical forwarding body in another class shares the
-// address).
+//! retail-quirk: an override that only calls GameObject's -> CAMERA.md#disable
 void Camera::Disable()
 {
     GameObject::Disable();
 }
 
-// Only when no child handled the GameObject search does it
-// consult 0x0043caa0; a nonzero answer runs slot 27.
+// When nothing else handled the press, Print Screen takes a screenshot.
 int Camera::OnControlPress(ControlEvent* event, InputButtonState* entry)
 {
     if (!GameObject::OnControlPress(event, entry)) {
@@ -386,8 +381,8 @@ int Camera::OnControlPress(ControlEvent* event, InputButtonState* entry)
     return 0;
 }
 
-// The width is converted as unsigned and the height compared
-// unsigned against +0x1c8.
+// The width is converted as unsigned and the height compared, unsigned,
+// with targetHeight.
 int Camera::SetViewportWidth(int x, int width, int absolute)
 {
     if (absolute) {
@@ -405,7 +400,7 @@ int Camera::SetViewportWidth(int x, int width, int absolute)
     return Owner()->SetViewport(viewport) != 0;
 }
 
-// Retail stores the width before y.
+//! codegen: the width stored before y -> CAMERA.md#setviewport
 int Camera::SetViewport(int x, int y, int width, int height)
 {
     viewport[0] = x;
@@ -428,9 +423,8 @@ void Camera::GetViewportRect(CameraRect* rect)
     rect->bottom = viewport[1] + viewport[3];
 }
 
-// Retail initialises the usual four vector constants (0x005796c0, 0x005796d0,
-// 0x005796e0, 0x005796b0) with 0x0042f250..0x0042f38b, after every Camera
-// function, so they are defined at the end of the file here.
+// The zero vector and the three unit axes; nothing in this file reads them.
+//! codegen: these four at the end, where retail initialises them -> CAMERA.md#the-vector-constants
 static const Vector3 kVec3Zero = Vector3(0.0f, 0.0f, 0.0f);
 static const Vector3 kVec3XAxis = Vector3(1.0f, 0.0f, 0.0f);
 static const Vector3 kVec3YAxis = Vector3(0.0f, 1.0f, 0.0f);
