@@ -1,9 +1,9 @@
-// Complete constructor used by the collision TUs' existing 12-byte value type.
-// The call-view name and this source grouping are provisional; a shared retail
-// address does not establish identity with the other vector declarations.
+// CollisionVectorConstructor.cpp
+//
+// The collision vector's constructor, which the collision code calls out of
+// line.
 #include "CollisionTypes.h"
 
-// 0x00404e60, 25 bytes: copy all three argument words, return this, ret 0xc.
 CollisionVec3::CollisionVec3(float x_, float y_, float z_)
 {
     x = x_;

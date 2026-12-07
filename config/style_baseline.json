@@ -42,7 +42,6 @@
     "src/krusty2/CollisionShapeTests.h": {"placeholder-name": 1},
     "src/krusty2/CollisionTransforms.cpp": {"addr-comment": 1, "status-comment": 2},
     "src/krusty2/CollisionTypes.h": {"addr-comment": 4, "offset-comment": 1, "status-comment": 1},
-    "src/krusty2/CollisionVectorConstructor.cpp": {"addr-comment": 1},
     "src/krusty2/CollisionVectorHelpers.cpp": {"addr-comment": 5, "status-comment": 1},
     "src/krusty2/ConstraintMethodCollisionModel.cpp": {"placeholder-name": 2},
     "src/krusty2/ConstraintMethodCollisionModel.h": {"placeholder-name": 5},
