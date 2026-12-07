@@ -22,10 +22,16 @@ rest are listed as ``other_bodies``. A forwarder (argument moves around a single
 call or jmp) is followed to the body it calls, recorded as ``via``, unless the
 retail body is forwarder-shaped too.
 
+Each row also gives ``first_divergence``: where that alignment first leaves equal
+instructions, as the retail byte offset and the two normalised instructions
+(None for an equal body). tools/function_registry.py keeps it for every
+nonexact row.
+
     python tools/linked_accuracy.py [--build work/game-build/build-XXXX] [--min-size 64]
 
 Writes ``work/linked-accuracy/report.{json,md}`` (ignored), worst first by
-``retail_bytes * (1 - score)``.
+``retail_bytes * (1 - score)``, and ``census.json`` beside them: the build's
+directory name and source revision and the comparison settings.
 """
 from __future__ import annotations
 
@@ -144,16 +150,43 @@ def body(pe: PEImage, va: int, size: int):
     return insns
 
 
-def similarity(a, b, strict: bool) -> float:
+def normalised(insns, strict: bool) -> list[str]:
+    """The instruction texts the census compares: call and jump targets and absolute addresses
+    masked (rank_near_misses.norm); without ``strict`` also stack displacements and registers."""
     if strict:
-        na, nb = norm(a), norm(b)
-    else:   # an ebp frame (retail inline-asm functions) and an esp frame compare equal
-        na = [x.replace('esp', 'R') for x in norm(a, True, True)]
-        nb = [x.replace('esp', 'R') for x in norm(b, True, True)]
+        return norm(insns)
+    # an ebp frame (retail inline-asm functions) and an esp frame compare equal
+    return [x.replace('esp', 'R') for x in norm(insns, True, True)]
+
+
+def similarity(a, b, strict: bool) -> float:
+    na, nb = normalised(a, strict), normalised(b, strict)
     if not na and not nb:
         return 1.0
     sm = difflib.SequenceMatcher(None, na, nb, autojunk=False)
     return 2 * sum(t.size for t in sm.get_matching_blocks()) / (len(na) + len(nb))
+
+
+def first_divergence(built, retail, strict: bool) -> dict | None:
+    """Where the alignment behind ``similarity`` first leaves equal instructions; None for equal bodies.
+
+    ``offset`` is the retail byte offset from the function start of the first retail instruction
+    the alignment does not pair with an equal one (the body's end when the built body only has more
+    instructions); ``retail`` and ``built`` are the first instruction of each side's unequal run,
+    normalised as the score compares them, or None where that side's run is empty."""
+    na, nb = normalised(built, strict), normalised(retail, strict)
+    if na == nb:
+        return None
+    sm = difflib.SequenceMatcher(None, na, nb, autojunk=False)
+    _, i1, i2, j1, j2 = next(op for op in sm.get_opcodes() if op[0] != 'equal')
+    start = retail[0].address if retail else 0
+    if j1 < len(retail):
+        offset = retail[j1].address - start
+    else:
+        offset = retail[-1].address + retail[-1].size - start if retail else 0
+    return {'offset': offset,
+            'retail': nb[j1].rstrip() if j1 < j2 else None,
+            'built': na[i1].rstrip() if i1 < i2 else None}
 
 
 REGS32 = ('eax', 'ebx', 'ecx', 'edx', 'esi', 'edi', 'ebp')
@@ -279,7 +312,8 @@ def score_build(build: Path, retail: Path, min_size: int, strict: bool,
                    built_insns=len(b), retail_insns=len(r), score=round(s, 3),
                    weight=round(rsize * (1 - s), 1), via=via, other_bodies=[],
                    unexpected_calls=[f'0x{v:08x}' for v in unexpected],
-                   missing_calls=[f'0x{v:08x}' for v in missing])
+                   missing_calls=[f'0x{v:08x}' for v in missing],
+                   first_divergence=first_divergence(b, r, strict))
         # Several linked symbols can claim one retail VA (forwarders, renamed
         # stand-ins); the best-scoring body is taken as the implementation.
         prev = best.get(rva)
@@ -292,6 +326,21 @@ def score_build(build: Path, retail: Path, min_size: int, strict: bool,
     rows = list(best.values())
     rows.sort(key=lambda r: (-r['weight'], r['retail_va']))
     return rows
+
+
+def census_meta(build: Path, strict: bool, min_size: int, libraries: bool) -> dict:
+    """What a report.json measured, written beside it as census.json: the build's directory name,
+    the source revision tools/build_game.py recorded for it, and the comparison settings.
+    tools/function_registry.py reads it to name the census and to refuse a masked one."""
+    revision = None
+    try:
+        info = json.loads((build / 'report.json').read_text(encoding='utf-8')).get('source_revision') or {}
+    except (OSError, ValueError, AttributeError):
+        info = {}
+    if isinstance(info, dict) and info.get('commit'):
+        revision = str(info['commit'])[:8] + ('+dirty' if info.get('dirty') else '')
+    return {'build': build.name, 'source_revision': revision, 'strict': strict,
+            'min_size': min_size, 'libraries': libraries}
 
 
 def render(rows: list[dict], top: int) -> str:
@@ -333,6 +382,8 @@ def main(argv=None) -> int:
     rows = score_build(build, args.retail, args.min_size, args.strict, args.libraries)
     args.out.mkdir(parents=True, exist_ok=True)
     (args.out / 'report.json').write_text(json.dumps(rows, indent=1) + '\n', encoding='utf-8')
+    meta = census_meta(build, args.strict, args.min_size, args.libraries)
+    (args.out / 'census.json').write_text(json.dumps(meta, indent=1) + '\n', encoding='utf-8')
     (args.out / 'report.md').write_text(render(rows, args.top), encoding='utf-8')
     total = sum(r['retail_bytes'] for r in rows)
     exactish = sum(r['retail_bytes'] for r in rows if r['score'] == 1.0)

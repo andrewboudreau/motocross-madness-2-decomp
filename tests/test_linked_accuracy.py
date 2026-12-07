@@ -4,7 +4,8 @@ import unittest
 from pathlib import Path
 
 from tools.frame_layout import disassemble
-from tools.linked_accuracy import callee_mismatch, compared_body, drop_tables, forward_target, parse_functions, similarity, target_symbols
+from tools.linked_accuracy import (callee_mismatch, compared_body, drop_tables, first_divergence, forward_target,
+                                   parse_functions, similarity, target_symbols)
 
 
 MAP = """\
@@ -96,6 +97,20 @@ class LinkedAccuracyTest(unittest.TestCase):
         ebp_frame = disassemble(bytes.fromhex('8b4d08' 'c3'), 0)            # mov ecx,[ebp+8]; ret
         self.assertEqual(similarity(esp_frame, ebp_frame, strict=False), 1.0)
         self.assertLess(similarity(esp_frame, ebp_frame, strict=True), 1.0)
+
+    def test_first_divergence_is_the_first_unequal_run_of_the_alignment(self):
+        # push esi; mov eax,[esp+8]; mov ecx,[esp+0xc]; pop esi; ret
+        retail = disassemble(bytes.fromhex('56' '8b442408' '8b4c240c' '5e' 'c3'), 0x401000)
+        # the same with the two loads' registers swapped: the second instruction differs
+        built = disassemble(bytes.fromhex('56' '8b4c2408' '8b44240c' '5e' 'c3'), 0x402000)
+        self.assertIsNone(first_divergence(retail, retail, strict=True))
+        self.assertEqual(first_divergence(built, retail, strict=True),
+                         {'offset': 1, 'retail': 'mov eax, dword ptr [esp + 8]', 'built': 'mov ecx, dword ptr [esp + 8]'})
+        # equal once registers are masked: no divergence for the masked census
+        self.assertIsNone(first_divergence(built, retail, strict=False))
+        # a built body with an extra tail instruction diverges at retail's end, with no retail side
+        longer = disassemble(bytes.fromhex('56' '8b442408' '8b4c240c' '5e' 'c3' '90'), 0x402000)
+        self.assertEqual(first_divergence(longer, retail, strict=True), {'offset': 11, 'retail': None, 'built': 'nop'})
 
 
 if __name__ == '__main__':
