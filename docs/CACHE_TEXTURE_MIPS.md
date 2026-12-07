@@ -214,3 +214,9 @@ second loop's GetAttachedSurface failures go to the upload. Tried:
 k-scan (s22): compiled behind 0..63 prepended typedefs, 0x005102d0 has the
 same code at every count, so its difference is not a declaration-count
 effect (docs/VC6_OPERAND_ORDER.md section 2).
+2026-12-07 (none above the kept 466): the second loop built from a label
+and `if (sourceSide > 0) goto next;` behind an early `if (result) return 0;`
+250/590, or inside the `if (!result)` wrapper with `else return 0;` 294/586;
+`if (!result && sourceSide > 0) do { ... } while (sourceSide > 0);` 294/586
+(the loop head is copied again); the body as `if (Blt == 0) { ...;
+continue; } return 0;` 466.
