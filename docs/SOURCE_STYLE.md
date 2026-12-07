@@ -87,7 +87,9 @@ its comment), at most one per definition.
   tag. It also covers a definition placed by its linkage (AgeManager's
   comparator is not static, which would move it; `-> UNIT_LAYOUT.md#rules`)
   and one placed early because a later definition needs its declaration.
-  Vtable order is `codegen`, not `order`.
+  A unit with no span in `config/units.json` (CharacterDefaults.cpp) has no
+  range, so every fold it defines takes the tag. Vtable order is `codegen`,
+  not `order`.
 - `asm` goes on a definition containing `__asm`. Callers of the fistp helper
   ([INLINE_ASM_FLOATTOINT.md](INLINE_ASM_FLOATTOINT.md)) get none.
 
@@ -120,7 +122,9 @@ its comment), at most one per definition.
   `uidialognotifyparent`).
 - One anchor per tag. When one entry covers two functions, the second gets a
   short entry that links back; when several definitions share one reason,
-  each has its own tag linking a group entry ("The row getters"). A paragraph
+  each has its own tag linking a group entry ("The row getters"), unless
+  they are adjacent: then one tag, whose note says "these two" or "these
+  three", covers them, as it does for adjacent macros. A paragraph
   a tag needs becomes a heading. Headings carry no counts and no status
   suffixes, so their slugs stay put.
 - A note stays under about 110 characters.
@@ -133,7 +137,9 @@ its comment), at most one per definition.
   tests slice sources by it. A comment about where an include goes gives the
   reason ("the pick ray is a complete CollisionObject").
 - A source file starts with `// Name.cpp`, `//` and what the unit is for, even
-  when its first line used to be an `#include`. A header's comment goes above
+  when its first line used to be an `#include`. A header in a subfolder names
+  itself by file name alone (core/GameObject.h opens with `// GameObject.h`).
+  A header's comment goes above
   its `#ifndef` guard, or above `#pragma once` where it keeps one. A comment
   far from what it describes moves to it; one that covers a global and a
   function is split.
@@ -158,9 +164,12 @@ its comment), at most one per definition.
   header two units share (PHYSICSBODY.md), and a doc covering two units gives
   each its own functions section (PROCIRCUIT.md). A new unit doc is written
   only where no existing doc fits.
-- Entries keep dates but not session or wave labels, and may point at a
-  `targets.json` note or an existing forms-tried section instead of copying
-  it. A doc that said a function is "marked `Not exact`" says it is tagged
+- Entries keep dates but not session or wave labels ("an earlier pass" where
+  two passes must be told apart), and may point at a `targets.json` note or
+  an existing forms-tried section instead of copying it. A doc says where a
+  body is today and names no deleted file by path; notes kept from an earlier
+  stage say so ("Earlier notes, from when the function was compiled on its
+  own"). A doc that said a function is "marked `Not exact`" says it is tagged
   `//! nonmatching`.
 - When a source comment and retail disagree, the doc takes retail's value and
   the commit says so. A doc's line quote that was already wrong is corrected
@@ -223,8 +232,8 @@ Batch S4's layout rules, which two tools apply (dry runs without `--apply`;
   `VCR_FILE_H`. The header's comment comes first, the guard right below it;
   `#endif` closes the file after a blank line and carries no comment.
   `tools/include_guards.py` writes and respells the guards. It refuses two
-  headers whose NAME would be the same (case ignored), so DebugAlloc.h and
-  MemTag.h keep `#pragma once` beside the `core/` headers of the same names,
+  headers whose NAME would be the same (case ignored), so DebugAlloc.h,
+  GameObject.h and MemTag.h keep `#pragma once` beside the `core/` headers of the same names,
   which stay because the number of included files is a compiler input
   ([VC6_OPERAND_ORDER.md](VC6_OPERAND_ORDER.md#23-practical-consequences)).
   The directives are tokens, so objproof proves a guard change; it may move a
