@@ -1,15 +1,16 @@
+// PCCamera.cpp
+//
+// The camera on the PC: it hands Camera's world, view and projection
+// matrices to the owner's Direct3D device and saves screenshots.
+
 #include "PCCamera.h"
 
 #include "D3DConstants.h"
 
-// Forwards its argument to Camera and installs the PCCamera vptr. Emitting the
-// vtable here also emits the compiler-generated destructor (0x004624d0, a tail
-// jump to ~Camera) and the scalar deleting wrapper 0x004beda0, which retail
-// shares between PCCamera and ShadowCamera slot 0.
 PCCamera::PCCamera(int flags) : Camera(flags) {}
 
 
-// 0x004bedc0: stores and submits the world transform.
+// Stores the world transform and hands it to the device.
 int PCCamera::SetWorldMatrix(const Matrix4* world)
 {
     Camera::SetWorldMatrix(world);
@@ -19,7 +20,7 @@ int PCCamera::SetWorldMatrix(const Matrix4* world)
     return 1;
 }
 
-// 0x004bee00: stores and submits the view transform.
+// Stores the view transform and hands it to the device.
 int PCCamera::SetViewMatrix(const Matrix4* view)
 {
     Camera::SetViewMatrix(view);
@@ -29,7 +30,7 @@ int PCCamera::SetViewMatrix(const Matrix4* view)
     return 1;
 }
 
-// 0x004bee40: stores and submits the projection transform.
+// Stores the projection transform and hands it to the device.
 int PCCamera::SetProjectionMatrix(const Matrix4* projection)
 {
     Camera::SetProjectionMatrix(projection);
@@ -40,7 +41,8 @@ int PCCamera::SetProjectionMatrix(const Matrix4* projection)
 }
 
 // After the Camera version succeeds, re-sends the view and projection
-// matrices when the owner's +0x08 is this camera. No null check here.
+// matrices when this is the owner's current camera. Unlike the setters, it
+// does not check for a device.
 int PCCamera::RenderPre3D()
 {
     if (!Camera::RenderPre3D())
@@ -52,8 +54,8 @@ int PCCamera::RenderPre3D()
     return 1;
 }
 
-// Saves a screenshot of the owner (0x004c5d00), then a tail call
-// to 0x00468880 on the object at 0x0056e26c.
+// Saves a screenshot of the owner's surface (a TGA file), then restarts the
+// frame clock.
 void PCCamera::TakeScreenshot()
 {
     PCOwner()->SaveScreenshot();

@@ -1,3 +1,8 @@
+// PCCamera.h
+//
+// The camera on the PC. It hands Camera's world, view and projection
+// matrices to the owner's Direct3D device as the device's transforms, and
+// saves a screenshot when asked.
 #ifndef PC_CAMERA_H
 #define PC_CAMERA_H
 
@@ -5,17 +10,8 @@
 #include "PCRenderTarget.h"
 #include "TrackGame.h"
 
-// RTTI: PCCamera : Camera. PCCamera introduces no primary slots; it overrides
-// (among others) slots 13, 27 (pure in Camera) and 30-32.
-//
-// Slots 30-32 forward Camera's world, view and projection matrices to the
-// owner's device (method 11, SetTransform, with D3DTRANSFORMSTATE_WORLD, VIEW
-// and PROJECTION); slot 27 saves a screenshot.
-
 class PCCamera : public Camera {
 public:
-    // No destructor is declared: retail's 0x004624d0 is the compiler-generated
-    // one (a tail jump to ~Camera with no PCCamera vptr store).
     explicit PCCamera(int flags);
 
     virtual int RenderPre3D();
