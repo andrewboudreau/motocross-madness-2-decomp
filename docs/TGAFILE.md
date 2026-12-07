@@ -69,11 +69,23 @@ guard jumped to its own copy (1083 bytes, 418 strict); the shared tail gives
 (`stride = (stride ? stride : file->width * 3) / 3;`): retail keeps the
 32-bit pitch in the stride slot (`[esp + 0x1c]`), as this form does, where a
 separate `pitch` local went to `[esp + 0x10]` (570).
-Left (570 of 1074, 1073 compiled): VC6 gives the 24-bit and 565 column
-counters ebx and reloads `file` from its argument slot, where retail keeps
-`file` in ebx and the counters in memory, so the dead argument slots of the
-row, row offset and pixel locals differ, and retail clears the 24-bit row
-and offset from a zero register (`xor eax, eax; cmp [esi], ax`).
+The descriptor argument is an `unsigned char`, the type of the header field
+it fills (581, from 570 with `int`; same instructions). VC6 copies a sub-int
+argument at entry, so its slot is free from the start
+([VC6_FRAME_LAYOUT](VC6_FRAME_LAYOUT.md) fact 9): the 24-bit pixel, the
+32-bit swap pixel and the 555 row offset then take the descriptor slot
+`[esp + 0x24]` and the row counter the green-mask slot `[esp + 0x20]`, as
+in retail. With `int` the row took the descriptor slot and the pixels the
+stride or green-mask slot. `char` gives the same 581. The three wrappers
+stay exact with either type, because they push the whole dword.
+Left (581 of 1074, 1073 compiled): VC6 gives the 24-bit and 565 column
+counters ebx and reloads `file` from its argument slot. Retail keeps `file`
+in ebx and the counters in memory, which frees the file slot for the 24-bit
+row offset and the 565 pixel. VC6 also forms every row pointer as
+`offset + bits`, with the 24-bit and 565 offsets in esi, the register that
+then holds the pointer. Retail loads `file->bits` first and adds the offset,
+which it keeps in memory except in the 32-bit loop (esi), and clears the
+24-bit row and offset from a zero register (`xor eax, eax; cmp [esi], ax`).
 The linked census, which aligns instructions rather than counting bytes in
 place, scores the shared tail lower: 0.778 strict (0.907 masked) against
 0.803 for the earlier form (2026-12-07, `tools/linked_accuracy.py`). The form
@@ -93,6 +105,21 @@ before the fwrite, but the 24-bit loop keeps `file` in ebx), a `pixel`
 declared at the top (30), `if (!stride) stride = ...; stride /= 3;` (382),
 a `switch` on the depth (357) and twelve header `if`s each closing the file
 (18). A declaration-count scan of the 570 form gives 570 at every count.
+Tried 2026-12-07 (round 7) on the byte descriptor, none above 581:
+- `imageType` stored before `descriptor` (575; 564 with `int`), or both
+  stored before the open (333 at 1087 bytes; 331 with `int`);
+- the 24-bit and/or 32-bit failure written as `{ fclose(stream); return 0; }`
+  (574 at 1080 bytes, 331 aligned instructions instead of 320). The 565 loop
+  then keeps `file` in ebx and its pixel in the file slot as retail does;
+  the 24-bit loop does not;
+- `row` and/or `column` declared in each loop's `for` (128 combinations,
+  569..581);
+- the row pointer as `p = bits; p += row * stride;` or through a named
+  `int offset = row * stride;` (no change);
+- `int row = 0` and/or `int column = 0` at the top (no change);
+- the header as one `&&` chain around the body (no change);
+- the 16-bit test as `greenMask != 0x3e0` with the 565 branch first
+  (556..563).
 Tried 2026-11-28 (each branch with its own return): `row` and `column`
 declared in their `for` as the sibling readers do (423 strict but 1087
 bytes and one aligned instruction fewer; not kept), only `row` there

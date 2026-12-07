@@ -718,8 +718,10 @@ void FillTgaHeader16(TgaFile* file, void* bits, int width, int height) {
 // return without closing the file, as in retail.
 // The depths are one if / else if / else sharing the final close and
 // `return 1`, and the stride argument becomes the row pitch in pixels.
-// Not exact (570 of 1074 bytes; register allocation only, docs/TGAFILE.md).
-int WriteTga(TgaFile* file, unsigned int stride, int greenMask, int descriptor) {
+// `descriptor` is a byte like the header field it fills, a type inferred
+// from where the frame keeps the pixel temporaries (docs/TGAFILE.md).
+// Not exact (581 of 1074 bytes; register allocation only, docs/TGAFILE.md).
+int WriteTga(TgaFile* file, unsigned int stride, int greenMask, unsigned char descriptor) {
     int row;
     int column;
     FILE* stream = fopen(file->name, "wb");

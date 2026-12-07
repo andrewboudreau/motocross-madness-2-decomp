@@ -58,7 +58,7 @@ struct TgaFile {
 // Writes `file` with descriptor byte `descriptor`; rows lie
 // `stride` bytes apart (0: packed). 16-bit pixels are 555 when `greenMask`
 // is 0x3e0, else 565.
-int WriteTga(TgaFile* file, unsigned int stride, int greenMask, int descriptor);
+int WriteTga(TgaFile* file, unsigned int stride, int greenMask, unsigned char descriptor);
 
 class FileStream;
 
