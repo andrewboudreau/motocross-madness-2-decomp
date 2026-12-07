@@ -1,9 +1,14 @@
+// VCR.cpp
+//
+// The recorder's ring of record slots and its list of recorded file
+// positions.
+
 #include "VCR.h"
 
 #include "DebugAlloc.h"
 
 // recorder.cpp passes the slot payload size; each slot gets four extra bytes
-// for the size header written by 0x00524220.
+// for the size header ClaimRecordSlot writes.
 VCR::VCR(unsigned int size)
 {
     for (int i = 0; i < 256; i++) {
@@ -25,7 +30,7 @@ VCR::VCR(unsigned int size)
     positionBlock = 0;
 }
 
-// Frees positionBlock blocks of the chain, as 0x00524640 does.
+// Frees positionBlock blocks of the chain, as ClearPositions does.
 VCR::~VCR()
 {
     for (int i = 0; i < 256; i++) {
@@ -177,8 +182,8 @@ void VCR::ClearPositions()
 }
 
 // Steps the pair cursor back one pair and returns its position (the time
-// through `timeMs`). The null-chain case is the else branch so that its store shares
-// the final return.
+// through `timeMs`).
+//! codegen: the null-chain case in the else branch, sharing the final return -> VCR.md#vcrsteppositionback
 int VCR::StepPositionBack(int* timeMs)
 {
     VCRPositionBlock* block = positionBlocks;
@@ -215,8 +220,8 @@ int VCR::StepPositionBack(int* timeMs)
     return 0;
 }
 
-// Returns the pair at the cursor, skipping one -1 marker. The tail is written
-// out in each branch; retail keeps three copies (one with index 0 folded).
+// Returns the pair at the cursor, skipping one -1 marker.
+//! codegen: the read-out tail written in each branch -> VCR.md#vcrpeekposition
 int VCR::PeekPosition(int* timeMs)
 {
     VCRPositionBlock* block = positionBlocks;

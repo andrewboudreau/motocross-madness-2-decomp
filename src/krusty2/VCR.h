@@ -1,16 +1,11 @@
-// Nonpolymorphic 0x101c-byte object whose code is attributed by the retail
-// D:\aardvark\VC\krusty2\VCR.cpp literal (0x00575848). recorder.cpp code
-// allocates it with operator new(0x101c) and constructs it at 0x004e7ad9,
-// and destroys and frees it at 0x004e79b0. It has no vtable or RTTI, so the
-// class name and every member name are provisional.
+// VCR.h
 //
-// The object is a ring of 256 16-byte buffer slots with three cursors, plus
-// a chained list of 0x804-byte blocks of (file position, time) pairs. The
-// member names describe how recorder.cpp's thread (0x004e6f80, recorder.cpp)
-// uses them: recording fills slots that the thread
-// writes to the VCRtape file; playback has the thread read records from the
-// file into slots that the game takes. Slot states: 0 free, 1 filled, 2 end
-// of the file reached forward, 3 no earlier position (reverse playback).
+// The recorder's ring: 256 buffer slots with three cursors, plus a chained
+// list of blocks of (file position, time) pairs. Recording fills slots that
+// the recorder's worker thread writes to the VCRtape file; playback has the
+// worker read records from the file into slots that the game takes. Slot
+// states: 0 free, 1 filled, 2 end of the file reached forward, 3 no earlier
+// position (reverse playback).
 #ifndef VCR_H
 #define VCR_H
 

@@ -73,16 +73,21 @@ index (`+0x1010`) and block number (`+0x1014`), and one plain value
 | `0x00524a00` | 36 | advances `+0x1008` | |
 | `0x00524a30` | 17 | ring successor | |
 
-Retail details the source keeps:
+The destructor and `0x00524640` (ClearPositions) free only `positionBlock`
+blocks of a chain holding `positionBlock + 1`.
 
-- The destructor and `0x00524640` free only `positionBlock` blocks of a chain
-  holding `positionBlock + 1`.
-- `0x005246c0`: with the null-chain store in an `else` before the final
-  `return 0`, that store shares the return used by the empty case; an early
-  `if (!block)` return gives a separate exit.
-- `0x005247c0`: retail has three copies of the read-out tail, one with the
-  index folded to 0 after the block change. Writing the tail once makes VC6
-  reload the index at the join.
+### VCR::StepPositionBack
+
+`0x005246c0`: with the null-chain store in an `else` before the final
+`return 0`, that store shares the return used by the empty case; an early
+`if (!block)` return gives a separate exit. VCR.cpp tags it `//! codegen`.
+
+### VCR::PeekPosition
+
+`0x005247c0`: retail has three copies of the read-out tail, one with the
+index folded to 0 after the block change. Writing the tail once makes VC6
+reload the index at the join, so the source writes it out in each branch
+(tagged `//! codegen`).
 
 ## VCRFile (VCRfile.cpp, 0x248 bytes)
 
