@@ -1,17 +1,29 @@
 # Motocross Madness 2 decompilation
 
 Reconstruct readable C++ that reproduces the retail x86 executable under VC6 SP3.
-The project is at function/class reconstruction, not a complete game build.
+The source compiles and links into a Windows `mcm2.exe`. Functions making up
+about 72% of its game-code bytes are byte-for-byte equal to retail; 168
+functions still differ.
 
-[Current matches and next targets](docs/VC6_MATCHING.md) ·
+[Where things stand](docs/HANDOFF.md) · [Finish plan](docs/ROADMAP.md) ·
 [Decompilation progress](docs/DECOMPILATION_PROGRESS.md) ·
+[Matching guide](docs/VC6_MATCHING.md) ·
 [Setup](docs/TOOLCHAIN.md) · [Codex Cloud](docs/TOOLCHAIN.md#codex-cloud) ·
 [Agent workflow](AGENTS.md) ·
 [Zero to Hero slides](https://andrewboudreau.github.io/motocross-madness-2-decomp/presentations/zero-to-hero/)
 
-The [progress page](docs/DECOMPILATION_PROGRESS.md) records reviewed strict
-calibration results alongside source, RTTI and executable-size indicators.
-Selected-target matching is not a whole-game completion percentage.
+## Status (2026-12-07)
+
+| Measure | Value |
+|---|---|
+| Source build | 224/224 translation units compile and link: 190 in `src/reconstructed`, 31 in `src/krusty2`, 2 bring-up units and 1 sample |
+| Linked census | 2669 of 2837 bound functions of 32 bytes or more are strict exact: 855,211 of 1,183,351 bytes (72.3%); 168 differ |
+| Calibration | 3053 of 3055 selected targets strict exact, in 3106 cases |
+| Live runs | A source build last ran on 2026-11-05: boot, menus, a race on Donner Pass, back to the menu, exit (640x480x16, hardware Direct3D under the runtime shim). The current build has not been run live since, and gameplay beyond that run is unverified. |
+
+Calibration counts selected targets, not the whole game; the linked census is
+the whole-game figure. [HANDOFF.md](docs/HANDOFF.md) gives the current gates
+and how to reproduce them, and [ROADMAP.md](docs/ROADMAP.md) what is left.
 
 ## Play the demo on Windows 11
 
@@ -28,6 +40,8 @@ Details: [runtime/README.md](runtime/README.md).
 | Directory | Purpose |
 |---|---|
 | `src/reconstructed/` | Matched class source and retail address bindings |
+| `src/krusty2/` | Units promoted under their retail file names |
+| `src/bringup/` | Bring-up code: stand-ins for the shadow edge set-up and fill (0x461d60, 0x461e60) and the auto-race test hook |
 | `samples/` | Unfinished candidates and compiler/behavior probes |
 | `mcm2tool/`, `tools/` | Binary analysis, compiler invocation and matching |
 | `config/` | Reviewed ranges, hashes and compiler profiles |
@@ -48,16 +62,16 @@ python tools/build_game.py --vc6-root work/vc6sp3-disc
 ```
 
 This compiles every `src/**/*.cpp` plus explicitly reviewed candidates listed
-in `config/game_build.json`, using authentic VC6 SP3, and attempts a Windows
-executable link. It currently fails on missing source providers;
-it does not produce a playable game yet. `--compile-only` checks compilation
-separately. GNU Make users can run `make game` or `make game-compile`.
+in `config/game_build.json`, using authentic VC6 SP3, and links a Windows
+executable. `--compile-only` checks compilation separately. GNU Make users can
+run `make game` or `make game-compile`.
 
 Each run keeps its objects, compiler logs, import libraries and linker log in
 a fresh `work/game-build/build-*` directory. `work/game-build/latest.json`
-records the last result. The build uses no retail code or address bindings to
-resolve missing symbols. See [source build](docs/GAME_BUILD.md) for the current
-gaps and the distinction between compilation, linking and gameplay.
+records the last result. The build uses no retail code and no address bindings
+to resolve symbols. To run the executable, stage it next to the demo's data
+with the runtime shim. [Source build](docs/GAME_BUILD.md) says how, what is
+still missing, and what has been verified live.
 
 ## Run matching checks
 
