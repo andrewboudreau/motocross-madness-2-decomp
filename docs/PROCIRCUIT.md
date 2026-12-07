@@ -196,4 +196,13 @@ never moved the kind to ecx either.
 function start, after the circuit read and at the head of the init case
 leave 17 differing instructions (19 for one), so the kind load is not a
 block-distance effect; the fee-first orders give 750 or 101 again.
+2026-12-07: a `kind` local read before the circuit (four placements, one
+through a `TrackGame* game` local) crossed with five init-store forms
+(locals with the fee stored last, member-first, fee-first with locals,
+both locals then the stores, chained `int fee = entryFee = ...`): best
+836, kind-first 91/883. Read first, the kind takes eax and TrackGame ecx;
+retail's register picks need the TrackGame temporary in eax across the
+kind load with the circuit read from it afterwards (`mov eax, [g_TrackGame];
+... mov ecx, [ebx + 8]; mov edi, [eax + 0x3444]`), and the command case
+never reads that eax again.
 ```
