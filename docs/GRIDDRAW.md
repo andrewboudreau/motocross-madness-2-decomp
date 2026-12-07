@@ -113,7 +113,7 @@ The row tables `g_gridRow16` and `g_gridRow17` precede the data of each
 Grid*.cpp unit (Grid1.cpp `0x0056bfa8`, Gridbase.cpp `0x0056c0c4`,
 Griddraw.cpp `0x0056c174`, GridNode.cpp `0x0056c2ac`), so each unit has them
 as file statics, from a header that is not identified either. Gridbase.cpp
-does not define its copy yet.
+does not define its copy ([Not reconstructed](#not-reconstructed)).
 `g_gridIndices` runs from `0x0067a68c` to the next known global, 0xd8c
 bytes, so it holds at most 578 triangles. `g_gridVertexCache`'s constructor
 is inlined in its dynamic initializer `0x0047dde0` (the stamp set to -1, then
@@ -457,7 +457,7 @@ to retail's `lea ecx,[eax*4]`.
 
 ### GridNode::GetCellCorners
 
-`0x00483910`, 1067 bytes, exact ([GridNode.cpp](#gridnodecpp-provisional-name)).
+`0x00483910`, 1067 bytes, exact ([GridNode.cpp](#gridnodecpp)).
 The child call is a tail call; retail's loop is VC6's tail-recursion
 elimination of it. The clamped copies of x and z (`xx`, `zz`) are what retail
 keeps in ebp/[esp+0x14] and in z's argument home. Reading `level` through a
@@ -509,8 +509,7 @@ offset copies), `ox`/`oy` locals with the temporary (no copies), asymmetric
 `k < count - 1` spellings, `(int)`/`<< 2`/`unsigned` forms of the
 `gridX << (level * 4)` output.
 
-Earlier notes, carried over from the header of the former
-`samples/render/GridNodeNearMisses.cpp` when its body moved into
+Earlier notes on the function, from before its body moved into
 GridNode.cpp:
 
 ```text
@@ -637,7 +636,7 @@ child blocks, sets their masks (0x3fffff fully visible, 0x1fffff a leaf,
 cleared through the empty `0x00464e90`) and marks the ancestors dirty
 when the mask changed.
 
-## GridNode.cpp (provisional name)
+## GridNode.cpp
 
 `src/krusty2/GridNode.cpp`, `0x004838a0..0x00484dd0`, the code after
 Griddraw.cpp and before GUIManager.cpp's initializers. There is no
