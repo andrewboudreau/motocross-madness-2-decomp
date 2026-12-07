@@ -1,9 +1,6 @@
 {
   "notes": "Ratchet baseline for tools/style_lint.py: per file, the number of lines each rule flags in the tracked src/**/*.cpp and src/**/*.h. static_check fails when a count rises above its entry; a file or rule not listed allows none. Lower the counts with `python tools/style_lint.py --update`; raising one needs --allow-increase (docs/STYLE_LINT.md).",
   "files": {
-    "src/krusty2/AgeEntry.h": {"addr-comment": 1},
-    "src/krusty2/AgeManager.cpp": {"status-comment": 1},
-    "src/krusty2/AgeManager.h": {"addr-comment": 4, "offset-comment": 2},
     "src/krusty2/ArcadeObject.cpp": {"placeholder-name": 2, "reinterpret-cast": 4},
     "src/krusty2/ArcadeObject.h": {"placeholder-name": 2},
     "src/krusty2/Arrow.cpp": {"placeholder-name": 2},

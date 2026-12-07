@@ -1,3 +1,7 @@
+// AgeManager.cpp
+//
+// The resource age manager: registration, use stamps, the stale total and
+// the eviction of stale entries.
 #include "AgeEntry.h"
 #include "AgeManager.h"
 
@@ -76,10 +80,8 @@ int AgeManager::TotalSize(int* stale)
     return totalBytes;
 }
 
-// qsort comparator, most recently used first. Not `static`: VC6
-// defers a static function until after its first caller (it would follow
-// EvictStale), while retail has it before EvictStale, in source order
-// (docs/UNIT_LAYOUT.md).
+// qsort comparator, most recently used first.
+//! order: not static, which would put it after EvictStale -> UNIT_LAYOUT.md#rules
 int CompareByRecentUse(const void* a, const void* b)
 {
     int delta = (*(AgeEntry**)b)->age - (*(AgeEntry**)a)->age;
