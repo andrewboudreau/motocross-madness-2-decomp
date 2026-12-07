@@ -113,4 +113,7 @@ second D3DRMVectorRotate builds its argument with `lea ecx` before
 of `targetDistance = FastSqrt(dz*dz + dx*dx + dy)` with `(float)` casts on
 the argument, the products or the partial sum, a named `distance` local
 and `(float)followYaw` all stay at 3659; assigning the sum before the call
-drops to 1022.
+drops to 1022. 2026-12-07, also 3659: `direction` declared at function
+scope and assigned in the first-use block, or declared there and assigned
+on the next line, each with the second rotation in its own braces; a `yaw`
+local for its angle is 497.
