@@ -251,11 +251,21 @@ re-read of the bytes, 5 unmeasured. The order:
    forms; retail keeps the TrackGame temporary in eax across the kind load)
    and the camera ticks 0x497e20 and 0x465c20. The forms are in FOLLOWRACER.md,
    the ProCircuit unit doc and the camera docs; each needs a new idea.
-3. The reload and guard-local levers on IsSpeedGainBelowLimit, the race-info
-   dialogs, DrawTrackOutline and LoadEventObjects.
-4. CopyMipLevels and SendStateDelta (which arm holds the merged tail).
-5. ProjectPoints, SimulateAIFrame, the ContainsPoint pair, SegmentSegmentDistance
-   and WriteTga.
+3. Done 2026-12-07: RadarOverlay::DrawTrackOutline 0x51c720 and the SP and MP
+   race-info `HandleEvent` 0x4507a0 and 0x4513a0 are exact (block-scoped
+   buffers make VC6 reload through the address kept from the loop test).
+   LoadEventObjects rose from 5876 to 6140 of 7952 (the racer iterator at the
+   key-framed arm's top). IsSpeedGainBelowLimit stays at 151/230; its forms
+   are in NEAR_MISS_INDEX.
+4. Probed 2026-12-07 without a change: CopyMipLevels (466/558; forms in
+   CACHE_TEXTURE_MIPS.md) and SendStateDelta (192/2315; FAR_MISS_TRIAGE has
+   the end-block probes).
+5. 2026-12-07: WriteTga rose from 418 to 570 of 1074 (one shared close and
+   `return 1`); SimulateAIFrame stays at 4073/4112 (16 lean-clamp forms).
+   SegmentSegmentDistance rose from 73 to 613 of 1471 on a branch that is
+   not merged yet: it moves expected values in two test files. ProjectPoints
+   and the ContainsPoint pair were not re-attempted; their docs already list
+   the forms, and there is no new idea.
 6. The large structural rows (SimulateLookAhead, DrawCurrentLod,
    IntersectSegment, the motion blends, ParticleManager::Render3D,
    WalkVisibilityQuadrants) after the tools below exist.
