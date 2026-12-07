@@ -201,7 +201,7 @@ to eax on entry and returns with it in eax (`ret 0xc`).
 twice. The function is a constructor: VC6 returns `this` from a constructor,
 which is the eax copy that no `SetUp` member form reproduced (masked 15..28 of
 251). The edge is Chris Hecker's integer-DDA edge (strong inference, see
-`src/krusty2/ShadowFill.cpp`). The initial numerator is a named local;
+[SHADOWFILL.md](SHADOWFILL.md#unit)). The initial numerator is a named local;
 passed to FloorDivMod as an expression, VC6 forms `&errorTerm` before the
 products (223/251).
 

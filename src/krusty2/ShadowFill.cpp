@@ -1,25 +1,10 @@
-// ShadowFill.cpp -- the shadow-map triangle fill: the edge constructor 0x00461d60 and
-// the rasteriser 0x00461e60 that ProjectedShadow.h declares.
+// ShadowFill.cpp
 //
-// Evidence:
-//  * Confirmed (bytes): both follow FileStream's code (0x00460d10..0x00461d57) and run to
-//    0x004624c4 with the fill's three jump tables. There is no __FILE__ literal and no
-//    RTTI, so this file name is ours and provisional (docs/FILESTREAM.md).
-//  * Confirmed (bytes): 0x00461d60 holds two copies of one floor-division block
-//    (`cmp esi, 0`, `xor edx, edx` before `idiv`), the inline-asm FloorDivMod below
-//    (docs/INLINE_ASM.md). 0x00461e60 is compiled C: an esp frame, `test` zero checks
-//    and switch jump tables.
-//  * Strong inference: the code follows Chris Hecker's integer-DDA triangle filler
-//    ("Perspective Texture Mapping", Game Developer, 1995-96; recalled, not checked
-//    against the published listing). The edge holds his fields in his order and is
-//    built by a constructor; the fill sorts the corners with his MiddleForCompare /
-//    BottomForCompare codes, picks MiddleIsLeft and runs his two `while (Height--)`
-//    loops. A 16-bit span fill takes the place of DrawScanLine.
-//  * Names are ours (tier 3).
+// Fills the triangles of a shadow map: an integer edge walker with an exact
+// error term, as in Chris Hecker's texture mapper, and 16-bit span fills.
 #include "ProjectedShadow.h"
 
-// One edge of the triangle, stepped a row at a time with an integer error term
-// (0x1c bytes, three on the fill's stack).
+// One edge of the triangle, stepped a row at a time with an integer error term.
 struct ShadowEdge {
     int x;
     int xStep;          // floor(dx / dy)
@@ -33,8 +18,8 @@ struct ShadowEdge {
     void Step();
 };
 
-// Floor division with a non-negative remainder (`divisor` > 0). Inline
-// assembly in the original (docs/INLINE_ASM.md).
+// Floor division with a non-negative remainder (`divisor` > 0).
+//! asm -> INLINE_ASM.md#shadowedgeshadowedge-0x00461d60
 static inline void FloorDivMod(int dividend, int divisor, int* quotient, int* remainder)
 {
     __asm {
@@ -71,10 +56,10 @@ static inline void FloorDivMod(int dividend, int divisor, int* quotient, int* re
     }
 }
 
-// 0x00461d60 (thiscall, ret 0xc). Exact (251/251). A constructor: retail copies
-// `this` to eax on entry and returns it. The initial numerator is a named local;
-// passed to FloorDivMod as an expression, VC6 forms &errorTerm before the products
-// (223/251).
+// Sets the edge up from corner `top` down to corner `bottom`: the first row,
+// the row count and, for a nonzero height, the start x, its step per row and
+// the error term.
+//! codegen: the initial numerator in a named local -> SHADOWFILL.md#shadowedge-constructor
 ShadowEdge::ShadowEdge(const int* points, int top, int bottom)
 {
     y = points[top * 2 + 1];
@@ -89,7 +74,7 @@ ShadowEdge::ShadowEdge(const int* points, int top, int bottom)
     }
 }
 
-// Inline in retail: every row of 0x00461e60 steps its two edges in place.
+// Steps the edge down a row; the fill steps its two edges in place every row.
 inline void ShadowEdge::Step()
 {
     x += xStep;
@@ -102,11 +87,10 @@ inline void ShadowEdge::Step()
     }
 }
 
-// Fills `count` 16-bit cells (inline at each of retail's three spans): one cell to
-// reach a 4-byte boundary, the cells in pairs as dwords of the doubled value `pair`,
-// then the odd last cell.  The pairs go in blocks of sixteen; each block switches on
-// the index of its last pair (15 or more: the whole block) and stores from the top
-// down, the jump-table dispatch retail has at every span.
+// Fills `count` 16-bit cells: one cell to reach a 4-byte boundary, the cells
+// in pairs as dwords of the doubled value `pair`, then the odd last cell. The
+// pairs go in blocks of sixteen; each block switches on the index of its last
+// pair (15 or more: the whole block) and stores from the top down.
 static inline void FillSpan(short* cell, int count, unsigned long pair, short value)
 {
     if (count <= 0)
@@ -150,13 +134,8 @@ static inline void FillSpan(short* cell, int count, unsigned long pair, short va
 // Rasterises the triangle `points` (three {x, y}) into the
 // (1 << shift)-wide buffer with the top-left fill convention; with `plotVertices`
 // the three corners are written first. A single-row triangle fills [min x, max x].
-// Returns 1 (retail sets eax at both exits); no caller reads it.
-// Near miss: strict 653/1636 with the three jump tables, 345/446 instructions
-// aligned. The sort, the corner plot, the edges and the loops agree; inside the
-// three inlined span fills VC6 gives the cell pointer, the pair count and the last
-// index other registers than retail, and the inlined edge steps follow. The doubled
-// value `pair` is computed after the y loads: before them it takes eax from y1
-// (627/1636).
+// Returns 1; no caller reads it.
+//! nonmatching -> SHADOWFILL.md#shadowfilltriangle
 int ShadowFillTriangle(int shift, short* buffer, short value, int* points, int plotVertices)
 {
     int top, middle, bottom, middleForCompare, bottomForCompare;
