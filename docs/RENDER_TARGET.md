@@ -5,7 +5,10 @@ RTTI: `PCRenderTarget : RenderTarget`. Canonical source is
 `RenderInterfaces.h`, with bindings files for each. PCRenderTarget.cpp is
 literal evidence (its destructor passes `__FILE__`). RenderTarget's code sits
 just before ResourceManager.cpp references; its file name is not attested.
-Names are provisional.
+Names are provisional. `config/units.json` plans to merge `RenderTarget.cpp`
+into `Griddraw.cpp` on slot 18's body alone, an identical-code fold (below)
+that places no owner; U3 kept the unit
+([MOVING_UNITS.md](MOVING_UNITS.md)).
 
 The RenderTarget is the object Camera keeps at +0x18, called "the owner" in
 the camera notes. Four facts connect them:

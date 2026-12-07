@@ -164,3 +164,17 @@ from or extra in the manifest, or a name that is not a retail spelling.
     sections more or fewer, relocations unchanged). VehicleMethods.cpp is now
     unnamed, and its code sorting as `V` in Bike.cpp's range raises the
     planned link-order count from 30 to 31 (`--write --accept-rises`).
+  - RenderTarget into Griddraw: not done. The plan's only evidence
+    (`between` 1) is slot 18 SetAlphaTest `0x004806f0`, a `ret 4` that
+    DrawableGridNode slots 3, 4, 5 and 7 share: an identical-code fold,
+    which places no owner (slot 19 DisableAlphaTest `0x0044d710` is another,
+    in six tables). RenderTarget's other code, `0x004e8c50..0x004e8d20`,
+    lies after Rectangle2D between recorder.cpp and ResourceManager.cpp,
+    where its name sorts ([RENDER_TARGET.md](RENDER_TARGET.md)), so it
+    stays its own unit; its 8 cases are strict exact. `unit_manifest.py`
+    counts a function at a fold address that only one unit registers as
+    `between` evidence, so the plan stays `merge` until the tool skips
+    addresses that several vtable slots share. Skipping the bodies that
+    `analysis/vtables.json` holds at more than one slot index (15) makes
+    the unit unnamed at `0x004e8c50`, lowers today's link-order count from
+    34 to 33 and changes no other plan.
