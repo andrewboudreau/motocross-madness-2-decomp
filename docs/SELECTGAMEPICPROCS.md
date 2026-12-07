@@ -93,6 +93,23 @@ retail under `tools/emu_diff.py`, 400 runs each where a case exists):
   (with or without `j`, the rider loop reusing it), `bike != 0`,
   `AddRow(text, i, 0)`, `SelectRow(bike)`/`SelectRow(rider)`; worse: no
   `byModel` local (79), an inverted `if (!bike)`.
+  The order is web priority: retail ranks the index above `flags` (ebx)
+  and KrustyUI (ebp), VC6 here ranks KrustyUI (edi) and `flags` above the
+  index. Two diagnostics (not candidates, 2026-12-07) show that neither
+  `byModel` nor the zero web demotes the index: with a `volatile byModel`
+  the index stays in ebp (219/840, KrustyUI still edi), and with nonzero
+  `bike`/`rider` initialisers or the loop starting at 1 it stays in ebp too.
+  The exact siblings use the same loop: SPBikeRiderDlg `0x0044f750` keeps the
+  index in esi and `g_TrackGame` in ebp, PCCentralBikeRiderDlg `0x004d6fc0`
+  reads the row in place. Also flat at 110 (2026-12-07): the row read in
+  place everywhere (no `entry` local; aligned 214 of 264), `this` for
+  `self`, the network manufacturer read in place, `kind` written out three
+  times, the SP sibling's `model` pointer for either `sprintf`, and
+  `AddRow(text, i, 0)` in the first arm with any of these. Worse: `flags`
+  read in place (76), the selection test written in each arm (103), the SP
+  sibling's order (hidden-bike test in place, `entry` after it: 71), `if
+  (flags)` first (89), and `if (flags && entry->engineSizeSelectable)
+  continue;` ahead of the arms (74).
 - MPBikeRiderDlg slot 10 `0x004f8820` is exact (1268/1268) with a `(float)` cast on each
   D3DRMVectorRotate angle, as DlgProcs `0x0044fae0` and ProCircuitProcs `0x004d72c0`;
   without them the by-value LookAt copies are scheduled early (1214).
