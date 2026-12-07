@@ -121,6 +121,9 @@ zero-initialized storage.
 - **PCKeyboardDevice** (`0x004c43c0`) has an empty constructor body.
   **PCMouseDevice** (`0x004c48c0`) clears four ints at +0x2d8 with `memset`.
   Both destructors (`0x004c4400`, `0x004c4910`) are compiler-generated.
+  PCKeyboardDevice's slot 3 (DetectSubtype) is the one-byte empty body
+  `0x00464e90` that several classes share through identical-code folding
+  (`samples/pccontrol`).
 - **PCJoystickDevice** (`0x004c2770`) repeats JoystickDevice's
   initialisation, including the `"JoyDirectionFlipped"` read. Its own fields
   are interleaved with it:
