@@ -1,15 +1,6 @@
-// Fog.h -- the fog objects of the quarry sky. Confirmed (tier 1): RTTI
-// .?AVFog@@ (COL 0x0055c058, vtable 0x005526dc), .?AVFogOff@@ (COL
-// 0x0055c0a8, vtable 0x0055274c) and .?AVFogOn@@ (COL 0x0055c0f8, vtable
-// 0x005527bc), each : GameObject : BaseObject, single non-virtual at mdisp 0.
-// Fog overrides slots 0 (deleting destructor 0x00462650), 10, 12, 14 and 22;
-// FogOff slots 8 and 14; FogOn slot 14. FogOff's and FogOn's slot 0 is the
-// folded compiler-generated deleting destructor 0x0048bce0.
+// Fog.h
 //
-// Code 0x00462620..0x00462ed5, after the vector set XCU 109-112 and before
-// FollowCam.cpp (first xref 0x0046315a). No __FILE__ literal: the file name
-// 'Fog.cpp' is ours (tier 3), as are the member names.
-// QuarryStuntEvent.cpp's loader (lines 720, 729 and 750) creates one of each:
+// The fog of the quarry sky. The quarry event's loader creates one of each:
 // the Fog draws a full-screen backdrop and sets the device fog for the
 // scenery, FogOff restores the camera range and turns the fog off, and FogOn
 // redraws through its Fog.
@@ -23,31 +14,31 @@ struct InputButtonState;
 
 class Fog : public GameObject {
 public:
-    explicit Fog(int flags);                  // 0x00462620 (ret 4)
-    virtual ~Fog();                           // 0x00462670 (deleting wrapper 0x00462650)
-    virtual int Tick(float frameTime);                 // 0x004627f0 (folded with BackgroundImage slot 27)
+    explicit Fog(int flags);
+    virtual ~Fog();
+    virtual int Tick(float frameTime);                 // nothing to do
     virtual int PrepareGeometry();            // camera range to the fog end
     virtual int Render3D();       // backdrop and device fog
-    // Key 0x57 toggles "DriverInfo\<driver>\RenderFog", keys 0x21 / 0x22
-    // move the fog in and out.
+    // Shift+F11 toggles "DriverInfo\<driver>\RenderFog"; the debug keys
+    // grave+F and grave+G move the fog in and out.
     virtual int OnControlRelease(ControlEvent* event, InputButtonState* entry);
 
-    // 0x00462680 (ret 0x1c): slot 8 with `target`, the device fog mode, then the
-    // colour, visibility and haziness. `farScale`, `nearScale` and `minimum` scale the
-    // visibility into the fog range (QuarryStuntEvent passes 768, 256, 128).
+    // Sets the render target, the device fog mode, then the colour, visibility
+    // and haziness. `farScale`, `nearScale` and `minimum` scale the visibility
+    // into the fog range (the quarry passes 768, 256, 128).
     Fog* Create(void* target, unsigned int color, float visibility, float haziness,
                 float farScale, float nearScale, float minimum);
     // Sets the colour, visibility and haziness.
     void SetParameters(unsigned int color, float visibility, float haziness);
     void SetDetailLevel(int level);    // detail level
 
-    // QuarryStuntEvent's debug page prints +0x2c, +0x38, +0x40 and +0x44 under the
-    // labels "Fog R/G/B", "Visibility", "Haziness" and "(Table/Vertex/Range Fog)".
+    // The quarry's debug page prints fogColor, fogVisibility, fogHaziness and
+    // fogKind as "Fog R/G/B", "Visibility", "Haziness" and "(Table/Vertex/Range Fog)".
     unsigned int fogColor;                    // 0x00RRGGBB; D3DRENDERSTATE_FOGCOLOR and the backdrop's vertex colour
     float fogStart;
     float fogEnd;
     float fogVisibility;                      // SetParameters' visibility; "Visibility %f"
-    float visibilityOffset;                   // keys 0x21 / 0x22 and the detail level move it
+    float visibilityOffset;                   // the debug keys and the detail level move it
     float fogHaziness;                        // SetParameters' haziness; "Haziness %f"
     int fogKind;                              // fog kind: the D3DPRASTERCAPS_FOGVERTEX, FOGTABLE or FOGRANGE bit
     int renderFog;                            // "DriverInfo\<driver>\RenderFog" setting
@@ -59,14 +50,14 @@ public:
 
 class FogOff : public GameObject {
 public:
-    explicit FogOff(int flags);               // 0x00462e10 (ret 4)
-    virtual GameObject* SetRenderContext(void* context);    // 0x00462e30 (folded)
+    explicit FogOff(int flags);
+    virtual GameObject* SetRenderContext(void* context);
     virtual int Render3D();
 };
 
 class FogOn : public GameObject {
 public:
-    explicit FogOn(int flags);                // 0x00462e90 (ret 4)
+    explicit FogOn(int flags);
     virtual int Render3D();
     GameObject* Create(void* target, Fog* fog);
 

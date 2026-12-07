@@ -1,4 +1,7 @@
-// Fog.cpp -- Fog, FogOff and FogOn; see Fog.h for the evidence.
+// Fog.cpp
+//
+// The quarry's fog: the Fog sets the device fog and draws the backdrop, FogOff
+// turns it off, and FogOn redraws it.
 
 #include <stdio.h>
 
@@ -100,10 +103,8 @@ struct FogBackdropVertex {
 };
 
 // Projects with the fog's far plane, draws the backdrop quad in
-// the fog colour when FogOn has not, then sets the device fog states. Both
-// failures leave through one `return 0` (retail shares a single block that
-// reloads eax, which separate `return 0` statements do not give), and each
-// corner stores rhw after its colours, as retail schedules it.
+// the fog colour when FogOn has not, then sets the device fog states.
+//! codegen: one shared `return 0` for both failures, rhw stored after the colours -> FOG.md#fogrender3d
 int Fog::Render3D()
 {
     if (isEnabled) {
@@ -240,7 +241,7 @@ FogOff::FogOff(int flags)
 {
 }
 
-// 0x00462e30 (the linker keeps one copy of this body for several classes)
+// Passes the context on to GameObject and returns this.
 GameObject* FogOff::SetRenderContext(void* context)
 {
     GameObject::SetRenderContext(context);
@@ -268,8 +269,7 @@ int FogOn::Render3D()
     return 1;
 }
 
-// Retail folds it with ToolTip::Create (GUIManager.cpp, the same
-// body); the quarry loader (QuarryStuntEvent.cpp) calls it.
+// Sets the render target and the Fog to redraw; the quarry's loader calls it.
 GameObject* FogOn::Create(void* target, Fog* fog)
 {
     GameObject::SetRenderContext(target);
