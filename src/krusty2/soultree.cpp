@@ -999,6 +999,7 @@ void SoultreeObject::CreateNode(SoultreeObject** out)
 
 // The base node has no geometry of its own to bound, so this does nothing
 // (D3DIMSoultreeObject overrides it).
+//! order: an identical-code fold, so its place is unknown -> ORIGINAL_UNITS.md#definition-order
 void SoultreeObject::UpdateLocalBounds()
 {
 }

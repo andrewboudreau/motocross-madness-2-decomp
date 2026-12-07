@@ -46,6 +46,7 @@ ClipRectangle::ClipRectangle()
     corners[7].z = -FLT_MAX;
 }
 
+//! order: an identical-code fold, so its place is unknown -> ORIGINAL_UNITS.md#definition-order
 ClipRectangle::~ClipRectangle()
 {
 }

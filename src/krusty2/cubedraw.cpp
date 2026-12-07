@@ -421,6 +421,7 @@ int DrawableCube::PrepareGeometry()
 }
 
 // Nothing to do before the 3D pass.
+//! order: an identical-code fold, so its place is unknown -> ORIGINAL_UNITS.md#definition-order
 int DrawableCube::RenderPre3D()
 {
     return 1;

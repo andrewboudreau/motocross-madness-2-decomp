@@ -6,6 +6,7 @@
 
 #include "Vehicle.h"
 
+//! order: these two are identical-code folds, so their place is unknown -> ORIGINAL_UNITS.md#definition-order
 void Vehicle::ApplyCrashedControl()
 {
 }

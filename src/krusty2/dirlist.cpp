@@ -287,6 +287,7 @@ int DirectoryList::Contains(const char* name)
 }
 
 // The entry count.
+//! order: an identical-code fold, so its place is unknown -> ORIGINAL_UNITS.md#definition-order
 int DirectoryList::GetCount()
 {
     return count;

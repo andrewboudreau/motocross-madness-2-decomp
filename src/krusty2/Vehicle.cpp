@@ -1933,6 +1933,7 @@ void Vehicle::ComputeSteerRate(float steerAxis, float maxAngle, int steps)
 float Vehicle::ComputeSlideAngle(float threshold) { return 0.0f; }
 
 // The bike's launch and air control; a plain vehicle has neither.
+//! order: these two are identical-code folds, so their place is unknown -> ORIGINAL_UNITS.md#definition-order
 void Vehicle::ApplyLaunchImpulse(float) {}
 void Vehicle::ApplyAirControl() {}
 
@@ -2003,6 +2004,7 @@ void Vehicle::RotateByAngularVelocity()
 }
 
 // A plain vehicle never reports a crash of its own.
+//! order: an identical-code fold, so its place is unknown -> ORIGINAL_UNITS.md#definition-order
 int Vehicle::DetectCrash()
 {
     return 0;
