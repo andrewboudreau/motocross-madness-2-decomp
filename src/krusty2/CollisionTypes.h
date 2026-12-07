@@ -1,7 +1,8 @@
-// PROVISIONAL shared types for the collision translation units (tier 3).
-// CollisionVec3 is kept apart from the Math3D Vec3 because these translation units call
-// the Vec3 constructor out of line (0x00404e60); see the constructor comment below.
-// Only the 12-byte {x,y,z} float layout is confirmed (three dword moves / fld+fmul at +0,+4,+8).
+// CollisionTypes.h
+//
+// The vector and matrix types of the collision code. CollisionVec3 is a type of
+// its own rather than Vec3: the collision code calls its constructor out of
+// line, and its operators build their result member by member.
 #ifndef COLLISION_TYPES_H
 #define COLLISION_TYPES_H
 
@@ -11,8 +12,7 @@
 struct CollisionVec3 {
     float x, y, z;
     CollisionVec3() {}
-    // Retail calls an out-of-line constructor (thiscall, ret 0xc) at 0x00404e60 from
-    // 0x0043a640; the body is three dword stores.  Declared only, not defined here.
+    // Not inline: CollisionVectorConstructor.cpp defines it.
     CollisionVec3(float x_, float y_, float z_);
 };
 
@@ -39,7 +39,7 @@ inline float CollisionDot(const CollisionVec3& a, const CollisionVec3& b)
     return a.x * b.x + a.y * b.y + a.z * b.z;
 }
 
-// Same component formula as CrossProduct in ../common/Math3D.h.
+// Math3D.h's CrossProduct, component for component.
 inline CollisionVec3 CollisionCross(const CollisionVec3& a, const CollisionVec3& b)
 {
     CollisionVec3 r;
@@ -58,19 +58,18 @@ inline CollisionVec3 operator*(const CollisionVec3& v, float s)
     return r;
 }
 
-// Actual dynamically initialized objects owned by CollisionPoint.cpp. Only their
-// 12-byte xyz storage is shared through the existing CollisionVec3 read view;
-// the original vector type/header identity remains unproven.
+// CollisionPoint.cpp's zero vector and y axis, which the CollisionPoint
+// constructor copies as CollisionVec3s.
 struct CollisionPointConstVec3;
 extern const CollisionPointConstVec3 kCollisionPointZero;
 extern const CollisionPointConstVec3 kCollisionPointYAxis;
 
-// Third global vec3 at 0x005797b0 (CollisionObject's initial vector value).
+// CollisionObject.cpp's zero vector; nothing uses this declaration.
 extern CollisionVec3 g_CollisionVec3_5797b0;
 
 // The debug operator new/delete (size or ptr, __FILE__, __LINE__) are in DebugAlloc.h.
 
-// 4x4 float matrix, 16 dwords (rep movsd 0x10 in the shape setups); row-major guess.
+// A 4x4 float matrix.
 struct CollisionMatrix4 {
     float m[16];
 };
