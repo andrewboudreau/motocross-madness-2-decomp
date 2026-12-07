@@ -17,9 +17,10 @@ UNIT_NAME = 'TrackOverlay.cpp'
 
 def preludes():
     text = UNIT.read_text(encoding='latin-1')
-    # The unit's GDI32/USER32 imports, LogFont and the wingdi.h/winuser.h values.
+    # The unit's GDI32/USER32 imports and LogFont (the wingdi.h and winuser.h
+    # values come with the unit's SdkCompat.h include).
     imports = source_lines(text, 'extern "C" __declspec(dllimport) void* __stdcall CreateFontA(',
-                           '#define DT_END_ELLIPSIS')
+                           'extern "C" __declspec(dllimport) void* __stdcall CreatePen(')
     flag = source_lines(text, 'int s_UnknownGlobal68a444;')
     return {
         'StatsOverlay::DrawStandings': imports,

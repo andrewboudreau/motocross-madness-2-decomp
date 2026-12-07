@@ -32,6 +32,7 @@
 #include "RaceMode.h"
 #include "NetMessageType.h"
 #include "DIKeyCodes.h"
+#include "SdkCompat.h"
 
 // The GDI32 and USER32 imports.
 extern "C" __declspec(dllimport) void* __stdcall CreateFontA(int height, int width, int escapement,
@@ -74,24 +75,6 @@ extern "C" __declspec(dllimport) int __stdcall GetTextExtentPoint32A(void* dc, c
 extern "C" __declspec(dllimport) int __stdcall DrawTextA(void* dc, const char* text, int length,
                                                          OverlayRect* rect, unsigned int format);
 extern "C" __declspec(dllimport) void* __stdcall CreatePen(int style, int width, unsigned long color);
-
-// wingdi.h and winuser.h values (this unit declares its GDI and USER32
-// imports itself).
-#define FW_NORMAL 400
-#define FW_MEDIUM 500
-#define FW_BOLD 700
-#define DEFAULT_CHARSET 1
-#define OUT_DEFAULT_PRECIS 0
-#define CLIP_DEFAULT_PRECIS 0
-#define PROOF_QUALITY 2
-#define VARIABLE_PITCH 2
-#define TRANSPARENT 1
-#define PS_SOLID 0
-#define DT_CENTER 0x00000001
-#define DT_VCENTER 0x00000004
-#define DT_SINGLELINE 0x00000020
-#define DT_NOCLIP 0x00000100
-#define DT_END_ELLIPSIS 0x00008000
 
 // The radar zoom level, 1..5 (RadarOverlay::OnControlPress
 // clamps it; the map scale divides by it).
