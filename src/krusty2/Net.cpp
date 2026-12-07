@@ -15,6 +15,7 @@
 #include "Net.h"
 #include "DirectPlayMessages.h"
 #include "NetMessageType.h"
+#include "SdkCompat.h"
 
 #define NET_LOCK(cs) ((CRITICAL_SECTION*)&(cs))
 
@@ -28,86 +29,6 @@ static const NetConstVec3 kVec3Zero = NetConstVec3(0.0f, 0.0f, 0.0f);
 static const NetConstVec3 kVec3XAxis = NetConstVec3(1.0f, 0.0f, 0.0f);
 static const NetConstVec3 kVec3YAxis = NetConstVec3(0.0f, 1.0f, 0.0f);
 static const NetConstVec3 kVec3ZAxis = NetConstVec3(0.0f, 0.0f, 1.0f);
-
-// DirectPlay's result codes, named as ReportDirectPlayError prints them and
-// listed as its switch tests them. The seven marked DX6 came with DirectX 6,
-// after the DPLAY.H we build with. DPERR_OUTOFMEMORY is DPLAY.H's second
-// name for E_OUTOFMEMORY; ConnectUsingLobby reports that string with it.
-#define DPERR_UNSUPPORTED              0x80004001
-#define DPERR_PENDING                  0x8000000a
-#define DPERR_NOINTERFACE              0x80004002
-#define DPERR_GENERIC                  0x80004005
-#define DPERR_NOMEMORY                 0x8007000e
-#define DPERR_OUTOFMEMORY              DPERR_NOMEMORY
-#define DPERR_ACCESSDENIED             0x8877000a
-#define DPERR_ALREADYINITIALIZED       0x88770005
-#define DPERR_INVALIDPARAM             0x80070057
-#define DPERR_ACTIVEPLAYERS            0x88770014
-#define DPERR_BUFFERTOOSMALL           0x8877001e
-#define DPERR_CANTADDPLAYER            0x88770028
-#define DPERR_CANTCREATEGROUP          0x88770032
-#define DPERR_CANTCREATEPLAYER         0x8877003c
-#define DPERR_CANTCREATESESSION        0x88770046
-#define DPERR_CAPSNOTAVAILABLEYET      0x88770050
-#define DPERR_EXCEPTION                0x8877005a
-#define DPERR_INVALIDFLAGS             0x88770078
-#define DPERR_INVALIDOBJECT            0x88770082
-#define DPERR_INVALIDPLAYER            0x88770096
-#define DPERR_INVALIDGROUP             0x8877009b
-#define DPERR_NOCAPS                   0x887700a0
-#define DPERR_NOCONNECTION             0x887700aa
-#define DPERR_NOMESSAGES               0x887700be
-#define DPERR_NONAMESERVERFOUND        0x887700c8
-#define DPERR_NOPLAYERS                0x887700d2
-#define DPERR_NOSESSIONS               0x887700dc
-#define DPERR_SENDTOOBIG               0x887700e6
-#define DPERR_TIMEOUT                  0x887700f0
-#define DPERR_UNAVAILABLE              0x887700fa
-#define DPERR_BUSY                     0x8877010e
-#define DPERR_USERCANCEL               0x88770118
-#define DPERR_CANNOTCREATESERVER       0x88770122
-#define DPERR_PLAYERLOST               0x8877012c
-#define DPERR_SESSIONLOST              0x88770136
-#define DPERR_UNINITIALIZED            0x88770140
-#define DPERR_NONEWPLAYERS             0x8877014a
-#define DPERR_INVALIDPASSWORD          0x88770154
-#define DPERR_CONNECTING               0x8877015e
-#define DPERR_CONNECTIONLOST           0x88770168  // DX6
-#define DPERR_UNKNOWNMESSAGE           0x88770172  // DX6
-#define DPERR_CANCELFAILED             0x8877017c  // DX6
-#define DPERR_INVALIDPRIORITY          0x88770186  // DX6
-#define DPERR_ABORTED                  0x887701a4  // DX6
-#define DPERR_CANCELLED                0x8877019a  // DX6
-#define DPERR_NOTHANDLED               0x88770190  // DX6
-#define DPERR_BUFFERTOOLARGE           0x887703e8
-#define DPERR_INVALIDINTERFACE         0x88770406
-#define DPERR_APPNOTSTARTED            0x887703fc
-#define DPERR_CANTCREATEPROCESS        0x887703f2
-#define DPERR_NOSERVICEPROVIDER        0x88770410
-#define DPERR_SERVICEPROVIDERLOADED    0x88770438
-#define DPERR_NOTLOBBIED               0x8877042e
-#define DPERR_UNKNOWNAPPLICATION       0x8877041a
-#define DPERR_ALREADYREGISTERED        0x88770442
-#define DPERR_CANTLOADSSPI             0x887707da
-#define DPERR_AUTHENTICATIONFAILED     0x887707d0
-#define DPERR_NOTREGISTERED            0x8877044c
-#define DPERR_ENCRYPTIONFAILED         0x887707e4
-#define DPERR_ENCRYPTIONNOTSUPPORTED   0x88770802
-#define DPERR_CANTLOADSECURITYPACKAGE  0x887707f8
-#define DPERR_SIGNFAILED               0x887707ee
-#define DPERR_CANTLOADCAPI             0x8877080c
-#define DPERR_LOGONDENIED              0x88770820
-#define DPERR_NOTLOGGEDIN              0x88770816
-
-// DirectPlay's API flags, valued as in the DPLAY.H we build with but for
-// DPSEND_NOSENDCOMPLETEMSG, which came with DirectX 6.
-#define DPGETCAPS_GUARANTEED     0x00000001
-#define DPOPEN_JOIN              0x00000001
-#define DPOPEN_CREATE            0x00000002
-#define DPENUMPLAYERS_REMOTE     0x00000010
-#define DPPLAYER_SERVERPLAYER    0x00000100
-#define DPSEND_ASYNC             0x00000200
-#define DPSEND_NOSENDCOMPLETEMSG 0x00000400
 
 // Reports a DirectPlay error with its source position.
 void ReportDirectPlayError(long result, const char* file, int line);
