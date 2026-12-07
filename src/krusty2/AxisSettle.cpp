@@ -1,12 +1,9 @@
-// 0x004cb6e0 (1058 bytes, __cdecl): adds an acceleration to a body's acceleration without
-// letting it start an axis at rest or reverse a moving one.  The function sits alone between
-// PeakHold.cpp (0x4cb668..) and PhysicsBody (0x4cbc50..) with the Math3D.h vector set
-// .CRT$XCU 220-223 (0x4cbb10.., globals 0x689970..) behind it, suggesting a separate unit
-// (strong inference, Pe..Ph; no __FILE__ string, no RTTI).  Called from KrustyBike 0x495d51
-// and SoulTreePhysics 0x50229f, both ApplyWorldTorque, as (&angularVelocity, angularAccel,
-// the torque's local acceleration, stepTime, 0); velocity and accel are named from those
-// callers.  The function name describes the arithmetic (tier 3); what kind of torque it
-// models (friction, say) is not established.
+// AxisSettle.cpp
+//
+// Adds an acceleration to a body's acceleration without letting it start an
+// axis at rest or reverse a moving one. The bike's and the physics object's
+// ApplyWorldTorque pass the angular velocity and acceleration, the torque's
+// own acceleration, the step time and a zero mask.
 //
 // For each axis k (bit 1 << k of 'mask'), nothing happens when added[k] is zero.  Otherwise:
 //  * axis free (bit clear) and at rest (velocity[k] == 0): a nonzero accel[k] of the opposite
@@ -14,12 +11,10 @@
 //  * axis masked or moving: with t = velocity[k] + dt*accel[k] and d = dt*added[k],
 //    accel[k] += added[k] unless t and d have opposite signs with |t| <= |d| and t != 0, in
 //    which case the step would reverse the axis and velocity[k] and accel[k] are zeroed.
-// Retail writes the sum as accel + added on the x axis and added + accel on y and z, so the
-// three axes are spelled out rather than generated from one helper.
 #include "Math3D.h"
 
-// Sign as -1 / +1 (zero counts as positive) and the magnitude by conditional negation: retail
-// compares against 0.0f and uses fchs, not fabs.
+// Sign as -1 / +1 (zero counts as positive), and the magnitude.
+//! codegen: these two test against zero, no fabs -> PHYSICS_MATH.md#addaccelerationwithoutreversal
 inline int SignOf(float x)
 {
     return x < 0.0f ? -1 : 1;
@@ -30,6 +25,7 @@ inline float Magnitude(float x)
     return x < 0.0f ? -x : x;
 }
 
+//! codegen: the three axes written out, each sum in its own operand order -> PHYSICS_MATH.md#addaccelerationwithoutreversal
 void AddAccelerationWithoutReversal(float* velocity, float* accel, const float* added, float dt,
                                     unsigned char mask)
 {

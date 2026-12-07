@@ -184,6 +184,19 @@ shapes:
   expressions, a block-scoped or split last temporary, swapped sum operands,
   and the /G6 and /ML profiles.
 
+### AddAccelerationWithoutReversal
+
+`0x004cb6e0`, 1058 bytes. It sits alone between PeakHold.cpp (from
+`0x004cb668`) and PhysicsBody (from `0x004cbc50`), with its own vector set
+behind it ([above](#initializer-and-ownership-boundary)); in the alphabetical
+link order its unit's name falls between those two (Pe..Ph). Retail writes
+the sum as `accel + added` on the x axis and `added + accel` on y and z, so the
+three axes are written out rather than generated from one helper. SignOf and
+Magnitude compare with 0.0f and negate with `fchs`, where `fabs` gives other
+code. AxisSettle.cpp tags the function and the pair `//! codegen`.
+[NAMING.md](NAMING.md#encoded-strings-radar-statics-and-the-axis-helper-2026-11-29)
+has the evidence for the names.
+
 ### Vec3Normalize
 
 `0x005087b0`. Retail loads y, x and z into the FPU and sums
