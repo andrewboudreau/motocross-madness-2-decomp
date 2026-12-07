@@ -11,6 +11,8 @@ D3DIMSoultreeMotnctrl.cpp's last xref `0x00445feb` to DebugOverlay.cpp's first,
 [PHYSICS_VALIDATION.md](PHYSICS_VALIDATION.md#d3dimsoultreeshadow-binding-evidence),
 and the scene getters its visibility slots call in
 [SHADOW_SCENE_GETTER_CONNECTIONS.md](SHADOW_SCENE_GETTER_CONNECTIONS.md).
+TerrainShadow ([TERRAINSHADOW.md](TERRAINSHADOW.md)) is the same receiver for
+the terrain.
 
 The `//!` tags in the source point at the entries below. Scores are strict,
 relocations resolved. Reproduce:

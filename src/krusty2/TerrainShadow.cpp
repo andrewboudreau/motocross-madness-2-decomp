@@ -1,16 +1,10 @@
-// TerrainShadow.cpp -- TerrainShadow (vtable 0x005582d4), every function of 0x00508ae0..0x0050a58f
-// in retail order: the constructor, Attach, slots 27, 28, 29 and 30 and the slot 14 render
-// (Render3D).  The class is declared in TerrainShadow.h.
-// Owner TU unknown (bracket only, tier 3): no __FILE__ xref lies in 0x00508ae0..0x0050a58f
-// (Terrain.cpp's last is 0x00507b38, Texmap.cpp's first 0x0050a6bc).  The vector $E block at
-// 0x005089a0 just before it closes Terrain.cpp (docs/INITIALIZERS.md), so this code starts a unit
-// of its own or continues Terrain.cpp; the file therefore has the class's name, not a retail path.
-// Slots 27 (0x00508bc0), 28 (0x005097d0) and 30 (0x00509aa0) moved in from
-// samples/physics/shadow/TerrainShadow.cpp: they lie between this file's exact Attach 0x00508b80,
-// slot 29 0x005099c0 and Render3D 0x0050a1a0 (strong inference).  Slot 28 is strict exact;
-// slots 27 and 30 are not (their comments give the scores).
-// This TU also emits the empty ~ShadowReceiver COMDAT retail keeps at 0x00508b70 and the
-// TerrainShadow vtable.
+// TerrainShadow.cpp
+//
+// A projected shadow falling on the terrain. Each update casts the light's
+// view onto the height field to find the shadow's footprint, collects the
+// terrain cells under it and projects their triangles into light space; the
+// shadowed triangles become shadow-textured triangles that Render3D draws
+// over the ground.
 #include "TerrainShadow.h"
 #include "ShadowCamera.h"
 #include "PCTextureMap.h"
@@ -19,13 +13,13 @@
 #include "ClipRectangle.h"
 #include "PCRenderTarget.h"
 #include "Camera.h"
-#include "D3DIMSoulTree.h"   // TransformPoints 0x004a1b00; MatrixUtil.h ProjectPoints
-#include "VisibilityClipper.h"   // g_visibilityClipper 0x00575a98
+#include "D3DIMSoulTree.h"   // TransformPoints, and ProjectPoints through MatrixUtil.h
+#include "VisibilityClipper.h"   // g_visibilityClipper
 #include "FloatToIntFistp.h"
 #include "D3DConstants.h"
 #include <math.h>
 
-// 0x00508ae0 (ret 4).
+// Fills the index table and starts with an empty footprint.
 TerrainShadow::TerrainShadow(int flags)
     : ShadowReceiver(flags)
 {
@@ -45,7 +39,8 @@ TerrainShadow::TerrainShadow(int flags)
     texelSize = 0.0078125f;
 }
 
-// 0x00508b80 (ret 0xc).
+// Puts the shadow `s` on the terrain `c`, drawn through the render target
+// `host`. Returns this, or 0 without a shadow.
 TerrainShadow* TerrainShadow::Attach(int host, Terrain* c, ProjectedShadow* s)
 {
     if (s) {
@@ -60,65 +55,33 @@ TerrainShadow* TerrainShadow::Attach(int host, Terrain* c, ProjectedShadow* s)
     return 0;
 }
 
-// ---------------------------------------------------------------------------------------------
-// 0x00508bc0 (slot 27, 3087 bytes): the shadow's footprint on the terrain.  Casts the light
-// frustum's corner rays at the height field and accumulates the hit cells' grid rectangle
-// (minX..maxZ) and the hits' screen rectangle (screenMinX..screenMaxY); returns whether
-// the footprint is on screen and large enough (tier 3 semantics).
-// The accumulate macro is braced under each CastSegment test: unbraced, only its first
-// statement was conditional.  hit, cell, right and up are declared once at function scope and
-// both modes assign right and up, which gives retail's temporary-then-copy stores and its
-// `add ecx, 0x188` for up; mode 2 reads lensScale once into a local, as mode 1 does its half
-// size, so the scale stays on the x87 stack.  Retail's frame, from the call arguments
-// (offsets from esp after the prologue): screen 0xc, the mode 2 step 0x18, hit 0x24, eye 0x30,
-// cell 0x3c, up 0x40, right 0x4c, code 0x58, the corners 0x5c, the near corners 0x94; the
-// mode 2 sum/difference results sit at 0 and 0xc4 and 8 bytes of select temporaries at 0x8c.
-// This form has all of them.
-// The cross product parenthesises the x term's second product and both y products
-// (TerrainShadowCross; best of its 64 groupings, at both call sites): 1563/3099 -> 2749/3092,
-// aligned instructions 791 -> 810 of 824.  Provisional: the grouping is a codegen lever.
-// Remaining (18 differing instructions in 9 hunks): the scheduling of the mode 1 right/up
-// component copies and corner loads, push order around ProjectVertices and two
-// `add eax, 0x170/0x17c` row pointers.  One footprint test
-// after the if/else shrinks the function to 2938 bytes (496): the inline budget needs both
-// copies.
-// Retail's `add eax, 0x17c` before the mode 2 step is a reference to look: a scale helper
-// taking `const TerrainShadowVec&` gives it (3094 bytes, 51 differing instructions) but 1557
-// strict here (before the cross grouping).  The 16 operand orders of the cross product's x
-// and y terms compile the same.
-// ---------------------------------------------------------------------------------------------
-
-// The unit's vector with the d3dvec.inl constructors (ProjectedShadow.h's ShadowVec3 has none;
-// slot 27's expanded operators build their results through the three-argument constructor,
-// and the out-of-line sites call its COMDAT copy 0x00404e60).
+// A vector with D3DVECTOR's constructors (d3dvec.inl), for the footprint's
+// vector arithmetic.
 struct TerrainShadowVec {
     TerrainShadowVec() {}
     TerrainShadowVec(float x_, float y_, float z_) { x = x_; y = y_; z = z_; }
     float x, y, z;
 };
 
-// Views of the objects slot 27 reaches (tier 2 from the call sites; the canonical
-// declarations are src/krusty2/VisibilityQuadTree.h and Terrain.h):
-// the light camera's eye, look and up vectors behind ProjectedShadow::camera, the terrain's
-// segment cast with the hit cell as its fourth argument.
+// The light camera's eye and its look and up directions.
 struct TerrainShadowCamera {
     char pad_0x00[0x170];
-    TerrainShadowVec eye;          // +0x170
-    TerrainShadowVec look;         // +0x17c
-    TerrainShadowVec up;           // +0x188
+    TerrainShadowVec eye;
+    TerrainShadowVec look;
+    TerrainShadowVec up;
     float pad_0x194;
-    float focalLength;             // +0x198 Camera::focalLength; the look distance in mode 1
+    float focalLength;             // the look distance in mode 1
 };
+// The terrain's segment cast: returns whether the segment hits the ground,
+// with the hit point and the cell it hits.
 class TerrainShadowCaster {
 public:
     int CastSegment(const TerrainShadowVec* from, const TerrainShadowVec* to, TerrainShadowVec* hit,
-                              DrawableGridNode** cell, int a, int b);              // 0x00506e90 (ret 0x18)
+                              DrawableGridNode** cell, int a, int b);
 };
 
-// Out-of-line call views (docs/VC6_INLINE_BUDGET.md): the far corners of mode 2 are built
-// with the COMDAT constructor, difference and sum.  The sum and difference return by value:
-// their results are statement temporaries, which VC6 lays over the loop's hit slots, and that
-// gives retail's 0xd0 frame (named result locals add 0xc).
+// The constructor, sum and difference that mode 2's far corners call.
+//! codegen: these three out of line, as retail calls them -> TERRAINSHADOW.md#terrainshadowveccall
 struct TerrainShadowVecCall : TerrainShadowVec {
     TerrainShadowVecCall(float x_, float y_, float z_);
 };
@@ -144,10 +107,14 @@ static inline TerrainShadowVec& operator+=(TerrainShadowVec& a, const TerrainSha
     a.z += b.z;
     return a;
 }
+// a x b.
+//! codegen: the x term's second product and both y products bracketed -> TERRAINSHADOW.md#terrainshadowcross
 static inline TerrainShadowVec TerrainShadowCross(const TerrainShadowVec& a, const TerrainShadowVec& b)
 {
     return TerrainShadowVec(a.y * b.z - (a.z * b.y), (a.z * b.x) - (a.x * b.z), a.x * b.y - a.y * b.x);
 }
+// a - b and a + b through the out-of-line constructor.
+//! codegen: these two build their results with the call -> TERRAINSHADOW.md#terrainshadowveccall
 static inline TerrainShadowVec TerrainShadowSubtractCtorCall(const TerrainShadowVec& a, const TerrainShadowVec& b)
 {
     return TerrainShadowVecCall(a.x - b.x, a.y - b.y, a.z - b.z);
@@ -156,15 +123,14 @@ static inline TerrainShadowVec TerrainShadowAddCtorCall(const TerrainShadowVec& 
 {
     return TerrainShadowVecCall(a.x + b.x, a.y + b.y, a.z + b.z);
 }
-// The light camera, re-read through the shadow at every use as retail does.
+// The light camera, read through the shadow at each use.
+//! codegen: no camera local; retail reloads it at each use -> TERRAINSHADOW.md#isshadowvisible
 #define TERRAIN_SHADOW_CAMERA() ((TerrainShadowCamera*)shadow->camera)
 #define TERRAIN_SHADOW_MIN(a, b) ((a) < (b) ? (a) : (b))
 #define TERRAIN_SHADOW_MAX(a, b) ((a) > (b) ? (a) : (b))
 
-// Grows the grid and screen rectangles by one terrain hit. A macro, not an inline helper:
-// the two modes repeat this text and the final test, and that size is what gives the
-// function the expansion budget retail shows (docs/VC6_INLINE_BUDGET.md); as inline helpers
-// the budget is used up before the first corner.
+// Grows the grid and screen rectangles by one terrain hit.
+//! codegen: a macro, not an inline function, for the inline budget -> TERRAINSHADOW.md#isshadowvisible
 #define TERRAIN_SHADOW_ACCUMULATE(cell, hit)                                                         \
     minX = TERRAIN_SHADOW_MIN(minX, (cell)->gridX);                                                   \
     maxX = TERRAIN_SHADOW_MAX(maxX, (cell)->gridX);                                                   \
@@ -179,15 +145,24 @@ static inline TerrainShadowVec TerrainShadowAddCtorCall(const TerrainShadowVec& 
     screenMaxY = TERRAIN_SHADOW_MAX(screenMaxY, screen.y)
 #define TERRAIN_SHADOW_VIEWER() ((PCRenderTarget*)renderContext)
 
-// The footprint is usable when its screen rectangle overlaps the viewport and is at least
-// 10 x 5 pixels.  Each mode repeats the test (the inline budget needs both copies); both fall
-// through to one shared exit that drops the cell list and the vertices.
+// Returns 1 when the footprint is usable: its screen rectangle overlaps the
+// viewport and is at least 10 x 5 pixels.
+//! codegen: a macro, so that each mode repeats the test -> TERRAINSHADOW.md#isshadowvisible
 #define TERRAIN_SHADOW_RETURN_IF_VISIBLE()                                                                      \
     if ((float)TERRAIN_SHADOW_VIEWER()->targetWidth > screenMinX && screenMaxX > 0.0f                       \
         && (float)TERRAIN_SHADOW_VIEWER()->targetHeight > screenMinY && screenMaxY > 0.0f                   \
         && screenMaxX - screenMinX > 10.0f && screenMaxY - screenMinY > 5.0f)                        \
         return 1
 
+// Finds the shadow's footprint on the terrain: casts the corner rays of the
+// light's view at the height field and grows the grid rectangle of the cells
+// they hit (minX..maxZ) and the screen rectangle of the hits
+// (screenMinX..screenMaxY). Mode 1 casts from the light to the corners of its
+// image plane; otherwise four parallel rays along the light, lensScale to
+// either side, are each cast again from just past their last hit until they
+// miss. Returns whether the footprint is usable; when it is not, drops the
+// cells and the vertices.
+//! nonmatching -> TERRAINSHADOW.md#isshadowvisible
 int TerrainShadow::IsShadowVisible()
 {
     minX = 0x7fffffff;
@@ -250,30 +225,18 @@ int TerrainShadow::IsShadowVisible()
     return 0;
 }
 
-// 0x005097d0 (slot 28): sizes the shadow's light matrix to the terrain rectangle (tier 3).  Same
-// two-mode matrix build as ProjectedShadow::ComputeBounds: mode 1 is a perspective camera whose
-// field of view comes from the texture area over the larger rectangle edge, otherwise an
-// orthographic scale by lensScale.  Returns 0 when the rectangle does not fit the texture.
-// Each branch owns its matrix: with one shared `projection` VC6 cross-jumps the whole Multiply argument
-// copy, retail only merges from the final push.  The chained stores give retail's fst order.
-// The larger extent is an if/else over two named extents: retail's else arm copies extentZ
-// into extent through edx (`mov edx, [S]; fstp st0; mov [S], edx`, both at [esp+0xc]) and
-// reloads texture.  Strict exact; an inline max(extentX, extentZ) by value matches too.  One
-// variable updated in place (`if (extentX > extent) extent = extentX;`, 121/486), `extent =
-// extentZ; if (extentX > extentZ) extent = extentX;` (113) and max() over the two differences
-// unnamed (104) drop the copy (Session 22; the Session 14 scores predate the `* extent` fix).
-// The orthographic arm scales by the larger extent: retail's `fmul [esp+0x4c]` at 0x00509949
-// sits under the identity call's pushed destination and the 0x3c-byte argument block (0x40),
-// so it reads [esp+0xc], the extent stored at 0x0050981b.  An earlier reading counted only
-// the 0x3c, took it for fov's home 0x10 and wrote `* fov`, unset on this path; VC6 then gave
-// fov extent's slot, so the old body behaved the same by accident, and `extent` moves fov to
-// retail's 0x10 (tools/emu_cases/terrain_shadow_slot28.py: 0/600 either way; `extentX` there
-// differs in 8/200).
-// Explicit-destination forms of 0x004a1410 / 0x004a1860 (cdecl, the destination is the first
-// argument and is returned), as Math3D.h's MatrixMultiply(Matrix4* out, a, b) declares them.
+// The matrix library's identity and product, which take the destination
+// first and return it.
 ShadowMatrix* TerrainMatrixIdentityInto(ShadowMatrix* out);
 ShadowMatrix* TerrainMatrixMultiplyInto(ShadowMatrix* out, ShadowMatrix a, ShadowMatrix b);
 
+// Sets the texel size and fits the shadow's light matrix to the footprint,
+// as ProjectedShadow::ComputeBounds does to its casters: in mode 1 the light
+// camera's field of view follows the texture area over the larger side of the
+// footprint's screen rectangle; otherwise the orthographic scale is that side
+// over lensScale. Returns 0, and leaves the matrix, when that side is as wide
+// as the texture or wider.
+//! codegen: a matrix per branch, and the larger side by if/else -> TERRAINSHADOW.md#updatetexelsize
 int TerrainShadow::UpdateTexelSize()
 {
     float texelScale;
@@ -316,9 +279,9 @@ int TerrainShadow::UpdateTexelSize()
     return 0;
 }
 
-// 0x005099c0 (slot 29): collects the distinct cell keys the shadow's grid rectangle
-// (minX..maxX, minZ..maxZ in steps of 16) touches in the terrain's height field.  Returns whether
-// any were found; when 0x40 are gathered it resets (tier 3 semantics).
+// Collects the distinct terrain cells under the footprint's grid rectangle,
+// sampled every 16 units; a leaf without vertices counts as its parent.
+// Returns whether it found any. At 64 cells it drops them all and returns 0.
 int TerrainShadow::NeedsShadowRender()
 {
     cellCount = 0;
@@ -347,49 +310,20 @@ int TerrainShadow::NeedsShadowRender()
     return cellCount > 0;
 }
 
-// 0x00509aa0 (slot 30): builds the shadowed terrain vertices.  Every cell key slot 29 gathered has
-// its mesh transformed by the shadow's light matrix (TransformPoints in mode 3, otherwise
-// ProjectPoints with the perspective divide), each triangle is
-// outcode-rejected against the clip rectangle (doubled while the shadow is not being updated),
-// back-face culled, clipped, and then either rasterised into the shadow texture's height map
-// (all three corners nearer than minDepth) or copied into the vertex array with the shadow colour
-// and texture coordinates scaled by texelSize.  Cells that were drawn into are marked used.
-// Tier 3 semantics; the retail body converts with the inline-asm fistp helper of
-// FloatToIntFistp.h (docs/INLINE_ASM_FLOATTOINT.md), which also gives it its
-// ebp frame; still a documented partial (see targets.json).
-// The section records are reached through the mesh's pointer at +0x17c (retail `mov edx,
-// [mesh + 0x17c]; movsx edx, word ptr [edx + 2]`).  An earlier Terrain.h laid them out inline
-// at +0x17c, so sectioned meshes read the pointer and the following bytes as index ranges and
-// produced indices past the transformed array; the bounds guard added for that is gone, as
-// retail has none.  Checked against retail and equal apart from the rounding helper: the
-// clip-rectangle doubling, the outcode tests, the cull sign, the minDepth test, the 0x300
-// vertex limit, the colour constants and the MarkUsed address (mesh + 0x144).
-// Not exact: 1781/1788 strict, every instruction but three (2026-12-02; was 296).  The shape is
-// the exact D3DIM twin's (D3DIMSoultreeShadow.cpp): an indexed outcode loop, so the induction
-// pointers form after the guard (retail's point pointer sits at .y), the corners used in place
-// as (unsigned short)corner[c] + vertexBase, and `k <= count - 3`.  Retail's own forms:
-// - The vertex-buffer test wraps the cell's body (no `continue`): a cell without vertices still
-//   reaches the `vertexCount == 0x300` check (retail's je 0x0050a153).
-// - The test and the transform's count go through a `data` local while the vertex argument
-//   reads cell->data->vertexBuffer.  Retail compares [data + 0x134] in place
-//   (`cmp dword ptr [eax + 0x134], edi`), keeps data in eax for the count, and reloads
-//   [eax + 0x134] in each arm.  Read through one path, VC6 keeps the pointer in a register from
-//   the test (10 bytes shorter); a local used only by the test is folded back into that path;
-//   the local for the test and the vertex argument, or for all three, does the same.
-// Session 23's other reload levers stay: shadow-> instead of a projected local,
-// vertices[vertexCount].field instead of an out pointer, indices[indexStart + triStart + n]
-// (retail's strength-reduced `lea ecx,[ecx+ecx+2]` base), the empty case after the body, and the
-// first cross-product factor (tri[2].y - tri[0].y).
-// Remaining: the trivially-rejected test pairs outcodes[c1] & outcodes[c2] and tests c0 in
-// retail; the build pairs c0 & c1 and tests c2.  Writing the operands in any order or grouping,
-// `vertexBase + c`, unsigned corner or outcode types, `!= 0`, or named i0..i2 locals (830 to
-// 837 strict) does not move it.
-// The mesh's 32-byte lit vertex; slot 30 reads only the position.
+// A terrain mesh's lit vertex; only the position is read here.
 struct TerrainLitVertex {
     float x, y, z;
     char pad_0x0c[0x20 - 0x0c];
 };
 
+// Projects the triangles of every collected cell into light space and drops
+// those outside the shadow's clip rectangle (doubled on frames without an
+// update) or facing away. A triangle nearer the light than every caster
+// clears its area of the shadow texture on update frames, and its cell's
+// mesh is marked used; any other, in a cell with a visible block, becomes
+// three vertices with the shadow colour and shadow texture coordinates, up to
+// 0x300.
+//! nonmatching -> TERRAINSHADOW.md#buildshadowvertices
 void TerrainShadow::BuildShadowVertices()
 {
     enum { kMaxMeshVertices = 867 };
@@ -530,10 +464,10 @@ void TerrainShadow::BuildShadowVertices()
     }
 }
 
-// 0x0050a1a0 (slot 14): draws the collected terrain vertices (+0x34, vertexCount of them) with the
-// shadow texture and modulating texture stages; D3DIMSoultreeShadow slot 14 without the world
-// matrix.  The address mode and render state 4 are restored afterwards; format 0x613 textures
-// also switch render state 0x21 on around the draw.
+// Draws the shadow triangles with the shadow texture and modulating texture
+// stages, without writing depth, then restores the texture address mode and
+// perspective correction: D3DIMSoultreeShadow's Render3D without the world
+// matrix. With the 0x613 surface format, stippled alpha is on around the draw.
 int TerrainShadow::Render3D()
 {
     if (vertexCount) {
