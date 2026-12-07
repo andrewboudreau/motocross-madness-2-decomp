@@ -8,25 +8,22 @@ build compiles, so its __FILE__ literal ends the same way.
 """
 from pathlib import Path
 
-from tools.unit_source import standalone_source
+from tools.unit_source import source_lines, standalone_source
 
 ROOT = Path(__file__).resolve().parents[1]
 UNIT = ROOT / 'src/reconstructed/TrackOverlay.cpp'
 UNIT_NAME = 'TrackOverlay.cpp'
 
 
-def _between(text, start, end):
-    i = text.index(start)
-    return text[i:text.index(end, i)]
-
-
 def preludes():
     text = UNIT.read_text(encoding='latin-1')
-    imports = _between(text, '// GDI32 and USER32 imports', '// 0x0057513c:')
-    flag = _between(text, '// 0x0068a444: when set', '\n\n')
+    # The unit's GDI32/USER32 imports, LogFont and the wingdi.h/winuser.h values.
+    imports = source_lines(text, 'extern "C" __declspec(dllimport) void* __stdcall CreateFontA(',
+                           '#define DT_END_ELLIPSIS')
+    flag = source_lines(text, 'int s_UnknownGlobal68a444;')
     return {
         'StatsOverlay::DrawStandings': imports,
-        'ChatOverlay::DrawNameTag': imports + flag + '\n',
+        'ChatOverlay::DrawNameTag': imports + flag,
     }
 
 

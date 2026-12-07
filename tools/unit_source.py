@@ -5,6 +5,9 @@ retail object, exact or not. Native behaviour tests link one function against
 retail, so they compile a private validation unit made of the unit's
 ``#include`` lines and the definitions they test. This module builds that
 text; it never edits the unit.
+
+Every slice is anchored on code (a declarator, a declaration, a ``#define``),
+never on comment text: address and prose comments move out of the source.
 """
 from __future__ import annotations
 
@@ -43,17 +46,61 @@ def function_definition(text: str, qualified: str) -> str:
     if len(matches) != 1:
         raise ValueError(f'{qualified}: expected one definition, found {len(matches)}')
     match = matches[0]
-    i, depth = match.end(), 1
+    return text[match.start():_block_end(text, match.end(), qualified)]
+
+
+def _block_end(text: str, i: int, what: str) -> int:
+    """The index after the brace closing the block whose body starts at ``i``."""
+    depth = 1
     while depth:
         if i >= len(text):
-            raise ValueError(f'{qualified}: unbalanced braces')
+            raise ValueError(f'{what}: unbalanced braces')
         j = _skip_literal(text, i)
         if j != i:
             i = j
             continue
         depth += (text[i] == '{') - (text[i] == '}')
         i += 1
-    return text[match.start():i]
+    return i
+
+
+def _find_once(text: str, code: str, start: int = 0) -> int:
+    """The index of ``code`` in ``text[start:]``, which must hold it exactly once."""
+    i = text.find(code, start)
+    if i < 0 or text.find(code, i + 1) >= 0:
+        raise ValueError(f'{code!r}: expected once, found {text.count(code, start)}')
+    return i
+
+
+def definition_at(text: str, start: str) -> str:
+    """The definition beginning with the code ``start``, through its closing brace.
+
+    For a body ``function_definition`` cannot name, such as one of two
+    overloads: ``start`` is the declarator's opening text
+    (``inline Vec3 FollowCameraCross(``) and must occur once.
+    """
+    i = j = _find_once(text, start)
+    while text[j] != '{':
+        k = _skip_literal(text, j)
+        if k == j and text[j] == ';':
+            raise ValueError(f'{start!r}: a declaration, not a definition')
+        j = k if k != j else j + 1
+        if j >= len(text):
+            raise ValueError(f'{start!r}: no body')
+    return text[i:_block_end(text, j + 1, start)]
+
+
+def source_lines(text: str, first: str, last: str | None = None) -> str:
+    """Whole lines, from the one holding the code ``first`` through the one holding ``last``.
+
+    Each anchor must occur once (``last`` after ``first``); without ``last``
+    the slice is the line holding ``first``. File-scope declarations a
+    validation unit needs (statics, imports, macros) are sliced this way.
+    """
+    i = _find_once(text, first)
+    j = i if last is None else _find_once(text, last, i)
+    end = text.find('\n', j)
+    return text[text.rfind('\n', 0, i) + 1:len(text) if end < 0 else end + 1]
 
 
 def include_lines(path: Path) -> list[str]:

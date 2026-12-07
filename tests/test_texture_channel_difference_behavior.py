@@ -10,7 +10,7 @@ from mcm2tool.coff import CoffObject
 from mcm2tool.pe import PEImage
 from mcm2tool.toolchain import find_child_ci, find_vc6_bin, infer_vc98_root, sha256_file
 from tools.match import compare
-from tools.unit_source import standalone_source
+from tools.unit_source import source_lines, standalone_source
 
 ROOT = Path(__file__).resolve().parents[1]
 SYMBOL = '?MeanTextureChannelDifference@@YAMPAVTextureMap@@0@Z'
@@ -63,7 +63,7 @@ class TextureChannelDifferenceBehaviorTests(unittest.TestCase):
             # the same name holding only its definition (tools/unit_source.py).
             # The unit's 16-bit pixel expansion macros precede the definition.
             text = (ROOT / 'src/reconstructed/PCVideoCard.cpp').read_text(encoding='latin-1')
-            macros = text[text.index('#define UNKNOWN_EXPAND_555'):text.index('// 0x004cb330')]
+            macros = source_lines(text, '#define UNKNOWN_EXPAND_555', '#define UNKNOWN_EXPAND_565')
             unit = output / 'PCVideoCard.cpp'
             unit.write_text(standalone_source(ROOT / 'src/reconstructed/PCVideoCard.cpp', ['MeanTextureChannelDifference'], macros), encoding='latin-1')
             for source in (str(unit), 'tests/fixtures/texture_channel_difference_compare.cpp'):

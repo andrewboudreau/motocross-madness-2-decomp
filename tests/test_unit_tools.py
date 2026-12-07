@@ -5,7 +5,7 @@ import unittest
 from pathlib import Path
 
 from tools import accuracy_diff, tu_ownership
-from tools.unit_source import function_definition, standalone_source
+from tools.unit_source import definition_at, function_definition, source_lines, standalone_source
 
 
 def row(va, symbol, obj, size=16, score=1.0, **extra):
@@ -105,6 +105,27 @@ class UnitSourceTests(unittest.TestCase):
                          'void Thing::Put(int v) {\n    if (v) { value = v; }\n}')
         with self.assertRaises(ValueError):
             function_definition(self.UNIT, 'Thing::Missing')
+
+    def test_code_anchored_slices_ignore_comments(self):
+        text = ('// 0x2000: the statics\nstatic int a = 1;   // 0x3000\nstatic int b = 2;\n'
+                '#define TWICE(x) ((x) * 2)\n\n'
+                'inline int Pick(int v) {\n    return v;   // }\n}\n'
+                'inline float Pick(float v) { return "{"[0] ? v : 0.0f; }\n')
+        self.assertEqual(source_lines(text, 'static int a', 'static int b'),
+                         'static int a = 1;   // 0x3000\nstatic int b = 2;\n')
+        self.assertEqual(source_lines(text, '#define TWICE('), '#define TWICE(x) ((x) * 2)\n')
+        self.assertEqual(definition_at(text, 'inline int Pick('),
+                         'inline int Pick(int v) {\n    return v;   // }\n}')
+        self.assertEqual(definition_at(text, 'inline float Pick('),
+                         'inline float Pick(float v) { return "{"[0] ? v : 0.0f; }')
+        with self.assertRaises(ValueError):
+            function_definition(text, 'Pick')      # overloads: name the declarator instead
+        with self.assertRaises(ValueError):
+            source_lines(text, 'static int')       # anchors must be unique
+        with self.assertRaises(ValueError):
+            source_lines(text, 'static int b', 'static int a')   # last follows first
+        with self.assertRaises(ValueError):
+            definition_at('int Declared(int v);\nint x;\n', 'int Declared(')
 
     def test_standalone_keeps_includes_absolute_when_present(self):
         with tempfile.TemporaryDirectory() as d:

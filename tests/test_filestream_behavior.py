@@ -67,7 +67,7 @@ class FileStreamBehaviorTests(unittest.TestCase):
             objects = []
             canonical = (ROOT / 'src/reconstructed/FileStream.cpp').read_text()
             candidates = output / 'FileStreamCandidates.cpp'
-            head = canonical[canonical.index('#include'):canonical.index('// The stream that holds')]
+            head = canonical[canonical.index('#include'):canonical.index('static inline FileStream* InnermostStream(')]
             candidates.write_text(
                 head + '\n'.join(extract(canonical, prefix) for prefix in DIFFERENTIAL) + '\n')
             for source in (candidates, ROOT / 'tests/fixtures/filestream_compare.cpp'):

@@ -8,27 +8,26 @@ build compiles, so its __FILE__ literal ends the same way.
 """
 from pathlib import Path
 
-from tools.unit_source import function_definition, standalone_source
+from tools.unit_source import definition_at, function_definition, source_lines, standalone_source
 
 ROOT = Path(__file__).resolve().parents[1]
 UNIT = ROOT / 'src/reconstructed/FollowCamera.cpp'
 UNIT_NAME = 'FollowCamera.cpp'
 
 
-def _between(text, start, end):
-    i = text.index(start)
-    return text[i:text.index(end, i)]
-
-
 def preludes():
     text = UNIT.read_text(encoding='latin-1')
-    statics = _between(text, "// FollowCam.cpp's per-file vector", '// D3D_OVERLOADS-style')
-    operators = _between(text, '// D3D_OVERLOADS-style', '// 0x00462ee0.')
+    statics = source_lines(text, 'static Vector3 kVec3Zero', 'static Vector3 kVec3ZAxis')
+    operators = ''.join(function_definition(text, name) + '\n\n'
+                        for name in ('operator*=', 'operator+', 'operator-=', 'operator-'))
     controls = '\n\n'.join([function_definition(text, 'FollowCameraTurn'),
                             function_definition(text, 'FollowCameraTilt'),
-                            _between(text, "// Slot 45's input queries", '// 0x00463a30.')])
-    loader = (_between(text, 'Vec3 CrossProductCall(', '\n') + '\n' +
-              _between(text, "// LoadCameraFile's vector helpers", '// 0x004650e0.'))
+                            source_lines(text, '#define FOLLOWCAMERA_CONTROLS()', '#define FOLLOWCAMERA_KEY('),
+                            function_definition(text, 'FollowCameraTurnBack'),
+                            function_definition(text, 'FollowCameraTiltBack')])
+    loader = (source_lines(text, 'Vec3 CrossProductCall(') +
+              source_lines(text, 'Vec3 Vec3Normalize(const Vec3&);') +
+              definition_at(text, 'inline Vec3 FollowCameraCross('))
     return {
         'FollowCamera::FollowCamera': statics,
         'FollowCamera::ProcessCameraInput': operators + controls,

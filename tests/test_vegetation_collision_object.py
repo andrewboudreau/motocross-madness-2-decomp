@@ -208,8 +208,8 @@ class VegetationCollisionTests(unittest.TestCase):
                     relative = line.split('"')[1]
                     path = ROOT/'src/krusty2/collision'/relative if relative.startswith('..') else ROOT/'src/krusty2'/relative
                     headers.append('#include "'+str(path.resolve()).replace('\\','/')+'"')
-                if line.startswith('// Section:'):
-                    break
+                elif line.strip() and not line.lstrip().startswith('//'):
+                    break   # the unit's leading include block ends at its first declaration
             headers.insert(0, '#include "'+str((ROOT/'src/reconstructed/CollisionTransforms.h').resolve()).replace('\\','/')+'"')
             signatures = ['void CollisionMatrixMultiply(', 'void CollisionRelativeTransform(', 'float CollisionLength(',
                           'static inline void CollisionMatrixMultiplyInline', 'static inline void CollisionTransformPointInline',

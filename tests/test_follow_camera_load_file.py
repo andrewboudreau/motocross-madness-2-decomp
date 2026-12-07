@@ -168,7 +168,7 @@ class FollowCameraLoadFileTests(unittest.TestCase):
             canonical={unit:compile_source(ROOT/f'src/reconstructed/{unit}.cpp',unit)[1]
                        for unit in ('FileStream','ResourceManager','EcoSystem','Math3D','CrossProduct','FastMath','KrustyBikeCamera')}
             stream=(ROOT/'src/reconstructed/FileStream.cpp').read_text()
-            head=stream[stream.index('#include'):stream.index('// The stream that holds')]
+            head=stream[stream.index('#include'):stream.index('static inline FileStream* InnermostStream(')]
             prefixes=['FileStream::FileStream(','FileStream::~FileStream(',
                       'FileStream* FileStream::FindArchive(','static inline int HeaderMatches(',
                       'int FileStream::CheckHeader(','int FileStream::IsValidFile(',
@@ -244,7 +244,9 @@ class FollowCameraLoadFileTests(unittest.TestCase):
             self.assertIn('CameraLoad: 1551 real-stream/math cases match',run.stdout)
             # Negative controls reconstruct the exact old assignment sequence; the
             # prior math control differs only by the observed first-cross rounding.
-            text=SOURCE.read_text();start=text.index('            // Reconstructed access-order model:');end=text.index('            k++;',start)
+            # They replace the frame stores: the lines after the side vector's
+            # recomputation up to the frame counter's increment.
+            text=SOURCE.read_text();start=text.index('\n',text.index('side = CrossProductCall(up, forward);'))+1;end=text.index('            k++;',start)
             oldstores=''.join(f'            frame->m[{r}][{c}] = {value};\n'for r,c,value in [
                 (0,0,'side.x'),(0,1,'side.y'),(0,2,'side.z'),(0,3,'0.0f'),
                 (1,0,'up.x'),(1,1,'up.y'),(1,2,'up.z'),(1,3,'0.0f'),

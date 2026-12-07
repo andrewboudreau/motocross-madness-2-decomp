@@ -11,7 +11,7 @@ from mcm2tool.coff import CoffObject
 from mcm2tool.pe import PEImage
 from mcm2tool.toolchain import find_child_ci,find_vc6_bin,infer_vc98_root,sha256_file
 from tools.match import compare
-from tools.unit_source import standalone_source
+from tools.unit_source import function_definition,standalone_source
 # CreateSurface's imports (the candidate's undefined externals).
 IMPORTS = frozenset(['?AverageColor@@YAHPAXHHHHPAVColorMapper@@@Z', '?ConvertPixels@@YAHPAX0HHHHHHHPAVColorMapper@@HI@Z', '?CreateSystemSurface@PCTextureMap@@QAEHPAUDDSurfaceDesc2@@HPAH@Z', '?DumpLevel@PCTextureMap@@QAEHPAUDirectDrawSurface@@PBD@Z', '?FillPixelFormat@@YAXHPAX@Z', '?GrowSecondScratchBuffer@TextureMapManager@@QAEPAXI@Z', '?IsFormat4444Or8888@@YAHH@Z', '?PixelFormatBytesPerPixel@@YAHH@Z', '?g_DebugDumpTextureLevels@@3HA', '?g_SharedMipTextureSurfaces@@3PAPAUDirectDrawSurface@@A', '?g_SharedTextureSurfaces@@3PAPAUDirectDrawSurface@@A', '?g_TrackGame@@3PAVTrackGame@@A'])
 ROOT=Path(__file__).resolve().parents[1]
@@ -49,7 +49,7 @@ class TextureSurfaceCreateBehaviorTests(unittest.TestCase):
    # CreateSurface lives in PCTextureMap.cpp (retail PCTexMap.cpp); the candidate is a
    # validation unit holding it and its inline helper, the aggregate the canonical unit.
    unit=output/'PCTexMap.cpp';text=(ROOT/'src/reconstructed/PCTextureMap.cpp').read_text(encoding='latin-1')
-   helper=text[text.index('static inline void AppendRenderStatePair('):text.index('// 0x004c69c0:')]
+   helper=function_definition(text,'AppendRenderStatePair')
    unit.write_text(standalone_source(ROOT/'src/reconstructed/PCTextureMap.cpp',['PCTextureMap::CreateSurface'],helper),encoding='latin-1')
    candidate_path,candidate=compile_source(unit,'candidate')
    fixture_path,_=compile_source(ROOT/'tests/fixtures/texture_surface_create_compare.cpp','fixture',True)

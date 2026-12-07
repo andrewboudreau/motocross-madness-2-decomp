@@ -15,6 +15,7 @@ from mcm2tool.pe import PEImage
 from mcm2tool.coff import CoffObject
 from mcm2tool.resolved_match import match_object
 from mcm2tool.toolchain import find_child_ci, find_vc6_bin, infer_vc98_root
+from tools.unit_source import function_definition
 
 ROOT = Path(__file__).resolve().parents[1]
 START, SIZE = 0x485a70, 341
@@ -101,9 +102,7 @@ class GuiShowDialogBehaviorTests(unittest.TestCase):
             # dependencies that this finite test intentionally scripts.
             canonical = ROOT / 'src/reconstructed/GUIManager.cpp'
             source_text = canonical.read_text()
-            begin = source_text.index('// 0x00485a70\n')
-            end = source_text.index('// 0x00485bd0\n', begin)
-            function = source_text[begin:end]
+            function = function_definition(source_text, 'GUIManager::ShowDialog') + '\n'
             self.assertEqual(function.count('GUIManager::ShowDialog('), 1)
             extracted = output / 'show_dialog.cpp'
             extracted.write_text(''.join(

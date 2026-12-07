@@ -10,6 +10,7 @@ import unittest
 from mcm2tool.coff import CoffObject
 from mcm2tool.pe import PEImage
 from mcm2tool.toolchain import find_child_ci, find_vc6_bin, infer_vc98_root, sha256_file
+from tools.unit_source import function_definition
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -46,10 +47,11 @@ class TerrainCellConversionTests(unittest.TestCase):
             # identity with the actual production function body/relocations.
             text = source.read_text()
             first = text.index('static const Vec3 kVec3Zero')
-            last = text.index('// Slot 23 (0x00508850)', first)
+            query = function_definition(text, 'Terrain::QueryGround')
+            last = text.index(query, first) + len(query)
             helper = '#include "../math/FloatToIntFistp.h"'
             self.assertIn(helper, text[first:last])
-            text = text[first:last].replace(helper, '#include "' + (ROOT / 'src/krusty2/math/FloatToIntFistp.h').as_posix() + '"')
+            text = text[first:last].replace(helper, '#include "' + (ROOT / 'src/krusty2/math/FloatToIntFistp.h').as_posix() + '"') + '\n'
             extracted = output / 'query.cpp'
             extracted.write_text('#include "' + (ROOT / 'src/krusty2/broadphase/Terrain.h').as_posix()
                                  + '"\n#include "' + (ROOT / 'src/krusty2/math/Vec3Ops.h').as_posix()
