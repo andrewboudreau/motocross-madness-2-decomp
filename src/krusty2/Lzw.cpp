@@ -1,30 +1,28 @@
-// Lzw.cpp -- reconstruction of D:\aardvark\VC\krusty2\Lzw.cpp (0x004a01d0..0x004a05da).
-// See Lzw.h and docs/LZW.md. The two __FILE__ references (lines 96 and 104)
-// are in 0x004a0360.
+// Lzw.cpp
+//
+// The LZW decoder for compressed images: variable-width codes, read through
+// a bit string, into a dictionary kept in banks.
 
 #include "Lzw.h"
 
 #include "DebugAlloc.h"
 #include "GR_BitString.h"
 
-// Per-TU vector constants. Tier 2: like about 73 other retail TUs, this one
-// opens (0x004a01d0..0x004a030b) with four VC6 dynamic initializers, each a
-// `jmp` thunk into a body that builds (0,0,0), (1,0,0), (0,1,0) or (0,0,1)
-// in a stack temporary and copies it into a TU-private 12-byte global
-// (0x0067c4f8, 0x0067c508, 0x0067c518, 0x0067c4e8). In the original they come
-// from a widely included math header; a TU-local stand-in type reproduces
-// them (copy-initialisation gives the temporary). The names are tier 3.
+// Three floats, for the constants below.
+//! codegen: a constructor, so each constant is built in a temporary and copied -> LZW.md#the-vector-constants
 struct LzwConstVec3 {
     float x, y, z;
     LzwConstVec3(float x_, float y_, float z_) { x = x_; y = y_; z = z_; }
 };
+// The zero vector and the three unit axes. Nothing in this file reads them.
+//! codegen: unused; these four give retail's initializers -> LZW.md#the-vector-constants
 static const LzwConstVec3 kVec3Zero = LzwConstVec3(0.0f, 0.0f, 0.0f);
 static const LzwConstVec3 kVec3XAxis = LzwConstVec3(1.0f, 0.0f, 0.0f);
 static const LzwConstVec3 kVec3YAxis = LzwConstVec3(0.0f, 1.0f, 0.0f);
 static const LzwConstVec3 kVec3ZAxis = LzwConstVec3(0.0f, 0.0f, 1.0f);
 
-// Decoder constants (tier 1: literal operands in 0x004a0310/0x004a03d0).
-#define LZW_TABLE_SIZE    35023                       // 0x88cf entries
+// The decoder's constants: the dictionary size and the special codes.
+#define LZW_TABLE_SIZE    35023                       // entries
 #define LZW_TABLE_BANKS   ((LZW_TABLE_SIZE >> 8) + 1) // 137 banks of 256
 #define LZW_END_OF_STREAM 256
 #define LZW_BUMP_CODE     257
@@ -32,8 +30,8 @@ static const LzwConstVec3 kVec3ZAxis = LzwConstVec3(0.0f, 0.0f, 1.0f);
 #define LZW_FIRST_CODE    259
 #define LZW_UNUSED        -1
 
-// One 12-byte dictionary entry (DebugCalloc(256, 12) per bank). The decoder
-// reads +4 and +8; the reset marks +0 unused (an encoder's code value; no
+// One dictionary entry; a bank holds 256. The decoder reads parentCode and
+// character; the reset marks codeValue unused (an encoder's code value; no
 // encoder is linked).
 struct LzwDictionaryEntry {
     int codeValue;
@@ -84,7 +82,8 @@ int LzwAllocateBanks()
 }
 
 // Pushes the string for `code` onto the decode stack (last character first)
-// and returns the new depth. Retail inlines it at both call sites.
+// and returns the new depth.
+//! codegen: inline, expanded at both call sites -> LZW.md#lzwdecodestring
 inline unsigned int LzwDecodeString(unsigned int count, unsigned int code)
 {
     while (code > 255) {
@@ -99,14 +98,13 @@ inline unsigned int LzwDecodeString(unsigned int count, unsigned int code)
 // a flush code restarts the dictionary, a bump code widens the codes, and a
 // code not yet in the dictionary (the KwKwK case) decodes as the previous
 // string plus its own first character.
+//! codegen: writes through a cursor of its own, not `output` -> LZW.md#expandlzw
 void ExpandLzw(unsigned char* output, const void* input, int size)
 {
     unsigned int newCode;
     unsigned int oldCode;
     int character;
     unsigned int count;
-    // Retail keeps the cursor in ebp and spills `character` into the dead
-    // `output` slot; writing through `output` directly spills the cursor.
     unsigned char* dst = output;
 
     GR_BitString bits(input, size * 8, 0);

@@ -47,26 +47,48 @@ that retail links, `0x004a01d0..0x004a05da`. Every function is exact under
   Tgafile.cpp's bytes per pixel × width × height, so `size` is the
   decoded size.
 
-## Source details retail needs
+## Data
 
-- `LzwDecodeString` is an `inline` function. Retail expands it at both of
-  its call sites, and `/Ob1` would not inline an unmarked function.
-- The decoder copies `output` into a local cursor. VC6 then keeps the cursor
-  in `ebp` and spills `character` into the dead `output` argument slot, as
-  retail does. Writing through `output` itself spills the cursor and keeps
-  `oldCode` in the `size` slot (10% match).
-- The dictionary allocator tests each bank before allocating, so a second
-  call only fills the gaps. The cleanup loop frees banks `0..i-1` with
-  `DebugFree(p, __FILE__, 104)` and clears them.
+### The vector constants
+
+`kVec3Zero`, `kVec3XAxis`, `kVec3YAxis` and `kVec3ZAxis` are the constants
+that open about 73 retail files (tier 2; [Evidence](#evidence)). Here four
+VC6 dynamic initializers (`0x004a01d0..0x004a030b`) are each a `jmp` thunk
+into a body that builds (0,0,0), (1,0,0), (0,1,0) or (0,0,1) in a stack
+temporary and copies it into a 12-byte global of this file's own
+(`0x0067c4f8`, `0x0067c508`, `0x0067c518`, `0x0067c4e8`). In the original
+they come from a widely included math header; `LzwConstVec3`, a file-local
+type with a constructor, stands in for its vector type: copy-initialisation
+gives the temporary. Their names are tier 3.
+
+## Functions
+
+### LzwAllocateBanks
+
+The dictionary allocator tests each bank before allocating, so a second
+call only fills the gaps. The cleanup loop frees banks `0..i-1` with
+`DebugFree(p, __FILE__, 104)` and clears them.
+
+### LzwDecodeString
+
+An `inline` function. Retail expands it at both of its call sites, and
+`/Ob1` would not inline an unmarked function.
+
+### ExpandLzw
+
+The decoder copies `output` into a local cursor. VC6 then keeps the cursor
+in `ebp` and spills `character` into the dead `output` argument slot, as
+retail does. Writing through `output` itself spills the cursor and keeps
+`oldCode` in the `size` slot (10% match).
 
 ## Remaining uncertainty
 
 Function, variable and field names are provisional (tier 3). The decoded
 instruction behavior is tier 1. `GR_BitString` now has canonical constructor,
 destructor, shared reader state and table definitions; its original TU filename
-remains unknown. The [reviewed nonexact reader](BITSTRING_READ.md) has native
-retail comparisons and source-only decoder integration using the actual
-allocator. Those finite checks do not establish decoding of every real asset.
+remains unknown. The [reader](BITSTRING_READ.md), strict exact as inline
+assembly, has native retail comparisons and source-only decoder integration
+using the actual allocator. Those finite checks do not establish decoding of every real asset.
 The [texture-loader connection](TEXTURE_LZW_CONNECTION.md) preserves both
 compressed-image call sites and their complete caller object. The original
 header supplying the per-TU vectors is still unidentified; a TU-local stand-in

@@ -156,7 +156,6 @@
     "src/krusty2/KrustyUI.h": {"addr-comment": 18, "offset-comment": 20, "placeholder-name": 4},
     "src/krusty2/LightEmitter.cpp": {"placeholder-name": 5},
     "src/krusty2/LightEmitter.h": {"addr-comment": 13, "offset-comment": 7, "status-comment": 2, "placeholder-name": 7},
-    "src/krusty2/Lzw.cpp": {"addr-comment": 5, "status-comment": 2},
     "src/krusty2/MSZoneInterface.cpp": {"placeholder-name": 9},
     "src/krusty2/Main.cpp": {"addr-comment": 2},
     "src/krusty2/Main.h": {"addr-comment": 2},
