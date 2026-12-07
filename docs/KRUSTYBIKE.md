@@ -27,13 +27,38 @@ python tools/run_physics_samples.py --strict --source src/krusty2/KrustyBike.cpp
 
 ## Class layout
 
+- RTTI, vtables and vptr writes: `python3 tools/find_class.py KrustyBike`. The
+  tables sit at +0 (`0x00554548`, 103 slots), +540 (`0x00554514`, the
+  D3DIMSoultreeCharacter base) and +5644 (`0x005544a4`, the GameObject
+  virtual base).
+- `sizeof(KrustyBike)` is 0x1638; the header asserts it as `0x160c + 0x2c`.
+  KrustyBike's own members run from 0x734 to 0x1608, where the compiler places
+  the vtordisp, and the virtual base follows at 0x160c.
 - The destructor body `0x00491540` is entered through the scalar deleting
   destructor `0x00497c40`, which adjusts from the virtual base. It frees the
   lap and gate time tables (`__FILE__` lines 0x8bb and 0x8be); Bike's
   destructor body runs after it.
+- KrustyBikeTypes.h's `Kb` structs are views of objects the bike reaches
+  through inherited members whose types are generic; KrustyBike.cpp casts to
+  them where it uses them. The decoded overrides confirm their offsets; their
+  names are inferred (tier 3).
 - Member, method and helper names are provisional (tier 3) unless NAMING.md
   gives another tier, and the source's descriptions of the functions are
-  readings of the decoded bodies (tier 3).
+  readings of the decoded bodies (tier 3). The name evidence that sat in the
+  headers is in
+  [NAMING.md](NAMING.md#name-evidence-from-source-comments).
+
+## Fields
+
+Three member types follow from how other units read the members; each has a
+`//! codegen` tag pointing here.
+
+- `isRemote` is `unsigned char`: RaceStatus `0x004e63e0` zero-extends it
+  where it passes it on.
+- `lapCount` is `unsigned short`: RaceStatus, racesnd and NationalRace
+  zero-extend it.
+- `loaderKind` is a plain, signed `char`: EventManager `0x0045e9d0`
+  sign-extends it.
 
 ## Data
 
