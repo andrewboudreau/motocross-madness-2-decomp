@@ -56,8 +56,8 @@ The game imports `DirectDrawCreateEx` and carries IID_IDirectDraw7 and
 IID_IDirect3D7, and every decoded index and argument count lines up with the
 DirectX 7 SDK declaration order, so `RenderInterfaces.h` names those methods
 after the SDK (strong inference; VC98 ships DirectX 5 headers only) and
-notes each index. Unused slots keep `UnknownMethodN`. +0x34 nonzero makes
-slot 12 clear the target (`D3DCLEAR_TARGET`) as well as Z.
+declares them in that order. Unused slots keep `UnknownMethodN`. +0x34
+nonzero makes slot 12 clear the target (`D3DCLEAR_TARGET`) as well as Z.
 
 The class also keeps a 300-entry render-state cache at +0x264. The
 constructor fills it with `{i, 0}`, and slot 8 skips a state whose cached
