@@ -200,7 +200,6 @@
     "src/krusty2/TrackRecordDlg.h": {"placeholder-name": 1},
     "src/krusty2/UIDialog.h": {"placeholder-name": 10},
     "src/krusty2/UIDialogTick.cpp": {"addr-comment": 1, "offset-comment": 2, "status-comment": 2, "brace-same-line": 2},
-    "src/krusty2/Vec3Ops.h": {"addr-comment": 2, "status-comment": 2},
     "src/krusty2/VectorAddAssign.cpp": {"addr-comment": 1},
     "src/krusty2/VectorCalls.cpp": {"addr-comment": 4},
     "src/krusty2/VectorScaleAssign.cpp": {"addr-comment": 1},
