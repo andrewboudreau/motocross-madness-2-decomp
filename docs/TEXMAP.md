@@ -19,4 +19,6 @@ TextureMap.h changes:
 `0x00574b84`): every function in the range is already a calibration case
 except three near misses. They are the two repacks `0x0050c960` and
 `0x0050dad0`, and CacheTexture `0x005102d0`. CacheTexture (`0x0050f6a0..0x005104fb`)
-belongs here by proximity only.
+and ManagedTexture (`0x00510500..0x005109bc`) belong to this unit too; a
+later unit move merges their files into TextureCache.cpp
+([TEXTUREMAPMANAGER](TEXTUREMAPMANAGER.md#managedtexture)).

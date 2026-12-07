@@ -2,7 +2,7 @@
 
 `CacheTexture::CopyMipLevels` is in
 [CacheTexture.cpp](../src/krusty2/CacheTexture.cpp) after `RemoveTexture`
-`0x005102b0`, in retail order, with a `// Not exact` status comment.
+`0x005102b0`, in retail order, tagged `//! nonmatching`.
 CacheTexture.cpp holds part of the retail `TextureCache.cpp` unit
 ([ORIGINAL_UNITS.md](ORIGINAL_UNITS.md)). The behaviour test links a
 validation unit holding only this definition.
@@ -44,6 +44,10 @@ byte matches for the helper, Upload and PlaceTextures in actual
 three canonical files and checks the same complete functions and the raw
 caller instruction. This proves provider availability; it does not imply
 that the entire game links or runs.
+
+`tools/reference_diff.py` reads the caps value 0x401000 (DDSCAPS_TEXTURE |
+DDSCAPS_MIPMAP) as the address of `??0AgeManager`; it is a flag set, not a
+pointer.
 
 ## Functional build review
 

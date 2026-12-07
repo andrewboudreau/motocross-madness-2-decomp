@@ -1,9 +1,5 @@
 # TextureMapManager
 
-The remaining CacheTexture mip-copy candidate has a separate
-[functional build review](CACHE_TEXTURE_MIPS.md#functional-build-review),
-including complete extent/provider proof and native COM-chain/FP tests.
-
 RTTI: `TextureMapManager : GameObject` (vtable `0x0055848c`, 0x7c bytes).
 Its code cites `D:\aardvark\VC\krusty2\TextureMapManager.cpp` through
 `__FILE__` (`0x00574f00`). Canonical source:
@@ -60,9 +56,12 @@ Exact (25 calibration cases, every function in the file's range):
 ## ManagedTexture
 
 RTTI: `ManagedTexture : PCTextureMap` (vtable `0x00558430`, 0xbc bytes; it
-overrides slots 0, 7, 8, 11 and 19). Its code sits between
-TextureMapManager.cpp's functions (`0x00510500`–`0x005109bc`). Canonical
-source: `src/krusty2/ManagedTexture.h` / `ManagedTexture.cpp`.
+overrides slots 0, 7, 8, 11 and 19). Its code (`0x00510500`–`0x005109bc`)
+sits between CacheTexture's and TextureMapManager.cpp's. Canonical source:
+`src/krusty2/ManagedTexture.h` / `ManagedTexture.cpp`. A later unit move
+(ROADMAP W4 U3 round 3) merges ManagedTexture.cpp/.h and CacheTexture.cpp/.h
+into TextureCache.cpp: the RTTI and the template-copy order put their code
+in that unit.
 
 A ManagedTextureGroup (+0x90) owns each ManagedTexture. While one is placed
 on a CacheTexture page (+0x80, RTTI `CacheTexture : PCTextureMap`, vtable
@@ -140,11 +139,13 @@ address name because cube.cpp, SoultreeMaterial.cpp and Texmap.cpp call it.
 
 ## CacheTexture
 
-RTTI `CacheTexture : PCTextureMap` (vtable `0x005583d8`, 0x190 bytes) is
+RTTI `CacheTexture : PCTextureMap` (vtable `0x005583d8`, overriding only
+the destructor; 0x190 bytes) is
 the page a ManagedTextureGroup packs its ManagedTextures onto. Its code
 (`0x0050f6a0`-`0x005104fb`) sits between ManagedTextureGroup's and
 ManagedTexture's. Canonical source: `src/krusty2/CacheTexture.h` /
-`CacheTexture.cpp`; 15 functions are exact.
+`CacheTexture.cpp`, to be merged into TextureCache.cpp with ManagedTexture
+(see [ManagedTexture](#managedtexture)); 15 functions are exact.
 
 The page is a quadtree of 0x30-byte regions taken from the manager's
 `BlockAllocator` (TextureMapManager+0x70): four quarters, parent, occupant,
@@ -182,12 +183,15 @@ Two recurring VC6 shapes: chained assignments (`a = b = 0`) give retail's
 reversed store order, and the region `Init` helper is inlined wherever a
 block is taken.
 
-Not exact, in CacheTexture.cpp in retail order:
-- `0x005102d0` (558 bytes), blit the occupant's mip levels into its
-  region (DirectDraw `GetAttachedSurface`/`Blt`, then slot 9 or +0x188):
-  retail places the shared `return 0` block before the final branch.
-  One `if (result) return 0;` after the loops does the same; 5
-  instructions differ (an extra `result` spill and retest).
+Not exact, in CacheTexture.cpp and tagged `//! nonmatching`: `0x005102d0`
+(`CopyMipLevels`, 558 bytes; 466 strict, 557 compiled), which blits the
+occupant's mip levels into its region (DirectDraw
+`GetAttachedSurface`/`Blt`, then slot 9 or +0x188). Retail places the
+shared `return 0` block right after the second loop, VC6 among the
+epilogues. [CACHE_TEXTURE_MIPS.md](CACHE_TEXTURE_MIPS.md#forms-tried) has
+the forms tried and the
+[functional build review](CACHE_TEXTURE_MIPS.md#functional-build-review),
+with the complete extent, provider proof and native COM-chain and FP tests.
 
 ## Functions
 

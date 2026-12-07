@@ -1,3 +1,8 @@
+// TextureCache.cpp
+//
+// The texture caches (ManagedTextureGroup): each packs the textures of one
+// format onto CacheTexture pages, plans their mip levels to fit and repacks
+// the pages as the textures are used.
 #include "TextureMapManager.h"
 
 #include <stdio.h>

@@ -1,3 +1,8 @@
+// TextureMapManager.cpp
+//
+// The texture manager: the list of textures, the texture caches it creates
+// and shares the cache limit among, the loaders' scratch buffers and the
+// debug keys.
 #include "TextureMapManager.h"
 
 #include <stdio.h>

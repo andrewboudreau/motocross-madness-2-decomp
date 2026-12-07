@@ -1,3 +1,6 @@
+// CacheTexture.h
+//
+// The pages a texture cache packs its textures onto, and their regions.
 #ifndef CACHE_TEXTURE_H
 #define CACHE_TEXTURE_H
 
@@ -6,8 +9,8 @@
 class ManagedTexture;
 
 // A square part of a CacheTexture page, a node of the page's quadtree
-// (0x30-byte blocks from the manager's pool, TextureMapManager+0x70). A
-// leaf holds at most one ManagedTexture (ManagedTexture+0x94).
+// (blocks from the manager's region pool). A leaf holds at most one
+// ManagedTexture, whose `region` points back at it.
 struct CacheTextureRegion {
     // Inlined wherever a block is taken from the pool.
     void Init(CacheTextureRegion* parent, int level)
@@ -29,14 +32,11 @@ struct CacheTextureRegion {
     float top;                                // top (v)
     float right;                              // right (u)
     float bottom;                             // bottom (v)
-    int reserved;                             // reserved (listed in +0xd0)
+    int reserved;                             // reserved (listed in reservedLeaves)
 };
 
-// RTTI: CacheTexture : PCTextureMap (vtable 0x005583d8, overriding only the
-// destructor), 0x190 bytes. The destructor (0x0050f830, deleting wrapper
-// 0x0050f810) is the implicit one: it does not reset the vtable pointer. A page that a ManagedTextureGroup packs its
-// ManagedTextures onto, split as a quadtree of regions. Its code sits
-// between ManagedTextureGroup's and ManagedTexture's. Names are provisional.
+// A page that a ManagedTextureGroup packs its ManagedTextures onto, split
+// as a quadtree of regions.
 class CacheTexture : public PCTextureMap {
 public:
     // A page of one free level-`level` region.
@@ -79,7 +79,7 @@ public:
     int reservedLeafCounts[9];                // reserved leaves per level
     ContainerList<CacheTextureRegion*> reservedLeaves[9]; // reserved leaves per level
     int texelCount;                           // texels
-    int field_0x188;                          // a blit happened without the display's +0x5bc
+    int field_0x188;                          // a blit happened on a display without partial texture blits
     int wantedTexels;                         // texels wanted on the page less its size (repacking; LeastWantedPage picks the lowest)
 };
 

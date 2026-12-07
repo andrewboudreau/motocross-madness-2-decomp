@@ -1,3 +1,7 @@
+// CacheTexture.cpp
+//
+// The texture cache pages: the quadtree of regions that textures are placed
+// on, and the copy of a texture's mip levels into its region.
 #include "CacheTexture.h"
 
 #include <string.h>
@@ -59,7 +63,7 @@ int CacheTexture::CollectOccupants(ContainerList<ManagedTexture*>* textures, Cac
     return 0;
 }
 
-// A step of the depth-first walk in 0x0050f9b0.
+// A step of the depth-first walk in ReserveRegions.
 struct CacheRegionWalkStep {
     CacheTextureRegion* region;
     int index;
@@ -307,11 +311,7 @@ void CacheTexture::RemoveTexture(ManagedTexture* texture)
 
 // Blits the occupant's mip levels into its region, then uploads
 // the page or marks it dirty.
-// Not exact (466 of 558 bytes, 557 compiled: a failed Blt returns 0 from
-// inside the second loop, so its result is no longer kept in a frame slot and
-// every instruction is retail's; left: retail places the shared `return 0`
-// block right after the second loop, whose latch is `jle; jmp top`, where VC6
-// places it among the epilogues; docs/CACHE_TEXTURE_MIPS.md lists the forms tried).
+//! nonmatching -> CACHE_TEXTURE_MIPS.md#forms-tried
 int CacheTexture::CopyMipLevels(CacheTextureRegion* region, int level)
 {
     region->occupant->UpdatePageCoords(level);
@@ -332,7 +332,7 @@ int CacheTexture::CopyMipLevels(CacheTextureRegion* region, int level)
     int sourceSide = region->occupant->textureWidth;
     DDSCaps2 caps;
     memset(&caps, 0, sizeof(caps));
-    caps.caps = DDSCAPS_TEXTURE | DDSCAPS_MIPMAP;   // reference_diff reads 0x401000 as ??0AgeManager (false positive)
+    caps.caps = DDSCAPS_TEXTURE | DDSCAPS_MIPMAP;
     long result = 0;
     while (sourceSide > side) {
         result = source->GetAttachedSurface(&caps, &nextSource);
