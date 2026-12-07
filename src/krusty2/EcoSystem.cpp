@@ -1771,7 +1771,7 @@ static inline float EcoLightIntensity(const EcoSystem* eco, const Vector3* n) {
 // view-aligned quads (or, when the band lights them, as three lit faces
 // folded towards the camera) and drawn in one call. The timings and counts
 // go to the "EcoSystem" debug overlay page.
-// Not exact (3714 of 3967 bytes in place; docs/ECOSYSTEM.md).
+// Not exact (3728 of 3967 bytes in place; docs/ECOSYSTEM.md).
 int EcoSystem::Render3D() {
     Matrix4 identity;
     int savedPerspective;
@@ -1862,9 +1862,9 @@ int EcoSystem::Render3D() {
         float billboardRange = (float)g_UnknownGlobal59af14[detailLevel].billboardRange;
         int billboardLimit = g_UnknownGlobal59af14[detailLevel].billboardLimit;
         while (remaining) {
-            int vertexCount = 0;
-            int indexCount = 0;
             int offset0 = 0;
+            int indexCount = 0;
+            int vertexCount = 0;
             int offset5 = 0xa0;
             int offset2 = 0x40;
             int offset1 = 0x20;
@@ -1967,11 +1967,11 @@ int EcoSystem::Render3D() {
                         stride = 0x80;
                     }
 #undef VERTEX
-                    offset3 += stride;
+                    offset0 += stride;
                     offset1 += stride;
                     offset2 += stride;
+                    offset3 += stride;
                     offset5 += stride;
-                    offset0 += stride;
                     s_billboardsDrawn++;
                 }
             }

@@ -196,7 +196,7 @@ the same bodies these scores describe.
 | `0x00457ed0` | collision objects (1150 bytes) | 1105/1153: the cylinder height load `mov edx, [edi+0x20]` is scheduled before the cosine in retail (every placement of the `.y` store scores lower). The offset is `operator+` shaped (`Vector3(a.x + b.x, ...)`, `EcoSum(shape->start, vertices[j])`; the named-result form scores less); its z component is summed vertex-first as in retail only when the vertex's z is read through a by-value accessor. Retail reads the height right after the `fild` of the angle and `fmul`s the step constant after the `cmp ecx, 0x10`, but stores it through an integer register after the sine; here the load sits right before its store. Local-array store order follows statement order: the `.y` store first (816/1156), `vertices[j + 16].y = 0.0f` first (817/1156), between x and z (1103/1153), and a `float height = shape->height` local (840/1163, goes through the FPU) all score lower. |
 | `0x00458da0` | .txt listing | 457/461: four SIB operands are `[esi + eax]` instead of retail's `[eax + esi]` (array base / induction order); no source form found yet (`i[vegetation]`, an `int index = i` copy and `(vegetation + i)->` compile to the same bytes; a `Vegetation* object = &vegetation[i]` local scores 145/461). |
 | `0x00459ce0` | Auto-method generator (3257 bytes) | 524/3257 in the unit (aligned 745 of 904 instructions, 3255 bytes; was 521/742 at 3266 bytes, 366 and 648 before that; the mode-5 third arm adds a named `offset = spacing * 2.0f` to both coordinates, which gives retail's `fld st(0); fadd [x]` and lets its `fstp [z]` share the mode-6 arms' tail, 2026-12-07; `attempt = 0` declared before the GetHeightRange call: 508 -> 521 strict, aligned 741 -> 742; emu eco_generate_objects 0/600). The cluster test's `EcoTgaIsSet` returns 1 from inside each format branch (`if (bits[...]) return 1; ... return 0;`): returning `bits[...] != 0` made VC6 materialise each format's result as 0/1 (`setne`, `neg/sbb/neg` for the 16-bit mask) and test it after the join, 68 conditional jumps against retail's 72; now every format branches in place as in retail (`test dl, dl ; je`, `test word ptr [..], 0x3e0 ; je`). `if (!x) return 0; ... return 1;` gives the same branches (aligned 748 but strict 307: the scalar slots move). The placement loop tests `clusterCount != 1` first, as retail lays out the cluster copy before the `probe = position` copy (+3). Unchanged by sequential `mode == 5` / `mode == 6` ifs: VC6 still threads both arms past the `if (mode)` test that retail repeats. tools/emu_cases/eco_generate_objects.py: 0 of 1200 differ. The definition TGA is weighted in retail's order, `(channel * probability) * 1/255` (see the source comment: at 24-bit precision the other order differs by one ulp for 20333 of 65025 pairs); the earlier sample form, with the other order, scored 323/3300. The control flow and every expression match; the frame (0xe14) is the same size and the arrays (`tgas`, `cumulative`, the rings) sit at retail's offsets, but the scalar slots differ. Retail's slot order by use count is reproduced except for how VC6's slot sharing groups the temporaries: retail shares the int-to-float conversion temporaries (`fild [esp+0x10]`) with the first loops' 256 count-down and the placement loop's `j` (34 uses at `[esp+0x10]`), `i` of the ring loops with `probability` (28 uses at `+0x14`), and the `fimul` products with their `(int)` results (`+0x28`, 12 uses); here the conversion temporaries share with the `fimul` products (36 uses), `i` with `clusterCount` (27) and `probability` stands alone (11), so `tga`, `heightParameter`, `radius` / `threshold` and the four-use scalars shift by one or two slots. Source forms that mattered: the two `rand()` scales stay separate only through a named local (`random = EcoRandomUnit(); threshold = random * 3.0f`); the draw is `rand() * (100.0f / 32767.0f)` (RAND_MAX), the position `rand() * (1 / 32768.0f) * range`; the TGA sampler divides by a local copy of the QuadTree extent (`x / worldX * width` gives retail's `fld; fdivr`); the ring tables are `Vector3(i * spacing, 0, (mode - 1) * spacing)` constructor temporaries; `tga = 0` precedes the `memset`; the registry query is Game slot 20, not slot 22. |
-| `0x0045b060` | slot 14, the draw (3967 bytes) | 3714/3967, same size and frame (1024/1045 instructions aligned). Logic fix: the billboard width scale is `(radius + radius) / (uRight - uLeft)` (retail's `fdivp st(1), st` divides the doubled radius by the span); the earlier sample divided the other way and drew near-zero-width billboards. Shape levers: `vTop` / `uLeft` / `uRight` read into locals in that order (vertex count in `ebp`, `definition` in memory, `edi` / `ebp` / `ebx` popped before the overlay rows as retail does); the alpha test as `isBillboard >= lodCount`; `next++` in the for increment; the page store through a local (`int page = overlay->nextPage++; s_debugPage = page;`); and the lean as `EcoLean(&side, EcoScaleXZ(back, 0.1f))` per side, a returned vector passed by value, which reproduces retail's duplicated x product, the twice-copied z temporary and the 0xf0 frame (a named `Vector3` lean, `back * 0.1f`, float or reference helpers and `-=` keep the lean in registers). The clamps are conditional expressions, the intensities three floats, the dot products `z + (x + y)`. Left: the first loop guard compares `remaining` with the zero register before the offset stores, x87 scheduling in the lit-face block (`+0x8d4`..`+0x931`) and the alpha / leftColor load order at `+0xc1c`. |
+| `0x0045b060` | slot 14, the draw (3967 bytes) | 3728/3967, same size and frame size (1033/1045 instructions aligned; 3714/1024 before 2026-12-07). Logic fix: the billboard width scale is `(radius + radius) / (uRight - uLeft)` (retail's `fdivp st(1), st` divides the doubled radius by the span); the earlier sample divided the other way and drew near-zero-width billboards. Shape levers: `vTop` / `uLeft` / `uRight` read into locals in that order (vertex count in `ebp`, `definition` in memory, `edi` / `ebp` / `ebx` popped before the overlay rows as retail does); the alpha test as `isBillboard >= lodCount`; `next++` in the for increment; the page store through a local (`int page = overlay->nextPage++; s_debugPage = page;`); and the lean as `EcoLean(&side, EcoScaleXZ(back, 0.1f))` per side, a returned vector passed by value, which reproduces retail's duplicated x product, the twice-copied z temporary and the 0xf0 frame (a named `Vector3` lean, `back * 0.1f`, float or reference helpers and `-=` keep the lean in registers). The clamps are conditional expressions, the intensities three floats, the dot products `z + (x + y)`. The batch latch advances `offset0` first and the batch's zero locals are declared `offset0`, `indexCount`, `vertexCount` (retail's add and `xor` orders, 2026-12-07). Left: the frame slots (141 instructions differ only in their `esp` displacement; retail homes the three lights with `offset1` / `offset3` / `offset2` and gives `x` and `depth` slots of their own), the first loop guard (`cmp ecx, edi` against the zero register, with the offset stores after it), x87 scheduling in the lit-face block (`+0x8d4`..`+0x931`) and the alpha / backColor load order of the four-vertex arm at `+0xc1c`. |
 
 With the three large functions decoded there are no unattempted functions
 left in the unit.
@@ -399,7 +399,8 @@ The list kept with the near misses while they lived in a separate sample
                     The cluster loop as `while` or as `if (j <
                     clusterCount) do .. while (++j < clusterCount)`
                     is the same code as the `for` (no rotation).
-  0x0045b060  3714/3967, same size and frame (1024/1045 aligned). Logic
+  0x0045b060  3728/3967, same size and frame size (1033/1045 aligned;
+              3714/1024 before 2026-12-07). Logic
               fix (session 16): the billboard width scale is
               2r / (uRight - uLeft); the sample had the quotient upside
               down (retail's fdivp st(1),st divides the doubled radius
@@ -421,12 +422,47 @@ The list kept with the near misses while they lived in a separate sample
               the zero locals, `i = vertexCount`, a chained zeroing,
               `remaining > i` and `if (i >= 120) break` do not move it),
               x87 scheduling in the lit-face block (+0x8d4..+0x931) and
-              the alpha|leftColor load order at +0xc1c. Ruled out for
+              the alpha|backColor load order at +0xc1c. Ruled out for
               the lean: float/reference helpers, a named Vector3 lean
               (with or without a copy), `back * 0.1f`, `-=`, `0.1f * x`
               and a double factor. Other permutations of the three
               field locals, dropping uRight or vTop and removing the
               offset1/2/3/5 locals are all worse.
+              2026-12-07 (strict / aligned of 1045): the latch as
+              `offset0 += stride` first, the others in numeric order,
+              is retail's add order (3726/1031; any order with offset0
+              first, e.g. 0,3,1,2,5, gives the same; offset0 last as
+              before 3714/1024). The zero locals declared offset0,
+              indexCount, vertexCount give retail's `xor edi; xor ebx;
+              xor ebp` (3728/1033; the other five orders 3725/3726).
+              Same code: the offset initialisations before the zero
+              locals or in numeric order, `i = 0; while (i < remaining
+              && i < 120)`, `if (i >= 120) break`, `i` scoped in the
+              geometry block, the billboard block, the while body or
+              the `for` (5 forms), `alpha` declared before or between
+              the colour locals, and the four-vertex arm's colour as
+              `backColor | alpha` or a named `color` (at the arm's top
+              or before its store). Worse: the offsets in the for-init
+              (aligned 1029/1030), `next++, i++` (3716),
+              `i < 120 && i < remaining` (1911), per-billboard
+              `offsetN = offset0 + k` locals (243) and every
+              `VERTEX(offset0 + k)` through the named offsets (1965;
+              VC6 does not merge the offset induction variables).
+              Frame: 141 instructions differ only in their esp
+              displacement. Retail's slots (frame offsets): 0x0 uScale,
+              z and the int-to-float temporaries, 0x4 rightLight and
+              offset1, 0x8 leftLight and offset3, 0xc backLight and
+              offset2, 0x10 backColor, 0x14 object and alpha, 0x18
+              right, 0x24 left, 0x30 offset5, 0x34 back, 0x40 i, 0x44
+              x, 0x48 depth, 0x4c uLeftWidth, then as ours. Ours shares
+              the lights with x, z, depth and uScale and puts the
+              offsets after i. A probe read of each offset moves them
+              up but not into the lights' slots. Retail storing the
+              offsets after the loop guard (in the pre-header) looks
+              like the spill stores of register candidates, ours like
+              stores at their definitions (inference); the lit-face
+              x87 scheduling differences sit next to the reshuffled
+              slots and may follow from them.
 k-scan (s22): compiled behind 0..63 prepended typedefs, 0x00456890,
 0x004570a0, 0x00457480, 0x00457ed0, 0x00458da0, 0x00459ce0, 0x0045b060
 have the same code at every count, so their differences are not a
