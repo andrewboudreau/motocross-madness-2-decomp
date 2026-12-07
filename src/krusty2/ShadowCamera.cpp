@@ -1,15 +1,18 @@
+// ShadowCamera.cpp
+//
+// The camera a projected shadow renders through, placed at its light.
+
 #include "ShadowCamera.h"
 
-// PCCamera(flags), then the ShadowCamera vptr.
 ShadowCamera::ShadowCamera(int flags) : PCCamera(flags) {}
 
-// 0x004da540 (folded with GameObject::Step): skips Camera::Tick entirely.
+// Skips Camera's per-frame update.
 int ShadowCamera::Tick(float)
 {
     return 1;
 }
 
-// No child search.
+// The shadow camera takes no input and passes none on to its children.
 int ShadowCamera::OnInputEvent(int)
 {
     return 0;
