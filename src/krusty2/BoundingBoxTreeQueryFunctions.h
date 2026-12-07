@@ -1,12 +1,15 @@
-// Query entry points, shared without importing the query TU's
-// inline arithmetic helpers or per-TU vector constants into collision callers.
+// BoundingBoxTreeQueryFunctions.h
+//
+// The box-tree queries the collision code calls, declared without the query
+// unit's inline helpers and per-file vector constants (BoundingBoxTreeQuery.h),
+// which its callers do not take in.
 #ifndef BOUNDING_BOX_TREE_QUERY_FUNCTIONS_H
 #define BOUNDING_BOX_TREE_QUERY_FUNCTIONS_H
 
 struct QueryTreeNode;
 struct Vec3;
 struct Matrix4;
-void FreeBoxTree(QueryTreeNode* node); // 0x0042a160, recursive postorder destruction
+void FreeBoxTree(QueryTreeNode* node); // frees the tree, children first
 
 // The final matrix is optional motion input, not a result buffer. Vertices are
 // the mutable vertex array addressed by triangle-leaf indices and retained by
