@@ -1,4 +1,8 @@
-// Compatibility header: existing implementation dependencies precede the shared class declaration.
+// SoultreePhysicsCharacter.h
+//
+// The physics character for the physics and vehicle code: the rigid body,
+// the math and the animated character come before the class
+// (SoultreePhysicsCharacterCore.h).
 #ifndef SOULTREE_PHYSICS_CHARACTER_H
 #define SOULTREE_PHYSICS_CHARACTER_H
 #include "SoultreePhysicsBaseObject.h"

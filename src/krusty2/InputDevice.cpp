@@ -1,3 +1,7 @@
+// InputDevice.cpp
+//
+// The base of the input devices: what a new device starts with, and its
+// subtype test.
 #include "InputDevice.h"
 
 InputDevice::InputDevice(int id)

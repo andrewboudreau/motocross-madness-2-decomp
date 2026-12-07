@@ -1,3 +1,5 @@
+// BikeCore.h
+//
 // The motorbike: a Vehicle with two wheels and handlebars, a rider with his poses, and the
 // wrecker that takes the rider in a crash.
 #ifndef BIKE_CORE_H

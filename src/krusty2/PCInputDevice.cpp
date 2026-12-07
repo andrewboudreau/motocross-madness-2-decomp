@@ -1,3 +1,7 @@
+// PCInputDevice.cpp
+//
+// The DirectInput device the PC keyboard, mouse and joysticks share: its
+// release, acquisition and properties.
 #include <string.h>
 
 #include "PCInputDevice.h"

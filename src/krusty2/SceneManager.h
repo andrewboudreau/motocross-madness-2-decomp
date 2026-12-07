@@ -1,3 +1,7 @@
+// SceneManager.h
+//
+// The track scene and the records its scene file fills: the animations and
+// random sets, the static models, textures, lights, environment and fog.
 #ifndef SCENE_MANAGER_H
 #define SCENE_MANAGER_H
 

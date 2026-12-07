@@ -1,3 +1,6 @@
+// Camera.h
+//
+// The base 3D camera, with the default near and far planes it starts with.
 #ifndef CAMERA_H
 #define CAMERA_H
 

@@ -1,5 +1,7 @@
-// Input-device storage read by DeviceSetup.cpp. Retail values and extents are
-// confirmed; these names and the original defining translation unit are not.
+// DeviceSetupState.cpp
+//
+// The keyboard tables and flags DeviceSetup.cpp reads: the PC-98 scan-code
+// map, the keyboard subtype and whether the system is Windows NT.
 
 // TranslatePc98ScanCode accepts indices 0..255; -1 means
 // retain the original code. Used for keyboard subtype 0x62 outside NT.

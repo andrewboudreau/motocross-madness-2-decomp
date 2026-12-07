@@ -1,8 +1,9 @@
+// NetworkGuids.cpp
+//
+// The GUIDs Net.cpp and MSZoneInterface.cpp use: the Zone score object's, the
+// lobby's tags and the game's application GUID.
 #include <windows.h>
 
-// Readonly identifiers used by Net.cpp and MSZoneInterface.cpp. Values and
-// storage are confirmed from retail; names describe the observed uses. This
-// provider does not establish the original defining translation unit.
 typedef char NetworkGuidSizeMustBe16[(sizeof(GUID) == 16) ? 1 : -1];
 
 // Interface requested when creating the Zone score object.

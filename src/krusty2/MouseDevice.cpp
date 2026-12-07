@@ -1,3 +1,6 @@
+// MouseDevice.cpp
+//
+// The mouse device and the bindings its movement drives.
 #include "MouseDevice.h"
 
 MouseDevice::MouseDevice() : PCInputDevice(1)

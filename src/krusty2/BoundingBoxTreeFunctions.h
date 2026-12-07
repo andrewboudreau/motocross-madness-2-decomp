@@ -1,6 +1,8 @@
-// Selected collision-tree entry points from BoundingBoxTreeBuild.cpp.
-// Types/layouts are documented in BoundingBoxTreeBuild.h. Forward declarations
-// keep its TU-specific vector constants out of physics callers.
+// BoundingBoxTreeFunctions.h
+//
+// The collision tree builders of BoundingBoxTreeBuild.cpp, with forward
+// declarations only, so the collision objects' code does not take in that
+// unit's vector constants. BoundingBoxTreeBuild.h has the types.
 #ifndef BOUNDING_BOX_TREE_FUNCTIONS_H
 #define BOUNDING_BOX_TREE_FUNCTIONS_H
 

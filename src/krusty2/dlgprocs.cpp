@@ -1,3 +1,8 @@
+// dlgprocs.cpp
+//
+// The front-end dialogs: the main menu, the single player pages, the profile,
+// intro, credits and loading screens, the ghost and replay files, and their
+// message boxes.
 #include "BikeRaceCore.h"
 #include "GUIManagerCore.h"
 #include "DlgProcs.h"

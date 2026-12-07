@@ -1,7 +1,8 @@
-// Writable bike controls confirmed from retail storage and decoded callers.
-// This data-only grouping does not establish original TU ownership.
-// Scalar declarations are shared with KrustyBikeTypes.h; this storage-only
-// source does not need its class and per-TU vector-initializer dependencies.
+// KrustyBikeState.cpp
+//
+// The racing bikes' globals: the network settings (latency hiding, rate
+// limiting, warping, extrapolation, interpolation and the stall hold) and
+// the force-feedback pad's airborne flag.
 
 // File-backed initial values; race setup subsequently reloads these controls.
 int g_kbLatencyHiding = 1;

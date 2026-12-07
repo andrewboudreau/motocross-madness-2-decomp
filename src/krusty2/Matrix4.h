@@ -1,3 +1,5 @@
+// Matrix4.h
+//
 // 4x4 float matrix (D3DMATRIX layout, m[row][column]; _RC names row R,
 // column C) with D3DMATRIX's D3D_OVERLOADS members.
 #ifndef MATRIX4_H

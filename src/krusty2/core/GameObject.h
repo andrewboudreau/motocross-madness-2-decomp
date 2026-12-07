@@ -1,4 +1,4 @@
-// core/GameObject.h
+// GameObject.h
 //
 // The physics and game hierarchies share one GameObject declaration: one
 // class definition keeps the same inherited methods and layout in every

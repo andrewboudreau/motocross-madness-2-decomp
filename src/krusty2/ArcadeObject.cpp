@@ -1,3 +1,7 @@
+// ArcadeObject.cpp
+//
+// The models shown for effect: loading and placing one, its collision object
+// and spin, and showing and hiding it on its timers.
 #include "ArcadeObject.h"
 #include "Camera.h"
 

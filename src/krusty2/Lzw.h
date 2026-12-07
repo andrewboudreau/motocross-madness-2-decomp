@@ -1,9 +1,9 @@
-// Lzw.cpp (D:\aardvark\VC\krusty2\Lzw.cpp): a variable-width LZW decoder.
-// The constants, the banked dictionary and the decode loop follow the
-// LZW15V scheme (15-bit codes, a 35023-entry table in 256-entry banks,
-// codes 256/257/258 for end of stream, wider codes and a dictionary flush,
-// new strings from 259). The names below describe that behaviour, which the
-// retail code proves; the original identifiers are unknown.
+// Lzw.h
+//
+// The variable-width LZW decoder of Lzw.cpp. It follows the LZW15V scheme:
+// 15-bit codes, a 35023-entry table in 256-entry banks, codes 256, 257 and
+// 258 for end of stream, wider codes and a dictionary flush, and new strings
+// from 259.
 #ifndef LZW_H
 #define LZW_H
 

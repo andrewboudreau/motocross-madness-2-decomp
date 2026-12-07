@@ -1,5 +1,7 @@
-// Independently identified gameplay defaults through actual call boundaries.
-// Existing view names and original TU ownership remain provisional.
+// GameplayDefaults.cpp
+//
+// The empty defaults: the moving part's and the engine gearbox's destructors
+// and the race sound's contact impulse hook.
 #include "MovingPart.h"
 #include "GearRatios.h"
 #include "RaceSound.h"

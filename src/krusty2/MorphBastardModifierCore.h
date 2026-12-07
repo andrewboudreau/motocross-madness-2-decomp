@@ -1,3 +1,5 @@
+// MorphBastardModifierCore.h
+//
 // The morph modifier's class, for the units that only create and load one;
 // MorphBastardModifier.h adds its morph objects, channels and targets.
 #ifndef MORPH_BASTARD_MODIFIER_CORE_H

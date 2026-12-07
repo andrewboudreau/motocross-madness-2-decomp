@@ -1,6 +1,7 @@
-// Two writable quality tables selected by Terrain::Load. Original TU ownership
-// and hardware/software names remain provisional; all 320 initial bytes are
-// literal retail .data, not inferred defaults. No runtime initialization.
+// TerrainQualityState.cpp
+//
+// The terrain's two quality tables of ten detail levels, which Terrain::Load
+// chooses between by the renderer.
 #include "Terrain.h"
 
 TerrainQualityEntry g_terrainQualityHardware[10] = {

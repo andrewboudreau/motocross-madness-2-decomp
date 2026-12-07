@@ -1,3 +1,7 @@
+// ObjectPicker.cpp
+//
+// Picking: the ray from the camera through a point of the screen and the
+// collision object it hits.
 #include "ObjectPicker.h"
 
 #include "Camera.h"

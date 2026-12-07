@@ -1,3 +1,8 @@
+// TrackGame.h
+//
+// The game: TrackGame, its mode (the options and profile), the control setup,
+// the Zone interface and the debug socket, with the view the event objects
+// give the race code.
 #ifndef TRACK_GAME_H
 #define TRACK_GAME_H
 

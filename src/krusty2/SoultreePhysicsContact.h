@@ -1,3 +1,5 @@
+// SoultreePhysicsContact.h
+//
 // The objects a physics body's contact and attachment arrays point to, with
 // what the physics step uses of them.
 #ifndef SOULTREE_PHYSICS_CONTACT_H

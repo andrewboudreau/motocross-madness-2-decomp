@@ -1,6 +1,7 @@
-// Nonpolymorphic 40-byte fixed-size pool attributed by the retail
-// BlockAllocator.cpp literal. The descriptive member names are inferred from
-// repeated accesses; they are not recovered original identifiers.
+// BlockAllocator.h
+//
+// A pool of fixed-size elements carved out of blocks it allocates as needed.
+// Freed elements and the blocks Reset keeps are used again.
 #ifndef BLOCK_ALLOCATOR_H
 #define BLOCK_ALLOCATOR_H
 

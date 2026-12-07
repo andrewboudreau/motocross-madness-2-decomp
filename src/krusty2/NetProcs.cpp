@@ -1,3 +1,8 @@
+// NetProcs.cpp
+//
+// The network game's set-up dialogs: hosting or joining a session, the
+// serial and TCP/IP connection settings, waiting for a call or making one,
+// and the connection messages.
 #include "NetProcs.h"
 
 #include "DialogEventKind.h"

@@ -1,3 +1,6 @@
+// VisibilityClipperGlobal.h
+//
+// The visibility clipper's global, for the units that only need the pointer.
 #ifndef VISIBILITY_CLIPPER_GLOBAL_H
 #define VISIBILITY_CLIPPER_GLOBAL_H
 

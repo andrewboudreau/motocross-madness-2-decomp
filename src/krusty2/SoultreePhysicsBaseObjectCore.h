@@ -1,3 +1,5 @@
+// SoultreePhysicsBaseObjectCore.h
+//
 // The rigid body every moving object's physics is built on. It integrates the
 // forces in fixed sub-steps, keeps the body's ground contact points and its
 // collision object, bounces it off what it hits, puts it to sleep when it comes

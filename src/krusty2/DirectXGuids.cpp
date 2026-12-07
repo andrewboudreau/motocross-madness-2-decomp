@@ -1,9 +1,9 @@
+// DirectXGuids.cpp
+//
+// The DirectX interface, device and property GUIDs the game uses that the
+// VC6-era DXGUID.LIB lacks.
 #include "Guid.h"
 
-// Interface/device/property identifiers used by the reconstructed DirectX callers but
-// absent from the bundled VC6-era DXGUID.LIB. Values and readonly storage are
-// confirmed from retail .rdata; address bindings identify each caller use.
-// This file is a source provider, not a claim about original TU ownership.
 // Guid has the Win32 GUID layout and C linkage used by the SDK.
 typedef char DirectXGuidSizeMustBe16[(sizeof(Guid) == 16) ? 1 : -1];
 

@@ -1,3 +1,5 @@
+// SoultreePhysicsCharacterCore.h
+//
 // A physics body that is also an animated character: what the bikes are built on.
 #ifndef SOULTREE_PHYSICS_CHARACTER_CORE_H
 #define SOULTREE_PHYSICS_CHARACTER_CORE_H

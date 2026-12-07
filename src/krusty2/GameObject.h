@@ -1,3 +1,6 @@
+// GameObject.h
+//
+// GameObject, the node of the object tree the game updates and draws.
 #pragma once
 
 struct ControlEvent;

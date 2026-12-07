@@ -1,3 +1,7 @@
+// BlockAllocator.cpp
+//
+// The fixed-size element pool the quadtree and the texture manager allocate
+// from.
 #include "BlockAllocator.h"
 
 #include "DebugAlloc.h"

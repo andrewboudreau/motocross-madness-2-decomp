@@ -1,4 +1,7 @@
-// Complete SurfaceMap bodies; original translation-unit ownership is unknown.
+// SurfaceMap.cpp
+//
+// The surface maps: a material and an optional texture, which Select sets on
+// the device, turning texturing off when there is no texture.
 #include "SurfaceMap.h"
 #include "TextureMap.h"
 #include "Game.h"

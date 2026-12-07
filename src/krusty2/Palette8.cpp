@@ -1,3 +1,7 @@
+// Palette8.cpp
+//
+// The 8-bit palettes: loading one from the resources (shared by name), its
+// DirectDraw palette and the colour mapper of the same name.
 #include <windows.h>
 
 #include "Palette8.h"

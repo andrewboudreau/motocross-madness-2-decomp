@@ -1,3 +1,7 @@
+// GraphicsState.h
+//
+// The globals GraphicsState.cpp defines, which the camera, the display
+// enumeration and the texture management share.
 #ifndef GRAPHICS_STATE_H
 #define GRAPHICS_STATE_H
 
@@ -6,9 +10,6 @@
 class PCVideoCard;
 struct DirectDrawSurface;
 
-// Shared storage used by camera, display enumeration and texture management.
-// These declarations join confirmed addresses; the original owning TUs are
-// not established by this grouping. See docs/GRAPHICS_STATE.md.
 extern const float g_DefaultNearPlane;
 extern const float g_DefaultFarPlane;
 extern const Guid g_BladeDeviceGuid;

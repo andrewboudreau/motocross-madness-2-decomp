@@ -1,3 +1,7 @@
+// bmpfile.cpp
+//
+// Reading and writing uncompressed .bmp files, and filling in the record of
+// an 8-bit bitmap.
 #include <stdio.h>
 #include <string.h>
 

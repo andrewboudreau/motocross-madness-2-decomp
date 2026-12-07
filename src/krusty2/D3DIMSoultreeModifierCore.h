@@ -1,3 +1,5 @@
+// D3DIMSoultreeModifierCore.h
+//
 // The mesh modifier base class, for the units that only need the class.
 #ifndef D3DIM_SOULTREE_MODIFIER_CORE_H
 #define D3DIM_SOULTREE_MODIFIER_CORE_H

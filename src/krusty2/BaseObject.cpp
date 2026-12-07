@@ -1,3 +1,6 @@
+// BaseObject.cpp
+//
+// The reference counting the game's objects inherit.
 #include "BaseObject.h"
 
 BaseObject::BaseObject() { refCount = 1; }

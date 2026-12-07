@@ -1,3 +1,5 @@
+// soultree.cpp
+//
 // SoultreeObject, the scene-graph node: its place in the hierarchy, its local
 // and world matrices, its bounds and its quadtree cell.
 #include <math.h>

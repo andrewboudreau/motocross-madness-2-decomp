@@ -1,3 +1,7 @@
+// Quantize.cpp
+//
+// The colour mapper: a palette loaded from the resources (shared by name) and
+// its lookup tables from 555 and 565 colours.
 #include "Quantize.h"
 
 #include "DebugAlloc.h"
