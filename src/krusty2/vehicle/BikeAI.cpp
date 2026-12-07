@@ -1476,8 +1476,11 @@ inline void BikeAIClampUnit(float& v)
 // x row loads [edi+8] first (retail [ebp+4]).
 // Ruled out at 4039..4073: other clamp spellings (`aiInput.y = pitch;` then an if-chain,
 // BikeAIClampUnit, the assignment in both tests, no `else`: 1245..4073, the size changes
-// to 4110 for most); the 256 pointer/member combinations of the four crosses and the 64
-// product groupings at each (max reached); a named side vector, `-=`, a named roll scalar,
+// to 4110 for most; also a braced else, `!(aiInput.y >= -1.0f)` and `aiInput[1]` in the
+// tests 4073, `aiInput[1]` in the assignment 3983, a `float&` or `float*` alias of the
+// lean 3973, `-1.0f > aiInput.y` 1293, `pitch > 1.0f` 1245, `double pitch` worse); the
+// 256 pointer/member combinations of the four crosses and the 64 product groupings at
+// each (max reached); a named side vector, `-=`, a named roll scalar,
 // `angularVelocity.x * Cross` or `+ Cross(up, fwd)` for the sum (286..4039); the aiInput
 // zero as component stores, chained or `steer = aiInput = ...` (3908..3961); travel or
 // moved at the top, `float travel = -lookAheadFrontTravel` (3911..3918); end forms
