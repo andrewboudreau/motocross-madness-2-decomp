@@ -143,7 +143,7 @@ void GraphicsTest::DrawCircle(const Vec3* center, float radius, const Vec3* axis
     RENDERER()->DrawPrimitive(D3DPT_LINELIST, D3DFVF_LVERTEX, vertices, segments * 2, 0);
 }
 
-// a wire sphere: `segments` circles about the y axis, then about the z axis.
+// A wire sphere: `segments` circles about the y axis, then about the z axis.
 void GraphicsTest::DrawSphere(const Vec3* center, float radius, int segments)
 {
     int i;
@@ -167,7 +167,7 @@ void GraphicsTest::DrawSphere(const Vec3* center, float radius, int segments)
     }
 }
 
-// a wire box of half extents `halfExtents` about `center`, optionally transformed
+// A wire box of half extents `halfExtents` about `center`, optionally transformed
 // by `xf` (12 edges of the 8 corners).
 void GraphicsTest::DrawBox(const Vec3* center, const Vec3* halfExtents, const Matrix4* xf)
 {

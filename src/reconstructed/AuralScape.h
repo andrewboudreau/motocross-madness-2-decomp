@@ -150,7 +150,7 @@ public:
     unsigned char reverbEnabled : 1;          // +0xa0 reverb enabled
 };
 
-// volume (and pan, always 0) for a sound `distance` from the
+// Volume (and pan, always 0) for a sound `distance` from the
 // listener: 0 inside `minDistance`, -2500 at `maxDistance` and beyond.
 void VolumeForDistance(Vector3* listener, Vector3* position, float distance, float minDistance,
                            float maxDistance, long* volume, long* pan);

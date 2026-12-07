@@ -498,7 +498,7 @@ failed:
     return 0;
 }
 
-// a copy of the texture (a ManagedTexture registered with this
+// A copy of the texture (a ManagedTexture registered with this
 // one's cache, or a PCTextureMap of the game's manager), filled from +0x70
 // through its slot 4 and given the same colour key; 0 on failure.
 // Not exact (333 of 600 bytes, 590 compiled: VC6 keeps the constant 1 in ebp

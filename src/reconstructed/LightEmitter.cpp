@@ -598,7 +598,7 @@ Vector3 operator-(const Vector3& v) {
     return Vector3(-v.x, -v.y, -v.z);
 }
 
-// a single light writes the diffuse colours directly (the
+// A single light writes the diffuse colours directly (the
 // per-vertex sums are left alone). Point and positional lights leave
 // back-facing vertices unwritten; a directional light writes every vertex,
 // back-facing ones with negative terms (retail does not clamp them).

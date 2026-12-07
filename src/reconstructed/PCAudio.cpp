@@ -168,7 +168,7 @@ SoundRefillNotifier::~SoundRefillNotifier() {
     }
 }
 
-// a new sound for the archive entry `name`. When a sound was
+// A new sound for the archive entry `name`. When a sound was
 // already loaded from that entry, the new one duplicates its buffer, or
 // re-reads the entry if that sound is streamed (flag 4). Otherwise the
 // sound is loaded from the entry's stream and recorded on the entry. All
@@ -754,7 +754,7 @@ int Sound::RestoreBuffer() {
     return 1;
 }
 
-// pauses (stopping a playing sound) or resumes it.
+// Pauses (stopping a playing sound) or resumes it.
 int Sound::SetPaused(int paused) {
     if (paused) {
         if (!isPaused) {
@@ -1119,7 +1119,7 @@ int Sound::Set3DConeOutsideVolume(long volume, int force) {
     return 1;
 }
 
-// Qsort order of sounds, least recently played first.
+// qsort order of sounds, least recently played first.
 static int __cdecl CompareSounds(const void* a, const void* b) {
     Sound* first = *(Sound**)a;
     Sound* second = *(Sound**)b;
@@ -1434,7 +1434,7 @@ int __stdcall PCSoundInterface::EnumSoundDeviceCallback(Guid* guid, const char* 
     return 1;
 }
 
-// a new listener interface from the primary buffer, or 0.
+// A new listener interface from the primary buffer, or 0.
 DirectSound3DListener* PCSoundInterface::QueryListener() {
     if (!audioStarted && !primaryBuffer)
         return 0;

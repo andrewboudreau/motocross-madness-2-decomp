@@ -118,9 +118,9 @@ public:
     void ShowCursors(int show);               // each user's cursor slot 5 (show) or 4
     void ReleaseCursors();             // releases the cursors
     void SetToolTipFont(const char* font);
-    // a `width` x `height` texture filled with `color`.
+    // A `width` x `height` texture filled with `color`.
     PCTextureMap* CreateFilledTexture(int width, int height, unsigned long color);
-    // creates (CreateClipper) and attaches (SetClipper, SetHWnd
+    // Creates (CreateClipper) and attaches (SetClipper, SetHWnd
     // with the game window) or detaches the primary surface's clipper.
     int EnableWindowClipper(int enable);
     void OnPaletteChanged();             // 0x00464e90 (shared empty body)

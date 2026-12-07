@@ -822,7 +822,7 @@ int PCGame::DeleteDisplayProfiles() {
     return 1;
 }
 
-// a DWORD setting.
+// A DWORD setting.
 int PCGame::GetRegistryInt(const char* name, int defaultValue) {
     unsigned long size = sizeof(int);
     char path[256];
@@ -838,7 +838,7 @@ int PCGame::GetRegistryInt(const char* name, int defaultValue) {
     return value;
 }
 
-// a float setting, stored as a DWORD.
+// A float setting, stored as a DWORD.
 float PCGame::GetRegistryFloat(const char* name, float defaultValue) {
     unsigned long size = sizeof(float);
     char path[256];
@@ -854,7 +854,7 @@ float PCGame::GetRegistryFloat(const char* name, float defaultValue) {
     return value;
 }
 
-// a boolean setting.
+// A boolean setting.
 int PCGame::GetRegistryFlag(const char* name, int defaultValue) {
     unsigned long size = sizeof(int);
     char path[256];
@@ -872,7 +872,7 @@ int PCGame::GetRegistryFlag(const char* name, int defaultValue) {
     return value;
 }
 
-// a string setting; copies the default when it is missing.
+// A string setting; copies the default when it is missing.
 int PCGame::GetRegistryString(const char* name, const char* defaultValue, char* buffer,
                               unsigned long* size) {
     char path[256];
@@ -892,7 +892,7 @@ int PCGame::GetRegistryString(const char* name, const char* defaultValue, char* 
     return result;
 }
 
-// a binary setting.
+// A binary setting.
 int PCGame::GetRegistryBinary(const char* name, void* data, unsigned long* size) {
     char path[256];
     UNKNOWN_SETTING_PATH(path, name)

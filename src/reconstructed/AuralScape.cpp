@@ -460,7 +460,7 @@ int AuralScapeListener::SetVelocity(Vector3 velocity) {
     return soundListener->SetVelocity(velocity.x, velocity.y, velocity.z, 1) >= 0;
 }
 
-// Qsort order with bit 2 set first.
+// qsort order with bit 2 set first.
 static int CompareWaitingEmitters(const void* a, const void* b) {
     SoundEmitter* first = *(SoundEmitter**)a;
     SoundEmitter* second = *(SoundEmitter**)b;
@@ -469,7 +469,7 @@ static int CompareWaitingEmitters(const void* a, const void* b) {
     return 1;
 }
 
-// Qsort order, farthest first.
+// qsort order, farthest first.
 static int CompareEmittersFarthestFirst(const void* a, const void* b) {
     SoundEmitter* first = *(SoundEmitter**)a;
     SoundEmitter* second = *(SoundEmitter**)b;

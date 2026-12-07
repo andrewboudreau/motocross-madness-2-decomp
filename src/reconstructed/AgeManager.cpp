@@ -70,7 +70,7 @@ int AgeManager::TotalSize(int* stale) {
     return totalBytes;
 }
 
-// Qsort comparator, most recently used first. Not `static`: VC6
+// qsort comparator, most recently used first. Not `static`: VC6
 // defers a static function until after its first caller (it would follow
 // EvictStale), while retail has it before EvictStale, in source order
 // (docs/UNIT_LAYOUT.md).

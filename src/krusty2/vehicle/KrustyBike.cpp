@@ -1179,7 +1179,7 @@ void KrustyBike::ResetDynamicState(float extraWeight)
     contactTime = 0;
 }
 
-// a TU-local constant (it sits in KrustyBike.cpp's .rdata between 1/3600 and the
+// A TU-local constant (it sits in KrustyBike.cpp's .rdata between 1/3600 and the
 // first vtable pointers, not in the shared `__real@4@` pool at 0x005507d4 that the remote
 // update uses for its own 0.001f).  Only the loader's three millisecond settings read it.
 static const float kbSecondsPerMillisecond = 0.001f;
@@ -2138,7 +2138,7 @@ static inline void KbSub(Vec3* out, const Vec3& a, const Vec3& b)
     out->z = a.z - b.z;
 }
 
-// sends (or, with `record`, records) message 13, this bike's change since the
+// Sends (or, with `record`, records) message 13, this bike's change since the
 // last state as byte deltas plus the pose and flags, carrying what the bytes lose over to the
 // next message. A full message 1 (0x00492670) goes instead when a delta does not fit, 1 s
 // has passed, or the full interval is due; peers otherwise get one every short interval.

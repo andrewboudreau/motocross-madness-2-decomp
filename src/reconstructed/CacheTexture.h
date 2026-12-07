@@ -37,7 +37,7 @@ struct CacheTextureRegion {
 // between ManagedTextureGroup's and ManagedTexture's. Names are provisional.
 class CacheTexture : public PCTextureMap {
 public:
-    // a page of one free level-`level` region.
+    // A page of one free level-`level` region.
     CacheTexture(TextureMapManager* manager, ManagedTextureGroup* group, int level);
 
     // Lists the textures placed on the page in `textures` and

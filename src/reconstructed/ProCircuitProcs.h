@@ -37,7 +37,7 @@ struct CircuitPointsRank {
     int racer;                                // +0x04: racer
 };
 
-// Qsort order of CircuitPointsRank rows, most points first.
+// qsort order of CircuitPointsRank rows, most points first.
 int CompareRankPoints(const void* a, const void* b);
 
 

@@ -1416,7 +1416,7 @@ void SPBikeRiderDlg::PaintPlateNumber(int number) {
             reinterpret_cast<D3DIMSoultreeObject*>(g_TrackGame->ui->manufacturers[i].uiModel->modelNode), number);
 }
 
-// a click inside the bike preview (inset by 50 and 30 pixels)
+// A click inside the bike preview (inset by 50 and 30 pixels)
 // starts dragging it and turns automatic rotation off.
 int SPBikeRiderDlg::OnControlPress(ControlEvent* event, InputButtonState* entry) {
     if (event->kind == 1 && event->control == 0) {

@@ -164,7 +164,7 @@ int Camera::ReapplyDefaultLimits() {
     return 1;
 }
 
-// a zero value keeps the current +0x16c.
+// A zero value keeps the current +0x16c.
 void Camera::SetFieldOfView(float value) {
     if (value != 0.0)
         fieldOfView = value;

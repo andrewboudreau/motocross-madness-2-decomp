@@ -19,7 +19,7 @@
 #include "InputModifier.h"
 #include "DIKeyCodes.h"
 
-// a file cleared by the constructor and closed by the
+// A file cleared by the constructor and closed by the
 // destructor (0x00534c3d is the CRT's fclose).
 static FILE* s_UnknownFile65b4ac;
 

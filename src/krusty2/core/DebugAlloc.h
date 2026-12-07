@@ -11,7 +11,7 @@ void* DebugMalloc(unsigned int size, const char* file, int line);
 // (pointer, __FILE__, __LINE__) free.
 void DebugFree(void* p, const char* file, int line);
 
-// Operator new(size, __FILE__, __LINE__).  The (size, file, line) push order
+// operator new(size, __FILE__, __LINE__).  The (size, file, line) push order
 // is confirmed at 0x0043a344.
 void* operator new(unsigned int size, const char* file, int line);
 

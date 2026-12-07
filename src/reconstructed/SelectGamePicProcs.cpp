@@ -296,7 +296,7 @@ int FillFileList(DirectoryList* directories, const char* directory, const char* 
     return 1;
 }
 
-// Qsort order of the grid entries, by +0x04, largest first
+// qsort order of the grid entries, by +0x04, largest first
 // (0x004f2340, in the near-miss sample, sorts with it and 0x004f20a0).
 int CompareGridEntries(const void* a, const void* b) {
     unsigned char x = ((const GridEntry*)a)->points;
@@ -306,7 +306,7 @@ int CompareGridEntries(const void* a, const void* b) {
     return x != y;
 }
 
-// Qsort order of the grid draws, by the key, largest first.
+// qsort order of the grid draws, by the key, largest first.
 int CompareGridDraws(const void* a, const void* b) {
     const GridDrawKey* x = (const GridDrawKey*)a;
     const GridDrawKey* y = (const GridDrawKey*)b;
@@ -596,7 +596,7 @@ void LobbySlotTable::FreeSlot(int id) {
     }
 }
 
-// Qsort order, by the request, smallest first.
+// qsort order, by the request, smallest first.
 static int CompareRequestedRacers(const void* a, const void* b) {
     int x = ((const LobbySlot*)a)->requestedRacers;
     int y = ((const LobbySlot*)b)->requestedRacers;

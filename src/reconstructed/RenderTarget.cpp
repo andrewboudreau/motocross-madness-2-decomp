@@ -33,7 +33,7 @@ void RenderTarget::AdvanceFrame() {
     frameCount++;
 }
 
-// a camera whose cached size differs from this target's is
+// A camera whose cached size differs from this target's is
 // refreshed through Camera 0x0042e550.
 void RenderTarget::SetCamera(Camera* camera) {
     currentCamera = camera;

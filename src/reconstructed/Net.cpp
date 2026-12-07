@@ -862,7 +862,7 @@ failed:
     return 0;
 }
 
-// closes (value 0) or opens the session to new players.
+// Closes (value 0) or opens the session to new players.
 int NetworkInterface::SetSessionJoinable(int value)
 {
     unsigned long size;
@@ -1178,7 +1178,7 @@ failed:
     return 0;
 }
 
-// a client finds the group and its server player.
+// A client finds the group and its server player.
 int NetworkInterface::FindGroup()
 {
     if (directPlay->EnumGroups(0, (void*)EnumGroupsCallback, this, 0))

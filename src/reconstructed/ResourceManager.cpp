@@ -267,7 +267,7 @@ int ResourceManager::AddObject(const char* name, void* object)
     return 1;
 }
 
-// refuses (0) while another holder references one of the
+// Refuses (0) while another holder references one of the
 // archive's items; the archive itself is not deleted here.
 int ResourceManager::RemoveArchiveItems(FileStream* archive)
 {

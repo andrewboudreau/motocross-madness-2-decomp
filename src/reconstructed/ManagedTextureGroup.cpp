@@ -801,7 +801,7 @@ void ManagedTextureGroup::RepackWithPartialBlits() {
     }
 }
 
-// Qsort order of ManagedTexture pointers, by +0xac descending,
+// qsort order of ManagedTexture pointers, by +0xac descending,
 // then by address.
 int CompareTexturesByPlannedLevel(const void* first, const void* second) {
     ManagedTexture* a = *(ManagedTexture**)first;
@@ -812,7 +812,7 @@ int CompareTexturesByPlannedLevel(const void* first, const void* second) {
     return a - b;
 }
 
-// by (+0xa8 - +0xac) descending, then by address.
+// By (+0xa8 - +0xac) descending, then by address.
 int CompareTexturesByLevelSurplus(const void* first, const void* second) {
     ManagedTexture* a = *(ManagedTexture**)first;
     ManagedTexture* b = *(ManagedTexture**)second;

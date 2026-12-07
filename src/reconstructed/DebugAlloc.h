@@ -15,7 +15,7 @@ void DebugFree(void* p, const char* file, int line);
 // calloc(count, size, file, line) with category accounting.
 void* DebugCalloc(unsigned int count, unsigned int size, const char* file, int line);
 
-// Operator new(size, __FILE__, __LINE__).
+// operator new(size, __FILE__, __LINE__).
 void* operator new(unsigned int size, const char* file, int line);
 
 // The matching placement delete; only the compiler-generated

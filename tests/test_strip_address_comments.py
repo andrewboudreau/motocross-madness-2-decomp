@@ -43,6 +43,27 @@ class StripAddressCommentTests(unittest.TestCase):
         self.assertEqual(run('    void AcknowledgeMessage(short sequence);  // 0x004acca0\n'),
                          '    void AcknowledgeMessage(short sequence);\n')
 
+    def test_capitalisation_leaves_code_words_alone(self):
+        cases = {
+            'keeps the archive': 'Keeps the archive',
+            'a wire sphere about the y axis': 'A wire sphere about the y axis',
+            'sends (or records) message 13': 'Sends (or records) message 13',
+            'out-of-line copy': 'Out-of-line copy',
+            'out = v * m': 'out = v * m',
+            'normal = normalize(v)': 'normal = normalize(v)',
+            'a and b are swapped': 'a and b are swapped',
+            'p->next': 'p->next',
+            'v * R(world)': 'v * R(world)',
+            'qsort order, largest first': 'qsort order, largest first',
+            'printf to the log handle': 'printf to the log handle',
+            'operator new(size, __FILE__, __LINE__)': 'operator new(size, __FILE__, __LINE__)',
+            'thiscall, ret 8': 'thiscall, ret 8',
+            'field_0x10 is': 'field_0x10 is',
+        }
+        for text, expected in cases.items():
+            with self.subTest(text=text):
+                self.assertEqual(S.capitalise(text), expected)
+
     def test_trailing_address_before_text_goes_and_the_text_stays(self):
         self.assertEqual(run('    void AcknowledgeMessage(short sequence);  // 0x004acca0: acks it\n'),
                          '    void AcknowledgeMessage(short sequence);  // acks it\n')

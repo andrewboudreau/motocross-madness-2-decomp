@@ -2809,7 +2809,7 @@ TextureMap* UIControl::GetStateTexture(int state) {
     return 0;
 }
 
-// a key or button press. A keyboard press of this control's
+// A key or button press. A keyboard press of this control's
 // "KeyBind" without Shift focuses it and presses it (slots 55 and 56);
 // other presses go to slot 55 with the pointer position.
 int UIControl::OnControlPress(ControlEvent* event, InputButtonState* entry) {
@@ -3084,7 +3084,7 @@ void UIControl::GetTextRect(CameraRect* in, CameraRect* out) {
 // ---------------------------------------------------------------------------
 // UIFrame
 
-// a frame from `file`: a .wav file becomes a sound of `soundGroup`
+// A frame from `file`: a .wav file becomes a sound of `soundGroup`
 // (with Sound::Load's `duplicates`), anything else an image texture keyed on
 // magenta. The image is freed after both the loaded and the missing path,
 // which retail tests once after the whole if/else; the missing-image warning
@@ -4098,7 +4098,7 @@ UIScrollCtl::UIScrollCtl(int type, int id, CameraRect* area, UIDialog* owner)
 UIScrollCtl::~UIScrollCtl() {
 }
 
-// a click scrolls the arrow's lists by a row, then repeats on a timer.
+// A click scrolls the arrow's lists by a row, then repeats on a timer.
 int UIScrollCtl::ButtonDown(int button, int position) {
     if (ownerDialog->guiUser->hoverControl == this && !button) {
         DialogEvent event;
@@ -4481,7 +4481,7 @@ int UIMultiState::GetSelectedState() {
     return selectedState;
 }
 
-// a click on the bar moves the thumb (slider) or pages the lists.
+// A click on the bar moves the thumb (slider) or pages the lists.
 int UIScrollBar::ButtonDown(int button, int position) {
     if (ownerDialog->guiUser->hoverControl == this && !button && position) {
         GameObjectIterator* iterator;
@@ -6246,7 +6246,7 @@ void UIDDLScrollBar::ButtonHeld(int button, int* position) {
     }
 }
 
-// a click on the bar moves the thumb (slider) or pages the list.
+// A click on the bar moves the thumb (slider) or pages the list.
 int UIDDLScrollBar::ButtonDown(int button, int position) {
     if (ownerDialog->guiUser->hoverControl == this && !button && position) {
         UIListBox* list = ownerList->listPart;

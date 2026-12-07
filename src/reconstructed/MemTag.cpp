@@ -20,7 +20,7 @@
 #include "MemTag.h"
 #include "DebugAlloc.h"
 
-// Memcpy with the caller's file and line (DebugRealloc).
+// memcpy with the caller's file and line (DebugRealloc).
 void* DebugMemcpy(void* destination, const void* source, unsigned int size, const char* file, int line);
 
 static MemTagStack s_memTagStack;             // 0x006850c0, .CRT$XCU 183

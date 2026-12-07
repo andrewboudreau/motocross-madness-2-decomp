@@ -2189,7 +2189,7 @@ void DrawableGridNode::WalkBorderVertex(int x, int z, int flag, int dir, GridBas
         SetVertexDirection(x, z, flag, dir, origin);
 }
 
-// a vertex on the border of `child` changed; passes the change to
+// A vertex on the border of `child` changed; passes the change to
 // the neighbouring children of this node, or for children on this node's own
 // border, down from the root node through 0x00483200.
 void DrawableGridNode::PropagateBorderChange(DrawableGridNode* child, int x, int z, int flag, int dir,

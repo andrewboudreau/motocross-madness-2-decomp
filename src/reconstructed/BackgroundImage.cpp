@@ -160,7 +160,7 @@ void BackgroundImage::SetImage(PCTextureMap* image) {
     }
 }
 
-// a free region, or four more.
+// A free region, or four more.
 int BackgroundImage::AllocRegion(int owner) {
     int i;
 
@@ -371,7 +371,7 @@ int BackgroundImage::DrawImageRect(PCTextureMap* image, int x, int y, CameraRect
     return 1;
 }
 
-// a DC for drawing `rect`: the back buffer, or with the copy
+// A DC for drawing `rect`: the back buffer, or with the copy
 // current the surfaces in turn (`more` set when the copy is returned), clipped
 // to the next dirty region in `clip`.
 // Not exact (115 of 678 bytes, equal size: the zero register and the place of

@@ -36,7 +36,7 @@ public:
     GameObject* CreateBound(void* target, ControlBinding* x, ControlBinding* y,
                                       const char* image, TextureMapManager* textures,
                                       BackgroundImage* background, void* palette, Palette8* palette8);
-    // a cursor without bindings.
+    // A cursor without bindings.
     GameObject* Create(void* target, const char* image, TextureMapManager* textures,
                                       BackgroundImage* background, void* palette, Palette8* palette8);
     // Loads `image` into a new texture (+0x34); 0 on failure.

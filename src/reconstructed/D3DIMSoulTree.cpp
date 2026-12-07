@@ -1143,7 +1143,7 @@ void D3DIMSoultreeObject::DrawWireframe(SoultreeSurface* surface)
     ((RenderTarget*)renderContext)->SetRenderState(D3DRENDERSTATE_FILLMODE, D3DFILL_SOLID, 1);
 }
 
-// a line from every vertex of the surface's vertex groups
+// A line from every vertex of the surface's vertex groups
 // along its normal, scaled by the function-local static 0x00568944 (0.5),
 // which puts the scale before the normal in each fmul. As in
 // DrawVertexCrosses the group is re-indexed at each use and the points are
@@ -1186,7 +1186,7 @@ void D3DIMSoultreeObject::DrawNormals(SoultreeSurface* surface)
     ((RenderTarget*)renderContext)->SetTextureBlend(D3DTBLEND_COPY, 0);
 }
 
-// a six-point cross (+-size on each axis, red lines) at every
+// A six-point cross (+-size on each axis, red lines) at every
 // vertex of the surface's vertex groups. The group is read through
 // surface->groups[i] at each use (a group pointer local gives VC6's
 // `offset + groups` add, retail adds `groups + offset`) and the transformed

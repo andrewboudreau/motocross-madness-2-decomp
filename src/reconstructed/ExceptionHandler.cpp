@@ -150,7 +150,7 @@ int __cdecl RecordExceptionInfo(PEXCEPTION_POINTERS data, const char* Message)
     return EXCEPTION_CONTINUE_SEARCH;
 }
 
-// Printf to the log handle through wvsprintf and WriteFile, so
+// printf to the log handle through wvsprintf and WriteFile, so
 // the reporter never touches the C runtime's stdio.
 void hprintf(HANDLE LogFile, char* Format, ...)
 {

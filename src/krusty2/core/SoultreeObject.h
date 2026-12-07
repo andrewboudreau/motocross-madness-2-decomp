@@ -147,12 +147,12 @@ public:
     // child's world matrix is invalidated first.
     void RemoveChild(SoultreeObject* child);
 
-    // Thiscall, ret 0x10: localMatrix = localMatrix * R(axis, angle) through
+    // thiscall, ret 0x10: localMatrix = localMatrix * R(axis, angle) through
     // MatrixMultiply (0x0042a1a0), keeping the local translation; the axis is normalized
     // first (same inline axis-angle matrix as RotateAbout 0x004fcce0 and SetRotation 0x004fd090).
     void Rotate(Vec3 axis, float angle);
 
-    // Thiscall, ret 0x1c. Rotates this node about the local-space point 'pivot'
+    // thiscall, ret 0x1c. Rotates this node about the local-space point 'pivot'
     // so that the pivot stays where it was in the parent's space. Tier 3 name.
     void RotateAboutPoint(Vec3 pivot, Vec3 axis, float angle);
 
@@ -205,7 +205,7 @@ public:
 
     // ---- callees of SoultreePhysicsBaseObject (formerly SoultreePhysicsCallees.h) ----
 
-    // Thiscall, ret 8: *center / *extents = subtreeBoundsCenter / subtreeBoundsHalfExtent, after
+    // thiscall, ret 8: *center / *extents = subtreeBoundsCenter / subtreeBoundsHalfExtent, after
     // UpdateSubtreeBounds when subtreeDirty is set (SoultreePhysicsBaseObject slot 2 derives the
     // box inertia from the extents).
     void GetSubtreeBounds(Vec3* center, Vec3* extents);

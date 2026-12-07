@@ -16,7 +16,7 @@ int g_ActiveGameObjectIterators;
 // Methods from gameobj.cpp, in retail address order. Child walks visit
 // firstChild then each sibling's nextSibling; pendingRelease skips a child.
 
-// a fresh object is unlinked, gets an empty name string, and
+// A fresh object is unlinked, gets an empty name string, and
 // then appends its own class name to it.
 GameObject::GameObject(int flags) {
     field_0x24 = 0xFF;

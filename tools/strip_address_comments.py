@@ -186,18 +186,35 @@ def declaration(lines: list[str], index: int, code: str) -> str:
     return ' '.join(parts)
 
 
+# First words that are code, not English: C runtime calls, calling conventions,
+# `operator`, the vtable pointer and the type keywords that do not double as
+# English words. A comment that opens with one keeps it lowercase.
+CODE_WORDS = frozenset("""
+    qsort printf sprintf wvsprintf vsprintf fprintf memcpy memset memmove memcmp strcpy strncpy
+    strcat strcmp stricmp strncmp strlen malloc calloc realloc fopen fclose fread fwrite
+    fseek ftell atexit sqrt fabs atan2 rand srand operator thiscall cdecl stdcall
+    fastcall vptr vfptr void int char unsigned bool
+""".split())
+# Single letters and short names the comments use as variables (`out = v * m`).
+VARIABLE_WORDS = frozenset('x y z b i j n out v p q m'.split())
+
+
 def capitalise(text: str) -> str:
-    """Capitalise a sentence's first word unless it reads as code (`out = ...`, `x->y`)."""
-    match = re.match(r'([a-z][a-z]*)(.?)', text)
+    """Capitalise a sentence's first word unless it reads as code (`out = ...`, `x->y`, `qsort`)."""
+    match = re.match(r'([a-z][a-z0-9]*)(.?)', text)
     if not match:
         return text
     word, follow = match.groups()
     rest = text[len(word):].lstrip()
     hyphenated = follow == '-' and re.match(r'-[a-z]', text[len(word):])
-    if follow in ('_', '(', '[', '.', '-', '>') and not hyphenated or rest[:1] in ('=', '(', '['):
+    if follow in ('_', '(', '[', '.', '-', '>') and not hyphenated:
+        return text                                   # foo(, foo_bar, a->b, x.y, v[0]
+    if re.match(r'[A-Za-z0-9_]', follow or ' '):
+        return text                                   # camelCase or a longer identifier
+    if rest[:1] in ('=', '[') or word in CODE_WORDS or (word in VARIABLE_WORDS and not hyphenated):
         return text
-    if re.match(r'[A-Za-z0-9_]', follow or ' ') or word in ('x', 'y', 'z', 'a', 'b', 'i', 'j', 'n', 'out', 'v', 'p', 'q', 'm'):
-        return text
+    if word == 'a' and re.match(r'(and\b|or\b|[,*/+=-])', rest):
+        return text                                   # `a and b`, `a * b`
     return text[0].upper() + text[1:]
 
 

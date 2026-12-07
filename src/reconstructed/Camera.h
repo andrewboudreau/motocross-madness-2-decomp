@@ -57,7 +57,7 @@ public:
     // camera frame; the two directions are stored normalized.
     void SetFrame(const Vector3* position, const Vector3* forward, const Vector3* up,
                                const float* roll, const float* fov);
-    // sets (absolute) or offsets the viewport x/width, derives the
+    // Sets (absolute) or offsets the viewport x/width, derives the
     // height from +0x1b8, centres it vertically in +0x1c8 and resubmits it.
     int SetViewportWidth(int x, int width, int absolute);
     // Stores the viewport, clamped to +0x1c4/+0x1c8, and resubmits it.

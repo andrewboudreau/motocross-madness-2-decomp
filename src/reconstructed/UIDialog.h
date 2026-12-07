@@ -68,7 +68,7 @@ public:
     // section `name`, else the GUI's (the control loader resolves "SoundNorm",
     // "FXAnimIn" and "Anchor" references through it).
     Sound* FindSectionObject(const char* name);
-    // a UITimer `id` running every `time` ms; it tells `control`
+    // A UITimer `id` running every `time` ms; it tells `control`
     // (slot 60) or, when 0, sends the dialog a kDialogTimer event.
     void AddTimer(int id, int time, int control);
     void RemoveTimers(int id);                // removes the timers `id`
@@ -99,7 +99,7 @@ public:
                          UIControl* control);
     // Draws `control`'s text inside its margins.
     void DrawControlText(void* dc, UIControl* control, int transparent);
-    // a DC for drawing `control` inside `rect`, with its font and clip region.
+    // A DC for drawing `control` inside `rect`, with its font and clip region.
     int BeginControlDraw(void** dc, CameraRect* rect, int* more, UIControl* control);
     // Whether `position` is in a double-byte character of `text`.
     int IsInDoubleByteCharacter(const char* text, const char* position, int length);

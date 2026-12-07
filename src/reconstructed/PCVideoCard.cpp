@@ -230,7 +230,7 @@ int PCVideoCard::SetFullscreenCooperativeLevel() {
     return 1;
 }
 
-// a window of the client size `width` x `height` at (x, y),
+// A window of the client size `width` x `height` at (x, y),
 // kept inside the work area; hidden when the size is 0 x 0.
 int PCVideoCard::SetWindowedCooperativeLevel(int x, int y, int width, int height) {
     RECT rect;
@@ -367,7 +367,7 @@ failed:
     return 0;
 }
 
-// flips (full screen) or blits the render surface to the
+// Flips (full screen) or blits the render surface to the
 // primary, and records the frame time.
 int PCVideoCard::Present() {
     RECT rect;

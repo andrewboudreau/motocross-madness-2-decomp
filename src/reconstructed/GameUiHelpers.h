@@ -24,7 +24,7 @@ int IntersectLines(float p0x, float p0y, float d0x, float d0y,
                           float p1x, float p1y, float d1x, float d1y,
                           float* t, float* u);
 
-// a profile value as a float, `defaultValue` when the key is
+// A profile value as a float, `defaultValue` when the key is
 // missing ("NONE").
 float ReadIniFloat(const char* section, const char* key, double defaultValue,
                             const char* path);

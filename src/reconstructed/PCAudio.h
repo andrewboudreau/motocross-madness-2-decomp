@@ -257,7 +257,7 @@ public:
     unsigned char isPaused : 1;              // +0x1f5 bit 3
 };
 
-// loads (or finds) a sound by name; not a member.
+// Loads (or finds) a sound by name; not a member.
 Sound* LoadEntrySound(SoundGroup* group, const char* name, int flags, int controls, int duplicates,
                       int streamBytes);
 

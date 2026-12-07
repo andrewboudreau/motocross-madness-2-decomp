@@ -533,7 +533,7 @@ public:
     // Loads string resource `id` into buffer (size bytes), or
     // "Resource String Unavailable"; 1 when loaded.
     int LoadResourceString(int id, char* buffer, int size);
-    // opens (`open`) or closes the in-game menu `id`.
+    // Opens (`open`) or closes the in-game menu `id`.
     void SetMenuOpen(int open, int id, int sound);
 
     // The event objects, one per mode.raceSettings.eventType: KrustyBikeCamera

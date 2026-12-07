@@ -17,7 +17,7 @@ public:
     virtual int IsDeviceButtonDown(int control, int kind, int modifier, int device);
     virtual int ModifierHolds(int modifier);
 
-    // acquires (nonzero) or unacquires every device.
+    // Acquires (nonzero) or unacquires every device.
     void SetDevicesAcquired(int acquire);
     // Joystick enumeration callback.
     static int __stdcall EnumJoystickCallback(const DIDeviceInstance* instance,
