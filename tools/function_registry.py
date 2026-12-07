@@ -35,10 +35,12 @@ an R diagnosis and reason that are null:
                         size in bytes, where the census's alignment first differs ({"offset",
                         "retail", "built"}: the retail byte offset and the two instructions,
                         normalised), and the shape of the difference ({"kind", "insns", "diffs",
-                        "calls"}, tools/rank_near_misses.py's shape: identical, frame-only, reg-only,
-                        frame+reg or scheduling, the R shapes, or structural; the built and retail
-                        instruction counts; the differing instructions as is, with frame offsets,
-                        registers or both masked; whether the calls are retail's in retail's order)
+                        "calls", "misreads"}, tools/rank_near_misses.py's shape: identical,
+                        frame-only, reg-only, frame+reg or scheduling, the R shapes, or structural;
+                        the built and retail instruction counts; the differing instructions as is,
+                        with frame offsets, registers or both masked; whether the calls are retail's
+                        in retail's order; for a body whose blocks are retail's once masked, the
+                        operands that read other values than retail's, null otherwise)
 
 A row with "measured" is a nonexact linked body, and every hand field but extent belongs to such
 a row. A row without it records a quoted extent only, and may start at a VA no binding names (a
@@ -116,7 +118,7 @@ HAND_FIELDS = ROW_HAND + ('extent',)
 NONEXACT_FIELDS = ('diagnosis', 'reason', 'doc', 'note')       # only on a measured row
 MEASURED_FIELDS = ('symbol', 'object', 'score', 'size', 'first_divergence', 'shape')
 DIVERGENCE_FIELDS = ('offset', 'retail', 'built')
-SHAPE_FIELDS = ('kind', 'insns', 'diffs', 'calls')
+SHAPE_FIELDS = ('kind', 'insns', 'diffs', 'calls', 'misreads')
 DIAGNOSES = ('R', 'S')
 # The measured clause an R reason quotes, per shape kind: {n} differing instructions (as is, or with
 # registers and frame offsets masked for scheduling) of the {m} retail instructions.
@@ -180,14 +182,16 @@ def read(path: Path) -> dict:
 
 def load(root: Path = ROOT, path: Path | None = None, upgrade: bool = False) -> dict:
     """The validated registry (RegistryError naming the first problems otherwise). With `upgrade`
-    (--update), measured rows written before the census measured shapes get a null shape, which the
-    update then replaces."""
+    (--update), measured rows written before the census measured shapes, or before it counted
+    misreads, get a null shape, which the update then replaces."""
     path = path or root / REGISTRY
     data = read(path)
     if upgrade:
         for row in (data.get('functions') or {}).values():
             if isinstance(row, dict) and isinstance(row.get('measured'), dict):
-                row['measured'].setdefault('shape', None)
+                shape = row['measured'].setdefault('shape', None)
+                if isinstance(shape, dict) and set(shape) < set(SHAPE_FIELDS):
+                    row['measured']['shape'] = None
     problems = schema_problems(data)
     if problems:
         raise RegistryError(f'{path}: ' + '; '.join(problems[:3])
@@ -323,6 +327,12 @@ def shape_problems(shape) -> list[str]:
         out.append('measured shape diffs is four counts: as is, frame masked, registers masked, both')
     if not isinstance(shape['calls'], bool):
         out.append('measured shape calls is true or false')
+    misreads = shape['misreads']
+    if misreads is not None and not counts([misreads], 1):
+        out.append('measured shape misreads is a count, or null where the blocks differ')
+    elif shape['kind'] in R_KINDS and misreads != 0:
+        out.append(f'measured shape kind {shape["kind"]} with misreads {short(misreads)}: an R shape reads the '
+                   'values retail reads (misreads 0); rerun tools/linked_accuracy.py --strict and --update')
     return out
 
 
@@ -555,6 +565,9 @@ def diagnosis_problems(key: str, row: dict) -> list[str]:
     if clause is None:
         if not shape['calls']:
             why = 'the calls are not retail\'s in retail\'s order'
+        elif shape['misreads']:
+            why = (f'each block holds retail\'s instructions once masked, but {shape["misreads"]} operands read other '
+                   'values than retail\'s: registers or frame slots exchanged, not renamed')
         elif shape['diffs'][3] == 0 and shape['insns'][0] == shape['insns'][1]:
             why = 'the same instructions once masked, but jumps enter other blocks'
         else:

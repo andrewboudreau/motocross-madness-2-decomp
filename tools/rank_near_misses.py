@@ -40,8 +40,10 @@ names are masked; this is a proxy for a renaming, not a proof of one.
 every nonexact body (tools/linked_accuracy.py, the registry's measured
 `shape`): trailing filler left out, the call targets checked, and a further
 kind, scheduling, for a body whose basic blocks hold retail's instructions in
-another order, the x87 ones in retail's order. Its kinds but structural are
-the R diagnosis (tools/function_registry.py).
+another order, the x87 ones in retail's order. misreads() then follows the
+values through registers and frame slots, so that two operands exchanged, which
+the masks equate, are structural too. Its kinds but structural are the R
+diagnosis (tools/function_registry.py).
 
 A row's TU is its registry unit and its score the strict census score. Its
 lane is the registry's lane of that unit (`lanes`, render, shell, rider or
@@ -208,6 +210,14 @@ def jump_target(x) -> int | None:
     return int(x.op_str, 16) if JUMP.match(x.mnemonic) and HEX.match(x.op_str) else None
 
 
+def block_starts(insns, tables: dict[int, list[int]] | None = None) -> list[int]:
+    """The indices where basic blocks start: the entry, every jump target (case labels from
+    `tables` included) and every instruction after a jump or return."""
+    targets = {jump_target(x) for x in insns}.union(*(tables or {}).values())
+    return [k for k, x in enumerate(insns)
+            if k == 0 or x.address in targets or BLOCK_END.match(insns[k - 1].mnemonic)]
+
+
 def blocks(insns, tables: dict[int, list[int]] | None = None) -> list[tuple] | None:
     """The basic blocks of a body in layout order, registers and frame displacements masked: per
     block, whether a jump of the body enters it, its instructions sorted, its x87 instructions in
@@ -222,8 +232,7 @@ def blocks(insns, tables: dict[int, list[int]] | None = None) -> list[tuple] | N
         return None
     texts = norm(insns, mask_frame=True, mask_reg=True)
     targets = {jump_target(x) for x in insns}.union(*tables.values())
-    starts = [k for k, x in enumerate(insns)
-              if k == 0 or x.address in targets or BLOCK_END.match(insns[k - 1].mnemonic)]
+    starts = block_starts(insns, tables)
     number = {insns[k].address: n for n, k in enumerate(starts)}
     out = []
     for k, end in zip(starts, starts[1:] + [len(insns)]):
@@ -242,28 +251,574 @@ def blocks(insns, tables: dict[int, list[int]] | None = None) -> list[tuple] | N
     return out
 
 
+# What an instruction reads, for misreads(): the masks equate any two registers and any two frame
+# slots, so `fld [esp + 0x20]; fmul [esp + 0x34]` and `fld [esp + 0x34]; fmul [esp + 0x20]` mask
+# alike. A renaming keeps every operand reading the value its counterpart reads; an exchange does not.
+REG_FAMILY = {r: r for r in ('eax', 'ecx', 'edx', 'ebx', 'esp', 'ebp', 'esi', 'edi')}
+REG_FAMILY.update(al='eax', ah='eax', ax='eax', cl='ecx', ch='ecx', cx='ecx', dl='edx', dh='edx', dx='edx',
+                  bl='ebx', bh='ebx', bx='ebx', sp='esp', bp='ebp', si='esi', di='edi')
+SAVED = frozenset(('ebx', 'esi', 'edi', 'ebp'))        # callee-saved: their entry values are only kept
+MEMORY = re.compile(r'^(?:(\w+) ptr )?(?:[a-z]s:)?\[([^\]]*)\]$')
+WRITES = frozenset(('mov', 'movzx', 'movsx', 'lea', 'pop', 'fst', 'fstp', 'fist', 'fistp', 'fbstp',
+                    'fnstsw', 'fstsw', 'fnstcw', 'fstcw'))            # write their first operand only
+UPDATES = frozenset(('add', 'adc', 'sub', 'sbb', 'and', 'or', 'xor', 'shl', 'sal', 'shr', 'sar', 'rol',
+                     'ror', 'rcl', 'rcr', 'inc', 'dec', 'neg', 'not', 'imul', 'bswap', 'shld', 'shrd'))
+COMMUTATIVE = frozenset(('add', 'adc', 'and', 'or', 'xor', 'imul', 'test'))
+QUIET = frozenset(('nop', 'int3', 'cld', 'std', 'wait', 'fwait', 'ret', 'iret'))
+STRING = re.compile(r'(?:^|\s)(movs|stos|lods|scas|cmps)[bwd]?$')
+
+
+def _operand(text: str):
+    """('reg', family, name), ('mem', width, [(register family, scale)], displacement), ('imm',
+    value) for an immediate or a direct target, or None for an x87 register."""
+    text = text.strip()
+    if text in REG_FAMILY:
+        return ('reg', REG_FAMILY[text], text)
+    if re.fullmatch(r'-?(?:0x[0-9a-f]+|\d+)', text):
+        return ('imm', int(text, 0))
+    m = MEMORY.match(text)
+    if not m:
+        return None
+    terms, disp, sign = [], 0, 1
+    for n, part in enumerate(re.split(r'\s*([+-])\s*', m.group(2).strip())):
+        if n % 2:
+            sign = 1 if part == '+' else -1
+        elif '*' in part:
+            reg, scale = part.split('*')
+            terms.append((REG_FAMILY.get(reg, reg), int(scale)))
+        elif part in REG_FAMILY:
+            terms.append((REG_FAMILY[part], 1))
+        elif part:
+            disp += sign * int(part, 0)
+    return ('mem', m.group(1) or 'dword', terms, disp)
+
+
+def _dword(op) -> bool:
+    """A whole 32-bit register or a dword in memory: what a copy moves whole."""
+    return op is not None and (op[0] == 'reg' and op[1] == op[2] or op[0] == 'mem' and op[1] == 'dword')
+
+
+def _stack_bytes(x) -> int:
+    if x.mnemonic == 'push':
+        return 4
+    if x.mnemonic == 'pop':
+        return -4
+    if x.mnemonic in ('sub', 'add') and re.fullmatch(r'esp, (0x[0-9a-f]+|\d+)', x.op_str):
+        n = int(x.op_str[5:], 0)
+        return n if x.mnemonic == 'sub' else -n
+    return 0
+
+
+def _depths(insns, tables: dict) -> list[int]:
+    """The bytes pushed since entry before each instruction, through the blocks' jumps. A call
+    counts as balanced: a callee that pops its arguments leaves the count high by them, alike on
+    both sides of a body that calls what retail calls."""
+    starts = block_starts(insns, tables)
+    spans = list(zip(starts, starts[1:] + [len(insns)]))
+    number = {insns[k].address: n for n, (k, _) in enumerate(spans)}
+    entry, ends = {0: 0}, {}
+    out = [0] * len(insns)
+    todo = [0] if insns else []
+    while todo or len(entry) < len(spans):
+        if not todo:        # a block no jump of the body reaches: the depth the block before it left
+            n = next(n for n in range(len(spans)) if n not in entry)
+            entry[n] = ends.get(n - 1, 0)
+            todo.append(n)
+        n = todo.pop()
+        k, end = spans[n]
+        d = entry[n]
+        for i in range(k, end):
+            out[i] = d
+            d += _stack_bytes(insns[i])
+        ends[n] = d
+        last = insns[end - 1]
+        after = [number[t] for t in [jump_target(last)] + list(tables.get(last.address, ())) if t in number]
+        if last.mnemonic not in ('jmp', 'ret', 'iret') and n + 1 < len(spans):
+            after.append(n + 1)
+        for s in after:
+            if s not in entry:
+                entry[s] = d
+                todo.append(s)
+    return out
+
+
+class _Flow:
+    """What the registers and frame slots of a body hold at one point: a value set per location
+    (('i', k) what instruction k computed, ('e', register) a register's entry value, ('a', slot)
+    an argument slot's), None where it is not known, the frame slot whose address a register
+    holds, and the constant a register holds. Copies (mov, push, pop, xchg) move values; any other
+    write makes one."""
+
+    def __init__(self, regs=None, slots=None, clobbered=False, held=None, consts=None):
+        self.regs = dict(regs or {})
+        self.slots = dict(slots or {})
+        self.clobbered = clobbered      # a call or an indexed store may have written any slot
+        self.held = dict(held or {})
+        self.consts = dict(consts or {})
+
+    def copy(self) -> '_Flow':
+        return _Flow(self.regs, self.slots, self.clobbered, self.held, self.consts)
+
+    def reg(self, r):
+        if r == 'esp':
+            return None
+        if r in self.regs:
+            return self.regs[r]
+        return None if r in SAVED else frozenset({('e', r)})
+
+    def slot(self, s):
+        if s in self.slots:
+            return self.slots[s]
+        if self.clobbered or s[1] <= 0:
+            return None
+        return frozenset({('a', s)})
+
+    def join(self, other: '_Flow') -> '_Flow':
+        def union(a, b):
+            return None if a is None or b is None else a | b
+        out = _Flow(clobbered=self.clobbered or other.clobbered)
+        for r in set(self.regs) | set(other.regs):
+            out.regs[r] = union(self.reg(r), other.reg(r))
+        for s in set(self.slots) | set(other.slots):
+            out.slots[s] = union(self.slot(s), other.slot(s))
+        out.held = {r: s for r, s in self.held.items() if other.held.get(r) == s}
+        out.consts = {r: c for r, c in self.consts.items() if other.consts.get(r) == c}
+        return out
+
+    def same(self, other: '_Flow') -> bool:
+        return (self.regs, self.slots, self.clobbered, self.held, self.consts) == \
+            (other.regs, other.slots, other.clobbered, other.held, other.consts)
+
+
+NEW = 'new'     # what read() returns for an operand a copy cannot move: an immediate, outside memory
+
+
+def _step(flow: _Flow, m: str, ops: list, k: int, depth: int, frame: bool) -> list:
+    """Apply instruction k (mnemonic `m`, operands `ops`, `depth` bytes pushed before it) to
+    `flow`; return what its operands read, as groups (tag, values): R a register, A the unscaled
+    address registers of a memory operand (in any order), X its scaled index registers, M the
+    frame slots it reads, C the two registers of a commutative operation (in any order)."""
+    groups: list = []
+    made = frozenset({('i', k)})
+
+    def cells(op):
+        """The frame slots a memory operand covers; None outside the known frame."""
+        _, width, terms, disp = op
+        if len(terms) != 1 or terms[0][1] != 1:
+            return None
+        r = terms[0][0]
+        if r == 'esp':
+            base, start = 's', disp - depth
+        elif r == 'ebp' and frame:
+            base, start = 'b', disp
+        elif r in flow.held:
+            base, start = flow.held[r][0], flow.held[r][1] + disp
+        else:
+            return None
+        start -= start % 4
+        return [(base, start + 4 * n) for n in range({'qword': 2, 'tbyte': 3}.get(width, 1))]
+
+    def address(op):
+        terms = op[2]
+        groups.append(('A', [flow.reg(r) for r, s in terms
+                             if s == 1 and r != 'esp' and not (r == 'ebp' and frame)]))
+        if any(s != 1 for _, s in terms):
+            groups.append(('X', [(s, flow.reg(r)) for r, s in terms if s != 1]))
+
+    def read(op):
+        """Record what an operand reads; return its value, or NEW for an immediate or memory
+        outside the frame."""
+        if op is None or op[0] == 'imm':
+            return NEW
+        if op[0] == 'reg':
+            groups.append(('R', [flow.reg(op[1])]))
+            return flow.reg(op[1])
+        address(op)
+        c = cells(op)
+        if c is None:
+            return NEW
+        values = [flow.slot(s) for s in c]
+        groups.append(('M', values))
+        return values[0] if len(values) == 1 else NEW
+
+    def put(op, value):
+        """Write a value set (None: unknown; NEW: what this instruction makes) to an operand."""
+        value = made if value is NEW else value
+        if op is None:
+            return
+        if op[0] == 'reg':
+            flow.regs[op[1]] = value
+            flow.held.pop(op[1], None)
+            flow.consts.pop(op[1], None)
+            return
+        c = cells(op)
+        if c is not None:
+            for s in c:
+                flow.slots[s] = value if len(c) == 1 else made
+        elif any(r == 'esp' or (r == 'ebp' and frame) or r in flow.held for r, _ in op[2]):
+            flow.slots.clear()              # an indexed store into the frame: any slot
+            flow.clobbered = True
+
+    def clobber():
+        flow.slots.clear()
+        flow.clobbered = True
+
+    first = ops[0] if ops else None
+    two_regs = len(ops) == 2 and all(o is not None and o[0] == 'reg' for o in ops)
+    string = STRING.search(m)
+    if m == 'imul' and len(ops) == 1 or m in ('mul', 'div', 'idiv'):
+        read(first)
+        groups.append(('R', [flow.reg('eax')]))
+        if m in ('div', 'idiv'):
+            groups.append(('R', [flow.reg('edx')]))
+        put(('reg', 'eax', 'eax'), NEW)
+        put(('reg', 'edx', 'edx'), NEW)
+    elif m == 'imul' and len(ops) == 3:
+        read(ops[1])
+        put(first, NEW)
+    elif m == 'lea':
+        address(ops[1])
+        terms, disp = ops[1][2], ops[1][3]
+        held = None
+        if len(terms) == 1 and terms[0][1] == 1:
+            r = terms[0][0]
+            if r == 'esp':
+                held = ('s', disp - depth)
+            elif r == 'ebp' and frame:
+                held = ('b', disp)
+            elif r in flow.held:
+                held = (flow.held[r][0], flow.held[r][1] + disp)
+        put(first, NEW)
+        if held is not None:
+            flow.held[first[1]] = held
+    elif m == 'mov' and len(ops) == 2 and first is not None and first[0] == 'reg' and ops[1] is not None \
+            and ops[1][0] == 'imm':
+        put(first, NEW)
+        if _dword(first):
+            flow.consts[first[1]] = ops[1][1]
+    elif m == 'mov' and len(ops) == 2 and _dword(first) and _dword(ops[1]):
+        held = flow.held.get(ops[1][1]) if ops[1][0] == 'reg' else None
+        const = flow.consts.get(ops[1][1]) if ops[1][0] == 'reg' else None
+        local = all(op[0] == 'reg' or cells(op) is not None for op in ops)
+        value = read(ops[1])                # a copy: the value moves
+        if first[0] == 'mem':
+            address(first)
+        if local:                           # between registers and frame slots: compared where it is used
+            groups[:] = [g for g in groups if g[0] not in ('R', 'M')]
+        put(first, value)
+        if held is not None and first[0] == 'reg':
+            flow.held[first[1]] = held
+        if const is not None and first[0] == 'reg':
+            flow.consts[first[1]] = const
+    elif m == 'push':
+        value = read(first) if _dword(first) else NEW
+        if first is not None and not _dword(first):
+            read(first)
+        flow.slots[('s', -depth - 4)] = made if value is NEW else value
+    elif m == 'pop':
+        value = flow.slot(('s', -depth))    # a copy, as a register-to-register mov
+        if first is not None and first[0] == 'mem':
+            address(first)
+        put(first, value)
+    elif m in WRITES or m.startswith('set'):
+        for op in ops[1:]:
+            read(op)
+        if first is not None and first[0] == 'mem':
+            address(first)
+        put(first, NEW)
+    elif m in UPDATES:
+        if two_regs and first == ops[1] and m in ('xor', 'sub', 'sbb'):
+            put(first, NEW)                 # a zero (sbb: a flag) whatever it held
+            if m != 'sbb':
+                flow.consts[first[1]] = 0
+        else:
+            if m in COMMUTATIVE and two_regs:
+                groups.append(('C', [flow.reg(first[1]), flow.reg(ops[1][1])]))
+            else:
+                for op in ops:
+                    read(op)
+            put(first, NEW)
+    elif m in ('cmp', 'test', 'bt'):
+        if m == 'test' and two_regs:
+            groups.append(('C', [flow.reg(first[1]), flow.reg(ops[1][1])]))
+        else:
+            for op in ops:
+                read(op)
+    elif m == 'call':
+        for op in ops:
+            read(op)
+        for r in ('eax', 'ecx', 'edx'):
+            put(('reg', r, r), NEW)
+        clobber()
+    elif m == 'xchg' and two_regs:
+        a, b = first[1], ops[1][1]
+        va, vb, ha, hb = flow.reg(a), flow.reg(b), flow.held.pop(a, None), flow.held.pop(b, None)
+        flow.regs[a], flow.regs[b] = vb, va
+        if hb is not None:
+            flow.held[a] = hb
+        if ha is not None:
+            flow.held[b] = ha
+    elif m.startswith('j') or m.startswith('loop'):
+        for op in ops:
+            read(op)
+        if m.startswith('loop'):
+            groups.append(('R', [flow.reg('ecx')]))
+            put(('reg', 'ecx', 'ecx'), NEW)
+    elif m == 'leave':
+        put(('reg', 'ebp', 'ebp'), None)
+    elif m == 'cdq':
+        groups.append(('R', [flow.reg('eax')]))
+        put(('reg', 'edx', 'edx'), NEW)
+    elif m in ('cwde', 'cbw'):
+        groups.append(('R', [flow.reg('eax')]))
+        put(('reg', 'eax', 'eax'), NEW)
+    elif m == 'sahf':
+        groups.append(('R', [flow.reg('eax')]))
+    elif m == 'lahf':
+        put(('reg', 'eax', 'eax'), NEW)
+    elif string:
+        name = string.group(1)
+        rep = m.startswith('rep')
+        used = {'movs': ('esi', 'edi'), 'stos': ('eax', 'edi'), 'lods': ('esi',), 'scas': ('eax', 'edi'),
+                'cmps': ('esi', 'edi')}[name] + (('ecx',) if rep else ())
+        for r in used:
+            groups.append(('R', [flow.reg(r)]))
+        moved = {}
+        if name in ('movs', 'stos'):
+            # a dword copy or fill of a known count into the frame: the slots it writes, by element
+            dst, src = flow.held.get('edi'), flow.held.get('esi') if name == 'movs' else None
+            count = flow.consts.get('ecx') if rep else 1
+            if dst is not None and count is not None and m.endswith('d') and 0 <= count <= 1024:
+                start = dst[1] - dst[1] % 4
+                for t in range(count):
+                    cell = (dst[0], start + 4 * t)
+                    if name == 'stos':
+                        flow.slots[cell] = flow.reg('eax')
+                    elif src is not None:
+                        flow.slots[cell] = flow.slot((src[0], src[1] - src[1] % 4 + 4 * t))
+                    else:
+                        flow.slots[cell] = frozenset({('i', k, t)})
+                moved['edi'] = (dst[0], dst[1] + 4 * count)
+                if src is not None:
+                    moved['esi'] = (src[0], src[1] + 4 * count)
+            else:
+                clobber()
+        for r in [r for r in used if r != 'eax'] + (['eax'] if name == 'lods' else []):
+            put(('reg', r, r), NEW)
+        flow.held.update(moved)
+        if rep:
+            flow.consts['ecx'] = 0
+    elif m.startswith('f') or m in QUIET or m.startswith('ret'):
+        for op in ops:                      # x87 loads and arithmetic read their memory operand
+            if op is not None and op[0] == 'mem':
+                read(op)
+    else:                                   # not modelled: what it names is written, nothing compared
+        for op in ops:
+            if op is not None and op[0] == 'reg':
+                put(op, NEW)
+            elif op is not None and op[0] == 'mem':
+                clobber()
+    return groups
+
+
+FLAGLESS = frozenset(('mov', 'movzx', 'movsx', 'lea', 'push', 'pop', 'nop'))
+
+
+def _equal_edge(insns, parsed, k: int, end: int, number: dict):
+    """(the block taken when equal, (a, b)) for a block that ends in je or jne after `cmp a, b` of
+    two registers neither instruction between writes; None otherwise."""
+    last = insns[end - 1]
+    if last.mnemonic not in ('je', 'jne'):
+        return None
+    for i in range(end - 2, k - 1, -1):
+        m, ops = parsed[i]
+        if m == 'cmp' and len(ops) == 2 and all(o is not None and o[0] == 'reg' for o in ops):
+            a, b = ops[0][1], ops[1][1]
+            if any(parsed[j][1] and parsed[j][1][0] is not None and parsed[j][1][0][0] == 'reg'
+                   and parsed[j][1][0][1] in (a, b) and parsed[j][0] != 'push' for j in range(i + 1, end - 1)):
+                return None
+            target = number.get(jump_target(last)) if last.mnemonic == 'je' else number.get(insns[end].address) \
+                if end < len(insns) else None
+            return None if target is None else (target, (a, b))
+        if m not in FLAGLESS and not m.startswith('f'):
+            return None
+    return None
+
+
+def _reads(insns, tables: dict) -> list[list[tuple]]:
+    """Per instruction, what its operands read (_step()'s groups), the values flowing to it along
+    the body's jumps from every instruction that may reach it."""
+    depth = _depths(insns, tables)
+    frame = any(x.mnemonic == 'mov' and x.op_str == 'ebp, esp' for x in insns[:8])
+    parsed = [(x.mnemonic, [_operand(t) for t in x.op_str.split(', ')] if x.op_str else []) for x in insns]
+    starts = block_starts(insns, tables)
+    spans = list(zip(starts, starts[1:] + [len(insns)]))
+    number = {insns[k].address: n for n, (k, _) in enumerate(spans)}
+    after, equal = [], []
+    for n, (k, end) in enumerate(spans):
+        last = insns[end - 1]
+        nxt = [number[t] for t in [jump_target(last)] + list(tables.get(last.address, ())) if t in number]
+        if last.mnemonic not in ('jmp', 'ret', 'iret') and n + 1 < len(spans):
+            nxt.append(n + 1)
+        after.append(nxt)
+        equal.append(_equal_edge(insns, parsed, k, end, number))
+    entry = {0: _Flow()} if spans else {}
+    changed = True
+    while changed:
+        changed = False
+        for n, (k, end) in enumerate(spans):
+            if n not in entry:
+                continue
+            flow = entry[n].copy()
+            for i in range(k, end):
+                _step(flow, *parsed[i], i, depth[i], frame)
+            for s in after[n]:
+                out = flow
+                if equal[n] is not None and equal[n][0] == s:
+                    out = flow.copy()           # `cmp a, b` then the jump taken when equal: a is b
+                    a, b = equal[n][1]
+                    va, vb = flow.reg(a), flow.reg(b)
+                    out.regs[a] = out.regs[b] = None if va is None or vb is None else va | vb
+                joined = out if s not in entry else entry[s].join(out)
+                if s not in entry or not joined.same(entry[s]):
+                    entry[s] = joined.copy()
+                    changed = True
+    unknown = {r: None for r in ('eax', 'ecx', 'edx', 'ebx', 'esi', 'edi', 'ebp')}
+    out: list = [[] for _ in insns]
+    for n, (k, end) in enumerate(spans):
+        flow = entry[n].copy() if n in entry else _Flow(unknown, clobbered=True)   # no jump reaches it
+        for i in range(k, end):
+            out[i] = _step(flow, *parsed[i], i, depth[i], frame)
+    return out
+
+
+def _canon(value):
+    return None if value is None else tuple(sorted(value))
+
+
+def _mapped(value, pair):
+    """A built value set in retail's instructions; None when one of them has no counterpart."""
+    if value is None:
+        return None
+    out = set()
+    for v in value:
+        if v[0] == 'i':
+            if pair[v[1]] is None:
+                return None
+            v = ('i', pair[v[1]]) + tuple(v[2:])
+        out.add(v)
+    return frozenset(out)
+
+
+def _differing(ours: list, theirs: list, pair: list) -> int:
+    """The operand groups of a built instruction that read other values than its retail
+    counterpart's, the built values taken to retail's through `pair`. The frame slots of a memory
+    operand count only where both sides know them; an unknown value matches any."""
+    if sum(t == 'M' for t, _ in ours) != sum(t == 'M' for t, _ in theirs):
+        ours, theirs = [g for g in ours if g[0] != 'M'], [g for g in theirs if g[0] != 'M']
+    if [t for t, _ in ours] != [t for t, _ in theirs]:
+        return 1
+    n = 0
+    for (tag, a), (_, b) in zip(ours, theirs):
+        if tag == 'X':
+            a = [(s, _canon(_mapped(v, pair))) for s, v in a]
+            b = [(s, _canon(v)) for s, v in b]
+            if any(v is None for _, v in a + b):
+                continue
+        else:
+            a = [_canon(_mapped(v, pair)) for v in a]
+            b = [_canon(v) for v in b]
+            if None in a or None in b:
+                continue
+            if tag in ('A', 'C'):
+                a, b = sorted(a), sorted(b)
+        n += a != b
+    return n
+
+
+ESP_OPERAND = re.compile(r'\besp(?: ([+-]) (0x[0-9a-f]+|\d+))?(?=\])')
+
+
+def _located(insns, tables: dict) -> list[str]:
+    """Each instruction with its registers masked and its esp operands as frame slots: the
+    displacement less the bytes pushed before it."""
+    depth = _depths(insns, tables)
+    out = []
+    for text, d in zip(norm(insns, mask_reg=True), depth):
+        def slot(m):
+            disp = 0 if m.group(1) is None else int(m.group(2), 0) * (1 if m.group(1) == '+' else -1)
+            return f'esp@{disp - d}'
+        out.append(ESP_OPERAND.sub(slot, text))
+    return out
+
+
+def _pairing(built, retail, tables: tuple[dict, dict], reads: tuple[list, list]) -> list:
+    """Built instruction -> its retail counterpart, block by block: the x87 instructions in order,
+    any other one of retail's same masked instructions in the block, the first whose operands read
+    the values the built one reads, among those the first with its frame slots too, else
+    the first of them."""
+    btext, rtext = norm(built, mask_frame=True, mask_reg=True), norm(retail, mask_frame=True, mask_reg=True)
+    bslot, rslot = _located(built, tables[0]), _located(retail, tables[1])
+    bstarts, rstarts = block_starts(built, tables[0]), block_starts(retail, tables[1])
+    pair: list = [None] * len(built)
+    for (bk, bend), (rk, rend) in zip(zip(bstarts, bstarts[1:] + [len(built)]),
+                                      zip(rstarts, rstarts[1:] + [len(retail)])):
+        x87 = [i for i in range(bk, bend) if built[i].mnemonic.startswith('f')]
+        for i, j in zip(x87, [j for j in range(rk, rend) if retail[j].mnemonic.startswith('f')]):
+            pair[i] = j
+        free = [j for j in range(rk, rend) if not retail[j].mnemonic.startswith('f')]
+        for i in range(bk, bend):
+            if built[i].mnemonic.startswith('f'):
+                continue
+            same = [j for j in free if rtext[j] == btext[i]]
+            if same:
+                agree = [j for j in same if not _differing(reads[0][i], reads[1][j], pair)] or same
+                j = next((j for j in agree if rslot[j] == bslot[i]), agree[0])
+                pair[i] = j
+                free.remove(j)
+    return pair
+
+
+def misreads(built, retail, tables: tuple[dict, dict] | None = None) -> int:
+    """The operands of a body that read another value than retail's counterparts read, for a body
+    whose blocks hold retail's instructions once registers and frame displacements are masked (in
+    retail's order or another): 0 when its registers and frame slots are retail's renamed, more
+    when two of them are exchanged. Values are followed through registers and frame slots from the
+    instruction that wrote them; a call ends what is known of the frame, as any store may write a
+    slot whose address escaped."""
+    tables = tables or ({}, {})
+    reads = (_reads(built, tables[0]), _reads(retail, tables[1]))
+    pair = _pairing(built, retail, tables, reads)
+    return sum(_differing(reads[0][i], reads[1][j], pair) for i, j in enumerate(pair) if j is not None)
+
+
 def shape(built, retail, same_calls: bool = True, tables: tuple[dict, dict] | None = None) -> dict:
     """The measurement behind an R diagnosis: compare()'s kind of a body against retail's, with
     trailing filler left out of both, `scheduling` for a body whose basic blocks (blocks(), with
     `tables`, the built and the retail case labels) hold the same instructions as retail's in
     another order, the x87 ones in retail's order, and end in the same jumps to the same blocks,
-    and `structural` for every other difference. `same_calls` says whether the body calls the same
-    functions in the same order (tools/linked_accuracy.py maps the targets); without it no body is
-    R-shaped.
+    and `structural` for every other difference. A body whose blocks are retail's is still
+    structural when misreads() finds operands reading other values than retail's: the masks equate
+    any two registers and any two frame slots, so they do not tell a renaming from an exchange.
+    `same_calls` says whether the body calls the same functions in the same order
+    (tools/linked_accuracy.py maps the targets); without it no body is R-shaped.
 
     {'kind', 'insns': [built, retail], 'diffs': [as is, frame masked, registers masked, both],
-     'calls': same_calls}"""
+     'calls': same_calls, 'misreads': misreads() for a body whose blocks are retail's, else None}"""
     built_tables, retail_tables = tables or ({}, {})
     b, r = trim_filler(built), trim_filler(retail)
     diffs = [diff_counts(norm(b, frame, reg), norm(r, frame, reg))[0]
              for frame, reg in ((False, False), (True, False), (False, True), (True, True))]
-    kind = 'structural'
+    kind, misread = 'structural', None
     # norm() masks jump targets, so even a body equal under every mask needs its blocks compared
     layout = blocks(b, built_tables) if same_calls and len(b) == len(r) else None
     if layout is not None and layout == blocks(r, retail_tables):
-        # compare()'s order, identical first; unequal under every mask: the same blocks reordered
-        kind = next((name for name, count in zip(R_KINDS, diffs) if count == 0), 'scheduling')
-    return {'kind': kind, 'insns': [len(b), len(r)], 'diffs': diffs, 'calls': bool(same_calls)}
+        misread = 0 if diffs[0] == 0 else misreads(b, r, (built_tables, retail_tables))
+        if not misread:
+            # compare()'s order, identical first; unequal under every mask: the same blocks reordered
+            kind = next((name for name, count in zip(R_KINDS, diffs) if count == 0), 'scheduling')
+    return {'kind': kind, 'insns': [len(b), len(r)], 'diffs': diffs, 'calls': bool(same_calls),
+            'misreads': misread}
 
 
 def candidates(root: Path) -> tuple[dict, dict]:

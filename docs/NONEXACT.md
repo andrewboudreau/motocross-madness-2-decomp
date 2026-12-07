@@ -15,7 +15,7 @@ Census: build-osw5wfj0 at 3a28a501, bodies of 32 bytes or more.
 
 161 nonexact functions in 64 units, 316,889 retail bytes, 92 with a search record.
 
-Diagnosed: R 54, S 0, not yet 107.
+Diagnosed: R 50, S 0, not yet 111.
 
 ## BackgroundImage.cpp
 
@@ -32,7 +32,7 @@ Diagnosed: R 54, S 0, not yet 107.
 | `0x00406ae0` | Bike::SelectRiderPose | 0.998 | 2396 | R | scheduling only: 2 of 590 instructions differ with registers and frame offsets masked, each basic block holding the same instructions in another order | [BIKE.md#selectriderpose](BIKE.md#selectriderpose) |
 | `0x00407440` | Bike::UpdateRiderPose | 0.858 | 485 |  | note: clamps are BikeMin(BikeMaxF(t,.25),.75) and BikeMaxF(BikeMin(a,32.2),-32.2), constants bound; left: retail's dead `cnt+=2` store (to the shared [esp+0x10] slot, tail-merged: the `idx > 2, idx != 10` arm also jumps into `add ecx, 2`), idx/next/step/cnt register roles swapped (declaration order of the four locals and `cnt += 2` placements in both arms are insensitive: VC6 drops the dead update), 0.0310559 read from the 0x550790 copy (binding gives 0x550ad0) | [BIKE.md#updateriderpose](BIKE.md#updateriderpose) |
 | `0x004079c0` | Bike::LoadBike | 0.955 | 6745 |  | note: wheel kind via an early-return lookup (esi), three named squares in the shock-arm distance, AddWheel as two merged calls, the wheel mass factor as a repeated subexpression; left: spill homes of the loop values, store scheduling of the local string tables and Vec3 constants, x87 stack homes of the rider/wheel inertia squares (operand orders, a box-gains helper and reusing the length square are inert or worse; see PHYSICS_VALIDATION.md) | [BIKE.md#loadbike](BIKE.md#loadbike) |
-| `0x0040a520` | Bike::IntegrateSteerTorque | 0.810 | 2272 | R | scheduling only: 14 of 632 instructions differ with registers and frame offsets masked, each basic block holding the same instructions in another order | [BIKE.md#integratesteertorque](BIKE.md#integratesteertorque) |
+| `0x0040a520` | Bike::IntegrateSteerTorque | 0.810 | 2272 |  | note: the left-bar arms store `offset` and dot `base` as retail (a behaviour fix found by `tools/emu_cases/bike_steer_torque.py`; it cost 28 positions from 2112); axis references and zero-first `if (d >= 0)` arms, the steerTorque update (gain float locals, named delta) and the angle product match; left: the operator return temporary and base swap slots, cross products load the first-stored multiplicand (spin.x, push.x) first where retail loads it second (operand order inert), the airborne `test al, al` is scheduled earlier | [BIKE.md#integratesteertorque](BIKE.md#integratesteertorque) |
 
 ## BikeAI.cpp
 
@@ -180,7 +180,7 @@ Diagnosed: R 54, S 0, not yet 107.
 
 | VA | function | score | size | diagnosis | reason | search record |
 |---|---|---:|---:|---|---|---|
-| `0x0047bd10` | GraphicsTest::DrawCircle | 0.949 | 917 | R | scheduling only: 4 of 273 instructions differ with registers and frame offsets masked, each basic block holding the same instructions in another order |  |
+| `0x0047bd10` | GraphicsTest::DrawCircle | 0.949 | 917 |  | note: DrawCircle: x87 operand order of the second inline cross product (retail loads the axis copy first) and the x centre sum; the basis written through `basis(row, column)` gives the transform's matrix-first order (docs/GRAPHICSTEST.md) |  |
 
 ## Grid1.cpp
 
@@ -404,7 +404,7 @@ Diagnosed: R 54, S 0, not yet 107.
 | VA | function | score | size | diagnosis | reason | search record |
 |---|---|---:|---:|---|---|---|
 | `0x004fb8c0` | SoultreeObject::SetMatrixIn | 0.990 | 1096 | R | scheduling only: 4 of 293 instructions differ with registers and frame offsets masked, each basic block holding the same instructions in another order | [SOULTREE.md#setmatrixin](SOULTREE.md#setmatrixin) |
-| `0x004fd340` | SoultreeObject::Scale | 0.937 | 630 | R | frame slots only: 14 of 175 instructions differ, none once frame offsets are masked | [SOULTREE.md#scale](SOULTREE.md#scale) |
+| `0x004fd340` | SoultreeObject::Scale | 0.937 | 630 |  | note: rows _11.._13 written k = 1,3,2,4 and _14 k = 3,1,2,4; the s13 product of _11.._14 loads its operands the other way (retail m3j first) and two _44 products differ (src/krusty2/soultree.cpp) | [SOULTREE.md#scale](SOULTREE.md#scale) |
 
 ## SoulTreePhysics.cpp
 
@@ -427,7 +427,7 @@ Diagnosed: R 54, S 0, not yet 107.
 | VA | function | score | size | diagnosis | reason | search record |
 |---|---|---:|---:|---|---|---|
 | `0x00508bc0` | TerrainShadow::IsShadowVisible | 0.979 | 3087 |  | note: slot 27 footprint: frame and slots match (lensScale read once into a local; TerrainShadowCross parenthesises the x term's second and both y products); 18 differing instructions: mode 1 right/up copy scheduling, push order around ProjectVertices; the inline budget needs the per-mode accumulate/finish text repeated (macros); [TERRAINSHADOW.md](TERRAINSHADOW.md#isshadowvisible) | [TERRAINSHADOW.md#isshadowvisible](TERRAINSHADOW.md#isshadowvisible) |
-| `0x00509aa0` | TerrainShadow::BuildShadowVertices | 0.990 | 1788 | R | registers and frame slots only: 7 of 518 instructions differ, none once both are masked | [TERRAINSHADOW.md#buildshadowvertices](TERRAINSHADOW.md#buildshadowvertices) |
+| `0x00509aa0` | TerrainShadow::BuildShadowVertices | 0.990 | 1788 |  | note: 3 instructions: the trivially-rejected test pairs outcodes[c1] & outcodes[c2] and tests c0 in retail, c0 & c1 then c2 in the build (no source order moves it); the shape and the forms tried are in [TERRAINSHADOW.md](TERRAINSHADOW.md#buildshadowvertices) and FAR_MISS_TRIAGE row 88 | [TERRAINSHADOW.md#buildshadowvertices](TERRAINSHADOW.md#buildshadowvertices) |
 
 ## TextService.cpp
 

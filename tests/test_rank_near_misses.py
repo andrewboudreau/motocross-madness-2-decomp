@@ -14,8 +14,9 @@ from tools.rank_near_misses import (add_registry_option, blocks, compare, diff_c
 def insns(*lines):
     out = []
     for k, line in enumerate(lines):
-        mnemonic, _, op = line.partition(' ')
-        out.append(Insn(0x401000 + 4 * k, mnemonic, op, 4))
+        prefix = 'rep ' if line.startswith('rep ') else ''      # capstone's mnemonic keeps the prefix
+        mnemonic, _, op = line[len(prefix):].partition(' ')
+        out.append(Insn(0x401000 + 4 * k, prefix + mnemonic, op, 4))
     return out
 
 
@@ -44,7 +45,8 @@ class RankNearMissesTests(unittest.TestCase):
     def test_rows_come_from_the_registry(self):
         measured = {'symbol': '?AddArchive@ResourceManager@@QAEPAVFileStream@@PBDH@Z', 'object': 'ResourceManager.obj',
                     'score': 0.761, 'size': 802, 'first_divergence': None,
-                    'shape': {'kind': 'structural', 'insns': [190, 193], 'diffs': [60, 50, 40, 30], 'calls': True}}
+                    'shape': {'kind': 'structural', 'insns': [190, 193], 'diffs': [60, 50, 40, 30], 'calls': True,
+                              'misreads': None}}
         functions = {
             '0x004e9030': {'unit': 'src/krusty2/ResourceManager.cpp', 'measured': measured},
             '0x00401000': {'unit': 'src/krusty2/Other.cpp', 'measured': dict(measured, symbol='?F@@YAXXZ')},
@@ -140,22 +142,24 @@ class ShapeTests(unittest.TestCase):
         retail = insns('push esi', 'mov esi, dword ptr [esp + 8]', 'mov eax, dword ptr [esi + 4]', 'pop esi', 'ret')
         renamed = insns('push edi', 'mov edi, dword ptr [esp + 8]', 'mov eax, dword ptr [edi + 4]', 'pop edi', 'ret')
         self.assertEqual(shape(renamed, retail),
-                         {'kind': 'reg-only', 'insns': [5, 5], 'diffs': [4, 4, 0, 0], 'calls': True})
-        moved = insns('push esi', 'mov esi, dword ptr [esp + 0xc]', 'mov eax, dword ptr [esi + 4]', 'pop esi', 'ret')
-        self.assertEqual(shape(moved, retail)['kind'], 'frame-only')
+                         {'kind': 'reg-only', 'insns': [5, 5], 'diffs': [4, 4, 0, 0], 'calls': True, 'misreads': 0})
         self.assertEqual(shape(retail, retail)['kind'], 'identical')
+        # an argument's slot is the caller's: reading another argument is not a frame slot renamed
+        other = insns('push esi', 'mov esi, dword ptr [esp + 0xc]', 'mov eax, dword ptr [esi + 4]', 'pop esi', 'ret')
+        self.assertEqual(shape(other, retail),
+                         {'kind': 'structural', 'insns': [5, 5], 'diffs': [1, 0, 1, 0], 'calls': True, 'misreads': 1})
 
     def test_trailing_filler_is_left_out(self):
         retail = insns('mov eax, ecx', 'ret')
         padded = insns('mov eax, ecx', 'ret', 'lea ecx, [ecx]', 'nop')
         self.assertEqual(shape(padded, retail), {'kind': 'identical', 'insns': [2, 2], 'diffs': [0, 0, 0, 0],
-                                                 'calls': True})
+                                                 'calls': True, 'misreads': 0})
 
     def test_scheduling_is_another_order_inside_each_block(self):
         retail = insns('mov eax, dword ptr [esp + 4]', 'xor ecx, ecx', 'add eax, ecx', 'ret')
         swapped = insns('xor ecx, ecx', 'mov eax, dword ptr [esp + 4]', 'add eax, ecx', 'ret')
         self.assertEqual(shape(swapped, retail),
-                         {'kind': 'scheduling', 'insns': [4, 4], 'diffs': [2, 2, 2, 2], 'calls': True})
+                         {'kind': 'scheduling', 'insns': [4, 4], 'diffs': [2, 2, 2, 2], 'calls': True, 'misreads': 0})
         # the same instructions, one moved below the branch into the next block: not scheduling
         retail = insns('mov edx, 1', 'test eax, eax', 'je 0x401010', 'inc ecx', 'mov eax, ecx', 'ret')
         sunk = insns('test eax, eax', 'je 0x401010', 'mov edx, 1', 'inc ecx', 'mov eax, ecx', 'ret')
@@ -176,7 +180,8 @@ class ShapeTests(unittest.TestCase):
         retail = insns('test eax, eax', 'je 0x40100c', 'jmp 0x401010', 'inc ecx', 'dec ecx', 'ret')
         traded = insns('test eax, eax', 'je 0x401010', 'jmp 0x40100c', 'inc ecx', 'dec ecx', 'ret')
         self.assertEqual(shape(traded, retail),
-                         {'kind': 'structural', 'insns': [6, 6], 'diffs': [0, 0, 0, 0], 'calls': True})
+                         {'kind': 'structural', 'insns': [6, 6], 'diffs': [0, 0, 0, 0], 'calls': True,
+                          'misreads': None})
 
     def test_other_calls_are_never_r(self):
         retail = insns('push ecx', 'call 0x401234', 'ret')
@@ -197,6 +202,69 @@ class ShapeTests(unittest.TestCase):
         # a table that sends a case elsewhere is a difference even when every instruction is equal
         other = {0x401008: [0x40100c, 0x40100c, 0x401014]}
         self.assertEqual(shape(retail, retail, tables=(other, self.TABLE))['kind'], 'structural')
+
+
+class MisreadsTests(unittest.TestCase):
+    """The masks equate any two registers and any two frame slots; misreads() follows each value
+    from the instruction that wrote it to the operands that read it, so that a renaming stays R
+    and an exchange does not."""
+
+    def test_registers_exchanged(self):
+        retail = insns('mov eax, dword ptr [esp + 4]', 'mov ecx, dword ptr [esp + 8]', 'sub eax, ecx', 'ret')
+        exchanged = insns('mov ecx, dword ptr [esp + 4]', 'mov eax, dword ptr [esp + 8]', 'sub eax, ecx', 'ret')
+        self.assertEqual(shape(exchanged, retail),
+                         {'kind': 'structural', 'insns': [4, 4], 'diffs': [2, 2, 0, 0], 'calls': True, 'misreads': 2})
+        # the same loads in another order compute the same a - b
+        reordered = insns('mov ecx, dword ptr [esp + 8]', 'mov eax, dword ptr [esp + 4]', 'sub eax, ecx', 'ret')
+        self.assertEqual(shape(reordered, retail),
+                         {'kind': 'frame+reg', 'insns': [4, 4], 'diffs': [2, 2, 2, 0], 'calls': True, 'misreads': 0})
+
+    def test_renamings(self):
+        # an add reads its two registers in either order
+        retail = insns('mov eax, dword ptr [esp + 4]', 'mov ecx, dword ptr [esp + 8]', 'add eax, ecx', 'ret')
+        added = insns('mov ecx, dword ptr [esp + 4]', 'mov eax, dword ptr [esp + 8]', 'add eax, ecx', 'ret')
+        self.assertEqual(shape(added, retail)['kind'], 'reg-only')
+        # a value pushed and popped moves, as a register copy does
+        retail = insns('mov eax, dword ptr [esp + 4]', 'push eax', 'pop ecx', 'mov edx, dword ptr [ecx]', 'ret')
+        popped = insns('mov eax, dword ptr [esp + 4]', 'push eax', 'pop edx', 'mov ecx, dword ptr [edx]', 'ret')
+        self.assertEqual(shape(popped, retail)['kind'], 'reg-only')
+
+    def test_frame_slots_renamed_or_exchanged(self):
+        head = ('sub esp, 0xc', 'mov eax, dword ptr [esp + 0x10]', 'mov ecx, dword ptr [esp + 0x14]')
+        tail = ('add esp, 0xc', 'ret')
+        retail = insns(*head, 'mov dword ptr [esp + 4], eax', 'mov dword ptr [esp + 8], ecx',
+                       'fld dword ptr [esp + 4]', 'fsub dword ptr [esp + 8]', *tail)
+        renamed = insns(*head, 'mov dword ptr [esp + 8], eax', 'mov dword ptr [esp + 4], ecx',
+                        'fld dword ptr [esp + 8]', 'fsub dword ptr [esp + 4]', *tail)
+        self.assertEqual(shape(renamed, retail),
+                         {'kind': 'frame-only', 'insns': [9, 9], 'diffs': [4, 0, 4, 0], 'calls': True, 'misreads': 0})
+        exchanged = insns(*head, 'mov dword ptr [esp + 4], eax', 'mov dword ptr [esp + 8], ecx',
+                          'fld dword ptr [esp + 8]', 'fsub dword ptr [esp + 4]', *tail)
+        self.assertEqual(shape(exchanged, retail)['kind'], 'structural')
+        # two arguments: a * b where retail computes b * a
+        retail = insns('fld dword ptr [esp + 4]', 'fmul dword ptr [esp + 8]', 'ret')
+        swapped = insns('fld dword ptr [esp + 8]', 'fmul dword ptr [esp + 4]', 'ret')
+        self.assertEqual(shape(swapped, retail),
+                         {'kind': 'structural', 'insns': [3, 3], 'diffs': [2, 0, 2, 0], 'calls': True, 'misreads': 2})
+
+    def test_string_stores_write_the_slots_they_cover(self):
+        # rep stosd zeroes two slots and rep movsd copies two more; the products read them crosswise
+        fill = ('sub esp, 0x14', 'xor eax, eax', 'mov ecx, 2', 'lea edi, [esp + 0xc]',
+                'rep stosd dword ptr es:[edi], eax', 'mov esi, dword ptr [esp + 0x18]', 'mov ecx, 2',
+                'lea edi, [esp + 4]', 'rep movsd dword ptr es:[edi], dword ptr [esi]')
+        tail = ('add esp, 0x14', 'ret')
+        retail = insns(*fill, 'fld dword ptr [esp + 4]', 'fmul dword ptr [esp + 0xc]', *tail)
+        crossed = insns(*fill, 'fld dword ptr [esp + 0xc]', 'fmul dword ptr [esp + 4]', *tail)
+        self.assertEqual(shape(crossed, retail)['misreads'], 2)
+
+    def test_registers_compared_equal_hold_one_value(self):
+        # past `cmp eax, ecx; jne`, pushing ecx is pushing eax; past `je` it is not
+        for jump, kind in (('jne', 'reg-only'), ('je', 'structural')):
+            retail = insns('mov eax, dword ptr [esp + 4]', 'mov ecx, dword ptr [esp + 8]', 'cmp eax, ecx',
+                           f'{jump} 0x401018', 'push ecx', 'pop edx', 'ret')
+            built = insns('mov eax, dword ptr [esp + 4]', 'mov ecx, dword ptr [esp + 8]', 'cmp eax, ecx',
+                          f'{jump} 0x401018', 'push eax', 'pop edx', 'ret')
+            self.assertEqual(shape(built, retail)['kind'], kind, jump)
 
 
 if __name__ == '__main__':

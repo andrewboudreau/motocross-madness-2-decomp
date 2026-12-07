@@ -313,17 +313,33 @@ it.
 `shape` is the census's masked comparison of the body with retail's
 (`shape()` in `tools/rank_near_misses.py`): its `kind`, the built and retail
 instruction counts (`insns`), the differing instructions of the aligned diff
-as is and with frame displacements, registers or both masked (`diffs`), and
-whether the body calls retail's functions in retail's order (`calls`).
+as is and with frame displacements, registers or both masked (`diffs`),
+whether the body calls retail's functions in retail's order (`calls`), and the
+operands that read other values than retail's (`misreads`, below).
 Trailing filler (`nop`, `int3`, the `lea ecx, [ecx]` before a cut jump table)
 is left out of both sides. The kind is `identical`, `frame-only`, `reg-only`
 or `frame+reg` when that mask leaves no difference; `scheduling` when each
 basic block holds retail's masked instructions in another order, its x87
 instructions in retail's order (the stack makes their order the data flow:
-`fld a; fld b; fsubp` is not `fld b; fld a; fsubp`); `structural` otherwise. Blocks split at every jump target, the case labels of a switch
-included (the census reads them from the jump tables), and every kind but
-`structural` needs the same calls and each jump entering the same block, which
-the masks alone miss because they mask jump targets.
+`fld a; fld b; fsubp` is not `fld b; fld a; fsubp`); `structural` otherwise.
+Blocks split at every jump target, the case labels of a switch included (the
+census reads them from the jump tables), and every kind but `structural`
+needs the same calls and each jump entering the same block, which the masks
+alone miss because they mask jump targets.
+
+The masks equate any two registers and any two frame slots, so they do not
+tell a renaming from an exchange: `fld [esp + 0x20]; fmul [esp + 0x34]` masks
+like `fld [esp + 0x34]; fmul [esp + 0x20]`. For a body whose blocks pass,
+`misreads()` follows each value from the instruction that wrote it to the
+operands that read it, through the copies that move it (`mov` between
+registers and frame slots, `push`, `pop`, `xchg`, and `rep movsd` or
+`rep stosd` of a known count into the frame), pairs each instruction with its
+retail counterpart and counts the operands that read other values than the
+counterpart's. Any count above zero makes the body `structural`; `misreads` is
+null where the blocks already differ. An argument's slot is the caller's, so
+reading another argument counts too. Where it cannot follow a value it lets
+the operands match: a call ends what is known of the frame, and a
+callee-saved register's entry value is unknown.
 
 Those five kinds are the R diagnosis, so no one types an R reason. `--fill-r`
 gives each row of an R shape whose diagnosis and reason are null the diagnosis

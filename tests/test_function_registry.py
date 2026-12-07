@@ -32,8 +32,10 @@ BINDINGS = {'?DoThing@Unit@@QAEXH@Z': '0x00401000', '?Other@Unit@@QAEHXZ': '0x00
             '?Exact@Unit@@QAEXXZ': '0x00401180'}
 
 
-STRUCTURAL = {'kind': 'structural', 'insns': [10, 11], 'diffs': [4, 3, 3, 2], 'calls': True}
-REG_ONLY = {'kind': 'reg-only', 'insns': [10, 10], 'diffs': [3, 3, 0, 0], 'calls': True}
+STRUCTURAL = {'kind': 'structural', 'insns': [10, 11], 'diffs': [4, 3, 3, 2], 'calls': True, 'misreads': None}
+REG_ONLY = {'kind': 'reg-only', 'insns': [10, 10], 'diffs': [3, 3, 0, 0], 'calls': True, 'misreads': 0}
+# retail's instructions once registers are masked, but two of them read each other's values
+EXCHANGED = {'kind': 'structural', 'insns': [10, 10], 'diffs': [3, 3, 0, 0], 'calls': True, 'misreads': 2}
 REG_CLAUSE = 'registers only: 3 of 10 instructions differ, none once registers are masked'
 
 
@@ -144,6 +146,9 @@ class SchemaTests(unittest.TestCase):
             (lambda d: d['functions'][f]['measured']['shape'].update(kind='renamed'), 'is not one of identical'),
             (lambda d: d['functions'][f]['measured']['shape'].update(diffs=[1, 0]), 'diffs is four counts'),
             (lambda d: d['functions'][f]['measured']['shape'].update(insns=[1, -1]), 'insns is [built, retail]'),
+            (lambda d: d['functions'][f]['measured']['shape'].update(misreads=-1), 'misreads is a count'),
+            (lambda d: d['functions'][f]['measured']['shape'].update(misreads=2), 'an R shape reads the values'),
+            (lambda d: d['functions'][f]['measured']['shape'].update(misreads=None), 'an R shape reads the'),
             (lambda d: d['functions']['0x00402000'].update(note='x'), 'belong to a nonexact (measured) row'),
             (lambda d: d['functions']['0x00402000']['extent'].update(end='0x00401000'), 'not above the row VA'),
             (lambda d: d['functions'].update({'0x00405000': {'unit': UNIT}}), 'records an extent'),
@@ -429,15 +434,28 @@ class DiagnosisTests(RegistryTestCase):
         self.assertEqual(self.errors(lambda f: f['0x00401000'].update(diagnosis=None, reason=None)), [])
         self.assertIn('0 row(s) diagnosed R', run(self.root, '--fill-r')[1])  # structural: stays undiagnosed
 
-    def test_update_measures_a_registry_written_before_shapes(self):
-        data = json.loads(self.checkout.text())
-        for row in data['functions'].values():
-            row.get('measured', {}).pop('shape', None)
-        (self.root / FR.REGISTRY).write_text(json.dumps(data), encoding='utf-8')
-        self.assertFalse(FR.check(self.root).ok)
-        code, out = run(self.root, '--update', self.report)
+    def test_an_exchange_the_masks_hide_is_named(self):
+        run(self.root, '--fill-r')
+        exchanged = [census_row(0x401000, '?DoThing@Unit@@QAEXH@Z', 0.9, 256, shape=EXCHANGED), FIRST_CENSUS[1]]
+        code, out = run(self.root, '--update', self.checkout.census(exchanged, 'la2'))
         self.assertEqual(code, 0, out)
-        self.assertEqual(self.checkout.registry()['functions']['0x00401000']['measured']['shape'], REG_ONLY)
+        self.assertIn('0x00401000: diagnosis R, but the census measures the body structural (each block holds '
+                      "retail's instructions once masked, but 2 operands read other values than retail's: "
+                      'registers or frame slots exchanged, not renamed)', out)
+        self.assertFalse(FR.check(self.root).ok)
+
+    def test_update_measures_a_registry_written_before_shapes(self):
+        text = self.checkout.text()
+        for older in ('shape', 'misreads'):        # before the census measured shapes; before it counted misreads
+            data = json.loads(text)
+            for row in data['functions'].values():
+                measured = row.get('measured', {})
+                (measured.get('shape') or {} if older == 'misreads' else measured).pop(older, None)
+            (self.root / FR.REGISTRY).write_text(json.dumps(data), encoding='utf-8')
+            self.assertFalse(FR.check(self.root).ok)
+            code, out = run(self.root, '--update', self.report)
+            self.assertEqual(code, 0, out)
+            self.assertEqual(self.checkout.registry()['functions']['0x00401000']['measured']['shape'], REG_ONLY)
 
 
 class PageTests(RegistryTestCase):
