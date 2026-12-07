@@ -12,6 +12,7 @@ import unittest
 
 from mcm2tool.coff import CoffObject
 from mcm2tool.pe import PEImage
+from mcm2tool.pin_registry import check_pin, key as pin_key
 from tools.match import compare
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -118,11 +119,12 @@ class CollisionBuilderConnectionsTests(unittest.TestCase):
             # GatherModelTriangles is BoundingBoxTreeBuild.cpp's one near miss.
             partial = objects[TREE]
             entry = partial.find_symbol('?GatherModelTriangles@@')
-            self.assertEqual((entry.function_size, entry.extent_source), (1627, 'coff_function_aux'))
+            self.assertEqual(entry.extent_source, 'coff_function_aux')
             result = compare(retail, partial, entry.name, 0x42c260, 1627,
                              (ROOT / TREE).with_suffix('.bindings.json'))
             self.assertFalse(result['strict_exact'])
-            self.assertEqual(result['strict_match']['matching_positions'], 1626)
+            check_pin(self, pin_key('score', TREE, 0x42c260),
+                      {'size': entry.function_size, 'strict': result['strict_match']['matching_positions']})
 
 
 if __name__ == '__main__':

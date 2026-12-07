@@ -11,6 +11,7 @@ import unittest
 
 from mcm2tool.coff import CoffObject
 from mcm2tool.pe import PEImage
+from mcm2tool.pin_registry import check_pin, key as pin_key
 from mcm2tool.toolchain import sha256_file
 from tools.match import compare
 from tools.run_calibration import CASES
@@ -96,14 +97,14 @@ class CameraWreckerMathConnections(unittest.TestCase):
             self.assertGreaterEqual(counts['wrecker'], 28)
 
             # The unit's remaining near miss. Preserve its partial comparison honestly.
-            for symbol, va, size, positions in (
-                ('?PushProbesOutOfBox@Wrecker@@', 0x5329e0, 1312, 1200),
+            for symbol, va, size in (
+                ('?PushProbesOutOfBox@Wrecker@@', 0x5329e0, 1312),
             ):
                 proof = compare(retail, objects['wrecker'], symbol, va, size,
                                 ROOT / 'src/krusty2/wrecker.bindings.json')
-                self.assertEqual(proof['candidate_size'], size)
                 self.assertFalse(proof['strict_exact'])
-                self.assertEqual(proof['strict_match']['matching_positions'], positions)
+                check_pin(self, pin_key('score', sources['wrecker'], va),
+                          {'size': proof['candidate_size'], 'strict': proof['strict_match']['matching_positions']})
 
 
 if __name__ == '__main__':

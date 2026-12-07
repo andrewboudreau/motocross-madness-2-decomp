@@ -13,7 +13,7 @@ import unittest
 
 from mcm2tool.coff import CoffObject
 from mcm2tool.pe import PEImage
-from mcm2tool.pin_registry import check_pin
+from mcm2tool.pin_registry import check_pin, key as pin_key
 from mcm2tool.toolchain import find_child_ci, find_vc6_bin, infer_vc98_root
 from tools.match import compare
 from tools.build_game import compile_source as build_compile_source
@@ -162,19 +162,20 @@ class RaceSoundRefillTests(unittest.TestCase):
             self.assertEqual(complete_object(canonical), complete_object(CoffObject(Path(built['object']))))
             self.assertEqual(signature(candidate, SYMBOL), signature(canonical, SYMBOL))
             entry = candidate.find_symbol(SYMBOL)
-            self.assertEqual((entry.function_size, entry.extent_source), (2038, 'coff_function_aux'))
+            self.assertEqual(entry.extent_source, 'coff_function_aux')
             self.assertEqual({s.name for s in candidate.symbols if s.storage_class == 2 and s.section_number > 0}, {SYMBOL})
             self.assertEqual({s.name for s in candidate.symbols if s.storage_class == 2 and s.section_number == 0},
                              {h[1] for h in HELPERS} | {'_rand'})
             report = compare(retail, candidate, SYMBOL, 0x4e4d10, 2032, ROOT/'src/krusty2/racesnd.bindings.json')
             self.assertFalse(report['strict_exact'])
-            self.assertEqual(report['strict_match']['matching_positions'], 806)
+            check_pin(self, pin_key('score', CANONICAL, 0x4e4d10),
+                      {'size': entry.function_size, 'strict': report['strict_match']['matching_positions']})
             rows = complete_object(canonical)
             check_pin(self, 'race_sound_refill:' + CANONICAL,
                       {'sections': len(rows), 'relocations': sum(len(row[3]) for row in rows),
                        'sha256': hashlib.sha256(json.dumps(rows).encode()).hexdigest()})
             cases = [c for c in CASES if c['source'] == CANONICAL]
-            self.assertEqual(len(cases), 26)
+            check_pin(self, 'case_count:tests/test_race_sound_refill.py', len(cases))
             for case in cases:
                 result = compare(retail, canonical, case['symbol'], int(case['target_va'], 0), case['target_size'], ROOT/case['bindings'])
                 self.assertTrue(result['strict_exact'], result)

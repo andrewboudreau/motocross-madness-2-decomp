@@ -10,7 +10,7 @@ import tempfile
 import unittest
 from mcm2tool.coff import CoffObject
 from mcm2tool.pe import PEImage
-from mcm2tool.pin_registry import check_pin
+from mcm2tool.pin_registry import check_pin, key as pin_key
 from mcm2tool.rtti import parse_rtti
 from mcm2tool.toolchain import find_child_ci,find_vc6_bin,infer_vc98_root
 from tools.match import compare
@@ -157,12 +157,14 @@ class EcoQuadTreeConnectionsTests(unittest.TestCase):
                         if source in SOURCES:
                             cases.append((source,target['candidate_symbol_contains'],int(target['target_va'],0),target['target_size'],manifest.parent/target['bindings']))
             cases=list(dict.fromkeys(cases))
-            self.assertEqual(len(cases),121)
+            check_pin(self,'case_count:tests/test_eco_quadtree_connections.py',len(cases))
             for source,symbol,va,size,bindings in cases:
                 self.assertTrue(compare(image,objects[source],symbol,va,size,bindings)['strict_exact'],(source,symbol))
             result=compare(image,objects[SOURCES[1]],INSERT,0x4dcac0,627,ROOT/'src/krusty2/Quadtree.bindings.json')
-            self.assertEqual((result['candidate_size'],result['strict_exact'],result['strict_match']['matching_positions']),(627,False,620))
-            self.assertEqual([m['offset']for m in result['strict_match']['mismatches']],[99,103,513,515,517,519,521])
+            self.assertFalse(result['strict_exact'])
+            check_pin(self,pin_key('score','src/krusty2/Quadtree.cpp',0x4dcac0),
+                      {'size':result['candidate_size'],'strict':result['strict_match']['matching_positions'],
+                       'mismatches':[m['offset']for m in result['strict_match']['mismatches']]})
             inventory=[]
             for source in SOURCES[:1]:
                 obj=objects[source]
@@ -174,7 +176,7 @@ class EcoQuadTreeConnectionsTests(unittest.TestCase):
                         syms=[s for s in obj.symbols if s.section_number==r.section_number and s.type==32 and s.value<=r.virtual_address]
                         s=max(syms,key=lambda s:s.value)
                         inventory.append([source,s.name,name,r.virtual_address-s.value,r.type])
-            self.assertEqual(sorted(inventory),sorted(pins['inventory']))
+            check_pin(self,'inventory:src/krusty2/EcoSystem.cpp',sorted(inventory))
             layout=output/'layout.cpp'
             layout.write_text('#include "'+(ROOT/'src/krusty2/Quadtree.h').as_posix()+'"\n#include <stddef.h>\n'+''.join(
                 f'typedef char A{i}[({condition})?1:-1];\n'for i,condition in enumerate([

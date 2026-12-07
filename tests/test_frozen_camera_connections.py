@@ -60,8 +60,6 @@ class FrozenCameraConnectionsTests(unittest.TestCase):
             rows, filenames = view(consumer, normalize_paths=(ROOT,))
             self.assertEqual([name for _, name in filenames], [SOURCE])
             check_pin(self, 'frozen_camera:' + SOURCE, pin(rows))
-            # VisibilityClipper::TestBox moved in from its sample: one section, 25 relocations.
-            self.assertEqual((len(rows), sum(len(row[3]) for row in rows)), (91, 421))
             indexed = {row[0]: row for row in rows}
             added = ('named', ((DTOR, 0),))
             destructor = indexed[added]
@@ -80,12 +78,11 @@ class FrozenCameraConnectionsTests(unittest.TestCase):
             del indexed[added]
             original = sorted(indexed.values(), key=lambda row: repr(row[0]))
             check_pin(self, 'frozen_camera:' + SOURCE + '#before_joined', pin(original))
-            self.assertEqual((len(original), sum(len(row[3]) for row in original)), (90, 420))
             bindings = ROOT/Path(SOURCE).with_suffix('.bindings.json')
             manifest = ROOT/'src/krusty2/targets.json'
             targets = json.loads(manifest.read_text())
             selected = [target for target in targets if (manifest.parent/target['source']).resolve() == ROOT/SOURCE]
-            self.assertEqual(len(selected), 42)
+            check_pin(self, 'case_count:tests/test_frozen_camera_connections.py#selected', len(selected))
             strict = 0
             for target in selected:
                 result = compare(image, consumer, target['candidate_symbol_contains'],
@@ -173,8 +170,8 @@ class FrozenCameraConnectionsTests(unittest.TestCase):
             0x52ef64: ('mov', 'eax, 0x68a968'),
         }.items():
             self.assertEqual(instructions[va], expected_ins)
-        self.assertEqual(strict, 45)
-        print('Frozen camera: 45 strict checks; 89 old sections/395 relocations; '
+        check_pin(self, 'case_count:tests/test_frozen_camera_connections.py', strict)
+        print(f'Frozen camera: {strict} strict checks; 89 old sections/395 relocations; '
               'one exact implicit destructor; actual CRT/storage/primary-layout proof')
 
 

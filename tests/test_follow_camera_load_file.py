@@ -12,7 +12,7 @@ import unittest
 from mcm2tool.coff_archive import get_archive_member
 from mcm2tool.coff import CoffObject
 from mcm2tool.pe import PEImage
-from mcm2tool.pin_registry import check_pin
+from mcm2tool.pin_registry import check_pin, key as pin_key
 from mcm2tool.rtti import parse_rtti
 from mcm2tool.toolchain import find_child_ci, find_vc6_bin, infer_vc98_root
 from tools.build_game import ROOT as TOOL_ROOT, compile_source as game_compile
@@ -163,7 +163,9 @@ class FollowCameraLoadFileTests(unittest.TestCase):
             check_pin(self,PIN+'#candidate',record(candidate));check_pin(self,PIN,record(aggregate))
             self.assertEqual(loader_signature(candidate),loader_signature(aggregate))
             report=compare(image,candidate,SYMBOL,0x4650e0,1014,BINDINGS)
-            self.assertEqual((report['candidate_size'],report['strict_match']['matching_positions'],report['strict_exact']),(980,429,False))
+            self.assertFalse(report['strict_exact'])
+            check_pin(self,pin_key('score','src/krusty2/FollowCam.cpp',0x4650e0),
+                      {'size':report['candidate_size'],'strict':report['strict_match']['matching_positions']})
             self.assertEqual({s.name for s in candidate.symbols if s.section_number>0 and s.storage_class==2 and s.type==32},{SYMBOL,'??_H@YGXPAXIHP6EX0@Z@Z'})
             self.assertEqual(signature(candidate,'??_H@YGXPAXIHP6EX0@Z@Z'),signature(aggregate,'??_H@YGXPAXIHP6EX0@Z@Z'))
             canonical={unit:compile_source(ROOT/f'src/krusty2/{unit}.cpp',unit)[1]
@@ -254,22 +256,23 @@ class FollowCameraLoadFileTests(unittest.TestCase):
                 (2,0,'forward.x'),(2,1,'forward.y'),(2,2,'forward.z'),(2,3,'0.0f'),
                 (3,0,'position.x'),(3,1,'position.y'),(3,2,'position.z'),(3,3,'1.0f')])
             control=text[:start]+oldstores+text[end:]
-            for name,source_text,size,positions,diagnostic in [
-                ('write_control',control,976,439,'GuardAllocation1 bytes4'),
-                ('math_control',control.replace('Vec3 side = CrossProductCall(upHint, direction);','Vec3 side = FollowCameraCross(upHint, direction);'),952,519,'fullbitsbd180a5c/bd180a57')]:
+            for name,source_text,diagnostic in [
+                ('write_control',control,'GuardAllocation1 bytes4'),
+                ('math_control',control.replace('Vec3 side = CrossProductCall(upHint, direction);','Vec3 side = FollowCameraCross(upHint, direction);'),'fullbitsbd180a5c/bd180a57')]:
                 source_text=source_text.replace('"../../src/','"'+(ROOT/'src').as_posix()+'/')
                 source=out/(name+'.cpp');source.write_text(source_text)
                 obj,o=compile_source(source,name)
                 proof=compare(image,o,SYMBOL,0x4650e0,1014,BINDINGS)
-                self.assertEqual((proof['candidate_size'],proof['strict_match']['matching_positions']),(size,positions))
+                check_pin(self,pin_key('score','src/krusty2/FollowCam.cpp',0x4650e0)+'#'+name,
+                          {'size':proof['candidate_size'],'strict':proof['strict_match']['matching_positions']})
                 if name=='math_control':
                     raw,_,rels=loader_signature(o)
                     check_pin(self,PIN+'#original_loader',hashlib.sha256(raw).hexdigest())
                 negative=execute(obj,source,name)
                 self.assertEqual(negative.returncode,3,negative.stdout+negative.stderr)
                 self.assertIn(diagnostic,negative.stdout)
-            self.assertEqual(strict,43)
-            print(f'CameraLoad: 41 strict game helper/caller checks, 2 CRT bodies also checked in each linked executable; complete object pins; '+run.stdout.strip())
+            check_pin(self,'case_count:tests/test_follow_camera_load_file.py',strict)
+            print(f'CameraLoad: {strict-2} strict game helper/caller checks, 2 CRT bodies also checked in each linked executable; complete object pins; '+run.stdout.strip())
 
 
 if __name__=='__main__':unittest.main()

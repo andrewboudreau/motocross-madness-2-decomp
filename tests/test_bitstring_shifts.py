@@ -10,6 +10,7 @@ import tempfile
 import unittest
 from mcm2tool.coff import CoffObject
 from mcm2tool.pe import PEImage
+from mcm2tool.pin_registry import check_pin, key as pin_key
 from mcm2tool.toolchain import find_child_ci, find_vc6_bin, infer_vc98_root
 from tools.match import compare
 from tools.run_calibration import CASES
@@ -24,8 +25,8 @@ BINDINGS = 'src/krusty2/GR_BitString.bindings.json'
 FIXTURE = 'tests/fixtures/bitstring_shifts_compare.cpp'
 MASK = '?g_WordHighBitMasks@@3PAIA'
 TARGETS = (
- ('?ShiftBitsTowardFront@GR_BitString@@QAEXH@Z',0x4239c0,420,420,343,(0x423b48,0x423b61)),
- ('?ShiftBitsTowardBack@GR_BitString@@QAEXH@Z',0x423b70,442,442,387,(0x423d0c,0x423d27)),
+ ('?ShiftBitsTowardFront@GR_BitString@@QAEXH@Z',0x4239c0,420,(0x423b48,0x423b61)),
+ ('?ShiftBitsTowardBack@GR_BitString@@QAEXH@Z',0x423b70,442,(0x423d0c,0x423d27)),
 )
 
 def object_fingerprint(obj, renames=None):
@@ -60,7 +61,7 @@ class BitStringShiftsTests(unittest.TestCase):
         retail = PEImage(image)
         decoder = capstone.Cs(capstone.CS_ARCH_X86,capstone.CS_MODE_32)
         decoder.detail = True
-        for symbol, va, size, emitted, score, returns in TARGETS:
+        for symbol, va, size, returns in TARGETS:
             todo, seen = [va], {}
             while todo:
                 address = todo.pop()
@@ -121,22 +122,23 @@ class BitStringShiftsTests(unittest.TestCase):
                              {row[0] for row in TARGETS})
             self.assertFalse(any(s.name.startswith('.CRT') or s.characteristics&0xc0
                                  for s in candidate.sections if not s.name.startswith('.debug')))
-            for symbol,va,size,emitted,score,returns in TARGETS:
+            for symbol,va,size,returns in TARGETS:
                 records=[]
                 for source in (SOURCE,CANONICAL):
                     obj=objects[source];entry=obj.find_symbol(symbol)
-                    self.assertEqual((entry.function_size,entry.extent_source),(emitted,'coff_function_aux'))
+                    self.assertEqual(entry.extent_source,'coff_function_aux')
                     body,extent,relocs=obj.symbol_extent(entry)
                     records.append((body,[(r.virtual_address-entry.value,r.type,
                                           obj.symbol_by_index[r.symbol_index].name) for r in relocs]))
                     proof=compare(retail,obj,symbol,va,size,ROOT/BINDINGS)
-                    self.assertEqual(proof['strict_match']['matching_positions'],score)
+                    check_pin(self,pin_key('score',CANONICAL,va),
+                              {'size':entry.function_size,'strict':proof['strict_match']['matching_positions']})
                     self.assertFalse(proof['strict_exact'])
                 self.assertEqual(records[0],records[1])
                 self.assertEqual({r[2] for r in records[0][1]},{MASK})
             strict=0
             cases=[c for c in CASES if c['source']==CANONICAL]
-            self.assertEqual(len(cases),10)
+            check_pin(self,'case_count:tests/test_bitstring_shifts.py',len(cases))
             for case in cases:
                 for source in (CANONICAL,):
                     proof=compare(retail,objects[source],case['symbol'],int(case['target_va'],16),

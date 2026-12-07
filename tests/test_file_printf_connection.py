@@ -11,7 +11,7 @@ import unittest
 
 from mcm2tool.coff import CoffObject
 from mcm2tool.pe import PEImage
-from mcm2tool.pin_registry import check_pin
+from mcm2tool.pin_registry import check_pin, key as pin_key
 from mcm2tool.toolchain import find_child_ci, find_vc6_bin, infer_vc98_root
 from tools.match import compare
 from tools.run_calibration import CASES
@@ -162,7 +162,8 @@ class FilePrintfConnectionTests(unittest.TestCase):
                                  [(site + 1 - va, 20) for site in sites])
             partial = compare(image, objects[SOURCES[2]], '?WriteListing@EcoSystem@@', 0x458da0, 461,
                               ROOT/'src/krusty2/EcoSystem.bindings.json')
-            self.assertEqual((partial['candidate_size'], partial['strict_match']['matching_positions']), (461, 457))
+            check_pin(self, pin_key('score', SOURCES[2], 0x458da0),
+                      {'size': partial['candidate_size'], 'strict': partial['strict_match']['matching_positions']})
             self.assertFalse(partial['strict_exact'])
 
             # Extract the unchanged existing provider for native linkage only.
@@ -196,8 +197,8 @@ class FilePrintfConnectionTests(unittest.TestCase):
                                     capture_output=True, text=True, timeout=30)
             self.assertEqual(result.returncode, 0, result.stdout+result.stderr)
             self.assertEqual(result.stdout.strip(), 'FilePrintf: 227 real CRT output, return and stream-error cases pass')
-        self.assertEqual(strict, 76)
-        print('76 strict checks; four complete objects; seven cdecl call sites; ' + result.stdout.strip())
+        check_pin(self, 'case_count:tests/test_file_printf_connection.py', strict)
+        print(f'{strict} strict checks; four complete objects; seven cdecl call sites; ' + result.stdout.strip())
 
 
 if __name__ == '__main__':

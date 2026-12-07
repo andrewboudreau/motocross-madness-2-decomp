@@ -12,7 +12,7 @@ import unittest
 from unittest.mock import patch
 from mcm2tool.coff import CoffObject
 from mcm2tool.pe import PEImage
-from mcm2tool.pin_registry import check_pin
+from mcm2tool.pin_registry import check_pin, key as pin_key
 from mcm2tool.toolchain import find_child_ci, find_vc6_bin, infer_vc98_root
 from tools.match import compare
 from tools.build_game import ROOT as TOOL_ROOT, compile_source as game_compile
@@ -139,12 +139,13 @@ class FollowCameraConstructorTests(unittest.TestCase):
             candidate_path, candidate = compile_source(write_unit(out/'unit', 'FollowCamera::FollowCamera'), 'candidate')
             aggregate_path, aggregate = compile_source(ROOT/SOURCE, 'aggregate')
             original_path, original = compile_source(ROOT/PLAIN, 'original')
-            for obj, binding, size, matching in (
-                (candidate, ROOT/SOURCE.replace('.cpp', '.bindings.json'), 569, 100),
-                (original, ROOT/SOURCE.replace('.cpp', '.bindings.json'), 564, 511),
-                (aggregate, ROOT/SOURCE.replace('.cpp', '.bindings.json'), 569, 100)):
+            for obj, binding, variant in (
+                (candidate, ROOT/SOURCE.replace('.cpp', '.bindings.json'), ''),
+                (original, ROOT/SOURCE.replace('.cpp', '.bindings.json'), '#plain'),
+                (aggregate, ROOT/SOURCE.replace('.cpp', '.bindings.json'), '')):
                 proof = compare(image, obj, SYMBOL, 0x462ee0, 564, binding)
-                self.assertEqual((proof['candidate_size'], proof['strict_match']['matching_positions']), (size, matching))
+                check_pin(self, pin_key('score', SOURCE, 0x462ee0) + variant,
+                          {'size': proof['candidate_size'], 'strict': proof['strict_match']['matching_positions']})
                 self.assertFalse(proof['strict_exact'])
             self.assertEqual(function(candidate, SYMBOL), function(aggregate, SYMBOL))
             rows = whole(aggregate)
@@ -247,8 +248,8 @@ class FollowCameraConstructorTests(unittest.TestCase):
             control = execute(original_path,'original-control')
             self.assertEqual(control.returncode,36,control.stdout+control.stderr)
             self.assertIn('Guard oracle available2c4',control.stdout)
-            self.assertEqual(strict,27)
-            print('27 complete strict checks; canonical unit; 7392 native cases; original guard-order control rejected')
+            check_pin(self, 'case_count:tests/test_follow_camera_constructor.py', strict)
+            print(f'{strict} complete strict checks; canonical unit; 7392 native cases; original guard-order control rejected')
 
 
 if __name__ == '__main__':

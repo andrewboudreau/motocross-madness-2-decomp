@@ -10,6 +10,7 @@ import unittest
 
 from mcm2tool.coff import CoffObject
 from mcm2tool.pe import PEImage
+from mcm2tool.pin_registry import check_pin, key as pin_key
 from mcm2tool.toolchain import find_child_ci, find_vc6_bin, infer_vc98_root
 from tools.match import compare
 
@@ -21,11 +22,13 @@ PROVIDERS = (
     ('?SegmentSubtract@@YA?AUVec3@@ABU1@0@Z', 0x421d00),
     ('?WreckerSubtractValue@@YA?AUVector3@@ABU1@0@Z', 0x421d00),
 )
+# Exact callers list their provider calls (offset, PROVIDERS index); the near
+# miss (None) pins its score and call sites in tests/pins.json.
 CALLERS = (
-    ('src/krusty2/CollisionObject.cpp', '?SegmentTouchesObject@@YAHPBUCollisionVec3@@PAVCollisionObject@@PAU1@2@Z', 0x439820, 1493, 1309,
-     [(0x33, 1), (0x56, 1), (0xf7, 0), (0x106, 1), (0x30a, 0)],
+    ('src/krusty2/CollisionObject.cpp', '?SegmentTouchesObject@@YAHPBUCollisionVec3@@PAVCollisionObject@@PAU1@2@Z', 0x439820, 1493,
+     None,
      [(0x43984f, 0x421d00), (0x439872, 0x421d00), (0x439916, 0x421cb0), (0x439925, 0x421d00), (0x439b29, 0x421cb0)]),
-    ('src/krusty2/wrecker.cpp', '?Tick@Wrecker@@UAEHM@Z', 0x5306e0, 4178, 4178,
+    ('src/krusty2/wrecker.cpp', '?Tick@Wrecker@@UAEHM@Z', 0x5306e0, 4178,
      [(0xff8, 2)], [(0x5316d7, 0x421d00)]),
 )
 
@@ -65,7 +68,7 @@ class VectorValueTests(unittest.TestCase):
             ): self.assertEqual(at[offset], instruction)
             arithmetic = [i for i in code if i.mnemonic in ('fadd', 'fsub')]
             self.assertEqual([i.mnemonic for i in arithmetic], ['fadd' if address == 0x421cb0 else 'fsub']*3)
-        for _, _, address, size, _, _, calls in CALLERS:
+        for _, _, address, size, _, calls in CALLERS:
             code = decode(address, size)
             self.assertEqual([(i.address, int(i.op_str, 16)) for i in code
                 if i.mnemonic == 'call' and i.op_str in ('0x421cb0', '0x421d00')], calls)
@@ -104,18 +107,25 @@ class VectorValueTests(unittest.TestCase):
                 self.assertTrue(proof['strict_exact'], proof)
                 self.assertEqual(proof['relocations_masked'], 0)
                 self.assertEqual(proof['alignment_padding_bytes'], 0)
-            for source, name, address, size, matching, calls, _ in CALLERS:
+            for source, name, address, size, calls, _ in CALLERS:
                 obj = objects[source]; entry = obj.find_symbol(name)
-                self.assertEqual((entry.function_size, entry.extent_source), (size, 'coff_function_aux'))
+                self.assertEqual(entry.extent_source, 'coff_function_aux')
                 body, _, relocs = obj.symbol_extent(entry)
                 joined = [r for r in relocs if obj.symbol_by_index[r.symbol_index].name in {n for n,_ in PROVIDERS}]
-                self.assertEqual([(r.virtual_address-entry.value, obj.symbol_by_index[r.symbol_index].name) for r in joined],
-                                 [(offset, PROVIDERS[index][0]) for offset,index in calls])
+                sites = [(r.virtual_address-entry.value, obj.symbol_by_index[r.symbol_index].name) for r in joined]
                 self.assertTrue(all(r.type == 20 for r in joined))
-                self.assertEqual([struct.unpack_from('<I', body, r.virtual_address-entry.value)[0] for r in joined], [0]*len(calls))
+                self.assertEqual([struct.unpack_from('<I', body, r.virtual_address-entry.value)[0] for r in joined], [0]*len(joined))
                 proof = compare(retail, obj, name, address, size, (ROOT/source).with_suffix('.bindings.json'))
-                self.assertEqual(proof['strict_match']['matching_positions'], matching)
-                self.assertEqual(proof['strict_exact'], matching == size)
+                if calls is None:
+                    self.assertFalse(proof['strict_exact'])
+                    check_pin(self, pin_key('score', source, address),
+                              {'size': entry.function_size, 'strict': proof['strict_match']['matching_positions']})
+                    check_pin(self, pin_key('inventory', source, address), sites)
+                else:
+                    self.assertEqual(entry.function_size, size)
+                    self.assertEqual(sites, [(offset, PROVIDERS[index][0]) for offset,index in calls])
+                    self.assertEqual(proof['strict_match']['matching_positions'], size)
+                    self.assertTrue(proof['strict_exact'])
             linker = find_child_ci(find_vc6_bin(compiler), 'link.exe')
             libraries = find_child_ci(infer_vc98_root(compiler), 'lib')
             executable = output/'vector_values.exe'

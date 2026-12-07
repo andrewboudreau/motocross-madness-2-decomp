@@ -12,7 +12,7 @@
     "collision_point_storage": {"how": "tests/test_collision_point_storage.py object_rows(obj, ROOT): every nondebug section with its flags, bytes and relocation targets, the two evidenced storage joins normalized; section and relocation counts and the sha256 of its JSON."},
     "d3dim_vtable": {"how": "tests/test_d3dim_vtable_connections.py test_eco_quadtree_connections.whole_object(obj) with the fixture's filenames: every nondebug section with its flags, bytes and relocation targets, those filenames' __FILE__ literals by repository path; section and relocation counts and the sha256 of its JSON.", "note": "Provenance and cases: tests/fixtures/d3dim_vtable_objects.json."},
     "eco_light": {"how": "tests/test_eco_light_connections.py test_eco_quadtree_connections.whole_object(obj) with FILENAMES = the pinned sources and src/krusty2/ContainerList.h: every nondebug section with its flags, bytes and relocation targets, those files' __FILE__ literals by repository path; section and relocation counts and the sha256 of its JSON.", "note": "Provenance and cases: tests/fixtures/eco_light_objects.json."},
-    "eco_quadtree": {"how": "tests/test_eco_quadtree_connections.py whole_object(obj) with FILENAMES = SOURCES: every nondebug section with its flags, bytes and relocation targets, those files' __FILE__ literals by repository path; section and relocation counts and the sha256 of its JSON.", "note": "Provenance, renames and inventory: tests/fixtures/eco_quadtree_objects.json."},
+    "eco_quadtree": {"how": "tests/test_eco_quadtree_connections.py whole_object(obj) with FILENAMES = SOURCES: every nondebug section with its flags, bytes and relocation targets, those files' __FILE__ literals by repository path; section and relocation counts and the sha256 of its JSON.", "note": "Provenance and renames: tests/fixtures/eco_quadtree_objects.json. EcoSystem.cpp's relocation sites of the renamed interface: inventory:src/krusty2/EcoSystem.cpp."},
     "edit_box_draw": {"how": "tests/test_edit_box_draw.py complete_object(obj, portable=True): every nondebug section with its flags, bytes and relocation targets, known checkout __FILE__ paths by repository path; section and relocation counts and the sha256 of its JSON.", "note": "Baselines 5c439bb (edit box draw) and 52cb3235bf1da9693869baa528340ac6a1743558 (multi-state draw). All nondebug sections, public offsets, flags, bytes, relocations and addends. Only three verified source filenames normalize checkout prefix/include path spelling for this portable pin; actual same-path before/after equality uses no exclusions. Full nondebug contents; portable pin normalizes only enumerated source filenames as test_edit_box_draw.complete_object. Same-path before/after proof has no exclusions."},
     "edit_box_on_char": {"how": "tests/test_edit_box_on_char.py complete_object(obj): every nondebug section with its flags, bytes and relocation targets, known checkout __FILE__ paths by repository path; section and relocation counts and the sha256 of its JSON.", "note": "Baseline 0b113a3b. Only the three known checkout __FILE__ paths (gameui.cpp, ContainerList.h, UIDialogTick.cpp); repinned when the near misses moved from samples/ui/GameUiNearMisses.cpp into gameui.cpp at the same 733 sections/3914 relocations"},
     "file_printf": {"how": "tests/test_file_printf_connection.py whole_object(obj): every nondebug section with its flags, bytes and relocation targets, FILENAMES __FILE__ literals by repository path; section and relocation counts and the sha256 of its JSON.", "note": "Published f6c22865 before declaration correction; each same-path complete object preserves all nondebug bytes, flags and relocation targets under only the FilePrintf void-to-int external-name substitution. Only enumerated full source filenames are checkout-relative. EcoSystem QuadTree correction: published ed3d06ce old EcoSystem pins reproduced independently; both complete objects preserve all bytes and destinations under only the six tree interface names, with no exclusions or score changes. Round57 light lookup: published dfdf9823 canonical EcoSystem pin independently reproduced, then complete132 sections/720 relocations preserved under only the EcoLightEmitterView*-to-LightEmitter* method-return spelling. All other records unchanged. EcoSystem near-miss merge: the sample EcoSystemNearMisses.cpp and the Group4/Group5 bring-ups were folded into EcoSystem.cpp (six near-miss bodies and their helpers); the canonical object is repinned at 207 sections/1143 relocations and the sample pin removed. Every calibration case stays exact. ManagedTextureGroup near-miss merge: both repacks moved into ManagedTextureGroup.cpp from their sample and bring-up; its pin is renewed and every calibration case stays exact. FileStream near-miss merge: Seek, Read and WriteHeader moved into FileStream.cpp from samples/io/FileStream.cpp; its pin is renewed at 26 sections/95 relocations and every calibration case stays exact. (Rename: ?FilePrintf@@YAXPAU_iobuf@@PBDZZ -> ?FilePrintf@@YAHPAU_iobuf@@PBDZZ.)"},
@@ -24,7 +24,7 @@
     "garage_material": {"how": "tests/test_garage_material_connections.py pin(material_object(obj)): every nondebug section with its flags, bytes and relocation targets, the enumerated caller paths' __FILE__ literals by repository path; section and relocation counts and the sha256 of its JSON.", "note": "Provenance and renames: tests/fixtures/garage_material_objects.json."},
     "gearbox": {"how": "One near-miss function, pin_registry.near_miss: tools.match.compare()'s candidate size and strict matching positions, and test_vehicle_gearbox_connections.fingerprint(obj, symbol): the body and its relocation targets, compiler-local labels by section identity, __FILE__ literals of the module's SOURCES by repository path. Item: source:0xVA.", "note": "Cases: tests/fixtures/vehicle_gearbox_partials.json (its baseline records the provenance)."},
     "inline_shock": {"how": "test_inline_shock_axis.fingerprint(obj, ROOT, renames): every nondebug section, flags, bytes and relocation targets; Bike.cpp and Shock.cpp __FILE__ literals named by their repository path; section and relocation counts and the sha256 of the JSON.", "note": "10b30382; complete same-path pre-change objects; one Bike UpdateAxis rename and two UpdateAxis GetPositionIn sites. No function bytes, constants, initializers, storage or other destinations changed."},
-    "inventory": {"how": "Relocation sites inside our compiled near-miss functions, as the test lists them: one function's offsets of its relocations to a named target, or a unit's rows of [source, function, target, offset within the function, relocation type]. Item: source:0xVA for one function, source for a unit."},
+    "inventory": {"how": "Relocation sites inside our compiled functions, as the test lists them: one function's relocations to the targets the test names, as offsets within the function or [offset, target] pairs; or a unit's rows of [source, function, target, offset within the function, relocation type], sorted. Item: source:0xVA for one function, source for a unit."},
     "krustybike_collision_overlay": {"how": "tests/test_krustybike_collision_overlay.py view(obj, (ROOT,)): every nondebug section with its flags, bytes and relocation targets, the pinned sources' __FILE__ literals by repository path; section and relocation counts and the sha256 of its JSON.", "note": "Provenance and renames: tests/fixtures/krustybike_collision_overlay_objects.json."},
     "multi_state_draw": {"how": "tests/test_multi_state_draw.py: the sha256 of UIMultiState::Draw's raw bytes (signature(obj, SYMBOL)[0]). Item #candidate: its validation unit (gameui_unit.write_candidate, sliced from gameui.cpp).", "note": "The unit object itself is pinned as edit_box_draw:src/krusty2/gameui.cpp."},
     "overlay_restore_rect": {"how": "tests/test_overlay_restore_rect.py: the sha256 of RestoreRect's raw bytes (signature(obj, SYMBOL)[0]). Items: #candidate, compiled from its standalone validation unit; #ordinary, the same unit with the volatile view made ordinary."},
@@ -87,10 +87,50 @@
       "tests": ["tests/test_overlay_restore_rect.py"],
       "value": [[".drectve", 40, 1051136], [".text", 368, 1615859744]]
     },
+    "candidate_sections:src/krusty2/soultree.cpp:0x4fd340": {
+      "covers": ["src/krusty2/soultree.cpp"],
+      "tests": ["tests/test_soultree_scale.py"],
+      "value": [[".drectve", 40], [".text", 640]]
+    },
+    "case_count:tests/test_bitstring_shifts.py": {
+      "covers": ["src/krusty2/GR_BitString.cpp", "tests/test_bitstring_shifts.py", "tools/run_calibration.py"],
+      "tests": ["tests/test_bitstring_shifts.py"],
+      "value": 10
+    },
     "case_count:tests/test_chat_name_tag_draw.py": {
       "covers": ["src/krusty2/TrackOverlay.cpp", "tests/test_chat_name_tag_draw.py", "tools/run_calibration.py"],
       "tests": ["tests/test_chat_name_tag_draw.py"],
       "value": 102
+    },
+    "case_count:tests/test_eco_quadtree_connections.py": {
+      "covers": ["src/krusty2/BlockAllocator.cpp", "src/krusty2/EcoSystem.cpp", "src/krusty2/Quadtree.cpp", "src/krusty2/VisibilityQuadTree.cpp", "src/krusty2/targets.json", "tests/test_eco_quadtree_connections.py", "tools/run_calibration.py"],
+      "tests": ["tests/test_eco_quadtree_connections.py"],
+      "value": 121
+    },
+    "case_count:tests/test_file_printf_connection.py": {
+      "covers": ["src/krusty2/EcoSystem.cpp", "src/krusty2/FileStream.cpp", "src/krusty2/TextureCache.cpp", "tests/test_file_printf_connection.py", "tools/run_calibration.py"],
+      "tests": ["tests/test_file_printf_connection.py"],
+      "value": 76
+    },
+    "case_count:tests/test_follow_camera_constructor.py": {
+      "covers": ["src/krusty2/BaseObject.cpp", "src/krusty2/Camera.cpp", "src/krusty2/FollowCam.cpp", "src/krusty2/MatrixUtil.cpp", "src/krusty2/MemTag.cpp", "src/krusty2/PCCamera.cpp", "src/krusty2/VehicleCamera.cpp", "src/krusty2/gameobj.cpp", "tests/test_follow_camera_constructor.py"],
+      "tests": ["tests/test_follow_camera_constructor.py"],
+      "value": 27
+    },
+    "case_count:tests/test_follow_camera_load_file.py": {
+      "covers": ["src/krusty2/CrossProduct.cpp", "src/krusty2/EcoSystem.cpp", "src/krusty2/FastMath.cpp", "src/krusty2/FileStream.cpp", "src/krusty2/KrustyBikeCamera.cpp", "src/krusty2/Math3D.cpp", "src/krusty2/ResourceManager.cpp", "tests/test_follow_camera_load_file.py", "tools/run_calibration.py"],
+      "tests": ["tests/test_follow_camera_load_file.py"],
+      "value": 43
+    },
+    "case_count:tests/test_frozen_camera_connections.py": {
+      "covers": ["src/krusty2/PCCamera.cpp", "src/krusty2/VisibilityQuadTree.cpp", "src/krusty2/targets.json", "tests/test_frozen_camera_connections.py"],
+      "tests": ["tests/test_frozen_camera_connections.py"],
+      "value": 45
+    },
+    "case_count:tests/test_frozen_camera_connections.py#selected": {
+      "covers": ["src/krusty2/VisibilityQuadTree.cpp", "src/krusty2/targets.json", "tests/test_frozen_camera_connections.py"],
+      "tests": ["tests/test_frozen_camera_connections.py"],
+      "value": 42
     },
     "case_count:tests/test_multi_state_draw.py": {
       "covers": ["src/krusty2/BackgroundImage.cpp", "src/krusty2/PCTexMap.cpp", "src/krusty2/gameui.cpp", "tests/test_multi_state_draw.py"],
@@ -102,10 +142,20 @@
       "tests": ["tests/test_overlay_restore_rect.py"],
       "value": 17
     },
+    "case_count:tests/test_race_sound_refill.py": {
+      "covers": ["src/krusty2/racesnd.cpp", "tests/test_race_sound_refill.py", "tools/run_calibration.py"],
+      "tests": ["tests/test_race_sound_refill.py"],
+      "value": 26
+    },
     "case_count:tests/test_stats_standings_draw.py": {
       "covers": ["src/krusty2/PCTexMap.cpp", "src/krusty2/Tgafile.cpp", "src/krusty2/Track.cpp", "src/krusty2/TrackOverlay.cpp", "src/krusty2/bikerace.cpp", "src/krusty2/overlay.cpp", "src/krusty2/trkgame.cpp", "tests/test_stats_standings_draw.py"],
       "tests": ["tests/test_stats_standings_draw.py"],
       "value": 30
+    },
+    "case_count:tests/test_vegetation_collision_object.py": {
+      "covers": ["src/krusty2/BoundingBoxTreeQuery.cpp", "src/krusty2/CollisionObject.cpp", "src/krusty2/CollisionTransforms.cpp", "src/krusty2/EcoSystem.cpp", "src/krusty2/FastMath.cpp", "src/krusty2/VectorCalls.cpp", "tests/test_vegetation_collision_object.py"],
+      "tests": ["tests/test_vegetation_collision_object.py"],
+      "value": 13
     },
     "character_motion_blend:src/krusty2/Bike.cpp": {
       "covers": ["src/krusty2/Bike.cpp"],
@@ -497,6 +547,16 @@
       "tests": ["tests/test_inline_shock_axis.py"],
       "value": {"sections": 56, "relocations": 219, "sha256": "80bd10e04d9f994b070a409c22770bd9a8f4b89f4d08f3cdc44256f9ac2e4dee"},
       "note": "computed with the RENAMES of test_inline_shock_axis"
+    },
+    "inventory:src/krusty2/CollisionObject.cpp:0x439820": {
+      "covers": ["src/krusty2/CollisionObject.cpp"],
+      "tests": ["tests/test_vector_values.py"],
+      "value": [[51, "?SegmentSubtract@@YA?AUVec3@@ABU1@0@Z"], [86, "?SegmentSubtract@@YA?AUVec3@@ABU1@0@Z"], [247, "?SegmentAdd@@YA?AUVec3@@ABU1@0@Z"], [262, "?SegmentSubtract@@YA?AUVec3@@ABU1@0@Z"], [778, "?SegmentAdd@@YA?AUVec3@@ABU1@0@Z"]]
+    },
+    "inventory:src/krusty2/EcoSystem.cpp": {
+      "covers": ["src/krusty2/EcoSystem.cpp"],
+      "tests": ["tests/test_eco_quadtree_connections.py"],
+      "value": [["src/krusty2/EcoSystem.cpp", "?ComputeQuadTreeCode@Vegetation@@UAEIPAVQuadTree@@@Z", "?ComputeCode@QuadTree@@QAEIMMMM@Z", 108, 20], ["src/krusty2/EcoSystem.cpp", "?Create@EcoSystem@@QAEPAV1@PAXPAVTextureMapManager@@PAVTerrain@@PAVLightManager@@PADPAVFileStream@@HHH@Z", "?g_collisionQuadTree@@3PAVQuadTree@@A", 119, 6], ["src/krusty2/EcoSystem.cpp", "?GenerateObjects@EcoSystem@@QAEHH@Z", "?ComputeCode@QuadTree@@QAEIMMMM@Z", 1593, 20], ["src/krusty2/EcoSystem.cpp", "?GenerateObjects@EcoSystem@@QAEHH@Z", "?ComputeCode@QuadTree@@QAEIMMMM@Z", 2997, 20], ["src/krusty2/EcoSystem.cpp", "?GenerateObjects@EcoSystem@@QAEHH@Z", "?Insert@QuadTree@@QAEXPAVQuadTreeObject@@IMM@Z", 3119, 20], ["src/krusty2/EcoSystem.cpp", "?GenerateObjects@EcoSystem@@QAEHH@Z", "?IsValidCode@QuadTree@@QAEHI@Z", 1616, 20], ["src/krusty2/EcoSystem.cpp", "?GenerateObjects@EcoSystem@@QAEHH@Z", "?g_collisionQuadTree@@3PAVQuadTree@@A", 286, 6], ["src/krusty2/EcoSystem.cpp", "?GenerateObjects@EcoSystem@@QAEHH@Z", "?g_collisionQuadTree@@3PAVQuadTree@@A", 1585, 6], ["src/krusty2/EcoSystem.cpp", "?GenerateObjects@EcoSystem@@QAEHH@Z", "?g_collisionQuadTree@@3PAVQuadTree@@A", 1610, 6], ["src/krusty2/EcoSystem.cpp", "?GenerateObjects@EcoSystem@@QAEHH@Z", "?g_collisionQuadTree@@3PAVQuadTree@@A", 1670, 6], ["src/krusty2/EcoSystem.cpp", "?GenerateObjects@EcoSystem@@QAEHH@Z", "?g_collisionQuadTree@@3PAVQuadTree@@A", 1700, 6], ["src/krusty2/EcoSystem.cpp", "?GenerateObjects@EcoSystem@@QAEHH@Z", "?g_collisionQuadTree@@3PAVQuadTree@@A", 1914, 6], ["src/krusty2/EcoSystem.cpp", "?GenerateObjects@EcoSystem@@QAEHH@Z", "?g_collisionQuadTree@@3PAVQuadTree@@A", 1945, 6], ["src/krusty2/EcoSystem.cpp", "?GenerateObjects@EcoSystem@@QAEHH@Z", "?g_collisionQuadTree@@3PAVQuadTree@@A", 2449, 6], ["src/krusty2/EcoSystem.cpp", "?GenerateObjects@EcoSystem@@QAEHH@Z", "?g_collisionQuadTree@@3PAVQuadTree@@A", 2480, 6], ["src/krusty2/EcoSystem.cpp", "?GenerateObjects@EcoSystem@@QAEHH@Z", "?g_collisionQuadTree@@3PAVQuadTree@@A", 2619, 6], ["src/krusty2/EcoSystem.cpp", "?GenerateObjects@EcoSystem@@QAEHH@Z", "?g_collisionQuadTree@@3PAVQuadTree@@A", 2649, 6], ["src/krusty2/EcoSystem.cpp", "?GenerateObjects@EcoSystem@@QAEHH@Z", "?g_collisionQuadTree@@3PAVQuadTree@@A", 2989, 6], ["src/krusty2/EcoSystem.cpp", "?GenerateObjects@EcoSystem@@QAEHH@Z", "?g_collisionQuadTree@@3PAVQuadTree@@A", 3113, 6], ["src/krusty2/EcoSystem.cpp", "?PlaceAuthoredObjects@EcoSystem@@QAEHXZ", "?g_collisionQuadTree@@3PAVQuadTree@@A", 59, 6], ["src/krusty2/EcoSystem.cpp", "?PlaceStoredObjects@EcoSystem@@QAEHXZ", "?ComputeCode@QuadTree@@QAEIMMMM@Z", 297, 20], ["src/krusty2/EcoSystem.cpp", "?PlaceStoredObjects@EcoSystem@@QAEHXZ", "?Insert@QuadTree@@QAEXPAVQuadTreeObject@@IMM@Z", 350, 20], ["src/krusty2/EcoSystem.cpp", "?PlaceStoredObjects@EcoSystem@@QAEHXZ", "?g_collisionQuadTree@@3PAVQuadTree@@A", 285, 6], ["src/krusty2/EcoSystem.cpp", "?PlaceStoredObjects@EcoSystem@@QAEHXZ", "?g_collisionQuadTree@@3PAVQuadTree@@A", 345, 6], ["src/krusty2/EcoSystem.cpp", "?PrepareGeometry@EcoSystem@@UAEHXZ", "?NextObjectSorted@QuadTree@@QAEPAVQuadTreeObject@@XZ", 230, 20], ["src/krusty2/EcoSystem.cpp", "?PrepareGeometry@EcoSystem@@UAEHXZ", "?NextObjectSorted@QuadTree@@QAEPAVQuadTreeObject@@XZ", 712, 20], ["src/krusty2/EcoSystem.cpp", "?PrepareGeometry@EcoSystem@@UAEHXZ", "?RestartQuery@QuadTree@@QAEXXZ", 219, 20], ["src/krusty2/EcoSystem.cpp", "?PrepareGeometry@EcoSystem@@UAEHXZ", "?g_collisionQuadTree@@3PAVQuadTree@@A", 214, 6], ["src/krusty2/EcoSystem.cpp", "?PrepareGeometry@EcoSystem@@UAEHXZ", "?g_collisionQuadTree@@3PAVQuadTree@@A", 225, 6], ["src/krusty2/EcoSystem.cpp", "?PrepareGeometry@EcoSystem@@UAEHXZ", "?g_collisionQuadTree@@3PAVQuadTree@@A", 707, 6]]
     },
     "inventory:src/krusty2/TrackOverlay.cpp:0x519a20": {
       "covers": ["src/krusty2/TrackOverlay.cpp"],
@@ -953,15 +1013,80 @@
       "tests": ["tests/test_background_dc_behavior.py"],
       "value": {"size": 678, "strict": 115}
     },
+    "score:src/krusty2/BoundingBoxTreeBuild.cpp:0x42c260": {
+      "covers": ["src/krusty2/BoundingBoxTreeBuild.cpp"],
+      "tests": ["tests/test_collision_builder_connections.py"],
+      "value": {"size": 1627, "strict": 1626}
+    },
     "score:src/krusty2/CacheTexture.cpp:0x5102d0": {
       "covers": ["src/krusty2/CacheTexture.cpp"],
       "tests": ["tests/test_cache_texture_mips_behavior.py"],
       "value": {"size": 557, "strict": 466}
     },
+    "score:src/krusty2/CollisionObject.cpp:0x435830": {
+      "covers": ["src/krusty2/CollisionObject.cpp"],
+      "tests": ["tests/test_vegetation_collision_object.py"],
+      "value": {"size": 1684, "strict": 890}
+    },
+    "score:src/krusty2/CollisionObject.cpp:0x435830#original": {
+      "covers": ["src/krusty2/CollisionObject.cpp"],
+      "tests": ["tests/test_vegetation_collision_object.py"],
+      "value": {"strict": 902}
+    },
+    "score:src/krusty2/CollisionObject.cpp:0x439820": {
+      "covers": ["src/krusty2/CollisionObject.cpp"],
+      "tests": ["tests/test_vector_values.py"],
+      "value": {"size": 1493, "strict": 1309}
+    },
+    "score:src/krusty2/EcoSystem.cpp:0x4570a0": {
+      "covers": ["src/krusty2/EcoSystem.cpp"],
+      "tests": ["tests/test_vegetation_collision_object.py"],
+      "value": {"size": 384, "strict": 103}
+    },
+    "score:src/krusty2/EcoSystem.cpp:0x458da0": {
+      "covers": ["src/krusty2/EcoSystem.cpp"],
+      "tests": ["tests/test_file_printf_connection.py"],
+      "value": {"size": 461, "strict": 457}
+    },
+    "score:src/krusty2/FollowCam.cpp:0x462ee0": {
+      "covers": ["src/krusty2/FollowCam.cpp"],
+      "tests": ["tests/test_follow_camera_constructor.py"],
+      "value": {"size": 569, "strict": 100}
+    },
+    "score:src/krusty2/FollowCam.cpp:0x462ee0#plain": {
+      "covers": ["src/krusty2/FollowCam.cpp", "tests/fixtures/follow_camera_constructor_plain.cpp"],
+      "tests": ["tests/test_follow_camera_constructor.py"],
+      "value": {"size": 564, "strict": 511}
+    },
+    "score:src/krusty2/FollowCam.cpp:0x4650e0": {
+      "covers": ["src/krusty2/FollowCam.cpp"],
+      "tests": ["tests/test_follow_camera_load_file.py"],
+      "value": {"size": 980, "strict": 429}
+    },
+    "score:src/krusty2/FollowCam.cpp:0x4650e0#math_control": {
+      "covers": ["src/krusty2/FollowCam.cpp"],
+      "tests": ["tests/test_follow_camera_load_file.py"],
+      "value": {"size": 952, "strict": 519}
+    },
+    "score:src/krusty2/FollowCam.cpp:0x4650e0#write_control": {
+      "covers": ["src/krusty2/FollowCam.cpp"],
+      "tests": ["tests/test_follow_camera_load_file.py"],
+      "value": {"size": 976, "strict": 439}
+    },
     "score:src/krusty2/FollowCam.cpp:0x465c20": {
       "covers": ["src/krusty2/FollowCam.cpp"],
       "tests": ["tests/test_follow_camera_tick_behavior.py"],
       "value": {"size": 3672, "strict": 3659, "mismatches": [331, 332, 333, 334, 907, 908, 909, 910, 911, 912, 913, 914, 915]}
+    },
+    "score:src/krusty2/GR_BitString.cpp:0x4239c0": {
+      "covers": ["src/krusty2/GR_BitString.cpp"],
+      "tests": ["tests/test_bitstring_shifts.py"],
+      "value": {"size": 420, "strict": 343}
+    },
+    "score:src/krusty2/GR_BitString.cpp:0x423b70": {
+      "covers": ["src/krusty2/GR_BitString.cpp"],
+      "tests": ["tests/test_bitstring_shifts.py"],
+      "value": {"size": 442, "strict": 387}
     },
     "score:src/krusty2/GUIManager.cpp:0x486170": {
       "covers": ["src/krusty2/GUIManager.cpp"],
@@ -1043,6 +1168,11 @@
       "tests": ["tests/test_texture_channel_difference_behavior.py"],
       "value": {"size": 629, "strict": 561}
     },
+    "score:src/krusty2/Quadtree.cpp:0x4dcac0": {
+      "covers": ["src/krusty2/Quadtree.cpp"],
+      "tests": ["tests/test_eco_quadtree_connections.py"],
+      "value": {"size": 627, "strict": 620, "mismatches": [99, 103, 513, 515, 517, 519, 521]}
+    },
     "score:src/krusty2/TrackOverlay.cpp:0x519a20": {
       "covers": ["src/krusty2/TrackOverlay.cpp"],
       "tests": ["tests/test_stats_standings_draw.py"],
@@ -1088,6 +1218,11 @@
       "tests": ["tests/test_overlay_restore_rect.py"],
       "value": {"size": 350, "strict": 58}
     },
+    "score:src/krusty2/racesnd.cpp:0x4e4d10": {
+      "covers": ["src/krusty2/racesnd.cpp"],
+      "tests": ["tests/test_race_sound_refill.py"],
+      "value": {"size": 2038, "strict": 806}
+    },
     "score:src/krusty2/recorder.cpp:0x4e6f80": {
       "covers": ["src/krusty2/recorder.cpp"],
       "tests": ["tests/test_recorder_worker_behavior.py"],
@@ -1098,6 +1233,11 @@
       "tests": ["tests/test_recorder_tick_behavior.py"],
       "value": {"size": 2448, "strict": 276}
     },
+    "score:src/krusty2/soultree.cpp:0x4fd340": {
+      "covers": ["src/krusty2/soultree.cpp"],
+      "tests": ["tests/test_soultree_scale.py"],
+      "value": {"size": 630, "strict": 618}
+    },
     "score:src/krusty2/uiinfo.cpp:0x522440": {
       "covers": ["src/krusty2/uiinfo.cpp"],
       "tests": ["tests/test_uiinfo_behavior.py"],
@@ -1107,6 +1247,11 @@
       "covers": ["src/krusty2/uiinfo.cpp"],
       "tests": ["tests/test_uiinfo_behavior.py"],
       "value": {"size": 357, "strict": 190}
+    },
+    "score:src/krusty2/wrecker.cpp:0x5329e0": {
+      "covers": ["src/krusty2/wrecker.cpp"],
+      "tests": ["tests/test_camera_wrecker_math_connections.py"],
+      "value": {"size": 1312, "strict": 1200}
     },
     "serial_address:src/krusty2/SerialAddress.cpp": {
       "covers": ["src/krusty2/SerialAddress.cpp"],

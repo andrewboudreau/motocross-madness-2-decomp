@@ -12,7 +12,7 @@ import unittest
 
 from mcm2tool.coff import CoffObject
 from mcm2tool.pe import PEImage
-from mcm2tool.pin_registry import check_pin
+from mcm2tool.pin_registry import check_pin, key as pin_key
 from mcm2tool.rtti import parse_rtti
 from mcm2tool.toolchain import find_child_ci, find_vc6_bin, infer_vc98_root
 from tools.build_game import compile_source as game_compile
@@ -182,11 +182,13 @@ class VegetationCollisionTests(unittest.TestCase):
                              {s.name for s in objects[COLLISION].symbols if s.section_number == 0})
             proof = compare(image, objects[CANDIDATE], SYMBOL, 0x4570a0, 386,
                             ROOT/Path(ECO).with_suffix('.bindings.json'))
-            self.assertEqual((proof['candidate_size'], proof['strict_match']['matching_positions']), (384, 103))
+            check_pin(self, pin_key('score', ECO, 0x4570a0),
+                      {'size': proof['candidate_size'], 'strict': proof['strict_match']['matching_positions']})
             self.assertFalse(proof['strict_exact'])
             proof = compare(image, objects[COLLISION], 'SetTransform@CollisionObject', 0x435830, 1676,
                             ROOT/Path(COLLISION).with_suffix('.bindings.json'))
-            self.assertEqual((proof['candidate_size'], proof['strict_match']['matching_positions']), (1684, 890))
+            check_pin(self, pin_key('score', COLLISION, 0x435830),
+                      {'size': proof['candidate_size'], 'strict': proof['strict_match']['matching_positions']})
             spec = json.loads((ROOT/'config/game_build.json').read_text())
             self.assertEqual(named(objects[CANDIDATE], SYMBOL), named(objects[ECO], SYMBOL))
             built = game_compile(ROOT/ECO, out/'game-command', compiler,
@@ -306,7 +308,8 @@ class VegetationCollisionTests(unittest.TestCase):
                       {'size': len(original_raw), 'sha256': hashlib.sha256(original_raw).hexdigest()})
             original_score = compare(image, original_object, 'SetTransform@CollisionObject', 0x435830, 1676,
                                      ROOT/Path(COLLISION).with_suffix('.bindings.json'))
-            self.assertEqual(original_score['strict_match']['matching_positions'], 902)
+            check_pin(self, pin_key('score', COLLISION, 0x435830) + '#original',
+                      {'strict': original_score['strict_match']['matching_positions']})
             original_expressions = sum_expressions(original_raw[0x4d:], 0x4d)
             self.assertNotEqual(original_expressions[0x48], retail_expressions[0x48])
             fixture_path, _ = compile_source(ROOT/'tests/fixtures/vegetation_collision_compare.cpp', 'fixture', True)
@@ -326,8 +329,8 @@ class VegetationCollisionTests(unittest.TestCase):
                     self.assertIn('wordsbfbfc9e6/bfbfc9e7', result.stdout)
                 else:
                     self.assertEqual(result.stdout.strip(), 'Vegetation with hull paths: 39936 cases, 3048 access faults')
-            self.assertEqual(strict, 13)
-            print('13 strict checks; two complete object pins; 39936 cases, 3048 access faults; original control fails as expected')
+            check_pin(self, 'case_count:tests/test_vegetation_collision_object.py', strict)
+            print(f'{strict} strict checks; two complete object pins; 39936 cases, 3048 access faults; original control fails as expected')
 
 
 if __name__ == '__main__':

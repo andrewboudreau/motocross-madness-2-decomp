@@ -11,6 +11,7 @@ import unittest
 
 from mcm2tool.coff import CoffObject
 from mcm2tool.pe import PEImage
+from mcm2tool.pin_registry import check_pin, key as pin_key
 from mcm2tool.toolchain import find_child_ci, find_vc6_bin, infer_vc98_root
 from tools.match import compare
 from tools.build_game import compile_source as build_compile_source
@@ -95,14 +96,16 @@ class SoultreeScaleTests(unittest.TestCase):
             paths['scale'],candidate = compile_source(scale_source,'scale')
             self.assertEqual(signature(candidate,SYMBOL),signature(objects[TREE],SYMBOL))
             symbol = candidate.find_symbol(SYMBOL)
-            self.assertEqual((symbol.function_size,symbol.extent_source),(630,'coff_function_aux'))
+            self.assertEqual(symbol.extent_source,'coff_function_aux')
             proof = compare(retail,candidate,SYMBOL,0x4fd340,630,(ROOT/TREE).with_suffix('.bindings.json'))
-            self.assertFalse(proof['strict_exact']);self.assertEqual(proof['strict_match']['matching_positions'],618)
+            self.assertFalse(proof['strict_exact'])
+            check_pin(self,pin_key('score',TREE,0x4fd340),
+                      {'size':symbol.function_size,'strict':proof['strict_match']['matching_positions']})
             self.assertEqual({s.name for s in candidate.symbols if s.section_number==0},
                              {'__fltused','?InvalidateWorldMatrix@SoultreeObject@@QAEXXZ'})
             self.assertEqual({s.name for s in candidate.symbols if s.storage_class==2 and s.section_number>0},{SYMBOL})
-            self.assertEqual([(s.name,s.raw_size) for s in candidate.sections if not s.name.startswith('.debug')],
-                             [('.drectve',40),('.text',640)])
+            check_pin(self,pin_key('candidate_sections',TREE,0x4fd340),
+                      [(s.name,s.raw_size) for s in candidate.sections if not s.name.startswith('.debug')])
             # The game build's command for the canonical unit emits the same method.
             spec = json.loads((ROOT/'config/game_build.json').read_text())
             built = build_compile_source(ROOT/TREE,output/'game-command',compiler,

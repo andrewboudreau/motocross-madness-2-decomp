@@ -86,9 +86,9 @@ class BikeNodeConnectionsTests(unittest.TestCase):
             # SetMatrixIn and its transpose COMDAT moved in from samples/physics/helpers/SoultreeMatrix.cpp.
             matrix = provider
             self.assertGreater(matrix.find_symbol(MATRIX).section_number, 0)
-            self.assertEqual(matrix.find_symbol(MATRIX).function_size, 1096)
-            # Matrix body remains reviewed nonexact; test_soultree_transform_behavior
-            # independently executes it against retail in 86,016 scenarios.
+            # Matrix body remains reviewed nonexact (its PARTIAL row pins its size and
+            # body); test_soultree_transform_behavior independently executes it against
+            # retail in 86,016 scenarios.
             transpose = matrix.find_symbol('TransposeRotation3x3')
             body, extent, relocations = matrix.symbol_extent(transpose)
             self.assertEqual((body, extent, relocations), (retail.bytes_at_va(0x4fefb0, 41), 41, []))
