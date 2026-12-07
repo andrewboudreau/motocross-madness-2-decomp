@@ -1,5 +1,7 @@
-// Parser.cpp -- reconstruction of D:\aardvark\VC\krusty2\Parser.cpp
-// (0x004b8470..0x004b89f2). See Parser.h and docs/PARSER.md.
+// Parser.cpp
+//
+// Reads `<Tag>value</Tag>` pairs from a text buffer into a linked list and
+// looks them up by tag, as text or as a decimal number.
 
 #include "Parser.h"
 
@@ -126,9 +128,8 @@ char* Parser::FindChar(char* text, char c, char* end)
     return text;
 }
 
-// Each failed search returns S_OK from inside the loop. With `break` to one exit
-// after the loop, VC6 pushes ebx/ebp only after the E_FAIL return; retail saves
-// all four registers first (docs/VC6_SHRINK_WRAP.md).
+// Reads pairs until a search fails; that ends the parse with S_OK.
+//! codegen: each failed search returns S_OK from inside the loop -> PARSER.md#parserparse
 HRESULT Parser::Parse(char* text, int length)
 {
     char tag[0x200];

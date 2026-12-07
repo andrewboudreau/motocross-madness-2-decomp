@@ -9,8 +9,9 @@ The TU reads `<Tag>value</Tag>` pairs from a text buffer into a singly linked
 list. Lookups by tag are case-insensitive. Blank runs and lines starting
 with `;` are skipped.
 
-Class names stay provisional (`ParserNode`, `ParserList`,
-`Parser`; no RTTI). The members are named after their bodies (tier 3):
+The class names `ParserNode`, `ParserList` and `Parser` follow the unit
+(tier 2, [NAMING.md](NAMING.md); there is no RTTI). The members are named
+after their bodies (tier 3):
 `MatchesKey`, `Clear`, `Append`, `Find`, `GetNumber`, `GetText`,
 `SkipBlanks`, `FindChar`, `Parse`; fields `tagText`/`valueText`/`next`, `head`,
 `pairCount`/`pairs`.
@@ -51,20 +52,31 @@ Class names stay provisional (`ParserNode`, `ParserList`,
   `lstrcmpA` imports, plus `strtoul` (`0x00537f43`) and the debug allocator
   (`0x004a3010`/`0x004a30c0`). Each is bound to its own address.
 
-## Source details retail needs
+## Functions
 
-- The blank skipper advances its `text` parameter and keeps a `start` copy for
-  the "at line start" test. Advancing a local copy instead swaps the
-  registers.
-- The append stores `new` into the head or tail link and the result local in
-  one expression, then returns `node ? S_OK : E_OUTOFMEMORY`.
-- `0x004b87f0` needs `while (1)` with `return S_OK` on every failed search.
-  - With `break` to one `return S_OK` after the loop, VC6 pushes `ebx` and
-    `ebp` only after the `E_FAIL` early return; retail saves all four
-    registers first (docs/VC6_SHRINK_WRAP.md).
-  - `for (;;)` hoists differently: `lstrcpynA` loads late and `lstrlenA` is
-    cached in `ebx`.
-  - `while (text)` adds an exit test.
+The source details retail needs.
+
+### ParserList::Append
+
+The append stores `new` into the head or tail link and the result local in
+one expression, then returns `node ? S_OK : E_OUTOFMEMORY`.
+
+### Parser::SkipBlanks
+
+The blank skipper advances its `text` parameter and keeps a `start` copy for
+the "at line start" test. Advancing a local copy instead swaps the
+registers.
+
+### Parser::Parse
+
+`0x004b87f0` needs `while (1)` with `return S_OK` on every failed search
+(the source tags it `//! codegen`).
+- With `break` to one `return S_OK` after the loop, VC6 pushes `ebx` and
+  `ebp` only after the `E_FAIL` early return; retail saves all four
+  registers first (docs/VC6_SHRINK_WRAP.md).
+- `for (;;)` hoists differently: `lstrcpynA` loads late and `lstrlenA` is
+  cached in `ebx`.
+- `while (text)` adds an exit test.
 
 ## Remaining uncertainty
 

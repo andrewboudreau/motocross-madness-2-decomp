@@ -1,14 +1,13 @@
+// Parser.h
+//
+// Reads `<Tag>value</Tag>` pairs from a text buffer into a linked list and
+// looks them up by tag; the lobby code queries keys such as "EventTypeIndex".
 #ifndef PARSER_H
 #define PARSER_H
 
 #include <windows.h>
 
-// Parser.cpp (D:\aardvark\VC\krusty2\Parser.cpp): reads `<Tag>value</Tag>`
-// pairs from a text buffer into a linked list and looks them up by tag.
-// Callers (0x0049c35d..0x0049c72f) parse a buffer and query keys such as
-// "EventTypeIndex". No vtables; the class names follow the unit (tier 2), member names are provisional.
-
-// One tag/value pair (0x404 bytes: operator new(0x404) at 0x004b8537).
+// One tag/value pair.
 class ParserNode {
 public:
     ParserNode(const char* key, const char* value);
@@ -21,10 +20,10 @@ public:
     ParserNode* next;
 };
 
-// The list head; a parser holds it at +4.
+// The list of pairs, by its head.
 class ParserList {
 public:
-    ParserList();                                                  // 0x004aae20 (a shared body that stores one zero dword)
+    ParserList();
     ~ParserList();
     HRESULT Append(const char* key, const char* value);                   // appends a pair
     ParserNode* Find(const char* key);                             // finds a tag
