@@ -10,80 +10,75 @@ struct InputButtonState;
 // sibling release and the relinking calls return 0.
 extern int g_ActiveGameObjectIterators;
 
-// RTTI: GameObject : BaseObject. GameObject introduces primary slots 4-26.
-// Signatures are shared with the physics hierarchy so overrides keep the retail
-// slots in every translation unit. Reconstructed bodies are in gameobj.cpp.
+// Everything the game updates and draws is a GameObject in one tree: the
+// race, its racers, the cameras, overlays, sounds and dialogs. Most virtuals
+// pass the call down to the children, gated by the flags the children add to
+// childFlags and by each child's own state bits.
 class GameObject : public BaseObject {
 public:
-    // 0x00468ca0 (gameobj.cpp); only the low bit of the argument is used.
+    // Only the low bit of flags is used: it starts the object enabled.
     explicit GameObject(int flags);
-    virtual ~GameObject(); // destructor core 0x00468d60
-    virtual int Release(); // override, 0x004696c0
+    virtual ~GameObject();
+    virtual int Release(); // also releases the children and unlinks the object
 
-    // Slot names come from the callers (tier 2), slot numbers and bodies are
-    // retail (vtable 0x00552a2c):
-    //  4/5   Disable/Enable: DisableByClassName and EnableByClassName call
-    //        them; they clear/set the +0x25 bits 0-1, then call slot 6/7.
-    //  6/7   OnDisable/OnEnable: the walks slots 4 and 5 end in.
-    //  8     SetRenderContext: stores renderContext and returns this; callers
-    //        pass the render target and append the result (Game::CreateObjects).
-    //  10    Tick: Game::Tick (0x004685d0) calls the root's slot 10 with the
-    //        clamped frame time and times it as "Tick" on the profile page.
-    //  12/13/15 PrepareGeometry/RenderPre3D/RenderPost3D: Game::RenderFrame
-    //        times the root's slots 12, 13 and 15 under those profile labels.
-    //  16    SetPaused: Game::SetInputSuspended passes its flag; the body
-    //        stores isPaused, and SoundGroup pauses its members.
-    //  17/18 OnDeactivate/OnActivate: PCGame::OnDeactivate/OnActivate.
-    //  20/21 OnChar/OnKeyDown: PCGame::OnChar/OnKeyDown.
-    //  22/23 OnControlRelease/OnControlPress: Game slots 13/14.
-    //  24    OnNetworkMessage: Game::OnNetworkMessage.
-    //  25    AttachRenderContext: Game::AttachRenderTarget hands the root the
-    //        render target; every child gets it, then renderContext is set.
-    //  26    MarkPendingRelease: sets pendingRelease on the subtree.
-    // Slot 14 is Render3D: Game::RenderFrame calls it on the root between
-    // BeginScene and EndScene, timed as its `render3D` between the RenderPre3D
-    // and RenderPost3D passes.
-    // Slot 11 is Step: Wrecker slot 10 calls slot 11 of its gravity model, rigid
-    // body and collision model with the sub-step length, and the physics models'
-    // Tick overrides call their own slot 11 with the frame time.
-    // Slot 9 (PreTick) is Tick's walk without a caller (tier 3); slot 19 is named after Game slot 12 (tier 3).
+    // Turn the object off and on: Disable clears isEnabled and
+    // receivesNetworkMessages and Enable sets them, then OnDisable or
+    // OnEnable passes the call to the children.
     virtual void Disable();
     virtual void Enable();
     virtual void OnDisable();
     virtual void OnEnable();
+    // Stores the render target the object draws with and returns this, so a
+    // caller can set an object up and append it in one expression.
     virtual GameObject* SetRenderContext(void* context);
+    // Tick's walk of the children without the display check; nothing calls it.
     virtual int PreTick(int value);
+    // Once a frame, with the clamped frame time (Game::Tick).
     virtual int Tick(float frameTime);
-    // Physics overrides 0x0043ba70 and 0x004f9890 consume a float timestep;
-    // the shared base body 0x004da540 ignores its four-byte argument.
+    // One simulation step: the wrecker steps its gravity model, rigid body
+    // and collision model by the sub-step, and the physics models step
+    // themselves from Tick. The base ignores the time and returns 1.
     virtual int Step(float frameTime);
+    // The passes of Game::RenderFrame, in this order; Render3D runs between
+    // BeginScene and EndScene.
     virtual int PrepareGeometry();
     virtual int RenderPre3D();
     virtual int Render3D();
     virtual int RenderPost3D();
+    // Stores isPaused and passes it down; Game::SetInputSuspended pauses the
+    // whole tree, and SoundGroup pauses its sounds.
     virtual int SetPaused(int value);
+    // The game's window losing and regaining the focus (PCGame).
     virtual int OnDeactivate();
     virtual int OnActivate();
+    // Game::OnInputEvent's event, passed down until a child takes it.
     virtual int OnInputEvent(int value);
+    // Character and key messages from the game's window (PCGame).
     virtual int OnChar(int character);
     virtual int OnKeyDown(int key);
-    // Input events from Game slots 13 and 14, passed down the children.
+    // Input events from the game, passed down the children.
     virtual int OnControlRelease(ControlEvent* event, InputButtonState* entry);
     virtual int OnControlPress(ControlEvent* event, InputButtonState* entry);
-    // Network messages (Game slot 17 forwards NetworkInterface 0x004aced0's).
+    // Network messages the game forwards from the network interface.
     virtual int OnNetworkMessage(int type, void* data, int from, int to, int flags);
+    // Hands the render target to every child, then keeps it
+    // (Game::AttachRenderTarget gives the root the game's).
     virtual int AttachRenderContext(void* context);
+    // Marks the object and its subtree for release (pendingRelease).
     virtual void MarkPendingRelease();
 
 
     // Appends `child` (and its later siblings) to the children,
-    // sets their parent and `child`'s +0x1c; returns `child`.
+    // sets their parent and `child`'s ownFlags; returns `child`.
     int AppendChild(GameObject* child, int value);
-    int AppendSibling(GameObject* child); // 0x00469130 (KrustyUI 0x004988a0)
-    // 0x00469130 takes two arguments (ret 8); GUIManager.cpp passes -1 as the second.
+    int AppendSibling(GameObject* child); // no caller
+    // Appends `child` (and its later siblings) after the last sibling, under
+    // the same parent; GUIManager.cpp and KrustyUI pass -1 as the flags.
     int AppendSibling(GameObject* child, int value);
-    int InsertBefore(GameObject* parent, int value); // 0x00469260 (GUIManager.cpp)
-    // Finds an object whose class list (+0x28) or RTTI name
+    // Moves this object in front of another one (GUIManager.cpp puts the
+    // input devices and the background before the dialogs).
+    int InsertBefore(GameObject* parent, int value);
+    // Finds an object whose classNames or RTTI name
     // matches `name`, among the children (mode 0), descendants (1),
     // siblings (2), parent (3) or ancestors (4). GUIManager.cpp passes 1,
     // "GroundFog".
@@ -101,60 +96,58 @@ public:
     // Recomputes childFlags from the children; returns it with
     // ownFlags added.
     unsigned int RecomputeFlags();
-    // Unlinks and releases every descendant marked with +0x25 bit 3.
+    // Unlinks and releases every descendant marked pendingRelease.
     void ReleaseDetached();
 
 protected:
-    // 0x00468dd0 / 0x00468f10: TrackGame turns the "RaceSound" child on and
-    // off through these.
+    // Disable or Enable every descendant whose class is `name`; TrackGame
+    // turns the "RaceSound" child off and on through these.
     void DisableByClassName(const char* name);
     void EnableByClassName(const char* name);
 
     friend class GameObjectIterator; // gameobj.cpp walks the links and names
-    friend class Game;      // reads the +0x25 bits of its DebugOverlay
-    friend class TrackGame; // reads the +0x25 bits of its UI objects (0x00521860)
-    friend class EventManager; // reads a race-mode object's +0x25 bit 0 (0x0045eef0)
-    friend class Sound;     // reads its SoundGroup's +0x25 bit 2 (0x004bc6b0)
-    friend class NameOverlay; // reads its racer's +0x25 bit 0 (0x005190e0)
-    friend class StatsOverlay; // reads its racers' +0x25 bit 0 (0x00519a20)
-    friend class RadarOverlay; // reads its racers' +0x25 bit 0 (0x0051bed0)
-    friend class VisualCue; // counts its enabled racers by +0x25 bit 0 (0x0048afa0)
-    friend class Wrecker;   // clears its rigid body's +0x25 bit 0 (0x005327c0)
-    friend class BikeRace; // toggles named sound/effect children (0x0041d2b0)
-    friend class RaceSound; // turns the "SoundGroup" children off (0x004e3430)
-    friend class GUIManager; // reads a dialog's +0x25 bit 0 (0x00485bd0)
-    friend class GUIUser;   // reads a control's +0x25 bit 3 and +0x28 (0x00487730, 0x00487800)
-    friend class UICtlContainer; // walks its children back to front (0x0047b3f0)
-    friend class UIControl; // walks its siblings (0x004727c0)
-    friend class UIDialog;  // reads its control container's first child (0x0046f120)
-    // RaceStatus.cpp 0x004e5ca0 reads a racer's +0x25 bit 0.
+    friend class Game;      // reads its DebugOverlay's isEnabled
+    friend class TrackGame; // SetMenuOpen reads the race view's and race mode's isEnabled
+    friend class EventManager; // CheckRaceOver reads a race-mode object's isEnabled
+    friend class Sound;     // PlayWithOptions reads its SoundGroup's isPaused
+    friend class NameOverlay; // Render3D reads its racer's isEnabled
+    friend class StatsOverlay; // DrawStandings reads its racers' isEnabled
+    friend class RadarOverlay; // DrawRacers reads its racers' isEnabled
+    friend class VisualCue; // OnControlPress counts its enabled racers
+    friend class Wrecker;   // turns its rigid body's isEnabled off and on
+    friend class BikeRace; // Tick toggles named sound and effect children
+    friend class RaceSound; // AssignChannels turns the "SoundGroup" children off
+    friend class GUIManager; // AttachDialog reads a dialog's isEnabled
+    friend class GUIUser;   // RequestHover and SetHoverControl read a control's pendingRelease and classNames
+    friend class UICtlContainer; // OnControlPress walks its children back to front
+    friend class UIControl; // PreviousFocusableControl walks its siblings
+    friend class UIDialog;  // UpdatePointerHover reads its control container's first child
+    // RaceStatus.cpp: both read their racers' isEnabled.
     friend int PruneStatusList(struct RaceStatusNode** list);
-    friend int RankByScore(int keepRacing); // and +0x25 bit 0 of the view's racers (0x004e62d0)
+    friend int RankByScore(int keepRacing);
 
-    // Offsets and widths are evidenced by the reconstructed methods; names are
-    // placeholders. Children are reached through firstChild and chained through
-    // their nextSibling (traversal by slots 6, 7, 12-18 and 26).
+    // The tree: children are reached through firstChild and chained
+    // through their nextSibling.
     GameObject* prevSibling;                  // previous sibling
     GameObject* nextSibling;                  // next sibling
     GameObject* firstChild;                   // first child
 public:
-    // Shared hierarchy readers access the ancestor link; original access is unknown.
+    // Read by the hierarchy helpers outside the class.
     GameObject* parent;                       // parent
 protected:
-    void* renderContext;                      // set by SetRenderContext and AttachRenderContext (slots 8, 25); the render target the object draws with (cast to RenderTarget/PCRenderTarget by its users)
-    int ownFlags;                             // flags this object adds to its parent's childFlags (0x004690c0, 0x00469100)
-    unsigned int childFlags;                  // OR of the children's ownFlags and childFlags; gates slots 12-18 (0x00469100)
+    void* renderContext;                      // the render target the object draws with (SetRenderContext, AttachRenderContext); its users cast it to RenderTarget or PCRenderTarget
+    int ownFlags;                             // flags this object adds to its parent's childFlags (AddFlags, RecomputeFlags)
+    unsigned int childFlags;                  // OR of the children's ownFlags and childFlags; each bit gates one of the child walks (RecomputeFlags)
     unsigned char field_0x24;
-    // Byte +0x25 is a bitfield: the constructor's single merged store of all
-    // four low bits is VC6's bitfield code shape. Bit 0 enables the gated child
-    // walks, bit 3 excludes a child from every walk; bit 2 is set by slot 16
-    // and also excludes a child from slots 9 and 10.
+    // The object's state. The gated child walks pass a call only to an
+    // enabled child, and no walk visits a child pending release.
 public:
-    // Read directly by non-member collision queries; original access is unknown.
-    unsigned char isEnabled : 1;              // bit 0: cleared by Disable (slot 4), set by Enable (slot 5)
+    // Read directly by the collision queries outside the class.
+    //! codegen: these four are bitfields: the constructor sets them in one store -> GAMEOBJECT.md#fields
+    unsigned char isEnabled : 1;              // cleared by Disable, set by Enable
 protected:
-    unsigned char receivesNetworkMessages : 1; // bit 1: set and cleared with bit 0; gates OnNetworkMessage (slot 24)
-    unsigned char isPaused : 1;               // bit 2: stored by SetPaused (slot 16)
-    unsigned char pendingRelease : 1;         // bit 3: set by MarkPendingRelease (slot 26); ReleaseDetached releases the marked children
-    char* classNames;                         // DebugMalloc'd string, starts empty; see 0x00469ce0
+    unsigned char receivesNetworkMessages : 1; // set and cleared with isEnabled; gates OnNetworkMessage
+    unsigned char isPaused : 1;               // stored by SetPaused; PreTick and Tick skip a paused child
+    unsigned char pendingRelease : 1;         // set by MarkPendingRelease; ReleaseDetached releases the marked children
+    char* classNames;                         // the RTTI class names of each constructor level, each followed by a comma (AppendClassName)
 };

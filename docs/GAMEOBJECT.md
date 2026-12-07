@@ -20,6 +20,8 @@ as four bytes of PE zero-fill. The native VC6 integration test
 derived test object, exercising the 8/0x2c-byte layouts, float/input virtual
 dispatch, child/context propagation and mutation guards during iteration.
 
+## Fields
+
 GameObjects form a tree. Most introduced slots walk the children and forward
 the same virtual call, gated by bits of the flag word at +0x20 and by each
 child's bit flags at +0x25.
@@ -39,7 +41,12 @@ child's bit flags at +0x25.
 The constructor's single merged store of bits 0-3 (`and al,0f0h; xor al,dl;
 or al,cl`) is VC6's code for four consecutive one-bit bitfield assignments; a
 mask expression produces a different sequence, so +0x25 is declared as
-bitfields. The other methods compile identically either way.
+bitfields. The other methods compile identically either way. GameObject.h
+tags the four bitfields `//! codegen`.
+
+`parent` and `isEnabled` are public because readers outside the class use
+them: the hierarchy helpers follow `parent`, and the non-member collision
+queries read `isEnabled`. The original access of both is unknown.
 
 ## Matches
 
@@ -109,5 +116,8 @@ Tree helpers and the iterator (strict exact, not yet calibration cases):
 | `GameObjectIterator` ctor / `0x00469a20` / dtor / `Next` | `0x00469950` / `0x00469a20` / `0x00469a40` / `0x00469a50` | 204 / 22 / 5 / 424 | The same walk as an iterator (0x94 bytes, `GameObjectIterator.h`); holds `0x0065b548` while running |
 
 `Unlink` (`0x004691f0`) returns `int` (`?Unlink@GameObject@@QAEHXZ`);
-every unit that calls it binds that name. `0x00469920` is the jump table of
+every unit that calls it binds that name. `AppendSibling` (`0x00469130`)
+takes two arguments (`ret 8`): GUIManager.cpp and KrustyUI::Create
+(`0x004988a0`) pass -1 as the second. GameObject.h also declares a
+one-argument `AppendSibling` that nothing calls. `0x00469920` is the jump table of
 `0x00469770`, not a function.
