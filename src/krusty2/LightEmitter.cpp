@@ -70,6 +70,7 @@ LightEmitter::~LightEmitter()
 }
 
 // A light has no geometry to prepare.
+//! order: an identical-code fold, so its place is unknown -> ORIGINAL_UNITS.md#definition-order
 int LightEmitter::PrepareGeometry()
 {
     return 1;
