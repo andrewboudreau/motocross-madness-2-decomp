@@ -308,8 +308,6 @@
     "src/krusty2/TrackRecord.h": {"addr-comment": 4, "offset-comment": 3, "placeholder-name": 1},
     "src/krusty2/TrackRecordDlg.h": {"addr-comment": 4, "offset-comment": 3, "placeholder-name": 1},
     "src/krusty2/TransparencyMod.h": {"addr-comment": 10, "offset-comment": 2},
-    "src/krusty2/TypeRegistry.cpp": {"addr-comment": 3},
-    "src/krusty2/TypeRegistry.h": {"addr-comment": 3},
     "src/krusty2/UIControlDefaults.cpp": {"addr-comment": 4, "offset-comment": 3},
     "src/krusty2/UIControlType.h": {"addr-comment": 9, "offset-comment": 1},
     "src/krusty2/UIDialog.h": {"addr-comment": 27, "offset-comment": 13, "placeholder-name": 10},

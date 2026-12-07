@@ -1,14 +1,13 @@
-// Reconstruction of D:\aardvark\VC\krusty2\TypeRegistry.cpp (literal
-// __FILE__ at 0x00575748; code 0x00521d00..0x00521f2b). A registry of type
-// names; an id is a name's index. CollisionObject's constructor asks it for
-// "CollisionObject" and "Vegetation" (src/krusty2). The method
-// name follows that krusty2 declaration; the field names are provisional.
+// TypeRegistry.h
+//
+// A registry of type names; an id is a name's index. CollisionObject's
+// constructor asks it for "CollisionObject" and "Vegetation".
 #ifndef TYPE_REGISTRY_H
 #define TYPE_REGISTRY_H
 
 class TypeRegistry {
 public:
-    TypeRegistry();                       // folded body 0x004676a0
+    TypeRegistry();
     ~TypeRegistry();
     // The id of `name`, appending it when it is new.
     char FindTypeId(const char* name);
@@ -17,7 +16,7 @@ public:
     char (*names)[0x80];
 };
 
-// 0x0068a490, and the pointer to it at 0x00575744.
+// The game's registry, and the pointer the other units use.
 extern TypeRegistry g_TypeRegistryInstance;
 extern TypeRegistry* g_TypeRegistry;
 
