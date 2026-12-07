@@ -21,8 +21,9 @@ no additional globals or initializers are introduced.
   between `0x0047e773` and `0x004825b0`.
 - Strong inference, Gridbase.cpp is `0x0047db60..0x0047dd9b`. `0x0047db60`
   owns the `.bss` just before the constructor's buffer pointer `0x006754a8`
-  (`0x006652a4..0x006754a4`). `0x0047d780` is called only from Grid1.cpp
-  code (`0x0047cd4e`), so its owner is open.
+  (`0x006652a4..0x006754a4`). `0x0047d780`, called only from Grid1.cpp code
+  (`0x0047cd4e`), is Grid1.cpp's
+  [BuildBlockTexture](GRID1.md#buildblocktexture).
 - Strong inference, Griddraw.cpp is `0x0047dda0..0x0048389f`. The TU's
   `.CRT$XCU` entries are `0x00566224..0x00566238`: the four per-TU vector
   initializers (code at `0x004807c0`), then `0x0047dda0` and `0x0047ddd0`.
@@ -109,8 +110,10 @@ file-local type with a constructor, stands in for its vector type:
 copy-initialisation gives the temporary.
 
 The row tables `g_gridRow16` and `g_gridRow17` precede the data of each
-Grid*.cpp unit (`0x0056c0c8`, `0x0056c174`, `0x0056c2ac`), so each unit has
-them as file statics, from a header that is not identified either.
+Grid*.cpp unit (Grid1.cpp `0x0056bfa8`, Gridbase.cpp `0x0056c0c4`,
+Griddraw.cpp `0x0056c174`, GridNode.cpp `0x0056c2ac`), so each unit has them
+as file statics, from a header that is not identified either. Gridbase.cpp
+does not define its copy yet.
 `g_gridIndices` runs from `0x0067a68c` to the next known global, 0xd8c
 bytes, so it holds at most 578 triangles. `g_gridVertexCache`'s constructor
 is inlined in its dynamic initializer `0x0047dde0` (the stamp set to -1, then
@@ -121,6 +124,17 @@ Reset with no node); its destructor `0x0047de10` is empty.
 Unsigned shorts: the draw data's error limits (`lowerErrorLimit` ..
 `previousUpperErrorLimit`, stored as 0xffff), `GridNode::maxError` (compared
 with `ja`) and the sample height.
+
+Gridbase.h (tier 2; the names are tier 3): Griddraw's vertex cache
+`0x0047de90` reads the halfword at +2 (`height`) and the signed bytes at
++4..+6 (`normal`) of sample i; `flipDiagonal` is +7 bit 0, which only
+EmitLeafEdgeFan `0x0047fe70` reads (NAMING.md). Terrain's loader
+(`0x00505e73`) allocates each `GridBaseBlock`, 0xd50 bytes, with
+`new(size, "Terrain.cpp", 0x1ab)`, constructs it with `0x0047dc20(stream)`
+and stores the pointer in Terrain+0xc14[]. `baseHeight` is at +0xd4c;
+RetestChangedVertices `0x00482760` walks the bands that `firstVertexByError`
+marks in `verticesByError`, and GetCellCorners `0x00483910` applies the
+height formula.
 
 ## Functions
 
@@ -463,8 +477,8 @@ differences are not a declaration-count effect
 
 ## Not reconstructed
 
-Gridbase's possible `0x0047d780`. Every Griddraw.cpp function start is now
-exact or a documented near miss.
+Gridbase.cpp's copy of the row tables ([Data](#data)). Every Griddraw.cpp
+function start is exact or a documented near miss.
 
 ## Remaining uncertainty
 

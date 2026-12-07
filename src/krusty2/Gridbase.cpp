@@ -1,6 +1,7 @@
-// Gridbase.cpp -- reconstruction of part of D:\aardvark\VC\krusty2\Gridbase.cpp.
-// See Gridbase.h and docs/GRIDDRAW.md. The only __FILE__ reference
-// (0x0047dc36, line 136) is in the GridBaseBlock constructor 0x0047dc20.
+// Gridbase.cpp
+//
+// The terrain's height-field blocks: the error curve tables, and loading a
+// block's samples and vertex order from a stream.
 
 #include "Gridbase.h"
 
