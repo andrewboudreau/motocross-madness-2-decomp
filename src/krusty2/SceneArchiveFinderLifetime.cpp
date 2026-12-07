@@ -1,10 +1,11 @@
-// Scene finder destruction is independently identified by TrackGame::Shutdown:
-// it calls this body on +0x574, then separately deallocates the same pointer.
-// This grouping does not establish original translation-unit ownership.
+// SceneArchiveFinderLifetime.cpp
+//
+// The scene finder's destructor.
+
 #include "SceneArchiveFinder.h"
 
-// Complete retail body at 0x00464e90 is RET. In particular it does not release
-// sceneArchive; preserve the observed destructor instead of inventing cleanup.
+// Empty: the scene archive stays open.
+//! retail-quirk: the destructor leaves the scene archive open -> EMPTY_LIFECYCLE_PROVIDERS.md#complete-body-and-independent-roles
 SceneArchiveFinder::~SceneArchiveFinder()
 {
 }
