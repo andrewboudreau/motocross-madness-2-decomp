@@ -174,7 +174,8 @@ class FollowCameraConstructorTests(unittest.TestCase):
                     # The candidate (or the negative control) supplies the constructor.
                     text = text.replace(extract(text, 'FollowCamera::FollowCamera(int flags)'), '')
                 edits = []
-                pattern = re.compile(r'^[^/\n]*?\b'+name+r'::(~?\w+)\([^;\n]*\)[^;{\n]*\{', re.M)
+                # The body's `{` may open on the signature's line or the next one.
+                pattern = re.compile(r'^[^/\n]*?\b'+name+r'::(~?\w+)\([^;\n]*\)[^;{]*\{', re.M)
                 for match in pattern.finditer(text):
                     if match[1] in retained: continue
                     start = text.index('{', match.start()); depth = 1; end = start+1
