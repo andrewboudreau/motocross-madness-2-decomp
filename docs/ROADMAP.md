@@ -45,7 +45,7 @@ and has all of these:
 | Linked census, all sizes | 3355/3522 strict exact (72.9% of bytes) |
 | Calibration | 3056/3057 pairs, 3108 cases (SetFollowedRacer only) |
 | Physics `--strict` | 1095/1154 |
-| `audit_bindings` | 227 files, 14446 bindings, 0 findings |
+| `audit_bindings` | 227 files, 14449 bindings, 0 findings |
 | Vtable audit | 7315/7317 slots ok, 2 informational |
 | Whole-image coverage | every byte of 0x401000..0x533040 attributed but 0x463a30 (now registered); no game code from retail bytes; nothing stubbed |
 | Live runs | last source-build run 2026-11-05; 529 commits to `src/` since |
@@ -195,9 +195,11 @@ tag per definition:
 | S6 | Identifier casing and names from retail strings (`LpGame`, `LpNetworkInterface`, DDERR names) | objproof NAME-ONLY, sentinels |
 | S7 | Layout asserts to a test-only file; scaffolding (`*Call` views, per-unit vector helpers, `volatile`) onto real declarations | `accuracy_diff` 0 regressions, emu cases; keep with `//! codegen` where a sentinel flips |
 
-Before S1: re-anchor the 11 tests that find code by comment text, and move the
-335 data addresses that `linked_data_accuracy` reads from comments into the
-bindings.
+Before S1 (done 2026-12-07): the 11 tests that found code by comment text
+anchor on code (`tools/unit_source.py`), and a copy of the tree with every
+comment stripped passes them. Of the 335 comment/address pairs, only three
+data addresses reached `linked_data_accuracy` through a comment; they are
+bound (GR_BitString's mask tables).
 
 ### W6. Types and names (L)
 

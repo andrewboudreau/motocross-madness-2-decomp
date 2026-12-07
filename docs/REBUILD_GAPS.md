@@ -864,12 +864,12 @@ header statics found by content). The report is `work/linked-data/report.md`
 (ignored). It lists differences with their int/float readings, size
 mismatches, unbound symbols, and retail game data that no bound symbol covers.
 
-Result for the 223-unit build (2026-12-07):
+Result for the 222-unit build (2026-12-07):
 
 | Category | Symbols | Equal bytes (initialised) | Different | Unbound |
 |---|---:|---:|---:|---:|
-| game | 751 | 1,131,741 (9,975) | 0 | 62 (961 B: 53 header-static copies, `Grid1.cpp`'s two row tables, 7 port-only AutoRace statics; 3 nonzero) |
-| string literals | 2,153 | 30,853 | 0 | 117 (112 local `__FILE__` paths, 5 port-only) |
+| game | 744 | 1,131,741 (9,975) | 0 | 55 (940 B: 53 header-static copies and `Grid1.cpp`'s two row tables; 2 nonzero) |
+| string literals | 2,148 | 30,853 | 0 | 112 (local `__FILE__` paths) |
 | `__real` constants | 334 | 1,412 | 0 | 1 |
 | GUIDs | 18 | 288 | 0 | 0 |
 

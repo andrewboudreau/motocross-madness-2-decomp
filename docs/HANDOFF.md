@@ -17,7 +17,7 @@ chronology. Replace this file when the state changes; don't append to it.
 | Linked census `python tools/linked_accuracy.py --strict` | 2672/2839 bound bodies of 32 bytes or more strict exact, 860,049 of 1,184,819 bytes (72.6%); 167 nonexact, 16 of them masked-exact. All sizes: 3355/3522, 72.9%. |
 | Physics runner `python tools/run_physics_samples.py --strict` | 1095/1155 strict exact |
 | Game build `python tools/build_game.py` | 222/222 TUs compile and link; no sample or bring-up code is linked. Last live run 2026-11-05; see ROADMAP W2. |
-| `tools/audit_bindings.py` | 227 files, 14446 bindings, 0 findings |
+| `tools/audit_bindings.py` | 227 files, 14449 bindings, 0 findings |
 | Full pytest suite (with private inputs) | 688 passed, 11 skipped, about 30 min (2026-11-29) |
 | `make test` (no private inputs) | 755 tests OK, 214 skipped |
 
