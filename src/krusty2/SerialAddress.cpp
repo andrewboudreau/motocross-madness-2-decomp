@@ -1,6 +1,4 @@
-// Complete strict serial-selection conversion group.
-// Names and original TU ownership are provisional; see docs/SERIAL_ADDRESS.md.
-// Proximity to Net.cpp and NetProcs.cpp does not establish ownership.
+// SerialAddress.cpp
 //
 // BuildComPortAddress converts SerialPopupDlg's selection indices
 // (SerialSettings, NetProcs.h) into the DirectPlay DPCOMPORTADDRESS
