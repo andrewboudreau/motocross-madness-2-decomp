@@ -25,9 +25,10 @@ code from `0x00401a30` on belongs to AuralScape.cpp; see
 [AURALSCAPE](AURALSCAPE.md).
 
 Exact: all 24 functions (9, 10 and 5). Two source forms were needed:
-- `0x00401310` stores `field_0x30`, `field_0x44` and `field_0x40` in that
-  order.
-- `0x004017a0` writes the degrees-to-radians constant as `0.01745329f`.
+- `0x00401310` (Create) stores `isVisible`, `viewDistance` and `arcadeView`
+  in that order.
+- `0x004017a0` (StartSpin) writes the degrees-to-radians constant as
+  `0.01745329f`.
 
 LightEmitter.h, MemTag.h and ObjectPicker.h gained the declarations these
 files call.

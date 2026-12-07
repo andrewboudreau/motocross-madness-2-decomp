@@ -5,7 +5,7 @@
     "src/krusty2/AgeManager.cpp": {"status-comment": 1},
     "src/krusty2/AgeManager.h": {"addr-comment": 4, "offset-comment": 2},
     "src/krusty2/ArcadeObject.cpp": {"placeholder-name": 2, "reinterpret-cast": 4},
-    "src/krusty2/ArcadeObject.h": {"addr-comment": 16, "offset-comment": 6, "placeholder-name": 2},
+    "src/krusty2/ArcadeObject.h": {"placeholder-name": 2},
     "src/krusty2/Arrow.cpp": {"addr-comment": 1, "placeholder-name": 2},
     "src/krusty2/Arrow.h": {"addr-comment": 10, "offset-comment": 1, "placeholder-name": 3},
     "src/krusty2/AuralScape.cpp": {"placeholder-name": 4, "reinterpret-cast": 3},
