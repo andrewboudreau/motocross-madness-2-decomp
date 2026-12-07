@@ -270,9 +270,11 @@ Net and MSZoneInterface. The score interface (`0x00556d80`) and class
 lobby property queries. The application tag (`0x00556dc0`) is shared by
 DirectPlay session setup, connection enumeration and Zone score reporting.
 
-The values, sizes and readonly storage match retail. Their descriptive names
-and original defining TU remain unproven. `tests/test_directx_guids.py`
-compiles both identifier providers with VC6 SP3 and checks exported symbol
+The values, sizes and readonly storage match retail. The Windows SDK headers
+lack the values, and the names follow their use in MSZoneInterface.cpp: their
+descriptive names and original defining TU remain unproven.
+`tests/test_directx_guids.py` compiles both identifier providers with VC6
+SP3 and checks exported symbol
 names, extents, storage flags and every byte against the hash-pinned private
 EXE. Supplying these constants resolves linker dependencies; it does not
 establish that the original external lobby service is operational.

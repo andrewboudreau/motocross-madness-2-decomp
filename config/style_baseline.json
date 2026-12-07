@@ -174,7 +174,7 @@
     "src/krusty2/LightEmitter.cpp": {"placeholder-name": 5},
     "src/krusty2/LightEmitter.h": {"addr-comment": 13, "offset-comment": 7, "status-comment": 2, "placeholder-name": 7},
     "src/krusty2/Lzw.cpp": {"addr-comment": 5, "status-comment": 2},
-    "src/krusty2/MSZoneInterface.cpp": {"addr-comment": 11, "offset-comment": 1, "placeholder-name": 9},
+    "src/krusty2/MSZoneInterface.cpp": {"placeholder-name": 9},
     "src/krusty2/Main.cpp": {"addr-comment": 2},
     "src/krusty2/Main.h": {"addr-comment": 2},
     "src/krusty2/ManagedTexture.h": {"addr-comment": 5, "offset-comment": 9, "placeholder-name": 1},

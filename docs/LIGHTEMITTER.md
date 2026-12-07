@@ -32,12 +32,15 @@ Names are provisional.
   `g_TrackGame` is placed here because `0x0056e26c` follows this
   file's strings in .data (strong inference). `SendDebugMessage` is
   now declared variadic (retail calls `_vsnprintf`). 16 cases, including
-  the lobby queries `0x004aa360` and `0x004aa4e0`: their response checks
-  are separate `if (...) goto failed;` tests with the shared free/return 0
-  block under the last test, which gives retail's failure-block placement
-  (one `||` condition moves the block). The soultree
-  physics inlines inside this TU (`0x004aa150..0x004aa340`) stay in
-  `samples/physics`.
+  the lobby queries `0x004aa360` and `0x004aa4e0`
+  ([The lobby queries](#the-lobby-queries)). The per-file vectors are
+  `0x00685170`, `0x00685180`, `0x00685190` and `0x00685160`, initialised by
+  `0x004aa010..0x004aa14b`. The soultree physics inlines inside this TU
+  (`0x004aa150..0x004aa340`) are registered in `SoultreePhysicsMethods.cpp`;
+  one of them reads this file's y axis
+  ([UNIT_LAYOUT.md](UNIT_LAYOUT.md)). MSZoneInterface.cpp's `//!` tags point
+  at the entries under
+  [MSZoneInterface.cpp functions](#mszoneinterfacecpp-functions).
 
 ## Function names
 
@@ -192,3 +195,24 @@ unrelated stack value as the index; the caller rules that out. In the
 directional case retail inlines the negation and the rotation, grouping the
 components as (x*m11 + z*m31) + y*m21, (z*m32 + y*m22) + x*m12 and
 (z*m33 + y*m23) + x*m13.
+
+## MSZoneInterface.cpp functions
+
+### The lobby queries
+
+GetLobbyPreset `0x004aa360` and GetLobbyRank `0x004aa4e0`, exact (384/384
+and 393/393, re-measured 2026-12-07). Their
+response checks are separate `if (...) goto failed;` tests with the shared
+free/return 0 block under the last test: that places the failure block right
+after the last test, falling through from it as in retail. One `||`
+condition sinks the block to the end
+([VC6_OPERAND_ORDER.md](VC6_OPERAND_ORDER.md)). MSZoneInterface.cpp tags
+both `//! codegen`.
+
+### The TrackGame instance
+
+`g_TrackGameInstance` (`0x006851a0`) and `g_TrackGame`, the pointer to it at
+`0x0056e26c` ([TRACKGAME_GLOBAL.md](TRACKGAME_GLOBAL.md); why the pointer is
+defined here is in the MSZoneInterface.cpp bullet above). The dynamic
+initializer `0x004aa7b0..0x004aa7e9` follows the file's functions, so both
+are defined after them (tagged `//! codegen`).

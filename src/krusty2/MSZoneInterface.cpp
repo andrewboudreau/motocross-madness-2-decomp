@@ -1,7 +1,9 @@
-// MSZoneInterface.cpp (literal __FILE__ at 0x0056e1b4, xrefs 0x004aa36c..
-// 0x004aa64d; code 0x004aa010..0x004aa7e9): the MSN Gaming Zone lobby
-// queries and score report of the network-game object at TrackGame+0x3410,
-// and the global TrackGame instance. Names are provisional.
+// MSZoneInterface.cpp
+//
+// The MSN Gaming Zone side of a game a lobby launched: TrackGame's
+// networkGameObject asks the lobby for the race preset and the player's rank
+// and reports the race's scores to the Zone. The file also defines the game's
+// TrackGame.
 
 #include <string.h>
 #include <windows.h>
@@ -10,29 +12,26 @@
 
 #include "DebugAlloc.h"
 
-// The per-file vector constants (see src/krusty2/Math3D.h):
-// 0x00685170, 0x00685180, 0x00685190 and 0x00685160, initialised by
-// 0x004aa010..0x004aa14b. The soultree physics inlines that follow them
-// (0x004aa150..0x004aa340, kept in samples/physics) read this file's Y axis.
+// The zero vector and the three unit axes, the set Math3D.h gives every unit
+// that includes it.
 static const Vector3 kVec3Zero = Vector3(0.0f, 0.0f, 0.0f);
 static const Vector3 kVec3XAxis = Vector3(1.0f, 0.0f, 0.0f);
 static const Vector3 kVec3YAxis = Vector3(0.0f, 1.0f, 0.0f);
 static const Vector3 kVec3ZAxis = Vector3(0.0f, 0.0f, 1.0f);
 
-// The GUIDs at 0x00556d80..0x00556def (defined in NetworkGuids.cpp; names follow their
-// use below; the Windows SDK headers lack the values): the score object's interface
-// and class (CoCreateInstance), the player GUID sent with both queries, the
-// application GUID (also used by Net.cpp) and the two property tags.
+// The score object's interface and class (for CoCreateInstance), the player
+// GUID sent with both queries, the application GUID (Net.cpp's too) and the
+// two property tags, defined in NetworkGuids.cpp.
 extern const GUID g_ZoneScoreInterfaceGuid;
 extern const GUID g_ZoneScoreClassGuid;
 extern const GUID g_LobbyQueryPlayerGuid;
 extern const GUID g_NetApplicationGuid;
-extern const GUID g_LobbyPresetPropertyGuid;  // 0x00556dd0 GetLobbyPreset
-extern const GUID g_LobbyRankPropertyGuid;    // 0x00556de0 GetLobbyRank
+extern const GUID g_LobbyPresetPropertyGuid;  // GetLobbyPreset's
+extern const GUID g_LobbyRankPropertyGuid;    // GetLobbyRank's
 
 // Lobby system messages DPLMSG_GETPROPERTY and DPLMSG_GETPROPERTYRESPONSE
 // (dplobby.h layout). The message types and the SendLobbyMessage flag are
-// macros with the values of VC98 DPLOBBY.H.
+// macros with DPLOBBY.H's values.
 #define DPLMSG_STANDARD            0x00000002
 #define DPLSYS_GETPROPERTY         0x00000007
 #define DPLSYS_GETPROPERTYRESPONSE 0x00000008
@@ -54,7 +53,7 @@ struct DPLMsgGetPropertyResponse {
     char data[1];
 };
 
-// The COM object 0x004aa670 creates; the called slots are named after their arguments (tier 3).
+// The Zone's score object, which SubmitScores creates.
 struct ZoneScoreInterface {
     virtual long __stdcall QueryInterface(const GUID& iid, void** result);
     virtual unsigned long __stdcall AddRef();
@@ -82,11 +81,10 @@ void MSZoneInterface::SetDirectPlay(DirectPlay4A* a, DirectPlayLobby3A* b)
     lobby = b;
 }
 
-// Sends a GETPROPERTY request for the preset and waits up to
-// 15 seconds for the answer. Returns 0 on failure; 1 otherwise (also when
-// another message arrives first). The response checks are separate `goto
-// failed` tests: that places the failure block right after the last test,
-// falling through from it as in retail; one `||` condition sinks it to the end.
+// Sends a GETPROPERTY request for the preset and waits up to 15 seconds for
+// the answer. Returns 0 on failure; 1 otherwise (also when another message
+// arrives first).
+//! codegen: the response checks as separate `goto failed` tests -> LIGHTEMITTER.md#the-lobby-queries
 int MSZoneInterface::GetLobbyPreset(char* buffer, unsigned int size)
 {
     DPLMsgGetPropertyResponse* response;
@@ -132,6 +130,7 @@ failed:
 }
 
 // The same for the rank property.
+//! codegen: the response checks as separate `goto failed` tests -> LIGHTEMITTER.md#the-lobby-queries
 int MSZoneInterface::GetLobbyRank(char* buffer, unsigned int size)
 {
     DPLMsgGetPropertyResponse* response;
@@ -212,8 +211,7 @@ failed:
     return 0;
 }
 
-// 0x006851a0 and the pointer to it at 0x0056e26c (in .data right after
-// this file's strings); the dynamic initializer 0x004aa7b0..0x004aa7e9
-// follows the functions above.
+// The game, and the pointer through which every unit reaches it.
+//! codegen: these two after the functions, where retail initialises them -> LIGHTEMITTER.md#the-trackgame-instance
 TrackGame g_TrackGameInstance;
 TrackGame* g_TrackGame = &g_TrackGameInstance;
