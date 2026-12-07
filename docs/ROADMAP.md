@@ -50,7 +50,7 @@ and has all of these:
 | Whole-image coverage | every byte of 0x401000..0x533040 attributed but 0x463a30 (now registered); no game code from retail bytes; nothing stubbed |
 | Live runs | last source-build run 2026-11-05; 529 commits to `src/` since |
 | Source | 467 files, 136,275 lines; 74% of comment lines are decompilation artifacts (addresses, offsets, match status) |
-| Units | 103 of 107 retail unit names present (92 in exact case); 3220/3244 functions in retail order; 118/174 units identical in layout |
+| Units | 103 of the 107 confirmed unit entries carry their retail name in exact case (U1; the other four are U3 merges); 3220/3244 functions in retail order; 118/174 units identical in layout |
 | Placeholders | 325 `field_0x`, 134 padding members, 8 `UnknownVirtualSlotN`, 678 `reinterpret_cast`s, 76 link aliases |
 | Docs | 257 files; 38 cite missing files; the notes saying the game does not link were rewritten as history (2026-12-07) |
 
@@ -96,10 +96,14 @@ refactors need. Each tool gets tests.
 | `tools/nonexact_proof.py` | runs every nonexact body's emu case at both control words, checks probes and a planted mutation |
 | `make prepush` | static_check, progress check, build-and-link, audit, sentinels, input-free tests in one command |
 
-Status 2026-12-07: sentinels, tests_for, objproof, token_equiv, style_lint
-(13,547 flagged lines after S2, `docs/STYLE_LINT.md`) and `make prepush` are
-in. nonexact_proof is built and its first full run is in progress; the pin
-registry is open.
+Status 2026-12-07: all eight are in. The pin registry holds 224 pins in
+`tests/pins.json`; `tools/pins.py --check` recomputes them and `--update`
+repins at two roots ([TOOLCHAIN.md](TOOLCHAIN.md#pin-registry)).
+`tools/nonexact_proof.py` ([NONEXACT_PROOF.md](NONEXACT_PROOF.md)) proved
+every nonexact row with an emulation case on the 5275cb2e build: 165 of
+167 rows, 318,974 of 324,770 bytes, none differing from retail.
+Scene::ReadAnimations and EcoSystem::WriteListing have no case yet. The
+style lint stands at 13,547 flagged lines after S2 (`docs/STYLE_LINT.md`).
 
 ### W2. Live validation and #36 (M, needs the user's console session)
 
@@ -174,7 +178,7 @@ Retail compiled 107 named units (plus about 90 unnamed) from one flat folder,
 | Batch | Work | Main risk |
 |---|---|---|
 | U0 | Done 2026-12-07: `tools/move_unit.py` (dry run by default; rewrites cases, targets, tests, fixtures, docs, config, includes and `__FILE__:` binding keys, and reports what it will not rewrite) and `config/units.json` from `tools/unit_manifest.py` (222 units, all 107 retail names; link-order ratchet 35 today, 30 planned). [MOVING_UNITS](MOVING_UNITS.md) has the recipe. The U1 dry run plans 2,114 edits in 221 files, 74 findings for a person (68 stems that are also class names) and 19 pins to re-run | none |
-| U1 | 13 pure renames to retail names | fixture repins |
+| U1 | Done 2026-12-07: 13 renames to retail names; every confirmed unit name is now spelled as retail spells it except the four U3 merges | objproof 99 units IDENTICAL, the 10 case-only renames differ only in their `__FILE__` literal and the 3 respelt units compile IDENTICAL under their old names; 21 pins repinned (digests only); census unchanged, `accuracy_diff` 0 regressions |
 | U2 | Flatten `src/reconstructed` and `src/krusty2/*` into `src/krusty2`; SDK stand-ins to `src/sdk`; one DebugAlloc.h | touches 3064 cases and 131 pins; needs a freeze window |
 | U3 | Merges with strong evidence: FollowCam, PCTexMap, TextureCache, PCInputDeviceType, Terrain's support files, CollisionPoint, KrustyBike data | two sentinels sit in merge targets; one merge per commit, `accuracy_diff` 0 regressions |
 | U4 | Rename the 22 files whose names cannot sort where retail links them | link position, kept COMDAT copies |
@@ -232,8 +236,9 @@ disagree and 178 cannot be verified. `tools/strip_offset_comments.py` removed
 an annotation only where every annotation in its comment agrees, and kept the
 descriptive text (a word-by-word check): 3,435 comments lost the annotation,
 566 went entirely and 2 whole lines went. `token_equiv` finds the 185 files
-equivalent and `objproof` the 198 affected units IDENTICAL. The `offset-comment` count fell from 6,445 lines to 3,370; most of
-the rest are offsets inside sentences, which S3 rewords. The 20 disagreements
+equivalent and `objproof` the 198 affected units IDENTICAL. The
+`offset-comment` count fell from 6,445 lines to 3,370; most of the rest are
+offsets inside sentences, which S3 rewords. The 20 disagreements
 are comments about another object (18 message fields that name their source's
 offsets, FollowCamera.h:139, Recorder.h:20); S3 rewrites them.
 

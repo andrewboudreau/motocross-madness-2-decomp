@@ -18,31 +18,37 @@ chronology. Replace this file when the state changes; don't append to it.
 | Physics runner `python tools/run_physics_samples.py --strict` | 1095/1155 strict exact |
 | Game build `python tools/build_game.py` | 222/222 TUs compile and link; no sample or bring-up code is linked. Last live run 2026-11-05; see ROADMAP W2. |
 | `tools/audit_bindings.py` | 227 files, 14449 bindings, 0 findings |
-| Full pytest suite (with private inputs) | 792 passed, 11 skipped, about 40 min (2026-12-07, 510fc421) |
-| `make test` (no private inputs) | 804 tests OK, 214 skipped |
+| Full pytest suite (with private inputs) | 875 passed, 11 skipped, about 40 min (2026-12-07, a1ad8872) |
+| `make test` (no private inputs) | 947 tests OK, 218 skipped |
+| Pin registry `python tools/pins.py --check` | 224 pins in `tests/pins.json`, all current |
+| Nonexact behaviour proof `python tools/nonexact_proof.py` | 165 of the 167 nonexact rows of 5275cb2e proven: no difference from retail at fpcw 0x27f and 0x7f, every probe reached, every planted mutation caught; 2 rows have no case |
 | Style lint `python tools/style_lint.py --summary` | 13,547 flagged lines in 452 of 465 files; static_check fails on any rise above `config/style_baseline.json` ([STYLE_LINT.md](STYLE_LINT.md)) |
 
-Every linked nonexact body but six has a differential emulation case in
-`tools/emu_cases/`. The linked-build census in FAR_MISS_TRIAGE.md found no
-behavioural difference in any of them, so the remaining misses are scheduling,
-register-allocation or layout differences, not gameplay bugs. The 2026-12-07
-audit classed the 170 nonexact rows as 48 closable with a known lever, 96
-register or scheduling only, 21 needing a re-read of the bytes and 5 unmeasured
-(ROADMAP W7).
+Every nonexact body but two has a differential emulation case in
+`tools/emu_cases/`, and [NONEXACT_PROOF.md](NONEXACT_PROOF.md) proves each of
+them: 800 inputs at both control words, every probe reached, a planted
+mutation caught. No case differs from retail. Five rows agree only through a
+named harness artefact (a fault at another frame depth, or both runs stopping
+at the instruction limit with the same calls). The remaining misses are
+therefore scheduling, register-allocation or layout differences, not
+gameplay bugs. The 2026-12-07 audit classed the 170 nonexact rows as 48
+closable with a known lever, 96 register or scheduling only, 21 needing a
+re-read of the bytes and 5 unmeasured (ROADMAP W7).
 
 ## Last stretch (newest first)
 
 | Commit | Change |
 |---|---|
+| (this push) | W4 U1: 13 units take their retail names (`bikerace.cpp`, `FollowCam.cpp`, `PCTexMap.cpp`, `TextureCache.cpp`, ...). objproof 99 units IDENTICAL, the renamed ones differ only in their `__FILE__` literal; census unchanged; TextureCache now links in retail order. |
+| (this push) | W1: `tools/nonexact_proof.py` proves the 165 nonexact rows that have an emulation case ([NONEXACT_PROOF.md](NONEXACT_PROOF.md)); the pin registry moves 228 pins from 47 fixtures and 25 modules into `tests/pins.json` (`tools/pins.py`). |
+| a1ad8872 | W5 S2: 4,003 offset, slot and size annotations that VC6's own layout confirms are gone (`tools/layout_report.py`, `tools/strip_offset_comments.py`; token_equiv 185 files, objproof 198 IDENTICAL). |
+| 4d95c41e | W3: `mcm2.rc`, built with VC6 RC; the linked `.rsrc` equals retail's but for its section address. |
 | 13c1823a..1bdc7549 | W7: RadarOverlay::DrawTrackOutline 0x51c720 and the SP and MP race-info `HandleEvent` 0x4507a0 and 0x4513a0 are exact (block-scoped buffers make VC6 reload through the address kept from the loop test; both extents are now registered in full). LoadEventObjects 0x4de590 rose from 5876 to 6140 of 7952 and WriteTga 0x512990 from 418 to 570 of 1074 ([TGAFILE](TGAFILE.md) records that its census score fell). [PRECOMPILED_HEADERS](PRECOMPILED_HEADERS.md): retail's set-bearing units were `/YX` creators; a blanket PCH build costs 2 exact functions, so the build has none. SegmentSegmentDistance 73 -> 613/1471 is on a branch, not merged: it moves expected values in two test files. |
 | 510fc421, 31bc7b94 | W5 S1: 4,940 address comments that a binding or calibration case holds are gone (`tools/strip_address_comments.py`; token_equiv 340 files, objproof 222 IDENTICAL). Kept text is capitalised as a sentence unless it starts with a code word. The style lint has a ratchet baseline and `make prepush` runs the pre-push checks. |
 | (W3 shadow slice) | The shadow fill left `src/bringup` for `src/reconstructed/ShadowFill.cpp`. The edge set-up 0x461d60 is a constructor (retail returns `this` in eax) and strict exact with a named initial numerator; the rasteriser 0x461e60 follows Hecker's TextureMapTriangle, returns 1 and is 653/1636. `X87FloatToInt.h` is deleted and AutoRaceTick left the game for the runtime's port, so no bring-up code is linked. |
 | f9939d5d, f7a2a536, 5275cb2e | PickFollowedRacer 0x4a9d20 (the retry counter declared in the random-pick branch) and CreatePodiumScene 0x45d480 (x*x held in a double) are exact; the picker moved into FollowRacer.cpp and no sample is linked. |
 | 88eed16b, 5891643e | The gearbox views VehicleSpeedState and TireAux are folded into EngineGearbox, and its destructor is the shared 0x464e90. VehicleWheelAux stays a view, because dropping its forward declaration costs CreateRacers 6 bytes. SoultreePhysicsBaseObject +0xfc is a Vec3. KbSink loses its phantom slots. Terrain +0xbe8 is 3 in all 51 retail tracks. See NAMING.md. |
 | 4b957d0c, d8b4e20e | TerrainVec3 is folded into Vec3. The free operators are in `math/Vec3Ops.h`, and Terrain.cpp emits `Vec3::operator*=` itself. SimulateLookAhead goes 1742 -> 1763. CollisionVec3 is not a name-only fold: its constructor is declared only. See NAMING.md. |
-| (measured, not committed) | Folding CollisionVec3 into Vec3 costs 14 functions and gains none (whole-build `linked_accuracy`, 885820 -> 868067 exact bytes). Both its out-of-line constructor and its member-store operators are needed. See NAMING.md "CollisionVec3 fold measured". |
-| Vehicle shock views retired | Bike/Vehicle use Suspension.h's InlineShock/RotatingShock; VehicleWheel `inlineShock`/`rotatingShock`. AddWheel keeps int parameters and ApplyShockForces a plain-struct view (both measured). The ShockVec3 -> Vec3 fold is blocked by the declaration window. See NAMING.md "Vehicle shock views retired". |
-| dc7096ff | D3DIMSoultreeShadow::BuildShadowVertices 0x446f40 is exact, 147 -> 1524/1524. It uses an indexed loop so the induction pointers are formed after the guard, reads mesh fields in place, and tests `k <= count - 3`. |
 
 ## Reproduce
 
