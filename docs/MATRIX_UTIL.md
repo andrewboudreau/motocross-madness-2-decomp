@@ -13,7 +13,7 @@ The matrix helpers' order and bodies follow the DirectX 5 SDK sample
 `ViewMatrix`, `RotateZMatrix`, `MatrixMult`); `MatrixInverse` has the shape
 of `d3dmath.cpp`'s `D3DMath_MatrixInvert` without the translation row. That is
 external context for the provisional names, not proof; retail differs from the
-SDK where noted.
+SDK where noted. The `//!` tags in the source point at the entries below.
 
 | Function | Retail VA | Bytes | Status | Notes |
 |---|---|---:|---|---|
@@ -27,105 +27,53 @@ SDK where noted.
 | `RotateZMatrix` | `0x004a17f0` | 106 | strict exact | |
 | `MatrixMult` | `0x004a1860` | 123 | strict exact | Both matrices by value; `result(i, j) += a(k, j) * b(i, k)` |
 | `MatrixInverse` | `0x004a18e0` | 362 | strict exact | Upper 3x3 by cofactors, `inverse * (...)`; `ZeroMatrix` when the determinant is zero |
-| `ProjectPoints` (strided perspective transform) | `0x004a1a50` | 175 | not exact (171/175) | In the unit with a status comment; one `fld`/`fmul` operand pair in the last row |
-| `TransformPoints` | `0x004a1b00` | 196 | strict exact | Inline assembly in retail and here ([INLINE_ASM.md](INLINE_ASM.md)): ebp frame, `fxch` pairing, `cmp edx, 0` negative-index loop |
+| `ProjectPoints` (strided perspective transform) | `0x004a1a50` | 175 | not exact (171/175) | Tagged `//! nonmatching` ([ProjectPoints](#projectpoints)); one `fld`/`fmul` operand pair in the last row |
+| `TransformPoints` | `0x004a1b00` | 196 | strict exact | Inline assembly in retail and here, tagged `//! asm` ([INLINE_ASM.md](INLINE_ASM.md#transformpoints-0x004a1b00)): ebp frame, `fxch` pairing, `cmp edx, 0` negative-index loop |
 | `kVec3` set `_$E1`..`_$E11` | `0x004a1bd0..0x004a1d0b` | | strict exact | 8 initializers, globals `0x685030..0x685068` |
 
-Codegen evidence for the types (`Matrix4`, `Vector3`):
+## Types
 
 - An empty user-declared `Matrix4` constructor makes VC6 copy a by-value
   result straight from the returned pointer (the Camera constructor needs it,
   and so does PhysicsBody::SetInertia `0x004cbe40`). Without it, as a POD
   struct, VC6 inserts an extra 64-byte copy. D3DMATRIX has one under
   D3D_OVERLOADS.
-- `MatrixMult` matches only through D3DMATRIX's `operator()(row, column)`
-  accessor; plain `m[i][j]` indexing swaps the `fld`/`fmul` operands
-  whichever way the product is written.
-- `Vector3` has d3dvec.inl's `operator[]` (`(&x)[i]`). `0x004a1300`'s two dot
-  products match only when the components are read through it and summed as
-  `z + (x + y)`; `0x004a10e0` writes the same association with member access.
-  Written operand order of a product never changes the code; the accessor
-  form and the association do.
-- `MatrixInverse` matches only with the cofactor subexpressions repeated in
-  the determinant and the results (the compiler shares them). Naming them as
-  locals keeps `c11` in a register and swaps the determinant's `fld`/`fmul`;
-  `determinant != 0.0f` (inverse first, `ZeroMatrix` in the else) gives the
-  retail block order, and VC6 reuses the dead by-value parameter as the
-  `ZeroMatrix` return slot in both.
-- `0x004a1a50` keeps typed `Vector3` cursors stepped by the strides in a
-  count-down loop; VC6 reorders the sums itself (retail sums z, y, x for w and
-  y, z, x / y, x, z for the rows), so the written term order does not matter.
+- `Vector3` has d3dvec.inl's `operator[]` (`(&x)[i]`), which the plane
+  helpers' dot products read through ([DotProduct](#dotproduct)). Tagged
+  `//! codegen` in the header.
 
-## ProjectPoints forms tried
+## Functions
 
-The notes the near-miss sample carried before `0x004a1a50` moved into
-`src/krusty2/MatrixUtil.cpp` (the shadow passes call it for perspective
-shadows):
+### NormalizeVector
 
-```text
-0x004a1a50 (strided perspective transform, 175 bytes): 171/175; only the z
-  term of the last row loads the vector before the matrix element (retail
-  loads m[2][2] first). The typed cursors with a count-down loop are what
-  give the retail +4/+8 pointer bias and the register use; VC6 reorders the
-  sums itself (retail sums z, y, x for w and y, z, x / y, x, z for the
-  rows), so the written term order does not matter.
-  Also tried without gain: for/while/guarded do-while and count-up loops,
-  the increments in the for header or reordered, float*/char* cursors, the
-  point copied into locals or a Vector3, a stride or matrix-reference local,
-  an inline point-transform helper (pointer, reference or by-value point),
-  the rows computed into x/y/z/w locals and the divide written as `/ w`.
-  Every extra live local (stride, counter, reference) reorders many products
-  at once. Redundant parentheses (docs/VC6_OPERAND_ORDER.md section 3): all
-  2112 bracketings, term orders and parenthesised products of the z row,
-  and all 4096 combinations of parenthesised products over the four sums,
-  in this file and inside src/krusty2/MatrixUtil.cpp, give 171 at
-  best. The Matrix4 operator()(row, col) and Vector3 operator[] accessors
-  (which decide MatrixMult's operand order) change nothing either, used
-  for every element or only for the z row / its z term. A second matrix or
-  point alias (reference/pointer) used in only one or two terms gives
-  126..171.
-  0..33 dead initialised int locals at the top give 171 at every count
-  (unlike the live locals above, they do not reorder it).
-  A D3DMATRIX-style matrix (a union of `_11`..`_44` members and m[4][4])
-  as the parameter type gives 171 with every operand order of the
-  x/z terms (512 forms); reached through a cast local it gives 121.
-  One term per statement (`float z = a; z += b; ...`): the z row alone in
-  all 24 term orders, with `dstPoint->z = z * w` or `z *= w`, gives 164 at best;
-  all four rows accumulated, products in each of their 6 orders and the
-  translation last (1296 forms), give 164 at best.
-  The operand order inside each of the twelve products (all 4096
-  combinations, session 14) gives 171 every time: VC6 canonicalises it.
-  Dead reads of matrix->m[2][2] (a dead local before the loop, a dead
-  z * m[2][2] product before w or after the z row) give 171: unlike frame
-  locals (SoultreeObject::WorldToLocalDirection), these indirect operands
-  are not aged by code that VC6 removes (session 18).
+The inline normalisation ReflectAndNormalize (`0x004a10e0`) and
+TriangleNormal (`0x004a11e0`) share. The squared length is summed as
+`z*z + ((x*x) + (y*y))`: the natural x + y + z order swaps the x87 loads in
+both, and TriangleNormal's offset dot loads `normal` first only with the
+inner squares parenthesised
+([VC6_OPERAND_ORDER.md](VC6_OPERAND_ORDER.md#3-redundant-parentheses-around-a-product)).
+Tagged `//! codegen`.
 
-  Leaf-age copies (s22, the form that made Griddraw 0x0047e600 exact): one
-  operand of a z-row product copied into a float local just before the
-  row is a live local here, not a folded one: m[2][2] 147, srcPoint->z
-  121, both 115, the x or y operands or the translation 113..142, and
-  m[2][2] copied at the loop top or before the loop 53 and 39.
-  Round 9 (2026-11-14), loop and cursor shapes: the parameters themselves
-  as cursors (43), loop-local cursors read from the parameters (40, 51
-  with only the source one), an index loop with `i * stride` (171), the
-  target cursor stepped first (171), `while (count-- > 0)` (24) and
-  `for (i = count; i > 0; i--)` (122).
-  Round 15, all 171: the source and target cursors typed apart (Vector3,
-  float* or char* each, eight pairings), the last z read through
-  `(&srcPoint->x)[2]` or a float cast (alone or in every row), the cursor
-  declarations or increments swapped, the source increment commuted,
-  through `&srcPoint->x` or as int arithmetic. Retail schedules `add ecx,
-  edi` right after the product that differs, as the candidate does.
+### DotProduct
 
-k-scan (s22): compiled behind 0..63 prepended typedefs, 0x004a1a50 has the
-same code at every count, so its difference is not a declaration-count
-effect (docs/VC6_OPERAND_ORDER.md section 2).
-2026-11-28 ruler: one to four dead global probe stores after the stride
-default, before the loop or after `count--` never fix the product (2
-differing instructions at best with the probe stores stripped).
-```
+The inline dot product of LinePlaneIntersection (`0x004a1300`). Its two dot
+products match only when the components are read through Vector3's
+`operator[]` and summed as `z + (x + y)`; ReflectAndNormalize writes the same
+association with member access. Written operand order of a product never
+changes the code; the accessor form and the association do. Tagged
+`//! codegen`.
 
-## ViewMatrix
+### TriangleNormal
+
+`c - a` is computed first: it stays on the x87 stack while `b - a` is
+spilled. The cross product is built by the Vector3 constructor with
+parenthesised products, and which products carry the parentheses is a
+tie-break: every form with four parenthesised products matches, three or five
+do not (a probe of all 64 forms;
+[VC6_OPERAND_ORDER.md](VC6_OPERAND_ORDER.md#3-redundant-parentheses-around-a-product)).
+Tagged `//! codegen`.
+
+### ViewMatrix
 
 `0x004a1500` takes `(from, direction, up, roll)` by value. It normalises
 `up` and `direction` in place. Each normalisation calls out-of-line helpers:
@@ -146,4 +94,98 @@ column copies between the x87 instructions (docs/VC6_OPERAND_ORDER.md
 section 3); the row-3 dots sum `z + (x + (y))` through member access
 (`DotMembers`). The index-accessor `DotProduct` in that association breaks
 `0x004a1300`, and in the `z + (x + y)` association swaps the x and y terms
-of the up row's dot here, so the file has both helpers.
+of the up row's dot here, so the file has both helpers. ViewMatrix and
+DotMembers are tagged `//! codegen`.
+
+### MatrixMult
+
+MatrixMult matches only through D3DMATRIX's `operator()(row, column)`
+accessor; plain `m[i][j]` indexing swaps the `fld`/`fmul` operands whichever
+way the product is written. Tagged `//! codegen`.
+
+### MatrixInverse
+
+MatrixInverse matches only with the cofactor subexpressions repeated in the
+determinant and the results (the compiler shares them). Naming them as locals
+keeps `c11` in a register and swaps the determinant's `fld`/`fmul`;
+`determinant != 0.0f` (inverse first, `ZeroMatrix` in the else) gives the
+retail block order, and VC6 reuses the dead by-value parameter as the
+`ZeroMatrix` return slot in both. Tagged `//! codegen`.
+
+### ProjectPoints
+
+`0x004a1a50`, 175 bytes; the shadow passes call it for perspective shadows.
+Not exact: 171/175, aligned 66/68 (re-measured 2026-12-07 with
+tools/match_one.py, unchanged): only the z term of the last row loads the
+point before the matrix element, where retail loads m[2][2] first. Tagged
+`//! nonmatching`.
+
+It keeps typed `Vector3` cursors stepped by the strides in a count-down loop;
+VC6 reorders the sums itself (retail sums z, y, x for w and y, z, x / y, x, z
+for the rows), so the written term order does not matter.
+
+The forms tried, as the near-miss sample recorded them before the function
+moved into MatrixUtil.cpp:
+
+```text
+0x004a1a50 (strided perspective transform, 175 bytes): 171/175; only the z
+  term of the last row loads the vector before the matrix element (retail
+  loads m[2][2] first). The typed cursors with a count-down loop are what
+  give the retail +4/+8 pointer bias and the register use; VC6 reorders the
+  sums itself (retail sums z, y, x for w and y, z, x / y, x, z for the
+  rows), so the written term order does not matter.
+  Also tried without gain: for/while/guarded do-while and count-up loops,
+  the increments in the for header or reordered, float*/char* cursors, the
+  point copied into locals or a Vector3, a stride or matrix-reference local,
+  an inline point-transform helper (pointer, reference or by-value point),
+  the rows computed into x/y/z/w locals and the divide written as `/ w`.
+  Every extra live local (stride, counter, reference) reorders many products
+  at once. Redundant parentheses (docs/VC6_OPERAND_ORDER.md section 3): all
+  2112 bracketings, term orders and parenthesised products of the z row,
+  and all 4096 combinations of parenthesised products over the four sums,
+  in the sample and in MatrixUtil.cpp, give 171 at
+  best. The Matrix4 operator()(row, col) and Vector3 operator[] accessors
+  (which decide MatrixMult's operand order) change nothing either, used
+  for every element or only for the z row / its z term. A second matrix or
+  point alias (reference/pointer) used in only one or two terms gives
+  126..171.
+  0..33 dead initialised int locals at the top give 171 at every count
+  (unlike the live locals above, they do not reorder it).
+  A D3DMATRIX-style matrix (a union of `_11`..`_44` members and m[4][4])
+  as the parameter type gives 171 with every operand order of the
+  x/z terms (512 forms); reached through a cast local it gives 121.
+  One term per statement (`float z = a; z += b; ...`): the z row alone in
+  all 24 term orders, with `dstPoint->z = z * w` or `z *= w`, gives 164 at best;
+  all four rows accumulated, products in each of their 6 orders and the
+  translation last (1296 forms), give 164 at best.
+  The operand order inside each of the twelve products (all 4096
+  combinations) gives 171 every time: VC6 canonicalises it.
+  Dead reads of matrix->m[2][2] (a dead local before the loop, a dead
+  z * m[2][2] product before w or after the z row) give 171: unlike frame
+  locals (SoultreeObject::WorldToLocalDirection), these indirect operands
+  are not aged by code that VC6 removes.
+
+  Leaf-age copies (the form that made Griddraw 0x0047e600 exact): one
+  operand of a z-row product copied into a float local just before the
+  row is a live local here, not a folded one: m[2][2] 147, srcPoint->z
+  121, both 115, the x or y operands or the translation 113..142, and
+  m[2][2] copied at the loop top or before the loop 53 and 39.
+  2026-11-14, loop and cursor shapes: the parameters themselves
+  as cursors (43), loop-local cursors read from the parameters (40, 51
+  with only the source one), an index loop with `i * stride` (171), the
+  target cursor stepped first (171), `while (count-- > 0)` (24) and
+  `for (i = count; i > 0; i--)` (122).
+  Also all 171: the source and target cursors typed apart (Vector3,
+  float* or char* each, eight pairings), the last z read through
+  `(&srcPoint->x)[2]` or a float cast (alone or in every row), the cursor
+  declarations or increments swapped, the source increment commuted,
+  through `&srcPoint->x` or as int arithmetic. Retail schedules `add ecx,
+  edi` right after the product that differs, as the candidate does.
+
+k-scan: compiled behind 0..63 prepended typedefs, 0x004a1a50 has the
+same code at every count, so its difference is not a declaration-count
+effect (docs/VC6_OPERAND_ORDER.md section 2).
+2026-11-28 ruler: one to four dead global probe stores after the stride
+default, before the loop or after `count--` never fix the product (2
+differing instructions at best with the probe stores stripped).
+```

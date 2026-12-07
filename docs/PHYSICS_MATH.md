@@ -102,7 +102,7 @@ OrientationAngles.cpp and AxisSettle.cpp define what it declares.
 - The layouts are D3DVECTOR's and D3DMATRIX's, and the inline operators
   mirror d3dvec.inl (D3D_OVERLOADS). Whether the game used the SDK types is
   tier 3; these helpers compile the same either way. Matrix4's empty
-  constructor matters to the code ([MATRIX_UTIL.md](MATRIX_UTIL.md)).
+  constructor matters to the code ([MATRIX_UTIL.md](MATRIX_UTIL.md#types)).
 
 ### CrossProduct
 

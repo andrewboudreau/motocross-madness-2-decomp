@@ -1,28 +1,25 @@
+// MatrixUtil.cpp
+//
+// The matrix and vector helpers: reflecting and normalising vectors, triangle
+// normals and line-plane intersections, the zero, identity, projection, view
+// and rotation matrices, products and inverses, and the point transforms the
+// shadows and models use.
 #include <math.h>
 
 #include "MatrixUtil.h"
 
-// Free matrix helpers in retail address order. Names are provisional and
-// describe the decoded behavior; see MatrixUtil.h. The unit is
-// 0x004a10e0..0x004a1d0b: the vector helpers, the matrix helpers, then this
-// file's vector set, which 0x004a10e0 and 0x004a11e0 read (strong inference).
-
-// The four vector constants that open about 73 retail files (see
-// src/krusty2/Math3D.h): 0x00685040, 0x00685050, 0x00685060 and
-// 0x00685030, initialised by 0x004a1bd0..0x004a1d0b (.CRT$XCU 175-178).
+// The vector constants Math3D.h gives the files that include it (zero and the
+// three axes), here as Vector3s.
 static const Vector3 kVec3Zero = Vector3(0.0f, 0.0f, 0.0f);
 static const Vector3 kVec3XAxis = Vector3(1.0f, 0.0f, 0.0f);
 static const Vector3 kVec3YAxis = Vector3(0.0f, 1.0f, 0.0f);
 static const Vector3 kVec3ZAxis = Vector3(0.0f, 0.0f, 1.0f);
 
-// 0x00460c00 (src/krusty2/FastMath.h).
+// As FastMath.h declares it.
 float FastInvSqrt(float x);
 
-// Normalizes `v` in place; the zero vector stays zero. The squared length is
-// summed as z^2 + ((x^2) + (y^2)): the natural x + y + z order swaps the x87
-// loads in 0x004a10e0 and 0x004a11e0, and 0x004a11e0's offset dot loads
-// `normal` first only with the inner squares parenthesised
-// (docs/VC6_OPERAND_ORDER.md section 3).
+// Normalizes `v` in place; the zero vector stays zero.
+//! codegen: the squared length summed z first, the inner squares bracketed -> MATRIX_UTIL.md#normalizevector
 inline void NormalizeVector(Vector3* v)
 {
     float lengthSquared = v->z * v->z + ((v->x * v->x) + (v->y * v->y));
@@ -36,9 +33,8 @@ inline void NormalizeVector(Vector3* v)
     }
 }
 
-// Dot product through the d3dvec.inl index accessor, summed as
-// z + (x + y). Both the accessor and the association are needed for
-// 0x004a1300's fld/fmul operand order (0x004a10e0 writes its dot inline).
+// The dot product, through the index accessor.
+//! codegen: through the index accessor, summed z + (x + y) -> MATRIX_UTIL.md#dotproduct
 inline float DotProduct(const Vector3& a, const Vector3& b)
 {
     return a[2] * b[2] + (a[0] * b[0] + a[1] * b[1]);
@@ -60,11 +56,7 @@ void ReflectAndNormalize(const Vector3* v, const Vector3* n, Vector3* out)
 }
 
 // normal = normalize((b - a) x (c - a)); offset = -(normal . a).
-// c - a stays on the x87 stack while b - a is spilled; the cross product is
-// built by the Vector3 constructor with parenthesised products. Which
-// products carry the parentheses is a tie-break: every form with four
-// parenthesised products matches, three or five do not (probe of all 64
-// forms; docs/VC6_OPERAND_ORDER.md section 3).
+//! codegen: c - a first, four of the cross product's six products bracketed -> MATRIX_UTIL.md#trianglenormal
 void TriangleNormal(const Vector3* a, const Vector3* b, const Vector3* c, Vector3* normal, float* offset)
 {
     Vector3 e2 = *c - *a;
@@ -127,10 +119,10 @@ Matrix4 ProjectionMatrix(float nearPlane, float farPlane, float fov, float aspec
     return result;
 }
 
-// 0x0040ae30 (cdecl): out-of-line dot product.
+// Math3D.h's out-of-line dot product and v * scale, declared without that
+// header.
 struct Vec3;
 float Vec3DotCall(const Vec3* a, const Vec3* b);
-// 0x005015b0 (cdecl): out-of-line v * scale.
 Vec3* Vec3ScaleCall(Vec3* out, const Vec3* v, float scale);
 
 // v scaled to unit length (unchanged when it already is) through the
@@ -146,10 +138,8 @@ static inline Vector3 NormalizeCall(const Vector3& v)
         reinterpret_cast<const Vec3*>(&v), scale));
 }
 
-// Dot product through the members, summed as z + (x + (y)): ViewMatrix's
-// row-3 dots load y before x only with the y product parenthesised, and
-// the index-accessor DotProduct in that form breaks 0x004a1300
-// (docs/VC6_OPERAND_ORDER.md section 3).
+// The dot product, through the members.
+//! codegen: summed z + (x + (y)), for the view matrix's last row -> MATRIX_UTIL.md#viewmatrix
 static inline float DotMembers(const Vector3& a, const Vector3& b)
 {
     return a.z * b.z + (a.x * b.x + (a.y * b.y));
@@ -157,10 +147,8 @@ static inline float DotMembers(const Vector3& a, const Vector3& b)
 
 // Rows 0-2 hold right = up x direction, the normalised up and
 // direction as columns, row 3 the negated dot products with `from`; a
-// nonzero roll then rotates the view about its z axis. The cross product is
-// stored member by member with both products of each component
-// parenthesised, which places retail's integer column copies between the
-// x87 instructions.
+// nonzero roll then rotates the view about its z axis.
+//! codegen: the cross product stored member by member, every product bracketed -> MATRIX_UTIL.md#viewmatrix
 Matrix4 ViewMatrix(Vector3 from, Vector3 direction, Vector3 up, float roll)
 {
     Matrix4 view = IdentityMatrix();
@@ -200,6 +188,7 @@ Matrix4 RotateZMatrix(float radians)
 }
 
 // result(i, j) = sum over k of a(k, j) * b(i, k), i.e. b * a.
+//! codegen: the elements read through the matrix's call accessor -> MATRIX_UTIL.md#matrixmult
 Matrix4 MatrixMult(Matrix4 a, Matrix4 b)
 {
     Matrix4 result = ZeroMatrix();
@@ -213,10 +202,9 @@ Matrix4 MatrixMult(Matrix4 a, Matrix4 b)
 }
 
 // Inverse of the upper 3x3 by cofactors, in the d3dmath.cpp
-// D3DMath_MatrixInvert shape (inverse * cofactor, the first-column cofactors
-// repeated from the determinant and shared by the compiler). Named cofactor
-// locals keep c11 in a register and swap the determinant's fld/fmul; the
-// fourth row and column of the result are left unset.
+// D3DMath_MatrixInvert shape (inverse * cofactor); the fourth row and column of
+// the result are left unset.
+//! codegen: the cofactors written out where they are used, not named -> MATRIX_UTIL.md#matrixinverse
 Matrix4 MatrixInverse(Matrix4 m)
 {
     Matrix4 result;
@@ -242,8 +230,7 @@ Matrix4 MatrixInverse(Matrix4 m)
 
 // `count` points transformed by `matrix` with the perspective
 // divide; a zero `sourceStride` means `targetStride`.
-// Not exact (171 of 175 bytes: only the z term of the last row loads the
-// point before the matrix element; docs/MATRIX_UTIL.md lists the forms tried).
+//! nonmatching -> MATRIX_UTIL.md#projectpoints
 void ProjectPoints(void* target, const void* source, const Matrix4* matrix, int count,
                    int targetStride, int sourceStride)
 {
@@ -270,17 +257,13 @@ void ProjectPoints(void* target, const void* source, const Matrix4* matrix, int 
 // row 3), writing through `target` and reading `source` (D3DIMSoulTree.h
 // declares it; its callers pass a fresh count * 12 byte buffer first and the
 // vertex array second). A zero `sourceStride` means `targetStride`; strides
-// are in bytes.
-// The loop is inline assembly in the original (docs/INLINE_ASM.md): both
-// pointers are biased to the end of their arrays and indexed by a negated
-// offset that counts up to zero (`cmp edx, 0`), and the three sums stay live
-// at once with fxch pairing, a schedule VC6 does not emit from C. The two
-// early tests and the matrix copy are compiled C (the copy reuses the
-// matrix argument's slot). As in retail, the loop is a do-while that stops
-// when the source offset reaches zero (zero strides on both sides transform
-// one point); each sum is ((x*m0 + y*m1) + z*m2) + t, and all three results
-// are computed before the first store, so an in-place transform reads the
-// old point. Checked differentially (tools/emu_cases/transform_points.py).
+// are in bytes. The loop is in assembly: it walks both arrays from their ends
+// with offsets that count up to zero, and keeps the three sums live at once.
+// It stops when the source offset reaches zero, so zero strides on both sides
+// transform one point; each sum is ((x*m0 + y*m1) + z*m2) + t, and all three
+// results are computed before the first store, so an in-place transform reads
+// the old point.
+//! asm -> INLINE_ASM.md#transformpoints-0x004a1b00
 void TransformPoints(void* target, const void* source, const Matrix4* matrix, int count,
                      int targetStride, int sourceStride)
 {

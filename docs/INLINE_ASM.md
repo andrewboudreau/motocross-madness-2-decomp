@@ -52,8 +52,9 @@ cmp edx, 0; jne`). The x87 sequence pairs every `fxch` with its neighbour.
 
 **Inferred:** the loop is one `__asm` block. Two early tests are compiled C
 around it (`count == 0` returns; a zero `sourceStride` takes `targetStride`).
-So is a copy of `matrix` into a local, which VC6 places in the dead `count`
-slot. Without that copy the score drops to 35/196.
+So is a copy of `matrix` into a local, which VC6 places in the matrix
+argument's own slot (`mov [ebp+0x10], ecx` at `0x004a1b21`). Without that copy
+the score drops to 35/196.
 
 **Emu:** `transform_points --compile -n 400` gives 0 mismatches at fpcw 0x27f,
 0x7f, 0x67f and 0xe7f.

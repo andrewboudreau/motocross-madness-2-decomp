@@ -1,26 +1,18 @@
-// D3D-style matrix and vector types and the free matrix helpers at
-// 0x004a13e0-0x004a18db. No source string attributes these functions (the
-// nearest references are Lzw.cpp before and MorphBastardModifier.cpp after),
-// so the file name is descriptive. Their order and bodies closely follow the
-// DirectX 5 SDK sample d3dutils.cpp (ZeroMatrix, IdentityMatrix,
-// ProjectionMatrix, ViewMatrix, RotateZMatrix, MatrixMult); that is outside
-// context for the names, not proof. Retail's projection takes an aspect ratio
-// and its MatrixMult takes both matrices by value, unlike the SDK.
+// MatrixUtil.h
+//
+// The matrix and vector helpers in the style of the DirectX sample code: the
+// triangle and plane helpers, the projection, view and rotation matrices the
+// cameras and shadows build, and the point transforms.
 #ifndef MATRIX_UTIL_H
 #define MATRIX_UTIL_H
 
-// 4x4 float matrix (D3DMATRIX layout, m[row][column]) with D3DMATRIX's
-// D3D_OVERLOADS members. Both matter to codegen: the empty user-declared
-// constructor makes VC6 copy a by-value result straight from the returned
-// pointer (see src/krusty2/Math3D.h), and MatrixMult only matches
-// when written with the operator() accessor (plain m[][] indexing swaps the
-// fld/fmul operands).
+// The 4x4 matrix: D3DMATRIX's layout (m[row][column]) and its D3D_OVERLOADS
+// members.
 #include "Matrix4.h"
 
-// 12-byte float triple with D3DVECTOR-style constructors and the d3dvec.inl
-// index accessor (D3D_OVERLOADS). The accessor matters to codegen the same
-// way operator() does for Matrix4: 0x004a1300's dot products match only when
-// the components are read through it (see MatrixUtil.cpp).
+// A float triple with D3DVECTOR's constructors and d3dvec.inl's index
+// accessor.
+//! codegen: the index accessor, which the plane helpers' dot products read through -> MATRIX_UTIL.md#types
 struct Vector3 {
     Vector3() {}
     Vector3(float x_, float y_, float z_) { x = x_; y = y_; z = z_; }
@@ -68,8 +60,7 @@ Matrix4 MatrixMult(Matrix4 a, Matrix4 b);
 // fourth row and column of the result are left unset.
 Matrix4 MatrixInverse(Matrix4 m);
 // Transforms `count` points by `matrix` with the perspective
-// divide; `sourceStride` 0 means `targetStride`. Not exact (one fld/fmul
-// operand pair).
+// divide; `sourceStride` 0 means `targetStride`.
 void ProjectPoints(void* target, const void* source, const Matrix4* matrix, int count,
                    int targetStride, int sourceStride);
 
