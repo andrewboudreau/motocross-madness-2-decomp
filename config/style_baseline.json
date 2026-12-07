@@ -114,8 +114,6 @@
     "src/krusty2/MovingPart.h": {"placeholder-name": 1},
     "src/krusty2/Net.cpp": {"placeholder-name": 2},
     "src/krusty2/Net.h": {"placeholder-name": 2},
-    "src/krusty2/NormalDistribution.cpp": {"addr-comment": 2},
-    "src/krusty2/NormalDistribution.h": {"addr-comment": 1},
     "src/krusty2/Nulls.cpp": {"placeholder-name": 3},
     "src/krusty2/ObjectPlacement.cpp": {"placeholder-name": 2},
     "src/krusty2/OptionProcs.h": {"placeholder-name": 2},

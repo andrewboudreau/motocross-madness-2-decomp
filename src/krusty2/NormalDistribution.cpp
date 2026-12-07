@@ -1,4 +1,7 @@
-// NormalDistribution.cpp -- reconstruction of D:\aardvark\VC\krusty2\NormalDistribution.cpp.
+// NormalDistribution.cpp
+//
+// A tabulated bell curve, and the one the ecosystem weighs slope and altitude
+// with.
 #include "core/DebugAlloc.h"
 #include "NormalDistribution.h"
 
@@ -32,9 +35,8 @@ float NormalDistribution::Lookup(float mean, float value, float sigma)
     return table[-index];
 }
 
-// $E initialiser at 0x004aff90 (+ atexit 0x004affa0 / $F 0x004affb0).
+// The file's own curve, built at startup.
 static NormalDistribution g_normalDistribution(100);
 
-// 0x0056ece0 (initialised .data, ahead of this file's __FILE__ string at 0x0056ece4):
-// the table EcoSystem::GenerateObjects weighs slope and altitude with. Tier 3 name.
+// The curve EcoSystem::GenerateObjects weighs slope and altitude with.
 NormalDistribution* g_SharedNormalDistribution = &g_normalDistribution;
