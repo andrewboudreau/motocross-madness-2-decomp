@@ -33,12 +33,67 @@ initializers, the transpose COMDAT and SoultreeOolVec3's constructor among
 them; the two `//! nonmatching` functions, SetMatrixIn and Scale, are the
 rest. [NEAR_MISS_INDEX.md](NEAR_MISS_INDEX.md) and
 [FAR_MISS_TRIAGE.md](FAR_MISS_TRIAGE.md) record their scores. The `//!` tags
-in the source point at the entries under [Functions](#functions).
+in the source point at the entries under [Functions](#functions), and
+SoultreeObject.h's at [Header](#header).
 
 ```bash
 python tools/run_physics_samples.py --strict --source src/krusty2/soultree.cpp \
   --vc6-root "$VC6_ROOT" --exe "$MCM2_EXE"
 ```
+
+## Header
+
+`src/krusty2/SoultreeObject.h` is the one declaration of the node that
+soultree.cpp, the physics code (through Math3D.h) and the rendering code
+(D3DIMSoulTree.h, whose D3DIMSoultreeObject derives from it) share; the views
+it replaced agreed with it on every member offset. The rendering code spells
+vectors as Vector3 (MatrixUtil.h) where the header uses Vec3: both stand for
+one 12-byte vector type. The Vector3 overloads name the same retail
+functions; the build links the Vector3 LocalToWorldPoint to the Vec3
+definition (`config/game_build.json` `link_aliases`).
+
+- Class: RTTI `.?AVSoultreeObject@@` with the bases QuadTreeObject (+0) and
+  GameObject (+12). The constructor `0x004fb2b0` writes both vptrs
+  (`0x00557c18` at +0, `0x00557c40` at +12) and sets the transform members
+  (offsets tier 1). The non-virtual methods belong to the class because each
+  begins with UpdateWorldMatrix (`0x004fb4f0`), which reads worldValid and
+  parent (+0x138, +0x13c), members the constructor sets, and they lie beside
+  the soultree.cpp `__FILE__` references (tier 2).
+- Size 0x1a4: InitializePhysics (SoultreePhysicsBaseObject slot 2) allocates a
+  node with `operator new` of 0x1a4 bytes (tier 1).
+- Node record: the constructor zeroes +0x14c..+0x188 (hidden through
+  subtreeBoundsHalfExtent). LoadHierarchy (`0x004fdc00`) reads +0x14c, then
+  +0x154..+0x18b, in this order; CopySubtree copies +0x14c and clears +0x154
+  (offsets tier 1, roles tier 3). `name` fills the space up to localMatrix;
+  its declared size is not known.
+- Signatures: SetAxes (`0x004fbd10`) copies its seventh and eighth arguments
+  into SetAxesPtr's `orthogonalize` and `keepZ` unchanged (`mov`/`push`, no
+  conversion), so both are ints (tier 1). SetAxesPtr's signature is tier 2,
+  its role tier 3. AccumulateBounds' signature comes from its caller
+  UpdateSubtreeBounds (tier 2). SetAxesIn's data flow is read from the code
+  (tier 2); its argument names and keepZ's role are tier 3. TranslateIn's
+  behaviour is tier 2.
+- Names: tier 3, from the decoded bodies the header comments describe: the
+  hierarchy helpers MarkSubtreeDirty through Scale, RegisterNode,
+  UnregisterNode, every method from SetPositionInFrame on, the primary virtual
+  methods, the axis names of GetAxesIn and GetAxes, and the members.
+  [NAMING.md](NAMING.md) has the member rows (hidden, boundsFound,
+  drawsItself, prevSibling, inQuadtree and the two after it).
+
+### GetPosition
+
+`0x004fc970` writes the local translation to `*out` and returns out in eax
+(tier 1). Its callers (`0x00501c20`, `0x005040f0`) pass the address of the
+member they fill directly, which a by-value return does not reproduce under
+VC6, so the declaration has the explicit out pointer (tier 2).
+
+### SetPositionVec3
+
+`0x004fc630`, the float SetPosition, spelled with the position as one Vec3.
+The pose callers in D3DIMSoultreeMotnctrl (slots 4 and 6) copy a Vec3 into
+the argument area word by word (tier 2); the declaration exists so that they
+keep that call shape. Its two spellings are defined in
+`SoultreePositionValue.cpp` (Vec3) and `D3DIMPositionValue.cpp` (Vector3).
 
 ## Functions
 
