@@ -351,6 +351,28 @@ stride`), which VC6 strength-reduces into retail's shared induction variables;
 stepping separate row pointers at the end of the y loop gave 385 of 566
 aligned. Still differs: where ebp is pushed, the order of the y loop's pointer
 setup and its rotated loop entry jump.
+2026-12-07 (strict of 1759 / aligned of 566; the canonical form is 276/534):
+the difference is which value VC6 carries in edx across the y back edge.
+Retail keeps `output565 - output555` there (reloaded at the loop top, hence
+the rotated entry) and homes the next source row at [esp+0x14], below every
+named local, reloading it in each ReadRow arm; VC6 carries the source row in
+edx, so its home ranks after `y` and every other slot moves by 4. ebp is
+pushed after the height test in both; only its place in the preheader
+differs, so the delayed-push lever (VC6_SHRINK_WRAP.md) does not apply.
+Forms, none adopted: the four row pointers in all 24 orders with
+`current`/`next` before or after them and the ReadRow test before or after
+them (72): the test first 73-83, the pointers in another order at most
+302/527 (positional); the ReadRow dispatch written out per arm, a named
+next-row local before the test or inside it, `sourceStride * bytesPerPixel`
+and `y + 1 != height` 276; a hoisted `rowBytes` 267. A named row pointer
+stepped at the end of the y body (`nextRow += bytesPerPixel *
+sourceStride;`) is the only form that gives retail's slot for it and the
+per-arm reloads (330/526), but VC6 then initialises it before the height
+test (retail: after it, in the preheader) and keeps the height in edx; as a
+for-clause or `while` loop 330, after an early `if (height <= 0) return 1;`
+or inside `if (height > 0)` 292 (1762 bytes, a second test). Stepped at the
+top of the body 1422-1424 strict but 516 aligned (the x loop lands on
+retail's offsets), inside the test 143, passed as `nextRow + rowBytes` 120.
 
 k-scan (s22): compiled behind 0..63 prepended typedefs, 0x004cdf10,
 0x004ce420, 0x004cee30, 0x004cf2a0 have the same code at every count, so their
