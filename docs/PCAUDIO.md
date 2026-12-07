@@ -18,9 +18,13 @@ are 0x60 bytes, and the imports are DSOUND.dll ordinals 1 and 2
 (`0x005330a0`, `0x005330a6`). The interface method names follow these
 interfaces and the call shapes, as do those of the interfaces Sound
 queries (below). `0x00556d20` holds the EAX 1.0 listener property set GUID.
-PCAudio.cpp's DirectX 7 `dsound.h` values (`DSBCAPS_LOCDEFER` and the
-defines after it) are written from memory (tier 2): VC98's DirectX 5
-DSOUND.H predates them. Semantic method names such as
+PCAudio.cpp takes its `dsound.h` values from `src/sdk/SdkCompat.h`. Three of
+them, `DSBCAPS_LOCDEFER`, `DSBPLAY_LOCHARDWARE` and `DSBPLAY_LOCSOFTWARE`, are
+DirectX 7's: VC98's DirectX 5 DSOUND.H predates them, and their values are
+those of the Windows SDK's dsound.h (tier 2). The unit writes DirectSound
+values by name where the API fixes them: InitializeSound's DSERR_ALLOCATED,
+ProbeEAXSupport's DSBCAPS_CTRL3D buffer, and the WAIT_OBJECT_0 results of the
+refill and loader threads. Semantic method names such as
 `InitializeSound`, `CreatePrimaryBuffer`, `SetListenerPosition` and
 `SetEAXEnvironment` describe decoded behavior; they are provisional
 reconstruction names, not recovered symbols.

@@ -50,7 +50,11 @@ MSPID_PrimaryAudio (`0x00558eb0`/`0x00558ea0`), IID_IDirectDrawMediaStream
 (`0x005560f0`). MediaControl.h declares the interfaces by slot, in the
 amstream.h / mmstream.h layouts. The COM methods carry their
 mmstream.h/amstream.h names (interface identity from the IIDs passed,
-method from the slot index).
+method from the slot index). The streaming values MediaControl.cpp passes
+(`STREAMTYPE_READ`, `STREAMSTATE_*`, `COMPSTAT_WAIT`, `SSUPDATE_ASYNC`,
+`AMMSF_ADDDEFAULTRENDERER`, `DDSFF_PROGRESSIVERENDER`) and vfwmsgs.h's
+`VFW_E_NO_AUDIO_HARDWARE` come from `src/sdk/SdkCompat.h`, as macros where
+mmstream.h, amstream.h and ddstream.h declare enumerators.
 
 Slots 4..7 (Disable, Enable, OnDisable, OnEnable) are folded with
 SoundGroup's identical bodies (`0x00401e20`, `0x00401e40`, `0x00401e60`,

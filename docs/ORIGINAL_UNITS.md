@@ -20,11 +20,42 @@ source tree follows it:
   allocator declarations without `DebugCalloc`. Removing or merging them
   changes code ([VC6_OPERAND_ORDER.md](VC6_OPERAND_ORDER.md#23-practical-consequences)).
 - `src/sdk/` stands in for SDK headers: DirectX 7, DirectInput, EAX 1.0,
-  DirectPlay and the Win32 GUID. It is not original source; the build
-  searches it after `src/krusty2/`.
+  DirectPlay, DirectShow streaming and Win32. It is not original source, and
+  each header's first line says so; the build searches it after
+  `src/krusty2/`. See [SDK names](#sdk-names).
 - Runtime aids that only the game build compiles go in `src/bringup/*.cpp`
   (none now; the last left with W3).
 - Uncertain candidates stay in `samples/` until their unit is established.
+
+## SDK names
+
+The units spell DirectX, Win32 and multimedia values with the SDK's names,
+taken from `src/sdk/` where VC98's headers cannot supply them.
+`D3DConstants.h`, `DIKeyCodes.h`, `DirectPlayMessages.h`, `EAXProperties.h`
+and `Guid.h` stand in for parts of particular SDK headers. `SdkCompat.h` holds
+the other names: those newer than VC98's DirectX 5 headers, and those a unit
+needs without including the SDK header (PCGame.cpp declares its Win32 imports
+itself). Each keeps the SDK's spelling and value, grouped by the SDK header
+that defines it and in that header's order. Some units still define SDK names
+themselves, among them bikerace.cpp (`DIK_*` codes), trkgame.cpp (`MB_*`,
+`IDNO`, a `DSERR_ALLOCATED` enumerator) and uiinfo.cpp (`WM_*`, `SC_*`).
+
+`SdkCompat.h` holds macros only. A declaration that a header adds changes
+the code of every unit that includes it (the declaration count is a compiler
+input, [VC6_OPERAND_ORDER.md](VC6_OPERAND_ORDER.md#23-practical-consequences)),
+so a name the SDK declares as an enumerator is a macro there, and a name a
+game header declares (an enum such as `PCInputDevice.h`'s `DIPROP_*`) stays a
+declaration where it is. Its Win32 groups stand aside when `<windows.h>` has
+defined them, so a unit includes it after `<windows.h>`. A macro can still
+move other units' RTTI COMDATs: `PCInputDevice.h` keeps `DIERR_INPUTLOST`,
+`DIERR_NOTACQUIRED` and `GET_DIDEVICE_SUBTYPE`, because taking them out of
+that header reorders KrustyUI.obj's and BikeRace.obj's
+([INPUT_DEVICES.md](INPUT_DEVICES.md#get_didevice_subtype)).
+
+Where a unit passes an SDK value to an API, or compares an API's result with
+one, it writes the SDK's name when the API fixes which name it is
+(`DIENUM_STOP` for an enumeration callback's 0, `WAIT_OBJECT_0 + 1` for
+WaitForMultipleObjects' 1); other numbers stay numbers.
 
 ## Evidence
 

@@ -45,7 +45,10 @@ and keeps it 584/584.
 
 In `0x004af6a0` the second 0.001 factor must be written `/ 1000.0f`. VC6
 then multiplies by the reciprocal, which is retail's separate constant at
-`0x005507d4`.
+`0x005507d4`. The loop compares WaitForMultipleObjects' result with
+`WAIT_OBJECT_0` + 0, 1 and 2 (the receive, keep-alive and quit events). The
+unit's DirectPlay names (`DPERR_*`, `DPRECEIVE_ALL`) come from
+`src/sdk/SdkCompat.h`.
 
 ### ReceiveMessages
 

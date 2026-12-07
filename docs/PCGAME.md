@@ -14,6 +14,12 @@ PCGame is the Windows layer. It holds:
 - the OS version (+0x424);
 - the IME state (+0x538..+0x540).
 
+PCGame.cpp declares its Win32 imports itself rather than including
+`<windows.h>`; the registry, message-box and version values it uses
+(`HKEY_LOCAL_MACHINE`, `KEY_*`, `REG_*`, `MB_*`, `IDCANCEL`,
+`VER_PLATFORM_WIN32_NT`, `MAX_PATH`) and the two `D3DANTIALIAS_*` modes come
+from `src/sdk/SdkCompat.h`. Print Screen is `DIK_SYSRQ` (`DIKeyCodes.h`).
+
 ## Game's display and render target
 
 Two of Game's members are now typed:

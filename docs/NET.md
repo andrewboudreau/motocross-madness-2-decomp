@@ -27,12 +27,19 @@ Function and member names in `Net.h` are provisional (tier 3) unless noted:
   interval, and EventManager passes its "KeepAliveTimeout" setting.
 - NetMessage's `type`/`from`/`to`/`flags`/`size`/`data` are the arguments
   `Set` (`0x004aacc0`) stores.
-- The `DPERR_*` macros in Net.cpp: each name is the string
-  ReportDirectPlayError prints for that value (tier 1), and the macros follow
-  its switch. 57 of the values are those of VC98 DPLAY.H; the seven marked
-  DX6 are newer than that DirectX 5 header. The API flags have VC98 DPLAY.H's
-  values, except DPSEND_NOSENDCOMPLETEMSG, which that header predates (the
-  DirectX 6 dplay.h value, recalled from memory: tier 2).
+- The DirectPlay names Net.cpp and NetThread.cpp use come from
+  `src/sdk/SdkCompat.h`, in dplay.h's order. Each `DPERR_*` name is the string
+  ReportDirectPlayError prints for that value (tier 1). 57 of the values are
+  those of VC98 DPLAY.H; the seven marked DirectX 6 are newer than that
+  DirectX 5 header. The API flags have VC98 DPLAY.H's values, except
+  DPSESSION_DIRECTPLAYPROTOCOL, DPSESSION_OPTIMIZELATENCY and
+  DPSEND_NOSENDCOMPLETEMSG, which that header predates. The DirectX 6 names
+  and values agree with MinGW-w64's dplay.h (an external reference; tier 2).
+- The numbers Net.cpp passes to DirectPlay and WinSock are written as their
+  SDK names: GetSessionFlags' DPSESSION_* combinations, SetSessionJoinable's
+  DPSESSION_NEWPLAYERSDISABLED, DPPLAYERTYPE_PLAYER in DispatchMessages,
+  DPESC_TIMEDOUT in EnumSessionsCallback, and DebugSocket's SOCKET_ERROR and
+  `MAKEWORD(1, 1)`.
 
 ## Evidence
 

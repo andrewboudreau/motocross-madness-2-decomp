@@ -207,7 +207,9 @@ free/return 0 block under the last test: that places the failure block right
 after the last test, falling through from it as in retail. One `||`
 condition sinks the block to the end
 ([VC6_OPERAND_ORDER.md](VC6_OPERAND_ORDER.md)). MSZoneInterface.cpp tags
-both `//! codegen`.
+both `//! codegen`. The lobby names they send and test (`DPLMSG_STANDARD`,
+`DPLSYS_GETPROPERTY`, `DPLSYS_GETPROPERTYRESPONSE`) come from
+`src/sdk/SdkCompat.h`.
 
 ### The TrackGame instance
 
