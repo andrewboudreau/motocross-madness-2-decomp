@@ -290,9 +290,9 @@ the length and again for the copy, which a function would do once.
 1366/1377; re-measured 2026-12-07). The same cases, calls and strings;
 retail shares one frame slot between the two ConnectionInfoType[5] arrays
 (frame 0x6c4), VC6 here gives each array its own slot (frame 0xc64), so
-every later frame offset differs. In the MenuMulti block retail also keeps
-the constant 1 in edi (`mov edi, 1` +0x24d, then six `push edi` and the
-`mov [ebp + 0x7f78], edi` store at +0x268), where VC6 here pushes and
+every later frame offset differs. Retail also keeps the constant 1 in edi
+through the MenuSingle branch (`mov edi, 1` at +0x24d, then six `push edi`
+and the `movieRestartPending` store at +0x268) where VC6 here pushes and
 stores the immediate. One array at
 function scope is constructed at entry
 (worse) and one array in a braced kDialogCommand case is worse. In probes VC6
@@ -315,6 +315,18 @@ epilogue), which `break` merged into one (tools/reference_diff.py). With
 `return` both OpenExitDialog calls and every g_kbGame load stay
 apart as in retail; aligned instructions 1293 -> 1342 (regmasked hunks 44 ->
 37), strict unchanged because the frame still differs.
+
+Round 8 (2026-12-07): each array is already declared in the block that uses
+it (the `EnsureNetworkInterface()` block and the ButModem branch), and the
+frame stays 0xc64. Retail's unwind actions for states 1 and 0xc are the same
+call: `??_M` on `[ebp-0x5ac]` with 0x120-byte elements, a count of 5 and the
+element destructor `0x00523c80` (`mov [ecx], 0x551c20; ret`). Also 0xc64:
+the MenuMulti array declared at the top of the `if (multiMenuOpen)` block
+(742/5288), a different name for that array (962), and the ButModem array
+declared before the `userNameDialogOpen = 1` store (998 strict, but 35
+differing instructions against 29 and 1359 aligned against 1369). Retail
+schedules that store between the constructor's argument pushes, so it
+comes before the `??_L` call in the source.
 
 ### SPBikeRiderDlg::Tick
 
