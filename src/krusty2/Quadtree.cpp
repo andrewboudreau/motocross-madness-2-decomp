@@ -66,13 +66,13 @@ void QuadTree::Init(float x0, float z0, float x1, float z1, float minCell)
     queryListHead = 0;
     itemSlotIndex = 0;
     sortedCount = 0;
-    resultPool = new(__FILE__, 0x73) BlockAllocator(8, 0x1000);
-    itemPool = new(__FILE__, 0x74) BlockAllocator(0x14, 0x1000);
+    resultPool = new(__FILE__, 115) BlockAllocator(8, 0x1000);
+    itemPool = new(__FILE__, 116) BlockAllocator(0x14, 0x1000);
 }
 
 QuadTreeNode* QuadTree::CreateNode()
 {
-    return new(__FILE__, 0x7a) QuadTreeNode;
+    return new(__FILE__, 122) QuadTreeNode;
 }
 
 // Widens the node's height interval to take in [y0, y1]; an empty range
@@ -113,7 +113,7 @@ QuadTree::~QuadTree()
     g_pQuadTree = this;
     stateFlags |= 2;
     if (resultArray)
-        DebugFree(resultArray, __FILE__, 0x85);
+        DebugFree(resultArray, __FILE__, 133);
     if (rootNode)
         delete rootNode;
     delete itemPool;
@@ -727,7 +727,7 @@ void QuadTreeNode::AppendItemsBackToFront(int x0, int z0, int nodeX, int nodeZ, 
 // and clears them.
 QuadTreeNode* QuadTreeNode::Grow()
 {
-    QuadTreeNode* node = (QuadTreeNode*)DebugRealloc(this, 0x24, __FILE__, 0x690);
+    QuadTreeNode* node = (QuadTreeNode*)DebugRealloc(this, 0x24, __FILE__, 1680);
     node->children = (QuadTreeNode**)(node + 1);
     node->children[0] = 0;
     node->children[1] = 0;

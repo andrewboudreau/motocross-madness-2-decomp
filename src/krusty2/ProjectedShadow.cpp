@@ -74,11 +74,11 @@ ProjectedShadow::~ProjectedShadow()
         texture->Release();
     }
     if (vertexBuffer)
-        DebugFree(vertexBuffer, __FILE__, 0x5e);
+        DebugFree(vertexBuffer, __FILE__, 94);
     if (casters)
-        DebugFree(casters, __FILE__, 0x5f);
+        DebugFree(casters, __FILE__, 95);
     if (receivers)
-        DebugFree(receivers, __FILE__, 0x60);
+        DebugFree(receivers, __FILE__, 96);
 }
 
 // Binds the shadow to its render target, picks the blend and the surface
@@ -125,7 +125,7 @@ ProjectedShadow* ProjectedShadow::Init(PCRenderTarget* target, TextureMapManager
         return 0;
     }
 
-    texture = new(__FILE__, 0xaa) PCTextureMap(textures, 1);
+    texture = new(__FILE__, 170) PCTextureMap(textures, 1);
     if (texture
         && texture->CreateSurface(0, 0x80, 0x80, 0x80, 0x80, surfaceFormat, surfaceFormat, 0, 8, 0, 0, 0,
                            formatA, formatB, 0, 0x80, 0xff00ff)) {
@@ -142,7 +142,7 @@ ProjectedShadow* ProjectedShadow::Init(PCRenderTarget* target, TextureMapManager
             Host()->renderSurface = texture->textureSurface;
             Camera* owner = Host()->currentCamera;
 
-            camera = new(__FILE__, 0xcd) ShadowCamera(1);
+            camera = new(__FILE__, 205) ShadowCamera(1);
             if (camera && camera->SetRenderContext(Host())) {
                 Host()->renderSurface = savedSurface;
                 Host()->targetWidth = savedWidth;
@@ -169,10 +169,10 @@ ProjectedShadow* ProjectedShadow::Init(PCRenderTarget* target, TextureMapManager
 void ProjectedShadow::AddCaster(D3DIMSoultreeObject* caster)
 {
     if (!casters) {
-        casters = (D3DIMSoultreeObject**)DebugMalloc(casterCount * 4 + 4, __FILE__, 0xfe);
+        casters = (D3DIMSoultreeObject**)DebugMalloc(casterCount * 4 + 4, __FILE__, 254);
         casterCapacity = casterCount + 1;
     } else if (casterCapacity < casterCount + 1) {
-        casters = (D3DIMSoultreeObject**)DebugRealloc(casters, (casterCount + 1) * 4, __FILE__, 0x102);
+        casters = (D3DIMSoultreeObject**)DebugRealloc(casters, (casterCount + 1) * 4, __FILE__, 258);
         casterCapacity = casterCount + 1;
     }
     casters[casterCount] = caster;
@@ -189,10 +189,10 @@ void ProjectedShadow::ClearCasters()
 void ProjectedShadow::AddReceiver(ShadowReceiver* receiver)
 {
     if (!receivers) {
-        receivers = (ShadowReceiver**)DebugMalloc(receiverCount * 4 + 4, __FILE__, 0x115);
+        receivers = (ShadowReceiver**)DebugMalloc(receiverCount * 4 + 4, __FILE__, 277);
         receiverCapacity = receiverCount + 1;
     } else if (receiverCapacity < receiverCount + 1) {
-        receivers = (ShadowReceiver**)DebugRealloc(receivers, (receiverCount + 1) * 4, __FILE__, 0x119);
+        receivers = (ShadowReceiver**)DebugRealloc(receivers, (receiverCount + 1) * 4, __FILE__, 281);
         receiverCapacity = receiverCount + 1;
     }
     receivers[receiverCount] = receiver;
@@ -207,9 +207,9 @@ void ProjectedShadow::ResizeVertexBuffer()
         total += casters[i]->GetVertexCount();
     if (!vertexBuffer) {
         vertexCapacity = total;
-        vertexBuffer = (ShadowVec3*)DebugMalloc(total * 12, __FILE__, 0x131);
+        vertexBuffer = (ShadowVec3*)DebugMalloc(total * 12, __FILE__, 305);
     } else if (total > vertexCapacity) {
-        vertexBuffer = (ShadowVec3*)DebugRealloc(vertexBuffer, total * 12, __FILE__, 0x134);
+        vertexBuffer = (ShadowVec3*)DebugRealloc(vertexBuffer, total * 12, __FILE__, 308);
         vertexCapacity = total;
     }
 }

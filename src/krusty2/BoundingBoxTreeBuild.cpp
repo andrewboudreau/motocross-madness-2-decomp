@@ -231,8 +231,8 @@ void ChooseTriangleSplit(const TreeBuildTriangle* tris, int count, const TreeVec
         bestAxis = 2;
 
     bestStep = 3;
-    left = (TreeBuildTriangle*)DebugMalloc(count * sizeof(TreeBuildTriangle), __FILE__, 0x127);
-    right = (TreeBuildTriangle*)DebugMalloc(count * sizeof(TreeBuildTriangle), __FILE__, 0x128);
+    left = (TreeBuildTriangle*)DebugMalloc(count * sizeof(TreeBuildTriangle), __FILE__, 295);
+    right = (TreeBuildTriangle*)DebugMalloc(count * sizeof(TreeBuildTriangle), __FILE__, 296);
     switch (bestAxis) {
     case 0: *split = (dx / 20.0f) * (bestStep + 1) + min.x; break;
     case 1: *split = (dy / 20.0f) * (bestStep + 1) + min.y; break;
@@ -263,8 +263,8 @@ void ChooseTriangleSplit(const TreeBuildTriangle* tris, int count, const TreeVec
     case 1: *split = (dy / 20.0f) * (bestStep + 1) + min.y; break;
     case 2: *split = (dz / 20.0f) * (bestStep + 1) + min.z; break;
     }
-    DebugFree(left, __FILE__, 0x158);
-    DebugFree(right, __FILE__, 0x159);
+    DebugFree(left, __FILE__, 344);
+    DebugFree(right, __FILE__, 345);
 }
 
 // Split plane for a point set: the axis with the largest extent, at the middle of
@@ -357,10 +357,10 @@ void ChooseBoxSplit(const TreeVec3* boxes, const TreeVec3* centers, int count, f
         bestAxis = 2;
 
     bestStep = 9;
-    leftBoxes = (TreeVec3*)DebugMalloc(count * 2 * sizeof(TreeVec3), __FILE__, 0x1d2);
-    rightBoxes = (TreeVec3*)DebugMalloc(count * 2 * sizeof(TreeVec3), __FILE__, 0x1d3);
-    leftCenters = (TreeVec3*)DebugMalloc(count * sizeof(TreeVec3), __FILE__, 0x1d4);
-    rightCenters = (TreeVec3*)DebugMalloc(count * sizeof(TreeVec3), __FILE__, 0x1d5);
+    leftBoxes = (TreeVec3*)DebugMalloc(count * 2 * sizeof(TreeVec3), __FILE__, 466);
+    rightBoxes = (TreeVec3*)DebugMalloc(count * 2 * sizeof(TreeVec3), __FILE__, 467);
+    leftCenters = (TreeVec3*)DebugMalloc(count * sizeof(TreeVec3), __FILE__, 468);
+    rightCenters = (TreeVec3*)DebugMalloc(count * sizeof(TreeVec3), __FILE__, 469);
     switch (bestAxis) {
     case 0: *split = (dx / 20.0f) * (bestStep + 1) + min.x; break;
     case 1: *split = (dy / 20.0f) * (bestStep + 1) + min.y; break;
@@ -394,10 +394,10 @@ void ChooseBoxSplit(const TreeVec3* boxes, const TreeVec3* centers, int count, f
     case 1: *split = (dy / 20.0f) * (bestStep + 1) + min.y; break;
     case 2: *split = (dz / 20.0f) * (bestStep + 1) + min.z; break;
     }
-    DebugFree(leftBoxes, __FILE__, 0x205);
-    DebugFree(rightBoxes, __FILE__, 0x206);
-    DebugFree(leftCenters, __FILE__, 0x208);
-    DebugFree(rightCenters, __FILE__, 0x209);
+    DebugFree(leftBoxes, __FILE__, 517);
+    DebugFree(rightBoxes, __FILE__, 518);
+    DebugFree(leftCenters, __FILE__, 520);
+    DebugFree(rightCenters, __FILE__, 521);
 }
 
 // Fills `node` for `count` triangle records: a leaf for one record, otherwise an
@@ -431,8 +431,8 @@ void BuildTriangleNode(BoxTreeNode* node, TreeBuildTriangle* tris, int count,
     leftCount = 0;
     rightCount = 0;
     toLeft = 0;
-    left = (TreeBuildTriangle*)DebugMalloc(count * sizeof(TreeBuildTriangle), __FILE__, 0x22a);
-    right = (TreeBuildTriangle*)DebugMalloc(count * sizeof(TreeBuildTriangle), __FILE__, 0x22b);
+    left = (TreeBuildTriangle*)DebugMalloc(count * sizeof(TreeBuildTriangle), __FILE__, 554);
+    right = (TreeBuildTriangle*)DebugMalloc(count * sizeof(TreeBuildTriangle), __FILE__, 555);
     for (i = 0; i < count; i++) {
         switch (axis) {
         case 0: toLeft = tris[i].centroid.x > split; break;
@@ -448,21 +448,21 @@ void BuildTriangleNode(BoxTreeNode* node, TreeBuildTriangle* tris, int count,
         tris[i] = left[i];
     for (i = 0; i < rightCount; i++)
         tris[leftCount + i] = right[i];
-    DebugFree(left, __FILE__, 0x243);
-    DebugFree(right, __FILE__, 0x244);
+    DebugFree(left, __FILE__, 579);
+    DebugFree(right, __FILE__, 580);
 
     if (rightCount == 0 || leftCount == 0) {
         leftCount = count / 2;
         rightCount = count - leftCount;
     }
     if (leftCount == 1)
-        node->child[0] = (BoxTreeNode*)DebugMalloc(sizeof(BoxTreeTriangleLeaf), __FILE__, 0x24d);
+        node->child[0] = (BoxTreeNode*)DebugMalloc(sizeof(BoxTreeTriangleLeaf), __FILE__, 589);
     else
-        node->child[0] = (BoxTreeNode*)DebugMalloc(sizeof(BoxTreeNode), __FILE__, 0x24f);
+        node->child[0] = (BoxTreeNode*)DebugMalloc(sizeof(BoxTreeNode), __FILE__, 591);
     if (rightCount == 1)
-        node->child[1] = (BoxTreeNode*)DebugMalloc(sizeof(BoxTreeTriangleLeaf), __FILE__, 0x253);
+        node->child[1] = (BoxTreeNode*)DebugMalloc(sizeof(BoxTreeTriangleLeaf), __FILE__, 595);
     else
-        node->child[1] = (BoxTreeNode*)DebugMalloc(sizeof(BoxTreeNode), __FILE__, 0x255);
+        node->child[1] = (BoxTreeNode*)DebugMalloc(sizeof(BoxTreeNode), __FILE__, 597);
     BuildTriangleNode(node->child[0], tris, leftCount, verts);
     BuildTriangleNode(node->child[1], tris + leftCount, rightCount, verts);
 }
@@ -542,9 +542,9 @@ void GatherModelTriangles(TreeModelSource* model, SoultreeObject* frame, int* tr
     }
 
     numCorners = numTris * 3;
-    corners = (int*)DebugMalloc(numTris * 3 * sizeof(int), __FILE__, 0x2fc);
-    remap = (int*)DebugMalloc(numTris * 3 * sizeof(int), __FILE__, 0x2fd);
-    positions = (TreeVec3*)DebugMalloc(numTris * 3 * sizeof(TreeVec3), __FILE__, 0x2fe);
+    corners = (int*)DebugMalloc(numTris * 3 * sizeof(int), __FILE__, 764);
+    remap = (int*)DebugMalloc(numTris * 3 * sizeof(int), __FILE__, 765);
+    positions = (TreeVec3*)DebugMalloc(numTris * 3 * sizeof(TreeVec3), __FILE__, 766);
 
     // One position per corner; remap starts as the identity.
     n = 0;
@@ -602,7 +602,7 @@ void GatherModelTriangles(TreeModelSource* model, SoultreeObject* frame, int* tr
     }
 
     // Merge equal positions: a later duplicate is dropped and remapped to the first one.
-    keep = (int*)DebugMalloc(numCorners * sizeof(int), __FILE__, 0x348);
+    keep = (int*)DebugMalloc(numCorners * sizeof(int), __FILE__, 840);
     for (i = 0; i < numCorners; i++)
         keep[i] = 1;
     numUnique = 0;
@@ -620,7 +620,7 @@ void GatherModelTriangles(TreeModelSource* model, SoultreeObject* frame, int* tr
             numUnique++;
     }
 
-    unique = (TreeVec3*)DebugMalloc(numUnique * sizeof(TreeVec3), __FILE__, 0x361);
+    unique = (TreeVec3*)DebugMalloc(numUnique * sizeof(TreeVec3), __FILE__, 865);
     n = 0;
     for (i = 0; i < numCorners; i++) {
         if (keep[i]) {
@@ -636,9 +636,9 @@ void GatherModelTriangles(TreeModelSource* model, SoultreeObject* frame, int* tr
             corners[k] = remap[remap[corners[k]]];
     }
 
-    DebugFree(remap, __FILE__, 0x376);
-    DebugFree(positions, __FILE__, 0x377);
-    DebugFree(keep, __FILE__, 0x378);
+    DebugFree(remap, __FILE__, 886);
+    DebugFree(positions, __FILE__, 887);
+    DebugFree(keep, __FILE__, 888);
     *verts = unique;
     *indices = corners;
     *vertCount = numUnique;
@@ -661,7 +661,7 @@ void BuildModelTriangleTree(BoxTreeNode* root, TreeMatrix4* m, TreeModelSource* 
 
     GatherModelTriangles(model, frame, &triCount, &vertCount, &indices, verts);
     vertices = *verts;
-    tris = (TreeBuildTriangle*)DebugMalloc(triCount * sizeof(TreeBuildTriangle), __FILE__, 0x394);
+    tris = (TreeBuildTriangle*)DebugMalloc(triCount * sizeof(TreeBuildTriangle), __FILE__, 916);
     for (i = 0; i < triCount; i++) {
         tris[i].vertex[0] = indices[3 * i];
         tris[i].vertex[1] = indices[3 * i + 1];
@@ -685,8 +685,8 @@ void BuildModelTriangleTree(BoxTreeNode* root, TreeMatrix4* m, TreeModelSource* 
     }
 
     BuildTriangleNode(root, tris, triCount, vertices);
-    DebugFree(indices, __FILE__, 0x3be);
-    DebugFree(tris, __FILE__, 0x3bf);
+    DebugFree(indices, __FILE__, 958);
+    DebugFree(tris, __FILE__, 959);
 }
 
 // Builds a mesh's triangle tree.  `indices` holds three vertex indices per
@@ -702,7 +702,7 @@ void BuildTriangleMeshTree(BoxTreeNode* root, TreeMatrix4* m, TreeVec3* verts,
     TreeMatrix4 inverse;
     int i;
 
-    tris = (TreeBuildTriangle*)DebugMalloc(triCount * sizeof(TreeBuildTriangle), __FILE__, 0x3d0);
+    tris = (TreeBuildTriangle*)DebugMalloc(triCount * sizeof(TreeBuildTriangle), __FILE__, 976);
     for (i = 0; i < triCount; i++) {
         tris[i].vertex[0] = indices[3 * i];
         tris[i].vertex[1] = indices[3 * i + 1];
@@ -726,7 +726,7 @@ void BuildTriangleMeshTree(BoxTreeNode* root, TreeMatrix4* m, TreeVec3* verts,
     }
 
     BuildTriangleNode(root, tris, triCount, verts);
-    DebugFree(tris, __FILE__, 0x3f6);
+    DebugFree(tris, __FILE__, 1014);
 }
 
 // BuildTriangleNode for a point tree: a leaf holds one point.
@@ -753,8 +753,8 @@ void BuildPointNode(BoxTreeNode* node, TreeVec3* points, int count)
     leftCount = 0;
     rightCount = 0;
     toLeft = 0;
-    left = (TreeVec3*)DebugMalloc(count * sizeof(TreeVec3), __FILE__, 0x40f);
-    right = (TreeVec3*)DebugMalloc(count * sizeof(TreeVec3), __FILE__, 0x410);
+    left = (TreeVec3*)DebugMalloc(count * sizeof(TreeVec3), __FILE__, 1039);
+    right = (TreeVec3*)DebugMalloc(count * sizeof(TreeVec3), __FILE__, 1040);
     for (i = 0; i < count; i++) {
         switch (axis) {
         case 0: toLeft = points[i].x > split; break;
@@ -770,21 +770,21 @@ void BuildPointNode(BoxTreeNode* node, TreeVec3* points, int count)
         points[i] = left[i];
     for (i = 0; i < rightCount; i++)
         points[leftCount + i] = right[i];
-    DebugFree(left, __FILE__, 0x428);
-    DebugFree(right, __FILE__, 0x429);
+    DebugFree(left, __FILE__, 1064);
+    DebugFree(right, __FILE__, 1065);
 
     if (rightCount == 0 || leftCount == 0) {
         leftCount = count / 2;
         rightCount = count - leftCount;
     }
     if (leftCount == 1)
-        node->child[0] = (BoxTreeNode*)DebugMalloc(sizeof(BoxTreePointLeaf), __FILE__, 0x432);
+        node->child[0] = (BoxTreeNode*)DebugMalloc(sizeof(BoxTreePointLeaf), __FILE__, 1074);
     else
-        node->child[0] = (BoxTreeNode*)DebugMalloc(sizeof(BoxTreeNode), __FILE__, 0x434);
+        node->child[0] = (BoxTreeNode*)DebugMalloc(sizeof(BoxTreeNode), __FILE__, 1076);
     if (rightCount == 1)
-        node->child[1] = (BoxTreeNode*)DebugMalloc(sizeof(BoxTreePointLeaf), __FILE__, 0x438);
+        node->child[1] = (BoxTreeNode*)DebugMalloc(sizeof(BoxTreePointLeaf), __FILE__, 1080);
     else
-        node->child[1] = (BoxTreeNode*)DebugMalloc(sizeof(BoxTreeNode), __FILE__, 0x43a);
+        node->child[1] = (BoxTreeNode*)DebugMalloc(sizeof(BoxTreeNode), __FILE__, 1082);
     BuildPointNode(node->child[0], points, leftCount);
     BuildPointNode(node->child[1], points + leftCount, rightCount);
 }
@@ -823,7 +823,7 @@ void BuildModelPointTree(BoxTreeNode* root, TreeMatrix4* m, TreeModelSource* mod
     total = 0;
     for (i = 0; i < model->lods[model->currentLod].meshCount; i++)
         total += model->lods[model->currentLod].meshes[i].vertexCount;
-    points = (TreeVec3*)DebugMalloc(total * sizeof(TreeVec3), __FILE__, 0x44f);
+    points = (TreeVec3*)DebugMalloc(total * sizeof(TreeVec3), __FILE__, 1103);
     count = 0;
     if (frame == 0) {
         reinterpret_cast<SoultreeObject*>(model)->GetMatrixIn(0, reinterpret_cast<Matrix4*>(&frameInverse));
@@ -870,7 +870,7 @@ void BuildModelPointTree(BoxTreeNode* root, TreeMatrix4* m, TreeModelSource* mod
     for (i = 0; i < total; i++)
         TransformPoint(&points[i], points[i], &inverse);
     BuildPointNode(root, points, total);
-    DebugFree(points, __FILE__, 0x48a);
+    DebugFree(points, __FILE__, 1162);
 }
 
 // BuildTriangleNode for a model (box) tree: element i is the box boxes[2*i],
@@ -902,33 +902,33 @@ void BuildBoxNode(BoxTreeNode* node, TreeVec3* boxes, TreeVec3* centers, int cou
     ChooseBoxSplit(boxes, centers, count, &split, &axis);
     leftCount = 0;
     rightCount = 0;
-    leftBoxes = (TreeVec3*)DebugMalloc(count * 2 * sizeof(TreeVec3), __FILE__, 0x4a9);
-    rightBoxes = (TreeVec3*)DebugMalloc(count * 2 * sizeof(TreeVec3), __FILE__, 0x4aa);
-    leftCenters = (TreeVec3*)DebugMalloc(count * sizeof(TreeVec3), __FILE__, 0x4ac);
-    rightCenters = (TreeVec3*)DebugMalloc(count * sizeof(TreeVec3), __FILE__, 0x4ad);
+    leftBoxes = (TreeVec3*)DebugMalloc(count * 2 * sizeof(TreeVec3), __FILE__, 1193);
+    rightBoxes = (TreeVec3*)DebugMalloc(count * 2 * sizeof(TreeVec3), __FILE__, 1194);
+    leftCenters = (TreeVec3*)DebugMalloc(count * sizeof(TreeVec3), __FILE__, 1196);
+    rightCenters = (TreeVec3*)DebugMalloc(count * sizeof(TreeVec3), __FILE__, 1197);
     SplitBoxes(boxes, centers, leftBoxes, rightBoxes, leftCenters, rightCenters, count,
                &leftCount, &rightCount, split, axis);
     for (i = 0; i < leftCount; i++)
         centers[i] = leftCenters[i];
     for (i = 0; i < rightCount; i++)
         centers[leftCount + i] = rightCenters[leftCount + i];
-    DebugFree(leftBoxes, __FILE__, 0x4be);
-    DebugFree(rightBoxes, __FILE__, 0x4bf);
-    DebugFree(leftCenters, __FILE__, 0x4c0);
-    DebugFree(rightCenters, __FILE__, 0x4c1);
+    DebugFree(leftBoxes, __FILE__, 1214);
+    DebugFree(rightBoxes, __FILE__, 1215);
+    DebugFree(leftCenters, __FILE__, 1216);
+    DebugFree(rightCenters, __FILE__, 1217);
 
     if (rightCount == 0 || leftCount == 0) {
         leftCount = count / 2;
         rightCount = count - leftCount;
     }
     if (leftCount == 1)
-        node->child[0] = (BoxTreeNode*)DebugMalloc(sizeof(BoxTreeBoxLeaf), __FILE__, 0x4ca);
+        node->child[0] = (BoxTreeNode*)DebugMalloc(sizeof(BoxTreeBoxLeaf), __FILE__, 1226);
     else
-        node->child[0] = (BoxTreeNode*)DebugMalloc(sizeof(BoxTreeNode), __FILE__, 0x4cc);
+        node->child[0] = (BoxTreeNode*)DebugMalloc(sizeof(BoxTreeNode), __FILE__, 1228);
     if (rightCount == 1)
-        node->child[1] = (BoxTreeNode*)DebugMalloc(sizeof(BoxTreeBoxLeaf), __FILE__, 0x4d0);
+        node->child[1] = (BoxTreeNode*)DebugMalloc(sizeof(BoxTreeBoxLeaf), __FILE__, 1232);
     else
-        node->child[1] = (BoxTreeNode*)DebugMalloc(sizeof(BoxTreeNode), __FILE__, 0x4d2);
+        node->child[1] = (BoxTreeNode*)DebugMalloc(sizeof(BoxTreeNode), __FILE__, 1234);
     BuildBoxNode(node->child[0], boxes, centers, leftCount);
     BuildBoxNode(node->child[1], boxes + 2 * leftCount, centers + leftCount, rightCount);
 }
@@ -943,7 +943,7 @@ void BuildModelBoxTree(BoxTreeNode* root, const TreeMatrix4* m, TreeVec3* boxes,
     TreeMatrix4 inverse;
     int i;
 
-    centers = (TreeVec3*)DebugMalloc(count * sizeof(TreeVec3), __FILE__, 0x4de);
+    centers = (TreeVec3*)DebugMalloc(count * sizeof(TreeVec3), __FILE__, 1246);
     for (i = 0; i < count; i++)
         centers[i] = (boxes[2 * i] + boxes[2 * i + 1]) * 0.5f;
 
@@ -953,7 +953,7 @@ void BuildModelBoxTree(BoxTreeNode* root, const TreeMatrix4* m, TreeVec3* boxes,
         TransformPoint(&boxes[i], boxes[i], &inverse);
 
     BuildBoxNode(root, boxes, centers, count);
-    DebugFree(centers, __FILE__, 0x4ef);
+    DebugFree(centers, __FILE__, 1263);
 }
 
 // Rotation of `angle` radians about the axis (x, y, z) (normalised here), in the
@@ -1003,7 +1003,7 @@ void ReadTriangleNode(BoxTreeNode** out, FileStream* file)
 
     file->Read(&flag, 4, 1);
     if (flag >= 0.0f) {
-        BoxTreeNode* node = (BoxTreeNode*)DebugMalloc(sizeof(BoxTreeNode), __FILE__, 0x52c);
+        BoxTreeNode* node = (BoxTreeNode*)DebugMalloc(sizeof(BoxTreeNode), __FILE__, 1324);
         node->volume = flag;
         file->Read(&node->center.x, 4, 1);
         file->Read(&node->center.y, 4, 1);
@@ -1016,7 +1016,7 @@ void ReadTriangleNode(BoxTreeNode** out, FileStream* file)
         *out = node;
     } else {
         BoxTreeTriangleLeaf* leaf =
-            (BoxTreeTriangleLeaf*)DebugMalloc(sizeof(BoxTreeTriangleLeaf), __FILE__, 0x548);
+            (BoxTreeTriangleLeaf*)DebugMalloc(sizeof(BoxTreeTriangleLeaf), __FILE__, 1352);
         leaf->marker = flag;
         file->Read(&leaf->planeOffset, 4, 1);
         file->Read(&leaf->normal.x, 4, 1);
@@ -1037,7 +1037,7 @@ void ReadTriangleMesh(BoxTreeNode** tree, TreeVec3** verts, FileStream* file)
     int i;
 
     file->Read(&count, 4, 1);
-    v = (TreeVec3*)DebugMalloc(count * sizeof(TreeVec3), __FILE__, 0x567);
+    v = (TreeVec3*)DebugMalloc(count * sizeof(TreeVec3), __FILE__, 1383);
     for (i = 0; i < count; i++) {
         file->Read(&v[i].x, 4, 1);
         file->Read(&v[i].y, 4, 1);
@@ -1054,7 +1054,7 @@ void ReadPointNode(BoxTreeNode** out, FileStream* file)
 
     file->Read(&flag, 4, 1);
     if (flag >= 0.0f) {
-        BoxTreeNode* node = (BoxTreeNode*)DebugMalloc(sizeof(BoxTreeNode), __FILE__, 0x582);
+        BoxTreeNode* node = (BoxTreeNode*)DebugMalloc(sizeof(BoxTreeNode), __FILE__, 1410);
         node->volume = flag;
         file->Read(&node->center.x, 4, 1);
         file->Read(&node->center.y, 4, 1);
@@ -1067,7 +1067,7 @@ void ReadPointNode(BoxTreeNode** out, FileStream* file)
         *out = node;
     } else {
         BoxTreePointLeaf* leaf =
-            (BoxTreePointLeaf*)DebugMalloc(sizeof(BoxTreePointLeaf), __FILE__, 0x59e);
+            (BoxTreePointLeaf*)DebugMalloc(sizeof(BoxTreePointLeaf), __FILE__, 1438);
         leaf->marker = flag;
         file->Read(&leaf->point.x, 4, 1);
         file->Read(&leaf->point.y, 4, 1);

@@ -84,7 +84,7 @@ RunwayLights* RunwayLights::SetupLights(void* context, const LightManager* light
     int i = 0;
     Vector3 position(0.0f, 0.0f, 0.0f);
     for (; i < 5; i++) {
-        lightModels[i] = (new (__FILE__, 0x40) ArcadeObject(1))
+        lightModels[i] = (new (__FILE__, 64) ArcadeObject(1))
                             ->Create(context, lights, textures, name, position, 0, 0, 2.0f, 0.5f, 0.5f, 0);
         if (!AppendChild(lightModels[i], -1)) {
             Release();
@@ -444,11 +444,11 @@ NumberObjectManager* NumberObjectManager::SetupDigits(void* context, const Textu
         return 0;
     }
     digitCamera = camera;
-    FileStream* stream = new (__FILE__, 0x23d) FileStream(g_ResourceManager);
+    FileStream* stream = new (__FILE__, 573) FileStream(g_ResourceManager);
     Vector3 position(0.0f, 0.0f, 0.0f);
     for (int i = 0; i < 5; i++) {
         sprintf(name, "%s\\%s", "Res", names[i]);
-        digitModels[i] = (new (__FILE__, 0x240) ArcadeObject(1))
+        digitModels[i] = (new (__FILE__, 576) ArcadeObject(1))
                             ->Create(context, 0, textures, name, position, pixels,
                                                     camera, size, 0.5f, 0.1f, 0);
         if (!AppendChild(digitModels[i], -1)) {
@@ -551,13 +551,13 @@ int BonusObjectManager::LoadDigitModels(void* context, const LightManager* light
 
     position = Vector3(0.74f, 0.0f, 0.0f);
     sprintf(name, "%s\\%1d.slt", "Res", 0);
-    digitModels[0][0] = new (__FILE__, 0x2d3) D3DIMSoultreeObject(isEnabled);
+    digitModels[0][0] = new (__FILE__, 723) D3DIMSoultreeObject(isEnabled);
     digitModels[0][0]->LoadModel(context, name, lights, textures, 1);
     digitModels[0][0]->SetPosition(*reinterpret_cast<const Vec3*>(&position));
     baseFrame->AppendChild(digitModels[0][0], -1);
     digitModels[0][0]->ClearScreenRects();
     position.x = 0.37f;
-    digitModels[0][1] = new (__FILE__, 0x2da) D3DIMSoultreeObject(isEnabled);
+    digitModels[0][1] = new (__FILE__, 730) D3DIMSoultreeObject(isEnabled);
     digitModels[0][1]->LoadModel(context, name, lights, textures, 1);
     digitModels[0][1]->SetPosition(*reinterpret_cast<const Vec3*>(&position));
     baseFrame->AppendChild(digitModels[0][1], -1);
@@ -570,7 +570,7 @@ int BonusObjectManager::LoadDigitModels(void* context, const LightManager* light
         sprintf(name, "%s\\%1d.slt", "Res", digit);
         position.x = 0.0f;
         for (place = 2; place < 5; place++) {
-            digitModels[digit][place] = new (__FILE__, 0x2ec) D3DIMSoultreeObject(isEnabled);
+            digitModels[digit][place] = new (__FILE__, 748) D3DIMSoultreeObject(isEnabled);
             digitModels[digit][place]->LoadModel(context, name, lights, textures, 1);
             digitModels[digit][place]->SetPosition(*reinterpret_cast<const Vec3*>(&position));
             baseFrame->AppendChild(digitModels[digit][place], -1);
@@ -582,14 +582,14 @@ int BonusObjectManager::LoadDigitModels(void* context, const LightManager* light
         shownDigits[place] = -1;
     position.x = 1.18f;
     sprintf(name, "%s\\x.slt", "Res", 0);
-    timesModel = new (__FILE__, 0x2fe) D3DIMSoultreeObject(isEnabled);
+    timesModel = new (__FILE__, 766) D3DIMSoultreeObject(isEnabled);
     timesModel->LoadModel(context, name, lights, textures, 1);
     timesModel->SetPosition(*reinterpret_cast<const Vec3*>(&position));
     baseFrame->AppendChild(timesModel, -1);
     timesModel->ClearScreenRects();
     position.x = 1.67f;
     sprintf(name, "%s\\DecimalPoint.slt", "Res", 0);
-    decimalPointModel = new (__FILE__, 0x307) D3DIMSoultreeObject(isEnabled);
+    decimalPointModel = new (__FILE__, 775) D3DIMSoultreeObject(isEnabled);
     decimalPointModel->LoadModel(context, name, lights, textures, 1);
     decimalPointModel->SetPosition(*reinterpret_cast<const Vec3*>(&position));
     baseFrame->AppendChild(decimalPointModel, -1);
@@ -598,7 +598,7 @@ int BonusObjectManager::LoadDigitModels(void* context, const LightManager* light
         sprintf(name, "%s\\%1d.slt", "Res", digit);
         position.x = 1.87f;
         for (place = 0; place < 2; place++) {
-            fractionDigitModels[digit][place] = new (__FILE__, 0x312) D3DIMSoultreeObject(isEnabled);
+            fractionDigitModels[digit][place] = new (__FILE__, 786) D3DIMSoultreeObject(isEnabled);
             fractionDigitModels[digit][place]->LoadModel(context, name, lights, textures, 1);
             fractionDigitModels[digit][place]->SetPosition(*reinterpret_cast<const Vec3*>(&position));
             baseFrame->AppendChild(fractionDigitModels[digit][place], -1);
@@ -613,7 +613,7 @@ int BonusObjectManager::LoadDigitModels(void* context, const LightManager* light
 
 int BonusObjectManager::CreateFrameNode(void* context, const LightManager* lights, const TextureContext* textures)
 {
-    baseFrame = new (__FILE__, 0x326) D3DIMSoultreeObject(1);
+    baseFrame = new (__FILE__, 806) D3DIMSoultreeObject(1);
     if (!AppendChild(baseFrame->LoadModel(context, "", lights, textures, 1), -1))
         return 0;
     strcpy(baseFrame->name, "Base Bonus Frame");

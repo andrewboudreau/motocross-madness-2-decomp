@@ -334,19 +334,19 @@ GameObject* Vehicle::LoadVehicle(int context, const char* engineName, const char
     inputDevice = device;
     wheelCapacity = wheelCap;
     if (wheelCapacity > 0) {
-        wheelList = (VehicleWheel**)new(__FILE__, 0x151) char[wheelCapacity * sizeof(VehicleWheel*)];
+        wheelList = (VehicleWheel**)new(__FILE__, 337) char[wheelCapacity * sizeof(VehicleWheel*)];
         for (i = 0; i < wheelCapacity; i++)
             wheelList[i] = 0;
     }
     earlyTickerCapacity = earlyCap;
     if (earlyCap > 0) {
-        earlyTickers = (VehicleTicker**)new(__FILE__, 0x15c) char[earlyCap * sizeof(VehicleTicker*)];
+        earlyTickers = (VehicleTicker**)new(__FILE__, 348) char[earlyCap * sizeof(VehicleTicker*)];
         for (i = 0; i < earlyCap; i++)
             earlyTickers[i] = 0;
     }
     lateTickerCapacity = lateCap;
     if (lateCap > 0) {
-        lateTickers = (VehicleTicker**)new(__FILE__, 0x167) char[lateCap * sizeof(VehicleTicker*)];
+        lateTickers = (VehicleTicker**)new(__FILE__, 359) char[lateCap * sizeof(VehicleTicker*)];
         for (i = 0; i < lateCap; i++)
             lateTickers[i] = 0;
     }
@@ -358,16 +358,16 @@ GameObject* Vehicle::LoadVehicle(int context, const char* engineName, const char
     crashTimerReload = 2.0f;
     impactAccelLimit = 200.0f;
     speedGainLimit = -1000.0f;
-    verticalAccelSmoother = new(__FILE__, 0x19d) VehicleSmoother(0.14f);
-    forwardAccelSmoother = new(__FILE__, 0x1a0) VehicleSmoother(0.5f);
+    verticalAccelSmoother = new(__FILE__, 413) VehicleSmoother(0.14f);
+    forwardAccelSmoother = new(__FILE__, 416) VehicleSmoother(0.5f);
     InitControlResponses();
     // the gearbox stores gearArg's bits as they are
     if (defaultEngine)
-        engineState = new(__FILE__, 0x1aa) EngineGearbox(
+        engineState = new(__FILE__, 426) EngineGearbox(
             engineName, 0.02f, 0, 0, 0, 0, reinterpret_cast<const int&>(gearArg),
             controlResponse[2], controlResponse[3]);
     else
-        engineState = new(__FILE__, 0x1b5) EngineGearbox(
+        engineState = new(__FILE__, 437) EngineGearbox(
             engineName, 0.02f, torqueTable, rpmLow, rpmHigh, rpmStep, reinterpret_cast<const int&>(gearArg),
             controlResponse[2], controlResponse[3]);
     SoultreePhysicsCharacter::LoadPhysicsModel(context, 0, modelPath, lights, textures, startPosition,
@@ -377,10 +377,10 @@ GameObject* Vehicle::LoadVehicle(int context, const char* engineName, const char
                                                    trackObject ? trackObject->groundProbeMask : 0,
                                                    createCollision);
     if (particleManager) {
-        sparkEmitter = new(__FILE__, 0x1dc) SparkParticleEmitter(1);
+        sparkEmitter = new(__FILE__, 476) SparkParticleEmitter(1);
         GameObject::AppendChild((GameObject*)sparkEmitter->Create(renderContext, (ParticleManager*)particleManager), -1);
     }
-    steerState = new(__FILE__, 0x1e0) VehicleSteerState(steerScale, controlResponse[0], &startForward, &startUp);
+    steerState = new(__FILE__, 480) VehicleSteerState(steerScale, controlResponse[0], &startForward, &startUp);
     Vec3 down = startUp * -1.0f;
     steerState->SetAxisFromDirection(&down, modelNode);
     steerState->SetAngle(0, modelNode);

@@ -139,11 +139,11 @@ int Cube::LoadTexture(int face, int index, ColorMapper* palette,
         dataSize = BytesPerPixel(fileFormat) * size * size;
 
     if (context->opaqueGroup) {
-        ManagedTexture* texture = new (__FILE__, 0x2c3) ManagedTexture(context->manager);
+        ManagedTexture* texture = new (__FILE__, 707) ManagedTexture(context->manager);
         context->opaqueGroup->AddTexture(texture);
         faces[face].textures[index] = texture;
     } else {
-        faces[face].textures[index] = new (__FILE__, 0x2c8) PCTextureMap(context->manager, 1);
+        faces[face].textures[index] = new (__FILE__, 712) PCTextureMap(context->manager, 1);
     }
     if (faces[face].textures[index]) {
         faces[face].textures[index]->LoadSurface(

@@ -295,7 +295,7 @@ BikeRace* BikeRace::Create(void* owner, ParticleManager* particles, LightManager
         COPY_TEXT(path, raceScene->environment->terrainFile, 0x104);
         strcpy(strrchr(path, '.'), ".tdf");
         FileStream* stream =
-            new(__FILE__, 0x193) FileStream(g_ResourceManager);
+            new(__FILE__, 403) FileStream(g_ResourceManager);
         if (!g_TrackGame->sceneObject->OpenArchiveFile(stream, path, "rb", (int)modelName)) {
             sprintf(message, "No Track file found in env file.  Abort.\n");
             delete stream;
@@ -303,7 +303,7 @@ BikeRace* BikeRace::Create(void* owner, ParticleManager* particles, LightManager
             return 0;
         }
         if (stream) {
-            raceTrack = new(__FILE__, 0x1a5) Track;
+            raceTrack = new(__FILE__, 421) Track;
             trackLoaded = raceTrack->LoadTrack(stream, &startProbe, &finishProbe, &hasStartProbe,
                                                  &hasFinishProbe);
             delete stream;
@@ -323,12 +323,12 @@ BikeRace* BikeRace::Create(void* owner, ParticleManager* particles, LightManager
                     g_TrackGame->mode.raceSettings.trackName,
                     g_TrackGame->mode.raceSettings.trackNumber);
             FileStream* stream =
-                new(__FILE__, 0x1be) FileStream(g_ResourceManager);
+                new(__FILE__, 446) FileStream(g_ResourceManager);
             if (!g_TrackGame->sceneObject->OpenArchiveFile(stream, path, "rb", (int)modelName)) {
                 delete stream;
             } else if (stream) {
                 {
-                    raceTrack = new(__FILE__, 0x1d0) Track;
+                    raceTrack = new(__FILE__, 464) Track;
                     trackLoaded = raceTrack->LoadTrack(stream, &startProbe, &finishProbe,
                                                          &hasStartProbe, &hasFinishProbe);
                     if (!trackLoaded) {
@@ -418,7 +418,7 @@ BikeRace* BikeRace::Create(void* owner, ParticleManager* particles, LightManager
             }
 
             sprintf(name, "%s\\%s", "Res", "MetalArch.slt");
-            ArcadeObject* arch = new(__FILE__, 0x247) ArcadeObject(1);
+            ArcadeObject* arch = new(__FILE__, 583) ArcadeObject(1);
             arch = arch->Create(renderContext, lights, textures, name, kVec3Zero, 0, 0,
                                                2.0f, 0.5f, 0.5f, 0);
             AppendChild(arch, -1);
@@ -457,7 +457,7 @@ BikeRace* BikeRace::Create(void* owner, ParticleManager* particles, LightManager
             if (g_TrackGame->mode.raceSettings.raceMode != kRaceModePractice &&
                 g_TrackGame->mode.raceSettings.raceMode != kRaceModeGhostRace) {
                 sprintf(modelName, "%s\\%s", "Res", "FlagGirl.mcf");
-                flagGirl = new(__FILE__, 0x26f) D3DIMSoultreeCharacter(1);
+                flagGirl = new(__FILE__, 623) D3DIMSoultreeCharacter(1);
                 AppendChild(flagGirl->LoadCharacter((int)renderContext, modelName, lights, textures, 1, 1),
                                       -1);
                 ReplaceMeshId(flagGirl, 1, 2);
@@ -469,7 +469,7 @@ BikeRace* BikeRace::Create(void* owner, ParticleManager* particles, LightManager
             }
 
             sprintf(name, "%s\\%s", "Res", "GirlBox.slt");
-            ArcadeObject* box = new(__FILE__, 0x27c) ArcadeObject(1);
+            ArcadeObject* box = new(__FILE__, 636) ArcadeObject(1);
             box = box->Create(renderContext, lights, textures, name, kVec3Zero, 0, 0, 2.0f,
                                              0.5f, 0.5f, 0);
             AppendChild(box, -1);
@@ -481,7 +481,7 @@ BikeRace* BikeRace::Create(void* owner, ParticleManager* particles, LightManager
                                                                        girlPosition.x + 4.0f, girlPosition.z + 4.0f);
         }
     } else if (mode == 0 || (mode == 4 && g_TrackGame->mode.raceSettings.stuntMode)) {
-        BonusObjectManager* bonus = new(__FILE__, 0x28e) BonusObjectManager(1);
+        BonusObjectManager* bonus = new(__FILE__, 654) BonusObjectManager(1);
         scoreBoard = bonus->SetupCounter(renderContext, lights, textures,
                                                this, raceCamera);
         if (!AppendChild(scoreBoard, -1))
@@ -492,7 +492,7 @@ BikeRace* BikeRace::Create(void* owner, ParticleManager* particles, LightManager
     SetSceneTime(0.0f);
     raceScene->holdAnimations = 1;
     if (g_TrackGame->mode.raceSettings.raceMode) {
-        NumberObjectManager* numbers = new(__FILE__, 0x29b) NumberObjectManager(1);
+        NumberObjectManager* numbers = new(__FILE__, 667) NumberObjectManager(1);
         digitCounter = (int)numbers->SetupDigits(renderContext, textures, this, 0x1e,
                                                 raceCamera, 3.0f);
         if (!AppendChild((GameObject*)digitCounter, -1))
@@ -502,7 +502,7 @@ BikeRace* BikeRace::Create(void* owner, ParticleManager* particles, LightManager
         g_TrackGame->mode.raceSettings.raceMode != kRaceModeGhostRace &&
         (g_TrackGame->playerCount > 1 || g_TrackGame->mode.raceSettings.aiRacerCount > 0)) {
         sprintf(name, "%s\\%s", "Res", "youind.slt");
-        ArcadeObject* marker = new(__FILE__, 0x2a9) ArcadeObject(g_TrackGame->mode.playerIndicator);
+        ArcadeObject* marker = new(__FILE__, 681) ArcadeObject(g_TrackGame->mode.playerIndicator);
         youIndicator = marker->Create(renderContext, lights, textures, name, position, 0, 0,
                                                     2.0f, 0.5f, 0.5f, 0);
         AppendChild(youIndicator, -1);
@@ -511,16 +511,16 @@ BikeRace* BikeRace::Create(void* owner, ParticleManager* particles, LightManager
         ((ArcadeObject*)youIndicator)->arcadeModel->Scale(0.6f, 0.6f, 0.6f);
     }
     if (g_TrackGame->mode.raceSettings.raceMode == kRaceModeGhostRace) {
-        vcrFile = new(__FILE__, 0x2b6) VCRFile(1, 2);
+        vcrFile = new(__FILE__, 694) VCRFile(1, 2);
         if (g_TrackGame->mode.ghostFile[0]) {
             vcrFile->Load(g_TrackGame->mode.ghostFile, "VCRgtemp.dat");
-            ghostVcr = new(__FILE__, 0x2b9) KrustyVCR;
+            ghostVcr = new(__FILE__, 697) KrustyVCR;
         }
-        replayVcr = new(__FILE__, 0x2bd) KrustyVCR;
+        replayVcr = new(__FILE__, 701) KrustyVCR;
         ghostLap = 0;
     } else if (g_TrackGame->useReplayTape) {
-        vcrFile = new(__FILE__, 0x2c2) VCRFile(0, 1);
-        replayVcr = new(__FILE__, 0x2c3) KrustyVCR;
+        vcrFile = new(__FILE__, 706) VCRFile(0, 1);
+        replayVcr = new(__FILE__, 707) KrustyVCR;
         if (g_TrackGame->playingReplay) {
             if (g_TrackGame->ui->playingDemo) {
                 replayVcr->OpenRecording(RecorderCallback, 1, "ui\\demo.rpl", vcrFile);
@@ -552,11 +552,11 @@ BikeRace* BikeRace::Create(void* owner, ParticleManager* particles, LightManager
     if (g_TrackGame->playingReplay && g_TrackGame->mode.raceSettings.raceMode != kRaceModeGhostRace &&
         g_TrackGame->useReplayTape) {
         if (g_TrackGame->ui->playingDemo) {
-            DemoDlg* dialog = new(__FILE__, 0x2fb) DemoDlg;
+            DemoDlg* dialog = new(__FILE__, 763) DemoDlg;
             g_TrackGame->ui->gui->ShowDialog(dialog, 0, 1, 0, 0, 0, 0, 1);
         } else {
             g_TrackGame->ui->gui->ShowCursors(1);
-            VCRDlg* dialog = new(__FILE__, 0x2ff) VCRDlg(1, "VCR.dtm");
+            VCRDlg* dialog = new(__FILE__, 767) VCRDlg(1, "VCR.dtm");
             g_TrackGame->ui->gui->ShowDialog(dialog, 0, 1, 0, 0, 0, 0, 1);
         }
     }
@@ -591,7 +591,7 @@ BikeRace* BikeRace::Create(void* owner, ParticleManager* particles, LightManager
     g_TrackGame->ui->StepProgressBar();
 
     g_MemTagStack->Push("Audio");
-    RaceSound* sound = new(__FILE__, 0x347) RaceSound(1);
+    RaceSound* sound = new(__FILE__, 839) RaceSound(1);
     raceSound = sound->Create(renderContext, this, raceCamera, 6);
     AppendChild((GameObject*)raceSound, -1);
     g_MemTagStack->Push("BikeRace");
@@ -607,7 +607,7 @@ BikeRace* BikeRace::Create(void* owner, ParticleManager* particles, LightManager
         localRacer->fastestLap = bestGhostLength;
     g_TrackGame->ui->StepProgressBar();
 
-    BikeNumberPainter* painter = new(__FILE__, 0x367) BikeNumberPainter(textures->manager);
+    BikeNumberPainter* painter = new(__FILE__, 871) BikeNumberPainter(textures->manager);
     if (g_TrackGame->playingReplay) {
         painter->PaintNumber(reinterpret_cast<D3DIMSoultreeObject*>(localRacer->modelNode), localRacer->plateNumber);
         for (int i = 0; i < CountRaceRacers() - 1; i++)
@@ -708,7 +708,7 @@ int BikeRace::CreateRacers(void* owner, LightManager* lights, TextureContext* te
     Vector3 up(0.0f, 1.0f, 0.0f);
     empty[0] = 0;
 
-    FileStream* stream = new(__FILE__, 0x3b6) FileStream(g_ResourceManager);
+    FileStream* stream = new(__FILE__, 950) FileStream(g_ResourceManager);
     sprintf(path, "%s\\rider.mcf", resources);
     if (!g_TrackGame->sceneObject->OpenArchiveFile(stream, path, "rb", (int)riderFile)) {
         sprintf(message, "No Rider MCF found in resources.  Aborting.\n");
@@ -787,7 +787,7 @@ int BikeRace::CreateRacers(void* owner, LightManager* lights, TextureContext* te
             Release();
             return 0;
         }
-        localRacer = new(__FILE__, 0x42a) KrustyBike(1);
+        localRacer = new(__FILE__, 1066) KrustyBike(1);
         localRacer->Load(owner, "", bikeFile, circuitRiderFile, lights, textures, position,
                                            direction, up, terrain, g_TrackGame->controlInterface, 0, 0, this,
                                            g_TrackGame->mode.profileName, 0, 0, (const KbBikeSetup*)&setup,
@@ -806,7 +806,7 @@ int BikeRace::CreateRacers(void* owner, LightManager* lights, TextureContext* te
             id = 1;
             aiRacers = (KrustyBike**)DebugMalloc(
                 (g_TrackGame->proCircuit->racerCount - 1) * sizeof(KrustyBike*), __FILE__,
-                0x44f);
+                1103);
             for (int i = 0; i < g_TrackGame->proCircuit->racerCount - 1; i++)
                 aiRacers[i] = 0;
             for (int n = 1; n < g_TrackGame->proCircuit->racerCount; n++) {
@@ -830,7 +830,7 @@ int BikeRace::CreateRacers(void* owner, LightManager* lights, TextureContext* te
                 setup.rpmStep = (setup.rpmUpperLimit - setup.rpmLowerLimit) / 10;
                 setup.weight = g_TrackGame->ui->weight[bikeClass];
                 RandomSkill(skill, aiSettings[0], aiSettings[1]);
-                aiRacers[n - 1] = new(__FILE__, 0x47c) KrustyBike(1);
+                aiRacers[n - 1] = new(__FILE__, 1148) KrustyBike(1);
                 aiRacers[n - 1]->Load(owner, empty, bikeFile, riderFile, lights, textures,
                                                           position, direction, up, terrain, 0, 1, 0, this,
                                                           racer->racerName, 0, id, (const KbBikeSetup*)&setup, 1, 1, particleManager,
@@ -847,14 +847,14 @@ int BikeRace::CreateRacers(void* owner, LightManager* lights, TextureContext* te
 
     int used[8];
     if (!g_TrackGame->playingReplay && g_TrackGame->playerCount > 1) {
-        racerSlots = new(__FILE__, 0x4a3) KrustyBike*[racerCount];
+        racerSlots = new(__FILE__, 1187) KrustyBike*[racerCount];
         memset(used, 0, sizeof(used));
     }
     g_TrackGame->ui->StepProgressBar();
     char ai = 0;
-    int* bikes = (int*)DebugCalloc(racerCount, 4, __FILE__, 0x4af);
-    int* riders = (int*)DebugCalloc(racerCount, 4, __FILE__, 0x4b0);
-    const char** names = (const char**)DebugMalloc(racerCount * 4, __FILE__, 0x4b1);
+    int* bikes = (int*)DebugCalloc(racerCount, 4, __FILE__, 1199);
+    int* riders = (int*)DebugCalloc(racerCount, 4, __FILE__, 1200);
+    const char** names = (const char**)DebugMalloc(racerCount * 4, __FILE__, 1201);
     int plate;
     int engineSize;
     int fourStroke;
@@ -888,7 +888,7 @@ int BikeRace::CreateRacers(void* owner, LightManager* lights, TextureContext* te
     if (g_TrackGame->playingReplay || g_TrackGame->playerCount == 1) {
         // The player's racer offline (or in a replay).
         WriteRelativePositions(&position, &direction, event, order[0]);
-        localRacer = new(__FILE__, 0x4ea) KrustyBike(1);
+        localRacer = new(__FILE__, 1258) KrustyBike(1);
         if (!AppendChild(
                 localRacer->Load(
                     owner, empty, bikeFile, riderFile, lights, textures, position, direction, up, terrain,
@@ -899,11 +899,11 @@ int BikeRace::CreateRacers(void* owner, LightManager* lights, TextureContext* te
                 -1)) {
             sprintf(message, "Player Bike not loaded\n");
             if (riders)
-                DebugFree(riders, __FILE__, 0x4ff);
+                DebugFree(riders, __FILE__, 1279);
             if (bikes)
-                DebugFree(bikes, __FILE__, 0x500);
+                DebugFree(bikes, __FILE__, 1280);
             if (names)
-                DebugFree(names, __FILE__, 0x501);
+                DebugFree(names, __FILE__, 1281);
             delete stream;
             Release();
             return 0;
@@ -938,7 +938,7 @@ int BikeRace::CreateRacers(void* owner, LightManager* lights, TextureContext* te
                     }
                 }
                 WriteRelativePositions(&position, &direction, event, i + 1);
-                KrustyBike* racer = new(__FILE__, 0x53b) KrustyBike(1);
+                KrustyBike* racer = new(__FILE__, 1339) KrustyBike(1);
                 racerSlots[j] = racer;
                 if (!AppendChild(
                         racer->Load(
@@ -950,11 +950,11 @@ int BikeRace::CreateRacers(void* owner, LightManager* lights, TextureContext* te
                         -1)) {
                     sprintf(message, "Net Bike%d not loaded\n", j);
                     if (riders)
-                        DebugFree(riders, __FILE__, 0x550);
+                        DebugFree(riders, __FILE__, 1360);
                     if (bikes)
-                        DebugFree(bikes, __FILE__, 0x551);
+                        DebugFree(bikes, __FILE__, 1361);
                     if (names)
-                        DebugFree(names, __FILE__, 0x552);
+                        DebugFree(names, __FILE__, 1362);
                     delete stream;
                     Release();
                     return 0;
@@ -1004,7 +1004,7 @@ int BikeRace::CreateRacers(void* owner, LightManager* lights, TextureContext* te
             setup.rpmStep = (setup.rpmUpperLimit - setup.rpmLowerLimit) / 10;
             setup.weight = g_TrackGame->ui->weight[bikeClass];
             sprintf(path, "%s\\%s", resources, g_TrackGame->mode.racers[j].bikeModelName);
-            KrustyBike* racer = new(__FILE__, 0x5a3) KrustyBike(1);
+            KrustyBike* racer = new(__FILE__, 1443) KrustyBike(1);
             racerSlots[j] = racer;
             if (!AppendChild(racer->Load(
                                            owner, empty, path, riderFile, lights, textures, position, direction,
@@ -1056,7 +1056,7 @@ int BikeRace::CreateRacers(void* owner, LightManager* lights, TextureContext* te
                 setup.presetCurve[k] = g_TrackGame->ui->standardCurves[bikeClass][0][k];
             setup.rpmStep = (setup.rpmUpperLimit - setup.rpmLowerLimit) / 10;
             setup.weight = g_TrackGame->ui->weight[bikeClass];
-            KrustyBike* racer = new(__FILE__, 0x61f) KrustyBike(1);
+            KrustyBike* racer = new(__FILE__, 1567) KrustyBike(1);
             racerSlots[j] = racer;
             if (!AppendChild(racer->Load(
                                            owner, empty, g_TrackGame->mode.racers[j].bikeModelName, riderFile, lights, textures, position,
@@ -1092,11 +1092,11 @@ int BikeRace::CreateRacers(void* owner, LightManager* lights, TextureContext* te
     if ((g_TrackGame->playingReplay && replayVcr->header.racerCount > 1) || g_TrackGame->playerCount == 1) {
         if (g_TrackGame->mode.raceSettings.raceMode == kRaceModeGhostRace) {
             // The ghost.
-            aiRacers = new(__FILE__, 0x674) KrustyBike*[1];
+            aiRacers = new(__FILE__, 1652) KrustyBike*[1];
             WriteRelativePositions(&position, &direction, event, order[0]);
             sprintf(bikeFile, "%s\\%s", resources, "Ghost.mcf");
             sprintf(riderFile, "%s\\GhostRider.mcf", resources);
-            KrustyBike* racer = new(__FILE__, 0x67c) KrustyBike(1);
+            KrustyBike* racer = new(__FILE__, 1660) KrustyBike(1);
             aiRacers[0] = racer;
             if (!AppendChild(
                     racer->Load(
@@ -1116,7 +1116,7 @@ int BikeRace::CreateRacers(void* owner, LightManager* lights, TextureContext* te
         } else if (g_TrackGame->mode.raceSettings.aiRacerCount > 0) {
             // The AI racers.
             id = 1;
-            aiRacers = new(__FILE__, 0x6a5) KrustyBike*[g_TrackGame->mode.raceSettings.aiRacerCount];
+            aiRacers = new(__FILE__, 1701) KrustyBike*[g_TrackGame->mode.raceSettings.aiRacerCount];
             for (int i = 0; i < g_TrackGame->mode.raceSettings.aiRacerCount; i++)
                 aiRacers[i] = 0;
             for (int n = 0; n < g_TrackGame->mode.raceSettings.aiRacerCount; n++) {
@@ -1172,7 +1172,7 @@ int BikeRace::CreateRacers(void* owner, LightManager* lights, TextureContext* te
                     setup.presetCurve[k] = g_TrackGame->ui->standardCurves[bikeClass][0][k];
                 setup.rpmStep = (setup.rpmUpperLimit - setup.rpmLowerLimit) / 10;
                 setup.weight = g_TrackGame->ui->weight[bikeClass];
-                KrustyBike* racer = new(__FILE__, 0x718) KrustyBike(1);
+                KrustyBike* racer = new(__FILE__, 1816) KrustyBike(1);
                 aiRacers[n] = racer;
                 if (!AppendChild(racer->Load(
                                                owner, empty, bikeFile, riderFile, lights, textures, position,
@@ -1232,7 +1232,7 @@ int BikeRace::CreateRacers(void* owner, LightManager* lights, TextureContext* te
         // A network race: the AI racers this host runs.
         id = 1;
         if (g_TrackGame->mode.raceSettings.aiRacerCount > 0) {
-            aiRacers = new(__FILE__, 0x770) KrustyBike*[g_TrackGame->mode.raceSettings.aiRacerCount];
+            aiRacers = new(__FILE__, 1904) KrustyBike*[g_TrackGame->mode.raceSettings.aiRacerCount];
             for (i = 0; i < racerCount; i++) {
                 int other = GridPlayer(i).playerId;
                 if (other != playerId || !GridPlayer(i).racerIndex)
@@ -1255,7 +1255,7 @@ int BikeRace::CreateRacers(void* owner, LightManager* lights, TextureContext* te
                     setup.presetCurve[k] = g_TrackGame->ui->standardCurves[bikeClass][0][k];
                 setup.rpmStep = (setup.rpmUpperLimit - setup.rpmLowerLimit) / 10;
                 setup.weight = g_TrackGame->ui->weight[bikeClass];
-                KrustyBike* racer = new(__FILE__, 0x78f) KrustyBike(1);
+                KrustyBike* racer = new(__FILE__, 1935) KrustyBike(1);
                 racerSlots[j] = racer;
                 if (!AppendChild(racer->Load(
                                                owner, empty, g_TrackGame->mode.racers[j].bikeModelName, riderFile, lights, textures,
@@ -1323,11 +1323,11 @@ int BikeRace::CreateRacers(void* owner, LightManager* lights, TextureContext* te
         }
     }
     if (riders)
-        DebugFree(riders, __FILE__, 0x7f7);
+        DebugFree(riders, __FILE__, 2039);
     if (bikes)
-        DebugFree(bikes, __FILE__, 0x7f8);
+        DebugFree(bikes, __FILE__, 2040);
     if (names)
-        DebugFree(names, __FILE__, 0x7f9);
+        DebugFree(names, __FILE__, 2041);
     delete stream;
     return 1;
 }
@@ -1340,7 +1340,7 @@ BikeRace::~BikeRace()
     }
     if (aiRacers != 0) {
         if (g_TrackGame->InProCircuitCareer()) {
-            DebugFree(aiRacers, __FILE__, 0x809);
+            DebugFree(aiRacers, __FILE__, 2057);
         } else {
             delete aiRacers;
         }
@@ -1371,7 +1371,7 @@ BikeRace::~BikeRace()
     while (gateList != 0) {
         RaceGate* node = gateList;
         gateList = node->nextGate;
-        DebugFree(node, __FILE__, 0x82e);
+        DebugFree(node, __FILE__, 2094);
     }
 }
 
@@ -1379,7 +1379,7 @@ int BikeRace::AppendNode(int index, RaceGatePose* source,
                          RaceGate*** tail, float scale, float height)
 {
     RaceGate* node =
-        (RaceGate*)DebugCalloc(1, sizeof(RaceGate), __FILE__, 0x840);
+        (RaceGate*)DebugCalloc(1, sizeof(RaceGate), __FILE__, 2112);
     if (node == 0) {
         return 0;
     }
@@ -1480,7 +1480,7 @@ int BikeRace::Tick(float frameTime)
                         TextQueueOverlay* overlay = g_TrackGame->eventManager->FindTextQueue();
                         char text[0x100];
                         g_TrackGame->LoadResourceString(0x14de, text, 0x80);
-                        TextQueueMessage* message = new (__FILE__, 0x8bf) TextQueueMessage(text, 3.25f);
+                        TextQueueMessage* message = new (__FILE__, 2239) TextQueueMessage(text, 3.25f);
                         if (message != 0) {
                             overlay->ReplaceHeadMessage(message);
                             delete message;
@@ -1561,7 +1561,7 @@ int BikeRace::Tick(float frameTime)
                         TextQueueOverlay* overlay = g_TrackGame->eventManager->FindTextQueue();
                         char text[0x100];
                         g_TrackGame->LoadResourceString(0x14dd, text, 0x80);
-                        TextQueueMessage* message = new (__FILE__, 0x912) TextQueueMessage(text, 3.25f);
+                        TextQueueMessage* message = new (__FILE__, 2322) TextQueueMessage(text, 3.25f);
                         if (message != 0) {
                             overlay->ReplaceHeadMessage(message);
                             delete message;
@@ -2286,7 +2286,7 @@ int BikeRace::OnControlPress(ControlEvent* event, InputButtonState* entry)
                     g_TrackGame->LoadResourceString(0x140c, value, 0x80);
                 }
                 sprintf(text, "%s : %s", title, value);
-                TextQueueMessage* message = new (__FILE__, 0xcdd) TextQueueMessage(text, 3.25f);
+                TextQueueMessage* message = new (__FILE__, 3293) TextQueueMessage(text, 3.25f);
                 TextQueueOverlay* overlay;
                 switch (g_TrackGame->mode.raceSettings.eventType) {
                 case kEventNationals:
@@ -2419,7 +2419,7 @@ int BikeRace::OnControlPress(ControlEvent* event, InputButtonState* entry)
                 }
                 if (!g_TrackGame->ui->gui->GetUser(0)->userCursor->isEnabled) {
                     if (objectPicker == 0) {
-                        ObjectPicker* picker = new (__FILE__, 0xed2) ObjectPicker(1);
+                        ObjectPicker* picker = new (__FILE__, 3794) ObjectPicker(1);
                         objectPicker = picker;
                         picker->Create(
                             g_TrackGame->renderTarget, 0, PickerHitCallback,
@@ -2704,7 +2704,7 @@ void BikeRace::RestartRace(int mode, char* path, char* description)
             raceSound->field_0x40->SetPaused(0);
         }
         raceSound->effectsGroup->SetPaused(0);
-        replayVcr = new (__FILE__, 0x1068) KrustyVCR;
+        replayVcr = new (__FILE__, 4200) KrustyVCR;
         if (replayVcr != 0) {
             if (mode == 0) {
                 g_TrackGame->playingReplay = 1;
@@ -2714,7 +2714,7 @@ void BikeRace::RestartRace(int mode, char* path, char* description)
                     replayVcr = 0;
                 }
                 g_TrackGame->ui->gui->ShowCursors(1);
-                g_TrackGame->ui->gui->ShowDialog(new (__FILE__, 0x1073) VCRDlg(1, "VCR.dtm"), 0, 1, 0, 0, 0, 0, 1);
+                g_TrackGame->ui->gui->ShowDialog(new (__FILE__, 4211) VCRDlg(1, "VCR.dtm"), 0, 1, 0, 0, 0, 0, 1);
             } else {
                 g_TrackGame->playingReplay = 0;
                 if (!replayVcr->OpenRecording(RecorderCallback, 0, "VCRtape.dat",
@@ -2815,7 +2815,7 @@ void BikeRace::RestartReplay()
             }
         }
     }
-    replayVcr = new (__FILE__, 0x10e7) KrustyVCR;
+    replayVcr = new (__FILE__, 4327) KrustyVCR;
     if (replayVcr == 0) {
         return;
     }
@@ -2841,7 +2841,7 @@ void BikeRace::RestartReplay()
     if (startBeforeFinish && (unsigned short)localRacer->lapCount == 1 && ghostFilePlayed[0] == 0) {
         return;
     }
-    ghostVcr = new (__FILE__, 0x1103) KrustyVCR;
+    ghostVcr = new (__FILE__, 4355) KrustyVCR;
     if (ghostVcr == 0) {
         return;
     }
@@ -3470,7 +3470,7 @@ void BikeRace::DrawTrack(Track* track)
 {
     TrackListItem* list = 0;
     TrackListItem* item =
-        (TrackListItem*)DebugCalloc(1, sizeof(TrackListItem), __FILE__, 0x139d);
+        (TrackListItem*)DebugCalloc(1, sizeof(TrackListItem), __FILE__, 5021);
     if (item == 0) {
         return;
     }
@@ -3482,7 +3482,7 @@ void BikeRace::DrawTrack(Track* track)
             item = list;
             list = list->next;
             item->node->flags &= ~4;
-            DebugFree(item, __FILE__, 0x13a8);
+            DebugFree(item, __FILE__, 5032);
         } else {
             TrackSegment* segment = list->node->firstSegment;
             while (segment != 0 && segment->next != 0) {
@@ -3519,7 +3519,7 @@ void BikeRace::DrawTrack(Track* track)
                 TrackNode* link = item->node->links[i];
                 if (!(link->flags & 4)) {
                     TrackListItem* next =
-                        (TrackListItem*)DebugCalloc(1, sizeof(TrackListItem), __FILE__, 0x13c9);
+                        (TrackListItem*)DebugCalloc(1, sizeof(TrackListItem), __FILE__, 5065);
                     if (next == 0) {
                         track->FreeWorkList(&list, 0);
                         return;

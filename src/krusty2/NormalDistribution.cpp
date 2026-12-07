@@ -10,7 +10,7 @@
 NormalDistribution::NormalDistribution(int resolution)
 {
     count = resolution + 1;
-    table = (float*)DebugMalloc(count * sizeof(float), __FILE__, 0x11);
+    table = (float*)DebugMalloc(count * sizeof(float), __FILE__, 17);
     float x = 0.0f;
     for (int i = 0; i < count; i++) {
         table[i] = 1.0f - 0.948667f * x + 0.2964f * x * x - 0.030333f * x * x * x;
@@ -21,7 +21,7 @@ NormalDistribution::NormalDistribution(int resolution)
 NormalDistribution::~NormalDistribution()
 {
     if (table)
-        DebugFree(table, __FILE__, 0x1e);
+        DebugFree(table, __FILE__, 30);
 }
 
 float NormalDistribution::Lookup(float mean, float value, float sigma)

@@ -58,11 +58,11 @@ Wrecker::Wrecker(int flags) : GraphicsTest(flags)
 
 Wrecker::~Wrecker()
 {
-    if (probePositions) DebugFree(probePositions, __FILE__, 0x3e);
-    if (probeHits) DebugFree(probeHits, __FILE__, 0x40);
-    if (contactAnimations) DebugFree(contactAnimations, __FILE__, 0x43);
-    if (randomAnimations) DebugFree(randomAnimations, __FILE__, 0x45);
-    if (indexedAnimations) DebugFree(indexedAnimations, __FILE__, 0x47);
+    if (probePositions) DebugFree(probePositions, __FILE__, 62);
+    if (probeHits) DebugFree(probeHits, __FILE__, 64);
+    if (contactAnimations) DebugFree(contactAnimations, __FILE__, 67);
+    if (randomAnimations) DebugFree(randomAnimations, __FILE__, 69);
+    if (indexedAnimations) DebugFree(indexedAnimations, __FILE__, 71);
 }
 
 Wrecker* Wrecker::SetupWrecker(void* owner, D3DIMSoultreeCharacter* rider, const char* name)
@@ -76,15 +76,15 @@ void Wrecker::CreateBodies(D3DIMSoultreeCharacter* rider, const char* name)
 {
     character = rider;
     rider->modelNode->TranslateIn(0, Vec3(0.0f, 120.0f, 0.0f));
-    gravityModel = new (__FILE__, 0x5b) SelectiveGravityModel(1);
+    gravityModel = new (__FILE__, 91) SelectiveGravityModel(1);
     gravityModel->SetRenderContext(renderContext);
     AppendChild(gravityModel, -1);
-    rigidBody = new (__FILE__, 0x5f) PhysicsRigidBody(1);
+    rigidBody = new (__FILE__, 95) PhysicsRigidBody(1);
     rigidBody->SetRenderContext(renderContext);
     AppendChild(rigidBody, -1);
     rigidBody->SetNode(character->modelNode);
     gravityModel->AddBody(reinterpret_cast<GravityBody*>(rigidBody));
-    collisionModel = new (__FILE__, 0x68) ConstraintMethodCollisionModel(1);
+    collisionModel = new (__FILE__, 104) ConstraintMethodCollisionModel(1);
     collisionModel->SetRenderContext(renderContext);
     collisionModel->SetBody(rigidBody, 1, name);
     AppendChild(collisionModel, -1);
@@ -120,21 +120,21 @@ void Wrecker::CreateBodies(D3DIMSoultreeCharacter* rider, const char* name)
 
 void Wrecker::AddContactAnimation(int value)
 {
-    contactAnimations = (int*)DebugRealloc(contactAnimations, contactAnimationCount * 4 + 4, __FILE__, 0x9d);
+    contactAnimations = (int*)DebugRealloc(contactAnimations, contactAnimationCount * 4 + 4, __FILE__, 157);
     contactAnimations[contactAnimationCount] = value;
     contactAnimationCount++;
 }
 
 void Wrecker::AddRandomAnimation(int value)
 {
-    randomAnimations = (int*)DebugRealloc(randomAnimations, randomAnimationCount * 4 + 4, __FILE__, 0xa4);
+    randomAnimations = (int*)DebugRealloc(randomAnimations, randomAnimationCount * 4 + 4, __FILE__, 164);
     randomAnimations[randomAnimationCount] = value;
     randomAnimationCount++;
 }
 
 int Wrecker::AddIndexedAnimation(int value)
 {
-    indexedAnimations = (int*)DebugRealloc(indexedAnimations, indexedAnimationCount * 4 + 4, __FILE__, 0xac);
+    indexedAnimations = (int*)DebugRealloc(indexedAnimations, indexedAnimationCount * 4 + 4, __FILE__, 172);
     indexedAnimations[indexedAnimationCount] = value;
     indexedAnimationCount++;
     return indexedAnimationCount - 1;
@@ -142,7 +142,7 @@ int Wrecker::AddIndexedAnimation(int value)
 
 void Wrecker::AddIgnoredObject(CollisionObject* object)
 {
-    ignoreObjects = (CollisionObject**)DebugRealloc(ignoreObjects, ignoreObjectCount * 4 + 4, __FILE__, 0xb4);
+    ignoreObjects = (CollisionObject**)DebugRealloc(ignoreObjects, ignoreObjectCount * 4 + 4, __FILE__, 180);
     ignoreObjects[ignoreObjectCount] = object;
     ignoreObjectCount++;
     collisionModel->AddIgnoredOwner(object);
@@ -728,9 +728,9 @@ void Wrecker::SetPushBox(SoultreeObject* frame, Vector3 center, Vector3 halfExte
 void Wrecker::AddProbe(Vector3 offset, int bone)
 {
     collisionModel->AddProbePoint(reinterpret_cast<const Vec3&>(offset), reinterpret_cast<SoultreeObject*>(bone));
-    probePositions = (Vector3*)DebugRealloc(probePositions, collisionModel->probeCount * sizeof(Vector3), __FILE__, 0x308);
+    probePositions = (Vector3*)DebugRealloc(probePositions, collisionModel->probeCount * sizeof(Vector3), __FILE__, 776);
     probePositions[collisionModel->probeCount - 1] = Vector3(0.0f, 0.0f, 0.0f);
-    probeHits = (int*)DebugRealloc(probeHits, collisionModel->probeCount * 4, __FILE__, 0x30b);
+    probeHits = (int*)DebugRealloc(probeHits, collisionModel->probeCount * 4, __FILE__, 779);
     probeHits[collisionModel->probeCount - 1] = 0;
 }
 

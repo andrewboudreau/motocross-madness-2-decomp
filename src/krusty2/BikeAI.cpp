@@ -1695,11 +1695,11 @@ int KrustyBike::UpdateAIRacingLine(float dt)
                     statusNode->progressPos.segment = statusNode->placedPos.segment;
                     statusNode->progressPos.t = statusNode->placedPos.t;
                 }
-                list = (TrackListItem*)DebugCalloc(1, 0x10, __FILE__, 0x99f);
+                list = (TrackListItem*)DebugCalloc(1, 0x10, __FILE__, 2463);
                 if (!list)
                     return 0;
                 list->node = race->raceTrack->startNode;
-                list->next = (TrackListItem*)DebugCalloc(1, 0x10, __FILE__, 0x9a3);
+                list->next = (TrackListItem*)DebugCalloc(1, 0x10, __FILE__, 2467);
                 if (!list->next)
                     return 0;
                 list->next->node = race->raceTrack->startNode;
@@ -2119,7 +2119,7 @@ int QuerySegmentObstacles(Vec3* seg, float radius, int skipVegetation, int ignor
         }
         g_collisionQuadTree->EndQuery();
     } else {
-        GameObjectIterator* it = new(__FILE__, 0xb24) GameObjectIterator(g_TrackGame->childRoot, 1, "CollisionObject");
+        GameObjectIterator* it = new(__FILE__, 2852) GameObjectIterator(g_TrackGame->childRoot, 1, "CollisionObject");
         CollisionObject* obj;
         while ((obj = (CollisionObject*)it->Next()) != 0) {
             if (!obj->shape)

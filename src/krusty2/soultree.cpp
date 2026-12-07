@@ -902,7 +902,7 @@ void SoultreeObject::ClearFlag14c()
 
 void SoultreeObject::LoadFromParameters(FileStream* stream, int offset)
 {
-    parameterBlock = new(__FILE__, 0x346) ParameterBlock;
+    parameterBlock = new(__FILE__, 838) ParameterBlock;
     parameterBlock->Attach(stream, offset, 1);
     LoadHierarchyFromParameters();
     if (parameterBlock)
@@ -937,7 +937,7 @@ void SoultreeObject::LoadHierarchy(FileStream* stream)
         nodes[i]->worldValid = 0;
         nodes[i]->parameterBlock = 0;
     }
-    int* parents = new(__FILE__, 0x370) int[loadedNodeCount];
+    int* parents = new(__FILE__, 880) int[loadedNodeCount];
     stream->Read(parents, 4, loadedNodeCount);
     for (i = 0; i < loadedNodeCount; i++) {
         if (parents[i] != -1)
@@ -992,7 +992,7 @@ void SoultreeObject::LoadHierarchyFromParameters()
 // The node factory used by the clone.
 void SoultreeObject::CreateNode(SoultreeObject** out)
 {
-    *out = new(__FILE__, 0x3aa) SoultreeObject(1);
+    *out = new(__FILE__, 938) SoultreeObject(1);
 }
 
 // The base node has no geometry of its own to bound, so this does nothing
@@ -1258,7 +1258,7 @@ void SoultreeObject::RegisterNode()
             return;
     if (g_soultreeNodeCount + 1 > g_soultreeNodeCapacity) {
         g_soultreeNodes = (SoultreeObject**)DebugRealloc(g_soultreeNodes,
-            (g_soultreeNodeCapacity + 20) * sizeof(SoultreeObject*), __FILE__, 0x49b);
+            (g_soultreeNodeCapacity + 20) * sizeof(SoultreeObject*), __FILE__, 1179);
         g_soultreeNodeCapacity += 20;
     }
     g_soultreeNodes[g_soultreeNodeCount] = this;

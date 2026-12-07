@@ -125,12 +125,12 @@ VegetationDefinition::~VegetationDefinition()
     }
     for (i = 0; i < lodCount; i++) {
         if (modelVertices[i])
-            DebugFree(modelVertices[i], __FILE__, 0x66);
+            DebugFree(modelVertices[i], __FILE__, 102);
     }
     if (collisionDefinitions)
-        DebugFree(collisionDefinitions, __FILE__, 0x6a);
+        DebugFree(collisionDefinitions, __FILE__, 106);
     if (collisionObjects)
-        DebugFree(collisionObjects, __FILE__, 0x6e);
+        DebugFree(collisionObjects, __FILE__, 110);
     g_UnknownGlobal59af10 = 0;
 }
 
@@ -175,10 +175,10 @@ int VegetationDefinition::LoadModel(TextureMapManager* textures, int modelFlags)
         strncpy(path, name, length);
         path[length] = 0;
         strcat(path, ".slt");
-        FileStream* stream = new(__FILE__, 0xc0) FileStream(g_ResourceManager);
+        FileStream* stream = new(__FILE__, 192) FileStream(g_ResourceManager);
         if (stream->Open(path, "r", 0)) {
             int lod;
-            ParameterBlock* block = new(__FILE__, 0xc2) ParameterBlock;
+            ParameterBlock* block = new(__FILE__, 194) ParameterBlock;
             block->Attach(stream, 0, 1);
             block->SelectSection("Material - 0");
             block->ReadString("TextureMap", path, -1);
@@ -213,7 +213,7 @@ int VegetationDefinition::LoadModel(TextureMapManager* textures, int modelFlags)
                 block->GetInt("NumberOfFaces", 0, &faces);
                 modelIndexCount[lod] = faces * 3;
                 modelVertices[lod] = (EcoModelVertex*)DebugMalloc(
-                    modelVertexCount[lod] * sizeof(EcoModelVertex) + faces * 3 * sizeof(unsigned short), __FILE__, 0x106);
+                    modelVertexCount[lod] * sizeof(EcoModelVertex) + faces * 3 * sizeof(unsigned short), __FILE__, 262);
                 modelIndices[lod] = (unsigned short*)(modelVertices[lod] + modelVertexCount[lod]);
                 sprintf(section, "LOD %d - Surface 0 - Vertices", lod);
                 block->BeginRows(section);
@@ -332,7 +332,7 @@ void Vegetation::Place(TextureMapManager* textures, unsigned char definition,
 int EvictGeometry(void* owner, int context)
 {
     Vegetation* object = (Vegetation*)owner;
-    DebugFree(object->geometryBlock, __FILE__, 0x1a1);
+    DebugFree(object->geometryBlock, __FILE__, 417);
     object->geometryBlock = 0;
     object->isBillboard = 1;
     return 1;
@@ -394,7 +394,7 @@ void Vegetation::SetBillboard(int billboard, int fade)
         int vertexCount = definition->modelVertexCount[billboard];
         int indexCount = definition->modelIndexCount[billboard];
         int dwords = vertexCount * 8 + (indexCount + 1) / 2;
-        geometryBlock = DebugMalloc(dwords * 4 + sizeof(AgeEntry), __FILE__, 0x1fb);
+        geometryBlock = DebugMalloc(dwords * 4 + sizeof(AgeEntry), __FILE__, 507);
         AgeEntry* entry = (AgeEntry*)((int*)geometryBlock + dwords);
         g_EcoSystem->ageManager->Register(entry, EvictGeometry, this, 0,
                                                                   dwords * 4 + sizeof(AgeEntry));
@@ -596,18 +596,18 @@ EcoSystem::~EcoSystem()
     if (vegetation) {
         for (i = 0; i < placedCount; i++) {
             if (vegetation[i].geometryBlock)
-                DebugFree(vegetation[i].geometryBlock, __FILE__, 0x2cd);
+                DebugFree(vegetation[i].geometryBlock, __FILE__, 717);
         }
         delete vegetation;
     }
     if (billboardVertices)
-        DebugFree(billboardVertices, __FILE__, 0x2d2);
+        DebugFree(billboardVertices, __FILE__, 722);
     if (billboardIndices)
-        DebugFree(billboardIndices, __FILE__, 0x2d3);
+        DebugFree(billboardIndices, __FILE__, 723);
     if (billboardList)
-        DebugFree(billboardList, __FILE__, 0x2d4);
+        DebugFree(billboardList, __FILE__, 724);
     if (geometryList)
-        DebugFree(geometryList, __FILE__, 0x2d5);
+        DebugFree(geometryList, __FILE__, 725);
     if (ageManager)
         delete ageManager;
     g_EcoSystem = 0;
@@ -653,7 +653,7 @@ int EcoSystem::ReadEst(char* path, FileStream* stream)
         strncpy(name, path, length);
         name[length] = 0;
         strcpy(strstr(name, ".est"), ".esb");
-        FileStream* probe = new(__FILE__, 0x2eb) FileStream(g_ResourceManager);
+        FileStream* probe = new(__FILE__, 747) FileStream(g_ResourceManager);
         if (probe->Open(name, "rb", 0))
             strcpy(strstr(path, ".est"), ".esb");
         delete probe;
@@ -678,7 +678,7 @@ int EcoSystem::ReadEst(char* path, FileStream* stream)
                 int red;
                 int green;
                 int blue;
-                definitionTable[i] = new(__FILE__, 0x31f) VegetationDefinition;
+                definitionTable[i] = new(__FILE__, 799) VegetationDefinition;
                 strcpy(definitionTable[i]->name, value);
                 GetPrivateProfileString(section, "BillboardName", "NONE", value, 0x80, path);
                 strcpy(definitionTable[i]->billboardName, value);
@@ -777,17 +777,17 @@ void EcoSystem::BuildCollisionObjects(VegetationDefinition* definition)
     }
     int category = g_MemTagStack->Push("Collision");
     definition->collisionObjects = (CollisionObject**)DebugMalloc(definition->collisionCount * sizeof(CollisionObject*),
-                                                             __FILE__, 0x3a5);
+                                                             __FILE__, 933);
     for (i = 0; i < definition->collisionCount; i++) {
         VegetationCollisionDefinition* shape = &definition->collisionDefinitions[i];
-        definition->collisionObjects[i] = new(__FILE__, 0x3ad) CollisionObject(1);
+        definition->collisionObjects[i] = new(__FILE__, 941) CollisionObject(1);
         definition->collisionObjects[i]->Configure(g_TrackGame->renderTarget, 0, 0, 1);
         AppendChild(definition->collisionObjects[i], -1);
         definition->collisionObjects[i]->ownerType = 0x3e8;
         if (shape->type == 0) {
             definition->collisionObjects[i]->ownerType = 0x3e9;
-            Vector3* hull = new(__FILE__, 0x3b8) Vector3[definition->modelVertexCount[0]];
-            int* hullIndices = new(__FILE__, 0x3b9) int[definition->modelIndexCount[0]];
+            Vector3* hull = new(__FILE__, 952) Vector3[definition->modelVertexCount[0]];
+            int* hullIndices = new(__FILE__, 953) int[definition->modelIndexCount[0]];
             for (j = 0; j < definition->modelIndexCount[0]; j++)
                 hullIndices[j] = definition->modelIndices[0][j];
             for (j = 0; j < definition->modelVertexCount[0]; j++) {
@@ -849,7 +849,7 @@ void EcoSystem::ReadCollisionObjects(const char* path, int index, VegetationDefi
     definition->collisionCount = count;
     if (count > 0) {
         definition->collisionDefinitions = (VegetationCollisionDefinition*)DebugMalloc(
-            count * sizeof(VegetationCollisionDefinition), __FILE__, 0x40c);
+            count * sizeof(VegetationCollisionDefinition), __FILE__, 1036);
         for (i = 0; i < definition->collisionCount; i++) {
             VegetationCollisionDefinition* shape = &definition->collisionDefinitions[i];
             sprintf(key, "CollisionObject%i", i + 1);
@@ -1035,7 +1035,7 @@ int EcoSystem::ReadEsb(const char* path, FileStream* stream)
     if (!stream) {
         ResourceItem* entry = g_ResourceManager->FindItem(path, 1);
         if (!entry) {
-            stream = new(__FILE__, 0x520) FileStream(g_ResourceManager);
+            stream = new(__FILE__, 1312) FileStream(g_ResourceManager);
             if (!stream->Open(path, "rb", 0)) {
                 if (stream)
                     delete stream;
@@ -1055,7 +1055,7 @@ int EcoSystem::ReadEsb(const char* path, FileStream* stream)
         if (present) {
             int j;
             stream->Read(&length, 1, 1);
-            definitionTable[i] = new(__FILE__, 0x543) VegetationDefinition;
+            definitionTable[i] = new(__FILE__, 1347) VegetationDefinition;
             stream->Read(definitionTable[i]->name, length, 1);
             stream->Read(&length, 1, 1);
             stream->Read(definitionTable[i]->billboardName, length, 1);
@@ -1091,7 +1091,7 @@ int EcoSystem::ReadEsb(const char* path, FileStream* stream)
             }
             stream->Read(&definitionTable[i]->collisionCount, 4, 1);
             definitionTable[i]->collisionDefinitions = (VegetationCollisionDefinition*)DebugMalloc(
-                definitionTable[i]->collisionCount * sizeof(VegetationCollisionDefinition), __FILE__, 0x56d);
+                definitionTable[i]->collisionCount * sizeof(VegetationCollisionDefinition), __FILE__, 1389);
             for (j = 0; j < definitionTable[i]->collisionCount; j++) {
                 stream->Read(&definitionTable[i]->collisionDefinitions[j].type, 4, 1);
                 stream->Read(&definitionTable[i]->collisionDefinitions[j].start, 0xc, 1);
@@ -1142,7 +1142,7 @@ EcoSystem* EcoSystem::Create(void* view, TextureMapManager* textures, Terrain* t
         size = width;
     coordinatesPerUnit = 65536.0f / size;
     unitsPerCoordinate = size * (1.0f / 65536.0f);
-    ageManager = new(__FILE__, 0x5ca) AgeManager;
+    ageManager = new(__FILE__, 1482) AgeManager;
     LightingChanged();
     if (!ReadEst(path, stream)) {
         Release();
@@ -1158,13 +1158,13 @@ EcoSystem* EcoSystem::Create(void* view, TextureMapManager* textures, Terrain* t
         }
     }
     vegetationTypeId = g_TypeRegistry->FindTypeId("Vegetation");
-    vegetation = new(__FILE__, 0x5eb) Vegetation[totalObjects];
-    billboardList = (Vegetation**)DebugMalloc(0x1f40, __FILE__, 0x5ec);
-    geometryList = (Vegetation**)DebugMalloc(0x190, __FILE__, 0x5ed);
+    vegetation = new(__FILE__, 1515) Vegetation[totalObjects];
+    billboardList = (Vegetation**)DebugMalloc(0x1f40, __FILE__, 1516);
+    geometryList = (Vegetation**)DebugMalloc(0x190, __FILE__, 1517);
     billboardCapacity = 2000;
     geometryCapacity = 100;
-    billboardVertices = (EcoLitVertex*)DebugMalloc(0x5a00, __FILE__, 0x5f1);
-    billboardIndices = (unsigned short*)DebugMalloc(0xb40, __FILE__, 0x5f2);
+    billboardVertices = (EcoLitVertex*)DebugMalloc(0x5a00, __FILE__, 1521);
+    billboardIndices = (unsigned short*)DebugMalloc(0xb40, __FILE__, 1522);
     for (i = 0; i < 720; i++) {
         billboardVertices[i].reserved = 0;
         billboardVertices[i].specular = 0;
@@ -1639,7 +1639,7 @@ int EcoSystem::PrepareGeometry()
                     if (billboardCount == billboardCapacity) {
                         Vegetation** old = billboardList;
                         billboardList = (Vegetation**)DebugRealloc(old, (billboardCapacity + 100) * sizeof(Vegetation*),
-                                                                __FILE__, 0x8dd);
+                                                                __FILE__, 2269);
                         if (billboardList != old)
                             billboardCapacity += 100;
                     }
@@ -1650,7 +1650,7 @@ int EcoSystem::PrepareGeometry()
                     if (geometryCount == geometryCapacity) {
                         Vegetation** old = geometryList;
                         geometryList = (Vegetation**)DebugRealloc(old, (geometryCapacity + 20) * sizeof(Vegetation*),
-                                                                __FILE__, 0x8ea);
+                                                                __FILE__, 2282);
                         if (geometryList != old)
                             geometryCapacity += 20;
                     }
@@ -2079,7 +2079,7 @@ int PreloadEcosystem(TextureMapManager* textures, char* path, FileStream* stream
         strncpy(esbName, path, count);
         esbName[count] = 0;
         strcpy(strstr(esbName, ".est"), ".esb");
-        FileStream* probe = new(__FILE__, 0xad7) FileStream(g_ResourceManager);
+        FileStream* probe = new(__FILE__, 2775) FileStream(g_ResourceManager);
         if (probe->Open(esbName, "rb", 0))
             strcpy(strstr(path, ".est"), ".esb");
         if (probe)
@@ -2093,7 +2093,7 @@ int PreloadEcosystem(TextureMapManager* textures, char* path, FileStream* stream
         if (!esb) {
             ResourceItem* entry = g_ResourceManager->FindItem(path, 1);
             if (!entry) {
-                esb = new(__FILE__, 0xaf8) FileStream(g_ResourceManager);
+                esb = new(__FILE__, 2808) FileStream(g_ResourceManager);
                 if (!esb->Open(path, "rb", 0)) {
                     if (esb)
                         delete esb;
@@ -2142,9 +2142,9 @@ int PreloadEcosystem(TextureMapManager* textures, char* path, FileStream* stream
             if (names[i][0]) {
                 strcpy(sltName, names[i]);
                 strcat(sltName, ".slt");
-                FileStream* sltStream = new(__FILE__, 0xb50) FileStream(g_ResourceManager);
+                FileStream* sltStream = new(__FILE__, 2896) FileStream(g_ResourceManager);
                 if (sltStream->Open(sltName, "r", 0)) {
-                    ParameterBlock* block = new(__FILE__, 0xb52) ParameterBlock;
+                    ParameterBlock* block = new(__FILE__, 2898) ParameterBlock;
                     block->Attach(sltStream, 0, 1);
                     block->SelectSection("Material - 0");
                     block->ReadString("TextureMap", sltName, -1);

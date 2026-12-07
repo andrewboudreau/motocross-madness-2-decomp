@@ -66,7 +66,7 @@ ParticleManager* ParticleManager::Create(int parentArg, TextureMapManager* textu
 {
     GameObject::SetRenderContext((void*)parentArg);
     for (int i = 0; i < 1000; i++)
-        particles[i] = new(__FILE__, 0x48a) Particle;
+        particles[i] = new(__FILE__, 1162) Particle;
 
     ParticleVertexBufferDesc desc;
     desc.size = sizeof(desc);
@@ -85,7 +85,7 @@ ParticleManager* ParticleManager::Create(int parentArg, TextureMapManager* textu
     memset(data, 0, 4000 * 0x20);
     quadVertexBuffer->Unlock();
 
-    indices = new(__FILE__, 0x4a8) unsigned short[6000];
+    indices = new(__FILE__, 1192) unsigned short[6000];
     if (!vertexBuffer || !indices || !indexBufferObject) {
         Release();
         return 0;

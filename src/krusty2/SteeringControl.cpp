@@ -29,7 +29,7 @@ SteeringControl::SteeringControl(float scale, float t, const Vec3* axisZ, const 
     if (s >= 1.0f)
         s = 1.0f;
     maxAngle = scale * s;
-    node = new(__FILE__, 0x17) SoultreeObject(1);
+    node = new(__FILE__, 23) SoultreeObject(1);
     node->SetPosition(0.0f, 0.0f, 0.0f);
     node->SetAxesPtr(axisZ, axisY, 1, 0);
 }

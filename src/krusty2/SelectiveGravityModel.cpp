@@ -18,12 +18,12 @@ SelectiveGravityModel::SelectiveGravityModel(int flags)
 SelectiveGravityModel::~SelectiveGravityModel()
 {
     if (bodies)
-        DebugFree(bodies, __FILE__, 0x12);
+        DebugFree(bodies, __FILE__, 18);
 }
 
 void SelectiveGravityModel::AddBody(GravityBody* body)
 {
-    bodies = (GravityBody**)DebugRealloc(bodies, bodyCount * 4 + 4, __FILE__, 0x18);
+    bodies = (GravityBody**)DebugRealloc(bodies, bodyCount * 4 + 4, __FILE__, 24);
     bodies[bodyCount] = body;
     bodyCount++;
 }

@@ -123,14 +123,14 @@ FollowCamera* FollowCamera::SetupFollowCamera(void* context, float fieldOfViewEa
 {
     if (!Camera::SetRenderContext(context))
         return 0;
-    fieldOfViewEase = new(__FILE__, 0x78) FollowCameraEase(fieldOfView, fieldOfViewEaseRate);
-    distanceEase = new(__FILE__, 0x79) FollowCameraEase(followDistance, distanceEaseRate);
+    fieldOfViewEase = new(__FILE__, 120) FollowCameraEase(fieldOfView, fieldOfViewEaseRate);
+    distanceEase = new(__FILE__, 121) FollowCameraEase(followDistance, distanceEaseRate);
     lookAheadDistance = initialLookAhead;
     defaultFollowHeight = initialFollowHeight;
     followHeight = initialFollowHeight;
     pointCapacity = capacity;
     if (capacity > 0) {
-        points = new(__FILE__, 0x88) FollowCameraPoint[capacity];
+        points = new(__FILE__, 136) FollowCameraPoint[capacity];
         for (int i = 0; i < pointCapacity; i++) {
             points[i].position = kVec3Zero;
             points[i].distanceRate = 0.0f;
@@ -778,7 +778,7 @@ inline Vec3 FollowCameraCross(const Vec3& a, const Vec3& b)
 void FollowCamera::LoadCameraFile(const char* path)
 {
     FileStream* stream =
-        new(__FILE__, 0x3c7) FileStream(g_ResourceManager);
+        new(__FILE__, 967) FileStream(g_ResourceManager);
     if (!stream->Open(path, "rt", 0)) {
         delete stream;
         return;
@@ -789,8 +789,8 @@ void FollowCamera::LoadCameraFile(const char* path)
         if (!_strnicmp(line, "CAMERA", 6))
             frameCount++;
     }
-    frames = new(__FILE__, 0x3e1) Matrix4[frameCount];
-    field_0x33c = new(__FILE__, 0x3e2) float[frameCount];
+    frames = new(__FILE__, 993) Matrix4[frameCount];
+    field_0x33c = new(__FILE__, 994) float[frameCount];
     stream->Seek(stream->sliceOffset, 0, 1);
     int k = 0;
     while (stream->ReadLine(line, 0xff)) {
@@ -1010,13 +1010,13 @@ int FollowCamera::Tick(float dt)
     target = SelectFollowPoint(wide || isSettled, following, dt);
     position = ComputeCameraPosition(following, target, dt);
     if (!positionEaseX) {
-        targetEaseZ = new(__FILE__, 0x4b0) FollowCameraEase(target.z, 0.3f);
-        targetEaseX = new(__FILE__, 0x4b1) FollowCameraEase(target.x, 0.3f);
-        targetEaseY = new(__FILE__, 0x4b2) FollowCameraEase(target.y, 0.3f);
+        targetEaseZ = new(__FILE__, 1200) FollowCameraEase(target.z, 0.3f);
+        targetEaseX = new(__FILE__, 1201) FollowCameraEase(target.x, 0.3f);
+        targetEaseY = new(__FILE__, 1202) FollowCameraEase(target.y, 0.3f);
         EaseTargetToward(target);
-        positionEaseX = new(__FILE__, 0x4b4) FollowCameraEase(position.x, 0.3f);
-        positionEaseY = new(__FILE__, 0x4b5) FollowCameraEase(position.y, 0.3f);
-        positionEaseZ = new(__FILE__, 0x4b6) FollowCameraEase(position.z, 0.3f);
+        positionEaseX = new(__FILE__, 1204) FollowCameraEase(position.x, 0.3f);
+        positionEaseY = new(__FILE__, 1205) FollowCameraEase(position.y, 0.3f);
+        positionEaseZ = new(__FILE__, 1206) FollowCameraEase(position.z, 0.3f);
         EasePositionToward(position);
     }
     if (cameraState == kCameraBirdsEye) {

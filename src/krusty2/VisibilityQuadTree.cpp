@@ -78,7 +78,7 @@ GameObject* VisibilityQuadTree::Setup(int parentArg, float x0, float z0, float x
 
 QuadTreeNode* VisibilityQuadTree::CreateNode()
 {
-    return new(__FILE__, 0x4f) VisibilityQuadTreeNode;
+    return new(__FILE__, 79) VisibilityQuadTreeNode;
 }
 
 VisibilityQuadTreeNode::VisibilityQuadTreeNode()

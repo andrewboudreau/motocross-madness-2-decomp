@@ -97,7 +97,7 @@ void MotionManager::Release(Motion* motion)
     for (int j = index; j < count - 1; j++)
         motions[j] = motions[j + 1];
     count--;
-    motions = (Motion**)DebugRealloc(motions, count * 4, __FILE__, 0x12a);
+    motions = (Motion**)DebugRealloc(motions, count * 4, __FILE__, 298);
 }
 
 // Returns the motion described by the character's .slt section 'section', loading it
@@ -116,7 +116,7 @@ Motion* MotionManager::Load(Character* character, const char* section)
     Motion* found = Find(name, 0);
     if (found)
         return found;
-    Motion* motion = new(__FILE__, 0x159) Motion;
+    Motion* motion = new(__FILE__, 345) Motion;
     motion->captured = 0;
     motion->sorted = 0;
     motion->refCount = 0;
@@ -153,9 +153,9 @@ Motion* MotionManager::Load(Character* character, const char* section)
         ok = 0;
     if (ok) {
         if (motions)
-            motions = (Motion**)DebugRealloc(motions, (count + 1) * 4, __FILE__, 0x18c);
+            motions = (Motion**)DebugRealloc(motions, (count + 1) * 4, __FILE__, 396);
         else
-            motions = (Motion**)DebugMalloc((count + 1) * 4, __FILE__, 0x18e);
+            motions = (Motion**)DebugMalloc((count + 1) * 4, __FILE__, 398);
         motions[count] = motion;
         count++;
         return motions[count - 1];
@@ -168,7 +168,7 @@ Motion* MotionManager::Load(Character* character, const char* section)
 // each pose its node index byte, the two axes and the position.
 int MotionManager::LoadMot(Character* character, const char* path, Motion* motion)
 {
-    FileStream* file = new(__FILE__, 0x19e) FileStream(g_ResourceManager);
+    FileStream* file = new(__FILE__, 414) FileStream(g_ResourceManager);
     if (!file->Open(path, "rb", 0)) {
         char message[0x80];
         sprintf(message, "Unable to open %s\n", path);
@@ -181,10 +181,10 @@ int MotionManager::LoadMot(Character* character, const char* path, Motion* motio
     file->Read(&motion->posesPerFrame, 4, 1);
     if (frameCount < motion->frameCount)
         motion->frameCount = frameCount;
-    motion->frames = (MotionPoseList*)DebugMalloc(motion->frameCount * sizeof(MotionPoseList), __FILE__, 0x1b2);
+    motion->frames = (MotionPoseList*)DebugMalloc(motion->frameCount * sizeof(MotionPoseList), __FILE__, 434);
     for (int i = 0; i < motion->frameCount; i++) {
         MotionPoseList* frame = &motion->frames[i];
-        frame->poses = (CharacterPose*)DebugMalloc(motion->posesPerFrame * sizeof(CharacterPose), __FILE__, 0x1b6);
+        frame->poses = (CharacterPose*)DebugMalloc(motion->posesPerFrame * sizeof(CharacterPose), __FILE__, 438);
         frame->frameIndex = i;
         frame->count = motion->posesPerFrame;
         for (int j = 0; j < motion->posesPerFrame; j++) {
@@ -205,7 +205,7 @@ int MotionManager::LoadMot(Character* character, const char* path, Motion* motio
 int MotionManager::LoadVue(Character* character, const char* path, Motion* motion)
 {
     char line[0x100];
-    FileStream* file = new(__FILE__, 0x1c9) FileStream(g_ResourceManager);
+    FileStream* file = new(__FILE__, 457) FileStream(g_ResourceManager);
     if (!file->Open(path, "r", 0)) {
         char message[0x80];
         sprintf(message, "Unable to open %s\n", path);
@@ -229,7 +229,7 @@ int MotionManager::LoadVue(Character* character, const char* path, Motion* motio
     }
     motion->sorted = 0;
     motion->captured = 0;
-    motion->frames = (MotionPoseList*)DebugMalloc(motion->frameCount * sizeof(MotionPoseList), __FILE__, 0x1ec);
+    motion->frames = (MotionPoseList*)DebugMalloc(motion->frameCount * sizeof(MotionPoseList), __FILE__, 492);
     motion->posesPerFrame = poses;
     frame = 0;
     file->Seek(file->sliceOffset, 0, 1);
@@ -237,7 +237,7 @@ int MotionManager::LoadVue(Character* character, const char* path, Motion* motio
         _strupr(line);
         strtok(line, " ");
         MotionPoseList* list = &motion->frames[frame];
-        list->poses = (CharacterPose*)DebugMalloc(poses * sizeof(CharacterPose), __FILE__, 0x1f9);
+        list->poses = (CharacterPose*)DebugMalloc(poses * sizeof(CharacterPose), __FILE__, 505);
         list->frameIndex = frame;
         list->count = poses;
         int kept = 0;
@@ -268,7 +268,7 @@ int MotionManager::LoadVue(Character* character, const char* path, Motion* motio
     delete file;
     if (frame < motion->frameCount) {
         motion->frameCount = frame;
-        motion->frames = (MotionPoseList*)DebugRealloc(motion->frames, frame * sizeof(MotionPoseList), __FILE__, 0x22a);
+        motion->frames = (MotionPoseList*)DebugRealloc(motion->frames, frame * sizeof(MotionPoseList), __FILE__, 554);
     }
     return 1;
 }
@@ -291,7 +291,7 @@ void Character::LoadVut()
     char line[0x100];
     if (vutLoaded)
         return;
-    FileStream* file = new(__FILE__, 0x26b) FileStream(g_ResourceManager);
+    FileStream* file = new(__FILE__, 619) FileStream(g_ResourceManager);
     int len = strlen(contentDirectory);
     int copyLength = len > 0xff ? 0xff : len;
     strncpy(line, contentDirectory, copyLength);
@@ -326,7 +326,7 @@ void Character::LoadVut()
 void Character::LoadMir()
 {
     char line[0x100];
-    FileStream* file = new(__FILE__, 0x29d) FileStream(g_ResourceManager);
+    FileStream* file = new(__FILE__, 669) FileStream(g_ResourceManager);
     int len = strlen(contentDirectory);
     int copyLength = len > 0xff ? 0xff : len;
     strncpy(line, contentDirectory, copyLength);
@@ -336,7 +336,7 @@ void Character::LoadMir()
         delete file;
         return;
     }
-    mirrorMap = (int*)operator new(nodeCount << 2, __FILE__, 0x2ab);
+    mirrorMap = (int*)operator new(nodeCount << 2, __FILE__, 683);
     while (file->ReadLine(line, 0xff)) {
         _strupr(line);
         int node = FindNode(strtok(line, "=,"));
@@ -355,7 +355,7 @@ int Character::LoadMotions()
     if (motionCount == 0)
         return 0;
     if (keepMotions)
-        motions = (Motion**)DebugMalloc(motionCount * 4, __FILE__, 0x2d2);
+        motions = (Motion**)DebugMalloc(motionCount * 4, __FILE__, 722);
     for (int i = 0; i < motionCount; i++) {
         sprintf(section, "MOTION %i", i + 1);
         Motion* motion = g_pMotionManager->Load(this, section);
@@ -425,11 +425,11 @@ Character::~Character()
     currentMotion = 0;
     currentFrame = 0;
     if (poseList.poses)
-        DebugFree(poseList.poses, __FILE__, 0x337);
+        DebugFree(poseList.poses, __FILE__, 823);
     if (motions) {
         for (int i = 0; i < motionCount; i++)
             g_pMotionManager->Release(motions[i]);
-        DebugFree(motions, __FILE__, 0x343);
+        DebugFree(motions, __FILE__, 835);
     }
 }
 
@@ -1183,7 +1183,7 @@ void Character::CopyStateFrom(int other)
     strcpy(contentDirectory, source->contentDirectory);
     CopyModelFrom(other);
     poseList = source->poseList;
-    poseList.poses = (CharacterPose*)DebugMalloc(poseList.count * sizeof(CharacterPose), __FILE__, 0x585);
+    poseList.poses = (CharacterPose*)DebugMalloc(poseList.count * sizeof(CharacterPose), __FILE__, 1413);
     for (int i = 0; i < poseList.count; i++)
         poseList.poses[i] = source->poseList.poses[i];
     vutLoaded = 1;
@@ -1195,8 +1195,8 @@ void FreeMotion(Motion* motion)
 {
     if (motion->frames) {
         for (int i = 0; i < motion->frameCount; i++)
-            DebugFree(motion->frames[i].poses, __FILE__, 0x5a5);
-        DebugFree(motion->frames, __FILE__, 0x5a7);
+            DebugFree(motion->frames[i].poses, __FILE__, 1445);
+        DebugFree(motion->frames, __FILE__, 1447);
     }
     delete motion;
 }

@@ -409,7 +409,7 @@ int DrawableGridNodeSharedTextures::BuildNodeTexture(ManagedTexture* texture)
     unsigned char* tile;
 
     if (!g_grid1TextureBuffer)
-        g_grid1TextureBuffer = (unsigned char*)DebugMalloc(0x20000, __FILE__, 0x23d);
+        g_grid1TextureBuffer = (unsigned char*)DebugMalloc(0x20000, __FILE__, 573);
 
     int index = Extra()->index;
     if (index == -1 || !Extra()->own)

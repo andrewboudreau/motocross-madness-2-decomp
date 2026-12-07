@@ -1192,7 +1192,7 @@ GameObject* KrustyBike::Load(void* context, const char* engineName, const char* 
         fourStroke = copy.fourStroke;
     }
     if (isGhost) {
-        ghostMod = (KbObj128*)new(__FILE__, 0x690) GhostMod1(1);
+        ghostMod = (KbObj128*)new(__FILE__, 1680) GhostMod1(1);
         GameObject::AppendChild((GameObject*)ghostMod, -1);
     }
     statusNode = 0;
@@ -1249,14 +1249,14 @@ GameObject* KrustyBike::Load(void* context, const char* engineName, const char* 
     SnapshotRespawnPose();
 
     if (g_TrackGame->mode.raceSettings.eventType != kEventStunt && g_TrackGame->mode.raceSettings.eventType != kEventEnduro && g_TrackGame->mode.raceSettings.eventType != kEventBaja) {
-        lapStartTimes = (float*)DebugCalloc(100, sizeof(float), __FILE__, 0x6fa);
+        lapStartTimes = (float*)DebugCalloc(100, sizeof(float), __FILE__, 1786);
         if (!lapStartTimes)
             return 0;
     } else {
         lapStartTimes = 0;
     }
     if (g_TrackGame->mode.raceSettings.eventType == kEventBaja || g_TrackGame->mode.raceSettings.eventType == kEventEnduro) {
-        gateTimes = (float*)DebugCalloc(600, sizeof(float), __FILE__, 0x702);
+        gateTimes = (float*)DebugCalloc(600, sizeof(float), __FILE__, 1794);
         if (!gateTimes)
             return 0;
     } else {
@@ -1342,11 +1342,11 @@ GameObject* KrustyBike::Load(void* context, const char* engineName, const char* 
     riderAltTrickMotions[14] = 0;
     riderAltTrickMotions[15] = (int)riderCharacter->FindMotion("DCanCanAlt", 1);
 
-    bikeAndRiderCollision = new(__FILE__, 0x77e) CollisionObject(1);
+    bikeAndRiderCollision = new(__FILE__, 1918) CollisionObject(1);
     bikeAndRiderCollision->Configure(context, 1, 1, 1);
     bikeAndRiderCollision->LoadShape(modelNode->firstChild, "BikeAndRider.col");
     GameObject::AppendChild(bikeAndRiderCollision, -1);
-    bikeCollision = new(__FILE__, 0x784) CollisionObject(1);
+    bikeCollision = new(__FILE__, 1924) CollisionObject(1);
     bikeCollision->Configure(context, 1, 1, 1);
     bikeCollision->LoadShape(modelNode->firstChild, "Bike.col");
     GameObject::AppendChild(bikeCollision, -1);
@@ -1438,7 +1438,7 @@ GameObject* KrustyBike::Load(void* context, const char* engineName, const char* 
             aiStuntChance = 2.0f;
         }
         int prevTag = g_MemTagStack->Push("Collision");
-        probeSegment = new(__FILE__, 0x82f) CollisionObject(1);
+        probeSegment = new(__FILE__, 2095) CollisionObject(1);
         probeSegment->Configure(renderContext, 1, 1, 0);
         probeSegment->ignoreVegetation = 1;
         GameObject::AppendChild(probeSegment, -1);
@@ -1512,7 +1512,7 @@ GameObject* KrustyBike::Load(void* context, const char* engineName, const char* 
         Vec3 axisY(0.0f, 1.0f, 0.0f);
         Vec3 axisZ(0.0f, 0.0f, 1.0f);
         riderCharacter->modelNode->SetAxesIn(0, &axisZ, &axisY, 0, 1);
-        MorphBastardModifier* morph = new(__FILE__, 0x891) MorphBastardModifier(1);
+        MorphBastardModifier* morph = new(__FILE__, 2193) MorphBastardModifier(1);
         morph->LoadParameterFile(context, "RiderMorph.mbf", riderCharacter->modelNode);
         GameObject::AppendChild(morph, -1);
         ((D3DIMSoultreeObject*)riderCharacter->modelNode)->AddSecondModifier(morph);
@@ -1550,9 +1550,9 @@ void KrustyBike::CreateWrecker()
 KrustyBike::~KrustyBike()
 {
     if (lapStartTimes)
-        DebugFree(lapStartTimes, __FILE__, 0x8bb);
+        DebugFree(lapStartTimes, __FILE__, 2235);
     if (gateTimes)
-        DebugFree(gateTimes, __FILE__, 0x8be);
+        DebugFree(gateTimes, __FILE__, 2238);
 }
 
 void KrustyBike::UpdateLocalCenterOfMass()
@@ -3103,7 +3103,7 @@ float KrustyBike::AwardTrickScore()
             if (gain > 0.0f) {
                 g_TrackGame->LoadResourceString(0x14d8, text, 0x80);
                 sprintf(line, "%s %.0f.00", text, gain);
-                TextQueueMessage* message = new(__FILE__, 0xa14) TextQueueMessage(line, 3.25f);
+                TextQueueMessage* message = new(__FILE__, 2580) TextQueueMessage(line, 3.25f);
                 if (message) {
                     sink->ReplaceHeadMessage(message);
                     delete message;
@@ -3111,7 +3111,7 @@ float KrustyBike::AwardTrickScore()
             } else {
                 g_TrackGame->LoadResourceString(0x14d9, text, 0x80);
                 sprintf(line, "%s %.0f.00)", text, points * rules->limitScale);
-                TextQueueMessage* message = new(__FILE__, 0xa1d) TextQueueMessage(line, 3.25f);
+                TextQueueMessage* message = new(__FILE__, 2589) TextQueueMessage(line, 3.25f);
                 if (message) {
                     sink->ReplaceHeadMessage(message);
                     delete message;
@@ -3225,14 +3225,14 @@ void KrustyBike::SimulateFrame(float dt)
                     g_TrackGame->LoadResourceString(0x14d6, text, 0x80);
                 else
                     g_TrackGame->LoadResourceString(0x14d7, text, 0x80);
-                msg = new(__FILE__, 0x11c6) TextQueueMessage(text, 3.25f);
+                msg = new(__FILE__, 4550) TextQueueMessage(text, 3.25f);
                 if (msg) {
                     sink->ReplaceHeadMessage(msg);
                     delete msg;
                 }
             } else if (lapCount != prevLapCount && lapCount == 1 && race->startBeforeFinish) {
                 g_TrackGame->LoadResourceString(0x14d7, text, 0x80);
-                msg = new(__FILE__, 0x11d0) TextQueueMessage(text, 3.25f);
+                msg = new(__FILE__, 4560) TextQueueMessage(text, 3.25f);
                 if (msg) {
                     sink->ReplaceHeadMessage(msg);
                     delete msg;
@@ -3261,14 +3261,14 @@ void KrustyBike::SimulateFrame(float dt)
                     case 11: g_TrackGame->LoadResourceString(0x148b, text, 0x80); break;
                     default: g_TrackGame->LoadResourceString(0x148c, text, 0x80); break;
                     }
-                    msg = new(__FILE__, 0x1206) TextQueueMessage(text, 3.25f);
+                    msg = new(__FILE__, 4614) TextQueueMessage(text, 3.25f);
                     if (msg) {
                         sink->ReplaceHeadMessage(msg);
                         delete msg;
                     }
                 } else {
                     g_TrackGame->LoadResourceString(0x14e1, text, 0x80);
-                    msg = new(__FILE__, 0x120d) TextQueueMessage(text, 3.25f);
+                    msg = new(__FILE__, 4621) TextQueueMessage(text, 3.25f);
                     if (msg) {
                         sink->ReplaceHeadMessage(msg);
                         delete msg;

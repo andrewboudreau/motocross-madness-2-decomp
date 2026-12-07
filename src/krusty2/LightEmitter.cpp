@@ -439,9 +439,9 @@ void LightManager::LightVertices(void* matrix, int count, void* vertices, void* 
 
     if (count > manager->vertexCapacity) {
         if (manager->vertexRed)
-            DebugFree(manager->vertexRed, "D:\\aardvark\\VC\\krusty2\\LightEmitter.cpp", 0x13c);
+            DebugFree(manager->vertexRed, "D:\\aardvark\\VC\\krusty2\\LightEmitter.cpp", 316);
         manager->vertexRed = (int*)DebugMalloc(count * 3 * sizeof(int),
-                                               "D:\\aardvark\\VC\\krusty2\\LightEmitter.cpp", 0x143);
+                                               "D:\\aardvark\\VC\\krusty2\\LightEmitter.cpp", 323);
         manager->vertexGreen = manager->vertexRed + count;
         manager->vertexBlue = manager->vertexGreen + count;
         if (!manager->vertexRed) {

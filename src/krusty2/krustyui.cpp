@@ -264,22 +264,22 @@ void KrustyUI::BuildGarageScene(int value)
         garageFocus = kVec3Zero;
         KRUSTYUI_RIDER_POSITION = kVec3Zero;
         KRUSTYUI_RIDER_POSITION.y += 0.1f;
-        garageScene = new(__FILE__, 0x105) GameObject(1);
-        PCCamera* camera = new(__FILE__, 0x108) PCCamera(1);
+        garageScene = new(__FILE__, 261) GameObject(1);
+        PCCamera* camera = new(__FILE__, 264) PCCamera(1);
         garageCamera = (Camera*)camera->SetRenderContext(renderContext);
         garageScene->AppendChild(garageCamera, -1);
         garageCamera->widthKeysEnabled = 0;
         garageCamera->fovKeysEnabled = 0;
-        LightManager* manager = new(__FILE__, 0x111) LightManager(1);
+        LightManager* manager = new(__FILE__, 273) LightManager(1);
         lights = (LightManager*)manager->SetRenderContext(renderContext);
         garageScene->AppendChild(lights, -1);
-        LightEmitter* emitter = new(__FILE__, 0x116) LightEmitter(1);
+        LightEmitter* emitter = new(__FILE__, 278) LightEmitter(1);
         light = emitter->Create(renderContext, 6, 0x606060, 0, 0, 0, 0, 0, 0, 0, 0);
         garageScene->AppendChild(light, -1);
         KrustyUIAddLight(lights, light);
         Vector3 position(-1800.0f, 200.0f, 0.0f);
         Vector3 direction = garageFocus - position;
-        emitter = new(__FILE__, 0x121) LightEmitter(1);
+        emitter = new(__FILE__, 289) LightEmitter(1);
         light = emitter->Create(renderContext, 4, 0xffffff, &position, &direction, 0, 0, 0,
                                                0, 0, 0);
         garageScene->AppendChild(light, -1);
@@ -291,7 +291,7 @@ void KrustyUI::BuildGarageScene(int value)
         s448 = s488;
         s448.x -= 24.0f;
         s438 = garageFocus - s448;
-        emitter = new(__FILE__, 0x130) LightEmitter(1);
+        emitter = new(__FILE__, 304) LightEmitter(1);
         light = emitter->Create(renderContext, 1, 0x8c8c8c, &s488, &s408, 0, 0, 0, 0, 0, 0);
         garageScene->AppendChild(light, -1);
         KrustyUIAddLight(lights, light);
@@ -312,7 +312,7 @@ void KrustyUI::BuildGarageScene(int value)
             if (!g_TrackGame->display->isAGP && free < 0x500000)
                 context.halvings = 1;
         }
-        garageCharacter = new(__FILE__, 0x174) D3DIMSoultreeCharacter(1);
+        garageCharacter = new(__FILE__, 372) D3DIMSoultreeCharacter(1);
         garageScene->AppendChild(
             garageCharacter->LoadCharacter((int)renderContext, "UIgarage.mcf", lights, &context, 1, 1), -1);
         reinterpret_cast<D3DIMSoultreeObject*>(garageCharacter->modelNode)->SetUseLighting(0);
@@ -320,14 +320,14 @@ void KrustyUI::BuildGarageScene(int value)
         garageCharacter->modelNode->SetAxes(0.0f, 0.0f, -1.0f, 0.0f, 1.0f, 0.0f, 0, 1);
         garageCharacter->SetMotionByName("Spin");
         garageCharacter->AdvanceMotion(0.03f, 0, 0);
-        ProjectedShadow* projected = new(__FILE__, 0x182) ProjectedShadow(1);
+        ProjectedShadow* projected = new(__FILE__, 386) ProjectedShadow(1);
         shadow = projected->Init(KRUSTYUI_TARGET, g_TrackGame->textureManager);
-        D3DIMSoultreeShadow* link = new(__FILE__, 0x186) D3DIMSoultreeShadow(1);
+        D3DIMSoultreeShadow* link = new(__FILE__, 390) D3DIMSoultreeShadow(1);
         shadowLink = link->Attach(reinterpret_cast<int>(renderContext), (D3DIMSoultreeObject*)garageCharacter->modelNode, shadow);
         garageScene->AppendChild(shadowLink, -1);
         if (shadow)
             garageScene->AppendChild(shadow, -1);
-        riderPreview = new(__FILE__, 0x194) D3DIMSoultreeCharacter(1);
+        riderPreview = new(__FILE__, 404) D3DIMSoultreeCharacter(1);
         garageScene->AppendChild(
             riderPreview->LoadCharacter((int)renderContext, "UIRider.mcf", lights,
                                                    reinterpret_cast<const TextureContext*>(&g_TrackGame->textureContext), 1, 1), -1);
@@ -344,7 +344,7 @@ void KrustyUI::BuildGarageScene(int value)
         BikeNumberPainter painter(g_TrackGame->textureContext);
         for (int i = 0; i < manufacturerCount; i++) {
             sprintf(text, "Animations\\UIbike\\%s", manufacturers[i].uiModelFile);
-            manufacturers[i].uiModel = new(__FILE__, 0x1b4) D3DIMSoultreeCharacter(0);
+            manufacturers[i].uiModel = new(__FILE__, 436) D3DIMSoultreeCharacter(0);
             garageScene->AppendChild(
                 manufacturers[i].uiModel->LoadCharacter((int)renderContext, text, lights,
                                                                       reinterpret_cast<const TextureContext*>(&g_TrackGame->textureContext), 1, 1), -1);

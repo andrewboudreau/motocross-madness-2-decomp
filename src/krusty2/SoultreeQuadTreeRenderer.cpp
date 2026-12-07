@@ -128,7 +128,7 @@ void SoultreeQuadTreeRenderer::InsertNodesInQuadtree()
     GameObject* root = this;
     while (root->parent)
         root = root->parent;
-    GameObjectIterator* it = new(__FILE__, 0x63) GameObjectIterator(root, 1, "");
+    GameObjectIterator* it = new(__FILE__, 99) GameObjectIterator(root, 1, "");
     while (GameObject* obj = it->Next()) {
         D3DIMSoultreeObject* node = dynamic_cast<D3DIMSoultreeObject*>(obj);
         if (node && node->lodTable) {
@@ -149,7 +149,7 @@ void SoultreeQuadTreeRenderer::RemoveNodesFromQuadtree()
     GameObject* root = this;
     while (root->parent)
         root = root->parent;
-    GameObjectIterator* it = new(__FILE__, 0x7f) GameObjectIterator(root, 1, "");
+    GameObjectIterator* it = new(__FILE__, 127) GameObjectIterator(root, 1, "");
     while (GameObject* obj = it->Next()) {
         SoultreeObject* node = dynamic_cast<SoultreeObject*>(obj);
         if (node) {

@@ -227,10 +227,10 @@ void D3DIMSoultreeShadow::BuildShadowVertices()
         SoultreeSurface* mesh = &caster->lodTable[caster->currentLod].surfaces[i];
         if (mesh->vertexCount > s_shadowPointCapacity) {
             if (s_shadowPoints) {
-                DebugFree(s_shadowPoints, __FILE__, 0xaa);
+                DebugFree(s_shadowPoints, __FILE__, 170);
                 s_shadowPoints = 0;
             }
-            s_shadowPoints = (ShadowVec3*)DebugMalloc(mesh->vertexCount * sizeof(ShadowVec3), __FILE__, 0xad);
+            s_shadowPoints = (ShadowVec3*)DebugMalloc(mesh->vertexCount * sizeof(ShadowVec3), __FILE__, 173);
             s_shadowPointCapacity = mesh->vertexCount;
         }
         if (shadow->mode == 3)

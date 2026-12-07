@@ -121,7 +121,7 @@ CollisionObject::~CollisionObject()
         g_collisionQuadTree->Remove(this, quadtreeCell);
     FreeShape();
     if (ignoreList)
-        DebugFree((void*)ignoreList, __FILE__, 0x6c);
+        DebugFree((void*)ignoreList, __FILE__, 108);
     if (shape) {
         switch (shapeType) {
         case 0:
@@ -255,12 +255,12 @@ void CollisionObject::SetModelShape(void* nodeArg, int buildPointTrees, int swep
 {
     CollisionSourceNode* node = (CollisionSourceNode*)nodeArg;
     FreeShape();
-    CollisionModelBody* model = (CollisionModelBody*)operator new(0x120, __FILE__, 0xd8);
+    CollisionModelBody* model = (CollisionModelBody*)operator new(0x120, __FILE__, 216);
     shapeType = 1;
     shape = model;
     model->swept = swept;
     int total = reinterpret_cast<SoultreeObject*>(node)->CountNodes();
-    CollisionSourceNode** list = (CollisionSourceNode**)operator new(total * 4, __FILE__, 0xe4);
+    CollisionSourceNode** list = (CollisionSourceNode**)operator new(total * 4, __FILE__, 228);
     int one = 1;
     list[0] = node;
     reinterpret_cast<SoultreeObject*>(node)->CollectDescendants(&one, reinterpret_cast<SoultreeObject**>(list));
@@ -270,15 +270,15 @@ void CollisionObject::SetModelShape(void* nodeArg, int buildPointTrees, int swep
             model->elementCount++;
     }
     model->sceneNode = (int)node;
-    model->elements = new(__FILE__, 0xf3) CollisionHullElement[model->elementCount];
-    model->elementEnabled = (int*)operator new(model->elementCount * 4, __FILE__, 0xf4);
-    model->elementHighlight = (int*)operator new(model->elementCount * 4, __FILE__, 0xf5);
+    model->elements = new(__FILE__, 243) CollisionHullElement[model->elementCount];
+    model->elementEnabled = (int*)operator new(model->elementCount * 4, __FILE__, 244);
+    model->elementHighlight = (int*)operator new(model->elementCount * 4, __FILE__, 245);
     int index = 0;
     for (int j = 0; j < total; j++) {
         if (reinterpret_cast<D3DIMSoultreeObject*>(node)->NodeMovesVertices(reinterpret_cast<SoultreeObject*>(list[j]), filter)) {
             model->elements[index].swept = swept;
             model->elementEnabled[index] = 1;
-            model->elements[index].triangleTree = (CollisionBoxBounds*)operator new(0x24, __FILE__, 0xfd);
+            model->elements[index].triangleTree = (CollisionBoxBounds*)operator new(0x24, __FILE__, 253);
             model->elements[index].sceneNode = list[j];
             model->elements[index].relativeFrame = IdentityMatrix();
             BuildModelTriangleTree(reinterpret_cast<BoxTreeNode*>(model->elements[index].triangleTree),
@@ -288,7 +288,7 @@ void CollisionObject::SetModelShape(void* nodeArg, int buildPointTrees, int swep
                                    reinterpret_cast<SoultreeObject*>(list[j]), d);
             model->elements[index].pointTree = 0;
             if (buildPointTrees) {
-                model->elements[index].pointTree = operator new(0x24, __FILE__, 0x107);
+                model->elements[index].pointTree = operator new(0x24, __FILE__, 263);
                 BuildModelPointTree(reinterpret_cast<BoxTreeNode*>(model->elements[index].pointTree),
                                    reinterpret_cast<TreeMatrix4*>(&model->elements[index].localTransform),
                                    reinterpret_cast<TreeModelSource*>(node),
@@ -304,21 +304,21 @@ void CollisionObject::SetModelShape(void* nodeArg, int buildPointTrees, int swep
 void CollisionObject::SetHullShape(void* node, int buildPointTree, int swept, int c, int d)
 {
     FreeShape();
-    CollisionHullBody* hull = (CollisionHullBody*)operator new(0x198, __FILE__, 0x116);
+    CollisionHullBody* hull = (CollisionHullBody*)operator new(0x198, __FILE__, 278);
     hull->relativeFrame = IdentityMatrix();
     hull->swept = swept;
     shapeType = 0;
     shape = hull;
     hull->sceneNode = node;
     hull->vertices = 0;
-    hull->triangleTree = (CollisionBoxBounds*)operator new(0x24, __FILE__, 0x123);
+    hull->triangleTree = (CollisionBoxBounds*)operator new(0x24, __FILE__, 291);
     BuildModelTriangleTree(reinterpret_cast<BoxTreeNode*>(hull->triangleTree),
                            reinterpret_cast<TreeMatrix4*>(&hull->localTransform),
                            reinterpret_cast<TreeModelSource*>(node),
                            reinterpret_cast<TreeVec3**>(&hull->vertices), 0, d);
     hull->pointTree = 0;
     if (buildPointTree) {
-        hull->pointTree = operator new(0x24, __FILE__, 0x128);
+        hull->pointTree = operator new(0x24, __FILE__, 296);
         BuildModelPointTree(reinterpret_cast<BoxTreeNode*>(hull->pointTree),
                             reinterpret_cast<TreeMatrix4*>(&hull->localTransform),
                             reinterpret_cast<TreeModelSource*>(node), 0);
@@ -330,7 +330,7 @@ extern ResourceManager* g_ResourceManager;
 // Shape from a .col file.
 void CollisionObject::LoadShape(void* node, const char* path)
 {
-    CollisionFileStream* file = new(__FILE__, 0x12f) CollisionFileStream(g_ResourceManager);
+    CollisionFileStream* file = new(__FILE__, 303) CollisionFileStream(g_ResourceManager);
     file->Open(path, "rb", 0);
     ReadShape(node, file);
     delete file;
@@ -342,16 +342,16 @@ void CollisionObject::SetTriangleMeshHullShape(const CollisionVec3* verts, const
                                   int vertCount)
 {
     FreeShape();
-    CollisionHullBody* hull = (CollisionHullBody*)operator new(0x198, __FILE__, 0x13c);
+    CollisionHullBody* hull = (CollisionHullBody*)operator new(0x198, __FILE__, 316);
     hull->relativeFrame = IdentityMatrix();
     hull->swept = 0;
     shapeType = 0;
     shape = hull;
     hull->sceneNode = 0;
-    hull->vertices = DebugMalloc(vertCount * sizeof(CollisionVec3), __FILE__, 0x149);
+    hull->vertices = DebugMalloc(vertCount * sizeof(CollisionVec3), __FILE__, 329);
     for (int i = 0; i < vertCount; i++)
         ((CollisionVec3*)hull->vertices)[i] = verts[i];
-    hull->triangleTree = (CollisionBoxBounds*)operator new(0x24, __FILE__, 0x14f);
+    hull->triangleTree = (CollisionBoxBounds*)operator new(0x24, __FILE__, 335);
     BuildTriangleMeshTree(reinterpret_cast<BoxTreeNode*>(hull->triangleTree),
                           reinterpret_cast<TreeMatrix4*>(&hull->localTransform),
                           reinterpret_cast<TreeVec3*>(hull->vertices), indices, triCount, vertCount, 0);
@@ -370,7 +370,7 @@ static inline void SetIdentity(CollisionMatrix4* r)
 void CollisionObject::SetSphereShape(CollisionVec3 center, float radius)
 {
     FreeShape();
-    CollisionSphereShape* sphere = (CollisionSphereShape*)operator new(0x5c, __FILE__, 0x15b);
+    CollisionSphereShape* sphere = (CollisionSphereShape*)operator new(0x5c, __FILE__, 347);
     shapeType = 4;
     shape = sphere;
     sphere->center = center;
@@ -384,7 +384,7 @@ void CollisionObject::SetSphereShape(CollisionVec3 center, float radius)
 void CollisionObject::SetCapsuleShape(CollisionVec3 p0, CollisionVec3 p1, float radius)
 {
     FreeShape();
-    CollisionCapsuleShape* capsule = (CollisionCapsuleShape*)operator new(0x68, __FILE__, 0x16e);
+    CollisionCapsuleShape* capsule = (CollisionCapsuleShape*)operator new(0x68, __FILE__, 366);
     shapeType = 3;
     shape = capsule;
     capsule->p0 = p0;
@@ -406,11 +406,11 @@ struct CollisionMeshShapeBlock {
 void CollisionObject::SetMeshShape(int count, void* points)
 {
     FreeShape();
-    CollisionMeshShapeBlock* mesh = (CollisionMeshShapeBlock*)operator new(0x48, __FILE__, 0x183);
+    CollisionMeshShapeBlock* mesh = (CollisionMeshShapeBlock*)operator new(0x48, __FILE__, 387);
     shapeType = 2;
     shape = mesh;
     mesh->sceneNode = 0;
-    mesh->boxTree = operator new(0x24, __FILE__, 0x18a);
+    mesh->boxTree = operator new(0x24, __FILE__, 394);
     SetIdentity(&mesh->bodyTransform);
     BuildModelBoxTree(reinterpret_cast<BoxTreeNode*>(mesh->boxTree),
                       reinterpret_cast<const TreeMatrix4*>(&mesh->bodyTransform),
@@ -927,7 +927,7 @@ void CollisionObject::ResetHitState()
     switch (shapeType) {
     case 0: {
         if (contactRecord == 0)
-            contactRecord = operator new(0x2c, __FILE__, 0x34b);
+            contactRecord = operator new(0x2c, __FILE__, 843);
         SetCollisionBoxResult((CollisionBoxResult*)contactRecord);
         CollisionSweepQuery* record = (CollisionSweepQuery*)contactRecord;
         *(Vec3*)&record->contactOffset = Vec3(0.0f, 0.0f, 0.0f);
@@ -938,7 +938,7 @@ void CollisionObject::ResetHitState()
     }
     case 1: {
         if (contactRecord == 0)
-            contactRecord = operator new(0x2c, __FILE__, 0x35a);
+            contactRecord = operator new(0x2c, __FILE__, 858);
         SetCollisionBoxResult((CollisionBoxResult*)contactRecord);
         CollisionSweepQuery* record = (CollisionSweepQuery*)contactRecord;
         *(Vec3*)&record->contactOffset = Vec3(0.0f, 0.0f, 0.0f);
@@ -949,7 +949,7 @@ void CollisionObject::ResetHitState()
     }
     case 2: {
         if (contactRecord == 0)
-            contactRecord = operator new(0x14, __FILE__, 0x369);
+            contactRecord = operator new(0x14, __FILE__, 873);
         SetCollisionBoxResult((CollisionBoxResult*)contactRecord);
         int* record = (int*)contactRecord;
         record[1] = 0;
@@ -2209,7 +2209,7 @@ int CollisionObject::QueryCollisions()
         g_collisionQuadTree->EndQuery();
     } else {
         queryTouched = 1;
-        GameObjectIterator* it = new(__FILE__, 0x7da) GameObjectIterator(g_TrackGame->childRoot, 1, "");
+        GameObjectIterator* it = new(__FILE__, 2010) GameObjectIterator(g_TrackGame->childRoot, 1, "");
         GameObject* object;
         while ((object = (CollisionObject*)it->Next()) != 0) {
             hitObject = dynamic_cast<CollisionObject*>(object);
@@ -2303,7 +2303,7 @@ void CollisionObject::AddIgnoredOwner(void* owner)
             return;
         }
     }
-    ignoreList = (int)DebugRealloc((void*)ignoreList, (ignoreCount + 1) * 4, __FILE__, 0x843);
+    ignoreList = (int)DebugRealloc((void*)ignoreList, (ignoreCount + 1) * 4, __FILE__, 2115);
     ((void**)ignoreList)[ignoreCount] = owner;
     ignoreCount++;
 }
@@ -2547,7 +2547,7 @@ void CollisionObject::ReadShape(void* node, CollisionFileStream* stream)
     stream->Read(&shapeType, 4, 1);
     switch (shapeType) {
     case 0: {
-        CollisionHullBody* hull = (CollisionHullBody*)operator new(0x198, __FILE__, 0x9e8);
+        CollisionHullBody* hull = (CollisionHullBody*)operator new(0x198, __FILE__, 2536);
         hull->sceneNode = node;
         hull->relativeFrame = IdentityMatrix();
         shape = hull;
@@ -2555,7 +2555,7 @@ void CollisionObject::ReadShape(void* node, CollisionFileStream* stream)
         break;
     }
     case 1: {
-        CollisionModelBody* model = (CollisionModelBody*)operator new(0x120, __FILE__, 0x9f0);
+        CollisionModelBody* model = (CollisionModelBody*)operator new(0x120, __FILE__, 2544);
         model->sceneNode = (int)node;
         shape = model;
         ReadModelShape(node, stream, model);
@@ -2608,15 +2608,15 @@ void CollisionObject::ReadModelShape(void* nodeArg, CollisionFileStream* stream,
     while (node->parent)
         node = node->parent;
     int total = reinterpret_cast<SoultreeObject*>(node)->CountNodes();
-    CollisionSourceNode** list = (CollisionSourceNode**)operator new(total * 4, __FILE__, 0xa9e);
+    CollisionSourceNode** list = (CollisionSourceNode**)operator new(total * 4, __FILE__, 2718);
     int one = 1;
     list[0] = node;
     reinterpret_cast<SoultreeObject*>(node)->CollectDescendants(&one, reinterpret_cast<SoultreeObject**>(list));
     stream->Read(&model->elementCount, 4, 1);
     stream->Read(&model->swept, 4, 1);
-    model->elements = new(__FILE__, 0xaa8) CollisionHullElement[model->elementCount];
-    model->elementEnabled = (int*)operator new(model->elementCount * 4, __FILE__, 0xaa9);
-    model->elementHighlight = (int*)operator new(model->elementCount * 4, __FILE__, 0xaaa);
+    model->elements = new(__FILE__, 2728) CollisionHullElement[model->elementCount];
+    model->elementEnabled = (int*)operator new(model->elementCount * 4, __FILE__, 2729);
+    model->elementHighlight = (int*)operator new(model->elementCount * 4, __FILE__, 2730);
     for (int i = 0; i < model->elementCount; i++) {
         int index;
         stream->Read(&index, 4, 1);

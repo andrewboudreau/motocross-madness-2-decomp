@@ -504,7 +504,7 @@ int EventManager::CreatePodiumScene()
             return 0;
     }
     CloseRace(1);
-    PCCamera* camera = new(__FILE__, 0x276) PCCamera(1);
+    PCCamera* camera = new(__FILE__, 630) PCCamera(1);
     podiumCamera = (Camera*)camera->SetRenderContext(renderContext);
     if (!view->AppendChild(podiumCamera, -1))
         return 0;
@@ -583,7 +583,7 @@ int EventManager::CreatePodiumScene()
     podiumObject->SetAxes(&direction, &up, 0, 1);
     if (owner->lightManager && owner->lightManager->isEnabled)
         podiumObject->arcadeModel->SetUseLighting(1);
-    FileStream* stream = new(__FILE__, 0x2f5) FileStream(g_ResourceManager);
+    FileStream* stream = new(__FILE__, 757) FileStream(g_ResourceManager);
     podiumCharacterCount = resultCount < 3 ? resultCount : 3;
     float chance = rand() * (1.0f / 32768);
     for (int slot = 0; slot < podiumCharacterCount; slot++) {
@@ -609,7 +609,7 @@ int EventManager::CreatePodiumScene()
             return 0;
         }
         D3DIMSoultreeCharacter*& character = podiumCharacters[slot];
-        character = new(__FILE__, 0x31d) D3DIMSoultreeCharacter(isEnabled);
+        character = new(__FILE__, 797) D3DIMSoultreeCharacter(isEnabled);
         character->LoadCharacter((int)renderContext, path, owner->lightManager,
                                        &context, 1, 1);
         view->AppendChild(character, -1);
@@ -640,8 +640,8 @@ int EventManager::CreatePodiumScene()
     }
     delete stream;
     if (g_TrackGame->mode.soundOn && g_TrackGame->mode.networkGame) {
-        Sound* sound = new(__FILE__, 0x34e) Sound(owner->eventScene->soundGroup, 1);
-        FileStream* audio = new(__FILE__, 0x34f) FileStream(g_ResourceManager);
+        Sound* sound = new(__FILE__, 846) Sound(owner->eventScene->soundGroup, 1);
+        FileStream* audio = new(__FILE__, 847) FileStream(g_ResourceManager);
         if (!g_TrackGame->sceneObject->OpenArchiveFile(audio, "CrowdLoop.wav", "rb", 0)) {
             char text[0x80];
             sprintf(text, "CrowdLoop.wav not found in Audio.res.\n");

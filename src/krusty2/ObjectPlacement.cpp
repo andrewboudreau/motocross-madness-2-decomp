@@ -109,7 +109,7 @@ int FindObjectPlacement(CollisionObject* body, Terrain* terrain, Vec3* position,
         if (allowObjectTest && canPlace) {
             canPlace = 0;
             if (outKeepPlacement && !centerHit) {
-                CollisionObject* obj = new(__FILE__, 0x172) CollisionObject(1);
+                CollisionObject* obj = new(__FILE__, 370) CollisionObject(1);
                 obj->Configure(0, 1, 1, 0);
                 obj->ignoreVegetation = 1;
                 obj->SetIgnoreListMode(1);

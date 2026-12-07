@@ -228,7 +228,7 @@ inline void BikeRace::FreeGateList()
         while (gateList != 0) {
             RaceGate* node = gateList;
             gateList = node->nextGate;
-            DebugFree(node, __FILE__, 0xd3);
+            DebugFree(node, __FILE__, 211);
         }
         gateList = 0;
     }

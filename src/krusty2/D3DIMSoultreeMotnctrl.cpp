@@ -89,11 +89,11 @@ GameObject* D3DIMSoultreeCharacter::LoadCharacter(int context, const char* path,
     loadLights = lights;
     loadUseOptions = useOptions;
     if (textures) {
-        TextureContext* copy = (TextureContext*)DebugMalloc(sizeof(TextureContext), __FILE__, 0x64);
+        TextureContext* copy = (TextureContext*)DebugMalloc(sizeof(TextureContext), __FILE__, 100);
         loadTextures = copy;
         *copy = *textures;
     }
-    FileStream* file = new(__FILE__, 0x68) FileStream(g_ResourceManager);
+    FileStream* file = new(__FILE__, 104) FileStream(g_ResourceManager);
     _splitpath(path, drive, dir, fname, ext);
     strcat(fname, ext);
     ResourceItem* entry = g_ResourceManager->FindItem(fname, 0);
@@ -119,7 +119,7 @@ GameObject* D3DIMSoultreeCharacter::LoadCharacter(int context, const char* path,
     int copyLength = len > 0x4f ? 0x4f : len;
     strncpy(sltPath, path, copyLength);
     sltPath[copyLength] = 0;
-    sltFile = new(__FILE__, 0xa5) ParameterBlock();
+    sltFile = new(__FILE__, 165) ParameterBlock();
     sltFile->Attach(file, 0, 1);
     sltFile->SelectSection("General info");
     sltFile->ReadString("SLTFile", sltFileName, -1);
@@ -136,7 +136,7 @@ GameObject* D3DIMSoultreeCharacter::LoadCharacter(int context, const char* path,
 D3DIMSoultreeCharacter::~D3DIMSoultreeCharacter()
 {
     if (loadTextures)
-        DebugFree(loadTextures, __FILE__, 0xc4);
+        DebugFree(loadTextures, __FILE__, 196);
     if (nodeNames)
         operator delete(nodeNames);
     void* entry = g_ResourceManager->FindItemByObject(this);
@@ -186,7 +186,7 @@ void D3DIMSoultreeCharacter::BuildModel()
     name[copyLength] = 0;
     strcat(name, sltFileName);
 
-    ModelObject* frame = reinterpret_cast<ModelObject*>(new(__FILE__, 0xd6) D3DIMSoultreeObject(isEnabled));
+    ModelObject* frame = reinterpret_cast<ModelObject*>(new(__FILE__, 214) D3DIMSoultreeObject(isEnabled));
     modelNode = (SoultreeObject*)frame;
     frame->Load(renderContext, "", loadLights, loadTextures, 1);
     GameObject* frameChild = (ModelObject*)modelNode;
@@ -197,7 +197,7 @@ void D3DIMSoultreeCharacter::BuildModel()
     strncpy(modelNode->name, "Base Character Frame", copyLength);
     modelNode->name[copyLength] = 0;
 
-    ModelObject* loaded = reinterpret_cast<ModelObject*>(new(__FILE__, 0xdf) D3DIMSoultreeObject(isEnabled));
+    ModelObject* loaded = reinterpret_cast<ModelObject*>(new(__FILE__, 223) D3DIMSoultreeObject(isEnabled));
     loaded->Load(renderContext, name, loadLights, loadTextures, loadUseOptions);
     ((SoultreeObject*)loaded)->UnregisterNode();
     void* owner = g_ResourceManager->FindItemByObject(loaded);
@@ -205,9 +205,9 @@ void D3DIMSoultreeCharacter::BuildModel()
         g_ResourceManager->SetItemObject(owner, 0);
     ((ModelObject*)modelNode)->itemCount = loaded->itemCount;
     ((ModelObject*)modelNode)->items =
-        (SceneItem**)DebugMalloc(((ModelObject*)modelNode)->itemCount << 2, __FILE__, 0xeb);
+        (SceneItem**)DebugMalloc(((ModelObject*)modelNode)->itemCount << 2, __FILE__, 235);
     for (int i = 0; i < ((ModelObject*)modelNode)->itemCount; i++) {
-        ((ModelObject*)modelNode)->items[i] = new(__FILE__, 0xed) SceneItem(1);
+        ((ModelObject*)modelNode)->items[i] = new(__FILE__, 237) SceneItem(1);
         ((ModelObject*)modelNode)->items[i]->Attach(static_cast<RenderTarget*>(renderContext),
                 &((ModelObject*)modelNode)->textureOptions,
                 reinterpret_cast<TextureMapManager*>(((ModelObject*)modelNode)->textureManager),
@@ -224,7 +224,7 @@ void D3DIMSoultreeCharacter::BuildModel()
     ((ModelObject*)modelNode)->useAutoLod = loaded->useAutoLod;
     loaded->autoLodDistances = 0;
     nodeCount = modelNode->CountNodes();
-    nodeNames = (NodeNameEntry*)operator new(nodeCount << 6, __FILE__, 0x100);
+    nodeNames = (NodeNameEntry*)operator new(nodeCount << 6, __FILE__, 256);
     FillNodeNames(0, nodeNames, modelNode);
     LoadMir();
     LoadVut();
@@ -248,13 +248,13 @@ void D3DIMSoultreeCharacter::CopyStateFrom(int other)
 void D3DIMSoultreeCharacter::CopyModelFrom(int other)
 {
     SoultreeObject* source = ((D3DIMSoultreeCharacter*)other)->modelNode;
-    ModelObject* model = reinterpret_cast<ModelObject*>(new(__FILE__, 0x116) D3DIMSoultreeObject(1));
+    ModelObject* model = reinterpret_cast<ModelObject*>(new(__FILE__, 278) D3DIMSoultreeObject(1));
     modelNode = (SoultreeObject*)model;
     ((ModelObject*)modelNode)->CopyFrom((ModelObject*)source);
     GameObject* child = (ModelObject*)modelNode;
     AppendChild(child, -1);
     nodeCount = modelNode->CountNodes();
-    nodeNames = (NodeNameEntry*)operator new(nodeCount << 6, __FILE__, 0x11b);
+    nodeNames = (NodeNameEntry*)operator new(nodeCount << 6, __FILE__, 283);
     FillNodeNames(0, nodeNames, modelNode);
     LoadMir();
     LoadVut();
@@ -270,7 +270,7 @@ void D3DIMSoultreeCharacter::CaptureRestPose()
     int count = nodeCount;
     poseList.count = count - 1;
     if (poseList.poses == 0)
-        poseList.poses = (CharacterPose*)DebugMalloc(count * 0x2c - 1, __FILE__, 0x12d);
+        poseList.poses = (CharacterPose*)DebugMalloc(count * 0x2c - 1, __FILE__, 301);
     for (int i = 0; i < nodeCount - 1; i++) {
         poseList.poses[i].nodeIndex = i + 1;
         poseList.poses[i].hasPose = 1;

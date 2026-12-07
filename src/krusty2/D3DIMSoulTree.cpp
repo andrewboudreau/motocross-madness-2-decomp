@@ -69,23 +69,23 @@ D3DIMSoultreeObject::D3DIMSoultreeObject(int flags)
 D3DIMSoultreeObject::~D3DIMSoultreeObject()
 {
     if (materialTable)
-        DebugFree(materialTable, __FILE__, 0x5d);
+        DebugFree(materialTable, __FILE__, 93);
     if (autoLodDistances)
-        DebugFree(autoLodDistances, __FILE__, 0x60);
+        DebugFree(autoLodDistances, __FILE__, 96);
     if (lodTable) {
         for (int i = 0; i < lodCount; i++) {
             for (int j = 0; j < lodTable[i].surfaceCount; j++) {
-                DebugFree(lodTable[i].surfaces[j].indices, __FILE__, 0x67);
-                DebugFree(lodTable[i].surfaces[j].groups, __FILE__, 0x68);
-                DebugFree(lodTable[i].surfaces[j].vertices, __FILE__, 0x69);
-                DebugFree(lodTable[i].surfaces[j].localVertices, __FILE__, 0x6a);
-                DebugFree(lodTable[i].surfaces[j].normals, __FILE__, 0x6b);
-                DebugFree(lodTable[i].surfaces[j].uvs, __FILE__, 0x6c);
-                DebugFree(lodTable[i].surfaces[j].materials.indices, __FILE__, 0x6d);
+                DebugFree(lodTable[i].surfaces[j].indices, __FILE__, 103);
+                DebugFree(lodTable[i].surfaces[j].groups, __FILE__, 104);
+                DebugFree(lodTable[i].surfaces[j].vertices, __FILE__, 105);
+                DebugFree(lodTable[i].surfaces[j].localVertices, __FILE__, 106);
+                DebugFree(lodTable[i].surfaces[j].normals, __FILE__, 107);
+                DebugFree(lodTable[i].surfaces[j].uvs, __FILE__, 108);
+                DebugFree(lodTable[i].surfaces[j].materials.indices, __FILE__, 109);
             }
-            DebugFree(lodTable[i].surfaces, __FILE__, 0x70);
+            DebugFree(lodTable[i].surfaces, __FILE__, 112);
         }
-        DebugFree(lodTable, __FILE__, 0x72);
+        DebugFree(lodTable, __FILE__, 114);
     }
     RemoveAllModifiers();
     RemoveAllSecondModifiers();
@@ -166,7 +166,7 @@ GameObject* D3DIMSoultreeObject::LoadModel(void* owner, const char* path, const 
                 RegisterNode();
                 return this;
             }
-            FileStream* stream = new (__FILE__, 0xe1) FileStream(g_ResourceManager);
+            FileStream* stream = new (__FILE__, 225) FileStream(g_ResourceManager);
             stream->Open(name, "rb", 0);
             LoadFromParameters(stream, 0);
             delete stream;
@@ -182,15 +182,15 @@ void D3DIMSoultreeObject::LoadHierarchy(FileStream* stream)
 {
     SoultreeObject::LoadHierarchy(stream);
     int count = CountNodes();
-    SoultreeObject** nodes = (SoultreeObject**)DebugMalloc(count * 4, __FILE__, 0x14e);
+    SoultreeObject** nodes = (SoultreeObject**)DebugMalloc(count * 4, __FILE__, 334);
     int index = 1;
     nodes[0] = this;
     CollectDescendants(&index, nodes);
     stream->Read(&materialCount, 4, 1);
     if (materialCount > 0) {
-        materialTable = (SoultreeMaterial**)DebugMalloc(materialCount * 4, __FILE__, 0x156);
+        materialTable = (SoultreeMaterial**)DebugMalloc(materialCount * 4, __FILE__, 342);
         for (int i = 0; i < materialCount; i++) {
-            materialTable[i] = new (__FILE__, 0x158) SoultreeMaterial(1);
+            materialTable[i] = new (__FILE__, 344) SoultreeMaterial(1);
             materialTable[i]->Attach((RenderTarget*)renderContext, &textureOptions,
                                                   textureManager, textureFormat);
             AppendChild(materialTable[i], -1);
@@ -202,16 +202,16 @@ void D3DIMSoultreeObject::LoadHierarchy(FileStream* stream)
     stream->Read(&lodCount, 4, 1);
     stream->Read(&useAutoLod, 4, 1);
     if (useAutoLod) {
-        autoLodDistances = (float*)DebugMalloc(lodCount * 4, __FILE__, 0x166);
+        autoLodDistances = (float*)DebugMalloc(lodCount * 4, __FILE__, 358);
         for (int i = 0; i < lodCount - 1; i++)
             stream->Read(&autoLodDistances[i], 4, 1);
     }
     if (lodCount > 0) {
-        lodTable = (SoultreeLod*)DebugMalloc(lodCount * 8, __FILE__, 0x16f);
+        lodTable = (SoultreeLod*)DebugMalloc(lodCount * 8, __FILE__, 367);
         for (int lod = 0; lod < lodCount; lod++) {
             stream->Read(&lodTable[lod].surfaceCount, 4, 1);
             lodTable[lod].surfaces =
-                (SoultreeSurface*)DebugMalloc(lodTable[lod].surfaceCount * 0x38, __FILE__, 0x173);
+                (SoultreeSurface*)DebugMalloc(lodTable[lod].surfaceCount * 0x38, __FILE__, 371);
             for (int i = 0; i < lodTable[lod].surfaceCount; i++) {
                 SoultreeSurface* surface = &lodTable[lod].surfaces[i];
                 stream->Read(&surface->groupCount, 4, 1);
@@ -221,19 +221,19 @@ void D3DIMSoultreeObject::LoadHierarchy(FileStream* stream)
                 surface->mappingOffsetU = 0;
                 surface->mappingOffsetV = 0;
                 surface->mappingScale = 1.0f;
-                surface->vertices = (SoultreeVertex*)DebugMalloc(surface->vertexCount * 0x20, __FILE__, 0x181);
+                surface->vertices = (SoultreeVertex*)DebugMalloc(surface->vertexCount * 0x20, __FILE__, 385);
                 stream->Read(surface->vertices, 0x20, surface->vertexCount);
-                surface->localVertices = (SoultreeVertex*)DebugMalloc(surface->vertexCount * 0x20, __FILE__, 0x184);
+                surface->localVertices = (SoultreeVertex*)DebugMalloc(surface->vertexCount * 0x20, __FILE__, 388);
                 stream->Read(surface->localVertices, 0x20, surface->vertexCount);
-                surface->normals = (Vector3*)DebugMalloc(surface->vertexCount * 0xc, __FILE__, 0x187);
+                surface->normals = (Vector3*)DebugMalloc(surface->vertexCount * 0xc, __FILE__, 391);
                 stream->Read(surface->normals, 0xc, surface->vertexCount);
-                surface->indices = (unsigned short*)DebugMalloc(surface->faceCount * 6, __FILE__, 0x18a);
+                surface->indices = (unsigned short*)DebugMalloc(surface->faceCount * 6, __FILE__, 394);
                 stream->Read(surface->indices, 6, surface->faceCount);
-                surface->uvs = (SoultreeUV*)DebugMalloc(surface->vertexCount * 8, __FILE__, 0x18d);
+                surface->uvs = (SoultreeUV*)DebugMalloc(surface->vertexCount * 8, __FILE__, 397);
                 stream->Read(surface->uvs, 4, surface->vertexCount * 2);
-                surface->materials.indices = (int*)DebugMalloc(surface->materials.count * 4, __FILE__, 0x191);
+                surface->materials.indices = (int*)DebugMalloc(surface->materials.count * 4, __FILE__, 401);
                 stream->Read(surface->materials.indices, 4, surface->materials.count);
-                surface->groups = (SoultreeVertexGroup*)DebugMalloc(surface->groupCount * 0x14, __FILE__, 0x194);
+                surface->groups = (SoultreeVertexGroup*)DebugMalloc(surface->groupCount * 0x14, __FILE__, 404);
                 stream->Read(surface->groups, 0x14, surface->groupCount);
                 for (int j = 0; j < surface->groupCount; j++) {
                     int node;
@@ -250,7 +250,7 @@ void D3DIMSoultreeObject::LoadHierarchy(FileStream* stream)
     } else {
         lodTable = 0;
     }
-    DebugFree(nodes, __FILE__, 0x1a7);
+    DebugFree(nodes, __FILE__, 423);
     ComputeAllBounds();
 }
 
@@ -263,9 +263,9 @@ void D3DIMSoultreeObject::LoadHierarchyFromParameters()
     int count = materialCount;
     if (untextured)
         materialCount = count + 1;
-    materialTable = (SoultreeMaterial**)DebugMalloc(materialCount * 4, __FILE__, 0x1c0);
+    materialTable = (SoultreeMaterial**)DebugMalloc(materialCount * 4, __FILE__, 448);
     for (int i = 0; i < count; i++) {
-        materialTable[i] = new (__FILE__, 0x1c5) SoultreeMaterial(1);
+        materialTable[i] = new (__FILE__, 453) SoultreeMaterial(1);
         materialTable[i]->Attach((RenderTarget*)renderContext, &textureOptions,
                                               textureManager, textureFormat);
         AppendChild(materialTable[i], -1);
@@ -275,7 +275,7 @@ void D3DIMSoultreeObject::LoadHierarchyFromParameters()
         materialTable[i]->ReadKeys(parameterBlock, loadFlag);
     }
     if (untextured) {
-        materialTable[count] = new (__FILE__, 0x1ce) SoultreeMaterial(1);
+        materialTable[count] = new (__FILE__, 462) SoultreeMaterial(1);
         materialTable[count]->Attach((RenderTarget*)renderContext, &textureOptions,
                                                   textureManager, textureFormat);
         AppendChild(materialTable[count], -1);
@@ -291,7 +291,7 @@ int D3DIMSoultreeObject::ReadLods()
 {
     int untextured = 0;
     int count = CountNodes();
-    SoultreeObject** nodes = (SoultreeObject**)DebugMalloc(count * 4, __FILE__, 0x1dd);
+    SoultreeObject** nodes = (SoultreeObject**)DebugMalloc(count * 4, __FILE__, 477);
     int index = 1;
     nodes[0] = this;
     CollectDescendants(&index, nodes);
@@ -302,14 +302,14 @@ int D3DIMSoultreeObject::ReadLods()
     parameterBlock->GetInt("UseAutoLOD", 0, &useAutoLod);
     int i;
     if (useAutoLod) {
-        autoLodDistances = (float*)DebugMalloc(lodCount * 4 - 1, __FILE__, 0x1ec);
+        autoLodDistances = (float*)DebugMalloc(lodCount * 4 - 1, __FILE__, 492);
         for (i = 0; i < lodCount - 1; i++) {
             sprintf(section, "AutoLOD#%i", i);
             parameterBlock->GetFloat(section, -1.0f, &autoLodDistances[i]);
         }
     }
-    lodTable = (SoultreeLod*)DebugMalloc(lodCount * 8, __FILE__, 0x1f5);
-    SoultreeVertexGroup* groups = (SoultreeVertexGroup*)DebugMalloc(count * 0x14, __FILE__, 0x1f9);
+    lodTable = (SoultreeLod*)DebugMalloc(lodCount * 8, __FILE__, 501);
+    SoultreeVertexGroup* groups = (SoultreeVertexGroup*)DebugMalloc(count * 0x14, __FILE__, 505);
     for (i = 0; i < count; i++)
         groups[i].node = nodes[i];
     for (int lod = 0; lod < lodCount; lod++) {
@@ -318,7 +318,7 @@ int D3DIMSoultreeObject::ReadLods()
         sprintf(section, "LOD %i", lod);
         parameterBlock->SelectSection(section);
         parameterBlock->GetInt("NumberOfSurfaces", 0, &level->surfaceCount);
-        levelRef.surfaces = (SoultreeSurface*)DebugMalloc(levelRef.surfaceCount * 0x38, __FILE__, 0x206);
+        levelRef.surfaces = (SoultreeSurface*)DebugMalloc(levelRef.surfaceCount * 0x38, __FILE__, 518);
         for (int s = 0; s < level->surfaceCount; s++) {
             SoultreeSurface* surface = &level->surfaces[s];
             surface->mappingScale = 1.0f;
@@ -330,7 +330,7 @@ int D3DIMSoultreeObject::ReadLods()
             parameterBlock->GetInt("NumberOfFaces", 0, &surface->faceCount);
             parameterBlock->GetInt("NumberOfMaterials", 0, &surface->materials.count);
             if (surface->materials.count > 0) {
-                surface->materials.indices = (int*)DebugMalloc(surface->materials.count * 4, __FILE__, 0x216);
+                surface->materials.indices = (int*)DebugMalloc(surface->materials.count * 4, __FILE__, 534);
                 for (int m = 0; m < surface->materials.count; m++) {
                     char key[0x80];
                     sprintf(key, "Material#%i", m);
@@ -338,15 +338,15 @@ int D3DIMSoultreeObject::ReadLods()
                 }
             } else {
                 untextured = 1;
-                surface->materials.indices = (int*)DebugMalloc(4, __FILE__, 0x21e);
+                surface->materials.indices = (int*)DebugMalloc(4, __FILE__, 542);
                 surface->materials.indices[0] = 0;
                 surface->materials.count = 1;
             }
-            surface->vertices = (SoultreeVertex*)DebugMalloc(surface->vertexCount * 0x20, __FILE__, 0x223);
-            surface->localVertices = (SoultreeVertex*)DebugMalloc(surface->vertexCount * 0x20, __FILE__, 0x224);
-            surface->normals = (Vector3*)DebugMalloc(surface->vertexCount * 0xc, __FILE__, 0x225);
-            surface->indices = (unsigned short*)DebugMalloc(surface->faceCount * 6, __FILE__, 0x226);
-            surface->uvs = (SoultreeUV*)DebugMalloc(surface->vertexCount * 8, __FILE__, 0x227);
+            surface->vertices = (SoultreeVertex*)DebugMalloc(surface->vertexCount * 0x20, __FILE__, 547);
+            surface->localVertices = (SoultreeVertex*)DebugMalloc(surface->vertexCount * 0x20, __FILE__, 548);
+            surface->normals = (Vector3*)DebugMalloc(surface->vertexCount * 0xc, __FILE__, 549);
+            surface->indices = (unsigned short*)DebugMalloc(surface->faceCount * 6, __FILE__, 550);
+            surface->uvs = (SoultreeUV*)DebugMalloc(surface->vertexCount * 8, __FILE__, 551);
             sprintf(section, "LOD %i - Surface %i - Vertices", lod, s);
             parameterBlock->BeginRows(section);
             int v;
@@ -406,7 +406,7 @@ int D3DIMSoultreeObject::ReadLods()
                     used++;
             }
             surface->groupCount = used;
-            surface->groups = (SoultreeVertexGroup*)DebugMalloc(used * 0x14, __FILE__, 0x283);
+            surface->groups = (SoultreeVertexGroup*)DebugMalloc(used * 0x14, __FILE__, 643);
             int k = 0;
             for (i = 0; i < count; i++) {
                 if (groups[i].vertexCount > 0)
@@ -415,8 +415,8 @@ int D3DIMSoultreeObject::ReadLods()
         }
     }
     ComputeAllBounds();
-    DebugFree(groups, __FILE__, 0x291);
-    DebugFree(nodes, __FILE__, 0x292);
+    DebugFree(groups, __FILE__, 657);
+    DebugFree(nodes, __FILE__, 658);
     return untextured;
 }
 
@@ -1483,7 +1483,7 @@ int D3DIMSoultreeObject::Render3D()
 
 void D3DIMSoultreeObject::CreateNode(SoultreeObject** out)
 {
-    D3DIMSoultreeObject* copy = new (__FILE__, 0x7d5) D3DIMSoultreeObject(isEnabled);
+    D3DIMSoultreeObject* copy = new (__FILE__, 2005) D3DIMSoultreeObject(isEnabled);
     *out = copy;
     copy->LoadModel(renderContext, "", lightManager, &textureOptions, 1);
 }
@@ -1542,13 +1542,13 @@ void D3DIMSoultreeObject::UpdateLocalBounds()
 void D3DIMSoultreeObject::ComputeAllBounds()
 {
     int count = CountNodes();
-    SoultreeObject** nodes = (SoultreeObject**)DebugMalloc(count * 4, __FILE__, 0x80b);
+    SoultreeObject** nodes = (SoultreeObject**)DebugMalloc(count * 4, __FILE__, 2059);
     int index = 1;
     nodes[0] = this;
     CollectDescendants(&index, nodes);
     for (int i = 0; i < count; i++)
         nodes[i]->UpdateLocalBounds();
-    DebugFree(nodes, __FILE__, 0x812);
+    DebugFree(nodes, __FILE__, 2066);
     UpdateSubtreeBounds();
 }
 
@@ -1599,33 +1599,33 @@ void D3DIMSoultreeObject::CloneFrom(SoultreeObject* sourceNode)
     lowestLod = source->lowestLod;
     useAutoLod = source->useAutoLod;
     if (useAutoLod) {
-        autoLodDistances = (float*)DebugMalloc(lodCount * 4, __FILE__, 0x88e);
+        autoLodDistances = (float*)DebugMalloc(lodCount * 4, __FILE__, 2190);
         for (int i = 0; i < lodCount; i++)
             autoLodDistances[i] = source->autoLodDistances[i];
     }
     if (source->lodTable) {
         int count = CountNodes();
-        SoultreeObject** nodes = (SoultreeObject**)DebugMalloc(count * 4, __FILE__, 0x897);
+        SoultreeObject** nodes = (SoultreeObject**)DebugMalloc(count * 4, __FILE__, 2199);
         int index = 1;
         nodes[0] = this;
         CollectDescendants(&index, nodes);
-        SoultreeObject** sourceNodes = (SoultreeObject**)DebugMalloc(count * 4, __FILE__, 0x89d);
+        SoultreeObject** sourceNodes = (SoultreeObject**)DebugMalloc(count * 4, __FILE__, 2205);
         index = 1;
         sourceNodes[0] = source;
         source->CollectDescendants(&index, sourceNodes);
-        lodTable = (SoultreeLod*)DebugMalloc(lodCount * 8, __FILE__, 0x8a2);
+        lodTable = (SoultreeLod*)DebugMalloc(lodCount * 8, __FILE__, 2210);
         for (int lod = 0; lod < lodCount; lod++) {
             SoultreeLod* to = &lodTable[lod];
             SoultreeLod* from = &source->lodTable[lod];
             to->surfaceCount = from->surfaceCount;
-            to->surfaces = (SoultreeSurface*)DebugMalloc(to->surfaceCount * 0x38, __FILE__, 0x8aa);
+            to->surfaces = (SoultreeSurface*)DebugMalloc(to->surfaceCount * 0x38, __FILE__, 2218);
             for (int i = 0; i < to->surfaceCount; i++) {
                 SoultreeSurface* toSurface = &to->surfaces[i];
                 SoultreeSurface* fromSurface = &from->surfaces[i];
                 toSurface->vertexCount = fromSurface->vertexCount;
                 toSurface->faceCount = fromSurface->faceCount;
                 toSurface->materials.count = fromSurface->materials.count;
-                toSurface->materials.indices = (int*)DebugMalloc(toSurface->materials.count * 4, __FILE__, 0x8b3);
+                toSurface->materials.indices = (int*)DebugMalloc(toSurface->materials.count * 4, __FILE__, 2227);
                 int k;
                 for (k = 0; k < toSurface->materials.count; k++)
                     toSurface->materials.indices[k] = fromSurface->materials.indices[k];
@@ -1633,12 +1633,12 @@ void D3DIMSoultreeObject::CloneFrom(SoultreeObject* sourceNode)
                 toSurface->mappingOffsetU = fromSurface->mappingOffsetU;
                 toSurface->mappingOffsetV = fromSurface->mappingOffsetV;
                 toSurface->vertices =
-                    (SoultreeVertex*)DebugMalloc(toSurface->vertexCount * 0x20, __FILE__, 0x8bd);
+                    (SoultreeVertex*)DebugMalloc(toSurface->vertexCount * 0x20, __FILE__, 2237);
                 toSurface->localVertices =
-                    (SoultreeVertex*)DebugMalloc(toSurface->vertexCount * 0x20, __FILE__, 0x8be);
-                toSurface->normals = (Vector3*)DebugMalloc(toSurface->vertexCount * 0xc, __FILE__, 0x8bf);
-                toSurface->indices = (unsigned short*)DebugMalloc(toSurface->faceCount * 6, __FILE__, 0x8c0);
-                toSurface->uvs = (SoultreeUV*)DebugMalloc(toSurface->vertexCount * 8, __FILE__, 0x8c1);
+                    (SoultreeVertex*)DebugMalloc(toSurface->vertexCount * 0x20, __FILE__, 2238);
+                toSurface->normals = (Vector3*)DebugMalloc(toSurface->vertexCount * 0xc, __FILE__, 2239);
+                toSurface->indices = (unsigned short*)DebugMalloc(toSurface->faceCount * 6, __FILE__, 2240);
+                toSurface->uvs = (SoultreeUV*)DebugMalloc(toSurface->vertexCount * 8, __FILE__, 2241);
                 memcpy(toSurface->vertices, fromSurface->vertices, toSurface->vertexCount * 0x20);
                 memcpy(toSurface->localVertices, fromSurface->localVertices, toSurface->vertexCount * 0x20);
                 memcpy(toSurface->normals, fromSurface->normals, toSurface->vertexCount * 0xc);
@@ -1646,7 +1646,7 @@ void D3DIMSoultreeObject::CloneFrom(SoultreeObject* sourceNode)
                 memcpy(toSurface->uvs, fromSurface->uvs, toSurface->vertexCount * 8);
                 toSurface->groupCount = fromSurface->groupCount;
                 toSurface->groups =
-                    (SoultreeVertexGroup*)DebugMalloc(toSurface->groupCount * 0x14, __FILE__, 0x8cb);
+                    (SoultreeVertexGroup*)DebugMalloc(toSurface->groupCount * 0x14, __FILE__, 2251);
                 int first = 0;
                 for (int j = 0; j < toSurface->groupCount; j++) {
                     toSurface->groups[j].node = 0;
@@ -1662,8 +1662,8 @@ void D3DIMSoultreeObject::CloneFrom(SoultreeObject* sourceNode)
                 }
             }
         }
-        DebugFree(nodes, __FILE__, 0x8e1);
-        DebugFree(sourceNodes, __FILE__, 0x8e2);
+        DebugFree(nodes, __FILE__, 2273);
+        DebugFree(sourceNodes, __FILE__, 2274);
     } else {
         lodTable = 0;
     }
@@ -1673,9 +1673,9 @@ void D3DIMSoultreeObject::CloneFrom(SoultreeObject* sourceNode)
 void D3DIMSoultreeObject::CopyMaterials(D3DIMSoultreeObject* source)
 {
     materialCount = source->materialCount;
-    materialTable = (SoultreeMaterial**)DebugMalloc(materialCount * 4, __FILE__, 0x8ed);
+    materialTable = (SoultreeMaterial**)DebugMalloc(materialCount * 4, __FILE__, 2285);
     for (int i = 0; i < materialCount; i++) {
-        materialTable[i] = new (__FILE__, 0x8ef) SoultreeMaterial(1);
+        materialTable[i] = new (__FILE__, 2287) SoultreeMaterial(1);
         materialTable[i]->Attach((RenderTarget*)renderContext, &textureOptions,
                                               textureManager, textureFormat);
         AppendChild(materialTable[i], -1);
@@ -1747,7 +1747,7 @@ void D3DIMSoultreeObject::SetLodThreshold(float value)
 
 void D3DIMSoultreeObject::AddModifier(GameObject* modifier)
 {
-    modifierList = (GameObject**)DebugRealloc(modifierList, modifierCount * 4 + 4, __FILE__, 0x958);
+    modifierList = (GameObject**)DebugRealloc(modifierList, modifierCount * 4 + 4, __FILE__, 2392);
     modifierList[modifierCount] = modifier;
     modifierCount++;
     ((D3DIMSoultreeModifier*)modifier)->AddObject(this);
@@ -1763,7 +1763,7 @@ void D3DIMSoultreeObject::RemoveModifier(GameObject* modifier)
     }
     for (i = found; i < modifierCount - 1; i++)
         modifierList[i] = modifierList[i + 1];
-    modifierList = (GameObject**)DebugRealloc(modifierList, modifierCount * 4 - 4, __FILE__, 0x96d);
+    modifierList = (GameObject**)DebugRealloc(modifierList, modifierCount * 4 - 4, __FILE__, 2413);
     modifierCount--;
     ((D3DIMSoultreeModifier*)modifier)->RemoveObject(this);
 }
@@ -1777,7 +1777,7 @@ void D3DIMSoultreeObject::RemoveAllModifiers()
 // Appends to the second list.
 void D3DIMSoultreeObject::AddSecondModifier(GameObject* modifier)
 {
-    secondModifierList = (GameObject**)DebugRealloc(secondModifierList, secondModifierCount * 4 + 4, __FILE__, 0x97f);
+    secondModifierList = (GameObject**)DebugRealloc(secondModifierList, secondModifierCount * 4 + 4, __FILE__, 2431);
     secondModifierList[secondModifierCount] = modifier;
     secondModifierCount++;
     ((D3DIMSoultreeModifier*)modifier)->AddObject(this);
@@ -1793,7 +1793,7 @@ void D3DIMSoultreeObject::RemoveSecondModifier(GameObject* modifier)
     }
     for (i = found; i < secondModifierCount - 1; i++)
         secondModifierList[i] = secondModifierList[i + 1];
-    secondModifierList = (GameObject**)DebugRealloc(secondModifierList, secondModifierCount * 4 - 4, __FILE__, 0x994);
+    secondModifierList = (GameObject**)DebugRealloc(secondModifierList, secondModifierCount * 4 - 4, __FILE__, 2452);
     secondModifierCount--;
     ((D3DIMSoultreeModifier*)modifier)->RemoveObject(this);
 }

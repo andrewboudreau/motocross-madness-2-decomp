@@ -178,7 +178,7 @@ void SoultreeMaterial::ReadSaved(FileStream* stream)
 void SoultreeMaterial::LoadTexture()
 {
     if (!surfaceMap)
-        surfaceMap = new(__FILE__, 0x118) SurfaceMap(0, 0);
+        surfaceMap = new(__FILE__, 280) SurfaceMap(0, 0);
     if (surfaceMap->texture) {
         surfaceMap->texture->Release();
         surfaceMap->texture = 0;
@@ -205,7 +205,7 @@ void SoultreeMaterial::LoadTexture()
     TextureMap* texture;
     if (procedural) {
         if (textureOptions.opaqueGroup && textureOptions.alphaGroup) {
-            texture = new(__FILE__, 0x165) ManagedTexture(textureOptions.manager);
+            texture = new(__FILE__, 357) ManagedTexture(textureOptions.manager);
             texture->CreateSurface(0, 0x40, 0x40, 0x40, 1, 0, format, 0, mipMapped ? 2 : 0, 0, 0, 0,
                                    hasSourceBlend ? sourceBlend : 5, hasDestBlend ? destBlend : 6, 0,
                                    0x80, 0xff00ff);
@@ -216,7 +216,7 @@ void SoultreeMaterial::LoadTexture()
                 textureOptions.opaqueGroup->AddTexture((ManagedTexture*)texture);
             }
         } else {
-            texture = new(__FILE__, 0x17a) PCTextureMap(textureOptions.manager, 1);
+            texture = new(__FILE__, 378) PCTextureMap(textureOptions.manager, 1);
             texture->CreateSurface(0, 0x40, 0x40, 0x40, 1, 0, format, 0, mipMapped ? 2 : 0, 0, 0, 0,
                                    hasSourceBlend ? sourceBlend : 5, hasDestBlend ? destBlend : 6, 0,
                                    0x80, 0xff00ff);

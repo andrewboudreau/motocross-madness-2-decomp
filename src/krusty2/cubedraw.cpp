@@ -84,7 +84,7 @@ DrawableCube* DrawableCube::Load(void* value, FileStream* stream,
             goto fail;
         if (loadPalette)
             loadPalette->Release();
-        loadPalette = new (__FILE__, 0x5f) ColorMapper(stream);
+        loadPalette = new (__FILE__, 95) ColorMapper(stream);
         if (stream->Seek(position, 0, 1))
             goto fail;
         stream->SetTextMode(mode);
@@ -98,7 +98,7 @@ DrawableCube* DrawableCube::Load(void* value, FileStream* stream,
             goto fail;
         if (cubeObject)
             cubeObject->Release();
-        cubeObject = (new (__FILE__, 0x6d) Cube)->Load(stream, 0, textureGroup, start);
+        cubeObject = (new (__FILE__, 109) Cube)->Load(stream, 0, textureGroup, start);
         if (!cubeObject)
             goto fail;
         if (stream->Seek(position, 0, 1))
@@ -289,7 +289,7 @@ int DrawableCube::RecordTextureUse()
 DrawableCube::~DrawableCube()
 {
     if (s_UnknownGlobal57ee94)
-        DebugFree(s_UnknownGlobal57ee94, __FILE__, 0x192);
+        DebugFree(s_UnknownGlobal57ee94, __FILE__, 402);
     s_UnknownGlobal57ee94 = 0;
     s_UnknownGlobal57ee98 = 0;
     if (loadPalette)
