@@ -1,10 +1,11 @@
-// Palette-related direct calls in GUIManager::Tick and UIDialog destruction.
-// The original method name and translation-unit ownership remain unproven.
+// GUIManagerHooks.cpp
+//
+// The GUI manager's palette hook, which does nothing.
 #include "GUIManagerCore.h"
 
-// Complete retail body at 0x00464e90 is RET. Caller evidence binds this role;
-// sharing that tiny address with other classes does not establish identity.
-// Keep out of line so the original callers retain their external call.
+// GUIManager::Tick calls it when the palette has changed, and a dialog's
+// destructor in 8-bit modes when the GUI palette is not locked.
+//! codegen: defined apart from GUIManager.cpp, so that its callers keep the call -> EMPTY_LIFECYCLE_PROVIDERS.md#complete-body-and-independent-roles
 void GUIManager::OnPaletteChanged()
 {
 }

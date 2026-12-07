@@ -102,7 +102,6 @@
     "src/krusty2/GUIManager.cpp": {"placeholder-name": 3, "reinterpret-cast": 1},
     "src/krusty2/GUIManager.h": {"placeholder-name": 3},
     "src/krusty2/GUIManagerCore.h": {"placeholder-name": 3},
-    "src/krusty2/GUIManagerHooks.cpp": {"addr-comment": 1},
     "src/krusty2/Game.cpp": {"placeholder-name": 6},
     "src/krusty2/Game.h": {"placeholder-name": 6},
     "src/krusty2/GameObject.h": {"placeholder-name": 1, "pragma-once": 1, "include-guard": 1},
