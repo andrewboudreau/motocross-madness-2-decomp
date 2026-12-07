@@ -1,0 +1,151 @@
+"""config/units.json: every unit once, retail names as retail spells them, and link and
+line order no worse than the baselines (tools/unit_manifest.py)."""
+from __future__ import annotations
+
+import json
+import tempfile
+import unittest
+from pathlib import Path
+
+from tools import unit_manifest as um
+
+ROOT = Path(__file__).resolve().parents[1]
+BS = chr(92)
+
+
+class ManifestTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.manifest = um.load(ROOT)
+        cls.retail = {u['name']: u for u in cls.manifest['retail_units']}
+        cls.entries = {e['path']: e for e in cls.manifest['units']}
+
+    def test_every_unit_is_listed_once(self):
+        units, _ = um.build_units(ROOT)
+        paths = [e['path'] for e in self.manifest['units']]
+        self.assertEqual(len(paths), len(set(paths)), 'a unit is listed twice')
+        self.assertEqual(sorted(set(units) - set(paths)), [], 'units missing: tools/unit_manifest.py --write')
+        self.assertEqual(sorted(set(paths) - set(units)), [], 'not units of the build: --write')
+
+    def test_retail_names_are_spelled_as_retail_strings(self):
+        self.assertEqual(len(self.retail), len(self.manifest['retail_units']))
+        for name, unit in self.retail.items():
+            self.assertRegex(name, r'^[A-Za-z0-9_]+\.(cpp|CPP|c)$')
+            self.assertRegex(unit['string_va'], r'^0x[0-9a-f]{8}$')
+        for e in self.manifest['units']:
+            if e['retail_name']:
+                self.assertIn(e['retail_name'], self.retail, e['path'])
+                self.assertIn(e['evidence'], um.TIERS, e['path'])
+                stem = e['retail_name'].rsplit('.', 1)[0]
+                self.assertEqual(e['planned'], f'{um.FLAT}/{stem}.cpp')
+            else:
+                self.assertIsNone(e['evidence'])
+                self.assertEqual(e['plan'], 'unnamed')
+
+    def test_original_units_rows_agree(self):
+        """docs/ORIGINAL_UNITS.md cites the same strings and pairs files with the same units."""
+        rows = um.doc_rows(ROOT)
+        self.assertGreater(len(rows), 50)
+        for path, row in rows.items():
+            with self.subTest(path):
+                self.assertIn(path, self.entries)
+                self.assertEqual(self.entries[path]['retail_name'], row['unit'])
+                if row['string']:
+                    name, va = row['string']
+                    self.assertEqual(name, row['unit'])
+                    self.assertEqual(self.retail[name]['string_va'], va)
+
+    @unittest.skipUnless((ROOT / um.XREFS).is_file(), 'analysis/source_xrefs.json not generated')
+    def test_retail_table_is_the_analysis(self):
+        xrefs = json.loads((ROOT / um.XREFS).read_text(encoding='utf-8'))
+        self.assertEqual(um.retail_units(xrefs), self.manifest['retail_units'])
+
+    def test_retail_links_alphabetically(self):
+        """Retail's unit names sorted case-insensitively are in string order and in the order
+        of each unit's first __FILE__ load: LINK took the objects alphabetically."""
+        by_string = sorted(self.retail, key=lambda n: int(self.retail[n]['string_va'], 16))
+        self.assertEqual(by_string, sorted(self.retail, key=str.casefold))
+        loaded = [n for n in by_string if self.retail[n]['first_load']]
+        self.assertEqual(loaded, sorted(loaded, key=lambda n: int(self.retail[n]['first_load'], 16)))
+        self.assertEqual(self.manifest['baseline']['retail_alphabetical'], 0)
+
+    def test_orders_are_no_worse_than_the_baseline(self):
+        now = um.measure(ROOT, self.manifest)
+        self.assertEqual(um.regressions(self.manifest['baseline'], now), [])
+
+    def test_plans(self):
+        for e in self.manifest['units']:
+            with self.subTest(e['path']):
+                if e['plan'] == 'merge':
+                    primary = self.entries[e['merge_into']]
+                    self.assertEqual(primary['retail_name'], e['retail_name'])
+                    self.assertIn(primary['plan'], ('keep', 'move', 'rename'))
+                elif e['plan'] in ('keep', 'move', 'rename'):
+                    same_name = e['path'].rsplit('/', 1)[-1] == e['planned'].rsplit('/', 1)[-1]
+                    self.assertEqual(e['plan'], 'keep' if e['path'] == e['planned']
+                                     else 'move' if same_name else 'rename')
+
+
+class HelperTest(unittest.TestCase):
+    def test_qualified_names(self):
+        cases = {
+            '?Draw@UIEditBox@@QAEXXZ': 'UIEditBox::Draw',
+            '?Draw@UIEditBox@@': 'UIEditBox::Draw',
+            'Release@BaseObject': 'BaseObject::Release',
+            '??0QuadTreeNode': 'QuadTreeNode::QuadTreeNode',
+            '??1Camera@@UAE@XZ': 'Camera::~Camera',
+            '?InitFastMath@@YAXXZ': 'InitFastMath',
+            '_FloatToInt': 'FloatToInt',
+            '_$E2': None, '??_GCamera@@UAEPAXI@Z': None, '??4Vec@@QAEAAV0@ABV0@@Z': None,
+            '??$Max@H@@YAHHH@Z': None,
+        }
+        for symbol, name in cases.items():
+            self.assertEqual(um.qualified_name(symbol), name, symbol)
+
+    def test_definitions_skip_calls_and_member_tails(self):
+        text = ('void Camera::Update(int a)\n{\n    Camera::Update(a);\n}\n'
+                'int Update(int a) { return a; }\n'
+                'Camera::Camera() : Base(1) {\n}\n')
+        self.assertEqual(len(um.definitions(text, 'Camera::Update')), 1)
+        self.assertEqual([m.start() for m in um.definitions(text, 'Update')], [text.index('int Update')])
+        self.assertEqual(len(um.definitions(text, 'Camera::Camera')), 1)
+
+    def test_line_order_counts_external_definitions_only(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            (root / 'Unit.cpp').write_text(
+                'void A::Second() {\n}\n'
+                'static void Helper() {\n}\n'
+                'void A::First() {\n}\n'
+                'void A::Third() {\n}\n#include "Part.cpp"\n', encoding='latin-1')
+            (root / 'Part.cpp').write_text('void A::Fourth() {\n}\n', encoding='latin-1')
+            members = [{'va': va, 'symbol': s} for va, s in (
+                (0x20, '?Second@A@@QAEXXZ'), (0x10, '?First@A@@QAEXXZ'), (0x30, '?Third@A@@QAEXXZ'),
+                (0x05, '?Helper@@YAXXZ'), (0x40, '?Fourth@A@@QAEXXZ'), (0x50, '??_GA@@QAEPAXI@Z'))]
+            placed, unplaced = um.line_order(root, 'Unit.cpp', members, {'Part.cpp': 'Unit.cpp'})
+        self.assertEqual([name for _, _, name in placed], ['A::Second', 'A::First', 'A::Third', 'A::Fourth'])
+        self.assertEqual(unplaced, 2)   # the static helper and the ??_G destructor
+        self.assertEqual(len(placed) - um.lis([va for _, va, _ in placed]), 1)
+
+    def test_ratchet_only_falls(self):
+        base = {'retail_alphabetical': 0, 'link_order': {'current': 5, 'planned': 4},
+                'line_order_total': 3, 'line_order': {'a.cpp': 2, 'b.cpp': 1}}
+        better = {'retail_alphabetical': 0, 'link_order': {'current': 4, 'planned': 4},
+                  'line_order_total': 2, 'line_order': {'a.cpp': 2}}
+        worse = {'retail_alphabetical': 0, 'link_order': {'current': 6, 'planned': 4},
+                 'line_order_total': 4, 'line_order': {'a.cpp': 2, 'b.cpp': 1, 'c.cpp': 1}}
+        self.assertEqual(um.regressions(base, better), [])
+        self.assertEqual(um.ratchet(base, better)['line_order'], {'a.cpp': 2})
+        self.assertEqual(um.ratchet(base, better)['link_order'], {'current': 4, 'planned': 4})
+        self.assertEqual(len(um.regressions(base, worse)), 3)
+        self.assertEqual(um.ratchet(base, worse), base)   # c.cpp is new: it stays at 0
+
+    def test_longest_ascending(self):
+        values = [3, 1, 2, 5, 4, 6]
+        keep = um.longest_ascending(values)
+        self.assertEqual(len(keep), um.lis(values))
+        self.assertEqual([values[i] for i in sorted(keep)], sorted(values[i] for i in keep))
+
+
+if __name__ == '__main__':
+    unittest.main()

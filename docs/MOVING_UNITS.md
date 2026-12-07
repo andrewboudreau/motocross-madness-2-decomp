@@ -1,0 +1,134 @@
+# Moving units
+
+Two tools carry the W4 unit work ([ROADMAP.md](ROADMAP.md)):
+`tools/move_unit.py` moves or renames a unit and rewrites every reference to
+it, and `tools/unit_manifest.py` keeps `config/units.json`, the list of every
+unit with its retail name, evidence, plan and order baselines.
+[ORIGINAL_UNITS.md](ORIGINAL_UNITS.md) defines the evidence tiers.
+
+## Moving or renaming a unit
+
+```bash
+# Dry run (the default): every edit grouped by kind, then what it cannot classify.
+PYTHONPATH=. python tools/move_unit.py src/reconstructed/Old.cpp src/krusty2/New.cpp
+PYTHONPATH=. python tools/move_unit.py SRC DST --list          # every edit, not the first 40 per kind
+PYTHONPATH=. python tools/move_unit.py SRC DST --json          # the plan as JSON
+PYTHONPATH=. python tools/move_unit.py --batch moves.json      # [[old, new], ...] planned together
+# Perform it: git mv plus byte-exact rewrites (each file keeps its line endings).
+PYTHONPATH=. python tools/move_unit.py SRC DST --apply
+```
+
+A unit takes `X.bindings.json` and `X.targets.json` along under the new stem.
+Its header `X.h` follows a folder change and keeps its name (`--header
+rename` renames it too, `--header keep` leaves it); `--also OLD NEW` moves any
+other file, such as the unit's doc. Only tracked files are moved, scanned or
+rewritten.
+
+Rewritten references, by kind:
+
+| Kind | What |
+|---|---|
+| `manifest` | `source`/`bindings` values in `*targets.json`, relative to the manifest |
+| `include` | `#include` lines in src/, samples/ and tests/ C++ files and in Python strings that resolve to a moved file, or that a moved file needs respelled; resolution follows CL.EXE (includer's folder, then the `/I` folders of config/game_build.json). Also Python literals such as `'sub/Old.h'` relative to an `/I` folder |
+| `doc-link` | Markdown link targets |
+| `repo-path` | repository paths anywhere: calibration cases, emulator cases (`SOURCE`), tests, fixture keys, config, docs, comments |
+| `repo-stem` | the same path without `.cpp`, closed by a quote (tests that append the suffix) |
+| `dir-prefix` | a folder named on its own, only when every file in it moves to one new folder |
+| `file-key` | `__FILE__:<name>` binding keys: the tools key the literal by the lower-cased basename |
+| `basename` | the file name in prose, comments and strings |
+| `stem` | a Python literal equal to the old stem (paths built from names), when the folder stays and no C++ identifier has that name |
+| `path-suffix` | a tail such as `/Old.cpp` or `reconstructed/Old.cpp` that ends exactly one tracked path, a moved one; respelled from the same folder (`sub/Old.cpp` names `src/krusty2/sub/Old.cpp` from `src/krusty2/`, and so does its new spelling) |
+
+Reported, never rewritten (`--apply` refuses while any remain, unless
+`--allow-unclassified`):
+
+| Finding | Usual answer |
+|---|---|
+| `stem` that is also a class name (`'FollowCamera'`) | rewrite where the literal builds a path or names an object; keep class names (`classes['BikeRace']`, `fake_vtable('PCTextureMap', ...)`); `--stem-literals all` rewrites them all |
+| `stem`/`basename` literal whose folder changes | fix the code that builds the path (`'src/krusty2/sub/' + name + '.cpp'`) |
+| `basename` on a line about renaming | history: keep it |
+| `basename` that several files share | decide which file the text means |
+| `path-tail` | a tail that no tracked path ends with (`A.h/A.cpp`), that ends several, or whose folder the new path leaves |
+| `loose-case` | a different-case spelling: a path Windows resolves, or the lower-cased `__FILE__` text a test checks |
+| `path-literal` | a `??_C@` binding key for a string holding a build path of this repo; rekey it |
+| `include` | an include that resolves only through an includer's folder, or would change target |
+
+Refusals: a missing or untracked source, a destination that exists (a
+case-only rename of the same file is fine), two moves to one destination, a
+suffix change, and a unit whose new basename collides case-insensitively with
+another unit (link order and `__FILE__` keys go by basename).
+
+After `--apply`:
+
+1. Resolve or accept each reported line; rerun the dry run of the next move.
+2. `PYTHONPATH=. python tools/tests_for.py <new paths> --why` and run those
+   tests. Object-hash pins the plan lists hash a portable view that names the
+   source path: rerun them, and repin only a change of the `__FILE__` name
+   (`??_C@` symbol). Never repin the SceneManager pin from a worktree
+   ([HANDOFF.md](HANDOFF.md)).
+3. `PYTHONPATH=. python tools/unit_manifest.py` (and `--ratchet` when a count
+   fell). A unit that changes link position needs a source build,
+   `linked_accuracy` and `accuracy_diff` with 0 regressions
+   ([ORIGINAL_UNITS.md](ORIGINAL_UNITS.md)).
+
+## The unit manifest
+
+```bash
+PYTHONPATH=. python tools/unit_manifest.py                 # counts against the baselines; exit 1 on a rise
+PYTHONPATH=. python tools/unit_manifest.py --unit Camera   # one entry and its definition order
+PYTHONPATH=. python tools/unit_manifest.py --write         # regenerate from analysis/ (make analyze)
+PYTHONPATH=. python tools/unit_manifest.py --ratchet       # lower the baselines to today's counts
+```
+
+`--write` keeps every baseline at the lower of the old and new count and
+exits 1 when one rose; `--write --accept-rises` records a rise on purpose
+(a merge that brings code out of retail order, say).
+
+`config/units.json` holds the retail unit table (each `.cpp` `__FILE__`
+string exactly as retail spells it, its address, first load and link
+index) and one line per unit of the game build: retail name and tier, the
+counts behind it (`anchor` loads inside its registered functions, functions
+`between` two loads, `class`/`run` neighbours, `file_key`, the `doc` row), other
+units its code reaches (`also`), the retail span of its registered functions,
+its position in retail layout (`retail_order`), the planned path (one flat
+`src/krusty2`, retail spelling, `.cpp`) and the plan: `keep`, `move`,
+`rename`, `merge` (with `merge_into`), `check` or `unnamed`.
+
+On 2026-12-07: 222 units, 113 named (107 confirmed, 6 strong), 109 unnamed
+(36 without registered code). All 107 retail names have a unit; plans are
+93 move, 14 rename, 6 merge, 109 unnamed. Retail's names sorted
+case-insensitively are in string and first-load order (0 deviations). Link
+order: 35 units cannot sit where their name sorts today, 30 with the planned
+names. Line order: 5 definitions out of retail order in four units (the
+documented declare-before-use exceptions and `Camera::Enable`/`OnActivate`).
+`tests/test_unit_manifest.py` fails on a rise of any count, a unit missing
+from or extra in the manifest, or a name that is not a retail spelling.
+
+## The batches
+
+- **U1, 13 renames in place**: the `rename` lines of the manifest except
+  the PCJoystickDevice unit (a U3 merge). Ten change case only (`BikeRace`,
+  `Cube`, `CubeDraw`, `DlgProcs`, `GameUi`, `KrustyUI`, `Overlay`,
+  `Recorder`, `UiInfo`, `VfwDeco`); `FollowCamera` becomes `FollowCam`,
+  `PCTextureMap` `PCTexMap` and `ManagedTextureGroup` `TextureCache`. As one
+  `--batch` the dry run moves 27 files and plans 2114 edits in 221 files
+  (repo-path 1704, basename 351, stem 34, path-suffix 14, doc-link 8,
+  manifest 2, file-key 1) and reports 74 lines: 68 stems that are also class
+  names, 3 history lines and 2 prose path tails in NAMING.md, and the
+  lower-cased `__FILE__` check of the FollowCamera tick test. Only the
+  TextureCache unit changes link position; 19 pins to rerun. Headers keep
+  their names until U6.
+- **U2, flatten into `src/krusty2`.** A folder's own name is rewritten
+  (`dir-prefix`) only when every file in it moves, so move whole folders in
+  one batch: flattening the vehicle folder (17 files) plans 1149 edits and
+  reports one line, a stale `??_C@` key of a build path. 17 folders have
+  a `targets.json` and only one can become `src/krusty2/targets.json` (two
+  moves to one destination, or onto an existing file, are refused): merge
+  them first. Then drop the emptied `/I` folders from config/game_build.json
+  and respell the includes that relied on them.
+- **U3, merges** are not automated. Per merge, in one commit: move each
+  definition to its retail position in the target (`tools/unit_source.py`
+  finds definitions), union the bindings (`tools/audit_bindings.py`), point
+  the cases, targets and tests of the old file at the target (a `--list` dry
+  run of the old file to any free name lists them), delete the old file, then
+  `accuracy_diff` with 0 regressions and `unit_manifest.py --write`.

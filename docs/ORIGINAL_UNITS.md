@@ -37,7 +37,14 @@ python tools/tu_ownership.py --report work/la-after/report.json --out work/tu/re
 
 # A move must leave every score unchanged: exit status 1 on any loss.
 python tools/accuracy_diff.py work/la-before/report.json work/la-after/report.json
+
+# Move or rename a whole unit and every reference to it (dry run; --apply).
+PYTHONPATH=. python tools/move_unit.py src/reconstructed/Old.cpp src/krusty2/New.cpp
+# The unit manifest config/units.json: retail names, evidence, plans, order baselines.
+PYTHONPATH=. python tools/unit_manifest.py
 ```
+
+[MOVING_UNITS.md](MOVING_UNITS.md) describes both tools and the U1–U3 batches.
 
 [UNIT_LAYOUT.md](UNIT_LAYOUT.md) checks a whole unit's byte layout against
 its retail range. `tools/unit_source.py` extracts definitions from a unit into a private
