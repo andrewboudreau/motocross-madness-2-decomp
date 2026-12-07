@@ -1,0 +1,276 @@
+# Finish plan
+
+What is left before the MCM2 reconstruction counts as finished, how each part is
+checked, and in what order to do it. The numbers come from a nine-way audit on
+2026-12-07 at `848543b1` (build `build-scxy4ya3`). [HANDOFF.md](HANDOFF.md)
+holds the day-to-day gates and hazards; this file holds the destination. Replace
+rows as they close; Git history keeps the chronology.
+
+## The finish line
+
+The project is finished when all five claims hold. Each one has its own check
+and is reported separately (AGENTS.md: readiness, byte matching, source quality
+and library identity are separate claims).
+
+| # | Claim | Check |
+|---|---|---|
+| 1 | **Complete.** Every retail game function and game data object has canonical source in its original unit. Nothing links from `samples/` or `src/bringup/`, and there are no link aliases. | `rebuild_coverage` unattributed 0; `config/game_build.json` has no `candidate_sources`, bring-up units or `link_aliases`; `.CRT$XCU` 351 entries in retail order; `.rsrc` built; bound data 0 differing bytes |
+| 2 | **Faithful.** Every function is strict-exact or an *accepted near miss* (defined below). | linked census: every nonexact body has a registry row with diagnosis R or S, a search record and a passing behaviour proof; calibration, physics, audit and sentinels green |
+| 3 | **Working.** The source-built game plays like retail. | both trial tracks state-identical to retail under the fixed clock (`runtime/d3drm/replay.c`); 20 race-to-menu round trips without a fault; #36 closed |
+| 4 | **Reads like the original.** One flat `krusty2` folder of retail-named units in retail link order, period C++ in the developers' voice, names from evidence. | style lint baseline 0; unit manifest checks (exact names, link order, function order); no view types or vector puns except rows the bytes block, each with a `//! codegen` tag and a doc row |
+| 5 | **Honest and maintainable.** Docs state current facts, status pages are generated, one function registry, one pin registry. | doc lint (no dead paths, no stale numbers); `make prepush` green; CI green; README agrees with the latest build |
+
+### Accepted near miss
+
+A nonexact body is accepted when it sits in its canonical unit in retail order
+and has all of these:
+
+1. A registry row with the current strict score, size and first divergence.
+2. A diagnosis. **R**: registers, frame slots or scheduling only, with the same
+   instructions and calls. **S**: a named structural reason, such as retail dead
+   code that VC6 removes, or an inline boundary.
+3. A search record: the levers and sweeps tried, and why each surviving form
+   fails the no-compiler-gaming test (both questions in AGENTS.md and the
+   vc6-match skill). The stopping rule is a bounded plausible-form search plus
+   the frame, register and lever reports, all without a natural exact form.
+4. A behaviour proof: its emu case passes at fpcw 0x27f and 0x7f with at least
+   800 cases, every probe address is reached, and a planted mutation is caught.
+
+## Where things stand (2026-12-07, 848543b1)
+
+| Measure | Value |
+|---|---|
+| Game build | 224/224 TUs compile and link (190 reconstructed, 31 krusty2, 2 bring-up, 1 sample) |
+| Linked census, bodies of 32 bytes or more | 2669/2837 strict exact; 855,211 of 1,183,351 bytes (72.3%); 168 nonexact, 15 of them masked-exact |
+| Linked census, all sizes | 3352/3520 strict exact; 868,425 of 1,196,565 bytes (72.6%) |
+| Calibration | 3053/3055 pairs, 3106 cases (FollowRacer pair only) |
+| Physics `--strict` | 1095/1154 |
+| `audit_bindings` | 228 files, 14434 bindings, 0 findings |
+| Vtable audit | 7315/7317 slots ok, 2 informational |
+| Whole-image coverage | every byte of 0x401000..0x533040 attributed but 0x463a30 (now registered); no game code from retail bytes; nothing stubbed |
+| Live runs | last source-build run 2026-11-05; 529 commits to `src/` since |
+| Source | 467 files, 136,275 lines; 74% of comment lines are decompilation artifacts (addresses, offsets, match status) |
+| Units | 103 of 107 retail unit names present (92 in exact case); 3220/3244 functions in retail order; 118/174 units identical in layout |
+| Placeholders | 325 `field_0x`, 134 padding members, 8 `UnknownVirtualSlotN`, 678 `reinterpret_cast`s, 76 link aliases |
+| Docs | 257 files; 44 still say the game does not link; 38 cite missing files |
+
+## Workstreams
+
+Effort is agent time: S under a day, M days, L weeks. "Proof" names the check
+each batch must pass before it is pushed.
+
+### W0. Truth and registration (S, first)
+
+- Refresh the calibration snapshot and progress page (done 2026-12-07); add the
+  calibration case for ProcessCameraInput 0x463a30 (done).
+- Register what the gates cannot see: Terrain::PrepareGeometry 0x507610 at its
+  true 783-byte extent, with a binding; the shadow edge set-up 0x461d60 and fill
+  0x461e60; the LightManager workers' strict rows; the VCRInterface::Tick
+  extent (2412 with its jump table).
+- Check SceneManager's `_$E2/5/8/11` bindings, which point at Griddraw
+  addresses while SceneManager has four 16-byte holes.
+- Fix the public false claims: README, VC6_MATCHING intro, GAME_BUILD "Current
+  gaps", BUILD_TO_RACE, UNIT_LAYOUT figures, HANDOFF gates.
+- Proof: calibration, `audit_bindings`, `progress --check`, `make test`.
+
+### W1. Safety tooling (M, before the bulk refactors)
+
+Promote the untracked helpers the last month relied on and add what the
+refactors need. Each tool gets tests.
+
+| Tool | Replaces or adds |
+|---|---|
+| `tools/sentinels.py` | `work/tmp-audit/win4.sh`; all six declaration-window sentinels |
+| `tools/tests_for.py` | `tests-for.sh`; test selection that also finds fixture pins |
+| `tools/objproof.py` | `objcmp.py`, `percmp.py`, the rename proof scripts; verdicts IDENTICAL, NAME-ONLY, COMDAT-ORDER, BSS-ORDER, CHANGED, with an old-to-new name map |
+| `tools/token_equiv.py` | proves comment and whitespace edits change no code token (`--values` for numeric respellings) |
+| `tools/style_lint.py` | artifact and style rules with a ratchet baseline in `config/`, run by static_check |
+| pin registry | one file for every object and function hash, `--update` to repin, instead of 30 fixture files |
+| `tools/nonexact_proof.py` | runs every nonexact body's emu case at both control words, checks probes and a planted mutation |
+| `make prepush` | static_check, progress check, build-and-link, audit, sentinels, input-free tests in one command |
+
+### W2. Live validation and #36 (M, needs the user's console session)
+
+**#36, static findings.** The fault is retail's own unguarded read at
+ReadDialogResource 0x46a920 + 0x38 (`mov edx, [ecx+0x28]` through
+`g_TrackGame->renderTarget`); the dumps' bytes at EIP equal retail's.
+`PCGame::SwitchDisplayMode` 0x4c04a0 deletes the render target and stores 0
+before switching. `PCRenderTarget::InitializeRenderTarget` 0x4c4f80 deletes
+itself and returns 0 when a Z-buffer, AddAttachedSurface, CreateDevice, GetCaps
+or texture-format step fails. All three callers (0x453900, 0x45e810, 0x499ca7)
+ignore the result. The 12 functions on this path match retail instruction for
+instruction (addresses masked). So the null comes from a failed mode switch under
+the runtime shim, not from the reconstruction. Ranked causes:
+
+1. A switch to a large user-chosen mode (f68b4045 saw 3840x2160).
+2. A saved mode index past the end of a shorter mode list.
+3. The switch back to 640x480 when leaving a race.
+
+The four matching crashes are all from 10/30 and share one stack pointer.
+
+1. Run today's build with `MCM2_AUTORACE` on both trial tracks.
+2. Instrument the shim: Z-buffer attach and format results, the mode table,
+   the first frame `renderTarget` is null. Reproduce with retail first (hardware
+   renderer, 3840x2160); if retail fails the same way, the cause is
+   environmental. Fix in `runtime/`: cap or remap large modes, release the
+   emulated back buffer and Z-buffer with the primary, keep the mode list
+   stable between sessions.
+3. Retail against retail with the fixed clock must give identical state logs;
+   then retail against the source build, with opponents and scripted input.
+4. Race-to-menu soak, 20 round trips.
+
+Live steps need an active console session (RDP breaks DirectDraw), and the user
+accepts the demo EULA.
+
+### W3. Completeness (M)
+
+- Shadow edge set-up and fill (0x461d60, 0x461e60): write them as retail's
+  hand asm where the bytes show it, match, and move them out of `src/bringup`.
+  Delete the unused `X87FloatToInt.h`. AutoRaceTick moves out of the game
+  sources, into a test-only unit or the shim.
+- FollowRacer pair: match or accept PickFollowedRacer (init-order sweep), then
+  move both into their unit; empty `candidate_sources`.
+- The four reader-less `kVec3` initializer sets (32 functions, 1,040 B):
+  attribute them from initializer-table and `.bss` order.
+- Static initializers: 398 entries against retail's 351. Most come from
+  `Math3D.h`'s `static const Vec3` globals in helper files retail does not
+  have, so this mostly closes with W4.
+- Resources: add an `.rc` that pulls icons and dialogs from the user's game copy
+  at build time (never committed).
+- Data: compile through the retail `D:\aardvark\VC\krusty2\` path so the
+  `__FILE__` strings and their `??_C@` names match; bind the 64 unbound data
+  symbols and the 483 uncovered data runs; extend the comparer to RTTI, vtable
+  and EH tables.
+- Library identity: regenerate the CRT atlas with span attribution; identify or
+  exclude the x87 span loops 0x548b60/0x549038.
+
+### W4. Original units (L, about 20 sessions)
+
+Retail compiled 107 named units (plus about 90 unnamed) from one flat folder,
+`D:\aardvark\VC\krusty2\`, linked in case-insensitive alphabetical order.
+
+| Batch | Work | Main risk |
+|---|---|---|
+| U0 | `tools/move_unit.py` (rewrites cases, targets, tests, fixtures, docs, config, includes, binding keys); a unit manifest with tests for exact names, link order and line order | none |
+| U1 | 13 pure renames to retail names | fixture repins |
+| U2 | Flatten `src/reconstructed` and `src/krusty2/*` into `src/krusty2`; SDK stand-ins to `src/sdk`; one DebugAlloc.h | touches 3064 cases and 131 pins; needs a freeze window |
+| U3 | Merges with strong evidence: FollowCam, PCTexMap, TextureCache, PCInputDeviceType, Terrain's support files, CollisionPoint, KrustyBike data | two sentinels sit in merge targets; one merge per commit, `accuracy_diff` 0 regressions |
+| U4 | Rename the 22 files whose names cannot sort where retail links them | link position, kept COMDAT copies |
+| U5 | Fold the 36 files with no unit evidence into their owners | which object emits each body |
+| U6 | Header consolidation, one header per unit or class family | declaration counts in every includer |
+| U7 | Function order inside units | per unit |
+
+### W5. Source in the developers' voice (L)
+
+Evidence moves out of the source into sidecars; the source keeps at most one
+tag per definition:
+
+```
+//! nonmatching|asm|retail-quirk|codegen|order[: note] [-> DOC.md#anchor]
+```
+
+| Information | Moves to |
+|---|---|
+| Function and data addresses | `*.bindings.json` (89% already there) |
+| Member offsets, vtable slots | generated by `tools/layout_report.py` from the compiler's debug types |
+| Match status, scores, forms tried | the function registry and the unit doc |
+| Naming evidence | NAMING.md |
+
+| Batch | Work | Proof |
+|---|---|---|
+| S1 | Address comments where the binding holds the address (about 4,900 lines) | token_equiv |
+| S2 | Offset and slot annotations; keep the descriptive text | token_equiv plus a kept-text check |
+| S3 | Prose to unit docs, file headers rewritten, tags added, worst files first (GameUi, TrackGame.h, CollisionObject, KrustyBike, Griddraw.h) | token_equiv per commit |
+| S4 | Function braces on their own line; `#ifndef NAME_H` guards | token_equiv; preprocessor diff for guards |
+| S5 | Decimal line numbers, `NULL`, SDK spellings in one compat header, `min`/`max` | token_equiv `--values`, then objproof IDENTICAL |
+| S6 | Identifier casing and names from retail strings (`LpGame`, `LpNetworkInterface`, DDERR names) | objproof NAME-ONLY, sentinels |
+| S7 | Layout asserts to a test-only file; scaffolding (`*Call` views, per-unit vector helpers, `volatile`) onto real declarations | `accuracy_diff` 0 regressions, emu cases; keep with `//! codegen` where a sentinel flips |
+
+Before S1: re-anchor the 11 tests that find code by comment text, and move the
+335 data addresses that `linked_data_accuracy` reads from comments into the
+bindings.
+
+### W6. Types and names (L)
+
+| Batch | Work |
+|---|---|
+| T0 | Census tools that count all 252 RTTI descriptors and detect views; prune 31 stale binding keys |
+| T1 | Unit-local duplicate types (8 names with several bodies) |
+| T2 | Typedef aliases and the duplicated DirectX 7 COM declarations |
+| T3 | `GameObject::renderContext` to `RenderTarget*` with its 41 `void*` parameters (removes about 275 casts); Tire's constructor types; `modelNode` downcasts to `static_cast` |
+| T4 | About 20 views that do not depend on vector types; view filler slots named from their target class (95 nameable) |
+| T5 | Enums for owner tags, shape types, pixel formats, Terrain's 68 render states |
+| T6 | Vector and matrix folds, scored one by one; blocked folds (CollisionVec3 costs 14 functions) stay with a `//! codegen` row |
+| T7 | Placeholder members and statics that evidence can name; accept `.bss`-only reorders when the object is otherwise NAME-ONLY and `linked_data_accuracy` holds (our `.bss` order already differs from retail in 90 of 97 units) |
+
+Each batch: predict the declaration shift at the sentinels, prove with
+objproof, rekey bindings, aliases and fixtures, then build, census, vtable audit,
+`audit_bindings`, `check_signatures`.
+
+### W7. Matching (L, runs alongside)
+
+170 nonexact rows (the 168 linked bodies plus 0x461d60 and 0x507610): 48
+closable with a known lever, 96 register or scheduling only, 21 needing a
+re-read of the bytes, 5 unmeasured. The order:
+
+1. PickFollowedRacer 0x4a9d20 (the calibration pair).
+2. CreatePodiumScene 0x45d480 (named-squares spill lever).
+3. ProCircuit dialogs 0x4d8fc0 and 0x4d9860 (read the event kind first).
+4. KrustyBikeCamera::Tick 0x497e20 and FollowCamera::Tick 0x465c20 (block-scoped
+   locals, as in ProcessCameraInput).
+5. The reload and guard-local levers on IsSpeedGainBelowLimit, the race-info
+   dialogs, DrawTrackOutline and LoadEventObjects.
+6. CopyMipLevels and SendStateDelta (which arm holds the merged tail).
+7. ProjectPoints, SimulateAIFrame, the ContainsPoint pair, SegmentSegmentDistance
+   and WriteTga.
+8. The large structural rows (SimulateLookAhead, DrawCurrentLod,
+   IntersectSegment, the motion blends, ParticleManager::Render3D,
+   WalkVisibilityQuadrants) after the tools below exist.
+
+Tools: a frame-slot inverse search on `frame_layout.py`; a register-web
+diagnosis from /Z7 debug records; a whitelisted plausible-mutation search on
+`sweep_variants.py`; a lever-propagation scanner that matches first-divergence
+signatures from closed cases; a shift-normalised score. The 96 register-only
+rows need a diagnosis, a search record and the behaviour proof, not more
+attempts.
+
+### W8. Docs, tests and the finish (L)
+
+- One function registry: calibration cases, `targets.json`, near-miss rows and
+  doc-quoted extents become data under `config/`; no tool parses docs.
+- Tests: a shared compile cache, the pin registry, no hard-coded count asserts,
+  the 66 connection modules folded into about 12 per-subsystem retail-fact
+  tests.
+- Docs: from 257 files to about 110: README, BUILDING, STATUS and NONEXACT
+  (generated), MATCHING, UNITS, EVIDENCE, NAMING, `docs/compiler/`, and one doc
+  per original unit. A doc lint in static_check.
+- Finish: generated status, the frozen nonexact list with each row's accepted
+  reason, HANDOFF reduced to "how to resume", a tagged release.
+
+## Order
+
+```
+W0 ─► W1 ─┬─► W5 S1–S2 ─► W4 U0–U3 ─► W5 S3–S5 ─► W6 ─► W4 U4–U7 ─► W5 S6–S7 ─► W8
+          ├─► W2 (whenever the console is free)
+          ├─► W3
+          └─► W7 (continuous; pause per unit while it is being moved)
+```
+
+S1 and S2 come first because they change no code token and make every later
+diff smaller. Unit moves come before the header, type and naming work, because
+they change which declarations each unit sees. Matching continues throughout,
+but not in a unit while it is being moved.
+
+## Decisions
+
+These defaults are taken unless the user decides otherwise:
+
+| Decision | Default |
+|---|---|
+| Evidence policy | Source in the developers' voice, evidence in sidecars, `//!` tags. AGENTS.md and ORIGINAL_UNITS.md change from "status comment" to "tag plus registry row" in W5 S3. |
+| Brace and guard style | Function braces on their own line; `#ifndef NAME_H` guards. |
+| Tree | One flat `src/krusty2`; units with guessed names live there too, listed as provisional in the unit manifest. |
+| File-name case | Retail spelling (`bikerace.cpp`, `gameui.cpp`), but `.cpp` rather than retail's `D3DIMSoulTree.CPP`, so tools that glob `*.cpp` still find it. |
+| `.bss` order | A rename that only reorders `.bss` is accepted when the object is otherwise NAME-ONLY and `linked_data_accuracy` holds. |
+| Names spelled by retail strings | Adopted through objproof-checked waves (`g_TrackGame` becomes `LpGame`). |
+| Local clutter | The nested `motocross-madness-2-decomp/` clone and the local `ccr-979a41df-z21cbt` branch are left alone until the user decides; static_check scans tracked files only. |

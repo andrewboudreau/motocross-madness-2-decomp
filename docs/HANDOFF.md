@@ -1,9 +1,9 @@
-# Handoff (2026-11-29)
+# Handoff (2026-12-07)
 
-This is where matching and readability work stood when the 2026-11-27..29
-session stopped. It gives the current gates, how to reproduce them, what is
-worth trying next and what has already been ruled out. The standing rules are
-in [AGENTS.md](../AGENTS.md). Status per function is in
+This is where matching and readability work stands. It gives the current gates,
+how to reproduce them and the hazards. The destination, the definition of done
+and the ordered workstreams are in [ROADMAP.md](ROADMAP.md). The standing rules
+are in [AGENTS.md](../AGENTS.md). Status per function is in
 [NEAR_MISS_INDEX.md](NEAR_MISS_INDEX.md), [FAR_MISS_TRIAGE.md](FAR_MISS_TRIAGE.md)
 and [REBUILD_GAPS.md](REBUILD_GAPS.md). Source-shape levers are in
 [VC6_MATCHING.md](VC6_MATCHING.md#source-shape-levers). Git history holds the
@@ -13,24 +13,21 @@ chronology. Replace this file when the state changes; don't append to it.
 
 | Gate | Value |
 |---|---|
-| Calibration (`config/decompilation_progress.json`) | 3051/3053 exact pairs, 3104 cases, 3097 strict rows, 3081 distinct. The two nonexact pairs are FollowRacer 0x4a9d20 and 0x4a9e80. |
+| Calibration (`config/decompilation_progress.json`) | 3053/3055 exact pairs, 3106 cases, 3099 strict rows, 3084 distinct. The two nonexact pairs are FollowRacer 0x4a9d20 and 0x4a9e80. |
+| Linked census `python tools/linked_accuracy.py --strict` | 2669/2837 bound bodies of 32 bytes or more strict exact, 855,211 of 1,183,351 bytes (72.3%); 168 nonexact. All sizes: 3352/3520, 72.6%. |
 | Physics runner `python tools/run_physics_samples.py --strict` | 1095/1154 strict exact |
-| Game build `python tools/build_game.py` | 224/224 TUs compile and link. Gameplay is unverified by this gate. |
-| `tools/audit_bindings.py` | 228 files, 14435 bindings, 0 findings |
-| Full pytest suite (with private inputs) | 688 passed, 11 skipped, about 30 min |
+| Game build `python tools/build_game.py` | 224/224 TUs compile and link. Last live run 2026-11-05; see ROADMAP W2. |
+| `tools/audit_bindings.py` | 228 files, 14434 bindings, 0 findings |
+| Full pytest suite (with private inputs) | 688 passed, 11 skipped, about 30 min (2026-11-29) |
 | `make test` (no private inputs) | 699 tests OK, 213 skipped |
 
-Every linked nonexact body now has a differential emulation case in
-`tools/emu_cases/` (224 case modules). The linked-build census in FAR_MISS_TRIAGE.md
-found no behavioural difference in any of them, so the remaining misses are
-scheduling, register-allocation or layout differences, not gameplay bugs.
-
-Naming and readability are close to saturation. About 185 `field_0x` members
-remain (last count), most of them write-only, and those stay placeholders under
-the evidence rules. The view headers are mostly retired, and one raw offset
-cast remains. The only samples left are kept on purpose: `Vec3SetXcu*`,
-`VectorOps`, `BikeVec3Ops` and FollowRacer have position-only ownership
-evidence, so they stay in `samples/`.
+Every linked nonexact body but six has a differential emulation case in
+`tools/emu_cases/`. The linked-build census in FAR_MISS_TRIAGE.md found no
+behavioural difference in any of them, so the remaining misses are scheduling,
+register-allocation or layout differences, not gameplay bugs. The 2026-12-07
+audit classed the 170 nonexact rows as 48 closable with a known lever, 96
+register or scheduling only, 21 needing a re-read of the bytes and 5 unmeasured
+(ROADMAP W7).
 
 ## Last stretch (newest first)
 
@@ -92,25 +89,24 @@ Pass a symbol substring that includes the class to `match_one.py`. For example,
 
 ## Next targets
 
-The shift-recoverable ranking below is aligned or masked bytes minus strict
-bytes from `linked_accuracy.py`. Bodies with a large gap often have one early
-divergence that shifts every byte after it. QueryGround and BuildShadowVertices
-were both of this kind. For each one, read the full `match_one` diff and fix
-the first divergence.
+ROADMAP W7 gives the order, starting with the calibration pair
+(PickFollowedRacer 0x4a9d20), CreatePodiumScene 0x45d480, the ProCircuit
+dialogs 0x4d8fc0/0x4d9860 and the two camera ticks 0x497e20/0x465c20. For each
+target, read the full `match_one` diff and fix the first divergence. The largest
+shift-recoverable gaps in the 2026-12-07 census (masked minus strict, difflib
+ratios times bytes; `match_one` byte counts are lower) are:
 
-| Function | Shift-recoverable | Strict | Notes |
-|---|---|---|---|
-| DrawCurrentLod | 2645 | 2288/7856 | Was 751. Per-component vector copies put `this` back in esi. Left: mode 2's facing keeps worldNormal on the x87 stack, mode 8 rereads localVertices, 0x10 bytes of temporaries. See FAR_MISS_TRIAGE row 15. |
-| IntersectSegment | 1831 | 626/4140 | Was 165. Now allocation: retail keeps nx/ny in ebx/edi and p1 in edx per region, the build gives p1 edi. See GRIDDRAW.md. |
-| VisualCue::Tick | 1783 | 268/2816 | Register allocation only: the build caches 0 in ebx (`cmp byte, bl` for `hasFinished`), retail in edi (tests through cl) with ebp for the PointAt copy. With that one test replaced by `== 2` as a diagnostic the source gives 2735/2796, retail's epilogues and tail merges. See KRUSTY3DOBJECTS.md. |
-| CarProcedural::Tick | 1582 | 2840/2909 | Was 604. 771/782 insns; left: x87 operand order in the `back` normalisation and blend, two copy stores scheduled early. See CARPROCEDURAL.md. |
-| SimulateAIFrame | 1442 | 4073/4112 | Was 2153. Frame slots now retail's; left: the ground clamp kept on the x87 stack, cross-row operand order in the angular-velocity sum and the rear lever. See FAR_MISS_TRIAGE item 9. |
-| ComputeBounds | 1088 | 227/2020 | Was 211. 131/189 frame accesses at retail offsets (was 24). Open: retail splits the extent copy by field over three 12-byte regions; frame 0xa8 against 0xc0. See FAR_MISS_TRIAGE item 6. |
-| ControllerAngles | 1007 | 3137/3878 | Was 570. Frame, size and calls now retail's; left: term order of four product sums, two cross-copy schedules, the x block's t*y/t*z reloads. See FAR_MISS_TRIAGE row 16. |
-| SendStartMessage | | 942/2148 | Was 933. The grid draw takes its key before the id (retail reads the id after rand()). Left: start-block allocation, the build keeps the racer total in ebp for the whole function where retail gives it esi up to MakeRandomNames and then compares its home. See FAR_MISS_TRIAGE row 32. |
-| TerrainShadow::BuildShadowVertices 0x509aa0 | | 1781/1788 | Was 296. The D3DIM twin's shape plus a wrapped vertex-buffer test and a `data` local for the test and count (the vertex argument reads `cell->data`), so retail's per-arm reload follows. Left: the outcode AND pairs c1 & c2 in retail, c0 & c1 here (3 insns); source order does not move it. See FAR_MISS_TRIAGE row 88. |
-| Terrain::QueryGround 0x507c10 | | 2934/2963 | Was 1634. All 970 instructions aligned, 0 instruction diffs. Left: the v and heights arrays trade frame slots (retail heights ebp-0xf0, v ebp-0xe0). See FAR_MISS_TRIAGE. |
-| BaseQuarryEvent::LoadEventObjects 0x4de590 | | 5876/7952 | Was 2044; same size now, identical up to the animation loop but for slot homes. Left: register allocation in the animation loop (retail reloads the entry table for both arms and enters the rotated loop with a jmp), esi/edi in the key-framed arm, spilled-scalar homes below 0x1c. See QUARRYSTUNTEVENT.md. |
+| Function | Gap | Strict-equivalent / bytes |
+|---|---:|---|
+| SimulateLookAhead 0x40eca0 | 7508 | 9173/17585 |
+| DrawCurrentLod 0x440f30 | 2645 | 4903/7851 |
+| ReadDialogResource 0x46a920 | 2087 | 13493/16120 |
+| LightAmbientPlusOne 0x49f8d0 | 1257 | 635/2235 |
+| AdvanceMotionInterpolated 0x4a70c0 | 1239 | 1771/3327 |
+| IntersectSegment 0x483d40 | 1165 | 2863/4140 |
+| GenerateObjects 0x459ce0 | 1058 | 2062/3257 |
+| ApplyFourMotionBlendAtPhase 0x4a9050 | 1022 | 880/2138 |
+| BoxCapsuleOverlap 0x425900 | 1018 | 3274/4314 |
 
 ### Worked recently; little left without a new idea
 
