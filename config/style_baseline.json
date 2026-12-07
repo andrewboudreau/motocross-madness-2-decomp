@@ -154,7 +154,6 @@
     "src/krusty2/PhysicsBody.cpp": {"addr-comment": 13, "offset-comment": 7, "placeholder-name": 2},
     "src/krusty2/PhysicsBody.h": {"placeholder-name": 6},
     "src/krusty2/PhysicsRigidBody.cpp": {"placeholder-name": 5},
-    "src/krusty2/PixelBlend.cpp": {"addr-comment": 8, "offset-comment": 1, "status-comment": 4},
     "src/krusty2/Pixtrans.cpp": {"placeholder-name": 7},
     "src/krusty2/PlacementQueries.cpp": {"placeholder-name": 4, "reinterpret-cast": 4},
     "src/krusty2/ProCircuit.cpp": {"placeholder-name": 18},

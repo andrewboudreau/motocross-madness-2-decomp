@@ -1,17 +1,11 @@
-// PixelBlend.cpp -- the four cdecl pixel helpers at 0x0043b320..0x0043b7f9 that
-// TextService.cpp's font drawing calls (declared in TextService.h; names provisional).
+// PixelBlend.cpp
 //
-// Owner TU unknown: the helpers sit between CollisionPoint.cpp (0x0043a1e0..0x0043b320,
-// __FILE__ xref 0x0043a347) and ConstraintMethodCollisionModel.cpp (contact callback
-// 0x0043b800, __FILE__ xref 0x0043c7f9) with no literal, initialiser or RTTI tying them to
-// either, so this file has a neutral name, not a retail TU path.  Roles are decoded from
-// instruction behaviour (tier 1); names are tier 3.  Retail calls them from outside the
-// unit (0x0050b0bd/0x0050b0fb call ConvertColorToFormat; 0x0050b338, 0x0050b637 and
-// 0x0050b937 call the three blends).  Each is strict exact with relocations resolved
-// (PixelBlend.bindings.json).  Constants: 0x5511e0 = 1/15, 0x5511e4 = 1/255, 0x5511e8 = 31.
-// Blend: dest = texel*t + dest*(1-t) per channel, in place (retail writes the blended bytes
-// back over the dest array), where t is the texel's alpha; a nonzero `color` replaces the
-// texel's colour channels (keeping its alpha).
+// The pixel helpers of TextService.cpp's font drawing, which TextService.h
+// declares: blends of a font texel over a destination texel in 4444, 1555
+// and 32 bits, and the packing of a colour for a texture format. A blend
+// computes dest = texel*t + dest*(1-t) per channel, in place over the
+// destination's channels, where t is the texel's alpha; a nonzero `color`
+// replaces the texel's colour channels (keeping its alpha).
 #include "TextService.h"
 
 static const float kInv15  = 1.0f / 15.0f;
@@ -75,12 +69,10 @@ unsigned int BlendFontTexel32(unsigned int texel, unsigned int dest, unsigned in
 }
 
 // Pack an ARGB8888 colour for a surface format (0x115c = 4444, 0x613 = 1555);
-// any other format gives 0.  Retail returns the packed value in ax and its callers push
-// eax unextended (0x0050b0d3, 0x0050b111) into the 16-bit DrawText4444/1555 colour.
+// any other format gives 0.
+//! codegen: a 16-bit result, and alpha, red and green in one array -> PIXELBLEND.md#convertcolortoformat
 unsigned short ConvertColorToFormat(unsigned int color, int format)
 {
-    // Alpha, red and green share a 3-byte stack array in retail ([esp+8..0xa]); blue
-    // stays in a register (tier 1 layout, the array shape is what reproduces it).
     unsigned char c[3];
     c[0] = (unsigned char)(color >> 24);
     c[1] = (unsigned char)(color >> 16);
