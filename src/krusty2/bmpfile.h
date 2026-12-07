@@ -1,10 +1,9 @@
-// bmpfile.cpp (literal __FILE__ "D:\aardvark\VC\krusty2\bmpfile.cpp",
-// 0x00568290): cdecl helpers that read and write uncompressed .bmp files.
-// The record (0x4bc bytes: DebugMalloc'd at line 35) holds the file header,
-// the info header at +0x10 and a 256-entry palette at +0x38; the field
-// offsets and the values 0x4245f0 stores ("BM", 0x28, 0x436) agree with the
-// Windows BITMAPFILEHEADER / BITMAPINFOHEADER / RGBQUAD layout, an inference
-// the names below follow. Function names are provisional.
+// bmpfile.h
+//
+// The .bmp file helpers of bmpfile.cpp, which read and write uncompressed
+// bitmaps. A record holds the file header, the info header and a 256-entry
+// palette, laid out as Windows' BITMAPFILEHEADER, BITMAPINFOHEADER and
+// RGBQUAD.
 #ifndef BMPFILE_H
 #define BMPFILE_H
 

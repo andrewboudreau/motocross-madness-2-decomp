@@ -1,3 +1,6 @@
+// Palette8.h
+//
+// The 8-bit palette of Palette8.cpp.
 #ifndef PALETTE8_H
 #define PALETTE8_H
 
@@ -16,18 +19,15 @@ struct PaletteEntry {
     unsigned char flags;
 };
 
-// Palette8.cpp (literal __FILE__ at 0x0056f7cc). RTTI: Palette8 : BaseObject
-// (vtable 0x00555aa4: the deleting destructor 0x004b6e80, then BaseObject's
-// AddRef, Release and GetRefCount). An 8-bit palette read from a resource
-// stream: the colours, a DirectDraw palette made from them and the
-// ColorMapper of the same name. Member names are provisional.
+// An 8-bit palette read from a resource stream: the colours, a DirectDraw
+// palette made from them and the ColorMapper of the same name.
 class Palette8 : public BaseObject {
 public:
-    explicit Palette8(FileStream* stream); // 0x004b6c00 (ret 4)
-    virtual ~Palette8();                             // 0x004b6ea0 (deleting wrapper 0x004b6e80)
+    explicit Palette8(FileStream* stream);
+    virtual ~Palette8();
 
-    // 0x004b6b30 (cdecl): the palette loaded from resource `name`, shared
-    // through the resource manager (AddRef on reuse); 0 if there is none.
+    // The palette loaded from resource `name`, shared through the resource
+    // manager (AddRef on reuse); 0 if there is none.
     static Palette8* LoadShared(const char* name);
 
     unsigned char rgbEntries[256][3];         // RGB entries from the stream

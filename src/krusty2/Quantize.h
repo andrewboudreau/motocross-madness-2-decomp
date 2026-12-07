@@ -1,3 +1,7 @@
+// Quantize.h
+//
+// The colour mapper of Quantize.cpp: a palette with lookup tables from 555
+// and 565 colours.
 #ifndef QUANTIZE_H
 #define QUANTIZE_H
 
@@ -5,18 +9,16 @@
 
 class FileStream;
 
-// Quantize.cpp (literal __FILE__ at 0x00572084, xrefs 0x004dde47..0x004de12e).
-// RTTI: ColorMapper : BaseObject (vtable 0x00557658, four slots; slot 0 is
-// the deleting destructor 0x004ddea0). A 256-colour palette loaded from a
-// resource stream with its 555/565 lookup tables; TextureMap+0x2c holds one
-// and the Pixtrans converters take it. Member names are provisional.
+// A 256-colour palette loaded from a resource stream, with lookup tables
+// from 555 and 565 colours to its entries; a texture's colorMapper holds
+// one and the Pixtrans converters take it.
 class ColorMapper : public BaseObject {
 public:
-    explicit ColorMapper(FileStream* stream); // 0x004ddf40 (ret 4)
-    virtual ~ColorMapper();                              // 0x004de200 (deleting wrapper 0x004ddea0)
+    explicit ColorMapper(FileStream* stream);
+    virtual ~ColorMapper();
 
-    // 0x004dddd0 (cdecl): the mapper loaded from resource `name`, shared
-    // through the resource manager (AddRef on reuse); 0 if there is none.
+    // The mapper loaded from resource `name`, shared through the resource
+    // manager (AddRef on reuse); 0 if there is none.
     static ColorMapper* LoadShared(const char* name);
 
     void Build16BitTables();                             // builds the 16-bit tables
@@ -31,7 +33,7 @@ public:
     unsigned short entries565[256];     // entries as 565
     unsigned char indexFrom555[0x8000]; // 555 colour -> palette index
     unsigned char indexFrom565[0x10000]; // 565 colour -> palette index
-    unsigned char field_0x18710[0x400];  // allocation is 0x18b10 bytes; not touched here
+    unsigned char field_0x18710[0x400];  // part of the allocation; not touched here
 };
 
 #endif
