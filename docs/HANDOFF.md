@@ -19,7 +19,7 @@ chronology. Replace this file when the state changes; don't append to it.
 | Game build `python tools/build_game.py` | 222/222 TUs compile and link; no sample or bring-up code is linked. Last live run 2026-11-05; see ROADMAP W2. |
 | `tools/audit_bindings.py` | 227 files, 14446 bindings, 0 findings |
 | Full pytest suite (with private inputs) | 688 passed, 11 skipped, about 30 min (2026-11-29) |
-| `make test` (no private inputs) | 698 tests OK, 212 skipped |
+| `make test` (no private inputs) | 755 tests OK, 214 skipped |
 
 Every linked nonexact body but six has a differential emulation case in
 `tools/emu_cases/`. The linked-build census in FAR_MISS_TRIAGE.md found no
@@ -134,10 +134,12 @@ sweeps ended in a register-allocation diagnosis.
 
 ## Hazards
 
-- **Declaration-count windows.** A header edit can move `.rdata$r` COMDAT
-  order through VC6's declaration-count tie-break. Render3D is the known
-  sentinel. VC6 also lays out `.bss` statics by name, so renaming a static can
-  move it; those stay placeholders.
+- **Declaration-count windows.** A header edit changes how many declarations
+  each includer sees, and VC6 breaks some ties by that count: register and
+  load order in the six sentinel functions (`tools/sentinels.py`; Render3D's
+  two global loads follow the count modulo 64) and the order of `.rdata$r`
+  RTTI COMDATs in some objects (NAMING.md). VC6 also lays out `.bss` statics
+  by name, so renaming a static can move it; those stay placeholders.
 - **Path-dependent pin.** The SceneManager pin in
   `tests/fixtures/soultree_attachment_emitters_objects.json` fails in a git
   worktree. Never repin it from a worktree.
