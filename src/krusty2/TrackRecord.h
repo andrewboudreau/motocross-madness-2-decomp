@@ -1,12 +1,13 @@
-// TrackRecord.cpp (literal __FILE__ "D:\aardvark\VC\krusty2\TrackRecord.cpp",
-// 0x0057536c). Names are provisional (docs/TRACKRECORD.md).
+// TrackRecord.h
+//
+// A track's high-score table: ten records, kept in a file per track with
+// one of three extensions.
 #ifndef TRACK_RECORD_H
 #define TRACK_RECORD_H
 
 class DirectoryList;
 
-// A high-score entry, 0x14 bytes: ten of them are read and written as one
-// block. 0x0051ee90 is its constructor.
+// A high-score entry; the table reads and writes its ten as one block.
 struct TrackRecordEntry {
     TrackRecordEntry();
 
@@ -14,13 +15,11 @@ struct TrackRecordEntry {
     float score;                              // time or score
 };
 
-// qsort orders for the records: 0x0051eed0 puts the lower value first,
-// 0x0051ef00 the higher one.
+// qsort orders for the records: the lower value first, or the higher one.
 int CompareRecordsAscending(const void* a, const void* b);
 int CompareRecordsDescending(const void* a, const void* b);
 
-// The high-score table at TrackGame+0x3400 (0xe8 bytes, the size TrackGame
-// slot 4 allocates); its constructor references TrackRecord.cpp's __FILE__.
+// The high-score table, TrackGame's highScores.
 class TrackRecord {
 public:
     TrackRecord();
@@ -38,7 +37,7 @@ public:
     TrackRecordEntry records[10];
     DirectoryList* directoryList;
     int recordCount;                          // record count
-    int series;                               // the file's first word; RecordHighScoreTable's Write passes GetSelectedSeries()
+    int series;                               // the file's first word; KrustyUI::RecordHighScoreTable writes the selected series there
 };
 
 #endif

@@ -6,6 +6,7 @@ The literal `__FILE__` `D:\aardvark\VC\krusty2\TrackRecord.cpp`
 `TrackRecordDlg.h` and `TrackRecord.cpp`. The table methods (`Clear`,
 `Read`, `Write`, `AddRacer`) and dialog helpers (`LabelTabs`, `ShowTab`,
 `FillLists`) are named after their bodies; other names are provisional.
+The source's `//!` tags link the entries under [Functions](#functions).
 
 The TU covers at least `0x0051ee90..0x00520692`. ChatOverlay's code ends
 before it. `0x005206a0` writes another class's vtable (`0x005588c4`) and
@@ -81,9 +82,6 @@ relocation bound:
 | `0x00520480` | 93 | adds a score row |
 | `0x005204e0` | 437 | shows one track's scores |
 
-`0x0051ffe0` (932 bytes, lists the tracks that have a high-score file) is
-strict-exact in TrackRecord.cpp.
-
 ## Source shapes that mattered
 
 - The name length clamps are `int n = strlen(s); int length = n > 15 ? 15 : n;`.
@@ -101,15 +99,25 @@ strict-exact in TrackRecord.cpp.
 - `if (!times) f(0x938, ...); else f(0xbc5, ...);` matches `0x005204e0`;
   the hoisted push of the common arguments is VC6's doing. A ternary
   argument gives `neg/sbb/and`.
-- `0x0051ffe0`:
-  - The frame is 0x350 only with a 260-byte buffer. Declaration order does
-    not change VC6's slot order.
-  - `digit = 0` is set in the first name's unprefixed branch, not at the
-    declaration. That keeps n in edi in both digit-suffix copies, so VC6
-    cross-jumps them as retail does.
-  - The scan result is a `more` local that `while (more)` reads again. That
-    later use makes VC6 compare it with the ebx zero (`cmp eax, ebx`).
-    `if (CurrentName(found))` with a `for (;;)` loop gives `test eax, eax`.
+- `0x0051ffe0`: see [ListHighScoreTracks](#listhighscoretracks).
+
+## Functions
+
+In retail order.
+
+### ListHighScoreTracks
+
+`0x0051ffe0` (932 bytes) lists the tracks that have a high-score file. It
+is strict-exact in TrackRecord.cpp, which tags it `//! codegen`. The shapes:
+- The frame is 0x350 only with a 260-byte buffer. Declaration order does
+  not change VC6's slot order.
+- `digit = 0` is set in the first name's unprefixed branch, not at the
+  declaration. That keeps n in edi in both digit-suffix copies, so VC6
+  cross-jumps them as retail does.
+- The scan result is a `more` local that `while (more)` reads again. That
+  later use makes VC6 compare it with the ebx zero (`cmp eax, ebx`), as
+  retail does. `if (CurrentName(found))` with a `for (;;)` loop gives
+  `test eax, eax`.
 
 ## Reproduce
 

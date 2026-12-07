@@ -1,3 +1,8 @@
+// TrackRecord.cpp
+//
+// The high-score tables (TrackRecord.h) and the high-score dialog
+// (TrackRecordDlg.h): it reads, writes and ranks a track's records and
+// lists them by series and track.
 #include <float.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -380,10 +385,8 @@ void TrackRecordDlg::FreeRows()
 }
 
 // Lists the tracks that have a high-score file. For series 1 and
-// 5 the last character of the name is a digit that selects the variant. The
-// scan result lives in `more`, which the loop condition reads again; that
-// later use is what makes VC6 test it against the ebx zero (`cmp eax, ebx`)
-// as retail does, where `if (CurrentName(...))` gives `test eax, eax`.
+// 5 the last character of the name is a digit that selects the variant.
+//! codegen: the scan result in `more`, which the loop condition reads again -> TRACKRECORD.md#listhighscoretracks
 void TrackRecordDlg::ListHighScoreTracks(UIControl* list, DirectoryList* directory, int series)
 {
     char found[128];
