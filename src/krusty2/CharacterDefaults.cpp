@@ -1,13 +1,14 @@
-// Individually identified Character primary virtual defaults. The original
-// translation unit and the unused argument types remain unproven.
-// Raw primary/virtual-base RTTI and slot evidence: docs/CHARACTER_DEFAULTS.md.
+// CharacterDefaults.cpp
+//
+// Character's model and pose hooks, which do nothing by default;
+// D3DIMSoultreeCharacter overrides all five.
 #include "D3DIMSoultreeCharacter.h"
 
-// Primary slots 0, 2 and 10: complete 0x00464e90, one-byte return.
+// The hooks without an argument.
 void Character::BuildModel() {}
 void Character::CaptureRestPose() {}
 void Character::DumpNodeTransforms() {}
 
-// Primary slots 3 and 9: complete 0x00464e80, return popping one argument.
+// The hooks with one argument, which they ignore.
 void Character::CaptureFramePoses(MotionPoseList*) {}
 void Character::CopyModelFrom(int) {}
