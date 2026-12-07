@@ -1,4 +1,9 @@
-// Pixtrans.cpp's pixel converters. Names are provisional; see Pixtrans.h.
+// Pixtrans.cpp
+//
+// Pixel formats for textures: converters between the 8, 555, 565, 888, 1555,
+// 4444 and 8888 formats, the halvers and downsamplers that build the mip
+// levels, the Floyd-Steinberg ditherer, colour-key replacement and the
+// average colour of a bitmap.
 
 #include <stdlib.h>
 #include <string.h>
@@ -30,12 +35,9 @@ int Halve24(void* destination, void* source, int width, int height, int destinat
     return 1;
 }
 
-// Not exact (110 of 636 bytes, 628 compiled: VC6 strength-reduces
-// the lower row to `top + sourceStride` where retail biases it to the alpha
-// byte and spills it; docs/PIXTRANS.md forms tried).
-// Halves 8888 pixels. Colour averages the 2x2 pixels whose
-// alpha is set; alpha is the block's sum / 4. (The fourth pixel adds the
-// third one's alpha, as in retail.)
+// Halves 8888 pixels. Colour averages the 2x2 pixels whose alpha is set;
+// alpha is the block's sum / 4 (the fourth pixel adds the third one's alpha).
+//! nonmatching -> PIXTRANS.md#halve8888
 int Halve8888(void* destination, void* source, int width, int height, int destinationStride,
                           int sourceStride)
 {
@@ -119,10 +121,10 @@ int Halve8888(void* destination, void* source, int width, int height, int destin
     return 1;
 }
 
-// Halves 4444 pixels, rounding each channel's 2x2 average. Bit 0
-// of `value` (always 0 from the downsamplers) selects a packed path that
-// spreads the nibbles to 0x0f0f0f0f and sums them together; as in retail, that
-// path counts pixels with `height` and never advances the source in a row.
+// Halves 4444 pixels, rounding each channel's 2x2 average. Bit 0 of `value`
+// (always 0 from the downsamplers) selects a packed path that spreads the
+// nibbles to 0x0f0f0f0f and sums them together.
+//! retail-quirk: the packed path counts height pixels and never steps along the source row -> PIXTRANS.md#halve4444
 int Halve4444(void* destination, void* source, int width, int height, int destinationStride,
                           int sourceStride, int value)
 {
@@ -169,11 +171,9 @@ int Halve4444(void* destination, void* source, int width, int height, int destin
     return 1;
 }
 
-// Not exact (280 of 456 bytes, 458 compiled: VC6 loads the source
-// row into ebp at entry where retail copies it from eax at each row head;
-// docs/PIXTRANS.md forms tried).
-// Halves 1555 pixels; colour averages the opaque pixels of
-// each 2x2 block, which stays opaque when at least two of them are.
+// Halves 1555 pixels; colour averages the opaque pixels of each 2x2 block,
+// which stays opaque when at least two of them are.
+//! nonmatching -> PIXTRANS.md#halve1555
 int Halve1555(void* destination, void* source, int width, int height, int destinationStride,
                           int sourceStride)
 {
@@ -231,27 +231,17 @@ int Halve1555(void* destination, void* source, int width, int height, int destin
     return 1;
 }
 
-// Not exact (364 of 1055 bytes, 1033 compiled). The packed (filter & 1)
-// inner loop is retail inline assembly (docs/INLINE_ASM.md): retail accumulates
-// with `mov dword ptr [ebp+0x1c], 0` / `add [ebp+0x1c], reg` in a local VC6 homed in
-// sourceStride's dead argument slot, counts with `dec dword ptr [ebp+0x24]`, and
-// the asm forces the ebp frame for the whole body. The row setup and advance
-// around it are compiled C and match. Remaining: VC6 swaps the dead slots of
-// `sum` and `count` (8 bytes; declaration order and scope do not move them), and
-// the compiled keyed and plain paths allocate registers differently (keyed:
-// `from` in edx and the key reloaded as a word; plain: 16-bit loads of a..d).
-// Moved in from src/bringup/Group0_Pixtrans.cpp; checked differentially
-// (tools/emu_cases/halve555.py).
 // Halves 555 pixels. Halve565 shares this shape; only the channel layout differs.
 // `filter` selects one of three paths:
-//   bit 0: a packed path that adds two horizontally adjacent pixels of two
-//          rows with the green channel moved above red/blue. As in retail
-//          (and in Halve4444), the inner loop counts `height` pixels, not
+//   bit 0: a packed path, in assembly, that adds two horizontally adjacent
+//          pixels of two rows with the green channel moved above red/blue.
+//          As in Halve4444, the inner loop counts `height` pixels, not
 //          `width`, and has no zero-count guard.
 //   bit 1: a keyed average that skips pixels equal to `key`; a block that
 //          is entirely `key` writes `key`.
 //   else:  a plain rounded 2x2 average.
 // Every path returns 1.
+//! nonmatching -> PIXTRANS.md#halve555
 int Halve555(void* destination, void* source, int width, int height, int destinationStride,
              int sourceStride, int filter, unsigned short key)
 {
@@ -260,7 +250,7 @@ int Halve555(void* destination, void* source, int width, int height, int destina
         unsigned short* sourceRow = (unsigned short*)source;
         unsigned short* row = (unsigned short*)destination;
         for (int y = 0; y < height; y++) {
-            int count = height; // retail counts with height here
+            int count = height; // height, not width
             unsigned short* from = sourceRow;
             unsigned short* to = row;
             unsigned int sum;
@@ -391,10 +381,8 @@ int Halve555(void* destination, void* source, int width, int height, int destina
     return 1;
 }
 
-// Not exact (367 of 1055 bytes, 1033 compiled; the same inline-assembly
-// packed loop and the same remaining differences as Halve555). Moved in from
-// src/bringup/Group0_Pixtrans.cpp; checked differentially (tools/emu_cases/halve565.py).
 // Halves 565 pixels; the same three paths as Halve555.
+//! nonmatching -> PIXTRANS.md#halve565
 int Halve565(void* destination, void* source, int width, int height, int destinationStride,
              int sourceStride, int filter, unsigned short key)
 {
@@ -403,7 +391,7 @@ int Halve565(void* destination, void* source, int width, int height, int destina
         unsigned short* sourceRow = (unsigned short*)source;
         unsigned short* row = (unsigned short*)destination;
         for (int y = 0; y < height; y++) {
-            int count = height; // retail counts with height here
+            int count = height; // height, not width
             unsigned short* from = sourceRow;
             unsigned short* to = row;
             unsigned int sum;
@@ -534,12 +522,11 @@ int Halve565(void* destination, void* source, int width, int height, int destina
     return 1;
 }
 
-// Not exact (1129 of 1133 bytes: after the keyed x loop retail
-// reloads the source stride before the width; docs/PIXTRANS.md forms tried).
-// Halves palette indices. Each 2x2 block's RGB entries are
-// averaged and mapped back through the palette's 555-to-index table. If the
-// palette holds magenta (255, 0, 255) that index is the key: key pixels are
-// left out of the average and a block with fewer than two others stays the key.
+// Halves palette indices. Each 2x2 block's RGB entries are averaged and
+// mapped back through the palette's 555-to-index table. If the palette holds
+// magenta (255, 0, 255) that index is the key: key pixels are left out of the
+// average and a block with fewer than two others stays the key.
+//! nonmatching -> PIXTRANS.md#halve8
 int Halve8(void* destination, void* source, int width, int height, int destinationStride,
                           int sourceStride, ColorMapper* palette)
 {
@@ -632,13 +619,13 @@ int Halve8(void* destination, void* source, int width, int height, int destinati
     return 0;
 }
 
-// The ditherer's two error rows (16.16 channel triples), grown on demand.
+// The ditherer's two error rows (16.16 channel triples) and their capacity
+// in pixels, grown on demand.
 int g_ditherCapacity;
-int* g_ditherRows[2];               // 0x00689a70, 0x00689a74
+int* g_ditherRows[2];
 
-// A 16.16 channel rounded to the nearest of the 32 5-bit levels. Retail
-// stores each level to its frame slot as soon as it is formed, which the
-// out-parameter reproduces (returned by value, VC6 kept it in a register).
+// A 16.16 channel rounded to the nearest of the 32 5-bit levels.
+//! codegen: an out-parameter, so each level is stored as soon as it is formed -> PIXTRANS.md#ditherconvert
 static inline void QuantizeChannel(int value, int& level)
 {
     if (value < 0)
@@ -667,11 +654,9 @@ static inline void ReadRow(int format, void* source, int* channels, int width)
         ReadRow24((RgbPixel*)source, channels, width);
 }
 
-// Not exact (276 of 1759 bytes, 1745 compiled: where ebp is pushed
-// and the order of the y loop's pointer setup differ; docs/PIXTRANS.md forms
-// tried).
-// Dithers 24-bit, 565 or 555 pixels (Floyd-Steinberg over the two
-// error rows) into the requested 24-bit, 565, 555 and palette-index outputs.
+// Dithers 24-bit, 565 or 555 pixels (Floyd-Steinberg over the two error
+// rows) into the requested 24-bit, 565, 555 and palette-index outputs.
+//! nonmatching -> PIXTRANS.md#ditherconvert
 int DitherConvert(void* source, int format, int width, int height, int sourceStride,
                   int destinationStride, void* output24, void* output565, void* output555,
                   void* output8, ColorMapper* palette)
@@ -866,8 +851,8 @@ int Downsample24(void* destination, void* source, int width, int height, int des
     return 1;
 }
 
-// Shrinks 8888 `source` by `levels` halvings (0: a plain
-// copy), like 0x004cfaf0.
+// Shrinks 8888 `source` by `levels` halvings (0: a plain copy), like
+// Downsample24.
 int Downsample8888(void* destination, void* source, int width, int height, int destinationStride,
                           int sourceStride, int levels)
 {
@@ -897,8 +882,8 @@ int Downsample8888(void* destination, void* source, int width, int height, int d
     return 1;
 }
 
-// Converts 24-bit to 8888; the 0xRRGGBB `key` becomes
-// transparent. Rows are addressed from the row index.
+// Converts 24-bit to 8888; the 0xRRGGBB `key` becomes transparent.
+//! codegen: rows addressed from the row index -> PIXTRANS.md#convert24to8888
 void Convert24To8888(void* destination, void* source, int width, int height, int destinationStride,
                            int sourceStride, unsigned int key)
 {
@@ -923,8 +908,8 @@ void Convert24To8888(void* destination, void* source, int width, int height, int
     }
 }
 
-// Converts 24-bit to 8888 (0x004cfda0, keyed) at `levels`
-// times the size, then halves it down through 0x004cdf10.
+// Converts 24-bit `source` to 8888 (keyed), then halves it `levels` times
+// through Halve8888 into `destination`.
 int Downsample24To8888(void* destination, void* source, int width, int height, int destinationStride,
                           int sourceStride, int levels, unsigned int key)
 {
@@ -961,7 +946,7 @@ int Downsample24To8888(void* destination, void* source, int width, int height, i
     return 1;
 }
 
-// Shrinks 4444 `source` by `levels` halvings through 0x004ce190.
+// Shrinks 4444 `source` by `levels` halvings through Halve4444.
 int Downsample4444(void* destination, void* source, int width, int height, int destinationStride,
                           int sourceStride, int levels)
 {
@@ -989,7 +974,7 @@ int Downsample4444(void* destination, void* source, int width, int height, int d
     return 1;
 }
 
-// Shrinks 1555 `source` by `levels` halvings through 0x004ce420.
+// Shrinks 1555 `source` by `levels` halvings through Halve1555.
 int Downsample1555(void* destination, void* source, int width, int height, int destinationStride,
                           int sourceStride, int levels)
 {
@@ -1017,8 +1002,8 @@ int Downsample1555(void* destination, void* source, int width, int height, int d
     return 1;
 }
 
-// Shrinks 565 `source` by `levels` halvings through 0x004cea10
-// (magenta 0xf81f is the key).
+// Shrinks 565 `source` by `levels` halvings through Halve565 (magenta
+// 0xf81f is the key).
 int Downsample565(void* destination, void* source, int width, int height, int destinationStride,
                           int sourceStride, int levels, int filter)
 {
@@ -1046,8 +1031,8 @@ int Downsample565(void* destination, void* source, int width, int height, int de
     return 1;
 }
 
-// Shrinks 555 `source` by `levels` halvings through 0x004ce5f0
-// (magenta 0x7c1f is the key).
+// Shrinks 555 `source` by `levels` halvings through Halve555 (magenta
+// 0x7c1f is the key).
 int Downsample555(void* destination, void* source, int width, int height, int destinationStride,
                           int sourceStride, int levels, int filter)
 {
@@ -1075,8 +1060,7 @@ int Downsample555(void* destination, void* source, int width, int height, int de
     return 1;
 }
 
-// Shrinks palette-index `source` by `levels` halvings through
-// 0x004cee30.
+// Shrinks palette-index `source` by `levels` halvings through Halve8.
 int Downsample8(void* destination, void* source, int width, int height, int destinationStride,
                           int sourceStride, int levels, ColorMapper* palette)
 {
@@ -1269,7 +1253,7 @@ int Convert565To8(void* destination, void* source, int width, int height, int de
 }
 
 // Converts 555 to palette indices: dithered when asked, through
-// the assembly 0x004d0d40 for unpadded rows of a multiple of eight pixels,
+// Convert555To8Fast for unpadded rows of a multiple of eight pixels,
 // otherwise through the 555 table.
 int Convert555To8(void* destination, void* source, int width, int height, int destinationStride,
                           int sourceStride, int dither, ColorMapper* palette)
@@ -1296,23 +1280,14 @@ int Convert555To8(void* destination, void* source, int width, int height, int de
     return 1;
 }
 
-// Exact (242 of 242 bytes). Moved in from src/bringup/Group0_Pixtrans.cpp;
-// checked differentially (tools/emu_cases/convert555_to8.py).
 // 555 pixels to palette indices through `table` (indexed by the low 15 bits of
-// each pixel), eight pixels per step. The source rows are contiguous
-// (0x004d0c40 only calls it when the source stride equals the width and the
-// width is a multiple of eight); only the destination has a stride.
-// Retail is inline assembly after a compiled prologue (docs/INLINE_ASM.md):
-// the ebp frame, the dead `mov eax, 0` / `mov ecx, 0` (imm32 forms the
-// optimizer never emits) and `push ebp` / `mov ebp, eax` borrowing ebp as the
-// group counter single it out. The C part computes `groups` into [ebp-4];
-// VC6 homes `row` in width's dead slot and `count` in destination's.
-// Kept as retail behaves: the counted loops never test for a zero count
-// (width < 8 or height 0 would run away), and the preload of the next step's
-// third and fourth pixels reads bytes 4..7 past the end of the source.
-// The earlier C versions (dword reads, 2 of 242 strict, masked 0.418;
-// four-index dword stores with count-down loops, 0.39; fully unrolled, 0.34)
-// could not reach the asm's register use.
+// each pixel), eight pixels per step, in assembly. The source rows are
+// contiguous (Convert555To8 only calls it when the source stride equals the
+// width and the width is a multiple of eight); only the destination has a
+// stride. The counted loops never test for a zero count (a width below 8 or a
+// height of 0 would run away), and the preload of the next step's third and
+// fourth pixels reads bytes 4 to 7 past the end of the source.
+//! asm -> INLINE_ASM.md#convert555to8fast-0x004d0d40
 void Convert555To8Fast(void* source, void* destination, int destinationStride, int width, int height,
                        unsigned char* table)
 {
@@ -1496,7 +1471,7 @@ int Convert8To24(void* destination, void* source, int width, int height, int des
     return 1;
 }
 
-// Converts palette indices to 565 through entries565 (+0x510).
+// Converts palette indices to 565 through entries565.
 int Convert8To565(void* destination, void* source, int width, int height, int destinationStride,
                           int sourceStride, ColorMapper* palette)
 {
@@ -1513,7 +1488,7 @@ int Convert8To565(void* destination, void* source, int width, int height, int de
     return 1;
 }
 
-// Converts palette indices to 555 through entries555 (+0x310).
+// Converts palette indices to 555 through entries555.
 int Convert8To555(void* destination, void* source, int width, int height, int destinationStride,
                           int sourceStride, ColorMapper* palette)
 {
@@ -1683,8 +1658,8 @@ int Convert555To1555(void* destination, void* source, int width, int height, int
     return 1;
 }
 
-// Converts 1555 to 555: transparent pixels become the key (opaque ones only lose
-// the alpha bit of what is already in `destination`, as in retail).
+// Converts 1555 to 555: transparent pixels become the key.
+//! retail-quirk: opaque pixels only lose the alpha bit of what is already in `destination`
 int Convert1555To555(void* destination, void* source, int width, int height, int destinationStride,
                           int sourceStride, unsigned int key)
 {
@@ -1987,12 +1962,10 @@ int ConvertPixels(void* destination, void* source, int width, int height, int de
 
 #define UNKNOWN_ARGB(a, r, g, b) (((a) << 24) | ((r) << 16) | ((g) << 8) | (b))
 
-// The average colour of a width x height bitmap of `format`
-// (rows of `width` pixels; `stride` is unused), as 0xAARRGGBB with opaque
-// alpha for formats without one; 0 for other formats. The palette and 24-bit
-// cases return the same expression each: VC6 cross-jumps the 24-bit copy
-// into the palette case's, which is retail's layout; a shared return after
-// the switch lands after the 24-bit loop instead.
+// The average colour of a width x height bitmap of `format` (rows of
+// `width` pixels; `stride` is unused), as 0xAARRGGBB with opaque alpha for
+// formats without one; 0 for other formats.
+//! codegen: a return in each case, so the 24-bit copy cross-jumps into the palette case's -> PIXTRANS.md#averagecolor
 int AverageColor(void* bits, int width, int height, int stride, int format,
                           ColorMapper* palette)
 {

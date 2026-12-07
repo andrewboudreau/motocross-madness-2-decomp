@@ -78,8 +78,9 @@ return 1. What reproduces retail:
   declared just before the row loop;
 - keys from `Pack555`/`Pack565`, now shared through `Pixtrans.h`.
 
-0x004d1780 copies nothing for opaque pixels: it only clears the alpha bit
-of what is already in `destination` (retail behaviour).
+0x004d1780 (Convert1555To555) copies nothing for opaque pixels: it only
+clears the alpha bit of what is already in `destination` (retail
+behaviour; Pixtrans.cpp tags it `//! retail-quirk`).
 
 The palette's +0x310 and +0x510 regions are 256-entry 16-bit tables.
 
@@ -92,19 +93,12 @@ Each copies rows for 0 levels, halves once through a per-format halver
 `top[sourceStride]`) for 1, and otherwise halves through a temporary of the
 first level's size (Pixtrans.cpp lines 1329/1350 in the 24-bit one).
 
-The downsamplers' plain-copy path and `0x004cfda0` address each row from
-the row index (`(RgbaPixel*)source + y * sourceStride`); VC6 then
-strength-reduces the row offsets and keeps the hoisted steps in the dead
-argument slots exactly as retail does. Walking row pointers advanced by the
-stride put the steps in other slots. The downsamplers' halvers are declared
-in `Pixtrans.h` and bound. 4444 `0x004ce190` is exact. Bit 0 of its last
-argument (always 0) selects a packed path. That path loads the four pixels as
-`unsigned int` in one multi-declarator declaration; separate declarations
-reorder the loads. Like retail, it counts pixels with `height` through an
-unsigned `!=` loop. 555 `0x004ce5f0` and 565 `0x004cea10` take a filter flag,
-then the magenta key 0x7c1f/0xf81f. They are out of scope because their packed
-path is hand-written assembly: an ebp frame, a memory accumulator, and a
-balanced add/sub of the source pointer. 1555 `0x004ce420` and palette
+The downsamplers' plain-copy paths address each row from the row index, as
+[Convert24To8888](#convert24to8888) does. The downsamplers' halvers are
+declared in `Pixtrans.h` and bound. 4444 `0x004ce190` is exact
+([Halve4444](#halve4444)). 555 `0x004ce5f0` and 565 `0x004cea10` take a
+filter flag, then the magenta key 0x7c1f/0xf81f; their packed path is inline
+assembly ([Halve555](#halve555)). 1555 `0x004ce420` and palette
 `0x004cee30` are near misses. The `DebugMalloc`/`delete` line numbers of the downsamplers
 run from 1329 (24-bit) to 1840 (palette).
 
@@ -116,43 +110,26 @@ slot as in retail) and stores alpha 0xff in both arms; `0x004d07d0` writes
 alpha with an if/else (a `?:` changes the base offset of the
 strength-reduced pixel pointer).
 
-The average colour `0x004d24d0` is exact (identical explicit returns in the
-palette and 24-bit cases, `default: return 0;`). Near misses, in the unit in retail order with
-`// Not exact` status comments (forms tried below): `0x004ce420` (the
-1555 halver, 280/458 strict: the lower pair read into frame-slot locals before
-the tests and one reused upper `pixel` give retail's x loop; the source row
-stays in ebp from entry where retail copies it from eax at each row head); `0x004cdf10`, the 8888 halver, which
-averages colour over the 2x2 pixels with alpha set (the fourth pixel adds
-the third one's alpha in retail; 182 of 203 instructions aligned with the
-block pointer derived from x, only the lower row's induction bias and spill differ);
-`0x004cee30` (the palette halver, 1129/1133 strict: written as an if/else with one
-`return 1`, ebp is pushed after the palette checks as in retail; only the
-post-loop reload of the source stride and width comes in the other order).
+The average colour `0x004d24d0` is exact ([AverageColor](#averagecolor)).
+Near misses, in the unit in retail order and tagged `//! nonmatching`:
+[Halve8888](#halve8888), [Halve1555](#halve1555), [Halve555](#halve555),
+[Halve565](#halve565), [Halve8](#halve8) and
+[DitherConvert](#ditherconvert). Their entries under
+[Functions](#functions) hold the scores, diagnoses and forms tried.
+Compiled behind 0..63 prepended typedefs, Halve8888, Halve1555, Halve8 and
+DitherConvert have the same code at every count, so their differences are
+not a declaration-count effect (docs/VC6_OPERAND_ORDER.md section 2).
 
 `0x004d0d40` `Convert555To8Fast` is inline assembly (frame pointer, dead `mov eax, 0`,
 `push ebp` inside the loop, `ebp` used as the loop counter) and is exact, 242/242, as a
 compiled `groups = width / 8` prologue and one `__asm` block
-([INLINE_ASM.md](INLINE_ASM.md)). The palette-index
+([INLINE_ASM.md](INLINE_ASM.md#convert555to8fast-0x004d0d40); Pixtrans.cpp
+tags it `//! asm`). The palette-index
 converters `0x004d0aa0`/`0x004d0b90`/`0x004d0c40` (24-bit, 565, 555) dither
 through `0x004cf2a0` when asked and otherwise map through the 555-to-index
 and 565-to-index tables `0x004de280`/`0x004de290`.
 
-The halvers `0x004ce5f0` `Halve555` (364/1055 strict) and `0x004cea10` `Halve565`
-(367/1055) are near misses with their packed (filter & 1) pixel loop as `__asm`
-(the only `push ebp; mov ebp, esp` frames among the unit's halvers; the loops
-accumulate into a zeroed local in memory, `mov [ebp+0x1c], 0; add [ebp+0x1c], ebx;
-...`, and count down `dec [ebp+0x24]`, which VC6 `/O2` does not emit for C
-locals). The compiled C around the loop matches; VC6 gives `sum` and `count`
-each other's dead argument slot, and the keyed and plain paths allocate
-registers differently (the C packed loop scored 43 and 42). The keyed and plain
-paths are compiled C (three `cdq; idiv`, folded `count` constants, key reloads,
-`unsigned short` masking); see [INLINE_ASM.md](INLINE_ASM.md) for the evidence
-and the forms tried. The ditherer `0x004cf2a0`
-(Floyd-Steinberg over two 16.16 error rows, 0x00689a6c..0x00689a74) is a
-near miss in the unit (534 of 566
-instructions aligned, 276 of 1759 strict: the abs() intrinsic, quantized
-levels stored at once and row pointers derived from y give retail's
-registers and frame; the ebp push and the y loop's setup order differ). The table getters
+The table getters
 `0x004de280`/`0x004de290` are exact in `src/krusty2/Quantize.cpp`.
 `0x004cf162` and `0x004d0000` are not function
 starts: the first is mid-instruction inside the palette halver
@@ -221,13 +198,28 @@ Texture formats are written as their decimal bit layouts (8, 555, 565, 888,
 1555, 4444, 8888); retail's 0x22b, 0x235, 0x378, 0x613, 0x115c and 0x22b8
 are exactly those numbers.
 
-## Near misses: forms tried
+## Header
+
+### Pack555 and Pack565
+
+Pack a 0xRRGGBB colour into a 555 or 565 pixel; the converters' keys come
+from them. Each is written blue term first and casts the whole sum to
+`unsigned short`, which keeps retail's per-component shifts in every
+converter that inlines it. Pixtrans.h tags them `//! codegen`.
+
+## Functions
 
 Scores are matching bytes under `vc6_o2_mt` with relocations resolved.
 
-Halve8888 (0x004cdf10, 636 bytes with its jump table; candidate 628, 110
-strict, 182 of 203 aligned, 0.925 masked): the 8888 halver. Control flow, the
-count switch and the retail alpha quirk line up. Retail derives the block
+### Halve8888
+
+`0x004cdf10`, near miss: 110 of 636 bytes strict (636 with its jump table),
+628 compiled; 182 of 203 instructions aligned, 0.925 masked. Pixtrans.cpp
+tags it `//! nonmatching`. The 8888 halver averages colour over the 2x2
+pixels with alpha set; the fourth pixel adds the third one's alpha, as in
+retail.
+
+Control flow, the count switch and the retail alpha quirk line up. Retail derives the block
 pointer from x (`sourceRow + x * 2` inside the x loop) and reads the lower
 pixels as `top[sourceStride]`: separate `top`/`bottom` pointers stepped by 2
 in the for increment kept the upper pointer on the stack and most registers
@@ -254,8 +246,21 @@ blue 102/145. A diagnostic that reads red and the next alpha through a
 pointer to the lower-left alpha byte (`lowerAlpha[-3]`, `lowerAlpha[4]`,
 which is retail's addressing) gives 207/169; nobody would write it.
 
-Halve1555 (0x004ce420, 456 bytes; candidate 458, 280 strict): the 1555 halver
-behind 0x004d0170. The arithmetic, the >= 2 test and the packing match. Retail
+### Halve4444
+
+`0x004ce190`, exact. Bit 0 of its last argument (always 0 from the
+downsamplers) selects a packed path. As in retail, that path counts pixels
+with `height` through an unsigned `!=` loop and never steps along the source
+row, so each pixel of a row reads the same 2x2 block; Pixtrans.cpp tags it
+`//! retail-quirk`. The path loads the four pixels as `unsigned int` in one
+multi-declarator declaration; separate declarations reorder the loads.
+
+### Halve1555
+
+`0x004ce420`, near miss: 280 of 456 bytes strict, 458 compiled. Pixtrans.cpp
+tags it `//! nonmatching`. The 1555 halver behind 0x004d0170.
+
+The arithmetic, the >= 2 test and the packing match. Retail
 reads the lower pair into locals before the first test and keeps them in frame
 slots (0x10 frame), and reuses one `pixel` variable for the upper pair (read
 in place, both in dx): declaring the lower pair and the reused pixel after the
@@ -284,7 +289,43 @@ indexed from y 27/114; the source row indexed from y (`source + y *
 sourceStride * 2`) 269/117, with the next row formed by `shl ecx, 2; add ebp,
 ecx` where retail has `lea eax, [eax + esi*4]`.
 
-Halve8 (0x004cee30, 1133 bytes; candidate 1133, 1129 of 1133 strict): the palette-index halver. It has none of the asm markers of Halve555/Halve565: it uses an esp frame (`sub esp, 0x48`, no `push ebp; mov ebp, esp`), and it has no accumulators in memory and no `dec dword ptr` counter. The search for the magenta
+### Halve555
+
+`0x004ce5f0`, near miss: 364 of 1055 bytes strict, 1033 compiled.
+Pixtrans.cpp tags it `//! nonmatching`. The packed (filter & 1) pixel loop
+is an `__asm` block: these are the only `push ebp; mov ebp, esp` frames among
+the unit's halvers, and the loop accumulates into a zeroed local in memory
+(`mov [ebp+0x1c], 0; add [ebp+0x1c], ebx; ...`), counts down with
+`dec [ebp+0x24]` and moves the source pointer down a row and back with a
+balanced add/sub, none of which VC6 `/O2` emits for C locals. The asm forces
+the ebp frame for the whole body. The row setup and advance around it are
+compiled C and match. The keyed and plain paths are compiled C too (three
+`cdq; idiv`, folded `count` constants, key reloads, `unsigned short`
+masking). Left: VC6 gives `sum` and `count` each other's dead argument slot
+(8 bytes; declaration order and scope do not move them), and the keyed and
+plain paths allocate registers differently (keyed: retail keeps `from` in
+edx and reloads the key as a word; plain: retail's 16-bit loads of the four
+pixels). The C packed loop scored 43. The evidence, the forms tried and the
+emulation runs are in
+[INLINE_ASM.md](INLINE_ASM.md#halve555-0x004ce5f0-and-halve565-0x004cea10).
+
+### Halve565
+
+`0x004cea10`, near miss: 367 of 1055 bytes strict, 1033 compiled.
+Pixtrans.cpp tags it `//! nonmatching`. The same inline-assembly packed loop
+as [Halve555](#halve555) with the 565 masks, and the same remaining
+differences; the C packed loop scored 42.
+
+### Halve8
+
+`0x004cee30`, near miss: 1129 of 1133 bytes strict. Pixtrans.cpp tags it
+`//! nonmatching`. The only difference: after the keyed x loop retail
+reloads the source stride before the width.
+
+The palette-index halver. It has none of the asm markers of
+Halve555/Halve565: it uses an esp frame (`sub esp, 0x48`, no
+`push ebp; mov ebp, esp`), and it has no accumulators in memory and no
+`dec dword ptr` counter. The search for the magenta
 entry, both block loops, the key test and the >= 2 rule match, and nested ifs
 reproduce retail's single `return 0` block. The keyed and plain loops are an
 if/else with one `return 1` after it: with a `return 1` after the keyed loop
@@ -303,16 +344,16 @@ stride before the width. Updating `row` before `sourceRow`, the row steps or
 pointer, counting x or y down and hoisting the loop counters, pointers or
 entry indices are the same or worse. So are (40 forms, all 1129) `width > x`,
 the x increments swapped, `1 + sourceStride` and five spellings of the source
-row step. Session 14 parentheses (all 1129): `(sourceStride * 2)` in the keyed
+row step. Parentheses (all 1129): `(sourceStride * 2)` in the keyed
 row step, `(count * 4)` in the three averages, a fully bracketed index
 expression, `from[(sourceStride + 1)]`, `(from + sourceStride)[1]` and `*(from
 + sourceStride)`. The two differing loads are the reloads of sourceStride
 (eax) and width (edx) at the keyed x loop's exit, both carried into the y
-loop's head. Session 15: a `stride` copy of sourceStride for the keyed branch
+loop's head. A `stride` copy of sourceStride for the keyed branch
 is propagated back to the argument (1129); an end-pointer x loop (`to < end`)
-loses retail's width down-counter (225). Session 26 (all strict now that
-`ColorMapper::GetColors` 0x004de270 is bound in Pixtrans.bindings.json, so
-the score is 1129 of 1133 strict, not 1121 of 1125 masked): the other
+loses retail's width down-counter (225). With
+`ColorMapper::GetColors` 0x004de270 bound in Pixtrans.bindings.json, the
+score is 1129 of 1133 strict (it was 1121 of 1125 masked); all strict: the other
 declaration orders of count/red/green/blue (1127-1129), `from += 2` in the
 for step or at the end of the body, swapping `from`/`to` or the latch
 statements, `count > 1` for `count >= 2` (1129), the four entry copies
@@ -333,8 +374,16 @@ int) for the key store, and that store without its cast; stepping the
 `source`/`destination` parameters in place of the row locals is far worse
 (84 both branches, 163 keyed only).
 
-DitherConvert (0x004cf2a0, 1759 bytes; candidate 1745, 276 strict, 534 of 566
-aligned, 0.954 masked): the Floyd-Steinberg ditherer behind the dithered
+### DitherConvert
+
+`0x004cf2a0`, near miss: 276 of 1759 bytes strict, 1745 compiled; 534 of
+566 instructions aligned, 0.954 masked. Pixtrans.cpp tags it
+`//! nonmatching`. The inline `QuantizeChannel` rounds each channel and
+hands its level back through an out-parameter, which gives retail's store of
+each level as soon as it is formed (returned by value, VC6 kept the level in a
+register); Pixtrans.cpp tags that helper `//! codegen`.
+
+The Floyd-Steinberg ditherer behind the dithered
 converters. Two 16.16 error rows (grown on demand,
 0x00689a6c/0x00689a70/0x00689a74), each pixel rounded to the nearest 5-bit
 level per channel and, with a palette, to the palette entry when it is exactly
@@ -374,7 +423,18 @@ or inside `if (height > 0)` 292 (1762 bytes, a second test). Stepped at the
 top of the body 1422-1424 strict but 516 aligned (the x loop lands on
 retail's offsets), inside the test 143, passed as `nextRow + rowBytes` 120.
 
-k-scan (s22): compiled behind 0..63 prepended typedefs, 0x004cdf10,
-0x004ce420, 0x004cee30, 0x004cf2a0 have the same code at every count, so their
-differences are not a declaration-count effect (docs/VC6_OPERAND_ORDER.md
-section 2).
+### Convert24To8888
+
+`0x004cfda0`, exact. It addresses each row from the row index
+(`(unsigned char*)source + y * sourceStride * 3`), as the downsamplers'
+plain-copy paths do (`(RgbaPixel*)source + y * sourceStride`); VC6 then
+strength-reduces the row offsets and keeps the hoisted steps in the dead
+argument slots exactly as retail does. Walking row pointers advanced by the
+stride put the steps in other slots. Pixtrans.cpp tags it `//! codegen`.
+
+### AverageColor
+
+`0x004d24d0`, exact, with `default: return 0;`. The palette and 24-bit cases
+return the same expression each: VC6 cross-jumps the 24-bit copy into the
+palette case's, which is retail's layout; a shared return after the switch
+lands after the 24-bit loop instead. Pixtrans.cpp tags it `//! codegen`.

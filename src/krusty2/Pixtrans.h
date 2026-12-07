@@ -1,3 +1,7 @@
+// Pixtrans.h
+//
+// The pixel converters of Pixtrans.cpp: format conversion, halving and
+// colour-key replacement for texture bitmaps. Strides are in pixels.
 #ifndef PIXTRANS_H
 #define PIXTRANS_H
 
@@ -5,8 +9,8 @@
 
 class ColorMapper;
 
-// A 24-bit 0xRRGGBB colour as a 555 or 565 pixel (blue first, cast as a
-// whole: VC6 then keeps retail's per-component shifts).
+// A 24-bit 0xRRGGBB colour as a 555 or 565 pixel.
+//! codegen: these two: blue first, the sum cast as a whole -> PIXTRANS.md#pack555-and-pack565
 inline unsigned short Pack555(unsigned int color)
 {
     return (unsigned short)(((color >> 3) & 0x1f) | ((color >> 6) & 0x3e0) | ((color >> 9) & 0x7c00));
@@ -18,17 +22,12 @@ inline unsigned short Pack565(unsigned int color)
 }
 
 // Texture formats are numbered by their decimal bit layout: 8 (palette
-// indices), 555, 565, 888 (24-bit RGB), 1555, 4444 and 8888 (ARGB); the
-// downsampler switch 0x004d1b90 and the converter dispatch 0x004d1d20 select
-// on these values (retail holds them as 0x22b, 0x235, 0x378, 0x613, 0x115c
-// and 0x22b8).
-//
-// Pixtrans.cpp pixel converters (all cdecl; PCVideoCard.cpp's code comes
-// before them). Strides are in pixels. Names are provisional.
+// indices), 555, 565, 888 (24-bit RGB), 1555, 4444 and 8888 (ARGB);
+// Downsample and ConvertPixels select on these values.
 
-// 0x004d1970, 0x004d1a20, 0x004d1ac0, 0x004d1b40: every `from` pixel in
-// the width x height `bits` becomes `to` (32, 24, 16 and 8-bit). Except in
-// 8-bit, pixels already equal to `to` are first nudged off it. Return 1.
+// Every `from` pixel in the width x height `bits` becomes `to` (32, 24, 16
+// and 8-bit). Except in 8-bit, pixels already equal to `to` are first nudged
+// off it. Return 1.
 int ReplaceColor32(void* bits, RgbaPixel from, RgbaPixel to, int width, int height, int stride);
 int ReplaceColor24(void* bits, RgbPixel from, RgbPixel to, int width, int height, int stride);
 int ReplaceColor16(void* bits, unsigned short from, unsigned short to, int width, int height, int stride);
@@ -57,22 +56,21 @@ int Convert555To24(void* destination, void* source, int width, int height, int d
 int DitherConvert(void* source, int format, int width, int height, int sourceStride,
                           int destinationStride, void* output24, void* output565, void* output555,
                           void* output8, ColorMapper* palette);
-// 0x004d0900, 0x004d09d0: 24-bit to 565 or 555, dithered when `dither`.
+// 24-bit to 565 or 555, dithered when `dither`.
 int Convert24To565(void* destination, void* source, int width, int height, int destinationStride,
                           int sourceStride, int dither);
 int Convert24To555(void* destination, void* source, int width, int height, int destinationStride,
                           int sourceStride, int dither);
-// 0x004d0aa0, 0x004d0b90, 0x004d0c40: 24-bit, 565 and 555 to palette
-// indices, dithered against `palette` when `dither` and `palette` are set.
+// 24-bit, 565 and 555 to palette indices, dithered against `palette` when
+// `dither` and `palette` are set.
 int Convert24To8(void* destination, void* source, int width, int height, int destinationStride,
                           int sourceStride, int dither, ColorMapper* palette);
 int Convert565To8(void* destination, void* source, int width, int height, int destinationStride,
                           int sourceStride, int dither, ColorMapper* palette);
 int Convert555To8(void* destination, void* source, int width, int height, int destinationStride,
                           int sourceStride, int dither, ColorMapper* palette);
-// 0x004d0d40 (hand-written assembly): 555 to indices through `table`,
-// eight pixels a step; 0x004d0c40 calls it for rows of a multiple of eight
-// pixels with no padding.
+// 555 to indices through `table`, eight pixels a step, in assembly;
+// Convert555To8 calls it for unpadded rows of a multiple of eight pixels.
 void Convert555To8Fast(void* source, void* destination, int destinationStride, int width, int height,
                            unsigned char* table);
 // 555 to 565.
@@ -84,8 +82,8 @@ int Convert565To555(void* destination, void* source, int width, int height, int 
 // Palette indices to 24-bit RGB.
 int Convert8To24(void* destination, void* source, int width, int height, int destinationStride,
                           int sourceStride, ColorMapper* palette);
-// 0x004d1150, 0x004d11c0: palette indices to 565 / 555 through the
-// palette's 16-bit tables (entries565 at +0x510, entries555 at +0x310).
+// Palette indices to 565 / 555 through the palette's 16-bit tables
+// (entries565, entries555).
 int Convert8To565(void* destination, void* source, int width, int height, int destinationStride,
                           int sourceStride, ColorMapper* palette);
 int Convert8To555(void* destination, void* source, int width, int height, int destinationStride,
@@ -100,8 +98,8 @@ int Convert8888To1555(void* destination, void* source, int width, int height, in
 // 24-bit to 1555; the 0xRRGGBB `key` becomes transparent 0.
 int Convert24To1555(void* destination, void* source, int width, int height, int destinationStride,
                           int sourceStride, int key);
-// 0x004d1440, 0x004d15f0: 4444 to 555 or 565; pixels with alpha below
-// `alphaThreshold` become `color` (0xRRGGBB).
+// 4444 to 555 or 565; pixels with alpha below `alphaThreshold` become
+// `color` (0xRRGGBB).
 int Convert4444To555(void* destination, void* source, int width, int height, int destinationStride,
                           int sourceStride, int alphaThreshold, unsigned int color);
 int Convert4444To565(void* destination, void* source, int width, int height, int destinationStride,
@@ -132,10 +130,9 @@ int Halve24(void* destination, void* source, int width, int height, int destinat
 int Halve8888(void* destination, void* source, int width, int height, int destinationStride,
                           int sourceStride);
 
-// Per-format halvers behind the downsamplers (not reconstructed): 4444
-// 0x004ce190 (its last argument is always 0), 1555 0x004ce420, 555
-// 0x004ce5f0 and 565 0x004cea10 (with the filter flag and the magenta key)
-// and palette indices 0x004cee30.
+// Per-format halvers behind the downsamplers: 4444 (its last argument is
+// always 0), 1555, 555 and 565 (with the filter flag and the magenta key)
+// and palette indices.
 int Halve4444(void* destination, void* source, int width, int height, int destinationStride,
                           int sourceStride, int value);
 int Halve1555(void* destination, void* source, int width, int height, int destinationStride,
@@ -147,7 +144,7 @@ int Halve565(void* destination, void* source, int width, int height, int destina
 int Halve8(void* destination, void* source, int width, int height, int destinationStride,
                           int sourceStride, ColorMapper* palette);
 
-// Per-format halving downsamplers behind 0x004d1b90 (one per format in its
+// Per-format halving downsamplers behind Downsample (one per format in its
 // switch); `levels` (the number of halvings) and `filter` are passed through.
 int Downsample24(void* destination, void* source, int width, int height, int destinationStride,
                           int sourceStride, int levels);
@@ -164,9 +161,8 @@ int Downsample555(void* destination, void* source, int width, int height, int de
 int Downsample8(void* destination, void* source, int width, int height, int destinationStride,
                           int sourceStride, int levels, ColorMapper* palette);
 
-// 0x004cf980, 0x004cf9c0, 0x004cfa10: the ditherer's row readers. Each
-// spreads `count` 24-bit, 565 or 555 pixels into 16.16 fixed-point channel
-// triples.
+// The ditherer's row readers. Each spreads `count` 24-bit, 565 or 555
+// pixels into 16.16 fixed-point channel triples.
 void ReadRow24(RgbPixel* source, int* channels, int count);
 void ReadRow565(unsigned short* source, int* channels, int count);
 void ReadRow555(unsigned short* source, int* channels, int count);
@@ -176,8 +172,8 @@ int Convert565To24(void* destination, void* source, int width, int height, int d
 // 24-bit to 8888; the 0xRRGGBB `key` becomes transparent.
 void Convert24To8888(void* destination, void* source, int width, int height, int destinationStride,
                            int sourceStride, unsigned int key);
-// 24-bit to 8888 through 0x004cfda0, then `levels` halvings
-// (0x004cdf10) like 0x004cfc40.
+// 24-bit to 8888 through Convert24To8888, then `levels` halvings through
+// Halve8888, as Downsample8888 does.
 int Downsample24To8888(void* destination, void* source, int width, int height, int destinationStride,
                           int sourceStride, int levels, unsigned int key);
 
@@ -186,11 +182,12 @@ int Downsample24To8888(void* destination, void* source, int width, int height, i
 int Downsample(void* destination, void* source, int width, int height, int destinationStride,
                           int sourceStride, int levels, int format, ColorMapper* palette, int filter);
 
-// Copies `source` into `destination`, converting the format;
-// 0x004d24d0 inspects the converted bits.
+// Copies `source` into `destination`, converting the format.
 int ConvertPixels(void* destination, void* source, int width, int height, int destinationStride,
                           int sourceStride, int format, int sourceFormat, int dither,
                           ColorMapper* palette, int alphaThreshold, unsigned int key);
+// The average colour of a bitmap as 0xAARRGGBB; PCTextureMap takes it of
+// the converted bits.
 int AverageColor(void* bits, int width, int height, int stride, int format,
                           ColorMapper* palette);
 

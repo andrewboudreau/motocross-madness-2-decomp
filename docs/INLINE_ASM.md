@@ -140,7 +140,9 @@ in the table with `bl`/`bh` and stores two index dwords.
 dead slot `[ebp+0x14]` and `count` in destination's `[ebp+0xc]`. The block keeps
 retail's behaviour: no zero-count guard, and the next step's preload reads
 bytes 4..7 past the end of the source on the last step. The C versions peaked
-at 2/242 strict.
+at 2/242 strict (dword reads, masked 0.418); four-index dword stores with
+count-down loops reached masked 0.39 and a fully unrolled loop 0.34. None
+reached the asm's register use.
 
 **Emu:** `convert555_to8 --compile -n 400` gives 0 mismatches at 0x27f and 0x7f.
 
