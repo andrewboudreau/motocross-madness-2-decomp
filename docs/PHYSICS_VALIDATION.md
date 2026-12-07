@@ -858,9 +858,9 @@ Strict exact with the units' existing sources (registration pending):
 ## KrustyBike and Tire with bindings
 
 KrustyBike.cpp is promoted: its 78 exact targets and its 6 near misses are in
-`src/krusty2/KrustyBike.cpp` in retail order, each near miss with a
-`// Not exact (...)` note (bindings `KrustyBike.bindings.json`, entries in
-`src/krusty2/targets.json`). PickTrick `0x0048d780` (now exact) and slot 89
+`src/krusty2/KrustyBike.cpp` in retail order, each near miss tagged
+`//! nonmatching` with its entry in [KRUSTYBIKE.md](KRUSTYBIKE.md) (bindings
+`KrustyBike.bindings.json`, entries in `src/krusty2/targets.json`). PickTrick `0x0048d780` (now exact) and slot 89
 `0x0048e3e0` (a near miss) moved in from their samples and
 round with the inline-asm fistp helper, so the unit needs no `/QIfist`. `src/krusty2/Tire.bindings.json` resolves every relocation of the
 Tire unit's exact targets (promoted from `samples/physics/tire/`):

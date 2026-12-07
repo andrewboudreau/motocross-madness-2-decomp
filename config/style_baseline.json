@@ -171,7 +171,7 @@
     "src/krusty2/KeyboardHook.cpp": {"addr-comment": 5, "status-comment": 2},
     "src/krusty2/Krusty3DObjects.cpp": {"addr-comment": 10, "offset-comment": 5, "status-comment": 16, "placeholder-name": 7, "reinterpret-cast": 17, "brace-same-line": 31},
     "src/krusty2/Krusty3DObjects.h": {"addr-comment": 19, "offset-comment": 15, "pragma-once": 1, "include-guard": 1},
-    "src/krusty2/KrustyBike.cpp": {"addr-comment": 71, "offset-comment": 65, "status-comment": 117, "placeholder-name": 20, "reinterpret-cast": 17},
+    "src/krusty2/KrustyBike.cpp": {"placeholder-name": 20, "reinterpret-cast": 17},
     "src/krusty2/KrustyBikeCamera.cpp": {"addr-comment": 5, "offset-comment": 16, "status-comment": 6, "reinterpret-cast": 4, "brace-same-line": 16},
     "src/krusty2/KrustyBikeCamera.h": {"addr-comment": 7, "offset-comment": 1, "status-comment": 1, "pragma-once": 1, "include-guard": 1},
     "src/krusty2/KrustyBikeCameraFollow.h": {"addr-comment": 1, "brace-same-line": 1, "pragma-once": 1, "include-guard": 1},

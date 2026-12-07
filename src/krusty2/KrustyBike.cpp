@@ -1,19 +1,12 @@
-#include "BikeRaceCore.h"
-// KrustyBike.cpp -- reconstruction of D:\aardvark\VC\krusty2\KrustyBike.cpp
-// (string 0x0056d3ac, tier 1).
+// KrustyBike.cpp
 //
-// Extent (strong inference): 0x0048d77c..0x00497cb0.  The unit's own __FILE__ xrefs
-// lie in 0x0048fe58..0x00496b19 (the loader 0x0048fc80, the destructor 0x00491540,
-// 0x00495ff0, slot 49 0x00496790); every function here is a KrustyBike method or a
-// TU-local helper contiguous with them; the .CRT$XCU 155-158 Math3D set (0x00491190)
-// sits mid-file and the two vtordisp thunks 0x00497c30/0x00497ca0 close it.
-// KrustyBikeCamera (0x00497cb0..) follows as its own unit.  Two KrustyBike methods,
-// 0x00413200 and 0x00414370, were emitted inside BikeAI.cpp's code; their near misses
-// are in BikeAI.cpp (docs/BIKEAI.md).  The functions below are in retail order;
-// the ones that do not match yet carry a `// Not exact (...)` note.  PickTrick 0x0048d780 and
-// slot 89 0x0048e3e0 round with retail's inline-asm fistp helper (FloatToIntFistp.h), so
-// the unit needs no /QIfist.  Member and helper names are provisional (tier 3); see
-// KrustyBikeTypes.h.
+// The racing motorbike: a Bike with the race around it. It runs the rider's tricks and
+// their score, turns his head toward the nearest rival, keeps the lap, gate and finish
+// records, sends the bike's state to the other players and to the replay and rebuilds a
+// remote, replayed or ghost bike from those states, and handles spawn protection, force
+// feedback and the bike's page on the debug overlay. The AI bike's physics step and its
+// racing line are in BikeAI.cpp.
+#include "BikeRaceCore.h"
 #include "TrackGameGlobal.h"
 #include <float.h>
 #include <math.h>
@@ -53,21 +46,19 @@
 #include "CameraState.h"
 #include "NetMessageType.h"
 
-// KbFloat: identity inline standing in for the original inline float getters (tier 3).
-// Passing a member straight to a float parameter makes VC6 push the raw dword; retail
-// instead loads the value on the FPU (fld / fstp [esp]), which is what a float-returning
-// accessor produces.  Used at two call sites only.
+// Passes a float on as an inline getter would.
+//! codegen: the identity loads the value on the FPU before it is pushed -> KRUSTYBIKE.md#updatewheeldriveforces
 static inline float KbFloat(float v) { return v; }
 
-// Provisional: rand() scaled to [0,1) (1/32768); kept as a float-returning inline so the
-// later scale factor is not constant-folded into it (a plain return folds; the local does not).
+// A random number in [0, 1).
+//! codegen: the local keeps the caller's scale factor out of the constant -> KRUSTYBIKE.md#helpers
 static inline float KbRandUnit() { float r = rand() * (1.0f / 32768.0f); return r; }
 
-// Provisional: square root with an exact-one shortcut (slot 14 tail; retail returns the
-// pooled 1.0f through the FPU, which a plain member store of 1.0f does not reproduce).
+// |v|, exactly 1 when its square is 1.
+//! codegen: the squares added one at a time, the 1.0f returned through the FPU -> KRUSTYBIKE.md#helpers
 static inline float KbLength(const Vec3& v)
 {
-    float lengthSq = v.x * v.x;   // accumulated term by term: a one-line sum loads in a different order
+    float lengthSq = v.x * v.x;
     lengthSq += v.y * v.y;
     lengthSq += v.z * v.z;
     if (lengthSq == 1.0f)
@@ -75,7 +66,8 @@ static inline float KbLength(const Vec3& v)
     return (float)sqrt(lengthSq);
 }
 
-// |v| through FastSqrt; the squares are summed z*z + (x*x + y*y), as in Vec3Normalize.
+// |v| through FastSqrt, exactly 1 when its square is 1.
+//! codegen: the squares summed z*z + (x*x + y*y), as Vec3Normalize does -> KRUSTYBIKE.md#interpolatenetworkstate
 static inline float KbMagnitude(const Vec3& v)
 {
     float lengthSq = v.z * v.z + (v.x * v.x + v.y * v.y);
@@ -84,10 +76,8 @@ static inline float KbMagnitude(const Vec3& v)
     return FastSqrt(lengthSq);
 }
 
-// File data, in retail .data order (0x0056cb88..0x0056d0a4).  The network and stall
-// controls just before it (0x0056cb3c..0x0056cb68) are in src/krusty2/KrustyBikeState.cpp.
-// .data 0x0056cb88: six trick records {id, name[32]}; slot 97 registers the clips by
-// these names (retail keeps the two "BackOver" entries apart).
+// The wrecker's indexed tumbles, by the rider's clip names; CreateWrecker registers them
+// in this order. The two "BackOver" entries are separate records.
 struct KrustyTrickName {
     int id;
     char name[32];
@@ -96,15 +86,14 @@ static KrustyTrickName s_KrustyTricks[6] = {
     {0, "BackOver"}, {1, "Endo"}, {2, "Kahuna"}, {3, "BackOver"}, {4, "LeftOver"}, {5, "RightOver"},
 };
 
-// The trick clip lengths in seconds; UpdateRiderPose clamps the clip time
-// (+0x1520) to them and PickTrick reads them for an AI bike's hold time.
-static float s_kbTrickLength[16] = {                       // 0x0056cc60 clip lengths (s)
+// The trick clip lengths in seconds. UpdateRiderPose clamps trickClipTime to them and
+// PickTrick sets an AI rider's hold time from them.
+static float s_kbTrickLength[16] = {
     1.6111f, 1.3f, 2.2666f, 2.3333f, 1.6667f, 1.5f, 2.3333f, 2.4f,
     1.7222f, 1.8f, 1.7647f, 2.3333f, 2.1333f, 2.1333f, 1.9375f, 1.7222f };
 
-// 0x0056cca0..0x0056d05f: PickTrick's twelve 0x50-byte rows in decreasing clip length:
-// {minimum time, all count, first-group count, second-group count, 16 trick ids}.  Both
-// tables equal retail's 0x0056cc60..0x0056d060 bytes.
+// PickTrick's rows, longest time first: for a jump longer than minTime, the tricks that
+// fit (allCount of them; the first firstCount are the first group, the rest the second).
 struct KbTrickRow {
     float minTime;
     int allCount;
@@ -127,24 +116,17 @@ static KbTrickRow s_kbAiTrickRows[12] = {
     {1.3f, 1, 1, 0, {1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}},
 };
 
-// The frame after which a trick's landing window (two frames, t + 1 and t + 2)
-// opens.  Retail's table has 16 entries, but UpdateRiderPose also indexes it with a chained
-// trick (+0x433 = 16 + trick, 16..31) and has no bound there, so retail reads the 16 words
-// that follow it in .data (tier 1 bytes, tier 2 owners): s_kbTimeTo60Armed 0x0056d0a0
-// (initially 1), a zero pad word, the KrustyBike TypeDescriptor 0x0056d0a8 (type_info
-// vftable 0x00558f4c, spare 0, ".?AVKrustyBike@@" and its NUL) and the "RiderMorph.mbf" /
-// "Interpolate" literals.  Entries 16..31 copy those words so chained tricks hold as in
-// retail: the window opens for chained tricks 0 (frames 2-3), 1, 3 and 8 (frames 1-2) and
-// never for the others.  Only the debug overlay's stopwatch rewrites s_kbTimeTo60Armed (0
-// moves chained trick 0's window to frames 1-2); the copy keeps the 1.
+// The clip frame after which a trick can be held, for the next two frames (t + 1 and
+// t + 2). A chained trick (motionIndex 16 + trick) reads entries 16..31.
+//! retail-quirk: chained tricks read past the 16 real entries; these copy what follows -> GAME_BUILD.md#chained-trick-frame-overread
 static int s_kbTrickFrame[32] = {
     14, 16, 17, 18, 11, 14, 17, 18, 15, 17, 15, 18, 15, 15, 17, 16,
-    1,                                                  // 0x0056d0a0 s_kbTimeTo60Armed
-    0,                                                  // 0x0056d0a4 pad
-    0x00558f4c, 0,                                      // 0x0056d0a8 TypeDescriptor vftable, spare
+    1,                                                  // s_kbTimeTo60Armed
+    0,                                                  // pad
+    0x00558f4c, 0,                                      // the type descriptor: vftable, spare
     0x56413f2e, 0x7375724b, 0x69427974, 0x4040656b,     // ".?AVKrustyBike@@"
     0,                                                  // NUL and pad
-    0x65646952, 0x726f4d72, 0x6d2e6870, 0x00006662,     // 0x0056d0c4 "RiderMorph.mbf"
+    0x65646952, 0x726f4d72, 0x6d2e6870, 0x00006662,     // "RiderMorph.mbf"
     0x65746e49, 0x6c6f7072, 0x00657461 };
 
 // The debug overlay's "TimeTo60" stopwatch (Tick).
@@ -152,32 +134,12 @@ static int s_kbTimeTo60Armed = 1;
 static float s_kbTimeTo60;
 static float s_kbLastTimeTo60;
 
-// 0x0048d780 (291 B, ret 0xc): the AI trick pick that BikeAI's racing line 0x00414370 calls.
-// Exact (291/291).
-//
-// Picks a trick that fits in `t` seconds.  The first row of s_kbAiTrickRows whose time is
-// below t is used; `group` 0 draws from all its tricks, 1 from the first group, 2 from the
-// second group (the first when the second is empty).  An AI bike (aiKind, +0x734) also sets
-// its trick hold time (+0x152c) from the slack left after the clip (s_kbTrickLength); it
-// fails when that slack is under 0.1 s.  Returns 1 with *out the trick id, else 0.
-//
-// Checked against the retail disassembly: the row search (`fcomp; test ah, 0x41`, so
-// t > minTime) and the `row < 0` exit, the group switch (0, 1, 2, else fail), the second-group
-// fallback, the index `rand() * (1/32768) * count - 0.5` rounded by retail's inline fistp
-// helper at 0x0048d834 (floor of the product, ties to even), the aiKind byte, the slack test
-// (`test ah, 1`: slack < 0.1 fails) and the hold-time product order.  The helper
-// (FloatToIntFistp.h; docs/INLINE_ASM_FLOATTOINT.md) also gives the function its ebp
-// frame.  Differentially tested with tools/emu_cases/krusty_trick_pick.py.
-//
-// Shape: the parenthesised `rand() * (1/32768)` and the named `hold` local keep retail's
-// product order (rand * 1/32768 first); written without them VC6 multiplies by count first
-// and folds 1/32768 * 0.8 into one constant (and the hold time then rounds differently in its
-// last bit).  Retail has one failure epilogue, placed after the row search, that the
-// row < 0, bad-group and short-slack exits all jump to.  Inferred from the bytes: the body is
-// nested in `if (row >= 0) { ... return 1; } return 0;`.  With `if (row < 0) return 0;` up
-// front and `return 1;` last, VC6 gives the bad-group and slack returns their own epilogue
-// copies (320 bytes, strict 61); a `goto fail` still copies it for the slack exit (306).
-// With the function ending in `return 0;`, all three `return 0` share it (291/291).
+// The trick an AI rider does in a jump of `t` seconds. The first row whose time is below t
+// gives the choice: `group` 0 draws from all its tricks, 1 from the first group, 2 from the
+// second (the first when the second is empty). An AI rider also gets a hold time from the
+// slack the clip leaves, and the pick fails when that slack is under 0.1 s. Returns 1 with
+// *out the trick, else 0.
+//! codegen: the random factor parenthesised, hold named, the body nested under row >= 0 -> KRUSTYBIKE.md#picktrick
 int KrustyBike::PickTrick(int* out, float t, int group)
 {
     int row = -1;
@@ -226,7 +188,7 @@ int KrustyBike::PickTrick(int* out, float t, int group)
 }
 
 
-// ---- non-virtual state reset (0x0048D8B0) ----
+// Clears the trick in progress: its points, multiplier, times and latches.
 void KrustyBike::ResetTrickState()
 {
     trickMultiplier = 1.0f;
@@ -244,9 +206,8 @@ void KrustyBike::ResetTrickState()
     field_0x15e5 = 0;
 }
 
-// owner: bracket only (0x48d910; callers 0x48e584, 0x495276, 0x4955f8 are KrustyBike methods)
-// Start trick clip idx: resets the stunt latches and switches both characters (rider and bike
-// body) to the idx-th handle of the riderTrickMotions/bikeTrickMotions tables ("BarKneel" ...).
+// Starts trick `idx`: the rider and the bike play its clips from riderTrickMotions and
+// bikeTrickMotions ("BarKneel" first) from the start.
 void KrustyBike::StartTrick(int idx)
 {
     EndMotion();
@@ -263,8 +224,8 @@ void KrustyBike::StartTrick(int idx)
     motionTime = 0;
 }
 
-// owner: bracket only (0x48d990; callers 0x48eff2, 0x48f115, 0x49562c are KrustyBike methods)
-// Variant of StartTrick that banks trickClipTime in chainedTrickTime and uses riderAltTrickMotions/bikeAltTrickMotions.
+// Chains trick `idx` into its Alt clips (riderAltTrickMotions and bikeAltTrickMotions),
+// banking the clip time so far in chainedTrickTime.
 void KrustyBike::StartAltTrick(int idx)
 {
     motionActive = 1;
@@ -276,8 +237,9 @@ void KrustyBike::StartAltTrick(int idx)
     trickChained = 1;
 }
 
-// Slot 27 (StartWreck, tier 2): run once by slot 28 when a crash set wreckPending;
-// starts the wrecker's tumble or animated wreck and switches to the bike collision.
+// Run once by the collision pass after a crash: the rider tumbles (crash reason 9, or
+// during a trick or head turn) or plays the animated wreck for the crash direction, and the
+// bike collides without him.
 void KrustyBike::StartWreck()
 {
     if (crashReason == 9 || motionActive) {
@@ -288,10 +250,10 @@ void KrustyBike::StartWreck()
     SwitchToBikeCollision();
 }
 
-// Per-frame hook.  In mode 4 (tier 3: a spectator/replay mode) it
-// re-targets the session's player record onto this bike, then runs the base update and,
-// while airborne (crashState set, prevCrashState clear), jitters the two 0x7ac/0x7b0
-// accumulators with random noise (0.15 scale for an aiKind bike, 0.667 otherwise).
+// The collision pass; a ghost has none. In the tag event the local rider who touches the
+// followed racer, or the ball when nobody has it, asks to be followed (the host takes the
+// ball at once), and a remote bike stops there. A new crash adds random repair and injury
+// damage, less for an AI rider.
 int KrustyBike::ResolveSubstepCollisions(int steps)
 {
     lastCollisionType = 0;
@@ -304,8 +266,7 @@ int KrustyBike::ResolveSubstepCollisions(int steps)
                 if (collisionObject->TestMeshBounds(followed->collisionObject))
                     SendFollowedRacer(this, 1);
             } else if (raceMode->ball) {
-                // The tag ball is a soultree physics object: its collision
-                // object is the base's +0x128.
+                // The tag ball is a soultree physics object.
                 if (collisionObject->TestMeshBounds(
                         reinterpret_cast<SoultreePhysicsBaseObject*>(raceMode->ball)->collisionObject)) {
                     if (g_TrackGame->network->isHost)
@@ -353,10 +314,12 @@ void KrustyBike::ApplyBodyContactImpulse(const Vec3* normal, Vec3* velA, const V
     race->raceSound->NotifyContactImpulse(this, *impulseOut, eventKind);
 }
 
-// owner: bracket only (0x48dcd0; referenced by pointer from the collision setup, not called)
-// Collision callback: the first object is this bike's collision object (owner at +0x60), the
-// second one the other party (type tag at +0x64).  Mirrors SoultreeCollisionCallback with the
-// KrustyBike filters (slot 51/+0x7a4 gates, type tags 0x64/0x65/0x66/0x6a/0x3e8).
+// The hit callbacks Load installs on both of the bike's collision objects: the first when
+// the bike hits something, the second when something hits it. The first records the other
+// party's kind and passes the hit to ApplyCollisionEvent, with a crash test when the bike
+// can crash and the kind is not 0x3e8. A spawn-protected or finished bike only takes kinds
+// 0x66 and 0x6a; another bike (0x64) that is spawn protected or finished, and a wrecker
+// (0x65), are ignored.
 void KrustyCollisionCallbackA(CollisionObject* self, CollisionObject* other)
 {
     KrustyBike* bike = (KrustyBike*)self->ownerObject;
@@ -374,9 +337,9 @@ void KrustyCollisionCallbackA(CollisionObject* self, CollisionObject* other)
     bike->ApplyCollisionEvent(bike->CanCrash() && kind != 0x3e8, kind, other);
 }
 
-// owner: bracket only (0x48dd80; referenced by pointer from the collision setup)
-// Second collision callback: for type tags 0x2711 / 0x69 the other object's +0x5c vector is added to
-// the bike's position and the bike's collision object is refreshed before the common handling.
+// The second ignores hits on a spawn-protected, remote or finished bike and from other
+// bikes and wreckers; a character (0x2711) or a car (0x69) first pushes the bike out by
+// its contact offset. The rest goes on to the first.
 void KrustyCollisionCallbackB(CollisionObject* self, CollisionObject* other)
 {
     KrustyBike* bike = (KrustyBike*)self->ownerObject;
@@ -426,9 +389,10 @@ int KrustyBike::ClassifyOutOfBounds(int grounded)
     return 0;
 }
 
-// Reset of the per-bike state (runs the Vehicle reset, then clears the 0x74c..0x7c0
-// block, the statusNode record and a few late fields).  The record's 0x44 vector is taken from
-// the race context (0xf8..0x100, or from the object at +0x48 when no 0x144 object exists).
+// Starts the bike's race over: after Vehicle's reset the lap, gate, finish and score
+// records, the pose latches and the AI's requests are cleared, and the race status goes
+// back to the start (the race's start probe, else the track's start node) with the first
+// gate next. The network and replay timers restart.
 void KrustyBike::SnapshotRespawnPose()
 {
     Vehicle::SnapshotRespawnPose();
@@ -498,9 +462,8 @@ int KrustyBike::ResetToPlacement(const Vec3* newPosition, const Vec3* newForward
     return result;
 }
 
-// owner: bracket only (0x48e190; callers 0x48e285 and the camera code)
-// Nearest other bike of the race (squared planar distance), skipping those with outOfRace set;
-// optionally returns the distance.
+// The nearest other bike still in the race, measured on the ground plane; *outDistance,
+// when given, gets the distance.
 KrustyBike* KrustyBike::FindNearestRival(float* outDistance)
 {
     int cursor = 0;
@@ -530,13 +493,10 @@ KrustyBike* KrustyBike::FindNearestRival(float* outDistance)
     return best;
 }
 
-// owner: bracket only (0x48e280; callers 0x48e533, 0x495288)
-// Look at the nearest rival: the bearing to it relative to the heading (savedYaw +0x50),
-// wrapped to +-pi; when it is more than 0.698 rad off-axis the head-turn pose starts
-// (+0x430/+0x432/+0x154d set, +0x433 = -1; slot 102 runs it), its target clamped at +-2.7.
-// The bearing is `(float)(atan2(...))` minus the yaw: the parenthesised operand of the cast
-// keeps the dead duplicate of the x argument around fpatan and pops it before the yaw fsub,
-// as retail does (see docs/VC6_OPERAND_ORDER.md).
+// The rider looks back at the nearest rival. When the rival's bearing from the heading
+// (savedYaw), wrapped to +-pi, is more than 0.698 rad off the axis, the head turn starts
+// (motionIndex -1, played by UpdateRiderPose), aimed at the bearing clamped to +-2.7.
+//! codegen: the bearing's cast takes a parenthesised operand -> KRUSTYBIKE.md#lookbackatnearestrival
 void KrustyBike::LookBackAtNearestRival()
 {
     nearestRival = FindNearestRival(0);
@@ -573,62 +533,8 @@ void KrustyBike::LookBackAtNearestRival()
     D3DIMSoultreeCharacter::ApplyMotionAtPhase(bikePoseHandles[RiderPose_LookBack], 0.5f);
 }
 
-// ---- slot 89: rider pose selection (0x0048e3e0, overrides Bike 0x00406ae0) ----
-// Not exact (strict 2729/2744; 2707 bytes plus the 4- and 5-entry jump tables to 0x0048ee98,
-// ret 4, and the extent matches).
-//
-// Decoded from retail (tier 2 shape; names tier 3).  Bike's version with four differences:
-//  - pad_0x5B8 set (Vehicle.cpp clears it; slot 102 tests it with crashState): fixed steer
-//    pose (poseIndex 3, poseState 4, poseBlend 1, poseLeanBlend 0) and the state-1 mapping
-//    of controlInput.x to poseParam, without touching steerPoseState;
-//  - a local (not AI, remote or ghost) rider airborne and uncrashed with both wheels more
-//    than 2.5 clear of the ground starts the head turn 0x0048e280 (control 9 while the
-//    crossover pose runs) or the knocked-off animation 0x0048d910 picked by controls 6/7
-//    and the stick sector (slot 88), and returns;
-//  - no lean pose (leanPoseMin/leanPoseMax): backingUp selects pose 16 (BackUp) instead;
-//  - the crossover smoother chases crossupScale * controlInput.x clamped to [-1, 1]
-//    (0x48e828..0x48e85f: `fld [esi+0x63c] ; fmul [esi+0x504]`, then the -1/1 clamp).
-// The rest (crossover pose, slip/steer pose, both steerPoseState machines) is Bike's.  Both
-// jump tables (0x0048ee74: cases 1..4, 0x0048ee84: cases 1..5) were checked case by case
-// against the source, as were every threshold, comparison sense and stored field.
-//
-// Rounding: retail converts the pose position with its inline-asm fistp helper at 0x0048e61f,
-// 0x0048e6f0 and 0x0048e7c5 (`fstp [t]; fld [t]; mov eax, [out]; fistp dword ptr [eax]`;
-// FloatToIntFistp.h, docs/INLINE_ASM_FLOATTOINT.md): the argument is rounded to
-// binary32, then rounded to an integer under the current x87 mode, so fistp(p - 0.5f) is
-// floor(p) apart from exact ties, and 0x80000000 for a result outside int.  The steer axis
-// smoothedValue is not bounded anywhere this file can show (AI writes (lean + 1) * 0.25, the
-// player axis is smoothed toward its target).  The helper also gives the function retail's
-// ebp frame, so the unit needs neither /QIfist nor a frame pragma.
-//
-// Shape (session 23):
-//  - KbAtLeast as `x > lo ? x : lo`: retail branches to the shared lower-bound exit
-//    (`fcomp lo; test ah,0x41; jne LO`); KbAtMost's spelling is inert;
-//  - `(t * -0.25f) + 1.0f` keeps retail's `fmul -0.25; fadd 1.0` (unparenthesised, VC6 folds it
-//    to `1.0 - t*0.25`);
-//  - the crossover state machine's case 1 stores poseParam before the state (as case 3 does);
-//  - the smoother step through KbAtMost (`fld time; fld t; fcomp st(1)`);
-//  - steer case 1 written with the state store inside each arm, as retail lays it out.
-//  - every clamp takes its expression straight (`poseParam = KbRange(EXPR, lo, hi)`): retail
-//    repeats each clamp arm, and the per-expansion parameter copy keeps VC6 from cross-jumping
-//    them, where one shared `x = EXPR; KbRange(x, ...)` let it merge every arm (173/2744);
-//  - `idx` declared once at function scope (retail gives the three integer copies one slot,
-//    [ebp-4]), and the steer lead `0.75f - smoothedValue` named before the pose stores, which
-//    is what retail does: it reloads smoothedValue before the poseIndex/poseState store;
-//  - `(lead * 3.99f) - idx` at sites 1 and 3: retail issues `fisub [idx]` straight after the
-//    fmul; unparenthesised, VC6 puts the crossoverPose test (site 1) and the poseState store
-//    (site 3) between them (2715).  The same form lifts Bike's copy (2367 -> 2381/2396).
-// What remains (one instruction): retail loads esi+0x644 and 1.0f between `fld smoothTime`
-// and `fcom FLT_MAX` in the smoother reset; VC6 issues the fcom first.  Bike has the same
-// slip; its status comment lists the reset forms tried there.  The reset is BikeA644::Reset
-// (Bike.h), the expansion Bike::ResetDynamicState (exact) and Bike's override share; the
-// member call gives the same bytes as the open-coded stores.
-// Tried without effect: swapping the smoother/initialTime declarations, `!crossoverPose`, a
-// smoother-reset helper, `idx` before `x`; the lead named before `idx = poseIndex` is worse
-// (2687).  Ruled out earlier: a `const float&` conversion helper (drops the binary32
-// store, a behaviour change at 53-bit precision); `1.0f - t * 0.25f`, `1.0f + t * -0.25f`,
-// `-(t * 0.25f) + 1.0f` (all fold); both clamp helpers flipped (same as KbAtLeast alone);
-// `smoothTime > t ? t : smoothTime`.  Emu cases kb_select_rider_pose.
+// The pose code's clamps.
+//! codegen: these three; KbAtLeast tests x > lo, which branches to the shared lower-bound exit -> KRUSTYBIKE.md#selectriderpose
 static inline float KbAtLeast(float x, float lo)
 {
     return x > lo ? x : lo;
@@ -644,6 +550,13 @@ static inline float KbRange(float x, float lo, float hi)
     return KbAtMost(KbAtLeast(x, lo), hi);
 }
 
+// Bike's choice of the rider's pose, with KrustyBike's changes. A bike in the fixed steer
+// pose takes the first turn pose, with the steering mapped straight to poseParam. A local
+// rider in the air, uncrashed, with both wheels more than 2.5 clear of the ground starts a
+// trick (control 6 or 7, by the stick's direction) or, during a crossover, looks back at
+// the nearest rival (control 9). There is no lean pose: backing up selects the BackUp pose.
+// The crossover smoother chases crossupScale times the steering, clamped to [-1, 1].
+//! nonmatching -> KRUSTYBIKE.md#selectriderpose
 void KrustyBike::SelectRiderPose(float t)
 {
     if (IsRiderPoseLocked())
@@ -840,13 +753,6 @@ void KrustyBike::SelectRiderPose(float t)
     }
 }
 
-// 0x0048eea0, KrustyBike slot 102 (overrides Bike 0x00407440): the rider/bike pose update.
-// Crashed (or +0x5b8 set): Bike's steer pose (pose 1) unless remote.  Otherwise, with +0x430
-// set, either a trick clip runs (+0x433 = 16 + trick) or the head turns towards the nearest
-// rival (+0x433 = -1, started by 0x0048e280); without it, the +0x7a4 == 2 end pose or Bike's
-// lean-pose blend with the KrustyBike extras (poses 16/17 and the four-pose blend 0x004a9050).
-// It reads the trick tables s_kbTrickLength and s_kbTrickFrame (the file data above).
-
 // Whether trick `trick` may chain from the current input direction (0..7): not when the
 // input is the trick's own direction or one of its two neighbours in the table.
 static inline int KbTrickChains(int trick, int input)
@@ -872,35 +778,20 @@ static inline int KbTrickChains(int trick, int input)
     return 0;
 }
 
+// The smaller and the larger of two values.
+//! codegen: these two, nested in the crash clamp so that t goes through memory -> KRUSTYBIKE.md#updateriderpose
 static inline float KbMinF(float a, float b) { return a < b ? a : b; }
 static inline float KbMaxF(float a, float b) { return a > b ? a : b; }
 
-// Near miss (0x0048eea0..0x0048fa08, 2920 bytes with the 8-entry switch table at 0x0048f9e8;
-// sdiff ratio 0.955, 69 differing instruction lines): calls, the 0x50 frame, every branch,
-// constant and store match.  Measured: `int remote = a || b;` (not if/assign) gives retail's
-// `cmp [g+0x3428], ebp`; the rider pose-16 test on the member poseIndex (the bike-side test
-// reloads it) stops VC6 threading the idx == 16 path past the 11..13 test; the head-turn
-// look value is computed after each join (a per-arm `headTurnAngle * 0.71f` folds 0.24 * 0.71)
-// and the turning value is a local (retail's dt-slot temporary); `(x * 0.36963f) * 0.7f`
-// keeps the two multiplies.  Left: (1) VC6 cross-jumps the head-turn arms differently: retail
-// keeps the + side hold block (the - side jumps into it after `fld head`) and the - side
-// `1558 = angle; 1550 = target` tail; the store order of the hold block moves the merge
-// (1554/154d/1558 gives retail's per-arm schedule without the merge, 1554/1558/154d merges
-// into the - copy); (2) the trick-chain switch ends each case with `jne call; jmp skip`
-// where retail has `je skip; jmp call` (an inline predicate, a blocked-predicate, per-case
-// if/return and a goto-skip switch compile identically); (3) the pending-trick else block
-// (`+0x153c = 0`) sits before the shared advance instead of after it (inverted, nested and
-// goto forms, and the advance copied into both arms, do not move it; so do per-case
-// StartAltTrick calls in the body, which VC6 cross-jumps case into case, and an `ok` local).
-// The crash clamp is Bike::UpdateRiderPose's min(max(t, 0.25), 0.75) through the two inline
-// helpers: retail spills t to the dead dt slot and loads it twice, once as max's result and
-// once for min's compare (the former `t > 0.25f ? KbMinF(t, 0.75f) : 0.25f` kept t on the x87
-// stack).  Tried for (1): one `head` shared by both sides merges the hold blocks into the
-// - copy (retail keeps the + copy), head/angle/target shared merges every arm (752 against
-// retail's 753 instructions, 52 differing).
-// Not exact (609 of 2952 bytes, 2964 against retail's 2920; calls, frame 0x50 and constants
-// match: VC6 cross-jumps the head-turn arms and the trick-chain switch tails differently and
-// places the +0x153c clear before the shared advance).
+// Plays the rider's and the bike's poses. A crashed bike, or one in the fixed steer pose,
+// plays its steer pose (from the steering, unless it is remote or a replay). During a
+// motion either a trick clip runs or the rider's head turns toward the nearest rival and
+// back. A trick holds in its hold window while its button is down (an AI rider's: while its
+// hold time lasts); let go with the stick pushed away from the trick, it chains into its
+// Alt clip. At the finish the rider plays the Victory pose. Otherwise it is Bike's
+// lean-pose blend with KrustyBike's crossover and back-up poses. The rider's model follows
+// the bike's while wreckState is 0 or 1.
+//! nonmatching -> KRUSTYBIKE.md#updateriderpose
 void KrustyBike::UpdateRiderPose(float dt)
 {
     if (crashState || *(int*)pad_0x5B8) {
@@ -972,9 +863,9 @@ void KrustyBike::UpdateRiderPose(float dt)
                 }
             }
         } else {
-            // Head turn towards the nearest rival: +0x1554 is the current head angle, +0x1550
-            // its target (bearing +0x1558 scaled into the pose range), +0x154d the turn phase,
-            // +0x154e the return to straight ahead.
+            // Head turn towards the nearest rival: headTurnAngle moves toward
+            // rivalBearingScaled, rivalBearing scaled into the pose range;
+            // headTurningToRival is the turn, headTurningBack the return to straight ahead.
             float look;
             if (headTurningBack) {
                 // Turning back to straight ahead.
@@ -1189,23 +1080,11 @@ void KrustyBike::ResetDynamicState(float extraWeight)
     contactTime = 0;
 }
 
-// A TU-local constant (it sits in KrustyBike.cpp's .rdata between 1/3600 and the
-// first vtable pointers, not in the shared `__real@4@` pool at 0x005507d4 that the remote
-// update uses for its own 0.001f).  Only the loader's three millisecond settings read it.
+// Converts the loader's three millisecond settings to seconds.
+//! codegen: the unit's own 0.001f, not the shared constant -> KRUSTYBIKE.md#load
 static const float kbSecondsPerMillisecond = 0.001f;
 
-// 0x0048fa60 (532 bytes, ret 8 = flags + the hidden most-derived flag; exact): the
-// GameObject virtual base is built only for the most-derived object (GameObject(1)), then
-// Bike(flags); SEH handler 0x0054bc9d.  The rest is member initialisation.  VC6 fills the
-// load delay of the +0x1540 kVec3Zero copy with the two stores at a fixed distance from
-// the end of the block (here hasFullState and wrecker, written after nextLapGate), which
-// is where retail has them; with those two written right after the copy, VC6 hoists
-// forceGatePass/nextLapGate instead (472/532).  The statement order is the evidence; the
-// original grouping of these stores is not otherwise known.
-// Re-measured 2026-11-14: with the pair at ten other places VC6 always hoists the two
-// statements that have 31 and 30 statements after them; removing a later statement of any
-// kind (int, byte, float or Vec3 copy) moves the pick down by one, removing one between
-// the copy and the pair does not.  Vehicle's constructor does not behave this way.
+//! codegen: hasFullState and wrecker are set after nextLapGate -> KRUSTYBIKE.md#constructor
 KrustyBike::KrustyBike(int flags) : GameObject(1), Bike(flags)
 {
     plateNumber = 0x65;
@@ -1251,26 +1130,12 @@ KrustyBike::KrustyBike(int flags) : GameObject(1), Bike(flags)
     bikeAndRiderCollision = 0;
 }
 
-// 0x0048fc80 (5366 bytes of code + 2 pad + the 4-entry jump table at 0x00491178 = 5384, ret
-// 0x7c; exact): the bike loader.  Not a vtable entry (KrustyBike's and Bike's slot 40 both
-// hold 0x00503de0); Bike's own loader 0x004079c0 (ret 0xa0) is called directly with `this`,
-// like Vehicle::LoadVehicle.  Five `new(__FILE__, line)` sites give the function its SEH
-// frame (states 0..4; handler 0x0054bd32).  Literal names: the sixteen trick motions with and
-// without the `b` prefix, their `Alt` variants, BikeAndRider.col, Bike.col, RiderMorph.mbf,
-// the eleven network setting names and the Collision memory tag.
-//
-// Shapes the match depends on:
-//  * the `setup ? setup->x : 0` call arguments are jump-threaded in groups by type: the six
-//    float fields zero their temps with immediate stores and form their own chain (ending in
-//    a `jmp +0`), the int ones share the zero register; so KbBikeSetup 0xc..0x20 are floats;
-//  * `Vec3 points[2]` lives at function scope next to `localFlag` (frame slot 0x40, frame
-//    0xbc) and is cleared with two memsets: block scope moved it to 0x14, named locals or
-//    brace-init produced immediates or temporary copies;
-//  * the dead `cmp g->eventType, 0` survives as an if/else with identical 100.0f arms
-//    (tail-merged), which also restores the register rotation of the whole tail;
-//  * a local `VehicleSmoother* axis` keeps the steer axis in one register for its three stores and
-//    0.42210004f is needed for retail's 0x3ed81d7f (0.4221f rounds to 0x3ed81d7e);
-//  * 0.001f comes from the TU-local kbSecondsPerMillisecond, not the shared pool.
+// Loads the bike and its rider through LoadBike with the garage set-up, then the trick
+// clips, the two collision objects (bike and rider, and bike alone) with their hit
+// callbacks, the network settings from the registry, an AI rider's ground probe and line
+// offset, and the rider's morph. A ghost (kind -1) stays spawn protected and faded, with
+// its collision off.
+//! retail-quirk: both arms of an event test set the same aiCrashImpactLimit -> KRUSTYBIKE.md#load
 GameObject* KrustyBike::Load(void* context, const char* engineName, const char* modelPath, const char* riderModel,
                              LightManager* lights, TextureContext* textures, Vector3 startPosition, Vector3 forward,
                              Vector3 up, Terrain* terrain, ControlInterface* control, char kind,
@@ -1603,8 +1468,7 @@ GameObject* KrustyBike::Load(void* context, const char* engineName, const char* 
         aiTricksEnabled = 0;
     }
 
-    // Retail keeps a dead `cmp g_kbGame->eventType, 0` here: two arms that store the
-    // same constant, tail-merged by VC6 (the original values were presumably tuned equal).
+    // The stunt event and the others use the same limit.
     if (g_TrackGame->mode.raceSettings.eventType == kEventStunt)
         aiCrashImpactLimit = 100.0f;
     else
@@ -1657,8 +1521,8 @@ GameObject* KrustyBike::Load(void* context, const char* engineName, const char* 
     return this;
 }
 
-// After the Bike set-up, registers the rider's animation clips (by name) with the
-// wrecker object, binds both wheels and attaches the scene node (tier 3 semantics).
+// Bike's wrecker with the rider's crash clips: four random falls, five hits and the six
+// indexed tumbles. It ignores the wheels and pushes with a box around the bike.
 void KrustyBike::CreateWrecker()
 {
     Bike::CreateWrecker();
@@ -1682,8 +1546,7 @@ void KrustyBike::CreateWrecker()
     wrecker->SetPushBox(modelNode->firstChild, Vector3(0.0f, 2.0f, 0.0f), Vector3(0.5f, 1.5f, 3.0f));
 }
 
-// Destructor body (0x00491540, reached through the vbase-adjusted scalar deleting
-// destructor 0x00497c40): releases the lap and gate time tables (__FILE__ lines 0x8bb, 0x8be).
+// Frees the lap and gate time tables.
 KrustyBike::~KrustyBike()
 {
     if (lapStartTimes)
@@ -1711,11 +1574,12 @@ int KrustyBike::QueryControlInput(int control, int modifier)
     return 0;
 }
 
-// Tier 3 -- out-of-bounds / off-track recovery.  When slot 12 reports
-// the bike outside the track box it aims scratchVector at the track centre (20 units up),
-// sets velocity to a 0.055 fraction of the offset, and gives a small random kick to
-// angularVelocity; otherwise it may enter recovery states 2 (both wheels loaded past -3.5)
-// or 1/3/4/5/9, and falls through to the base handler when nothing applies.
+// KrustyBike's crash tests ahead of Bike's. A grounded bike past the terrain's border
+// (outside supercross) is thrown back toward its middle (crash reason 12). Control 8 in
+// the air, outside a trick, with both wheels more than 3.5 clear of the ground, bails the
+// rider out (direction 2, reason 1). Landing during a trick is a crash (reason 9) whose
+// direction depends on the speed, the front wheel and the roll rate. A spawn-protected
+// bike does not crash.
 int KrustyBike::EvaluateCrash(float dt, float noseOverLimit, int impact, float impulse)
 {
     if (crashState) return crashState;
@@ -1755,28 +1619,9 @@ int KrustyBike::EvaluateCrash(float dt, float noseOverLimit, int impact, float i
     return Bike::EvaluateCrash(dt, noseOverLimit, impact, impulse);
 }
 
-// Threshold test against a per-mode table; a[] and b[][] are static-init'd locals.
-// Same bytes (151/230): level/row int locals, a flat
-// (&b[0][0])[row * 3 + level - 1] index, swapped products, an else arm. A TrackGame*
-// local for both arms drops to 22.
-// Measured: the else arm gets retail's registers (g in eax, index in edx) when the
-// true arm binds `TrackGame&` (100/229), uses `i += eventType != 3 ? 3 : 0`, or comes second
-// (`if (!aiKind)`, wrong layout); the true arm then still loads +0x60c after the cmp into
-// the eventType register, where retail loads it into the g register before the xor/cmp.
-// Index spellings (level-first sums, pointer rows, inline accessors, top-level locals)
-// all compile to the base bytes.
-// Measured: a true-arm `TrackGame*` local gives the else arm retail's registers but
-// holds the game in eax with `setne dl` (100/230). Type/level int locals in either
-// order, flat sums, `== 3 ? 0 : 1`, `!(== 3)`, `3 !=`, `else` arms and a scale local
-// give the base bytes or fewer; a `>` compare, a shared speedGain or limit local and a
-// conditional row pointer lose more (123, 59, 26, 22).
-// Session 20, base bytes (151): inline accessors for difficulty, eventType, the SX test or
-// the level (each alone or together), a row local before the speed gain, a separate level
-// local, a six-float flat table, and returning the comparison directly. Worse: a named
-// factor (93), `!= 3 ? 3 : 0` added to the flat index (95), a bool row (115).
-// Not exact (151 of 230 bytes, one byte long: register allocation only; retail keeps the
-// game in eax and the +0x60c index in edx in the else arm, and loads +0x60c before the setne in
-// the true arm).
+// Whether the speed gained over dt stays below speedGainLimit, scaled by the difficulty
+// (and, for an AI rider, by whether the event is supercross).
+//! nonmatching -> KRUSTYBIKE.md#isspeedgainbelowlimit
 int KrustyBike::IsSpeedGainBelowLimit(float dt)
 {
     float b[2][3] = { { 4.0f, 3.25f, 2.5f }, { 3.75f, 3.25f, 2.5f } };
@@ -1818,11 +1663,10 @@ int KrustyBike::ApplyPendingRespawn(float dt)
     return Bike::ApplyPendingRespawn(dt);
 }
 
-// Per-frame wheel-contact update (provisional semantics).  When the race context
-// flag (race+0x18a) is set, a lookup ramp derived from backUpPhase (0.12..0.4762,
-// scaled by 360 / 0.3562 = 1010.66815f, the float retail holds, so 360 at 0.12) feeds the
-// wheel's helper object, and in one game mode the wheel's two force accumulators are
-// halved; the wheel is then always updated.
+// The rear wheel's drive while it touches the ground. During a race the engine drives it,
+// backing up with a push that falls from 360 to 0 as the back-up phase runs from 0.12 to
+// 0.4762, and at half strength off the track in a race mode. The wheel's share of the
+// drive is updated every time.
 void KrustyBike::UpdateWheelDriveForces()
 {
     Tire* wheel = rearWheel;
@@ -1854,34 +1698,18 @@ Vec3 KrustyBike::ComputeDriveTorque(const Vec3* arm, const Vec3* force)
     return Bike::ComputeDriveTorque(arm, force);
 }
 
-// 0x004b0ac0 is PointInPlacementSquare (src/krusty2/PlacementQueries.cpp, which has no
-// header; ObjectPlacement.cpp declares it the same way).
+// PlacementQueries.cpp's; that unit has no header (ObjectPlacement.cpp declares it the
+// same way).
 int PointInPlacementSquare(const CollisionVec3* point, float x, float z, float size, float scale,
                            float* minX, float* maxX, float* minZ, float* maxZ);
 
-// Slot 11 (0x00491d10): tier 3 -- respawn placement.  Fills outPosition and outForward
-// (unit direction) according to the game mode (g->0x2d74: 0..5), then issues the same
-// collision query as the base class with per-mode ranges.  The two "copy the stored
-// vectors" paths fall off the end without setting a result; the returns below give the
-// value retail leaves in eax (a fall-off-the-end spelling loses bytes and keeps other eax).
-// Near miss (523/1296 strict, 1300 bytes): flag and lim are assigned in both arms (an
-// initialiser plus a conditional store keeps 0 in edi and spills lim), and the mode 2/3
-// copy path ends with `break` (retail returns there; it does not fall into case 0) and
-// copies position from *outPosition.  Left: the 2/3 normalise places its join after the invsqrt
-// arm (retail: after the zero arm, the invsqrt arm jumps back) and its query call is not
-// cross-jumped into the shared case 0/4 call; case 0 jumps to a call homed in case 4 in
-// retail (here case 4 jumps into case 0's).  `d != 0` first, a Vec3 ternary, `*outForward * inv`
-// and an inv local do not help (494-523).
-// Measured: a return per arm of the 2/3 normalise gives retail's arm layout (the zero
-// arm falls into the call, the invsqrt arm jumps back to it), but the call's register
-// choice then differs from case 4's tail, so it is not cross-jumped (1392 B; 271 aligned
-// instructions against 275, 341 strict against 523).
-// Every game read goes through the shared global (no `TrackGame* g` copy): retail keeps it in
-// ebx but reloads it after case 4's `*outForward = bodyForward`, a store that may alias the global
-// (aligned 275 -> 309, 526 strict, 1288 bytes).
-// Not exact (548 of 1296 bytes, same length; prologue, frame 0x20 and lim in ebp match: the
-// mode 2/3 normalise joins after its invsqrt arm and its query call is not cross-jumped into the
-// shared call, and the case 0/4 call is homed in case 0 where retail homes it in case 4).
+// Where the bike goes back on its wheels, by event. In nationals and supercross it returns
+// to its respawn point (a local rider off the track outside race mode stays where he is,
+// facing that point); in the stunt event it is placed near where it is, in the tag event
+// near the ball or the followed racer, and in baja and enduro at the last gate it passed
+// (with a respawn pending, just ahead of its respawn point). The placement query finds
+// the spot.
+//! nonmatching -> KRUSTYBIKE.md#findplacement
 int KrustyBike::FindPlacement(int respawn, Vec3* outPosition, Vec3* outForward, Vec3* outUp, int* outKeepPlacement)
 {
     int flag;
@@ -1905,9 +1733,7 @@ int KrustyBike::FindPlacement(int respawn, Vec3* outPosition, Vec3* outForward, 
             *outPosition = respawnPosition;
             *outForward = respawnHeading;
             position = *outPosition;
-            // Retail returns no value here: eax keeps the last word of that copy, the
-            // bits of outPosition->z (zero when the stored position has z == +0.0).
-            // The reconstructed callers ignore it; tools/emu_cases/kb_find_placement.py.
+            // No result here: this is the last word the copy left, outPosition->z's bits.
             return *(int*)&outPosition->z;
         } else {
             Vec3 target = respawnPosition;
@@ -1930,7 +1756,7 @@ int KrustyBike::FindPlacement(int respawn, Vec3* outPosition, Vec3* outForward, 
         TrackGameViewOwner* tagRacer = g_TrackGame->tagEvent;
         const Vec3* target = 0;
         const Vec3* heading = 0;
-        // The tag ball's position is its soultree physics base's +0x0c.
+        // The tag ball is a soultree physics object.
         if (tagRacer->ball) target = &reinterpret_cast<SoultreePhysicsBaseObject*>(tagRacer->ball)->position;
         else if (tagRacer->followedRacer == this) { *outForward = bodyForward; heading = &bodyForward; }
         else target = &tagRacer->followedRacer->position;
@@ -1953,7 +1779,7 @@ int KrustyBike::FindPlacement(int respawn, Vec3* outPosition, Vec3* outForward, 
         *outPosition = position;
         *outForward = bodyForward;
     }
-    // Retail leaves eax holding outForward (nonzero) on this path.
+    // No result here either: this is what the path leaves, outForward.
     return (int)outForward;
 }
 
@@ -2144,10 +1970,12 @@ void KrustyBike::SendFullState(KbBikeState* state, float dt, int record)
     }
 }
 
-// |v| < limit, the range a message 13 delta may carry (written out at every use in retail):
-// 30 for velocity and position, 2 pi for angular velocity and the three angles.
+// |v| < limit, the range a message 13 delta may carry: 30 for velocity and position, 2 pi
+// for angular velocity and the three angles.
 #define KB_DELTA_FITS(v, limit) (((v) < 0.0f ? -(v) : (v)) < (limit))
 
+// out = a and out = a - b, component by component.
+//! codegen: these two, through an out-pointer -> KRUSTYBIKE.md#sendstatedelta
 static inline void KbCopy(Vec3* out, const Vec3& a)
 {
     out->x = a.x;
@@ -2162,46 +1990,11 @@ static inline void KbSub(Vec3* out, const Vec3& a, const Vec3& b)
     out->z = a.z - b.z;
 }
 
-// Sends (or, with `record`, records) message 13, this bike's change since the
-// last state as byte deltas plus the pose and flags, carrying what the bytes lose over to the
-// next message. A full message 1 (0x00492670) goes instead when a delta does not fit, 1 s
-// has passed, or the full interval is due; peers otherwise get one every short interval.
-// Near miss (2312 of 2315 bytes, 631 of 641 instructions aligned; frame 0x34 exact): all
-// that differs is the record-interval branch and what it drags along. Retail keeps the full
-// message block at the end, entered by `jne deltas; jmp sendFull` from the record branch and
-// by `push 0; jmp sendFull+1` (record known zero) from the network branch, and the register
-// choice in the network branch follows. With the shared `sendFull` label VC6 places the block
-// at the end too but inverts the record test (`je sendFull; jmp deltas`) and makes the
-// network branch jump there conditionally instead of duplicating the push. Inline calls,
-// a literal 0, a boolean flag, explicit gotos to `deltas`, swapped branches, an inverted
-// test with an empty then-block and an explicit final return were tried.  Retail has three
-// physical full-send copies (two early ones with their own epilogues, the end block the
-// `je` early returns use); a physical `{ SendFullState(..); return; }` in both branches gives
-// VC6's cross-jumping retail's local shape (`jne deltas` and `push 0; jmp home+1`) but it
-// keeps the first copy (record branch, inline) as the home and drops the end block
-// (2295 B, 78 differing instructions); `goto deltas` + inline calls move the block inline
-// after the record branch and the network copy to the end (2337-2348 B).
-// Measured: with the network copy passing 0, a record copy passing a constant (`1`)
-// leaves one differing instruction (`push 1; jmp end+1` for retail's `jmp end`, 2317 B);
-// with `record` the record copy and the end block are identical and VC6 keeps the record
-// copy as home, early returns included (2295 B). Equal-value spellings (`record + 0`, casts,
-// a copied local, `record != 0 ? record : 1`), per-copy inline helpers, `if (0) goto`,
-// dead statements, an explicit end return, `if (!record)` order and `goto deltas` forms
-// leave the home there.  So retail's end block was home at the merge; the cause is open.
-// One end call taking an `int arg` that each path sets (record, or 0 on the network
-// path) is worse: 30-127 differing instructions against 11.
-// A `full` flag set from either interval test and an `if (full) SendFullState(..); else`
-// around the delta code (2339-2347 B, 109-128 strict), or tested before the deltas
-// (2358 B, 360 strict but 617 aligned), keeps VC6's layout too.
-// Shapes that mattered: `KbSub` through an out-pointer keeps `diff` a 12-byte slot (the
-// operator form is scalar-replaced and repacks the frame); one `ping` next to `message`
-// overlays the dead `d` slots; the angular-velocity and angle limits are 2 pi, not 30;
-// `scratchVector[1] += turnRate` and `KbCopy` before `state->angularVelocity.y += turnRate`
-// make VC6 load turnRate first (a plain aggregate copy before `.y +=` yields the
-// read-modify-write order instead).
-// Not exact (192 of 2315 bytes, 2312 long; frame 0x34 exact: the record-interval branch is
-// `je end ; jmp deltas` where retail has `jne deltas ; jmp end`, the network branch jumps
-// conditionally where retail pushes 0 and jumps, and the register choice follows).
+// Sends (or, with `record`, records) message 13: this bike's change since the last state
+// as byte deltas, with the pose and flags; what the bytes lose is carried over to the next
+// message. A full message 1 goes instead when a delta does not fit, a second has passed or
+// the full interval is due; peers otherwise get one message every short interval.
+//! nonmatching -> KRUSTYBIKE.md#sendstatedelta
 void KrustyBike::SendStateDelta(float dt, int record)
 {
     if (!g_TrackGame->network && (!record || !netRecorder))
@@ -2354,8 +2147,8 @@ sendFull:
     SendFullState(state, g_TrackGame->frameTime, record);
 }
 
-// The decoded network state (+0x1358..+0x1388) accumulates message 13's
-// byte deltas; the result is copied into *state.
+// Adds message 13's byte deltas to the decoded network state (the deltaBase members) and
+// copies the result into *state.
 void KrustyBike::ApplyStateDelta(const KbNetDelta* delta, KbNetState* state)
 {
     Vec3 d0(delta->velocity[0] * 0.234375f, delta->velocity[1] * 0.234375f, delta->velocity[2] * 0.234375f);
@@ -2385,86 +2178,35 @@ void KrustyBike::ApplyStateDelta(const KbNetDelta* delta, KbNetState* state)
     state->poseBytes = delta->poseBytes;
 }
 
-// Byte-coded pose values of message 1 are 0..255 (tier 3: 1/255 constant at 0x005511e4).
+// Pose values travel as bytes, 0..255.
 #define KB_BYTE_SCALE (1.0f / 255.0f)
 
-// Retail tests the byte deltas with a copying conditional negate (`mov edx, eax; jns; neg
-// edx`), not the `abs` intrinsic (`cdq; xor; sub`).
+// |x| for the pose byte deltas.
+//! codegen: a conditional negate, not the abs intrinsic -> KRUSTYBIKE.md#interpolatenetworkstate
 #define KB_ABS(x) ((x) < 0 ? -(x) : (x))
 
-// Provisional: `dist2` is a squared change in units of the rate limit; the change is
-// smoothed (rate limited) only when it is more than one frame's worth and below the warp
-// threshold (seconds), and warped otherwise.
+// Whether a change is rate limited rather than warped: dist2, the squared change in units
+// of the rate limit, is more than one frame's worth and below the warp threshold (seconds).
 static inline int KbWithinWarpBand(float dist2, float frame, float warp)
 {
     return dist2 > frame * frame && dist2 < warp * warp;
 }
 
-// The same band for a change against a squared limit; dividing inside the helper (rather
-// than passing the quotient) keeps limitSq a stored local ahead of the AllowWarping test.
+// The same band for a change against a squared limit.
+//! codegen: divides inside, so limitSq is stored before the AllowWarping test -> KRUSTYBIKE.md#interpolatenetworkstate
 static inline int KbWithinWarpBandOf(float dist2, float limitSq, float frame, float warp)
 {
     return dist2 / limitSq > frame * frame && dist2 / limitSq < warp * warp;
 }
 
-// The network update of a remote bike. Places the bike from the received
-// states (states[0] newest): either interpolating between the two states around the
-// current time (g_kbInterpolate) or extrapolating the newest one, with optional latency
-// hiding, rate limiting and warping of the velocity and position; then applies the pose,
-// lap and crash flags of the state and runs the physics bookkeeping of a step.
-// `dt` is unused; `a` is set for the live game (lap and race fields are taken over).
-//
-// Partial (8545 bytes retail, candidate 8551; 2351 strict; aligned 2203 instructions, 70
-// differing): the frame (0x58)
-// and stack slots match retail (tools/frame_layout.py). What fixed the shape so far: 4-byte
-// locals are declared at function scope in retail slot order (ratio, dist2, len, reset)
-// ahead of the 12-byte vectors (step, delta, savedPos, localFwd, localUp); an `int k`
-// state index (not a `cur` pointer) gives retail's registers through the live-game
-// interval code; the race clock is read in each replay-mode arm (VC6 hoists the common
-// load above the mode test either way; a `float clock` local costs the entry registers,
-// g/race in edx/ecx for retail's ecx/edx, 2342 -> 2349);
-// dividing by limitSq inside KbWithinWarpBandOf stores limitSq before the AllowWarping
-// test as retail does; both orientation calls written in each branch (VC6 cross-jumps the
-// second, retail's single deferred `add esp, 0x28`), with the angles passed yaw, pitch,
-// roll (+0x1c pushed first); `float ff = f * f` keeps VC6 from refactoring
-// `f*f*50 + len*f`; the named `scale` stays FPU resident across the three `delta * scale`
-// products; the pose clamps follow both modes; KB_ABS on a variable gives the copying
-// `jns; neg`; `states[0]->` is re-read after every call and store (no alias); the
-// lap/pose flags are 1/0 if-else stores; the crash-flip test reads bodyUp.y; `char m`
-// keeps the motion compare byte sized. The pose-param and lean lerps subtract the member
-// read (`c - interpSource->poseParam`): VC6 then negates the tested `d` in place and
-// recomputes `c - b` (`sub ecx, edi`) as retail does, and the function's constant
-// registers follow retail (1 in ebp from the second SetAxesPtr call, 0 in edi up to the
-// pose section, `test`/`push 0` in the tail; aligned 2052 -> 2183). With `c - b` in the
-// lerps VC6 kept the first difference in a stack slot and allocated 0 in ebp, 1 in ebx.
-// Still different: `c` is widened through its stack home (`mov [esp+0x20], bl`) where
-// retail widens bl in registers, the 12 bytes of the size gap; dropping the `c` local
-// gives retail's widening but returns the old constant allocation (aligned 2090), as do a
-// `const unsigned char&` c and reading interpTarget in the lerp too. The poseBlend lerp
-// keeps `c - b` (its member-read form recomputes but scores 2182). The poseBlend smoothing
-// goes through a local `VehicleSmoother* axis` (as Load does) with the frame time read
-// before the time constant: retail keeps the smoother in ecx across the `fst [ecx+8]`
-// store and loads the frame time first (2305 -> 2342). Before this:
-// Writing the rider placement in both orientation-save branches, extra `= 1` stores
-// before PlaceWheels, moving `movingForward = 1` or an int `nowAirborne` do not move it; a
-// probe third SetAxesPtr call removes the middle zero register and the tail then matches
-// (233). Named locals for the 1 (SetAxesPtr arguments, movingForward, the latch stores),
-// for the 0 arguments or for g_kbAllowWarping read before the dist2 sum are propagated away
-// and change nothing. The choice is function wide: a diagnostic `return` before the closing
-// prevVelocity/position/lastStepTime stores moves even the entry zero register to ebx.
-// Also: the Vec3 copy registers from the interpolated velocity on (retail takes edx for the
-// destination before the expression, the candidate ecx after it, which rotates eax/ecx/edx
-// through the position block; KbCopy, a Vec3 reference, pointer or named temporary and
-// either operand order do not move it), the velocity
-// AllowWarping load (`cmp mem` for retail's `mov eax`; a local, `!= 0` and an inline test
-// do not change it; an inline `KbShouldWarp(dist2, frame, warp)` helper unfolds the load
-// but evaluates the frame time before the test, 2419 strict but not retail's order), and retail recomputing `c - b`
-// for the pose lerps while the candidate reuses `d`. The 100.0f here is 0x5505ec;
-// 0x492670/0x492ad0 scale the message-1 pose bytes by 255.0f (0x551420), which the
-// bindings used to give the 100.0f key.
-// Not exact (2351 of 8558 bytes, 8551 against retail's 8545; frame 0x58 and slots match, 70
-// of 2203 aligned instructions differ: `c` widened through its stack home, the velocity
-// AllowWarping load folded into its compare, the delta and position copy schedules).
+// The update of a bike driven by received states (states[0] newest): a remote player's, a
+// replay's or a ghost's. It interpolates between the two states around the current time
+// (g_kbInterpolate) or extrapolates the newest one, with optional latency hiding, rate
+// limiting and warping of the velocity and position; then takes over the state's pose, lap
+// and crash flags and does a step's physics bookkeeping. dt is unused. copyRaceProgress
+// also takes the laps, gates and finish from the state (a replay or a ghost); without it a
+// bike whose states have stopped coming is spawn protected.
+//! nonmatching -> KRUSTYBIKE.md#interpolatenetworkstate
 void KrustyBike::InterpolateNetworkState(float dt, int copyRaceProgress)
 {
     Vec3 step;
@@ -2774,7 +2516,7 @@ void KrustyBike::InterpolateNetworkState(float dt, int copyRaceProgress)
             if (KB_ABS(delta) >= 0x40 && KB_ABS(delta) <= 0x7c) {
                 if (!poseLeanBlendLatched) {
                     poseLeanBlendLatched = 1;
-                    latchedPoseParam = interpSource->poseLeanBlend;   // retail stores +0x1408 but reads +0x140c
+                    latchedPoseParam = interpSource->poseLeanBlend;   // the pose param's latch, though the lean latch is read
                 }
                 poseLeanBlend = (float)latchedPoseLeanBlend * KB_BYTE_SCALE;
             } else if (poseLeanBlendLatched) {
@@ -2831,8 +2573,8 @@ void KrustyBike::InterpolateNetworkState(float dt, int copyRaceProgress)
         else if (poseBlend < 0.0f)
             poseBlend = 0.0f;
 
-        // pose, lap and crash flags (retail keeps two copies of this block, one per mode;
-        // they differ in the +0x478 flag only)
+        // pose, lap and crash flags; each mode has its own copy, and the two differ only in
+        // throttleOn
         if (!g_kbInterpolate) {
             int lean;
             int prevCrash;
@@ -3070,8 +2812,8 @@ float KrustyBike::GetSpawnProtectionDuration()
     return 3.0f;
 }
 
-// Slot 52 (CanCrash, tier 2): gates UpdateCrashState in the collision callbacks; a
-// remote (network) bike never crashes locally.
+// Whether a hit may crash the bike: not once it has crashed, and never for a remote bike,
+// whose crashes come with its states.
 int KrustyBike::CanCrash()
 {
     if (crashState || isRemote)
@@ -3147,7 +2889,7 @@ int KrustyBike::IsRiderPoseLocked()
     return hasFinished != 0 && hasFinished < 3;
 }
 
-// Control responses derived from the Options sliders (TrackGame 0xfe0..0xff8).
+// The control responses from the Options sliders (a fixed set for an AI rider).
 void KrustyBike::InitControlResponses()
 {
     if (aiKind)
@@ -3201,8 +2943,8 @@ void KrustyBike::InitControlResponses()
         }
 }
 
-// True when the two newest received states (+0x11c8/+0x11cc), both with a
-// nonzero position x and z, differ in their integer x or z (tier 3 semantics).
+// Whether a remote bike's two newest states, both with a nonzero x and z position, differ
+// in their whole-number x or z.
 int KrustyBike::ReceivedPositionChanged()
 {
     if (isRemote) {
@@ -3224,8 +2966,8 @@ void KrustyBike::RemoveFromRace()
     Bike::RemoveFromRace();
 }
 
-// worldTorque into the body frame, scaled per axis as in slot 16, then 0x4CB6E0
-// (which looks like a clamp/settle step on angularVelocity) with angularAccel.
+// The world torque in the body's axes, scaled per axis as LocalTorqueToAngularAcceleration
+// does, and added to *angularAccel without starting or reversing a spin.
 void KrustyBike::ApplyWorldTorque(const Vec3* worldTorque, Vec3* angularAccel)
 {
     Vec3 localAccel;
@@ -3272,10 +3014,10 @@ int KrustyBike::ShouldEmitMovingEffects()
     return 0;
 }
 
-// Refresh the previous/current orientation angles (0x48..0x60 from 0x2c..0x44).
-// Normally they are recomputed from the node's world axes; while neither crossoverPose nor
-// motionActive is set the old values are just copied.  Then the bike's matrix is mirrored
-// onto the 0x5c4 node when the wrecker's mode is 0 or 1, and the 0x141c timer is advanced.
+// Saves the orientation (savedForward, savedUp and their angles): the body's, or during a
+// crossover or a motion the pose node's. The rider's model follows the bike's while
+// wreckState is 0 or 1. Once a finished trick has landed, its score is awarded when
+// trickLandTimer runs out.
 void KrustyBike::SaveBodyOrientation(int lastStep)
 {
     if (!crossoverPose && !motionActive) {
@@ -3308,14 +3050,13 @@ void KrustyBike::SaveBodyOrientation(int lastStep)
     }
 }
 
-// Ends a trick. trickPoints (+0x1530) drops its part below 100, the
-// score is points x trickMultiplier (+0x1538, +0.5 when trickChained); the race
-// handler hears of it. In game mode 0 (or 4 with +0x2eb8 for the +0x568 racer's
-// bike) the score is kept in +0x788 and returned; otherwise the bonus rules
-// (+0x3444) turn it into a capped bonus, shown to the +0x50 racer's bike.
-// The redundant parentheses around the (float) fmod term are significant: VC6 keeps them
-// as an IL node, which schedules retail's `mov al, [+0x153f]` before the fsubr
-// (docs/VC6_OPERAND_ORDER.md section 3); without them the load follows it.
+// Scores a landed trick: its points, rounded down to hundreds, times the multiplier (half
+// more for a chained trick); the local rider hears it. In the stunt event, or for the
+// followed racer in the tag event's stunt mode, the score is returned and the local
+// rider's score board shows it. Otherwise the pro circuit's rules turn it into stunt
+// winnings (stuntEarnings) up to the race's limit, announced when the camera follows this
+// bike, and the trick scores nothing.
+//! codegen: the fmod term in redundant parentheses -> KRUSTYBIKE.md#awardtrickscore
 float KrustyBike::AwardTrickScore()
 {
     trickPoints -= ((float)fmod(trickPoints, 100.0));
@@ -3382,9 +3123,9 @@ float KrustyBike::AwardTrickScore()
     return 0.0f;
 }
 
-// When the joystick (input map +0x0c) is of kind 3, recreates constant-force effects
-// 1 (magnitude 10000, infinite) and 0 (scaled by FeedbackSlider, 70 s), then derives
-// forceFeedbackGain from the same FeedbackSlider value.
+// With a force-feedback joystick (device kind 3), creates the constant-force effects 1 (full
+// strength, endless) and 0 (by the feedback slider, 70 s), and sets forceFeedbackGain from
+// the slider.
 void KrustyBike::InitForceFeedback()
 {
     KbPad* pad = (KbPad*)inputMap->valueSource;
@@ -3396,9 +3137,9 @@ void KrustyBike::InitForceFeedback()
     }
 }
 
-// Force-feedback update; effect 1's magnitude is smoothedForwardAccel *
-// forceFeedbackGain * 180 clamped to [-10000, 10000] while not in state 1, and the effect is
-// started or stopped on slot 80's result; effect 0 restarts on landing.
+// Effect 1 pushes with smoothedForwardAccel * forceFeedbackGain * 180, clamped to
+// [-10000, 10000], and plays while the throttle is requested (not in crash state 1);
+// effect 0 plays again on landing.
 void KrustyBike::UpdateForceFeedback()
 {
     KbPad* pad = (KbPad*)inputMap->valueSource;
@@ -3428,7 +3169,8 @@ void KrustyBike::UpdateForceFeedback()
     }
 }
 
-// Position update from the (velocity*3 - prevVelocity) * 0.5 * dt step.
+// Outside a race, moves the bike at (velocity * 3 - prevVelocity) * 0.5 for the step and
+// clears the rear wheel's drive.
 void KrustyBike::AdvancePosition()
 {
     if (race->isRacing) {
@@ -3442,11 +3184,9 @@ void KrustyBike::AdvancePosition()
     rearWheel->driveMagnitude = 0;
 }
 
-// 0x004965e0 (slot 14, exact): outside a race, the base integration with the force's x and
-// z cleared first.  Written as `invMass * *force`:
-// VC6 forwards the two zero stores into the scaled vector and folds k * 0 into one pooled
-// 0.0f on the FPU stack (fld/fst shared by x and z), as retail does; the explicit
-// Vec3(0.0f, invMass * force->y, 0.0f) stores immediates instead.
+// Outside a race: the step's integration with the force's x and z cleared and the spin
+// damped.
+//! codegen: acceleration = invMass * *force -> KRUSTYBIKE.md#integratemotion
 void KrustyBike::IntegrateMotion(Vec3* force, const Vec3* localTorque, const Vec3* worldTorque)
 {
     if (race->isRacing) {
@@ -3464,10 +3204,11 @@ void KrustyBike::IntegrateMotion(Vec3* force, const Vec3* localTorque, const Vec
     linearSpeed = KbLength(velocity);
 }
 
-// Per-frame update.  Keeps the 0x154c "pinned" copy of the placement in sync, posts
-// on-screen messages to the local player (string ids 0x1481.. / 0x14d6 / 0x14d7 / 0x14e1; tier 3
-// semantics), advances the 0x7a4 state, and runs the Bike update unless the race context
-// takes over.
+// The bike's frame. In a ghost race the local rider is told when the run starts and after
+// the first lap; at the finish he is told his place, and a winner plays the Victory pose
+// outside the stunt event. An uncrashed AI bike takes its own physics step, and only during
+// the race; the others take Bike's. In the rider's-eye camera the bike is drawn where it
+// was last frame.
 void KrustyBike::SimulateFrame(float dt)
 {
     if (drawnAtLastPosition) {
@@ -3571,19 +3312,15 @@ void KrustyBike::SimulateFrame(float dt)
     prevLapCount = lapCount;
 }
 
-// 0x00496d10 (exact): slot 101 forwards to the body below; VC6 compiles the call as a tail
-// `jmp 0x496d20`, followed by the usual nop alignment padding.
+// Switches to the bike-only collision object: the rider has left the bike.
 void KrustyBike::SwitchToBikeCollision()
 {
     UseBikeCollision();
 }
 
-// owner: bracket only (0x496d20 sits between slot 101 and UseBikeAndRiderCollision)
-// 0x00496d20 (exact): the real body of slot 101, switching collisionObject from
-// bikeAndRiderCollision to bikeCollision.  The mode test is a nested if with the 0x2d84 test written
-// positively: VC6 then computes the GraphicsTest base (+0xc) in the second test block, calls through ecx
-// and cross-jumps the outer else into the inner slot-5 tail as retail does (the flat
-// `x18 > 1 && !x2d84` form and the nested `!x2d84` form do not).
+// Makes the bike-only collision object the bike's and takes the bike-and-rider one out of
+// the world; in a multiplayer race the bike collides only with rider collision on.
+//! codegen: the player-count test nests the rider-collision test, written positively -> KRUSTYBIKE.md#usebikecollision
 void KrustyBike::UseBikeCollision()
 {
     bikeAndRiderCollision->Disable();
@@ -3599,8 +3336,7 @@ void KrustyBike::UseBikeCollision()
     collisionObject->SnapPlacement();
 }
 
-// owner: bracket only (0x496da0, directly after UseBikeCollision)
-// 0x00496da0 (exact): back-camera swap, UseBikeCollision with the two scene objects exchanged.
+// The same for the bike-and-rider collision object, once the rider is back on.
 void KrustyBike::UseBikeAndRiderCollision()
 {
     bikeCollision->Disable();
@@ -3621,10 +3357,11 @@ void KrustyBike::SetNetRecorder(KbRecorder* recorder)
     netRecorder = recorder;
 }
 
-// 0x00496E30 (spawn protection on/off): `protect` makes this bike's collision objects ignore
-// every other bike (0x00496F90) and stops the part collision objects ignoring its main body;
-// without it, the reverse (0x00497370), and the part collision objects ignore both of its
-// scene bodies.
+// The collision side of spawn protection. With `protect` this bike and every other bike
+// ignore each other, and the track's procedural cars stop ignoring the bike's collision
+// object; without it the bikes collide again (two remote bikes keep ignoring each other)
+// and the cars ignore both of the bike's collision objects. Only a local bike changes the
+// cars.
 void KrustyBike::ApplySpawnCollisionIgnores(int protect)
 {
     int cursor = 0;
@@ -3659,9 +3396,9 @@ void KrustyBike::ApplySpawnCollisionIgnores(int protect)
     }
 }
 
-// Both bikes' collision objects ignore each other (AddIgnoredOwner = 0x00439410).
-// The wheels are Tires; the CollisionObject* casts let this body also compile where Tire is
-// only forward-declared (the extracted unit in tests/test_followed_racer_collisions.py).
+// This bike and `other` ignore each other's collision objects, wheels and wreckers. The
+// wheels are Tires; the CollisionObject casts let the body compile where Tire is only
+// forward-declared (tests/test_followed_racer_collisions.py compiles it alone).
 void KrustyBike::IgnoreCollisionsWith(KrustyBike* other)
 {
     if (bikeCollision) {
@@ -3718,7 +3455,9 @@ void KrustyBike::IgnoreCollisionsWith(KrustyBike* other)
     }
 }
 
-// Undo the mutual ignore unless one of them is the camera-followed racer.
+// Undoes IgnoreCollisionsWith for the current collision objects unless one of the two is
+// the tag event's followed racer; this bike keeps ignoring `other` while `other` is spawn
+// protected.
 void KrustyBike::RestoreCollisionsWith(KrustyBike* other)
 {
     if (g_TrackGame->tagEvent) {
@@ -3762,9 +3501,8 @@ void KrustyBike::RestoreCollisionsWith(KrustyBike* other)
     wrecker->collisionModel->RemoveIgnoredOwner(other->wrecker->collisionModel);
 }
 
-// Switch spawn protection (and the ghost modifier) on or off.  The base slot only
-// runs for the forced case; otherwise the state is latched here with duration stored as
-// spawnProtectTimer.
+// Switches spawn protection (and a ghost's fade) on or off. Only a forced change goes on
+// to Vehicle's; otherwise the state is latched here, with duration as spawnProtectTimer.
 void KrustyBike::SetSpawnProtection(int protect, float duration, int forced)
 {
     if (race->networkStartPending)
@@ -3808,10 +3546,11 @@ void KrustyBike::SetSpawnProtection(int protect, float duration, int forced)
     }
 }
 
-// 0x004977a0 (GameObject slot 10, reached through the virtual base): the per-frame update.
-// Picks the update path by the network state and game mode, re-targets the mode 4 player
-// record, ends the start-up ghosting once no rival overlaps this bike, and prints the camera
-// bike's figures (with a 0..88 "TimeTo60" stopwatch) on the debug overlay.
+// The bike's frame update, by who drives it: a replay's or a remote player's states, a
+// ghost's recording, or the physics (then recorded and, with other players, sent). In the
+// tag event the followed racer loses the ball when he crashes. Spawn protection ends once
+// no other bike overlaps this one. The local rider's figures, with a 0 to 60 mph
+// "TimeTo60" stopwatch, go on the debug overlay.
 int KrustyBike::Tick(float dt)
 {
     if (g_TrackGame->playerCount == 1 && !race->isRacing)
