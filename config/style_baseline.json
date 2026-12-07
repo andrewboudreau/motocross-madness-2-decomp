@@ -67,7 +67,6 @@
     "src/krusty2/EventManager.h": {"placeholder-name": 5},
     "src/krusty2/FileStream.cpp": {"placeholder-name": 1},
     "src/krusty2/FileStream.h": {"placeholder-name": 2},
-    "src/krusty2/FloatToIntFistp.h": {"status-comment": 5},
     "src/krusty2/FollowCam.cpp": {"placeholder-name": 4, "reinterpret-cast": 10},
     "src/krusty2/FollowCamera.h": {"placeholder-name": 1},
     "src/krusty2/GR_BitString.cpp": {"placeholder-name": 16},
