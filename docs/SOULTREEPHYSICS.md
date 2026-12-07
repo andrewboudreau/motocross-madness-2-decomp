@@ -63,9 +63,9 @@ offsets, sizes and slots: `tools/layout_report.py`.
 The long argument lists take their grouping and types from the code that
 passes and stores them (strong inference); the names are tier 3.
 
-- SoultreePhysicsCharacter's constructor takes the caller's flags and the
-  compiler's hidden most-derived flag (`ret 8`); Vehicle's constructor
-  (`0x005257a0`) passes (arg, 0).
+- SoultreePhysicsCharacter's and SoultreePhysicsObject's (`0x005037c0`)
+  constructors take the caller's flags and the compiler's hidden most-derived
+  flag (`ret 8`); Vehicle's constructor (`0x005257a0`) passes (arg, 0).
 - InitializePhysics (26 dwords): grouping and types from its stores and from
   the struct-copy shape at both loaders' calls. It returns the GameObject
   virtual base (`this ? this + vbase : 0` at `0x005011f0`).
@@ -78,11 +78,16 @@ passes and stores them (strong inference); the names are tier 3.
   probeMask take the types of the InitializePhysics parameters they go to, and
   every name follows InitializePhysics's; its radius and shapeMode are passed
   as 0.0f and 0.
-- Both loaders return the GameObject virtual base (`this ? this + vbase : 0`,
-  at `0x0050408e` in the character's). SoultreePhysicsObject's loader (28
-  dwords) has the same shape; the scene loader's call at `0x004ed3bf` passes
-  its result to GameObject::AppendChild. Both hand their model arguments
-  unchanged to the model loader (D3DIMSoultreeObject's LoadModel,
+- The character's loader returns the GameObject virtual base
+  (`this ? this + vbase : 0`, at `0x0050408e`). SoultreePhysicsObject's loader
+  (28 dwords, `ret 0x70`) returns D3DIMSoultreeObject's plain GameObject
+  (+0x228) instead: its tail (`0x00503c16`) null-checks `this`, then the
+  subobject at +0x21c, and adds 12. Its three vectors are by value like the
+  character's, and it hands its other arguments unchanged to
+  InitializePhysics (its a8..a22 as that function's a6..a20), so they take
+  that function's types and names. The scene loader's call at `0x004ed3bf`
+  passes its result to GameObject::AppendChild. Both loaders hand their model
+  arguments unchanged to the model loader (D3DIMSoultreeObject's LoadModel,
   D3DIMSoultreeCharacter's LoadCharacter), whose third is the light manager.
 - ApplyStaticContactImpulse (7 dwords): Vehicle's ApplyCollisionEvent and
   SimulateFrame pass Vec3 addresses for normal to angScale, and eventKind is

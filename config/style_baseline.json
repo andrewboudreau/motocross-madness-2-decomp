@@ -181,7 +181,6 @@
     "src/krusty2/SoultreePhysicsCallees.h": {"addr-comment": 4},
     "src/krusty2/SoultreePhysicsContact.h": {"placeholder-name": 9},
     "src/krusty2/SoultreePhysicsMethods.cpp": {"addr-comment": 6, "offset-comment": 4, "status-comment": 1},
-    "src/krusty2/SoultreePhysicsObject.h": {"addr-comment": 22, "offset-comment": 19},
     "src/krusty2/SoultreePhysicsTypes.h": {"addr-comment": 2, "offset-comment": 2, "status-comment": 1},
     "src/krusty2/SoultreePositionValue.cpp": {"addr-comment": 1},
     "src/krusty2/SoultreeQuadTreeRenderer.cpp": {"placeholder-name": 5},
