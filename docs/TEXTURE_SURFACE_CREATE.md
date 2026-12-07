@@ -1,8 +1,8 @@
 # Creating texture surfaces
 
 `PCTextureMap::CreateSurface` is in [PCTexMap.cpp](../src/krusty2/PCTexMap.cpp) (retail `PCTexMap.cpp`) after
-`CreateSystemSurface` `0x004c68e0`, in retail order, with a `// Not exact`
-status comment and its source-level render-state append helper. The
+`CreateSystemSurface` `0x004c68e0`, in retail order, tagged
+`//! nonmatching`, with its source-level render-state append helper. The
 behaviour test links a validation unit holding the two. The provider is required
 by PCTextureMap, ManagedTexture and CacheTexture vtables and by the menu screen
 capture path. The test independently verifies primary vtable `0x00555fec`,

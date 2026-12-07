@@ -1,7 +1,7 @@
 # PCTextureMap texture cloning
 
 `PCTextureMap::Clone` is in [PCTexMap.cpp](../src/krusty2/PCTexMap.cpp) (retail `PCTexMap.cpp`) after
-`CreateSurface`, in retail order, with a `// Not exact` status comment. The
+`CreateSurface`, in retail order, tagged `//! nonmatching`. The
 behaviour test links a validation unit named `PCTexMap.cpp` holding only this
 definition, and checks its body, cleanup/handler code and FuncInfo/unwind map
 against the canonical unit's.
