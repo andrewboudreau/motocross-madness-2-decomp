@@ -223,3 +223,14 @@ read before the position conversions, and file-local inline
 the definition from `definitionTable[table]` merges the other way. Every
 instruction after 0x59 then matches (aligned 100/121), but the head is
 7 bytes shorter, so strict is 10 (379 bytes). It is not kept.
+
+2026-12-07 (W7), also merged (103): `table` as `unsigned int`,
+`unsigned short`, `long`, `unsigned long` or `short`; the definition read
+between the x and y or the y and z conversions; a `VegetationDefinition&`
+definition; the radius and height divided in separate statements. The
+height divided by `definition->meanHeight` gives 77/370. A `float scale =
+g_EcoSystem->unitsPerCoordinate` local keeps the scale on the x87 stack
+(`fmul st(1)` instead of retail's three `fmul [eax + 0x5a8]`, 33/377), yet
+every instruction from the meanHeight reload on then matches (108/121
+aligned): the shape stores' register choices follow the head, not the
+stores themselves (inference). Not kept.
