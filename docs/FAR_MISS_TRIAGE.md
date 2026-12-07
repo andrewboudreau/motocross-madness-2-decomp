@@ -339,6 +339,13 @@ would plausibly write, singled out by the bytes).
    the delta code as the `else`, or tested before the deltas (2339-2358 B).
    Every form either inverts the record test or makes the record copy the
    merged home instead of the end block; the cause is still open.
+   2026-12-07, also leaving the home in the record branch: `&recordState` or
+   `&netState` for `state` in the copies, the fits test as an inline helper,
+   a label or an else, scope or return structure around the end block.
+   Probes: VC6 keeps the end block at the end (retail's `jne deltas; jmp end`
+   and `push 0; jmp end+1`) only when it has a real fall-through predecessor;
+   one the optimizer removes (a goto to the next statement, dead code or
+   stores, an else arm) does not keep it there.
 
 3. **0x004e14a0 BaseQuarryEvent::PrepareGeometry**: done, strict exact
    (1760/1760; was 166/1756). The proposed game-pointer local was the fix:

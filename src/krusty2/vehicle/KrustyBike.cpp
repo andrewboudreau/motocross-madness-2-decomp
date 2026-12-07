@@ -2169,12 +2169,6 @@ static inline void KbSub(Vec3* out, const Vec3& a, const Vec3& b)
 // A `full` flag set from either interval test and an `if (full) SendFullState(..); else`
 // around the delta code (2339-2347 B, 109-128 strict), or tested before the deltas
 // (2358 B, 360 strict but 617 aligned), keeps VC6's layout too.
-// 2026-12-07, also leaving the home in the record branch: `&recordState`/`&netState` for
-// `state` in the copies, the fits test as an inline helper, a label or an else, scope or
-// return structure around the end block. Probes: VC6 keeps the end block at the end
-// (retail's `jne deltas; jmp end` and `push 0; jmp end+1`) only when it has a real
-// fall-through predecessor; one the optimizer removes (a goto to the next statement, dead
-// code or stores, an else arm) does not keep it there.
 // Shapes that mattered: `KbSub` through an out-pointer keeps `diff` a 12-byte slot (the
 // operator form is scalar-replaced and repacks the frame); one `ping` next to `message`
 // overlays the dead `d` slots; the angular-velocity and angle limits are 2 pi, not 30;

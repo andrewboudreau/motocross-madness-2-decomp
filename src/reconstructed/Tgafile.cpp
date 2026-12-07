@@ -717,14 +717,8 @@ void FillTgaHeader16(TgaFile* file, void* bits, int width, int height) {
 // they are for 555 and pixel by pixel as 555 for 565. The 16-bit failures
 // return without closing the file, as in retail.
 // The depths are one if / else if / else sharing the final close and
-// `return 1`: retail's empty-image guards all jump to that block
-// (0x00512d9d), which VC6 copies after the other loops. The stride
-// argument becomes the row pitch in pixels (retail keeps the 32-bit pitch
-// in the stride slot).
-// Not exact (570 of 1074 bytes in place, 1073 compiled: VC6 gives the 24-bit
-// and 565 column counters ebx and reloads `file` from its slot, where retail
-// keeps `file` in ebx and the counters in memory, so the dead argument
-// slots differ; docs/TGAFILE.md).
+// `return 1`, and the stride argument becomes the row pitch in pixels.
+// Not exact (570 of 1074 bytes; register allocation only, docs/TGAFILE.md).
 int WriteTga(TgaFile* file, unsigned int stride, int greenMask, int descriptor) {
     int row;
     int column;
