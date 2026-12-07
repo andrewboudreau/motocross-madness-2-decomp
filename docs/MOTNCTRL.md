@@ -25,6 +25,35 @@ python tools/run_physics_samples.py --strict --source src/krusty2/Motnctrl.cpp \
   --vc6-root "$VC6_ROOT" --exe "$MCM2_EXE"
 ```
 
+## Class layout
+
+Character is declared in `D3DIMSoultreeCharacter.h` with D3DIMSoultreeCharacter
+([D3DIMSOULTREEMOTNCTRL.md](D3DIMSOULTREEMOTNCTRL.md#class-layout)).
+
+- RTTI, vtables and thunks: `python3 tools/find_class.py Character`.
+- Character derives virtually from GameObject and has no vtordisp: its
+  deleting destructor `0x004a68d0`, which the GameObject table calls without a
+  thunk, starts with `lea esi,[ecx-0x1a0]`. Its own data therefore ends at
+  0x1a0, where GameObject sits, and the destructor is the only GameObject
+  function it overrides.
+- The constructor `0x004a6780` takes one argument and the hidden most-derived
+  flag (D3DIMSoultreeCharacter's constructor pushes both;
+  [CHARACTER_DEFAULTS.md](CHARACTER_DEFAULTS.md#individual-identity-and-call-boundaries));
+  the argument's role is provisional.
+- Parameter counts come from each body's `ret N`; the `int` parameter types are
+  provisional. The slot names are unique in the tree: SoultreePhysicsCharacter
+  derives from SoultreePhysicsBaseObject and from D3DIMSoultreeCharacter, so a
+  name both bases declared with the same parameters would override in both,
+  and an unqualified call would be ambiguous. The members that keep offset
+  names carry a `chr_` or `d3d_` prefix for the same reason.
+- The non-virtual helpers are Character's by address (they lie among its code)
+  and by their callers, which pass the D3DIMSoultreeCharacter subobject, the
+  Character start (tier 3).
+- Member offsets are tier 1 (the constructor's stores, CopyStateFrom's copies
+  and this file's users). The names are tier 3 unless [NAMING.md](NAMING.md)
+  gives another tier; the evidence that sat in the header is in
+  [NAMING.md](NAMING.md#name-evidence-from-source-comments).
+
 ## Functions
 
 In source order. Exact unless the entry says otherwise.

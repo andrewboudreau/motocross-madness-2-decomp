@@ -1,11 +1,7 @@
-// With D3DIMSoultreeMotnctrl.bindings.json all 26 targets of this file (src/krusty2/targets.json)
-// pass `tools/run_physics_samples.py --strict`.
-// D3DIMSoultreeMotnctrl.cpp -- D3DIMSoultreeCharacter methods (motion-control loading and playback).
+// D3DIMSoultreeMotnctrl.cpp
 //
-// The retail __FILE__ string 'D:\aardvark\VC\krusty2\D3DIMSoultreeMotnctrl.cpp' is at 0x00568b70; it is
-// used by the debug allocator calls in D3DIMSoultreeCharacter's slot 11 (0x00445680), destructor core
-// (0x004459a0), slot 0 (0x00445a70) and slot 9 (0x00445ec0).  The class shape comes from
-// src/krusty2/D3DIMSoultreeCharacter.h, which is included, not redeclared.
+// The character as a D3DIM scene model: loading it from its .slt resource,
+// building its model and node table, and setting the nodes from the poses.
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
@@ -18,11 +14,11 @@
 #include "MotionPose.h"
 #include "SoultreePhysicsObject.h"
 
-extern "C" char* _strupr(char*);   // 0x00535d3d (case-maps with 0x20; locale-aware CRT strupr)
+extern "C" char* _strupr(char*);
 
-// Writes a row for 'node', then one for each following sibling (nextSibling +0x144), then
-// recurses into the first child (+0x140) of 'node' and of each sibling; returns the next free row index.
-// Retail writes the first row with the clears up front and the sibling rows with the clears last.
+// Writes a row for 'node', then one for each following sibling, then recurses
+// into the first child of 'node' and of each sibling; returns the next free row.
+//! codegen: the first row clears its flags first, the others last -> D3DIMSOULTREEMOTNCTRL.md#fillnodenames
 int FillNodeNames(int index, NodeNameEntry* table, SoultreeObject* node)
 {
     table[index].node = node;
@@ -54,19 +50,10 @@ int FillNodeNames(int index, NodeNameEntry* table, SoultreeObject* node)
     return index;
 }
 
-// Resource entry +0x10 holds the loaded object; methods and storage are
-// supplied by ResourceManager.cpp. No separate owner-registry object exists.
 #include "ResourceManager.h"
 
-// The scene-node model that Character owns at +0x1a0: retail class D3DIMSoultreeObject (RTTI, vtable 0x005513ec, QuadTreeObject +0
-// and GameObject +0xc, 0x2d8 bytes).  src/krusty2/SoultreePhysicsObject.h declares it, but its slot 7
-// (0x00444560, `ret 4`) takes the object to copy from and the header declares no argument, so this TU keeps a local
-// stand-in with the same layout and vtable shape (tier 3).
 #include "SoultreeMaterial.h"
 
-// Constructor 0x004455b0 (ret 8: one argument plus the hidden most-derived flag).  Builds the GameObject
-// virtual base with 1, runs Character's constructor (0x004a6780, which receives the argument) and clears
-// the D3DIM members plus Character's name table pointer.
 D3DIMSoultreeCharacter::D3DIMSoultreeCharacter(int flags) : GameObject(1), Character(flags)
 {
     modelNode = 0;
@@ -79,16 +66,17 @@ D3DIMSoultreeCharacter::D3DIMSoultreeCharacter(int flags) : GameObject(1), Chara
     nodeNames = 0;
 }
 
-// Helpers of slot 11 (all names tier 3).
-unsigned int ReadClock();                                // timeBeginPeriod(1), timeGetTime, timeEndPeriod(1); result unused here
+// LoadCharacter reads the clock before and after the load; the times are not used.
+unsigned int ReadClock();                                // timeGetTime at a 1 ms timer period
 
 #include "FileStream.h"
 #include "Parameterblocks.h"
 
-// slot 11 (0x00445680, ret 0x18): loads a character from the resource 'path'.  The file name part is looked up
-// in the owner registry; a cached entry with an owner is cloned through slot 8, otherwise the .slt file is read
-// and the new object becomes the entry's owner.  Returns the GameObject subobject, or 0 when the lookup fails
-// (the object has then released itself).
+// Loads a character from the resource 'path'. The file name is looked up in the
+// resource manager: a character loaded from it before is copied through
+// CopyStateFrom, otherwise the .slt file is read and this character becomes the
+// item's object. Returns the GameObject, or 0 when the lookup fails (the
+// character has then released itself).
 GameObject* D3DIMSoultreeCharacter::LoadCharacter(int context, const char* path, const LightManager* lights,
                                                        const TextureContext* textures, int useOptions, int unused)
 {
@@ -143,10 +131,8 @@ GameObject* D3DIMSoultreeCharacter::LoadCharacter(int context, const char* path,
     return this;
 }
 
-// Destructor core 0x004459a0 (retail passes the GameObject virtual base as 'this'; the deleting
-// destructor 0x00446680 is already matched in samples/physics/hierarchy).  Frees the 0x18-byte copied
-// descriptor at +0x208 (debug free, line 0xc4) and the node table at +0x188, drops the registry entry
-// owned by this object, then runs Character's destructor.
+// Frees the copied texture context and the node table and clears this character
+// from its resource item.
 D3DIMSoultreeCharacter::~D3DIMSoultreeCharacter()
 {
     if (loadTextures)
@@ -158,37 +144,39 @@ D3DIMSoultreeCharacter::~D3DIMSoultreeCharacter()
         g_ResourceManager->SetItemObject(entry, 0);
 }
 
+// The scene model (a D3DIMSoultreeObject) as this file uses it, and its materials.
 typedef SoultreeMaterial SceneItem;
 class ModelObject : public QuadTreeObject, public GameObject {
 public:
-    virtual void ModelSlot2();                   // 0x0043f950
-    virtual void ModelSlot3();                   // 0x0043fe40
-    virtual void ModelSlot4();                   // 0x004440a0
-    virtual void ModelSlot5();                   // 0x00444140
-    virtual void ModelSlot6();                   // 0x004450c0
-    virtual void CopyFrom(ModelObject* source);  // 0x00444560, ret 4: copies the node tree of 'source'
-    virtual void ModelSlot8();                   // 0x00444b60
-    // 0x0043f4b0, ret 0x14: loads the model; slot 0 passes (field_0x18, name, descriptor words, 1).
+    virtual void ModelSlot2();
+    virtual void ModelSlot3();
+    virtual void ModelSlot4();
+    virtual void ModelSlot5();
+    virtual void ModelSlot6();
+    virtual void CopyFrom(ModelObject* source);  // copies the node tree of 'source'
+    virtual void ModelSlot8();
+    // Loads the model 'name'.
     virtual void Load(void* owner, const char* name, const LightManager* lights, const TextureContext* textures, int useOptions);
     char pad_0x38[0x240 - 0x38];
-    int textureManager;                          // D3DIMSoulTree.h names: copied by CopyFrom, passed to SoultreeMaterial::Attach
-    int textureFormat;                           // copied by CopyFrom, passed to SoultreeMaterial::Attach
-    TextureContext textureOptions;               // passed by address to SoultreeMaterial::Attach
+    int textureManager;                          // these three go to each material
+    int textureFormat;
+    TextureContext textureOptions;
     char pad_0x260[0x274 - 0x260];               // the modifier lists
-    int lodCount;                                // moved from the temporary model in slot 0
+    int lodCount;
     char pad_0x278[0x280 - 0x278];
-    int autoLodDistances;                        // moved (and cleared in the source) in slot 0
+    int autoLodDistances;
     int pad_0x284;
-    int useAutoLod;                              // moved in slot 0
-    int lodTable;                                // moved (and cleared in the source) in slot 0
-    SceneItem** items;                           // array of itemCount SceneItem pointers (D3DIMSoulTree.h materialTable)
+    int useAutoLod;
+    int lodTable;
+    SceneItem** items;                           // itemCount materials
     int itemCount;
     char pad_0x298[0x2d8 - 0x298];
 };
 
-// slot 0 (0x00445a70): builds this character's node model from scratch: a model named "Base Character Frame"
-// is loaded, a second model is loaded under the character's combined name, its items are cloned onto the first
-// and its node tree is attached below it, then the node name table is rebuilt (line 0x100).
+// Builds the model: a frame named "Base Character Frame", then the
+// character model (contentDirectory plus sltFileName), whose materials are
+// copied onto the frame and whose node tree goes below it. Then builds the node
+// table and reads the .MIR and .VUT files.
 void D3DIMSoultreeCharacter::BuildModel()
 {
     char name[0x104];
@@ -242,9 +230,8 @@ void D3DIMSoultreeCharacter::BuildModel()
     LoadVut();
 }
 
-// slot 8 (0x00445e70, ret 4): copies the 0x4f-char name at +0x1a4 from the argument object, then runs
-// Character's slot 8 (0x004a98b0, direct call).  The header types the argument as int; it is a pointer to
-// another D3DIMSoultreeCharacter (tier 3).
+// Copies the other character's model file name, then Character's state. 'other'
+// is another D3DIMSoultreeCharacter.
 void D3DIMSoultreeCharacter::CopyStateFrom(int other)
 {
     D3DIMSoultreeCharacter* src = (D3DIMSoultreeCharacter*)other;
@@ -255,8 +242,9 @@ void D3DIMSoultreeCharacter::CopyStateFrom(int other)
     Character::CopyStateFrom(other);
 }
 
-// slot 9 (0x00445ec0, ret 4): clones the argument character's node model, makes it a child of this object's
-// GameObject, then rebuilds the node name table (line 0x11b) and re-registers the model's nodes.
+// Clones the other character's node model and makes it a child of this object,
+// then builds the node table, reads the .MIR and .VUT files and registers the
+// model's nodes again.
 void D3DIMSoultreeCharacter::CopyModelFrom(int other)
 {
     SoultreeObject* source = ((D3DIMSoultreeCharacter*)other)->modelNode;
@@ -273,10 +261,9 @@ void D3DIMSoultreeCharacter::CopyModelFrom(int other)
     modelNode->RegisterNode();
 }
 
-// slot 2 (0x00445fc0): captures the current pose of every node but the root into
-// poseList (+0x190; poses allocated on first use, line 0x12d), in each node's parent space.
-// The node is read through a named reference to the table member (`names`); with
-// `nodeNames[i + 1]` VC6 forms the row address as `offset + table`, retail `table + offset`.
+// Captures the current pose of every node but the root into poseList, in each
+// node's parent space.
+//! codegen: the node table through a named reference -> D3DIMSOULTREEMOTNCTRL.md#capturerestpose
 void D3DIMSoultreeCharacter::CaptureRestPose()
 {
     NodeNameEntry*& names = nodeNames;
@@ -301,8 +288,9 @@ void D3DIMSoultreeCharacter::CaptureRestPose()
     SortPoseList(&poseList);
 }
 
-// slot 3 (0x00446110, ret 4): refreshes every record of the list from the live nodes.  The records are
-// first passed (last to first) to slot 4, then each is overwritten with its node's current pose.
+// Refreshes every record of the list from the live nodes. The records are first
+// applied through ApplyPose, last to first, then each is overwritten with its
+// node's current pose.
 void D3DIMSoultreeCharacter::CaptureFramePoses(MotionPoseList* list)
 {
     for (int i = list->count - 1; i >= 0; i--)
@@ -321,7 +309,8 @@ void D3DIMSoultreeCharacter::CaptureFramePoses(MotionPoseList* list)
     }
 }
 
-// slot 4 (0x00446210, ret 8): like slot 6 but honours the per-row applyRotation / applyTranslation enables.
+// Like ApplyFullPose, but turns and moves the node only as its row's
+// applyRotation and applyTranslation allow.
 void D3DIMSoultreeCharacter::ApplyPose(const CharacterPose* pose, const int* rowMask)
 {
     if (rowMask && rowMask[pose->nodeIndex] == 0)
@@ -340,9 +329,9 @@ void D3DIMSoultreeCharacter::ApplyPose(const CharacterPose* pose, const int* row
     }
 }
 
-// slot 5 (0x00446300, ret 8): mirrored variant of slot 4.  The target node comes from the mirror map
-// (+0x18c, indexed by the record's node index) and the x components of both axes and the position are
-// negated.  The per-row enables are still read from the unmapped row.
+// The mirrored ApplyPose: the node comes from the mirror map, and the x
+// components of both axes and of the position are negated. The row's
+// applyRotation and applyTranslation are still read from the unmapped row.
 void D3DIMSoultreeCharacter::ApplyMirroredPose(const CharacterPose* pose, const int* rowMask)
 {
     if (rowMask && rowMask[pose->nodeIndex] == 0)
@@ -381,8 +370,8 @@ void D3DIMSoultreeCharacter::ApplyMirroredPose(const CharacterPose* pose, const 
     }
 }
 
-// slot 6 (0x00446480, ret 8): applies a pose record to its node.  'rowMask' is an optional per-row
-// enable mask indexed by the record's node index.
+// Applies a pose record to its node. 'rowMask' is an optional per-row enable
+// mask indexed by the record's node index.
 void D3DIMSoultreeCharacter::ApplyFullPose(const CharacterPose* pose, const int* rowMask)
 {
     if (rowMask && rowMask[pose->nodeIndex] == 0)
@@ -397,8 +386,8 @@ void D3DIMSoultreeCharacter::ApplyFullPose(const CharacterPose* pose, const int*
     }
 }
 
-// slot 10 (0x00446520): formats a "Position/Orientation Data" line per node into a local buffer
-// (format string at 0x00568bbc).  The buffer is not read afterwards in retail (debug output stripped).
+// Formats a "Position/Orientation Data" line per node into a local buffer.
+//! retail-quirk: the text is never output -> D3DIMSOULTREEMOTNCTRL.md#dumpnodetransforms
 void D3DIMSoultreeCharacter::DumpNodeTransforms()
 {
     for (int i = 0; i < nodeCount; i++) {
@@ -415,14 +404,14 @@ void D3DIMSoultreeCharacter::DumpNodeTransforms()
     }
 }
 
-// GameObject slot 5 override (0x00446620, thunk 0x004466d0): forwards to GameObject's slot 5.
+//! retail-quirk: an override that only passes on to GameObject -> D3DIMSOULTREEMOTNCTRL.md#enable
 void D3DIMSoultreeCharacter::Enable()
 {
     GameObject::Enable();
 }
 
-// GameObject slot 4 override (0x00446640, reached through vtordisp thunk 0x004466c0): runs GameObject's
-// slot 4, then clears the four dwords at +0x1f4..+0x200 (ctor 0x004455b0 also zeroes them).
+// Runs GameObject's Disable, then clears the four words the constructor also
+// clears.
 void D3DIMSoultreeCharacter::Disable()
 {
     GameObject::Disable();
