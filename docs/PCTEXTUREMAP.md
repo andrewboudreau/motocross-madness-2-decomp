@@ -291,3 +291,14 @@ and `line` are unused. The cases are written in retail's body order,
 which is also the reverse order of the strings at
 `0x00570b70..0x005714f3`. The output was presumably compiled out;
 PCTexMap.cpp tags it `//! retail-quirk`.
+
+Each case is written as the name its string spells, and all 110 values
+agree with the Windows 10 SDK's ddraw.h. VC98's DirectX 5 DDRAW.H has
+107 of them, with the same values; it lacks DDERR_OVERLAPPINGRECTS,
+DDERR_INVALIDSTREAM and DDERR_EXPIRED, which `src/sdk/SdkCompat.h` marks
+DirectX 6 (inference: the DirectX 7 documentation does not list them
+among the codes new in DirectX 7.0). The switch has every name of VC98's
+header and none of the nine others the Windows 10 header defines. The
+unit does not include DDRAW.H: the names come from SdkCompat.h's ddraw.h
+group, and DDERR_NOTFOUND, DDERR_OUTOFVIDEOMEMORY and
+DDERR_WASSTILLDRAWING from `D3DConstants.h`.
