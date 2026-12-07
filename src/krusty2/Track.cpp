@@ -1,3 +1,9 @@
+// Track.cpp
+//
+// The race track (Track.h): it loads the track file's nodes, segments,
+// links and probes, places positions on the track, finds paths and
+// distances along it and measures to the edges of its strip. It also holds
+// the text tokenizer and the race time formats.
 #include <float.h>
 #include <math.h>
 #include <stdio.h>
@@ -11,8 +17,8 @@
 #include "TextureMap.h"
 #include "FastMath.h"
 
-// Vector helpers for 0x00518230. They are file-local: declared in Track.h
-// they shift operand order in other TUs that include it (docs/TRACK.md).
+// Vector helpers for DistanceToStripEdge.
+//! codegen: these four file-local; in Track.h they move other units' operand order -> TRACK.md#distancetostripedge
 static inline Vec3 MakeVec3(float x, float y, float z)
 {
     Vec3 v;
@@ -77,25 +83,8 @@ int Track::FreeNodeArray(FileStream* stream, TrackNode** nodes, int count)
     return 1;
 }
 
-// 0x00515ed0: the track loader. A chunk stream: one id byte, then the
-// chunk's data, until the stream ends (the inline end test 0x00430ff0):
-// 1 node count (allocates the node table), 2/3 x/z offset, 4 scale, 5 node
-// index (allocates the node), 6 node flags (bit 0 set), 7 node length,
-// 8 new segment, 9/10/11 the last segment's centre / left / right point
-// (scaled and offset; 9 also sets the previous segment's horizontal length),
-// 12 skipped, 13 link count (allocates the links), 14 one link (slot and
-// node index, range-checked against the count inclusively as retail does),
-// 15/16 the start / finish probe. Afterwards the link indices become node
-// pointers, the start node is kept, the probes are placed on the track and
-// the lap length is measured from just after the start round to it.
-// Retail repeats the cleanup at every failure (VC6 cross-jumps the copies
-// into three blocks by the register holding the count), reuses `index` and
-// `slot` as the link pass's counters (both stay in their frame slots) and
-// scales the probe extents through a vector pointer (one base register).
-// A shared `goto fail`, block-scoped counters or per-field scaling move the
-// frame and registers off retail's.
-// The start / finish probes the loader fills are BikeRace's startProbe and
-// finishProbe, RaceGates (bikerace.cpp's 0x3c-byte gate, BikeRaceNode.h).
+// Scales v in place (LoadTrack's probe extents).
+//! codegen: the extents scaled through a pointer -> TRACK.md#loadtrack
 static inline void ScaleVec3(Vector3* v, float scale)
 {
     v->x *= scale;
@@ -103,6 +92,19 @@ static inline void ScaleVec3(Vector3* v, float scale)
     v->z *= scale;
 }
 
+// The track loader. A chunk stream: one id byte, then the chunk's data,
+// until the stream ends: 1 node count (allocates the node table), 2/3 x/z
+// offset, 4 scale, 5 node index (allocates the node), 6 node flags (bit 0
+// set), 7 node length, 8 new segment, 9/10/11 the last segment's centre /
+// left / right point (scaled and offset; 9 also sets the previous segment's
+// horizontal length), 12 skipped, 13 link count (allocates the links), 14
+// one link (slot and node index, range-checked against the count
+// inclusively), 15/16 the start / finish probe. Afterwards the link indices
+// become node pointers, the start node is kept, the probes are placed on the
+// track and the lap length is measured from just after the start round to
+// it. The probes are BikeRace's startProbe and finishProbe (RaceGates,
+// BikeRaceNode.h).
+//! retail-quirk: a link's slot or node index equal to its count passes the range check -> TRACK.md#loadtrack
 int Track::LoadTrack(FileStream* stream, RaceGate* start, RaceGate* finish, int* hasStart,
                      int* hasFinish)
 {
@@ -380,8 +382,9 @@ int Track::FreeReachableNodes(TrackNode** start)
 
 // The closest position on the track to p, in the horizontal
 // plane, over every node reachable from the start node (the depth-first walk
-// of 0x00516870), and optionally its distance. As in 0x00516ca0 the
-// parameter is clamped first and the difference chosen after the clamp.
+// of FreeReachableNodes), and optionally its distance. As in
+// ClosestPointOnNode, the parameter is clamped first and the difference
+// chosen after the clamp.
 int Track::ClosestPointOnTrack(Vector3 p, TrackPos* out, float* outDistance)
 {
     float best = -1.0f;
@@ -479,9 +482,8 @@ int Track::ClosestPointOnTrack(Vector3 p, TrackPos* out, float* outDistance)
 // The closest position on `node` to p, in the horizontal
 // plane, and optionally its distance. The segment parameter t is clamped
 // to [0, 1] first and the difference picked afterwards (t == 1: the next
-// point, t == 0: the segment start, otherwise the interpolation). VC6 then
-// recomputes `p - segment` in the t == 0 copies as retail does and reuses
-// the projection's differences only in the interpolation.
+// point, t == 0: the segment start, otherwise the interpolation).
+//! codegen: clamp first, pick the difference after -> TRACK.md#closestpointonnode
 int Track::ClosestPointOnNode(Vec3 p, TrackNode* node, TrackPos* out, float* outDistance)
 {
     float best = -1.0f;
@@ -545,22 +547,18 @@ int Track::ClosestPointOnNode(Vec3 p, TrackNode* node, TrackPos* out, float* out
     return 1;
 }
 
-// One edge of the crossing-number test in 0x00516ef0: whether the edge a-b
-// crosses the ray from p. A macro over the edge pointers: written as an
-// inline function, VC6's parameter copies make the factor order of the
-// second product a tie-break that no spelling of the six expansions got
-// right (1032/1042 at best).
+// One edge of IsInsideStrip's crossing-number test: whether the edge a-b
+// crosses the ray from p.
+//! codegen: a macro over the edge pointers, not an inline function -> TRACK.md#isinsidestrip
 #define TRACK_EDGE_CROSSES(a, b) \
     (((a)->x <= p.x || (b)->x <= p.x) \
      && (p.z >= (a)->z && p.z < (b)->z || p.z >= (b)->z && p.z < (a)->z) \
      && ((((b)->x - (a)->x) * (p.z - (a)->z) <= (p.x - (a)->x) * ((b)->z - (a)->z)) == (p.z >= (a)->z)))
 
 // Whether p lies, in the horizontal plane, inside the strip
-// between segment and next (edge points at +0x0c and +0x18, centre at
-// +0x00), by the crossing-number rule over six edges. The two centres go
-// through pointer locals: retail computes b.z - a.z first in the second
-// product of edge 3 (edge B to the centre), which VC6 does only when the
-// centre is a local pointer (MoveBox 0x00428db0 uses the same lever).
+// between segment and next (their edge points edgeA and edgeB around the
+// centre points), by the crossing-number rule over six edges.
+//! codegen: the two centres through pointer locals -> TRACK.md#isinsidestrip
 int Track::IsInsideStrip(Vec3 p, TrackSegment* segment, TrackSegment* next)
 {
     int inside = 0;
@@ -595,9 +593,7 @@ int Track::NodeHasSegment(TrackSegment* segment, TrackNode* node)
 
 // Places a position near p, `distance` along the track from
 // `from` and within `range`, on the strip or on the work list's path.
-// Not exact (1509 bytes, 1533 compiled: VC6 gives the candidate list a frame
-// slot and other registers in the path loop; behaviour matches, see
-// tools/emu_cases/track_place_near.py; docs/TRACK.md lists the forms tried).
+//! nonmatching -> TRACK.md#placenear
 int Track::PlaceNear(Vector3 p, TrackPos from, float distance, float range, int path, TrackPos* out)
 {
     float best;
@@ -688,9 +684,9 @@ int Track::PlaceNear(Vector3 p, TrackPos from, float distance, float range, int 
                 start.node = step->node;
                 start.segment = start.node->firstSegment;
                 start.t = 0.0f;
-                // Retail measures the second distance from the path node to `from`
-                // (0x00517737..0x0051776b: arguments start, from), not back from the
-                // candidate; the tests below then compare the two distances from start.
+                // The second distance runs from the path node to `from`, not
+                // back from the candidate; the tests below compare the two
+                // distances from start.
                 ahead = DistanceAlong(start, candidates->pos);
                 behind = DistanceAlong(start, from);
                 if (NodeHasSegment(candidates->pos.segment, step->node)
@@ -760,11 +756,7 @@ int Track::IsAtOrAfter(TrackPos a, TrackPos b)
 // The shortest distance from a to b through the node graph,
 // and optionally the node path. A depth-first walk: a node is marked on its
 // first visit and unmarked when its list entry comes back to the top.
-// `length` is initialised at the top although that value is never read:
-// the early reference makes `fromStart` the newer leaf, so the arrival sum
-// loads it first (`fld fromStart; fadd length`) as retail does. Inferred
-// from that operand order (no other local's init moves it), not seen
-// directly in the bytes; without it the function is 927/929.
+//! codegen: `length` initialised at the top, a value never read -> TRACK.md#shortestpath
 int Track::ShortestPath(TrackPos a, TrackPos b, TrackListItem** path, float* distance)
 {
     TrackListItem* list = 0;
@@ -891,8 +883,8 @@ float Track::DistanceAlong(TrackPos a, TrackPos b)
     return distance;
 }
 
-// Moves pos `distance` along a node path (*path, linked through
-// +0x08/+0x0c). Bit 1 of `flags`, combined with each entry's bit 1, picks
+// Moves pos `distance` along a node path (*path, linked through previous
+// and next). Bit 1 of `flags`, combined with each entry's bit 1, picks
 // the direction.
 int Track::MoveAlongPath(TrackPos pos, TrackPos* out, TrackListItem** path, float distance, unsigned char flags)
 {
@@ -985,8 +977,8 @@ int Track::PointAt(TrackPos pos, Vec3* out)
     return 1;
 }
 
-// The unit vector along v (v itself when it already has unit length). The
-// squared length needs the (y*y + x*x) + z*z grouping.
+// The unit vector along v (v itself when it already has unit length).
+//! codegen: the squared length grouped (y*y + x*x) + z*z -> TRACK.md#segmentdirection
 static inline Vec3 TrackNormalized(const Vec3& v)
 {
     float lengthSquared = (v.y * v.y + v.x * v.x) + v.z * v.z;
@@ -996,13 +988,8 @@ static inline Vec3 TrackNormalized(const Vec3& v)
     return v * scale;
 }
 
-// The unit direction of a segment. Built through Vec3's
-// constructor (whose by-value parameters give the components fresh leaves,
-// docs/VC6_OPERAND_ORDER.md; MakeVec3's copy through a local does not), the
-// difference gives retail's scaling: x scalar-first
-// (`fld st(0); fmul x`), y and z component-first (`fld y; fmul st(1)`), the
-// scale kept on the x87 stack until a final `fstp st(0)`. Per-component
-// stores into a named local scale all three scalar-first.
+// The unit direction of a segment.
+//! codegen: the difference built through Vec3's constructor -> TRACK.md#segmentdirection
 int Track::SegmentDirection(TrackSegment* segment, Vec3* out)
 {
     if (out && segment && segment->next && segment->horizontalLength > 0.0f) {
@@ -1016,11 +1003,10 @@ int Track::SegmentDirection(TrackSegment* segment, Vec3* out)
 }
 
 // The horizontal distance from `p` to the strip edge of
-// `segment` chosen by `mode` (10: the +0x0c edge, 11: the +0x18 edge, 17:
-// the nearer of both). The edge is cut with the perpendicular through p in
-// the x/z plane (the y/z plane for an edge with no x/z extent) and the cut is
-// clamped to the edge's ends. BikeAI.cpp calls it with modes 10 and 11
-// (0x00415326, 0x0041535c).
+// `segment` chosen by `mode` (10: edgeA, 11: edgeB, 17: the nearer of
+// both). The edge is cut with the perpendicular through p in the x/z plane
+// (the y/z plane for an edge with no x/z extent) and the cut is clamped to
+// the edge's ends. BikeAI.cpp calls it with modes 10 and 11.
 int Track::DistanceToStripEdge(Vec3 p, TrackSegment* segment, float* out, int mode)
 {
     Vec3 startA;

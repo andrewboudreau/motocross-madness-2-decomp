@@ -1,3 +1,7 @@
+// Track.h
+//
+// The race track: a graph of nodes, each a run of segment points with links
+// to the nodes that follow it, and the positions, paths and distances on it.
 #ifndef TRACK_H
 #define TRACK_H
 
@@ -5,30 +9,20 @@
 #include "Vec3.h"
 #include "Tokenizer.h"
 
-// Track.cpp (literal __FILE__ "D:\aardvark\VC\krusty2\Track.cpp", 0x0057508c).
-// No RTTI names a class here: the functions are __thiscall members of a
-// non-polymorphic object whose name, Track, is inferred from the file name
-// only. The loader 0x00515ed0 stores the start node at +0x00 and the lap
-// length at +0x04. The functions that never read `this` are still called
-// with ecx set, so they are members too. Structure sizes are the DebugCalloc
-// sizes at the allocation sites; names are provisional (docs/TRACK.md).
-
 struct TrackSegment;
 
-// A track node (calloc(1, 0x18), Track.cpp line 108): a run of segments
-// plus links to the nodes that follow it.
+// A track node: a run of segments plus links to the nodes that follow it.
 struct TrackNode {
     unsigned char flags;                      // bit 0: read from the file (chunk 6); bit 2: visited
     unsigned char field_0x01[3];
-    float pathLength;                         // length used by the path search (0x005179f0)
+    float pathLength;                         // length used by the path search (ShortestPath)
     TrackSegment* firstSegment;
     TrackSegment* lastSegment;
     int linkCount;
     TrackNode** links;                        // links (indices while loading)
 };
 
-// A segment point (calloc(1, 0x30), Track.cpp line 141), kept in a doubly
-// linked list per node.
+// A segment point, kept in a doubly linked list per node.
 struct TrackSegment {
     Vec3 point;                               // the centre point
     Vec3 edgeA;                               // the first strip edge point (mode 10)
@@ -38,17 +32,16 @@ struct TrackSegment {
     TrackSegment* next;
 };
 
-// A position on the track, passed by value (12 bytes).
+// A position on the track, passed by value.
 struct TrackPos {
     TrackNode* node;
     TrackSegment* segment;
     float t;                        // 0..1 along the segment
 };
 
-// Work-list entry of the graph walks (calloc(1, 0x10)); only +0x00, +0x04 and
-// +0x0c are used.
+// A work-list entry of the graph walks.
 struct TrackListItem {
-    unsigned char flags;                      // bit 1: walked in reverse (0x00517ea0)
+    unsigned char flags;                      // bit 1: walked in reverse (MoveAlongPath)
     unsigned char field_0x01[3];
     TrackNode* node;
     TrackListItem* previous;                  // the item MoveAlongPath steps to instead of next when walking with flag 2
@@ -56,8 +49,7 @@ struct TrackListItem {
 };
 
 
-// A track position found by 0x00517340 (calloc(1, 0x10), Track.cpp line 889),
-// kept in a singly linked list.
+// A track position PlaceNear found, kept in a singly linked list.
 struct TrackCandidate {
     TrackPos pos;
     TrackCandidate* next;
@@ -68,28 +60,27 @@ struct RaceGate;
 
 class Track {
 public:
-    // Inline at bikerace.cpp's `new` sites (0x00418147, 0x004182bb).
+    // Inline at bikerace.cpp's `new` sites.
     Track() { startNode = 0; }
 
-    // 0x00515ed0 (ret 0x14): loads the track file from `stream`, with the
-    // start and finish probes (bikerace.cpp's 0x3c-byte gates) and whether
-    // the file has them; 1 on success.
+    // Loads the track file from `stream`, with the start and finish probes
+    // (the race's gates) and whether the file has them; 1 on success.
     int LoadTrack(FileStream* stream, RaceGate* start, RaceGate* finish, int* hasStart,
                   int* hasFinish);
     int FreeNodeArray(FileStream* stream, TrackNode** nodes, int count);
     int FreeNode(TrackNode* node);
     int FreeReachableNodes(TrackNode** start);
-    // 0x00516980 (RaceStatus.cpp): places `p` on the track (the closest
-    // position over every reachable node) and optionally returns its distance.
+    // Places `p` on the track (the closest position over every reachable
+    // node) and optionally returns its distance; RaceStatus.cpp uses it.
     int ClosestPointOnTrack(Vector3 p, TrackPos* out, float* outDistance);
     int ClosestPointOnNode(Vec3 p, TrackNode* node, TrackPos* out, float* outDistance);
     int IsInsideStrip(Vec3 p, TrackSegment* segment, TrackSegment* next);
     int NodeHasSegment(TrackSegment* segment, TrackNode* node);
-    // 0x00517340 (RaceStatus.cpp): places `p` on the track near `from`. Every
-    // segment whose strip contains p is a candidate; one within `distance`
-    // ahead of `from` or `range` behind it is accepted (the farthest ahead
-    // lands in `out`), and otherwise one on the nodes of the work list
-    // `path` (passed as an int). Returns whether one was accepted.
+    // Places `p` on the track near `from` (RaceStatus.cpp and BikeAI.cpp
+    // use it). Every segment whose strip contains p is a candidate; one
+    // within `distance` ahead of `from` or `range` behind it is accepted (the
+    // farthest ahead lands in `out`), and otherwise one on the nodes of the
+    // work list `path` (passed as an int). Returns whether one was accepted.
     int PlaceNear(Vector3 p, TrackPos from, float distance, float range, int path, TrackPos* out);
     int FreeWorkList(TrackListItem** list, int all);
     int IsAtOrAfter(TrackPos a, TrackPos b);
