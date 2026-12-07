@@ -34,6 +34,30 @@ class HeaderPlanTests(unittest.TestCase):
         self.assertEqual(plan.inserted_after, [4, 10, 10])     # the #define after the old line 4; two at the end
         self.assertEqual(plan.deleted, [])
 
+    def test_a_leading_comment_below_pragma_once_moves_above_the_guard(self):
+        text = ('#pragma once\r\n\r\n// Fog.h -- the fog objects.\r\n// More about them.\r\n\r\n'
+                'class Fog {\r\n};\r\n')
+        plan = planned(text, 'src/krusty2/Fog.h')
+        self.assertEqual(plan.new_text,
+                         '// Fog.h -- the fog objects.\r\n// More about them.\r\n'
+                         '#ifndef FOG_H\r\n#define FOG_H\r\n\r\nclass Fog {\r\n};\r\n\r\n#endif\r\n')
+        # The comment rises two lines; the code below it keeps its line numbers.
+        self.assertEqual((plan.deleted, plan.inserted_after), ([1, 2], [4, 4, 7, 7]))
+
+    def test_a_leading_comment_that_runs_into_code_moves_above_the_guard_too(self):
+        plan = planned('#pragma once\n// One registered resource.\nstruct AgeEntry {\n};\n', 'src/AgeEntry.h')
+        self.assertEqual(plan.new_text, '// One registered resource.\n#ifndef AGE_ENTRY_H\n#define AGE_ENTRY_H\n'
+                                        '\nstruct AgeEntry {\n};\n\n#endif\n')
+        self.assertEqual((plan.deleted, plan.inserted_after), ([1], [2, 2, 2, 4, 4]))
+
+    def test_only_the_first_comment_block_and_never_a_tag_moves(self):
+        plan = planned('#pragma once\n\n// File comment.\n\n// About f.\nint f();\n')
+        self.assertEqual(plan.new_text, '// File comment.\n#ifndef CAMERA_STATE_H\n#define CAMERA_STATE_H\n'
+                                        '\n// About f.\nint f();\n\n#endif\n')
+        plan = planned('#pragma once\n\n// About f.\n//! codegen\nint f();\n')
+        self.assertEqual(plan.new_text, '#ifndef CAMERA_STATE_H\n#define CAMERA_STATE_H\n\n// About f.\n'
+                                        '//! codegen\nint f();\n\n#endif\n')
+
     def test_a_header_that_opens_with_pragma_once(self):
         plan = planned('#pragma once\nint f();\n// trailing note\n')
         self.assertEqual(plan.new_text, '#ifndef CAMERA_STATE_H\n#define CAMERA_STATE_H\nint f();\n'

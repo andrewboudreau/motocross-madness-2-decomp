@@ -10,9 +10,11 @@ words, as tools/style_lint.py guard_name spells it (CameraState.h ->
 CAMERA_STATE_H, Math3D.h -> MATH3D_H), and `#endif` carries no comment. Per
 header:
 
-  add       `#pragma once` becomes the `#ifndef`/`#define` pair, in its place (a
-            leading comment stays above it), and `#endif` closes the file after
-            a blank line.
+  add       `#pragma once` becomes the `#ifndef`/`#define` pair, and `#endif`
+            closes the file after a blank line. The pair takes the pragma's
+            place, below a comment above the pragma; where the header's leading
+            comment comes after the pragma, the pair goes below that comment
+            instead (SOURCE_STYLE.md: the header's comment comes first).
   rename    a guard spelled otherwise (MCM2_PHYSICS_COMMON_MATH3D_H, KRUSTYBIKE_H)
             takes NAME on its `#ifndef`, `#define` and any `#endif` comment; a
             `#pragma once` beside it goes. A conditional elsewhere that tests the
@@ -102,6 +104,26 @@ def conditional_depths(code: list[str]) -> dict[int, int]:
     return out
 
 
+def leading_comment_after(raw: list[str], code: list[str], pragma: int) -> tuple[int, int] | None:
+    """The first and last line of the comment that leads a header from below its opening pragma.
+
+    None when a comment sits above the pragma (it leads the file already), when,
+    past blank lines, code rather than a comment follows the pragma, or when the
+    comment holds a `//!` tag, which belongs on the line before its definition.
+    """
+    if any(row.strip() for row in raw[:pragma - 1]):
+        return None
+    n = pragma + 1
+    while n <= len(raw) and not raw[n - 1].strip():
+        n += 1
+    start = n
+    while n <= len(raw) and raw[n - 1].strip() and not code[n - 1].strip():
+        n += 1
+    if n == start or any(row.lstrip().startswith('//!') for row in raw[start - 1:n - 1]):
+        return None
+    return start, n - 1
+
+
 def plan_header(path: str, text: str) -> Plan:
     """What the header at repository path `path` needs, with its new text (collisions aside)."""
     if '\r' in text.replace('\r\n', ''):
@@ -133,11 +155,21 @@ def plan_header(path: str, text: str) -> Plan:
     deleted: list[int] = []
     tail = ''
     if guard is None:
-        # A #pragma once header: the guard opens before the first code line.
+        # A #pragma once header: the guard opens before the first code line, and
+        # below the header's leading comment where that comment followed the pragma.
         first = next(n for n, line in enumerate(code, 1) if line.strip())
         cr = '\r' if rows[first - 1].endswith('\r') else ''
         opening = [f'#ifndef {name}{cr}', f'#define {name}{cr}']
-        if first in pragmas:
+        comment = leading_comment_after(raw, code, first) if first in pragmas else None
+        if comment is not None:
+            start, end = comment
+            for n in range(first, start):           # the pragma and the blank lines after it
+                replace[n] = []
+                deleted.append(n)
+            gap = [cr] if end < len(raw) and raw[end].strip() else []   # a blank line before code
+            replace[end] = [rows[end - 1]] + opening + gap
+            inserted_after += [end] * (len(opening) + len(gap))
+        elif first in pragmas:
             replace[first] = opening
             inserted_after.append(first)
         else:
