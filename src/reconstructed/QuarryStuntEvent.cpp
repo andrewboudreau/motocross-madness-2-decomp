@@ -152,15 +152,10 @@ extern int g_UnknownGlobal59af10;
 int PreloadEcosystem(TextureMapManager* manager, char* path, FileStream* stream,
                      int format);
 
-// Not exact (6140 of 7952 strict; 2160 of retail's 2209
-// instructions align, 7947 bytes against 7952). The key-framed arm declares
-// the racer iterator at its top (inferred from the bytes: an address-taken
-// local declared in the arm makes VC6 reload the entry table at the top of
-// each pass, as retail does, and gives retail's spill homes and character
-// register; declared in the inner block, 5876). Left, register allocation:
-// one register in the `needed` sum, the car arm's inner loop (4 bytes short
-// of retail's full-path shape) and rotated registers after the animation
-// loop; docs/QUARRYSTUNTEVENT.md.
+// Not exact (6140 of 7952 strict): register allocation only. The key-framed
+// arm declares the racer iterator at its top, which reloads the entry table
+// each pass as retail does (inferred from the bytes); docs/QUARRYSTUNTEVENT.md
+// has the forms tried and what is left.
 int BaseQuarryEvent::LoadEventObjects(LoadProgressFn progress) {
     int terrainBytes;
     int textureBytes;
