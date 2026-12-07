@@ -164,7 +164,8 @@ original per-file switches are not established by a matching banner.
 `make prepush` (`PYTHONPATH=. python tools/prepush.py`) runs the pre-push
 routine in order and stops at the first failure, with one PASS, FAIL or SKIP
 line per step: `tools/static_check.py`, which includes the
-[style ratchet](STYLE_LINT.md) and the [doc ratchet](#doc-lint); the progress
+[style ratchet](STYLE_LINT.md), the [doc ratchet](#doc-lint) and the
+[function registry](#function-registry) check; the progress
 check; build and link (`tools/build_game.py -j 3`, which must print
 `Linked`); the binding audit, which must report 0 findings; the sentinels;
 and the unit tests with `VC6_ROOT` and `MCM2_EXE` removed, as CI runs them.
@@ -233,3 +234,67 @@ can therefore repin for main, and `--update`'s second root proves it for each
 value. `tools/tests_for.py` selects the tests of the pins whose covered sources
 a change reaches, and for an edit of `tests/pins.json` the tests of the keys
 it changes.
+
+## Function registry
+
+`config/functions.json` has a row per retail VA that a person decides about or
+the strict linked census measures; `tools/function_registry.py` checks, updates
+and imports it and writes its page, [NONEXACT.md](NONEXACT.md). A row's hand
+fields are what a person decides:
+
+- `unit`: the repository path of the unit that links the body;
+- `diagnosis`: `"R"`, `"S"` or null, not yet diagnosed
+  ([accepted near miss](ROADMAP.md#accepted-near-miss)), and `reason`, one line
+  saying why;
+- `doc`: the search record, a doc and heading relative to `docs/`, such as
+  `BIKE.md#applycollisionevent`;
+- `note`: what differs, as the near-miss index said it, kept until a diagnosis
+  replaces it;
+- `extent`: `{"end", "docs"}`, a retail range from the row's VA that docs
+  quote, with the headings that quote it.
+
+`measured` is what the census gives: the linked `symbol` and `object`, the
+strict `score`, the retail `size` in bytes and `first_divergence`. The census
+scores a body by aligning its normalised instructions with retail's (call and
+jump targets read `X`, absolute addresses `G`); `first_divergence` is where
+that alignment first leaves equal instructions: the retail byte offset from the
+function start and the first instruction of each side's unequal run, `null` for
+a side whose run is empty. It costs nothing beyond the census and names the
+place `tools/match_one.py` shows first. A row with `measured` is a nonexact
+body; a row without it only records an extent, and may start at a VA no binding
+names (a unit's first byte). `census` names the build the measured fields come
+from, and `lanes` gives each unit the lane (render, shell, rider or body) that
+the ranking tools group and filter by. `--update` writes only `measured` and
+`census`, `--import-legacy` only hand fields that are null, so neither
+overwrites a person's edit.
+
+```bash
+PYTHONPATH=. python tools/function_registry.py --check            # static_check runs it
+PYTHONPATH=. python tools/linked_accuracy.py --retail "$MCM2_EXE" --strict
+PYTHONPATH=. python tools/function_registry.py --check-census work/linked-accuracy/report.json
+PYTHONPATH=. python tools/function_registry.py --update work/linked-accuracy/report.json
+PYTHONPATH=. python tools/function_registry.py --import-legacy --dry-run
+PYTHONPATH=. python tools/function_registry.py --page             # docs/NONEXACT.md
+```
+
+`--check` needs no private inputs. Rows must be well formed; every nonexact VA
+bound by a `*.bindings.json` under `src/` or `samples/`, or by a `targets.json`
+entry's `candidate_symbol_contains` (the census's two ways to bind a body; the
+check names those rows); every unit present; every `doc` and extent citation a
+tracked doc and one of its headings, with the anchors of
+[doc lint](#doc-lint); and the page what `--page` writes.
+`tools/linked_accuracy.py` writes `census.json` beside its report (the build,
+its source revision and the settings). `--check-census` refuses a masked census
+and reports a nonexact body without a row (`missing`), measured fields that
+differ (`changed`), a row whose body is exact (`exact`) or no longer listed
+(`absent`), and a unit that does not link the body (`unit`). `--update`
+refreshes the measured fields, adds a row with
+null hand fields for each new nonexact body and drops a row whose body became
+exact (an extent stays), printing each change. `--import-legacy` fills null
+hand fields from the `//! nonmatching -> DOC.md#anchor` tags in `src/` (placed
+through the definition after the tag and the unit's bindings, or the census
+symbol of a nonexact body the unit links), the census objects (`unit`),
+`docs/NEAR_MISS_INDEX.md` (`note`, a link in it as `doc` where no tag gave
+one, and each unit's lane from the TU's old folder) and the "Extent:" ranges
+quoted in `docs/*.md` but REBUILD_GAPS.md. It prints what it could not place
+and every set field its source now contradicts; a second run changes nothing.

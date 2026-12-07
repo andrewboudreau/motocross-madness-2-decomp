@@ -94,6 +94,15 @@ def main() -> None:
         fail('dead references rose above config/doc_lint_baseline.json (tools/doc_lint.py)')
     print(docs.verdict)
 
+    # The function registry: well-formed rows, bound VAs, existing units, live doc
+    # anchors, and docs/NONEXACT.md as --page writes it (docs/TOOLCHAIN.md).
+    from tools import function_registry
+    registry = function_registry.check(ROOT)
+    if not registry.ok:
+        sys.stderr.write(f'{registry.report}\n{registry.verdict}\n')
+        fail('config/functions.json or docs/NONEXACT.md fails tools/function_registry.py --check')
+    print(registry.verdict)
+
     print(f'static-check: PASS ({len(py_files)} Python files, {len(json_files)} JSON files)')
 
 if __name__=='__main__': main()
