@@ -25,6 +25,15 @@ the `LogDefaultParameter` distinction, and original TU ownership remain
 provisional. The new file groups these confirmed call contracts; it does not
 claim an original filename.
 
+## LogDefaultParameter
+
+ReadEnvironment (`0x004ebfc0`) reports a texture name it read with
+LogParameter and one it fell back on with LogDefaultParameter. Both bind to
+the empty body `0x004de580`. Were both calls to one function, VC6 would
+cross-jump them; retail keeps them apart, as calls to two functions the
+linker folded would be ([SCENEMANAGER.md](SCENEMANAGER.md#views-declared-in-scenemanagerh)).
+SceneCallbacks.cpp tags the definition `//! codegen`.
+
 ## Receiver and call evidence
 
 Scene's primary vtable is `0x0055786c`, with COL `0x0055ecc8`, object offset zero,

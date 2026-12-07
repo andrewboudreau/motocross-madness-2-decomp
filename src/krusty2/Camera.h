@@ -93,8 +93,8 @@ public:
     float focalLength;                        // half viewport width / tan(fov / 2) (UpdateMatrices)
     float displayAspect;                      // display-mode width/height (UpdateViewport)
     // x, y, width, height, then the depth range as floats: the D3DVIEWPORT7
-    // layout, which the owner submits. Unsigned, as the readers treat the
-    // first four.
+    // layout, which the owner submits.
+    //! codegen: unsigned, as every reader treats the first four -> CAMERA.md#fields
     unsigned int viewport[6];
     float heightWidthRatio;                   // height/width ratio (UpdateViewport, SetViewportWidth)
     float nearPlane;                          // g_DefaultNearPlane (1.0f); UpdateMatrices passes it to ProjectionMatrix
