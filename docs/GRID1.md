@@ -83,6 +83,26 @@ computed before the `x & mask` test give 983 bytes and 253 of 1010 strict,
 but 240 differing instructions (registers reshuffled throughout), so
 the gain is not structural and was not kept; the source pointer alone
 there gives 979 bytes and 139.
+2026-12-07 (strict of 1010 / aligned of 339; base 228/223, 1010 bytes
+compiled): retail's else arm forms `column * bpp + row * tileStride + tile`
+before `test edx, edx` (0x0047d960..0x0047d97a), spills the row offset
+(0x0047d97c) and adds the tile to it after the head copy for `line`
+(0x0047d9d8..0x0047d9e6). The forms with that dataflow all reshuffle the
+callee-saved registers (texture to ebp, `out` spilled): the source pointer
+named before the test 139/146, spelled `&tile[...]` in either term order or
+with the sums grouped 139/146, with a named `offset` 105/154, with `line`
+named before it 108/149. Forms that name the row pointer before the test
+score higher but put `line` (not the source) before the test, against
+retail's order, so none is kept: `line` first with the source as
+`line + column * bpp` 244/279 (963 bytes; the same with the one-span arm's
+sum reordered), the same with a `column` local 257/278, a named `offset`
+used for both 255/274, `line` first from `offset` 238/278, `line` shared by
+both arms 233/250. The node fill's levers do not carry over: the locked
+tile in its own variable 224/208, with `rest` first 219/212, with `line`
+first 258/263, with y cleared before x as well 260/263; y before x alone
+changes nothing (retail stores y first here too). The source pointer named
+before the test plus the copy-back 141/153 in all three spellings, 141/153
+with y first.
 k-scan (s22): compiled behind 0..63 prepended typedefs,
 0x0047caa0, 0x0047d470, 0x0047d780 have the same code at every count, so their
 differences are not a declaration-count effect (docs/VC6_OPERAND_ORDER.md
