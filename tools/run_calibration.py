@@ -691,6 +691,15 @@ CASES = [
         'reason': 'named local copy of +0x2b4 returned by hidden pointer',
     },
     {
+        'name': 'FollowCamera ProcessCameraInput joystick and keyboard camera',
+        'bindings': 'src/reconstructed/FollowCamera.bindings.json',
+        'source': 'src/reconstructed/FollowCamera.cpp',
+        'symbol': '?ProcessCameraInput@FollowCamera@@UAE_N_NM@Z',
+        'target_va': '0x00463a30',
+        'target_size': 4058,
+        'reason': 'virtual; pov axes read per joystick block, one shared `return moved` exit',
+    },
+    {
         'name': 'FollowCamera slot52 empty',
         'bindings': 'src/reconstructed/FollowCamera.bindings.json',
         'source': 'src/reconstructed/FollowCamera.cpp',
