@@ -139,6 +139,51 @@ larger `MAX_INSNS` in those cases would compare them in full.
 
 `tools/emu_diff.py` itself still reports both kinds of run as differences.
 
+## WriteListing and ReadAnimations
+
+`eco_write_listing` covers EcoSystem::WriteListing 0x00458da0. fopen,
+FilePrintf and fclose are stubs: FilePrintf notes its raw argument words and
+formats `%i` and `%f` into a sink (a model after the MSVC CRT source), and
+fclose notes the sink, so the listing is compared byte for byte. strncpy,
+strrchr and the definitions' RadiusForParameter and HeightForParameter run
+natively. The inputs have short names and names the body cuts at 0x103
+characters (the last dot inside or past the cut), failed opens, 0, negative
+or up to 12 objects with 16-bit coordinate extremes and parameter bytes
+either side of 0x80, and g_EcoSystem's unitsPerCoordinate from the same
+object or another. The row is a proof: none of the 800 cases differs at
+either control word, the 5 probes are reached and the first mutant (an
+inverted branch) is caught.
+
+`scene_read_animations` covers Scene::ReadAnimations 0x004edfe0 in replay
+mode. The scene's ParameterBlock is a model of the section-table lookups over
+the case's sections (a failed SelectSection keeps the lines it had). sprintf,
+new, LogParameter and LogMessage are modelled and noted; strtok, atoi, atof,
+_stricmp and _strnicmp are modelled; strcspn, strncpy, strrchr and strstr run
+natively, and ReadVector and ReadSoundSettings run as part of the body. The
+constructors, Load, CarProcedural::Create, CreateFollowing, OpenArchiveFile,
+ResolveSltPath and the model-node calls are replayed with the models the case
+describes. 45% of the cases plant one failure. The 52 probes, all reached,
+mark the failure exits, the procedural and key-framed paths, motions and
+sequences, sounds and random sets. The case lists the inputs it leaves out and
+the branches no single instruction marks.
+
+ReadAnimations differs from retail. For a procedural entry whose SLT value
+keeps L >= 0x100 characters (GetString keeps at most 0x104),
+`sprintf(sltPath, "%s\\%s", "Res", file)` (retail 0x004ee4b3) writes
+4 + L + 1 bytes into the 0x104-byte sltPath. Retail's frame holds vuePath
+next (esp+0xaf4 and esp+0xbf8 after `sub esp, 0xcfc`), so CarProcedural's
+Create (vtable slot 27, called at 0x004ee7f9) is handed characters 0x100 to
+L - 1 of the name as the VUE file, "" for L = 0x100. The candidate's frame
+holds list there (sltPath esp+0xa70, list esp+0xb74, vuePath esp+0xbf8);
+list is written before it is read, and the candidate's Create is handed the
+opened VUE name. With seed 1, 75 of the 800 cases differ at each control
+word, each first at that Create; the probes are reached and the first mutant
+is caught, so the row fails only on the difference. With the case attribute
+`LONG_SLT = False` (no SLT name near 0x100 characters, set through `--config`)
+the row passes every check: none of the 800 cases differs at either control
+word. `tests/test_emu_diff.py` runs the case that way and checks that the long
+names still differ.
+
 ## Planted mutation
 
 The mutation shows that the case can see a wrong answer from this body: its

@@ -274,6 +274,11 @@ CLEAN_CASES = {
     'overlay_restore_rect': 100,
     # Crash filter with the FS:[4] stack top as inline assembly (FS block in the case).
     'record_exception_info': 120,
+    # EcoSystem::WriteListing (the listing compared byte for byte) and Scene::ReadAnimations
+    # without SLT names of 0x100+ characters (a known difference, see
+    # test_read_animations_long_slt_names_still_differ).
+    'eco_write_listing': 200,
+    'scene_read_animations': (200, {'LONG_SLT': False}),
 }
 
 # Pre-fix source shapes the differential cases caught: (case, [(text, pre-fix text)], runs[,
@@ -582,6 +587,15 @@ class DifferentialTests(unittest.TestCase):
         # through __ftol without /QIfist.
         summary = self.run_case('krusty_trick_pick', 200, [])
         self.assertEqual(summary.mismatches, 0, summary.examples)
+
+    def test_read_animations_long_slt_names_still_differ(self):
+        # Known difference (scene_read_animations' docstring): a procedural SLT name of 0x100+
+        # characters overflows sltPath, into vuePath in retail's frame (Create gets the name's
+        # tail) and into list in the candidate's. Once the frames agree this fails: then drop
+        # the LONG_SLT override from CLEAN_CASES and this test.
+        summary = self.run_case('scene_read_animations', 100)
+        self.assertGreater(summary.mismatches, 0)
+        self.assertEqual(summary.retail_faults, 0)
 
     def test_pre_fix_shapes_differ(self):
         for name, edits, n, *rest in PRE_FIX_SHAPES:
