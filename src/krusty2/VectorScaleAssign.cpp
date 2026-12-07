@@ -1,7 +1,7 @@
-// Complete out-of-line scale operator used by Bike (0x0040ae00, 33 bytes): Vec3::operator*=
-// called out of line.  The call view's signature preserves the
-// thiscall receiver, four-byte argument and returned receiver reference.
-// Names and this source grouping are provisional, not original TU ownership.
+// VectorScaleAssign.cpp
+//
+// The out-of-line vector *=, for the bike code, which calls it rather than
+// expand it.
 #include "VectorScaleAssign.h"
 
 BikeVec3ScaleAssign& BikeVec3ScaleAssign::operator*=(float scale)
