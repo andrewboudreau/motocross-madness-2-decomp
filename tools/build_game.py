@@ -4,6 +4,8 @@
 This is a source build, independent of the retail EXE and matching bindings.
 Missing providers are link errors; a successful link still needs runtime testing.
 Each invocation uses a fresh directory so failed builds cannot reuse old output.
+The resource script is compiled and linked only when a game copy supplies its
+icon (``--retail`` or $MCM2_EXE); the icon is rebuilt in the build directory.
 """
 from __future__ import annotations
 
@@ -13,6 +15,7 @@ import json
 import os
 from pathlib import Path
 import re
+import shutil
 import struct
 import subprocess
 import sys
@@ -22,9 +25,13 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from mcm2tool.coff import CoffObject
+from mcm2tool.pe import PEImage
+from mcm2tool.resources import compare_images, describe, icon_file, read_tree
 from mcm2tool.toolchain import (find_child_ci, find_vc6_bin, infer_vc98_root,
                                sha256_file)
 from mcm2tool.vc6_runtime import executable_command, runner_kind, windows_path
+
+DEFAULT_RETAIL = ROOT / 'work/game/mcm2.exe'
 
 
 # Unit-wide flags a reviewed unit may add. `/QIfist` stands for retail's inline
@@ -220,16 +227,127 @@ def write_alias_object(path: Path, aliases: dict) -> None:
     path.write_bytes(header + bytes(symbols) + bytes(strings))
 
 
+def resource_config(root: Path, spec: dict) -> dict | None:
+    """The configured resource script and the icon files it names, checked."""
+    config = spec.get('resources')
+    if not config:
+        return None
+    script = (root / config.get('script', '')).resolve()
+    try:
+        relative = script.relative_to(root.resolve())
+    except ValueError:
+        raise ValueError('resource script escapes repository') from None
+    if relative.parts[0] != 'src' or script.suffix.lower() != '.rc' or not script.is_file():
+        raise ValueError(f'resources must name an existing src resource script: {relative}')
+    icons = config.get('icons', {})
+    for name, group in icons.items():
+        if (Path(name).name != name or Path(name).suffix.lower() != '.ico'
+                or not isinstance(group, int) or not 0 < group < 0x10000):
+            raise ValueError(f'bad icon entry {name!r}: {group!r}')
+    return {'script': script, 'icons': dict(icons)}
+
+
+def resource_compiler(vc6: Path) -> Path | None:
+    """VC6's RC.EXE beside its RCDLL.DLL: in VC98/Bin (the private bundle) or
+    Common/MSDev98/Bin (the VC6 disc layout)."""
+    bins = [find_vc6_bin(vc6)]
+    common = infer_vc98_root(vc6).parent
+    for part in ('Common', 'MSDev98', 'Bin'):
+        common = find_child_ci(common, part) if common else None
+    bins.append(common)
+    for directory in bins:
+        if directory is None:
+            continue
+        rc = find_child_ci(directory, 'rc.exe')
+        if rc is not None and find_child_ci(directory, 'rcdll.dll') is not None:
+            return rc
+    return None
+
+
+def compile_resources(build: Path, vc6: Path, runner: str, env: dict,
+                      config: dict, retail: Path) -> dict:
+    """Rebuild the script's icons from the user's game copy, then run VC6 RC on it.
+
+    The icons go into ``build/resources``, which is RC's working directory, so
+    the script finds them by bare name; they are never written to the tree.
+    RC runs from a copy of RC.EXE and RCDLL.DLL in ``build/resources/rc``:
+    on Windows 11 the Program Compatibility Assistant opens a dialog for each
+    run of RC.EXE in the IDE's Common/MSDev98/Bin (beside MSDEV.EXE), and for
+    none of the same file elsewhere. Returns the report row; ``res`` names the
+    compiled ``.res`` when RC succeeded.
+    """
+    script = config['script']
+    directory = build / 'resources'
+    directory.mkdir(parents=True, exist_ok=True)
+    row = {'built': False, 'script': script.relative_to(ROOT).as_posix(),
+           'script_sha256': sha256_file(script), 'retail': str(retail),
+           'retail_sha256': sha256_file(retail), 'icons': {}}
+    tree = read_tree(PEImage(retail))
+    for name, group in config['icons'].items():
+        icon = directory / name
+        icon.write_bytes(icon_file(tree, group))
+        row['icons'][name] = {'group': group, 'bytes': icon.stat().st_size}
+    found = resource_compiler(vc6)
+    if found is None:
+        raise ValueError('VC6 RC.EXE (with RCDLL.DLL) missing')
+    tools = directory / 'rc'
+    tools.mkdir(exist_ok=True)
+    for name in ('rc.exe', 'rcdll.dll'):
+        original = find_child_ci(found.parent, name)
+        shutil.copyfile(original, tools / original.name)
+    rc = tools / found.name
+    row['rc'] = str(found)
+    row['rc_sha256'] = sha256_file(rc)
+    vc98 = infer_vc98_root(vc6)
+    mfc = find_child_ci(vc98, 'MFC')
+    includes = [path for path in (find_child_ci(vc98, 'Include'),
+                                  find_child_ci(mfc, 'Include') if mfc else None) if path]
+    res = directory / (script.stem + '.res')
+    # The VC6 IDE's release command line (/l 0x409 /d NDEBUG); /x keeps the
+    # host's INCLUDE variable out, so only VC6's headers are searched.
+    command = [*executable_command(rc, runner), '/l', '0x409', '/d', 'NDEBUG', '/x']
+    for include in includes:
+        command.extend(['/i', windows_path(include, runner)])
+    command.extend(['/fo' + windows_path(res, runner), windows_path(script, runner)])
+    row.update(run_command(command, directory, env, directory / 'rc.log'))
+    row['built'] = row['returncode'] == 0 and res.is_file() and res.stat().st_size > 32
+    if row['built']:
+        row['res'] = str(res)
+        row['res_sha256'] = sha256_file(res)
+    return row
+
+
+def build_resources(build: Path, vc6: Path, runner: str, env: dict, spec: dict,
+                    retail: Path | None, enabled: bool = True) -> dict:
+    """The resource stage: a compiled ``.res`` (``built``), or the ``reason`` there is none.
+
+    Resources are optional: without a game copy to take the icons from, the
+    game links without them and has no ``.rsrc`` section. A row that is not
+    built and gives no reason is a failed RC run.
+    """
+    config = resource_config(ROOT, spec)
+    if not config:
+        return {'built': False, 'reason': 'no resource script is configured'}
+    if not enabled:
+        return {'built': False, 'reason': 'resources are disabled (--no-resources)'}
+    if retail is None or not retail.is_file():
+        return {'built': False, 'reason': 'there is no game copy to take the icon from '
+                                          '(set MCM2_EXE or pass --retail)'}
+    return compile_resources(build, vc6, runner, env, config, retail)
+
+
 def link_game(build: Path, objects: list[Path], libraries: list[Path],
-              vc6: Path, runner: str, env: dict) -> dict:
+              vc6: Path, runner: str, env: dict, resources: list[Path] = ()) -> dict:
     linker = find_child_ci(find_vc6_bin(vc6), 'link.exe')
     if linker is None:
         raise ValueError('VC6 LINK.EXE missing')
     exe = build / 'mcm2.exe'
+    # A .res follows the objects, as the IDE lists a project's compiled
+    # resource script; LINK converts it with CVTRES into the .rsrc section.
     args = ['/nologo', '/MACHINE:I386', '/SUBSYSTEM:WINDOWS', '/INCREMENTAL:NO',
             '/OUT:' + windows_path(exe, runner),
             '/MAP:' + windows_path(build / 'mcm2.map', runner),
-            *[windows_path(p, runner) for p in objects + libraries]]
+            *[windows_path(p, runner) for p in [*objects, *resources, *libraries]]]
     rsp = build / 'link.rsp'
     response_file(rsp, args)
     row = run_command([*executable_command(linker, runner),
@@ -296,7 +414,15 @@ def source_revision(root: Path) -> dict:
     return {'commit': commit, 'dirty': bool(changed.strip())}
 
 
-def build_game(vc6: Path, jobs: int, compile_only: bool = False) -> tuple[dict, Path]:
+def default_retail() -> Path | None:
+    """The user's game copy: $MCM2_EXE, else work/game/mcm2.exe when present."""
+    if os.environ.get('MCM2_EXE'):
+        return Path(os.environ['MCM2_EXE'])
+    return DEFAULT_RETAIL if DEFAULT_RETAIL.is_file() else None
+
+
+def build_game(vc6: Path, jobs: int, compile_only: bool = False,
+               retail: Path | None = None, resources: bool = True) -> tuple[dict, Path]:
     config = ROOT / 'config/game_build.json'
     spec = json.loads(config.read_text())
     output = ROOT / 'work/game-build'
@@ -317,6 +443,7 @@ def build_game(vc6: Path, jobs: int, compile_only: bool = False) -> tuple[dict, 
         env['LIB'] = windows_path(libdir, runner)
         env['PATH'] = str(find_vc6_bin(vc6)) + os.pathsep + env.get('PATH', '')
         sources = source_files(ROOT, spec)
+        resource_config(ROOT, spec)  # a malformed entry fails before anything compiles
         source_flags = compile_flags(ROOT, spec)
         outside = sorted(str(path) for path in source_flags if path not in sources)
         if outside:
@@ -365,6 +492,12 @@ def build_game(vc6: Path, jobs: int, compile_only: bool = False) -> tuple[dict, 
             if library is None:
                 raise ValueError(f'missing import library: {name}')
             libraries.append(library)
+        report['stage'] = 'resources'
+        report['resources'] = build_resources(build, vc6, runner, env, spec, retail, resources)
+        if not report['resources']['built'] and 'reason' not in report['resources']:
+            return report, build
+        compiled_resources = ([Path(report['resources']['res'])]
+                              if report['resources']['built'] else [])
         report['stage'] = 'link'
         alias_objects = []
         if spec.get('link_aliases'):
@@ -372,10 +505,13 @@ def build_game(vc6: Path, jobs: int, compile_only: bool = False) -> tuple[dict, 
             write_alias_object(alias_object, spec['link_aliases'])
             alias_objects.append(alias_object)
         report['link'] = link_game(build, [Path(r['object']) for r in report['sources']] + alias_objects,
-                                   libraries, vc6, runner, env)
+                                   libraries, vc6, runner, env, compiled_resources)
         report['linked'] = report['link']['linked']
         if report['linked']:
             report['stage'] = 'linked_runtime_unverified'
+            if compiled_resources:
+                report['resources']['rsrc'] = compare_images(
+                    PEImage(report['link']['executable']), PEImage(retail))
         return report, build
     except (ValueError, OSError) as exc:
         report['error'] = str(exc)
@@ -391,16 +527,30 @@ def main() -> int:
                         default=os.environ.get('VC6_ROOT', str(ROOT / 'work/vc6sp3-disc')))
     parser.add_argument('-j', '--jobs', type=int, default=4)
     parser.add_argument('--compile-only', action='store_true')
+    parser.add_argument('--retail', type=Path, default=default_retail(),
+                        help='the game copy the resource icons come from (default $MCM2_EXE)')
+    parser.add_argument('--no-resources', action='store_true',
+                        help='link without the resource script (no .rsrc section)')
     args = parser.parse_args()
     if args.jobs < 1:
         parser.error('--jobs must be positive')
-    report, build = build_game(args.vc6_root.resolve(), args.jobs, args.compile_only)
+    report, build = build_game(args.vc6_root.resolve(), args.jobs, args.compile_only,
+                               args.retail, not args.no_resources)
     print(f'Report: {build / "report.json"}')
     if report.get('error'):
         print(report['error'], file=sys.stderr)
     if args.compile_only and report['compiled']:
         print('Compilation passed; linking and gameplay remain unverified.')
         return 0
+    resources = report.get('resources', {})
+    if resources.get('built'):
+        print(f'Resources: compiled {resources["script"]} with VC6 RC')
+        for line in describe(resources['rsrc']) if 'rsrc' in resources else ():
+            print(line)
+    elif resources.get('reason'):
+        print(f'Resources: none linked, {resources["reason"]}; the image has no .rsrc section.')
+    elif resources:
+        print(f'Resources: VC6 RC failed; see {resources.get("log")}', file=sys.stderr)
     if report['linked']:
         print(f'Linked {report["link"]["executable"]}; gameplay remains unverified.')
         return 0

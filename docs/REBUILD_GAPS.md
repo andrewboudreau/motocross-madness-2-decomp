@@ -621,7 +621,9 @@ What the entries indicate:
   probably DirectX 7 SDK libraries (provisional).
 - **Linker600 8447:** consistent with a self-made import library built by LIB
   6.00 (provisional).
-- **Cvtres500 1735:** VC6's CVTRES.EXE 5.00.1735, so one `.res` was linked.
+- **Cvtres500 1735:** one `.res` was linked. The toolchain's CVTRES.EXE
+  5.00.1736 writes this entry; the game build's Rich header gains the same one
+  ([Resources](#resources-rsrc-0x2240-bytes-one-res)).
 
 The test link gives Utc12_C/Masm613 8168/7299 for LIBCMT objects. So the 197
 SP3 C++ objects are the game (and any SP3-built static libraries), and the C
@@ -797,20 +799,17 @@ The resource directory timestamp and version are 0.
 How `src/` uses resources:
 
 - `Main.cpp` loads the icon with `LoadImage(instance, IDI_APPLICATION, IMAGE_ICON, ...)`.
-  That is exactly the numeric group id 32512, so the `.rc` must use
-  `32512 ICON "..."`, not a named ID.
+  That is the numeric group id 32512, not a named resource.
 - Every `LoadString`/`LoadStringA` call (ids such as 0xbb8-0x14dc) goes to
   `resourceInstance`, which is `lang.dll` or `uilang.dll`, not the exe.
 - The cursor comes from `LoadCursorFromFile("blank.cur")`.
 
-So the `.rc` file needs:
-
-- 1 icon group (4 images, in the order above) under id 32512;
-- 1 VERSIONINFO with the values above, plus a StringFileInfo block whose keys
-  and values must be copied from the private image;
-- language 1033.
-
-To match the bytes, it must be compiled by RC 5.00.1641 / CVTRES 5.00.1735.
+`src/krusty2/mcm2.rc` holds the icon group and the version information. The
+game build rebuilds the icon file from the user's game copy, compiles the
+script with RC 5.00.1641 and links it with CVTRES 5.00.1736. The linked
+`.rsrc` equals retail's in all 12,288 bytes with the data RVAs taken relative
+to the section; it starts a page lower than retail's, because the build's
+`.data` is shorter ([GAME_BUILD.md](GAME_BUILD.md#resources)).
 
 ### Globals: declared vs defined
 
@@ -1025,7 +1024,3 @@ Fixed by the audit:
    upper bounds that need real types and sizes. `.bss` needs sizes for about
    1 MB of unbound statics. 1,698 B of LIBCMT `.rdata` and 1,155 B of `.data`
    sections did not match uniquely; they sit inside the library-tail ranges.
-6. **Resources.** Write `mcm2.rc` with the icon group 32512 and VERSIONINFO.
-   The icon images and the version strings come from the private image and
-   must not be committed. Then confirm CVTRES 5.00.1735 output against
-   `.rsrc`.

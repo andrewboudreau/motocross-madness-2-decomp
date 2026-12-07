@@ -121,5 +121,11 @@
     "dxguid.lib",
     "strmiids.lib",
     "amstrmid.lib"
-  ]
+  ],
+  "resources": {
+    "script": "src/krusty2/mcm2.rc",
+    "icons": {
+      "mcm2.ico": 32512
+    }
+  }
 }

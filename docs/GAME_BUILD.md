@@ -62,8 +62,11 @@ how to reproduce them are in [HANDOFF.md](HANDOFF.md)):
 - The linked census (`tools/linked_accuracy.py --strict`) finds 2675 of 2839
   bound functions of 32 bytes or more strict exact: 864,745 of 1,184,871 bytes
   (73.0%). 164 bodies differ.
-- Still open ([ROADMAP.md](ROADMAP.md) W3): 76 link aliases, 398 static initializers
-  (`.CRT$XCU` entries) against retail's 351, and no `.rsrc` section.
+- Still open ([ROADMAP.md](ROADMAP.md) W3): 76 link aliases and 398 static
+  initializers (`.CRT$XCU` entries) against retail's 351.
+- With a game copy to take the icon from, the build links retail's resources;
+  the `.rsrc` section equals retail's apart from its address
+  ([Resources](#resources)).
 - A source build last ran live on 2026-11-05
   ([Source-built run status](#source-built-run-status)). The current build has
   not been run live since.
@@ -71,6 +74,72 @@ how to reproduce them are in [HANDOFF.md](HANDOFF.md)):
 A link proves that every symbol has a definition, not that the game behaves
 like retail. Behaviour is checked per function by the emulation cases and
 reviews below, and as a whole only by live runs.
+
+## Resources
+
+`src/krusty2/mcm2.rc` holds retail's resources: the application icon, group
+32512 (`IDI_APPLICATION`, which `Main.cpp` loads for its window class), and
+the version information. The icon file is not committed. When a game copy is
+given (`--retail`, else `$MCM2_EXE`, else `work/game/mcm2.exe`),
+`tools/build_game.py` rebuilds `mcm2.ico` from its RT_GROUP_ICON 32512 and
+RT_ICON 1-4 in `<build>/resources`, compiles the script there with VC6's RC
+5.00.1641 (`/l 0x409 /d NDEBUG`, VC6's headers only) and links the `.res`
+after the objects; LINK converts it with CVTRES 5.00.1736. Without a game copy,
+or with `--no-resources`, the game links without resources and the build says
+so. The report's `resources` row holds the comparison below.
+
+Measured on 2026-12-07 (build `build-68cu5n9h`):
+
+- The linked `.rsrc` equals retail's in all 12,288 bytes (virtual size 0x2240,
+  raw 0x3000) with the six data-entry RVAs taken relative to the section:
+  directory tables (ids, language 1033, timestamps and versions 0), data
+  entries (code page 0), data placement, padding and file alignment.
+- As linked, 12,282 bytes are equal. The section starts at 0x68c000, a page
+  before retail's 0x68d000, because the build's `.data` is 0x800 bytes shorter
+  in memory (0x125ca0 against 0x1264a0), so each data RVA is 0x1000 lower.
+  `SizeOfImage` differs for the same reason.
+- The Rich header gains Cvtres500 build 1735, count 1, as retail's has.
+- `.text`, `.rdata` and `.data` are byte-identical to the build without
+  resources; the linked census (2672/2839 strict) and data census are unchanged.
+
+Each spelling was tested by compiling a variant with RC, linking its `.res`
+and comparing the `.rsrc` with retail's:
+
+- Decided by the bytes: the `ICON` statement comes before `VERSIONINFO`. CVTRES
+  lays the data out in `.res` order, so version-first places the version block
+  first, and 4,828 of the 12,288 bytes match. The three (R) signs and the (C)
+  sign must reach RC as code page 1252 bytes; under code page 850 those four
+  bytes differ (12,284 match). The script is CP-1252 and says
+  `#pragma code_page(1252)`, so the machine's ANSI code page does not matter
+  (it is 1252 here, so a script without the pragma matches too).
+- Not decided by the bytes (12,288 either way): the `\0` terminators (RC 5.00
+  ends a string with one NUL either way and stores an empty value as no
+  characters), `DISCARDABLE` (memory flags stay in the `.res`),
+  `IDI_APPLICATION` against `32512`, and the `LANGUAGE` statement (the build's
+  `/l 0x409` gives 1033 too). The icon file name, `afxres.h` and the `_DEBUG`
+  branch of `FILEFLAGS` leave nothing in the output at all.
+- Strong inference: the VC6 resource editor wrote the original script. The
+  version block has the editor's twelve keys in its alphabetical order, the
+  empty ones included, its defaults (`FILEFLAGSMASK 0x3f`, `FILEOS 0x40004`,
+  `FILETYPE 1`) and an escaped `\r\n`. The reconstruction follows the editor's
+  layout. The editor's bookkeeping (a `resource.h` of `_APS_NEXT_*` values and
+  the `TEXTINCLUDE` blocks) leaves no trace in the binary and is not
+  reconstructed. The script name is provisional.
+
+On Windows 11 the Program Compatibility Assistant opens a dialog for every run
+of `RC.EXE` in the IDE's `Common/MSDev98/Bin` (beside `MSDEV.EXE`) and for
+none of the same file elsewhere, so the build runs a copy of `RC.EXE` and
+`RCDLL.DLL` from `<build>/resources/rc`.
+
+```bash
+PYTHONPATH=. python tools/build_game.py --vc6-root "$VC6_ROOT"   # prints the .rsrc comparison
+PYTHONPATH=. python -m unittest discover -s tests -p test_game_resources.py
+```
+
+The test rebuilds the icon from synthetic resources without private inputs.
+With `MCM2_EXE` and `VC6_ROOT` set, it compiles the script, links the `.res`
+into a resource-only DLL and requires all 12,288 bytes of `.rsrc` to equal
+retail's.
 
 ## Best-guess admissions
 

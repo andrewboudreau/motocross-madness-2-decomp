@@ -31,7 +31,7 @@ python tools/emu_diff.py <case> -n 30               # one case at a time
 | Initialised game data, strings, reals and GUIDs equal retail where a symbol is bound. | C | `linked_data_accuracy.py`: 0 different. 479 nonzero retail runs (7,686 B, 198 code-referenced) are covered by no bound symbol. |
 | Bindings are consistent. | C | `audit_bindings.py` on 2026-12-07: 227 files, 14,449 bindings, 0 findings. At the audit: 19,383 bindings, 0 findings; 0 link aliases bound to a different VA. |
 | Imports equal retail (244 functions, 15 DLLs), names and hints included. | C | Build `build-qz1cs5ms` against `work/game/mcm2.exe` with `pefile`. `blade.dll` and `DINPUT.dll` are imported by undecorated name with retail's hints (2, 3 and 1): `build_game.py` turns VC6 LIB's ordinal entries from `config/game-imports/*.def` into SDK-style imports by name. |
-| The exe has no `.rsrc` section. | C | Retail carries 4 icons, a group icon and a version block (8,768 B). No dialogs or strings live in the retail exe. |
+| Given a game copy, the build links retail's resources; its `.rsrc` equals retail's (2026-12-07). | C | Build `build-68cu5n9h`: `src/krusty2/mcm2.rc` compiled by VC6 RC with the icon rebuilt from `$MCM2_EXE`; 12,288 of 12,288 bytes equal with data RVAs taken relative to the section, which starts a page lower ([GAME_BUILD.md](GAME_BUILD.md#resources)). Retail carries 4 icons, a group icon and a version block (8,768 B), no dialogs or strings. A build without a game copy has no `.rsrc`. |
 | A source build booted to title, loaded a track, rendered a race and returned to the menu. | C | Run of 2026-11-05 20:55 in `work/run/srcbuild` (exe `090daf45...`), `MCM2_AUTORACE`: the Donner Pass stunt quarry (`Quarry01`) at 640x480x16 on the HAL device under the runtime shim; 24 frames, clean `ExitProcess` after 4 minutes. |
 | The loading backdrop no longer stays behind the HUD. | S | Absent in every race frame of that run; no later run confirms it. |
 | The current build boots and races. | P | Not run since 2026-11-05; 529 commits to `src/` since then (2026-12-07, [ROADMAP.md](ROADMAP.md)). |
@@ -54,7 +54,7 @@ Score is the masked linked score from `linked_accuracy.py`. "Emu" means a
 | Step | Retail VA | State | Notes |
 |---|---|---|---|
 | CRT entry, static initializers | 0x5380a5 | library; emulated | All initializers run in both images (`static_initializers.py`). |
-| `WinMain`, `WinMainBody`, window, `MainWindowProc` | 0x4a0bc0, 0x4a0680, 0x4a0c50, 0x4a0d50 | exact | Icon load returns NULL without `.rsrc` (cosmetic). |
+| `WinMain`, `WinMainBody`, window, `MainWindowProc` | 0x4a0bc0, 0x4a0680, 0x4a0c50, 0x4a0d50 | exact | The icon comes from the linked `.rsrc`; a build without a game copy has none, and the icon load returns NULL (cosmetic). |
 | `GetDXVersion` | 0x448560 | exact | 720-scenario native differential test, no emu case. |
 | `FindDataDirectory` | 0x523c90 | exact | Needs the registry values the shim writes. |
 | `PCGame::StartUp` | 0x4bfc50 | exact | |
@@ -197,7 +197,9 @@ check one function at a time on random and edge inputs, not integrated play.
    through the shim on a real desktop.
 9. **Timing** (S): closed. `Game::Tick` and the profiler calibration are
    strict exact, RDTSC included.
-10. **No `.rsrc`** (C): no icon or version info. Cosmetic.
+10. **Resources** (C): closed on 2026-12-07 for a build given a game copy,
+    whose `.rsrc` equals retail's. Without one the exe has no icon or version
+    info. Cosmetic.
 
 ## Worklist
 
@@ -218,7 +220,7 @@ check one function at a time on random and edge inputs, not integrated play.
 | 13 | Done, except the clipper object: `g_SharedNormalDistribution` (0x56ece0) is defined in `NormalDistribution.cpp`, whose `__FILE__` string follows it in retail `.data` (VC6 lays them out in that order); `Group4_EcoBridges.cpp` is gone. The visibility box strip is one D3DLVERTEX-shaped array, so the constructor's 0x2000ffff colour reaches DrawBox's lines as in retail (constructor 0x52d340 and DrawBox 0x52e1f0 stay exact). The 5,000-entry grid texture tables fill retail's gaps exactly. `g_visibilityClipper` stays an empty static: retail gives no size or owner. | - | Removes known layout differences. |
 | 14 | Done: all 19 are reviewed. BuildFaceGeometry was already strict exact and moved into CubeDraw.cpp. 35 differential cases over the other bodies (one new, `halve8`) re-ran clean, 0 of 8392 runs differ. PrepareGeometry (the debug Atmosphere page) differs only in register choice and one independent move (docs/GAME_BUILD.md#best-guess-review). | - | No candidate source is best-guess any more. |
 | 15 | Done: `static_initializers.py` answers `GetVersionExA` and the other imports the game object's initializer calls (directory, IMM32, drives, locale, registry, CRT TLS) with fixed values. All initializers run in both images; 11 more data bindings compare and match, among them the trig tables and `g_TrackGameInstance` (docs/REBUILD_GAPS.md). | - | Completes the static-initializer check. |
-| 16 | Link a `.rsrc` with user-supplied icons and a version block. | 0.5 day | Icon and file properties; no data may be committed. |
+| 16 | Done (2026-12-07): `build_game.py` rebuilds the icon from the user's game copy in the build directory (it is never committed), compiles `src/krusty2/mcm2.rc` with VC6 RC and links the `.res`. The `.rsrc` equals retail's ([GAME_BUILD.md](GAME_BUILD.md#resources)). | - | Icon and file properties. |
 | 17 | Done: VC6 LIB writes no import by undecorated name from a `.def`, but VC6 LINK reads one (WINNT.H `IMPORT_OBJECT_NAME_UNDECORATE`), as in the SDK's import libraries. `build_game.py` sets that name type on the `.def` entries given as `name@N @hint` without NONAME; the hint stays. `DirectInputCreateEx` and both `blade.dll` imports are now by name with retail's hints; the whole import table equals retail. Built and audited, not yet run. | - | Removes a machine-specific ordinal. |
 | 18 | Done (not yet run): the shim turns its hooks on for a source build when the `mcm2.map` beside it carries the exe's PE link timestamp (`Timestamp is` line; equal in the last three builds, retail differs). A stale map does not count. `MCM2_FORCE_RUNTIME` stays as an override. | - | Drops `MCM2_FORCE_RUNTIME` from every run. |
 | 19 | Exercise podium, replay and return-to-menu with `MCM2_AUTORACE_EXIT`, then a full lap by hand. | 30 min of user time | These paths have never run in a source build. |
