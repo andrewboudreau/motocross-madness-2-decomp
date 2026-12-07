@@ -716,12 +716,18 @@ void FillTgaHeader16(TgaFile* file, void* bits, int width, int height) {
 // pixels are swapped in place and written in blocks; 16-bit rows go as
 // they are for 555 and pixel by pixel as 555 for 565. The 16-bit failures
 // return without closing the file, as in retail.
-// Not exact (418 of 1074 bytes in place: the frame and branches line up,
-// but VC6 gives the loop variables other dead argument slots; docs/TGAFILE.md).
+// The depths are one if / else if / else sharing the final close and
+// `return 1`: retail's empty-image guards all jump to that block
+// (0x00512d9d), which VC6 copies after the other loops. The stride
+// argument becomes the row pitch in pixels (retail keeps the 32-bit pitch
+// in the stride slot).
+// Not exact (570 of 1074 bytes in place, 1073 compiled: VC6 gives the 24-bit
+// and 565 column counters ebx and reloads `file` from its slot, where retail
+// keeps `file` in ebx and the counters in memory, so the dead argument
+// slots differ; docs/TGAFILE.md).
 int WriteTga(TgaFile* file, unsigned int stride, int greenMask, int descriptor) {
     int row;
     int column;
-    unsigned int pitch;
     FILE* stream = fopen(file->name, "wb");
     if (!stream)
         return 0;
@@ -735,9 +741,9 @@ int WriteTga(TgaFile* file, unsigned int stride, int greenMask, int descriptor) 
         fwrite(&file->bitsPerPixel, 1, 1, stream) != 1 || fwrite(&file->descriptor, 1, 1, stream) != 1)
         goto failed;
     if (file->bitsPerPixel == 24) {
-        pitch = (stride ? stride : file->width * 3) / 3;
+        stride = (stride ? stride : file->width * 3) / 3;
         for (row = 0; row < file->height; row++) {
-            RgbPixel* source = (RgbPixel*)file->bits + row * pitch;
+            RgbPixel* source = (RgbPixel*)file->bits + row * stride;
             for (column = 0; column < file->width; column++, source++) {
                 RgbPixel pixel = *source;
                 unsigned char red = pixel.red;
@@ -747,13 +753,10 @@ int WriteTga(TgaFile* file, unsigned int stride, int greenMask, int descriptor) 
                     goto failed;
             }
         }
-        fclose(stream);
-        return 1;
-    }
-    if (file->bitsPerPixel == 32) {
-        pitch = (stride ? stride : file->width * 4) / 4;
+    } else if (file->bitsPerPixel == 32) {
+        stride = (stride ? stride : file->width * 4) / 4;
         for (row = 0; row < file->height; row++) {
-            RgbaPixel* pixel = (RgbaPixel*)file->bits + row * pitch;
+            RgbaPixel* pixel = (RgbaPixel*)file->bits + row * stride;
             for (column = 0; column < file->width; column++, pixel++) {
                 RgbaPixel swapped = *pixel;
                 unsigned char red = swapped.red;
@@ -763,26 +766,23 @@ int WriteTga(TgaFile* file, unsigned int stride, int greenMask, int descriptor) 
             }
         }
         int count = file->height * file->width;
-        int block = file->width * pitch;
+        int block = file->width * stride;
         RgbaPixel* pixels = (RgbaPixel*)file->bits;
         for (int written = 0; written < count; written += block) {
             if ((int)fwrite(pixels, 4, block, stream) != block)
                 goto failed;
             pixels += block;
         }
-        fclose(stream);
-        return 1;
-    }
-    {
-        pitch = (stride ? stride : file->width * 2) / 2;
+    } else {
+        stride = (stride ? stride : file->width * 2) / 2;
         if (greenMask == 0x3e0) {
             for (row = 0; row < file->height; row++) {
-                if ((int)fwrite((unsigned short*)file->bits + row * pitch, 2, file->width, stream) != file->width)
+                if ((int)fwrite((unsigned short*)file->bits + row * stride, 2, file->width, stream) != file->width)
                     return 0;
             }
         } else {
             for (row = 0; row < file->height; row++) {
-                unsigned short* source = (unsigned short*)file->bits + row * pitch;
+                unsigned short* source = (unsigned short*)file->bits + row * stride;
                 for (column = 0; column < file->width; column++, source++) {
                     int pixel = (*source >> 1) & 0x7fe0 | *source & 0x1f;
                     if (fwrite(&pixel, 2, 1, stream) != 1)
@@ -790,9 +790,9 @@ int WriteTga(TgaFile* file, unsigned int stride, int greenMask, int descriptor) 
                 }
             }
         }
-        fclose(stream);
-        return 1;
     }
+    fclose(stream);
+    return 1;
 failed:
     fclose(stream);
     return 0;

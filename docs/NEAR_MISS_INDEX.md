@@ -23,7 +23,7 @@ later change moved the score, the "what differs" note can describe the
 earlier build; the status comment next to the definition and the unit doc
 are current.
 
-Counts: a 3, b 82, c 72, total 157 (recounted from the rows, 2026-12-07).
+Counts: a 3, b 83, c 71, total 157 (recounted from the rows, 2026-12-07).
 
 When a row closes, delete it and update the counts; its lesson goes to the
 unit doc and, if it generalises, to the
@@ -170,7 +170,7 @@ code really differs; `tools/rebuild_coverage.py` and
 | render/TextService | `0x0050b080` | 530/890 | b | 30 differing instructions: w and v trade esi and a stack slot; row offsets in other registers |
 | render/TextService | `0x0050b400` | 398/758 | b | 31 differing instructions: w and v trade esi and a stack slot; row offsets in other registers |
 | render/TextService | `0x0050b700` | 398/758 | b | 31 differing instructions: w and v trade esi and a stack slot; row offsets in other registers |
-| render/Tgafile | `0x00512990` | 418/1083 | c | 49 code diffs |
+| render/Tgafile | `0x00512990` | 570/1074 | b | shared `fclose; return 1` tail and the stride slot are retail's; VC6 gives the 24-bit and 565 column counters ebx and reloads `file`, so the dead argument slots differ |
 | track/SceneManager | `0x004edfe0` | 5289/5335 | b | instruction stream aligned, frame 0xcfc as retail (sound scalars local to the sound block, `automatic` local to the keyFramed block); left: the low scalar slots 4..0x20 (retail puts the random-set spill in fps's home at 8 and keeps i alone at 0x10; here the spill shares i's home at 4 and fps sits at 0x1c) and the [base + index] order of the two motionCount reads at the motions allocation |
 | track/Track | `0x00517340` | 102/1533 | b | 44 code diffs: retail lacks `mov [esp + N], 0`; `add esp, 0x24` vs `add esp, 0x20`; frame 0x24 vs 0x20 |
 | track/TrackOverlay | `0x00519a20` | 605/1004 | c | 31 code diffs: retail lacks `mov ebp, ecx`; retail adds `push edi ; mov edi, ecx ; xor ebx, ebx` |

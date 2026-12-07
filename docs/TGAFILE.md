@@ -58,15 +58,41 @@ it moved in from its sample): the writer `0x00512990` (1074 bytes). It opens the
 by field and the pixels: 24-bit one by one with red and blue swapped,
 32-bit swapped in place then in blocks, 16-bit rows as they are for 555
 (green mask 0x3e0) or pixel by pixel converted from 565. The 16-bit
-failures return without closing the file. The frame and branches line up;
-the loop variables land in different dead argument slots.
-Retail (1074 bytes) clears each row loop's counter and row offset from a
-zero register (`xor eax, eax; cmp [esi], ax; mov [esp + N], eax`) where VC6
-here stores immediates (1083 bytes, 418 strict). Tried 2026-11-28: `row`
-and `column` declared in their `for` as the sibling readers do (423 strict
-but 1087 bytes and one aligned instruction fewer; not kept), only `row`
-there (422/1087), only `column` (418), and an explicit `int offset = 0;`
-row offset stepped in the 24-bit loop's increment (418, the same code).
+failures return without closing the file.
+The three depths are one `if / else if / else` followed by a single
+`fclose(stream); return 1;`: retail's empty-image guards (24-bit rows, the
+32-bit block loop, 555 and 565 rows) all jump to the copy after the 565 loop
+(`0x00512d9d`), and VC6 duplicates that block after the 24-bit, 32-bit and
+555 loops. With a close and return in each branch (the earlier form) every
+guard jumped to its own copy (1083 bytes, 418 strict); the shared tail gives
+568 at 1073 bytes. The stride argument is reused as the row pitch in pixels
+(`stride = (stride ? stride : file->width * 3) / 3;`): retail keeps the
+32-bit pitch in the stride slot (`[esp + 0x1c]`), as this form does, where a
+separate `pitch` local went to `[esp + 0x10]` (570).
+Left (570 of 1074, 1073 compiled): VC6 gives the 24-bit and 565 column
+counters ebx and reloads `file` from its argument slot, where retail keeps
+`file` in ebx and the counters in memory, so the dead argument slots of the
+row, row offset and pixel locals differ, and retail clears the 24-bit row
+and offset from a zero register (`xor eax, eax; cmp [esi], ax`).
+Tried 2026-12-07 with the shared tail, without moving that allocation:
+declaration order and one-line declarations of `row`/`column`, `column`
+(or both) declared in each `for` (548 with `row` too: the 16-bit
+`row = 0` is no longer hoisted above the green-mask test, as retail does),
+`goto done` from the 24-bit or 32-bit branch only (489/457, which flip one
+region), the 24-bit and 32-bit failures written as `{ fclose(stream);
+return 0; }` (562/564: the 565 loop then keeps `file` in ebx as retail, the
+24-bit loop still does not), `source[column]`, `++source`, `source += 1` or
+`source++` in the body, `SwapBytes(pixel.red, pixel.blue)`, the pixel
+declared per branch (all 564..570), `*source++` (383: the increment moves
+before the fwrite, but the 24-bit loop keeps `file` in ebx), a `pixel`
+declared at the top (30), `if (!stride) stride = ...; stride /= 3;` (382),
+a `switch` on the depth (357) and twelve header `if`s each closing the file
+(18). A declaration-count scan of the 570 form gives 570 at every count.
+Tried 2026-11-28 (each branch with its own return): `row` and `column`
+declared in their `for` as the sibling readers do (423 strict but 1087
+bytes and one aligned instruction fewer; not kept), only `row` there
+(422/1087), only `column` (418), and an explicit `int offset = 0;` row
+offset stepped in the 24-bit loop's increment (418, the same code).
 
 The stream is TextureMap.h's `FileStream` (0x134 bytes; the
 constructor `0x00460d10`, destructor `0x00460d60` and `0x00460f50`, which
