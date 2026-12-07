@@ -82,7 +82,7 @@ The 25 functions:
 | `ProjectedShadow::RenderShadow` | 0x004db8c0 | 2 |
 | `ProjectedShadow::TintCasterVertices` | 0x004dc2b0 | 2 |
 | `Scene::Tick` | 0x004eab00 | 1 |
-| PrepareGeometry (unbound) | 0x00507610 | 1 |
+| `Terrain::PrepareGeometry` | 0x00507610 | 1 |
 | `Terrain::QueryGround` | 0x00507c10 | 2 |
 | `TerrainShadow::BuildShadowVertices` | 0x00509aa0 | 6 |
 | `NameOverlay::Tick` | 0x00518f30 | 1 |
@@ -323,15 +323,15 @@ is left. The linked columns give masked / strict, before -> after.
 | `BonusObjectManager::ShowValue` | 0x0048d1e0 | masked 47, aligned 168/257 | masked 54/772, aligned 243/257; later **strict 864/864** | 0.867 -> 0.967 | 0.608 -> 0.955 |
 | `KrustyBike::PickTrick` | 0x0048d780 | - | masked 49/256, aligned 85/97; later **strict 291/291** | 0.804 -> 0.874 | 0.776 -> 0.874 |
 | `KrustyBike::SelectRiderPose` | 0x0048e3e0 | strict 166/2744, aligned 504/718 | strict 173/2744, aligned 543/718; later strict 2729/2744 | 0.789 -> 0.842 | 0.744 -> 0.827 |
-| LightAny | 0x0049e6b0 | masked 155, aligned 512/892 | masked 137, aligned 565/892 | unbound | unbound |
-| LightOne | 0x0049f1c0 | aligned 368/590 | aligned 397/590 | unbound | unbound |
-| LightAmbientPlusOne | 0x0049f8d0 | aligned 405/681 | aligned 517/681 | unbound | unbound |
+| LightAny | 0x0049e6b0 | masked 155, aligned 512/892 | masked 137, aligned 565/892; bound 2026-12-07 with the colour cast inline: strict 382/2764, aligned 584/867 | unbound | unbound |
+| LightOne | 0x0049f1c0 | aligned 368/590 | aligned 397/590; bound 2026-12-07: strict 53/1808, aligned 406/590 | unbound | unbound |
+| LightAmbientPlusOne | 0x0049f8d0 | aligned 405/681 | aligned 517/681; bound 2026-12-07: strict 244/2235, aligned 544/697 | unbound | unbound |
 | `Character::ApplyMotionAtPhase` | 0x004a8bf0 | - | strict 65/81, aligned 26/28; later **strict 81/81** | 0.667 -> 0.929 | 0.381 -> 0.929 |
 | `Character::ApplyMotionBlendAtPhase` | 0x004a8c50 | - | masked 95/891, aligned 296/341 | 0.879 -> 0.948 | 0.618 -> 0.772 |
 | `Character::ApplyFourMotionBlendAtPhase` | 0x004a9050 | - | strict 146/2138, aligned 472/677 | 0.758 -> 0.890 | 0.414 -> 0.411 |
 | `ParticleManager::Render3D` | 0x004bac60 | masked 174, aligned 446/773 | masked 191/2347, aligned 455/773 | 0.712 -> 0.731 | 0.446 -> 0.435 |
 | `Scene::Tick` | 0x004eab00 | masked 655, aligned 252/306 | masked 856/910, aligned 278/306; later **strict 958/958** | 0.941 -> **1.000** | 0.725 -> 0.833 |
-| PrepareGeometry | 0x00507610 | masked 388/591, aligned 207/219 | masked 450/587, aligned 189/219 | unbound | unbound |
+| `Terrain::PrepareGeometry` | 0x00507610 | masked 388/591, aligned 207/219 | masked 450/587, aligned 189/219; bound 2026-12-07: strict 586/783, aligned 193/219 | unbound | unbound |
 | `Terrain::QueryGround` | 0x00507c10 | masked 48/3224, aligned 458/970 | masked 287/2765, aligned 814/970 | 0.899 -> 0.902 | 0.222 -> 0.429 |
 | `NameOverlay::Tick` | 0x00518f30 | masked 4/408 | **strict 205/205** | - -> **1.000** | - -> **1.000** |
 | `DropTextOverlay::Setup` | 0x0051af00 | masked 127/325, aligned 104/126 | strict 230/361, aligned 119/126; later **strict 361/361** | 0.853 -> 0.972 | 0.701 -> 0.964 |

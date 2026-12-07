@@ -720,7 +720,7 @@ int Terrain::CastSegment(const Vec3* from, const Vec3* to, Vec3* out,
 }
 
 // 0x00507610 (GameObject slot 12): Terrain::PrepareGeometry, after the out-of-line ClipRayToPlane
-// copies.  Not exact (masked 450/587).
+// copies.  Not exact (strict 586/783).
 // Flow (tier 1, decoded direct behaviour): skip while the 0x00574718 toggle is 0; push
 // the "Terrain" memory tag; trim the texture and mesh AgeManagers (1 MiB / 0.5 MiB
 // stale limits); select the visibility camera; clear the per-frame counters; publish the
@@ -736,8 +736,8 @@ int Terrain::CastSegment(const Vec3* from, const Vec3* to, Vec3* out,
 // rounding mode, and the asm block gives the body its `push ebp; mov ebp,esp` frame (every
 // other Terrain.cpp body matches without one), so neither /QIfist nor a frame pragma is
 // needed.  A focal length in pixels stays far inside int.
-// Matching status (VC6 SP3, vc6_o2_mt, bindings for every call and global): masked 450 of
-// 587 bytes, 189 of retail's 219 instructions align.  The difference is the helper's
+// Matching status (VC6 SP3, vc6_o2_mt, bindings for every call and global): strict 586 of
+// 783 bytes, 193 of retail's 219 instructions align.  The difference is the helper's
 // argument: retail copies the member through the FPU into the frame slot (fld; fstp), VC6
 // homes the inlined parameter with an integer move.  A helper that copies its argument into
 // a local (`float t = value; __asm fld t`) makes this body masked-exact, but costs more in
@@ -752,9 +752,10 @@ int Terrain::CastSegment(const Vec3* from, const Vec3* to, Vec3* out,
 extern int g_gridDrawFrameCount;        // 0x0068a304
 extern int g_gridBoxTests;              // 0x0068a084
 
-// Unbound in retail bindings: 0x0066529c, 0x0068a088 (cleared per frame), 0x0068a2f0 /
-// 0x0068a2f4 (peak texture count / peak texture byte estimate).
-static int s_gridCounter66529c;
+// Grid1.cpp counts the textures a grid node creates for itself; the count is per frame.
+extern int g_grid1OwnTextureCount;     // 0x0066529c
+// 0x0068a088 (cleared per frame) and 0x0068a2f0 / 0x0068a2f4 (peak texture count / peak
+// texture byte estimate) are read only here.
 static int s_gridCounter68a088;
 static int s_gridTextureCountPeak;
 static int s_gridTextureEstimatePeak;
@@ -804,7 +805,7 @@ int Terrain::PrepareGeometry()
     visibilityCamera = g_terrainToggle314 ? (int)&g_terrainSharedState
                                           : (int)((RenderTarget*)renderContext)->currentCamera;
 
-    s_gridCounter66529c = 0;
+    g_grid1OwnTextureCount = 0;
     g_gridBoxTests = 0;
     s_gridCounter68a088 = 0;
     vertexErrorTests = 0;

@@ -248,7 +248,10 @@ void LightManager::MarkChanged() {
 // in the last bit, which can move a colour by one.
 //
 // Status: LightVertices strict exact (513/513); the three workers are not exact
-// (reviewed against retail with tools/emu_cases/grid_light_vertices.py).
+// (reviewed against retail with tools/emu_cases/grid_light_vertices.py). Strict, at
+// the full retail extents with their jump tables: LightAny 382/2764 (candidate 2752),
+// LightOne 53/1808 (candidate 1624: 184 bytes short, a structural gap) and
+// LightAmbientPlusOne 244/2235 (candidate 2232).
 // LightEmitter.h's lightType values the workers distinguish.
 enum {
     kLightPoint = 1,        // position, per-vertex direction
@@ -323,11 +326,10 @@ static inline int LightingRound(float value) {
 }
 
 // One channel of a light's colour scaled to 0..255, truncated as retail's
-// `fld; fmul 255.0f; call __ftol`. No retail body: retail expands this cast in
-// the three workers. It stays an out-of-line helper here, so the workers keep
-// the bytes they had when it lived in its own file; expanding it is a separate
-// matching step (each call is where retail's inline cast is).
-int LightingColorByte(float channel) {
+// `fld; fmul 255.0f; call __ftol`. Retail has no out-of-line copy: the cast is
+// expanded in the three workers, and the inline form brings all three closer
+// (aligned 565 -> 584, 397 -> 406, 526 -> 544 instructions).
+inline int LightingColorByte(float channel) {
     return (int)(channel * 255.0f);
 }
 

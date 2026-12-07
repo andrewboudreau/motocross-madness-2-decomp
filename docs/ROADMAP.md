@@ -61,14 +61,20 @@ each batch must pass before it is pushed.
 
 ### W0. Truth and registration (S, first)
 
-- Refresh the calibration snapshot and progress page (done 2026-12-07); add the
-  calibration case for ProcessCameraInput 0x463a30 (done).
-- Register what the gates cannot see: Terrain::PrepareGeometry 0x507610 at its
-  true 783-byte extent, with a binding; the shadow edge set-up 0x461d60 and fill
-  0x461e60; the LightManager workers' strict rows; the VCRInterface::Tick
-  extent (2412 with its jump table).
-- Check SceneManager's `_$E2/5/8/11` bindings, which point at Griddraw
-  addresses while SceneManager has four 16-byte holes.
+- Done 2026-12-07:
+  - Calibration snapshot and progress page refreshed; ProcessCameraInput
+    0x463a30 has its calibration case.
+  - Terrain::PrepareGeometry 0x507610 is registered at 783 bytes and fully
+    bound (strict 586/783). Its per-frame reset now clears Grid1's own-texture
+    count 0x66529c, as retail does, instead of a private static (a behaviour fix).
+  - The LightManager workers are registered at their full extents in
+    `src/reconstructed/targets.json` (LightAny 2764, LightOne 1808,
+    LightAmbientPlusOne 2235) and strictly measured. The light-colour cast is
+    inline as in retail, which removes a build-only function.
+  - The VCRInterface::Tick extent (2412, with its jump table) is registered.
+  - SceneManager's `_$E2/5/8/11` stubs are rebound from Griddraw's copies
+    (identical `jmp +0x10` bytes) to its own 0x4ecb70/0x4ecbc0/0x4eccc0/0x4ecd10.
+- Left: the shadow edge set-up 0x461d60 and fill 0x461e60 (W3).
 - Fix the public false claims: README, VC6_MATCHING intro, GAME_BUILD "Current
   gaps", BUILD_TO_RACE, UNIT_LAYOUT figures, HANDOFF gates.
 - Proof: calibration, `audit_bindings`, `progress --check`, `make test`.

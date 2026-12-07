@@ -22,10 +22,10 @@ SOURCE = 'src/krusty2/broadphase/Terrain.cpp'
 
 COMPUTE_RATIOS = 0x00507bb0
 EXTREME_EVERY = 25
-# The unit's file-local statistics stand in for these retail globals (see the source).
+# Grid1's texture counter and the unit's file-local statistics at their retail addresses.
 BINDINGS = {
     '?ComputeRatios@Terrain@@QAEXXZ': COMPUTE_RATIOS,
-    '_s_gridCounter66529c': 0x0066529c,
+    '?g_grid1OwnTextureCount@@3HA': 0x0066529c,
     '_s_gridCounter68a088': 0x0068a088,
     '_s_gridTextureCountPeak': 0x0068a2f0,
     '_s_gridTextureEstimatePeak': 0x0068a2f4,

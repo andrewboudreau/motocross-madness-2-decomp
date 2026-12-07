@@ -312,6 +312,16 @@
   {
     "class": "Terrain",
     "source": "Terrain.cpp",
+    "candidate_symbol_contains": "?PrepareGeometry@Terrain@@",
+    "target_va": "0x00507610",
+    "target_size": 783,
+    "expect": "partial",
+    "notes": "GameObject slot 12. Complete retail extent 783 bytes (ends mov esp,ebp; pop ebp; ret, then one pad byte); strict 586/783, 193 of 219 instructions aligned, candidate 782 bytes. The focal-length conversion calls retail's inline-asm FloatToIntFistp helper (docs/INLINE_ASM_FLOATTOINT.md): retail homes the helper's float argument with fld/fstp, VC6 with an integer move, which shifts the rest of the body. The per-frame counter resets include Grid1's own-texture count (0x0066529c, g_grid1OwnTextureCount). Emu case terrain_prepare_geometry: 0 of 1600 differ.",
+    "bindings": "Terrain.bindings.json"
+  },
+  {
+    "class": "Terrain",
+    "source": "Terrain.cpp",
     "candidate_symbol_contains": "OnInputEvent@Terrain",
     "target_va": "0x00507920",
     "target_size": 5,
