@@ -22,9 +22,9 @@ from test_edit_box_draw import signature
 from test_uianim_connections import whole_object, pin, FILENAMES
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCES = ('src/reconstructed/DlgProcs.cpp', 'src/reconstructed/ProCircuitProcs.cpp')
+SOURCES = ('src/reconstructed/dlgprocs.cpp', 'src/reconstructed/ProCircuitProcs.cpp')
 RENDER = 'src/reconstructed/D3DIMSoulTree.cpp'
-GARAGE = 'src/reconstructed/KrustyUI.cpp'
+GARAGE = 'src/reconstructed/krustyui.cpp'
 CHARACTER = 'src/krusty2/motion/D3DIMSoultreeMotnctrl.cpp'
 MATERIAL = 'src/reconstructed/SoultreeMaterial.cpp'
 PROVIDER = '?ReplaceMaterialTexture@D3DIMSoultreeObject@@QAEHHPBDPAUTextureContext@@@Z'

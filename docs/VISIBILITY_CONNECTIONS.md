@@ -64,8 +64,8 @@ conversion, hidden result argument, or pointer adjustment was introduced.
 The retained baseline fingerprints cover every nondebug section byte, flags,
 relocation kind/addend and resolved section/offset destination in four objects
 (current pins; the CubeDrawNearMisses object went away when BuildFaceGeometry
-moved into CubeDraw.cpp, FollowCameraNearMisses when its four bodies moved
-into FollowCamera.cpp, and TrackOverlayNearMisses when its bodies moved into
+moved into cubedraw.cpp, FollowCameraNearMisses when its four bodies moved
+into FollowCam.cpp, and TrackOverlayNearMisses when its bodies moved into
 TrackOverlay.cpp; eleven duplicate COMDATs went away with it):
 
 | Object | Sections | Relocations |

@@ -16,7 +16,7 @@ from tools.match import compare
 from tools.run_calibration import CASES
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCES = ('src/reconstructed/KrustyUI.cpp',
+SOURCES = ('src/reconstructed/krustyui.cpp',
            'src/krusty2/shadow/ProjectedShadow.cpp', 'src/krusty2/shadow/D3DIMSoultreeShadow.cpp',
            'src/reconstructed/gameobj.cpp')
 ROUTES = (

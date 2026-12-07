@@ -43,7 +43,7 @@ INDIRECT = {0x519cbe:'dword ptr [edx + 0x44]', 0x519cd0:'dword ptr [0x550070]',
 # Each extraction is checked against both complete retail and the actual full TU.
 HELPER_GROUPS = [
     ('iteration', '#include "BikeRaceCore.h"\n#include "TrackGame.h"\n#include "RaceMode.h"\n',
-     [('BikeRace', 'KrustyBike* BikeRace::NextBike(', 0x4204e0, 162)]),
+     [('bikerace', 'KrustyBike* BikeRace::NextBike(', 0x4204e0, 162)]),
     ('format', '#include <stdio.h>\n#include "Track.h"\n',
      [('Track', 'void FormatMinutesSeconds(', 0x518640, 67)]),
     ('comparator', '#include "TrackOverlay.h"\n#include "EventManager.h"\n',
@@ -53,19 +53,19 @@ HELPER_GROUPS = [
      [('trkgame', 'int TrackGame::LoadResourceString(', 0x521970, 189)]),
     ('surface', '#include <string.h>\n#include "PCTextureMap.h"\n#include "PCRenderTarget.h"\n'
      '#include "TrackGame.h"\n#include "D3DConstants.h"\n#include "Tgafile.h"\n#include "Overlay.h"\n',
-     [('PCTextureMap', 'void* PCTextureMap::LockSurface(', 0x4c79e0, 99),
-      ('PCTextureMap', 'int PCTextureMap::UnlockSurface(', 0x4c7a50, 25),
-      ('PCTextureMap', 'int PCTextureMap::Upload(', 0x4c7640, 385),
+     [('PCTexMap', 'void* PCTextureMap::LockSurface(', 0x4c79e0, 99),
+      ('PCTexMap', 'int PCTextureMap::UnlockSurface(', 0x4c7a50, 25),
+      ('PCTexMap', 'int PCTextureMap::Upload(', 0x4c7640, 385),
       ('Tgafile', 'int PixelFormatBytesPerPixel(', 0x511970, 78),
-      ('Overlay', 'int Overlay::TintRows(', 0x4b6880, 484)])]
+      ('overlay', 'int Overlay::TintRows(', 0x4b6880, 484)])]
 PRODUCERS = [
     ('TrackOverlay', '??0StatsOverlay@@', 0x519370, 133),
     ('TrackOverlay', '?LoadPanel@StatsOverlay@@', 0x5194b0, 976),
     ('TrackOverlay', '?Redraw@StatsOverlay@@', 0x5198a0, 96),
     ('TrackOverlay', '?RenderPre3D@StatsOverlay@@', 0x519940, 61),
-    ('PCTextureMap', '??0PCTextureMap@@', 0x4c5f00, 46),
-    ('Overlay', '??0Overlay@@', 0x4b5e20, 120),
-    ('Overlay', '?Attach@Overlay@@', 0x4b5f50, 583)]
+    ('PCTexMap', '??0PCTextureMap@@', 0x4c5f00, 46),
+    ('overlay', '??0Overlay@@', 0x4b5e20, 120),
+    ('overlay', '?Attach@Overlay@@', 0x4b5f50, 583)]
 
 
 def record(obj, portable=False):
@@ -184,10 +184,10 @@ class StatsStandingsTests(unittest.TestCase):
                 report=compare(image,canonical[unit],symbol,va,size,ROOT/f'src/reconstructed/{unit}.bindings.json')
                 self.assertTrue(report['strict_exact'],report);strict+=1
             restore_unit=output/'restore_rect_unit.cpp'
-            restore_unit.write_text(standalone_source(ROOT/'src/reconstructed/Overlay.cpp',['Overlay::RestoreRect']),encoding='latin1')
+            restore_unit.write_text(standalone_source(ROOT/'src/reconstructed/overlay.cpp',['Overlay::RestoreRect']),encoding='latin1')
             restore_path,restore=compile_source(restore_unit,'restore')
             report=compare(image,restore,'?RestoreRect@Overlay@@',0x4b6710,365,
-                           ROOT/'src/reconstructed/Overlay.bindings.json')
+                           ROOT/'src/reconstructed/overlay.bindings.json')
             self.assertEqual((report['candidate_size'],report['strict_match']['matching_positions']), (365,105))
             # The source graph uses this already-reviewed nonexact helper. Both
             # whole-method runs share it; its own larger regression is separate.

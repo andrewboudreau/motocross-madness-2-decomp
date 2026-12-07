@@ -12,10 +12,10 @@
     "eco_light": {"how": "tests/test_eco_light_connections.py test_eco_quadtree_connections.whole_object(obj) with FILENAMES = the pinned sources and src/reconstructed/ContainerList.h: every nondebug section with its flags, bytes and relocation targets, those files' __FILE__ literals by repository path; section and relocation counts and the sha256 of its JSON.", "note": "Provenance and cases: tests/fixtures/eco_light_objects.json."},
     "eco_quadtree": {"how": "tests/test_eco_quadtree_connections.py whole_object(obj) with FILENAMES = SOURCES: every nondebug section with its flags, bytes and relocation targets, those files' __FILE__ literals by repository path; section and relocation counts and the sha256 of its JSON.", "note": "Provenance, renames and inventory: tests/fixtures/eco_quadtree_objects.json."},
     "edit_box_draw": {"how": "tests/test_edit_box_draw.py complete_object(obj, portable=True): every nondebug section with its flags, bytes and relocation targets, known checkout __FILE__ paths by repository path; section and relocation counts and the sha256 of its JSON.", "note": "Baselines 5c439bb (edit box draw) and 52cb3235bf1da9693869baa528340ac6a1743558 (multi-state draw). All nondebug sections, public offsets, flags, bytes, relocations and addends. Only three verified source filenames normalize checkout prefix/include path spelling for this portable pin; actual same-path before/after equality uses no exclusions. Full nondebug contents; portable pin normalizes only enumerated source filenames as test_edit_box_draw.complete_object. Same-path before/after proof has no exclusions."},
-    "edit_box_on_char": {"how": "tests/test_edit_box_on_char.py complete_object(obj): every nondebug section with its flags, bytes and relocation targets, known checkout __FILE__ paths by repository path; section and relocation counts and the sha256 of its JSON.", "note": "Baseline 0b113a3b. Only the three known checkout __FILE__ paths (GameUi.cpp, ContainerList.h, UIDialogTick.cpp); repinned when the near misses moved from samples/ui/GameUiNearMisses.cpp into GameUi.cpp at the same 733 sections/3914 relocations"},
+    "edit_box_on_char": {"how": "tests/test_edit_box_on_char.py complete_object(obj): every nondebug section with its flags, bytes and relocation targets, known checkout __FILE__ paths by repository path; section and relocation counts and the sha256 of its JSON.", "note": "Baseline 0b113a3b. Only the three known checkout __FILE__ paths (gameui.cpp, ContainerList.h, UIDialogTick.cpp); repinned when the near misses moved from samples/ui/GameUiNearMisses.cpp into gameui.cpp at the same 733 sections/3914 relocations"},
     "file_printf": {"how": "tests/test_file_printf_connection.py whole_object(obj): every nondebug section with its flags, bytes and relocation targets, FILENAMES __FILE__ literals by repository path; section and relocation counts and the sha256 of its JSON.", "note": "Published f6c22865 before declaration correction; each same-path complete object preserves all nondebug bytes, flags and relocation targets under only the FilePrintf void-to-int external-name substitution. Only enumerated full source filenames are checkout-relative. EcoSystem QuadTree correction: published ed3d06ce old EcoSystem pins reproduced independently; both complete objects preserve all bytes and destinations under only the six tree interface names, with no exclusions or score changes. Round57 light lookup: published dfdf9823 canonical EcoSystem pin independently reproduced, then complete132 sections/720 relocations preserved under only the EcoLightEmitterView*-to-LightEmitter* method-return spelling. All other records unchanged. EcoSystem near-miss merge: the sample EcoSystemNearMisses.cpp and the Group4/Group5 bring-ups were folded into EcoSystem.cpp (six near-miss bodies and their helpers); the canonical object is repinned at 207 sections/1143 relocations and the sample pin removed. Every calibration case stays exact. ManagedTextureGroup near-miss merge: both repacks moved into ManagedTextureGroup.cpp from their sample and bring-up; its pin is renewed and every calibration case stays exact. FileStream near-miss merge: Seek, Read and WriteHeader moved into FileStream.cpp from samples/io/FileStream.cpp; its pin is renewed at 26 sections/95 relocations and every calibration case stays exact. (Rename: ?FilePrintf@@YAXPAU_iobuf@@PBDZZ -> ?FilePrintf@@YAHPAU_iobuf@@PBDZZ.)"},
-    "follow_camera_constructor": {"how": "tests/test_follow_camera_constructor.py whole(obj): every nondebug section with its flags, bytes and relocation targets, the FollowCamera.cpp __FILE__ literal by repository path; section and relocation counts and the sha256 of its JSON. Items: the unit object, and #candidate, the constructor's validation unit.", "note": "Canonical src/reconstructed/FollowCamera.cpp (retail FollowCam.cpp) with the constructor in retail order, and the constructor's validation unit. FollowCamera slot 56 IsTargetViewHeld returns unsigned char (keyboard view retired): the old pins were reproduced first, and the objects are identical under only ?IsTargetViewHeld@FollowCamera@@UAE_NXZ -> UAEEXZ. FollowCamera::ProcessCameraInput 0x00463a30 strict exact: the old FollowCamera.cpp pin was reproduced from the HEAD source first; 120 sections/469 relocations are unchanged and only the slot 45 COMDAT's bytes change (4046 to 4058)."},
-    "follow_camera_load_file": {"how": "tests/test_follow_camera_load_file.py record(obj): every nondebug section with its flags, bytes and relocation targets, known checkout __FILE__ paths by repository path; section and relocation counts and the sha256 of its JSON. Items: the unit object; #candidate, the LoadCameraFile validation unit; #original_loader, the sha256 of the raw LoadCameraFile bytes compiled from the math_control variant (old stores, FollowCameraCross).", "note": "Candidate: the LoadCameraFile validation unit (same 9 sections and 37 relocations as the former standalone sample; only its normalised filename label changed). Aggregate: canonical src/reconstructed/FollowCamera.cpp. FollowCamera slot 56 IsTargetViewHeld returns unsigned char (keyboard view retired): the old pins were reproduced first, and the objects are identical under only ?IsTargetViewHeld@FollowCamera@@UAE_NXZ -> UAEEXZ. FollowCamera::ProcessCameraInput 0x00463a30 strict exact: the old FollowCamera.cpp pin was reproduced from the HEAD source first; 120 sections/469 relocations are unchanged and only the slot 45 COMDAT's bytes change (4046 to 4058)."},
+    "follow_camera_constructor": {"how": "tests/test_follow_camera_constructor.py whole(obj): every nondebug section with its flags, bytes and relocation targets, the FollowCam.cpp __FILE__ literal by repository path; section and relocation counts and the sha256 of its JSON. Items: the unit object, and #candidate, the constructor's validation unit.", "note": "Canonical src/reconstructed/FollowCam.cpp (retail FollowCam.cpp) with the constructor in retail order, and the constructor's validation unit. FollowCamera slot 56 IsTargetViewHeld returns unsigned char (keyboard view retired): the old pins were reproduced first, and the objects are identical under only ?IsTargetViewHeld@FollowCamera@@UAE_NXZ -> UAEEXZ. FollowCamera::ProcessCameraInput 0x00463a30 strict exact: the old FollowCam.cpp pin was reproduced from the HEAD source first; 120 sections/469 relocations are unchanged and only the slot 45 COMDAT's bytes change (4046 to 4058)."},
+    "follow_camera_load_file": {"how": "tests/test_follow_camera_load_file.py record(obj): every nondebug section with its flags, bytes and relocation targets, known checkout __FILE__ paths by repository path; section and relocation counts and the sha256 of its JSON. Items: the unit object; #candidate, the LoadCameraFile validation unit; #original_loader, the sha256 of the raw LoadCameraFile bytes compiled from the math_control variant (old stores, FollowCameraCross).", "note": "Candidate: the LoadCameraFile validation unit (same 9 sections and 37 relocations as the former standalone sample; only its normalised filename label changed). Aggregate: canonical src/reconstructed/FollowCam.cpp. FollowCamera slot 56 IsTargetViewHeld returns unsigned char (keyboard view retired): the old pins were reproduced first, and the objects are identical under only ?IsTargetViewHeld@FollowCamera@@UAE_NXZ -> UAEEXZ. FollowCamera::ProcessCameraInput 0x00463a30 strict exact: the old FollowCam.cpp pin was reproduced from the HEAD source first; 120 sections/469 relocations are unchanged and only the slot 45 COMDAT's bytes change (4046 to 4058)."},
     "followed_racer": {"how": "tests/test_followed_racer_collisions.py whole_object(obj, ()): every nondebug section with its flags, bytes and relocation targets; section and relocation counts and the sha256 of its JSON. Function items (source:0xVA): the near miss's extent, strict matching positions, and the sha256 of its raw and of its relocation-resolved bytes.", "note": "Renames and partial cases: tests/fixtures/followed_racer_collisions_objects.json."},
     "frozen_camera": {"how": "tests/test_frozen_camera_connections.py pin(view(obj, normalize_paths=(ROOT,))): every nondebug section with its flags, bytes and relocation targets, known source paths by repository path; section and relocation counts and the sha256 of its JSON. Items: the unit object, and #before_joined, the same rows with the verified destructor join reversed.", "note": "Provenance and renames: tests/fixtures/frozen_camera_objects.json."},
     "gameplay_defaults": {"how": "tests/test_gameplay_defaults.py test_eco_quadtree_connections.whole_object(obj) with FILENAMES = OBJECTS: every nondebug section with its flags, bytes and relocation targets, those files' __FILE__ literals by repository path; section and relocation counts and the sha256 of its JSON.", "note": "Nine same-path complete old objects before/after verbatim genuine narrow declaration extraction; zero mappings, no excluded sections. Only explicit source filenames portable."},
@@ -23,7 +23,7 @@
     "gearbox": {"how": "One near-miss function, pin_registry.near_miss: tools.match.compare()'s candidate size and strict matching positions, and test_vehicle_gearbox_connections.fingerprint(obj, symbol): the body and its relocation targets, compiler-local labels by section identity, __FILE__ literals of the module's SOURCES by repository path. Item: source:0xVA.", "note": "Cases: tests/fixtures/vehicle_gearbox_partials.json (its baseline records the provenance)."},
     "inline_shock": {"how": "test_inline_shock_axis.fingerprint(obj, ROOT, renames): every nondebug section, flags, bytes and relocation targets; Bike.cpp and Shock.cpp __FILE__ literals named by their repository path; section and relocation counts and the sha256 of the JSON.", "note": "10b30382; complete same-path pre-change objects; one Bike UpdateAxis rename and two UpdateAxis GetPositionIn sites. No function bytes, constants, initializers, storage or other destinations changed."},
     "krustybike_collision_overlay": {"how": "tests/test_krustybike_collision_overlay.py view(obj, (ROOT,)): every nondebug section with its flags, bytes and relocation targets, the pinned sources' __FILE__ literals by repository path; section and relocation counts and the sha256 of its JSON.", "note": "Provenance and renames: tests/fixtures/krustybike_collision_overlay_objects.json."},
-    "multi_state_draw": {"how": "tests/test_multi_state_draw.py: the sha256 of UIMultiState::Draw's raw bytes (signature(obj, SYMBOL)[0]). Item #candidate: its validation unit (gameui_unit.write_candidate, sliced from GameUi.cpp).", "note": "The unit object itself is pinned as edit_box_draw:src/reconstructed/GameUi.cpp."},
+    "multi_state_draw": {"how": "tests/test_multi_state_draw.py: the sha256 of UIMultiState::Draw's raw bytes (signature(obj, SYMBOL)[0]). Item #candidate: its validation unit (gameui_unit.write_candidate, sliced from gameui.cpp).", "note": "The unit object itself is pinned as edit_box_draw:src/reconstructed/gameui.cpp."},
     "overlay_restore_rect": {"how": "tests/test_overlay_restore_rect.py: the sha256 of RestoreRect's raw bytes (signature(obj, SYMBOL)[0]). Items: #candidate, compiled from its standalone validation unit; #ordinary, the same unit with the volatile view made ordinary."},
     "palette_getter": {"how": "tests/test_palette_getter_connections.py whole_object(obj): every nondebug section with its flags, bytes and relocation targets, FILENAMES __FILE__ literals by repository path; section and relocation counts and the sha256 of its JSON.", "note": "Provenance, renames and getter calls: tests/fixtures/palette_getter_objects.json."},
     "particle_emitter": {"how": "tests/test_particle_emitter_connections.py test_eco_quadtree_connections.whole_object(obj) with FILENAMES = the pinned sources: every nondebug section with its flags, bytes and relocation targets, those files' __FILE__ literals by repository path; section and relocation counts and the sha256 of its JSON.", "note": "Provenance and cases: tests/fixtures/particle_emitter_objects.json."},
@@ -31,7 +31,7 @@
     "race_detail": {"how": "tests/test_race_detail_connections.py object_pin(obj): every nondebug section with its flags, bytes and relocation targets; section and relocation counts and the sha256 of its JSON.", "note": "Complete published-before objects normalized under the single SetDetailLevel method name. All bytes, flags and relocation destinations remain identical; the standalone sample has no such calls. QuarryStuntEvent near-miss merge: slot 12 (0x004e14a0) moved from its sample into QuarryStuntEvent.cpp in retail order (104 sections, 488 relocations); the sample pin is removed and every calibration case stays exact. QuarryStuntEvent loader merge: the loader 0x004de590 moved from the Group3 bring-up into the unit (145 sections, 923 relocations) and calls SetDetailLevel directly, the third call site."},
     "race_event": {"how": "One near-miss function: its COFF function size and test_race_event_connections.fingerprint(obj, symbol), the sha256 of the body and its relocation targets (compiler-local $L/$T labels by section, __FILE__ literals of the module's SOURCES by repository path). Item: source:symbol.", "note": "Cases: tests/fixtures/race_event_partials.json (its baseline records the provenance)."},
     "race_sound_refill": {"how": "tests/test_race_sound_refill.py complete_object(obj): every nondebug section with its flags, bytes and relocation targets; section and relocation counts and the sha256 of its JSON."},
-    "race_state": {"how": "One BikeRace.cpp near miss, pin_registry.near_miss: tools.match.compare()'s candidate size and strict matching positions, and test_race_event_connections.fingerprint(obj, symbol). Item: source:0xVA. The module's KrustyBike.cpp near misses are gearbox pins.", "note": "Cases: tests/fixtures/race_state_partials.json (its note records the provenance)."},
+    "race_state": {"how": "One bikerace.cpp near miss, pin_registry.near_miss: tools.match.compare()'s candidate size and strict matching positions, and test_race_event_connections.fingerprint(obj, symbol). Item: source:0xVA. The module's KrustyBike.cpp near misses are gearbox pins.", "note": "Cases: tests/fixtures/race_state_partials.json (its note records the provenance)."},
     "resolved": {"how": "One near-miss function of the compiled unit, pin_registry.near_miss: tools.match.compare()'s candidate size and strict matching positions against retail, and the sha256 of the candidate body with every relocation resolved through the unit's bindings (mcm2tool.resolved_match.match_object with compare_bytes replaced by a digest). Item: source:0xVA of the retail function.", "note": "These guard preservation of nonexact bodies, not retail fidelity."},
     "resolved_body": {"how": "One function: its COFF function size and the sha256 of its body with every relocation resolved through the unit's bindings (mcm2tool.resolved_match.match_object with compare_bytes replaced by a digest). Item: source:0xVA of the retail function.", "note": "These guard preservation of nonexact bodies, not retail fidelity."},
     "rider_motion_start": {"how": "tests/test_rider_motion_start_connections.py view(obj, (ROOT,)): every nondebug section with its flags, bytes and relocation targets, the SOURCES' __FILE__ literals by repository path; section and relocation counts and the sha256 of its JSON."},
@@ -39,14 +39,14 @@
     "serial_address": {"how": "tests/test_serial_address.py test_steering_axis_from_points.complete_object(obj): every nondebug section with its flags, bytes and relocation targets; section and relocation counts and the sha256 of its JSON."},
     "soultree_attachment_emitters": {"how": "tests/test_soultree_attachment_emitters.py test_eco_quadtree_connections.whole_object(obj) with FILENAMES = the pinned sources and src/reconstructed/ContainerList.h: every nondebug section with its flags, bytes and relocation targets, those files' __FILE__ literals by repository path; section and relocation counts and the sha256 of its JSON.", "note": "The SoulTreePhysics table slots 2..8 now name the seven existing rendering providers; all section bytes and relocation destinations are preserved under only those names. DustParticleEmitter.cpp was merged with the other three emitter files into src/reconstructed/ParticleEmitter.cpp; the Dust methods are byte-identical and the object record is refreshed. Renames and cases: tests/fixtures/soultree_attachment_emitters_objects.json."},
     "soultree_drag": {"how": "tests/test_soultree_drag_behavior.py complete(obj, symbol): one function's bytes (CoffObject.symbol_extent). Items (source:0xVA): SoultreePhysicsMethods.cpp slot 36 (ResetBodyOrientation), its extent and the sha256 of its bytes; SoultreeDrag.cpp ApplyDrag, the sha256 of its bytes."},
-    "soultree_position": {"how": "tests/test_soultree_position_value.py fingerprint(obj, ROOT): every nondebug section with its flags, bytes and relocation targets; section and relocation counts and the sha256 of its JSON.", "note": "e5ec20dc; same-path full old/current objects preserve all nondebug bytes and destinations with no symbol substitutions. Only the existing cache-helper declaration is added to the rendering header. Filename roots normalize for checkout portability; named sections retain their complete identity independent of RTTI COMDAT ordering. The BikeRaceNearMisses.cpp sample pin was dropped when its bodies moved into BikeRace.cpp."},
+    "soultree_position": {"how": "tests/test_soultree_position_value.py fingerprint(obj, ROOT): every nondebug section with its flags, bytes and relocation targets; section and relocation counts and the sha256 of its JSON.", "note": "e5ec20dc; same-path full old/current objects preserve all nondebug bytes and destinations with no symbol substitutions. Only the existing cache-helper declaration is added to the rendering header. Filename roots normalize for checkout portability; named sections retain their complete identity independent of RTTI COMDAT ordering. The BikeRaceNearMisses.cpp sample pin was dropped when its bodies moved into bikerace.cpp."},
     "startup_list": {"how": "tests/test_startup_list_constructors.py test_eco_quadtree_connections.whole_object(obj) with FILENAMES = SOURCES: every nondebug section with its flags, bytes and relocation targets, those files' __FILE__ literals by repository path; section and relocation counts and the sha256 of its JSON.", "note": "Five complete same-path old objects unchanged, zero name mappings. Only declared source filename prefixes are portable; all flags, bytes, raw addends and resolved section/offset destinations retained. Header corrections are comments only."},
     "stats_standings": {"how": "tests/test_stats_standings_draw.py record(obj, portable): every nondebug section with its flags, bytes and relocation targets (test_chat_name_tag_draw.object_view); section and relocation counts and the sha256 of its JSON. Items: the TrackOverlay.cpp unit (portable: its __FILE__ literals by repository path), and #candidate, the DrawStandings validation unit sliced from it (tests/track_overlay_unit.py).", "note": "The candidate is the validation unit sliced from TrackOverlay.cpp (tests/track_overlay_unit.py); its object equals the former sample object."},
     "steering_axis": {"how": "tests/test_steering_axis_from_points.py complete_object(obj): every nondebug section with its flags, bytes and relocation targets, the SteeringControl.cpp __FILE__ literal by repository path; section and relocation counts and the sha256 of its JSON. Function item src/krusty2/vehicle/Bike.cpp:0x4079c0 (LoadBike, the caller): its extent and relocation count (signature(obj, symbol)), the sha256 of its raw bytes, and test_vehicle_gearbox_connections.fingerprint(obj, symbol)."},
     "terrain_connections": {"how": "tests/test_terrain_connections.py: one function's extent (CoffObject.symbol_extent) and the sha256 of its bytes followed by the JSON of its relocation records (offset, type, symbol name; __FILE__ literals by repository path, literal_name). Item: source:0xVA; source:0xVA#raw is the extent and the sha256 of the bytes alone.", "note": "The module's PARTIAL comments record why each was repinned."},
     "terrain_quality": {"how": "tests/test_terrain_quality_state.py pin(obj): every nondebug section with its flags, bytes and relocation targets, the Terrain.cpp __FILE__ literal by repository path; section and relocation counts and the sha256 of its JSON.", "note": "Current published ae991302 plus reviewed quaternion/Wrecker composition; only exact Terrain.cpp filename root normalization. No consumer changes. Terrain Render3D 0x00506220 became strict exact when PCVideoCard gained its DDCAPS dwCKeyCaps member (driverColorKeyCaps +0x1c0): the declaration count before the function moved by one and the two relocation targets at function offsets 2200 and 2205 exchanged to retail's order. Sections, relocation count and every other byte and destination are unchanged; only the Terrain.cpp record is refreshed. QueryGround's if/else flat branches and inline TerrainLengthSq: the old Terrain.cpp pin was reproduced from the HEAD source first. The object gains one section, the out-of-line COMDAT of the file's static TerrainDotInline (bound to retail 0x0040ae30), and has two fewer relocations net (QueryGround 79 to 78); only the Terrain.cpp record is refreshed."},
     "terrain_query": {"how": "tests/test_terrain_query_connections.py: one function's extent (CoffObject.symbol_extent) and the sha256 of its bytes followed by the JSON of its relocation records (offset, type, symbol name). Item: source:0xVA."},
-    "texture_history_timer": {"how": "tests/test_texture_history_timer.py test_eco_quadtree_connections.whole_object(obj) with FILENAMES of the module: every nondebug section with its flags, bytes and relocation targets, those files' __FILE__ literals by repository path; section and relocation counts and the sha256 of its JSON.", "note": "Four same-path old objects independently preserved with no symbol joins. Portable pins normalize only these four source filenames and the two exact canonical/sample-relative ContainerList.h spellings; old private pins were reproduced before the exact header-filename portability repair, and all four live-root objects equal the private mirror under this normalization. ManagedTextureGroup near-miss merge: the sample and its bring-up were folded into ManagedTextureGroup.cpp (both repacks, in retail order), whose pin is renewed; the sample pin is removed. Every calibration case stays exact. ProCircuitProcs near-miss merge: the sample's four bodies were folded into ProCircuitProcs.cpp and the unit put in retail order (365 sections, 2327 relocations); every calibration case stays exact."},
+    "texture_history_timer": {"how": "tests/test_texture_history_timer.py test_eco_quadtree_connections.whole_object(obj) with FILENAMES of the module: every nondebug section with its flags, bytes and relocation targets, those files' __FILE__ literals by repository path; section and relocation counts and the sha256 of its JSON.", "note": "Four same-path old objects independently preserved with no symbol joins. Portable pins normalize only these four source filenames and the two exact canonical/sample-relative ContainerList.h spellings; old private pins were reproduced before the exact header-filename portability repair, and all four live-root objects equal the private mirror under this normalization. ManagedTextureGroup near-miss merge: the sample and its bring-up were folded into TextureCache.cpp (both repacks, in retail order), whose pin is renewed; the sample pin is removed. Every calibration case stays exact. ProCircuitProcs near-miss merge: the sample's four bodies were folded into ProCircuitProcs.cpp and the unit put in retail order (365 sections, 2327 relocations); every calibration case stays exact."},
     "texture_lzw": {"how": "tests/test_texture_lzw_connection.py whole_object(obj): every nondebug section with its flags, bytes and relocation targets; section and relocation counts and the sha256 of its JSON."},
     "uianim": {"how": "tests/test_uianim_connections.py pin(whole_object(obj)): every nondebug section with its flags, bytes and relocation targets, FILENAMES __FILE__ literals by repository path; section and relocation counts and the sha256 of its JSON.", "note": "Provenance and renames: tests/fixtures/uianim_connection_objects.json."},
     "vector_add_assign": {"how": "tests/test_vector_add_assign.py fingerprint(obj, source): every nondebug section with its flags, bytes and relocation targets; section and relocation counts and the sha256 of its JSON.", "note": "5a590967; actual published build-qvu1tpyh objects and unchanged same-path BVH aggregate. All old nondebug bytes/flags and relocation destinations retained; Vehicle has one verified external-to-canonical operator name join and adds a separately strict canonical33B COMDAT. Complete recognized __FILE__ paths, and the literal names that spell them, normalized to source suffix only."},
@@ -103,20 +103,15 @@
       "tests": ["tests/test_clipper_global_connections.py"],
       "value": {"sections": 91, "relocations": 421, "sha256": "5059227455dbf58bef9232be3421f9d1573dea4122455c607b23c73505736f84"}
     },
-    "clipper_global:src/reconstructed/CubeDraw.cpp": {
-      "covers": ["src/reconstructed/CubeDraw.cpp"],
-      "tests": ["tests/test_clipper_global_connections.py"],
-      "value": {"sections": 52, "relocations": 224, "sha256": "0cd9752859c40847fa81626115aecf0b449c34708eb890498090d18352c2d88c"}
-    },
     "clipper_global:src/reconstructed/EcoSystem.cpp": {
       "covers": ["src/reconstructed/EcoSystem.cpp"],
       "tests": ["tests/test_clipper_global_connections.py"],
       "value": {"sections": 208, "relocations": 1149, "sha256": "0663ec917a242156ac6eeb6360b3795e7184c6779d4525289bbf9dac3b3bc640"}
     },
-    "clipper_global:src/reconstructed/FollowCamera.cpp": {
-      "covers": ["src/reconstructed/FollowCamera.cpp"],
+    "clipper_global:src/reconstructed/FollowCam.cpp": {
+      "covers": ["src/reconstructed/FollowCam.cpp"],
       "tests": ["tests/test_clipper_global_connections.py"],
-      "value": {"sections": 120, "relocations": 469, "sha256": "3459195b5efbe5522ac266621b5df876aa6d33e8cc581d66a9d25ca959a88971"}
+      "value": {"sections": 120, "relocations": 469, "sha256": "89781b03c989a4dc690d42adfb61a2c344a03fd9692dd0701a8cf98a40e8a2ce"}
     },
     "clipper_global:src/reconstructed/Griddraw.cpp": {
       "covers": ["src/reconstructed/Griddraw.cpp"],
@@ -127,6 +122,11 @@
       "covers": ["src/reconstructed/TrackOverlay.cpp"],
       "tests": ["tests/test_clipper_global_connections.py"],
       "value": {"sections": 235, "relocations": 1043, "sha256": "3e633a1d528a5d9dfcd1827c8f30e05d4c8b2423285afa765e2cb97eb58c519f"}
+    },
+    "clipper_global:src/reconstructed/cubedraw.cpp": {
+      "covers": ["src/reconstructed/cubedraw.cpp"],
+      "tests": ["tests/test_clipper_global_connections.py"],
+      "value": {"sections": 52, "relocations": 224, "sha256": "6587d8067c620ac793e63b8c60cfd726ab429e52416f7c88f34e53698ecfc8a4"}
     },
     "collision_object_zero:src/krusty2/collision/CollisionObject.cpp": {
       "covers": ["src/krusty2/collision/CollisionObject.cpp"],
@@ -183,11 +183,6 @@
       "tests": ["tests/test_eco_light_connections.py"],
       "value": {"sections": 208, "relocations": 1149, "sha256": "4578dc72b5462b66659b325c6ee7473a14f184a75a6e6ebfe3f1545d3b5c3940"}
     },
-    "eco_light:src/reconstructed/KrustyUI.cpp": {
-      "covers": ["src/reconstructed/KrustyUI.cpp"],
-      "tests": ["tests/test_eco_light_connections.py"],
-      "value": {"sections": 317, "relocations": 1847, "sha256": "9e849c20134b5e7f7cb5722fbd2a4242b6e3512c730a5a03566799511a42bf33"}
-    },
     "eco_light:src/reconstructed/LightEmitter.cpp": {
       "covers": ["src/reconstructed/LightEmitter.cpp"],
       "tests": ["tests/test_eco_light_connections.py"],
@@ -202,6 +197,11 @@
       "covers": ["src/reconstructed/SceneManager.cpp"],
       "tests": ["tests/test_eco_light_connections.py"],
       "value": {"sections": 338, "relocations": 1769, "sha256": "eb0d658342ba8fd4937aa907277e92c5bdab78924664d62336ab343f2bed3386"}
+    },
+    "eco_light:src/reconstructed/krustyui.cpp": {
+      "covers": ["src/reconstructed/krustyui.cpp"],
+      "tests": ["tests/test_eco_light_connections.py"],
+      "value": {"sections": 317, "relocations": 1847, "sha256": "2d246ae80d4e92cd995bc2d169bf5ff368a0e82f7d2d4df8c93fc44bd0d5dcae"}
     },
     "eco_quadtree:src/krusty2/broadphase/Quadtree.cpp": {
       "covers": ["src/krusty2/broadphase/Quadtree.cpp"],
@@ -218,15 +218,15 @@
       "tests": ["tests/test_eco_quadtree_connections.py"],
       "value": {"sections": 208, "relocations": 1149, "sha256": "4578dc72b5462b66659b325c6ee7473a14f184a75a6e6ebfe3f1545d3b5c3940"}
     },
-    "edit_box_draw:src/reconstructed/GameUi.cpp": {
-      "covers": ["src/reconstructed/GameUi.cpp"],
+    "edit_box_draw:src/reconstructed/gameui.cpp": {
+      "covers": ["src/reconstructed/gameui.cpp"],
       "tests": ["tests/test_edit_box_draw.py", "tests/test_multi_state_draw.py"],
-      "value": {"sections": 733, "relocations": 3914, "sha256": "48583460c1efa585664a8f774aaff54bec4dd6dda374a76d9f7a7cf81c881f20"}
+      "value": {"sections": 733, "relocations": 3914, "sha256": "5d4187691e5020b19dfc663a3b0b080dc09bd8879417037ed60f2169f616204e"}
     },
-    "edit_box_on_char:src/reconstructed/GameUi.cpp": {
-      "covers": ["src/reconstructed/GameUi.cpp"],
+    "edit_box_on_char:src/reconstructed/gameui.cpp": {
+      "covers": ["src/reconstructed/gameui.cpp"],
       "tests": ["tests/test_edit_box_on_char.py"],
-      "value": {"sections": 733, "relocations": 3914, "sha256": "fa9f62e5a181bc23c1b61f1fc81cd46214a685d5e25ec1ae80161e79820a2133"}
+      "value": {"sections": 733, "relocations": 3914, "sha256": "f147d0a4bd23fdb007a7bccb21660f4958ea8ae1b3d0dcba66a34b44516775af"}
     },
     "file_printf:src/reconstructed/EcoSystem.cpp": {
       "covers": ["src/reconstructed/EcoSystem.cpp"],
@@ -238,33 +238,33 @@
       "tests": ["tests/test_file_printf_connection.py"],
       "value": {"sections": 26, "relocations": 95, "sha256": "41cfa74e660033ec677c5e6c9e08ebb088dcbf9d77fd98232cd69405ccdf875c"}
     },
-    "file_printf:src/reconstructed/ManagedTextureGroup.cpp": {
-      "covers": ["src/reconstructed/ManagedTextureGroup.cpp"],
+    "file_printf:src/reconstructed/TextureCache.cpp": {
+      "covers": ["src/reconstructed/TextureCache.cpp"],
       "tests": ["tests/test_file_printf_connection.py"],
-      "value": {"sections": 83, "relocations": 511, "sha256": "5df57eeb5168eba82c4f9d70d920c937e363510d4b86b0315db395598503591c"}
+      "value": {"sections": 83, "relocations": 511, "sha256": "5beb354e92c19ebe495c9b5a5def1350ff168f05be90d030a99d44d7abf2a55f"}
     },
-    "follow_camera_constructor:src/reconstructed/FollowCamera.cpp": {
-      "covers": ["src/reconstructed/FollowCamera.cpp"],
+    "follow_camera_constructor:src/reconstructed/FollowCam.cpp": {
+      "covers": ["src/reconstructed/FollowCam.cpp"],
       "tests": ["tests/test_follow_camera_constructor.py"],
-      "value": {"sections": 120, "relocations": 469, "sha256": "08952fcddeb60ee527be0618a938948cbd242b6956c07b44e70f0502b58fdd3d"}
+      "value": {"sections": 120, "relocations": 469, "sha256": "ee8f2ac1f4c97f692acb407a9253bcbf6ad94076666caaa024b20daadac24eec"}
     },
-    "follow_camera_constructor:src/reconstructed/FollowCamera.cpp#candidate": {
-      "covers": ["src/reconstructed/FollowCamera.cpp"],
+    "follow_camera_constructor:src/reconstructed/FollowCam.cpp#candidate": {
+      "covers": ["src/reconstructed/FollowCam.cpp"],
       "tests": ["tests/test_follow_camera_constructor.py"],
       "value": {"sections": 31, "relocations": 139, "sha256": "0d18a17948bc23d229fd6434e7422574edd6349ba7af71bcc034ec4fc0e142ee"}
     },
-    "follow_camera_load_file:src/reconstructed/FollowCamera.cpp": {
-      "covers": ["src/reconstructed/FollowCamera.cpp"],
+    "follow_camera_load_file:src/reconstructed/FollowCam.cpp": {
+      "covers": ["src/reconstructed/FollowCam.cpp"],
       "tests": ["tests/test_follow_camera_load_file.py"],
-      "value": {"sections": 120, "relocations": 469, "sha256": "3898a906e7fe0d4d3959e0e59b96177c5ef1963b3627c42266e024f52c0d9de2"}
+      "value": {"sections": 120, "relocations": 469, "sha256": "d619636d3cbf9e31595c533f11e57f710e14b12f6ab535f896092b7b81f311f8"}
     },
-    "follow_camera_load_file:src/reconstructed/FollowCamera.cpp#candidate": {
-      "covers": ["src/reconstructed/FollowCamera.cpp"],
+    "follow_camera_load_file:src/reconstructed/FollowCam.cpp#candidate": {
+      "covers": ["src/reconstructed/FollowCam.cpp"],
       "tests": ["tests/test_follow_camera_load_file.py"],
-      "value": {"sections": 9, "relocations": 37, "sha256": "d0d72ea83cf845d014bc999978ec6dab2558fb4d26fdfb087ee6ba7ef7debfbd"}
+      "value": {"sections": 9, "relocations": 37, "sha256": "cb59c78cd3601c42873a8fa16ab2f4d7f33b3dd0ea1c0db51b051c2ec0833446"}
     },
-    "follow_camera_load_file:src/reconstructed/FollowCamera.cpp#original_loader": {
-      "covers": ["src/reconstructed/FollowCamera.cpp"],
+    "follow_camera_load_file:src/reconstructed/FollowCam.cpp#original_loader": {
+      "covers": ["src/reconstructed/FollowCam.cpp"],
       "tests": ["tests/test_follow_camera_load_file.py"],
       "value": "7faa49b31e825e407e535a5e037a34dfd958455203d18300de47d26df6b39103"
     },
@@ -328,15 +328,15 @@
       "tests": ["tests/test_gameplay_defaults.py"],
       "value": {"sections": 12, "relocations": 24, "sha256": "80d2e9a25d07f80bab29b81a8873c4dd9bb92ae33432b9ca4fae9324ea2250a4"}
     },
-    "garage_material:src/reconstructed/DlgProcs.cpp": {
-      "covers": ["src/reconstructed/DlgProcs.cpp"],
-      "tests": ["tests/test_garage_material_connections.py"],
-      "value": {"sections": 557, "relocations": 4155, "sha256": "a48dd61f168f8f23be3e72e69d8d6a0fd36d650d847a507d57f90c2a806d2b46"}
-    },
     "garage_material:src/reconstructed/ProCircuitProcs.cpp": {
       "covers": ["src/reconstructed/ProCircuitProcs.cpp"],
       "tests": ["tests/test_garage_material_connections.py"],
       "value": {"sections": 365, "relocations": 2327, "sha256": "07a4d8317933c160a75bbfcf1f501eb0b0a968f8e3a00345ba20efaa9d0df85a"}
+    },
+    "garage_material:src/reconstructed/dlgprocs.cpp": {
+      "covers": ["src/reconstructed/dlgprocs.cpp"],
+      "tests": ["tests/test_garage_material_connections.py"],
+      "value": {"sections": 557, "relocations": 4155, "sha256": "f84fe84c6adcf4b6fc2a4dd33c015b78089b122981754763527a581b4f9770e4"}
     },
     "gearbox:src/krusty2/vehicle/Bike.cpp:0x405190": {
       "covers": ["src/krusty2/vehicle/Bike.cpp"],
@@ -464,18 +464,18 @@
       "tests": ["tests/test_krustybike_collision_overlay.py"],
       "value": {"sections": 289, "relocations": 1587, "sha256": "64c81812a8c5ff2fe6af26b67a95487391a3c74244ac6f0c8b5fccda900027cb"}
     },
-    "multi_state_draw:src/reconstructed/GameUi.cpp#candidate": {
-      "covers": ["src/reconstructed/GameUi.cpp"],
+    "multi_state_draw:src/reconstructed/gameui.cpp#candidate": {
+      "covers": ["src/reconstructed/gameui.cpp"],
       "tests": ["tests/test_multi_state_draw.py"],
       "value": "2f89cd3ccc428f1c69babf6667cf6e71f008126cd018f34884518318650b56d7"
     },
-    "overlay_restore_rect:src/reconstructed/Overlay.cpp#candidate": {
-      "covers": ["src/reconstructed/Overlay.cpp"],
+    "overlay_restore_rect:src/reconstructed/overlay.cpp#candidate": {
+      "covers": ["src/reconstructed/overlay.cpp"],
       "tests": ["tests/test_overlay_restore_rect.py"],
       "value": "4e1a5be860f09530e028f97f7612e950583d8d806ad7077c6f0f2bc96cdc221b"
     },
-    "overlay_restore_rect:src/reconstructed/Overlay.cpp#ordinary": {
-      "covers": ["src/reconstructed/Overlay.cpp"],
+    "overlay_restore_rect:src/reconstructed/overlay.cpp#ordinary": {
+      "covers": ["src/reconstructed/overlay.cpp"],
       "tests": ["tests/test_overlay_restore_rect.py"],
       "value": "e8cbbc2537ccb3e743524165750725804db88b8bab7110e4cc6266274641d31e"
     },
@@ -524,31 +524,6 @@
       "tests": ["tests/test_race_detail_connections.py"],
       "value": {"sections": 145, "relocations": 923, "sha256": "6d841f82a227fcff68a10c46bf7191304652242ad1daeb66a3a88ca5ae9bcdd2"}
     },
-    "race_event:src/reconstructed/DlgProcs.cpp:?CreateProfile@@YAXPAUDialogEvent@@@Z": {
-      "covers": ["src/reconstructed/DlgProcs.cpp"],
-      "tests": ["tests/test_race_event_connections.py"],
-      "value": {"function_size": 1130, "sha256": "53b4dad6a9836aa2ed8fedecadb946d4744acc7016df4462645bb48c9c527abb"}
-    },
-    "race_event:src/reconstructed/DlgProcs.cpp:?HandleEvent@MainDlg@@UAEXPAUDialogEvent@@@Z": {
-      "covers": ["src/reconstructed/DlgProcs.cpp"],
-      "tests": ["tests/test_race_event_connections.py"],
-      "value": {"function_size": 5292, "sha256": "eed2702bac5c497638400a2932829a992a8b4ff71e43c2ae32e1ae0aad9b39dc"}
-    },
-    "race_event:src/reconstructed/DlgProcs.cpp:?LeaveMenusForRace@@YAXXZ": {
-      "covers": ["src/reconstructed/DlgProcs.cpp"],
-      "tests": ["tests/test_race_event_connections.py"],
-      "value": {"function_size": 1076, "sha256": "cbcddd9baf71363f37b7f285bd2dcf8b2605f218657c84e9245804b5f14c32d8"}
-    },
-    "race_event:src/reconstructed/DlgProcs.cpp:?PaintPlateNumber@SPBikeRiderDlg@@QAEXH@Z": {
-      "covers": ["src/reconstructed/DlgProcs.cpp"],
-      "tests": ["tests/test_race_event_connections.py"],
-      "value": {"function_size": 161, "sha256": "f94efcaa6d2a51767fb5606c3db58c3cd3a662a10c0d2bbbf0956fb87d14a0cf"}
-    },
-    "race_event:src/reconstructed/DlgProcs.cpp:?Tick@SPBikeRiderDlg@@UAEHM@Z": {
-      "covers": ["src/reconstructed/DlgProcs.cpp"],
-      "tests": ["tests/test_race_event_connections.py"],
-      "value": {"function_size": 1235, "sha256": "b25011ae1489c3f724f677d8df2147e6956cc35a4e331ced19d96e9f0ab762c1"}
-    },
     "race_event:src/reconstructed/QuarryStuntEvent.cpp:?CreateEventCollision@BaseQuarryEvent@@UAEHXZ": {
       "covers": ["src/reconstructed/QuarryStuntEvent.cpp"],
       "tests": ["tests/test_race_event_connections.py"],
@@ -579,6 +554,31 @@
       "tests": ["tests/test_race_event_connections.py"],
       "value": {"function_size": 1, "sha256": "863dc063be3ac741b24798d5886d202c8abff790fdbd3b286948c8f64cb87fbe"}
     },
+    "race_event:src/reconstructed/dlgprocs.cpp:?CreateProfile@@YAXPAUDialogEvent@@@Z": {
+      "covers": ["src/reconstructed/dlgprocs.cpp"],
+      "tests": ["tests/test_race_event_connections.py"],
+      "value": {"function_size": 1130, "sha256": "e3dfb13ce94263fae0dbeffb1a31ee609cbeed71097eb5f79d2c1af71b8e7d24"}
+    },
+    "race_event:src/reconstructed/dlgprocs.cpp:?HandleEvent@MainDlg@@UAEXPAUDialogEvent@@@Z": {
+      "covers": ["src/reconstructed/dlgprocs.cpp"],
+      "tests": ["tests/test_race_event_connections.py"],
+      "value": {"function_size": 5292, "sha256": "d4e9c8a682aa4b075c70dc6fbd93fe99e7d5bd3243932fe0076122ef0de7b931"}
+    },
+    "race_event:src/reconstructed/dlgprocs.cpp:?LeaveMenusForRace@@YAXXZ": {
+      "covers": ["src/reconstructed/dlgprocs.cpp"],
+      "tests": ["tests/test_race_event_connections.py"],
+      "value": {"function_size": 1076, "sha256": "6f9fe4c9baedc84d8d4a559a17579b81bd514661e106bbc04d83b10dd14d2da2"}
+    },
+    "race_event:src/reconstructed/dlgprocs.cpp:?PaintPlateNumber@SPBikeRiderDlg@@QAEXH@Z": {
+      "covers": ["src/reconstructed/dlgprocs.cpp"],
+      "tests": ["tests/test_race_event_connections.py"],
+      "value": {"function_size": 161, "sha256": "f94efcaa6d2a51767fb5606c3db58c3cd3a662a10c0d2bbbf0956fb87d14a0cf"}
+    },
+    "race_event:src/reconstructed/dlgprocs.cpp:?Tick@SPBikeRiderDlg@@UAEHM@Z": {
+      "covers": ["src/reconstructed/dlgprocs.cpp"],
+      "tests": ["tests/test_race_event_connections.py"],
+      "value": {"function_size": 1235, "sha256": "b25011ae1489c3f724f677d8df2147e6956cc35a4e331ced19d96e9f0ab762c1"}
+    },
     "race_event:src/reconstructed/racesnd.cpp:?RefillStream@RaceSound@@QAEXXZ": {
       "covers": ["src/reconstructed/racesnd.cpp"],
       "tests": ["tests/test_race_event_connections.py"],
@@ -589,23 +589,23 @@
       "tests": ["tests/test_race_sound_refill.py"],
       "value": {"sections": 107, "relocations": 580, "sha256": "dd02dabf7dd34cc14002261835a1de2ab79b4084c4167e540c426860ad35e9b4"}
     },
-    "race_state:src/reconstructed/BikeRace.cpp:0x417ed0": {
-      "covers": ["src/reconstructed/BikeRace.cpp"],
+    "race_state:src/reconstructed/bikerace.cpp:0x417ed0": {
+      "covers": ["src/reconstructed/bikerace.cpp"],
       "tests": ["tests/test_race_state_connections.py"],
-      "value": {"candidate_size": 6768, "matching_positions": 6735, "sha256": "0365c69d8b1c597d85d6f19601fbc393564253e6d955e02471a548598d640ee8"}
+      "value": {"candidate_size": 6768, "matching_positions": 6735, "sha256": "ea3c206542f788c0dce2986bcabac15b17d9966b6246173e7e94d274f38f1aa2"}
     },
-    "race_state:src/reconstructed/BikeRace.cpp:0x419970": {
-      "covers": ["src/reconstructed/BikeRace.cpp"],
+    "race_state:src/reconstructed/bikerace.cpp:0x419970": {
+      "covers": ["src/reconstructed/bikerace.cpp"],
       "tests": ["tests/test_race_state_connections.py"],
-      "value": {"candidate_size": 13428, "matching_positions": 13400, "sha256": "85e9885ea36327c438b8dd8e9d0508971b23bf107b1771404e211c81cb615f87"}
+      "value": {"candidate_size": 13428, "matching_positions": 13400, "sha256": "29a62f106074900e2378b66056379e70f38dadc3c530e154987869f2d2dac14c"}
     },
-    "race_state:src/reconstructed/BikeRace.cpp:0x41f1d0": {
-      "covers": ["src/reconstructed/BikeRace.cpp"],
+    "race_state:src/reconstructed/bikerace.cpp:0x41f1d0": {
+      "covers": ["src/reconstructed/bikerace.cpp"],
       "tests": ["tests/test_race_state_connections.py"],
       "value": {"candidate_size": 887, "matching_positions": 313, "sha256": "f54896a0a560c6bb8a14d38abcca9710bcf5716193e6e49104d9d12feb47a0df"}
     },
-    "race_state:src/reconstructed/BikeRace.cpp:0x4210f0": {
-      "covers": ["src/reconstructed/BikeRace.cpp"],
+    "race_state:src/reconstructed/bikerace.cpp:0x4210f0": {
+      "covers": ["src/reconstructed/bikerace.cpp"],
       "tests": ["tests/test_race_state_connections.py"],
       "value": {"candidate_size": 2960, "matching_positions": 465, "sha256": "3bf0592074646b333cc6b843341d173a13012e8ec9626d5623f26d6d93f27400"}
     },
@@ -839,35 +839,35 @@
       "tests": ["tests/test_collision_point_consumers.py", "tests/test_model_render_state_connections.py", "tests/test_vector_constructors.py"],
       "value": {"candidate_size": 3254, "matching_positions": 3229, "sha256": "00b155aafdae0021e18ba64055e46609f5ad556b2eb37f6db07844362940ec7d"}
     },
-    "resolved:src/reconstructed/BikeRace.cpp:0x417ed0": {
-      "covers": ["src/reconstructed/BikeRace.cpp"],
-      "tests": ["tests/test_character_motion_connections.py", "tests/test_garage_preview_connections.py", "tests/test_model_render_state_connections.py"],
-      "value": {"candidate_size": 6768, "matching_positions": 6735, "sha256": "dcf796bb5705cc6c09064bd1801774910593a3dc53a95991429188b19211a42c"}
-    },
-    "resolved:src/reconstructed/BikeRace.cpp:0x419970": {
-      "covers": ["src/reconstructed/BikeRace.cpp"],
-      "tests": ["tests/test_character_motion_connections.py", "tests/test_garage_preview_connections.py", "tests/test_model_render_state_connections.py"],
-      "value": {"candidate_size": 13428, "matching_positions": 13400, "sha256": "2da850db52316df8731a83fbd44bed12c4aed598cba48e96e19bc22ce3f63d08"}
-    },
-    "resolved:src/reconstructed/BikeRace.cpp:0x41f1d0": {
-      "covers": ["src/reconstructed/BikeRace.cpp"],
-      "tests": ["tests/test_character_motion_connections.py", "tests/test_garage_preview_connections.py", "tests/test_model_render_state_connections.py"],
-      "value": {"candidate_size": 887, "matching_positions": 313, "sha256": "df3be110fb36de62c0df1f54eb38613db3d2bf0f99f72063d2b9f8509e71a43a"}
-    },
-    "resolved:src/reconstructed/BikeRace.cpp:0x4210f0": {
-      "covers": ["src/reconstructed/BikeRace.cpp"],
-      "tests": ["tests/test_character_motion_connections.py", "tests/test_garage_preview_connections.py", "tests/test_model_render_state_connections.py"],
-      "value": {"candidate_size": 2960, "matching_positions": 465, "sha256": "2502199a55c5d38e7ada21516e10d56bb8cf34f8cd04461e73d8e13283723f43"}
-    },
-    "resolved:src/reconstructed/DlgProcs.cpp:0x44b200": {
-      "covers": ["src/reconstructed/DlgProcs.cpp"],
-      "tests": ["tests/test_race_control_connections.py"],
-      "value": {"candidate_size": 5292, "matching_positions": 962, "sha256": "4f2334f0bd2edbfafdf8407310fa2ce13d0bb565421560f8fd89870f0ad5f509"}
-    },
     "resolved:src/reconstructed/FollowRacer.cpp:0x4a9e80": {
       "covers": ["src/reconstructed/FollowRacer.cpp"],
       "tests": ["tests/test_nextbike_connections.py"],
       "value": {"candidate_size": 272, "matching_positions": 259, "sha256": "6f7a0fdf97b1e244baeb6a3f3af7cf634acda08a0ea738fd1e3de094ccc7032d"}
+    },
+    "resolved:src/reconstructed/bikerace.cpp:0x417ed0": {
+      "covers": ["src/reconstructed/bikerace.cpp"],
+      "tests": ["tests/test_character_motion_connections.py", "tests/test_garage_preview_connections.py", "tests/test_model_render_state_connections.py"],
+      "value": {"candidate_size": 6768, "matching_positions": 6735, "sha256": "dcf796bb5705cc6c09064bd1801774910593a3dc53a95991429188b19211a42c"}
+    },
+    "resolved:src/reconstructed/bikerace.cpp:0x419970": {
+      "covers": ["src/reconstructed/bikerace.cpp"],
+      "tests": ["tests/test_character_motion_connections.py", "tests/test_garage_preview_connections.py", "tests/test_model_render_state_connections.py"],
+      "value": {"candidate_size": 13428, "matching_positions": 13400, "sha256": "2da850db52316df8731a83fbd44bed12c4aed598cba48e96e19bc22ce3f63d08"}
+    },
+    "resolved:src/reconstructed/bikerace.cpp:0x41f1d0": {
+      "covers": ["src/reconstructed/bikerace.cpp"],
+      "tests": ["tests/test_character_motion_connections.py", "tests/test_garage_preview_connections.py", "tests/test_model_render_state_connections.py"],
+      "value": {"candidate_size": 887, "matching_positions": 313, "sha256": "df3be110fb36de62c0df1f54eb38613db3d2bf0f99f72063d2b9f8509e71a43a"}
+    },
+    "resolved:src/reconstructed/bikerace.cpp:0x4210f0": {
+      "covers": ["src/reconstructed/bikerace.cpp"],
+      "tests": ["tests/test_character_motion_connections.py", "tests/test_garage_preview_connections.py", "tests/test_model_render_state_connections.py"],
+      "value": {"candidate_size": 2960, "matching_positions": 465, "sha256": "2502199a55c5d38e7ada21516e10d56bb8cf34f8cd04461e73d8e13283723f43"}
+    },
+    "resolved:src/reconstructed/dlgprocs.cpp:0x44b200": {
+      "covers": ["src/reconstructed/dlgprocs.cpp"],
+      "tests": ["tests/test_race_control_connections.py"],
+      "value": {"candidate_size": 5292, "matching_positions": 962, "sha256": "4f2334f0bd2edbfafdf8407310fa2ce13d0bb565421560f8fd89870f0ad5f509"}
     },
     "resolved:src/reconstructed/wrecker.cpp:0x5329e0": {
       "covers": ["src/reconstructed/wrecker.cpp"],
@@ -964,11 +964,6 @@
       "tests": ["tests/test_startup_list_constructors.py"],
       "value": {"sections": 18, "relocations": 50, "sha256": "c436b5ae8912588561f18c9119aa86430c0daf540500896268d2abec081d983d"}
     },
-    "startup_list:src/reconstructed/UiInfo.cpp": {
-      "covers": ["src/reconstructed/UiInfo.cpp"],
-      "tests": ["tests/test_startup_list_constructors.py"],
-      "value": {"sections": 103, "relocations": 429, "sha256": "4f051cb88535f698ea96144b0ec12bab92c0f78030df5377f3e388d4908618d7"}
-    },
     "startup_list:src/reconstructed/ZoneReport.cpp": {
       "covers": ["src/reconstructed/ZoneReport.cpp"],
       "tests": ["tests/test_startup_list_constructors.py"],
@@ -983,6 +978,11 @@
       "covers": ["src/reconstructed/trkgame.cpp"],
       "tests": ["tests/test_startup_list_constructors.py"],
       "value": {"sections": 76, "relocations": 395, "sha256": "0df70885dc473f24394bd79e864d8ccb2aaf397ff3be0731dd929a9912c7eafa"}
+    },
+    "startup_list:src/reconstructed/uiinfo.cpp": {
+      "covers": ["src/reconstructed/uiinfo.cpp"],
+      "tests": ["tests/test_startup_list_constructors.py"],
+      "value": {"sections": 103, "relocations": 429, "sha256": "a76cca5bc72efd147568458bb7a4f15141dcd6b0c69d66cf116a22cb90e6a2be"}
     },
     "stats_standings:src/reconstructed/TrackOverlay.cpp": {
       "covers": ["src/reconstructed/TrackOverlay.cpp"],
@@ -1029,11 +1029,6 @@
       "tests": ["tests/test_terrain_query_connections.py"],
       "value": {"size": 2963, "sha256": "d14b7ee3c241f13bdca387f543a6cadb34bce748c6cc4317ae4a084dc914b6bb"}
     },
-    "texture_history_timer:src/reconstructed/ManagedTextureGroup.cpp": {
-      "covers": ["src/reconstructed/ManagedTextureGroup.cpp"],
-      "tests": ["tests/test_texture_history_timer.py"],
-      "value": {"sections": 83, "relocations": 511, "sha256": "ebcf210387b9a640c7db66a2bfda7b680b4a907d50c4db752133b601bb9abc0e"}
-    },
     "texture_history_timer:src/reconstructed/ProCircuitProcs.cpp": {
       "covers": ["src/reconstructed/ProCircuitProcs.cpp"],
       "tests": ["tests/test_texture_history_timer.py"],
@@ -1044,25 +1039,30 @@
       "tests": ["tests/test_texture_history_timer.py"],
       "value": {"sections": 338, "relocations": 1769, "sha256": "eb0d658342ba8fd4937aa907277e92c5bdab78924664d62336ab343f2bed3386"}
     },
-    "texture_lzw:src/reconstructed/PCTextureMap.cpp": {
-      "covers": ["src/reconstructed/PCTextureMap.cpp"],
+    "texture_history_timer:src/reconstructed/TextureCache.cpp": {
+      "covers": ["src/reconstructed/TextureCache.cpp"],
+      "tests": ["tests/test_texture_history_timer.py"],
+      "value": {"sections": 83, "relocations": 511, "sha256": "32f15a5a0428690aacb2d0195c54fddddf492ecbcecc8cf9d28257b488882dfb"}
+    },
+    "texture_lzw:src/reconstructed/PCTexMap.cpp": {
+      "covers": ["src/reconstructed/PCTexMap.cpp"],
       "tests": ["tests/test_texture_lzw_connection.py"],
-      "value": {"sections": 162, "relocations": 512, "sha256": "881ffe76864cd4c074559bcfec6c037f40b555b495b05c862ee0341950a63faa"}
+      "value": {"sections": 162, "relocations": 512, "sha256": "f4c60088414f5b3e618c9ac96cf19e8aa44583edfbe029653b355933bf9ac18d"}
     },
     "texture_lzw:src/reconstructed/ProCircuitProcs.cpp": {
       "covers": ["src/reconstructed/ProCircuitProcs.cpp"],
       "tests": ["tests/test_texture_lzw_connection.py"],
       "value": {"sections": 365, "relocations": 2327, "sha256": "07a4d8317933c160a75bbfcf1f501eb0b0a968f8e3a00345ba20efaa9d0df85a"}
     },
-    "uianim:src/reconstructed/DlgProcs.cpp": {
-      "covers": ["src/reconstructed/DlgProcs.cpp"],
-      "tests": ["tests/test_uianim_connections.py"],
-      "value": {"sections": 557, "relocations": 4155, "sha256": "a48dd61f168f8f23be3e72e69d8d6a0fd36d650d847a507d57f90c2a806d2b46"}
-    },
     "uianim:src/reconstructed/GUIManager.cpp": {
       "covers": ["src/reconstructed/GUIManager.cpp"],
       "tests": ["tests/test_uianim_connections.py"],
       "value": {"sections": 210, "relocations": 876, "sha256": "7b8f9d0b5b3b27e400d5fc0897245a641e7c6e4d88e1606f65eaca2a94db2875"}
+    },
+    "uianim:src/reconstructed/dlgprocs.cpp": {
+      "covers": ["src/reconstructed/dlgprocs.cpp"],
+      "tests": ["tests/test_uianim_connections.py"],
+      "value": {"sections": 557, "relocations": 4155, "sha256": "f84fe84c6adcf4b6fc2a4dd33c015b78089b122981754763527a581b4f9770e4"}
     },
     "vector_add_assign:src/krusty2/bvh/BoundingBoxTreeQuery.cpp": {
       "covers": ["src/krusty2/bvh/BoundingBoxTreeQuery.cpp"],
@@ -1149,20 +1149,20 @@
       "tests": ["tests/test_visibility_connections.py"],
       "value": {"sections": 91, "relocations": 421, "sha256": "5059227455dbf58bef9232be3421f9d1573dea4122455c607b23c73505736f84"}
     },
-    "visibility:src/reconstructed/CubeDraw.cpp": {
-      "covers": ["src/reconstructed/CubeDraw.cpp"],
+    "visibility:src/reconstructed/FollowCam.cpp": {
+      "covers": ["src/reconstructed/FollowCam.cpp"],
       "tests": ["tests/test_visibility_connections.py"],
-      "value": {"sections": 52, "relocations": 224, "sha256": "0cd9752859c40847fa81626115aecf0b449c34708eb890498090d18352c2d88c"}
-    },
-    "visibility:src/reconstructed/FollowCamera.cpp": {
-      "covers": ["src/reconstructed/FollowCamera.cpp"],
-      "tests": ["tests/test_visibility_connections.py"],
-      "value": {"sections": 120, "relocations": 469, "sha256": "3459195b5efbe5522ac266621b5df876aa6d33e8cc581d66a9d25ca959a88971"}
+      "value": {"sections": 120, "relocations": 469, "sha256": "89781b03c989a4dc690d42adfb61a2c344a03fd9692dd0701a8cf98a40e8a2ce"}
     },
     "visibility:src/reconstructed/TrackOverlay.cpp": {
       "covers": ["src/reconstructed/TrackOverlay.cpp"],
       "tests": ["tests/test_visibility_connections.py"],
       "value": {"sections": 235, "relocations": 1043, "sha256": "3e633a1d528a5d9dfcd1827c8f30e05d4c8b2423285afa765e2cb97eb58c519f"}
+    },
+    "visibility:src/reconstructed/cubedraw.cpp": {
+      "covers": ["src/reconstructed/cubedraw.cpp"],
+      "tests": ["tests/test_visibility_connections.py"],
+      "value": {"sections": 52, "relocations": 224, "sha256": "6587d8067c620ac793e63b8c60cfd726ab429e52416f7c88f34e53698ecfc8a4"}
     },
     "wheel_attachment:src/krusty2/tire/Tire.cpp": {
       "covers": ["src/krusty2/tire/Tire.cpp"],

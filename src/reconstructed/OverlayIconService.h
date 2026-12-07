@@ -13,7 +13,7 @@
 class OverlayIconService {
 public:
     // A list with room for (and growing by) `capacity`. Retail
-    // calls it out of line; Overlay.cpp defines it.
+    // calls it out of line; overlay.cpp defines it.
     OverlayIconService(int capacity);
     virtual ~OverlayIconService() {}
 

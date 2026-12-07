@@ -23,7 +23,7 @@ import test_eco_quadtree_connections as whole
 
 ROOT=Path(__file__).resolve().parents[1]
 CALLER='src/reconstructed/QuarryStuntEvent.cpp'
-RACE='src/reconstructed/BikeRace.cpp'
+RACE='src/reconstructed/bikerace.cpp'
 MODEL='src/reconstructed/D3DIMSoulTree.cpp'
 STATE='src/reconstructed/GraphicsState.cpp'
 OLD='?SetDetailLevel@EventBikeRaceView@@QAEXH@Z'

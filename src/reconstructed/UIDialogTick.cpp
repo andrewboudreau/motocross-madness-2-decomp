@@ -1,5 +1,5 @@
 // UIDialog::Tick, retail 0x0046ef00..0x0046f11e (543 bytes, strict exact).
-// GameUi.cpp includes this body (config/game_build.json included_sources); it
+// gameui.cpp includes this body (config/game_build.json included_sources); it
 // also compiles on its own as a calibration case and the native-test provider.
 //
 // Two source shapes give retail's code:

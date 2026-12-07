@@ -56,7 +56,7 @@ plate UVs. The caller comparisons preserve those input pointers and plate number
 ## Validation
 
 `tests/test_garage_preview_connections.py` passes **320 strict comparisons**
-(including KrustyUI::Create, now exact in KrustyUI.cpp, and InterpolatePose,
+(including KrustyUI::Create, now exact in krustyui.cpp, and InterpolatePose,
 now exact in Motnctrl.cpp) and preserves **five complete partial-function
 fingerprints** of BikeRace sample methods. All five providers
 are checked in their actual production objects with complete COFF extents and

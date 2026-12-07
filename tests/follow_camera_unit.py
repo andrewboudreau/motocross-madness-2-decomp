@@ -1,9 +1,9 @@
-"""Validation units for the FollowCamera bodies in src/reconstructed/FollowCamera.cpp.
+"""Validation units for the FollowCamera bodies in src/reconstructed/FollowCam.cpp.
 
 The native behaviour tests link one FollowCam.cpp function at a time. Each
 unit is the canonical file's includes, the file-scope declarations that
 function uses (sliced from the canonical file, never copied), and the
-definition itself. The file is named FollowCamera.cpp, like the unit the game
+definition itself. The file is named FollowCam.cpp, like the unit the game
 build compiles, so its __FILE__ literal ends the same way.
 """
 from pathlib import Path
@@ -11,8 +11,8 @@ from pathlib import Path
 from tools.unit_source import definition_at, function_definition, source_lines, standalone_source
 
 ROOT = Path(__file__).resolve().parents[1]
-UNIT = ROOT / 'src/reconstructed/FollowCamera.cpp'
-UNIT_NAME = 'FollowCamera.cpp'
+UNIT = ROOT / 'src/reconstructed/FollowCam.cpp'
+UNIT_NAME = 'FollowCam.cpp'
 
 
 def preludes():

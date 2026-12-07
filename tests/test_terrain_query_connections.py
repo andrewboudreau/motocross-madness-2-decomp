@@ -18,7 +18,7 @@ from tools.run_calibration import CASES
 ROOT = Path(__file__).resolve().parents[1]
 PROVIDER = '?QueryGround@Terrain@@QAEXPAUVec3@@0HPAE@Z'
 CALLERS = (
-    ('FollowCamera', '?PlayRecordedFrame@FollowCamera@@', 0x465720, 1267, 1),
+    ('FollowCam', '?PlayRecordedFrame@FollowCamera@@', 0x465720, 1267, 1),
     ('VehicleCamera', '?LookAtTargetPoint@VehicleCamera@@', 0x52bcf0, 684, 1),
     ('VehicleCamera', '?ComputeLookAheadPoint@VehicleCamera@@', 0x52c510, 1267, 1),
     ('KrustyBikeCamera', '?ClampPositionAboveGround@KrustyBikeCamera@@', 0x497fa0, 217, 1),
@@ -26,8 +26,8 @@ CALLERS = (
     ('EcoSystem', '?PlaceAuthoredObjects@EcoSystem@@', 0x459b40, 412, 1),
     ('Krusty3DObjects', '?Tick@RunwayLights@@', 0x48a760, 1509, 5),
     ('PlacementQueries', '?ClampToPlacementSquare@@', 0x4b0b80, 619, 4),
-    ('BikeRace', '?DrawTrack@BikeRace@@', 0x423140, 715, 6),
-    ('FollowCamera', '?Tick@FollowCamera@@', 0x465c20, 3672, 2),
+    ('bikerace', '?DrawTrack@BikeRace@@', 0x423140, 715, 6),
+    ('FollowCam', '?Tick@FollowCamera@@', 0x465c20, 3672, 2),
 )
 SOURCES = {stem: 'src/reconstructed/' + stem + '.cpp' for stem, *_ in CALLERS}
 

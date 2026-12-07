@@ -1,6 +1,6 @@
 # vfwdeco.cpp
 
-`src/reconstructed/VfwDeco.h` / `VfwDeco.cpp`. The whole unit is a single
+`src/reconstructed/VfwDeco.h` / `vfwdeco.cpp`. The whole unit is a single
 function: `VfwDecompressor`'s destructor `0x0052d050`. The object is
 the one at PCTextureMap+0x7c, and PCTextureMap.h now includes VfwDeco.h
 instead of its own stub.

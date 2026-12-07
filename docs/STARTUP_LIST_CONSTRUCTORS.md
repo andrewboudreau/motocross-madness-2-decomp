@@ -33,7 +33,7 @@ RET 8, and checks the list destructor receivers on normal cleanup paths. Actual
 VC6 layout confirms the four-byte list and eight-byte parser with `pairs` at+4.
 
 The complete `TrackGameMode` constructor at `0x00522060` (960 bytes), emitted by
-`UiInfo.cpp`, pushes allocation size8 at `0x00522138`. The intervening string
+`uiinfo.cpp`, pushes allocation size8 at `0x00522138`. The intervening string
 copies introduce no call or stack-pointer change before the allocator call at
 `0x005221bb`. The nonnull result becomes ECX and calls `0x004676a0` at
 `0x005221d2`. The returned pointer is stored at mode+0x25dc at `0x005221e1`;

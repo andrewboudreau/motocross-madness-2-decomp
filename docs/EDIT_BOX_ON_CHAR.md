@@ -1,6 +1,6 @@
 # Edit-box character input
 
-`src/reconstructed/GameUi.cpp` reconstructs the complete
+`src/reconstructed/gameui.cpp` reconstructs the complete
 `UIEditBox::OnChar(int)` at `0x00474150`. It handles insertion, Backspace,
 Enter, double-byte input state, text measurement, redraw, and dialog
 notifications. The readable body is unchanged from the former aggregate
@@ -26,7 +26,7 @@ all 11 direct calls, all 12 indirect calls, tables, returns, and boundaries.
 
 ## Source and dependency evidence
 
-The body is at its retail position in GameUi.cpp, marked `Not exact` (until 2026-11-28 in `samples/ui/`, included by the aggregate `samples/ui/GameUiNearMisses.cpp`; the move kept every score and resolved digest).
+The body is at its retail position in gameui.cpp, marked `Not exact` (until 2026-11-28 in `samples/ui/`, included by the aggregate `samples/ui/GameUiNearMisses.cpp`; the move kept every score and resolved digest).
 Earlier, when `GameUiNearMisses.cpp` first included the standalone body, a fresh
 same-path before/after comparison preserved **all 733 nondebug sections and
 3,912 relocations**, including every other complete strict/partial body,
@@ -35,9 +35,9 @@ filename substitutions in that extraction proof. Private reproduction is in
 `work/editbox45/preserve.py` and `extraction-proof.json`, with `before.obj` and
 `after.obj` produced from the same aggregate source path.
 
-The retained whole-object pin (now of GameUi.cpp, still 733 nondebug
+The retained whole-object pin (now of gameui.cpp, still 733 nondebug
 sections and 3,914 relocations) normalizes only the checkout-dependent paths
-of three existing `__FILE__` strings: GameUi.cpp, ContainerList.h, and
+of three existing `__FILE__` strings: gameui.cpp, ContainerList.h, and
 UIDialogTick.cpp. All remaining section bytes, attributes, and relocation
 destinations/addends are retained. The standalone function equals the
 aggregate function, including its internal-label relocation offsets.
@@ -129,7 +129,7 @@ are scripted; redraw then executes the actual strict RequestRedraw body.
 The complete candidate is suitable for individual reviewed-nonexact admission
 under the finite evidence above. It is not a strict reconstruction or a claim
 that menus now run end to end. The body is maintained once, in
-`src/reconstructed/GameUi.cpp`; the native test links an extract of it. It adds the existing missing
+`src/reconstructed/gameui.cpp`; the native test links an extract of it. It adds the existing missing
 `?OnChar@UIEditBox@@UAEHH@Z` definition without introducing another unresolved
 game-method dependency.
 

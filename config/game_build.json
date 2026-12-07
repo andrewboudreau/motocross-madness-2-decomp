@@ -89,8 +89,8 @@
     },
     {
       "path": "src/reconstructed/UIDialogTick.cpp",
-      "included_by": "src/reconstructed/GameUi.cpp",
-      "reason": "UIDialog::Tick 0x0046ef00 (strict exact) belongs to GameUi.cpp; GameUi.cpp includes the body, which also stays a standalone calibration case and native-test provider (docs/GAMEUI.md)."
+      "included_by": "src/reconstructed/gameui.cpp",
+      "reason": "UIDialog::Tick 0x0046ef00 (strict exact) belongs to gameui.cpp; gameui.cpp includes the body, which also stays a standalone calibration case and native-test provider (docs/GAMEUI.md)."
     }
   ],
   "candidate_sources": [],

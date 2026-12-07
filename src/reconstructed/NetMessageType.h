@@ -5,7 +5,7 @@
 // it in the message's first byte, and the `type` that Game slot 17 passes to
 // each OnNetworkMessage (slot 24). DirectPlay's system messages (from 0)
 // carry DPSYS_* ids instead (DirectPlayMessages.h). Kept out of Net.h, which
-// BikeRace.cpp and GameUi.cpp include; like DialogEventKind.h, only the units
+// bikerace.cpp and gameui.cpp include; like DialogEventKind.h, only the units
 // that spell the values include this file.
 //
 // Tier 2, names provisional (the reconstruction's; docs/NAMING.md): each

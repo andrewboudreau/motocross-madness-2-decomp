@@ -3,7 +3,7 @@
 // GUI page and control objects of D:\aardvark\VC\krusty2\gameui.cpp (literal
 // __FILE__ at 0x0056b738). Kept out of KrustyUI.h: declaring them there
 // changed VC6's register choice in TrackGame slot 1 (see docs/TRACKGAME.md).
-// Reconstructed bodies are in GameUi.cpp.
+// Reconstructed bodies are in gameui.cpp.
 
 #include "GameObject.h"
 #include "MediaControl.h"

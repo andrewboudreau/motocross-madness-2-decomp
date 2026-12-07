@@ -24,7 +24,7 @@ SOURCES = (
     'src/reconstructed/EventManager.cpp', 'src/reconstructed/FollowRacer.cpp',
     'src/reconstructed/racesnd.cpp', 'src/reconstructed/RaceStatus.cpp',
     'src/reconstructed/TrackOverlay.cpp', 'src/reconstructed/Krusty3DObjects.cpp',
-    'src/krusty2/vehicle/KrustyBike.cpp', 'src/reconstructed/BikeRace.cpp',
+    'src/krusty2/vehicle/KrustyBike.cpp', 'src/reconstructed/bikerace.cpp',
 )
 # Complete resolved candidates captured before connecting the calls, pinned in
 # tests/pins.json as resolved:SOURCE:0xVA. These preserve partial functions; they do
@@ -104,7 +104,7 @@ class NextBikeConnectionsTests(unittest.TestCase):
                 self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
                 objects[source] = CoffObject(path)
                 paths[source] = path
-            bindings_path = ROOT / 'src/reconstructed/BikeRace.bindings.json'
+            bindings_path = ROOT / 'src/reconstructed/bikerace.bindings.json'
             for source in (SOURCES[-1], str(extracted)):
                 obj = objects[source]
                 entry = obj.find_symbol(SYMBOL)

@@ -1,6 +1,6 @@
 # bikerace.cpp
 
-`src/reconstructed/BikeRace.h` / `BikeRace.cpp`. Names are provisional.
+`src/reconstructed/BikeRace.h` / `bikerace.cpp`. Names are provisional.
 
 Evidence:
 - **`__FILE__`:** the bikerace.cpp literal at `0x00567c74`, xrefs
@@ -61,7 +61,7 @@ Source forms needed:
   (+0x26c4) with `lodDebugPage` (+0x0a8), and the cursor-flag branch is written negated (picker
   first) with the new picker in a local.
 
-Merged bodies (in `BikeRace.cpp` in retail order; each non-exact one carries
+Merged bodies (in `bikerace.cpp` in retail order; each non-exact one carries
 a `// Not exact (...)` comment, and each has an emu_diff case that runs it
 against retail, 600 runs with 0 mismatches):
 - `0x0041eb20` (`AimCamera`, camera target): exact, 1710 of 1710 bytes

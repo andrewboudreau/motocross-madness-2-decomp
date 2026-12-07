@@ -49,7 +49,7 @@
 #define DIK_DOWN     0xd0
 #define DIK_NEXT     0xd1
 
-// A truncating copy into a `size`-byte buffer (as DlgProcs.cpp); retail
+// A truncating copy into a `size`-byte buffer (as dlgprocs.cpp); retail
 // evaluates `source` once for the length and again for the copy.
 #define COPY_TEXT(dest, source, size)                              \
     {                                                              \

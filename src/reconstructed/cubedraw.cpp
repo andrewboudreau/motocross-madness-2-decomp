@@ -1,4 +1,4 @@
-// CubeDraw.cpp -- reconstruction of D:\aardvark\VC\krusty2\cubedraw.cpp.
+// cubedraw.cpp -- reconstruction of D:\aardvark\VC\krusty2\cubedraw.cpp.
 // See CubeDraw.h for the TU extent and the class.
 
 #include <string.h>

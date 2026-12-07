@@ -86,7 +86,7 @@ The regression checks:
 - Native layouts for the receiver/result boundaries and raw retail RTTI
   displacement evidence.
 - **14,400** iterator cases using the unchanged function extracted from
-  canonical BikeRace.cpp. Both that execution object and the actual full
+  canonical bikerace.cpp. Both that execution object and the actual full
   production TU independently match all 162 retail bytes. The fixture covers
   zero/single/multiple players, blocked state, mode 4, AI counts, null AI arrays,
   null racer slots, cursor termination/reset and repeated calls, comparing

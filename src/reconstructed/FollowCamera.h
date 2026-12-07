@@ -92,7 +92,7 @@ class Terrain;
 // 0x00463d1b, 0x004641dc, 0x004647a6), while PCJoystickDevice::GetPovDirection
 // 0x004c3ba0 returns a full int (mov eax,1 / xor eax,eax) and JoystickDevice.h
 // declares int for it. No caller expression on an int result tests `al`, so
-// FollowCamera.cpp saw a one-byte declaration (tier 2). Slot 4 reads stick
+// FollowCam.cpp saw a one-byte declaration (tier 2). Slot 4 reads stick
 // `index` into *x/*y.
 class FollowCameraJoystickDeviceView {
 public:

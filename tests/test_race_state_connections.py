@@ -21,7 +21,7 @@ from test_race_event_connections import fingerprint as race_fingerprint
 from test_character_motion_connections import PARTIAL as previous_partials
 
 ROOT = Path(__file__).resolve().parents[1]
-CALLER = 'src/reconstructed/BikeRace.cpp'
+CALLER = 'src/reconstructed/bikerace.cpp'
 PROVIDER = 'src/krusty2/vehicle/KrustyBike.cpp'
 BODIES = (
     ('int KrustyBike::ReceivedPositionChanged()', '?ReceivedPositionChanged@KrustyBike@@QAEHXZ', 0x495c00, 151),

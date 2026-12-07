@@ -11,7 +11,7 @@
 #include "MatrixUtil.h"
 #include "DebugAlloc.h"
 
-// The four vector constants of many retail files (see Cube.cpp):
+// The four vector constants of many retail files (see cube.cpp):
 // 0x00689ac8, 0x00689ad8, 0x00689ae8 and 0x00689ab8, initialised by
 // 0x004d49e0..0x004d4b1b, after this file's last function. The set before
 // the constructor (0x004d3340) closes the gearbox unit (GearRatios.cpp),

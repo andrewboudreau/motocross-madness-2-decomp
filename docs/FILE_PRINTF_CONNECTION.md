@@ -12,7 +12,7 @@ already present.
 int FilePrintf(FILE* file, const char* format, ...);
 ```
 
-The provider includes it, and ManagedTextureGroup.cpp and EcoSystem.h include
+The provider includes it, and TextureCache.cpp and EcoSystem.h include
 it at their previous declaration boundaries. The only external-name join is
 `?FilePrintf@@YAXPAU_iobuf@@PBDZZ` to
 `?FilePrintf@@YAHPAU_iobuf@@PBDZZ`. No implementation, wrapper, linker alias,

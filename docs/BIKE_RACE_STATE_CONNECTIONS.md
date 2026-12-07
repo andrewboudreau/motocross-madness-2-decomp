@@ -12,7 +12,7 @@ no new implementation, thunk or alias is introduced.
 
 The calls serve AnyRacerRemote, incoming network messages, race/replay restart
 and recorded frames. Create's ghost-VCR call went through the bring-up
-`BikeRaceKrustyBikeView::SetNetRecorder` forwarder until BikeRace.cpp moved to
+`BikeRaceKrustyBikeView::SetNetRecorder` forwarder until bikerace.cpp moved to
 direct canonical calls; it now calls KrustyBike's method like the other three. Each provider is present in the actual production COFF
 object and matches its complete retail extent with resolved relocations.
 Before the game linked, the isolated source build removed precisely these
@@ -65,7 +65,7 @@ the separate Bike placement name. No new initializer or storage sections were
 introduced. Full calibration and physics matrices retained every strict case.
 
 CreateRacers (then in the BikeRaceNearMisses aggregate sample, now in
-`BikeRace.cpp`) has one explicit exception. In its complete 13,428-byte CreateRacers body, offsets `[538,545)` exchange independent
+`bikerace.cpp`) has one explicit exception. In its complete 13,428-byte CreateRacers body, offsets `[538,545)` exchange independent
 `XOR EDI,EDI` and `MOV EBX,1`. Both orders leave EDI zero, EBX one and the XOR
 flags, without memory access. Independent full decoding found no interior
 branch entry, label or relocation. All other body bytes and all 1,929 aggregate
@@ -127,7 +127,7 @@ six bytes changed; the pins carry the 13,394 fingerprints again.
 Replacing the remaining Scene views with the real classes moved it back to 13,400 with retail's
 order. SceneManager.h's entries now point at `CollisionCharacter` and `CarProcedural`, and the
 scene loader constructs `SoultreePhysicsObject`. The proof found CreateRacers' six bytes as the only
-BikeRace.cpp change, and the resolved digests are again the earlier 13,400 ones.
+bikerace.cpp change, and the resolved digests are again the earlier 13,400 ones.
 
 Retiring BikeRace.h's scene views swapped it again (13,394). The start gate, 30-second man and
 camera targets are now `CollisionCharacter*` and `CarProcedural*`, and their colliders
@@ -137,12 +137,12 @@ at +538 as the only change; the pins carry the 13,394 fingerprints of the Scene-
 Typing Scene::Load's particle and texture managers moved it back (13,400) with retail's order.
 SceneManager.h and BaseQuarryEvent.h forward-declare `ParticleManager` and `TextureMapManager` for
 the retyped parameters and member. The proof over the 44 affected units found the two
-instructions at +538 as the only change in BikeRace.cpp.
+instructions at +538 as the only change in bikerace.cpp.
 
 Typing BikeRace's particle manager swapped it again (13,394). BikeRaceCore.h and KrustyBikeCore.h
 forward-declare `ParticleManager` for BikeRace::Create, the +0x54 member and KrustyBike::Load.
 The proof over the 35 affected units found the two instructions at +538 as the only change
-in BikeRace.cpp.
+in bikerace.cpp.
 
 | Complete CreateRacers fingerprint | Before | After |
 |---|---|---|

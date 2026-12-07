@@ -104,7 +104,7 @@ class ControlHitTestBehaviorTests(unittest.TestCase):
                 start=text.index(signature);end=text.index('{',start)+1;depth=1
                 while depth:depth+=(text[end]=='{')-(text[end]=='}');end+=1
                 return text[start:end]
-            ui=(ROOT/'src/reconstructed/GameUi.cpp').read_text();tg=(ROOT/'src/reconstructed/Tgafile.cpp').read_text()
+            ui=(ROOT/'src/reconstructed/gameui.cpp').read_text();tg=(ROOT/'src/reconstructed/Tgafile.cpp').read_text()
             helper_file=output/'helpers.cpp'
             helper_file.write_text('#include "GameUi.h"\n#include "Tgafile.h"\n'
                 'class ActualControl:public UIControl {public:TextureMap* Query(int);};\n'
@@ -117,14 +117,14 @@ class ControlHitTestBehaviorTests(unittest.TestCase):
             gameui=aggregate
             _,tgobj=compile_source(ROOT/'src/reconstructed/Tgafile.cpp','tgafile')
             for original,renamed,va,size,obj,bindings in [
-                ('?GetStateTexture@UIControl@@UAEPAVTextureMap@@H@Z','?Query@ActualControl@@QAEPAVTextureMap@@H@Z',0x471fa0,36,gameui,'GameUi'),
-                ('?GetStateTexture@UIMultiState@@UAEPAVTextureMap@@H@Z','?Query@ActualMulti@@QAEPAVTextureMap@@H@Z',0x478810,66,gameui,'GameUi'),
-                ('?GetCurrentTexture@UIAnim@@QAEPAVTextureMap@@XZ','?GetCurrentTexture@UIAnim@@QAEPAVTextureMap@@XZ',0x472f90,20,gameui,'GameUi'),
+                ('?GetStateTexture@UIControl@@UAEPAVTextureMap@@H@Z','?Query@ActualControl@@QAEPAVTextureMap@@H@Z',0x471fa0,36,gameui,'gameui'),
+                ('?GetStateTexture@UIMultiState@@UAEPAVTextureMap@@H@Z','?Query@ActualMulti@@QAEPAVTextureMap@@H@Z',0x478810,66,gameui,'gameui'),
+                ('?GetCurrentTexture@UIAnim@@QAEPAVTextureMap@@XZ','?GetCurrentTexture@UIAnim@@QAEPAVTextureMap@@XZ',0x472f90,20,gameui,'gameui'),
                 ('?PixelFormatBytesPerPixel@@YAHH@Z','?ActualBytesPerPixel@@YAHH@Z',0x511970,78,tgobj,'Tgafile')]:
                 for compiled,symbol in ((obj,original),(helper,renamed)):
                     self.assertEqual(compiled.symbol_extent(compiled.find_symbol(symbol))[1],size)
                     self.assertTrue(compare(image,compiled,symbol,va,size,ROOT/f'src/reconstructed/{bindings}.bindings.json')['strict_exact'])
-            self.assertTrue(compare(image,gameui,'?HitTest@UIControl@@UAEHUtagPOINT@@@Z',0x4709f0,122,ROOT/'src/reconstructed/GameUi.bindings.json')['strict_exact'])
+            self.assertTrue(compare(image,gameui,'?HitTest@UIControl@@UAEHUtagPOINT@@@Z',0x4709f0,122,ROOT/'src/reconstructed/gameui.bindings.json')['strict_exact'])
             calls=[(i.address,i.op_str) for i in decoder.disasm(image.bytes_at_va(0x4709f0,122),0x4709f0) if i.mnemonic=='call']
             self.assertIn((0x470a50,'dword ptr [edx + 0x70]'),calls)
             layout=output/'layout.cpp'

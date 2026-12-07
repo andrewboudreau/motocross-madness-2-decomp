@@ -496,7 +496,7 @@ ignored template under `work/sweep/`, mark the choice points (`//@perm`,
 combination with VC6 and rank them by strict bytes and aligned instructions:
 
 ```powershell
-python tools/sweep_variants.py work/sweep/t.cpp --target 0x00472e30:82 --bindings src/reconstructed/GameUi.bindings.json --exe $env:MCM2_EXE --vc6-root $env:VC6_ROOT --jobs 12
+python tools/sweep_variants.py work/sweep/t.cpp --target 0x00472e30:82 --bindings src/reconstructed/gameui.bindings.json --exe $env:MCM2_EXE --vc6-root $env:VC6_ROOT --jobs 12
 ```
 
 A function with `new` expressions, destructible locals or try blocks under

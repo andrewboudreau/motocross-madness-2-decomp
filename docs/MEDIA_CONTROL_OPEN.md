@@ -4,7 +4,7 @@
 `MediaControl::Open` candidate, in retail order between the destructor and
 `Tick`. It moved there from its sample (`883a92cc` source and bindings) and
 is now strict exact (646/646; see [MEDIACONTROL](MEDIACONTROL.md)); the native test links it through a validation unit extracted with
-`tools/unit_source.py` and checks the bytes equal the whole unit's. `GameUi.cpp`
+`tools/unit_source.py` and checks the bytes equal the whole unit's. `gameui.cpp`
 needs this missing provider for video controls. `MediaControl` is an RTTI
 class; the method name and original translation-unit ownership remain
 provisional.

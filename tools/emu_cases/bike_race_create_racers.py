@@ -1,6 +1,6 @@
 """BikeRace::CreateRacers 0x00419970, the racer loader (tools/emu_diff.py case, call-record/replay mode).
 
-The linked body is in src/reconstructed/BikeRace.cpp (13428 retail bytes): it opens
+The linked body is in src/reconstructed/bikerace.cpp (13428 retail bytes): it opens
 the rider archive, works out the racer count and start order (replay, single player, pro
 circuit, network), then loads the local racer and every AI or remote racer (archive lookups,
 engine setup from the garage and the bike-class tables, KrustyBike::Load, textures, skill).
@@ -18,7 +18,7 @@ for a network race +0x08 the local player, +0x2ebc the start grid. Counts keep t
 and AppendChild are modelled from the case (each fails at a chosen call, the ranking is a permutation),
 PickRandomRacers and MakeRandomNames fill their arrays, KrustyVCR::GetRacer writes a
 terminated recorded racer, and the debug allocators note size and
-line, not __FILE__ (the bring-up file name differs from retail's BikeRace.cpp by design);
+line, not __FILE__ (the bring-up file name differs from retail's bikerace.cpp by design);
 every other callee is replayed.
 """
 import random
@@ -29,7 +29,7 @@ from tools.emu_cases import bike_race_create as base
 RETAIL_VA = 0x00419970
 SYMBOL = ('?CreateRacers@BikeRace@@QAEHPAXPAVLightManager@@PAUTextureContext@@'
           'PAVTerrain@@PAURaceGateEvent@@@Z')
-SOURCE = 'src/reconstructed/BikeRace.cpp'
+SOURCE = 'src/reconstructed/bikerace.cpp'
 BINDINGS = dict(base.BINDINGS)
 PROBES = {0x00419a57: 'no rider archive', 0x00419b43: 'replay rank', 0x00419bb8: 'pro circuit check',
           0x00419d0f: 'no PC rider', 0x00419f0b: 'load pro circuit racer', 0x0041a36a: 'load pro circuit AI',
@@ -127,7 +127,7 @@ REPLAY['effects'] = {GET_RACER: _get_racer, RANK_BY_POINTS: _rank, PICK_RANDOM: 
 REPLAY['pops'] = {**base.REPLAY['pops'], MALLOC: 0, CALLOC: 0, FREE: 0}
 REPLAY['args'] = {**base.REPLAY['args'], MALLOC: 3, CALLOC: 4, FREE: 3}
 REPLAY['ecx'] = {**base.REPLAY['ecx'], MALLOC: False, CALLOC: False, FREE: False}
-# The allocators pass __FILE__, which names the bring-up file here and BikeRace.cpp in retail;
+# The allocators pass __FILE__, which names the bring-up file here and bikerace.cpp in retail;
 # their models note size and line instead.
 REPLAY['unlogged'] = tuple(base.REPLAY['unlogged']) + (MALLOC, CALLOC, FREE, DELETE_FL)
 

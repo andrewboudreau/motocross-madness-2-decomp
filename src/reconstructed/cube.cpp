@@ -1,4 +1,4 @@
-// Cube.cpp -- reconstruction of D:\aardvark\VC\krusty2\cube.cpp. See Cube.h
+// cube.cpp -- reconstruction of D:\aardvark\VC\krusty2\cube.cpp. See Cube.h
 // for the TU extent and the class.
 
 #include "Cube.h"

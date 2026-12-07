@@ -167,7 +167,7 @@ left. Each entry's `reason` names its cases and runs.
   case.
 - **Promoted.** `DrawableCube::BuildFaceGeometry` (0x0043dc60) had been strict
   exact (1104 of 1104 bytes with its switch table) since its shape was found.
-  It moved into `src/reconstructed/CubeDraw.cpp` with a calibration case;
+  It moved into `src/reconstructed/cubedraw.cpp` with a calibration case;
   `CubeDrawNearMisses.cpp` is gone.
 - **Instruction review.** `BaseQuarryEvent::PrepareGeometry` (0x004e14a0, the
   debug Atmosphere page) has no case. Decoded against retail, 506 of 529
@@ -346,7 +346,7 @@ clearly more faithful, the game now links the sample's text:
     `src/reconstructed/ShadowFill.cpp` now.
   - `Group3_FollowedRacer.cpp` (`SetFollowedRacer` is in `FollowRacer.cpp`)
   - `Group2_UIDialogResource.cpp` (`ReadDialogResource` and `LayoutParts`
-    are in `GameUi.cpp`)
+    are in `gameui.cpp`)
   - `Group2_GridVisibilityTestBox.cpp` (Griddraw calls
     `VisibilityClipper::TestBox` itself)
   - `Group1_Globals.cpp`. Its storage moved to the units that use it:
@@ -381,7 +381,7 @@ clearly more faithful, the game now links the sample's text:
 - `Group4_EcoBridges.cpp` lost its five forwarders, then its shared
   normal-distribution pointer, which `NormalDistribution.cpp` now defines.
 - The BikeRace near misses (`Create`, `CreateRacers`, `AimCamera`,
-  `NextCameraTarget`, `WriteRelativePositions`) are in `BikeRace.cpp`. Their
+  `NextCameraTarget`, `WriteRelativePositions`) are in `bikerace.cpp`. Their
   bring-up copies and the BikeRaceNearMisses aggregate sample were removed.
 - The exact `OrientationAxesFromAngles` (0x004b5d00) is now
   `src/reconstructed/OrientationAxes.cpp`; the Scene readers and `KrustyBike`
@@ -443,7 +443,7 @@ Bytes at masked score 1.000 rose from 772244 to 795446. About 2300 of the
 increase is not from switched bodies:
 
 - exact providers such as the `CollisionObject` shapes and the
-  `KrustyBike` constructor (then reached through an alias; BikeRace.cpp calls
+  `KrustyBike` constructor (then reached through an alias; bikerace.cpp calls
   it directly now) are bound, because their names appear in the map;
 - `OrientationAxesFromAngles` (274 bytes) is newly linked.
 
@@ -536,7 +536,7 @@ body was unregistered:
     identity: 0x00464e90, 0x00478fe0, 0x004624d0, 0x004de270, 0x004500d0,
     0x00499ae0 and 0x00523c80;
   - bodies in files covered by other work:
-    - `ManagedTextureGroup.cpp` (`ContainerList::Reserve`; its histories
+    - `TextureCache.cpp` (`ContainerList::Reserve`; its histories
       are `PeakHold` since 2026-11-28 and call PeakHold.cpp directly);
     - the `Vec3` call views of `src/krusty2/vehicle/BikeAI.cpp` (linked to the
       Math3D definitions through aliases).
@@ -570,7 +570,7 @@ masked scores from `linked_accuracy.py`, before and after.
   ([INLINE_ASM.md](INLINE_ASM.md)).
 - **BuildFaceGeometry.** Every switch case, call, string and format was
   checked; they agree with retail. It has since become strict exact and moved
-  into CubeDraw.cpp.
+  into cubedraw.cpp.
 - **AddChatLine** is now strict exact in `src/reconstructed/SelectGamePicProcs.cpp`:
   the name lookup is its own early return ahead of the system/player split,
   which gives VC6 retail's flow graph before jump threading.

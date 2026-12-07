@@ -23,8 +23,8 @@ CANONICAL = '?g_visibilityClipper@@3PAVVisibilityClipper@@A'
 # (an empty VisibilityClipper) is a best guess.
 DEFINER = 'src/krusty2/visibility/VisibilityQuadTree.cpp'
 SOURCES = (
-    'src/reconstructed/CubeDraw.cpp',
-    'src/reconstructed/FollowCamera.cpp',
+    'src/reconstructed/cubedraw.cpp',
+    'src/reconstructed/FollowCam.cpp',
     'src/reconstructed/TrackOverlay.cpp',
     'src/reconstructed/EcoSystem.cpp',
     'src/reconstructed/Griddraw.cpp',
@@ -187,11 +187,11 @@ class ClipperGlobalConnectionsTests(unittest.TestCase):
             # ChatOverlay::Setup moves from the TrackOverlay sample into the canonical
             # object (five sections into it, ten out of the sample).
             # BuildFaceGeometry's promotion moves its function and two float constants
-            # into CubeDraw.cpp (three sections) and drops the sample's five.
+            # into cubedraw.cpp (three sections) and drops the sample's five.
             # The EcoSystem near misses move from their sample (98 sections, 444
             # relocations) into the canonical object (75 sections, 423 relocations).
             # The FollowCamera near misses move from their sample (66 sections, 337
-            # relocations) into FollowCamera.cpp (98 -> 120 sections, 250 -> 469
+            # relocations) into FollowCam.cpp (98 -> 120 sections, 250 -> 469
             # relocations); the sample's duplicate COMDATs disappear.
             # The TrackOverlay near misses move from their sample (27 sections, 111
             # relocations) into TrackOverlay.cpp (215 -> 231 sections, 920 -> 1031
@@ -223,7 +223,7 @@ class ClipperGlobalConnectionsTests(unittest.TestCase):
             # QueryGround's emulation-found normal/height repairs drop one Terrain relocation.
             # The D3DIMSoultreeShadow slot 30 frame pragma takes ebp, so the shadow-point
             # pointer is reloaded at two more sites, as retail does.
-            # LoadTexturesAndCoords' promotion moves its COMDAT from the sample to CubeDraw.cpp
+            # LoadTexturesAndCoords' promotion moves its COMDAT from the sample to cubedraw.cpp
             # and the rewritten BuildFaceGeometry differs: three more relocations.
             # BuildFaceGeometry's own promotion keeps all 41 of its relocations.
             # Vegetation::GetCollisionObject brings its five relocations into EcoSystem.cpp.

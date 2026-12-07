@@ -19,7 +19,7 @@ headline uses the correct full retail extent in this case.
 
 ## Functional build review
 
-`src/reconstructed/GameUi.cpp` contains the unchanged complete readable
+`src/reconstructed/gameui.cpp` contains the unchanged complete readable
 candidate, at its retail position and marked `Not exact` (until 2026-11-28 in `samples/ui/`, included by the aggregate `samples/ui/GameUiNearMisses.cpp`; the move kept every score and resolved digest). Authentic VC6 SP3 `/O2 /GR /GX /MT` emits **220 bytes with 120 matching
 positions** against the full retail body. It remains nonexact, with register
 allocation, OR ordering and loop/return placement differences. Its gameui.cpp

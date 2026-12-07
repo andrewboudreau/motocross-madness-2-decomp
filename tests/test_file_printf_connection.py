@@ -19,7 +19,7 @@ from test_edit_box_on_char import extract
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCES = ('src/reconstructed/FileStream.cpp',
-           'src/reconstructed/ManagedTextureGroup.cpp',
+           'src/reconstructed/TextureCache.cpp',
            'src/reconstructed/EcoSystem.cpp')
 FILENAMES = SOURCES + ('src/reconstructed/ContainerList.h',)
 PROVIDER = '?FilePrintf@@YAHPAU_iobuf@@PBDZZ'

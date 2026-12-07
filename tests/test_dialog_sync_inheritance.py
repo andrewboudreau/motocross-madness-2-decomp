@@ -24,7 +24,7 @@ TABLES = {
     'OptAdvancedGraphicsDlg': 0x555580,
     'OptMessagesDlg': 0x55570c,
 }
-SOURCES = ('OptionProcs', 'DlgProcs', 'KrustyUI', 'ProCircuitProcs', 'SelectGamePicProcs', 'GameUi')
+SOURCES = ('OptionProcs', 'dlgprocs', 'krustyui', 'ProCircuitProcs', 'SelectGamePicProcs', 'gameui')
 
 
 @unittest.skipUnless(os.environ.get('VC6_ROOT') and os.environ.get('MCM2_EXE'),

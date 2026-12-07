@@ -4,7 +4,7 @@ RTTI: `KrustyUI : GameObject : BaseObject` (vtable `0x0055488c`; 0x1364
 bytes, the size TrackGame slot 4 allocates). Its `DebugFree` calls
 pass `D:\aardvark\VC\krusty2\krustyui.cpp` as `__FILE__` (`0x0056d67c`),
 which confirms the original translation unit's name. Canonical source:
-`src/reconstructed/KrustyUI.h` / `KrustyUI.cpp`. A few methods are named
+`src/reconstructed/KrustyUI.h` / `krustyui.cpp`. A few methods are named
 after their bodies (`ShowScene`, `HideScene`, `OpenExitDialog`, `Shutdown`,
 `LoadGarageTables`); the rest are provisional.
 TrackGame keeps it at +0x56c (`ui`).
@@ -31,7 +31,7 @@ ends with the shared dialog deleting destructor and its vector set:
 | Offset | Name | Evidence |
 |---|---|---|
 | +0x2c | `gui` | the GUIManager built by constructor `0x00485190`; every dialog is shown through it |
-| +0x30 | `returnMenu` | DlgProcs.cpp saves `currentMenu` here for events 0x104/0x105 and later reopens it |
+| +0x30 | `returnMenu` | dlgprocs.cpp saves `currentMenu` here for events 0x104/0x105 and later reopens it |
 | +0x34 | `previousMenu` | `OpenMenu` copies `currentMenu` here before opening menu 0xd0 |
 | +0x3c | `currentMenu` | `OpenMenu` stores its argument here |
 | +0x40 | `replayAvailable` | BikeRace `0x00420b00` sets it after closing a replay VCR; the results dialog then shows "ButViewReplay" |
@@ -43,8 +43,8 @@ ends with the shared dialog deleting destructor and its vector set:
 | +0x468 | `garageCamera` | made current while the garage scene (+0x464) is shown |
 | +0x46c/+0x470 | `riderPreview`/`garageCharacter` | dlgprocs.cpp SPBikeRiderDlg slots 13 and 10 |
 | +0x474 | `garageFocus` | the garage scene's look target (the dialog procs aim the camera at it) |
-| +0x490 | `progressDialog` | DlgProcs.cpp stores the dialog that owns "ProgressBar" and clears it on close |
-| +0x494 | `savedInputContext` | `ImmAssociateContext`'s result (DlgProcs.cpp), restored by EventManager `0x0045e710` |
+| +0x490 | `progressDialog` | dlgprocs.cpp stores the dialog that owns "ProgressBar" and clears it on close |
+| +0x494 | `savedInputContext` | `ImmAssociateContext`'s result (dlgprocs.cpp), restored by EventManager `0x0045e710` |
 
 ## Menu ids
 
@@ -53,7 +53,7 @@ ends with the shared dialog deleting destructor and its vector set:
 (`kMenuMain` 100 = `MainDlg`, `kMenuExit` 0x191 = `ExitDlg`, ...). Ids that
 share a dialog (0x85c/0x85d, 0x866-0x868, 0x910/0x911, 0xbb9-0xbbb) keep
 their number as a suffix, as does 0x88e, which opens one of four dialogs.
-KrustyUI.cpp, DlgProcs.cpp, EventManager.cpp, ProCircuitProcs.cpp,
+krustyui.cpp, dlgprocs.cpp, EventManager.cpp, ProCircuitProcs.cpp,
 NetProcs.cpp, InGameProcs.cpp, TrackRecord.cpp and trkgame.cpp use the
 names (trkgame.cpp's calibration is byte-identical with the header).
 Including the header in SelectGamePicProcs.cpp, at any position and even
@@ -113,7 +113,7 @@ Exact (43 functions, including the open-menu routine `OpenMenu` `0x00499b20`):
   copy), and an inline helper for "add the light when there is one" —
   written out three times, VC6 forms the bike loop's addresses as
   [offset + list] instead of [list + offset]. The remaining character and
-  shadow views are local to `KrustyUI.cpp`; lights use `LightEmitter.h`;
+  shadow views are local to `krustyui.cpp`; lights use `LightEmitter.h`;
 - `0x0049bdb0` and the eight `$E` thunks/bodies `0x0049bdd0..0x0049bed0`.
 
 The garage's `LightEmitter` and `LightManager` calls join the existing
@@ -145,7 +145,7 @@ function-scope count swaps them; docs/VC6_FRAME_LAYOUT.md). The implicit
 same file.
 
 `0x004988a0` (`Create`, TrackGame slot 4's initialiser, 1104 bytes) is exact
-in `KrustyUI.cpp`. It loads 36 short strings (resources 5000–5035) into
+in `krustyui.cpp`. It loads 36 short strings (resources 5000–5035) into
 `0x0068a498`, the GUI scale (0xfed) and font (0xff2, else "Arial"), creates the
 GUI (line 121), loads `ui`, `ui\wait.tga` and `ui\uires.res`, restores
 "MRUProfile" and "JoystickFilter", and offline opens `Intro1Dlg` (line 201).
@@ -154,14 +154,14 @@ SetUp takes ten arguments and -1 goes to AppendSibling separately (see
 and its native startup comparison are in [GUI startup](KRUSTYUI_CREATE.md).
 
 `0x0049b0d0`, which picks distinct random bikes and riders for the AI, is
-also exact in `KrustyUI.cpp` (916 bytes; calibration case
+also exact in `krustyui.cpp` (916 bytes; calibration case
 `KrustyUI random AI bikes and riders 0x49b0d0`).
 
 The GUI page and control classes are declared in
 `src/reconstructed/GameUi.h`, not `KrustyUI.h`. Declaring them in a header
 that trkgame.cpp includes disturbs TrackGame slot 1 (see
 [TrackGame](TRACKGAME.md)). The +0x48/+0x50/+0x58 list entries are views
-local to KrustyUI.cpp for the same reason.
+local to krustyui.cpp for the same reason.
 
 `0x00499b20` (2432 bytes, exact): opens menu `id` through a sparse switch
 that allocates 18 dialog classes (MainDlg, LoadingDlg, NetProcs/InGameProcs/

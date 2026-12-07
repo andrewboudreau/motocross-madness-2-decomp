@@ -10,7 +10,7 @@ the rest, empties pages past the plan, collects the resident textures to blit ag
 the others largest first (level 8 from the last page back, OnOutOfPageSpace 0x00464e90 when
 the pages run out), spreads the blits over up to two skip-level passes within blitBudget
 (+0x74), copies them (CopyMipLevels) and prints the overlay figures. The linked body is
-src/reconstructed/ManagedTextureGroup.cpp's (docs/TEXTUREMAPMANAGER.md).
+src/reconstructed/TextureCache.cpp's (docs/TEXTUREMAPMANAGER.md).
 
 State, native callees and models as in texture_group_repack_whole.py (shared build());
 OnOutOfPageSpace is an empty retail body and runs natively. Not covered: its call
@@ -21,7 +21,7 @@ from tools.emu_cases.texture_group_repack_whole import build, texture_cases
 
 RETAIL_VA = 0x0050dad0
 SYMBOL = '?RepackWithPartialBlits@ManagedTextureGroup@@QAEXXZ'
-SOURCE = 'src/reconstructed/ManagedTextureGroup.cpp'
+SOURCE = 'src/reconstructed/TextureCache.cpp'
 PROBES = {0x0050de61: 'dropped: release unused', 0x0050df0d: 'lower a level', 0x0050df21: 'unhappy release',
           0x0050e120: 'replanned release', 0x0050e402: 'trim unused', 0x0050e4e9: 'whole page aside',
           0x0050e546: 'reserve whole page', 0x0050e585: 'empty rest', 0x0050e5e1: 'resident blit',

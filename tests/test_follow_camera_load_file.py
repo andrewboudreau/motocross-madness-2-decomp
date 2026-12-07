@@ -23,11 +23,11 @@ from test_edit_box_draw import signature
 from follow_camera_unit import write_unit
 
 ROOT=Path(__file__).resolve().parents[1]
-# LoadCameraFile lives in FollowCamera.cpp (retail FollowCam.cpp); the test's
+# LoadCameraFile lives in FollowCam.cpp (retail FollowCam.cpp); the test's
 # candidate is a validation unit holding only it (write_unit).
-AGGREGATE=ROOT/'src/reconstructed/FollowCamera.cpp'
-BINDINGS=ROOT/'src/reconstructed/FollowCamera.bindings.json'
-PIN='follow_camera_load_file:src/reconstructed/FollowCamera.cpp'  # tests/pins.json key prefix
+AGGREGATE=ROOT/'src/reconstructed/FollowCam.cpp'
+BINDINGS=ROOT/'src/reconstructed/FollowCam.bindings.json'
+PIN='follow_camera_load_file:src/reconstructed/FollowCam.cpp'  # tests/pins.json key prefix
 SYMBOL='?LoadCameraFile@FollowCamera@@QAEXPBD@Z'
 DIRECT={0x46510f:0x4a3010,0x465131:0x460d10,0x46515f:0x460f50,
         0x46518a:0x461aa0,0x4651a2:0x5476f0,0x4651c3:0x461aa0,
@@ -46,7 +46,7 @@ def object_view(obj,portable=False):
                 sec=obj.section(s.section_number)
                 raw=obj.data[sec.raw_ptr+s.value:sec.raw_ptr+sec.raw_size]
                 value=raw.rstrip(b'\0').replace(b'\\',b'/')
-                if value.rsplit(b'/',1)[-1]==b'FollowCamera.cpp':
+                if value.rsplit(b'/',1)[-1]==b'FollowCam.cpp':
                     assert raw.endswith(b'\0') and s.value==0
                     filenames[sec.index]='filename:'+value.rsplit(b'/',1)[-1].decode()
     keys={};anonymous={}

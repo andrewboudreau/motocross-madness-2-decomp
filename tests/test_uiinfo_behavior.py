@@ -74,10 +74,10 @@ class UiInfoBehaviorTests(unittest.TestCase):
         with tempfile.TemporaryDirectory(prefix='mcm2-uiinfo-') as directory:
             output = Path(directory)
             objects = []
-            # Both bodies live in UiInfo.cpp (retail uiinfo.cpp); link a
+            # Both bodies live in uiinfo.cpp (retail uiinfo.cpp); link a
             # validation unit holding only them.
             unit = output / 'uiinfo.cpp'
-            unit.write_text(standalone_source(ROOT / 'src/reconstructed/UiInfo.cpp',
+            unit.write_text(standalone_source(ROOT / 'src/reconstructed/uiinfo.cpp',
                 ['TrackGameMode::ResetDefaults', 'TrackGameMode::FindDataFile']), encoding='latin-1')
             sources = [(unit, 'candidate', []),
                        ('tests/fixtures/uiinfo_compare.cpp', 'scripted', []),
@@ -102,7 +102,7 @@ class UiInfoBehaviorTests(unittest.TestCase):
                         self.assertEqual(entry.extent_source, 'coff_function_aux')
                         self.assertEqual(entry.function_size, compiled_size)
                         report = compare(image, compiled, symbol, va, size,
-                                         ROOT / 'src/reconstructed/UiInfo.bindings.json')
+                                         ROOT / 'src/reconstructed/uiinfo.bindings.json')
                         self.assertEqual(report['strict_match']['matching_positions'], matching)
             patch_file = output / 'calls.bin'
             patch_file.write_bytes(b''.join(patches))

@@ -80,7 +80,7 @@ public:
     void RecordHighScoreTable(int table);
 
     KrustyUIGuiManager* gui;                  // the GUIManager (constructor 0x00485190)
-    int returnMenu;                           // DlgProcs.cpp saves currentMenu here (events 0x104/0x105) and reopens it
+    int returnMenu;                           // dlgprocs.cpp saves currentMenu here (events 0x104/0x105) and reopens it
     int previousMenu;                         // OpenMenu saves currentMenu here before opening menu 0xd0
     int trackRecordReturnMenu;                // menu the 0x911 track-record dialog reopens (0x0045314d); only the constructor writes it (0). Tier 3
     int currentMenu;                          // set by OpenMenu
@@ -112,16 +112,16 @@ public:
     D3DIMSoultreeCharacter* garageCharacter; // the garage character (dlgprocs.cpp SPBikeRiderDlg slot 10)
     Vector3 garageFocus;                      // the +0x464 scene's focus (SelectGamePicProcs.cpp)
     unsigned char riderPosition[0x48c - 0x480]; // the rider model's position, a Vector3 (bytes kept; 0x00498cf0)
-    int profileLoaded;                        // set once a profile is loaded or saved (UiInfo.cpp LoadProfile/SaveProfile)
-    UIDialog* progressDialog;                 // the dialog holding "ProgressBar" (DlgProcs.cpp sets and clears it)
-    void* savedInputContext;                  // ImmAssociateContext's result (DlgProcs.cpp), restored to the window (EventManager 0x0045e710)
+    int profileLoaded;                        // set once a profile is loaded or saved (uiinfo.cpp LoadProfile/SaveProfile)
+    UIDialog* progressDialog;                 // the dialog holding "ProgressBar" (dlgprocs.cpp sets and clears it)
+    void* savedInputContext;                  // ImmAssociateContext's result (dlgprocs.cpp), restored to the window (EventManager 0x0045e710)
     int allowIme;                             // "AllowIME" registry flag (0x00498cf0)
     int field_0x49c;
     int field_0x4a0;
     int field_0x4a4;
     int playingDemo;                          // the attract demo plays "ui\demo.rpl" with the credits.dtm dialog (bikerace.cpp 0x00417ed0); LeaveMenusForRace clears it
     int field_0x4ac;
-    int userNameDialogOpen;                   // set while UserNameDlg is open (DlgProcs.cpp)
+    int userNameDialogOpen;                   // set while UserNameDlg is open (dlgprocs.cpp)
     // The header of the ghost raced against. SPEventDlg::SyncValues
     // (0x0044e6c0) copies the chosen ghost's header here whole, and
     // SinglePlayerDlg::HandleEvent (0x0044cf20) copies its race settings to

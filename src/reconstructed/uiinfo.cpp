@@ -1,4 +1,4 @@
-// UiInfo.cpp -- D:\aardvark\VC\krusty2\uiinfo.cpp (0x00521f30..0x00524106):
+// uiinfo.cpp -- D:\aardvark\VC\krusty2\uiinfo.cpp (0x00521f30..0x00524106):
 // TrackGameMode's methods. The literal __FILE__ (0x00575780) is used at
 // 0x00522134 (constructor, line 71), 0x00522d2d..0x00522d9f (lines 383-385)
 // and 0x00523e81 (line 873); TypeRegistry.cpp ends at 0x00521f2b and VCR.cpp

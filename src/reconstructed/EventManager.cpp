@@ -415,7 +415,7 @@ int CompareStandings(const void* a, const void* b) {
 extern "C" Vector3* __stdcall D3DRMVectorRotate(Vector3* result, Vector3* vector, Vector3* axis,
                                                 float theta);
 
-// |v|, exact for unit vectors: BikeRace.cpp's VectorLength with x*x held in
+// |v|, exact for unit vectors: bikerace.cpp's VectorLength with x*x held in
 // a double. Retail squares x, y and z in that order, rounds z*z to a stack
 // temporary and adds it to x*x + y*y (0x0045dc05, 0x0045dc99). The double is
 // inferred from the bytes: of the 32 float/double typings of the five locals

@@ -331,9 +331,9 @@ class ToolEndToEndTests(unittest.TestCase):
                      'requires authentic VC6 and the private retail image')
 class CompilerTests(unittest.TestCase):
     def test_a_real_pin_checks_out(self):
-        code, out, err = run_tool('--check', 'texture_lzw:src/reconstructed/PCTextureMap.cpp', '--jobs', '1')
+        code, out, err = run_tool('--check', 'texture_lzw:src/reconstructed/PCTexMap.cpp', '--jobs', '1')
         self.assertEqual(code, 0, out + err)
-        self.assertIn('ok       texture_lzw:src/reconstructed/PCTextureMap.cpp', out)
+        self.assertIn('ok       texture_lzw:src/reconstructed/PCTexMap.cpp', out)
 
 
 class RepositoryTests(unittest.TestCase):
@@ -363,7 +363,7 @@ class RepositoryTests(unittest.TestCase):
         self.assertEqual(used, set(self.data['groups']))
 
     # Modules that call check_pin over a list that is empty today.
-    UNLISTED = {'tests/test_bike_race_debug_state.py': 'race_event pins of BikeRace.cpp near misses; none remain'}
+    UNLISTED = {'tests/test_bike_race_debug_state.py': 'race_event pins of bikerace.cpp near misses; none remain'}
 
     def test_every_pinning_test_is_listed(self):
         listed = {test for entry in self.data['pins'].values() for test in entry['tests']}

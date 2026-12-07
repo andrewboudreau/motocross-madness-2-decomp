@@ -193,7 +193,7 @@ The view's +0x38 and +0x3c are racers (`KrustyBike`, in
 
 ## CreatePodiumScene: forms
 
-Closed 2026-12-07 (4198 -> 4247/4247). PodiumLength is BikeRace.cpp's
+Closed 2026-12-07 (4198 -> 4247/4247). PodiumLength is bikerace.cpp's
 VectorLength (the three squares and the x + y partial sum named) with x*x
 in a double: `double xx = v.x * v.x; float yy = ...; float zz = ...;
 float xy = (float)(xx + yy); float squared = xy + zz;`. With every local a
@@ -207,7 +207,7 @@ with a double xx scores 2065, a double y or z square 2031/2058, a double
 result 1827..3687, and component locals, `+=` accumulation, `xy` declared
 before `zz` and `(xx + yy) + zz` 2032..3056. BikeRace::Create gives the same
 code (6758) with this helper, so one helper shape fits both retail sites;
-BikeRace.cpp keeps its float form because the double moves CreateRacers
+bikerace.cpp keeps its float form because the double moves CreateRacers
 (13400 -> 13394) through that unit's declaration window.
 
 The rest of this section is the record from before the fix.

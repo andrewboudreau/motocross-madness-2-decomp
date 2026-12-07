@@ -7,7 +7,7 @@ sums each page's wanted texels, empties the least wanted pages until the unplace
 fit (at most maxEmptiedPages once they do), moves growing textures into the spare texels,
 reserves and places the unplaced textures largest first on the emptied pages and uploads
 them, and with the debug overlay prints the figures. The linked body is
-src/reconstructed/ManagedTextureGroup.cpp's (docs/TEXTUREMAPMANAGER.md).
+src/reconstructed/TextureCache.cpp's (docs/TEXTUREMAPMANAGER.md).
 
 The state is real retail state: setup builds it with retail's own code through ctx.call
 (the TextureMapManager's BlockAllocator 0x00423f70, the group constructor 0x0050bed0, the
@@ -30,7 +30,7 @@ import struct
 
 RETAIL_VA = 0x0050c960
 SYMBOL = '?RepackWholePages@ManagedTextureGroup@@QAEXXZ'
-SOURCE = 'src/reconstructed/ManagedTextureGroup.cpp'
+SOURCE = 'src/reconstructed/TextureCache.cpp'
 TRACK_GAME = 0x0056e26c
 NEW, DEBUG_MALLOC, DELETE, READ_CLOCK, COPY_MIPS = 0x004a3010, 0x004a2e20, 0x004a30c0, 0x004bfa80, 0x005102d0
 ALLOCATOR_CTOR, GROUP_CTOR, PAGE_CTOR, TEXTURE_CTOR = 0x00423f70, 0x0050bed0, 0x0050f6a0, 0x00510500

@@ -21,8 +21,8 @@ from tools.run_calibration import CASES
 ROOT = Path(__file__).resolve().parents[1]
 SOURCES = (
     'src/reconstructed/EventManager.cpp', 'src/reconstructed/InGameProcs.cpp',
-    'src/reconstructed/DlgProcs.cpp', 'src/reconstructed/QuarryStuntEvent.cpp',
-    'src/reconstructed/BikeRace.cpp',
+    'src/reconstructed/dlgprocs.cpp', 'src/reconstructed/QuarryStuntEvent.cpp',
+    'src/reconstructed/bikerace.cpp',
 )
 PROVIDERS = {
     '?HandlePlayerLeft@BikeRace@@QAEXH@Z': (0x420590, 189),
@@ -39,7 +39,7 @@ PROVIDERS = {
 # rotation-angle casts), and SPRaceInfoDlg/MPRaceInfoDlg::HandleEvent
 # 0x4507a0/0x4513a0 when they did (the loop-scoped time and best buffers);
 # their strict cases are in run_calibration.py. The hashes are pinned in
-# tests/pins.json as resolved:src/reconstructed/DlgProcs.cpp:0xVA.
+# tests/pins.json as resolved:src/reconstructed/dlgprocs.cpp:0xVA.
 PARTIAL = (
     ('?HandleEvent@MainDlg@@UAEXPAUDialogEvent@@@Z', 0x44b200, 5232),
 )
@@ -123,12 +123,12 @@ class RaceControlConnectionsTests(unittest.TestCase):
                 entry = provider.find_symbol(symbol)
                 self.assertEqual((entry.function_size, entry.extent_source), (size, 'coff_function_aux'))
                 self.assertTrue(compare(retail, provider, symbol, va, size,
-                                       ROOT / 'src/reconstructed/BikeRace.bindings.json')['strict_exact'])
+                                       ROOT / 'src/reconstructed/bikerace.bindings.json')['strict_exact'])
             for symbol, va, size, bindings in (
                 ('?FindRaceView@EventManager@@QAEPAVBikeRace@@XZ', 0x45d2f0, 78,
                  'src/reconstructed/EventManager.bindings.json'),
                 ('?ToggleReplayPause@BikeRace@@QAEXH@Z', 0x41f550, 60,
-                 'src/reconstructed/BikeRace.bindings.json'),
+                 'src/reconstructed/bikerace.bindings.json'),
             ):
                 obj = objects[str(extracted)]
                 self.assertEqual(obj.find_symbol(symbol).function_size, size)
@@ -154,7 +154,7 @@ class RaceControlConnectionsTests(unittest.TestCase):
             # EventManager::CreatePodiumScene (210 -> 211), then the SP and MP
             # race-info dialogs' HandleEvent (211 -> 213).
             self.assertEqual(len(cases), 213)
-            bindings_path = ROOT / 'src/reconstructed/DlgProcs.bindings.json'
+            bindings_path = ROOT / 'src/reconstructed/dlgprocs.bindings.json'
             bindings = {key: int(value, 0) for key, value in json.loads(bindings_path.read_text()).items()}
             obj = objects[SOURCES[2]]
             for symbol, va, size in PARTIAL:

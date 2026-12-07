@@ -79,15 +79,15 @@ class ListBoxButtonDownBehaviorTests(unittest.TestCase):
                 start=text.index(signature);end=text.index('{',start)+1;depth=1
                 while depth:depth+=(text[end]=='{')-(text[end]=='}');end+=1
                 return text[start:end]
-            ui=(ROOT/'src/reconstructed/GameUi.cpp').read_text();helper_file=output/'helpers.cpp'
+            ui=(ROOT/'src/reconstructed/gameui.cpp').read_text();helper_file=output/'helpers.cpp'
             helper_file.write_text('#include "GameUi.h"\nclass ActualList:public UIListBox {public:int Height(int);};\n'+
                 extract(ui,'int UIListBox::GetRowHeight(').replace('UIListBox::GetRowHeight','ActualList::Height')+'\n')
             helper_path,helper=compile_source(helper_file,'helpers');canonical=aggregate
             for original,va,size in [('?GetRowHeight@UIListBox@@QAEHH@Z',0x4769a0,49),('?SelectRow@UIListBox@@QAEHH@Z',0x476a60,110),('?ButtonDown@UIControl@@UAEHHH@Z',0x4721b0,158),('?ReportClick@UIListBox@@UAEXPAH@Z',0x477d30,301)]:
                 self.assertEqual(canonical.symbol_extent(canonical.find_symbol(original))[1],size)
-                self.assertTrue(compare(image,canonical,original,va,size,ROOT/'src/reconstructed/GameUi.bindings.json')['strict_exact'])
+                self.assertTrue(compare(image,canonical,original,va,size,ROOT/'src/reconstructed/gameui.bindings.json')['strict_exact'])
             self.assertEqual(helper.symbol_extent(helper.find_symbol('?Height@ActualList@@QAEHH@Z'))[1],49)
-            self.assertTrue(compare(image,helper,'?Height@ActualList@@QAEHH@Z',0x4769a0,49,ROOT/'src/reconstructed/GameUi.bindings.json')['strict_exact'])
+            self.assertTrue(compare(image,helper,'?Height@ActualList@@QAEHH@Z',0x4769a0,49,ROOT/'src/reconstructed/gameui.bindings.json')['strict_exact'])
             table=aggregate.find_symbol('??_7UIListBox@@6B@')
             routes={r.virtual_address-table.value:aggregate.symbol_by_index[r.symbol_index].name for r in aggregate.relocations if r.section_number==table.section_number}
             self.assertEqual(routes[55*4],SYMBOL);self.assertEqual(routes[66*4],'?ReportClick@UIListBox@@UAEXPAH@Z')

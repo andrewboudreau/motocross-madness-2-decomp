@@ -4,7 +4,7 @@ RTTI: `PCTextureMap : TextureMap : BaseObject` (vtable `0x00555fec`).
 `TextureMap`'s vtable (`0x00558354`) leaves slots 4–20 pure (`_purecall`);
 PCTextureMap overrides 18 slots. Its code sits among `PCTexMap.cpp`'s
 literals; TextureMap's sits among `Texmap.cpp`'s. Canonical source:
-`src/reconstructed/PCTextureMap.h` / `PCTextureMap.cpp`. Names are
+`src/reconstructed/PCTextureMap.h` / `PCTexMap.cpp`. Names are
 provisional.
 
 The texture wraps two DirectDraw 7-style surfaces (`DirectDrawSurface`,
@@ -107,7 +107,7 @@ Exact (25 calibration cases):
   at the top of every pass. The next-level surfaces live in the dead
   parameter slots.
 
-Not exact, in PCTextureMap.cpp in retail order (forms tried below):
+Not exact, in PCTexMap.cpp in retail order (forms tried below):
 - `0x004c7b40` (750-byte retail / 775-byte candidate). The nonexact
   [functional review](TEXTURE_RECT_COPY.md) preserves the non-8-bit low-address
   read and the evidenced destination-before-source WORD access order.

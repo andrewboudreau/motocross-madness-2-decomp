@@ -30,7 +30,7 @@ class CameraWreckerMathConnections(unittest.TestCase):
         self.assertEqual(sha256_file(EXE), expected['mcm2_sha256'])
         retail = PEImage(EXE)
         sources = {name: 'src/reconstructed/' + name + '.cpp'
-                   for name in ('FollowCamera', 'wrecker', 'CrossProduct', 'Math3D')}
+                   for name in ('FollowCam', 'wrecker', 'CrossProduct', 'Math3D')}
         sources['layout'] = 'tests/fixtures/camera_wrecker_math_layout.cpp'
         with tempfile.TemporaryDirectory(prefix='mcm2-camera-wrecker-math-') as directory:
             objects = {}
@@ -69,13 +69,13 @@ class CameraWreckerMathConnections(unittest.TestCase):
                         if r.section_number == caller.section_number and r.type == 0x14
                         and caller.value <= r.virtual_address < caller.value + caller.function_size}
 
-            self.assertIn(CROSS, calls('FollowCamera',
+            self.assertIn(CROSS, calls('FollowCam',
                 '?BuildOrientationBasis@FollowCamera@@UAEXPAUVector3@@0@Z'))
             self.assertTrue({CROSS, NORMALIZE, CTOR} <= calls('wrecker', '?Tick@Wrecker@@UAEHM@Z'))
             former = {'?CrossProduct@@YA?AUVector3@@ABU1@0@Z',
                       '?WreckerCrossCall@@YA?AUVector3@@ABU1@0@Z',
                       '?WreckerNormalizeCall@@YA?AUVector3@@ABU1@@Z'}
-            for name in ('FollowCamera', 'wrecker'):
+            for name in ('FollowCam', 'wrecker'):
                 self.assertFalse(former & {s.name for s in objects[name].symbols})
             # Tick uses the shared constructor; only the two near misses keep
             # their own call-only constructor view.
@@ -83,7 +83,7 @@ class CameraWreckerMathConnections(unittest.TestCase):
             self.assertNotIn(view, calls('wrecker', '?Tick@Wrecker@@UAEHM@Z'))
             self.assertIn(view, calls('wrecker', '?SprayContactParticles@Wrecker@@QAEXUVector3@@00M@Z'))
 
-            counts = {'FollowCamera': 0, 'wrecker': 0}
+            counts = {'FollowCam': 0, 'wrecker': 0}
             for case in CASES:
                 name = Path(case['source']).stem
                 if name not in counts or case['source'] != sources[name]:
@@ -92,7 +92,7 @@ class CameraWreckerMathConnections(unittest.TestCase):
                                 int(case['target_va'], 0), case['target_size'], ROOT / case['bindings'])
                 self.assertTrue(proof['strict_exact'], proof)
                 counts[name] += 1
-            self.assertGreaterEqual(counts['FollowCamera'], 38)
+            self.assertGreaterEqual(counts['FollowCam'], 38)
             self.assertGreaterEqual(counts['wrecker'], 28)
 
             # The unit's remaining near miss. Preserve its partial comparison honestly.

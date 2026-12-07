@@ -56,7 +56,7 @@ python -m unittest test_garage_setter_connections -v
 
 The regression checks 202 complete strict caller/provider cases, including
 all 26 registered character-model producer methods and `KrustyUI::Create`
-(exact in KrustyUI.cpp). Reconstructed callers
+(exact in krustyui.cpp). Reconstructed callers
 compile without an extra project include directory, as in their normal gate.
 
 The native fixture executes unchanged extracted production definitions of
@@ -77,7 +77,7 @@ pointer offset, vector layout, and primary versus secondary conversions.
 These are bounded setter tests, not an end-to-end garage loading test.
 
 Private baseline/current comparisons also preserve every nondebug section and
-relocation destination of `KrustyUI.cpp` and the then-standalone `KrustyUI::Create` sample:
+relocation destination of `krustyui.cpp` and the then-standalone `KrustyUI::Create` sample:
 326 sections and 1,853 relocations, under only the two external name changes.
 Generated objects and comparison reports remain private under
 `work/game-build/garage-setters32`.

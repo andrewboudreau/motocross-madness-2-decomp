@@ -31,12 +31,12 @@
   },
   {
     "class": "VCRInterface",
-    "source": "Recorder.cpp",
+    "source": "recorder.cpp",
     "candidate_symbol_contains": "?Tick@VCRInterface@@",
     "target_va": "0x004e7d60",
     "target_size": 2412,
     "expect": "partial",
     "notes": "Per-frame playback step (mode 1), shared with KrustyVCR. Full extent 2412 bytes: code to 0x004e869c, then a 12-entry jump table to 0x004e86cc. Strict 276/2412, 710 of 808 instructions aligned; the candidate is 2448 bytes, 36 longer (likely the 0/1 constants as immediates, docs/VC6_ZERO_REGISTER.md). Emu case vcr_interface_tick.",
-    "bindings": "Recorder.bindings.json"
+    "bindings": "recorder.bindings.json"
   }
 ]

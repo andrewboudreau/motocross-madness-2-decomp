@@ -9,7 +9,7 @@
 
 // RTTI: Overlay : GameObject : BaseObject (vtable 0x00555a28). Its code cites
 // D:\aardvark\VC\krusty2\overlay.cpp (0x0056f758) and OverlayIconService.h;
-// Overlay.cpp reconstructs overlay.cpp (0x004b5e20-0x004b6b20). Names are
+// overlay.cpp reconstructs overlay.cpp (0x004b5e20-0x004b6b20). Names are
 // provisional. Overlay introduces no slots: it
 // overrides the destructor, slot 10 (0x00499ae0) and slot 14 (0x004b61a0).
 

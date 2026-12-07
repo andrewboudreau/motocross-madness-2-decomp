@@ -117,7 +117,7 @@ public:
     // +0x1c..+0x30: a texture context block laid out like
     // TextureContext (TextureMap.h): the manager, two groups, two
     // formats and the halvings. The UI painters and ReplaceMaterialTexture
-    // take its address (KrustyUI.cpp copies all six). Kept as six members:
+    // take its address (krustyui.cpp copies all six). Kept as six members:
     // one TextureContext member moves TrackGame::Startup and
     // ManagedTextureGroup::DrawSelection (both exact) out of their
     // declaration-count windows (VC6_OPERAND_ORDER.md).

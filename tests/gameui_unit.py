@@ -1,4 +1,4 @@
-"""Validation units for single GameUi near misses in src/reconstructed/GameUi.cpp.
+"""Validation units for single GameUi near misses in src/reconstructed/gameui.cpp.
 
 The native behaviour tests link one gameui.cpp function at a time against
 retail helpers. Each unit is the canonical file's header includes (not the
@@ -10,8 +10,8 @@ from pathlib import Path
 from tools.unit_source import function_definition, include_lines
 
 ROOT = Path(__file__).resolve().parents[1]
-UNIT = ROOT / 'src/reconstructed/GameUi.cpp'
-BINDINGS = ROOT / 'src/reconstructed/GameUi.bindings.json'
+UNIT = ROOT / 'src/reconstructed/gameui.cpp'
+BINDINGS = ROOT / 'src/reconstructed/gameui.bindings.json'
 
 
 def candidate_source(*qualified):

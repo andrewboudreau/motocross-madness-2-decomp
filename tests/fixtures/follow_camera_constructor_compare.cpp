@@ -11,7 +11,7 @@ extern "C" __declspec(noreturn) void FixtureUnvisited() {
     puts("Unexpected unvisited method");
     ExitProcess(97);
 }
-// The test's FollowCamera.cpp unit stubs every method the constructor graph
+// The test's FollowCam.cpp unit stubs every method the constructor graph
 // never reaches (ProcessCameraInput, Tick, ...) with FixtureUnvisited.
 
 #include <malloc.h>

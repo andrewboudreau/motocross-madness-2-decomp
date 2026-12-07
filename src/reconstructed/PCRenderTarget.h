@@ -56,7 +56,7 @@ public:
     static long __stdcall EnumTextureFormatCallback(DDPixelFormat* format, void* context);
     static long __stdcall EnumZBufferFormatCallback(DDPixelFormat* format, void* context);
 
-    // The surface: Blt, Lock, GetSurfaceDesc and GetDC go to it (GameUi.cpp and
+    // The surface: Blt, Lock, GetSurfaceDesc and GetDC go to it (gameui.cpp and
     // PCVideoCard.cpp use it under this provisional name).
     DirectDrawSurface* renderSurface;
     DirectDrawSurface* zbuffer;    // created with DDSCAPS_ZBUFFER and attached to the surface

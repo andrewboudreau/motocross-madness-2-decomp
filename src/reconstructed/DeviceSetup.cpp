@@ -3,7 +3,7 @@
 // dirlist.cpp (0x00449ea6). No __FILE__ or RTTI: the file name and the
 // function names are ours. The object is TrackGame+0x33fc
 // (ControlSetup, TrackGame.h); its control file is the
-// profile's "control.ctl" (UiInfo.cpp).
+// profile's "control.ctl" (uiinfo.cpp).
 
 #include <windows.h>
 #include <stdio.h>

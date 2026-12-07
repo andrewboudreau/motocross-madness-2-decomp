@@ -1,5 +1,5 @@
 // Private complete startup-operation comparison. GUI/profile/resource and
-// allocation boundaries are scripted; KrustyUI.cpp's unchanged Create runs.
+// allocation boundaries are scripted; krustyui.cpp's unchanged Create runs.
 #include <windows.h>
 #include <stdio.h>
 #include <stdlib.h>

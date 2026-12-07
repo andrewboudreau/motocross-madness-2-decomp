@@ -2,7 +2,7 @@
 
 // Menu ids taken by KrustyUI::OpenMenu (0x00499b20) and kept in KrustyUI+0x3c.
 // Each name is the dialog class (RTTI) that OpenMenu constructs for the id
-// (tier 2); OpenMenu passes the id on to ShowDialog, and DlgProcs.cpp's button
+// (tier 2); OpenMenu passes the id on to ShowDialog, and dlgprocs.cpp's button
 // handlers 0x004526b0, 0x00452930 and 0x00453090 switch on it. Ids that share
 // a dialog keep their number as a suffix: what tells them apart is not
 // established. Ids OpenMenu has no dialog for (0xc9-0xcd, 0xd0, 0x104, 0x105,

@@ -22,7 +22,7 @@ DOT = '?Vec3DotCall@@YAMPBUVec3@@0@Z'
 SCALE = '?Vec3ScaleCall@@YAPAUVec3@@PAU1@PBU1@M@Z'
 SUBTRACT = '?Vec3SubtractCall@@YAPAUVec3@@PAU1@PBU1@1@Z'
 SOURCES = (
-    'src/reconstructed/Camera.cpp', 'src/reconstructed/FollowCamera.cpp',
+    'src/reconstructed/Camera.cpp', 'src/reconstructed/FollowCam.cpp',
     'src/reconstructed/MatrixUtil.cpp', 'src/reconstructed/wrecker.cpp',
     'src/krusty2/vehicle/Bike.cpp', 'src/krusty2/bvh/BoundingBoxTreeQuery.cpp',
 )

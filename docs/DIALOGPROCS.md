@@ -9,7 +9,7 @@ ChoiceDlg (vtable `0x00551cb0`, "messbox2.dtm") and SessionDlg
 (`0x00555408`, "messbox1.dtm").
 
 Names: the event record's members (`code`, `controlName`, `kind`, `dialog`,
-`gui`, `control`, `key`, `handled`) follow how GameUi.cpp's senders fill
+`gui`, `control`, `key`, `handled`) follow how gameui.cpp's senders fill
 them; `DialogEventKind.h` names the kinds. The dialogs' helper methods are
 named after what their bodies do, as their header comments record
 (`FillProfileList`, `OpenPage`, `ListGhosts`, `PaintPlateNumber`, ...).
@@ -167,7 +167,7 @@ creation `0x00451b80`; race start `0x004536e0`. Source forms needed:
 - The bike view distance is `(x*x + y*y) + z*z`.
 - `0x004536e0`'s switch cases are written in the order 3, 5, 0, 4, 1, 2.
 
-Near misses (in `src/reconstructed/DlgProcs.cpp`, retail order, each with a
+Near misses (in `src/reconstructed/dlgprocs.cpp`, retail order, each with a
 `// Not exact` status comment; forms tried are at the end of this file):
 - MainDlg slot 29 `0x0044b200`: retail shares one frame slot between its two
   ConnectionInfoType[5] arrays; VC6 here does not (frame 0xc64 vs 0x6c4).

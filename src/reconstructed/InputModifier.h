@@ -4,7 +4,7 @@
 // ControlInterface::IsControlDown/IsDeviceButtonDown/ModifierHolds, the
 // devices' IsControlDown/IsButtonDown), all of which end in
 // KeyboardDevice::ModifierHolds (0x0048a240). Kept out of KeyboardDevice.h
-// and ControlInterface.h, which Terrain.cpp and GameUi.cpp include; only the
+// and ControlInterface.h, which Terrain.cpp and gameui.cpp include; only the
 // units that spell the values include this file. Tier 2: the bits are the
 // keys PCKeyboardDevice::RefreshModifierState (0x004c4830) tests
 // (DIK_LSHIFT .. DIK_RMENU, DIK_GRAVE); the special values are ModifierHolds'

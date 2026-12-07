@@ -19,9 +19,9 @@ functions, all `thiscall`:
 | `0x004a9e80` | 272 | TrackGameViewOwner | near miss, 259/272 |
 | `0x004a9f90` | 113 | TrackGameViewOwner | exact |
 
-Callers (confirmed xrefs): BikeRace.cpp `0x00422dec` applies replay deltas
+Callers (confirmed xrefs): bikerace.cpp `0x00422dec` applies replay deltas
 through `0x004a9aa0` and `0x00420a91` hands the recorder to `0x004a9d10`;
-DlgProcs.cpp `0x0042062a`/`0x004527ef` call the picker `0x004a9d20`;
+dlgprocs.cpp `0x0042062a`/`0x004527ef` call the picker `0x004a9d20`;
 KrustyBike.cpp `0x0048db13`/`0x00497986` call the switch `0x004a9e80`, which
 calls `0x004a9f90`. The grouping of the two objects into one unit is
 provisional (proximity only).

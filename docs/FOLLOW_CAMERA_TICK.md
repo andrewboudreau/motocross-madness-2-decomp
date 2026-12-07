@@ -1,8 +1,8 @@
 # FollowCamera per-frame update
 
-`FollowCamera::Tick(float)` (slot 10) is in [FollowCamera.cpp](../src/reconstructed/FollowCamera.cpp) (retail `FollowCam.cpp`), in retail
+`FollowCamera::Tick(float)` (slot 10) is in [FollowCam.cpp](../src/reconstructed/FollowCam.cpp) (retail `FollowCam.cpp`), in retail
 order, with a `// Not exact` status comment. The behaviour test links a
-validation unit named `FollowCamera.cpp` holding the file's vector statics,
+validation unit named `FollowCam.cpp` holding the file's vector statics,
 the vector operators and Tick, all sliced from the canonical file.
 
 ## Retail extent and source preservation

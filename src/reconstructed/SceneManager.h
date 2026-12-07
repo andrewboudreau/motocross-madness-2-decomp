@@ -32,7 +32,7 @@ class CarProcedural;
 
 // Element of SceneAnimationTable::entries (an "Animation<n>"
 // section). The flag byte at +0 is read and written as single bits
-// (0x004ea880 tests bit 3, 0x004eafd0 sets bit 2). BikeRace.cpp reads
+// (0x004ea880 tests bit 3, 0x004eafd0 sets bit 2). bikerace.cpp reads
 // +0x04, +0x08 and +0x2c under their provisional names.
 struct SceneAnimation {
     unsigned char inRandomSet : 1;            // bit 0: cleared for every entry, set for each entry a RandomSet lists
@@ -263,7 +263,7 @@ public:
     int lightCount;                           // light count ("Lights" "NumberOfLights")
     SceneLight* sceneLights;           // "Light<n>" sections
     SceneFog* fog;                     // "Fog" section
-    SceneAnimationTable* animationTable;        // "Animations" section (BikeRace.cpp reads it)
+    SceneAnimationTable* animationTable;        // "Animations" section (bikerace.cpp reads it)
     SceneStaticModels* staticModels;         // "StaticModels" section
     int crowdPresent;                         // "Sounds" "CrowdPresent"
     int auralScape;                       // the AuralScape the sound emitters use

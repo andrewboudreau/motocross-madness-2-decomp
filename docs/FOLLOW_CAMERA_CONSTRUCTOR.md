@@ -1,6 +1,6 @@
 # FollowCamera construction
 
-`FollowCamera::FollowCamera(int)` is the first function of [FollowCamera.cpp](../src/reconstructed/FollowCamera.cpp) (retail `FollowCam.cpp`),
+`FollowCamera::FollowCamera(int)` is the first function of [FollowCam.cpp](../src/reconstructed/FollowCam.cpp) (retail `FollowCam.cpp`),
 with a `// Not exact` status comment. It preserves the existing class
 declaration and fixes an observable partial-write ordering discrepancy.
 
@@ -145,7 +145,7 @@ this is not arbitrary floating-point gameplay coverage.
 
 The canonical unit's complete object (**120 nondebug sections, 469
 relocations**) is pinned and reproduced by the ordinary game compile
-command. Its filename normalization covers only `FollowCamera.cpp`.
+command. Its filename normalization covers only `FollowCam.cpp`.
 
 The validation unit (the unit's includes, the four file-scope vector
 statics and the constructor) has **31 nondebug sections and 139
@@ -171,7 +171,7 @@ The retail SHA-256 is
 
 ### Functional build review
 
-The constructor compiles as part of FollowCamera.cpp in the functional
+The constructor compiles as part of FollowCam.cpp in the functional
 build.
 
 Actual-path constructor, loader, tick, controls and D3DIM connection tests pass.

@@ -30,7 +30,7 @@
     },
     {
       "name": "BikeRace::CreateRacers",
-      "source": "src/reconstructed/BikeRace.cpp",
+      "source": "src/reconstructed/bikerace.cpp",
       "va": "0x00419970",
       "size": 13428,
       "symbol": "?CreateRacers@BikeRace@@QAEHPAXPAVLightManager@@PAUTextureContext@@PAVTerrain@@PAURaceGateEvent@@@Z",
@@ -48,7 +48,7 @@
     },
     {
       "name": "ManagedTextureGroup::DrawSelection",
-      "source": "src/reconstructed/ManagedTextureGroup.cpp",
+      "source": "src/reconstructed/TextureCache.cpp",
       "va": "0x0050ef70",
       "size": 1834,
       "symbol": "?DrawSelection@ManagedTextureGroup@@QAEHPAVPCRenderTarget@@@Z",

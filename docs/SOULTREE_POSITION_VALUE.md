@@ -80,7 +80,7 @@ The retained same-path before/after proof covers:
 Every section payload, relocation location, kind, addend and resolved
 destination is preserved with **no symbol substitutions**. SceneManager
 retains its complete partial bodies. The BikeRaceNearMisses row was dropped
-when that sample's bodies moved into `BikeRace.cpp`. Private evidence is in
+when that sample's bodies moved into `bikerace.cpp`. Private evidence is in
 `work/connections43/final-proof/`.
 
 Portable retained pins recognize only complete source-filename strings and

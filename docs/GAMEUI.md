@@ -1,6 +1,6 @@
 # gameui.cpp (the UI controls)
 
-`src/reconstructed/GameUi.cpp`, with the classes in `GameUi.h` and
+`src/reconstructed/gameui.cpp`, with the classes in `GameUi.h` and
 `UIDialog.h`. RTTI names the classes: UIDialog and UIControl
 (`UIControl`) and the derived button, static, edit, scroll,
 slider, list box, multi-state, animation, timer, frame and drop-down
@@ -16,7 +16,7 @@ Extent: `0x00469db0..0x0047b66f`. Evidence:
 - **Vtables:** UIDialog `0x00552a9c` through UIProgressBar `0x00553c68`.
 - **`$E`:** its four kVec3 initializers sit at `0x0046e870..0x0046ea5b`.
 
-Source order: GameUi.cpp defines its functions in ascending retail VA, one
+Source order: gameui.cpp defines its functions in ascending retail VA, one
 banner per class run (UIDialog, UIControl, UIFrame, UIAnim, UIButton,
 UIEditBox, UIScrollCtl, UIScrollBar, UIListBox, UIMultiState, UIStatic,
 UIStaticText, UIListBox::SetState, UIRadioButton, the drop-down list's parts,
@@ -44,7 +44,7 @@ Two bodies folded into `0x004755c0` (`UIListBox::GetFirstVisibleRow`,
 `UIMultiState::GetSelectedState`) and `UIStatic::ButtonDown` (folded into
 `0x00479190`) keep their neighbours. Retail does not show where they were.
 
-Exact: 326 functions compile strict-exact from GameUi.cpp. 319 are
+Exact: 326 functions compile strict-exact from gameui.cpp. 319 are
 registered as calibration cases, including 13 drawing, input and layout
 functions that formed the file's last section before the reorder, the twelve
 promoted from the near-miss sample (UIControl slots 22, 23 and 41, UIScrollBar
@@ -157,7 +157,7 @@ Source forms the promoted functions needed (each one byte-exact only this way):
 UIDialog layout (`UIDialog.h`, 0x7f58 bytes; `samples/gameui/UIDialogLayoutProbe.cpp`
 checks every offset and the derived dialogs' sizes at compile time). The
 constructor `0x00469db0` initialises every member listed, the destructor
-`0x0046a070` releases them, and the GameUi.cpp, GUIManager.cpp and dialog
+`0x0046a070` releases them, and the gameui.cpp, GUIManager.cpp and dialog
 procedure bodies read them:
 - +0x2c `parentDialog`, +0x30 `guiManager`, +0x34 `guiUser`, +0x38
   `resourceName[0x80]` (strcpy'd from the constructor's argument), +0xb8
@@ -188,7 +188,7 @@ procedure bodies read them:
   dialog setup `0x0046a300`, `0x0046e8c0`, the procedure `0x00470020`,
   `0x00470040` and `0x00470050`. The derived dialogs override 29 (and 31
   where they store settings), so their procedures mangle as `UAE`.
-- The former `UnknownGameUiDialog` (GameUi.cpp) and `UnknownGuiDialog`
+- The former `UnknownGameUiDialog` (gameui.cpp) and `UnknownGuiDialog`
   (GUIManager.h) views are gone; the derived dialog classes in DialogProc.h,
   DlgProcs.h, OptionProcs.h, SelectGamePicProcs.h, ProCircuitProcs.h,
   InGameProcs.h, NetProcs.h, TrackRecordDlg.h and UIDialog.h declare only
@@ -280,7 +280,7 @@ Other header facts:
   `ShowDialog` passes its int `b` and `d` as the area and the name).
 - GameObject.h befriends UICtlContainer, UIControl and UIDialog.
 
-Near misses: eight functions, all in `GameUi.cpp` at their retail positions,
+Near misses: eight functions, all in `gameui.cpp` at their retail positions,
 each with its differences and the forms tried above it (`// Not exact` or
 `// Status: near miss`): UIButton::ContainsPoint `0x004734c0` (256/354),
 UIEditBox::Draw `0x004738a0` (76/973), UIEditBox::OnChar `0x00474150`
@@ -293,7 +293,7 @@ UIMultiState::Draw `0x00478570` became strict exact on 2026-11-28
 TextureHasColor were the `samples/ui/` fragments that the aggregate
 `samples/ui/GameUiNearMisses.cpp` included until 2026-11-28; they moved with
 unchanged scores and resolved digests. UIControl's deleting destructor
-(`0x00470430`) is byte-exact and calibrated from GameUi.cpp with the
+(`0x00470430`) is byte-exact and calibrated from gameui.cpp with the
 UIControl constructor.
 
 The resource parser `0x0046a920` (16 KB): it lists the
@@ -324,32 +324,32 @@ DC-selection candidate in `src/reconstructed/BackgroundImage.cpp`.
 body, three actual strict helpers, scratch state and 21,611-case bounded
 COM/alias/fault proof. Real DirectDraw rendering remains outside that fixture.
 
-The complete list-box mouse-button candidate is maintained in GameUi.cpp.
+The complete list-box mouse-button candidate is maintained in gameui.cpp.
 Explicit Y-before-X point reads correct a native-confirmed fault-order discrepancy. The full extent stays 342 bytes;
 matching positions change from 322 to 320. [List-box behavior evidence](LIST_BOX_BUTTON_DOWN.md)
 records the preserved aggregate, existing strict providers and 8,707-case
 native proof with scripted selection/base/event boundaries.
 
-The complete texture color scan is maintained in GameUi.cpp. Its full retail
+The complete texture color scan is maintained in gameui.cpp. Its full retail
 and unchanged candidate extents are both 220 bytes, with 120 matching
 positions. [Texture color evidence](TEXTURE_HAS_COLOR.md) records the strict
 caller/helper closure and 131,899-case native validation, including the
 packed-zero and continued-row behavior.
 
-The two complete pixel hit tests are maintained in GameUi.cpp. Their corrected
+The two complete pixel hit tests are maintained in gameui.cpp. Their corrected
 retail extents are 354 bytes (UIButton) and 329 bytes (UIMultiState); unchanged
 VC6 candidates emit 328/303 bytes. See [menu control hit-test evidence](CONTROL_HIT_TEST.md)
 for full-body, helper, extraction and 2,780-case native validation boundaries.
 
 [Edit-box character input](EDIT_BOX_ON_CHAR.md#functional-build-review) is
-maintained in GameUi.cpp.
+maintained in gameui.cpp.
 The complete 1,044-byte candidate remains nonexact, with 1,018 matching
 positions; it is individually admitted after 18 strict helper checks and
 20,962 native scenarios. Its platform contracts and runtime limits are recorded
 in the dedicated evidence page.
 
 [Edit-box drawing](EDIT_BOX_DRAW.md#functional-build-review) is maintained in
-GameUi.cpp as a nonexact body. The complete retail extent is 973 bytes;
+gameui.cpp as a nonexact body. The complete retail extent is 973 bytes;
 the candidate emits 968 bytes with 76 matching positions (aligned 215 of 310). Its
 27 strict helper/constructor checks, complete aggregate preservation and
 14,793 native scenarios exercise the actual six direct game helpers while
@@ -357,7 +357,7 @@ keeping explicit scripted DC, surface, GDI and IME boundaries.
 
 `src/reconstructed/UIDialogTick.cpp` holds the complete dialog tick (UIDialog
 vtable slot 10, shared by 53 dialog vtables). It is strict exact: all 543
-bytes match with relocations resolved. `GameUi.cpp` includes the body
+bytes match with relocations resolved. `gameui.cpp` includes the body
 (`included_sources` in `config/game_build.json`). The file also stays a
 standalone calibration case and the native-test provider.
 The reachable retail CFG spans `0x0046ef00..0x0046f11e` (543 bytes), including

@@ -35,8 +35,8 @@ class GuiConnectionTests(unittest.TestCase):
         # and the -1 pushed before the SetUp argument list.
         self.assertEqual(retail.bytes_at_va(0x4857ea, 3), bytes.fromhex('c22800'))
         sources = {name: f'src/reconstructed/{name}.cpp' for name in (
-            'GUIManager', 'KrustyUI', 'BikeRace', 'EventManager', 'trkgame',
-            'DlgProcs', 'OptionProcs', 'SelectGamePicProcs', 'TrackOverlay')}
+            'GUIManager', 'krustyui', 'bikerace', 'EventManager', 'trkgame',
+            'dlgprocs', 'OptionProcs', 'SelectGamePicProcs', 'TrackOverlay')}
         sources.update({'layout': 'tests/fixtures/gui_layout.cpp'})
         with tempfile.TemporaryDirectory(prefix='mcm2-gui-') as directory:
             objects = {}
@@ -78,10 +78,10 @@ class GuiConnectionTests(unittest.TestCase):
                 '?AcceptDevice@GUIUser@@QAEHPAVGUIInputDevice@@@Z',
                 '?ForgetDevices@GUIUser@@QAEXXZ',
             }
-            self.assertTrue(startup <= imports(objects['KrustyUI']))
+            self.assertTrue(startup <= imports(objects['krustyui']))
             self.assertTrue(startup <= providers)
             self.assertIn('?AppendSibling@GameObject@@QAEHPAV1@H@Z',
-                          imports(objects['KrustyUI']))
+                          imports(objects['krustyui']))
             for obj in objects.values():
                 self.assertFalse(any('KrustyUIGuiManager' in name for name in imports(obj)))
 

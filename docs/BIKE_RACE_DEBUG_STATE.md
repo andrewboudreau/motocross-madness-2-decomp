@@ -65,7 +65,7 @@ payloads without floating-point conversion. This tests actual initialized
 storage and independent writes, not AI simulation or rendering.
 
 The focused run also retains **80 strict caller bodies and 10 complete partial
-fingerprints** across `BikeRace.cpp` and its near-miss aggregate. Existing
+fingerprints** across `bikerace.cpp` and its near-miss aggregate. Existing
 production files and headers are unchanged by this provider addition.
 
 Reproduce in PowerShell with the private compiler and image available:

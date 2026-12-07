@@ -21,14 +21,14 @@ from test_edit_box_on_char import extract
 from test_edit_box_draw import signature
 
 ROOT = Path(__file__).resolve().parents[1]
-# RestoreRect lives in Overlay.cpp (retail overlay.cpp); the native oracle
+# RestoreRect lives in overlay.cpp (retail overlay.cpp); the native oracle
 # links a validation unit holding only its definition (tools/unit_source.py).
-CANONICAL = ROOT/'src/reconstructed/Overlay.cpp'
-BINDINGS = ROOT/'src/reconstructed/Overlay.bindings.json'
-PIN = 'overlay_restore_rect:src/reconstructed/Overlay.cpp'  # tests/pins.json key prefix
+CANONICAL = ROOT/'src/reconstructed/overlay.cpp'
+BINDINGS = ROOT/'src/reconstructed/overlay.bindings.json'
+PIN = 'overlay_restore_rect:src/reconstructed/overlay.cpp'  # tests/pins.json key prefix
 SYMBOL = '?RestoreRect@Overlay@@QAEHPBUOverlayRect@@@Z'
-HELPERS = [('PCTextureMap','void* PCTextureMap::LockSurface(',0x4c79e0,99),
-           ('PCTextureMap','int PCTextureMap::UnlockSurface(',0x4c7a50,25),
+HELPERS = [('PCTexMap','void* PCTextureMap::LockSurface(',0x4c79e0,99),
+           ('PCTexMap','int PCTextureMap::UnlockSurface(',0x4c7a50,25),
            ('Tgafile','int PixelFormatBytesPerPixel(',0x511970,78)]
 CALLERS = [
     ('?DrawViewModePanel@StatsOverlay@@QAEHXZ',0x519ef0,1418,[0x51a302]),
@@ -39,9 +39,9 @@ CALLERS = [
     ('?RedrawNameLine@ChatOverlay@@QAEXXZ',0x51e800,257,[0x51e84a]),
     ('?RedrawNameTags@ChatOverlay@@QAEXH@Z',0x51e910,308,[0x51e949,0x51e971]),
 ]
-PRODUCERS = [('PCTextureMap','??0PCTextureMap@@',0x4c5f00,46),
-             ('Overlay','??0Overlay@@',0x4b5e20,120),
-             ('Overlay','?Attach@Overlay@@',0x4b5f50,583),
+PRODUCERS = [('PCTexMap','??0PCTextureMap@@',0x4c5f00,46),
+             ('overlay','??0Overlay@@',0x4b5e20,120),
+             ('overlay','?Attach@Overlay@@',0x4b5f50,583),
              ('TrackOverlay','?LoadPanel@StatsOverlay@@',0x5194b0,976)]
 
 
@@ -121,7 +121,7 @@ class OverlayRestoreTests(unittest.TestCase):
             self.assertEqual((old_result['candidate_size'],old_result['strict_match']['matching_positions']),(350,58))
             check_pin(self,PIN+'#ordinary',hashlib.sha256(signature(old,SYMBOL)[0]).hexdigest())
             self.assertEqual([(r[0],r[1],r[2]) for r in signature(old,SYMBOL)[2]],[(49,20,'?PixelFormatBytesPerPixel@@YAHH@Z'),(80,20,'?PixelFormatBytesPerPixel@@YAHH@Z'),(218,20,'?PixelFormatBytesPerPixel@@YAHH@Z')])
-            canonical={unit:compile_source(ROOT/f'src/reconstructed/{unit}.cpp',unit)[1] for unit in ('PCTextureMap','Tgafile','TrackOverlay','Overlay')}
+            canonical={unit:compile_source(ROOT/f'src/reconstructed/{unit}.cpp',unit)[1] for unit in ('PCTexMap','Tgafile','TrackOverlay','overlay')}
             helper_source=output/'helpers.cpp'
             helper_source.write_text('#include <string.h>\n#include "PCTextureMap.h"\n#include "Tgafile.h"\n'+'\n'.join(extract((ROOT/f'src/reconstructed/{unit}.cpp').read_text(),sig) for unit,sig,_,_ in HELPERS)+'\n')
             helper_path,helpers=compile_source(helper_source,'helpers');strict=0

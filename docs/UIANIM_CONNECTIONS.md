@@ -1,7 +1,7 @@
 # UI animation texture connections
 
 The cursor and loading-dialog texture calls now use the existing `UIAnim`
-implementations in `GameUi.cpp`. This supplies two previously incompatible
+implementations in `gameui.cpp`. This supplies two previously incompatible
 external spellings without adding implementations or storage.
 
 | Consumer | Retail call | Existing provider | Complete bytes |
@@ -64,7 +64,7 @@ these two method-name substitutions:
 GUIManager.cpp has since absorbed the aggregate's two near misses; the
 current pins are GUIManager 208/871, DlgProcs 421/3,043 and
 DlgProcsNearMisses 558/4,155 (1,187 sections, 8,069 relocations).
-DlgProcs.cpp has since absorbed the sample's four bodies in retail order;
+dlgprocs.cpp has since absorbed the sample's four bodies in retail order;
 the pins are now GUIManager 208/871 and DlgProcs 557/4,155 (765 sections,
 5,026 relocations).
 

@@ -41,7 +41,7 @@ static inline int MaxInt(int a, int b) { return a < b ? b : a; }
 #define UNKNOWN_MIN(a, b) ((a) < (b) ? (a) : (b))
 #define UNKNOWN_MAX(a, b) ((a) < (b) ? (b) : (a))
 
-// cdecl 0x0047b570: resizes a DebugMalloc'd block (KrustyUI.cpp).
+// cdecl 0x0047b570: resizes a DebugMalloc'd block (krustyui.cpp).
 void* ResizeDebugBlock(void* block, unsigned int size);
 // The time stamp of the last image step (UIAnim 0x00472fe0).
 int g_AnimStepTime;
@@ -347,7 +347,7 @@ int UIDialog::LoadDialogResource(const char* name) {
 // "Set_Default" sections (3).
 // Status: near miss (1615/16130 strict bytes; the control flow, calls and
 // constants follow retail).
-// 0x0046a920 UIDialog's resource parser (16 KB, in GameUi.cpp with the
+// 0x0046a920 UIDialog's resource parser (16 KB, in gameui.cpp with the
 //   Set_Default FontName fix, 1615/16130; 92% of instructions equal
 //   with stack offsets and relocations ignored, 74% raw): the control flow,
 //   calls and constants follow retail. Retail keeps the current control in

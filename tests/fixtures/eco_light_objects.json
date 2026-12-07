@@ -7,7 +7,7 @@
     "src/reconstructed/EcoSystem.cpp",
     "src/reconstructed/LightEmitter.cpp",
     "src/reconstructed/SceneManager.cpp",
-    "src/reconstructed/KrustyUI.cpp",
+    "src/reconstructed/krustyui.cpp",
     "src/reconstructed/QuarryStuntEvent.cpp",
     "src/reconstructed/ArcadeObject.cpp",
     "src/reconstructed/D3DIMSoultreeModifier.cpp"

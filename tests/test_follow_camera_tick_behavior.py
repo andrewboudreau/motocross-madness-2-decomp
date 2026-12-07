@@ -69,11 +69,11 @@ class FollowCameraTickBehaviorTests(unittest.TestCase):
             output = Path(directory)
             objects = []
             compiled = {}
-            # Tick lives in FollowCamera.cpp (retail FollowCam.cpp); the candidate
+            # Tick lives in FollowCam.cpp (retail FollowCam.cpp); the candidate
             # is a validation unit holding it and the file's vector statics.
             (output / 'unit').mkdir()
             unit = write_unit(output / 'unit', 'FollowCamera::Tick')
-            for name, source in (('candidate', unit), ('canonical', ROOT / 'src/reconstructed/FollowCamera.cpp'),
+            for name, source in (('candidate', unit), ('canonical', ROOT / 'src/reconstructed/FollowCam.cpp'),
                                  ('FastMath', ROOT / 'src/reconstructed/FastMath.cpp'),
                                  ('fixture', ROOT / 'tests/fixtures/follow_camera_tick_compare.cpp')):
                 obj = output / (name + '.obj')
@@ -94,11 +94,11 @@ class FollowCameraTickBehaviorTests(unittest.TestCase):
                     self.assertEqual(entry.extent_source, 'coff_function_aux')
                     self.assertEqual(entry.function_size, 3672)
                     report = compare(image, candidate, SYMBOL, 0x465c20, 3672,
-                                     ROOT / 'src/reconstructed/FollowCamera.bindings.json')
+                                     ROOT / 'src/reconstructed/FollowCam.bindings.json')
                     self.assertEqual(report['strict_match']['matching_positions'],3659)
                     self.assertEqual([m['offset'] for m in report['strict_match']['mismatches']],
                                      [331,332,333,334,907,908,909,910,911,912,913,914,915])
-                    binding_path = ROOT/'src/reconstructed/FollowCamera.bindings.json'
+                    binding_path = ROOT/'src/reconstructed/FollowCam.bindings.json'
                     bindings = json.loads(binding_path.read_text())
                     for initializer, address, size in (('_$E2',0x466f10,5),('_$E1',0x466f20,60),
                                                        ('_$E5',0x466f60,5),('_$E4',0x466f70,60),
@@ -132,7 +132,7 @@ class FollowCameraTickBehaviorTests(unittest.TestCase):
                     if symbol.name.startswith('??_C@') and symbol.section_number > 0:
                         section = coff.section(symbol.section_number)
                         text = coff.data[section.raw_ptr+symbol.value:section.raw_ptr+section.raw_size].split(b'\0')[0]
-                        if text.lower().endswith(b'followcamera.cpp'):
+                        if text.lower().endswith(b'followcam.cpp'):
                             return '__FILE__ literal'
                     return symbol.name
                 return body,size,[(r.virtual_address-entry.value,r.type,target(coff.symbol_by_index[r.symbol_index]))

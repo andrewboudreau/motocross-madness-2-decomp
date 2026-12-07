@@ -1,7 +1,7 @@
 # GUI startup operation
 
 `KrustyUI::Create(RenderTarget*, int)` is canonical in
-`src/reconstructed/KrustyUI.cpp` and matches retail strictly. It connects the
+`src/reconstructed/krustyui.cpp` and matches retail strictly. It connects the
 render target to the GUI, loads UI strings and settings, restores the profile
 and joystick preference, loads the bike/rider tables, and optionally opens the
 intro dialog. The retail diagnostic path is
@@ -24,7 +24,7 @@ sites across the body, cleanup funclets and handler are verified before the
 private reference calls are redirected.
 
 Authentic VC6 SP3 `/O2` emits the full **1,104 bytes strictly exact**, both
-in `KrustyUI.cpp` (calibration case `KrustyUI create 0x4988a0`) and in the
+in `krustyui.cpp` (calibration case `KrustyUI create 0x4988a0`) and in the
 standalone unit the behavior test builds from the same text. Two source
 shapes decide the register choice from the scale store on:
 
@@ -55,7 +55,7 @@ address alone does not. The standalone object has no CRT initializer.
 
 `tests/test_krusty_ui_create_behavior.py` runs **13,540 native scenarios**
 against the pinned complete retail operation. The test copies `Create` and
-its three setters unchanged from `KrustyUI.cpp` into a unit named
+its three setters unchanged from `krustyui.cpp` into a unit named
 `krustyui.cpp` with the declarations they need, so the scripted fixture can
 supply every other boundary. That object is linked whole, including its
 inline-constructor support, and is checked strictly exact first. It uses VC6

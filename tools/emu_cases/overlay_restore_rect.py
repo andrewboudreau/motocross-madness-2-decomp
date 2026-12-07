@@ -1,7 +1,7 @@
 """Overlay::RestoreRect 0x004b6710, copies a rectangle of the backing texture back into the
 overlay texture (tools/emu_diff.py case).
 
-The linked body is in src/reconstructed/Overlay.cpp (105/365: the same instructions with other
+The linked body is in src/reconstructed/overlay.cpp (105/365: the same instructions with other
 registers). Offsets from the retail body (tier 1): overlay +0x2c overlay texture (+0x14 width,
 +0x20 map format), +0x30 backing texture; LockSurface is texture slot 13 (+0x34: index, pitch
 out, flags) and UnlockSurface slot 14 (+0x38). A rectangle as wide as the texture is copied in
@@ -13,7 +13,7 @@ whole-width, narrower, one pixel, empty, and inverted (height < 0) when narrower
 
 RETAIL_VA = 0x004b6710
 SYMBOL = '?RestoreRect@Overlay@@QAEHPBUOverlayRect@@@Z'
-SOURCE = 'src/reconstructed/Overlay.cpp'
+SOURCE = 'src/reconstructed/overlay.cpp'
 PROBES = {0x004b673c: 'whole width', 0x004b6762: 'narrower', 0x004b67ca: 'block copy',
           0x004b6825: 'row copy', 0x004b684c: 'unlock', 0x004b6871: 'lock failed'}
 

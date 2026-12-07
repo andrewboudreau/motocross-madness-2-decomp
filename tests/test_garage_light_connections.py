@@ -40,7 +40,7 @@ class GarageLightConnectionTests(unittest.TestCase):
             base = next(b for b in cls.bases if b.name == 'GameObject')
             self.assertEqual((base.mdisp, base.pdisp), (0, -1))
         sources = {
-            'KrustyUI': 'src/reconstructed/KrustyUI.cpp',
+            'KrustyUI': 'src/reconstructed/krustyui.cpp',
             'LightEmitter': 'src/reconstructed/LightEmitter.cpp',
             'layout': 'tests/fixtures/garage_light_connections.cpp',
         }
@@ -63,7 +63,7 @@ class GarageLightConnectionTests(unittest.TestCase):
             self.assertTrue(set(PROVIDERS) <= imports)
             self.assertFalse(any('UnknownKrustyUILight' in s.name for s in caller.symbols))
             proof = compare(retail, caller, '?BuildGarageScene@KrustyUI@@QAEXH@Z',
-                            0x498cf0, 3114, ROOT / 'src/reconstructed/KrustyUI.bindings.json')
+                            0x498cf0, 3114, ROOT / 'src/reconstructed/krustyui.bindings.json')
             self.assertTrue(proof['strict_exact'], proof)
             for symbol, (address, size) in PROVIDERS.items():
                 proof = compare(retail, objects['LightEmitter'], symbol, address, size,

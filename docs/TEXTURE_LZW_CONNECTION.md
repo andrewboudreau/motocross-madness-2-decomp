@@ -18,7 +18,7 @@ discards the 32-bit stream prefix, and later reads use the current code width.
 The declaration connection alone does not supply the separately missing
 `GR_BitString::ReadBits` method.
 
-The test pins the complete canonical PCTextureMap.cpp object (**162 nondebug
+The test pins the complete canonical PCTexMap.cpp object (**162 nondebug
 sections and 512 relocations**, including the near misses that moved into it).
 The declaration change's only destination substitution was:
 

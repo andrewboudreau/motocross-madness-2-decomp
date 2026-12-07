@@ -23,7 +23,7 @@ static Vector3 kVec3YAxis = Vector3(0.0f, 1.0f, 0.0f);
 static Vector3 kVec3ZAxis = Vector3(0.0f, 0.0f, 1.0f);
 
 // D3D_OVERLOADS-style D3DVECTOR operators that MatrixUtil.h's Vector3 lacks
-// (file-local, as in BikeRace.cpp and RaceStatus.cpp).
+// (file-local, as in bikerace.cpp and RaceStatus.cpp).
 // Slot 49 needs both: scaling in place (fmul into the same vector) and a sum
 // built through the constructor.
 static inline Vector3& operator*=(Vector3& v, float scale) {

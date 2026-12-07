@@ -178,7 +178,7 @@ xrefs, else the name match.
 | 5 | `BackgroundImage.cpp` | `0x00403fbf..0x00404151` (xref) | 3 | src | `reconstructed/BackgroundImage.cpp` |
 | 6 | `Bike.cpp` | `0x00407c3a..0x00409440` (xref) | 12 | src | `krusty2/vehicle/Bike.cpp` |
 | 7 | `BikeAI.cpp` | `0x0040d070..0x00416e20` (doc) | 3 | src | `krusty2/vehicle/BikeAI.cpp` |
-| 8 | `bikerace.cpp` | `0x00417b00..0x004238bc` (doc) | 60 | src | `reconstructed/BikeRace.cpp` |
+| 8 | `bikerace.cpp` | `0x00417b00..0x004238bc` (doc) | 60 | src | `reconstructed/bikerace.cpp` |
 | 9 | `BlockAllocator.cpp` | `0x00424079..0x004240d9` (xref) | 2 | src | `reconstructed/BlockAllocator.cpp` |
 | 10 | `bmpfile.cpp` | `0x0042416e..0x004245dd` (xref) | 6 | src | `reconstructed/bmpfile.cpp` |
 | 11 | `BoundingBoxTreeBuild.cpp` | `0x0042b75e..0x0042e258` (xref) | 62 | src | `reconstructed/BoundingBoxTreeBuild.cpp` |
@@ -187,8 +187,8 @@ xrefs, else the name match.
 | 14 | `CollisionObject.cpp` | `0x00431dd8..0x0043a125` (xref) | 31 | src | `krusty2/collision/CollisionObject.cpp` |
 | 15 | `CollisionPoint.cpp` | `0x0043a1e0..0x0043b320` (doc) | 1 | src | `krusty2/collision/CollisionPoint.cpp` |
 | 16 | `ConstraintMethodCollisionModel.cpp` | `0x0043b800..0x0043caa0` (doc) | 1 | src | `krusty2/constraint/ConstraintMethodCollisionModel.cpp` |
-| 17 | `cube.cpp` | `0x0043d4ff..0x0043d55d` (xref) | 2 | src | `reconstructed/Cube.cpp` |
-| 18 | `cubedraw.cpp` | `0x0043da8f..0x0043e2cb` (xref) | 3 | src | `reconstructed/CubeDraw.cpp` |
+| 17 | `cube.cpp` | `0x0043d4ff..0x0043d55d` (xref) | 2 | src | `reconstructed/cube.cpp` |
+| 18 | `cubedraw.cpp` | `0x0043da8f..0x0043e2cb` (xref) | 3 | src | `reconstructed/cubedraw.cpp` |
 | 19 | `cursor.cpp` | `0x0043ea00..0x0043f160` (doc) | 1 | src | `reconstructed/cursor.cpp` |
 | 20 | `D3DIMSoulTree.CPP` | `0x0043f160..0x00445240` (doc) | 67 | src | `reconstructed/D3DIMSoulTree.cpp` |
 | 21 | `D3DIMSoultreeModifier.cpp` | `0x004452fa..0x0044544b` (xref) | 6 | src | `reconstructed/D3DIMSoultreeModifier.cpp` |
@@ -196,15 +196,15 @@ xrefs, else the name match.
 | 23 | `D3DIMSoultreeShadow.cpp` | `0x00447024..0x00447045` (xref) | 2 | src | `krusty2/shadow/D3DIMSoultreeShadow.cpp` |
 | 24 | `DebugOverlay.cpp` | `0x00447a67..0x00447a68` (xref) | 1 | src | `reconstructed/DebugOverlay.cpp` |
 | 25 | `dirlist.cpp` | `0x00449ea6..0x0044af57` (xref) | 9 | src | `reconstructed/dirlist.cpp` |
-| 26 | `dlgprocs.cpp` | `0x0044b317..0x00455152` (xref) | 62 | src | `reconstructed/DlgProcs.cpp` |
+| 26 | `dlgprocs.cpp` | `0x0044b317..0x00455152` (xref) | 62 | src | `reconstructed/dlgprocs.cpp` |
 | 27 | `EcoSystem.cpp` | `0x00455ee6..0x0045c50a` (xref) | 35 | src | `reconstructed/EcoSystem.cpp` |
 | 28 | `EventManager.cpp` | `0x0045cc6f..0x0045e89b` (xref) | 8 | src | `reconstructed/EventManager.cpp` |
-| 29 | `FollowCam.cpp` | `0x0046315a..0x004661b6` (xref) | 12 | src | `reconstructed/FollowCamera.cpp` |
+| 29 | `FollowCam.cpp` | `0x0046315a..0x004661b6` (xref) | 12 | src | `reconstructed/FollowCam.cpp` |
 | 30 | `FontTexture.cpp` | `0x004671a1..0x0046750d` (xref) | 5 | src | `reconstructed/FontTexture.cpp` |
 | 31 | `FontTextureManager.cpp` | `0x004676da..0x0046771b` (xref) | 2 | src | `reconstructed/FontTextureManager.cpp` |
 | 32 | `Game.cpp` | `0x00467b0d..0x00468afe` (xref) | 7 | src | `reconstructed/Game.cpp` |
 | 33 | `gameobj.cpp` | `0x00468cdf..0x00469d38` (xref) | 3 | src | `reconstructed/gameobj.cpp` |
-| 34 | `gameui.cpp` | `0x00469db0..0x0047b670` (doc) | 94 | src | `reconstructed/GameUi.cpp` |
+| 34 | `gameui.cpp` | `0x00469db0..0x0047b670` (doc) | 94 | src | `reconstructed/gameui.cpp` |
 | 35 | `Grid1.cpp` | `0x0047c97a..0x0047d49c` (xref) | 2 | src | `reconstructed/Grid1.cpp` |
 | 36 | `Gridbase.cpp` | `0x0047dc36..0x0047dc37` (xref) | 1 | src | `reconstructed/Gridbase.cpp` |
 | 37 | `Griddraw.cpp` | `0x0047e773..0x004825b1` (xref) | 19 | src | `reconstructed/Griddraw.cpp` |
@@ -212,7 +212,7 @@ xrefs, else the name match.
 | 39 | `InGameProcs.cpp` | `0x00488928..0x00488929` (xref) | 1 | src | `reconstructed/InGameProcs.cpp` |
 | 40 | `Krusty3DObjects.cpp` | `0x0048a5b0..0x0048d77c` (doc) | 10 | src | `reconstructed/Krusty3DObjects.cpp` |
 | 41 | `KrustyBike.cpp` | `0x0048fe58..0x00496b19` (xref) | 15 | src | `krusty2/vehicle/KrustyBike.cpp` |
-| 42 | `krustyui.cpp` | `0x00498a03..0x0049bb94` (xref) | 53 | src | `reconstructed/KrustyUI.cpp` |
+| 42 | `krustyui.cpp` | `0x00498a03..0x0049bb94` (xref) | 53 | src | `reconstructed/krustyui.cpp` |
 | 43 | `LightEmitter.cpp` | `0x0049e276..0x0049e4fd` (xref) | 4 | src | `reconstructed/LightEmitter.cpp` |
 | 44 | `Lzw.cpp` | `0x004a0371..0x004a03ad` (xref) | 2 | src | `reconstructed/Lzw.cpp` |
 | 45 | `MorphBastardModifier.cpp` | `0x004a3150..0x004a562c` (doc) | 30 | src | `reconstructed/MorphBastardModifier.cpp` |
@@ -227,7 +227,7 @@ xrefs, else the name match.
 | 54 | `ObjectPicker.cpp` | `0x004b0239..0x004b041d` (xref) | 4 | src | `reconstructed/ObjectPicker.cpp` |
 | 55 | `ObjectPlacement.cpp` | `0x004b0fca..0x004b0fcb` (xref) | 1 | src | `krusty2/contact/ObjectPlacement.cpp` |
 | 56 | `OptionProcs.cpp` | `0x004b4734..0x004b511a` (xref) | 9 | src | `reconstructed/OptionProcs.cpp` |
-| 57 | `overlay.cpp` | `0x004b5e20..0x004b6b20` (doc) | 1 | src | `reconstructed/Overlay.cpp` |
+| 57 | `overlay.cpp` | `0x004b5e20..0x004b6b20` (doc) | 1 | src | `reconstructed/overlay.cpp` |
 | 58 | `Palette8.cpp` | `0x004b6ba4..0x004b6e53` (xref) | 4 | src | `reconstructed/Palette8.cpp` |
 | 59 | `Parameterblocks.cpp` | `0x004b6fdf..0x004b8082` (xref) | 13 | src | `reconstructed/Parameterblocks.cpp` |
 | 60 | `Parser.cpp` | `0x004b8533..0x004b8585` (xref) | 2 | src | `reconstructed/Parser.cpp` |
@@ -237,7 +237,7 @@ xrefs, else the name match.
 | 64 | `PCGame.cpp` | `0x004c0ad2..0x004c19d5` (xref) | 5 | src | `reconstructed/PCGame.cpp` |
 | 65 | `PCInputDeviceType.cpp` | `0x004c3166..0x004c4d51` (xref) | 7 | src | `reconstructed/PCJoystickDevice.cpp`, `reconstructed/PCKeyboardDevice.cpp` |
 | 66 | `PCRenderTarget.cpp` | `0x004c5238..0x004c53a4` (xref) | 4 | src | `reconstructed/PCRenderTarget.cpp` |
-| 67 | `PCTexMap.cpp` | `0x004c71fa..0x004c86c0` (xref) | 8 | src | `reconstructed/PCTextureMap.cpp` |
+| 67 | `PCTexMap.cpp` | `0x004c71fa..0x004c86c0` (xref) | 8 | src | `reconstructed/PCTexMap.cpp` |
 | 68 | `PCVideoCard.cpp` | `0x004c94c5..0x004cada4` (xref) | 8 | src | `reconstructed/PCVideoCard.cpp` |
 | 69 | `Pixtrans.cpp` | `0x004cde20..0x004d28b0` (doc) | 21 | src | `reconstructed/Pixtrans.cpp` |
 | 70 | `ProCircuit.cpp` | `0x004d34a1..0x004d45c3` (xref) | 15 | src | `reconstructed/ProCircuit.cpp` |
@@ -248,7 +248,7 @@ xrefs, else the name match.
 | 75 | `QuarryStuntEvent.cpp` | `0x004de2a0..0x004e1fa8` (doc) | 27 | src | `reconstructed/QuarryStuntEvent.cpp` |
 | 76 | `racesnd.cpp` | `0x004e20ad..0x004e5694` (xref) | 32 | src | `reconstructed/racesnd.cpp` |
 | 77 | `RaceStatus.cpp` | `0x004e58a0..0x004e6f80` (doc) | 5 | src | `reconstructed/RaceStatus.cpp` |
-| 78 | `recorder.cpp` | `0x004e79cb..0x004e7cec` (xref) | 3 | src | `reconstructed/Recorder.cpp` |
+| 78 | `recorder.cpp` | `0x004e79cb..0x004e7cec` (xref) | 3 | src | `reconstructed/recorder.cpp` |
 | 79 | `ResourceManager.cpp` | `0x004e8de6..0x004e9760` (xref) | 17 | src | `reconstructed/ResourceManager.cpp` |
 | 80 | `SceneManager.cpp` | `0x004e9a2a..0x004f0ee6` (xref) | 40 | src | `reconstructed/SceneManager.cpp` |
 | 81 | `SelectGamePicProcs.cpp` | `0x004f1740..0x004f975c` (doc) | 15 | src | `reconstructed/SelectGamePicProcs.cpp` |
@@ -262,7 +262,7 @@ xrefs, else the name match.
 | 89 | `Terrain.cpp` | `0x0050567c..0x00507b39` (xref) | 13 | src | `reconstructed/TerrainSupport.cpp`, `krusty2/broadphase/Terrain.cpp` |
 | 90 | `Texmap.cpp` | `0x0050a6bc..0x0050ab11` (xref) | 5 | src | `reconstructed/Texmap.cpp` |
 | 91 | `TextService.cpp` | `0x0050ac4e..0x0050aea1` (xref) | 2 | src | `reconstructed/TextService.cpp` |
-| 92 | `TextureCache.cpp` | `0x0050c4e2..0x0050c587` (xref) | 2 | src | `reconstructed/ManagedTextureGroup.cpp` |
+| 92 | `TextureCache.cpp` | `0x0050c4e2..0x0050c587` (xref) | 2 | src | `reconstructed/TextureCache.cpp` |
 | 93 | `TextureMapManager.cpp` | `0x00510c5e..0x005113fc` (xref) | 10 | src | `reconstructed/TextureMapManager.cpp` |
 | 94 | `Tgafile.cpp` | `0x00511b54..0x00512e17` (xref) | 24 | src | `reconstructed/Tgafile.cpp` |
 | 95 | `Track.cpp` | `0x00515eab..0x00517ced` (xref) | 27 | src | `reconstructed/Track.cpp` |
@@ -270,11 +270,11 @@ xrefs, else the name match.
 | 97 | `TrackRecord.cpp` | `0x0051ef63..0x0052022e` (xref) | 6 | src | `reconstructed/TrackRecord.cpp` |
 | 98 | `trkgame.cpp` | `0x00521086..0x005215ac` (xref) | 10 | src | `reconstructed/trkgame.cpp` |
 | 99 | `TypeRegistry.cpp` | `0x00521e8a..0x00521ee6` (xref) | 2 | src | `reconstructed/TypeRegistry.cpp` |
-| 100 | `uiinfo.cpp` | `0x00521f30..0x00524106` (doc) | 5 | src | `reconstructed/UiInfo.cpp` |
+| 100 | `uiinfo.cpp` | `0x00521f30..0x00524106` (doc) | 5 | src | `reconstructed/uiinfo.cpp` |
 | 101 | `VCR.cpp` | `0x0052412e..0x00524685` (xref) | 11 | src | `reconstructed/VCR.cpp` |
 | 102 | `VCRfile.cpp` | `0x00524a9a..0x005252ee` (xref) | 6 | src | `reconstructed/VCRfile.cpp` |
 | 103 | `Vehicle.cpp` | `0x00525e98..0x00526262` (xref) | 9 | src | `krusty2/vehicle/Vehicle.cpp` |
-| 104 | `vfwdeco.cpp` | `0x0052d07e..0x0052d0b3` (xref) | 3 | src | `reconstructed/VfwDeco.cpp` |
+| 104 | `vfwdeco.cpp` | `0x0052d07e..0x0052d0b3` (xref) | 3 | src | `reconstructed/vfwdeco.cpp` |
 | 105 | `VideoCard.cpp` | `0x0052d22a..0x0052d22b` (xref) | 1 | src | `reconstructed/VideoCard.cpp` |
 | 106 | `VisibilityQuadTree.cpp` | `0x0052d4c9..0x0052d4ca` (xref) | 1 | src | `krusty2/visibility/VisibilityQuadTree.cpp` |
 | 107 | `wrecker.cpp` | `0x005300f8..0x0053297d` (xref) | 14 | src | `reconstructed/wrecker.cpp` |
@@ -295,9 +295,9 @@ Repository `.cpp` files without a retail name: 60 under `src/`, 52 under
 `src/` files, 33 have names that fit the alphabetical bracket of their median
 address (possible original units, e.g. `BaseObject.cpp`, `Camera.cpp`,
 `CDAudio.cpp`, `VehicleCamera.cpp`), 8 sit inside another unit's xref span
-(`dirlist.cpp` in dirlist.cpp, `FollowCamera.cpp` in FollowCam.cpp,
+(`dirlist.cpp` in dirlist.cpp, `FollowCam.cpp` in FollowCam.cpp,
 `gameobj.cpp` in gameobj.cpp, `PCJoystickDevice`/`PCKeyboardDevice`/
-`PCMouseDevice.cpp` in PCInputDeviceType.cpp, `PCTextureMap.cpp` in
+`PCMouseDevice.cpp` in PCInputDeviceType.cpp, `PCTexMap.cpp` in
 PCTexMap.cpp; RaceSound.cpp in racesnd.cpp, since renamed to its unit) and 19 cannot be original names
 under alphabetical linking (e.g. `trkgame.cpp` after trkgame.cpp,
 `Texmap.cpp` before Texmap.cpp, `ManagedTexture`/`ManagedTextureGroup`/

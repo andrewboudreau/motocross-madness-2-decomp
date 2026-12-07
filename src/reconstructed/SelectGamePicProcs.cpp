@@ -36,7 +36,7 @@
 #include "RaceMode.h"
 #include "NetMessageType.h"
 
-// A truncating copy into a `size`-byte buffer (as in DlgProcs.cpp).
+// A truncating copy into a `size`-byte buffer (as in dlgprocs.cpp).
 #define COPY_TEXT(dest, source, size)                              \
     {                                                              \
         int length = strlen(source);                               \
@@ -70,7 +70,7 @@ PlayerInfoType g_LobbyRemotePlayers[7];
 extern "C" Vector3* __stdcall D3DRMVectorRotate(Vector3* result, Vector3* vector, Vector3* axis,
                                                 float theta);
 
-// Inline vector helpers of the bike views (as in DlgProcs.cpp).
+// Inline vector helpers of the bike views (as in dlgprocs.cpp).
 static inline Vector3 VectorDifference(const Vector3& a, const Vector3& b) {
     return Vector3(a.x - b.x, a.y - b.y, a.z - b.z);
 }
@@ -371,7 +371,7 @@ void MultiPlayerDlg::FillRacerSlots() {
     }
 }
 
-// A random value in [0, 1) (as in KrustyUI.cpp).
+// A random value in [0, 1) (as in krustyui.cpp).
 static inline float RandomUnit() {
     return (float)(rand() * (1.0f / 32768));
 }

@@ -33,7 +33,7 @@ The object holds an 8 x 14 table of assignments: devices by control rows,
 2 joystick) and a code.
 
 The table is stored in the profile's control file (`"control.ctl"`,
-UiInfo.cpp) under:
+uiinfo.cpp) under:
 - `"Setup"`/`"CurrentInputDevice"`;
 - `"Controller%d"`/`"Key%d"` values written as `"%d,%d"` or `"NONE"`.
 

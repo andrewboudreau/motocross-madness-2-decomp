@@ -87,9 +87,9 @@ class BackgroundDcBehaviorTests(unittest.TestCase):
                 for obj in (canonical,helper):
                     self.assertEqual(obj.symbol_extent(obj.find_symbol(symbol))[1],size)
                     self.assertTrue(compare(image,obj,symbol,va,size,ROOT/'src/reconstructed/BackgroundImage.bindings.json')['strict_exact'])
-            _,gameui=compile_source(ROOT/'src/reconstructed/GameUi.cpp','gameui')
+            _,gameui=compile_source(ROOT/'src/reconstructed/gameui.cpp','gameui')
             caller='?BeginControlDraw@UIDialog@@QAEHPAPAXPAUCameraRect@@PAHPAVUIControl@@@Z'
-            self.assertTrue(compare(image,gameui,caller,0x46ed70,316,ROOT/'src/reconstructed/GameUi.bindings.json')['strict_exact'])
+            self.assertTrue(compare(image,gameui,caller,0x46ed70,316,ROOT/'src/reconstructed/gameui.bindings.json')['strict_exact'])
             calls=[(i.address,i.op_str) for i in decoder.disasm(image.bytes_at_va(0x46ed70,316),0x46ed70) if i.mnemonic=='call']
             self.assertIn((0x46edfa,'0x4049d0'),calls)
             s=gameui.find_symbol(caller);_,_,rs=gameui.symbol_extent(s)

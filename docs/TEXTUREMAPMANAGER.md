@@ -93,7 +93,7 @@ Fields, from the same behaviour (each keeps its `// +0xNN`): `page`
 
 RTTI: `ManagedTextureGroup : BaseObject` (vtable `0x005583c0`, 0x258 bytes).
 Its code cites `D:\aardvark\VC\krusty2\TextureCache.cpp` (`0x00574b84`).
-Canonical source: `src/reconstructed/ManagedTextureGroup.cpp` (declared in
+Canonical source: `src/reconstructed/TextureCache.cpp` (declared in
 `TextureMapManager.h`).
 
 A group holds ManagedTextures of one pixel format (+0x0c; address modes at
@@ -167,7 +167,7 @@ report) follow the same header comments. The near-miss repacks are
 the manager's memory count `0x00511580` is `CountTextureMemory`, and its
 grow-only scratch buffers `0x00511310`/`0x00511370` are `GrowScratchBuffer`
 and `GrowSecondScratchBuffer`. `0x0050c6c0` (adds a texture) keeps its
-address name because Cube.cpp, SoultreeMaterial.cpp and Texmap.cpp call it.
+address name because cube.cpp, SoultreeMaterial.cpp and Texmap.cpp call it.
 
 ### Forms tried
 

@@ -2,7 +2,7 @@
 
 // GUIManager::ShowDialog's `flags` (0x00485a70), kept by the dialog as
 // showFlags (+0x144). Kept out of GUIManagerCore.h (the API's header), which
-// GameUi.cpp and BikeRace.cpp include; like DialogEventKind.h, only the units
+// gameui.cpp and bikerace.cpp include; like DialogEventKind.h, only the units
 // that spell the values include this file. Tier 2: the names describe the
 // decoded behaviour and are the reconstruction's.
 //

@@ -58,7 +58,7 @@ also compiles without an extra physics include directory.
 `tests/test_garage_shadow_connections.py` checks the retail image hash, RTTI,
 allocation constants, direct calls, native layouts, actual imported provider
 names and 131 strict caller/provider cases, including `KrustyUI::Create`
-(exact in KrustyUI.cpp).
+(exact in krustyui.cpp).
 
 The native fixture executes eight unchanged production function texts:
 the five connected nonconstructor methods plus `AddReceiver`,

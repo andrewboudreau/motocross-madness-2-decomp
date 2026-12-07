@@ -26,7 +26,7 @@ functions but listed first. AuralScape.cpp shows the same pattern. So the
 cases moved here from cursor.cpp. The Parameterblocks.h copies
 `0x0043e9b0` and `0x0043e9e0`, first called from `0x0043d980`, also fall
 in this file's range; they are not claimed as cubedraw code, but both are
-strict exact as calibration cases compiled from CubeDraw.cpp.
+strict exact as calibration cases compiled from cubedraw.cpp.
 
 Exact:
 - cube.cpp (17): the stream alignment helper, reset, the constructor, the
@@ -51,14 +51,14 @@ Exact:
   pointers with immediate zeros.
 
 The geometry builder `0x0043dc60` (1104 of 1104 bytes, switch table
-included) is in CubeDraw.cpp with its calibration case. The column coordinate
+included) is in cubedraw.cpp with its calibration case. The column coordinate
 is one local (`int x = column * 128 - 256;`) and the mirrored faces use `-x`.
 VC6 still strength-reduces `x` and `-x` into two induction variables, but
 spills `-x`'s first, as retail does; every spelling of the two expressions
 written out per case gives the other order (1100/1104). Naming the mirrored
 value instead, both values, or the row coordinate too is equal or worse.
 
-The texture coordinates `0x0043e0b0` match in CubeDraw.cpp. Both functions
+The texture coordinates `0x0043e0b0` match in cubedraw.cpp. Both functions
 walk the cells with a running index that is not reset per row
 (`s_cellVertices[face][index][k]`), which gives retail's row-exit pointer;
 the geometry builder also keeps a running grid index and a separate corner

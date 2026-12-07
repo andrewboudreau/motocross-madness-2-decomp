@@ -17,7 +17,7 @@ from tools.run_calibration import CASES
 ROOT = Path(__file__).resolve().parents[1]
 PROVIDER = '?FindControl@UIDialog@@QAEPAVUIControl@@PBDH@Z'
 RETIRED = '?FindControl@UnknownGameUiPage@@QAEPAVUIControl@@PBDH@Z'
-SOURCES = ('EventManager', 'KrustyUI', 'DlgProcs', 'GameUi')
+SOURCES = ('EventManager', 'krustyui', 'dlgprocs', 'gameui')
 
 
 @unittest.skipUnless(os.environ.get('VC6_ROOT') and os.environ.get('MCM2_EXE'),
@@ -60,7 +60,7 @@ class ProgressDialogConnectionTests(unittest.TestCase):
             for source, obj in objects.items():
                 imports = {s.name for s in obj.symbols if s.section_number == 0}
                 self.assertNotIn(RETIRED, imports)
-                if source.endswith(('EventManager.cpp', 'KrustyUI.cpp')):
+                if source.endswith(('EventManager.cpp', 'krustyui.cpp')):
                     self.assertIn(PROVIDER, imports)
                     calls = {obj.symbol_by_index[r.symbol_index].name for r in obj.relocations if r.type == 0x14}
                     self.assertIn(PROVIDER, calls)

@@ -83,11 +83,11 @@ identifiers are mapped.
 | `riderPoseHandles[N]`, `bikePoseHandles[N]`, pose literals 1..17 | `enum RiderPose`: `RiderPose_LeanR01` (0) .. `RiderPose_Turn3U` (8), `RiderPose_Wheelie` (10), `RiderPose_CrosOv1..3` (11..13), `RiderPose_LookBack`, `RiderPose_Victory`, `RiderPose_BackUpTop`, `RiderPose_BackUpBottom` (14..17) | Bike +0x66c / +0x6b4 index | 1 | `Bike::LoadBike` (`0x004079c0`) fills slot N with `FindMotion("LeanR01".."BackUpBottom")`. The bike clips use the same slots ("BLeanR02", "BTurn2D/U", "BWheelie", "CrosBik1..3", "bLookBack", "bBackUpTop"). Slot 9 is never loaded. |
 | `UnknownBikeRaceRacer::UnknownFunction495c00` | `UnknownBikeRaceRacer::ReceivedPositionChanged` | `0x00495c00` | 2 | Same VA and `this` as `KrustyBike::ReceivedPositionChanged` (wave 1). |
 | `UnknownBikeRaceRacer::UnknownFunction4933e0` | `UnknownBikeRaceRacer::ApplyStateDelta` | `0x004933e0` | 2 | Same VA as `KrustyBike::ApplyStateDelta`. |
-| `UnknownBikeRaceRacer::UnknownFunction496e20` | `UnknownBikeRaceRacer::SetNetRecorder` | `0x00496e20` | 2 | Same VA as `KrustyBike::SetNetRecorder`. BikeRace.cpp now calls KrustyBike's method directly. |
+| `UnknownBikeRaceRacer::UnknownFunction496e20` | `UnknownBikeRaceRacer::SetNetRecorder` | `0x00496e20` | 2 | Same VA as `KrustyBike::SetNetRecorder`. bikerace.cpp now calls KrustyBike's method directly. |
 | `UnknownEventRacer::UnknownFunction4925a0` | `UnknownEventRacer::SendFollowedRacer` | `0x004925a0` | 2 | Same VA as `KrustyBike::SendFollowedRacer`. |
 | `UnknownEventRacer::UnknownFunction496f90` | `UnknownEventRacer::IgnoreCollisionsWith` | `0x00496f90` | 2 | Same VA as `KrustyBike::IgnoreCollisionsWith`. |
 | `Fn_0043caa0` (collision `targets.json` note) | `TestInputEvent` | `0x0043caa0` | 2 | This note was the last place still using the old name. |
-| `UnknownBikeRaceRacer::Load` `a`, `c`, `d`, `e` | `engineName`, `gasGyroOption`, `brakeGyroOption`, `withRider` | `0x0048fc80` | 2 | Merged into `KrustyBike::Load` when BikeRace.cpp moved to direct canonical calls. Forwarded position for position to `KrustyBike::Load`. |
+| `UnknownBikeRaceRacer::Load` `a`, `c`, `d`, `e` | `engineName`, `gasGyroOption`, `brakeGyroOption`, `withRider` | `0x0048fc80` | 2 | Merged into `KrustyBike::Load` when bikerace.cpp moved to direct canonical calls. Forwarded position for position to `KrustyBike::Load`. |
 | `KbBikeLoader::LoadBike` `a2`, `desc`, `a5`, `a6`, `a12`, `noSetup`, `setupName`, `s50`/`s54`/`s58`, `s0c`..`s20`, `gasGyro`, `brakeGyro` | `engineName`, `riderModel`, `desc`, `info`, `name`, `defaultEngine`, `torqueTable`, `rpmLow`/`rpmHigh`/`rpmStep`, `frontSpring`, `frontDamper`, `rearSpring`, `rearDamper`, `frontRatio`, `rearRatio`, `gasGyroOption`, `brakeGyroOption` | `0x004079c0` | 2 | Same VA as `Bike::LoadBike`. Each argument goes unchanged to the parameter in the same position, and the names are `Bike::LoadBike`'s. `a13` (its unused `a19`) is kept. Merged into `Bike::LoadBike`: `KrustyBike::Load` now calls it directly. |
 | `KrustyBike::Load` `a2`, `desc`, `a5`, `a6`, `a15` | `engineName`, `riderModel`, `desc`, `info`, `riderName` | `0x0048fc80` | 2 | Forwarded to `LoadBike` in the same positions. `a15` is `LoadBike`'s `name`, which is copied to `Bike::riderName`. `a16` (always 0) is kept. |
 | `KrustyBike::Load` `a24` | `aiSkill` | `0x0048fc80` | 3 | BikeRace passes the racer's `skill` there (0 for players). It is stored at +0x15d8. |
@@ -477,9 +477,9 @@ No line moved.
 | `UnknownProCircuitStats`, `...Racer`, `...Track`, `...Schedule` | `ProCircuitStats`, `ProCircuitRacer`, `ProCircuitTrack`, `ProCircuitSchedule` | 2 | The career records `ProCircuit` reads from PCTables.pb/PCSched.pb and saves. |
 | `UnknownSetText` (ProCircuitProcs.cpp) | `SetResourceText` | 2 | Its body is `SetTextFromResource(g_TrackGame->resourceInstance, id)`. |
 | `UnknownKrustyUIModel` (SelectGamePicProcs.h) | `KrustyUIModelRecord` | 1 | One `KrustyUI::LoadBikesAndRiders` record of bikes.pb `"Manufacturer_%02d"` or riders.pb `"Rider_%02d"`. |
-| `KrustyUIModelRecord` +0x40, +0x80, +0xc4 | `modelFile`, `uiModelFile`, `availability` (were `modelName`, `field_0x80`, `modelKind`) | 1 | The keys `"ModelFile"` (a rider's `"File"`), `"UIModelFile"` and `"Availability"` stored there (KrustyUI.cpp). |
+| `KrustyUIModelRecord` +0x40, +0x80, +0xc4 | `modelFile`, `uiModelFile`, `availability` (were `modelName`, `field_0x80`, `modelKind`) | 1 | The keys `"ModelFile"` (a rider's `"File"`), `"UIModelFile"` and `"Availability"` stored there (krustyui.cpp). |
 | `UnknownKrustyUIBike` (SelectGamePicProcs.h) | `KrustyUIBikeRecord` | 1 | The `"BikeName/BikeTexture/BikeEngineSize/BikeFourStroke_%02d"` record. |
-| `KrustyUIBikeRecord` +0x00 | `manufacturer` (was `model`) | 2 | Index into KrustyUI+0x48 (the manufacturers); KrustyUI.cpp's and QuarryStuntEvent.cpp's views already call it that. |
+| `KrustyUIBikeRecord` +0x00 | `manufacturer` (was `model`) | 2 | Index into KrustyUI+0x48 (the manufacturers); krustyui.cpp's and QuarryStuntEvent.cpp's views already call it that. |
 | `ProCircuit` +0x48 | `maxAvailability` (was `maxModelKind`) | 2 | Compared with `availability` when the racers' bikes and riders are picked (and by QuarryStuntEvent). |
 | `UnknownTrackGameObject33fc` | `ControlSetup` | 3 | TrackGame+0x33fc (`controlSetup`). It loads and saves control.ctl under `"Setup"`/`"CurrentInputDevice"` and `"Controller%d"`/`"Key%d"`. No RTTI or `__FILE__` names it, so the name is descriptive ([DEVICESETUP](DEVICESETUP.md)). |
 | `UnknownControlAssignment` | `ControlAssignment` | 2 | The `"%d,%d"` kind and code of one `ControlSetup` entry. |
@@ -506,7 +506,7 @@ Left as placeholders in wave 7:
   the views the code reads; merging them is a type change.
 - Griddraw.h's terrain views (`GridGameSettings` +0x94 and the padding):
   not UI, and no role was proven.
-- KrustyUI.cpp's `UnknownKrustyUIModelEntry`/`UnknownKrustyUIBikeEntry` and
+- krustyui.cpp's `UnknownKrustyUIModelEntry`/`UnknownKrustyUIBikeEntry` and
   QuarryStuntEvent.cpp's `UnknownQuarryBikeModel`/`UnknownQuarryBikeChoice`
   were views of the two KrustyUI records (merged in wave 8).
   `ProCircuitRank`, `ProCircuitResult` and `ProCircuitSkinned` stay views.
@@ -535,7 +535,7 @@ NAME-ONLY).
 
 | View | Canonical | Files | Evidence |
 | --- | --- | --- | --- |
-| `UnknownKrustyUIModelEntry`, `UnknownKrustyUIBikeEntry` (KrustyUI.cpp), `UnknownQuarryBikeModel`, `UnknownQuarryBikeChoice` (QuarryStuntEvent.cpp) | `KrustyUIModelRecord`, `KrustyUIBikeRecord` (SelectGamePicProcs.h) | KrustyUI.cpp, QuarryStuntEvent.cpp, SelectGamePicProcs.h, BikeRace.h (comment) | Same offsets (+0x00 name, +0x40 model file, +0x80 UI model file, +0x48 texture, +0x8c engine size, +0x90 four-stroke). 38 units: 26 identical, 12 identical apart from COMDAT order. `uiModelFile` became `char[0x40]` because a rider's file may run past `modelFile` into it. |
+| `UnknownKrustyUIModelEntry`, `UnknownKrustyUIBikeEntry` (krustyui.cpp), `UnknownQuarryBikeModel`, `UnknownQuarryBikeChoice` (QuarryStuntEvent.cpp) | `KrustyUIModelRecord`, `KrustyUIBikeRecord` (SelectGamePicProcs.h) | krustyui.cpp, QuarryStuntEvent.cpp, SelectGamePicProcs.h, BikeRace.h (comment) | Same offsets (+0x00 name, +0x40 model file, +0x80 UI model file, +0x48 texture, +0x8c engine size, +0x90 four-stroke). 38 units: 26 identical, 12 identical apart from COMDAT order. `uiModelFile` became `char[0x40]` because a rider's file may run past `modelFile` into it. |
 | `UnknownQuarrySkyCube` | `SkyCube` (SkyCube.h) | QuarryStuntEventLoaderNearMiss.cpp (+ bindings), Group3_QuarryLoad.cpp, Group3_QuarryLinkEco.cpp, Group3_QuarryLoadLinks.h | Constructor 0x004fb1e0 and Create 0x004fb230, 0x48 bytes. Sample NAME-ONLY; loader and link unit NAME-ONLY+DROPPED (the view forwarder and `G3Q_SkyCubeCreate`). |
 | `UnknownQuarryEcoSystem` | `EcoSystem` (QuarryEvent.h now declares `Create`, 0x004594d0, with EcoSystem.h's signature) | as above, QuarryEvent.h; Group3_QuarryLinkEco.cpp deleted | Constructor 0x00457250, 0x5c4 bytes. All ten units that include QuarryEvent.h or the link header: seven identical, sample NAME-ONLY, loader NAME-ONLY+DROPPED. |
 | `UnknownQuarryShadow` | `ProjectedShadow` (krusty2 shadow/ProjectedShadow.h) | sample (+ bindings), Group3_QuarryLoad.cpp, Group3_QuarryLinkKrusty.cpp, Group3_QuarryLoadLinks.h, tools/emu_cases/projected_shadow_init.py (docstring) | Constructor 0x004da570, Init 0x004da7b0, AddCaster 0x004dab00, SetShadowStrength 0x004dace0, SetShadowGrey 0x004dae30, SetLight 0x004dae50; 0x134 bytes. Arguments are cast to the canonical parameter types. Sample NAME-ONLY; loader and link unit NAME-ONLY+DROPPED (five forwarders, five `G3Q_ProjectedShadow*` helpers). |
@@ -620,7 +620,7 @@ Blocked merges:
   - The merge needs an access decision or a recovered inline setter chain
     (the store order looks like inlined VehicleCamera, BikeCamera and
     KrustyBikeCamera setters). It is not a name-only change.
-- KrustyUI.cpp's `UnknownKrustyUIShadow` to `ProjectedShadow` (done
+- krustyui.cpp's `UnknownKrustyUIShadow` to `ProjectedShadow` (done
   2026-11-25). The function-local static `shadow` is mangled with its
   pointee type, so renaming that type moves the static within KrustyUI's
   `.bss`. Neither layout follows retail's order (0x0067c3f8..0x0067c4a4),
@@ -671,7 +671,7 @@ strict) and the unit layout sweep (130 identical).
 | `UnknownSoultreeLod`, `UnknownSoultreeSurface` | `SoultreeLod`, `SoultreeSurface` | 2 | The .slt reader's section names "LOD %i" and "LOD %i - Surface %i" (with "- Vertices", "- Faces" and "- Object Pointer List") name the 8-byte LOD and the 0x38-byte surface records. |
 | `UnknownSoultreeVertex`, `UnknownSoultreeFaceGroup`, `UnknownSoultreeUV` | `SoultreeVertex`, `SoultreeVertexGroup`, `SoultreeUV` | 3 | The 0x20-byte vertex in the D3DLVERTEX layout (FVF 0x1e2). The 0x14-byte per-node vertex group transformed by `TransformVertexGroups`. The u/v pair. The soultree families together: 80 units, 65 identical, 11 COMDAT order, 4 name-only. |
 | `UnknownTextureRegion` | `CacheTextureRegion` | 3 | 0x30-byte quadtree node of a CacheTexture page (RTTI `CacheTexture`), taken from TextureMapManager+0x70's pool; a leaf holds at most one ManagedTexture. 36 units: 25 identical, 11 name-only. |
-| `UnknownGameUiListRow` | `UIListBoxRow` | 3 | 0x38-byte row of UIListBox's (RTTI) `rowTable` (+0x214). GameUi.cpp allocates, grows, sorts and clears the table in rows of this size. 70 units: 57 identical, 13 COMDAT order (the type is in no symbol). |
+| `UnknownGameUiListRow` | `UIListBoxRow` | 3 | 0x38-byte row of UIListBox's (RTTI) `rowTable` (+0x214). gameui.cpp allocates, grows, sorts and clears the table in rows of this size. 70 units: 57 identical, 13 COMDAT order (the type is in no symbol). |
 | `UnknownPCAudioObject`, `UnknownPCAudioObject::UnknownThreadProc` | `SoundMemoryManager`, `SoundMemoryManager::LoaderThreadProc` | 3 | The 0x54-byte object at PCSoundInterface+0x46c (the field is already `soundMemoryManager`). Its thread (0x004bdc00, started by `StartLoaderThread`) creates and fills queued streamed sounds and evicts idle ones to stay within the byte budget. No string or RTTI names it. `UnknownSoundNotifier::UnknownThreadProc` (0x004bb630) is a different function and stays. 40 units: 32 identical, 3 COMDAT order, 5 name-only. |
 | `UnknownTrackGameObject3400` | `TrackRecord` | 2 | The 0xe8-byte high-score table at TrackGame+0x3400. Its constructor 0x0051ef30 pushes the TrackRecord.cpp `__FILE__` literal (0x0057536c), as for `ProCircuit` and `TextService`. The unit also holds `TrackRecordDlg` (RTTI), so the class name is tier 2 at most ([TRACKRECORD](TRACKRECORD.md)). |
 | `UnknownTrackRecord` | `TrackRecordEntry` | 3 | The table's 0x14-byte entry (16-byte name and a float time or score; constructor 0x0051ee90). TrackRecord.h's families: 173 units, 146 identical, 12 COMDAT order, 15 name-only (cumulative map). |
@@ -732,15 +732,15 @@ follow_camera_tick_compare.cpp and profile_displays_compare.cpp), so they
 are compiled with `/Od`, as their tests do.
 
 Result: 237 units. 226 are IDENTICAL. 6 are IDENTICAL-COMDAT-ORDER: the RTTI
-`.rdata$r`/`??_R0` COMDATs of the dialog units (DlgProcs.cpp, KrustyUI.cpp,
+`.rdata$r`/`??_R0` COMDATs of the dialog units (dlgprocs.cpp, krustyui.cpp,
 Group4_DlgMain.cpp and three UI near-miss samples) move, as in earlier
-waves. 5 are NAME-ONLY: BikeRace.cpp, BikeRaceNearMisses.cpp,
+waves. 5 are NAME-ONLY: bikerace.cpp, BikeRaceNearMisses.cpp,
 Group3_QuarryLinkRace.cpp, Group6_BikeRaceCreate.cpp and
 Group6_BikeRaceCreateRacers.cpp, whose symbols mangle the gate types.
 
 Negative controls:
 
-- Without the map, BikeRace.cpp reports DIFF (`AppendNode`'s section, whose
+- Without the map, bikerace.cpp reports DIFF (`AppendNode`'s section, whose
   mangled name holds `UnknownBikeRaceNodeSource`, is only in the old object).
 - Swapping CompareDisplayModes' subtraction in VideoCard.cpp
   (`a->bufferCount - b->bufferCount` to `b->bufferCount - a->bufferCount`)
@@ -824,10 +824,10 @@ from a copy of the renamed tree. The map holds the one mangled rename,
 Result: of the 359 units, 348 are IDENTICAL (with the two above). 6 are
 IDENTICAL-COMDAT-ORDER: the RTTI COMDATs of the dialog and race units move
 (DlgProcsNearMisses.cpp, SelectGamePicProcsNearMisses.cpp,
-Group4_DlgMain.cpp, Group6_BikeRaceCreate.cpp, BikeRace.cpp,
+Group4_DlgMain.cpp, Group6_BikeRaceCreate.cpp, bikerace.cpp,
 ProCircuitProcs.cpp), as in earlier waves. 4 are NAME-ONLY:
 PCJoystickDevice.cpp, OptionProcs.cpp and the fixture
-krusty_ui_create_compare.cpp, plus KrustyUI.cpp, which is NAME-ONLY with the
+krusty_ui_create_compare.cpp, plus krustyui.cpp, which is NAME-ONLY with the
 same COMDAT move.
 The 57 units that reach the last three families (BackgroundImage,
 D3DIMSoultreeModifier, MorphBastardModifier) were compiled again after them:
@@ -837,7 +837,7 @@ Negative controls:
 
 - Without the map, PCJoystickDevice.cpp and krusty_ui_create_compare.cpp
   report DIFF (`?UnknownMethod4c3ae0@PCJoystickDevice@@QAEXE@Z` is only in the
-  old object). OptionProcs.cpp and KrustyUI.cpp report DIFF on the
+  old object). OptionProcs.cpp and krustyui.cpp report DIFF on the
   relocations of the callers (`OptAdvancedGraphicsDlg::HandleEvent`,
   `KrustyUI::Create`).
 - Live changes report DIFF. `joystickFilter = !value` in SetJoystickFilter
@@ -846,16 +846,16 @@ Negative controls:
   of `??0TerrainShadow@@QAE@H@Z`.
 
 tests/fixtures/eco_light_objects.json pins a digest of the whole
-KrustyUI.cpp object. After the NAME-ONLY result it was repinned: the section
+krustyui.cpp object. After the NAME-ONLY result it was repinned: the section
 and relocation counts (317, 1847) are unchanged and only the digest moves. The
 calibration case for 0x004c3ae0 (tools/run_calibration.py), the bindings in
-KrustyUI.bindings.json and OptionProcs.bindings.json, the fixture
+krustyui.bindings.json and OptionProcs.bindings.json, the fixture
 krusty_ui_create_compare.cpp and test_joystick_buffered_behavior.py's layout
 probe use the new names.
 
 | Old name | New name | Tier | Evidence |
 | --- | --- | --- | --- |
-| `PCJoystickDevice::field_0x5d5` | `joystickFilter` | 1 | KrustyUI.cpp and OptionProcs.cpp pass the registry flag `"JoystickFilter"` to 0x004c3ae0, which stores it here. FilterAxisSpike (inline in ReadBufferedState) keeps the previous axis value when the jump exceeds 10000 only when it is set. |
+| `PCJoystickDevice::field_0x5d5` | `joystickFilter` | 1 | krustyui.cpp and OptionProcs.cpp pass the registry flag `"JoystickFilter"` to 0x004c3ae0, which stores it here. FilterAxisSpike (inline in ReadBufferedState) keeps the previous axis value when the jump exceeds 10000 only when it is set. |
 | `PCJoystickDevice::UnknownMethod4c3ae0` | `SetJoystickFilter` | 1 | The same: its only callers pass the `"JoystickFilter"` registry flag, and its body stores the byte at +0x5d5. |
 | `UnknownGameUiSection::field_0x38` | `sectionKind` | 2 | ReadDialogResource stores 0 for `"Set_Info"`, 3 for `"Set_Default"`, and otherwise the kind of the last marker section (`"Set_Anim"` 1, `"Set_Sound"` 2, `"Set_Control"` 4). Each pass switches on it. |
 | `KrustyUI::field_0x38` | `trackRecordReturnMenu` | 3 | Its only reader, DlgProcs at 0x0045314d, reopens it with `OpenMenu` when the 0x911 track-record dialog closes. Only the constructor (0x00498824) writes it, with 0. |
@@ -943,8 +943,8 @@ holds the four type renames (`UnknownBikeRaceGhostRecord`, `...Delta`,
 `@TerrainShadow@@`).
 
 Result: of the 196 units, 186 are IDENTICAL. 2 are IDENTICAL-COMDAT-ORDER
-(Group6_BikeRaceCreate.cpp and KrustyUI.cpp, the RTTI COMDAT move of earlier
-waves). 8 are NAME-ONLY: BikeRace.cpp, FollowRacer.cpp,
+(Group6_BikeRaceCreate.cpp and krustyui.cpp, the RTTI COMDAT move of earlier
+waves). 8 are NAME-ONLY: bikerace.cpp, FollowRacer.cpp,
 D3DIMSoultreeShadow.cpp, src/reconstructed/TerrainShadow.cpp,
 BikeRaceNearMisses.cpp, FollowRacerNearMisses.cpp,
 D3DIMSoultreeShadowNearMisses.cpp and samples/physics/shadow/TerrainShadow.cpp.
@@ -956,7 +956,7 @@ IDENTICAL-COMDAT-ORDER and the same 8 NAME-ONLY.
 
 Negative controls:
 
-- Without the map, BikeRace.cpp reports DIFF on the relocations of
+- Without the map, bikerace.cpp reports DIFF on the relocations of
   `?RecordFrame@BikeRace@@...`, TerrainShadow.cpp on the relocations of its
   vtable `??_7TerrainShadow@@6B@`, and FollowRacerNearMisses.cpp has
   `?ApplyReplayDelta@UnknownBikeRaceGhost@@...` only in the old object.
@@ -1065,7 +1065,7 @@ cumulative map work/naming/map-wave14.json.
 Result: of the 408 units, 330 are IDENTICAL, 2 IDENTICAL-COMDAT-ORDER
 (Group4_DlgMain.cpp, surface_map_smoke.cpp), 71 NAME-ONLY and 4
 NAME-ONLY+COMDAT-ORDER (BikeRaceNearMisses.cpp, DlgProcsNearMisses.cpp,
-ProCircuitProcsNearMisses.cpp, KrustyUI.cpp). tests/fixtures/bvh_vector_compare.cpp
+ProCircuitProcsNearMisses.cpp, krustyui.cpp). tests/fixtures/bvh_vector_compare.cpp
 fails to compile in both trees on its own: it includes a header its test
 generates (bvh_vector_patches.h), so the suite covers it. The final tree was
 proved after it was split into one commit per family, and it equals the tree
@@ -1099,9 +1099,9 @@ Fixture pins: 52 digest lines were repinned: 51 in 23 files under
 tests/fixtures, plus the `Terrain::Load` partial row in
 tests/test_terrain_connections.py. Every changed digest belongs to a NAME-ONLY unit, and its section,
 relocation, size and matching-position counts did not change. The units
-are EcoSystem.cpp, KrustyUI.cpp, TrackOverlay.cpp, DlgProcs.cpp,
+are EcoSystem.cpp, krustyui.cpp, TrackOverlay.cpp, dlgprocs.cpp,
 ProCircuitProcs.cpp, QuarryStuntEvent.cpp, SceneManager.cpp, TrackGame.cpp,
-ZoneReport.cpp, DirectoryList.cpp, UiInfo.cpp, PCTextureMap.cpp, Terrain.cpp,
+ZoneReport.cpp, DirectoryList.cpp, uiinfo.cpp, PCTexMap.cpp, Terrain.cpp,
 and the samples DlgProcsNearMisses.cpp, ProCircuitProcsNearMisses.cpp,
 SceneManagerNearMisses.cpp, BikeRaceNearMisses.cpp, TrackOverlayNearMisses.cpp,
 QuarryStuntEventLoaderNearMiss.cpp, PCTextureMapNearMisses.cpp,
@@ -1120,13 +1120,13 @@ symbol contains `UnknownParameterStream`, so the rename skips it.
 | `UnknownOverlayRect`, `UnknownMakeOverlayRect` | `OverlayRect`, `MakeOverlayRect` | 3 | The RECT-shaped int quad that Overlay keeps at +0xe8/+0xf8 and TextQueueOverlay at +0x30/+0x40. ChatOverlay::Setup and `Overlay::RestoreRect` take it. No string names it. |
 | `UnknownTrackOverlayRect` | `TrackOverlayRect` | 3 | TrackOverlay.h's 16-byte rectangle with constructors 0x00518d50/0x00518d60. |
 | `UnknownChatInput`, `UnknownChatEntry` | `ChatInput`, `ChatHistoryEntry` | 3 | ChatOverlay+0x13c (field `chatInput`; 0x0051ea50..0x0051eb40) holds the typed line, and its 0x5c-byte history lines. |
-| `UnknownTextureFormatChoice` | `TextureContext` | 3 | The six-field block (manager, opaque/alpha groups and formats, halvings) at Game+0x1c..+0x30, whose field is `textureContext`. The texture loader 0x0050a590 reads it. `UnknownKrustyUIContext` (KrustyUI.cpp) is a same-layout view and stays. |
+| `UnknownTextureFormatChoice` | `TextureContext` | 3 | The six-field block (manager, opaque/alpha groups and formats, halvings) at Game+0x1c..+0x30, whose field is `textureContext`. The texture loader 0x0050a590 reads it. `UnknownKrustyUIContext` (krustyui.cpp) is a same-layout view and stays. |
 | `UnknownTrackGameObject3410` | `MSZoneInterface` | 2 | TrackGame+0x3410 (field `networkGameObject`). Its methods push the MSZoneInterface.cpp `__FILE__` literal (0x0056e1b4; xrefs 0x004aa36c..0x004aa64d in GetLobbyPreset, GetLobbyRank and SubmitScores). ZoneReport.cpp (0x0049c2f0..) drives it. |
 | `UnknownTrackGameObject3410Base` | `MSZoneInterfaceBase` | 3 | Its base, whose constructor body 0x004676a0 is shared by identical code folding. |
 | `UnknownBikeNumberPainter` | `BikeNumberPainter` | 2 | Constructor 0x00417500 loads the "BikeNumbers128.tga" literal. The painter draws the plate digits into the "PROCEDURAL" textures. |
 | `UnknownRect`, `UnknownOSVersionInfo` | `Win32Rect`, `OSVersionInfo` | 2 | The Win32 RECT layout PCGame passes to GetWindowRect (`windowRect`, +0x308), and the 0x94-byte OSVERSIONINFOA. |
 | `UnknownDisplayMode` | `DisplayMode` | 2 | The 36-byte record EnumDisplayModes fills and the "%d x %d %d bit" page lists. |
-| `UnknownVectorDifference`, `UnknownVectorSum`, `UnknownVectorLength` | `VectorDifference`, `VectorSum`, `VectorLength` | 2 | The static inline helpers of DlgProcs.cpp, ProCircuitProcs.cpp, SelectGamePicProcs.cpp and the bike-rider dialogs. The names state their decoded bodies. |
+| `UnknownVectorDifference`, `UnknownVectorSum`, `UnknownVectorLength` | `VectorDifference`, `VectorSum`, `VectorLength` | 2 | The static inline helpers of dlgprocs.cpp, ProCircuitProcs.cpp, SelectGamePicProcs.cpp and the bike-rider dialogs. The names state their decoded bodies. |
 | `UnknownRecordFileHeader` | `KrustyVCRHeader` | 2 | The 0xeb0-byte header (`push 0xeb0` at 0x0044ec50, 0x004507a0, 0x00454030, 0x00454640, 0x00454a50, 0x00455040) that GhostFilesDlg, ReplayFilesDlg and SPEventDlg read. It is KrustyVCR+0xdc's block: magic "MCMVCR" (0x0056da6c) and version at +0x00, description +0x10, length +0x30, race settings +0x34. KrustyVCR (0x0049bf10, 0x0049c010) hands it to VCRInterface::Start. `field_0x00[0x10]` stays one array (splitting it is a shape change). |
 | `UnknownDriveList`, `UnknownDriveEntry`, `UnknownDirectoryEntry` | `DriveList`, `DriveEntry`, `DirectoryEntry` | 2 | The dirlist.cpp unit (literal 0x00569204). TrackGame's `driveList` walks GetLogicalDriveStrings, GetDriveTypeA and GetVolumeInformationA to find the "MCM2" CD. |
 | `UnknownTokenizer` | `Tokenizer` | 3 | The strtok-style splitter 0x00515dc0/0x00515df0. Its header moved to src/reconstructed/Tokenizer.h. |
@@ -1136,7 +1136,7 @@ symbol contains `UnknownParameterStream`, so the rename skips it.
 | `UnknownBitmapFile`, `UnknownBitmapFileHeader`, `UnknownBitmapInfoHeader` | `BitmapFile`, `BitmapFileHeader`, `BitmapInfoHeader` | 2 | bmpfile.cpp (`__FILE__` 0x00568290) reads and writes 0x4bc-byte records. 0x004245f0 stores "BM", 0x28 and 0x436, which fit the BITMAPFILEHEADER/BITMAPINFOHEADER layout. |
 | `UnknownFontTextureNode` | `FontTextureNode` | 2 | The 8-byte list node FontTextureManager.cpp (`__FILE__` 0x0056b2fc) allocates at lines 25 and 29. The list itself (`UnknownStatic65b478`) stays. |
 | `UnknownLobbySlotTable`, `UnknownLobbySlot` | `LobbySlotTable`, `LobbySlot` | 3 | MultiPlayerDlg+0x7f68 (constructor 0x004f2f00) and its eight player/requested/granted slots, which the lobby settings message carries at +0x54. |
-| `UnknownGameUiTextRun` | `UITextRun` | 3 | The 0x18-byte colored run that `UIDialog::DrawTextRuns` (0x0046f420) draws. GameUi.cpp splits "~N" and "\|x" text into these runs. |
+| `UnknownGameUiTextRun` | `UITextRun` | 3 | The 0x18-byte colored run that `UIDialog::DrawTextRuns` (0x0046f420) draws. gameui.cpp splits "~N" and "\|x" text into these runs. |
 | `UnknownTrackGameModeSettings` | `RaceSettings` | 3 | The 0x1ec-byte block TrackGameMode keeps as `raceSettings` (+0x27f8) and two saved copies. |
 | `UnknownTrackGameRacerSlot`, `UnknownTrackGameRacerChoice` | `RacerSlot`, `RacerChoice` | 3 | TrackGameMode's `racers[8]` entry (0xf8 bytes, constructor 0x00521f30) and the player's bike and rider choice (`racerChoice`, +0x1974). |
 
@@ -1194,11 +1194,11 @@ shared slot names scoped by class).
 
 Result: 227 units, 214 IDENTICAL, 4 IDENTICAL-COMDAT-ORDER
 (samples/ui/DlgProcsNearMisses.cpp, src/bringup/Group4_DlgMain.cpp,
-src/bringup/Group6_BikeRaceCreate.cpp, src/reconstructed/KrustyUI.cpp) and 9
+src/bringup/Group6_BikeRaceCreate.cpp, src/reconstructed/krustyui.cpp) and 9
 NAME-ONLY (the units that define or reach `ReportDirectInputError` or the
 scene records: JoystickBufferedState.cpp, PCJoystickDeviceNearMisses.cpp,
 PCControl.cpp, PCJoystickDevice.cpp, PCKeyboardDevice.cpp, PCMouseDevice.cpp,
-PCTextureMap.cpp, tests/fixtures/joystick_buffered_compare.cpp and
+PCTexMap.cpp, tests/fixtures/joystick_buffered_compare.cpp and
 tests/fixtures/scene_motion_compare.cpp). There was no DIFF and no compile
 failure, and no .bss or .data offset moved.
 
@@ -1209,7 +1209,7 @@ Negative controls:
 - A live change (`char name[256]` to `[260]` in the new tree's
   PCControl.cpp) gives DIFF in the bytes of `?ReportDirectInputError@@YAXJPBDH@Z`.
 
-Fixture pins: one digest, the PCTextureMap.cpp entry of
+Fixture pins: one digest, the PCTexMap.cpp entry of
 tests/fixtures/texture_lzw_objects.json (aa90ac201d76 to 0239eba56a15). It is
 NAME-ONLY; its 157 sections and 462 relocations are unchanged.
 
@@ -1296,13 +1296,13 @@ from an archive of 5b987282 and once from the final tree, with the map
 work/naming/map-wave16.json (24 entries, every one scoped by class).
 
 Result: 104 units, 85 IDENTICAL, 2 IDENTICAL-COMDAT-ORDER
-(src/bringup/Group6_BikeRaceCreate.cpp, src/reconstructed/KrustyUI.cpp) and 17
+(src/bringup/Group6_BikeRaceCreate.cpp, src/reconstructed/krustyui.cpp) and 17
 NAME-ONLY (the units that define or call a renamed slot:
 FollowCameraConstructor.cpp, FollowCameraNearMisses.cpp, LayoutProbe.cpp,
 KrustyBikeNearMisses.cpp, D3DIMSoultreeShadowNearMisses.cpp,
 samples/physics/shadow/TerrainShadow.cpp, D3DIMSoultreeShadow.cpp,
 SoulTreePhysics.cpp, Bike.cpp, KrustyBike.cpp, Vehicle.cpp, BikeCamera.cpp,
-FollowCamera.cpp, KrustyBikeCamera.cpp, src/reconstructed/TerrainShadow.cpp,
+FollowCam.cpp, KrustyBikeCamera.cpp, src/reconstructed/TerrainShadow.cpp,
 VehicleCamera.cpp and VehicleMethods.cpp). There was no DIFF and no compile
 failure, and no .bss or .data offset moved.
 
@@ -1317,7 +1317,7 @@ Negative controls:
 
 Fixture pins: whole-object and aggregate digests of NAME-ONLY units only, each
 with unchanged section and relocation counts: Bike.cpp (two compile forms),
-KrustyBike.cpp (two), Vehicle.cpp (two), SoulTreePhysics.cpp, FollowCamera.cpp,
+KrustyBike.cpp (two), Vehicle.cpp (two), SoulTreePhysics.cpp, FollowCam.cpp,
 VehicleMethods.cpp, D3DIMSoultreeShadow.cpp, KrustyBikeNearMisses.cpp (two),
 FollowCameraNearMisses.cpp (three), FollowCameraConstructor.cpp and
 D3DIMSoultreeShadowNearMisses.cpp, in 14 fixture files and in
@@ -1414,14 +1414,14 @@ Result (cumulative, every unit whose closure reaches one of the 81 changed
 files, from bb33e20f to the final tree, map work/naming/map-final.json with 18
 entries): 318 units, 263 IDENTICAL, 5
 IDENTICAL-COMDAT-ORDER (DlgProcsNearMisses.cpp, Group4_DlgMain.cpp,
-Group6_BikeRaceCreate.cpp, DlgProcs.cpp, ProCircuitProcs.cpp), 15 NAME-ONLY
+Group6_BikeRaceCreate.cpp, dlgprocs.cpp, ProCircuitProcs.cpp), 15 NAME-ONLY
 (the units that define or call a renamed Character slot: LayoutProbe.cpp,
 CharacterMotionStart.cpp, samples Motnctrl.cpp, WreckerNearMisses.cpp,
 CollisionCharacter.cpp, D3DIMSoultreeMotnctrl.cpp, Motnctrl.cpp,
 SoulTreePhysics.cpp, Bike.cpp, KrustyBike.cpp, Vehicle.cpp,
 CharacterDefaults.cpp, Wrecker.cpp and the fixtures character_defaults.cpp and
 character_motion_start_compare.cpp) and 35 NAME-ONLY-LABELS (the units that
-include Track.h, and KrustyUI.cpp). There was no DIFF and no compile failure, and no .bss or
+include Track.h, and krustyui.cpp). There was no DIFF and no compile failure, and no .bss or
 .data offset moved.
 
 Negative controls:
@@ -1483,10 +1483,10 @@ agrees with the same SDK tables.
 
 | View | Into | Result |
 | --- | --- | --- |
-| `UnknownKrustyUIContext` (KrustyUI.cpp) | `TextureContext` | merged (6604ab6b). It is KrustyUI's copy of Game+0x1c..+0x33, with TextureContext's six fields at the same offsets. 1 unit, NAME-ONLY: only the label `$found$` in PickRandomRacers moved. |
+| `UnknownKrustyUIContext` (krustyui.cpp) | `TextureContext` | merged (6604ab6b). It is KrustyUI's copy of Game+0x1c..+0x33, with TextureContext's six fields at the same offsets. 1 unit, NAME-ONLY: only the label `$found$` in PickRandomRacers moved. |
 | `UnknownStream` (Track.h) | `FileStream` | merged (e77fe250). Track::FreeNodeArray (0x00515e70) receives the loader's FileStream, and the forward-declared view only forced 14 casts in LoadTrack. 181 units: 143 IDENTICAL, 3 IDENTICAL-COMDAT-ORDER, 35 NAME-ONLY-LABELS. |
-| `UnknownCursorAnimation` (GUIManager.h) | `UIAnim` | blocked: samples/race/BikeRaceNearMisses.cpp gives DIFF in the bytes of `?CreateRacers@BikeRace@@...`. That sample includes GUIManagerCore.h before BikeRace.cpp, and BikeRace's register allocation is sensitive to the declarations before it (Wave 8). The other 85 units were IDENTICAL or name-only. The diff is work/naming/w17_m3_blocked.diff. |
-| `UnknownTexturePalette` (TextureMap.h) | `ColorMapper` | blocked: 148 units, 3 DIFF and 3 COMPILE-FAIL. Terrain.cpp's `Render3D` swaps the order of its `g_terrainRender3DTicks` and `g_terrainPrepareGeometryTicks` references, ManagedTextureGroup.cpp's `DrawSelection` grows 4 bytes before its `__ftol` calls, and BikeRaceNearMisses' CreateRacers changes as above. PCTextureMap.cpp, PCTextureMapNearMisses.cpp and TextureClone.cpp read `colorMapper->indexFrom555`/`entries` and would need Quantize.h. The new BikeRaceNearMisses object is identical to the one from the CursorAnimation attempt, so CreateRacers reacts to one struct fewer, not to which struct. The diff is work/naming/w17_m4_blocked.diff. |
+| `UnknownCursorAnimation` (GUIManager.h) | `UIAnim` | blocked: samples/race/BikeRaceNearMisses.cpp gives DIFF in the bytes of `?CreateRacers@BikeRace@@...`. That sample includes GUIManagerCore.h before bikerace.cpp, and BikeRace's register allocation is sensitive to the declarations before it (Wave 8). The other 85 units were IDENTICAL or name-only. The diff is work/naming/w17_m3_blocked.diff. |
+| `UnknownTexturePalette` (TextureMap.h) | `ColorMapper` | blocked: 148 units, 3 DIFF and 3 COMPILE-FAIL. Terrain.cpp's `Render3D` swaps the order of its `g_terrainRender3DTicks` and `g_terrainPrepareGeometryTicks` references, TextureCache.cpp's `DrawSelection` grows 4 bytes before its `__ftol` calls, and BikeRaceNearMisses' CreateRacers changes as above. PCTexMap.cpp, PCTextureMapNearMisses.cpp and TextureClone.cpp read `colorMapper->indexFrom555`/`entries` and would need Quantize.h. The new BikeRaceNearMisses object is identical to the one from the CursorAnimation attempt, so CreateRacers reacts to one struct fewer, not to which struct. The diff is work/naming/w17_m4_blocked.diff. |
 | `UnknownTimer` (TextureMapManager.h) | `PeakHold` | merged 2026-11-28 with the OptionProcs.h and soultree-surface folds ("Three deferred views retired"). Earlier: [TEXTURE_HISTORY_TIMER](TEXTURE_HISTORY_TIMER.md) records that both the alias and the moved view changed strict Scene::ReadLight from 2102 to 2065 matching positions. Retried 2026-11-25 (histories typed `PeakHold`, TextureHistoryTimer.cpp dropped as a duplicate of PeakHold.cpp's constructor): ReadLight stays strict, but Terrain.cpp (Terrain.h already includes PeakHold.h) loses the view's declarations and strict `Terrain::Render3D` (0x00506220) leaves its declaration-count window. With k typedefs prepended it is strict at k = 2..5 and 8, not at k = 0, 1, 6 or 7. BikeRace::CreateRacers also flips. Probe: work/tmp-audit/render3d.sh. Alone it still moves CreateRacers (13394); with the other two folds every window holds. |
 | `UnknownGuiControl` (GUIManager.h) | `UIControl` | blocked: the view's +0x210/+0x214 (acceptedCharacters, caretRect) are UIEditBox fields, and `LeaveHover`/`KillFocus` take `int` in UIControl and its six overrides but the view in GUIUser. |
 | `UnknownEcoTrackGame` (EcoSystem.h) | `TrackGame` | blocked: TrackGame's display is a PCVideoCard. The view's +0x28 colorKeyFormat is element 5 of `VideoCard::field_0x14[16]` and +0x1c0 capabilityBits is inside `PCVideoCard::field_0x1c0[]`, so the PCVideoCard fields must be split first. The EcoSystem units would also need TrackGame.h. |
@@ -1523,7 +1523,7 @@ the k at which a candidate tree's object equals the base object under the
 proof map, which is the candidate's counter shift.
 
 Measured on samples/race/BikeRaceNearMisses.cpp, which includes
-GUIManagerCore.h and the canonical headers before BikeRace.cpp:
+GUIManagerCore.h and the canonical headers before bikerace.cpp:
 
 - The order at body offset 0x21a is the only difference. That is
   `xor edi,edi; mov ebx,1` (retail, 13,396 of 13,428 strict bytes) against
@@ -1577,9 +1577,9 @@ k = 0 object, `=`):
 | BikeRaceNearMisses.cpp (CreateRacers) | `======DDD=DD======D==D=DDD====DDDD=D=D====DD=D===DD===DD=====D==` |
 | Group6_BikeRaceCreateRacers.cpp (CreateRacers) | `===DDDDDDD====DD===DDDD=DDD===D==DD==DDDD=DDDD=====DD====DDD==D=` |
 | Terrain.cpp (Render3D 0x00506220, exact) | `=DDDDD==DDDDDDD====D==DDDD==DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD=` |
-| ManagedTextureGroup.cpp (DrawSelection 0x0050ef70, exact) | `======DDD===========DDDD==========DDDDDDDDDDDDDDDDDDDDDDDDDDD===` |
+| TextureCache.cpp (DrawSelection 0x0050ef70, exact) | `======DDD===========DDDD==========DDDDDDDDDDDDDDDDDDDDDDDDDDD===` |
 | tests/fixtures/edit_box_draw_compare.cpp (Setup) | `===================================DDDDDDDDDDDDDD=D=D==D========` |
-| GameUi.cpp, GameUiNearMisses.cpp | all `=` |
+| gameui.cpp, GameUiNearMisses.cpp | all `=` |
 
 Terrain's Render3D is exact only at k in {63, 0, 6, 7, 15..18, 20, 21, 26,
 27}. That set replaces the windows that VC6_OPERAND_ORDER.md section 2.3
@@ -1605,7 +1605,7 @@ changed file, old tree 28aaba41 (work/w18/runproof.sh).
 | View | Into | Result |
 | --- | --- | --- |
 | `UnknownCursorAnimation` (GUIManager.h) | `UIAnim` | blocked. 86 units: 63 IDENTICAL, 6 IDENTICAL-COMDAT-ORDER, 4 NAME-ONLY, 12 NAME-ONLY-LABELS, 1 DIFF. The DIFF is BikeRaceNearMisses' CreateRacers (shift -15, k = 49). That DIFF is the retail order: match_one gives 13,396 strict bytes instead of 13,390. The merge improves the unadmitted sample, but it changes its pinned CreateRacers fingerprint (test_race_state_connections.py), so the strict rule keeps it out. Diff: work/naming/w17_m3_blocked.diff. |
-| `UnknownTexturePalette` (TextureMap.h) | `ColorMapper` | blocked. Alone, it fails 149 units: DIFF in the sample's CreateRacers, Terrain's Render3D relocations (shift -16, k = 48), ManagedTextureGroup's DrawSelection bytes and GameUi/GameUiNearMisses' `?Tick@UIDialog@@` relocations. Together with the CursorAnimation merge (work/w18/m3m4.diff) the sample and both GameUi units pass. 192 units: 138 IDENTICAL, 5 IDENTICAL-COMDAT-ORDER, 11 NAME-ONLY, 30 NAME-ONLY-LABELS. The combination still fails: Group6_BikeRaceCreateRacers.cpp's CreateRacers bytes (shift -30), Terrain's Render3D (still -16) and DrawSelection (-16 or -30) give DIFF, and so does edit_box_draw_compare's Setup. PCTextureMap.cpp, PCTextureMapNearMisses.cpp and TextureClone.cpp fail to compile without Quantize.h. Terrain already includes Quantize.h, so its -16 is the same whether TextureMap.h forward-declares ColorMapper or includes Quantize.h, and a typedef alias gives -15. No form reaches Terrain's window. |
+| `UnknownTexturePalette` (TextureMap.h) | `ColorMapper` | blocked. Alone, it fails 149 units: DIFF in the sample's CreateRacers, Terrain's Render3D relocations (shift -16, k = 48), ManagedTextureGroup's DrawSelection bytes and GameUi/GameUiNearMisses' `?Tick@UIDialog@@` relocations. Together with the CursorAnimation merge (work/w18/m3m4.diff) the sample and both GameUi units pass. 192 units: 138 IDENTICAL, 5 IDENTICAL-COMDAT-ORDER, 11 NAME-ONLY, 30 NAME-ONLY-LABELS. The combination still fails: Group6_BikeRaceCreateRacers.cpp's CreateRacers bytes (shift -30), Terrain's Render3D (still -16) and DrawSelection (-16 or -30) give DIFF, and so does edit_box_draw_compare's Setup. PCTexMap.cpp, PCTextureMapNearMisses.cpp and TextureClone.cpp fail to compile without Quantize.h. Terrain already includes Quantize.h, so its -16 is the same whether TextureMap.h forward-declares ColorMapper or includes Quantize.h, and a typedef alias gives -15. No form reaches Terrain's window. |
 | `UnknownEcoTrackGame` (EcoSystem.h) | `TrackGame` | blocked at the prerequisite split. +0x1c0 is DDCAPS `dwCKeyCaps`: the DDCAPS block starts at +0x1b4, and the block's `dwVidMemTotal` lands on `driverVideoMemory` +0x1f0. Splitting `PCVideoCard::field_0x1c0[]` into `unsigned int driverColorKeyCaps; unsigned char field_0x1c4[...]` adds one member. 236 units: 190 IDENTICAL, 7 IDENTICAL-COMDAT-ORDER, 38 NAME-ONLY-LABELS, and DIFF in Terrain's Render3D relocations (shift +1). Diff: work/w18/b3split.diff. +0x28 cannot be split at all: it is element 5 of `VideoCard::field_0x14[16]`, which TextureMapManager.cpp indexes by texture kind. The view's `colorKeyFormat` name also conflicts with that per-kind role, so +0x28 needs its own evidence first. |
 | `UnknownEventRacer`, `UnknownBikeRaceRacer` | `KrustyBike` | not attempted (the brief's condition was not met). |
 
@@ -1664,7 +1664,7 @@ Result (every unit whose closure reaches one of the 96 changed files,
 from 664e1883 to the final tree, map work/naming/w19/map-wave19.json with 73
 entries): 307 units, 292 IDENTICAL, 6 IDENTICAL-COMDAT-ORDER
 (DlgProcsNearMisses.cpp, Group4_DlgMain.cpp, Group5_PCBailoutDlg.cpp,
-Group6_BikeRaceCreate.cpp, KrustyUI.cpp, OptionProcs.cpp) and 9 NAME-ONLY
+Group6_BikeRaceCreate.cpp, krustyui.cpp, OptionProcs.cpp) and 9 NAME-ONLY
 (MSZoneInterface.cpp, PCControl.cpp, PCJoystickDevice.cpp,
 Parameterblocks.cpp, TrackGame.cpp, TrackOverlay.cpp and the fixtures
 media_control_open_compare.cpp, primary_sound_format_compare.cpp and
@@ -1720,8 +1720,8 @@ precedent):
 | Old name | New name | Unit |
 | --- | --- | --- |
 | `UnknownMin`, `UnknownMax` | `MinFloat`, `MaxFloat` | GearRatios.cpp |
-| `UnknownFunctionMax` | `MaxFloat` | BikeRace.cpp |
-| `UnknownMinInt`, `UnknownMaxInt` | `MinInt`, `MaxInt` | GameUi.cpp |
+| `UnknownFunctionMax` | `MaxFloat` | bikerace.cpp |
+| `UnknownMinInt`, `UnknownMaxInt` | `MinInt`, `MaxInt` | gameui.cpp |
 | `UnknownSquareMagnitude` | `EcoSquareMagnitude` | EcoSystem.cpp (Math3D.h already has a `SquareMagnitude` with another summation order) |
 | `UnknownSetIdentity`, `UnknownEcoNormalizeXZ`, `UnknownEcoScaleXZ`, `UnknownEcoMin1`, `UnknownEcoZ`, `UnknownEcoOffset`, `UnknownEcoRandom`, `UnknownEcoTgaIsSet`, `UnknownEcoLean`, `UnknownEcoLitColor`, `UnknownEcoLightOn` | `EcoSetIdentity`, `EcoNormalizeXZ`, `EcoScaleXZ`, `EcoMinOne`, `EcoComponentZ`, `EcoSum`, `EcoRandomUnit`, `EcoTgaIsSet`, `EcoLean`, `EcoLitColor`, `EcoLightIntensity` | EcoSystemNearMisses.cpp, Group4_EcoSystem.cpp |
 | `UnknownScaled`, `UnknownRandomSkill` | `ScaledVector`, `RandomSkill` | BikeRaceNearMisses.cpp, Group6_BikeRaceCreate*.cpp |
@@ -1738,7 +1738,7 @@ precedent):
 
 Left as placeholders:
 
-- `UnknownBltRect` and `UnknownBltEffects` (ManagedTextureGroup.cpp): copies
+- `UnknownBltRect` and `UnknownBltEffects` (TextureCache.cpp): copies
   of `Win32Rect` and `DDBltFx`. Using those names would be a merge, not a
   rename.
 - `UnknownPlayerLeftMessage` (InGameProcs.cpp): application message 0x89,
@@ -1792,20 +1792,20 @@ file.
 - Batch A runs from 0eb90ea3 to 98ffa4f3 with map-A (16 entries). It has
   250 units: 242 IDENTICAL, 3 IDENTICAL-COMDAT-ORDER and 5 NAME-ONLY.
   - The COMDAT-ORDER units are DlgProcsNearMisses.cpp, Group4_DlgMain.cpp
-    and KrustyUI.cpp, as in Wave 19.
+    and krustyui.cpp, as in Wave 19.
   - The NAME-ONLY units are AuralScape.cpp, EventManager.cpp,
-    ManagedTextureGroup.cpp, ManagedTextureGroupNearMisses.cpp and
+    TextureCache.cpp, ManagedTextureGroupNearMisses.cpp and
     Group2_ManagedTextureGroup.cpp. These are the units whose decorated names
     carry a renamed comparator or record.
 - Batch B runs from 98ffa4f3 to 04cbe105 with map-B (1 entry). It
   has 139 units: 125 IDENTICAL, 9 IDENTICAL-COMDAT-ORDER and 5 NAME-ONLY.
   - The COMDAT-ORDER units are BikeRaceNearMisses.cpp,
     DlgProcsNearMisses.cpp, SelectGamePicProcsNearMisses.cpp,
-    Group4_DlgMain.cpp, Group6_BikeRaceCreate.cpp, DlgProcs.cpp, KrustyUI.cpp,
+    Group4_DlgMain.cpp, Group6_BikeRaceCreate.cpp, dlgprocs.cpp, krustyui.cpp,
     OptionProcs.cpp and SelectGamePicProcs.cpp.
-  - The NAME-ONLY units are GUIManager.cpp, GameUi.cpp,
+  - The NAME-ONLY units are GUIManager.cpp, gameui.cpp,
     GUIManagerNearMisses.cpp, GameUiNearMisses.cpp and
-    Group2_UIDialogResource.cpp (since retired into GameUi.cpp). These are the units that define or call
+    Group2_UIDialogResource.cpp (since retired into gameui.cpp). These are the units that define or call
     `IsPaletteLocked`.
   - The first run gave one compile failure: Group3_KrustyBike.cpp still read
     `field_0x5c`. Those four uses were renamed, and the unit is IDENTICAL.
@@ -1829,7 +1829,7 @@ Negative controls:
 Fixture pins: only whole-object digests of NAME-ONLY units were repinned. In
 each case the pinned section and relocation counts still held.
 
-- ManagedTextureGroup.cpp in file_printf_objects.json and
+- TextureCache.cpp in file_printf_objects.json and
   texture_history_timer_objects.json, and ManagedTextureGroupNearMisses.cpp
   in texture_history_timer_objects.json.
 - GUIManager.cpp and GUIManagerNearMisses.cpp in
@@ -2124,7 +2124,7 @@ map needs no entry for them.
 
 - 351 IDENTICAL, 104 NAME-ONLY and 5 NAME-ONLY+COMDAT-ORDER.
   - The COMDAT-ORDER units are DlgProcsNearMisses.cpp, Group4_DlgMain.cpp,
-    KrustyUI.cpp and ProCircuitProcs.cpp, where VC6 emits the dialog RTTI
+    krustyui.cpp and ProCircuitProcs.cpp, where VC6 emits the dialog RTTI
     COMDATs in another order once TrackRecordDlg's view slot is renamed, and
     SoulTreePhysics.cpp, where the vtordisp thunks of SoultreePhysicsObject
     and SoultreePhysicsBaseObject change places. Every section, relocation
@@ -2271,8 +2271,8 @@ slot 5, and the display view's type and slots 1-4). Field and parameter names
 are not mangled into these objects, so the map needs no entry for them.
 
 - 357 IDENTICAL, 95 NAME-ONLY and 10 NAME-ONLY+COMDAT-ORDER.
-  - The COMDAT-ORDER units are DlgProcs.cpp, DlgProcsNearMisses.cpp,
-    Group4_DlgMain.cpp, KrustyUI.cpp, OptionProcs.cpp, ProCircuitProcs.cpp,
+  - The COMDAT-ORDER units are dlgprocs.cpp, DlgProcsNearMisses.cpp,
+    Group4_DlgMain.cpp, krustyui.cpp, OptionProcs.cpp, ProCircuitProcs.cpp,
     ProCircuitProcsNearMisses.cpp, SelectGamePicProcs.cpp,
     SelectGamePicProcsNearMisses.cpp and VisibilityQuadTree.cpp. VC6 emits
     their RTTI and vtable COMDATs in another order once the GameObject views'
@@ -2407,7 +2407,7 @@ Result: one proof over every unit whose closure reaches a changed source
 
 - 305 IDENTICAL and 8 IDENTICAL-COMDAT-ORDER (BikeRaceNearMisses.cpp,
   DlgProcsNearMisses.cpp, ProCircuitProcsNearMisses.cpp, Group4_DlgMain.cpp,
-  Group4_DlgPCBunny.cpp, Group6_BikeRaceCreate.cpp, KrustyUI.cpp and
+  Group4_DlgPCBunny.cpp, Group6_BikeRaceCreate.cpp, krustyui.cpp and
   SelectGamePicProcs.cpp). Every section, relocation and symbol is equal;
   only the COMDAT order differs, as in earlier waves.
 
@@ -2532,7 +2532,7 @@ There was no DIFF in the final tree, no compile failure, and no .bss or
   name's length changes the section. The rename was reverted. A 70-unit
   rerun over the files that spell the name gave 45 IDENTICAL, 23 NAME-ONLY,
   1 IDENTICAL-COMDAT-ORDER and 1 NAME-ONLY+COMDAT-ORDER.
-- Negative control: GameUiNearMisses.cpp and BikeRace.cpp proved with an
+- Negative control: GameUiNearMisses.cpp and bikerace.cpp proved with an
   empty map give DIFF in the relocations of `?EnterHover@UIControl@@UAEHXZ`
   and `?PickerHitCallback@@YAXPAVCollisionObject@@0@Z`. These are the
   renamed symbols they reference.
@@ -2591,10 +2591,10 @@ Left for later:
 | `UnknownBikeRaceRacerPart604` | `BikeRaceWreckerView` | 2 | 2 | A racer's +0x604 is the Wrecker (Bike SetupWrecker); +0x38 is Wrecker::collisionModel. |
 | `UnknownBikeRaceViews` | `BikeRaceRaceSoundView` | 2 | 5 | BikeRace+0x44 is the RaceSound (RaceView.h raceSound); +0x3c and +0x44 are RaceSound's engineGroup and effectsGroup. |
 | `UnknownBikeRaceCharacter` | `BikeRaceD3DIMSoultreeCharacterView` | 2 | 13 | Its slots 0-11 are D3DIMSoultreeCharacter's primary slots (LoadCharacter is slot 11) and 0x004a8b10 is the character's SetMotionByName. Merged into `D3DIMSoultreeCharacter`: BikeRace constructs the flag girl as one; `motionFinished` is `motionStopped`. |
-| `UnknownBikeRaceMesh` | `StartD3DIMSoultreeObjectView` | 2 | 13 | The model at +0x1a0 of the start character and of the BikeRace+0x64/+0x6c objects; the methods called on it are D3DIMSoultreeObject's (0x004444c0, 0x004fc630, 0x004fbd70) and +0x28c is the LOD table. Merged into `D3DIMSoultreeObject` (BikeRace.h) when BikeRace.cpp moved to direct canonical calls. |
-| `UnknownBikeRaceModel` | `RacerD3DIMSoultreeObjectView` | 2 | 34 | A racer's +0x3bc model and its rider's +0x1a0: 0x00444d00, 0x00444d40 and 0x00444c70 are D3DIMSoulTree/D3DIMSoultreeModifier code, and +0x274/+0x27c/+0x280/+0x28c are the LOD count, level, distances and table. Merged into `D3DIMSoultreeObject` (BikeRace.h) when BikeRace.cpp moved to direct canonical calls. |
-| `UnknownBikeRaceMeshGroup` | `BikeRaceSoultreeLodView` | 2 | 5 | An entry of the +0x28c LOD table (8 bytes): D3DIMSoulTree's SoultreeLod, item count and surfaces. Merged into `SoultreeLod` when BikeRace.cpp moved to direct canonical calls. |
-| `UnknownBikeRaceMeshItem` | `BikeRaceSoultreeSurfaceView` | 3 | 3 | One of a LOD's surfaces (0x38 bytes); ReplaceMeshId walks its ids. Merged into `SoultreeSurface` when BikeRace.cpp moved to direct canonical calls. |
+| `UnknownBikeRaceMesh` | `StartD3DIMSoultreeObjectView` | 2 | 13 | The model at +0x1a0 of the start character and of the BikeRace+0x64/+0x6c objects; the methods called on it are D3DIMSoultreeObject's (0x004444c0, 0x004fc630, 0x004fbd70) and +0x28c is the LOD table. Merged into `D3DIMSoultreeObject` (BikeRace.h) when bikerace.cpp moved to direct canonical calls. |
+| `UnknownBikeRaceModel` | `RacerD3DIMSoultreeObjectView` | 2 | 34 | A racer's +0x3bc model and its rider's +0x1a0: 0x00444d00, 0x00444d40 and 0x00444c70 are D3DIMSoulTree/D3DIMSoultreeModifier code, and +0x274/+0x27c/+0x280/+0x28c are the LOD count, level, distances and table. Merged into `D3DIMSoultreeObject` (BikeRace.h) when bikerace.cpp moved to direct canonical calls. |
+| `UnknownBikeRaceMeshGroup` | `BikeRaceSoultreeLodView` | 2 | 5 | An entry of the +0x28c LOD table (8 bytes): D3DIMSoulTree's SoultreeLod, item count and surfaces. Merged into `SoultreeLod` when bikerace.cpp moved to direct canonical calls. |
+| `UnknownBikeRaceMeshItem` | `BikeRaceSoultreeSurfaceView` | 3 | 3 | One of a LOD's surfaces (0x38 bytes); ReplaceMeshId walks its ids. Merged into `SoultreeSurface` when bikerace.cpp moved to direct canonical calls. |
 | `UnknownBikeRaceRider` | `BikeRaceRiderView` -> `CollisionCharacter` | 3 | 6 | A racer's +0x5c4 rider character, seen only for its +0x1a0 model. |
 | `UnknownBikeRaceNetPlayer` | `BikeRaceGridEntryView` | 2 | 7 | TrackGame+0x2ebc (race settings +0x14c) is the grid; +0x04 is GridEntry::points (TrackGame.h). |
 | `UnknownKrustyVcrRecord` | `KrustyVcrGridEntry` -> `GridEntry` | 2 | 3 | KrustyVCR+0x25c holds the race settings' grid (+0x14c) copied with the settings: player id and points per slot. |
@@ -2603,11 +2603,11 @@ Left for later:
 | `UnknownBikeRaceView6c` | `StartObjectCharacterView` | 3 | 9 | BikeRace+0x64/+0x6c ("StartGate.slb", "30SecMan.slt"): vbptr GameObject at +4, model at +0x1a0 and CollisionCharacter::collisionObject at +0x210; the class is not established. Merged into `CollisionCharacter`: BikeRace+0x64/+0x6c come from Scene::FindEntryByFileName (a `CollisionCharacter*`); `model` is `modelNode`. |
 | `UnknownBikeRaceColliderBase` | `StartObjectColliderBase` | 3 | 2 | The object at +0x210 of the 30SecMan: a base with its own vfptr in front of the GameObject part 0x00421050 releases. Merged into `CollisionObject` (QuadTreeObject at +0). |
 | `UnknownBikeRaceCollider` | `StartObjectCollider` | 3 | 2 | The same object with its GameObject base. Merged into `CollisionObject` (GameObject part at +0xc). |
-| `UnknownBikeRaceProjector` | `BikeRaceTerrainView` | 2 | 26 | BikeRace+0x4c: 0x00507c10 is Terrain::QueryGround and +0x40 is Terrain::gridCellSize. Merged into `Terrain` when BikeRace.cpp moved to direct canonical calls. |
+| `UnknownBikeRaceProjector` | `BikeRaceTerrainView` | 2 | 26 | BikeRace+0x4c: 0x00507c10 is Terrain::QueryGround and +0x40 is Terrain::gridCellSize. Merged into `Terrain` when bikerace.cpp moved to direct canonical calls. |
 | `UnknownBikeRaceObjectFlags` | `BikeRaceGameObjectFlags` | 2 | 10 | GameObject's +0x25 flags (GameObject.h keeps them protected). Merged into `GameObject` (`isEnabled` is public). |
 | `UnknownBikeRaceSceneCharacter` | `BikeRaceSceneCharacterView` | 3 | 13 | A Scene+0xb4 entry with bit 3 set, reaching its GameObject flags through a vbptr at +4. Merged into `CollisionCharacter` (SceneAnimation::character). |
 | `UnknownBikeRaceCameraView` | `BikeRaceKrustyBikeCameraView` | 2 | 8 | BikeRace+0x50 is the KrustyBikeCamera; the members are FollowCamera's +0x244/+0x274, VehicleCamera's +0x384..+0x394, BikeCamera's +0x3b0 and KrustyBikeCamera's +0x3b4. |
-| `UnknownBikeRaceShadow` | `BikeRaceProjectedShadowView` | 2 | 18 | BikeRace+0x5c: 0x004dab00 and 0x004dab90 are ProjectedShadow.cpp code (RTTI ProjectedShadow). Merged into `ProjectedShadow` when BikeRace.cpp moved to direct canonical calls. |
+| `UnknownBikeRaceShadow` | `BikeRaceProjectedShadowView` | 2 | 18 | BikeRace+0x5c: 0x004dab00 and 0x004dab90 are ProjectedShadow.cpp code (RTTI ProjectedShadow). Merged into `ProjectedShadow` when bikerace.cpp moved to direct canonical calls. |
 | `UnknownBikeRacePickModel` | `PickPhysicsObjectView` | 2 | 2 | A scene caster's +0x08 physics object: +0x128 is SoultreePhysicsBaseObject::collisionObject. |
 | `UnknownBikeRacePickCaster` | `PickSceneStaticModelView` | 2 | 3 | A Scene+0xb8 caster: SceneStaticModel's flags, physicsObject (+0x08) and collisionObject (+0x0c). |
 | `UnknownBikeRacePickCharacter` | `PickCollisionCharacterView` | 2 | 2 | +0x210 is CollisionCharacter::collisionObject. |
@@ -2773,7 +2773,7 @@ Method:
   and the member now declared at that offset in the canonical header
   (work/naming/w26/comment_edits.json, 192 proposed line edits, 118 left with
   a reason). work/naming/w26/editD.py replaces whole lines at their line
-  numbers. It skips Quadtree.cpp, CollisionObject.cpp, FollowCamera.cpp,
+  numbers. It skips Quadtree.cpp, CollisionObject.cpp, FollowCam.cpp,
   TrackOverlayNearMisses.cpp and BikeRaceNearMisses.cpp (21 edits), whose near
   misses are being matched at the same time, and applies 171 edits in 60 files.
 
@@ -2784,7 +2784,7 @@ Result: one proof over every unit whose closure reaches a changed file
 | Verdict | Units |
 | --- | --- |
 | IDENTICAL | 465 |
-| IDENTICAL-COMDAT-ORDER | 7 (DlgProcsNearMisses.cpp, SelectGamePicProcsNearMisses.cpp, Group4_DlgMain.cpp, DlgProcs.cpp, KrustyUI.cpp, OptionProcs.cpp, SelectGamePicProcs.cpp) |
+| IDENTICAL-COMDAT-ORDER | 7 (DlgProcsNearMisses.cpp, SelectGamePicProcsNearMisses.cpp, Group4_DlgMain.cpp, dlgprocs.cpp, krustyui.cpp, OptionProcs.cpp, SelectGamePicProcs.cpp) |
 | NAME-ONLY, DIFF, compile failure | 0 |
 
 tests/fixtures/bvh_vector_compare.cpp was compiled in both trees with the
@@ -2815,7 +2815,7 @@ passes.
 | `UnknownSoultreeQuadTreeObject` (D3DIMSoulTree.h) | `field_0x04`, `field_0x06`, `field_0x08` | `queryStamp`, `sortKey`, `objectTypeId` | 2 | The RTTI QuadTreeObject base (vtable `0x005511c4`), whose CollisionObject.h declaration names the same offsets and sizes. The type keeps its name (Wave 25: its type descriptor is emitted). Merged into `QuadTreeObject` (src/krusty2/broadphase/QuadTreeObject.h). |
 | `RaceGate` (BikeRaceNode.h) | `field_0x28` | `height` | 2 | The crossing test (GameUiHelpers.cpp) compares the crossing point's height above the gate centre with it, read as a float; AppendNode (`0x0041d0d0`) stores its int argument there. |
 | `RaceGateObject` (BikeRace.h) | `field_0x54` | `height` | 2 | BuildNodeList (`0x0041d170`) passes it to AppendNode as the value stored at RaceGate+0x28. |
-| `BikeRace::AppendNode` (BikeRace.cpp, BikeRaceCore.h) | `value` | `height` | 2 | The argument stored in RaceGate's `height`. |
+| `BikeRace::AppendNode` (bikerace.cpp, BikeRaceCore.h) | `value` | `height` | 2 | The argument stored in RaceGate's `height`. |
 | `LightManager` (LightEmitter.h) | `field_0x114` | `storeVertexColors` | 2 | LightVertices sets it when a colour array is passed and clears it otherwise, and the lighting loops keep the clamped per-vertex RGB in `vertexRed`/`vertexGreen`/`vertexBlue` only while it is set. |
 | `Tire`, `VehicleWheel`, `BikeWheel`, `ShockCarrier` | `field_0x2a4` (`w_0x2a4` in BikeWheel) | `leanCos` | 2 | 1.0 after construction and ResetWheelContacts; Bike::UpdateLeanFromNormal stores the bike's `leanCos` in both wheels, and InlineShock::Retract (`0x004fa310`, called at `0x00528f1c` with `wheelList[i]` as the carrier) divides the retraction by it. |
 | `CollisionBoxBounds` (CollisionShapeTests.h) | `field_0x00` | `volume` | 2 | The root is the 0x24-byte BVH node (center +0x04, halfExtents +0x10, children +0x1c/+0x20), BoundingBoxTreeBuild.h's BoxTreeNode, whose +0x00 is `volume`. The int type is kept. |
@@ -2846,7 +2846,7 @@ the 21 edits in the files skipped above.
 
 Left for later:
 
-- The 21 comment edits in Quadtree.cpp, CollisionObject.cpp, FollowCamera.cpp,
+- The 21 comment edits in Quadtree.cpp, CollisionObject.cpp, FollowCam.cpp,
   TrackOverlayNearMisses.cpp and BikeRaceNearMisses.cpp
   (work/naming/w26/comment_applied.json, `skipped_concurrent`), once their
   near-miss work has merged.
@@ -2932,7 +2932,7 @@ Result: one proof over every unit whose closure reaches a changed file
 | Verdict | Units |
 | --- | --- |
 | IDENTICAL | 377 |
-| IDENTICAL-COMDAT-ORDER | 11 (BikeRaceNearMisses.cpp, DlgProcsNearMisses.cpp, SelectGamePicProcsNearMisses.cpp, Group4_DlgMain.cpp, Group6_BikeRaceCreate.cpp, SoulTreePhysics.cpp, DlgProcs.cpp, KrustyUI.cpp, OptionProcs.cpp, ProCircuitProcs.cpp, SelectGamePicProcs.cpp) |
+| IDENTICAL-COMDAT-ORDER | 11 (BikeRaceNearMisses.cpp, DlgProcsNearMisses.cpp, SelectGamePicProcsNearMisses.cpp, Group4_DlgMain.cpp, Group6_BikeRaceCreate.cpp, SoulTreePhysics.cpp, dlgprocs.cpp, krustyui.cpp, OptionProcs.cpp, ProCircuitProcs.cpp, SelectGamePicProcs.cpp) |
 | NAME-ONLY, DIFF, compile failure | 0 |
 
 The held-back comment edits were proved on their own first (6 units,
@@ -2960,7 +2960,7 @@ tools/static_check.py passes.
 | --- | --- | --- | --- | --- |
 | KrustyVCRHeader (DlgProcs.h) | `field_0x69` | `networkPlayerCount` | 2 | Header +0x34 is a RaceSettings copy: its named offsets line up (raceMode +0x34=RS+0, laps +0x54=RS+0x20 lapCount, randomGates +0x60=RS+0x2c, trackIndex +0x68=RS+0x34 trackNumber (TrackGame+0x2da4), trackName +0x6a=RS+0x36), so +0x69 = RaceSettings+0x35 networkPlayerCount (TrackGame+0x2da5). SinglePlayerDlg::HandleEvent 0x0044cf20 copies 0x1ec bytes from KrustyUI+0x4e8 (= header+0x34) into mode.raceSettings (rep movsd at 0x0044d456). Declaration only. |
 | KrustyVCRHeader (DlgProcs.h) | `field_0x180` | `gridOrder` | 2 | 0x34 + 0x14c = 0x180 = RaceSettings::gridOrder of the header's RaceSettings copy; the existing comment TrackGame+0x2ebc = mode (0x578) + raceSettings (0x27f8) + 0x14c agrees. Declaration only. |
-| KrustyUI (KrustyUI.h) | `field_0x634` | `gridOrder` | 2 | KrustyUI+0x4b4 holds the KrustyVCRHeader (DlgProcs.cpp:865 copies a whole one there); +0x634 = header +0x180 = the RaceSettings copy (KrustyUI+0x4e8, copied whole at 0x0044d456) + 0x14c gridOrder. Declaration only. |
+| KrustyUI (KrustyUI.h) | `field_0x634` | `gridOrder` | 2 | KrustyUI+0x4b4 holds the KrustyVCRHeader (dlgprocs.cpp:865 copies a whole one there); +0x634 = header +0x180 = the RaceSettings copy (KrustyUI+0x4e8, copied whole at 0x0044d456) + 0x14c gridOrder. Declaration only. |
 | UnknownKrustyUISlot (KrustyUI.h) | `field_0x00` | `playerId` | 2 | The element of both gridOrder arrays above: the same 8-byte layout and role as GridEntry (TrackGame.h: int playerId; char points), RaceSettings::gridOrder's element. Ctor init list + declaration. |
 | UnknownKrustyUISlot (KrustyUI.h) | `field_0x04` | `points` | 2 | As playerId: GridEntry +0x04 points. Ctor init list + declaration. |
 | VisibilityGlobalEntry (the former src/bringup/Group1_Globals.cpp) | `field_0x00` | `reserved` | 2 | The entries alias g_visibilityBoxVertices +0xc (0x0068a774 vs 0x0068a768; 0x20-byte vertices); DrawBox draws the vertices with FVF 0x1e2 = D3DFVF_LVERTEX, whose +0x0c is dwReserved. Same names as group B's VisibilityQuadTree.cpp copy (already in the ROOT working tree). |
@@ -2973,10 +2973,10 @@ tools/static_check.py passes.
 | VCRFileEntry (VCRfile.h) | `field_0x00` | `isOpen` | 3 | Readers decide the role: Load/Open claim an entry only when !field && !size; Close 0x00525000 acts only when it is set, then clears it and the position (0x0052502d). Nothing in retail sets it nonzero, so the name rests on the readers' intent. |
 | NetFileChunk (Net.h) | `field_0x00` | `header` | 2 | NetFile::SendNextChunk 0x004ab1b0 sends the struct through Send(0xcf) -> SendRaw 0x004ad280, which writes the type byte at data+0 (the sequence at +2 when guaranteed); HandleReceivedMessage dispatches on that byte (0xcf) before casting the buffer. Same name as the other message structs' +0x00 (BikeRace.h, DlgProcs.h, SelectGamePicProcs.h, TrackOverlay.h). |
 | NetFileHeader (Net.h) | `field_0x00` | `messageHeader` | 2 | The 0xcd message HandleReceivedMessage casts from the received buffer after dispatching on its byte 0: the message header. Named messageHeader, not header, because the struct is NetFileHeader and its users name their pointer `header` (NetThread.cpp:206, BeginReceive's parameter). |
-| TrackGameMode::FindFileDirectory 0x00523a60 (TrackGame.h / UiInfo.cpp) | `value (param 1)` | `subdirectory` | 2 | Formatted as the directory before the file name ("%s\\%s.%s") when nonempty; callers pass seriesDirectories[...] / currentSeriesDirectory. `directory` is already a local of the function, hence subdirectory. |
-| GUIManager::SwapModalDialog 0x00485ee0 (GUIManagerCore.h / GUIManager.cpp) | `value (param)` | `dialog` | 2 | Stored into modalDialog (+0x2c, the newest modal UIDialog); UIDialog passes (int)this (GameUi.cpp:4107). |
-| UIDialog::SetShown 0x0046ea60 (UIDialog.h / GameUi.cpp) | `value (param)` | `shown` | 2 | Stored into isShown; selects Enable/Disable. UIDialog derives from GameObject, not UIControl, so UIControl::shown is not in scope. |
-| UIDialog::SetPopupAlignment 0x0046ffc0 (UIDialog.h / GameUi.cpp) | `value (param)` | `alignment` | 2 | Stored into popupAlignment. |
+| TrackGameMode::FindFileDirectory 0x00523a60 (TrackGame.h / uiinfo.cpp) | `value (param 1)` | `subdirectory` | 2 | Formatted as the directory before the file name ("%s\\%s.%s") when nonempty; callers pass seriesDirectories[...] / currentSeriesDirectory. `directory` is already a local of the function, hence subdirectory. |
+| GUIManager::SwapModalDialog 0x00485ee0 (GUIManagerCore.h / GUIManager.cpp) | `value (param)` | `dialog` | 2 | Stored into modalDialog (+0x2c, the newest modal UIDialog); UIDialog passes (int)this (gameui.cpp:4107). |
+| UIDialog::SetShown 0x0046ea60 (UIDialog.h / gameui.cpp) | `value (param)` | `shown` | 2 | Stored into isShown; selects Enable/Disable. UIDialog derives from GameObject, not UIControl, so UIControl::shown is not in scope. |
+| UIDialog::SetPopupAlignment 0x0046ffc0 (UIDialog.h / gameui.cpp) | `value (param)` | `alignment` | 2 | Stored into popupAlignment. |
 | StatsOverlay::SetStatsSource 0x00519880 (TrackOverlay.h / TrackOverlay.cpp) | `value (param)` | `source` | 2 | Stored into statsSource. |
 
 #### Vehicle, bike and particles (group B1)
@@ -3044,17 +3044,17 @@ tools/static_check.py passes.
 | Owner | Old | New | Tier | Evidence |
 | --- | --- | --- | --- | --- |
 | GameCursor (GameCursor.h) | `field_0x4c` | `redrawFrames` | 2 | RenderPost3D 0x0043ed40 passes &field_0x4c as BackgroundImage::DrawImageRect 0x00404700's `int* frames` (decremented, reset to Target()->frameModulus); UIControl passes its own redrawFrames (+0x1bc, GameUi.h) in the same argument position next to backgroundRegion. Otherwise only the ctor 0. |
-| TextureMap (TextureMap.h) | `field_0x38` | `colorKeyHighValue` | 2 | SDK struct position: SetColorKey 0x004c7e30 and ColorKeyLevel store each key to +0x34 and +0x38 together, and &colorKeyValue (+0x34) is passed as the LPDDCOLORKEY of IDirectDrawSurface::SetColorKey(DDCKEY_SRCBLT) (PCTextureMap.cpp 538/717/718, ManagedTexture.cpp:121), so +0x38 is DDCOLORKEY.dwColorSpaceHighValue. colorKeyValue's comment updated. |
+| TextureMap (TextureMap.h) | `field_0x38` | `colorKeyHighValue` | 2 | SDK struct position: SetColorKey 0x004c7e30 and ColorKeyLevel store each key to +0x34 and +0x38 together, and &colorKeyValue (+0x34) is passed as the LPDDCOLORKEY of IDirectDrawSurface::SetColorKey(DDCKEY_SRCBLT) (PCTexMap.cpp 538/717/718, ManagedTexture.cpp:121), so +0x38 is DDCOLORKEY.dwColorSpaceHighValue. colorKeyValue's comment updated. |
 | UnknownPickCamera (ObjectPicker.h) | `field_0x19c` | `displayAspect` | 2 | Camera view at RenderTarget+0x08; agrees with Camera.h at eyePosition +0x170, focalLength +0x198, viewport +0x1a0.., +0x1c4; Camera.h names +0x19c displayAspect (written 0x0042e550). No use in the view; type int kept. |
 | UnknownSoultreeCameraView (D3DIMSoulTree.h) | `field_0x19c` | `displayAspect` | 2 | Camera view (0x004439c0); agrees with Camera.h at position +0x170, viewDirection +0x17c, focalLength (imagePlaneDistance) +0x198, viewport +0x1a0; Camera.h names +0x19c displayAspect. No use; type int kept. |
 | SoultreeTextureOptions (SoultreeMaterial.h) | `field_0x10` | `alphaFormat` | 2 | SoultreeMaterial.cpp:230 passes &textureOptions as TerrainLoadTexture's TextureContext*; TextureContext (TextureMap.h) names +0x10 alphaFormat (PCTextureMap slots 4/5) and agrees at +0x00 manager, +0x04/+0x08 opaque/alpha groups, +0x0c format. |
-| SoultreeTextureOptions (SoultreeMaterial.h) | `field_0x14` | `halvings` | 2 | Same TextureContext view: +0x14 is TextureContext::halvings (PCTextureMap.cpp 72/85/217 halve wide textures that many times). |
+| SoultreeTextureOptions (SoultreeMaterial.h) | `field_0x14` | `halvings` | 2 | Same TextureContext view: +0x14 is TextureContext::halvings (PCTexMap.cpp 72/85/217 halve wide textures that many times). |
 | GroundFogableObject (GroundFogableObject.h) | `field_0x00` | `groundFog` | 2 | Griddraw calls 0x00484f10 with ecx = Terrain+0x2c (lea ecx,[eax+0x2c] at 0x00480dc1/0x00480ec9), the GroundFogableObject base; 0x00484f10 (GroundFogCacheOwner::FogVertices, GUIManager.cpp, member already named groundFog) caches FindByClassName(1, "GroundFog" 0x0056c338) or 1 in [this+0] and reads planeHeight through it. Class comment updated. |
 | GridVertexLighter (Griddraw.h) | `field_0x00` | `groundFog` | 2 | GridVertexLighter is GridTerrain+0x2c, the same GroundFogableObject base, and declares FogVertices 0x00484f10; +0x00 is the cached GroundFog object as above. +0x04/+0x08 left. |
 | GridRenderDevice (Griddraw.h) | `field_0x04` | `targetDisplay` | 2 | RenderTarget view (slots 7/8/15; +0x08 camera = currentCamera); RenderTarget.h declares PCVideoCard* targetDisplay at +0x04. No use; type void* kept. |
 | Grid1RenderHost (Grid1.h) | `field_0x04` | `targetDisplay` | 2 | View of the RenderTarget at Terrain+0x18 (+0x08 camera); RenderTarget.h +0x04 is targetDisplay. No use; type int kept. field_0x00 (vptr word) left. |
 | PCRenderTarget (was the TerrainShadow.cpp view TerrainShadowRenderTarget) | `field_0x1c8` | `triTextureBlendCaps` | 2 | SDK struct position: PCRenderTarget's D3DDEVICEDESC7 at +0x164 puts dpcTriCaps at +0x1a0 and dwTextureBlendCaps at +0x1c8; PCRenderTarget.h already names triRasterCaps 0x1a8, triTextureCaps 0x1c0, triTextureFilterCaps 0x1c4. Slot 14 0x0050a1a0 tests bit 4 (D3DPTBLENDCAPS_DECALALPHA) at 0x0050a214 before picking the stage-0 blend. |
-| Cube::SetVectors 0x0043d400 (Cube.h/Cube.cpp) | `a` | `newCenter` | 2 | Parameter copied to the named member center when nonzero; SkyCube.cpp:43 calls SetVectors(&center, 0, 0). |
+| Cube::SetVectors 0x0043d400 (Cube.h/cube.cpp) | `a` | `newCenter` | 2 | Parameter copied to the named member center when nonzero; SkyCube.cpp:43 calls SetVectors(&center, 0, 0). |
 | DrawableGridNode::SelectTexture slot (Griddraw.h, Grid1.h) | `a` | `distance` | 2 | The override DrawableGridNodeSharedTextures::SelectTexture 0x0047caa0 (src/reconstructed/Grid1.cpp:78) already names it distance and divides (16 << shift) * cameraFocalLength by it to get the on-screen detail; the caller passes ComputeViewerDetail 0x004815e0's viewer-to-bounds distance (local named detail at Griddraw.cpp:1161). |
 
 #### Exact-size padding members of the Wave 25 views
@@ -3096,7 +3096,7 @@ Wave 26's 21 held-back comment lines now use member names: Quadtree.cpp (9:
 `queryListHead`, `queryStamp`, `sortedStack`/`sortKey`,
 `resultArray`/`resultCapacity`/`resultCount`), CollisionObject.cpp (8:
 `shapeType`, `contactRecord`, `triangleTree`/`pointTree`, `centerScale`,
-`radiusScale`, `endpointScale`), FollowCamera.cpp (`settleChecked`),
+`radiusScale`, `endpointScale`), FollowCam.cpp (`settleChecked`),
 BikeRaceNearMisses.cpp (`racers[i]`) and TrackOverlayNearMisses.cpp
 (`gridSlotStep`, `node`).
 
@@ -3270,7 +3270,7 @@ are in work/naming/w28/report-final.txt:
 | Verdict | Units |
 | --- | --- |
 | IDENTICAL | 286 |
-| IDENTICAL-COMDAT-ORDER | 8 (Group4_DlgMain.cpp, Group5_PCBailoutDlg.cpp, Group6_BikeRaceCreate.cpp, DlgProcs.cpp, KrustyUI.cpp, OptionProcs.cpp, ProCircuitProcs.cpp, SelectGamePicProcs.cpp) |
+| IDENTICAL-COMDAT-ORDER | 8 (Group4_DlgMain.cpp, Group5_PCBailoutDlg.cpp, Group6_BikeRaceCreate.cpp, dlgprocs.cpp, krustyui.cpp, OptionProcs.cpp, ProCircuitProcs.cpp, SelectGamePicProcs.cpp) |
 | NAME-ONLY | 65 |
 | NAME-ONLY+COMDAT-ORDER | 2 (DlgProcsNearMisses.cpp, SelectGamePicProcsNearMisses.cpp) |
 | DIFF, compile failure | 0 |
@@ -3323,8 +3323,8 @@ tools/static_check.py passes.
 | `UnknownBackgroundRegion` | `BackgroundRegion` | 2 | BackgroundImage.h: one tracked dirty region (0x40 bytes, a DebugMalloc array at BackgroundImage+0x50) |
 | `UnknownBikeAIPath` | `BikeAIRacingLine` | 2 | KrustyBike+0x838 aiPath "racing line rebuilt by 0x00414370 each frame" (KrustyBikeCore.h:201) |
 | `UnknownBlitSource` | `BlitPCTextureMapView` | 2 | PCRenderTarget::Blit 0x004c53f0 reads +0x70 = PCTextureMap::systemSurface (PCTextureMap.h +0x70); GameUi passes textures as sources |
-| `UnknownBltEffects` | `BltFillEffects` | 2 | ManagedTextureGroup.cpp: DDBLTFX layout (dwSize +0, dwFillColor +0x50, 0x64 bytes) for the DDBLT_COLORFILL (0x400) Blt |
-| `UnknownBltRect` | `BltDestinationRect` | 2 | ManagedTextureGroup.cpp: RECT layout passed as the destination of DirectDrawSurface::Blt |
+| `UnknownBltEffects` | `BltFillEffects` | 2 | TextureCache.cpp: DDBLTFX layout (dwSize +0, dwFillColor +0x50, 0x64 bytes) for the DDBLT_COLORFILL (0x400) Blt |
+| `UnknownBltRect` | `BltDestinationRect` | 2 | TextureCache.cpp: RECT layout passed as the destination of DirectDrawSurface::Blt |
 | `UnknownCreateOverlayIconService` | `CreateOverlayIconService` | 2 | OverlayIconService.h inline: new OverlayIconService(10) at OverlayIconService.h line 90, inlined by Overlay 0x004b5f50 |
 | `UnknownCubeCameraView` | `CubeCameraView` | 2 | CubeDraw.h: +0xac view matrix and +0x170 eye position = Camera.h viewMatrix/eyePosition |
 | `UnknownCubeClipper` | `CubeVisibilityClipperView` | 2 | CubeDraw.h methods TransformPoints 0x0052f0a0, CanFaceCamera 0x0052f140, IsQuadOnScreen 0x0052f4d0 are VisibilityClipper TransformVectors/TestDot/CullQuad (tests/fixtures/visibility_connections_objects.json joins) |
@@ -3359,7 +3359,7 @@ tools/static_check.py passes.
 | `UnknownKrustyUIEntry` | `KrustyUITrackEntry` | 2 | 0x54-byte KrustyUI+0x60 list appended by AddEntry 0x0049ba70 (directory index, scene, series, file time/size, .env name) |
 | `UnknownKrustyUIGui` | `KrustyUIGuiManager` | 2 | typedef GUIManager (KrustyUI.h:14; +0x2c built by GUIManager ctor 0x00485190); typedefs are not mangled |
 | `UnknownKrustyUIGuiLayer` | `KrustyUIGuiUser` | 2 | typedef GUIUser (KrustyUI.h:15) |
-| `UnknownKrustyUIModelObject` | `SelectGameD3DIMSoultreeCharacterView` | 2 | KrustyUI.cpp:388 casts new D3DIMSoultreeCharacter(0) to it; slots carry Character names. Merged into `D3DIMSoultreeCharacter` (KrustyUIModelRecord::uiModel; `plateTexture` is `modelNode`). |
+| `UnknownKrustyUIModelObject` | `SelectGameD3DIMSoultreeCharacterView` | 2 | krustyui.cpp:388 casts new D3DIMSoultreeCharacter(0) to it; slots carry Character names. Merged into `D3DIMSoultreeCharacter` (KrustyUIModelRecord::uiModel; `plateTexture` is `modelNode`). |
 | `UnknownKrustyUISlot` | `KrustyUIGridEntryView` -> `GridEntry` | 2 | KrustyUI+0x634 and DlgProcs.h header +0x180 are RaceSettings::gridOrder; layout = TrackGame.h GridEntry (playerId, points) |
 | `UnknownKrustyUISoultree` | `KrustyUISoultreeObjectView` | 2 | SetPosition 0x004fc660 / SetAxes 0x004fbd10 are SoultreeObject methods. Merged into `SoultreeObject` (D3DIMSoultreeCharacter::modelNode). |
 | `UnknownKrustyUIToolTipView` | `KrustyUIToolTipView` | 2 | +0x5c enabled is GUIManager.h ToolTip::enabled; GUIManagerCore.h +0xc0 userToolTip is a ToolTip* |
@@ -3390,7 +3390,7 @@ tools/static_check.py passes.
 | `UnknownRecorderThread` | `RecorderWorkerThread` | 2 | 0x004e6f80 is the _beginthreadex start routine of VCRInterface 0x004e7a90 (docs/RECORDER.md worker thread) |
 | `UnknownRegionStep` | `CacheRegionWalkStep` | 2 | CacheTexture.cpp: {region, index} step of CacheTexture::ReserveRegions 0x0050f9b0's depth-first walk |
 | `UnknownRenderStateEntry` | `CachedRenderState` | 2 | PCRenderTarget.h: {state, value} of the 300-entry SetRenderState cache at +0x264 (PCRenderTarget.cpp:262 compares value) |
-| `UnknownRenderStatePair` | `TextureRenderState` | 2 | TextureMap.h: {state, value} pairs at +0x48 applied through RenderTarget::SetRenderState (ManagedTexture.cpp:120, PCTextureMap.cpp:290) |
+| `UnknownRenderStatePair` | `TextureRenderState` | 2 | TextureMap.h: {state, value} pairs at +0x48 applied through RenderTarget::SetRenderState (ManagedTexture.cpp:120, PCTexMap.cpp:290) |
 | `UnknownReplayTapeHeader` | `ReplayTapeHeader` -> `KrustyVCRHeader` | 2 | "VCRtape.dat" header, 0xeb0 bytes, RaceSettings at +0x34 |
 | `UnknownScoreBoard` | `EventKbScoreBoardView` | 2 | EventBikeRaceView+0xbc; ShowValue 0x0048d1e0 is BonusObjectManager::ShowValue (Krusty3DObjects.h) |
 | `UnknownScreenX` | `ScreenXFraction` | 2 | returns the cue's screenX fraction (LoadVisualCue's screenXFraction) |
@@ -3413,7 +3413,7 @@ tools/static_check.py passes.
 | `UnknownTrackGameObject56cItem` | `TrackGameUIDialogView` | 2 | returned by 0x00485df0 GUIManager::FindInputDialog (UIDialog*); slot bound 0x0046ff30 UIDialog::EndDialog |
 | `UnknownTrackGameSessionList` | `SessionList` | 2 | TrackGameMode+0xa98 sessions: SessionInfoType entries[5] (NetProcs.cpp enumerates sessions into it) |
 | `UnknownTrackGameViewEntry` | `TrackGameRaceGateView` -> `RaceGateObject` | 2 | RaceGateEvent+0x420 gates (BikeRace.h RaceGateObject); SelectLapGates 0x00404df0 toggles each gate +0x58 object +0x44 flag |
-| `UnknownTrackGameViewOwnerDc` | `TrackGameTagBallView` -> `TagBall` | 2 | TrackGameViewOwner+0xdc ball ("FREE BALL!" in StatsOverlay 0x0051aa40); BikeRace.cpp reads the same object as BikeRace.h TagBall |
+| `UnknownTrackGameViewOwnerDc` | `TrackGameTagBallView` -> `TagBall` | 2 | TrackGameViewOwner+0xdc ball ("FREE BALL!" in StatsOverlay 0x0051aa40); bikerace.cpp reads the same object as BikeRace.h TagBall |
 | `UnknownTrackGameViewPart` | `TrackGameSceneView` | 2 | BaseQuarryEvent+0x2c eventScene as TrackGame.h reads it (Scene members by offset) |
 | `UnknownTrackRecordListBox` | `TrackRecordUIListBoxView` -> `UIListBox` | 2 | only slot 66 is called, UIListBox::ReportClick 0x00477d30 (TrackRecordDlg.h) |
 | `UnknownUpdateDistances` | `UpdateListenerDistances` | 2 | inline: calls UpdateListenerDistance on every emitter |
@@ -3836,7 +3836,7 @@ The 13 IDENTICAL-COMDAT-ORDER units are:
   ProCircuitProcsNearMisses.cpp and SelectGamePicProcsNearMisses.cpp;
 - Group4_DlgMain.cpp, Group4_DlgPCBunny.cpp and Group5_PCBailoutDlg.cpp;
 - VisibilityQuadTree.cpp;
-- DlgProcs.cpp, KrustyUI.cpp, OptionProcs.cpp, ProCircuitProcs.cpp and
+- dlgprocs.cpp, krustyui.cpp, OptionProcs.cpp, ProCircuitProcs.cpp and
   SelectGamePicProcs.cpp.
 
 tests/fixtures/bvh_vector_compare.cpp includes a header that its test writes,
@@ -3868,7 +3868,7 @@ changed files' basenames and the renamed spellings. All 131 pass
 
 | Owner | Old | New | Tier | Evidence |
 | --- | --- | --- | --- | --- |
-| BikeRaceBikeRecord | `field_0x04` | `displayName` | 2 | Both views read the same retail array g_TrackGame->ui->bikes (BikeRace.cpp:665, Group6_BikeRaceCreateRacers.cpp:109 vs DlgProcs.cpp:1096, Group2_MPBikeRiderDlg.cpp:79); KrustyUIBikeRecord (SelectGamePicProcs.h:93) names +0x04 `char displayName[0x44]` ("BikeName_%02d") and agrees at +0x00 manufacturer, +0x8c engineSize, +0x90 fourStroke; the pad is exactly 0x44 bytes. Note pairmatch conflict=1: BikeRaceBikeRecord calls +0x48 `bikeName` where KrustyUIBikeRecord calls it `texture` ("BikeTexture_%02d") - a naming disagreement at the same offset, not a layout shift. Keep `unsigned char[0x48 - 0x04]`; comment `// +0x04 KrustyUI "BikeName_%02d" (bytes kept)`. No code uses. |
+| BikeRaceBikeRecord | `field_0x04` | `displayName` | 2 | Both views read the same retail array g_TrackGame->ui->bikes (bikerace.cpp:665, Group6_BikeRaceCreateRacers.cpp:109 vs dlgprocs.cpp:1096, Group2_MPBikeRiderDlg.cpp:79); KrustyUIBikeRecord (SelectGamePicProcs.h:93) names +0x04 `char displayName[0x44]` ("BikeName_%02d") and agrees at +0x00 manufacturer, +0x8c engineSize, +0x90 fourStroke; the pad is exactly 0x44 bytes. Note pairmatch conflict=1: BikeRaceBikeRecord calls +0x48 `bikeName` where KrustyUIBikeRecord calls it `texture` ("BikeTexture_%02d") - a naming disagreement at the same offset, not a layout shift. Keep `unsigned char[0x48 - 0x04]`; comment `// +0x04 KrustyUI "BikeName_%02d" (bytes kept)`. No code uses. |
 | CollisionMeshBody | `field_0x00` | `sceneNode` | 3 | Third view of the type-2 mesh payload. Its +0x04 boxTree and +0x08 bodyTransform agree with CollisionMeshShapeBlock. The +0 role is set by the SyncTransformFromNode reader at 0x00435f75 (GetMatrixIn 0x004fca80 on it). No code use spells it; it is the declaration only. The type stays void*. |
 | CollisionMeshShapeBlock | `field_0x00` | `sceneNode` | 3 | The only retail reader is SyncTransformFromNode 0x00435f10 case 2 (shapeType 2 = mesh): `mov ecx,[shape]` at 0x00435f75, then it calls SoultreeObject::GetMatrixIn 0x004fca80 with that value as `this`. The hull payload's +4 and the model payload's +0x10, read the same way in cases 0 and 1, are already named `sceneNode` (CollisionHullShape, CollisionModelShape). MeshNodeView in the same file names this offset `node`. SetMeshShape 0x00432ab0 stores 0 (0x00432ae2), and I found no other writer: one reader, so this is close to tier 3. |
 | CollisionMeshShapeData | `field_0x00` | `sceneNode` | 3 | Another view of the same type-2 mesh payload. Its +0x04 boxTree agrees with CollisionMeshShapeBlock and CollisionMeshBody. Same evidence as CollisionMeshShapeBlock::field_0x00: GetMatrixIn 0x004fca80 is called on [shape+0] in SyncTransformFromNode 0x00435f75. Only the declaration spells it. |
@@ -3884,14 +3884,14 @@ changed files' basenames and the renamed spellings. All 131 pass
 | GuiControlView | `field_0x15c` | `italic` | 2 | Exact-size (4-byte) view pad of UIControl +0x15c `italic` (GameUi.h:308); GuiControlView agrees with UIControl at controlType 0x5c, ownerDialog 0xb8, ownerGui 0xbc, toolTipText 0xf0, fontFace 0x130, bold 0x158 and fontHeight 0x160 (bytes kept, W27/W28 precedent). No code uses. |
 | HullNodeView | `field_0x00` | `swept` | 2 | HullNodeView is SyncTransformFromNode's (0x00435f10) view of the type-0 hull payload. It reads only +4 (`node`, 0x00435f2f). The other views of the same payload, CollisionHullShape (CollisionObject.h:53-54) and CollisionHullBody (CollisionShapeTests.h:35-36), name +0x00 `swept` and +0x04 `sceneNode`, and their +4 agrees with this view's node. SetHullShape 0x00432720 stores its `swept` argument there, and HullVsHull 0x00436720 branches on it. |
 | KbEffectParams | `field_0x0` | `angle` | 2 | This is the direction array for joystick slot 7, SetConstantForce (PCJoystickDevice.cpp:344). It forwards to SetDirection 0x004c3db0, which copies direction[0..1] into the DIEFFECT rglDirection with cAxes 2 and dwFlags 0x22 (DIEFF_OBJECTOFFSETS\|DIEFF_POLAR). By SDK position, element 0 of a polar direction is the angle in hundredths of a degree. KrustyBike::UpdateForceFeedback passes 0x4650 = 18000 = 180 degrees (KrustyBike.cpp:668). It is used only through the brace initializer, so it is the declaration only. |
-| KrustyUI | `field_0x480` | `riderPosition` | 2 | One Vector3 (12 bytes, not a multi-member pad): BuildGarageScene 0x00498cf0 stores kVec3Zero with y += 0.1 there (0x00498ede..0x00498f08) and passes &this+0x480 (0x004995c9 lea [ebp+0x480]) to the "UIRider.mcf" rider model's SoultreeObject::SetPosition(const Vector3* position) 0x004fc660; KrustyUI.cpp's own comment and the KRUSTYUI_RIDER_POSITION macro already call it the rider's position. |
+| KrustyUI | `field_0x480` | `riderPosition` | 2 | One Vector3 (12 bytes, not a multi-member pad): BuildGarageScene 0x00498cf0 stores kVec3Zero with y += 0.1 there (0x00498ede..0x00498f08) and passes &this+0x480 (0x004995c9 lea [ebp+0x480]) to the "UIRider.mcf" rider model's SoultreeObject::SetPosition(const Vector3* position) 0x004fc660; krustyui.cpp's own comment and the KRUSTYUI_RIDER_POSITION macro already call it the rider's position. |
 | MovingPart (Suspension.h) | `field_0x00` | `matrix` | 2 | Second declaration of the same MovingPart (sceneNode +0x40, ownerRef +0x44 agree with MovingPart.h); +0x00 is MovingPart.h `Matrix4 matrix` filled by ctor 0x004a23a0 through GetLocalMatrix 0x004fca60 and read back by the shock path (Group3_KrustyBikeAISupport.cpp:182 SetLocalMatrix). Keep `char[0x40]`; same comment. No code uses; no `matrix` identifier in Suspension.h/.cpp. |
 | MovingPart (Tire.h) | `field_0x00` | `matrix` | 2 | Same retail class as the canonical src/reconstructed/MovingPart.h, which names +0x00 `Matrix4 matrix` (the node's local matrix): ctor 0x004a23a0 calls node->GetLocalMatrix(&matrix) (SoultreeObject::GetLocalMatrix 0x004fca60) into +0x00; agrees at +0x40 sceneNode and +0x44 ownerRef. The matrix has a reader: Group3_KrustyBikeAISupport.cpp:182 G3ShockView passes its MovingPart localMatrix to sceneNode->SetLocalMatrix. Keep `char[0x40]`; comment `// +0x00 the node's local matrix at construction (MovingPart.h matrix) (bytes kept)`. No code uses; no `matrix` identifier in Tire.h/Tire.cpp (comment-only hits at Tire.h:57, Tire.cpp:472). |
 | Particle | `field_0x24` | `screenRect` | 2 | ParticleManager Render slot 14 0x004bac60 stores the projected sprite's top/bottom/left/right floats at +0x24/+0x28/+0x2c/+0x30 (0x004bae2f, 0x004bae4f, 0x004badfa, 0x004bae19) and reads them back for clipping, all through the one 16-byte Group1ParticleRect {top,bottom,left,right} view (Group1_ParticleRender.cpp:100/136). It is a single rect, not a multi-member pad. No local or member named screenRect exists in the particle files; the hits for that name are TestBox parameters in the visibility/shadow code. |
 | ProCircuitRacerResultView | `field_0x40` | `name` | 2 | The view is cast from EventManager results, which are RacerResult (samples/ui/ProCircuitProcsNearMisses.cpp:94, src/bringup/Group0_PCLastRaceDlg.cpp:47). It agrees with RacerResult at +0x00 racer (= playerId), +0x04 position, +0x28 points, +0x34/0x38/0x3c repairs/medical/stunts (= repairDamage/injuryDamage/stuntEarnings); RacerResult +0x40 is `char name[16]`, identical type and size. No code uses, so the locked ProCircuitProcs bodies (0x004d72c0/0x004d8fc0/0x004d9860) are untouched. Comment `// +0x40: the racer's name (RacerResult name)`. |
 | RacerD3DIMSoultreeObjectView | `field_0x278` | `lowestLod` | 2 | Exact 4-byte pad = D3DIMSoultreeObject +0x278 `int lowestLod` (D3DIMSoulTree.h:301). D3DIMSoultreeObject::SetLowestLod 0x00444d40 writes [ecx+0x278] (0x00444d57) and SetLod 0x00444d00 clamps the requested level from below with it. The view agrees at +0x274 detailLevelCount (= lodCount), +0x27c currentDetailLevel (= currentLod), +0x280 detailDistances (= autoLodDistances), +0x28c levelGroups (= lodTable). Keep the array type; comment `// +0x278 D3DIMSoultreeObject lowestLod (bytes kept)`. No code uses. |
-| SelectGameD3DIMSoultreeCharacterView | `field_0x008` | `sltFile` | 2 | The models are `new D3DIMSoultreeCharacter(0)` (KrustyUI.cpp:388). The view agrees with D3DIMSoultreeCharacter at +0x0c motionFinished (= motionStopped), +0x1a0 plateTexture (= modelNode, cast to D3DIMSoultreeObject* in DlgProcs.cpp:1128/1172/1180, SelectGamePicProcs.cpp:2014/2261/2269) and the vfptr/vbptr-to-virtual-GameObject layout. D3DIMSoultreeCharacter.h:121 names +0x008 `ParameterBlock* sltFile` (LoadCharacter 0x00445680 creates it, D3DIMSoultreeMotnctrl.cpp:430). Keep the array; comment `// +0x08 D3DIMSoultreeCharacter sltFile (bytes kept)`. No code uses. |
-| SelectGameRaceSettingsView | `field_0x08` | `series` | 2 | The view is cast from &g_TrackGame->mode.raceSettings.raceMode (DlgProcs.cpp:558/826, SelectGamePicProcs.cpp:1499/1574/1755); TrackGame.h RaceSettings names +0x08 `series` (TrackGame+0x2d78, also the `series : 3` bitfield of LobbySettingsMessage at SelectGamePicProcs.h:160). The view agrees at 15 offsets (raceMode, eventType, races, treeCollision, laps, opponents, multiplayerAiRacerCount, gateSeed, trackNumber, trackName, minutes, tagBall, stuntMode, ...). Keep the array; comment `// +0x08: series (+0x2d78) (bytes kept)`. No `settings->field_0x08` use exists, so the locked SelectGamePicProcs 0x004f8820 body is untouched (declaration only). |
+| SelectGameD3DIMSoultreeCharacterView | `field_0x008` | `sltFile` | 2 | The models are `new D3DIMSoultreeCharacter(0)` (krustyui.cpp:388). The view agrees with D3DIMSoultreeCharacter at +0x0c motionFinished (= motionStopped), +0x1a0 plateTexture (= modelNode, cast to D3DIMSoultreeObject* in dlgprocs.cpp:1128/1172/1180, SelectGamePicProcs.cpp:2014/2261/2269) and the vfptr/vbptr-to-virtual-GameObject layout. D3DIMSoultreeCharacter.h:121 names +0x008 `ParameterBlock* sltFile` (LoadCharacter 0x00445680 creates it, D3DIMSoultreeMotnctrl.cpp:430). Keep the array; comment `// +0x08 D3DIMSoultreeCharacter sltFile (bytes kept)`. No code uses. |
+| SelectGameRaceSettingsView | `field_0x08` | `series` | 2 | The view is cast from &g_TrackGame->mode.raceSettings.raceMode (dlgprocs.cpp:558/826, SelectGamePicProcs.cpp:1499/1574/1755); TrackGame.h RaceSettings names +0x08 `series` (TrackGame+0x2d78, also the `series : 3` bitfield of LobbySettingsMessage at SelectGamePicProcs.h:160). The view agrees at 15 offsets (raceMode, eventType, races, treeCollision, laps, opponents, multiplayerAiRacerCount, gateSeed, trackNumber, trackName, minutes, tagBall, stuntMode, ...). Keep the array; comment `// +0x08: series (+0x2d78) (bytes kept)`. No `settings->field_0x08` use exists, so the locked SelectGamePicProcs 0x004f8820 body is untouched (declaration only). |
 | SoultreeObject (D3DIMSoulTree.h view) | `field_0x148` | `prevSibling` | 2 | The canonical src/krusty2/core/SoultreeObject.h:326 names +0x148 `SoultreeObject* prevSibling`, which AppendSibling and RemoveChild link (soultree.cpp:703-726). This view agrees on firstChild +0x140, nextSibling +0x144, hidden +0x14c, boundsFound/localBounds* +0x150..+0x164 and parameterBlock +0x1a0. The 4-byte pad covers exactly one pointer. |
 | SoultreePhysicsBaseObjectCore | `field_0x28` | `inverseLoadMass` | 3 | Bike::SetLoadWeight-path (Bike.cpp:620-624) stores 32.2f / loadWeight (1 / riderMass, riderMass = loadWeight * 0.0310559 = loadWeight / 32.2), else 1.0f; ctors store 1.0f; write-only, value derived from the named loadWeight, beside invMass (+0x24 = 1 / bodyMass) |
 | StartObjectColliderBase | `field_0x08` | `objectTypeId` | 2 | StartObjectCollider is StartObjectCharacterView +0x210 collisionObject, which krusty2 CollisionCharacter.h:39 types `CollisionObject*` (0xb8 bytes): QuadTreeObject at +0 and GameObject at +0xc, the same split as StartObjectCollider (StartObjectColliderBase, GameObject at +0xc). QuadTreeObject +0x08 is `objectTypeId` (CollisionObject.h:46; ctor 0x00431e70 stores TypeRegistry::FindTypeId, 0x00438e70 compares [obj+8]); the int covers that char plus padding up to the GameObject base, as BikeQuadTreeHead (Bike.cpp:561) and CarProceduralNode already name it (pairmatch agree=13, conflict=0). No code uses. field_0x04 stays (spans queryStamp + sortKey). Merged into `CollisionObject` (QuadTreeObject at +0). |
@@ -3908,11 +3908,11 @@ changed files' basenames and the renamed spellings. All 131 pass
 | BackgroundImage::GetDc | `a` | `more` | 2 | 0x004049d0 stores 0 then 1 when it returns the copy surface / a further dirty region (samples/render/BackgroundImageNearMisses.cpp:36/43/70) so the caller draws again; UIDialog::BeginControlDraw forwards its `more` out-parameter here. Near miss 108/606; param rename is codegen-neutral. |
 | GameObject::OnChar / PCGame::OnChar / BikeRace::OnChar | `value` | `character` | 2 | Same virtual slot as UIControl::OnChar (character, below): GameObject 0x00469c00 passes it to each child's OnChar, PCGame 0x004c0340 to the root object's, BikeRace 0x0041f590 to ChatOverlay::HandleChatKey |
 | GameObject::OnKeyDown / PCGame::OnKeyDown | `value` | `key` | 2 | Same virtual slot as UIControl::OnKeyDown (key): GameObject 0x00469c40 passes it to each child's OnKeyDown, PCGame 0x004c0370 to the root object's |
-| KrustyUI::Create | `value` | `showIntro` | 2 | Declaration only: the exact definition 0x004988a0 (KrustyUI.cpp:187) already names the parameter showIntro and opens Intro1Dlg only when it is set (KrustyUI.cpp:257). |
+| KrustyUI::Create | `value` | `showIntro` | 2 | Declaration only: the exact definition 0x004988a0 (krustyui.cpp:187) already names the parameter showIntro and opens Intro1Dlg only when it is set (krustyui.cpp:257). |
 | KrustyUID3DIMSoultreeCharacterView::AdvanceMotion | `a` | `mirror` | 2 | View declaration of Character::AdvanceMotion 0x004a6bb0, canonically (float dt, int mirror, int mask) in D3DIMSoultreeCharacter.h:113 / Motnctrl.cpp:508 and (float time, int mirror, int mask) in SceneManager.h:44. Declaration only. |
 | KrustyUID3DIMSoultreeCharacterView::AdvanceMotion | `b` | `mask` | 2 | Same as `mirror`: third parameter of 0x004a6bb0, `mask` in D3DIMSoultreeCharacter.h:113 and SceneManager.h:44. Declaration only. |
 | KrustyUID3DIMSoultreeCharacterView::LoadCharacter | `a` | `useOptions` | 2 | View declaration of D3DIMSoultreeCharacter slot 11 0x00445680, canonically (int context, const char* path, const SoultreeLoadDesc* desc, int loadInfo, int useOptions, int unused) (D3DIMSoultreeCharacter.h:182; useOptions is forwarded to LoadModel's useOptions). Declaration only. |
-| KrustyUID3DIMSoultreeCharacterView::LoadCharacter | `b` | `unused` | 2 | Sixth parameter of 0x00445680, `unused` in the canonical D3DIMSoultreeCharacter.h:182 declaration. Declaration only; no `unused` identifier in KrustyUI.cpp code. |
+| KrustyUID3DIMSoultreeCharacterView::LoadCharacter | `b` | `unused` | 2 | Sixth parameter of 0x00445680, `unused` in the canonical D3DIMSoultreeCharacter.h:182 declaration. Declaration only; no `unused` identifier in krustyui.cpp code. |
 | KrustyUISoultreeObjectView::SetAxes | `a` | `zx` | 2 | View declaration of SoultreeObject::SetAxes 0x004fbd10 (?SetAxes@SoultreeObject@@QAEXMMMMMMHH@Z), whose canonical declaration (src/krusty2/core/SoultreeObject.h:229, D3DIMSoulTree.h:80) names the parameters zx, zy, zz, yx, yy, yz, orthogonalize, keepZ. Declaration only (callers use SoultreeObject directly). The view's 7th parameter `g` is typed float but retail's is int `orthogonalize`; left (see leftA). |
 | KrustyUISoultreeObjectView::SetAxes | `b` | `zy` | 2 | View declaration of SoultreeObject::SetAxes 0x004fbd10 (?SetAxes@SoultreeObject@@QAEXMMMMMMHH@Z), whose canonical declaration (src/krusty2/core/SoultreeObject.h:229, D3DIMSoulTree.h:80) names the parameters zx, zy, zz, yx, yy, yz, orthogonalize, keepZ. Declaration only (callers use SoultreeObject directly). The view's 7th parameter `g` is typed float but retail's is int `orthogonalize`; left (see leftA). |
 | KrustyUISoultreeObjectView::SetAxes | `c` | `zz` | 2 | View declaration of SoultreeObject::SetAxes 0x004fbd10 (?SetAxes@SoultreeObject@@QAEXMMMMMMHH@Z), whose canonical declaration (src/krusty2/core/SoultreeObject.h:229, D3DIMSoulTree.h:80) names the parameters zx, zy, zz, yx, yy, yz, orthogonalize, keepZ. Declaration only (callers use SoultreeObject directly). The view's 7th parameter `g` is typed float but retail's is int `orthogonalize`; left (see leftA). |
@@ -3932,9 +3932,9 @@ changed files' basenames and the renamed spellings. All 131 pass
 | UIControl::LeaveHover | `value` | `next` | 2 | GUIUser::SetHoverControl 0x00487800 (GUIManager.cpp:1057, 1074) calls hoverControl->LeaveHover(control) with the control taking the hover; GUIManager.h:170 GuiControlView::LeaveHover(GuiControlView* next) already names this slot-32 parameter `next`. The body 0x00472630 ignores it. Exact; no member/local `next` in UIControl (GameObject has nextSibling; UpdateHoverAt's local `next` is another function). |
 | UIControl::OnChar | `value` | `character` | 2 | 0x00472320 receives the WM_CHAR wParam (Main.cpp:236 via g_TrackGame->OnChar -> GameObject::OnChar children), copies it into DialogEvent::key for kind 0xb and forwards it to GameObject::OnChar. Exact (not in NEAR_MISS_INDEX); no `character` identifier in GameUi/UIDialog/GameObject. |
 | UIControl::OnKeyDown | `value` | `key` | 2 | 0x004723d0 receives the WM_KEYDOWN wParam (virtual key), copies it to DialogEvent::key and forwards it to GameObject::OnKeyDown; the sibling override UIListBox::OnKeyDown (GameUi.h:492, 0x00478040) already names it `key`. `event.key = key;` stays unambiguous. Exact. |
-| UIDialog::BeginControlDraw | `a` | `more` | 2 | 0x0046ed70 clears *a then forwards it to BackgroundImage::GetDc, which sets it when another surface/dirty region remains; every caller passes &more and loops `while (more && BeginControlDraw(...))` (GameUi.cpp:4313/4343, 4712/4740/4860, 5091/5118). Exact; no `more` in UIDialog. |
-| UIEditBox::OnChar | `value` | `character` | 2 | 0x00474150 (near miss 1018/1044, body in GameUi.cpp) narrows it to `char c` and forwards it to UIControl::OnChar; it is the WM_CHAR character as for UIControl::OnChar. Parameter renames do not change the mangled name or codegen. |
-| UIEditBox::OnKeyDown | `value` | `key` | 2 | 0x00474570 switches on it over VK_HOME/VK_END/VK_DELETE/VK_LEFT/VK_RIGHT after UIControl::OnKeyDown(value); same name as UIListBox::OnKeyDown(int key). The `char key` local at GameUi.cpp:4227 is in another function. Exact. |
+| UIDialog::BeginControlDraw | `a` | `more` | 2 | 0x0046ed70 clears *a then forwards it to BackgroundImage::GetDc, which sets it when another surface/dirty region remains; every caller passes &more and loops `while (more && BeginControlDraw(...))` (gameui.cpp:4313/4343, 4712/4740/4860, 5091/5118). Exact; no `more` in UIDialog. |
+| UIEditBox::OnChar | `value` | `character` | 2 | 0x00474150 (near miss 1018/1044, body in gameui.cpp) narrows it to `char c` and forwards it to UIControl::OnChar; it is the WM_CHAR character as for UIControl::OnChar. Parameter renames do not change the mangled name or codegen. |
+| UIEditBox::OnKeyDown | `value` | `key` | 2 | 0x00474570 switches on it over VK_HOME/VK_END/VK_DELETE/VK_LEFT/VK_RIGHT after UIControl::OnKeyDown(value); same name as UIListBox::OnKeyDown(int key). The `char key` local at gameui.cpp:4227 is in another function. Exact. |
 | VideoCard::FindDisplayMode | `a` | `bufferCount` | 2 | The body of 0x0052d250 compares it with DisplayMode::bufferCount (`!a \|\| mode->bufferCount == a`, VideoCard.cpp:83), the same any-match pattern used for refreshRate. Callers pass 0 (EventManager.cpp:343) and the 2 that PCGame sends through SetDisplayMode (front plus back buffer). VideoCard has no member or local named bufferCount. tests/fixtures/leave_race_menu_compare.cpp:96 defines its own stub with params (a, b) and is unaffected. |
 
 ### Left for wave 31
@@ -3955,7 +3955,7 @@ decision rather than more evidence:
   element of the DIEFF_POLAR direction array: SetDirection `0x004c3db0`,
   flags 0x22, two axes. DirectInput requires that element to be 0. `field_0x0`
   became `angle`; the second element is left until a name is chosen.
-- KrustyUISoultreeObjectView::SetAxes `g` (KrustyUI.cpp:56). The view types
+- KrustyUISoultreeObjectView::SetAxes `g` (krustyui.cpp:56). The view types
   it as `float`, but retail SoultreeObject::SetAxes takes an int there
   (orthogonalize). That needs a type fix, or the unused view declaration
   removed, not a rename.
@@ -3987,7 +3987,7 @@ decision rather than more evidence:
   - GridTerrain `field_0xc9c`/`field_0xca0`, the float arms of
     unlitColor/unlitSpecular.
 - Not renamed because of the concurrent matching work:
-  - KrustyUI `field_0x4ac`: DlgProcs.cpp may set it inside `0x0044fae0`, and
+  - KrustyUI `field_0x4ac`: dlgprocs.cpp may set it inside `0x0044fae0`, and
     nothing reads it.
   - The MorphBastard channel `field_0x5c` (-1), and
     KbMorphMod::LoadParameterFile `a` (MorphBastardModifier `0x004a33b0`).
@@ -4145,7 +4145,7 @@ layout puts at those offsets.
 | QuarryLoadKrustyBikeCameraView (same two files) | `field_0x398` | cachedTargetHeading, cachedTargetPoint | 2 | VehicleCamera.h |
 | CarProceduralNode (CarProcedural.h), BikeQuadTreeHead (Bike.cpp) | `int field_0x04` | short queryStamp, short sortKey | 2 | QuadTreeObject |
 | KbNetState (KrustyBikeTypes.h) | `short field_0x00`, `int field_0x04` | char type, unsigned char finishPosition; short lapCount, short gatesPassed | 2 | KbBikeMessage (KrustyBikeRecords.h), whose fields the state is decoded from |
-| DDSurfaceDesc2 (RenderInterfaces.h) | `field_0x28[0x48 - 0x28]` | `field_0x28[0x40 - 0x28]`, srcBltColorKey[2] | 2 | DDSURFACEDESC2 +0x40 ddckCKSrcBlt; UIButton/UIMultiState::ContainsPoint (GameUi.cpp) compare the surface with it (it spelled `field_0x28[0x18]`) |
+| DDSurfaceDesc2 (RenderInterfaces.h) | `field_0x28[0x48 - 0x28]` | `field_0x28[0x40 - 0x28]`, srcBltColorKey[2] | 2 | DDSURFACEDESC2 +0x40 ddckCKSrcBlt; UIButton/UIMultiState::ContainsPoint (gameui.cpp) compare the surface with it (it spelled `field_0x28[0x18]`) |
 | CursorUIAnimView (GUIManager.h) | `field_0x14` | passesLeft, passCountdown, frameDelay | 2 | UIAnim |
 | GuiControlView (GUIManager.h) | `field_0xc0[0xf0 - 0xc0]` | controlText, textColor, dropColor, currentTextColor, controlTextLength, textDrop, textAlign, textExtent[2], textLines, textLeftMargin, textTopMargin | 2 | UIControl layout |
 | GuiControlView | `field_0xf4[0x130 - 0xf4]` | controlName[0x32], `field_0x126[2]`, fontHandle, ownsFont | 2 | UIControl layout |
@@ -4170,14 +4170,14 @@ layout puts at those offsets.
   (`0x004c3db0`) passes flags 0x22 with two axes.
 - KrustyUISoultreeObjectView::SetAxes `float g` -> `int orthogonalize`. This
   matches SoultreeObject::SetAxes `0x004fbd10` (D3DIMSoulTree.h:80). The view
-  declaration has no caller; the callers cast to SoultreeObject. KrustyUI.cpp
+  declaration has no caller; the callers cast to SoultreeObject. krustyui.cpp
   is NAME-ONLY-LABELS.
 - BikeRaceBikeRecord `bikeName[0x44]` -> `texture[0x40]` +
   `engineSizeSelectable`, as in KrustyUIBikeRecord. CreateRacers and
   BikeRaceNearMisses.cpp now pass `.texture` to ResolveBikeFile.
 - BikeRaceKrustyBikeView `carriedFlagPosition` -> `centerOfMass`. The
   canonical class has centerOfMass at +0x18, which RaceView.h also names. Its
-  only reader (BikeRace.cpp) puts the "you" indicator 4.25 above it.
+  only reader (bikerace.cpp) puts the "you" indicator 4.25 above it.
 
 ### Reverted or tuned edits
 
@@ -4352,7 +4352,7 @@ Two edits are not splits:
 
 - CarProcedural.cpp `ReadPath(pathFile, carModel->field_0x38)` is now
   `carModel->nodeName`.
-- DlgProcs.cpp SinglePlayerDlg::HandleEvent (`0x0044cf20`) copied the race
+- dlgprocs.cpp SinglePlayerDlg::HandleEvent (`0x0044cf20`) copied the race
   settings from `(unsigned char*)g_TrackGame->ui + 0x4e8`. It now copies from
   `g_TrackGame->ui->ghostRaceSettings`.
 
@@ -4465,12 +4465,12 @@ The seven IDENTICAL-COMDAT-ORDER units are:
 
 - DlgProcsNearMisses.cpp and ProCircuitProcsNearMisses.cpp;
 - Group4_DlgMain.cpp and Group5_PCBailoutDlg.cpp;
-- BikeRace.cpp, DlgProcs.cpp and ProCircuitProcs.cpp.
+- bikerace.cpp, dlgprocs.cpp and ProCircuitProcs.cpp.
 
 Negative control (negcontrol.sh, negmutate.py): two wrong edits were made in
 the new tree only.
 
-- DlgProcs.cpp: the ghost settings copy read `ghostRaceSettings + 1`.
+- dlgprocs.cpp: the ghost settings copy read `ghostRaceSettings + 1`.
 - CarProcedural.cpp: ReadPath got `carModel->nodeName + 1`.
 
 Both units gave DIFF, in the `.text` bytes of
@@ -4520,10 +4520,10 @@ finds every edited file still CRLF.
 - The concurrent matching units reach headers this wave edits. The lead
   should re-prove them after merging, because each declaration moves their
   counters:
-  - FollowCamera.cpp, NetThread.cpp, PCAudio.cpp, UiInfo.cpp and
+  - FollowCam.cpp, NetThread.cpp, PCAudio.cpp, uiinfo.cpp and
     Group3_KrustyBike.cpp reach KrustyUI.h and RaceView.h (+6);
   - KrustyBikeCamera.cpp also reaches VehicleCamera.h (+13);
-  - GameUi.cpp also reaches GUIManager.h (+53) and MediaControl.h (+6).
+  - gameui.cpp also reaches GUIManager.h (+53) and MediaControl.h (+6).
   - GR_BitString.cpp, FileStream.cpp, Motnctrl.cpp and GraphicsTest.cpp reach
     none.
 
@@ -4566,8 +4566,8 @@ finds every edited file still CRLF.
 | `EventKrustyBikeView` (RaceView.h) `heading`, `previousSpeed`, `trackPoint`, `trackDirection`, `racerName`, `bikeView`, `networkPlayerId`, `aiIndex`, `loadInfo` | `savedYaw`, `prevSpeed`, `respawnPosition`, `respawnHeading`, `riderName`, `race`, `netId`, `loaderKind`, `loadTextures` | 2 | The racer view is a KrustyBike (+0x740 is the BikeRace that loads it), so its fields take the names the class already carries at the same offsets (SoultreePhysicsBaseObjectCore.h, BikeCore.h, KrustyBikeCore.h). RaceStatus writes the track point into +0x10c/+0x118, which KrustyBike respawns from. Renamed with tools/rename_members.py; the proof (130 units) is byte-identical. |
 | KrustyBike `heapBufferA`, `heapBufferB` (KrustyBikeCore.h) | `float* lapStartTimes`, `float* gateTimes` | 1 | The loader callocs 100 and 600 floats (0x006fa, 0x00702), and RaceStatus indexes them by `lapCount % 100` and `gatesPassed % 600`. |
 | `EventKrustyBikeView`, `EventBikeWheelView` (RaceView.h) | `KrustyBike` (vehicle/KrustyBikeCore.h), `Tire` (tire/Tire.h) | 1 | The view's racers are the bikes BikeRace loads (+0x38/+0x3c/+0x40, as `BikeRaceKrustyBikeView`), and after the field renames every view member was a KrustyBike member at the same offset. Retail fixes four member types the view had wrong: `lapCount` and `prevLapCount` are `unsigned short` (NationalRace::Tick 0x004aaa70, OrderByLapDistance 0x004e5f40 and RaceSound::Tick 0x004e3730 zero-extend +0x7a0; SimulateFrame 0x00496790 compares +0x7a0/+0x7a2 as 16-bit), `isRemote` is `unsigned char` (UpdateLapRace 0x004e63e0 zero-extends +0x735), `loaderKind` is `char` (RankRacers 0x0045e9d0 `movsx` +0x11c0), and `totalTrickTime` stays `float` through RacerResult and its message. Every function of the 136 reaching units compiles identically except CreateRacers 0x00419970, which returns to 13400/13428 (XOR EDI/MOV EBX at +538 in retail's order). |
-| `EventBikeRaceView`, `EventKrustyVCRView`, `EventKbScoreBoardView` (RaceView.h); KrustyVCR `timePlayed` | `BikeRace` (BikeRaceCore.h), `KrustyVCR` (new KrustyVCR.h), `BonusObjectManager` (Krusty3DObjects.h); `recordedLength` | 1 | FindRaceView 0x0045d2f0 returns TrackGameViewOwner+0x34, the BikeRace each event builds, and BikeRace.cpp already cast `this` to the view; every view member was a BikeRace member at the same offset. +0xbc is the BonusObjectManager whose ShowValue is 0x0048d1e0, and +0x1a0 the replay KrustyVCR. KrustyVCR+0x10c is stored by SaveRecording 0x0049c010 and returned by RecordedLength 0x0049c000 (InGameProcs shows it as the replay length). KrustyVCR moves to KrustyVCR.h for its own unit; including it emits the `??_H` vector constructor COMDAT that BikeRace.h units already carry. Dropping the three definitions moved FillFileList 0x004f17a0 out of its declaration-count window; retiring SelectGamePicProcs' `SelectGameGridEntryView` (identical to TrackGame.h `GridEntry`) restores it. Proof: 129 units, no code differences. |
-| KrustyVCR +0xdc..+0xf8c (`magic`, `version`, `description`, `recordedLength`, `raceSettings` bytes, `KrustyVcrGridEntry`, `racerCount`, `racers`), KrustyUI +0x4b4..+0x1364 (`ghostDescription`, `ghostLengthSeconds`, `ghostRaceSettings`, `KrustyUIGridEntryView gridOrder`), DlgProcs.cpp `ReplayTapeHeader`, DlgProcs.h `KrustyVCRHeader` | `KrustyVCRHeader` (new KrustyVCRHeader.h) with a whole `RaceSettings` (new RaceSettings.h) at +0x34 and `KrustyVcrRacerRecord racers[11]` at +0x224; `KrustyVCR::header`, `KrustyUI::ghostHeader` | 2 | KrustyVCR hands +0xdc to the recorder as one 0xeb0-byte block (0x0049bf10 Start, 0x0049c010 CloseFile), the file dialogs read 0xeb0-byte headers (0x00454640, VCRtape.dat in 0x004507a0) and SPEventDlg::SyncValues copies one whole to KrustyUI+0x4b4. 0x0049bf10 copies 0x1ec bytes of TrackGame+0x2d70 to +0x34, so the header's settings are a RaceSettings; the per-view names map onto it (laps -> raceSettings.lapCount, trackIndex -> trackNumber, eventNumber -> gateSeed, riderName/engineSize/fourStroke -> racers[0].name/engineSize/fourStroke). GridEntry and RaceSettings move from TrackGame.h to RaceSettings.h so KrustyUI.h can hold the header (TrackGame.h includes KrustyUI.h first). The header gets its own file because KrustyVCR.h pulls in Recorder.h/windows.h. Proof (vcrh1, 126 units): no differences besides SendStartMessage 0x004f2340 (an existing near miss, 934 -> 935 positions) and TrackGame::Startup 0x00520ab0 leaving its declaration-count window. |
+| `EventBikeRaceView`, `EventKrustyVCRView`, `EventKbScoreBoardView` (RaceView.h); KrustyVCR `timePlayed` | `BikeRace` (BikeRaceCore.h), `KrustyVCR` (new KrustyVCR.h), `BonusObjectManager` (Krusty3DObjects.h); `recordedLength` | 1 | FindRaceView 0x0045d2f0 returns TrackGameViewOwner+0x34, the BikeRace each event builds, and bikerace.cpp already cast `this` to the view; every view member was a BikeRace member at the same offset. +0xbc is the BonusObjectManager whose ShowValue is 0x0048d1e0, and +0x1a0 the replay KrustyVCR. KrustyVCR+0x10c is stored by SaveRecording 0x0049c010 and returned by RecordedLength 0x0049c000 (InGameProcs shows it as the replay length). KrustyVCR moves to KrustyVCR.h for its own unit; including it emits the `??_H` vector constructor COMDAT that BikeRace.h units already carry. Dropping the three definitions moved FillFileList 0x004f17a0 out of its declaration-count window; retiring SelectGamePicProcs' `SelectGameGridEntryView` (identical to TrackGame.h `GridEntry`) restores it. Proof: 129 units, no code differences. |
+| KrustyVCR +0xdc..+0xf8c (`magic`, `version`, `description`, `recordedLength`, `raceSettings` bytes, `KrustyVcrGridEntry`, `racerCount`, `racers`), KrustyUI +0x4b4..+0x1364 (`ghostDescription`, `ghostLengthSeconds`, `ghostRaceSettings`, `KrustyUIGridEntryView gridOrder`), dlgprocs.cpp `ReplayTapeHeader`, DlgProcs.h `KrustyVCRHeader` | `KrustyVCRHeader` (new KrustyVCRHeader.h) with a whole `RaceSettings` (new RaceSettings.h) at +0x34 and `KrustyVcrRacerRecord racers[11]` at +0x224; `KrustyVCR::header`, `KrustyUI::ghostHeader` | 2 | KrustyVCR hands +0xdc to the recorder as one 0xeb0-byte block (0x0049bf10 Start, 0x0049c010 CloseFile), the file dialogs read 0xeb0-byte headers (0x00454640, VCRtape.dat in 0x004507a0) and SPEventDlg::SyncValues copies one whole to KrustyUI+0x4b4. 0x0049bf10 copies 0x1ec bytes of TrackGame+0x2d70 to +0x34, so the header's settings are a RaceSettings; the per-view names map onto it (laps -> raceSettings.lapCount, trackIndex -> trackNumber, eventNumber -> gateSeed, riderName/engineSize/fourStroke -> racers[0].name/engineSize/fourStroke). GridEntry and RaceSettings move from TrackGame.h to RaceSettings.h so KrustyUI.h can hold the header (TrackGame.h includes KrustyUI.h first). The header gets its own file because KrustyVCR.h pulls in Recorder.h/windows.h. Proof (vcrh1, 126 units): no differences besides SendStartMessage 0x004f2340 (an existing near miss, 934 -> 935 positions) and TrackGame::Startup 0x00520ab0 leaving its declaration-count window. |
 | `TrackGameRaceGateView`, `UnknownTrackGameViewEntryTarget` (TrackGame.h) | `RaceGateObject` (+0x58 `marker`), `RaceGateMarker` (RaceGateEvent.h) | 2 | TrackGameViewOwner+0x420 is RaceGateEvent+0x420, the gate list BuildNodeList 0x0041d170 walks as RaceGateObject; SelectLapGates 0x00404df0 tests the object at +0x58 and writes its +0x44. Dropping the duplicate also returns TrackGame::Startup to its window. Proof (vcrh2, both rows, 129 units): no code differences. |
 | `VisualCueKrustyBikeView`, `RunwayKrustyBikeView`, `VisualCueBikeRaceView`, `BonusSoultreeObjectView`, `BonusBikeWheelView`, `BonusKrustyBikeView`, `CueGateKrustyBikeView`, `CueBikeRaceView`, `CueCourseGate`, `CueCourseEventView`, `CueTagCameraView`, `CueTagBallView`, `CueTagEventView` (Krusty3DObjects.h), `VisualCueRenderTargetView` (Krusty3DObjects.cpp) | `KrustyBike`, `BikeRace`, `SoultreeObject`, `Tire`, `KrustyBikeCamera`, `RaceGatePose`/`RaceGateEvent`, `TrackGameViewOwner`, `RenderTarget` | 1 | VisualCue's race is the BikeRace QuarryStuntEvent passes (0x00417c30's object; CollectRacers calls BikeRace::NextBike 0x004204e0), and NationalRace hands RunwayLights its race's localRacer; every racer view field was a KrustyBike member at the same offset (respawnPosition/respawnHeading +0x10c/+0x118, race +0x740, statusNode +0x744, onTrack +0x78c, hasFinished +0x7a4, lapGate +0x7b8, crashState +0x444, modelNode +0x3bc, rearWheel +0x5f4 whose Tire rollDirection is +0x230). The cue's tag/course reads are TrackGame+0x560/+0x568 as TrackGameViewOwner (raceView +0x34, raceCamera +0x3c, followedRacer +0xa8, ball +0xdc) and the gate centers as RaceGateEvent::gateSources (+0xd8); the camera's +0x25 bit 0 is GameObject::isEnabled (VisualCue becomes a GameObject friend) and its +0x3b4 KrustyBikeCamera::krustyBike. The Group1_VisualCueViews.cpp forwarder for SoultreeObject::GetPosition goes. Three mangled names change (RunwayLights::SetRacer, VisualCue::LoadVisualCue, VisualCue::CollectRacers). Tire.h and CollisionPoint.h include their siblings by relative path so Krusty3DObjects.cpp needs no krusty2 include directory. Proof over 360 units: identical apart from those names, labels, Tire.cpp's `.file` records and one test harness function. Retiring only the racer views moved CreateRacers 0x00419970 to 13394; retiring the Cue* event views as well returns it to 13400. |
 | `ChatSoultreeObjectView`, `ChatKrustyBikeView` (TrackOverlay.h), `RadarBikeRaceView` (TrackOverlay.cpp), `SelectGameRaceSettingsView` (SelectGamePicProcs.h) | `SoultreeObject`, `KrustyBike`, `BikeRace`, `RaceSettings` | 2 | ChatOverlay+0x16c holds what BikeRace::NextBike returns, so its racers are KrustyBikes: the name tag reads modelNode (+0x3bc) `hidden` (+0x14c), Vehicle driveForceScale (+0x4a4), riderName (+0x5e0) and finishPosition (+0x784). RadarOverlay's +0x12c is already a BikeRace and its +0x48 is raceTrack. The dialogs' settings view is TrackGame+0x2d70 = mode.raceSettings field for field (laps -> lapCount, minutes -> timeLimitMinutes, opponents -> aiRacerCount at +0x24). Retiring the two TrackOverlay.h views alone moves FillFileList 0x004f17a0 (2258 -> 2254, a declaration-count window); retiring the settings view too returns it to 2258. No mangled names change. |
@@ -4587,14 +4587,14 @@ finds every edited file still CRLF.
 | `GridVec3` (Griddraw.h) | `TerrainVec3` (broadphase/TerrainVec3.h) | 3 | The same shape (three floats, the same two constructors). Terrain passes its TerrainVec3 segment and normals straight to IntersectSegment and GetCellCorners, which removes the boundary casts; TerrainVec3 now has its own header, which both Terrain.h and Griddraw.h include. |
 | `FollowCameraTerrainView` (FollowCamera.h) | `Terrain` (Terrain.h) | 2 | FollowCamera::subject (+0x240) and AuralScape::groundSubject (+0x98) are the Terrain: SetSubject 0x00463600 copies Terrain::gridCellSize (+0x40), slots 43/44 test Terrain's +0xbe8, and every ground query through it is Terrain::QueryGround 0x00507c10. QuarryStuntEvent passes BaseQuarryEvent::eventTerrain (a Terrain*) to both, uncast. The camera's QueryGround calls lose their reinterpret_casts. |
 | `GroundFogView` (GUIManager.h) | `GroundFog` | 2 | GroundFogableObject::FogVertices 0x00484f10 finds the object with `FindByClassName(1, "GroundFog")`, which matches a GameObject's class-name list (+0x28) or RTTI name. No RTTI exists for it, so the literal is its class-list name. Members stay the four FogVertices reads. |
-| `KrustyUIToolTipView` (KrustyUI.h) | `ToolTip` (GUIManager.h) | 2 | GUIUser::userToolTip (+0xc0) is already a ToolTip*, and the view's only member, +0x5c, is ToolTip::enabled. KrustyUI.cpp and EventManager.cpp now include GUIManager.h (which includes GUIManagerCore.h) and write `enabled` through the ToolTip. KrustyUI::Create 0x004988a0 stays exact (1104) with its named tooltip local. |
+| `KrustyUIToolTipView` (KrustyUI.h) | `ToolTip` (GUIManager.h) | 2 | GUIUser::userToolTip (+0xc0) is already a ToolTip*, and the view's only member, +0x5c, is ToolTip::enabled. krustyui.cpp and EventManager.cpp now include GUIManager.h (which includes GUIManagerCore.h) and write `enabled` through the ToolTip. KrustyUI::Create 0x004988a0 stays exact (1104) with its named tooltip local. |
 | `Group3FollowRaceView` (the former src/bringup/Group3_FollowedRacer.cpp) | `BikeRace` (BikeRaceCore.h) | 2 | The race view at owner +0x34 is TrackGameViewOwner::raceView, a BikeRace whose +0x38/+0x44/+0xbc are localRacer, raceSound and scoreBoard. The bring-up re-reads it through that member at every use, as retail does. |
-| `EcoTrackGameView`, `EcoVideoCardView` (EcoSystem.h) | `TrackGame` (TrackGame.h), `Game::renderTarget` (`RenderTarget` / `PCRenderTarget`) | 2 | The view's `display` at game +0x10 is not the video card: Game keeps the PCVideoCard at +0x0c (TextureMapManager 0x005116c4 `mov eax, [edx+0xc]`, then `[eax+ebx*4+0x14]` textureKindCost) and the render target at +0x10 (LoadModel 0x00456231 `mov edx, [ecx+0x10]`; 0x00456234 `test byte [edx+0x1c0], 8`; 0x00456256 `mov edi, [edx+0x28]`). So +0x28 is RenderTarget::surfacePixelFormat, the format the other texture loaders take from the target, and +0x1c0 is PCRenderTarget::triTextureCaps (D3DDEVICEDESC7 dpcTriCaps at +0x1a0, dwTextureCaps +0x20; bit 8 is D3DPTEXTURECAPS_TRANSPARENCY, the colour-key support "KeyColorTrees" needs). VideoCard::textureKindCost[16] (+0x14..+0x53) was never in conflict and keeps its bounds; PCVideoCard::driverColorKeyCaps (DDCAPS dwCKeyCaps) is not read here. The other members are Game's (+0x38 debugOverlay, +0x2d0 bladeRenderer, slots 20/22 GetRegistryInt/GetRegistryFlag, both int) and PCGame's (+0x54c..+0x554 magFilter/minFilter/mipFilter). EcoSystem.cpp includes TrackGame.h and reads `g_TrackGame->...` without casts; the two colour-key tests cast the render target to PCRenderTarget, as PCTextureMap.cpp does. EcoSystem.h drops the views and its now-unused TrackGameGlobal.h include. No mangled name changes. All 46 EcoSystem.cpp calibration rows stay exact, the four near misses are unchanged (BuildCollisionObjects 1105/1153, GenerateObjects 366/3316, Render3D 3714/3967, ReadEst 561/2629), and the 75 rows of the other EcoSystem.h includers (EventManager, NationalRace, QuarryStuntEvent) stay exact. |
+| `EcoTrackGameView`, `EcoVideoCardView` (EcoSystem.h) | `TrackGame` (TrackGame.h), `Game::renderTarget` (`RenderTarget` / `PCRenderTarget`) | 2 | The view's `display` at game +0x10 is not the video card: Game keeps the PCVideoCard at +0x0c (TextureMapManager 0x005116c4 `mov eax, [edx+0xc]`, then `[eax+ebx*4+0x14]` textureKindCost) and the render target at +0x10 (LoadModel 0x00456231 `mov edx, [ecx+0x10]`; 0x00456234 `test byte [edx+0x1c0], 8`; 0x00456256 `mov edi, [edx+0x28]`). So +0x28 is RenderTarget::surfacePixelFormat, the format the other texture loaders take from the target, and +0x1c0 is PCRenderTarget::triTextureCaps (D3DDEVICEDESC7 dpcTriCaps at +0x1a0, dwTextureCaps +0x20; bit 8 is D3DPTEXTURECAPS_TRANSPARENCY, the colour-key support "KeyColorTrees" needs). VideoCard::textureKindCost[16] (+0x14..+0x53) was never in conflict and keeps its bounds; PCVideoCard::driverColorKeyCaps (DDCAPS dwCKeyCaps) is not read here. The other members are Game's (+0x38 debugOverlay, +0x2d0 bladeRenderer, slots 20/22 GetRegistryInt/GetRegistryFlag, both int) and PCGame's (+0x54c..+0x554 magFilter/minFilter/mipFilter). EcoSystem.cpp includes TrackGame.h and reads `g_TrackGame->...` without casts; the two colour-key tests cast the render target to PCRenderTarget, as PCTexMap.cpp does. EcoSystem.h drops the views and its now-unused TrackGameGlobal.h include. No mangled name changes. All 46 EcoSystem.cpp calibration rows stay exact, the four near misses are unchanged (BuildCollisionObjects 1105/1153, GenerateObjects 366/3316, Render3D 3714/3967, ReadEst 561/2629), and the 75 rows of the other EcoSystem.h includers (EventManager, NationalRace, QuarryStuntEvent) stay exact. |
 | `WreckerParticleView`, `WreckerParticleManagerView` (Wrecker.h) | `Particle`, `ParticleManager` (krusty2/effects/ParticleManager.h) | 2 | Wrecker+0x11c is the ParticleManager that Bike's loader hands over (Bike.cpp already casts the same pointer to ParticleManager* for its emitters; RTTI ParticleManager COL 0x0055e0b0, vtable 0x00555d10). Every view offset was ParticleManager's: +0x2c activeCount, +0x30 visibleCount, +0x40 particles (0x48-byte Particle: position +0, velocity +0x38) and +0x1f98 gravity. EmitProbeTrail 0x00531da0 calls AddParticle 0x004baa50 directly, so wrecker.cpp's link alias is gone. The Vector3/ParticleVec3 split stays as reinterpret_casts at the crossings. Every wrecker.cpp function is unchanged (Spray 1606/1624, EmitProbeTrail 634/634, Bike::CreateWrecker 1516/1516). |
 | `NetKeepAliveView` (NetThread.h) | `NetworkInterface::ResendPending(float)` (Net.h) | 2 | The receive thread computes `fild; fmul 0.001; fstp dword [esp]` and calls 0x004acc50 at 0x004af809. Game::Tick pushes its clamped frame time (`fst [ebp-4]` ... `push [ebp-4]`) to Update 0x004acde0 at 0x004687d1, and Update and DispatchMessages forward that dword unchanged. So the original parameter is float along the whole chain: Update, DispatchMessages, ResendPending, FlushHeldMessages, NetPendingList::ResendExpired and NetFile::Update are now `(float elapsed)`. ResendPending's `mov ebp, [esp+0x14]` is VC6 seeding the uninitialised lostPlayer from the argument slot, and it stays 73/73. ResendExpired must take float too, because an int parameter adds `__ftol`. |
 | `GameHiResMeterView` (Game.h) | stays (deferred) | - | The global at 0x0056c470 points at the HiResMeter 0x0067b468, and the view has the same layout (counterUsable +0x2c). Retyping the global and deleting the view keeps Game.cpp identical. It moves ManagedTextureGroup::DrawSelection 0x0050ef70 off 1834/1834: 1029 with a forward declaration in Game.h, 1025 with Game.h including HiResMeter.h, and 1828 with the extern in HiResMeter.h. It also moves FillFileList and CreateRacers, though pairing with DialogUIAnimView restores those two. DrawSelection's headers hold no other view to pair with, so the note sits in Game.h. Rechecked 2026-11-28 against the PeakHold fold in TextureMapManager.h (DrawSelection's only other edited header): with the fold included after GameObject.h, after BlockAllocator.h or in place of UnknownTimer, DrawSelection is 1029 for the HiResMeter.h extern and Game.h forward declarations (standalone, `extern class`, or in Game.h's forward-declaration list), and 1025 when Game.h includes HiResMeter.h. With the extern in Game.cpp it is 1828 and AddCircuitRow drops to 747. Paired with DialogUIAnimView (extern in HiResMeter.h) FillFileList returns to 2258 but CreateRacers stays at 13394. |
 | `BikeWheel` (Bike.h) | `Tire` (tire/Tire.h) | 1 | Bike+0x5f0/+0x5f4 are the two wheels LoadBike builds through Tire::Tire 0x00512f10 (RTTI Tire : CollisionObject(+0xb8), MovingPart, CollisionPoint); every BikeWheel field had a Tire member at the same offset (clang layout dump). Conflicting names took Tire's: contactLoad->surfaceGrip, loadWeight->blendWeight, w_0x16c->contactState, nodePosition->wheelCenter, driveForceMagnitude->driveMagnitude, aux/secondaryAux/primaryAux->engine/rotatingShock/inlineShock, groundPoint/groundNormal->surfacePosition/surfaceNormal. Bike's Vec3 math casts Tire's CollisionVec3 members at the use sites. One mangled name changes (UpdateDriveShare@BikeWheel -> UpdateDriveShare@Tire, 0x00513f90), so Group2_VehicleWheel's forwarder goes. Proof over 139 units identical apart from that name and labels. |
-| `BikeRaceKrustyBikeView` (BikeRace.h) | `KrustyBike` (vehicle/KrustyBikeCore.h) | 1 | BikeRace+0x38/+0x3c/+0x40 hold the bikes CreateRacers builds with the KrustyBike constructor 0x0048fa60 (0x1638 bytes; the view's slots were KrustyBike's, vtable 0x00554548 at object_offset 0, GameObject through the vbptr at +4), and every view field had a KrustyBike member at the same offset (clang layout dump). Conflicting names took the canonical ones: heading->bodyForward, restarted->respawnPending, startPosition/startDirection->respawnPosition/respawnHeading, recorderId->netId, messageDelay->clockOffset, finished->hasFinished, recordStateTimer->recordState.timer, bikeView->race, receivedStates->states (KbBikeNetState: state->its KbBikeMessage base, messageFlags->timeReceived, fresh->fullState). Unresolved: BikeRace matches message racerIndex against +0x734 (`aiKind`, was netIndex) and the RacerSlot racerIndex against +0x11c0 (`loaderKind`, was aiMessageIndex), which does not fit KbBikeMessage+0x54 being the +0x11c0 copy. Type differences are cast at the use sites (D3DIMSoultreeObject model nodes, CollisionObject wheels, RaceStatusNode status node, BikeRace race for forceHighLod, Vector3& and int& raw copies, unsigned lapCount/aiKind, char loaderKind). StartFollowing's body moved to BikeRace.cpp. NextBike and the constructor change mangled names, so the game_build.json constructor alias goes. Proof over 26 units identical apart from those names, labels, one fixture's __LINE__ values and the accepted CreateRacers window (retail's 13400 order; pins updated). |
+| `BikeRaceKrustyBikeView` (BikeRace.h) | `KrustyBike` (vehicle/KrustyBikeCore.h) | 1 | BikeRace+0x38/+0x3c/+0x40 hold the bikes CreateRacers builds with the KrustyBike constructor 0x0048fa60 (0x1638 bytes; the view's slots were KrustyBike's, vtable 0x00554548 at object_offset 0, GameObject through the vbptr at +4), and every view field had a KrustyBike member at the same offset (clang layout dump). Conflicting names took the canonical ones: heading->bodyForward, restarted->respawnPending, startPosition/startDirection->respawnPosition/respawnHeading, recorderId->netId, messageDelay->clockOffset, finished->hasFinished, recordStateTimer->recordState.timer, bikeView->race, receivedStates->states (KbBikeNetState: state->its KbBikeMessage base, messageFlags->timeReceived, fresh->fullState). Unresolved: BikeRace matches message racerIndex against +0x734 (`aiKind`, was netIndex) and the RacerSlot racerIndex against +0x11c0 (`loaderKind`, was aiMessageIndex), which does not fit KbBikeMessage+0x54 being the +0x11c0 copy. Type differences are cast at the use sites (D3DIMSoultreeObject model nodes, CollisionObject wheels, RaceStatusNode status node, BikeRace race for forceHighLod, Vector3& and int& raw copies, unsigned lapCount/aiKind, char loaderKind). StartFollowing's body moved to bikerace.cpp. NextBike and the constructor change mangled names, so the game_build.json constructor alias goes. Proof over 26 units identical apart from those names, labels, one fixture's __LINE__ values and the accepted CreateRacers window (retail's 13400 order; pins updated). |
 | `RadarGatePose`, `RadarGateObjectView`, `RadarGateEventView` (TrackOverlay.h) | `RaceGatePose`, `RaceGateObject`, `RaceGateEvent` (new RaceGateEvent.h) | 2 | Both read the Baja/Enduro gate event at TrackGame+0x560 (the demo never allocates it): +0xac count, +0xd8 poses, +0x420 entries. BikeRace.h's records move to RaceGateEvent.h, which TrackOverlay.h also includes. Name conflicts: currentGate/nextGate -> lapGate/nextLapGate (0x00404df0, TrackGameViewOwner), halfWidth -> width (BikeRace's node width), position -> center; the radar's drawEnabled (+0x30) and the 0x23-entry pose array join the shared records. Proof over 22 units identical. |
 | `TrackGameSceneView` (TrackGame.h) | `Scene` (SceneManager.h) | 2 | TrackGameViewOwner+0x2c is BaseQuarryEvent::eventScene, which 0x004df108 sets to `new Scene`; Scene+0xc4 is the soundGroup racesnd.cpp pauses. racesnd.cpp now includes SceneManager.h. The unused TrackGameUIDialogView stays: deleting it moves ProCircuitProcs AddCircuitRow (0x004d59a0) out of its declaration-count window. Proof over 121 units identical apart from labels and the CreateRacers window (now 13400). |
 | `HullPositionView`, `ModelPositionView`, `MeshPositionView`, `HullNodeView`, `ModelNodeView`, `MeshNodeView` (CollisionObject.cpp) | `CollisionHullBody`, `CollisionModelBody`, `CollisionMeshBody` (CollisionShapeTests.h) | 2 | GetShapePosition 0x00436000 reads +0xf8/+0xb8/+0x38, each payload's bodyTransform (+0xc8/+0x88/+0x08) translation row (`_41.._43`); SyncTransformFromNode 0x00435f10 reads each record's sceneNode (+4/+0x10/+0). Proof identical. |
@@ -4987,10 +4987,10 @@ objects; object names as in work/game-build):
 | D+T1..T6+E | BikeRace, DlgProcs, KrustyUI (dialog RTTI records), SoulTreePhysics (SoultreePhysicsObject vtordisp thunks), VisibilityQuadTree (QuadTree RTTI) (COMDAT order); mcm2.exe differs in 1018 bytes |
 
 Every COMDAT-order row also changes the linked mcm2.exe beyond its
-timestamp. The order is not a declaration-count window. KrustyUI.cpp and
-DlgProcs.cpp keep their COMDAT order only with no extra declaration:
+timestamp. The order is not a declaration-count window. krustyui.cpp and
+dlgprocs.cpp keep their COMDAT order only with no extra declaration:
 prefixing 1 to 299 (KrustyUI) or 1 to 63 (DlgProcs) typedefs moves it every
-time. BikeRace.cpp keeps it at 0, 2, 6, 7, 13, 34, 37, 40 and 59 prefixed
+time. bikerace.cpp keeps it at 0, 2, 6, 7, 13, 34, 37, 40 and 59 prefixed
 typedefs. One observation, not proven: T3a reorders the units where
 SoultreeObject.h's typedef is the first declaration of the name
 (SoulTreePhysics, BikeRace), but not KrustyUI, where FileStream.h declares it
@@ -5006,13 +5006,13 @@ first.
   45 (0x00463a30) tests only `al` of slot 4's result (0x00463d1b,
   0x004641dc, 0x004647a6). PCJoystickDevice::GetPovDirection 0x004c3ba0
   returns a full int, which JoystickDevice.h declares, so the bool
-  declaration is what FollowCamera.cpp saw.
+  declaration is what FollowCam.cpp saw.
 
 ## Placeholder members of the race, track and sound headers (2026-11-28)
 
 A pass over the files with the most placeholder members: TrackGame.h,
-Griddraw.h, BikeRace.h, RaceSound.h/racesnd.cpp, Cube.h/Cube.cpp,
-UiInfo.cpp and CarProcedural.cpp. Each row is a rename only; no type,
+Griddraw.h, BikeRace.h, RaceSound.h/racesnd.cpp, Cube.h/cube.cpp,
+uiinfo.cpp and CarProcedural.cpp. Each row is a rename only; no type,
 size, offset or declaration order changed. A byte array that covers
 exactly one member of the record it views keeps its bytes and takes that
 member's name ("bytes kept"), as `skyCube` and `visualCue` already do.
@@ -5121,7 +5121,7 @@ constant or API the value is passed to, so every row is tier 2.
 | Owner | Old | New | Tier | Evidence |
 |---|---|---|---|---|
 | `D3DIMSoulTree::DrawCurrentLod` (D3DIMSoulTree.cpp) | `savedCull`, `savedShade` | `savedTexturePerspective`, `savedShadeMode` | 2 | Saved with GetRenderState(D3DRENDERSTATE_TEXTUREPERSPECTIVE / D3DRENDERSTATE_SHADEMODE) and restored with SetRenderState of the same states. |
-| `DrawableCube::Render3D` (CubeDraw.cpp) | `fog` | `savedShadeMode` | 2 | GetRenderState(D3DRENDERSTATE_SHADEMODE) before the faces, SetRenderState(D3DRENDERSTATE_SHADEMODE) after them. |
+| `DrawableCube::Render3D` (cubedraw.cpp) | `fog` | `savedShadeMode` | 2 | GetRenderState(D3DRENDERSTATE_SHADEMODE) before the faces, SetRenderState(D3DRENDERSTATE_SHADEMODE) after them. |
 | D3DIMSoultreeShadow.cpp and TerrainShadow.cpp shadow draws | `blend` | `savedTexturePerspective` | 2 | GetRenderState(D3DRENDERSTATE_TEXTUREPERSPECTIVE) before the shadow draw, SetRenderState of the same state after it. |
 | `EcoDetailLevel` (EcoSystem.h) | `specular` | `gouraudShading` | 2 | `EcoSystem::SetRenderStates` (0x0045ade0) sets D3DRENDERSTATE_SHADEMODE to D3DSHADE_GOURAUD when it is nonzero and D3DSHADE_FLAT otherwise. No other code reads it. |
 | `EcoDetailLevel` (EcoSystem.h) | `fog` | `texturePerspective` | 2 | `EcoSystem::Render3D` (0x0045b060) passes it as the D3DRENDERSTATE_TEXTUREPERSPECTIVE value when `bladeRenderer` is set. No other code reads it. |
@@ -5157,7 +5157,7 @@ The raw values these APIs take are now enums. Each enum sits in a small
 header included only by the units that spell its values, following the
 DialogEventKind.h precedent. This keeps the declarations out of GameUi.h,
 UIDialog.h, GUIManagerCore.h, KeyboardDevice.h and ControlInterface.h,
-which GameUi.cpp, BikeRace.cpp and Terrain.cpp also include.
+which gameui.cpp, bikerace.cpp and Terrain.cpp also include.
 
 | Enum (header) | API and values | Evidence | Tier |
 | --- | --- | --- | --- |
@@ -5190,7 +5190,7 @@ argument has 92 across 22 units, plus the ModifierHolds body.
 
 ### Deferred
 
-- DlgProcs.cpp and ProCircuitProcs.cpp take none of the UI enums. Any one
+- dlgprocs.cpp and ProCircuitProcs.cpp take none of the UI enums. Any one
   of the headers flips DlgProcs' RTTI COMDAT order and moves AddCircuitRow.
   An `edit->controlType = 12` in DlgProcs therefore stays numeric.
 - SelectGamePicProcs.cpp takes UIControlType but not UITextAlign or
@@ -5198,7 +5198,7 @@ argument has 92 across 22 units, plus the ModifierHolds body.
 - Character and key-down kinds in DialogEventKind.h (11, 12) are left out,
   because two extra enumerators change DlgProcs; they are described in
   comments at the `case 11`/`case 12` sites instead.
-- BikeRace.cpp, Terrain.cpp and GameUi.cpp are not touched, and their
+- bikerace.cpp, Terrain.cpp and gameui.cpp are not touched, and their
   modifier, FindControl and ShowDialog values stay raw.
   ControlInterface::QueueEvent's `modifiers = 0x3f` also stays raw.
 - DIK key codes and EAX property ids were spelled later, in the third pass
@@ -5236,14 +5236,14 @@ one in `work/game/mcm2.exe`, but the ids line up with the retail
 Converted spellings, counting code only:
 - RaceMode: 139 in 14 units.
 - EventType: 196 in 13 units. These include the SPEventDlg/MPEventDlg `AddRow` rows next to their strings.
-- CameraState: 67 in 7 units, mostly FollowCamera.cpp.
+- CameraState: 67 in 7 units, mostly FollowCam.cpp.
 - NetMessageType: 44 in 9 units, covering Send/SendRaw first arguments, receiver tests and the 0x80 bit tests in Net.cpp/NetThread.cpp.
 
 Messages from player 0 carry DPSYS ids and keep their DirectPlayMessages.h names.
 
 #### Deferred
 
-- BikeRace.cpp spells RaceMode, EventType and CameraState but not
+- bikerace.cpp spells RaceMode, EventType and CameraState but not
   NetMessageType. Adding NetMessageType.h as a third header moves
   CreateRacers (0x00419970). Its OnNetworkMessage tests (`type == 1`, 13,
   10, 0x85, 0x84) and the `Send(0x84, ...)` start stamp therefore stay
@@ -5302,9 +5302,9 @@ DPLOBBY.H) unless the row says otherwise. Every object is byte-identical.
   already defines. Units without it get those eight as macros (Vehicle.cpp
   uses DIK_LCONTROL). A new guard macro in PCInputDevice.h itself was tried
   first and changed KrustyUI.obj's RTTI COMDAT order. So did including
-  DIKeyCodes.h in BikeRace.cpp. Even macro names, then, can move that
+  DIKeyCodes.h in bikerace.cpp. Even macro names, then, can move that
   order.
-- BikeRace.cpp therefore defines only the 13 codes it tests, as local
+- bikerace.cpp therefore defines only the 13 codes it tests, as local
   macros. That form is identical, but it does not prove any rule: it was the
   only alternative tried.
 
@@ -5355,14 +5355,14 @@ reverted. None of them is in the tree.
 
 | Header | Split | Units that changed |
 | --- | --- | --- |
-| PCInputDevice.h | DIDEVCAPS +0x18..+0x28, DIDEVICEOBJECTINSTANCEA +0x124..+0x13a | BikeRace.cpp, KrustyUI.cpp |
+| PCInputDevice.h | DIDEVCAPS +0x18..+0x28, DIDEVICEOBJECTINSTANCEA +0x124..+0x13a | bikerace.cpp, krustyui.cpp |
 | PCVideoCard.h | DDBLTFX +0x04..+0x4c and the two colour keys; DDCAPS +0x1c4..+0x1ec | BikeRace, DlgProcs, KrustyUI, OptionProcs, SelectGamePicProcs |
 | RenderInterfaces.h | DDSURFACEDESC2 +0x1c/+0x20 and the colour keys at +0x28..+0x3f | all six dialog and race units |
 | MediaControl.h | DDSURFACEDESC colour keys, `ddpfPixelFormat` (+0x48), `ddsCaps` (+0x68) | all six |
 | PCRenderTarget.h | D3DDEVICEDESC7 `dpcLineCaps` and the tail from +0x1cc to +0x24f | BikeRace, DlgProcs, KrustyUI |
-| ManagedTextureGroup.cpp | its own DDBLTFX copy, `BltFillEffects` | ManagedTextureGroup.cpp itself: DrawSelection's .text (section 103) |
+| TextureCache.cpp | its own DDBLTFX copy, `BltFillEffects` | TextureCache.cpp itself: DrawSelection's .text (section 103) |
 
-"All six" means BikeRace.cpp, DlgProcs.cpp, KrustyUI.cpp, OptionProcs.cpp,
+"All six" means bikerace.cpp, dlgprocs.cpp, krustyui.cpp, OptionProcs.cpp,
 ProCircuitProcs.cpp and SelectGamePicProcs.cpp. In each of these units the
 RTTI `.rdata$r` COMDATs come out in a different order. This is the Wave 18
 declaration count again: every one of these headers is in the include
@@ -5371,10 +5371,10 @@ closure of those six units.
 A pure rename can flip the order too. Bike's loader (0x004fb578..0x004fb5d8)
 stores the rider's box inverse inertia, 1 / (riderMass / 12 * (a^2 + b^2))
 per axis, into SoultreePhysicsBaseObjectCore `field_0xfc`. The member would
-be `riderInvInertia` (tier 2). BikeRace.cpp includes that header, and the
+be `riderInvInertia` (tier 2). bikerace.cpp includes that header, and the
 member name was varied with nothing else changed:
 
-- These names leave BikeRace.cpp identical: `field_0xfd`, `aaaa`,
+- These names leave bikerace.cpp identical: `field_0xfd`, `aaaa`,
   `abcdefghij`, `bcdefghijk` and `abcdefghijk` (10 or 11 characters, or
   fewer).
 - These names move its RTTI COMDATs: `riderInvInertia`, `riderInvInertiaX`,
@@ -5434,7 +5434,7 @@ the pointer's static type, the cast happens at the use site, as before.
 
 | Site | Old | New | Tier | Evidence |
 |---|---|---|---|---|
-| OptionProcs.cpp, DlgProcs.cpp `InterfaceOptionsOf`/`SoundOptionsOf`/`ControlOptionsOf` | `game + 0xc24`, `+ 0xf98`, `+ 0xfe0` | `&game->mode.instrumentOverlayOn`, `&game->mode.cdAudioOn`, `game->mode.responseSliders` | 2 | `mode` sits at TrackGame +0x578. TrackGame.h already places each block's first member at TrackGameMode +0x6ac, +0xa20 and +0xa68. `GraphicsOptionsOf` already used `&game->mode.displayModeIndex`. |
+| OptionProcs.cpp, dlgprocs.cpp `InterfaceOptionsOf`/`SoundOptionsOf`/`ControlOptionsOf` | `game + 0xc24`, `+ 0xf98`, `+ 0xfe0` | `&game->mode.instrumentOverlayOn`, `&game->mode.cdAudioOn`, `game->mode.responseSliders` | 2 | `mode` sits at TrackGame +0x578. TrackGame.h already places each block's first member at TrackGameMode +0x6ac, +0xa20 and +0xa68. `GraphicsOptionsOf` already used `&game->mode.displayModeIndex`. |
 | OptionProcs.cpp `UnknownMessagesOf` | `game + 0x19d4` | `MessagesOf`, returning `game->mode.resourceStrings` | 2 | +0x578 + 0x145c. These are the ten 0x80-byte strings that OptMessagesDlg binds to the "Message0".."Message9" edit boxes. The accessor is a static inline with no symbol. |
 | Griddraw.cpp ReadNode | `data + 0x180`, `blockRanges + 0xc0`, `extra + 0x40` | `data + 1`, `(GridBlockRange*)blockRanges + 16`, `extra + 1` | 2 | One 0x540-byte DebugCalloc holds the 0x180-byte GridNodeDrawData, sixteen 12-byte GridBlockRanges, the 0x40-byte GridNodeExtra and its sixteen 0x2c-byte GridBlockRecords. The 0x1c0 block has no ranges. |
 | Griddraw.cpp WalkVisibleQuadrants | `vertexBuffer + 0xc`, `0x20` | `&((GridVertex*)vertexBuffer)->nx`, `sizeof(GridVertex)` | 2 | LightVertices takes the normals and the stride of the 32-byte GridVertex. |
@@ -5464,10 +5464,10 @@ Still raw, with the reasons:
   owner or message classes. They are not single casts.
 - Camera.cpp `((float*)viewport)[4..5]` is D3DVIEWPORT7's dvMinZ/dvMaxZ in an
   `int viewport[6]`. Typing it would change the declaration.
-- GameUi.cpp's `((int*)position)[0..1]` reads a point passed as an `int`
+- gameui.cpp's `((int*)position)[0..1]` reads a point passed as an `int`
   argument, so the fix would be a signature change.
 - Net.cpp and NetThread.cpp's `*(short*)(message + 2)` and similar reads,
-  and the pixel indexing in EcoSystem.cpp and GameUi.cpp, parse byte
+  and the pixel indexing in EcoSystem.cpp and gameui.cpp, parse byte
   buffers. They are not member accesses.
 - The remaining `Unknown*` names keep the reasons given in the Wave 28 table
   and the 2026-11-28 destructor-slot section. No new RTTI, vtable,

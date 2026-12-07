@@ -1,6 +1,6 @@
 # PCTextureMap texture cloning
 
-`PCTextureMap::Clone` is in [PCTextureMap.cpp](../src/reconstructed/PCTextureMap.cpp) (retail `PCTexMap.cpp`) after
+`PCTextureMap::Clone` is in [PCTexMap.cpp](../src/reconstructed/PCTexMap.cpp) (retail `PCTexMap.cpp`) after
 `CreateSurface`, in retail order, with a `// Not exact` status comment. The
 behaviour test links a validation unit named `PCTexMap.cpp` holding only this
 definition, and checks its body, cleanup/handler code and FuncInfo/unwind map

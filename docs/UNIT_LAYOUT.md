@@ -242,14 +242,14 @@ made.
 Units whose retail range holds functions defined in other `src/` files.
 None of them was moved; the reasons are below.
 
-- `BikeRace.cpp`: the gap `0x004210f0..0x00421d50` holds
+- `bikerace.cpp`: the gap `0x004210f0..0x00421d50` holds
   `WriteRelativePositions` (`0x004210f0`, a near miss now in the unit) and
   the vector helpers at
   `0x00421cb0..0x00421d50`. The helpers are registered in `VectorCalls.cpp`
   and `VectorValueArithmetic.cpp`; the latter is identical on its own. They have
   callers in earlier units and fold across several vector types. That fits
   header-inline operators that are kept out of line here and folded by ICF
-  (strong inference). `BikeRace.cpp` already declares `static inline`
+  (strong inference). `bikerace.cpp` already declares `static inline`
   `operator+`/`operator-`. Moving the helpers in as out-of-line definitions
   would not make the unit identical: `WriteRelativePositions` and the unit's
   `bytes` findings stay.

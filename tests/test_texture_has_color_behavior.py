@@ -66,27 +66,27 @@ class TextureHasColorBehaviorTests(unittest.TestCase):
                 start=text.index(signature);end=text.index('{',start)+1;depth=1
                 while depth:depth+=(text[end]=='{')-(text[end]=='}');end+=1
                 return text[start:end]
-            pc=(ROOT/'src/reconstructed/PCTextureMap.cpp').read_text()
+            pc=(ROOT/'src/reconstructed/PCTexMap.cpp').read_text()
             helper_file=output/'helpers.cpp'
             helper_file.write_text('#include <string.h>\n#include "PCTextureMap.h"\n'
                 'class ActualTexture:public PCTextureMap {public:void* Lock(void*,long*,int);int Unlock(void*);};\n'+
                 extract(pc,'void* PCTextureMap::LockSurface(').replace('PCTextureMap::LockSurface','ActualTexture::Lock')+'\n'+
                 extract(pc,'int PCTextureMap::UnlockSurface(').replace('PCTextureMap::UnlockSurface','ActualTexture::Unlock')+'\n')
             helper_path,helper=compile_source(helper_file,'helpers')
-            _,canonical=compile_source(ROOT/'src/reconstructed/PCTextureMap.cpp','pctexture')
+            _,canonical=compile_source(ROOT/'src/reconstructed/PCTexMap.cpp','pctexture')
             for original,renamed,va,size in [
                 ('?LockSurface@PCTextureMap@@UAEPAXPAXPAJH@Z','?Lock@ActualTexture@@QAEPAXPAXPAJH@Z',0x4c79e0,99),
                 ('?UnlockSurface@PCTextureMap@@UAEHPAX@Z','?Unlock@ActualTexture@@QAEHPAX@Z',0x4c7a50,25)]:
                 for obj,symbol in ((canonical,original),(helper,renamed)):
                     self.assertEqual(obj.symbol_extent(obj.find_symbol(symbol))[1],size)
-                    self.assertTrue(compare(image,obj,symbol,va,size,ROOT/'src/reconstructed/PCTextureMap.bindings.json')['strict_exact'])
+                    self.assertTrue(compare(image,obj,symbol,va,size,ROOT/'src/reconstructed/PCTexMap.bindings.json')['strict_exact'])
             table=canonical.find_symbol('??_7PCTextureMap@@6B@')
             routes={r.virtual_address-table.value:canonical.symbol_by_index[r.symbol_index].name for r in canonical.relocations if r.section_number==table.section_number}
             self.assertEqual(routes[13*4],'?LockSurface@PCTextureMap@@UAEPAXPAXPAJH@Z')
             self.assertEqual(routes[14*4],'?UnlockSurface@PCTextureMap@@UAEHPAX@Z')
             gameui=aggregate
             for symbol,va,size,call in [('??0UIFrame@@QAE@PBDPAXHH1@Z',0x472960,566,0x472ac9),('?LoadFromStream@UIFrame@@QAEHPAXH0@Z',0x472bc0,315,0x472cb9)]:
-                self.assertTrue(compare(image,gameui,symbol,va,size,ROOT/'src/reconstructed/GameUi.bindings.json')['strict_exact'])
+                self.assertTrue(compare(image,gameui,symbol,va,size,ROOT/'src/reconstructed/gameui.bindings.json')['strict_exact'])
                 calls=[(i.address,i.op_str) for i in decoder.disasm(image.bytes_at_va(va,size),va) if i.mnemonic=='call']
                 self.assertIn((call,'0x47b490'),calls)
                 s=gameui.find_symbol(symbol);_,_,relocations=gameui.symbol_extent(s)

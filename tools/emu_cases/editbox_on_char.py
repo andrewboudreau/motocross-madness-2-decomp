@@ -1,6 +1,6 @@
 """UIEditBox::OnChar 0x00474150, slot 20, the edit box's WM_CHAR handler (tools/emu_diff.py case).
 
-The linked body is in src/reconstructed/GameUi.cpp (1018/1044: Backspace and Enter use another
+The linked body is in src/reconstructed/gameui.cpp (1018/1044: Backspace and Enter use another
 scratch register). Offsets from the retail body (tier 1): edit box +0x74 event code, +0xb8 owner
 dialog (+0x18 render context, its +0x48 the DirectDraw surface; +0x34 GUI user, its +0x1d4 the
 focus control; +0xd8 dialog font), +0xbc owner GUI (+0x34c sound volume), +0xc0 text, +0xd0
@@ -25,7 +25,7 @@ import struct
 
 RETAIL_VA = 0x00474150
 SYMBOL = '?OnChar@UIEditBox@@UAEHH@Z'
-SOURCE = 'src/reconstructed/GameUi.cpp'
+SOURCE = 'src/reconstructed/gameui.cpp'
 CHARPREV, ISLEAD, SELECTOBJ, EXTENT = 0x005502f0, 0x005501bc, 0x00550078, 0x00550084
 BINDINGS = {'__imp__CharPrevA@8': CHARPREV, '__imp__IsDBCSLeadByte@4': ISLEAD,
             '__imp__SelectObject@8': SELECTOBJ, '__imp__GetTextExtentPoint32A@16': EXTENT}

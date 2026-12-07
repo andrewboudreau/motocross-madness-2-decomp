@@ -53,21 +53,21 @@ Unregistered `.CRT$XCU` entries are not listed.
 | 0 | 401950-4019cc | 5776d0 | none | Arrow.cpp | own static at the top of the unit |
 | 1-5 | 402050-403d4b | 5776d8 | AuralScape | AuralScape.cpp | consistent |
 | 18-27 | 40d070-414360 | 5779f0 | BikeAI | BikeAI.cpp | consistent; vectors listed before own statics |
-| 32-35 | 41cdf0-41cf2b | 578e50 | BikeRace | BikeRace.cpp | consistent (mid-file) |
+| 32-35 | 41cdf0-41cf2b | 578e50 | BikeRace | bikerace.cpp | consistent (mid-file) |
 | 45-48 | 42d250-42d38b | 579670 | BoundingBoxTreeBuild | BoundingBoxTreeBuild.cpp | consistent (mid-file) |
 | 49-52 | 42f250-42f38b | 5796b0 | none | Camera.cpp | consistent by position (after Camera code) |
 | 53-56 | 430eb0-430feb | 5796f0 | CarProcedural | CarProcedural.cpp | consistent |
 | 62-65 | 43b050-43b18b | 5797e0 | CollisionPoint (y axis 0x579810) | CollisionPoint.cpp | consistent (mid-file) |
 | 66-69 | 43c8e0-43ca1b | 579820 | ConstraintMethodCollisionModel | ConstraintMethodCollisionModel.cpp | consistent |
-| 70-73 | 43d750-43d88b | 579860 | cube | Cube.cpp | consistent |
-| 74-81 | 43d890-43e9ab | 5798a8 | none | CubeDraw.cpp | consistent (CUBE.md) |
+| 70-73 | 43d750-43d88b | 579860 | cube | cube.cpp | consistent |
+| 74-81 | 43d890-43e9ab | 5798a8 | none | cubedraw.cpp | consistent (CUBE.md) |
 | 86-89 | 4466e0-44681b | 57ef58 | none | D3DIMSoultreeMotnctrl.cpp | consistent by position |
 | 90-93 | 4477d0-44790b | 57ef98 | none | D3DIMSoultreeShadow.cpp | consistent; own static `0x00446820` is listed after, at 94 |
 | 94 | 446820-446830 | 581eb8 | D3DIMSoultreeShadow | D3DIMSoultreeShadow.cpp | own static: the shadow-vertex array's empty inline constructor (`$E14` thunk, bare-`ret` `$E13`) |
-| 95-98 | 453d50-453e8b | 59adb0 | dlgprocs | DlgProcs.cpp | consistent (mid-file) |
+| 95-98 | 453d50-453e8b | 59adb0 | dlgprocs | dlgprocs.cpp | consistent (mid-file) |
 | 117 | 467100-46712b | 65b478 | FontTexture, Game, TextService | FontTexture.cpp | consistent (shared global) |
 | 118-127 | 467850-46798f | 65b490.. | Game | Game.cpp | consistent |
-| 128-131 | 46e870-46ea5b | 65b550 | none | GameUi.cpp | consistent (mid-file) |
+| 128-131 | 46e870-46ea5b | 65b550 | none | gameui.cpp | consistent (mid-file) |
 | 136-141 | 47dda0-4808fb | 6754b0 | Griddraw, Terrain (global grid size) | Griddraw.cpp | consistent |
 | 142-146 | 484dd0-48836b | 67b428 | none | GUIManager.cpp | ambiguous position; left as is |
 | 167-170 | 49dd30-49de6b | 67c4a8 | none | LightEmitter.cpp | ambiguous: opens LightEmitter.cpp or closes the code at `0x0049bf10..` |

@@ -1,6 +1,6 @@
 # Creating texture surfaces
 
-`PCTextureMap::CreateSurface` is in [PCTextureMap.cpp](../src/reconstructed/PCTextureMap.cpp) (retail `PCTexMap.cpp`) after
+`PCTextureMap::CreateSurface` is in [PCTexMap.cpp](../src/reconstructed/PCTexMap.cpp) (retail `PCTexMap.cpp`) after
 `CreateSystemSurface` `0x004c68e0`, in retail order, with a `// Not exact`
 status comment and its source-level render-state append helper. The
 behaviour test links a validation unit holding the two. The provider is required

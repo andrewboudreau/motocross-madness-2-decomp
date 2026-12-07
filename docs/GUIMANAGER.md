@@ -77,7 +77,7 @@ UIDialog at the method boundary; still-provisional dialog subclass views use
 explicit casts rather than asserting their complete inheritance. TrackGame's
 slot-26 dispatch is named by the shared base declaration, MarkPendingRelease.
 
-KrustyUI::Create (`0x004988a0`, canonical and exact in KrustyUI.cpp) expresses SetUp's actual ten arguments (`ret 0x28` at
+KrustyUI::Create (`0x004988a0`, canonical and exact in krustyui.cpp) expresses SetUp's actual ten arguments (`ret 0x28` at
 `0x004857ea`) and AppendSibling's separate second argument, -1. Retail calls
 SetUp at `0x00498a6b`, then pushes its returned object and calls AppendSibling
 at `0x00498a73`; the -1 was pushed before SetUp's argument list. The font-size

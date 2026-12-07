@@ -82,14 +82,14 @@ class TextureCloneBehaviorTests(unittest.TestCase):
                 self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
                 return obj, CoffObject(obj)
 
-            # Clone lives in PCTextureMap.cpp (retail PCTexMap.cpp); the candidate is a
+            # Clone lives in PCTexMap.cpp (retail PCTexMap.cpp); the candidate is a
             # validation unit holding only it, the aggregate the canonical unit.
             unit = output / 'PCTexMap.cpp'
-            unit.write_text(standalone_source(ROOT / 'src/reconstructed/PCTextureMap.cpp', ['PCTextureMap::Clone']),
+            unit.write_text(standalone_source(ROOT / 'src/reconstructed/PCTexMap.cpp', ['PCTextureMap::Clone']),
                             encoding='latin-1')
             candidate_path, candidate = compile_source(unit, 'candidate')
             fixture_path, _ = compile_source(ROOT / 'tests/fixtures/texture_clone_compare.cpp', 'fixture', True)
-            _, aggregate = compile_source(ROOT / 'src/reconstructed/PCTextureMap.cpp', 'aggregate')
+            _, aggregate = compile_source(ROOT / 'src/reconstructed/PCTexMap.cpp', 'aggregate')
             # Private validation compiles the complete current canonical helper body;
             # the generated name avoids a collision with its observing callback.
             canonical = (ROOT / 'src/reconstructed/Tgafile.cpp').read_text()
@@ -111,7 +111,7 @@ class TextureCloneBehaviorTests(unittest.TestCase):
             self.assertEqual({s.name for s in candidate.symbols if s.storage_class == 2 and s.section_number == 0}, IMPORTS)
             self.assertFalse(any(s.name.startswith('.CRT') for s in candidate.sections))
             for coff in (candidate, aggregate):
-                report = compare(image, coff, SYMBOL, 0x4c71c0, 600, ROOT / 'src/reconstructed/PCTextureMap.bindings.json')
+                report = compare(image, coff, SYMBOL, 0x4c71c0, 600, ROOT / 'src/reconstructed/PCTexMap.bindings.json')
                 self.assertFalse(report['strict_exact'])
                 self.assertEqual(report['strict_match']['matching_positions'], 333)
 
@@ -170,14 +170,15 @@ class TextureCloneBehaviorTests(unittest.TestCase):
                              [('.text$x', 62), ('.xdata$x', 48)])
             self.assertEqual(owned_sections(candidate), owned_sections(aggregate))
             for owner, constructor, destructor, wrapper, table, ctor_va, ctor_size, dtor_va, dtor_size, wrapper_va in [
-                ('PCTextureMap', '??0PCTextureMap@@QAE@PAVTextureMapManager@@H@Z', '??1PCTextureMap@@UAE@XZ',
+                ('PCTexMap', '??0PCTextureMap@@QAE@PAVTextureMapManager@@H@Z', '??1PCTextureMap@@UAE@XZ',
                  '??_GPCTextureMap@@UAEPAXI@Z', 0x555fec, 0x4c5f00, 46, 0x4c5f50, 227, 0x4c5f30),
                 ('ManagedTexture', '??0ManagedTexture@@QAE@PAVTextureMapManager@@@Z', '??1ManagedTexture@@UAE@XZ',
                  '??_GManagedTexture@@UAEPAXI@Z', 0x558430, 0x510500, 123, 0x5105a0, 110, 0x510580),
             ]:
                 _, provider = compile_source(ROOT / f'src/reconstructed/{owner}.cpp', owner)
                 self.assertEqual(struct.unpack('<I', image.bytes_at_va(table, 4))[0], wrapper_va)
-                provider_table = provider.find_symbol(f'??_7{owner}@@6B@')
+                cls = constructor[len('??0'):constructor.index('@@')]  # owner is the unit's file stem
+                provider_table = provider.find_symbol(f'??_7{cls}@@6B@')
                 first_slot = [r for r in provider.relocations if r.section_number == provider_table.section_number
                               and r.virtual_address == provider_table.value]
                 self.assertEqual(len(first_slot), 1)

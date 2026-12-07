@@ -73,7 +73,7 @@ its field-of-view products. The casts emit nothing; without them (1237/1291)
 the `mov edi, esp` of each by-value LookAt copy is scheduled right after the
 `sub esp, 0xc` instead of after the vtable and source loads. One dead probe
 store in the block has the same effect, so the gap was one IL unit per arm.
-The same two casts make SPBikeRiderDlg slot 10 (DlgProcs.cpp `0x0044fae0`,
+The same two casts make SPBikeRiderDlg slot 10 (dlgprocs.cpp `0x0044fae0`,
 1181 -> 1235/1235) and MPBikeRiderDlg slot 10 (SelectGamePicProcs.cpp
 `0x004f8820`, 1214 -> 1268/1268) exact; those units are not changed here.
 The `UnknownProCircuitSkinned` view is the same object as DlgProcs.h's
@@ -150,7 +150,7 @@ PCBunnyDlg::HandleEvent (0x004d9860, 1122 bytes, 1068 match): the
   a cash-and-shortfall setter) are all worse than the locals form in the
   same standalone unit (485 or less against its 586).
 PCCentralBikeRiderDlg::Tick (0x004d72c0, 1291 bytes, 1237
-  match before the angle casts; exact now): as SPBikeRiderDlg slot 10 (DlgProcs.cpp), only the
+  match before the angle casts; exact now): as SPBikeRiderDlg slot 10 (dlgprocs.cpp), only the
   scheduling of the by-value Vector3 copies for the camera call differed.
   kVec3YAxis is this unit's own copy at 0x00689b28 (ProCircuitProcs.cpp's
   `$E` vector, as in the canonical bindings); the sample had bound

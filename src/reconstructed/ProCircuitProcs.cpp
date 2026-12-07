@@ -26,7 +26,7 @@
 extern "C" Vector3* __stdcall D3DRMVectorRotate(Vector3* result, Vector3* vector, Vector3* axis,
                                                 float theta);
 
-// Inline vector helpers of the bike views (as in DlgProcs.cpp).
+// Inline vector helpers of the bike views (as in dlgprocs.cpp).
 static inline Vector3 VectorDifference(const Vector3& a, const Vector3& b) {
     return Vector3(a.x - b.x, a.y - b.y, a.z - b.z);
 }
@@ -49,7 +49,7 @@ static inline Vector3& operator*=(Vector3& v, float scale) {
     return v;
 }
 
-// The four vector constants of many retail files (see Cube.cpp):
+// The four vector constants of many retail files (see cube.cpp):
 // 0x00689b08, 0x00689b18, 0x00689b28 and 0x00689af8, initialised by
 // 0x004da3e0..0x004da51b, after this file's last function. 0x004d6abb reads
 // the first and 0x004d73df passes the third. The set before the first

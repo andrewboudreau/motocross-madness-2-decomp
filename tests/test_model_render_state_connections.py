@@ -24,8 +24,8 @@ ROOT = Path(__file__).resolve().parents[1]
 MODEL = 'src/reconstructed/D3DIMSoulTree.cpp'
 NODE = 'src/krusty2/soultree/soultree.cpp'
 SOURCES = ('src/krusty2/vehicle/Bike.cpp', 'src/krusty2/vehicle/Vehicle.cpp',
-    'src/krusty2/vehicle/KrustyBike.cpp', 'src/reconstructed/BikeRace.cpp',
-    'src/reconstructed/KrustyUI.cpp', 'src/reconstructed/SceneManager.cpp',
+    'src/krusty2/vehicle/KrustyBike.cpp', 'src/reconstructed/bikerace.cpp',
+    'src/reconstructed/krustyui.cpp', 'src/reconstructed/SceneManager.cpp',
     'src/krusty2/soultree/SoulTreePhysics.cpp',
     MODEL, NODE)
 PROVIDERS = (
@@ -122,7 +122,7 @@ class ModelRenderStateConnectionsTests(unittest.TestCase):
                 counts.append(sum(name in RENAMES.values() for name in names))
                 imported.update(names)
                 self.assertFalse(set(names) & RENAMES.keys(), source)
-            # The two Load branches share one emitted SetLod call site. BikeRace.cpp's
+            # The two Load branches share one emitted SetLod call site. bikerace.cpp's
             # 27 are SetDetailLevel's six ApplyLodSettings, Create's three 0x004444c0
             # calls, and the camera's StartFollowing (inlined three times in AimCamera)
             # with two SetLod and four SetLowestLod calls each.

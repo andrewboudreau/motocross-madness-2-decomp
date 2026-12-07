@@ -17,7 +17,7 @@ from tools.run_calibration import CASES
 from test_garage_shadow_connections import function_text
 
 ROOT = Path(__file__).resolve().parents[1]
-GARAGE = 'src/reconstructed/KrustyUI.cpp'
+GARAGE = 'src/reconstructed/krustyui.cpp'
 TREE = 'src/krusty2/soultree/soultree.cpp'
 RENDER = 'src/reconstructed/D3DIMSoulTree.cpp'
 CHARACTER = 'src/krusty2/motion/D3DIMSoultreeMotnctrl.cpp'
@@ -129,7 +129,7 @@ class GarageSetterConnectionsTests(unittest.TestCase):
                 self.assertTrue(compare(retail, objects[source], symbol, va, size, binding)['strict_exact'],
                                 (source, symbol, va))
                 strict += 1
-            # KrustyUI::Create (0x4988a0) is one of the strict KrustyUI.cpp cases.
+            # KrustyUI::Create (0x4988a0) is one of the strict krustyui.cpp cases.
             self.assertIn((GARAGE, '?Create@KrustyUI@@QAEPAVGameObject@@PAVRenderTarget@@H@Z', 0x4988a0, 1104),
                           [case[:4] for case in cases])
             compiler = Path(os.environ['VC6_ROOT'])

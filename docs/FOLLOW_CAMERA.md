@@ -61,7 +61,7 @@ immediate.
 
 Three bodies are still near misses (slot 45 `0x00463a30` is exact since
 2026-12-04). They sit in
-`src/reconstructed/FollowCamera.cpp` (retail FollowCam.cpp) in retail order,
+`src/reconstructed/FollowCam.cpp` (retail FollowCam.cpp) in retail order,
 each with a `Not exact` status comment; the source forms tried are listed in
 [Near misses: forms tried](#near-misses-forms-tried). The per-frame Tick's
 nonexact build review, initializer proof and native behavioral boundary are
@@ -96,7 +96,7 @@ triple's first/third components, and calls `0x00460b50` (a cdecl
 `float(float)` that returns 0 for 0 and otherwise approximates a square root
 by halving the exponent and looking up a table) on the sum of their squares.
 +0x258 becomes `((200 - r) / 180) * 60 + 10`, clamped to [10, 70], and the
-triple is passed by value to slot 29. `src/reconstructed/FollowCamera.bindings.json`
+triple is passed by value to slot 29. `src/reconstructed/FollowCam.bindings.json`
 binds each VC6 float literal to a retail constant whose value was checked
 against the literal, plus the direct call. Names, the triple's type and the
 helper's identity remain provisional. Writing `/ 180.0f * 60.0f` without the
@@ -290,7 +290,7 @@ Several shapes record source structure:
 
 VehicleCamera.cpp's extent: its `.CRT$XCU` set (336-339) is emitted between
 slot 51 (`0x0052cec0`) and slot 75 (`0x0052d010`); the zero vector the code
-reads is that set's, so the vectors are file statics of the unit. VfwDeco.cpp
+reads is that set's, so the vectors are file statics of the unit. vfwdeco.cpp
 starts at `0x0052d050`.
 
 Slot 36 (`0x0052cc80`, 573 bytes) is exact. Its tolerances are 10 while
@@ -478,7 +478,7 @@ The rows are copied x, y, z through `m[][]` in forward, up, position order.
 That gives retail's interleaved eax/ecx/edx copies; operator() or other
 orders serialise them.
 
-Near misses (in `src/reconstructed/FollowCamera.cpp`):
+Near misses (in `src/reconstructed/FollowCam.cpp`):
 - The constructor, already known.
 - Slot 10 `0x00465c20` (3672 bytes, the per-frame update): 13 bytes differ,
   with no member-pointer or reference-cast workarounds. The remaining bytes
@@ -515,7 +515,7 @@ provisional; `bool` is ruled out by that override.
 ## Near misses: forms tried
 
 Carried over from the header of the former `samples/camera` aggregate when
-its four bodies moved into FollowCamera.cpp. Matching positions are
+its four bodies moved into FollowCam.cpp. Matching positions are
 against the complete retail extents.
 
 ### Constructor `0x00462ee0`

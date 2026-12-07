@@ -19,8 +19,8 @@ from tools.match import compare
 from tools.run_calibration import CASES
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCES = ('src/krusty2/vehicle/Bike.cpp', 'src/reconstructed/BikeRace.cpp',
-           'src/reconstructed/KrustyUI.cpp', 'src/krusty2/motion/Motnctrl.cpp')
+SOURCES = ('src/krusty2/vehicle/Bike.cpp', 'src/reconstructed/bikerace.cpp',
+           'src/reconstructed/krustyui.cpp', 'src/krusty2/motion/Motnctrl.cpp')
 FIND = '?FindMotion@Character@@QAEPAUMotion@@PBDH@Z'
 SET = '?SetMotionByName@Character@@QAEXPBD@Z'
 PROVIDERS = (
@@ -30,7 +30,7 @@ PROVIDERS = (
     ('void Character::SetMotion(', '?SetMotion@Character@@QAEXPAUMotion@@@Z', 0x4a8b40, 27),
 )
 # Full resolved candidates captured before this connection, pinned in tests/pins.json
-# as resolved:SOURCE:0xVA. These hashes guard preservation, including four complete BikeRace.cpp near misses and the four Motnctrl.cpp
+# as resolved:SOURCE:0xVA. These hashes guard preservation, including four complete bikerace.cpp near misses and the four Motnctrl.cpp
 # ones, not fidelity.
 PARTIAL = [
     ('src/krusty2/vehicle/Bike.cpp', 'ApplyCollisionEvent@Bike', 4215184, 2874),
@@ -40,10 +40,10 @@ PARTIAL = [
     ('src/krusty2/vehicle/Bike.cpp', 'ComputeSlideAngle@Bike', 4243456, 1015),
     ('src/krusty2/vehicle/Bike.cpp', 'IntegrateSteerTorque@Bike', 4236576, 2272),
     ('src/krusty2/vehicle/Bike.cpp', 'LoadBike@Bike', 4225472, 6745),
-    ('src/reconstructed/BikeRace.cpp', '?NextCameraTarget@BikeRace@@', 4321744, 881),
-    ('src/reconstructed/BikeRace.cpp', '?WriteRelativePositions@BikeRace@@', 4329712, 2940),
-    ('src/reconstructed/BikeRace.cpp', '?Create@BikeRace@@', 4292304, 6745),
-    ('src/reconstructed/BikeRace.cpp', '?CreateRacers@BikeRace@@', 4299120, 13428),
+    ('src/reconstructed/bikerace.cpp', '?NextCameraTarget@BikeRace@@', 4321744, 881),
+    ('src/reconstructed/bikerace.cpp', '?WriteRelativePositions@BikeRace@@', 4329712, 2940),
+    ('src/reconstructed/bikerace.cpp', '?Create@BikeRace@@', 4292304, 6745),
+    ('src/reconstructed/bikerace.cpp', '?CreateRacers@BikeRace@@', 4299120, 13428),
     ('src/krusty2/motion/Motnctrl.cpp', '?LoadVue@MotionManager@@', 4873792, 1090),
     ('src/krusty2/motion/Motnctrl.cpp', '?AdvanceMotionInterpolated@Character@@UAEHMHPBH@Z', 4878528, 3327),
     ('src/krusty2/motion/Motnctrl.cpp', '?RotatePose@@', 4881856, 523),

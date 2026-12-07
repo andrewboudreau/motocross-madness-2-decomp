@@ -8,7 +8,7 @@ focused control frames the caret (FrameRect, GetStockObject) and, when the game'
 index is set, moves the IME composition window (ImmGetContext, ImmGetOpenStatus,
 ImmSetCompositionWindow, ImmReleaseContext through their thunks 0x00533064..0x00533076).
 Last it restores the redraw count and either requests a redraw (slot 50) or sets needsRedraw.
-The linked body is src/reconstructed/GameUi.cpp's.
+The linked body is src/reconstructed/gameui.cpp's.
 
 Offsets from retail: owner dialog +0xb8 (background +0x110, GUI user +0x34 whose focus
 control is +0x1d4, screen-area left +0x160, font height +0xdc), render context +0x18,
@@ -25,7 +25,7 @@ triage (docs/FAR_MISS_TRIAGE.md).
 """
 RETAIL_VA = 0x004738a0
 SYMBOL = '?Draw@UIEditBox@@UAEHXZ'
-SOURCE = 'src/reconstructed/GameUi.cpp'
+SOURCE = 'src/reconstructed/gameui.cpp'
 TRACK_GAME = 0x0056e26c
 DRAW_IMAGE, BEGIN_DRAW = 0x00404480, 0x0046ed70
 PROBES = {0x00473940: 'blit', 0x004739a7: 'centre, too wide', 0x00473b2a: 'caret',

@@ -2,9 +2,9 @@
 // name; no __FILE__ or RTTI). The run sits between Motnctrl.cpp (last xref
 // 0x004a9a87) and MSZoneInterface.cpp (first xref 0x004aa36c). Two views of
 // the race view owner's objects are implemented here: the tag ball at
-// TrackGameViewOwner+0xdc (BikeRace.cpp 0x00422dec applies replay deltas
+// TrackGameViewOwner+0xdc (bikerace.cpp 0x00422dec applies replay deltas
 // through 0x004a9aa0; 0x00420a91 hands it the recorder) and the owner itself
-// (DlgProcs.cpp 0x0042062a/0x004527ef pick the followed racer; KrustyBike.cpp
+// (dlgprocs.cpp 0x0042062a/0x004527ef pick the followed racer; KrustyBike.cpp
 // 0x0048db13/0x00497986 switch it).
 
 #include <stdlib.h>

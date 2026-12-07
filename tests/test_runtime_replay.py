@@ -116,7 +116,7 @@ class ReplayRetailTests(unittest.TestCase):
         from mcm2tool.pe import PEImage
         pe = PEImage(os.environ['MCM2_EXE'])
         slot = constants()['GAMEOBJECT_MARK_PENDING_RELEASE']
-        dialog_vtable = 0x00552a9c  # ??_7UIDialog@@6B@ (GameUi.bindings.json)
+        dialog_vtable = 0x00552a9c  # ??_7UIDialog@@6B@ (gameui.bindings.json)
         entry = struct.unpack('<I', pe.bytes_at_va(dialog_vtable + 4 * slot, 4))[0]
         self.assertEqual(entry, 0x004692c0)  # ?MarkPendingRelease@GameObject@@UAEXXZ
 

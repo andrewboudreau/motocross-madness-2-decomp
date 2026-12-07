@@ -1,7 +1,7 @@
 # Replay playback tick
 
 The complete `VCRInterface::Tick(float)` candidate sits in
-`src/reconstructed/Recorder.cpp` (retail `recorder.cpp`) between `0x004e7a90`
+`src/reconstructed/recorder.cpp` (retail `recorder.cpp`) between `0x004e7a90`
 and `0x004e86d0`; it moved in unchanged from its sample. The class identity
 comes from RTTI; the replay field and helper names remain provisional.
 `tests/test_recorder_tick_behavior.py` compiles a validation unit holding only
@@ -21,7 +21,7 @@ Indirect calls use Enter/LeaveCriticalSection at IAT addresses `0x0055025c`
 and `0x00550284`, either directly or through registers with verified loads,
 and the cdecl record callback at receiver offset `0x80`. The body has no
 local EH registration or cleanup funclet. Its seven game helper dependencies
-already have canonical definitions in `Recorder.cpp` and `VCR.cpp`.
+already have canonical definitions in `recorder.cpp` and `VCR.cpp`.
 
 Authentic VC6 SP3 `/O2` emits **2,448 bytes**, with **276 matching positions**
 against the full retail extent. This is explicitly nonexact. The validation unit

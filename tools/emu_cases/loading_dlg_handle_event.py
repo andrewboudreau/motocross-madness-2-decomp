@@ -1,7 +1,7 @@
 """LoadingDlg::HandleEvent 0x00451020, the loading dialog that ends itself once the race has
 loaded (tools/emu_diff.py case, call-record/replay mode).
 
-The linked body is src/reconstructed/DlgProcs.cpp. The event is an init (kind 5: finds the
+The linked body is src/reconstructed/dlgprocs.cpp. The event is an init (kind 5: finds the
 progress area, builds its progress bar and starts the load), a kind 6 (ends the load
 progress), the dialog timer (kind 7) or another kind. On the timer, g_LoadingTimerTicks
 0x0059adfc counts up; from 10 on, EndDialog 0x0046ff30 runs on the event's dialog (+0xc),
@@ -19,7 +19,7 @@ from tools.emu_cases.kb_simulate_frame import install_seh_segment
 
 RETAIL_VA = 0x00451020
 SYMBOL = '?HandleEvent@LoadingDlg@@UAEXPAUDialogEvent@@@Z'
-SOURCE = 'src/reconstructed/DlgProcs.cpp'
+SOURCE = 'src/reconstructed/dlgprocs.cpp'
 FPCWS = (0x027f,)
 TRACK_GAME, TICKS = 0x0056e26c, 0x0059adfc
 NEW, PROGRESS_BAR = 0x004a3010, 0x0047b020

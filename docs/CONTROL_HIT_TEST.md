@@ -37,7 +37,7 @@ Unlock, so a callback can change the release receiver.
 
 ## Functional build review
 
-`src/reconstructed/GameUi.cpp` contains the two unchanged complete readable
+`src/reconstructed/gameui.cpp` contains the two unchanged complete readable
 candidates, at their retail positions and marked `Not exact` (until 2026-11-28 in `samples/ui/`, included by the aggregate `samples/ui/GameUiNearMisses.cpp`; the move kept every score and resolved digest). VC6 SP3 `/O2 /GR /GX /MT` emits **328 bytes with 256 matching
 positions** for UIButton and **303 bytes with 231 matching positions** for
 UIMultiState, against the full 354/329-byte retail bodies. Neither is strict.

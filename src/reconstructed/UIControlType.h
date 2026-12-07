@@ -2,7 +2,7 @@
 
 // UIControl::controlType values, for the dialog procedures that pass them to
 // UIDialog::FindControl. Kept out of GameUi.h and UIDialog.h (the API's
-// headers), which GameUi.cpp includes; like DialogEventKind.h, only the units
+// headers), which gameui.cpp includes; like DialogEventKind.h, only the units
 // that spell the values include this file. The names are the
 // reconstruction's (docs/NAMING.md).
 

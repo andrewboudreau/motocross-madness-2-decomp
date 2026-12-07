@@ -1,5 +1,5 @@
 {
-  "note": "Complete resolved candidates are pinned; preservation is not retail fidelity. Explicit provider joins preserve bytes and target destinations. Shared racer declarations exchange independent XOR EDI/MOV EBX instructions at CreateRacers offsets538..545, with no interior entry; all other bytes and destinations are unchanged. Its nonexact score is13390/13428 (previously13396); old/new full hashes and evidence are in BIKE_RACE_STATE_CONNECTIONS.md. The BikeRaceNearMisses aggregate sample was retired: Create, CreateRacers, NextCameraTarget and WriteRelativePositions are pinned in BikeRace.cpp, and AimCamera is exact there.",
+  "note": "Complete resolved candidates are pinned; preservation is not retail fidelity. Explicit provider joins preserve bytes and target destinations. Shared racer declarations exchange independent XOR EDI/MOV EBX instructions at CreateRacers offsets538..545, with no interior entry; all other bytes and destinations are unchanged. Its nonexact score is13390/13428 (previously13396); old/new full hashes and evidence are in BIKE_RACE_STATE_CONNECTIONS.md. The BikeRaceNearMisses aggregate sample was retired: Create, CreateRacers, NextCameraTarget and WriteRelativePositions are pinned in bikerace.cpp, and AimCamera is exact there.",
   "partials": [
     [
       "src/krusty2/soultree/SoulTreePhysics.cpp",
@@ -116,25 +116,25 @@
       2920
     ],
     [
-      "src/reconstructed/BikeRace.cpp",
+      "src/reconstructed/bikerace.cpp",
       "?NextCameraTarget@BikeRace@@",
       4321744,
       881
     ],
     [
-      "src/reconstructed/BikeRace.cpp",
+      "src/reconstructed/bikerace.cpp",
       "?WriteRelativePositions@BikeRace@@",
       4329712,
       2940
     ],
     [
-      "src/reconstructed/BikeRace.cpp",
+      "src/reconstructed/bikerace.cpp",
       "?Create@BikeRace@@",
       4292304,
       6745
     ],
     [
-      "src/reconstructed/BikeRace.cpp",
+      "src/reconstructed/bikerace.cpp",
       "?CreateRacers@BikeRace@@",
       4299120,
       13428

@@ -14,7 +14,7 @@ class BackgroundImage;
 // file's.
 
 // cdecl 0x0047b570 (gameui.cpp): resizes a DebugMalloc'd block (also
-// declared by KrustyUI.cpp).
+// declared by krustyui.cpp).
 void* ResizeDebugBlock(void* block, unsigned int size);
 
 // dlgprocs.cpp's 0x0044b0a0 / 0x0044b0e0 (declared in DlgProcs.h too):

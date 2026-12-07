@@ -17,7 +17,7 @@ from tools.match import compare
 from tools.run_calibration import CASES
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCES = ('src/reconstructed/PCTextureMap.cpp', 'src/reconstructed/ProCircuitProcs.cpp')
+SOURCES = ('src/reconstructed/PCTexMap.cpp', 'src/reconstructed/ProCircuitProcs.cpp')
 PROVIDER = '?ExpandLzw@@YAXPAEPBXH@Z'
 RETIRED = '?ExpandLzw@@YAXPAX0H@Z'
 

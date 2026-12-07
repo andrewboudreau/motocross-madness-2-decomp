@@ -20,7 +20,7 @@ empty `$E` pair (`0x004e58a0`), for the two debug line arrays
 block, and the `.CRT$XCU` order is racesnd.cpp's set, this unit's
 vectors, then `0x004e58a0`. A unit's entries are contiguous; this follows
 the cube.cpp pattern. recorder.cpp therefore starts at `0x004e6f80`, and
-the eight `$E` cases moved here from Recorder.cpp.
+the eight `$E` cases moved here from recorder.cpp.
 
 Exact: 22 calibration cases:
 - The three list helpers `0x004e5c70`, `0x004e5ca0` and `0x004e5f10`.

@@ -56,11 +56,11 @@ class UIEditEventsTests(unittest.TestCase):
         with tempfile.TemporaryDirectory(prefix='mcm2-ui-edit-events-') as directory:
             output = Path(directory)
             helper = output / 'helpers.cpp'
-            canonical = (ROOT / 'src/reconstructed/GameUi.cpp').read_text()
+            canonical = (ROOT / 'src/reconstructed/gameui.cpp').read_text()
             helper.write_text('#include "GameUi.h"\n#include "DialogProc.h"\n' + '\n'.join(
                 function_text(canonical, signature) for signature, _, _, _ in HELPERS))
             paths, objects = {}, {}
-            for source in ('src/reconstructed/UIEditBoxEvents.cpp', 'src/reconstructed/GameUi.cpp',
+            for source in ('src/reconstructed/UIEditBoxEvents.cpp', 'src/reconstructed/gameui.cpp',
                            str(helper), 'tests/fixtures/ui_edit_events.cpp'):
                 path = output / (Path(source).stem + '.obj')
                 result = subprocess.run([sys.executable, str(ROOT / 'tools/compile.py'), str(ROOT / source),
@@ -79,11 +79,11 @@ class UIEditEventsTests(unittest.TestCase):
                 self.assertTrue(compare(image, provider, symbol, address, extent,
                     ROOT / 'src/reconstructed/UIEditBoxEvents.bindings.json')['strict_exact'])
             for _, symbol, address, extent in HELPERS:
-                for obj in (objects['GameUi'], objects['helpers']):
+                for obj in (objects['gameui'], objects['helpers']):
                     self.assertEqual(obj.symbol_extent(obj.find_symbol(symbol))[1], extent)
                     self.assertTrue(compare(image, obj, symbol, address, extent,
-                        ROOT / 'src/reconstructed/GameUi.bindings.json')['strict_exact'], symbol)
-            obj = objects['GameUi']
+                        ROOT / 'src/reconstructed/gameui.bindings.json')['strict_exact'], symbol)
+            obj = objects['gameui']
             entry = obj.find_symbol('??_7UIEditBox@@6B@')
             relocs = {r.virtual_address: obj.symbol_by_index[r.symbol_index] for r in obj.relocations
                       if r.section_number == entry.section_number}

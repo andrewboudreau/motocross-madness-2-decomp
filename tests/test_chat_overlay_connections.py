@@ -53,7 +53,7 @@ ChatOverlay* RaceChat(BikeRace* race) { return race->chatOverlay; }
             objects = {}
             for name, source in (
                     ('layout', fixture),
-                    ('race', ROOT / 'src/reconstructed/BikeRace.cpp'),
+                    ('race', ROOT / 'src/reconstructed/bikerace.cpp'),
                     ('overlay', ROOT / 'src/reconstructed/TrackOverlay.cpp')):
                 output = directory / (name + '.obj')
                 result = subprocess.run([

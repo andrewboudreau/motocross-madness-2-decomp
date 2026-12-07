@@ -1,6 +1,6 @@
 # uiinfo.cpp (TrackGameMode)
 
-`src/reconstructed/UiInfo.cpp`, with the classes in `TrackGame.h`. Names
+`src/reconstructed/uiinfo.cpp`, with the classes in `TrackGame.h`. Names
 are provisional.
 
 Evidence: the `__FILE__` literal at `0x00575780`, xrefs at `0x00522134`
@@ -54,7 +54,7 @@ Their binding keys were renamed in the files that call them.
 `memset`. VC6 advances the pointer and takes a fresh zero register, as
 retail does.
 
-Not exact, in UiInfo.cpp in retail order (forms tried below):
+Not exact, in uiinfo.cpp in retail order (forms tried below):
 - the defaults reset `0x00522440` (383 matching positions, 427 bytes): retail keeps 1 in ecx and
   hoists `&raceSettings` (+0x27f8), and the second settings copy is scheduled
   differently;
@@ -65,7 +65,7 @@ Not exact, in UiInfo.cpp in retail order (forms tried below):
 
 ## Functional build review
 
-Both bodies are in UiInfo.cpp (retail `uiinfo.cpp`) in retail order, each
+Both bodies are in uiinfo.cpp (retail `uiinfo.cpp`) in retail order, each
 with a `// Not exact` status comment; the behaviour test links a validation
 unit holding only them. Their game-owned dependencies are the existing
 defaults helpers, display-mode chooser, CD search/prompt helpers and

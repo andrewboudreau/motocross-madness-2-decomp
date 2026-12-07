@@ -1,6 +1,6 @@
 """Private complete GUI startup operation and its two allocation unwind states.
 
-KrustyUI::Create is canonical in src/reconstructed/KrustyUI.cpp. The test
+KrustyUI::Create is canonical in src/reconstructed/krustyui.cpp. The test
 links its unchanged text (with the file-local setters it calls) into a small
 unit named krustyui.cpp, so the scripted fixture supplies every other boundary.
 """
@@ -21,8 +21,8 @@ from test_garage_shadow_connections import function_text
 
 ROOT = Path(__file__).resolve().parents[1]
 SYMBOL = '?Create@KrustyUI@@QAEPAVGameObject@@PAVRenderTarget@@H@Z'
-CANONICAL = 'src/reconstructed/KrustyUI.cpp'
-BINDINGS = ROOT / 'src/reconstructed/KrustyUI.bindings.json'
+CANONICAL = 'src/reconstructed/krustyui.cpp'
+BINDINGS = ROOT / 'src/reconstructed/krustyui.bindings.json'
 PREAMBLE = '''#include "GUIManagerCore.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -143,7 +143,7 @@ class KrustyUICreateBehaviorTests(unittest.TestCase):
                         self.assertTrue(compare(image,candidate,name,address,size,binding_path)['strict_exact'])
                     table=candidate.find_symbol('??_7Intro1Dlg@@6B@')
                     all_bindings={}
-                    for name in ('BaseObject','gameobj','GameUi','DlgProcs'):
+                    for name in ('BaseObject','gameobj','gameui','dlgprocs'):
                         all_bindings.update(json.loads((ROOT/f'src/reconstructed/{name}.bindings.json').read_text()))
                     for slot in range(32):
                         target=relocated(table.section_number,table.value+slot*4)

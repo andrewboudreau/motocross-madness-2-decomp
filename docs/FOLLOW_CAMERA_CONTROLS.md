@@ -1,6 +1,6 @@
 # FollowCamera control handler
 
-`FollowCamera::ProcessCameraInput(bool, float)` (slot 45) is in [FollowCamera.cpp](../src/reconstructed/FollowCamera.cpp) (retail `FollowCam.cpp`),
+`FollowCamera::ProcessCameraInput(bool, float)` (slot 45) is in [FollowCam.cpp](../src/reconstructed/FollowCam.cpp) (retail `FollowCam.cpp`),
 in retail order. It is strict exact (4,058/4,058) since 2026-12-04; its status
 comment lists the inferred forms. The input macros
 (`FOLLOWCAMERA_KEY`, `FOLLOWCAMERA_CONTROLS`) and the turn/tilt angle helpers

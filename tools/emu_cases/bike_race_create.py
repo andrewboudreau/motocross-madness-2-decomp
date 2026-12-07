@@ -2,7 +2,7 @@
 flag girl, counters, VCR tapes, racers, sound, plates) (tools/emu_diff.py case,
 call-record/replay mode).
 
-The linked body is in src/reconstructed/BikeRace.cpp (the quarry loader
+The linked body is in src/reconstructed/bikerace.cpp (the quarry loader
 0x004de590 calls it directly). Every callee is replayed. The memory the body
 walks is "universal": the replay arena is 16-byte cells (the generic fake vptr, then three cell
 pointers), and the race object, the scene, its environment, the arguments and g_TrackGame are
@@ -34,7 +34,7 @@ SYMBOL = ('?Create@BikeRace@@QAEPAV1@PAXPAVParticleManager@@PAVLightManager@@'
           'PAUTextureContext@@'
           'PAVTerrain@@PAVKrustyBikeCamera@@PAVScene@@PAURaceGateEvent@@'
           'PAVProjectedShadow@@@Z')
-SOURCE = 'src/reconstructed/BikeRace.cpp'
+SOURCE = 'src/reconstructed/bikerace.cpp'
 PROBES = {0x0041800f: 'tdf from env', 0x004180f3: 'no track file', 0x00418338: 'after load',
           0x00418b06: 'flag girl', 0x00419578: 'AI speeds', 0x00419660: 'joystick',
           0x0041974a: 'replay plates', 0x00419850: 'network plate', 0x004198a7: 'stunt plate',

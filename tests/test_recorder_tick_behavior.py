@@ -15,9 +15,9 @@ from tools.match import compare
 from tools.unit_source import standalone_source
 
 ROOT = Path(__file__).resolve().parents[1]
-# The body lives in its original unit, recorder.cpp (src/reconstructed/Recorder.cpp);
+# The body lives in its original unit, recorder.cpp (src/reconstructed/recorder.cpp);
 # the native oracle links a validation unit holding only its definition.
-CANONICAL = 'src/reconstructed/Recorder.cpp'
+CANONICAL = 'src/reconstructed/recorder.cpp'
 SYMBOL = '?Tick@VCRInterface@@UAEHM@Z'
 HELPERS = {
     '?TakeRecord@VCRInterface@@QAEHPAH00PAXPAIH@Z': 0x4e8810,
@@ -101,7 +101,7 @@ class RecorderTickBehaviorTests(unittest.TestCase):
         compiler = Path(os.environ['VC6_ROOT']).resolve()
         linker = find_child_ci(find_vc6_bin(compiler), 'link.exe')
         libraries = find_child_ci(infer_vc98_root(compiler), 'lib')
-        binding_path = ROOT / 'src/reconstructed/Recorder.bindings.json'
+        binding_path = ROOT / 'src/reconstructed/recorder.bindings.json'
         with tempfile.TemporaryDirectory(prefix='mcm2-recorder-tick-') as directory:
             output = Path(directory)
 
@@ -154,7 +154,7 @@ class RecorderTickBehaviorTests(unittest.TestCase):
                     self.assertEqual(r.type, 6)
                     self.assertEqual(body[offset:offset+4], b'\0'*4)
                     patches.append(struct.pack('<III', 1, offset, IMPORTS[name]))
-            for source in ('src/reconstructed/Recorder.cpp', 'src/reconstructed/VCR.cpp'):
+            for source in ('src/reconstructed/recorder.cpp', 'src/reconstructed/VCR.cpp'):
                 _, provider = compile_source(source)
                 bindings = json.loads((ROOT / source).with_suffix('.bindings.json').read_text())
                 for name, address in HELPERS.items():

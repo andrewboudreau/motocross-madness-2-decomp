@@ -23,7 +23,7 @@ ROOT = Path(__file__).resolve().parents[1]
 CALLERS = ('src/krusty2/vehicle/KrustyBike.cpp',)
 PROVIDERS = (
     ('Net', 'NetworkInterface::Send', '?Send@NetworkInterface@@', 0x4ac830, 145, 20),
-    ('Recorder', 'VCRInterface::QueueRecord', '?QueueRecord@VCRInterface@@', 0x4e8720, 240, 16),
+    ('recorder', 'VCRInterface::QueueRecord', '?QueueRecord@VCRInterface@@', 0x4e8720, 240, 16),
     ('EventManager', 'EventManager::FindRaceMode', '?FindRaceMode@EventManager@@', 0x45d2b0, 53, 0))
 
 
@@ -77,7 +77,7 @@ class BikeNetworkConnectionsTests(unittest.TestCase):
             for stem, name, symbol, va, size, popped in PROVIDERS:
                 source = ROOT / f'src/reconstructed/{stem}.cpp'
                 headers = [stem + '.h']
-                if stem == 'Recorder':
+                if stem == 'recorder':
                     headers += ['VCR.h']
                 if stem == 'EventManager':
                     headers += ['TrackGame.h']
@@ -149,7 +149,7 @@ class BikeNetworkConnectionsTests(unittest.TestCase):
             executable = output / 'boundaries.exe'
             result = subprocess.run([str(find_child_ci(find_vc6_bin(compiler), 'link.exe')), '/nologo',
                 '/subsystem:console', f'/out:{executable}', f'/libpath:{find_child_ci(infer_vc98_root(compiler), "lib")}',
-                *(str(paths[key]) for key in ('Net', 'Recorder', 'EventManager', 'src/reconstructed/VCR.cpp',
+                *(str(paths[key]) for key in ('Net', 'recorder', 'EventManager', 'src/reconstructed/VCR.cpp',
                     'tests/fixtures/bike_network_layout.cpp', 'tests/fixtures/bike_network_boundaries.cpp')),
                 'kernel32.lib'], cwd=ROOT, capture_output=True, text=True, encoding='latin1')
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)

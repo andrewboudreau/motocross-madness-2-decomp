@@ -946,7 +946,7 @@ struct BikeWheelKind {
     int kind;
 };
 
-// A truncating copy into a `size`-byte buffer (the shape BikeRace.cpp's COPY_TEXT and the
+// A truncating copy into a `size`-byte buffer (the shape bikerace.cpp's COPY_TEXT and the
 // SoulTreePhysics loaders use).
 #define BIKE_COPY_TEXT(dest, source, size)                         \
     {                                                              \

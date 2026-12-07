@@ -26,7 +26,7 @@ SYMBOL='?Draw@UIMultiState@@UAEHXZ'
 DIRECT={0x4785e9:0x534a88,0x4785fd:0x534a88,0x47864f:0x404480,0x4786c2:0x46ed70,
         0x47870c:0x472f80,0x478791:0x46f550,0x4787d8:0x46f6c0,0x4787e8:0x46eeb0}
 GROUPS={
-    'ui':('GameUi',None,[
+    'ui':('gameui',None,[
         ('int UIDialog::BeginControlDraw(',0x46ed70,316),
         ('void UIDialog::EndControlDraw(',0x46eeb0,75),
         ('void UIDialog::DrawAlignedText(',0x46f550,354),
@@ -43,7 +43,7 @@ GROUPS={
         ('int BackgroundImage::ReleaseDc(',0x404c80,41),
         ('void BackgroundImage::MarkRegionPending(',0x404cb0,23),
         ('void BackgroundImage::SetRegionRect(',0x404240,158)]),
-    'texture':('PCTextureMap','#include "PCTextureMap.h"\n',[
+    'texture':('PCTexMap','#include "PCTextureMap.h"\n',[
         ('int PCTextureMap::BlitTo(',0x4c7b00,54)]),
 }
 LAYOUT={
@@ -121,7 +121,7 @@ class MultiStateDrawTests(unittest.TestCase):
             self.assertEqual(signature(candidate,SYMBOL),signature(aggregate,SYMBOL))
             result=compare(image,candidate,SYMBOL,0x478570,672,BINDINGS)
             self.assertEqual((result['candidate_size'],result['strict_match']['matching_positions'],result['strict_exact']),(672,672,True))
-            check_pin(self,'multi_state_draw:src/reconstructed/GameUi.cpp#candidate',hashlib.sha256(signature(candidate,SYMBOL)[0]).hexdigest())
+            check_pin(self,'multi_state_draw:src/reconstructed/gameui.cpp#candidate',hashlib.sha256(signature(candidate,SYMBOL)[0]).hexdigest())
             # The unit's full header set adds two uuid.lib directives (82 bytes, not 40).
             self.assertEqual([(s.name,s.raw_size,s.characteristics) for s in candidate.sections if not s.name.startswith('.debug')],[('.drectve',82,0x100a00),('.text',672,0x60501020)])
             self.assertEqual([s.name for s in candidate.symbols if s.storage_class==2 and s.section_number>0],[SYMBOL])
@@ -132,13 +132,13 @@ class MultiStateDrawTests(unittest.TestCase):
                       '?DrawImage@BackgroundImage@@QAEHPAVPCTextureMap@@PAUCameraRect@@PAXHHHPAHH@Z','__ftol','__fltused'}
             self.assertEqual({s.name for s in candidate.symbols if s.storage_class==2 and s.section_number==0},expected)
             view=complete_object(aggregate,True)
-            check_pin(self,'edit_box_draw:src/reconstructed/GameUi.cpp',{'sections':len(view),'relocations':sum(len(r[-1])for r in view),
+            check_pin(self,'edit_box_draw:src/reconstructed/gameui.cpp',{'sections':len(view),'relocations':sum(len(r[-1])for r in view),
                       'sha256':hashlib.sha256(json.dumps(view,separators=(',',':')).encode()).hexdigest()})
             table=aggregate.find_symbol('??_7UIMultiState@@6B@')
             routes={r.virtual_address-table.value:aggregate.symbol_by_index[r.symbol_index].name for r in aggregate.relocations if r.section_number==table.section_number}
             self.assertEqual(routes[40*4],SYMBOL)
             paths=[candidate_path];strict=0;canonical={}
-            ui_source=(ROOT/'src/reconstructed/GameUi.cpp').read_text()
+            ui_source=(ROOT/'src/reconstructed/gameui.cpp').read_text()
             run_type=extract(ui_source,'struct UITextRun {')+';\n'
             for name,(unit,header,functions) in GROUPS.items():
                 source=(ROOT/f'src/reconstructed/{unit}.cpp').read_text()
@@ -155,7 +155,7 @@ class MultiStateDrawTests(unittest.TestCase):
                         self.assertTrue(proof['strict_exact'],proof);strict+=1
                     self.assertEqual(signature(helper,symbol),signature(provider,symbol))
             for symbol,va,size,site in [('??0UIMultiState@@',0x4781f0,112,None),('?SetStateEntry@UIMultiState@@',0x4789f0,92,None),('?GetStateTexture@UIMultiState@@',0x478810,66,None),('?RenderPre3D@UIControl@@',0x471140,83,0x47117b),('?RenderPost3D@UIControl@@',0x4711a0,146,0x4711de)]:
-                proof=compare(image,canonical['GameUi'],symbol,va,size,ROOT/'src/reconstructed/GameUi.bindings.json')
+                proof=compare(image,canonical['gameui'],symbol,va,size,ROOT/'src/reconstructed/gameui.bindings.json')
                 self.assertTrue(proof['strict_exact'],proof);strict+=1
                 if site:self.assertIn((site,'call','dword ptr [eax + 0xa0]'),[(i.address,i.mnemonic,i.op_str)for i in decoded(va,size)])
             layout=output/'layout.cpp'

@@ -1,7 +1,7 @@
 # FollowCamera camera-file loader
 
 `FollowCamera::LoadCameraFile` supplies the flyby camera resource path reached by
-`KrustyBikeCamera::SetupFlyby`. It is in [FollowCamera.cpp](../src/reconstructed/FollowCamera.cpp) (retail `FollowCam.cpp`), in retail
+`KrustyBikeCamera::SetupFlyby`. It is in [FollowCam.cpp](../src/reconstructed/FollowCam.cpp) (retail `FollowCam.cpp`), in retail
 order, with a `// Not exact` status comment: its behavior has finite native
 evidence, but it is not byte-exact.
 
@@ -162,7 +162,7 @@ full camera construction, integrated flyby startup, menus or rendered frames.
 
 ## Validation unit and compiler artifacts
 
-The behaviour test links a validation unit named `FollowCamera.cpp`: the
+The behaviour test links a validation unit named `FollowCam.cpp`: the
 unit's includes, the `CrossProductCall` declaration, the loader's vector
 helpers and LoadCameraFile, all sliced from the canonical file. It has nine
 nondebug sections and 37 relocations, including the normal emitted 48-byte
@@ -170,10 +170,10 @@ vector-constructor iterator COMDAT and constructor EH metadata; the iterator
 is a compiler artifact, not a recovered retail method. No initializer or
 global runtime storage is introduced. The canonical unit's complete object
 (120 nondebug sections, 469 relocations) is pinned as well and reproduced by
-the game compile command. Only verified `FollowCamera.cpp` filename
+the game compile command. Only verified `FollowCam.cpp` filename
 identities are made portable.
 
-The clipper and visibility regressions pin the complete FollowCamera.cpp
+The clipper and visibility regressions pin the complete FollowCam.cpp
 object too.
 
 ## Functional build review

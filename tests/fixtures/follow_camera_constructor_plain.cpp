@@ -2,7 +2,7 @@
 // FollowCamera constructor store list (511 of 564 bytes against retail
 // 0x00462ee0). Its compiler schedule writes later fields before retail's
 // +0x2e4 store, so the guarded partial-write oracle must reject it; the
-// canonical constructor in src/reconstructed/FollowCamera.cpp models the
+// canonical constructor in src/reconstructed/FollowCam.cpp models the
 // decoded order. Validation only, never linked into the game.
 #include "FollowCamera.h"
 

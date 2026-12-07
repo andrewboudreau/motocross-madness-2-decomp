@@ -108,7 +108,7 @@ public:
     void AbortWithoutNotify();
     // Stores popupAlignment; the loader passes a popup's "DlgAlignV"
     // (TOP 8, BOTTOM 0x20, else 0x10) or'd with "DlgAlignH" (RIGHT 4, LEFT 1,
-    // else 2); see ReadDialogResource in GameUi.cpp.
+    // else 2); see ReadDialogResource in gameui.cpp.
     void SetPopupAlignment(int alignment);
     void SetBackground(void* background); // the background, also for its parents
     void SetModalPause(int pause, int dim, CameraRect* rect);

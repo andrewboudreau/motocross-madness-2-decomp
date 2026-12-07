@@ -21,10 +21,10 @@ from follow_camera_unit import write_unit
 import test_eco_quadtree_connections as views
 
 ROOT = Path(__file__).resolve().parents[1]
-# The constructor lives in FollowCamera.cpp (retail FollowCam.cpp). The
+# The constructor lives in FollowCam.cpp (retail FollowCam.cpp). The
 # candidate is a validation unit holding only it; the plain store list it
 # replaced is the negative-control fixture.
-SOURCE = 'src/reconstructed/FollowCamera.cpp'
+SOURCE = 'src/reconstructed/FollowCam.cpp'
 PLAIN = 'tests/fixtures/follow_camera_constructor_plain.cpp'
 SYMBOL = '??0FollowCamera@@QAE@H@Z'
 FILENAMES = (SOURCE,)
@@ -162,7 +162,7 @@ class FollowCameraConstructorTests(unittest.TestCase):
                         'ApplyState1Preset', 'ApplyState0Preset', 'ApplyReverseViewPreset', 'SetCameraState'}}
             native = {}; canonical = {}; paths = [candidate_path]
             for name, retained in keep.items():
-                source = ROOT/'src/reconstructed'/(name+'.cpp')
+                source = ROOT/SOURCE if name == 'FollowCamera' else ROOT/'src/reconstructed'/(name+'.cpp')
                 _, canonical[name] = compile_source(source, 'canonical-'+name)
                 text = source.read_text()
                 if name == 'FollowCamera':
@@ -210,7 +210,7 @@ class FollowCameraConstructorTests(unittest.TestCase):
                                            (66,'ApplyState0Preset',0x466cf0,41),(71,'SetCameraState',0x466e50,192)):
                 symbol = '?%s@FollowCamera@@UAEX'%method+('H@Z' if slot==71 else 'XZ')
                 self.assertEqual(struct.unpack('<I', image.bytes_at_va(0x55282c+4*slot,4))[0], va)
-                self.assertTrue(compare(image, native['FollowCamera'], symbol, va, size, ROOT/'src/reconstructed/FollowCamera.bindings.json')['strict_exact'])
+                self.assertTrue(compare(image, native['FollowCamera'], symbol, va, size, ROOT/'src/reconstructed/FollowCam.bindings.json')['strict_exact'])
                 self.assertEqual(function(native['FollowCamera'], symbol), function(canonical['FollowCamera'], symbol)); strict += 1
             for name, va, size in (('_$E2',0x466f10,5),('_$E1',0x466f20,60),('_$E5',0x466f60,5),('_$E4',0x466f70,60),
                                    ('_$E8',0x466ff0,5),('_$E7',0x467000,60),('_$E11',0x4670b0,5),('_$E10',0x4670c0,60)):

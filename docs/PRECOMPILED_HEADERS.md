@@ -233,7 +233,7 @@ python work/pch/run_cases.py work/pch/exp13.py          # creator vs /YX drip, .
 python work/pch/run_cases.py work/pch/exp11.py          # /Yu registration timing
 python work/pch/realunit.py src/reconstructed/EcoSystem.cpp   # A/B/C/D variants
 python work/pch/calib.py src/reconstructed/EcoSystem.cpp 320  # retail split
-python work/pch/calib.py src/reconstructed/GameUi.cpp 348
+python work/pch/calib.py src/reconstructed/gameui.cpp 348
 python work/pch/calib.py src/reconstructed/SceneManager.cpp 238
 git apply work/pch/build_game_yx.patch && MCM2_PCH_EXPERIMENT=yx python tools/build_game.py -j 3
 python work/pch/compare_builds.py work/game-build/<base> work/game-build/<yx>

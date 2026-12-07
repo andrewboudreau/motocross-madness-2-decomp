@@ -1,7 +1,7 @@
 # Replay recorder worker
 
 The complete readable worker is the first function of
-`src/reconstructed/Recorder.cpp` (retail `recorder.cpp`, which starts at
+`src/reconstructed/recorder.cpp` (retail `recorder.cpp`, which starts at
 `0x004e6f80`); it moved in unchanged from its sample. Its semantic name
 remains provisional. `tests/test_recorder_worker_behavior.py` compiles a
 validation unit holding only its definition (`tools/unit_source.py`).
@@ -30,7 +30,7 @@ This proves provider closure separately from the scripted behavioral tests.
 
 VC6 SP3 `/O2` emits **2,148 bytes**, with **2,100 matching positions** after
 resolving every relocation. It remains nonexact. The unit and the validation unit emit identical bytes and relocations. The
-former aggregate sample, which included `Recorder.cpp` before the worker, gave
+former aggregate sample, which included `recorder.cpp` before the worker, gave
 **2,124 bytes / 652 matching positions**: the declaration context changes
 register/stack allocation and shared-tail scheduling. The body is not trimmed.
 The validation object defines only the worker, has no CRT

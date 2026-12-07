@@ -36,7 +36,7 @@ class ResourceConnectionTests(unittest.TestCase):
         retail = PEImage(EXE)
         sources = {name: f'src/reconstructed/{name}.cpp' for name in (
             'ResourceManager', 'SceneManager', 'Texmap', 'PCAudio',
-            'Palette8', 'Quantize', 'GameUi', 'EcoSystem', 'KrustyUI')}
+            'Palette8', 'Quantize', 'gameui', 'EcoSystem', 'krustyui')}
         sources['layout'] = 'tests/fixtures/resource_connections.cpp'
         with tempfile.TemporaryDirectory(prefix='mcm2-resource-connections-') as directory:
             objects = {}

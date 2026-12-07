@@ -66,10 +66,10 @@ class TextureRectCopyBehaviorTests(unittest.TestCase):
                 self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
                 return obj, CoffObject(obj)
 
-            # CopyRectTo lives in PCTextureMap.cpp (retail PCTexMap.cpp); link a
+            # CopyRectTo lives in PCTexMap.cpp (retail PCTexMap.cpp); link a
             # validation unit holding only it.
             unit = output / 'PCTexMap.cpp'
-            unit.write_text(standalone_source(ROOT / 'src/reconstructed/PCTextureMap.cpp', ['PCTextureMap::CopyRectTo']),
+            unit.write_text(standalone_source(ROOT / 'src/reconstructed/PCTexMap.cpp', ['PCTextureMap::CopyRectTo']),
                             encoding='latin-1')
             candidate_path, candidate = compile_source(unit, 'candidate')
             fixture_path, _ = compile_source(ROOT / 'tests/fixtures/texture_rect_copy_compare.cpp', 'fixture', True)
@@ -79,10 +79,10 @@ class TextureRectCopyBehaviorTests(unittest.TestCase):
             self.assertFalse(any(s.name.startswith(('.CRT', '.text$x', '.xdata')) for s in candidate.sections))
             body, size, relocations = candidate.symbol_extent(candidate.find_symbol(SYMBOL))
             self.assertFalse(relocations)
-            report = compare(image, candidate, SYMBOL, 0x4c7b40, 750, ROOT / 'src/reconstructed/PCTextureMap.bindings.json')
+            report = compare(image, candidate, SYMBOL, 0x4c7b40, 750, ROOT / 'src/reconstructed/PCTexMap.bindings.json')
             self.assertFalse(report['strict_exact'])
             self.assertEqual(report['strict_match']['matching_positions'], 364)
-            _, aggregate = compile_source(ROOT / 'src/reconstructed/PCTextureMap.cpp', 'aggregate')
+            _, aggregate = compile_source(ROOT / 'src/reconstructed/PCTexMap.cpp', 'aggregate')
             self.assertEqual(aggregate.symbol_extent(aggregate.find_symbol(SYMBOL))[:2], (body, size))
             self.assertFalse(aggregate.symbol_extent(aggregate.find_symbol(SYMBOL))[2])
             _, background = compile_source(ROOT / 'src/reconstructed/BackgroundImage.cpp', 'background')

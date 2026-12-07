@@ -21,7 +21,7 @@ from test_edit_box_on_char import extract
 from test_edit_box_draw import signature
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCES = ('src/reconstructed/GUIManager.cpp', 'src/reconstructed/DlgProcs.cpp')
+SOURCES = ('src/reconstructed/GUIManager.cpp', 'src/reconstructed/dlgprocs.cpp')
 FILENAMES = SOURCES + ('src/reconstructed/ContainerList.h',)
 GETTER = '?GetCurrentTexture@UIAnim@@QAEPAVTextureMap@@XZ'
 ADVANCE = '?AdvancePastSounds@UIAnim@@QAEPAVTextureMap@@XZ'
@@ -187,7 +187,7 @@ class UIAnimConnectionsTests(unittest.TestCase):
                                  [(11 if cursor else 416, 20)])
             # HiResMeter::SetRenderContext moved into GUIManager.cpp from samples/game/GameTick.cpp.
             self.assertEqual((strict, sections, relocations), (198, 767, 5031))
-            _, provider = compile_source(ROOT/'src/reconstructed/GameUi.cpp', 'provider')
+            _, provider = compile_source(ROOT/'src/reconstructed/gameui.cpp', 'provider')
             for symbol, address, size in (
                 ('??0UIAnim@@QAE@PAX0@Z', 0x472e30, 82),
                 (GETTER, 0x472f90, 20), (ADVANCE, 0x4730b0, 46),
@@ -195,16 +195,16 @@ class UIAnimConnectionsTests(unittest.TestCase):
                 ('?FindSectionObject@UIDialog@@QAEPAVSound@@PBD@Z', 0x46e9a0, 109),
             ):
                 self.assertTrue(compare(image, provider, symbol, address, size,
-                    ROOT/'src/reconstructed/GameUi.bindings.json')['strict_exact'])
+                    ROOT/'src/reconstructed/gameui.bindings.json')['strict_exact'])
                 strict += 1
             source = output/'getter.cpp'
             source.write_text('#include "GameUi.h"\n' + extract(
-                (ROOT/'src/reconstructed/GameUi.cpp').read_text(),
+                (ROOT/'src/reconstructed/gameui.cpp').read_text(),
                 'TextureMap* UIAnim::GetCurrentTexture(') + '\n')
             getter_path, getter = compile_source(source, 'getter', True)
             self.assertEqual(signature(getter, GETTER), signature(provider, GETTER))
             self.assertTrue(compare(image, getter, GETTER, 0x472f90, 20,
-                ROOT/'src/reconstructed/GameUi.bindings.json')['strict_exact'])
+                ROOT/'src/reconstructed/gameui.bindings.json')['strict_exact'])
             strict += 1
             self.assertFalse([s for s in getter.symbols if s.storage_class == 2 and s.section_number == 0])
             self.assertFalse([s for s in getter.sections if not s.name.startswith('.debug')

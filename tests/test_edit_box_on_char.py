@@ -19,10 +19,10 @@ from gameui_unit import BINDINGS, UNIT, write_candidate
 
 ROOT = Path(__file__).resolve().parents[1]
 SYMBOL = '?OnChar@UIEditBox@@UAEHH@Z'
-HELPERS = [('GameUi','?OnChar@UIControl@@',0x472320,166),
-           ('GameUi','?FilterCharacter@UIEditBox@@',0x473fc0,160),
-           ('GameUi','?GetName@UIControl@@',0x470df0,7),
-           ('GameUi','?RequestRedraw@UIControl@@',0x470640,21),
+HELPERS = [('gameui','?OnChar@UIControl@@',0x472320,166),
+           ('gameui','?FilterCharacter@UIEditBox@@',0x473fc0,160),
+           ('gameui','?GetName@UIControl@@',0x470df0,7),
+           ('gameui','?RequestRedraw@UIControl@@',0x470640,21),
            ('gameobj','?OnChar@GameObject@@',0x469c00,60),
            ('PCAudio','??0SoundRefillNotifier@@',0x4bb720,26),
            ('PCAudio','?SetVolume@Sound@@',0x4bcbe0,185),
@@ -75,7 +75,7 @@ def complete_object(obj):
             section = obj.section(symbol.section_number)
             data = obj.data[section.raw_ptr+symbol.value:section.raw_ptr+section.raw_size]
             path = data.rstrip(b'\0').decode('latin1').replace('\\','/')
-            for tail in ('src/reconstructed/GameUi.cpp','src/reconstructed/ContainerList.h','src/reconstructed/UIDialogTick.cpp'):
+            for tail in ('src/reconstructed/gameui.cpp','src/reconstructed/ContainerList.h','src/reconstructed/UIDialogTick.cpp'):
                 if path.endswith('/'+tail):
                     files[symbol.section_number] = ('filename',tail)
     keys = {s.index:files.get(s.index,tuple(sorted(t.name for t in obj.symbols if t.section_number==s.index and t.storage_class==2)) or ('section',s.index)) for s in obj.sections}
@@ -154,7 +154,7 @@ class EditBoxOnCharBehaviorTests(unittest.TestCase):
             _,aggregate=compile_source(UNIT,'aggregate')
             self.assertEqual(signature(candidate,SYMBOL),signature(aggregate,SYMBOL))
             view=complete_object(aggregate)
-            check_pin(self,'edit_box_on_char:src/reconstructed/GameUi.cpp',{'sections':len(view),'relocations':sum(len(row[-1]) for row in view),
+            check_pin(self,'edit_box_on_char:src/reconstructed/gameui.cpp',{'sections':len(view),'relocations':sum(len(row[-1]) for row in view),
                       'sha256':hashlib.sha256(json.dumps(view,separators=(',',':')).encode()).hexdigest()})
             entry=candidate.find_symbol(SYMBOL)
             self.assertEqual((entry.function_size,entry.extent_source),(1044,'coff_function_aux'))
@@ -168,7 +168,7 @@ class EditBoxOnCharBehaviorTests(unittest.TestCase):
             table=aggregate.find_symbol('??_7UIEditBox@@6B@')
             routes={r.virtual_address-table.value:aggregate.symbol_by_index[r.symbol_index].name for r in aggregate.relocations if r.section_number==table.section_number}
             self.assertEqual(routes[20*4],SYMBOL)
-            ui=(ROOT/'src/reconstructed/GameUi.cpp').read_text();audio=(ROOT/'src/reconstructed/PCAudio.cpp').read_text();game=(ROOT/'src/reconstructed/gameobj.cpp').read_text()
+            ui=(ROOT/'src/reconstructed/gameui.cpp').read_text();audio=(ROOT/'src/reconstructed/PCAudio.cpp').read_text();game=(ROOT/'src/reconstructed/gameobj.cpp').read_text()
             helpers='#include <string.h>\n#include "GameUi.h"\n#include "DialogProc.h"\n#include "PCAudio.h"\n#include "SoundInterface.h"\n#include "TrackGame.h"\n#include "DebugAlloc.h"\n#define SoundSystem() ((PCSoundInterface*)g_TrackGame->soundInterface)\n'
             # PCAudio.cpp's own dsound.h values (it declares DirectSound itself).
             helpers+=''.join(line+'\n' for line in audio.splitlines() if line.startswith('#define DS'))
@@ -178,7 +178,7 @@ class EditBoxOnCharBehaviorTests(unittest.TestCase):
             helper_file=output/'helpers.cpp';helper_file.write_text(helpers)
             helper_path,helper=compile_source(helper_file,'helpers')
             canonical={}
-            canonical['GameUi']=aggregate
+            canonical['gameui']=aggregate
             for name in ('PCAudio','gameobj'):
                 _,canonical[name]=compile_source(ROOT/f'src/reconstructed/{name}.cpp',name)
             strict=0

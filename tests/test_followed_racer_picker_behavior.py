@@ -101,7 +101,7 @@ class FollowedRacerPickerBehaviorTests(unittest.TestCase):
             self.assertEqual(fingerprint(candidate), fingerprint(aggregate))
             # Execute the unchanged canonical iterator on an empty derived view
             # solely to allow the observing callback to keep its own symbol.
-            source = (ROOT / 'src/reconstructed/BikeRace.cpp').read_text()
+            source = (ROOT / 'src/reconstructed/bikerace.cpp').read_text()
             start = source.index('KrustyBike* BikeRace::NextBike(int* iterator) {')
             end = source.index('\n}\n', start) + 3
             helper_file = output / 'iterator.cpp'
@@ -112,13 +112,13 @@ class FollowedRacerPickerBehaviorTests(unittest.TestCase):
             helper_symbol = '?NextBike@ActualBikeRace@@QAEPAVKrustyBike@@PAH@Z'
             self.assertEqual(helper.symbol_extent(helper.find_symbol(helper_symbol))[1], 162)
             self.assertTrue(compare(image, helper, helper_symbol, 0x4204e0, 162,
-                ROOT / 'src/reconstructed/BikeRace.bindings.json')['strict_exact'])
+                ROOT / 'src/reconstructed/bikerace.bindings.json')['strict_exact'])
             for owner, name, va, size in [
-                ('BikeRace', NEXT, 0x4204e0, 162),
-                ('BikeRace', '?HandlePlayerLeft@BikeRace@@QAEXH@Z', 0x420590, 189),
-                ('DlgProcs', 'HandleMenuCancel', 0x4526b0, 632),
+                ('bikerace', NEXT, 0x4204e0, 162),
+                ('bikerace', '?HandlePlayerLeft@BikeRace@@QAEXH@Z', 0x420590, 189),
+                ('dlgprocs', 'HandleMenuCancel', 0x4526b0, 632),
                 ('Net', '?Send@NetworkInterface@@QAEHHPAXHHH@Z', 0x4ac830, 145),
-                ('Recorder', '?QueueRecord@VCRInterface@@QAEHHHPBXI@Z', 0x4e8720, 240),
+                ('recorder', '?QueueRecord@VCRInterface@@QAEHHHPBXI@Z', 0x4e8720, 240),
             ]:
                 _, provider = compile_source(ROOT / f'src/reconstructed/{owner}.cpp', owner)
                 self.assertEqual(provider.symbol_extent(provider.find_symbol(name))[1], size)

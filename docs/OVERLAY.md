@@ -2,7 +2,7 @@
 
 ## overlay.cpp
 
-`src/reconstructed/Overlay.cpp` and `OverlayIconService.h`, with the class in
+`src/reconstructed/overlay.cpp` and `OverlayIconService.h`, with the class in
 `Overlay.h`. Evidence: the overlay.cpp `__FILE__` xref at `0x004b60a2` (line
 107) and the Overlay vtable at `0x00555a28`. Two header literals also fall
 inside the range: OverlayIconService.h at `0x004b605d` (line 90, an inline
@@ -35,7 +35,7 @@ Overlay.h changes:
 - `0x004b6880` takes its colour as `unsigned short`: ChatOverlay `0x0051e910`
   builds the 4444 grey in 16-bit registers and pushes it unextended.
 
-Not exact, in retail order in `Overlay.cpp`: `0x004b6710`. Its
+Not exact, in retail order in `overlay.cpp`: `0x004b6710`. Its
 instructions are the same, but the registers are allocated differently.
 
 ## Camera.cpp, the remaining functions

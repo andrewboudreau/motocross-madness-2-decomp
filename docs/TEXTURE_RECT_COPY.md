@@ -1,6 +1,6 @@
 # Texture rectangle copying
 
-`PCTextureMap::CopyRectTo` is in [PCTextureMap.cpp](../src/reconstructed/PCTextureMap.cpp) (retail `PCTexMap.cpp`) after
+`PCTextureMap::CopyRectTo` is in [PCTexMap.cpp](../src/reconstructed/PCTexMap.cpp) (retail `PCTexMap.cpp`) after
 `BlitTo` `0x004c7b00`, in retail order, with a `// Not exact` status comment.
 
 ## Extent, ABI and dependencies
@@ -107,7 +107,7 @@ compiles 220/220 translation units and removes only this unresolved symbol:
 **367 → 366**. All prior production objects remain unchanged under the three
 separately reviewed KrustyBike provider substitutions for this composition.
 
-It is linked from PCTextureMap.cpp as **nonexact source**. The native test
+It is linked from PCTexMap.cpp as **nonexact source**. The native test
 compiles a validation unit holding only this definition with authentic VC6 SP3
 `/O2`, checks its full emitted extent and imports, and requires the canonical
 unit to emit identical bytes. The private validation executable

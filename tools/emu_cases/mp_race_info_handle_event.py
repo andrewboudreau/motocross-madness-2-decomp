@@ -1,7 +1,7 @@
 """MPRaceInfoDlg::HandleEvent 0x004513a0, the multiplayer race results dialog
 (tools/emu_diff.py case, call-record/replay mode).
 
-The linked body is src/reconstructed/DlgProcs.cpp (595/2004: retail reloads TrackGame and the
+The linked body is src/reconstructed/dlgprocs.cpp (595/2004: retail reloads TrackGame and the
 event manager inside the per-racer loops). Only the init event (kind 5) does anything: it sets
 the championship title ("%s (%d/%d)", and the final-race text once races run passes the race
 count, clearing +0x1664 and setting the UI's current menu +0x3c), then fills the stats lists by
@@ -25,7 +25,7 @@ from tools.emu_cases import sp_race_info_handle_event as sp
 
 RETAIL_VA = 0x004513a0
 SYMBOL = '?HandleEvent@MPRaceInfoDlg@@UAEXPAUDialogEvent@@@Z'
-SOURCE = 'src/reconstructed/DlgProcs.cpp'
+SOURCE = 'src/reconstructed/dlgprocs.cpp'
 TRACK_GAME = 0x0056e26c
 SPRINTF, LOAD_STRING, FORMAT_LAP, FTOL = 0x00534aaf, 0x00521970, 0x00518690, 0x00534a88
 PROBES = {0x004513d3: 'championship title', 0x00451459: 'final race', 0x004514cd: 'race events',

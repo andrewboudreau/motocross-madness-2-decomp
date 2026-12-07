@@ -2,7 +2,7 @@
 // layout and the derived dialog classes reproduce the retail sizes.
 //
 // UIDialog's offsets are those its constructor 0x00469db0 initialises and
-// its destructor 0x0046a070 releases (src/reconstructed/GameUi.cpp); the
+// its destructor 0x0046a070 releases (src/reconstructed/gameui.cpp); the
 // derived sizes are the `new` sites that allocate each dialog (recorded in
 // the class comments of the dialog headers). A failing check is a compile
 // error.

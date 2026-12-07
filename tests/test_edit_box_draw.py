@@ -20,7 +20,7 @@ from test_edit_box_on_char import extract
 from gameui_unit import BINDINGS, UNIT, write_candidate
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCE = 'src/reconstructed/GameUi.cpp'
+SOURCE = 'src/reconstructed/gameui.cpp'
 SYMBOL = '?Draw@UIEditBox@@UAEHXZ'
 DIRECT = {0x4738e0:0x473da0,0x47392d:0x404480,0x473a69:0x46ed70,
           0x473abc:0x46f550,0x473b7d:0x46eeb0,0x473bb7:0x404c80,
@@ -29,7 +29,7 @@ INDIRECT = {0x4738ab:'dword ptr [eax + 0xf4]',0x473962:'dword ptr [edx + 0xc]',
             0x473989:'dword ptr [eax + 0xf4]',0x473b5b:'dword ptr [0x55005c]',
             0x473b6c:'dword ptr [0x5502ec]',0x473c47:'dword ptr [edx + 0xc8]'}
 GROUPS = {
-    'ui_helpers':('GameUi',None,[
+    'ui_helpers':('gameui',None,[
         ('int UIControl::GetWidth(',0x470410,9),
         ('void UIControl::RequestRedraw(',0x470640,21),
         ('void UIEditBox::SetEditText(',0x473da0,333),
@@ -44,7 +44,7 @@ GROUPS = {
         ('int BackgroundImage::ReleaseDc(',0x404c80,41),
         ('void BackgroundImage::MarkRegionPending(',0x404cb0,23),
         ('void BackgroundImage::SetRegionRect(',0x404240,158)]),
-    'texture_helpers':('PCTextureMap','#include "PCTextureMap.h"\n',[
+    'texture_helpers':('PCTexMap','#include "PCTextureMap.h"\n',[
         ('int PCTextureMap::BlitTo(',0x4c7b00,54)]),
     'alloc_helpers':('MemTag','#include <malloc.h>\nextern int g_UnclaimedBytes;\n'
         '#include "MemTag.h"\n#include "DebugAlloc.h"\n',[
@@ -56,7 +56,7 @@ def complete_object(obj, portable=False):
     """Include all public offsets, storage flags, bytes and relocation destinations."""
     files = {}
     if portable:
-        allowed = {'src/reconstructed/GameUi.cpp','src/reconstructed/ContainerList.h',
+        allowed = {'src/reconstructed/gameui.cpp','src/reconstructed/ContainerList.h',
                    'src/reconstructed/UIDialogTick.cpp'}
         for symbol in obj.symbols:
             if symbol.name.startswith('??_C@') and symbol.section_number>0:
@@ -100,7 +100,7 @@ def signature(obj, query):
         elif s.name.startswith('??_C@') and s.section_number>0:
             section=obj.section(s.section_number)
             raw=obj.data[section.raw_ptr+s.value:section.raw_ptr+section.raw_size]
-            if raw.rstrip(b'\0').replace(b'\\',b'/').endswith((b'/ui_helpers.cpp',b'/GameUi.cpp')):
+            if raw.rstrip(b'\0').replace(b'\\',b'/').endswith((b'/ui_helpers.cpp',b'/gameui.cpp')):
                 key='verified GameUi __FILE__ argument'
         result.append((r.virtual_address-entry.value,r.type,key))
     return body,size,result
@@ -202,7 +202,7 @@ class EditBoxDrawTests(unittest.TestCase):
                         result=compare(image,obj,symbol,va,size,binding_path)
                         self.assertTrue(result['strict_exact'],result);strict+=1
                     self.assertEqual(signature(helper,symbol),signature(canonical,symbol))
-                if unit=='GameUi':
+                if unit=='gameui':
                     self.assertTrue(compare(image,canonical,'??0UIEditBox@@',0x473630,286,binding_path)['strict_exact']);strict+=1
             layout=output/'layout.cpp'
             layout.write_text('#include "GameUi.h"\n#include "UIDialog.h"\n#include "GUIManager.h"\n#include "BackgroundImage.h"\n#include <stddef.h>\n'

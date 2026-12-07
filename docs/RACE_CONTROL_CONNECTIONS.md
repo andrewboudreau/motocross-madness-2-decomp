@@ -12,7 +12,7 @@ retired, and FindRaceView now returns `BikeRace*`, so the calls need no cast.
 | `SaveReplay(char*, char*)` | `0x00420b00` | 207 | EventManager |
 | `ResetStartCountdown()` | `0x00421050` | 158 | DlgProcs |
 
-All five providers already reside in `src/reconstructed/BikeRace.cpp` and
+All five providers already reside in `src/reconstructed/bikerace.cpp` and
 match their complete retail extents with relocations resolved. Their emitted
 COFF function extents agree with the retail extents. This slice adds no
 implementations, forwarding wrappers, linker aliases or candidate admissions.
@@ -65,7 +65,7 @@ paused race with a nonzero pause-only argument returns without synchronizing
 the global pause field; the test retains that behavior. No game constructors
 or uninitialized virtual methods execute.
 
-`DlgProcsNearMisses.cpp` (since merged into DlgProcs.cpp) included the changed
+`DlgProcsNearMisses.cpp` (since merged into dlgprocs.cpp) included the changed
 canonical DlgProcs file. Before this work it failed compilation because one
 `ShowDialog` parent argument still used `(int)this` despite the canonical
 `UIDialog*` parameter. Only that cast is repaired to `(UIDialog*)this`.
@@ -75,7 +75,7 @@ The four sample bodies' complete resolved hashes remain identical to a private
 baseline with this mandatory type correction applied **before** the
 race-control changes. This is not byte-preservation evidence for the
 unmodified, uncompilable old sample. The four bodies remain nonexact; they
-now build in DlgProcs.cpp with the same resolved hashes.
+now build in dlgprocs.cpp with the same resolved hashes.
 
 These connections resolve declaration mismatches; they do not establish
 working race restarts, replay files, network play or game startup.

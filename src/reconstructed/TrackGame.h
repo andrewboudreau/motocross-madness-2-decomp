@@ -328,7 +328,7 @@ public:
     SessionList sessions; // enumerated sessions (NetProcs.cpp)
     int selectedSession;                  // selected session (NetProcs.cpp)
     unsigned char garageOptions[0x5c];       // garage settings (UNKNOWN_GARAGE_SETTINGS); restored from +0x1034 when a replay is left (InGameProcs.cpp)
-    unsigned char optionsBackup[0x5c];        // copy of +0xfd8 (DlgProcs.cpp, InGameProcs.cpp)
+    unsigned char optionsBackup[0x5c];        // copy of +0xfd8 (dlgprocs.cpp, InGameProcs.cpp)
     unsigned char multiplayerGarageOptions[0x10ec - 0x1090]; // garage settings kept for multiplayer: saved when a multiplayer race starts (0x004536e0), restored by MultiPlayerDlg
     int championshipInProgress;               // set when a race-mode 2 series starts (points reset); hides the race count
     int customGarageCurves[5][3][11];     // custom garage curves per bike class (OptionProcs.cpp)

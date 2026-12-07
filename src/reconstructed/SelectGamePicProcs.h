@@ -182,7 +182,7 @@ public:
 class MPRaceInfoDlg : public UIDialog {
 public:
     MPRaceInfoDlg() : UIDialog(1, "MPRInfo.dtm") {}
-    void HandleEvent(DialogEvent* event); // 0x004513a0 (DlgProcs.cpp)
+    void HandleEvent(DialogEvent* event); // 0x004513a0 (dlgprocs.cpp)
 };
 
 // RTTI: MPOptionsDlg : UIDialog (vtable 0x005578fc; 0x7f58 bytes).

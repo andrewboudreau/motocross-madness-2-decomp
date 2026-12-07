@@ -20,8 +20,8 @@ from test_collision_point_consumers import definition
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCES = (
-    'src/reconstructed/CubeDraw.cpp',
-    'src/reconstructed/FollowCamera.cpp',
+    'src/reconstructed/cubedraw.cpp',
+    'src/reconstructed/FollowCam.cpp',
     'src/reconstructed/TrackOverlay.cpp',
     'src/krusty2/visibility/VisibilityQuadTree.cpp',
 )
