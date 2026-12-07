@@ -49,73 +49,121 @@ its comment), at most one per definition.
 
 | Kind | Use | Note and link |
 |---|---|---|
-| `nonmatching` | replaces `// Not exact` | no note; the anchor holds status, score, diagnosis and forms tried |
+| `nonmatching` | a linked body that is not byte-exact | no note; the anchor holds status, score, diagnosis and forms tried |
 | `codegen` | a source shape kept because it gives retail's code | a few words; the explanation is in the linked doc |
 | `retail-quirk` | code that looks wrong or redundant but retail has it | what is odd; a link when there is more to say |
-| `order` | a definition out of retail order | why; `ORIGINAL_UNITS.md#definition-order` |
-| `asm` | inline asm where retail shows the original had it | [INLINE_ASM_FLOATTOINT.md](INLINE_ASM_FLOATTOINT.md) |
+| `order` | a definition whose place in its unit is not retail's, or is unknown | why; `ORIGINAL_UNITS.md#definition-order` |
+| `asm` | inline asm where retail shows the original had it | the site's entry in [INLINE_ASM.md](INLINE_ASM.md) |
 
-Decisions taken in the pilot (TrackGame.h, CollisionObject):
+### Which kind
 
 - One tag per definition, by precedence: `nonmatching`, `retail-quirk`,
-  `codegen`, `order`. The winner's doc entry covers the others
-  (SetTransform is nonmatching and has codegen shapes; GetWorldBounds and
-  QueryCollisions are quirks with codegen shapes).
-- A function's tag goes at its definition, not at a header declaration. A
-  header tag marks a declaration that is itself the shape: an unused
-  declaration kept because removing it changes code, or a member type kept for
-  the bytes (TrackGame's `gateCount`, whose float use is a cast in another
-  file). Two adjacent declarations kept for one reason share one tag on the
-  first, and its note says "these two".
+  `codegen`, `order`. The winner's doc entry covers the others (SetTransform
+  is nonmatching and has codegen shapes; GetWorldBounds and QueryCollisions
+  are quirks with codegen shapes), and a quirk or a codegen shape inside a
+  nonmatching function goes under that function's entry.
+- A tag comes from what a source comment said; none is invented from the docs.
+  An exact function whose source had no note gets no tag, even when its doc
+  entry records forms that mattered.
+- `nonmatching` replaces `// Not exact`. A nonexact function that had no
+  status comment gets one too, and its entry a freshly measured score.
+- `retail-quirk`, when retail has it: an override that only calls its base, or
+  one that skips a level (VCRDlg::OnControlPress calls GameObject's, not
+  UIDialog's); a result computed and never used; text formatted and never
+  shown; a field or flag never written; two identical arms (with a short note
+  in the body as well); an empty destructor that leaves a resource open
+  (SceneArchiveFinder's).
+- `codegen` covers declarations as well as definitions: an unused declaration
+  kept because removing it changes code; a member whose type is kept for the
+  bytes (TrackGame's `gateCount`, whose float use is a cast in another file;
+  Camera's `viewport`); a pure virtual placed before the destructor to keep
+  the vtable's order; a struct kept only for its shape (the tag goes on the
+  struct when it has no constructor); a header kept apart (DemoDlg.h,
+  DialogEventKind.h); a group of declared-only call views (one tag).
+- `order` covers an identical-code fold whose surviving body lies outside the
+  unit's range (`order: an identical-code fold, so its place is unknown`); a
+  fold whose body lies inside the range is where retail has it and takes no
+  tag. It also covers a definition placed by its linkage (AgeManager's
+  comparator is not static, which would move it; `-> UNIT_LAYOUT.md#rules`)
+  and one placed early because a later definition needs its declaration.
+  Vtable order is `codegen`, not `order`.
+- `asm` goes on a definition containing `__asm`. Callers of the fistp helper
+  ([INLINE_ASM_FLOATTOINT.md](INLINE_ASM_FLOATTOINT.md)) get none.
+
+### Where a tag goes
+
+- A function's tag goes at its definition, not at a header declaration. Other
+  header declarations keep a short description and no tag; the full
+  description is at the definition. A declaration that is never used or never
+  defined, and changes no code, keeps a plain comment.
+- A macro, global or file-scope helper kept for the bytes takes its tag on the
+  line before its definition (`#define` too); adjacent ones share one, whose
+  note says "these two" or "these three". A header inline defined after its
+  class takes its tag there; one defined in its class for the code's shape
+  takes it at that in-class definition.
 - An inline helper that exists for a shape (a written-out copy of an
-  out-of-line function, a by-reference variant) gets its own `codegen` tag.
+  out-of-line function, a by-reference variant) gets its own `codegen` tag. A
+  helper or macro that exists for one function's shape links that function's
+  entry, or a group entry ("Helpers", "The vector constants"); a helper with
+  its own explanation gets its own heading.
+- Vector constants take a `codegen` tag only when their comment gave a reason
+  (an initializer order, a `.data` position); otherwise a plain comment says
+  what they are and who reads them.
+
+### Notes and links
+
 - A link names the doc as `<DOC>.md#<anchor>` (docs/ is implied); the anchor is
   the GitHub slug of a heading. A unit doc gives each tagged function a `###`
   heading with its name, so the slug is the lowercased name. A doc that covers
   several classes uses the qualified name (`### UIDialog::NotifyParent`, slug
   `uidialognotifyparent`).
+- One anchor per tag. When one entry covers two functions, the second gets a
+  short entry that links back; when several definitions share one reason,
+  each has its own tag linking a group entry ("The row getters"). A paragraph
+  a tag needs becomes a heading. Headings carry no counts and no status
+  suffixes, so their slugs stay put.
+- A note stays under about 110 characters.
+
+### Comments
+
 - No function name followed by `(` in a comment: tests find a definition by
-  its name and `(`, and a comment can match first. No comment contains
-  `#include` either: tests slice sources by it.
-
-Decisions taken in the first five S3 batches (2026-12-07; Vehicle, Bike,
-Motnctrl, Terrain, FollowCam, gameui, the physics bodies, Tire, BikeAI, the
-shadows, D3DIMSoulTree, Camera):
-
-- A nonexact function that had no status comment gets a `nonmatching` tag
-  too; its entry gets a freshly measured score.
-- `retail-quirk` also covers a result computed and never used and an override
-  that only calls its base, when retail has them. A quirk or a codegen shape
-  inside a nonmatching function goes under that function's entry.
-- A macro, global or file-scope helper kept for the bytes takes its tag on the
-  line before its definition (`#define` too); adjacent ones share one ("these
-  three"). A header inline defined after its class takes its tag there. A
-  member whose type is kept for the bytes takes a header tag (Camera's
-  `viewport`); a function that exists for the bytes takes it at its
-  definition (LogDefaultParameter). Other header declarations keep a short
-  description and no tag; the full description is at the definition. An
-  unused declaration that changes no code keeps a plain comment.
-- A helper that exists for one function's shape links that function's entry,
-  or a group entry ("Helpers", "The vector constants"), and keeps its own
-  tag; a helper with its own explanation gets its own heading.
-- A tag comes from what a source comment said; none is invented from the docs.
-  Its note stays under about 110 characters.
-- A source file starts with `// Name.cpp`, `//` and what the unit is for; a
-  header's comment goes above its `#ifndef` guard. A comment far from what it
-  describes moves to it; one that covers a global and a function is split.
+  its name and `(`, and a comment can match first. Say it in words ("passes
+  the budget to the loader thread"). No comment contains `#include` either:
+  tests slice sources by it. A comment about where an include goes gives the
+  reason ("the pick ray is a complete CollisionObject").
+- A source file starts with `// Name.cpp`, `//` and what the unit is for, even
+  when its first line used to be an `#include`. A header's comment goes above
+  its `#ifndef` guard, or above `#pragma once` where it keeps one. A comment
+  far from what it describes moves to it; one that covers a global and a
+  function is split.
 - Codegen notes leave function bodies, nonmatching ones included. A short
-  "why" stays where the code looks wrong.
+  "why" stays where the code looks wrong. A note that compared retail with
+  VC6 says what the code does instead.
 - Comments keep game values (event and timer codes, transition types, `0x7fff`
   for forever) and say sizes and keys in words ("at most 20 characters",
-  "Home and End"). Bit-position notes on bitfields go: the declaration order
-  holds the position. A comment may name the file that uses a member.
+  "Home and End", "Shift+F11"). A hex value that reads as an offset goes into
+  words ("all ones after Reset"); flag and FVF constants stay hex. Bit-position
+  notes on bitfields go: the declaration order holds the position. A comment
+  may name the file or the method that uses a member; slot numbers become
+  method names.
+- A function-local static written out as file statics (so a fixture can reset
+  them) keeps a plain comment saying why.
+
+### Unit docs
+
 - A unit doc has function-name `###` headings in retail order (a constructor
   is `### Constructor`) and, as needed, `## Unit`, `## Data`, `## Header`,
   `## Class`, `## Fields` and `## Functions` sections. One doc may cover a
-  header two units share (PHYSICSBODY.md). Entries keep dates but not session
-  or wave labels, and may point at a `targets.json` note or an existing
-  forms-tried section instead of copying it. A doc that said a function is
-  "marked `Not exact`" says it is tagged `//! nonmatching`.
+  header two units share (PHYSICSBODY.md), and a doc covering two units gives
+  each its own functions section (PROCIRCUIT.md). A new unit doc is written
+  only where no existing doc fits.
+- Entries keep dates but not session or wave labels, and may point at a
+  `targets.json` note or an existing forms-tried section instead of copying
+  it. A doc that said a function is "marked `Not exact`" says it is tagged
+  `//! nonmatching`.
+- When a source comment and retail disagree, the doc takes retail's value and
+  the commit says so. A doc's line quote that was already wrong is corrected
+  when it is found.
 
 ## Where the evidence goes
 
@@ -126,9 +174,11 @@ Before deleting a comment, decide where what it says lives:
 2. It is evidence no doc holds: move it to the unit doc (the existing one, else
    a new `docs/<UNIT>.md`, like [COLLISIONOBJECT.md](COLLISIONOBJECT.md)).
    Status, score and forms tried go under the function's heading there.
-   Naming evidence goes to NAMING.md's
-   [name evidence from source comments](NAMING.md#name-evidence-from-source-comments)
-   when no row records it. Do not copy a fact a doc already has; link it.
+   Naming evidence goes to the unit doc's Names section when it has one, else
+   to NAMING.md's
+   [name evidence from source comments](NAMING.md#name-evidence-from-source-comments);
+   a row for the same name is extended, not repeated. Do not copy a fact a doc
+   already has; link it.
 3. It is history or superseded (sample-file banners, ownership notes the
    `__FILE__` bracket replaced, claims the code contradicts): drop it and list
    it in the commit message.
