@@ -5,7 +5,10 @@ PhysicsBody's constructor, destructor and most of its methods;
 `PhysicsRigidBody.cpp` holds PhysicsBody's last setters (slots 27 and 31 to
 35) and all of PhysicsRigidBody. Both unit names are ours; the extents and the
 vector sets that close them are in
-[ORIGINAL_UNITS.md](ORIGINAL_UNITS.md#physics-unit-evidence).
+[ORIGINAL_UNITS.md](ORIGINAL_UNITS.md#physics-unit-evidence). The nearest
+`__FILE__` strings are PCVideoCard.cpp's before the two units and
+Pixtrans.cpp's after them, which fits the alphabetical link order of the
+names.
 
 The `//!` tags in the source point at the entries below. Reproduce:
 
@@ -58,7 +61,8 @@ hoisted stack temporaries instead.
 - The zero branch is three separate 0.0f stores (`xor eax, eax` and three
   direct stores); memset would take the element address first.
 - `float m = mass;` gives retail's `fld mass; fdivr 1.0f` operand order.
-- `mass > 0.0` compares with a double: retail loads a double zero.
+- `mass > 0.0` compares with a double: retail loads a double zero. SetMass's
+  test in PhysicsBody.cpp does too, from `0x005507e8`.
 - The normalised quaternion is written back into `orientation`; a separate
   named Quat adds 16 bytes of frame (0xcc instead of 0xbc).
 - Math3D.h's CrossProduct needs both products parenthesised

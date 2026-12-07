@@ -144,7 +144,7 @@
     "src/krusty2/ParticleEmitters.h": {"placeholder-name": 9},
     "src/krusty2/ParticleManager.h": {"placeholder-name": 4},
     "src/krusty2/Particles.cpp": {"placeholder-name": 2, "reinterpret-cast": 1},
-    "src/krusty2/PhysicsBody.cpp": {"addr-comment": 13, "offset-comment": 7, "placeholder-name": 2},
+    "src/krusty2/PhysicsBody.cpp": {"placeholder-name": 2},
     "src/krusty2/PhysicsBody.h": {"placeholder-name": 6},
     "src/krusty2/PhysicsRigidBody.cpp": {"placeholder-name": 5},
     "src/krusty2/Pixtrans.cpp": {"placeholder-name": 7},
