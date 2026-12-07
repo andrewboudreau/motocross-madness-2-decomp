@@ -3348,7 +3348,7 @@ tools/static_check.py passes.
 | `UnknownGameUiState` | `UIMultiStateEntry` | 2 | UIMultiState+0x1f4 stateTable entries, 32 bytes each |
 | `UnknownGridEntry` | `SelectGameGridEntryView` -> `GridEntry` | 2 | view of TrackGame.h GridEntry at RaceSettings +0x14c (gridOrder), qsorted by points; retired for GridEntry |
 | `UnknownGuiRgb` | `FilledTexturePixel` | 2 | GUIManager.cpp: the 24-bit pixel {red, green, blue} GUIManager::CreateFilledTexture 0x00486740 fills |
-| `UnknownInlineArchiveUsed` | `IsArchiveInUse` | 2 | ResourceManager.h inline: 1 when any item's archive == `archive` (ResourceManager.cpp:100 deletes the old archive only when unused) |
+| `UnknownInlineArchiveUsed` | `IsArchiveInUse` | 2 | ResourceManager.h inline: 1 when any item's archive == `archive` (ResourceManager.cpp:90 deletes the old archive only when unused) |
 | `UnknownInlineButton` | `GetButtonPart` | 2 | inline returning UIDropDownList buttonPart |
 | `UnknownInlineFrame` | `GetFrameAt` | 2 | inline returning frameList[index] |
 | `UnknownInlineIdle` | `IsSubjectUncrashed` | 2 | VehicleCamera.h inline: !vehicleMode \|\| vehicle->crashState == 0, the complement of sibling IsSubjectCrashed |

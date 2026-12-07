@@ -1,12 +1,8 @@
-// D:\aardvark\VC\krusty2\ResourceManager.cpp: the named-resource table.
+// ResourceManager.cpp
 //
-// Evidence: the __FILE__ literal 0x00572b64 is passed by every allocation
-// from 0x004e8de6 to 0x004e975f (lines 24..478 below) and by the unwind
-// funclets 0x0054daa0..0x0054db26. The file's code runs from the global
-// object's initializer 0x004e8d30 to the out-of-line inline 0x004e9960;
-// SceneManager.cpp starts at 0x004e9980. The data run 0x00572b44 (the
-// manager pointer), 0x00572b48 (ResourceItem's type descriptor), the
-// __FILE__ literal and "RS2" (0x00572b90) are this file's.
+// The named-resource table: opening "RS2" archives and adding their files,
+// adding loose files and loaded objects, finding items by name or object,
+// and releasing them.
 
 #include <string.h>
 
@@ -15,7 +11,7 @@
 #include "DebugAlloc.h"
 #include "TextureMap.h"
 
-// 0x00689c78; constructed by 0x004e8d40, destroyed by 0x004e8d60.
+// The game's table, built before main and destroyed at exit.
 ResourceManager g_GlobalResourceManager;
 ResourceManager* g_ResourceManager = &g_GlobalResourceManager;
 
@@ -110,9 +106,7 @@ void ResourceManager::SetItemObject(void* entry, void* object)
 }
 
 // Opens an "RS2" archive and adds its items.
-// Not exact (120 of 804 bytes, 798 compiled: retail homes the archive in
-// the `new` temporary's stack slot and returns it from there, VC6 keeps it
-// in ebx; docs/RESOURCEMANAGER.md lists the forms tried).
+//! nonmatching -> RESOURCEMANAGER.md#addarchive
 FileStream* ResourceManager::AddArchive(const char* path, int flags)
 {
     int count;
@@ -269,6 +263,7 @@ int ResourceManager::AddObject(const char* name, void* object)
 
 // Refuses (0) while another holder references one of the
 // archive's items; the archive itself is not deleted here.
+//! codegen: the reference count compares unsigned -> RESOURCEMANAGER.md#removearchiveitems
 int ResourceManager::RemoveArchiveItems(FileStream* archive)
 {
     int used = 0;
@@ -277,7 +272,7 @@ int ResourceManager::RemoveArchiveItems(FileStream* archive)
     for (i = 0; i < itemCount; i++) {
         if (items[i]->archive == archive) {
             used++;
-            // Retail compares unsigned (`ja`): held by anyone but the table.
+            // held by anyone but the table
             if ((unsigned int)items[i]->GetRefCount() > 1)
                 return 0;
         }

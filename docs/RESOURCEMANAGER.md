@@ -2,12 +2,15 @@
 
 `src/krusty2/ResourceManager.h` / `ResourceManager.cpp`. Evidence:
 the `__FILE__` literal `D:\aardvark\VC\krusty2\ResourceManager.cpp`
-(`0x00572b64`; lines 24, 42, 135/139, 387–420, 464–478), RTTI
-`ResourceItem : BaseObject` (vtable `0x00557858`, 0x20 bytes) and the
-"RS2" archive tag (`0x00572b90`). The file runs from `0x004e8d30` (the
-initializers of the global manager at `0x00689c78`, which `0x00572b44`
-points to) to `0x004e9960`, an out-of-line copy of an inline
-`FileStream` method; SceneManager.cpp starts at `0x004e9980`.
+(`0x00572b64`), which every allocation from `0x004e8de6` to `0x004e975f`
+passes (lines 24 to 478) and the unwind funclets `0x0054daa0..0x0054db26`
+too, RTTI `ResourceItem : BaseObject` (vtable `0x00557858`, 0x20 bytes)
+and the "RS2" archive tag (`0x00572b90`). The file runs from `0x004e8d30`
+(the initializers of the global manager at `0x00689c78`, which
+`0x00572b44` points to) to `0x004e9960`, an out-of-line copy of an inline
+`FileStream` method; SceneManager.cpp starts at `0x004e9980`. The data run
+`0x00572b44` (the manager pointer), `0x00572b48` (ResourceItem's type
+descriptor), the literal and "RS2" is this file's.
 Names other than ResourceItem are provisional.
 
 The manager keeps named items (ResourceItem: a name, the archive stream
@@ -19,20 +22,9 @@ an alias of ResourceItem. SceneManager's `UnknownSceneResourceManager` is
 likewise an alias of the same manager. Both include paths can be used together.
 
 The archive opener `0x004e9030` is in ResourceManager.cpp, between
-SetItemObject `0x004e9010` and FindItem `0x004e9360` as in retail, with a
-`// Not exact` status comment. Its behaviour test links a validation unit
-named `ResourceManager.cpp` holding only that definition.
-
-Under `vc6_o2_mt` the candidate scores 120/804 strict (798 bytes; 263/266
-aligned instructions). Retail stores EBX into the `new` temporary's slot
-(`[esp+0x14]`) after the unwind-state reset and returns from that slot; the
-candidate returns EBX directly. These forms leave that difference unchanged:
-declaring `archive` separately (at the top or after the other locals), every
-order of the `i`/`magic`/`count` declarations, a `result` local at the success
-return, separate `stream` and `archive` variables, and an inline `NewArchive`
-helper that returns the `new` expression or a named local. Rewriting the
-function with early returns is worse (126 strict, but 260/266 aligned and 801
-bytes).
+SetItemObject `0x004e9010` and FindItem `0x004e9360` as in retail, tagged
+`//! nonmatching` ([AddArchive](#addarchive)). Its behaviour test links a
+validation unit named `ResourceManager.cpp` holding only that definition.
 
 ## Existing provider connections
 
@@ -135,8 +127,7 @@ python tools/reference_diff.py --vc6-root work/vc6sp3-disc --exe work/game/mcm2.
 
 ## Field names
 
-From the allocations and loops in this file (tier 3 names; each declaration
-keeps its `// +0xNN`): the manager's `itemCapacity`, `archiveCapacity`,
+From the allocations and loops in this file (tier 3 names): the manager's `itemCapacity`, `archiveCapacity`,
 `itemCount`, `archiveCount`, `archives` and `items` (+0x00..+0x14, grown
 by `DebugRealloc` in 0x004e9430, 0x004e96b0 and the 0x004e9030 near
 miss), and ResourceItem's
@@ -155,27 +146,55 @@ is `AddArchive`. The full header also names `FindItem` (`0x004e9360`),
 The canonical signatures now also cover the former reduced declarations;
 these source-level names remain inferred even where the ABI is confirmed.
 
-## Forms tried
+## Functions
 
-s20: a separate `result = archive` local returned at the end is copy-propagated
-back into EBX (unchanged, 120 strict of 804). The archives append only in the
-grown-storage branch is retail behavior (checked against 0x004e9030).
-s21 (all 120 strict unless noted; the copy is propagated into EBX):
-`archive = result = new`, `result = archive = new`, `result = new;
-archive = result`, `result = 0` or `archive = 0` first, a reference
-`FileStream*& result = archive`, an inline NewArchive helper
-(two forms) and a cast return. `if ((archive = new ...) != 0) result =
-archive; else result = 0;` is worse (131/820); a dead `slot = &result`
-is eliminated. Retail homes the ResourceItem temporary in the dead
-`flags` argument slot ([esp + 0x2c]); QuarryStuntEvent 0x004de590 (also a
-near miss) shows the same new-temporary homing.
-k-scan (s22): compiled behind 0..63 prepended typedefs, 0x004e9030 has the
-same code at every count, so its difference is not a declaration-count
-effect (docs/VC6_OPERAND_ORDER.md section 2).
-2026-11-28: early returns for the two failure paths (126 of 801) and one
-shared failure tail through a label (114) do not home `archive` in the
-new temporary's slot either.
-2026-11-29 (far14): rechecked. The frame is equal (0xc: count 0xc,
-magic 0x10, the `new` temporary 0x14). The single difference is
-retail's `mov [esp+0x14], ebx` after the EH state reset and the return
-from that slot; nothing new tried.
+### MergeWithExisting
+
+MergeWithExisting (`0x004e8f40`) asks the header's inline IsArchiveInUse,
+which has no out-of-line copy, whether the old archive is still in use.
+Written as that inline, VC6 saves ebp only on the path that uses it, as
+retail does; with the loop open-coded here, VC6 saves ebp in the prologue.
+The header tags the inline `//! codegen`.
+
+### AddArchive
+
+Not exact. Under `vc6_o2_mt` the candidate scores 120/804 strict (798
+bytes; 263/266 aligned instructions). Retail stores EBX into the `new`
+temporary's slot (`[esp+0x14]`) after the unwind-state reset and returns
+from that slot; the candidate returns EBX directly. These forms leave that
+difference unchanged: declaring `archive` separately (at the top or after
+the other locals), every order of the `i`/`magic`/`count` declarations, a
+`result` local at the success return, separate `stream` and `archive`
+variables, and an inline `NewArchive` helper that returns the `new`
+expression or a named local. Rewriting the function with early returns is
+worse (126 strict, but 260/266 aligned and 801 bytes).
+
+More forms tried, all 120 strict of 804 unless noted:
+
+- A separate `result = archive` local returned at the end is
+  copy-propagated back into EBX. Appending to the archives only in the
+  grown-storage branch is retail behavior (checked against `0x004e9030`).
+- `archive = result = new`, `result = archive = new`, `result = new;
+  archive = result`, `result = 0` or `archive = 0` first, a reference
+  `FileStream*& result = archive`, an inline NewArchive helper (two forms)
+  and a cast return: the copy is propagated into EBX. `if ((archive = new
+  ...) != 0) result = archive; else result = 0;` is worse (131/820); a dead
+  `slot = &result` is eliminated. Retail homes the ResourceItem temporary
+  in the dead `flags` argument slot (`[esp + 0x2c]`); QuarryStuntEvent
+  `0x004de590` (also a near miss) shows the same new-temporary homing.
+- Compiled behind 0 to 63 prepended typedefs, `0x004e9030` has the same
+  code at every count, so its difference is not a declaration-count effect
+  (docs/VC6_OPERAND_ORDER.md section 2).
+- 2026-11-28: early returns for the two failure paths (126 of 801) and one
+  shared failure tail through a label (114) do not home `archive` in the
+  new temporary's slot either.
+- 2026-11-29: rechecked. The frame is equal (0xc: count 0xc, magic 0x10,
+  the `new` temporary 0x14). The single difference is retail's
+  `mov [esp+0x14], ebx` after the EH state reset and the return from that
+  slot; nothing new tried.
+
+### RemoveArchiveItems
+
+Retail tests each item's reference count with an unsigned compare (`ja`):
+above 1, someone besides the table holds the item. GetRefCount returns
+int, so the source casts the count to unsigned int.

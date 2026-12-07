@@ -1,7 +1,7 @@
-// D:\aardvark\VC\krusty2\ResourceManager.cpp (__FILE__ 0x00572b64).
-// Names are provisional except ResourceItem (RTTI).
+// ResourceManager.h
 //
-// Shared declaration for resource and scene consumers.
+// The named-resource table: the files in "RS2" archives and on disk, and
+// the objects loaded from them, found by name.
 #ifndef RESOURCE_MANAGER_H
 #define RESOURCE_MANAGER_H
 
@@ -9,14 +9,12 @@
 
 class FileStream;
 
-// RTTI: ResourceItem : BaseObject (vtable 0x00557858, COL 0x0055ec78), 0x20
-// bytes (operator new(0x20) at 0x004e91e1, 0x004e957f, 0x004e9718). One
-// named file: the archive holding it and where, or the object it was
+// One named file: the archive holding it and where, or the object it was
 // loaded as.
 class ResourceItem : public BaseObject {
 public:
     ResourceItem();
-    virtual ~ResourceItem();              // 0x004e8e10 (deleting 0x004e8dc0)
+    virtual ~ResourceItem();
     void Reset();         // empty name, no archive
 
     char* name;                           // name (DebugMalloc'd)
@@ -27,10 +25,8 @@ public:
     int size;                                 // size of the file (FileStream copies it to the stream's end limit)
 };
 
-// The 0x18-byte object at 0x00689c78 (g_GlobalResourceManager; the pointer
-// g_ResourceManager at 0x00572b44, which every other TU reads, is
-// initialised to it in .data); SceneManager 0x004f0d20 also keeps one on its stack. Two grown
-// arrays: the items and the archives they come from.
+// The table: two grown arrays, the items and the archives they come from.
+// The scene's CountObjects and CountTextures each build one of their own.
 class ResourceManager {
 public:
     ResourceManager();
@@ -53,9 +49,8 @@ public:
     int RemoveArchiveItems(FileStream* archive);     // removes an archive's items
     void ReleaseItem(ResourceItem* item);               // releases `item`
 
-    // Inline (no out-of-line copy): whether an item still comes from
-    // `archive`. Written inline, 0x004e8f40 saves ebp only on the path that
-    // uses it, as retail does; open-coded, VC6 saves it in the prologue.
+    // Whether an item still comes from `archive`.
+    //! codegen: written inline, not open-coded in MergeWithExisting -> RESOURCEMANAGER.md#mergewithexisting
     int IsArchiveInUse(FileStream* archive)
     {
         for (int i = 0; i < itemCount; i++) {
@@ -73,6 +68,7 @@ public:
     ResourceItem** items;                 // items
 };
 
+// The game's table, and the pointer every other unit reads it through.
 extern ResourceManager g_GlobalResourceManager;
 extern ResourceManager* g_ResourceManager;
 

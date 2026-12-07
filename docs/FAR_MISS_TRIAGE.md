@@ -225,7 +225,7 @@ the function were wrong, not a finding that it is.
 | 23 | `0x0048eea0` | KrustyBike::UpdateRiderPose | src/krusty2/KrustyBike.cpp | 609/2952 (was 608; aligned 732 -> 740 of 753) | S | low, emu 0/1200 differ | yes, same file (0.971) | 117 | Frame 0x50 exact. Tail merging of the head-turn arms differs (the candidate duplicates the +0x1554/+0x1558 stores retail shares), switch compare polarity. The crash clamp spill is fixed: Bike's min(max(t, 0.25), 0.75) idiom. |
 | 24 | `0x0042fd80` | CarProcedural::Tick | src/krusty2/CarProcedural.cpp:304 | 2840/2909 (was 604) | R | med, emu 0/800 differ | yes, src/krusty2/CarProcedural.cpp (0.941) | 116 | 2909/2909 B, 771/782 insns aligned, frame 0xdc and slots equal. Fixed (docs/CARPROCEDURAL.md): min(max()) steering clamp, one look/up axis pair shared by the body and the wheels, the sensor frame written out as ObjectPlacement writes it (operator[] cross), `target` per component. Left: 11 positional insns, x87 operand order in the `back` normalisation/blend and the flat-axis dot, two copy stores scheduled early. Round 7 (2026-12-07): about 30 forms, none kept; the dot's x order flips with unrelated edits (2842), so no form is singled out. |
 | 25 | `0x004e7d60` | VCRInterface::Tick | src/krusty2/recorder.cpp:446 | 276/2448 | R | low | yes, same file (0.960) | 109 | 799/792 insns, same 62 calls and 24 stores; 54 masked diffs, slot order. |
-| 26 | `0x004e9030` | ResourceManager::AddArchive | src/krusty2/ResourceManager.cpp:123 | 120/804 | R | low (resource_add_archive agrees) | yes, same file (0.991) | 103 | 265/266 insns, 5 diffs, all from retail homing `archive` in the `new` temporary's slot. |
+| 26 | `0x004e9030` | ResourceManager::AddArchive | src/krusty2/ResourceManager.cpp:110 | 120/804 | R | low (resource_add_archive agrees) | yes, same file (0.991) | 103 | 265/266 insns, 5 diffs, all from retail homing `archive` in the `new` temporary's slot. |
 | 27 | `0x004da7b0` | ProjectedShadow::Init | src/krusty2/ProjectedShadow.cpp:91 | 153/778 masked (link error in match_one); index 153/777 (masked) | R | low | yes, same file (0.992) | 94 | 239/239 insns, 4 masked diffs: register choice in the sprintf/QueryFlag set-up. |
 | 28 | `0x00405190` | ApplyCollisionEvent @Bike | src/krusty2/Bike.cpp | 1758/2874 | R | low: `bike_apply_collision_event` agrees (1200 runs, 0 differ) | yes, Bike.obj (not scored) | 89 | Frame 0xac equal; the 68-insn count gap is the trailing jump and byte tables in the retail extent. Left: slot offsets of velA, blend and the 0x3ea temporary. Collision response with locals left uninitialised on purpose (provisional) and no differential case when triaged; `tools/emu_cases/bike_apply_collision_event.py` now covers every kind (0 of 1200 differ). |
 | 29 | `0x004cf2a0` | DitherConvert | src/krusty2/Pixtrans.cpp:675 | 276/1759 | R | low | yes, same file (0.973) | 89 | 562/566 insns; ebp push placement and y-loop pointer set-up order. 2026-12-07: retail carries `output565 - output555` in edx across the y back edge, VC6 the next source row; about 100 forms (pointer orders, test placement, named and stepped row pointers) none closer (PIXTRANS.md). |
@@ -519,8 +519,9 @@ would plausibly write, singled out by the bytes).
     Confirmed: 5 diffs, all from retail homing `archive` in the slot of the
     `new` temporary. `tools/emu_cases/resource_add_archive.py` agrees (800 of
     800 runs, 2026-11-29). The direct and indirect `new` assignments this
-    step used to suggest are recorded in docs/RESOURCEMANAGER.md (s20, s21)
-    as unchanged; no untried natural form is known.
+    step used to suggest are recorded in
+    [RESOURCEMANAGER.md](RESOURCEMANAGER.md#addarchive) as unchanged; no
+    untried natural form is known.
 
 15. **0x004da7b0 ProjectedShadow::Init** (153/778 masked).
     Confirmed: 239/239 instructions, 4 masked diffs in the sprintf/QueryFlag
