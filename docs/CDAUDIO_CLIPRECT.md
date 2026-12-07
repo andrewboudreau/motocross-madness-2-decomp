@@ -69,22 +69,36 @@ Exact:
 - the segment clipper `0x004314e0` (408 bytes);
 - the polygon clipper `0x00431680` (591 bytes).
 
-Source forms that mattered:
-- The corner type is a plain struct. A point type with a user constructor
-  makes VC6 emit a vector constructor iterator.
-- The constructor never stores `top`, which is a retail quirk. Every corner
-  component is assigned explicitly.
-- `Set` writes the corners as chained assignments
-  (`corners[0].x = corners[3].x = left`).
-- `ClipPolygon` needs four forms:
-  - Its counters start as `outCount = winding = lastExit = 0`, before the
-    closing `points[count] = points[0]`.
-  - Both wrapped exits `break` to a single `return outCount`. Separate returns
-    give VC6's known-zero epilogue.
-  - The fully enclosed case is handled inside the `i == count` test.
-  - The emitted points go through a `ClipPoint* dst = &out[outCount++]`
-    temporary. Plain `out[outCount++] = p` reads the source after advancing
-    the index (521/583).
+The source forms that mattered:
+
+### ClipPoint
+
+The corner type is a plain struct: retail constructs the corner array without
+a vector constructor iterator, and a point type with a user constructor makes
+VC6 emit one. ClipRectangle.h tags it `//! codegen`.
+
+### ClipRectangle constructor
+
+`0x004312f0`. It never stores `top` (+0x0c), a retail quirk, although the
+corners assume it is FLT_MAX; ClipRectangle.cpp tags it `//! retail-quirk`.
+Every corner component is assigned explicitly.
+
+### ClipRectangle::Set
+
+`Set` writes the corners as chained assignments
+(`corners[0].x = corners[3].x = left`).
+
+### ClipRectangle::ClipPolygon
+
+`ClipPolygon` needs four forms (ClipRectangle.cpp tags it `//! codegen`):
+- Its counters start as `outCount = winding = lastExit = 0`, before the
+  closing `points[count] = points[0]`.
+- Both wrapped exits `break` to a single `return outCount`. Separate returns
+  give VC6's known-zero epilogue.
+- The fully enclosed case is handled inside the `i == count` test.
+- The emitted points go through a `ClipPoint* dst = &out[outCount++]`
+  temporary, which reads the source point before advancing `outCount`. Plain
+  `out[outCount++] = p` reads the source after advancing the index (521/583).
 
 ## Reproduce
 

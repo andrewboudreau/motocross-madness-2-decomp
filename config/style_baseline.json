@@ -33,8 +33,6 @@
     "src/krusty2/Camera.h": {"placeholder-name": 6},
     "src/krusty2/CarProcedural.cpp": {"placeholder-name": 10, "reinterpret-cast": 13},
     "src/krusty2/CarProcedural.h": {"placeholder-name": 8},
-    "src/krusty2/ClipRectangle.cpp": {"addr-comment": 1, "offset-comment": 1, "status-comment": 2},
-    "src/krusty2/ClipRectangle.h": {"addr-comment": 11, "offset-comment": 1},
     "src/krusty2/CollisionCallbacks.cpp": {"addr-comment": 1, "offset-comment": 1},
     "src/krusty2/CollisionCharacter.cpp": {"addr-comment": 6, "offset-comment": 7, "status-comment": 1, "placeholder-name": 3},
     "src/krusty2/CollisionCharacter.h": {"addr-comment": 12, "offset-comment": 6, "status-comment": 1, "placeholder-name": 3},

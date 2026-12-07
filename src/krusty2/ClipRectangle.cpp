@@ -1,18 +1,20 @@
+// ClipRectangle.cpp
+//
+// The clip rectangle: outcodes, segment clipping and polygon clipping.
 #include <float.h>
 
 #include "ClipRectangle.h"
 
-// Outcode -> region index 1..8 around the rectangle (0x00568500, 11
-// entries; outcode bits 1 left, 2 right, 4 below, 8 above). -1 marks the
-// impossible left+right outcodes. ClipLine reports these regions for a
+// Outcode -> region index 1..8 around the rectangle (outcode bits 1 left,
+// 2 right, 4 below, 8 above). -1 marks the impossible left+right outcodes. ClipLine reports these regions for a
 // rejected segment and ClipPolygon uses them to track winding.
 int s_outcodeRegion[11] = {0, 1, 5, -1, 3, 2, 4, -1, 7, 8, 6};
 
 static ClipRectangle s_clipRectangle;
 ClipRectangle* g_clipRectangle = &s_clipRectangle;
 
-// Retail never stores top (+0x0c) here, although the corners
-// assume it is FLT_MAX.
+// Leaves top unset, although the corners assume it is FLT_MAX.
+//! retail-quirk: top is never stored -> CDAUDIO_CLIPRECT.md#cliprectangle-constructor
 ClipRectangle::ClipRectangle()
 {
     left = -FLT_MAX;
@@ -160,8 +162,8 @@ int ClipRectangle::ClipLine(const ClipSegment* segment, ClipSegment* out, int* e
 // points[0]) and returns the output vertex count. Corners are inserted
 // where the polygon leaves through one edge and re-enters through another;
 // a polygon that never enters but winds around the rectangle becomes the
-// rectangle itself. The dst temporaries keep retail's order of reading the
-// source point before advancing outCount.
+// rectangle itself.
+//! codegen: the emitted points go through dst temporaries -> CDAUDIO_CLIPRECT.md#cliprectangleclippolygon
 int ClipRectangle::ClipPolygon(ClipPoint* points, ClipPoint* out, int count)
 {
     int outCount, winding, lastExit;
