@@ -156,12 +156,11 @@ type, member and function names are provisional.
 
 ## Field names
 
-`Scene::defaultStartPosition`/`defaultStartDirection` ("SceneInfo" keys)
-and the two `fileName` buffers (animation entry +0x2c, static model +0x10)
-are named. The section pointers `+0xa4..+0xbc`, the table, caster, light
-and entry fields keep their placeholders because `QuarryStuntEvent.cpp` and
-its loader sample read them too; renaming them is a joint change with that
-unit.
+`Scene::defaultStartPosition`/`defaultStartDirection` ("SceneInfo" keys),
+the two `fileName` buffers (animation entry +0x2c, static model +0x10) and
+the section pointers `+0xa4..+0xbc` are named after their keys and sections.
+QuarryStuntEvent.cpp and bikerace.cpp read the section pointers and the
+table, caster, light and entry fields through SceneManager.h's declarations.
 
 ## The model and animation readers
 

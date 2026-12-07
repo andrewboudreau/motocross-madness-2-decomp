@@ -18,42 +18,37 @@ class Sound;
 class SoundGroup;
 struct DS3DBuffer;
 
-// The model node of a scene character (+0x1a0) and car (+0x34): a
-// D3DIMSoultreeObject (D3DIMSoulTree.h). 0x004eff30 sets its detail level
-// (0x004451e0) and the loader its position and axes (0x004fc660, 0x004fbd70).
+// The model of a scene character or car. SetDetailLevel applies the level
+// of detail to it, and the loaders set its position and axes.
 class D3DIMSoultreeObject;
 
-// What a scene entry holds: a key-framed entry (bit 3) a CollisionCharacter
-// (0x294 bytes, constructor 0x004318d0, src/krusty2/CollisionCharacter.h),
-// any other entry a CarProcedural (0x22c bytes, constructor 0x0042f390,
-// CarProcedural.h).
+// What a scene entry holds: a key-framed entry a CollisionCharacter, any
+// other entry a CarProcedural.
 class CollisionCharacter;
 class CarProcedural;
 
 // Element of SceneAnimationTable::entries (an "Animation<n>"
-// section). The flag byte at +0 is read and written as single bits
-// (0x004ea880 tests bit 3, 0x004eafd0 sets bit 2). bikerace.cpp reads
-// +0x04, +0x08 and +0x2c under their provisional names.
+// section). The flags are read and written one bit at a time.
 struct SceneAnimation {
-    unsigned char inRandomSet : 1;            // bit 0: cleared for every entry, set for each entry a RandomSet lists
-    unsigned char useBlendedKeys : 1;         // bit 1: the "UseBlendedKeys" parameter
-    unsigned char automaticSequence : 1;      // bit 2: the "AutomaticSequence" parameter; EnableAutomaticSequence sets it
+    unsigned char inRandomSet : 1;            // cleared for every entry, set for each entry a RandomSet lists
+    unsigned char useBlendedKeys : 1;         // the "UseBlendedKeys" parameter
+    unsigned char automaticSequence : 1;      // the "AutomaticSequence" parameter; EnableAutomaticSequence sets it
     unsigned char keyFramed : 1;              // key-framed character (else a procedural car)
-    unsigned char excludeFromCameraIteration : 1; // bit 4: the "ExcludeFromCameraIteration" parameter; bikerace.cpp's camera (0x0041f1d0) skips it
-    unsigned char animatesWhileHeld : 1;      // bit 5 (provisional): Scene slot 10 still advances the entry while holdAnimations is set; cleared by 0x004edfe0, bikerace.cpp sets it for the 30SecMan
+    unsigned char excludeFromCameraIteration : 1; // the "ExcludeFromCameraIteration" parameter; the race camera's NextCameraTarget skips the entry
+    unsigned char animatesWhileHeld : 1;      // Tick still advances the entry while holdAnimations is set; ReadAnimations clears it, BikeRace sets it for the 30SecMan
     unsigned char field_0x01[3];
-    CollisionCharacter* character;            // key-framed (bit 3)
+    CollisionCharacter* character;            // key-framed
     CarProcedural* proceduralObject;          // procedural
     Vector3 position;                     // "Position" (or "Offset")
-    int motionFrame;                          // the frame number AdvanceMotion 0x004a6bb0 returned (RestartEntry, Scene slot 10 0x004eae7d)
+    int motionFrame;                          // the frame number AdvanceMotion returned (RestartEntry, Tick)
     int motionCount;                      // "NumberOfMotions" (1 for procedural entries)
     void** motions;
     char currentMotion;                   // index into motions
     signed char sequenceLength;           // motionSequence count ("NumberInSequence")
     signed char sequenceIndex;            // index into motionSequence
-    unsigned char pad_0x27;               // no retail access
+    unsigned char pad_0x27;               // unused
     char* motionSequence;                 // motion numbers (1-based, "MotionSequence")
-    char fileName[0x18];                      // the MCF or SLT file name, at most 0x14 characters
+    char fileName[0x18];                      // the MCF or SLT file name, at most 20 characters
 };
 
 // Element of SceneAnimationTable::randomSets (a "RandomSet<n>"
@@ -61,12 +56,13 @@ struct SceneAnimation {
 struct SceneRandomSet {
     signed char count;                    // "NumberInSequence"
     unsigned char field_0x01[3];
-    SceneAnimation* entry;             // 0x004eff30 reads it as an entry
+    SceneAnimation* entry;             // SetDetailLevel reads it as an entry
     signed char* animationIndices;        // the a of each "a.m" pair
     signed char* motionIndices;           // the m of each pair
 };
 
-// Owned by Scene+0xb4; freed with its arrays by the destructor.
+// Owned by the scene (animationTable); the destructor frees it with its
+// arrays.
 struct SceneAnimationTable {
     int entryCount;                           // entry count ("NumberOfAnimations")
     SceneAnimation* entries;
@@ -76,46 +72,44 @@ struct SceneAnimationTable {
 
 class ProjectedShadow;
 
-// A "PhysicsObject" model's physics part (0x004ecd60):
-// src/krusty2/SoultreePhysicsObject.h.
+// A "PhysicsObject" model's physics part (ReadStaticModels).
 class SoultreePhysicsObject;
 class CollisionObject;
 
 // Element of SceneStaticModels::casters: a static model
-// ("Model<n>", 0x004ecd60), also a shadow caster (0x004edf20 attaches a
+// ("Model<n>"), also a shadow caster (AttachCasterShadows attaches a
 // D3DIMSoultreeShadow to each).
 struct SceneStaticModel {
-    unsigned char physics : 1;            // bit 0: has a physics object
-    unsigned char useLighting : 1;        // bit 1: "UseLighting"
+    unsigned char physics : 1;            // has a physics object
+    unsigned char useLighting : 1;        // "UseLighting"
     unsigned char field_0x01[3];
     D3DIMSoultreeObject* model;               // the model
     SoultreePhysicsObject* physicsObject;
     CollisionObject* collisionObject;
-    char fileName[0x18];                      // the model's file name, at most 0x14 characters
+    char fileName[0x18];                      // the model's file name, at most 20 characters
 };
 
-// Owned by Scene+0xb8: the shadow casters.
+// Owned by the scene (staticModels): the shadow casters.
 struct SceneStaticModels {
     int casterCount;                          // caster count
     SceneStaticModel* casters;
 };
 
-// RTTI class D3DIMSoultreeShadow (0x48 bytes; Scene 0x004edf20 builds and attaches them).
+// The shadow receivers AttachCasterShadows puts on the casters.
 #include "D3DIMSoultreeShadow.h"
 
-// What 0x004f00e0 counts: a record with a texture name at +0x2c, built by
-// its two callers (0x004f0390, 0x004f0ec0) on the stack. Only the name is
-// known; its extent is provisional.
+// What CountTexture counts: a texture record its callers build on the
+// stack. Only the name is known.
 struct SceneTextureRecord {
     unsigned char field_0x00[0x2c];
     char textureName[0x40];
 };
 
-// Element of Scene::sceneLights, filled by 0x004eb570 from the
+// Element of Scene::sceneLights, filled by ReadLight from the
 // "Light<n>" sections. Names follow the section keys.
 struct SceneLight {
-    LightEmitter* emitter;                    // the emitter 0x004efb20 creates
-    int type;                             // "Type" keyword (0x00572c28 table: Undefined..AmbientNoise)
+    LightEmitter* emitter;                    // the emitter Load creates
+    int type;                             // "Type" keyword (s_lightTypes: Undefined..AmbientNoise)
     unsigned long color;                  // "ColorRGB"
     Vector3 position;                     // "Position"
     Vector3* effectivePosition;  // ReadLight points it at position, at direction (PlaceLightAtInfinity) or 0
@@ -123,11 +117,11 @@ struct SceneLight {
     Vector3 look;                         // "LookVector" or towards "TargetPosition"
     Vector3* emitterDirection;  // &look or 0; Load passes it as LightEmitter::Create's direction
     float range;                          // "Range"
-    unsigned char showDebugSphere : 1;    // bit 0
-    unsigned char atInfinity : 1;         // bit 1 "PlaceLightAtInfinity"
-    unsigned char emitsLight : 1;         // bit 2
-    unsigned char castsShadows : 1;       // bit 3
-    unsigned char hasLensFlare : 1;       // bit 4
+    unsigned char showDebugSphere : 1;
+    unsigned char atInfinity : 1;         // "PlaceLightAtInfinity"
+    unsigned char emitsLight : 1;
+    unsigned char castsShadows : 1;
+    unsigned char hasLensFlare : 1;
     char layersVisible[5];                // "LensFlareLayersVisible"
     unsigned char field_0x42[2];
     unsigned long lensFlareColor;
@@ -135,9 +129,9 @@ struct SceneLight {
     char lensFlareTexture[0x40];
 };
 
-// Scene+0xa4 (0x420 bytes, SceneManager.cpp line 1456), filled by
-// 0x004ebfc0 from the "Environment", "TerrainZone<n>" and "ReverbZone<n>"
-// sections. Names follow the keys.
+// The scene's environment, filled by ReadEnvironment from the
+// "Environment", "TerrainZone<n>" and "ReverbZone<n>" sections. Names
+// follow the keys.
 struct SceneEnvironment {
     char ecosystemFile[0x104];
     char terrainFile[0x104];
@@ -157,26 +151,25 @@ struct SceneEnvironment {
     int enviroID[4];                      // per reverb zone
 };
 
-// Scene+0xb0, allocated by 0x004ebdb0 from the "Fog" section.
+// The scene's fog, allocated by ReadFog from the "Fog" section.
 struct SceneFog {
     unsigned long color;                  // "ColorRGB", default 0x8080c0
     float visibility;                     // "Visibility", default 1.0
     float haziness;                       // "Haziness", default 0.5
 };
 
-// Name/value pair scanned by 0x004e9980.
+// Name/value pair scanned by FindKeyword.
 struct SceneKeyword {
     const char* name;
     int value;
 };
 
-// RTTI: Scene : GameObject : BaseObject (vtable 0x0055786c), 0x8cc bytes
-// (operator new(0x8cc) at 0x004e9a30 and 0x004e9aea). Scene overrides
-// slots 0, 5, 7, 10, 14, 22 and 23. Field names are provisional.
+// The track scene: the models, animations, lights, sounds and environment
+// its scene file describes.
 class Scene : public GameObject {
 public:
     explicit Scene(int flags);
-    virtual ~Scene();                                // 0x004ea880 (deleting 0x004ea7c0)
+    virtual ~Scene();
 
     virtual void Enable();
     virtual void OnEnable();
@@ -191,11 +184,11 @@ public:
     // The entry object named like `path`'s file name.
     CollisionCharacter* FindEntryByFileName(const char* path, int* index);
     void EnableAutomaticSequence(int index);  // sets entry `index`'s automaticSequence
-    void SetDetailLevel(int level);           // detail level (QuarryStuntEvent.cpp)
+    void SetDetailLevel(int level);           // applies a level of detail to every model
     void RestartAllEntries(float time);       // RestartEntry(i, time, 1, 0) for every entry
     int RestartEntry(int index, float time, int force, int motion);
-    // 0x004eb160/0x004eb300/0x004eb480: read "x,y,z", "r,g,b" and a Y/T/1
-    // flag list from `block` (default: the scene file, parameters). Parameter names provisional.
+    // These three read "x,y,z", "r,g,b" and a Y/T/1 flag list from `block`
+    // (by default the scene file, parameters).
     int ReadVector(Vector3* out, const char* section, const char* key,
                               const char* def, int useDefault, ParameterBlock* block);
     int ReadColor(unsigned long* out, const char* section, const char* key,
@@ -211,16 +204,14 @@ public:
                                DS3DBuffer* params, unsigned long* flags,
                                float* oneShotDistance, float* randomTriggerPercent,
                                int* oneShot, int* force2D);
-    // 0x004de580 is a shared empty `ret 0xc` body (also BaseQuarryEvent and
-    // NationalRace slot 34) that the readers call directly with the value
-    // they read: a string or, in 0x004ebdb0, a float. The overloads are
-    // provisional; the Log names (tier 3) follow Load's "LogProgress" key.
+    // Logging hooks, empty in this build: the readers call them with each
+    // value they read.
     void LogParameter(const char* section, const char* key, const char* value);
     void LogParameter(const char* section, const char* key, float value);
     void LogParameter(const char* section, const char* key, int value);
     void LogParameter(const char* section, const char* key, const Vector3* value);
-    // A second function folded into the same empty body: VC6 does not
-    // cross-jump its calls with the ones above (0x004ebfc0).
+    // Logs a default the reader fell back on. A function of its own, so its
+    // calls stay apart from LogParameter's.
     void LogDefaultParameter(const char* section, const char* key, const char* value);
     // Loads the scene: its file, the start and podium positions,
     // the environment, lights, fog, resources, stadium and the rest.
@@ -236,21 +227,20 @@ public:
     // car per "Animation<n>", with its motions and sound emitter, then the
     // "RandomSet<n>" sections.
     int ReadAnimations(LightManager* lights, TextureMapManager* textureManager, const TextureContext* modelTextures, void (*progress)(int),
-                              int interval);           // near miss
+                              int interval);
     int ReadSounds();                                // reads the "Sounds" section
     int ReadEnvironment(const char* directory, const char* cubeDirectory); // "Environment"
     int ReadLight(int index);             // reads "Light<index + 1>"
-    // 0x00464e80 is likewise a shared empty `ret 4` body (FollowCamera slot 52
-    // among others), called with the formatted error text or "" (tier 3 name).
+    // Logs a reader's error or notice text, or ""; empty in this build too.
     void LogMessage(const char* message);
     int CountObjects(int* count);         // loads the scene file, counts its objects
     int ResolveSltPath(char* path);           // model path -> its SLT file
-    // Counts the textures of the scene's models and animations
-    // by width (0x004f0390) and reads the terrain width, whether a cube file
+    // Counts the textures of the scene's models and animations by width
+    // (CountModelTextures) and reads the terrain width, whether a cube file
     // is set and the ecosystem file path, without building anything.
     int CountTextures(unsigned long* counts, float* width, int* hasCube, char* ecosystem);
 
-    SceneArchiveFinder* sceneManager; // the owner 0x004ea7e0 stores
+    SceneArchiveFinder* sceneManager; // the owner AttachSceneManager stores
     char sceneName[0x40];                 // "SceneInfo" "SceneName"
     Vector3 defaultStartPosition;             // "SceneInfo" "DefaultStartPosition"
     Vector3 defaultStartDirection;            // "SceneInfo" "DefaultStartDirection"
@@ -258,12 +248,11 @@ public:
     unsigned char field_0x89[3];
     Vector3 podiumPosition;                          // "PodiumPosition"
     Vector3 podiumDirection;                         // "PodiumDirection"
-    // QuarryStuntEvent.cpp reads +0xa4..+0xbc under their provisional names.
     SceneEnvironment* environment;     // "Environment" section
     int lightCount;                           // light count ("Lights" "NumberOfLights")
     SceneLight* sceneLights;           // "Light<n>" sections
     SceneFog* fog;                     // "Fog" section
-    SceneAnimationTable* animationTable;        // "Animations" section (bikerace.cpp reads it)
+    SceneAnimationTable* animationTable;        // "Animations" section
     SceneStaticModels* staticModels;         // "StaticModels" section
     int crowdPresent;                         // "Sounds" "CrowdPresent"
     int auralScape;                       // the AuralScape the sound emitters use
@@ -277,8 +266,8 @@ public:
     float stadiumScale;                              // Stadium "Scale"
     Vector3 stadiumPosition;                         // Stadium "Position"
     char stadiumFile[0x100];              // Stadium "FileName"
-    int visible;                          // slot 14 draws only while set; control 5 toggles it
-    int holdAnimations;                       // provisional: while set slot 10 (0x004eab65) advances only key-framed entries with animatesWhileHeld and skips the random sets; BikeRace sets it on restart and clears it when the race starts
+    int visible;                          // Render3D draws only while set; control 5 toggles it
+    int holdAnimations;                       // while set, Tick advances only key-framed entries with animatesWhileHeld and skips the random sets; BikeRace sets it on restart and clears it when the race starts
     FILE* logFile;                        // "scnmgr.log"
     char scenePath[0x104];
 };
@@ -287,7 +276,7 @@ public:
 // Registers texture `name` with `manager` (see the definition).
 int AddResource(ResourceManager* manager, const char* name, const char* path);
 // Counts the textures of the model file `path` into counts[0..3]
-// (0x004f00e0), loading them through `resources`; not reconstructed.
+// (CountTexture), loading them through `resources`.
 int CountModelTextures(const char* path, ResourceManager* resources, unsigned long* counts);
 int FindKeyword(int* out, const char* name, const SceneKeyword* table);
 // Counts the texture by width (256, 128, 64 or 32) in counts[0..3];
