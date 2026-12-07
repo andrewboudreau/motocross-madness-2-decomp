@@ -342,7 +342,6 @@
     "src/krusty2/VehicleCamera.h": {"addr-comment": 7, "offset-comment": 14, "status-comment": 2},
     "src/krusty2/VehicleCore.h": {"placeholder-name": 4},
     "src/krusty2/VehicleMethods.cpp": {"addr-comment": 1, "offset-comment": 2, "status-comment": 3},
-    "src/krusty2/VehicleReset.cpp": {"addr-comment": 1, "offset-comment": 1},
     "src/krusty2/VehicleWheelAttachment.cpp": {"addr-comment": 1},
     "src/krusty2/VfwDeco.h": {"addr-comment": 2, "offset-comment": 1, "placeholder-name": 4},
     "src/krusty2/VideoCard.cpp": {"addr-comment": 3, "offset-comment": 1, "status-comment": 1, "placeholder-name": 4},

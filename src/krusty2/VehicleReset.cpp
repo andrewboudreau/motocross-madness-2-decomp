@@ -1,15 +1,18 @@
-// Complete Vehicle primary slot 36 (0x0040c710, 368 bytes).
-// Reconstruction grouping; original TU ownership and semantic names remain inferred.
-// See docs/VEHICLE_RESET.md for vector initialization and dependency evidence.
+// VehicleReset.cpp
+//
+// Sets a vehicle's body upright, facing the way it faced, and resets its
+// steering.
+
 #include <math.h>
 #include <float.h>
 #include "Vehicle.h"
 #include "CollisionObject.h"
 #include "SoultreePhysicsCallees.h"
 
-// Tier 3 reading: when the facing vector (0x88) has no horizontal part it is rebuilt from the
-// previous up vector (0x94) with the sign of its y, then the basis block is reset to the
-// identity-like values and pushed to the scene node.
+// When the facing vector has no horizontal part it is rebuilt from the
+// previous up vector, with the sign of its y. Then the body is set upright
+// with no roll or pitch, that orientation is saved, and the steering node is
+// reset.
 void Vehicle::ResetBodyOrientation()
 {
     if (bodyForward.x == 0.0f && bodyForward.z == 0.0f) {
