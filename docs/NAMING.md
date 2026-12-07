@@ -6016,6 +6016,7 @@ Naming evidence that sat in source comments and that no row above records
 | CollisionPoint.h | `CollisionContactOwner` | 3 | The type of ownerNode. The one method the points use is `0x004fd660` (thiscall, `ret 8`), SoultreeObject's LocalToWorldPoint, and Bike passes its model nodes to AddCollisionPoint, so it stands for the scene node. |
 | KrustyBikeRecords.h | KbBikeMessage `finishPosition`, `lapCount`, `gatesPassed`, `lastLapTime`, `fastestLap`, `timeBehindLeader`, `lapGate`, `loaderKind` | 2 | SendFullState copies each from the KrustyBike member of that name: finishPosition +0x784 (`0x0049276c`), lapCount +0x7a0 (`0x004926f5`), gatesPassed +0x790 (`0x00492700`), lastLapTime +0x74c (`0x00492746`), fastestLap +0x750 (`0x00492719`), timeBehindLeader +0x770 (`0x00492737`), lapGate +0x7b8 (`0x00492892`; lapCount, +0x7a0, in the Nationals and Supercross events) and loaderKind +0x11c0 (`0x00492723`). |
 | InputModifier.h | `InputModifier` values | 2 | The bits are the keys PCKeyboardDevice::RefreshModifierState (`0x004c4830`) tests (DIK_LSHIFT .. DIK_RMENU, DIK_GRAVE); the special values (`kModifierAny`, `kModifierExact`, `kModifierDebug`, `kModifierNone`) are KeyboardDevice::ModifierHolds' (`0x0048a240`) own tests. The names are the reconstruction's. |
+| PCControl.cpp | The DirectInput result macros | 1 | Each name is the first one ReportDirectInputError (`0x004bf6a0`) prints for its value; every value is that of VC98 DINPUT.H. |
 
 ## TrackGame options named after their dialog controls (2026-12-07)
 

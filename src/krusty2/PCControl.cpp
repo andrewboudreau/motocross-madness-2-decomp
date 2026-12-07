@@ -1,3 +1,10 @@
+// PCControl.cpp
+//
+// The control interface on DirectInput: it creates the keyboard, the mouse
+// and the attached joysticks and answers the game's control queries from
+// them. The force-feedback effect names and the DirectInput error reporter
+// are here too.
+
 #include <stdio.h>
 #include <string.h>
 
@@ -10,7 +17,6 @@
 #include "TrackGame.h"
 
 // The effect GUID's name in `name` (empty and 0 when unknown).
-// Placed here by address only: it directly precedes PCControlInterface.
 int GetForceFeedbackEffectName(Guid guid, char* name)
 {
     strcpy(name, "");
@@ -180,10 +186,9 @@ PCControlInterface::~PCControlInterface()
     }
 }
 
-// DirectInput results, as macros like the SDK's. Each name is the first
-// one ReportDirectInputError prints for its value (tier 1), and every
-// value is that of VC98 DINPUT.H. DIERR_INPUTLOST and DIERR_NOTACQUIRED
-// come from PCInputDevice.h; E_PENDING is WINERROR.H's.
+// DirectInput results, with the values DINPUT.H gives them.
+// DIERR_INPUTLOST and DIERR_NOTACQUIRED come from PCInputDevice.h;
+// E_PENDING is WINERROR.H's.
 #define E_PENDING                     ((long)0x8000000a)
 #define DIERR_UNSUPPORTED             ((long)0x80004001)
 #define DIERR_NOINTERFACE             ((long)0x80004002)
@@ -218,8 +223,9 @@ PCControlInterface::~PCControlInterface()
 #define DI_TRUNCATED                  8
 #define DI_EFFECTRESTARTED            4
 
-// Formats "DirectInput Error %s in file %s at line %d\n" (0x0056fc84) with a
-// result's name, __FILE__ and __LINE__ (the text is not used further). Placed in PCControl.cpp by address only.
+// Formats a DirectInput result's name with the caller's __FILE__ and
+// __LINE__.
+//! retail-quirk: the text is never output -> INPUT_DEVICES.md#pccontrolinterface-pccontrolcpp
 void ReportDirectInputError(long result, const char* file, int line)
 {
     char name[256];

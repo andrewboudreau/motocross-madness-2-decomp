@@ -328,6 +328,9 @@ That one missing case shifted VC6's eax/ecx/edx rotation for the
 `lea r, [esp]` of each case, so VC6 cross-jumped the eax cases into the
 shared sprintf tail where retail cross-jumps the ecx ones.
 
+The reporter's format string is at `0x0056fc84`; PCControl.cpp tags the
+reporter `//! retail-quirk`, as the text is never output.
+
 All are strict exact, including the **slot 3** device query at `0x004bf4f0`
 (104 bytes with its switch table, in PCControl.cpp). Its
 [functional review](DEVICE_BUTTON_QUERY.md#functional-build-review) uses the

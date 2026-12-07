@@ -1,3 +1,7 @@
+// PCControl.h
+//
+// The control interface on DirectInput, which reads the game's controls
+// from the keyboard, the mouse and the joysticks.
 #ifndef PC_CONTROL_H
 #define PC_CONTROL_H
 
@@ -5,14 +9,12 @@
 
 struct DIDeviceInstance;
 
-// RTTI: PCControlInterface : ControlInterface. Its functions pass the literal
-// __FILE__ "D:\\aardvark\\VC\\krusty2\\PCControl.cpp", which names the TU.
-// It owns the DirectInput object (+0xcc0) and the keyboard, mouse and up to
-// eight joysticks it creates.
+// The PC control interface: it owns DirectInput (directInput) and the
+// keyboard, mouse and up to eight joysticks it creates.
 class PCControlInterface : public ControlInterface {
 public:
     PCControlInterface();
-    virtual ~PCControlInterface();         // 0x004bf600 (deleting wrapper 0x004bf220)
+    virtual ~PCControlInterface();
     virtual int CreateDevices();
     virtual int IsControlDown(int control, int modifier);
     virtual int IsDeviceButtonDown(int control, int kind, int modifier, int device);
@@ -24,7 +26,7 @@ public:
     static int __stdcall EnumJoystickCallback(const DIDeviceInstance* instance,
         void* context);
 
-    int devicesAcquired;                       // acquired; 1 initially
+    int devicesAcquired;                       // 1 initially
 };
 
 #endif
