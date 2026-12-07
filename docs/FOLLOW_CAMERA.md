@@ -399,6 +399,33 @@ non-retail fill (526 at best, with more diffs); 0..33 dead int locals
 change nothing. s21: `isSettled` as unsigned char instead of bool in
 FollowCamera.h (probe only) changes nothing.
 
+Round 8 (2026-12-07), none taken:
+
+- One `followHeading = kVec3ZAxis;` in the canonical body, with
+  `points`/`isCrashView` through the volatile view or plain: 355 of 564
+  (107 of 110 aligned, from 100 and 101). The copy is retail's (`lea edx,
+  [esi + 0x29c]` +0x77), but its z store comes straight after the load,
+  ahead of the +0x2e4/+0x276 stores, and the slot-71 push stays at the call:
+  the volatile accesses keep VC6 from scheduling anything across them. The
+  write order differs from retail's: a receiver that faults at +0x2e4 keeps
+  retail's z unwritten and this form's written. Run in a copy of the tree,
+  tests/test_follow_camera_constructor.py stops it with exit 36, `Guard
+  oracle available2c4 atfe0 a5/00` (the z bytes at +0x2a4), where the plain
+  negative control also fails, so it is not taken.
+- In the plain store list: `SetCameraState(cameraState)`,
+  `SetCameraState(kCameraChase)`, `FollowCamera::SetCameraState(0)`,
+  `this->SetCameraState(0)` and `SetCameraState(cameraState = 0)` all give
+  511; `targetFieldOfView = fieldOfView;` before `lookAheadDistance = 27.0f;`
+  gives retail's load before the 27.0 store but 445 (pointCount and
+  `mov ecx, esi` fill the delay slots instead); the chained
+  `targetFieldOfView = state4FieldOfView = fieldOfView;` 246-295.
+- A dead-store ruler of k = 0..90 stores at the body start (vc6-match skill)
+  never gives retail's fill: no k aligns more than k = 0 (105 of 110 with the
+  ruler stores dropped), and at k = 81 the +0x274/+0x2dc stores still fill
+  the z copy's delay slot.
+- tools/decl_shift_scan.py on the plain store list in FollowCam.cpp gives
+  511 at every k = 0..63, so that fill is not the symbol-arena tie-break.
+
 ### FollowCameraTurn and FollowCameraTilt
 
 Slots 38 and 45 turn the yaw (wrapped to [-pi, pi]) and tilt the pitch
