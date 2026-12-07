@@ -149,7 +149,6 @@
     "src/krusty2/MediaControl.h": {"placeholder-name": 2},
     "src/krusty2/MemTag.cpp": {"placeholder-name": 2},
     "src/krusty2/MemTag.h": {"placeholder-name": 2, "pragma-once": 1, "include-guard": 1},
-    "src/krusty2/MenuId.h": {"addr-comment": 3, "offset-comment": 5},
     "src/krusty2/MorphBastardModifier.cpp": {"addr-comment": 20, "offset-comment": 2, "status-comment": 10, "placeholder-name": 1},
     "src/krusty2/MorphBastardModifier.h": {"addr-comment": 14, "offset-comment": 3, "placeholder-name": 1},
     "src/krusty2/MorphBastardModifierCore.h": {"addr-comment": 9, "offset-comment": 2},

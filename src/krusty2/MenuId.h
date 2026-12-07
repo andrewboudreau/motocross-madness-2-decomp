@@ -1,14 +1,8 @@
-// Menu ids taken by KrustyUI::OpenMenu (0x00499b20) and kept in KrustyUI+0x3c.
-// Each name is the dialog class (RTTI) that OpenMenu constructs for the id
-// (tier 2); OpenMenu passes the id on to ShowDialog, and dlgprocs.cpp's button
-// handlers 0x004526b0, 0x00452930 and 0x00453090 switch on it. Ids that share
-// a dialog keep their number as a suffix: what tells them apart is not
-// established. Ids OpenMenu has no dialog for (0xc9-0xcd, 0xd0, 0x104, 0x105,
-// 0x10e, 0x12c) are left numeric.
+// MenuId.h
 //
-// SelectGamePicProcs.cpp does not include it: declaring the enum there (at
-// any include position, even unused) changes VC6's code for FillFileList
-// (0x004f17a0).
+// The menus KrustyUI::OpenMenu opens, each named after the dialog it shows;
+// the menus' button handlers switch on them too. Ids that share a dialog keep
+// their number as a suffix.
 #ifndef MENU_ID_H
 #define MENU_ID_H
 
@@ -21,8 +15,8 @@ enum KrustyMenuId {
     kMenuTCPAddress = 0xd9,       // TCPAddressDlg
     kMenuWaitOrCall = 0xfc,       // WaitOrCallDlg
     kMenuRemoveProfile = 0x12f,   // RemoveProfileDlg
-    kMenuContinue = 0x190,        // ContinueDlg (TrackGame slot 14 toggles it)
-    kMenuExit = 0x191,            // ExitDlg (TrackGame slot 14 opens it)
+    kMenuContinue = 0x190,        // ContinueDlg (TrackGame::OnControlPress toggles it)
+    kMenuExit = 0x191,            // ExitDlg (TrackGame::OnControlPress opens it)
     kMenuConnectError = 0x1f9,    // ConnectErrorDlg
     kMenuPlayerRemoved = 0x1fa,   // PlayerRemovedDlg
     kMenuHostJoin85c = 0x85c,     // HostJoinDlg
@@ -34,7 +28,7 @@ enum KrustyMenuId {
                                   // circuit, else SinglePlayerDlg or MultiPlayerDlg
     kMenuPCCentral = 0x88f,       // PCCentralDlg (only with a pro circuit)
     kMenuTrackRecord910 = 0x910,  // TrackRecordDlg; closing it opens kMenuSinglePlayer
-    kMenuTrackRecord911 = 0x911,  // TrackRecordDlg; closing it opens KrustyUI+0x38
+    kMenuTrackRecord911 = 0x911,  // TrackRecordDlg; closing it opens trackRecordReturnMenu
     kMenuUserNameBb9 = 0xbb9,     // UserNameDlg
     kMenuUserNameBba = 0xbba,     // UserNameDlg
     kMenuUserNameBbb = 0xbbb      // UserNameDlg

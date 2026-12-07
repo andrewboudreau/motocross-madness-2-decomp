@@ -48,11 +48,16 @@ ends with the shared dialog deleting destructor and its vector set:
 
 ## Menu ids
 
-`OpenMenu` stores its argument at +0x3c and constructs one dialog per id;
+`OpenMenu` stores its argument at +0x3c, constructs one dialog per id and
+passes the id on to ShowDialog; dlgprocs.cpp's button handlers
+(`0x004526b0`, `0x00452930`, `0x00453090`) switch on it too.
 `src/krusty2/MenuId.h` names each id after that dialog's RTTI class
-(`kMenuMain` 100 = `MainDlg`, `kMenuExit` 0x191 = `ExitDlg`, ...). Ids that
-share a dialog (0x85c/0x85d, 0x866-0x868, 0x910/0x911, 0xbb9-0xbbb) keep
-their number as a suffix, as does 0x88e, which opens one of four dialogs.
+(`kMenuMain` 100 = `MainDlg`, `kMenuExit` 0x191 = `ExitDlg`, ...; tier 2).
+Ids that share a dialog (0x85c/0x85d, 0x866-0x868, 0x910/0x911,
+0xbb9-0xbbb) keep their number as a suffix, as does 0x88e, which opens one
+of four dialogs; what tells the shared ids apart is not established. Ids
+OpenMenu has no dialog for (0xc9-0xcd, 0xd0, 0x104, 0x105, 0x10e, 0x12c)
+stay numeric.
 krustyui.cpp, dlgprocs.cpp, EventManager.cpp, ProCircuitProcs.cpp,
 NetProcs.cpp, InGameProcs.cpp, TrackRecord.cpp and trkgame.cpp use the
 names (trkgame.cpp's calibration is byte-identical with the header).
