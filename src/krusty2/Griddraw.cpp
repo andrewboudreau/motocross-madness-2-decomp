@@ -1,5 +1,9 @@
-// Griddraw.cpp -- reconstruction of part of D:\aardvark\VC\krusty2\Griddraw.cpp.
-// See Griddraw.h and docs/GRIDDRAW.md.
+// Griddraw.cpp
+//
+// Drawing the terrain's height field. Each DrawableGridNode loads its 16 x 16
+// cells from the terrain stream, keeps the vertices whose error the viewer
+// would see, builds vertex and index buffers from them and draws the blocks
+// that are in view; nodes close to the viewer hand over to their children.
 
 #include "TrackGameGlobal.h"
 #include "TrackGame.h"
@@ -16,23 +20,20 @@
 #include "LightEmitter.h"
 #include "D3DConstants.h"
 
-// Per-TU vector constants (tier 2, the shape documented in docs/LZW.md):
-// four dynamic initializers (0x004807c0..0x004808fb, listed first in this
-// TU's .CRT$XCU entries 0x00566224..0x00566230) build (0,0,0), (1,0,0),
-// (0,1,0) and (0,0,1) into 0x006754c0, 0x006754d0, 0x00677900 and
-// 0x006754b0. Nothing else in the TU reads them.
+// Three floats, for the constants below.
+//! codegen: a constructor, so each constant is built in a temporary and copied -> GRIDDRAW.md#the-vector-constants
 struct GridConstVec3 {
     float x, y, z;
     GridConstVec3(float x_, float y_, float z_) { x = x_; y = y_; z = z_; }
 };
+// The zero vector and the three unit axes. Nothing in this file reads them.
+//! codegen: unused; these four give retail's initializers -> GRIDDRAW.md#the-vector-constants
 static const GridConstVec3 kVec3Zero = GridConstVec3(0.0f, 0.0f, 0.0f);
 static const GridConstVec3 kVec3XAxis = GridConstVec3(1.0f, 0.0f, 0.0f);
 static const GridConstVec3 kVec3YAxis = GridConstVec3(0.0f, 1.0f, 0.0f);
 static const GridConstVec3 kVec3ZAxis = GridConstVec3(0.0f, 0.0f, 1.0f);
 
-// Row offsets into 16 x 16 and 17 x 17 grids. Tier 2: the same two tables
-// precede each of the Grid*.cpp files' own data (0x0056c0c8, 0x0056c174,
-// 0x0056c2ac), so they are per-TU statics from a shared header.
+// Row offsets into 16 x 16 and 17 x 17 grids.
 static int g_gridRow16[17] = {
     0x00, 0x10, 0x20, 0x30, 0x40, 0x50, 0x60, 0x70, 0x80,
     0x90, 0xa0, 0xb0, 0xc0, 0xd0, 0xe0, 0xf0, 0x100,
@@ -42,7 +43,6 @@ static int g_gridRow17[18] = {
     0x99, 0xaa, 0xbb, 0xcc, 0xdd, 0xee, 0xff, 0x110, 0x121,
 };
 
-// Griddraw's own initialised data (0x0056c200..0x0056c287).
 int g_gridLevels = 9;
 float g_gridDrawNormalScale = 1.0f / 12.0f;
 // Offset of the first cell of each 4 x 4 block in a 16 x 16
@@ -56,24 +56,23 @@ int g_gridQuadOrder[16] = {
     0, 1, 4, 5, 2, 3, 6, 7, 8, 9, 12, 13, 10, 11, 14, 15,
 };
 
-// Defined with Terrain's data (0x0068a300 / 0x0068a304); tier 3 names.
+// Draw statistics; TerrainDrawState.cpp defines the first three.
 extern int g_gridDrawMemory;      // bytes held by node vertex buffers
 extern int g_gridDrawFrameCount;  // top-level node visits
-extern int g_gridDrawMemoryPeak;  // 0x0068a2fc, high-water mark of g_gridDrawMemory
-int g_gridBoxTests;               // 0x0068a084, box tests this frame
+extern int g_gridDrawMemoryPeak;  // high-water mark of g_gridDrawMemory
+int g_gridBoxTests;               // box tests this frame
 float FastSqrt(float x);
 
-int g_gridSize = 1 << (g_gridLevels - 1);               // 0x0067a684 ($E 0x0047ddb0)
-GridVertexCache g_gridVertexCache;                      // 0x00677910 ($E 0x0047dde0)
+int g_gridSize = 1 << (g_gridLevels - 1);               // the surface width; Terrain's loader sets it
+GridVertexCache g_gridVertexCache;
 
 GridEdge g_gridEdges[17 * 17];
-int g_gridOriginX;                                      // 0x006754dc (texture origin, set by 0x0047f210)
+int g_gridOriginX;                                      // texture origin, set by RebuildBlockBuffers
 int g_gridOriginZ;
-// The triangle index list being built (0x0067a68c; 0xd8c bytes up to the
-// next known global, so at most 578 triangles).
+// The triangle index list being built: at most 578 triangles.
 unsigned short g_gridIndices[0xd8c / 2];
 int g_gridEdgesBuilt;
-int g_gridExtraBytes;                                   // 0x0067b424 bytes of per-node extra data
+int g_gridExtraBytes;                                   // bytes of per-node extra data
 
 void GridVertexCache::Reset(DrawableGridNode* newNode)
 {
@@ -92,12 +91,10 @@ void GridVertexCache::Reset(DrawableGridNode* newNode)
         memset(vertices, 0, sizeof(vertices));
 }
 
-// Not exact (1069 of 1194 bytes, 1187 compiled: VC6 keeps x, z and the
-// slot index in esi, ebp and edi where retail has ebp, edi and esi;
-// docs/GRIDDRAW.md forms tried)
 // Index of vertex (x, z) of the current node in the vertex list, appending
 // it on first use this frame. The first vertex of a node latches the
 // node's parameters.
+//! nonmatching -> GRIDDRAW.md#gridvertexcachegetvertex
 int GridVertexCache::GetVertex(int x, int z)
 {
     int i = g_gridRow17[z] + x;
@@ -197,9 +194,8 @@ void FindEdgeNeighbours(int x, int z, int h, int v, int maskX, int maskZ, GridEd
     }
 }
 
-// One subdivision level of the edge table. Retail loads the row
-// offset before x (`mov edx, [ebp]; add edx, esi`), which only a copy of x as
-// the inner loop variable reproduces.
+// One subdivision level of the edge table.
+//! codegen: the inner loop steps a copy of x -> GRIDDRAW.md#buildedgelevel
 void BuildEdgeLevel(int half, int start, int step, int rowStep)
 {
     int z = start;
@@ -257,10 +253,8 @@ DrawableGridNode::DrawableGridNode(int stream, int loadChildren, GridNode* paren
     this->parent = parent;
 }
 
-// Every component of `v` below `limit`. Read through the reference, the
-// components are reloaded after their stores (retail 0x0047e600's `fstp
-// extent.y` followed by a reload); a direct test keeps extent.y on the x87
-// stack.
+// Every component of `v` below `limit`.
+//! codegen: read through a reference, so the stores are reloaded -> GRIDDRAW.md#drawablegridnodereadnode
 static inline int GridExtentBelow(const Vec3& v, float limit)
 {
     return v.x < limit && v.y < limit && v.z < limit;
@@ -269,7 +263,8 @@ static inline int GridExtentBelow(const Vec3& v, float limit)
 // Reads the node header from the stream, allocates the draw
 // data (with per-block records when any of the 16 header words is not an
 // 0xfffe/0xffff marker), computes the bounding box and, when asked, creates
-// the child nodes through virtual slot 2.
+// the child nodes through CreateChildNode.
+//! codegen: the two minimums copied before the products -> GRIDDRAW.md#drawablegridnodereadnode
 DrawableGridNode* DrawableGridNode::ReadNode(FileStream* stream, int loadChildren,
                                              DrawableGridNode* parent, int level, int shift,
                                              int x, int z, int index, float* boundsMin,
@@ -369,9 +364,6 @@ allocated:
     center.x = (data->gridMaxX + data->gridMinX) * terrain->gridCellSize * 0.5f;
     center.y = (maxHeight + minHeight) * terrain->gridCellSize * 0.5f;
     center.z = (data->gridMaxZ + data->gridMinZ) * terrain->gridCellSize * 0.5f;
-    // The minimums are copied before the products: as the newer leaves they
-    // load first (`fld min; fmul cell`), where the members written in place
-    // load the cell size first (docs/VC6_OPERAND_ORDER.md section 1.2).
     float minX = data->gridMinX;
     float minY = minHeight;
     extent.x = center.x - terrain->gridCellSize * minX;
@@ -407,9 +399,9 @@ DrawableGridNode::~DrawableGridNode()
         delete data;
 }
 
-// AgeManager eviction callback (registered by 0x0047f210 and
-// 0x0047f840 with the node as owner): frees both vertex buffers and marks
-// the node for a rebuild.
+// The AgeManager's eviction callback, which RebuildBlockBuffers and
+// RebuildWholeNodeBuffers register with the node as owner: frees both vertex
+// buffers and marks the node for a rebuild.
 int EvictNodeBuffers(void* owner, int)
 {
     GridNodeDrawData* drawData = ((DrawableGridNode*)owner)->data;
@@ -490,8 +482,9 @@ int DrawableGridNode::WalkVisibleFromRoot()
 // Walks the visible quadrants of this node (8-cell, then 4-cell
 // blocks) down to the child nodes, rebuilds a dirty node's vertex buffer at
 // the top-level call and adds the node's count to its parent's total.
-// `size` is halved in place; the 8-cell branch restores 16 so the top-level
-// rebuild below still runs (retail jumps straight into it from there).
+// `size` is halved in place; the 8-cell branch sets it back to 16 so the
+// rebuild below still runs.
+//! codegen: size halved in place -> GRIDDRAW.md#drawablegridnodewalkvisiblequadrants
 int DrawableGridNode::WalkVisibleQuadrants(int x, int z, int size, int quad)
 {
     if (childMask == 0)
@@ -551,13 +544,10 @@ int DrawableGridNode::WalkVisibleQuadrants(int x, int z, int size, int quad)
     return 1;
 }
 
-// Not exact (426 of 1576 bytes, 1586 compiled: x and the triangle-count
-// copy swap edi/esi, two pairs of frame slots swap, minY loads before maxY and
-// a dead vertexStart * 32 is stored;
-// docs/GRIDDRAW.md forms tried)
 // Rebuilds the node's vertex and index buffers block by block, recording
 // each 4 x 4 block's vertex and index range, and sets the texture origin.
 // Returns 0 when an allocation fails.
+//! nonmatching -> GRIDDRAW.md#drawablegridnoderebuildblockbuffers
 int DrawableGridNode::RebuildBlockBuffers()
 {
     int x;
@@ -778,7 +768,7 @@ int DrawableGridNode::RebuildWholeNodeBuffers()
     return 1;
 }
 
-// The diagonal counterpart of 0x00480200; *closed reports whether
+// The diagonal counterpart of EmitEdgeTriangles; *closed reports whether
 // vertex (x + dx, z + dz) is in use.
 int DrawableGridNode::EmitDiagonalTriangles(int level, int n, int x, int z, int dx, int dz, int* closed)
 {
@@ -819,8 +809,9 @@ int DrawableGridNode::EmitDiagonalTriangles(int level, int n, int x, int z, int 
     return n;
 }
 
-// The four triangles around a leaf edge vertex; bit 0 of a
-// cell's +7 byte picks the diagonal (written `1 - bit` as retail computes it).
+// The triangles around a leaf edge vertex; each cell's flipDiagonal bit picks
+// its diagonal.
+//! codegen: the second flag written 1 - flipDiagonal -> GRIDDRAW.md#drawablegridnodeemitleafedgefan
 void DrawableGridNode::EmitLeafEdgeFan(int x, int z, int dx, int dz, int n)
 {
     int firstIndex = n * 3;
@@ -869,8 +860,9 @@ void DrawableGridNode::EmitLeafEdgeFan(int x, int z, int dx, int dz, int n)
     }
 }
 
-// 0x00480200 helper (inlined): a neighbouring child closes the shared edge
-// unless it exists, draws no triangles of its own and is not empty.
+// For EmitEdgeTriangles: a neighbouring child closes the shared edge unless
+// it exists, draws no triangles of its own and is not empty.
+//! codegen: one inline test per child -> GRIDDRAW.md#drawablegridnodeemitedgetriangles
 static inline int Blocked(DrawableGridNode* child)
 {
     return !(child &&
@@ -879,8 +871,9 @@ static inline int Blocked(DrawableGridNode* child)
 }
 
 // The triangles on one edge of a cell, split at the edge midpoint
-// while subdivision levels remain (0x0047fce0 handles the diagonal halves).
-// Leaf nodes without children emit the full fan through 0x0047fe70.
+// while subdivision levels remain (EmitDiagonalTriangles handles the diagonal
+// halves). Leaf nodes without children emit the full fan through
+// EmitLeafEdgeFan.
 int DrawableGridNode::EmitEdgeTriangles(int level, int n, int x, int z, int dx, int dz, int* closed)
 {
     int firstClosed;
@@ -976,20 +969,20 @@ int DrawableGridNode::AppendCornerTriangle(int n, int x, int z, int dx, int dz)
     return n + 1;
 }
 
-// Draws the whole grid, DrawVisibleQuadrants(target, 0, 0, 16, 0, 0)
+// Draws the whole grid: the quadrant walk from the full 16 x 16 cells.
 int DrawableGridNode::DrawVisible(void* target)
 {
     return DrawVisibleQuadrants(target, 0, 0, 16, 0, 0);
 }
 
-// The same walk with the detail-pass argument (Terrain slot 14 passes its detail texture)
+// The same walk with the detail-pass argument (Terrain::Render3D passes its detail texture)
 int DrawableGridNode::DrawVisibleWithDetail(void* target, int detailPass)
 {
     return DrawVisibleQuadrants(target, 0, 0, 16, 0, detailPass);
 }
 
-// The same quadrant walk as 0x0047ef80; 4-cell blocks go to
-// 0x00480ad0.
+// The same quadrant walk as WalkVisibleQuadrants; 4-cell blocks go to
+// DrawVisibleBlock.
 int DrawableGridNode::DrawVisibleQuadrants(void* target, int x, int z, int size, int quad, int detailPass)
 {
     if (!data->b0 || data->b3) {
@@ -1018,11 +1011,8 @@ int DrawableGridNode::DrawVisibleQuadrants(void* target, int x, int z, int size,
 }
 
 // Draws one 4-cell block from this node's buffers when it has
-// geometry and passed the frustum test, then walks the child nodes. Each arm
-// sets all four range values, and the counts are differences of the range
-// records (`ranges[block].end - ranges[block - 1].end`), as 0x00481300 writes
-// its count. Subtracting the start locals instead keeps retail's zero in eax
-// but gives VC6 a different register plan (395/438).
+// geometry and passed the frustum test, then walks the child nodes.
+//! codegen: all four range values set in each arm, the counts from the records -> GRIDDRAW.md#drawablegridnodedrawvisibleblock
 int DrawableGridNode::DrawVisibleBlock(void* target, int x, int z, int size, int quad, int detailPass)
 {
     int vertexStart;
@@ -1080,7 +1070,7 @@ int DrawableGridNode::DrawVisibleBlock(void* target, int x, int z, int size, int
 }
 
 // Submits a node's or one block's vertex range on the unlit
-// path. With a detail texture (Terrain+0xc3c detailTexture) and `detailPass` clear the
+// path. With the terrain's detail texture set and `detailPass` clear the
 // base pass gets flat colours (white close up, the terrain's unlit colours
 // further away); with `detailPass` set, close-up ranges get detail texture coordinates
 // from the packed offsets. Without a detail texture only the base pass runs.
@@ -1256,12 +1246,10 @@ int DrawableGridNode::WalkSlot4Quadrants(int x, int z, int size, int quad)
     return 1;
 }
 
-// One 4-cell block; draws it when it has geometry and
-// 0x00481a20 accepts it, then walks the child nodes unless this node's
-// buffers stand in for them. The row counter with a named `j = row * 16`
-// keeps (i + j) grouped (`lea ecx, [edi + ebp]`, then the table entry is
-// added); the `j += 16` loop of 0x0047ef80/0x00480ad0 makes VC6 load the
-// entry first and add i and j to it.
+// One 4-cell block: asks for its texture size when it has geometry and
+// TestBlockFrustum accepts it, then walks the child nodes unless this node's
+// buffers stand in for them.
+//! codegen: the row offset named, j = row * 16 -> GRIDDRAW.md#drawablegridnodewalkslot4block
 int DrawableGridNode::WalkSlot4Block(int x, int z, int size, int quad)
 {
     GridBlockRange* ranges = (GridBlockRange*)data->blockRanges;
@@ -1293,8 +1281,8 @@ int DrawableGridNode::WalkSlot4Block(int x, int z, int size, int quad)
 
 // Compares the shared edges of each child with its right and
 // lower neighbour (height, curve index and vertex bit 7) and counts the
-// differences, which nothing reads. Retail recurses into children[row]
-// once per column inside the scan, then into every child.
+// differences, then recurses into every child.
+//! retail-quirk: nothing reads the count; the scan recurses into children[row] once per column -> GRIDDRAW.md#drawablegridnodecountedgedifferences
 void DrawableGridNode::CountEdgeDifferences()
 {
     int mismatches = 0;
@@ -1351,14 +1339,11 @@ void DrawableGridNode::TestDroppableVertices()
     }
 }
 
-// Not exact (64 of 1082 bytes, 1083 compiled: retail keeps the two axis
-// deltas on the x87 stack across the three-way branch; VC6 stores and reloads
-// them, which shifts the frame;
-// docs/GRIDDRAW.md forms tried)
 // The squared near and far distances of the viewer to the node's x and z
-// range, the y delta and the distance (FastSqrt); the two 16-bit detail
-// words are (dy * dy / nearest + nearest) * +0x174 * +0x74, nearest being
-// the closest of the three distances, clamped to 65535.
+// range, the y delta and the distance (FastSqrt); the two error limits are
+// (dy * dy / nearest + nearest) * inverseErrorScale * drawDistanceRatio,
+// nearest being the closest of the three distances, clamped to 65535.
+//! nonmatching -> GRIDDRAW.md#drawablegridnodecomputeviewerdetail
 float DrawableGridNode::ComputeViewerDetail(int coarse)
 {
     float nearX;
@@ -1466,7 +1451,7 @@ float DrawableGridNode::ComputeViewerDetail(int coarse)
 }
 
 // Frustum test of 4 x 4 block `block` (Z order); records the
-// result in bit `block` of the draw data's +0x178 mask.
+// result in bit `block` of visibleBlockMask.
 int DrawableGridNode::TestBlockFrustum(int block)
 {
     float boxExtent[3];
@@ -1489,6 +1474,7 @@ int DrawableGridNode::TestBlockFrustum(int block)
 }
 
 // Distance from the viewer to a 4 x 4 block's box.
+//! codegen: each axis delta written back into its bound -> GRIDDRAW.md#drawablegridnodeblockdistance
 float DrawableGridNode::BlockDistance(int block)
 {
     float ex = terrain->viewerX;
@@ -1500,8 +1486,7 @@ float DrawableGridNode::BlockDistance(int block)
     float minZ = (block / 4) * size + data->gridMinZ;
     float maxZ = minZ + size;
     // Squared distances from the viewer to the block's x and z ranges; each
-    // bound is replaced by the viewer's offset from it. (With separate delta
-    // locals VC6 folds the single-use maxX into minX + size; retail stores it.)
+    // bound is replaced by the viewer's offset from it.
     float distX;
     if ((minX = ex - minX) < 0.0f)
         distX = minX * minX;
@@ -1548,30 +1533,26 @@ int DrawableGridNode::CanDropVertex(int x, int z)
     return 0;
 }
 
-// The root call of the visibility walk 0x00481de0 with the
-// node's bounding box (+0x44 centre, +0x50 half extents).
+// The root call of the visibility walk, WalkVisibilityQuadrants, with the
+// node's bounding box (centre and half extents).
 int DrawableGridNode::TestVisibility(void* stream, void* screenMatrix)
 {
     return WalkVisibilityQuadrants(stream, screenMatrix, &center.x, &extent.x, 0, 0, 16, 0, 0, 0);
 }
 
-// Called when the visibility walk clears a block's mask; it does nothing. The
-// linker folded it (/OPT:ICF) into the shared empty body 0x00464e90, so its
-// place in this unit is not known; it precedes its first caller.
+// Called when the visibility walk clears a block's mask; it does nothing.
+//! order: an identical-code fold, so its place is unknown; before its first caller -> ORIGINAL_UNITS.md#definition-order
 void DrawableGridNode::OnMaskCleared()
 {
 }
 
-// Not exact (73 of 1750 bytes, 1712 compiled: VC6 keeps extent in
-// ebp and screenMatrix in ebx where retail keeps size in ebx and screenMatrix in
-// ebp, and places the subdivision block after the general tests;
-// docs/GRIDDRAW.md forms tried)
 // Tests the node's box (or the four quadrant boxes, recursively, down to
 // the child blocks) against the clipper and updates the child mask. `depth`
 // is the recursion level and `path` the quadrant path; the child blocks'
-// masks are set to 0x3fffff (all visible), 0x1fffff (leaf) or cleared with
-// 0x00464e90. On the size 16 path with data->b0 set retail carries
-// coarse = 1 (ebx, 0x00481e8a) into every later call.
+// masks are set to 0x3fffff (all visible), 0x1fffff (leaf) or cleared
+// through OnMaskCleared. On the 16-cell path a node that stays coarse (b0)
+// passes coarse = 1 to every later call.
+//! nonmatching -> GRIDDRAW.md#drawablegridnodewalkvisibilityquadrants
 int DrawableGridNode::WalkVisibilityQuadrants(void* stream, void* screenMatrix, float* center, float* extent, int x, int z,
                                             int size, int depth, int path, int coarse)
 {
@@ -1720,7 +1701,7 @@ int DrawableGridNode::WalkVisibilityQuadrants(void* stream, void* screenMatrix, 
 
 // Updates the node's level of detail; nodes that stay coarse
 // release their children's buffers, finer ones load their child nodes from
-// the stream on first use (the same layout 0x0047e600 reads).
+// the stream on first use (the same layout ReadNode reads).
 void DrawableGridNode::UpdateLevelOfDetail(FileStream* stream, void* screenMatrix, int recurse, int coarse)
 {
     float detail = ComputeViewerDetail(coarse);
@@ -1789,9 +1770,9 @@ void DrawableGridNode::PropagateFullMask()
 }
 
 // Re-tests the vertices whose curve error lies between the
-// node's old and new detail limits (GridBaseBlock keeps the vertices sorted by
-// curve value, +0x908 indexes the sorted list): newly coarse ones are
-// released, newly fine ones pinned, the rest of the band re-tested.
+// node's old and new error limits (GridBaseBlock keeps the vertices sorted by
+// curve value, and firstVertexByError indexes the sorted list): newly coarse
+// ones are released, newly fine ones pinned, the rest of the band re-tested.
 void DrawableGridNode::RetestChangedVertices()
 {
     if (childMask == 0)
@@ -1874,7 +1855,7 @@ void DrawableGridNode::TestVertex(int x, int z)
     PropagateVertexChange(x, z, data->vertexFlags[i] & 0x80);
 }
 
-// The same subdivision sequence as 0x0047e4d0 over the whole
+// The same subdivision sequence as BuildEdgeTable over the whole
 // node, then one pass with step 16.
 void DrawableGridNode::TestNodeVertices()
 {
@@ -1891,10 +1872,9 @@ void DrawableGridNode::TestNodeVertices()
     TestRectangleLevel(0, 0, 16, 16, 0, 0, 16, 16);
 }
 
-// 0x00482a40's test over one subdivision level of a
-// rectangle, skipping vertices pinned by a direction bit. Retail loads the
-// row offset before x, which the row pointer and the inner loop's own copy
-// of x reproduce.
+// TestVertex over one subdivision level of a rectangle, skipping vertices
+// pinned by a direction bit.
+//! codegen: a row pointer and the inner loop's own copy of x -> GRIDDRAW.md#drawablegridnodetestrectanglelevel
 void DrawableGridNode::TestRectangleLevel(int x0, int z0, int width, int depth, int half, int start,
                                              int step, int rowStep)
 {
@@ -1933,8 +1913,8 @@ void DrawableGridNode::TestRectangleLevel(int x0, int z0, int width, int depth, 
 
 // Passes a vertex change on to the two vertices it depends on;
 // the centre vertex depends on two corners of the parent node, picked by
-// the node's position in the parent (+0x2a: x in the low nibble, z in the
-// high nibble).
+// the node's position in the parent (childIndex: x in the low nibble, z in
+// the high nibble).
 void DrawableGridNode::PropagateVertexChange(int x, int z, int flag)
 {
     terrain->vertexChangePropagations++;
@@ -1958,10 +1938,8 @@ void DrawableGridNode::PropagateVertexChange(int x, int z, int flag)
 }
 
 // Sets or clears direction bit `dir` of a vertex, re-tests it
-// and forwards border vertices to the parent node. Both paths set one
-// `notify` flag; VC6 then threads it into a single notify block and places
-// the `!changed` return after it, as retail does (gotos or two notify blocks
-// place the return check inline).
+// and forwards border vertices to the parent node.
+//! codegen: one notify flag for both paths -> GRIDDRAW.md#drawablegridnodesetvertexdirection
 void DrawableGridNode::SetVertexDirection(int x, int z, int flag, int dir, GridBaseCell* origin)
 {
     if (x < 0 || z < 0 || x > 16 || z > 16)
@@ -2052,7 +2030,7 @@ int DrawableGridNode::ForceBlockCentres()
     return 1;
 }
 
-// Undoes 0x00483040 for the centres nothing else needs.
+// Undoes ForceBlockCentres for the centres nothing else needs.
 int DrawableGridNode::ReleaseBlockCentres()
 {
     if (data->b3) {
@@ -2080,10 +2058,8 @@ int DrawableGridNode::ReleaseBlockCentres()
     return 1;
 }
 
-// Walks a border vertex down the node tree (VC6 turns the final
-// child call into a loop, as retail does).
-// Each block that looks up a child declares its own `child` (one function-scope
-// pointer gave x and z the other two callee-saved registers and reloaded `level`).
+// Walks a border vertex down the node tree.
+//! codegen: a child pointer of its own in each block -> GRIDDRAW.md#drawablegridnodewalkbordervertex
 void DrawableGridNode::WalkBorderVertex(int x, int z, int flag, int dir, GridBaseCell* origin, int minLevel)
 {
     if (level != 0) {
@@ -2191,7 +2167,7 @@ void DrawableGridNode::WalkBorderVertex(int x, int z, int flag, int dir, GridBas
 
 // A vertex on the border of `child` changed; passes the change to
 // the neighbouring children of this node, or for children on this node's own
-// border, down from the root node through 0x00483200.
+// border, down from the root node through WalkBorderVertex.
 void DrawableGridNode::PropagateBorderChange(DrawableGridNode* child, int x, int z, int flag, int dir,
                                             GridBaseCell* cell)
 {

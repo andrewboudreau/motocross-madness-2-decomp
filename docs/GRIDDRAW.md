@@ -2,8 +2,9 @@
 
 `src/krusty2/Griddraw.cpp` with `Griddraw.h`, and
 `src/krusty2/Gridbase.cpp` with `Gridbase.h`. Griddraw.cpp holds every
-function of the unit in retail order; four are near misses with `// Not exact`
-status comments.
+function of the unit in retail order; four are near misses, tagged
+`//! nonmatching`. The `//!` tags in Griddraw.cpp point at the entries under
+[Data](#data) and [Functions](#functions).
 
 Terrain's surface loader now writes the existing `g_gridSize` and `g_gridLevels`
 definitions from Griddraw.cpp. The decoded stores target `0x0067a684` and
@@ -83,11 +84,8 @@ RenderTarget's slot 18), and `0x00481580`, `0x00481a20`, `0x00481cc0` and
 `0x00481db0`. The rest are `0x004824c0`, `0x004826d0`, `0x00482a40`,
 `0x00482ae0`, `0x00482c90`, `0x00482f00`, `0x00483040` and `0x00483100`.
 
-Also exact: `0x004813e0` (415 bytes), a
-consistency pass that compares the shared edge cells of neighbouring
-children (height, curve index, vertex bit 7), counts mismatches nothing
-reads, and recurses into `children[row]` once per column (sic) and then
-into every child.
+Also exact: `0x004813e0` (415 bytes), the consistency pass
+[CountEdgeDifferences](#drawablegridnodecountedgedifferences).
 
 Also exact (8 more calibration cases): the buffer
 rebuild `0x0047f840`, the index builders `0x0047fce0`, `0x0047fe70` and
@@ -96,89 +94,372 @@ detail-band re-test `0x00482760` and the border hand-off `0x004835c0`.
 Then the block distance `0x00481b30` and the direction-bit update
 `0x00482dd0`.
 
-## Source shapes retail needs
+## Data
 
-- `0x0047db60` casts the loop counter to `double` inline. A named
-  `double` local makes VC6 align the frame (`and esp,-8`).
-- The edge builder writes each link as x0, z0, x1, dir0, z1, dir1. Other
-  orders, or `z0 = z1 = z`, change VC6's store schedule.
-- `0x0047e4d0` keeps three counters and doubles them with `<<= 1`. With
-  `*= 2` VC6 emits `add`.
-- `0x0047ef80` halves `size` in place, and the 8-cell branch sets it back
-  to 16. Retail jumps from that branch straight into the top-level
-  rebuild, which the later `size == 16` test reaches only that way. A
-  separate `half` local gives a different function (41 of 626 bytes).
-- `0x00483040`/`0x00483100` walk the sixteen block centres with one
-  running index (`i += 4`, then `i += 4 * 17 - 16`). Retail's loop
-  counters are down-counters that the body never reads. In `0x00483100`
-  the edge's x and z go into locals before the test call, as retail keeps
-  them for the second call.
-- `0x00482f00` declares `result` after the index and cell pointer. VC6 then
-  keeps it in ebx and spills it into the dead `z` slot, as retail does, and
-  every path returns it.
-- `0x00480700` indexes the triangle list through a local `k = n * 3`. A
-  `[n * 3 + j]` index or a 6-byte triangle struct make VC6 scale by 6.
-- `0x00481cc0` computes the limit `distance * factor * distance` into a
-  local before the counter increment, and tests `<= limit` to return 1.
-- `0x00480ad0` assigns all four range values in each arm and computes the
-  counts from the range records (`ranges[block].end - ranges[block -
-  1].end`), as `0x00481300` does. Subtracting the start locals gives a
-  different register plan (395 of 438).
-- `0x00481300` steps a row counter and names the row offset, `int j =
-  row * 16;`, so VC6 adds `i + j` first and the table entry last, as
-  retail does. The `j += 16` loop of `0x0047ef80` and `0x00480ad0`, an
-  inline `row * 16` or any order of the three index terms load the table
-  entry first; a `row << 4` local is worse.
-- `0x00481a20` re-reads the block range through the draw data for each
-  field. A range-pointer local turns the float copies into integer moves.
-- `0x004824c0` stores the 0x004815e0 result in a float local before passing
-  it to slot 3. Its last parameter is the flag 0x004815e0 tests.
-- `0x00480200` and `0x0047fce0` call each other per subdivision level.
-  Retail's neighbour test is one inline helper per child
-  (`Blocked`), the leaf case is the `else` of `if (children != 0)`, and
-  `a = b = 0` stores b first. Both emitters index through `k = n * 3`.
-- `0x0047fe70` writes the second diagonal flag as `(1 - bit) && ...`; retail
-  computes `1 - (byte & 1)`. Its `else` branch tests `dx == 1`, not `dz`.
-- `0x0047f840` starts each half with `n = 0; m = n;` so the fallback call
-  pushes the returned count, as retail does.
-- `0x00480fb0` tests `block >= 0` first for the slot 7/6 choice. In
-  `0x00480c90` each colour branch has its own draw call (VC6 tail-merges
-  them and places the second one last, as retail does), and the texture
-  coordinate loop writes through `float* uv = &vertices[i].field_0x10`, which
-  makes VC6 base its loop pointer on `packed` (+0xc) as retail does.
-- `0x00482760` scans the curve-sorted vertex list of GridBaseBlock (+0x908
-  start positions per curve value, +0xb08 vertex indices).
-- `0x004835c0` computes the shift with a `shift += 4` loop over
-  `level - 1`; VC6 reduces it to retail's `lea ecx,[eax*4]`.
-- `0x00481b30` writes each axis delta back into the bound it was taken
-  from inside the test (`(minX = ex - minX) < 0.0f`). The assignment makes
-  VC6 compare a copy (`fld st(0) ; fcomp`), and overwriting minX keeps the
-  single-use maxX stored: with a separate delta local VC6 folds maxX into
-  `minX + size`. The three axis results are if/else-if/else assignments
-  added after the tests, so VC6 copies the FastSqrt tail into each y case.
-- `0x00482dd0` sets one `notify` flag in the set and the clear path and
-  tests it after the if/else (`else if (flag && !changed) return;`).
-- `0x004815e0`'s 65535 clamps are `w >= 65535.0f ? 0xffff : ...`; the `<`
-  form inverts the branch.
-- Unsigned shorts: the draw data's +0x122..+0x128 (stored as 0xffff),
-  `GridNode::field_0x20` (compared with `ja`), and the sample height.
+### The vector constants
+
+`kVec3Zero`, `kVec3XAxis`, `kVec3YAxis` and `kVec3ZAxis` are the constants
+that open about 73 retail files ([LZW.md](LZW.md#evidence)). Here four dynamic
+initializers (`0x004807c0..0x004808fb`, the first four of the unit's
+`.CRT$XCU` entries, `0x00566224..0x00566230`) each build (0,0,0), (1,0,0),
+(0,1,0) or (0,0,1) in a stack temporary and copy it into `0x006754c0`,
+`0x006754d0`, `0x00677900` and `0x006754b0`. Nothing in Griddraw.cpp reads
+them. The header that supplied them is not identified, so `GridConstVec3`, a
+file-local type with a constructor, stands in for its vector type:
+copy-initialisation gives the temporary.
+
+The row tables `g_gridRow16` and `g_gridRow17` precede the data of each
+Grid*.cpp unit (`0x0056c0c8`, `0x0056c174`, `0x0056c2ac`), so each unit has
+them as file statics, from a header that is not identified either.
+`g_gridIndices` runs from `0x0067a68c` to the next known global, 0xd8c
+bytes, so it holds at most 578 triangles. `g_gridVertexCache`'s constructor
+is inlined in its dynamic initializer `0x0047dde0` (the stamp set to -1, then
+Reset with no node); its destructor `0x0047de10` is empty.
+
+## Header
+
+Unsigned shorts: the draw data's error limits (`lowerErrorLimit` ..
+`previousUpperErrorLimit`, stored as 0xffff), `GridNode::maxError` (compared
+with `ja`) and the sample height.
+
+## Functions
+
+In retail order. Gridbase.cpp's BuildCurveTables comes first.
+
+### BuildCurveTables
+
+Casts the loop counter to `double` inline. A named `double` local makes VC6
+align the frame (`and esp,-8`).
+
+### GridVertexCache::GetVertex
+
+GridVertexCache::GetVertex (0x0047de90, 1194 bytes; 1069 of 1187): control
+flow, the x87 sequences and all stores match. VC6 keeps x in esi, z in ebp
+and the slot index in edi; retail keeps x in ebp, z in edi and the index
+in esi, and computes the packed (dx << 16) + dz word as
+((gx * 0xffff + x) << 16) - gz + z. Index expression forms, a split
+declaration and seven spellings of the packed word leave both unchanged. Also
+unchanged or worse: `* 65536`/`* 0x10000` of the x difference, the shifts
+distributed over x and the origin, unsigned short casts, and `|` instead of
+`+` (the `|` form gives z retail's edi but not the x/index registers, 1084).
+dx/dz locals shared by the u, ny and packed terms give 744; the operand
+order of the index and origin sums, and ten more packed-word spellings
+(`* 65536` distributed or not, `- gz + z`, `x + -gx`), leave 1069.
+
+### FindEdgeNeighbours
+
+Writes each link as x0, z0, x1, dir0, z1, dir1. Other orders, or
+`z0 = z1 = z`, change VC6's store schedule.
+
+### BuildEdgeLevel
+
+Retail loads the row offset before x (`mov edx, [ebp]; add edx, esi`), which
+only a copy of x as the inner loop variable (`n`) reproduces.
+
+### BuildEdgeTable
+
+Keeps three counters and doubles them with `<<= 1`. With `*= 2` VC6 emits
+`add`.
+
+### DrawableGridNode::ReadNode
+
+DrawableGridNode 0x0047e600 (node loader) is exact and lives in
+src/krusty2/Griddraw.cpp. Its last difference was the operand order
+of the extent.x/extent.y products (`fld cell; fmul min` against retail's
+`fld min; fmul cell`, 1605 of 1617). Copying the two minimums into float
+locals just before the products makes them the newer leaves (1617; one
+local alone gives 1613 for x, 1609 for y). Forms that did not move it:
+either operand order, the sum order of the centre terms, a `cell` local,
+inline multiply helpers, a GridVec3 constructor for the centre, 432
+centre/extent spellings, references or pointer aliases to either operand
+(216 forms), 0..33 dead locals and 0..63 prepended typedefs.
+
+The minimums go into float locals just before the products because, as the
+newer leaves, they then load first (`fld min; fmul cell`), where the members
+written in place load the cell size first
+([VC6_OPERAND_ORDER.md](VC6_OPERAND_ORDER.md) section 1.2). The extent test
+reads through GridExtentBelow's const reference, so the components are
+reloaded after their stores (retail's `fstp extent.y` followed by a reload); a
+direct test keeps extent.y on the x87 stack. A too small extent becomes
+`Vec3(0.1f, 0.1f, 0.1f)`, a temporary that is then copied, as retail sets it
+through a stack copy.
+
+### DrawableGridNode::WalkVisibleQuadrants
+
+Halves `size` in place, and the 8-cell branch sets it back to 16. Retail
+jumps from that branch straight into the top-level rebuild, which the later
+`size == 16` test reaches only that way. A separate `half` local gives a
+different function (41 of 626 bytes).
+
+### DrawableGridNode::RebuildBlockBuffers
+
+DrawableGridNode 0x0047f210 (per-block buffer rebuild, 1576 bytes; 426 of
+1586): the calls, reallocations, copies and the bookkeeping after the loops
+match in shape. VC6 here gives x edi and the triangle-count copy esi
+(retail: esi and edi), swaps the frame slots of z and indexTotal and of bx
+and the two strength-reduced block offsets, loads minY before maxY for the
+box centre, re-reads indexTotal for the index byte count and stores a dead
+vertexStart * 32 (10 bytes longer). Tried: all 24 declaration orders of
+x, z, indexTotal and bx (no effect), x and bx as one variable (VC6 merges
+them; retail keeps both, so x steps inside the body), three
+triangles/prevTriangles initialisations and the origin taken from x/z.
+2026-11-28: the centreY store ahead of the two running-total updates is
+worse (405 of 1585).
+
+### DrawableGridNode::RebuildWholeNodeBuffers
+
+Starts each half with `n = 0; m = n;` so the fallback call pushes the
+returned count, as retail does.
+
+### DrawableGridNode::EmitDiagonalTriangles
+
+It and [EmitEdgeTriangles](#drawablegridnodeemitedgetriangles) call each other
+per subdivision level; the shapes both need are under EmitEdgeTriangles.
+
+### DrawableGridNode::EmitLeafEdgeFan
+
+Writes the second diagonal flag as `(1 - flipDiagonal) && ...`; retail
+computes `1 - (byte & 1)`. Its `else` branch tests `dx == 1`, not `dz`.
+
+### DrawableGridNode::EmitEdgeTriangles
+
+Retail's neighbour test is one inline helper per child (`Blocked`), the leaf
+case is the `else` of `if (children != 0)`, and `a = b = 0` stores b first.
+Both emitters index through `k = n * 3`.
+
+### DrawableGridNode::AppendCornerTriangle
+
+Indexes the triangle list through a local `k = n * 3`. A `[n * 3 + j]` index
+or a 6-byte triangle struct make VC6 scale by 6.
+
+### DrawableGridNode::DrawVisibleBlock
+
+Assigns all four range values in each arm and computes the counts from the
+range records (`ranges[block].end - ranges[block - 1].end`), as
+WalkSlot4Block does. Subtracting the start locals instead keeps retail's zero
+in eax but gives VC6 a different register plan (395 of 438).
+
+### DrawableGridNode::SubmitUnlitRange
+
+Each colour branch has its own draw call (VC6 tail-merges them and places the
+second one last, as retail does), and the texture coordinate loop writes
+through `float* uv = &vertices[i].field_0x10`, which makes VC6 base its loop
+pointer on `packed` (+0xc) as retail does.
+
+### DrawableGridNode::SubmitLitRange
+
+Tests `block >= 0` first for the slot 7/6 choice.
+
+### DrawableGridNode::WalkSlot4Block
+
+Steps a row counter and names the row offset, `int j = row * 16;`, so VC6
+adds `i + j` first (`lea ecx, [edi + ebp]`) and the table entry last, as
+retail does. The `j += 16` loop of WalkVisibleQuadrants and DrawVisibleBlock,
+an inline `row * 16` or any order of the three index terms load the table
+entry first; a `row << 4` local is worse.
+
+### DrawableGridNode::CountEdgeDifferences
+
+A consistency pass that compares the shared edge cells of neighbouring
+children (height, curve index, vertex bit 7), counts mismatches nothing
+reads, and recurses into `children[row]` once per column (sic) and then into
+every child. Retail has both the unread count and the extra recursion; the
+function is exact (415 bytes).
+
+### DrawableGridNode::ComputeViewerDetail
+
+DrawableGridNode 0x004815e0 (detail update, 1082 bytes; candidate 1083):
+computes the squared near and far distances of the viewer to the node's
+x and z range, the y delta, the distance (FastSqrt), and the two
+16-bit detail words from (dyÂ² / nearest + nearest) * +0x174 * +0x74,
+nearest being the closest of the three distances. Control flow, calls and clamps match
+(the 65535 clamps are ternaries; `0xffff` immediates stay immediates
+once they are). Retail keeps the two axis deltas on the x87 stack across
+the three-way branch (fcom on the first, the second loaded before the
+fnstsw, spilled ad hoc in the arms); VC6 here stores both and reloads
+them, which shifts the frame slots, keeps `push edi` in the prologue
+instead of after the early return and tail-merges the early return.
+Tried: locals, block scopes, const/register, repeated expressions, an
+inline helper with reference, pointer or by-value arguments, and an
+accumulating form (which enregisters only the first delta).
+The two 65535 clamps are written `upperError >= 65535.0f ? 0xffff : ...`, which
+gives retail's branch polarity (64 of 1083; the `<` form 60). Also tried for the
+deltas: no named deltas (expressions throughout), only one of them named,
+the delta assigned inside the test (`(ax = ...) < 0`, comma forms), copies
+of the bounds overwritten by the deltas (the form that made 0x00481b30
+exact), and the far term written before the near term; none keeps both on
+the x87 stack, and small probes never do either. Also inert or worse: the
+second delta assigned in the else-if test (1067 bytes, strict 49), the
+grid/data locals swapped or dropped, the far offset without a local, and
+the early return as `coarse != 0`, a goto past it or with `distance`
+declared first (the return still merges with the final epilogue).
+`double` deltas (2026-11-28) are worse: all four 34, the x pair 26, ax/az
+only 39 (frames 0x28/0x24/0x20 against 0x1c); the return count stays 4 vs 3.
+
+### DrawableGridNode::TestBlockFrustum
+
+Re-reads the block range through the draw data for each field. A
+range-pointer local turns the float copies into integer moves.
+
+### DrawableGridNode::BlockDistance
+
+Writes each axis delta back into the bound it was taken from inside the test
+(`(minX = ex - minX) < 0.0f`). The assignment makes VC6 compare a copy
+(`fld st(0) ; fcomp`), and overwriting minX keeps the single-use maxX stored:
+with a separate delta local VC6 folds maxX into `minX + size`. The three axis
+results are if/else-if/else assignments added after the tests, so VC6 copies
+the FastSqrt tail into each y case.
+
+### DrawableGridNode::CanDropVertex
+
+Computes the limit `distance * factor * distance` into a local before the
+counter increment, and tests `<= limit` to return 1.
+
+### DrawableGridNode::WalkVisibilityQuadrants
+
+In these notes `a7`, `a8` and `a9` are the former names of `depth`, `path` and
+`coarse`.
+
+DrawableGridNode 0x00481de0 (visibility walk, 1750 bytes; candidate
+1712): tests the node's box (or the four quadrant boxes, recursively,
+down to the child blocks) against the clipper and updates the child
+mask; `a7` is the recursion level, `a8` the quadrant path and the
+child blocks' masks are set to 0x3fffff (all visible), 0x1fffff (leaf)
+or cleared with 0x00464e90. Structure and calls match; the frame is
+the same size. VC6 here keeps `extent` in ebp and `screenMatrix` in ebx where
+retail keeps `size` then `a9` in ebx and `screenMatrix` in ebp, and lays out the
+subdivision block after the general tests rather than as the
+fall-through of the `size <= 1` branch, so the body differs throughout.
+Retail's order is: the size > 1 tests, the size <= 1 block falling into
+the subdivision, then the visible/corners tests, the all-visible loops,
+the size == 0 child case, a second `visible` test before the a7 switch
+(`childMask |= 1`, `2 << a8`, `0x20 << a8`; cases 1 and 2 return through
+the `a7 != 0` exit). Writing that switch after the if/else under its own
+`if (visible)`, `if (visible && corners == 0) ... else if (visible)`, and
+the size branches swapped (`size <= 1` first) do not move the subdivision
+block ahead of the tests.
+Session 25 (masked linked-style 0.675 -> 0.711, strict 143 -> 81/1750):
+- logic fix: on the size == 16 path with data->b0 set retail loads ebx = 1
+  (0x481e8a), stores it to count/childMask/changed and then pushes ebx as
+  the `coarse` argument of every later UpdateLevelOfDetail and recursive
+  call (0x481eec, 0x4821b5, 0x48225a, 0x482335) without reloading it, so
+  the walk continues with coarse = 1 there; the source now says so.
+- the corners test is `if (corners) { loops } else { subdivide }` (retail
+  falls into the loops and jumps back to the subdivision, 0x482144), the
+  depth switch sits under its own `if (visible)` after the if/else, and
+  the parent walk is a do/while (no null test of `this`, 0x482448).
+- ruled out here: center/extent through `const GridVec3&` vs indexed
+  (0.710 vs 0.711), `size <= 1` first (0.563), visible/corners initialised
+  at the declaration instead of the else block (0.631).
+Linked-accuracy audit (masked 0.725 -> 0.719, 500/500 instructions):
+- logic fix: the count test after the four recursive calls compared
+  `depth + 1 == 8`; retail reloads esi from the halved `size` slot at
+  0x4820fe (`mov esi,[esp+0x8c]` with three pushes outstanding) and tests
+  `cmp esi,8` at 0x482370, so the condition is `size == 8 || size == 16`.
+- retail shares one `count == 0 / childMask == 0` block (0x482370) between
+  the all-visible path (reached only for size 16) and the subdivision path
+  (size 8 or 16); the source writes it once after the corners if/else as
+  `(corners == 0 && size == 8) || size == 16`. That is behaviourally the
+  same: the child case reaches it with size 0. Two separate tests scored
+  0.632; ordering `size == 16 ||` first 0.721 (larger body); a split or
+  goto form 0.620-0.638.
+Big-gap pass (73 of 1750 strict, candidate 1712, same frame 0x54): the
+first divergence is at offset 4, register choice. Retail loads `size`
+into ebx, screenMatrix into ebp and center into esi between the pushes
+and compares `cmp ebx, 1`; VC6 here loads size (edx), extent (ebp),
+center (esi) and screenMatrix (ebx) up front and keeps the constant 1
+in ecx (`cmp edx, ecx`), then pushes TestBox's arguments from the
+registers where retail reloads extent from the frame. Unchanged
+(186 of 500 aligned): `count = 1` before `coarse = 1`, the 1s chained
+through coarse (`count = coarse` ..., 69), `visible`/`corners` order
+in the else block, oldMask declared last; `size >= 2` 101 strict by
+position only (185 aligned), oldMask declared first 174 aligned.
+Dropping `coarse = 1` (a probe, not retail's logic) does not free the
+constant register either.
+Conditional-jump count (2026-11-28): the candidate has 43 jcc against 42.
+The extra one is the `corners == 0` test of the shared count block; retail
+enters that block with no corners test: the subdivision path at `cmp esi, 8`
+(0x00482370), the all-visible path at `cmp edx, 0x10` (0x0048237c) and the
+child path not at all (`jmp 0x00482291`). Writing it as `size == 16` after the
+depth switch and `size == 8 || size == 16` after the four recursive calls
+gives 162 strict (1694 bytes) but 44 jcc (VC6 merges only part of the two
+copies); `size == 8` alone there gives 169/43 but drops a test retail makes.
+Reordering the condition: `(size == 8 && corners == 0) || size == 16` 80
+(1743 bytes), `size == 16 || (size == 8 && corners == 0)` 78,
+`size == 16 || (corners == 0 && size == 8)` 74, `!corners` 73; all keep 43 jcc.
+Not kept.
+
+### DrawableGridNode::UpdateLevelOfDetail
+
+Stores the ComputeViewerDetail result in a float local before passing it to
+slot 3 (SelectTexture). Its last parameter is the flag ComputeViewerDetail
+tests.
+
+### DrawableGridNode::RetestChangedVertices
+
+Scans the curve-sorted vertex list of GridBaseBlock (`firstVertexByError`,
++0x908: start positions per curve value; `verticesByError`, +0xb08: vertex
+indices).
+
+### DrawableGridNode::TestRectangleLevel
+
+As in [BuildEdgeLevel](#buildedgelevel), retail loads the row offset before
+x, which the row pointer and the inner loop's own copy of x reproduce.
+
+### DrawableGridNode::SetVertexDirection
+
+Sets one `notify` flag in the set and the clear path and tests it after the
+if/else (`else if (flag && !changed) return;`). VC6 then threads the flag into
+a single notify block and places the `!changed` return after it, as retail
+does; gotos or two notify blocks place the return check inline.
+
+### DrawableGridNode::RetestUnpinnedVertex
+
+Declares `result` after the index and cell pointer. VC6 then keeps it in ebx
+and spills it into the dead `z` slot, as retail does, and every path returns
+it.
+
+### DrawableGridNode::ForceBlockCentres
+
+ForceBlockCentres and ReleaseBlockCentres walk the sixteen block centres with
+one running index (`i += 4`, then `i += 4 * 17 - 16`). Retail's loop counters
+are down-counters that the body never reads.
+
+### DrawableGridNode::ReleaseBlockCentres
+
+Walks the centres as ForceBlockCentres does. The edge's x and z go into
+locals before the test call, as retail keeps them for the second call.
+
+### DrawableGridNode::WalkBorderVertex
+
+VC6 turns the final child call into a loop, as retail does. Each block that
+looks up a child declares its own `child`: one function-scope pointer gave x
+and z the other two callee-saved registers and reloaded `level`.
+
+### DrawableGridNode::PropagateBorderChange
+
+Computes the shift with a `shift += 4` loop over `level - 1`; VC6 reduces it
+to retail's `lea ecx,[eax*4]`.
 
 ## Near misses
 
-These four sit in [Griddraw.cpp](../src/krusty2/Griddraw.cpp) in retail order, each with a
-`// Not exact` status comment; the forms tried are in
-[Near misses: forms tried](#near-misses-forms-tried).
+These four sit in [Griddraw.cpp](../src/krusty2/Griddraw.cpp) in retail
+order, each tagged `//! nonmatching`; their entries under
+[Functions](#functions) hold the forms tried.
 
 | Function | Bytes | What differs |
 |---|---:|---|
-| `GridVertexCache::GetVertex` `0x0047de90` | 1069/1194 (1187 compiled) | x/z/index register assignment; the packed-word expression |
-| `RebuildBlockBuffers` `0x0047f210` | 426/1576 (1586 compiled) | x/count-copy registers, frame slots, minY/maxY load order |
-| `ComputeViewerDetail` `0x004815e0` | 64/1082 (1083 compiled) | the two axis deltas stay on the x87 stack across the branch in retail; VC6 stores them, which shifts the frame and keeps `push edi` in the prologue |
-| `WalkVisibilityQuadrants` `0x00481de0` | 73/1750 (1712 compiled) | `extent`/`screenMatrix` in ebp/ebx where retail keeps `size` in ebx and `screenMatrix` in ebp; the subdivision block's placement |
+| [`GridVertexCache::GetVertex`](#gridvertexcachegetvertex) `0x0047de90` | 1069/1194 (1187 compiled) | x/z/index register assignment; the packed-word expression |
+| [`RebuildBlockBuffers`](#drawablegridnoderebuildblockbuffers) `0x0047f210` | 426/1576 (1586 compiled) | x/count-copy registers, frame slots, minY/maxY load order |
+| [`ComputeViewerDetail`](#drawablegridnodecomputeviewerdetail) `0x004815e0` | 64/1082 (1083 compiled) | the two axis deltas stay on the x87 stack across the branch in retail; VC6 stores them, which shifts the frame and keeps `push edi` in the prologue |
+| [`WalkVisibilityQuadrants`](#drawablegridnodewalkvisibilityquadrants) `0x00481de0` | 73/1750 (1712 compiled) | `extent`/`screenMatrix` in ebp/ebx where retail keeps `size` in ebx and `screenMatrix` in ebp; the subdivision block's placement |
 
 All four agree with retail under `tools/emu_diff.py`
 (`grid_vertex_cache_get_vertex`, `grid_rebuild_block_buffers`,
-`grid_viewer_detail`, `grid_walk_visibility`).
+`grid_viewer_detail`, `grid_walk_visibility`). Compiled behind 0..63
+prepended typedefs, all four have the same code at every count, so their
+differences are not a declaration-count effect
+([VC6_OPERAND_ORDER.md](VC6_OPERAND_ORDER.md) section 2).
 
 ## Not reconstructed
 
@@ -199,9 +480,8 @@ object (Terrain+0xc40) the real `LightManager`. Of the boundary views,
 only the called slots and touched fields are known. GridTerrain+0x2c is the
 canonical `GroundFogableObject` base, whose `FogVertices` (`0x00484f10`) fogs unlit vertices. The fifth argument of
 `0x00482dd0` is the originating cell (`0x00483200` compares it with cell
-addresses), not a flag. The shared row tables are written as per-TU statics
-because three identical copies exist. The header that supplied them, and
-the vector constants (written as Lzw.cpp's stand-in), is not identified.
+addresses), not a flag. The header that supplied the shared row tables and
+the vector constants is not identified ([Data](#data)).
 
 ## Reproduce
 
@@ -322,145 +602,7 @@ replace are in Git history. Tier 3 unless the entry says otherwise.
 
 ## Near misses: forms tried
 
-Carried over from the header of the former `samples/render` aggregate when
-its bodies moved into Griddraw.cpp. In the visibility-walk notes `a7`, `a8`
-and `a9` are the parameter names of that time.
-
-k-scan (s22): compiled behind 0..63 prepended typedefs, 0x0047de90,
-0x0047f210, 0x004815e0, 0x00481de0 have the same code at every
-count, so their differences are not a declaration-count effect
-(docs/VC6_OPERAND_ORDER.md section 2).
-
-### GetVertex `0x0047de90`
-
-GridVertexCache::GetVertex (0x0047de90, 1194 bytes; 1069 of 1187): control
-flow, the x87 sequences and all stores match. VC6 keeps x in esi, z in ebp
-and the slot index in edi; retail keeps x in ebp, z in edi and the index
-in esi, and computes the packed (dx << 16) + dz word as
-((gx * 0xffff + x) << 16) - gz + z. Index expression forms, a split
-declaration and seven spellings of the packed word leave both unchanged. Also
-unchanged or worse: `* 65536`/`* 0x10000` of the x difference, the shifts
-distributed over x and the origin, unsigned short casts, and `|` instead of
-`+` (the `|` form gives z retail's edi but not the x/index registers, 1084).
-dx/dz locals shared by the u, ny and packed terms give 744; the operand
-order of the index and origin sums, and ten more packed-word spellings
-(`* 65536` distributed or not, `- gz + z`, `x + -gx`), leave 1069.
-
-### RebuildBlockBuffers `0x0047f210`
-
-DrawableGridNode 0x0047f210 (per-block buffer rebuild, 1576 bytes; 426 of
-1586): the calls, reallocations, copies and the bookkeeping after the loops
-match in shape. VC6 here gives x edi and the triangle-count copy esi
-(retail: esi and edi), swaps the frame slots of z and indexTotal and of bx
-and the two strength-reduced block offsets, loads minY before maxY for the
-box centre, re-reads indexTotal for the index byte count and stores a dead
-vertexStart * 32 (10 bytes longer). Tried: all 24 declaration orders of
-x, z, indexTotal and bx (no effect), x and bx as one variable (VC6 merges
-them; retail keeps both, so x steps inside the body), three
-triangles/prevTriangles initialisations and the origin taken from x/z.
-2026-11-28: the centreY store ahead of the two running-total updates is
-worse (405 of 1585).
-
-### ComputeViewerDetail `0x004815e0`
-
-DrawableGridNode 0x004815e0 (detail update, 1082 bytes; candidate 1083):
-computes the squared near and far distances of the viewer to the node's
-x and z range, the y delta, the distance (FastSqrt), and the two
-16-bit detail words from (dyÂ² / nearest + nearest) * +0x174 * +0x74,
-nearest being the closest of the three distances. Control flow, calls and clamps match
-(the 65535 clamps are ternaries; `0xffff` immediates stay immediates
-once they are). Retail keeps the two axis deltas on the x87 stack across
-the three-way branch (fcom on the first, the second loaded before the
-fnstsw, spilled ad hoc in the arms); VC6 here stores both and reloads
-them, which shifts the frame slots, keeps `push edi` in the prologue
-instead of after the early return and tail-merges the early return.
-Tried: locals, block scopes, const/register, repeated expressions, an
-inline helper with reference, pointer or by-value arguments, and an
-accumulating form (which enregisters only the first delta).
-The two 65535 clamps are written `upperError >= 65535.0f ? 0xffff : ...`, which
-gives retail's branch polarity (64 of 1083; the `<` form 60). Also tried for the
-deltas: no named deltas (expressions throughout), only one of them named,
-the delta assigned inside the test (`(ax = ...) < 0`, comma forms), copies
-of the bounds overwritten by the deltas (the form that made 0x00481b30
-exact), and the far term written before the near term; none keeps both on
-the x87 stack, and small probes never do either. Also inert or worse: the
-second delta assigned in the else-if test (1067 bytes, strict 49), the
-grid/data locals swapped or dropped, the far offset without a local, and
-the early return as `coarse != 0`, a goto past it or with `distance`
-declared first (the return still merges with the final epilogue).
-`double` deltas (2026-11-28) are worse: all four 34, the x pair 26, ax/az
-only 39 (frames 0x28/0x24/0x20 against 0x1c); the return count stays 4 vs 3.
-
-### WalkVisibilityQuadrants `0x00481de0`
-
-DrawableGridNode 0x00481de0 (visibility walk, 1750 bytes; candidate
-1712): tests the node's box (or the four quadrant boxes, recursively,
-down to the child blocks) against the clipper and updates the child
-mask; `a7` is the recursion level, `a8` the quadrant path and the
-child blocks' masks are set to 0x3fffff (all visible), 0x1fffff (leaf)
-or cleared with 0x00464e90. Structure and calls match; the frame is
-the same size. VC6 here keeps `extent` in ebp and `screenMatrix` in ebx where
-retail keeps `size` then `a9` in ebx and `screenMatrix` in ebp, and lays out the
-subdivision block after the general tests rather than as the
-fall-through of the `size <= 1` branch, so the body differs throughout.
-Retail's order is: the size > 1 tests, the size <= 1 block falling into
-the subdivision, then the visible/corners tests, the all-visible loops,
-the size == 0 child case, a second `visible` test before the a7 switch
-(`childMask |= 1`, `2 << a8`, `0x20 << a8`; cases 1 and 2 return through
-the `a7 != 0` exit). Writing that switch after the if/else under its own
-`if (visible)`, `if (visible && corners == 0) ... else if (visible)`, and
-the size branches swapped (`size <= 1` first) do not move the subdivision
-block ahead of the tests.
-Session 25 (masked linked-style 0.675 -> 0.711, strict 143 -> 81/1750):
-- logic fix: on the size == 16 path with data->b0 set retail loads ebx = 1
-  (0x481e8a), stores it to count/childMask/changed and then pushes ebx as
-  the `coarse` argument of every later UpdateLevelOfDetail and recursive
-  call (0x481eec, 0x4821b5, 0x48225a, 0x482335) without reloading it, so
-  the walk continues with coarse = 1 there; the source now says so.
-- the corners test is `if (corners) { loops } else { subdivide }` (retail
-  falls into the loops and jumps back to the subdivision, 0x482144), the
-  depth switch sits under its own `if (visible)` after the if/else, and
-  the parent walk is a do/while (no null test of `this`, 0x482448).
-- ruled out here: center/extent through `const GridVec3&` vs indexed
-  (0.710 vs 0.711), `size <= 1` first (0.563), visible/corners initialised
-  at the declaration instead of the else block (0.631).
-Linked-accuracy audit (masked 0.725 -> 0.719, 500/500 instructions):
-- logic fix: the count test after the four recursive calls compared
-  `depth + 1 == 8`; retail reloads esi from the halved `size` slot at
-  0x4820fe (`mov esi,[esp+0x8c]` with three pushes outstanding) and tests
-  `cmp esi,8` at 0x482370, so the condition is `size == 8 || size == 16`.
-- retail shares one `count == 0 / childMask == 0` block (0x482370) between
-  the all-visible path (reached only for size 16) and the subdivision path
-  (size 8 or 16); the source writes it once after the corners if/else as
-  `(corners == 0 && size == 8) || size == 16`. That is behaviourally the
-  same: the child case reaches it with size 0. Two separate tests scored
-  0.632; ordering `size == 16 ||` first 0.721 (larger body); a split or
-  goto form 0.620-0.638.
-Big-gap pass (73 of 1750 strict, candidate 1712, same frame 0x54): the
-first divergence is at offset 4, register choice. Retail loads `size`
-into ebx, screenMatrix into ebp and center into esi between the pushes
-and compares `cmp ebx, 1`; VC6 here loads size (edx), extent (ebp),
-center (esi) and screenMatrix (ebx) up front and keeps the constant 1
-in ecx (`cmp edx, ecx`), then pushes TestBox's arguments from the
-registers where retail reloads extent from the frame. Unchanged
-(186 of 500 aligned): `count = 1` before `coarse = 1`, the 1s chained
-through coarse (`count = coarse` ..., 69), `visible`/`corners` order
-in the else block, oldMask declared last; `size >= 2` 101 strict by
-position only (185 aligned), oldMask declared first 174 aligned.
-Dropping `coarse = 1` (a probe, not retail's logic) does not free the
-constant register either.
-Conditional-jump count (2026-11-28): the candidate has 43 jcc against 42.
-The extra one is the `corners == 0` test of the shared count block; retail
-enters that block with no corners test: the subdivision path at `cmp esi, 8`
-(0x00482370), the all-visible path at `cmp edx, 0x10` (0x0048237c) and the
-child path not at all (`jmp 0x00482291`). Writing it as `size == 16` after the
-depth switch and `size == 8 || size == 16` after the four recursive calls
-gives 162 strict (1694 bytes) but 44 jcc (VC6 merges only part of the two
-copies); `size == 8` alone there gives 169/43 but drops a test retail makes.
-Reordering the condition: `(size == 8 && corners == 0) || size == 16` 80
-(1743 bytes), `size == 16 || (size == 8 && corners == 0)` 78,
-`size == 16 || (corners == 0 && size == 8)` 74, `!corners` 73; all keep 43 jcc.
-Not kept.
+The near miss in [GridNode.cpp](#gridnodecpp-provisional-name).
 
 ### IntersectSegment `0x00483d40`
 
@@ -539,16 +681,3 @@ but drops retail's hoisted `k = 0`), a `GridChildPoint(p, ox, oy)` helper (no
 offset copies), `ox`/`oy` locals with the temporary (no copies), asymmetric
 `k < count - 1` spellings, `(int)`/`<< 2`/`unsigned` forms of the
 `gridX << (level * 4)` output.
-
-### Node loader `0x0047e600` (exact)
-
-DrawableGridNode 0x0047e600 (node loader) is exact and lives in
-src/krusty2/Griddraw.cpp. Its last difference was the operand order
-of the extent.x/extent.y products (`fld cell; fmul min` against retail's
-`fld min; fmul cell`, 1605 of 1617). Copying the two minimums into float
-locals just before the products makes them the newer leaves (1617; one
-local alone gives 1613 for x, 1609 for y). Forms that did not move it:
-either operand order, the sum order of the centre terms, a `cell` local,
-inline multiply helpers, a GridVec3 constructor for the centre, 432
-centre/extent spellings, references or pointer aliases to either operand
-(216 forms), 0..33 dead locals and 0..63 prepended typedefs.

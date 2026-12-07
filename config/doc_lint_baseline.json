@@ -15,7 +15,7 @@
     "docs/GAMEUI.md": {"dead-path": 2},
     "docs/GAME_BUILD.md": {"dead-path": 25},
     "docs/GAME_TICK.md": {"dead-path": 1},
-    "docs/GRIDDRAW.md": {"dead-path": 2},
+    "docs/GRIDDRAW.md": {"dead-path": 1},
     "docs/GUIMANAGER.md": {"dead-path": 1},
     "docs/INITIALIZERS.md": {"dead-path": 1},
     "docs/INLINE_ASM_FLOATTOINT.md": {"dead-path": 4},
