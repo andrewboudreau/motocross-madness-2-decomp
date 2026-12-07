@@ -8,6 +8,9 @@ reaches it, so every file name is ours (tier 3).
 
 ## MovingPart (2 exact)
 
+No literal or RTTI names these two either; the class, function and member
+names are ours (tier 3).
+
 - `0x004a2350` `GetMatrixRow` (66 bytes, cdecl, hidden result) returns
   `m[row][0..2]`. MorphBastardModifier and Bike call it.
 - `0x004a23a0` is the `MovingPart` constructor (`ret 0xc`). It finds a named
@@ -15,14 +18,22 @@ reaches it, so every file name is ours (tier 3).
   copies the node's local matrix to `+0` (`0x004fca60`), and stores the
   node at `+0x40`, its third argument at `+0x44` and zero at `+0x48`.
   MovingPart is the non-polymorphic base of Tire (mdisp `0x17c`) and of the
-  Shock family (mdisp 4); see `src/krusty2/Tire.h`.
+  Shock family (mdisp 4); see `src/krusty2/Tire.h` and
+  `src/krusty2/Suspension.h`.
+- The destructor is out of line and empty: the shared `RET` at
+  `0x00464e90`, defined in GameplayDefaults.cpp
+  ([GAMEPLAY_DEFAULTS.md](GAMEPLAY_DEFAULTS.md)).
 - Open: whether these two belong to the Math3D unit before them, to
   MediaControl's unit, or to a unit of their own. Nothing calls across the
   boundaries.
 
-Source form that mattered: `GetMatrixRow` copies the three components into
-a local one by one. Returning `*(Vector3*)m->m[row]` copies straight to the
-hidden result, and a `Vector3(x, y, z)` temporary goes through the x87.
+### GetMatrixRow
+
+The source form that mattered: `GetMatrixRow` copies the three components
+into a local one by one, which gives retail's stack temporary
+(MovingPart.cpp tags it `//! codegen`). Returning `*(Vector3*)m->m[row]`
+copies straight to the hidden result, and a `Vector3(x, y, z)` temporary
+goes through the x87.
 
 ## MediaControl (17 of 17 exact)
 

@@ -1,8 +1,12 @@
+// MovingPart.cpp
+//
+// The matrix row getter and the moving part's constructor.
+
 #include "MovingPart.h"
 #include "SoultreeObject.h"
 
-// The component-wise copy into a local gives retail's stack
-// temporary; returning the row through a Vector3 cast copies it directly.
+// The first three entries of `row` of `m`.
+//! codegen: the copy through a local -> MEDIACONTROL.md#getmatrixrow
 Vector3 GetMatrixRow(const Matrix4* m, int row)
 {
     Vector3 v;
