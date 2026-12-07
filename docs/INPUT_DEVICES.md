@@ -32,8 +32,8 @@ The PC layer also names its acquisition/property helpers (`SetAcquired`,
 `ApplyAxisDeadZone`), and keyboard modifier refresh (`RefreshModifierState`).
 DirectInput properties, cooperative flags, HRESULTs and modifier key codes
 use their SDK spellings without changing the decoded values. The joystick's
-effect, axis-range, dead-zone and POV members retain offset comments;
-unresolved force-feedback virtuals keep their slot names.
+effect, axis-range, dead-zone and POV members are named; their offsets are
+in the tables below.
 
 ## Classes
 
@@ -153,9 +153,9 @@ zero-initialized storage.
   them: `GUID_ConstantForce` (`0x00556b90`) and `GUID_Square`
   (`0x00556bb0`). Slot 20 and `0x004c3a10` pass the literal `__FILE__`
   `PCInputDeviceType.cpp` (lines 540, 544 and 590), so at least they were
-  compiled in that TU. In slot 20 the poll check must be an inline member
-  (`CheckPollResult`); written in place, VC6 merges the null-device return
-  with the error returns. `0x004c3a10` (switch buffered input) matches with
+  compiled in that TU. In slot 20 the poll check is an inline member
+  ([CheckPollResult](#pcjoystickdevicecheckpollresult)). `0x004c3a10`
+  (switch buffered input) matches with
   `goto failed`. `0x004c3790`, the immediate reader, is a near miss. It
   reads a DIJOYSTATE-shaped state, feeds axes through `0x00489c00`, queues
   button changes on the ControlInterface, and keeps the POV values. The complete
@@ -182,9 +182,9 @@ zero-initialized storage.
   - Slot 20 uses the "BufferedJoystick" setting through `0x004c3a10`.
 
   Effect-related slots act only for device type 3 (+0x0c). Slot 19 reads the
-  subtype through [DEVICE_SUBTYPE](#device_subtype). Both `sprintf` buffers (`0x00534aaf` is the CRT's
-  `sprintf`) are formatted and never used again, so their output is
-  presumably a compiled-out debug print.
+  subtype through [DEVICE_SUBTYPE](#device_subtype). The two `sprintf`
+  lines of the effect enumeration are not used
+  ([EnumEffectsCallback](#enumeffectscallback)).
 
 Only JoystickDevice stores its vptr in its destructor (`0x00489920`). The
 keyboard and mouse destructors (`0x00489f20`, `0x0048a3c0`) are
@@ -221,9 +221,11 @@ Release when a device is destroyed, like IDirectInputDevice::Unacquire, and
 PCJoystickDevice calls method 22 like
 IDirectInputDevice2::SendForceFeedbackCommand. DirectInput7 is the object at
 ControlInterface +0xcc0, whose method 9 creates the devices like
-IDirectInput7::CreateDeviceEx. These identities are inference; the methods
-nothing calls carry the IDirectInputDevice2A and IDirectInput7 names for
-their places. The joystick data format has the layout of c_dfDIJoystick (44
+IDirectInput7::CreateDeviceEx. `PCJoystickDevice.h`'s DirectInputEffect is
+an effect at PCJoystickDevice +0x578, whose methods 7-9 are used like
+IDirectInputEffect::Start, Stop and GetEffectStatus. These identities are
+inference; the methods nothing calls carry the IDirectInputDevice2A,
+IDirectInput7 and IDirectInputEffect names for their places. The joystick data format has the layout of c_dfDIJoystick (44
 objects, 80 bytes). PCInputDevice's own functions (`0x004c25f0`..`0x004c2710`)
 come just before the unit; PCInputDeviceType.cpp is the nearest source
 reference, but their unit is not established.
@@ -235,6 +237,24 @@ DetectSubtype (slot 19, `0x004c3af0`) matches only with the Windows `HIBYTE`
 cast chain that DirectInput's `GET_DIDEVICE_SUBTYPE` uses: it is what produces
 retail's byte load followed by a redundant `and eax, 0xff`. PCMouseDevice's
 DetectSubtype reads the subtype through the same macro.
+
+### PCJoystickDevice::ApplyAxisDeadZone
+
+AxisMax and AxisMin, the clamp's two-value helpers, are inline functions: so
+written, VC6 keeps their operands on the FPU stack, as retail does.
+
+### PCJoystickDevice::CheckPollResult
+
+Update (slot 20, `0x004c3960`) matches only with the poll check as an inline
+member; written in place, VC6 merges the null-device return with the error
+returns. Retail has no body of its own for it.
+
+### EnumEffectsCallback
+
+`0x004c4260`, after EnumEffects. Both format a line with `sprintf`
+(`0x00534aaf` is the CRT's) and never use it again, so the output is
+presumably a compiled-out debug print. The callback's buffer is 528 bytes,
+the size its frame in retail has room for.
 
 ## ControlInterface
 

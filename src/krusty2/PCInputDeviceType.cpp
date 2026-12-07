@@ -1,3 +1,9 @@
+// PCInputDeviceType.cpp
+//
+// The DirectInput devices: the joysticks with their force-feedback effects,
+// the keyboard and the mouse. Each opens its device, reads it every frame,
+// queues button changes on the ControlInterface and feeds its axes to the
+// bindings.
 #include <math.h>
 #include <stdio.h>
 #include <string.h>
@@ -65,8 +71,8 @@ PCJoystickDevice::PCJoystickDevice(int index) : JoystickDevice(index) {
     directionFlipped = g_TrackGame->GetRegistryFlag("JoyDirectionFlipped", 0);
 }
 
-// Releases the effects and resets the device (calls bind
-// statically in a destructor).
+// Releases the effects and resets the device (in a destructor the two
+// calls bind statically).
 PCJoystickDevice::~PCJoystickDevice() {
     ReleaseEffects();
     ResetForceFeedback();
@@ -187,7 +193,7 @@ int __stdcall PCJoystickDevice::EnumAxisObjectsCallback(const DIDeviceObjectInst
     return 1;
 }
 
-// Like KeyboardDevice 0x0048a0c0, with the axis below 16384
+// Like KeyboardDevice's RepeatKeys, with the axis below 16384
 // stepping the bindings down and above 49152 stepping them up.
 void PCJoystickDevice::UpdateAxisRepeat(int axis, int value) {
     for (int i = 0; i < axisBindings[axis].m_count; i++) {
@@ -218,7 +224,7 @@ void PCJoystickDevice::UpdateAxisRepeat(int axis, int value) {
     }
 }
 
-// Button n is at state offset 0x30 + n (as DIJOFS_BUTTON).
+// The button whose state is at `offset` (DIJOFS_BUTTON), or -1.
 int PCJoystickDevice::ButtonIndexFromOffset(int offset) {
     switch (offset) {
     case DIJOFS_BUTTON(0):
@@ -289,8 +295,8 @@ int PCJoystickDevice::ButtonIndexFromOffset(int offset) {
     return -1;
 }
 
-// Two-value helpers; as inline functions they keep their operands on the
-// FPU stack, as retail does.
+// The larger and the smaller of two values.
+//! codegen: these two are inline, so their operands stay on the FPU stack -> INPUT_DEVICES.md#pcjoystickdeviceapplyaxisdeadzone
 static inline float AxisMax(float a, float b) {
     return a > b ? a : b;
 }
@@ -320,8 +326,7 @@ inline int PCJoystickDevice::FilterAxisSpike(int axis, unsigned long value) {
 // Buttons are queued on the ControlInterface; gamepads store raw axes,
 // other joysticks filter spikes, apply the X/Y dead zone and feed the
 // bindings; POV values are kept.
-// Not exact (754 of 1665 bytes in place, 1657 compiled; same call count since FilterAxisSpike
-// returns the filtered value; docs/JOYSTICK_BUFFERED_STATE.md).
+//! nonmatching -> JOYSTICK_BUFFERED_STATE.md#identity-and-complete-extent
 int PCJoystickDevice::ReadBufferedState(int) {
     DIDeviceObjectData events[16];
     long count;
@@ -441,9 +446,7 @@ int PCJoystickDevice::ReadBufferedState(int) {
 // Reads the immediate state. Non-gamepads feed the six axes to
 // their bindings (axis 1 flipped by the JoyDirectionFlipped bit, axis 2
 // always); button changes are queued as events, and the POV values kept.
-// Not exact (453 of 454 bytes: retail pushes the zero register for the
-// release arm's argument where this pushes eax; docs/JOYSTICK_IMMEDIATE_STATE.md
-// lists the forms tried).
+//! nonmatching -> JOYSTICK_IMMEDIATE_STATE.md#identity-and-complete-extent
 int PCJoystickDevice::ReadImmediateState(int value) {
     DIJoyState state;
     if (!device)
@@ -492,9 +495,10 @@ int PCJoystickDevice::ReadImmediateState(int value) {
     return 1;
 }
 
-// Inline (no retail body of its own): a failed poll is retried by
-// re-acquiring a lost (0x8007001e) or unacquired (0x8007000c) device; any
-// other failure is reported. Nonzero when reading can go ahead.
+// A failed poll is retried by re-acquiring a lost or unacquired device
+// (DIERR_INPUTLOST, DIERR_NOTACQUIRED); any other failure is reported.
+// Nonzero when reading can go ahead.
+//! codegen: inline, with no body of its own -> INPUT_DEVICES.md#pcjoystickdevicecheckpollresult
 inline int PCJoystickDevice::CheckPollResult(long result) {
     if (result < 0) {
         if (result == DIERR_INPUTLOST || result == DIERR_NOTACQUIRED) {
@@ -510,9 +514,9 @@ inline int PCJoystickDevice::CheckPollResult(long result) {
     return 1;
 }
 
-// Polls the device (see CheckPollResult), then reads it with
-// the buffered (bit 0 of +0x5d4) or immediate reader. Gamepads with bit 1 also run
-// 0x004c2d90 for each of the six lists.
+// Polls the device (see CheckPollResult), then reads it with the buffered
+// or the immediate reader (bufferedInput). Gamepads with axisRepeatEnabled
+// also run UpdateAxisRepeat for each of the six lists.
 int PCJoystickDevice::Update(int value) {
     if (!device)
         return 0;
@@ -529,8 +533,8 @@ int PCJoystickDevice::Update(int value) {
     return 1;
 }
 
-// Switches buffered input on (16 entries) or off. Property 1 is
-// consistent with DIPROP_BUFFERSIZE; the device is unacquired around it.
+// Switches buffered input on (16 entries) or off, with the device
+// unacquired around the change.
 int PCJoystickDevice::SetBufferedInput(int buffered) {
     if (!device)
         return 0;
@@ -559,7 +563,8 @@ void PCJoystickDevice::SetJoystickFilter(unsigned char value) {
     joystickFilter = value;
 }
 
-// Joystick subtypes 4-7 are recorded in +0x10.
+// Joystick subtypes 4-7 (gamepad, rudder, wheel, head tracker) are recorded
+// in deviceSubtype.
 void PCJoystickDevice::DetectSubtype() {
     int subtype = DEVICE_SUBTYPE(deviceInfo.deviceType);
     if (subtype == DIDEVTYPEJOYSTICK_GAMEPAD)
@@ -575,7 +580,7 @@ void PCJoystickDevice::DetectSubtype() {
 // POV index in hundredths of a degree, as radians; -1 when
 // centred (-1 or 0xffff) or out of range.
 int PCJoystickDevice::GetPovAngle(int index, float* angle) {
-    if (povCount > index) {             // +0x5e8: POV count
+    if (povCount > index) {
         unsigned long value = povValues[index];
         if (value != (unsigned long)-1 && value != 0xffff) {
             *angle = value * (0.01f * 3.1415926f / 180.0f);
@@ -588,7 +593,7 @@ int PCJoystickDevice::GetPovAngle(int index, float* angle) {
     return 0;
 }
 
-// The slot 3 angle as a direction (0, 0 when centred).
+// GetPovAngle's angle as a direction (0, 0 when centred).
 int PCJoystickDevice::GetPovDirection(int index, float* x, float* y) {
     float angle;
     if (GetPovAngle(index, &angle)) {
@@ -605,7 +610,7 @@ int PCJoystickDevice::GetPovDirection(int index, float* x, float* y) {
     return 0;
 }
 
-// Property 9 (consistent with DIPROP_AUTOCENTER) for device type 3.
+// Sets DIPROP_AUTOCENTER, for force-feedback devices (type 3).
 int PCJoystickDevice::SetAutoCenter(int enable) {
     if (deviceKind == 3)
         return SetDwordProperty(DIPROP_AUTOCENTER, 0, DIPH_DEVICE, enable != 0);
@@ -642,7 +647,7 @@ int PCJoystickDevice::CreateConstantForce(int effect, long magnitude, unsigned l
     return 0;
 }
 
-// Sets the direction (slot 8), then the magnitude.
+// Sets the direction (SetDirection), then the magnitude.
 int PCJoystickDevice::SetConstantForce(int effect, long* direction, long magnitude) {
     if (device && deviceKind == 3 && effect < 5) {
         long force = magnitude;
@@ -781,7 +786,7 @@ int PCJoystickDevice::IsEffectPlaying(int effect) {
 // Effects stored by the enumeration callback.
 static int s_UnknownEffectCount;
 
-// The callback (0x004c4260) follows EnumEffects in retail.
+// The enumeration callback, below EnumEffects.
 static int __stdcall EnumEffectsCallback(const DIEffectInfo* info, void* context);
 
 // Clears five entries, then enumerates the device's effects into
@@ -805,8 +810,9 @@ int PCJoystickDevice::EnumEffects(DIEffectInfo* effects, int* count) {
     return 1;
 }
 
-// The IDirectInputDevice2::EnumEffects (method 19) callback; copies each effect into the caller's
-// array, stopping at 32. The formatted line is not used further.
+// EnumEffects' callback: copies each effect into the caller's array,
+// stopping at 32.
+//! retail-quirk: the formatted line is not used -> INPUT_DEVICES.md#enumeffectscallback
 static int __stdcall EnumEffectsCallback(const DIEffectInfo* info, void* context) {
     DIEffectInfo* effects = (DIEffectInfo*)context;
     if (!effects)
@@ -814,7 +820,7 @@ static int __stdcall EnumEffectsCallback(const DIEffectInfo* info, void* context
     effects[s_UnknownEffectCount] = *info;
     char typeName[260];
     GetForceFeedbackEffectName(effects[s_UnknownEffectCount].guid, typeName);
-    char text[528];   // the frame fixes this size
+    char text[528];
     sprintf(text, "\t '%s' '%s'\n", typeName, effects[s_UnknownEffectCount].name);
     s_UnknownEffectCount++;
     return s_UnknownEffectCount < 32;
@@ -879,7 +885,7 @@ failed:
     return 0;
 }
 
-// `control` through the mapping table, then slot 5.
+// Maps `control` to a key through the mapping table and asks IsButtonDown.
 int PCKeyboardDevice::IsControlDown(int control, int modifier, InputButtonState* entry) {
     ControlMapping* mapping = g_TrackGame->controlInterface->mapping;
     if (!mapping)
@@ -1018,7 +1024,8 @@ failed:
     return 0;
 }
 
-// Mouse subtypes 3-5 select modes 0-2 in +0x10.
+// Mouse subtypes 3-5 (fingerstick, touchpad, trackball) select modes 0-2
+// in deviceSubtype.
 void PCMouseDevice::DetectSubtype() {
     int subtype = DEVICE_SUBTYPE(deviceInfo.deviceType);
     if (subtype == DIDEVTYPEMOUSE_FINGERSTICK)
@@ -1050,7 +1057,7 @@ int PCMouseDevice::IsButtonDown(int button, int modifier, InputButtonState* entr
 // Controls -2 to -5 are movement directions (beyond 30),
 // -14 and -15 a double click of buttons 0 and 1 (presses under 175 apart),
 // and -16 to -19 a direction while button 0 is down; others go through the
-// mapping table to slot 5.
+// mapping table to IsButtonDown.
 int PCMouseDevice::IsControlDown(int control, int modifier, InputButtonState* entry) {
     if (control < 0) {
         switch (control) {
@@ -1112,7 +1119,7 @@ int PCMouseDevice::IsControlDown(int control, int modifier, InputButtonState* en
 
 // Reads the buffered button events (offsets 12-15, re-acquiring
 // a lost device) and queues them on the ControlInterface, then reads the
-// movement into +0x2d8 and feeds x and y to the bindings.
+// mouse state into movement and feeds x and y to the bindings.
 int PCMouseDevice::Update(int value) {
     DIDeviceObjectData events[16];
     long count;

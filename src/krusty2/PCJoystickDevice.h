@@ -1,9 +1,13 @@
+// PCJoystickDevice.h
+//
+// A DirectInput joystick, gamepad or wheel, with force-feedback effects when
+// the device has them.
 #pragma once
 
 #include "JoystickDevice.h"
 
-// Effect parameter block passed to device method 18 and effect
-// method 6; the layout matches DIEFFECT (DirectX 6 size).
+// An effect's parameters, for CreateEffect and SetParameters: DIEFFECT's
+// layout at its DirectX 6 size.
 struct DIEffect {
     unsigned long size;
     unsigned long flags;
@@ -46,10 +50,8 @@ struct DIJoyState {
     unsigned char buttons[32];
 };
 
-// COM-style effect object held at PCJoystickDevice+0x578. Methods 7-9 are used
-// like IDirectInputEffect::Start, Stop and GetEffectStatus; the identity is
-// inference.
-// Uncalled slots carry the IDirectInputEffect names for that order.
+// A force-feedback effect (PCJoystickDevice::effects), with
+// IDirectInputEffect's methods in their order.
 struct DirectInputEffect {
     virtual long __stdcall QueryInterface(const struct Guid& iid, void** object);
     virtual long __stdcall AddRef();
@@ -58,22 +60,18 @@ struct DirectInputEffect {
     virtual long __stdcall GetEffectGuid(struct Guid* guid);
     virtual long __stdcall GetParameters(struct DIEffect* params, unsigned long flags);
     virtual long __stdcall SetParameters(const struct DIEffect* params,
-                                          unsigned long flags); // SetParameters
+                                          unsigned long flags);
     virtual long __stdcall Start(unsigned long iterations, unsigned long flags);
     virtual long __stdcall Stop();
     virtual long __stdcall GetEffectStatus(unsigned long* status);
 };
 
-// RTTI: PCJoystickDevice : JoystickDevice. Slot 20 and 0x004c3a10 pass the
-// literal __FILE__ "D:\aardvark\VC\krusty2\PCInputDeviceType.cpp", so at
-// least those were compiled in PCInputDeviceType.cpp. Slots 15-18 drive the
-// device's force feedback: method 22 of the +0x25c interface (consistent
-// with IDirectInputDevice2::SendForceFeedbackCommand) with commands 1, 4 and
-// 8, only for device type 3 (+0x0c).
+// A DirectInput joystick. Force feedback works only on a device of type 3:
+// ReleaseEffects through PauseForceFeedback send its commands.
 class PCJoystickDevice : public JoystickDevice {
 public:
     explicit PCJoystickDevice(int index);
-    virtual ~PCJoystickDevice();          // 0x004c28d0 (deleting wrapper 0x004c28b0)
+    virtual ~PCJoystickDevice();
 
     virtual int GetPovAngle(int index, float* angle);
     virtual int GetPovDirection(int index, float* x, float* y);
@@ -112,21 +110,22 @@ public:
     int ApplyAxisDeadZone(int axis, int value);
     // Button index for a joystick state offset, or -1.
     int ButtonIndexFromOffset(int offset);
-    int ReadBufferedState(int value);                   // not exact
-    int FilterAxisSpike(int axis, unsigned long value); // inline, with ReadBufferedState
-    int ReadImmediateState(int value);                  // not exact
+    // The two readers of the device: buffered events or the immediate state.
+    int ReadBufferedState(int value);
+    int FilterAxisSpike(int axis, unsigned long value); // inline, for ReadBufferedState
+    int ReadImmediateState(int value);
     int SetBufferedInput(int buffered);
-    int CheckPollResult(long result);              // inline
+    int CheckPollResult(long result);              // inline, for Update
     void SetJoystickFilter(unsigned char value);    // KrustyUI / OptionProcs pass the "JoystickFilter" registry flag
 
 protected:
-    DirectInputEffect* effects[5];        // released by slot 15
+    DirectInputEffect* effects[5];        // released by ReleaseEffects
     float axisMaximums[6];                     // axis ranges (flip base for axes 1, 2)
     float previousRawAxes[6];                  // previous raw axis values
     float deadZoneScales[6];                   // dead-zone scale per axis
-    unsigned char bufferedInput : 1;           // bit 0
-    unsigned char axisRepeatEnabled : 1;       // bit 1
-    unsigned char joystickFilter;              // the "JoystickFilter" registry flag (SetJoystickFilter); FilterAxisSpike drops axis spikes when set. Tier 1
+    unsigned char bufferedInput : 1;
+    unsigned char axisRepeatEnabled : 1;
+    unsigned char joystickFilter;              // the "JoystickFilter" registry flag (SetJoystickFilter); FilterAxisSpike drops axis spikes when set
     int povValues[4];                          // -1 initially
     int povCount;
 };
