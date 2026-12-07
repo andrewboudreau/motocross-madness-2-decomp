@@ -130,10 +130,16 @@ class LinkedAccuracyTest(unittest.TestCase):
         self.assertEqual(callee_mismatch([0x2010, 0x2000], [0x500000, 0x500200], to_retail), ([], []))
 
     def test_similarity_masks_frame_registers_and_ebp_frames(self):
-        esp_frame = disassemble(bytes.fromhex('8b442404' 'c3'), 0)          # mov eax,[esp+4]; ret
-        ebp_frame = disassemble(bytes.fromhex('8b4d08' 'c3'), 0)            # mov ecx,[ebp+8]; ret
+        # push esi; mov esi,esp; mov eax,[esp+8]; pop esi; ret
+        esp_frame = disassemble(bytes.fromhex('56' '8bf4' '8b442408' '5e' 'c3'), 0)
+        # push ebp; mov ebp,esp; mov ecx,[ebp+8]; pop ebp; ret
+        ebp_frame = disassemble(bytes.fromhex('55' '8bec' '8b4d08' '5d' 'c3'), 0)
         self.assertEqual(similarity(esp_frame, ebp_frame, strict=False), 1.0)
         self.assertLess(similarity(esp_frame, ebp_frame, strict=True), 1.0)
+        # without `mov ebp, esp` ebp is one more register: [ebp + 8] is a field, as [esi + 8] is
+        field = disassemble(bytes.fromhex('8b4d08' 'c3'), 0)                # mov ecx,[ebp+8]; ret
+        self.assertLess(similarity(disassemble(bytes.fromhex('8b442404' 'c3'), 0), field, strict=False), 1.0)
+        self.assertEqual(similarity(disassemble(bytes.fromhex('8b4608' 'c3'), 0), field, strict=False), 1.0)
 
     def test_first_divergence_is_the_first_unequal_run_of_the_alignment(self):
         # push esi; mov eax,[esp+8]; mov ecx,[esp+0xc]; pop esi; ret

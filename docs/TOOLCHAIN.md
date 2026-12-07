@@ -317,11 +317,16 @@ as is and with frame displacements, registers or both masked (`diffs`),
 whether the body calls retail's functions in retail's order (`calls`), and the
 operands that read other values than retail's (`misreads`, below).
 Trailing filler (`nop`, `int3`, the `lea ecx, [ecx]` before a cut jump table)
-is left out of both sides. The kind is `identical`, `frame-only`, `reg-only`
-or `frame+reg` when that mask leaves no difference; `scheduling` when each
-basic block holds retail's masked instructions in another order, its x87
-instructions in retail's order (the stack makes their order the data flow:
-`fld a; fld b; fsubp` is not `fld b; fld a; fsubp`); `structural` otherwise.
+is left out of both sides. A frame displacement is one off esp, and one off
+ebp only in a body that sets up an ebp frame (`mov ebp, esp` in its first
+eight instructions): elsewhere VC6 /O2 allocates ebp as one more register, and
+`[ebp + 4]` is a field of what it points at, masked as a register. The kind
+is `identical`, `frame-only`, `reg-only` or `frame+reg` when that mask leaves
+no difference; `scheduling` when each basic block holds retail's masked
+instructions in another order, its x87 instructions in retail's order (the
+stack makes their order the data flow: `fld a; fld b; fsubp` is not
+`fld b; fld a; fsubp`); `spill` when the body differs from retail only by the
+spills of another register allocation (below); `structural` otherwise.
 Blocks split at every jump target, the case labels of a switch included (the
 census reads them from the jump tables), and every kind but `structural`
 needs the same calls and each jump entering the same block, which the masks
@@ -336,12 +341,28 @@ registers and frame slots, `push`, `pop`, `xchg`, and `rep movsd` or
 `rep stosd` of a known count into the frame), pairs each instruction with its
 retail counterpart and counts the operands that read other values than the
 counterpart's. Any count above zero makes the body `structural`; `misreads` is
-null where the blocks already differ. An argument's slot is the caller's, so
-reading another argument counts too. Where it cannot follow a value it lets
-the operands match: a call ends what is known of the frame, and a
-callee-saved register's entry value is unknown.
+null where the blocks differ, spills aside. An argument's slot is the
+caller's, so reading another argument counts too. A constant is one value
+whichever instruction wrote it (`xor eax, eax` and `mov ecx, 0` both hold 0),
+but not an address, which the two images place apart. Where it cannot follow
+a value it lets the operands match: a call ends what is known of the frame,
+and a callee-saved register's entry value is unknown.
 
-Those five kinds are the R diagnosis, so no one types an R reason. `--fill-r`
+A spill is a dword move between a register and a frame slot or between two
+registers, a push or pop of a callee-saved register, or a reload jump: an
+unconditional `jmp L` whose only effect is to skip moves into registers up to
+L (a loop entered past the reload at its top). A body is `spill` when, with
+its and retail's reload jumps left out, it has retail's blocks (each entered
+alike, its x87 instructions in retail's order, ending in the same jump to the
+same block), every instruction of either side that pairs with none of the
+other's in its block is a spill, and the paired instructions read retail's
+values (`misreads` 0, counted over them). Other code that another register
+allocation brings is no spill: a constant kept in a register (`cmp eax, edi`
+where edi holds 0), an operand read from its frame slot rather than a register
+(`imul edx, [esp + 0x34]`), `lea` where retail moves and adds, or another frame
+size; such a body stays structural.
+
+Those six kinds are the R diagnosis, so no one types an R reason. `--fill-r`
 gives each row of an R shape whose diagnosis and reason are null the diagnosis
 `R` and the shape's clause as its reason, such as `registers only: 6 of 121
 instructions differ, none once registers are masked`, printing each row; it is

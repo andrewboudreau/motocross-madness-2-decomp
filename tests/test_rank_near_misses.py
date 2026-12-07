@@ -7,8 +7,8 @@ from pathlib import Path
 
 from tools.frame_layout import Insn
 from mcm2tool.coff import CoffRelocation, CoffSymbol
-from tools.rank_near_misses import (add_registry_option, blocks, compare, diff_counts, frame_size, lane_for, norm,
-                                    registry_rows, retail_extent, shape, symbol_insns)
+from tools.rank_near_misses import (add_registry_option, blocks, compare, diff_counts, frame_size, is_spill, lane_for,
+                                    norm, registry_rows, reload_skips, retail_extent, shape, symbol_insns)
 
 
 def insns(*lines):
@@ -95,6 +95,14 @@ class RankNearMissesTests(unittest.TestCase):
         self.assertEqual(norm(code, mask_reg=True)[2], 'mov dword ptr [esp + 0x10], R')
         self.assertEqual(norm(code, mnemonic_only=True), ['call', 'mov', 'mov', 'call'])
 
+    def test_ebp_is_a_frame_pointer_only_in_an_ebp_frame(self):
+        framed = insns('push ebp', 'mov ebp, esp', 'mov eax, dword ptr [ebp - 8]', 'mov ecx, dword ptr [esp]')
+        self.assertEqual(norm(framed, mask_frame=True)[2:],
+                         ['mov eax, dword ptr [ebp + S]', 'mov ecx, dword ptr [esp + S]'])
+        # VC6 /O2 allocates ebp as a register: [ebp + 4] is a field, not a frame slot
+        plain = insns('mov eax, dword ptr [ebp + 4]', 'mov ecx, dword ptr [esp + 8]')
+        self.assertEqual(norm(plain, mask_frame=True), ['mov eax, dword ptr [ebp + 4]', 'mov ecx, dword ptr [esp + S]'])
+
     def test_compare_kinds(self):
         retail = insns('push esi', 'mov esi, ecx', 'mov eax, dword ptr [esp + 8]', 'ret 4')
         self.assertEqual(compare(retail, retail)['kind'], 'identical')
@@ -148,6 +156,9 @@ class ShapeTests(unittest.TestCase):
         other = insns('push esi', 'mov esi, dword ptr [esp + 0xc]', 'mov eax, dword ptr [esi + 4]', 'pop esi', 'ret')
         self.assertEqual(shape(other, retail),
                          {'kind': 'structural', 'insns': [5, 5], 'diffs': [1, 0, 1, 0], 'calls': True, 'misreads': 1})
+        # `this` in ebp: its fields are not frame slots, so another register holding it is a renaming
+        held = insns('push ebp', 'mov ebp, dword ptr [esp + 8]', 'mov eax, dword ptr [ebp + 4]', 'pop ebp', 'ret')
+        self.assertEqual(shape(held, renamed)['kind'], 'reg-only')
 
     def test_trailing_filler_is_left_out(self):
         retail = insns('mov eax, ecx', 'ret')
@@ -257,6 +268,17 @@ class MisreadsTests(unittest.TestCase):
         crossed = insns(*fill, 'fld dword ptr [esp + 0xc]', 'fmul dword ptr [esp + 4]', *tail)
         self.assertEqual(shape(crossed, retail)['misreads'], 2)
 
+    def test_constants_are_values(self):
+        # two zeros made in another order are no exchange: either register holds 0
+        retail = insns('xor eax, eax', 'xor ecx, ecx', 'inc eax', 'push eax', 'push ecx', 'call 0x402000', 'ret')
+        built = insns('xor ecx, ecx', 'xor eax, eax', 'inc eax', 'push eax', 'push ecx', 'call 0x402000', 'ret')
+        self.assertEqual(shape(built, retail),
+                         {'kind': 'reg-only', 'insns': [7, 7], 'diffs': [2, 2, 0, 0], 'calls': True, 'misreads': 0})
+        # but another constant is another value
+        other = insns('xor ecx, ecx', 'mov eax, 1', 'inc eax', 'push eax', 'push ecx', 'call 0x402000', 'ret')
+        self.assertEqual(shape(other, insns('xor ecx, ecx', 'mov eax, 2', 'inc eax', 'push eax', 'push ecx',
+                                            'call 0x402000', 'ret'))['kind'], 'structural')
+
     def test_registers_compared_equal_hold_one_value(self):
         # past `cmp eax, ecx; jne`, pushing ecx is pushing eax; past `je` it is not
         for jump, kind in (('jne', 'reg-only'), ('je', 'structural')):
@@ -265,6 +287,57 @@ class MisreadsTests(unittest.TestCase):
             built = insns('mov eax, dword ptr [esp + 4]', 'mov ecx, dword ptr [esp + 8]', 'cmp eax, ecx',
                           f'{jump} 0x401018', 'push eax', 'pop edx', 'ret')
             self.assertEqual(shape(built, retail)['kind'], kind, jump)
+
+
+class SpillTests(unittest.TestCase):
+    """The spill kind: retail's blocks but for the moves, saves and reload jumps another register
+    allocation adds or leaves out, the values read as retail reads them."""
+
+    def test_a_value_kept_in_a_register_or_spilled_around_a_call(self):
+        kept = insns('push esi', 'mov esi, dword ptr [esp + 8]', 'call 0x402000', 'mov eax, dword ptr [esi + 4]',
+                     'pop esi', 'ret')
+        spilled = insns('push ecx', 'mov eax, dword ptr [esp + 8]', 'mov dword ptr [esp], eax', 'call 0x402000',
+                        'mov ecx, dword ptr [esp]', 'mov eax, dword ptr [ecx + 4]', 'pop ecx', 'ret')
+        got = shape(kept, spilled)
+        self.assertEqual((got['kind'], got['insns'], got['misreads']), ('spill', [6, 8], 0))
+        self.assertEqual(shape(kept, spilled, same_calls=False)['kind'], 'structural')
+
+    def test_a_loop_entered_past_the_reload_at_its_top(self):
+        kept = insns('mov eax, dword ptr [esp + 4]', 'dec eax', 'jne 0x401004', 'ret')
+        # 1 jmp past the reload at 2, the loop's top; 4 spills what 2 reloads
+        reloaded = insns('mov eax, dword ptr [esp + 4]', 'jmp 0x40100c', 'mov eax, dword ptr [esp + 4]', 'dec eax',
+                         'mov dword ptr [esp + 4], eax', 'jne 0x401008', 'ret')
+        self.assertEqual(reload_skips(reloaded, False), {1})
+        got = shape(kept, reloaded)
+        self.assertEqual((got['kind'], got['insns'], got['misreads']), ('spill', [4, 7], 0))
+        # a jump over anything but reloads is a block of its own
+        skipped = insns('mov eax, dword ptr [esp + 4]', 'jmp 0x40100c', 'inc eax', 'dec eax',
+                        'mov dword ptr [esp + 4], eax', 'jne 0x401008', 'ret')
+        self.assertEqual(reload_skips(skipped, False), set())
+        self.assertEqual(shape(kept, skipped)['kind'], 'structural')
+
+    def test_what_is_not_a_spill(self):
+        compared = insns('mov eax, dword ptr [esp + 4]', 'cmp eax, 0x1e0', 'ret')
+        # a constant held in a register: `mov ebp, 0x1e0` and `cmp eax, ebp` are no moves of values
+        held = insns('push ebp', 'mov ebp, 0x1e0', 'mov eax, dword ptr [esp + 8]', 'cmp eax, ebp', 'pop ebp', 'ret')
+        self.assertEqual(shape(compared, held), {'kind': 'structural', 'insns': [3, 6], 'diffs': [5, 4, 5, 4],
+                                                 'calls': True, 'misreads': None})
+        # another frame size
+        small = insns('sub esp, 4', 'mov eax, dword ptr [esp + 8]', 'add esp, 4', 'ret')
+        large = insns('sub esp, 8', 'mov eax, dword ptr [esp + 0xc]', 'mov dword ptr [esp], eax', 'add esp, 8', 'ret')
+        self.assertEqual(shape(small, large)['kind'], 'structural')
+        self.assertFalse(is_spill(insns('mov eax, dword ptr [ebp - 8]')[0], False))
+        self.assertTrue(is_spill(insns('mov eax, dword ptr [ebp - 8]')[0], True))
+        self.assertFalse(is_spill(insns('push eax')[0], False))
+        self.assertTrue(is_spill(insns('pop edi')[0], False))
+
+    def test_an_exchange_through_a_spill_is_still_an_exchange(self):
+        subtracted = insns('mov eax, dword ptr [esp + 4]', 'mov ecx, dword ptr [esp + 8]', 'sub eax, ecx', 'ret')
+        # b - a through a copy: the subtraction reads its operands the other way round
+        reversed_ = insns('mov eax, dword ptr [esp + 4]', 'mov ecx, dword ptr [esp + 8]', 'mov edx, ecx',
+                          'sub edx, eax', 'mov eax, edx', 'ret')
+        got = shape(subtracted, reversed_)
+        self.assertEqual((got['kind'], got['misreads']), ('structural', 2))
 
 
 if __name__ == '__main__':

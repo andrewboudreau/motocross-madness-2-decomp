@@ -18,8 +18,9 @@ that --update never writes a hand field, --import-legacy never a measured one, a
 an R diagnosis and reason that are null:
 
   hand      unit        the source unit that links the body, a repository path (src/krusty2/X.cpp)
-            diagnosis   "R" (registers, frame slots or scheduling only), "S" (a named structural
-                        reason) or null, not yet diagnosed (docs/ROADMAP.md, "Accepted near miss")
+            diagnosis   "R" (registers, frame slots, scheduling or spills only), "S" (a named
+                        structural reason) or null, not yet diagnosed (docs/ROADMAP.md, "Accepted
+                        near miss")
             reason      one line saying why the row is R or S; null until it is. An R reason quotes
                         the measured shape's clause (R_CLAUSES), such as "registers only: 6 of 121
                         instructions differ, none once registers are masked"
@@ -36,11 +37,12 @@ an R diagnosis and reason that are null:
                         "retail", "built"}: the retail byte offset and the two instructions,
                         normalised), and the shape of the difference ({"kind", "insns", "diffs",
                         "calls", "misreads"}, tools/rank_near_misses.py's shape: identical,
-                        frame-only, reg-only, frame+reg or scheduling, the R shapes, or structural;
-                        the built and retail instruction counts; the differing instructions as is,
-                        with frame offsets, registers or both masked; whether the calls are retail's
-                        in retail's order; for a body whose blocks are retail's once masked, the
-                        operands that read other values than retail's, null otherwise)
+                        frame-only, reg-only, frame+reg, scheduling or spill, the R shapes, or
+                        structural; the built and retail instruction counts; the differing
+                        instructions as is, with frame offsets, registers or both masked; whether
+                        the calls are retail's in retail's order; for a body whose blocks are
+                        retail's once masked, spills aside, the operands that read other values
+                        than retail's, null otherwise)
 
 A row with "measured" is a nonexact linked body, and every hand field but extent belongs to such
 a row. A row without it records a quoted extent only, and may start at a VA no binding names (a
@@ -121,7 +123,7 @@ DIVERGENCE_FIELDS = ('offset', 'retail', 'built')
 SHAPE_FIELDS = ('kind', 'insns', 'diffs', 'calls', 'misreads')
 DIAGNOSES = ('R', 'S')
 # The measured clause an R reason quotes, per shape kind: {n} differing instructions (as is, or with
-# registers and frame offsets masked for scheduling) of the {m} retail instructions.
+# registers and frame offsets masked for scheduling and spills) of the {m} retail instructions.
 R_CLAUSES = {
     'identical': 'alignment filler only: the {m} instructions are retail\'s once trailing filler is left out',
     'frame-only': 'frame slots only: {n} of {m} instructions differ, none once frame offsets are masked',
@@ -129,7 +131,11 @@ R_CLAUSES = {
     'frame+reg': 'registers and frame slots only: {n} of {m} instructions differ, none once both are masked',
     'scheduling': ('scheduling only: {n} of {m} instructions differ with registers and frame offsets masked, '
                    'each basic block holding the same instructions in another order'),
+    'spill': ('spills only: {n} of {m} instructions differ with registers and frame offsets masked, each basic '
+              'block holding retail\'s instructions, in its order or another, but for the moves, saves and '
+              'reload jumps of another register allocation'),
 }
+MASKED_COUNT = ('scheduling', 'spill')      # kinds whose clause counts with both masks
 LANES = ('render', 'shell', 'rider', 'body')
 TOP_FIELDS = ('about', 'census', 'lanes', 'functions')
 UNIT_SUFFIXES = ('.cpp', '.c')
@@ -350,7 +356,7 @@ def r_clause(shape: dict | None) -> str | None:
     """The measured clause an R reason quotes for `shape`; None when the shape is not R."""
     if not shape or shape.get('kind') not in R_KINDS:
         return None
-    n = shape['diffs'][3] if shape['kind'] == 'scheduling' else shape['diffs'][0]
+    n = shape['diffs'][3] if shape['kind'] in MASKED_COUNT else shape['diffs'][0]
     return R_CLAUSES[shape['kind']].format(n=n, m=shape['insns'][1])
 
 
@@ -566,13 +572,14 @@ def diagnosis_problems(key: str, row: dict) -> list[str]:
         if not shape['calls']:
             why = 'the calls are not retail\'s in retail\'s order'
         elif shape['misreads']:
-            why = (f'each block holds retail\'s instructions once masked, but {shape["misreads"]} operands read other '
-                   'values than retail\'s: registers or frame slots exchanged, not renamed')
+            why = (f'each block holds retail\'s instructions once masked, spills aside, but {shape["misreads"]} '
+                   'operands read other values than retail\'s: registers or frame slots exchanged, not renamed')
         elif shape['diffs'][3] == 0 and shape['insns'][0] == shape['insns'][1]:
             why = 'the same instructions once masked, but jumps enter other blocks'
         else:
             why = (f'{shape["diffs"][3]} of {shape["insns"][1]} instructions differ with registers and frame '
-                   f'offsets masked, {shape["insns"][0]} built, and not only in order inside each block')
+                   f'offsets masked, {shape["insns"][0]} built, and not only in order or by spills inside each '
+                   'block')
         return [f'{key}: diagnosis R, but the census measures the body {shape["kind"]} ({why}): diagnose it S '
                 'or set diagnosis and reason null']
     if clause not in reason:
@@ -777,8 +784,8 @@ def render_page(data: dict) -> str:
         '',
         'Generated by `tools/function_registry.py --page` from `config/functions.json`; edit the',
         'registry, not this page ([TOOLCHAIN.md](TOOLCHAIN.md#function-registry)). A body is',
-        'accepted when it has a diagnosis, R (registers, frame slots or scheduling only) or S (a',
-        'named structural reason), a search record and a behaviour proof',
+        'accepted when it has a diagnosis, R (registers, frame slots, scheduling or spills only) or',
+        'S (a named structural reason), a search record and a behaviour proof',
         '([ROADMAP.md](ROADMAP.md#accepted-near-miss)).',
         '',
         'Scores and sizes come from the strict linked census (`tools/linked_accuracy.py --strict`):',

@@ -36,14 +36,20 @@ kind: identical (equal once relocations are masked), frame-only, reg-only,
 frame+reg, or structural. "register only" means equal once general register
 names are masked; this is a proxy for a renaming, not a proof of one.
 
+Frame displacements are those off esp, and off ebp only in a body that sets up
+an ebp frame (`mov ebp, esp` in its prologue): elsewhere VC6 allocates ebp as
+one more register, and `[ebp + 4]` is a field of what it points at.
+
 `shape()` is the same comparison as the strict linked census measures it for
 every nonexact body (tools/linked_accuracy.py, the registry's measured
-`shape`): trailing filler left out, the call targets checked, and a further
-kind, scheduling, for a body whose basic blocks hold retail's instructions in
-another order, the x87 ones in retail's order. misreads() then follows the
-values through registers and frame slots, so that two operands exchanged, which
-the masks equate, are structural too. Its kinds but structural are the R
-diagnosis (tools/function_registry.py).
+`shape`): trailing filler left out, the call targets checked, and two further
+kinds: scheduling, for a body whose basic blocks hold retail's instructions in
+another order, the x87 ones in retail's order, and spill, for a body whose
+blocks hold retail's instructions but for the moves, saves and reload jumps of
+another register allocation. misreads() then follows the values through
+registers and frame slots, so that two operands exchanged, which the masks
+equate, are structural too. Its kinds but structural are the R diagnosis
+(tools/function_registry.py).
 
 A row's TU is its registry unit and its score the strict census score. Its
 lane is the registry's lane of that unit (`lanes`, render, shell, rider or
@@ -68,6 +74,8 @@ ROOT = Path(__file__).resolve().parents[1]
 REGISTRY = 'config/functions.json'
 REG = re.compile(r'\b(e?[abcd]x|[abcd][lh]|e?si|e?di|e?bp|sil|dil)\b')
 FRAME = re.compile(r'\b(esp|ebp) ([+-]) (0x[0-9a-f]+|\d+)')
+ESP_FRAME = re.compile(r'\b(esp) ([+-]) (0x[0-9a-f]+|\d+)')     # a body without an ebp frame
+BARE_ESP = re.compile(r'\[esp\]')                                # the slot at displacement 0
 ADDR = re.compile(r'\b0x[0-9a-f]{6,}\b')
 SENTINEL = 0x00600000
 ABSOLUTE_EXTERNALS = {'__except_list'}   # undefined in the object, linked as absolute 0
@@ -117,7 +125,18 @@ def lane_for(tu: str) -> str:
     return '?'
 
 
+def ebp_frame(insns) -> bool:
+    """Whether a body sets up an ebp frame (`mov ebp, esp` in its prologue): only there is
+    `[ebp - N]` a frame slot. Elsewhere VC6 /O2 allocates ebp as one more register, and
+    `[ebp + 4]` is a field of what it points at."""
+    return any(x.mnemonic == 'mov' and x.op_str == 'ebp, esp' for x in insns[:8])
+
+
 def norm(insns, mask_frame: bool = False, mask_reg: bool = False, mnemonic_only: bool = False) -> list[str]:
+    """Each instruction's text with direct call and jump targets and absolute addresses masked;
+    `mask_frame` also masks frame displacements (esp's, and ebp's in a body with an ebp frame, as
+    `S`), `mask_reg` general register names (as `R`)."""
+    frame = (FRAME if ebp_frame(insns) else ESP_FRAME) if mask_frame and not mnemonic_only else None
     out = []
     for x in insns:
         if mnemonic_only:
@@ -128,8 +147,8 @@ def norm(insns, mask_frame: bool = False, mask_reg: bool = False, mnemonic_only:
                 and re.match(r'^0x[0-9a-f]+$', op):
             op = 'X'
         op = ADDR.sub('G', op)
-        if mask_frame:
-            op = FRAME.sub(lambda m: m.group(1) + ' + S', op)
+        if frame is not None:
+            op = BARE_ESP.sub('[esp + S]', frame.sub(lambda m: m.group(1) + ' + S', op))
         if mask_reg:
             op = REG.sub('R', op)
         out.append(x.mnemonic + ' ' + op)
@@ -183,8 +202,8 @@ def compare(cand, retail) -> dict:
                 cand_frame=frame_size(cand), retail_frame=frame_size(retail))
 
 
-SHAPE_KINDS = ('identical', 'frame-only', 'reg-only', 'frame+reg', 'scheduling', 'structural')
-R_KINDS = SHAPE_KINDS[:-1]      # registers, frame slots or scheduling only (docs/ROADMAP.md, "Accepted near miss")
+SHAPE_KINDS = ('identical', 'frame-only', 'reg-only', 'frame+reg', 'scheduling', 'spill', 'structural')
+R_KINDS = SHAPE_KINDS[:-1]      # registers, frame slots, scheduling or spills only (docs/ROADMAP.md, "Accepted near miss")
 BLOCK_END = re.compile(r'^(?:j|loop|ret|iret)')
 JUMP = re.compile(r'^(?:j|loop)')
 HEX = re.compile(r'^0x[0-9a-f]+$')
@@ -344,10 +363,10 @@ def _depths(insns, tables: dict) -> list[int]:
 
 class _Flow:
     """What the registers and frame slots of a body hold at one point: a value set per location
-    (('i', k) what instruction k computed, ('e', register) a register's entry value, ('a', slot)
-    an argument slot's), None where it is not known, the frame slot whose address a register
-    holds, and the constant a register holds. Copies (mov, push, pop, xchg) move values; any other
-    write makes one."""
+    (('i', k) what instruction k computed, ('k', c) the constant c, ('e', register) a register's
+    entry value, ('a', slot) an argument slot's), None where it is not known, the frame slot whose
+    address a register holds, and the constant a register holds. Copies (mov, push, pop, xchg)
+    move values; any other write makes one."""
 
     def __init__(self, regs=None, slots=None, clobbered=False, held=None, consts=None):
         self.regs = dict(regs or {})
@@ -391,6 +410,15 @@ class _Flow:
 
 
 NEW = 'new'     # what read() returns for an operand a copy cannot move: an immediate, outside memory
+
+
+def _constant(value: int):
+    """The value set of a constant: the same whichever instruction wrote it (`xor eax, eax` and
+    `mov ecx, 0` both hold ('k', 0)), so two zeroing instructions in another order are no exchange.
+    NEW for what norm() masks as an address (6 hex digits or more): the two images place their
+    globals apart, so such a value is the instruction's, matched through its counterpart."""
+    value &= 0xffffffff
+    return NEW if value >= 0x100000 else frozenset({('k', value)})
 
 
 def _step(flow: _Flow, m: str, ops: list, k: int, depth: int, frame: bool) -> list:
@@ -493,9 +521,13 @@ def _step(flow: _Flow, m: str, ops: list, k: int, depth: int, frame: bool) -> li
             flow.held[first[1]] = held
     elif m == 'mov' and len(ops) == 2 and first is not None and first[0] == 'reg' and ops[1] is not None \
             and ops[1][0] == 'imm':
-        put(first, NEW)
+        put(first, _constant(ops[1][1]) if _dword(first) else NEW)
         if _dword(first):
             flow.consts[first[1]] = ops[1][1]
+    elif m == 'mov' and len(ops) == 2 and _dword(first) and first[0] == 'mem' and ops[1] is not None \
+            and ops[1][0] == 'imm':
+        address(first)
+        put(first, _constant(ops[1][1]))
     elif m == 'mov' and len(ops) == 2 and _dword(first) and _dword(ops[1]):
         held = flow.held.get(ops[1][1]) if ops[1][0] == 'reg' else None
         const = flow.consts.get(ops[1][1]) if ops[1][0] == 'reg' else None
@@ -514,6 +546,8 @@ def _step(flow: _Flow, m: str, ops: list, k: int, depth: int, frame: bool) -> li
         value = read(first) if _dword(first) else NEW
         if first is not None and not _dword(first):
             read(first)
+        if first is not None and first[0] == 'imm':
+            value = _constant(first[1])
         flow.slots[('s', -depth - 4)] = made if value is NEW else value
     elif m == 'pop':
         value = flow.slot(('s', -depth))    # a copy, as a register-to-register mov
@@ -528,7 +562,8 @@ def _step(flow: _Flow, m: str, ops: list, k: int, depth: int, frame: bool) -> li
         put(first, NEW)
     elif m in UPDATES:
         if two_regs and first == ops[1] and m in ('xor', 'sub', 'sbb'):
-            put(first, NEW)                 # a zero (sbb: a flag) whatever it held
+            # a zero (sbb: a flag) whatever it held
+            put(first, _constant(0) if m != 'sbb' and _dword(first) else NEW)
             if m != 'sbb':
                 flow.consts[first[1]] = 0
         else:
@@ -649,7 +684,7 @@ def _reads(insns, tables: dict) -> list[list[tuple]]:
     """Per instruction, what its operands read (_step()'s groups), the values flowing to it along
     the body's jumps from every instruction that may reach it."""
     depth = _depths(insns, tables)
-    frame = any(x.mnemonic == 'mov' and x.op_str == 'ebp, esp' for x in insns[:8])
+    frame = ebp_frame(insns)
     parsed = [(x.mnemonic, [_operand(t) for t in x.op_str.split(', ')] if x.op_str else []) for x in insns]
     starts = block_starts(insns, tables)
     spans = list(zip(starts, starts[1:] + [len(insns)]))
@@ -752,11 +787,14 @@ def _located(insns, tables: dict) -> list[str]:
     return out
 
 
-def _pairing(built, retail, tables: tuple[dict, dict], reads: tuple[list, list]) -> list:
+def _pairing(built, retail, tables: tuple[dict, dict], reads: tuple[list, list],
+             spills: tuple[list, list] | None = None) -> list:
     """Built instruction -> its retail counterpart, block by block: the x87 instructions in order,
     any other one of retail's same masked instructions in the block, the first whose operands read
     the values the built one reads, among those the first with its frame slots too, else
-    the first of them."""
+    the first of them. With `spills` (per instruction, whether is_spill() takes it) the other
+    instructions are paired first, each with another if one is left, so that what stays unpaired
+    is a spill where it can be."""
     btext, rtext = norm(built, mask_frame=True, mask_reg=True), norm(retail, mask_frame=True, mask_reg=True)
     bslot, rslot = _located(built, tables[0]), _located(retail, tables[1])
     bstarts, rstarts = block_starts(built, tables[0]), block_starts(retail, tables[1])
@@ -767,10 +805,13 @@ def _pairing(built, retail, tables: tuple[dict, dict], reads: tuple[list, list])
         for i, j in zip(x87, [j for j in range(rk, rend) if retail[j].mnemonic.startswith('f')]):
             pair[i] = j
         free = [j for j in range(rk, rend) if not retail[j].mnemonic.startswith('f')]
-        for i in range(bk, bend):
+        order = range(bk, bend) if spills is None else sorted(range(bk, bend), key=lambda i: spills[0][i])
+        for i in order:
             if built[i].mnemonic.startswith('f'):
                 continue
             same = [j for j in free if rtext[j] == btext[i]]
+            if spills is not None:
+                same.sort(key=lambda j: spills[1][j] != spills[0][i])
             if same:
                 agree = [j for j in same if not _differing(reads[0][i], reads[1][j], pair)] or same
                 j = next((j for j in agree if rslot[j] == bslot[i]), agree[0])
@@ -792,19 +833,88 @@ def misreads(built, retail, tables: tuple[dict, dict] | None = None) -> int:
     return sum(_differing(reads[0][i], reads[1][j], pair) for i, j in enumerate(pair) if j is not None)
 
 
+# What another register allocation adds or leaves out (the spill kind): a move of a dword between a
+# register and a frame slot or between two registers, a push or pop of a callee-saved register, and
+# a jump whose only effect is to skip a reload.
+MOVED = frozenset(('eax', 'ecx', 'edx', 'ebx', 'esi', 'edi', 'ebp'))
+SLOT = re.compile(r'^dword ptr \[(esp|ebp)(?: [+-] (?:0x[0-9a-f]+|\d+))?\]$')
+
+
+def is_spill(x, frame: bool) -> bool:
+    """A save, restore, spill, reload or register copy: `mov` of a dword between a register and a
+    frame slot (ebp's only in a body with an ebp frame, where ebp itself is no register to move)
+    or between two registers, or `push`/`pop` of a callee-saved register."""
+    def reg(o):
+        return o in MOVED and not (frame and o == 'ebp')
+
+    def slot(o):
+        m = SLOT.match(o)
+        return m is not None and (m.group(1) == 'esp' or frame)
+    if x.mnemonic in ('push', 'pop'):
+        return x.op_str in SAVED and reg(x.op_str)
+    ops = x.op_str.split(', ')
+    if x.mnemonic != 'mov' or len(ops) != 2:
+        return False
+    return reg(ops[0]) and (reg(ops[1]) or slot(ops[1])) or slot(ops[0]) and reg(ops[1])
+
+
+def reload_skips(insns, frame: bool) -> set[int]:
+    """The indices of the unconditional jumps whose only effect is to skip a reload: `jmp L` over
+    moves into registers (is_spill()) up to L, as VC6 enters a loop past the reload at its top."""
+    at = {x.address: k for k, x in enumerate(insns)}
+    out = set()
+    for k, x in enumerate(insns):
+        j = at.get(jump_target(x)) if x.mnemonic == 'jmp' else None
+        if j is not None and j > k + 1 and all(
+                is_spill(y, frame) and y.mnemonic == 'mov' and y.op_str.split(', ')[0] in MOVED
+                for y in insns[k + 1:j]):
+            out.add(k)
+    return out
+
+
+def spill_misreads(built, retail, tables: tuple[dict, dict] | None = None) -> int | None:
+    """misreads() of a body whose blocks are retail's but for another register allocation's
+    spills: with the jumps that skip a reload left out of both (reload_skips()), the same blocks,
+    entered alike and ending in the same jumps, the same x87 instructions in order, and in each
+    block retail's other instructions once masked, in retail's order or another, but for moves,
+    saves and restores (is_spill()) on either side. None for any other body. The values are
+    followed through the spills as through any copy, so an operand that reads another value than
+    retail's counterpart still counts."""
+    tables = tables or ({}, {})
+    frames = ebp_frame(built), ebp_frame(retail)
+    skips = reload_skips(built, frames[0]), reload_skips(retail, frames[1])
+    built = [x for k, x in enumerate(built) if k not in skips[0]]
+    retail = [x for k, x in enumerate(retail) if k not in skips[1]]
+    layout = blocks(built, tables[0]), blocks(retail, tables[1])
+    if None in layout or len(layout[0]) != len(layout[1]) or any(
+            (b[0], b[2], b[3]) != (r[0], r[2], r[3]) for b, r in zip(*layout)):
+        return None
+    reads = (_reads(built, tables[0]), _reads(retail, tables[1]))
+    spills = [is_spill(x, frames[0]) for x in built], [is_spill(x, frames[1]) for x in retail]
+    pair = _pairing(built, retail, tables, reads, spills)
+    paired = set(pair) - {None}
+    if not all(spills[0][i] for i, j in enumerate(pair) if j is None) or \
+            not all(spills[1][j] for j in range(len(retail)) if j not in paired):
+        return None
+    return sum(_differing(reads[0][i], reads[1][j], pair) for i, j in enumerate(pair) if j is not None)
+
+
 def shape(built, retail, same_calls: bool = True, tables: tuple[dict, dict] | None = None) -> dict:
     """The measurement behind an R diagnosis: compare()'s kind of a body against retail's, with
     trailing filler left out of both, `scheduling` for a body whose basic blocks (blocks(), with
     `tables`, the built and the retail case labels) hold the same instructions as retail's in
     another order, the x87 ones in retail's order, and end in the same jumps to the same blocks,
-    and `structural` for every other difference. A body whose blocks are retail's is still
-    structural when misreads() finds operands reading other values than retail's: the masks equate
-    any two registers and any two frame slots, so they do not tell a renaming from an exchange.
-    `same_calls` says whether the body calls the same functions in the same order
-    (tools/linked_accuracy.py maps the targets); without it no body is R-shaped.
+    `spill` for a body whose blocks are retail's but for the moves, saves and reload jumps of
+    another register allocation (spill_misreads()), and `structural` for every other difference. A
+    body whose blocks are retail's, spills aside, is still structural when misreads() finds
+    operands reading other values than retail's: the masks equate any two registers and any two
+    frame slots, so they do not tell a renaming from an exchange. `same_calls` says whether the
+    body calls the same functions in the same order (tools/linked_accuracy.py maps the targets);
+    without it no body is R-shaped.
 
     {'kind', 'insns': [built, retail], 'diffs': [as is, frame masked, registers masked, both],
-     'calls': same_calls, 'misreads': misreads() for a body whose blocks are retail's, else None}"""
+     'calls': same_calls, 'misreads': misreads() for a body whose blocks are retail's, spills
+     aside, else None}"""
     built_tables, retail_tables = tables or ({}, {})
     b, r = trim_filler(built), trim_filler(retail)
     diffs = [diff_counts(norm(b, frame, reg), norm(r, frame, reg))[0]
@@ -817,6 +927,10 @@ def shape(built, retail, same_calls: bool = True, tables: tuple[dict, dict] | No
         if not misread:
             # compare()'s order, identical first; unequal under every mask: the same blocks reordered
             kind = next((name for name, count in zip(R_KINDS, diffs) if count == 0), 'scheduling')
+    elif same_calls:
+        misread = spill_misreads(b, r, (built_tables, retail_tables))
+        if misread == 0:
+            kind = 'spill'
     return {'kind': kind, 'insns': [len(b), len(r)], 'diffs': diffs, 'calls': bool(same_calls),
             'misreads': misread}
 

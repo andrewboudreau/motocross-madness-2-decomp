@@ -393,6 +393,14 @@ class DiagnosisTests(RegistryTestCase):
         self.assertIn('0 row(s) diagnosed R', run(self.root, '--fill-r')[1])
         self.assertEqual(self.checkout.registry()['functions']['0x00401000']['reason'], 'an inline boundary')
 
+    def test_a_spill_shape_quotes_the_count_with_both_masks(self):
+        spill = {'kind': 'spill', 'insns': [10, 12], 'diffs': [6, 5, 4, 3], 'calls': True, 'misreads': 0}
+        self.assertEqual(FR.r_clause(spill),
+                         'spills only: 3 of 12 instructions differ with registers and frame offsets masked, each '
+                         'basic block holding retail\'s instructions, in its order or another, but for the moves, '
+                         'saves and reload jumps of another register allocation')
+        self.assertIsNone(FR.r_clause(dict(spill, kind='structural')))
+
     def test_check_holds_each_diagnosis_to_the_measured_shape(self):
         run(self.root, '--fill-r')
         cases = [
@@ -427,8 +435,9 @@ class DiagnosisTests(RegistryTestCase):
         code, out = run(self.root, '--update', report)
         self.assertEqual(code, 0, out)
         self.assertIn('0x00401000: diagnosis R, but the census measures the body structural (2 of 11 instructions '
-                      'differ with registers and frame offsets masked, 10 built, and not only in order inside each '
-                      'block): diagnose it S or set diagnosis and reason null (--check fails until it is fixed)', out)
+                      'differ with registers and frame offsets masked, 10 built, and not only in order or by spills '
+                      'inside each block): diagnose it S or set diagnosis and reason null (--check fails until it is '
+                      'fixed)', out)
         self.assertFalse(FR.check(self.root).ok)
         self.assertEqual(run(self.root, '--check-census', report)[0], 0)      # measured fields are current
         self.assertEqual(self.errors(lambda f: f['0x00401000'].update(diagnosis=None, reason=None)), [])
@@ -440,7 +449,8 @@ class DiagnosisTests(RegistryTestCase):
         code, out = run(self.root, '--update', self.checkout.census(exchanged, 'la2'))
         self.assertEqual(code, 0, out)
         self.assertIn('0x00401000: diagnosis R, but the census measures the body structural (each block holds '
-                      "retail's instructions once masked, but 2 operands read other values than retail's: "
+                      "retail's instructions once masked, spills aside, but 2 operands read other values than "
+                      "retail's: "
                       'registers or frame slots exchanged, not renamed)', out)
         self.assertFalse(FR.check(self.root).ok)
 
