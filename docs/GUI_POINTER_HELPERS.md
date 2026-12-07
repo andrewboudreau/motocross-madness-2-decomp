@@ -112,6 +112,16 @@ behavioral evidence, not arbitrary invalid-object guarantees or a running game.
   Claim helper holding both blocks, a three-way State helper under a
   switch), a `volatile` owner local, plain nested if/else, a bool result,
   the zero test written twice and the owner slot through a reference.
+  Round 8 (2026-12-07), threaded or worse (6-19/52), 46 unchanged: the
+  file's own AcceptDevice shape (`if (owner) { if (owner != this) return
+  0; } else { pointerDevice = device; ... } return 1;`), the same with
+  the two stores swapped, `if (owner) { if (owner == this) return 1;
+  return 0; }` before the store block, a `result` local over the nesting,
+  the ternary as the condition with `device->ownerUser` read again, and
+  an if/else whose arms both return. A scan of .text for the exact
+  `jmp +2 ; xor r, r ; test r, r` triple finds 23 sites: at the 22
+  others an EH-state or member store sits between the test and its
+  branch, so this function is the only unthreaded merge into a bare test.
 0x00488120 SetPointerDevice (46/52 bytes, 16 vs retail's 18 instructions): retail materialises
 the ternary (`xor edx, edx` arm, then `test edx, edx`); VC6 threads the null arm straight to the
 assign path in every spelling tried: owner-first and this-first nesting, `owner != this` early
