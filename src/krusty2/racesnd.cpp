@@ -1,3 +1,10 @@
+// racesnd.cpp
+//
+// The race's sound (RaceSound.h): it loads the engine samples and the
+// effects from Audio.res, gives the nearest racers the engine voices,
+// streams each engine's samples, keeps the listener at the race camera,
+// plays the crash, crowd, score and lap sounds, and takes the sound, music
+// and EAX keys.
 #include "BikeRaceCore.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -26,7 +33,7 @@
 
 #define SoundSystem() ((PCSoundInterface*)g_TrackGame->soundInterface)
 
-// 0x00499af0 (folded with KrustyUI::OnActivate)
+//! order: an identical-code fold, so its place is unknown -> ORIGINAL_UNITS.md#definition-order
 int RaceSound::OnActivate()
 {
     GameObject::OnActivate();
@@ -604,6 +611,7 @@ int RaceSound::Tick(float frameTime)
 // Sorts the channels by distance from the camera, gives the
 // nearest four racers the engine voices, steps each channel's engine sample
 // set from its throttle and speed, and plays the position and lap sounds.
+//! retail-quirk: both rev starts test the old kind against 6 and restart either way -> RACESOUND.md#updateracersounds
 int RaceSound::UpdateRacerSounds(float frameTime)
 {
     int i;
@@ -665,8 +673,7 @@ int RaceSound::UpdateRacerSounds(float frameTime)
                     j = rand() % revCount[streamChannel->engine];
                     streamChannel->streamSample = revSamples[streamChannel->engine][j];
                     streamChannel->sampleBytes = revSampleBytes[streamChannel->engine][j];
-                    // Retail compares the old state with 6 and then restarts
-                    // the sample either way.
+                    // The sample restarts either way.
                     if (streamChannel->sampleKind != 6)
                         streamChannel->sampleOffset = 0;
                     else
@@ -1027,16 +1034,10 @@ void RaceSound::StartStream()
     streamChannel->channelSound->UnlockBuffer(first, 22050 * bytesPerSample, second, 0);
 }
 
-// Not exact (806 of 2032 bytes in place, every block but two matches; see
-// docs/RACE_SOUND_REFILL.md). (1) First half, next-sample path: retail
-// reloads the remainder from its stack slot for the final `sampleOffset =
-// rest`, so that store is cross-jumped with the other two arms; VC6 here keeps
-// it in eax. (2) Second half, looping path: retail keeps half in ebp and the
-// remainder in edx; VC6 here spills a temporary and computes the remainder in
-// ebp. Behaviour agrees with retail in native and emulated differential tests.
 // Once the play cursor has crossed into the other half, refills
 // the half just played from the sample, looping it (nextSampleKind 0) or going
 // on to a random sample of the set nextSampleKind names.
+//! nonmatching -> RACESOUND.md#refillstream
 void RaceSound::RefillStream()
 {
     void* first;
@@ -1177,8 +1178,7 @@ void RaceSound::RefillStream()
     }
 }
 
-// The four per-TU vector constants (see src/krusty2/Math3D.h); their
-// dynamic initializers follow slot 23 in the code.
+// The zero vector and the three unit axes.
 static const Vector3 s_UnknownVector689bd0 = Vector3(0.0f, 0.0f, 0.0f);
 static const Vector3 s_UnknownVector689be0 = Vector3(1.0f, 0.0f, 0.0f);
 static const Vector3 s_UnknownVector689bf0 = Vector3(0.0f, 1.0f, 0.0f);

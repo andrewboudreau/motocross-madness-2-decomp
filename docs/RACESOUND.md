@@ -3,12 +3,16 @@
 `src/krusty2/racesnd.cpp` (class declaration in `RaceSound.h`). Evidence: the `__FILE__`
 literal `D:\aardvark\VC\krusty2\racesnd.cpp` (`0x005726b8`; DebugMalloc line
 77, deletes at lines 128–156 and 177, `new` at 1630/1678, DebugMalloc 1652)
-and RTTI `RaceSound : GameObject` (vtable `0x00557710`, 27 slots, overriding
-slots 0, 10 and 23). bikerace.cpp allocates 0x12b0 bytes for it
+and RTTI `RaceSound : GameObject` (vtable `0x00557710`, 27 slots, COL
+`0x0055eb78`, overriding slots 0, 10, 18 and 23). Slot 18, `OnActivate`, is
+one body with KrustyUI's and BaseQuarryEvent's (`0x00499af0`, an
+identical-code fold), so it has no place of its own in the file; racesnd.cpp
+defines it first and tags it `//! order`. bikerace.cpp allocates 0x12b0 bytes for it
 (`0x004195e4`) and passes 1 to the constructor. The file's code runs from
 `0x004e1fb0` (constructor) to the qsort callback `0x004e5880`; the code before
 it belongs to BaseQuarryEvent (vtable `0x0055766c`) and RaceStatus.cpp
-follows. Names are provisional.
+follows. Names are provisional. The source's `//!` tags link the entries
+under [Functions](#functions).
 
 The object plays the race audio. Eleven 0x54-byte channels (+0x98), one per
 racer, each own a 44100-byte buffer; every frame they are sorted by ground
@@ -29,7 +33,8 @@ wrapper, the loader `0x004e23f0`, the channel reset `0x004e3430`, slots
 `0x004e4460`, `0x004e4a30`, the Audio.res loaders `0x004e5500` and
 `0x004e5660`, the play helper `0x004e5780`, `0x004e57d0`, `0x004e5860`,
 the qsort callback `0x004e5880` and the eight vector initializers
-`0x004e48f0..0x004e4a2b`. Changing PCSoundInterface's listener setters
+`0x004e48f0..0x004e4a2b`, which follow slot 23 (`OnControlPress`) in the
+code, before `StartStream`. Changing PCSoundInterface's listener setters
 (`0x004bec00/50/90`) to take `Vector3` by value keeps PCAudio.cpp exact
 and matches these callers.
 
@@ -41,18 +46,6 @@ engine section `125`/`250`/`400`, the `Total*` counts, the `*_%d` sample
 names and the `*MaxSpeed` limits (20/55/100 by default). It loads the
 crowd sounds only in network games (+0x291c).
 
-`0x004e39b0` matches with two source forms worth knowing. Both "state 6"
-resets are written `if (sampleKind != 6) ... else ...` with identical
-arms, which reproduces retail's dead `cmp ecx, 6`; the source comments
-this. The wreck and fall cues use `if (!index) f(); else if (!playing) f();`.
-
-The complete half-buffer refill `0x004e4d10` is in the unit in retail order
-(after `StartStream`) with a status comment; it is not exact. Its unchanged 2,038-byte candidate is independently reviewed against the complete
-2,032-byte retail body using actual strict Sound helpers and 4,782 bounded native
-scenarios. See [the functional review](RACE_SOUND_REFILL.md#functional-build-review)
-for preservation evidence, independent buffer oracles, scripted COM/random
-boundaries and the excluded unwritten-cursor paths.
-
 Field names come from the loader's literals: the sample tables are named
 after their audio_*.ini keys (`idle_%d` .. `Rev_%d`, the `Total*` counts,
 the `*MaxSpeed` limits) and the Sound members after the file each one
@@ -60,7 +53,6 @@ loads (`+0x83c` is `LandHard01.wav`, played when a racer that was airborne
 last frame lands, so it is `landHardSound`, not an engine). Channel fields
 follow their use in `0x004e39b0`/`0x004e4d10` (voice index, engine, sample
 kind 1..6, byte count and offset, half being filled, next kind, distance).
-The header keeps each offset as a `// +0xNN` comment.
 `racerWreckSound`/`racerFallSound` (+0x1238/+0x1264, one per racer) hold
 the index `PlayWreckSound` `0x004e42e0` / `PlayFallSound` `0x004e43a0`
 returned (a random free sound of six, played at the racer); a new sound is
@@ -71,3 +63,37 @@ picked only when that one has stopped.
 seconds since `oh_01.wav`, applause01/02 and the applause `0x004e57d0` plays,
 each compared against 30 or 15 seconds. `PlayScoreSounds` `0x004e57d0` and `PlayItSound`
 `0x004e5860` are named after the sounds they play.
+
+## Functions
+
+In retail order.
+
+### UpdateRacerSounds
+
+`0x004e39b0`, exact, with two source forms worth knowing. Both "state 6"
+resets (the rev started in the air and on the ground) are written
+`if (sampleKind != 6) ... else ...` with identical arms, which reproduces
+retail's dead `cmp ecx, 6`: retail compares the old state with 6 and then
+restarts the sample either way. racesnd.cpp tags the function
+`//! retail-quirk`. The wreck and fall cues use
+`if (!index) f(); else if (!playing) f();`.
+
+### RefillStream
+
+`0x004e4d10`, the complete half-buffer refill, is in the unit in retail
+order (after `StartStream`), tagged `//! nonmatching`: 806 of 2032 bytes in
+place, every block but two matches. Its unchanged 2,038-byte candidate is
+independently reviewed against the complete 2,032-byte retail body using
+actual strict Sound helpers and 4,782 bounded native scenarios; behaviour
+agrees with retail in the native and the emulated differential tests
+(`race_sound_refill_stream`). The two blocks:
+1. First half, next-sample path: retail reloads the remainder from its
+   stack slot for the final `sampleOffset = rest`, so that store is
+   cross-jumped with the other two arms; VC6 here keeps it in eax.
+2. Second half, looping path: retail keeps half in ebp and the remainder in
+   edx; VC6 here spills a temporary and computes the remainder in ebp.
+
+[RACE_SOUND_REFILL.md](RACE_SOUND_REFILL.md) has the forms tried and
+[the functional review](RACE_SOUND_REFILL.md#functional-build-review): the
+preservation evidence, independent buffer oracles, scripted COM/random
+boundaries and the excluded unwritten-cursor paths.
