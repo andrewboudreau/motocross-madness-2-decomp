@@ -30,9 +30,6 @@ Exact: all 24 functions (9, 10 and 5). Two source forms were needed:
 - `0x004017a0` (StartSpin) writes the degrees-to-radians constant as
   `0.01745329f`.
 
-LightEmitter.h, MemTag.h and ObjectPicker.h gained the declarations these
-files call.
-
 ## Functions
 
 ### ArrowManager::SetRenderContext

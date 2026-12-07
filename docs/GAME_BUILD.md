@@ -419,25 +419,25 @@ clearly more faithful, the game now links the sample's text:
 Linked scores before and after, from the `linked_accuracy.py` masked score.
 The sample column is the standalone object's score.
 
-| VA | Function | Before | After | Sample | Now from |
+| VA | Function | Before | After | Sample | Unit today |
 |---|---|---|---|---|---|
 | 0x004ecd60 | `Scene::ReadStaticModels` | 0.940 | 1.000 | 1.000 | SceneManager.cpp |
 | 0x004edfe0 | `Scene::ReadAnimations` | 0.955 | 0.998 | 0.998 | SceneManager.cpp |
-| 0x00419970 | `BikeRace::CreateRacers` | 0.963 | 1.000 | 0.999 | bring-up copy |
-| 0x0042c260 | `GatherModelTriangles` | 0.985 | 1.000 | 1.000 | canonical src (near miss in BoundingBoxTreeBuild.cpp since) |
-| 0x0048ccc0 | `BonusObjectManager::Tick` | 0.952 | 1.000 | 1.000 | canonical src (exact since) |
-| 0x0048b100 | `VisualCue::Tick` | 0.932 | 0.932 | 0.932 | sample file |
-| 0x0047caa0 | `DrawableGridNodeSharedTextures::SelectTexture` | 0.967 | 0.981 | 0.981 | sample file |
-| 0x005329e0 | `Wrecker::PushProbesOutOfBox` | 0.922 | 1.000 | 1.000 | sample file (wrecker.cpp since) |
-| 0x00531740 | `Wrecker::SprayContactParticles` | 0.923 | 0.995 | 0.995 | sample file (wrecker.cpp since) |
-| 0x00457ed0 | `EcoSystem::BuildCollisionObjects` | 0.888 | 0.994 | 0.994 | bring-up copy (EcoSystem.cpp since) |
-| 0x00459ce0 | `EcoSystem::GenerateObjects` | 0.899 | 0.918 | 0.918 | bring-up copy (EcoSystem.cpp since) |
-| 0x00456890 | `Vegetation::TestDistance` | 0.953 | 0.991 | 0.991 | bring-up copy (EcoSystem.cpp since) |
-| 0x00497e20 | `KrustyBikeCamera::Tick` | 0.938 | 0.979 | 0.979 | bring-up copy (KrustyBikeCamera.cpp since) |
-| 0x0048eea0 | `KrustyBike::UpdateRiderPose` | 0.958 | 0.971 | 0.971 | bring-up copy (KrustyBike.cpp since) |
-| 0x00493660 | `KrustyBike::InterpolateNetworkState` | 0.987 | 0.989 | 0.989 | bring-up copy (KrustyBike.cpp since) |
-| 0x004da7b0 | `ProjectedShadow::Init` | 0.892 | 0.992 | 0.992 | bring-up copy (sample file since) |
-| 0x004db0d0 | `ProjectedShadow::ComputeBounds` | 0.924 | 0.985 | 0.985 | bring-up copy (sample file since) |
+| 0x00419970 | `BikeRace::CreateRacers` | 0.963 | 1.000 | 0.999 | bikerace.cpp |
+| 0x0042c260 | `GatherModelTriangles` | 0.985 | 1.000 | 1.000 | BoundingBoxTreeBuild.cpp |
+| 0x0048ccc0 | `BonusObjectManager::Tick` | 0.952 | 1.000 | 1.000 | Krusty3DObjects.cpp |
+| 0x0048b100 | `VisualCue::Tick` | 0.932 | 0.932 | 0.932 | Krusty3DObjects.cpp |
+| 0x0047caa0 | `DrawableGridNodeSharedTextures::SelectTexture` | 0.967 | 0.981 | 0.981 | Grid1.cpp |
+| 0x005329e0 | `Wrecker::PushProbesOutOfBox` | 0.922 | 1.000 | 1.000 | wrecker.cpp |
+| 0x00531740 | `Wrecker::SprayContactParticles` | 0.923 | 0.995 | 0.995 | wrecker.cpp |
+| 0x00457ed0 | `EcoSystem::BuildCollisionObjects` | 0.888 | 0.994 | 0.994 | EcoSystem.cpp |
+| 0x00459ce0 | `EcoSystem::GenerateObjects` | 0.899 | 0.918 | 0.918 | EcoSystem.cpp |
+| 0x00456890 | `Vegetation::TestDistance` | 0.953 | 0.991 | 0.991 | EcoSystem.cpp |
+| 0x00497e20 | `KrustyBikeCamera::Tick` | 0.938 | 0.979 | 0.979 | KrustyBikeCamera.cpp |
+| 0x0048eea0 | `KrustyBike::UpdateRiderPose` | 0.958 | 0.971 | 0.971 | KrustyBike.cpp |
+| 0x00493660 | `KrustyBike::InterpolateNetworkState` | 0.987 | 0.989 | 0.989 | KrustyBike.cpp |
+| 0x004da7b0 | `ProjectedShadow::Init` | 0.892 | 0.992 | 0.992 | ProjectedShadow.cpp |
+| 0x004db0d0 | `ProjectedShadow::ComputeBounds` | 0.924 | 0.985 | 0.985 | ProjectedShadow.cpp |
 
 Bytes at masked score 1.000 rose from 772244 to 795446. About 2300 of the
 increase is not from switched bodies:
