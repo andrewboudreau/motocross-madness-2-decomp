@@ -352,7 +352,7 @@ the `a7 != 0` exit). Writing that switch after the if/else under its own
 `if (visible)`, `if (visible && corners == 0) ... else if (visible)`, and
 the size branches swapped (`size <= 1` first) do not move the subdivision
 block ahead of the tests.
-Session 25 (masked linked-style 0.675 -> 0.711, strict 143 -> 81/1750):
+An earlier pass (masked linked-style 0.675 -> 0.711, strict 143 -> 81/1750):
 - logic fix: on the size == 16 path with data->b0 set retail loads ebx = 1
   (0x481e8a), stores it to count/childMask/changed and then pushes ebx as
   the `coarse` argument of every later UpdateLevelOfDetail and recursive
@@ -674,7 +674,7 @@ triangles (diagonal chosen by the parity of ix ^ iy) through
 `src/krusty2/Terrain.h`; the statistics counters (+0x90, +0x98,
 +0xa4, +0xb0), the child-table stream offset (+0xc38), the close-up state
 flag (+0xcb4) and `GridNode::childOffsets` (+0x30) are named from the code
-that writes them (tier 3). The renames changed no calibration bytes.
+that writes them (tier 3).
 
 ## Function names
 

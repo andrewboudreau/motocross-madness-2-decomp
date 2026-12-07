@@ -212,7 +212,7 @@ clamp forms, inline helpers, an element pointer local, declaration order,
 `i + 1`, a `follow` local for the sound emitter's model (worse), 0..63
 prepended typedefs, 0-33 dead locals and the /G3-/G6, /GB, /Gy, /Gf, /Zp,
 /Op, /Ox, /vm* flags.
-k-scan (s22): compiled behind 0..63 prepended typedefs, 0x004ecd60,
+k-scan: compiled behind 0..63 prepended typedefs, 0x004ecd60,
 0x004edfe0 have the same code at every count, so their differences are not
 a declaration-count effect (docs/VC6_OPERAND_ORDER.md section 2).
 
