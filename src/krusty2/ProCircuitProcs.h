@@ -1,3 +1,7 @@
+// ProCircuitProcs.h
+//
+// The pro circuit career's dialogs: starting or continuing a career, the
+// career's hub and its pages, the offers between races and the results.
 #ifndef PRO_CIRCUIT_PROCS_H
 #define PRO_CIRCUIT_PROCS_H
 
@@ -7,32 +11,25 @@
 
 class BackgroundImage;
 
-// ProCircuitProcs.cpp (D:\aardvark\VC\krusty2\ProCircuitProcs.cpp): the pro
-// circuit dialogs' message procedures (their vtable slot 29) and helpers.
-// The dialog classes are RTTI names (all : UIDialog); members, sizes and
-// method names are provisional. PCStartupDlg, PCCentralDlg and PCLastRaceDlg
-// have their type descriptors in other files' data; the others in this
-// file's.
-
-// cdecl 0x0047b570 (gameui.cpp): resizes a DebugMalloc'd block (also
-// declared by krustyui.cpp).
+// Resizes a DebugMalloc'd block (gameui.cpp's; krustyui.cpp declares it
+// too).
 void* ResizeDebugBlock(void* block, unsigned int size);
 
-// dlgprocs.cpp's 0x0044b0a0 / 0x0044b0e0 (declared in DlgProcs.h too):
-// qsort orders of list rows by their number, ascending / descending.
+// dlgprocs.cpp's qsort orders of list rows by their number, ascending and
+// descending (DlgProcs.h declares them too).
 int CompareRowNumbersAscending(const void* a, const void* b);
 int CompareRowNumbersDescending(const void* a, const void* b);
 
-// 0x004d4b20 / 0x004d4b60: qsort orders of list rows by the number after
-// their first character ("$%d" cash; ascending / descending).
+// qsort orders of list rows by the number after their first character (the
+// "$%d" cash), ascending and descending.
 int CompareCashAscending(const void* a, const void* b);
 int CompareCashDescending(const void* a, const void* b);
 
-// Opens the dialog the career's state calls for (KrustyUI
-// 0x0049a105 calls it too).
+// Opens the dialog the career's state calls for; KrustyUI::OpenMenu calls it
+// too.
 void OpenCareerDialog();
 
-// One row of the rankings 0x004d8c40 sorts (with 0x004d8c20).
+// One row of the rankings PayOutRace sorts.
 struct CircuitPointsRank {
     int points;                               // points
     int racer;                                // racer
@@ -42,15 +39,14 @@ struct CircuitPointsRank {
 int CompareRankPoints(const void* a, const void* b);
 
 
-// RTTI: PCBonusTrackDlg : UIDialog (vtable 0x00557434; 0x7f58 bytes).
+// The bonus-track offer.
 class PCBonusTrackDlg : public UIDialog {
 public:
     PCBonusTrackDlg() : UIDialog(1, "PCDeal.dtm") {}
     void HandleEvent(DialogEvent* event);
 };
 
-// RTTI: PCBailoutDlg : UIDialog (vtable 0x005573b0; 0x7f64 bytes): offers
-// to cover a missing entry fee.
+// Offers to cover a missing entry fee.
 class PCBailoutDlg : public UIDialog {
 public:
     PCBailoutDlg() : UIDialog(1, "PCDeal.dtm") {}
@@ -61,15 +57,14 @@ public:
     int cashShortfall;                        // the difference
 };
 
-// RTTI: PCFinishedDlg : UIDialog (vtable 0x005574bc; 0x7f58 bytes): the
-// final standings.
+// The final standings.
 class PCFinishedDlg : public UIDialog {
 public:
     PCFinishedDlg() : UIDialog(1, "PCFinish.dtm") {}
     void HandleEvent(DialogEvent* event);
 };
 
-// RTTI: PCBunnyDlg : UIDialog (vtable 0x0055732c; 0x7f64 bytes).
+// Offers a loan of the entry fee less the cash, plus the debts.
 class PCBunnyDlg : public UIDialog {
 public:
     PCBunnyDlg() : UIDialog(1, "PCDeal.dtm") {}
@@ -80,58 +75,50 @@ public:
     int loanAmount;                           // fee - cash + debt, the loan offered
 };
 
-// RTTI: PCFailedDlg : UIDialog (vtable 0x005572a8; 0x7f58 bytes).
+// The career's failure notice; it goes on to the final standings.
 class PCFailedDlg : public UIDialog {
 public:
     PCFailedDlg() : UIDialog(1, "PCTrans.dtm") {}
     void HandleEvent(DialogEvent* event);
 };
 
-// RTTI: PCLastRaceDlg : UIDialog (vtable 0x00554a90): the last race's
-// results.
+// The last race's results.
 class PCLastRaceDlg : public UIDialog {
 public:
-    PCLastRaceDlg() : UIDialog(1, "PCLRace.dtm") {} // inline (KrustyUI 0x00499b20)
+    PCLastRaceDlg() : UIDialog(1, "PCLRace.dtm") {}
     void HandleEvent(DialogEvent* event);
     void PayOutRace();             // pays out the race
 };
 
-// RTTI: PCCompleteDlg : UIDialog (vtable 0x00557014; 0x7f58 bytes).
+// The career's completion notice; it goes on to the final standings.
 class PCCompleteDlg : public UIDialog {
 public:
     PCCompleteDlg() : UIDialog(1, "PCTrans.dtm") {}
     void HandleEvent(DialogEvent* event);
 };
 
-// RTTI: PCNewEventDlg : UIDialog (vtable 0x00556f90; 0x7f58 bytes).
+// Introduces the series the career moves on to.
 class PCNewEventDlg : public UIDialog {
 public:
     PCNewEventDlg() : UIDialog(1, "PCTrans.dtm") {}
     void HandleEvent(DialogEvent* event);
 };
 
-// RTTI: PCCentralNextDlg : UIDialog (vtable 0x0055711c; 0x7f58 bytes): the
-// next race page of PCCentralDlg.
+// The next race page of PCCentralDlg.
 class PCCentralNextDlg : public UIDialog {
 public:
     PCCentralNextDlg() : UIDialog(1, "PCCNext.dtm") {}
     void HandleEvent(DialogEvent* event);
 };
 
-// RTTI: PCCentralBikeRiderDlg : UIDialog (vtable 0x005571a0; 0x7f9c bytes):
-// the bike and rider page of PCCentralDlg.
-// Its layout follows MPBikeRiderDlg's (SelectGamePicProcs.h). Slots 13 and 26
-// (0x004d77d0, 0x004d72a0) are shared with MPBikeRiderDlg (26 also with
-// SPBikeRiderDlg) by identical-code folding; the kept copies sit among this
-// file's code.
+// The bike and rider page of PCCentralDlg; its members are MPBikeRiderDlg's
+// (SelectGamePicProcs.h).
 class PCCentralBikeRiderDlg : public UIDialog {
 public:
     PCCentralBikeRiderDlg() : UIDialog(1, "PCCBikeR.dtm") {}
     virtual int Tick(float frameTime);                 // turns the bike view
     virtual int RenderPre3D();                // applies the chosen bike and rider skins
     virtual void MarkPendingRelease();        // hides the bike view
-    // Slots 22 and 23: 0x0044fab0 and 0x0044fa00, folded with
-    // SPBikeRiderDlg::OnControlRelease and OnControlPress.
     virtual int OnControlRelease(ControlEvent* event, InputButtonState* entry);
     virtual int OnControlPress(ControlEvent* event, InputButtonState* entry);
     void HandleEvent(DialogEvent* event);
@@ -153,16 +140,14 @@ public:
     RECT previewArea;                         // the bike view
 };
 
-// RTTI: PCCentralStandingsDlg : UIDialog (vtable 0x00557224; 0x7f58 bytes):
-// the standings page of PCCentralDlg.
+// The standings page of PCCentralDlg.
 class PCCentralStandingsDlg : public UIDialog {
 public:
     PCCentralStandingsDlg() : UIDialog(1, "PCCStand.dtm") {}
     void HandleEvent(DialogEvent* event);
 };
 
-// RTTI: PCCentralDlg : UIDialog (vtable 0x00554a0c; 0x7f64 bytes): the
-// career's hub with its three pages.
+// The career's hub with its three pages.
 class PCCentralDlg : public UIDialog {
 public:
     PCCentralDlg() : UIDialog(1, "PCC.dtm") {}
@@ -174,8 +159,7 @@ public:
     PCCentralStandingsDlg* standingsPage;
 };
 
-// RTTI: PCNewDlg : UIDialog (vtable 0x00557098; 0x7f68 bytes): asks for a
-// new career's name, class, difficulty and number of opponents.
+// Asks for a new career's name, class, difficulty and number of opponents.
 class PCNewDlg : public UIDialog {
 public:
     PCNewDlg() : UIDialog(1, "PCNew.dtm") {}
@@ -189,11 +173,11 @@ public:
     int* opponentsChoice;                     // "OpponentsListBox" row
 };
 
-// RTTI: PCStartupDlg : UIDialog (vtable 0x00551a10): lists the saved
-// careers (ui\profile\<player>\*.pc) and starts or continues one.
+// Lists the saved careers (ui\profile\<player>\*.pc) and starts or
+// continues one.
 class PCStartupDlg : public UIDialog {
 public:
-    PCStartupDlg() : UIDialog(1, "PCStart.dtm") {} // 0x8074 bytes (PCCentralDlg 0x004d6125)
+    PCStartupDlg() : UIDialog(1, "PCStart.dtm") {}
     void HandleEvent(DialogEvent* event);
     void EnableButtons();             // enables the buttons
     void FillLists();             // fills the lists

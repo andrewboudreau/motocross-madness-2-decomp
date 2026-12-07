@@ -1,3 +1,8 @@
+// ProCircuitProcs.cpp
+//
+// The pro circuit career's dialogs: starting or continuing a career, the
+// career's hub and its pages, the offers between races and the results.
+
 #include <windows.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -53,11 +58,7 @@ static inline Vector3& operator*=(Vector3& v, float scale)
     return v;
 }
 
-// The four vector constants of many retail files (see cube.cpp):
-// 0x00689b08, 0x00689b18, 0x00689b28 and 0x00689af8, initialised by
-// 0x004da3e0..0x004da51b, after this file's last function. 0x004d6abb reads
-// the first and 0x004d73df passes the third. The set before the first
-// function (0x004d49e0) closes ProCircuit.cpp.
+// The zero vector and the three unit axes.
 static const Vector3 kVec3Zero = Vector3(0.0f, 0.0f, 0.0f);
 static const Vector3 kVec3XAxis = Vector3(1.0f, 0.0f, 0.0f);
 static const Vector3 kVec3YAxis = Vector3(0.0f, 1.0f, 0.0f);
@@ -531,8 +532,8 @@ void PCCentralDlg::OpenPage(int page)
     }
 }
 
-// As SPBikeRiderDlg slot 29 (dlgprocs.cpp 0x0044ef70); the
-// engine sizes offered follow the circuit's bike class rule.
+// As SPBikeRiderDlg::HandleEvent; the engine sizes offered follow the
+// circuit's bike class rule.
 void PCCentralBikeRiderDlg::HandleEvent(DialogEvent* event)
 {
     char plate[12];
@@ -723,9 +724,9 @@ void PCCentralBikeRiderDlg::MarkPendingRelease()
     UIDialog::MarkPendingRelease();
 }
 
-// 0x0044fa00 (folded with SPBikeRiderDlg::OnControlPress): a click inside
-// the bike preview (inset by 50 and 30 pixels) starts dragging it and turns
-// automatic rotation off.
+// A click inside the bike preview (inset by 50 and 30 pixels) starts
+// dragging it and turns automatic rotation off.
+//! order: an identical-code fold with SPBikeRiderDlg's, so its place is unknown -> ORIGINAL_UNITS.md#definition-order
 int PCCentralBikeRiderDlg::OnControlPress(ControlEvent* event, InputButtonState* entry)
 {
     if (event->kind == 1 && event->control == 0) {
@@ -743,7 +744,8 @@ int PCCentralBikeRiderDlg::OnControlPress(ControlEvent* event, InputButtonState*
     return UIDialog::OnControlPress(event, entry);
 }
 
-// 0x0044fab0 (folded with SPBikeRiderDlg::OnControlRelease)
+// Releasing the pointer button ends the drag.
+//! order: an identical-code fold with SPBikeRiderDlg's, so its place is unknown -> ORIGINAL_UNITS.md#definition-order
 int PCCentralBikeRiderDlg::OnControlRelease(ControlEvent* event, InputButtonState* entry)
 {
     if (event->kind == 1 && event->control == 0)
@@ -751,9 +753,8 @@ int PCCentralBikeRiderDlg::OnControlRelease(ControlEvent* event, InputButtonStat
     return UIDialog::OnControlRelease(event, entry);
 }
 
-// As SPBikeRiderDlg slot 10 (dlgprocs.cpp 0x0044fae0). The (float) casts on
-// the rotation angles emit nothing; without them each LookAt copy's `mov edi, esp` is
-// scheduled early (1237/1291). Inferred from the bytes; docs/PROCIRCUIT.md.
+// Turns the bike view, as SPBikeRiderDlg::Tick does.
+//! codegen: the (float) casts on the rotation angles -> PROCIRCUIT.md#pccentralbikeriderdlgtick
 int PCCentralBikeRiderDlg::Tick(float frameTime)
 {
     if (dialogBackground)
@@ -814,7 +815,7 @@ int PCCentralBikeRiderDlg::Tick(float frameTime)
     return UIDialog::Tick(frameTime);
 }
 
-// The material replacement below consumes the canonical model declaration.
+// The model declarations the material replacement below needs.
 #include "D3DIMSoulTree.h"
 
 int PCCentralBikeRiderDlg::RenderPre3D()
@@ -855,7 +856,7 @@ void PCCentralBikeRiderDlg::ApplyChosenBike()
     KrustyUIBikeRecord* bike = &ui->bikes[bikes->GetRowData(-1)];
     KrustyUIModelRecord* model = &ui->manufacturers[bike->manufacturer];
     int i;
-    // Retail re-reads TrackGame's KrustyUI after each model is hidden.
+    // TrackGame's KrustyUI is read again after each model is hidden.
     for (i = 0; i < ui->manufacturerCount; i++) {
         ui->manufacturers[i].uiModel->Disable();
         ui = g_TrackGame->ui;
@@ -1187,8 +1188,9 @@ void PCLastRaceDlg::PayOutRace()
         circuit->racers[order[i].racer].totalStats.rank = i + 1;
 }
 
-// Not exact (836 of 882 bytes: retail loads the event kind into ecx before
-// the circuit and stores the fee member first; docs/PROCIRCUIT.md forms tried)
+// Offers to lend the shortfall when the cash does not cover the series'
+// entry fee; declining fails the career.
+//! nonmatching -> PROCIRCUIT.md#pcbailoutdlghandleevent
 void PCBailoutDlg::HandleEvent(DialogEvent* event)
 {
     ProCircuit* circuit = g_TrackGame->proCircuit;
@@ -1322,8 +1324,9 @@ void PCFinishedDlg::HandleEvent(DialogEvent* event)
     }
 }
 
-// Not exact (1068 of 1122 bytes: the prologue and init-store differences
-// of 0x004d8fc0; docs/PROCIRCUIT.md forms tried)
+// Offers a loan of the entry fee less the cash, plus the debts, which
+// clears the debts; declining fails the career.
+//! nonmatching -> PROCIRCUIT.md#pcbunnydlghandleevent
 void PCBunnyDlg::HandleEvent(DialogEvent* event)
 {
     ProCircuit* circuit = g_TrackGame->proCircuit;
@@ -1389,16 +1392,15 @@ void PCBunnyDlg::HandleEvent(DialogEvent* event)
 
 // The bonus-track offer. Init pays the $3000 bonus and marks the
 // series' bonus track offered; accepting sets up the race on the circuit's
-// next track. The text buffer is declared in each case where it is used;
-// declared at the top of the function VC6 gives it another slot and picks
-// other registers (48 of 755 bytes).
+// next track.
+//! codegen: the text buffer is declared in each case that uses it -> PROCIRCUIT.md#pcbonustrackdlghandleevent
 void PCBonusTrackDlg::HandleEvent(DialogEvent* event)
 {
     ProCircuit* circuit = g_TrackGame->proCircuit;
     switch (event->kind) {
     case kDialogInit: {
         ProCircuit* current = g_TrackGame->proCircuit;
-        // TrackGame+0x18fc: an int per series (the bonus track was offered).
+        // One flag per series: its bonus track was offered.
         g_TrackGame->mode.bonusTrackUnlocked[current->series] = 1;
         int title;
         int description;
