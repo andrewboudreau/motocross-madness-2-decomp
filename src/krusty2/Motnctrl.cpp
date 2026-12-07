@@ -611,7 +611,8 @@ void AxisAngleMatrix(Matrix4* m, float x, float y, float z, float angle);
 
 
 // AdvanceMotionInterpolated's pose blend in the playback loop, the steps of
-// InterpolatePose. The three poses and the weighted sums are never used.
+// InterpolatePose. The weighted sums go into 'linear', which nothing reads, and
+// the other poses are never used.
 //! retail-quirk: the unused poses and weighted sums -> MOTNCTRL.md#blendpose7
 inline void BlendPose7(CharacterPose* a, CharacterPose* b, CharacterPose* out, float t)
 {
@@ -619,19 +620,18 @@ inline void BlendPose7(CharacterPose* a, CharacterPose* b, CharacterPose* out, f
     float s = 1.0f - t;
     out->nodeIndex = a->nodeIndex;
     out->hasPose = a->hasPose;
-    CharacterPose unused1, unused2, unused3;
+    CharacterPose linear, unused1, unused2, unused3;
     out->axisZ = Vec3Normalize(a->axisZ + (b->axisZ - a->axisZ) * t);
     out->axisY = Vec3Normalize(a->axisY + (b->axisY - a->axisY) * t);
     out->position = a->position + (b->position - a->position) * t;
     Vec3 axisX = CrossProduct(out->axisZ, out->axisY);
     out->axisY = CrossProduct(axisX, out->axisZ);
-    Vec3 unused;
-    unused = a->axisZ * s + b->axisZ * t;
-    unused = a->axisY * s + b->axisY * t;
-    unused = a->position * s + b->position * t;
+    linear.axisZ = a->axisZ * s + b->axisZ * t;
+    linear.axisY = a->axisY * s + b->axisY * t;
+    linear.position = a->position * s + b->position * t;
 }
 
-// The blend loop's copy of BlendPose7, with five unused poses.
+// The blend loop's copy of BlendPose7, with five poses.
 //! retail-quirk: the unused poses and weighted sums -> MOTNCTRL.md#blendpose7b
 inline void BlendPose7B(CharacterPose* a, CharacterPose* b, CharacterPose* out, float t)
 {
@@ -639,16 +639,15 @@ inline void BlendPose7B(CharacterPose* a, CharacterPose* b, CharacterPose* out, 
     float s = 1.0f - t;
     out->nodeIndex = a->nodeIndex;
     out->hasPose = a->hasPose;
-    CharacterPose unused1, unused2, unused3, unused4, unused5;
+    CharacterPose unused1, linear, unused2, unused3, unused4;
     out->axisZ = Vec3Normalize(a->axisZ + (b->axisZ - a->axisZ) * t);
     out->axisY = Vec3Normalize(a->axisY + (b->axisY - a->axisY) * t);
     out->position = a->position + (b->position - a->position) * t;
     Vec3 axisX = CrossProduct(out->axisZ, out->axisY);
     out->axisY = CrossProduct(axisX, out->axisZ);
-    Vec3 unused;
-    unused = a->axisZ * s + b->axisZ * t;
-    unused = a->axisY * s + b->axisY * t;
-    unused = a->position * s + b->position * t;
+    linear.axisZ = a->axisZ * s + b->axisZ * t;
+    linear.axisY = a->axisY * s + b->axisY * t;
+    linear.position = a->position * s + b->position * t;
 }
 
 

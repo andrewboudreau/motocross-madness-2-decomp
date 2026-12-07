@@ -97,7 +97,7 @@
     "src/krusty2/MemTag.h": {"placeholder-name": 2, "pragma-once": 1, "include-guard": 1},
     "src/krusty2/MorphBastardModifier.cpp": {"placeholder-name": 1},
     "src/krusty2/MorphBastardModifier.h": {"placeholder-name": 1},
-    "src/krusty2/Motnctrl.cpp": {"placeholder-name": 24, "reinterpret-cast": 7},
+    "src/krusty2/Motnctrl.cpp": {"placeholder-name": 16, "reinterpret-cast": 7},
     "src/krusty2/Motnctrl.h": {"placeholder-name": 3},
     "src/krusty2/MovingPart.cpp": {"placeholder-name": 1},
     "src/krusty2/MovingPart.h": {"placeholder-name": 1},
