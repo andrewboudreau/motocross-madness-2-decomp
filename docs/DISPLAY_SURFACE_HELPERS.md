@@ -9,7 +9,7 @@ tested definition. Semantic names remain provisional.
 | Function | Retail address | Full retail / VC6 bytes | Matching positions |
 |---|---|---:|---:|
 | `PCVideoCard::CreateModeSurfaces` | `0x004ca520` | 116 / 124 | 26 |
-| `MeanTextureChannelDifference` | `0x004cb330` | 629 / 620 | 35 |
+| `MeanTextureChannelDifference` | `0x004cb330` | 629 / 629 | 561 |
 
 The channel comparison's old 628-byte range ended inside a jump. Its complete
 reachable CFG includes `fstp st(0)` at `0x004cb5a1` and the two-byte jump at
@@ -42,7 +42,8 @@ the mean absolute RGB difference in units of 1/256. Dimensions and format are
 read after both locks. A failed first lock returns -1 without unlocking;
 a failed second lock unlocks the second texture, as retail does. Successful
 calls unlock first then second. Zero dimensions retain the retail NaN result.
-The candidate differs in register allocation and x87 scheduling.
+The candidate has retail's instructions, frame and x87 sequence; it differs
+only in register colouring (see Forms tried).
 
 `tests/test_texture_channel_difference_behavior.py` compares 144,944 native
 scenarios. These cover every 16-bit first-pixel value with a distinct partner,
@@ -85,3 +86,40 @@ after the `hardware` test. A by-value copy of the mode record (with or without
 field locals, or with the budget read first) is a block copy, 2/26 (160 bytes);
 `if (!CreateFlipChain(..)) return 0; return 1;` with the system path after the
 `if` 21/18 (118 bytes); a `required` local beside a budget local is unchanged.
+
+`MeanTextureChannelDifference` 2026-12-07 (strict of 629 / aligned of 205;
+was 35/94, 620 bytes): kept 561/182, 629 bytes, frame identical
+(`tools/frame_layout.py`). Four changes, each singled out by the bytes
+(scores cumulative):
+- The sums are added straight into `total`
+  (`total += (float)fabs(...)` three times, no `difference` local): this
+  alone gives retail's x87 sequence (the green difference kept on the
+  stack, the blue one stored) and 59.
+- No `width` local: `first->textureWidth` read in both skips and the column
+  loop is hoisted into the compiler temporary that holds retail's slot
+  (147).
+- The two lock results stay `void*` (`firstBits`, `secondBits`) and the
+  typed walking pointers are formed after both locks, as in
+  Overlay::TintRows; this gives retail's late `mov edi, eax` and the pixel
+  pointers in esi/edi.
+- Each channel's product is parenthesised (`(b * k) - (a * k)`): only the
+  red minuend's node is visible in the bytes (all 64 combinations: 561 with
+  it, 532 without); the other five are written the same way for
+  consistency (docs/VC6_OPERAND_ORDER.md section 3).
+
+Set-up order: all 5040 orders of the seven set-up statements were
+compiled. Exactly the 42 orders with `firstSkip`, `is555`, `b`,
+`secondSkip` and `count` in that relative order reach 561 (`a` and `total`
+are free); every other order scores at most 560. `is555` ahead of both
+skips stays at or below 54 (`first` moves out of ebp), `is555` after both
+skips at or below 559, the two skips adjacent at or below 556. The kept
+order groups the first texture's lines, then the second's, then the
+accumulators.
+
+Left: retail loads mapFormat into edx and the width into edi and keeps the
+skips in edx/ebx (reloaded there in the row latch); VC6 gives the first
+skip ecx, the width ebx and the second skip edx. Also tried, none closer:
+the row advance written in the latch without skip locals (49), the counters
+declared before the loops or as `while` loops (560), the pixel locals and
+counters in other scopes, `count++` and the pointer increments elsewhere
+in the body (flat), and typed lock results (33 to 48 instruction diffs).

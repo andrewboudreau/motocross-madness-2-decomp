@@ -19,9 +19,10 @@ something different from retail.
   not score are in `Bike.obj` (0x00405190, 0x00406ae0, 0x00407440, 0x0040c000).
 - 14 of the 92 have no differential emulation case (19 at triage time) (listed at the end). The
   cases that exist were not run in this pass.
-- Four rows are now within 256 bytes and so no longer far misses:
+- Six rows are now within 256 bytes and so no longer far misses:
   `0x0050dad0` (4913/5020), `0x004e6f80` (2100/2148), `0x0052a940` (3229/3254),
-  `0x0051c720` (strict exact since 2026-12-07), `0x00509aa0` (1781/1788).
+  `0x0051c720` (strict exact since 2026-12-07), `0x00509aa0` (1781/1788),
+  `0x004cb330` (561/629, 2026-12-07).
   Row 40, `0x0052d610` (VisibilityQuadTreeNode::Traverse), is now strict exact in
   `src/krusty2/VisibilityQuadTree.cpp`; its sample is gone. Row 38,
   `0x00448560` (GetDXVersion), is now strict exact in
@@ -272,7 +273,7 @@ the function were wrong, not a finding that it is.
 | 69 | `0x0047d780` | DrawableGridNodeSharedTextures::BuildBlockTexture | src/krusty2/Grid1.cpp:491 | 228/1010 | R | low | yes, same file (0.871) | 31 | 322/319 insns, same calls; 71 masked diffs, slot order. 2026-12-07: retail forms the head source pointer before the `x & mask` test; written so, VC6 reshuffles the callee-saved registers (139-154), and the node fill's copy-back lever does not carry over (22 forms, [GRID1](GRID1.md)). |
 | 70 | `0x00491d10` | FindPlacement @KrustyBike | src/krusty2/KrustyBike.cpp:1520 | 548/1296 | S | low | yes, same file (0.947) | 31 | 1264 vs 1296 B: the mode 2/3 normalise join and the case 0/4 call sit in different arms; 101 masked diffs. 2026-11-28: the raceMode test split into its own copy-and-return (retail's separate `lea ecx,[esi+0x10c]` block) 256; with a call per normalise arm 279; a call per arm alone 342 (source notes: 341). |
 | 71 | `0x00486170` | GUIManager::CopyScreenToTexture | src/krusty2/GUIManager.cpp:538 | 284/896 | R | low, no emu case | yes, then the sample samples/ui/GuiScreenTexture.cpp (0.867); now the unit | 31 | 284/286 insns, frame 0xa4 vs 0xb0, zero-register placement. |
-| 72 | `0x004cb330` | MeanTextureChannelDifference | src/krusty2/PCVideoCard.cpp:839 | 35/629 | R | low | yes (0.923) | 30 | 200/205 insns, same calls; registers and loop entry. |
+| 72 | `0x004cb330` | MeanTextureChannelDifference | src/krusty2/PCVideoCard.cpp:831 | 561/629 (2026-12-07; was 35/629) | R | low, emu 0/800 differ (`texture_channel_difference`, fpcw 0x27f and 0x7f) | yes (0.923) | 30 | 205/205 insns, equal size, same frame; only the set-up block's and the row latch's register colouring differ. The sums written as `total += (float)fabs((b * k) - (a * k))`, untyped lock results walked by typed pointers and `textureWidth` read in place (DISPLAY_SURFACE_HELPERS.md). |
 | 73 | `0x004650e0` | FollowCamera::LoadCameraFile | src/krusty2/FollowCam.cpp:868 | 429/1014 | S | low | yes, same file (0.842) | 29 | Inline boundary: retail expands both side cross products (12 fmul, components in memory temporaries), the candidate expands one and calls for the other (19 calls against 18, 6 fmul); frame 0x198 vs 0x18c. docs/FOLLOW_CAMERA_LOAD_FILE.md: every inline spelling tried. |
 | 74 | `0x0047d470` | DrawableGridNodeSharedTextures::BuildNodeTexture | src/krusty2/Grid1.cpp:408 | 783/783 exact (2026-12-07; was 313, scored against 786 bytes; the body is 783) | R | low, emu 0/1600 differ (`grid_build_node_texture`, fpcw 0x27f and 0x7f) | yes, same file | 0 | Solved: a newly locked tile goes through its own variable (`locked`, then `tile = locked`), which gives retail's 0x834 frame and keeps the run line pointer in ebx; `line` is formed before `rest`, and y is cleared before x (retail's store order). |
 | 75 | `0x004cab00` | PCVideoCard::ProbePartialTextureUploads | src/krusty2/PCVideoCard.cpp:639 | 425/1129 (2026-11-28; was 423) | S | low, emu 0/600 differ (`pcvideocard_probe_partial_uploads`) | yes, same file (0.826) | 28 | 353/352 insns but 117 masked diffs: `this`/texture slots swapped, first texture cached in ebx, CreateTextureSurface success arm after the `ret`. |

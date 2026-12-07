@@ -24,7 +24,7 @@ later change moved the score, the "what differs" note can describe the
 earlier build; the status comment or `//! nonmatching` tag next to the
 definition and the unit doc are current.
 
-Counts: a 3, b 82, c 69, total 154 (recounted from the rows, 2026-12-07).
+Counts: a 3, b 81, c 70, total 154 (recounted from the rows, 2026-12-07).
 
 When a row closes, delete it and update the counts; its lesson goes to the
 unit doc and, if it generalises, to the
@@ -159,7 +159,7 @@ code really differs; `tools/rebuild_coverage.py` and
 | render/ModeSurfaces | `0x004ca520` | 26/116 (candidate 124) | c | Complete native-reviewed candidate; register allocation and load scheduling differ: retail forms `width * height` once and loads every field and the budget before the test (2026-12-07: 5 more forms, none closer). See DISPLAY_SURFACE_HELPERS.md. |
 | render/NonLocalTextureMemory | `0x004ca5a0` | 66/486 (candidate 490) | c | Corrected full RET extent; complete native-reviewed candidate. See NONLOCAL_TEXTURE_MEMORY.md. |
 | render/PartialTextureUploads | `0x004cab00` | 425/1129 (candidate 1120) | b | Complete native-reviewed standalone candidate; 425 since `expected = 0` precedes `rendered = 0` (prologue store order, 2026-11-28). See PARTIAL_TEXTURE_UPLOADS.md. Linked 0.826 (was 0.786): `int` return (single epilogue), created target assigned straight to `render` (esi shared with the mode index) and the cleanup after `if (render)` match retail to 0x4cac5c. Left: `this`/texture frame slots swapped, the first texture cached in ebx instead of the zero register, CreateTextureSurface success arm after the `ret`. Swapped arms 150, one FreeFile 397 |
-| render/TextureChannelDifference | `0x004cb330` | 35/629 (candidate 620) | b | Corrected full cold-tail extent; complete native-reviewed candidate. See DISPLAY_SURFACE_HELPERS.md. |
+| render/TextureChannelDifference | `0x004cb330` | 561/629 (candidate 629) | c | 182/205 aligned, frame identical (2026-12-07; was 35/629): the three sums as `total += (float)fabs(...)` with the products parenthesised, untyped lock results walked by typed pointers and `textureWidth` read in place give retail's x87 sequence, frame and loops; the set-up block colours mapFormat, width and the two skips into other registers and the row latch reloads the skips into ecx/edx (retail edx/ebx). See DISPLAY_SURFACE_HELPERS.md. |
 | render/Pixtrans | `0x004cdf10` | 110/636 (candidate 628) | b | 182/203 aligned with `top = sourceRow + x * 2`; VC6 forms the lower row as `top + sourceStride` in edx where retail biases it to the alpha byte (+3) and spills it (2026-12-07: 18 more forms, none closer; PIXTRANS.md) |
 | render/Pixtrans | `0x004ce420` | 280/458 | b | frame 0x10 and the x loop match; VC6 loads `source` into ebp at entry (ebp pushed before the height guard) and forms the next source row in ebp where retail uses eax and copies it at the row head; first pixel's zero extension in ecx (retail edi) (2026-12-07: 11 more row-pointer forms, none closer; PIXTRANS.md) |
 | render/Pixtrans | `0x004cee30` | 1129/1133 | b | after the keyed x loop retail reloads the source stride before the width |

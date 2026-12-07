@@ -826,27 +826,28 @@ int TestPartialTextureUpload(PCRenderTarget* target, Win32Rect* area, PCTextureM
 
 // The mean absolute channel difference (1/256 units) of two
 // 16-bit textures of `first`'s size, or -1 when one cannot be locked.
-// Not exact (35 of 629 bytes, 620 compiled: register allocation and the x87
-// order of the three channel sums differ; docs/DISPLAY_SURFACE_HELPERS.md).
+// Not exact (561 of 629 bytes: registers of the set-up block and of the row
+// skips differ; docs/DISPLAY_SURFACE_HELPERS.md).
 float MeanTextureChannelDifference(TextureMap* first, TextureMap* second) {
     long firstPitch;
     long secondPitch;
-    unsigned short* a = (unsigned short*)first->LockSurface(0, &firstPitch, DDLOCK_WAIT | DDLOCK_READONLY | DDLOCK_NOSYSLOCK);
-    if (!a)
+    void* firstBits = first->LockSurface(0, &firstPitch, DDLOCK_WAIT | DDLOCK_READONLY | DDLOCK_NOSYSLOCK);
+    if (!firstBits)
         return -1.0f;
-    unsigned short* b = (unsigned short*)second->LockSurface(0, &secondPitch, DDLOCK_WAIT | DDLOCK_READONLY | DDLOCK_NOSYSLOCK);
-    if (!b) {
+    void* secondBits = second->LockSurface(0, &secondPitch, DDLOCK_WAIT | DDLOCK_READONLY | DDLOCK_NOSYSLOCK);
+    if (!secondBits) {
         second->UnlockSurface(0);
         return -1.0f;
     }
-    int width = first->textureWidth;
+    unsigned short* a = (unsigned short*)firstBits;
+    int firstSkip = firstPitch / sizeof(unsigned short) - first->textureWidth;
     int is555 = first->mapFormat == 0x22b;
+    unsigned short* b = (unsigned short*)secondBits;
+    int secondSkip = secondPitch / sizeof(unsigned short) - first->textureWidth;
     float total = 0.0f;
-    int firstSkip = firstPitch / sizeof(unsigned short) - width;
-    int secondSkip = secondPitch / sizeof(unsigned short) - width;
     int count = 0;
     for (int rows = first->textureHeight; rows--;) {
-        for (int columns = width; columns--;) {
+        for (int columns = first->textureWidth; columns--;) {
             int pixelA;
             int pixelB;
             count++;
@@ -859,12 +860,9 @@ float MeanTextureChannelDifference(TextureMap* first, TextureMap* second) {
             }
             a++;
             b++;
-            float difference = (float)fabs(((pixelB >> 16) & 0xff) * 0.00390625f - ((pixelA >> 16) & 0xff) * 0.00390625f);
-            total += difference;
-            difference = (float)fabs(((pixelB >> 8) & 0xff) * 0.00390625f - ((pixelA >> 8) & 0xff) * 0.00390625f);
-            total += difference;
-            difference = (float)fabs((pixelB & 0xff) * 0.00390625f - (pixelA & 0xff) * 0.00390625f);
-            total += difference;
+            total += (float)fabs((((pixelB >> 16) & 0xff) * 0.00390625f) - (((pixelA >> 16) & 0xff) * 0.00390625f));
+            total += (float)fabs((((pixelB >> 8) & 0xff) * 0.00390625f) - (((pixelA >> 8) & 0xff) * 0.00390625f));
+            total += (float)fabs(((pixelB & 0xff) * 0.00390625f) - ((pixelA & 0xff) * 0.00390625f));
         }
         a += firstSkip;
         b += secondSkip;

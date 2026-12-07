@@ -128,10 +128,10 @@ PCVideoCard::ProbeNonLocalTextureMemory (0x004ca5a0, 486 bytes): retail keeps
   none puts `target` in a register. Early-failure forms (s14, 70 base):
   the CreateSurface failure tested first, with its delete and a goto to
   `failed` (67, retail's block order lost) or its own `return 0` (94).
-float MeanTextureChannelDifference (0x004cb330, 629 bytes): register allocation
-  (retail: ebp = first, esi/edi = pixel pointers) and the x87 sequence for
-  the three channel sums (retail keeps the green difference on the stack
-  and stores the blue one) differ; the expansion and loop shapes match.
+float MeanTextureChannelDifference (0x004cb330, 629 bytes; 561 since
+  2026-12-07): instructions, frame and x87 sequence match; the set-up block
+  and the row latch colour the format, width and skips into other scratch
+  registers (DISPLAY_SURFACE_HELPERS.md, Forms tried).
 PCVideoCard::ProbePartialTextureUploads (0x004cab00, 1129 bytes; ours
   1120, 423 positions): the PartialTexBlt driver. Retail matches it up to
   0x004cac5c. Left: the `this` and first-texture frame slots are swapped,
