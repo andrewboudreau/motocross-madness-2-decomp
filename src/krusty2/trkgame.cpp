@@ -1,3 +1,8 @@
+// trkgame.cpp
+//
+// The game object (TrackGame.h): its start-up checks, the resource
+// archives, the game objects it creates and deletes, its input presses and
+// its shut-down.
 #include "GUIManagerCore.h"
 #include <stdarg.h>
 #include <stdio.h>
@@ -89,10 +94,8 @@ enum {
 
 DebugSocket* g_DebugSocket;
 
-// The function right before this file's first (0x00520870),
-// after TrackRecord.cpp's last literal reference (0x0052022d); ownership by
-// position only. Formats `format` into 0x200 bytes and sends the text to
-// the debug socket when one is open.
+// Formats `format` into a 512-byte buffer and sends the text to the debug
+// socket when one is open.
 void SendDebugMessage(const char* format, ...)
 {
     if (g_DebugSocket) {
@@ -151,9 +154,9 @@ TrackGame::TrackGame()
     g_DebugSocket = 0;
 }
 
-// Start-up checks: the first +0x578 check (error 0x13b3), the
-// second, retried until it passes or is cancelled (0x13b5), a warning below
-// 64 MB of available memory (0x14bb), then the EULA through EBUEula.dll.
+// Start-up checks: the data directory (error 0x13b3), the CD's directory,
+// retried until found or cancelled (0x13b5), a warning below 64 MB of
+// available memory (0x14bb), then the EULA through EBUEula.dll.
 // On NT it also turns the screen saver off, remembering the setting.
 int TrackGame::Startup()
 {
@@ -208,7 +211,7 @@ int TrackGame::Startup()
     return Game::Startup();
 }
 
-// Resolves Res\\<file> through FindDataFile (slot 18) and adds it to the resource manager;
+// Resolves Res\\<file> through FindDataFile and adds it to the resource manager;
 // fails the caller when the path cannot be resolved.
 #define ADD_RESOURCE_ARCHIVE(file)                                    \
     sprintf(name, "%s\\%s", "Res", file);                          \
@@ -460,8 +463,8 @@ int TrackGame::OnActivate()
     return 1;
 }
 
-// Deletes the +0x574 object, shuts down, then restores the
-// decimal separator saved at +0x3404.
+// Deletes the scene object, shuts down, then restores the saved
+// decimal separator.
 int TrackGame::Shutdown()
 {
     if (sceneObject) {
