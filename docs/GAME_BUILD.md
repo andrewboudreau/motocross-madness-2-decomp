@@ -34,9 +34,9 @@ The default profile is `vc6_o2_mt`. A reviewed candidate may explicitly request
 blend and four-pose candidates, the ProjectedShadow near-miss file
 ([below](#projectedshadow-near-miss-bodies)), the fistp samples further down and
 `samples/render/LightManagerLighting.cpp` (for LightVertices, the last; now in
-`src/reconstructed/LightEmitter.cpp`) used to. Bring-up units under `src/bringup/` may take `/QIfist` (and
-no other flag) through a `bringup_flags` entry with a reason; none does now,
-because the former fistp bring-up bodies are `/QIfist` candidate samples (see
+`src/reconstructed/LightEmitter.cpp`) used to. Bring-up units under `src/bringup/` could take `/QIfist` (and
+no other flag) through a `bringup_flags` entry with a reason; the list is
+empty and `src/bringup/` is gone (2026-12-07; see
 [Bring-up fistp units](#bring-up-fistp-units)). Retail's fistp sites and
 their EBP frames now come from the reconstructed inline-asm helper
 `src/krusty2/math/FloatToIntFistp.h`, not a flag
@@ -51,19 +51,18 @@ addresses and never forces unresolved references into an executable.
 
 ## Current state
 
-Measured on 2026-12-07 at `848543b1` (build `build-scxy4ya3`; the gates and
+Measured on 2026-12-07 after the shadow fill moved out of `src/bringup` (build
+`build-y24iior9`; the gates and
 how to reproduce them are in [HANDOFF.md](HANDOFF.md)):
 
-- All 223 translation units compile and link: 190 in `src/reconstructed`, 31
-  in `src/krusty2` and 2 bring-up units in `src/bringup`; no sample is linked.
+- All 222 translation units compile and link: 191 in `src/reconstructed` and
+  31 in `src/krusty2`. No sample is linked, and `src/bringup` is gone.
   Two more sources compile inside the units that include them
   (`included_sources`).
-- The linked census (`tools/linked_accuracy.py --strict`) finds 2671 of 2838
-  bound functions of 32 bytes or more strict exact: 859,798 of 1,184,568 bytes
+- The linked census (`tools/linked_accuracy.py --strict`) finds 2672 of 2839
+  bound functions of 32 bytes or more strict exact: 860,049 of 1,184,819 bytes
   (72.6%). 167 bodies differ.
-- Still open ([ROADMAP.md](ROADMAP.md) W3): the shadow edge set-up and fill
-  stand-ins (0x461d60, 0x461e60) and the auto-race test hook in `src/bringup`,
-  76 link aliases, 398 static initializers
+- Still open ([ROADMAP.md](ROADMAP.md) W3): 76 link aliases, 398 static initializers
   (`.CRT$XCU` entries) against retail's 351, and no `.rsrc` section.
 - A source build last ran live on 2026-11-05
   ([Source-built run status](#source-built-run-status)). The current build has
@@ -272,8 +271,9 @@ clearly more faithful, the game now links the sample's text:
     (2026-11-28): their views are the real `D3DIMSoultreeObject`,
     `ManagedTexture`, `LightManager`, `Terrain` and `PCCamera`, and the
     shadow forwarders are link aliases (the `link_aliases` table below).
-    `Group5_ShadowBridges.cpp` keeps only `ShadowFillTriangle` 0x00461e60
-    and its edge set-up, which no unit owns yet.
+    `Group5_ShadowBridges.cpp` kept only `ShadowFillTriangle` 0x00461e60
+    and its edge set-up until 2026-12-07; both are in
+    `src/reconstructed/ShadowFill.cpp` now.
   - `Group3_FollowedRacer.cpp` (`SetFollowedRacer` is in `FollowRacer.cpp`)
   - `Group2_UIDialogResource.cpp` (`ReadDialogResource` and `LayoutParts`
     are in `GameUi.cpp`)
@@ -676,8 +676,8 @@ Each sample compiles to the same function bytes as its former bring-up
 object, and its emu case differs in as many runs as before. `bringup_flags`
 remains for `src/bringup/*.cpp` files: each entry names one existing file,
 gives `/QIfist`, and has a reason; `tools/build_game.py` rejects anything
-else. The list is empty now. `src/bringup/X87FloatToInt.h` stays for the
-canonical and sample callers listed below.
+else. The list is empty now. `src/bringup/X87FloatToInt.h`, which had no
+caller left, was deleted with its FISTP oracle test on 2026-12-07.
 
 `/QIfist` applies to a whole translation unit, so each flagged unit was
 compiled without the flag and its `__ftol` calls were listed. In the flagged
@@ -732,11 +732,11 @@ Left alone:
 - `NameOverlay::Tick` (0x00518f30) is in canonical `TrackOverlay.cpp`. That
   file has 18 truncating `__ftol` casts in other functions, and calibration
   compiles it without `/QIfist`. Its `fadeTime` could be zero, so it would
-  need the checked helper. It keeps `X87FloatToInt`.
+  need the checked helper. It kept `X87FloatToInt` (now FloatToIntFistp).
 - `GridNode::IntersectSegment` (0x00483d40, `GridNode.cpp`) calls
   `__ftol` four times next to its four fistp sites, as retail does. The
   sample would need the rounding moved to another unit, for little gain
-  (0.832). It keeps `X87FloatToInt`; differential emulation later found it
+  (0.832). It kept `X87FloatToInt` (now FloatToIntFistp); differential emulation later found it
   behaves as retail (see
   [bodies checked by emulation](#collision-and-terrain-bodies-checked-by-emulation)).
 - `KrustyBike::SelectRiderPose` (0x0048e3e0) was left here at first. It has

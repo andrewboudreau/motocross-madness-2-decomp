@@ -42,7 +42,7 @@
     "src/krusty2/shadow/D3DIMSoultreeShadow.cpp": {
       "sections": 51,
       "relocations": 179,
-      "sha256": "e28b39ef49c0f8e18fdbdf980792f07e18bf45b6aa35cae6f4ef324f49b82107"
+      "sha256": "10570337fbeb2f4beda6c9ced883fbb719019d5cc5cad1d31db846fd01a8e863"
     },
     "src/krusty2/visibility/VisibilityQuadTree.cpp": {
       "sections": 91,

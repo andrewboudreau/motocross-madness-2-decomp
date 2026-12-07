@@ -9,10 +9,10 @@ near misses, the match contract and the commands. Current numbers and next
 targets are on the [progress page](DECOMPILATION_PROGRESS.md) and in
 [HANDOFF.md](HANDOFF.md); [ROADMAP.md](ROADMAP.md) has the plan to finish.
 
-On 2026-12-07, calibration has 3055 of 3056 target pairs strict exact in 3107
-cases, and the physics runner 1095 of 1155. In the linked game, 2671 of 2838
-bound functions of 32 bytes or more are strict exact (859,798 of 1,184,568
-bytes, 72.6%). All 223 translation units compile and link
+On 2026-12-07, calibration has 3056 of 3057 target pairs strict exact in 3108
+cases, and the physics runner 1095 of 1155. In the linked game, 2672 of 2839
+bound functions of 32 bytes or more are strict exact (860,049 of 1,184,819
+bytes, 72.6%). All 222 translation units compile and link
 ([GAME_BUILD.md](GAME_BUILD.md)). A strict result is a whole-function check
 with every relocation resolved. Clang checks are supplementary, not the
 compiler oracle. The legacy function manifest and work queue read clang

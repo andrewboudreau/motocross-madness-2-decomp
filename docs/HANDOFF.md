@@ -13,13 +13,13 @@ chronology. Replace this file when the state changes; don't append to it.
 
 | Gate | Value |
 |---|---|
-| Calibration (`config/decompilation_progress.json`) | 3055/3056 exact pairs, 3107 cases, 3100 strict rows, 3092 distinct. The one nonexact pair is SetFollowedRacer 0x4a9e80. |
-| Linked census `python tools/linked_accuracy.py --strict` | 2671/2838 bound bodies of 32 bytes or more strict exact, 859,798 of 1,184,568 bytes (72.6%); 167 nonexact, 16 of them masked-exact. All sizes: 3354/3521, 72.9%. |
+| Calibration (`config/decompilation_progress.json`) | 3056/3057 exact pairs, 3108 cases, 3101 strict rows, 3093 distinct. The one nonexact pair is SetFollowedRacer 0x4a9e80. |
+| Linked census `python tools/linked_accuracy.py --strict` | 2672/2839 bound bodies of 32 bytes or more strict exact, 860,049 of 1,184,819 bytes (72.6%); 167 nonexact, 16 of them masked-exact. All sizes: 3355/3522, 72.9%. |
 | Physics runner `python tools/run_physics_samples.py --strict` | 1095/1155 strict exact |
-| Game build `python tools/build_game.py` | 223/223 TUs compile and link; no sample is linked. Last live run 2026-11-05; see ROADMAP W2. |
-| `tools/audit_bindings.py` | 226 files, 14444 bindings, 0 findings |
+| Game build `python tools/build_game.py` | 222/222 TUs compile and link; no sample or bring-up code is linked. Last live run 2026-11-05; see ROADMAP W2. |
+| `tools/audit_bindings.py` | 227 files, 14446 bindings, 0 findings |
 | Full pytest suite (with private inputs) | 688 passed, 11 skipped, about 30 min (2026-11-29) |
-| `make test` (no private inputs) | 699 tests OK, 213 skipped |
+| `make test` (no private inputs) | 698 tests OK, 212 skipped |
 
 Every linked nonexact body but six has a differential emulation case in
 `tools/emu_cases/`. The linked-build census in FAR_MISS_TRIAGE.md found no
@@ -33,6 +33,8 @@ register or scheduling only, 21 needing a re-read of the bytes and 5 unmeasured
 
 | Commit | Change |
 |---|---|
+| (W3 shadow slice) | The shadow fill left `src/bringup` for `src/reconstructed/ShadowFill.cpp`. The edge set-up 0x461d60 is a constructor (retail returns `this` in eax) and strict exact with a named initial numerator; the rasteriser 0x461e60 follows Hecker's TextureMapTriangle, returns 1 and is 653/1636. `X87FloatToInt.h` is deleted and AutoRaceTick left the game for the runtime's port, so no bring-up code is linked. |
+| f9939d5d, f7a2a536, 5275cb2e | PickFollowedRacer 0x4a9d20 (the retry counter declared in the random-pick branch) and CreatePodiumScene 0x45d480 (x*x held in a double) are exact; the picker moved into FollowRacer.cpp and no sample is linked. |
 | 88eed16b, 5891643e | The gearbox views VehicleSpeedState and TireAux are folded into EngineGearbox, and its destructor is the shared 0x464e90. VehicleWheelAux stays a view, because dropping its forward declaration costs CreateRacers 6 bytes. SoultreePhysicsBaseObject +0xfc is a Vec3. KbSink loses its phantom slots. Terrain +0xbe8 is 3 in all 51 retail tracks. See NAMING.md. |
 | 4b957d0c, d8b4e20e | TerrainVec3 is folded into Vec3. The free operators are in `math/Vec3Ops.h`, and Terrain.cpp emits `Vec3::operator*=` itself. SimulateLookAhead goes 1742 -> 1763. CollisionVec3 is not a name-only fold: its constructor is declared only. See NAMING.md. |
 | (measured, not committed) | Folding CollisionVec3 into Vec3 costs 14 functions and gains none (whole-build `linked_accuracy`, 885820 -> 868067 exact bytes). Both its out-of-line constructor and its member-store operators are needed. See NAMING.md "CollisionVec3 fold measured". |
@@ -40,8 +42,6 @@ register or scheduling only, 21 needing a re-read of the bytes and 5 unmeasured
 | dc7096ff | D3DIMSoultreeShadow::BuildShadowVertices 0x446f40 is exact, 147 -> 1524/1524. It uses an indexed loop so the induction pointers are formed after the guard, reads mesh fields in place, and tests `k <= count - 3`. |
 | fe5a943b | Terrain::QueryGround 0x507c10 goes 319 -> 1634/2963. Changes: one GetCellCorners call per arm, one function-scope `face`, the flip stored back into `face`, and a named inverse. |
 | c64f21da | Five emu cases close the far-miss coverage gap. TerrainVec3 operator*, operator/, operator+ and TerrainNormalize are bound (0x5015b0, 0x43c890, 0x421cb0, 0x5087b0), which makes QueryGround measurable. |
-| fb919820, 2eaa1eef, b8dc610a | Exact matches: Bike::ComputeSlideAngle and Scene::Tick. AccumulateContactForces improves with a named zero vector. |
-| e95ce235, 0975ee36, 15bc4613 | Naming passes. Lighting and terrain-shadow samples moved into their units. |
 
 ## Reproduce
 

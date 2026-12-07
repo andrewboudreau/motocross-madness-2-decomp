@@ -27572,6 +27572,15 @@ CASES = [
 
 CASES += [
     {
+        'name': 'ShadowFill.cpp 0x461d60 ShadowEdge::ShadowEdge',
+        'source': 'src/reconstructed/ShadowFill.cpp',
+        'bindings': 'src/reconstructed/ShadowFill.bindings.json',
+        'symbol': '??0ShadowEdge@@QAE@PBHHH@Z',
+        'target_va': '0x00461d60', 'target_size': 251,
+        'includes': ['src/krusty2', 'src/reconstructed'],
+        'reason': 'the shadow fill edge: a constructor (this copied to eax) around two inline-asm FloorDivMod blocks; see docs/INLINE_ASM.md',
+    },
+    {
         'name': 'InlineShock axis setup',
         'source': 'src/reconstructed/InlineShockAxis.cpp',
         'bindings': 'src/reconstructed/InlineShockAxis.bindings.json',

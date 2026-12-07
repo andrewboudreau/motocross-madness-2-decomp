@@ -170,12 +170,12 @@ DWORD GameSymbol(const char* name)
 
 #define AT(base, offset, type) (*(type*)((BYTE*)(base) + (offset)))
 
-/* ---- retail autorace ----
+/* ---- autorace ----
  *
- * The same steps as src/bringup/Group9_AutoRace.cpp, which a source build
- * runs itself: retail has no AutoRaceTick. Called once per presented frame
- * on the game thread with MCM2_AUTORACE set (MCM2_AUTORACE_PORT=1 uses it
- * on a source build as well). */
+ * The fast race start (runtime/README.md). Neither retail nor the source
+ * build has such a function, so the runtime drives both through the game
+ * symbols GameSymbol finds. Called once per presented frame on the game
+ * thread with MCM2_AUTORACE set. */
 
 typedef void(__fastcall* ThisVoid)(void* self, void* unused);
 typedef void(__fastcall* ThisInt)(void* self, void* unused, int value);

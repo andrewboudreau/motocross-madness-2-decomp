@@ -3,9 +3,9 @@
 > Last reviewed: **2026-12-07** · Retail executable: `31fde4cc686a5ee89ef9095b90235325b195596867ecacefe511263e1509b874`
 
 There is not yet a defensible whole-game percentage. The best reproducible
-headline is that **3055 of 3056 selected function targets (100.0%)**
+headline is that **3056 of 3057 selected function targets (100.0%)**
 have strict, byte-for-byte matches in the reviewed calibration suite, compiled
-with VC6 SP3. The suite contains **3107 cases**; repeated
+with VC6 SP3. The suite contains **3108 cases**; repeated
 retail address/extent pairs count once.
 That percentage measures the active target set, **not 100.0% of MCM2**:
 targets are chosen because they are useful or tractable, and the executable's
@@ -15,10 +15,10 @@ complete function inventory has not been established.
 
 | Indicator | Current value | What it means |
 |---|---:|---|
-| Strict VC6 exact targets | **3055 / 3056 (100.0%)** | Unique retail address/extent pairs in the reviewed calibration run |
-| Canonical reconstructed implementation files | **223** | `.cpp` files under `src/reconstructed/` and `src/krusty2/`; may include incomplete candidates |
+| Strict VC6 exact targets | **3056 / 3057 (100.0%)** | Unique retail address/extent pairs in the reviewed calibration run |
+| Canonical reconstructed implementation files | **224** | `.cpp` files under `src/reconstructed/` and `src/krusty2/`; may include incomplete candidates |
 | Canonical reconstructed headers | **241** | Layout and interface declarations, including support-only headers |
-| Canonical C++ source lines | **135,436** | Physical lines in the canonical `.cpp` and `.h` files; not a completion percentage |
+| Canonical C++ source lines | **135,693** | Physical lines in the canonical `.cpp` and `.h` files; not a completion percentage |
 | Retail source-path strings | **111** | Navigation evidence; reconstructed files are not one-to-one with original TUs |
 | Recovered RTTI types | **252** | Confirmed type descriptors, not necessarily reconstructed classes |
 | Retail `.text` virtual size | **1,368,518 bytes (1.31 MiB)** | Broad code-section denominator; includes library code, thunks and padding |
@@ -65,9 +65,9 @@ python3 tools/run_calibration.py --compiler vc6 --profile vc6_o2_mt --vc6-root "
 
 Inspect every result: the runner reports nonmatches as data and its exit status
 alone does not prove strict matching. Reviewed code revision:
-`calibration rerun after the PickFollowedRacer move into FollowRacer.cpp and the CreatePodiumScene match, 2026-12-07`. Source inventory counts reflect the current tree
+`calibration rerun after the shadow fill moved into ShadowFill.cpp (ShadowEdge constructor 0x461d60 exact), 2026-12-07`. Source inventory counts reflect the current tree
 and do not imply every body in those files matches.
 
 ### Caveats recorded with the snapshot
 
-3055 of 3056 unique retail address/extent pairs passed strict comparison in 3107 calibration cases using authentic VC6 SP3 (Windows, native CL.EXE). There are 3100 strict rows and 3092 distinct source/address/extent cases among them; multiple source definitions may share a retail address. Every strict comparison resolves all relocations or has no relocation bytes. The one nonexact pair is the FollowRacer.cpp near miss SetFollowedRacer (0x4a9e80). The seven bindings-free CompilerShapeProbe rows have no strict comparison; they remain deliberate regression probes. The separately reviewed physics runner has 1095 strict exact results among 1155 comparisons; those results are not included in this calibration percentage. Neither suite is a census of retail functions. The whole-game figure is the linked-build census: 2671 of 2838 bound functions of at least 32 bytes (859,798 of 1,184,568 bytes, 72.6%) compare strict exact in the source-built game (2026-12-07). RTTI/source-path and .text figures retain their hash-pinned executable provenance.
+3056 of 3057 unique retail address/extent pairs passed strict comparison in 3108 calibration cases using authentic VC6 SP3 (Windows, native CL.EXE). There are 3101 strict rows and 3093 distinct source/address/extent cases among them; multiple source definitions may share a retail address. Every strict comparison resolves all relocations or has no relocation bytes. The one nonexact pair is the FollowRacer.cpp near miss SetFollowedRacer (0x4a9e80). The seven bindings-free CompilerShapeProbe rows have no strict comparison; they remain deliberate regression probes. The separately reviewed physics runner has 1095 strict exact results among 1155 comparisons; those results are not included in this calibration percentage. Neither suite is a census of retail functions. The whole-game figure is the linked-build census: 2672 of 2839 bound functions of at least 32 bytes (860,049 of 1,184,819 bytes, 72.6%) compare strict exact in the source-built game (2026-12-07). RTTI/source-path and .text figures retain their hash-pinned executable provenance.

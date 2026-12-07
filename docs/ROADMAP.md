@@ -40,12 +40,12 @@ and has all of these:
 
 | Measure | Value |
 |---|---|
-| Game build | 223/223 TUs compile and link (190 reconstructed, 31 krusty2, 2 bring-up; no sample) |
-| Linked census, bodies of 32 bytes or more | 2671/2838 strict exact; 859,798 of 1,184,568 bytes (72.6%); 167 nonexact, 16 of them masked-exact |
-| Linked census, all sizes | 3354/3521 strict exact (72.9% of bytes) |
-| Calibration | 3055/3056 pairs, 3107 cases (SetFollowedRacer only) |
+| Game build | 222/222 TUs compile and link (191 reconstructed, 31 krusty2; no bring-up, no sample) |
+| Linked census, bodies of 32 bytes or more | 2672/2839 strict exact; 860,049 of 1,184,819 bytes (72.6%); 167 nonexact, 16 of them masked-exact |
+| Linked census, all sizes | 3355/3522 strict exact (72.9% of bytes) |
+| Calibration | 3056/3057 pairs, 3108 cases (SetFollowedRacer only) |
 | Physics `--strict` | 1095/1154 |
-| `audit_bindings` | 226 files, 14444 bindings, 0 findings |
+| `audit_bindings` | 227 files, 14446 bindings, 0 findings |
 | Vtable audit | 7315/7317 slots ok, 2 informational |
 | Whole-image coverage | every byte of 0x401000..0x533040 attributed but 0x463a30 (now registered); no game code from retail bytes; nothing stubbed |
 | Live runs | last source-build run 2026-11-05; 529 commits to `src/` since |
@@ -77,7 +77,7 @@ each batch must pass before it is pushed.
 - The public false claims are fixed (README, VC6_MATCHING intro, GAME_BUILD
   "Current gaps", BUILD_TO_RACE, UNIT_LAYOUT figures, HANDOFF gates, and 89
   slice docs that said the game does not link).
-- Left: the shadow edge set-up 0x461d60 and fill 0x461e60 (W3).
+- The shadow edge set-up 0x461d60 and fill 0x461e60 left `src/bringup` with W3.
 - Proof: calibration, `audit_bindings`, `progress --check`, `make test`.
 
 ### W1. Safety tooling (M, before the bulk refactors)
@@ -131,10 +131,11 @@ accepts the demo EULA.
 
 ### W3. Completeness (M)
 
-- Shadow edge set-up and fill (0x461d60, 0x461e60): write them as retail's
-  hand asm where the bytes show it, match, and move them out of `src/bringup`.
-  Delete the unused `X87FloatToInt.h`. AutoRaceTick moves out of the game
-  sources, into a test-only unit or the shim.
+- Shadow fill: done 2026-12-07. `src/reconstructed/ShadowFill.cpp` holds the
+  edge constructor 0x461d60 (strict exact: a constructor around the inline-asm
+  FloorDivMod) and the rasteriser 0x461e60 (compiled C, near miss 653/1636).
+  `X87FloatToInt.h` is deleted, and AutoRaceTick left the game for the
+  runtime's port, so `src/bringup` is gone.
 - FollowRacer pair: done 2026-12-07. PickFollowedRacer matched and moved into
   FollowRacer.cpp with SetFollowedRacer; `candidate_sources` is empty and no
   sample is linked.

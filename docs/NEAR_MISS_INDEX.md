@@ -23,7 +23,7 @@ later change moved the score, the "what differs" note can describe the
 earlier build; the status comment next to the definition and the unit doc
 are current.
 
-Counts: a 3, b 82, c 74, total 159 (recounted from the rows, 2026-12-07).
+Counts: a 3, b 82, c 75, total 160 (recounted from the rows, 2026-12-07).
 
 When a row closes, delete it and update the counts; its lesson goes to the
 unit doc and, if it generalises, to the
@@ -166,6 +166,7 @@ code really differs; `tools/rebuild_coverage.py` and
 | render/Pixtrans | `0x004cee30` | 1129/1133 | b | after the keyed x loop retail reloads the source stride before the width |
 | render/Pixtrans | `0x004cf2a0` | 276/1759 (candidate 1745) | b | 534/566 aligned; abs() intrinsic, out-parameter quantize and y-derived row pointers; ebp push placement, y loop pointer setup order and the rotated loop entry differ |
 | render/ResourceManager | `0x004e9030` | 120/804 | b | 5 code diffs, all from retail homing `archive` in the `new` temporary's slot: `mov [esp+0x14], ebx` after the EH state reset and `mov eax, [esp+0x14]` for the success return (the 6 missing bytes) |
+| render/ShadowFill | `0x00461e60` | 653/1636 | c | ShadowFillTriangle, in src/reconstructed/ShadowFill.cpp in the shape of Hecker's TextureMapTriangle: frame 0x64 and every slot, the sort, the corner plot, the three edge constructors, the left/right choice and both row loops are retail's; inside the three inlined span fills VC6 gives the cell pointer, the pair count and the last index other registers (retail: cell ebx, the block count formed in place in the pair count's register), and the inlined edge steps follow. Computing `pair` after the y loads took it from 627; span statement order, a reused pair count, row/left/right or named-width signatures, reference parameters and ProjectedShadow's FillShortsUnrolled form (449) do not move it |
 | render/TextService | `0x0050b080` | 530/890 | b | 30 differing instructions: w and v trade esi and a stack slot; row offsets in other registers |
 | render/TextService | `0x0050b400` | 398/758 | b | 31 differing instructions: w and v trade esi and a stack slot; row offsets in other registers |
 | render/TextService | `0x0050b700` | 398/758 | b | 31 differing instructions: w and v trade esi and a stack slot; row offsets in other registers |

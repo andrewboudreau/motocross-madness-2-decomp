@@ -29,7 +29,7 @@ emulates the 16-bit full-screen display around the game's renderer.
 | `MCM2_FPS` | Frame limit for the emulated Flip (default 60, `0` for none). |
 | `MCM2_NATIVE_FULLSCREEN=1` | Turns the display emulation off (does not work on current Windows; for comparison). |
 | `MCM2_FORCE_RUNTIME=1` | Turns the hooks on for an executable that is neither the demo build nor a source build with its own `mcm2.map` beside it. |
-| `MCM2_AUTORACE=1`, `MCM2_AUTORACE_EXIT`, `MCM2_AUTORACE_PORT=1` | Fast race start from `autorace.bin` (below). |
+| `MCM2_AUTORACE=1`, `MCM2_AUTORACE_EXIT` | Fast race start from `autorace.bin` (below). |
 | `MCM2_FIXED_CLOCK=<ms>` | Repeatable game clock, advancing that many milliseconds per frame (below). |
 | `MCM2_STATE_LOG=1` | Per-frame racer state to `statelog.txt` (below). |
 
@@ -168,8 +168,9 @@ race uses about 22% of one core, against about 50% with Blade.
 ## Fast race start (`MCM2_AUTORACE`)
 
 Set `MCM2_AUTORACE=1` to skip the
-menus. `Present()` runs on the game thread and calls `AutoRaceTick`
-(`src/bringup/Group9_AutoRace.cpp`, found by name in `mcm2.map` beside the exe):
+menus. `Present()` runs on the game thread and calls the runtime's
+`PortedAutoRaceTick` (`runtime/d3drm/replay.c`) once per frame, on retail and on a
+source build alike:
 
 - The first time a race loads through the normal menus, the race settings are saved to
   `autorace.bin` in the game directory.
@@ -186,10 +187,11 @@ Without `MCM2_AUTORACE` nothing is called. Run loop: build with `tools/build_gam
 `MCM2_AUTORACE_EXIT=<seconds>` also leaves the race for the main menu after that many
 seconds (`EventManager::LeaveRaceForMenu(kMenuMain)`), to exercise the return-to-menu path.
 
-Retail has no `AutoRaceTick`. On retail the runtime runs its own port of it
-(`runtime/d3drm/replay.c`), with the same steps and the same `autorace.bin`, which holds
-the 0x1ec-byte race settings at `TrackGame+0x2d70`. `MCM2_AUTORACE_PORT=1` uses the port on
-a source build too, so both builds are driven by identical code.
+Neither build has an `AutoRaceTick` of its own: the game sources hold retail code only,
+and the source build's former bring-up hook was removed on 2026-12-07. The port reaches
+the game through `GameSymbol` (retail's addresses from a table, a source build's from its
+`mcm2.map`), so both builds are driven by identical code. `autorace.bin` holds the
+0x1ec-byte race settings at `TrackGame+0x2d70`.
 
 ## Repeatable runs and the state log
 

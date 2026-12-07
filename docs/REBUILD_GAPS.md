@@ -355,8 +355,8 @@ rows instead carry `bswap`, `cmp reg, 0` or `xor edx, edx` before `idiv`
 ([INLINE_ASM.md](INLINE_ASM.md#markers)). The shadow fill `0x00461e60` was
 listed here from docs alone; it has an esp frame, `test` zero checks and
 three switch jump tables, so it is compiled C and is no longer listed.
-Five are strict exact with `__asm` and calibration entries
-([INLINE_ASM.md](INLINE_ASM.md)); 16 are unregistered; 9 are registered near
+Six are strict exact with `__asm` and calibration entries
+([INLINE_ASM.md](INLINE_ASM.md)); 15 are unregistered; 9 are registered near
 misses.
 
 | Function | Bytes (extent) | Instructions | Evidence | Registration | Nearest `__FILE__` |
@@ -366,7 +366,7 @@ misses.
 | `0x00423ef0` | 125 (to padding) | bswap x1, cmp reg,0 x1 | scan + docs (`docs/BITSTRING_READ.md`) | strict exact (calibration) | BlockAllocator.cpp |
 | `0x00446f40` | 1524 (registered) | fistp x6 | scan + docs (`docs/INLINE_ASM_FLOATTOINT.md`) | strict exact (physics runner) | D3DIMSoultreeShadow.cpp |
 | `0x0045ff80` | 1290 (to padding) | mov fs:[4] x1 | scan + docs (`docs/EXCEPTIONHANDLER.md`) | strict exact (calibration) | EventManager.cpp |
-| `0x00461d60` | 251 (to padding) | cmp reg,0 x4, xor edx before idiv x2 | scan + docs (`docs/FILESTREAM.md`) | unregistered; bring-up near miss, masked 21/251 | FollowCam.cpp |
+| `0x00461d60` | 251 (to padding) | cmp reg,0 x4, xor edx before idiv x2 | scan + docs (`docs/FILESTREAM.md`) | strict exact (calibration, src/reconstructed/ShadowFill.cpp) | FollowCam.cpp |
 | `0x004685d0` | 683 (to padding) | rdtsc x2 | scan | strict exact (calibration, src/reconstructed/Game.cpp) | Game.cpp |
 | `0x00483d40` | 4140 (registered) | fistp x4 | scan + docs (`docs/GRIDDRAW.md`) | registered near miss | GUIManager.cpp |
 | `0x00488440` | 196 (to padding) | rdtsc x2 | scan + docs (`docs/GUIMANAGER.md`) | strict exact (calibration, src/reconstructed/GUIManager.cpp) | InGameProcs.cpp |

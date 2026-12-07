@@ -16,9 +16,9 @@ functions still differ.
 
 | Measure | Value |
 |---|---|
-| Source build | 223/223 translation units compile and link: 190 in `src/reconstructed`, 31 in `src/krusty2` and 2 bring-up units |
-| Linked census | 2671 of 2838 bound functions of 32 bytes or more are strict exact: 859,798 of 1,184,568 bytes (72.6%); 167 differ |
-| Calibration | 3055 of 3056 selected targets strict exact, in 3107 cases |
+| Source build | 222/222 translation units compile and link: 191 in `src/reconstructed` and 31 in `src/krusty2`; no bring-up or sample code |
+| Linked census | 2672 of 2839 bound functions of 32 bytes or more are strict exact: 860,049 of 1,184,819 bytes (72.6%); 167 differ |
+| Calibration | 3056 of 3057 selected targets strict exact, in 3108 cases |
 | Live runs | A source build last ran on 2026-11-05: boot, menus, a race on the Donner Pass stunt quarry (rider, standings, radar and speedometer drawn), back to the menu, exit (640x480x16, hardware Direct3D under the runtime shim). The current build has not been run live since, and gameplay beyond that run is unverified. |
 
 Calibration counts selected targets, not the whole game; the linked census is
@@ -41,7 +41,6 @@ Details: [runtime/README.md](runtime/README.md).
 |---|---|
 | `src/reconstructed/` | Matched class source and retail address bindings |
 | `src/krusty2/` | Units promoted under their retail file names |
-| `src/bringup/` | Bring-up code: stand-ins for the shadow edge set-up and fill (0x461d60, 0x461e60) and the auto-race test hook |
 | `samples/` | Unfinished candidates and compiler/behavior probes |
 | `mcm2tool/`, `tools/` | Binary analysis, compiler invocation and matching |
 | `config/` | Reviewed ranges, hashes and compiler profiles |

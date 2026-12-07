@@ -2,14 +2,14 @@
 
 Triangles inside a (1 << shift)-square 16-bit buffer: random, flat-top, flat-bottom,
 single-row, single-pixel and thin slivers, in both windings, with and without the corner
-plot. The buffer starts filled with 0x77 bytes and is compared whole. Retail returns 1 in
-eax, which the void bring-up drops and no caller reads, so eax is not compared.
+plot. The buffer starts filled with 0x77 bytes and is compared whole, and so is the return
+value (1 on every path).
 """
 import struct
 
 RETAIL_VA = 0x00461e60
-SYMBOL = '?ShadowFillTriangle@@YAXHPAFFPAHH@Z'
-SOURCE = 'src/bringup/Group5_ShadowBridges.cpp'
+SYMBOL = '?ShadowFillTriangle@@YAHHPAFFPAHH@Z'
+SOURCE = 'src/reconstructed/ShadowFill.cpp'
 FPCWS = (0x027f,)   # integer only
 
 
@@ -37,4 +37,4 @@ def setup(ctx, case):
     buffer = ctx.alloc(2 * size * size + 64, fill=0x77)
     points = ctx.alloc(24)
     ctx.pack(points, '6i', *(c for p in pts for c in p))
-    return dict(args=[shift, buffer + 32, value, points, plot], ret_eax=False)
+    return dict(args=[shift, buffer + 32, value, points, plot])

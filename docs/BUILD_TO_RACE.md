@@ -4,8 +4,8 @@ Static audit of what stands between `python tools/build_game.py` and a race
 that loads and runs. Audited at `4dd41c93` on 2026-11-15. No executable was
 launched for this audit; the live evidence is an earlier run (see Status).
 Status rows that name 2026-12-07 were re-measured then; everything else
-describes the audit build. Since the audit the bring-up code has shrunk to two
-units.
+describes the audit build. Since the audit the bring-up code is gone
+(2026-12-07).
 
 Evidence tiers follow `AGENTS.md`: **C** confirmed (tool output, bytes, logs),
 **S** strong inference, **P** provisional.
@@ -24,12 +24,12 @@ python tools/emu_diff.py <case> -n 30               # one case at a time
 
 | Claim | Tier | Evidence |
 |---|---|---|
-| The build compiles 223/223 units and links with no unresolved externals (2026-12-07). | C | 190 units in `src/reconstructed`, 31 in `src/krusty2`, 2 bring-up, no sample; build `build-7d5uyf0w` ([ROADMAP.md](ROADMAP.md)). The audit build `build-dms49u5e` had 380 units. |
+| The build compiles 222/222 units and links with no unresolved externals (2026-12-07). | C | 191 units in `src/reconstructed`, 31 in `src/krusty2`, no bring-up unit or sample; build `build-y24iior9` ([ROADMAP.md](ROADMAP.md)). The audit build `build-dms49u5e` had 380 units. |
 | Every retail function has a linked body. | S | 2,698 bound functions scored; vtable audit 7,315 slots ok, no missing override, purecall or stub; the 7 non-vtable call targets my scan could not bind are present in source. |
 | No linked body calls a function retail does not call. | C | `linked_accuracy.py`: 0. |
-| 2671 of 2838 bound functions of 32 bytes or more are strict exact in the linked exe: 859,798 of 1,184,568 bytes (72.6%), 2026-12-07. | C | `linked_accuracy.py --strict`; 167 bodies differ. At the audit, 803,572 of 1,129,714 scored bytes were masked-identical and 189 bodies (326,142 B) were not. |
+| 2672 of 2839 bound functions of 32 bytes or more are strict exact in the linked exe: 860,049 of 1,184,819 bytes (72.6%), 2026-12-07. | C | `linked_accuracy.py --strict`; 167 bodies differ. At the audit, 803,572 of 1,129,714 scored bytes were masked-identical and 189 bodies (326,142 B) were not. |
 | Initialised game data, strings, reals and GUIDs equal retail where a symbol is bound. | C | `linked_data_accuracy.py`: 0 different. 479 nonzero retail runs (7,686 B, 198 code-referenced) are covered by no bound symbol. |
-| Bindings are consistent. | C | `audit_bindings.py` on 2026-12-07: 226 files, 14,444 bindings, 0 findings. At the audit: 19,383 bindings, 0 findings; 0 link aliases bound to a different VA. |
+| Bindings are consistent. | C | `audit_bindings.py` on 2026-12-07: 227 files, 14,446 bindings, 0 findings. At the audit: 19,383 bindings, 0 findings; 0 link aliases bound to a different VA. |
 | Imports equal retail (244 functions, 15 DLLs), names and hints included. | C | Build `build-qz1cs5ms` against `work/game/mcm2.exe` with `pefile`. `blade.dll` and `DINPUT.dll` are imported by undecorated name with retail's hints (2, 3 and 1): `build_game.py` turns VC6 LIB's ordinal entries from `config/game-imports/*.def` into SDK-style imports by name. |
 | The exe has no `.rsrc` section. | C | Retail carries 4 icons, a group icon and a version block (8,768 B). No dialogs or strings live in the retail exe. |
 | A source build booted to title, loaded a track, rendered a race and returned to the menu. | C | Run of 2026-11-05 20:55 in `work/run/srcbuild` (exe `090daf45...`), `MCM2_AUTORACE`: the Donner Pass stunt quarry (`Quarry01`) at 640x480x16 on the HAL device under the runtime shim; 24 frames, clean `ExitProcess` after 4 minutes. |
@@ -268,7 +268,7 @@ runtime DLLs.
 Run these after the run above has written `work/run/srcbuild/autorace.bin`.
 Each run uses the same variables and the same saved event:
 
-    MCM2_AUTORACE=1 MCM2_AUTORACE_PORT=1 MCM2_AUTORACE_EXIT=60
+    MCM2_AUTORACE=1 MCM2_AUTORACE_EXIT=60
     MCM2_FIXED_CLOCK=16 MCM2_STATE_LOG=1 MCM2_AUTO_EULA=1
 
 1. Stage retail with `python runtime/build.py --stage work/run/demo` and copy

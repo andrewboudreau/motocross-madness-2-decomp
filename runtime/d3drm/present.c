@@ -214,64 +214,25 @@ void* CurrentEmulatedPrimary(void)
 /* ---- presentation ---- */
 
 /*
- * Game-thread hook for unattended test runs. With MCM2_AUTORACE set, and an
- * executable built from source (its mcm2.map sits beside it), the decorated
- * function ?AutoRaceTick@@YAXXZ (src/bringup/Group9_AutoRace.cpp) is called
- * once per presented frame, on the game thread, so it can open dialogs and
- * touch UI state safely. A thread cannot: dialogs opened from a second
- * thread left the UI with no live dialog.
+ * Game-thread hook for unattended test runs. With MCM2_AUTORACE set,
+ * PortedAutoRaceTick (replay.c) runs once per presented frame, on the game
+ * thread, so it can open dialogs and touch UI state safely. A thread cannot:
+ * dialogs opened from a second thread left the UI with no live dialog. The
+ * game has no such function; retail and source builds run the same port,
+ * which finds the game's functions and globals through GameSymbol.
  */
 static void RunAutoRaceTick(void)
 {
     static int s_state; /* 0 untried, 1 active, 2 off */
-    static void (*s_tick)(void);
     if (s_state == 0) {
-        char line[1024], path[MAX_PATH], *slash;
-        FILE* map;
         s_state = 2;
         if (!GetEnvironmentVariableA("MCM2_AUTORACE", NULL, 0))
             return;
-        /* Retail has no AutoRaceTick; replay.c ports it (also used on a
-           source build with MCM2_AUTORACE_PORT, to compare like with like). */
-        if (IsRetailDemo() || GetEnvironmentVariableA("MCM2_AUTORACE_PORT", NULL, 0)) {
-            s_tick = PortedAutoRaceTick;
-            s_state = 1;
-            LogLine("autorace: using the runtime's port of AutoRaceTick");
-            s_tick();
-            return;
-        }
-        GetModuleFileNameA(NULL, path, sizeof(path));
-        slash = strrchr(path, 0x5c);
-        lstrcpyA(slash ? slash + 1 : path, "mcm2.map");
-        map = fopen(path, "r");
-        if (!map) {
-            LogLine("autorace: no mcm2.map next to the executable");
-            return;
-        }
-        while (fgets(line, sizeof(line), map)) {
-            char* name = strstr(line, "?AutoRaceTick@@YAXXZ");
-            if (name) {
-                DWORD address = 0;
-                char* p = name;
-                while (*p && *p != ' ')
-                    p++;
-                while (*p == ' ')
-                    p++;
-                address = (DWORD)strtoul(p, NULL, 16);
-                if (address) {
-                    s_tick = (void (*)(void))(UINT_PTR)address;
-                    s_state = 1;
-                    LogLine("autorace: AutoRaceTick at 0x%08lx", address);
-                }
-                break;
-            }
-        }
-        fclose(map);
-        if (s_state != 1)
-            LogLine("autorace: ?AutoRaceTick@@YAXXZ not in mcm2.map");
+        s_state = 1;
+        LogLine("autorace: using the runtime's port of AutoRaceTick");
     }
     if (s_state == 1)
-        s_tick();
+        PortedAutoRaceTick();
 }
 
 static void PresentFrame(EmulatedPrimary* self)

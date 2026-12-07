@@ -40,7 +40,7 @@ instruction markers.
 | `0x004d0d40` | `Convert555To8Fast` | src/reconstructed/Pixtrans.cpp | strict 242/242 | dead `mov eax, 0` / `mov ecx, 0`; `push ebp; mov ebp, eax` as the group counter; locals in dead argument slots |
 | `0x004ce5f0` | `Halve555` | src/reconstructed/Pixtrans.cpp | near miss, strict 364/1055 | packed loop sums into `[ebp+0x1c]` in memory and counts `dec dword ptr [ebp+0x24]`; the only ebp frames among the halvers |
 | `0x004cea10` | `Halve565` | src/reconstructed/Pixtrans.cpp | near miss, strict 367/1055 | the same loop as Halve555 with the 565 masks |
-| `0x00461d60` | `Group5ShadowEdge::SetUp` | src/bringup/Group5_ShadowBridges.cpp | near miss, masked 21/251, aligned 83/102 | four `cmp reg, 0`; `xor edx, edx` before `idiv`; two homed copies of one floor-division block |
+| `0x00461d60` | `ShadowEdge::ShadowEdge` | src/reconstructed/ShadowFill.cpp | strict 251/251 | four `cmp reg, 0`; `xor edx, edx` before `idiv`; two homed copies of one floor-division block |
 
 ### TransformPoints `0x004a1b00`
 
@@ -188,41 +188,25 @@ scores 373, but it is not plausible source, so it is not kept.
 **Emu:** `halve555` and `halve565 --compile -n 400` give 0 mismatches at 0x27f
 and 0x7f; both cases cover all three filter paths.
 
-### Group5ShadowEdge::SetUp `0x00461d60`
+### ShadowEdge::ShadowEdge `0x00461d60`
 
 **Confirmed (bytes):** the body has two identical floor-division blocks. Each
 reloads dividend and divisor from homed slots into esi and edi, tests
 `cmp esi, 0` and clears edx with `xor edx, edx` before `idiv`. The negative
 branch negates the quotient, decrements it when `cmp edx, 0` finds a
-remainder, and stores `divisor - remainder`.
+remainder, and stores `divisor - remainder`. The body copies `this` from ecx
+to eax on entry and returns with it in eax (`ret 0xc`).
 
 **Inferred:** `FloorDivMod` is an inline function whose body is `__asm`, used
-twice. The parameters are `int*` here; `int&` gives the same bytes.
-
-**Remaining gap:** the compiled set-up keeps `this` in ecx where retail first
-copies it to eax (`mov eax, ecx`, then `mov [ebp-4], eax` after the first
-load). That changes the registers of the two products and of the pointer
-stores. The set-up is compiled C, not more asm: its loads are scheduled
-between the pushes, and the registers they fill feed the following
-instructions. The strict-exact HiResMeter::SetRenderContext
-(src/reconstructed/GUIManager.cpp) has the same copy-then-home of `this`
-(`mov ebx, ecx; ... mov [ebp-4], ebx`), but there a call comes before the asm.
-
-Forms tried, masked 15..28 of 251 or 252:
-- reordered loads, or `dy` or `errorAdjDown` first;
-- a `y` local, `count == 0`, if-blocks, declarations at the top;
-- a member or non-static inline, `this->`, a point struct, a start pointer;
-- a full edge local;
-- the asm written out twice in SetUp, with C locals (20/252) or members (23/255);
-- assignment-in-test forms.
-
-`count = points[end * 2 + 1] - points[start * 2 + 1]` scores 195/251 masked,
-but only because the lengths line up: the candidate still homes ecx and
-subtracts a reload where retail subtracts the register, and aligned falls to
-82/102. It is not kept.
+twice. The function is a constructor: VC6 returns `this` from a constructor,
+which is the eax copy that no `SetUp` member form reproduced (masked 15..28 of
+251). The edge is Chris Hecker's integer-DDA edge (strong inference, see
+`src/reconstructed/ShadowFill.cpp`). The initial numerator is a named local;
+passed to FloorDivMod as an expression, VC6 forms `&errorTerm` before the
+products (223/251).
 
 **Emu:** `shadow_fill_triangle --compile -n 400` gives 0 mismatches at 0x27f and
-0x7f. The case drives SetUp through the fill.
+0x7f. The case drives the constructor through the fill.
 
 ## Survey
 
@@ -263,11 +247,10 @@ The sites above are the ones the bytes support. The rest fall into four groups:
 
 Ranked for the remaining work:
 
-1. `0x00461d60` set-up: the compiled-register gap above. Small, but no form
-   found so far.
-2. The 25 FloatToIntFistp functions, through the shared helper
+1. The 25 FloatToIntFistp functions, through the shared helper
    ([INLINE_ASM_FLOATTOINT.md](INLINE_ASM_FLOATTOINT.md)). That work is
    separate from this page.
+2. Halve555 and Halve565 (above).
 
 ## Reproduce
 
