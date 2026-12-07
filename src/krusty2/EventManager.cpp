@@ -115,7 +115,7 @@ void RacerResult::CopyFromRacer(KrustyBike* racer)
 {
     playerId = racer->netId;
     int length = strlen(racer->riderName);
-    int count = length > 15 ? 15 : length;
+    int count = min(15, length);
     strncpy(name, racer->riderName, count);
     name[count] = 0;
     outOfRace = racer->outOfRace;

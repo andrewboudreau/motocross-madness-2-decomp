@@ -1156,7 +1156,7 @@ void SPEventDlg::SyncValues(int apply)
         {
             char* name = g_TrackGame->ui->entries[index].fileName;
             int length = strlen(name);
-            int count = length > 0xff ? 0xff : length;
+            int count = min(0xff, length);
             strncpy(settings->trackName, name, count);
             settings->trackName[count] = 0;
         }
@@ -1640,20 +1640,20 @@ void SPBikeRiderDlg::SyncValues(int apply)
         KrustyUIBikeRecord* bikes = g_TrackGame->ui->bikes;
         char* name = g_TrackGame->ui->manufacturers[bikes[bike].manufacturer].modelFile;
         int length = strlen(name);
-        int count = length > 0x3f ? 0x3f : length;
+        int count = min(0x3f, length);
         strncpy(g_TrackGame->mode.racerChoice.bikeModel, name, count);
         g_TrackGame->mode.racerChoice.bikeModel[count] = 0;
     }
     {
         char* name = g_TrackGame->ui->bikes[bike].texture;
         int length = strlen(name);
-        int count = length > 0x3f ? 0x3f : length;
+        int count = min(0x3f, length);
         strncpy(g_TrackGame->mode.racerChoice.bikeName, name, count);
         g_TrackGame->mode.racerChoice.bikeName[count] = 0;
     }
     {
         int length = strlen("");
-        int count = length > 0x3f ? 0x3f : length;
+        int count = min(0x3f, length);
         strncpy(g_TrackGame->mode.racerChoice.riderName, "", count);
         g_TrackGame->mode.racerChoice.riderName[count] = 0;
     }
@@ -1662,7 +1662,7 @@ void SPBikeRiderDlg::SyncValues(int apply)
     {
         char* name = g_TrackGame->ui->riders[rider].modelFile;
         int length = strlen(name);
-        int count = length > 0x3f ? 0x3f : length;
+        int count = min(0x3f, length);
         strncpy(g_TrackGame->mode.racerChoice.riderName, name, count);
         g_TrackGame->mode.racerChoice.riderName[count] = 0;
     }

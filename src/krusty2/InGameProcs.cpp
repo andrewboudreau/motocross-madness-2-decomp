@@ -62,7 +62,7 @@ void ExitDlg::HandleEvent(DialogEvent* event)
                     network->GetPlayerName(player, name);
                     if (strcmp(name, "") != 0) {
                         int length = strlen(name);
-                        int count = length > 15 ? 15 : length;
+                        int count = min(15, length);
                         strncpy(message.playerName, name, count);
                         message.playerName[count] = 0;
                         g_TrackGame->network->Send(

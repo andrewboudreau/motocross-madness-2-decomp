@@ -164,7 +164,7 @@ void ProCircuit::StartCareer(const char* name, int level, int classRule, int cou
     maxAvailability = 1;
     feesPaid = 0;
     strncpy(careerName, name, 64);
-    careerName[strlen(name) > 63 ? 63 : strlen(name)] = 0;
+    careerName[min(63, strlen(name))] = 0;
 
     char text[256];
     g_TrackGame->LoadResourceString(0x14bc, messageText, 128);

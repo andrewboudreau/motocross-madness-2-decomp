@@ -21,7 +21,7 @@
 TrackRecordEntry::TrackRecordEntry()
 {
     int sourceLength = strlen("");
-    int length = sourceLength > 15 ? 15 : sourceLength;
+    int length = min(15, sourceLength);
     strncpy(racerName, "", length);
     racerName[length] = 0;
     score = 0.0f;
@@ -145,7 +145,7 @@ int TrackRecord::AddRacer(short kind, int racer)
 {
     char name[16];
     int sourceLength = strlen(g_TrackGame->eventManager->results[racer].name);
-    int length = sourceLength > 15 ? 15 : sourceLength;
+    int length = min(15, sourceLength);
     strncpy(name, g_TrackGame->eventManager->results[racer].name, length);
     name[length] = 0;
     float value = 0.0f;
@@ -184,7 +184,7 @@ int TrackRecord::AddRacer(short kind, int racer)
     if (recordCount >= 10)
         recordCount = 9;
     sourceLength = strlen(name);
-    length = sourceLength > 15 ? 15 : sourceLength;
+    length = min(15, sourceLength);
     strncpy(records[9].racerName, name, length);
     records[9].racerName[length] = 0;
     records[9].score = value;
@@ -284,7 +284,7 @@ void TrackRecordDlg::HandleEvent(DialogEvent* event)
             g_TrackGame->highScores->Clear();
             if (static_cast<UIListBox*>(event->control)->GetSelectedRow() != -1 && rows) {
                 int sourceLength = strlen(static_cast<UIListBox*>(event->control)->GetRowText(-1));
-                int length = sourceLength > 0x7f ? 0x7f : sourceLength;
+                int length = min(0x7f, sourceLength);
                 strncpy(name, static_cast<UIListBox*>(event->control)->GetRowText(-1), length);
                 name[length] = '\0';
                 static_cast<UIListBox*>(FindControl("LstStats1", kControlListBox))->RemoveAllRows();
@@ -416,7 +416,7 @@ void TrackRecordDlg::ListHighScoreTracks(UIControl* list, DirectoryList* directo
         } else {
             digit = 0;
             int length = strlen(found);
-            nameLength = length > 127 ? 127 : length;
+            nameLength = min(127, length);
             strncpy(track, found, nameLength);
         }
         track[nameLength] = 0;

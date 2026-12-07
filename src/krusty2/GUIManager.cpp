@@ -337,7 +337,7 @@ int GUIManager::RenderPost3D()
         }
         GameObject::RenderPost3D();
     } else {
-        waitFrames = waitFrames - 1 < 0 ? 0 : waitFrames - 1;
+        waitFrames = max(0, waitFrames - 1);
         g_TrackGame->renderTarget->Clear(NULL, 0);
         if (!waitFrames && redrawBackground) {
             redrawBackground->MarkAllDirty();
@@ -877,7 +877,7 @@ void ToolTip::ShowText(const char* text, int* position, float time)
             screenArea.left = position[0];
             screenArea.top = position[1];
             left = screenArea.left - width / 2;
-            left = left < 0 ? 0 : left;
+            left = max(0, left);
             screenArea.left = __min(target->targetWidth - width, left);
             screenArea.top = __min(target->targetHeight - height, screenArea.top);
             screenArea.right = screenArea.left + width;

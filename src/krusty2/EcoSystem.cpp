@@ -171,7 +171,7 @@ int VegetationDefinition::LoadModel(TextureMapManager* textures, int modelFlags)
     }
     if (name[0]) {
         int nameLength = strlen(name);
-        int length = nameLength > 0x103 ? 0x103 : nameLength;
+        int length = min(0x103, nameLength);
         strncpy(path, name, length);
         path[length] = 0;
         strcat(path, ".slt");
@@ -649,7 +649,7 @@ int EcoSystem::ReadEst(char* path, FileStream* stream)
     int i;
     if (!stream && strstr(path, ".est")) {
         int pathLength = strlen(path);
-        int length = pathLength > 0x103 ? 0x103 : pathLength;
+        int length = min(0x103, pathLength);
         strncpy(name, path, length);
         name[length] = 0;
         strcpy(strstr(name, ".est"), ".esb");
@@ -717,7 +717,7 @@ int EcoSystem::ReadEst(char* path, FileStream* stream)
             placementBmp[0] = 0;
         } else {
             int valueLength = strlen(value);
-            int length = valueLength > 0x7f ? 0x7f : valueLength;
+            int length = min(0x7f, valueLength);
             strncpy(placementBmp, value, length);
             placementBmp[length] = 0;
         }
@@ -749,7 +749,7 @@ int EcoSystem::ReadEst(char* path, FileStream* stream)
                 probabilityTga[0] = 0;
             } else {
                 int valueLength = strlen(value);
-                int length = valueLength > 0x7f ? 0x7f : valueLength;
+                int length = min(0x7f, valueLength);
                 strncpy(probabilityTga, value, length);
                 probabilityTga[length] = 0;
             }
@@ -905,7 +905,7 @@ int EcoSystem::WriteEsb(const char* path)
     unsigned char length;
     int i;
     int pathLength = strlen(path);
-    int count = pathLength > 0x103 ? 0x103 : pathLength;
+    int count = min(0x103, pathLength);
     strncpy(name, path, count);
     name[count] = 0;
     strcpy(strrchr(name, '.'), ".esb");
@@ -1003,7 +1003,7 @@ void EcoSystem::WriteListing(const char* path)
     char name[0x104];
     int i;
     int pathLength = strlen(path);
-    int length = pathLength > 0x103 ? 0x103 : pathLength;
+    int length = min(0x103, pathLength);
     strncpy(name, path, length);
     name[length] = 0;
     strcpy(strrchr(name, '.'), ".txt");
@@ -2075,7 +2075,7 @@ int PreloadEcosystem(TextureMapManager* textures, char* path, FileStream* stream
     g_UnknownGlobal59af10 = 0;
     if (!stream && strstr(path, ".est")) {
         int pathLength = strlen(path);
-        int count = pathLength > 0x103 ? 0x103 : pathLength;
+        int count = min(0x103, pathLength);
         strncpy(esbName, path, count);
         esbName[count] = 0;
         strcpy(strstr(esbName, ".est"), ".esb");

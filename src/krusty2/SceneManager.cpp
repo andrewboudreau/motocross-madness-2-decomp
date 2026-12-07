@@ -114,7 +114,7 @@ FileStream* SceneArchiveFinder::OpenSceneArchive(const char* name)
         return NULL;
     }
     int length = strlen(scene);
-    int count = length > 0x3f ? 0x3f : length;
+    int count = min(0x3f, length);
     strncpy(sceneArchiveName, scene, count);
     sceneArchiveName[count] = 0;
     return sceneArchive;
@@ -1516,7 +1516,7 @@ int Scene::ReadAnimations(LightManager* lights, TextureMapManager* textureManage
         strncpy(animationTable->entries[i].fileName, file, count);
         animationTable->entries[i].fileName[count] = 0;
         length = strlen(file);
-        int size = length > 0x103 ? 0x103 : length;
+        int size = min(0x103, length);
         strncpy(colPath, file, size);
         colPath[size] = 0;
         strcpy(strrchr(colPath, '.'), ".col");
@@ -2021,7 +2021,7 @@ int AddResource(ResourceManager* manager, const char* name, const char* path)
 static inline void CopyPathPart(char* to, const char* from)
 {
     int length = strlen(from);
-    int count = length > 0x103 ? 0x103 : length;
+    int count = min(0x103, length);
     strncpy(to, from, count);
     to[count] = 0;
 }

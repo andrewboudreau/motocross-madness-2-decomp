@@ -161,7 +161,7 @@ GameObject* KrustyUI::Create(RenderTarget* target, int showIntro)
     for (int i = 0; i < 36; i++) {
         g_TrackGame->LoadResourceString(5000 + i, text, 128);
         length = strlen(text);
-        count = length > 15 ? 15 : length;
+        count = min(15, length);
         strncpy(g_ResourceNames[i], text, count);
         g_ResourceNames[i][count] = 0;
     }
@@ -170,11 +170,11 @@ GameObject* KrustyUI::Create(RenderTarget* target, int showIntro)
         scale = (float)atof(text);
     if (g_TrackGame->LoadResourceString(0xff2, text, 128)) {
         length = strlen(text);
-        count = length > 127 ? 127 : length;
+        count = min(127, length);
         strncpy(font, text, count);
     } else {
         length = strlen("Arial");
-        count = length > 127 ? 127 : length;
+        count = min(127, length);
         strncpy(font, "Arial", count);
     }
     font[count] = 0;
@@ -676,16 +676,16 @@ void KrustyUI::LoadBikesAndRiders()
             block.GetInt("Availability", 1, &availability);
             manufacturers = (KrustyUIModelRecord*)ResizeDebugBlock(manufacturers, (manufacturerCount + 1) * sizeof(KrustyUIModelRecord));
             int length = strlen(name);
-            int copyLength = length > 63 ? 63 : length;
+            int copyLength = min(63, length);
             strncpy(manufacturers[manufacturerCount].displayName, name, copyLength);
             manufacturers[manufacturerCount].displayName[copyLength] = 0;
             length = strlen(model);
-            copyLength = length > 63 ? 63 : length;
+            copyLength = min(63, length);
             strncpy(manufacturers[manufacturerCount].modelFile, model,
                     copyLength);
             manufacturers[manufacturerCount].modelFile[copyLength] = 0;
             length = strlen(uiModel);
-            copyLength = length > 63 ? 63 : length;
+            copyLength = min(63, length);
             strncpy(manufacturers[manufacturerCount].uiModelFile, uiModel,
                     copyLength);
             manufacturers[manufacturerCount].uiModelFile[copyLength] = 0;
@@ -703,11 +703,11 @@ void KrustyUI::LoadBikesAndRiders()
                 bikes[bikeCount].manufacturer = manufacturerCount;
                 bikes[bikeCount].engineSizeSelectable = 0;
                 length = strlen(bikeName);
-                copyLength = length > 63 ? 63 : length;
+                copyLength = min(63, length);
                 strncpy(bikes[bikeCount].displayName, bikeName, copyLength);
                 bikes[bikeCount].displayName[copyLength] = 0;
                 length = strlen(texture);
-                copyLength = length > 63 ? 63 : length;
+                copyLength = min(63, length);
                 strncpy(bikes[bikeCount].texture, texture, copyLength);
                 bikes[bikeCount].texture[copyLength] = 0;
                 sprintf(key, "BikeEngineSize_%02d", j);
@@ -738,11 +738,11 @@ void KrustyUI::LoadBikesAndRiders()
             riders = (KrustyUIModelRecord*)ResizeDebugBlock(riders, (riderCount + 1) * sizeof(KrustyUIModelRecord));
             riders[riderCount].uiModel = NULL;
             int length = strlen(riderName);
-            int copyLength = length > 63 ? 63 : length;
+            int copyLength = min(63, length);
             strncpy(riders[riderCount].displayName, riderName, copyLength);
             riders[riderCount].displayName[copyLength] = 0;
             length = strlen(file);
-            copyLength = length > 127 ? 127 : length;
+            copyLength = min(127, length);
             strncpy(riders[riderCount].modelFile, file, copyLength);
             riders[riderCount].modelFile[copyLength] = 0;
             riders[riderCount].availability = availability;
@@ -890,7 +890,7 @@ int KrustyUI::ResolveBikeFile(const char* name, char* text, int size)
         sprintf(path, "%s\\%s", "Res", name);
     } else {
         int length = strlen(name);
-        int count = length > 127 ? 127 : length;
+        int count = min(127, length);
         strncpy(path, name, count);
         path[count] = 0;
     }
@@ -920,7 +920,7 @@ int KrustyUI::ResolveRiderFile(const char* name, char* text, int size)
         sprintf(path, "%s\\%s", "Res", name);
     } else {
         int length = strlen(name);
-        int count = length > 127 ? 127 : length;
+        int count = min(127, length);
         strncpy(path, name, count);
         path[count] = 0;
     }
@@ -947,7 +947,7 @@ int KrustyUI::AddEntry(int directoryIndex, int scene, int series, const char* na
     entries[entryCount].scene = scene;
     entries[entryCount].series = series;
     int length = strlen(name);
-    int count = length > 63 ? 63 : length;
+    int count = min(63, length);
     strncpy(entries[entryCount].fileName, name, count);
     entries[entryCount].fileName[count] = 0;
     entries[entryCount].trackFileTime = fileTime;
@@ -999,7 +999,7 @@ void KrustyUI::RecordHighScoreTable(int table)
         break;
     default: {
         int length = strlen(g_TrackGame->mode.raceSettings.trackName);
-        int count = length > 127 ? 127 : length;
+        int count = min(127, length);
         strncpy(name, g_TrackGame->mode.raceSettings.trackName, count);
         name[count] = 0;
         break;

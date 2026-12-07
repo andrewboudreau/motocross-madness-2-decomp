@@ -92,7 +92,7 @@ int DebugOverlay::LoadFont()
         font.lfItalic = 0;
         font.lfWeight = 0;
         int length = strlen("Courier");
-        int copyLength = length > 31 ? 31 : length;
+        int copyLength = min(31, length);
         strncpy(font.lfFaceName, "Courier", copyLength);
         font.lfFaceName[copyLength] = 0;
         HFONT handle = CreateFontIndirectA(&font);
@@ -188,7 +188,7 @@ void DebugOverlay::SetRowText(int row, const char* text, int flag)
 {
     if (row < rowLimit && strcmp(rows[row].text, text) != 0) {
         int length = strlen(text);
-        int n = length > 0x7f ? 0x7f : length;
+        int n = min(0x7f, length);
         strncpy(rows[row].text, text, n);
         rows[row].text[n] = 0;
         rows[row].color = 0xffffff;

@@ -1281,7 +1281,7 @@ int BaseQuarryEvent::OnNetworkMessage(int type, void* data, int from, int to, in
         for (int i = 0; i < g_TrackGame->mode.racerCount; i++) {
             if (g_TrackGame->mode.racers[i].networkPlayerId == leave->playerId) {
                 int n = strlen(g_TrackGame->mode.racers[i].playerName);
-                int length = n > 0x7f ? 0x7f : n;
+                int length = min(0x7f, n);
                 strncpy(name, g_TrackGame->mode.racers[i].playerName, length);
                 name[length] = 0;
                 break;
