@@ -18,6 +18,7 @@
 #include "TrackGame.h"
 #include "ResourceEntry.h"
 #include "EAXProperties.h"
+#include "SdkCompat.h"
 
 // Devices recorded by the enumeration callback.
 //! codegen: a file global; a class static would renumber every includer's `$E` names -> PCAUDIO.md#g_enumeratedsounddevicecount
@@ -26,32 +27,6 @@ int g_EnumeratedSoundDeviceCount;
 // The game's sound interface.
 //! codegen: a macro; as an inline function the two loads take other registers -> PCAUDIO.md#soundsystem
 #define SoundSystem() ((PCSoundInterface*)g_TrackGame->soundInterface)
-
-// dsound.h values; this unit declares the DirectSound interfaces itself.
-#define DSSCL_PRIORITY              0x00000002
-#define DSBCAPS_PRIMARYBUFFER       0x00000001
-#define DSBCAPS_STATIC              0x00000002
-#define DSBCAPS_LOCHARDWARE         0x00000004
-#define DSBCAPS_LOCSOFTWARE         0x00000008
-#define DSBCAPS_CTRL3D              0x00000010
-#define DSBCAPS_CTRLFREQUENCY       0x00000020
-#define DSBCAPS_CTRLPAN             0x00000040
-#define DSBCAPS_CTRLVOLUME          0x00000080
-#define DSBCAPS_CTRLPOSITIONNOTIFY  0x00000100
-#define DSBCAPS_GETCURRENTPOSITION2 0x00010000
-#define DSBCAPS_MUTE3DATMAXDISTANCE 0x00020000
-#define DSBPLAY_LOOPING             0x00000001
-// DirectX 7 dsound.h values, which the DirectX 5 VC98 DSOUND.H predates. The
-// unit also uses DirectX 7's DS3DALG_NO_VIRTUALIZATION.
-#define DSBCAPS_LOCDEFER            0x00040000
-#define DSBPLAY_LOCHARDWARE         0x00000002
-#define DSBPLAY_LOCSOFTWARE         0x00000004
-#define DSBSTATUS_PLAYING           0x00000001
-#define DSBSTATUS_BUFFERLOST        0x00000002
-#define DS3D_DEFERRED               0x00000001
-#define DS3DMODE_DISABLE            0x00000002
-#define KSPROPERTY_SUPPORT_GET      0x00000001
-#define KSPROPERTY_SUPPORT_SET      0x00000002
 
 // Copies at most 0x103 characters of `name` to `to` and terminates them.
 #define CopySoundName(to, name)                          \
