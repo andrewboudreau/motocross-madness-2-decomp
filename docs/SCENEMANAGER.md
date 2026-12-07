@@ -166,8 +166,7 @@ table, caster, light and entry fields through SceneManager.h's declarations.
 ## The model and animation readers
 
 Both sit in retail order between `0x004ecc10` (Stadium) and `0x004edf20`
-(shadow receivers), with the views they use declared just above them. They
-moved in from `samples/track/SceneManagerNearMisses.cpp`.
+(shadow receivers), with the views they use declared just above them.
 
 - `0x004ecd60` `ReadStaticModels` (4543 bytes with its padding and jump
   table) is strict exact (4536 of 4536 compared positions; a calibration
@@ -263,10 +262,9 @@ SceneManager.cpp's tagged definitions, in retail order.
 
 ### Scene::Tick
 
-- Moved in from `samples/game/SceneTick.cpp` at its retail position, between
-  slot 7 `0x004eaab0` and `0x004eaec0`; exact (958 bytes, a calibration
-  case). It was 904/958 with esi/edi swapped in the random-set loop and the
-  loop's locals in other frame slots. Two source shapes close it, and each
+- At its retail position, between slot 7 `0x004eaab0` and `0x004eaec0`;
+  exact (958 bytes, a calibration case). It was 904/958 with esi/edi
+  swapped in the random-set loop and the loop's locals in other frame slots. Two source shapes close it, and each
   alone is not enough: one function-scope `i` serves both loops, which puts
   the random-set counter in the first loop's frame slot (a separate `j`:
   934), and the swapped-in entry is kept in its own variable `picked`,
