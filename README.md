@@ -17,8 +17,8 @@ functions still differ.
 | Measure | Value |
 |---|---|
 | Source build | 222/222 translation units compile and link: 191 in `src/reconstructed` and 31 in `src/krusty2`; no bring-up or sample code |
-| Linked census | 2672 of 2839 bound functions of 32 bytes or more are strict exact: 860,049 of 1,184,819 bytes (72.6%); 167 differ |
-| Calibration | 3056 of 3057 selected targets strict exact, in 3108 cases |
+| Linked census | 2675 of 2839 bound functions of 32 bytes or more are strict exact: 864,745 of 1,184,871 bytes (73.0%); 164 differ |
+| Calibration | 3059 of 3060 selected targets strict exact, in 3111 cases |
 | Live runs | A source build last ran on 2026-11-05: boot, menus, a race on the Donner Pass stunt quarry (rider, standings, radar and speedometer drawn), back to the menu, exit (640x480x16, hardware Direct3D under the runtime shim). The current build has not been run live since, and gameplay beyond that run is unverified. |
 
 Calibration counts selected targets, not the whole game; the linked census is

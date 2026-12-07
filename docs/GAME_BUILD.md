@@ -59,9 +59,9 @@ how to reproduce them are in [HANDOFF.md](HANDOFF.md)):
   31 in `src/krusty2`. No sample is linked, and `src/bringup` is gone.
   Two more sources compile inside the units that include them
   (`included_sources`).
-- The linked census (`tools/linked_accuracy.py --strict`) finds 2672 of 2839
-  bound functions of 32 bytes or more strict exact: 860,049 of 1,184,819 bytes
-  (72.6%). 167 bodies differ.
+- The linked census (`tools/linked_accuracy.py --strict`) finds 2675 of 2839
+  bound functions of 32 bytes or more strict exact: 864,745 of 1,184,871 bytes
+  (73.0%). 164 bodies differ.
 - Still open ([ROADMAP.md](ROADMAP.md) W3): 76 link aliases, 398 static initializers
   (`.CRT$XCU` entries) against retail's 351, and no `.rsrc` section.
 - A source build last ran live on 2026-11-05

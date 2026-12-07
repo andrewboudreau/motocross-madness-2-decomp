@@ -36,14 +36,14 @@ and has all of these:
 4. A behaviour proof: its emu case passes at fpcw 0x27f and 0x7f with at least
    800 cases, every probe address is reached, and a planted mutation is caught.
 
-## Where things stand (2026-12-07, 848543b1)
+## Where things stand (2026-12-07)
 
 | Measure | Value |
 |---|---|
 | Game build | 222/222 TUs compile and link (191 reconstructed, 31 krusty2; no bring-up, no sample) |
-| Linked census, bodies of 32 bytes or more | 2672/2839 strict exact; 860,049 of 1,184,819 bytes (72.6%); 167 nonexact, 16 of them masked-exact |
-| Linked census, all sizes | 3355/3522 strict exact (72.9% of bytes) |
-| Calibration | 3056/3057 pairs, 3108 cases (SetFollowedRacer only) |
+| Linked census, bodies of 32 bytes or more | 2675/2839 strict exact; 864,745 of 1,184,871 bytes (73.0%); 164 nonexact, 16 of them masked-exact |
+| Linked census, all sizes | 3358/3522 strict exact (73.3% of bytes) |
+| Calibration | 3059/3060 pairs, 3111 cases (SetFollowedRacer only) |
 | Physics `--strict` | 1095/1154 |
 | `audit_bindings` | 227 files, 14449 bindings, 0 findings |
 | Vtable audit | 7315/7317 slots ok, 2 informational |

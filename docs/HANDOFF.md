@@ -13,8 +13,8 @@ chronology. Replace this file when the state changes; don't append to it.
 
 | Gate | Value |
 |---|---|
-| Calibration (`config/decompilation_progress.json`) | 3056/3057 exact pairs, 3108 cases, 3101 strict rows, 3093 distinct. The one nonexact pair is SetFollowedRacer 0x4a9e80. |
-| Linked census `python tools/linked_accuracy.py --strict` | 2672/2839 bound bodies of 32 bytes or more strict exact, 860,049 of 1,184,819 bytes (72.6%); 167 nonexact, 16 of them masked-exact. All sizes: 3355/3522, 72.9%. |
+| Calibration (`config/decompilation_progress.json`) | 3059/3060 exact pairs, 3111 cases, 3104 strict rows, 3096 distinct. The one nonexact pair is SetFollowedRacer 0x4a9e80. |
+| Linked census `python tools/linked_accuracy.py --strict` | 2675/2839 bound bodies of 32 bytes or more strict exact, 864,745 of 1,184,871 bytes (73.0%); 164 nonexact, 16 of them masked-exact. All sizes: 3358/3522, 73.3%. |
 | Physics runner `python tools/run_physics_samples.py --strict` | 1095/1155 strict exact |
 | Game build `python tools/build_game.py` | 222/222 TUs compile and link; no sample or bring-up code is linked. Last live run 2026-11-05; see ROADMAP W2. |
 | `tools/audit_bindings.py` | 227 files, 14449 bindings, 0 findings |
