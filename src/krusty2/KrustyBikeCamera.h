@@ -1,3 +1,8 @@
+// KrustyBikeCamera.h
+//
+// The camera that follows a racer through a race. It keeps its view and
+// presets in the game's mode settings, so that they carry over from one
+// camera to the next.
 #ifndef KRUSTY_BIKE_CAMERA_H
 #define KRUSTY_BIKE_CAMERA_H
 
@@ -6,26 +11,20 @@
 #include "BikeCamera.h"
 #include "RaceView.h"
 
-// The followed racer (+0x3b4) is the KrustyBike (krusty2/KrustyBikeCore.h).
 class KrustyBike;
 
-// RTTI: KrustyBikeCamera : BikeCamera. Its code (0x00497cb0..0x004987ec) follows
-// KrustyBike.cpp's but ends with its own Math3D vector set, so it is a separate
-// unit; the file name is ours.
-// It keeps the camera state and presets in the 0x0056e26c object so they
-// survive between cameras.
 class KrustyBikeCamera : public BikeCamera {
 public:
     explicit KrustyBikeCamera(int flags);
-    virtual ~KrustyBikeCamera();          // 0x00497d80 (deleting wrapper 0x00497d60)
+    virtual ~KrustyBikeCamera();
 
-    // BikeCamera's setup (0x00416e80), then the "FlybyCam.vue"
-    // frames; this or 0.
+    // BikeCamera's setup, then the "FlybyCam.vue" frames; returns this, or 0
+    // when the setup failed.
     KrustyBikeCamera* SetupFlyby(void* context, float fieldOfViewEaseRate, float distanceEaseRate, float initialLookAhead,
                                             float initialFollowHeight, float initialYawOffset, int capacity, int count,
                                             const int* list);
 
-    virtual int Tick(float frameTime);                 // 0x00497e20 (near miss)
+    virtual int Tick(float frameTime);
 
     virtual int OnControlPress(ControlEvent* event, InputButtonState* entry);
     virtual Vector3 GetStateFiveFollowPoint(float dt);
@@ -40,9 +39,8 @@ public:
     virtual void SaveCameraState();
     virtual void RestoreCameraState();
 
-    // Inline (three times in BikeRace::AimCamera 0x0041eb20, once in the
-    // quarry loader 0x004de590): follows `racer`, showing the previous racer's
-    // model again and hiding the new one's (KrustyBikeCameraFollow.h).
+    // Follows `racer` (KrustyBikeCameraFollow.h, which BikeRace::AimCamera and
+    // the quarry loader include).
     void StartFollowing(KrustyBike* racer);
 
     KrustyBike* krustyBike;          // the followed racer

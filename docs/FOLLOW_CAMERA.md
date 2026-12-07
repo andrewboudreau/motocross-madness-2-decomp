@@ -208,13 +208,7 @@ Slots 34, 35 and 48 take the frame time as a `float`: FollowCamera slot 10
 (`0x00465c20`) pushes its `dt` as slot 48's last argument, slot 48 forwards it
 to slot 34 and (after `a`) to slot 35, and BikeCamera's and KrustyBikeCamera's
 slot 34 load it with `fld`/`fmul`. VehicleCamera slot 35 (`0x0052c510`) never
-reads it, so slot 35's type rests on the caller only. BikeCamera and
-KrustyBikeCamera slot 34 share an inline dot product summed `z + (x + y)` that
-matches only with the returned vector's x read through a by-value accessor
-(`VectorX(a) * b.x`): retail loads that x before the member's but the y and z
-products the other way round, and no term order, grouping, operand order,
-`operator[]`, parameter form or reference local gives that with plain member
-access.
+reads it, so slot 35's type rests on the caller only.
 The plate-number painter after BikeCamera's code
 (`0x00417500..0x00417aff`, see [BIKERACE](BIKERACE.md)) is not BikeCamera's.
 
@@ -222,11 +216,8 @@ Several shapes record source structure:
 
 - **FollowCamera slot 75 is inline.** Its body is inlined into both
   overrides, and its out-of-line copy sits far away at `0x00404fc0`.
-  VehicleCamera slot 74 is also inline, emitted next to BikeCamera code.
 - **VehicleCamera slot 75's helper.** It needs a two-return inline helper:
   only that makes VC6 materialise the `sete` result before testing it.
-- **VehicleCamera slot 74's local.** It needs a named `bool` local for
-  `setne al` to land straight in the return register.
 - **BikeCamera's "Head" lookup.** The lookup is its own statement. Nesting it
   inside the position call makes VC6 push the outer call's arguments first.
 - **VehicleCamera slot 57's cap.** The capped frame time is a new local
@@ -237,45 +228,6 @@ VehicleCamera.cpp's extent: its `.CRT$XCU` set (336-339) is emitted between
 slot 51 (`0x0052cec0`) and slot 75 (`0x0052d010`); the zero vector the code
 reads is that set's, so the vectors are file statics of the unit. vfwdeco.cpp
 starts at `0x0052d050`.
-
-Slot 36 (`0x0052cc80`, 573 bytes) is exact. Its tolerances are 10 while
-vehicle +0x434 > 0.1, else 0.01, and it returns +0x274 as the bool result
-(so +0x274 is `bool`). Like FollowCamera slot 36 it needs `bool result`
-joins: one for the low-speed path (`force` gives false, otherwise +0x274)
-and one for the disabled path (`force` gives true, otherwise false stored
-to +0x277). With constant returns VC6 stores the immediate and cross-jumps
-the final `return false` into the stored path's tail.
-
-Slot 68 matches with two source facts: retail multiplies by 1/32.2 and by
-1.5 separately (VC6 folds the constants of a plain `y * a * b`, so the first
-product is cast to `float`), and the 0.19 lift reads `(heading * lead).y`,
-the y of the vector product, not a fresh `heading.y * lead`.
-
-Slot 41 (`0x0052c030`, 1240 bytes, exact) is the followed heading. In
-vehicle mode below |speed| 10 it blends the vehicle's +0x88 × max(+0xbc,
-0.01) towards slot 33's velocity (negated unless vehicle +0x440) by
-|speed| / 10, flattens it, normalises it in place and eases it from +0x29c
-with weights 0.82/0.18. Faster, it uses the velocity with y halved and
-eased. Outside vehicle mode it takes the first axis from `0x004fc4f0` of the
-target's model, or the z axis. Two source facts:
-- The lead weight is `/ 10.0f`. VC6 turns it into a multiply by the
-  reciprocal constant `0x005511cc`, not the literal 0.1f at `0x005507d0`.
-- The normalisations are written out in the body, with the squared length
-  from an inline `LengthSquared(const Vector3&)`. Then the slow branch scales
-  x as `fld x; fmul st(1)`, as retail does. An inline normalising helper, or
-  a squared length written in the body, gives `fld st(0); fmul x`.
-The weights `0x00558d64`/`0x00558d68` are literals (`__real` constants
-placed after the vtable).
-
-Slot 35 (`0x0052c510`) tests its `a` argument as a byte, so FollowCamera.h
-declares it `unsigned char` (slot 48's int argument still passes without
-conversion code); +0x2d8 is a float. It matches when `direction` is
-scaled through one pointer in both range arms and the short range is
-written `scaled->x *= (range *= 0.25f)`. Retail's reach product takes x as
-`fld x; fmul st(1)`, which VC6 emits only when nothing stored
-`direction.x` directly earlier in the function. The short range takes x as
-`fld st(0); fmul x`, the form of an assignment expression's first use
-(docs/VC6_PATTERN_CORPUS.md section 6, rules 5 and 6).
 
 ## KrustyBikeCamera
 
@@ -305,82 +257,9 @@ cameras. All bodies below are strict exact.
 Slot 58's frame holds a 0x8c-byte message object and a `char[260]` text
 buffer (MAX_PATH), although it asks for at most 0x80 characters.
 
-Slot 10 (`0x00497e20`, 352 bytes plus a 6-entry jump table) is a near miss in
-`src/krusty2/KrustyBikeCamera.cpp` (313 of 376 bytes with the jump table). It picks
-its view from the global's +0x558..+0x568 objects by +0x2d74 (case order 2, 3,
-0, 1/5, 4 in the code). While the view is available it drives FollowCamera
-slots 46 and 47 from it; slot 46's up vector is the unit's y axis
-(`0x0067c3e8`) and the latch is a file static at `0x0067c3f4` (no
-initialisation guard). From the second `0x004210f0` call on, VC6 rotates the
-scratch registers (edx/ecx/eax in retail).
-
 The KrustyBikeCamera code runs `0x00497cb0..0x004987ec`; its vector set closes
 the unit, and KrustyBike.cpp's own set (`.CRT$XCU` 155-158, `0x00491190`) is a
 separate one, so the two are different translation units.
-
-### Slot 10: forms tried
-
-The byte counts below are those measured in the former sample (with the
-2.0 constant bound); none moved the register rotation.
-
-Declaring the locals at the top, in the block, in either order or as an
-array, an else form, a named bool for the +0x18e test, a local for
-+0x560 and a named int switch value all leave it unchanged.
-Also unchanged: 0..15 dead locals, 0..12 file-scope declarations (prototypes,
-structs, statics, inline functions) before the function, a Vector3 pointer for
-slot 47, a float local for the height, `2.0f + y`, explicit this-> calls, a
-local for cameraState, `== false`, and the tail nested in an else. A view
-local for the second call and setting the flag last are worse.
-Session 14 (all 337): `= 1` for the flag, casts on the slot 46/47 vector
-arguments, `!= 0` and `== 0` tests, `== false`, an empty-then-else form,
-a `starting` bool local, and dead statements (a discarded load, an unused
-int, a scoped pointer) ahead of the second call. The rotation also
-reaches the restore tail in the other branch.
-Session 25 (all 337): pointer, reference and up-axis locals for the
-vector arguments, event/view/game locals, float and reference locals in
-the tail, a comma return, `BikeCamera::` on the three direct calls,
-inline wrappers for them and a local for the static flag. Clue: with the
-0x004210f0 call made virtual (380 bytes, so not retail's direct call)
-every later register matches and only that call and the last Tick's
-`mov ecx, [frameTime] ; push ecx ; mov ecx, esi` differ, so retail has
-exactly one more live temporary at that direct call.
-Tick, argument-order sweep of 2026-11 (all 337): the event, racer,
-position, height and pending-view reads through inline accessors (by
-reference and by value), inline wrappers around WriteRelativePositions,
-an int-returning view of 0x004210f0 with the result in a dead local or
-tested in an empty if, every order of the flag store, the first call and
-BuildOrientationBasis, the PlayRecordedFrame result in a bool local,
-through this->, as a comma return or tested, and an `int result = 1`
-local. Probe only: a virtual view of the FIRST 0x004210f0 call fixes
-every later register (14 instruction diffs, sizes shift); virtual at the
-second call does not (19).
-Wave 26 (33 renderings, all 313 of 376 with the table, the same code):
-the static flag copied into a bool or int local (declared with the copy
-or assigned inside the test) and that known-zero local passed as the
-first call's last argument, stored back negated, or selected through a
-ternary. The call ahead of the flag store is far worse (150).
-Wave 32 (337): a Vector3-derived local type with its own empty constructor
-for either or both vectors, in either declaration order; with a destructor
-as well the function gets an EH frame (412 bytes).
-2026-11-28 (all 337, the same 23 differing instructions): `&first.x`
-style member addresses for slot 46's or the first call's vectors, a
-`Vector3 v[2]` array addressed as `&v[i]` or `v + i`, the call on
-`raceView` without the BikeRace cast, a `(void*)` event argument, the flag
-set as `!flag` or `flag++`, `2.0f + y`, a comma expression after slot 46
-and an empty-then-else test.
-Also 2026-11-28: the shared tail duplicated into the earlier arm with its
-own `return` (both arm orders) is not tail-merged here (380 bytes, 32-33
-differing instructions). 2026-11-29: a tail copy ending in `return 1` in the
-pending-view arm alone (404 bytes), in the restore arm alone (400) or in both
-(428) is not merged either.
-2026-12-07: the block-scoped-temporary lever of ProcessCameraInput, as a
-`position`/`direction` pair declared in the first-use block and another for
-the second call (either declaration order in each): VC6 then keeps four
-Vector3 slots (frame 0x30) and the rotation is unchanged (329). A
-zero-offset upcast of the event argument in either or both calls stays at
-337; a function-local static flag is worse (29 differing instructions).
-0x004210f0 has no absolute reference in the image, so it is in no vtable;
-retail's direct call is not a qualified virtual call.
 
 ## FollowCam.cpp extent and the second wave
 
@@ -676,3 +555,153 @@ state 4 saves it. The code already matched; the function's extent includes one
 alignment NOP and the 5-entry jump table. Retail has the same layout: all five
 entries (`0x00466e77`–`0x00466eb3`) and the table reference resolve to the
 retail addresses when each label is placed at its function offset.
+
+## VehicleCamera, BikeCamera and KrustyBikeCamera functions
+
+The tagged definitions of `VehicleCamera.h`, `VehicleCamera.cpp`,
+`BikeCamera.cpp` and `KrustyBikeCamera.cpp`, in source order.
+
+### VehicleCamera::IsSubjectCrashed
+
+Slot 74 is inline in the class: its out-of-line copy (`0x00417490`) is
+emitted next to BikeCamera's code. It needs a named `bool` local for
+`setne al` to land straight in the return register.
+
+### VehicleCamera::LookAtTargetPoint
+
+Slot 68 (`0x0052bcf0`, 684 bytes, exact) matches with two source facts:
+retail multiplies by 1/32.2 and by 1.5 separately (VC6 folds the constants
+of a plain `y * a * b`, so the first product is cast to `float`), and the
+0.19 lift reads `(heading * lead).y`, the y of the vector product, not a
+fresh `heading.y * lead`.
+
+### VehicleCamera::ComputeFollowHeading
+
+Slot 41 (`0x0052c030`, 1240 bytes, exact) is the followed heading. In
+vehicle mode below |speed| 10 it blends the vehicle's +0x88 × max(+0xbc,
+0.01) towards slot 33's velocity (negated unless vehicle +0x440) by
+|speed| / 10, flattens it, normalises it in place and eases it from +0x29c
+with weights 0.82/0.18. Faster, it uses the velocity with y halved and
+eased. Outside vehicle mode it takes the first axis from `0x004fc4f0` of the
+target's model, or the z axis. Two source facts:
+- The lead weight is `/ 10.0f`. VC6 turns it into a multiply by the
+  reciprocal constant `0x005511cc`, not the literal 0.1f at `0x005507d0`.
+- The normalisations are written out in the body, with the squared length
+  from an inline `LengthSquared(const Vector3&)`. Then the slow branch scales
+  x as `fld x; fmul st(1)`, as retail does. An inline normalising helper, or
+  a squared length written in the body, gives `fld st(0); fmul x`.
+The weights `0x00558d64`/`0x00558d68` are literals (`__real` constants
+placed after the vtable).
+
+### VehicleCamera::ComputeLookAheadPoint
+
+Slot 35 (`0x0052c510`, 1267 bytes, exact) tests its `a` argument as a byte,
+so FollowCamera.h declares it `unsigned char` (slot 48's int argument still
+passes without conversion code); +0x2d8 is a float. It matches when `direction` is
+scaled through one pointer in both range arms and the short range is
+written `scaled->x *= (range *= 0.25f)`. Retail's reach product takes x as
+`fld x; fmul st(1)`, which VC6 emits only when nothing stored
+`direction.x` directly earlier in the function. The short range takes x as
+`fld st(0); fmul x`, the form of an assignment expression's first use
+(docs/VC6_PATTERN_CORPUS.md section 6, rules 5 and 6).
+The `Length` helper it inlines sums the squares as `(x*x) + y*y + z*z`, as
+retail does.
+
+### VehicleCamera::TrySettleOnPoint
+
+Slot 36 (`0x0052cc80`, 573 bytes) is exact. Its tolerances are 10 while
+vehicle +0x434 > 0.1, else 0.01, and it returns +0x274 as the bool result
+(so +0x274 is `bool`). Like FollowCamera slot 36 it needs `bool result`
+joins: one for the low-speed path (`force` gives false, otherwise +0x274)
+and one for the disabled path (`force` gives true, otherwise false stored
+to +0x277). With constant returns VC6 stores the immediate and cross-jumps
+the final `return false` into the stored path's tail, where retail
+materialises the 0 in al (`xor al, al; mov [esi+0x277], al`) and keeps a
+separate final tail.
+
+### VectorX, BikeCameraDot and KrustyCameraDot
+
+BikeCamera's and KrustyBikeCamera's slot 34 (GetStateFiveFollowPoint) share
+an inline dot product summed `z + (x + y)` that matches only with the
+returned vector's x read through a by-value accessor (`VectorX(a) * b.x`):
+retail loads that x before the member's but the y and z products the other
+way round, and no term order, grouping, operand order, `operator[]`,
+parameter form or reference local gives that with plain member access. Each
+file defines the pair.
+
+### KrustyBikeCamera::Tick
+
+Slot 10 (`0x00497e20`, 352 bytes plus a 6-entry jump table) is a near miss:
+337 of 376 bytes with the jump table (2026-12-07). It picks
+its view from the global's +0x558..+0x568 objects by +0x2d74 (case order 2, 3,
+0, 1/5, 4 in the code). While the view is available it drives FollowCamera
+slots 46 and 47 from it; slot 46's up vector is the unit's y axis
+(`0x0067c3e8`) and the latch is a file static at `0x0067c3f4` (no
+initialisation guard).
+
+Everything up to the second `0x004210f0` call (WriteRelativePositions)
+matches. From there to the end VC6 rotates the scratch registers: retail
+builds the arguments in ecx/eax/edx exactly like the first call and uses edx,
+ecx, eax in the tail; VC6 uses ecx/eax/edx/ecx, and eax, eax, edx in the tail.
+
+The byte counts below are those measured in the former sample (with the
+2.0 constant bound); none moved the register rotation.
+
+Declaring the locals at the top, in the block, in either order or as an
+array, an else form, a named bool for the +0x18e test, a local for
++0x560 and a named int switch value all leave it unchanged.
+Also unchanged: 0..15 dead locals, 0..12 file-scope declarations (prototypes,
+structs, statics, inline functions) before the function, a Vector3 pointer for
+slot 47, a float local for the height, `2.0f + y`, explicit this-> calls, a
+local for cameraState, `== false`, and the tail nested in an else. A view
+local for the second call and setting the flag last are worse.
+All at 337: `= 1` for the flag, casts on the slot 46/47 vector
+arguments, `!= 0` and `== 0` tests, `== false`, an empty-then-else form,
+a `starting` bool local, and dead statements (a discarded load, an unused
+int, a scoped pointer) ahead of the second call. The rotation also
+reaches the restore tail in the other branch.
+Also at 337: pointer, reference and up-axis locals for the
+vector arguments, event/view/game locals, float and reference locals in
+the tail, a comma return, `BikeCamera::` on the three direct calls,
+inline wrappers for them and a local for the static flag. Clue: with the
+0x004210f0 call made virtual (380 bytes, so not retail's direct call)
+every later register matches and only that call and the last Tick's
+`mov ecx, [frameTime] ; push ecx ; mov ecx, esi` differ, so retail has
+exactly one more live temporary at that direct call.
+An argument-order sweep (2026-11, all 337): the event, racer,
+position, height and pending-view reads through inline accessors (by
+reference and by value), inline wrappers around WriteRelativePositions,
+an int-returning view of 0x004210f0 with the result in a dead local or
+tested in an empty if, every order of the flag store, the first call and
+BuildOrientationBasis, the PlayRecordedFrame result in a bool local,
+through this->, as a comma return or tested, and an `int result = 1`
+local. Probe only: a virtual view of the FIRST 0x004210f0 call fixes
+every later register (14 instruction diffs, sizes shift); virtual at the
+second call does not (19).
+At 313 of 376 with the table (33 renderings, the same code):
+the static flag copied into a bool or int local (declared with the copy
+or assigned inside the test) and that known-zero local passed as the
+first call's last argument, stored back negated, or selected through a
+ternary. The call ahead of the flag store is far worse (150).
+At 337: a Vector3-derived local type with its own empty constructor
+for either or both vectors, in either declaration order; with a destructor
+as well the function gets an EH frame (412 bytes).
+2026-11-28 (all 337, the same 23 differing instructions): `&first.x`
+style member addresses for slot 46's or the first call's vectors, a
+`Vector3 v[2]` array addressed as `&v[i]` or `v + i`, the call on
+`raceView` without the BikeRace cast, a `(void*)` event argument, the flag
+set as `!flag` or `flag++`, `2.0f + y`, a comma expression after slot 46
+and an empty-then-else test.
+Also 2026-11-28: the shared tail duplicated into the earlier arm with its
+own `return` (both arm orders) is not tail-merged here (380 bytes, 32-33
+differing instructions). 2026-11-29: a tail copy ending in `return 1` in the
+pending-view arm alone (404 bytes), in the restore arm alone (400) or in both
+(428) is not merged either.
+2026-12-07: the block-scoped-temporary lever of ProcessCameraInput, as a
+`position`/`direction` pair declared in the first-use block and another for
+the second call (either declaration order in each): VC6 then keeps four
+Vector3 slots (frame 0x30) and the rotation is unchanged (329). A
+zero-offset upcast of the event argument in either or both calls stays at
+337; a function-local static flag is worse (29 differing instructions).
+0x004210f0 has no absolute reference in the image, so it is in no vtable;
+retail's direct call is not a qualified virtual call.

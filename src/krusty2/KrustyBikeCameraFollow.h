@@ -1,7 +1,7 @@
-// KrustyBikeCamera::StartFollowing, inline three times in BikeRace::AimCamera
-// (0x0041eb20) and once in the quarry loader (0x004de590): follows `racer`,
-// showing the previous racer's model again and hiding the new one's. Both
-// units include this after their other headers.
+// KrustyBikeCameraFollow.h
+//
+// KrustyBikeCamera::StartFollowing, which BikeRace::AimCamera and the quarry
+// loader expand inline; both include this after their other headers.
 #ifndef KRUSTY_BIKE_CAMERA_FOLLOW_H
 #define KRUSTY_BIKE_CAMERA_FOLLOW_H
 
@@ -10,6 +10,9 @@
 #include "D3DIMSoulTree.h"
 #include "KrustyBikeCore.h"
 
+// Follows `racer`. Unless the race forces high detail, the previous racer's
+// bike and rider lose their most detailed level and the new racer's get it
+// back.
 inline void KrustyBikeCamera::StartFollowing(KrustyBike* racer)
 {
     if (bike != 0 && !racer->race->forceHighLod) {

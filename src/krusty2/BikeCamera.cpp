@@ -1,24 +1,23 @@
+// BikeCamera.cpp
+//
+// The follow camera for a bike and its rider.
+
 #include "BikeCamera.h"
 #include "D3DIMSoulTree.h"
 #include "Wrecker.h"
 #include "BikeCore.h"
 
-// The unit's per-file vectors (Math3D.h's four constants); their initializers
-// 0x00417350..0x0041746b sit after slot 0x00417340 and build 0x00578e20,
-// 0x00578e30, 0x00578e40 and 0x00578e10. No code in this unit reads them.
+// The zero vector and the three unit axes; nothing in this file reads them.
 static const Vector3 kVec3Zero = Vector3(0.0f, 0.0f, 0.0f);
 static const Vector3 kVec3XAxis = Vector3(1.0f, 0.0f, 0.0f);
 static const Vector3 kVec3YAxis = Vector3(0.0f, 1.0f, 0.0f);
 static const Vector3 kVec3ZAxis = Vector3(0.0f, 0.0f, 1.0f);
 
-// By-value read of a vector's x. Slot 34's dot product needs it: retail loads
-// the returned vector's x before the member's but the member's y and z first,
-// and only this form gives that order (every term order, grouping, operand
-// order, operator[], pointer/by-value parameters and a reference local keep
-// the x product in the y/z order).
+// A vector's x, read by value.
+//! codegen: these two give retail's load order -> FOLLOW_CAMERA.md#vectorx-bikecameradot-and-krustycameradot
 static inline float VectorX(const Vector3& v) { return v.x; }
 
-// The inline dot product slot 34 uses; the grouping gives retail's y, x, z order.
+// The dot product GetStateFiveFollowPoint uses.
 static inline float BikeCameraDot(const Vector3& a, const Vector3& b)
 {
     return a.z * b.z + (VectorX(a) * b.x + a.y * b.y);
@@ -29,7 +28,6 @@ BikeCamera::BikeCamera(int flags) : VehicleCamera(flags)
     bike = 0;
 }
 
-// An explicit empty destructor.
 BikeCamera::~BikeCamera() {}
 
 BikeCamera* BikeCamera::SetupBikeCamera(void* context, float fieldOfViewEaseRate, float distanceEaseRate, float initialLookAhead,
@@ -41,8 +39,8 @@ BikeCamera* BikeCamera::SetupBikeCamera(void* context, float fieldOfViewEaseRate
     return this;
 }
 
-// Table entries 0 (rider's head) and 1 (target point) with two
-// values that depend on bike state 6, then slot 38.
+// Keeps the rider's head and the target point on screen, at lower rates when
+// the crash reason is 6.
 void BikeCamera::SteerToKeepTargetOnScreen(float dt)
 {
     bool special = bike->crashReason == 6;
@@ -76,11 +74,11 @@ Vector3 BikeCamera::GetTargetPoint()
     return result;
 }
 
-// In camera mode +0x276, the rider's part position led by the
-// bike's +0x604 -> +0x40 -> +0x154 vector times dt (scaled by
-// 4 - 0.006 * height below height 500); otherwise the target point plus the
-// +0x29c direction times a distance built from the dot product with slot
-// 33, the fov/zoom ratio and vehicle +0x438. Raised by 3.
+// In the crash view, the rider's position led by the wreck's velocity times
+// dt (and by 4 - 0.006 * the target distance below a distance of 500);
+// otherwise the target point moved along the followed heading by a distance
+// from the speed along it, the zoom and the vehicle's reference speed. Raised
+// by 3.
 Vector3 BikeCamera::GetStateFiveFollowPoint(float dt)
 {
     Vector3 result;

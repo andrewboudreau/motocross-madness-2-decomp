@@ -170,7 +170,8 @@ before the `add esp; ret 8` epilogue; the function is 1522 bytes.
 by-value accessors (`VectorX(*position)`); with `position->x` VC6 loads the
 scale first in either written order. EcoSystem.cpp tags the three accessors
 `//! codegen`. KrustyBikeCamera and BikeCamera slot 34 need the same accessor
-for one dot-product term ([FOLLOW_CAMERA](FOLLOW_CAMERA.md)).
+for one dot-product term
+([FOLLOW_CAMERA](FOLLOW_CAMERA.md#vectorx-bikecameradot-and-krustycameradot)).
 
 ### Vegetation::TestDistance
 
