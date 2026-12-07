@@ -6,8 +6,8 @@ has no RTTI and no `__FILE__` literal.
 ## Extent and identity
 
 The unit spans `0x0045ff80..0x00460acb`. It sits between EventManager.cpp
-(`0x0045e89a`) and FollowCam.cpp (`0x0046315a`). FastMath's initialisers
-start at `0x00460ad0`.
+(`0x0045e89a`; its vector set ends at `0x0045ff7b`) and FollowCam.cpp
+(`0x0046315a`). FastMath's initialisers start at `0x00460ad0`.
 
 The literals and the code follow Bruce Dawson's published
 ExceptionHandler.cpp (Game Developer, 1999) function by function:

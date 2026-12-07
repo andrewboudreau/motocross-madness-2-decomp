@@ -1,19 +1,14 @@
-// The crash reporter at 0x0045ff80..0x00460acb (no __FILE__, no RTTI). Its
-// literals ("errorlog.txt", "Error creating exception report", the
-// "a Control-C".."a Microsoft C++ Exception" table, " - file date is ")
-// are those of Bruce Dawson's published ExceptionHandler.cpp (Game
-// Developer, 1999), and the retail code follows that listing function by
-// function; the file name is borrowed from it (it also fits the link-order
-// bracket EventManager.cpp .. FollowCam.cpp). The names are that listing's,
-// which makes them external context, not retail evidence.
+// ExceptionHandler.h
+//
+// The crash reporter, after Bruce Dawson's published ExceptionHandler.cpp
+// (Game Developer, 1999), whose function names it keeps.
 #ifndef EXCEPTION_HANDLER_H
 #define EXCEPTION_HANDLER_H
 
 #include <windows.h>
 
-// The __except filter of the program's thread wrappers
-// (0x004a0c19 passes "main thread"). Its FS:[4] stack-top read is inline
-// assembly, as in retail.
+// The __except filter of the program's thread wrappers; WinMain passes
+// "main thread".
 int __cdecl RecordExceptionInfo(PEXCEPTION_POINTERS data, const char* Message);
 
 void hprintf(HANDLE LogFile, char* Format, ...);

@@ -1,8 +1,8 @@
-// Crash reporter, 0x0045ff80..0x00460acb (provisional file name, see
-// ExceptionHandler.h). It sits between EventManager.cpp's vector set
-// (ends 0x0045ff7b) and the FastMath table initializer 0x00460ad0. Every
-// Win32 call binds to the KERNEL32/USER32/ADVAPI32 IAT; strrchr is LIBCMT's
-// (0x00534a60).
+// ExceptionHandler.cpp
+//
+// The crash reporter: when an exception goes unhandled it appends a report
+// to errorlog.txt beside the executable, with the exception, the registers,
+// the code bytes, the stack, the system and the module list.
 
 #include <windows.h>
 #include <string.h>
@@ -20,7 +20,8 @@ const int StackColumns = 8;     // Number of columns in stack dump.
 
 // The __except filter. Appends one report to errorlog.txt beside
 // the executable and returns EXCEPTION_CONTINUE_SEARCH. The one-shot guard
-// (0x0059af58) is a DWORD in retail, not the listing's bool.
+// is an int, not the listing's bool.
+//! asm: the stack top comes from fs:[4] -> INLINE_ASM.md#recordexceptioninfo-0x0045ff80
 int __cdecl RecordExceptionInfo(PEXCEPTION_POINTERS data, const char* Message)
 {
     static int BeenHere;
@@ -111,8 +112,6 @@ int __cdecl RecordExceptionInfo(PEXCEPTION_POINTERS data, const char* Message)
         // holds its top (highest address).
         DWORD* pStack = (DWORD*)Context->Esp;
         DWORD* pStackTop;
-        // Retail 0x004602ef. VC6 has no FS-segment intrinsic, so this is the
-        // one inline assembly block in the unit.
         __asm {
             mov eax, fs:[4]
             mov pStackTop, eax
