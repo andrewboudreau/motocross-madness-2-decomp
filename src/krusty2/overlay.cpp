@@ -54,7 +54,7 @@ Overlay::~Overlay()
 }
 
 // Runs the GameObject update.
-//! order: an identical-code fold, so its place is unknown; after the destructor, as declared -> ORIGINAL_UNITS.md#definition-order
+//! retail-quirk: an override that only passes on to GameObject -> OVERLAY.md#tick
 int Overlay::Tick(float frameTime)
 {
     return GameObject::Tick(frameTime);

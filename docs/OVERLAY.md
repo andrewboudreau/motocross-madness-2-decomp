@@ -39,10 +39,11 @@ Overlay.h changes:
 
 ### Tick
 
-Slot 10. Retail's copy of this body was folded (/OPT:ICF) into the
-identical 13-byte `0x00499ae0` in krustyui.cpp's code, so its place in
+Slot 10. It only calls GameObject's Tick, but retail gives Overlay an
+override of its own. Retail's copy of this body was folded (/OPT:ICF) into
+the identical 13-byte `0x00499ae0` in krustyui.cpp's code, so its place in
 overlay.cpp is not known. overlay.cpp defines it after the destructor, as
-the class declares it, and tags it `//! order`.
+the class declares it, and tags it `//! retail-quirk`.
 
 ### Attach
 
