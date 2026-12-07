@@ -1,28 +1,10 @@
 #pragma once
 
-// D3DIMSoulTree.h -- D:\aardvark\VC\krusty2\D3DIMSoulTree.CPP (literal
-// __FILE__ at 0x00568994, xrefs 0x0043f2ee..0x00444f6b). Code
-// 0x0043f160..0x0044523f: after cursor.cpp (ends 0x0043f15f) and before
-// D3DIMSoultreeModifier.cpp (constructor 0x00445240). The unit's vector
-// set sits mid-file at 0x00442e00..0x00442f3b (zero 0x0057ef08, x
-// 0x0057ef18, y 0x0057ef28, z 0x0057eed8).
+// D3DIMSoulTree.h
 //
-// Confirmed (RTTI): D3DIMSoultreeObject : SoultreeObject : QuadTreeObject
-// (+0), GameObject (+0x0c), all non-virtual. COL 0x0055b2b8 / vtable
-// 0x005513ec (object offset 0, 10 slots) and COL 0x0055b248 / vtable
-// 0x0055137c (object offset 0x0c, 27 slots). The constructor 0x0043f160 and
-// the destructor 0x0043f2b0 write both vptrs. SoultreeObject's own tables
-// are 0x00557c18 (+0, 9 slots) and 0x00557c40 (+0x0c); D3DIMSoultreeObject
-// overrides primary slots 2..8, adds slot 9 and overrides GameObject slots
-// 0, 4, 5, 10, 12 and 14. operator new size 0x2d8 (0x004440c8).
-//
-// SoultreeObject (src/krusty2/SoultreeObject.h) and QuadTreeObject
-// (src/krusty2/QuadTreeObject.h) are the shared declarations;
-// their code is soultree.cpp's (0x004fb2b0..) and Quadtree.cpp's. Member
-// names are provisional (tier 3).
-// LightEmitter.h includes this header, so LightEmitter.cpp,
-// ArcadeObject.cpp, D3DIMSoultreeModifier.cpp, MorphBastardModifier.cpp and
-// QuarryStuntEvent.cpp see the same class.
+// The Direct3D soultree model: a soultree node hierarchy with levels of
+// detail, each a set of surfaces of lit vertices drawn with the model's
+// materials.
 
 #include "GameObject.h"
 #include "MatrixUtil.h"
@@ -37,12 +19,11 @@ class TextureMapManager;
 class ParameterBlock;
 class FileStream;
 
-// RTTI SoultreeObject : QuadTreeObject (+0), GameObject (+0x0c): constructor
-// 0x004fb2b0, code in soultree.cpp. One declaration for every unit.
+// The soultree node, declared once for every unit.
 #include "SoultreeObject.h"
 
-// One 0x20-byte vertex in the D3DLVERTEX layout (drawn with FVF 0x1e2):
-// position, reserved, colour, specular, texture coordinates.
+// A vertex in the D3DLVERTEX layout: position, reserved, colour, specular,
+// texture coordinates.
 struct SoultreeVertex {
     Vector3 position;
     int reserved;
@@ -52,8 +33,9 @@ struct SoultreeVertex {
     float tv;
 };
 
-// One 0x14-byte vertex group of a surface: the vertices one node moves.
-// 0x00440d40 transforms vertexCount local vertices by the node's world matrix into vertices.
+// A vertex group of a surface: the vertices one node moves.
+// TransformVertexGroups carries its local vertices through the node's world
+// matrix into vertices.
 struct SoultreeVertexGroup {
     SoultreeObject* node;                      // node
     int vertexCount;                           // vertex count
@@ -68,38 +50,31 @@ struct SoultreeUV {
     float v;
 };
 
-// A surface's materials. 0x004a5290 copies the pair as one 8-byte value:
-// it reloads meshCopy between the two stores (0x004a538d), as VC6 does for a
-// structure assignment and not for two member assignments. The grouping is
-// tier 2, the names tier 3.
+// A surface's materials.
+//! codegen: a struct, as retail copies the pair as one value -> D3DIMSOULTREE.md#soultreemateriallist
 struct SoultreeMaterialList {
     int count;                                 // material count
     int* indices;                              // material indices
 };
 
-// One 0x38-byte surface of a level of detail ("LOD %i - Surface %i").
-// The destructor frees +0x1c, +0x04, +0x10, +0x14, +0x18, +0x28 and +0x24.
+// A surface of a level of detail ("LOD %i - Surface %i" in the .slt keys).
 struct SoultreeSurface {
     int groupCount;                            // face group count
     SoultreeVertexGroup* groups;
     int vertexCount;                           // vertex count
     int faceCount;                             // face count
     SoultreeVertex* vertices;                  // drawn vertices (world space; DrawIndexedPrimitive)
-    SoultreeVertex* localVertices;             // node-space vertices as loaded; 0x00440d40 transforms them into vertices
+    SoultreeVertex* localVertices;             // node-space vertices as loaded; TransformVertexGroups carries them into vertices
     Vector3* normals;                          // normals
     unsigned short* indices;                   // indices, three per face
-    SoultreeMaterialList materials;            // copied as one value by 0x004a5290
+    SoultreeMaterialList materials;            // copied as one value by MorphBastardModifier's mesh copy
     SoultreeUV* uvs;                           // texture coordinates
     float mappingScale;                        // 1.0 after loading
     int mappingOffsetU;
     int mappingOffsetV;
 };
 
-// Two 16-byte blocks at +0x298 and +0x2a8, copied whole by slot 8 and
-// cleared by 0x004444e0. The one at +0x298 is a screen rectangle: SelectLod
-// (0x00443de0) passes it to the clipper's TestBox (0x0052f570) and
-// DrawScreenRect (0x004439c0) outlines x in [+0x00, +0x08) and y in
-// [+0x04, +0x0c) on the locked render surface.
+// A rectangle on the screen, in pixels.
 struct SoultreeScreenRect {
     int left;
     int top;
@@ -107,7 +82,7 @@ struct SoultreeScreenRect {
     int bottom;
 };
 
-// One 8-byte level of detail at +0x28c.
+// A level of detail.
 struct SoultreeLod {
     int surfaceCount;                          // surface count
     SoultreeSurface* surfaces;
@@ -115,15 +90,15 @@ struct SoultreeLod {
 
 
 
-// 0x004a1b00 (cdecl): transforms `count` points from `source` by `matrix` into `target`;
+// Transforms `count` points from `source` by `matrix` into `target`;
 // `sourceStride` 0 means `targetStride` (MatrixUtil.h's ProjectPoints takes the same arguments).
 void TransformPoints(void* target, const void* source, const Matrix4* matrix, int count,
                      int targetStride, int sourceStride);
 
 class D3DIMSoultreeObject : public SoultreeObject {
 public:
-    explicit D3DIMSoultreeObject(int flags);       // 0x0043f160 (ret 4)
-    virtual ~D3DIMSoultreeObject();                // 0x0043f2b0 (deleting wrapper 0x0043f280)
+    explicit D3DIMSoultreeObject(int flags);
+    virtual ~D3DIMSoultreeObject();
     virtual void LoadHierarchy(FileStream* stream);
     virtual void LoadHierarchyFromParameters();
     virtual void CreateNode(SoultreeObject** out);
@@ -131,12 +106,11 @@ public:
     virtual void ResetLocalMatrices();
     virtual void CloneFrom(SoultreeObject* source);
     virtual void CopySubtree(SoultreeObject* source, SoultreeObject* target);
-    // Slot 9 (0x0043f4b0, ret 0x14): loads the model `name` (".slb" from
-    // the resource manager, else ".slt") and returns the GameObject base;
-    // callers hand it straight to GameObject 0x00469190. `owner` goes to
-    // GameObject slot 8, `lights` is the LightManager kept at +0x1bc,
-    // `textures` is the texture context copied to +0x248 when `useOptions`
-    // is set, and `useOptions` is also the load flag handed to the materials.
+    // Loads the model `name` (".slb" from the resource manager, else ".slt")
+    // and returns the GameObject base, which callers hand straight to
+    // AppendChild. `owner` becomes the render context, `lights` lights the
+    // vertices, `textures` is copied into textureOptions when `useOptions` is
+    // set, and `useOptions` is also the load flag handed to the materials.
     virtual GameObject* LoadModel(void* owner, const char* name, const LightManager* lights,
                                   const TextureContext* textures, int useOptions);
 
@@ -147,34 +121,30 @@ public:
     virtual int PrepareGeometry();
     virtual int Render3D();
 
-    void AddModifier(GameObject* modifier);        // appends to the first list (+0x264)
-    // Seen from D3DIMSoultreeModifier.cpp: 0x00444de0 and 0x00444f10 (both
-    // ret 4) remove a modifier from the first (+0x264) or second (+0x26c)
-    // modifier list.
+    void AddModifier(GameObject* modifier);        // appends to the first list
+    // Remove a modifier from the first or the second modifier list.
     void RemoveModifier(GameObject* modifier);
     void RemoveSecondModifier(GameObject* modifier);
 
-    // 0x00440810, the drawing function 0x00440f30, slot 12 and 0x00443de0
-    // are defined in D3DIMSoulTree.cpp (0x00440f30 and slot 12 not exact).
     void UpdateMaterialTexelRatios();
-    void TransformVertexGroups(int lod);           // 0x00440d40 (ret 4): transforms the vertex groups
+    void TransformVertexGroups(int lod);           // transforms the vertex groups
     void DrawCurrentLod();                         // draws the current level of detail
-    void SelectLod(Vector3* center, Vector3* extents);             // 0x00443de0 (ret 8): picks the level of detail
-    void DrawScreenRect(SoultreeScreenRect* rect); // 0x004439c0 (ret 4): outlines a screen rectangle
+    void SelectLod(Vector3* center, Vector3* extents);             // picks the level of detail
+    void DrawScreenRect(SoultreeScreenRect* rect); // outlines a screen rectangle
     void ComputeSubtreeBounds();                   // bounding boxes of the subtree
     void DrawAxisGizmo();                  // axes of the subtree
-    void DrawBoxOutline(Vector3 center, Vector3 extents, int flag); // 0x00443740 (ret 0x1c)
-    void DrawWireframe(SoultreeSurface* surface);                 // 0x00442f70 (ret 4): wireframe
-    void DrawNormals(SoultreeSurface* surface);                   // 0x00442fe0 (ret 4): normals
-    void DrawVertexCrosses(SoultreeSurface* surface);             // 0x004431f0 (ret 4): vertex crosses
+    void DrawBoxOutline(Vector3 center, Vector3 extents, int flag); // outlines a box
+    void DrawWireframe(SoultreeSurface* surface);                 // wireframe
+    void DrawNormals(SoultreeSurface* surface);                   // normals
+    void DrawVertexCrosses(SoultreeSurface* surface);             // vertex crosses
     void GetPart(int surface, SoultreeVertex** vertices, int* vertexCount,
                                unsigned short** indices, int* indexCount, int unused, int lod);
     int ReadLods();                                // reads the levels of detail
-    void ComputeAllBounds();                       // slot 5 (local bounds) on every node, then subtree bounds
+    void ComputeAllBounds();                       // local bounds on every node, then subtree bounds
     void SetUseLighting(int value);         // sets useLighting and the dirty flag
-    void ClearScreenRects();                  // zeroes screenRect and +0x2a8, then SetFlag14c
+    void ClearScreenRects();                  // zeroes both screen rectangles, then SetFlag14c
     void CopyMaterials(D3DIMSoultreeObject* source); // new materials copied from source
-    int ReplaceMaterialTexture(int index, const char* name, TextureContext* textures); // 0x00444c70 (textures unused)
+    int ReplaceMaterialTexture(int index, const char* name, TextureContext* textures); // textures unused
     void SetLod(int lod);
     void SetLowestLod(int lod);
     void SetLodThreshold(float value);
@@ -186,13 +156,13 @@ public:
     int NodeMovesVertices(SoultreeObject* node, int lod);     // node moves vertices
     void ApplyLodSettings(int index);
 
-    int useLighting;                           // set by 0x004444c0; gates the light manager's vertex lighting
+    int useLighting;                           // gates the light manager's vertex lighting (SetUseLighting)
     int showNormals;                           // DrawNormals per surface (debug)
     int showVertexCrosses;                     // DrawVertexCrosses per surface (debug)
     int showWireframe;                         // DrawWireframe per surface (debug)
     int texturePerspective;                    // D3DRENDERSTATE_TEXTUREPERSPECTIVE while drawing
     int gouraudShading;                        // D3DRENDERSTATE_SHADEMODE: gouraud when set, else flat
-    LightManager* lightManager;                // slot 9's `a`; lights the vertices
+    LightManager* lightManager;                // lights the vertices (LoadModel's `lights`)
     char modelName[0x80];                      // name (0x7f characters)
     TextureMapManager* textureManager;         // texture manager (first option dword)
     int textureFormat;                         // texture format, 555
@@ -211,12 +181,12 @@ public:
     SoultreeLod* lodTable;
     SoultreeMaterial** materialTable;          // materials
     int materialCount;                         // material count
-    SoultreeScreenRect screenRect;      // projected bounds (SelectLod); slot 14 bumps right and bottom
+    SoultreeScreenRect screenRect;      // projected bounds (PrepareGeometry); Render3D bumps right and bottom
     SoultreeScreenRect field_0x2a8;
-    float lastFrameTime;                       // frame time (slot 10)
+    float lastFrameTime;                       // frame time (Tick)
     Vector3 lastScrollPosition;                // world position at the last mode 2 texture scroll
     float textureScroll;                       // texture scroll (drawing modes 1 and 2)
-    int loadFlag;                              // load flag (slot 9)
-    int showBounds;                            // slot 14 outlines screenRect and draws bounds and axes (debug)
-    int visible;                               // 1 after construction; SelectLod sets it from the clipper test, slot 14 skips drawing when 0
+    int loadFlag;                              // load flag (LoadModel)
+    int showBounds;                            // Render3D outlines screenRect and draws bounds and axes (debug)
+    int visible;                               // 1 after construction; PrepareGeometry sets it from the clipper test, Render3D skips drawing when 0
 };

@@ -7,7 +7,6 @@
     "docs/BUILD_TO_RACE.md": {"dead-path": 2},
     "docs/CLIPPER_GLOBAL_CONNECTIONS.md": {"dead-path": 1},
     "docs/CONTROL_HIT_TEST.md": {"dead-path": 2},
-    "docs/D3DIMSOULTREE.md": {"dead-path": 2},
     "docs/DEBUGOVERLAY.md": {"dead-path": 1},
     "docs/DEVICE_BUTTON_QUERY.md": {"dead-path": 1},
     "docs/EDIT_BOX_DRAW.md": {"dead-path": 2},

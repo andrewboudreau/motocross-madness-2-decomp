@@ -1,4 +1,9 @@
-// D3DIMSoulTree.cpp -- see D3DIMSoulTree.h for the evidence.
+// D3DIMSoulTree.cpp
+//
+// The Direct3D soultree model: loading a model with its materials and levels
+// of detail, cloning it, picking the level of detail from its size on screen,
+// and drawing it with its materials' texture-coordinate effects and the
+// debug views.
 
 #include "D3DIMSoulTree.h"
 #include "D3DIMSoultreeModifier.h"
@@ -18,6 +23,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+//! codegen: the zero vector filled z first -> D3DIMSOULTREE.md#d3dimsoultreeobject
 D3DIMSoultreeObject::D3DIMSoultreeObject(int flags)
     : SoultreeObject(flags)
 {
@@ -48,8 +54,6 @@ D3DIMSoultreeObject::D3DIMSoultreeObject(int flags)
     screenRect.right = 0;
     screenRect.bottom = 0;
     textureScroll = 0;
-    // Retail fills the temporary z first (a plain Vector3(0, 0, 0) stores
-    // it x first).
     Vector3 zero;
     zero.z = 0.0f;
     zero.y = 0.0f;
@@ -280,11 +284,9 @@ void D3DIMSoultreeObject::LoadHierarchyFromParameters()
     UpdateMaterialTexelRatios();
 }
 
-// Reads the levels of detail from the .slt keys; returns 1
-// when a surface has no material (slot 3 then adds an untextured one).
-// The surface array is allocated through a second name for the level
-// (`levelRef`); with `level->` there VC6 forms the s-loop surface address
-// as `surfaces + offset`, retail `offset + surfaces`.
+// Reads the levels of detail from the .slt keys; returns 1 when a surface has
+// no material (LoadHierarchyFromParameters then adds an untextured one).
+//! codegen: the surface array allocated through a second name for the level -> D3DIMSOULTREE.md#readlods
 int D3DIMSoultreeObject::ReadLods()
 {
     int untextured = 0;
@@ -430,11 +432,11 @@ static inline Vector3 operator-(const Vector3& a, const Vector3& b)
     return Vector3(a.x - b.x, a.y - b.y, a.z - b.z);
 }
 
-// 0x00460c00 (cdecl): table-driven reciprocal square root.
+// Table-driven reciprocal square root.
 float FastInvSqrt(float x);
 
-// |v| through the reciprocal square root, exact for 0 and 1. The squared
-// length is grouped z*z + (x*x + y*y), as in Magnitude below.
+// |v| through the reciprocal square root, exact for 0 and 1.
+//! codegen: the squared length grouped z*z + (x*x + y*y) -> D3DIMSOULTREE.md#updatematerialtexelratios
 static inline float Length(const Vector3& v)
 {
     float squared = v.z * v.z + (v.x * v.x + v.y * v.y);
@@ -445,14 +447,10 @@ static inline float Length(const Vector3& v)
     return 1.0f / FastInvSqrt(squared);
 }
 
-// For every surface of the current level of detail, the
-// largest ratio of edge length to texture-coordinate length over its
-// faces, divided by the texture height, raises each textured material's
-// +0xcc. The corner positions are copied per component (as from a
-// D3DTLVERTEX's sx/sy/sz): as whole-Vector3 copies VC6 keeps a second
-// pointer to each vertex for the copy and spills the face offset, which
-// retail keeps in ebx. The uv delta is a copy of a zeroed Vector3 taken
-// once per face, which gives retail's single z*z.
+// For every surface of the current level of detail, raises the texel ratio of
+// each of its textured materials to the surface's largest ratio of edge
+// length to texture-coordinate length, divided by the texture height.
+//! codegen: the corners copied per component, the uv delta from a zeroed vector -> D3DIMSOULTREE.md#updatematerialtexelratios
 void D3DIMSoultreeObject::UpdateMaterialTexelRatios()
 {
     TransformVertexGroups(-1);
@@ -517,9 +515,10 @@ void D3DIMSoultreeObject::UpdateMaterialTexelRatios()
     }
 }
 
-// The source group is read through a second name for the
-// surface (`surfaceRef`); with `surface->` VC6 forms its address as
-// `groups + offset`, retail `offset + groups`.
+// Carries every vertex group of level `lod` (-1 for the current one) into
+// world space through its node's matrix, lighting it first when the model is
+// lit; the second-list modifiers may supply the local vertices.
+//! codegen: the source group read through a second name for the surface -> D3DIMSOULTREE.md#transformvertexgroups
 void D3DIMSoultreeObject::TransformVertexGroups(int lod)
 {
     int saved = currentLod;
@@ -567,10 +566,9 @@ void D3DIMSoultreeObject::TransformVertexGroups(int lod)
     currentLod = saved;
 }
 
-// The box test at 0x00575a98 (VisibilityClipper, 0x0052f570, ret 0x1c):
-// camera, view matrix, box centre and half extent, screen rectangle,
-// corner count, and an unused last argument. Declared as
-// src/krusty2/VisibilityClipper.h does (the provider's names).
+// The visibility clipper's box test: camera, view matrix, box centre and half
+// extent, screen rectangle, corner count, and an unused last argument, with
+// the names VisibilityClipper.h gives them.
 class VisibilityClipper {
 public:
     int TestBox(Camera* camera, const float* matrix, const float* center,
@@ -602,19 +600,17 @@ struct SoultreeD3DMatrix {
     };
 };
 
-// 0x0040ae30 (cdecl): the out-of-line dot product (defined as Vec3DotCall).
+// The out-of-line dot product.
 float Vec3DotCall(const Vec3* a, const Vec3* b);
 static inline float Vec3Dot(const Vector3* a, const Vector3* b)
 {
     return Vec3DotCall(reinterpret_cast<const Vec3*>(a), reinterpret_cast<const Vec3*>(b));
 }
-// 0x004a10e0 (cdecl): *out = v - 2 (v.n) n.
+// *out = v - 2 (v.n) n.
 void ReflectAndNormalize(const Vector3* v, const Vector3* n, Vector3* out);
 
-// The vector type of the drawing function's local statics: their atexit
-// entries are the `ret` stubs 0x00442f40/0x00442f50/0x00442f60, so the type
-// has an (empty) destructor. Name kept: no string or symbol names this
-// wrapper.
+// The vector type of the drawing function's local statics.
+//! codegen: an empty destructor, for retail's atexit entries -> D3DIMSOULTREE.md#unknownsoultreestaticvector
 struct UnknownSoultreeStaticVector : Vector3 {
     ~UnknownSoultreeStaticVector() {}
 };
@@ -628,10 +624,8 @@ static inline Vector3 NormalizedByCall(const Vector3& v)
     return Vector3(v.x * scale, v.y * scale, v.z * scale);
 }
 
-// Vector3::Vector3(float, float, float), 0x00404e60: the out-of-line copy
-// retail calls in the mode 8 and mode 2 normalisations. Declared only;
-// config/game_build.json links it to Vec3Call's constructor
-// (src/krusty2/BoundingBoxTreeQuery.cpp), the same body.
+// The vector constructor's out-of-line copy.
+//! codegen: declared only, as retail calls it in two normalisations -> D3DIMSOULTREE.md#drawcurrentlod
 struct Vector3Call : Vector3 {
     Vector3Call(float x_, float y_, float z_);
 };
@@ -658,9 +652,8 @@ static inline Vector3 Normalized(const Vector3& v)
     return Vector3(v.x * scale, v.y * scale, v.z * scale);
 }
 
-// Mode 2's scroll distance: |v| summed y*y, x*x, z*z. With Length's
-// z*z + (x*x + y*y) grouping (0x00440810) the result differs from retail at
-// 24-bit precision (tools/emu_cases/soultree_draw_current_lod.py).
+// |v|, for mode 2's scroll distance.
+//! codegen: summed y*y, x*x, z*z, as retail rounds it -> D3DIMSOULTREE.md#drawcurrentlod
 static inline float ScrollLength(const Vector3& v)
 {
     float squared = v.y * v.y;
@@ -698,26 +691,12 @@ static inline LightEmitter* FindLight(LightManager* lights)
     return light;
 }
 
-// Not exact: 2288/7856 strict (was 753), 1728/1897 insns aligned,
-// 171 insn diffs, frame 0x9d8 vs 0x9e8. Inferred from the bytes: vertex and
-// vector copies are written per component (ring/lines in mode 5, the vertex
-// position in mode 2), because a Vector3 struct copy compiles to a lea esi/edi
-// block move that hands `this` to ebx; per-component copies give retail's int
-// moves, `this` in esi and its spill at [esp+0x60]. Mode 3 names the groups
-// array, normalises the difference in one step, and mode 5 normalises into
-// `direction` (load form + fstp st(0), corpus rule 6), not `around` in place
-// (dup form). Remaining: retail keeps worldNormal on the x87 stack for the
-// mode 2 facing (fld; fmul st(i) ... fstp st(3)), which no spelling of the dot
-// reproduces; mode 8 rereads localVertices per component; mode 4 `dec edi`
-// placement; 0x10 bytes of temporaries. Writing mode 2's `position` from
-// worldMatrix per component matches that block (1735 aligned, 166 diffs) but
-// flips an [eax+edx] sum at 0x461, 1392 strict. Ruled out: count/modified/
-// restore order, `k` init, Normalized helper spellings, groups[j] indexed
-// per use, j/group scope, references for the normals, facing/twice spellings,
-// a Vec3Dot squared length. docs/D3DIMSOULTREE.md has the older forms.
-// Draws the current level of detail. Per surface and material
-// the material's mapping type (+0xc8) rewrites the texture coordinates of
-// the source vertices first; afterwards they are restored from +0x28.
+// Draws the current level of detail. For each material of each surface, the
+// material's mapping type first rewrites the vertices' texture coordinates
+// (or, for specular highlights, their alpha); then the modifiers run, the
+// surface is drawn with its debug views, and the coordinates are restored
+// from the surface's uvs.
+//! nonmatching -> D3DIMSOULTREE.md#drawcurrentlod
 void D3DIMSoultreeObject::DrawCurrentLod()
 {
     if (!lodTable)
@@ -831,9 +810,9 @@ void D3DIMSoultreeObject::DrawCurrentLod()
                 break;
             }
             case 8: {
-                static UnknownSoultreeStaticVector eye;    // 0x0057eef8 (guard bit 1)
-                static int updateEye = 1;                  // 0x00568930
-                static int drawReflections = 1;            // 0x00568934
+                static UnknownSoultreeStaticVector eye;
+                static int updateEye = 1;
+                static int drawReflections = 1;
                 if (drawReflections)
                     ((RenderTarget*)renderContext)->SetTextureStageState(0, D3DTSS_COLOROP, D3DTOP_DISABLE);
                 SoultreeVertex line[2];
@@ -901,16 +880,11 @@ void D3DIMSoultreeObject::DrawCurrentLod()
                         position.z = group->vertices[v].position.z;
                         Vector3 direction = NormalizedCallingConstructor(position - eye);
                         Vector3 normal = group->normals[v];
-                        // One statement per component, each row summed in retail's order
-                        // (y row (x m01 + z m21) + y m11 at 0x00441cf8..0x00441d18). The
-                        // constructor form and plain x + y + z regroup them, an ulp off at
-                        // 24 bits, and cost instructions under the current allocation.
                         Vector3 worldNormal;
                         worldNormal.x = (normal.z * world->m[2][0] + normal.y * world->m[1][0]) + normal.x * world->m[0][0];
                         worldNormal.y = (normal.x * world->m[0][1] + normal.z * world->m[2][1]) + normal.y * world->m[1][1];
                         worldNormal.z = (normal.x * world->m[0][2] + normal.z * world->m[2][2]) + normal.y * world->m[1][2];
                         Vector3 twice = worldNormal + worldNormal;
-                        // (y + x) + z as retail sums it (0x00441d52..0x00441d6f).
                         float facing = (direction.x * worldNormal.x + direction.y * worldNormal.y)
                                        + direction.z * worldNormal.z;
                         Vector3 reflected = twice * facing - direction;
@@ -950,10 +924,10 @@ void D3DIMSoultreeObject::DrawCurrentLod()
                     ring[i * 2 + 1].position.y = circle[i + 1].y;
                     ring[i * 2 + 1].position.z = circle[i + 1].z;
                 }
-                static UnknownSoultreeStaticVector viewDirection;  // 0x0057ef38 (guard bit 2)
-                static UnknownSoultreeStaticVector viewPosition;   // 0x0057eee8 (guard bit 4)
-                static int updateView = 1;                         // 0x00568938
-                static int drawSphere = 1;                         // 0x0056893c
+                static UnknownSoultreeStaticVector viewDirection;
+                static UnknownSoultreeStaticVector viewPosition;
+                static int updateView = 1;
+                static int drawSphere = 1;
                 if (drawSphere) {
                     ((RenderTarget*)renderContext)->SetTextureStageState(0, D3DTSS_COLOROP, D3DTOP_DISABLE);
                     ((RenderTarget*)renderContext)->DrawPrimitive(D3DPT_LINELIST, D3DFVF_LVERTEX, (int)ring, 32, 0);
@@ -962,7 +936,7 @@ void D3DIMSoultreeObject::DrawCurrentLod()
                     (Vector3&)viewDirection = ((RenderTarget*)renderContext)->currentCamera->viewDirection;
                     (Vector3&)viewPosition = ((RenderTarget*)renderContext)->currentCamera->eyePosition;
                 }
-                SoultreeVertex lines[8];                 // 4 used; 8 inferred from the frame
+                SoultreeVertex lines[8];                 // 4 used
                 for (i = 0; i < 4; i++) {
                     lines[i].diffuse = 0xffff0000;
                     lines[i].specular = 0xff000000;
@@ -982,8 +956,6 @@ void D3DIMSoultreeObject::DrawCurrentLod()
                         segment[0] = position;
                         Vector3 direction = Normalized(position - viewPosition);
                         Vector3 normal = group->normals[v];
-                        // Retail adds (x m00 + z m20) + y m10, then (z m21 + y m11) + x m01
-                        // and (z m22 + y m12) + x m02 (0x004421b3..0x0044221c).
                         Vector3 worldNormal(
                             (normal.x * world->m[0][0] + normal.z * world->m[2][0]) + normal.y * world->m[1][0],
                             (normal.y * world->m[1][1] + normal.z * world->m[2][1]) + normal.x * world->m[0][1],
@@ -996,8 +968,6 @@ void D3DIMSoultreeObject::DrawCurrentLod()
                         Vector3 target = position + reflected;
                         // Where the reflected ray meets the vertical cylinder of
                         // radius 128 about `center`.
-                        // No dy: retail forms target.y - position.y only inside the hit
-                        // branch (0x004423d2) and keeps dx/dz on the x87 stack until then.
                         float dx = target.x - position.x;
                         float dz = target.z - position.z;
                         float a = dx * dx + dz * dz;
@@ -1053,7 +1023,7 @@ void D3DIMSoultreeObject::DrawCurrentLod()
                 LightEmitter* light = FindLight(lights);
                 if (!light)
                     break;
-                static float exponent = 20.0f;             // 0x00568940
+                static float exponent = 20.0f;
                 for (int j = 0; j < surface->groupCount; j++) {
                     SoultreeVertexGroup* group = &surface->groups[j];
                     Vec3 lightPosition = group->node->WorldToLocalDirection(
@@ -1123,11 +1093,8 @@ void D3DIMSoultreeObject::DrawCurrentLod()
 }
 
 
-// The four vector constants that open about 73 retail files (see
-// src/krusty2/Math3D.h). Here they sit mid-file: 0x0057ef08,
-// 0x0057ef18, 0x0057ef28 and 0x0057eed8, initialised by
-// 0x00442e00..0x00442f3b (.CRT$XCU entries 82-85), after the drawing code
-// and before the debug helpers.
+// The zero vector and the three unit axes.
+//! codegen: these four after the drawing function, where retail initialises them -> D3DIMSOULTREE.md#the-vector-constants
 static const Vector3 kVec3Zero = Vector3(0.0f, 0.0f, 0.0f);
 static const Vector3 kVec3XAxis = Vector3(1.0f, 0.0f, 0.0f);
 static const Vector3 kVec3YAxis = Vector3(0.0f, 1.0f, 0.0f);
@@ -1143,16 +1110,12 @@ void D3DIMSoultreeObject::DrawWireframe(SoultreeSurface* surface)
     ((RenderTarget*)renderContext)->SetRenderState(D3DRENDERSTATE_FILLMODE, D3DFILL_SOLID, 1);
 }
 
-// A line from every vertex of the surface's vertex groups
-// along its normal, scaled by the function-local static 0x00568944 (0.5),
-// which puts the scale before the normal in each fmul. As in
-// DrawVertexCrosses the group is re-indexed at each use and the points are
-// copied per component; `from` and `line` are declared at function scope
-// (inside the loops VC6 keeps the counter j in a register and spills the
-// normal offset, retail the other way round).
+// Draws a half-unit line along the normal from every vertex of the surface's
+// vertex groups.
+//! codegen: the group re-indexed at each use, the points copied per component -> D3DIMSOULTREE.md#drawnormals
 void D3DIMSoultreeObject::DrawNormals(SoultreeSurface* surface)
 {
-    static float length = 0.5f;                    // 0x00568944
+    static float length = 0.5f;
     ((RenderTarget*)renderContext)->SetTextureStageState(0, D3DTSS_COLOROP, D3DTOP_DISABLE);
     ((RenderTarget*)renderContext)->SetTextureStageState(0, D3DTSS_ALPHAOP, D3DTOP_DISABLE);
     ((RenderTarget*)renderContext)->SetTextureBlend(D3DTBLEND_MODULATE, 0);
@@ -1186,15 +1149,12 @@ void D3DIMSoultreeObject::DrawNormals(SoultreeSurface* surface)
     ((RenderTarget*)renderContext)->SetTextureBlend(D3DTBLEND_COPY, 0);
 }
 
-// A six-point cross (+-size on each axis, red lines) at every
-// vertex of the surface's vertex groups. The group is read through
-// surface->groups[i] at each use (a group pointer local gives VC6's
-// `offset + groups` add, retail adds `groups + offset`) and the transformed
-// point is copied per component (a Vector3 assignment gives another frame
-// slot and register allocation).
+// Draws a six-point cross of red lines, size to either side on each axis, at
+// every vertex of the surface's vertex groups.
+//! codegen: the group re-indexed at each use, the points copied per component -> D3DIMSOULTREE.md#drawvertexcrosses
 void D3DIMSoultreeObject::DrawVertexCrosses(SoultreeSurface* surface)
 {
-    static float size = 0.025f;                    // 0x00568948
+    static float size = 0.025f;
     ((RenderTarget*)renderContext)->SetTextureStageState(0, D3DTSS_COLOROP, D3DTOP_DISABLE);
     ((RenderTarget*)renderContext)->SetTextureStageState(0, D3DTSS_ALPHAOP, D3DTOP_DISABLE);
     ((RenderTarget*)renderContext)->SetTextureBlend(D3DTBLEND_MODULATE, 0);
@@ -1274,10 +1234,9 @@ void D3DIMSoultreeObject::ComputeSubtreeBounds()
         ((D3DIMSoultreeObject*)firstChild)->ComputeSubtreeBounds();
 }
 
-// The axis gizmo (three lines from the node's origin, drawn in
-// world space). Each transformed point is copied into the vertex per
-// component; a Vector3 assignment lets VC6 copy from the call result and
-// schedule the index and point stores in another order.
+// Draws the node's axes as three lines from its origin, in world space, then
+// does the same for its next sibling and its first child.
+//! codegen: the points copied into the vertices per component -> D3DIMSOULTREE.md#drawaxisgizmo
 void D3DIMSoultreeObject::DrawAxisGizmo()
 {
     ((RenderTarget*)renderContext)->SetRenderState(D3DRENDERSTATE_ALPHABLENDENABLE, 0, 0);
@@ -1322,10 +1281,9 @@ void D3DIMSoultreeObject::DrawAxisGizmo()
         ((D3DIMSoultreeObject*)firstChild)->DrawAxisGizmo();
 }
 
-// The outline of the box center +- extents (specular 0 when
-// `flag` is set, red otherwise). The corners are stored per
-// component, which lets VC6 share each negated extent across corners
-// (retail's fchs/fst chains); Vector3 temporaries evaluate each corner apart.
+// Outlines the box center +- extents (specular 0 when `flag` is set, red
+// otherwise).
+//! codegen: the corners stored per component -> D3DIMSOULTREE.md#drawboxoutline
 void D3DIMSoultreeObject::DrawBoxOutline(Vector3 center, Vector3 extents, int flag)
 {
     ((RenderTarget*)renderContext)->SetTextureStageState(0, D3DTSS_COLOROP, D3DTOP_DISABLE);
@@ -1400,9 +1358,10 @@ void D3DIMSoultreeObject::DrawScreenRect(SoultreeScreenRect* rect)
     ((PCRenderTarget*)renderContext)->renderSurface->Unlock(0);
 }
 
-// Not exact (802 of 832 bytes: row 1 of the inline view
-// matrix is bracketed in retail's addition order, which VC6 schedules
-// differently; docs/D3DIMSOULTREE.md forms tried).
+// Marks the model visible when its subtree bounds pass the visibility
+// clipper's box test in the current camera's view, and then picks its level
+// of detail.
+//! nonmatching -> D3DIMSOULTREE.md#preparegeometry
 int D3DIMSoultreeObject::PrepareGeometry()
 {
     visible = 0;
@@ -1420,8 +1379,6 @@ int D3DIMSoultreeObject::PrepareGeometry()
         view._12 = world.m[0][0] * projection.m[0][1] + world.m[0][1] * projection.m[1][1] + world.m[0][2] * projection.m[2][1] + world.m[0][3] * projection.m[3][1];
         view._13 = world.m[0][0] * projection.m[0][2] + world.m[0][1] * projection.m[1][2] + world.m[0][2] * projection.m[2][2] + world.m[0][3] * projection.m[3][2];
         view._14 = world.m[0][0] * projection.m[0][3] + world.m[0][1] * projection.m[1][3] + world.m[0][2] * projection.m[2][3] + world.m[0][3] * projection.m[3][3];
-        // Row 1 sums in retail's order (0x00443bac..0x00443c3a): the grouping shows at 24-bit
-        // precision, so _21, _23 and _24 are bracketed as retail adds them.
         view._21 = ((world.m[1][2] * projection.m[2][0] + world.m[1][3] * projection.m[3][0]) + world.m[1][0] * projection.m[0][0]) + world.m[1][1] * projection.m[1][0];
         view._22 = world.m[1][0] * projection.m[0][1] + world.m[1][1] * projection.m[1][1] + world.m[1][2] * projection.m[2][1] + world.m[1][3] * projection.m[3][1];
         view._23 = ((world.m[1][0] * projection.m[0][2] + world.m[1][1] * projection.m[1][2]) + world.m[1][3] * projection.m[3][2]) + world.m[1][2] * projection.m[2][2];
@@ -1444,8 +1401,7 @@ int D3DIMSoultreeObject::PrepareGeometry()
     return GameObject::PrepareGeometry();
 }
 
-// 0x00460b50 (cdecl): table-driven square root (FollowCamera.h and
-// Wrecker.h declare it too).
+// Table-driven square root.
 float FastSqrt(float value);
 
 static inline float Magnitude(const Vector3& v)
@@ -1456,12 +1412,10 @@ static inline float Magnitude(const Vector3& v)
     return FastSqrt(squared);
 }
 
-// Picks the level of detail from the projected size of the
-// bounds (the node's own when either pointer is null) and sets each
-// mipmapped texture's level. The squared lengths are grouped
-// z*z + (x*x + y*y) and the scale products (scale * a) * b, as retail
-// evaluates them; the bounds pointers are set before the bounds call, which
-// keeps them in ebx/ebp from the prologue on.
+// Picks the level of detail from the projected size of the bounds (the
+// node's own when either pointer is null) and records the mip level each
+// mipmapped texture needs.
+//! codegen: the sums grouped as retail evaluates them, the bounds pointers set first -> D3DIMSOULTREE.md#selectlod
 void D3DIMSoultreeObject::SelectLod(Vector3* center, Vector3* extents)
 {
     Vector3 boundsCenter;
@@ -1546,10 +1500,9 @@ static inline void Lower(float& bound, float value)
         bound = value;
 }
 
-// The local bounds of the vertices this node owns in every
-// level of detail (zero when it owns none). The centre sum is written per
-// component: through operator+ VC6 adds y and z high-first, retail
-// low-first; the valid flag is stored last.
+// The local bounds of the vertices this node owns in every level of detail
+// (zero when it owns none).
+//! codegen: the centre sum written per component, the valid flag stored last -> D3DIMSOULTREE.md#updatelocalbounds
 void D3DIMSoultreeObject::UpdateLocalBounds()
 {
     D3DIMSoultreeObject* model = this;
@@ -1630,10 +1583,8 @@ void D3DIMSoultreeObject::Disable()
     ClearScreenRects();
 }
 
-// Copies the source node. The node search reuses the
-// CollectDescendants counter `index`; `to` is declared before `from`, and
-// `d` before `s`, which gives retail's register rotation (source ebx,
-// `from` edi, `to` ebp).
+// Copies the source node.
+//! codegen: the node search reuses the counter, `to` and `d` declared first -> D3DIMSOULTREE.md#clonefrom
 void D3DIMSoultreeObject::CloneFrom(SoultreeObject* sourceNode)
 {
     D3DIMSoultreeObject* source = (D3DIMSoultreeObject*)sourceNode;
@@ -1823,7 +1774,7 @@ void D3DIMSoultreeObject::RemoveAllModifiers()
         RemoveModifier(modifierList[0]);
 }
 
-// Appends to the second list (+0x270, count +0x26c; D3DIMSoulTree.CPP line 0x97f)
+// Appends to the second list.
 void D3DIMSoultreeObject::AddSecondModifier(GameObject* modifier)
 {
     secondModifierList = (GameObject**)DebugRealloc(secondModifierList, secondModifierCount * 4 + 4, __FILE__, 0x97f);
