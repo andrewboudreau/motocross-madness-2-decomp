@@ -178,38 +178,7 @@ static inline void D3DIMCameraMatrixProduct(D3DIMShadowMatrix4* out, const D3DIM
 
 // With inShadowView set, the same test against the render target's camera
 // decides inCameraView (the flag slot 14 draws with); returns inCameraView.
-// Not exact (strict 739/771).
-// Slot 29 (0x00446c30, 771 B, 739/771) is slot 27's visibility test (slot 27 0x004468f0 is exact
-// in src/krusty2/D3DIMSoultreeShadow.cpp) with the render target's camera: the caster's
-// matrix (0x004fca80 with a null frame) times the camera matrix at camera+0xec, written out as 16
-// four-term sums into a local, then the visibility clipper's box test (0x0052f570) with the
-// caster's bounds (0x004fe850).  Everything but the x87 operand order of the product matches
-// retail; VC6 reassociates each four-term sum by leaf age, and retail's term orders differ
-// between the two slots (for _11 slot 27 sums 12,14,13,11 and slot 29 11,12,14,13).  The shared
-// helper below is slot 27's exact form (b read through `right` in _24 only: 712 -> 724 here);
-// the camera local gave 730 (721 since _22/_23 sum as retail), and the `host` local 739: it is
-// one more initialised local before the product, and one or two more of any kind (dead ones
-// included, scanned 0..31 on 2026-11-13: 739 at 1, 2, 9, 10) give the same bytes, so the count
-// and not the host pointer is what the bytes show.  Left: one term pair in each of _11, _21, _31, _41 and the a._2k
-// placement in _22.._24.  No single per-element or per-term alias of a or b (128 toggles from
-// slot 27's form) improves slot 29 without breaking slot 27; aliases of the view (pointer,
-// host local, inline argument) stay at 724..730.  Earlier forms, for slot 27 (elements whose
-// term order matched retail, of 16): float m[4][4] everywhere 8; named _11.._44 destination
-// 11; union (_11.. and m[4][4], as Math3D.h's Matrix4) destination and camera 12; this helper
-// without the alias 13; local declaration order, b*a operand order, the soultree.cpp
-// MatrixProduct argument convention and dummy declarations before the types change nothing.
-// A by-value helper copies `view` (84/938); only `local` by value reads it in place.
-// Declaration counts (2026-10-11): each initialised local declared before the product, in
-// the slot or in the helper, is one unit and the term orders depend on the count mod 32
-// (`right` counts by its declaration only: none of 72 placements of its use changes slot 27).
-// Slot 29 reaches 748/771 at 1, 2, 9, 10, 18, 25, 26 extra top-of-slot locals; what is left is
-// row 2 (a._21/a._22 order). It is exact with 25 top locals plus 6 locals in the helper
-// before `out->_21` (or 26 + 5), but the shared helper keeps slot 27 exact only with
-// (top, helper) = (0, 0), (24, 8), (25, 7), (26, 6), (27, 5), so a joint form needs 5 or 6
-// units inside the helper and 26..27 / 25..26 at the tops: no named local or alias found.
-// Tried with 0..31 top counts each, none exact: `right` declared before row 2, a `left` alias
-// for row 2, no alias, the camera folded into the view reference (best 748/751), and a
-// per-row inline helper (much worse).
+//! nonmatching -> D3DIMSOULTREESHADOW.md#needsshadowrender
 int D3DIMSoultreeShadow::NeedsShadowRender()
 {
     D3DIMSoultreeObject* model = caster;
