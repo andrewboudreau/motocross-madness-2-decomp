@@ -1,6 +1,10 @@
+// Grid1.cpp
+//
+// Terrain nodes that share their textures: the stage a node draws with, the
+// texture sizes it asks for, binding, and building a node's or a block's own
+// texture from its tile runs.
+
 #include "Terrain.h"
-// Grid1.cpp -- reconstruction of part of D:\aardvark\VC\krusty2\Grid1.cpp.
-// See Grid1.h.
 
 #include "Grid1.h"
 #include "Camera.h"
@@ -12,9 +16,7 @@
 #include "Pixtrans.h"
 #include "Tgafile.h"
 
-// Row offsets into 16 x 16 and 17 x 17 grids: the first copy of the shared
-// header's tables (0x0056bfac and 0x0056bff0; Griddraw.cpp declares the same
-// two). Grid1.cpp does not read them.
+// Row offsets into 16 x 16 and 17 x 17 grids. Grid1.cpp does not read them.
 static int g_gridRow16[17] = {
     0x00, 0x10, 0x20, 0x30, 0x40, 0x50, 0x60, 0x70, 0x80,
     0x90, 0xa0, 0xb0, 0xc0, 0xd0, 0xe0, 0xf0, 0x100,
@@ -24,7 +26,7 @@ static int g_gridRow17[18] = {
     0x99, 0xaa, 0xbb, 0xcc, 0xdd, 0xee, 0xff, 0x110, 0x121,
 };
 
-// Grid1.cpp's own initialised data (slot 3's distance unit).
+// The detail unit of the texture stages (SelectTexture).
 float g_grid1DetailDistance = 256.0f;
 
 DrawableGridNodeSharedTextures::DrawableGridNodeSharedTextures(FileStream* stream, int loadChildren,
@@ -71,27 +73,22 @@ int EvictBlockTexture(void* owner, int block)
     return 1;
 }
 
-// The texture use table RecordTextureUse fills (Grid1.h). Retail places the
-// sizes at 0x0065b65c and the textures at 0x0066047c, 0x4e20 bytes apart.
-// 5000 entries each (strong inference from the layout): the sizes table fills
-// its 0x4e20-byte gap exactly, and 5000 texture pointers end at 0x0066529c.
-// Retail never bounds-checks the count.
+// The texture use table (Grid1.h). Nothing checks the count against its
+// size.
 int g_gridTextureSizes[5000];
 ManagedTexture* g_gridTextures[5000];
 int g_gridTextureCount;
 
-// Textures the nodes built for themselves (slot 3).
+// Textures the nodes built for themselves (SelectTexture).
 int g_grid1OwnTextureCount;
 
-// Not exact (213 of 1728 bytes, 1708 compiled: retail keeps a zero in ebp
-// coalesced with `block` and an unbranched fourth stage compare; VC6 spills
-// `block` and folds the compare; docs/GRID1.md forms tried).
 // Picks the node's texture for the given distance. The detail
 // (node size in pixels on screen) selects a stage: 0 borrows a part of the
 // parent's node texture, 1 a part of the parent's block texture, 2 the
 // node's own texture and 3 one texture per 4 x 4 block. A stage that is
 // unavailable falls back to the next coarser one; textures are built only
 // for the stage the detail asks for.
+//! nonmatching -> GRID1.md#selecttexture
 void DrawableGridNodeSharedTextures::SelectTexture(float distance)
 {
     int block = 0;
@@ -354,9 +351,8 @@ void DrawableGridNodeSharedTextures::BindNodeTexture()
     }
 }
 
-// Selects and binds one block's texture. The record's index
-// and own bits share one word, read once through `extra->blocks[block]`
-// (retail's single load, `test dl, 1`).
+// Selects and binds one block's texture.
+//! codegen: the record's index and own bits read once through extra->blocks[block] -> GRID1.md#bindblocktexture
 void DrawableGridNodeSharedTextures::BindBlockTexture(int block)
 {
     Grid1NodeExtra* extra = Extra();
@@ -395,16 +391,14 @@ int DrawableGridNodeSharedTextures::GetBlockTextureSize(int block)
     return 0;
 }
 
-// The 256 x 256 staging buffer of 0x0047d470 (Grid1.cpp's .bss,
-// just before Gridbase.cpp's tables).
+// The 256 x 256 staging buffer of BuildNodeTexture.
 static unsigned char* g_grid1TextureBuffer;
 
 // Fills the node-wide texture from the node's runs. Each run is
 // a (tile, length - 1) byte pair; a run copies `length` pixels of one row of
 // a 16 x 16 tile texture, tiled across the 256 x 256 node. A smaller texture
-// gets the result downsampled. Inferred from the bytes (docs/GRID1.md): y is
-// cleared before x, a newly locked tile goes through its own variable, and
-// `line` is formed before `rest`.
+// gets the result downsampled.
+//! codegen: y cleared before x, the locked tile in its own variable, line before rest -> GRID1.md#buildnodetexture
 int DrawableGridNodeSharedTextures::BuildNodeTexture(ManagedTexture* texture)
 {
     int tiles[256];
@@ -484,10 +478,9 @@ int DrawableGridNodeSharedTextures::BuildNodeTexture(ManagedTexture* texture)
     return 1;
 }
 
-// Not exact (228 of 1010 bytes: retail computes the head source pointer before
-// the `x & mask` test and swaps the texture and tile-size registers; docs/GRID1.md forms tried).
 // The same for one 4 x 4 block: its texture is `width` pixels
 // wide, each run cell is 4 x 4 pixels and the tiles are width / 4 wide.
+//! nonmatching -> GRID1.md#buildblocktexture
 int DrawableGridNodeSharedTextures::BuildBlockTexture(int block, ManagedTexture* texture)
 {
     int tiles[256];

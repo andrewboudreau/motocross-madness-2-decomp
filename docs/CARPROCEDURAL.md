@@ -210,7 +210,7 @@ from Grid1's slot 3, so it belongs here.
 Exact (11): the constructor, the destructor and its deleting wrapper, slots
 2, 4, 6, 7 and 8, the two eviction callbacks that slot 3 registers with
 AgeManager, and the node texture fill `0x0047d470`
-([GRID1.md](GRID1.md#buildnodetexture-0x0047d470-exact)). Slot 7 reads the block record's index and own bits (one word)
+([GRID1.md](GRID1.md#buildnodetexture)). Slot 7 reads the block record's index and own bits (one word)
 through `x->blocks[block]` each time, which gives retail's single load and
 its esi/edi/ebp assignment. Near misses, in the unit in retail order
 ([GRID1.md](GRID1.md) has the forms tried): slot 3 `0x0047caa0` (the stage

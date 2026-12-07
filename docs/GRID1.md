@@ -1,45 +1,85 @@
 # Grid1 (DrawableGridNodeSharedTextures)
 
 Unit: [`src/krusty2/Grid1.cpp`](../src/krusty2/Grid1.cpp)
-(`D:\aardvark\VC\krusty2\Grid1.cpp`, `__FILE__` `0x0056c0a0`). The extent,
-RTTI and the exact functions are in [CARPROCEDURAL.md](CARPROCEDURAL.md).
-The node texture fill `BuildNodeTexture` (`0x0047d470`) is exact (below).
-Slot 3 `SelectTexture` (`0x0047caa0`) and the block texture fill
-`BuildBlockTexture` (`0x0047d780`) sit in the unit in retail order with
-`// Not exact` status comments. Both keep retail's control flow and calls and
-differ in register allocation. Scores are matching bytes under `vc6_o2_mt`
-with relocations resolved (213 of 1728, 227 of 1010). Emu cases:
-`grid_select_texture`, `grid_build_node_texture`, `grid_build_block_texture`.
+(`D:\aardvark\VC\krusty2\Grid1.cpp`, `__FILE__` `0x0056c0a0`), terrain nodes
+that share their textures with their parents and build their own from tile
+runs. The extent and the exact functions are in
+[CARPROCEDURAL.md](CARPROCEDURAL.md). The node texture fill
+[BuildNodeTexture](#buildnodetexture) (`0x0047d470`) is exact. Slot 3
+[SelectTexture](#selecttexture) (`0x0047caa0`) and the block texture fill
+[BuildBlockTexture](#buildblocktexture) (`0x0047d780`) sit in the unit in
+retail order, tagged `//! nonmatching`. Both keep retail's control flow and
+calls and differ in register allocation. Scores are matching bytes under
+`vc6_o2_mt` with relocations resolved (213 of 1728, 228 of 1010; re-measured
+2026-12-07). Emu cases: `grid_select_texture`, `grid_build_node_texture`,
+`grid_build_block_texture`.
 
-## BuildNodeTexture (0x0047d470, exact)
+## Class
 
-783 bytes, a calibration case since 2026-12-07 (before: 313 of 786; the 786
-ran past the body into the alignment nop and two bytes of BuildBlockTexture).
-Three forms, inferred from the bytes:
+Confirmed (tier 1): RTTI `.?AVDrawableGridNodeSharedTextures@@` (type
+descriptor `0x0056c078`, in Grid1.cpp's `.data` just before its `__FILE__`
+string), vtable `0x00553e54` (9 slots), single base DrawableGridNode. The
+constructor `0x0047c880` writes the vptr at `0x0047c90e`. It overrides slots
+0 (`0x0047c930`), 2 (`0x0047c960`), 3 (`0x0047caa0`), 4 (`0x0047d160`), 6
+(`0x0047d310`), 7 (`0x0047d370`) and 8 (`0x0047d420`); slot 5 is the shared
+stub `0x00464e80`. Slot 2 allocates 0x5c bytes, so the class adds no fields.
+Member, method and type names are provisional (tier 3).
 
-- A newly locked tile goes through its own variable (`locked`, stored to
-  `tileBits[count]` and then copied to `tile`). Retail keeps the row
-  (`y & 15`) in eax, the head length in edx and the run line pointer in ebx
-  with a 0x834 frame; assigning the lock result to `tile` directly makes VC6
-  spill the line pointer (frame 0x838). Alone 456 of 789; it is the
-  copy-back lever of [VC6_MATCHING.md](VC6_MATCHING.md#source-shape-levers).
-- `line` is formed before `rest` (`line = tile + row * tileStride;` then
-  `rest = length - first;`). With the copy-back the two give 781 of 783;
-  alone it is worse (309).
-- `y` is cleared before `x`: retail stores y (`[esp + 0x1c]`, 0x0047d487)
-  before x (`[esp + 0x18]`, 0x0047d48b). BuildBlockTexture stores y first
-  too (0x0047d793, 0x0047d799); its source keeps x first because the order
-  changes none of its bytes yet.
+## Data
 
-The tile-span test stays a subtraction (`last - first == 0`), which gives
-retail's `sub ecx, edx`; the equality form becomes xor/test. Emu
-`grid_build_node_texture`: 1600 runs at fpcw 0x27f and 0x7f, 0
-mismatches, 0 retail faults.
+Grid1.cpp's `.data` opens with the row tables, as each Grid*.cpp unit's does
+([GRIDDRAW.md](GRIDDRAW.md#the-vector-constants)): `g_gridRow16` at
+`0x0056bfa8` and `g_gridRow17` at `0x0056bfec`, which Grid1.cpp does not
+read. Then come the detail unit `g_grid1DetailDistance` (`0x0056c034`,
+256.0f), the type descriptors and the `__FILE__` string.
 
-## Near misses: forms tried
+The texture use table: retail places the sizes at `0x0065b65c` and the
+textures at `0x0066047c`, 0x4e20 bytes apart. 5000 entries each (strong
+inference from the layout): the sizes table fills its 0x4e20-byte gap
+exactly, and 5000 texture pointers end at `0x0066529c`
+(`g_grid1OwnTextureCount`). Retail never bounds-checks the count.
+BuildNodeTexture's staging buffer pointer `g_grid1TextureBuffer`
+(`0x006652a0`) ends Grid1.cpp's `.bss`, just before Gridbase.cpp's tables.
 
-Slot 3 (0x0047caa0, 1728 bytes; ~104 positions of 1740, aligned instruction
-ratio 0.58): control flow, the jump table, the case fall-through chain, the
+## Header
+
+Grid1.h's views of the shared node and terrain types:
+
+- `Grid1BlockTexture`, the 0x2c-byte block records at
+  `GridNodeExtra::blockRecords` (Griddraw.h's GridBlockRecord): +0 packs the
+  texture reference (bit 0: the texture at +4, else Terrain's table; bits
+  1..15: the table index, -1 for none), +4 the texture, +8 its AgeManager
+  entry (slot 7 `0x0047d370` passes record+8 and tests record+0x18, the
+  entry's size). Slot 4 `0x0047d160` writes `detail`.
+- `Grid1NodeExtra`, GridNodeExtra (DrawableGridNode+0x3c): the node-wide
+  texture at +0x08 with its packed reference at +0x0c, the node's own texture
+  at +0x10, its AgeManager entry at +0x14 and the texture flags at +0x3c
+  (bit 16: whole node, bit n: block n). EvictNodeTexture `0x0047ca00` hands
+  the own texture back.
+- `Grid1Terrain`, Terrain (src/krusty2/Terrain.h): the texture table at
+  +0x544 is Terrain's `ownedObjects[]`; `0x005057d0` (ret 4) is
+  `RetireOwnedObject` and `0x00505600` `AcquireOwnedObject`, Terrain.h's
+  names.
+- `Grid1RenderHost`, the object at Terrain+0x18 (Terrain.h: its +8 is a
+  PCCamera); slot 3 caps the stage at 2 for a root node while the camera's
+  lastMoveDistance (+0x200) exceeds 0.5.
+
+## Functions
+
+In retail order. Compiled behind 0..63 prepended typedefs, `0x0047caa0`,
+`0x0047d470` and `0x0047d780` have the same code at every count, so their
+differences are not a declaration-count effect
+(docs/VC6_OPERAND_ORDER.md section 2).
+
+### SelectTexture
+
+Slot 3 `0x0047caa0`, 1728 bytes. Near miss: strict 213 of 1728, 1708 bytes
+compiled, 438 of 486 instructions aligned (re-measured 2026-12-07). Retail
+keeps a zero in ebp coalesced with `block` and an unbranched fourth stage
+compare; VC6 spills `block` and folds the compare. Grid1.cpp tags it
+`//! nonmatching`.
+
+Forms tried: control flow, the jump table, the case fall-through chain, the
 per-block loop (nested ifs, else paths out of line), all calls and the x87
 `scale` kept on the FPU stack to the final divide match. Differences: retail
 keeps a zero constant in ebp that is coalesced with `block` (re-zeroed by `xor
@@ -65,24 +105,63 @@ Also kept with a leftover store or branch: `stage = 3; if (g*4 >= detail)
 stage = 3;` (264), `if (g*4 < detail) detail = 10000.0f;` (267); folded
 entirely: an empty `if`, `?:` with equal arms, a clamp of a stage 4, `block =
 0`, an inline helper returning the stage (with or without the final else), a
-reversed fourth compare and a local holding 3 (s15 reference diff: the missing
+reversed fourth compare and a local holding 3 (the reference diff: the missing
 g*4.0f loads and `test ah, 1` are this compare).
 
-0x0047d780 (977 bytes; 227 of 1010): the per-block variant (4 x 4 pixel cells,
-width / 4 tiles, four rows per run, a dead `done` accumulator that retail
-keeps). Retail computes the head source pointer before the `x & mask` test and
-reuses row * tileStride for the line pointer; texture in edi and tileSize in
-esi (swapped here); its inner row copies keep the destination in
-ebp/[esp+0x14]. Retail has 339 instructions to 325 here. The head source
-pointer (with or without a `column` local) computed before the test is worse
-(144-154); `rest` before `line` gains only two bytes (retail computes `line`
-first here). A declaration-order sweep found `dst` before `src` in the head
-copy and `done` before `tileStride`: strict 216 -> 227, differing instructions
-176 -> 158. 2026-11-28: both head pointers (source and destination)
-computed before the `x & mask` test give 983 bytes and 253 of 1010 strict,
-but 240 differing instructions (registers reshuffled throughout), so
-the gain is not structural and was not kept; the source pointer alone
-there gives 979 bytes and 139.
+### BindBlockTexture
+
+Slot 7 `0x0047d370`, exact. The record's index and own bits share one word,
+read once through `extra->blocks[block]`: retail's single load (`test dl, 1`)
+and its esi/edi/ebp assignment ([CARPROCEDURAL.md](CARPROCEDURAL.md)).
+Grid1.cpp tags it `//! codegen`.
+
+### BuildNodeTexture
+
+`0x0047d470`, exact: 783 bytes, a calibration case since 2026-12-07 (before:
+313 of 786; the 786 ran past the body into the alignment nop and two bytes of
+BuildBlockTexture). Grid1.cpp tags it `//! codegen`. Three forms, inferred
+from the bytes:
+
+- A newly locked tile goes through its own variable (`locked`, stored to
+  `tileBits[count]` and then copied to `tile`). Retail keeps the row
+  (`y & 15`) in eax, the head length in edx and the run line pointer in ebx
+  with a 0x834 frame; assigning the lock result to `tile` directly makes VC6
+  spill the line pointer (frame 0x838). Alone 456 of 789; it is the
+  copy-back lever of [VC6_MATCHING.md](VC6_MATCHING.md#source-shape-levers).
+- `line` is formed before `rest` (`line = tile + row * tileStride;` then
+  `rest = length - first;`). With the copy-back the two give 781 of 783;
+  alone it is worse (309).
+- `y` is cleared before `x`: retail stores y (`[esp + 0x1c]`, 0x0047d487)
+  before x (`[esp + 0x18]`, 0x0047d48b). BuildBlockTexture stores y first
+  too (0x0047d793, 0x0047d799); its source keeps x first because the order
+  changes none of its bytes yet.
+
+The tile-span test stays a subtraction (`last - first == 0`), which gives
+retail's `sub ecx, edx`; the equality form becomes xor/test. Emu
+`grid_build_node_texture`: 1600 runs at fpcw 0x27f and 0x7f, 0
+mismatches, 0 retail faults.
+
+### BuildBlockTexture
+
+`0x0047d780`, 977 bytes. Near miss: strict 228 of 1010, 1010 bytes compiled,
+223 of 339 instructions aligned (re-measured 2026-12-07). Retail computes the
+head source pointer before the `x & mask` test and swaps the texture and
+tile-size registers. Grid1.cpp tags it `//! nonmatching`.
+
+The per-block variant (4 x 4 pixel cells, width / 4 tiles, four rows per run,
+a dead `done` accumulator that retail keeps). Retail computes the head source
+pointer before the `x & mask` test and reuses row * tileStride for the line
+pointer; texture in edi and tileSize in esi (swapped here); its inner row
+copies keep the destination in ebp/[esp+0x14]. Retail has 339 instructions to
+325 here. The head source pointer (with or without a `column` local) computed
+before the test is worse (144-154); `rest` before `line` gains only two bytes
+(retail computes `line` first here). A declaration-order sweep found `dst`
+before `src` in the head copy and `done` before `tileStride`: strict 216 ->
+227, differing instructions 176 -> 158. 2026-11-28: both head pointers (source
+and destination) computed before the `x & mask` test give 983 bytes and 253
+of 1010 strict, but 240 differing instructions (registers reshuffled
+throughout), so the gain is not structural and was not kept; the source
+pointer alone there gives 979 bytes and 139.
 2026-12-07 (strict of 1010 / aligned of 339; base 228/223, 1010 bytes
 compiled): retail's else arm forms `column * bpp + row * tileStride + tile`
 before `test edx, edx` (0x0047d960..0x0047d97a), spills the row offset
@@ -103,7 +182,3 @@ first 258/263, with y cleared before x as well 260/263; y before x alone
 changes nothing (retail stores y first here too). The source pointer named
 before the test plus the copy-back 141/153 in all three spellings, 141/153
 with y first.
-k-scan (s22): compiled behind 0..63 prepended typedefs,
-0x0047caa0, 0x0047d470, 0x0047d780 have the same code at every count, so their
-differences are not a declaration-count effect (docs/VC6_OPERAND_ORDER.md
-section 2).

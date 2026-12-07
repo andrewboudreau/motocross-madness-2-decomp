@@ -1,15 +1,9 @@
-// Grid1.h -- the reconstructed part of D:\aardvark\VC\krusty2\Grid1.cpp
-// (code 0x0047c880..0x0047db5f). See docs/GRIDDRAW.md for the neighbouring
-// Gridbase.cpp and Griddraw.cpp.
+// Grid1.h
 //
-// Confirmed (tier 1): RTTI .?AVDrawableGridNodeSharedTextures@@ (type
-// descriptor 0x0056c078, in Grid1.cpp's .data just before its __FILE__
-// string 0x0056c0a0), vtable 0x00553e54 (9 slots), single base
-// DrawableGridNode. The constructor 0x0047c880 writes the vptr at 0x0047c90e.
-// It overrides slots 0 (0x0047c930), 2 (0x0047c960), 3 (0x0047caa0),
-// 4 (0x0047d160), 6 (0x0047d310), 7 (0x0047d370) and 8 (0x0047d420); slot 5
-// is the shared stub 0x00464e80. Slot 2 allocates 0x5c bytes, so the class
-// adds no fields. Member, method and type names are provisional (tier 3).
+// Terrain nodes that share their textures. By its size on screen a node
+// draws with a part of its parent's texture, a part of the parent's block
+// texture, its own texture or one texture per 4 x 4 block, and builds its
+// own textures from the run-length tile indices in its data.
 #ifndef GRID1_H
 #define GRID1_H
 
@@ -18,34 +12,33 @@
 
 class BaseObject;
 
-// Grid1.cpp's view of the per-block records at GridNodeExtra::blockRecords
-// (0x2c bytes, the same records Griddraw.h calls GridBlockRecord): +0 packs
-// the texture reference, +4 the texture, +8 its AgeManager entry (0x0047d370
-// passes record+8 and tests record+0x18, the entry's size).
+// One block's texture record, as Grid1.cpp sees GridNodeExtra's block
+// records (Griddraw.h's GridBlockRecord): the packed texture reference, the
+// texture and its AgeManager entry.
 struct Grid1BlockTexture {
-    unsigned int own : 1;                      // bit 0: texture at +4, else Terrain's table
-    int index : 15;                            // bits 1..15: table index (-1: none)
+    unsigned int own : 1;                      // the block has its own texture, else Terrain's table entry
+    int index : 15;                            // table index (-1: none)
     ManagedTexture* texture;
     AgeEntry ageEntry;
     float mappingScale;                        // Griddraw.h's GridBlockRecord names (RemapTexCoordsIfMoved)
     float mappingOffsetU;
     float mappingOffsetV;
-    float detail;                              // (0x0047d160)
+    float detail;                              // the block's size on screen (RequestTextureSize)
 };
 
-// Grid1.cpp's view of GridNodeExtra (DrawableGridNode+0x3c): the node-wide
-// texture is at +0x08 with its packed reference at +0x0c, a second object at
-// +0x10, its AgeManager entry at +0x14 and texture flags at +0x3c (bit 16:
-// whole node, bit n: block n).
+// The node's texture data, as Grid1.cpp sees GridNodeExtra: the node-wide
+// texture and its packed reference, the texture the node built for itself
+// and its AgeManager entry, the block records and the texture flags (bit 16:
+// the node's own texture is built, bit n: block n's).
 struct Grid1NodeExtra {
     int byteCount;                             // Griddraw.h's GridNodeExtra names
     void* data;                                // the run-length texture indices BuildNodeTexture reads
     ManagedTexture* texture;
     unsigned int own : 1;                      // packed like Grid1BlockTexture
     int index : 15;
-    BaseObject* builtTexture;                 // the node's own texture from Terrain's pool, built by BuildNodeTexture; EvictNodeTexture 0x0047ca00 hands it back
+    BaseObject* builtTexture;                 // the node's own texture from Terrain's pool, built by BuildNodeTexture; EvictNodeTexture hands it back
     AgeEntry ageEntry;
-    float mappingScale;                        // slot 3 resets these to 1, 0, 0 on a texture change
+    float mappingScale;                        // SelectTexture resets these to 1, 0, 0 on a texture change
     float mappingOffsetU;
     float mappingOffsetV;
     float detail;
@@ -53,39 +46,39 @@ struct Grid1NodeExtra {
     int textureFlags;
 };
 
-// Grid1.cpp's view of Terrain (src/krusty2/Terrain.h). The
-// texture table at +0x544 is Terrain's ownedObjects[] and 0x005057d0 is the
-// method Terrain.h calls RetireOwnedObject.
+// Terrain as Grid1.cpp sees it: the renderer, the camera's focal length, the
+// texture table (Terrain's ownedObjects), the node texture format and the
+// texture AgeManager.
 struct Grid1Terrain {
-    void RetireOwnedObject(BaseObject* object);  // 0x005057d0 (ret 4)
-    ManagedTexture* AcquireOwnedObject();        // 0x00505600 (Terrain.h's name)
+    void RetireOwnedObject(BaseObject* object);  // hands a texture back to Terrain's pool
+    ManagedTexture* AcquireOwnedObject();        // takes a texture from Terrain's pool
 
     unsigned char field_0x000[0x18];
     GridRenderDevice* renderer;
     unsigned char field_0x01c[0x70 - 0x1c];
     int cameraFocalLength;                    // Terrain cameraFocalLength; the block detail is a projected size
     unsigned char field_0x074[0x544 - 0x74];
-    ManagedTexture* textures[(0xbec - 0x544) / 4];  // +0x544
+    ManagedTexture* textures[(0xbec - 0x544) / 4];  // Terrain's ownedObjects
     unsigned char field_0xbec[0xc24 - 0xbec];
     int nodeTextureFormat;                     // pixel format of the node textures
     unsigned char field_0xc28[0xc84 - 0xc28];
     AgeManager* textureAgeManager;             // texture AgeManager
 };
 
-// Grid1.cpp's view of the host object at Terrain+0x18 (Terrain.h: its +8
-// is a PCCamera); slot 3 caps the stage at 2 for a root node while the
-// camera's lastMoveDistance (+0x200) exceeds 0.5.
+// Terrain's renderer as Grid1.cpp sees it; its camera is a PCCamera
+// (Terrain.h). SelectTexture caps the stage at 2 for a root node while the
+// camera's lastMoveDistance exceeds 0.5.
 struct Grid1RenderHost {
     int field_0x00;
     int targetDisplay;
-    Camera* camera;                            // +0x08
+    Camera* camera;
 };
 
 class DrawableGridNodeSharedTextures : public DrawableGridNode {
 public:
     DrawableGridNodeSharedTextures(FileStream* stream, int loadChildren, GridNode* parent,
                                    GridTerrain* terrain, int level, int shift, int x, int z,
-                                   int index, float* boundsMin, float* boundsMax);  // 0x0047c880 (ret 0x2c)
+                                   int index, float* boundsMin, float* boundsMax);
 
     virtual GridNode* CreateChildNode(FileStream* stream, int loadChildren, DrawableGridNode* parent,
                                       int level, int shift, int x, int z, int index,
@@ -96,21 +89,23 @@ public:
     virtual void BindBlockTexture(int block);
     virtual int GetBlockTextureSize(int block);
 
-    // 0x0047d470 / 0x0047d780: build the node-wide texture (or one block's)
-    // from the node's run-length texture indices (tier 3 names).
-    int BuildNodeTexture(ManagedTexture* texture);         // 0x0047d470 (ret 4)
-    int BuildBlockTexture(int block, ManagedTexture* texture);  // 0x0047d780 (ret 8)
+    // Build the node-wide texture, or one block's, from the node's
+    // run-length texture indices.
+    int BuildNodeTexture(ManagedTexture* texture);
+    int BuildBlockTexture(int block, ManagedTexture* texture);
 
     Grid1NodeExtra* Extra() { return (Grid1NodeExtra*)extra; }
     Grid1Terrain* Terrain() { return (Grid1Terrain*)terrain; }
 };
 
 // AgeManager eviction callbacks registered for the node-wide texture and for
-// one block's texture (tier 3).
+// one block's texture.
 int EvictNodeTexture(void* owner, int context);
 int EvictBlockTexture(void* owner, int block);
 
-// Texture use table (defined with Terrain's data; tier 3 names).
+// The texture use table: each texture the nodes drew with this frame and the
+// largest size asked of it. RequestTextureSize fills it; Terrain keeps the
+// peaks and empties it every frame.
 extern int g_gridTextureCount;
 extern ManagedTexture* g_gridTextures[];
 extern int g_gridTextureSizes[];
