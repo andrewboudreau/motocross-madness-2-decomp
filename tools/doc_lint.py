@@ -307,11 +307,12 @@ def github_slug(text: str) -> str:
     return ''.join(out)
 
 
-def heading_titles(lines: list[str]) -> list[str]:
-    """The inline text of each ATX and setext heading, in order, outside code and front matter."""
-    titles = []
-    previous = None             # the last paragraph line, for a setext underline
-    for _, text in content_lines(lines):
+def headings(lines: list[str]) -> list[tuple[int, str]]:
+    """(line number, inline text) of each ATX and setext heading, in order, outside code and front
+    matter; a setext heading is numbered by its text line."""
+    found = []
+    previous = None             # the last paragraph line and its number, for a setext underline
+    for number, text in content_lines(lines):
         if text is None:
             previous = None
             continue
@@ -319,14 +320,19 @@ def heading_titles(lines: list[str]) -> list[str]:
         if m:
             title = m.group(2).strip()
             title = re.sub(r'(?:^|[ \t]+)#+$', '', title).strip()
-            titles.append(title)
+            found.append((number, title))
             previous = None
         elif SETEXT.match(text) and previous is not None:
-            titles.append(previous.strip())
+            found.append((previous[0], previous[1].strip()))
             previous = None
         else:
-            previous = None if NEW_BLOCK.match(text) or text.lstrip().startswith('>') else text
-    return titles
+            previous = None if NEW_BLOCK.match(text) or text.lstrip().startswith('>') else (number, text)
+    return found
+
+
+def heading_titles(lines: list[str]) -> list[str]:
+    """The inline text of each ATX and setext heading, in order, outside code and front matter."""
+    return [title for _, title in headings(lines)]
 
 
 def anchors(lines: list[str]) -> list[str]:
