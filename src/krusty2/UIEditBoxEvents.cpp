@@ -1,11 +1,12 @@
-// UIEditBox primary slots 38 and 56. These folded bodies are independently
-// identified by its RTTI-bound vtable; this grouping is not original TU proof.
+// UIEditBoxEvents.cpp
+//
+// How an edit box answers the mouse button coming up, and when it redraws.
 #include "GameUi.h"
 #include "DialogEventKind.h"
 #include "DialogProc.h"
 
-// 0x00474b10, 144 bytes: report an unmodified release inside the pressed edit
-// control, then retain the base release behavior unless the event was handled.
+// A release of the first button over the pressed box sends its dialog a
+// command; unless the dialog handles it, the control's usual release follows.
 int UIEditBox::ButtonUp(int button, int* position)
 {
     if (ownerDialog->guiUser->hoverControl == this && !button && currentState == 2) {
@@ -24,7 +25,8 @@ int UIEditBox::ButtonUp(int button, int* position)
     return UIControl::ButtonUp(button, position);
 }
 
-// 0x00479100, 107 bytes: empty, hidden or obscured controls age redraw frames.
+// An empty or hidden box, or one whose last anchor is hidden or moving,
+// counts its redraw frames down and asks for a redraw when they run out.
 void UIEditBox::UpdateNeedsRedraw()
 {
     int empty = 0;
