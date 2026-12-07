@@ -1,14 +1,7 @@
-// SoultreeMaterial.cpp (literal __FILE__ "D:\aardvark\VC\krusty2\SoultreeMaterial.cpp",
-// 0x005740d8): a scene material that loads its texture and sets the render
-// target's blend and texture-stage states.
+// SoultreeMaterial.h
 //
-// RTTI: SoultreeMaterial : GameObject (single base, mdisp 0), vtable 0x00557cb0
-// with GameObject's 27 slots; only slot 0 (scalar deleting destructor
-// 0x004ff090) is its own. TU code 0x004fefe0..0x00500214: after soultree.cpp's
-// $E initializers and its out-of-line 3x3 transpose (0x004fefb0), and before
-// SoulTreePhysics.cpp's first function (0x00500220). The material keys come
-// from the parser's literals ("TextureMap", "MappingType", "SourceBlend", ...).
-// Field and member names are provisional; offsets are decoded.
+// A scene material: it loads its texture and sets the render target's blend
+// and texture-stage states for the surfaces that use it.
 #ifndef SOULTREE_MATERIAL_H
 #define SOULTREE_MATERIAL_H
 
@@ -20,15 +13,14 @@
 
 #include "SurfaceMap.h"
 
-// The material's texture context (+0x74) goes to the texture loader; its
-// ManagedTextureGroups receive the procedural managed textures (0x0050c6c0)
-// by whether the format has alpha (0x00511ad0).
+// The material's texture options go to the texture loader, whose texture
+// groups take the procedural textures by whether their format has alpha.
 #include "TextureLoader.h"
 
 class SoultreeMaterial : public GameObject {
 public:
     explicit SoultreeMaterial(int flags);
-    virtual ~SoultreeMaterial();               // 0x004ff120 (deleting wrapper 0x004ff090)
+    virtual ~SoultreeMaterial();
 
     // Attaches the render target and the texture options.
     SoultreeMaterial* Attach(RenderTarget* target, const TextureContext* options,
@@ -63,7 +55,7 @@ public:
     float textureSpeed;                       // "TextureSpeed"
     unsigned short mappingType;                      // "MappingType" (0 STANDARD .. 9 NONE)
     int texelRatio;                           // float bits: the largest edge/UV ratio over the texture height
-                                              // (D3DIMSoulTree 0x00440810); SelectLod scales the texture size by it
+                                              // (UpdateMaterialTexelRatios); SelectLod scales the texture size by it
 };
 
 #endif

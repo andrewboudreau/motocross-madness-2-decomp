@@ -19,10 +19,8 @@ SetTexture and Select calls. Its declaration retains the retail caller's
 Exact: 11 calibration cases. These are the constructor, the destructor and
 its deleting wrapper, attach `0x004ff0b0`, the render-state switch
 `0x004ff180`, restore `0x004ff410`, the stream load, the texture load, the
-parameter parse, the NONE reset `0x005000b0` and copy `0x005000f0`. In the
-render-state switch, mapping types 3 and 6 are separate case statements with
-identical bodies that VC6 merges into one block; written as `case 3: case 6:`
-the case 8 call gets the other vtable register (650 of 652 bytes).
+parameter parse, the NONE reset `0x005000b0` and copy `0x005000f0`. The
+source's one `//!` tag points at [ApplyRenderStates](#applyrenderstates).
 
 Parameterblocks.h and PCRenderTarget.h gained declarations for the calls
 and the field at +0x1c0; the layout is unchanged.
@@ -53,3 +51,22 @@ replace are in Git history. Tier 3 unless the entry says otherwise.
 - `0x004ff9e0` `ReadKeys`
 - `0x005000b0` `MakeUntextured`
 - `0x005000f0` `CopyFrom`
+
+The fields that hold material keys are named after the keys ReadKeys parses
+("TextureMap", "MappingType", "SourceBlend", ...), the others after their
+uses; the names are provisional.
+
+## Data
+
+The colour key's red, green and blue (`g_ColorKeyRed`, `g_ColorKeyGreen`,
+`g_ColorKeyBlue`, 0x80 each) are this unit's initialised data,
+`0x00574060..0x00574068`.
+
+## Functions
+
+### ApplyRenderStates
+
+Exact. Mapping types 3 and 6 are separate case statements with identical
+bodies, which VC6 merges into one block; written as `case 3: case 6:`, the
+case 8 call (the last case) gets the other vtable register (650 of 652
+bytes). Tagged `//! codegen`.

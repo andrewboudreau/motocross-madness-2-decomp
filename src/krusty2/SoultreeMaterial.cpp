@@ -1,3 +1,8 @@
+// SoultreeMaterial.cpp
+//
+// The scene materials: reading them from a saved scene or from material keys,
+// loading their textures, and the render states they set while their surfaces
+// draw.
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -6,9 +11,8 @@
 #include "DebugAlloc.h"
 #include "D3DConstants.h"
 
-// 0x00574060..0x00574068: the colour key used when the render target can key
-// its own format (initialised data of this TU): red, green and blue, as they
-// form colorKey 0x00RRGGBB.
+// The colour key used when the render target can key its own format: red,
+// green and blue, as they form colorKey (0x00RRGGBB).
 int g_ColorKeyRed = 0x80;
 int g_ColorKeyGreen = 0x80;
 int g_ColorKeyBlue = 0x80;
@@ -39,7 +43,7 @@ SoultreeMaterial::SoultreeMaterial(int flags)
     field_0xb8 = 1;
 }
 
-// Returns this, like GameObject slot 8.
+// Returns this, like GameObject's SetRenderContext.
 SoultreeMaterial* SoultreeMaterial::Attach(RenderTarget* target, const TextureContext* options,
                                              TextureMapManager* manager, int format)
 {
@@ -53,7 +57,6 @@ SoultreeMaterial* SoultreeMaterial::Attach(RenderTarget* target, const TextureCo
     return this;
 }
 
-// 0x004ff120 (deleting wrapper 0x004ff090)
 SoultreeMaterial::~SoultreeMaterial()
 {
     if (surfaceMap) {
@@ -62,10 +65,8 @@ SoultreeMaterial::~SoultreeMaterial()
     }
 }
 
-// The render states of the material. Cases 3 and 6 of the
-// mapping-type switch are separate identical statements that VC6 merges
-// (written as one case label pair, the last case picks the other vtable
-// register).
+// Sets the material's render states.
+//! codegen: mapping types 3 and 6 as two cases -> SOULTREEMATERIAL.md#applyrenderstates
 void SoultreeMaterial::ApplyRenderStates()
 {
     if (surfaceMap) {
