@@ -22,6 +22,22 @@ python tools/run_physics_samples.py --strict --source src/krusty2/D3DIMSoultreeS
   --vc6-root "$VC6_ROOT" --exe "$MCM2_EXE"
 ```
 
+## Class
+
+`D3DIMSoultreeShadow : ShadowReceiver : GameObject` (RTTI, tier 1): vtable
+`0x0055156c`, 31 slots at object offset 0; ShadowReceiver's is `0x005515ec`.
+The constructor `0x00446840` (`ret 4`) forwards its one argument to the
+GameObject constructor `0x00468ca0`, installs the vtable and zeroes the seven
+members at +0x2c..+0x44 (tier 2 extent). Overrides (vtable_overrides.json):
+slot 0 `0x00446890` (the deleting destructor; the class declares none, and
+the generated core `0x00508b70` tears down ShadowReceiver), Render3D (slot
+14, `0x00447540`), IsShadowVisible (27, `0x004468f0`), UpdateTexelSize (28,
+`0x00446bf0`), NeedsShadowRender (29, `0x00446c30`) and BuildShadowVertices
+(30, `0x00446f40`); slot 8 is ShadowReceiver's `0x00447780`. Attach
+`0x004468b0` calls ProjectedShadow::AddReceiver `0x004daba0` with `this`.
+IsShadowVisible reads the caster's +0x14c and calls `0x004fe850` on it for
+its bounds. The member names are tier 3.
+
 ## Data
 
 - `g_d3dimShadowIndexTable` (`0x005995b8..0x0059ad28`, 3000 shorts): the

@@ -1,22 +1,15 @@
-// D3DIMSoultreeShadow.h -- D3DIMSoultreeShadow (D:\aardvark\VC\krusty2\D3DIMSoultreeShadow.cpp).
+// D3DIMSoultreeShadow.h
 //
-// Evidence (tier 1 unless noted):
-//  * RTTI .?AVD3DIMSoultreeShadow@@ vtable 0x0055156c (31 slots, object_offset 0); bases
-//    ShadowReceiver (vtable 0x005515ec) -> GameObject.
-//  * Ctor 0x00446840 (ret 4, one argument forwarded to the GameObject ctor 0x00468ca0), then
-//    vptr 0x0055156c and seven zero dwords at +0x2c..+0x44 (tier 2 extent).
-//  * Overrides (vtable_overrides.json): slot 0 0x00446890 (deleting dtor; the class has no
-//    user dtor; its generated core at 0x00508b70 tears down ShadowReceiver), 14 0x00447540, 27 0x004468f0,
-//    28 0x00446bf0, 29 0x00446c30, 30 0x00446f40.  Slot 8 is ShadowReceiver's 0x00447780.
-//  * ProjectedShadow::AddReceiver (0x004daba0) is called from Attach 0x004468b0 with this.
-// Member names are tier 3 with the evidence on each declaration.
+// The shadow receiver for a soultree model: it takes a projected shadow
+// from a caster and, while both the caster and the model are in view, builds
+// and draws the model's lit shadow vertices.
 #ifndef D3DIM_SOULTREE_SHADOW_H
 #define D3DIM_SOULTREE_SHADOW_H
 
 #include "ProjectedShadow.h"
 
 // One lit receiver vertex (FVF 0x1e2, the D3DLVERTEX layout: position, reserved, diffuse,
-// specular, texture coordinates; 32 bytes).  Slot 30 writes them and slot 14 draws them.
+// specular, texture coordinates). BuildShadowVertices writes them and Render3D draws them.
 struct D3DIMShadowVertex {
     float x, y, z;
     int reserved;
@@ -25,25 +18,26 @@ struct D3DIMShadowVertex {
     float tu, tv;
     D3DIMShadowVertex() {}
 };
-extern D3DIMShadowVertex g_d3dimShadowVertices[3000];   // 0x00581eb8 (D3DIMSoultreeShadow.cpp)
+extern D3DIMShadowVertex g_d3dimShadowVertices[3000];   // D3DIMSoultreeShadow.cpp defines them
 
 class D3DIMSoultreeShadow : public ShadowReceiver {
 public:
     explicit D3DIMSoultreeShadow(int flags);
     D3DIMSoultreeShadow* Attach(int host, D3DIMSoultreeObject* caster, ProjectedShadow* shadow);
-    virtual int Render3D();                         // 0x00447540 (render)
+    virtual int Render3D();                         // draws the shadow vertices
     virtual int IsShadowVisible();
-    virtual int UpdateTexelSize();                                // 0x00446bf0
+    virtual int UpdateTexelSize();
     virtual int NeedsShadowRender();
-    virtual void BuildShadowVertices();                            // (near miss)
+    virtual void BuildShadowVertices();
 
-    D3DIMSoultreeObject* caster;   // ctor 0; Attach stores its second argument (slot 27 reads +0x14c / calls 0x004fe850 on it)
-    ProjectedShadow* shadow;       // ctor 0; Attach stores its third argument and registers this with it
-    int inShadowView;              // ctor 0; slot 27: the caster's bounds pass the shadow camera's box test (its return value); slot 30 does nothing without it
-    int inCameraView;              // ctor 0; slot 29: the same test against the render target's camera; slot 30 emits and slot 14 draws only with it
-    int field_0x3c;                // ctor 0
-    int field_0x40;                // ctor 0
-    int vertexCount;               // ctor 0; receiver vertices slot 30 writes to g_d3dimShadowVertices (at most 3000); slot 14's draw count
+    // The constructor zeroes the members.
+    D3DIMSoultreeObject* caster;   // Attach stores its second argument; IsShadowVisible tests its bounds
+    ProjectedShadow* shadow;       // Attach stores its third argument and registers this with it
+    int inShadowView;              // IsShadowVisible: the caster's bounds pass the shadow camera's box test (its return value); BuildShadowVertices does nothing without it
+    int inCameraView;              // NeedsShadowRender: the same test against the render target's camera; BuildShadowVertices emits and Render3D draws only with it
+    int field_0x3c;
+    int field_0x40;
+    int vertexCount;               // vertices BuildShadowVertices writes to g_d3dimShadowVertices (at most 3000); Render3D's draw count
 };
 
 #endif
