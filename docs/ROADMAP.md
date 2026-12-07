@@ -169,7 +169,7 @@ Retail compiled 107 named units (plus about 90 unnamed) from one flat folder,
 
 | Batch | Work | Main risk |
 |---|---|---|
-| U0 | `tools/move_unit.py` (rewrites cases, targets, tests, fixtures, docs, config, includes, binding keys); a unit manifest with tests for exact names, link order and line order | none |
+| U0 | Done 2026-12-07: `tools/move_unit.py` (dry run by default; rewrites cases, targets, tests, fixtures, docs, config, includes and `__FILE__:` binding keys, and reports what it will not rewrite) and `config/units.json` from `tools/unit_manifest.py` (222 units, all 107 retail names; link-order ratchet 35 today, 30 planned). [MOVING_UNITS](MOVING_UNITS.md) has the recipe. The U1 dry run plans 2,114 edits in 221 files, 74 findings for a person (68 stems that are also class names) and 19 pins to re-run | none |
 | U1 | 13 pure renames to retail names | fixture repins |
 | U2 | Flatten `src/reconstructed` and `src/krusty2/*` into `src/krusty2`; SDK stand-ins to `src/sdk`; one DebugAlloc.h | touches 3064 cases and 131 pins; needs a freeze window |
 | U3 | Merges with strong evidence: FollowCam, PCTexMap, TextureCache, PCInputDeviceType, Terrain's support files, CollisionPoint, KrustyBike data | two sentinels sit in merge targets; one merge per commit, `accuracy_diff` 0 regressions |
