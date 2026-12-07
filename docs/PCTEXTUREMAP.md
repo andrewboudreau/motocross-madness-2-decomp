@@ -130,11 +130,12 @@ Not exact, in PCTexMap.cpp in retail order (forms tried below):
   the bits (Pixtrans.cpp `0x004d1d20`), measures alpha (`0x004d24d0`),
   builds the mips through slot 15 and appends render states 0x29/0x1b
   (+0x13/0x14 address modes when the format has alpha) through an inline
-  append helper. Only the non-mip fallback chain differs: VC6 cross-jumps
-  its identical call tails into the first case (as both do in the mip
-  chain), retail into the last. A `switch` with the device call as
-  `default` (in either case order) and a negated test for the device call
-  ahead of the chain are both further away.
+  append helper. Each fallback case declares its own list (`int formats[]
+  = {mapFormat, 1555, 555, 565, 0};`), which gives retail's mip chain
+  instruction for instruction. Only the non-mip chain differs: VC6 keeps
+  the 4444 case's call tail and jumps the 555 and 565 cases into it,
+  retail keeps the 565 case's and jumps the 4444 and 1555 cases into it
+  (forms below).
 
 Also exact:
 - `0x004c68e0` (212 bytes), slot 4's format fallback: tries the
@@ -216,14 +217,45 @@ canonicalises all of them; retail's `mov eax, edx` before the push and
 the late vtable load do not appear.
 
 PCTextureMap::CreateSurface (0x004c69c0, 2033 bytes): the setup.
-Everything but the non-mip format fallback chain lines up, including
-the mip chain (same source shape). VC6 cross-jumps the identical
-CreateSystemSurface call tails of that chain into the first case
-(4444); retail merges them into the last (565) in mirror order, which
-also changes which blocks interleave their array stores with the pushes.
-if/else, nested negated ifs, switch, goto-to-label, return/goto mixes,
-aggregate initializers and an inline helper all keep VC6's order.
-k-scan (s22): compiled behind 0..63 prepended typedefs, 0x004c69c0,
-0x004c71c0, 0x004c7b40 have the same code at every count, so their
-differences are not a declaration-count effect (docs/VC6_OPERAND_ORDER.md
-section 2).
+Everything but the non-mip format fallback chain lines up. Retail's
+chains show that each case had its own list: where a case cross-jumps
+into another's call, it keeps its own `lea` of the list and joins at
+the push (the mip chain's 555 case: `lea eax` at `0x004c6efb`, then
+`jmp 0x004c6e51`, the 4444 case's `push eax`), and the shared
+tail is scheduled `lea; push; lea; push; push`. One function-scope
+`formats` array gives a join one instruction earlier and `lea; lea;
+push; push; push`. With a list per case (stores or an aggregate
+initializer compile alike) the mip chain is retail's; the score moved
+from 518 to 455 of 2033 strict bytes only because the non-mip chain is
+now 3 bytes longer than retail's and shifts everything after it (2036
+compiled, was 2028; aligned instructions 555 -> 557 of 579). The
+behaviour is unchanged (emu case `texture_create_surface`, 1600 runs at
+fpcw 0x27f and 0x7f, 0 mismatches).
+
+What is left: in the non-mip chain VC6 keeps the 4444 case whole and
+jumps the 555 case (full tail) and the 565 case (from `mov ecx, ebp`)
+into it; retail keeps the 565 case whole, jumps 1555 (full) and 4444
+(from `mov ecx, ebp`) into it, and leaves 8 and 555 whole: the mirror
+image, as if VC6 walked the cases in reverse order. Cross-jumping runs
+before scheduling: a case that jumps into another keeps only its stores
+and its `lea`, and the stores sink past the pushes only in cases left
+whole. Forms tried with a list per case (2026-12-07), all keeping VC6's
+choice unless noted: aggregate initializers; the first entry as the
+literal or `mapFormat`; `== 0` tests; the device call in an `else {}`
+block; explicit nested `else { if ... }` braces in one or both chains;
+`goto created` after each case instead of `else if`; the `failed:`
+label inside the 565 case's failure block; `switch` in either case order
+(a compare tree, 478-510); and dummy functions with 0-12 branches placed
+before CreateSurface (flat, so not a unit-context effect). `return 0` in
+the non-mip cases does make VC6 keep the 565 case and join 4444 and
+1555 exactly as retail, but it also joins 8 and 555 and gives each case
+its own epilogue (`jne`, no `xor eax, eax`) where retail jumps to the
+shared `failed` block: 569 strict bytes, 2004 compiled, not retail's
+code. The same in the device arm, or in the mip chain, is worse (481,
+490).
+Earlier forms (shared array): if/else, nested negated ifs, switch,
+goto-to-label, return/goto mixes, aggregate initializers and an inline
+helper all kept VC6's order. k-scan (s22): compiled behind 0..63
+prepended typedefs, 0x004c69c0, 0x004c71c0, 0x004c7b40 have the same
+code at every count, so their differences are not a declaration-count
+effect (docs/VC6_OPERAND_ORDER.md section 2).

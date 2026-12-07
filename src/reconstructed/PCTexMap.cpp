@@ -271,16 +271,13 @@ static inline void AppendRenderStatePair(TextureMap* map, int state, int value) 
 // counts the mip levels down to `minimumSize`, reuses a shared surface or
 // creates one (trying formats in order), converts the bits into it, builds
 // the mip levels and records the alpha or colour-key render states.
-// Not exact (518 of 2033 bytes, 2028 compiled: VC6 cross-jumps the identical
-// CreateSystemSurface call tails of the non-mip format fallback chain into
-// its first case, retail into its last; docs/PCTEXTUREMAP.md lists the forms
-// tried and docs/TEXTURE_SURFACE_CREATE.md the behaviour review).
+// Not exact (455 of 2033 bytes, 2036 compiled; docs/PCTEXTUREMAP.md, and
+// docs/TEXTURE_SURFACE_CREATE.md for the behaviour review).
 int PCTextureMap::CreateSurface(void* bits, int width, int height, int stride, int minimumSize,
                                 int sourceFormat, int format, ColorMapper* palette,
                                 int flags, void* surfacePalette, int checkMemory, int unused,
                                 int srcBlend, int destBlend, TextureContext* choice,
                                 int alphaThreshold, unsigned int key) {
-    int formats[5];
     int mipmapped;
     DDSurfaceDesc2 desc;
     unsigned char pixelFormat[0x20];
@@ -327,37 +324,23 @@ int PCTextureMap::CreateSurface(void* bits, int width, int height, int stride, i
             }
             if (!systemSurface) {
                 if (mapFormat == 4444) {
-                    formats[0] = mapFormat;
-                    formats[1] = 1555;
-                    formats[2] = 555;
-                    formats[3] = 565;
-                    formats[4] = 0;
+                    int formats[] = {mapFormat, 1555, 555, 565, 0};
                     if (!CreateSystemSurface(&desc, flags, formats))
                         goto failed;
                 } else if (mapFormat == 1555) {
-                    formats[0] = mapFormat;
-                    formats[1] = 555;
-                    formats[2] = 565;
-                    formats[3] = 0;
+                    int formats[] = {mapFormat, 555, 565, 0};
                     if (!CreateSystemSurface(&desc, flags, formats))
                         goto failed;
                 } else if (mapFormat == 8) {
-                    formats[0] = mapFormat;
-                    formats[1] = 555;
-                    formats[2] = 565;
-                    formats[3] = 0;
+                    int formats[] = {mapFormat, 555, 565, 0};
                     if (!CreateSystemSurface(&desc, flags, formats))
                         goto failed;
                 } else if (mapFormat == 555) {
-                    formats[0] = mapFormat;
-                    formats[1] = 565;
-                    formats[2] = 0;
+                    int formats[] = {mapFormat, 565, 0};
                     if (!CreateSystemSurface(&desc, flags, formats))
                         goto failed;
                 } else if (mapFormat == 565) {
-                    formats[0] = mapFormat;
-                    formats[1] = 555;
-                    formats[2] = 0;
+                    int formats[] = {mapFormat, 555, 0};
                     if (!CreateSystemSurface(&desc, flags, formats))
                         goto failed;
                 } else if (g_TrackGame->display->directDraw->CreateSurface(&desc, &systemSurface, 0)) {
@@ -416,37 +399,23 @@ int PCTextureMap::CreateSurface(void* bits, int width, int height, int stride, i
             }
             if (!systemSurface) {
                 if (mapFormat == 4444) {
-                    formats[0] = mapFormat;
-                    formats[1] = 1555;
-                    formats[2] = 555;
-                    formats[3] = 565;
-                    formats[4] = 0;
+                    int formats[] = {mapFormat, 1555, 555, 565, 0};
                     if (!CreateSystemSurface(&desc, flags, formats))
                         goto failed;
                 } else if (mapFormat == 1555) {
-                    formats[0] = mapFormat;
-                    formats[1] = 555;
-                    formats[2] = 565;
-                    formats[3] = 0;
+                    int formats[] = {mapFormat, 555, 565, 0};
                     if (!CreateSystemSurface(&desc, flags, formats))
                         goto failed;
                 } else if (mapFormat == 8) {
-                    formats[0] = mapFormat;
-                    formats[1] = 555;
-                    formats[2] = 565;
-                    formats[3] = 0;
+                    int formats[] = {mapFormat, 555, 565, 0};
                     if (!CreateSystemSurface(&desc, flags, formats))
                         goto failed;
                 } else if (mapFormat == 555) {
-                    formats[0] = mapFormat;
-                    formats[1] = 565;
-                    formats[2] = 0;
+                    int formats[] = {mapFormat, 565, 0};
                     if (!CreateSystemSurface(&desc, flags, formats))
                         goto failed;
                 } else if (mapFormat == 565) {
-                    formats[0] = mapFormat;
-                    formats[1] = 555;
-                    formats[2] = 0;
+                    int formats[] = {mapFormat, 555, 0};
                     if (!CreateSystemSurface(&desc, flags, formats))
                         goto failed;
                 }

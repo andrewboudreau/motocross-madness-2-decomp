@@ -18,9 +18,12 @@ The retail body is **2,033 bytes**, `0x004c69c0..0x004c71b1`. Its four
 complete function. The test decodes every instruction and validates all direct
 branch destinations before comparing the complete extent.
 
-VC6 SP3 `/O2` emits **2,028 bytes**, with **518 matching positions** against
-that complete retail body. The validation unit and the canonical unit emit
-identical full bodies and relocation roles. No source algorithm has changed,
+VC6 SP3 `/O2` emits **2,036 bytes**, with **455 matching positions** against
+that complete retail body (2,028 and 518 before each fallback case got its own
+format list on 2026-12-07; see [PCTEXTUREMAP.md](PCTEXTUREMAP.md#forms-tried)
+for why the positional count fell while the instruction alignment rose). The
+validation unit and the canonical unit emit identical full bodies and
+relocation roles. No source algorithm has changed,
 and no function extent has been shortened. There is no local EH registration,
 cleanup funclet, CRT initializer or additional public function in this object.
 
