@@ -1,22 +1,21 @@
 # Soultree transform candidates
 
-SetMatrixIn and SetAxesIn remain in `samples/physics/helpers/` and are
-explicitly included in the functional build through `config/game_build.json`.
-SetMatrixIn is a reviewed nonexact candidate; SetAxesIn is strict exact in the sample.
-WorldToLocalDirection is strict exact in `src/krusty2/soultree.cpp`.
+SetMatrixIn, SetAxesIn, WorldToLocalDirection and GetWorldBounds are in
+`src/krusty2/soultree.cpp` ([SOULTREE.md](SOULTREE.md)). SetMatrixIn is a
+reviewed nonexact candidate; the others are strict exact.
 
 | Method | Retail VA | Retail / VC6 bytes | Remaining difference |
 | --- | --- | ---: | --- |
 | WorldToLocalDirection | `0x004fd710` | 209 / 209 | Strict exact in `soultree.cpp` |
 | SetMatrixIn | `0x004fb8c0` | 1096 / 1096 | 1075/1096: one lea/push of the first transpose argument scheduled two x87 instructions early |
-| SetAxesIn | `0x004fc050` | 1171 / 1171 | Strict exact in the sample (one `x` local for both cross products) |
+| SetAxesIn | `0x004fc050` | 1171 / 1171 | Strict exact in `soultree.cpp` (one `x` local for both cross products) |
 | TransposeRotation3x3 | `0x004fefb0` | 41 / 41 | Strict exact helper, unchanged |
 | GetWorldBounds | `0x004fe8a0` | 618 / 618 | Strict exact in `soultree.cpp` (per-row sum shapes, below) |
 
 The class is confirmed by SoultreeObject RTTI, its two vtable writes and the
 `+0/+0xc` base offsets. Attribution of these nonvirtual methods follows the
 decoded field offsets and calls to UpdateWorldMatrix within the unit bracket
-documented in `src/krusty2/soultree.cpp`. Method names remain inferred.
+([SOULTREE.md](SOULTREE.md#unit-evidence)). Method names remain inferred.
 The existing physics view receives the complete node pointer without a base
 adjustment. Local and world matrices are at `+0xb8/+0xf8`, world validity at
 `+0x138` and the parent pointer at `+0x13c`.
@@ -34,7 +33,7 @@ GetWorldBounds writes the centre's x row flat (`c.x * _11 + c.y * _21 + c.z *
 _31 + _41`) while the y and z rows group their last two products; that moves
 `pop esi` before the a[2][2] store as in retail. Grouping all three rows alike
 does not; a per-row sweep of the twelve sum shapes found the mixed form. The
-other source shapes it needs are in its status comment in `soultree.cpp`.
+other source shapes it needs are in [SOULTREE.md](SOULTREE.md#getworldbounds).
 
 SetMatrixIn delegates to SetLocalMatrix when the frame is the node itself.
 Otherwise it converts the caller's matrix in place through a nonnull frame,

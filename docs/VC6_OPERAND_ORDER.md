@@ -725,7 +725,7 @@ trying on other `[base+index]` / `add r, r` order near misses.
   `0x005306e0` relative._23, D3DIMSoultreeShadow slots 27/29, SoultreeObject::Scale
   `0x004fd340`). Within one product the order of the four terms changes from element to
   element although the elements share their leaves (Scale row 1 is k = 2, 3, 4, 1 with the
-  zero elements of `s` loaded first for k = 2 only; rows 2 and 3 are k = 4, 3, 1, 2), so the
+  zero elements of `s` loaded first for k = 2 only; row 2 is k = 4, 3, 1, 2 and row 3 k = 4, 2, 1, 3), so the
   chain is not sorted by any single per-leaf age. A by-value helper copies operands that a
   const-reference helper reads in place (shadow 680/767 with `a` by value); unrelated earlier
   leaves (probe `p2`) and the number of unused locals do not move a chain, but in a loop

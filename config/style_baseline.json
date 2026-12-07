@@ -440,7 +440,7 @@
     "src/krusty2/overlay.cpp": {"addr-comment": 5, "offset-comment": 2, "status-comment": 3, "placeholder-name": 1, "brace-same-line": 9},
     "src/krusty2/racesnd.cpp": {"addr-comment": 1, "offset-comment": 1, "status-comment": 5, "placeholder-name": 13, "reinterpret-cast": 7, "brace-same-line": 19},
     "src/krusty2/recorder.cpp": {"offset-comment": 1, "status-comment": 3, "brace-same-line": 13},
-    "src/krusty2/soultree.cpp": {"addr-comment": 31, "offset-comment": 8, "status-comment": 27, "placeholder-name": 1},
+    "src/krusty2/soultree.cpp": {"placeholder-name": 1},
     "src/krusty2/trkgame.cpp": {"addr-comment": 2, "offset-comment": 5, "brace-same-line": 17},
     "src/krusty2/uiinfo.cpp": {"addr-comment": 16, "offset-comment": 12, "status-comment": 6, "placeholder-name": 41, "brace-same-line": 34},
     "src/krusty2/vfwdeco.cpp": {"addr-comment": 2, "status-comment": 1, "placeholder-name": 6, "brace-same-line": 1},

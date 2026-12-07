@@ -1,41 +1,24 @@
-// soultree.cpp -- SoultreeObject, the scene-graph node (retail D:\aardvark\VC\krusty2\soultree.cpp).
-//
-// Unit evidence:
-//  * __FILE__ literal 0x00574028, referenced (operand addresses) at 0x004fdb7d (line 0x346),
-//    0x004fdd56 (0x370), 0x004fe03c (0x3aa) and 0x004feded (0x49b), all inside SoultreeObject
-//    methods.
-//  * Extent 0x004fb2b0..0x004fefd8: from the constructor (first SoultreeObject vptr write)
-//    through the unit's Math3D.h vector initializers (0x004fee70..0x004fefab, vectors
-//    0x00689e88..0x00689ec0) to the out-of-line COMDAT transpose 0x004fefb0. It lies between
-//    SkyCube (vtable 0x00557ba8, 0x004fb1e0..0x004fb2ac, no __FILE__; alphabetically
-//    SelectiveGravityModel < Shock < SkyCube < soultree) and SoultreeMaterial.cpp (0x004fefe0).
-//  * The node array 0x00689ec4/0x00689ec8/0x00689ecc directly follows this unit's vectors in
-//    .bss and only RegisterNode/UnregisterNode write it.
-// Class identity and offsets: SoultreeObject.h. Method names are tier 3.
-//
-// Every function below is strict exact except the two near misses, which carry a
-// "Not exact" line: SetMatrixIn 0x004fb8c0 (with the transpose COMDAT 0x004fefb0) and Scale
-// 0x004fd340.
+// SoultreeObject, the scene-graph node: its place in the hierarchy, its local
+// and world matrices, its bounds and its quadtree cell.
 #include <math.h>
 #include <string.h>
 #include "Math3D.h"
 #include "core/DebugAlloc.h"
 #include "Quadtree.h"
 #include "FileStream.h"
-#include "Parameterblocks.h"   // ParameterBlock (0x5c4 bytes, operator new at 0x004fdb83)
+#include "Parameterblocks.h"
 
-#include "TypeRegistry.h"   // g_TypeRegistry 0x00575744
+#include "TypeRegistry.h"
 
 extern QuadTree* g_collisionQuadTree;
 
-// 0x00436500 (cdecl): out = b * a in the row-vector convention (collision area,
-// CollisionObject.cpp).
+// *out = b * a in the row-vector convention (CollisionObject.cpp).
 void CollisionMatrixMultiply(Matrix4* out, const Matrix4* a, const Matrix4* b);
 
-// 0x004a1410 (cdecl, hidden result pointer): the identity matrix.
+// The identity matrix.
 Matrix4 IdentityMatrix();
 
-// Identity in place (expanded inline by the constructor).
+// Identity in place.
 static inline void SetIdentity(Matrix4* m)
 {
     memset(m, 0, sizeof(Matrix4));
@@ -46,7 +29,7 @@ static inline void SetIdentity(Matrix4* m)
 }
 
 // Rotation by 'angle' radians about the axis (x, y, z), normalized first (row-vector
-// convention). Expanded inline by RotateAbout and SetRotation.
+// convention).
 static inline void AxisAngleMatrix(Matrix4* m, float x, float y, float z, float angle)
 {
     float len = (float)sqrt(x * x + y * y + z * z);
@@ -74,8 +57,8 @@ static inline void AxisAngleMatrix(Matrix4* m, float x, float y, float z, float 
     m->_44 = 1.0f;
 }
 
-// The 4x4 product of MatrixMultiply (0x0042a1a0, Math3D.h) expanded inline: in the
-// row-vector convention *out = b * a. Same text as the out-of-line body.
+// *out = b * a in the row-vector convention.
+//! codegen: MatrixMultiply's body, inline -> SOULTREE.md#matrixproduct
 static inline void MatrixProduct(Matrix4* out, const Matrix4& a, const Matrix4& b)
 {
     out->_11 = a._11 * b._11 + a._21 * b._12 + a._31 * b._13 + a._41 * b._14;
@@ -96,13 +79,14 @@ static inline void MatrixProduct(Matrix4* out, const Matrix4& a, const Matrix4& 
     out->_44 = a._14 * b._41 + a._24 * b._42 + a._34 * b._43 + a._44 * b._44;
 }
 
-// Node array (0x00689ec4 pointer, 0x00689ec8 count, 0x00689ecc capacity). Read by
-// SoultreeQuadTreeRenderer.cpp, so external.
+// The registered model nodes. Each tick the quadtree renderer puts the ones that
+// moved into their new cells; it reads the array from SoultreeQuadTreeRenderer.cpp,
+// so it is not static.
 SoultreeObject** g_soultreeNodes;
 int g_soultreeNodeCount;
 int g_soultreeNodeCapacity;
 
-// Swap across the diagonal of the upper 3x3 (retail does this in place on a stack copy).
+// Swap across the diagonal of the upper 3x3, in place.
 static inline void TransposeRotation(Matrix4& m)
 {
     float t;
@@ -111,10 +95,8 @@ static inline void TransposeRotation(Matrix4& m)
     t = m._23; m._23 = m._32; m._32 = t;
 }
 
-// v rotated by the transpose of m's upper 3x3 (dot with the ROWS of m) into *r. v is taken by
-// value: GetMatrixIn passes its own delta as both, so VC6 copies v first (retail's copy of
-// the delta, its x row reading the original and the y and z rows the copy). Returning a Vec3
-// (named result, Vec3(...) or a by-value result assigned back) leaves the copy out (308/494).
+// v rotated by the transpose of m's upper 3x3 (dot with the rows of m) into *r.
+//! codegen: v by value -> SOULTREE.md#rotatebyrowsto
 static inline void RotateByRowsTo(Vec3* r, Vec3 v, const Matrix4& m)
 {
     r->x = v.x * m._11 + v.y * m._12 + v.z * m._13;
@@ -122,9 +104,9 @@ static inline void RotateByRowsTo(Vec3* r, Vec3 v, const Matrix4& m)
     r->z = v.x * m._31 + v.y * m._32 + v.z * m._33;
 }
 
-// QuadTreeObject's inline constructor, then GameObject(a); identity local
-// matrix, zero world matrix, empty links and bounds; both type-id bytes get the
-// "SoultreeObject" id.
+// QuadTreeObject's inline constructor, then GameObject's with the flags;
+// identity local matrix, zero world matrix, empty links and bounds; both type-id
+// bytes get the "SoultreeObject" id.
 SoultreeObject::SoultreeObject(int flags)
     : GameObject(flags)
 {
@@ -159,8 +141,8 @@ SoultreeObject::SoultreeObject(int flags)
     field_0x24 = objectTypeId = g_TypeRegistry->FindTypeId("SoultreeObject");
 }
 
-// 0x004fb430 (scalar deleting wrapper 0x004fb400). Detaches from the parent, releases the
-// children (GameObject slot 2), leaves the quadtree and the node array.
+// Detaches from the parent, releases the children, leaves the quadtree and the
+// node array.
 SoultreeObject::~SoultreeObject()
 {
     if (parent)
@@ -216,9 +198,7 @@ void SoultreeObject::InvalidateSiblingChain()
     }
 }
 
-// Transposes the upper 3x3 of *m in place. GetMatrixIn and SetAxesIn expand it inline;
-// SetMatrixIn calls the out-of-line COMDAT copy 0x004fefb0 (emitted at the end of the unit,
-// after the vector initializers). This body matches 0x004fefb0 exactly.
+// Transposes the upper 3x3 of *m in place.
 inline void TransposeRotation3x3(Matrix4* m)
 {
     float t;
@@ -227,26 +207,15 @@ inline void TransposeRotation3x3(Matrix4* m)
     t = m->_23; m->_23 = m->_32; m->_32 = t;
 }
 
-// 0x0042a4b0 (src/krusty2/BoundingBoxTreeQuery.cpp, cdecl): *out = v * transpose(R(*m)).
+// *out = v * transpose(R(*m)) (BoundingBoxTreeQuery.cpp).
 void Vec3TransformNormalTranspose(Vec3* out, Vec3 v, const Matrix4* m);
 
 
-// Inverse direction of GetMatrixIn: makes this node's matrix equal *m given in
-// 'frame' space. frame == this stores *m as the local matrix (0x004fca30); otherwise *m is
-// first carried into world space in place (*m = *m * frame->worldMatrix) and then
-// re-expressed relative to this node's parent. Tier 2 data flow, tier 3 names.
-// Not exact (strict 1075/1096): same size, frame (0x90), calls and slot order as retail. Only
-// the lea/push of the first transpose's argument is scheduled two x87 instructions earlier
-// than in retail (before the delta.y store instead of before the delta.z store). Building
-// delta with the Vec3 constructor is what makes VC6 call 0x004fefb0 for both transposes and
-// swap the two matrix slots to retail's order; with three component stores it expands the
-// first transpose (262/1096). Failed forms: Vec3(...) assigned (255, frame 0x9c),
-// TranslationOf(transposed) - TranslationOf(parentWorld) (870, 11 calls), delta from *m
-// before the copy (224), parentWorld declared after transposed (107), passing &localMatrix
-// without the local pointer (122: the tail is duplicated and this stays in ebp).
-// Also 262 with three component stores: operator- on `*(Vec3*)&transposed._41`,
-// `else if (frame)`, const& casts on the MatrixProduct arguments, one to eight empty
-// blocks before the transpose.
+// The inverse of GetMatrixIn: makes this node's matrix *m, given in frame's
+// space. frame == this stores *m as the local matrix; otherwise *m is first
+// carried into world space in place (*m = *m * frame->worldMatrix) and then
+// expressed relative to the parent.
+//! nonmatching -> SOULTREE.md#setmatrixin
 void SoultreeObject::SetMatrixIn(SoultreeObject* frame, Matrix4* m)
 {
     if (frame == this) {
@@ -298,12 +267,9 @@ static inline Vec3 Normalized(const Vec3& v)
     return *Vec3ScaleCall(&r, &v, inv);
 }
 
-// 0x004fbd70, ret 0x10. Builds the local rotation from row 2 = *axisZ and row 1 = *axisY
-// (row 0 = y x z), keeping the local translation. With 'orthogonalize', r = y x z first
-// replaces y by z x r (keepZ) or z by r x y. Both axes are normalized through the out-of-line
-// helpers (0x0040ae30, 0x00460c00, 0x005015b0); row 0 comes from 0x00515600.
-// The inline cross products need Math3D.h's parenthesised first products (fsubp between the
-// load and the store of the copied component, docs/VC6_OPERAND_ORDER.md section 3).
+// Builds the local rotation from row 2 = *axisZ and row 1 = *axisY (row 0 =
+// y x z), keeping the local translation. With 'orthogonalize', r = y x z first
+// replaces y by z x r (keepZ) or z by r x y. Both axes are normalized.
 void SoultreeObject::SetAxesPtr(const Vec3* axisZ, const Vec3* axisY, int orthogonalize, int keepZ)
 {
     Vec3 pos;
@@ -341,9 +307,8 @@ void SoultreeObject::SetAxesPtr(const Vec3* axisZ, const Vec3* axisY, int orthog
     InvalidateWorldMatrix();
 }
 
-// (y x z) written as retail orders it: the first vector's components are the left factors.
-// Bracketed products: unbracketed, VC6 stores the y/z copies before the r.y and r.z fsubp
-// where retail stores them after (Session 14).
+// The cross product y x z.
+//! codegen: z's components on the left, every product bracketed -> SOULTREE.md#crossofyandz
 static inline Vec3 CrossOfYAndZ(const Vec3& z, const Vec3& y)
 {
     Vec3 r;
@@ -353,22 +318,10 @@ static inline Vec3 CrossOfYAndZ(const Vec3& z, const Vec3& y)
     return r;
 }
 
-// Inverse of GetAxesIn: builds a rotation whose row 2 is *axisZ and row 1 is
-// *axisY (both given in 'frame' space), row 0 = cross(row1, row2), and stores it into
-// localMatrix, keeping the old local translation. See SoultreeObject.h for the data flow.
-// EXACT 1171/1171. One Vec3 `x` at the block's scope holds the orthogonalising cross product and
-// then row 0: retail keeps both in one 12-byte slot (nearest esp after z and y), all five call
-// results and the inline cross's result in the next, then pos. With a separate `normal` in the
-// orthogonalize block VC6 colours it with the later call results instead and the three slots come
-// out as temporaries, pos, normal (1137, same instructions). Also needed: the row-0 cross product
-// through a named Vec3, the frame == this product passing localMatrix as a and axes as b (retail
-// copies axes into the last argument first), localMatrix reached through a pointer held across
-// the parent branch, the delta rotated into itself (GetMatrixIn's form) and bracketed products
-// in CrossOfYAndZ. Forms that did not regroup the slots while `normal` was a second local:
-// dropping the z/y block, bracing x, normal at block scope or no named normal, constructor-form
-// CrossOfYAndZ, inline helpers for the orthogonalise step and the row stores (1129), pos/axes/end
-// stores as Vec3 copies. `x` initialised from the cross ahead of the orthogonalize test (177) and
-// z/y/x at function scope (475) are worse.
+// The inverse of GetAxesIn: builds a rotation whose row 2 is *axisZ and row 1
+// is *axisY, both given in frame's space, with row 0 their cross product, and
+// stores it as the local matrix, keeping the local translation.
+//! codegen: one x for both cross products -> SOULTREE.md#setaxesin
 void SoultreeObject::SetAxesIn(SoultreeObject* frame, const Vec3* axisZ, const Vec3* axisY,
                                int orthogonalize, int keepZ)
 {
@@ -483,7 +436,7 @@ void SoultreeObject::GetAxesIn(SoultreeObject* frame, Vec3* axisZ, Vec3* axisY)
 }
 
 // Sets the local translation (localMatrix row 3) and invalidates the world
-// matrix. __thiscall, ret 0xc.
+// matrix.
 void SoultreeObject::SetPosition(float x, float y, float z)
 {
     localMatrix._41 = x;
@@ -579,7 +532,7 @@ Vec3* SoultreeObject::GetPosition(Vec3* out)
 
 // Position expressed in 'frame' space: the local translation when frame == this,
 // otherwise the world translation, converted through frame->WorldToLocalPoint when frame is
-// non-null. __thiscall, ret 8.
+// non-null.
 void SoultreeObject::GetPositionIn(SoultreeObject* frame, Vec3* out)
 {
     if (frame == this) {
@@ -700,11 +653,8 @@ void SoultreeObject::SetRotation(float x, float y, float z, float angle)
 // The local point 'pivot' is converted to the parent's space (p = pivot * local,
 // translation included) and stored as the position; the node is then rotated by (axis, angle)
 // via Rotate; finally the position is set to p - pivot * R(new local), i.e. translation +
-// (-pivot) * rotation, so that the pivot keeps its place after the rotation.  Each row is one
-// expression; the first block's rows and the second block's x row group the z and y products,
-// which VC6 emits before the x product.  Accumulating the first block one term per statement
-// puts the second SetPosition's &p push before the y row's store instead of after the z row's
-// products.
+// (-pivot) * rotation, so that the pivot keeps its place after the rotation.
+//! codegen: one expression per row, z and y grouped -> SOULTREE.md#rotateaboutpoint
 void SoultreeObject::RotateAboutPoint(Vec3 pivot, Vec3 axis, float angle)
 {
     Vec3 p;
@@ -722,6 +672,7 @@ void SoultreeObject::RotateAboutPoint(Vec3 pivot, Vec3 axis, float angle)
 
 // Diagonal scale product for Scale: the thirteen stores of diag(s) * m that change, written
 // in place from by-value copies (the local translation stays).
+//! codegen: by-value copies and the term orders -> SOULTREE.md#scale
 static inline void ScaleProduct(Matrix4* out, Matrix4 m, Matrix4 s)
 {
     out->_11 = s._11 * m._11 + s._13 * m._31 + s._12 * m._21 + s._14 * m._41;
@@ -739,35 +690,9 @@ static inline void ScaleProduct(Matrix4* out, Matrix4 m, Matrix4 s)
     out->_44 = s._41 * m._14 + s._42 * m._24 + s._43 * m._34 + s._44 * m._44;
 }
 
-// Not exact (strict 618/630; docs/SOULTREE_SCALE.md)
-// 0x004fd340 Scale (630 bytes): localMatrix = diag(x, y, z, 1) * localMatrix, written
-//   in place from a copy, leaving the local translation (+0xe8..+0xf0) untouched (retail stores
-//   13 of the 16 elements), then InvalidateWorldMatrix. Prologue, frame, the copy through an
-//   inline helper's by-value parameter and rows 2-3 match. Writing _11.._13 as k = 1,3,2,4 and
-//   _14 as k = 3,1,2,4 (found by a greedy per-row search of all 24 term orders) lifts it from
-//   596 to 618; what remains is operand order inside the s13 product of _11.._14 (retail loads
-//   m3j first, then fmul s13) and two _44 products. Factor order, parameter order, `const&`
-//   for either operand, dropping the `local` pointer and regrouping (four groupings) do not
-//   move the s13 operands. Dead-local counts change the term order mod 8 (the count in Scale
-//   and in ScaleProduct add up): seven extra locals reach 620/630 with _14 back in written
-//   order, still with the s13 operand order. Earlier forms: a full 16-element product with
-//   the translation restored, a temporary result, SetIdentity or reversed diagonal stores and
-//   accumulation (`t += ...`); with both operands by value (as MatrixMultiply 0x0042a1a0 takes
-//   them; VC6 reads the unmodified `s` in place).
-//   Rechecked 2026-10-11: the count windows repeat every 32 locals, not 8 (n and n + 32
-//   give the same code; windows at 6-7 (_44), 9-10 (row 3), 12-13 (row 2), 15 (row 1));
-//   with this form every count 0..31 stays at 618, and the written k order with 0..31
-//   locals is no better. Locals of any type count one each; uninitialised unused ones
-//   and extra statements count nothing.
-//   Session 15: the 13 products written out in Scale itself on a `Matrix4 m = localMatrix`
-//   copy (no helper parameters), in written or the k = 1,3,2,4 order: 45-52 (661 bytes)
-//   stored to the member, 580-586 through the `local` pointer; s13 stays s-first.
-//   Round 9 (2026-11-14): retail's emitted order per row is k = 2, 3, 4, 1 for row 1 (m
-//   first in the k = 3 and 4 products, s._12 loaded before the copy), 4, 3, 1, 2 for row
-//   2, 4, 2, 1, 3 for row 3 and 2, 1, 3, 4 for _44, the diagonal term last each time
-//   (folded to the parameter or to m._44). Writing row 1 literally that way is 550, with
-//   the three off-diagonal terms parenthesised 591 or 547, m._3J first in the present
-//   order 606; the diagonal stores in reverse order 618; no `local` pointer 38.
+// Scales the node along its local axes: localMatrix = diag(x, y, z, 1) *
+// localMatrix, the local translation untouched.
+//! nonmatching -> SOULTREE.md#scale
 void SoultreeObject::Scale(float x, float y, float z)
 {
     Matrix4* local = &localMatrix;
@@ -798,11 +723,8 @@ Vec3 SoultreeObject::LocalToWorldDirection(const Vec3& v)
     return r;
 }
 
-// p * worldMatrix with the translation row added. x and y are accumulated
-// statement by statement like 0x004fd5c0; z is one expression whose first two products
-// are parenthesised (docs/VC6_OPERAND_ORDER.md section 3), which issues retail's
-// 'mov ecx,eax' (the result pointer) before the last faddp of z; z written as statements
-// keeps the faddp first (164/168).
+// p * worldMatrix with the translation row added.
+//! codegen: x and y by statements, z one bracketed expression -> SOULTREE.md#localtoworldpoint
 Vec3 SoultreeObject::LocalToWorldPoint(const Vec3& p)
 {
     UpdateWorldMatrix();
@@ -820,9 +742,8 @@ Vec3 SoultreeObject::LocalToWorldPoint(const Vec3& p)
 }
 
 // In-place inverse of a rigid transform: transpose the rotation, then the translation
-// becomes -(t * R^T). Stored through a Vec3 temporary into the translation row. Reading
-// the translation into scalars z, y, x first gives retail's y-row term order and the
-// second swap's integer move schedule (with m._41.. read in place: 273/285).
+// becomes -(t * R^T), stored through a Vec3 temporary into the translation row.
+//! codegen: the translation read into z, y, x first -> SOULTREE.md#invertrigid
 static inline void InvertRigid(Matrix4& m)
 {
     TransposeRotation(m);
@@ -836,9 +757,8 @@ static inline void InvertRigid(Matrix4& m)
     m._43 = t.z;
 }
 
-// v * (upper 3x3 of m), no translation. v is taken by value (retail copies it to the
-// stack). The y row groups its x and y products: the flat sum loads them in the other
-// order.
+// v * (upper 3x3 of m), no translation.
+//! codegen: v by value, the y row grouped -> SOULTREE.md#worldtolocaldirection
 static inline Vec3 RotateDirection(Vec3 v, const Matrix4& m)
 {
     Vec3 r;
@@ -849,10 +769,9 @@ static inline Vec3 RotateDirection(Vec3 v, const Matrix4& m)
 }
 
 // v * inverse(worldMatrix) for a rigid transform, without the translation:
-// the copy is inverted with the same InvertRigid as WorldToLocalPoint, and VC6 drops the
-// translation row that nothing reads. Retail loads v.x before m._11 in the x row; a bare
-// transpose loads m._11 first. Strong inference: the removed translation products read
-// m._11 before v is copied, so m._11's leaf is the older one.
+// the copy is inverted as in WorldToLocalPoint, and the translation row is not
+// read.
+//! codegen: the whole inverse, not a transpose -> SOULTREE.md#worldtolocaldirection
 Vec3 SoultreeObject::WorldToLocalDirection(const Vec3& v)
 {
     UpdateWorldMatrix();
@@ -991,8 +910,8 @@ void SoultreeObject::LoadFromParameters(FileStream* stream, int offset)
 }
 
 // Reads a whole hierarchy from a binary stream: the node count, then per
-// node its name, local matrix and bounds fields (new nodes come from slot 4; node 0 is this
-// one), then one parent index per node (-1 = none, __FILE__ line 0x370).
+// node its name, local matrix and bounds fields (new nodes come from CreateNode; node 0 is
+// this one), then one parent index per node (-1 = none).
 void SoultreeObject::LoadHierarchy(FileStream* stream)
 {
     SoultreeObject* nodes[256];
@@ -1076,10 +995,8 @@ void SoultreeObject::CreateNode(SoultreeObject** out)
     *out = new(__FILE__, 0x3aa) SoultreeObject(1);
 }
 
-// Slot 5 (vtable 0x00557c18): the base node has no geometry of its own to bound,
-// so this does nothing (D3DIMSoultreeObject overrides it). The linker folded it
-// (/OPT:ICF) into the shared empty body 0x00464e90, so its place in this unit is
-// not known; it follows slot 4.
+// The base node has no geometry of its own to bound, so this does nothing
+// (D3DIMSoultreeObject overrides it).
 void SoultreeObject::UpdateLocalBounds()
 {
 }
@@ -1117,13 +1034,14 @@ void SoultreeObject::UpdateSubtreeBounds()
     subtreeBoundsHalfExtent = (hi - lo) * 0.5f;
 }
 
-// Vec3 whose (x, y, z) constructor is out of line in retail (0x00404e60, thiscall, ret 0xc);
-// AccumulateBounds builds its upper corner through this call view.
+// A Vec3 whose constructor is called, not expanded: AccumulateBounds builds its
+// upper corner through it.
+//! codegen: the out-of-line constructor -> SOULTREE.md#accumulatebounds
 struct SoultreeOolVec3 : public Vec3 {
     SoultreeOolVec3(float x_, float y_, float z_);
 };
 
-// Complete 0x00404e60 constructor behavior for this provisional call view.
+// As Vec3's (x, y, z) constructor.
 SoultreeOolVec3::SoultreeOolVec3(float x_, float y_, float z_)
 {
     x = x_;
@@ -1135,6 +1053,8 @@ static inline float AbsValue(float v)
 {
     return v < 0.0f ? -v : v;
 }
+// The smaller and the larger of two values.
+//! codegen: these two -> SOULTREE.md#accumulatebounds
 static inline float MinValue(float a, float b)
 {
     return a < b ? a : b;
@@ -1144,8 +1064,8 @@ static inline float MaxValue(float a, float b)
     return a > b ? a : b;
 }
 
-// p in m's space into *r: (p - translation) rotated by the transpose of m's upper 3x3. p is
-// taken by value (AccumulateBounds passes its own centre as both).
+// p in m's space into *r: (p - translation) rotated by the transpose of m's upper 3x3.
+//! codegen: p by value -> SOULTREE.md#accumulatebounds
 static inline void FramePointTo(Vec3* r, Vec3 p, const Matrix4& m)
 {
     p.x -= m._41;
@@ -1158,10 +1078,8 @@ static inline void FramePointTo(Vec3* r, Vec3 p, const Matrix4& m)
 
 // Grows (*lo, *hi) by this node's local box expressed in frame's space (the box's
 // world centre and half-axes moved into frame, the half extents as the sum of |axis|), then
-// recurses into the children. *have says whether the box already holds a point. The in-place
-// transforms (x row from the original, y and z rows from the by-value copy), the out-of-line
-// constructor for hi and the Min/Max helpers (the loaded corner stays on the x87 stack and is
-// stored unconditionally) are all needed for the exact bytes.
+// recurses into the children. *have says whether the box already holds a point.
+//! codegen: in-place transforms, the called constructor, min and max -> SOULTREE.md#accumulatebounds
 void SoultreeObject::AccumulateBounds(int* have, Vec3* lo, Vec3* hi, const Matrix4* frame)
 {
     if (boundsFound) {
@@ -1208,11 +1126,8 @@ void SoultreeObject::GetSubtreeBounds(Vec3* center, Vec3* extents)
 }
 
 // World-space box of the subtree: the centre through the world matrix, the half
-// extents as the sum of |axis| for the diagonal half-extent axes times its 3x3. The Math3D Vec3
-// axis locals (zero stores dead) give retail's frame (c, axes, w, a); w through the Vec3
-// constructor makes VC6 consume w in the hi adds and pop ext at the end; the nine |a| terms as
-// float locals avoid the fxch pairs of plain sums; the x row of w written flat and the y and z
-// rows with their last two products grouped place retail's pop esi.
+// extents as the sum of |axis| for the diagonal half-extent axes times its 3x3.
+//! codegen: the locals and the row groupings -> SOULTREE.md#getworldbounds
 void SoultreeObject::GetWorldBounds(Vec3* lo, Vec3* hi)
 {
     if (subtreeDirty)
@@ -1264,7 +1179,7 @@ void SoultreeObject::CloneFrom(SoultreeObject* src)
 }
 
 // Copies src into dst, then clones src's later siblings and children
-// through the factory (slot 4).
+// through CreateNode.
 void SoultreeObject::CopySubtree(SoultreeObject* src, SoultreeObject* dst)
 {
     strcpy(dst->name, src->name);
@@ -1289,7 +1204,7 @@ void SoultreeObject::CopySubtree(SoultreeObject* src, SoultreeObject* dst)
     }
 }
 
-// GameObject slot 25: forwards to the children first.
+// Forwards to the children first.
 int SoultreeObject::AttachRenderContext(void* context)
 {
     for (SoultreeObject* c = firstChild; c; c = c->nextSibling)
@@ -1334,7 +1249,7 @@ void SoultreeObject::RemoveFromQuadtree()
 }
 
 // Appends this node to the node array unless it is listed already; the array
-// grows by 20 entries (__FILE__ line 0x49b).
+// grows by 20 entries.
 void SoultreeObject::RegisterNode()
 {
     int i;
