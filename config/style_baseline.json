@@ -98,7 +98,7 @@
     "src/krusty2/FastMath.cpp": {"addr-comment": 5, "offset-comment": 1, "status-comment": 1},
     "src/krusty2/FastMath.h": {"addr-comment": 4},
     "src/krusty2/FileStream.cpp": {"placeholder-name": 1},
-    "src/krusty2/FileStream.h": {"addr-comment": 11, "offset-comment": 3, "placeholder-name": 2},
+    "src/krusty2/FileStream.h": {"placeholder-name": 2},
     "src/krusty2/FloatToIntFistp.h": {"status-comment": 5},
     "src/krusty2/Fog.cpp": {"addr-comment": 1, "status-comment": 2},
     "src/krusty2/Fog.h": {"addr-comment": 14, "offset-comment": 5},

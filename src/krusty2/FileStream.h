@@ -1,36 +1,40 @@
+// FileStream.h
+//
+// The buffered file stream: a file of its own, or a slice of an archive read
+// through an inner stream, either of them possibly "FAOE"-encoded.
 #ifndef FILE_STREAM_H
 #define FILE_STREAM_H
 
 #include <stdio.h>
 
-// The stream textures load from: 0x00461600 returns the read position,
-// 0x00461640 reads `count` items of `size` bytes and returns how many it
-// read. Both follow +0x1c to the innermost stream first.
 class ResourceManager;
 
+// The stream the game reads and writes its files through (textures among
+// them). Every method first follows the inner streams to the innermost one.
 class FileStream {
 public:
     FileStream(ResourceManager* manager);
     ~FileStream();
     int Open(const char* path, const char* mode, int encoded); // opens `path`
     int Seek(int offset, int origin, int flag); // seeks
-    int Tell();
-    int Read(void* buffer, int size, int count);
+    int Tell();                  // the read position
+    int Read(void* buffer, int size, int count); // reads `count` items of `size` bytes; returns how many it read
     int ReadByte();              // reads a byte
     int ReadLine(char* buffer, int size); // reads a line (CarProcedural.cpp)
-    int GetFileTimes(int* time, int* size); // _fstat times (SceneManager 0x004ea0fd)
-    // 1 when `path` opens and passes 0x00460db0's check; the
-    // file is closed again (ResourceManager.cpp passes it to 0x00460f50).
+    int GetFileTimes(int* time, int* size); // _fstat times (SceneManager.cpp)
+    // 1 when `path` opens and starts with the header; the file is closed
+    // again (ResourceManager.cpp passes the answer to Open).
     int IsValidFile(const char* path);
-    // The archive holding `name` (its offset and length go to
-    // +0x130 and +0x04), or 0 (FileStream.cpp).
+    // The archive holding `name` (its offset and length go to sliceOffset and
+    // sliceLength), or 0.
     FileStream* FindArchive(const char* name);
     int CheckHeader();              // checks the "FAOE" header
     int SetBufferSize(int unused);    // binary mode
     int Write(const void* buffer, int size, int count); // writes
     int WriteByte(int c);         // writes a byte
     int WriteHeader(const char* path); // writes the header, keyed by the name
-    // Recursive accessor; SelectSection inlines its outer steps.
+    // Restarts the innermost stream's running key from its name key.
+    //! codegen: a recursive in-class inline; callers inline its outer steps -> FILESTREAM.md#the-inline-accessors
     void ResetTextMode()
     {
         if (innerStream)
@@ -38,14 +42,14 @@ public:
         else
             textMode = nameKey;
     }
-    // 0x0043e9e0 (out-of-line copy): the text-mode byte.
+    // The text-mode byte.
     char GetTextMode()
     {
         if (innerStream)
             return innerStream->GetTextMode();
         return textMode;
     }
-    // 0x0043e9b0 (out-of-line copy): sets the text-mode byte.
+    // Sets the text-mode byte.
     void SetTextMode(char mode)
     {
         if (innerStream)
@@ -53,17 +57,15 @@ public:
         else
             textMode = mode;
     }
-    // 0x004e9960 (out-of-line copy after ResourceManager.cpp's code):
-    // the innermost stream's encoded flag (+0x08).
+    // The innermost stream's encoded flag.
     int IsEncoded()
     {
         if (innerStream)
             return innerStream->IsEncoded();
         return fileEncoded;
     }
-    // 0x00430ff0 (out-of-line copy): whether the stream is at its end: past
-    // its length within the inner stream, else the buffer is drained and the
-    // file is at end-of-file.
+    // Whether the stream is at its end: past its length within the inner
+    // stream, else the buffer is drained and the file is at end-of-file.
     int AtEnd()
     {
         if (innerStream) {
@@ -79,10 +81,10 @@ public:
     char headerByte1;                         // 'A', second byte of the "FAOE" header
     char textMode;                            // text mode; the running key of an encoded file
     char headerByte0;                         // 'F', first header byte
-    char nameKey;                             // key derived from the file name (0x00461b90)
+    char nameKey;                             // key derived from the file name (Open, WriteHeader)
     int sliceLength;                          // length within the inner stream (0: to its end)
     int fileEncoded;                          // 1: the file is encoded
-    int keyStartOffset;                       // offset where Seek last restarted the key (0x00461340)
+    int keyStartOffset;                       // offset where Seek last restarted the key
     int headerSize;                           // header size before the data (4 when encoded)
     FILE* fileHandle;                         // the open file
     char headerByte3;                         // 'E', fourth header byte

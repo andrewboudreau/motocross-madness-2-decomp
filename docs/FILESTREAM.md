@@ -306,6 +306,27 @@ call inline keeps the recursion a call; through the inline `FileTimes` VC6
 turns it into the loop retail has. FileStream.cpp tags `FileTimes`
 `//! codegen`.
 
+## Header
+
+### The inline accessors
+
+`FileStream.h` defines five recursive accessors in the class. Retail inlines
+their outer steps at the call sites and has an out-of-line copy of each:
+
+| Accessor | Out-of-line copy | Where it sits |
+|---|---|---|
+| ResetTextMode | `0x00461d20` | among FileStream.cpp's code |
+| GetTextMode | `0x0043e9e0` | in cubedraw.cpp's range, not claimed as its code ([CUBE.md](CUBE.md)) |
+| SetTextMode | `0x0043e9b0` | in cubedraw.cpp's range, not claimed as its code ([CUBE.md](CUBE.md)) |
+| IsEncoded | `0x004e9960` | right after ResourceManager.cpp's code |
+| AtEnd | `0x00430ff0` | after CarProcedural.cpp's code ([CARPROCEDURAL.md](CARPROCEDURAL.md)) |
+
+ResetTextMode is the one that is a shape (tagged `//! codegen`): as an
+in-class inline, Seek's call on the stream itself gives retail's one inlined
+level and the call to the copy (see [Seek](#seek)), and SelectSection
+inlines its outer steps and emits the 30-byte copy in Parameterblocks.cpp
+([Constructor connection](#constructor-connection)).
+
 ## Functional build review
 
 The source build compiles the three reviewed nonexact methods with the
