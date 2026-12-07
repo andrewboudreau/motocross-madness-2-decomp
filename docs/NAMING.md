@@ -3922,7 +3922,7 @@ changed files' basenames and the renamed spellings. All 131 pass
 | KrustyUISoultreeObjectView::SetAxes | `e` | `yy` | 2 | View declaration of SoultreeObject::SetAxes 0x004fbd10 (?SetAxes@SoultreeObject@@QAEXMMMMMMHH@Z), whose canonical declaration (src/krusty2/SoultreeObject.h:189) names the parameters zx, zy, zz, yx, yy, yz, orthogonalize, keepZ. Declaration only (callers use SoultreeObject directly). The view's 7th parameter `g` is typed float but retail's is int `orthogonalize`; left (see leftA). |
 | KrustyUISoultreeObjectView::SetAxes | `f` | `yz` | 2 | View declaration of SoultreeObject::SetAxes 0x004fbd10 (?SetAxes@SoultreeObject@@QAEXMMMMMMHH@Z), whose canonical declaration (src/krusty2/SoultreeObject.h:189) names the parameters zx, zy, zz, yx, yy, yz, orthogonalize, keepZ. Declaration only (callers use SoultreeObject directly). The view's 7th parameter `g` is typed float but retail's is int `orthogonalize`; left (see leftA). |
 | KrustyUISoultreeObjectView::SetAxes | `h` | `keepZ` | 2 | View declaration of SoultreeObject::SetAxes 0x004fbd10 (?SetAxes@SoultreeObject@@QAEXMMMMMMHH@Z), whose canonical declaration (src/krusty2/SoultreeObject.h:189) names the parameters zx, zy, zz, yx, yy, yz, orthogonalize, keepZ. Declaration only (callers use SoultreeObject directly). The view's 7th parameter `g` is typed float but retail's is int `orthogonalize`; left (see leftA). |
-| Overlay::Attach | `a12` | `textureContext` | 2 | 0x004b5f50 forwards it as TextService::Create's last argument, i.e. FontTexture::Load's textureContext (all callers pass 0: TrackOverlay.cpp:108, 270, 504, 1231, 1522, 1532, 1541). Exact. |
+| Overlay::Attach | `a12` | `textureContext` | 2 | 0x004b5f50 forwards it as TextService::Create's last argument, i.e. FontTexture::Load's textureContext (all callers pass 0: TrackOverlay.cpp:138, 292, 516, 1376, 1911, 1921, 1930). Exact. |
 | PCSoundInterface::InitializeSound | `value` | `budget` | 2 | 0x004be5a0 passes it to SoundMemoryManager::StartLoaderThread(int budget) (PCAudio.cpp:1326, 1144), which stores it as byteBudget; callers pass 4000000 (GUIManager.cpp:194, TrackGame.cpp:244). Exact; `budget` is otherwise only StartLoaderThread's parameter. |
 | PCVideoCard::SetDisplayMode | `a` | `bufferCount` | 2 | 0x004c9ec0 passes it straight into FindDisplayMode's bufferCount parameter (PCVideoCard.cpp:272). PCGame passes 2 (PCGame.cpp:519). The pure-virtual base declaration VideoCard.h:20 should be renamed with it. The body has no other `bufferCount`. The trailing `c` is unused and stays. |
 | RaceSound::PlayScoreSounds | `value` | `score` | 2 | KrustyBike's trick scoring (KrustyBike.cpp, `race->raceSound->PlayScoreSounds`) passes its score; 0x004e57d0 compares it with 10000.0f to play bonus.wav for the listened racer. Exact; no `score` identifier in RaceSound. |
@@ -5658,7 +5658,8 @@ layout. TrackGameMode and BaseQuarryEvent do the same for the other two.
   detail table) in a comment. The same rule leaves the `s_UnknownVector*`
   .bss statics in racesnd, SceneManager, TrackOverlay and TypeRegistry.
   They look like the zero vector and the three axes, but they stay as
-  they are.
+  they are. TrackOverlay's .bss placeholders `s_UnknownGlobal68a440`,
+  `68a444` and `68a448` stay for the same reason.
 - UIDialog:
   - +0xc0, +0x184, +0x188 and +0x7f14 are stored only by the constructor.
   - +0x150, +0x7f08 and +0x7f38 are never accessed.

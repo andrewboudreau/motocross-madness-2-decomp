@@ -1,3 +1,7 @@
+// TrackOverlay.cpp
+//
+// The in-race overlays: the instrument dial, the riders' name tags, the race
+// statistics panel, the drop text, the radar map and the chat.
 #include "VisibilityClipper.h"
 #include "Terrain.h"
 #include "BikeRaceCore.h"
@@ -29,7 +33,7 @@
 #include "NetMessageType.h"
 #include "DIKeyCodes.h"
 
-// GDI32 and USER32 imports (0x00550054..0x00550088, 0x005502e8).
+// The GDI32 and USER32 imports.
 extern "C" __declspec(dllimport) void* __stdcall CreateFontA(int height, int width, int escapement,
                                                              int orientation, int weight,
                                                              unsigned long italic,
@@ -93,20 +97,14 @@ extern "C" __declspec(dllimport) void* __stdcall CreatePen(int style, int width,
 // clamps it; the map scale divides by it).
 static int s_radarZoom = 2;
 
-// The bike's airborne flag from the previous frame. 0x0068a448:
-// the speedometer value held while airborne, which decays by 0.5 a frame from
-// the take-off speed. The .bss placeholders keep their names: VC6 places .bss
-// statics by name, and renaming them moves their offsets (docs/NAMING.md).
+// The bike's airborne flag from the previous frame.
 static int s_wasAirborne = 1;
-static float s_UnknownGlobal68a448;
 
-// Never set; when set, StatsOverlay shows the end timer.
-static int s_UnknownGlobal68a440;
+//! codegen: these three keep placeholder names, as .bss is laid out by name -> NAMING.md#kept-placeholders
+static float s_UnknownGlobal68a448;  // the speedometer value held while airborne, from the take-off speed down 0.5 a frame
+static int s_UnknownGlobal68a440;    // never set; when set, StatsOverlay shows the end timer
+int s_UnknownGlobal68a444;           // when set, ChatOverlay redraws all of its lines
 
-// When set, ChatOverlay redraws all of its lines.
-int s_UnknownGlobal68a444;
-
-// 0x004dc4c0 (folded with ProjectedShadow's slot 23 and Terrain's slot 22)
 int StatsOverlay::OnControlPress(ControlEvent*, InputButtonState*)
 {
     return 0;
@@ -260,9 +258,7 @@ TrackOverlayRect::TrackOverlayRect(int left, int right, int top, int bottom)
     this->bottom = bottom;
 }
 
-// The four per-TU vector constants (see src/krusty2/Math3D.h). Their
-// dynamic initializers sit at 0x0051dba0..0x0051dcdc, mid-way through this
-// TU's code, and only this TU's code reads the zero vector.
+// The four vector constants many files declare (Math3D.h).
 static const Vector3 s_UnknownVector68a410 = Vector3(0.0f, 0.0f, 0.0f);
 static const Vector3 s_UnknownVector68a420 = Vector3(1.0f, 0.0f, 0.0f);
 static const Vector3 s_UnknownVector68a430 = Vector3(0.0f, 1.0f, 0.0f);
@@ -312,9 +308,7 @@ NameOverlay* NameOverlay::Create(RenderTarget* target, TextureMap* texture,
 
 // Fades the tag in after Render3D sets becameVisible and
 // out after it sets becameHidden, over fadeTime seconds of g_TrackGame's frame
-// time (the argument is unused). The alpha is rounded with retail's inline-asm
-// fistp helper (FloatToIntFistp.h; docs/INLINE_ASM_FLOATTOINT.md), which also
-// gives the method its ebp frame.
+// time (the argument is unused).
 int NameOverlay::Tick(float frameTime)
 {
     if (becameVisible) {
@@ -366,7 +360,7 @@ void NameOverlay::SetRadarAnchor(Vector3 point, int leftOfAnchor, int outsideMap
 }
 
 // Draws the tag at a fixed point (no racer), at the racer's
-// screen-space anchor (+0x15c), and above the racer's head.
+// screen-space radarAnchor, and above the racer's head.
 int NameOverlay::Render3D()
 {
     if (!trackedRacer) {
@@ -465,11 +459,7 @@ StatsOverlay::~StatsOverlay()
 
 // Loads the panel texture for the event type, attaches the
 // overlay with the "arialsm" font and creates the large and small GDI fonts.
-// Two source forms give retail's frame: the face-name copy sits in each
-// branch (the second lfFaceName address use ranks the LOGFONT below the two
-// rectangles, docs/VC6_FRAME_LAYOUT.md fact 2), and lfItalic and lfHeight are
-// written last, as retail stores them. The source rectangle is written
-// top/bottom first.
+//! codegen: the face name copied in each branch, lfItalic and lfHeight written last -> TRACKOVERLAY.md#statsoverlayloadpanel
 StatsOverlay* StatsOverlay::LoadPanel(RenderTarget* target, TextureMapManager* manager,
                                       KrustyBikeCamera* camera,
                                                   OverlayRect screen)
@@ -639,12 +629,10 @@ int CompareScoresDescending(const void* a, const void* b)
     return 1;
 }
 
-// Not exact (605 of 1002 bytes, 1004 compiled: retail keeps `this` in edi
-// and the view in ebp, here swapped, with the row index in edx;
-// docs/TRACKOVERLAY.md forms tried)
 // The standings, best score first: the time left (as a label), then a row
 // per racer that is shown, ending with the player's own row. Draws only
 // when a row changed.
+//! nonmatching -> TRACKOVERLAY.md#statsoverlaydrawstandings
 int StatsOverlay::DrawStandings()
 {
     RacerScoreRank scores[11];
@@ -752,6 +740,7 @@ void StatsOverlay::DrawTimeLeft()
 
 // The race panel of the other view modes; in mode 4 the lap
 // times come from the view's own racer.
+//! codegen: the lap count read as an unsigned short -> TRACKOVERLAY.md#statsoverlaydrawviewmodepanel
 int StatsOverlay::DrawViewModePanel()
 {
     void* dc;
@@ -779,7 +768,7 @@ int StatsOverlay::DrawViewModePanel()
     }
     sprintf(rowText[0], "%s %d / %d", label, instrumentSource->krustyBike->finishPosition, total - finished);
     g_TrackGame->LoadResourceString(0x836, label, 0x80);
-    int lap = (unsigned short)instrumentSource->krustyBike->lapCount + 1;  // retail zero-extends it
+    int lap = (unsigned short)instrumentSource->krustyBike->lapCount + 1;
     if (g_TrackGame->mode.raceSettings.raceMode != kRaceModePractice && g_TrackGame->mode.raceSettings.raceMode != kRaceModeGhostRace) {
         if (lap > g_TrackGame->mode.raceSettings.lapCount)
             lap = g_TrackGame->mode.raceSettings.lapCount;
@@ -865,6 +854,7 @@ void StatsOverlay::DrawLapTime()
 }
 
 // The race panel: position, lap, lap times and gate.
+//! codegen: the lap count read as an unsigned short -> TRACKOVERLAY.md#statsoverlaydrawracepanel
 int StatsOverlay::DrawRacePanel()
 {
     void* dc;
@@ -892,7 +882,7 @@ int StatsOverlay::DrawRacePanel()
     }
     sprintf(rowText[0], "%s %d / %d", label, instrumentSource->krustyBike->finishPosition, total - finished);
     g_TrackGame->LoadResourceString(0x836, label, 0x80);
-    int lap = (unsigned short)instrumentSource->krustyBike->lapCount + 1;  // retail zero-extends it
+    int lap = (unsigned short)instrumentSource->krustyBike->lapCount + 1;
     if (g_TrackGame->mode.raceSettings.raceMode != kRaceModePractice && g_TrackGame->mode.raceSettings.raceMode != kRaceModeGhostRace) {
         if (lap > g_TrackGame->mode.raceSettings.lapCount)
             lap = g_TrackGame->mode.raceSettings.lapCount;
@@ -1058,39 +1048,18 @@ DropTextOverlay::~DropTextOverlay()
         DeleteObject(textFont);
 }
 
-// 0x0051af00 (ret 0x18): GameObject slot 8 (SetRenderContext, 0x004692f0) on `value`; keeps
-// dropSeconds (+0x38); places the text given on a 640x480 screen (textX +0x3c, textYOffset
-// +0x40, textY +0x44); copies the text (+0x48); creates the 28-high font (the localized
-// tooltip face with its bold and italic flags, else bold italic "Arial").  `textures` is not
-// read.  Returns this, or 0 after slot 2 (Release) when the font fails.
-// Exact (361/361).
-//
-// Checked against the retail disassembly: the call, every field offset, both scale constants
-// (1/640 at 0x005550c4, 1/480 at 0x00555a94) and the product order (target size * scale * x),
-// the LOGFONT bytes, the face and weight choice (700 or 500 from gui+0x3d4, italic from
-// gui+0x3d8, "" at 0x00577738 without a gui) and the failure path.  Retail rounds both
-// coordinates with its inline-asm fistp helper (0x0051af3e, 0x0051af64; FloatToIntFistp.h,
-// docs/INLINE_ASM_FLOATTOINT.md): floor of the value apart from exact ties, under the current
-// rounding mode.  The helper also gives the function its ebp frame.  Differentially tested
-// with tools/emu_cases/drop_text_setup.py.
-//
-// Shape: reading g_TrackGame->ui->gui at each use follows retail, which reloads it for the
-// italic flag, and so does reading renderContext at each conversion (retail reloads it after
-// the first asm block).  Inferred from the bytes, both as in StatsOverlay::LoadPanel and the
-// chat overlay fonts: the LOGFONT fields are cleared in their order there (width .. pitch,
-// then italic and height last), which gives retail's dl for the two byte 1s and their
-// stores inside the caption copy; and the face name is copied in each branch, which forms
-// the lfFaceName address in both arms before VC6 merges the two copies (one copy after the
-// if/else forms it once: 256/361 with the field order alone, 335/361 with the two copies alone).
+// Sets the overlay's render context to `value`, keeps dropSeconds, places
+// the text given on a 640x480 screen, copies it and creates its 28-high font
+// (the localized tool tip face with its bold and italic flags, else bold
+// italic "Arial"). `textures` is not read. Returns this, or 0 after Release
+// when the font fails.
+//! codegen: size * scale in parentheses, and the LOGFONT written as in LoadPanel -> TRACKOVERLAY.md#droptextoverlaysetup
 DropTextOverlay* DropTextOverlay::Setup(void* value, TextureMapManager* textures, float dropSeconds,
                                         int x, int y, const char* text)
 {
     LogFont logFont;
     GameObject::SetRenderContext(value);
     this->dropSeconds = dropSeconds;
-    // The parentheses are redundant in C but stop VC6 from reassociating the
-    // product as size * x * scale, which rounds differently under 24-bit
-    // precision (tools/emu_cases/drop_text_setup.py).
     FloatToIntFistp((((PCRenderTarget*)renderContext)->targetWidth * (1.0f / 640.0f)) * x - 0.5f, &textX);
     FloatToIntFistp((((PCRenderTarget*)renderContext)->targetHeight * (1.0f / 480.0f)) * y - 0.5f, &textYOffset);
     textY = textYOffset;
@@ -1124,16 +1093,9 @@ DropTextOverlay* DropTextOverlay::Setup(void* value, TextureMapManager* textures
     return this;
 }
 
-// 0x0051b070 (slot 10, ret 4): runs the base update with the game's frame time (TrackGame
-// +0x2f0, not the argument), then while shown drops the text by elapsedTime / dropSeconds
-// screen heights and hides it once it passes the bottom.  Exact (123/123).
-//
-// Retail rounds the drop with its inline-asm fistp helper applied to (value - 0.5)
-// (0x0051b0c3; FloatToIntFistp.h, docs/INLINE_ASM_FLOATTOINT.md): floor(value) except
-// that exact integers round to the even neighbour, under the current rounding mode.
-// dropSeconds near zero can push the drop outside int (or to an infinity or NaN at zero),
-// where the 32-bit store gives 0x80000000.  The helper also gives Tick its ebp frame.
-// Differentially tested with tools/emu_cases/drop_text_tick.py.
+// Runs the base update with the game's frame time (not the argument), then
+// while shown drops the text by elapsedTime / dropSeconds screen heights and
+// hides it once it passes the bottom.
 int DropTextOverlay::Tick(float frameTime)
 {
     GameObject::Tick(g_TrackGame->frameTime);
@@ -1431,11 +1393,8 @@ int RadarOverlay::TakeRacers(BikeRace* view, int chat)
     return 1;
 }
 
-// Control 0x21 toggles the frame rate, 0x34 and 0x33 zoom.
-// Retail tests +0x178 before each scale update although both arms compute
-// the same value; the identical if/else keeps that test. The parenthesised
-// first quotient schedules fld/fmul/fidiv before that dead test, as retail
-// does (docs/VC6_OPERAND_ORDER.md section 3).
+// F toggles the frame rate; the full stop and the comma zoom in and out.
+//! retail-quirk: largeMap tested before each scale update, both arms the same -> TRACKOVERLAY.md#radaroverlayoncontrolpress
 int RadarOverlay::OnControlPress(ControlEvent* event, InputButtonState* entry)
 {
     if (TestInputEvent(DIK_F, 0, event, kModifierNone)) {
@@ -1530,10 +1489,8 @@ void RadarOverlay::DrawFrameRate()
     frameCount = 0.0f;
 }
 
-// Not exact (1129 of 1160 bytes: retail puts the int-to-float slot of `outside`
-// above `x` and schedules the distance products before the name and the pushes;
-// docs/TRACKOVERLAY.md forms tried)
 // Places the name tags and draws the map dots.
+//! nonmatching -> TRACKOVERLAY.md#radaroverlaydrawracers
 void RadarOverlay::DrawRacers(int mode)
 {
     int i;
@@ -1572,11 +1529,8 @@ void RadarOverlay::DrawRacers(int mode)
                     point.x = -1.0f;
                     point.y = -1.0f;
                 } else {
-                    // Retail converts `outside` with fild and compares it with 0.0f.
                     point.x = (outside != 0.0f) ? rim.x : (float)x;
-                    // Retail really tests the sum of the dword at +0x1fc (mapRect.top) and
-                    // `outside` here (mov edx,[ebp+0x1fc]; add edx,esi; je) before
-                    // subtracting 6.4 and truncating.
+                    // Tests mapRect.top + outside, not outside.
                     point.y = (float)(int)(((mapRect.top + outside) ? rim.y : (float)y) - 6.4f);
                 }
                 for (int k = 0; k < racerCount; k++) {
@@ -1664,9 +1618,8 @@ int RadarOverlay::LineThrough(const float* p0, const float* p1, float* nx, float
 // The race object RadarOverlay's gate drawing reads (see TrackOverlay.h).
 #define RadarRace() ((RaceGateEvent*)g_TrackGame->bajaEnduroEvent)
 
-// Cross product as 0x0051cb20 inlines it. The doubled parentheses matter:
-// with them VC6 keeps the folded zero term on the x87 stack and loads the
-// other operand first, as retail does.
+// The cross product DrawGates uses for the gate posts.
+//! codegen: the doubled parentheses -> TRACKOVERLAY.md#radaroverlaydrawgates
 static inline Vector3 RadarCross(const Vector3& a, const Vector3& b)
 {
     Vector3 r;
@@ -1676,10 +1629,7 @@ static inline Vector3 RadarCross(const Vector3& a, const Vector3& b)
     return r;
 }
 
-// One scratch float `s` holds the normal's scale, then the
-// discriminant, then its root: retail keeps all three in one frame slot and
-// adds proj + root with fld/faddp, which only the reused variable reproduces
-// (docs/TRACKOVERLAY.md).
+//! codegen: one scratch float holds the scale, then the discriminant, then its root -> TRACKOVERLAY.md#radaroverlayintersectlinecircle
 int RadarOverlay::IntersectLineCircle(const float* a, const float* b, const float* circle, float* reference, float* point)
 {
     float nx;
@@ -1733,16 +1683,10 @@ int RadarOverlay::IntersectLineCircle(const float* a, const float* b, const floa
     return 2;
 }
 
-// The clip points are float[3] like `circle`, which gives
-// retail's 0x8c frame. The node is read as `current->node` through a pointer
-// to the list entry taken at the top of the pass (inferred from the bytes):
-// VC6 keeps the entry's node address in edi and reloads the node at the top
-// of each child-link pass, as retail does. A reference to the node
-// (`TrackNode*& node = list->node`) gives the same code except that the
-// child-link loop reuses the node its test loaded (927 of 1016 bytes).
-// Draws the track outline (mode 1: the +0x18 edge of every segment, 2: the
-// +0x0c edge), clipped to the map circle, walking every node once through a
+// Draws the track outline (mode 1: the edgeB of every segment, 2: the
+// edgeA), clipped to the map circle, walking every node once through a
 // work list.
+//! codegen: float[3] clip points, and the node read through the list entry -> TRACKOVERLAY.md#radaroverlaydrawtrackoutline
 void RadarOverlay::DrawTrackOutline(int mode)
 {
     TrackListItem* list = 0;
@@ -2029,9 +1973,10 @@ ChatOverlay* ChatOverlay::Setup(RenderTarget* target, TextureMapManager* manager
     return this;
 }
 
-// Both Create calls read `renderContext` in the argument list;
-// through the inline Target() accessor VC6 loads it ahead of the other
-// arguments (587 bytes).
+// Collects the racers of `view` and gives each a name tag. A stunt event
+// adds one more at the cue rectangle, hidden until ShowCueTag, for the name
+// line.
+//! codegen: renderContext read in each Create call's arguments -> TRACKOVERLAY.md#chatoverlaycollectracers
 int ChatOverlay::CollectRacers(BikeRace* view)
 {
     int iterator;
@@ -2294,25 +2239,9 @@ int ChatOverlay::Render3D()
 }
 
 // Draws name tag `index` into `dc`: the name line for the
-// player's own tag, otherwise the position and the racer's name (or the
-// value at +0x4a4), centred, and sizes the tag to the text.
-// Two source shapes carry the scratch-register naming (each alone leaves 964-966):
-// - the growing arm of the width test ends with its own `SelectObject(dc, font);
-//   return;` and the clamp store follows the `if`. VC6 tail-merges the duplicate
-//   epilogue, so the branch bytes are the same as with if/else, but the growing
-//   arm is no longer the last block before the "%.3f"/positions branch and the
-//   scratch rotation enters that branch one register later (racer eax, buffer
-//   ecx, game edx);
-// - the positions block reads `racers[index]->finishPosition` twice instead of through
-//   a block-local racer pointer.
-// Forms that did not move it while the if/else was in place (966): rect.left =
-// rect.left + ..., a per-branch length, a racer local in the "%.3f" branch, a (double)
-// cast, `!= 0`, dead int locals in the cue or the else branch, the scale through an
-// inline accessor, a float or double local, `(*racers[index]).`, `this->racers`, a
-// `char*` alias of `text`, `&text[0]`, the format in a local, a TrackGame local in the
-// positions block, a tag or width local in the width test and reordered operands of
-// the sourceRect.right sum; dropping the inner `size` shadow is worse (933), swapping
-// the arms of the s_UnknownGlobal68a444 test changes the block layout (503).
+// player's own tag, otherwise the position and the racer's name (or its
+// driveForceScale), centred, and sizes the tag to the text.
+//! codegen: the growing arm's own return, and finishPosition read twice -> TRACKOVERLAY.md#chatoverlaydrawnametag
 void ChatOverlay::DrawNameTag(void* dc, int index)
 {
     char text[0x80];
@@ -2402,8 +2331,8 @@ void ChatOverlay::RedrawNameLine()
 }
 
 // Redraws name tag `index` (all of them for -1) into the shared
-// texture, then colours it with a grey that darkens with the cycle
-// TrackGameMode+0x90 (nameTagShade).
+// texture, then colours it with a grey that darkens with the mode's
+// nameTagShade.
 void ChatOverlay::RedrawNameTags(int index)
 {
     unsigned char level = 0xff - g_TrackGame->mode.nameTagShade * 0x33;
@@ -2465,8 +2394,6 @@ void ChatInput::ClearLine()
     typedLength = 0;
 }
 
-// The 3-byte `mov eax, ecx; ret`. Its only callers are
-// RedrawChat's two calls (0x0051dae5, 0x0051db09).
 char* ChatInput::GetLine()
 {
     return typedLine;
