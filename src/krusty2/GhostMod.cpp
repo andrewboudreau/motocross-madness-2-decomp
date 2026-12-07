@@ -1,4 +1,6 @@
-// GhostMod.cpp -- GhostMod1, see GhostMod.h for the evidence.
+// GhostMod.cpp
+//
+// GhostMod1, which fades a model's vertex colours over a set time.
 
 #include "GhostMod.h"
 

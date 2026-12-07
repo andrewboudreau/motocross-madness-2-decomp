@@ -1,4 +1,7 @@
-// TransparencyMod.cpp -- see TransparencyMod.h for the evidence.
+// TransparencyMod.cpp
+//
+// TransparencyMod, which makes a model transparent or opaque through its
+// vertex colours and its materials' alpha flag.
 
 #include "TransparencyMod.h"
 

@@ -1,4 +1,7 @@
-// D3DIMSoultreeModifier.cpp -- see D3DIMSoultreeModifier.h for the evidence.
+// D3DIMSoultreeModifier.cpp
+//
+// The modifier base: the list of objects a modifier is on, which grows and
+// shrinks as they add and remove it and is emptied when the modifier goes.
 
 #include "D3DIMSoultreeModifier.h"
 #include "DebugAlloc.h"
