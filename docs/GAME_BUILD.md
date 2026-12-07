@@ -100,7 +100,8 @@ Measured on 2026-12-07 (build `build-68cu5n9h`):
   `SizeOfImage` differs for the same reason.
 - The Rich header gains Cvtres500 build 1735, count 1, as retail's has.
 - `.text`, `.rdata` and `.data` are byte-identical to the build without
-  resources; the linked census (2672/2839 strict) and data census are unchanged.
+  resources, and the linked census and data census are the same with and
+  without them.
 
 Each spelling was tested by compiling a variant with RC, linking its `.res`
 and comparing the `.rsrc` with retail's:

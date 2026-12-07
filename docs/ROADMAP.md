@@ -153,8 +153,12 @@ accepts the demo EULA.
 - Static initializers: 398 entries against retail's 351. Most come from
   `Math3D.h`'s `static const Vec3` globals in helper files retail does not
   have, so this mostly closes with W4.
-- Resources: add an `.rc` that pulls icons and dialogs from the user's game copy
-  at build time (never committed).
+- Resources: done 2026-12-07. `src/krusty2/mcm2.rc` (the icon group and the
+  version block; retail has no dialogs) is built with VC6 RC, and the icon comes
+  from the user's game copy at build time (never committed). The linked `.rsrc`
+  equals retail's 12,288 bytes once its six data-entry RVAs are taken relative
+  to the section; it sits one page lower because `.data` is 0x800 bytes short
+  ([GAME_BUILD](GAME_BUILD.md#resources)).
 - Data: compile through the retail `D:\aardvark\VC\krusty2\` path so the
   `__FILE__` strings and their `??_C@` names match; bind the 64 unbound data
   symbols and the 483 uncovered data runs; extend the comparer to RTTI, vtable
