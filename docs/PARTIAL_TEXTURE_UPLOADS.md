@@ -2,7 +2,9 @@
 
 [PCVideoCard.cpp](../src/krusty2/PCVideoCard.cpp) holds the complete
 provisional `int PCVideoCard::ProbePartialTextureUploads(RenderTarget*)` body,
-between `0x004ca9f0` and `0x004caf70`; it is not exact. The `int`
+between `0x004ca9f0` and `0x004caf70`, tagged `//! nonmatching`
+([PCVIDEOCARD.md](PCVIDEOCARD.md#pcvideocardprobepartialtextureuploads)
+has its entry). The `int`
 return is confirmed by the epilogue: retail loads `result` into eax before the
 `+0x5bc` store and the single `ret 4`. The
 declaration in `PCVideoCard.h` and its caller in `PCGame::ProfileDisplays` use the
@@ -13,18 +15,15 @@ the complete five-byte jump at `0x004caf64` back to cleanup. The next function
 starts at `0x004caf70`, after seven padding bytes. The native test independently
 checks complete decoding and every branch destination, including these tails.
 
-The semantic method name remains provisional. Its diagnostic file argument
-references retail `PCVideoCard.cpp`, but this standalone grouping does not claim
-to reconstruct the original translation unit. The original aggregate sample
-includes this file so the body has one maintained source. Header declaration
-order is retained. The extracted standalone VC6 SP3 `/O2 /GR /GX /MT` object
-contains one public function, **1120 bytes with 425 matching positions** against
-the complete retail extent (linked masked score 0.826 at 423). The unit
-source gives the same 425. Neither form is a strict match, and no extent is shortened
-to accommodate either one.
+The method name is provisional. Its diagnostic file argument is retail's
+`PCVideoCard.cpp`, the unit that holds the body. Compiled with VC6 SP3
+`/O2 /GR /GX /MT`, in the unit or alone, it is **1120 bytes with 425 matching
+positions** against the complete retail extent (the strict linked census of
+2026-12-07 scores it 0.786). It is not a strict match, and no extent is
+shortened to accommodate it.
 
 The candidate matches retail instruction for instruction through the mode
-search, up to `0x004cac5c`. Three source changes moved it there from 140 (s21):
+search, up to `0x004cac5c`. Three source changes moved it there from 140:
 returning `result` (as `void`, VC6 duplicated the epilogue for every jump to
 the final store); starting `render` at 0, taking a supplied target in the
 then-arm and assigning the created target straight to `render`, so the mode
@@ -72,8 +71,9 @@ each 23 bytes, followed by the ten-byte handler at `0x0054ce2c`. The fixture
 checks candidate/retail exception-map shape and executes all four constructor
 failure paths, including their matching placement deletes.
 
-`tests/test_partial_texture_uploads.py` compiles the unchanged candidate as an
-independent `/O2` object and a separate `/Od` fixture with authentic VC6 SP3.
+`tests/test_partial_texture_uploads.py` compiles a validation unit holding the
+body after PCVideoCard.cpp's includes as an `/O2` object and a separate `/Od`
+fixture with authentic VC6 SP3.
 The hash-pinned private retail code and unwind funclets are mapped only inside
 the test executable. Only decoded direct dependency calls within those extents
 are redirected. Production never maps or calls retail code.
@@ -100,15 +100,12 @@ not claim the real initializer can safely do so. Diagnostic source-file paths
 are checked before normalization. The finite cases are behavioral evidence,
 not a proof for arbitrary dependency side effects or all possible inputs.
 
-The standalone object's game-owned direct dependencies already have canonical
-providers: `LoadFile`, `FreeFile`, `SetFullscreenDisplayMode`, the render-target
+The body's game-owned direct dependencies have canonical providers: `LoadFile`, `FreeFile`, `SetFullscreenDisplayMode`, the render-target
 and texture constructors, `InitializeRenderTarget`, `TestPartialTextureUpload`,
 debug allocation, the HAL GUID and `g_TrackGame`. Its virtual texture operations
 use the existing canonical declarations. `TestPartialTextureUpload` itself
 depends on the separate channel-difference candidate; validating this probe
-does not validate that dependency. The complete probe was first admitted as
-nonexact in `config/game_build.json`; before the game linked, its real link
-removed its missing name without introducing another.
+does not validate that dependency.
 
 Reproduce with private inputs in PowerShell:
 
@@ -139,7 +136,7 @@ Left: retail keeps `this` at [esp+0x14] and `image` only in memory at
 [esp+0x18], with ebx as the zero register throughout. Ours swaps the two
 slots and caches `image` in ebx. Retail also places the CreateTextureSurface
 success arm after the `ret`.
-Ruled out on this form (s21): permuting the image/expected/rendered
+Ruled out on this form: permuting the image/expected/rendered
 declarations, or declaring `image` at its assignment (both unchanged);
 swapped CreateTextureSurface arms (150, size 1129); FreeFile once after a
 named CreateTextureSurface result (397); braces on the -2 arm (unchanged).

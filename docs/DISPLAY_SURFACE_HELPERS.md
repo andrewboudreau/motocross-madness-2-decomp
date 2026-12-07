@@ -2,7 +2,7 @@
 
 Two complete, nonexact helpers are in
 [PCVideoCard.cpp](../src/krusty2/PCVideoCard.cpp) (retail
-`PCVideoCard.cpp`) in retail order, each with a `// Not exact` status comment.
+`PCVideoCard.cpp`) in retail order, each tagged `//! nonmatching`.
 Their tests link a validation unit named `PCVideoCard.cpp` holding only the
 tested definition. Semantic names remain provisional.
 
@@ -11,11 +11,10 @@ tested definition. Semantic names remain provisional.
 | `PCVideoCard::CreateModeSurfaces` | `0x004ca520` | 116 / 124 | 26 |
 | `MeanTextureChannelDifference` | `0x004cb330` | 629 / 629 | 561 |
 
-The channel comparison's old 628-byte range ended inside a jump. Its complete
-reachable CFG includes `fstp st(0)` at `0x004cb5a1` and the two-byte jump at
+The channel comparison's complete reachable CFG includes `fstp st(0)` at `0x004cb5a1` and the two-byte jump at
 `0x004cb5a3` back to the unlock sequence. Eleven alignment bytes separate it
 from the next function at `0x004cb5b0`. The native test proves coverage of every
-byte in the corrected extent. No candidate extent is trimmed to match retail.
+byte in that extent. No candidate extent is trimmed to match retail.
 
 ## Functional build review
 
@@ -26,8 +25,7 @@ Windowed setup calls `CreateSystemRenderSurface`. Both receive buffer count
 minus one, and any nonzero success becomes return value 1. The existing
 canonical providers supply both dependencies.
 
-`tests/test_mode_surfaces_behavior.py` compiles the actual standalone source
-with VC6 SP3 and compares it against hash-pinned retail in 200,448 scenarios.
+`tests/test_mode_surfaces_behavior.py` compiles the validation unit with VC6 SP3 and compares it against hash-pinned retail in 200,448 scenarios.
 It checks full display/mode storage, callback arguments and mutations, signed
 arithmetic edges and overflow behavior emitted by this compiler, ordinary
 display sizes, exact budget boundaries and their neighbors, both branches and
@@ -59,8 +57,7 @@ and complete function bytes are checked with resolved relocations.
 
 Both fixtures script dependencies and map retail only inside private test
 executables. They do not test actual DirectDraw surfaces, rendered images or
-the source-built game's startup. Functional admission does not claim strict
-byte matching.
+the source-built game's startup, and neither body is a strict byte match.
 
 ```powershell
 $env:VC6_ROOT = (Resolve-Path work/vc6sp3-disc).Path
@@ -71,7 +68,7 @@ python -m unittest discover -s tests -p test_texture_channel_difference_behavior
 
 ## Forms tried
 
-`CreateModeSurfaces` Session 19 (26 of 116 kept; retail keeps every mode field and the budget
+`CreateModeSurfaces` (26 of 116 kept; retail keeps every mode field and the budget
 load in the entry block, VC6 sinks the single-use locals): `if (!..) return
 0; return 1` 21, a goto to a failure return 22, an `ok` result local 22 or
 14, a budget local (first or top), split declarations, a mode pointer and

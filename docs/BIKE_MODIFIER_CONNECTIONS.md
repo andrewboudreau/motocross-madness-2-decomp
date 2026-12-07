@@ -1,16 +1,16 @@
 # Bike modifier connections
 
-KrustyBike's ghost and rider-modifier paths now call six existing source
-implementations. These are declaration connections; no provider body changed.
+KrustyBike's ghost and rider-modifier paths call six providers in other
+units:
 
-| Former call view | Existing provider | Retail entry / complete bytes |
+| Provider | Retail entry / complete bytes | KrustyBike.cpp use |
 | --- | --- | --- |
-| `KbGhostMod` constructor | `GhostMod1` constructor | `0x47bb20` / 33 |
-| `KbMorphMod` constructor | `MorphBastardModifier` constructor | `0x4a3150` / 48 |
-| `KbObj128::StartFade` | `GhostMod1::StartFade` | `0x47bbf0` / 46 |
-| `KbXform::AddModifier` | `D3DIMSoultreeObject::AddModifier` | `0x444d80` / 84 |
-| `KbXform::RemoveModifier` | `D3DIMSoultreeObject::RemoveModifier` | `0x444de0` / 145 |
-| `KbXform::AddSecondModifier` | `D3DIMSoultreeObject::AddSecondModifier` | `0x444eb0` / 84 |
+| `GhostMod1` constructor | `0x47bb20` / 33 | the ghost modifier |
+| `MorphBastardModifier` constructor | `0x4a3150` / 48 | the rider morph |
+| `GhostMod1::StartFade` | `0x47bbf0` / 46 | the ghost's fade |
+| `D3DIMSoultreeObject::AddModifier` | `0x444d80` / 84 | the ghost on the bike and rider models |
+| `D3DIMSoultreeObject::RemoveModifier` | `0x444de0` / 145 | the ghost taken off both models |
+| `D3DIMSoultreeObject::AddSecondModifier` | `0x444eb0` / 84 | the morph on the rider model |
 
 ## Receiver and lifetime evidence
 
@@ -19,43 +19,45 @@ calling the GhostMod1 constructor and `0x58` before calling the morph constructo
 Those constructors install the corresponding retail vtables. RTTI from the
 GhostMod1 table `0x553d70` and MorphBastardModifier table `0x555230` places their
 GraphicsTest, D3DIMSoultreeModifier and GameObject bases at offset zero. The
-existing fields and child-list calls therefore retain the original primary
-pointer when the allocation uses the canonical class.
+fields and child-list calls therefore keep the original primary pointer when
+the allocation uses the canonical class.
 
 KrustyBike slot 50 attaches the same ghost modifier to the bike model and rider
 model, then starts its fade. Tick removes it from both models. The loader attaches
 the morph through the second list after loading its parameters and appending it
-as a GameObject child. These eleven direct call sites retain every original
-instruction and stack argument under the six symbol substitutions.
+as a GameObject child. These eleven direct call sites keep every retail
+instruction and stack argument with the six providers.
 
 The model receiver is the primary D3DIMSoultreeObject pointer. Its RTTI table
 `0x5513ec` identifies a distinct GameObject subobject at `+0xc`. The explicit model
 cast preserves the primary address; the modifier argument is a GameObject pointer
-at offset zero. The existing physics model declaration receives only the three
-nonvirtual method declarations. This does not assert equivalence of every
-provisional `KbXform` operation or consolidate the physics and rendering class
-views.
+at offset zero.
 
-Canonical GhostMod1, MorphBastardModifier and D3DIMSoultreeModifier declarations
-live in narrow `*Core.h` headers. Their previous headers retain their includes and
-expose the same declarations. This keeps the physics caller from importing the
-separate complete rendering SoultreeObject declaration. Class fields, bases,
-virtual order and method signatures are unchanged.
+GhostMod1, MorphBastardModifier and D3DIMSoultreeModifier are declared in
+narrow `*Core.h` headers (GhostModCore.h, MorphBastardModifierCore.h,
+D3DIMSoultreeModifierCore.h), which GhostMod.h, MorphBastardModifier.h and
+D3DIMSoultreeModifier.h include. KrustyBike.cpp includes the first two, so it
+does not import the complete rendering SoultreeObject declaration.
 
 KrustyBike.cpp calls `MorphBastardModifier::LoadParameterFile` (`0x4a33b0`)
-directly; that loader is a near miss in MorphBastardModifier.cpp. The morph's virtual
-deformation and controller-angle dependencies also remain missing. This slice
-does not establish complete rider deformation, ghost rendering or racing.
+directly; that loader is tagged `//! nonmatching` in MorphBastardModifier.cpp.
+The checks below do not establish complete rider deformation, ghost rendering
+or racing.
 
 ## Validation
 
-`tests/test_bike_modifier_connections.py` verifies the retail RTTI and constructor
-call/allocation evidence, both caller-view sizes, the offset-zero modifier
-conversions and the model's `+0xc` GameObject conversion. Authentic VC6 SP3 retains
-**157 strict comparisons** and **six complete sample partial fingerprints**.
+`tests/test_bike_modifier_connections.py` verifies the retail RTTI and the
+loader's constructor calls and allocation sizes, the offset-zero modifier
+conversions and the model's `+0xc` GameObject conversion. KrustyBike.obj must
+import each provider once and none of the KrustyBike-local spellings
+(`KbGhostMod`, `KbMorphMod`, `KbObj128::StartFade`, `KbXform`'s modifier
+methods). Compiled with authentic VC6 SP3, every calibration and target case of
+KrustyBike.cpp, GhostMod.cpp, MorphBastardModifier.cpp, D3DIMSoultreeModifier.cpp
+and D3DIMSoulTree.cpp must be strict exact, except six KrustyBike near misses
+whose resolved fingerprints are pinned in `tests/pins.json`.
 
-The native fixture executes seven unchanged production methods extracted into
-temporary units. Each extracted body and its actual production-TU body must
+The native fixture executes seven production methods extracted into
+temporary units. Each extracted body and its body in its own unit must
 independently match the entire retail extent with relocations resolved (**14
 checks**). The fixture covers **3,712 attachment, removal and fade cases**:
 first/second lists, multiple models and modifiers, removal from either end,
@@ -64,16 +66,6 @@ unchanged surrounding object storage. Fade cases include signed zero, positive
 and negative values, infinities and a subnormal. Only the debug allocator boundary
 is supplied by the fixture. Allocation failures, malformed or duplicate lists,
 rendering and parameter loading are outside this native check.
-
-Private before/after objects for KrustyBike, its near-miss aggregate, GhostMod,
-MorphBastardModifier, D3DIMSoultreeModifier and D3DIMSoulTree preserve all **717
-nondebug sections** and their raw bytes, flags and relocation destinations under
-the six external renames. This includes all caller bodies, exception metadata,
-initializer storage and provider bodies; no function extent is trimmed.
-
-Before the game linked, the isolated real source build compiled **210/210**
-translation units and reduced unresolved names from **453 to 447**, exactly the
-six names above, with no additions.
 
 ```powershell
 $env:PYTHONPATH='.'
