@@ -6023,6 +6023,7 @@ Naming evidence that sat in source comments and that no row above records
 | BaseObject.h | `refCount` | 3 | The constructor sets it to 1, AddRef and Release step it and Release deletes the object at 0; GetRefCount returns it. Its offset and width are confirmed; the original member name is not known. |
 | TypeRegistry.h | `FindTypeId`, `count`, `names` | 3 | The method name follows the krusty2 CollisionObject declaration of the call that asks for "CollisionObject" and "Vegetation"; the field names are provisional. |
 | uiinfo.cpp | `ResetInterfaceOptions`, `ResetSoundOptions` | 3 | Each writes the defaults of one option block, the interface options (overlay, name tags, intro movie) and the sound options (sound on, volume 100, 8-bit sound), and ResetDefaults calls them first. The blocks' type names have their own rows above. |
+| ImeUiState.cpp | `SPI_GETSHOWIMEUI`, `SPI_SETSHOWIMEUI` | 1 | The SystemParametersInfoA actions the two helpers pass, 0x6e and 0x6f, are these in VC98's WINUSER.H (110 and 111), which defines them only when `_WIN32_WINNT >= 0x0400` or `_WIN32_WINDOWS > 0x0400`; the file defines them when they are missing. |
 
 ## TrackGame options named after their dialog controls (2026-12-07)
 

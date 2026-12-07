@@ -125,7 +125,6 @@
     "src/krusty2/GroundFogableObject.h": {"addr-comment": 3, "offset-comment": 1},
     "src/krusty2/HiResMeter.h": {"placeholder-name": 1},
     "src/krusty2/HiResMeterStorage.cpp": {"reinterpret-cast": 1},
-    "src/krusty2/ImeUiState.cpp": {"addr-comment": 5, "offset-comment": 1},
     "src/krusty2/InGameProcs.cpp": {"addr-comment": 1, "offset-comment": 2},
     "src/krusty2/InGameProcs.h": {"addr-comment": 9, "offset-comment": 1},
     "src/krusty2/InlineShockAxis.cpp": {"reinterpret-cast": 2},
