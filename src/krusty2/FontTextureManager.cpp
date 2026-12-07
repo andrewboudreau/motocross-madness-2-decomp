@@ -1,3 +1,6 @@
+// FontTextureManager.cpp
+//
+// The list of fonts that holds the loaded ones.
 #include <string.h>
 
 #include "FontTextureManager.h"
@@ -34,10 +37,8 @@ void FontTextureManager::AddFont(FontTexture* font)
     nodeCount++;
 }
 
-// Unlinks and frees the node holding `font`, then releases
-// the font. Each branch of the unlink ends in its own `delete node`; VC6
-// merges the two into one tail, which keeps the delete's stack cleanup
-// apart from the release call's (retail's two `add esp, 4`).
+// Unlinks and frees the node holding `font`, then deletes the font.
+//! codegen: each branch of the unlink ends in its own `delete node` -> FONTTEXTURE.md#fonttexturemanagerdeletefont
 void FontTextureManager::DeleteFont(FontTexture* font)
 {
     FontTextureNode* previous = 0;
@@ -72,9 +73,8 @@ void FontTextureManager::DeleteFonts()
     }
 }
 
-// The node whose font is named `name`, or 0. Written as
-// `while (1)` with breaks, the `node != 0` test stays at the top of the
-// loop as in retail; a `while (node && ...)` condition is rotated.
+// The node whose font is named `name`, or 0.
+//! codegen: `while (1)` with breaks keeps the end test at the top -> FONTTEXTURE.md#fonttexturemanagerfindfont
 FontTextureNode* FontTextureManager::FindFont(const char* name)
 {
     FontTextureNode* node = firstNode;

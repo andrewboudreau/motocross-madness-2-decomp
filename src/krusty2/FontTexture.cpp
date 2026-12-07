@@ -1,3 +1,7 @@
+// FontTexture.cpp
+//
+// Bitmap fonts: a font's character cells and texture, read from a cell file
+// and a texture once and kept in the list of loaded fonts.
 #include <string.h>
 
 #include "FontTexture.h"
@@ -52,9 +56,8 @@ FontTexture::~FontTexture()
     }
 }
 
-// The cell with character code `code`, or 0. The test stays
-// at the top of the loop only as `while (1)` with a `break`; a `for` or
-// `while (i < count)` loop is rotated to test at the bottom.
+// The cell with character code `code`, or 0.
+//! codegen: `while (1)` with breaks keeps the end test at the top -> FONTTEXTURE.md#fonttexturefindcell
 CharacterCell* FontTexture::FindCell(int code)
 {
     unsigned int i = 0;
@@ -89,10 +92,9 @@ TextureMap* FontTexture::GetTexture()
     return texture;
 }
 
-// The loader. The cell file holds the count, then per cell its
-// code and four rectangle values. The lookup hit and the load path share one
-// return: an early `return node->font;` lets VC6 delay the esi/edi saves past
-// it, and a block around the cell loop's locals moves their stack slots.
+// The cell file holds the count, then per cell its code and four rectangle
+// values.
+//! codegen: the lookup hit and the load share one return -> FONTTEXTURE.md#fonttextureload
 FontTexture* FontTexture::Load(const char* name, const char* path, const char* textureName,
                                                 int format, TextureMapManager* manager, TextureContext* textures)
 {

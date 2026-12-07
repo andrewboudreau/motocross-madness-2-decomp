@@ -20,9 +20,13 @@ RTTI `Palette8 : BaseObject` (vtable `0x00555aa4`), `FontTexture`
   loader `0x004673d0`. The CharacterCell destructor pair is emitted only in
   the TU that builds a CharacterCell (the loader). Which class owns the static
   object is not established. Its type, `LoadedFontTextureManager`, derives
-  from the list class `FontTextureManager`.
+  from the list class `FontTextureManager`
+  ([FontTexture::s_loadedFonts](#fonttextures_loadedfonts)).
 - `FontTextureManager.cpp`: the manager list's constructors, destructor,
   append, removal, clear and search by name (`0x00467690..0x00467847`).
+  The list constructor's body is shared, by identical code folding, with
+  other two-field constructors: `0x004676a0` is also AuralScapeListener's
+  constructor (AuralScape.bindings.json).
 
 Exact: 32 calibration cases (4 + 4 + 17 + 7), including FontTexture's
 `FindCell` `0x00467340` and loader `0x004673d0` and the manager's removal
@@ -62,18 +66,56 @@ python -m unittest test_graphics_state -v
 python tools/build_game.py -j6
 ```
 
-Source forms that mattered:
-- `0x00467340` and `0x004677f0` keep the loop test at the top only as
-  `while (1)` with the end test and the match as `break`s; `for` and
-  `while (cond)` loops are rotated to test at the bottom.
-- `0x00467760` writes `delete node` in both arms of the unlink. VC6 merges
-  the two into one tail, and that keeps the delete's `add esp, 4` apart from
-  the release call's, as in retail.
-- `0x004673d0` writes the lookup hit and the load path as an if/else that
-  share one `return font;`. With an early `return node->font;` VC6 delays
-  the esi/edi saves past that return (retail saves all four registers
-  first); a block around the cell loop's `code`/`rect` locals moves their
-  stack slots.
+## Data
+
+### FontTexture::s_loadedFonts
+
+The cache of loaded fonts, the object at `0x0065b478`. FontTexture::Load
+(`0x004673d0`) looks the name up with FindFont before reading a font and adds
+the new one (`0x00467612`), ~FontTexture (`0x00467290`) unlists itself,
+TextService's destructor unlists its fonts and Game::Shutdown (`0x00468a63`)
+calls DeleteFonts (tier 2).
+
+It is a static data member: its atexit destructor `0x00467130` is guarded by
+a flag byte (`0x0065b480`, right after the 8-byte object), which VC6 emits
+for a class's statics. The owning class is not established; FontTexture.h
+declares it in FontTexture and tags it `//! codegen`.
+
+Its type, `LoadedFontTextureManager`, adds nothing to the list (the object is
+8 bytes) but has its own out-of-line constructor `0x00467690`, which only
+calls the list's. Its destructor (`0x00467150`, in FontTexture.cpp's code) is
+the implicit one. Whether the list is its base or a member cannot be told
+apart, and either class could be the original FontTextureManager.
+
+## Functions
+
+### FontTexture::FindCell
+
+`0x00467340`, exact. The loop keeps its end test at the top only as
+`while (1)` with the end test and the match as `break`s; `for` and
+`while (cond)` loops are rotated to test at the bottom. FontTexture.cpp tags
+it `//! codegen`.
+
+### FontTexture::Load
+
+`0x004673d0`, exact. The lookup hit and the load path are an if/else that
+share one `return font;`. With an early `return node->font;` VC6 delays the
+esi/edi saves past that return (retail saves all four registers first); a
+block around the cell loop's `code`/`rect` locals moves their stack slots.
+FontTexture.cpp tags it `//! codegen`.
+
+### FontTextureManager::DeleteFont
+
+`0x00467760`, exact. Both arms of the unlink write `delete node`. VC6 merges
+the two into one tail, and that keeps the delete's `add esp, 4` apart from
+the release call's, as in retail. FontTextureManager.cpp tags it
+`//! codegen`.
+
+### FontTextureManager::FindFont
+
+`0x004677f0`, exact. Written as `while (1)` with breaks, the `node != 0` test
+stays at the top of the loop as in retail; a `while (node && ...)` condition
+is rotated. FontTextureManager.cpp tags it `//! codegen`.
 
 ## Function names
 
