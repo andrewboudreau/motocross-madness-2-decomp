@@ -81,8 +81,6 @@
     "src/krusty2/DebugOverlay.cpp": {"addr-comment": 2, "status-comment": 3},
     "src/krusty2/DebugOverlay.h": {"addr-comment": 18, "offset-comment": 12, "placeholder-name": 1},
     "src/krusty2/DemoDlg.h": {"addr-comment": 3, "offset-comment": 1},
-    "src/krusty2/DeviceSetup.cpp": {"addr-comment": 5, "offset-comment": 1},
-    "src/krusty2/DeviceSetup.h": {"addr-comment": 3, "status-comment": 1},
     "src/krusty2/DialogEventKind.h": {"addr-comment": 1, "offset-comment": 8, "status-comment": 1},
     "src/krusty2/DialogProc.h": {"addr-comment": 5, "offset-comment": 6, "placeholder-name": 8},
     "src/krusty2/DialogShowFlags.h": {"addr-comment": 6, "offset-comment": 1},

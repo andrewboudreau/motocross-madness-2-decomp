@@ -1,9 +1,8 @@
-// DeviceSetup.cpp (provisional name). The control-layout unit
-// 0x00448960..0x00449e60, after the DirectX probe 0x00448560 and before
-// dirlist.cpp (0x00449ea6). No __FILE__ or RTTI: the file name and the
-// function names are ours. The object is TrackGame+0x33fc
-// (ControlSetup, TrackGame.h); its control file is the
-// profile's "control.ctl" (uiinfo.cpp).
+// DeviceSetup.cpp
+//
+// The control layout (TrackGame's controlSetup): which key, mouse or
+// joystick control drives each control row of each device, kept in the
+// profile's "control.ctl"; and the key-name helpers after it.
 
 #include <windows.h>
 #include <stdio.h>
@@ -415,9 +414,9 @@ int ControlSetup::FormatAssignmentName(int kind, int code, char* text)
     return 0;
 }
 
-// The NEC PC-98 scan code table (.data 0x00568df8, 256 entries, -1 where the
-// code has no translation) and the detected layout (0x005691f8, initialised
-// to -1) and platform (.bss 0x0059ada8). DeviceSetupState.cpp supplies them.
+// The NEC PC-98 scan code table (-1 where the code has no translation), the
+// detected layout (-1 until detected) and the platform.
+// DeviceSetupState.cpp supplies them.
 extern int g_Pc98ScanCodes[256];
 extern int g_KeyboardSubtype;
 extern int g_IsWindowsNT;
@@ -452,8 +451,8 @@ int IsWindowsNTPlatform()
     return info.dwPlatformId == VER_PLATFORM_WIN32_NT;
 }
 
-// GetKeyboardType(0) 7 is a Japanese keyboard; the high byte of
-// GetKeyboardType(1) is the OEM (0x0d NEC) and the low byte the subtype.
+// Keyboard type 7 is a Japanese keyboard; its subtype word holds the OEM
+// (0x0d NEC) in the high byte and the subtype in the low byte.
 int GetJapaneseKeyboardSubtype()
 {
     int subtype = 0;

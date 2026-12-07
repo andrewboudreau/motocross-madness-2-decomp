@@ -1,17 +1,18 @@
-// DeviceSetup.cpp (provisional name): the control-layout unit
-// 0x00448960..0x00449e60 (ControlSetup's methods, declared in
-// TrackGame.h, and the key-name helpers after them). See docs/DEVICESETUP.md.
+// DeviceSetup.h
+//
+// What the control layout uses besides ControlSetup itself, which
+// TrackGame.h declares: the DirectX version probe, the control-file
+// readers and writer, and the key names.
 #ifndef DEVICE_SETUP_H
 #define DEVICE_SETUP_H
 
-// The DirectX SDK GetDXVersion sample with a "Blade.dll" probe
-// (exact: src/krusty2/DirectXVersion.cpp). Called from the startup
-// code 0x004a08f7.
+// The DirectX SDK's GetDXVersion sample with a "Blade.dll" probe
+// (DirectXVersion.cpp); the start-up code calls it.
 void GetDXVersion(unsigned long* dxVersion, unsigned long* dxPlatform, unsigned long* blade);
 
-// Control-file helpers in the unattributed range 0x0047b670..0x0047bb20:
-// each joins the current directory and `file` ("%s\\%s") and calls
-// GetPrivateProfileString / GetPrivateProfileInt / WritePrivateProfileString.
+// Control-file helpers: each joins the current directory and `file`
+// ("%s\\%s") and calls GetPrivateProfileString, GetPrivateProfileInt or
+// WritePrivateProfileString.
 void ReadIniString(const char* section, const char* key, const char* defaultValue,
                            char* buffer, int size, const char* file);
 int ReadIniInt(const char* section, const char* key, int defaultValue,
