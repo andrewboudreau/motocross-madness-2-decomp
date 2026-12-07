@@ -1,12 +1,15 @@
+// Tgafile.h
+//
+// The texture file and pixel format helpers, and the TGA file reader and
+// writers of Tgafile.cpp.
 #ifndef TGAFILE_H
 #define TGAFILE_H
 
 struct DDPixelFormat;
 
-// Tgafile.cpp format helpers (all cdecl; Tgafile.cpp's literals follow
-// them). File formats are the loader's 1..34 codes; pixel formats are the
-// engine's 8 (palettised), 555 (555), 565 (565), 888 (24-bit),
-// 1555 (1555), 4444 (4444) and 8888 (8888). Names are provisional.
+// File formats are the texture loader's codes 1..34; pixel formats are
+// the engine's 8 (palettised), 555, 565, 888 (24-bit), 1555, 4444 and
+// 8888.
 
 // Bytes per stored pixel of a file format (0 when unknown).
 int BytesPerPixel(int fileFormat);
@@ -32,8 +35,8 @@ int IsFormat4444Or8888(int format);
 // The pixel format a DirectDraw pixel format describes.
 int FormatFromPixelFormat(DDPixelFormat* pixelFormat);
 
-// A TGA file being read or written: the header fields (unpacked; 0x00512990 writes
-// them one by one), the pixels and the file name.
+// A TGA file being read or written: the header fields (unpacked; WriteTga
+// writes them one by one), the pixels and the file name.
 struct TgaFile {
     unsigned char idLength;
     unsigned char colorMapType;
@@ -48,7 +51,7 @@ struct TgaFile {
     short width;
     short height;
     unsigned char bitsPerPixel;
-    unsigned char descriptor;                 // 0x20: top-left origin
+    unsigned char descriptor;                 // 32: top-left origin
     void* bits;
     unsigned int bitsSize;                    // size of `bits`
     char name[0x104];
@@ -63,11 +66,6 @@ int WriteTga(TgaFile* file, unsigned int stride, int greenMask, unsigned char de
 
 class FileStream;
 
-// 0x00577738, the shared "" literal (??_C@_00A@?$AA@ elsewhere); a loaded
-// file's name is cleared by copying it.  Writing strcpy(name, "") changes
-// VC6's inline copy, so the array view stays.
-
-
 // Reads a header from `stream` (after seeking by `offset`) into
 // `file`, or a new TgaFile when it is 0; frees the file on failure.
 TgaFile* ReadTgaHeader(FileStream* stream, TgaFile* file, int offset);
@@ -77,7 +75,7 @@ int ReadTgaPixels24(TgaFile* file, FileStream* stream);
 int ReadTgaPixels32(TgaFile* file, FileStream* stream);
 int ReadTgaPixels16(TgaFile* file, FileStream* stream);
 
-// Opens `path` and reads its header (0x00511b40).
+// Opens `path` and reads its header with ReadTgaHeader.
 TgaFile* OpenAndReadHeader(const char* path, TgaFile* file, int resources);
 
 // Reads a whole file from `stream`; 0 on failure.
@@ -89,8 +87,8 @@ TgaFile* LoadFile(const char* path, TgaFile* file, int resources);
 // Frees a loaded file.
 void FreeFile(TgaFile* file);
 
-// Writers: fill a 24-bit (0x005127a0), 32-bit (0x00512870) or 16-bit
-// (0x00512940) header for `bits`, name it `path` and write it.
+// Writers: fill a 24-bit, 32-bit or 16-bit header for `bits`, name it
+// `path` and write it.
 int WriteTga24(void* bits, int width, int height, unsigned int stride, const char* path, int descriptor);
 void FillTgaHeader24(TgaFile* file, void* bits, int width, int height);
 int WriteTga32(void* bits, int width, int height, unsigned int stride, const char* path, int descriptor);

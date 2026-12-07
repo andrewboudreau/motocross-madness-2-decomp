@@ -1,6 +1,7 @@
-// Tgafile.cpp: the format helpers before its literals (0x00511b54) and the
-// TGA readers and writers after them (0x00511d00-0x00512dd0). Names are
-// provisional; see Tgafile.h for the format codes.
+// Tgafile.cpp
+//
+// The texture file and pixel format helpers, and the TGA file reader and
+// writers. Tgafile.h lists the format codes.
 
 #include "Tgafile.h"
 
@@ -57,9 +58,8 @@ int BytesPerPixel(int fileFormat)
     return 0;
 }
 
-// Whether a file format is compressed. Formats 0..34 are all
-// listed: retail's table starts at 0 and merges the 0 cases with the
-// default.
+// Whether a file format is compressed.
+//! codegen: every format 0..34 listed, so the table starts at 0 -> TGAFILE.md#iscompressedformat
 int IsCompressedFormat(int fileFormat)
 {
     switch (fileFormat) {
@@ -198,8 +198,8 @@ int DecodedFormat(int fileFormat)
     return 0;
 }
 
-// Bytes per pixel of a pixel format. The 16-bit formats return
-// separately; VC6 merges them into the block retail places first.
+// Bytes per pixel of a pixel format.
+//! codegen: the 16-bit formats return separately -> TGAFILE.md#pixelformatbytesperpixel
 int PixelFormatBytesPerPixel(int format)
 {
     switch (format) {
@@ -222,8 +222,8 @@ int PixelFormatBytesPerPixel(int format)
 }
 
 // Fills a DirectDraw pixel format (flags 0x40 RGB, 0x41 with
-// alpha, 0x60 palettised). 8888 falls into the 24-bit case, so it reports
-// 24 bits, and 1555 into 555, as in retail.
+// alpha, 0x60 palettised).
+//! retail-quirk: 8888 falls into the 24-bit case and reports 24 bits, 1555 into 555 -> TGAFILE.md#fillpixelformat
 void FillPixelFormat(int format, void* pixelFormat)
 {
     DDPixelFormat* description = (DDPixelFormat*)pixelFormat;
@@ -279,8 +279,8 @@ int IsFormat4444Or8888(int format)
 }
 
 // The pixel format a DirectDraw pixel format describes: 555 or
-// 565 by green mask, 24-bit, 8888 for 32 bits, palettised otherwise. Other
-// 16-bit masks leave `format` unset (retail returns the argument's slot).
+// 565 by green mask, 24-bit, 8888 for 32 bits, palettised otherwise.
+//! retail-quirk: other 16-bit masks return `format` unset -> TGAFILE.md#formatfrompixelformat
 int FormatFromPixelFormat(DDPixelFormat* pixelFormat)
 {
     int format;
@@ -341,8 +341,8 @@ failed:
     return 0;
 }
 
-// Opens `path` "rb" in a new stream (Tgafile.cpp line 494) and
-// reads its header; 0 when it cannot be opened.
+// Opens `path` "rb" in a new stream and reads its header; 0 when it
+// cannot be opened.
 TgaFile* OpenAndReadHeader(const char* path, TgaFile* file, int resources)
 {
     FileStream* stream =
@@ -381,8 +381,8 @@ failed:
     return 0;
 }
 
-// Swaps two bytes (red and blue). Retail's load order needs the reference
-// form.
+// Swaps two bytes (red and blue).
+//! codegen: references, for the load order -> TGAFILE.md#swapbytes
 static inline void SwapBytes(unsigned char& a, unsigned char& b)
 {
     unsigned char swap = a;
@@ -465,7 +465,7 @@ int ReadTgaPixels24(TgaFile* file, FileStream* stream)
     return 1;
 }
 
-// Reads 32-bit pixels like 0x00511e80; literal run-length
+// Reads 32-bit pixels like ReadTgaPixels24; literal run-length
 // pixels are read one at a time.
 int ReadTgaPixels32(TgaFile* file, FileStream* stream)
 {
@@ -542,7 +542,7 @@ int ReadTgaPixels32(TgaFile* file, FileStream* stream)
     return 1;
 }
 
-// Reads 16-bit pixels like 0x00511e80, without the colour
+// Reads 16-bit pixels like ReadTgaPixels24, without the colour
 // swap; raw images are read row by row.
 int ReadTgaPixels16(TgaFile* file, FileStream* stream)
 {
@@ -614,10 +614,10 @@ int ReadTgaPixels16(TgaFile* file, FileStream* stream)
     return 1;
 }
 
-// Opens `path` "rb" in a new stream (line 567), reads the header
-// and the pixels for its depth and names the file after the path; frees the
-// file when the pixels cannot be read. Each failure deletes the stream on
-// its own path.
+// Opens `path` "rb" in a new stream, reads the header and the pixels for
+// its depth and names the file after the path; frees the file when the
+// pixels cannot be read.
+//! codegen: each failure deletes the stream on its own path -> TGAFILE.md#loadfile
 TgaFile* LoadFile(const char* path, TgaFile* file, int resources)
 {
     FileStream* stream =
@@ -737,12 +737,8 @@ void FillTgaHeader16(TgaFile* file, void* bits, int width, int height)
 // the rows. 24-bit pixels go one by one with red and blue swapped; 32-bit
 // pixels are swapped in place and written in blocks; 16-bit rows go as
 // they are for 555 and pixel by pixel as 555 for 565. The 16-bit failures
-// return without closing the file, as in retail.
-// The depths are one if / else if / else sharing the final close and
-// `return 1`, and the stride argument becomes the row pitch in pixels.
-// `descriptor` is a byte like the header field it fills, a type inferred
-// from where the frame keeps the pixel temporaries (docs/TGAFILE.md).
-// Not exact (581 of 1074 bytes; register allocation only, docs/TGAFILE.md).
+// return without closing the file.
+//! nonmatching -> TGAFILE.md#writetga
 int WriteTga(TgaFile* file, unsigned int stride, int greenMask, unsigned char descriptor)
 {
     int row;
@@ -817,7 +813,7 @@ failed:
     return 0;
 }
 
-// Frees a loaded file, its pixels and +0x120.
+// Frees a loaded file, its pixels and its flip row.
 void FreeFile(TgaFile* file)
 {
     if (file) {
