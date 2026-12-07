@@ -9,8 +9,8 @@
 
 RenderTarget::RenderTarget()
 {
-    targetDisplay = 0;
-    currentCamera = 0;
+    targetDisplay = NULL;
+    currentCamera = NULL;
     frameModulus = 0;
     frameIndex = 0;
     frameCount = 0;

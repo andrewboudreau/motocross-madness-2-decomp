@@ -25,11 +25,11 @@ int g_ActiveGameObjectIterators;
 GameObject::GameObject(int flags)
 {
     field_0x24 = 0xFF;
-    prevSibling = 0;
-    nextSibling = 0;
-    firstChild = 0;
-    renderContext = 0;
-    parent = 0;
+    prevSibling = NULL;
+    nextSibling = NULL;
+    firstChild = NULL;
+    renderContext = NULL;
+    parent = NULL;
     isEnabled = flags;
     receivesNetworkMessages = flags;
     isPaused = 0;
@@ -179,7 +179,7 @@ int GameObject::AppendChild(GameObject* child, int value)
     if (child) {
         if (!firstChild) {
             firstChild = child;
-            child->prevSibling = 0;
+            child->prevSibling = NULL;
         } else {
             GameObject* last = firstChild;
             while (last->nextSibling)
@@ -209,9 +209,9 @@ int GameObject::Unlink()
     while (root->parent)
         root = root->parent;
     root->RecomputeFlags();
-    parent = 0;
-    nextSibling = 0;
-    prevSibling = 0;
+    parent = NULL;
+    nextSibling = NULL;
+    prevSibling = NULL;
     return 1;
 }
 
@@ -421,8 +421,8 @@ int GameObject::ReleaseSiblings()
     if (nextSibling)
         nextSibling->ReleaseSiblings();
     if (prevSibling)
-        prevSibling->nextSibling = 0;
-    nextSibling = 0;
+        prevSibling->nextSibling = NULL;
+    nextSibling = NULL;
     return Release();
 }
 
@@ -491,7 +491,7 @@ GameObject* GameObject::FindByClassName(int mode, const char* name)
         object = parent;
         break;
     default:
-        return 0;
+        return NULL;
     }
     while (object) {
         if (!name)
@@ -521,13 +521,13 @@ GameObject* GameObject::FindByClassName(int mode, const char* name)
                 object = object->nextSibling;
             break;
         case 3:
-            return 0;
+            return NULL;
         case 4:
             object = object->parent;
             break;
         }
     }
-    return 0;
+    return NULL;
 }
 
 GameObjectIterator::GameObjectIterator(GameObject* root, int mode, const char* filter)
@@ -568,7 +568,7 @@ void GameObjectIterator::Stop()
 {
     if (!exhausted)
         g_ActiveGameObjectIterators--;
-    currentObject = 0;
+    currentObject = NULL;
 }
 
 GameObjectIterator::~GameObjectIterator()
@@ -582,7 +582,7 @@ GameObject* GameObjectIterator::Next()
 {
     char className[128];
     if (!currentObject)
-        return 0;
+        return NULL;
     GameObject* found;
     do {
         if (filterText[0]) {
@@ -596,7 +596,7 @@ GameObject* GameObjectIterator::Next()
                 if (!strncmp(className, filterText, filterLength))
                     found = currentObject;
                 else
-                    found = 0;
+                    found = NULL;
             }
         } else {
             found = currentObject;
@@ -611,11 +611,11 @@ GameObject* GameObjectIterator::Next()
             } else if (currentObject->nextSibling) {
                 currentObject = currentObject->nextSibling;
             } else if (currentObject == rootObject || currentObject->parent == rootObject) {
-                currentObject = 0;
+                currentObject = NULL;
             } else {
                 for (currentObject = currentObject->parent; currentObject; currentObject = currentObject->parent) {
                     if (currentObject == rootObject) {
-                        currentObject = 0;
+                        currentObject = NULL;
                         break;
                     }
                     if (currentObject->nextSibling) {
@@ -631,7 +631,7 @@ GameObject* GameObjectIterator::Next()
                 currentObject = currentObject->nextSibling;
             break;
         case 3:
-            currentObject = 0;
+            currentObject = NULL;
             break;
         case 4:
             currentObject = currentObject->parent;

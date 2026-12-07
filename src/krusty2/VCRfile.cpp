@@ -24,10 +24,10 @@ VCRFile::VCRFile(int memory, int count)
             entries[i].position = 0;
             entries[i].size = 0;
             blocks[i] = (VCRFileBlock*)DebugMalloc(sizeof(VCRFileBlock), __FILE__, 33);
-            blocks[i]->next = 0;
+            blocks[i]->next = NULL;
         }
     } else {
-        for (int i = 0; i < this->count; i++) files[i] = 0;
+        for (int i = 0; i < this->count; i++) files[i] = NULL;
     }
 }
 
@@ -73,7 +73,7 @@ void VCRFile::Load(char* path, char* name)
                         return;
                     }
                     block->next = (VCRFileBlock*)DebugMalloc(sizeof(VCRFileBlock), __FILE__, 81);
-                    block->next->next = 0;
+                    block->next->next = NULL;
                     block = block->next;
                 }
             }
@@ -87,7 +87,7 @@ void VCRFile::Save(char* path)
     if (memory) {
         for (int i = 0; i < count; i++) {
             FILE* file;
-            if (entries[i].mode[0] == 'r' && (file = fopen(path, "wb")) != 0) {
+            if (entries[i].mode[0] == 'r' && (file = fopen(path, "wb")) != NULL) {
                 int size = entries[i].size;
                 VCRFileBlock* block = blocks[i];
                 while (size >= 0x19000) {
@@ -141,7 +141,7 @@ int VCRFile::Open(char* name, char* mode)
             if (!files[i]) {
                 files[i] = fopen(name, mode);
                 if (!files[i]) {
-                    files[i] = 0;
+                    files[i] = NULL;
                     return -1;
                 }
                 return i;
@@ -161,7 +161,7 @@ void VCRFile::Close(int handle)
         }
     } else if (handle >= 0 && files[handle]) {
         fclose(files[handle]);
-        files[handle] = 0;
+        files[handle] = NULL;
     }
 }
 
@@ -217,7 +217,7 @@ int VCRFile::Write(const void* buffer, int size, int count, int handle)
                     position -= 0x19000;
                     if (!block->next) {
                         block->next = (VCRFileBlock*)DebugMalloc(sizeof(VCRFileBlock), __FILE__, 240);
-                        block->next->next = 0;
+                        block->next->next = NULL;
                     }
                     block = block->next;
                 }
@@ -231,7 +231,7 @@ int VCRFile::Write(const void* buffer, int size, int count, int handle)
                         remaining = remaining + position - 0x19000;
                         position = 0;
                         block->next = (VCRFileBlock*)DebugMalloc(sizeof(VCRFileBlock), __FILE__, 264);
-                        block->next->next = 0;
+                        block->next->next = NULL;
                         block = block->next;
                     } else {
                         memcpy(block->data + position, in, remaining);

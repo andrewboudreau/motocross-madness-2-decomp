@@ -27,7 +27,7 @@ DustParticleEmitter::DustParticleEmitter(int flags) : GameObject(flags)
     activeThisFrame = 0;
     primed = 0;
     nextFrame = 0;
-    manager = 0;
+    manager = NULL;
     particleFlags = 10;
     intensity = 0;
     color = 0xffffff;
@@ -90,7 +90,7 @@ int DustParticleEmitter::Tick(float dt)
         ParticleVec3 step = d * inv;
         int i;
         for (i = 0; (float)i < dt; i++) {
-            if (manager == 0) return 1;
+            if (manager == NULL) return 1;
             ParticleVec3 p = previousPosition + step * (float)i;
             float size = (float)i * grow + speed;
             if (!manager->AddParticle(age, &p, nextFrame, size, particleLifetime, size + size, particleFlags, color)) return 1;
@@ -136,7 +136,7 @@ DirtChunkParticleEmitter::DirtChunkParticleEmitter(int flags) : GameObject(flags
     previousSpeed = 0;
     activeThisFrame = 0;
     nextFrame = 0x1d;
-    manager = 0;
+    manager = NULL;
     particleFlags = 0x14;
     randomTableIndex = 0;
     randomVectorIndex = 0;
@@ -236,7 +236,7 @@ DirtSprayParticleEmitter::DirtSprayParticleEmitter(int flags) : GameObject(flags
     previousSpeed = 0;
     active = 0;
     nextFrame = 0;
-    manager = 0;
+    manager = NULL;
     particleFlags = 0x1e;
     randomTableIndex = 0;
     randomVectorIndex = 0;
@@ -339,7 +339,7 @@ SparkParticleEmitter::SparkParticleEmitter(int flags) : GameObject(flags)
     burstPending = 0;
     idleTime = 0;
     nextFrame = 0x2d;
-    manager = 0;
+    manager = NULL;
     particleFlags = 0x14;
     randomTableIndex = 0;
     randomVectorIndex = 0;

@@ -14,7 +14,7 @@
 LoadedFontTextureManager FontTexture::s_loadedFonts;
 
 FontTexture::FontTexture(unsigned int count, const char* name)
-    : fontName(0), cells(new(__FILE__, 22) EArray<CharacterCell*>(count)), texture(0)
+    : fontName(NULL), cells(new(__FILE__, 22) EArray<CharacterCell*>(count)), texture(NULL)
 {
     int length;
     unsigned int i;
@@ -47,12 +47,12 @@ FontTexture::~FontTexture()
         }
     }
     delete fontName;
-    fontName = 0;
+    fontName = NULL;
     delete cells;
-    cells = 0;
+    cells = NULL;
     if (texture) {
         texture->Release();
-        texture = 0;
+        texture = NULL;
     }
 }
 
@@ -69,7 +69,7 @@ CharacterCell* FontTexture::FindCell(int code)
             return (*cells)[i];
         i++;
     }
-    return 0;
+    return NULL;
 }
 
 void FontTexture::SetCell(unsigned int index, CharacterCell* cell)
@@ -123,14 +123,14 @@ FontTexture* FontTexture::Load(const char* name, const char* path, const char* t
                 Rectangle2D(rect[g_UnknownGlobal57972c], rect[g_UnknownGlobal568468], rect[g_UnknownGlobal56846c],
                             rect[g_UnknownGlobal568470])));
         }
-        texture = TerrainLoadTexture(manager, textureName, format, 0, 0, 5, 6, textures, 0x80, 0xff00ff, 1, 0);
+        texture = TerrainLoadTexture(manager, textureName, format, NULL, 0, 5, 6, textures, 0x80, 0xff00ff, 1, 0);
         if (texture) {
             texture->CreateTextureSurface(1, 0, 0);
             font->SetTexture(texture);
             s_loadedFonts.AddFont(font);
         } else {
             delete font;
-            font = 0;
+            font = NULL;
         }
         delete stream;
     }

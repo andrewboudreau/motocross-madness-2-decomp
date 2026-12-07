@@ -27,8 +27,8 @@ static void SkipToSector(FileStream* stream, int base)
 void Cube::Reset()
 {
     textureDataOffset = 0;
-    textureGroup = 0;
-    textureStream = 0;
+    textureGroup = NULL;
+    textureStream = NULL;
     fileFormat = 0;
     headerFlags = 0;
     field_0x12 = 0xffff;
@@ -40,7 +40,7 @@ void Cube::Reset()
         faces[face].presentTextures = 0;
         faces[face].field_0x06 = 0;
         for (int i = 0; i < 16; i++) {
-            faces[face].textures[i] = 0;
+            faces[face].textures[i] = NULL;
             faces[face].field_0x48[i] = 0;
             faces[face].field_0x88[i] = 0xffff;
             faces[face].field_0xa8[i] = -1;
@@ -112,7 +112,7 @@ Cube* Cube::Load(FileStream* stream, int a, ManagedTextureGroup* group,
     if (a) {
     fail:
         Release();
-        return 0;
+        return NULL;
     }
     return this;
 }
@@ -147,7 +147,7 @@ int Cube::LoadTexture(int face, int index, ColorMapper* palette,
     }
     if (faces[face].textures[index]) {
         faces[face].textures[index]->LoadSurface(
-            textureStream, size, size, 1, fileFormat, dataSize, 0, palette, 2, 0, 2, 1,
+            textureStream, size, size, 1, fileFormat, dataSize, 0, palette, 2, NULL, 2, 1,
             context, 0x80, 0xff00ff);
         if (!textureGroup)
             faces[face].textures[index]->CreateTextureSurface(1, 0, 0);
@@ -175,7 +175,7 @@ Cube::~Cube()
         for (int i = 15; i >= 0; i--) {
             if (faces[face].textures[i]) {
                 faces[face].textures[i]->Release();
-                faces[face].textures[i] = 0;
+                faces[face].textures[i] = NULL;
             }
         }
     }

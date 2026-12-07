@@ -30,7 +30,7 @@ CollisionPoint* AddCollisionPoint(int capacity, CollisionPoint** points, const C
         (*count)++;
         return added;
     }
-    return 0;
+    return NULL;
 }
 
 // AddCollisionPoint for a point the caller already owns (`point` may be null to reuse the
@@ -44,12 +44,12 @@ CollisionPoint* AddExistingCollisionPoint(int capacity, CollisionPoint** points,
         CollisionPoint* added = points[*count];
         added->localPosition = (*reinterpret_cast<const CollisionVec3*>(&kCollisionPointZero));
         added->penetration = threshold - 999.0f;
-        added->ownerNode = 0;
+        added->ownerNode = NULL;
         added->penetrationThreshold = threshold;
         (*count)++;
         return added;
     }
-    return 0;
+    return NULL;
 }
 
 // Removes `point` from the pointer list by shifting the tail down; the vacated last slot is cleared.
@@ -60,7 +60,7 @@ void RemoveCollisionPoint(CollisionPoint** points, CollisionPoint* point, int* c
             for (int j = i; j < *count - 1; j++)
                 points[j] = points[j + 1];
             (*count)--;
-            points[*count] = 0;
+            points[*count] = NULL;
             return;
         }
     }
@@ -331,7 +331,7 @@ int SoultreeRefreshContacts(void* enabled, int* penetrating, int count, Collisio
         if (point->ownerNode) {
             CollisionVec3 tmp = *offset;
             terrain->QueryGround(reinterpret_cast<Vec3*>(&tmp),
-                                 reinterpret_cast<Vec3*>(&point->surfaceNormal), 0, 0);
+                                 reinterpret_cast<Vec3*>(&point->surfaceNormal), 0, NULL);
             CollisionVec3 contactPos = InlineSum(point->surfaceNormal * -k, *offset);
             point->worldPosition = contactPos;
             point->surfacePosition = contactPos;
@@ -392,7 +392,7 @@ CollisionVec3* CollisionRejectFrom(CollisionVec3* out, const CollisionVec3* a, c
     float d = a->x * b->x + (a->y * b->y) + a->z * b->z;
     *out = *a - *b * d;
     if (out->x == 0.0f && out->y == 0.0f && out->z == 0.0f)
-        return 0;
+        return NULL;
     return out;
 }
 

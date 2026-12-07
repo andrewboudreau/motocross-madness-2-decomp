@@ -8,12 +8,12 @@
 // The list a Parser keeps its pairs in; no arguments.
 ParserList::ParserList()
 {
-    head = 0;
+    head = NULL;
 }
 
 // The drive list TrackGameMode's constructor allocates.
 DriveList::DriveList()
 {
-    drives = 0;
+    drives = NULL;
     count = 0;
 }

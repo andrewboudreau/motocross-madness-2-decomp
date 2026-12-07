@@ -224,13 +224,13 @@ extern int g_LodDebugSelectedRow;
 
 inline void BikeRace::FreeGateList()
 {
-    if (gateList != 0) {
-        while (gateList != 0) {
+    if (gateList != NULL) {
+        while (gateList != NULL) {
             RaceGate* node = gateList;
             gateList = node->nextGate;
             DebugFree(node, __FILE__, 211);
         }
-        gateList = 0;
+        gateList = NULL;
     }
 }
 

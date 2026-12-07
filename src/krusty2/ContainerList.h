@@ -15,7 +15,7 @@ class ContainerList {
 public:
     ContainerList()
     {
-        m_data = 0;
+        m_data = NULL;
         m_count = 0;
         m_growBy = 0;
         m_capacity = 0;
@@ -34,7 +34,7 @@ public:
         m_growBy = growBy;
         m_capacity = capacity;
         m_allocated = 1;
-        return m_data != 0;
+        return m_data != NULL;
     }
 
     int Reserve(int capacity)

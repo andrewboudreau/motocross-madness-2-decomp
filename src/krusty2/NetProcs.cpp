@@ -81,8 +81,8 @@ void HostJoinDlg::HandleEvent(DialogEvent* event)
     case kDialogCommand:
         if (!_stricmp("ButHost", event->controlName)) {
             SessionDlg* dialog = new(__FILE__, 110) SessionDlg;
-            guiManager->ShowDialog(dialog, 300, kShowModalGrab, 0,
-                                              this, 0, 0, 1);
+            guiManager->ShowDialog(dialog, 300, kShowModalGrab, NULL,
+                                              this, 0, NULL, 1);
         } else if (!_stricmp("ButJoin", event->controlName)) {
             UpdateBoundValues(1);
             if (openingMenu == kMenuHostJoin85d)
@@ -129,7 +129,7 @@ void HostJoinDlg::HandleEvent(DialogEvent* event)
             if (openingMenu == kMenuHostJoin85d) {
                 void* address;
                 unsigned long size;
-                if (!g_TrackGame->network->CreateAddress(DPSPGUID_TCPIP, "", "", 0,
+                if (!g_TrackGame->network->CreateAddress(DPSPGUID_TCPIP, "", "", NULL,
                                                                              &address, &size))
                     break;
                 if (!g_TrackGame->network->InitializeConnection(address, size, 4))
@@ -268,7 +268,7 @@ void TCPAddressDlg::HandleEvent(DialogEvent* event)
         control->wordWrap = 1;
         control->SetTextFromResource(g_TrackGame->resourceInstance, 0x899);
         control = FindControl("EditBox", kControlAny);
-        guiUser->RequestFocus(control, 0, 0);
+        guiUser->RequestFocus(control, NULL, 0);
         break;
     }
     }
@@ -278,7 +278,7 @@ void EndNetworkGame()
 {
     if (g_TrackGame->network) {
         delete g_TrackGame->network;
-        g_TrackGame->network = 0;
+        g_TrackGame->network = NULL;
     }
     g_TrackGame->playerCount = 1;
     g_TrackGame->networkAiRacerCount = 0;
@@ -314,7 +314,7 @@ void SessionDlg::HandleEvent(DialogEvent* event)
         control->SetCapacity(11);
         control->SetEditText(g_TrackGame->mode.playerName);
         control->SetAcceptedCharacters(kSessionNameCharacters);
-        guiUser->RequestFocus(control, 0, 0);
+        guiUser->RequestFocus(control, NULL, 0);
         break;
     }
     }
@@ -332,8 +332,8 @@ void WaitOrCallDlg::HandleEvent(DialogEvent* event)
             return;
         } else if (!_stricmp("ButLeft", event->controlName)) {
             SessionDlg* dialog = new(__FILE__, 448) SessionDlg;
-            guiManager->ShowDialog(dialog, 300, kShowModalGrab, 0,
-                                              this, 0, 0, 1);
+            guiManager->ShowDialog(dialog, 300, kShowModalGrab, NULL,
+                                              this, 0, NULL, 1);
             return;
         } else if (!_stricmp("ButMiddle", event->controlName)) {
             SendMessageA((HWND)g_TrackGame->windowHandle, WM_SYSCOMMAND, SC_MINIMIZE, 0);

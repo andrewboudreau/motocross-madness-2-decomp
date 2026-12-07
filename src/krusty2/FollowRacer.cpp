@@ -61,7 +61,7 @@ void TrackGameViewOwner::PickFollowedRacer()
         return;
     int racing = 0;
     int iterator = 0;
-    KrustyBike* last = 0;
+    KrustyBike* last = NULL;
     KrustyBike* racer = raceView->NextBike(&iterator);
     while (racer) {
         if (racer->outOfRace == 0) {

@@ -105,17 +105,17 @@ void GuiProgressCallback()
 
 KrustyUI::KrustyUI(int flags) : GameObject(flags)
 {
-    gui = 0;
+    gui = NULL;
     returnMenu = 0;
     previousMenu = 0;
     trackRecordReturnMenu = 0;
     currentMenu = 0;
     profileLoaded = 0;
-    progressDialog = 0;
-    garageScene = 0;
+    progressDialog = NULL;
+    garageScene = NULL;
     replayAvailable = 0;
     demoEnded = 0;
-    savedInputContext = 0;
+    savedInputContext = NULL;
     allowIme = 0;
     playingDemo = 0;
     field_0x4ac = 0;
@@ -123,7 +123,7 @@ KrustyUI::KrustyUI(int flags) : GameObject(flags)
     field_0x4a4 = 0;
     field_0x4a0 = 0;
     field_0x49c = 0;
-    entries = 0;
+    entries = NULL;
     entryCount = 0;
 }
 
@@ -180,10 +180,10 @@ GameObject* KrustyUI::Create(RenderTarget* target, int showIntro)
     font[count] = 0;
     gui = new(__FILE__, 121) KrustyUIGuiManager(1);
     if (!AppendSibling(gui->SetUp(
-            renderContext, (Palette8*)g_TrackGame->display->palette, g_TrackGame->textureManager, 0,
-            0, 0, "Arial", 15, "ui\\cursor.tga", (int)GuiProgressCallback), -1)) {
+            renderContext, (Palette8*)g_TrackGame->display->palette, g_TrackGame->textureManager, NULL,
+            0, NULL, "Arial", 15, "ui\\cursor.tga", (int)GuiProgressCallback), -1)) {
         Release();
-        return 0;
+        return NULL;
     }
     if (font[0] && _strnicmp(font, "NONE", 4)) {
         gui->SetToolTipFont(font);
@@ -211,15 +211,15 @@ GameObject* KrustyUI::Create(RenderTarget* target, int showIntro)
     if (g_TrackGame->controlInterface->activeJoystick)
         ((PCJoystickDevice*)g_TrackGame->controlInterface->activeJoystick)
             ->SetJoystickFilter(g_TrackGame->GetRegistryFlag("JoystickFilter", 0));
-    bikes = 0;
-    riders = 0;
-    manufacturers = 0;
+    bikes = NULL;
+    riders = NULL;
+    manufacturers = NULL;
     LoadBikesAndRiders();
     LoadGarageTables();
     SetSoundVolume(gui,
         (g_TrackGame->mode.uiSounds ? (g_TrackGame->mode.uiVolume - 100) * 25 : -10000) - 200);
     if ((!g_TrackGame->network || !g_TrackGame->network->lobbyConnected) && showIntro)
-        gui->ShowDialog(new(__FILE__, 201) Intro1Dlg, 0, kShowModal, 0, 0, 0, 0, 1);
+        gui->ShowDialog(new(__FILE__, 201) Intro1Dlg, 0, kShowModal, NULL, NULL, 0, NULL, 1);
     return this;
 }
 
@@ -274,14 +274,14 @@ void KrustyUI::BuildGarageScene(int value)
         lights = (LightManager*)manager->SetRenderContext(renderContext);
         garageScene->AppendChild(lights, -1);
         LightEmitter* emitter = new(__FILE__, 278) LightEmitter(1);
-        light = emitter->Create(renderContext, 6, 0x606060, 0, 0, 0, 0, 0, 0, 0, 0);
+        light = emitter->Create(renderContext, 6, 0x606060, NULL, NULL, 0, 0, 0, NULL, NULL, 0);
         garageScene->AppendChild(light, -1);
         KrustyUIAddLight(lights, light);
         Vector3 position(-1800.0f, 200.0f, 0.0f);
         Vector3 direction = garageFocus - position;
         emitter = new(__FILE__, 289) LightEmitter(1);
         light = emitter->Create(renderContext, 4, 0xffffff, &position, &direction, 0, 0, 0,
-                                               0, 0, 0);
+                                               NULL, NULL, 0);
         garageScene->AppendChild(light, -1);
         KrustyUIAddLight(lights, light);
         s488 = garageFocus;
@@ -292,7 +292,7 @@ void KrustyUI::BuildGarageScene(int value)
         s448.x -= 24.0f;
         s438 = garageFocus - s448;
         emitter = new(__FILE__, 304) LightEmitter(1);
-        light = emitter->Create(renderContext, 1, 0x8c8c8c, &s488, &s408, 0, 0, 0, 0, 0, 0);
+        light = emitter->Create(renderContext, 1, 0x8c8c8c, &s488, &s408, 0, 0, 0, NULL, NULL, 0);
         garageScene->AppendChild(light, -1);
         KrustyUIAddLight(lights, light);
         // The game's texture context for the garage model; halvings is set to
@@ -319,7 +319,7 @@ void KrustyUI::BuildGarageScene(int value)
         garageCharacter->modelNode->SetPosition(*reinterpret_cast<const Vec3*>(&garageFocus));
         garageCharacter->modelNode->SetAxes(0.0f, 0.0f, -1.0f, 0.0f, 1.0f, 0.0f, 0, 1);
         garageCharacter->SetMotionByName("Spin");
-        garageCharacter->AdvanceMotion(0.03f, 0, 0);
+        garageCharacter->AdvanceMotion(0.03f, 0, NULL);
         ProjectedShadow* projected = new(__FILE__, 386) ProjectedShadow(1);
         shadow = projected->Init(KRUSTYUI_TARGET, g_TrackGame->textureManager);
         D3DIMSoultreeShadow* link = new(__FILE__, 390) D3DIMSoultreeShadow(1);
@@ -335,8 +335,8 @@ void KrustyUI::BuildGarageScene(int value)
         riderPreview->modelNode->SetPosition(*reinterpret_cast<const Vec3*>(&KRUSTYUI_RIDER_POSITION));
         riderPreview->modelNode->SetAxes(0.0f, 0.0f, -1.0f, 0.0f, 1.0f, 0.0f, 0, 1);
         riderPreview->SetMotionByName("WaitR");
-        riderPreview->AdvanceMotion(0.03f, 0, 0);
-        ((RenderTarget*)renderContext)->SetCamera(0);
+        riderPreview->AdvanceMotion(0.03f, 0, NULL);
+        ((RenderTarget*)renderContext)->SetCamera(NULL);
         pending = 1;
         done = 0;
     }
@@ -353,7 +353,7 @@ void KrustyUI::BuildGarageScene(int value)
             bike->modelNode->SetPosition(*reinterpret_cast<const Vec3*>(&garageFocus));
             bike->modelNode->SetAxes(0.0f, 0.0f, -1.0f, 0.0f, 1.0f, 0.0f, 0, 1);
             bike->SetMotionByName("WaitB");
-            bike->AdvanceMotion(0.03f, 0, 0);
+            bike->AdvanceMotion(0.03f, 0, NULL);
             painter.PaintNumber(reinterpret_cast<D3DIMSoultreeObject*>(bike->modelNode), g_TrackGame->mode.plateNumber);
         }
         if (shadow) {
@@ -389,7 +389,7 @@ void KrustyUI::Shutdown()
         gui->CloseDialogResource();
     if (garageScene) {
         garageScene->Release();
-        garageScene = 0;
+        garageScene = NULL;
     }
 }
 
@@ -405,7 +405,7 @@ void KrustyUI::HideScene()
 {
     if (garageScene) {
         garageScene->Unlink();
-        ((RenderTarget*)renderContext)->SetCamera(0);
+        ((RenderTarget*)renderContext)->SetCamera(NULL);
     }
 }
 
@@ -469,46 +469,46 @@ void KrustyUI::OpenMenu(int menu)
     switch (menu) {
     case kMenuMain:
         dialog = new(__FILE__, 674) MainDlg;
-        gui->ShowDialog(dialog, menu, kShowModal, 0, 0, 0, 0, 1);
+        gui->ShowDialog(dialog, menu, kShowModal, NULL, NULL, 0, NULL, 1);
         g_TrackGame->ResetClock();
         break;
     case kMenuSinglePlayer:
         dialog = new(__FILE__, 681) SinglePlayerDlg;
-        gui->ShowDialog(dialog, menu, kShowModal, 0, 0, 0, 0, 1);
+        gui->ShowDialog(dialog, menu, kShowModal, NULL, NULL, 0, NULL, 1);
         break;
     case kMenuOptions:
         dialog = new(__FILE__, 685) OptionsDlg;
-        gui->ShowDialog(dialog, menu, kShowModal, 0, 0, 0, 0, 1);
+        gui->ShowDialog(dialog, menu, kShowModal, NULL, NULL, 0, NULL, 1);
         break;
     case kMenuLoading:
         if (g_TrackGame->mode.displayModeIndex != g_TrackGame->display->currentDisplayMode)
             g_TrackGame->SwitchDisplayMode(g_TrackGame->mode.displayModeIndex);
         dialog = new(__FILE__, 695) LoadingDlg(1);
-        gui->ShowDialog(dialog, menu, kShowModal, 0, 0, 0, 0, 1);
+        gui->ShowDialog(dialog, menu, kShowModal, NULL, NULL, 0, NULL, 1);
         break;
     case kMenuHostJoin85c:
     case kMenuHostJoin85d:
         dialog = new(__FILE__, 727) HostJoinDlg;
-        gui->ShowDialog(dialog, menu, kShowModalGrab, 0, gui->FindInputDialog(), 0, 0, 1);
+        gui->ShowDialog(dialog, menu, kShowModalGrab, NULL, gui->FindInputDialog(), 0, NULL, 1);
         break;
     case kMenuMultiPlayer866:
     case kMenuMultiPlayer867:
     case kMenuMultiPlayer868:
         dialog = new(__FILE__, 733) MultiPlayerDlg;
-        gui->ShowDialog(dialog, menu, kShowModal, 0, 0, 0, 0, 1);
+        gui->ShowDialog(dialog, menu, kShowModal, NULL, NULL, 0, NULL, 1);
         break;
     case kMenuSerialPopup:
         dialog = new(__FILE__, 737) SerialPopupDlg;
-        gui->ShowDialog(dialog, kMenuSerialPopup, kShowModalGrab, 0, gui->FindInputDialog(), 0, 0, 1);
+        gui->ShowDialog(dialog, kMenuSerialPopup, kShowModalGrab, NULL, gui->FindInputDialog(), 0, NULL, 1);
         break;
     case kMenuTCPAddress:
         dialog = new(__FILE__, 741) TCPAddressDlg;
-        gui->ShowDialog(dialog, menu, kShowModalGrab, 0, gui->FindInputDialog(), 0, 0, 1);
+        gui->ShowDialog(dialog, menu, kShowModalGrab, NULL, gui->FindInputDialog(), 0, NULL, 1);
         break;
     case kMenuPCCentral:
         if (g_TrackGame->proCircuit) {
             dialog = new(__FILE__, 747) PCCentralDlg;
-            gui->ShowDialog(dialog, 0, kShowModal, 0, 0, 0, 0, 1);
+            gui->ShowDialog(dialog, 0, kShowModal, NULL, NULL, 0, NULL, 1);
         }
         break;
     case kMenu88e: {
@@ -521,54 +521,54 @@ void KrustyUI::OpenMenu(int menu)
             }
             if (g_TrackGame->mode.raceSettings.raceMode == kRaceModeSingleEvent) {
                 dialog = new(__FILE__, 760) PCLastRaceDlg;
-                gui->ShowDialog(dialog, kMenu88e, kShowModal, 0, 0, 0, 0, 1);
+                gui->ShowDialog(dialog, kMenu88e, kShowModal, NULL, NULL, 0, NULL, 1);
             } else {
                 dialog = new(__FILE__, 763) PCCentralDlg;
-                gui->ShowDialog(dialog, 0, kShowModal, 0, 0, 0, 0, 1);
+                gui->ShowDialog(dialog, 0, kShowModal, NULL, NULL, 0, NULL, 1);
             }
         } else if (g_TrackGame->playerCount == 1) {
             dialog = new(__FILE__, 767) SinglePlayerDlg;
-            gui->ShowDialog(dialog, kMenu88e, kShowModal, 0, 0, 0, 0, 1);
+            gui->ShowDialog(dialog, kMenu88e, kShowModal, NULL, NULL, 0, NULL, 1);
         } else {
             dialog = new(__FILE__, 769) MultiPlayerDlg;
-            gui->ShowDialog(dialog, kMenu88e, kShowModal, 0, 0, 0, 0, 1);
+            gui->ShowDialog(dialog, kMenu88e, kShowModal, NULL, NULL, 0, NULL, 1);
         }
         break;
     }
     case kMenuWaitOrCall:
         dialog = new(__FILE__, 774) WaitOrCallDlg;
-        gui->ShowDialog(dialog, menu, kShowModalGrab, 0, gui->FindInputDialog(), 0, 0, 1);
+        gui->ShowDialog(dialog, menu, kShowModalGrab, NULL, gui->FindInputDialog(), 0, NULL, 1);
         break;
     case kMenuTrackRecord910:
     case kMenuTrackRecord911:
         dialog = new(__FILE__, 788) TrackRecordDlg;
-        gui->ShowDialog(dialog, menu, kShowModal, 0, 0, 0, 0, 1);
+        gui->ShowDialog(dialog, menu, kShowModal, NULL, NULL, 0, NULL, 1);
         break;
     case kMenuUserNameBb9:
     case kMenuUserNameBba:
     case kMenuUserNameBbb:
         dialog = new(__FILE__, 798) UserNameDlg;
-        gui->ShowDialog(dialog, menu, kShowModalGrab | kShowDim, 0, gui->FindInputDialog(), 0, 0, 1);
+        gui->ShowDialog(dialog, menu, kShowModalGrab | kShowDim, NULL, gui->FindInputDialog(), 0, NULL, 1);
         break;
     case kMenuRemoveProfile:
         dialog = new(__FILE__, 802) RemoveProfileDlg;
-        gui->ShowDialog(dialog, menu, kShowModalGrab, 0, gui->FindInputDialog(), 0, 0, 1);
+        gui->ShowDialog(dialog, menu, kShowModalGrab, NULL, gui->FindInputDialog(), 0, NULL, 1);
         break;
     case kMenuConnectError:
         dialog = new(__FILE__, 806) ConnectErrorDlg;
-        gui->ShowDialog(dialog, kMenuConnectError, kShowModalGrab, 0, gui->FindInputDialog(), 0, 0, 1);
+        gui->ShowDialog(dialog, kMenuConnectError, kShowModalGrab, NULL, gui->FindInputDialog(), 0, NULL, 1);
         break;
     case kMenuPlayerRemoved:
         dialog = new(__FILE__, 810) PlayerRemovedDlg;
-        gui->ShowDialog(dialog, kMenuPlayerRemoved, kShowModalGrab, 0, gui->FindInputDialog(), 0, 0, 1);
+        gui->ShowDialog(dialog, kMenuPlayerRemoved, kShowModalGrab, NULL, gui->FindInputDialog(), 0, NULL, 1);
         break;
     case kMenuExit:
         dialog = new(__FILE__, 817) ExitDlg;
-        gui->ShowDialog(dialog, kMenuExit, kShowModalGrab | kShowDim | kShowFullScreen, 0, 0, 0, 0, 1);
+        gui->ShowDialog(dialog, kMenuExit, kShowModalGrab | kShowDim | kShowFullScreen, NULL, NULL, 0, NULL, 1);
         break;
     case kMenuContinue:
         dialog = new(__FILE__, 822) ContinueDlg;
-        gui->ShowDialog(dialog, menu, kShowModalGrab | kShowDim | kShowFullScreen, 0, 0, 0, 0, 1);
+        gui->ShowDialog(dialog, menu, kShowModalGrab | kShowDim | kShowFullScreen, NULL, NULL, 0, NULL, 1);
         break;
     }
 }
@@ -579,7 +579,7 @@ void KrustyUI::OpenExitDialog()
 {
     DisableByClassName("MediaControl");
     gui->ShowCursors(0);
-    gui->ShowDialog(new(__FILE__, 836) Exit1Dlg, 0, kShowModal, 0, 0, 0, 0, 1);
+    gui->ShowDialog(new(__FILE__, 836) Exit1Dlg, 0, kShowModal, NULL, NULL, 0, NULL, 1);
 }
 
 // Reads presets.pb's garage tables, or sets the defaults.
@@ -649,8 +649,8 @@ void KrustyUI::LoadBikesAndRiders()
         DebugFree(bikes, __FILE__, 919);
     if (riders)
         DebugFree(riders, __FILE__, 920);
-    bikes = 0;
-    riders = 0;
+    bikes = NULL;
+    riders = NULL;
     riderCount = 0;
     bikeCount = 0;
     manufacturerCount = 0;
@@ -736,7 +736,7 @@ void KrustyUI::LoadBikesAndRiders()
             block.GetString("File", "", file, -1);
             block.GetInt("Availability", 1, &availability);
             riders = (KrustyUIModelRecord*)ResizeDebugBlock(riders, (riderCount + 1) * sizeof(KrustyUIModelRecord));
-            riders[riderCount].uiModel = 0;
+            riders[riderCount].uiModel = NULL;
             int length = strlen(riderName);
             int copyLength = length > 63 ? 63 : length;
             strncpy(riders[riderCount].displayName, riderName, copyLength);
@@ -959,7 +959,7 @@ void KrustyUI::ClearEntries()
 {
     if (entries)
         DebugFree(entries, __FILE__, 1453);
-    entries = 0;
+    entries = NULL;
     entryCount = 0;
 }
 

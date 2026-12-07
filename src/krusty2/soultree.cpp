@@ -110,10 +110,10 @@ static inline void RotateByRowsTo(Vec3* r, Vec3 v, const Matrix4& m)
 SoultreeObject::SoultreeObject(int flags)
     : GameObject(flags)
 {
-    parent = 0;
-    firstChild = 0;
-    prevSibling = 0;
-    nextSibling = 0;
+    parent = NULL;
+    firstChild = NULL;
+    prevSibling = NULL;
+    nextSibling = NULL;
     SetIdentity(&localMatrix);
     memset(&worldMatrix, 0, sizeof(worldMatrix));
     worldValid = 0;
@@ -837,11 +837,11 @@ void SoultreeObject::RemoveChild(SoultreeObject* child)
     if (node->prevSibling)
         node->prevSibling->nextSibling = node->nextSibling;
     if (node->parent)
-        node->parent = 0;
+        node->parent = NULL;
     if (node->nextSibling)
-        node->nextSibling = 0;
+        node->nextSibling = NULL;
     if (node->prevSibling)
-        node->prevSibling = 0;
+        node->prevSibling = NULL;
 }
 
 // Nodes in this node's sibling chain and below it, this node included.
@@ -877,7 +877,7 @@ void SoultreeObject::MarkSubtreeDirty()
 // Depth-first, case-insensitive: siblings before children.
 SoultreeObject* SoultreeObject::FindByName(const char* n)
 {
-    SoultreeObject* found = 0;
+    SoultreeObject* found = NULL;
     if (!_stricmp(name, n))
         return this;
     if (nextSibling) {
@@ -930,12 +930,12 @@ void SoultreeObject::LoadHierarchy(FileStream* stream)
         stream->Read(&nodes[i]->subtreeBoundsValid, 4, 1);
         stream->Read(&nodes[i]->subtreeBoundsCenter, 0xc, 1);
         stream->Read(&nodes[i]->subtreeBoundsHalfExtent, 0xc, 1);
-        nodes[i]->parent = 0;
-        nodes[i]->firstChild = 0;
-        nodes[i]->nextSibling = 0;
-        nodes[i]->prevSibling = 0;
+        nodes[i]->parent = NULL;
+        nodes[i]->firstChild = NULL;
+        nodes[i]->nextSibling = NULL;
+        nodes[i]->prevSibling = NULL;
         nodes[i]->worldValid = 0;
-        nodes[i]->parameterBlock = 0;
+        nodes[i]->parameterBlock = NULL;
     }
     int* parents = new(__FILE__, 880) int[loadedNodeCount];
     stream->Read(parents, 4, loadedNodeCount);
@@ -955,14 +955,14 @@ void SoultreeObject::LoadHierarchyFromParameters()
     SoultreeObject* savedParent = parent;
     int count;
     int i, j;
-    parent = 0;
+    parent = NULL;
     count = parameterBlock->BeginRows("Object Hierarchy");
     loadedNodeCount = count;
     nodes[0] = this;
     for (i = 1; i < count; i++)
         CreateNode(&nodes[i]);
     for (i = 0; i < count; i++) {
-        parameterBlock->ReadRow(0);
+        parameterBlock->ReadRow(NULL);
         parameterBlock->GetRowString(0, nodes[i]->name);
         parameterBlock->GetRowString(1, parentNames[i]);
         parameterBlock->GetRowFloat(2, &nodes[i]->localMatrix._11);
@@ -1174,7 +1174,7 @@ void SoultreeObject::GetWorldBounds(Vec3* lo, Vec3* hi)
 // Makes this node a parentless copy of src's subtree.
 void SoultreeObject::CloneFrom(SoultreeObject* src)
 {
-    parent = 0;
+    parent = NULL;
     CopySubtree(src, this);
 }
 
@@ -1193,14 +1193,14 @@ void SoultreeObject::CopySubtree(SoultreeObject* src, SoultreeObject* dst)
         dst->nextSibling->prevSibling = dst;
         CopySubtree(src->nextSibling, dst->nextSibling);
     } else {
-        dst->nextSibling = 0;
+        dst->nextSibling = NULL;
     }
     if (src->firstChild) {
         CreateNode(&dst->firstChild);
         dst->firstChild->parent = dst;
         CopySubtree(src->firstChild, dst->firstChild);
     } else {
-        dst->firstChild = 0;
+        dst->firstChild = NULL;
     }
 }
 

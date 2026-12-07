@@ -56,14 +56,14 @@ int FillNodeNames(int index, NodeNameEntry* table, SoultreeObject* node)
 
 D3DIMSoultreeCharacter::D3DIMSoultreeCharacter(int flags) : GameObject(1), Character(flags)
 {
-    modelNode = 0;
+    modelNode = NULL;
     sltFileName[0] = 0;
     d3d_field_0x1f4[0] = 0;
     d3d_field_0x1f4[1] = 0;
     d3d_field_0x1f4[2] = 0;
     d3d_field_0x1f4[3] = 0;
-    loadTextures = 0;
-    nodeNames = 0;
+    loadTextures = NULL;
+    nodeNames = NULL;
 }
 
 // LoadCharacter reads the clock before and after the load; the times are not used.
@@ -103,7 +103,7 @@ GameObject* D3DIMSoultreeCharacter::LoadCharacter(int context, const char* path,
         if (!entry) {
             Release();
             delete file;
-            return 0;
+            return NULL;
         }
     }
     if (entry->object) {
@@ -141,7 +141,7 @@ D3DIMSoultreeCharacter::~D3DIMSoultreeCharacter()
         operator delete(nodeNames);
     void* entry = g_ResourceManager->FindItemByObject(this);
     if (entry)
-        g_ResourceManager->SetItemObject(entry, 0);
+        g_ResourceManager->SetItemObject(entry, NULL);
 }
 
 // The scene model (a D3DIMSoultreeObject) as this file uses it, and its materials.
@@ -202,7 +202,7 @@ void D3DIMSoultreeCharacter::BuildModel()
     ((SoultreeObject*)loaded)->UnregisterNode();
     void* owner = g_ResourceManager->FindItemByObject(loaded);
     if (owner)
-        g_ResourceManager->SetItemObject(owner, 0);
+        g_ResourceManager->SetItemObject(owner, NULL);
     ((ModelObject*)modelNode)->itemCount = loaded->itemCount;
     ((ModelObject*)modelNode)->items =
         (SceneItem**)DebugMalloc(((ModelObject*)modelNode)->itemCount << 2, __FILE__, 235);
@@ -269,7 +269,7 @@ void D3DIMSoultreeCharacter::CaptureRestPose()
     NodeNameEntry*& names = nodeNames;
     int count = nodeCount;
     poseList.count = count - 1;
-    if (poseList.poses == 0)
+    if (poseList.poses == NULL)
         poseList.poses = (CharacterPose*)DebugMalloc(count * 0x2c - 1, __FILE__, 301);
     for (int i = 0; i < nodeCount - 1; i++) {
         poseList.poses[i].nodeIndex = i + 1;
@@ -294,7 +294,7 @@ void D3DIMSoultreeCharacter::CaptureRestPose()
 void D3DIMSoultreeCharacter::CaptureFramePoses(MotionPoseList* list)
 {
     for (int i = list->count - 1; i >= 0; i--)
-        ApplyPose(&list->poses[i], 0);
+        ApplyPose(&list->poses[i], NULL);
     for (int j = 0; j < list->count; j++) {
         SoultreeObject* node = nodeNames[list->poses[j].nodeIndex].node;
         Vec3 position;
@@ -396,8 +396,8 @@ void D3DIMSoultreeCharacter::DumpNodeTransforms()
         Vec3 look;
         Vec3 up;
         nodeNames[i].node->UpdateWorldMatrix();
-        nodeNames[i].node->GetPositionIn(0, &position);
-        nodeNames[i].node->GetAxesIn(0, &look, &up);
+        nodeNames[i].node->GetPositionIn(NULL, &position);
+        nodeNames[i].node->GetAxesIn(NULL, &look, &up);
         sprintf(text, "Position/Orientation Data %s XPos:%f YPos:%f ZPos:%f UpX:%f UpY:%f UpZ:%f LookX:%f LookY:%f LookZ:%f\n",
                 nodeNames[i].node->name, position.x, position.y, position.z, up.x, up.y, up.z,
                 look.x, look.y, look.z);

@@ -58,7 +58,7 @@ void KeyboardDevice::RepeatKeys(int list, int value)
         ControlBinding* binding = axisBindings[list].Get(i);
         binding->secondKeyTimer += g_TrackGame->frameTime;
         binding->firstKeyTimer += g_TrackGame->frameTime;
-        if (IsButtonDown(binding->firstKey, kModifierAny, 0)) {
+        if (IsButtonDown(binding->firstKey, kModifierAny, NULL)) {
             if (binding->firstKeyTimer - g_TrackGame->frameTime > binding->repeatInterval) {
                 binding->Recenter();
                 binding->firstKeyTimer = 0;
@@ -68,7 +68,7 @@ void KeyboardDevice::RepeatKeys(int list, int value)
                 binding->firstKeyTimer -= binding->repeatInterval;
             }
         }
-        if (IsButtonDown(binding->secondKey, kModifierAny, 0)) {
+        if (IsButtonDown(binding->secondKey, kModifierAny, NULL)) {
             if (binding->secondKeyTimer - g_TrackGame->frameTime > binding->repeatInterval) {
                 binding->Recenter();
                 binding->secondKeyTimer = 0;
@@ -78,8 +78,8 @@ void KeyboardDevice::RepeatKeys(int list, int value)
                 binding->secondKeyTimer -= binding->repeatInterval;
             }
         }
-        if (!IsButtonDown(binding->firstKey, kModifierAny, 0) &&
-            !IsButtonDown(binding->secondKey, kModifierAny, 0))
+        if (!IsButtonDown(binding->firstKey, kModifierAny, NULL) &&
+            !IsButtonDown(binding->secondKey, kModifierAny, NULL))
             binding->Recenter();
     }
 }

@@ -32,22 +32,22 @@ D3DIMSoultreeObject::D3DIMSoultreeObject(int flags)
     showVertexCrosses = 0;
     texturePerspective = 1;
     gouraudShading = 1;
-    textureManager = 0;
+    textureManager = NULL;
     textureFormat = 555;
-    materialTable = 0;
+    materialTable = NULL;
     materialCount = 0;
     modelName[0] = 0;
     lodCount = 0;
     currentLod = 0;
     lowestLod = 0;
-    lodTable = 0;
-    autoLodDistances = 0;
+    lodTable = NULL;
+    autoLodDistances = NULL;
     inverseLodThreshold = 1.0f;
     useAutoLod = 0;
-    lightManager = 0;
-    modifierList = 0;
+    lightManager = NULL;
+    modifierList = NULL;
     modifierCount = 0;
-    secondModifierList = 0;
+    secondModifierList = NULL;
     secondModifierCount = 0;
     screenRect.left = 0;
     screenRect.top = 0;
@@ -91,7 +91,7 @@ D3DIMSoultreeObject::~D3DIMSoultreeObject()
     RemoveAllSecondModifiers();
     void* item = g_ResourceManager->FindItemByObject(this);
     if (item)
-        g_ResourceManager->SetItemObject(item, 0);
+        g_ResourceManager->SetItemObject(item, NULL);
 }
 
 GameObject* D3DIMSoultreeObject::LoadModel(void* owner, const char* path, const LightManager* lights, const TextureContext* textures,
@@ -197,7 +197,7 @@ void D3DIMSoultreeObject::LoadHierarchy(FileStream* stream)
             materialTable[i]->ReadSaved(stream);
         }
     } else {
-        materialTable = 0;
+        materialTable = NULL;
     }
     stream->Read(&lodCount, 4, 1);
     stream->Read(&useAutoLod, 4, 1);
@@ -248,7 +248,7 @@ void D3DIMSoultreeObject::LoadHierarchy(FileStream* stream)
             }
         }
     } else {
-        lodTable = 0;
+        lodTable = NULL;
     }
     DebugFree(nodes, __FILE__, 423);
     ComputeAllBounds();
@@ -354,7 +354,7 @@ int D3DIMSoultreeObject::ReadLods()
                 float red;
                 float green;
                 float blue;
-                parameterBlock->ReadRow(0);
+                parameterBlock->ReadRow(NULL);
                 parameterBlock->GetRowFloat(0, &surface->localVertices[v].position.x);
                 parameterBlock->GetRowFloat(1, &surface->localVertices[v].position.y);
                 parameterBlock->GetRowFloat(2, &surface->localVertices[v].position.z);
@@ -381,7 +381,7 @@ int D3DIMSoultreeObject::ReadLods()
                 int corner0;
                 int corner1;
                 int corner2;
-                parameterBlock->ReadRow(0);
+                parameterBlock->ReadRow(NULL);
                 parameterBlock->GetRowInt(0, &corner0);
                 parameterBlock->GetRowInt(1, &corner1);
                 parameterBlock->GetRowInt(2, &corner2);
@@ -395,7 +395,7 @@ int D3DIMSoultreeObject::ReadLods()
             for (i = 0; i < count; i++) {
                 int first;
                 int vertices;
-                parameterBlock->ReadRow(0);
+                parameterBlock->ReadRow(NULL);
                 parameterBlock->GetRowInt(0, &first);
                 parameterBlock->GetRowInt(1, &vertices);
                 groups[i].vertexCount = vertices;
@@ -556,7 +556,7 @@ void D3DIMSoultreeObject::TransformVertexGroups(int lod)
                                                    group->normals, worldVertices, 0xc, localVertices);
                     else
                         lightManager->LightVertices(&group->node->worldMatrix, count,
-                                                   group->normals, worldVertices, 0xc, 0);
+                                                   group->normals, worldVertices, 0xc, NULL);
                 }
                 TransformPoints(worldVertices, localVertices, &group->node->worldMatrix, count, 0x20, 0x20);
             }
@@ -683,7 +683,7 @@ static inline float RemapDown(float value, float scale, float offset)
 // of type 1 or 2.
 static inline LightEmitter* FindLight(LightManager* lights)
 {
-    LightEmitter* light = 0;
+    LightEmitter* light = NULL;
     for (int i = 0; i < lights->lightCount; i++) {
         if (lights->lights[i]->lightType == 1 || lights->lights[i]->lightType == 2)
             light = lights->lights[i];
@@ -771,7 +771,7 @@ void D3DIMSoultreeObject::DrawCurrentLod()
                     SoultreeVertexGroup* group = &groups[j];
                     int vertices = group->vertexCount;
                     Vector3 position;
-                    group->node->GetPositionIn(0, reinterpret_cast<Vec3*>(&position));
+                    group->node->GetPositionIn(NULL, reinterpret_cast<Vec3*>(&position));
                     Vector3 direction = NormalizedByCall(position - lightPosition);
                     reinterpret_cast<Vec3&>(direction) =
                         group->node->WorldToLocalDirection(reinterpret_cast<const Vec3&>(direction));
@@ -793,7 +793,7 @@ void D3DIMSoultreeObject::DrawCurrentLod()
                     SoultreeVertexGroup* group = &surface->groups[j];
                     int vertices = group->vertexCount;
                     Vector3 position;
-                    group->node->GetPositionIn(0, reinterpret_cast<Vec3*>(&position));
+                    group->node->GetPositionIn(NULL, reinterpret_cast<Vec3*>(&position));
                     Vector3 direction = NormalizedByCall(position - eye);
                     reinterpret_cast<Vec3&>(direction) =
                         group->node->WorldToLocalDirection(reinterpret_cast<const Vec3&>(direction));
@@ -899,7 +899,7 @@ void D3DIMSoultreeObject::DrawCurrentLod()
             }
             case 5: {
                 Vector3 center(0.0f, 15.8278f, 0.0f);
-                GetPositionIn(0, reinterpret_cast<Vec3*>(&center));
+                GetPositionIn(NULL, reinterpret_cast<Vec3*>(&center));
                 center.y = 15.8278f;
                 Vector3 circle[16];
                 int i;
@@ -1343,7 +1343,7 @@ void D3DIMSoultreeObject::DrawScreenRect(SoultreeScreenRect* rect)
     DDSurfaceDesc2 desc;
     memset(&desc, 0, sizeof(desc));
     desc.size = sizeof(desc);
-    ((PCRenderTarget*)renderContext)->renderSurface->Lock(0, &desc, DDLOCK_WAIT, 0);
+    ((PCRenderTarget*)renderContext)->renderSurface->Lock(NULL, &desc, DDLOCK_WAIT, NULL);
     Camera* camera = ((RenderTarget*)renderContext)->currentCamera;
     char* bits = (char*)desc.surface + camera->viewport[1] * desc.pitch + camera->viewport[0];
     int i;
@@ -1355,7 +1355,7 @@ void D3DIMSoultreeObject::DrawScreenRect(SoultreeScreenRect* rect)
         bits[i * desc.pitch + rect->right * 2] = 0;
         bits[i * desc.pitch + rect->left * 2] = 0;
     }
-    ((PCRenderTarget*)renderContext)->renderSurface->Unlock(0);
+    ((PCRenderTarget*)renderContext)->renderSurface->Unlock(NULL);
 }
 
 // Marks the model visible when its subtree bounds pass the visibility
@@ -1369,7 +1369,7 @@ int D3DIMSoultreeObject::PrepareGeometry()
         if (subtreeDirty)
             UpdateSubtreeBounds();
         Matrix4 world;
-        GetMatrixIn(0, &world);
+        GetMatrixIn(NULL, &world);
         Vector3 center;
         Vector3 extents;
         GetSubtreeBounds(reinterpret_cast<Vec3*>(&center), reinterpret_cast<Vec3*>(&extents));
@@ -1392,7 +1392,7 @@ int D3DIMSoultreeObject::PrepareGeometry()
         view._43 = world.m[3][0] * projection.m[0][2] + world.m[3][1] * projection.m[1][2] + world.m[3][2] * projection.m[2][2] + world.m[3][3] * projection.m[3][2];
         view._44 = world.m[3][0] * projection.m[0][3] + world.m[3][1] * projection.m[1][3] + world.m[3][2] * projection.m[2][3] + world.m[3][3] * projection.m[3][3];
         if (g_visibilityClipper->TestBox(((RenderTarget*)renderContext)->currentCamera,
-                                         view.m[0], &center.x, &extents.x, (int*)&screenRect, 0,
+                                         view.m[0], &center.x, &extents.x, (int*)&screenRect, NULL,
                                          &field_0x260)) {
             visible = 1;
             SelectLod(&center, &extents);
@@ -1649,7 +1649,7 @@ void D3DIMSoultreeObject::CloneFrom(SoultreeObject* sourceNode)
                     (SoultreeVertexGroup*)DebugMalloc(toSurface->groupCount * 0x14, __FILE__, 2251);
                 int first = 0;
                 for (int j = 0; j < toSurface->groupCount; j++) {
-                    toSurface->groups[j].node = 0;
+                    toSurface->groups[j].node = NULL;
                     for (index = 0; !toSurface->groups[j].node; index++) {
                         if (sourceNodes[index] == fromSurface->groups[j].node)
                             toSurface->groups[j].node = nodes[index];
@@ -1665,7 +1665,7 @@ void D3DIMSoultreeObject::CloneFrom(SoultreeObject* sourceNode)
         DebugFree(nodes, __FILE__, 2273);
         DebugFree(sourceNodes, __FILE__, 2274);
     } else {
-        lodTable = 0;
+        lodTable = NULL;
     }
     ComputeAllBounds();
 }

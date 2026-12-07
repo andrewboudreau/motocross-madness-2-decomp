@@ -91,7 +91,7 @@ inline CollisionPoint::CollisionPoint(float force, int owner)
     normalForce = force;
     surfaceOwner = owner;
     localPosition = kVec3Zero;
-    ownerNode = 0;
+    ownerNode = NULL;
     worldPosition = kVec3Zero;
     surfacePosition = kVec3Zero;
     surfaceNormal = kVec3YAxis;
@@ -130,7 +130,7 @@ Tire::Tire(void* name, int root, float rollFriction_, float sideFriction_, int f
     wheelRadius = halfExtent.y;
     invWheelRadius = 1.0f / halfExtent.y;
     rollAngle = 0.0f;
-    MovingPart::node->GetPositionIn(0, (Vec3*)&wheelCenter);
+    MovingPart::node->GetPositionIn(NULL, (Vec3*)&wheelCenter);
     slipVector = kVec3Zero;
     inContact = 0;
     bodyPosition = kVec3Zero;
@@ -151,9 +151,9 @@ Tire::Tire(void* name, int root, float rollFriction_, float sideFriction_, int f
     driveStrength = driveStrength_;
     driveTorqueScale = driveTorqueScale_;
     tangentSin = 1.0f;
-    engine = 0;
-    rotatingShock = 0;
-    inlineShock = 0;
+    engine = NULL;
+    rotatingShock = NULL;
+    inlineShock = NULL;
     driveShare = 1.0f;
     driveShareComplement = 0;
     reportContactOutputs = 0;
@@ -463,7 +463,7 @@ GameObject* Tire::SetRenderContext(void* context)
     }
     SetMeshShape(8, pts);
     CollisionObject::onHitCallback = TireCollisionCallback;
-    CollisionObject::onHitByCallback = 0;
+    CollisionObject::onHitByCallback = NULL;
     ownerObject = this;
     return this;
 }
@@ -842,7 +842,7 @@ void Tire::UpdateSuspensionProbe(Terrain* terrain, const CollisionVec3* position
 {
     CollisionVec3& origin = wheelCenter;                 // wheel centre in world space
 
-    MovingPart::node->GetPositionIn(0, (Vec3*)&origin);
+    MovingPart::node->GetPositionIn(NULL, (Vec3*)&origin);
     this->CollisionPoint::surfacePosition = origin;
     terrain->QueryGround(reinterpret_cast<Vec3*>(&this->CollisionPoint::surfacePosition),
                          reinterpret_cast<Vec3*>(&this->CollisionPoint::surfaceNormal), 0,
@@ -858,7 +858,7 @@ void Tire::UpdateSuspensionProbe(Terrain* terrain, const CollisionVec3* position
     } else {
         CollisionVec3& side = sideAxis;
         wheelForwardAxis = *forward;
-        if (up == 0) {
+        if (up == NULL) {
             CollisionVec3 scratch;
             CollisionVec3 nodeY = *node->LocalToWorldDirection(&scratch, &kVec3YAxis);
             side = TireCross(*forward, nodeY);

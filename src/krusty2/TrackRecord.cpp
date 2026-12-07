@@ -56,7 +56,7 @@ TrackRecord::~TrackRecord()
 {
     if (directoryList) {
         delete directoryList;
-        directoryList = 0;
+        directoryList = NULL;
     }
 }
 
@@ -209,7 +209,7 @@ void TrackRecordDlg::HandleEvent(DialogEvent* event)
     UIMultiState* control;
     switch (event->kind) {
     case 5:
-        rows = 0;
+        rows = NULL;
         rowCount = 0;
         control = static_cast<UIMultiState*>(FindControl("TxtTitle", kControlAny));
         control->SetTextAlign(kTextAlignCenter | kTextAlignTop);
@@ -276,7 +276,7 @@ void TrackRecordDlg::HandleEvent(DialogEvent* event)
             g_TrackGame->highScores->extensionIndex = 2;
             FillLists(event, selectedSeries);
         } else if (!_stricmp("Help", event->controlName)) {
-            g_TrackGame->mode.OpenHelp("MCM2HELP", 0);
+            g_TrackGame->mode.OpenHelp("MCM2HELP", NULL);
         }
         break;
     case 2:
@@ -380,7 +380,7 @@ void TrackRecordDlg::FreeRows()
         }
         DebugFree(rows, __FILE__, 470);
     }
-    rows = 0;
+    rows = NULL;
     rowCount = 0;
 }
 
@@ -433,7 +433,7 @@ void TrackRecordDlg::ListHighScoreTracks(UIControl* list, DirectoryList* directo
         g_TrackGame->mode.FindFileDirectory((int)g_TrackGame->mode.seriesDirectories[directoryIndex],
                                             track, "env", pattern);
         g_TrackGame->sceneObject->SetSceneDirectory(pattern);
-        g_TrackGame->sceneObject->ReadSceneName(display, track, digit, "scn", 0, 0);
+        g_TrackGame->sceneObject->ReadSceneName(display, track, digit, "scn", NULL, NULL);
         static_cast<UIListBox*>(list)->AddRow(display, rowCount, 0);
         count++;
         rows = (TrackRecordRow**)DebugRealloc(rows, (rowCount + 1) * 4, __FILE__, 534);
@@ -483,7 +483,7 @@ void TrackRecordDlg::FillLists(DialogEvent* event, int series)
     control = static_cast<UIListBox*>(FindControl("LstTrack", kControlListBox));
     control->RemoveAllRows();
     ListHighScoreTracks(control, g_TrackGame->mode.highScoreDirectoryList, series);
-    control->ReportClick(0);
+    control->ReportClick(NULL);
 }
 
 void TrackRecordDlg::AddStatsRow(DialogEvent* event, const char* name, float value,

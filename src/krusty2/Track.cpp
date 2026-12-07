@@ -49,20 +49,20 @@ Tokenizer::Tokenizer(char* text)
     if (strlen(text) != 0)
         rest = text;
     else
-        rest = 0;
+        rest = NULL;
 }
 
 // Returns the next token and skips the delimiters after it.
 char* Tokenizer::NextToken(const char* delimiters)
 {
     if (!rest)
-        return 0;
+        return NULL;
     token = rest;
     rest = strpbrk(rest, delimiters);
     if (rest) {
         *rest++ = 0;
         if (*rest == 0)
-            rest = 0;
+            rest = NULL;
         else
             while (strchr(delimiters, *rest))
                 rest++;
@@ -302,12 +302,12 @@ int Track::LoadTrack(FileStream* stream, RaceGate* start, RaceGate* finish, int*
     if (*hasStart) {
         RaceGate* probe = start;
         probe->height = 150.0f;
-        ClosestPointOnTrack(probe->center, &probe->trackPos, 0);
+        ClosestPointOnTrack(probe->center, &probe->trackPos, NULL);
     }
     if (*hasFinish) {
         RaceGate* probe = finish;
         probe->height = 150.0f;
-        ClosestPointOnTrack(probe->center, &probe->trackPos, 0);
+        ClosestPointOnTrack(probe->center, &probe->trackPos, NULL);
     }
     {
         TrackPos from;
@@ -318,7 +318,7 @@ int Track::LoadTrack(FileStream* stream, RaceGate* start, RaceGate* finish, int*
         to.node = startNode;
         to.segment = startNode->firstSegment;
         to.t = 0.0f;
-        ShortestPath(from, to, 0, &lapLength);
+        ShortestPath(from, to, NULL, &lapLength);
     }
     return 1;
 }
@@ -343,7 +343,7 @@ int Track::FreeNode(TrackNode* node)
 // its first visit and freed when its list entry comes back to the top.
 int Track::FreeReachableNodes(TrackNode** start)
 {
-    TrackListItem* list = 0;
+    TrackListItem* list = NULL;
     if (!start || !*start)
         return 0;
     TrackListItem* item = (TrackListItem*)DebugCalloc(1, sizeof(TrackListItem), __FILE__, 383);
@@ -598,9 +598,9 @@ int Track::PlaceNear(Vector3 p, TrackPos from, float distance, float range, int 
 {
     float best;
     float t;
-    TrackListItem* list = 0;
+    TrackListItem* list = NULL;
     int found = 0;
-    TrackCandidate* candidates = 0;
+    TrackCandidate* candidates = NULL;
     TrackListItem* item = (TrackListItem*)DebugCalloc(1, sizeof(TrackListItem), __FILE__, 843);
     if (!item)
         return 0;
@@ -620,7 +620,7 @@ int Track::PlaceNear(Vector3 p, TrackPos from, float distance, float range, int 
         } else {
             node->flags |= 4;
             TrackSegment* next;
-            for (TrackSegment* segment = list->node->firstSegment; segment && (next = segment->next) != 0;
+            for (TrackSegment* segment = list->node->firstSegment; segment && (next = segment->next) != NULL;
                  segment = segment->next) {
                 if (IsInsideStrip(*(Vec3*)&p, segment, next)) {
                     float ex = next->point.x - segment->point.x;
@@ -727,7 +727,7 @@ int Track::FreeWorkList(TrackListItem** list, int all)
     if (!list)
         return 0;
     TrackListItem* item;
-    while ((item = *list) != 0) {
+    while ((item = *list) != NULL) {
         if (item->node && (!(item->node->flags & 1) || all))
             FreeNode(item->node);
         *list = (*list)->next;
@@ -759,7 +759,7 @@ int Track::IsAtOrAfter(TrackPos a, TrackPos b)
 //! codegen: `length` initialised at the top, a value never read -> TRACK.md#shortestpath
 int Track::ShortestPath(TrackPos a, TrackPos b, TrackListItem** path, float* distance)
 {
-    TrackListItem* list = 0;
+    TrackListItem* list = NULL;
     float length = 0.0f;
     if (!distance)
         return 0;
@@ -871,15 +871,15 @@ float Track::DistanceAlong(TrackPos a, TrackPos b)
                     break;
                 distance += s->horizontalLength;
             }
-            if (s == 0)
+            if (s == NULL)
                 goto search;
             return b.t * b.segment->horizontalLength - a.t * a.segment->horizontalLength + distance;
         }
     search:
-        ShortestPath(a, b, 0, &distance);
+        ShortestPath(a, b, NULL, &distance);
         return distance;
     }
-    ShortestPath(a, b, 0, &distance);
+    ShortestPath(a, b, NULL, &distance);
     return distance;
 }
 
@@ -889,7 +889,7 @@ float Track::DistanceAlong(TrackPos a, TrackPos b)
 int Track::MoveAlongPath(TrackPos pos, TrackPos* out, TrackListItem** path, float distance, unsigned char flags)
 {
     TrackListItem* item;
-    if (!path || (item = *path) == 0 || pos.node != item->node)
+    if (!path || (item = *path) == NULL || pos.node != item->node)
         return 0;
     TrackPos cur = pos;
     float travelled = 0.0f;

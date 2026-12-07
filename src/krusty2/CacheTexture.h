@@ -16,12 +16,12 @@ struct CacheTextureRegion {
     void Init(CacheTextureRegion* parent, int level)
     {
         parentRegion = parent;
-        occupant = 0;
+        occupant = NULL;
         sizeLevel = level;
         left = top = right = bottom = 0;
         reserved = 0;
         for (int i = 0; i < 4; i++)
-            quarters[i] = 0;
+            quarters[i] = NULL;
     }
 
     CacheTextureRegion* quarters[4];          // quarters, all 0 for a leaf

@@ -106,15 +106,15 @@ TrackGameMode::TrackGameMode()
     strcpy(installDirectory, "");
     strcpy(cdDataDirectory, "");
     strcpy(cdDriveRoot, "");
-    driveList = 0;
+    driveList = NULL;
     driveList = new(__FILE__, 71) DriveList;
     if (!driveList->Rescan()) {
         delete driveList;
-        driveList = 0;
+        driveList = NULL;
     }
-    highScoreDirectoryList = 0;
-    trackDirectoryList = 0;
-    field_0x25e8 = 0;
+    highScoreDirectoryList = NULL;
+    trackDirectoryList = NULL;
+    field_0x25e8 = NULL;
     showNewbieDialog = 1;
     ghostFile[0] = 0;
     saveGhost = 0;
@@ -149,7 +149,7 @@ void TrackGameMode::ResetDefaults()
     ResetInterfaceOptions((TrackGameInterfaceOptions*)&instrumentOverlayOn);
     ResetSoundOptions((TrackGameSoundOptions*)&cdAudioOn);
     ResetGraphicsOptions((TrackGameGraphicsOptions*)&displayModeIndex);
-    g_TrackGame->mode.ChooseDisplayMode(0, &displayModeIndex);
+    g_TrackGame->mode.ChooseDisplayMode(NULL, &displayModeIndex);
     ResetControlOptions((TrackGameControlOptions*)responseSliders);
     ReloadResourceStrings(resourceStrings);
     ResetGarageOptions((TrackGameGarageOptions*)garageOptions);
@@ -375,7 +375,7 @@ void TrackGameMode::ResetSettingsEntries()
 int TrackGameMode::CreateDirectoryLists()
 {
 
-    ChooseDisplayMode(0, &displayModeIndex);
+    ChooseDisplayMode(NULL, &displayModeIndex);
     highScoreDirectoryList = new(__FILE__, 383) DirectoryList;
     trackDirectoryList = new(__FILE__, 384) CombinedDirectoryList;
     field_0x25e8 = new(__FILE__, 385) CombinedDirectoryList;
@@ -719,7 +719,7 @@ int TrackGameMode::OpenHelp(const char* topic, const char* parameters)
             sprintf(name, "%s\\%s.hlp", UNKNOWN_HELP_DIRECTORY, topic);
         if (FindDataFile(name, path)) {
             SendMessageA(g_TrackGame->windowHandle, WM_SYSCOMMAND, SC_MINIMIZE, 0);
-            ShellExecuteA(g_TrackGame->windowHandle, 0, path, parameters, directory, SW_SHOWNORMAL);
+            ShellExecuteA(g_TrackGame->windowHandle, NULL, path, parameters, directory, SW_SHOWNORMAL);
             return 1;
         }
     }

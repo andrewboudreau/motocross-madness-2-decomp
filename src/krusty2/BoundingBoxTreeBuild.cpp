@@ -164,7 +164,7 @@ float TriangleBoundsVolume(const TreeBuildTriangle* tris, const TreeVec3* verts,
     TreeVec3 halfExtents;
     float volume;
 
-    ComputeTriangleBounds(tris, count, verts, &center, &halfExtents, &volume, 0);
+    ComputeTriangleBounds(tris, count, verts, &center, &halfExtents, &volume, NULL);
     return volume;
 }
 
@@ -175,7 +175,7 @@ float PointBoundsVolume(const TreeVec3* points, int count)
     TreeVec3 halfExtents;
     float volume;
 
-    ComputePointBounds(points, count, &center, &halfExtents, &volume, 0);
+    ComputePointBounds(points, count, &center, &halfExtents, &volume, NULL);
     return volume;
 }
 
@@ -426,7 +426,7 @@ void BuildTriangleNode(BoxTreeNode* node, TreeBuildTriangle* tris, int count,
         return;
     }
 
-    ComputeTriangleBounds(tris, count, verts, &node->center, &node->halfExtents, &node->volume, 0);
+    ComputeTriangleBounds(tris, count, verts, &node->center, &node->halfExtents, &node->volume, NULL);
     ChooseTriangleSplit(tris, count, verts, &split, &axis);
     leftCount = 0;
     rightCount = 0;
@@ -500,11 +500,11 @@ void GatherModelTriangles(TreeModelSource* model, SoultreeObject* frame, int* tr
     int k;
     int t;
 
-    remap = 0;
+    remap = NULL;
     numTris = 0;
-    model->GetMatrixIn(0, reinterpret_cast<Matrix4*>(&saved));
-    model->SetAxesIn(0, reinterpret_cast<const Vec3*>(&kVec3ZAxis), reinterpret_cast<const Vec3*>(&kVec3YAxis), 0, 1);
-    model->SetPositionInFrame(0, reinterpret_cast<const Vec3*>(&kVec3Zero));
+    model->GetMatrixIn(NULL, reinterpret_cast<Matrix4*>(&saved));
+    model->SetAxesIn(NULL, reinterpret_cast<const Vec3*>(&kVec3ZAxis), reinterpret_cast<const Vec3*>(&kVec3YAxis), 0, 1);
+    model->SetPositionInFrame(NULL, reinterpret_cast<const Vec3*>(&kVec3Zero));
     savedField = model->useLighting;
     model->useLighting = 0;
     model->MarkSubtreeDirty();
@@ -512,7 +512,7 @@ void GatherModelTriangles(TreeModelSource* model, SoultreeObject* frame, int* tr
     model->useLighting = savedField;
     model->MarkSubtreeDirty();
 
-    if (frame == 0) {
+    if (frame == NULL) {
         for (i = 0; i < model->lods[model->currentLod].meshCount; i++)
             numTris += model->lods[model->currentLod].meshes[i].triangleCount;
     } else {
@@ -551,13 +551,13 @@ void GatherModelTriangles(TreeModelSource* model, SoultreeObject* frame, int* tr
     numTaken = 0;
     for (i = 0; i < model->lods[model->currentLod].meshCount; i++) {
         mesh = &model->lods[model->currentLod].meshes[i];
-        if (frame == 0)
+        if (frame == NULL)
             source = mesh->vertices;
         else
             source = mesh->localVertices;
         first = 0;
         end = 0;
-        if (frame != 0) {
+        if (frame != NULL) {
             for (k = 0; k < mesh->partCount; k++) {
                 if (mesh->parts[k].frame == frame) {
                     first = ((char*)mesh->parts[k].firstVertex - (char*)mesh->vertices) /
@@ -569,7 +569,7 @@ void GatherModelTriangles(TreeModelSource* model, SoultreeObject* frame, int* tr
         for (t = 0; t < model->lods[model->currentLod].meshes[i].triangleCount; t++) {
             tri = model->lods[model->currentLod].meshes[i].triangles[t];
             inside = 1;
-            if (frame != 0) {
+            if (frame != NULL) {
                 if (mesh->triangles[t].vertex[0] < first || mesh->triangles[t].vertex[0] >= end)
                     inside = 0;
                 if (mesh->triangles[t].vertex[1] < first || mesh->triangles[t].vertex[1] >= end)
@@ -643,7 +643,7 @@ void GatherModelTriangles(TreeModelSource* model, SoultreeObject* frame, int* tr
     *indices = corners;
     *vertCount = numUnique;
     *triCount = numTris;
-    model->SetMatrixIn(0, reinterpret_cast<Matrix4*>(&saved));
+    model->SetMatrixIn(NULL, reinterpret_cast<Matrix4*>(&saved));
 }
 
 // BuildTriangleMeshTree for a render model: GatherModelTriangles supplies the
@@ -748,7 +748,7 @@ void BuildPointNode(BoxTreeNode* node, TreeVec3* points, int count)
         return;
     }
 
-    ComputePointBounds(points, count, &node->center, &node->halfExtents, &node->volume, 0);
+    ComputePointBounds(points, count, &node->center, &node->halfExtents, &node->volume, NULL);
     ChoosePointSplit(points, count, &split, &axis);
     leftCount = 0;
     rightCount = 0;
@@ -825,8 +825,8 @@ void BuildModelPointTree(BoxTreeNode* root, TreeMatrix4* m, TreeModelSource* mod
         total += model->lods[model->currentLod].meshes[i].vertexCount;
     points = (TreeVec3*)DebugMalloc(total * sizeof(TreeVec3), __FILE__, 1103);
     count = 0;
-    if (frame == 0) {
-        reinterpret_cast<SoultreeObject*>(model)->GetMatrixIn(0, reinterpret_cast<Matrix4*>(&frameInverse));
+    if (frame == NULL) {
+        reinterpret_cast<SoultreeObject*>(model)->GetMatrixIn(NULL, reinterpret_cast<Matrix4*>(&frameInverse));
         InvertRigid(&frameInverse);
         for (i = 0; i < model->lods[model->currentLod].meshCount; i++) {
             mesh = &model->lods[model->currentLod].meshes[i];
@@ -840,7 +840,7 @@ void BuildModelPointTree(BoxTreeNode* root, TreeMatrix4* m, TreeModelSource* mod
             }
         }
     } else {
-        frame->GetMatrixIn(0, reinterpret_cast<Matrix4*>(&frameInverse));
+        frame->GetMatrixIn(NULL, reinterpret_cast<Matrix4*>(&frameInverse));
         InvertRigid(&frameInverse);
         for (i = 0; i < model->lods[model->currentLod].meshCount; i++) {
             mesh = &model->lods[model->currentLod].meshes[i];
@@ -898,7 +898,7 @@ void BuildBoxNode(BoxTreeNode* node, TreeVec3* boxes, TreeVec3* centers, int cou
         return;
     }
 
-    ComputePointBounds(boxes, 2 * count, &node->center, &node->halfExtents, &node->volume, 0);
+    ComputePointBounds(boxes, 2 * count, &node->center, &node->halfExtents, &node->volume, NULL);
     ChooseBoxSplit(boxes, centers, count, &split, &axis);
     leftCount = 0;
     rightCount = 0;

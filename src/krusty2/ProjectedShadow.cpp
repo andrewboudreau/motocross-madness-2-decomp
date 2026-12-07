@@ -30,16 +30,16 @@ static const ShadowConstVec3 kVec3ZAxis = ShadowConstVec3(0.0f, 0.0f, 1.0f);
 ProjectedShadow::ProjectedShadow(int flags)
     : GameObject(flags)
 {
-    casters = 0;
+    casters = NULL;
     casterCount = 0;
     casterCapacity = 0;
-    heightMap = 0;
+    heightMap = NULL;
     lightDir = kVec3Zero;
     lightVec2 = kVec3Zero;
     field_0x50 = 0;
-    texture = 0;
-    camera = 0;
-    renderTarget = 0;
+    texture = NULL;
+    camera = NULL;
+    renderTarget = NULL;
     memset(&clipRect, 0, sizeof(clipRect));
     mode = 1;
     downsampleOnPresent = 1;
@@ -48,11 +48,11 @@ ProjectedShadow::ProjectedShadow(int flags)
     sizeShift = 0;
     shadowPixel = 0;
     vertexCapacity = 0;
-    vertexBuffer = 0;
+    vertexBuffer = NULL;
     shadowColor = 0xff000000;
     frameCounter = 0;
     receiverCount = 0;
-    receivers = 0;
+    receivers = NULL;
     receiverCapacity = 0;
     prevMinX = 0x7fffffff;
     prevMaxX = 0x80000000;
@@ -111,7 +111,7 @@ ProjectedShadow* ProjectedShadow::Init(PCRenderTarget* target, TextureMapManager
             formatB = 2;
         } else {
             Release();
-            return 0;
+            return NULL;
         }
     }
 
@@ -122,13 +122,13 @@ ProjectedShadow* ProjectedShadow::Init(PCRenderTarget* target, TextureMapManager
         downsampleOnPresent = 0;
     } else {
         Release();
-        return 0;
+        return NULL;
     }
 
     texture = new(__FILE__, 170) PCTextureMap(textures, 1);
     if (texture
-        && texture->CreateSurface(0, 0x80, 0x80, 0x80, 0x80, surfaceFormat, surfaceFormat, 0, 8, 0, 0, 0,
-                           formatA, formatB, 0, 0x80, 0xff00ff)) {
+        && texture->CreateSurface(NULL, 0x80, 0x80, 0x80, 0x80, surfaceFormat, surfaceFormat, NULL, 8, NULL, 0, 0,
+                           formatA, formatB, NULL, 0x80, 0xff00ff)) {
         texture->CreateTextureSurface(1, 0, 1);
         textureSurface = texture->textureSurface;
         if (textureSurface) {
@@ -161,7 +161,7 @@ ProjectedShadow* ProjectedShadow::Init(PCRenderTarget* target, TextureMapManager
         }
     }
     Release();
-    return 0;
+    return NULL;
 }
 
 // Appends a caster, growing the array one entry at a time, then resizes the
@@ -291,7 +291,7 @@ int ProjectedShadow::SetLight(const ShadowVec3* pos, const ShadowVec3* dir, int 
     if (newMode == 1) {
         lightDir = ShadowNormalize(*dir);
         lightVec2 = *pos;
-        camera->SetFrame((const Vector3*)pos, 0, 0, 0, 0);
+        camera->SetFrame((const Vector3*)pos, NULL, NULL, NULL, NULL);
     } else if (newMode == 3) {
         lightDir = ShadowNormalize(*dir);
     } else {
@@ -425,7 +425,7 @@ int ProjectedShadow::ComputeBounds()
         projection.m[3][0] = half;
         projection.m[3][1] = half;
         ShadowVec3 eye = ShadowDifference(center, ShadowScale(lightDir, 1000.0f));
-        camera->SetFrame((const Vector3*)&eye, 0, 0, 0, 0);
+        camera->SetFrame((const Vector3*)&eye, NULL, NULL, NULL, NULL);
         camera->LookAt(*(Vector3*)&center);
         camera->UpdateMatrices();
         ShadowMatrixProduct(&lightMatrix, projection, *(ShadowMatrix*)&camera->viewMatrix);
@@ -434,7 +434,7 @@ int ProjectedShadow::ComputeBounds()
         lightDir = ShadowDifference(center, lightVec2);
         float dist = ShadowMagnitude(lightDir);
         float fov = (float)atan2(lensScale, dist) * 114.59156f;
-        camera->SetFrame((const Vector3*)&lightVec2, 0, 0, 0, &fov);
+        camera->SetFrame((const Vector3*)&lightVec2, NULL, NULL, NULL, &fov);
         ShadowVec3& dir = lightDir;
         float y = dir.y, x = dir.x, z = dir.z;
         float sq = z * z + (x * x + y * y);
@@ -509,7 +509,7 @@ static inline void FillShortsUnrolled(short* p, int count, short value, unsigned
 void ProjectedShadow::RenderShadow()
 {
     int vertexBase = 0;
-    heightMap = (short*)texture->LockSurface(0, 0, 0);
+    heightMap = (short*)texture->LockSurface(NULL, NULL, 0);
     if (!heightMap)
         return;
 
@@ -580,7 +580,7 @@ void ProjectedShadow::RenderShadow()
         if (casters[c]->currentLod != -1)
             casters[c]->MarkSubtreeDirty();
     }
-    texture->UnlockSurface(0);
+    texture->UnlockSurface(NULL);
 }
 
 // Halves the shadow texture: box-filters each 2x2 block of the area the
@@ -596,7 +596,7 @@ void ProjectedShadow::Present()
     if (!downsampleOnPresent)
         return;
 
-    heightMap = (short*)texture->LockSurface(0, 0, 0);
+    heightMap = (short*)texture->LockSurface(NULL, NULL, 0);
     int oldBottom = clipRect.bottom;
     int oldLeft = clipRect.left;
     int oldRight = clipRect.right;
@@ -671,7 +671,7 @@ void ProjectedShadow::Present()
         FillShortsUnrolled(clearRow, clearCount, colorKeyLow, colorKeyPair);
         clearRow += texture->textureWidth;
     }
-    texture->UnlockSurface(0);
+    texture->UnlockSurface(NULL);
 }
 
 // Shades the casters themselves: every vertex of a lit caster that lands on a

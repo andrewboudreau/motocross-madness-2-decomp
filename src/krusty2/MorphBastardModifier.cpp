@@ -98,12 +98,12 @@ static inline void MbNormalizeOrZero(Vector3& v)
 MorphBastardModifier::MorphBastardModifier(int flags)
     : D3DIMSoultreeModifier(flags)
 {
-    meshCopy = 0;
+    meshCopy = NULL;
     objectCount = 0;
-    morphObjects = 0;
-    deltaSums = 0;
-    deltaMinimums = 0;
-    deltaMaximums = 0;
+    morphObjects = NULL;
+    deltaSums = NULL;
+    deltaMinimums = NULL;
+    deltaMaximums = NULL;
     onFirstModifierList = 0;
 }
 
@@ -183,11 +183,11 @@ MorphBastardModifier* MorphBastardModifier::LoadParameterFile(void* renderContex
         block->ReadString("ObjectName", objectName, -1);
         MorphBastardNode* node = model->FindByName(objectName);
         morphObjects[i].node = node;
-        node->GetMatrixIn(0, &morphObjects[i].inverseRestMatrix);
+        node->GetMatrixIn(NULL, &morphObjects[i].inverseRestMatrix);
         MorphBastardInvertRigid(morphObjects[i].inverseRestMatrix);
         block->GetInt("NumberOfTargets", 0, &targetCount);
         morphObjects[i].channelCount = 0;
-        morphObjects[i].channels = 0;
+        morphObjects[i].channels = NULL;
 
         for (int j = 0; j < targetCount; j++) {
             sprintf(section, "MorphBastard %i Target %i", i, j);
@@ -231,12 +231,12 @@ MorphBastardModifier* MorphBastardModifier::LoadParameterFile(void* renderContex
                     channel->minimumValue = 0;
                     channel->maximumValue = 0;
                     channel->targetCount = 2;
-                    channel->targets = 0;
+                    channel->targets = NULL;
                     channel->targetNumbers = (int*)DebugMalloc(12, __FILE__, 161);
                     channel->targetNumbers[0] = -1;
                     channel->targetNumbers[1] = j;
                     channel->field_0x5c = -1;
-                    controller->GetMatrixIn(0, &channel->inverseRestMatrix);
+                    controller->GetMatrixIn(NULL, &channel->inverseRestMatrix);
                     MorphBastardInvertRigidInPlace(&channel->inverseRestMatrix);
                     morphObjects[i].channelCount++;
                 }
@@ -249,9 +249,9 @@ MorphBastardModifier* MorphBastardModifier::LoadParameterFile(void* renderContex
                 channel->targetCount * sizeof(MorphBastardTarget), __FILE__, 178);
             channel->targets[0].value = 0;
             channel->targets[0].deltaCount = 0;
-            channel->targets[0].deltas = 0;
-            channel->targets[0].vertexIndices = 0;
-            channel->targets[0].lastWeights = 0;
+            channel->targets[0].deltas = NULL;
+            channel->targets[0].vertexIndices = NULL;
+            channel->targets[0].lastWeights = NULL;
             targetValue = 0;
             for (int t = 1; t < channel->targetCount; t++) {
                 sprintf(section, "MorphBastard %i Target %i", i, channel->targetNumbers[t]);
@@ -274,7 +274,7 @@ MorphBastardModifier* MorphBastardModifier::LoadParameterFile(void* renderContex
                 target->deltas = (Vector3*)DebugMalloc(target->deltaCount * 12, __FILE__, 218);
                 target->lastWeights = (float*)DebugMalloc(target->deltaCount * 4, __FILE__, 219);
                 for (int r = 0; r < target->deltaCount; r++) {
-                    block->ReadRow(0);
+                    block->ReadRow(NULL);
                     block->GetRowInt(1, &target->vertexIndices[r]);
                     block->GetRowFloat(2, &target->deltas[r].x);
                     block->GetRowFloat(3, &target->deltas[r].y);
@@ -332,7 +332,7 @@ void MorphBastardModifier::ControllerAngles(MorphBastardChannel* channel, Matrix
     identity.m[1][1] = 1.0f;
     identity.m[0][0] = 1.0f;
     Matrix4 controller;
-    channel->controller->GetMatrixIn(0, &controller);
+    channel->controller->GetMatrixIn(NULL, &controller);
     MbMultiply(&controller, inverse, controller);
 
     // The x axes.
@@ -422,7 +422,7 @@ void MorphBastardModifier::UpdateChannels(MorphBastardObject* object)
 {
     Matrix4 m;
     object->node->GetLocalMatrix(&m);
-    object->node->GetMatrixIn(0, &m);
+    object->node->GetMatrixIn(NULL, &m);
     MorphBastardTransposeRotation(m);
     for (int i = 0; i < object->channelCount; i++)
         ControllerAngles(&object->channels[i], m);

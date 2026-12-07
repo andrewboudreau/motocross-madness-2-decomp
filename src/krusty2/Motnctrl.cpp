@@ -73,7 +73,7 @@ int AdvanceClamped(Motion* motion, MotionPoseList** cursor, MotionPoseList** fro
 MotionManager::MotionManager()
 {
     count = 0;
-    motions = 0;
+    motions = NULL;
     totalBytes = 0;
     field_0x08 = 0;
     field_0x0c = 0;
@@ -93,7 +93,7 @@ void MotionManager::Release(Motion* motion)
     if (keepLoaded)
         return;
     FreeMotion(motion);
-    motions[index] = 0;
+    motions[index] = NULL;
     for (int j = index; j < count - 1; j++)
         motions[j] = motions[j + 1];
     count--;
@@ -142,7 +142,7 @@ Motion* MotionManager::Load(Character* character, const char* section)
         if (motion->transitionTime > 0.5f)
             motion->transitionTime = 0.5f;
     }
-    motion->frames = 0;
+    motion->frames = NULL;
     _splitpath(path, drive, dir, fname, ext);
     int ok;
     if (_stricmp(ext, ".VUE") == 0)
@@ -161,7 +161,7 @@ Motion* MotionManager::Load(Character* character, const char* section)
         return motions[count - 1];
     }
     delete motion;
-    return 0;
+    return NULL;
 }
 
 // Reads a binary .MOT file: the frame count and the poses per frame, then for
@@ -223,7 +223,7 @@ int MotionManager::LoadVue(Character* character, const char* path, Motion* motio
             frame++;
         } else if (_stricmp(token, "TRANSFORM") == 0) {
             transforms++;
-            if (character->FindNode(strtok(0, " \"")) != 0xff)
+            if (character->FindNode(strtok(NULL, " \"")) != 0xff)
                 poses++;
         }
     }
@@ -244,22 +244,22 @@ int MotionManager::LoadVue(Character* character, const char* path, Motion* motio
         for (int transform = 0; transform < transforms; transform++) {
             file->ReadLine(line, 0xff);
             strtok(line, " ");
-            int node = character->FindNode(strtok(0, " \""));
+            int node = character->FindNode(strtok(NULL, " \""));
             if (node != 0xff) {
                 list->poses[kept].nodeIndex = node;
                 list->poses[kept].hasPose = 0;
-                strtok(0, " ");
-                strtok(0, " ");
-                strtok(0, " ");
-                list->poses[kept].axisZ.x = atof(strtok(0, " "));
-                list->poses[kept].axisZ.z = atof(strtok(0, " "));
-                list->poses[kept].axisZ.y = atof(strtok(0, " "));
-                list->poses[kept].axisY.x = atof(strtok(0, " "));
-                list->poses[kept].axisY.z = atof(strtok(0, " "));
-                list->poses[kept].axisY.y = atof(strtok(0, " "));
-                list->poses[kept].position.x = atof(strtok(0, " "));
-                list->poses[kept].position.z = atof(strtok(0, " "));
-                list->poses[kept].position.y = atof(strtok(0, " "));
+                strtok(NULL, " ");
+                strtok(NULL, " ");
+                strtok(NULL, " ");
+                list->poses[kept].axisZ.x = atof(strtok(NULL, " "));
+                list->poses[kept].axisZ.z = atof(strtok(NULL, " "));
+                list->poses[kept].axisZ.y = atof(strtok(NULL, " "));
+                list->poses[kept].axisY.x = atof(strtok(NULL, " "));
+                list->poses[kept].axisY.z = atof(strtok(NULL, " "));
+                list->poses[kept].axisY.y = atof(strtok(NULL, " "));
+                list->poses[kept].position.x = atof(strtok(NULL, " "));
+                list->poses[kept].position.z = atof(strtok(NULL, " "));
+                list->poses[kept].position.y = atof(strtok(NULL, " "));
                 kept++;
             }
         }
@@ -280,7 +280,7 @@ Motion* MotionManager::Find(const char* name, int unused)
         if (_stricmp(motions[i]->name, name) == 0)
             return motions[i];
     }
-    return 0;
+    return NULL;
 }
 
 // Reads the .VUT node table once. Each line names a node, the name to give it
@@ -303,14 +303,14 @@ void Character::LoadVut()
         _strupr(line);
         int node = FindNode(strtok(line, "=,"));
         if (node != 0xff) {
-            char* name = strtok(0, "=, \n");
+            char* name = strtok(NULL, "=, \n");
             int nameLen = strlen(name);
             int count = nameLen > 0x31 ? 0x31 : nameLen;
             strncpy(nodeNames[node].name, name, count);
             nodeNames[node].name[count] = 0;
             nodeNames[node].applyTranslation = 0;
             nodeNames[node].applyRotation = 1;
-            char* flag = strtok(0, "=, \n");
+            char* flag = strtok(NULL, "=, \n");
             if (flag) {
                 _strupr(flag);
                 if (*flag == 'T')
@@ -340,7 +340,7 @@ void Character::LoadMir()
     while (file->ReadLine(line, 0xff)) {
         _strupr(line);
         int node = FindNode(strtok(line, "=,"));
-        int mirror = FindNode(strtok(0, "=, \n"));
+        int mirror = FindNode(strtok(NULL, "=, \n"));
         mirrorMap[node] = mirror;
         mirrorMap[mirror] = node;
     }
@@ -351,7 +351,7 @@ void Character::LoadMir()
 int Character::LoadMotions()
 {
     char section[0x50];
-    currentMotion = 0;
+    currentMotion = NULL;
     if (motionCount == 0)
         return 0;
     if (keepMotions)
@@ -375,26 +375,26 @@ Character::Character(int flags)
 {
     motionStopped = 1;
     motionCount = 0;
-    currentMotion = 0;
-    currentFrame = 0;
+    currentMotion = NULL;
+    currentFrame = NULL;
     motionTime = 0.0f;
-    blendFromMotion = 0;
+    blendFromMotion = NULL;
     lastFrameTime = 0.0f;
-    lastFrame = 0;
+    lastFrame = NULL;
     blendFromTime = 0.0f;
     blendActive = 0;
     strcpy(sltPath, "");
     strcpy(vutFilename, "");
     strcpy(mirFilename, "");
     strcpy(contentDirectory, "");
-    poseList.poses = 0;
+    poseList.poses = NULL;
     poseList.frameIndex = 0;
-    lastFrame = 0;
+    lastFrame = NULL;
     vutLoaded = 0;
-    motions = 0;
+    motions = NULL;
     blendDuration = 0.0f;
     chr_field_0x38 = 0;
-    mirrorMap = 0;
+    mirrorMap = NULL;
     keepMotions = 1;
 }
 
@@ -422,8 +422,8 @@ void Character::LoadFromSlt()
 // Frees the rest pose and gives the motions back to the manager.
 Character::~Character()
 {
-    currentMotion = 0;
-    currentFrame = 0;
+    currentMotion = NULL;
+    currentFrame = NULL;
     if (poseList.poses)
         DebugFree(poseList.poses, __FILE__, 823);
     if (motions) {
@@ -964,7 +964,7 @@ void Character::ApplyFullPoseList(MotionPoseList* list, const int* rowMask)
 // Applies the rest pose list.
 void Character::ApplyRestPose()
 {
-    ApplyFullPoseList(&poseList, 0);
+    ApplyFullPoseList(&poseList, NULL);
 }
 
 // Switches to the motion called 'name'.
@@ -1014,7 +1014,7 @@ void Character::ApplyMotionAtPhase(int handle, float phase)
     FloatToIntFistp((motion->frameCount - 1) * phase - 0.5f, &frame);
     currentMotion = motion;
     currentFrame = &motion->frames[frame];
-    ApplyPoseList(currentFrame, 0);
+    ApplyPoseList(currentFrame, NULL);
 }
 
 // ApplyMotionBlendAtPhase's interpolation of the first motion, the steps of
@@ -1073,7 +1073,7 @@ void Character::ApplyMotionBlendAtPhase(int firstHandle, int secondHandle, float
         BlendFirst(&firstFrame->poses[i], &firstNext->poses[i], &firstPose, firstWeight);
         InterpolatePose(&secondFrame->poses[i], &secondNext->poses[i], &secondPose, secondWeight);
         InterpolatePose(&firstPose, &secondPose, &result, finalWeight);
-        ApplyPose(&result, 0);
+        ApplyPose(&result, NULL);
     }
 }
 
@@ -1158,7 +1158,7 @@ void Character::ApplyFourMotionBlendAtPhase(int aHandle, int bHandle, int cHandl
         InterpolatePose(&aPose, &bPose, &abPose, pairWeight);
         InterpolatePose(&cPose, &dPose, &cdPose, pairWeight);
         InterpolatePose(&abPose, &cdPose, &result, leanWeight);
-        ApplyPose(&result, 0);
+        ApplyPose(&result, NULL);
     }
 }
 

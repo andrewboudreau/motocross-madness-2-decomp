@@ -26,7 +26,7 @@ void QuadTree::Reset()
     stateFlags &= ~2;
     objectCount = 0;
     field_0x860 = 0;
-    resultArray = 0;
+    resultArray = NULL;
     resultCount = 0;
     field_0x868 = 0;
     resultCapacity = 0;
@@ -62,8 +62,8 @@ void QuadTree::Init(float x0, float z0, float x1, float z1, float minCell)
 
     stateFlags &= ~1;
     queryStamp = 0;
-    queryCursor = 0;
-    queryListHead = 0;
+    queryCursor = NULL;
+    queryListHead = NULL;
     itemSlotIndex = 0;
     sortedCount = 0;
     resultPool = new(__FILE__, 115) BlockAllocator(8, 0x1000);
@@ -215,7 +215,7 @@ void QuadTree::Insert(QuadTreeObject* obj, unsigned int code, float y0, float y1
             continue;
 
         QuadTreeNode* node = rootNode;
-        QuadTreeNode* parent = 0;
+        QuadTreeNode* parent = NULL;
         ExtendRootY(y0, y1);
 
         int cx = x + ((i & 2) ? cell : 0);
@@ -235,7 +235,7 @@ void QuadTree::Insert(QuadTreeObject* obj, unsigned int code, float y0, float y1
                     node = node->Grow();
                 if (parent)
                     parent->children[parentIndex] = node;
-                child = 0;
+                child = NULL;
             }
             if (!child) {
                 QuadTreeNode* fresh = CreateNode();
@@ -317,7 +317,7 @@ void QuadTree::Remove(QuadTreeObject* obj, unsigned int code)
         int index;
         bool found = true;
         int level;
-        for (level = 0, parent = 0; level <= depth; level++, mask >>= 1) {
+        for (level = 0, parent = NULL; level <= depth; level++, mask >>= 1) {
             index = ((cx & mask) ? 1 : 0) * 2 + ((cz & mask) ? 1 : 0);
             parent = node;
             QuadTreeNode** kids = node->children;
@@ -333,15 +333,15 @@ void QuadTree::Remove(QuadTreeObject* obj, unsigned int code)
             if (node)
                 delete node;
             if (parent)
-                parent->children[index] = 0;
+                parent->children[index] = NULL;
         }
     }
 }
 
 QuadTreeNode::QuadTreeNode()
 {
-    itemList = 0;
-    children = 0;
+    itemList = NULL;
+    children = NULL;
     g_pQuadTree->liveNodeCount++;
     yCenter = 0.0f;
     yHalfExtent = -3.402823466e+38f;
@@ -405,7 +405,7 @@ int QuadTreeNode::RemoveObject(QuadTreeObject* obj)
             for (int i = 0; i < 4; i++) {
                 QuadTreeObject* object = link->objects[i];
                 if (object == obj) {
-                    link->objects[i] = 0;
+                    link->objects[i] = NULL;
                     found = 1;
                 } else if (object) {
                     empty = 0;
@@ -457,7 +457,7 @@ int QuadTree::BeginQuery(float x0, float z0, float x1, float z1)
         return 0;
 
     queryStamp++;
-    resultArray = 0;
+    resultArray = NULL;
     stateFlags |= 1;
     g_pQuadTree = this;
 
@@ -465,12 +465,12 @@ int QuadTree::BeginQuery(float x0, float z0, float x1, float z1)
     int iz0 = (int)(z0 * quantScale);
     int ix1 = (int)(x1 * quantScale);
     int iz1 = (int)(z1 * quantScale);
-    queryCursor = 0;
-    itemCursor = 0;
+    queryCursor = NULL;
+    itemCursor = NULL;
     itemSlotIndex = 0;
     sortedCount = 0;
     if (rootNode)
-        queryCursor = rootNode->Gather(0, ix0, iz0, ix1, iz1, 0, 0, 0x4000, leafCellSize);
+        queryCursor = rootNode->Gather(NULL, ix0, iz0, ix1, iz1, 0, 0, 0x4000, leafCellSize);
     queryListHead = queryCursor;
     return 1;
 }
@@ -524,9 +524,9 @@ QuadTreeResultLink* QuadTreeNode::GatherAll(QuadTreeResultLink* tail)
 QuadTreeObject* QuadTree::NextObject()
 {
     if (!(stateFlags & 1))
-        return 0;
-    if (resultArray != 0)
-        return 0;
+        return NULL;
+    if (resultArray != NULL)
+        return NULL;
     g_pQuadTree = this;
     while (queryCursor) {
         if (!itemCursor) {
@@ -551,7 +551,7 @@ QuadTreeObject* QuadTree::NextObject()
         }
         queryCursor = queryCursor->next;
     }
-    return 0;
+    return NULL;
 }
 
 // qsort comparator for NextObjectSorted: orders objects by sortKey.
@@ -569,16 +569,16 @@ static int CompareObjectKey(const void* a, const void* b)
 QuadTreeObject* QuadTree::NextObjectSorted()
 {
     if (!(stateFlags & 1))
-        return 0;
+        return NULL;
     if (sortedCount)
         return sortedStack[--sortedCount];
     g_pQuadTree = this;
     if (sortedCount != 0)
-        return 0;
+        return NULL;
     while (1) {
         QuadTreeResultLink* cell = queryCursor;
         if (!cell)
-            return 0;
+            return NULL;
         if (!itemCursor) {
             itemCursor = cell->item->itemList;
             if (itemCursor) {
@@ -619,7 +619,7 @@ QuadTreeObject* QuadTree::NextObjectSorted()
         if (sortedCount)
             return sortedStack[--sortedCount];
         if (!queryCursor)
-            return 0;
+            return NULL;
     }
 }
 
@@ -635,8 +635,8 @@ void QuadTree::EndQuery()
 {
     if (stateFlags & 1) {
         resultPool->Reset();
-        queryListHead = 0;
-        queryCursor = 0;
+        queryListHead = NULL;
+        queryCursor = NULL;
         itemSlotIndex = 0;
         sortedCount = 0;
         stateFlags &= ~1;
@@ -682,7 +682,7 @@ QuadTreeResultLink* QuadTreeNode::GatherNodesBackToFront(int x0, int z0, QuadTre
         QuadTreeResultLink* cell = (QuadTreeResultLink*)g_pQuadTree->resultPool->Alloc();
         if (tail)
             tail->next = cell;
-        cell->next = 0;
+        cell->next = NULL;
         cell->item = this;
         return cell;
     }
@@ -729,10 +729,10 @@ QuadTreeNode* QuadTreeNode::Grow()
 {
     QuadTreeNode* node = (QuadTreeNode*)DebugRealloc(this, 0x24, __FILE__, 1680);
     node->children = (QuadTreeNode**)(node + 1);
-    node->children[0] = 0;
-    node->children[1] = 0;
-    node->children[2] = 0;
-    node->children[3] = 0;
+    node->children[0] = NULL;
+    node->children[1] = NULL;
+    node->children[2] = NULL;
+    node->children[3] = NULL;
     return node;
 }
 

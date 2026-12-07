@@ -28,10 +28,10 @@ void RestoreImeStatus()
 {
     if (g_showImeUiSaved) {
         MSG msg;
-        while (PeekMessageA(&msg, 0, 0, 0, PM_REMOVE)) {
+        while (PeekMessageA(&msg, NULL, 0, 0, PM_REMOVE)) {
             TranslateMessage(&msg);
             DispatchMessageA(&msg);
         }
-        SystemParametersInfoA(SPI_SETSHOWIMEUI, g_savedShowImeUi, 0, 0);
+        SystemParametersInfoA(SPI_SETSHOWIMEUI, g_savedShowImeUi, NULL, 0);
     }
 }

@@ -102,7 +102,7 @@ int SoultreeQuadTreeRenderer::PrepareGeometry()
             D3DIMSoultreeObject* node = (D3DIMSoultreeObject*)obj;
             if (node->hidden == 0) {
                 node->visible = 1;
-                node->SelectLod(0, 0);
+                node->SelectLod(NULL, NULL);
                 visibleCount++;
             }
         }

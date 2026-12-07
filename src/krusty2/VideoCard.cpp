@@ -16,7 +16,7 @@ void DeleteDisplays()
     for (int i = 0; i < g_DisplayCount; i++) {
         if (g_Displays[i]) {
             delete g_Displays[i];
-            g_Displays[i] = 0;
+            g_Displays[i] = NULL;
         }
     }
     g_DisplayCount = 0;
@@ -51,7 +51,7 @@ VideoCard::VideoCard()
     field_0x88 = 0;
     frameBufferCount = 0;
     displayModeCapacity = 0;
-    displayModes = 0;
+    displayModes = NULL;
     lastPresentTime = 0;
     textureMemory = 0;
     nonLocalTextureMemory = 0;

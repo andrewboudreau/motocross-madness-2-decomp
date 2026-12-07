@@ -55,7 +55,7 @@ SceneArchiveFinder::SceneArchiveFinder()
     waypointFile[0] = 0;
     waypointPath[0] = 0;
     sceneNamed = 0;
-    sceneArchive = 0;
+    sceneArchive = NULL;
     sceneArchiveName[0] = 0;
     waypointRaceCount = 0;
 }
@@ -111,7 +111,7 @@ FileStream* SceneArchiveFinder::OpenSceneArchive(const char* name)
     sceneArchive = g_ResourceManager->AddArchive(path, 1);
     if (!sceneArchive) {
         sceneArchiveName[0] = 0;
-        return 0;
+        return NULL;
     }
     int length = strlen(scene);
     int count = length > 0x3f ? 0x3f : length;
@@ -161,7 +161,7 @@ void SceneArchiveFinder::SelectScene(char* name, const char* kind, int value)
     sprintf(buffer, "%s.%s", name, kind);
     strncpy(sceneFile, buffer, 0x3f);
     SetSceneFileNames(name);
-    OpenSceneArchive(0);
+    OpenSceneArchive(NULL);
     FileStream* stream =
         new(__FILE__, 297) FileStream(g_ResourceManager);
     if (stream->Open(sceneFile, "r", 0)) {
@@ -260,7 +260,7 @@ void SceneArchiveFinder::ReadCurrentSceneName(char* name, char* scene, int value
     if (sceneDirectory[0]) {
         sprintf(path, "%s\\%s", sceneDirectory, scene);
         ParameterBlock block;
-        block.OpenFromArchives(OpenSceneArchive(0), scene, path, 1);
+        block.OpenFromArchives(OpenSceneArchive(NULL), scene, path, 1);
         block.SelectSection("SceneInfo");
         block.GetInt("NumberOfWaypointRaces", 0, &waypointRaceCount);
         if (value) {
@@ -298,21 +298,21 @@ Scene::Scene(int flags) : GameObject(flags)
 {
     defaultStartPosition = Vector3(0.0f, 0.0f, 0.0f);
     lightCount = 0;
-    sceneLights = 0;
-    fog = 0;
-    environment = 0;
-    animationTable = 0;
-    staticModels = 0;
+    sceneLights = NULL;
+    fog = NULL;
+    environment = NULL;
+    animationTable = NULL;
+    staticModels = NULL;
     sceneName[0] = 0;
     scenePath[0] = 0;
     defaultStartDirection = Vector3(0.0f, 0.0f, 0.0f);
     crowdPresent = 0;
     sounds.Init(4, 4);
     auralScape = 0;
-    soundGroup = 0;
+    soundGroup = NULL;
     groundProbeMask = 0;
     stadiumFile[0] = 0;
-    logFile = 0;
+    logFile = NULL;
     visible = 1;
     holdAnimations = 0;
 }
@@ -451,9 +451,9 @@ int Scene::Tick(float frameTime)
                 character->SetMotion((Motion*)animationTable->entries[i].motions[animationTable->entries[i].currentMotion]);
             }
             if (animationTable->entries[i].useBlendedKeys) {
-                animationTable->entries[i].motionFrame = character->AdvanceMotionInterpolated(dt, 0, 0);
+                animationTable->entries[i].motionFrame = character->AdvanceMotionInterpolated(dt, 0, NULL);
             } else {
-                animationTable->entries[i].motionFrame = character->AdvanceMotion(dt, 0, 0);
+                animationTable->entries[i].motionFrame = character->AdvanceMotion(dt, 0, NULL);
             }
         }
 
@@ -489,9 +489,9 @@ int Scene::Tick(float frameTime)
             }
             Character* character = object;
             if (entry->useBlendedKeys) {
-                entry->motionFrame = character->AdvanceMotionInterpolated(dt, 0, 0);
+                entry->motionFrame = character->AdvanceMotionInterpolated(dt, 0, NULL);
             } else {
-                entry->motionFrame = character->AdvanceMotion(dt, 0, 0);
+                entry->motionFrame = character->AdvanceMotion(dt, 0, NULL);
             }
         }
     }
@@ -505,9 +505,9 @@ CollisionCharacter* Scene::FindEntryByFileName(const char* path, int* index)
     if (!animationTable) {
         if (index)
             *index = 0;
-        return 0;
+        return NULL;
     }
-    _splitpath(path, 0, 0, name, 0);
+    _splitpath(path, NULL, NULL, name, NULL);
     for (int i = 0; i < animationTable->entryCount; i++) {
         if (animationTable->entries[i].keyFramed &&
             !_strnicmp(animationTable->entries[i].character->sltFileName, name,
@@ -519,7 +519,7 @@ CollisionCharacter* Scene::FindEntryByFileName(const char* path, int* index)
     }
     if (index)
         *index = 0;
-    return 0;
+    return NULL;
 }
 
 void Scene::EnableAutomaticSequence(int index)
@@ -561,7 +561,7 @@ int Scene::RestartEntry(int index, float time, int force, int motion)
                 object->SetMotion(
                     (Motion*)animationTable->entries[index].motions[animationTable->entries[index].currentMotion]);
                 object->motionTime = 0;
-                animationTable->entries[index].motionFrame = object->AdvanceMotion(time, 0, 0);
+                animationTable->entries[index].motionFrame = object->AdvanceMotion(time, 0, NULL);
                 return 1;
             }
         } else {
@@ -587,23 +587,23 @@ int Scene::ReadVector(Vector3* out, const char* section, const char* key,
         block->GetString(key, def, value, 0x80);
         LogParameter(section, key, value);
         out->x = (float)atof(strtok(value, ","));
-        out->y = (float)atof(strtok(0, ","));
-        out->z = (float)atof(strtok(0, "\n"));
+        out->y = (float)atof(strtok(NULL, ","));
+        out->z = (float)atof(strtok(NULL, "\n"));
         return 1;
     }
     if (block->GetString(key, "", value, 0x80)) {
         LogParameter(section, key, value);
         out->x = (float)atof(strtok(value, ","));
-        out->y = (float)atof(strtok(0, ","));
-        out->z = (float)atof(strtok(0, "\n"));
+        out->y = (float)atof(strtok(NULL, ","));
+        out->z = (float)atof(strtok(NULL, "\n"));
         return 1;
     }
     if (useDefault && *def) {
         strcpy(value, def);
         LogParameter(section, key, value);
         out->x = (float)atof(strtok(value, ","));
-        out->y = (float)atof(strtok(0, ","));
-        out->z = (float)atof(strtok(0, "\n"));
+        out->y = (float)atof(strtok(NULL, ","));
+        out->z = (float)atof(strtok(NULL, "\n"));
     }
     return 0;
 }
@@ -620,16 +620,16 @@ int Scene::ReadColor(unsigned long* out, const char* section, const char* key,
         block->GetString(key, def, value, 0x80);
         LogParameter(section, key, value);
         int r = atoi(strtok(value, ","));
-        int g = atoi(strtok(0, ","));
-        int b = atoi(strtok(0, "\n"));
+        int g = atoi(strtok(NULL, ","));
+        int b = atoi(strtok(NULL, "\n"));
         *out = ((r << 8 | g) << 8) | b;
         return 1;
     }
     if (block->GetString(key, def, value, 0x80)) {
         LogParameter(section, key, value);
         int r = atoi(strtok(value, ","));
-        int g = atoi(strtok(0, ","));
-        int b = atoi(strtok(0, "\n"));
+        int g = atoi(strtok(NULL, ","));
+        int b = atoi(strtok(NULL, "\n"));
         *out = ((r << 8 | g) << 8) | b;
         return 1;
     }
@@ -652,7 +652,7 @@ int Scene::ReadFlags(char* out, int count, const char* section, const char* key,
             if (token && (*token == 'Y' || *token == 'y' || *token == 'T' || *token == 't'
                           || *token == '1'))
                 out[i] = 1;
-            token = strtok(0, ",");
+            token = strtok(NULL, ",");
         }
         return 1;
     }
@@ -723,15 +723,15 @@ int Scene::ReadLight(int index)
         parameters.GetString("Type", "BLANK", text, 0x100);
         if (FindKeyword(&light->type, text, s_lightTypes)) {
             LogParameter(section, "Type", text);
-            if (!ReadColor(&light->color, section, "ColorRGB", "", 1, 0))
+            if (!ReadColor(&light->color, section, "ColorRGB", "", 1, NULL))
                 return 0;
             light->effectivePosition = &light->position;
-            if (!ReadVector(&light->position, section, "Position", "", 0, 0)) {
+            if (!ReadVector(&light->position, section, "Position", "", 0, NULL)) {
                 light->position = Vector3(-2000.0f, 4000.0f, 1252.0f);
                 if (light->type != 6 && light->type != 7)
                     LogParameter(section, "Position(Default)", light->effectivePosition);
                 else
-                    light->effectivePosition = 0;
+                    light->effectivePosition = NULL;
             }
             parameters.GetInt("PlaceLightAtInfinity", 0, &atInfinity);
             light->atInfinity = atInfinity;
@@ -741,13 +741,13 @@ int Scene::ReadLight(int index)
                 light->effectivePosition = &light->direction;
             }
             light->emitterDirection = &light->look;
-            if (ReadVector(&vector, section, "LookVector", "", 0, 0)) {
+            if (ReadVector(&vector, section, "LookVector", "", 0, NULL)) {
                 light->look = vector;
-            } else if (ReadVector(&vector, section, "TargetPosition", "", 0, 0)) {
+            } else if (ReadVector(&vector, section, "TargetPosition", "", 0, NULL)) {
                 light->look = Normalize(vector - light->position);
             } else {
                 light->look = Vector3(0.0f, 0.0f, 0.0f);
-                light->emitterDirection = 0;
+                light->emitterDirection = NULL;
             }
             parameters.GetFloat("Range", -1.0f, &light->range);
             float range = light->range;
@@ -771,7 +771,7 @@ int Scene::ReadLight(int index)
             light->hasLensFlare = hasLensFlare;
             LogParameter(section, "HasLensFlare", (int)light->hasLensFlare);
             if (light->hasLensFlare) {
-                ReadColor(&light->lensFlareColor, section, "LensFlareColorRGB", "", 0, 0);
+                ReadColor(&light->lensFlareColor, section, "LensFlareColorRGB", "", 0, NULL);
                 parameters.GetFloat("LensFlareBrightness", -1.0f, &light->lensFlareBrightness);
                 float brightness = light->lensFlareBrightness;
                 if (brightness == -1.0) {
@@ -781,7 +781,7 @@ int Scene::ReadLight(int index)
                     LogParameter(section, "LensFlareBrightness", brightness);
                 }
                 if (ReadFlags(light->layersVisible, 5, section, "LensFlareLayersVisible",
-                                          "T,F,F,F,F", 0, 0)) {
+                                          "T,F,F,F,F", 0, NULL)) {
                     sprintf(text, "[%s].LensFlareLayersVisible=%s,%s,%s,%s,%s", section,
                             TF(light->layersVisible[0]), TF(light->layersVisible[1]),
                             TF(light->layersVisible[2]), TF(light->layersVisible[3]),
@@ -804,9 +804,9 @@ int Scene::ReadLight(int index)
     if (index == 0) {
         light->type = 6;
         light->color = 0x5a5a5a;
-        light->effectivePosition = 0;
+        light->effectivePosition = NULL;
         light->look = Vector3(0.0f, 0.0f, 0.0f);
-        light->emitterDirection = 0;
+        light->emitterDirection = NULL;
         light->range = 0;
         light->showDebugSphere = 0;
         light->atInfinity = 0;
@@ -819,7 +819,7 @@ int Scene::ReadLight(int index)
         light->color = 0xc8c8c8;
         light->atInfinity = 0;
         light->direction = light->position * (80000.0f / Length(light->position));
-        light->emitterDirection = 0;
+        light->emitterDirection = NULL;
         light->look = Vector3(0.0f, 0.0f, 0.0f);
         light->effectivePosition = &light->position;
         light->range = 0;
@@ -868,7 +868,7 @@ int Scene::ReadFog()
     }
     fog->haziness = haziness;
     LogParameter("Fog", "Haziness", fog->haziness);
-    if (!ReadColor(&fog->color, "Fog", "ColorRGB", "", 1, 0))
+    if (!ReadColor(&fog->color, "Fog", "ColorRGB", "", 1, NULL))
         return 0;
     LogMessage("");
     return 1;
@@ -1025,7 +1025,7 @@ int Scene::ReadEnvironment(const char* directory, const char* cubeDirectory)
             sprintf(text, "\nCannot find ReverbZone data for [%s] in %s.\n\n", zone, scenePath);
             LogMessage(text);
         } else {
-            parameters.ReadString("EnviroID", 0, environment->enviroID[i]);
+            parameters.ReadString("EnviroID", NULL, environment->enviroID[i]);
         }
     }
     return 1;
@@ -1072,7 +1072,7 @@ void Scene::ReadStadium()
         parameters.GetFloat("Top", 0, &stadiumTop);
         parameters.GetFloat("Bottom", 0, &stadiumBottom);
         parameters.GetFloat("Scale", 0, &stadiumScale);
-        ReadVector(&stadiumPosition, "Stadium", "Position", "0.0,0.0,0.0", 0, 0);
+        ReadVector(&stadiumPosition, "Stadium", "Position", "0.0,0.0,0.0", 0, NULL);
     }
 }
 
@@ -1166,7 +1166,7 @@ int Scene::ReadStaticModels(LightManager* lights, ParticleManager* particleManag
 
     models = 0;
     count = 0;
-    staticModels = 0;
+    staticModels = NULL;
     int found = parameters.SelectSection("StaticModels");
     if (sceneManager->sceneNamed && found) {
         if (!parameters.GetInt("NumberOfStaticModels", -1, &models)) {
@@ -1204,15 +1204,15 @@ int Scene::ReadStaticModels(LightManager* lights, ParticleManager* particleManag
             strcpy(strrchr(slt, '.'), "");
             colPath[0] = 0;
         }
-        ReadVector(&position, model, "Position", "0.0,0.0,0.0", 0, 0);
+        ReadVector(&position, model, "Position", "0.0,0.0,0.0", 0, NULL);
         if (parameters.GetFloat("Heading", -999.0f, &heading)) {
             parameters.GetFloat("Pitch", 0, &pitch);
             OrientationAxesFromAngles(&look, &up, heading * 0.01745329f, pitch * 0.01745329f, 0.0f);
         } else {
-            ReadVector(&look, model, "LookVector", "0.0,0.0,1.0", 0, 0);
-            ReadVector(&up, model, "UpVector", "0.0,1.0,0.0", 0, 0);
+            ReadVector(&look, model, "LookVector", "0.0,0.0,1.0", 0, NULL);
+            ReadVector(&up, model, "UpVector", "0.0,1.0,0.0", 0, NULL);
         }
-        staticModels->casters[i].collisionObject = 0;
+        staticModels->casters[i].collisionObject = NULL;
         parameters.GetInt("PhysicsObject", 0, &physics);
         if (physics) {
             parameters.GetInt("NumberOfCollisionPoints", 0, &points);
@@ -1228,7 +1228,7 @@ int Scene::ReadStaticModels(LightManager* lights, ParticleManager* particleManag
             AppendChild(object->LoadPhysicsModel((int)renderContext, sltPath, lights,
                                                                modelTextures, *reinterpret_cast<Vec3*>(&position),
                                                                *reinterpret_cast<Vec3*>(&look), *reinterpret_cast<Vec3*>(&up),
-                                                               0, particleManager, 5.0f, points, emitters, this,
+                                                               NULL, particleManager, 5.0f, points, emitters, this,
                                                                0.033333f, 10, 0.025f, 0.05f, radius, shape,
                                                                minPoints, groundProbeMask, 1),
                                   -1);
@@ -1238,7 +1238,7 @@ int Scene::ReadStaticModels(LightManager* lights, ParticleManager* particleManag
             if (points > 0) {
                 for (int p = 0; p < points; p++) {
                     sprintf(key, "CollisionPoint%d", p + 1);
-                    ReadVector(&position, model, key, "0.0,0.0,0.0", 0, 0);
+                    ReadVector(&position, model, key, "0.0,0.0,0.0", 0, NULL);
                     sprintf(key, "FrictionCoefficient%d", p + 1);
                     parameters.GetFloat(key, 0.6f, &friction);
                     AddCollisionPoint(points, (void**)object->collisionPoints, &position,
@@ -1268,7 +1268,7 @@ int Scene::ReadStaticModels(LightManager* lights, ParticleManager* particleManag
                             DustParticleEmitter* emitter = new(__FILE__, 1917) DustParticleEmitter(1);
                             D3DIMSoultreeObject* node = object;
                             node->AppendChild((GameObject*)emitter->Create(renderContext, particleManager), -1);
-                            object->AddAttachment(1, emitter, (SoultreeAttachTarget*)*object->collisionPoints, 0);
+                            object->AddAttachment(1, emitter, (SoultreeAttachTarget*)*object->collisionPoints, NULL);
                             dust = 1;
                         }
                         break;
@@ -1280,7 +1280,7 @@ int Scene::ReadStaticModels(LightManager* lights, ParticleManager* particleManag
                             DirtChunkParticleEmitter* emitter = new(__FILE__, 1927) DirtChunkParticleEmitter(1);
                             D3DIMSoultreeObject* node = object;
                             node->AppendChild((GameObject*)emitter->Create(renderContext, particleManager), -1);
-                            object->AddAttachment(2, emitter, (SoultreeAttachTarget*)*object->collisionPoints, 0);
+                            object->AddAttachment(2, emitter, (SoultreeAttachTarget*)*object->collisionPoints, NULL);
                             chunk = 1;
                         }
                         break;
@@ -1292,7 +1292,7 @@ int Scene::ReadStaticModels(LightManager* lights, ParticleManager* particleManag
                             DirtSprayParticleEmitter* emitter = new(__FILE__, 1937) DirtSprayParticleEmitter(1);
                             D3DIMSoultreeObject* node = object;
                             node->AppendChild((GameObject*)emitter->Create(renderContext, particleManager), -1);
-                            object->AddAttachment(3, emitter, (SoultreeAttachTarget*)*object->collisionPoints, 0);
+                            object->AddAttachment(3, emitter, (SoultreeAttachTarget*)*object->collisionPoints, NULL);
                             spray = 1;
                         }
                         break;
@@ -1307,7 +1307,7 @@ int Scene::ReadStaticModels(LightManager* lights, ParticleManager* particleManag
             }
             }
         } else {
-            staticModels->casters[i].physicsObject = 0;
+            staticModels->casters[i].physicsObject = NULL;
             D3DIMSoultreeObject* object = new(__FILE__, 1956) D3DIMSoultreeObject(1);
             staticModels->casters[i].model = object;
             AppendChild(object->LoadModel(renderContext, sltPath, lights, modelTextures, 1), -1);
@@ -1318,7 +1318,7 @@ int Scene::ReadStaticModels(LightManager* lights, ParticleManager* particleManag
             staticModels->casters[i].model->SetPositionVec3(position);
             staticModels->casters[i].model->SetAxesPtr(reinterpret_cast<const Vec3*>(&look), reinterpret_cast<const Vec3*>(&up), 1, 0);
             parameters.GetInt("Collision", 1, &collision);
-            staticModels->casters[i].collisionObject = 0;
+            staticModels->casters[i].collisionObject = NULL;
             if (collision && !stadium
                 && staticModels->casters[i].model->CountNodes() == 1) {
                 g_MemTagStack->Push("Collision");
@@ -1526,8 +1526,8 @@ int Scene::ReadAnimations(LightManager* lights, TextureMapManager* textureManage
         if (!g_TrackGame->sceneObject->OpenArchiveFile(stream, text, "rb", (int)colPath))
             colPath[0] = 0;
         delete stream;
-        if (!ReadVector(&animationTable->entries[i].position, name, "Position", "0.0,0.0,0.0", 0, 0))
-            ReadVector(&animationTable->entries[i].position, name, "Offset", "0.0,0.0,0.0", 0, 0);
+        if (!ReadVector(&animationTable->entries[i].position, name, "Position", "0.0,0.0,0.0", 0, NULL))
+            ReadVector(&animationTable->entries[i].position, name, "Offset", "0.0,0.0,0.0", 0, NULL);
         if (animationTable->entries[i].keyFramed) {
             CollisionCharacter* character = new(__FILE__, 2300) CollisionCharacter(1);
             animationTable->entries[i].character = character;
@@ -1541,7 +1541,7 @@ int Scene::ReadAnimations(LightManager* lights, TextureMapManager* textureManage
         if (!animationTable->entries[i].keyFramed) {
             CarProcedural* car = new(__FILE__, 2305) CarProcedural(1);
             animationTable->entries[i].proceduralObject = car;
-            if (!AppendChild(car->Create(renderContext, sltPath, colPath, lights, modelTextures, 0, vuePath,
+            if (!AppendChild(car->Create(renderContext, sltPath, colPath, lights, modelTextures, NULL, vuePath,
                                                                  &animationTable->entries[i].position, fps,
                                                                  frontWheelsTurn, lagDistance, 1.0f, tires, 0, 0, 0),
                                        -1)) {
@@ -1557,8 +1557,8 @@ int Scene::ReadAnimations(LightManager* lights, TextureMapManager* textureManage
             parameters.GetFloat("Pitch", 0, &pitch);
             OrientationAxesFromAngles(&look, &up, heading * 0.01745329f, pitch * 0.01745329f, 0.0f);
             axes = 1;
-        } else if (ReadVector(&look, name, "LookVector", "0.0,0.0,1.0", 0, 0)) {
-            ReadVector(&up, name, "UpVector", "0.0,1.0,0.0", 0, 0);
+        } else if (ReadVector(&look, name, "LookVector", "0.0,0.0,1.0", 0, NULL)) {
+            ReadVector(&up, name, "UpVector", "0.0,1.0,0.0", 0, NULL);
             axes = 1;
         }
         parameters.GetInt("ExcludeFromCameraIteration", 0, &exclude);
@@ -1573,8 +1573,8 @@ int Scene::ReadAnimations(LightManager* lights, TextureMapManager* textureManage
             parameters.GetInt("UseBlendedKeys", 1, &automatic);
             animationTable->entries[i].useBlendedKeys = automatic;
             parameters.GetInt("NumberOfMotions", 0, &animationTable->entries[i].motionCount);
-            animationTable->entries[i].motions = 0;
-            animationTable->entries[i].motionSequence = 0;
+            animationTable->entries[i].motions = NULL;
+            animationTable->entries[i].motionSequence = NULL;
             if (animationTable->entries[i].motionCount > 0) {
                 SceneAnimationTable* table = animationTable;
                 animationTable->entries[i].motions = new(__FILE__, 2357) void*[table->entries[i].motionCount];
@@ -1599,7 +1599,7 @@ int Scene::ReadAnimations(LightManager* lights, TextureMapManager* textureManage
                             new(__FILE__, 2379) char[animationTable->entries[i].sequenceLength];
                         for (; token && j < animationTable->entries[i].sequenceLength; j++) {
                             animationTable->entries[i].motionSequence[j] = atoi(token);
-                            token = strtok(0, ",");
+                            token = strtok(NULL, ",");
                         }
                         parameters.GetInt("AutomaticSequence", 1, &automatic);
                         animationTable->entries[i].automaticSequence = automatic;
@@ -1669,8 +1669,8 @@ int Scene::ReadAnimations(LightManager* lights, TextureMapManager* textureManage
     if (animationTable->randomSetCount > 0) {
         animationTable->randomSets = new(__FILE__, 2466) SceneRandomSet[animationTable->randomSetCount];
         for (i = 0; i < animationTable->randomSetCount; i++) {
-            animationTable->randomSets[i].animationIndices = 0;
-            animationTable->randomSets[i].motionIndices = 0;
+            animationTable->randomSets[i].animationIndices = NULL;
+            animationTable->randomSets[i].motionIndices = NULL;
             sprintf(setName, "RandomSet%d", i + 1);
             if (!parameters.SelectSection(setName)) {
                 sprintf(message, "\nCannot find [%s] in %s.\n\n", setName, scenePath);
@@ -1684,8 +1684,8 @@ int Scene::ReadAnimations(LightManager* lights, TextureMapManager* textureManage
             }
             char* token = strtok(list, ",");
             int j = 0;
-            animationTable->randomSets[i].entry = 0;
-            parameters.GetString("NumberInSequence", 0, (char*)&animationTable->randomSets[i].count, -1);
+            animationTable->randomSets[i].entry = NULL;
+            parameters.GetString("NumberInSequence", NULL, (char*)&animationTable->randomSets[i].count, -1);
             if (animationTable->randomSets[i].count) {
                 animationTable->randomSets[i].animationIndices = new(__FILE__, 2491) signed char[animationTable->randomSets[i].count];
                 animationTable->randomSets[i].motionIndices = new(__FILE__, 2492) signed char[animationTable->randomSets[i].count];
@@ -1705,13 +1705,13 @@ int Scene::ReadAnimations(LightManager* lights, TextureMapManager* textureManage
                     else
                         animationTable->entries[animationTable->randomSets[i].animationIndices[j]].proceduralObject->Disable();
                     animationTable->randomSets[i].motionIndices[j] = atoi(token + dot + 1) - 1;
-                    token = strtok(0, ",");
+                    token = strtok(NULL, ",");
                 }
                 animationTable->randomSets[i].entry = animationTable->entries;
             }
         }
     } else {
-        animationTable->randomSets = 0;
+        animationTable->randomSets = NULL;
     }
     LogMessage("");
     return 1;
@@ -1762,7 +1762,7 @@ int Scene::ReadSounds()
                     if (!_stricmp(type, "Emitter")) {
                         ReadSoundSettings(section, file, 1, &params, &flags, &oneShotDistance,
                                               &randomTriggerPercent, &oneShot, &force2D);
-                        if (!ReadVector(&params.position, section, "Position", position, 1, 0)) {
+                        if (!ReadVector(&params.position, section, "Position", position, 1, NULL)) {
                             sprintf(text, "Position not available for StaticSound%d\n", i);
                             LogMessage(text);
                         }
@@ -1837,7 +1837,7 @@ int Scene::Load(void* owner, LightManager* lights, ParticleManager* particleMana
     int logProgress;
     char path[0x104];
 
-    FileStream* archive = sceneManager->OpenSceneArchive(0);
+    FileStream* archive = sceneManager->OpenSceneArchive(NULL);
     if (!archive)
         return 0;
     sprintf(scenePath, "%s\\%s", sceneManager->sceneDirectory, sceneManager->sceneFile);
@@ -1852,16 +1852,16 @@ int Scene::Load(void* owner, LightManager* lights, ParticleManager* particleMana
         sprintf(path, "%s\\%s", sceneManager->sceneDirectory, "scnmgr.log");
         logFile = fopen(path, "w");
     } else {
-        logFile = 0;
+        logFile = NULL;
     }
     sceneManager->ReadCurrentSceneName(sceneName, sceneManager->sceneFile, 0);
     LogParameter("SceneInfo", "SceneName", sceneName);
-    ReadVector(&defaultStartPosition, "SceneInfo", "DefaultStartPosition", "1152.0,100.0,1152.0", 1, 0);
-    ReadVector(&defaultStartDirection, "SceneInfo", "DefaultStartDirection", "0.0,0.0,1.0", 1, 0);
+    ReadVector(&defaultStartPosition, "SceneInfo", "DefaultStartPosition", "1152.0,100.0,1152.0", 1, NULL);
+    ReadVector(&defaultStartDirection, "SceneInfo", "DefaultStartDirection", "0.0,0.0,1.0", 1, NULL);
     LogMessage("");
     renderContext = owner;
-    ReadVector(&podiumPosition, "SceneInfo", "PodiumPosition", "0.0,0.0,0.0", 1, 0);
-    ReadVector(&podiumDirection, "SceneInfo", "PodiumDirection", "0.0,0.0,0.0", 1, 0);
+    ReadVector(&podiumPosition, "SceneInfo", "PodiumPosition", "0.0,0.0,0.0", 1, NULL);
+    ReadVector(&podiumDirection, "SceneInfo", "PodiumDirection", "0.0,0.0,0.0", 1, NULL);
     if (!ReadEnvironment(sceneManager->sceneDirectory, cubeDirectory))
         return 0;
     parameters.SelectSection("Lights");
@@ -1872,12 +1872,12 @@ int Scene::Load(void* owner, LightManager* lights, ParticleManager* particleMana
         lightCount = 2;
     sceneLights = new(__FILE__, 2784) SceneLight[lightCount];
     for (int i = 0; i < lightCount; i++) {
-        sceneLights[i].emitter = 0;
+        sceneLights[i].emitter = NULL;
         if (!ReadLight(i))
             return 0;
         if (sceneLights[i].emitsLight) {
-            const char* flare = sceneLights[i].hasLensFlare ? sceneLights[i].lensFlareTexture : 0;
-            TextureMapManager* flareTextures = sceneLights[i].hasLensFlare ? g_TrackGame->textureManager : 0;
+            const char* flare = sceneLights[i].hasLensFlare ? sceneLights[i].lensFlareTexture : NULL;
+            TextureMapManager* flareTextures = sceneLights[i].hasLensFlare ? g_TrackGame->textureManager : NULL;
             sceneLights[i].emitter =
                 (new(__FILE__, 2798) LightEmitter(1))
                     ->Create(renderContext, sceneLights[i].type, sceneLights[i].color,
@@ -1974,7 +1974,7 @@ int CountTexture(SceneTextureRecord* texture, int* counts)
             || entry->archive->Read(&width, 4, 1) != 1)
             return 0;
     } else {
-        TgaFile* file = OpenAndReadHeader(texture->textureName, 0,
+        TgaFile* file = OpenAndReadHeader(texture->textureName, NULL,
                                                      (int)g_ResourceManager);
         if (!file)
             return 0;
@@ -2006,7 +2006,7 @@ int AddResource(ResourceManager* manager, const char* name, const char* path)
     ResourceItem* global = g_ResourceManager->FindItem(name, 0);
     if (!manager->FindItem(name, 0)) {
         if (global)
-            manager->AddObject(name, 0);
+            manager->AddObject(name, NULL);
         else
             manager->AddLooseFile(name, path);
         ResourceItem* entry = manager->FindItem(name, 0);
@@ -2104,7 +2104,7 @@ int CountModelTextures(const char* path, ResourceManager* resources, unsigned lo
                 position = entry->archive->Tell();
                 mode = entry->archive->GetTextMode();
                 if (material->hasTextureName) {
-                    if (!AddResource(resources, material->textureName, 0))
+                    if (!AddResource(resources, material->textureName, NULL))
                         return 1;
                     if (!CountTexture((SceneTextureRecord*)material, (int*)counts))
                         return 0;
@@ -2140,7 +2140,7 @@ int CountModelTextures(const char* path, ResourceManager* resources, unsigned lo
         sprintf(section, "Material - %d", k);
         block.SelectSection(section);
         if (block.ReadString("TextureMap", material.textureName, -1)) {
-            if (!AddResource(resources, material.textureName, 0)) {
+            if (!AddResource(resources, material.textureName, NULL)) {
                 delete stream;
                 return 1;
             }
@@ -2158,7 +2158,7 @@ int CountModelTextures(const char* path, ResourceManager* resources, unsigned lo
 // static model plus animation count (at least 1).
 int Scene::CountObjects(int* count)
 {
-    FileStream* archive = sceneManager->OpenSceneArchive(0);
+    FileStream* archive = sceneManager->OpenSceneArchive(NULL);
     if (!archive)
         return 0;
     int animations;
@@ -2244,7 +2244,7 @@ int Scene::CountTextures(unsigned long* counts, float* width, int* hasCube, char
     char modelPath[0x108];
     char modelMessage[0x204];
 
-    FileStream* archive = sceneManager->OpenSceneArchive(0);
+    FileStream* archive = sceneManager->OpenSceneArchive(NULL);
     if (!archive)
         return 0;
     ResourceManager resources;

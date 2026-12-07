@@ -23,7 +23,7 @@
 TerrainShadow::TerrainShadow(int flags)
     : ShadowReceiver(flags)
 {
-    caster = 0;
+    caster = NULL;
     vertexCount = 0;
     for (int i = 0; i < 0x300; i++)
         indexTable[i] = (short)i;
@@ -52,7 +52,7 @@ TerrainShadow* TerrainShadow::Attach(int host, Terrain* c, ProjectedShadow* s)
             return this;
         }
     }
-    return 0;
+    return NULL;
 }
 
 // A vector with D3DVECTOR's constructors (d3dvec.inl), for the footprint's
@@ -258,7 +258,7 @@ int TerrainShadow::UpdateTexelSize()
             ShadowMatrix projection;
             fov = (float)atan2((float)(shadow->texture->textureWidth * shadow->texture->textureWidth) / extent * 0.5,
                                shadow->camera->focalLength) * 114.59156f;
-            shadow->camera->SetFrame(&shadow->camera->eyePosition, 0, 0, 0, &fov);
+            shadow->camera->SetFrame(&shadow->camera->eyePosition, NULL, NULL, NULL, &fov);
             shadow->camera->UpdateMatrices();
             projection = *TerrainMatrixIdentityInto(&projection);
             projection.m[0][0] = projection.m[1][1] = (float)shadow->texture->textureWidth;
@@ -343,7 +343,7 @@ void TerrainShadow::BuildShadowVertices()
             g_clipRectangle->Set((float)shadow->clipRect.left * 2.0f, (float)shadow->clipRect.top * 2.0f,
                                  (float)shadow->clipRect.right * 2.0f,
                                  (float)shadow->clipRect.bottom * 2.0f);
-        short* pixels = (short*)shadow->texture->LockSurface(0, &pitch, 0);
+        short* pixels = (short*)shadow->texture->LockSurface(NULL, &pitch, 0);
         unsigned int color;
         if (shadow->surfaceFormat == 0x613)
             color = 0x7fffffff;
@@ -458,7 +458,7 @@ void TerrainShadow::BuildShadowVertices()
             if (vertexCount == 0x300)
                 break;
         }
-        shadow->texture->UnlockSurface(0);
+        shadow->texture->UnlockSurface(NULL);
     } else {
         vertexCount = 0;
     }

@@ -91,11 +91,11 @@ CollisionObject::CollisionObject(int flags)
     AppendClassName(this);
     QuadTreeObject::objectTypeId = g_TypeRegistry->FindTypeId("CollisionObject");
     shapeType = 0;
-    shape = 0;
-    contactRecord = 0;
+    shape = NULL;
+    contactRecord = NULL;
     hasContact = 0;
-    onHitCallback = 0;
-    onHitByCallback = 0;
+    onHitCallback = NULL;
+    onHitByCallback = NULL;
     debugTreeDepth = 0;
     debugDrawMode = 0;
     quadtreeCell = 15;
@@ -105,10 +105,10 @@ CollisionObject::CollisionObject(int flags)
     ignoreListMode = 1;
     ignoreList = 0;
     ignoreCount = 0;
-    ownerObject = 0;
+    ownerObject = NULL;
     ownerType = 0;
     queryTouched = 0;
-    hitObject = 0;
+    hitObject = NULL;
     hitPoint = reinterpret_cast<const CollisionVec3&>(kVec3Zero);
     hitNormal = reinterpret_cast<const CollisionVec3&>(kVec3Zero);
 }
@@ -213,7 +213,7 @@ void CollisionRelativeFrame(Matrix4* out, const Matrix4* m1, const Matrix4* m2, 
 
 void CollisionObject::FreeShape()
 {
-    if (shape != 0) {
+    if (shape != NULL) {
         switch (shapeType) {
         case 0:
             CollisionHullShape_Free((CollisionHullShape*)shape);
@@ -231,10 +231,10 @@ void CollisionObject::FreeShape()
             break;
         }
     }
-    if (contactRecord != 0)
+    if (contactRecord != NULL)
         delete contactRecord;
-    shape = 0;
-    contactRecord = 0;
+    shape = NULL;
+    contactRecord = NULL;
 }
 
 // The node and vertex types of the tree builders and readers.
@@ -286,7 +286,7 @@ void CollisionObject::SetModelShape(void* nodeArg, int buildPointTrees, int swep
                                    reinterpret_cast<TreeModelSource*>(node),
                                    reinterpret_cast<TreeVec3**>(&model->elements[index].vertices),
                                    reinterpret_cast<SoultreeObject*>(list[j]), d);
-            model->elements[index].pointTree = 0;
+            model->elements[index].pointTree = NULL;
             if (buildPointTrees) {
                 model->elements[index].pointTree = operator new(0x24, __FILE__, 263);
                 BuildModelPointTree(reinterpret_cast<BoxTreeNode*>(model->elements[index].pointTree),
@@ -310,18 +310,18 @@ void CollisionObject::SetHullShape(void* node, int buildPointTree, int swept, in
     shapeType = 0;
     shape = hull;
     hull->sceneNode = node;
-    hull->vertices = 0;
+    hull->vertices = NULL;
     hull->triangleTree = (CollisionBoxBounds*)operator new(0x24, __FILE__, 291);
     BuildModelTriangleTree(reinterpret_cast<BoxTreeNode*>(hull->triangleTree),
                            reinterpret_cast<TreeMatrix4*>(&hull->localTransform),
                            reinterpret_cast<TreeModelSource*>(node),
-                           reinterpret_cast<TreeVec3**>(&hull->vertices), 0, d);
-    hull->pointTree = 0;
+                           reinterpret_cast<TreeVec3**>(&hull->vertices), NULL, d);
+    hull->pointTree = NULL;
     if (buildPointTree) {
         hull->pointTree = operator new(0x24, __FILE__, 296);
         BuildModelPointTree(reinterpret_cast<BoxTreeNode*>(hull->pointTree),
                             reinterpret_cast<TreeMatrix4*>(&hull->localTransform),
-                            reinterpret_cast<TreeModelSource*>(node), 0);
+                            reinterpret_cast<TreeModelSource*>(node), NULL);
     }
 }
 
@@ -347,7 +347,7 @@ void CollisionObject::SetTriangleMeshHullShape(const CollisionVec3* verts, const
     hull->swept = 0;
     shapeType = 0;
     shape = hull;
-    hull->sceneNode = 0;
+    hull->sceneNode = NULL;
     hull->vertices = DebugMalloc(vertCount * sizeof(CollisionVec3), __FILE__, 329);
     for (int i = 0; i < vertCount; i++)
         ((CollisionVec3*)hull->vertices)[i] = verts[i];
@@ -355,7 +355,7 @@ void CollisionObject::SetTriangleMeshHullShape(const CollisionVec3* verts, const
     BuildTriangleMeshTree(reinterpret_cast<BoxTreeNode*>(hull->triangleTree),
                           reinterpret_cast<TreeMatrix4*>(&hull->localTransform),
                           reinterpret_cast<TreeVec3*>(hull->vertices), indices, triCount, vertCount, 0);
-    hull->pointTree = 0;
+    hull->pointTree = NULL;
 }
 
 static inline void SetIdentity(CollisionMatrix4* r)
@@ -465,7 +465,7 @@ void CollisionObject::DrawModel(CollisionModelBody* model, int depth, int mode)
             }
         } else if (mode == 6) {
             if (model->elements[i].pointTree) {
-                DrawPointTree((CollisionTreeNode*)model->elements[i].pointTree, &model->elements[i].worldTransform, 0);
+                DrawPointTree((CollisionTreeNode*)model->elements[i].pointTree, &model->elements[i].worldTransform, NULL);
             }
         } else if (mode == 7) {
             DrawTreeNormals((CollisionTreeNode*)model->elements[i].triangleTree,
@@ -926,7 +926,7 @@ void CollisionObject::ResetHitState()
     g_CollisionScratchHits = 0;
     switch (shapeType) {
     case 0: {
-        if (contactRecord == 0)
+        if (contactRecord == NULL)
             contactRecord = operator new(0x2c, __FILE__, 843);
         SetCollisionBoxResult((CollisionBoxResult*)contactRecord);
         CollisionSweepQuery* record = (CollisionSweepQuery*)contactRecord;
@@ -937,7 +937,7 @@ void CollisionObject::ResetHitState()
         break;
     }
     case 1: {
-        if (contactRecord == 0)
+        if (contactRecord == NULL)
             contactRecord = operator new(0x2c, __FILE__, 858);
         SetCollisionBoxResult((CollisionBoxResult*)contactRecord);
         CollisionSweepQuery* record = (CollisionSweepQuery*)contactRecord;
@@ -948,7 +948,7 @@ void CollisionObject::ResetHitState()
         break;
     }
     case 2: {
-        if (contactRecord == 0)
+        if (contactRecord == NULL)
             contactRecord = operator new(0x14, __FILE__, 873);
         SetCollisionBoxResult((CollisionBoxResult*)contactRecord);
         int* record = (int*)contactRecord;
@@ -1193,7 +1193,7 @@ void CollisionObject::SetTransform(const Matrix4* m)
         for (int i = 0; i < model->elementCount; i++) {
             CollisionHullBody* e = &model->elements[i];
             e->prevBodyTransform = e->bodyTransform;
-            reinterpret_cast<SoultreeObject*>(e->sceneNode)->GetMatrixIn(0, &e->bodyTransform);
+            reinterpret_cast<SoultreeObject*>(e->sceneNode)->GetMatrixIn(NULL, &e->bodyTransform);
             CollisionMatrixMultiply(&e->worldTransform, &e->bodyTransform, &e->localTransform);
             CollisionRelativeTransform(&e->motionTransform, &e->bodyTransform, &e->prevBodyTransform);
         }
@@ -1246,19 +1246,19 @@ void CollisionObject::SyncTransformFromNode()
     Matrix4 m;
     switch (shapeType) {
     case 0:
-        reinterpret_cast<SoultreeObject*>(((CollisionHullBody*)shape)->sceneNode)->GetMatrixIn(0, &m);
+        reinterpret_cast<SoultreeObject*>(((CollisionHullBody*)shape)->sceneNode)->GetMatrixIn(NULL, &m);
         SetTransform(&m);
         break;
     case 1:
-        reinterpret_cast<SoultreeObject*>(((CollisionModelBody*)shape)->sceneNode)->GetMatrixIn(0, &m);
+        reinterpret_cast<SoultreeObject*>(((CollisionModelBody*)shape)->sceneNode)->GetMatrixIn(NULL, &m);
         SetTransform(&m);
         break;
     case 2:
-        reinterpret_cast<SoultreeObject*>(((CollisionMeshBody*)shape)->sceneNode)->GetMatrixIn(0, &m);
+        reinterpret_cast<SoultreeObject*>(((CollisionMeshBody*)shape)->sceneNode)->GetMatrixIn(NULL, &m);
         SetTransform(&m);
         break;
     case 4:
-        SetTransform(0);
+        SetTransform(NULL);
         break;
     }
 }
@@ -1672,12 +1672,12 @@ int CollisionObject::HullVsModel(CollisionHullBody* a, CollisionModelBody* b, Co
         int count = 0;
         // nodePos is not used.
         reinterpret_cast<SoultreeObject*>(a->sceneNode)->GetPositionIn(
-            0, reinterpret_cast<Vec3*>(&nodePos));
+            NULL, reinterpret_cast<Vec3*>(&nodePos));
         for (int i = 0; i < b->elementCount; i++) {
             // Nor is elementPos.
             CollisionVec3 elementPos;
             reinterpret_cast<SoultreeObject*>(b->elements[i].sceneNode)->GetPositionIn(
-            0, reinterpret_cast<Vec3*>(&elementPos));
+            NULL, reinterpret_cast<Vec3*>(&elementPos));
             if (!b->elementEnabled[i])
                 continue;
             CollisionHullBody* element = &b->elements[i];
@@ -1742,7 +1742,7 @@ int CollisionObject::HullVsModelSwept(CollisionHullBody* a, CollisionModelBody* 
         int count = 0;
         // nodePos is not used.
         reinterpret_cast<SoultreeObject*>(a->sceneNode)->GetPositionIn(
-            0, reinterpret_cast<Vec3*>(&nodePos));
+            NULL, reinterpret_cast<Vec3*>(&nodePos));
         for (int i = 0; i < b->elementCount; i++) {
             if (b->elementEnabled[i]) {
                 CollisionHullBody* element = &b->elements[i];
@@ -2099,7 +2099,7 @@ int CollisionObject::TestMeshAgainst(CollisionObject* other)
         CollisionHullBody* hull = (CollisionHullBody*)other->shape;
         if (TreeTreeQuery(reinterpret_cast<QueryTreeNode*>(mesh->boxTree),
             reinterpret_cast<QueryTreeNode*>(hull->triangleTree), &mesh->bodyTransform, &hull->worldTransform, 1,
-            reinterpret_cast<Vec3*>(hull->vertices), 0)) {
+            reinterpret_cast<Vec3*>(hull->vertices), NULL)) {
             CollisionRotateColsInPlace(&reinterpret_cast<CollisionBoxResult*>(g_CollisionBoxResult)->normal,
                 reinterpret_cast<CollisionBoxResult*>(g_CollisionBoxResult)->normal, &hull->worldTransform);
             return 1;
@@ -2115,7 +2115,7 @@ int CollisionObject::TestMeshAgainst(CollisionObject* other)
                 if (model->elementEnabled[i]) {
                     if (TreeTreeQuery(reinterpret_cast<QueryTreeNode*>(mesh->boxTree),
                         reinterpret_cast<QueryTreeNode*>(element->triangleTree), &mesh->bodyTransform,
-                        &element->worldTransform, 1, reinterpret_cast<Vec3*>(element->vertices), 0)) {
+                        &element->worldTransform, 1, reinterpret_cast<Vec3*>(element->vertices), NULL)) {
                         hit = 1;
                         CollisionRotateColsInPlace(&reinterpret_cast<CollisionBoxResult*>(g_CollisionBoxResult)->normal,
                             reinterpret_cast<CollisionBoxResult*>(g_CollisionBoxResult)->normal,
@@ -2211,7 +2211,7 @@ int CollisionObject::QueryCollisions()
         queryTouched = 1;
         GameObjectIterator* it = new(__FILE__, 2010) GameObjectIterator(g_TrackGame->childRoot, 1, "");
         GameObject* object;
-        while ((object = (CollisionObject*)it->Next()) != 0) {
+        while ((object = (CollisionObject*)it->Next()) != NULL) {
             hitObject = dynamic_cast<CollisionObject*>(object);
             if (hitObject) {
                 hitObject->queryTouched = 1;
@@ -2298,7 +2298,7 @@ void CollisionObject::AddIgnoredOwner(void* owner)
             return;
     }
     for (i = 0; i < ignoreCount; i++) {
-        if (((void**)ignoreList)[i] == 0) {
+        if (((void**)ignoreList)[i] == NULL) {
             ((void**)ignoreList)[i] = owner;
             return;
         }
@@ -2312,7 +2312,7 @@ void CollisionObject::RemoveIgnoredOwner(void* owner)
 {
     for (int i = 0; i < ignoreCount; i++) {
         if (((void**)ignoreList)[i] == owner) {
-            ((void**)ignoreList)[i] = 0;
+            ((void**)ignoreList)[i] = NULL;
             return;
         }
     }
@@ -2480,7 +2480,7 @@ int SegmentTouchesObject(const CollisionVec3* ends, CollisionObject* object, Col
             case 0: {
                 CollisionHullBody* hull = (CollisionHullBody*)object->shape;
                 CollisionBoxResult hit;
-                hit.point = 0;
+                hit.point = NULL;
                 *(Vec3*)&hit.normal = Vec3(0.0f, 0.0f, 0.0f);
                 hit.fraction = 1.0f;
                 SetCollisionBoxResult(&hit);
@@ -2500,7 +2500,7 @@ int SegmentTouchesObject(const CollisionVec3* ends, CollisionObject* object, Col
             case 1: {
                 CollisionModelBody* model = (CollisionModelBody*)object->shape;
                 CollisionBoxResult hit;
-                hit.point = 0;
+                hit.point = NULL;
                 *(Vec3*)&hit.normal = Vec3(0.0f, 0.0f, 0.0f);
                 hit.fraction = 1.0f;
                 SetCollisionBoxResult(&hit);
@@ -2593,7 +2593,7 @@ void CollisionObject::ReadHullShape(CollisionFileStream* stream, CollisionHullBo
     stream->Read(&hasTriangles, 4, 1);
     if (hasTriangles)
         ReadTriangleMesh((BoxTreeNode**)&hull->triangleTree, (TreeVec3**)&hull->vertices, stream);
-    hull->pointTree = 0;
+    hull->pointTree = NULL;
     int hasPoints;
     stream->Read(&hasPoints, 4, 1);
     if (hasPoints)

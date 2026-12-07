@@ -189,20 +189,20 @@ void MainDlg::HandleEvent(DialogEvent* event)
         if (g_TrackGame->profileDirectory->count >= 1 && g_TrackGame->ui->profileLoaded) {
             if (event->param == 0x63) {
                 PlayerRemovedDlg* dialog = new(__FILE__, 168) PlayerRemovedDlg;
-                g_TrackGame->ui->gui->ShowDialog(dialog, kMenuPlayerRemoved, 0xc, 0, this, 0, 0, 1);
+                g_TrackGame->ui->gui->ShowDialog(dialog, kMenuPlayerRemoved, 0xc, NULL, this, 0, NULL, 1);
             }
         } else {
             g_TrackGame->ui->OpenMenu(kMenuUserNameBba);
         }
         if (g_TrackGame->proCircuit) {
             delete g_TrackGame->proCircuit;
-            g_TrackGame->proCircuit = 0;
+            g_TrackGame->proCircuit = NULL;
         }
         FindControl("MenuReplay", 0)->SetEnabled(0);
         FindControl("MenuHighScore", 0)->SetEnabled(0);
         FindControl("MenuCredits", 0)->SetEnabled(0);
         FindControl("ButProCircuit", 0)->SetEnabled(0);
-        movieControl = 0;
+        movieControl = NULL;
         break;
     case kDialogCommand:
         if (!_stricmp("MenuSingle", event->controlName)) {
@@ -284,7 +284,7 @@ void MainDlg::HandleEvent(DialogEvent* event)
             }
         } else if (!_stricmp("MenuOptions", event->controlName)) {
             OptionsDlg* dialog = new(__FILE__, 345) OptionsDlg;
-            guiManager->ShowDialog(dialog, 0, 2, 0, this, 0, 0, 1);
+            guiManager->ShowDialog(dialog, 0, 2, NULL, this, 0, NULL, 1);
         } else if (!_stricmp("ButStuntQuarry", event->controlName)) {
             if (movieControl)
                 movieControl->moviePlayer->Stop();
@@ -292,7 +292,7 @@ void MainDlg::HandleEvent(DialogEvent* event)
             g_TrackGame->mode.savedSettings.series = 0;
             g_TrackGame->mode.currentSeriesDirectory = (int)"Teraform\\Quarries";
             SinglePlayerDlg* dialog = new(__FILE__, 352) SinglePlayerDlg;
-            g_TrackGame->ui->gui->ShowDialog(dialog, 0, 2, 0, 0, 0, 0, 1);
+            g_TrackGame->ui->gui->ShowDialog(dialog, 0, 2, NULL, NULL, 0, NULL, 1);
             event->dialog->EndDialog(0);
             event->handled = 1;
         } else if (!_stricmp("ButBaja", event->controlName)) {
@@ -302,7 +302,7 @@ void MainDlg::HandleEvent(DialogEvent* event)
             g_TrackGame->mode.savedSettings.series = 1;
             g_TrackGame->mode.currentSeriesDirectory = (int)"Teraform\\Baja";
             SinglePlayerDlg* dialog = new(__FILE__, 360) SinglePlayerDlg;
-            g_TrackGame->ui->gui->ShowDialog(dialog, 0, 2, 0, 0, 0, 0, 1);
+            g_TrackGame->ui->gui->ShowDialog(dialog, 0, 2, NULL, NULL, 0, NULL, 1);
             event->dialog->EndDialog(0);
             event->handled = 1;
         } else if (!_stricmp("ButSupercross", event->controlName)) {
@@ -312,7 +312,7 @@ void MainDlg::HandleEvent(DialogEvent* event)
             g_TrackGame->mode.savedSettings.series = 3;
             g_TrackGame->mode.currentSeriesDirectory = (int)"Teraform\\SX";
             SinglePlayerDlg* dialog = new(__FILE__, 368) SinglePlayerDlg;
-            g_TrackGame->ui->gui->ShowDialog(dialog, 0, 2, 0, 0, 0, 0, 1);
+            g_TrackGame->ui->gui->ShowDialog(dialog, 0, 2, NULL, NULL, 0, NULL, 1);
             event->dialog->EndDialog(0);
             event->handled = 1;
         } else if (!_stricmp("ButEnduro", event->controlName)) {
@@ -322,7 +322,7 @@ void MainDlg::HandleEvent(DialogEvent* event)
             g_TrackGame->mode.savedSettings.series = 5;
             g_TrackGame->mode.currentSeriesDirectory = (int)"Teraform\\Enduro";
             SinglePlayerDlg* dialog = new(__FILE__, 376) SinglePlayerDlg;
-            g_TrackGame->ui->gui->ShowDialog(dialog, 0, 2, 0, 0, 0, 0, 1);
+            g_TrackGame->ui->gui->ShowDialog(dialog, 0, 2, NULL, NULL, 0, NULL, 1);
             event->dialog->EndDialog(0);
             event->handled = 1;
         } else if (!_stricmp("ButNationals", event->controlName)) {
@@ -332,14 +332,14 @@ void MainDlg::HandleEvent(DialogEvent* event)
             g_TrackGame->mode.savedSettings.series = 2;
             g_TrackGame->mode.currentSeriesDirectory = (int)"Teraform\\National";
             SinglePlayerDlg* dialog = new(__FILE__, 384) SinglePlayerDlg;
-            g_TrackGame->ui->gui->ShowDialog(dialog, 0, 2, 0, 0, 0, 0, 1);
+            g_TrackGame->ui->gui->ShowDialog(dialog, 0, 2, NULL, NULL, 0, NULL, 1);
             event->dialog->EndDialog(0);
             event->handled = 1;
         } else if (!_stricmp("ButProCircuit", event->controlName)) {
             if (movieControl)
                 movieControl->moviePlayer->Stop();
             PCStartupDlg* dialog = new(__FILE__, 389) PCStartupDlg;
-            g_TrackGame->ui->gui->ShowDialog(dialog, 0, 2, 0, 0, 0, 0, 1);
+            g_TrackGame->ui->gui->ShowDialog(dialog, 0, 2, NULL, NULL, 0, NULL, 1);
             event->dialog->EndDialog(0);
             event->handled = 1;
         } else if (!_stricmp("ButLoadProfile", event->controlName)) {
@@ -363,18 +363,18 @@ void MainDlg::HandleEvent(DialogEvent* event)
             short row = list->GetSelectedRow();
             if (!_stricmp(list->GetRowText(-1), g_TrackGame->mode.profileName)) {
                 NoDelCurProfileDlg* dialog = new(__FILE__, 423) NoDelCurProfileDlg;
-                guiManager->ShowDialog(dialog, 0, 4, 0, this, 0, 0, 1);
+                guiManager->ShowDialog(dialog, 0, 4, NULL, this, 0, NULL, 1);
             } else if (row != -1) {
                 g_RemoveProfileRow = row;
                 RemoveProfileDlg* dialog = new(__FILE__, 426) RemoveProfileDlg;
-                guiManager->ShowDialog(dialog, kMenuRemoveProfile, 4, 0, this,
-                                                  (int)list->GetRowText(-1), 0, 1);
+                guiManager->ShowDialog(dialog, kMenuRemoveProfile, 4, NULL, this,
+                                                  (int)list->GetRowText(-1), NULL, 1);
             }
             RequestHover(list, 0, 0);
             FillProfileList();
         } else if (!_stricmp("ButIPX", event->controlName)) {
             g_TrackGame->ui->userNameDialogOpen = 1;
-            if (g_TrackGame->network->CreateAddress(DPSPGUID_IPX, "", "", 0, &address, &size) &&
+            if (g_TrackGame->network->CreateAddress(DPSPGUID_IPX, "", "", NULL, &address, &size) &&
                 g_TrackGame->network->InitializeConnection(address, size, 1)) {
                 DebugFree(address, __FILE__, 443);
                 g_TrackGame->ui->OpenMenu(kMenuHostJoin85c);
@@ -382,7 +382,7 @@ void MainDlg::HandleEvent(DialogEvent* event)
         } else if (!_stricmp("ButTCP", event->controlName)) {
             g_TrackGame->ui->userNameDialogOpen = 1;
             ChooseTCPMethodDlg* dialog = new(__FILE__, 453) ChooseTCPMethodDlg;
-            guiManager->ShowDialog(dialog, 0, 4, 0, this, 0, 0, 1);
+            guiManager->ShowDialog(dialog, 0, 4, NULL, this, 0, NULL, 1);
         } else if (!_stricmp("ButZone", event->controlName)) {
             g_TrackGame->openLocalizedWebPageOnExit = 1;
             event->dialog->EndDialog(0);
@@ -404,18 +404,18 @@ void MainDlg::HandleEvent(DialogEvent* event)
             }
         } else if (!_stricmp("MenuReplay", event->controlName)) {
             GhostReplayDlg* dialog = new(__FILE__, 487) GhostReplayDlg;
-            guiManager->ShowDialog(dialog, 0, 2, 0, 0, 0, 0, 1);
+            guiManager->ShowDialog(dialog, 0, 2, NULL, NULL, 0, NULL, 1);
             EndDialog(0);
         } else if (!_stricmp("MenuHighScore", event->controlName)) {
             TrackRecordDlg* dialog = new(__FILE__, 492) TrackRecordDlg;
-            guiManager->ShowDialog(dialog, kMenuTrackRecord911, 2, 0, 0, 0, 0, 1);
+            guiManager->ShowDialog(dialog, kMenuTrackRecord911, 2, NULL, NULL, 0, NULL, 1);
             EndDialog(0);
         } else if (!_stricmp("MenuCredits", event->controlName)) {
             CreditsVidDlg* dialog = new(__FILE__, 501) CreditsVidDlg;
-            guiManager->ShowDialog(dialog, 0, 2, 0, 0, 0, 0, 1);
+            guiManager->ShowDialog(dialog, 0, 2, NULL, NULL, 0, NULL, 1);
             EndDialog(0);
         } else if (!_stricmp("MenuHelp", event->controlName)) {
-            g_TrackGame->mode.OpenHelp("MCM2HELP", 0);
+            g_TrackGame->mode.OpenHelp("MCM2HELP", NULL);
         } else if (!_stricmp("MenuExit", event->controlName)) {
             EndDialog(0);
             g_TrackGame->ui->OpenExitDialog();
@@ -450,7 +450,7 @@ void MainDlg::HandleEvent(DialogEvent* event)
         if (event->code == 0x3d)
             g_TrackGame->ui->OpenMenu(kMenuHostJoin85d);
         if (event->code == 0x3c) {
-            if (g_TrackGame->network->CreateAddress(DPSPGUID_TCPIP, "", "", 0, &address, &size) &&
+            if (g_TrackGame->network->CreateAddress(DPSPGUID_TCPIP, "", "", NULL, &address, &size) &&
                 g_TrackGame->network->InitializeConnection(address, size, 2)) {
                 DebugFree(address, __FILE__, 596);
                 g_TrackGame->ui->OpenMenu(kMenuHostJoin85c);
@@ -461,9 +461,9 @@ void MainDlg::HandleEvent(DialogEvent* event)
         userMenuOpen = 0;
         multiMenuOpen = 0;
         singleMenuOpen = 0;
-        menuUserAnimation = 0;
-        menuMultiAnimation = 0;
-        menuSingleAnimation = 0;
+        menuUserAnimation = NULL;
+        menuMultiAnimation = NULL;
+        menuSingleAnimation = NULL;
         break;
     }
 }
@@ -682,9 +682,9 @@ void SinglePlayerDlg::HandleEvent(DialogEvent* event)
 {
     switch (event->kind) {
     case kDialogInit: {
-        eventPage = 0;
-        bikeRiderPage = 0;
-        raceInfoPage = 0;
+        eventPage = NULL;
+        bikeRiderPage = NULL;
+        raceInfoPage = NULL;
         UIRadioButton* tab = static_cast<UIRadioButton*>(FindControl("EventTab", 4));
         tab->SetStateTextFromResource(0, g_TrackGame->resourceInstance, 0x13e3);
         tab->SetStateTextFromResource(1, g_TrackGame->resourceInstance, 0x13e3);
@@ -737,18 +737,18 @@ void SinglePlayerDlg::HandleEvent(DialogEvent* event)
                 eventPage->UpdateBoundValues(1);
             if (g_TrackGame->mode.raceSettings.series == -1) {
                 ChoiceDlg* dialog = new(__FILE__, 1274) ChoiceDlg;
-                guiManager->ShowDialog(dialog, 0, 4, 0,
-                                                  this, 0, 0, 1);
+                guiManager->ShowDialog(dialog, 0, 4, NULL,
+                                                  this, 0, NULL, 1);
                 char text[1024];
                 strcpy(text, "You must choose one of the following trial version tracks:\n"
                              "Stunt Event: Donner Pass, or\n"
                              "Nationals Race: A Voodoo Basin\n");
-                dialog->SetTextsOrResources("Trial Version", 0, text, 0, 0, 0, 0, 0x13e9, 0, 0);
+                dialog->SetTextsOrResources("Trial Version", 0, text, 0, NULL, 0, NULL, 0x13e9, NULL, 0);
                 dialog->FindControl("TxtPrompt", 0)->wordWrap = 1;
             } else if (g_TrackGame->mode.showNewbieDialog) {
                 NewbieDlg* dialog = new(__FILE__, 1292) NewbieDlg;
-                guiManager->ShowDialog(dialog, 0, 4, 0,
-                                                  this, 0, 0, 1);
+                guiManager->ShowDialog(dialog, 0, 4, NULL,
+                                                  this, 0, NULL, 1);
             } else {
                 g_TrackGame->ui->HideScene();
                 g_TrackGame->mode.raceSettings.multiplayerAiRacerCount = 0;
@@ -790,14 +790,14 @@ void SinglePlayerDlg::HandleEvent(DialogEvent* event)
             OpenPage(2);
         } else if (!_stricmp("Options", event->controlName)) {
             OptionsDlg* dialog = new(__FILE__, 1347) OptionsDlg;
-            guiManager->ShowDialog(dialog, 0, 2, 0,
-                                              this, 0, 0, 1);
+            guiManager->ShowDialog(dialog, 0, 2, NULL,
+                                              this, 0, NULL, 1);
         } else if (!_stricmp("Joystick", event->controlName)) {
             OptionsDlg* dialog = new(__FILE__, 1350) OptionsDlg;
-            guiManager->ShowDialog(dialog, 0, 2, 0,
-                                              this, 1, 0, 1);
+            guiManager->ShowDialog(dialog, 0, 2, NULL,
+                                              this, 1, NULL, 1);
         } else if (!_stricmp("Help", event->controlName)) {
-            g_TrackGame->mode.OpenHelp("MCM2HELP", 0);
+            g_TrackGame->mode.OpenHelp("MCM2HELP", NULL);
         }
         break;
     case 9: {
@@ -834,33 +834,33 @@ void SinglePlayerDlg::OpenPage(int page)
     area.bottom = 396;
     if (eventPage && page != 0) {
         eventPage->Release();
-        eventPage = 0;
+        eventPage = NULL;
     }
     if (bikeRiderPage && page != 1) {
         bikeRiderPage->Release();
-        bikeRiderPage = 0;
+        bikeRiderPage = NULL;
     }
     if (raceInfoPage && page != 2) {
         raceInfoPage->Release();
-        raceInfoPage = 0;
+        raceInfoPage = NULL;
     }
     switch (page) {
     case 0:
         if (!eventPage) {
             eventPage = new(__FILE__, 1401) SPEventDlg;
-            g_TrackGame->ui->gui->ShowDialog(eventPage, 0, 1, &area, this, 0, 0, 1);
+            g_TrackGame->ui->gui->ShowDialog(eventPage, 0, 1, &area, this, 0, NULL, 1);
         }
         break;
     case 1:
         if (!bikeRiderPage) {
             bikeRiderPage = new(__FILE__, 1407) SPBikeRiderDlg;
-            g_TrackGame->ui->gui->ShowDialog(bikeRiderPage, 0, 1, &area, this, 0, 0, 1);
+            g_TrackGame->ui->gui->ShowDialog(bikeRiderPage, 0, 1, &area, this, 0, NULL, 1);
         }
         break;
     case 2:
         if (!raceInfoPage) {
             raceInfoPage = new(__FILE__, 1413) SPRaceInfoDlg;
-            g_TrackGame->ui->gui->ShowDialog(raceInfoPage, 0, 1, &area, this, 0, 0, 1);
+            g_TrackGame->ui->gui->ShowDialog(raceInfoPage, 0, 1, &area, this, 0, NULL, 1);
         }
         break;
     }
@@ -908,9 +908,9 @@ void SPEventDlg::HandleEvent(DialogEvent* event)
         ApplyEventType();
         ShowRaceModeControls();
         ghostHeaderCount = 0;
-        ghostHeaders = 0;
+        ghostHeaders = NULL;
         ghostPathCount = 0;
-        ghostPaths = 0;
+        ghostPaths = NULL;
         if (g_TrackGame->mode.raceSettings.raceMode == kRaceModeGhostRace)
             ListGhosts();
         break;
@@ -922,22 +922,22 @@ void SPEventDlg::HandleEvent(DialogEvent* event)
             UIListBox* list = static_cast<UIDropDownList*>(FindControl("DDLTextBox", 6))->listPart;
             int rows = list->rowCount;
             list->SelectRow((list->GetSelectedRow() + rows - 1) % rows);
-            list->ReportClick(0);
+            list->ReportClick(NULL);
         } else if (!_stricmp("TrackRight", event->controlName)) {
             UIListBox* list = static_cast<UIDropDownList*>(FindControl("DDLTextBox", 6))->listPart;
             int rows = list->rowCount;
             list->SelectRow((list->GetSelectedRow() + 1) % rows);
-            list->ReportClick(0);
+            list->ReportClick(NULL);
         } else if (!_stricmp("GhostLeft", event->controlName)) {
             UIListBox* list = static_cast<UIDropDownList*>(FindControl("DDLGhostRaces", 6))->listPart;
             int rows = list->rowCount;
             list->SelectRow((list->GetSelectedRow() + rows - 1) % rows);
-            list->ReportClick(0);
+            list->ReportClick(NULL);
         } else if (!_stricmp("GhostRight", event->controlName)) {
             UIListBox* list = static_cast<UIDropDownList*>(FindControl("DDLGhostRaces", 6))->listPart;
             int rows = list->rowCount;
             list->SelectRow((list->GetSelectedRow() + 1) % rows);
-            list->ReportClick(0);
+            list->ReportClick(NULL);
         } else if (!_stricmp("SeedLeft", event->controlName)) {
             char seed[32];
             UIEditBox* edit = static_cast<UIEditBox*>(FindControl("EditSeed", 0xb));
@@ -947,7 +947,7 @@ void SPEventDlg::HandleEvent(DialogEvent* event)
                 value = 999;
             _itoa(value, seed, 10);
             edit->SetEditText(seed);
-            guiUser->RequestFocus(edit, 0, 0);
+            guiUser->RequestFocus(edit, NULL, 0);
         } else if (!_stricmp("SeedRight", event->controlName)) {
             char seed[32];
             UIEditBox* edit = static_cast<UIEditBox*>(FindControl("EditSeed", 0xb));
@@ -957,7 +957,7 @@ void SPEventDlg::HandleEvent(DialogEvent* event)
                 value = 0;
             _itoa(value, seed, 10);
             edit->SetEditText(seed);
-            guiUser->RequestFocus(edit, 0, 0);
+            guiUser->RequestFocus(edit, NULL, 0);
         } else if (!_stricmp("OpponentsLeftArrow", event->controlName) ||
                    !_stricmp("OpponentsRightArrow", event->controlName)) {
             ShowRaceModeControls();
@@ -1126,11 +1126,11 @@ void SPEventDlg::ApplyEventType()
     }
     if (settings.eventType == kEventStunt) {
         g_TrackGame->mode.SelectSeries(0);
-        FillTrackList(1, "PictureBox", "DDLTextBox", 0, this, 0);
+        FillTrackList(1, "PictureBox", "DDLTextBox", NULL, this, 0);
         g_TrackGame->mode.SelectSeries(5);
-        FillTrackList(1, "PictureBox", "DDLTextBox", 0, this, 1);
+        FillTrackList(1, "PictureBox", "DDLTextBox", NULL, this, 1);
     } else {
-        FillTrackList(1, "PictureBox", "DDLTextBox", 0, this, 0);
+        FillTrackList(1, "PictureBox", "DDLTextBox", NULL, this, 0);
     }
     UpdateBoundValues(0);
     g_TrackGame->mode.SelectSeries(type);
@@ -1269,8 +1269,8 @@ void SPEventDlg::ForgetGhosts()
             DebugFree(ghostPaths[i], __FILE__, 2013);
         DebugFree(ghostPaths, __FILE__, 2015);
     }
-    ghostHeaders = 0;
-    ghostPaths = 0;
+    ghostHeaders = NULL;
+    ghostPaths = NULL;
     ghostPathCount = 0;
     ghostHeaderCount = 0;
 }
@@ -1310,7 +1310,7 @@ void SPBikeRiderDlg::HandleEvent(DialogEvent* event)
         viewEye.y = 1.0f;
         *target = g_TrackGame->ui->garageFocus;
         viewTarget.y += 3.0f;
-        g_TrackGame->ui->garageCamera->SetFrame(eye, 0, 0, 0, &fov);
+        g_TrackGame->ui->garageCamera->SetFrame(eye, NULL, NULL, NULL, &fov);
         g_TrackGame->ui->garageCamera->LookAt(*target);
         g_TrackGame->ui->garageCamera->SetViewport(
             previewArea.left, previewArea.top, previewArea.right - previewArea.left,
@@ -1337,27 +1337,27 @@ void SPBikeRiderDlg::HandleEvent(DialogEvent* event)
             UIListBox* list = static_cast<UIDropDownList*>(FindControl("DDLBikes", 6))->listPart;
             int rows = list->rowCount;
             list->SelectRow((list->GetSelectedRow() + rows - 1) % rows);
-            list->ReportClick(0);
+            list->ReportClick(NULL);
         } else if (!_stricmp("BikeRight", event->controlName)) {
             UIListBox* list = static_cast<UIDropDownList*>(FindControl("DDLBikes", 6))->listPart;
             int rows = list->rowCount;
             list->SelectRow((list->GetSelectedRow() + 1) % rows);
-            list->ReportClick(0);
+            list->ReportClick(NULL);
         } else if (!_stricmp("RiderLeft", event->controlName)) {
             UIListBox* list = static_cast<UIDropDownList*>(FindControl("DDLRiders", 6))->listPart;
             int rows = list->rowCount;
             list->SelectRow((list->GetSelectedRow() + rows - 1) % rows);
-            list->ReportClick(0);
+            list->ReportClick(NULL);
         } else if (!_stricmp("RiderRight", event->controlName)) {
             UIListBox* list = static_cast<UIDropDownList*>(FindControl("DDLRiders", 6))->listPart;
             int rows = list->rowCount;
             list->SelectRow((list->GetSelectedRow() + 1) % rows);
-            list->ReportClick(0);
+            list->ReportClick(NULL);
         } else if (!_stricmp("ChkAutoRotate", event->controlName)) {
             previewDragged = !static_cast<UIMultiState*>(FindControl("ChkAutoRotate", 2))->GetSelectedState();
         } else if (!_stricmp("ButWrench", event->controlName)) {
             OptionsDlg* dialog = new(__FILE__, 2135) OptionsDlg;
-            guiManager->ShowDialog(dialog, 0, 2, 0, parentDialog, 2, 0, 1);
+            guiManager->ShowDialog(dialog, 0, 2, NULL, parentDialog, 2, NULL, 1);
         }
         break;
     case kDialogEditDone:
@@ -1392,7 +1392,7 @@ void SPBikeRiderDlg::HandleEvent(DialogEvent* event)
         g_TrackGame->ui->HideScene();
         if (dialogBackground)
             dialogBackground->ReleaseRegion(previewRegion);
-        ((RenderTarget*)renderContext)->SetCamera(0);
+        ((RenderTarget*)renderContext)->SetCamera(NULL);
         break;
     }
 }
@@ -1499,7 +1499,7 @@ int SPBikeRiderDlg::Tick(float frameTime)
         float distance = viewDistance;
         turned *= distance;
         viewEye = VectorSum(turned, g_TrackGame->ui->garageFocus);
-        g_TrackGame->ui->garageCamera->SetFrame(&viewEye, 0, 0, 0, 0);
+        g_TrackGame->ui->garageCamera->SetFrame(&viewEye, NULL, NULL, NULL, NULL);
         g_TrackGame->ui->garageCamera->LookAt(viewTarget);
         previewDragged = 1;
         static_cast<UIMultiState*>(FindControl("ChkAutoRotate", 2))->SetCurrentState(0);
@@ -1509,11 +1509,11 @@ int SPBikeRiderDlg::Tick(float frameTime)
         D3DRMVectorRotate(&turned, &offset, (Vector3*)&kVec3YAxis, (float)(frameTime * 0.39269909f));
         turned *= viewDistance;
         viewEye = VectorSum(turned, g_TrackGame->ui->garageFocus);
-        g_TrackGame->ui->garageCamera->SetFrame(&viewEye, 0, 0, 0, 0);
+        g_TrackGame->ui->garageCamera->SetFrame(&viewEye, NULL, NULL, NULL, NULL);
         g_TrackGame->ui->garageCamera->LookAt(viewTarget);
     }
-    g_TrackGame->ui->riderPreview->AdvanceMotionInterpolated(frameTime, 0, 0);
-    g_TrackGame->ui->garageCharacter->AdvanceMotionInterpolated(frameTime, 0, 0);
+    g_TrackGame->ui->riderPreview->AdvanceMotionInterpolated(frameTime, 0, NULL);
+    g_TrackGame->ui->garageCharacter->AdvanceMotionInterpolated(frameTime, 0, NULL);
     if (idleMotionPlaying && rand() % 200 == 1) {
         UIListBox* bikes = static_cast<UIDropDownList*>(FindControl("DDLBikes", 6))->listPart;
         bikes->GetRowData(-1);
@@ -1733,7 +1733,7 @@ void SPRaceInfoDlg::HandleEvent(DialogEvent* event)
                                  score, points);
                 } else {
                     AddStatsRows(event, g_TrackGame->eventManager->results[i].name, position,
-                                 score, 0);
+                                 score, NULL);
                 }
             }
             UIListBox* stats = static_cast<UIListBox*>(FindControl("LstStats4", 0));
@@ -1754,9 +1754,9 @@ void SPRaceInfoDlg::HandleEvent(DialogEvent* event)
                 sprintf(position, "%d", (int)g_TrackGame->eventManager->results[i].score);
                 if (g_TrackGame->mode.raceSettings.raceMode == kRaceModeTournament) {
                     sprintf(score, "%d", g_TrackGame->eventManager->results[i].points);
-                    AddStatsRows(event, g_TrackGame->eventManager->results[i].name, 0, position, score);
+                    AddStatsRows(event, g_TrackGame->eventManager->results[i].name, NULL, position, score);
                 } else {
-                    AddStatsRows(event, g_TrackGame->eventManager->results[i].name, 0, position, 0);
+                    AddStatsRows(event, g_TrackGame->eventManager->results[i].name, NULL, position, NULL);
                 }
             }
             UIListBox* stats = static_cast<UIListBox*>(FindControl("LstStats4", 0));
@@ -1855,7 +1855,7 @@ void LoadingDlg::HandleEvent(DialogEvent* event)
     case kDialogClose:
         RemoveTimers(0);
         guiManager->ShowCursors(0);
-        g_TrackGame->ui->progressDialog = 0;
+        g_TrackGame->ui->progressDialog = NULL;
         break;
     case kDialogInit: {
         UIControl* area = FindControl("StaBarRect", 5);
@@ -1974,7 +1974,7 @@ void MPRaceInfoDlg::HandleEvent(DialogEvent* event)
                     AddStatsRows(event, g_TrackGame->eventManager->results[i].name, position, score,
                                  points);
                 } else {
-                    AddStatsRows(event, g_TrackGame->eventManager->results[i].name, position, score, 0);
+                    AddStatsRows(event, g_TrackGame->eventManager->results[i].name, position, score, NULL);
                 }
             }
         }
@@ -1996,9 +1996,9 @@ void MPRaceInfoDlg::HandleEvent(DialogEvent* event)
                 sprintf(position, "%d", (int)g_TrackGame->eventManager->results[i].score);
                 if (g_TrackGame->mode.raceSettings.raceMode == kRaceModeTournament) {
                     sprintf(score, "%d", g_TrackGame->eventManager->results[i].points);
-                    AddStatsRows(event, g_TrackGame->eventManager->results[i].name, 0, position, score);
+                    AddStatsRows(event, g_TrackGame->eventManager->results[i].name, NULL, position, score);
                 } else {
-                    AddStatsRows(event, g_TrackGame->eventManager->results[i].name, 0, position, 0);
+                    AddStatsRows(event, g_TrackGame->eventManager->results[i].name, NULL, position, NULL);
                 }
             }
         }
@@ -2021,9 +2021,9 @@ void MPRaceInfoDlg::HandleEvent(DialogEvent* event)
                     sprintf(position, "%d", (int)g_TrackGame->eventManager->results[i].score);
                     if (g_TrackGame->mode.raceSettings.raceMode == kRaceModeTournament) {
                         sprintf(score, "%d", g_TrackGame->eventManager->results[i].points);
-                        AddStatsRows(event, g_TrackGame->eventManager->results[i].name, 0, position, score);
+                        AddStatsRows(event, g_TrackGame->eventManager->results[i].name, NULL, position, score);
                     } else {
-                        AddStatsRows(event, g_TrackGame->eventManager->results[i].name, 0, position, 0);
+                        AddStatsRows(event, g_TrackGame->eventManager->results[i].name, NULL, position, NULL);
                     }
                 }
             }
@@ -2077,12 +2077,12 @@ void CreateProfile(DialogEvent* event)
         return;
     if (g_TrackGame->profileDirectory->Contains(name)) {
         ProfileExistsDlg* dialog = new(__FILE__, 3416) ProfileExistsDlg;
-        g_TrackGame->ui->gui->ShowDialog(dialog, 0, 4, 0, event->dialog,
-                                                                     (int)name, 0, 1);
+        g_TrackGame->ui->gui->ShowDialog(dialog, 0, 4, NULL, event->dialog,
+                                                                     (int)name, NULL, 1);
         return;
     }
     sprintf(preset, "%s\\%s", "ui\\profile", name);
-    if (!CreateDirectoryA(preset, 0))
+    if (!CreateDirectoryA(preset, NULL))
         return;
     g_TrackGame->mode.ResetDefaults();
     COPY_TEXT(g_TrackGame->mode.profileName, name, 16);
@@ -2158,7 +2158,7 @@ void UserNameDlg::HandleEvent(DialogEvent* event)
             EndDialog(0);
             FindControl("OkButton", 0)->SetEnabled(0);
         } else {
-            guiUser->RequestFocus(edit, 0, 0);
+            guiUser->RequestFocus(edit, NULL, 0);
             FindControl("OkButton", 0)->SetEnabled(0);
         }
         break;
@@ -2179,7 +2179,7 @@ void UserNameDlg::HandleEvent(DialogEvent* event)
         } else {
             UIEditBox* edit = static_cast<UIEditBox*>(FindControl("EditBox", 0));
             edit->SetEditText("");
-            guiUser->RequestFocus(edit, 0, 0);
+            guiUser->RequestFocus(edit, NULL, 0);
         }
         break;
     case kDialogEditChange: {
@@ -2422,7 +2422,7 @@ void HandleMenuOk(int menu, DialogEvent* event)
         break;
     }
     case kMenuTCPAddress: {
-        address = 0;
+        address = NULL;
         UIEditBox* edit = static_cast<UIEditBox*>(event->dialog->FindControl("EditBox", 0));
         edit->GetEditText(text, 128);
         if (!strcmp(text, "")) {
@@ -2430,7 +2430,7 @@ void HandleMenuOk(int menu, DialogEvent* event)
             event->handled = 1;
             break;
         }
-        if (g_TrackGame->network->CreateAddress(DPSPGUID_TCPIP, text, "", 0, &address, &size)) {
+        if (g_TrackGame->network->CreateAddress(DPSPGUID_TCPIP, text, "", NULL, &address, &size)) {
             if (g_TrackGame->network->InitializeConnection(address, size, 4)) {
                 event->dialog->EndDialog(0xf);
                 event->handled = 1;
@@ -2577,7 +2577,7 @@ void Intro1Dlg::HandleEvent(DialogEvent* event)
     case kDialogClose:
         if (!g_TrackGame->shuttingDown) {
             Intro2Dlg* dialog = new(__FILE__, 4217) Intro2Dlg;
-            g_TrackGame->ui->gui->ShowDialog(dialog, 0, 2, 0, 0, 0, 0, 0);
+            g_TrackGame->ui->gui->ShowDialog(dialog, 0, 2, NULL, NULL, 0, NULL, 0);
         }
         break;
     case kDialogInit:
@@ -2609,7 +2609,7 @@ void Intro2Dlg::HandleEvent(DialogEvent* event)
         if (!g_TrackGame->shuttingDown) {
             if (!g_IntroSkipped) {
                 Intro3Dlg* dialog = new(__FILE__, 4256) Intro3Dlg;
-                g_TrackGame->ui->gui->ShowDialog(dialog, 0, 2, 0, 0, 0, 0, 0);
+                g_TrackGame->ui->gui->ShowDialog(dialog, 0, 2, NULL, NULL, 0, NULL, 0);
             } else {
                 g_TrackGame->ui->OpenMenu(kMenuMain);
                 g_TrackGame->ui->gui->ShowCursors(1);
@@ -2724,22 +2724,22 @@ void LeaveMenusForRace()
     }
     switch (g_TrackGame->mode.raceSettings.eventType) {
     case kEventSupercross:
-        g_TrackGame->ui->gui->ShowDialog(new(__FILE__, 4405) LoadSupercrossDlg(1), 0, 2, 0, 0, 0, 0, 0);
+        g_TrackGame->ui->gui->ShowDialog(new(__FILE__, 4405) LoadSupercrossDlg(1), 0, 2, NULL, NULL, 0, NULL, 0);
         break;
     case kEventEnduro:
-        g_TrackGame->ui->gui->ShowDialog(new(__FILE__, 4408) LoadEnduroDlg(1), 0, 2, 0, 0, 0, 0, 0);
+        g_TrackGame->ui->gui->ShowDialog(new(__FILE__, 4408) LoadEnduroDlg(1), 0, 2, NULL, NULL, 0, NULL, 0);
         break;
     case kEventStunt:
-        g_TrackGame->ui->gui->ShowDialog(new(__FILE__, 4411) LoadQuarryDlg(1), 0, 2, 0, 0, 0, 0, 0);
+        g_TrackGame->ui->gui->ShowDialog(new(__FILE__, 4411) LoadQuarryDlg(1), 0, 2, NULL, NULL, 0, NULL, 0);
         break;
     case kEventTag:
-        g_TrackGame->ui->gui->ShowDialog(new(__FILE__, 4414) LoadTagDlg(1), 0, 2, 0, 0, 0, 0, 0);
+        g_TrackGame->ui->gui->ShowDialog(new(__FILE__, 4414) LoadTagDlg(1), 0, 2, NULL, NULL, 0, NULL, 0);
         break;
     case kEventBaja:
-        g_TrackGame->ui->gui->ShowDialog(new(__FILE__, 4417) LoadBajaDlg(1), 0, 2, 0, 0, 0, 0, 0);
+        g_TrackGame->ui->gui->ShowDialog(new(__FILE__, 4417) LoadBajaDlg(1), 0, 2, NULL, NULL, 0, NULL, 0);
         break;
     case kEventNationals:
-        g_TrackGame->ui->gui->ShowDialog(new(__FILE__, 4420) LoadNationalsDlg(1), 0, 2, 0, 0, 0, 0, 0);
+        g_TrackGame->ui->gui->ShowDialog(new(__FILE__, 4420) LoadNationalsDlg(1), 0, 2, NULL, NULL, 0, NULL, 0);
         break;
     }
 }
@@ -2748,8 +2748,8 @@ void GhostReplayDlg::HandleEvent(DialogEvent* event)
 {
     switch (event->kind) {
     case kDialogInit: {
-        ghostPage = 0;
-        replayPage = 0;
+        ghostPage = NULL;
+        replayPage = NULL;
         UIMultiState* tab = static_cast<UIMultiState*>(FindControl("TabLeft", 4));
         tab->SetStateTextFromResource(0, g_TrackGame->resourceInstance, 0x143a);
         tab->SetStateTextFromResource(1, g_TrackGame->resourceInstance, 0x143a);
@@ -2766,11 +2766,11 @@ void GhostReplayDlg::HandleEvent(DialogEvent* event)
         if (!_stricmp("Back", event->controlName)) {
             if (ghostPage) {
                 ghostPage->Release();
-                ghostPage = 0;
+                ghostPage = NULL;
             }
             if (replayPage) {
                 replayPage->Release();
-                replayPage = 0;
+                replayPage = NULL;
             }
             event->dialog->EndDialog(0);
             event->handled = 1;
@@ -2780,7 +2780,7 @@ void GhostReplayDlg::HandleEvent(DialogEvent* event)
         } else if (!_stricmp("TabRight", event->controlName)) {
             OpenPage(1);
         } else if (!_stricmp("Help", event->controlName)) {
-            g_TrackGame->mode.OpenHelp("MCM2HELP", 0);
+            g_TrackGame->mode.OpenHelp("MCM2HELP", NULL);
         } else if (!_stricmp("Start", event->controlName)) {
             if (ghostPage)
                 ghostPage->RaceSelectedGhost();
@@ -2801,23 +2801,23 @@ void GhostReplayDlg::OpenPage(int page)
     area.bottom = 395;
     if (ghostPage && page != 0) {
         ghostPage->Release();
-        ghostPage = 0;
+        ghostPage = NULL;
     }
     if (replayPage && page != 1) {
         replayPage->Release();
-        replayPage = 0;
+        replayPage = NULL;
     }
     switch (page) {
     case 0:
         if (!ghostPage) {
             ghostPage = new(__FILE__, 4498) GhostFilesDlg;
-            g_TrackGame->ui->gui->ShowDialog(ghostPage, 0, 1, &area, this, 0, 0, 1);
+            g_TrackGame->ui->gui->ShowDialog(ghostPage, 0, 1, &area, this, 0, NULL, 1);
         }
         break;
     case 1:
         if (!replayPage) {
             replayPage = new(__FILE__, 4504) ReplayFilesDlg;
-            g_TrackGame->ui->gui->ShowDialog(replayPage, 0, 1, &area, this, 0, 0, 1);
+            g_TrackGame->ui->gui->ShowDialog(replayPage, 0, 1, &area, this, 0, NULL, 1);
         }
         break;
     }
@@ -2829,9 +2829,9 @@ void GhostFilesDlg::HandleEvent(DialogEvent* event)
     switch (event->kind) {
     case kDialogInit:
         fileHeaderCount = 0;
-        fileHeaders = 0;
+        fileHeaders = NULL;
         filePathCount = 0;
-        filePaths = 0;
+        filePaths = NULL;
         ListGhostFiles();
         FindControl("LstLaps", 0)->Show(0, 1);
         FindControl("TxtLaps", 0)->Show(0, 1);
@@ -2843,17 +2843,17 @@ void GhostFilesDlg::HandleEvent(DialogEvent* event)
                 sprintf(text, "%s, %s", list->GetRowText(-1),
                         fileHeaders[list->GetRowData(-1)].description);
                 ChoiceDlg* dialog = new(__FILE__, 4533) ChoiceDlg;
-                guiManager->ShowDialog(dialog, 0, 4, 0,
-                                                  this, 0, 0, 1);
-                dialog->SetTextsOrResources(0, 0x143c, text, 0, 0, 0x143e, 0, 0, 0, 0x143d);
+                guiManager->ShowDialog(dialog, 0, 4, NULL,
+                                                  this, 0, NULL, 1);
+                dialog->SetTextsOrResources(NULL, 0x143c, text, 0, NULL, 0x143e, NULL, 0, NULL, 0x143d);
             }
         } else if (!_stricmp("ButDescription", event->controlName)) {
             if (fileHeaderCount) {
                 COPY_TEXT(editedDescription, static_cast<UIListBox*>(FindControl("LstDesc", 3))->GetRowText(-1), 32);
                 EditBoxDlg* dialog = new(__FILE__, 4545) EditBoxDlg;
-                guiManager->ShowDialog(dialog, 0, 4, 0,
-                                                  this, 0, 0, 1);
-                dialog->EditWithResources(0, 0x143f, 0, 0, editedDescription, 32);
+                guiManager->ShowDialog(dialog, 0, 4, NULL,
+                                                  this, 0, NULL, 1);
+                dialog->EditWithResources(NULL, 0x143f, NULL, 0, editedDescription, 32);
             }
         }
         break;
@@ -2902,8 +2902,8 @@ void GhostFilesDlg::ListGhostFiles()
             DebugFree(filePaths[i], __FILE__, 4603);
         DebugFree(filePaths, __FILE__, 4605);
     }
-    fileHeaders = 0;
-    filePaths = 0;
+    fileHeaders = NULL;
+    filePaths = NULL;
     filePathCount = 0;
     fileHeaderCount = 0;
     static_cast<UIListBox*>(FindControl("LstTrack", 3))->RemoveAllRows();
@@ -2952,7 +2952,7 @@ int GhostFilesDlg::AddGhostFile(const char* path)
                                                               header.raceSettings.trackName, "env", env);
             g_TrackGame->sceneObject->SetSceneDirectory(env);
             rider->AddRow(header.racers[0].name, 0, 0);
-            g_TrackGame->sceneObject->ReadSceneName(text, header.raceSettings.trackName, 0, "scn", 0, 0);
+            g_TrackGame->sceneObject->ReadSceneName(text, header.raceSettings.trackName, 0, "scn", NULL, NULL);
             COPY_TEXT(name, text, 128);
             if (!_stricmp(name, "no name"))
                 g_TrackGame->LoadResourceString(0x143b, name, 128);
@@ -2984,9 +2984,9 @@ void ReplayFilesDlg::HandleEvent(DialogEvent* event)
     switch (event->kind) {
     case kDialogInit:
         fileHeaderCount = 0;
-        fileHeaders = 0;
+        fileHeaders = NULL;
         filePathCount = 0;
-        filePaths = 0;
+        filePaths = NULL;
         ListReplayFiles();
         break;
     case kDialogCommand:
@@ -2996,17 +2996,17 @@ void ReplayFilesDlg::HandleEvent(DialogEvent* event)
                 sprintf(text, "%s, %s", list->GetRowText(-1),
                         fileHeaders[list->GetRowData(-1)].description);
                 ChoiceDlg* dialog = new(__FILE__, 4744) ChoiceDlg;
-                guiManager->ShowDialog(dialog, 0, 4, 0,
-                                                  this, 0, 0, 1);
-                dialog->SetTextsOrResources(0, 0x143c, text, 0, 0, 0x143e, 0, 0, 0, 0x143d);
+                guiManager->ShowDialog(dialog, 0, 4, NULL,
+                                                  this, 0, NULL, 1);
+                dialog->SetTextsOrResources(NULL, 0x143c, text, 0, NULL, 0x143e, NULL, 0, NULL, 0x143d);
             }
         } else if (!_stricmp("ButDescription", event->controlName)) {
             if (fileHeaderCount) {
                 COPY_TEXT(editedDescription, static_cast<UIListBox*>(FindControl("LstDesc", 3))->GetRowText(-1), 32);
                 EditBoxDlg* dialog = new(__FILE__, 4756) EditBoxDlg;
-                guiManager->ShowDialog(dialog, 0, 4, 0,
-                                                  this, 0, 0, 1);
-                dialog->EditWithResources(0, 0x143f, 0, 0, editedDescription, 32);
+                guiManager->ShowDialog(dialog, 0, 4, NULL,
+                                                  this, 0, NULL, 1);
+                dialog->EditWithResources(NULL, 0x143f, NULL, 0, editedDescription, 32);
             }
         }
         break;
@@ -3055,8 +3055,8 @@ void ReplayFilesDlg::ListReplayFiles()
             DebugFree(filePaths[i], __FILE__, 4814);
         DebugFree(filePaths, __FILE__, 4816);
     }
-    fileHeaders = 0;
-    filePaths = 0;
+    fileHeaders = NULL;
+    filePaths = NULL;
     filePathCount = 0;
     fileHeaderCount = 0;
     static_cast<UIListBox*>(FindControl("LstTrack", 3))->RemoveAllRows();
@@ -3124,11 +3124,11 @@ int ReplayFilesDlg::AddReplayFile(const char* path)
             laps->AddRow(name, 0, 0);
             rider->AddRow(header.racers[0].name, 0, 0);
             g_TrackGame->sceneObject->ReadSceneName(text, header.raceSettings.trackName, header.raceSettings.trackNumber,
-                                                                      "scn", 0, 0);
+                                                                      "scn", NULL, NULL);
             if (!_stricmp(text, "no name")) {
                 g_TrackGame->LoadResourceString(0x143b, name, 128);
             } else if ((header.raceSettings.eventType == kEventBaja || header.raceSettings.eventType == kEventEnduro) && header.raceSettings.randomGates) {
-                g_TrackGame->sceneObject->ReadSceneName(text, header.raceSettings.trackName, 0, "scn", 0, 0);
+                g_TrackGame->sceneObject->ReadSceneName(text, header.raceSettings.trackName, 0, "scn", NULL, NULL);
                 sprintf(name, "%s, #%d", text, header.raceSettings.gateSeed);
             } else {
                 strcpy(name, text);
@@ -3223,9 +3223,9 @@ void EditBoxDlg::HandleEvent(DialogEvent* event)
 {
     switch (event->kind) {
     case kDialogInit:
-        editBuffer = 0;
+        editBuffer = NULL;
         editBufferSize = 0;
-        guiUser->RequestFocus(FindControl("EditBox", 0), 0, 0);
+        guiUser->RequestFocus(FindControl("EditBox", 0), NULL, 0);
         break;
     case kDialogCommand:
         if (!_stricmp("OkButton", event->controlName)) {

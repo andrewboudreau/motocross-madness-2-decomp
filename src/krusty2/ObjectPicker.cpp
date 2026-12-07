@@ -17,11 +17,11 @@ float FastInvSqrt(float x);
 
 ObjectPicker::ObjectPicker(int flags) : GameObject(flags)
 {
-    pickCursor = 0;
+    pickCursor = NULL;
     lastPickX = 0;
     lastPickY = 0;
-    cursorBindingX = 0;
-    cursorBindingY = 0;
+    cursorBindingX = NULL;
+    cursorBindingY = NULL;
 }
 
 ObjectPicker* ObjectPicker::Create(void* target, TextureMapManager* textures,
@@ -52,12 +52,12 @@ ObjectPicker* ObjectPicker::Create(void* target, TextureMapManager* textures,
             g_TrackGame->controlInterface->mouse->AttachBinding(cursorBindingY);
         }
         pickCursor = (GameCursor*)(new(__FILE__, 66) GameCursor(1))
-                         ->CreateBound(renderContext, cursorBindingX, cursorBindingY, "cursor.tga", textures, 0, 0, 0);
+                         ->CreateBound(renderContext, cursorBindingX, cursorBindingY, "cursor.tga", textures, NULL, NULL, NULL);
         AppendChild(pickCursor, -1);
     }
     if (!pickCursor) {
         delete this;
-        return 0;
+        return NULL;
     }
     return this;
 }

@@ -36,12 +36,12 @@ ParticleManager::ParticleManager(int flags) : GameObject(flags)
     gravity.x = 0.0f;
     gravity.y = -64.0f;
     gravity.z = 0.0f;
-    texture = 0;
+    texture = NULL;
     for (int i = 0; i < 1000; i++)
-        particles[i] = 0;
-    vertexBuffer = 0;
-    indexBufferObject = 0;
-    indices = 0;
+        particles[i] = NULL;
+    vertexBuffer = NULL;
+    indexBufferObject = NULL;
+    indices = NULL;
     field_0x1f90 = 1;
 }
 
@@ -81,14 +81,14 @@ ParticleManager* ParticleManager::Create(int parentArg, TextureMapManager* textu
     ((ParticleRenderContext*)renderContext)->device->direct3D->CreateVertexBuffer(&desc, &quadVertexBuffer, 0);
 
     void* data;
-    quadVertexBuffer->Lock(DDLOCK_WAIT, &data, 0);
+    quadVertexBuffer->Lock(DDLOCK_WAIT, &data, NULL);
     memset(data, 0, 4000 * 0x20);
     quadVertexBuffer->Unlock();
 
     indices = new(__FILE__, 1192) unsigned short[6000];
     if (!vertexBuffer || !indices || !indexBufferObject) {
         Release();
-        return 0;
+        return NULL;
     }
     for (i = 0; i < 1000; i++) {
         indices[i * 6] = i * 4;
@@ -161,7 +161,7 @@ ParticleManager* ParticleManager::Create(int parentArg, TextureMapManager* textu
         g_particleCellUVs[i].v3 = v;
     }
 
-    texture = reinterpret_cast<ParticleTexture*>(TerrainLoadTexture(textures, textureName, 0x115c, 0, 0, 5, 6, 0, 0x80,
+    texture = reinterpret_cast<ParticleTexture*>(TerrainLoadTexture(textures, textureName, 0x115c, NULL, 0, 5, 6, NULL, 0x80,
                                     0xff00ff, 1, 1));
     texture->CreateTextureSurface(1, 0, 0);
 
@@ -276,7 +276,7 @@ int ParticleManager::Render3D()
     ParticleVertexBuffer* source = indexBufferObject;
     ParticleVertexBuffer* transformed = vertexBuffer;
     char* data;
-    source->Lock(1, (void**)&data, 0);
+    source->Lock(1, (void**)&data, NULL);
     for (i = 0; i < activeCount; i++) {
         float* out = (float*)(data + i * 0x20);
         out[0] = particles[i]->position.x;
@@ -286,7 +286,7 @@ int ParticleManager::Render3D()
     source->Unlock();
     transformed->ProcessVertices(1, 0, activeCount, source, 0, target->device, 0);
     char* screen;
-    transformed->Lock(1, (void**)&screen, 0);
+    transformed->Lock(1, (void**)&screen, NULL);
     for (i = 0; i < activeCount; i++)
         particles[i]->vertex = (ParticleVertex*)(screen + i * 0x20);
 
@@ -357,7 +357,7 @@ int ParticleManager::Render3D()
     frame.m[3][1] = lightY;
     frame.m[3][2] = lightZ;
     frame.m[3][3] = 1.0f;
-    lightManager->LightVertices(&frame, 4, cornerNormals, corners, 0xc, 0);
+    lightManager->LightVertices(&frame, 4, cornerNormals, corners, 0xc, NULL);
     for (i = 0; i < 4; i++)
         corners[i].color &= 0xffffff;
 
@@ -367,7 +367,7 @@ int ParticleManager::Render3D()
     unsigned int alpha = 0;
     unsigned int specular = 0;
     ParticleCornerVertex* quads;
-    quadVertexBuffer->Lock(1, (void**)&quads, 0);
+    quadVertexBuffer->Lock(1, (void**)&quads, NULL);
     for (i = 0; i < visibleCount; i++) {
         Particle* particle = visible[i];
         ParticleCornerVertex* vertex = (ParticleCornerVertex*)particle->vertex;

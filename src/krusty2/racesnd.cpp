@@ -45,49 +45,49 @@ RaceSound::RaceSound(int flags) : GameObject(flags)
     int i;
     int k;
 
-    lastListenerRacer = 0;
+    lastListenerRacer = NULL;
     lastListenerPosition = 99;
     ohClock = 0;
     applauseClock = 0;
     stuntApplauseClock = 0;
-    streamChannel = 0;
+    streamChannel = NULL;
     channelsInUse = 0;
-    currentRacer = 0;
+    currentRacer = NULL;
     lastListenerLap = 0;
     lastListenerGate = 0;
-    waypointSound = 0;
-    crowdLoop = 0;
-    listenerRacer = 0;
+    waypointSound = NULL;
+    crowdLoop = NULL;
+    listenerRacer = NULL;
     field_0x30 = 0;
-    raceView = 0;
-    listenerCamera = 0;
-    engineGroup = 0;
-    effectsGroup = 0;
-    field_0x40 = 0;
-    itSound = 0;
+    raceView = NULL;
+    listenerCamera = NULL;
+    engineGroup = NULL;
+    effectsGroup = NULL;
+    field_0x40 = NULL;
+    itSound = NULL;
     field_0x58 = 0;
     field_0x5c = 0;
     field_0x60 = 0;
     field_0x64 = 0;
-    launchSound = 0;
-    bonusSound = 0;
+    launchSound = NULL;
+    bonusSound = NULL;
     assignChannelsPending = 1;
     musicVolume = 0;
-    applause1 = 0;
-    applause2 = 0;
-    applause3 = 0;
+    applause1 = NULL;
+    applause2 = NULL;
+    applause3 = NULL;
     for (i = 0; i < 11; i++) {
         crashHandled[i] = 0;
         racerFallSound[i] = 0;
         racerWreckSound[i] = 0;
-        engineChannels[i].sampleBuffer = 0;
+        engineChannels[i].sampleBuffer = NULL;
         engineChannels[i].sampleBuffer = DebugMalloc(44100, __FILE__, 77);
         memset(engineChannels[i].sampleBuffer, 0, 44100);
     }
     for (i = 0; i < 6; i++)
-        wreckSounds[i] = 0;
+        wreckSounds[i] = NULL;
     for (i = 0; i < 6; i++)
-        fallSounds[i] = 0;
+        fallSounds[i] = NULL;
     for (k = 0; k < 3; k++) {
         memset(idleSamples[k], 0, sizeof(idleSamples[k]));
         memset(lowTorqueSamples[k], 0, sizeof(lowTorqueSamples[k]));
@@ -109,48 +109,48 @@ RaceSound::~RaceSound()
         for (i = 0; i < 10; i++) {
             if (idleSamples[k][i])
                 DebugFree(idleSamples[k][i], __FILE__, 128);
-            idleSamples[k][i] = 0;
+            idleSamples[k][i] = NULL;
         }
         for (i = 0; i < 10; i++) {
             if (lowTorqueSamples[k][i])
                 DebugFree(lowTorqueSamples[k][i], __FILE__, 132);
-            lowTorqueSamples[k][i] = 0;
+            lowTorqueSamples[k][i] = NULL;
         }
         for (i = 0; i < 10; i++) {
             if (midTorqueSamples[k][i])
                 DebugFree(midTorqueSamples[k][i], __FILE__, 136);
-            midTorqueSamples[k][i] = 0;
+            midTorqueSamples[k][i] = NULL;
         }
         for (i = 0; i < 10; i++) {
             if (highTorqueSamples[k][i])
                 DebugFree(highTorqueSamples[k][i], __FILE__, 140);
-            highTorqueSamples[k][i] = 0;
+            highTorqueSamples[k][i] = NULL;
         }
         for (i = 0; i < 10; i++) {
             if (powerBandSamples[k][i])
                 DebugFree(powerBandSamples[k][i], __FILE__, 144);
-            powerBandSamples[k][i] = 0;
+            powerBandSamples[k][i] = NULL;
         }
         for (i = 0; i < 10; i++) {
             if (decelSamples[k][i])
                 DebugFree(decelSamples[k][i], __FILE__, 148);
-            decelSamples[k][i] = 0;
+            decelSamples[k][i] = NULL;
         }
         for (i = 0; i < 10; i++) {
             if (sputterSamples[k][i])
                 DebugFree(sputterSamples[k][i], __FILE__, 152);
-            sputterSamples[k][i] = 0;
+            sputterSamples[k][i] = NULL;
         }
         for (i = 0; i < 10; i++) {
             if (revSamples[k][i])
                 DebugFree(revSamples[k][i], __FILE__, 156);
-            revSamples[k][i] = 0;
+            revSamples[k][i] = NULL;
         }
     }
     for (i = 0; i < 11; i++) {
         if (engineChannels[i].sampleBuffer)
             DebugFree(engineChannels[i].sampleBuffer, __FILE__, 177);
-        engineChannels[i].sampleBuffer = 0;
+        engineChannels[i].sampleBuffer = NULL;
     }
     SoundSystem()->SetPrimaryVolume(-10000);
     Release();
@@ -194,7 +194,7 @@ RaceSound* RaceSound::Create(void* owner, BikeRace* view,
     enginePresent[1] = 0;
     enginePresent[2] = 0;
     iterator = 0;
-    while ((racer = raceView->NextBike(&iterator)) != 0) {
+    while ((racer = raceView->NextBike(&iterator)) != NULL) {
         if (racer->engineSize < 250) {
             enginePresent[0] = 1;
             if (racer == raceView->localRacer)
@@ -480,14 +480,14 @@ void RaceSound::AssignChannels()
     float volume;
 
     for (i = 0; i < 11; i++) {
-        engineChannels[i].channelRacer = 0;
-        engineChannels[i].channelSound = 0;
+        engineChannels[i].channelRacer = NULL;
+        engineChannels[i].channelSound = NULL;
         engineChannels[i].voiceIndex = -1;
         engineChannels[i].engine = 0;
         engineChannels[i].sampleKind = 0;
         engineChannels[i].sampleBytes = 0;
         engineChannels[i].sampleOffset = 0;
-        engineChannels[i].streamSample = 0;
+        engineChannels[i].streamSample = NULL;
         engineChannels[i].nextSampleKind = 0;
         engineChannels[i].fillHalf = 1;
         engineChannels[i].wasThrottleOn = 0;
@@ -503,7 +503,7 @@ void RaceSound::AssignChannels()
 
     iterator = 0;
     count = 0;
-    while ((racer = raceView->NextBike(&iterator)) != 0) {
+    while ((racer = raceView->NextBike(&iterator)) != NULL) {
         engineChannels[count].channelRacer = racer;
         if (racer->engineSize < 250)
             engineChannels[count].engine = 0;
@@ -623,7 +623,7 @@ int RaceSound::UpdateRacerSounds(float frameTime)
                 (int)GroundDistance(&listenerCamera->eyePosition, (Vector3*)&engineChannels[i].channelRacer->position);
         } else {
             engineChannels[i].cameraDistance = 1000000;
-            engineChannels[i].channelSound = 0;
+            engineChannels[i].channelSound = NULL;
         }
     }
     qsort(engineChannels, channelsInUse, sizeof(EngineSoundChannel), CompareChannels);
@@ -632,7 +632,7 @@ int RaceSound::UpdateRacerSounds(float frameTime)
         if (engineChannels[i].channelSound && i >= 4) {
             engineVoiceInUse[engineChannels[i].voiceIndex] = 0;
             engineChannels[i].channelSound->Stop(1);
-            engineChannels[i].channelSound = 0;
+            engineChannels[i].channelSound = NULL;
             engineChannels[i].voiceIndex = -1;
         }
         if (!engineChannels[i].channelSound && i < 4) {
@@ -894,7 +894,7 @@ int RaceSound::OnControlPress(ControlEvent* event, InputButtonState* entry)
     if (!event->kind) {
         switch (event->control) {
         case DIK_V:
-            if (!g_TrackGame->controlInterface->keyboard->IsButtonDown(DIK_V, kModifierCtrl, 0))
+            if (!g_TrackGame->controlInterface->keyboard->IsButtonDown(DIK_V, kModifierCtrl, NULL))
                 break;
             if (!eaxEnabled) {
                 environment.environment = EAX_ENVIRONMENT_ARENA;
@@ -914,7 +914,7 @@ int RaceSound::OnControlPress(ControlEvent* event, InputButtonState* entry)
             SoundSystem()->SetEAXListenerParameters(&environment);
             break;
         case DIK_C:
-            if (!g_TrackGame->controlInterface->keyboard->IsButtonDown(DIK_C, kModifierCtrl, 0))
+            if (!g_TrackGame->controlInterface->keyboard->IsButtonDown(DIK_C, kModifierCtrl, NULL))
                 break;
             if (g_TrackGame->mode.raceSettings.eventType != kEventSupercross)
                 break;
@@ -941,7 +941,7 @@ int RaceSound::OnControlPress(ControlEvent* event, InputButtonState* entry)
                 crowdSounds->SetMemberVolume(musicVolume);
             return 1;
         case DIK_S:
-            if (!g_TrackGame->controlInterface->keyboard->IsButtonDown(DIK_S, kModifierCtrl, 0))
+            if (!g_TrackGame->controlInterface->keyboard->IsButtonDown(DIK_S, kModifierCtrl, NULL))
                 break;
             g_TrackGame->mode.soundOn = !g_TrackGame->mode.soundOn;
             if (g_TrackGame->mode.soundOn) {
@@ -1199,7 +1199,7 @@ void RaceSound::ReadSample(const char* name, void** data, int* size)
         bytes = waveHeader.dataSize;
         buffer = DebugMalloc(bytes, __FILE__, 1652);
         if (!buffer) {
-            *data = 0;
+            *data = NULL;
             *size = 0;
         } else {
             stream->Read(buffer, 1, bytes);

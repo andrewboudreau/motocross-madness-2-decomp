@@ -55,7 +55,7 @@ VisibilityQuadTree::VisibilityQuadTree(int flags)
 {
     g_collisionQuadTree = this;
     liveNodeCount = 0;
-    rootNode = 0;
+    rootNode = NULL;
     for (int i = 0; i < 16; i++) {
         g_visibilityBoxVertices[i].color = 0x2000ffff;
         g_visibilityBoxVertices[i].specular = 0;
@@ -65,7 +65,7 @@ VisibilityQuadTree::VisibilityQuadTree(int flags)
 
 VisibilityQuadTree::~VisibilityQuadTree()
 {
-    g_collisionQuadTree = 0;
+    g_collisionQuadTree = NULL;
 }
 
 GameObject* VisibilityQuadTree::Setup(int parentArg, float x0, float z0, float x1, float z1, float minCell)
@@ -91,17 +91,17 @@ int VisibilityQuadTree::Query(float x, float z, Camera* camera)
         return 0;
     queryStamp++;
     g_pQuadTree = this;
-    resultArray = 0;
+    resultArray = NULL;
     stateFlags |= 1;
     VisibilityResultList list;
-    list.head = 0;
+    list.head = NULL;
     if (rootNode) {
         ((VisibilityQuadTreeNode*)rootNode)->Traverse((int)((x - worldMinX - worldMinX) * quantScale),
                                                       (int)(z * quantScale), (QuadTreeResultLink*)&list, 0, 0, 0x4000, camera);
     }
     queryListHead = queryCursor = list.head;
     sortedCount = 0;
-    itemCursor = 0;
+    itemCursor = NULL;
     stateFlags |= 1;
     return 1;
 }
@@ -120,7 +120,7 @@ __forceinline QuadTreeResultLink* VisibilityQuadTreeNode::VisitChild(
     center->x = (i & 2) ? centerX + halfExtent : centerX - halfExtent;
     center->z = (i & 1) ? centerZ + halfExtent : centerZ - halfExtent;
     if (!g_visibilityClipper->TestBox(camera, camera->screenMatrix[0].m[0], &center->x,
-                                      &extent->x, 0, cornersInside, 0))
+                                      &extent->x, NULL, cornersInside, NULL))
         return tail;
     int childX = (i & 2) ? midX : nodeX;
     int childZ = (i & 1) ? midZ : nodeZ;
@@ -176,7 +176,7 @@ QuadTreeResultLink* VisibilityQuadTreeNode::Traverse(int x, int z, QuadTreeResul
         if (tail)
             tail->next = cell;
         cell->item = this;
-        cell->next = 0;
+        cell->next = NULL;
         return cell;
     }
     return tail;
@@ -241,7 +241,7 @@ __forceinline void VisibilityQuadTreeNode::DrawChild(
     center->x = (i & 2) ? centerX + halfExtent : centerX - halfExtent;
     center->z = (i & 1) ? centerZ + halfExtent : centerZ - halfExtent;
     if (!g_visibilityClipper->TestBox(camera, camera->screenMatrix[0].m[0], &center->x,
-                                      &extent->x, 0, cornersInside, 0))
+                                      &extent->x, NULL, cornersInside, NULL))
         return;
     DrawBox(camera->Owner(), &center->x, &extent->x);
     if (*cornersInside != 8)

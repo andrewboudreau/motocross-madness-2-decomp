@@ -11,7 +11,7 @@ ColorMapper* ColorMapper::LoadShared(const char* name)
     ColorMapper* mapper;
 
     if (!entry)
-        return 0;
+        return NULL;
     if (entry->object) {
         ((ColorMapper*)entry->object)->AddRef();
         return (ColorMapper*)entry->object;
@@ -105,7 +105,7 @@ ColorMapper::~ColorMapper()
 {
     void* entry = g_ResourceManager->FindItemByObject(this);
     if (entry)
-        g_ResourceManager->SetItemObject(entry, 0);
+        g_ResourceManager->SetItemObject(entry, NULL);
 }
 
 unsigned char* ColorMapper::GetColors()

@@ -20,13 +20,13 @@
 
 GameCursor::GameCursor(int flags) : GameObject(flags)
 {
-    bindingX = 0;
-    bindingY = 0;
-    cursorTexture = 0;
+    bindingX = NULL;
+    bindingY = NULL;
+    cursorTexture = NULL;
     currentFrame = 0;
     hotSpotX = 1;
     hotSpotY = 1;
-    backgroundImage = 0;
+    backgroundImage = NULL;
     backgroundRegion = -1;
     redrawFrames = 0;
     drawScale = 1.0f;
@@ -39,7 +39,7 @@ GameObject* GameCursor::CreateBound(void* target, ControlBinding* x, ControlBind
     GameObject::SetRenderContext(target);
     hotSpotX = 1;
     hotSpotY = 1;
-    cursorTexture = 0;
+    cursorTexture = NULL;
     backgroundImage = background;
     if (background)
         backgroundRegion = background->AllocRegion(0);
@@ -48,25 +48,25 @@ GameObject* GameCursor::CreateBound(void* target, ControlBinding* x, ControlBind
     if (LoadCursorTexture(image, textures, palette, palette8))
         return this;
     Release();
-    return 0;
+    return NULL;
 }
 
 GameObject* GameCursor::Create(void* target, const char* image, TextureMapManager* textures,
                                               BackgroundImage* background, void* palette, Palette8* palette8)
 {
     GameObject::SetRenderContext(target);
-    bindingX = 0;
-    bindingY = 0;
+    bindingX = NULL;
+    bindingY = NULL;
     hotSpotX = 1;
     hotSpotY = 1;
-    cursorTexture = 0;
+    cursorTexture = NULL;
     backgroundImage = background;
     if (background)
         backgroundRegion = background->AllocRegion(0);
     if (LoadCursorTexture(image, textures, palette, palette8))
         return this;
     Release();
-    return 0;
+    return NULL;
 }
 
 GameCursor::~GameCursor()
@@ -80,7 +80,7 @@ GameCursor::~GameCursor()
 int GameCursor::LoadCursorTexture(const char* image, TextureMapManager* textures, void* palette,
                                       Palette8* palette8)
 {
-    TgaFile* file = LoadFile(image, 0, (int)g_ResourceManager);
+    TgaFile* file = LoadFile(image, NULL, (int)g_ResourceManager);
     if (!file)
         return 0;
 
@@ -91,15 +91,15 @@ int GameCursor::LoadCursorTexture(const char* image, TextureMapManager* textures
     cursorTexture = new(__FILE__, 128) PCTextureMap(textures, 1);
 
     if (file->bitsPerPixel == 32) {
-        if (!cursorTexture->CreateSurface(file->bits, width, height, width, width, 0x22b8, 0x115c, 0, 4, 0,
-                                             0, 0, 2, 1, 0, 0x80, 0xff00ff))
+        if (!cursorTexture->CreateSurface(file->bits, width, height, width, width, 0x22b8, 0x115c, NULL, 4, NULL,
+                                             0, 0, 2, 1, NULL, 0x80, 0xff00ff))
             goto failed;
     } else {
         if (!cursorTexture->CreateSurface(file->bits, width, height, width, width,
                                              file->bitsPerPixel == 16 ? 0x22b : 0x378,
                                              ((PCRenderTarget*)renderContext)->surfacePixelFormat,
                                              (ColorMapper*)palette, 4,
-                                             ((PCRenderTarget*)renderContext)->targetDisplay->surfacePalette, 0, 0, 2, 1, 0,
+                                             ((PCRenderTarget*)renderContext)->targetDisplay->surfacePalette, 0, 0, 2, 1, NULL,
                                              0x80, 0xff00ff))
             goto failed;
         cursorTexture->ApplyColorKey(0xff00ff);
@@ -146,7 +146,7 @@ int GameCursor::RenderPost3D()
         frame.right = 10;
         frame.bottom = 10;
         AdjustWindowRectEx(&frame, GetWindowLongA((HWND)g_TrackGame->windowHandle, GWL_STYLE),
-                           GetMenu((HWND)g_TrackGame->windowHandle) != 0,
+                           GetMenu((HWND)g_TrackGame->windowHandle) != NULL,
                            GetWindowLongA((HWND)g_TrackGame->windowHandle, GWL_EXSTYLE));
         client.left = UNKNOWN_ABS(frame.left) + window.left;
         client.right += UNKNOWN_ABS(frame.left);
@@ -200,15 +200,15 @@ int GameCursor::RenderPost3D()
     if (backgroundImage) {
         PCTextureMap* frame = currentFrame ? (PCTextureMap*)currentFrame : cursorTexture;
         backgroundImage->DrawImageRect(frame, s_destination.left, s_destination.top, (CameraRect*)&s_source,
-                                          (frame->usesColorKey != 0) + 0x10, backgroundRegion, 0, &redrawFrames, 0);
+                                          (frame->usesColorKey != 0) + 0x10, backgroundRegion, 0, &redrawFrames, NULL);
     } else if (currentFrame) {
         if (((PCRenderTarget*)renderContext)->renderSurface->Blt(&s_destination, ((PCTextureMap*)currentFrame)->systemSurface, &s_source,
-                (((PCTextureMap*)currentFrame)->usesColorKey ? DDBLT_KEYSRC : 0) + DDBLT_WAIT, 0))
+                (((PCTextureMap*)currentFrame)->usesColorKey ? DDBLT_KEYSRC : 0) + DDBLT_WAIT, NULL))
             goto failed;
     } else {
         PCTextureMap* image = cursorTexture;
         if (((PCRenderTarget*)renderContext)->renderSurface->Blt(&s_destination, image->systemSurface, &s_source,
-                (image->usesColorKey ? DDBLT_KEYSRC : 0) + DDBLT_WAIT, 0))
+                (image->usesColorKey ? DDBLT_KEYSRC : 0) + DDBLT_WAIT, NULL))
             goto failed;
     }
     return 1;

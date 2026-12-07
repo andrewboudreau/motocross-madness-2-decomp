@@ -21,7 +21,9 @@ PATHs (files or directories) narrow the files rewritten; every unit is still par
 header's spots are found through the units that include it. --exclude and --exclude-from
 work as in tools/brace_own_line.py. Before a file is written the tool checks that its token
 sequence differs only by `0` -> `NULL` at the reported spots. The object code is proved by
-compiling: tools/objproof.py must find every affected unit IDENTICAL. clang-tidy comes from
+compiling: tools/objproof.py must find every affected unit IDENTICAL. A header or unit can
+use the pointer before anything it includes defines NULL; objproof then reports that unit
+as an ERROR (C2065, the file and line named): keep `0` in that file (restore it) and rerun. clang-tidy comes from
 the `clang-tidy` Python package (or PATH); --vc6-root (default $VC6_ROOT) supplies
 VC98/INCLUDE. Without --apply the tool lists the totals and exits 0.
 """

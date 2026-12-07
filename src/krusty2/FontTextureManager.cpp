@@ -14,7 +14,7 @@ LoadedFontTextureManager::LoadedFontTextureManager()
 
 FontTextureManager::FontTextureManager()
 {
-    firstNode = 0;
+    firstNode = NULL;
     nodeCount = 0;
 }
 
@@ -25,7 +25,7 @@ FontTextureManager::~FontTextureManager()
 
 void FontTextureManager::AddFont(FontTexture* font)
 {
-    FontTextureNode* last = 0;
+    FontTextureNode* last = NULL;
     FontTextureNode* node;
 
     for (node = firstNode; node; node = node->next)
@@ -41,7 +41,7 @@ void FontTextureManager::AddFont(FontTexture* font)
 //! codegen: each branch of the unlink ends in its own `delete node` -> FONTTEXTURE.md#fonttexturemanagerdeletefont
 void FontTextureManager::DeleteFont(FontTexture* font)
 {
-    FontTextureNode* previous = 0;
+    FontTextureNode* previous = NULL;
     FontTextureNode* node;
 
     for (node = firstNode; node; node = node->next) {
@@ -65,7 +65,7 @@ void FontTextureManager::DeleteFonts()
 {
     FontTextureNode* node;
 
-    while ((node = firstNode) != 0) {
+    while ((node = firstNode) != NULL) {
         firstNode = node->next;
         FontTexture::Destroy(node->font);
         delete node;

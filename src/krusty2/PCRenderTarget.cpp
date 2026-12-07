@@ -18,13 +18,13 @@
 PCRenderTarget::PCRenderTarget()
 {
     memset(&deviceGuid, 0, sizeof(deviceGuid));
-    renderSurface = 0;
-    device = 0;
-    zbuffer = 0;
+    renderSurface = NULL;
+    device = NULL;
+    zbuffer = NULL;
     textureFormatCount = 0;
     zbufferFormatCount = 0;
-    textureFormats = 0;
-    zbufferFormats = 0;
+    textureFormats = NULL;
+    zbufferFormats = NULL;
     fillMode = 3;
     memset(renderStates, 0, sizeof(renderStates));
     for (int i = 0; i < 300; i++)
@@ -84,7 +84,7 @@ RenderTarget* PCRenderTarget::InitializeRenderTarget(PCVideoCard* display, const
             desc.height = targetHeight;
             desc.pixelFormat = zbufferFormats[i];
             desc.pixelFormat.size = sizeof(DDPixelFormat);
-            long result = targetDisplay->directDraw->CreateSurface(&desc, &zbuffer, 0);
+            long result = targetDisplay->directDraw->CreateSurface(&desc, &zbuffer, NULL);
             if (result == DDERR_OUTOFVIDEOMEMORY || result != 0)
                 goto fail;
             if (renderSurface->AddAttachedSurface(zbuffer) != 0)
@@ -105,7 +105,7 @@ RenderTarget* PCRenderTarget::InitializeRenderTarget(PCVideoCard* display, const
     if (device->EnumTextureFormats(EnumTextureFormatCallback, this) != 0) {
     fail:
         delete this;
-        return 0;
+        return NULL;
     }
     return this;
 }
@@ -144,16 +144,16 @@ PCRenderTarget::~PCRenderTarget()
 {
     if (textureFormats) {
         DebugFree(textureFormats, __FILE__, 196);
-        textureFormats = 0;
+        textureFormats = NULL;
         textureFormatCount = 0;
     }
     if (device) {
         device->Release();
-        device = 0;
+        device = NULL;
     }
     if (zbuffer) {
         zbuffer->Release();
-        zbuffer = 0;
+        zbuffer = NULL;
     }
     if (zbufferFormats)
         DebugFree(zbufferFormats, __FILE__, 210);
@@ -172,7 +172,7 @@ int PCRenderTarget::EndScene()
 int PCRenderTarget::Blit(void* destination, void* source, void* sourceRect, int flags)
 {
     return renderSurface->Blt(destination, static_cast<PCTextureMap*>(source)->systemSurface,
-                                      sourceRect, flags, 0) == 0;
+                                      sourceRect, flags, NULL) == 0;
 }
 
 // Locks the surface; returns the bits (0 on failure) and the pitch.
@@ -181,8 +181,8 @@ void* PCRenderTarget::LockSurface(void* rect, long* pitch, int flags)
     DDSurfaceDesc2 desc;
     memset(&desc, 0, sizeof(desc));
     desc.size = sizeof(desc);
-    if (renderSurface->Lock(rect, &desc, flags, 0) != 0)
-        return 0;
+    if (renderSurface->Lock(rect, &desc, flags, NULL) != 0)
+        return NULL;
     if (pitch)
         *pitch = desc.pitch;
     return desc.surface;
@@ -335,7 +335,7 @@ void PCRenderTarget::SetTextureBlend(int mode, int textureAlpha)
 
 long PCRenderTarget::ClearTexture(int stage)
 {
-    return device->SetTexture(stage, 0);
+    return device->SetTexture(stage, NULL);
 }
 
 // Counts the 256x256 (128 KB each) and then 32x32 (2 KB each)
@@ -356,7 +356,7 @@ int PCRenderTarget::MeasureTextureMemory(int* value)
         desc.height = 0x100;
         desc.flags = DDSD_CAPS | DDSD_HEIGHT | DDSD_WIDTH | DDSD_PIXELFORMAT;
         desc.caps[0] = DDSCAPS_LOCALVIDMEM | DDSCAPS_VIDEOMEMORY | DDSCAPS_TEXTURE;
-        if (targetDisplay->directDraw->CreateSurface(&desc, &surfaces[count], 0) != 0)
+        if (targetDisplay->directDraw->CreateSurface(&desc, &surfaces[count], NULL) != 0)
             break;
         surfaces[count]->GetCaps(&caps);
         if (caps.caps & DDSCAPS_LOCALVIDMEM)
@@ -374,7 +374,7 @@ int PCRenderTarget::MeasureTextureMemory(int* value)
         desc.height = 0x20;
         desc.flags = DDSD_CAPS | DDSD_HEIGHT | DDSD_WIDTH | DDSD_PIXELFORMAT;
         desc.caps[0] = DDSCAPS_LOCALVIDMEM | DDSCAPS_VIDEOMEMORY | DDSCAPS_TEXTURE;
-        if (targetDisplay->directDraw->CreateSurface(&desc, &surfaces[count], 0) != 0)
+        if (targetDisplay->directDraw->CreateSurface(&desc, &surfaces[count], NULL) != 0)
             break;
         surfaces[count]->GetCaps(&caps);
         if (caps.caps & DDSCAPS_LOCALVIDMEM)
@@ -469,7 +469,7 @@ void PCRenderTarget::SaveScreenshot()
     }
     memset(&desc, 0, sizeof(desc));
     desc.size = sizeof(desc);
-    if (renderSurface->Lock(0, &desc, DDLOCK_WAIT | DDLOCK_READONLY | DDLOCK_NOSYSLOCK, 0) == 0) {
+    if (renderSurface->Lock(NULL, &desc, DDLOCK_WAIT | DDLOCK_READONLY | DDLOCK_NOSYSLOCK, NULL) == 0) {
         if (desc.pixelFormat.bitCount == 16)
             WriteTga16(desc.surface, desc.width, desc.height, desc.pitch, desc.pixelFormat.masks[1],
                                   path, 0x20);
@@ -477,7 +477,7 @@ void PCRenderTarget::SaveScreenshot()
             WriteTga24(desc.surface, desc.width, desc.height, desc.pitch, path, 0x20);
         else if (desc.pixelFormat.bitCount == 32)
             WriteTga32(desc.surface, desc.width, desc.height, desc.pitch, path, 0x20);
-        renderSurface->Unlock(0);
+        renderSurface->Unlock(NULL);
     }
 }
 

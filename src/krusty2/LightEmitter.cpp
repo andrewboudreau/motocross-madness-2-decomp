@@ -36,8 +36,8 @@ void UnknownLightEmitterTarget::SetPosition(const Vector3* position)
 LightEmitter::LightEmitter(int flags) : GameObject(flags)
 {
     lightType = 0;
-    debugSphere = 0;
-    linkedTarget = 0;
+    debugSphere = NULL;
+    linkedTarget = NULL;
     d3dLightType = 3;
     colorRGBA[0] = 1.0f;
     colorRGBA[1] = 1.0f;
@@ -61,7 +61,7 @@ LightEmitter::LightEmitter(int flags) : GameObject(flags)
     spotOuterAngle = 1.5707964f;
     spotInnerAngle = 0.7853982f;
     lightIndex = -1;
-    manager = 0;
+    manager = NULL;
     lastColor = 0;
 }
 
@@ -149,7 +149,7 @@ LightEmitter* LightEmitter::Create(void* context, int type, unsigned int color,
     lightIndex = index;
     if (sphere) {
         debugSphere = new(__FILE__, 183) D3DIMSoultreeObject(1);
-        AppendChild(debugSphere->LoadModel(renderContext, "sphere.slt", 0, 0, 1), -1);
+        AppendChild(debugSphere->LoadModel(renderContext, "sphere.slt", NULL, NULL, 1), -1);
         if (debugSphere)
             debugSphere->Scale(0.4f, 0.4f, 0.4f);
     }
@@ -186,9 +186,9 @@ LightManager::LightManager(int flags) : GameObject(flags)
 {
     lightCount = 0;
     vertexCapacity = 0;
-    vertexRed = 0;
-    vertexGreen = 0;
-    vertexBlue = 0;
+    vertexRed = NULL;
+    vertexGreen = NULL;
+    vertexBlue = NULL;
     field_0x104 = 0;
     field_0x108 = 0;
     field_0x10c = 0;
@@ -773,5 +773,5 @@ LightEmitter* LightManager::FindLightOfType(int type)
         if (lights[i]->lightType == type)
             return lights[i];
     }
-    return 0;
+    return NULL;
 }

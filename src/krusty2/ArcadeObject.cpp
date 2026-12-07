@@ -13,12 +13,12 @@
 
 ArcadeObject::ArcadeObject(int flags) : GameObject(flags)
 {
-    arcadeModel = 0;
+    arcadeModel = NULL;
     isVisible = 0;
     targetPixels = 0;
     modelSize = 0;
-    arcadeView = 0;
-    collisionObject = 0;
+    arcadeView = NULL;
+    collisionObject = NULL;
     collisionBuilt = 0;
     lifetimeEnabled = 0;
     lifetime = 0;
@@ -34,7 +34,7 @@ ArcadeObject::ArcadeObject(int flags) : GameObject(flags)
     repeatCount = 0;
     modelWidth = 0;
     modelHeight = 0;
-    transparency = 0;
+    transparency = NULL;
     modelScale = 1.0f;
     active = 1;
 }
@@ -54,7 +54,7 @@ ArcadeObject* ArcadeObject::Create(void* context, const LightManager* lights, co
     arcadeModel = new (__FILE__, 78) D3DIMSoultreeObject(1);
     if (!AppendChild(arcadeModel->LoadModel(renderContext, name, lights, textures, 1), -1)) {
         Release();
-        return 0;
+        return NULL;
     }
     SetPosition(&position);
     isVisible = 1;

@@ -65,31 +65,31 @@ static int s_DebugRow;
 
 BaseQuarryEvent::BaseQuarryEvent(int flags) : GameObject(flags)
 {
-    eventScene = 0;
-    raceCamera = 0;
-    raceView = 0;
-    skyCube = 0;
-    eventTerrain = 0;
-    ecoSystem = 0;
-    field_0x4c = 0;
+    eventScene = NULL;
+    raceCamera = NULL;
+    raceView = NULL;
+    skyCube = NULL;
+    eventTerrain = NULL;
+    ecoSystem = NULL;
+    field_0x4c = NULL;
     loaded = 0;
-    terrainShadow = 0;
-    projectedShadow = 0;
+    terrainShadow = NULL;
+    projectedShadow = NULL;
     clockMinutes = 0;
     clockSeconds = 0;
-    particleManager = 0;
-    lightManager = 0;
-    visualCue = 0;
-    opaqueTextureGroup = 0;
-    alphaTextureGroup = 0;
-    auralScape = 0;
+    particleManager = NULL;
+    lightManager = NULL;
+    visualCue = NULL;
+    opaqueTextureGroup = NULL;
+    alphaTextureGroup = NULL;
+    auralScape = NULL;
     auralScapeListener = 0;
-    radarOverlay = 0;
-    statsOverlay = 0;
-    chatOverlay = 0;
-    instrumentOverlay = 0;
-    textQueue = 0;
-    eventFog = 0;
+    radarOverlay = NULL;
+    statsOverlay = NULL;
+    chatOverlay = NULL;
+    instrumentOverlay = NULL;
+    textQueue = NULL;
+    eventFog = NULL;
     terrainStream = new(__FILE__, 92) FileStream(g_ResourceManager);
     if (!terrainStream)
         return;
@@ -101,7 +101,7 @@ BaseQuarryEvent* BaseQuarryEvent::Create(RenderTarget* target, LoadProgressFn pr
     g_MemTagStack->ReportTotals("entering BaseQuarryEvent::Create");
     if (!LoadEventObjects(progress)) {
         Release();
-        return 0;
+        return NULL;
     }
     g_MemTagStack->ReportTotals("exiting BaseQuarryEvent::Create");
     return this;
@@ -362,7 +362,7 @@ int BaseQuarryEvent::LoadEventObjects(LoadProgressFn progress)
     terrainTextures.opaqueFormat = skyTextures.opaqueFormat = modelTextures.opaqueFormat = ((PCRenderTarget*)renderContext)->surfacePixelFormat;
     terrainTextures.alphaFormat = skyTextures.alphaFormat = modelTextures.alphaFormat = 0x115c;
     if (progress)
-        progress(0);
+        progress(NULL);
 
     g_MemTagStack->Push("Audio");
     auralScape = (new(__FILE__, 576) AuralScape(g_TrackGame->mode.soundOn))
@@ -389,7 +389,7 @@ int BaseQuarryEvent::LoadEventObjects(LoadProgressFn progress)
         return 0;
     }
     if (progress)
-        progress(0);
+        progress(NULL);
     CreateOverlays();
 
     g_MemTagStack->Push("Particles");
@@ -406,7 +406,7 @@ int BaseQuarryEvent::LoadEventObjects(LoadProgressFn progress)
                                            (int)ceil(sceneSteps * 0.1f)))
         return 0;
     if (progress)
-        progress(0);
+        progress(NULL);
 
     g_MemTagStack->Push("QuadTree");
     VisibilityQuadTree* visibility = (VisibilityQuadTree*)(new(__FILE__, 659) VisibilityQuadTree(1))
@@ -417,8 +417,8 @@ int BaseQuarryEvent::LoadEventObjects(LoadProgressFn progress)
     if (!visibility)
         sprintf(text, "VisibilityQuadTree not created.\n");
     g_MemTagStack->Pop(0);
-    SceneLight* shadowLight = 0;
-    SceneLight* flareLight = 0;
+    SceneLight* shadowLight = NULL;
+    SceneLight* flareLight = NULL;
     for (int i = 0; i < eventScene->lightCount; i++) {
         if (eventScene->sceneLights[i].emitsLight) {
             if (eventScene->sceneLights[i].emitter) {
@@ -465,7 +465,7 @@ int BaseQuarryEvent::LoadEventObjects(LoadProgressFn progress)
         eventFog->SetParameters(eventScene->fog->color, eventFog->fogVisibility, eventFog->fogHaziness);
     }
     if (progress)
-        progress(0);
+        progress(NULL);
 
     g_MemTagStack->Push("Terrain");
     if (!g_TrackGame->sceneObject->OpenArchiveFile(terrainStream, eventScene->environment->terrainFile, "rb",
@@ -483,7 +483,7 @@ int BaseQuarryEvent::LoadEventObjects(LoadProgressFn progress)
         return 0;
     }
     if (progress)
-        progress(0);
+        progress(NULL);
 
     g_MemTagStack->Push("Shadow");
     if (projectedShadow) {
@@ -513,7 +513,7 @@ int BaseQuarryEvent::LoadEventObjects(LoadProgressFn progress)
             sprintf(text, "EcoSystem not created.\n");
     }
     if (progress)
-        progress(0);
+        progress(NULL);
 
     g_MemTagStack->Push("3DObjects");
     if (!PrepareEvent3DObjects())
@@ -539,7 +539,7 @@ int BaseQuarryEvent::LoadEventObjects(LoadProgressFn progress)
         return 0;
     }
     if (progress)
-        progress(0);
+        progress(NULL);
 
     g_MemTagStack->Push("Collision");
     if (eventScene->staticModels) {
@@ -562,11 +562,11 @@ int BaseQuarryEvent::LoadEventObjects(LoadProgressFn progress)
     }
     if (raceView->thirtySecondMan && raceView->thirtySecondMan->collisionObject) {
         raceView->thirtySecondMan->collisionObject->Release();
-        raceView->thirtySecondMan->collisionObject = 0;
+        raceView->thirtySecondMan->collisionObject = NULL;
     }
     if (raceView->startGate && raceView->startGate->collisionObject) {
         raceView->startGate->collisionObject->Release();
-        raceView->startGate->collisionObject = 0;
+        raceView->startGate->collisionObject = NULL;
     }
     if (eventScene->animationTable) {
         for (int i = 0; i < eventScene->animationTable->entryCount; i++) {
@@ -592,7 +592,7 @@ int BaseQuarryEvent::LoadEventObjects(LoadProgressFn progress)
                         }
                     } else if (character->collisionObject) {
                         character->collisionObject->Release();
-                        character->collisionObject = 0;
+                        character->collisionObject = NULL;
                     }
                 }
             } else {
@@ -627,7 +627,7 @@ int BaseQuarryEvent::LoadEventObjects(LoadProgressFn progress)
         }
     }
     if (progress)
-        progress(0);
+        progress(NULL);
     AppendChild(eventScene, -1);
 
     g_MemTagStack->Push("Shadow");
@@ -650,7 +650,7 @@ int BaseQuarryEvent::LoadEventObjects(LoadProgressFn progress)
     g_TrackGame->eventManager->podiumObject =
         (new(__FILE__, 1093) ArcadeObject(0))
             ->Create(renderContext, lightManager, &modelTextures, path,
-                                    g_TrackGame->eventManager->podiumPosition, 0, 0, 2.0f, 0.5f, 0.5f, 0);
+                                    g_TrackGame->eventManager->podiumPosition, 0, NULL, 2.0f, 0.5f, 0.5f, 0);
     if (!raceView->AppendChild(g_TrackGame->eventManager->podiumObject, -1))
         return 0;
     if (auralScape) {
@@ -675,7 +675,7 @@ int BaseQuarryEvent::LoadEventObjects(LoadProgressFn progress)
         ((ProjectedShadow*)projectedShadow)->SetShadowGrey(ambient);
     }
     if (progress)
-        progress(0);
+        progress(NULL);
 
     g_MemTagStack->Push("Collision");
     if (!CreateEventCollision())
@@ -718,7 +718,7 @@ int BaseQuarryEvent::LoadEventObjects(LoadProgressFn progress)
     eventScene->SetDetailLevel(g_TrackGame->mode.videoSettings[2]);
     raceView->SetDetailLevel(g_TrackGame->mode.videoSettings[2]);
     if (progress)
-        progress(0);
+        progress(NULL);
     SoultreeQuadTreeRenderer* last = new(__FILE__, 1251) SoultreeQuadTreeRenderer(1);
     last->SetRenderContext(renderContext);
     AppendChild(last, -1);
@@ -1322,7 +1322,7 @@ BaseQuarryEvent::~BaseQuarryEvent()
         opaqueTextureGroup->Release();
         alphaTextureGroup->Release();
     }
-    ((RenderTarget*)renderContext)->currentCamera = 0;
+    ((RenderTarget*)renderContext)->currentCamera = NULL;
 }
 
 // The remaining overrides.

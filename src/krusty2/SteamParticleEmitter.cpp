@@ -20,7 +20,7 @@ SteamParticleEmitter::SteamParticleEmitter(int flags) : GameObject(flags)
     previousPosition = position;
     emitting = 0;
     nextFrame = 14;
-    manager = 0;
+    manager = NULL;
     pulseActive = 0;
     pulseDuration = 0.25f;
     pulseTimeLeft = 0;
@@ -77,7 +77,7 @@ int SteamParticleEmitter::Tick(float dt)
         int i;
         float grow = (dt * 3.0f - startSize) / count;
         for (i = 0; (float)i < count; i++) {
-            if (manager == 0)
+            if (manager == NULL)
                 break;
             ParticleVec3 point = position - step * (float)i;
             if (!manager->AddParticle(0.0f, &point, nextFrame, (float)i * grow + startSize, particleLifetime,

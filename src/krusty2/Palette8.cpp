@@ -15,7 +15,7 @@ Palette8* Palette8::LoadShared(const char* name)
     Palette8* palette;
 
     if (!entry)
-        return 0;
+        return NULL;
     if (entry->object) {
         ((Palette8*)entry->object)->AddRef();
         return (Palette8*)entry->object;
@@ -36,15 +36,15 @@ Palette8::Palette8(FileStream* stream)
     char* name;
     int i;
 
-    colorMapper = 0;
-    ddPalette = 0;
+    colorMapper = NULL;
+    ddPalette = NULL;
     if (stream->Read(&firstEntry, 4, 1) != 1)
         return;
     if (stream->Read(&entryCount, 4, 1) != 1)
         return;
     if (stream->Read(&length, 4, 1) != 1)
         return;
-    name = (char*)DebugRealloc(0, length, __FILE__, 67);
+    name = (char*)DebugRealloc(NULL, length, __FILE__, 67);
     if (!name)
         return;
     if (stream->Read(name, length, 1) != 1
@@ -53,9 +53,9 @@ Palette8::Palette8(FileStream* stream)
         return;
     }
     if (firstEntry == 10) {
-        HDC dc = GetDC(0);
+        HDC dc = GetDC(NULL);
         GetSystemPaletteEntries(dc, 0, 256, (PALETTEENTRY*)paletteEntries);
-        ReleaseDC(0, dc);
+        ReleaseDC(NULL, dc);
         for (i = 0; i < 10; i++)
             paletteEntries[i].flags = 0x40;
         for (i = 10; i < 246; i++)
@@ -81,7 +81,7 @@ Palette8::Palette8(FileStream* stream)
             paletteEntries[i].flags = 0x40;
         }
     }
-    if (g_TrackGame->display->directDraw->CreatePalette(0x44, paletteEntries, &ddPalette, 0) == 0
+    if (g_TrackGame->display->directDraw->CreatePalette(0x44, paletteEntries, &ddPalette, NULL) == 0
         && *name)
         colorMapper = ColorMapper::LoadShared(name);
     DebugFree(name, __FILE__, 170);
@@ -97,5 +97,5 @@ Palette8::~Palette8()
         colorMapper->Release();
     entry = g_ResourceManager->FindItemByObject(this);
     if (entry)
-        g_ResourceManager->SetItemObject(entry, 0);
+        g_ResourceManager->SetItemObject(entry, NULL);
 }

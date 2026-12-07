@@ -135,7 +135,7 @@ int PhysicsRigidBody::Step(float dt)
 
         Vec3 position = node->LocalToWorldPoint(centerOfMass);
         Matrix4 rotation;
-        node->GetMatrixIn(0, &rotation);
+        node->GetMatrixIn(NULL, &rotation);
         Quat orientation = QuatFromMatrix(rotation);
 
         dPosition[0].x = velocity.x;
@@ -168,10 +168,10 @@ int PhysicsRigidBody::Step(float dt)
 
         orientation = QuatNormalize(orientation);
         rotation = QuatToMatrix(orientation);
-        node->SetMatrixIn(0, &rotation);
+        node->SetMatrixIn(NULL, &rotation);
         Vec3 offset = node->LocalToWorldPoint(centerOfMass);
         position = position - offset;
-        node->SetPositionIn(0, &position);
+        node->SetPositionIn(NULL, &position);
     }
     force = kVec3Zero;
     torque = kVec3Zero;

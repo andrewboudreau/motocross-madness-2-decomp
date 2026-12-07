@@ -21,7 +21,7 @@ Camera::Camera(int flags) : GameObject(flags)
     maxFieldOfView = 109.0f;
     minFieldOfView = 10.0f;
     fieldOfView = 77.0f;
-    file = 0;
+    file = NULL;
     field_0x1e8 = 0;
     field_0x1ec = 0;
     nearPlane = g_DefaultNearPlane;
@@ -54,7 +54,7 @@ GameObject* Camera::SetRenderContext(void* context)
     GameObject::SetRenderContext(context);
     if (!UpdateViewport()) {
         Release();
-        return 0;
+        return NULL;
     }
     UpdateMatrices();
     if (isEnabled)

@@ -7,6 +7,6 @@
 
 MSZoneInterfaceBase::MSZoneInterfaceBase()
 {
-    directPlay = 0;
-    lobby = 0;
+    directPlay = NULL;
+    lobby = NULL;
 }

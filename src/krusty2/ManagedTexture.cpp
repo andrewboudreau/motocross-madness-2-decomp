@@ -6,16 +6,16 @@
 
 ManagedTexture::ManagedTexture(TextureMapManager* manager) : PCTextureMap(manager, 0)
 {
-    page = 0;
+    page = NULL;
     plannedLevel = -1;
     allocatedLevel = -1;
-    region = 0;
+    region = NULL;
     pageOffsetV = 0;
     pageOffsetU = 0;
     useCount = 0;
     largestUse = 0;
     lastUseFrame = 0;
-    group = 0;
+    group = NULL;
     copiedSkipLevels = 0;
     blitSkipLevels = 0;
     mapFlags |= 1;
@@ -47,8 +47,8 @@ void ManagedTexture::Reregister()
         group->managedTextures.Remove(this);
     if (page)
         ReleasePage();
-    page = 0;
-    region = 0;
+    page = NULL;
+    region = NULL;
     pageOffsetV = 0;
     pageOffsetU = 0;
     pageScale = 1.0f;
@@ -66,8 +66,8 @@ void ManagedTexture::ReleasePage()
 {
     if (page) {
         page->RemoveTexture(this);
-        page = 0;
-        region = 0;
+        page = NULL;
+        region = NULL;
         pageOffsetV = 0;
         pageOffsetU = 0;
         pageScale = 0;
@@ -148,7 +148,7 @@ int ManagedTexture::RemapTexCoordsIfMoved(float* scale, float* offsetU, float* o
 
 int ManagedTexture::IsResident()
 {
-    return region != 0;
+    return region != NULL;
 }
 
 int ManagedTexture::SizeLevel()

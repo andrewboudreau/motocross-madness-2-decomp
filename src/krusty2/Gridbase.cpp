@@ -43,7 +43,7 @@ GridBaseBlock::GridBaseBlock(FileStream* stream)
     int packed;
     int size;
 
-    if (g_gridBaseLoadBuffer == 0)
+    if (g_gridBaseLoadBuffer == NULL)
         g_gridBaseLoadBuffer = (unsigned char*)DebugMalloc(0x908, __FILE__, 136);
 
     stream->Read(&packed, 4, 1);

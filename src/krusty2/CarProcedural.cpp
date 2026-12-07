@@ -73,7 +73,7 @@ CarProcedural::CarProcedural(int flags) : GraphicsTest(flags)
     trailTimeOffset = 0.0f;
     groundSpeed = 0.0f;
     pathTime = 1e30f;
-    pathKeys = 0;
+    pathKeys = NULL;
     field_0x1b8 = kVec3Zero;
     pathPosition = kVec3Zero;
     pathOffset = kVec3Zero;
@@ -82,11 +82,11 @@ CarProcedural::CarProcedural(int flags) : GraphicsTest(flags)
     field_0x1e8 = kVec3Zero;
     smoothedNormal = kVec3YAxis;
     pathVelocity = kVec3Zero;
-    groundProvider = 0;
-    carModel = 0;
-    wheelNodes = 0;
-    sensorCollider = 0;
-    bodyCollider = 0;
+    groundProvider = NULL;
+    carModel = NULL;
+    wheelNodes = NULL;
+    sensorCollider = NULL;
+    bodyCollider = NULL;
     skipSmoothing = 1;
 }
 
@@ -360,11 +360,11 @@ int CarProcedural::Tick(float frameTime)
         steeringAngle = CarMin(CarMax(steeringAngle, -0.52359873f), 0.52359873f);
     }
     Vector3 position;
-    carModel->GetPositionIn(0, reinterpret_cast<Vec3*>(&position));
+    carModel->GetPositionIn(NULL, reinterpret_cast<Vec3*>(&position));
     Vector3 ground = position;
     Vector3 normal;
     ((Terrain*)groundProvider)->QueryGround(reinterpret_cast<Vec3*>(&ground),
-                                           reinterpret_cast<Vec3*>(&normal), 0, 0);
+                                           reinterpret_cast<Vec3*>(&normal), 0, NULL);
     // The sensor collider's frame: the world axes orthonormalised, as
     // FindObjectPlacement builds them.
     {
@@ -415,7 +415,7 @@ int CarProcedural::Tick(float frameTime)
     target.z = pathOffset.z + pathPosition.z;
     Vec3 offset = carModel->LocalToWorldDirection(*reinterpret_cast<const Vec3*>(&bodyOffset));
     Vector3 placement = target - *reinterpret_cast<const Vector3*>(&offset);
-    carModel->SetPositionInFrame(0, reinterpret_cast<const Vec3*>(&placement));
+    carModel->SetPositionInFrame(NULL, reinterpret_cast<const Vec3*>(&placement));
     for (unsigned int i = 0; i < numWheels; i++) {
         if (steersFrontWheels && i < 2) {
             OrientationAxesFromAngles(&axisZ, &axisY, steeringAngle, -wheelSpinAngle, 0.0f);

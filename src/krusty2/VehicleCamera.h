@@ -78,8 +78,8 @@ public:
         targetPointCached = 0;
         targetHeadingCached = 0;
         vehicleMode = 0;
-        targetCharacter = 0;
-        targetCar = 0;
+        targetCharacter = NULL;
+        targetCar = NULL;
     }
     void TargetSceneCharacter(CollisionCharacter* character)
     {
@@ -88,8 +88,8 @@ public:
         targetPointCached = 0;
         targetHeadingCached = 0;
         vehicleMode = 0;
-        targetCar = 0;
-        targetCaster = 0;
+        targetCar = NULL;
+        targetCaster = NULL;
     }
     void TargetSceneObject(CarProcedural* object)
     {
@@ -98,8 +98,8 @@ public:
         targetPointCached = 0;
         targetHeadingCached = 0;
         vehicleMode = 0;
-        targetCharacter = 0;
-        targetCaster = 0;
+        targetCharacter = NULL;
+        targetCaster = NULL;
     }
 
     CollisionCharacter* targetCharacter;  // a key-framed scene character (BikeRace's TargetCharacter)

@@ -14,8 +14,8 @@
 //! codegen: the widths stored in retail's order, the 1 last -> BIKENUMBERPAINTER.md#constructor
 BikeNumberPainter::BikeNumberPainter(TextureMapManager* textures)
 {
-    sheet = (PCTextureMap*)TerrainLoadTexture(textures, "BikeNumbers128.tga", 0x115c, 0, 0, 5, 6,
-                                                 0, 0x80, 0xff00ff, 1, 1);
+    sheet = (PCTextureMap*)TerrainLoadTexture(textures, "BikeNumbers128.tga", 0x115c, NULL, 0, 5, 6,
+                                                 NULL, 0x80, 0xff00ff, 1, 1);
     digitWidths[0] = 19;
     digitWidths[2] = 19;
     digitWidths[3] = 19;
@@ -64,7 +64,7 @@ void BikeNumberPainter::PaintDigit(int digit, int x, PCTextureMap* target)
     destination.right = x + 4 + width;
     if (destination.right > 64)
         destination.right = 60;
-    target->systemSurface->Blt(&destination, sheet->systemSurface, &source, DDBLT_WAIT, 0);
+    target->systemSurface->Blt(&destination, sheet->systemSurface, &source, DDBLT_WAIT, NULL);
 }
 
 // Paints `number` on every "PROCEDURAL" material texture of
@@ -92,7 +92,7 @@ void BikeNumberPainter::PaintNumber(D3DIMSoultreeObject* model, int number)
         rect.top = 0;
         rect.right = texture->textureWidth;
         rect.bottom = texture->textureHeight;
-        texture->systemSurface->Blt(&rect, 0, 0, DDBLT_COLORFILL, &fx);
+        texture->systemSurface->Blt(&rect, NULL, NULL, DDBLT_COLORFILL, &fx);
         int width = 0;
         for (int n = number; n > 0;) {
             int digit = n % 10;
@@ -119,7 +119,7 @@ void BikeNumberPainter::PaintNumber(D3DIMSoultreeObject* model, int number)
         if (texture->mapFlags & 1)
             ((ManagedTexture*)texture)->Reregister();
         else
-            texture->Upload(0, -1);
+            texture->Upload(NULL, -1);
     }
     if (digits >= 4)
         return;

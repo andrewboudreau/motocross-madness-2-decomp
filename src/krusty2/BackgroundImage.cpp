@@ -37,13 +37,13 @@ BackgroundImage::BackgroundImage(int flags) : GameObject(flags)
 {
     imageVisible = 1;
     copyValid = 0;
-    currentImage = 0;
-    regionTable = 0;
+    currentImage = NULL;
+    regionTable = NULL;
     regionCapacity = 0;
     regionCount = 0;
     fullRestoreFrames = 0;
-    heldDcSurface = 0;
-    heldDc = 0;
+    heldDcSurface = NULL;
+    heldDc = NULL;
     drawnBefore = 0;
     imageRegion = -1;
     lastDcRegion = -1;
@@ -104,7 +104,7 @@ int BackgroundImage::RenderPost3D()
         g_BackgroundImageRect.top = 0;
         g_BackgroundImageRect.right = currentImage->textureWidth;
         g_BackgroundImageRect.bottom = currentImage->textureHeight;
-        DrawImage(currentImage, &g_BackgroundImageRect, 0, 0x1000000, imageRegion, drawnBefore, &fullRedrawsOwed,
+        DrawImage(currentImage, &g_BackgroundImageRect, NULL, 0x1000000, imageRegion, drawnBefore, &fullRedrawsOwed,
                               0);
         drawnBefore = 1;
     }
@@ -126,7 +126,7 @@ GameObject* BackgroundImage::SetRenderContext(void* context)
         goto failed;
     desc.flags = DDSD_CAPS | DDSD_HEIGHT | DDSD_WIDTH | DDSD_PIXELFORMAT;
     desc.caps[0] = DDSCAPS_3DDEVICE | DDSCAPS_SYSTEMMEMORY;
-    if (Target()->targetDisplay->directDraw->CreateSurface(&desc, &offscreenCopy, 0) != 0)
+    if (Target()->targetDisplay->directDraw->CreateSurface(&desc, &offscreenCopy, NULL) != 0)
         goto failed;
     field_0x44 = 0;
     regionCapacity = 4;
@@ -137,7 +137,7 @@ GameObject* BackgroundImage::SetRenderContext(void* context)
     return this;
 failed:
     Release();
-    return 0;
+    return NULL;
 }
 
 BackgroundImage::~BackgroundImage()
@@ -146,11 +146,11 @@ BackgroundImage::~BackgroundImage()
         heldDcSurface->ReleaseDC(heldDc);
     if (offscreenCopy) {
         offscreenCopy->Release();
-        offscreenCopy = 0;
+        offscreenCopy = NULL;
     }
     if (currentImage) {
         currentImage->Release();
-        currentImage = 0;
+        currentImage = NULL;
     }
     if (regionTable)
         DebugFree(regionTable, __FILE__, 230);
@@ -164,7 +164,7 @@ void BackgroundImage::SetImage(PCTextureMap* image)
         currentImage = image;
     } else {
         ReleaseRegion(imageRegion);
-        currentImage = 0;
+        currentImage = NULL;
     }
 }
 
@@ -394,9 +394,9 @@ int BackgroundImage::GetDc(void** dc, CameraRect* rect, int index, int dirty, in
                            CameraRect* clip)
 {
     DirectDrawSurface* surface;
-    *dc = 0;
+    *dc = NULL;
     *more = 0;
-    surface = 0;
+    surface = NULL;
     if (dirty) {
         if (copyValid) {
             if (*frames) {
@@ -475,8 +475,8 @@ int BackgroundImage::ReleaseDc()
 {
     if (heldDcSurface)
         heldDcSurface->ReleaseDC(heldDc);
-    heldDcSurface = 0;
-    heldDc = 0;
+    heldDcSurface = NULL;
+    heldDc = NULL;
     return 1;
 }
 

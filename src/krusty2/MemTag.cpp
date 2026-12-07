@@ -43,7 +43,7 @@ MemTagStack::~MemTagStack()
     if (directx) {
         free(directx);
     }
-    g_MemTagStack = 0;
+    g_MemTagStack = NULL;
 }
 
 // Totals both counters for a report that is compiled out.
@@ -152,7 +152,7 @@ void* DebugRealloc(void* p, unsigned int size, const char* file, int line)
         }
         if (!size) {
             free(p);
-            return 0;
+            return NULL;
         }
     }
     void* moved = malloc(size);

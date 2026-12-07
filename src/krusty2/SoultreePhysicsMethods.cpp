@@ -53,13 +53,13 @@ float SoultreePhysicsBaseObject::EffectiveLoadWeight()
 
 void SoultreePhysicsBaseObject::LoadBodyAxes()
 {
-    sceneNode->GetAxesIn(0, &bodyForward, &bodyUp);
+    sceneNode->GetAxesIn(NULL, &bodyForward, &bodyUp);
 }
 
 // Stores the body axes in the scene node.
 void SoultreePhysicsBaseObject::StoreBodyAxes(int orthogonalize, int keepZ)
 {
-    sceneNode->SetAxesIn(0, &bodyForward, &bodyUp, orthogonalize, keepZ);
+    sceneNode->SetAxesIn(NULL, &bodyForward, &bodyUp, orthogonalize, keepZ);
 }
 
 // Sets the body upright: a forward axis that points straight up or down turns

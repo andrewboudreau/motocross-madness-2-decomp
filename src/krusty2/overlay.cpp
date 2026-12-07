@@ -20,8 +20,8 @@ static TextureMap* g_UnknownOverlayTexture689110;
 
 Overlay::Overlay(int flags, int layOutOnRender) : GameObject(flags)
 {
-    overlayTexture = 0;
-    backingTexture = 0;
+    overlayTexture = NULL;
+    backingTexture = NULL;
     pixelFormat = 0;
     scaleRect = 1;
     memset(quadVertices, 0, sizeof(quadVertices));
@@ -29,9 +29,9 @@ Overlay::Overlay(int flags, int layOutOnRender) : GameObject(flags)
     hasSourceRect = 0;
     overlayAlpha = 0xff;
     alphaBlended = 0;
-    sharedTexture = 0;
-    textService = 0;
-    iconService = 0;
+    sharedTexture = NULL;
+    textService = NULL;
+    iconService = NULL;
     this->layOutOnRender = layOutOnRender;
 }
 
@@ -41,15 +41,15 @@ Overlay::~Overlay()
     if (sharedTexture) {
         int count = sharedTexture->Release();
         if (count == 0)
-            g_UnknownOverlayTexture689110 = 0;
+            g_UnknownOverlayTexture689110 = NULL;
     }
     if (textService) {
         delete textService;
-        textService = 0;
+        textService = NULL;
     }
     if (iconService) {
         delete iconService;
-        iconService = 0;
+        iconService = NULL;
     }
 }
 
@@ -84,19 +84,19 @@ Overlay* Overlay::Attach(RenderTarget* target, TextureMap* texture,
             textArchive, fontNames, fontCount, textFormat, g_TrackGame->textureManager, quadVertices[0].sx, quadVertices[0].sy,
             quadVertices[2].sx - quadVertices[0].sx, quadVertices[2].sy - quadVertices[0].sy, textures);
     else
-        textService = 0;
+        textService = NULL;
 
     iconService = CreateOverlayIconService();
 
     if (!g_UnknownOverlayTexture689110) {
         g_UnknownOverlayTexture689110 =
             new(__FILE__, 107) PCTextureMap(g_TrackGame->textureManager, 1);
-        g_UnknownOverlayTexture689110->CreateSurface(0, 0x100, 0x100, 0x100, 0x100,
+        g_UnknownOverlayTexture689110->CreateSurface(NULL, 0x100, 0x100, 0x100, 0x100,
                                                      Target()->surfacePixelFormat, Target()->surfacePixelFormat,
-                                                     0, 8, 0, 1, 0, 5, 6, 0, 0x80, 0xff00ff);
-        void* bits = g_UnknownOverlayTexture689110->LockSurface(0, 0, 0);
+                                                     NULL, 8, NULL, 1, 0, 5, 6, NULL, 0x80, 0xff00ff);
+        void* bits = g_UnknownOverlayTexture689110->LockSurface(NULL, NULL, 0);
         memset(bits, 0, PixelFormatBytesPerPixel(g_UnknownOverlayTexture689110->mapFormat) << 16);
-        g_UnknownOverlayTexture689110->UnlockSurface(0);
+        g_UnknownOverlayTexture689110->UnlockSurface(NULL);
         sharedTexture = g_UnknownOverlayTexture689110;
     } else {
         sharedTexture = g_UnknownOverlayTexture689110;
@@ -289,8 +289,8 @@ int Overlay::RestoreRect(const OverlayRect* rect)
     }
 
     long sourcePitch, pitch;
-    unsigned char* source = (unsigned char*)backingTexture->LockSurface(0, &sourcePitch, DDLOCK_WAIT | DDLOCK_READONLY | DDLOCK_NOSYSLOCK);
-    unsigned char* bits = (unsigned char*)overlayTexture->LockSurface(0, &pitch, DDLOCK_WAIT | DDLOCK_NOSYSLOCK);
+    unsigned char* source = (unsigned char*)backingTexture->LockSurface(NULL, &sourcePitch, DDLOCK_WAIT | DDLOCK_READONLY | DDLOCK_NOSYSLOCK);
+    unsigned char* bits = (unsigned char*)overlayTexture->LockSurface(NULL, &pitch, DDLOCK_WAIT | DDLOCK_NOSYSLOCK);
     if (!source || !bits)
         return 0;
 
@@ -308,16 +308,16 @@ int Overlay::RestoreRect(const OverlayRect* rect)
             bits += pitch;
         }
     }
-    backingTexture->UnlockSurface(0);
-    overlayTexture->UnlockSurface(0);
+    backingTexture->UnlockSurface(NULL);
+    overlayTexture->UnlockSurface(NULL);
     return 1;
 }
 
 int Overlay::TintRows(int row, int count, unsigned short color)
 {
     long sourcePitch, pitch;
-    void* source = sharedTexture->LockSurface(0, &sourcePitch, DDLOCK_WAIT | DDLOCK_NOSYSLOCK);
-    void* bits = overlayTexture->LockSurface(0, &pitch, DDLOCK_WAIT | DDLOCK_NOSYSLOCK);
+    void* source = sharedTexture->LockSurface(NULL, &sourcePitch, DDLOCK_WAIT | DDLOCK_NOSYSLOCK);
+    void* bits = overlayTexture->LockSurface(NULL, &pitch, DDLOCK_WAIT | DDLOCK_NOSYSLOCK);
     if (!source || !bits)
         return 0;
 
@@ -358,7 +358,7 @@ int Overlay::TintRows(int row, int count, unsigned short color)
             from += sourcePitch / 2;
         }
     }
-    if (overlayTexture->UnlockSurface(0) && sharedTexture->UnlockSurface(0))
+    if (overlayTexture->UnlockSurface(NULL) && sharedTexture->UnlockSurface(NULL))
         return 1;
     return 0;
 }

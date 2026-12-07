@@ -13,7 +13,7 @@ AgeManager::AgeManager()
 {
     entryCount = 0;
     entryCapacity = 0;
-    entryList = 0;
+    entryList = NULL;
     currentAge = 0;
     totalBytes = 0;
 }
@@ -57,9 +57,9 @@ void AgeManager::Unregister(AgeEntry* entry)
             if (entryList[i] == entry) {
                 if (--entryCount) {
                     entryList[i] = entryList[entryCount];
-                    entryList[entryCount] = 0;
+                    entryList[entryCount] = NULL;
                 } else {
-                    entryList[0] = 0;
+                    entryList[0] = NULL;
                 }
                 return;
             }

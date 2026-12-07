@@ -25,7 +25,7 @@ static inline float BikeCameraDot(const Vector3& a, const Vector3& b)
 
 BikeCamera::BikeCamera(int flags) : VehicleCamera(flags)
 {
-    bike = 0;
+    bike = NULL;
 }
 
 BikeCamera::~BikeCamera() {}
@@ -35,7 +35,7 @@ BikeCamera* BikeCamera::SetupBikeCamera(void* context, float fieldOfViewEaseRate
                                               const int* list)
 {
     if (!SetupVehicleCamera(context, fieldOfViewEaseRate, distanceEaseRate, initialLookAhead, initialFollowHeight, initialYawOffset, capacity, count, list))
-        return 0;
+        return NULL;
     return this;
 }
 
@@ -55,9 +55,9 @@ void BikeCamera::SteerToKeepTargetOnScreen(float dt)
     }
     SoultreeObject* headPart = bike->riderCharacter->modelNode->FindByName("Head");
     Vector3 head;
-    headPart->GetPositionIn(0, reinterpret_cast<Vec3*>(&head));
-    SetTableEntry(0, &head, 0, &raiseRate, &lowerRate, 0, 0);
-    SetTableEntry(1, &targetPoint, 0, &raiseRate, &lowerRate, 0, 0);
+    headPart->GetPositionIn(NULL, reinterpret_cast<Vec3*>(&head));
+    SetTableEntry(0, &head, NULL, &raiseRate, &lowerRate, NULL, NULL);
+    SetTableEntry(1, &targetPoint, NULL, &raiseRate, &lowerRate, NULL, NULL);
     SteerToKeepPointsOnScreen(dt, bike->wrecker->wreckState != 1, special);
 }
 
@@ -66,7 +66,7 @@ Vector3 BikeCamera::GetTargetPoint()
 {
     SoultreeObject* headPart = bike->riderCharacter->modelNode->FindByName("Head");
     Vector3 head;
-    headPart->GetPositionIn(0, reinterpret_cast<Vec3*>(&head));
+    headPart->GetPositionIn(NULL, reinterpret_cast<Vec3*>(&head));
     Vector3 result;
     result.x = (targetPoint.x - head.x) * 0.38f + head.x;
     result.y = (targetPoint.y - head.y) * 0.38f + head.y;
@@ -83,7 +83,7 @@ Vector3 BikeCamera::GetStateFiveFollowPoint(float dt)
 {
     Vector3 result;
     if (isCrashView) {
-        bike->riderCharacter->modelNode->GetPositionIn(0, reinterpret_cast<Vec3*>(&result));
+        bike->riderCharacter->modelNode->GetPositionIn(NULL, reinterpret_cast<Vec3*>(&result));
         if (targetDistance < 500.0f) {
             Vector3 lead = *reinterpret_cast<const Vector3*>(&bike->wrecker->rigidBody->velocity) * dt;
             lead = lead * (4.0f - targetDistance * 0.006f);
@@ -110,7 +110,7 @@ Vector3 BikeCamera::GetOnboardEyePosition()
 {
     SoultreeObject* headPart = bike->riderCharacter->modelNode->FindByName("Head");
     Vector3 head;
-    headPart->GetPositionIn(0, reinterpret_cast<Vec3*>(&head));
+    headPart->GetPositionIn(NULL, reinterpret_cast<Vec3*>(&head));
     return head;
 }
 

@@ -90,19 +90,19 @@ int WINAPI WinMainBody(HINSTANCE instance, HINSTANCE previous, LPSTR commandLine
     GetDXVersion(&dxVersion, &platform, (unsigned long*)&g_TrackGame->bladeLoaded);
     if (platform != VER_PLATFORM_WIN32_WINDOWS && platform != VER_PLATFORM_WIN32_NT) {
         if (LoadString((HINSTANCE)g_TrackGame->resourceInstance, 0xbb8, text, 0x80))
-            MessageBox(0, text, g_TrackGame->applicationName, MB_ICONHAND);
+            MessageBox(NULL, text, g_TrackGame->applicationName, MB_ICONHAND);
         exit(0);
     }
     if (dxVersion < g_RequiredDXVersion) {
         if (LoadString((HINSTANCE)g_TrackGame->resourceInstance, 0xbb9, text, 0x80))
-            MessageBox(0, text, g_TrackGame->applicationName, MB_ICONHAND);
+            MessageBox(NULL, text, g_TrackGame->applicationName, MB_ICONHAND);
         exit(0);
     }
     if (platform == VER_PLATFORM_WIN32_NT) {
         // Writing under HKEY_LOCAL_MACHINE needs administrator rights.
         if (!g_TrackGame->SetRegistryFlag("IsAdmin", 1)) {
             if (LoadString((HINSTANCE)g_TrackGame->resourceInstance, 0x14dc, text, 0x80))
-                MessageBox(0, text, g_TrackGame->applicationName, MB_ICONHAND);
+                MessageBox(NULL, text, g_TrackGame->applicationName, MB_ICONHAND);
             exit(0);
         }
         // The current directory must be writable.
@@ -110,7 +110,7 @@ int WINAPI WinMainBody(HINSTANCE instance, HINSTANCE previous, LPSTR commandLine
         FILE* file = fopen(tempName, "w");
         if (!file) {
             if (LoadString((HINSTANCE)g_TrackGame->resourceInstance, 0x14dc, text, 0x80))
-                MessageBox(0, text, g_TrackGame->applicationName, MB_ICONHAND);
+                MessageBox(NULL, text, g_TrackGame->applicationName, MB_ICONHAND);
             exit(0);
         }
         fclose(file);
@@ -123,14 +123,14 @@ int WINAPI WinMainBody(HINSTANCE instance, HINSTANCE previous, LPSTR commandLine
         if (g_TrackGame->fullScreen)
             ShowCursor(TRUE);
         if (message[0])
-            MessageBox(0, message, g_TrackGame->applicationName, MB_ICONHAND);
+            MessageBox(NULL, message, g_TrackGame->applicationName, MB_ICONHAND);
         PostQuitMessage(0);
     }
 
     g_MainWindowShown = 1;
     ShowWindow(g_MainWindow, SW_SHOWNORMAL);
     for (;;) {
-        while (PeekMessage(&msg, 0, 0, 0, PM_REMOVE)) {
+        while (PeekMessage(&msg, NULL, 0, 0, PM_REMOVE)) {
             if (msg.message == WM_QUIT) {
                 PostQuitMessage(msg.wParam);
                 return TRUE;
@@ -170,7 +170,7 @@ int CreateMainWindow(HINSTANCE instance, int showCommand)
     windowClass.cbWndExtra = 0;
     windowClass.hInstance = instance;
     windowClass.hbrBackground = (HBRUSH)GetStockObject(BLACK_BRUSH);
-    windowClass.lpszMenuName = 0;
+    windowClass.lpszMenuName = NULL;
     windowClass.lpszClassName = g_TrackGame->companyName;
     if (!RegisterClass(&windowClass))
         return 0;
@@ -178,7 +178,7 @@ int CreateMainWindow(HINSTANCE instance, int showCommand)
     g_MainWindow = CreateWindowEx(WS_EX_APPWINDOW, g_TrackGame->companyName,
                                   g_TrackGame->applicationName, WS_POPUP | WS_VISIBLE, 0, 0,
                                   GetSystemMetrics(SM_CXSCREEN), GetSystemMetrics(SM_CYSCREEN),
-                                  0, 0, instance, 0);
+                                  NULL, NULL, instance, NULL);
     if (!g_MainWindow) {
         GetLastError();
         return 0;

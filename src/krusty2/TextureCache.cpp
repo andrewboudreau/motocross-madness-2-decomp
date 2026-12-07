@@ -62,11 +62,11 @@ ManagedTextureGroup::ManagedTextureGroup(TextureMapManager* manager, int format,
     texelsBlitted = 0;
     blitBudget = 0x10000;
     maxEmptiedPages = 6 / PixelFormatBytesPerPixel(groupFormat);
-    gdiObject = 0;
-    groupPalette = 0;
+    gdiObject = NULL;
+    groupPalette = NULL;
     noRepacking = 0;
     debugPage = -1;
-    surfaceTexture = 0;
+    surfaceTexture = NULL;
 }
 
 // Leaves the manager and releases the textures and pages.
@@ -74,17 +74,17 @@ ManagedTextureGroup::~ManagedTextureGroup()
 {
     groupManager->groups.Remove(this);
     TextureMap* texture;
-    while ((texture = managedTextures.Last()) != 0) {
+    while ((texture = managedTextures.Last()) != NULL) {
         managedTextures.Remove(texture);
         texture->Release();
     }
-    while ((texture = cachePages.Last()) != 0) {
+    while ((texture = cachePages.Last()) != NULL) {
         cachePages.Remove(texture);
         texture->Release();
     }
     if (gdiObject) {
         DeleteObject(gdiObject);
-        gdiObject = 0;
+        gdiObject = NULL;
     }
     if (surfaceTexture)
         surfaceTexture->Release();
@@ -98,8 +98,8 @@ int ManagedTextureGroup::SetPageCount(int count)
     int change = count - pages;
     if (count > 0 && !surfaceTexture) {
         surfaceTexture = new(__FILE__, 107) PCTextureMap(groupManager, 1);
-        if (!surfaceTexture->CreateSurface(0, 256, 256, 0, 1, groupFormat, groupFormat, 0, 2, groupPalette, 1, 0,
-                                              groupSrcBlend, groupDestBlend, 0, 0x80, 0xff00ff)) {
+        if (!surfaceTexture->CreateSurface(NULL, 256, 256, 0, 1, groupFormat, groupFormat, NULL, 2, groupPalette, 1, 0,
+                                              groupSrcBlend, groupDestBlend, NULL, 0x80, 0xff00ff)) {
             delete surfaceTexture;
             return 0;
         }
@@ -109,8 +109,8 @@ int ManagedTextureGroup::SetPageCount(int count)
             CacheTexture* page = new(__FILE__, 121) CacheTexture(groupManager, this, 8);
             page->systemSurface = surfaceTexture->systemSurface;
             page->systemSurface->AddRef();
-            if (!page->CreateSurface(0, 256, 256, 0, 1, groupFormat, groupFormat, 0, 2, groupPalette, 1, 0,
-                                     groupSrcBlend, groupDestBlend, 0, 0x80, 0xff00ff)) {
+            if (!page->CreateSurface(NULL, 256, 256, 0, 1, groupFormat, groupFormat, NULL, 2, groupPalette, 1, 0,
+                                     groupSrcBlend, groupDestBlend, NULL, 0x80, 0xff00ff)) {
                 delete page;
                 return 0;
             }
@@ -221,7 +221,7 @@ static inline float TexelMegabytes(ManagedTextureGroup* group, const int& texels
 
 static inline CacheTexture* LeastWantedPage(TextureMapList* pages, int* lowest)
 {
-    CacheTexture* best = 0;
+    CacheTexture* best = NULL;
     *lowest = 0x7fffffff;
     for (TextureMap* texture = pages->First(); texture; texture = pages->Next()) {
         CacheTexture* page = static_cast<CacheTexture*>(texture);
@@ -372,8 +372,8 @@ void ManagedTextureGroup::RepackWholePages()
         CacheTexture* page = static_cast<CacheTexture*>(texture);
         filled++;
         page->ReserveRegions(levels, 8);
-        page->PlaceTextures(&unplacedTextures, 0);
-        page->Upload(0, -1);
+        page->PlaceTextures(&unplacedTextures, NULL);
+        page->Upload(NULL, -1);
     }
     cachePages.AppendList(&emptied);
 
@@ -392,7 +392,7 @@ void ManagedTextureGroup::RepackWholePages()
                     grantedBySize[managed->plannedLevel]++;
                     texelsGranted += LevelArea(managed->plannedLevel);
                 }
-            } while ((texture = managedTextures.Next()) != 0);
+            } while ((texture = managedTextures.Next()) != NULL);
         }
         if (debugPage < 0)
             debugPage = reinterpret_cast<Game*>(g_TrackGame)->debugOverlay->NewPage();
@@ -491,7 +491,7 @@ int FitTexturesToBudget(ContainerList<ManagedTexture*>* list, int budget)
 static inline ManagedTexture* LastOf(ContainerList<ManagedTexture*>* list)
 {
     if (list->m_count == 0)
-        return 0;
+        return NULL;
     return list->Get(list->m_count - 1);
 }
 
@@ -780,7 +780,7 @@ void ManagedTextureGroup::RepackWithPartialBlits()
                 }
                 if (managed->wantedLevel > 0)
                     wantedTexels += LevelArea(managed->wantedLevel);
-            } while ((texture = managedTextures.Next()) != 0);
+            } while ((texture = managedTextures.Next()) != NULL);
         }
         if (debugPage < 0)
             debugPage = reinterpret_cast<Game*>(g_TrackGame)->debugOverlay->NewPage();
@@ -891,8 +891,8 @@ int ManagedTextureGroup::DrawSelection(PCRenderTarget* target)
         return 0;
     if (reinterpret_cast<Game*>(g_TrackGame)->testKey) {
         char text[0x50];
-        ManagedTexture* selected = 0;
-        TextureMap* page = 0;
+        ManagedTexture* selected = NULL;
+        TextureMap* page = NULL;
         int mode = groupManager->debugKeyMode;
         if (mode == 1 && textureCursor >= 0 && textureCursor < managedTextures.m_count) {
             int index = textureCursor;
@@ -911,19 +911,19 @@ int ManagedTextureGroup::DrawSelection(PCRenderTarget* target)
                 }
                 int x = target->targetWidth - selected->textureWidth;
                 long pitch;
-                unsigned char* bits = (unsigned char*)target->LockSurface(0, &pitch, DDLOCK_WAIT | DDLOCK_WRITEONLY | DDLOCK_NOSYSLOCK);
+                unsigned char* bits = (unsigned char*)target->LockSurface(NULL, &pitch, DDLOCK_WAIT | DDLOCK_WRITEONLY | DDLOCK_NOSYSLOCK);
                 if (bits) {
                     long sourcePitch;
-                    void* source = selected->LockSurface(0, &sourcePitch, DDLOCK_WAIT | DDLOCK_READONLY | DDLOCK_NOSYSLOCK);
+                    void* source = selected->LockSurface(NULL, &sourcePitch, DDLOCK_WAIT | DDLOCK_READONLY | DDLOCK_NOSYSLOCK);
                     if (source) {
                         int sourceSize = PixelFormatBytesPerPixel(selected->mapFormat);
                         int size = PixelFormatBytesPerPixel(target->surfacePixelFormat);
                         ConvertPixels(bits + x * size + 20 * pitch, source, selected->textureWidth,
                                               selected->textureHeight, pitch / size, sourcePitch / sourceSize,
                                               target->surfacePixelFormat, selected->mapFormat, 0, selected->colorMapper, 0, 0);
-                        selected->systemSurface->Unlock(0);
+                        selected->systemSurface->Unlock(NULL);
                     }
-                    target->UnlockSurface(0);
+                    target->UnlockSurface(NULL);
                 }
                 _snprintf(text, sizeof(text), "%d %0.2f->%d,%s", textureCursor + 1, selected->largestUse,
                           selected->allocatedLevel, state);
@@ -957,10 +957,10 @@ int ManagedTextureGroup::DrawSelection(PCRenderTarget* target)
             rect.top = 20;
             rect.right = page->textureWidth;
             rect.bottom = page->textureHeight + 20;
-            surface->Blt(&rect, 0, 0, DDBLT_COLORFILL, &effects);
+            surface->Blt(&rect, NULL, NULL, DDBLT_COLORFILL, &effects);
             static_cast<CacheTexture*>(page)->ListTextures(&dumpTextures);
             long pitch;
-            unsigned char* bits = (unsigned char*)target->LockSurface(0, &pitch, DDLOCK_WAIT | DDLOCK_WRITEONLY | DDLOCK_NOSYSLOCK);
+            unsigned char* bits = (unsigned char*)target->LockSurface(NULL, &pitch, DDLOCK_WAIT | DDLOCK_WRITEONLY | DDLOCK_NOSYSLOCK);
             if (bits) {
                 for (int j = 0; j < dumpTextures.m_count; j++) {
                     ManagedTexture* managed = dumpTextures.Get(j);
@@ -983,17 +983,17 @@ int ManagedTextureGroup::DrawSelection(PCRenderTarget* target)
                         DDSurfaceDesc2 locked;
                         memset(&locked, 0, sizeof(locked));
                         locked.size = sizeof(locked);
-                        if (!level->Lock(0, &locked, DDLOCK_WAIT | DDLOCK_READONLY | DDLOCK_NOSYSLOCK, 0)) {
+                        if (!level->Lock(NULL, &locked, DDLOCK_WAIT | DDLOCK_READONLY | DDLOCK_NOSYSLOCK, NULL)) {
                             int sourceSize = PixelFormatBytesPerPixel(managed->mapFormat);
                             int size = PixelFormatBytesPerPixel(target->surfacePixelFormat);
                             ConvertPixels(bits + top * pitch + left * size, locked.surface, levelSide, levelSide,
                                                   pitch / size, locked.pitch / sourceSize, target->surfacePixelFormat,
                                                   managed->mapFormat, 0, managed->colorMapper, 0, 0);
-                            level->Unlock(0);
+                            level->Unlock(NULL);
                         }
                     }
                 }
-                surface->Unlock(0);
+                surface->Unlock(NULL);
             }
             dumpTextures.Clear();
 
@@ -1016,7 +1016,7 @@ int ManagedTextureGroup::DrawSelection(PCRenderTarget* target)
                 int top = (int)(height * v + 20.0f);
                 float vScale = selected->pageScale;
                 int bottom = (int)((vScale + selected->pageOffsetV) * height + 20.0f);
-                MoveToEx(dc, left, top, 0);
+                MoveToEx(dc, left, top, NULL);
                 LineTo(dc, right, top);
                 LineTo(dc, right, bottom);
                 LineTo(dc, left, bottom);

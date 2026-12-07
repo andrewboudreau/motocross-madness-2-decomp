@@ -46,8 +46,8 @@ static int s_UnknownGlobal57ee98;
 
 DrawableCube::DrawableCube(int flags) : GameObject(flags)
 {
-    cubeObject = 0;
-    loadPalette = 0;
+    cubeObject = NULL;
+    loadPalette = NULL;
     field_0x40 = 0;
     memset(s_cellMappings, 0, sizeof(s_cellMappings));
     for (int i = 0; i < 96; i++)
@@ -108,11 +108,11 @@ DrawableCube* DrawableCube::Load(void* value, FileStream* stream,
     BuildFaceGeometry();
     LoadTexturesAndCoords(cubeObject, context);
     loadPalette->Release();
-    loadPalette = 0;
+    loadPalette = NULL;
     return this;
 fail:
     Release();
-    return 0;
+    return NULL;
 }
 
 // Each face's 5x5 grid of points, its normal and the two
@@ -290,7 +290,7 @@ DrawableCube::~DrawableCube()
 {
     if (s_UnknownGlobal57ee94)
         DebugFree(s_UnknownGlobal57ee94, __FILE__, 402);
-    s_UnknownGlobal57ee94 = 0;
+    s_UnknownGlobal57ee94 = NULL;
     s_UnknownGlobal57ee98 = 0;
     if (loadPalette)
         loadPalette->Release();

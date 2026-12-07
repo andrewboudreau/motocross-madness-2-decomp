@@ -63,7 +63,7 @@ unsigned __stdcall RecorderWorkerThread(void* parameters)
                 int size;
                 int index;
 
-                data = 0;
+                data = NULL;
                 EnterCriticalSection(&vcr->lock);
                 vcr->frameRing->TakeSlotToWrite(&data, &size, &index);
                 LeaveCriticalSection(&vcr->lock);
@@ -126,7 +126,7 @@ unsigned __stdcall RecorderWorkerThread(void* parameters)
                 unsigned int size;
                 int index;
 
-                data = 0;
+                data = NULL;
                 position = file->Tell(handle);
                 if (!file->Read(&size, 4, 1, handle)) {
                     if (!file->IsEndOfFile(handle)) {
@@ -196,7 +196,7 @@ unsigned __stdcall RecorderWorkerThread(void* parameters)
                 unsigned int size;
                 int index;
 
-                data = 0;
+                data = NULL;
                 position = vcr->frameRing->StepPositionBack(&extra);
                 vcr->recordTimeMs = extra;
                 if (position == 0) {
@@ -312,20 +312,20 @@ done:
 
 VCRInterface::VCRInterface() : GameObject(1)
 {
-    workerThread = 0;
-    writeEvent = 0;
-    createFileEvent = 0;
-    reopenFileEvent = 0;
-    openPlaybackEvent = 0;
-    readReverseEvent = 0;
-    seekEvent = 0;
-    rewindEvent = 0;
-    stopReadingEvent = 0;
-    closeFileEvent = 0;
-    stopEvent = 0;
+    workerThread = NULL;
+    writeEvent = NULL;
+    createFileEvent = NULL;
+    reopenFileEvent = NULL;
+    openPlaybackEvent = NULL;
+    readReverseEvent = NULL;
+    seekEvent = NULL;
+    rewindEvent = NULL;
+    stopReadingEvent = NULL;
+    closeFileEvent = NULL;
+    stopEvent = NULL;
     workerThreadId = 0;
-    frameRing = 0;
-    recordBuffer = 0;
+    frameRing = NULL;
+    recordBuffer = NULL;
     readingReverse = 0;
     recordPending = 0;
     recordType = 0;
@@ -396,17 +396,17 @@ int VCRInterface::Start(int callback, int header, int headerSize, int mode, int 
         return 0;
     vcrFile = owner;
     recordCallback = (RecorderCallbackProc)callback;
-    writeEvent = CreateEventA(0, FALSE, FALSE, 0);
-    createFileEvent = CreateEventA(0, FALSE, FALSE, 0);
-    reopenFileEvent = CreateEventA(0, FALSE, FALSE, 0);
-    openPlaybackEvent = CreateEventA(0, FALSE, FALSE, 0);
-    readForwardEvent = CreateEventA(0, FALSE, FALSE, 0);
-    readReverseEvent = CreateEventA(0, FALSE, FALSE, 0);
-    seekEvent = CreateEventA(0, FALSE, FALSE, 0);
-    rewindEvent = CreateEventA(0, FALSE, FALSE, 0);
-    stopReadingEvent = CreateEventA(0, FALSE, FALSE, 0);
-    closeFileEvent = CreateEventA(0, FALSE, FALSE, 0);
-    stopEvent = CreateEventA(0, FALSE, FALSE, 0);
+    writeEvent = CreateEventA(NULL, FALSE, FALSE, NULL);
+    createFileEvent = CreateEventA(NULL, FALSE, FALSE, NULL);
+    reopenFileEvent = CreateEventA(NULL, FALSE, FALSE, NULL);
+    openPlaybackEvent = CreateEventA(NULL, FALSE, FALSE, NULL);
+    readForwardEvent = CreateEventA(NULL, FALSE, FALSE, NULL);
+    readReverseEvent = CreateEventA(NULL, FALSE, FALSE, NULL);
+    seekEvent = CreateEventA(NULL, FALSE, FALSE, NULL);
+    rewindEvent = CreateEventA(NULL, FALSE, FALSE, NULL);
+    stopReadingEvent = CreateEventA(NULL, FALSE, FALSE, NULL);
+    closeFileEvent = CreateEventA(NULL, FALSE, FALSE, NULL);
+    stopEvent = CreateEventA(NULL, FALSE, FALSE, NULL);
     if (!writeEvent || !stopEvent || !createFileEvent || !reopenFileEvent || !openPlaybackEvent || !readForwardEvent ||
         !readReverseEvent || !seekEvent || !rewindEvent || !stopReadingEvent || !closeFileEvent)
         return 0;
@@ -416,7 +416,7 @@ int VCRInterface::Start(int callback, int header, int headerSize, int mode, int 
     threadParameters.fileName = fileName;
     threadParameters.owner = this;
     InitializeCriticalSection(&lock);
-    workerThread = (HANDLE)_beginthreadex(0, 0, RecorderWorkerThread, &threadParameters, 0, &workerThreadId);
+    workerThread = (HANDLE)_beginthreadex(NULL, 0, RecorderWorkerThread, &threadParameters, 0, &workerThreadId);
     if (!workerThread)
         return 0;
     interval = vcrFile->memory ? 10 : 200;
@@ -493,7 +493,7 @@ int VCRInterface::Tick(float frameTime)
                     return 1;
                 }
             } else if (result == 2) {
-                recordCallback(-3, 0, 0, 0, &keep, recordTimeMs, &milliseconds);
+                recordCallback(-3, NULL, 0, 0, &keep, recordTimeMs, &milliseconds);
                 readingReverse = 0;
                 EnterCriticalSection(&lock);
                 reverseReadRestarted = 0;
@@ -537,7 +537,7 @@ int VCRInterface::Tick(float frameTime)
                 }
             } else {
                 if (result == 1 &&
-                    recordCallback(-2, 0, 0, 0, &keep, recordTimeMs, &milliseconds) == 12) {
+                    recordCallback(-2, NULL, 0, 0, &keep, recordTimeMs, &milliseconds) == 12) {
                     recordPending = 0;
                     Rewind();
                     return 1;
@@ -552,7 +552,7 @@ int VCRInterface::Tick(float frameTime)
     recordPending = 0;
     result = TakeRecord(&recordType, &recordId, &recordPosition, recordBuffer, &size, 1);
     if (result == 1) {
-        result = recordCallback(-2, 0, 0, 0, &keep, recordTimeMs, &milliseconds);
+        result = recordCallback(-2, NULL, 0, 0, &keep, recordTimeMs, &milliseconds);
         if (result == 11) {
             readingReverse = 1;
             StopReading();
@@ -595,7 +595,7 @@ int VCRInterface::Tick(float frameTime)
                         frameRing->AppendPosition(value, recordTimeMs);
                     }
                 } else if (result == 1) {
-                    if (recordCallback(-2, 0, 0, 0, &keep, recordTimeMs, &milliseconds) == 12) {
+                    if (recordCallback(-2, NULL, 0, 0, &keep, recordTimeMs, &milliseconds) == 12) {
                         recordPending = 1;
                         Rewind();
                     }
@@ -609,7 +609,7 @@ int VCRInterface::Tick(float frameTime)
             queued = 0;
             result = TakeRecord(&recordType, &recordId, &recordPosition, recordBuffer, &size, 1);
             if (result == 1) {
-                result = recordCallback(-2, 0, 0, 0, &keep, recordTimeMs, &milliseconds);
+                result = recordCallback(-2, NULL, 0, 0, &keep, recordTimeMs, &milliseconds);
                 if (result == 11) {
                     readingReverse = 1;
                     StopReading();
@@ -635,7 +635,7 @@ int VCRInterface::Tick(float frameTime)
                             frameRing->AppendPosition(value, recordTimeMs);
                         }
                     } else if (result == 1) {
-                        if (recordCallback(-2, 0, 0, 0, &keep, recordTimeMs, &milliseconds) == 12) {
+                        if (recordCallback(-2, NULL, 0, 0, &keep, recordTimeMs, &milliseconds) == 12) {
                             recordPending = 1;
                             Rewind();
                         }
@@ -674,7 +674,7 @@ int VCRInterface::Tick(float frameTime)
                     frameRing->AppendPosition(value, recordTimeMs);
                 }
             } else if (result == 1) {
-                if (recordCallback(-2, 0, 0, 0, &keep, recordTimeMs, &milliseconds) == 12) {
+                if (recordCallback(-2, NULL, 0, 0, &keep, recordTimeMs, &milliseconds) == 12) {
                     recordPending = 1;
                     Rewind();
                 }
@@ -694,7 +694,7 @@ int VCRInterface::Tick(float frameTime)
                     frameRing->AppendPosition(value, recordTimeMs);
                 }
             } else if (result == 1) {
-                if (recordCallback(-2, 0, 0, 0, &keep, recordTimeMs, &milliseconds) == 12) {
+                if (recordCallback(-2, NULL, 0, 0, &keep, recordTimeMs, &milliseconds) == 12) {
                     recordPending = 1;
                     Rewind();
                 }
@@ -731,7 +731,7 @@ int VCRInterface::QueueRecord(int type, int id, const void* data, unsigned int s
     int* record;
     int index;
 
-    block = 0;
+    block = NULL;
     if (!frameRing)
         return 0;
     EnterCriticalSection(&lock);
@@ -766,7 +766,7 @@ int VCRInterface::TakeRecord(int* type, int* id, int* position, void* data, unsi
     int result;
     int extra;
 
-    block = 0;
+    block = NULL;
     bytes = 0;
     if (!frameRing)
         return 4;

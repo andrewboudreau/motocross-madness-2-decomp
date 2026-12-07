@@ -68,8 +68,8 @@ static inline void Normalize(Vector3& v)
 RunwayLights::RunwayLights(int flags) : GameObject(flags)
 {
     for (int i = 0; i < 5; i++)
-        lightModels[i] = 0;
-    trackedRacer = 0;
+        lightModels[i] = NULL;
+    trackedRacer = NULL;
     blinkTimer = 0;
 }
 
@@ -85,10 +85,10 @@ RunwayLights* RunwayLights::SetupLights(void* context, const LightManager* light
     Vector3 position(0.0f, 0.0f, 0.0f);
     for (; i < 5; i++) {
         lightModels[i] = (new (__FILE__, 64) ArcadeObject(1))
-                            ->Create(context, lights, textures, name, position, 0, 0, 2.0f, 0.5f, 0.5f, 0);
+                            ->Create(context, lights, textures, name, position, 0, NULL, 2.0f, 0.5f, 0.5f, 0);
         if (!AppendChild(lightModels[i], -1)) {
             Release();
-            return 0;
+            return NULL;
         }
         lightModels[i]->isVisible = 0;
     }
@@ -141,27 +141,27 @@ int RunwayLights::Tick(float frameTime)
     Vector3 point;
     Vector3 normal;
     point = position + direction * 6.0f;
-    groundTerrain->QueryGround(reinterpret_cast<Vec3*>(&point), reinterpret_cast<Vec3*>(&normal), 0, 0);
+    groundTerrain->QueryGround(reinterpret_cast<Vec3*>(&point), reinterpret_cast<Vec3*>(&normal), 0, NULL);
     point.y += 4.0f;
     lightModels[0]->SetPosition(&point);
     lightModels[0]->SetAxes(&direction, &normal, 1, 0);
     point = position + direction * 3.0f;
-    groundTerrain->QueryGround(reinterpret_cast<Vec3*>(&point), reinterpret_cast<Vec3*>(&normal), 0, 0);
+    groundTerrain->QueryGround(reinterpret_cast<Vec3*>(&point), reinterpret_cast<Vec3*>(&normal), 0, NULL);
     point.y += 4.0f;
     lightModels[1]->SetPosition(&point);
     lightModels[1]->SetAxes(&direction, &normal, 1, 0);
     point = position;
-    groundTerrain->QueryGround(reinterpret_cast<Vec3*>(&point), reinterpret_cast<Vec3*>(&normal), 0, 0);
+    groundTerrain->QueryGround(reinterpret_cast<Vec3*>(&point), reinterpret_cast<Vec3*>(&normal), 0, NULL);
     point.y += 4.0f;
     lightModels[2]->SetPosition(&point);
     lightModels[2]->SetAxes(&direction, &normal, 1, 0);
     point = position - direction * 3.0f;
-    groundTerrain->QueryGround(reinterpret_cast<Vec3*>(&point), reinterpret_cast<Vec3*>(&normal), 0, 0);
+    groundTerrain->QueryGround(reinterpret_cast<Vec3*>(&point), reinterpret_cast<Vec3*>(&normal), 0, NULL);
     point.y += 4.0f;
     lightModels[3]->SetPosition(&point);
     lightModels[3]->SetAxes(&direction, &normal, 1, 0);
     point = position - direction * 6.0f;
-    groundTerrain->QueryGround(reinterpret_cast<Vec3*>(&point), reinterpret_cast<Vec3*>(&normal), 0, 0);
+    groundTerrain->QueryGround(reinterpret_cast<Vec3*>(&point), reinterpret_cast<Vec3*>(&normal), 0, NULL);
     point.y += 4.0f;
     lightModels[4]->SetPosition(&point);
     lightModels[4]->SetAxes(&direction, &normal, 1, 0);
@@ -177,15 +177,15 @@ void RunwayLights::SetRacer(KrustyBike* racer)
 
 VisualCue::VisualCue(int flags) : ArcadeObject(flags)
 {
-    cueView = 0;
+    cueView = NULL;
     cycleCues = 0;
     skippedRacer = 0;
     currentRacer = 0;
     reportedRacer = -1;
     cueRacerCount = 0;
-    groundTerrain = 0;
+    groundTerrain = NULL;
     for (int i = 0; i < 11; i++)
-        cueRacers[i] = 0;
+        cueRacers[i] = NULL;
 }
 
 VisualCue* VisualCue::LoadVisualCue(void* context, const LightManager* lights, const TextureContext* textures, Terrain* terrain,
@@ -206,7 +206,7 @@ VisualCue* VisualCue::LoadVisualCue(void* context, const LightManager* lights, c
         }
     }
     Release();
-    return 0;
+    return NULL;
 }
 
 void VisualCue::CollectRacers(BikeRace* view)
@@ -217,7 +217,7 @@ void VisualCue::CollectRacers(BikeRace* view)
     cueRacerCount = 0;
     iterator = 0;
     cueView = view;
-    while ((racer = cueView->NextBike(&iterator)) != 0) {
+    while ((racer = cueView->NextBike(&iterator)) != NULL) {
         cueRacers[cueRacerCount] = racer;
         cueRacerCount++;
     }
@@ -320,7 +320,7 @@ int VisualCue::Tick(float frameTime)
                 cueView->raceTrack->PointAt(cueView->localRacer->statusNode->progressPos, (Vec3*)&target);
             else
                 target = *(Vector3*)&cueView->localRacer->respawnPosition;
-            groundTerrain->QueryGround(reinterpret_cast<Vec3*>(&target), 0, 0, 0);
+            groundTerrain->QueryGround(reinterpret_cast<Vec3*>(&target), NULL, 0, NULL);
             direction = target - arcadeView->eyePosition;
             SetAxes(&direction, &kVec3YAxis, 1, 1);
             scale = modelScale;
@@ -371,7 +371,7 @@ int VisualCue::Tick(float frameTime)
             SetAxes(&direction, &kVec3YAxis, 1, 1);
             scale = modelScale;
         } else {
-            KrustyBike* followed = 0;
+            KrustyBike* followed = NULL;
             if (g_TrackGame->tagEvent->raceCamera->isEnabled)
                 followed = ((KrustyBikeCamera*)g_TrackGame->tagEvent->raceCamera)->krustyBike;
             if (!g_TrackGame->tagEvent->followedRacer)
@@ -423,11 +423,11 @@ int VisualCue::CanCycleCues()
 
 NumberObjectManager::NumberObjectManager(int flags) : GameObject(flags)
 {
-    countdownRacer = 0;
+    countdownRacer = NULL;
     drawEnabled = 1;
-    digitCamera = 0;
+    digitCamera = NULL;
     for (int i = 0; i < 5; i++)
-        digitModels[i] = 0;
+        digitModels[i] = NULL;
 }
 
 NumberObjectManager* NumberObjectManager::SetupDigits(void* context, const TextureContext* textures, BikeRace* racer,
@@ -441,7 +441,7 @@ NumberObjectManager* NumberObjectManager::SetupDigits(void* context, const Textu
     char names[5][16] = {"one.slt", "two.slt", "three.slt", "four.slt", "five.slt"};
     if (!pixels || !camera) {
         Release();
-        return 0;
+        return NULL;
     }
     digitCamera = camera;
     FileStream* stream = new (__FILE__, 573) FileStream(g_ResourceManager);
@@ -449,11 +449,11 @@ NumberObjectManager* NumberObjectManager::SetupDigits(void* context, const Textu
     for (int i = 0; i < 5; i++) {
         sprintf(name, "%s\\%s", "Res", names[i]);
         digitModels[i] = (new (__FILE__, 576) ArcadeObject(1))
-                            ->Create(context, 0, textures, name, position, pixels,
+                            ->Create(context, NULL, textures, name, position, pixels,
                                                     camera, size, 0.5f, 0.1f, 0);
         if (!AppendChild(digitModels[i], -1)) {
             Release();
-            return 0;
+            return NULL;
         }
     }
     if (stream)
@@ -468,7 +468,7 @@ int NumberObjectManager::Tick(float frameTime)
         if (digitModels[i])
             digitModels[i]->isVisible = 0;
     if (((RenderTarget*)renderContext)->currentCamera == digitCamera) {
-        int counting = countdownRacer->startCountdown > 0.0f && countdownRacer->thirtySecondMan == 0;
+        int counting = countdownRacer->startCountdown > 0.0f && countdownRacer->thirtySecondMan == NULL;
         if (!(countdownRacer->localRacer->offTrackTime > 1.0f) && !counting)
             return 1;
         drawEnabled = 1;
@@ -529,7 +529,7 @@ static const BonusAnimationKey g_BonusAnimationKeys[7] = {
 BonusObjectManager::BonusObjectManager(int flags) : GameObject(flags)
 {
     elapsed = 0;
-    camera = 0;
+    camera = NULL;
     placedFieldOfView = 0;
     cameraDistance = 0;
     isResizePending = 0;
@@ -563,8 +563,8 @@ int BonusObjectManager::LoadDigitModels(void* context, const LightManager* light
     baseFrame->AppendChild(digitModels[0][1], -1);
     digitModels[0][1]->ClearScreenRects();
     for (digit = 1; digit < 10; digit++) {
-        digitModels[digit][0] = 0;
-        digitModels[digit][1] = 0;
+        digitModels[digit][0] = NULL;
+        digitModels[digit][1] = NULL;
     }
     for (digit = 0; digit < 10; digit++) {
         sprintf(name, "%s\\%1d.slt", "Res", digit);
@@ -635,11 +635,11 @@ BonusObjectManager* BonusObjectManager::SetupCounter(void* context, const LightM
     this->camera = camera;
     if (!CreateFrameNode(context, lights, textures)) {
         Release();
-        return 0;
+        return NULL;
     }
     if (!LoadDigitModels(context, lights, textures)) {
         Release();
-        return 0;
+        return NULL;
     }
     return this;
 }
@@ -700,7 +700,7 @@ int BonusObjectManager::Tick(float frameTime)
         Vector3 position;
         raceView->localRacer->modelNode->GetPosition((Vec3*)&position);
         position += t * keyPositionChange + keyPosition;
-        baseFrame->TranslateIn(0, *(Vec3*)&position);
+        baseFrame->TranslateIn(NULL, *(Vec3*)&position);
         if (camera != g_TrackGame->renderTarget->currentCamera || camera->fieldOfView != placedFieldOfView ||
             isResizePending) {
             camera = g_TrackGame->renderTarget->currentCamera;

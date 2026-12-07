@@ -126,50 +126,50 @@ Vehicle::Vehicle(int flags) : GameObject(1), SoultreePhysicsCharacter(flags)
 {
     inverseLoadMass = 1.0f;
     loadWeight = 0;
-    engineState = 0;
+    engineState = NULL;
     drivenWheelCount = 0;
-    steerState = 0;
-    verticalAccelSmoother = 0;
-    forwardAccelSmoother = 0;
+    steerState = NULL;
+    verticalAccelSmoother = NULL;
+    forwardAccelSmoother = NULL;
     weightForce = kVec3Zero;
-    particleManager = 0;
-    sparkEmitter = 0;
+    particleManager = NULL;
+    sparkEmitter = NULL;
     inShadow = 0;
-    shadowLight = 0;
+    shadowLight = NULL;
     attachmentResetPending = 0;
     crashYaw = 0;
     crashedUpsideDown = 0;
     pointsTouching = 0;
     outOfRace = 0;
-    wheelList = 0;
+    wheelList = NULL;
     wheelCapacity = 0;
     wheelCount = 0;
-    lateTickers = 0;
+    lateTickers = NULL;
     lateTickerCapacity = 0;
     lateTickerCount = 0;
-    earlyTickers = 0;
+    earlyTickers = NULL;
     earlyTickerCapacity = 0;
     earlyTickerCount = 0;
-    collisionPoints = 0;
+    collisionPoints = NULL;
     collisionPointCapacity = 0;
     collisionPointCount = 0;
-    attachments = 0;
+    attachments = NULL;
     attachmentCount = 0;
     attachmentCapacity = 0;
     terrainScale = 1.0f;
-    inputMap = 0;
-    steerAxis = 0;
+    inputMap = NULL;
+    steerAxis = NULL;
     driveForceScale = 1.0f;
-    leanAxis = 0;
-    throttleAxis = 0;
+    leanAxis = NULL;
+    throttleAxis = NULL;
     leanCos = 1.0f;
     wheelForwardAlignment = 1.0f;
     anyWheelInContact = 0;
     wheelPointInContact = 0;
     turnAngle = 0;
     turnRate = 0;
-    primaryWheel = 0;
-    secondaryWheel = 0;
+    primaryWheel = NULL;
+    secondaryWheel = NULL;
     wheelsInContact = 0;
     ownedWheelsInContact = 0;
     steerRate = 0;
@@ -185,8 +185,8 @@ Vehicle::Vehicle(int flags) : GameObject(1), SoultreePhysicsCharacter(flags)
     steerInput = 0;
     contactTotal = 0;
     touchingPointCount = 0;
-    track = 0;
-    inputDevice = 0;
+    track = NULL;
+    inputDevice = NULL;
     throttleInput = 0;
     steerPoseState = 1;
     *(int*)&pad_0x5B8 = 0;
@@ -216,7 +216,7 @@ void Vehicle::ResetWheelContacts()
         wheel->inContact = 0;
         wheel->tangentCos = 0.0f;
         wheel->shockExtending = 0;
-        wheel->sceneNode->GetPositionIn(0, &wheel->wheelCenter);
+        wheel->sceneNode->GetPositionIn(NULL, &wheel->wheelCenter);
         wheel->contactState = 0;
         wheel->frictionDirection = kVec3Zero;
         wheel->rotationalVelocity = kVec3Zero;
@@ -273,7 +273,7 @@ int Vehicle::AddWheel(VehicleWheel* wheel, int contactThreshold, int inlineShock
         wheel->rotatingShock = (RotatingShock*)rotatingShock;
         wheel->engine = (EngineGearbox*)engine;
         wheelList[wheelCount] = wheel;
-        void* contact = wheel ? &wheel->contactPoint : 0;
+        void* contact = wheel ? &wheel->contactPoint : NULL;
         VehAddContact(collisionPointCapacity, collisionPoints, contactThreshold, &collisionPointCount, contact);
         wheelCount++;
         if (engine)
@@ -336,19 +336,19 @@ GameObject* Vehicle::LoadVehicle(int context, const char* engineName, const char
     if (wheelCapacity > 0) {
         wheelList = (VehicleWheel**)new(__FILE__, 337) char[wheelCapacity * sizeof(VehicleWheel*)];
         for (i = 0; i < wheelCapacity; i++)
-            wheelList[i] = 0;
+            wheelList[i] = NULL;
     }
     earlyTickerCapacity = earlyCap;
     if (earlyCap > 0) {
         earlyTickers = (VehicleTicker**)new(__FILE__, 348) char[earlyCap * sizeof(VehicleTicker*)];
         for (i = 0; i < earlyCap; i++)
-            earlyTickers[i] = 0;
+            earlyTickers[i] = NULL;
     }
     lateTickerCapacity = lateCap;
     if (lateCap > 0) {
         lateTickers = (VehicleTicker**)new(__FILE__, 359) char[lateCap * sizeof(VehicleTicker*)];
         for (i = 0; i < lateCap; i++)
-            lateTickers[i] = 0;
+            lateTickers[i] = NULL;
     }
     crashReason = 0;
     justLanded = 0;
@@ -364,7 +364,7 @@ GameObject* Vehicle::LoadVehicle(int context, const char* engineName, const char
     // the gearbox stores gearArg's bits as they are
     if (defaultEngine)
         engineState = new(__FILE__, 426) EngineGearbox(
-            engineName, 0.02f, 0, 0, 0, 0, reinterpret_cast<const int&>(gearArg),
+            engineName, 0.02f, NULL, 0, 0, 0, reinterpret_cast<const int&>(gearArg),
             controlResponse[2], controlResponse[3]);
     else
         engineState = new(__FILE__, 437) EngineGearbox(
@@ -408,15 +408,15 @@ Vehicle::~Vehicle()
         delete steerState;
     if (wheelList) {
         delete wheelList;
-        wheelList = 0;
+        wheelList = NULL;
     }
     if (lateTickers) {
         delete lateTickers;
-        lateTickers = 0;
+        lateTickers = NULL;
     }
     if (earlyTickers) {
         delete earlyTickers;
-        earlyTickers = 0;
+        earlyTickers = NULL;
     }
     if (inputMap && inputMap->valueSource) {
         inputMap->valueSource->ReleaseEffects();
@@ -561,8 +561,8 @@ void Vehicle::ApplyCollisionEvent(int notify, int eventKind, void* event)
     Vec3 otherWorldAngVel;      // the other body's world angular velocity
     int otherNode;              // the other body's scene node, passed as an int
     int hasBody;
-    Vec3* otherVel = 0;
-    Vehicle* other = 0;
+    Vec3* otherVel = NULL;
+    Vehicle* other = NULL;
     Vec3* otherAngVel;          // the other body's angularVelocity, or 0
     Vec3 arm;                   // contact point relative to our centre of mass
 
@@ -601,7 +601,7 @@ void Vehicle::ApplyCollisionEvent(int notify, int eventKind, void* event)
         otherNode = (int)car->carModel;
         otherArm = kVec3Zero; otherWorldAngVel = kVec3Zero; otherInvInertia = kVec3Zero;
         otherVel = (Vec3*)&car->pathVelocity;
-        otherAngVel = 0;
+        otherAngVel = NULL;
         angScale = VehOnes();
         hasBody = 1;
         break;
@@ -612,7 +612,7 @@ void Vehicle::ApplyCollisionEvent(int notify, int eventKind, void* event)
         otherNode = (int)character->modelNode;
         otherArm = kVec3Zero; otherWorldAngVel = kVec3Zero; otherInvInertia = kVec3Zero;
         otherVel = &character->nodeVelocity;
-        otherAngVel = 0;
+        otherAngVel = NULL;
         angScale = VehOnes();
         hasBody = 1;
         break;
@@ -806,9 +806,9 @@ int Vehicle::ResetToPlacement(const Vec3* newPosition, const Vec3* newForward, c
     SettleBodyToWheels((Vec3*)settleUp, keepPlacement);
     for (int i = 0; i < wheelCount; i++) {
         VehicleWheel* wheel = wheelList[i];
-        wheel->sceneNode->GetPositionIn(0, &wheel->wheelCenter);
+        wheel->sceneNode->GetPositionIn(NULL, &wheel->wheelCenter);
     }
-    centerNode->GetPositionIn(0, &centerOfMass);
+    centerNode->GetPositionIn(NULL, &centerOfMass);
     ApplyRestPose();
     if (collisionObject)
         collisionObject->SnapPlacement();
@@ -1067,7 +1067,7 @@ void Vehicle::ComputeGroundNormalAndTurn(Vec3* out, VehicleWheel* wheel)
         float contactCount = (float)wheelsInContact;
         load = load / contactCount;
     }
-    if (mixed == 0 && wheel == 0) {
+    if (mixed == 0 && wheel == NULL) {
         turnAngle = 0.0f;
         turnRate = 0.0f;
         if (wheelsInContact < 1)
@@ -1318,9 +1318,9 @@ void Vehicle::SettleBodyToWheels(Vec3* settleUp, int keepPlacement)
             }
             dir = *GetAverageGroundNormal(&axis);
         }
-        modelNode->SetAxesIn(0, &bodyForward, &dir, 1, 0);
+        modelNode->SetAxesIn(NULL, &bodyForward, &dir, 1, 0);
         LoadBodyAxes();
-        modelNode->GetPositionIn(0, &position);
+        modelNode->GetPositionIn(NULL, &position);
         if (keepPlacement == 0) {
             float height = top->bodyPositionY - top->wheelPosition.y + top->groundPoint.y;
             position.y = height;
@@ -1337,12 +1337,12 @@ void Vehicle::SettleBodyToWheels(Vec3* settleUp, int keepPlacement)
                     || VehAbsT(localAxis.x) > 0.001f) {
                     modelNode->RotateAboutPoint(rotationPivot, localAxis, lean);
                     LoadBodyAxes();
-                    modelNode->GetPositionIn(0, &position);
+                    modelNode->GetPositionIn(NULL, &position);
                 }
             }
         }
     }
-    steerState->node->SetAxesIn(0, &bodyForward, &bodyUp, 0, 1);
+    steerState->node->SetAxesIn(NULL, &bodyForward, &bodyUp, 0, 1);
     airborne = false;
     OrientationAnglesFromVectors(bodyForward, bodyUp, &bodyYaw, &bodyPitch, &bodyRoll,
                                  &bodySinRoll, &bodyCosRoll, &bodyCosPitch, &bodySinPitch);
@@ -2116,7 +2116,7 @@ void Vehicle::SimulateFrame(float frame)
             velocity = kVec3Zero;
             linearSpeed = 0.0f;
         }
-        centerNode->GetPositionIn(0, &centerOfMass);
+        centerNode->GetPositionIn(NULL, &centerOfMass);
         float torqueScale = ApplySteerRate();
         PlaceWheels();
         if (spawnProtectTimer > 0.0f) {
@@ -2131,7 +2131,7 @@ void Vehicle::SimulateFrame(float frame)
         force = weightForce;
         Vec3 savedOut;
         Vec3 basis = *GetPivotAndForwardAxis(&savedOut, &pivot);
-        UpdateLeanFromNormal(&basis, 1, 0);
+        UpdateLeanFromNormal(&basis, 1, NULL);
         res = VehContactsA(crashState || (steps == 1 && ShouldRefreshContacts(0)), &touchingPointCount,
                            collisionPointCount, ((VehicleContact**)collisionPoints), terrain,
                            &centerOfMass, collisionShape, collisionRadius);
@@ -2154,7 +2154,7 @@ void Vehicle::SimulateFrame(float frame)
         Vec3 lift;
         if (contactTotal > 0) {
             if (anyWheelInContact) {
-                ComputeGroundNormalAndTurn(&lift, 0);
+                ComputeGroundNormalAndTurn(&lift, NULL);
                 UpdateWheelDriveForces();
             } else {
                 wheelPointInContact = 0;
@@ -2248,7 +2248,7 @@ void Vehicle::SimulateFrame(float frame)
             ClampSubStepsOnCrash(&steps, frame);
         }
         modelNode->GetPosition(&position);
-        centerNode->GetPositionIn(0, &centerOfMass);
+        centerNode->GetPositionIn(NULL, &centerOfMass);
         worldAngularVelocity = modelNode->LocalToWorldDirection(angularVelocity);
         steps = ResolveSubstepCollisions(steps);
         lastStepTime = stepTime;

@@ -24,7 +24,7 @@ TypeRegistry* g_TypeRegistry = &g_TypeRegistryInstance;
 TypeRegistry::TypeRegistry()
 {
     count = 0;
-    names = 0;
+    names = NULL;
 }
 
 TypeRegistry::~TypeRegistry()

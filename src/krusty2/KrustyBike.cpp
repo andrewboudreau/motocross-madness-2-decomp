@@ -270,7 +270,7 @@ int KrustyBike::ResolveSubstepCollisions(int steps)
                 if (collisionObject->TestMeshBounds(
                         reinterpret_cast<SoultreePhysicsBaseObject*>(raceMode->ball)->collisionObject)) {
                     if (g_TrackGame->network->isHost)
-                        raceMode->SetFollowedRacer(this, 0, 1);
+                        raceMode->SetFollowedRacer(this, NULL, 1);
                     else
                         SendFollowedRacer(this, 1);
                 }
@@ -471,7 +471,7 @@ KrustyBike* KrustyBike::FindNearestRival(float* outDistance)
         race->NextBike(&cursor);
     while (candidate && candidate->outOfRace)
         candidate = race->NextBike(&cursor);
-    KrustyBike* best = 0;
+    KrustyBike* best = NULL;
     float bestSq = 3.4028235e38f;
     while (candidate) {
         if (candidate != this) {
@@ -499,7 +499,7 @@ KrustyBike* KrustyBike::FindNearestRival(float* outDistance)
 //! codegen: the bearing's cast takes a parenthesised operand -> KRUSTYBIKE.md#lookbackatnearestrival
 void KrustyBike::LookBackAtNearestRival()
 {
-    nearestRival = FindNearestRival(0);
+    nearestRival = FindNearestRival(NULL);
     if (!nearestRival)
         return;
     Vec3 toRival = nearestRival->position - position;
@@ -810,8 +810,8 @@ void KrustyBike::UpdateRiderPose(float dt)
             // Trick clip.
             if (motionJustStarted) {
                 motionJustStarted = 0;
-                riderCharacter->AdvanceMotionInterpolated(0, 0, 0);
-                AdvanceMotionInterpolated(0, 0, 0);
+                riderCharacter->AdvanceMotionInterpolated(0, 0, NULL);
+                AdvanceMotionInterpolated(0, 0, NULL);
             } else {
                 int remote = isRemote || g_TrackGame->playingReplay;
                 int held;
@@ -827,8 +827,8 @@ void KrustyBike::UpdateRiderPose(float dt)
                         if (!trickPoseHeld) {
                             if (trickPoseHeldPrev && motionIndex > 15)
                                 StartAltTrick(motionIndex - 16);
-                            riderCharacter->AdvanceMotionInterpolated(dt, 0, 0);
-                            AdvanceMotionInterpolated(dt, 0, 0);
+                            riderCharacter->AdvanceMotionInterpolated(dt, 0, NULL);
+                            AdvanceMotionInterpolated(dt, 0, NULL);
                         }
                     } else {
                         if (trickPoseHeld && motionIndex < 16 && riderAltTrickMotions[motionIndex]) {
@@ -839,8 +839,8 @@ void KrustyBike::UpdateRiderPose(float dt)
                         } else {
                             trickPoseHeld = 0;
                         }
-                        riderCharacter->AdvanceMotionInterpolated(dt, 0, 0);
-                        AdvanceMotionInterpolated(dt, 0, 0);
+                        riderCharacter->AdvanceMotionInterpolated(dt, 0, NULL);
+                        AdvanceMotionInterpolated(dt, 0, NULL);
                     }
                 } else {
                     int frame = D3DIMSoultreeCharacter::currentFrame->frameIndex;
@@ -857,8 +857,8 @@ void KrustyBike::UpdateRiderPose(float dt)
                             trickClipTime -= dt;
                         }
                     } else {
-                        riderCharacter->AdvanceMotionInterpolated(dt, 0, 0);
-                        AdvanceMotionInterpolated(dt, 0, 0);
+                        riderCharacter->AdvanceMotionInterpolated(dt, 0, NULL);
+                        AdvanceMotionInterpolated(dt, 0, NULL);
                     }
                 }
             }
@@ -988,7 +988,7 @@ void KrustyBike::UpdateRiderPose(float dt)
             riderCharacter->motionTime = 0;
             hasFinished++;
         } else {
-            riderCharacter->AdvanceMotionInterpolated(dt, 0, 0);
+            riderCharacter->AdvanceMotionInterpolated(dt, 0, NULL);
         }
         if (hasFinished > 2) {
             if (crossoverPose)
@@ -1061,8 +1061,8 @@ void KrustyBike::UpdateRiderPose(float dt)
     int mode = wrecker->wreckState;
     if (mode == 0 || mode == 1) {
         Matrix4 tmp;
-        modelNode->GetMatrixIn(0, &tmp);
-        riderCharacter->modelNode->SetMatrixIn(0, &tmp);
+        modelNode->GetMatrixIn(NULL, &tmp);
+        riderCharacter->modelNode->SetMatrixIn(NULL, &tmp);
     }
 }
 
@@ -1073,7 +1073,7 @@ void KrustyBike::ResetDynamicState(float extraWeight)
     aiTrickHoldLeft = 0;
     headTurningToRival = 0;
     headTurningBack = 0;
-    nearestRival = 0;
+    nearestRival = NULL;
     trickLandTimer = 0;
     offTrackTime = 0;
     trickPoseHeldPrev = 0;
@@ -1093,12 +1093,12 @@ KrustyBike::KrustyBike(int flags) : GameObject(1), Bike(flags)
     isRemote = 0;
     score = 0;
     pingTimer = 0;
-    race = 0;
+    race = NULL;
     lapGate = 0;
     forceGatePass = 0;
     nextLapGate = 1;
     hasFullState = 0;
-    wrecker = 0;
+    wrecker = NULL;
     finishTimeStamp = 0;
     netId = 0;
     trickLandTimer = 0;
@@ -1108,7 +1108,7 @@ KrustyBike::KrustyBike(int flags) : GameObject(1), Bike(flags)
     bestTagRun = 0;
     tagRun = 0;
     totalTagRun = 0;
-    ghostMod = 0;
+    ghostMod = NULL;
     debugPage = -1;
     spawnProtectForced = 0;
     spawnProtectEndPending = 0;
@@ -1126,8 +1126,8 @@ KrustyBike::KrustyBike(int flags) : GameObject(1), Bike(flags)
     rivalBearing = 0;
     aiTrickId = 0;
     lastCollisionType = 0;
-    bikeCollision = 0;
-    bikeAndRiderCollision = 0;
+    bikeCollision = NULL;
+    bikeAndRiderCollision = NULL;
 }
 
 // Loads the bike and its rider through LoadBike with the garage set-up, then the trick
@@ -1195,12 +1195,12 @@ GameObject* KrustyBike::Load(void* context, const char* engineName, const char* 
         ghostMod = (KbObj128*)new(__FILE__, 1680) GhostMod1(1);
         GameObject::AppendChild((GameObject*)ghostMod, -1);
     }
-    statusNode = 0;
+    statusNode = NULL;
     LoadBike((int)context, engineName, modelPath, riderModel, lights,
              textures, *(Vec3*)&startPosition, *(Vec3*)&forward, *(Vec3*)&up, terrain,
              (VehicleInputMap*)control, riderName, a16,
-             setup == 0,
-             setup ? (int*)setup->eqBands : 0,
+             setup == NULL,
+             setup ? (int*)setup->eqBands : NULL,
              setup ? setup->firstBand : 0,
              setup ? setup->lastBand : 0,
              setup ? setup->bandStep : 0,
@@ -1251,16 +1251,16 @@ GameObject* KrustyBike::Load(void* context, const char* engineName, const char* 
     if (g_TrackGame->mode.raceSettings.eventType != kEventStunt && g_TrackGame->mode.raceSettings.eventType != kEventEnduro && g_TrackGame->mode.raceSettings.eventType != kEventBaja) {
         lapStartTimes = (float*)DebugCalloc(100, sizeof(float), __FILE__, 1786);
         if (!lapStartTimes)
-            return 0;
+            return NULL;
     } else {
-        lapStartTimes = 0;
+        lapStartTimes = NULL;
     }
     if (g_TrackGame->mode.raceSettings.eventType == kEventBaja || g_TrackGame->mode.raceSettings.eventType == kEventEnduro) {
         gateTimes = (float*)DebugCalloc(600, sizeof(float), __FILE__, 1794);
         if (!gateTimes)
-            return 0;
+            return NULL;
     } else {
-        gateTimes = 0;
+        gateTimes = NULL;
     }
 
     LoadBodyAxes();
@@ -1365,10 +1365,10 @@ GameObject* KrustyBike::Load(void* context, const char* engineName, const char* 
     wrecker->collisionModel->SetUseBroadphase(1);
     if (isRemote) {
         if (g_TrackGame->mode.raceSettings.riderCollision) {
-            bikeCollision->onHitCallback = 0;
-            bikeCollision->onHitByCallback = 0;
-            bikeAndRiderCollision->onHitCallback = 0;
-            bikeAndRiderCollision->onHitByCallback = 0;
+            bikeCollision->onHitCallback = NULL;
+            bikeCollision->onHitByCallback = NULL;
+            bikeAndRiderCollision->onHitCallback = NULL;
+            bikeAndRiderCollision->onHitByCallback = NULL;
         } else {
             collisionObject->Disable();
             bikeCollision->Disable();
@@ -1463,7 +1463,7 @@ GameObject* KrustyBike::Load(void* context, const char* engineName, const char* 
         else
             aiLineOffset = KbRandUnit() * 6.0f - 3.0f;
     } else {
-        probeSegment = 0;
+        probeSegment = NULL;
         field_0x810 = 0;
         aiTricksEnabled = 0;
     }
@@ -1508,10 +1508,10 @@ GameObject* KrustyBike::Load(void* context, const char* engineName, const char* 
     }
     if (withRider) {
         riderCharacter->ApplyRestPose();
-        riderCharacter->modelNode->TranslateIn(0, Vec3(0.0f, 0.0f, 0.0f));
+        riderCharacter->modelNode->TranslateIn(NULL, Vec3(0.0f, 0.0f, 0.0f));
         Vec3 axisY(0.0f, 1.0f, 0.0f);
         Vec3 axisZ(0.0f, 0.0f, 1.0f);
-        riderCharacter->modelNode->SetAxesIn(0, &axisZ, &axisY, 0, 1);
+        riderCharacter->modelNode->SetAxesIn(NULL, &axisZ, &axisY, 0, 1);
         MorphBastardModifier* morph = new(__FILE__, 2193) MorphBastardModifier(1);
         morph->LoadParameterFile(context, "RiderMorph.mbf", riderCharacter->modelNode);
         GameObject::AppendChild(morph, -1);
@@ -1648,7 +1648,7 @@ void KrustyBike::ClearCrashState()
     crashState = 0;
     crashTimer = 0;
     prevCrashState = 0;
-    linkedVehicle = 0;
+    linkedVehicle = NULL;
     wrecker->EndWreck();
     steerTorque = kVec3Zero;
 }
@@ -1724,7 +1724,7 @@ int KrustyBike::FindPlacement(int respawn, Vec3* outPosition, Vec3* outForward, 
         lim = 0x66;
     unsigned char hit = 0;
     if (g_TrackGame->mode.GetSelectedSeries() == 5)
-        hit = (unsigned char)PointInPlacementSquare((const CollisionVec3*)&position, 2.0f, 2.0f, 2.0f, terrainScale, 0, 0, 0, 0);
+        hit = (unsigned char)PointInPlacementSquare((const CollisionVec3*)&position, 2.0f, 2.0f, 2.0f, terrainScale, NULL, NULL, NULL, NULL);
     switch (g_TrackGame->mode.raceSettings.eventType) {
     case kEventNationals:
     case kEventSupercross:
@@ -1745,17 +1745,17 @@ int KrustyBike::FindPlacement(int respawn, Vec3* outPosition, Vec3* outForward, 
             if (lengthSq == 0.0f) *outForward = kVec3Zero;
             else *outForward *= FastInvSqrt(lengthSq);
             return FindObjectPlacement(collisionObject, terrain, &position, terrainScale, flag, 0x64,
-                               0x65, hit, 3.0f, 8, 0, &respawnPosition, !respawnPending, outPosition, outForward, outUp, outKeepPlacement);
+                               0x65, hit, 3.0f, 8, NULL, &respawnPosition, !respawnPending, outPosition, outForward, outUp, outKeepPlacement);
         }
     case kEventStunt: {
         const Vec3* heading = respawnPending ? &respawnHeading : &bodyForward;
         return FindObjectPlacement(collisionObject, terrain, &position, terrainScale, flag, lim, lim,
-                           hit, 6.0f, 8, heading, 0, !respawnPending, outPosition, outForward, outUp, outKeepPlacement);
+                           hit, 6.0f, 8, heading, NULL, !respawnPending, outPosition, outForward, outUp, outKeepPlacement);
     }
     case kEventTag: {
         TrackGameViewOwner* tagRacer = g_TrackGame->tagEvent;
-        const Vec3* target = 0;
-        const Vec3* heading = 0;
+        const Vec3* target = NULL;
+        const Vec3* heading = NULL;
         // The tag ball is a soultree physics object.
         if (tagRacer->ball) target = &reinterpret_cast<SoultreePhysicsBaseObject*>(tagRacer->ball)->position;
         else if (tagRacer->followedRacer == this) { *outForward = bodyForward; heading = &bodyForward; }
@@ -1773,7 +1773,7 @@ int KrustyBike::FindPlacement(int respawn, Vec3* outPosition, Vec3* outForward, 
         else scratchVector = ((KbTrackRec*)g_TrackGame->bajaEnduroEvent)[lapGate + 9].position;
         return FindObjectPlacement(collisionObject, terrain, &position, terrainScale, flag, lim,
                            respawnPending ? 0x64 : 0x7fffffff, respawnPending ? 0x65 : 0x7fffffff,
-                           3.0f, 8, 0, &scratchVector, !respawnPending, outPosition, outForward, outUp, outKeepPlacement);
+                           3.0f, 8, NULL, &scratchVector, !respawnPending, outPosition, outForward, outUp, outKeepPlacement);
     }
     default:
         *outPosition = position;
@@ -2422,13 +2422,13 @@ void KrustyBike::InterpolateNetworkState(float dt, int copyRaceProgress)
             savedCosPitch = bodyCosPitch;
             savedSinPitch = bodySinPitch;
         } else {
-            poseNode->GetAxesIn(0, &savedForward, &savedUp);
+            poseNode->GetAxesIn(NULL, &savedForward, &savedUp);
             OrientationAnglesFromVectors(savedForward, savedUp, &savedYaw, &savedPitch, &savedRoll,
                                          &savedSinRoll, &savedCosRoll, &savedCosPitch, &savedSinPitch);
         }
         riderCharacter->modelNode->SetPosition(position);
         riderCharacter->modelNode->SetAxesPtr(&bodyForward, &bodyUp, 1, 1);
-        centerNode->GetPositionIn(0, &centerOfMass);
+        centerNode->GetPositionIn(NULL, &centerOfMass);
         worldAngularVelocity = modelNode->LocalToWorldDirection(angularVelocity);
         ((KbSink*)frontWheel->inlineShock)->Reset();
         ((KbSink*)rearWheel->rotatingShock)->Reset();
@@ -3031,15 +3031,15 @@ void KrustyBike::SaveBodyOrientation(int lastStep)
         savedCosPitch = bodyCosPitch;
         savedSinPitch = bodySinPitch;
     } else {
-        poseNode->GetAxesIn(0, &savedForward, &savedUp);
+        poseNode->GetAxesIn(NULL, &savedForward, &savedUp);
         OrientationAnglesFromVectors(savedForward, savedUp, &savedYaw, &savedPitch, &savedRoll,
                                      &savedSinRoll, &savedCosRoll, &savedCosPitch, &savedSinPitch);
     }
     int mode = wrecker->wreckState;
     if (!mode || mode == 1) {
         Matrix4 m;
-        modelNode->GetMatrixIn(0, &m);
-        riderCharacter->modelNode->SetMatrixIn(0, &m);
+        modelNode->GetMatrixIn(NULL, &m);
+        riderCharacter->modelNode->SetMatrixIn(NULL, &m);
     }
     if (motionCompleted && !hasFinished && landingLatched) {
         if (trickLandTimer < 0.0f) {
@@ -3217,7 +3217,7 @@ void KrustyBike::SimulateFrame(float dt)
     }
     if (race->localRacer == this && g_TrackGame->mode.raceSettings.raceMode == kRaceModeGhostRace) {
         TextQueueOverlay* sink = g_TrackGame->eventManager->FindTextQueue();
-        TextQueueMessage* msg = 0;
+        TextQueueMessage* msg = NULL;
         if (sink) {
             char text[0x100];
             if (totalRunningTime == 0) {
@@ -3245,7 +3245,7 @@ void KrustyBike::SimulateFrame(float dt)
             TextQueueOverlay* sink = g_TrackGame->eventManager->FindTextQueue();
             if (race->localRacer == this && sink) {
                 char text[0x100];
-                TextQueueMessage* msg = 0;
+                TextQueueMessage* msg = NULL;
                 if (g_TrackGame->playerCount == 1) {
                     switch (finishPosition) {
                     case 1: g_TrackGame->LoadResourceString(0x1481, text, 0x80); break;
@@ -3587,9 +3587,9 @@ int KrustyBike::Tick(float dt)
         TrackGameViewOwner* raceMode = g_TrackGame->eventManager->FindRaceMode();
         if (raceMode->ball && raceMode->followedRacer == this && crashState) {
             if (g_TrackGame->network->isHost)
-                raceMode->SetFollowedRacer(0, this, 1);
+                raceMode->SetFollowedRacer(NULL, this, 1);
             else
-                SendFollowedRacer(0, 1);
+                SendFollowedRacer(NULL, 1);
         }
     }
     if (spawnProtectEndPending && !isRemote && race->isRacing) {

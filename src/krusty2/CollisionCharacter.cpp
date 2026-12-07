@@ -25,7 +25,7 @@ static inline Vec3 CharacterDivide(const Vec3& v, float s)
 
 CollisionCharacter::CollisionCharacter(int flags) : GameObject(1), D3DIMSoultreeCharacter(flags)
 {
-    collisionObject = 0;
+    collisionObject = NULL;
 }
 
 CollisionCharacter::~CollisionCharacter()
@@ -67,7 +67,7 @@ int CollisionCharacter::Tick(float dt)
         collisionObject->UpdatePlacement();
 
     Vec3 pos;
-    sceneNode->GetPositionIn(0, &pos);
+    sceneNode->GetPositionIn(NULL, &pos);
     nodeVelocity = CharacterDivide(pos - lastNodePosition, dt);
     lastNodePosition = pos;
 

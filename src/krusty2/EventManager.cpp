@@ -166,8 +166,8 @@ EventManager::EventManager(int flags) : GameObject(flags)
     keepAliveTimeout = 20.0f;
     keepAliveInterval = 1.0f;
     resumeArmed = 0;
-    podiumCamera = 0;
-    podiumObject = 0;
+    podiumCamera = NULL;
+    podiumObject = NULL;
     podiumPosition = Vector3(-1000.0f, -1000.0f, -1000.0f);
 }
 
@@ -215,9 +215,9 @@ int EventManager::LoadEvent()
         g_TrackGame->mode.racers[i].isReady = 0;
     podiumCharacterCount = 0;
     for (int j = 0; j < 3; j++)
-        podiumCharacters[j] = 0;
-    podiumCamera = 0;
-    podiumObject = 0;
+        podiumCharacters[j] = NULL;
+    podiumCamera = NULL;
+    podiumObject = NULL;
     g_TrackGame->ui->StepProgressBar();
     g_TrackGame->mode.FindFileDirectory(g_TrackGame->mode.currentSeriesDirectory,
                                                       g_TrackGame->mode.raceSettings.trackName, "env", path);
@@ -238,7 +238,7 @@ int EventManager::LoadEvent()
             return 0;
         break;
     }
-    return FindRaceMode() != 0;
+    return FindRaceMode() != NULL;
 }
 
 // Ends the race. With `mode` 1 (CreatePodiumScene, before the podium scene)
@@ -274,7 +274,7 @@ void EventManager::CloseRace(int mode)
             view->youIndicator->Disable();
         int iterator = 0;
         KrustyBike* racer;
-        while ((racer = view->NextBike(&iterator)) != 0)
+        while ((racer = view->NextBike(&iterator)) != NULL)
             racer->Disable();
         return;
     }
@@ -285,8 +285,8 @@ void EventManager::CloseRace(int mode)
             char time[32];
             g_TrackGame->sceneObject->ReadCurrentSceneName(
                 scene, g_TrackGame->sceneObject->sceneFile, 0);
-            GetDateFormatA(0, 0, 0, "yyyyMMdd", date, sizeof(date));
-            GetTimeFormatA(0, 0, 0, "HHmm", time, sizeof(time));
+            GetDateFormatA(0, 0, NULL, "yyyyMMdd", date, sizeof(date));
+            GetTimeFormatA(0, 0, NULL, "HHmm", time, sizeof(time));
             sprintf(name, "%s_%s_%s_%s", scene, view->localRacer->riderName, date, time);
             int length = strlen(name);
             int count = 0;
@@ -297,8 +297,8 @@ void EventManager::CloseRace(int mode)
             }
             filtered[count] = 0;
             sprintf(name, "Record\\%s.vcr", filtered);
-            GetDateFormatA(0, 0, 0, "M/d/yyyy", date, sizeof(date));
-            GetTimeFormatA(0, 0, 0, "h:mm tt", time, sizeof(time));
+            GetDateFormatA(0, 0, NULL, "M/d/yyyy", date, sizeof(date));
+            GetTimeFormatA(0, 0, NULL, "h:mm tt", time, sizeof(time));
             sprintf(description, "%s %s", date, time);
             view->SaveReplay(name, description);
         }
@@ -306,8 +306,8 @@ void EventManager::CloseRace(int mode)
             char time[32];
             g_TrackGame->sceneObject->ReadCurrentSceneName(
                 scene, g_TrackGame->sceneObject->sceneFile, 0);
-            GetDateFormatA(0, 0, 0, "yyyyMMdd", date, sizeof(date));
-            GetTimeFormatA(0, 0, 0, "HHmm", time, sizeof(time));
+            GetDateFormatA(0, 0, NULL, "yyyyMMdd", date, sizeof(date));
+            GetTimeFormatA(0, 0, NULL, "HHmm", time, sizeof(time));
             sprintf(name, "%s_%s_%s_%s", scene, view->localRacer->riderName, date, time);
             int length = strlen(name);
             int count = 0;
@@ -325,23 +325,23 @@ void EventManager::CloseRace(int mode)
     if (g_TrackGame->supercrossEvent) {
         g_TrackGame->supercrossEvent->Unlink();
         g_TrackGame->supercrossEvent->Release();
-        g_TrackGame->supercrossEvent = 0;
+        g_TrackGame->supercrossEvent = NULL;
     } else if (g_TrackGame->quarryEvent) {
         g_TrackGame->quarryEvent->Unlink();
         g_TrackGame->quarryEvent->Release();
-        g_TrackGame->quarryEvent = 0;
+        g_TrackGame->quarryEvent = NULL;
     } else if (g_TrackGame->bajaEnduroEvent) {
         g_TrackGame->bajaEnduroEvent->Unlink();
         g_TrackGame->bajaEnduroEvent->Release();
-        g_TrackGame->bajaEnduroEvent = 0;
+        g_TrackGame->bajaEnduroEvent = NULL;
     } else if (g_TrackGame->nationalEvent) {
         g_TrackGame->nationalEvent->Unlink();
         g_TrackGame->nationalEvent->Release();
-        g_TrackGame->nationalEvent = 0;
+        g_TrackGame->nationalEvent = NULL;
     } else if (g_TrackGame->tagEvent) {
         g_TrackGame->tagEvent->Unlink();
         g_TrackGame->tagEvent->Release();
-        g_TrackGame->tagEvent = 0;
+        g_TrackGame->tagEvent = NULL;
     }
 }
 
@@ -384,7 +384,7 @@ BikeRace* EventManager::FindRaceView()
         return g_TrackGame->nationalEvent->raceView;
     if (g_TrackGame->tagEvent)
         return g_TrackGame->tagEvent->raceView;
-    return 0;
+    return NULL;
 }
 
 TextQueueOverlay* EventManager::FindTextQueue()
@@ -399,7 +399,7 @@ TextQueueOverlay* EventManager::FindTextQueue()
         return g_TrackGame->nationalEvent->textQueue;
     if (g_TrackGame->tagEvent)
         return g_TrackGame->tagEvent->textQueue;
-    return 0;
+    return NULL;
 }
 
 int EventManager::HasRaceMode()
@@ -532,7 +532,7 @@ int EventManager::CreatePodiumScene()
         }
     }
     up = kVec3YAxis;
-    owner->raceView->raceTerrain->QueryGround((Vec3*)&podiumPosition, 0, 0, 0);
+    owner->raceView->raceTerrain->QueryGround((Vec3*)&podiumPosition, NULL, 0, NULL);
     float angle = (float)atan2(direction.x, direction.z);
     Vector3 offsets[3];
     Vector3 facings[3];
@@ -588,7 +588,7 @@ int EventManager::CreatePodiumScene()
     float chance = rand() * (1.0f / 32768);
     for (int slot = 0; slot < podiumCharacterCount; slot++) {
         Vector3 position;
-        KrustyBike* racer = 0;
+        KrustyBike* racer = NULL;
         iterator = 0;
         racer = owner->raceView->NextBike(&iterator);
         while (racer && racer->finishPosition != slot + 1)
@@ -657,7 +657,7 @@ int EventManager::CreatePodiumScene()
     D3DRMVectorRotate(&rotated, &lookOffset, &kVec3YAxis, angle);
     podiumCameraTarget = rotated * PodiumLength(lookOffset) + podiumPosition;
     podiumPanSpeed = podiumCameraTarget - podiumCameraPosition;
-    podiumCamera->SetFrame(&podiumCameraPosition, 0, 0, 0, 0);
+    podiumCamera->SetFrame(&podiumCameraPosition, NULL, NULL, NULL, NULL);
     podiumCamera->LookAt(podiumFocus);
     float x0 = podiumPosition.x - 16.0f;
     float x1 = x0 + 32.0f;
@@ -770,7 +770,7 @@ void EventManager::LeaveRaceForMenu(int menu)
         g_TrackGame->ui->RecordRaceResults();
     g_TrackGame->ui->gui->ShowCursors(1);
     TransDlg* dialog = new(__FILE__, 1064) TransDlg;
-    g_TrackGame->ui->gui->ShowDialog(dialog, 0, kShowModal, 0, 0, 0, 0, 1);
+    g_TrackGame->ui->gui->ShowDialog(dialog, 0, kShowModal, NULL, NULL, 0, NULL, 1);
     dialog->SetNextMenu(menu);
     ((PCSoundInterface*)g_TrackGame->soundInterface)->SetPrimaryVolume(0);
 }
@@ -821,7 +821,7 @@ void EventManager::RankRacers()
             RacerTimeRank rankings[11];
             int ranked = 0;
             int next = 0;
-            while ((racer = view->NextBike(&next)) != 0) {
+            while ((racer = view->NextBike(&next)) != NULL) {
                 if (!racer->outOfRace) {
                     rankings[ranked].value = racer->totalRunningTime;
                     rankings[ranked].racer = racer;
@@ -846,7 +846,7 @@ void EventManager::RankRacers()
         RacerScoreRank scores[11];
         int scored = 0;
         int next = 0;
-        while ((racer = view->NextBike(&next)) != 0) {
+        while ((racer = view->NextBike(&next)) != NULL) {
             if (!racer->outOfRace) {
                 scores[scored].value = racer->score;
                 scores[scored].racer = racer;
@@ -870,7 +870,7 @@ void EventManager::RankRacers()
             RacerScoreRank scores[11];
             int scored = 0;
             int next = 0;
-            while ((racer = view->NextBike(&next)) != 0) {
+            while ((racer = view->NextBike(&next)) != NULL) {
                 if (!racer->outOfRace) {
                     scores[scored].value = racer->score;
                     scores[scored].racer = racer;
@@ -891,7 +891,7 @@ void EventManager::RankRacers()
             RacerScoreRank scores[11];
             int scored = 0;
             int next = 0;
-            while ((racer = view->NextBike(&next)) != 0) {
+            while ((racer = view->NextBike(&next)) != NULL) {
                 if (!racer->outOfRace) {
                     scores[scored].value = racer->totalTagRun;
                     scores[scored].racer = racer;
@@ -916,7 +916,7 @@ void EventManager::RankRacers()
         RacerStanding standings[11];
         int next = 0;
         int standing = 0;
-        while ((racer = view->NextBike(&next)) != 0) {
+        while ((racer = view->NextBike(&next)) != NULL) {
             if (!racer->outOfRace) {
                 standings[standing].points = results[standing].points;
                 standings[standing].racer = racer;
@@ -925,7 +925,7 @@ void EventManager::RankRacers()
         }
         qsort(standings, standing, sizeof(standings[0]), CompareStandings);
         next = 0;
-        while ((racer = view->NextBike(&next)) != 0) {
+        while ((racer = view->NextBike(&next)) != NULL) {
             int i;
             for (i = 0; i < standing; i++) {
                 if (standings[i].racer == racer) {
@@ -972,7 +972,7 @@ void EventManager::CheckRaceOver(float frameTime)
             allRacersFinished = 1;
             int iterator = 0;
             KrustyBike* racer;
-            while ((racer = view->NextBike(&iterator)) != 0) {
+            while ((racer = view->NextBike(&iterator)) != NULL) {
                 if (racer->hasFinished)
                     anyRacerFinished = 1;
                 else if (!racer->outOfRace)
@@ -1059,9 +1059,9 @@ int EventManager::Tick(float frameTime)
     if (g_TrackGame->uiInteractionBlocked) {
         g_TrackGame->uiBlockedSeconds += frameTime;
         for (int i = 0; i < podiumCharacterCount; i++)
-            podiumCharacters[i]->AdvanceMotionInterpolated(frameTime, 0, 0);
+            podiumCharacters[i]->AdvanceMotionInterpolated(frameTime, 0, NULL);
         podiumCameraPosition += frameTime * podiumPanSpeed * (1.0f / 7);
-        podiumCamera->SetFrame(&podiumCameraPosition, 0, 0, 0, 0);
+        podiumCamera->SetFrame(&podiumCameraPosition, NULL, NULL, NULL, NULL);
         podiumCamera->LookAt(podiumFocus);
         if (!g_TrackGame->podiumFinished && g_TrackGame->uiBlockedSeconds > 7.0f) {
             g_TrackGame->uiInteractionBlocked = 0;
@@ -1304,7 +1304,7 @@ void EventManager::RemoveVegetationInRect(float x0, float z0, float x1, float z1
     int count = 0;
     if (g_collisionQuadTree && g_collisionQuadTree->BeginQuery(x0, z0, x1, z1)) {
         QuadTreeObject* object;
-        while ((object = g_collisionQuadTree->NextObject()) != 0) {
+        while ((object = g_collisionQuadTree->NextObject()) != NULL) {
             if (count < 1000) {
                 found[count].object = dynamic_cast<Vegetation*>(object);
                 if (found[count].object) {
@@ -1323,7 +1323,7 @@ void EventManager::DisableCollisionObjectsInRect(float x0, float z0, float x1, f
 {
     if (g_collisionQuadTree && g_collisionQuadTree->BeginQuery(x0, z0, x1, z1)) {
         QuadTreeObject* object;
-        while ((object = g_collisionQuadTree->NextObject()) != 0) {
+        while ((object = g_collisionQuadTree->NextObject()) != NULL) {
             GameObject* graphics = dynamic_cast<CollisionObject*>(object);
             if (graphics)
                 graphics->Disable();

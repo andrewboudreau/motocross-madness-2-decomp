@@ -17,9 +17,9 @@
 
 TextureMapList::TextureMapList()
 {
-    m_cursor = 0;
-    m_tail = 0;
-    m_head = 0;
+    m_cursor = NULL;
+    m_tail = NULL;
+    m_head = NULL;
     m_count = 0;
 }
 
@@ -27,8 +27,8 @@ TextureMapList::~TextureMapList()
 {
     for (m_cursor = m_head; m_cursor;) {
         TextureMap* next = m_cursor->nextTexture;
-        m_cursor->nextTexture = 0;
-        m_cursor->previousTexture = 0;
+        m_cursor->nextTexture = NULL;
+        m_cursor->previousTexture = NULL;
         m_cursor = next;
     }
 }
@@ -62,13 +62,13 @@ void TextureMapList::Append(TextureMap* texture)
     if (!m_head) {
         m_tail = texture;
         m_head = texture;
-        texture->previousTexture = 0;
-        texture->nextTexture = 0;
+        texture->previousTexture = NULL;
+        texture->nextTexture = NULL;
         m_count++;
     } else {
         m_tail->nextTexture = texture;
         texture->previousTexture = m_tail;
-        texture->nextTexture = 0;
+        texture->nextTexture = NULL;
         m_tail = texture;
         m_count++;
     }
@@ -93,8 +93,8 @@ void TextureMapList::AppendList(TextureMapList* other)
     if (head) {
         TextureMap* tail = other->Last();
         int count = other->m_count;
-        other->m_tail = 0;
-        other->m_head = 0;
+        other->m_tail = NULL;
+        other->m_head = NULL;
         if (!m_head) {
             m_tail = tail;
             m_count += count;
@@ -111,14 +111,14 @@ void TextureMapList::AppendList(TextureMapList* other)
 TextureMapManager::TextureMapManager() : GameObject(1)
 {
     debugKeyMode = 0;
-    scratchBuffer = 0;
+    scratchBuffer = NULL;
     scratchBufferSize = 0;
-    secondScratchBuffer = 0;
+    secondScratchBuffer = NULL;
     secondScratchBufferSize = 0;
     field_0x78 = 0;
     frameCount = 0;
     groups.Init(4, 4);
-    debugGroup = 0;
+    debugGroup = NULL;
     debugGroupIndex = 0;
     regionAllocator = new(__FILE__, 125) BlockAllocator(0x30, 0x1800);
     memset(g_SharedMipTextureSurfaces, 0, sizeof(g_SharedMipTextureSurfaces));
@@ -275,11 +275,11 @@ void* TextureMapManager::GrowScratchBuffer(unsigned int bytes)
     if (scratchBufferSize < bytes) {
         if (scratchBuffer) {
             DebugFree(scratchBuffer, __FILE__, 497);
-            scratchBuffer = 0;
+            scratchBuffer = NULL;
         }
         scratchBuffer = DebugMalloc(bytes, __FILE__, 500);
         if (!scratchBuffer)
-            return 0;
+            return NULL;
         scratchBufferSize = bytes;
     }
     return scratchBuffer;
@@ -290,11 +290,11 @@ void* TextureMapManager::GrowSecondScratchBuffer(unsigned int bytes)
     if (secondScratchBufferSize < bytes) {
         if (secondScratchBuffer) {
             DebugFree(secondScratchBuffer, __FILE__, 512);
-            secondScratchBuffer = 0;
+            secondScratchBuffer = NULL;
         }
         secondScratchBuffer = DebugMalloc(bytes, __FILE__, 515);
         if (!secondScratchBuffer)
-            return 0;
+            return NULL;
         secondScratchBufferSize = bytes;
     }
     return secondScratchBuffer;

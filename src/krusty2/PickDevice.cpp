@@ -139,12 +139,12 @@ PCVideoCard* ChooseDisplay(int flag, int useLast, int* blade)
     windowClass.cbWndExtra = 0;
     windowClass.hInstance = (HINSTANCE)g_TrackGame->instanceHandle;
     windowClass.hIcon = LoadIcon((HINSTANCE)g_TrackGame->instanceHandle, IDI_APPLICATION);
-    windowClass.hCursor = LoadCursor(0, IDC_ARROW);
+    windowClass.hCursor = LoadCursor(NULL, IDC_ARROW);
     windowClass.hbrBackground = (HBRUSH)GetStockObject(LTGRAY_BRUSH);
-    windowClass.lpszMenuName = 0;
+    windowClass.lpszMenuName = NULL;
     windowClass.lpszClassName = "VideoCardClass";
     if (!RegisterClass(&windowClass))
-        return 0;
+        return NULL;
 
     char title[0x80];
     char okText[0x20];
@@ -158,24 +158,24 @@ PCVideoCard* ChooseDisplay(int flag, int useLast, int* blade)
     int y = GetSystemMetrics(SM_CYSCREEN) / 2 - 0x78;
     g_DisplayWindow = CreateWindowEx(WS_EX_TOPMOST, "VideoCardClass", caption,
                                      WS_POPUP | WS_VISIBLE | WS_CAPTION | WS_SYSMENU, x, y, 0x1e0,
-                                     0xf0, (HWND)g_TrackGame->windowHandle, 0,
-                                     (HINSTANCE)g_TrackGame->instanceHandle, 0);
+                                     0xf0, (HWND)g_TrackGame->windowHandle, NULL,
+                                     (HINSTANCE)g_TrackGame->instanceHandle, NULL);
     EnableWindow((HWND)g_TrackGame->windowHandle, 0);
     g_DisplayLabel = CreateWindowEx(0, "STATIC", title, WS_CHILD | WS_VISIBLE | WS_TABSTOP | SS_SIMPLE,
-                                    0xa, 2, 0x118, 0x18, g_DisplayWindow, 0,
-                                    (HINSTANCE)g_TrackGame->instanceHandle, 0);
+                                    0xa, 2, 0x118, 0x18, g_DisplayWindow, NULL,
+                                    (HINSTANCE)g_TrackGame->instanceHandle, NULL);
     g_DisplayOkButton = CreateWindowEx(0, "BUTTON", okText,
                                        WS_CHILD | WS_VISIBLE | WS_TABSTOP | WS_GROUP | BS_DEFPUSHBUTTON,
                                        0x188, 0x14, 0x4b, 0x28, g_DisplayWindow, (HMENU)0x3e8,
-                                       (HINSTANCE)g_TrackGame->instanceHandle, 0);
+                                       (HINSTANCE)g_TrackGame->instanceHandle, NULL);
     g_DisplayCancelButton = CreateWindowEx(0, "BUTTON", cancelText,
                                            WS_CHILD | WS_VISIBLE | WS_TABSTOP | BS_PUSHBUTTON,
                                            0x188, 0x46, 0x4b, 0x28, g_DisplayWindow, (HMENU)0x3e9,
-                                           (HINSTANCE)g_TrackGame->instanceHandle, 0);
+                                           (HINSTANCE)g_TrackGame->instanceHandle, NULL);
     g_DisplayList = CreateWindowEx(0, "LISTBOX", "",
                                    WS_CHILD | WS_VISIBLE | WS_TABSTOP | WS_BORDER | LBS_NOTIFY,
                                    0xa, 0x14, 0x177, 0xb8, g_DisplayWindow, (HMENU)0x3ea,
-                                   (HINSTANCE)g_TrackGame->instanceHandle, 0);
+                                   (HINSTANCE)g_TrackGame->instanceHandle, NULL);
     SetFocus(g_DisplayOkButton);
 
     int entries = 0;
@@ -220,7 +220,7 @@ PCVideoCard* ChooseDisplay(int flag, int useLast, int* blade)
     }
     while (!g_DisplayDone) {
         MSG message;
-        if (PeekMessage(&message, 0, 0, 0, PM_REMOVE)) {
+        if (PeekMessage(&message, NULL, 0, 0, PM_REMOVE)) {
             TranslateMessage(&message);
             DispatchMessage(&message);
         }
@@ -230,7 +230,7 @@ PCVideoCard* ChooseDisplay(int flag, int useLast, int* blade)
     SetForegroundWindow((HWND)g_TrackGame->windowHandle);
     UpdateWindow((HWND)g_TrackGame->windowHandle);
     if (g_DisplayCancelled)
-        return 0;
+        return NULL;
     if (g_DisplayChoice == -1) {
         g_DisplayChoice = 0;
         *blade = 1;
@@ -241,7 +241,7 @@ PCVideoCard* ChooseDisplay(int flag, int useLast, int* blade)
         g_TrackGame->SetRegistryInt("UseVideoCardIdx", g_DisplayChoice);
         return g_Displays[g_DisplayChoice];
     }
-    return 0;
+    return NULL;
 }
 
 // Takes the selected controller and closes the window.
@@ -331,9 +331,9 @@ int ChooseJoystick(int useLast)
     windowClass.cbWndExtra = 0;
     windowClass.hInstance = (HINSTANCE)g_TrackGame->instanceHandle;
     windowClass.hIcon = LoadIcon((HINSTANCE)g_TrackGame->instanceHandle, IDI_APPLICATION);
-    windowClass.hCursor = LoadCursor(0, IDC_ARROW);
+    windowClass.hCursor = LoadCursor(NULL, IDC_ARROW);
     windowClass.hbrBackground = (HBRUSH)GetStockObject(LTGRAY_BRUSH);
-    windowClass.lpszMenuName = 0;
+    windowClass.lpszMenuName = NULL;
     windowClass.lpszClassName = "InputDeviceClass";
     if (!RegisterClass(&windowClass))
         return -2;
@@ -354,31 +354,31 @@ int ChooseJoystick(int useLast)
     int y = GetSystemMetrics(SM_CYSCREEN) / 2 - 0x78;
     g_ControllerWindow = CreateWindowEx(WS_EX_TOPMOST, "InputDeviceClass", caption,
                                         WS_POPUP | WS_VISIBLE | WS_CAPTION | WS_SYSMENU, x, y, 0x1e0,
-                                        0xf0, (HWND)g_TrackGame->windowHandle, 0,
-                                        (HINSTANCE)g_TrackGame->instanceHandle, 0);
+                                        0xf0, (HWND)g_TrackGame->windowHandle, NULL,
+                                        (HINSTANCE)g_TrackGame->instanceHandle, NULL);
     EnableWindow((HWND)g_TrackGame->windowHandle, 0);
     g_ControllerLabel = CreateWindowEx(0, "STATIC", title, WS_CHILD | WS_VISIBLE | WS_TABSTOP | SS_SIMPLE,
-                                       0xa, 2, 0x118, 0x18, g_ControllerWindow, 0,
-                                       (HINSTANCE)g_TrackGame->instanceHandle, 0);
+                                       0xa, 2, 0x118, 0x18, g_ControllerWindow, NULL,
+                                       (HINSTANCE)g_TrackGame->instanceHandle, NULL);
     g_ControllerOkButton = CreateWindowEx(0, "BUTTON", okText,
                                           WS_CHILD | WS_VISIBLE | WS_TABSTOP | WS_GROUP | BS_DEFPUSHBUTTON,
                                           0x188, 0x14, 0x4b, 0x28, g_ControllerWindow, (HMENU)0x3e8,
-                                          (HINSTANCE)g_TrackGame->instanceHandle, 0);
+                                          (HINSTANCE)g_TrackGame->instanceHandle, NULL);
     g_ControllerCancelButton = CreateWindowEx(0, "BUTTON", cancelText,
                                               WS_CHILD | WS_VISIBLE | WS_TABSTOP | BS_PUSHBUTTON,
                                               0x188, 0x46, 0x4b, 0x28, g_ControllerWindow, (HMENU)0x3e9,
-                                              (HINSTANCE)g_TrackGame->instanceHandle, 0);
+                                              (HINSTANCE)g_TrackGame->instanceHandle, NULL);
     g_ControllerList = CreateWindowEx(0, "LISTBOX", "",
                                       WS_CHILD | WS_VISIBLE | WS_TABSTOP | WS_BORDER | LBS_NOTIFY,
                                       0xa, 0x14, 0x177, 0xa0, g_ControllerWindow, (HMENU)0x3ea,
-                                      (HINSTANCE)g_TrackGame->instanceHandle, 0);
+                                      (HINSTANCE)g_TrackGame->instanceHandle, NULL);
     g_ControllerCheckBox = CreateWindowEx(0, "BUTTON", checkBoxText,
                                           WS_CHILD | WS_VISIBLE | WS_TABSTOP | BS_CHECKBOX,
                                           0xa, 0xa8, 0x177, 0x18, g_ControllerWindow, (HMENU)0x3eb,
-                                          (HINSTANCE)g_TrackGame->instanceHandle, 0);
+                                          (HINSTANCE)g_TrackGame->instanceHandle, NULL);
     g_ControllerLabel = CreateWindowEx(0, "STATIC", note, WS_CHILD | WS_VISIBLE | WS_TABSTOP | SS_SIMPLE,
-                                       0xa, 0xc0, 0x1c2, 0x18, g_ControllerWindow, 0,
-                                       (HINSTANCE)g_TrackGame->instanceHandle, 0);
+                                       0xa, 0xc0, 0x1c2, 0x18, g_ControllerWindow, NULL,
+                                       (HINSTANCE)g_TrackGame->instanceHandle, NULL);
     SendMessage(g_ControllerCheckBox, BM_SETCHECK, g_UseLastController ? BST_CHECKED : BST_UNCHECKED, 0);
     SetFocus(g_ControllerOkButton);
 
@@ -406,7 +406,7 @@ int ChooseJoystick(int useLast)
         ShowCursor(1);
     }
     while (!g_ControllerDone) {
-        if (PeekMessage(&message, 0, 0, 0, PM_REMOVE)) {
+        if (PeekMessage(&message, NULL, 0, 0, PM_REMOVE)) {
             TranslateMessage(&message);
             DispatchMessage(&message);
         }

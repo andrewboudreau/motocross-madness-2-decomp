@@ -21,8 +21,8 @@ static const Vector3 kVec3ZAxis = Vector3(0.0f, 0.0f, 1.0f);
 
 TextureMap::TextureMap(TextureMapManager* manager, int registered)
 {
-    nextTexture = 0;
-    previousTexture = 0;
+    nextTexture = NULL;
+    previousTexture = NULL;
     ownerManager = manager;
     mipCount = 0;
     textureWidth = 0;
@@ -32,7 +32,7 @@ TextureMap::TextureMap(TextureMapManager* manager, int registered)
         manager->RegisterTexture(this);
     statePairCount = 0;
     usesColorKey = 0;
-    sourcePalette = 0;
+    sourcePalette = NULL;
     field_0x40 = 0;
     mapFlags = 0;
     halvings = 0;
@@ -52,11 +52,11 @@ TextureMap* TerrainLoadTexture(TextureMapManager* manager, const char* name, int
                                   TextureContext* choice, int alphaThreshold,
                                   unsigned int key, int addRef, int fromArchive)
 {
-    char* paletteName = 0;
-    ColorMapper* texturePalette = 0;
+    char* paletteName = NULL;
+    ColorMapper* texturePalette = NULL;
     int fromFile = 1;
-    void* surfacePalette = 0;
-    TgaFile* file = 0;
+    void* surfacePalette = NULL;
+    TgaFile* file = NULL;
     int width;
     int height;
     int fileFormat;
@@ -80,7 +80,7 @@ TextureMap* TerrainLoadTexture(TextureMapManager* manager, const char* name, int
             || entry->archive->Read(&width, 4, 1) != 1
             || entry->archive->Read(&height, 4, 1) != 1
             || entry->archive->Read(&nameSize, 4, 1) != 1
-            || (paletteName = (char*)DebugRealloc(0, nameSize, __FILE__, 123)) == 0)
+            || (paletteName = (char*)DebugRealloc(NULL, nameSize, __FILE__, 123)) == NULL)
             goto failed;
         if (entry->archive->Read(paletteName, nameSize, 1) == 1) {
             if (format == 8 && !palette && *paletteName) {
@@ -88,8 +88,8 @@ TextureMap* TerrainLoadTexture(TextureMapManager* manager, const char* name, int
                 char mode = entry->archive->GetTextMode();
                 palette = Palette8::LoadShared(paletteName);
                 if (!palette) {
-                    texturePalette = 0;
-                    surfacePalette = 0;
+                    texturePalette = NULL;
+                    surfacePalette = NULL;
                 } else {
                     texturePalette = palette->colorMapper;
                     surfacePalette = palette->ddPalette;
@@ -100,12 +100,12 @@ TextureMap* TerrainLoadTexture(TextureMapManager* manager, const char* name, int
         } else {
             DebugFree(paletteName, __FILE__, 138);
 failed:
-            return 0;
+            return NULL;
         }
     } else {
-        file = LoadFile(name, 0, (int)g_ResourceManager);
+        file = LoadFile(name, NULL, (int)g_ResourceManager);
         if (!file)
-            return 0;
+            return NULL;
         width = file->width;
         height = file->height;
     }
@@ -171,7 +171,7 @@ TextureMap::~TextureMap()
         ownerManager->UnregisterTexture(this);
     void* entry = g_ResourceManager->FindItemByObject(this);
     if (entry)
-        g_ResourceManager->SetItemObject(entry, 0);
+        g_ResourceManager->SetItemObject(entry, NULL);
 }
 
 int TextureMap::SetBlendModes(int srcBlend, int destBlend)

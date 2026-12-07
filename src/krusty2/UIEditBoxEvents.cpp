@@ -32,7 +32,7 @@ void UIEditBox::UpdateNeedsRedraw()
     int empty = 0;
     if (!controlText || !controlTextLength)
         empty = 1;
-    UIControl* last = FindLastAnchor(0);
+    UIControl* last = FindLastAnchor(NULL);
     if (!shown || empty || (last && (!last->shown || last->transitionState))) {
         if (--redrawFrames < 0) {
             redrawFrames = 0;

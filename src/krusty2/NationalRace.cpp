@@ -20,15 +20,15 @@
 
 NationalRace::NationalRace(int flags) : BaseQuarryEvent(flags)
 {
-    runwayLights = 0;
+    runwayLights = NULL;
     finishTextShown = 0;
-    finishText = 0;
+    finishText = NULL;
 }
 
 NationalRace* NationalRace::Create(RenderTarget* target, LoadProgressFn progress)
 {
     if (!BaseQuarryEvent::Create(target, progress))
-        return 0;
+        return NULL;
     if (runwayLights)
         runwayLights->SetRacer(raceView->localRacer);
     return this;

@@ -111,16 +111,16 @@ void ParameterValueToString(ParameterValue value, char* out)
 
 ParameterBlock::ParameterBlock()
 {
-    blockStream = 0;
+    blockStream = NULL;
     field_0x004 = 0;
     isOpen = 0;
     field_0x00c = 0;
     sectionCount = 0;
     sectionCapacity = 0;
-    sectionTable = 0;
+    sectionTable = NULL;
     fileOffset = 0;
     loadedLineCount = 0;
-    loadedLines = 0;
+    loadedLines = NULL;
     readingRows = 0;
     field_0x534 = 0;
     rowCount = 0;
@@ -135,13 +135,13 @@ ParameterBlock::~ParameterBlock()
     FreeLines();
     if (sectionTable) {
         DebugFree(sectionTable, __FILE__, 141);
-        sectionTable = 0;
+        sectionTable = NULL;
         sectionCount = 0;
     }
     for (int i = 0; i < valueCount; i++) {
         if (rowValues[i].type == 2)
             DebugFree(rowValues[i].s, __FILE__, 147);
-        rowValues[i].s = 0;
+        rowValues[i].s = NULL;
     }
     valueCount = 0;
 }
@@ -202,7 +202,7 @@ int ParameterBlock::ScanSection(const char* name)
 
     if (loadedLines)
         FreeLines();
-    lines = 0;
+    lines = NULL;
     loadedLineCount = 0;
     capacity = 0;
     int nameLength = strlen(name);
@@ -288,7 +288,7 @@ void ParameterBlock::Attach(FileStream* stream, int offset,
     blockStream = stream;
     if (sectionTable) {
         DebugFree(sectionTable, __FILE__, 362);
-        sectionTable = 0;
+        sectionTable = NULL;
         sectionCount = 0;
     }
     stream->Seek(stream->sliceOffset + fileOffset, 0, 0);
@@ -312,7 +312,7 @@ void ParameterBlock::FreeLines()
         delete loadedLines[i];
     delete loadedLines;
     loadedLineCount = 0;
-    loadedLines = 0;
+    loadedLines = NULL;
 }
 
 // Without an index it rewinds and scans; with one it seeks to the section
@@ -497,7 +497,7 @@ int ParameterBlock::ReadRow(char* raw)
     for (int i = 0; i < valueCount; i++) {
         if (rowValues[i].type == 2)
             DebugFree(rowValues[i].s, __FILE__, 802);
-        rowValues[i].s = 0;
+        rowValues[i].s = NULL;
     }
     blockStream->ReadLine(line, PB_LINE_SIZE);
     if (raw)

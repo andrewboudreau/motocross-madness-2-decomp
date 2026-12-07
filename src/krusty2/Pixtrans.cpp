@@ -1167,8 +1167,8 @@ int Convert24To565(void* destination, void* source, int width, int height, int d
                           int sourceStride, int dither)
 {
     if (dither) {
-        DitherConvert(source, 888, width, height, sourceStride, destinationStride, 0, destination,
-                              0, 0, 0);
+        DitherConvert(source, 888, width, height, sourceStride, destinationStride, NULL, destination,
+                              NULL, NULL, NULL);
     } else {
         RgbPixel* sourceRow = (RgbPixel*)source;
         unsigned short* row = (unsigned short*)destination;
@@ -1189,8 +1189,8 @@ int Convert24To555(void* destination, void* source, int width, int height, int d
                           int sourceStride, int dither)
 {
     if (dither) {
-        DitherConvert(source, 888, width, height, sourceStride, destinationStride, 0, 0,
-                              destination, 0, 0);
+        DitherConvert(source, 888, width, height, sourceStride, destinationStride, NULL, NULL,
+                              destination, NULL, NULL);
     } else {
         RgbPixel* sourceRow = (RgbPixel*)source;
         unsigned short* row = (unsigned short*)destination;
@@ -1211,7 +1211,7 @@ int Convert24To8(void* destination, void* source, int width, int height, int des
                           int sourceStride, int dither, ColorMapper* palette)
 {
     if (dither && palette) {
-        DitherConvert(source, 888, width, height, sourceStride, destinationStride, 0, 0, 0,
+        DitherConvert(source, 888, width, height, sourceStride, destinationStride, NULL, NULL, NULL,
                               destination, palette);
     } else {
         RgbPixel* sourceRow = (RgbPixel*)source;
@@ -1234,7 +1234,7 @@ int Convert565To8(void* destination, void* source, int width, int height, int de
                           int sourceStride, int dither, ColorMapper* palette)
 {
     if (dither && palette) {
-        DitherConvert(source, 565, width, height, sourceStride, destinationStride, 0, 0, 0,
+        DitherConvert(source, 565, width, height, sourceStride, destinationStride, NULL, NULL, NULL,
                               destination, palette);
     } else {
         unsigned short* sourceRow = (unsigned short*)source;
@@ -1259,7 +1259,7 @@ int Convert555To8(void* destination, void* source, int width, int height, int de
                           int sourceStride, int dither, ColorMapper* palette)
 {
     if (dither && palette) {
-        DitherConvert(source, 555, width, height, sourceStride, destinationStride, 0, 0, 0,
+        DitherConvert(source, 555, width, height, sourceStride, destinationStride, NULL, NULL, NULL,
                               destination, palette);
     } else if (sourceStride == width && sourceStride % 8 == 0) {
         Convert555To8Fast(source, destination, destinationStride, width, height,
@@ -1907,7 +1907,7 @@ int ConvertPixels(void* destination, void* source, int width, int height, int de
         case 888:
             if (dither)
                 return DitherConvert(source, 888, width, height, sourceStride, destinationStride, destination,
-                                             0, 0, 0, 0);
+                                             NULL, NULL, NULL, NULL);
             else
                 return Downsample24(destination, source, width, height, destinationStride, sourceStride, 0);
         case 8888:

@@ -116,7 +116,7 @@ void ControlBinding::Reset()
     maxValue = 0;
     deadZoneHigh = 0;
     deadZoneLow = 0;
-    owner = 0;
+    owner = NULL;
     bindingId = 0;
     axisIndex = -1;
     firstKey = -1;
@@ -170,12 +170,12 @@ ControlInterface::ControlInterface()
 {
     joystickCount = 0;
     activeJoystickIndex = 0;
-    activeJoystick = 0;
+    activeJoystick = NULL;
     for (int i = 0; i < 8; i++)
-        joysticks[i] = 0;
-    mouse = 0;
-    keyboard = 0;
-    mapping = 0;
+        joysticks[i] = NULL;
+    mouse = NULL;
+    keyboard = NULL;
+    mapping = NULL;
     queuedEventCount = 0;
 }
 

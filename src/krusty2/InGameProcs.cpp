@@ -42,7 +42,7 @@ void ExitDlg::HandleEvent(DialogEvent* event)
             if (!g_TrackGame->uiInteractionBlocked) {
                 BikeRace* view = g_TrackGame->eventManager->FindRaceView();
                 if (view && !view->localRacer->hasFinished) {
-                    view->RestartRace(1, 0, 0);
+                    view->RestartRace(1, NULL, NULL);
                     g_TrackGame->SetMenuOpen(0, kMenuExit, 1);
                 }
             }
@@ -50,9 +50,9 @@ void ExitDlg::HandleEvent(DialogEvent* event)
             BikeRace* view = g_TrackGame->eventManager->FindRaceView();
             if (view && g_TrackGame->mode.raceSettings.raceMode == kRaceModeGhostRace && view->ghostLap > 0) {
                 ChoiceDlg* dialog = new(__FILE__, 66) ChoiceDlg;
-                guiManager->ShowDialog(dialog, 0, kShowModalGrab, 0,
-                                                  this, 0, 0, 1);
-                dialog->SetTextsOrResources(0, 0x1440, 0, 0, 0, 0x143e, 0, 0, 0, 0x143d);
+                guiManager->ShowDialog(dialog, 0, kShowModalGrab, NULL,
+                                                  this, 0, NULL, 1);
+                dialog->SetTextsOrResources(NULL, 0x1440, NULL, 0, NULL, 0x143e, NULL, 0, NULL, 0x143d);
             } else {
                 if (g_TrackGame->network) {
                     char name[128];

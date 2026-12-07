@@ -304,10 +304,10 @@ TgaFile* ReadTgaHeader(FileStream* stream, TgaFile* file, int offset)
     if (!file) {
         file = (TgaFile*)DebugMalloc(sizeof(TgaFile), __FILE__, 354);
         if (!file)
-            return 0;
-        file->bits = 0;
+            return NULL;
+        file->bits = NULL;
         file->bitsSize = 0;
-        file->flipRow = 0;
+        file->flipRow = NULL;
         file->flipRowSize = 0;
     }
     file->name[0] = 0;
@@ -338,7 +338,7 @@ failed:
             DebugFree(file->bits, __FILE__, 421);
         DebugFree(file, __FILE__, 422);
     }
-    return 0;
+    return NULL;
 }
 
 // Opens `path` "rb" in a new stream and reads its header; 0 when it
@@ -349,7 +349,7 @@ TgaFile* OpenAndReadHeader(const char* path, TgaFile* file, int resources)
         new(__FILE__, 494) FileStream((ResourceManager*)resources);
     if (!stream->Open(path, "rb", 0)) {
         delete stream;
-        return 0;
+        return NULL;
     }
     file = ReadTgaHeader(stream, file, 0);
     delete stream;
@@ -362,7 +362,7 @@ TgaFile* ReadWholeFile(FileStream* stream, TgaFile* file, int offset)
 {
     file = ReadTgaHeader(stream, file, offset);
     if (!file)
-        return 0;
+        return NULL;
     if (file->bitsPerPixel == 24) {
         if (!ReadTgaPixels24(file, stream))
             goto failed;
@@ -378,7 +378,7 @@ failed:
     if (file->bits)
         DebugFree(file->bits, __FILE__, 553);
     DebugFree(file, __FILE__, 554);
-    return 0;
+    return NULL;
 }
 
 // Swaps two bytes (red and blue).
@@ -400,7 +400,7 @@ int ReadTgaPixels24(TgaFile* file, FileStream* stream)
     if (size > file->bitsSize) {
         if (file->bits)
             DebugFree(file->bits, __FILE__, 40);
-        file->bits = 0;
+        file->bits = NULL;
         file->bitsSize = 0;
     }
     if (!file->bits) {
@@ -444,7 +444,7 @@ int ReadTgaPixels24(TgaFile* file, FileStream* stream)
         if (file->flipRow && file->flipRowSize < (unsigned int)(file->width * 3)) {
             DebugFree(file->flipRow, __FILE__, 101);
             file->flipRowSize = 0;
-            file->flipRow = 0;
+            file->flipRow = NULL;
         }
         if (!file->flipRow) {
             file->flipRow = DebugMalloc(file->width * 3, __FILE__, 106);
@@ -474,7 +474,7 @@ int ReadTgaPixels32(TgaFile* file, FileStream* stream)
     if (size > file->bitsSize) {
         if (file->bits)
             DebugFree(file->bits, __FILE__, 142);
-        file->bits = 0;
+        file->bits = NULL;
         file->bitsSize = 0;
     }
     if (!file->bits) {
@@ -521,7 +521,7 @@ int ReadTgaPixels32(TgaFile* file, FileStream* stream)
         if (file->flipRow && file->flipRowSize < (unsigned int)(file->width * 4)) {
             DebugFree(file->flipRow, __FILE__, 203);
             file->flipRowSize = 0;
-            file->flipRow = 0;
+            file->flipRow = NULL;
         }
         if (!file->flipRow) {
             file->flipRow = DebugMalloc(file->width * 4, __FILE__, 208);
@@ -551,7 +551,7 @@ int ReadTgaPixels16(TgaFile* file, FileStream* stream)
     if (size > file->bitsSize) {
         if (file->bits)
             DebugFree(file->bits, __FILE__, 252);
-        file->bits = 0;
+        file->bits = NULL;
         file->bitsSize = 0;
     }
     if (!file->bits) {
@@ -593,7 +593,7 @@ int ReadTgaPixels16(TgaFile* file, FileStream* stream)
         if (file->flipRow && file->flipRowSize < (unsigned int)(file->width * 2)) {
             DebugFree(file->flipRow, __FILE__, 311);
             file->flipRowSize = 0;
-            file->flipRow = 0;
+            file->flipRow = NULL;
         }
         if (!file->flipRow) {
             file->flipRow = DebugMalloc(file->width * 2, __FILE__, 316);
@@ -624,12 +624,12 @@ TgaFile* LoadFile(const char* path, TgaFile* file, int resources)
         new(__FILE__, 567) FileStream((ResourceManager*)resources);
     if (!stream->Open(path, "rb", 0)) {
         delete stream;
-        return 0;
+        return NULL;
     }
     file = ReadTgaHeader(stream, file, 0);
     if (!file) {
         delete stream;
-        return 0;
+        return NULL;
     }
     if (file->bitsPerPixel == 24) {
         if (!ReadTgaPixels24(file, stream))
@@ -648,7 +648,7 @@ failed:
         DebugFree(file->bits, __FILE__, 608);
     DebugFree(file, __FILE__, 609);
     delete stream;
-    return 0;
+    return NULL;
 }
 
 // Writes 24-bit `bits` to the TGA file `path`.

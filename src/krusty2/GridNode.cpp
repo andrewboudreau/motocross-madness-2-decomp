@@ -108,14 +108,14 @@ int GridNode::GetCellCorners(int x, int z, float* heights, Vec3* normals, unsign
         }
         return 1;
     }
-    if (children != 0) {
+    if (children != NULL) {
         int shift = lv * 4;
         int mask = ~(-1 << shift);
         int one = 1 << shift;
         int cx = x >> shift;
         int cz = z >> shift;
         GridNode* child;
-        if (cx < 16 && cz < 16 && (child = children[g_gridRow16[cz] + cx]) != 0) {
+        if (cx < 16 && cz < 16 && (child = children[g_gridRow16[cz] + cx]) != NULL) {
             return child->GetCellCorners(x & mask, z & mask, heights, normals, bytes);
         }
         if (cx < 0) {
@@ -135,7 +135,7 @@ int GridNode::GetCellCorners(int x, int z, float* heights, Vec3* normals, unsign
             zz = one - 1;
         }
         child = children[g_gridRow16[cz] + cx];
-        if (child == 0) {
+        if (child == NULL) {
             goto missing;
         }
         return child->GetCellCorners(xx & mask, zz & mask, heights, normals, bytes);
@@ -381,7 +381,7 @@ int GridNode::IntersectSegment(Vec3* p0, Vec3* p1, Vec3* out, GridNode** outNode
                 iy = 15;
             }
             int index = g_gridRow16[iy] + ix;
-            if (children[index] == 0) {
+            if (children[index] == NULL) {
                 continue;
             }
             if (cross[k].z < children[index]->minHeight && cross[k + 1].z < children[index]->minHeight) {
@@ -523,10 +523,10 @@ GridNode* GridNode::FindLeaf(int x, int z)
     if (children) {
         int index = g_gridRow16[(z >> shift) & 0xf] + ((x >> shift) & 0xf);
         if (!children[index])
-            return 0;
+            return NULL;
         return children[index]->FindLeaf(x, z);
     }
     if (gridX != x || gridZ != z)
-        return 0;
+        return NULL;
     return this;
 }

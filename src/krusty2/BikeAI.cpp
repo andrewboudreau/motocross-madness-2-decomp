@@ -173,7 +173,7 @@ int PredictPathMotion(Vec3 pos, Vec3 vel, BikeAIRacingLine* path, Vec3* outDir,
         float speed = speedSq == 1.0f ? 1.0f : FastSqrt(speedSq);
         flatSpeed = FastSqrt(simVel.x * simVel.x + simVel.z * simVel.z);
         Vec3 ground = simPos;
-        terrain->QueryGround(&ground, &normal, 0, 0);
+        terrain->QueryGround(&ground, &normal, 0, NULL);
         float gravity;
         if (ground.y + 0.5f >= simPos.y) {
             if (airborne && takeoffTime < 0.5f) {
@@ -299,13 +299,13 @@ int PredictLanding(Vec3 start, Vec3 velocity, float* outTime, Vec3* outDelta,
     Vec3 p = start;
     Vec3 ground = start;
     Vec3 normal;
-    terrain->QueryGround(&ground, &normal, 0, 0);
+    terrain->QueryGround(&ground, &normal, 0, NULL);
     while (p.y + 6.0f > ground.y) {
         p += v * 0.1f;
         p.y -= 0.16f;
         v.y -= 3.2f;
         ground = p;
-        terrain->QueryGround(&ground, &normal, 0, 0);
+        terrain->QueryGround(&ground, &normal, 0, NULL);
         t += 0.1f;
     }
     if (outTime)
@@ -738,8 +738,8 @@ int SimulateLookAhead(Vec3* steer, Vec3* frontVel, Vec3* rearVel, Vec3* outVel, 
             float impact = 0.0f;
             float rearBrake = 0.0f;
             if (terrain) {
-                terrain->QueryGround(&groundF, &normalF, 0, 0);
-                terrain->QueryGround(&groundR, &normalR, 0, 0);
+                terrain->QueryGround(&groundF, &normalF, 0, NULL);
+                terrain->QueryGround(&groundR, &normalR, 0, NULL);
             } else {
                 normalF.x = 0.0f;
                 normalF.y = 1.0f;
@@ -1086,8 +1086,8 @@ int SimulateLookAhead(Vec3* steer, Vec3* frontVel, Vec3* rearVel, Vec3* outVel, 
 
     Vec3 groundF = front;
     if (terrain) {
-        terrain->QueryGround(&groundF, &normalF, 0, 0);
-        terrain->QueryGround(&groundR, &normalR, 0, 0);
+        terrain->QueryGround(&groundF, &normalF, 0, NULL);
+        terrain->QueryGround(&groundR, &normalR, 0, NULL);
     } else {
         normalF.x = 0.0f;
         normalF.y = 1.0f;
@@ -1381,7 +1381,7 @@ int KrustyBike::SimulateAIFrame(float dt)
         predictedLandingNormal.y = 1.0f;
         predictedLandingNormal.z = 0.0f;
         if (airborne) {
-            PredictLanding(position, velocity, &predictedLandingTime, 0, &predictedLandingNormal, terrain);
+            PredictLanding(position, velocity, &predictedLandingTime, NULL, &predictedLandingNormal, terrain);
             float pitch = BikeAIDot(bodyForward, predictedLandingNormal) - 0.087f;
             if (predictedLandingTime > 0.0f)
                 steer.y = pitch * 3.5f / predictedLandingTime;
@@ -1436,7 +1436,7 @@ int KrustyBike::SimulateAIFrame(float dt)
     lookAheadFrontVelocity = CrossProduct(*spin, bodyForward) * 3.5f + velocity;
     lookAheadRearVelocity = velocity - CrossProduct(worldAngularVelocity, *fwd) * 3.5f;
     unsigned char airborneOut = airborne;
-    SimulateLookAhead(&steer, &lookAheadFrontVelocity, &lookAheadRearVelocity, &velocity, 0, &position,
+    SimulateLookAhead(&steer, &lookAheadFrontVelocity, &lookAheadRearVelocity, &velocity, NULL, &position,
                           &bodyForward, &bodyUp, dt, dt, race->raceTerrain, &airborneOut,
                           &impact, probeSegment, &lookAheadFrontTravel, &lookAheadRearTravel,
                           &frontWheel->inContact, &rearWheel->inContact, &aiPath,
@@ -1544,7 +1544,7 @@ int KrustyBike::SimulateAIFrame(float dt)
     }
     savedForward = bodyForward;
     savedUp = bodyUp;
-    centerNode->GetPositionIn(0, &centerOfMass);
+    centerNode->GetPositionIn(NULL, &centerOfMass);
     LoadBodyAxes();
     OrientationAnglesFromVectors(bodyForward, bodyUp, &bodyYaw, &bodyPitch, &bodyRoll,
                                  &bodySinRoll, &bodyCosRoll, &bodyCosPitch, &bodySinPitch);
@@ -1628,7 +1628,7 @@ int KrustyBike::UpdateAIRacingLine(float dt)
     BikeAIRacingLine* path = &aiPath;
 
     memset(&aiPath, 0, sizeof(aiPath));
-    list = 0;
+    list = NULL;
     dummy = 0;
     difficulty = g_TrackGame->mode.difficulty;
     int kind = g_TrackGame->mode.raceSettings.eventType;
@@ -1675,7 +1675,7 @@ int KrustyBike::UpdateAIRacingLine(float dt)
             speed = linearSpeed;
             if (race->raceTrack) {
                 if (!race->raceTrack->ClosestPointOnNode(position, race->raceTrack->startNode,
-                                                                    &statusNode->placedPos, 0))
+                                                                    &statusNode->placedPos, NULL))
                     return 0;
                 if (!statusNode->progressPos.node) {
                     statusNode->progressPos.node = statusNode->placedPos.node;
@@ -1685,7 +1685,7 @@ int KrustyBike::UpdateAIRacingLine(float dt)
                 gate = statusNode->nextGate;
                 if (!gate->trackPos.node)
                     race->raceTrack->ClosestPointOnNode(GateCenter(gate), race->raceTrack->startNode,
-                                                                  &gate->trackPos, 0);
+                                                                  &gate->trackPos, NULL);
                 gateAhead = race->raceTrack->DistanceAlong(statusNode->progressPos,
                                                                           statusNode->nextGate->trackPos);
                 bikeAhead = race->raceTrack->DistanceAlong(statusNode->placedPos,
@@ -1840,7 +1840,7 @@ int KrustyBike::UpdateAIRacingLine(float dt)
             aiPath.accelLimitScale = aiAccelScale1;
         if (hasFinished) {
             onTrack = race->raceTrack->PlaceNear(*reinterpret_cast<Vector3*>(&position), statusNode->progressPos,
-                                                                        -1.0f, -1.0f, 0, 0);
+                                                                        -1.0f, -1.0f, 0, NULL);
             if (onTrack) {
                 aiPath.targetSpeed = 40.0f;
                 if (!race->raceTrack->SegmentDirection(statusNode->progressPos.segment, &dir))
@@ -1874,7 +1874,7 @@ int KrustyBike::UpdateAIRacingLine(float dt)
     }
     if (aiTricksEnabled && !(trickDelay > trickTimer)) {
         if (!motionActive && airborne) {
-            PredictLanding(position, velocity, &predictedLandingTime, 0, 0, terrain);
+            PredictLanding(position, velocity, &predictedLandingTime, NULL, NULL, terrain);
             if (BikeAIRandUnit() * 100.0f <= aiStuntChance) {
                 for (divisor = 5.0f; divisor >= 1.0f; divisor -= 1.0f) {
                     if (PickTrick(&aiTrickId, predictedLandingTime / divisor - 0.5f, 0))
@@ -2121,7 +2121,7 @@ int QuerySegmentObstacles(Vec3* seg, float radius, int skipVegetation, int ignor
     } else {
         GameObjectIterator* it = new(__FILE__, 2852) GameObjectIterator(g_TrackGame->childRoot, 1, "CollisionObject");
         CollisionObject* obj;
-        while ((obj = (CollisionObject*)it->Next()) != 0) {
+        while ((obj = (CollisionObject*)it->Next()) != NULL) {
             if (!obj->shape)
                 continue;
             int ignored = 0;

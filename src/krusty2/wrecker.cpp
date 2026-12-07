@@ -26,27 +26,27 @@ static const Vector3 kVec3ZAxis = Vector3(0.0f, 0.0f, 1.0f);
 
 Wrecker::Wrecker(int flags) : GraphicsTest(flags)
 {
-    indexedAnimations = 0;
+    indexedAnimations = NULL;
     indexedAnimationCount = 0;
-    randomAnimations = 0;
+    randomAnimations = NULL;
     randomAnimationCount = 0;
-    contactAnimations = 0;
+    contactAnimations = NULL;
     contactAnimationCount = 0;
-    ignoreObjects = 0;
+    ignoreObjects = NULL;
     ignoreObjectCount = 0;
     wreckState = 0;
     hadContact = 0;
     carryRiderPose = 0;
     pendingAnimation = 0;
     anyProbeHit = 0;
-    probePositions = 0;
-    probeHits = 0;
+    probePositions = NULL;
+    probeHits = NULL;
     hitCenter = Vector3(0.0f, 0.0f, 0.0f);
     pushImpulse = Vector3(0.0f, 0.0f, 0.0f);
     pushScale = 5.0f;
     trailFrame = 0;
     sprayFrame = 0x1d;
-    particles = 0;
+    particles = NULL;
     for (int i = 0; i < 256; i++)
         randomTable[i] = RANDOM_UNIT();
     randomIndex = 0;
@@ -75,7 +75,7 @@ Wrecker* Wrecker::SetupWrecker(void* owner, D3DIMSoultreeCharacter* rider, const
 void Wrecker::CreateBodies(D3DIMSoultreeCharacter* rider, const char* name)
 {
     character = rider;
-    rider->modelNode->TranslateIn(0, Vec3(0.0f, 120.0f, 0.0f));
+    rider->modelNode->TranslateIn(NULL, Vec3(0.0f, 120.0f, 0.0f));
     gravityModel = new (__FILE__, 91) SelectiveGravityModel(1);
     gravityModel->SetRenderContext(renderContext);
     AppendChild(gravityModel, -1);
@@ -115,7 +115,7 @@ void Wrecker::CreateBodies(D3DIMSoultreeCharacter* rider, const char* name)
     gravityModel->manualStep = 1;
     boxCenter = Vector3(0.0f, 0.0f, 0.0f);
     boxHalfExtents = Vector3(0.0f, 0.0f, 0.0f);
-    boxFrame = 0;
+    boxFrame = NULL;
 }
 
 void Wrecker::AddContactAnimation(int value)
@@ -299,7 +299,7 @@ int Wrecker::Tick(float frameTime)
         RebuildPoseSteps();
         linearStep = linearStep * (1.0f / frameTime);
         angularStep = angularStep * (1.0f / frameTime);
-        poseNode->GetMatrixIn(0, reinterpret_cast<Matrix4*>(&lastPose));
+        poseNode->GetMatrixIn(NULL, reinterpret_cast<Matrix4*>(&lastPose));
     } else {
         if (pendingAnimation && !character->blendActive) {
             character->BlendToMotion(reinterpret_cast<Motion*>(pendingAnimation), 0.5f);
@@ -333,9 +333,9 @@ int Wrecker::Tick(float frameTime)
             PushProbesOutOfBox(step);
             if (wreckState != 1) {
                 Vector3 position;
-                rigidBody->node->GetPositionIn(0, reinterpret_cast<Vec3*>(&position));
+                rigidBody->node->GetPositionIn(NULL, reinterpret_cast<Vec3*>(&position));
                 position += pushImpulse;
-                rigidBody->node->SetPositionInFrame(0, reinterpret_cast<const Vec3*>(&position));
+                rigidBody->node->SetPositionInFrame(NULL, reinterpret_cast<const Vec3*>(&position));
             }
             WreckerStepModel(collisionModel, step);
             remaining -= step;
@@ -372,8 +372,8 @@ int Wrecker::Tick(float frameTime)
                 angularStep = angularStep * (1.0f / frameTime);
                 poseStepsPending = 0;
             }
-            poseNode->GetMatrixIn(0, reinterpret_cast<Matrix4*>(&lastPose));
-            character->AdvanceMotionInterpolated(frameTime, 0, 0);
+            poseNode->GetMatrixIn(NULL, reinterpret_cast<Matrix4*>(&lastPose));
+            character->AdvanceMotionInterpolated(frameTime, 0, NULL);
         }
     }
     if (carryRiderPose) {
@@ -381,19 +381,19 @@ int Wrecker::Tick(float frameTime)
         // the pose lastPose was taken, then re-orthonormalise its axes.
         WreckerD3DMatrix pose;
         WreckerD3DMatrix relative;
-        poseNode->GetMatrixIn(0, reinterpret_cast<Matrix4*>(&pose));
+        poseNode->GetMatrixIn(NULL, reinterpret_cast<Matrix4*>(&pose));
         WreckerPoseFrame* frame = &lastPose;
         Vector3 oldPosition = WreckerCopy(frame->position);
         WreckerInvertRigid(&pose);
         WreckerMatrixProduct(&relative, *(WreckerD3DMatrix*)frame, pose);
-        character->modelNode->GetMatrixIn(0, reinterpret_cast<Matrix4*>(&pose));
+        character->modelNode->GetMatrixIn(NULL, reinterpret_cast<Matrix4*>(&pose));
         WreckerMatrixProduct(&pose, relative, pose);
         WreckerOrthonormalize(&pose);
-        character->modelNode->SetMatrixIn(0, reinterpret_cast<Matrix4*>(&pose));
+        character->modelNode->SetMatrixIn(NULL, reinterpret_cast<Matrix4*>(&pose));
         Vector3 position;
-        poseNode->GetPositionIn(0, reinterpret_cast<Vec3*>(&position));
+        poseNode->GetPositionIn(NULL, reinterpret_cast<Vec3*>(&position));
         Vector3 delta = WreckerSubtractValue(oldPosition, position);
-        character->modelNode->SetPositionIn(0, reinterpret_cast<const Vec3*>(&delta));
+        character->modelNode->SetPositionIn(NULL, reinterpret_cast<const Vec3*>(&delta));
         carryRiderPose = 0;
     }
     UpdateInertia();
@@ -660,7 +660,7 @@ void Wrecker::RebuildPoseSteps()
 {
     WreckerPoseFrame pose;
     linearStep = WreckerCopy(lastPose.position);
-    poseNode->GetMatrixIn(0, reinterpret_cast<Matrix4*>(&pose));
+    poseNode->GetMatrixIn(NULL, reinterpret_cast<Matrix4*>(&pose));
     linearStep = pose.position - linearStep;
     Vector3 forward = WreckerCopy(lastPose.forward);
     const Vector3& target = pose.forward;
@@ -701,7 +701,7 @@ void Wrecker::EndWreck()
         pendingAnimation = 0;
         skipProbeEffects = 1;
         character->modelNode->ResetMatrices();
-        character->ApplyFullPoseList(&character->poseList, 0);
+        character->ApplyFullPoseList(&character->poseList, NULL);
         UpdateInertia();
     }
 }

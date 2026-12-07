@@ -109,22 +109,22 @@ void SendDebugMessage(const char* format, ...)
 
 TrackGame::TrackGame()
 {
-    sceneObject = 0;
-    supercrossEvent = 0;
-    quarryEvent = 0;
-    bajaEnduroEvent = 0;
-    nationalEvent = 0;
-    tagEvent = 0;
-    ui = 0;
-    eventManager = 0;
-    textureManager = 0;
-    profileDirectory = 0;
+    sceneObject = NULL;
+    supercrossEvent = NULL;
+    quarryEvent = NULL;
+    bajaEnduroEvent = NULL;
+    nationalEvent = NULL;
+    tagEvent = NULL;
+    ui = NULL;
+    eventManager = NULL;
+    textureManager = NULL;
+    profileDirectory = NULL;
     menuIsOpen = 0;
     uiInteractionBlocked = 0;
-    cdAudio = 0;
-    controlMapping = 0;
-    controlSetup = 0;
-    highScores = 0;
+    cdAudio = NULL;
+    controlMapping = NULL;
+    controlSetup = NULL;
+    highScores = NULL;
     languageModule = LoadLibraryA("lang.dll");
     if (languageModule)
         resourceInstance = languageModule;
@@ -148,10 +148,10 @@ TrackGame::TrackGame()
     replaySpeed = 1.0f;
     playingReplay = 0;
     useReplayTape = 0;
-    proCircuit = 0;
+    proCircuit = NULL;
     openLocalizedWebPageOnExit = 0;
     openStorePageOnExit = 0;
-    g_DebugSocket = 0;
+    g_DebugSocket = NULL;
 }
 
 // Start-up checks: the data directory (error 0x13b3), the CD's directory,
@@ -165,13 +165,13 @@ int TrackGame::Startup()
     if (!mode.FindDataDirectory() &&
         LoadStringA(resourceInstance, 0x13b3, text, sizeof(text))) {
         ShowCursor(1);
-        MessageBoxA(0, text, applicationName, MB_ICONHAND);
+        MessageBoxA(NULL, text, applicationName, MB_ICONHAND);
         return 0;
     }
     while (!mode.FindCdDirectory()) {
         if (LoadStringA(resourceInstance, 0x13b5, text, sizeof(text))) {
             ShowCursor(1);
-            if (MessageBoxA(0, text, applicationName, MB_RETRYCANCEL | MB_ICONHAND) == IDCANCEL)
+            if (MessageBoxA(NULL, text, applicationName, MB_RETRYCANCEL | MB_ICONHAND) == IDCANCEL)
                 return 0;
         }
     }
@@ -179,14 +179,14 @@ int TrackGame::Startup()
     if (status.availPhys + status.availPageFile < 0x4000000 &&
         LoadStringA(resourceInstance, 0x14bb, text, sizeof(text))) {
         ShowCursor(1);
-        int answer = MessageBoxA(0, text, applicationName, MB_YESNOCANCEL | MB_ICONQUESTION);
+        int answer = MessageBoxA(NULL, text, applicationName, MB_YESNOCANCEL | MB_ICONQUESTION);
         if (answer == IDCANCEL || answer == IDNO)
             return 0;
     }
     if (osVersion.platformId == VER_PLATFORM_WIN32_NT) {
         SystemParametersInfoA(SPI_GETSCREENSAVEACTIVE, 0, &screenSaverWasActive, 0);
         if (screenSaverWasActive)
-            SystemParametersInfoA(SPI_SETSCREENSAVEACTIVE, 0, 0, SPIF_SENDWININICHANGE);
+            SystemParametersInfoA(SPI_SETSCREENSAVEACTIVE, 0, NULL, SPIF_SENDWININICHANGE);
     }
     void* library = LoadLibraryA("EBUEula.dll");
     if (!library)
@@ -296,7 +296,7 @@ int TrackGame::CreateGameObjects()
             if (g_DebugSocket) {
                 if (g_DebugSocket->Connect(address, port) == 1) {
                     delete g_DebugSocket;
-                    g_DebugSocket = 0;
+                    g_DebugSocket = NULL;
                 }
                 SendDebugMessage("Connected! to MCM2\n");
             }
@@ -349,7 +349,7 @@ int TrackGame::OnControlPress(ControlEvent* event, InputButtonState* entry)
                 return 0;
         }
         if (event->kind == 0 && event->control == 0x1d &&
-            controlInterface->keyboard->IsButtonDown(DIK_NUMLOCK, kModifierAny, 0) && ui) {
+            controlInterface->keyboard->IsButtonDown(DIK_NUMLOCK, kModifierAny, NULL) && ui) {
             if (network)
                 goto handled;
             goto toggle;
@@ -469,11 +469,11 @@ int TrackGame::Shutdown()
 {
     if (sceneObject) {
         delete sceneObject;
-        sceneObject = 0;
+        sceneObject = NULL;
     }
     if (!PCGame::Shutdown())
         return 0;
-    ui = 0;
+    ui = NULL;
     SetLocaleInfoA(LOCALE_USER_DEFAULT, LOCALE_SDECIMAL, savedDecimalSeparator);
     mode.SaveProfile();
     return 1;
@@ -484,14 +484,14 @@ int TrackGame::Shutdown()
 TrackGame::~TrackGame()
 {
     if (openStorePageOnExit)
-        ShellExecuteA(0, 0,
+        ShellExecuteA(NULL, NULL,
                       "http://shop.microsoft.com/store/referral/selector.asp?siteid=10425&furl=2&"
                       "sku=773%2d00042&skuqty=1",
-                      0, 0, 3);
+                      NULL, NULL, 3);
     if (openLocalizedWebPageOnExit) {
         char url[128];
         LoadResourceString(0x14df, url, 0x7f);
-        ShellExecuteA(0, 0, url, 0, 0, 3);
+        ShellExecuteA(NULL, NULL, url, NULL, NULL, 3);
     }
     delete cdAudio;
     delete profileDirectory;
@@ -500,12 +500,12 @@ TrackGame::~TrackGame()
     delete highScores;
     if (languageModule) {
         FreeLibrary(languageModule);
-        languageModule = 0;
+        languageModule = NULL;
     }
     delete proCircuit;
     delete g_DebugSocket;
     if (osVersion.platformId == VER_PLATFORM_WIN32_NT && screenSaverWasActive)
-        SystemParametersInfoA(SPI_SETSCREENSAVEACTIVE, 1, 0, SPIF_SENDWININICHANGE);
+        SystemParametersInfoA(SPI_SETSCREENSAVEACTIVE, 1, NULL, SPIF_SENDWININICHANGE);
 }
 
 int TrackGame::FindDataFile(const char* name, char* path)

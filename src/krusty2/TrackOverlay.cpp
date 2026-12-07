@@ -113,7 +113,7 @@ int StatsOverlay::OnControlPress(ControlEvent*, InputButtonState*)
 InstrumentOverlay::InstrumentOverlay(int flags) : Overlay(flags, 1)
 {
     alphaBlended = 1;
-    instrumentSource = 0;
+    instrumentSource = NULL;
 }
 
 // Loads the dial texture and places the needle for the
@@ -128,14 +128,14 @@ InstrumentOverlay* InstrumentOverlay::Setup(RenderTarget* target, TextureMapMana
     rect.right = 639;
     rect.top = 351;
     rect.bottom = 479;
-    TextureMap* texture = TerrainLoadTexture(manager, name, 4444, 0, 0, 5, 6, 0, 0x80,
+    TextureMap* texture = TerrainLoadTexture(manager, name, 4444, NULL, 0, 5, 6, NULL, 0x80,
                                                 0xff00ff, 1, 1);
     if (!texture) {
         Release();
-        return 0;
+        return NULL;
     }
     texture->CreateTextureSurface(1, 0, 0);
-    Attach(target, texture, &rect, 1, 0, 0.00001f, 0, 0, 0, 0, 1555, 0);
+    Attach(target, texture, &rect, 1, NULL, 0.00001f, 0, NULL, NULL, 0, 1555, NULL);
     RenderTarget* owner = Target();
     dial.originX = (int)(rect.left * owner->targetWidth / 640.0f);
     dial.originY = (int)(rect.top * owner->targetHeight / 480.0f);
@@ -266,8 +266,8 @@ static const Vector3 s_UnknownVector68a400 = Vector3(0.0f, 0.0f, 1.0f);
 
 NameOverlay::NameOverlay(int flags) : Overlay(flags, 1)
 {
-    trackedRacer = 0;
-    world = 0;
+    trackedRacer = NULL;
+    world = NULL;
     becameHidden = 0;
     becameVisible = 0;
     fadeElapsed = 0;
@@ -289,9 +289,9 @@ NameOverlay* NameOverlay::Create(RenderTarget* target, TextureMap* texture,
                                                 const OverlayRect* source, KrustyBike* racer,
                                                 BikeRace* nameWorld, int phase)
 {
-    if (!Attach(target, texture, rect, scaleRect, source, 0.00001f, 0, 0, 0, 0, 1555, 0)) {
+    if (!Attach(target, texture, rect, scaleRect, source, 0.00001f, 0, NULL, NULL, 0, 1555, NULL)) {
         Release();
-        return 0;
+        return NULL;
     }
     world = nameWorld;
     trackedRacer = racer;
@@ -338,7 +338,7 @@ int NameOverlay::IsPointVisible(const Vector3* point)
     if (frameCounter == testPhase) {
         int hidden = world->raceTerrain->CastSegment(
             reinterpret_cast<const Vec3*>(&((RenderTarget*)renderContext)->currentCamera->eyePosition),
-            reinterpret_cast<const Vec3*>(point), reinterpret_cast<Vec3*>(&hit), 0, 0, 0);
+            reinterpret_cast<const Vec3*>(point), reinterpret_cast<Vec3*>(&hit), NULL, NULL, NULL);
         lastVisible = !hidden;
     }
     frameCounter++;
@@ -396,7 +396,7 @@ int NameOverlay::Render3D()
         overlayAlpha = alpha;
     }
     Vector3 head;
-    trackedRacer->riderCharacter->modelNode->FindByName("Head")->GetPositionIn(0, reinterpret_cast<Vec3*>(&head));
+    trackedRacer->riderCharacter->modelNode->FindByName("Head")->GetPositionIn(NULL, reinterpret_cast<Vec3*>(&head));
     head.y += 1.62f;
     int hidden = !IsPointVisible(&head);
     if (hidden) {
@@ -432,13 +432,13 @@ int NameOverlay::Render3D()
 
 StatsOverlay::StatsOverlay(int flags) : Overlay(flags, 1)
 {
-    largeFont = 0;
-    smallFont = 0;
-    instrumentSource = 0;
-    statsSource = 0;
+    largeFont = NULL;
+    smallFont = NULL;
+    instrumentSource = NULL;
+    statsSource = NULL;
     timeSinceRedraw = 0;
-    overlayTexture = 0;
-    backingTexture = 0;
+    overlayTexture = NULL;
+    backingTexture = NULL;
     memset(rowText, 0, sizeof(rowText));
     memset(drawnRowText, 0, sizeof(drawnRowText));
     rowExtent.cy = 0;
@@ -496,12 +496,12 @@ StatsOverlay* StatsOverlay::LoadPanel(RenderTarget* target, TextureMapManager* m
         break;
     default:
         Release();
-        return 0;
+        return NULL;
     }
-    backingTexture = TerrainLoadTexture(manager, name, 4444, 0, 8, 5, 6, 0, 0x10, 0xff00ff, 1, 1);
+    backingTexture = TerrainLoadTexture(manager, name, 4444, NULL, 8, 5, 6, NULL, 0x10, 0xff00ff, 1, 1);
     if (!backingTexture) {
         Release();
-        return 0;
+        return NULL;
     }
     overlayTexture = backingTexture->Clone();
     if (overlayTexture->mapFormat == 4444)
@@ -513,7 +513,7 @@ StatsOverlay* StatsOverlay::LoadPanel(RenderTarget* target, TextureMapManager* m
     source.right = 128;
     font = "arialsm";
     sprintf(path, "%s\\%s", "Res", "Fonts.res");
-    Attach(target, overlayTexture, &rect, 0, &source, 0.00001f, 1, path, &font, 1, 4444, 0);
+    Attach(target, overlayTexture, &rect, 0, &source, 0.00001f, 1, path, &font, 1, 4444, NULL);
     logFont.lfWidth = 0;
     logFont.lfEscapement = 0;
     logFont.lfOrientation = 0;
@@ -654,7 +654,7 @@ int StatsOverlay::DrawStandings()
     }
     iterator = 0;
     KrustyBike* racer;
-    while ((racer = view->NextBike(&iterator)) != 0) {
+    while ((racer = view->NextBike(&iterator)) != NULL) {
         if (racer->isEnabled) {
             scores[count].value = racer->score;
             scores[count].racer = racer;
@@ -714,7 +714,7 @@ fail:
         return 0;
     }
     TintRows(0, 0x80, 0xffff);
-    overlayTexture->Upload(0, -1);
+    overlayTexture->Upload(NULL, -1);
     return 1;
 }
 
@@ -753,7 +753,7 @@ int StatsOverlay::DrawViewModePanel()
     int finished = 0;
     iterator = 0;
     KrustyBike* racer;
-    while ((racer = statsSource->NextBike(&iterator)) != 0) {
+    while ((racer = statsSource->NextBike(&iterator)) != NULL) {
         if (racer->outOfRace)
             finished++;
     }
@@ -831,7 +831,7 @@ fail:
         return 0;
     }
     TintRows(0, 0x80, 0xffff);
-    overlayTexture->Upload(0, -1);
+    overlayTexture->Upload(NULL, -1);
     return 1;
 }
 
@@ -866,7 +866,7 @@ int StatsOverlay::DrawRacePanel()
     int finished = 0;
     iterator = 0;
     KrustyBike* racer;
-    while ((racer = statsSource->NextBike(&iterator)) != 0) {
+    while ((racer = statsSource->NextBike(&iterator)) != NULL) {
         if (racer->outOfRace)
             finished++;
     }
@@ -934,7 +934,7 @@ fail:
         return 0;
     }
     TintRows(0, 0x80, 0xffff);
-    overlayTexture->Upload(0, -1);
+    overlayTexture->Upload(NULL, -1);
     return 1;
 }
 
@@ -963,7 +963,7 @@ int StatsOverlay::DrawTagStandings()
         BikeRace* view = g_TrackGame->tagEvent->raceView;
         iterator = 0;
         KrustyBike* racer;
-        while ((racer = view->NextBike(&iterator)) != 0) {
+        while ((racer = view->NextBike(&iterator)) != NULL) {
             scores[count].value = racer->score;
             scores[count].racer = racer;
             count++;
@@ -1027,13 +1027,13 @@ fail:
         return 0;
     }
     TintRows(0, 0x80, 0xffff);
-    overlayTexture->Upload(0, -1);
+    overlayTexture->Upload(NULL, -1);
     return 1;
 }
 
 DropTextOverlay::DropTextOverlay(int flags) : GameObject(flags)
 {
-    textFont = 0;
+    textFont = NULL;
     visible = 0;
     dropSeconds = 0;
     textX = 0;
@@ -1088,7 +1088,7 @@ DropTextOverlay* DropTextOverlay::Setup(void* value, TextureMapManager* textures
     textFont = CreateFontIndirectA(&logFont);
     if (!textFont) {
         Release();
-        return 0;
+        return NULL;
     }
     return this;
 }
@@ -1147,7 +1147,7 @@ TextQueueMessage::TextQueueMessage(const char* text, float duration)
 {
     strcpy(line, text);
     shownSeconds = 0.0f;
-    next = 0;
+    next = NULL;
     showSeconds = duration;
 }
 
@@ -1156,17 +1156,17 @@ TextQueueMessage::TextQueueMessage(const TextQueueMessage& other)
     strcpy(line, other.line);
     showSeconds = other.showSeconds;
     shownSeconds = 0.0f;
-    next = 0;
+    next = NULL;
 }
 
 TextQueueOverlay::TextQueueOverlay(int flags) : GameObject(flags)
 {
-    textFont = 0;
+    textFont = NULL;
     textRect.left = 0;
     textRect.top = 0;
     textRect.right = 0;
     textRect.bottom = 0;
-    queueHead = 0;
+    queueHead = NULL;
     textColor = 0xff00;
 }
 
@@ -1277,14 +1277,14 @@ void TextQueueOverlay::DropHeadMessage()
 
 RadarOverlay::RadarOverlay(int flags) : Overlay(flags, 1)
 {
-    radarCamera = 0;
-    radarView = 0;
+    radarCamera = NULL;
+    radarView = NULL;
     frameTimeSum = 0.0f;
-    overlayTexture = 0;
-    backingTexture = 0;
+    overlayTexture = NULL;
+    backingTexture = NULL;
     racerCount = 0;
     for (int i = 0; i < 11; i++)
-        racers[i] = 0;
+        racers[i] = NULL;
     followedIndex = 0;
     showFrameRate = 0;
     readoutCount = 1;
@@ -1358,10 +1358,10 @@ RadarOverlay* RadarOverlay::LoadMap(RenderTarget* target, TextureMapManager* man
         frameRateRect.bottom = mapRect.top + 124;
     }
     radarCamera = camera;
-    backingTexture = TerrainLoadTexture(manager, name, 4444, 0, 8, 5, 6, 0, 0x10, 0xff00ff, 1, 1);
+    backingTexture = TerrainLoadTexture(manager, name, 4444, NULL, 8, 5, 6, NULL, 0x10, 0xff00ff, 1, 1);
     if (!backingTexture) {
         Release();
-        return 0;
+        return NULL;
     }
     overlayTexture = backingTexture->Clone();
     if (overlayTexture->mapFormat == 4444)
@@ -1374,7 +1374,7 @@ RadarOverlay* RadarOverlay::LoadMap(RenderTarget* target, TextureMapManager* man
     font = "arialsm";
     sprintf(path, "%s\\%s", "Res", "Fonts.res");
     Attach(target, overlayTexture, &mapRect, 0, &source, 0.00001f, 1, path, &font,
-                          1, 4444, 0);
+                          1, 4444, NULL);
     return this;
 }
 
@@ -1386,7 +1386,7 @@ int RadarOverlay::TakeRacers(BikeRace* view, int chat)
     racerCount = 0;
     iterator = 0;
     radarView = view;
-    while ((racer = radarView->NextBike(&iterator)) != 0) {
+    while ((racer = radarView->NextBike(&iterator)) != NULL) {
         racers[racerCount] = racer;
         racerCount++;
     }
@@ -1689,7 +1689,7 @@ int RadarOverlay::IntersectLineCircle(const float* a, const float* b, const floa
 //! codegen: float[3] clip points, and the node read through the list entry -> TRACKOVERLAY.md#radaroverlaydrawtrackoutline
 void RadarOverlay::DrawTrackOutline(int mode)
 {
-    TrackListItem* list = 0;
+    TrackListItem* list = NULL;
     TrackListItem* item = (TrackListItem*)DebugCalloc(1, sizeof(TrackListItem), __FILE__, 1992);
     item->node = radarView->raceTrack->startNode;
     item->next = list;
@@ -1834,23 +1834,23 @@ void RadarOverlay::DrawGates()
 
 ChatOverlay::ChatOverlay(int flags) : Overlay(flags, 1)
 {
-    chatCamera = 0;
+    chatCamera = NULL;
     timeSum = 0.0f;
-    overlayTexture = 0;
-    backingTexture = 0;
+    overlayTexture = NULL;
+    backingTexture = NULL;
     racerCount = 0;
     for (int i = 0; i < 11; i++)
-        racers[i] = 0;
-    chatFont = 0;
-    nameTagFont = 0;
+        racers[i] = NULL;
+    chatFont = NULL;
+    nameTagFont = NULL;
     nameLineRight = 0;
-    pen = 0;
+    pen = NULL;
     inputShown = 0;
     chatInput = new(__FILE__, 2172) ChatInput;
     for (i = 0; i < 11; i++)
         lastRacerValues[i] = 0;
-    leftPanel = 0;
-    rightPanel = 0;
+    leftPanel = NULL;
+    rightPanel = NULL;
     cueSquaredDistance = 0.0f;
     cueRacerName[0] = '\0';
     nameChanged = 0;
@@ -1893,10 +1893,10 @@ ChatOverlay* ChatOverlay::Setup(RenderTarget* target, TextureMapManager* manager
     chatCamera = camera;
     cueRect = cue;
     timeSum = 0.08f;
-    backingTexture = TerrainLoadTexture(manager, name, 4444, 0, 8, 5, 6, 0, 0x10, 0xff00ff, 1, 1);
+    backingTexture = TerrainLoadTexture(manager, name, 4444, NULL, 8, 5, 6, NULL, 0x10, 0xff00ff, 1, 1);
     if (!backingTexture) {
         Release();
-        return 0;
+        return NULL;
     }
     overlayTexture = backingTexture->Clone();
     if (overlayTexture->mapFormat == 4444)
@@ -1908,7 +1908,7 @@ ChatOverlay* ChatOverlay::Setup(RenderTarget* target, TextureMapManager* manager
     source.bottom = largeLayout ? 68 : 37;
     font = "arialsm";
     sprintf(path, "%s\\%s", "Res", "Fonts.res");
-    Attach(target, overlayTexture, &chatRect, 0, &source, 0.00001f, 1, path, &font, 1, 4444, 0);
+    Attach(target, overlayTexture, &chatRect, 0, &source, 0.00001f, 1, path, &font, 1, 4444, NULL);
     if (screen.right - screen.left > 512) {
         OverlayRect rect = chatRect;
         source.left = 3;
@@ -1918,7 +1918,7 @@ ChatOverlay* ChatOverlay::Setup(RenderTarget* target, TextureMapManager* manager
         rect.left = chatRect.left - (largeLayout ? 38 : 19);
         rect.right = chatRect.left;
         leftPanel = new (__FILE__, 2284) Overlay(0, 1);
-        leftPanel->Attach(target, overlayTexture, &rect, 0, &source, 0.00001f, 0, 0, 0, 0, 1555, 0);
+        leftPanel->Attach(target, overlayTexture, &rect, 0, &source, 0.00001f, 0, NULL, NULL, 0, 1555, NULL);
         AppendChild(leftPanel, -1);
         source.left += largeLayout ? 38 : 19;
         source.top = 69;
@@ -1927,7 +1927,7 @@ ChatOverlay* ChatOverlay::Setup(RenderTarget* target, TextureMapManager* manager
         rect.left = chatRect.right;
         rect.right = chatRect.right + (largeLayout ? 38 : 19);
         rightPanel = new (__FILE__, 2294) Overlay(0, 1);
-        rightPanel->Attach(target, overlayTexture, &rect, 0, &source, 0.00001f, 0, 0, 0, 0, 1555, 0);
+        rightPanel->Attach(target, overlayTexture, &rect, 0, &source, 0.00001f, 0, NULL, NULL, 0, 1555, NULL);
         AppendChild(rightPanel, -1);
     }
     pen = CreatePen(PS_SOLID, 3, 0xc0c0c0);
@@ -1984,7 +1984,7 @@ int ChatOverlay::CollectRacers(BikeRace* view)
     racerCount = 0;
     iterator = 0;
     chatView = view;
-    while ((racer = chatView->NextBike(&iterator)) != 0) {
+    while ((racer = chatView->NextBike(&iterator)) != NULL) {
         racers[racerCount] = racer;
         racerCount++;
     }
@@ -2180,7 +2180,7 @@ fail:
         return 0;
     }
     TintRows(0, rows, 0xf0ff);
-    overlayTexture->Upload(0, -1);
+    overlayTexture->Upload(NULL, -1);
     return 1;
 }
 
@@ -2357,7 +2357,7 @@ void ChatOverlay::RedrawNameTags(int index)
         texture->systemSurface->ReleaseDC(dc);
     }
     TintRows(0x89, 0x46, 0xf000 | ((level & ~0xf) << 4) | (level & ~0xf) | (level >> 4));
-    overlayTexture->Upload(0, -1);
+    overlayTexture->Upload(NULL, -1);
 }
 
 ChatInput::ChatInput()
@@ -2412,7 +2412,7 @@ char* ChatInput::GetHistory(int index, int* value)
         *value = history[index].value;
         return history[index].text;
     }
-    return 0;
+    return NULL;
 }
 
 void ChatInput::AddHistory(const char* name, const char* text, int value)

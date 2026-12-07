@@ -263,7 +263,7 @@ void OptAdvancedGraphicsDlg::HandleEvent(DialogEvent* event)
             g_TrackGame->SetRegistryFlag("UseLastController", useLast);
             g_TrackGame->SetRegistryFlag("PresetSelected", 0);
         } else if (_stricmp("Help", event->controlName) == 0) {
-            g_TrackGame->mode.OpenHelp("MCM2HELP", 0);
+            g_TrackGame->mode.OpenHelp("MCM2HELP", NULL);
         }
         break;
     }
@@ -469,7 +469,7 @@ void OptGarageDlg::HandleEvent(DialogEvent* event)
         UpdateBoundValues(0);
         GameObjectIterator controls(controlContainer, 1, "UIControl");
         GameObject* control;
-        while ((control = controls.Next()) != 0)
+        while ((control = controls.Next()) != NULL)
             ((UIControl*)control)->SetEnabled(0);
         break;
     }
@@ -478,12 +478,12 @@ void OptGarageDlg::HandleEvent(DialogEvent* event)
             UIListBox* curves = DropDownListBox(FindControl("DDLCurves", kControlDropDownList));
             int rows = curves->rowCount;
             curves->SelectRow((curves->GetSelectedRow() + rows - 1) % rows);
-            curves->ReportClick(0);
+            curves->ReportClick(NULL);
         } else if (_stricmp("CurveRight", event->controlName) == 0) {
             UIListBox* curves = DropDownListBox(FindControl("DDLCurves", kControlDropDownList));
             int rows = curves->rowCount;
             curves->SelectRow((curves->GetSelectedRow() + 1) % rows);
-            curves->ReportClick(0);
+            curves->ReportClick(NULL);
         }
         break;
     case kDialogListSelect:
@@ -636,7 +636,7 @@ void OptMessagesDlg::HandleEvent(DialogEvent* event)
         UpdateBoundValues(0);
         GameObjectIterator controls(controlContainer, 1, "UIControl");
         GameObject* control;
-        while ((control = controls.Next()) != 0)
+        while ((control = controls.Next()) != NULL)
             ((UIControl*)control)->SetEnabled(0);
     }
 }
@@ -683,12 +683,12 @@ void OptionsDlg::HandleEvent(DialogEvent* event)
         g_EditedGraphicsSettings = *GraphicsOptionsOf(game);
         g_EditedControlSettings = *ControlOptionsOf(game);
         memcpy(g_EditedMessages, MessagesOf(game), sizeof(g_EditedMessages));
-        gameSettingsPage = 0;
-        graphicsPage = 0;
-        soundPage = 0;
-        controlsPage = 0;
-        messagesPage = 0;
-        garagePage = 0;
+        gameSettingsPage = NULL;
+        graphicsPage = NULL;
+        soundPage = NULL;
+        controlsPage = NULL;
+        messagesPage = NULL;
+        garagePage = NULL;
         UIMultiState* tab = static_cast<UIMultiState*>(FindControl("GameSettings", kControlRadioButton));
         tab->SetStateTextFromResource(0, g_TrackGame->resourceInstance, 0x13dd);
         tab->SetStateTextFromResource(1, g_TrackGame->resourceInstance, 0x13dd);
@@ -731,27 +731,27 @@ void OptionsDlg::HandleEvent(DialogEvent* event)
         if (_stricmp("Back", event->controlName) == 0) {
             if (gameSettingsPage) {
                 gameSettingsPage->Release();
-                gameSettingsPage = 0;
+                gameSettingsPage = NULL;
             }
             if (graphicsPage) {
                 graphicsPage->Release();
-                graphicsPage = 0;
+                graphicsPage = NULL;
             }
             if (soundPage) {
                 soundPage->Release();
-                soundPage = 0;
+                soundPage = NULL;
             }
             if (controlsPage) {
                 controlsPage->Release();
-                controlsPage = 0;
+                controlsPage = NULL;
             }
             if (messagesPage) {
                 messagesPage->Release();
-                messagesPage = 0;
+                messagesPage = NULL;
             }
             if (garagePage) {
                 garagePage->Release();
-                garagePage = 0;
+                garagePage = NULL;
             }
             event->dialog->EndDialog(0);
             event->handled = 1;
@@ -769,14 +769,14 @@ void OptionsDlg::HandleEvent(DialogEvent* event)
             OpenPage(5);
         } else if (_stricmp("Restore", event->controlName) == 0) {
             GlobalSettingsDlg* dialog = new(__FILE__, 979) GlobalSettingsDlg;
-            event->gui->ShowDialog(dialog, 0, kShowModalGrab | kShowDim, 0, this, 0, 0, 1);
+            event->gui->ShowDialog(dialog, 0, kShowModalGrab | kShowDim, NULL, this, 0, NULL, 1);
         } else if (_stricmp("Help", event->controlName) == 0) {
-            g_TrackGame->mode.OpenHelp("MCM2HELP", 0);
+            g_TrackGame->mode.OpenHelp("MCM2HELP", NULL);
         } else if (_stricmp("Advanced", event->controlName) == 0) {
             if (graphicsPage)
                 graphicsPage->UpdateBoundValues(1);
             OptAdvancedGraphicsDlg* dialog = new(__FILE__, 987) OptAdvancedGraphicsDlg;
-            event->gui->ShowDialog(dialog, 0, kShowModalGrab | kShowDim, 0, this, 0, 0, 1);
+            event->gui->ShowDialog(dialog, 0, kShowModalGrab | kShowDim, NULL, this, 0, NULL, 1);
         }
         break;
     case 9:
@@ -842,63 +842,63 @@ void OptionsDlg::OpenPage(int page)
     area.bottom = 395;
     if (gameSettingsPage && page != 0) {
         gameSettingsPage->Release();
-        gameSettingsPage = 0;
+        gameSettingsPage = NULL;
     }
     if (graphicsPage && page != 1) {
         graphicsPage->Release();
-        graphicsPage = 0;
+        graphicsPage = NULL;
     }
     if (soundPage && page != 2) {
         soundPage->Release();
-        soundPage = 0;
+        soundPage = NULL;
     }
     if (controlsPage && page != 3) {
         controlsPage->Release();
-        controlsPage = 0;
+        controlsPage = NULL;
     }
     if (messagesPage && page != 4) {
         messagesPage->Release();
-        messagesPage = 0;
+        messagesPage = NULL;
     }
     if (garagePage && page != 5) {
         garagePage->Release();
-        garagePage = 0;
+        garagePage = NULL;
     }
     switch (page) {
     case 0:
         if (!gameSettingsPage) {
             gameSettingsPage = new(__FILE__, 1066) OptGameSettingsDlg;
-            g_TrackGame->ui->gui->ShowDialog(gameSettingsPage, 0, kShowInParent, &area, this, 0, 0, 1);
+            g_TrackGame->ui->gui->ShowDialog(gameSettingsPage, 0, kShowInParent, &area, this, 0, NULL, 1);
         }
         break;
     case 1:
         if (!graphicsPage) {
             graphicsPage = new(__FILE__, 1072) OptGraphicsDlg;
-            g_TrackGame->ui->gui->ShowDialog(graphicsPage, 0, kShowInParent, &area, this, 0, 0, 1);
+            g_TrackGame->ui->gui->ShowDialog(graphicsPage, 0, kShowInParent, &area, this, 0, NULL, 1);
         }
         break;
     case 2:
         if (!soundPage) {
             soundPage = new(__FILE__, 1078) OptSoundDlg;
-            g_TrackGame->ui->gui->ShowDialog(soundPage, 0, kShowInParent, &area, this, 0, 0, 1);
+            g_TrackGame->ui->gui->ShowDialog(soundPage, 0, kShowInParent, &area, this, 0, NULL, 1);
         }
         break;
     case 3:
         if (!controlsPage) {
             controlsPage = new(__FILE__, 1084) OptControlsDlg;
-            g_TrackGame->ui->gui->ShowDialog(controlsPage, 0, kShowInParent, &area, this, 0, 0, 1);
+            g_TrackGame->ui->gui->ShowDialog(controlsPage, 0, kShowInParent, &area, this, 0, NULL, 1);
         }
         break;
     case 4:
         if (!messagesPage) {
             messagesPage = new(__FILE__, 1090) OptMessagesDlg;
-            g_TrackGame->ui->gui->ShowDialog(messagesPage, 0, kShowInParent, &area, this, 0, 0, 1);
+            g_TrackGame->ui->gui->ShowDialog(messagesPage, 0, kShowInParent, &area, this, 0, NULL, 1);
         }
         break;
     case 5:
         if (!garagePage) {
             garagePage = new(__FILE__, 1096) OptGarageDlg;
-            g_TrackGame->ui->gui->ShowDialog(garagePage, 0, kShowInParent, &area, this, 0, 0, 1);
+            g_TrackGame->ui->gui->ShowDialog(garagePage, 0, kShowInParent, &area, this, 0, NULL, 1);
         }
         break;
     }
@@ -949,8 +949,8 @@ void GlobalSettingsDlg::HandleEvent(DialogEvent* event)
             EndDialog(0);
         } else if (_stricmp("ButLoad", event->controlName) == 0) {
             ConfirmRestoreDlg* dialog = new(__FILE__, 1123) ConfirmRestoreDlg;
-            guiManager->ShowDialog(dialog, 0, kShowModalGrab | kShowDim, 0,
-                                              this, 0, 0, 1);
+            guiManager->ShowDialog(dialog, 0, kShowModalGrab | kShowDim, NULL,
+                                              this, 0, NULL, 1);
         }
         break;
     }
@@ -1128,10 +1128,10 @@ void OptControlsDlg::MapMovedInput()
     }
     if (!mouse)
         return;
-    if (mouse->IsControlDown(-3, kModifierAny, 0) || mouse->IsControlDown(-2, kModifierAny, 0)) {
+    if (mouse->IsControlDown(-3, kModifierAny, NULL) || mouse->IsControlDown(-2, kModifierAny, NULL)) {
         code = -3;
         kind = 1;
-    } else if (mouse->IsControlDown(-5, kModifierAny, 0) || mouse->IsControlDown(-4, kModifierAny, 0)) {
+    } else if (mouse->IsControlDown(-5, kModifierAny, NULL) || mouse->IsControlDown(-4, kModifierAny, NULL)) {
         code = -5;
         kind = 1;
     } else {

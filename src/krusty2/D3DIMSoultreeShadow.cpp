@@ -37,8 +37,8 @@ short g_d3dimShadowIndexTable[3000];
 D3DIMSoultreeShadow::D3DIMSoultreeShadow(int flags)
     : ShadowReceiver(flags)
 {
-    caster = 0;
-    shadow = 0;
+    caster = NULL;
+    shadow = NULL;
     inShadowView = 0;
     inCameraView = 0;
     field_0x3c = 0;
@@ -61,7 +61,7 @@ D3DIMSoultreeShadow* D3DIMSoultreeShadow::Attach(int host, D3DIMSoultreeObject* 
             return this;
         }
     }
-    return 0;
+    return NULL;
 }
 
 // A row-major 4x4 matrix, by D3DMATRIX's element names or by index.
@@ -116,12 +116,12 @@ int D3DIMSoultreeShadow::IsShadowVisible()
         D3DIMShadowMatrix4 local;
         ShadowVec3 center, extent;
         D3DIMShadowMatrix4 m;
-        model->GetMatrixIn(0, (Matrix4*)&local);
+        model->GetMatrixIn(NULL, (Matrix4*)&local);
         caster->GetSubtreeBounds((Vec3*)&center, (Vec3*)&extent);
         const D3DIMShadowMatrix4& view = *(const D3DIMShadowMatrix4*)&shadow->camera->screenMatrix[0];
         D3DIMShadowMatrixProduct(&m, local, view);
         if (g_visibilityClipper->TestBox(shadow->camera, &m._11, &center.x,
-                                         &extent.x, 0, 0, 0))
+                                         &extent.x, NULL, NULL, NULL))
             inShadowView = 1;
     }
     return inShadowView;
@@ -179,14 +179,14 @@ int D3DIMSoultreeShadow::NeedsShadowRender()
         D3DIMShadowMatrix4 local;
         ShadowVec3 center, extent;
         D3DIMShadowMatrix4 localToView;
-        model->GetMatrixIn(0, (Matrix4*)&local);
+        model->GetMatrixIn(NULL, (Matrix4*)&local);
         caster->GetSubtreeBounds((Vec3*)&center, (Vec3*)&extent);
         PCRenderTarget* host = (PCRenderTarget*)renderContext;
         Camera* camera = host->currentCamera;
         const D3DIMShadowMatrix4& view = *(const D3DIMShadowMatrix4*)&camera->screenMatrix[0];
         D3DIMCameraMatrixProduct(&localToView, local, view);
         if (g_visibilityClipper->TestBox(
-                host->currentCamera, &localToView._11, &center.x, &extent.x, 0, 0, 0))
+                host->currentCamera, &localToView._11, &center.x, &extent.x, NULL, NULL, NULL))
             inCameraView = 1;
     }
     return inCameraView;
@@ -213,7 +213,7 @@ void D3DIMSoultreeShadow::BuildShadowVertices()
     g_clipRectangle->Set((float)projected->clipRect.left, (float)projected->clipRect.top,
                          (float)projected->clipRect.right, (float)projected->clipRect.bottom);
     long pitch;
-    short* pixels = (short*)shadow->texture->LockSurface(0, &pitch, 0);
+    short* pixels = (short*)shadow->texture->LockSurface(NULL, &pitch, 0);
     unsigned int color;
     if (shadow->surfaceFormat == 0x613)
         color = 0x7fffffff;
@@ -228,7 +228,7 @@ void D3DIMSoultreeShadow::BuildShadowVertices()
         if (mesh->vertexCount > s_shadowPointCapacity) {
             if (s_shadowPoints) {
                 DebugFree(s_shadowPoints, __FILE__, 170);
-                s_shadowPoints = 0;
+                s_shadowPoints = NULL;
             }
             s_shadowPoints = (ShadowVec3*)DebugMalloc(mesh->vertexCount * sizeof(ShadowVec3), __FILE__, 173);
             s_shadowPointCapacity = mesh->vertexCount;
@@ -311,7 +311,7 @@ void D3DIMSoultreeShadow::BuildShadowVertices()
         }
     }
 done:
-    shadow->texture->UnlockSurface(0);
+    shadow->texture->UnlockSurface(NULL);
 }
 
 // The shadow triangles BuildShadowVertices makes, as lit vertices.

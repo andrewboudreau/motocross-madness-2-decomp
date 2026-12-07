@@ -22,17 +22,17 @@ extern "C" const GUID IID_IDirectDraw7;
 void GetDXVersion(DWORD* pdwDXVersion, DWORD* pdwDXPlatform, DWORD* pdwBlade)
 {
     HRESULT              hr;
-    HINSTANCE            DDHinst = 0;
-    HINSTANCE            DIHinst = 0;
-    LPDIRECTDRAW         pDDraw = 0;
-    LPDIRECTDRAW2        pDDraw2 = 0;
-    DIRECTDRAWCREATE     DirectDrawCreate = 0;
-    DIRECTDRAWCREATEEX   DirectDrawCreateEx = 0;
-    DIRECTINPUTCREATE    DirectInputCreate = 0;
+    HINSTANCE            DDHinst = NULL;
+    HINSTANCE            DIHinst = NULL;
+    LPDIRECTDRAW         pDDraw = NULL;
+    LPDIRECTDRAW2        pDDraw2 = NULL;
+    DIRECTDRAWCREATE     DirectDrawCreate = NULL;
+    DIRECTDRAWCREATEEX   DirectDrawCreateEx = NULL;
+    DIRECTINPUTCREATE    DirectInputCreate = NULL;
     OSVERSIONINFO        osVer;
-    LPDIRECTDRAWSURFACE  pSurf = 0;
-    LPDIRECTDRAWSURFACE3 pSurf3 = 0;
-    IUnknown*            pSurf4 = 0;   // IDirectDrawSurface4 (DirectX 6)
+    LPDIRECTDRAWSURFACE  pSurf = NULL;
+    LPDIRECTDRAWSURFACE3 pSurf3 = NULL;
+    IUnknown*            pSurf4 = NULL;   // IDirectDrawSurface4 (DirectX 6)
 
     // The Windows platform first.
     osVer.dwOSVersionInfoSize = sizeof(osVer);
@@ -61,7 +61,7 @@ void GetDXVersion(DWORD* pdwDXVersion, DWORD* pdwDXPlatform, DWORD* pdwBlade)
             *pdwDXVersion = 0x200;
 
             DIHinst = LoadLibrary("DINPUT.DLL");
-            if (DIHinst == 0)
+            if (DIHinst == NULL)
             {
                 return;
             }
@@ -69,7 +69,7 @@ void GetDXVersion(DWORD* pdwDXVersion, DWORD* pdwDXPlatform, DWORD* pdwBlade)
             DirectInputCreate = (DIRECTINPUTCREATE)GetProcAddress(DIHinst, "DirectInputCreateA");
             FreeLibrary(DIHinst);
 
-            if (DirectInputCreate == 0)
+            if (DirectInputCreate == NULL)
             {
                 return;
             }
@@ -81,7 +81,7 @@ void GetDXVersion(DWORD* pdwDXVersion, DWORD* pdwDXPlatform, DWORD* pdwBlade)
         // Windows 2000 or later.
         *pdwDXVersion = 0x700;
         DDHinst = LoadLibrary("Blade.dll");
-        if (DDHinst == 0)
+        if (DDHinst == NULL)
         {
             *pdwBlade = 0;
             return;
@@ -96,11 +96,11 @@ void GetDXVersion(DWORD* pdwDXVersion, DWORD* pdwDXPlatform, DWORD* pdwBlade)
 
     DDHinst = LoadLibrary("Blade.dll");
     *pdwBlade = 1;
-    if (DDHinst == 0)
+    if (DDHinst == NULL)
     {
         *pdwBlade = 0;
         DDHinst = LoadLibrary("DDRAW.DLL");
-        if (DDHinst == 0)
+        if (DDHinst == NULL)
         {
             *pdwDXVersion = 0;
             *pdwDXPlatform = 0;
@@ -109,7 +109,7 @@ void GetDXVersion(DWORD* pdwDXVersion, DWORD* pdwDXPlatform, DWORD* pdwBlade)
     }
 
     DirectDrawCreate = (DIRECTDRAWCREATE)GetProcAddress(DDHinst, "DirectDrawCreate");
-    if (DirectDrawCreate == 0)
+    if (DirectDrawCreate == NULL)
     {
         *pdwDXVersion = 0;
         *pdwDXPlatform = 0;
@@ -143,7 +143,7 @@ void GetDXVersion(DWORD* pdwDXVersion, DWORD* pdwDXPlatform, DWORD* pdwBlade)
 
     // DirectInput arrived with DirectX 3.
     DIHinst = LoadLibrary("DINPUT.DLL");
-    if (DIHinst == 0)
+    if (DIHinst == NULL)
     {
         pDDraw->Release();
         FreeLibrary(DDHinst);
@@ -153,7 +153,7 @@ void GetDXVersion(DWORD* pdwDXVersion, DWORD* pdwDXPlatform, DWORD* pdwBlade)
     DirectInputCreate = (DIRECTINPUTCREATE)GetProcAddress(DIHinst, "DirectInputCreateA");
     FreeLibrary(DIHinst);
 
-    if (DirectInputCreate == 0)
+    if (DirectInputCreate == NULL)
     {
         FreeLibrary(DDHinst);
         pDDraw->Release();

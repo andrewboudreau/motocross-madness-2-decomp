@@ -15,7 +15,7 @@ ParserNode::ParserNode(const char* key, const char* value)
     if (key && value) {
         lstrcpy(tagText, key);
         lstrcpy(valueText, value);
-        next = 0;
+        next = NULL;
     }
 }
 
@@ -35,7 +35,7 @@ void ParserNode::Clear()
 {
     tagText[0] = 0;
     valueText[0] = 0;
-    next = 0;
+    next = NULL;
 }
 
 HRESULT ParserList::Append(const char* key, const char* value)
@@ -59,7 +59,7 @@ ParserNode* ParserList::Find(const char* key)
         if (node->MatchesKey(key))
             return node;
     }
-    return 0;
+    return NULL;
 }
 
 HRESULT ParserList::GetNumber(const char* key, unsigned long* out)
@@ -69,7 +69,7 @@ HRESULT ParserList::GetNumber(const char* key, unsigned long* out)
     ParserNode* node = Find(key);
     if (!node)
         return E_ACCESSDENIED;
-    *out = strtoul(node->valueText, 0, 10);
+    *out = strtoul(node->valueText, NULL, 10);
     return S_OK;
 }
 
@@ -94,7 +94,7 @@ ParserList::~ParserList()
         head = node->next;
         delete node;
     }
-    head = 0;
+    head = NULL;
 }
 
 char* Parser::SkipBlanks(char* text, char* end)
@@ -106,12 +106,12 @@ char* Parser::SkipBlanks(char* text, char* end)
     while (text != end && (*text == ' ' || *text == '\n' || *text == '\t' || *text == '\r'))
         text++;
     if (text == end)
-        return 0;
+        return NULL;
     if (*text == ';' && (text == start || text[-1] == '\n')) {
         while (text != end && *text != '\n')
             text++;
         if (text == end)
-            return 0;
+            return NULL;
         text = SkipBlanks(text, end);
     }
     return text;
@@ -124,7 +124,7 @@ char* Parser::FindChar(char* text, char c, char* end)
     while (text != end && *text != c)
         text++;
     if (text == end)
-        return 0;
+        return NULL;
     return text;
 }
 
@@ -140,30 +140,30 @@ HRESULT Parser::Parse(char* text, int length)
         return E_FAIL;
     pairCount = 0;
     while (1) {
-        char* p = SkipBlanks(text, 0);
+        char* p = SkipBlanks(text, NULL);
         if (!p)
             return S_OK;
-        char* open = FindChar(p, '<', 0);
+        char* open = FindChar(p, '<', NULL);
         if (!open)
             return S_OK;
-        char* close = FindChar(open, '>', 0);
+        char* close = FindChar(open, '>', NULL);
         if (!close)
             return S_OK;
         lstrcpyn(tag, open + 1, close - open);
-        p = SkipBlanks(close + 1, 0);
+        p = SkipBlanks(close + 1, NULL);
         if (!p)
             return S_OK;
-        open = FindChar(p, '<', 0);
+        open = FindChar(p, '<', NULL);
         if (!open)
             return S_OK;
         lstrcpyn(value, p, open - p + 1);
-        p = SkipBlanks(open, 0);
+        p = SkipBlanks(open, NULL);
         if (!p)
             return S_OK;
-        open = FindChar(p, '<', 0);
+        open = FindChar(p, '<', NULL);
         if (!open)
             return S_OK;
-        close = FindChar(open, '>', 0);
+        close = FindChar(open, '>', NULL);
         if (!close)
             return S_OK;
         lstrcpyn(endTag, open + 2, close - open - 1);

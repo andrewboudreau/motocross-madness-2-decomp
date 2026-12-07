@@ -66,22 +66,22 @@ FollowCamera::FollowCamera(int flags) : PCCamera(flags)
     ordered->followHeading.x = kVec3ZAxis.x;
     ordered->followHeading.y = kVec3ZAxis.y;
     float headingZ = kVec3ZAxis.z;
-    ordered->points = 0;
+    ordered->points = NULL;
     ordered->isCrashView = 0;
     ordered->followHeading.z = headingZ;
     lift = 0;
     lookAheadDistance = 27.0f;
     targetFieldOfView = fieldOfView;
     state4FieldOfView = fieldOfView;
-    fieldOfViewEase = 0;
-    subject = 0;
-    targetEaseX = 0;
-    targetEaseY = 0;
-    targetEaseZ = 0;
-    positionEaseX = 0;
-    positionEaseY = 0;
-    positionEaseZ = 0;
-    distanceEase = 0;
+    fieldOfViewEase = NULL;
+    subject = NULL;
+    targetEaseX = NULL;
+    targetEaseY = NULL;
+    targetEaseZ = NULL;
+    positionEaseX = NULL;
+    positionEaseY = NULL;
+    positionEaseZ = NULL;
+    distanceEase = NULL;
     fovKeysEnabled = 0;
     overrideActive = 0;
     isMovingTarget = 0;
@@ -122,7 +122,7 @@ FollowCamera* FollowCamera::SetupFollowCamera(void* context, float fieldOfViewEa
                                                   int capacity, int count, const int* list)
 {
     if (!Camera::SetRenderContext(context))
-        return 0;
+        return NULL;
     fieldOfViewEase = new(__FILE__, 120) FollowCameraEase(fieldOfView, fieldOfViewEaseRate);
     distanceEase = new(__FILE__, 121) FollowCameraEase(followDistance, distanceEaseRate);
     lookAheadDistance = initialLookAhead;
@@ -153,7 +153,7 @@ FollowCamera* FollowCamera::SetupFollowCamera(void* context, float fieldOfViewEa
     }
     if (stateCount <= 0) {
         Release();
-        return 0;
+        return NULL;
     }
     return this;
 }
@@ -317,7 +317,7 @@ void FollowCamera::SteerToKeepPointsOnScreen(float dt, bool blend, bool pitch)
 void FollowCamera::SteerToKeepTargetOnScreen(float dt)
 {
     if (pointCount > 0) {
-        SetTableEntry(0, &targetPoint, 0, 0, 0, 0, 0);
+        SetTableEntry(0, &targetPoint, NULL, NULL, NULL, NULL, NULL);
         SteerToKeepPointsOnScreen(dt, 0, 0);
     }
 }
@@ -681,12 +681,12 @@ void FollowCamera::RestoreCameraState() {}
 // The held views: left Alt looks back, left Shift looks at the target.
 unsigned char FollowCamera::IsLookBackHeld()
 {
-    return g_TrackGame->controlInterface->keyboard->IsButtonDown(DIK_LMENU, kModifierAny, 0);
+    return g_TrackGame->controlInterface->keyboard->IsButtonDown(DIK_LMENU, kModifierAny, NULL);
 }
 
 unsigned char FollowCamera::IsTargetViewHeld()
 {
-    return g_TrackGame->controlInterface->keyboard->IsButtonDown(DIK_LSHIFT, kModifierAny, 0);
+    return g_TrackGame->controlInterface->keyboard->IsButtonDown(DIK_LSHIFT, kModifierAny, NULL);
 }
 
 // Feed a vector into the target or the position eases, at rate 0.25 when the
@@ -920,7 +920,7 @@ bool FollowCamera::PlayRecordedFrame(float dt, const Vector3* offset)
         eyePosition.z = viewMatrix.m[3][2];
         eyePosition += *offset;
         Vector3 ground = eyePosition;
-        subject->QueryGround(reinterpret_cast<Vec3*>(&ground), 0, 0, 0);
+        subject->QueryGround(reinterpret_cast<Vec3*>(&ground), NULL, 0, NULL);
         float height = ground.y + 3.5f;
         if (height > eyePosition.y)
             eyePosition.y = height;
@@ -972,16 +972,16 @@ int FollowCamera::Tick(float dt)
         targetPoint = GetLeadTargetPoint(0);
         position = followHeading * -followDistance;
         position += targetPoint;
-        subject->QueryGround(reinterpret_cast<Vec3*>(&position), 0, 0, 0);
+        subject->QueryGround(reinterpret_cast<Vec3*>(&position), NULL, 0, NULL);
         Vector3 direction = position - targetPoint;
         D3DRMVectorRotate(&position, &direction, &kVec3XAxis, followPitch);
         D3DRMVectorRotate(&direction, &position, &kVec3YAxis, followYaw);
         direction *= followDistance;
         position = direction + targetPoint;
-        SetFrame(&position, 0, 0, 0, 0);
+        SetFrame(&position, NULL, NULL, NULL, NULL);
         target = followHeading * lookAheadDistance;
         target += targetPoint;
-        subject->QueryGround(reinterpret_cast<Vec3*>(&target), 0, 0, 0);
+        subject->QueryGround(reinterpret_cast<Vec3*>(&target), NULL, 0, NULL);
         LookAt(target);
         wasWide = FollowCameraAbs(followYaw) > 2.0f;
     }
@@ -1095,7 +1095,7 @@ int FollowCamera::Tick(float dt)
             roll = 0.0f;
             ShowSubject();
         }
-        SetFrame(&smoothed, 0, 0, &roll, 0);
+        SetFrame(&smoothed, NULL, NULL, &roll, NULL);
         LookAt(cachedTarget);
         if (IsTargetViewHeld()) {
             if (cameraState != kCameraLookAtTarget && !isCrashView) {

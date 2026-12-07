@@ -20,7 +20,7 @@ BitmapFile* ReadBitmap(const char* name, BitmapFile* bitmap)
             bitmap = (BitmapFile*)DebugMalloc(sizeof(BitmapFile), __FILE__, 35);
             if (!bitmap)
                 goto close;
-            bitmap->bits = 0;
+            bitmap->bits = NULL;
         }
         if (fread(&bitmap->fileHeader.type, 2, 1, file) != 1)
             goto failed;
@@ -71,7 +71,7 @@ BitmapFile* ReadBitmap(const char* name, BitmapFile* bitmap)
     close:
         fclose(file);
     }
-    return 0;
+    return NULL;
 }
 
 int WriteBitmap(BitmapFile* bitmap)

@@ -87,7 +87,7 @@ void GridVertexCache::Reset(DrawableGridNode* newNode)
         }
         stamp++;
     }
-    if (node == 0)
+    if (node == NULL)
         memset(vertices, 0, sizeof(vertices));
 }
 
@@ -244,12 +244,12 @@ DrawableGridNode::DrawableGridNode(int stream, int loadChildren, GridNode* paren
             this->terrain->vertexRetestStamps[i] = 0;
         g_gridEdgesBuilt = 1;
     }
-    children = 0;
-    childOffsets = 0;
-    block = 0;
+    children = NULL;
+    childOffsets = NULL;
+    block = NULL;
     childMask = 0;
-    data = 0;
-    extra = 0;
+    data = NULL;
+    extra = NULL;
     this->parent = parent;
 }
 
@@ -320,18 +320,18 @@ DrawableGridNode* DrawableGridNode::ReadNode(FileStream* stream, int loadChildre
         }
     }
     data = (GridNodeDrawData*)DebugCalloc(1, 0x1c0, __FILE__, 698);
-    data->blockRanges = 0;
+    data->blockRanges = NULL;
     extra = (GridNodeExtra*)(data + 1);
-    extra->blockRecords = 0;
+    extra->blockRecords = NULL;
 allocated:
     extra->textureReference = header;
     extra->builtTexture = 0;
-    data->vertexBuffer = 0;
+    data->vertexBuffer = NULL;
     data->vertexBufferBytes = 0;
     data->indexBufferBytes = 0;
     data->vertexCount = 0;
     data->indexCount = 0;
-    data->indexBuffer = 0;
+    data->indexBuffer = NULL;
     data->b1 = 1;
     data->testFrame = 0;
     data->lowerErrorLimit = 0xffff;
@@ -386,7 +386,7 @@ allocated:
                                               (gridX + i % 16) * 16, (gridZ + i / 16) * 16, i,
                                               boundsMin, boundsMax);
             } else {
-                children[i] = 0;
+                children[i] = NULL;
             }
         }
     }
@@ -408,14 +408,14 @@ int EvictNodeBuffers(void* owner, int)
     if (drawData->vertexBuffer) {
         g_gridDrawMemory -= drawData->vertexBufferBytes;
         DebugFree(drawData->vertexBuffer, __FILE__, 816);
-        drawData->vertexBuffer = 0;
+        drawData->vertexBuffer = NULL;
         drawData->vertexCount = 0;
         drawData->vertexBufferBytes = 0;
     }
     if (drawData->indexBuffer) {
         g_gridDrawMemory -= drawData->indexBufferBytes;
         DebugFree(drawData->indexBuffer, __FILE__, 823);
-        drawData->indexBuffer = 0;
+        drawData->indexBuffer = NULL;
         drawData->indexCount = 0;
         drawData->indexBufferBytes = 0;
     }
@@ -451,14 +451,14 @@ void DrawableGridNode::ReleaseVertexBuffers(int recurse)
     if (data->vertexBuffer) {
         g_gridDrawMemory -= data->vertexBufferBytes;
         DebugFree(data->vertexBuffer, __FILE__, 858);
-        data->vertexBuffer = 0;
+        data->vertexBuffer = NULL;
         data->vertexCount = 0;
         data->vertexBufferBytes = 0;
     }
     if (data->indexBuffer) {
         g_gridDrawMemory -= data->indexBufferBytes;
         DebugFree(data->indexBuffer, __FILE__, 865);
-        data->indexBuffer = 0;
+        data->indexBuffer = NULL;
         data->indexCount = 0;
         data->indexBufferBytes = 0;
     }
@@ -491,7 +491,7 @@ int DrawableGridNode::WalkVisibleQuadrants(int x, int z, int size, int quad)
         return 1;
     if (size == 16)
         g_gridDrawFrameCount++;
-    if (children != 0 && !data->b0) {
+    if (children != NULL && !data->b0) {
         size >>= 1;
         if (size == 8) {
             data->childTriangleCount = 0;
@@ -537,7 +537,7 @@ int DrawableGridNode::WalkVisibleQuadrants(int x, int z, int size, int quad)
         data->b1 = 0;
         if (data->b2)
             terrain->vertexSink->LightVertices(terrain->transform, data->vertexCount,
-                &((GridVertex*)data->vertexBuffer)->nx, data->vertexBuffer, sizeof(GridVertex), 0);
+                &((GridVertex*)data->vertexBuffer)->nx, data->vertexBuffer, sizeof(GridVertex), NULL);
     }
     if (parent)
         ((DrawableGridNode*)parent)->data->childTriangleCount += data->childTriangleCount + data->triangleCount;
@@ -578,13 +578,13 @@ int DrawableGridNode::RebuildBlockBuffers()
             prevTriangles = triangles;
             triangles = EmitDiagonalTriangles(4, triangles, x, z + 4, 2, -2, &closed);
             if (triangles == prevTriangles && (data->b0 ? 0 : data->childTriangleCount) == 0 && parent &&
-                ((DrawableGridNode*)parent)->extra->texture == 0)
+                ((DrawableGridNode*)parent)->extra->texture == NULL)
                 triangles = AppendCornerTriangle(triangles, x, z + 4, 4, -4);
             prevTriangles = triangles;
             x += 4;
             triangles = EmitDiagonalTriangles(4, triangles, x, z, -2, 2, &closed);
             if (triangles == prevTriangles && (data->b0 ? 0 : data->childTriangleCount) == 0 && parent &&
-                ((DrawableGridNode*)parent)->extra->texture == 0)
+                ((DrawableGridNode*)parent)->extra->texture == NULL)
                 triangles = AppendCornerTriangle(triangles, x, z, -4, 4);
             vertexTotal += g_gridVertexCache.count;
             indexTotal += triangles * 3;
@@ -600,13 +600,13 @@ int DrawableGridNode::RebuildBlockBuffers()
             if (triangles != 0) {
                 int vertexBytes = vertexTotal * 32;
                 int indexBytes = (indexTotal + vertexTotal) * 2;
-                if (data->vertexBuffer == 0 || vertexBytes > data->vertexBufferBytes) {
+                if (data->vertexBuffer == NULL || vertexBytes > data->vertexBufferBytes) {
                     g_gridDrawMemory -= data->vertexBufferBytes;
                     void* old = data->vertexBuffer;
                     int oldSize = data->vertexBufferBytes;
                     data->vertexBufferBytes = vertexBytes + 0x80;
                     data->vertexBuffer = DebugMalloc(data->vertexBufferBytes, __FILE__, 1077);
-                    if (data->vertexBuffer == 0) {
+                    if (data->vertexBuffer == NULL) {
                         data->vertexBufferBytes = 0;
                         data->vertexCount = 0;
                         data->indexCount = 0;
@@ -620,14 +620,14 @@ int DrawableGridNode::RebuildBlockBuffers()
                     if (g_gridDrawMemory > g_gridDrawMemoryPeak)
                         g_gridDrawMemoryPeak = g_gridDrawMemory;
                 }
-                if (data->indexBuffer == 0 || indexBytes > data->indexBufferBytes) {
+                if (data->indexBuffer == NULL || indexBytes > data->indexBufferBytes) {
                     g_gridDrawMemory -= data->indexBufferBytes;
                     void* old = data->indexBuffer;
                     int oldSize = data->indexBufferBytes;
                     data->indexBufferBytes = indexBytes + 0x20;
                     data->indexBuffer = DebugMalloc(data->indexBufferBytes, __FILE__, 1098);
-                    if (data->indexBuffer == 0) {
-                        data->indexBuffer = 0;
+                    if (data->indexBuffer == NULL) {
+                        data->indexBuffer = NULL;
                         data->indexBufferBytes = 0;
                         data->vertexCount = 0;
                         data->indexCount = 0;
@@ -690,24 +690,24 @@ int DrawableGridNode::RebuildWholeNodeBuffers()
         halfStart = n;
         n = EmitDiagonalTriangles(8, n, 0, 0, 8, 8, &closed);
         if (n == halfStart && (data->b0 ? 0 : data->childTriangleCount) == 0 && parent &&
-            ((DrawableGridNode*)parent)->extra->texture == 0)
+            ((DrawableGridNode*)parent)->extra->texture == NULL)
             n = AppendCornerTriangle(n, 0, 0, 16, 16);
         halfStart = n;
         n = EmitDiagonalTriangles(8, n, 16, 16, -8, -8, &closed);
         if (n == halfStart && (data->b0 ? 0 : data->childTriangleCount) == 0 && parent &&
-            ((DrawableGridNode*)parent)->extra->texture == 0)
+            ((DrawableGridNode*)parent)->extra->texture == NULL)
             n = AppendCornerTriangle(n, 16, 16, -16, -16);
     } else {
         n = 0;
         halfStart = n;
         n = EmitDiagonalTriangles(8, n, 0, 16, 8, -8, &closed);
         if (n == halfStart && (data->b0 ? 0 : data->childTriangleCount) == 0 && parent &&
-            ((DrawableGridNode*)parent)->extra->texture == 0)
+            ((DrawableGridNode*)parent)->extra->texture == NULL)
             n = AppendCornerTriangle(n, 0, 16, 16, -16);
         halfStart = n;
         n = EmitDiagonalTriangles(8, n, 16, 0, -8, 8, &closed);
         if (n == halfStart && (data->b0 ? 0 : data->childTriangleCount) == 0 && parent &&
-            ((DrawableGridNode*)parent)->extra->texture == 0)
+            ((DrawableGridNode*)parent)->extra->texture == NULL)
             n = AppendCornerTriangle(n, 16, 0, -16, 16);
     }
     data->triangleCount = n;
@@ -721,13 +721,13 @@ int DrawableGridNode::RebuildWholeNodeBuffers()
         data->indexCount = data->triangleCount * 3;
         int vertexBytes = data->vertexCount * 32;
         int indexBytes = (data->indexCount + data->vertexCount) * 2;
-        if (data->vertexBuffer == 0 || vertexBytes > data->vertexBufferBytes) {
+        if (data->vertexBuffer == NULL || vertexBytes > data->vertexBufferBytes) {
             g_gridDrawMemory -= data->vertexBufferBytes;
             if (data->vertexBuffer)
                 DebugFree(data->vertexBuffer, __FILE__, 1306);
             data->vertexBufferBytes = vertexBytes + 0x80;
             data->vertexBuffer = DebugMalloc(data->vertexBufferBytes, __FILE__, 1309);
-            if (data->vertexBuffer == 0) {
+            if (data->vertexBuffer == NULL) {
                 data->vertexBufferBytes = 0;
                 data->vertexCount = 0;
                 data->indexCount = 0;
@@ -737,14 +737,14 @@ int DrawableGridNode::RebuildWholeNodeBuffers()
             if (g_gridDrawMemory > g_gridDrawMemoryPeak)
                 g_gridDrawMemoryPeak = g_gridDrawMemory;
         }
-        if (data->indexBuffer == 0 || indexBytes > data->indexBufferBytes) {
+        if (data->indexBuffer == NULL || indexBytes > data->indexBufferBytes) {
             g_gridDrawMemory -= data->indexBufferBytes;
             if (data->indexBuffer)
                 DebugFree(data->indexBuffer, __FILE__, 1324);
             data->indexBufferBytes = indexBytes + 0x20;
             data->indexBuffer = DebugMalloc(data->indexBufferBytes, __FILE__, 1327);
-            if (data->indexBuffer == 0) {
-                data->indexBuffer = 0;
+            if (data->indexBuffer == NULL) {
+                data->indexBuffer = NULL;
                 data->indexBufferBytes = 0;
                 data->vertexCount = 0;
                 data->indexCount = 0;
@@ -897,7 +897,7 @@ int DrawableGridNode::EmitEdgeTriangles(int level, int n, int x, int z, int dx, 
             n = EmitDiagonalTriangles(level, n, x, z, half, half, &firstClosed);
             n = EmitDiagonalTriangles(level, n, x, z, half, -half, &secondClosed);
         }
-    } else if (children != 0) {
+    } else if (children != NULL) {
         if (data->b0) {
             firstClosed = secondClosed = 0;
         } else {
@@ -1218,7 +1218,7 @@ int DrawableGridNode::WalkSlot4FromRoot()
 
 int DrawableGridNode::WalkSlot4Quadrants(int x, int z, int size, int quad)
 {
-    if (data->vertexCount != 0 && childMask != 0 && size == 16 && extra->texture != 0 && !data->b3)
+    if (data->vertexCount != 0 && childMask != 0 && size == 16 && extra->texture != NULL && !data->b3)
         RequestTextureSize(-1);
     if (!data->b0 || data->b3) {
         size >>= 1;
@@ -1465,7 +1465,7 @@ int DrawableGridNode::TestBlockFrustum(int block)
     boxCenter[2] = (block / 4) * size + data->gridMinZ * terrain->gridCellSize + half;
     boxCenter[1] = ((GridBlockRange*)data->blockRanges)[block].centerY;
     int visible = g_visibilityClipper->TestBox(terrain->camera, terrain->camera->screenMatrix[0].m[0],
-                                               boxCenter, boxExtent, 0, 0, 0);
+                                               boxCenter, boxExtent, NULL, NULL, NULL);
     if (visible)
         data->visibleBlockMask |= 1 << block;
     else
@@ -1565,7 +1565,7 @@ int DrawableGridNode::WalkVisibilityQuadrants(void* stream, void* screenMatrix, 
     int j;
     if (size > 1) {
         g_gridBoxTests++;
-        visible = g_visibilityClipper->TestBox(terrain->renderer->camera, (float*)screenMatrix, center, extent, 0, &corners, 0);
+        visible = g_visibilityClipper->TestBox(terrain->renderer->camera, (float*)screenMatrix, center, extent, NULL, &corners, NULL);
         if (corners != 8)
             corners = 0;
         if (size == 16) {
@@ -1636,7 +1636,7 @@ int DrawableGridNode::WalkVisibilityQuadrants(void* stream, void* screenMatrix, 
                         int dummy;
                         g_gridBoxTests++;
                         if (g_visibilityClipper->TestBox(terrain->renderer->camera, (float*)screenMatrix, &child->center.x,
-                                                         &child->extent.x, 0, 0, &dummy)) {
+                                                         &child->extent.x, NULL, NULL, &dummy)) {
                             if (child->childMask != 0x1fffff) {
                                 child->childMask = 0x1fffff;
                                 changed = 1;
@@ -1725,7 +1725,7 @@ void DrawableGridNode::UpdateLevelOfDetail(FileStream* stream, void* screenMatri
     }
     if (childListOffset == 0)
         return;
-    if (children == 0) {
+    if (children == NULL) {
         children = new (__FILE__, 3383) GridNode*[256];
         childOffsets = new (__FILE__, 3384) int[256];
         stream->Seek(terrain->childTableOffset + childListOffset, 0, 1);
@@ -1734,9 +1734,9 @@ void DrawableGridNode::UpdateLevelOfDetail(FileStream* stream, void* screenMatri
             if (childOffsets[i]) {
                 stream->Seek(terrain->childTableOffset + childOffsets[i], 0, 1);
                 children[i] = CreateChildNode(stream, 0, this, level - 1, shift - 4,
-                                              (gridX + i % 16) * 16, (gridZ + i / 16) * 16, i, 0, 0);
+                                              (gridX + i % 16) * 16, (gridZ + i / 16) * 16, i, NULL, NULL);
             } else {
-                children[i] = 0;
+                children[i] = NULL;
             }
         }
     }
@@ -1922,17 +1922,17 @@ void DrawableGridNode::PropagateVertexChange(int x, int z, int flag)
     if (x == 8 && z == x) {
         if (parent) {
             if ((childIndex & 0x11) != 0x11 && (childIndex & 0x11) != 0) {
-                ((DrawableGridNode*)parent)->SetVertexDirection(childIndex & 0xf, childIndex >> 4, flag, 8, 0);
-                ((DrawableGridNode*)parent)->SetVertexDirection((childIndex & 0xf) + 1, (childIndex >> 4) + 1, flag, 1, 0);
+                ((DrawableGridNode*)parent)->SetVertexDirection(childIndex & 0xf, childIndex >> 4, flag, 8, NULL);
+                ((DrawableGridNode*)parent)->SetVertexDirection((childIndex & 0xf) + 1, (childIndex >> 4) + 1, flag, 1, NULL);
             } else {
-                ((DrawableGridNode*)parent)->SetVertexDirection(childIndex & 0xf, (childIndex >> 4) + 1, flag, 2, 0);
-                ((DrawableGridNode*)parent)->SetVertexDirection((childIndex & 0xf) + 1, childIndex >> 4, flag, 4, 0);
+                ((DrawableGridNode*)parent)->SetVertexDirection(childIndex & 0xf, (childIndex >> 4) + 1, flag, 2, NULL);
+                ((DrawableGridNode*)parent)->SetVertexDirection((childIndex & 0xf) + 1, childIndex >> 4, flag, 4, NULL);
             }
         }
     } else {
         if (g_gridEdges[i].x0 != g_gridEdges[i].x1 || g_gridEdges[i].z0 != g_gridEdges[i].z1) {
-            SetVertexDirection(g_gridEdges[i].x0, g_gridEdges[i].z0, flag, g_gridEdges[i].dir0, 0);
-            SetVertexDirection(g_gridEdges[i].x1, g_gridEdges[i].z1, flag, g_gridEdges[i].dir1, 0);
+            SetVertexDirection(g_gridEdges[i].x0, g_gridEdges[i].z0, flag, g_gridEdges[i].dir0, NULL);
+            SetVertexDirection(g_gridEdges[i].x1, g_gridEdges[i].z1, flag, g_gridEdges[i].dir1, NULL);
         }
     }
 }
@@ -2074,7 +2074,7 @@ void DrawableGridNode::WalkBorderVertex(int x, int z, int flag, int dir, GridBas
             if (cell != origin)
                 SetVertexDirection(x >> shift, z >> shift, flag, dir, origin);
         }
-        if (children == 0 || level <= minLevel)
+        if (children == NULL || level <= minLevel)
             return;
         int cx = x;
         int cz = z;
@@ -2095,7 +2095,7 @@ void DrawableGridNode::WalkBorderVertex(int x, int z, int flag, int dir, GridBas
                     return;
                 DrawableGridNode* child;
                 child = (DrawableGridNode*)children[g_gridRow16[cz] + cx];
-                if (child == 0)
+                if (child == NULL)
                     return;
                 child->WalkBorderVertex(rx, z & mask, flag, dir, origin, minLevel);
             } else {
@@ -2109,7 +2109,7 @@ void DrawableGridNode::WalkBorderVertex(int x, int z, int flag, int dir, GridBas
                     return;
                 DrawableGridNode* child;
                 child = (DrawableGridNode*)children[g_gridRow16[pz] + cx];
-                if (child == 0)
+                if (child == NULL)
                     return;
                 child->WalkBorderVertex(rx, (z & mask) + unit, flag, dir, origin, minLevel);
             }
@@ -2124,7 +2124,7 @@ void DrawableGridNode::WalkBorderVertex(int x, int z, int flag, int dir, GridBas
                 return;
             DrawableGridNode* child;
             child = (DrawableGridNode*)children[g_gridRow16[cz] + px];
-            if (child == 0)
+            if (child == NULL)
                 return;
             child->WalkBorderVertex(rx + unit, z & mask, flag, dir, origin, minLevel);
         } else {
@@ -2154,7 +2154,7 @@ void DrawableGridNode::WalkBorderVertex(int x, int z, int flag, int dir, GridBas
                 return;
             DrawableGridNode* child;
             child = (DrawableGridNode*)children[g_gridRow16[pz] + px];
-            if (child == 0)
+            if (child == NULL)
                 return;
             child->WalkBorderVertex(rx + unit, (z & mask) + unit, flag, dir, origin, minLevel);
         }

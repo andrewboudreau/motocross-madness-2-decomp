@@ -20,10 +20,10 @@
 
 PCTextureMap::PCTextureMap(TextureMapManager* manager, int value) : TextureMap(manager, value)
 {
-    systemSurface = 0;
-    textureSurface = 0;
-    texturePalette = 0;
-    videoDecoder = 0;
+    systemSurface = NULL;
+    textureSurface = NULL;
+    texturePalette = NULL;
+    videoDecoder = NULL;
 }
 
 // Frees the decoder, takes the system-memory surface's size
@@ -33,7 +33,7 @@ PCTextureMap::~PCTextureMap()
 {
     if (videoDecoder) {
         delete videoDecoder;
-        videoDecoder = 0;
+        videoDecoder = NULL;
     }
     if (systemSurface) {
         float scale = 1.0f;
@@ -42,11 +42,11 @@ PCTextureMap::~PCTextureMap()
         g_MemTagStack->SubtractDirectXBytes(
             (int)(PixelFormatBytesPerPixel(mapFormat) * textureHeight * textureWidth * scale));
         systemSurface->Release();
-        systemSurface = 0;
+        systemSurface = NULL;
     }
     if (textureSurface) {
         textureSurface->Release();
-        textureSurface = 0;
+        textureSurface = NULL;
         if (g_DebugCountTextureMemory)
             ownerManager->CountTextureMemory();
     }
@@ -112,8 +112,8 @@ int PCTextureMap::LoadSurface(FileStream* stream, int width, int height, int min
                 height >>= 1;
             }
         }
-        if (!CreateSurface(0, levelWidth, height, levelWidth, minimumSize, sourceFormat, format, palette,
-                           flags, surfacePalette, 1, 0, srcBlend, destBlend, 0, alphaThreshold, key))
+        if (!CreateSurface(NULL, levelWidth, height, levelWidth, minimumSize, sourceFormat, format, palette,
+                           flags, surfacePalette, 1, 0, srcBlend, destBlend, NULL, alphaThreshold, key))
             return 0;
 
         int side = 1;
@@ -178,12 +178,12 @@ int PCTextureMap::LoadSurface(FileStream* stream, int width, int height, int min
                 if (surfaceSide == levelSide) {
                     memset(&desc, 0, sizeof(desc));
                     desc.size = sizeof(desc);
-                    if (surface->Lock(0, &desc, DDLOCK_WAIT | DDLOCK_NOSYSLOCK, 0))
+                    if (surface->Lock(NULL, &desc, DDLOCK_WAIT | DDLOCK_NOSYSLOCK, NULL))
                         return 0;
                     int stride = desc.pitch / PixelFormatBytesPerPixel(format);
                     ConvertPixels(desc.surface, bits, levelSide, levelHeight, stride, levelSide, mapFormat,
                                           sourceFormat, 0, palette, alphaThreshold, key);
-                    if (surface->Unlock(0))
+                    if (surface->Unlock(NULL))
                         return 0;
                 }
             }
@@ -250,7 +250,7 @@ int PCTextureMap::LoadSurface(FileStream* stream, int width, int height, int min
         }
     }
     return CreateSurface(bits, width, height, width, minimumSize, sourceFormat, format, palette, flags,
-                         surfacePalette, 1, 0, srcBlend, destBlend, 0, alphaThreshold, key);
+                         surfacePalette, 1, 0, srcBlend, destBlend, NULL, alphaThreshold, key);
 }
 
 // Tries `formats` in turn (0-terminated) until the display creates the
@@ -264,7 +264,7 @@ int PCTextureMap::CreateSystemSurface(DDSurfaceDesc2* desc, int flags, int* form
         if (desc->flags & 0x1000)
             FillPixelFormat(mapFormat, &desc->pixelFormat);
         if ((flags & 4 || g_TrackGame->renderTarget->SupportsTextureFormat(mapFormat)) &&
-            !g_TrackGame->display->directDraw->CreateSurface(desc, &systemSurface, 0)) {
+            !g_TrackGame->display->directDraw->CreateSurface(desc, &systemSurface, NULL)) {
             float scale = 1.0f;
             if (mipCount != 1)
                 scale = 4.0f / 3.0f;
@@ -360,7 +360,7 @@ int PCTextureMap::CreateSurface(void* bits, int width, int height, int stride, i
                     int formats[] = {mapFormat, 555, 0};
                     if (!CreateSystemSurface(&desc, flags, formats))
                         goto failed;
-                } else if (g_TrackGame->display->directDraw->CreateSurface(&desc, &systemSurface, 0)) {
+                } else if (g_TrackGame->display->directDraw->CreateSurface(&desc, &systemSurface, NULL)) {
                     goto failed;
                 }
             }
@@ -448,7 +448,7 @@ int PCTextureMap::CreateSurface(void* bits, int width, int height, int stride, i
     if (bits) {
         memset(&desc, 0, sizeof(desc));
         desc.size = sizeof(desc);
-        if (systemSurface->Lock(0, &desc, DDLOCK_WAIT | DDLOCK_NOSYSLOCK, 0))
+        if (systemSurface->Lock(NULL, &desc, DDLOCK_WAIT | DDLOCK_NOSYSLOCK, NULL))
             goto failed;
         void* destination = desc.surface;
         int bytesPerPixel = PixelFormatBytesPerPixel(mapFormat);
@@ -457,13 +457,13 @@ int PCTextureMap::CreateSurface(void* bits, int width, int height, int stride, i
         if (!(flags & 4))
             averageColor = AverageColor(destination, desc.width, desc.height, desc.pitch / bytesPerPixel,
                                                mapFormat, palette);
-        if (systemSurface->Unlock(0))
+        if (systemSurface->Unlock(NULL))
             goto failed;
         if (mipmapped && !BuildMipLevels(2))
             goto failed;
     }
     if (g_DebugDumpTextureLevels)
-        DumpLevel(systemSurface, 0);
+        DumpLevel(systemSurface, NULL);
     if (IsFormat4444Or8888(format) & !IsFormat4444Or8888(mapFormat)) {
         ApplyColorKey(0xff00ff);
         return 1;
@@ -504,7 +504,7 @@ TextureMap* PCTextureMap::Clone()
         DDSurfaceDesc2 desc;
         memset(&desc, 0, sizeof(desc));
         desc.size = sizeof(desc);
-        if (!systemSurface->Lock(0, &desc, DDLOCK_WAIT | DDLOCK_READONLY | DDLOCK_NOSYSLOCK, 0)) {
+        if (!systemSurface->Lock(NULL, &desc, DDLOCK_WAIT | DDLOCK_READONLY | DDLOCK_NOSYSLOCK, NULL)) {
             int systemMemory = 0;
             int noAlpha = 0;
             if (!(desc.caps[0] & 0x30000000))
@@ -514,8 +514,8 @@ TextureMap* PCTextureMap::Clone()
             int created = copy->CreateSurface(desc.surface, textureWidth, textureHeight,
                                               desc.pitch / PixelFormatBytesPerPixel(mapFormat), minimumMipSize,
                                               mapFormat, mapFormat, colorMapper, noAlpha | systemMemory,
-                                              texturePalette, 0, 0, 2, 1, 0, 0x80, 0xff00ff);
-            if (!systemSurface->Unlock(0) && created) {
+                                              texturePalette, 0, 0, 2, 1, NULL, 0x80, 0xff00ff);
+            if (!systemSurface->Unlock(NULL) && created) {
                 if (usesColorKey) {
                     if (mapFormat == 8) {
                         copy->ApplyColorKey((colorMapper->entries[colorKeyValue][0] << 8 |
@@ -536,7 +536,7 @@ TextureMap* PCTextureMap::Clone()
         }
     }
     delete copy;
-    return 0;
+    return NULL;
 }
 
 int PCTextureMap::RestoreTextureSurface()
@@ -544,8 +544,8 @@ int PCTextureMap::RestoreTextureSurface()
     if (textureSurface && textureSurface->IsLost()) {
         textureSurface->Release();
         if (systemSurface == textureSurface)
-            systemSurface = 0;
-        textureSurface = 0;
+            systemSurface = NULL;
+        textureSurface = NULL;
         return CreateTextureSurface(1, 0, 0);
     }
     return 1;
@@ -553,7 +553,7 @@ int PCTextureMap::RestoreTextureSurface()
 
 int PCTextureMap::IsResident()
 {
-    return textureSurface != 0;
+    return textureSurface != NULL;
 }
 
 // Creates the texture surface from the system surface (or shares the system
@@ -583,7 +583,7 @@ int PCTextureMap::CreateTextureSurface(int upload, int asRenderTarget, int local
                 desc.caps[0] |= DDSCAPS_LOCALVIDMEM;
             desc.pitch = 0;
             if (!textureSurface &&
-                g_TrackGame->display->directDraw->CreateSurface(&desc, &textureSurface, 0))
+                g_TrackGame->display->directDraw->CreateSurface(&desc, &textureSurface, NULL))
                 goto failed;
             if (texturePalette && mapFormat == 8 && textureSurface->SetPalette(texturePalette))
                 goto failed;
@@ -592,7 +592,7 @@ int PCTextureMap::CreateTextureSurface(int upload, int asRenderTarget, int local
         }
     }
     if (upload && textureSurface != systemSurface)
-        Upload(0, -1);
+        Upload(NULL, -1);
     if (!textureSurface)
         goto failed;
 done:
@@ -605,7 +605,7 @@ void PCTextureMap::ReleaseTextureSurface()
 {
     if (textureSurface) {
         textureSurface->Release();
-        textureSurface = 0;
+        textureSurface = NULL;
         if (g_DebugCountTextureMemory)
             ownerManager->CountTextureMemory();
     }
@@ -663,7 +663,7 @@ int PCTextureMap::Upload(Win32Rect* rect, int mode)
     }
     if (destination != source)
         ((PCRenderTarget*)g_TrackGame->renderTarget)
-            ->device->Load(destination, 0, source, 0, 0);
+            ->device->Load(destination, NULL, source, NULL, 0);
     return 0;
 }
 
@@ -683,7 +683,7 @@ int PCTextureMap::BuildMipLevels(int filter)
     DirectDrawSurface* parent = systemSurface;
     memset(&desc, 0, sizeof(desc));
     desc.size = sizeof(desc);
-    if (parent->Lock(0, &desc, DDLOCK_WAIT | DDLOCK_NOSYSLOCK, 0))
+    if (parent->Lock(NULL, &desc, DDLOCK_WAIT | DDLOCK_NOSYSLOCK, NULL))
         goto failed;
     stride = desc.pitch / bytesPerPixel;
     sourceBits = desc.surface;
@@ -691,13 +691,13 @@ int PCTextureMap::BuildMipLevels(int filter)
     while (!result) {
         memset(&desc, 0, sizeof(desc));
         desc.size = sizeof(desc);
-        if (level->Lock(0, &desc, DDLOCK_WAIT | DDLOCK_NOSYSLOCK, 0))
+        if (level->Lock(NULL, &desc, DDLOCK_WAIT | DDLOCK_NOSYSLOCK, NULL))
             goto failed;
         int sourceStride = stride;
         stride = desc.pitch / bytesPerPixel;
         Downsample(desc.surface, sourceBits, desc.width, desc.height, stride, sourceStride, 1,
                               mapFormat, colorMapper, filter);
-        if (parent->Unlock(0))
+        if (parent->Unlock(NULL))
             goto failed;
         sourceBits = desc.surface;
         parent = level;
@@ -707,7 +707,7 @@ int PCTextureMap::BuildMipLevels(int filter)
         ReportDirectDrawError(result, __FILE__, 1421);
         return 0;
     }
-    if (parent->Unlock(0))
+    if (parent->Unlock(NULL))
         goto failed;
     return 1;
 failed:
@@ -734,8 +734,8 @@ void* PCTextureMap::LockSurface(void* rect, long* pitch, int flags)
     DDSurfaceDesc2 desc;
     memset(&desc, 0, sizeof(desc));
     desc.size = sizeof(desc);
-    if (systemSurface->Lock(rect, &desc, flags, 0))
-        return 0;
+    if (systemSurface->Lock(rect, &desc, flags, NULL))
+        return NULL;
     if (pitch)
         *pitch = desc.pitch;
     return desc.surface;
@@ -753,16 +753,16 @@ void* PCTextureMap::LockLevel(int level)
         DDSurfaceDesc2 desc;
         memset(&desc, 0, sizeof(desc));
         desc.size = sizeof(desc);
-        if (!surface->Lock(0, &desc, DDLOCK_WAIT | DDLOCK_NOSYSLOCK, 0))
+        if (!surface->Lock(NULL, &desc, DDLOCK_WAIT | DDLOCK_NOSYSLOCK, NULL))
             return desc.surface;
     }
-    return 0;
+    return NULL;
 }
 
 int PCTextureMap::UnlockLevel(int level)
 {
     DirectDrawSurface* surface = FindMipLevel(level);
-    if (surface && !surface->Unlock(0))
+    if (surface && !surface->Unlock(NULL))
         return 1;
     return 0;
 }
@@ -771,7 +771,7 @@ int PCTextureMap::BlitTo(void* destinationRect, DirectDrawSurface* destination,
                                         void* sourceRect, int flags, int skip)
 {
     if (!skip)
-        return !destination->Blt(destinationRect, systemSurface, sourceRect, flags, 0);
+        return !destination->Blt(destinationRect, systemSurface, sourceRect, flags, NULL);
     return 0;
 }
 
@@ -795,11 +795,11 @@ int PCTextureMap::CopyRectTo(unsigned long x, unsigned long y, DirectDrawSurface
     }
     memset(&source, 0, sizeof(source));
     source.size = sizeof(source);
-    if (systemSurface->Lock(0, &source, DDLOCK_WAIT | DDLOCK_READONLY | DDLOCK_NOSYSLOCK, 0))
+    if (systemSurface->Lock(NULL, &source, DDLOCK_WAIT | DDLOCK_READONLY | DDLOCK_NOSYSLOCK, NULL))
         goto failed;
     memset(&target, 0, sizeof(target));
     target.size = sizeof(target);
-    if (destination->Lock(0, &target, DDLOCK_WAIT | DDLOCK_READONLY | DDLOCK_NOSYSLOCK, 0))
+    if (destination->Lock(NULL, &target, DDLOCK_WAIT | DDLOCK_READONLY | DDLOCK_NOSYSLOCK, NULL))
         goto failed;
     top = rect->top;
     bottom = rect->bottom;
@@ -834,9 +834,9 @@ int PCTextureMap::CopyRectTo(unsigned long x, unsigned long y, DirectDrawSurface
             }
         }
     }
-    if (destination->Unlock(0))
+    if (destination->Unlock(NULL))
         goto failed;
-    if (systemSurface->Unlock(0))
+    if (systemSurface->Unlock(NULL))
         goto failed;
     return 1;
 failed:
@@ -890,7 +890,7 @@ int PCTextureMap::ColorKeyLevel(DirectDrawSurface* surface, unsigned int color)
     DDSurfaceDesc2 desc;
     memset(&desc, 0, sizeof(desc));
     desc.size = sizeof(desc);
-    if (surface->Lock(0, &desc, DDLOCK_WAIT | DDLOCK_NOSYSLOCK, 0))
+    if (surface->Lock(NULL, &desc, DDLOCK_WAIT | DDLOCK_NOSYSLOCK, NULL))
         goto failed;
     if (mapFormat == 8888) {
         RgbaPixel from;
@@ -933,7 +933,7 @@ int PCTextureMap::ColorKeyLevel(DirectDrawSurface* surface, unsigned int color)
         ReplaceColor8(desc.surface, colorMapper->indexFrom555[0x7c1f],
                               colorMapper->indexFrom555[Pack555(color)], desc.width, desc.height, desc.pitch);
     }
-    if (surface->Unlock(0))
+    if (surface->Unlock(NULL))
         goto failed;
     return 1;
 failed:
@@ -967,7 +967,7 @@ int PCTextureMap::ApplyColorKey(unsigned int color)
         }
     }
     if ((color != 0xff00ff || mapFormat == 8888) && textureSurface)
-        Upload(0, -1);
+        Upload(NULL, -1);
     if (mapFormat == 1555)
         return 1;
     if (systemSurface && systemSurface->SetColorKey(DDCKEY_SRCBLT, &colorKeyValue) ||
@@ -1002,14 +1002,14 @@ DirectDrawSurface* PCTextureMap::FindMipLevel(int width)
         ReportDirectDrawError(result, __FILE__, 2034);
     else if (size == width)
         return surface;
-    return 0;
+    return NULL;
 }
 
 // Dumps every mip level with DumpLevel.
 int PCTextureMap::DumpAllLevels()
 {
     if (systemSurface) {
-        DumpLevel(systemSurface, 0);
+        DumpLevel(systemSurface, NULL);
         if (mipCount > 1) {
             DirectDrawSurface* surface;
             DDSCaps2 caps;
@@ -1018,7 +1018,7 @@ int PCTextureMap::DumpAllLevels()
             caps.caps = DDSCAPS_TEXTURE | DDSCAPS_MIPMAP;
             long result = top->GetAttachedSurface(&caps, &surface);
             while (!result) {
-                DumpLevel(surface, 0);
+                DumpLevel(surface, NULL);
                 result = surface->GetAttachedSurface(&caps, &surface);
             }
             if (result != (long)DDERR_NOTFOUND) {
@@ -1036,9 +1036,9 @@ int PCTextureMap::DumpLevel(DirectDrawSurface* surface, const char* name)
     DDSurfaceDesc2 desc;
     memset(&desc, 0, sizeof(desc));
     desc.size = sizeof(desc);
-    surface->Lock(0, &desc, DDLOCK_WAIT | DDLOCK_READONLY | DDLOCK_NOSYSLOCK, 0);
+    surface->Lock(NULL, &desc, DDLOCK_WAIT | DDLOCK_READONLY | DDLOCK_NOSYSLOCK, NULL);
     WriteLevel(&desc, name);
-    surface->Unlock(0);
+    surface->Unlock(NULL);
     return 1;
 }
 
@@ -1054,7 +1054,7 @@ void PCTextureMap::WriteLevel(DDSurfaceDesc2* desc, const char* name)
     int number = 0;
     if (!name)
         name = "tex";
-    FILE* file = 0;
+    FILE* file = NULL;
     do {
         if (file)
             fclose(file);
@@ -1073,7 +1073,7 @@ void PCTextureMap::WriteLevel(DDSurfaceDesc2* desc, const char* name)
     } else {
         void* pixels = DebugMalloc(desc->width * desc->height * sizeof(unsigned int), __FILE__, 2149);
         ConvertPixels(pixels, desc->surface, desc->width, desc->height, desc->width,
-                              desc->pitch / PixelFormatBytesPerPixel(mapFormat), 8888, mapFormat, 0, 0, 0x80,
+                              desc->pitch / PixelFormatBytesPerPixel(mapFormat), 8888, mapFormat, 0, NULL, 0x80,
                               0xff00ff);
         WriteTga32(pixels, desc->width, desc->height, 0, path, 32);
         DebugFree(pixels, __FILE__, 2154);

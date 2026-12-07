@@ -54,7 +54,7 @@ DebugOverlay::~DebugOverlay()
 {
     if (fontTexture) {
         fontTexture->Release();
-        fontTexture = 0;
+        fontTexture = NULL;
     }
 }
 
@@ -66,16 +66,16 @@ int DebugOverlay::LoadFont()
 {
     int c = 0;
     fontTexture = (PCTextureMap*)TerrainLoadTexture(g_TrackGame->textureManager,
-                                                        "DebugOverlayText.tga", 1555, 0, 0, 5, 6,
-                                                        0, 0x80, 0xff00ff, 1, 1);
-    if (fontTexture == 0) {
+                                                        "DebugOverlayText.tga", 1555, NULL, 0, 5, 6,
+                                                        NULL, 0x80, 0xff00ff, 1, 1);
+    if (fontTexture == NULL) {
         fontTexture = new(__FILE__, 59) PCTextureMap(textureManager, 1);
-        fontTexture->CreateSurface(0, 0x100, 0x100, 0x100, 0x100, 0,
-                                          ((RenderTarget*)renderContext)->surfacePixelFormat, 0, 8, 0, 1, 0,
-                                          5, 6, 0, 0x80, 0xff00ff);
-        void* bits = fontTexture->LockSurface(0, 0, 0);
+        fontTexture->CreateSurface(NULL, 0x100, 0x100, 0x100, 0x100, 0,
+                                          ((RenderTarget*)renderContext)->surfacePixelFormat, NULL, 8, NULL, 1, 0,
+                                          5, 6, NULL, 0x80, 0xff00ff);
+        void* bits = fontTexture->LockSurface(NULL, NULL, 0);
         memset(bits, 0, PixelFormatBytesPerPixel(fontTexture->mapFormat) << 16);
-        fontTexture->UnlockSurface(0);
+        fontTexture->UnlockSurface(NULL);
 
         LOGFONT font;
         font.lfHeight = fontHeight;
@@ -96,7 +96,7 @@ int DebugOverlay::LoadFont()
         strncpy(font.lfFaceName, "Courier", copyLength);
         font.lfFaceName[copyLength] = 0;
         HFONT handle = CreateFontIndirectA(&font);
-        if (handle == 0) {
+        if (handle == NULL) {
             Release();
             return 0;
         }
@@ -181,7 +181,7 @@ DebugOverlay* DebugOverlay::Setup(RenderTarget* target, TextureMapManager* textu
         return this;
     }
     Release();
-    return 0;
+    return NULL;
 }
 
 void DebugOverlay::SetRowText(int row, const char* text, int flag)

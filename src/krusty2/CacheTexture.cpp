@@ -32,7 +32,7 @@ CacheTexture::CacheTexture(TextureMapManager* manager, ManagedTextureGroup* grou
         reservedLeaves[i].Init(32, 32);
     }
     rootRegion = (CacheTextureRegion*)ownerManager->regionAllocator->Alloc();
-    rootRegion->Init(0, level);
+    rootRegion->Init(NULL, level);
     rootRegion->left = rootRegion->top = 0.0f;
     rootRegion->right = rootRegion->bottom = 1.0f;
     freeLeafCounts[level] = 1;
@@ -177,10 +177,10 @@ CacheTextureRegion* CacheTexture::FirstQuarter(CacheTextureRegion* region)
 void CacheTexture::EvictRegion(CacheTextureRegion* region)
 {
     if (region->occupant) {
-        region->occupant->page = 0;
-        region->occupant->region = 0;
+        region->occupant->page = NULL;
+        region->occupant->region = NULL;
         region->occupant->allocatedLevel = -1;
-        region->occupant = 0;
+        region->occupant = NULL;
     }
     if (region->reserved) {
         reservedLeafCounts[region->sizeLevel]--;
@@ -202,7 +202,7 @@ void CacheTexture::FreeQuarters(CacheTextureRegion* region)
             else
                 EvictRegion(quarter);
             ownerManager->regionAllocator->Free(region->quarters[i]);
-            region->quarters[i] = 0;
+            region->quarters[i] = NULL;
         }
     }
 }
@@ -264,9 +264,9 @@ CacheTextureRegion* CacheTexture::SplitRegion(CacheTextureRegion* region)
 void CacheTexture::ReleaseRegion(CacheTextureRegion* region, int merge)
 {
     if (region->occupant) {
-        region->occupant->page = 0;
-        region->occupant->region = 0;
-        region->occupant = 0;
+        region->occupant->page = NULL;
+        region->occupant->region = NULL;
+        region->occupant = NULL;
     }
     if (region->reserved) {
         reservedLeafCounts[region->sizeLevel]--;
@@ -284,7 +284,7 @@ void CacheTexture::ReleaseRegion(CacheTextureRegion* region, int merge)
         }
         for (i = 0; i < 4; i++) {
             ownerManager->regionAllocator->Free(parent->quarters[i]);
-            parent->quarters[i] = 0;
+            parent->quarters[i] = NULL;
         }
         freeLeafCounts[parent->sizeLevel - 1] -= 4;
         freeLeafCounts[parent->sizeLevel]++;
@@ -327,8 +327,8 @@ int CacheTexture::CopyMipLevels(CacheTextureRegion* region, int level)
     Win32Rect whole = rect;
     DirectDrawSurface* source = region->occupant->systemSurface;
     DirectDrawSurface* destination = systemSurface;
-    DirectDrawSurface* nextSource = 0;
-    DirectDrawSurface* nextDestination = 0;
+    DirectDrawSurface* nextSource = NULL;
+    DirectDrawSurface* nextDestination = NULL;
     int sourceSide = region->occupant->textureWidth;
     DDSCaps2 caps;
     memset(&caps, 0, sizeof(caps));
@@ -343,7 +343,7 @@ int CacheTexture::CopyMipLevels(CacheTextureRegion* region, int level)
     }
     if (!result) {
         while (sourceSide > 0) {
-            if (destination->Blt(&rect, source, 0, DDBLT_WAIT, 0))
+            if (destination->Blt(&rect, source, NULL, DDBLT_WAIT, NULL))
                 return 0;
             ownerGroup->texelsBlitted += (rect.bottom - rect.top) * (rect.right - rect.left);
             long sourceResult = source->GetAttachedSurface(&caps, &nextSource);

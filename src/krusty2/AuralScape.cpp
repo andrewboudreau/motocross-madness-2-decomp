@@ -154,7 +154,7 @@ SoundEmitter::SoundEmitter(AuralScape* scape, SoundGroup* group, int type, int f
 {
     ownerScape = scape;
     emitterGroup = group;
-    loadedSound = 0;
+    loadedSound = NULL;
     memset(&soundParameters, 0, sizeof(soundParameters));
     previousPosition = Vector3(FLT_MAX, FLT_MAX, FLT_MAX);
     emitterFlags = 0;
@@ -207,7 +207,7 @@ SoundEmitter* SoundEmitter::Create(void* target, const char* name, DS3DBuffer pa
         if (stream)
             delete stream;
         Release();
-        return 0;
+        return NULL;
     }
     if (stream)
         delete stream;
@@ -335,7 +335,7 @@ void SoundEmitter::ReleaseSound()
 {
     if (loadedSound) {
         loadedSound->Release();
-        loadedSound = 0;
+        loadedSound = NULL;
     }
 }
 
@@ -375,8 +375,8 @@ int SoundEmitter::Tick(float frameTime)
 SoultreeSoundEmitter::SoultreeSoundEmitter(AuralScape* scape, SoundGroup* group, int type, int flags)
     : SoundEmitter(scape, group, type, flags)
 {
-    followedPart = 0;
-    childPart = 0;
+    followedPart = NULL;
+    childPart = NULL;
 }
 
 SoultreeSoundEmitter* SoultreeSoundEmitter::CreateFollowing(void* target, const char* name,
@@ -387,11 +387,11 @@ SoultreeSoundEmitter* SoultreeSoundEmitter::CreateFollowing(void* target, const 
                                                                   int force2D)
 {
     if (!Create(target, name, params, flags, oneShotDistance, randomTriggerPercent, is2D, force2D))
-        return 0;
+        return NULL;
     followedPart = part;
     if (!part) {
         Release();
-        return 0;
+        return NULL;
     }
     childPart = part->FindByName(partName);
     return this;
@@ -401,9 +401,9 @@ int SoultreeSoundEmitter::Tick(float frameTime)
 {
     Vector3 position = kVec3Zero;
     if (childPart)
-        childPart->GetPositionIn(0, reinterpret_cast<Vec3*>(&position));
+        childPart->GetPositionIn(NULL, reinterpret_cast<Vec3*>(&position));
     else
-        followedPart->GetPositionIn(0, reinterpret_cast<Vec3*>(&position));
+        followedPart->GetPositionIn(NULL, reinterpret_cast<Vec3*>(&position));
     previousPosition = soundParameters.position;
     soundParameters.position = position;
     if (loadedSound)
@@ -413,15 +413,15 @@ int SoultreeSoundEmitter::Tick(float frameTime)
 
 AuralScapeListener::AuralScapeListener()
 {
-    ownerScape = 0;
-    soundListener = 0;
+    ownerScape = NULL;
+    soundListener = NULL;
 }
 
 AuralScapeListener::~AuralScapeListener()
 {
     if (soundListener) {
         soundListener->Release();
-        soundListener = 0;
+        soundListener = NULL;
     }
 }
 
@@ -525,9 +525,9 @@ AuralScape::AuralScape(int flags) : GameObject(flags)
     listenerCount = 0;
     listenerNumber = 0;
     for (int i = 0; i < 2; i++)
-        listeners[i] = 0;
-    reverbOwner = 0;
-    groundSubject = 0;
+        listeners[i] = NULL;
+    reverbOwner = NULL;
+    groundSubject = NULL;
     debugPage = -1;
     reverbEnabled = 1;
 }
@@ -535,12 +535,12 @@ AuralScape::AuralScape(int flags) : GameObject(flags)
 AuralScape* AuralScape::Create(void* target, int sounds)
 {
     if (!GameObject::SetRenderContext(target))
-        return 0;
+        return NULL;
     soundBudget = sounds;
     int ok = allEmitters.Init(8, 16) && audibleEmitters.Init(8, 16) && playingEmitters.Init(8, 16) && waitingEmitters.Init(8, 16);
     if (!ok) {
         Release();
-        return 0;
+        return NULL;
     }
     return this;
 }
@@ -558,7 +558,7 @@ int AuralScape::AddListener(int index, float doppler, float rolloff)
         return 1;
     }
     delete listeners[index];
-    listeners[index] = 0;
+    listeners[index] = NULL;
     return 0;
 }
 
@@ -712,7 +712,7 @@ int AuralScape::Tick(float frameTime)
     unsigned char material = 0;
     if (reverbEnabled && groundSubject && reverbOwner) {
         Vector3 position = ((RenderTarget*)renderContext)->currentCamera->eyePosition;
-        groundSubject->QueryGround(reinterpret_cast<Vec3*>(&position), 0, 0, &material);
+        groundSubject->QueryGround(reinterpret_cast<Vec3*>(&position), NULL, 0, &material);
         zone = (material >> 4) & 3;
         environment = reverbOwner->environment->enviroID[zone];
         SoundSystem()->SetEAXEnvironment(environment);

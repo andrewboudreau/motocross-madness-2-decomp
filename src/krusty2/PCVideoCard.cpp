@@ -101,14 +101,14 @@ PCVideoCard::PCVideoCard()
 {
     memset(&driverGuid, 0, sizeof(driverGuid));
     memset(driverGuidText, 0, sizeof(driverGuidText));
-    directDraw = 0;
-    direct3D = 0;
-    primarySurface = 0;
-    backBuffer = 0;
-    gammaControl = 0;
-    renderSurface = 0;
-    clipper = 0;
-    surfacePalette = 0;
+    directDraw = NULL;
+    direct3D = NULL;
+    primarySurface = NULL;
+    backBuffer = NULL;
+    gammaControl = NULL;
+    renderSurface = NULL;
+    clipper = NULL;
+    surfacePalette = NULL;
     partialTextureUploadResult = 0;
     cooperativeLevel = DDSCL_NORMAL;
     waitForFlip = 0;
@@ -131,7 +131,7 @@ PCVideoCard* PCVideoCard::InitializeDisplay(Guid* guid, char* description, char*
 
     windowHandle = window;
     isPowerVR = g_TrackGame->GetRegistryFlag("IsPowerVR", 0);
-    if (DirectDrawCreateEx(guid, (void**)&directDraw, IID_IDirectDraw7, 0))
+    if (DirectDrawCreateEx(guid, (void**)&directDraw, IID_IDirectDraw7, NULL))
         goto failed;
     if (directDraw->GetDeviceIdentifier(&deviceIdentifier, 0))
         goto failed;
@@ -147,7 +147,7 @@ PCVideoCard* PCVideoCard::InitializeDisplay(Guid* guid, char* description, char*
     caps.caps = DDSCAPS_VIDEOMEMORY;
     directDraw->GetAvailableVidMem(&caps, &total, &free);
     displayModeCount = 0;
-    if (directDraw->EnumDisplayModes(0, 0, this, EnumDisplayModeCallback))
+    if (directDraw->EnumDisplayModes(0, NULL, this, EnumDisplayModeCallback))
         goto failed;
     qsort(displayModes, displayModeCount, sizeof(DisplayMode), CompareDisplayModes);
     if (guid)
@@ -178,7 +178,7 @@ PCVideoCard* PCVideoCard::InitializeDisplay(Guid* guid, char* description, char*
     return this;
 failed:
     delete this;
-    return 0;
+    return NULL;
 }
 
 // Re-reads the driver and emulation caps.
@@ -196,16 +196,16 @@ void PCVideoCard::ReleaseResources()
     ReleasePrimarySurface();
     if (renderSurface != backBuffer && renderSurface) {
         renderSurface->Release();
-        renderSurface = 0;
+        renderSurface = NULL;
     }
-    backBuffer = 0;
+    backBuffer = NULL;
     if (direct3D) {
         direct3D->Release();
-        direct3D = 0;
+        direct3D = NULL;
     }
     if (directDraw) {
         directDraw->Release();
-        directDraw = 0;
+        directDraw = NULL;
     }
     VideoCard::ReleaseResources();
 }
@@ -216,16 +216,16 @@ void PCVideoCard::ReleasePrimarySurface()
 {
     if (gammaControl) {
         gammaControl->Release();
-        gammaControl = 0;
+        gammaControl = NULL;
     }
     if (primarySurface) {
         while (primarySurface->GetBltStatus(DDGBS_ISBLTDONE) == ((long)DDERR_WASSTILLDRAWING))
             Sleep(1);
         primarySurface->Release();
-        primarySurface = 0;
+        primarySurface = NULL;
     }
-    renderSurface = 0;
-    backBuffer = 0;
+    renderSurface = NULL;
+    backBuffer = NULL;
 }
 
 int PCVideoCard::SetFullscreenCooperativeLevel()
@@ -260,7 +260,7 @@ int PCVideoCard::SetWindowedCooperativeLevel(int x, int y, int width, int height
     SetWindowLongA((HWND)windowHandle, GWL_STYLE, GetWindowLongA((HWND)windowHandle, GWL_STYLE) &
                    ~(WS_POPUP | WS_CAPTION | WS_THICKFRAME | WS_MINIMIZEBOX) | WS_CAPTION | WS_THICKFRAME | WS_MINIMIZEBOX);
     SetRect(&rect, x, y, width, height);
-    AdjustWindowRectEx(&rect, GetWindowLongA((HWND)windowHandle, GWL_STYLE), GetMenu((HWND)windowHandle) != 0,
+    AdjustWindowRectEx(&rect, GetWindowLongA((HWND)windowHandle, GWL_STYLE), GetMenu((HWND)windowHandle) != NULL,
                        GetWindowLongA((HWND)windowHandle, GWL_EXSTYLE));
     OffsetRect(&rect, rect.left < 0 ? -rect.left : 0, rect.top < 0 ? -rect.top : 0);
     SystemParametersInfoA(SPI_GETWORKAREA, 0, &workArea, 0);
@@ -301,7 +301,7 @@ int PCVideoCard::CreateFlipChain(int backBuffers)
     desc.caps[0] = DDSCAPS_PRIMARYSURFACE | DDSCAPS_FLIP | DDSCAPS_COMPLEX |
                    DDSCAPS_3DDEVICE | DDSCAPS_VIDEOMEMORY;
     desc.backBufferCount = backBuffers;
-    long result = directDraw->CreateSurface(&desc, &primarySurface, 0);
+    long result = directDraw->CreateSurface(&desc, &primarySurface, NULL);
     if (result == ((long)DDERR_OUTOFVIDEOMEMORY))
         goto failed;
     if (result)
@@ -325,18 +325,18 @@ int PCVideoCard::CreateFlipChain(int backBuffers)
     rect.bottom = displayModes[currentDisplayMode].height;
     int i;
     for (i = 0; i <= backBuffers; i++) {
-        if (backBuffer->Blt(&rect, 0, 0, DDBLT_COLORFILL | DDBLT_WAIT, &fx))
+        if (backBuffer->Blt(&rect, NULL, NULL, DDBLT_COLORFILL | DDBLT_WAIT, &fx))
             goto failed;
-        if (primarySurface->Flip(0, DDFLIP_WAIT))
+        if (primarySurface->Flip(NULL, DDFLIP_WAIT))
             goto failed;
     }
     lastFrameTime = 0x7fffffff;
     shortestFrameTime = 0x7fffffff;
     lastPresentTime = ReadClock();
-    if (primarySurface->Flip(0, DDFLIP_WAIT))
+    if (primarySurface->Flip(NULL, DDFLIP_WAIT))
         goto failed;
     for (i = 0; i < 10; i++) {
-        if (primarySurface->Flip(0, DDFLIP_WAIT))
+        if (primarySurface->Flip(NULL, DDFLIP_WAIT))
             goto failed;
         RecordFrameTime();
     }
@@ -359,13 +359,13 @@ int PCVideoCard::CreateSystemRenderSurface(int backBuffers)
     desc.backBufferCount = backBuffers;
     desc.caps[0] = (backBuffers ? DDSCAPS_FLIP | DDSCAPS_COMPLEX : 0) |
                    DDSCAPS_PRIMARYSURFACE | DDSCAPS_VIDEOMEMORY;
-    long result = directDraw->CreateSurface(&desc, &primarySurface, 0);
+    long result = directDraw->CreateSurface(&desc, &primarySurface, NULL);
     if (result == ((long)DDERR_OUTOFVIDEOMEMORY))
         goto failed;
     if (result)
         goto failed;
     if (!backBuffers) {
-        backBuffer = 0;
+        backBuffer = NULL;
     } else {
         memset(&caps, 0, sizeof(caps));
         caps.caps = DDSCAPS_BACKBUFFER;
@@ -378,7 +378,7 @@ int PCVideoCard::CreateSystemRenderSurface(int backBuffers)
     desc.width = displayModes[currentDisplayMode].width;
     desc.height = displayModes[currentDisplayMode].height;
     desc.caps[0] = DDSCAPS_3DDEVICE | DDSCAPS_SYSTEMMEMORY;
-    if (directDraw->CreateSurface(&desc, &renderSurface, 0) == 0) {
+    if (directDraw->CreateSurface(&desc, &renderSurface, NULL) == 0) {
         frameBufferCount = 1;
         return 1;
     }
@@ -396,7 +396,7 @@ int PCVideoCard::Present()
 
     if (useFlipChain && !freezeFrameIndex) {
         ReadClock();
-        lastFlipFailed = primarySurface->Flip(0, waitForFlip ? DDFLIP_WAIT : DDFLIP_DONOTWAIT) != 0;
+        lastFlipFailed = primarySurface->Flip(NULL, waitForFlip ? DDFLIP_WAIT : DDFLIP_DONOTWAIT) != 0;
         ReadClock();
         if (lastFlipFailed)
             return 1;
@@ -411,22 +411,22 @@ int PCVideoCard::Present()
         if (backBuffer && !freezeFrameIndex) {
             if (backBuffer->BltFast(0, 0, renderSurface, &rect, DDBLTFAST_WAIT))
                 goto failed;
-            lastFlipFailed = primarySurface->Flip(0, waitForFlip) != 0;
+            lastFlipFailed = primarySurface->Flip(NULL, waitForFlip) != 0;
             RecordFrameTime();
             return 1;
         }
         source = renderSurface ? renderSurface : backBuffer;
         while (source->GetBltStatus(DDGBS_CANBLT) == ((long)DDERR_WASSTILLDRAWING))
             ;
-        if (directDraw->WaitForVerticalBlank(DDWAITVB_BLOCKBEGIN, 0))
+        if (directDraw->WaitForVerticalBlank(DDWAITVB_BLOCKBEGIN, NULL))
             goto failed;
         RecordFrameTime();
-        if (primarySurface->Blt(0, source, &rect, DDBLT_WAIT, 0))
+        if (primarySurface->Blt(NULL, source, &rect, DDBLT_WAIT, NULL))
             goto failed;
         return 1;
     }
     source = renderSurface ? renderSurface : backBuffer;
-    if (primarySurface->Blt(&g_TrackGame->windowRect, source, 0, DDBLT_WAIT, 0))
+    if (primarySurface->Blt(&g_TrackGame->windowRect, source, NULL, DDBLT_WAIT, NULL))
         goto failed;
     now = ReadClock();
     lastFrameTime = now - lastPresentTime;
@@ -439,9 +439,9 @@ failed:
 void PCVideoCard::RetryFlip(int value)
 {
     if (value)
-        primarySurface->Flip(0, DDFLIP_WAIT);
+        primarySurface->Flip(NULL, DDFLIP_WAIT);
     else
-        lastFlipFailed = primarySurface->Flip(0, waitForFlip ? DDFLIP_WAIT : DDFLIP_DONOTWAIT) != 0;
+        lastFlipFailed = primarySurface->Flip(NULL, waitForFlip ? DDFLIP_WAIT : DDFLIP_DONOTWAIT) != 0;
     if (!lastFlipFailed)
         RecordFrameTime();
 }
@@ -472,7 +472,7 @@ int PCVideoCard::CreateModeSurfaces(int hardware)
 //! nonmatching -> PCVIDEOCARD.md#pcvideocardprobenonlocaltexturememory
 int PCVideoCard::ProbeNonLocalTextureMemory(int* value, RenderTarget* target)
 {
-    RenderTarget* render = 0;
+    RenderTarget* render = NULL;
     DirectDrawSurface* surface;
     DDSCaps2 caps;
     DDSurfaceDesc2 desc;
@@ -502,7 +502,7 @@ int PCVideoCard::ProbeNonLocalTextureMemory(int* value, RenderTarget* target)
     desc.height = 128;
     desc.flags = DDSD_CAPS | DDSD_HEIGHT | DDSD_WIDTH | DDSD_PIXELFORMAT;
     desc.caps[0] = DDSCAPS_NONLOCALVIDMEM | DDSCAPS_VIDEOMEMORY | DDSCAPS_TEXTURE;
-    if (directDraw->CreateSurface(&desc, &surface, 0) == 0) {
+    if (directDraw->CreateSurface(&desc, &surface, NULL) == 0) {
         if (surface->GetCaps(&caps)) {
             *value = 0;
             result = 0;
@@ -534,18 +534,18 @@ int PCVideoCard::CreateWindowedSurfaces(int width, int height, int hardware)
     ReleasePrimarySurface();
     if (renderSurface) {
         renderSurface->Release();
-        renderSurface = 0;
+        renderSurface = NULL;
     }
     if (clipper) {
         clipper->Release();
-        clipper = 0;
+        clipper = NULL;
     }
     memset(&desc, 0, sizeof(desc));
     unsigned long memory = hardware ? DDSCAPS_VIDEOMEMORY : DDSCAPS_SYSTEMMEMORY;
     desc.size = sizeof(desc);
     desc.flags = DDSD_CAPS;
     desc.caps[0] = memory | DDSCAPS_PRIMARYSURFACE | DDSCAPS_3DDEVICE;               // primary, 3D device
-    if (directDraw->CreateSurface(&desc, &primarySurface, 0))
+    if (directDraw->CreateSurface(&desc, &primarySurface, NULL))
         goto failed;
     memset(&desc, 0, sizeof(desc));
     desc.size = sizeof(desc);
@@ -553,9 +553,9 @@ int PCVideoCard::CreateWindowedSurfaces(int width, int height, int hardware)
     desc.width = width;
     desc.height = height;
     desc.caps[0] = memory | DDSCAPS_3DDEVICE;               // 3D device
-    if (directDraw->CreateSurface(&desc, &backBuffer, 0))
+    if (directDraw->CreateSurface(&desc, &backBuffer, NULL))
         goto failed;
-    if (directDraw->CreateClipper(0, &clipper, 0))
+    if (directDraw->CreateClipper(0, &clipper, NULL))
         goto failed;
     if (clipper->SetHWnd(0, windowHandle))
         goto failed;
@@ -602,11 +602,11 @@ int CopyRenderSurfaceToTexture(PCRenderTarget* target, TextureMap* texture)
 
     memset(&desc, 0, sizeof(desc));
     desc.size = sizeof(desc);
-    if (target->renderSurface->Lock(0, &desc, DDLOCK_WAIT | DDLOCK_READONLY | DDLOCK_NOSYSLOCK, 0))
+    if (target->renderSurface->Lock(NULL, &desc, DDLOCK_WAIT | DDLOCK_READONLY | DDLOCK_NOSYSLOCK, NULL))
         return 0;
-    char* bits = (char*)texture->LockSurface(0, &pitch, DDLOCK_WAIT | DDLOCK_NOSYSLOCK);
+    char* bits = (char*)texture->LockSurface(NULL, &pitch, DDLOCK_WAIT | DDLOCK_NOSYSLOCK);
     if (!bits) {
-        target->renderSurface->Unlock(0);
+        target->renderSurface->Unlock(NULL);
         return 0;
     }
     int rows = texture->textureHeight;
@@ -617,8 +617,8 @@ int CopyRenderSurfaceToTexture(PCRenderTarget* target, TextureMap* texture)
         source += desc.pitch;
         bits += pitch;
     }
-    target->renderSurface->Unlock(0);
-    texture->UnlockSurface(0);
+    target->renderSurface->Unlock(NULL);
+    texture->UnlockSurface(NULL);
     return 1;
 }
 
@@ -662,10 +662,10 @@ int PCVideoCard::ProbePartialTextureUploads(RenderTarget* target)
     area.top = 0;
     area.right = 256;
     area.bottom = 256;
-    expected = 0;
-    rendered = 0;
-    TgaFile* file = LoadFile("partblt.tga", 0, 0);
-    RenderTarget* render = 0;
+    expected = NULL;
+    rendered = NULL;
+    TgaFile* file = LoadFile("partblt.tga", NULL, 0);
+    RenderTarget* render = NULL;
     if (target)
         render = target;
     else {
@@ -689,21 +689,21 @@ int PCVideoCard::ProbePartialTextureUploads(RenderTarget* target)
     }
     if (render) {
         if (file) {
-            image = new (__FILE__, 2078) PCTextureMap(0, 0);
+            image = new (__FILE__, 2078) PCTextureMap(NULL, 0);
             if (!image->CreateSurface(file->bits, file->width, file->height, file->width, file->width,
-                                      file->bitsPerPixel == 16 ? 0x22b : 0x378, render->surfacePixelFormat, 0, 0,
-                                      render->targetDisplay->surfacePalette, 0, 0, 2, 1, 0, 0x80, 0xff00ff)) {
+                                      file->bitsPerPixel == 16 ? 0x22b : 0x378, render->surfacePixelFormat, NULL, 0,
+                                      render->targetDisplay->surfacePalette, 0, 0, 2, 1, NULL, 0x80, 0xff00ff)) {
                 FreeFile(file);
                 result = -2;
             } else {
-                expected = new (__FILE__, 2097) PCTextureMap(0, 0);
-                expected->CreateSurface(0, file->width, file->height, file->width, file->width,
-                                        render->surfacePixelFormat, render->surfacePixelFormat, 0, 0,
-                                        render->targetDisplay->surfacePalette, 0, 0, 2, 1, 0, 0x80, 0xff00ff);
-                rendered = new (__FILE__, 2110) PCTextureMap(0, 0);
-                rendered->CreateSurface(0, file->width, file->height, file->width, file->width,
-                                        render->surfacePixelFormat, render->surfacePixelFormat, 0, 0,
-                                        render->targetDisplay->surfacePalette, 0, 0, 2, 1, 0, 0x80, 0xff00ff);
+                expected = new (__FILE__, 2097) PCTextureMap(NULL, 0);
+                expected->CreateSurface(NULL, file->width, file->height, file->width, file->width,
+                                        render->surfacePixelFormat, render->surfacePixelFormat, NULL, 0,
+                                        render->targetDisplay->surfacePalette, 0, 0, 2, 1, NULL, 0x80, 0xff00ff);
+                rendered = new (__FILE__, 2110) PCTextureMap(NULL, 0);
+                rendered->CreateSurface(NULL, file->width, file->height, file->width, file->width,
+                                        render->surfacePixelFormat, render->surfacePixelFormat, NULL, 0,
+                                        render->targetDisplay->surfacePalette, 0, 0, 2, 1, NULL, 0x80, 0xff00ff);
                 if (!rendered->CreateTextureSurface(1, 0, 1)) {
                     FreeFile(file);
                     result = -4;
@@ -737,8 +737,8 @@ int PCVideoCard::ProbePartialTextureUploads(RenderTarget* target)
     }
     if (!target && render) {
         delete render;
-        g_TrackGame->renderTarget = 0;
-        g_TrackGame->display = 0;
+        g_TrackGame->renderTarget = NULL;
+        g_TrackGame->display = NULL;
     }
     partialTextureUploadResult = result;
     return result;
@@ -761,14 +761,14 @@ int TestPartialTextureUpload(PCRenderTarget* target, Win32Rect* area, PCTextureM
     memset(&fx, 0, sizeof(fx));
     fx.size = sizeof(fx);
     fx.fillColor = 0;
-    rendered->systemSurface->Blt(0, 0, 0, DDBLT_COLORFILL, &fx);
-    rendered->Upload(0, 1);
-    expected->systemSurface->Blt(0, 0, 0, DDBLT_COLORFILL, &fx);
-    rendered->systemSurface->Blt(0, image->systemSurface, 0, DDBLT_WAIT, 0);
+    rendered->systemSurface->Blt(NULL, NULL, NULL, DDBLT_COLORFILL, &fx);
+    rendered->Upload(NULL, 1);
+    expected->systemSurface->Blt(NULL, NULL, NULL, DDBLT_COLORFILL, &fx);
+    rendered->systemSurface->Blt(NULL, image->systemSurface, NULL, DDBLT_WAIT, NULL);
     rendered->Upload(area, 1);
-    expected->systemSurface->Blt(area, image->systemSurface, area, DDBLT_WAIT, 0);
-    rendered->systemSurface->Blt(0, 0, 0, DDBLT_COLORFILL, &fx);
-    target->renderSurface->Blt(0, 0, 0, DDBLT_COLORFILL, &fx);
+    expected->systemSurface->Blt(area, image->systemSurface, area, DDBLT_WAIT, NULL);
+    rendered->systemSurface->Blt(NULL, NULL, NULL, DDBLT_COLORFILL, &fx);
+    target->renderSurface->Blt(NULL, NULL, NULL, DDBLT_COLORFILL, &fx);
 
     memset(vertices, 0, sizeof(vertices));
     vertices[0].x = 0.0f;
@@ -854,12 +854,12 @@ float MeanTextureChannelDifference(TextureMap* first, TextureMap* second)
 {
     long firstPitch;
     long secondPitch;
-    void* firstBits = first->LockSurface(0, &firstPitch, DDLOCK_WAIT | DDLOCK_READONLY | DDLOCK_NOSYSLOCK);
+    void* firstBits = first->LockSurface(NULL, &firstPitch, DDLOCK_WAIT | DDLOCK_READONLY | DDLOCK_NOSYSLOCK);
     if (!firstBits)
         return -1.0f;
-    void* secondBits = second->LockSurface(0, &secondPitch, DDLOCK_WAIT | DDLOCK_READONLY | DDLOCK_NOSYSLOCK);
+    void* secondBits = second->LockSurface(NULL, &secondPitch, DDLOCK_WAIT | DDLOCK_READONLY | DDLOCK_NOSYSLOCK);
     if (!secondBits) {
-        second->UnlockSurface(0);
+        second->UnlockSurface(NULL);
         return -1.0f;
     }
     unsigned short* a = (unsigned short*)firstBits;
@@ -890,8 +890,8 @@ float MeanTextureChannelDifference(TextureMap* first, TextureMap* second)
         a += firstSkip;
         b += secondSkip;
     }
-    first->UnlockSurface(0);
-    second->UnlockSurface(0);
+    first->UnlockSurface(NULL);
+    second->UnlockSurface(NULL);
     return total / (count * 3);
 }
 
@@ -901,14 +901,14 @@ float MeanTextureChannelDifference(TextureMap* first, TextureMap* second)
 int PCVideoCard::SetGDISurfaceVisible(int enable)
 {
     if (enable) {
-        DirectDrawSurface* gdi = 0;
+        DirectDrawSurface* gdi = NULL;
         directDraw->GetGDISurface(&gdi);
         int i = 0;
         if (primarySurface != gdi) do {
             if (gdi)
                 gdi->Release();
-            gdi = 0;
-            if (primarySurface->Flip(0, DDFLIP_WAIT))
+            gdi = NULL;
+            if (primarySurface->Flip(NULL, DDFLIP_WAIT))
                 return 0;
             if (directDraw->GetGDISurface(&gdi))
                 return 0;

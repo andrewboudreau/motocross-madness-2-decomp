@@ -21,7 +21,7 @@ public:
     ~EArray()
     {
         delete m_data;
-        m_data = 0;
+        m_data = NULL;
     }
 
     // Element `index`, counted from m_base.

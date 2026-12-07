@@ -26,13 +26,13 @@ SoultreeMaterial::SoultreeMaterial(int flags)
 {
     strcpy(textureName, "");
     mipMapped = 1;
-    textureManager = 0;
+    textureManager = NULL;
     textureName[0] = 0;
     hasTextureName = 0;
     hasColorKey = 0;
     hasSourceBlend = 0;
     hasDestBlend = 0;
-    surfaceMap = 0;
+    surfaceMap = NULL;
     mappingType = 0;
     hasAlpha = 0;
     texelRatio = 0;
@@ -51,7 +51,7 @@ SoultreeMaterial* SoultreeMaterial::Attach(RenderTarget* target, const TextureCo
     strcpy(textureName, "");
     textureManager = manager;
     renderContext = target;
-    surfaceMap = 0;
+    surfaceMap = NULL;
     textureOptions = *options;
     textureFormat = format;
     return this;
@@ -61,7 +61,7 @@ SoultreeMaterial::~SoultreeMaterial()
 {
     if (surfaceMap) {
         surfaceMap->Release();
-        surfaceMap = 0;
+        surfaceMap = NULL;
     }
 }
 
@@ -168,7 +168,7 @@ void SoultreeMaterial::ReadSaved(FileStream* stream)
     int position = stream->Tell();
     char mode = stream->GetTextMode();
     if (!_stricmp(textureName, "PROCEDURAL"))
-        textureOptions.opaqueGroup = textureOptions.alphaGroup = 0;
+        textureOptions.opaqueGroup = textureOptions.alphaGroup = NULL;
     if (hasTextureName)
         LoadTexture();
     stream->Seek(position, 0, 0);
@@ -178,10 +178,10 @@ void SoultreeMaterial::ReadSaved(FileStream* stream)
 void SoultreeMaterial::LoadTexture()
 {
     if (!surfaceMap)
-        surfaceMap = new(__FILE__, 280) SurfaceMap(0, 0);
+        surfaceMap = new(__FILE__, 280) SurfaceMap(NULL, NULL);
     if (surfaceMap->texture) {
         surfaceMap->texture->Release();
-        surfaceMap->texture = 0;
+        surfaceMap->texture = NULL;
     }
     int format = textureFormat;
     if (hasColorKey) {
@@ -195,8 +195,8 @@ void SoultreeMaterial::LoadTexture()
     }
     if (format == 1555) {
         textureOptions.opaqueFormat = 1555;
-        textureOptions.opaqueGroup = 0;
-        textureOptions.alphaGroup = 0;
+        textureOptions.opaqueGroup = NULL;
+        textureOptions.alphaGroup = NULL;
     }
     int procedural = 0;
     if (!_stricmp(textureName, "PROCEDURAL"))
@@ -206,8 +206,8 @@ void SoultreeMaterial::LoadTexture()
     if (procedural) {
         if (textureOptions.opaqueGroup && textureOptions.alphaGroup) {
             texture = new(__FILE__, 357) ManagedTexture(textureOptions.manager);
-            texture->CreateSurface(0, 0x40, 0x40, 0x40, 1, 0, format, 0, mipMapped ? 2 : 0, 0, 0, 0,
-                                   hasSourceBlend ? sourceBlend : 5, hasDestBlend ? destBlend : 6, 0,
+            texture->CreateSurface(NULL, 0x40, 0x40, 0x40, 1, 0, format, NULL, mipMapped ? 2 : 0, NULL, 0, 0,
+                                   hasSourceBlend ? sourceBlend : 5, hasDestBlend ? destBlend : 6, NULL,
                                    0x80, 0xff00ff);
             if (alpha) {
                 if (textureOptions.alphaGroup)
@@ -217,12 +217,12 @@ void SoultreeMaterial::LoadTexture()
             }
         } else {
             texture = new(__FILE__, 378) PCTextureMap(textureOptions.manager, 1);
-            texture->CreateSurface(0, 0x40, 0x40, 0x40, 1, 0, format, 0, mipMapped ? 2 : 0, 0, 0, 0,
-                                   hasSourceBlend ? sourceBlend : 5, hasDestBlend ? destBlend : 6, 0,
+            texture->CreateSurface(NULL, 0x40, 0x40, 0x40, 1, 0, format, NULL, mipMapped ? 2 : 0, NULL, 0, 0,
+                                   hasSourceBlend ? sourceBlend : 5, hasDestBlend ? destBlend : 6, NULL,
                                    0x80, 0xff00ff);
         }
     } else {
-        texture = TerrainLoadTexture(textureManager, textureName, format, 0, mipMapped ? 2 : 0,
+        texture = TerrainLoadTexture(textureManager, textureName, format, NULL, mipMapped ? 2 : 0,
                                         hasSourceBlend ? sourceBlend : 5, hasDestBlend ? destBlend : 6,
                                         &textureOptions, 0x80, 0xff00ff, 1, 1);
     }
@@ -250,7 +250,7 @@ void SoultreeMaterial::ReadKeys(ParameterBlock* block, int load)
     hasColorKey = 0;
     hasSourceBlend = 0;
     hasDestBlend = 0;
-    surfaceMap = 0;
+    surfaceMap = NULL;
     mappingType = 0;
     hasAlpha = 0;
     texelRatio = 0;
@@ -288,8 +288,8 @@ void SoultreeMaterial::ReadKeys(ParameterBlock* block, int load)
             mappingType = 9;
     }
     if (!managed) {
-        textureOptions.opaqueGroup = 0;
-        textureOptions.alphaGroup = 0;
+        textureOptions.opaqueGroup = NULL;
+        textureOptions.alphaGroup = NULL;
     }
     if (block->ReadString("ColorKey", value, -1)) {
         hasColorKey = 1;
@@ -373,7 +373,7 @@ void SoultreeMaterial::MakeUntextured()
     mipMapped = 0;
     hasSourceBlend = 0;
     hasDestBlend = 0;
-    surfaceMap = 0;
+    surfaceMap = NULL;
     hasAlpha = 0;
 }
 
@@ -398,7 +398,7 @@ void SoultreeMaterial::CopyFrom(const SoultreeMaterial* other)
     texelRatio = other->texelRatio;
     field_0xb8 = other->field_0xb8;
     clampTexture = other->clampTexture;
-    surfaceMap = 0;
+    surfaceMap = NULL;
     if (hasTextureName)
         LoadTexture();
 }

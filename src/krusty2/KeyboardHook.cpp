@@ -41,9 +41,9 @@ LRESULT CALLBACK TaskSwitchHookProc(int code, WPARAM wParam, LPARAM lParam)
 static int InstallTaskSwitchHook()
 {
     if (!g_taskSwitchHook && !g_taskSwitchAllowed) {
-        g_taskSwitchHook = SetWindowsHookEx(WH_KEYBOARD, TaskSwitchHookProc, 0, 0);
+        g_taskSwitchHook = SetWindowsHookEx(WH_KEYBOARD, TaskSwitchHookProc, NULL, 0);
     }
-    return g_taskSwitchHook != 0;
+    return g_taskSwitchHook != NULL;
 }
 
 static void RemoveTaskSwitchHook()
@@ -51,5 +51,5 @@ static void RemoveTaskSwitchHook()
     if (g_taskSwitchHook) {
         UnhookWindowsHookEx(g_taskSwitchHook);
     }
-    g_taskSwitchHook = 0;
+    g_taskSwitchHook = NULL;
 }

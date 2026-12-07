@@ -91,7 +91,7 @@ ProCircuit::ProCircuit()
     }
 
     racerNameCount = 0;
-    racerNames = 0;
+    racerNames = NULL;
     FILE* file = fopen("ui\\PCNames.txt", "r");
     if (file) {
         while (fgets(line, 64, file)) {
@@ -108,8 +108,8 @@ ProCircuit::ProCircuit()
 
     if (stream->Open("PCSched.pb", "r", 0)) {
         block.Attach(stream, 0, 1);
-        schedules[0].tracks = 0;
-        schedules[4].tracks = 0;
+        schedules[0].tracks = NULL;
+        schedules[4].tracks = NULL;
         block.SelectSection("Enduro");
         ReadSchedule(&block, &schedules[5], "Teraform\\Enduro");
         block.SelectSection("Baja");
@@ -120,7 +120,7 @@ ProCircuit::ProCircuit()
         ReadSchedule(&block, &schedules[3], "Teraform\\SX");
     } else {
         for (int i = 0; i < 6; i++) {
-            schedules[i].tracks = 0;
+            schedules[i].tracks = NULL;
             schedules[i].trackCount = 0;
             schedules[i].bonusTrack = 0;
         }
@@ -362,7 +362,7 @@ int ProCircuit::ReadSchedule(ParameterBlock* block,
                                                              "env", path);
             g_TrackGame->sceneObject->SetSceneDirectory(path);
             g_TrackGame->sceneObject->ReadSceneName(key, schedule->tracks[i].trackKey, 0,
-                                                                      "scn", 0, 0);
+                                                                      "scn", NULL, NULL);
             schedule->tracks[i].displayName = (char*)DebugMalloc(strlen(key) + 1, __FILE__, 453);
             strcpy(schedule->tracks[i].displayName, key);
             strcpy(key, schedule->tracks[i].trackKey);
@@ -370,7 +370,7 @@ int ProCircuit::ReadSchedule(ParameterBlock* block,
             strcpy(schedule->tracks[i].keyCopy, key);
         }
     } else {
-        schedule->tracks = 0;
+        schedule->tracks = NULL;
     }
     block->GetInt("BonusTrack", 0, &schedule->bonusTrack);
     return 1;

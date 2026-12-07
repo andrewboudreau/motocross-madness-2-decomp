@@ -96,18 +96,18 @@ Game::Game()
     useZBuffer = 1;
     testKey = 0;
     fullScreen = 1;
-    soundInterface = 0;
-    network = 0;
-    display = 0;
-    renderTarget = 0;
-    controlInterface = 0;
-    childRoot = 0;
-    rootObject = 0;
-    textureManager = 0;
+    soundInterface = NULL;
+    network = NULL;
+    display = NULL;
+    renderTarget = NULL;
+    controlInterface = NULL;
+    childRoot = NULL;
+    rootObject = NULL;
+    textureManager = NULL;
     playerCount = 1;
     bladeRenderer = 0;
-    debugOverlay = 0;
-    s_UnknownFile65b4ac = 0;
+    debugOverlay = NULL;
+    s_UnknownFile65b4ac = NULL;
     strcpy(field_0x40, "");
     previousFrameClock = 0;
     frameClock = 0;
@@ -175,7 +175,7 @@ int Game::CreateObjects(char*)
     unsigned long value;
     unsigned long size = sizeof(value);
     if (RegOpenKeyExA(HKEY_LOCAL_MACHINE, s_rainbowStudiosKey, 0, KEY_READ, &key) == 0 &&
-        RegQueryValueExA(key, s_testKeyValueName, 0, &type, (unsigned char*)&value, &size) == 0 &&
+        RegQueryValueExA(key, s_testKeyValueName, NULL, &type, (unsigned char*)&value, &size) == 0 &&
         type == REG_DWORD)
         testKey = value;
     RegCloseKey(key);
@@ -241,7 +241,7 @@ int Game::RenderFrame()
     if (useZBuffer) {
         if (!renderTarget->BeginScene())
             goto failed;
-        renderTarget->Clear(0, 0);
+        renderTarget->Clear(NULL, 0);
         SetRenderStates();
         last = ReadClock();
         rootObject->Render3D();
@@ -542,25 +542,25 @@ int Game::Shutdown()
     FontTexture::s_loadedFonts.DeleteFonts();
     if (rootObject) {
         rootObject->Release();
-        rootObject = 0;
+        rootObject = NULL;
     }
     if (network) {
         delete network;
-        network = 0;
+        network = NULL;
     }
     if (soundInterface) {
         delete soundInterface;
-        soundInterface = 0;
+        soundInterface = NULL;
     }
     if (controlInterface) {
         delete controlInterface;
-        controlInterface = 0;
+        controlInterface = NULL;
     }
     if (renderTarget) {
         delete renderTarget;
-        renderTarget = 0;
+        renderTarget = NULL;
     }
-    display = 0;
+    display = NULL;
     DeleteDisplays();
     return 1;
 }
@@ -570,10 +570,10 @@ int Game::CreateNetworkInterface(int value)
     network = new(__FILE__, 979) NetworkInterface;
     if (network && network->Initialize(value) < 0) {
         delete network;
-        network = 0;
+        network = NULL;
         return 0;
     }
-    return network != 0;
+    return network != NULL;
 }
 
 // Hands a network message down the object tree.

@@ -20,13 +20,13 @@ static const Vector3 kVec3ZAxis = Vector3(0.0f, 0.0f, 1.0f);
 
 VehicleCamera::VehicleCamera(int flags) : FollowCamera(flags)
 {
-    vehicle = 0;
+    vehicle = NULL;
     vehicleMode = true;
     targetPointCached = 0;
     targetHeadingCached = 0;
-    targetCar = 0;
-    targetCaster = 0;
-    targetCharacter = 0;
+    targetCar = NULL;
+    targetCaster = NULL;
+    targetCharacter = NULL;
     cachedTargetPoint = kVec3Zero;
     cachedTargetHeading = kVec3Zero;
 }
@@ -38,7 +38,7 @@ VehicleCamera* VehicleCamera::SetupVehicleCamera(void* context, float fieldOfVie
                                                     const int* list)
 {
     if (!SetupFollowCamera(context, fieldOfViewEaseRate, distanceEaseRate, initialLookAhead, initialFollowHeight, initialYawOffset, capacity, count, list))
-        return 0;
+        return NULL;
     return this;
 }
 
@@ -76,15 +76,15 @@ Vector3 VehicleCamera::TargetPoint()
 {
     Vector3 position;
     if (vehicleMode) {
-        vehicle->modelNode->GetPositionIn(0, reinterpret_cast<Vec3*>(&position));
+        vehicle->modelNode->GetPositionIn(NULL, reinterpret_cast<Vec3*>(&position));
         return position;
     }
     if (targetCharacter) {
         SoultreeObject* model = targetCharacter->modelNode;
         if (model->firstChild)
-            model->firstChild->GetPositionIn(0, reinterpret_cast<Vec3*>(&position));
+            model->firstChild->GetPositionIn(NULL, reinterpret_cast<Vec3*>(&position));
         else
-            model->GetPositionIn(0, reinterpret_cast<Vec3*>(&position));
+            model->GetPositionIn(NULL, reinterpret_cast<Vec3*>(&position));
         return position;
     }
     if (targetCar) {
@@ -130,7 +130,7 @@ void VehicleCamera::LookAtTargetPoint()
     float lead = (float)(heading.y * 0.0310559f) * 1.5f;
     Vector3 side(heading.z, 0.0f, -heading.x);
     eyePosition = Add(Add(Add(base, heading * lead), heading * -0.2f), side * 0.45f);
-    subject->QueryGround(reinterpret_cast<Vec3*>(&eyePosition), 0, 0, 0);
+    subject->QueryGround(reinterpret_cast<Vec3*>(&eyePosition), NULL, 0, NULL);
     if (heading.y > 10.0f)
         base.y += (heading * lead).y * 0.19f;
     if (vehicleMode) {
@@ -382,7 +382,7 @@ Vector3 VehicleCamera::ComputeLookAheadPoint(unsigned char a, float dt)
             float reach = (float)(FollowCameraAbs(followPitch) * 0.63661975f) * 1.2f + 0.3f;
             Vector3 ahead = Add(direction * reach, targetPoint);
             Vector3 ground = ahead;
-            subject->QueryGround(reinterpret_cast<Vec3*>(&ground), 0, 0, 0);
+            subject->QueryGround(reinterpret_cast<Vec3*>(&ground), NULL, 0, NULL);
             if (ground.y > ahead.y)
                 lift = (ground.y - ahead.y) * 0.6f;
             else
@@ -420,7 +420,7 @@ Vector3 VehicleCamera::GetLeadTargetPoint(float dt)
 Vector3 VehicleCamera::GetOnboardEyePosition()
 {
     Vector3 position;
-    vehicle->modelNode->GetPositionIn(0, reinterpret_cast<Vec3*>(&position));
+    vehicle->modelNode->GetPositionIn(NULL, reinterpret_cast<Vec3*>(&position));
     position.y += 5.0f;
     return position;
 }

@@ -106,8 +106,8 @@ VegetationDefinition::VegetationDefinition()
     vBottom = 0.0f;
     vTop = 0.5f;
     collisionCount = 0;
-    collisionObjects = 0;
-    collisionDefinitions = 0;
+    collisionObjects = NULL;
+    collisionDefinitions = NULL;
 }
 
 VegetationDefinition::~VegetationDefinition()
@@ -165,7 +165,7 @@ int VegetationDefinition::LoadModel(TextureMapManager* textures, int modelFlags)
     char path[0x104];
     char section[0x80];
     if (billboardName[0]) {
-        billboardTexture = TerrainLoadTexture(textures, billboardName, modelFlags, 0, 2, 5, 6, 0, 0x80, 0xff00ff, 1, 1);
+        billboardTexture = TerrainLoadTexture(textures, billboardName, modelFlags, NULL, 2, 5, 6, NULL, 0x80, 0xff00ff, 1, 1);
         if (!billboardTexture->IsResident())
             billboardTexture->CreateTextureSurface(1, 0, 0);
     }
@@ -186,7 +186,7 @@ int VegetationDefinition::LoadModel(TextureMapManager* textures, int modelFlags)
             if (!g_TrackGame->bladeRenderer && (((PCRenderTarget*)g_TrackGame->renderTarget)->triTextureCaps & 8)
                 && g_TrackGame->GetRegistryFlag("KeyColorTrees", 0))
                 format = g_TrackGame->renderTarget->surfacePixelFormat;
-            modelTexture = TerrainLoadTexture(textures, path, format, 0, 2, 5, 6, 0, 0x80, 0xff00ff, 1, 1);
+            modelTexture = TerrainLoadTexture(textures, path, format, NULL, 2, 5, 6, NULL, 0x80, 0xff00ff, 1, 1);
             if (!modelTexture->IsResident()) {
                 int loaded = modelTexture->mapFormat;
                 if (loaded == 555 || loaded == 565 || loaded == 888 || loaded == 1555)
@@ -218,7 +218,7 @@ int VegetationDefinition::LoadModel(TextureMapManager* textures, int modelFlags)
                 sprintf(section, "LOD %d - Surface 0 - Vertices", lod);
                 block->BeginRows(section);
                 for (i = 0; i < modelVertexCount[lod]; i++) {
-                    block->ReadRow(0);
+                    block->ReadRow(NULL);
                     block->GetRowFloat(0, &modelVertices[lod][i].position.x);
                     block->GetRowFloat(1, &modelVertices[lod][i].position.y);
                     block->GetRowFloat(2, &modelVertices[lod][i].position.z);
@@ -242,7 +242,7 @@ int VegetationDefinition::LoadModel(TextureMapManager* textures, int modelFlags)
                 block->BeginRows(section);
                 unsigned short* index = modelIndices[lod];
                 for (i = 0; i < modelIndexCount[lod] / 3; i++) {
-                    block->ReadRow(0);
+                    block->ReadRow(NULL);
                     block->GetRowInt(0, &corner0);
                     block->GetRowInt(1, &corner1);
                     block->GetRowInt(2, &corner2);
@@ -271,7 +271,7 @@ Vegetation::Vegetation()
     heightParam = 0;
     radiusParam = 0;
     definitionIndex = 0;
-    geometryBlock = 0;
+    geometryBlock = NULL;
     objectTypeId = g_EcoSystem->vegetationTypeId;
 }
 
@@ -333,7 +333,7 @@ int EvictGeometry(void* owner, int context)
 {
     Vegetation* object = (Vegetation*)owner;
     DebugFree(object->geometryBlock, __FILE__, 417);
-    object->geometryBlock = 0;
+    object->geometryBlock = NULL;
     object->isBillboard = 1;
     return 1;
 }
@@ -567,19 +567,19 @@ float Vegetation::GetRadius()
 EcoSystem::EcoSystem(int flags) : GameObject(flags)
 {
     totalObjects = 0;
-    vegetation = 0;
-    billboardList = 0;
-    geometryList = 0;
-    groundTerrain = 0;
-    textureManager = 0;
-    billboardVertices = 0;
-    billboardIndices = 0;
-    ageManager = 0;
+    vegetation = NULL;
+    billboardList = NULL;
+    geometryList = NULL;
+    groundTerrain = NULL;
+    textureManager = NULL;
+    billboardVertices = NULL;
+    billboardIndices = NULL;
+    ageManager = NULL;
     method = 0;
     placedCount = 0;
     billboardFormat = 555;
     memset(definitionTable, 0, sizeof(definitionTable));
-    esbStream = 0;
+    esbStream = NULL;
     field_0x598 = 0xcd;
     g_EcoSystem = this;
     unitsPerCoordinate = 1.0f;
@@ -610,7 +610,7 @@ EcoSystem::~EcoSystem()
         DebugFree(geometryList, __FILE__, 725);
     if (ageManager)
         delete ageManager;
-    g_EcoSystem = 0;
+    g_EcoSystem = NULL;
     g_UnknownGlobal59aefc = 0;
 }
 
@@ -772,7 +772,7 @@ void EcoSystem::BuildCollisionObjects(VegetationDefinition* definition)
     int i;
     int j;
     if (definition->collisionCount == 0) {
-        definition->collisionObjects = 0;
+        definition->collisionObjects = NULL;
         return;
     }
     int category = g_MemTagStack->Push("Collision");
@@ -861,8 +861,8 @@ void EcoSystem::ReadCollisionObjects(const char* path, int index, VegetationDefi
                 sprintf(key, "CollisionObject%iCenter", i + 1);
                 GetPrivateProfileString(section, key, "", value, 0x80, path);
                 shape->start.x = (float)atof(strtok(value, ","));
-                shape->start.y = (float)atof(strtok(0, ","));
-                shape->start.z = (float)atof(strtok(0, "\n"));
+                shape->start.y = (float)atof(strtok(NULL, ","));
+                shape->start.z = (float)atof(strtok(NULL, "\n"));
                 sprintf(key, "CollisionObject%iRadius", i + 1);
                 shape->radius = ReadIniFloat(section, key, 0.0, path);
             } else if (!_stricmp(kind, "RADIUSEDLINE")) {
@@ -870,13 +870,13 @@ void EcoSystem::ReadCollisionObjects(const char* path, int index, VegetationDefi
                 sprintf(key, "CollisionObject%iStart", i + 1);
                 GetPrivateProfileString(section, key, "", value, 0x80, path);
                 shape->start.x = (float)atof(strtok(value, ","));
-                shape->start.y = (float)atof(strtok(0, ","));
-                shape->start.z = (float)atof(strtok(0, "\n"));
+                shape->start.y = (float)atof(strtok(NULL, ","));
+                shape->start.z = (float)atof(strtok(NULL, "\n"));
                 sprintf(key, "CollisionObject%iEnd", i + 1);
                 GetPrivateProfileString(section, key, "", value, 0x80, path);
                 shape->end.x = (float)atof(strtok(value, ","));
-                shape->end.y = (float)atof(strtok(0, ","));
-                shape->end.z = (float)atof(strtok(0, "\n"));
+                shape->end.y = (float)atof(strtok(NULL, ","));
+                shape->end.z = (float)atof(strtok(NULL, "\n"));
                 sprintf(key, "CollisionObject%iRadius", i + 1);
                 shape->radius = ReadIniFloat(section, key, 0.0, path);
             } else if (!_stricmp(kind, "CYLINDER")) {
@@ -884,8 +884,8 @@ void EcoSystem::ReadCollisionObjects(const char* path, int index, VegetationDefi
                 sprintf(key, "CollisionObject%iBottom", i + 1);
                 GetPrivateProfileString(section, key, "", value, 0x80, path);
                 shape->start.x = (float)atof(strtok(value, ","));
-                shape->start.y = (float)atof(strtok(0, ","));
-                shape->start.z = (float)atof(strtok(0, "\n"));
+                shape->start.y = (float)atof(strtok(NULL, ","));
+                shape->start.z = (float)atof(strtok(NULL, "\n"));
                 sprintf(key, "CollisionObject%iRadius", i + 1);
                 shape->radius = ReadIniFloat(section, key, 0.0, path);
                 sprintf(key, "CollisionObject%iHeight", i + 1);
@@ -893,7 +893,7 @@ void EcoSystem::ReadCollisionObjects(const char* path, int index, VegetationDefi
             }
         }
     } else {
-        definition->collisionDefinitions = 0;
+        definition->collisionDefinitions = NULL;
     }
 }
 
@@ -914,7 +914,7 @@ int EcoSystem::WriteEsb(const char* path)
         return 0;
     fwrite(&method, 4, 1, file);
     for (i = 0; i < 256; i++) {
-        present = definitionTable[i] != 0;
+        present = definitionTable[i] != NULL;
         fwrite(&present, 1, 1, file);
         if (present) {
             int j;
@@ -1146,7 +1146,7 @@ EcoSystem* EcoSystem::Create(void* view, TextureMapManager* textures, Terrain* t
     LightingChanged();
     if (!ReadEst(path, stream)) {
         Release();
-        return 0;
+        return NULL;
     }
     for (i = 0; i < 256; i++) {
         if (definitionTable[i]) {
@@ -1226,7 +1226,7 @@ int EcoSystem::PlaceStoredObjects()
     if (!esbStreamInArchive) {
         if (esbStream)
             delete esbStream;
-        esbStream = 0;
+        esbStream = NULL;
     }
     return 1;
 }
@@ -1238,7 +1238,7 @@ int EcoSystem::PlaceAuthoredObjects()
 {
     if (!placementBmp[0])
         return 0;
-    BitmapFile* bitmap = ReadBitmap(placementBmp, 0);
+    BitmapFile* bitmap = ReadBitmap(placementBmp, NULL);
     if (!bitmap)
         return 0;
     int row;
@@ -1258,7 +1258,7 @@ int EcoSystem::PlaceAuthoredObjects()
                 position.x = (column + 0.5f) * cellX;
                 position.y = 0.0f;
                 position.z = (row + 0.5f) * cellZ;
-                groundTerrain->QueryGround(reinterpret_cast<Vec3*>(&position), 0, 0, 0);
+                groundTerrain->QueryGround(reinterpret_cast<Vec3*>(&position), NULL, 0, NULL);
                 unsigned char heightParameter = definitionTable[index]->RandomParameter();
                 unsigned char radiusParameter = definitionTable[index]->ParameterForHeight(
                     definitionTable[index]->HeightForParameter(heightParameter));
@@ -1376,13 +1376,13 @@ int EcoSystem::GenerateObjects(int checkCodes)
     int i;
     int j;
     PlaceAuthoredObjects();
-    TgaFile* tga = 0;
+    TgaFile* tga = NULL;
     memset(tgas, 0, sizeof(tgas));
     if (probabilityTga[0])
-        tga = LoadFile(probabilityTga, 0, (int)g_ResourceManager);
+        tga = LoadFile(probabilityTga, NULL, (int)g_ResourceManager);
     for (i = 0; i < 256; i++) {
         if (definitionTable[i] && definitionTable[i]->probabilityTga[0])
-            tgas[i] = LoadFile(definitionTable[i]->probabilityTga, 0, (int)g_ResourceManager);
+            tgas[i] = LoadFile(definitionTable[i]->probabilityTga, NULL, (int)g_ResourceManager);
     }
     unsigned int attempt = 0;
     groundTerrain->GetHeightRange(&minHeight, &maxHeight);
@@ -1442,7 +1442,7 @@ int EcoSystem::GenerateObjects(int checkCodes)
         }
         position.x = EcoRandomUnit() * rangeX;
         int clusterCount = 1;
-        Vector3* cluster = 0;
+        Vector3* cluster = NULL;
         position.y = 0.0f;
         position.z = EcoRandomUnit() * rangeZ;
         if (mode == 5) {
@@ -1456,7 +1456,7 @@ int EcoSystem::GenerateObjects(int checkCodes)
                 position.z += spacing;
             } else {
                 clusterCount = 1;
-                cluster = 0;
+                cluster = NULL;
                 float offset = spacing * 2.0f;
                 position.x += offset;
                 position.z += offset;
@@ -1472,7 +1472,7 @@ int EcoSystem::GenerateObjects(int checkCodes)
                 position.z += spacing;
             } else {
                 clusterCount = 1;
-                cluster = 0;
+                cluster = NULL;
                 position.x = (position.x + spacing) * 2.0f;
                 position.z = (position.z + spacing) * 2.0f;
             }
@@ -1502,7 +1502,7 @@ int EcoSystem::GenerateObjects(int checkCodes)
             probability = SampleEcoProbabilityTgaWeighted(tgas[selected], probe.x, probe.z, probability);
         if (probability <= threshold)
             continue;
-        groundTerrain->QueryGround(reinterpret_cast<Vec3*>(&probe), reinterpret_cast<Vec3*>(&normal), 0, 0);
+        groundTerrain->QueryGround(reinterpret_cast<Vec3*>(&probe), reinterpret_cast<Vec3*>(&normal), 0, NULL);
         float slope = (float)acos(normal.y);
         float altitude = probe.y;
         if (slope < 0.0f)
@@ -1531,7 +1531,7 @@ int EcoSystem::GenerateObjects(int checkCodes)
                 probe = Vector3(position.x + cluster[j].x, cluster[j].y, position.z + cluster[j].z);
             else
                 probe = position;
-            groundTerrain->QueryGround(reinterpret_cast<Vec3*>(&probe), 0, 0, 0);
+            groundTerrain->QueryGround(reinterpret_cast<Vec3*>(&probe), NULL, 0, NULL);
             code = g_collisionQuadTree->ComputeCode(probe.x - radius, probe.z - radius, probe.x + radius,
                                                     probe.z + radius);
             vegetation[placedCount].Place(textureManager, selected, &probe, heightParameter, radiusParameter);
@@ -1631,7 +1631,7 @@ int EcoSystem::PrepareGeometry()
                 visible = g_visibilityClipper->SphereInFrustum(
                     ECO_VIEW->currentCamera,
                     reinterpret_cast<const VisibilityMatrix*>(&ECO_VIEW->currentCamera->screenMatrix),
-                    reinterpret_cast<const VisibilityBoxVec*>(&center), radius, 0);
+                    reinterpret_cast<const VisibilityBoxVec*>(&center), radius, NULL);
             }
             if (visible) {
                 object->SetBillboard(billboard, fade);
@@ -2132,7 +2132,7 @@ int PreloadEcosystem(TextureMapManager* textures, char* path, FileStream* stream
         }
         for (i = 0; i < 256; i++) {
             if (billboardNames[i][0]) {
-                TextureMap* texture = TerrainLoadTexture(textures, billboardNames[i], modelFlags, 0, 2, 5, 6, 0, 0x80,
+                TextureMap* texture = TerrainLoadTexture(textures, billboardNames[i], modelFlags, NULL, 2, 5, 6, NULL, 0x80,
                                                                    0xff00ff, 1, 1);
                 if (!texture->IsResident()) {
                     texture->CreateTextureSurface(1, 0, 0);
@@ -2152,7 +2152,7 @@ int PreloadEcosystem(TextureMapManager* textures, char* path, FileStream* stream
                     if (!g_TrackGame->bladeRenderer && (((PCRenderTarget*)g_TrackGame->renderTarget)->triTextureCaps & 8)
                         && g_TrackGame->GetRegistryFlag("KeyColorTrees", 0))
                         format = g_TrackGame->renderTarget->surfacePixelFormat;
-                    TextureMap* texture = TerrainLoadTexture(textures, sltName, format, 0, 2, 5, 6, 0, 0x80, 0xff00ff, 1, 1);
+                    TextureMap* texture = TerrainLoadTexture(textures, sltName, format, NULL, 2, 5, 6, NULL, 0x80, 0xff00ff, 1, 1);
                     if (!texture->IsResident()) {
                         g_UnknownGlobal59af10++;
                         int loaded = texture->mapFormat;

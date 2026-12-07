@@ -41,9 +41,9 @@ FileStream::FileStream(ResourceManager* manager)
     fileEncoded = 0;
     headerSize = 0;
     textMode = 0;
-    fileHandle = 0;
+    fileHandle = NULL;
     nameKey = 0;
-    innerStream = 0;
+    innerStream = NULL;
     keyStartOffset = 0;
     sliceOffset = 0;
     sliceLength = 0;
@@ -74,7 +74,7 @@ FileStream* FileStream::FindArchive(const char* name)
             return item->archive;
         }
     }
-    return 0;
+    return NULL;
 }
 
 // Whether the next four bytes are the "FAOE" header.
@@ -98,7 +98,7 @@ int FileStream::CheckHeader()
     FILE* file = fileHandle;
     if (fseek(file, 0, SEEK_SET)) {
         fclose(fileHandle);
-        fileHandle = 0;
+        fileHandle = NULL;
         return 0;
     }
     int encoded = fileEncoded;
@@ -111,7 +111,7 @@ int FileStream::CheckHeader()
     file = fileHandle;
     if (fseek(file, 4, SEEK_SET)) {
         fclose(fileHandle);
-        fileHandle = 0;
+        fileHandle = NULL;
         return 0;
     }
     fileEncoded = encoded;
@@ -130,15 +130,15 @@ int FileStream::IsValidFile(const char* path)
         fclose(fileHandle);
     }
     if (path) {
-        if (*path && (fileHandle = fopen(path, "rb")) != 0) {
+        if (*path && (fileHandle = fopen(path, "rb")) != NULL) {
             if (!CheckHeader()) {
                 fclose(fileHandle);
-                fileHandle = 0;
+                fileHandle = NULL;
                 return 0;
             }
             if (fileHandle) {
                 fclose(fileHandle);
-                fileHandle = 0;
+                fileHandle = NULL;
             }
             return 1;
         }
@@ -165,9 +165,9 @@ int FileStream::Open(const char* path, const char* mode, int encoded)
         fileEncoded = 0;
         headerSize = 0;
         textMode = 0;
-        fileHandle = 0;
+        fileHandle = NULL;
         nameKey = 0;
-        innerStream = 0;
+        innerStream = NULL;
     }
     innerStream = FindArchive(path);
     if (innerStream) {
@@ -180,23 +180,23 @@ int FileStream::Open(const char* path, const char* mode, int encoded)
         char buffer[0x184];
         if (!encoded && IsValidFile(path)) {
             fileEncoded = 1;
-            if (archives && (innerStream = archives->AddArchive(path, 0)) != 0) {
+            if (archives && (innerStream = archives->AddArchive(path, 0)) != NULL) {
                 return 1;
             }
         }
         if (path) {
-            if (*path && (fileHandle = fopen(path, mode)) != 0) {
+            if (*path && (fileHandle = fopen(path, mode)) != NULL) {
                 if (!encoded && !fileEncoded) {
                     if (fseek(fileHandle, 0, SEEK_SET)) {
                         fclose(fileHandle);
-                        fileHandle = 0;
+                        fileHandle = NULL;
                         sprintf(buffer, "Fseek failed for %s.\n", path);
                         return 0;
                     }
                 } else {
                     if (!CheckHeader()) {
                         fclose(fileHandle);
-                        fileHandle = 0;
+                        fileHandle = NULL;
                         sprintf(buffer, "%s NOT an encrypted file, but expected to be.\n", path);
                         return 0;
                     }
@@ -233,16 +233,16 @@ int FileStream::Open(const char* path, const char* mode, int encoded)
             access[1] = '+';
         }
         if (path) {
-            if (*path && (fileHandle = fopen(path, access)) != 0) {
+            if (*path && (fileHandle = fopen(path, access)) != NULL) {
                 if (fseek(fileHandle, 0, SEEK_SET)) {
                     fclose(fileHandle);
-                    fileHandle = 0;
+                    fileHandle = NULL;
                     sprintf(buffer, "Fseek failed for %s.\n", path);
                     return 0;
                 }
                 if (encoded && !WriteHeader(path)) {
                     fclose(fileHandle);
-                    fileHandle = 0;
+                    fileHandle = NULL;
                     sprintf(buffer, "Write of encrypted file header failed for %s.\n", path);
                     return 0;
                 }
@@ -303,7 +303,7 @@ int FileStream::Seek(int offset, int origin, int flag)
             result = fseek(stream->fileHandle, stream->headerSize + position, SEEK_SET);
             if (result) {
                 fclose(stream->fileHandle);
-                stream->fileHandle = 0;
+                stream->fileHandle = NULL;
                 return result;
             }
             stream->textMode = stream->nameKey;
@@ -340,7 +340,7 @@ int FileStream::Seek(int offset, int origin, int flag)
         result = fseek(stream->fileHandle, stream->headerSize + offset, origin);
         if (result) {
             fclose(stream->fileHandle);
-            stream->fileHandle = 0;
+            stream->fileHandle = NULL;
         }
     }
     stream->bufferPos = stream->bufferEnd;
@@ -463,7 +463,7 @@ int FileStream::Write(const void* buffer, int size, int count)
         file = stream->fileHandle;
         if (fseek(file, position, SEEK_SET)) {
             fclose(stream->fileHandle);
-            stream->fileHandle = 0;
+            stream->fileHandle = NULL;
         }
         if (!WriteXorEncoded((const unsigned char*)buffer, size, count, stream->fileHandle,
                              (unsigned char*)&stream->textMode)) {

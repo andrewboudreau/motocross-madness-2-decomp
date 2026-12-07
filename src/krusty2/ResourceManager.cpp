@@ -25,8 +25,8 @@ void ResourceItem::Reset()
     nameSize = 1;
     name = (char*)DebugMalloc(1, __FILE__, 24);
     name[0] = 0;
-    object = 0;
-    archive = 0;
+    object = NULL;
+    archive = NULL;
     offset = 0;
     size = 0;
 }
@@ -40,9 +40,9 @@ ResourceItem::~ResourceItem()
 ResourceManager::ResourceManager()
 {
     itemCount = 0;
-    items = 0;
+    items = NULL;
     archiveCount = 0;
-    archives = 0;
+    archives = NULL;
     itemCapacity = 0;
     archiveCapacity = 0;
 }
@@ -66,9 +66,9 @@ ResourceManager::~ResourceManager()
         DebugFree(items, __FILE__, 139);
     }
     itemCount = 0;
-    items = 0;
+    items = NULL;
     archiveCount = 0;
-    archives = 0;
+    archives = NULL;
     itemCapacity = 0;
     archiveCapacity = 0;
 }
@@ -121,7 +121,7 @@ FileStream* ResourceManager::AddArchive(const char* path, int flags)
                 items = (ResourceItem**)DebugRealloc(items, (itemCount + count) * 4, __FILE__, 231);
                 if (items) {
                     for (i = itemCapacity; i < itemCount + count; i++)
-                        items[i] = 0;
+                        items[i] = NULL;
                     itemCapacity = itemCount + count;
                 }
             }
@@ -156,11 +156,11 @@ FileStream* ResourceManager::AddArchive(const char* path, int flags)
         }
         if (archive)
             delete archive;
-        return 0;
+        return NULL;
     }
     if (archive)
         delete archive;
-    return 0;
+    return NULL;
 }
 
 ResourceItem* ResourceManager::FindItem(const char* name, int seek)
@@ -173,7 +173,7 @@ ResourceItem* ResourceManager::FindItem(const char* name, int seek)
             return items[i];
         }
     }
-    return 0;
+    return NULL;
 }
 
 void* ResourceManager::FindItemByObject(void* object)
@@ -182,7 +182,7 @@ void* ResourceManager::FindItemByObject(void* object)
         if (items[i]->object == object)
             return items[i];
     }
-    return 0;
+    return NULL;
 }
 
 int ResourceManager::AddLooseFile(const char* name, const char* path)
@@ -199,7 +199,7 @@ int ResourceManager::AddLooseFile(const char* name, const char* path)
         if (itemCount + 1 > itemCapacity) {
             items = (ResourceItem**)DebugRealloc(items, (itemCount + 1) * 4, __FILE__, 393);
             if (items) {
-                items[itemCount] = 0;
+                items[itemCount] = NULL;
                 itemCapacity = itemCount + 1;
             }
         }
@@ -238,7 +238,7 @@ int ResourceManager::AddObject(const char* name, void* object)
     if (itemCount + 1 > itemCapacity) {
         items = (ResourceItem**)DebugRealloc(items, (itemCount + 1) * 4, __FILE__, 464);
         if (items) {
-            items[itemCount] = 0;
+            items[itemCount] = NULL;
             itemCapacity = itemCount + 1;
         }
     }
@@ -251,7 +251,7 @@ int ResourceManager::AddObject(const char* name, void* object)
         strcpy(items[itemCount]->name, name);
         items[itemCount]->offset = 0;
         items[itemCount]->size = 0;
-        items[itemCount]->archive = 0;
+        items[itemCount]->archive = NULL;
         items[itemCount]->object = object;
         if (MergeWithExisting(items[itemCount]))
             items[itemCount]->Release();
@@ -288,7 +288,7 @@ int ResourceManager::RemoveArchiveItems(FileStream* archive)
         for (i = 0; i < itemCount; i++) {
             if (items[i]->archive == archive && !items[i]->Release()) {
                 items[i] = items[itemCount - 1];
-                items[itemCount - 1] = 0;
+                items[itemCount - 1] = NULL;
                 itemCount--;
                 i--;
             }
@@ -302,7 +302,7 @@ void ResourceManager::ReleaseItem(ResourceItem* item)
     for (int i = 0; i < itemCount; i++) {
         if (items[i] == item && !items[i]->Release()) {
             items[i] = items[itemCount - 1];
-            items[itemCount - 1] = 0;
+            items[itemCount - 1] = NULL;
             itemCount--;
             return;
         }

@@ -31,7 +31,7 @@ int __cdecl RecordExceptionInfo(PEXCEPTION_POINTERS data, const char* Message)
 
     char ModuleName[MAX_PATH];
     char FileName[MAX_PATH] = "Unknown";
-    if (GetModuleFileName(0, ModuleName, sizeof(ModuleName)) <= 0)
+    if (GetModuleFileName(NULL, ModuleName, sizeof(ModuleName)) <= 0)
         ModuleName[0] = 0;
     char* FilePart = GetFilePart(ModuleName);
 
@@ -42,15 +42,15 @@ int __cdecl RecordExceptionInfo(PEXCEPTION_POINTERS data, const char* Message)
     if (lastperiod)
         lastperiod[0] = 0;
     lstrcpy(FilePart, "errorlog.txt");
-    HANDLE LogFile = CreateFile(ModuleName, GENERIC_WRITE, 0, 0, OPEN_ALWAYS,
-                                FILE_ATTRIBUTE_NORMAL | FILE_FLAG_WRITE_THROUGH, 0);
+    HANDLE LogFile = CreateFile(ModuleName, GENERIC_WRITE, 0, NULL, OPEN_ALWAYS,
+                                FILE_ATTRIBUTE_NORMAL | FILE_FLAG_WRITE_THROUGH, NULL);
     if (LogFile == INVALID_HANDLE_VALUE) {
         OutputDebugString("Error creating exception report");
         return EXCEPTION_CONTINUE_SEARCH;
     }
 
     // Append, separated from any previous report.
-    SetFilePointer(LogFile, 0, 0, FILE_END);
+    SetFilePointer(LogFile, 0, NULL, FILE_END);
     hprintf(LogFile, "\r\n\r\n\r\n\r\n");
     PEXCEPTION_RECORD Exception = data->ExceptionRecord;
     PCONTEXT Context = data->ContextRecord;
@@ -161,7 +161,7 @@ void hprintf(HANDLE LogFile, char* Format, ...)
     va_end(arglist);
 
     DWORD NumBytes;
-    WriteFile(LogFile, buffer, lstrlen(buffer), &NumBytes, 0);
+    WriteFile(LogFile, buffer, lstrlen(buffer), &NumBytes, NULL);
 }
 
 // Walks the address space with VirtualQuery and reports every
@@ -176,7 +176,7 @@ void RecordModuleList(HANDLE LogFile)
     const size_t PageSize = SystemInfo.dwPageSize;
     const size_t NumPages = 4 * size_t(ONEG / PageSize);
     size_t pageNum = 0;
-    void* LastAllocationBase = 0;
+    void* LastAllocationBase = NULL;
     while (pageNum < NumPages) {
         MEMORY_BASIC_INFORMATION MemInfo;
         if (VirtualQuery((void*)(pageNum * PageSize), &MemInfo, sizeof(MemInfo))) {
@@ -206,14 +206,14 @@ void ShowModuleInfo(HANDLE LogFile, HINSTANCE ModuleHandle)
             IMAGE_NT_HEADERS* NTHeader = (IMAGE_NT_HEADERS*)((char*)DosHeader + DosHeader->e_lfanew);
             if (IMAGE_NT_SIGNATURE != NTHeader->Signature)
                 return;
-            HANDLE ModuleFile = CreateFile(ModName, GENERIC_READ, FILE_SHARE_READ, 0,
-                                           OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, 0);
+            HANDLE ModuleFile = CreateFile(ModName, GENERIC_READ, FILE_SHARE_READ, NULL,
+                                           OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
             char TimeBuffer[100] = "";
             DWORD FileSize = 0;
             if (ModuleFile != INVALID_HANDLE_VALUE) {
-                FileSize = GetFileSize(ModuleFile, 0);
+                FileSize = GetFileSize(ModuleFile, NULL);
                 FILETIME LastWriteTime;
-                if (GetFileTime(ModuleFile, 0, 0, &LastWriteTime)) {
+                if (GetFileTime(ModuleFile, NULL, NULL, &LastWriteTime)) {
                     wsprintf(TimeBuffer, " - file date is ");
                     PrintTime(TimeBuffer + lstrlen(TimeBuffer), LastWriteTime);
                 }
@@ -249,7 +249,7 @@ void RecordSystemInformation(HANDLE LogFile)
     PrintTime(TimeBuffer, CurrentTime);
     hprintf(LogFile, "Error occurred at %s.\r\n", TimeBuffer);
     char ModuleName[MAX_PATH];
-    if (GetModuleFileName(0, ModuleName, sizeof(ModuleName)) <= 0)
+    if (GetModuleFileName(NULL, ModuleName, sizeof(ModuleName)) <= 0)
         lstrcpy(ModuleName, "Unknown");
     char UserName[200];
     DWORD UserNameSize = sizeof(UserName);

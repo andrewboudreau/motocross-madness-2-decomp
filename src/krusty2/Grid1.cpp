@@ -56,7 +56,7 @@ int EvictNodeTexture(void* owner, int)
 {
     DrawableGridNodeSharedTextures* node = (DrawableGridNodeSharedTextures*)owner;
     reinterpret_cast<::Terrain*>(node->Terrain())->RetireOwnedObject(node->Extra()->builtTexture);
-    node->Extra()->builtTexture = 0;
+    node->Extra()->builtTexture = NULL;
     node->Extra()->textureFlags &= ~0x10000;
     node->Extra()->ageEntry.size = 0;
     return 1;
@@ -67,7 +67,7 @@ int EvictBlockTexture(void* owner, int block)
 {
     DrawableGridNodeSharedTextures* node = (DrawableGridNodeSharedTextures*)owner;
     reinterpret_cast<::Terrain*>(node->Terrain())->RetireOwnedObject(node->Extra()->blocks[block].texture);
-    node->Extra()->blocks[block].texture = 0;
+    node->Extra()->blocks[block].texture = NULL;
     node->Extra()->textureFlags &= ~(1 << block);
     node->Extra()->blocks[block].ageEntry.size = 0;
     return 1;
@@ -162,7 +162,7 @@ retry:
                         if (!(Extra()->textureFlags & (1 << block))) {
                             if (stage == wanted) {
                                 if (!TestBlockFrustum(block)) {
-                                    Extra()->blocks[block].texture = 0;
+                                    Extra()->blocks[block].texture = NULL;
                                 } else {
                                     ((Grid1NodeExtra*)extra)->blocks[block].texture = ((Grid1Terrain*)terrain)->AcquireOwnedObject();
                                     BuildBlockTexture(block, Extra()->blocks[block].texture);
@@ -183,7 +183,7 @@ retry:
                         record->texture = ((Grid1Terrain*)terrain)->textures[record->index];
                     }
                 } else {
-                    record->texture = 0;
+                    record->texture = NULL;
                 }
             }
             Extra()->texture = ((Grid1Terrain*)terrain)->textures[0];
@@ -195,12 +195,12 @@ retry:
         }
     default:
         if (stage == 0) {
-            Extra()->texture = 0;
+            Extra()->texture = NULL;
             scale = 16.0f;
             data->texOriginU = 0.0f;
             data->texOriginV = 0.0f;
             data->texStep = 0.0f;
-            Extra()->texture = 0;
+            Extra()->texture = NULL;
             goto done;
         }
         stage--;
@@ -358,7 +358,7 @@ void DrawableGridNodeSharedTextures::BindBlockTexture(int block)
     Grid1NodeExtra* extra = Extra();
     int index = extra->blocks[block].index;
     if (index == -1) {
-        extra->texture = 0;
+        extra->texture = NULL;
     } else if (extra->blocks[block].own) {
         extra->texture = extra->blocks[block].texture;
         if (Extra()->blocks[block].ageEntry.size)
@@ -415,7 +415,7 @@ int DrawableGridNodeSharedTextures::BuildNodeTexture(ManagedTexture* texture)
     if (index == -1 || !Extra()->own)
         return 0;
 
-    unsigned char* bits = (unsigned char*)texture->LockSurface(0, 0, 0);
+    unsigned char* bits = (unsigned char*)texture->LockSurface(NULL, NULL, 0);
     unsigned char* out = texture->textureWidth == 0x100 ? bits : g_grid1TextureBuffer;
     int bpp = PixelFormatBytesPerPixel(texture->mapFormat);
     int tileStride = bpp << 4;
@@ -473,7 +473,7 @@ int DrawableGridNodeSharedTextures::BuildNodeTexture(ManagedTexture* texture)
         Downsample(bits, g_grid1TextureBuffer, texture->textureWidth, texture->textureWidth,
                               texture->textureWidth, texture->textureWidth * 2, 1, texture->mapFormat,
                               texture->colorMapper, 2);
-    texture->UnlockSurface(0);
+    texture->UnlockSurface(NULL);
     texture->BuildMipLevels(1);
     return 1;
 }
@@ -497,7 +497,7 @@ int DrawableGridNodeSharedTextures::BuildBlockTexture(int block, ManagedTexture*
     if (index == -1 || !blocks[block].own)
         return 0;
 
-    unsigned char* out = (unsigned char*)texture->LockSurface(0, 0, 0);
+    unsigned char* out = (unsigned char*)texture->LockSurface(NULL, NULL, 0);
     int width = texture->textureWidth;
     int tileSize = width / 4;
     int bpp = PixelFormatBytesPerPixel(texture->mapFormat);
@@ -580,7 +580,7 @@ int DrawableGridNodeSharedTextures::BuildBlockTexture(int block, ManagedTexture*
 
     for (int j = 0; j < count; j++)
         Terrain()->textures[tiles[j]]->UnlockLevel(tileSize);
-    texture->UnlockSurface(0);
+    texture->UnlockSurface(NULL);
     texture->BuildMipLevels(1);
     return 1;
 }

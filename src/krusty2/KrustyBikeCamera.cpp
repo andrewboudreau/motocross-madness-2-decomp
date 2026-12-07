@@ -40,8 +40,8 @@ KrustyBikeCamera::KrustyBikeCamera(int flags) : BikeCamera(flags)
 {
     RestoreCameraState();
     SetCameraState(cameraState);
-    krustyBike = 0;
-    raceView = 0;
+    krustyBike = NULL;
+    raceView = NULL;
     widthKeysEnabled = 0;
     resumeEyePosition = eyePosition;
     savedCameraState = cameraState;
@@ -56,7 +56,7 @@ KrustyBikeCamera* KrustyBikeCamera::SetupFlyby(void* context, float fieldOfViewE
                                                           int capacity, int count, const int* list)
 {
     if (!SetupBikeCamera(context, fieldOfViewEaseRate, distanceEaseRate, initialLookAhead, initialFollowHeight, initialYawOffset, capacity, count, list))
-        return 0;
+        return NULL;
     LoadCameraFile("FlybyCam.vue");
     return this;
 }
@@ -128,7 +128,7 @@ void KrustyBikeCamera::ClampPositionAboveGround(Vector3* point)
     bool capped = g_TrackGame->mode.GetSelectedSeries() == 3 ||
                   g_TrackGame->mode.GetSelectedSeries() == 4;
     Vector3 ground = *point;
-    subject->QueryGround(reinterpret_cast<Vec3*>(&ground), 0, 0, 0);
+    subject->QueryGround(reinterpret_cast<Vec3*>(&ground), NULL, 0, NULL);
     float minimum = ground.y + 3.5f;
     if (minimum > point->y) {
         if (followPitch < 0.0f)
@@ -234,7 +234,7 @@ Vector3 KrustyBikeCamera::GetStateFiveFollowPoint(float dt)
 {
     Vector3 result;
     if (isCrashView) {
-        bike->riderCharacter->modelNode->GetPositionIn(0, reinterpret_cast<Vec3*>(&result));
+        bike->riderCharacter->modelNode->GetPositionIn(NULL, reinterpret_cast<Vec3*>(&result));
         if (targetDistance < 500.0f) {
             Vector3 lead = *reinterpret_cast<const Vector3*>(&bike->wrecker->rigidBody->velocity) * dt;
             lead = lead * (4.0f - targetDistance * 0.006f);

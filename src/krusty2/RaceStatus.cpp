@@ -143,7 +143,7 @@ int PruneStatusList(RaceStatusNode** list)
 {
     while (list && *list) {
         if (!(*list)->racer->isEnabled) {
-            (*list)->racer->statusNode = 0;
+            (*list)->racer->statusNode = NULL;
             RaceStatusNode* status = *list;
             *list = status->next;
             DebugFree(status, __FILE__, 193);
@@ -250,7 +250,7 @@ int OrderByLapDistance(RaceStatusNode** list, Track* track, RaceGate* probe)
             break;
         if (!(*at)->racer->hasFinished) {
             key = (*at)->racer->lapCount + (*at)->lapOffset;
-            for (next = &(*at)->next; (status = *next) != 0; ) {
+            for (next = &(*at)->next; (status = *next) != NULL; ) {
                 int other = status->racer->lapCount + status->lapOffset;
                 if (other > key || (other == key && status->gateDistance < (*at)->gateDistance)) {
                     *next = status->next;
@@ -292,7 +292,7 @@ int OrderByGates(RaceStatusNode** list)
             break;
         if (!(*at)->racer->hasFinished) {
             key = (*at)->racer->gatesPassed;
-            for (next = &(*at)->next; (status = *next) != 0; ) {
+            for (next = &(*at)->next; (status = *next) != NULL; ) {
                 int other = status->racer->gatesPassed;
                 if (other > key || (other == key && status->gateDistance < (*at)->gateDistance)) {
                     *next = status->next;
@@ -370,7 +370,7 @@ int RankByScore(int keepRacing)
 int UpdateLapRace(RaceStatusNode** list, Track* track, float frameTime, RaceGate* start,
                           RaceGate* finish, int lapLimit, int unlimited)
 {
-    RaceStatusNode* previous = 0;
+    RaceStatusNode* previous = NULL;
     RaceStatusNode* status;
     KrustyBike* racer;
 
@@ -391,7 +391,7 @@ int UpdateLapRace(RaceStatusNode** list, Track* track, float frameTime, RaceGate
                                                                   g_TrackSearchAhead, g_TrackSearchBehind, 0,
                                                                   &status->placedPos);
             else
-                track->ClosestPointOnTrack(status->previousPosition, &status->placedPos, 0);
+                track->ClosestPointOnTrack(status->previousPosition, &status->placedPos, NULL);
             if (racer->onTrack) {
                 racer->offTrackTime = 0;
                 status->goalDistance = track->DistanceAlong(status->progressPos, finish->trackPos);
@@ -481,7 +481,7 @@ static inline float Length(Vector3 v)
 int UpdateGateRace(RaceStatusNode** list, RaceGate* firstGate, float frameTime, int lapLimit,
                           int unlimited)
 {
-    RaceStatusNode* previous = 0;
+    RaceStatusNode* previous = NULL;
     RaceStatusNode* status;
     KrustyBike* racer;
 

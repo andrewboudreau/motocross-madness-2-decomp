@@ -40,7 +40,7 @@ static inline float RectHeight(const Rectangle2D& r)
 }
 
 TextService::TextService(unsigned int count, float x, float y, float width, float height)
-    : currentFont(0), fonts(new(__FILE__, 22) EArray<FontTexture*>(count)), field_0x08(0.2f),
+    : currentFont(NULL), fonts(new(__FILE__, 22) EArray<FontTexture*>(count)), field_0x08(0.2f),
       vertexDepth(0.001f), bounds(0, 0, 0, 0)
 {
     unsigned int i;
@@ -61,9 +61,9 @@ TextService::~TextService()
         (*fonts)[i] = 0;
         FontTexture::s_loadedFonts.DeleteFont(font);
     }
-    currentFont = 0;
+    currentFont = NULL;
     delete fonts;
-    fonts = 0;
+    fonts = NULL;
 }
 
 //! codegen: the count test and the match leave the loop by `return` and `break` -> TEXTSERVICE.md#selectfont
@@ -129,8 +129,8 @@ int TextService::DrawTextInto(TextureMap* texture, int x, int y, const char* tex
     long fontPitch = 0;
     unsigned int fontWidth = fontTexture->textureWidth;
     unsigned int fontHeight = fontTexture->textureHeight;
-    unsigned int* bits = (unsigned int*)texture->LockSurface(0, &pitch, 0);
-    unsigned int* fontBits = (unsigned int*)fontTexture->LockSurface(0, &fontPitch, 0);
+    unsigned int* bits = (unsigned int*)texture->LockSurface(NULL, &pitch, 0);
+    unsigned int* fontBits = (unsigned int*)fontTexture->LockSurface(NULL, &fontPitch, 0);
     Rectangle2D cell(0, 0, 0, 0);
     unsigned int length = strlen(text);
     unsigned int stride = (unsigned long)pitch >> 2;
@@ -166,9 +166,9 @@ int TextService::DrawTextInto(TextureMap* texture, int x, int y, const char* tex
             px += glyphWidth;
         }
     }
-    texture->UnlockSurface(0);
-    fontTexture->UnlockSurface(0);
-    texture->Upload(0, 1);
+    texture->UnlockSurface(NULL);
+    fontTexture->UnlockSurface(NULL);
+    texture->Upload(NULL, 1);
     return end;
 }
 
@@ -181,8 +181,8 @@ int TextService::DrawText4444(TextureMap* texture, int x, int y, const char* tex
     long fontPitch = 0;
     unsigned int fontWidth = fontTexture->textureWidth;
     unsigned int fontHeight = fontTexture->textureHeight;
-    unsigned short* bits = (unsigned short*)texture->LockSurface(0, &pitch, 0);
-    unsigned short* fontBits = (unsigned short*)fontTexture->LockSurface(0, &fontPitch, 0);
+    unsigned short* bits = (unsigned short*)texture->LockSurface(NULL, &pitch, 0);
+    unsigned short* fontBits = (unsigned short*)fontTexture->LockSurface(NULL, &fontPitch, 0);
     Rectangle2D cell(0, 0, 0, 0);
     unsigned int length = strlen(text);
     unsigned int stride = (unsigned long)pitch >> 1;
@@ -218,9 +218,9 @@ int TextService::DrawText4444(TextureMap* texture, int x, int y, const char* tex
             px += glyphWidth;
         }
     }
-    texture->UnlockSurface(0);
-    fontTexture->UnlockSurface(0);
-    texture->Upload(0, 1);
+    texture->UnlockSurface(NULL);
+    fontTexture->UnlockSurface(NULL);
+    texture->Upload(NULL, 1);
     return end;
 }
 
@@ -233,8 +233,8 @@ int TextService::DrawText1555(TextureMap* texture, int x, int y, const char* tex
     long fontPitch = 0;
     unsigned int fontWidth = fontTexture->textureWidth;
     unsigned int fontHeight = fontTexture->textureHeight;
-    unsigned short* bits = (unsigned short*)texture->LockSurface(0, &pitch, 0);
-    unsigned short* fontBits = (unsigned short*)fontTexture->LockSurface(0, &fontPitch, 0);
+    unsigned short* bits = (unsigned short*)texture->LockSurface(NULL, &pitch, 0);
+    unsigned short* fontBits = (unsigned short*)fontTexture->LockSurface(NULL, &fontPitch, 0);
     Rectangle2D cell(0, 0, 0, 0);
     unsigned int length = strlen(text);
     unsigned int stride = (unsigned long)pitch >> 1;
@@ -270,9 +270,9 @@ int TextService::DrawText1555(TextureMap* texture, int x, int y, const char* tex
             px += glyphWidth;
         }
     }
-    texture->UnlockSurface(0);
-    fontTexture->UnlockSurface(0);
-    texture->Upload(0, 1);
+    texture->UnlockSurface(NULL);
+    fontTexture->UnlockSurface(NULL);
+    texture->Upload(NULL, 1);
     return end;
 }
 

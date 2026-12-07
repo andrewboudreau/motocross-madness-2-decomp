@@ -4,7 +4,7 @@
 
 PCInputDevice::PCInputDevice(int id) : InputDevice(id)
 {
-    device = 0;
+    device = NULL;
     memset(&deviceInfo, 0, sizeof(deviceInfo));
 }
 
@@ -15,7 +15,7 @@ PCInputDevice::~PCInputDevice()
         device->Unacquire();
         if (device) {
             device->Release();
-            device = 0;
+            device = NULL;
         }
     }
 }

@@ -113,7 +113,7 @@ void GroundFogableObject::FogVertices(GroundFogVertex* vertices, int count)
 
 GUICursor::GUICursor(int flags) : GameCursor(flags)
 {
-    cursorAnimation = 0;
+    cursorAnimation = NULL;
 }
 
 GUICursor::~GUICursor()
@@ -138,40 +138,40 @@ GUIManager::GUIManager(int flags) : GameObject(flags)
 {
     int i;
 
-    openedDialog = 0;
+    openedDialog = NULL;
     ownsSoundGroup = 0;
     setupCallback = 0;
-    guiTextures = 0;
+    guiTextures = NULL;
     ownsBackground = 0;
-    screenGrab = 0;
+    screenGrab = NULL;
     grabRegion = -1;
     grabCopyFrames = 0;
     uiAnimations = 1;
     dialogDirectory[0] = 0;
     waitFrames = 0;
-    setupPalette = 0;
-    guiPalette = 0;
-    guiSoundGroup = 0;
-    guiBackground = 0;
-    toolTipFont = 0;
-    languageModule = 0;
-    windowClipper = 0;
+    setupPalette = NULL;
+    guiPalette = NULL;
+    guiSoundGroup = NULL;
+    guiBackground = NULL;
+    toolTipFont = NULL;
+    languageModule = NULL;
+    windowClipper = NULL;
     paletteChanged = 0;
     paletteLocked = 0;
-    redrawBackground = 0;
+    redrawBackground = NULL;
     field_0x304 = 0;
     cursorImage[0] = 0;
     waitCursorImage[0] = 0;
     strcpy(waitCursorImage, "wait.tga");
     strcpy(cursorImage, "cursor.tga");
-    mouseDevice = 0;
-    keyboardDevice = 0;
+    mouseDevice = NULL;
+    keyboardDevice = NULL;
     for (i = 0; i < 8; i++)
-        joystickDevices[i] = 0;
+        joystickDevices[i] = NULL;
     userCount = 0;
     for (i = 0; i < 4; i++)
-        users[i] = 0;
-    dialogContainer = 0;
+        users[i] = NULL;
+    dialogContainer = NULL;
     modalDialog = 0;
     soundVolume = 0;
     strcpy(toolTipFontFace, "");
@@ -259,8 +259,8 @@ GUIManager* GUIManager::SetUp(void* target, Palette8* palette, TextureMapManager
         users[0]->AcceptKeyboardAndJoysticks();
         if (mouseDevice) {
             users[0]->SetPointerDevice(mouseDevice);
-            CreateCursors(0, 1);
-            RecreateCursors(0, 0);
+            CreateCursors(NULL, 1);
+            RecreateCursors(NULL, 0);
         }
     }
     users[0]->EnableImeInput(0);
@@ -308,8 +308,8 @@ int GUIManager::RenderPre3D()
         rect.right = screenGrab->textureWidth;
         rect.bottom = screenGrab->textureHeight;
         if (guiBackground) {
-            guiBackground->DrawImage(screenGrab, &rect, 0, 0x1000000, grabRegion, 1, &grabCopyFrames, 0);
-        } else if (!((RenderTarget*)renderContext)->Blit(&rect, screenGrab, 0, 0x1000000)) {
+            guiBackground->DrawImage(screenGrab, &rect, NULL, 0x1000000, grabRegion, 1, &grabCopyFrames, 0);
+        } else if (!((RenderTarget*)renderContext)->Blit(&rect, screenGrab, NULL, 0x1000000)) {
             GameObject::RenderPre3D();
             return 0;
         }
@@ -329,8 +329,8 @@ int GUIManager::RenderPost3D()
             rect.right = screenGrab->textureWidth;
             rect.bottom = screenGrab->textureHeight;
             if (guiBackground) {
-                guiBackground->DrawImage(screenGrab, &rect, 0, 0x1000000, grabRegion, 1, &grabCopyFrames, 0);
-            } else if (!((RenderTarget*)renderContext)->Blit(&rect, screenGrab, 0, 0x1000000)) {
+                guiBackground->DrawImage(screenGrab, &rect, NULL, 0x1000000, grabRegion, 1, &grabCopyFrames, 0);
+            } else if (!((RenderTarget*)renderContext)->Blit(&rect, screenGrab, NULL, 0x1000000)) {
                 GameObject::RenderPost3D();
                 return 0;
             }
@@ -338,10 +338,10 @@ int GUIManager::RenderPost3D()
         GameObject::RenderPost3D();
     } else {
         waitFrames = waitFrames - 1 < 0 ? 0 : waitFrames - 1;
-        g_TrackGame->renderTarget->Clear(0, 0);
+        g_TrackGame->renderTarget->Clear(NULL, 0);
         if (!waitFrames && redrawBackground) {
             redrawBackground->MarkAllDirty();
-            redrawBackground = 0;
+            redrawBackground = NULL;
         }
     }
     if (guiBackground)
@@ -359,7 +359,7 @@ UIDialog* GUIManager::ShowDialog(UIDialog* dialog, int menu, int flags, CameraRe
         if (!FindInputDialog() || !FindInputDialog()->isModal)
             ReleaseBackgroundGrab();
     } else {
-        rect = 0;
+        rect = NULL;
         if (flags & kShowFullScreen) {
             screen.left = screen.top = 0;
             screen.right = ((RenderTarget*)renderContext)->targetWidth;
@@ -382,7 +382,7 @@ UIDialog* GUIManager::ShowDialog(UIDialog* dialog, int menu, int flags, CameraRe
     }
     if (wait)
         RecreateCursors(cursorImage, paletteChanged == 0);
-    return 0;
+    return NULL;
 }
 
 void GUIManager::AttachDialog(UIDialog* dialog, int initParam, int wait)
@@ -412,8 +412,8 @@ int GUIManager::OpenDialogResource(const char* resource)
     CloseDialogResource();
     openedDialog = new(__FILE__, 523) UIDialog(0, resource);
     if (openedDialog) {
-        openedDialog->Create(renderContext, 0, 0, 0, guiSoundGroup, guiTextures, dialogDirectory, 0, 0, "Arial",
-                                         14, 0, 0, 0);
+        openedDialog->Create(renderContext, NULL, 0, 0, guiSoundGroup, guiTextures, dialogDirectory, NULL, NULL, "Arial",
+                                         14, NULL, NULL, NULL);
         return 1;
     }
     return 0;
@@ -423,7 +423,7 @@ void GUIManager::CloseDialogResource()
 {
     if (openedDialog) {
         openedDialog->Release();
-        openedDialog = 0;
+        openedDialog = NULL;
     }
 }
 
@@ -438,11 +438,11 @@ void GUIManager::SetDialogDirectory(const char* directory)
 
 UIDialog* GUIManager::FindInputDialog()
 {
-    UIDialog* found = 0;
+    UIDialog* found = NULL;
     UIDialog* dialog;
     GameObjectIterator iterator(this, 1, "UIDialog");
 
-    while ((dialog = (UIDialog*)iterator.Next()) != 0) {
+    while ((dialog = (UIDialog*)iterator.Next()) != NULL) {
         if (!found)
             found = dialog;
         if (mouseDevice && PtInRect((RECT*)&dialog->screenArea, mouseDevice->pointerPosition))
@@ -457,7 +457,7 @@ Sound* GUIManager::FindSectionObject(const char* name)
 {
     if (openedDialog)
         return openedDialog->FindSectionObject(name);
-    return 0;
+    return NULL;
 }
 
 int GUIManager::SwapModalDialog(int dialog)
@@ -477,7 +477,7 @@ void GUIManager::CreateBackground()
         (new(__FILE__, 672) BackgroundImage(1))->SetRenderContext(renderContext), -1);
     guiBackground->InsertBefore(dialogContainer, -1);
     ownsBackground = 1;
-    RecreateCursors(0, 1);
+    RecreateCursors(NULL, 1);
     for (i = 0; i < userCount; i++)
         GetUser(i)->CreateToolTip(renderContext, this);
 }
@@ -492,11 +492,11 @@ void GUIManager::ReleaseBackground()
     ReleaseCursors();
     if (guiBackground)
         guiBackground->Release();
-    guiBackground = 0;
-    RecreateCursors(0, 0);
+    guiBackground = NULL;
+    RecreateCursors(NULL, 0);
     GameObjectIterator iterator(this, 1, "UIDialog");
-    while ((dialog = (UIDialog*)iterator.Next()) != 0)
-        dialog->SetBackground(0);
+    while ((dialog = (UIDialog*)iterator.Next()) != NULL)
+        dialog->SetBackground(NULL);
     for (i = 0; i < userCount; i++)
         GetUser(i)->CreateToolTip(renderContext, this);
 }
@@ -504,7 +504,7 @@ void GUIManager::ReleaseBackground()
 void GUIManager::GrabBackground(int dim)
 {
     ReleaseBackgroundGrab();
-    screenGrab = CopyScreenToTexture(dim, 0);
+    screenGrab = CopyScreenToTexture(dim, NULL);
     if (guiBackground) {
         grabRegion = guiBackground->AllocRegion(1);
         guiBackground->MarkAllDirty();
@@ -520,7 +520,7 @@ void GUIManager::ReleaseBackgroundGrab()
         guiBackground->ReleaseRegion(grabRegion);
         guiBackground->imageVisible = 1;
     }
-    screenGrab = 0;
+    screenGrab = NULL;
     grabRegion = -1;
     grabCopyFrames = 0;
 }
@@ -539,7 +539,7 @@ PCTextureMap* GUIManager::CopyScreenToTexture(int dim, CameraRect* rect)
     DDSurfaceDesc2 desc;
     DirectDrawSurface* surface;
     PCVideoCard* display;
-    PCTextureMap* texture = 0;
+    PCTextureMap* texture = NULL;
     unsigned char* bits;
     unsigned char* row;
     unsigned char* pixel;
@@ -576,7 +576,7 @@ PCTextureMap* GUIManager::CopyScreenToTexture(int dim, CameraRect* rect)
         surface = display->renderSurface;
     else
         surface = display->primarySurface;
-    if (!surface->Lock(0, &desc, DDLOCK_WAIT | DDLOCK_READONLY | DDLOCK_NOSYSLOCK, 0)) {
+    if (!surface->Lock(NULL, &desc, DDLOCK_WAIT | DDLOCK_READONLY | DDLOCK_NOSYSLOCK, NULL)) {
         if (rect) {
             right = rect->right;
             left = rect->left;
@@ -598,7 +598,7 @@ PCTextureMap* GUIManager::CopyScreenToTexture(int dim, CameraRect* rect)
                    width * bytesPerPixel);
             row += width * bytesPerPixel;
         }
-        surface->Unlock(0);
+        surface->Unlock(NULL);
         if (dim) {
             if (bytesPerPixel == 1) {
                 for (line = 0; line < (unsigned int)height; line++) {
@@ -625,7 +625,7 @@ PCTextureMap* GUIManager::CopyScreenToTexture(int dim, CameraRect* rect)
             }
         }
         texture = new(__FILE__, 916) PCTextureMap(guiTextures, 1);
-        texture->CreateSurface(bits, width, height, width, width, format, format, 0, 4, 0, 0, 0, 2, 1, 0, 0x80,
+        texture->CreateSurface(bits, width, height, width, width, format, format, NULL, 4, NULL, 0, 0, 2, 1, NULL, 0x80,
                                0xff00ff);
         DebugFree(bits, __FILE__, 921);
     }
@@ -652,7 +652,7 @@ GUIUser* GUIManager::GetUser(int index)
 {
     if (index < 4)
         return users[index];
-    return 0;
+    return NULL;
 }
 
 void GUIManager::SetWaitCursorImage(const char* image)
@@ -739,8 +739,8 @@ PCTextureMap* GUIManager::CreateFilledTexture(int width, int height, unsigned lo
             *pixel = fill;
         if (texture->CreateSurface(bits, width, height, width, width, 0x378,
                                    g_TrackGame->renderTarget->surfacePixelFormat,
-                                   guiPalette ? guiPalette->colorMapper : 0, 4,
-                                   guiPalette ? guiPalette->ddPalette : 0, 1, 0, 2, 1, 0, 0x80, 0xff00ff))
+                                   guiPalette ? guiPalette->colorMapper : NULL, 4,
+                                   guiPalette ? guiPalette->ddPalette : NULL, 1, 0, 2, 1, NULL, 0x80, 0xff00ff))
             texture->ApplyColorKey(0xff00ff);
         delete bits;
     }
@@ -753,21 +753,21 @@ int GUIManager::EnableWindowClipper(int enable)
 
     if (enable) {
         if (windowClipper) {
-            windowClipper->SetClipList(0, 0);
+            windowClipper->SetClipList(NULL, 0);
             windowClipper->Release();
         }
         ((GuiDirectDraw*)g_TrackGame->display->directDraw)
-            ->CreateClipper(0, &windowClipper, 0);
+            ->CreateClipper(0, &windowClipper, NULL);
         ((GuiDirectDrawSurface*)g_TrackGame->display->primarySurface)->SetClipper(windowClipper);
         if (windowClipper)
             windowClipper->SetHWnd(0, g_TrackGame->windowHandle);
     } else {
         if (windowClipper) {
-            windowClipper->SetClipList(0, 0);
+            windowClipper->SetClipList(NULL, 0);
             windowClipper->Release();
-            windowClipper = 0;
+            windowClipper = NULL;
         }
-        ((GuiDirectDrawSurface*)g_TrackGame->display->primarySurface)->SetClipper(0);
+        ((GuiDirectDrawSurface*)g_TrackGame->display->primarySurface)->SetClipper(NULL);
     }
     display = g_TrackGame->display;
     display->SetGDISurfaceVisible(enable);
@@ -777,7 +777,7 @@ int GUIManager::EnableWindowClipper(int enable)
 ToolTip::ToolTip(int flags) : GameObject(flags)
 {
     shown = 0;
-    textTexture = 0;
+    textTexture = NULL;
     restoreFrames = 0;
     screenArea.left = screenArea.top = screenArea.right = screenArea.bottom = 0;
     textArea.left = textArea.top = textArea.right = textArea.bottom = 0;
@@ -852,7 +852,7 @@ void ToolTip::ShowText(const char* text, int* position, float time)
 
     if (textTexture) {
         textTexture->Release();
-        textTexture = 0;
+        textTexture = NULL;
     }
     if (text) {
         if (tipGui->guiBackground && backgroundRegion == -1) {
@@ -939,7 +939,7 @@ GUIInputDevice::GUIInputDevice() : GameObject(1)
     rangeMaxX = 0;
     rangeMinY = 0;
     rangeMaxY = 0;
-    ownerUser = 0;
+    ownerUser = NULL;
 }
 
 GUIInputDevice::~GUIInputDevice()
@@ -1046,21 +1046,21 @@ GUIUser::GUIUser() : GameObject(1)
 {
     int i;
 
-    userGui = 0;
-    userToolTip = 0;
-    userCursor = 0;
-    cursorAnimation = 0;
+    userGui = NULL;
+    userToolTip = NULL;
+    userCursor = NULL;
+    cursorAnimation = NULL;
     cursorImage[0] = 0;
     waitImage[0] = 0;
     keepAnimationPhase = 0;
     strcpy(waitImage, "wait.tga");
     strcpy(cursorImage, "cursor.tga");
-    focusControl = 0;
-    hoverControl = 0;
-    pendingHoverControl = 0;
-    pendingFocusControl = 0;
+    focusControl = NULL;
+    hoverControl = NULL;
+    pendingHoverControl = NULL;
+    pendingFocusControl = NULL;
     acceptedDevices.Init(1, 1);
-    pointerDevice = 0;
+    pointerDevice = NULL;
     pointerY = 0;
     pointerX = 0;
     for (i = 0; i < 32; i++)
@@ -1080,14 +1080,14 @@ int GUIUser::Tick(float frameTime)
 void GUIUser::UpdateFocus(int force)
 {
     if (pendingFocusControl) {
-        MoveFocus(pendingFocusControl, 0);
-        pendingHoverControl = 0;
-        pendingFocusControl = 0;
+        MoveFocus(pendingFocusControl, NULL);
+        pendingHoverControl = NULL;
+        pendingFocusControl = NULL;
         return;
     }
     if (pendingHoverControl || force) {
-        SetHoverControl(pendingHoverControl, 0);
-        pendingHoverControl = 0;
+        SetHoverControl(pendingHoverControl, NULL);
+        pendingHoverControl = NULL;
     }
 }
 
@@ -1120,7 +1120,7 @@ void GUIUser::ReleaseToolTip()
 {
     if (userToolTip)
         userToolTip->Release();
-    userToolTip = 0;
+    userToolTip = NULL;
 }
 
 int GUIUser::RequestHover(UIControl* control, UIControl** previous, int update)
@@ -1263,7 +1263,7 @@ int GUIUser::ClearFocus(UIControl** previous)
         focusControl->KillFocus(0);
     if (previous)
         *previous = focusControl;
-    focusControl = 0;
+    focusControl = NULL;
     return 1;
 }
 
@@ -1294,8 +1294,8 @@ void GUIUser::ForgetDevices()
     GUIInputDevice* device;
     int i = 0;
 
-    while ((device = acceptedDevices.Get(i++)) != 0)
-        device->ownerUser = 0;
+    while ((device = acceptedDevices.Get(i++)) != NULL)
+        device->ownerUser = NULL;
     acceptedDevices.Clear();
 }
 
@@ -1310,7 +1310,7 @@ void GUIUser::CreateCursor(const char* image, int visible)
     if (g_TrackGame->fullScreen) {
         if (g_TrackGame->renderTarget->surfacePixelFormat > 8 ||
             (g_TrackGame->renderTarget->surfacePixelFormat == 8 && userGui->guiPalette)) {
-            palette = userGui->guiPalette ? userGui->guiPalette->colorMapper : 0;
+            palette = userGui->guiPalette ? userGui->guiPalette->colorMapper : NULL;
             if (!image)
                 image = cursorImage;
             userCursor = (GUICursor*)AppendChild(
@@ -1323,7 +1323,7 @@ void GUIUser::CreateCursor(const char* image, int visible)
     } else {
         if (g_TrackGame->renderTarget->surfacePixelFormat > 8 ||
             (g_TrackGame->renderTarget->surfacePixelFormat == 8 && userGui->guiPalette)) {
-            palette = userGui->guiPalette ? userGui->guiPalette->colorMapper : 0;
+            palette = userGui->guiPalette ? userGui->guiPalette->colorMapper : NULL;
             if (!image)
                 image = cursorImage;
             userCursor = (GUICursor*)AppendSibling(
@@ -1375,7 +1375,7 @@ void GUIUser::ReleaseCursor()
 {
     if (!g_TrackGame->shuttingDown && userCursor)
         userCursor->Release();
-    userCursor = 0;
+    userCursor = NULL;
 }
 
 UIDlgContainer::~UIDlgContainer()
@@ -1386,7 +1386,7 @@ UIDlgContainer::~UIDlgContainer()
 //! nonmatching -> GUIMANAGER.md#guiusersetpointerdevice
 int GUIUser::SetPointerDevice(GUIInputDevice* device)
 {
-    GUIUser* owner = device ? device->ownerUser : 0;
+    GUIUser* owner = device ? device->ownerUser : NULL;
 
     if (owner == this)
         return 1;
@@ -1406,7 +1406,7 @@ int GUIUser::UsesDevice(InputDevice* device)
     if (!pointerDevice || pointerDevice->inputDevice == device)
         return 1;
     i = 0;
-    while ((candidate = acceptedDevices.Get(i++)) != 0) {
+    while ((candidate = acceptedDevices.Get(i++)) != NULL) {
         if (candidate->inputDevice == device)
             return 1;
     }
@@ -1432,11 +1432,11 @@ GUIInputDevice* GUIUser::FindDevice(InputDevice* device)
     if (!pointerDevice || pointerDevice->inputDevice == device)
         return pointerDevice;
     i = 0;
-    while ((candidate = acceptedDevices.Get(i++)) != 0) {
+    while ((candidate = acceptedDevices.Get(i++)) != NULL) {
         if (candidate->inputDevice == device)
             return candidate;
     }
-    return 0;
+    return NULL;
 }
 
 GUIInputDevice* GUIUser::FindEventDevice(ControlEvent* event)
@@ -1447,7 +1447,7 @@ GUIInputDevice* GUIUser::FindEventDevice(ControlEvent* event)
         return FindDevice(g_TrackGame->controlInterface->mouse);
     if (event->kind == 2 || event->kind == 3)
         return FindDevice(g_TrackGame->controlInterface->joysticks[event->device]);
-    return 0;
+    return NULL;
 }
 
 GUIInputDevice* GUIUser::GetAcceptedDevice(int index)
@@ -1463,7 +1463,7 @@ HiResMeter::HiResMeter(int flags) : GameObject(flags)
     overlayPage = -1;
     millisecondsPerCounterTick = 0;
     ClearTimers();
-    if (SetRenderContext(0))
+    if (SetRenderContext(NULL))
         counterUsable = 1;
     else
         counterUsable = 0;
@@ -1505,7 +1505,7 @@ GameObject* HiResMeter::SetRenderContext(void* context)
         millisecondsPerCounterTick = 1000.0f / start;
         return this;
     }
-    return 0;
+    return NULL;
 }
 
 void HiResMeter::ClearTickTimes()
