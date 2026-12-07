@@ -1,5 +1,6 @@
-// Shared Terrain/EcoSystem base constructor, 0x004aae20, complete 9-byte body.
-// The original translation-unit ownership is unproven; this filename is ours.
+// GroundFogableObject.cpp
+//
+// The ground fog base's constructor: no GroundFog object found yet.
 #include "GroundFogableObject.h"
 
 GroundFogableObject::GroundFogableObject()

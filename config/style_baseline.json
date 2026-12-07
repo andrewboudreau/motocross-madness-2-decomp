@@ -100,8 +100,6 @@
     "src/krusty2/Gridbase.h": {"placeholder-name": 1},
     "src/krusty2/Griddraw.cpp": {"placeholder-name": 4},
     "src/krusty2/Griddraw.h": {"placeholder-name": 14},
-    "src/krusty2/GroundFogableObject.cpp": {"addr-comment": 1},
-    "src/krusty2/GroundFogableObject.h": {"addr-comment": 3, "offset-comment": 1},
     "src/krusty2/HiResMeter.h": {"placeholder-name": 1},
     "src/krusty2/HiResMeterStorage.cpp": {"reinterpret-cast": 1},
     "src/krusty2/InlineShockAxis.cpp": {"reinterpret-cast": 2},
