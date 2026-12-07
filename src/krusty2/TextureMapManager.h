@@ -1,3 +1,7 @@
+// TextureMapManager.h
+//
+// The texture manager, with which every texture registers, and the texture
+// caches it keeps (ManagedTextureGroup, defined in TextureCache.cpp).
 #ifndef TEXTURE_MAP_MANAGER_H
 #define TEXTURE_MAP_MANAGER_H
 
@@ -11,9 +15,8 @@ class ManagedTexture;
 class TextureMap;
 class TextureMapManager;
 
-// Intrusive list of TextureMaps through their +0x08 (next) and +0x0c
-// (previous) links, with a cursor. Its methods are out of line among
-// TextureMapManager.cpp's code; the original name is unknown.
+// An intrusive list of TextureMaps through their nextTexture and
+// previousTexture links, with a cursor.
 class TextureMapList {
 public:
     TextureMapList();
@@ -32,49 +35,47 @@ public:
     int m_count;
 };
 
-// qsort comparators of ManagedTexture pointers (TextureCache.cpp).
+// qsort comparators of ManagedTexture pointers, defined in TextureCache.cpp.
 int CompareTexturesByPlannedLevel(const void* first, const void* second);
 int CompareTexturesByLevelSurplus(const void* first, const void* second);
 int CompareTexturesByUnhappiness(const void* first, const void* second);
 
-// 0x0050d800 (cdecl): fits a size list's planned levels into `budget` texels.
+// Lowers the planned levels of a size list until they fit `budget` texels.
 int FitTexturesToBudget(ContainerList<ManagedTexture*>* list, int budget);
 
 class CacheTexture;
 class PCRenderTarget;
 class PCTextureMap;
 
-// RTTI: ManagedTextureGroup : BaseObject (vtable 0x005583c0), 0x258 bytes.
-// Its code cites TextureCache.cpp. It owns ManagedTextures (+0x44) of one
-// format and the CacheTexture pages (+0x54) they are packed onto; the
-// manager keeps the groups in its +0x44 and steps through them with debug
-// keys (slot 23).
+// A texture cache: the ManagedTextures of one format and the CacheTexture
+// pages they are packed onto. The manager keeps the groups and steps
+// through them with its debug keys.
 class ManagedTextureGroup : public BaseObject {
 public:
     ManagedTextureGroup(TextureMapManager* manager, int format, int srcBlend, int destBlend);
-    virtual ~ManagedTextureGroup();           // 0x0050c2e0 (deleting wrapper 0x0050c2c0)
+    virtual ~ManagedTextureGroup();
     int SetPageCount(int count);     // sets the page count; 0 on failure
     void AddTexture(ManagedTexture* texture); // adds a texture
     void ClearUseRecords();             // clears the textures' use records
     void RestoreLostPages();             // restores lost pages
     void WriteDebugReport();             // appends a report to C:\temp\TM_debug.txt
     void RepackPages();             // repacks the pages
-    void RepackWholePages();             // 0x0050c960 (not exact)
-    void RepackWithPartialBlits();             // 0x0050dad0 (not exact)
-    void OnOutOfPageSpace();             // 0x00464e90 (shared empty body): out of page space
-    // 0x0050ef70 (manager slot 15): draws the debug-key selection into
-    // `target`; 0 unless this is the manager's selected group.
+    void RepackWholePages();             // repacks by emptying whole pages
+    void RepackWithPartialBlits();             // repacks with partial texture blits
+    void OnOutOfPageSpace();             // a texture found no page space
+    // Draws the debug-key selection into `target` (the manager's
+    // RenderPost3D); 0 unless this is the manager's selected group.
     int DrawSelection(PCRenderTarget* target);
 
-    unsigned char noRepacking;                // toggled by debug key 0x21; set: no repacking
+    unsigned char noRepacking;                // toggled by the F debug key; set: no repacking
     int groupFormat;                          // pixel format
     int groupSrcBlend;                       // D3DRENDERSTATE_SRCBLEND value
     int groupDestBlend;                      // D3DRENDERSTATE_DESTBLEND value
     int pagesByLevel[9];                      // region slots per size level kept by the last partial-blit repack
     int pageMemory;                           // pages' memory
     TextureMapManager* groupManager;
-    TextureMapList managedTextures;    // ManagedTextures, stepped through by +0x1c8
-    TextureMapList cachePages;         // CacheTexture pages, stepped through by +0x1c4
+    TextureMapList managedTextures;    // ManagedTextures, stepped through by textureCursor
+    TextureMapList cachePages;         // CacheTexture pages, stepped through by pageCursor
     TextureMapList field_0x64;
     int blitBudget;                           // ctor 0x10000; the partial-blit repack lowers mip levels while more texels than this are queued
     int maxEmptiedPages;                      // 6 / bytes per pixel; the whole-page repack empties at most this many pages once every unplaced texture fits
@@ -92,8 +93,8 @@ public:
     int textureCursor;                        // debug key cursor (textures)
     int placePasses;                          // PlaceTextures calls in the last repack
     int texelsBlitted;                        // "TexMem Blted" (x bytes/pixel); CacheTexture adds each blit rect's area
-    PeakHold texelsBlittedHistory;            // peak of +0x1d0 (5000 hold); "TexMem Blted"'s peak
-    PeakHold blitTimeHistory;                 // peak of now - +0x250; "BltTime"'s (%d)
+    PeakHold texelsBlittedHistory;            // peak of texelsBlitted (5000 hold); "TexMem Blted"'s peak
+    PeakHold blitTimeHistory;                 // peak of now - blitStartTime; "BltTime"'s (%d)
     PeakHold texturesBlittedHistory;          // peak of the blitted count; "Textures Blted %d (%d)"
     void* gdiObject;                          // GDI object (DeleteObject)
     int requestedBySize[9];                   // per size level; "Size Requested Granted" column 1
@@ -105,13 +106,13 @@ public:
     int debugPage;                            // debug overlay page (-1 until NewPage), titled "TextureManager ..."
 };
 
-// RTTI: TextureMapManager : GameObject (vtable 0x0055848c; 0x7c bytes, the
-// size Game's initialiser allocates). Its code sits among
-// TextureMapManager.cpp's literals. Names are provisional.
+// The texture manager. Every texture registers with it; it keeps the
+// texture caches, the loaders' scratch buffers and the pool of page
+// regions, and with the "TestKey" debug input steps through the caches.
 class TextureMapManager : public GameObject {
 public:
     TextureMapManager();
-    virtual ~TextureMapManager();             // 0x00510cf0 (deleting wrapper 0x00510cd0)
+    virtual ~TextureMapManager();
     virtual int Tick(float frameTime);                 // counts frames
     virtual int PrepareGeometry();
     virtual int RenderPre3D();
@@ -127,24 +128,24 @@ public:
     // Shares the texture cache limit out among the groups (on
     // AGP displays it restores every grouped texture instead).
     int ShareCacheLimit();
-    void CountTextureMemory();             // 0x00511580 (PCTextureMap slot 12 and destructor)
-    // 0x00511310 / 0x00511370: grow-only scratch buffers of at least
-    // `bytes`; 0 when the allocation fails.
+    void CountTextureMemory();             // counts texture memory (PCTextureMap's debug switch)
+    // Grow-only scratch buffers of at least `bytes`; 0 when the allocation
+    // fails.
     void* GrowScratchBuffer(unsigned int bytes);
     void* GrowSecondScratchBuffer(unsigned int bytes);
 
     TextureMapList allTextures;        // every registered texture
     ManagedTextureGroup* debugGroup;          // cache selected by the debug keys
-    int debugGroupIndex;                      // its index in +0x44
+    int debugGroupIndex;                      // its index in groups
     ContainerList<ManagedTextureGroup*> groups; // ManagedTextureGroups: CreateGroup adds, the group destructor removes, ShareCacheLimit and the debug keys walk them
     int debugKeyMode;                         // debug key mode (0-2)
-    void* scratchBuffer;                      // scratch buffer (0x00511310)
-    void* secondScratchBuffer;                // scratch buffer (0x00511370)
-    unsigned int scratchBufferSize;           // +0x5c's size
-    unsigned int secondScratchBufferSize;     // +0x60's size
+    void* scratchBuffer;                      // GrowScratchBuffer's buffer
+    void* secondScratchBuffer;                // GrowSecondScratchBuffer's buffer
+    unsigned int scratchBufferSize;           // scratchBuffer's size
+    unsigned int secondScratchBufferSize;     // secondScratchBuffer's size
     int field_0x6c;
-    BlockAllocator* regionAllocator;          // 0x30-byte region blocks
-    int frameCount;                           // frame count (slot 10)
+    BlockAllocator* regionAllocator;          // CacheTexture page regions
+    int frameCount;                           // frame count (Tick)
     int field_0x78;
 };
 

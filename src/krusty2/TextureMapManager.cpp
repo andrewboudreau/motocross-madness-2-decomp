@@ -179,10 +179,10 @@ int TextureMapManager::RenderPost3D()
     return GameObject::RenderPost3D();
 }
 
-// With the "TestKey" debug input, key 0x14 cycles the mode,
-// 0x21 toggles the selected cache's +0x08, 0x1b / 0x1a step forwards /
-// backwards (through the cache's +0x1c8 or +0x1c4 entries, or through the
-// caches) and 0x15 runs the cache's 0x0050c7e0.
+// With the "TestKey" debug input, T cycles the mode, F stops or restarts
+// the selected cache's repacking, ] and [ step forwards and backwards
+// (through the cache's textures or pages, or through the caches) and Y
+// writes the cache's debug report.
 int TextureMapManager::OnControlPress(ControlEvent* event, InputButtonState* entry)
 {
     int handled = 0;
@@ -295,9 +295,9 @@ void* TextureMapManager::GrowSecondScratchBuffer(unsigned int bytes)
     return secondScratchBuffer;
 }
 
-// On AGP displays, restores every grouped texture; otherwise
-// hands out the "TextureCacheLimit" in 0x2aaaa-byte steps, each to the group
-// with the fewest steps for its texture count.
+// On AGP displays, restores every grouped texture; otherwise hands out the
+// "TextureCacheLimit" a page at a time (256x256 at 16 bits with its mip
+// levels), each to the group with the fewest pages for its texture count.
 int TextureMapManager::ShareCacheLimit()
 {
     int count = groups.m_count;

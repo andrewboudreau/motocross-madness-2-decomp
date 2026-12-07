@@ -9,13 +9,12 @@
 #include "DebugOverlay.h"
 #include "ManagedTexture.h"
 #include "PCRenderTarget.h"
-// Only the offset-zero Game base is used (TrackGame RTTI COL 0x0055f8e0).
 #include "Game.h"
 #include "TrackGameGlobal.h"
 
 extern "C" __declspec(dllimport) int __stdcall DeleteObject(void* object);
 
-// cdecl 0x00461d40: formatted output to `file`.
+// Formatted output to a file, for the debug report.
 #include "FilePrintf.h"
 
 // Texels of a square level-`level` texture (1 for level 0, none below).
@@ -29,8 +28,7 @@ static inline int LevelArea(int level)
     return side * side;
 }
 
-// 0x00464e90 (one empty body the linker folds with others): called when a
-// texture finds no page space.
+// Called when a texture finds no page space; nothing to do.
 void ManagedTextureGroup::OnOutOfPageSpace()
 {
 }
@@ -191,8 +189,8 @@ void ManagedTextureGroup::WriteDebugReport()
     }
 }
 
-// Unless frozen by the debug key, empties the size lists and
-// repacks the pages (through 0x0050dad0 when partial texture blits are on).
+// Unless frozen by the debug key, empties the size lists and repacks the
+// pages (with partial blits when the display supports them).
 void ManagedTextureGroup::RepackPages()
 {
     if (reinterpret_cast<Game*>(g_TrackGame)->testKey && noRepacking)
@@ -240,8 +238,7 @@ static inline float PageMegabytes(ManagedTextureGroup* group, const int& pages)
 // unused ones give up their place. The pages least wanted by the planned
 // textures are emptied until the textures that need a place fit, and are
 // refilled largest level first; the figures go to the debug overlay.
-// Not exact (136 of 3742 bytes in place, 3754 compiled: retail's frame is 8
-// bytes smaller and the scalars sit in other slots; docs/TEXTUREMAPMANAGER.md).
+//! nonmatching -> TEXTUREMAPMANAGER.md#repackwholepages
 void ManagedTextureGroup::RepackWholePages()
 {
     texelsBlitted = 0;
@@ -433,7 +430,7 @@ void ManagedTextureGroup::RepackWholePages()
     evictedTextures.Clear();
 }
 
-// Where `texture` goes in `list`, kept in descending 0x005109b0 order.
+// Where `texture` goes in `list`, kept in descending unhappiness order.
 static inline int FindPosition(ContainerList<ManagedTexture*>* list, ManagedTexture* texture)
 {
     int position = 0;
@@ -446,9 +443,9 @@ static inline int FindPosition(ContainerList<ManagedTexture*>* list, ManagedText
     return position;
 }
 
-// Sorts `list` by 0x005109b0 and lowers the planned level (+0xac)
-// of the least needy texture until the planned texels fit `budget`; a
-// texture already at level 5 is dropped (level -1). Returns the texels.
+// Sorts `list` by unhappiness and lowers the planned level of the least
+// needy texture until the planned texels fit `budget`; a texture already
+// at level 5 is dropped (level -1). Returns the texels.
 int FitTexturesToBudget(ContainerList<ManagedTexture*>* list, int budget)
 {
     qsort(list->m_data, list->m_count, sizeof(ManagedTexture*), CompareTexturesByUnhappiness);
@@ -493,17 +490,16 @@ static inline ManagedTexture* LastOf(ContainerList<ManagedTexture*>* list)
     return list->Get(list->m_count - 1);
 }
 
-// The repack with partial blits. Textures used since the last
-// repack are planned at the level their use asks for and lowered, least
-// needy first (0x005109b0), until they fit the group's texels; the planned
-// level counts, topped up from the unused textures' places, become the
-// page plan (+0x18). Pages whose whole region is one texture are set aside
-// for level-8 textures, further pages are re-planned, and the textures
-// still needing a place are placed largest first, collecting those to blit
-// in +0x144. Their blits are spread over up to two passes within +0x74
-// texels; the figures go to the debug overlay.
-// Not exact (4913 of 5020 bytes in place: two of the 9-entry arrays are
-// swapped and a few overlay rows load in another order; docs/TEXTUREMAPMANAGER.md).
+// The repack with partial blits. Textures used since the last repack are
+// planned at the level their use asks for and lowered, least needy first,
+// until they fit the group's texels; the planned level counts, topped up
+// from the unused textures' places, become the page plan (pagesByLevel).
+// Pages whose whole region is one texture are set aside for level-8
+// textures, further pages are re-planned, and the textures still needing a
+// place are placed largest first, collecting those to blit in
+// blitTextures. Their blits are spread over up to two passes within
+// blitBudget texels; the figures go to the debug overlay.
+//! nonmatching -> TEXTUREMAPMANAGER.md#repackwithpartialblits
 void ManagedTextureGroup::RepackWithPartialBlits()
 {
     texelsBlitted = 0;
@@ -820,7 +816,7 @@ void ManagedTextureGroup::RepackWithPartialBlits()
     }
 }
 
-// qsort order of ManagedTexture pointers, by +0xac descending,
+// qsort order of ManagedTexture pointers, by planned level descending,
 // then by address.
 int CompareTexturesByPlannedLevel(const void* first, const void* second)
 {
@@ -832,7 +828,7 @@ int CompareTexturesByPlannedLevel(const void* first, const void* second)
     return a - b;
 }
 
-// By (+0xa8 - +0xac) descending, then by address.
+// By allocated less planned level, descending, then by address.
 int CompareTexturesByLevelSurplus(const void* first, const void* second)
 {
     ManagedTexture* a = *(ManagedTexture**)first;
@@ -843,7 +839,7 @@ int CompareTexturesByLevelSurplus(const void* first, const void* second)
     return a - b;
 }
 
-// By 0x005109b0 descending, then by address (descending).
+// By unhappiness descending, then by address (descending).
 int CompareTexturesByUnhappiness(const void* first, const void* second)
 {
     ManagedTexture* a = *(ManagedTexture**)first;
@@ -882,13 +878,7 @@ struct BltFillEffects {
 // below the top 20 rows of `target`: in mode 1 the selected texture (with
 // its use, planned level and Un/Hi/Lo state) and an outline on its page,
 // in mode 2 the selected page with every texture copied into its region.
-// The page-drawing tail sits in its own block so its locals reuse the slots
-// of dead earlier locals, and the single `return 1` (the other exits folded
-// into the page and GetDC tests) lets VC6 save ebx/esi after the "not the
-// selected group" return, as retail does (docs/VC6_SHRINK_WRAP.md). The
-// outline copies the offsets and each axis's scale into locals: a fresh
-// local is the newer x87 leaf, so `width * u` loads `u` and multiplies by
-// st(1), and `uScale + pageOffsetU` loads the scale first.
+//! codegen: the page tail in its own block, one `return 1`, the outline's locals -> TEXTUREMAPMANAGER.md#drawselection
 int ManagedTextureGroup::DrawSelection(PCRenderTarget* target)
 {
     DirectDrawSurface* surface = target->renderSurface;
