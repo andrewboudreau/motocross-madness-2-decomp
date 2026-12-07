@@ -1,3 +1,4 @@
+// Stands in for the DirectPlay SDK header (dplay.h); not original source.
 #ifndef MCM2_DIRECTPLAYMESSAGES_H
 #define MCM2_DIRECTPLAYMESSAGES_H
 

@@ -376,6 +376,10 @@ def vc6_command(root: Path, profile_flags: list[str], includes: list[Path], extr
     cl = find_child_ci(find_vc6_bin(root), 'cl.exe')
     vc98 = infer_vc98_root(root)
     incs = list(includes)
+    # src/sdk: the SDK stand-in headers, searched like tools/compile.py does
+    sdk = ROOT / 'src' / 'sdk'
+    if sdk.is_dir() and sdk not in [Path(p).resolve() for p in incs]:
+        incs.append(sdk)
     inc = find_child_ci(vc98, 'Include')
     if inc and inc.is_dir():
         incs.append(inc)

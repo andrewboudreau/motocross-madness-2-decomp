@@ -1,3 +1,4 @@
+// Stands in for Creative's EAX 1.0 SDK header (eax.h); not original source.
 #pragma once
 
 // EAX 1.0 listener reverb properties, named as in Creative's EAX 1.0 SDK

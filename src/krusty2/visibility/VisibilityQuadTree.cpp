@@ -4,7 +4,7 @@
 #include "../../reconstructed/ControlInterface.h"
 #include "visibility/VisibilityQuadTree.h"
 #include "../../reconstructed/PCCamera.h"
-#include "../../reconstructed/D3DConstants.h"
+#include "D3DConstants.h"
 
 // The unit's file statics, in .CRT$XCU order (entries 340-347): an empty
 // static (0x0052d2c0), the frozen camera (0x0052d2e0) and the query timer
@@ -21,7 +21,7 @@ PeakHold g_visibilityTickStat(5000);
 #include "math/Math3D.h"
 #include "math/FloatToIntFistp.h"
 #include "../../reconstructed/InputModifier.h"
-#include "../../reconstructed/DIKeyCodes.h"
+#include "DIKeyCodes.h"
 
 // 0x00575a98 (initialized .data) holds 0x0068acd4, the address of a .bss
 // object no method reads fields from (docs/CLIPPER_GLOBAL_CONNECTIONS.md).

@@ -1,3 +1,4 @@
+// Stands in for the DirectX 7 SDK headers (d3dtypes.h, d3dcaps.h, ddraw.h); not original source.
 #pragma once
 
 // D3DConstants.h -- DirectX 7 SDK constant values the renderer passes to the

@@ -108,7 +108,7 @@ extern int g_gridLevels;                               // 0x0056c200 bit length 
 void* DebugCalloc(unsigned int count, unsigned int size, const char* file, int line);
 // 0x0050a590 (TextureMap.h): shared texture `name` through the manager.
 #include "../../reconstructed/TextureLoader.h"
-#include "../../reconstructed/DIKeyCodes.h"
+#include "DIKeyCodes.h"
 // In-place scale (an inlined Vec3 operator*=: the factor stays on the x87 stack).
 static inline void ScaleTerrainVec3(Vec3& v, float s)
 {

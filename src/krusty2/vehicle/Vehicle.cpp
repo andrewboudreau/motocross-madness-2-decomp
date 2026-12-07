@@ -15,7 +15,7 @@
 #include "../../reconstructed/ParticleEmitters.h"
 #include "../../reconstructed/SceneManager.h"
 #include "../../reconstructed/InputModifier.h"
-#include "../../reconstructed/DIKeyCodes.h"
+#include "DIKeyCodes.h"
 #include "../../reconstructed/CarProcedural.h"
 #include "motion/CollisionCharacter.h"
 

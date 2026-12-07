@@ -1,3 +1,4 @@
+// Stands in for the DirectInput SDK header (dinput.h); not original source.
 #pragma once
 
 // DirectInput keyboard scan codes (DIK_*), as defined in the DirectX 5

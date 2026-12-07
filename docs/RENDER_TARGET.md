@@ -107,7 +107,7 @@ replace are in Git history. Tier 3 unless the entry says otherwise.
 
 ## Direct3D constants
 
-`src/reconstructed/D3DConstants.h` spells the DirectX 7 SDK values the
+`src/sdk/D3DConstants.h` spells the DirectX 7 SDK values the
 renderer passes (render states, compare functions, texture-stage states,
 primitive types, FVF codes, primitive caps, DDSD/DDSCAPS/DDLOCK flags and
 the two DDERR codes the code tests). A value is named only where the

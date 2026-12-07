@@ -15,7 +15,7 @@
 #include "../../reconstructed/BoundingBoxTreeFunctions.h"
 #include "bvh/BoundingBoxTreeQueryFunctions.h"
 #include "soultree/SoultreePhysicsObject.h"
-#include "../../reconstructed/D3DConstants.h"
+#include "D3DConstants.h"
 #include "../../reconstructed/InputModifier.h"
 
 void CollisionHullShape_Free(CollisionHullShape* s);
@@ -150,7 +150,7 @@ void CollisionObject::Configure(void* context, int broadphase, int enabled, int 
 }
 
 #include "../../reconstructed/CollisionTransforms.h"
-#include "../../reconstructed/DIKeyCodes.h"
+#include "DIKeyCodes.h"
 
 #include "../../reconstructed/GameObjectIterator.h"
 

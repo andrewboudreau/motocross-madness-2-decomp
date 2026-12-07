@@ -5,7 +5,7 @@
 #include "../../reconstructed/TrackGameGlobal.h"
 #include "../../reconstructed/TrackGame.h"
 #include "effects/ParticleManager.h"
-#include "../../reconstructed/D3DConstants.h"
+#include "D3DConstants.h"
 #include "../../reconstructed/Camera.h"
 #include "../../reconstructed/PCRenderTarget.h"
 #include "../../reconstructed/TextureMap.h"

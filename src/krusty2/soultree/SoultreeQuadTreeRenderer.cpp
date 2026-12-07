@@ -61,7 +61,7 @@ public:
 
 #include "../../reconstructed/TypeRegistry.h"   // g_TypeRegistry 0x00575744
 #include "../../reconstructed/InputModifier.h"
-#include "../../reconstructed/DIKeyCodes.h"
+#include "DIKeyCodes.h"
 
 extern QuadTree* g_collisionQuadTree;
 extern SoultreeObject** g_soultreeNodes;     // 0x00689ec4 node array (RegisterNode 0x4fedb0)

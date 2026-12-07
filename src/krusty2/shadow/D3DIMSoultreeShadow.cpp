@@ -12,7 +12,7 @@
 #include "../../reconstructed/Camera.h"
 #include "../../reconstructed/ShadowCamera.h"
 #include "../../reconstructed/PCTextureMap.h"
-#include "../../reconstructed/D3DConstants.h"
+#include "D3DConstants.h"
 #include "../../reconstructed/ClipRectangle.h"
 #include "math/FloatToIntFistp.h"
 

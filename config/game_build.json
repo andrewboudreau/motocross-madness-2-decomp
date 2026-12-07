@@ -97,7 +97,8 @@
   "bringup_flags": [],
   "includes": [
     "src/krusty2",
-    "src/reconstructed"
+    "src/reconstructed",
+    "src/sdk"
   ],
   "import_definitions": [
     "config/game-imports/blade.def",

@@ -11,7 +11,7 @@
 #include "core/GraphicsTest.h"
 #include "core/DebugAlloc.h"
 #include "math/Math3D.h"
-#include "../../reconstructed/D3DConstants.h"
+#include "D3DConstants.h"
 
 // D3DLVERTEX layout (FVF 0x1e2): position, reserved, colour, specular, texture coordinates.
 struct GraphicsTestVertex {
