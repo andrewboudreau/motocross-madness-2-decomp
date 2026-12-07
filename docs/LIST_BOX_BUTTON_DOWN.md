@@ -23,7 +23,7 @@ the complete decoded body, and both emitted and retail slot destinations.
 ## Functional build review
 
 The complete candidate is in `src/krusty2/gameui.cpp` at its retail
-position, tagged `//! nonmatching` (until 2026-11-28 in `samples/ui/`, included by the aggregate `samples/ui/GameUiNearMisses.cpp`; the move kept every score and resolved digest); the native test compiles an extract of it. It remains **nonexact: 342 bytes, 320 matching positions** under
+position, tagged `//! nonmatching`; the native test compiles an extract of it. It remains **nonexact: 342 bytes, 320 matching positions** under
 VC6 SP3 `/O2 /GR /GX /MT`. The original candidate had the same size and
 322 matching positions, but a demonstrated observable behavior difference.
 
@@ -43,16 +43,6 @@ The ignored evidence is `work/list-button35/before-fault.log`,
 `behavior-correction.json` and `corrected-proof.json`. The before/after function
 hashes, extents, scores and six relocations are retained. Original source
 ownership and complete executable equivalence are not claimed.
-
-When it was a sample, the aggregate `GameUiNearMisses.cpp` included the
-single maintained source. A same-path VC6 comparison against the saved `b94f621d` aggregate finds exactly
-one changed nondebug section: this method. All **349 other functions and 732
-other nondebug sections** remain identical, including their complete bytes,
-data, initializer/EH information and resolved relocation identities. The total
-remains 350 functions, 733 nondebug sections and 3,912 relocations, with no
-filename exception. Defined destinations are normalized to section identity
-and offset. Reproduction: `work/list-button35/check_extraction.py` and
-`same-path-preservation.json`, using `aggregate-before.obj` / `aggregate-after.obj`.
 
 The standalone has only four imports: the three existing source methods
 GetRowHeight, SelectRow and UIControl::ButtonDown, plus USER32 PtInRect. It adds

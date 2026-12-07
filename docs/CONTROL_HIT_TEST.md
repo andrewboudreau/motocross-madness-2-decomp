@@ -37,30 +37,14 @@ Unlock, so a callback can change the release receiver.
 
 ## Functional build review
 
-`src/krusty2/gameui.cpp` contains the two unchanged complete readable
-candidates, at their retail positions and tagged `//! nonmatching` (until 2026-11-28 in `samples/ui/`, included by the aggregate `samples/ui/GameUiNearMisses.cpp`; the move kept every score and resolved digest). VC6 SP3 `/O2 /GR /GX /MT` emits **328 bytes with 256 matching
+`src/krusty2/gameui.cpp` contains the two complete readable
+candidates, at their retail positions and tagged `//! nonmatching`. VC6 SP3 `/O2 /GR /GX /MT` emits **328 bytes with 256 matching
 positions** for UIButton and **303 bytes with 231 matching positions** for
 UIMultiState, against the full 354/329-byte retail bodies. Neither is strict.
 Register allocation and return-block placement differ. Their gameui.cpp
 ownership is strong inference (both lie inside the contiguous run between
 gameui.cpp `__FILE__` loads; neither loads the name itself); this is bounded
 functional evidence, not a claim of byte identity.
-
-When the bodies were still samples, the aggregate `GameUiNearMisses.cpp`
-included the same source rather than maintaining duplicate bodies. A private before/after VC6 proof against
-`7156bd98` preserves all **350 emitted functions and 732 nondebug sections**,
-including data, initializers, EH information, complete bytes and named
-relocations. The sole excluded storage is the independently checked
-`__FILE__` string for the private baseline filename versus the original
-aggregate filename. Neither extracted body uses that string. Local compiler
-label spellings are normalized to section identity plus offset. Reproduction
-and the exact report are retained in ignored
-`work/ui-hit33/check_extraction.py` and `extraction-proof.json`.
-An independent same-path comparison with the saved pre-extraction audit object
-also preserves **all 733 nondebug sections and 3,912 relocations**, with no
-filename exception: `work/ui-hit33/review_same_path.py` and
-`same-path-preservation.json`. Defined relocation destinations are compared by
-section identity and offset.
 
 The standalone's only external requirements are the existing
 `PixelFormatBytesPerPixel`, `g_TrackGame`, USER32 `PtInRect`, and CRT `__ftol` /

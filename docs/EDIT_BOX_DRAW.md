@@ -4,7 +4,7 @@
 edit-box drawing operation at **0x004738a0**. It draws the optional background
 image, positions text and the caret, requests redraws, and updates the IME
 composition position when the display's freeze-frame flag is set. It sits at
-its retail position, tagged `//! nonmatching` (until 2026-11-28 in `samples/ui/`, included by the aggregate `samples/ui/GameUiNearMisses.cpp`; the move kept every score and resolved digest).
+its retail position, tagged `//! nonmatching`.
 
 The method remains **nonexact: 968 candidate bytes versus 973 retail bytes,
 76 matching positions after relocation resolution**. The texture block stores
@@ -12,8 +12,7 @@ The method remains **nonexact: 968 candidate bytes versus 973 retail bytes,
 path, which VC6 cross-jumps from one statement): the linked masked score rises
 from 0.830 to 0.873 (aligned 215 of 310 against 199 with the old per-arm
 stores, 975 bytes and 206 positions). Behavior is unchanged: every path
-restores the saved count. The standalone grouping does not establish original
-translation-unit ownership.
+restores the saved count.
 
 ## Identity and complete extent
 

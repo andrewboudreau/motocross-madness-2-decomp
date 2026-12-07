@@ -14,30 +14,19 @@ Its two returns are at `0x0047b564` and `0x0047b56b`. All direct branches stay
 within that extent; four NOPs precede the next function at `0x0047b570`.
 There are exactly two calls, both virtual: texture slot 13 at `0x0047b4a8`
 and slot 14 at `0x0047b558`. There is no EH registration, direct helper call,
-global access, allocation or switch table. The historical 120/220 sample
-headline uses the correct full retail extent in this case.
+global access, allocation or switch table.
 
 ## Functional build review
 
-`src/krusty2/gameui.cpp` contains the unchanged complete readable
-candidate, at its retail position and tagged `//! nonmatching` (until 2026-11-28 in `samples/ui/`, included by the aggregate `samples/ui/GameUiNearMisses.cpp`; the move kept every score and resolved digest). Authentic VC6 SP3 `/O2 /GR /GX /MT` emits **220 bytes with 119 matching
+`src/krusty2/gameui.cpp` contains the complete readable
+candidate, at its retail position and tagged `//! nonmatching`. Authentic VC6 SP3 `/O2 /GR /GX /MT` emits **220 bytes with 119 matching
 positions** against the full retail body (120 before the 2026-12-07 row
 loop; 75 of 84 instructions aligned, was 49). It remains nonexact: the key's
 OR order and the Unlock result differ ([forms tried](#forms-tried)). Its gameui.cpp
 ownership is strong inference (the contiguous run between gameui.cpp `__FILE__`
 loads); bounded native behavior evidence does not establish byte identity.
 
-When it was a sample, `GameUiNearMisses.cpp` included the same body at its
-original position. The
-saved same-path aggregate from baseline `9e92f134` and the extracted aggregate
-have identical **733 nondebug sections and 3,912 relocations**, including
-complete function bytes, data, initialization, EH and filename storage. There
-are no filename exceptions. Defined relocation destinations are compared by
-section identity plus offset, and undefined destinations by name. The ignored
-proof is retained in `work/texture-color34/check_extraction.py` and
-`same-path-preservation.json`, with `aggregate-before.obj` / `aggregate-after.obj`.
-The standalone and aggregate versions of this function also have identical
-complete bytes and relocations. The standalone has no external imports and no
+The standalone has no external imports and no
 initialization or EH sections.
 
 The actual PCTextureMap primary RTTI table at `0x00555fec`, object offset zero,
