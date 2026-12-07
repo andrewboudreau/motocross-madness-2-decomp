@@ -207,7 +207,7 @@ tag per definition:
 |---|---|---|
 | S1 | Done 2026-12-07: address comments where a binding or calibration case holds the address (4,940 comments in 340 files) | token_equiv; objproof 222 IDENTICAL |
 | S2 | Done 2026-12-07: offset, slot and size annotations the compiler's layout confirms (4,003 comments in 185 files) | token_equiv 185 files; objproof 198 units IDENTICAL; kept-text check |
-| S3 | Prose to unit docs, file headers rewritten, tags added, worst files first. Pilot done 2026-12-07: TrackGame.h and CollisionObject (736 flagged lines to 170; 52 `//!` tags; the evidence in TRACKGAME.md, UIINFO.md, NAMING.md and the new COLLISIONOBJECT.md); the rules are [SOURCE_STYLE.md](SOURCE_STYLE.md). Next: GameUi, KrustyBike, Griddraw.h | token_equiv per commit; objproof IDENTICAL |
+| S3 | Prose to unit docs, file headers rewritten, tags added, worst files first. Pilot done 2026-12-07: TrackGame.h and CollisionObject (736 flagged lines to 170; 52 `//!` tags; the evidence in TRACKGAME.md, UIINFO.md, NAMING.md and the new COLLISIONOBJECT.md); the rules are [SOURCE_STYLE.md](SOURCE_STYLE.md). Done 2026-12-07, five batches, 31 files, 2,699 flagged lines to 0, 277 tags: Vehicle, Bike, Motnctrl, the D3DIM character pair, Terrain, FollowCam, BikeRace.h, gameui; the physics bodies, Tire, BikeAI; the shadows, D3DIMSoulTree, SceneManager.h, Camera.h, SceneCallbacks.cpp. In progress: SoulTreePhysics and soultree, the UI and dialog headers, the engine core, KrustyBike, and Griddraw with SoultreeObject.h and the input devices | token_equiv per commit; objproof IDENTICAL |
 | S4 | Function braces on their own line; `#ifndef NAME_H` guards | token_equiv; preprocessor diff for guards |
 | S5 | Decimal line numbers, `NULL`, SDK spellings in one compat header, `min`/`max` | token_equiv `--values`, then objproof IDENTICAL |
 | S6 | Identifier casing and names from retail strings (`LpGame`, `LpNetworkInterface`, DDERR names) | objproof NAME-ONLY, sentinels |
@@ -241,7 +241,7 @@ equivalent and `objproof` the 198 affected units IDENTICAL. The
 `offset-comment` count fell from 6,445 lines to 3,370; most of the rest are
 offsets inside sentences, which S3 rewords. The 20 disagreements
 are comments about another object (18 message fields that name their source's
-offsets, FollowCamera.h:139, Recorder.h:20); S3 rewrites them.
+offsets, one in FollowCamera.h and one in Recorder.h); S3 rewrites them.
 
 ### W6. Types and names (L)
 
@@ -325,9 +325,10 @@ attempts.
 
 - One function registry: calibration cases, `targets.json`, near-miss rows and
   doc-quoted extents become data under `config/`; no tool parses docs.
-- Tests: a shared compile cache, the pin registry, no hard-coded count asserts,
-  the 66 connection modules folded into about 12 per-subsystem retail-fact
-  tests.
+- Tests: a shared compile cache, the pin registry, no hard-coded count asserts
+  (done 2026-12-07: 120 measurements of our build in 87 modules moved into the
+  registry), the 66 connection modules folded into about 12 per-subsystem
+  retail-fact tests.
 - Docs: from 257 files to about 110: README, BUILDING, STATUS and NONEXACT
   (generated), MATCHING, UNITS, EVIDENCE, NAMING, `docs/compiler/`, and one doc
   per original unit. The doc lint is in static_check (2026-12-07); its
