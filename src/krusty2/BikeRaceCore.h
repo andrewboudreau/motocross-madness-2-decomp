@@ -1,4 +1,10 @@
-// Complete canonical BikeRace declaration; helper classes remain in BikeRace.h.
+// BikeRaceCore.h
+//
+// The race: the track and its probes, the start objects, the racers, the start
+// countdown, the race camera's targets, the replay recorder and ghost, the chat
+// and the debug views. Units that only need the class include this file;
+// BikeRace.h adds what the race shares with the racers, the race events and the
+// replay records.
 #ifndef BIKE_RACE_CORE_H
 #define BIKE_RACE_CORE_H
 
@@ -28,12 +34,12 @@ struct RaceStatusNode;
 class BikeRace : public GraphicsTest {
 public:
     explicit BikeRace(int flags);
-    virtual ~BikeRace();                      // 0x0041cf30 (deleting wrapper 0x00417eb0)
+    virtual ~BikeRace();
     // Per frame: the replay recorder, the race start, the
     // flag girl and the debug page.
     virtual int Tick(float frameTime);
     // Debug drawing (the track, the probes and the debug lines
-    // other files leave in globals) while +0x34 is set.
+    // other files leave in globals) while debugDraw is set.
     virtual int Render3D();
     virtual int SetPaused(int value);
     virtual int OnChar(int character);
@@ -43,90 +49,91 @@ public:
     // Keys: chat, camera targets, debug toggles and the debug
     // object picker.
     virtual int OnControlPress(ControlEvent* event, InputButtonState* entry);
-    // Control 6 (modifier 0x80) toggles drawChildren (+0x3fd).
+    // Control 6 (modifier 0x80) toggles drawChildren.
     virtual int OnControlRelease(ControlEvent* event, InputButtonState* entry);
 
-    // Inline (bikerace.h line 0xd3; the destructor 0x0041cf30): frees the
-    // +0xc8 gate list.
+    // Frees the gate list (inline, in BikeRace.h; the destructor calls it).
     void FreeGateList();
 
-    // 0x00417ed0 (ret 0x24; QuarryStuntEvent.cpp's loader calls it after
-    // the constructor): sets the race up in `owner`'s scene: the track file
-    // and its probes, the start objects, the flag girl, the number and bonus
-    // overlays, the replay recorder, the loader 0x00419970, the dialogs,
-    // the sound and the plate numbers. Returns this, or 0 after Release.
+    // Sets the race up in `owner`'s scene once it is constructed: the track
+    // file and its probes, the start objects, the flag girl, the number and
+    // bonus overlays, the replay recorder, the racers (CreateRacers), the
+    // dialogs, the sound and the plate numbers. Returns this, or 0 after
+    // Release.
     BikeRace* Create(void* owner, ParticleManager* particles, LightManager* lights,
                                     TextureContext* textures, Terrain* terrain,
                                     KrustyBikeCamera* camera, Scene* scene, RaceGateEvent* event,
                                     ProjectedShadow* shadow);
-    // 0x00419970 (ret 0x14): loads the rider models and creates the racers;
-    // 0 on failure.
+    // Loads the rider models and creates the racers; 0 on failure.
     int CreateRacers(void* owner, LightManager* lights, TextureContext* textures,
                               Terrain* terrain, RaceGateEvent* event);
-    // The racer numbers 1..+0x158 ordered by championship points.
+    // The racer numbers 1..racerCount ordered by championship points.
     void RankByPoints(int* order);
     // Appends a node for `source[index]` at `*tail`.
     int AppendNode(int index, RaceGatePose* source,
                    RaceGate*** tail, float scale, float height);
     // One node per entry of `owner`; 0 when an allocation fails.
     int BuildNodeList(RaceGateEvent* owner);
-    // Sets +0x189 from the track distance between +0xf8 and +0x134.
+    // Sets startBeforeFinish from the track distance between the start and
+    // finish probes.
     int UpdateTrackSeparation();
     void SetSceneTime(float time);   // the scene's time
     int AnyRacerRemote();              // whether a racer is remote
     // Replaces id `from` with `to` in `character`'s mesh groups.
     void ReplaceMeshId(D3DIMSoultreeCharacter* character, int from, int to);
-    // Points the camera at racer +0x14c (when it follows a
-    // racer) or at scene object +0x154 / +0x150; 0 when that one is hidden.
+    // Points the camera at targetRacer (while it follows a racer), or else
+    // at the shadow caster targetCaster (`caster`) or the scene entry
+    // targetEntry; 0 when that one is hidden.
     int AimCamera(int caster);
     KrustyBike* RacerAtIndex(int index);
     // The next (`forward`) or previous camera target: a racer
     // (`racers`), a scene object or a shadow caster.
     void NextCameraTarget(int forward, int racers, int objects);
-    void ToggleReplayPause(int pauseOnly); // pauses, or with 0 toggles, +0x3f8
+    void ToggleReplayPause(int pauseOnly); // pauses the replay, or with 0 toggles replayPaused
     KrustyBike* NextBike(int* iterator);
     void HandlePlayerLeft(int player);
     void SaveReplay(char* path, char* description); // saves the recording, copies VCRtape.dat to `path`
-    // 0x00420650 (InGameProcs.cpp ExitDlg): restarts the race; `mode` 0
-    // plays the replay just recorded, otherwise records a new one.
+    // Restarts the race (InGameProcs.cpp's ExitDlg); `mode` 0 plays the
+    // replay just recorded, otherwise records a new one.
     void RestartRace(int mode, char* path, char* description);
     void RestartReplay();             // restarts the replay and ghost
-    // Writes two positions relative to `reference`.
+    // The start grid: writes the position of slot `flags` to `a` and the
+    // start direction to `b` (`reference` is the gate event of a gate race).
     void WriteRelativePositions(Vector3* a, Vector3* b, void* reference, int flags);
     void ResetStartCountdown();
-    // The recorder callback's work (0x004230e0 forwards to it).
+    // The recorder callback's work (RecorderCallback forwards to it).
     int RecordFrame(int kind, void* data, int flag, int recorderId, int* keep, int time);
     void ClearRacerParts();             // zeroes every racer's parts
     void DrawTrack(Track* track); // draws the track
     void ClearAiRacerParts(int index);    // zeroes an AI racer's parts
     void SetDetailLevel(int level);    // detail level
 
-    unsigned char debugDraw;                  // toggled by control 0x1f (modifier 0x80): slot 14 draws the track, probes and debug lines
+    unsigned char debugDraw;                  // toggled by control 0x1f (modifier 0x80): Render3D draws the track, probes and debug lines
     unsigned char field_0x035[0x38 - 0x35];
     KrustyBike* localRacer;        // its own racer
     KrustyBike** racerSlots;       // all racers, by racer slot
-    KrustyBike** aiRacers;       // AI racers (TrackGame+0x2d94 of them)
+    KrustyBike** aiRacers;       // AI racers (the race settings' aiRacerCount of them)
     RaceSound* raceSound;          // the RaceSound object (RaceSound::Create in the setup)
     Track* raceTrack;
-    Terrain* raceTerrain;  // Create's terrain argument; QueryGround (Terrain 0x00507c10) puts probes/debug lines on the ground; grid scale
+    Terrain* raceTerrain;  // Create's terrain; QueryGround puts the probes and debug lines on the ground, and its grid sizes the start grid
     KrustyBikeCamera* raceCamera;            // the race camera
     ParticleManager* particleManager;  // Create's particles argument (QuarryStuntEvent passes its particleManager); forwarded to every racer loader
     Scene* raceScene;
     ProjectedShadow* raceShadow;  // Create's shadow argument (ProjectedShadow); camera targeting clears it and adds the target's casters
     GameObject* youIndicator;                 // the spinning "youind.slt" marker over the local racer
-    CollisionCharacter* startGate;         // the scene's "StartGate.slb" entry; reset by a restart (slot 5)
+    CollisionCharacter* startGate;         // the scene's "StartGate.slb" entry; a restart enables it again
     int startGateEntry;                       // its scene animation entry index
     CollisionCharacter* thirtySecondMan;   // the scene's "30SecMan.slt" entry
     int thirtySecondManEntry;                 // its scene animation entry index
-    D3DIMSoultreeCharacter* flagGirl;    // the flag girl (0x0041ea60's argument)
-    int flagGirlState;  // flag girl motion state: 0 Stand, 1 first FlagStart, 3 second FlagStart, 4 FlagLoop (slot 10)
+    D3DIMSoultreeCharacter* flagGirl;    // the flag girl
+    int flagGirlState;  // flag girl motion state: 0 Stand, 1 first FlagStart, 3 second FlagStart, 4 FlagLoop (Tick)
     float aiSettings[11];  // Create's 11 constants: [0..1]/[5..6] AI skill ranges, [8..10] AI stunt chance % by difficulty
     int lodDebugPage;
     int targetIndex;                          // caster or scene entry index the camera targets
     unsigned char targetKind;                 // camera target: 0xff a racer, 0 a static caster, 1 a scene entry
     unsigned char field_0x0b1[0xb4 - 0xb1];
     ObjectPicker* objectPicker;                // debug object picker
-    int forceAiStep;  // KrustyBike slot 49 takes the BikeAI step 0x00413200 when aiKind or this is set; Create clears it
+    int forceAiStep;  // KrustyBike::SimulateFrame takes the AI step (SimulateAIFrame) when aiKind or this is set; Create clears it
     BonusObjectManager* scoreBoard;           // score board: BonusObjectManager::SetupCounter's object
     int digitCounter;                         // NumberObjectManager::SetupDigits's object
     RaceStatusNode* statusList;  // race status list: BuildStatusList/FreeStatusList/UpdateLapRace/UpdateGateRace operand
@@ -140,8 +147,8 @@ public:
     int targetCaster;                         // static model caster the camera cycles to
     int racerCount;                          // racer count
     float startCountdown;                     // seconds until the start (8.2 with the 30SecMan, else 5.2)
-    float startGateTimer;                     // set to 5 at the start; at 0 the start gate entry restarts (slot 10)
-    Vector3 gridFirstSlot;                      // start grid: first slot (0x004210f0)
+    float startGateTimer;                     // set to 5 at the start; at 0 the start gate entry restarts (Tick)
+    Vector3 gridFirstSlot;                      // start grid: first slot (WriteRelativePositions)
     Vector3 gridSlotStep;                      // start grid: step between slots
     Vector3 gridDirection;                      // start grid: direction
     bool gridReady;                           // WriteRelativePositions computed the start grid (cleared by a restart)
@@ -160,12 +167,12 @@ public:
     KrustyVCR* replayVcr;                   // replay being recorded or played
     KrustyVCR* ghostVcr;                   // ghost
     VCRFile* vcrFile;                  // VCR file the replay and ghost recordings open
-    float recordTickTime;                     // the tick record slot 10 queues (+0x1ac..+0x1b7): replay length
+    float recordTickTime;                     // with the next two, the tick record Tick queues: replay length
     int recordTickCount;                      // ticks queued since the replay restarted
-    int recordTickRecordCount;  // tick record's 3rd dword: records per tick (racers, +1 tag ball, x2 with score records)
+    int recordTickRecordCount;  // the tick record's third word: records per tick (racers, +1 tag ball, x2 with score records)
     float replayTime;                        // replay time
     float replayLength;                        // replay length
-    float recorderTickElapsed;                        // seconds since the last recorder tick (slot 10)
+    float recorderTickElapsed;                        // seconds since the last recorder tick (Tick)
     float replaySeekTarget;                        // replay seek target, -1 when none
     float bestGhostLength;                    // best ghost lap length (FLT_MAX until one is recorded); seeds the racer's fastestLap
     float ghostTimeLimit;                        // "VCRGhostTimeLimit"
@@ -182,9 +189,9 @@ public:
     bool replayPaused;                         // ToggleReplayPause
     bool replayStepFrame;                      // ButFrame: advance one frame
     bool recorderTickDue;                     // a short record packet is due this frame
-    bool scoreRecordDue;  // set every 20th recorder tick (event 0/stunt); KrustyBike 0x00492670 then records message 10 (score)
-    unsigned char isRecording;                // recording (0x00420650)
-    unsigned char drawChildren;               // 1 by the constructor, toggled by control 6 (slot 22): slot 14 runs GameObject's draw only when set
+    bool scoreRecordDue;  // set every 20th recorder tick (event 0/stunt); KrustyBike::SendFullState then records message 10 (score)
+    unsigned char isRecording;                // recording (set by the setup and by RestartRace)
+    unsigned char drawChildren;               // 1 by the constructor, toggled by control 6 (OnControlRelease): Render3D runs GameObject's draw only when set
 };
 
 #endif

@@ -1,3 +1,10 @@
+// bikerace.cpp
+//
+// The race (BikeRaceCore.h): it loads the track, the start objects and the
+// racers, counts the start down, keeps the network players in step and
+// carries the chat, aims the race camera, records and plays back the replay
+// and the ghost, restarts the race, lays out the start grid and draws the
+// debug views.
 #include "Terrain.h"
 #include "GUIManagerCore.h"
 #include "CollisionCharacter.h"
@@ -32,9 +39,8 @@
 #include "TextureMap.h"
 #include "RaceMode.h"
 #include "CameraState.h"
-// DINPUT.H scan codes tested below (values from the VC98 header; see
-// DIKeyCodes.h). Defined here because including DIKeyCodes.h changes the
-// unit's RTTI COMDAT order.
+// The DirectInput key codes the race tests (DINPUT.H's values).
+//! codegen: these thirteen defined here; DIKeyCodes.h would reorder the RTTI COMDATs -> BIKERACE.md#key-codes
 #define DIK_ESCAPE   0x01
 #define DIK_5        0x06
 #define DIK_LBRACKET 0x1a
@@ -49,8 +55,9 @@
 #define DIK_DOWN     0xd0
 #define DIK_NEXT     0xd1
 
-// A truncating copy into a `size`-byte buffer (as dlgprocs.cpp); retail
-// evaluates `source` once for the length and again for the copy.
+// Copies at most `size` - 1 characters of `source` into `dest` and
+// terminates them, as dlgprocs.cpp does; `source` is read twice, for the
+// length and for the copy.
 #define COPY_TEXT(dest, source, size)                              \
     {                                                              \
         int length = strlen(source);                               \
@@ -59,16 +66,13 @@
         (dest)[copied] = 0;                                        \
     }
 
-// The four vector constants of src/krusty2/Math3D.h: 0x00578e60,
-// 0x00578e70, 0x00578e80 and 0x00578e50, initialised by
-// 0x0041cdf0..0x0041cf2b.
+// The zero vector and the three unit axes.
 static const Vector3 kVec3Zero = Vector3(0.0f, 0.0f, 0.0f);
 static const Vector3 kVec3XAxis = Vector3(1.0f, 0.0f, 0.0f);
 static const Vector3 kVec3YAxis = Vector3(0.0f, 1.0f, 0.0f);
 static const Vector3 kVec3ZAxis = Vector3(0.0f, 0.0f, 1.0f);
 
-// 0x00578e8c (.bss, after the vectors): the replay recorder's last tick
-// time (0x00421d50).
+// The replay recorder's last tick time (RecordFrame).
 static float s_UnknownStatic578e8c;
 
 static inline Vector3 operator+(const Vector3& a, const Vector3& b)
@@ -203,8 +207,8 @@ BikeRace::BikeRace(int flags) : GraphicsTest(flags)
     debugDraw = 0;
 }
 
-// Inline: the racers in the race, own and AI (a single player race) or
-// own and remote.
+// The racers in the race: own and AI (a single player race) or own and
+// remote.
 static inline int CountRaceRacers()
 {
     if (g_TrackGame->playerCount == 1) {
@@ -217,11 +221,8 @@ static inline int CountRaceRacers()
 }
 
 // The length of `v` (1 without a square root for unit vectors); the setup
-// restores the lengths D3DRMVectorRotate's unit results lose. Retail squares
-// x, y and z in that order, stores z*z to a stack temporary and adds it to
-// x*x + y*y (0x004188d8, 0x00418a1c). With the three squares named, the named
-// x + y partial sum is what keeps that order: summed in one expression, VC6
-// reassociates the three stack values as (y*y + z*z) + x*x instead.
+// restores the lengths D3DRMVectorRotate's unit results lose.
+//! codegen: the squares and the x + y partial sum named -> BIKERACE.md#create
 static inline float VectorLength(const Vector3& v)
 {
     float xx = v.x * v.x;
@@ -239,11 +240,7 @@ static inline Vector3 ScaledVector(const Vector3& v, float scale)
     return Vector3(v.x * scale, v.y * scale, v.z * scale);
 }
 
-// Not exact (6758 of 6768 bytes with the jump table): every
-// instruction is retail's; one store in the girl offset copy (0x0041885d,
-// girlOffset.z) is scheduled after the box offset's fadd where retail puts it
-// before. The shared `length` local of the girl block keeps CreateRacers in
-// its declaration-count window (docs/BIKERACE.md).
+//! nonmatching -> BIKERACE.md#create
 BikeRace* BikeRace::Create(void* owner, ParticleManager* particles, LightManager* lights,
                                           TextureContext* textures,
                                           Terrain* terrain, KrustyBikeCamera* camera,
@@ -596,8 +593,6 @@ BikeRace* BikeRace::Create(void* owner, ParticleManager* particles, LightManager
     g_MemTagStack->Push("Audio");
     RaceSound* sound = new(__FILE__, 0x347) RaceSound(1);
     raceSound = sound->Create(renderContext, this, raceCamera, 6);
-    // This upcast stays: VC6 schedules CreateRacers differently when an odd
-    // number of the casts above it are dropped.
     AppendChild((GameObject*)raceSound, -1);
     g_MemTagStack->Push("BikeRace");
     if (g_TrackGame->mode.forceFeedback) {
@@ -652,21 +647,22 @@ static inline void RandomSkill(float& skill, const float& base, const float& ran
 }
 
 // Start grid entry i (a nonzero racerIndex marks an AI racer of that
-// player's host); the loader reads it through g_TrackGame each time.
+// player's host).
+//! codegen: read through g_TrackGame at each use -> BIKERACE.md#createracers
 static inline GridEntry& GridPlayer(int i)
 {
     return g_TrackGame->mode.raceSettings.gridOrder[i];
 }
 
-// Event AI racer n's record in the event manager; read through g_TrackGame
-// each time (retail keeps only the byte offset n * 0x50 live).
+// Event AI racer n's record in the event manager.
+//! codegen: read through g_TrackGame at each use -> BIKERACE.md#createracers
 static inline EventAiRacerRecord& EventAi(int n)
 {
     return g_TrackGame->eventManager->aiRacers[n];
 }
 
-// The front end's bike, manufacturer and rider tables, read through
-// g_TrackGame at each use as retail does.
+// The front end's bike, manufacturer and rider tables.
+//! codegen: these three read through g_TrackGame at each use -> BIKERACE.md#createracers
 static inline BikeRaceBikeRecord& UiBike(int i)
 {
     return ((BikeRaceBikeRecord*)g_TrackGame->ui->bikes)[i];
@@ -682,12 +678,7 @@ static inline BikeRaceManufacturerRecord& UiRider(int i)
     return ((BikeRaceManufacturerRecord*)g_TrackGame->ui->riders)[i];
 }
 
-// Not exact (13400 of 13428 strict, linked 1.0): one prologue
-// store slot, register choices at 0x00419b0d and 0x00419b39, a load/store
-// order at 0x00419bf0, the SIB order of one curve copy (0x0041b124) and the
-// own texture pair swapped in the frame. The order of `xor edi, edi` and
-// `mov ebx, 1` at +538 moves with the unit's declaration count
-// (docs/BIKERACE.md).
+//! nonmatching -> BIKERACE.md#createracers
 int BikeRace::CreateRacers(void* owner, LightManager* lights, TextureContext* textures,
                                     Terrain* terrain, RaceGateEvent* event)
 {
@@ -2072,10 +2063,9 @@ int BikeRace::AimCamera(int caster)
     return 1;
 }
 
-// Inline: racer `index` in camera order (own racer first, then the AI or
-// remote racers). The player count is read at each test: retail re-tests
-// `playerCount > 1` after the `index == 0` miss (`cmp ecx, 1` twice at
-// 0x0041f2f6/0x0041f304), which a `players` local lets VC6 thread away.
+// Racer `index` in camera order (own racer first, then the AI or remote
+// racers).
+//! codegen: the player count read at each test -> BIKERACE.md#nextcameratarget
 inline KrustyBike* BikeRace::RacerAtIndex(int index)
 {
     if (g_TrackGame->playerCount == 1 && index == 0) {
@@ -2087,10 +2077,7 @@ inline KrustyBike* BikeRace::RacerAtIndex(int index)
     return aiRacers[index - g_TrackGame->playerCount];
 }
 
-// Not exact (887 bytes against 881, 313 strict, linked 0.829):
-// retail keeps 0 in edx from the first instruction (re-zeroed after calls)
-// and has three copies of the AimCamera tail call; the branches and calls
-// are retail's (docs/BIKERACE.md).
+//! nonmatching -> BIKERACE.md#nextcameratarget
 void BikeRace::NextCameraTarget(int forward, int racers, int objects)
 {
     int caster;
@@ -2897,7 +2884,7 @@ static inline float DotProduct(const Vector3& a, const Vector3& b)
     return a.x * b.x + a.y * b.y + a.z * b.z;
 }
 
-float FastInvSqrt(float x); // 0x00460c00 (FastMath)
+float FastInvSqrt(float x); // FastMath.cpp
 
 static inline Vector3& operator-=(Vector3& v, const Vector3& o)
 {
@@ -2918,20 +2905,17 @@ static inline Vector3 Scale(const Vector3& v, float s)
 }
 
 float Vec3Dot(const Vector3* a, const Vector3* b); // (a.y*b.y + a.x*b.x) + a.z*b.z
-// 0x005015b0 (cdecl, hidden result pointer): v * s; linked to Vec3ScaleCall.
-Vector3 Vec3ScaleCall(const Vector3& v, float s);
+Vector3 Vec3ScaleCall(const Vector3& v, float s); // v * s
 
-// Vector3::Vector3(float, float, float), 0x00404e60: the out-of-line copy retail
-// calls at most grid sites below (its float arguments round each component);
-// linked to Vec3Call's constructor (the same body).
+// A Vector3 built by Vector3's out-of-line constructor, whose float
+// arguments round each component.
+//! codegen: the constructor called, not expanded -> BIKERACE.md#writerelativepositions
 struct Vector3Call : Vector3 {
     Vector3Call(float x_, float y_, float z_);
 };
 
-// Retail calls the out-of-line dot 0x0040ae30 and scale 0x005015b0 here: the length is
-// summed (y + x) + z, and the inverse square root is rounded to float as the scale's
-// argument. The TU-local DotProduct sums (z + y) + x, and an inline Scale multiplies by
-// the unrounded FastInvSqrt result (emu_diff case bikerace_write_relative_positions).
+// v scaled to unit length (v itself when it already has unit length).
+//! codegen: the dot product and the scale called -> BIKERACE.md#writerelativepositions
 static inline Vector3 Normalize(const Vector3& v)
 {
     float length = Vec3Dot(&v, &v);
@@ -2941,8 +2925,8 @@ static inline Vector3 Normalize(const Vector3& v)
     return Vec3ScaleCall(v, FastInvSqrt(length));
 }
 
-// The helpers at the sites where retail constructs through 0x00404e60. The
-// inline forms let VC6 keep a product in a register where retail rounds it.
+// A scale, a sum and a difference built through Vector3Call.
+//! codegen: these three round through the constructor -> BIKERACE.md#writerelativepositions
 static inline Vector3 ScaleCall(const Vector3& v, float s)
 {
     return Vector3Call(s * v.x, s * v.y, s * v.z);
@@ -2958,15 +2942,12 @@ static inline Vector3 SubCall(const Vector3& a, const Vector3& b)
     return Vector3Call(a.x - b.x, a.y - b.y, a.z - b.z);
 }
 
-// 0x00421cb0 / 0x00421d00 (cdecl, hidden result pointer): the out-of-line Vector3
-// operator+ and operator- event 4 calls; linked to Vec3AddCall / Vec3SubtractCall.
+// Vector3's out-of-line sum and difference, for the Tag event's grid.
+//! codegen: these two called, not expanded -> BIKERACE.md#writerelativepositions
 Vector3 BikeRaceAddCall(const Vector3& a, const Vector3& b);
 Vector3 BikeRaceSubtractCall(const Vector3& a, const Vector3& b);
 
-// Not exact (2960 bytes against 2981, 466 strict, linked
-// 0.981): the call sequence is retail's (17 out-of-line Vector3
-// constructors, six scales, four dots and inverse square roots); register
-// choice and scheduling differ (docs/BIKERACE.md).
+//! nonmatching -> BIKERACE.md#writerelativepositions
 void BikeRace::WriteRelativePositions(Vector3* a, Vector3* b, void* reference, int count)
 {
     if (gridReady && count != 0) {
@@ -3012,8 +2993,7 @@ void BikeRace::WriteRelativePositions(Vector3* a, Vector3* b, void* reference, i
         gridSlotStep = Vector3(b->z, 0.0f, -b->x);
         gridFirstSlot = *a - Scale(Scale(Scale(gridSlotStep, 6.75f), raceTerrain->gridCellSize), side);
         {
-            // Scaled in place through a reference: retail multiplies each
-            // component at [eax], [eax + 4], [eax + 8] (0x00421453).
+            // The racers share 15.5 grid cells across the track.
             float step = raceTerrain->gridCellSize * 15.5f / (racerCount + 1) * side;
             Vector3& slotStep = gridSlotStep;
             slotStep.x *= step;
@@ -3079,7 +3059,7 @@ void BikeRace::WriteRelativePositions(Vector3* a, Vector3* b, void* reference, i
     gridReady = true;
 }
 
-// Inline: TrackGame+0x568's tag ball, reloaded at each use.
+// The Tag event's ball, read through g_TrackGame at each use.
 static inline TagBall* Ball()
 {
     return g_TrackGame->tagEvent->ball;
