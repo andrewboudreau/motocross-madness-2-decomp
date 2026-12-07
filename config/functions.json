@@ -680,7 +680,7 @@
       "measured": {"symbol": "?SetPointerDevice@GUIUser@@QAEHPAVGUIInputDevice@@@Z", "object": "GUIManager.obj", "score": 0.889, "size": 52, "first_divergence": {"offset": 18, "retail": "test edx, edx", "built": null}}
     },
     "0x0048a5b0": {
-      "extent": {"end": "0x0048d77c", "docs": ["KRUSTY3DOBJECTS.md#evidence"]}
+      "extent": {"end": "0x0048d77c", "docs": ["KRUSTY3DOBJECTS.md#unit"]}
     },
     "0x0048b100": {
       "unit": "src/krusty2/Krusty3DObjects.cpp",
