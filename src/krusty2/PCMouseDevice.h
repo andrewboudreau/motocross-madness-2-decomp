@@ -1,12 +1,15 @@
+// PCMouseDevice.h
+//
+// The DirectInput mouse.
 #pragma once
 
 #include "MouseDevice.h"
 
-// RTTI: PCMouseDevice : MouseDevice.
+// The system mouse. Update queues its button events on the ControlInterface
+// and feeds x and y to the bindings.
 class PCMouseDevice : public MouseDevice {
 public:
-    // No destructor is declared: retail's 0x004c4910 is compiler-generated
-    // (wrapper 0x004c48f0).
+    // No destructor: the compiler generates it.
     PCMouseDevice();
 
     virtual int CreateDevice();
@@ -16,5 +19,5 @@ public:
     virtual int Update(int value);
 
 protected:
-    int movement[4];           // movement (+0x2d8 x, +0x2dc y); cleared by the constructor
+    int movement[4];           // DIMOUSESTATE: x, y, the wheel and the buttons; the constructor clears it
 };

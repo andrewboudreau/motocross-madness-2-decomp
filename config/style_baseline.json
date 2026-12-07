@@ -247,7 +247,7 @@
     "src/krusty2/PCInputDeviceType.cpp": {"brace-same-line": 46},
     "src/krusty2/PCJoystickDevice.h": {"pragma-once": 1, "include-guard": 1},
     "src/krusty2/PCKeyboardDevice.h": {"pragma-once": 1, "include-guard": 1},
-    "src/krusty2/PCMouseDevice.h": {"addr-comment": 2, "offset-comment": 1, "pragma-once": 1, "include-guard": 1},
+    "src/krusty2/PCMouseDevice.h": {"pragma-once": 1, "include-guard": 1},
     "src/krusty2/PCRenderTarget.cpp": {"offset-comment": 1, "status-comment": 1, "brace-same-line": 27},
     "src/krusty2/PCRenderTarget.h": {"addr-comment": 4, "offset-comment": 11, "placeholder-name": 3, "pragma-once": 1, "include-guard": 1},
     "src/krusty2/PCTexMap.cpp": {"addr-comment": 4, "offset-comment": 11, "status-comment": 8, "placeholder-name": 1, "brace-same-line": 33},
