@@ -51,7 +51,6 @@
     "src/krusty2/DialogProc.h": {"placeholder-name": 8},
     "src/krusty2/DirectoryList.h": {"placeholder-name": 2},
     "src/krusty2/DlgProcs.h": {"placeholder-name": 1},
-    "src/krusty2/EArray.h": {"addr-comment": 3},
     "src/krusty2/EcoSystem.cpp": {"placeholder-name": 1, "reinterpret-cast": 5},
     "src/krusty2/EcoSystem.h": {"placeholder-name": 5},
     "src/krusty2/EventManager.cpp": {"placeholder-name": 6},
